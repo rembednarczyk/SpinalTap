@@ -196,5 +196,8 @@ describe("shop hours by the plan the flags pick (ADR-0108, stage 1)", () => {
     expect(keeperServes(shop, noon, [])).toBe(true);
     expect(keeperServes(shop, noon, ["sq_shut"])).toBe(false);
     expect(keeperServes(undefined, noon, [])).toBe(false);
+    // In the world he keeps the plan he holds until out of sight: the shop goes by that one.
+    expect(keeperServes(shop, noon, ["sq_shut"], shop)).toBe(true);
+    expect(keeperServes(shop, noon, [], shop.variants?.[0]?.plan)).toBe(false);
   });
 });

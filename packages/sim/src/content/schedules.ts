@@ -48,18 +48,20 @@ const ume = (): ScheduleDef => {
 export const OYAJI_HOURS = { open: hm(8), close: hm(22) } as const;
 
 /**
- * A keeper on `def` serves at this hour: the stop in force of the plan the flags pick (ADR-0108)
- * leaves him his own conversation, his shop, instead of replacing it (a closed stall's talk). For
- * the plans of the game as they are this reads the same as their hours (`OYAJI_HOURS`, `YATAI_HOURS`).
+ * A keeper on `def` serves at this hour: the stop in force of his plan leaves him his own
+ * conversation, his shop, instead of replacing it (a closed stall's talk). The plan is the one he
+ * follows in the world (`held`, which changes out of the player's sight only, ADR-0108), else the
+ * one the flags pick. For the plans of the game as they are this reads the same as their hours
+ * (`OYAJI_HOURS`, `YATAI_HOURS`).
  */
-export const keeperServes = (def: ScheduleDef | undefined, clock: GameClock, flags: readonly string[]): boolean => {
+export const keeperServes = (def: ScheduleDef | undefined, clock: GameClock, flags: readonly string[], held?: ScheduleDef): boolean => {
   if (!def) return false;
-  const plan = planFor(def, flags);
+  const plan = held ?? planFor(def, flags);
   return plan.stops[currentStopIndex(plan, clock)]?.interaction === undefined;
 };
 
-/** The stall is open (trade, protection jobs from Hana; ADR-0017, ADR-0018), by the plan the flags pick. */
-export const oyajiStallOpen = (clock: GameClock, flags: readonly string[]): boolean => keeperServes(SCHEDULES.oyaji, clock, flags);
+/** The stall is open (trade, protection jobs from Hana; ADR-0017, ADR-0018), by Oyaji's plan in force. */
+export const oyajiStallOpen = (clock: GameClock, flags: readonly string[], held?: ScheduleDef): boolean => keeperServes(SCHEDULES.oyaji, clock, flags, held);
 
 /**
  * Oyaji's shop in the food hall on P3 (ADR-0093 O3; on the hall's floor until then, his night by its
@@ -154,8 +156,8 @@ export const FOODHALL_HOURS = { open: hm(10), close: hm(0) } as const;
 /** Fumiko's ramen stall is open 16:00–4:00 (ADR-0026): the night market eats, the day one works. */
 export const YATAI_HOURS = { open: hm(16), close: hm(4) } as const;
 
-/** The ramen stall is open (the shop trades only then), by the plan the flags pick. */
-export const yataiOpen = (clock: GameClock, flags: readonly string[]): boolean => keeperServes(SCHEDULES.fumiko, clock, flags);
+/** The ramen stall is open (the shop trades only then), by Fumiko's plan in force. */
+export const yataiOpen = (clock: GameClock, flags: readonly string[], held?: ScheduleDef): boolean => keeperServes(SCHEDULES.fumiko, clock, flags, held);
 
 /**
  * Fumiko (ADR-0026; ADR-0093 O3): from four in the afternoon at her bar in the food hall on P3; after

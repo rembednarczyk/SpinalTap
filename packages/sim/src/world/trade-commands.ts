@@ -20,7 +20,10 @@ import {
   stowImplant,
   upgradeBackpack,
 } from "@seki/core";
+import type { World } from "miniplex";
 import { oyajiStallOpen, yataiOpen } from "../content/schedules";
+import type { Entity } from "./components";
+import { livePlanOf } from "./schedule";
 import { deadFlag } from "../systems/death-system";
 import type { SimContext } from "./context";
 import { applyReputationCause, raiseProgress } from "./domain-ops";
@@ -34,16 +37,17 @@ type TradeCommand = Extract<
 
 /**
  * Mori's clinic never closes; Oyaji trades while his stall is up and he is alive; Fumiko's
- * ramen stall from the afternoon to the small hours (ADR-0026).
+ * ramen stall from the afternoon to the small hours (ADR-0026). By the keeper's plan in force
+ * when `world` has him (it changes out of the player's sight only, ADR-0108), else the flags'.
  */
-export const shopOpen = (domain: DomainState, shop: ShopId): boolean => {
+export const shopOpen = (domain: DomainState, shop: ShopId, world?: World<Entity>): boolean => {
   switch (shop) {
     case "clinic":
       return true;
     case "oyaji":
-      return oyajiStallOpen(domain.clock, domain.flags) && !hasFlag(domain.flags, deadFlag(PROTECTEE_KEY));
+      return oyajiStallOpen(domain.clock, domain.flags, world && livePlanOf(world, PROTECTEE_KEY)) && !hasFlag(domain.flags, deadFlag(PROTECTEE_KEY));
     case "yatai":
-      return yataiOpen(domain.clock, domain.flags);
+      return yataiOpen(domain.clock, domain.flags, world && livePlanOf(world, "fumiko"));
   }
 };
 
@@ -183,7 +187,7 @@ export const applyTradeCommand = (ctx: SimContext, cmd: TradeCommand): void => {
   const domain = ctx.state.domain;
   const shopId = shopOf(cmd);
   const fail = (reason: PurchaseFailure) => ctx.bus.emit("PurchaseFailed", { reason, shopId });
-  if (!shopOpen(domain, shopId)) {
+  if (!shopOpen(domain, shopId, ctx.world)) {
     fail("closed");
     return;
   }

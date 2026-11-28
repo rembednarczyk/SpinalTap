@@ -1,3 +1,4 @@
+import type { World } from "miniplex";
 import { GAME_SECONDS_PER_REAL_SECOND, type GameClock, type Vec3, angleDelta, minuteOfDay, secondsSince } from "@seki/core";
 import type { Entity, Interactable, ScheduleDef, Scheduled, SchedulePose, ScheduleStop } from "./components";
 import { isPresent } from "./presence";
@@ -65,6 +66,12 @@ export const planFor = (def: ScheduleDef, flags: readonly string[]): ScheduleDef
 
 /** The plan in force of a scheduled NPC, as the schedule system last chose it. */
 export const planOf = (s: Scheduled): ScheduleDef => s.plan ?? s.def;
+
+/** The plan in force of the character `key` while it is in the world (ADR-0108); none while asleep or before its first plan. */
+export const livePlanOf = (world: World<Entity>, key: string): ScheduleDef | undefined => {
+  for (const e of world.with("schedule")) if (e.key === key) return e.schedule.plan;
+  return undefined;
+};
 
 /** The interaction an NPC offers at its current stop. */
 export const scheduledInteraction = (def: ScheduleDef, stop: number, own: Interactable | null): Interactable | null => {
