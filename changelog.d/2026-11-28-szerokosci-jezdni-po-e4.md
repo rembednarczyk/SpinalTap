@@ -1,0 +1,1 @@
+Jezdnie dziesięciu ulic Podzamcza, Nabrzeża i 3 Maja mają szerokość od krawężnika do krawężnika zmierzoną na ortofoto zamiast z BDOT10k: pasy włączania, buspas i lewe pasy nie leżą już na chodniku (ADR-0104, T-375–T-384).
