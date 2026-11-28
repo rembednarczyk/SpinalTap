@@ -22,6 +22,13 @@ export const HINTS = {
   // System hints (gap audit, UI/UX): no keys, what the system does and how to get out of it.
   heat: { id: "heat", keys: [], seconds: 12 },
   disguise: { id: "disguise", keys: [], seconds: 12 },
+  // The mission tutorial (gap audit P1 point 8): taught when the moment comes, by doing it.
+  stealth: { id: "stealth", keys: ["crouch"], touch: true, seconds: 14 },
+  takedown: { id: "takedown", keys: ["interact"], touch: true, seconds: 14 },
+  scan: { id: "scan", keys: ["scan"], touch: true, seconds: 12 },
+  heal: { id: "heal", keys: ["useItem"], touch: true, seconds: 10 },
+  ability: { id: "ability", keys: ["ability"], touch: true, seconds: 10 },
+  levelUp: { id: "levelUp", keys: ["code:KeyK"], touch: true, seconds: 12 },
 } as const satisfies Record<string, HintDef>;
 
 type HintId = keyof typeof HINTS;
@@ -36,18 +43,33 @@ export interface HintTick {
   readonly moved: number;
   readonly sprinting: boolean;
   readonly characterOpen: boolean;
+  /** The player is crouched. */
+  readonly crouched?: boolean;
+  /** Down to half health or less with a medkit in the bag. */
+  readonly hurt?: boolean;
+  /** The fitted cyberware gives an ability to trigger. */
+  readonly hasAbility?: boolean;
 }
+
+/** Seconds crouched with an enemy wary that count as having learnt to sneak. */
+const CROUCH_LEARNT = 1;
 
 /**
  * First-run hints (onboarding): each one comes up once, when its moment arrives (a new game,
  * the first talk, the first job, the first bag), stays until the player does it or its time
  * runs out, and is then remembered as seen. One at a time, only while the player is in control.
+ *
+ * The mission tutorial goes the same way, just in time ("The Gamer's Brain", Hodent 2017: teach
+ * a mechanic when the player needs it, by doing it): the first wary enemy teaches crouching,
+ * then the takedown from behind, then the scanner; half health with a medkit the medkit; an
+ * implant with an ability its key; a new level the points in the Progress tab.
  */
 export class HintTracker {
   private readonly queue: HintId[] = [];
   private current: { id: HintId; shown: number } | null = null;
   private moved = 0;
   private sprinted = 0;
+  private crouched = 0;
   private shots = 0;
 
   constructor(
@@ -67,6 +89,7 @@ export class HintTracker {
     this.current = null;
     this.moved = 0;
     this.sprinted = 0;
+    this.crouched = 0;
     this.shots = 0;
     this.want("move");
   }
@@ -110,6 +133,27 @@ export class HintTracker {
       case "DisguiseChanged":
         if ((e as DomainEvents["DisguiseChanged"]).role !== null) this.want("disguise");
         return;
+      case "AwarenessChanged": {
+        const state = (e as DomainEvents["AwarenessChanged"]).state;
+        // A wary enemy, not yet one that has seen the player: the moment to sneak.
+        if (state === "suspicious" || state === "searching") this.want("stealth");
+        return;
+      }
+      case "TakedownStarted":
+        this.done("takedown");
+        return;
+      case "ScanFocusChanged":
+        if ((e as DomainEvents["ScanFocusChanged"]).targetId !== null) this.done("scan");
+        return;
+      case "ItemUsed":
+        if ((e as DomainEvents["ItemUsed"]).itemId === "medkit") this.done("heal");
+        return;
+      case "AbilityActivated":
+        this.done("ability");
+        return;
+      case "LevelUp":
+        this.want("levelUp");
+        return;
       default:
     }
   }
@@ -122,6 +166,12 @@ export class HintTracker {
     if (this.moved >= 3) this.done("move");
     if (this.sprinted >= 0.8) this.done("sprint");
     if (t.characterOpen) this.done("inventory");
+    // Only a level's points waiting: opening the screen before the first level teaches nothing about them.
+    if (t.characterOpen && this.wants("levelUp")) this.done("levelUp");
+    if (t.crouched && this.wants("stealth")) this.crouched += t.dt;
+    if (this.crouched >= CROUCH_LEARNT) this.done("stealth");
+    if (t.hurt) this.want("heal");
+    if (t.hasAbility) this.want("ability");
     if (this.current && t.inControl) {
       this.current.shown += t.dt;
       if (this.current.shown >= HINTS[this.current.id].seconds) this.done(this.current.id);
@@ -131,6 +181,11 @@ export class HintTracker {
       if (next) this.current = { id: next, shown: 0 };
     }
     return (this.current?.id ?? null) !== before;
+  }
+
+  /** The hint is waiting or on screen. */
+  private wants(id: HintId): boolean {
+    return this.current?.id === id || this.queue.includes(id);
   }
 
   private want(id: HintId): void {
@@ -148,5 +203,8 @@ export class HintTracker {
     if (this.current?.id === id) this.current = null;
     // Walking done: the next lesson is running and jumping.
     if (id === "move") this.want("sprint");
+    // Sneaking done: the takedown from behind, then the scanner that shows who is who.
+    if (id === "stealth") this.want("takedown");
+    if (id === "takedown") this.want("scan");
   }
 }
