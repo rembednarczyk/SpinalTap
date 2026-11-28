@@ -12,7 +12,7 @@ export interface HintsHost {
 }
 
 /** Events the hint tracker follows. */
-const HINT_EVENTS = ["InteractionFocusChanged", "InteractionStarted", "ContractAccepted", "ShotFired", "LootDropped", "LootTaken", "WeaponSwitched", "QuestAdvanced"] as const;
+const HINT_EVENTS = ["InteractionFocusChanged", "InteractionStarted", "ContractAccepted", "ShotFired", "LootDropped", "LootTaken", "WeaponSwitched", "QuestAdvanced", "HeatChanged", "DisguiseChanged"] as const;
 
 export interface HintSyncDeps {
   readonly bus: EventBus<DomainEvents>;

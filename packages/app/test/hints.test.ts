@@ -136,6 +136,19 @@ describe("first-run hints", () => {
     expect(t.active?.id).toBe("disguise");
   });
 
+  it("shows the heat and disguise hints in a running game, not only to the tracker (G-997)", () => {
+    const { session, ui } = setup({ seen: ["move", "sprint"] });
+    steps(session, 2);
+    expect(ui.getState().hint).toBeNull();
+    session.bus.emit("HeatChanged", { level: 1, previous: 0, searching: true, lastKnown: null, searchLeft: 30 });
+    steps(session, 2);
+    expect(ui.getState().hint?.id).toBe("heat");
+    session.bus.emit("HeatChanged", { level: 0, previous: 1, searching: false, lastKnown: null, searchLeft: 0 });
+    session.bus.emit("DisguiseChanged", { role: "hebi" });
+    steps(session, 2);
+    expect(ui.getState().hint?.id).toBe("disguise");
+  });
+
   it("words the system hints in both languages", () => {
     for (const id of ["heat", "disguise"]) {
       expect(isMessageKey(`hint.${id}`)).toBe(true);
