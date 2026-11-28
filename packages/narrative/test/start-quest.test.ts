@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type * as Core from "@seki/core";
-import { type GameCommand, createDomainState, questStartFlag } from "@seki/core";
+import { type GameCommand, type Locale, createDomainState, questStartFlag } from "@seki/core";
 import { NarrativeRuntime, STORY_SOURCES } from "../src";
 
 /**
@@ -19,9 +19,8 @@ vi.mock("@seki/core", async (importOriginal) => {
   return { ...core, QUEST_DEFINITIONS: [...core.QUEST_DEFINITIONS, side] };
 });
 
-/** The game's story (which declares `start_quest`) with the fixture's knots after it. */
-const STORY = `${STORY_SOURCES.en}
-
+/** The fixture's knots, put after the game's story in each language (which declares `start_quest`). */
+const FIXTURE = `
 === sq_fixture_offer ===
 SEKI: Need a hand?
 * [Take it]
@@ -39,20 +38,22 @@ SEKI: Need a hand?
 -> END
 `;
 
-const setup = () => {
+const setup = (locale: Locale = "en") => {
   const commands: GameCommand[] = [];
-  const runtime = new NarrativeRuntime({ pl: STORY, en: STORY }, (c) => commands.push(c), { locale: "en" });
+  const runtime = new NarrativeRuntime({ pl: STORY_SOURCES.pl + FIXTURE, en: (STORY_SOURCES.en ?? "") + FIXTURE }, (c) => commands.push(c), { locale });
   return { runtime, commands };
 };
 
 describe("start_quest (ADR-0108)", () => {
-  it("raises the side quest's start flag, seen by has_flag in the same conversation", () => {
-    const { runtime, commands } = setup();
-    runtime.start("sq_fixture_offer", createDomainState());
-    const view = runtime.choose(0);
-    expect(commands).toEqual([{ type: "set-flag", flag: questStartFlag("sq_fixture") }]);
-    expect(view.lines.map((l) => l.text)).toContain("Taken.");
-    expect(view.ended).toBe(true);
+  it("raises the side quest's start flag, seen by has_flag in the same conversation, in either language", () => {
+    for (const locale of ["en", "pl"] as const) {
+      const { runtime, commands } = setup(locale);
+      runtime.start("sq_fixture_offer", createDomainState());
+      const view = runtime.choose(0);
+      expect(commands, locale).toEqual([{ type: "set-flag", flag: questStartFlag("sq_fixture") }]);
+      expect(view.lines.map((l) => l.text)).toContain("Taken.");
+      expect(view.ended).toBe(true);
+    }
   });
 
   it("sends nothing when the offer is turned down", () => {
