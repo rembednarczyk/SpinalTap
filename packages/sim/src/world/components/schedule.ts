@@ -62,7 +62,11 @@ export interface SchedulePose {
  */
 export interface Scheduled {
   readonly def: ScheduleDef;
-  /** The plan in force by the flags (`def` or one of its variants), set with the pose; `def` until then. */
+  /**
+   * The plan in force (`def` or one of its variants), set with the pose; `def` until then. It
+   * follows the flags only out of the player's sight (ADR-0108, stage 1), so it may lag them.
+   * Not saved: a character spawned again (a chunk, a loaded game) takes the flags' plan.
+   */
   plan?: ScheduleDef;
   /** The NPC's own interaction; a stop may replace it while it is current. */
   readonly own: Interactable | null;

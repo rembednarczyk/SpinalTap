@@ -1,7 +1,7 @@
 import { World } from "miniplex";
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, EventBus, type QuestDefinition, createDomainState, hm, questStartFlag, setFlag, stackCount } from "@seki/core";
-import { type Entity, type Interactable, type ScheduleDef, activityOf, planFor, scheduledPose } from "../src";
+import { type Entity, type Interactable, OUT_OF_SIGHT, type ScheduleDef, activityOf, planFor, scheduledPose } from "../src";
 import { questSystemOf } from "../src/systems/quest-system";
 import { scheduleSystem } from "../src/systems/schedule-system";
 import type { SimContext } from "../src/world/context";
@@ -82,11 +82,9 @@ describe("a daily plan by the flags (ADR-0108)", () => {
     expect(scheduledPose(planFor(PLAN, ["sq_moved"]), { seconds: hm(12) * 60 }).position).toEqual(at(10, 0));
   });
 
-  it("moves the character and changes its conversation once the flag is up", () => {
+  it("moves the character and changes its conversation once the flag is up (no player in the world)", () => {
     const { ctx } = context();
-    ctx.state.domain = { ...ctx.state.domain, clock: { seconds: hm(12) * 60 } };
-    const keeper: Entity = { id: 1, key: "sq-keeper", position: at(0, 0), prevPosition: at(0, 0), yaw: 0, prevYaw: 0, pitch: 0, interactable: TALK, schedule: { def: PLAN, own: TALK, pose: null } };
-    ctx.world.add(keeper);
+    const keeper = keeperAt(ctx, PLAN);
     scheduleSystem.run(ctx);
     expect(keeper.schedule?.pose?.position).toEqual(at(0, 0));
     expect(keeper.interactable?.dialogueId).toBe("sq_keeper");
@@ -95,8 +93,72 @@ describe("a daily plan by the flags (ADR-0108)", () => {
     raise(ctx, "sq_moved");
     scheduleSystem.run(ctx);
     expect(keeper.schedule?.pose?.position).toEqual(at(10, 0));
+    expect(keeper.position).toEqual(at(10, 0));
     expect(keeper.interactable?.dialogueId).toBe("sq_keeper_after");
-    keeper.position = at(10, 0);
     expect(activityOf(keeper, ctx.state.domain.clock)).toBe("smoke");
+  });
+});
+
+/** A keeper on `plan` at noon, standing at its stall, and the player at (x, z). */
+const keeperAt = (ctx: SimContext, plan: ScheduleDef): Entity => {
+  ctx.state.domain = { ...ctx.state.domain, clock: { seconds: hm(12) * 60 } };
+  const keeper: Entity = { id: 1, key: "sq-keeper", position: at(0, 0), prevPosition: at(0, 0), yaw: 0, prevYaw: 0, pitch: 0, interactable: TALK, schedule: { def: plan, own: TALK, pose: null } };
+  ctx.world.add(keeper);
+  return keeper;
+};
+const playerAt = (ctx: SimContext, x: number, z: number): Entity => ctx.world.add({ id: 99, player: true, position: at(x, z), prevPosition: at(x, z), yaw: 0, prevYaw: 0, pitch: 0 });
+
+/** The same keeper whose variant sends her 200 m east, to the far gate. */
+const FAR: ScheduleDef = { ...PLAN, variants: [{ when: { all: ["sq_moved"] }, plan: { speed: 1.2, stops: [{ label: "far gate", at: hm(6), path: [at(200, 0)], yaw: 1, interaction: AFTER }] } }] };
+
+describe("a plan changed by the flags, out of the player's sight (ADR-0108, stage 1)", () => {
+  it("keeps the old place and conversation while the player is near, then puts her at the new one at once", () => {
+    const { ctx } = context();
+    const keeper = keeperAt(ctx, PLAN);
+    const player = playerAt(ctx, 2, 0);
+    scheduleSystem.run(ctx);
+    raise(ctx, "sq_moved");
+    for (const x of [2, 40, OUT_OF_SIGHT - 1]) {
+      player.position = at(x, 0);
+      scheduleSystem.run(ctx);
+      expect(keeper.schedule?.pose?.position, `player at ${x} m`).toEqual(at(0, 0));
+      expect(keeper.interactable?.dialogueId, `player at ${x} m`).toBe("sq_keeper");
+    }
+    // Away beyond sight of both places: one step, and she stands at the gate without a walk there.
+    player.position = at(-OUT_OF_SIGHT - 1, 0);
+    scheduleSystem.run(ctx);
+    expect(keeper.position).toEqual(at(10, 0));
+    expect(keeper.prevPosition).toEqual(at(10, 0));
+    expect(keeper.schedule?.pose).toMatchObject({ position: at(10, 0), arrived: true });
+    expect(keeper.interactable?.dialogueId).toBe("sq_keeper_after");
+  });
+
+  it("does not put her where the player stands looking, though the old place is out of sight", () => {
+    const { ctx } = context();
+    const keeper = keeperAt(ctx, FAR);
+    const player = playerAt(ctx, 180, 0);
+    scheduleSystem.run(ctx);
+    raise(ctx, "sq_moved");
+    scheduleSystem.run(ctx);
+    expect(keeper.position).toEqual(at(0, 0));
+    expect(keeper.interactable?.dialogueId).toBe("sq_keeper");
+    player.position = at(100, 0);
+    scheduleSystem.run(ctx);
+    expect(keeper.position).toEqual(at(200, 0));
+    expect(keeper.interactable?.dialogueId).toBe("sq_keeper_after");
+  });
+
+  it("leaves an alerted character on her plan until she calms down", () => {
+    const { ctx } = context();
+    const keeper = keeperAt(ctx, PLAN);
+    keeper.ai = { home: at(0, 0), aggroRange: 18, attackRange: 20, alerted: true, watch: { yaw: 0, phase: 0 } } as Entity["ai"];
+    playerAt(ctx, 300, 0);
+    scheduleSystem.run(ctx);
+    raise(ctx, "sq_moved");
+    scheduleSystem.run(ctx);
+    expect(keeper.position).toEqual(at(0, 0));
+    keeper.ai!.alerted = false;
+    scheduleSystem.run(ctx);
+    expect(keeper.position).toEqual(at(10, 0));
   });
 });
