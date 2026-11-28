@@ -57,7 +57,7 @@ export const acceptContract = (ctx: SimContext, cmd: Command<"accept-contract">)
   const kind = cmd.kind ?? "eliminate";
   if (domain.contracts.active) return;
   // Nobody to protect once Oyaji is dead or knocked out (ADR-0065), and Hebi raid his stall only while it is open.
-  if (kind === "protect" && (hasFlag(domain.flags, deadFlag(PROTECTEE_KEY)) || protecteeDown(ctx) || !oyajiStallOpen(domain.clock))) return;
+  if (kind === "protect" && (hasFlag(domain.flags, deadFlag(PROTECTEE_KEY)) || protecteeDown(ctx) || !oyajiStallOpen(domain.clock, domain.flags))) return;
   const plain = generateContractOfKind(
     kind,
     {

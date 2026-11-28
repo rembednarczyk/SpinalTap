@@ -1,7 +1,20 @@
 import { World } from "miniplex";
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, EventBus, type QuestDefinition, createDomainState, hm, questStartFlag, setFlag, stackCount } from "@seki/core";
-import { type Entity, type Interactable, OUT_OF_SIGHT, type ScheduleDef, activityOf, planFor, scheduledPose } from "../src";
+import {
+  type Entity,
+  type Interactable,
+  OUT_OF_SIGHT,
+  OYAJI_HOURS,
+  type ScheduleDef,
+  YATAI_HOURS,
+  activityOf,
+  keeperServes,
+  oyajiStallOpen,
+  planFor,
+  scheduledPose,
+  yataiOpen,
+} from "../src";
 import { questSystemOf } from "../src/systems/quest-system";
 import { scheduleSystem } from "../src/systems/schedule-system";
 import type { SimContext } from "../src/world/context";
@@ -160,5 +173,28 @@ describe("a plan changed by the flags, out of the player's sight (ADR-0108, stag
     keeper.ai!.alerted = false;
     scheduleSystem.run(ctx);
     expect(keeper.position).toEqual(at(10, 0));
+  });
+});
+
+describe("shop hours by the plan the flags pick (ADR-0108, stage 1)", () => {
+  it("read the same as Oyaji's and Fumiko's hours on the game's plans, every minute of the day", () => {
+    for (let m = 0; m < 24 * 60; m++) {
+      const clock = { seconds: m * 60 };
+      expect(oyajiStallOpen(clock, []), `Oyaji at minute ${m}`).toBe(m >= OYAJI_HOURS.open && m < OYAJI_HOURS.close);
+      expect(yataiOpen(clock, []), `Fumiko at minute ${m}`).toBe(m >= YATAI_HOURS.open || m < YATAI_HOURS.close);
+    }
+  });
+
+  it("follow a variant: a keeper whose talk a flag's plan replaces does not serve", () => {
+    const closed: Interactable = { ...TALK, dialogueId: "sq_keeper_closed" };
+    const shop: ScheduleDef = {
+      speed: 1.2,
+      stops: [{ label: "stall", at: 0, path: [at(0, 0)], yaw: 0 }],
+      variants: [{ when: { all: ["sq_shut"] }, plan: { speed: 1.2, stops: [{ label: "shut", at: 0, path: [at(0, 0)], yaw: 0, interaction: closed }] } }],
+    };
+    const noon = { seconds: hm(12) * 60 };
+    expect(keeperServes(shop, noon, [])).toBe(true);
+    expect(keeperServes(shop, noon, ["sq_shut"])).toBe(false);
+    expect(keeperServes(undefined, noon, [])).toBe(false);
   });
 });

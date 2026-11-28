@@ -41,9 +41,9 @@ export const shopOpen = (domain: DomainState, shop: ShopId): boolean => {
     case "clinic":
       return true;
     case "oyaji":
-      return oyajiStallOpen(domain.clock) && !hasFlag(domain.flags, deadFlag(PROTECTEE_KEY));
+      return oyajiStallOpen(domain.clock, domain.flags) && !hasFlag(domain.flags, deadFlag(PROTECTEE_KEY));
     case "yatai":
-      return yataiOpen(domain.clock);
+      return yataiOpen(domain.clock, domain.flags);
   }
 };
 
