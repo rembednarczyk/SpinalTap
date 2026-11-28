@@ -1,4 +1,5 @@
 import { configDefaults, defineConfig } from "vitest/config";
+import TimeSequencer from "./tools/test-time/src/sequencer.ts";
 
 // G-376: CI runs the suite in shards (`--shard`, blob reports) and checks the thresholds once,
 // on the merged coverage (`--merge-reports`). A shard covers only part of the code, so it
@@ -25,6 +26,10 @@ export default defineConfig({
       { extends: true, test: { name: "isolated", include: ["packages/*/test/**/*.test.{ts,tsx}"], exclude: [...configDefaults.exclude, ...SHARED] } },
     ],
     environment: "node",
+    // ADR-0109: `--shard` splits the files by their recorded times (LPT, `tools/test-time/data/file-times.json`,
+    // `pnpm test-time:refresh`), not by a hash of the path, and a shard runs its longest files first.
+    // No times file: Vitest's own split and order.
+    sequence: { sequencer: TimeSequencer },
     // The app and sim loop tests play whole acts and contracts: well under a second on a free
     // machine, but past the default 5 s when other test runs share the CPU. A real hang still fails.
     testTimeout: 20_000,
