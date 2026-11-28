@@ -9,8 +9,12 @@ import { cutHoles } from "../ring-holes.ts";
 
 /** Clipper's grid: millimetres. */
 export const SCALE = 1000;
-/** The most an arc strays from its circle (m). */
-const ARC = 0.02;
+/**
+ * The most an arc strays from its circle (m): as the old pipeline's buffers (`line-buffer.ts`).
+ * At 2 cm a kerb's 3 m corner took 14 points a quarter turn and every closing rounded each convex
+ * corner as finely, and the graph's sidewalks drew twice the triangles a square metre (E4, 28.11).
+ */
+const ARC = 0.1;
 /** The farthest a mitred corner reaches, in times the offset. */
 const MITRE = 3;
 /** Holes and outlines smaller than this are dropped (m²). */
