@@ -1,4 +1,4 @@
-import type { DomainEvents, EventBus } from "@seki/core";
+import { type DomainEvents, type EventBus, loadoutAbility, workingCyberware } from "@seki/core";
 import { SIM_HZ } from "@seki/sim";
 import { type HintVm, type SettingsVm, type UiStore, isMessageKey, patchUi, translate } from "@seki/ui";
 import { keymapFor } from "../controls";
@@ -11,8 +11,11 @@ export interface HintsHost {
   save(seen: readonly string[]): void;
 }
 
+/** Health share at or under which a player with a medkit is taught to use it. */
+const HURT = 0.5;
+
 /** Events the hint tracker follows. */
-const HINT_EVENTS = ["InteractionFocusChanged", "InteractionStarted", "ContractAccepted", "ShotFired", "LootDropped", "LootTaken", "WeaponSwitched", "QuestAdvanced", "HeatChanged", "DisguiseChanged"] as const;
+const HINT_EVENTS = ["InteractionFocusChanged", "InteractionStarted", "ContractAccepted", "ShotFired", "LootDropped", "LootTaken", "WeaponSwitched", "QuestAdvanced", "HeatChanged", "DisguiseChanged", "AwarenessChanged", "TakedownStarted", "ScanFocusChanged", "ItemUsed", "AbilityActivated", "LevelUp"] as const;
 
 export interface HintSyncDeps {
   readonly bus: EventBus<DomainEvents>;
@@ -48,7 +51,18 @@ export class HintSync {
     const last = this.lastPlayerPos;
     const moved = p && last ? Math.hypot(p.x - last.x, p.z - last.z) : 0;
     this.lastPlayerPos = p ? { x: p.x, z: p.z } : null;
-    this.hints.tick({ dt: 1 / SIM_HZ, inControl, moved: moved < 2 ? moved : 0, sprinting: player?.posture?.sprinting ?? false, characterOpen });
+    const domain = this.deps.sim().domain;
+    const hp = player?.health;
+    this.hints.tick({
+      dt: 1 / SIM_HZ,
+      inControl,
+      moved: moved < 2 ? moved : 0,
+      sprinting: player?.posture?.sprinting ?? false,
+      characterOpen,
+      crouched: player?.posture?.crouched ?? false,
+      hurt: hp !== undefined && hp.current > 0 && hp.current <= hp.max * HURT && (domain.inventory.stacks.medkit ?? 0) > 0,
+      hasAbility: loadoutAbility(workingCyberware(domain)) !== null,
+    });
     const settings = this.deps.ui.getState().settings;
     const hint = settings.hints && inControl ? this.hints.active : null;
     if (hint === this.hintShown && settings.locale === this.hintLocale) return;
