@@ -265,6 +265,19 @@ export class BrowserInput implements InputPort {
     this.pitch = 0;
   }
 
+  /**
+   * The left stick for the dialogue wheel (ADR-0107 stage 2): `asKeys` false while a conversation
+   * is up, so the stick points at a slot (`menuAim`) instead of stepping the highlight.
+   */
+  stickAsMenuKeys(asKeys: boolean): void {
+    this.padMenu.stickAsKeys = asKeys;
+  }
+
+  /** Where the left stick points at the last poll, degrees, or null at rest (`stickAim`). */
+  get menuAim(): number | null {
+    return this.padMenu.aim;
+  }
+
   /** The menu keys the pad pressed since the last call (ADR-0107): the app hands them to the UI. */
   takeMenuKeys(): MenuKey[] {
     const keys = this.menuKeys;

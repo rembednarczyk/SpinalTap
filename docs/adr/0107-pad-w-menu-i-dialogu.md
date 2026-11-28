@@ -24,7 +24,7 @@ Różnica wobec wzorców: zamiast natywnej nawigacji kierunkowej przeglądarki (
 ## Etapy
 
 1. Czytnik, adapter, nawigacja po ekranach i zakładki ekranu postaci (ten ADR, jeden PR).
-2. Koło dialogu z gałki: kąt lewej gałki na slot przez `slotAtAngle(arcLayout(n), angle)` (propozycja z ADR-0039).
+2. Koło dialogu z gałki: kąt lewej gałki na slot przez `slotAtAngle(arcLayout(n), angle)` (propozycja z ADR-0039). Zrobione 28.11: `stickAim` w engine, zdarzenie `seki:pad-aim` z app tylko w rozmowie (co najmniej 3° zmiany i raz przy powrocie gałki), a w rozmowie gałka nie daje strzałek, żeby jedno pchnięcie nie przesuwało też podświetlenia; krzyżak dalej przesuwa o slot, A wybiera.
 3. Ekwipunek, sklep, łup i kiosk metra: sprawdzenie, że strzałki z pada przechodzą przez ich własną obsługę, i pola akcji (np. ilość) na krzyżaku.
 4. Podpowiedzi przycisków pada w HUD i menu (ikony A/B zamiast klawiszy), gdy ostatnio użyto pada.
 
