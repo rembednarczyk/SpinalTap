@@ -2068,15 +2068,24 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
    */
   "vehicle-outside-passage": () => {
     const widest = (r: TrafficRoute) => (r.use === "trolley" ? VEHICLE_SIZE.trolleybus.width : r.use === "deliveries" ? Math.max(VEHICLE_SIZE.van.width, VEHICLE_SIZE.delivery.width) : Math.max(...CAR_MODELS.map(([m]) => VEHICLE_SIZE[m].width)));
-    return TRAFFIC_ROUTES.flatMap((r) =>
-      PASSAGES.flatMap((p) => {
-        const out = along(r, 0.25).flatMap((q) => {
+    return TRAFFIC_ROUTES.flatMap((r) => {
+      // The route sampled once, not once a passage (some 9 s of the 9.5 s of the kind on CI), and
+      // only the passages within `underVault`'s reach (the axis, half the width and 3 m) of the
+      // samples' box: it finds nothing elsewhere. Loop-invariant hoisting with a bounding-box broad
+      // phase; the same findings in the same order (every sample under a vault, 28.11).
+      const pts = along(r, 0.25);
+      const box = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+      for (const q of pts) [box.minX, box.maxX, box.minZ, box.maxZ] = [Math.min(box.minX, q.x), Math.max(box.maxX, q.x), Math.min(box.minZ, q.z), Math.max(box.maxZ, q.z)];
+      return PASSAGES.flatMap((p) => {
+        const reach = p.width / 2 + 3;
+        if (Math.min(p.from.x, p.to.x) - reach > box.maxX || Math.max(p.from.x, p.to.x) + reach < box.minX || Math.min(p.from.z, p.to.z) - reach > box.maxZ || Math.max(p.from.z, p.to.z) + reach < box.minZ) return [];
+        const out = pts.flatMap((q) => {
           const v = underVault(p, q.x, q.z);
           return v && Math.abs(v.off) + widest(r) / 2 > p.width / 2 ? [Math.abs(v.off)] : [];
         });
         return out.length > 0 ? [{ at: near(p.from.x, p.from.z), what: `${r.id} through ${p.building}: ${Math.max(...out).toFixed(2)} m off the axis` }] : [];
-      }),
-    );
+      });
+    });
   },
   /** A wall lantern under a passage's vault (G-136; `furniture-in-building` passes wall lanterns over): within half the passage's width and 0.5 m of its axis, under the building. */
   "wall-lantern-in-passage": () =>

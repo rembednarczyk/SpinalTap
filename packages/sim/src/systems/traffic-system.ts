@@ -4,7 +4,7 @@ import { surfaceLiftAt } from "../content/lublin/roads";
 import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute } from "../content/traffic";
 import { ownWayRoom } from "../content/traffic-ramp";
 import { pointsAlong } from "../content/traffic-lane";
-import { bodiesMeet, cannotStop, goesFirst } from "./traffic-bodies";
+import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
 import { roomBeforePlayerCars } from "./traffic-player-cars";
 import type { Entity, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
@@ -69,6 +69,13 @@ const boxDistance = (i: number, x: number, z: number): number => {
 const coin = (id: EntityId, tick: number): boolean => ((Math.imul(id, 2654435761) ^ Math.imul(tick + 1, 40503)) >>> 7) % 2 === 0;
 
 const flat = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
+
+/**
+ * `flat(a, b) >= d`, read from one axis first: `Math.hypot` is never under the larger of its two
+ * legs, so a leg as long as `d` decides it without the root (the same answer, a cheaper question).
+ */
+const apart = (a: { x: number; z: number }, b: { x: number; z: number }, d: number): boolean =>
+  Math.abs(a.x - b.x) >= d || Math.abs(a.z - b.z) >= d || flat(a, b) >= d;
 
 /**
  * Height a vehicle drives at over (x, z): the ground and the lift of the carriageway the renderer
@@ -161,7 +168,7 @@ const wayAhead = (v: Vehicle, to: number, from = 0): { x: number; z: number }[] 
  * as straight lines; on a junction's arc (ADR-0055) a stopped vehicle on the lane beside the one
  * being turned into lies across that line, but not across the way.
  */
-const waysMeet = (a: readonly { x: number; z: number }[], b: readonly { x: number; z: number }[], gap: number): boolean => a.some((p) => b.some((q) => flat(p, q) < gap));
+const waysMeet = (a: readonly { x: number; z: number }[], b: readonly { x: number; z: number }[], gap: number): boolean => a.some((p) => b.some((q) => !apart(p, q, gap)));
 
 /** Steps along a vehicle's own route at which `onItsWay` looks for another's body (m). */
 const WAY_STEP = 1;
@@ -198,7 +205,7 @@ const onItsWay = (self: Vehicle, o: Vehicle, wayOf: () => readonly { x: number; 
   const at = ox * tx + oz * tz >= MERGE_COS ? [o.position, ...wayAhead(o, MERGE_AHEAD, WAY_STEP)] : [o.position];
   // `way[k]` lies `k * WAY_STEP` ahead along the route.
   for (let k = 1; k < way.length && k * WAY_STEP <= reach + o.vehicle.half.l; k++) {
-    if (at.every((p) => flat(way[k]!, p) >= width)) continue;
+    if (at.every((p) => apart(way[k]!, p, width))) continue;
     const gap = k * WAY_STEP - st.half.l - o.vehicle.half.l * Math.abs(ox * tx + oz * tz) - o.vehicle.half.w * Math.abs(ox * tz - oz * tx);
     const allowed = gap <= FOLLOW_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - FOLLOW_GAP));
     if (allowed < out.allowed) {
@@ -229,6 +236,19 @@ const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead): vo
   }
 };
 
+/**
+ * Broad phase of `lookAhead` (a bounding-square cull before the narrow phase, Ericson, "Real-Time
+ * Collision Detection", ch. 7): is `o` farther from `self` along x or z than any of its rules reads
+ * another vehicle? The bound adds them all up: `onItsWay` within its reach, `bodiesMeet` within both
+ * reaches and bodies, the crossing within `CROSS_LOOK` of each along its line (and its clearance),
+ * the vehicle ahead within the reach and both widths; `slack` is how far the pose lies from the
+ * position, and a metre for rounding. Past it none of them changes anything, so none is asked.
+ */
+const outOfReach = (self: Vehicle, o: Vehicle, reach: number, slack: number): boolean => {
+  const r = slack + 1 + 2 * CROSS_LOOK + CROSS_MARGIN + SIDE_MARGIN + reach + reachOf(o) + bodySpan(self.vehicle.half) + bodySpan(o.vehicle.half);
+  return Math.abs(o.position.x - self.position.x) > r || Math.abs(o.position.z - self.position.z) > r;
+};
+
 /** What is in a vehicle's way: anyone with a body in front of it, the vehicle ahead going its way, and crossing traffic with right of way. */
 const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, Vehicle>, pose: { x: number; z: number; tx: number; tz: number }): Ahead => {
   const st = self.vehicle;
@@ -257,8 +277,9 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
   // Its way ahead, far enough for both the vehicles on it and the crossings, read once if needed.
   let way: { x: number; z: number }[] | null = null;
   const mine = () => (way ??= wayAhead(self, Math.max(reach + 8, CROSS_LOOK)));
+  const slack = Math.abs(pose.x - self.position.x) + Math.abs(pose.z - self.position.z);
   for (const o of live.values()) {
-    if (o === self) continue;
+    if (o === self || outOfReach(self, o, reach, slack)) continue;
     onItsWay(self, o, mine, reach, out);
     const ox = Math.sin(o.yaw);
     const oz = Math.cos(o.yaw);
@@ -437,7 +458,7 @@ const crowded = (live: ReadonlyMap<EntityId, Vehicle>, route: number, s: number,
       if (flat(o.position, at) < APPEAR_AHEAD + o.vehicle.half.l + 9) {
         ahead ??= pointsAlong(lane.points, s, Math.min(lane.length, s + APPEAR_AHEAD), WAY_STEP);
         const theirs = wayAhead(o, APPEAR_AHEAD);
-        if (ahead.some((p) => theirs.some((q) => flat(p, q) < o.vehicle.half.w + SPAWN_BESIDE))) return true;
+        if (ahead.some((p) => theirs.some((q) => !apart(p, q, o.vehicle.half.w + SPAWN_BESIDE)))) return true;
       }
       continue;
     }

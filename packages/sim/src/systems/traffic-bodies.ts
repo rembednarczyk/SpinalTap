@@ -123,14 +123,30 @@ const bodiesAhead = (v: Vehicle, to: number): Sweep => {
 };
 
 /**
+ * At least a body's share of how far apart two centres `bodiesMeet` still reads (its half diagonal a
+ * `STEP` longer, half the gap): its length and width added, never under the diagonal. For a broad phase.
+ */
+export const bodySpan = (h: Half): number => h.l + STEP / 2 + h.w + BODY_GAP / 2;
+
+/** A body's half diagonal a `STEP` longer, worked out once per size (a vehicle keeps its `half`): memoised, the same number. */
+const diagonals = new WeakMap<Half, number>();
+const diagonal = (h: Half): number => {
+  let d = diagonals.get(h);
+  if (d === undefined) diagonals.set(h, (d = Math.hypot(h.l + STEP / 2, h.w)));
+  return d;
+};
+
+/**
  * Where the bodies of `a` driving up to `reachA` ahead and `b` up to `reachB` would meet: the
  * nearest of those places along each (m), or null if they do not.
  */
 export const bodiesMeet = (a: Vehicle, reachA: number, b: Vehicle, reachB: number): { readonly a: number; readonly b: number } | null => {
   const [ha, hb] = [a.vehicle.half, b.vehicle.half];
   // Two bodies whose centres lie farther apart than both their half diagonals, each a `STEP` longer, do not touch.
-  const apart = Math.hypot(ha.l + STEP / 2, ha.w) + Math.hypot(hb.l + STEP / 2, hb.w) + BODY_GAP;
-  if (Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z) > reachA + reachB + apart) return null;
+  const apart = diagonal(ha) + diagonal(hb) + BODY_GAP;
+  // One axis farther apart says so without the root: the distance is never under it.
+  const [dx, dz, far] = [a.position.x - b.position.x, a.position.z - b.position.z, reachA + reachB + apart];
+  if (Math.abs(dx) > far || Math.abs(dz) > far || Math.hypot(dx, dz) > far) return null;
   // Off the stretches where the two routes' bodies meet at all (stepped aside, a vehicle leaves its lane's).
   const [sa, sb] = [a.vehicle, b.vehicle];
   if (sa.aside === 0 && sb.aside === 0 && !mayMeet(sa.route, sa.s, sa.s + reachA, sb.route, sb.s, sb.s + reachB)) return null;
