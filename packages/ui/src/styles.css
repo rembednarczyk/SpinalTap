@@ -313,6 +313,8 @@ kbd {
 .toast--memory { border-color: var(--magenta); box-shadow: 0 0 18px rgba(255, 61, 139, 0.25); }
 .toast--money { border-color: var(--amber); }
 .toast--quest { border-color: var(--ok); }
+/* A side quest just taken (ADR-0108, stage 1): its own colour and an open diamond, apart from the main thread. */
+.toast--side-quest { border-color: var(--cyan); }
 .toast__icon { font-family: var(--font-mono); color: var(--cyan); min-width: 1.4em; }
 .toast__title { font-weight: 700; letter-spacing: 0.06em; }
 .toast__text { font-size: 14px; color: var(--ink-dim); margin-top: 2px; }

@@ -469,7 +469,7 @@ let toastSeq = 0;
  * memories) and those marked `keep` (a level up, a failed save or load). Ordinary system
  * toasts (a purchase, a refusal at the counter) come and go in order like the rest.
  */
-const isKeptToast = (t: Toast): boolean => t.kind === "quest" || t.kind === "memory" || t.keep === true;
+const isKeptToast = (t: Toast): boolean => t.kind === "quest" || t.kind === "side-quest" || t.kind === "memory" || t.keep === true;
 
 const sameText = (a: DomainText, b: DomainText): boolean => (typeof a === "string" || typeof b === "string" ? a === b : JSON.stringify(a) === JSON.stringify(b));
 

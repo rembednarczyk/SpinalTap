@@ -158,6 +158,7 @@ export const plWorld = {
   "progress.levelUpPoints": "Punkt atrybutu i punkt perku do rozdania",
   // Quest and contract toasts.
   "quest.updated": "Zadanie zaktualizowane",
+  "quest.sideNew": "Nowe zadanie poboczne: {title}",
   "quest.completed": "Zlecenie wykonane",
   "quest.contractNew": "Nowy kontrakt: {kind}",
   "quest.pay": "Stawka: {reward} €$",

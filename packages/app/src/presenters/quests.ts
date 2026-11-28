@@ -1,10 +1,19 @@
-import { CONTRACT_KINDS, type Contract, FACTIONS, contractClearedNote, contractFailureNote, contractKind } from "@seki/core";
+import { CONTRACT_KINDS, type Contract, FACTIONS, QUEST_DEFINITIONS, type QuestDefinition, contractClearedNote, contractFailureNote, contractKind } from "@seki/core";
 import { type Translate, type TranslateText, translate, translateText } from "@seki/ui";
 import { returnForPay } from "../journal";
 import type { Presenter } from "./context";
 
 /** Body of the "new contract" toast: what is at stake and what it pays. */
 const acceptedText = (t: Translate, c: Contract): string => t(`quest.accepted.${contractKind(c)}`, { targets: c.targets, pay: t("quest.pay", { reward: c.reward }) });
+
+/**
+ * The side quest a step reached has just started (ADR-0108, stage 1): its first step, of a quest
+ * off the main thread. Its start comes as the first step's `QuestAdvanced`, so the event stays.
+ */
+const takenSideQuest = (questId: string, stepId: string): QuestDefinition | undefined => {
+  const quest = QUEST_DEFINITIONS.find((q) => q.id === questId);
+  return quest && !quest.main && quest.steps[0]?.id === stepId ? quest : undefined;
+};
 
 /** Quests, contracts and the story: objectives, contract steps, reputation, endings and memories. */
 export const presentQuests: Presenter = ({ bus, render, audio, ui, toast }) => {
@@ -15,7 +24,9 @@ export const presentQuests: Presenter = ({ bus, render, audio, ui, toast }) => {
   const tx: TranslateText = (text) => translateText(locale(), text);
   return [
     bus.on("QuestAdvanced", (e) => {
-      toast("quest", t("quest.updated"), tx(e.objective));
+      const side = takenSideQuest(e.questId, e.stepId);
+      if (side) toast("side-quest", t("quest.sideNew", { title: tx(side.title) }), tx(e.objective));
+      else toast("quest", t("quest.updated"), tx(e.objective));
       audio.play("quest-update");
     }),
     bus.on("QuestCompleted", (e) => {
