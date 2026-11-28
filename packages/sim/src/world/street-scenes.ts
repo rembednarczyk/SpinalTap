@@ -1,10 +1,10 @@
-import { type EncounterDef, type EntityId, type Vec3, addStack, credit, encounterAvailable, hasFlag, markEncounter } from "@seki/core";
+import { type EncounterDef, type EntityId, type Vec3, credit, encounterAvailable, hasFlag, markEncounter } from "@seki/core";
 import { ENCOUNTER_REWARDS, type EncounterReward } from "../content/encounter-rewards";
 import { castViewOf } from "../content/cast";
 import { ENCOUNTERS } from "../content/encounters";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
-import { adjustReputation, raiseFlag } from "./domain-ops";
+import { adjustReputation, grantItems, raiseFlag } from "./domain-ops";
 
 /**
  * Street encounters (ADR-0032, ADR-0034): a short ink scene starts when the player comes near
@@ -111,13 +111,7 @@ export const payReward = (ctx: SimContext, reward: EncounterReward): void => {
       ctx.bus.emit("EddiesChanged", { balance: r.wallet.eddies, delta: reward.eddies });
     }
   }
-  for (const { item, qty } of reward.items ?? []) {
-    const d = ctx.state.domain;
-    const r = addStack(d.inventory, d.equipment, item, qty);
-    if (r.added <= 0) continue;
-    ctx.state.domain = { ...d, inventory: r.inventory };
-    ctx.bus.emit("ItemAdded", { ref: { stack: item }, defId: item, qty: r.added, source: "quest" });
-  }
+  grantItems(ctx, reward.items ?? []);
 };
 
 const paidFlag = (flag: string): string => `paid:${flag}`;

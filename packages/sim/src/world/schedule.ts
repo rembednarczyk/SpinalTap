@@ -1,5 +1,6 @@
 import { GAME_SECONDS_PER_REAL_SECOND, type GameClock, type Vec3, angleDelta, minuteOfDay, secondsSince } from "@seki/core";
-import type { Entity, Interactable, ScheduleDef, SchedulePose, ScheduleStop } from "./components";
+import type { Entity, Interactable, ScheduleDef, Scheduled, SchedulePose, ScheduleStop } from "./components";
+import { isPresent } from "../content/builders";
 
 /** Index of the stop in force at the clock's minute; before the first stop of the day, yesterday's last. */
 export const currentStopIndex = (def: ScheduleDef, clock: GameClock): number => {
@@ -58,6 +59,12 @@ export const scheduledPose = (def: ScheduleDef, clock: GameClock): SchedulePose 
   if (walking) return { stop, ...walking, arrived: false };
   return { stop, position: restPoint(current), heading: current.yaw, arrived: true };
 };
+
+/** The plan a character follows under `flags` (ADR-0108): the first variant whose condition holds, else its own. */
+export const planFor = (def: ScheduleDef, flags: readonly string[]): ScheduleDef => def.variants?.find((v) => isPresent(v.when, flags))?.plan ?? def;
+
+/** The plan in force of a scheduled NPC, as the schedule system last chose it. */
+export const planOf = (s: Scheduled): ScheduleDef => s.plan ?? s.def;
 
 /** The interaction an NPC offers at its current stop. */
 export const scheduledInteraction = (def: ScheduleDef, stop: number, own: Interactable | null): Interactable | null => {

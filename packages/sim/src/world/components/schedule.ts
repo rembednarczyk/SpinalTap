@@ -1,3 +1,4 @@
+import type { Presence } from "../../content/builders";
 import type { Vec3 } from "@seki/core";
 import type { ActivityPlan } from "../activity-types";
 import type { Interactable } from "./interaction";
@@ -31,6 +32,18 @@ export interface ScheduleDef {
   readonly stops: readonly [ScheduleStop, ...ScheduleStop[]];
   /** Walking speed along the path, metres per real second. */
   readonly speed: number;
+  /**
+   * Other plans of the same character by the flags (ADR-0108): the first whose `when` holds is
+   * followed instead of this one (its own stops, their places and interactions). A plan of a
+   * variant has no variants of its own.
+   */
+  readonly variants?: readonly ScheduleVariant[];
+}
+
+/** A plan the character follows while `when` holds (a flag of a quest's outcome, say). */
+export interface ScheduleVariant {
+  readonly when: Presence;
+  readonly plan: ScheduleDef;
 }
 
 /** Where the plan wants the NPC right now. A pure function of the plan and the clock. */
@@ -49,6 +62,8 @@ export interface SchedulePose {
  */
 export interface Scheduled {
   readonly def: ScheduleDef;
+  /** The plan in force by the flags (`def` or one of its variants), set with the pose; `def` until then. */
+  plan?: ScheduleDef;
   /** The NPC's own interaction; a stop may replace it while it is current. */
   readonly own: Interactable | null;
   /** Where the plan wants the NPC this step; null until the schedule system first runs. */

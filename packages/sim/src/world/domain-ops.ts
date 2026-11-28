@@ -3,6 +3,7 @@ import {
   type LootContainer,
   type LootLine,
   addContainer,
+  addStack,
   bestLootRarity,
   type ContractFailure,
   type FactionId,
@@ -11,6 +12,7 @@ import {
   type ProgressEvent,
   QUEST_DEFINITIONS,
   type ReputationCause,
+  type RewardItem,
   changeReputation,
   contractFailedFlag,
   contractKind,
@@ -77,6 +79,20 @@ export const grantMemory = (ctx: SimContext, id: MemoryId): void => {
   ctx.state.domain = { ...ctx.state.domain, character: unlockMemory(ctx.state.domain.character, id) };
   const m = MEMORY_CATALOG[id];
   ctx.bus.emit("MemoryUnlocked", { memoryId: id, title: m.title, description: m.description });
+};
+
+/**
+ * Puts stackable items of a reward in the bag (a street scene's, a quest's: ADR-0034, ADR-0108),
+ * each as far as it fits; what does not fit is not paid.
+ */
+export const grantItems = (ctx: SimContext, items: readonly RewardItem[]): void => {
+  for (const { item, qty } of items) {
+    const d = ctx.state.domain;
+    const r = addStack(d.inventory, d.equipment, item, qty);
+    if (r.added <= 0) continue;
+    ctx.state.domain = { ...d, inventory: r.inventory };
+    ctx.bus.emit("ItemAdded", { ref: { stack: item }, defId: item, qty: r.added, source: "quest" });
+  }
 };
 
 /** Puts a container into the domain (the loot system spawns its bag) and reports it. */
