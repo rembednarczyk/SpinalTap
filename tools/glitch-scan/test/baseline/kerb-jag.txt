@@ -24,12 +24,11 @@ podzamcze-1-2 870,740
 podzamcze-2-0 1050,260
 podzamcze-2-0 980,280
 podzamcze-2-0 1090,280
-podzamcze-2-0 1060,320
 podzamcze-2-0 920,330
+podzamcze-2-0 1070,330
 podzamcze-2-1 1070,440
 podzamcze-2-1 1080,450
 podzamcze-2-1 1070,480
 podzamcze-2-1 1110,500
-podzamcze-2-2 1070,610
 stare-miasto-1-0 620,-240
 stare-miasto-1-1 740,150

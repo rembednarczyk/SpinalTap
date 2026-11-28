@@ -55,12 +55,10 @@ export const KERBS_CHECKED: ReadonlyMap<string, { readonly width: number; readon
   ["w719381318", { width: 8.7, offset: 0.3, reason: "Lubartowska north of Kowalska: kerb to kerb (T-379)" }],
   // 3 Maja: four lanes, kerbs −6.0…+5.9 m; BDOT10k 11 m laid the left kerb 0.7 m in the left lane.
   ["w757848901", { width: 11.9, offset: 0, reason: "3 Maja by Krakowskie Przedmieście: four lanes kerb to kerb (T-380)" }],
-  // Rondo Dmowskiego: three lanes and the bus lane −7.0…+7.0 m; BDOT10k 10.6 m laid the bus lane as a sidewalk.
-  ["w330086794", { width: 14, offset: 0, reason: "Rondo Dmowskiego: three lanes and the bus lane kerb to kerb (T-381)" }],
+  // Held (T-381, T-384): Rondo Dmowskiego w330086794 (14 m, offset 0) and Podzamcze southbound w1004768546 (6.2 m,
+  // offset -0.4) wait for the traffic by Ruska and Lwowska, held up twice as long with them (G-999).
   // Rondo Mohyły: two lanes −3.8…+3.2 m, the painted island beyond them (G-994); BDOT10k 12.5 m laid 2.5 m on the central island's lawn.
   ["w330086796", { width: 7, offset: 0.3, reason: "Rondo Mohyły: its two lanes, the painted island apart (T-382)" }],
   // Turystyczna by Rondo Cybulskiego: three lanes −4.8…+5.5 m; BDOT10k 7.1 m laid the left lane as a sidewalk.
   ["w384719820", { width: 10.3, offset: -0.4, reason: "Turystyczna by Rondo Cybulskiego: three lanes kerb to kerb (T-383)" }],
-  // Podzamcze southbound: two lanes between the painted island's line (−2.7) and the west kerb (+3.5); BDOT10k 13.3 m took in the island.
-  ["w1004768546", { width: 6.2, offset: -0.4, reason: "Podzamcze southbound: its two lanes, the painted island apart (T-384)" }],
 ]);

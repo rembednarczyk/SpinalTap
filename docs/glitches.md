@@ -17,6 +17,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Próba 27.11 noc (gałąź fix/g982-rampa-w-skrzyzowaniu, 6bf7b502, bez PR): rampa stron także dla par odcinków idących prosto przez skrzyżowanie zdejmuje jedno miejsce (krakowskie-1-1 190,80), ale dodaje 3 kerb-gap-bare (krakowskie-1-1 200..210,20..30 i 190..200,90..100, krakowskie-2-1 390..400,40..50); miejsca z wpisu zostają. Plac Wolności z Bernardyńską to inny układ: krótki łącznik w1054482135 (6,2 m, prawa strona 4,84 m z BDOT10k) skręca w Bernardyńską o ok. 30°, na progu STRAIGHT_ON, więc idzie gałęzią narożnika bez rampy stron; dodanie tam rampy psuje test Lubartowskiej z Olejną i nie usuwa zygzaka w teście syntetycznym. Kandydat: rampa stron przed zaokrągleniem narożnika (najpierw ramp, potem domknięcie w dysku), z testem narożnika Olejnej jako ograniczeniem.
 - Kurator E4 r2 28.11: klasa obejmuje 34 klucze kerb-jag Podzamcza i Nabrzeża na grafie E4, w tym 3 nowe po wyjątkach KERBS_CHECKED (617,4; 467,8), (629,3; 541,1), (1057,8; 267,9), 0,22–0,31 m.
 - 28.11: Łęczyńska przy zebrze (2663,1; 109,4), zygzak 0,36–0,46 m, na grafie E4 przeszła z testu G-837 (kerb-jag-places) do tej klasy; test ma ją znów objąć, gdy G-982 zostanie naprawione.
+- fix/e4-wyjatki-szerokosci 28.11: nowy kerb-jag na złączu wyjątku KERBS_CHECKED Ronda Mohyły w330086796 (1087,8; 454,4) 0,17 m (podzamcze-2-1 1080..1090,450..460). Z wyjątkami Ronda Dmowskiego (1061,5; 322,8) 0,26 m i ul. Podzamcze (1078,3; 614,7) 0,23-0,25 m były jeszcze dwa; te wyjątki są wstrzymane (G-999) i wrócą z nimi.
 ### G-981 Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu (pozostałość G-980)
 - Status: zgłoszone (27.11)
 - Ważność: S3 · Zasięg: ucieczki przy fasadach ukośnych do kierunku „od gracza”, gdy przechodzień startuje kilka dziesiątych metra od punktu testu G-980; Krakowskie Przedmieście przy (275,4; −123,9) · Koszt: duży
@@ -2308,6 +2309,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Na grafie E4 między aleją a wschodnim krawężnikiem (−7,4 m od osi) leży chodnik −6,6…−4,3 z krawężnikiem; na ortofoto PZGiK 2025-04 to kostka placu z autami parkującymi równolegle. Jedna szerokość jezdni nie pasuje, bo przy zebrze jezdnia ma 8,8 m. Poprawka: pas postojowy jako obszar parkingu z ortofoto (ADDED_AREAS, wzorzec T-164) z pierwszeństwem nad pasem chodnika grafu. Przegląd kuratora po E4.
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (corrections, streets/graph-bands)
+
+### G-999 Auta trasy 69 stoją 2× dłużej przy Ruskiej i Lwowskiej z szerokościami kuratora na Rondzie Dmowskiego i ul. Podzamcze
+- Ważność: S3 · Zasięg: skrzyżowanie Ruskiej i Lwowskiej (1081; 448), wlot zachodni (1050–1070; 440–450), podzamcze-2-1; trasa 69 (Biernackiego → Lwowska → Rondo Dmowskiego)
+- Opis: Z wyjątkami KERBS_CHECKED w330086794 (Rondo Dmowskiego 14 m na osi OSM zamiast BDOT10k 10,6 m 2,2 m na lewo, T-381) i w1004768546 (ul. Podzamcze 6,2 m zamiast 13,3 m, T-384) minuta ruchu traffic-junction-drive przy (1081; 448) daje stood: ziarno 3 86,3 → 176,5 s (próg 113), ziarno 7 95,5 → 110,7 s (próg 106); 12 ziaren razem 1224 → 2031 s (+66%), kolizje 9 → 20. Bisekcja (28.11): bez Mohyły w330086796 bez zmian; bez obu wpisów wynik main; bez samej ul. Podzamcze 106,0/110,7. Stoją auta trasy 69 (ziarno 3: 12 → 69 s, ziarno 6: 1 → 54 s) na zachodnim wlocie; jej pas na Rondzie Dmowskiego przesuwa się o ok. 2 m na południe (z 333,1 na 335,3), bez nowego załamania. Przyczyny w ruchu nie ustalono. Do czasu poprawki oba wyjątki zdjęte (gałąź fix/e4-wyjatki-szerokosci).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (systems/ai, traffic)
+- Test przyjęcia: packages/sim/test/traffic-junction-drive.test.ts „by Ruska and Lwowska” (ziarna 3 i 7) zielony z wpisami KERBS_CHECKED w330086794 i w1004768546
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

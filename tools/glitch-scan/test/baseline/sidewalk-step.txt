@@ -269,12 +269,15 @@ podzamcze-2-0 1046,206
 podzamcze-2-0 1003,298
 podzamcze-2-0 997,300
 podzamcze-2-0 947,312
+podzamcze-2-0 1039,330 *2
+podzamcze-2-0 1069,354
 podzamcze-2-1 925,463
 podzamcze-2-1 926,466
 podzamcze-2-1 1098,544
 podzamcze-2-1 1096,552
 podzamcze-2-1 1094,563
-podzamcze-2-1 1081,575
+podzamcze-2-1 1082,564
+podzamcze-2-1 1082,570
 podzamcze-2-2 995,591
 podzamcze-2-2 977,597
 podzamcze-2-2 950,606
