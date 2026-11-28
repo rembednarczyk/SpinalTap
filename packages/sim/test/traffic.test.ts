@@ -41,8 +41,9 @@ const nearTurn = (r: TrafficRoute): readonly [number, number] | undefined =>
     return Math.hypot(p.x - TURNS_AT.x, p.z - TURNS_AT.z) < 150;
   });
 
-const busySim = (seed = 3, at = TYSIACLECIA, hour = 8) => {
-  const sim = Simulation.create({ seed, crowd: "high" });
+/** The morning's full traffic round `at`, with the crowd high unless `crowd` says otherwise (the traffic stays high). */
+const busySim = (seed = 3, at = TYSIACLECIA, hour = 8, crowd: "off" | "high" = "high") => {
+  const sim = Simulation.create({ seed, crowd, traffic: "high" });
   skipTo(sim, hm(hour));
   teleportPlayer(sim, at, Math.PI / 2);
   run(sim, 2);
@@ -428,7 +429,11 @@ describe("the traffic in the simulation (ADR-0050)", () => {
     // The car lanes that turn round by Mełgiewska, each on a route joined at the junctions.
     const turning = TRAFFIC_ROUTES.filter((r) => r.use === "cars" && nearTurn(r) !== undefined);
     expect(turning.length).toBeGreaterThanOrEqual(4);
-    const sim = busySim(3, TURNS_AT);
+    // Without the crowd: nobody walks into the turns round there (with it high, the same eleven cars
+    // drive through on the same steps, none faster, 28.11), and a passer-by could only slow a car,
+    // never take it through faster. Its 30-odd walkers and the cars' looks at their bodies were
+    // about a fifth of the test's time (profile, 28.11).
+    const sim = busySim(3, TURNS_AT, 8, "off");
     const through = new Set<number>();
     let fastest = 0;
     // Only the ones seen driving up to the turn: one can appear in it, out of sight, at its timetable's speed.
