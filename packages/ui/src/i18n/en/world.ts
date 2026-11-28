@@ -31,6 +31,11 @@ export const enWorld = {
   "map.zoomIn": "Zoom in",
   "map.zoomOut": "Zoom out",
   "map.me": "Me",
+  "map.waypoint": "Your waypoint",
+  "map.waypoint.clear": "Remove waypoint",
+  "map.route": "Distance on foot",
+  "map.route.m": "{n} m",
+  "map.route.km": "{n} km",
   "map.attribution": "Map data © OpenStreetMap contributors (ODbL) · terrain: GUGiK NMT",
   // Metro kiosk and ride.
   "metro.dialog": "Metro map",

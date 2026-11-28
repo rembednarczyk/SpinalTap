@@ -11,6 +11,7 @@ import type {
   EndScreenIntents,
   HackIntents,
   LootIntents,
+  MapIntents,
   MetroIntents,
   PhoneIntents,
   ProgressionIntents,
@@ -51,6 +52,7 @@ export const useGraphicsIntents = (): GraphicsIntents => useUiContext().intents;
 export const usePhoneIntents = (): PhoneIntents => useUiContext().intents;
 export const useContractIntents = (): ContractIntents => useUiContext().intents;
 export const useJournalIntents = (): JournalIntents => useUiContext().intents;
+export const useMapIntents = (): MapIntents => useUiContext().intents;
 export const useHackIntents = (): HackIntents => useUiContext().intents;
 export const useMetroIntents = (): MetroIntents => useUiContext().intents;
 export const useRadioIntents = (): RadioIntents => useUiContext().intents;
