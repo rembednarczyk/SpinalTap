@@ -77,3 +77,15 @@ export const raySolidEntity = (origin: Vec3, dir: Vec3, e: SolidEntity, maxDist:
   }
   return best;
 };
+
+/**
+ * Does a ray hit a solid entity within `maxDist`: `raySolidEntity(...) !== null`, without looking
+ * for the nearest of its prisms once one is hit (an early-out query: a sight line asks whether, not
+ * where). The prisms before the first hit are asked as `raySolidEntity` asks them, so the same answer.
+ */
+export const raySolidEntityHits = (origin: Vec3, dir: Vec3, e: SolidEntity, maxDist: number): boolean => {
+  if (!e.prisms) return raySolid(origin, dir, e.solid, e.slope, maxDist) !== null;
+  if (rayAabb(origin, dir, e.solid, maxDist) === null) return false;
+  for (const p of e.prisms) if (rayPrism(origin, dir, p, maxDist) !== null) return true;
+  return false;
+};

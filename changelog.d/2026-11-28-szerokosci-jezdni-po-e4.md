@@ -1,0 +1,1 @@
+Jezdnie ośmiu odcinków Emanuela Grafa, Lubartowskiej, 3 Maja, Ronda Mohyły i Turystycznej mają szerokość od krawężnika do krawężnika zmierzoną na ortofoto zamiast z BDOT10k: pasy włączania i lewe pasy nie leżą już na chodniku (ADR-0104, T-375–T-380, T-382, T-383).

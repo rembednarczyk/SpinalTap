@@ -52,7 +52,7 @@ def entry(text, gid):
 
 
 def next_number(prefix, *texts):
-    nums = [int(n) for t in texts for n in re.findall(r"\b" + prefix + r"-(\d{3})\b", t)]
+    nums = [int(n) for t in texts for n in re.findall(r"\b" + prefix + r"-(\d{3,})\b", t)]
     return f"{prefix}-{max(nums) + 1:03d}"
 
 
@@ -168,7 +168,7 @@ def t_new(a):
     t = read(TOPO)
     tid = next_number("T", t)
     lines = t.split("\n")
-    last = max(k for k, l in enumerate(lines) if re.match(r"^\| T-\d{3} \|", l))
+    last = max(k for k, l in enumerate(lines) if re.match(r"^\| T-\d{3,} \|", l))
     lines.insert(last + 1, f"| {tid} | " + " | ".join(a.komorki) + " |")
     write(TOPO, "\n".join(lines))
     print(tid)
