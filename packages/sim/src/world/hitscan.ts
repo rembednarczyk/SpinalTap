@@ -4,7 +4,7 @@ import { type Aabb, rayAabb } from "./collision";
 import { rayDecks } from "./deck";
 import { type GroundField, groundOf } from "./ground";
 import { solidIndexOf } from "./solid-index";
-import { raySolidEntity } from "./solids";
+import { raySolidEntity, raySolidEntityHits } from "./solids";
 import type { Entity } from "./components";
 import { bodyHeightOf, crouchOf, rayHitboxes } from "./hitboxes";
 
@@ -99,7 +99,7 @@ export const lineOfSight = (world: World<Entity>, from: Vec3, to: Vec3, terrain 
   if (len < 1e-6) return true;
   const dir = { x: dx / len, y: dy / len, z: dz / len };
   // Whether, not which: only the solids whose boxes the segment passes, not all of its box's (G-884).
-  if (solidIndexOf(world).someAlongSegment(from, to, (e) => !(sight && e.sightThrough) && raySolidEntity(from, dir, e, len) !== null)) return false;
+  if (solidIndexOf(world).someAlongSegment(from, to, (e) => !(sight && e.sightThrough) && raySolidEntityHits(from, dir, e, len))) return false;
   return !terrain || groundRay(groundOf(world), from, dir, len) === null;
 };
 

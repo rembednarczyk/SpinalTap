@@ -11,6 +11,8 @@ import {
   prismsAt,
   rayPrism,
   rayPrismRange,
+  raySolidEntity,
+  raySolidEntityHits,
   resolveCirclePrism,
 } from "../src";
 
@@ -130,5 +132,32 @@ describe("convex prisms (ADR-0043)", () => {
     const e = { id: 1, position: { x: 0, y: 0, z: 0 }, prevPosition: { x: 0, y: 0, z: 0 }, yaw: 0, prevYaw: 0, pitch: 0, solid: square.box, prisms: [square, square] };
     const { prisms: _parts, ...b } = e;
     expect(collidersOf([e, b]).map((c) => c.prism !== null)).toEqual([true, true, false]);
+  });
+});
+
+describe("whether a ray hits a solid of prisms (raySolidEntityHits)", () => {
+  it("answers as raySolidEntity does, on 4000 rays through and past a building of turned parts", () => {
+    const parts = [0, 17, 35, 62, 90].map((deg, i) => makePrism(turned(i * 3, i % 2 ? 2 : -2, 4, 2.5, deg), i * 0.5, 3 + i));
+    const e = { id: 1, position: { x: 0, y: 0, z: 0 }, prevPosition: { x: 0, y: 0, z: 0 }, yaw: 0, prevYaw: 0, pitch: 0, solid: boundsOfPrisms(parts), prisms: parts };
+    const box = { id: 2, position: { x: 0, y: 0, z: 0 }, prevPosition: { x: 0, y: 0, z: 0 }, yaw: 0, prevYaw: 0, pitch: 0, solid: square.box };
+    // A fixed sequence (an LCG), not Math.random: the same rays every run.
+    let seed = 12345;
+    const next = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 2 ** 32) * 2 - 1;
+    let hits = 0;
+    for (let i = 0; i < 4000; i++) {
+      const origin = { x: 6 + next() * 14, y: 2 + next() * 3, z: next() * 10 };
+      const d = { x: next(), y: next() * 0.3, z: next() };
+      const len = Math.hypot(d.x, d.y, d.z) || 1;
+      const dir = { x: d.x / len, y: d.y / len, z: d.z / len };
+      const max = 2 + (next() + 1) * 12;
+      for (const s of [e, box]) {
+        const hit = raySolidEntity(origin, dir, s, max) !== null;
+        expect(raySolidEntityHits(origin, dir, s, max)).toBe(hit);
+        if (hit) hits++;
+      }
+    }
+    // Both answers come up often enough to compare.
+    expect(hits).toBeGreaterThan(400);
+    expect(hits).toBeLessThan(7600);
   });
 });
