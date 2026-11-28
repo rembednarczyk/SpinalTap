@@ -23,6 +23,13 @@ const TABS: readonly (readonly [CharacterTab, string])[] = [
 
 const KEYS: Readonly<Record<string, CharacterTab>> = { KeyI: "inventory", Tab: "sheet", KeyK: "progress", KeyJ: "journal", KeyM: "map" };
 
+/** The brackets turn the tabs, as a pad's bumpers do (ADR-0107: LB and RB reach the UI as `[` and `]`). */
+const TURN: Readonly<Record<string, number>> = { BracketLeft: -1, BracketRight: 1 };
+const turnedTab = (tab: CharacterTab, by: number): CharacterTab => {
+  const i = TABS.findIndex(([id]) => id === tab);
+  return (TABS[(i + by + TABS.length) % TABS.length] as (typeof TABS)[number])[0];
+};
+
 const AMMO_ORDER = Object.keys(AMMO_CATALOG) as AmmoId[];
 
 /** Rounds in the pouch, for the top bar: the types she has, or 9 mm when she has none. */
@@ -102,6 +109,9 @@ export const CharacterScreen = () => {
       if (target) {
         e.preventDefault();
         if (!e.repeat) toggle(target);
+      } else if (TURN[e.code] !== undefined && tab !== null) {
+        e.preventDefault();
+        show(turnedTab(tab, TURN[e.code] as number));
       } else if (e.code === "Escape" && tab !== null) {
         e.preventDefault();
         close();
@@ -109,7 +119,7 @@ export const CharacterScreen = () => {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [modal, toggle, close, tab]);
+  }, [modal, toggle, show, close, tab]);
 
   // The app hears about every open, tab change and close, whoever made it.
   const told = useRef<CharacterTab | null>(null);

@@ -25,7 +25,7 @@ const EndScreenCard = ({ vm, intents }: { vm: EndScreenVm; intents: EndScreenInt
   const t = useT();
   const say = (key: string) => (isMessageKey(key) ? t(key) : key);
   return (
-    <div className="screen screen--end" data-testid="end-screen" role="dialog" aria-modal="true" aria-labelledby="end-heading">
+    <div className="screen screen--end" data-own-keys data-testid="end-screen" role="dialog" aria-modal="true" aria-labelledby="end-heading">
       <div className="end">
         <h2 id="end-heading" className="end__heading">
           {t("endScreen.heading")}

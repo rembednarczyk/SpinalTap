@@ -1,12 +1,25 @@
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 import { freeze, gameState, place, step, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
 
+/**
+ * M0 in three steps on one page (ADR-0046, as the shared game below): the first cold boot and the
+ * new game in `beforeAll`, the dialogue and the quicksave in the first test, the reload and the load
+ * from IndexedDB in the second. As one test it had 180 s for two cold boots and three world builds,
+ * and on a slow runner it ran out 10 s into the last load with the HUD already up (#1103, #1096,
+ * 28.11: boot 43 s, Start 31 s, dialogue 16 s, boot again 42.5 s, load 29 s). Each step now pays
+ * one cold boot at most in the default 90 s, the same 90 s a boot had before.
+ */
 test.describe("M0 smoke", () => {
-  test("title → new game → dialogue → quicksave/quickload → reload and load from IndexedDB", async ({ page }) => {
-    // Two cold boots (the first load and the reload), each about a minute on a CI runner with
-    // the VRoid cast and the city kit: more than the default 90 s.
-    test.setTimeout(180_000);
-    const errors: string[] = [];
+  test.describe.configure({ mode: "serial" });
+  let page: Page;
+  const errors: string[] = [];
+  /** How long the new game took to reach the screen, ms from the click on Start (an annotation). */
+  let startMs = 0;
+  /** The state the quicksave holds: the reload must bring it back. */
+  let saved: Awaited<ReturnType<typeof gameState>>;
+
+  test.beforeAll(async ({ browser }, info) => {
+    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/?seed=7&models=off");
     await waitForGame(page);
@@ -24,7 +37,13 @@ test.describe("M0 smoke", () => {
       }).observe(document.body, { childList: true, subtree: true });
     });
     await newGame(page);
-    const startMs = await waitForPlay(page);
+    startMs = await waitForPlay(page);
+  });
+  test.afterAll(async () => {
+    await page?.close();
+  });
+
+  test("title → new game → dialogue → quicksave/quickload", async () => {
     test.info().annotations.push({ type: "start", description: `new game on screen ${startMs} ms after the click` });
     expect(await page.evaluate(() => (window as unknown as { __loadingSeen: boolean }).__loadingSeen)).toBe(true);
     await expect(page.getByTestId("hud")).toBeVisible();
@@ -65,7 +84,7 @@ test.describe("M0 smoke", () => {
     });
     await page.keyboard.press("F5");
     await page.waitForFunction(() => (window as unknown as { __savedSeen: boolean }).__savedSeen, undefined, { timeout: 20_000 });
-    const saved = await gameState(page);
+    saved = await gameState(page);
     await step(page, 120, { moveZ: -1 });
     expect((await gameState(page)).player).not.toEqual(saved.player);
     await page.keyboard.press("F9");
@@ -75,8 +94,10 @@ test.describe("M0 smoke", () => {
     expect(loaded.player).toEqual(saved.player);
     expect(loaded.flags).toEqual(saved.flags);
     expect(loaded.objective).toBe(saved.objective);
+    expect(errors).toEqual([]);
+  });
 
-    // The save lives in IndexedDB: it survives a page reload.
+  test("the save lives in IndexedDB: reload and load it from the title", async () => {
     await page.reload();
     await waitForGame(page);
     await page.getByRole("button", { name: "Load Game" }).click();
@@ -92,94 +113,110 @@ test.describe("M0 smoke", () => {
 
     expect(errors).toEqual([]);
   });
+});
 
-  test("camera toggles between FPP and TPP", async ({ page }) => {
+/**
+ * The camera, the clinic and the journal share one game (ADR-0046, as npr-perf's city scenes since
+ * 21.11 and W-3's since #1099): on its own each paid the title screen and a new game, some 75 s of a
+ * slow runner's 90, and the clinic ran out of time on main (#1051, #1054, #1055) and on #1096 and
+ * #1098 (28.11). In this order: the camera toggles back to FPP, the clinic leaves Seki inside with a
+ * medkit more and Mori talked to, which neither the journal's objective nor the minimap's marks
+ * read; the journal goes last, as it ends in a reload with the settings changed.
+ */
+test.describe("one game: camera, clinic, journal", () => {
+  test.describe.configure({ mode: "serial" });
+  let page: Page;
+  /** Where the new game put Seki: the journal's checks start from there, as they did in a game of their own. */
+  let start: { x: number; y: number; z: number };
+  test.beforeAll(async ({ browser }, info) => {
+    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
     await page.goto("/?seed=7&models=off");
     await waitForGame(page);
     await newGame(page);
     await waitForPlay(page);
     await freeze(page);
+    const at = (await gameState(page)).player;
+    if (!at) throw new Error("no player after a new game");
+    start = at;
+  });
+  test.afterAll(async () => {
+    await page?.close();
+  });
+
+  test("camera toggles between FPP and TPP", async () => {
     await step(page, 1, { toggleCamera: true });
     await expect(page.getByText("TPP · [V]")).toBeVisible();
     expect((await gameState(page)).cameraMode).toBe("TPP");
     await step(page, 1, { toggleCamera: true });
     expect((await gameState(page)).cameraMode).toBe("FPP");
   });
-});
 
-test("ripperdoc clinic sells a medkit through the UI", async ({ page }) => {
-  await page.goto("/?seed=7&models=off");
-  await waitForGame(page);
-  await newGame(page);
-  await waitForPlay(page);
-  await freeze(page);
-  // Mori at his monitors behind the chair (ADR-0038).
-  await teleportTo(page, await place(page, "clinic", -15.2, 5.2), 0);
-  await step(page, 1);
-  await expect(page.getByTestId("prompt")).toContainText("Mori");
-  await step(page, 1, { interact: true });
-  const shop = page.getByTestId("shop");
-  await expect(shop).toBeVisible();
-  await expect(shop.getByRole("button", { name: /Implant · 650/ })).toBeDisabled();
-  await shop.getByRole("button", { name: /Buy · 90/ }).click();
-  await step(page, 1);
-  await expect(page.getByTestId("gear")).toContainText("Medkits × 2");
-  expect((await gameState(page)).eddies).toBe(30);
-  await shop.getByRole("button", { name: /Leave the clinic/ }).click();
-  await expect(shop).toBeHidden();
+  test("ripperdoc clinic sells a medkit through the UI", async () => {
+    // Mori at his monitors behind the chair (ADR-0038).
+    await teleportTo(page, await place(page, "clinic", -15.2, 5.2), 0);
+    await step(page, 1);
+    await expect(page.getByTestId("prompt")).toContainText("Mori");
+    await step(page, 1, { interact: true });
+    const shop = page.getByTestId("shop");
+    await expect(shop).toBeVisible();
+    await expect(shop.getByRole("button", { name: /Implant · 650/ })).toBeDisabled();
+    await shop.getByRole("button", { name: /Buy · 90/ }).click();
+    await step(page, 1);
+    await expect(page.getByTestId("gear")).toContainText("Medkits × 2");
+    expect((await gameState(page)).eddies).toBe(30);
+    await shop.getByRole("button", { name: /Leave the clinic/ }).click();
+    await expect(shop).toBeHidden();
 
-  // The counter also leads to a conversation with Mori (ink knot "mori").
-  await step(page, 1, { interact: true });
-  await expect(shop).toBeVisible();
-  await shop.getByRole("button", { name: "Talk to Mori" }).click();
-  await expect(shop).toBeHidden();
-  const dialogue = page.getByTestId("dialogue");
-  // Before the first talk with Kaito, Mori sends Seki to him at Neon Koi (G-034).
-  await expect(dialogue).toContainText("He's waiting for you at the Neon Koi");
-  await dialogue.getByRole("button", { name: /End conversation/ }).click();
-  await expect(dialogue).toBeHidden();
-  await step(page, 1);
-  expect((await gameState(page)).dialogue).toBe(false);
-});
+    // The counter also leads to a conversation with Mori (ink knot "mori").
+    await step(page, 1, { interact: true });
+    await expect(shop).toBeVisible();
+    await shop.getByRole("button", { name: "Talk to Mori" }).click();
+    await expect(shop).toBeHidden();
+    const dialogue = page.getByTestId("dialogue");
+    // Before the first talk with Kaito, Mori sends Seki to him at Neon Koi (G-034).
+    await expect(dialogue).toContainText("He's waiting for you at the Neon Koi");
+    await dialogue.getByRole("button", { name: /End conversation/ }).click();
+    await expect(dialogue).toBeHidden();
+    await step(page, 1);
+    expect((await gameState(page)).dialogue).toBe(false);
+  });
 
-test("journal, minimap and settings", async ({ page }) => {
-  // Two cold page loads; on a busy CI runner they alone can take a minute.
-  test.slow();
-  await page.goto("/?seed=7&models=off");
-  await waitForGame(page);
-  await newGame(page);
-  await waitForPlay(page);
-  await freeze(page);
-  await step(page, 1);
+  test("journal, minimap and settings", async () => {
+    // A cold page load at its end; on a busy CI runner it alone can take a minute.
+    test.slow();
+    // Back where the game began: the same chunks and characters about, so the same marks on the minimap.
+    await teleportTo(page, start, 0);
+    await step(page, 2);
 
-  await expect(page.getByTestId("minimap")).toBeVisible();
-  await expect(page.getByTestId("minimap-marker-fixer")).toHaveCount(1);
-  await expect(page.getByTestId("minimap-marker-target")).toHaveCount(1);
+    await expect(page.getByTestId("minimap")).toBeVisible();
+    await expect(page.getByTestId("minimap-marker-fixer")).toHaveCount(1);
+    await expect(page.getByTestId("minimap-marker-target")).toHaveCount(1);
 
-  await page.keyboard.press("KeyJ");
-  const journal = page.getByTestId("journal");
-  await expect(journal).toBeVisible();
-  await expect(journal).toContainText("First job");
-  await expect(journal).toContainText("Talk to Kaito");
-  await page.keyboard.press("KeyJ");
-  await expect(journal).toBeHidden();
+    await page.keyboard.press("KeyJ");
+    const journal = page.getByTestId("journal");
+    await expect(journal).toBeVisible();
+    await expect(journal).toContainText("First job");
+    await expect(journal).toContainText("Talk to Kaito");
+    await page.keyboard.press("KeyJ");
+    await expect(journal).toBeHidden();
 
-  // The character menu's box is where the canvas draws the 3D preview: a real part of the screen.
-  await page.keyboard.press("KeyI");
-  await expect(page.getByTestId("character-screen")).toBeVisible();
-  const box = (await page.getByTestId("character-preview").boundingBox())!;
-  expect(box.width).toBeGreaterThan(180);
-  expect(box.height).toBeGreaterThan(300);
-  await page.keyboard.press("Escape");
-  await expect(page.getByTestId("character-screen")).toBeHidden();
+    // The character menu's box is where the canvas draws the 3D preview: a real part of the screen.
+    await page.keyboard.press("KeyI");
+    await expect(page.getByTestId("character-screen")).toBeVisible();
+    const box = (await page.getByTestId("character-preview").boundingBox())!;
+    expect(box.width).toBeGreaterThan(180);
+    expect(box.height).toBeGreaterThan(300);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("character-screen")).toBeHidden();
 
-  // Headless Chromium may hold the pointer lock, which swallows Esc; pause through the session.
-  await page.evaluate(() => window.__seki!.session.pause());
-  await expect(page.getByTestId("pause-menu")).toBeVisible();
-  await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("radio", { name: "Low" }).click();
-  await expect(page.getByTestId("settings-reload")).toBeVisible();
-  await page.reload();
-  await waitForGame(page);
-  expect(await page.evaluate(() => (JSON.parse(localStorage.getItem("seki.settings.v1") ?? "{}") as { quality?: string }).quality)).toBe("low");
+    // Headless Chromium may hold the pointer lock, which swallows Esc; pause through the session.
+    await page.evaluate(() => window.__seki!.session.pause());
+    await expect(page.getByTestId("pause-menu")).toBeVisible();
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("radio", { name: "Low" }).click();
+    await expect(page.getByTestId("settings-reload")).toBeVisible();
+    await page.reload();
+    await waitForGame(page);
+    expect(await page.evaluate(() => (JSON.parse(localStorage.getItem("seki.settings.v1") ?? "{}") as { quality?: string }).quality)).toBe("low");
+  });
 });

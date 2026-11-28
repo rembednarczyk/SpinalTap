@@ -6,7 +6,7 @@ import { loadModelManifest } from "./model-manifest";
 import { STORY_SOURCES } from "@seki/narrative";
 import { IndexedDbSaveStore, SavePersistence } from "@seki/persistence";
 import { FixedStepLoop, SIM_DT, ground, koiPoint } from "@seki/sim";
-import { DEFAULT_SETTINGS, GameUi, createUiStore, translate } from "@seki/ui";
+import { DEFAULT_SETTINGS, GameUi, createUiStore, translate, PAD_AIM_EVENT } from "@seki/ui";
 import { createRoot } from "react-dom/client";
 import { browserClock } from "./browser-clock";
 import { type DebugApi, createDebugApi } from "./debug-api";
@@ -26,6 +26,7 @@ import { feedTelemetry } from "./telemetry-feed";
 import { feedLookTuning, viewLook } from "./look-tuning";
 import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings } from "./settings";
 import { webHaptics } from "./haptics";
+import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
 
 declare global {
   interface Window {
@@ -190,6 +191,16 @@ let drawScene = !reference;
  * The first frame of a start skips the scene (ADR-0057): the browser paints the loading screen
  * before that frame's update builds the new game's city, which took 1.7 s under SwiftShader.
  */
+/** Where the pad's menu keys go (ADR-0107): the UI's key handlers, and Start to the pause. */
+const padMenu: PadMenuTarget = {
+  inControl: () => session.inControl,
+  paused: () => session.screen === "paused",
+  pause: () => session.pause(),
+  resume: () => session.resume(),
+  press: (key, code) => window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true })),
+};
+/** The stick's angle for the dialogue wheel (ADR-0107 stage 2), as an event on the window. */
+const padAim = createPadAimFeed((angle) => window.dispatchEvent(new CustomEvent(PAD_AIM_EVENT, { detail: angle })));
 let loadingPainted = false;
 const loop = new FixedStepLoop(browserClock, {
   update: () => {
@@ -199,6 +210,12 @@ const loop = new FixedStepLoop(browserClock, {
     feedAimAssist(input.aimAssist, s, session.sim, input.shoulder.left);
     feedDrivingAssist(s, session.sim);
     const frame = input.poll();
+    // The pad in menus and conversations (ADR-0107): its keys reach the UI as the keyboard's;
+    // in a conversation the stick points at a slot of the wheel instead (stage 2).
+    const talking = ui.getState().dialogue !== null;
+    input.stickAsMenuKeys(!talking);
+    feedPadMenu(input.takeMenuKeys(), padMenu);
+    padAim(talking, input.menuAim);
     // The camera takes the shoulder of the frame the shots start from, in the same step (G-275).
     renderer.rig.leftShoulder = frame.leftShoulder === true;
     // Each device's sensitivity is the adapter's (ADR-0072); the zoom and ADS slowdown stay here.

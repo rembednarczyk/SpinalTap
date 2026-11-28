@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../i18n/use-t";
 import type { DialogueIntents } from "../intents";
 import type { DialogueVm } from "../store/ui-vm";
-import { type WheelSlot, stepSlot, wheelSlots } from "./wheel-layout";
+import { type WheelSlot, arcLayout, slotAtAngle, stepSlot, wheelSlots } from "./wheel-layout";
+
+/** The event a pad's left stick angle comes in on (ADR-0107 stage 2): `detail` is degrees (`ArcPoint`'s convention), or null at rest. */
+export const PAD_AIM_EVENT = "seki:pad-aim";
 
 /** Wheel travel (pixels) per step: one notch of a regular mouse wheel. */
 const WHEEL_NOTCH = 40;
@@ -66,11 +69,20 @@ export const useDialogueWheel = (dialogue: DialogueVm, intents: DialogueIntents)
       point(stepSlot(hot, travel.current > 0 ? 1 : -1, slots.length));
       travel.current = 0;
     };
+    // The pad's stick points at a slot by its angle (ADR-0039, ADR-0107 stage 2); at rest the highlight stays.
+    const onAim = (e: Event) => {
+      const angle = (e as CustomEvent<number | null>).detail;
+      if (angle === null) return;
+      const slot = slotAtAngle(arcLayout(slots.length), angle);
+      if (slot !== null) point(slot);
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener("wheel", onWheel);
+    window.addEventListener(PAD_AIM_EVENT, onAim);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("wheel", onWheel);
+      window.removeEventListener(PAD_AIM_EVENT, onAim);
     };
   }, [hot, slots, point, pick]);
 

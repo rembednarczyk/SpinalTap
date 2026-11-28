@@ -51,7 +51,7 @@ const WaitWindow = ({ wait, hours, setHours, intents }: { wait: WaitVm; hours: n
   const now = clockAt(wait.clockSeconds);
   const end = waitEnd(wait.clockSeconds, hours);
   return (
-    <div className="screen screen--wait" data-testid="wait-window" role="dialog" aria-modal="true" aria-labelledby="wait-heading">
+    <div className="screen screen--wait" data-own-keys data-testid="wait-window" role="dialog" aria-modal="true" aria-labelledby="wait-heading">
       <div className="wait">
         <h2 id="wait-heading" className="wait__heading">
           {t("wait.heading")}

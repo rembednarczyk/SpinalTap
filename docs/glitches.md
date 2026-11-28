@@ -4,13 +4,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ## Otwarte
 
-### G-997 Podpowiedzi o heacie i przebraniu nie pojawiają się w grze
-- Status: w PR #1098
-- Ważność: S3 (gracz nie dostaje objaśnienia dwóch systemów, luka P1 z audytu uznana za zamkniętą w #130) · Zasięg: każda gra · Koszt: niski
-- Dowód: `HintTracker` obsługuje `HeatChanged` i `DisguiseChanged` (`app/src/hints.ts`), ale `HintSync` subskrybuje tylko zdarzenia z listy `HINT_EVENTS` (`app/src/controllers/hint-sync.ts`), a tych dwóch na niej nie ma. Test z #130 woła tracker bezpośrednio, więc tego nie wykrył.
-- Pakiet właściciela: packages/app
-- Test przyjęcia: test sesji: w uruchomionej grze `HeatChanged` z 0 na 1 pokazuje podpowiedź `heat`, a założenie przebrania podpowiedź `disguise` (`hints.test.ts`, G-997).
-
 ### G-982 Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT10k (Krakowskie, graf ulic)
 - Status: później (S4: uskoki 0,11–0,57 m na 1,5–3 m krawężnika, przyjęte do bazy skanu przy włączeniu E3)
 - Ważność: S4 · Zasięg: 5 miejsc `kerb-jag` w krakowskie-2-0 · Koszt: średni
