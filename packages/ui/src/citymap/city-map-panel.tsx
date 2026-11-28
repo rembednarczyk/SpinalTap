@@ -1,13 +1,14 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import "./citymap.css";
 import { CityLabels, type CityIndex, CityShapes, EMPTY_CITY, indexCity } from "../hud/city-layer";
 import { useT } from "../i18n/use-t";
 import type { MapLabelKind } from "../store/map-vm";
 import type { MapMarkerVm, MapPlayerVm, MapRectVm, MapVm } from "../store/ui-store";
-import { useUi } from "../use-ui";
+import { useMapIntents, useUi } from "../use-ui";
+import { RouteLine, WaypointPin } from "../hud/gps-layer";
 import { MetroLayer } from "../metro/metro-layer";
 import { liftDistricts } from "../metro/metro-labels";
-import { type CityMapView, useMapView } from "./use-map-view";
+import { type CityMapView, type MapTap, useMapView } from "./use-map-view";
 import { CityCrimes, CrimeCard } from "./crime-layer";
 
 /**
@@ -55,6 +56,32 @@ const Player = ({ p, k }: { p: MapPlayerVm; k: number }) => (
   </g>
 );
 
+/** The player's waypoint (ADR-0106): a pin, `k` metres a unit. */
+const Pin = ({ at, k }: { at: { x: number; z: number }; k: number }) => (
+  <g className="gps-pin citymap__waypoint" transform={`translate(${at.x.toFixed(1)} ${(-at.z).toFixed(1)}) scale(${(1.6 * k).toFixed(2)})`} data-testid="citymap-waypoint">
+    <WaypointPin />
+  </g>
+);
+
+/** A tap this close to the pin (metres at a 420 m view) takes the waypoint away. */
+const PIN_REACH = 8;
+
+/**
+ * The waypoint's taps (ADR-0106): a tap on the map puts it there, a tap on it takes it away; a
+ * tap on a crime's badge is the badge's own.
+ */
+const useWaypointTap = (waypoint: { x: number; z: number } | null): MapTap => {
+  const intents = useMapIntents();
+  return useCallback(
+    (at, target, view) => {
+      if (target instanceof Element && target.closest(".crime")) return;
+      if (waypoint && Math.hypot(at.x - waypoint.x, at.z - waypoint.z) < (PIN_REACH * view.span) / 420) intents.clearWaypoint();
+      else intents.setWaypoint(at.x, at.z);
+    },
+    [intents, waypoint],
+  );
+};
+
 const viewBox = (v: CityMapView) => `${(v.x - v.span / 2).toFixed(1)} ${(-v.z - v.span / 2).toFixed(1)} ${v.span.toFixed(1)} ${v.span.toFixed(1)}`;
 
 /**
@@ -69,12 +96,16 @@ export const CityMapPanel = () => {
   const markers = useUi((s) => s.mapMarkers);
   const showMarkers = useUi((s) => s.settings.mapMarkers);
   const crimes = useUi((s) => s.crimeMarkers);
+  const waypoint = useUi((s) => s.mapWaypoint);
+  const route = useUi((s) => s.mapRoute);
+  const mapIntents = useMapIntents();
   // The crime whose card is open (ADR-0091 stage 6); gone with its board.
   const [picked, setPicked] = useState<string | null>(null);
   const pickedCrime = crimes.find((c) => c.id === picked) ?? null;
   const t = useT();
   const city = useMemo(() => (map ? indexCity(map) : EMPTY_CITY), [map]);
-  const { view, zoomIn, zoomOut, centre, handlers } = useMapView({ x: player?.x ?? 0, z: player?.z ?? 0, span: 420 });
+  const onTap = useWaypointTap(waypoint);
+  const { view, zoomIn, zoomOut, centre, handlers } = useMapView({ x: player?.x ?? 0, z: player?.z ?? 0, span: 420 }, onTap);
   // The metro layer (ADR-0071), on until the tool button turns it off.
   const [metroOn, setMetroOn] = useState(true);
   const metro = metroOn ? (map?.metro ?? null) : null;
@@ -93,6 +124,8 @@ export const CityMapPanel = () => {
         {metro && <MetroLayer metro={metro} k={k} />}
         {showMarkers && markers.map((m) => <Marker key={m.id} m={m} k={k} />)}
         {showMarkers && <CityCrimes crimes={crimes} k={k} onPick={setPicked} />}
+        {route && <RouteLine route={route} width={2.4 * k} prefix="citymap" />}
+        {waypoint && <Pin at={waypoint} k={k} />}
         {player && <Player p={player} k={k} />}
       </svg>
       <div className="citymap__tools">
@@ -105,6 +138,11 @@ export const CityMapPanel = () => {
         {map.metro && (
           <button type="button" className="citymap__btn citymap__btn--wide" aria-pressed={metroOn} aria-label={t("metro.layer.toggle")} onClick={() => setMetroOn((on) => !on)} data-testid="citymap-metro">
             {t("metro.layer")}
+          </button>
+        )}
+        {waypoint && (
+          <button type="button" className="citymap__btn citymap__btn--wide" onClick={() => mapIntents.clearWaypoint()} data-testid="citymap-clear-waypoint">
+            {t("map.waypoint.clear")}
           </button>
         )}
         {player && (

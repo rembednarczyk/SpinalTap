@@ -56,6 +56,25 @@
 .citymap__marker--vendor { fill: #b48cff; }
 .citymap__marker--enforcer { fill: var(--danger); }
 .citymap__marker--quest circle { fill: none; stroke: var(--magenta); stroke-width: 2.5; }
+/* The GPS (ADR-0106): the route along the walks, the player's waypoint as an amber pin. */
+.citymap__route { fill: none; stroke: var(--amber); stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; pointer-events: none; }
+.minimap__route { fill: none; stroke: var(--amber); stroke-linejoin: round; stroke-linecap: round; opacity: 0.9; }
+.gps-pin { pointer-events: none; }
+.gps-pin__body { fill: var(--amber); stroke: rgba(4, 7, 12, 0.9); stroke-width: 0.5; }
+.gps-pin__eye { fill: rgba(4, 7, 12, 0.9); }
+.minimap__route-length {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 0 6px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  background: rgba(4, 7, 12, 0.7);
+  border-radius: 3px;
+  pointer-events: none;
+}
 .citymap__area { fill: rgba(255, 61, 139, 0.16); stroke: var(--magenta); stroke-width: 1; stroke-dasharray: 3 2; }
 .citymap__tools { position: absolute; top: 10px; left: 10px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 20px); }
 .citymap__btn {

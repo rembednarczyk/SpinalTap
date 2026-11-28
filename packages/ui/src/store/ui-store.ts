@@ -51,6 +51,8 @@ import {
   type LoadingVm,
   type LootVm,
   type MapMarkerVm,
+  type MapRouteVm,
+  type MapWaypointVm,
   type MapPlayerVm,
   type MapVm,
   NO_LOADING,
@@ -250,6 +252,10 @@ export interface MapUiState {
   readonly map: MapVm | null;
   readonly mapPlayer: MapPlayerVm | null;
   readonly mapMarkers: readonly MapMarkerVm[];
+  /** The player's own waypoint (ADR-0106), set on the map tab; null without one. */
+  readonly mapWaypoint: MapWaypointVm | null;
+  /** The GPS route to the waypoint or the shown job's target (ADR-0106); null with nothing to lead to or no way there on foot. */
+  readonly mapRoute: MapRouteVm | null;
   /** The street's crimes in progress (ADR-0091 stage 6). */
   readonly crimeMarkers: readonly CrimeMarkerVm[];
   /** Where the enemies last saw the player (silhouette on the minimap), null when nobody looks. */
@@ -381,6 +387,8 @@ export const initialUiState: UiState = {
   map: null,
   mapPlayer: null,
   mapMarkers: [],
+  mapWaypoint: null,
+  mapRoute: null,
   crimeMarkers: [],
   settings: DEFAULT_SETTINGS,
   controls: [],

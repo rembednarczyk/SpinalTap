@@ -125,7 +125,7 @@ Otwarte zadania: zgłoszone, w toku albo odłożone. Kolejność to propozycja, 
     2. Automatyczny dobór jakości, limit klatek, tryb baterii na telefonie. Po ADR-0057 i podziale renderera, z danymi z raportów błędów.
     3. AI walki: osłony, potem koordynacja grupy (flankowanie, tłumienie, wycofanie). Koszt L.
     4. Granaty i urządzenia rzucane (EMP, dym, flash). Po osłonach, przed etapem 4 ADR-0059.
-    5. Nawigacja: własny znacznik i trasa GPS na minimapie i mapie (graf chodników z ADR-0041).
+    5. [w toku, ADR-0106 etap 1] Nawigacja: własny znacznik i trasa GPS na minimapie i mapie. Trasa A* po siatce 2 m z powierzchni mapy zamiast grafu chodników (graf linii OSM ma 381 rozłącznych kawałków). Dalej etapy 2–5 ADR-0106: trasa przez metro na Nabrzeże, znacznik w zapisie, siatka na ekranie ładowania, kondygnacje.
     6. Autorskie zadania poboczne z wyborami oraz akt III z epilogiem i ekranem końca. Po etapie 5 ADR-0056 i etapach 1 i 5 ADR-0059.
     7. Tanie opcje dostępności: suwaki szyn audio (muzyka, SFX, dialog, radio), wyłączenie kołysania i wstrząsów kamery, rozmiar napisów; pad w menu i dialogu.
     8. Samouczek w misji i podpowiedzi systemowe (heat, Breach, przebrania).

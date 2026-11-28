@@ -149,6 +149,24 @@ export interface MapMarkerVm {
   readonly radius?: number;
 }
 
+/** A point of the map the player set (the GPS waypoint, ADR-0106), world metres. */
+export interface MapWaypointVm {
+  readonly x: number;
+  readonly z: number;
+}
+
+/** What the GPS route leads to (ADR-0106): the player's own waypoint, the shown quest step's character, a contract's target area. */
+export type MapRouteGoal = "waypoint" | "quest" | "target";
+
+/** The GPS route on the minimap and the map tab (ADR-0106): from the player to the goal on foot. */
+export interface MapRouteVm {
+  /** Flat `[x0, z0, x1, z1, …]`, world metres, the player's end first. */
+  readonly points: readonly number[];
+  /** Metres left to walk, rounded to 10 m. */
+  readonly length: number;
+  readonly to: MapRouteGoal;
+}
+
 /**
  * A crime of the street's board on the map (ADR-0091 stage 6), like the NCPD's blue icons in
  * Cyberpunk 2077: on the city map everywhere from the board's start, its kind and pay only within
