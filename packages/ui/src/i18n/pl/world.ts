@@ -32,6 +32,8 @@ export const plWorld = {
   "map.waypoint": "Twój znacznik",
   "map.waypoint.clear": "Usuń znacznik",
   "map.route": "Odległość pieszo",
+  "map.route.m": "{n} m",
+  "map.route.km": "{n} km",
   "map.attribution": "Dane mapy © OpenStreetMap contributors (ODbL) · teren: GUGiK NMT",
   // Metro kiosk and ride.
   "metro.dialog": "Mapa metra",

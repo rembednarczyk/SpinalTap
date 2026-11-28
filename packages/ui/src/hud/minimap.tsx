@@ -177,7 +177,7 @@ const RouteLength = ({ metres }: { metres: number }) => {
   const t = useT();
   return (
     <div className="minimap__route-length" data-testid="minimap-route-length" title={t("map.route")}>
-      {metres >= 1000 ? `${(metres / 1000).toFixed(1)} km` : `${metres} m`}
+      {metres >= 1000 ? t("map.route.km", { n: (metres / 1000).toFixed(1) }) : t("map.route.m", { n: metres })}
     </div>
   );
 };
