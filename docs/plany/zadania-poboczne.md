@@ -140,7 +140,9 @@ Koszt etapu 0: S–M. Zmienia kontrakt `core` (zadania) i `narrative` (funkcje z
 
 **Decyzja użytkownika (28.11):** po etapie 0 pierwsze jest **„Wierni hologramu”**. Kolejność pozostałych do ustalenia.
 
+**Decyzje do „Wiernych hologramu” (28.11 wieczór):** modele CC0 z zestawu gry dla kościelnej i hakera; osobny komunikat „nowe zadanie poboczne”; zmiana miejsca postaci po fladze tylko poza wzrokiem gracza. Etap 0: PR #1106 (ADR-0108).
+
 Do decyzji użytkownika:
 - kolejność pozostałych zadań;
-- czy nowe postacie (kościelna, haker, brat Mei) wchodzą z modelami CC0 z obecnego zestawu;
+- czy brat Mei wchodzi z modelem CC0 z obecnego zestawu (dla kościelnej i hakera: tak);
 - czy ekran z archiwum Ume może pokazywać prawdziwe zdjęcia dawnego Lublina (licencja: tylko domena publiczna albo zdjęcia użytkownika, ADR-0063).
