@@ -22,6 +22,7 @@ import { RadioKey } from "./radio/radio";
 import { WaitPanel } from "./wait/wait-panel";
 import { EndScreen } from "./ending/end-screen";
 import { UiScaleRoot } from "./scale/use-ui-scale";
+import { useScreenNav } from "./menus/use-screen-nav";
 
 /**
  * Accessibility settings on the document root (ADR-0028): subtitle size as `--subs-scale` and an
@@ -85,6 +86,12 @@ const Screens = ({ touch, version }: { touch: TouchPadSink | undefined; version:
  * Root of the React overlay. Reads only the store; acts only through intents. `version` is the build
  * shown on the title screen, so a bug report can name it.
  */
+/** Arrows and the pad move the focus over the menu screens (ADR-0107). */
+const ScreenNav = () => {
+  useScreenNav();
+  return null;
+};
+
 export const GameUi = ({ store, intents, touch, version }: { store: UiStore; intents: UiIntents; touch?: TouchPadSink; version?: string }) => {
   const value = useMemo(() => ({ store, intents }), [store, intents]);
   useEffect(() => {
@@ -95,6 +102,7 @@ export const GameUi = ({ store, intents, touch, version }: { store: UiStore; int
       <Accessibility />
       <UiScaleRoot touch={!!touch} />
       <Screens touch={touch} version={version} />
+      <ScreenNav />
     </UiContext.Provider>
   );
 };
