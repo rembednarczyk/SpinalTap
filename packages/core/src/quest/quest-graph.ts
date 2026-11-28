@@ -1,15 +1,28 @@
 import type { FactionId } from "../reputation/reputation";
 import type { MemoryId } from "../character/memories";
+import type { StackableId } from "../items/types";
 import { type Flags, hasFlag } from "../state/flags";
 
+/**
+ * A step's condition over the flags (ADR-0108: a Specification and its Composite): a flag, every
+ * one of `of` (`all`), or any one of them (`any`), so that a step can end in several ways.
+ */
 export type QuestCondition =
   | { readonly type: "flag"; readonly flag: string }
-  | { readonly type: "all"; readonly of: readonly QuestCondition[] };
+  | { readonly type: "all"; readonly of: readonly QuestCondition[] }
+  | { readonly type: "any"; readonly of: readonly QuestCondition[] };
+
+/** Stackable items a reward puts in the bag, as far as they fit (as a street scene's reward, ADR-0034). */
+export interface RewardItem {
+  readonly item: StackableId;
+  readonly qty: number;
+}
 
 export type QuestReward =
   | { readonly type: "eddies"; readonly amount: number }
   | { readonly type: "reputation"; readonly faction: FactionId; readonly delta: number }
-  | { readonly type: "memory"; readonly memoryId: MemoryId };
+  | { readonly type: "memory"; readonly memoryId: MemoryId }
+  | { readonly type: "items"; readonly items: readonly RewardItem[] };
 
 /**
  * Who the step sends the player to, by the character's key in the content (`fixer`, `ume`).
@@ -45,6 +58,10 @@ export interface QuestDefinition {
   readonly id: string;
   /** Catalog key of the title (`quest.<quest>.title`, ADR-0056). */
   readonly title: string;
+  /**
+   * Of the main thread (one quest after another), or a side quest (ADR-0108): a side quest without
+   * `startsAfter` starts once a conversation raises its `questStartFlag` (ink `start_quest`).
+   */
   readonly main: boolean;
   /** Id of the quest whose completion starts this one. Without it the quest is started explicitly. */
   readonly startsAfter?: string;
@@ -72,8 +89,22 @@ export type ProgressEvent = "contract_completed" | "cyberware_installed";
 
 export const progressFlag = (event: ProgressEvent, stepId: string): string => `${event}@${stepId}`;
 
-export const evaluateCondition = (cond: QuestCondition, flags: Flags): boolean =>
-  cond.type === "flag" ? hasFlag(flags, cond.flag) : cond.of.every((c) => evaluateCondition(c, flags));
+export const evaluateCondition = (cond: QuestCondition, flags: Flags): boolean => {
+  switch (cond.type) {
+    case "flag":
+      return hasFlag(flags, cond.flag);
+    case "all":
+      return cond.of.every((c) => evaluateCondition(c, flags));
+    case "any":
+      return cond.of.some((c) => evaluateCondition(c, flags));
+  }
+};
+
+/** The flag a conversation raises to start the side quest `questId` (ink `start_quest`, ADR-0108). */
+export const questStartFlag = (questId: string): string => `quest_start:${questId}`;
+
+/** A side quest the player takes in a conversation: not of the main thread, nobody's follow-up. */
+export const startedByTalk = (quest: QuestDefinition): boolean => !quest.main && quest.startsAfter === undefined;
 
 /** The objective of `step` as the player should read it now: its catalog key. */
 export const stepObjective = (step: QuestStep, flags: Flags): string =>
@@ -90,7 +121,8 @@ export const startQuest = (log: QuestLog, quest: QuestDefinition): QuestLog =>
  * Advances every active quest as far as the current flags allow. A single call can
  * complete several steps in order; steps are never skipped and "completed" is terminal.
  * Completing a quest starts its follow-ups (`startsAfter`); a follow-up listed later in
- * `definitions` is evaluated in the same call.
+ * `definitions` is evaluated in the same call. A side quest taken in a conversation
+ * (`startedByTalk`) starts once its `questStartFlag` is up; its first step may complete at once.
  */
 export const evaluateQuests = (
   log: QuestLog,
@@ -100,6 +132,11 @@ export const evaluateQuests = (
   const transitions: QuestTransition[] = [];
   const next: Record<string, QuestProgress> = { ...log };
   for (const quest of definitions) {
+    const opening = quest.steps[0];
+    if (!next[quest.id] && opening && startedByTalk(quest) && hasFlag(flags, questStartFlag(quest.id))) {
+      next[quest.id] = { status: "active", stepIndex: 0 };
+      transitions.push({ type: "started", questId: quest.id, step: opening, rewards: [], xp: 0 });
+    }
     let progress = next[quest.id];
     while (progress?.status === "active") {
       const step = quest.steps[progress.stepIndex];
