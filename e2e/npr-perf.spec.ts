@@ -77,8 +77,8 @@ const tppAt = async (page: Page, at: { frame?: Frame; x: number; z: number; y?: 
  * The city's scenes in TPP share one game (ADR-0046, 21.11): the title screen and a new game took
  * about 30 s of each scene's 55 (some 50 s of 85-90 on a slow runner, past the 90 s limit with
  * the frames), so the game starts once and each scene only puts the player at its spot and walks.
- * In order, as before, P-2 after P-1 and the building site at Zielona last (24.11); the W-3 and phone
- * scenes keep a game of their own (W-3's checks its chunks exactly, the phones another quality).
+ * In order, as before, P-2 after P-1, the building site at Zielona (24.11), then W-3's bridge and hall (28.11);
+ * the phone scenes keep a game of their own (another quality).
  */
 test.describe("the city in TPP, one game", () => {
   test.describe.configure({ mode: "serial" });
@@ -153,22 +153,25 @@ test.describe("the city in TPP, one game", () => {
     expect((await gameState(page)).loadedChunks).toContain("krakowskie-1-1");
     within("zielona-budowa-tpp", await sampleNow(page));
   });
-});
 
-test("Tessen's W-3 from the Lutosławski bridge at night in TPP stays within the perf budget", async ({ page }) => {
-  // On the bridge's deck (+1.8 over W-3's floor), walking east along it towards the wagon gate:
-  // the tower, the pier, the quay and the hall's shell over the river (ADR-0082).
-  await tppAt(page, { x: 2460.2, z: 422.5, y: -26.75, yaw: 2.11, walk: 30 });
-  expect([...(await gameState(page)).loadedChunks].sort()).toEqual(["nabrzeze-0-1", "nabrzeze-w3"]);
-  within("w3-zewnatrz", await sampleNow(page));
-});
+  // In the shared game since 28.11, as P-2 and Zielona since 24.11: on its own each W-3 scene paid the title screen and
+  // a new game (41 s and 17 s on a slow runner) of its 90 s, and ran out of time on main and on three pull requests that
+  // day. The teleport from Zielona streams the Krakowskie chunks out: the bridge's exact chunk check holds (session test).
+  test("Tessen's W-3 from the Lutosławski bridge at night in TPP stays within the perf budget", async () => {
+    // On the bridge's deck (+1.8 over W-3's floor), walking east along it towards the wagon gate:
+    // the tower, the pier, the quay and the hall's shell over the river (ADR-0082).
+    await tppAt(page, { x: 2460.2, z: 422.5, y: -26.75, yaw: 2.11, walk: 30 });
+    expect([...(await gameState(page)).loadedChunks].sort()).toEqual(["nabrzeze-0-1", "nabrzeze-w3"]);
+    within("w3-zewnatrz", await sampleNow(page));
+  });
 
-test("Tessen's W-3 hall from the aisle in TPP stays within the perf budget", async ({ page }) => {
-  // Inside the assembly hall (ADR-0082 stage 2) by the wagon airlock, walking east along the
-  // production aisle towards the test chamber's gate: the belts, the arms, the gallery and the crane.
-  await tppAt(page, { x: 2511, z: 418, y: -28.6, yaw: Math.PI / 2, walk: 20 });
-  expect((await gameState(page)).loadedChunks).toContain("nabrzeze-w3");
-  within("w3-hala", await sampleNow(page));
+  test("Tessen's W-3 hall from the aisle in TPP stays within the perf budget", async () => {
+    // Inside the assembly hall (ADR-0082 stage 2) by the wagon airlock, walking east along the
+    // production aisle towards the test chamber's gate: the belts, the arms, the gallery and the crane.
+    await tppAt(page, { x: 2511, z: 418, y: -28.6, yaw: Math.PI / 2, walk: 20 });
+    expect((await gameState(page)).loadedChunks).toContain("nabrzeze-w3");
+    within("w3-hala", await sampleNow(page));
+  });
 });
 
 test("a phone (low quality, 800x370) in Tessen's W-3 hall stays within the perf budget", async ({ page }) => {
