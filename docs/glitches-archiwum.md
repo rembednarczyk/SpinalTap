@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-351 Pas dzielący al. Tysiąclecia za wąski i goły (T-174)
+- Status: naprawione (28.11, #1096 scalony); wcześniej: zgłoszone (5.11, kurator, przegląd G-337)
+- Ważność: S4 · Zasięg: x 620–810 i dalej, ok. 250 m²; w grze 1,25–1,5 m, w rzeczywistości ok. 3 m z barierą · Koszt: średni (szerokość z geometrii jezdni)
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: pas dzielący z nawierzchnią na całej długości, szerokość ok. 3 m
+- Kurator E4 27.11: na grafie E4 pas dzielący al. Tysiąclecia x 625–735 ma nawierzchnię 2,5–2,7 m, ortofoto 2,5 m płyt między krawężnikami: do zamknięcia po włączeniu E4 (bariera osobno).
+
+### G-838 Szczelina 0,12 m między kwadratem reguły gołej ziemi a przesuniętą krawędzią Lwowskiej w139586648
+- Ważność: S4 · Zasięg: kerb-gap-bare podzamcze-2-1 1110,440
+- Opis: Kontur komórek 0,5 m reguły gołej ziemi nie dochodzi do krawędzi jezdni przesuniętej przez G-825 (placement). Znalezione w rundzie 2 G-825
+- Status: naprawione (28.11, #1096 scalony); wcześniej: nowy
+- Pakiet właściciela: tools/osm-import
+- Kurator E4 27.11: klucz kerb-gap-bare podzamcze-2-1 1110,440 znika na próbie grafu E4; obok nowy ground-strip-gap 1110..1120,450..460.
+
 ### G-997 Podpowiedzi o heacie i przebraniu nie pojawiają się w grze
 - Status: naprawione (28.11, PR #1098: `HintSync` subskrybuje `HeatChanged` i `DisguiseChanged`)
 - Ważność: S3 (gracz nie dostaje objaśnienia dwóch systemów, luka P1 z audytu uznana za zamkniętą w #130) · Zasięg: każda gra · Koszt: niski
