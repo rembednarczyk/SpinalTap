@@ -18,7 +18,8 @@ krakowskie-0-0 -148,-60
 krakowskie-0-0 7,-60
 krakowskie-0-0 11,-60
 krakowskie-0-0 17,-60
-krakowskie-0-0 -119,-58 *2
+krakowskie-0-0 -128,-59
+krakowskie-0-0 -120,-58 *2
 krakowskie-0-1 -70,113
 krakowskie-0-1 -56,113
 krakowskie-0-1 -55,113

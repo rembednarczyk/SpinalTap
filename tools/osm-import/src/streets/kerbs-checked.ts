@@ -53,6 +53,8 @@ export const KERBS_CHECKED: ReadonlyMap<string, { readonly width: number; readon
   // BDOT10k 10 m laid both kerbs 0.6–0.75 m on the sidewalks.
   ["w263054588", { width: 8.7, offset: 0.3, reason: "Lubartowska by Aleja Tysiąclecia: kerb to kerb (T-378)" }],
   ["w719381318", { width: 8.7, offset: 0.3, reason: "Lubartowska north of Kowalska: kerb to kerb (T-379)" }],
+  // 3 Maja: four lanes, kerbs −6.0…+5.9 m; BDOT10k 11 m laid the left kerb 0.7 m in the left lane.
+  ["w757848901", { width: 11.9, offset: 0, reason: "3 Maja by Krakowskie Przedmieście: four lanes kerb to kerb (T-380)" }],
   // Rondo Dmowskiego: three lanes and the bus lane −7.0…+7.0 m; BDOT10k 10.6 m laid the bus lane as a sidewalk.
   ["w330086794", { width: 14, offset: 0, reason: "Rondo Dmowskiego: three lanes and the bus lane kerb to kerb (T-381)" }],
   // Rondo Mohyły: two lanes −3.8…+3.2 m, the painted island beyond them (G-994); BDOT10k 12.5 m laid 2.5 m on the central island's lawn.

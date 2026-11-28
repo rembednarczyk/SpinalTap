@@ -16,7 +16,6 @@ krakowskie-0-0 0,-80
 krakowskie-0-0 -160,-70
 krakowskie-0-0 -150,-70
 krakowskie-0-0 -150,-60
-krakowskie-0-1 -120,-10
 krakowskie-0-1 -120,0
 krakowskie-0-1 -130,20
 krakowskie-0-1 -100,70
