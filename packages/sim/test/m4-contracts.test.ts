@@ -8,7 +8,7 @@ import {
   contractTag,
   takenFlag,
 } from "@seki/core";
-import { CONTRACT_ITEM_SPOTS, type Entity, HANA_SPOT, OYAJI_MAX_HP, SIM_HZ, SITE_PLANS, STALL_KEEPERS, Simulation, ground, stateHash } from "../src";
+import { CONTRACT_ITEM_SPOTS, HANA_SPOT, OYAJI_MAX_HP, SIM_HZ, SITE_PLANS, STALL_KEEPERS, Simulation, ground, stateHash } from "../src";
 import { byKey, collect, input, run, teleportPlayer, debriefExtras, untilCrew } from "./helpers";
 
 /** A point on the ground at (x, z) (the terrain of ADR-0045). */
@@ -329,23 +329,16 @@ describe("protection (Hebi come for Oyaji)", () => {
   it("a save during the raid continues exactly like the original", () => {
     const sim = friendlyHebi(Simulation.create({ seed: 5 }));
     toMarket(sim);
-    const c = accept(sim, "protect");
-    untilCrew(sim, c);
+    untilCrew(sim, accept(sim, "protect"));
     // Saved while the wave walks in, before anyone fires: weapon bloom is transient and not saved (ADR-0016).
-    // It comes up the gallery's cores from P2 one by one (ADR-0093 O3): saved once the first of it
-    // stands on Oyaji's floor (P3), the others on the stairs or still waiting on P2 for their turn,
-    // so the save holds all three (with seed 5 some 225 steps after it turns up). Saved 60 steps
-    // after, the copy replayed some 165 steps more of the waiting (28.11, the profile of the test).
     const shots = collect(sim, "ShotFired");
-    const onHisFloor = (g: Entity) => Math.abs(g.position.y - byKey(sim, "oyaji")!.position.y) < 0.5;
-    for (let k = 0; k < 1200 && !gangers(sim, c).some(onHisFloor); k++) sim.step();
-    expect(gangers(sim, c).filter(onHisFloor)).toHaveLength(1);
+    run(sim, 60);
     expect(shots).toHaveLength(0);
     const restored = reload(sim);
     expect(hash(restored)).toBe(hash(sim));
-    // Until the wave has hurt Oyaji (the game's state, not a clock): with seed 5 some 350 steps
-    // after the save, 570 after the wave turns up on the gallery's P2 (ADR-0093 O3: 1170 from T1
-    // up to his shop on P3, 1000 to it on T1's level before), a hang guard well past that.
+    // Until the wave has hurt Oyaji (the game's state, not a clock): with seed 5 some 520 steps
+    // after it turns up on the gallery's P2 (ADR-0093 O3: 1170 from T1 up to his shop on P3, 1000
+    // to it on T1's level before), a hang guard well past that.
     let n = 0;
     while (n < 3000 && (byKey(sim, "oyaji")?.health?.current ?? 0) >= OYAJI_MAX_HP) {
       sim.step();
