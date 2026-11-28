@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-997 Podpowiedzi o heacie i przebraniu nie pojawiają się w grze
+- Status: naprawione (28.11, PR #1098: `HintSync` subskrybuje `HeatChanged` i `DisguiseChanged`)
+- Ważność: S3 (gracz nie dostaje objaśnienia dwóch systemów, luka P1 z audytu uznana za zamkniętą w #130) · Zasięg: każda gra · Koszt: niski
+- Dowód: `HintTracker` obsługuje `HeatChanged` i `DisguiseChanged` (`app/src/hints.ts`), ale `HintSync` subskrybuje tylko zdarzenia z listy `HINT_EVENTS` (`app/src/controllers/hint-sync.ts`), a tych dwóch na niej nie ma. Test z #130 woła tracker bezpośrednio, więc tego nie wykrył.
+- Pakiet właściciela: packages/app
+- Test przyjęcia: test sesji: w uruchomionej grze `HeatChanged` z 0 na 1 pokazuje podpowiedź `heat`, a założenie przebrania podpowiedź `disguise` (`hints.test.ts`, G-997).
+
 ### G-980 Przechodzień uciekający w ukośną fasadę przerzuca stronę skrętu
 - Status: naprawione (27.11, PR #1084: mapa bezpieczeństwa rozstrzyga remis skosów); wcześniej: zgłoszone (27.11, noc; blokowało włączenie grafu ulic E3, bo tam trafiają w to sceny `flee-wall` G-326)
 - Ważność: S3 · Zasięg: ucieczki przy fasadach ukośnych do kierunku „od gracza”, np. Krakowskie Przedmieście przy (275,4; −123,9) · Koszt: średni do dużego
