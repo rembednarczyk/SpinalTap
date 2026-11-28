@@ -1,4 +1,4 @@
-import type { Presence } from "../../content/builders";
+import type { Presence } from "../presence";
 import type { Vec3 } from "@seki/core";
 import type { ActivityPlan } from "../activity-types";
 import type { Interactable } from "./interaction";

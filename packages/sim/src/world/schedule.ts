@@ -1,6 +1,6 @@
 import { GAME_SECONDS_PER_REAL_SECOND, type GameClock, type Vec3, angleDelta, minuteOfDay, secondsSince } from "@seki/core";
 import type { Entity, Interactable, ScheduleDef, Scheduled, SchedulePose, ScheduleStop } from "./components";
-import { isPresent } from "../content/builders";
+import { isPresent } from "./presence";
 
 /** Index of the stop in force at the clock's minute; before the first stop of the day, yesterday's last. */
 export const currentStopIndex = (def: ScheduleDef, clock: GameClock): number => {
