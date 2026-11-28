@@ -138,7 +138,9 @@ Koszt etapu 0: S–M. Zmienia kontrakt `core` (zadania) i `narrative` (funkcje z
 2. **„Dług Oyajiego”**: najtańsze, wszystko już stoi, sprawdza etap 0 na trzech typach rozwiązania.
 3. **„Archiwum babci Ume”** albo **„Wierni hologramu”** jako drugie: oba dają skutek widoczny w mieście nocą. Archiwum mocniej łączy się z wątkiem głównym, hologram ma miejsce, którego nie ma nigdzie indziej.
 
+**Decyzja użytkownika (28.11):** po etapie 0 pierwsze jest **„Wierni hologramu”**. Kolejność pozostałych do ustalenia.
+
 Do decyzji użytkownika:
-- które zadania i w jakiej kolejności;
+- kolejność pozostałych zadań;
 - czy nowe postacie (kościelna, haker, brat Mei) wchodzą z modelami CC0 z obecnego zestawu;
 - czy ekran z archiwum Ume może pokazywać prawdziwe zdjęcia dawnego Lublina (licencja: tylko domena publiczna albo zdjęcia użytkownika, ADR-0063).
