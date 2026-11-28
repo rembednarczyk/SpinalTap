@@ -127,7 +127,7 @@ Otwarte zadania: zgłoszone, w toku albo odłożone. Kolejność to propozycja, 
     4. Granaty i urządzenia rzucane (EMP, dym, flash). Po osłonach, przed etapem 4 ADR-0059.
     5. Nawigacja: własny znacznik i trasa GPS na minimapie i mapie (graf chodników z ADR-0041).
     6. Autorskie zadania poboczne z wyborami oraz akt III z epilogiem i ekranem końca. Po etapie 5 ADR-0056 i etapach 1 i 5 ADR-0059.
-    7. Tanie opcje dostępności: suwaki szyn audio (muzyka, SFX, dialog, radio), wyłączenie kołysania i wstrząsów kamery, rozmiar napisów; pad w menu i dialogu.
+    7. Tanie opcje dostępności: suwaki szyn audio (muzyka, SFX, dialog, radio), wyłączenie kołysania i wstrząsów kamery, rozmiar napisów (zrobione: suwaki muzyki, SFX i otoczenia, wyłączenie wstrząsów, rozmiar i tło napisów); pad w menu i dialogu [w toku, ADR-0107 etap 1, gałąź feat/pad-menu].
     8. Samouczek w misji i podpowiedzi systemowe (heat, Breach, przebrania).
     9. Ikony przedmiotów i assety ubrań (już w planie), żywe miasto (ADR-0058, w toku), podział renderera (ADR-0031).
   - **P2:** szefowie, ragdoll i reakcje śmierci, większy arsenał (broń ciężka i inteligentna, blok NPC), patrole po trasie, zagrożenia środowiska i alternatywne wejścia, relacje z postaciami i widoczne konsekwencje wyborów, pogoda jako stan w `sim`, mieszkanie gracza, aktywności otwartego świata, osobne ustawienia grafiki, eksport zapisu, PWA/offline, odzywki walki.

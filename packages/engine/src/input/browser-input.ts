@@ -3,6 +3,7 @@ import { type ButtonMode, DEFAULT_KEYMAP, DEFAULT_PAD_TUNING, DoubleTap, InputLa
 import { PAD_LEFT_STICK, ShoulderSwitch } from "./shoulder-switch";
 import { VirtualPad } from "./virtual-pad";
 import { AimAssist } from "./aim-assist";
+import { type MenuKey, PadMenuReader } from "./pad-menu";
 
 /**
  * Look sensitivity per device (ADR-0072): mouse, touch and the pad each turn the view at their
@@ -58,6 +59,9 @@ export class BrowserInput implements InputPort {
   /** Whether the pointer was locked at the last mouse move. */
   private movedLocked = false;
   private padPrev: boolean[] = [];
+  /** The pad read as menu keys (ADR-0107), gathered between `takeMenuKeys` calls. */
+  private readonly padMenu = new PadMenuReader();
+  private menuKeys: MenuKey[] = [];
   /** The pad's left stick went down in the last poll. */
   private padStick = false;
   /** B tapped twice dashes (ADR-0036). */
@@ -217,6 +221,7 @@ export class BrowserInput implements InputPort {
     this.lastPoll = now;
     if (!this.active) {
       this.clearBuffered();
+      this.readMenuPad(dt);
       // Menus and dialogue keep the side: a deflected shot still starts over the shoulder shown.
       return this.shoulder.left ? { ...EMPTY_INPUT, leftShoulder: true } : EMPTY_INPUT;
     }
@@ -260,8 +265,26 @@ export class BrowserInput implements InputPort {
     this.pitch = 0;
   }
 
+  /** The menu keys the pad pressed since the last call (ADR-0107): the app hands them to the UI. */
+  takeMenuKeys(): MenuKey[] {
+    const keys = this.menuKeys;
+    this.menuKeys = [];
+    return keys;
+  }
+
+  /**
+   * The first standard pad, read as menu keys (ADR-0107). In menus it also keeps the buttons
+   * held as the last ones seen, so the A that chose in a conversation is no jump once play resumes.
+   */
+  private readMenuPad(dt: number): Gamepad | null {
+    const pad = typeof navigator.getGamepads === "function" ? (navigator.getGamepads().find((p) => p?.mapping === "standard") ?? null) : null;
+    this.menuKeys.push(...this.padMenu.update(pad ? { buttons: pad.buttons.map((b) => b.pressed), axes: pad.axes } : null, dt));
+    if (pad && !this.active) this.padPrev = pad.buttons.map((b) => b.pressed);
+    return pad;
+  }
+
   private pollPad(dt: number): InputFrame | null {
-    const pad = typeof navigator.getGamepads === "function" ? navigator.getGamepads().find((p) => p?.mapping === "standard") : null;
+    const pad = this.readMenuPad(dt);
     if (!pad) return null;
     const buttons = pad.buttons.map((b) => b.pressed);
     const pressed = buttons.map((b, i) => b && !this.padPrev[i]);
