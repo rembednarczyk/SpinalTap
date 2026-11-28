@@ -1,12 +1,25 @@
 import { type Page, expect, test } from "@playwright/test";
 import { freeze, gameState, place, step, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
 
+/**
+ * M0 in three steps on one page (ADR-0046, as the shared game below): the first cold boot and the
+ * new game in `beforeAll`, the dialogue and the quicksave in the first test, the reload and the load
+ * from IndexedDB in the second. As one test it had 180 s for two cold boots and three world builds,
+ * and on a slow runner it ran out 10 s into the last load with the HUD already up (#1103, #1096,
+ * 28.11: boot 43 s, Start 31 s, dialogue 16 s, boot again 42.5 s, load 29 s). Each step now pays
+ * one cold boot at most in the default 90 s, the same 90 s a boot had before.
+ */
 test.describe("M0 smoke", () => {
-  test("title → new game → dialogue → quicksave/quickload → reload and load from IndexedDB", async ({ page }) => {
-    // Two cold boots (the first load and the reload), each about a minute on a CI runner with
-    // the VRoid cast and the city kit: more than the default 90 s.
-    test.setTimeout(180_000);
-    const errors: string[] = [];
+  test.describe.configure({ mode: "serial" });
+  let page: Page;
+  const errors: string[] = [];
+  /** How long the new game took to reach the screen, ms from the click on Start (an annotation). */
+  let startMs = 0;
+  /** The state the quicksave holds: the reload must bring it back. */
+  let saved: Awaited<ReturnType<typeof gameState>>;
+
+  test.beforeAll(async ({ browser }, info) => {
+    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/?seed=7&models=off");
     await waitForGame(page);
@@ -24,7 +37,13 @@ test.describe("M0 smoke", () => {
       }).observe(document.body, { childList: true, subtree: true });
     });
     await newGame(page);
-    const startMs = await waitForPlay(page);
+    startMs = await waitForPlay(page);
+  });
+  test.afterAll(async () => {
+    await page?.close();
+  });
+
+  test("title → new game → dialogue → quicksave/quickload", async () => {
     test.info().annotations.push({ type: "start", description: `new game on screen ${startMs} ms after the click` });
     expect(await page.evaluate(() => (window as unknown as { __loadingSeen: boolean }).__loadingSeen)).toBe(true);
     await expect(page.getByTestId("hud")).toBeVisible();
@@ -65,7 +84,7 @@ test.describe("M0 smoke", () => {
     });
     await page.keyboard.press("F5");
     await page.waitForFunction(() => (window as unknown as { __savedSeen: boolean }).__savedSeen, undefined, { timeout: 20_000 });
-    const saved = await gameState(page);
+    saved = await gameState(page);
     await step(page, 120, { moveZ: -1 });
     expect((await gameState(page)).player).not.toEqual(saved.player);
     await page.keyboard.press("F9");
@@ -75,8 +94,10 @@ test.describe("M0 smoke", () => {
     expect(loaded.player).toEqual(saved.player);
     expect(loaded.flags).toEqual(saved.flags);
     expect(loaded.objective).toBe(saved.objective);
+    expect(errors).toEqual([]);
+  });
 
-    // The save lives in IndexedDB: it survives a page reload.
+  test("the save lives in IndexedDB: reload and load it from the title", async () => {
     await page.reload();
     await waitForGame(page);
     await page.getByRole("button", { name: "Load Game" }).click();
