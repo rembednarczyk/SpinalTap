@@ -2,6 +2,7 @@ import type { ActivityId, GameClock, Vec3 } from "@seki/core";
 import { ACTOR_ACTIVITIES } from "../content/actor-activities";
 import { planActivity } from "./activity-types";
 import type { Entity } from "./components";
+import { planOf } from "./schedule";
 
 /** Faster than this (m/s) a character is walking, not doing anything where it stands. */
 export const ACTIVITY_STILL_SPEED = 0.3;
@@ -26,7 +27,7 @@ const scheduledActivity = (e: Entity, clock: GameClock): ActivityId | null => {
   const pose = s?.pose;
   if (!s || !pose) return null;
   if (!pose.arrived || !near(e.position, pose.position)) return null;
-  const stop = s.def.stops[pose.stop];
+  const stop = planOf(s).stops[pose.stop];
   const plan = stop?.activity ?? (e.key ? ACTOR_ACTIVITIES[e.key] : undefined);
   return plan === undefined ? null : planActivity(plan, clock, stop?.at ?? 0);
 };

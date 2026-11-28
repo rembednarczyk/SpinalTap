@@ -24,9 +24,11 @@ import {
   isMemoryId,
   isStoryChoiceId,
   isStoryOption,
+  questStartFlag,
   reputationTier,
   resolveEnding,
   stanceOf,
+  startedByTalk,
 } from "@seki/core";
 import { describeVariation, variationOf } from "./contract-variation";
 import { type DialogueLine, type DialogueView, toneOf } from "./dialogue-view";
@@ -284,6 +286,14 @@ export class NarrativeRuntime {
     story.BindExternalFunction("set_alias", (alias: string) => {
       if (this.domain) this.domain = { ...this.domain, character: { ...this.domain.character, alias } };
       this.emit({ type: "set-alias", alias });
+    });
+    // A side quest taken in this conversation (ADR-0108): its start flag, which the sim's quest graph starts it by.
+    story.BindExternalFunction("start_quest", (id: string) => {
+      const quest = QUEST_DEFINITIONS.find((q) => q.id === id);
+      if (!quest || !startedByTalk(quest)) throw new Error(`ink: no side quest "${id}" to start`);
+      const flag = questStartFlag(id);
+      this.pendingFlags.add(flag);
+      this.emit({ type: "set-flag", flag });
     });
     story.BindExternalFunction("accept_contract", () => this.emit({ type: "accept-contract" }));
     story.BindExternalFunction("complete_contract", () => this.emit({ type: "complete-contract" }));

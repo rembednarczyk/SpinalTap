@@ -6,7 +6,7 @@ import type { Entity } from "./components";
 import { applyEntitySnapshot, isDead, toughen } from "./factory";
 import { corpseOf, freshDowned, restoreDowned } from "./bodies";
 import type { EnemyScaling } from "./enemy-grade";
-import { placeOnSchedule } from "./schedule";
+import { placeOnSchedule, planFor } from "./schedule";
 import type { GroundField } from "./ground";
 import { settle } from "./placement";
 import type { StreamCatalog, Template } from "./stream-catalog";
@@ -74,7 +74,7 @@ export class ActorSpawner {
       if (isDead(flags, t.key) && !saved?.downed?.dead) continue;
       const e = saved ? revived(this.build(t), saved) : this.build(t);
       if (saved) this.state.dormant.delete(t.key);
-      if (clock && e.schedule && !saved?.downed) placeOnSchedule(e, e.schedule.def, clock);
+      if (clock && e.schedule && !saved?.downed) placeOnSchedule(e, planFor(e.schedule.def, flags), clock);
       settle(world, this.ground, e);
       world.add(e);
       if (saved?.downed) restoreDowned(world, e, saved.downed);
