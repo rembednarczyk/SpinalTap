@@ -17,6 +17,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Próba 27.11 noc (gałąź fix/g982-rampa-w-skrzyzowaniu, 6bf7b502, bez PR): rampa stron także dla par odcinków idących prosto przez skrzyżowanie zdejmuje jedno miejsce (krakowskie-1-1 190,80), ale dodaje 3 kerb-gap-bare (krakowskie-1-1 200..210,20..30 i 190..200,90..100, krakowskie-2-1 390..400,40..50); miejsca z wpisu zostają. Plac Wolności z Bernardyńską to inny układ: krótki łącznik w1054482135 (6,2 m, prawa strona 4,84 m z BDOT10k) skręca w Bernardyńską o ok. 30°, na progu STRAIGHT_ON, więc idzie gałęzią narożnika bez rampy stron; dodanie tam rampy psuje test Lubartowskiej z Olejną i nie usuwa zygzaka w teście syntetycznym. Kandydat: rampa stron przed zaokrągleniem narożnika (najpierw ramp, potem domknięcie w dysku), z testem narożnika Olejnej jako ograniczeniem.
 - Kurator E4 r2 28.11: klasa obejmuje 34 klucze kerb-jag Podzamcza i Nabrzeża na grafie E4, w tym 3 nowe po wyjątkach KERBS_CHECKED (617,4; 467,8), (629,3; 541,1), (1057,8; 267,9), 0,22–0,31 m.
 - 28.11: Łęczyńska przy zebrze (2663,1; 109,4), zygzak 0,36–0,46 m, na grafie E4 przeszła z testu G-837 (kerb-jag-places) do tej klasy; test ma ją znów objąć, gdy G-982 zostanie naprawione.
+- fix/e4-wyjatki-szerokosci 28.11: nowy kerb-jag na złączu wyjątku KERBS_CHECKED Ronda Mohyły w330086796 (1087,8; 454,4) 0,17 m (podzamcze-2-1 1080..1090,450..460). Z wyjątkami Ronda Dmowskiego (1061,5; 322,8) 0,26 m i ul. Podzamcze (1078,3; 614,7) 0,23-0,25 m były jeszcze dwa; te wyjątki są wstrzymane (G-999) i wrócą z nimi.
 ### G-981 Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu (pozostałość G-980)
 - Status: zgłoszone (27.11)
 - Ważność: S3 · Zasięg: ucieczki przy fasadach ukośnych do kierunku „od gracza”, gdy przechodzień startuje kilka dziesiątych metra od punktu testu G-980; Krakowskie Przedmieście przy (275,4; −123,9) · Koszt: duży
@@ -1973,6 +1974,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: tools/osm-import (props-place)
 - 15.11: n1946478264 po G-825 r3 stoi na klinie (1094,5; 279), który na ortofoto jest jezdnią; cel ok. (1104; 260,3) na placu za krawężnikiem (13 m od węzła, poza zasięgiem 12 m)
+- Kurator 28.11 noc: sygnalizator (2481,7; 302,3) po T-383 stoi w (2479,6; 302,7), nadal na narożnym chodniku grafu (2474–2486; 302–310), który na ortofoto 2025-04 jest asfaltem (stan jak na main).
 
 ### G-843 Obrys zebry zachodzi pod chodnik
 - Ważność: S4 · Zasięg: krakowskie-0-1 (434,3; -10,3)
@@ -2279,6 +2281,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pas ukośnych linii za prawą linią krawędziową w184191188 to na ortofoto 2025-04 asfalt w poziomie jezdni; E4 kładzie sidewalk (krawężnik 0,16 m), main square. Przegląd kuratora E4, P10.
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
+- Kurator po E4 28.11: ta sama klasa na Rondzie Mohyły w330086796 (+3,2…+7,0 od osi, ok. 45 m × 3,8 m) i przy ul. Podzamcze w1004768546 (−2,7…−5, (1083–1086; 570–600)); wyjątki KERBS_CHECKED biorą tam same pasy ruchu.
 
 ### G-995 Opaska betonowa przy krawężniku ulic grafu leży jako trawnik
 - Ważność: S4 · Zasięg: Turystyczna w90972510 (2546–2567; 272–302), (1077–1078; 492–499), wjazd (813–815; 747–751)
@@ -2286,6 +2289,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (streets/graph-bands)
 - Miejsca skanu (komórki 10 m): lawn-strip-on-paving nabrzeze-1-1 2540..2550,270..280; 2550..2560,290..300; 2560..2570,290..300; 2560..2570,300..310; podzamcze-2-1 1070..1080,490..500; podzamcze-1-2 810..820,740..750; 810..820,750..760.
+- Kurator 28.11 noc: Turystyczna w384719820 strona NW s10–s18 (2490–2510; 316–340), opaska betonowa +5,6…+6,8 m od osi jako trawnik od samego krawężnika (T-383; na main trawnik od +6,0). Klucze lawn-on-leafoff-paving nabrzeze-0-1 2490,320; nabrzeze-0-1 2490,330; nabrzeze-1-1 2500,330 należą do tej klasy, nie do G-824.
 
 ### G-996 Łącznica Al. Solidarności w60149306 na czubku trawiastej wysepki
 - Ważność: S4 · Zasięg: (520–524; 387,5–389,5), ok. 4 m², podzamcze-0-1
@@ -2293,6 +2297,39 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (streets)
 - Miejsca skanu (komórki 10 m): lane-place-on-green podzamcze-0-1 520..530,380..390 i 520..530,390..400.
+
+### G-998 Pas postojowy Placu Zamkowego pod chodnikiem grafu
+- Ważność: S4 · Zasięg: Plac Zamkowy w364239030 (744–746; 296–318), ok. 50 m², podzamcze-1-0
+- Opis: Na grafie E4 między aleją a wschodnim krawężnikiem (−7,4 m od osi) leży chodnik −6,6…−4,3 z krawężnikiem; na ortofoto PZGiK 2025-04 to kostka placu z autami parkującymi równolegle. Jedna szerokość jezdni nie pasuje, bo przy zebrze jezdnia ma 8,8 m. Poprawka: pas postojowy jako obszar parkingu z ortofoto (ADDED_AREAS, wzorzec T-164) z pierwszeństwem nad pasem chodnika grafu. Przegląd kuratora po E4.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import (corrections, streets/graph-bands)
+
+### G-999 Auta trasy 69 stoją 2× dłużej przy Ruskiej i Lwowskiej z szerokościami kuratora na Rondzie Dmowskiego i ul. Podzamcze
+- Ważność: S3 · Zasięg: skrzyżowanie Ruskiej i Lwowskiej (1081; 448), wlot zachodni (1050–1070; 440–450), podzamcze-2-1; trasa 69 (Biernackiego → Lwowska → Rondo Dmowskiego)
+- Opis: Z wyjątkami KERBS_CHECKED w330086794 (Rondo Dmowskiego 14 m na osi OSM zamiast BDOT10k 10,6 m 2,2 m na lewo, T-381) i w1004768546 (ul. Podzamcze 6,2 m zamiast 13,3 m, T-384) minuta ruchu traffic-junction-drive przy (1081; 448) daje stood: ziarno 3 86,3 → 176,5 s (próg 113), ziarno 7 95,5 → 110,7 s (próg 106); 12 ziaren razem 1224 → 2031 s (+66%), kolizje 9 → 20. Bisekcja (28.11): bez Mohyły w330086796 bez zmian; bez obu wpisów wynik main; bez samej ul. Podzamcze 106,0/110,7. Stoją auta trasy 69 (ziarno 3: 12 → 69 s, ziarno 6: 1 → 54 s) na zachodnim wlocie; jej pas na Rondzie Dmowskiego przesuwa się o ok. 2 m na południe (z 333,1 na 335,3), bez nowego załamania. Przyczyny w ruchu nie ustalono. Do czasu poprawki oba wyjątki zdjęte (gałąź fix/e4-wyjatki-szerokosci).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (systems/ai, traffic)
+- Test przyjęcia: packages/sim/test/traffic-junction-drive.test.ts „by Ruska and Lwowska” (ziarna 3 i 7) zielony z wpisami KERBS_CHECKED w330086794 i w1004768546
+
+### G-1000 Kliny chodnika grafu na pasie wewnętrznym Ronda Mohyły
+- Ważność: S4 · Zasięg: Rondo Mohyły w330086796, złącza z sąsiednimi odcinkami ronda: (1088–1101; 448–461) ok. 41 m² i (1110–1119; 448–458) ok. 13 m², podzamcze-2-1
+- Opis: Po wyjątku KERBS_CHECKED T-382 (7 m, same pasy) wyspa grafu między pasmami odcinków ronda leży jako chodnik z krawężnikiem na pasie wewnętrznym; na ortofoto PZGiK 2025-04 asfalt z przerywaną linią pasa. Zachodni klin +23 m² wobec main (część z ≥ 452 była na main), wschodni nowy (na main jezdnia na trawniku). Linie pasów ruchu go nie przecinają. Poprawka: wyspa grafu na asfalcie ortofoto, dotykająca jezdni z dwóch stron, jako road (reguła dla miasta, rodzina G-994). Przegląd kuratora wdrożenia wyjątków po E4.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import (streets/graph-bands)
+- Klucze skanu: kerb-jag podzamcze-2-1 1080,450; kerb-gap-bare podzamcze-2-1 1110,440; kerb-gap-bare podzamcze-2-1 1110,450
+
+### G-1001 Wyspa grafu przy (952; 458) jako trawnik na kostce chodnika
+- Ważność: S4 · Zasięg: (950–953,8; 456,5–460), ok. 9 m², podzamcze-2-1
+- Opis: Okrągły kawałek grafu zmienił się z sidewalk na grass przy tym samym obrysie z jednym wierzchołkiem więcej (fix/e4-wyjatki-szerokosci, zmiana zdalna): reguła wysp grafu ma udział zieleni na samym progu. Na ortofoto PZGiK 2025-04 kostka w cieniu budynku, donice z krzewami od ok. 955; w OSM i rekwizytach bez drzewa. Poprawka: margines progu (np. grass od 60% zieleni) i rozstrzygnięcie remisu nawierzchnią sąsiada. Przegląd kuratora wdrożenia wyjątków po E4.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import (streets/graph-bands)
+- Klucze skanu: lawn-strip-on-paving podzamcze-2-1 950,450; lawn-strip-on-paving podzamcze-2-1 950,460
+
+### G-1002 Słupki OSM 3 Maja na krawędzi jezdni po wyjątku T-380
+- Ważność: S4 · Zasięg: 3 Maja w757848901, n7077680591, n7077680592, n7077680593 (−117,0…−116,9; −3,3…1,9), krakowskie-0-1
+- Opis: Krawężnik zachodni wyjątku T-380 (−6,0 m od osi, zgodny z ortofoto) leży na x −117,1; słupki w punktach OSM stoją 0,06–0,23 m w jezdni. Na ortofoto PZGiK 2025-04 słupki są w cieniu na −6,6 m od osi, ok. 0,5 m za krawężnikiem: OSM jest przesunięty o ok. 0,5 m. Poprawka: słupek OSM w jezdni do 0,5 m od krawężnika odsunąć za krawężnik (rozstawienie, jak G-830). Przegląd kuratora wdrożenia wyjątków po E4.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import (props-place)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

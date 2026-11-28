@@ -146,7 +146,10 @@ describe("the traffic lights a node on the road stands for (G-825 r3)", () => {
       // review of E4, P8: the rule picks a corner by 0.1 m of pavement, G-993).
       ["podzamcze-2-0", 1058.4, 287.8],
       ["nabrzeze-1-0", 2541.8, 266.8],
-      ["nabrzeze-0-1", 2481.7, 302.3],
+      // Turystyczna's left kerb by the curator's measure after E4 (T-383, 10.3 m where BDOT10k had 7.1 m) lies 2.5 m
+      // farther out: the light by it moved 2.1 m with it, from (2481.7; 302.3), now on the asphalt, onto the pavement,
+      // 0.8 m from the kerb (0.7 m before).
+      ["nabrzeze-0-1", 2479.6, 302.7],
     ];
     const moved = before.filter(([chunk, x, z]) => {
       const rows = LUBLIN_PROP_TABLE[chunk]?.["traffic-signal"] ?? [];

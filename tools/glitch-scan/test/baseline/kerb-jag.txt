@@ -7,12 +7,9 @@ krakowskie-2-0 360,-150
 krakowskie-2-0 350,-50
 nabrzeze-0-1 2380,280
 nabrzeze-0-1 2400,280
-nabrzeze-0-1 2480,300
 nabrzeze-0-1 2360,420
 nabrzeze-1-0 2660,100
 podzamcze-0-0 620,250
-podzamcze-0-0 550,280
-podzamcze-0-0 570,350
 podzamcze-0-1 530,380
 podzamcze-0-1 580,380
 podzamcze-0-1 610,460
@@ -30,6 +27,7 @@ podzamcze-2-0 1090,280
 podzamcze-2-0 920,330
 podzamcze-2-0 1070,330
 podzamcze-2-1 1070,440
+podzamcze-2-1 1080,450
 podzamcze-2-1 1070,480
 podzamcze-2-1 1110,500
 stare-miasto-1-0 620,-240
