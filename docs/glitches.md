@@ -1974,6 +1974,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: tools/osm-import (props-place)
 - 15.11: n1946478264 po G-825 r3 stoi na klinie (1094,5; 279), który na ortofoto jest jezdnią; cel ok. (1104; 260,3) na placu za krawężnikiem (13 m od węzła, poza zasięgiem 12 m)
+- Kurator 28.11 noc: sygnalizator (2481,7; 302,3) po T-383 stoi w (2479,6; 302,7), nadal na narożnym chodniku grafu (2474–2486; 302–310), który na ortofoto 2025-04 jest asfaltem (stan jak na main).
 
 ### G-843 Obrys zebry zachodzi pod chodnik
 - Ważność: S4 · Zasięg: krakowskie-0-1 (434,3; -10,3)
@@ -2288,6 +2289,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (streets/graph-bands)
 - Miejsca skanu (komórki 10 m): lawn-strip-on-paving nabrzeze-1-1 2540..2550,270..280; 2550..2560,290..300; 2560..2570,290..300; 2560..2570,300..310; podzamcze-2-1 1070..1080,490..500; podzamcze-1-2 810..820,740..750; 810..820,750..760.
+- Kurator 28.11 noc: Turystyczna w384719820 strona NW s10–s18 (2490–2510; 316–340), opaska betonowa +5,6…+6,8 m od osi jako trawnik od samego krawężnika (T-383; na main trawnik od +6,0). Klucze lawn-on-leafoff-paving nabrzeze-0-1 2490,320; nabrzeze-0-1 2490,330; nabrzeze-1-1 2500,330 należą do tej klasy, nie do G-824.
 
 ### G-996 Łącznica Al. Solidarności w60149306 na czubku trawiastej wysepki
 - Ważność: S4 · Zasięg: (520–524; 387,5–389,5), ok. 4 m², podzamcze-0-1
@@ -2308,6 +2310,26 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (systems/ai, traffic)
 - Test przyjęcia: packages/sim/test/traffic-junction-drive.test.ts „by Ruska and Lwowska” (ziarna 3 i 7) zielony z wpisami KERBS_CHECKED w330086794 i w1004768546
+
+### G-1000 Kliny chodnika grafu na pasie wewnętrznym Ronda Mohyły
+- Ważność: S4 · Zasięg: Rondo Mohyły w330086796, złącza z sąsiednimi odcinkami ronda: (1088–1101; 448–461) ok. 41 m² i (1110–1119; 448–458) ok. 13 m², podzamcze-2-1
+- Opis: Po wyjątku KERBS_CHECKED T-382 (7 m, same pasy) wyspa grafu między pasmami odcinków ronda leży jako chodnik z krawężnikiem na pasie wewnętrznym; na ortofoto PZGiK 2025-04 asfalt z przerywaną linią pasa. Zachodni klin +23 m² wobec main (część z ≥ 452 była na main), wschodni nowy (na main jezdnia na trawniku). Linie pasów ruchu go nie przecinają. Poprawka: wyspa grafu na asfalcie ortofoto, dotykająca jezdni z dwóch stron, jako road (reguła dla miasta, rodzina G-994). Przegląd kuratora wdrożenia wyjątków po E4.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import (streets/graph-bands)
+- Klucze skanu: kerb-jag podzamcze-2-1 1080,450; kerb-gap-bare podzamcze-2-1 1110,440; kerb-gap-bare podzamcze-2-1 1110,450
+
+### G-1000 Wyspa grafu przy (952; 458) jako trawnik na kostce chodnika
+- Ważność: S4 · Zasięg: (950–953,8; 456,5–460), ok. 9 m², podzamcze-2-1
+- Opis: Okrągły kawałek grafu zmienił się z sidewalk na grass przy tym samym obrysie z jednym wierzchołkiem więcej (fix/e4-wyjatki-szerokosci, zmiana zdalna): reguła wysp grafu ma udział zieleni na samym progu. Na ortofoto PZGiK 2025-04 kostka w cieniu budynku, donice z krzewami od ok. 955; w OSM i rekwizytach bez drzewa. Poprawka: margines progu (np. grass od 60% zieleni) i rozstrzygnięcie remisu nawierzchnią sąsiada. Przegląd kuratora wdrożenia wyjątków po E4.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import (streets/graph-bands)
+- Klucze skanu: lawn-strip-on-paving podzamcze-2-1 950,450; lawn-strip-on-paving podzamcze-2-1 950,460
+
+### G-1000 Słupki OSM 3 Maja na krawędzi jezdni po wyjątku T-380
+- Ważność: S4 · Zasięg: 3 Maja w757848901, n7077680591, n7077680592, n7077680593 (−117,0…−116,9; −3,3…1,9), krakowskie-0-1
+- Opis: Krawężnik zachodni wyjątku T-380 (−6,0 m od osi, zgodny z ortofoto) leży na x −117,1; słupki w punktach OSM stoją 0,06–0,23 m w jezdni. Na ortofoto PZGiK 2025-04 słupki są w cieniu na −6,6 m od osi, ok. 0,5 m za krawężnikiem: OSM jest przesunięty o ok. 0,5 m. Poprawka: słupek OSM w jezdni do 0,5 m od krawężnika odsunąć za krawężnik (rozstawienie, jak G-830). Przegląd kuratora wdrożenia wyjątków po E4.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import (props-place)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
