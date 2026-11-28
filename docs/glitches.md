@@ -5,7 +5,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ## Otwarte
 
 ### G-997 Podpowiedzi o heacie i przebraniu nie pojawiają się w grze
-- Status: w naprawie (gałąź feat/samouczek-podpowiedzi)
+- Status: w PR #1098
 - Ważność: S3 (gracz nie dostaje objaśnienia dwóch systemów, luka P1 z audytu uznana za zamkniętą w #130) · Zasięg: każda gra · Koszt: niski
 - Dowód: `HintTracker` obsługuje `HeatChanged` i `DisguiseChanged` (`app/src/hints.ts`), ale `HintSync` subskrybuje tylko zdarzenia z listy `HINT_EVENTS` (`app/src/controllers/hint-sync.ts`), a tych dwóch na niej nie ma. Test z #130 woła tracker bezpośrednio, więc tego nie wykrył.
 - Pakiet właściciela: packages/app
