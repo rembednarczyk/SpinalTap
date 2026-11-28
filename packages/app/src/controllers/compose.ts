@@ -15,6 +15,7 @@ import { CharacterMenuController } from "./character-menu-controller";
 import { DialogueController } from "./dialogue-controller";
 import { HackController } from "./hack-controller";
 import { HintSync } from "./hint-sync";
+import { GpsController } from "./gps-controller";
 import { HudSync } from "./hud-sync";
 import { LootController } from "./loot-controller";
 import { PhoneController } from "./phone-controller";
@@ -68,6 +69,8 @@ export interface Controllers {
   readonly autosave: AutosaveController;
   readonly wave1: Wave1Hud;
   readonly hud: HudSync;
+  /** The waypoint and the GPS route (ADR-0106). */
+  readonly gps: GpsController;
   // Wave 2 (ADR-0035).
   readonly wave2: Wave2Hud;
   readonly metro: MetroController;
@@ -174,8 +177,10 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const hack = new HackController({ sim, ui, audio, focus, inControl: s.inControl });
   const character: CharacterMenuController = new CharacterMenuController({ sim, ui, focus, preview: deps.preview, canOpen: free, syncHud: () => hud.sync() });
   const phone = new PhoneController({ ui, audio, focus, canOpen: () => free() && !character.isOpen && !hack.breachOpen, readThread: (from) => wave1.readThread(from) });
+  const gps = new GpsController(ui);
   const hud: HudSync = new HudSync({
     sim,
+    gps,
     ui,
     render,
     audio,
@@ -219,5 +224,5 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const facts = () => ({ fighting: hud.inCombat, airborne: airborne() });
   const canOpenWait = () => free() && !character.isOpen && !hack.breachOpen && !phone.isOpen;
   const wait: WaitController = new WaitController({ sim, ui, audio, focus, screen: s.screen, setScreen: s.setScreen, canOpen: canOpenWait, facts, syncHud: () => hud.frame() });
-  return { focus, hints, dialogue, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, wave2, takedown, carry, difficulty, progression, wait, endScreen, ...travel };
+  return { focus, hints, dialogue, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, ...travel };
 };

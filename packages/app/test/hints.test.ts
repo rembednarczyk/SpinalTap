@@ -136,8 +136,83 @@ describe("first-run hints", () => {
     expect(t.active?.id).toBe("disguise");
   });
 
+  it("shows the heat and disguise hints in a running game, not only to the tracker (G-997)", () => {
+    const { session, ui } = setup({ seen: ["move", "sprint"] });
+    steps(session, 2);
+    expect(ui.getState().hint).toBeNull();
+    session.bus.emit("HeatChanged", { level: 1, previous: 0, searching: true, lastKnown: null, searchLeft: 30 });
+    steps(session, 2);
+    expect(ui.getState().hint?.id).toBe("heat");
+    session.bus.emit("HeatChanged", { level: 0, previous: 1, searching: false, lastKnown: null, searchLeft: 0 });
+    session.bus.emit("DisguiseChanged", { role: "hebi" });
+    steps(session, 2);
+    expect(ui.getState().hint?.id).toBe("disguise");
+  });
+
+  it("teaches sneaking at the first wary enemy, then the takedown, then the scanner (the mission tutorial)", () => {
+    const seen = new Set<string>(["move", "sprint"]);
+    const t = new HintTracker(seen, () => {}, () => 1);
+    const tick = (p: { crouched?: boolean; dt?: number } = {}) => t.tick({ dt: p.dt ?? 1 / 60, inControl: true, moved: 0, sprinting: false, characterOpen: false, crouched: p.crouched ?? false });
+    t.start();
+    const wary = (state: "unaware" | "suspicious" | "alerted") => t.onEvent("AwarenessChanged", { observerId: 9, state, level: 0.4, lastKnown: null });
+    // Crouching before anyone is wary teaches nothing yet.
+    for (let i = 0; i < 90; i++) tick({ crouched: true });
+    expect(seen.has("stealth")).toBe(false);
+    wary("alerted");
+    tick();
+    expect(t.active).toBeNull();
+    wary("suspicious");
+    tick();
+    expect(t.active?.id).toBe("stealth");
+    expect(t.active?.keys).toEqual(["crouch"]);
+    // A second crouched: learnt; the takedown comes next.
+    for (let i = 0; i < 61; i++) tick({ crouched: true });
+    expect(seen.has("stealth")).toBe(true);
+    tick();
+    expect(t.active?.id).toBe("takedown");
+    t.onEvent("TakedownStarted", { target: 9, duration: 1, window: 0.5 });
+    tick();
+    expect(t.active?.id).toBe("scan");
+    t.onEvent("ScanFocusChanged", { targetId: 9 });
+    tick();
+    expect(t.active).toBeNull();
+  });
+
+  it("teaches the medkit when hurt, an implant's ability once fitted, and the points after a new level", () => {
+    const seen = new Set<string>(["move", "sprint"]);
+    const t = new HintTracker(seen, () => {}, () => 1);
+    const tick = (p: { hurt?: boolean; hasAbility?: boolean; characterOpen?: boolean } = {}) =>
+      t.tick({ dt: 1 / 60, inControl: true, moved: 0, sprinting: false, characterOpen: p.characterOpen ?? false, hurt: p.hurt ?? false, hasAbility: p.hasAbility ?? false });
+    t.start();
+    // The character screen opened before any level: the level's hint is still to come.
+    tick({ characterOpen: true });
+    expect(seen.has("levelUp")).toBe(false);
+    tick({ hurt: true });
+    expect(t.active?.id).toBe("heal");
+    t.onEvent("ItemUsed", { itemId: "bandage", healed: 10 });
+    expect(seen.has("heal")).toBe(false);
+    t.onEvent("ItemUsed", { itemId: "medkit", healed: 40 });
+    tick({ hasAbility: true });
+    expect(t.active?.id).toBe("ability");
+    t.onEvent("AbilityActivated", { abilityId: "sandevistan", duration: 4 });
+    t.onEvent("LevelUp", { level: 2 });
+    tick();
+    expect(t.active?.id).toBe("levelUp");
+    tick({ characterOpen: true });
+    expect(seen.has("levelUp")).toBe(true);
+  });
+
+  it("teaches sneaking in a running game when an enemy grows wary (the mission tutorial)", () => {
+    const { session, ui } = setup({ seen: ["move", "sprint"] });
+    steps(session, 2);
+    session.bus.emit("AwarenessChanged", { observerId: 9, state: "suspicious", level: 0.4, lastKnown: null });
+    steps(session, 2);
+    expect(ui.getState().hint?.id).toBe("stealth");
+    expect(ui.getState().hint?.keys).toEqual(["KeyC"]);
+  });
+
   it("words the system hints in both languages", () => {
-    for (const id of ["heat", "disguise"]) {
+    for (const id of ["heat", "disguise", "stealth", "takedown", "scan", "heal", "ability", "levelUp"]) {
       expect(isMessageKey(`hint.${id}`)).toBe(true);
       expect(translate("pl", `hint.${id}` as never)).not.toBe(translate("en", `hint.${id}` as never));
     }

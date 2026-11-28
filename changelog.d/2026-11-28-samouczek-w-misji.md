@@ -1,0 +1,1 @@
+Samouczek w misji: podpowiedzi w chwili, gdy są potrzebne (kucanie przy czujnym wrogu, obezwładnienie od tyłu, skaner, apteczka przy połowie zdrowia, zdolność wszczepu, punkty po awansie); podpowiedzi o heacie i przebraniu pokazują się w grze (G-997).

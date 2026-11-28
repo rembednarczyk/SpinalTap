@@ -1,0 +1,39 @@
+# ADR-0106: Nawigacja GPS: własny znacznik gracza i trasa pieszo na minimapie i mapie
+
+Status: Przyjęty (28.11, decyzja użytkownika z 28.11: praca nad grą według listy P1 z audytu luk, `docs/audyt-luk.md`, punkt 8 listy „10 najważniejszych luk”). Dotyczy ADR-0035 (minimapa, znaczniki celu jako obszar), ADR-0045 (mapa miasta z danych), ADR-0100 (minimapa z kondygnacjami) i G-035 (znacznik postaci z kroku zadania).
+
+## Kontekst
+
+Gra pokazuje cel kroku zadania (znacznik `quest`, G-035), cele kontraktów jako obszary (ADR-0035) i sprzedawców, ale nie prowadzi do nich i nie pozwala graczowi postawić własnego znacznika. Audyt luk z 31.10 ocenia to jako lukę P1: na telefonie nawigacja bez trasy męczy, a każda nowa treść poboczna potrzebuje prowadzenia do celu.
+
+Plan z audytu zakładał trasę po grafie chodników. Pomiar z 28.11 pokazał, że dane na to nie wystarczają. Sieć linii z OSM w tablicach (`streets`, `serviceWays`, `footWays`, przejścia pod budynkami) ma 2,9 tys. węzłów w 381 rozłącznych kawałkach, a największy obejmuje 35% węzłów. Import przycina linie do chunków i upraszcza je, więc skrzyżowania nie mają wspólnych węzłów. Chodniki są w danych powierzchniami gruntu, nie liniami. Same ulice z nazwami dają 99 kawałków. Pełne powierzchnie gruntu (chodnik, jezdnia, plac, trawa, woda) i obrysy budynków są za to kompletne w każdym chunku.
+
+## Decyzja
+
+1. **Siatka chodzenia z danych mapy** (`app/src/gps/walk-grid.ts`). Komórka 2 m na całym Lublinie (1450 × 530 komórek), koszt w bajcie: chodnik, ścieżka, plac, bruk, schody i przejście dla pieszych 2; jezdnia, trawa i grunt bez powierzchni 3; zablokowane 0. Blokują budynki (bez wyczyszczonych przez sceny gry, `clearedBuilding`), woda i baseny (pomost nad wodą zostaje), mury, murki oporowe, mury miejskie, płoty i żywopłoty z mapy oraz duże bryły gry (co najmniej 2 m boku i 1,5 m wysokości, spód najwyżej 2 m nad gruntem). Bramy, linie dróg i ścieżek z OSM oraz przejścia pod budynkami otwierają to, co ziarno 2 m zasłoniłoby przy cięciu muru. Siatka powstaje przy pierwszej trasie (133 ms na komputerze) i zostaje w pamięci.
+2. **Trasa A\*** (`app/src/gps/route.ts`): ośmiu sąsiadów, heurystyka oktylna, bez ścinania rogu między dwiema zablokowanymi komórkami, koszt kroku ze średniej kosztów dwóch komórek. Ścieżkę z komórek wygładza wyciąganie po linii widzenia: linia może iść tylko przez komórki nie droższe niż najdroższa komórka pomijanego odcinka, więc trasa nie przecina jezdni na skos, gdy obchodziła ją chodnikiem. Linię widzenia sprawdza dokładne przejście przez komórki. Koniec w budynku (cel we wnętrzu) kończy się na najbliższej wolnej komórce na zewnątrz. Zapytanie trwa 3–43 ms.
+3. **Prowadzenie** (`app/src/gps/gps-tracker.ts`, `controllers/gps-controller.ts`). Cel trasy to własny znacznik gracza, bez niego postać z kroku zadania (`quest`), bez niej najbliższy obszar celu kontraktu (środek obszaru, który i tak nie zdradza miejsca, ADR-0035). Z wyłączonymi znacznikami w opcjach trasa prowadzi tylko do własnego znacznika. Trasa jest liczona ponownie, gdy cel przesunie się poza siatkę 4 m albo gdy gracz odejdzie od niej o ponad 6 m i od ostatniego liczenia przeszedł 4 m. W każdej klatce trasa jest przycinana do odcinka przed graczem. Znacznik znika po dojściu na 8 m, w nowej grze i po wczytaniu. Na metrze trasy nie ma.
+4. **Interfejs.** Stan UI: `mapWaypoint` i `mapRoute` (punkty, metry do przejścia zaokrąglone do 10 m, rodzaj celu). Intencje `MapIntents`: `setWaypoint(x, z)` i `clearWaypoint()`. Na mapie miasta stuknięcie bez przeciągnięcia (poniżej 6 px) stawia znacznik, stuknięcie w znacznik albo przycisk „Usuń znacznik” go zdejmuje, a stuknięcie w odznakę przestępstwa zostaje przy niej. Minimapa rysuje trasę bursztynową linią, znacznik jako pinezkę (przy krawędzi, gdy jest poza zasięgiem) i odległość pod spodem.
+5. **Bez zapisu w etapie 1.** Znacznik żyje w sesji. Zapis wymaga podbicia `SAVE_SCHEMA_VERSION` i migracji, więc idzie osobnym etapem.
+
+Wzorce:
+- A\* (Hart, Nilsson, Raphael, „A Formal Basis for the Heuristic Determination of Minimum Cost Paths”, 1968) na ważonej siatce z odległością oktylną (Amit Patel, „Amit's A\* Pages”, rozdział o heurystykach na siatce).
+- Wygładzanie ścieżki z siatki po linii widzenia (Marco Pinter, „Toward More Realistic Pathfinding”, Gamasutra 2001) z dokładnym przejściem przez komórki (Amanatides i Woo, „A Fast Voxel Traversal Algorithm for Ray Tracing”, 1987).
+- Ponowne wyznaczenie trasy po zjechaniu z niej, jak w nawigacji samochodowej.
+- Linia GPS na minimapie i własny znacznik prowadzony przed celem śledzonego zadania, jak w grach z otwartym światem (GTA V, Cyberpunk 2077).
+
+Różnice wobec wzorców: gry prowadzą GPS po grafie dróg, bo gracz jeździ. U nas gracz chodzi, a graf linii z mapy jest rozbity (pomiar wyżej), więc trasa idzie po siatce powierzchni z niższym kosztem chodników. Mniejsza zmiana to brak wygładzania po komórkach droższych niż omijany odcinek: zwykłe wyciąganie po linii widzenia patrzy tylko na przeszkody, a nasze zachowuje wybór chodnika zamiast jezdni.
+
+## Etapy
+
+1. Siatka, A\*, prowadzenie do własnego znacznika i celu zadania, rysowanie na minimapie i mapie (ten ADR, jeden PR).
+2. Nabrzeże i W-3: obie są osobną wyspą danych bez pieszego połączenia, więc trasa nie istnieje. Trasa do najbliższej stacji metra z oznaczeniem przesiadki i dalej od stacji docelowej.
+3. Znacznik w zapisie (pole w `SaveSnapshot`, podbicie schematu, migracja z testem).
+4. Siatka budowana na ekranie ładowania (ADR-0057) zamiast przy pierwszej trasie, po pomiarze na telefonie.
+5. Kondygnacje: trasa do wnętrza przez jego wejście i przez schody (graf przejść ADR-0021), gdy cel jest na piętrze albo pod ziemią.
+
+## Skutki
+
+- Znane ograniczenia etapu 1: jeden poziom (pomosty, wnętrza i metro nie są w siatce), małe przeszkody gry (ławki, kosze) nie blokują trasy, przejście węższe niż komórka może zniknąć między dwoma budynkami. Pierwsza trasa w sesji buduje siatkę w klatce gry.
+- Pamięć: siatka 0,77 MB i bufory wyszukiwania ok. 12 MB, raz na sesję.
+- Symulacja, zapis, złote hashe i rysowanie świata bez zmian. Trasa to dodatkowa linia SVG w HUD-zie.

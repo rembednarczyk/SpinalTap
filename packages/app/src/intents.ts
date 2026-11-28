@@ -9,6 +9,7 @@ import type {
   HackIntents,
   JournalIntents,
   LootIntents,
+  MapIntents,
   MetroIntents,
   PhoneIntents,
   ProgressionIntents,
@@ -78,6 +79,7 @@ const CAMERA: Keys<CameraIntents> = { setFieldOfView: true };
 const GRAPHICS: Keys<GraphicsIntents> = { setGraphicsEffect: true, setRenderResolution: true };
 const PHONE: Keys<PhoneIntents> = { openPhone: true, closePhone: true, readThread: true };
 const CONTRACT: Keys<ContractIntents> = { dismissDebrief: true };
+const MAP: Keys<MapIntents> = { setWaypoint: true, clearWaypoint: true };
 const HACK: Keys<HackIntents> = { setScan: true, pickQuickhack: true, submitBreach: true };
 const METRO: Keys<MetroIntents> = { selectMetroStop: true, buyMetroTicket: true, closeMetro: true };
 const RADIO: Keys<RadioIntents> = { setRadioStation: true, nextRadioStation: true };
@@ -105,6 +107,7 @@ export const controllerIntents = (c: Controllers, sim: SimRef): ControllerIntent
   ...part<PhoneIntents>(c.phone, PHONE),
   ...part<ContractIntents>(c.hud, CONTRACT),
   ...journalIntents(sim),
+  ...part<MapIntents>(c.gps, MAP),
   ...part<HackIntents>(c.hack, HACK),
   ...part<MetroIntents>(c.metro, METRO),
   ...part<RadioIntents>(c.radio, RADIO),
