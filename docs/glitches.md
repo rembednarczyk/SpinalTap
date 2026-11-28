@@ -2287,6 +2287,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pas ukośnych linii za prawą linią krawędziową w184191188 to na ortofoto 2025-04 asfalt w poziomie jezdni; E4 kładzie sidewalk (krawężnik 0,16 m), main square. Przegląd kuratora E4, P10.
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
+- Kurator po E4 28.11: ta sama klasa na Rondzie Mohyły w330086796 (+3,2…+7,0 od osi, ok. 45 m × 3,8 m) i przy ul. Podzamcze w1004768546 (−2,7…−5, (1083–1086; 570–600)); wyjątki KERBS_CHECKED biorą tam same pasy ruchu.
 
 ### G-995 Opaska betonowa przy krawężniku ulic grafu leży jako trawnik
 - Ważność: S4 · Zasięg: Turystyczna w90972510 (2546–2567; 272–302), (1077–1078; 492–499), wjazd (813–815; 747–751)
@@ -2301,6 +2302,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (streets)
 - Miejsca skanu (komórki 10 m): lane-place-on-green podzamcze-0-1 520..530,380..390 i 520..530,390..400.
+
+### G-998 Pas postojowy Placu Zamkowego pod chodnikiem grafu
+- Ważność: S4 · Zasięg: Plac Zamkowy w364239030 (744–746; 296–318), ok. 50 m², podzamcze-1-0
+- Opis: Na grafie E4 między aleją a wschodnim krawężnikiem (−7,4 m od osi) leży chodnik −6,6…−4,3 z krawężnikiem; na ortofoto PZGiK 2025-04 to kostka placu z autami parkującymi równolegle. Jedna szerokość jezdni nie pasuje, bo przy zebrze jezdnia ma 8,8 m. Poprawka: pas postojowy jako obszar parkingu z ortofoto (ADDED_AREAS, wzorzec T-164) z pierwszeństwem nad pasem chodnika grafu. Przegląd kuratora po E4.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import (corrections, streets/graph-bands)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

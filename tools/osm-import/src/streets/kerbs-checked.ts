@@ -41,4 +41,24 @@ export const KERBS_CHECKED: ReadonlyMap<string, { readonly width: number; readon
   ["w1282489910", { width: 7.6, offset: 0, reason: "Podzamcze north of the Lwowska link: kerb to kerb (T-372)" }],
   ["w233334279", { width: 9, offset: -0.3, reason: "Podzamcze south of the Lwowska link: kerb to kerb (T-373)" }],
   ["w931927880", { width: 7.7, offset: -0.1, reason: "Mełgiewska by Andersa's node: kerb to kerb (T-374)" }],
+  // Round 3 of the review (conflicts with both sides measured, PZGiK 2025-04, sections on OSM's axis):
+  // Grafa south of Nabrzeże: two lanes and a 1.3 m shoulder, asphalt −3.8…+4.8 m; BDOT10k 7 m left both edges as square.
+  // Its middle lies outside Nabrzeże, so only the width applies; the offset is the orthophoto's.
+  ["w143716181", { width: 8.6, offset: -0.5, reason: "Emanuela Grafa south of Nabrzeże: the lanes and the shoulder kerb to kerb (T-375)" }],
+  // Grafa to Rondo Cybulskiego: three lanes (through|through|merge_to_left) −4.2…+7.0 m; BDOT10k 7 m is two, the merging lane a sidewalk.
+  ["w225998474", { width: 11.2, offset: -1.4, reason: "Emanuela Grafa to Rondo Cybulskiego: three lanes kerb to kerb (T-376)" }],
+  // Grafa's northbound arm: three lanes −4.5…+4.0 m; BDOT10k 7 m put the right kerb 0.8 m in the asphalt.
+  ["w229613172", { width: 8.5, offset: 0.3, reason: "Emanuela Grafa northbound: three lanes kerb to kerb (T-377)" }],
+  // Lubartowska by Aleja Tysiąclecia: three lanes with the trolleybus contraflow, asphalt −4.6…+4.0 m between granite kerbs;
+  // BDOT10k 10 m laid both kerbs 0.6–0.75 m on the sidewalks.
+  ["w263054588", { width: 8.7, offset: 0.3, reason: "Lubartowska by Aleja Tysiąclecia: kerb to kerb (T-378)" }],
+  ["w719381318", { width: 8.7, offset: 0.3, reason: "Lubartowska north of Kowalska: kerb to kerb (T-379)" }],
+  // Rondo Dmowskiego: three lanes and the bus lane −7.0…+7.0 m; BDOT10k 10.6 m laid the bus lane as a sidewalk.
+  ["w330086794", { width: 14, offset: 0, reason: "Rondo Dmowskiego: three lanes and the bus lane kerb to kerb (T-381)" }],
+  // Rondo Mohyły: two lanes −3.8…+3.2 m, the painted island beyond them (G-994); BDOT10k 12.5 m laid 2.5 m on the central island's lawn.
+  ["w330086796", { width: 7, offset: 0.3, reason: "Rondo Mohyły: its two lanes, the painted island apart (T-382)" }],
+  // Turystyczna by Rondo Cybulskiego: three lanes −4.8…+5.5 m; BDOT10k 7.1 m laid the left lane as a sidewalk.
+  ["w384719820", { width: 10.3, offset: -0.4, reason: "Turystyczna by Rondo Cybulskiego: three lanes kerb to kerb (T-383)" }],
+  // Podzamcze southbound: two lanes between the painted island's line (−2.7) and the west kerb (+3.5); BDOT10k 13.3 m took in the island.
+  ["w1004768546", { width: 6.2, offset: -0.4, reason: "Podzamcze southbound: its two lanes, the painted island apart (T-384)" }],
 ]);

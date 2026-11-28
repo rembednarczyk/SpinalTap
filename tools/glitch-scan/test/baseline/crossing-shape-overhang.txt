@@ -4,7 +4,6 @@ krakowskie-1-1 225,159
 nabrzeze-0-0 2497,208
 podzamcze-0-0 572,160
 podzamcze-0-0 520,186
-podzamcze-0-0 520,195
 podzamcze-0-2 718,725
 podzamcze-1-1 919,471
 podzamcze-2-2 999,789
