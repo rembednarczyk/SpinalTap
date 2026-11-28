@@ -1,4 +1,4 @@
-import type { StackableId, Vec3 } from "@seki/core";
+import type { RewardItem, Vec3 } from "@seki/core";
 import type { DistrictId } from "./world-map";
 import { spotNear } from "./lublin/places";
 import { ground } from "./lublin/terrain";
@@ -11,7 +11,7 @@ import { ground } from "./lublin/terrain";
  */
 export interface EncounterReward {
   readonly eddies?: number;
-  readonly items?: readonly { readonly item: StackableId; readonly qty: number }[];
+  readonly items?: readonly RewardItem[];
 }
 
 export const ENCOUNTER_REWARDS: Readonly<Record<string, EncounterReward>> = {

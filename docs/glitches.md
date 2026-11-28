@@ -795,13 +795,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 (narzędzia testowe) · Zasięg: przebieg ok. 20 min z modelami: RSS 6–7 GB, OOM-kill (nie wiadomo, czy wyciek w grze, czy `toDataURL` co klatkę); `page.clock.pauseAt` + `runFor` blokuje rysowanie, bo `GpuPacer` dostaje fence od Chrome tylko przy prawdziwych klatkach; zrzuty z dokładnym czasem wymagają innej drogi
 - Pakiet właściciela: e2e (QA), packages/app (`GpuPacer`)
 
-### G-351 Pas dzielący al. Tysiąclecia za wąski i goły (T-174)
-- Status: zgłoszone (5.11, kurator, przegląd G-337)
-- Ważność: S4 · Zasięg: x 620–810 i dalej, ok. 250 m²; w grze 1,25–1,5 m, w rzeczywistości ok. 3 m z barierą · Koszt: średni (szerokość z geometrii jezdni)
-- Pakiet właściciela: tools/osm-import
-- Test przyjęcia: pas dzielący z nawierzchnią na całej długości, szerokość ok. 3 m
-- Kurator E4 27.11: na grafie E4 pas dzielący al. Tysiąclecia x 625–735 ma nawierzchnię 2,5–2,7 m, ortofoto 2,5 m płyt między krawężnikami: do zamknięcia po włączeniu E4 (bariera osobno).
-
 ### G-353 Plac `square` przy jezdni bez krawężnika i kratek (T-176)
 - Status: zgłoszone (5.11, kurator, przegląd G-337)
 - Ważność: S4 · Zasięg: północna krawędź al. Tysiąclecia 164,5 m (x 640–806), także T-162, T-164, T-169; renderer rysuje krawężnik tylko przy `sidewalk`, `grateAt` nie stawia kratek przy placu · Koszt: średni
@@ -858,6 +851,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (`content/metro.ts`); przegląd kuratora
 - Test przyjęcia: wyjście pawilonu na nawierzchni `square`/`sidewalk`, nie na rabacie
 - 18.11 (przesiew): klucz metro-exit-bare zniknął z bazy w #599 (kostka do ścian przy ulicach pieszych); test przyjęcia mówił „bez brukowania rabaty”, więc do przeglądu kuratora: czy wyjście prowadzi na bruk, czy rabatę zabrukowano.
+- Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
 
 ### G-367 Jasna „piła” pod stropem przejścia z hali na peron metra
 - Status: zgłoszone (6.11, autor ADR-0071 etap 4, do potwierdzenia)
@@ -1470,6 +1464,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: place przycięte na krawędzi kawałka mapy przy (20; −20), pętle zamkniętych ścieżek w Podzamczu i Nabrzeżu; skan nie liczy tego rodzaju; poprawka: kontrola w `tools/glitch-scan` z bazą z przebiegu (i wpis w `docs/mapa-pokrycie.json`), potem naprawy; propozycja kuratora (przegląd #433): `ground-ring-self-cross`, baza 30 (Krakowskie 15, w tym 6 placów przy (20; −20), Nabrzeże 5, Podzamcze 5, Stare Miasto 5); podzamcze-2-1 (12.11): `ground-ring-self-cross` 3 kwadraty (4 trafienia), pętle ścieżek (footway) w (961; 538) 37 punktów, (1057; 504) 34, (1046; 424) 42 i (1045; 424) 46; ta sama klasa.; nabrzeze-0-0 (12.11): `ground-ring-self-cross` 2 pętle ścieżek (footway): (2483; 137) 20 punktów i (2488; 144) 17 punktów.; nabrzeze-0-1 (12.11): `ground-ring-self-cross` pętla ścieżki (footway) (2427; 451), 42 punkty.; nabrzeze-1-0 (12.11): `ground-ring-self-cross` droga (road) nabrzeze-1-0, 10 punktów (2599; 263).
 - Pakiet właściciela: tools/glitch-scan, tools/osm-import
 - 13.11 gałąź G-744 (ADR-0078 etap 2): ground-ring-self-cross 30 -> 8, wnętrza 16 pętli ścieżek kładzione w całości (pathLoops); kurator: Podzamcze (1046,424) plac na kostce ortofoto, Nabrzeże w154012559/60 trawa na ściółce pod koronami (2025-04) zgodne.
+- Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
 
 ### G-661 Goły plac na północ od VIVO
 - Status: zgłoszone (12.11, kurator przeglądu G-647; T-260)
@@ -1529,6 +1524,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Wieża Trynitarska naprawiona (24.11, gałąź `feat/wieza-trynitarska`, etap K4 Archikatedry, T-353): obrys wieży 4,9 m na zachód jak w LoD2 i NMPT, przejazd Gruella w osi; zostaje Brama Krakowska (463; −94)
 - Ważność: S4 · Zasięg: `gate-mouth-off-axis` = 1 (od 24.11, K4): (463; −94) −1,80 m od środka frontu 7,47 m; wcześniej także Trynitarska (587; −140) −0,81 m z 5,90 m i (588; −154) −4,44 m z 15,84 m; G-136 (Brama Grodzka) zapowiadał pomiar Krakowskiej; najpierw pomiar z OSM i ortofoto
 - Pakiet właściciela: packages/sim (`GATE_PASSAGES`), tools/glitch-scan
+- Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
 
 ### G-687 `startOf` wybiera komórkę za cienkim płotem
 - Status: zgłoszone (12.11, naprawiacz G-643; także na main)
@@ -1965,13 +1961,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Klucze skanu: prop-in-water nabrzeze-0-1 2441,345; prop-in-water nabrzeze-0-1 2444,375; prop-in-water nabrzeze-0-1 2450,404
 - Pakiet właściciela: tools/osm-import
 
-### G-838 Szczelina 0,12 m między kwadratem reguły gołej ziemi a przesuniętą krawędzią Lwowskiej w139586648
-- Ważność: S4 · Zasięg: kerb-gap-bare podzamcze-2-1 1110,440
-- Opis: Kontur komórek 0,5 m reguły gołej ziemi nie dochodzi do krawędzi jezdni przesuniętej przez G-825 (placement). Znalezione w rundzie 2 G-825
-- Status: nowy
-- Pakiet właściciela: tools/osm-import
-- Kurator E4 27.11: klucz kerb-gap-bare podzamcze-2-1 1110,440 znika na próbie grafu E4; obok nowy ground-strip-gap 1110..1120,450..460.
-
 ### G-839 Wyspa między łącznicą Ruskiej w216655518 a Lwowską to goła ziemia, na ortofoto kostka
 - Ważność: S4 · Zasięg: Podzamcze (1069–1078; 437–447)
 - Opis: Było tak przed G-825; znalezione w rundzie 2 G-825. Także klin między łącznicą Andersa w40051729 a Mełgiewską jako square, na ortofoto asfalt (klasa G-826)
@@ -2002,6 +1991,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - G-836 r2: ząbki i szczeliny przy końcach zebr (kerb-jag -112,154; 2363,435; kerb-gap-bare 920,473) przyjęte do bazy
 - 20.11 (przesiew): kerb-gap-bare krakowskie-0-1 -130,40 i nabrzeze-0-1 2360,430 zniknęły z bazy (#597); zostają 3 z 5.
 - Kurator E4 27.11: na grafie E4 klucze 2650,110 i 920,470 znikają, w tych samych narożnikach kerb-jag 2660,100 i 910–930,460–480, kerb-gap-bare 910,460; nie zamykać.
+- Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
 
 ### G-847 Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
 - Ważność: S4 · Zasięg: biegi z mapy, najwięcej strome i ściśnięte (Plac Zamkowy)
@@ -2075,6 +2065,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: tools/osm-import
 - Kurator E4 27.11: na grafie E4 Kalinowszczyzna w1551268848 9,4 m (BDOT10k 9,5), ortofoto 9,5–10 m: szerokość zgodna; zebra n4087364975 do sprawdzenia (kerb-jag i kerb-gap-bare 2360,420).
+- Szerokość naprawiona w E4 (#1096 scalony 28.11): Kalinowszczyzna 9,4 m wobec 9,5–10 m na ortofoto. Zostaje zebra n4087364975 (kerb-jag i kerb-gap-bare 2360,420), do sprawdzenia przez kuratora.
 
 ### G-862 Resztki G-825: square przy zebrze łącznicy Ruskiej na zieleni, trawa zamiast square przy Andersie
 - Ważność: S4 · Zasięg: podzamcze-2-1 (1062–1066,4; 443,3–447,3); nabrzeze-0-1 (2355,6–2356,6; 357–358)
@@ -2268,6 +2259,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import (streets/abutment-joints, teren pomostów)
 - Test przyjęcia: deck-abutment-step bez kluczy w nabrzeze-0-0 i nabrzeze-0-1
 - Klucze skanu: deck-abutment-step nabrzeze-0-0 2444,242; deck-abutment-step nabrzeze-0-1 2415,311; deck-abutment-step nabrzeze-0-1 2418,329; deck-abutment-step nabrzeze-0-1 2441,429
+- Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
 
 ### G-992 Przystanek przy Lubartowskiej (702; 692) na kawałku jezdni wypełnienia zamiast na chodniku
 - Ważność: S4 · Zasięg: podzamcze-0-2 (701,9; 691,9)

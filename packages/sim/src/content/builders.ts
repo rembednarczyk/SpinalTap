@@ -1,6 +1,7 @@
 import type { BlockSkin, BlockStyle, EnemyTypeId, FactionId, BlockFront, TerritoryId, Vec3, ViewDescriptor } from "@seki/core";
 import type { DoorLock, HideKind, Interactable, LadderDef } from "../world/components";
 import type { PrismDef } from "../world/prism";
+import type { Presence } from "../world/presence";
 
 /** Shared vocabulary of the content tables. Coordinates: Y up, +Z north, yaw 0 faces +Z. */
 export interface StaticProp {
@@ -64,17 +65,8 @@ export interface GangerSpawn extends ActorSpawn {
 }
 
 /** A keyed character placed by content. Its state survives unloading and saves. */
-/**
- * When a keyed actor is in the world (ADR-0023): every flag of `all` is set and none of `none`.
- * Without it the actor is always there. Streaming adds and removes actors as the flags change.
- */
-export interface Presence {
-  readonly all?: readonly string[];
-  readonly none?: readonly string[];
-}
-
-export const isPresent = (presence: Presence | undefined, flags: readonly string[]): boolean =>
-  !presence || ((presence.all ?? []).every((f) => flags.includes(f)) && !(presence.none ?? []).some((f) => flags.includes(f)));
+// Presence lives with the world (a daily plan's variants use it too, ADR-0108).
+export { type Presence, isPresent } from "../world/presence";
 
 export type ActorDef =
   | {

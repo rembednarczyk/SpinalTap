@@ -21,7 +21,7 @@ import {
 import type { SimContext } from "./context";
 import { adjustReputation, grantMemory, raiseFlag } from "./domain-ops";
 import { inCreationOrder } from "./ordering";
-import { placeOnSchedule } from "./schedule";
+import { placeOnSchedule, planFor } from "./schedule";
 import { endEncounter } from "./street-scenes";
 
 type Command<K extends GameCommand["type"]> = Extract<GameCommand, { type: K }>;
@@ -60,7 +60,7 @@ export const waitMinutes = (ctx: SimContext, cmd: Command<"wait">): void => {
   ctx.state.domain = { ...ctx.state.domain, clock };
   // A cut, not a fast-forward: everyone on a daily plan is where it says at the new time.
   for (const e of inCreationOrder(ctx.world.with("schedule"))) {
-    if (!e.ai?.alerted) placeOnSchedule(e, e.schedule.def, clock);
+    if (!e.ai?.alerted) placeOnSchedule(e, planFor(e.schedule.def, ctx.state.domain.flags), clock);
   }
   ctx.bus.emit("TimeSkipped", { minutes, clock });
 };

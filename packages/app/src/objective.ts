@@ -4,11 +4,14 @@ import {
   type DomainState,
   type Locale,
   QUEST_DEFINITIONS,
+  type QuestDefinition,
+  type QuestStep,
   activeMainStep,
   contractGiver,
   contractKind,
   contractObjective,
   contractSecondsLeft,
+  currentStep,
   hasFlag,
   stepObjective,
   textRef,
@@ -48,9 +51,21 @@ const pinnedView = (domain: DomainState, locale: Locale, contractView: Objective
 };
 
 /**
+ * The first side quest that runs (ADR-0108). The HUD falls back on it only with no main step and
+ * no contract: a side quest takes the main thread's place only when the player pins it.
+ */
+const activeSideStep = (domain: DomainState): { readonly quest: QuestDefinition; readonly step: QuestStep } | null => {
+  for (const quest of QUEST_DEFINITIONS) {
+    const step = quest.main ? null : currentStep(domain.quests, quest);
+    if (step) return { quest, step };
+  }
+  return null;
+};
+
+/**
  * Journal id of the entry the HUD shows: the one the player pinned while it runs, else the main
- * thread's quest (unless the running contract leads), else the running contract. Null before the
- * story starts.
+ * thread's quest (unless the running contract leads), else the running contract, else a side
+ * quest that runs. Null before the story starts.
  */
 export const shownEntryId = (domain: DomainState): string | null => {
   const contract = domain.contracts.active;
@@ -58,7 +73,7 @@ export const shownEntryId = (domain: DomainState): string | null => {
   if (pinned) return pinned.id;
   const main = activeMainStep(domain.quests, QUEST_DEFINITIONS);
   if (main && !(contract && contractLeads(contract, main.step.id))) return main.quest.id;
-  return contract ? contractEntryId(contract) : null;
+  return contract ? contractEntryId(contract) : (activeSideStep(domain)?.quest.id ?? null);
 };
 
 /** Who else has work once the main thread is quiet: Hana and Genzō, once met. */
@@ -71,7 +86,7 @@ const freeHand = (domain: DomainState) => {
 
 /**
  * Title and objective for the HUD in `locale`: the journal entry the player pinned, else the main
- * thread (or the contract it is about, or W-3), else the running contract. With `tick` a running delivery
+ * thread (or the contract it is about, or W-3), else the running contract, else a side quest. With `tick` a running delivery
  * shows its clock; the save label leaves it out.
  */
 export const describeObjective = (domain: DomainState, locale: Locale, tick: number | null = null): ObjectiveView => {
@@ -85,6 +100,8 @@ export const describeObjective = (domain: DomainState, locale: Locale, tick: num
     if (contract && contractView && contractLeads(contract, main.step.id)) return contractView;
     return { title: translateText(locale, main.quest.title), objective: translateText(locale, stepObjective(main.step, domain.flags)) };
   }
+  const side = contractView ? null : activeSideStep(domain);
+  if (side) return { title: translateText(locale, side.quest.title), objective: translateText(locale, stepObjective(side.step, domain.flags)) };
   const started = QUEST_DEFINITIONS.some((q) => q.main && domain.quests[q.id]);
   if (!started) return { title: null, objective: null };
   return contractView ?? { title: translate(locale, "objective.free.title"), objective: translateText(locale, freeHand(domain)) };
