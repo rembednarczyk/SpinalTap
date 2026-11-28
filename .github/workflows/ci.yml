@@ -169,6 +169,10 @@ jobs:
   # files together). `strategy.job-total` gives Vitest the number of shards; job checks merges
   # every blob-*, and the time gate reads every unit-times-* of a run, from two shards or three
   # (tools/test-time/src/artifacts.ts).
+  # ADR-0109 (28.11): `--shard` splits by the recorded times instead of the hash (sequencer in
+  # vitest.config.ts, LPT over tools/test-time/data/file-times.json, the median of the last green
+  # runs of main, refreshed by `pnpm test-time:refresh`); no times file, Vitest's own split. The
+  # heaviest shard of five runs of main: 33-42 min of file time by the hash, 28-33 by the times.
   unit:
     # No matrix value in the name, as with the e2e shards.
     name: Unit tests

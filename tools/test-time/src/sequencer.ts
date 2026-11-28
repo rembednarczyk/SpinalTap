@@ -1,0 +1,54 @@
+import { relative, resolve } from "node:path";
+import { BaseSequencer, type TestSpecification } from "vitest/node";
+import { type SplitTimes, SPLIT_TIMES_PATH, readSplitTimes, splitByTime } from "./split.ts";
+
+/**
+ * Sequencer of the unit tests (ADR-0109): `--shard=i/n` takes the files of shard i from a split by
+ * the recorded times (`split.ts`, LPT) instead of Vitest's hash of the path. The order inside the
+ * shard stays Vitest's (see the end of the class).
+ *
+ * The times: `tools/test-time/data/file-times.json`, committed and refreshed from the green runs of
+ * main by `pnpm test-time:refresh`; `TEST_TIME_SPLIT` names another file, `off` turns the split off.
+ * No file, or a broken one: Vitest's own split, with a line in the log.
+ */
+export default class TimeSequencer extends BaseSequencer {
+  private loaded: { readonly times: SplitTimes } | { readonly reason: string } | undefined;
+
+  private times(): SplitTimes | undefined {
+    if (!this.loaded) {
+      const choice = process.env.TEST_TIME_SPLIT;
+      this.loaded =
+        choice === "off" ? { reason: "TEST_TIME_SPLIT=off" } : readSplitTimes(resolve(this.ctx.config.root, choice || SPLIT_TIMES_PATH));
+    }
+    return "times" in this.loaded ? this.loaded.times : undefined;
+  }
+
+  /** Path from the root with forward slashes, as the reporter writes it (`reporter.ts`). */
+  private path(spec: TestSpecification): string {
+    return relative(this.ctx.config.root, spec.moduleId).split("\\").join("/");
+  }
+
+  override async shard(files: TestSpecification[]): Promise<TestSpecification[]> {
+    const times = this.times();
+    const shard = this.ctx.config.shard;
+    if (!times || !shard) {
+      if (this.loaded && "reason" in this.loaded) this.ctx.logger.log(`Shards by Vitest's hash of the path (${this.loaded.reason}).`);
+      return super.shard(files);
+    }
+    const items = files.map((spec) => ({ key: `${this.path(spec)}\0${spec.project.name}`, path: this.path(spec) }));
+    const split = splitByTime(items, times.files, shard.count);
+    const mine = files.filter((_, i) => split.shardOf[i] === shard.index - 1);
+    const s = (ms: number): string => (ms / 1000).toFixed(1);
+    this.ctx.logger.log(
+      `Shard ${shard.index}/${shard.count} by recorded times (ADR-0109): ${mine.length} of ${files.length} files, ` +
+        `estimated ${s(split.loads[shard.index - 1]!)} s of file time (shards ${split.loads.map(s).join(" / ")} s); ` +
+        `${split.unknown} file(s) without a time at the median ${s(split.estimateMs)} s; times of ${times.runs.length} run(s) of main.`,
+    );
+    return mine;
+  }
+
+  // No `sort()` of its own: Vitest's order (projects, then failed and longest from its cache, without
+  // one the larger files first). Longest first by the recorded times started the heaviest files of a
+  // shard together on its three workers: on #1109 they ran 10-15% slower than the rest of the shard
+  // and `props-build.test.ts` 30%, over its limit of 240 s, with no shorter shard to show for it (ADR-0109).
+}
