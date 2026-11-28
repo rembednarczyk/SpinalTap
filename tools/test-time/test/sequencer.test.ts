@@ -8,7 +8,7 @@ import { splitByHash } from "../src/split.ts";
 
 /**
  * The sequencer of the unit shards (ADR-0109) on a fake Vitest: what `--shard=i/n` hands it and
- * what it reads (root, shard, logger, cache). No Vitest run: the pool calls `shard()` and `sort()`.
+ * what it reads (root, shard, logger). No Vitest run: the pool calls `shard()`, and `sort()` is Vitest's.
  */
 
 const ROOT = "/repo";
@@ -26,12 +26,8 @@ afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
-const ctx = (index: number, count: number, failed: readonly string[] = []): Vitest =>
-  ({
-    config: { root: ROOT, shard: { index, count } },
-    logger: { log: (line: string) => logged.push(line) },
-    cache: { getTestSpecificationResult: (spec: TestSpecification) => (failed.some((f) => spec.moduleId.endsWith(f)) ? { failed: true, duration: 1 } : undefined) },
-  }) as unknown as Vitest;
+const ctx = (index: number, count: number): Vitest =>
+  ({ config: { root: ROOT, shard: { index, count } }, logger: { log: (line: string) => logged.push(line) } }) as unknown as Vitest;
 
 const spec = (path: string, project = path.includes("/ui/") ? "isolated" : "shared"): TestSpecification =>
   ({ moduleId: `${ROOT}/${path}`, project: { name: project, config: { sequence: { groupOrder: 0 }, isolate: project === "isolated" } } }) as unknown as TestSpecification;
@@ -100,16 +96,7 @@ describe("TimeSequencer", () => {
     }
   });
 
-  it("orders a shard as Vitest does by project, then failed first, then the longest first", async () => {
-    process.env.TEST_TIME_SPLIT = timesFile(TIMES);
-    const failed = PATHS[1]!;
-    const sorted = paths(await new TimeSequencer(ctx(1, 1, [failed])).sort(PATHS.map((p) => spec(p))));
-    const ui = sorted.filter((p) => p.includes("/ui/"));
-    expect(sorted.slice(0, ui.length)).toEqual(ui);
-    const sim = sorted.slice(ui.length);
-    expect(sim[0]).toBe(failed);
-    const rest = sim.slice(1).map((p) => TIMES[p]!);
-    expect(rest).toEqual([...rest].sort((a, b) => b - a));
-    expect(sim[1]).toBe(PATHS[3]);
+  it("leaves the order inside a shard to Vitest (longest first started the heavy files together, ADR-0109)", () => {
+    expect(TimeSequencer.prototype.sort).toBe(BaseSequencer.prototype.sort);
   });
 });

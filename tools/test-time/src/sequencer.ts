@@ -1,16 +1,15 @@
 import { relative, resolve } from "node:path";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
-import { type SplitTimes, SPLIT_TIMES_PATH, estimateMs, readSplitTimes, splitByTime } from "./split.ts";
+import { type SplitTimes, SPLIT_TIMES_PATH, readSplitTimes, splitByTime } from "./split.ts";
 
 /**
  * Sequencer of the unit tests (ADR-0109): `--shard=i/n` takes the files of shard i from a split by
- * the recorded times (`split.ts`, LPT) instead of Vitest's hash of the path, and each shard runs
- * its files longest first, so a heavy file does not start last and hold the shard after the rest
- * (in CI there is no cache of earlier runs, and Vitest falls back to the file size).
+ * the recorded times (`split.ts`, LPT) instead of Vitest's hash of the path. The order inside the
+ * shard stays Vitest's (see the end of the class).
  *
  * The times: `tools/test-time/data/file-times.json`, committed and refreshed from the green runs of
  * main by `pnpm test-time:refresh`; `TEST_TIME_SPLIT` names another file, `off` turns the split off.
- * No file, or a broken one: Vitest's own split and order, with a line in the log.
+ * No file, or a broken one: Vitest's own split, with a line in the log.
  */
 export default class TimeSequencer extends BaseSequencer {
   private loaded: { readonly times: SplitTimes } | { readonly reason: string } | undefined;
@@ -48,24 +47,8 @@ export default class TimeSequencer extends BaseSequencer {
     return mine;
   }
 
-  override async sort(files: TestSpecification[]): Promise<TestSpecification[]> {
-    const times = this.times();
-    if (!times) return super.sort(files);
-    const estimate = estimateMs(times.files);
-    const cache = this.ctx.cache;
-    const ms = new Map(files.map((spec) => [spec, times.files[this.path(spec)] ?? estimate]));
-    const failed = new Map(files.map((spec) => [spec, cache.getTestSpecificationResult(spec)?.failed === true]));
-    // Vitest's order of groups and projects (`BaseSequencer.sort`), then failed first, then the
-    // recorded time, longest first (LPT over the workers of the shard), then the path.
-    return [...files].sort((a, b) => {
-      const group = a.project.config.sequence.groupOrder - b.project.config.sequence.groupOrder;
-      if (group !== 0) return group;
-      if (a.project.name !== b.project.name) return a.project.name < b.project.name ? -1 : 1;
-      if (a.project.config.isolate !== b.project.config.isolate) return a.project.config.isolate ? -1 : 1;
-      if (failed.get(a) !== failed.get(b)) return failed.get(a) ? -1 : 1;
-      const pa = this.path(a);
-      const pb = this.path(b);
-      return ms.get(b)! - ms.get(a)! || (pa < pb ? -1 : pa > pb ? 1 : 0);
-    });
-  }
+  // No `sort()` of its own: Vitest's order (projects, then failed and longest from its cache, without
+  // one the larger files first). Longest first by the recorded times started the heaviest files of a
+  // shard together on its three workers: on #1109 they ran 10-15% slower than the rest of the shard
+  // and `props-build.test.ts` 30%, over its limit of 240 s, with no shorter shard to show for it (ADR-0109).
 }
