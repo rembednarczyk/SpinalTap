@@ -29,6 +29,23 @@ export interface PadMenuTarget {
   press(key: string, code: string): void;
 }
 
+/** A turn of the stick smaller than this (degrees) is no new aim: the wheel hears steady pushes once. */
+const AIM_STEP = 3;
+
+/**
+ * Hands the stick's angle to the dialogue wheel while a conversation is up, once per change of
+ * at least `AIM_STEP` and once when the stick comes back to rest.
+ */
+export const createPadAimFeed = (send: (angle: number | null) => void) => {
+  let last: number | null = null;
+  return (talking: boolean, angle: number | null): void => {
+    const now = talking ? angle : null;
+    if (now === last || (now !== null && last !== null && Math.abs(now - last) < AIM_STEP)) return;
+    last = now;
+    send(now);
+  };
+};
+
 /** Hands one poll's menu keys on: to the UI while a menu or a conversation has the screen, Start always. */
 export const feedPadMenu = (keys: readonly MenuKey[], target: PadMenuTarget): void => {
   for (const k of keys) {

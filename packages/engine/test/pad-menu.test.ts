@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PadMenuReader, REPEAT_DELAY, REPEAT_EVERY, STICK_ON } from "../src/input/pad-menu";
+import { PadMenuReader, REPEAT_DELAY, REPEAT_EVERY, STICK_ON, stickAim } from "../src/input/pad-menu";
 
 /** The pad read as menu keys (ADR-0107): edges of the buttons, the D-pad and the stick as held keys that repeat. */
 
@@ -42,5 +42,20 @@ describe("the pad in menus (ADR-0107)", () => {
     r.update(pad([0]), 0.016);
     expect(r.update(null, 0.016)).toEqual([]);
     expect(r.update(pad([0]), 0.016)).toEqual(["confirm"]);
+  });
+
+  it("gives the stick's angle for the dialogue wheel, and no direction keys from it while the wheel reads it (stage 2)", () => {
+    expect(stickAim([0.2, 0.1])).toBeNull();
+    expect(stickAim([1, 0])).toBe(0);
+    expect(stickAim([0, 1])).toBe(90);
+    expect(stickAim([0, -0.8])).toBe(-90);
+    const r = new PadMenuReader();
+    r.stickAsKeys = false;
+    expect(r.update(pad([], [0, 0.9]), 0.016)).toEqual([]);
+    expect(r.aim).toBe(90);
+    // The D-pad still steps the highlight.
+    expect(r.update(pad([13], [0, 0.9]), 0.016)).toEqual(["down"]);
+    expect(r.update(null, 0.016)).toEqual([]);
+    expect(r.aim).toBeNull();
   });
 });

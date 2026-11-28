@@ -14,6 +14,7 @@ export * from "./breach/breach-logic";
 export type { TouchButton, TouchPadSink } from "./touch/touch-pad-sink";
 export { capacityCost, capacityFit, overCapacityText, type CapacityFit } from "./shop/capacity";
 export { RADIO_KEY } from "./radio/radio";
+export { PAD_AIM_EVENT } from "./dialogue/use-dialogue-wheel";
 export { MINIMAP_RANGE, LOOK_AHEAD } from "./hud/minimap";
 export {
   translate,

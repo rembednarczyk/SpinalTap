@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { feedPadMenu } from "../src/pad-menu-feed";
+import { createPadAimFeed, feedPadMenu } from "../src/pad-menu-feed";
 
 /** The pad's menu keys on their way to the UI (ADR-0107). */
 
@@ -25,5 +25,18 @@ describe("the pad's menu keys (ADR-0107)", () => {
     const paused = target({ inControl: false, paused: true });
     feedPadMenu(["start"], paused.t);
     expect(paused.log).toEqual(["resume"]);
+  });
+
+  it("hands the stick's angle to the wheel only in a conversation, once per real turn and once at rest", () => {
+    const sent: (number | null)[] = [];
+    const feed = createPadAimFeed((a) => sent.push(a));
+    feed(false, 40);
+    feed(true, 40);
+    feed(true, 41.5);
+    feed(true, 60);
+    feed(true, null);
+    feed(true, null);
+    feed(false, 30);
+    expect(sent).toEqual([40, 60, null]);
   });
 });
