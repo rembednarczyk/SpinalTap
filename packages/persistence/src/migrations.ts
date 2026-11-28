@@ -446,6 +446,8 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   51: (old) => ({ ...old, version: 52 }),
   // v52 -> v53 (ADR-0097 §5): a car's damage, optional: an older save's cars are whole.
   52: (old) => ({ ...old, version: 53 }),
+  // v53 -> v54 (ADR-0108 stage 1): the daily plan in force, optional: an older save's characters take the flags' plan.
+  53: (old) => ({ ...old, version: 54 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */

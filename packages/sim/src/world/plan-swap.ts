@@ -1,5 +1,5 @@
 import type { GameClock, Vec3 } from "@seki/core";
-import type { Entity, ScheduleDef } from "./components";
+import type { Entity, ScheduleDef, Scheduled } from "./components";
 import { placeOnSchedule, scheduledPose } from "./schedule";
 
 /**
@@ -28,4 +28,19 @@ export const planInForce = (e: Entity & { schedule: NonNullable<Entity["schedule
   if (!outOfSight(player, e.position, scheduledPose(wanted, clock).position)) return held;
   placeOnSchedule(e, wanted, clock);
   return wanted;
+};
+
+/** The plan in force for a save (v54): -1 its own, else its variant's index; none without variants or before one is chosen. */
+export const planIndexOf = (s: Scheduled | undefined): number | undefined => {
+  if (!s?.plan || !s.def.variants?.length) return undefined;
+  if (s.plan === s.def) return -1;
+  const i = s.def.variants.findIndex((v) => v.plan === s.plan);
+  return i >= 0 ? i : undefined;
+};
+
+/** Puts a saved plan in force back (v54), so one waiting to change out of sight keeps waiting; an index the content lost leaves the plan as it is. */
+export const restorePlan = (s: Scheduled | undefined, index: number | undefined): void => {
+  if (!s || index === undefined) return;
+  const plan = index === -1 ? s.def : s.def.variants?.[index]?.plan;
+  if (plan) s.plan = plan;
 };

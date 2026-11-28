@@ -7,6 +7,8 @@ import type { DriveInput } from "../ports/input-port";
 import type { VehicleModel } from "../ports/types";
 
 /**
+ * v54: the daily plan in force of a character with variants (ADR-0108 stage 1), optional (`plan`):
+ * one waiting to change out of sight keeps waiting. An older save takes the flags' plan, as before.
  * v53: a car's damage (ADR-0097 §5), optional on each saved car (`damage`, 0..1); an older save's cars are whole.
  * v52: the player's cars (ADR-0097), optional (`cars`): the one she drives and those she left
  * standing, each with its body's whole state, so a loaded game drives on as the saved one would.
@@ -102,7 +104,7 @@ import type { VehicleModel } from "../ports/types";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 53;
+export const SAVE_SCHEMA_VERSION = 54;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -160,6 +162,8 @@ export interface EntitySnapshot {
   readonly melee?: MeleeSnapshot;
   /** The player's posture, gun and time in the air (G-883, v41). The player only. */
   readonly stance?: StanceSnapshot;
+  /** A daily plan with variants (ADR-0108, v54): the one in force, -1 its own, else its variant's index. Absent: the flags'. */
+  readonly plan?: number;
 }
 
 /**

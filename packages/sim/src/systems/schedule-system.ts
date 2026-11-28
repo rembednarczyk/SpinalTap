@@ -10,7 +10,7 @@ import { planFor, scheduledInteraction, scheduledPose } from "../world/schedule"
  * talking to it means at this hour (e.g. a closed stall), by the plan the flags pick (ADR-0108);
  * a plan the flags changed takes over only out of the player's sight (`planInForce`, stage 1).
  * Moving there is left to the AI, which walks after the pose with the usual collisions. No
- * randomness; the plan held is not saved, a character spawned again takes the flags' one.
+ * randomness; the plan held goes through a save (v54), a character woken with its chunk takes the flags' one.
  */
 export const scheduleSystem: System = {
   name: "schedule",

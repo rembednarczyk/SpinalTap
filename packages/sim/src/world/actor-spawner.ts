@@ -74,7 +74,11 @@ export class ActorSpawner {
       if (isDead(flags, t.key) && !saved?.downed?.dead) continue;
       const e = saved ? revived(this.build(t), saved) : this.build(t);
       if (saved) this.state.dormant.delete(t.key);
-      if (clock && e.schedule && !saved?.downed) placeOnSchedule(e, planFor(e.schedule.def, flags), clock);
+      // Waking with its chunk is a cut: the flags' plan, whatever plan it fell asleep on (ADR-0108).
+      if (clock && e.schedule && !saved?.downed) {
+        e.schedule.plan = planFor(e.schedule.def, flags);
+        placeOnSchedule(e, e.schedule.plan, clock);
+      }
       settle(world, this.ground, e);
       world.add(e);
       if (saved?.downed) restoreDowned(world, e, saved.downed);

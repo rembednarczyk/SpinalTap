@@ -90,6 +90,8 @@ export const findEntityError = (e: unknown, tick: number): string | null => {
   if (e.walk !== undefined && !isWalk(e.walk, tick)) return `entity ${e.key} walk`;
   // G-882 (v40): quickhack effects still running, seconds left, none negative.
   if (e.hackFx !== undefined && !isHackFx(e.hackFx)) return `entity ${e.key} hackFx`;
+  // ADR-0108 (v54): the daily plan in force, -1 its own, else a variant's index.
+  if (e.plan !== undefined && !(Number.isInteger(e.plan) && (e.plan as number) >= -1)) return `entity ${e.key} plan`;
   return findMotionError(e);
 };
 
