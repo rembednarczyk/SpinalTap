@@ -2331,6 +2331,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (props-place)
 
+### G-1003 Postać z rozkładu w trakcie spadania: wczytana gra rozjeżdża się w pierwszym kroku
+- Ważność: S4 · Zasięg: postacie z rozkładem dnia postawione poza podłogą (wariant planu albo stop w powietrzu); dziś żaden plan gry, wykryte sondą
+- Opis: Sonda weryfikatora etapu 1 ADR-0108 (28.11): wariant planu Oyajiego 12 m na wschód od lady stawia go w powietrzu za płytą P3; zapis w trakcie spadania i wczytanie rozjeżdżają się już w pierwszym kroku, bo stan spadania postaci (fall) nie trafia do EntitySnapshot. Przy wariantach na płycie (2, 4, 6 m) rozjazdu nie ma. Nie sprawdzone na main.
+- Status: zgłoszone (28.11, weryfikator ADR-0108 e1)
+- Pakiet właściciela: packages/sim/src/world
+- Test przyjęcia: zapis postaci w trakcie spadania i wczytanie dają ten sam hash po N krokach; treść wariantów rozkładu stawia postacie na podłodze
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
