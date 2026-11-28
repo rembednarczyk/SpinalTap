@@ -141,6 +141,13 @@ export interface ContractIntents {
   dismissDebrief(): void;
 }
 
+/** The map tab's own waypoint (ADR-0106): the GPS leads there before any job's target. */
+export interface MapIntents {
+  /** Puts the waypoint at (x, z), world metres, in place of the last one. */
+  setWaypoint(x: number, z: number): void;
+  clearWaypoint(): void;
+}
+
 /** The journal: which entry the HUD follows. */
 export interface JournalIntents {
   /** Follow this entry (a quest id or `contract-<id>`) on the HUD; null lets the game pick. */
@@ -177,6 +184,7 @@ export type UiIntents = SessionIntents &
   PhoneIntents &
   ContractIntents &
   JournalIntents &
+  MapIntents &
   HackIntents &
   MetroIntents &
   RadioIntents &

@@ -63,6 +63,8 @@ const intents = (): UiIntents => ({
   nextRadioStation: vi.fn(),
   trackQuest: vi.fn(),
   trackCrime: vi.fn(),
+  setWaypoint: vi.fn(),
+  clearWaypoint: vi.fn(),
   openWait: vi.fn(),
   closeWait: vi.fn(),
   waitHours: vi.fn(),

@@ -11,6 +11,7 @@ import { questMark } from "../quest-target";
 import { createWeaponHud } from "../weapon-hud";
 import type { Wave1Hud } from "../wave1-hud";
 import type { Wave2Hud } from "../wave2-hud";
+import type { GpsController } from "./gps-controller";
 import { type SimRef, pushToastTimed } from "./shared";
 
 /** A flashback waits this many ticks (5 s) after the last shot near the player, unless the shooter is down. */
@@ -71,6 +72,8 @@ export interface HudSyncDeps {
   readonly wave1: Wave1Hud;
   readonly wave2: Wave2Hud;
   readonly panels: HudPanels;
+  /** The waypoint and the route (ADR-0106). */
+  readonly gps: GpsController;
 }
 
 /** The HUD in step with the running game: the per-frame store push, time of day, the district name, the contract cards. */
@@ -105,6 +108,7 @@ export class HudSync implements ContractIntents {
     this.w3Mission.reset();
     this.deps.wave1.reset();
     this.deps.wave2.reset();
+    this.deps.gps.reset();
     this.district = next.district;
   }
 
@@ -170,10 +174,17 @@ export class HudSync implements ContractIntents {
       clock: formatClock(sim.clock),
       day: dayOf(sim.clock),
       dayPhase: dayPhase(sim.clock),
-      ...this.minimapFrame(sim),
+      ...this.mapFrame(sim, player),
       crimeMarkers,
       ...this.wave1Frame(sim, player),
     });
+  }
+
+  /** The minimap's frame and the GPS over its marks; nobody to lead on the metro. */
+  private mapFrame(sim: Simulation, player: Entity | undefined) {
+    const mini = this.minimapFrame(sim);
+    const at = player && !this.deps.panels.riding() ? player.position : null;
+    return { ...mini, ...this.deps.gps.frame(at, mini.mapMarkers, this.deps.ui.getState().settings.mapMarkers) };
   }
 
   /** The minimap with the wave 2 context (ADR-0035): zoom by speed, enforcers while disguised; the shown step's target. */

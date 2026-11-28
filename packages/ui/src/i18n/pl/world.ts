@@ -29,6 +29,9 @@ export const plWorld = {
   "map.zoomIn": "Przybliż",
   "map.zoomOut": "Oddal",
   "map.me": "Ja",
+  "map.waypoint": "Twój znacznik",
+  "map.waypoint.clear": "Usuń znacznik",
+  "map.route": "Odległość pieszo",
   "map.attribution": "Dane mapy © OpenStreetMap contributors (ODbL) · teren: GUGiK NMT",
   // Metro kiosk and ride.
   "metro.dialog": "Mapa metra",

@@ -1,0 +1,259 @@
+import { BLOCKED, CELL, WALK, type WalkGrid, cellAt } from "./walk-grid";
+
+/**
+ * The GPS route on the walking grid (ADR-0106): A* (Hart, Nilsson and Raphael 1968) over eight
+ * neighbours with the octile distance as its heuristic (Amit Patel, "Amit's A* Pages"), no corner
+ * cut between two blocked cells, then the cell path pulled straight wherever a line of sight over
+ * cells no dearer than the path's own allows ("Toward More Realistic Pathfinding", Pinter 2001).
+ * Pure and synchronous: the presenter asks again only when the goal moves or the player strays.
+ */
+
+/** A route: world points from the player to the goal, flat `[x0, z0, x1, z1, …]`, and its length. */
+export interface GpsRoute {
+  readonly points: readonly number[];
+  readonly length: number;
+}
+
+/** How far from a blocked point to look for a walkable cell (a target indoors, the player by a wall), cells. */
+const SNAP_REACH = 20;
+/** Explored cells after which the search gives up (an unreachable goal floods its whole side). */
+const MAX_EXPANDED = 600_000;
+
+const SQRT2 = Math.SQRT2;
+const DX = [1, -1, 0, 0, 1, 1, -1, -1] as const;
+const DZ = [0, 0, 1, -1, 1, -1, 1, -1] as const;
+
+/** Search buffers, kept for the grid they were sized for. */
+interface Scratch {
+  readonly grid: WalkGrid;
+  readonly g: Float32Array;
+  readonly from: Int32Array;
+  /** The search a cell was last touched by: no clearing between searches. */
+  readonly seen: Uint32Array;
+  readonly closed: Uint32Array;
+  stamp: number;
+}
+
+let scratch: Scratch | null = null;
+
+const scratchFor = (grid: WalkGrid): Scratch => {
+  if (scratch?.grid !== grid) {
+    const n = grid.w * grid.h;
+    scratch = { grid, g: new Float32Array(n), from: new Int32Array(n), seen: new Uint32Array(n), closed: new Uint32Array(n), stamp: 0 };
+  }
+  scratch.stamp++;
+  return scratch;
+};
+
+/** A binary min-heap of cells by their f. */
+class Heap {
+  private readonly cells: number[] = [];
+  private readonly keys: number[] = [];
+  get size(): number {
+    return this.cells.length;
+  }
+  push(cell: number, key: number): void {
+    const c = this.cells;
+    const k = this.keys;
+    let i = c.length;
+    c.push(cell);
+    k.push(key);
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if ((k[p] as number) <= key) break;
+      c[i] = c[p] as number;
+      k[i] = k[p] as number;
+      i = p;
+    }
+    c[i] = cell;
+    k[i] = key;
+  }
+  pop(): number {
+    const c = this.cells;
+    const k = this.keys;
+    const top = c[0] as number;
+    const cell = c.pop() as number;
+    const key = k.pop() as number;
+    const n = c.length;
+    if (n > 0) {
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1;
+        if (l >= n) break;
+        const r = l + 1;
+        const m = r < n && (k[r] as number) < (k[l] as number) ? r : l;
+        if ((k[m] as number) >= key) break;
+        c[i] = c[m] as number;
+        k[i] = k[m] as number;
+        i = m;
+      }
+      c[i] = cell;
+      k[i] = key;
+    }
+    return top;
+  }
+}
+
+/** The walkable cell nearest to `cell` within `SNAP_REACH`, ring by ring; −1 if none. */
+export const nearestOpen = (grid: WalkGrid, x: number, z: number): number => {
+  const c0 = Math.floor((x - grid.minX) / CELL);
+  const r0 = Math.floor((z - grid.minZ) / CELL);
+  let best = -1;
+  let bestD = Infinity;
+  for (let ring = 0; ring <= SNAP_REACH && best < 0; ring++) {
+    for (let dr = -ring; dr <= ring; dr++) {
+      for (let dc = -ring; dc <= ring; dc++) {
+        if (Math.max(Math.abs(dr), Math.abs(dc)) !== ring) continue;
+        const c = c0 + dc;
+        const r = r0 + dr;
+        if (c < 0 || r < 0 || c >= grid.w || r >= grid.h || grid.cost[r * grid.w + c] === BLOCKED) continue;
+        const d = dc * dc + dr * dr;
+        if (d < bestD) {
+          bestD = d;
+          best = r * grid.w + c;
+        }
+      }
+    }
+  }
+  return best;
+};
+
+/** Octile distance between two cells, in cells, at the cheapest cost. */
+const octile = (grid: WalkGrid, a: number, b: number): number => {
+  const dx = Math.abs((a % grid.w) - (b % grid.w));
+  const dz = Math.abs(Math.floor(a / grid.w) - Math.floor(b / grid.w));
+  return (Math.max(dx, dz) + (SQRT2 - 1) * Math.min(dx, dz)) * WALK;
+};
+
+/** The cheapest cell path from `start` to `goal` (both walkable), or null when there is none. */
+export const searchCells = (grid: WalkGrid, start: number, goal: number): number[] | null => {
+  const s = scratchFor(grid);
+  const { w, h, cost } = grid;
+  const open = new Heap();
+  s.seen[start] = s.stamp;
+  s.g[start] = 0;
+  s.from[start] = -1;
+  open.push(start, octile(grid, start, goal));
+  for (let expanded = 0; open.size > 0 && expanded < MAX_EXPANDED; expanded++) {
+    const cur = open.pop();
+    if (s.closed[cur] === s.stamp) continue;
+    s.closed[cur] = s.stamp;
+    if (cur === goal) {
+      const path: number[] = [];
+      for (let c = goal; c >= 0; c = s.from[c] as number) path.push(c);
+      return path.reverse();
+    }
+    const cc = cur % w;
+    const cr = (cur - cc) / w;
+    const g0 = s.g[cur] as number;
+    for (let d = 0; d < 8; d++) {
+      const nc = cc + (DX[d] as number);
+      const nr = cr + (DZ[d] as number);
+      if (nc < 0 || nr < 0 || nc >= w || nr >= h) continue;
+      const n = nr * w + nc;
+      const k = cost[n] as number;
+      if (k === BLOCKED || s.closed[n] === s.stamp) continue;
+      // Diagonally only past two open sides: no squeezing between the corners of two buildings.
+      if (d >= 4 && (cost[cr * w + nc] === BLOCKED || cost[nr * w + cc] === BLOCKED)) continue;
+      const step = (d >= 4 ? SQRT2 : 1) * ((k + (cost[cur] as number)) / 2);
+      const g1 = g0 + step;
+      if (s.seen[n] === s.stamp && (s.g[n] as number) <= g1) continue;
+      s.seen[n] = s.stamp;
+      s.g[n] = g1;
+      s.from[n] = cur;
+      open.push(n, g1 + octile(grid, n, goal));
+    }
+  }
+  return null;
+};
+
+/**
+ * Does a straight line between two cells' centres cross only open cells no dearer than `limit`?
+ * Every cell it touches, walked cell by cell ("A Fast Voxel Traversal Algorithm", Amanatides and
+ * Woo 1987); through a corner both cells beside it count, as the search's diagonal does.
+ */
+const clearLine = (grid: WalkGrid, a: number, b: number, limit: number): boolean => {
+  const w = grid.w;
+  const ok = (c: number, r: number) => {
+    const k = grid.cost[r * w + c] as number;
+    return k !== BLOCKED && k <= limit;
+  };
+  let c = a % w;
+  let r = Math.floor(a / w);
+  const c1 = b % w;
+  const r1 = Math.floor(b / w);
+  const dc = Math.abs(c1 - c);
+  const dr = Math.abs(r1 - r);
+  const sc = c1 > c ? 1 : -1;
+  const sr = r1 > r ? 1 : -1;
+  // From centre to centre: the next crossing is half a cell off on each axis, in units of 2·dc·dr.
+  let err = dc - dr;
+  for (let n = dc + dr; n > 0; n--) {
+    if (err > 0) {
+      c += sc;
+      err -= 2 * dr;
+    } else if (err < 0) {
+      r += sr;
+      err += 2 * dc;
+    } else {
+      // Through the corner: both cells beside it, then the diagonal one.
+      if (!ok(c + sc, r) || !ok(c, r + sr)) return false;
+      c += sc;
+      r += sr;
+      err += 2 * dc - 2 * dr;
+      n--;
+    }
+    if (!ok(c, r)) return false;
+  }
+  return true;
+};
+
+/** Keeps the corners of a cell path a straight line cannot skip. */
+export const pullStraight = (grid: WalkGrid, path: readonly number[]): number[] => {
+  if (path.length <= 2) return [...path];
+  const out = [path[0] as number];
+  let i = 0;
+  while (i < path.length - 1) {
+    let j = i + 1;
+    let limit = Math.max(grid.cost[path[i] as number] as number, grid.cost[path[j] as number] as number);
+    for (let k = j + 1; k < path.length; k++) {
+      const top = Math.max(limit, grid.cost[path[k] as number] as number);
+      if (!clearLine(grid, path[i] as number, path[k] as number, top)) break;
+      j = k;
+      limit = top;
+    }
+    out.push(path[j] as number);
+    i = j;
+  }
+  return out;
+};
+
+const centreX = (grid: WalkGrid, cell: number) => grid.minX + ((cell % grid.w) + 0.5) * CELL;
+const centreZ = (grid: WalkGrid, cell: number) => grid.minZ + (Math.floor(cell / grid.w) + 0.5) * CELL;
+const tenth = (v: number) => Math.round(v * 10) / 10;
+
+/**
+ * The walking route from `from` to `to` (world x, z) on `grid`, or null when either end has no
+ * walkable cell near it or no way joins them. Each end that stands on an open cell is kept as it
+ * is; one in a building (a target indoors) ends at the nearest open cell outside.
+ */
+export const findRoute = (grid: WalkGrid, from: { x: number; z: number }, to: { x: number; z: number }): GpsRoute | null => {
+  const start = nearestOpen(grid, from.x, from.z);
+  const goal = nearestOpen(grid, to.x, to.z);
+  if (start < 0 || goal < 0) return null;
+  const cells = searchCells(grid, start, goal);
+  if (!cells) return null;
+  const corners = pullStraight(grid, cells);
+  const pts: number[] = [];
+  const startOpen = cellAt(grid, from.x, from.z) === start;
+  const goalOpen = cellAt(grid, to.x, to.z) === goal;
+  corners.forEach((c, k) => {
+    if (k === 0 && startOpen) pts.push(tenth(from.x), tenth(from.z));
+    else if (k === corners.length - 1 && goalOpen) pts.push(tenth(to.x), tenth(to.z));
+    else pts.push(tenth(centreX(grid, c)), tenth(centreZ(grid, c)));
+  });
+  if (corners.length === 1) pts.push(goalOpen ? tenth(to.x) : (pts[0] as number), goalOpen ? tenth(to.z) : (pts[1] as number));
+  let length = 0;
+  for (let k = 2; k + 1 < pts.length; k += 2) length += Math.hypot((pts[k] as number) - (pts[k - 2] as number), (pts[k + 1] as number) - (pts[k - 1] as number));
+  return { points: pts, length: Math.round(length) };
+};

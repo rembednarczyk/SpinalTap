@@ -7,6 +7,7 @@ import { isMessageKey } from "../i18n/t";
 import { CityLabels, type CityIndex, CityShapes, indexCity, windowAround } from "./city-layer";
 import { MetroEntranceIcons } from "../metro/metro-layer";
 import { CrimeIcon } from "../citymap/crime-layer";
+import { RouteLine, WaypointPin } from "./gps-layer";
 
 /** Metres from the player to the edge of the minimap. */
 export const MINIMAP_RANGE = 32;
@@ -159,6 +160,28 @@ const Crime = ({ crime, view }: { crime: CrimeMarkerVm; view: MapView }) => {
   );
 };
 
+/** The player's own waypoint (ADR-0106): a pin, at the edge when out of range. */
+const Waypoint = ({ at, view }: { at: { x: number; z: number }; view: MapView }) => {
+  const o = markerOffset(at, view);
+  const t = useT();
+  return (
+    <g className={`gps-pin minimap__waypoint${o.edge ? " minimap__marker--edge" : ""}`} transform={`translate(${o.x.toFixed(2)} ${o.y.toFixed(2)})`} data-testid="minimap-waypoint">
+      <title>{t("map.waypoint")}</title>
+      <WaypointPin />
+    </g>
+  );
+};
+
+/** Metres left on the GPS route, under the minimap (ADR-0106). */
+const RouteLength = ({ metres }: { metres: number }) => {
+  const t = useT();
+  return (
+    <div className="minimap__route-length" data-testid="minimap-route-length" title={t("map.route")}>
+      {metres >= 1000 ? `${(metres / 1000).toFixed(1)} km` : `${metres} m`}
+    </div>
+  );
+};
+
 /** Where the enemies last saw the player: a hollow silhouette (Deus Ex style). */
 const Silhouette = ({ at, view }: { at: { x: number; z: number }; view: MapView }) => {
   const o = markerOffset(at, view);
@@ -188,6 +211,8 @@ export const Minimap = () => {
   const zoom = useUi((s) => s.mapZoom);
   const showMarkers = useUi((s) => s.settings.mapMarkers);
   const crimes = useUi((s) => s.crimeMarkers);
+  const route = useUi((s) => s.mapRoute);
+  const waypoint = useUi((s) => s.mapWaypoint);
   const city = useMemo(() => (map ? indexCity(map) : null), [map]);
   const cx = player ? Math.round(player.x / CITY_CELL) : 0;
   const cz = player ? Math.round(player.z / CITY_CELL) : 0;
@@ -203,7 +228,9 @@ export const Minimap = () => {
         <g transform={`scale(${view.k.toFixed(3)}) translate(${(-view.x).toFixed(2)} ${view.z.toFixed(2)})`}>
           <District map={map} city={city} window={window} />
           {player.floor && <FloorPlan floor={player.floor} />}
+          {route && <RouteLine route={route} width={1.6 / view.k} prefix="minimap" />}
         </g>
+        {waypoint && <Waypoint at={waypoint} view={view} />}
         {showMarkers && markers.map((m) => <Marker key={m.id} marker={m} view={view} />)}
         {showMarkers && crimes.filter((c) => c.near || c.tracked).map((c) => <Crime key={c.id} crime={c} view={view} />)}
         {lastKnown && <Silhouette at={lastKnown} view={view} />}
@@ -216,6 +243,7 @@ export const Minimap = () => {
         </g>
       </svg>
       <div className="minimap__north">N</div>
+      {route && <RouteLength metres={route.length} />}
       {player.floor && <FloorName floor={player.floor} />}
       {player.level !== undefined && (
         <div className="minimap__level" data-testid="minimap-level" title={t("map.above")}>
