@@ -52,6 +52,7 @@ export const statsFor = (c: CharacterState): DerivedStats => {
 let cachedFor: {
   character: CharacterState;
   equipment: DomainState["equipment"];
+  inventory: DomainState["inventory"]["items"];
   buffs: string;
   level: number;
   attributes: DomainState["progression"]["attributes"];
@@ -68,9 +69,10 @@ const statBuffKey = (domain: DomainState): string =>
  * The player's stats with worn garments (a ballistic vest slows her down), running buffs (the
  * stim steadies the aim, ADR-0033), the character's level (health), attributes and perks
  * (ADR-0059); implants over the cyberware pool count for nothing (stage 3c). Memoised on the
- * character, the equipment, the stat buffs, the level, the attributes, the perks and the capacity
- * shards, which only change on install, memory, equip, a buff starting or ending, a level up, a
- * point spent, a shard or a respec.
+ * character, the equipment, the inventory's pieces (a worn garment's traits are read from them,
+ * G-386), the stat buffs, the level, the attributes, the perks and the capacity shards, which only
+ * change on install, memory, equip, a pick-up, a hit's wear, a buff starting or ending, a level up,
+ * a point spent, a shard or a respec.
  */
 export const playerStatsOf = (domain: DomainState): DerivedStats => {
   const buffs = statBuffKey(domain);
@@ -78,13 +80,14 @@ export const playerStatsOf = (domain: DomainState): DerivedStats => {
   const stale =
     cachedFor?.character !== domain.character ||
     cachedFor.equipment !== domain.equipment ||
+    cachedFor.inventory !== domain.inventory.items ||
     cachedFor.buffs !== buffs ||
     cachedFor.level !== level ||
     cachedFor.attributes !== attributes ||
     cachedFor.perks !== perks ||
     cachedFor.shards !== domain.capacityShards;
   if (!cachedPlayer || stale) {
-    cachedFor = { character: domain.character, equipment: domain.equipment, buffs, level, attributes, perks, shards: domain.capacityShards };
+    cachedFor = { character: domain.character, equipment: domain.equipment, inventory: domain.inventory.items, buffs, level, attributes, perks, shards: domain.capacityShards };
     const worn = garmentModifiers(wornGarments(domain.inventory, domain.equipment));
     // Implants over the pool give nothing (stage 3c): the pool follows the level, Tech, Overclock and the shards.
     const character = { ...domain.character, cyberware: workingCyberware(domain) };
