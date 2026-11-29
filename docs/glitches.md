@@ -602,7 +602,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import (props)
 
 ### G-267 Latarenki pastorałów wchodzą w korony drzew
-- Status: zgłoszone (2.11, naprawiacz G-264/G-266; widoczne na zrzucie `shots/g264/g266-after-pierzeja-east.png`)
+- Status: w PR (29.11, gałąź test/g267-lamp-in-crown): pastorały Placu Litewskiego ze zgłoszenia już poza koronami (0 ze 110); nowa kontrola skanu lamp-in-crown, baza z main 11 (7 lamp-road, 4 lamp-modern-pole na Krakowskim i Podzamczu); poprawka reguły w generatorze zostaje do zrobienia; wcześniej: zgłoszone (2.11, naprawiacz G-264/G-266; widoczne na zrzucie `shots/g264/g266-after-pierzeja-east.png`)
 - Ważność: S4 · Zasięg: pastorały przy drzewach na pierzei Placu Litewskiego (m.in. x ≈ −80 i 8) i prawdopodobnie na deptaku; wyższe słupy miały oprawy nad koronami · Koszt: mały
 - Poprawka: reguła odstępu latarni od drzewa w generatorze (latarenka poza bryłą korony) albo przesunięcie latarni wzdłuż linii; kontrola skanu `lamp-in-crown` (punkt latarenki w bryle korony drzewa), baza z main → 0
 - Pakiet właściciela: tools/osm-import (props), tools/glitch-scan

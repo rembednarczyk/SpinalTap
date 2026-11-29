@@ -1,0 +1,12 @@
+# lamp-in-crown: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+krakowskie-0-1 6,23
+krakowskie-0-1 -1,71
+krakowskie-0-1 -13,79
+krakowskie-0-1 -34,110
+krakowskie-1-1 86,-7
+podzamcze-0-1 696,476
+podzamcze-0-1 708,491
+podzamcze-0-1 714,524
+podzamcze-0-2 706,704
+podzamcze-1-2 867,604
+podzamcze-2-2 1075,745
