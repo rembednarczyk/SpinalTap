@@ -84,6 +84,10 @@ REN: Kagami niczego nie odzyskuje. Archiwum nigdy od nich nie wyszło. My tylko 
 }
 { quest_step == "chapel" || quest_step == "core_choice":
     KUROSAWA: Archiwistka czeka przy Kaplicy. Nie każmy jej czekać.
+    // The fara's side job asks for his offer here too (G-1009): the step's goal leads to him.
+    { has_flag("faithful_warrant") && not has_flag("faithful_offer"):
+        -> faithful_kurosawa
+    }
     -> END
 }
 { has_flag("faithful_warrant") && not has_flag("faithful_offer"):
