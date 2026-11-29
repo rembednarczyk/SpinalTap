@@ -24,7 +24,7 @@ import { type BlockBand, PROP_BLOCK } from "./prop-shapes";
 import type { Box2 } from "./polygon";
 import { bakeDogs, clearOf, gateDogs, stallDog } from "./robodogs";
 import { type BakePart, type PackedMesh, SlicedBake, packedToMesh } from "./sliced-bake";
-import { bakeStreetModel } from "./street-models";
+import { bakeRack, bakeStreetModel } from "./street-models";
 import { bakePoles } from "./utility-poles";
 import { TileLayout, TileLod, inDetailTile } from "./detail-tiles";
 
@@ -138,6 +138,8 @@ const bakePiece = (deps: Pick<PropBakeDeps, "quality" | "poles">, sink: MeshSink
   else if (p.prop === "clutter") bakeClutter(sink, poles.props, p, deps.quality);
   // The rooms' detail of ADR-0098: models of `room-detail-props.glb` only, the phones without its small detail.
   else if (p.prop === "room-detail") bakeRoomDetail(sink, poles.props, p, deps.quality);
+  // A bike rack's bikes on the ground under their wheels (G-1019), models or procedural.
+  else if (p.prop === "bike-rack") bakeRack(sink, models, p);
   else if (!(models && bakeStreetModel(sink, models, p))) {
     bake(sink, nearModel(p.prop, p.shape, deps.quality), p);
     for (const c of p.chains ?? []) bake(sink, chainModel(c.end, deps.quality), { ...p, yaw: c.yaw });

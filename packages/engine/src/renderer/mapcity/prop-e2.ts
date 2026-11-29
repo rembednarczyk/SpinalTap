@@ -1,6 +1,7 @@
 import { MeshSink } from "../mesh-sink";
 import { arc, block, glow, paint, path, tube, v3 } from "./prop-kit";
 import { bikeRack } from "./prop-street";
+import { type BikeTilt, LEVEL, tiltPoint } from "./rack-tilt";
 
 /**
  * Procedural street furniture of ADR-0058 stage 2, front +z, foot at the origin, each inside its
@@ -48,22 +49,23 @@ export const RACK_SHAPES: readonly (readonly [RackSlot, RackSlot])[] = [
   ["bike", "scooter"],
 ];
 
-/** A bike across the hoops at x: two wheels, the frame and the handlebar (1.65 m long). */
-const bike = (sink: MeshSink, x: number): void => {
+/** A bike across the hoops at x, tilted to the ground under its wheels (`rack-tilt.ts`): two wheels, the frame and the handlebar (1.65 m long). */
+const bike = (sink: MeshSink, x: number, t: BikeTilt): void => {
   const frame = paint("#167a80");
-  for (const z of [-0.5, 0.5]) path(sink, arc(v3(x, 0.3, z), v3(0, 0, 1), v3(0, 1, 0), 0.3, 0, Math.PI * 2, 10), 0.025, TYRE, 4);
-  path(sink, [v3(x, 0.3, -0.5), v3(x, 0.75, -0.1), v3(x, 0.8, 0.45), v3(x, 0.3, 0.5)], 0.025, frame, 4);
-  tube(sink, v3(x, 0.3, -0.5), v3(x, 0.3, 0.05), 0.02, frame, 4);
-  tube(sink, v3(x, 0.3, 0.05), v3(x, 0.75, -0.1), 0.02, frame, 4);
-  tube(sink, v3(x - 0.25, 0.98, 0.45), v3(x + 0.25, 0.98, 0.45), 0.02, DARK, 4);
-  tube(sink, v3(x, 0.8, 0.45), v3(x, 0.98, 0.45), 0.02, DARK, 4);
+  const at = (y: number, z: number, dx = 0) => tiltPoint(v3(x + dx, y, z), t);
+  for (const z of [-0.5, 0.5]) path(sink, arc(v3(x, 0.3, z), v3(0, 0, 1), v3(0, 1, 0), 0.3, 0, Math.PI * 2, 10).map((p) => tiltPoint(p, t)), 0.025, TYRE, 4);
+  path(sink, [at(0.3, -0.5), at(0.75, -0.1), at(0.8, 0.45), at(0.3, 0.5)], 0.025, frame, 4);
+  tube(sink, at(0.3, -0.5), at(0.3, 0.05), 0.02, frame, 4);
+  tube(sink, at(0.3, 0.05), at(0.75, -0.1), 0.02, frame, 4);
+  tube(sink, at(0.98, 0.45, -0.25), at(0.98, 0.45, 0.25), 0.02, DARK, 4);
+  tube(sink, at(0.8, 0.45), at(0.98, 0.45), 0.02, DARK, 4);
 };
 
-/** The rack's hoops (`bikeRack`) with what its shape parks there; a scooter is a bike on phones. */
-export const bikeRackWithBikes = (shape: number): MeshSink => {
+/** The rack's hoops (`bikeRack`) with what its shape parks there, each bike tilted by `tilts` (level without); a scooter is a bike on phones. */
+export const bikeRackWithBikes = (shape: number, tilts: readonly BikeTilt[] = []): MeshSink => {
   const sink = bikeRack();
   (RACK_SHAPES[shape] ?? RACK_SHAPES[0]!).forEach((slot, i) => {
-    if (slot) bike(sink, RACK_SLOTS[i]!);
+    if (slot) bike(sink, RACK_SLOTS[i]!, tilts[i] ?? LEVEL);
   });
   return sink;
 };

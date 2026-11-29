@@ -1,12 +1,14 @@
 import type { StreetPropKind } from "@seki/core";
+import { groundY } from "@seki/sim";
 import type { KitModel } from "../city-kit-data";
 import { type CityProps, type PropXform, addPropToSink, pointSeed, propHash } from "../city-props";
 import type { MeshSink } from "../mesh-sink";
 import { bakeMarketDressing, pieceXform } from "./market-models";
 import { type WorldProp, bake } from "./prop-batch";
-import { RACK_SHAPES, RACK_SLOTS } from "./prop-e2";
+import { RACK_SHAPES, RACK_SLOTS, bikeRackWithBikes } from "./prop-e2";
 import { PROP_SHAPES } from "./prop-shapes";
 import { bikeRack } from "./prop-street";
+import { type BikeTilt, type GroundAt, bikeTilt, tiltXform } from "./rack-tilt";
 
 export { hasLanterns, lanternModel, lanternXforms, pieceXform } from "./market-models";
 
@@ -48,26 +50,36 @@ const parked = (props: CityProps) => {
   return bike && scooter ? { bike, scooter } : null;
 };
 
-/** The xforms and models of what a rack's shape parks across its hoops (none without the models). */
-export const rackXforms = (props: CityProps | null, rack: WorldProp): { model: KitModel; xf: PropXform }[] => {
+/** The tilt of each slot's bike of a rack on the ground under its wheels (`rack-tilt.ts`, G-1019). */
+export const rackTilts = (rack: WorldProp, ground: GroundAt = groundY): BikeTilt[] => RACK_SLOTS.map((x) => bikeTilt(rack, x, ground));
+
+/** The xforms and models of what a rack's shape parks across its hoops, on the ground under their wheels (none without the models). */
+export const rackXforms = (props: CityProps | null, rack: WorldProp, ground: GroundAt = groundY): { model: KitModel; xf: PropXform }[] => {
   const models = props ? parked(props) : null;
   if (!models || rack.prop !== "bike-rack") return [];
-  return (RACK_SHAPES[rack.shape] ?? RACK_SHAPES[0]!).flatMap((slot, i) => (slot ? [{ model: models[slot], xf: pieceXform(rack, { x: RACK_SLOTS[i]!, y: 0, z: 0 }) }] : []));
+  const tilts = rackTilts(rack, ground);
+  return (RACK_SHAPES[rack.shape] ?? RACK_SHAPES[0]!).flatMap((slot, i) =>
+    slot ? [{ model: models[slot], xf: tiltXform(pieceXform(rack, { x: RACK_SLOTS[i]!, y: 0, z: 0 }), rack, tilts[i]!) }] : [],
+  );
+};
+
+/** Bakes a bike rack: its hoops with the parked bikes of the props files, or the procedural ones without them (phones), each on the ground under its wheels. */
+export const bakeRack = (sink: MeshSink, props: CityProps | null, rack: WorldProp, ground: GroundAt = groundY): void => {
+  const bikes = rackXforms(props, rack, ground);
+  if (!props || bikes.length === 0) {
+    bake(sink, bikeRackWithBikes(rack.shape, rackTilts(rack, ground)), rack);
+    return;
+  }
+  hoops ??= bikeRack();
+  bake(sink, hoops, rack);
+  for (const b of bikes) addPropToSink(sink, props, b.model, b.xf);
 };
 
 /**
- * Bakes a piece as its model (true: it stands in for the procedural one), a rack's hoops with its
- * parked bikes (true), or a stall with its dressing (true); false for the rest, which keep their
- * procedural model.
+ * Bakes a piece as its model (true: it stands in for the procedural one) or a stall with its
+ * dressing (true); false for the rest, which keep their procedural model. Racks: `bakeRack`.
  */
 export const bakeStreetModel = (sink: MeshSink, props: CityProps, p: WorldProp): boolean => {
-  const bikes = rackXforms(props, p);
-  if (bikes.length > 0) {
-    hoops ??= bikeRack();
-    bake(sink, hoops, p);
-    for (const b of bikes) addPropToSink(sink, props, b.model, b.xf);
-    return true;
-  }
   const m = streetModel(props, p);
   if (m) {
     addPropToSink(sink, props, m, pieceXform(p));
