@@ -2299,6 +2299,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (world/vehicle/world-car.ts, suspension.ts; źródło content/alchemia/parking.ts)
 - Test przyjęcia: test w packages/sim/test: auto gracza z (414; −14) z gazem 0,5 zjeżdża rampą i staje na podłodze P-1 (y ≈ −6,4); dziś y < −20 po 5 s; na całej rampie y auta w zakresie p1DriveFloor ± 0,6 m
 
+### G-1017 Kolumna pasażu Alchemii przebija strop rampy P-1
+- Ważność: S3 · Zasięg: rampa P-1 Alchemii, (414; 15)
+- Opis: Bryła i rysunek kolumny PASSAGE_COLUMNS (content/alchemia/front.ts, P1_RAMP.minX+4, z 15) od FOOT −3, a spód stropu rampy −2,3…−2,6: kolumna przebija strop o 0,4–0,7 m; auto gracza jadące osią x 414 staje przy z 12,4 (naprawiacz G-1016). Przy okazji: otwór schodów do P-2 w podłodze fartucha (P1_STAIR_DOWN) jest dla p1DriveFloor pełną podłogą, auto przejedzie nad nim.
+- Status: zgłoszone (29.11, naprawiacz G-1016)
+- Pakiet właściciela: packages/sim (content/alchemia/front.ts, parking.ts)
+- Test przyjęcia: auto gracza na osi x 414 zjeżdża rampą do P-1 bez zatrzymania; kolumna kończy się pod stropem rampy
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
