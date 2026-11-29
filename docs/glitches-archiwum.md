@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-073 Stare stragany pchlego targu na Placu Zamkowym wchodzą w drzewa i meble uliczne
+- Status: naprawione (29.11, #1138 scalony); wcześniej: w PR (29.11, gałąź fix/g073-stragany; test packages/sim/test/market-stall-room.test.ts: 3 → 0 straganów bliżej niż 0,9 m od drzewa, stojaka, automatu albo słupa; z 8 w zgłoszeniu 5 zniknęło wcześniej); wcześniej: zgłoszone (z weryfikacji G-064)
+- Ważność: S4 (proponowana) · Zasięg: 8 straganów · Koszt: mały
+- Gdzie: Plac Zamkowy, np. (704.9, 266); stragany 0,3–0,8 m od drzew, stojaka na rowery, automatu biletowego i słupa ogłoszeniowego
+- Dowód: sonda weryfikatora G-064 na `WORLD_STREET_PROPS`; problem sprzed G-064 (nowe stragany z G-064 nie nachodzą na nic)
+- Pakiet właściciela: tools/osm-import (props-gen)
+- Test przyjęcia: kontrola skanu „stragan na innym rekwizycie” (odstęp < 0,9 m od drzewa, stojaka, automatu, słupa), baza 8 → 0
+
 ### G-066 Nadbudowa na zabytkowej Karczmie „Budzyń”
 - Status: naprawione (29.11, #1136 scalony); wcześniej: w PR (29.11, gałąź fix/g066-karczma; test packages/sim/test/lublin-vertical.test.ts: heritage-overbuilt 0 poza dzielnicami Starego Miasta); wcześniej: zgłoszone (audyt topografii 2)
 - Ważność: S4 (proponowana) · Zasięg: 1 · Koszt: mały

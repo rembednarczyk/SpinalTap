@@ -149,14 +149,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import (props) / packages/engine
 - Test przyjęcia: żaden rekwizyt pod pomostem nie sięga wyżej niż spód pomostu
 
-### G-073 Stare stragany pchlego targu na Placu Zamkowym wchodzą w drzewa i meble uliczne
-- Status: w PR (29.11, gałąź fix/g073-stragany; test packages/sim/test/market-stall-room.test.ts: 3 → 0 straganów bliżej niż 0,9 m od drzewa, stojaka, automatu albo słupa; z 8 w zgłoszeniu 5 zniknęło wcześniej); wcześniej: zgłoszone (z weryfikacji G-064)
-- Ważność: S4 (proponowana) · Zasięg: 8 straganów · Koszt: mały
-- Gdzie: Plac Zamkowy, np. (704.9, 266); stragany 0,3–0,8 m od drzew, stojaka na rowery, automatu biletowego i słupa ogłoszeniowego
-- Dowód: sonda weryfikatora G-064 na `WORLD_STREET_PROPS`; problem sprzed G-064 (nowe stragany z G-064 nie nachodzą na nic)
-- Pakiet właściciela: tools/osm-import (props-gen)
-- Test przyjęcia: kontrola skanu „stragan na innym rekwizycie” (odstęp < 0,9 m od drzewa, stojaka, automatu, słupa), baza 8 → 0
-
 ### G-079 Wypełnione wirydarze klasztorów Kapucynów i Dominikanów
 - Status: zgłoszone (audyt bram i przejazdów) · Ważność: S4 · Koszt: średni (dziury multipoligonów)
 - Gdzie: r5420680, r2366732; ścieżki wirydarza i przejście w586408568 w środku bryły; T-042
@@ -2336,6 +2328,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, orkiestrator przy zrzutach Wiernych hologramu)
 - Pakiet właściciela: packages/app (rozruch), e2e (QA)
 - Test przyjęcia: 10 kolejnych rozruchów podglądu w kontenerze daje ready w 180 s; ślad, który materiał albo efekt nie jest gotowy
+- 29.11: ten sam objaw w CI: fpp-hands i npr-perf (TPP) bez ready w 60 s na #1122 i #1138; po jednym ponowieniu oba zielone.
+
+### G-1013 Mapa nie podpisuje zabytków o zwykłym użyciu budynku
+- Ważność: S4 · Zasięg: budynki z heritage przy use residential: Klasztor Kapucynów r5420680, Archiwum Państwowe r5420359
+- Opis: landmarkLabels w packages/app/src/city-map.ts podpisuje tylko use historic, civic albo church. Po T-390 (#1139) oba zabytki rejestrowe mają nazwę w tablicy, ale use residential, więc mapa ich nie podpisuje. Propozycja: podpis także przy fladze heritage albo isLandmark.
+- Status: zgłoszone (29.11, z przeglądu kuratora T-390)
+- Pakiet właściciela: packages/app (city-map), tools/osm-import (flaga heritage w tablicy)
+- Test przyjęcia: test w packages/app/test: Klasztor Kapucynów i Archiwum Państwowe mają podpis landmark na mapie miasta
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
