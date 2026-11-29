@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1010 Hideo daje łapówkę z koperty tacy, której gracz nie odebrał
+- Ważność: S4 · Zasięg: zadanie poboczne sq_faithful_hologram, zakończenie chronić, sq-hologram.ink:174
+- Opis: Weryfikator #1118: opcja collection envelope u Hideo jest dostępna także graczowi, który po wyborze planu nie odebrał koperty od Setsuko; niespójność fabuły.
+- Status: naprawione (29.11, PR #1120: Setsuko daje kopertę po planie „chronić” i ustawia `faithful_envelope`, opcja łapówki u Hideo wymaga tej flagi; test narrative i test sesji)
+- Pakiet właściciela: packages/narrative (sq-hologram.ink)
+- Test przyjęcia: opcja koperty u Hideo tylko z flagą odebranej koperty
+
+### G-1009 Cel kroku oferty Kagami wskazuje Kurosawę na dziedzińcu, gdzie oferty nie ma
+- Ważność: S4 · Zasięg: zadanie poboczne sq_faithful_hologram po zakończeniu aktu kagami, kroki chapel i core_choice, do końca aktu III
+- Opis: Weryfikator #1118: po zakończeniu kagami cel kroku 2 (side-quests.ts:62, .castle) prowadzi do Kurosawy na dziedzińcu, ale jego rozmowa kończy się zdaniem o archiwistce (m3-zrodlo.ink:85) przed gałęzią oferty, więc faithful_offer nie da się wtedy dostać; zadanie się nie blokuje, cel wprowadza w błąd.
+- Status: naprawione (29.11, PR #1121: Kurosawa na dziedzińcu składa ofertę po zdaniu o archiwistce, gdy jest nakaz Hideo i nie ma oferty; test narrative w krokach chapel i core_choice)
+- Pakiet właściciela: packages/core (quest), packages/narrative (m3-zrodlo.ink)
+- Test przyjęcia: po zakończeniu kagami w krokach chapel i core_choice cel kroku 2 nie wskazuje Kurosawy albo jego rozmowa daje ofertę
+
 ### G-999 Auta trasy 69 stoją 2× dłużej przy Ruskiej i Lwowskiej z szerokościami kuratora na Rondzie Dmowskiego i ul. Podzamcze
 - Ważność: S3 · Zasięg: skrzyżowanie Ruskiej i Lwowskiej (1081; 448), wlot zachodni (1050–1070; 440–450), podzamcze-2-1; trasa 69 (Biernackiego → Lwowska → Rondo Dmowskiego)
 - Opis: Z wyjątkami KERBS_CHECKED w330086794 (Rondo Dmowskiego 14 m na osi OSM zamiast BDOT10k 10,6 m 2,2 m na lewo, T-381) i w1004768546 (ul. Podzamcze 6,2 m zamiast 13,3 m, T-384) minuta ruchu traffic-junction-drive przy (1081; 448) daje stood: ziarno 3 86,3 → 176,5 s (próg 113), ziarno 7 95,5 → 110,7 s (próg 106); 12 ziaren razem 1224 → 2031 s (+66%), kolizje 9 → 20. Bisekcja (28.11): bez Mohyły w330086796 bez zmian; bez obu wpisów wynik main; bez samej ul. Podzamcze 106,0/110,7. Stoją auta trasy 69 (ziarno 3: 12 → 69 s, ziarno 6: 1 → 54 s) na zachodnim wlocie; jej pas na Rondzie Dmowskiego przesuwa się o ok. 2 m na południe (z 333,1 na 335,3), bez nowego załamania. Przyczyny w ruchu nie ustalono. Do czasu poprawki oba wyjątki zdjęte (gałąź fix/e4-wyjatki-szerokosci).

@@ -84,6 +84,10 @@ REN: Kagami isn't getting anything back. The archive never left them. We only ca
 }
 { quest_step == "chapel" || quest_step == "core_choice":
     KUROSAWA: The archivist is waiting by the Chapel. Let's not keep her waiting.
+    // The fara's side job asks for his offer here too (G-1009): the step's goal leads to him.
+    { has_flag("faithful_warrant") && not has_flag("faithful_offer"):
+        -> faithful_kurosawa
+    }
     -> END
 }
 { has_flag("faithful_warrant") && not has_flag("faithful_offer"):
