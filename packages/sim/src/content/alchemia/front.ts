@@ -1,5 +1,5 @@
 import type { Rect } from "../builders";
-import { P1_RAMP, P1_STAIR } from "./parking";
+import { P1, P1_RAMP, P1_RAMP_STEP, P1_STAIR, p1RampCeiling } from "./parking";
 import { PARAPET, type Box, type Piece, box, outlined, piece } from "./plan";
 import { type Rectangle, balustrade, outerCorners, roundedOutline } from "./rounded";
 import { FRONT_OVERHANG, MALL, MALL_LEVELS } from "./mall-plan";
@@ -79,9 +79,10 @@ const SOFFIT = 0.35;
 const COLUMN = 0.6;
 /**
  * The passage's columns under L2, clear of the ramp's trench and its parapets, the stair house and
- * metro B's pavilion: on P-1's roof where the ramp runs covered (z over 11) and by the walls. The two
- * east of the ramp stand along its east wall (ADR-0093 O2b), on the main entrance's way's west edge;
- * at x 422.6 (z 9.5 and 24.5) they stood in its middle.
+ * metro B's pavilion: on P-1's roof where the ramp runs covered (z over 11; over the ramp itself on
+ * a transfer beam across it, G-1017) and by the walls. The two east of the ramp stand along its east
+ * wall (ADR-0093 O2b), on the main entrance's way's west edge; at x 422.6 (z 9.5 and 24.5) they stood
+ * in its middle.
  */
 export const PASSAGE_COLUMNS: readonly { readonly x: number; readonly z: number }[] = [
   { x: 405.2, z: 5.5 },
@@ -179,8 +180,36 @@ const masts = (): Piece[] =>
     piece(box(m.x - 0.5, m.x + 0.5, m.z - 0.05, m.z + 0.05, L3_TOP + m.h - 1.2, L3_TOP + m.h - 0.4), "column", false, false),
   ]);
 
-/** The passage's columns, from the ground to L2's underside. */
-const columns = (): Piece[] => PASSAGE_COLUMNS.map((c) => piece(box(c.x - COLUMN / 2, c.x + COLUMN / 2, c.z - COLUMN / 2, c.z + COLUMN / 2, FOOT, L1_TOP - SOFFIT), "column", false));
+/** A transfer beam's upstand over the higher of the ramp's ceiling steps under it. */
+const UPSTAND = 0.3;
+
+/**
+ * The transfer beam under a column standing over the ramp's covered part, where its stepped ceiling
+ * lies over FOOT (G-1017: the column at x 414 went down through it into the headroom, a car stopped
+ * at it): an upstand across the ramp from wall to wall on the ceiling's slab, under T0's ground, so
+ * the column's load goes down the ramp's walls, not through its headroom. Over a joint of the
+ * ceiling's steps in two parts, each on its own step's slab, their tops level. Empty off it.
+ */
+const rampBeam = (c: { readonly x: number; readonly z: number }): Box[] => {
+  const r = P1_RAMP;
+  if (c.x + COLUMN / 2 <= r.minX || c.x - COLUMN / 2 >= r.maxX) return [];
+  const [z0, z1] = [c.z - COLUMN / 2, c.z + COLUMN / 2];
+  // The column is narrower than a step: over at most one joint.
+  const joint = r.covered + Math.ceil((z0 - r.covered) / P1_RAMP_STEP) * P1_RAMP_STEP;
+  const parts = (joint > z0 && joint < z1 ? [[z0, joint], [joint, z1]] : [[z0, z1]]).flatMap(([a, b]) => {
+    const under = p1RampCeiling(a!);
+    return under === null ? [] : [{ a: a!, b: b!, y: under + P1.slab }];
+  });
+  if (parts.length === 0 || Math.max(...parts.map((p) => p.y)) <= FOOT) return [];
+  const top = Math.max(...parts.map((p) => p.y)) + UPSTAND;
+  return parts.map((p) => box(r.minX - P1.wall, r.maxX + P1.wall, p.a, p.b, p.y, top));
+};
+
+/** The passage's columns, from the ground (or a transfer beam over the ramp) to L2's underside. */
+const columns = (): Piece[] =>
+  PASSAGE_COLUMNS.map((c) => piece(box(c.x - COLUMN / 2, c.x + COLUMN / 2, c.z - COLUMN / 2, c.z + COLUMN / 2, rampBeam(c)[0]?.y1 ?? FOOT, L1_TOP - SOFFIT), "column", false));
+/** The transfer beams under the columns over the ramp. */
+const rampBeams = (): Piece[] => PASSAGE_COLUMNS.flatMap(rampBeam).map((b) => piece(b, "column", false));
 
 /**
  * Hedges along L2's and L3's south terraces, knee high, a step in from their edges: L2's on to its
@@ -234,4 +263,6 @@ export const frontPieces = (): Piece[] => [
   ...hedges(),
   ...arcadeFrontPieces(),
   ...arcadeRail(),
+  // Last, so every piece above keeps its place (G-1017).
+  ...rampBeams(),
 ];
