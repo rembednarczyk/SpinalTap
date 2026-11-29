@@ -2287,13 +2287,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 29.11 etap 2a ADR-0110 (gałąź feat/adr0110-zasadzka): zasadzka po zleceniu (ambush, zwrot setup) powstaje niezaalarmowana jak strażnik na posterunku, we wszystkich miejscach (contract-plan.ts). Nowe punkty hebi_stash poza wzrokiem Hany i ponad 25 m od niej: T2 na południe od włazu (443,5; 87,2), przekop P-2 przy wyjściu na T2 (417,6; 95,5) i (418,2; 91,0). Test contract-ambush.test.ts: przed 4 z 4 czerwone, po 4 z 4 zielone (gracz w kucki wraca włazem do Hany, zasadzka niezaalarmowana; idąc wprost na nią zostaje zauważony); także ziarno 11 i lockdown. contract-spawn-in-sight 23 -> 20 kluczy (znikają 419,66; 446,100; 439,101). Zapowiedź: brief.modifier.ambush wskazuje drogę powrotną, cel i dziennik po wykonaniu zlecenia z ambush albo setup mówią, że ktoś czeka (contract.objective.clearedAmbush, journal.returnPastAmbush). Zostaje na etap 2/3: strażnicy skrytki widzą gracza przy skrzyni i ich strzały budzą zasadzkę (contract-no-quiet-way hebi_stash), czujka hebi-lookout ma wyjście z włazu w stożku; zasadzki koi_back (300,-110: 19-25 m od Kaito) i quay_terminal (3 punkty widoczne od Genzō) bez zmiany punktów; zasadzki eliminate stoją przy celach i widzą gracza zaraz po pojawieniu się (brak czekania z pkt 1 w grze).
 - Etap 2a scalony w #1171 (29.11): zasadzka niezaalarmowana, punkty hebi_stash na drodze powrotu, zapowiedź w celu i dzienniku tylko w rodzajach z ambush (B1 weryfikatora: setup w protect, escort i infiltrate nie zapowiada nikogo). Zostaje: strażnicy skrytki widzą gracza przy skrzyni i ich strzały budzą zasadzkę (etap 2c, G-1024), czujka hebi-lookout przy włazie, koi_back i quay_terminal (etap 3).
 
-### G-1017 Kolumna pasażu Alchemii przebija strop rampy P-1
-- Ważność: S3 · Zasięg: rampa P-1 Alchemii, (414; 15)
-- Opis: Bryła i rysunek kolumny PASSAGE_COLUMNS (content/alchemia/front.ts, P1_RAMP.minX+4, z 15) od FOOT −3, a spód stropu rampy −2,3…−2,6: kolumna przebija strop o 0,4–0,7 m; auto gracza jadące osią x 414 staje przy z 12,4 (naprawiacz G-1016). Otwór schodów do P-2 osobno: G-1021.
-- Status: w PR (29.11, gałąź fix/g1017-kolumna-rampy); wcześniej: zgłoszone (29.11, naprawiacz G-1016)
-- Pakiet właściciela: packages/sim (content/alchemia/front.ts, parking.ts)
-- Test przyjęcia: auto gracza na osi x 414 zjeżdża rampą do P-1 bez zatrzymania; kolumna kończy się pod stropem rampy
-
 ### G-1020 Trzy stojaki rowerowe stawiają rower 0,17–0,21 m od ściany
 - Ważność: S4 · Zasięg: stojaki (704,5; 136,0) przed Bramą Grodzką, (245,9; −201,7), (665,5; 72,7), (853,2; 241,2)
 - Opis: Sonda łowcy (29.11): rower na stojaku stoi prostopadle do ściany, a odstęp stojaka od ściany (bike-rack 1,1 w props-kinds.ts:180) nie liczy długości roweru, więc koło dochodzi do 0,17–0,21 m od elewacji; przy Bramie Grodzkiej 0,37 m. Możliwa przyczyna zgłoszenia użytkownika o źle ustawionych rowerach w kącie przed Bramą Grodzką; czeka na jego zrzut albo opis. Propozycja: obrót stojaka równolegle do ściany albo odstęp z długości roweru.
@@ -2307,13 +2300,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, weryfikator #1168)
 - Pakiet właściciela: packages/sim (content/alchemia/parking.ts)
 - Test przyjęcia: auto gracza nad otworem P1_STAIR_DOWN nie ma podłoża p1DriveFloor (zatrzymuje je krawędź albo bariera)
-
-### G-1022 Auto gracza pod wiaduktem Zamkowej i mostami Mełgiewskiej bierze pomost za podłoże
-- Ważność: S3 · Zasięg: Podwale pod wiaduktem Zamkowej (758,7; 155 → 728,3; 183,8), bulwar pod mostami Mełgiewskiej (2453; 352 → 2438; 248)
-- Opis: Znalezisko weryfikatora G-1016 (#1168): roadHeightAt (world/drive-surface.ts:15) pyta g.heightAt bez reach, więc pomost nad autem zawsze jest jego podłożem. Na main auto spada pod mapę (rel −20 m); od #1168 catchFallen łapie je dwa razy w 8 s i cofa, auto staje na skraju wiaduktu (along 15 z 42 m, 1 m/s). Kandydat: reach = from + STEP; ryzyko na końcach pomostów (G-339), więc osobny PR.
-- Status: w PR (29.11, gałąź fix/g1022-auto-pod-wiaduktem); wcześniej: zgłoszone (29.11, weryfikator #1168)
-- Pakiet właściciela: packages/sim (world/drive-surface.ts, vehicle/suspension.ts)
-- Test przyjęcia: auto gracza jedzie Podwalem pod wiaduktem Zamkowej i bulwarem pod Mełgiewską po jezdni (y w ±0,3 m od drogi), bez catchFallen
 
 ### G-1023 Meble ulicy stoją pod nawierzchnią o SURFACE_LIFT, a prop-sunk mierzy bez podniesienia
 - Ważność: S4 · Zasięg: meble na bruku i chodnikach w całym mieście
@@ -2385,6 +2371,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, naprawiacz G-1022)
 - Pakiet właściciela: packages/sim (world/drive-surface.ts, treść kładki)
 - Test przyjęcia: auto gracza nie wjeżdża na kładkę (bariera albo brak podłoża jezdnego) i nie wpada w catchFallen
+- Weryfikator #1184 (29.11): na main auto zapada się 0,6–1,2 m w pokład kładki (1070,1; 160,3)–(1083,2; 160,9) i w kierunku na zachód 9 razy wraca przez catchFallen; od G-1022 (zasięg from + STEP) przejeżdża kładką, ale spada z niej do rowu Czechówki 2,9–4,7 m pod pokładem. Test przyjęcia jak wyżej, plus: auto jedzie kładką w obu kierunkach w ±0,3 m od pokładu albo nie wjeżdża na nią wcale.
 
 ### G-1033 catchFallen bez zapamiętanego miejsca stawia auto na najwyższym podłożu, pod mostem na pomoście
 - Ważność: S4 · Zasięg: auto gracza po wczytaniu albo bez stood, pod mostami
