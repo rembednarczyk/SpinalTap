@@ -2294,13 +2294,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (content/alchemia/front.ts, parking.ts)
 - Test przyjęcia: auto gracza na osi x 414 zjeżdża rampą do P-1 bez zatrzymania; kolumna kończy się pod stropem rampy
 
-### G-1019 Rower przy Farze unosi się do 0,28 m nad pochyłym gruntem
-- Ważność: S4 · Zasięg: jeden stojak, Grodzka przy Farze (665,5; 72,7)
-- Opis: Sonda łowcy (29.11, zgłoszenie rowerów przy Bramie Grodzkiej): rower stojaka na spadku stoi płasko na wysokości stojaka, więc jego dalszy koniec wisi do 0,28 m nad gruntem. Przyczyna do ustalenia: wysokość stojaka z jednego punktu w tools/osm-import albo osadzenie modelu roweru bez dopasowania do gruntu w packages/engine. Zrzutu brak (G-1012).
-- Status: w PR (29.11, gałąź fix/g1019-rower-spadek); wcześniej: zgłoszone (29.11, łowca)
-- Pakiet właściciela: tools/osm-import (wysokość stojaka) albo packages/engine (osadzenie modelu)
-- Test przyjęcia: sonda wysokości kół nad gruntem dla każdego roweru stojaka: najwyżej 0,05 m
-
 ### G-1020 Trzy stojaki rowerowe stawiają rower 0,17–0,21 m od ściany
 - Ważność: S4 · Zasięg: stojaki (704,5; 136,0) przed Bramą Grodzką, (245,9; −201,7), (665,5; 72,7), (853,2; 241,2)
 - Opis: Sonda łowcy (29.11): rower na stojaku stoi prostopadle do ściany, a odstęp stojaka od ściany (bike-rack 1,1 w props-kinds.ts:180) nie liczy długości roweru, więc koło dochodzi do 0,17–0,21 m od elewacji; przy Bramie Grodzkiej 0,37 m. Możliwa przyczyna zgłoszenia użytkownika o źle ustawionych rowerach w kącie przed Bramą Grodzką; czeka na jego zrzut albo opis. Propozycja: obrót stojaka równolegle do ściany albo odstęp z długości roweru.
@@ -2349,6 +2342,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, weryfikator #1171)
 - Pakiet właściciela: packages/sim (systems/contract-plan.ts, contract-plan-system.ts)
 - Test przyjęcia: test sim: dla każdej pary rodzaj i miejsce zasadzka stoi wtedy i tylko wtedy, gdy endsInAmbush daje true
+
+### G-1027 Kontrola bike-wheel-floating nie widzi zakopanych opon ani rowerów proceduralnych z telefonu
+- Ważność: S4 · Zasięg: stojaki rowerowe w całym mieście (skan glitchy)
+- Opis: Uwaga weryfikatora #1174 (29.11): kontrola skanu liczy tylko opony w powietrzu i tylko modele z street-props.glb. Zakopanie opony w gruncie i rowery proceduralne (telefon) pilnuje dziś tylko rack-tilt.test.ts na sztucznym gruncie. Po G-1019 w mieście: model najgłębiej 0,008 m w gruncie, rowery proceduralne 5–15 mm.
+- Status: zgłoszone (29.11, weryfikator #1174)
+- Pakiet właściciela: tools/glitch-scan (test/bike-wheels.ts)
+- Test przyjęcia: kontrola liczy też oponę ponad 0,05 m w gruncie i rowery proceduralne; baza 0
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
