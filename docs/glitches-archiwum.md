@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-363 Pawilon metra w komórce bez szyldów (Nabrzeże) bez nazwy stacji i litery wejścia
+- Status: naprawione (29.11, #1019 scalony); wcześniej: zgłoszone (6.11, weryfikator PR #303)
+- Ważność: S4 · Zasięg: litery pawilonu trafiają tylko do komórki, która ma już siatkę szyldów (`cell-builder.ts:70`); pylon i „M” są · Koszt: mały
+- Pakiet właściciela: packages/engine (`renderer/metro`, `cell-builder`)
+- Test przyjęcia: każdy pawilon ma nazwę na blendzie i literę wejścia, bez nowego wywołania rysowania w komórce z szyldami
+- 29.11: naprawione w #1019 (24.11, szklane pawilony ADR-0071): cell-builder.ts woła planPavilionSigns w każdej komórce (szkło i litery dołączają do siatki szyldów komórki, bez warunku !signs.empty, bez nowego wywołania rysowania); pavilion-bake.test.ts sprawdza nazwę stacji i literę wejścia każdego pawilonu.
+
 ### G-388 `Site.byLot(p, 2)` obejmuje 44 z 62 parkingów; generator pomija tam `offRoad` dla latarni
 - Status: naprawione (29.11, #1155 scalony); wcześniej: w PR (29.11, gałąź test/g388-latarnie-przy-parkingu): test props.test.ts zwalnia lamp-road przy parkingu tylko poza pasem aut (oś trasy dalej niż 1,1 m); dziś żadna latarnia miasta nie stoi na pasie; wcześniej: zgłoszone (6.11, weryfikator #318)
 - Ważność: S4 (narzędzia/generator) · Zasięg: `lamp-road` i `lamp-modern-pole` w 2 m od parkingu `surface` nie są spychane z jezdni; przed latarnią w pasie ruchu chroni dziś tylko skan `furniture-in-car-lane` (0), `props.test.ts` jej nie złapie · Koszt: mały
