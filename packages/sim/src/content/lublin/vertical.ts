@@ -36,9 +36,6 @@ const RULES: Readonly<Record<District, DistrictRule>> = {
   doki: { share: 0.6, min: 1, max: 4, clutter: 0.5, shopfronts: true },
 };
 
-/** The districts holding the Old Town's streets (Stare Miasto, and Podzamcze's Grodzka): a listed house there keeps the district's rule. */
-const OLD_TOWN: ReadonlySet<District> = new Set(["kanal", "targ"]);
-
 /** The Rynek: the Trybunał's centre and the radius in which the Old Town keeps its skyline. */
 const RYNEK = { x: 582.4, z: -61.2, radius: 80, clutter: 0.1 } as const;
 
@@ -139,9 +136,9 @@ export const nearLandmarks = (buildings: readonly LublinBuildingData[]): Readonl
 const storeys = (b: LublinBuildingData, district: District): number => {
   if (isLandmark(b) || b.use === "garage") return 0;
   if (district === "kanal" && Math.hypot(b.x - RYNEK.x, b.z - RYNEK.z) < RYNEK.radius) return 0;
-  // A listed house keeps its roofline outside the Old Town (G-066: the Budzyń inn on Nabrzeże). The Old Town's own
-  // streets keep their districts' rules: Stare Miasto's, and Podzamcze's for Grodzka's houses by its gate (G-050).
-  if (b.heritage && !OLD_TOWN.has(district)) return 0;
+  // A listed house keeps its roofline outside the Old Town (G-066: the Budzyń inn, the Capuchins' friary); in Stare
+  // Miasto it takes the district's own low rule.
+  if (b.heritage && district !== "kanal") return 0;
   const rule = RULES[district];
   const { area, short } = footprint(b.outline);
   if (area < 60 || short < 4 || unit(b.look, 1) >= rule.share) return 0;

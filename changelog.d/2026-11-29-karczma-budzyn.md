@@ -1,1 +1,1 @@
-Zabytkowa Karczma „Budzyń” na Nabrzeżu i zabytkowe domy Krakowskiego Przedmieścia nie mają już cyberpunkowej nadbudowy.
+Zabytkowe domy poza Starym Miastem nie mają już cyberpunkowej nadbudowy: Karczma „Budzyń”, Klasztor Kapucynów i kamienica Grodzka 36a przy Bramie Grodzkiej.

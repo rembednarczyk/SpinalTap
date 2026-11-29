@@ -171,7 +171,7 @@ export const makeBuilding = (a: Area, ctx: BuildingContext, ownParts: readonly A
     ...(m.across ? { roofAcross: true as const } : {}),
     ...(name ? { name } : {}),
     look,
-    ...(use !== "historic" && (a.tags.historic !== undefined || a.tags.heritage !== undefined) ? { heritage: true as const } : {}),
+    ...(use !== "historic" && use !== "church" && use !== "civic" && (a.tags.historic !== undefined || a.tags.heritage !== undefined) ? { heritage: true as const } : {}),
     ...(shops ? { shopfront: true as const } : {}),
     ...(use === "church" && ctx.towered?.has(a.id) ? { mappedTower: true as const } : {}),
     ...(tower ? { tower: true as const } : {}),
