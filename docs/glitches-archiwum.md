@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-388 `Site.byLot(p, 2)` obejmuje 44 z 62 parkingów; generator pomija tam `offRoad` dla latarni
+- Status: naprawione (29.11, #1155 scalony); wcześniej: w PR (29.11, gałąź test/g388-latarnie-przy-parkingu): test props.test.ts zwalnia lamp-road przy parkingu tylko poza pasem aut (oś trasy dalej niż 1,1 m); dziś żadna latarnia miasta nie stoi na pasie; wcześniej: zgłoszone (6.11, weryfikator #318)
+- Ważność: S4 (narzędzia/generator) · Zasięg: `lamp-road` i `lamp-modern-pole` w 2 m od parkingu `surface` nie są spychane z jezdni; przed latarnią w pasie ruchu chroni dziś tylko skan `furniture-in-car-lane` (0), `props.test.ts` jej nie złapie · Koszt: mały
+- Pakiet właściciela: tools/osm-import (`props-gen`, `props-site`)
+- Test przyjęcia: test `props.test.ts` łapie latarnię w pasie ruchu także przy parkingu
+
 ### G-659 30 samoprzecinających się obrysów nawierzchni bez kontroli w skanie
 - Status: naprawione (29.11, #1096 scalony); wcześniej: częściowo naprawione: ground-ring-self-cross 30 → 1 (#509, #559); zostaje stare-miasto-1-0 742,-97; wcześniej: kontrola w main (#453, baza 30); wcześniej: kontrola w main (#453, `ground-ring-self-cross` baza 30); naprawa w etapach 2–3 ADR-0078
 - Klucze skanu: ground-ring-self-cross stare-miasto-1-0 742,-97

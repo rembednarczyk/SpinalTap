@@ -833,12 +833,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: oddaje wszystkie strzały, zero trafień; prawdopodobnie linia strzału przez strop przejścia albo kąt · Koszt: nieznany
 - Pakiet właściciela: packages/sim (walka, raycast)
 
-### G-388 `Site.byLot(p, 2)` obejmuje 44 z 62 parkingów; generator pomija tam `offRoad` dla latarni
-- Status: w PR (29.11, gałąź test/g388-latarnie-przy-parkingu): test props.test.ts zwalnia lamp-road przy parkingu tylko poza pasem aut (oś trasy dalej niż 1,1 m); dziś żadna latarnia miasta nie stoi na pasie; wcześniej: zgłoszone (6.11, weryfikator #318)
-- Ważność: S4 (narzędzia/generator) · Zasięg: `lamp-road` i `lamp-modern-pole` w 2 m od parkingu `surface` nie są spychane z jezdni; przed latarnią w pasie ruchu chroni dziś tylko skan `furniture-in-car-lane` (0), `props.test.ts` jej nie złapie · Koszt: mały
-- Pakiet właściciela: tools/osm-import (`props-gen`, `props-site`)
-- Test przyjęcia: test `props.test.ts` łapie latarnię w pasie ruchu także przy parkingu
-
 ### G-389 Wariant A strzału jednym kciukiem: celowanie z ● nie kasuje zatrzaśniętego sprintu, a po zmianie broni na białą jeden krok ma `aim`
 - Status: zgłoszone (6.11, weryfikator #322)
 - Ważność: S4 · Zasięg: `aim` z ● dochodzi po zatrzaskach (`InputLatches.apply` w `keymap.ts`), więc po puszczeniu ● gracz wraca do sprintu; przy zmianie palna → biała przez jeden krok `posture.aiming` = true (flaga broni spóźnia się o krok). Test sesji B nie obejmuje tapnięcia ◎ krótszego niż krok (tylko test jednostkowy) · Koszt: mały
