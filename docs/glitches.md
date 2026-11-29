@@ -792,6 +792,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: wyjście pawilonu na nawierzchni `square`/`sidewalk`, nie na rabacie
 - 18.11 (przesiew): klucz metro-exit-bare zniknął z bazy w #599 (kostka do ścian przy ulicach pieszych); test przyjęcia mówił „bez brukowania rabaty”, więc do przeglądu kuratora: czy wyjście prowadzi na bruk, czy rabatę zabrukowano.
 - Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
+- 29.11 przegląd kuratora: nie naprawione. Klucz zniknął, bo reguła pierzei (bare-fronts.ts, #599) położyła square na niezmapowanej rabacie (ściółka = paving w cover). Do poprawy jedno i drugie: otwór na stronę parkingu albo przesunięcie pawilonu oraz rabata poza wypełnieniem pierzei (zmapować rabatę w treści jako bed/green albo wykluczyć ściółkę z wypełnienia). Test przyjęcia bez zmian. Propozycja kontroli skanu: metro-exit-front-fill (próbka przed otworem tylko na kawałku front: true), dziś 27 miejsc.
 
 ### G-367 Jasna „piła” pod stropem przejścia z hali na peron metra
 - Status: zgłoszone (6.11, autor ADR-0071 etap 4, do potwierdzenia)
