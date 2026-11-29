@@ -41,6 +41,10 @@ export const CAST_KEYS = [
   "salaryman",
   "gull-guard",
   "mika",
+  // The first side job, "Wierni hologramu" (ADR-0108): the old sexton of the fara's foundations and
+  // the kid who keeps its hologram running with her, each in a dress of the game's own files.
+  "setsuko",
+  "nao",
 ] as const;
 
 export type CastKey = (typeof CAST_KEYS)[number];
