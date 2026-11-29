@@ -11,8 +11,8 @@ import { teleportPlayer } from "./helpers";
  * Lwowska right behind it. The one behind kept behind it (car following), while the one ahead gave
  * way to its body (G-744: their bodies met at once, the lower id went first): both stood, 18 s in
  * seed 3 of traffic-junction-drive with the curator's widths of Rondo Dmowskiego and Podzamcze. Here
- * the two are put where they stood, at rest, as delivery vans (the longest car, their bodies meeting
- * at once), alone by the junction, the player watching (so neither jumps back onto its timetable),
+ * the two are put where they stood, at rest, as the sedan and the taxi that stood there (their bodies
+ * meeting 0.7 m along the one behind: it stops short of that place), alone by the junction, the player watching (so neither jumps back onto its timetable),
  * each a little behind its timetable, so it wants to drive on. Before the fix neither moved.
  */
 
@@ -74,8 +74,8 @@ describe("a vehicle and the one following it (G-999)", () => {
     }
     expect(pair).not.toBeNull();
     const [back, ahead] = pair!;
-    put(back, RUSKA, "delivery");
-    put(ahead, MOHYLY, "delivery");
+    put(back, RUSKA, "sedan");
+    put(ahead, MOHYLY, "taxi");
     // Nobody else by the junction: the two alone (none comes in the player's view).
     for (const c of cars(sim)) if (c !== back && c !== ahead && Math.hypot(c.position.x - 1081, c.position.z - 448) < CLEAR) sim.world.remove(c);
     const [s0, s1] = [back.vehicle.s, ahead.vehicle.s];
