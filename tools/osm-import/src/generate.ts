@@ -27,7 +27,7 @@ import { ORTHO_OFFSETS, type Offsets, orthoOffsetAt, orthoPieces, orthoSides } f
 import { withBdot } from "./streets/bdot-ways.ts";
 import { ALL_CHUNKS, type ChunkSpec, DISTRICTS } from "./config.ts";
 import { type HeightSource } from "./dtm.ts";
-import { type Area, type Line, extractFeatures } from "./features.ts";
+import { type Area, type Line, extractFeatures, relationInners } from "./features.ts";
 import { CROWD_DISTRICTS, partitionGround, walkAreas } from "./ground-partition.ts";
 import { cutsAtKerb, deptakCuts, deptakLanes, squareDeptakEnds } from "./deptak-ends.ts";
 import { type Band, areaBand, chunkGround, crossingBand, crossingWay, cutSidewalk, fitToKerb, groundJoints, isCarriageway, lineBands, markedCrossing, openPavings } from "./ground.ts";
@@ -484,7 +484,8 @@ const generateMap = (
   // On the ways as laid: a stretch on a deck over a tunnel is no bank (G-088).
   const steep = steepWays(laidLines.map((l) => l.piece), gridsHeight(terrains));
   // The named squares once for the map (G-084): a chunk takes those whose names stand in it.
-  const squares = namedSquares(areas);
+  // Its name off the buildings standing in it (the Rynek's Trybunał); a fenced hole is still the square's (Plac Ofiar Getta).
+  const squares = namedSquares(areas, (a) => (a.holes > 0 && a.id.startsWith("r") ? relationInners(data, a.osmId, (w) => w.tags?.building !== undefined) : []));
   const results = chunks.map((c, i) => withSquares(withCanopies(generateChunk(c, src, terrains[i]!, placed, bands, lines, pois, markings, passages, parts, alone, towered, venues, kerb, barriers, heights, streets, steep, fill), areas, c.rect, src, terrains[i]!, LUBLIN_ANCHOR.altitude), chunkSquares(squares, c.rect)));
   return { chunks: results.map((r) => r.chunk), stats: results.map((r) => r.stats), venues: venueStatsOf(mapped, results.reduce((n, r) => n + r.stats.venues, 0)), widths };
 };

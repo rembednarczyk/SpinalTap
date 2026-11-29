@@ -4,8 +4,11 @@
  * square (`highway=pedestrian` on an area) is a square; its name stands over a point inside it,
  * once on the map: the same square mapped twice (a way and a relation, `place=square` and
  * `highway=pedestrian`) keeps its biggest outline. The label point is the outline's centroid, or
- * where that falls outside an L-shaped square the point inside it farthest from its edge (the pole
- * of inaccessibility, sampled on a grid; the method of `polylabel`, coarse).
+ * where that falls outside an L-shaped square or on a building standing in it as a hole (the Rynek's
+ * Trybunał: the curator's review; a fenced hole stays the square's) the point inside it and off them farthest from
+ * their edges (the pole of inaccessibility, sampled on a grid; the method of `polylabel`, coarse).
+ * A name a street's label already gives, or its `alt_name` does (the Rynek's "Rynek"), the map leaves
+ * to the street.
  */
 import type { Area } from "./features.ts";
 import { type Pt, type Rect, centroid, pointInRing, signedArea } from "./geometry.ts";
@@ -27,9 +30,10 @@ const edgeDistance = (p: Pt, ring: readonly Pt[]): number => {
 };
 
 /** A point inside the outline to hang its name on. */
-export const labelPoint = (ring: readonly Pt[]): Pt => {
+export const labelPoint = (ring: readonly Pt[], holes: readonly (readonly Pt[])[] = []): Pt => {
+  const inside = (p: Pt): boolean => pointInRing(p, ring) && !holes.some((h) => pointInRing(p, h));
   const c = centroid(ring);
-  if (pointInRing(c, ring)) return c;
+  if (inside(c)) return c;
   const xs = ring.map((p) => p.x);
   const zs = ring.map((p) => p.z);
   const [minX, maxX, minZ, maxZ] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
@@ -39,8 +43,8 @@ export const labelPoint = (ring: readonly Pt[]): Pt => {
   for (let x = minX + step / 2; x < maxX; x += step)
     for (let z = minZ + step / 2; z < maxZ; z += step) {
       const p = { x, z };
-      if (!pointInRing(p, ring)) continue;
-      const d = edgeDistance(p, ring);
+      if (!inside(p)) continue;
+      const d = Math.min(edgeDistance(p, ring), ...holes.map((h) => edgeDistance(p, h)));
       if (d > far) [best, far] = [p, d];
     }
   return best;
@@ -49,7 +53,7 @@ export const labelPoint = (ring: readonly Pt[]): Pt => {
 const round = (v: number): number => Math.round(v * 10) / 10;
 
 /** Every named square of the map once, by name: the biggest outline of that name, its label point. */
-export const namedSquares = (areas: readonly Area[]): SquareOut[] => {
+export const namedSquares = (areas: readonly Area[], holesOf: (a: Area) => readonly (readonly Pt[])[] = () => []): SquareOut[] => {
   const biggest = new Map<string, Area>();
   for (const a of areas) {
     if (!isNamedSquare(a.tags)) continue;
@@ -60,8 +64,9 @@ export const namedSquares = (areas: readonly Area[]): SquareOut[] => {
   return [...biggest.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([name, a]) => {
-      const p = labelPoint(a.ring);
-      return { name, x: round(p.x), z: round(p.z) };
+      const p = labelPoint(a.ring, holesOf(a));
+      const alt = a.tags.alt_name;
+      return { name, x: round(p.x), z: round(p.z), ...(alt ? { alt } : {}) };
     });
 };
 

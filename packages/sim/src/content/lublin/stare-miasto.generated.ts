@@ -549,7 +549,7 @@ export const STARE_MIASTO_CHUNKS: readonly LublinChunkData[] = [
       {"surface":"footway","outline":[511.7,-179.3,530.1,-177,589,-170.9,588.7,-168.4,529.7,-174.5,511.1,-176.9,502,-181.4,503.2,-183.6]},
     ],
     squares: [
-      {"name":"Rynek w Lublinie","x":577.8,"z":-62.3},
+      {"name":"Rynek w Lublinie","x":550.2,"z":-56,"alt":"Rynek"},
     ],
   },
   {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MAP_CHUNKS } from "@seki/sim";
 import { buildCityMap } from "../src/city-map";
 
 /**
@@ -32,5 +33,24 @@ describe("the squares' names on the city map (G-084)", () => {
     const streets = labels.filter((l) => l.kind === "street");
     const squares = labels.filter((l) => l.kind === "landmark" && SQUARES.some((s) => s.name === l.text));
     for (const q of squares) expect(streets.some((l) => l.text === q.text && Math.hypot(l.x - q.x, l.z - q.z) < 150), q.text).toBe(false);
+  });
+
+  it("hangs every square's name off the buildings standing in it (the Rynek's Trybunał, its hole)", () => {
+    const inside = (x: number, z: number, pts: readonly number[]): boolean => {
+      let hit = false;
+      for (let i = 0, j = pts.length / 2 - 1; i < pts.length / 2; j = i++) {
+        const [xi, zi, xj, zj] = [pts[2 * i]!, pts[2 * i + 1]!, pts[2 * j]!, pts[2 * j + 1]!];
+        if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) hit = !hit;
+      }
+      return hit;
+    };
+    const buildings = MAP_CHUNKS.flatMap((c) => c.buildings);
+    for (const s of MAP_CHUNKS.flatMap((c) => c.squares ?? []))
+      for (const b of buildings) expect(inside(s.x - b.x, s.z - b.z, b.outline), `${s.name} in ${b.id}`).toBe(false);
+  });
+
+  it("names the Rynek once, by the street's label its alt_name gives", () => {
+    expect(labels.filter((l) => l.text === "Rynek w Lublinie")).toHaveLength(0);
+    expect(labels.filter((l) => l.text === "Rynek").length).toBeGreaterThan(0);
   });
 });

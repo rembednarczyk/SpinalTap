@@ -231,4 +231,6 @@ export interface SquareOut {
   readonly name: string;
   readonly x: number;
   readonly z: number;
+  /** Its `alt_name`, when it has one: a street's label of that name names it too. */
+  readonly alt?: string;
 }

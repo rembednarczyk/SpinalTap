@@ -84,13 +84,13 @@ const SQUARE_GAP = 150;
 
 /**
  * The named squares (G-084): OSM draws a square as an area, so no street's label names it; its name
- * over the point inside it the import gives, as a landmark's, unless a street of the same name is
- * labelled by it already.
+ * over the point inside it the import gives, as a landmark's, unless a street of its name or of its
+ * `alt_name` is labelled by it already (Plac Litewski, the Rynek).
  */
 export const squareLabels = (chunks: readonly LublinChunkData[], streets: readonly MapLabelVm[]): MapLabelVm[] =>
   chunks.flatMap((c) =>
     (c.squares ?? [])
-      .filter((s) => !streets.some((l) => l.text === s.name && Math.hypot(l.x - s.x, l.z - s.z) < SQUARE_GAP))
+      .filter((s) => !streets.some((l) => (l.text === s.name || l.text === s.alt) && Math.hypot(l.x - s.x, l.z - s.z) < SQUARE_GAP))
       .map((s) => ({ kind: "landmark" as const, text: s.name, x: s.x, z: s.z, angle: 0 })),
   );
 
