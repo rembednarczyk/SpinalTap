@@ -100,33 +100,60 @@ def g_keys(a):
 
 
 def baseline(ref):
-    """Klucze bazy skanu z gałęzi `ref` (domyślnie origin/main; gałąź rejestrów jej nie śledzi)."""
+    """Miejsca bazy skanu z gałęzi `ref` (domyślnie origin/main; gałąź rejestrów jej nie śledzi), po rodzaju:
+    siatka z nagłówka pliku („grid 10 m (x,z = the square's corner…)”: róg kwadratu, „grid 1 m (x,z rounded)”:
+    zaokrąglenie) i zbiór „komórka x,z” bez liczby trafień po miejscu."""
     import subprocess
 
     def git(*args):
         return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
 
-    keys = set()
+    kinds = {}
     for path in git("ls-tree", "--name-only", f"{ref}:{BASELINE}").split():
         if not path.endswith(".txt"):
             continue
-        kind = path[:-4]
+        grid, floor, places = None, False, set()
         for ln in git("show", f"{ref}:{BASELINE}/{path}").splitlines():
-            if ln and not ln.startswith("#"):
-                keys.add(f"{kind} {ln.strip()}")
-    return keys
+            if ln.startswith("#"):
+                h = re.search(r"grid (\d+(?:\.\d+)?) m", ln)
+                if h:
+                    grid, floor = float(h.group(1)), "corner" in ln
+            elif ln.strip():
+                places.add(" ".join(ln.split()[:2]))
+        kinds[path[:-4]] = (grid, floor, places)
+    return kinds
+
+
+def snapped(v, grid, floor):
+    """Współrzędna klucza wpisu na siatce bazy, zapisana jak w bazie (bez „.0”)."""
+    import math
+
+    if not grid:
+        return v
+    x = (math.floor(float(v) / grid) if floor else round(float(v) / grid)) * grid
+    return str(int(x)) if x == int(x) else str(x)
+
+
+def still_there(key, kinds):
+    """Czy miejsce klucza wpisu („rodzaj komórka x,z”, z dopiskiem w nawiasie albo bez) jest w bazie."""
+    m = re.match(r"(\S+) (\S+) (-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)", key)
+    if not m or m.group(1) not in kinds:
+        return False
+    kind, cell, x, z = m.groups()
+    grid, floor, places = kinds[kind]
+    return f"{cell} {snapped(x, grid, floor)},{snapped(z, grid, floor)}" in places
 
 
 def g_sieve(a):
-    have = baseline(a.ref)
+    kinds = baseline(a.ref)
     for m in re.finditer(r"^### (G-\d+) ([^\n]*)\n((?:[^\n]+\n)*)", read(GLITCHES), re.M):
         gid, title, body = m.groups()
         st = re.search(r"^- Status: ([^\n]*)$", body, re.M)
         k = re.search(r"^- Klucze skanu: ([^\n]*)$", body, re.M)
         if not k or (st and st.group(1).startswith(("w PR", "duplikat"))):
             continue
-        keys = [x.strip() for x in k.group(1).split(";") if x.strip()]
-        gone = [x for x in keys if x not in have]
+        keys = [x.strip() for x in re.sub(r"\([^)]*\)", "", k.group(1)).split(";") if x.strip()]
+        gone = [x for x in keys if not still_there(x, kinds)]
         if gone:
             tag = "wszystkie zniknęły" if len(gone) == len(keys) else f"zniknęło {len(gone)} z {len(keys)}"
             print(f"{gid} {tag}: {'; '.join(gone)} | {title[:60]}")
