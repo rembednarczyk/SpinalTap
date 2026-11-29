@@ -166,6 +166,9 @@ REN: Hebi biorą już zamówienia. Wiesz, ile ktoś da za wspomnienie własnego 
 { quest_step == "overpass" && choice_archive == "":
     -> deal
 }
+{ has_flag("faithful_warrant") && not has_flag("faithful_offer"):
+    -> faithful_kurosawa
+}
 KUROSAWA: Czekam na kogoś. Proszę nie zasłaniać mi widoku.
 -> END
 
@@ -186,6 +189,9 @@ KUROSAWA: Propozycja jest prosta. Odagiri i archiwum dla nas. Dla pani pełny za
     Znasz ten ton. Tak samo znudzony był technik w słuchawce, kiedy wyłączał filtr Odagiri.
 }
 - (ask)
++ { has_flag("faithful_warrant") && not has_flag("faithful_offer") } [A kościół na Placu po Farze? #tone:optional]
+    SEKI: A kościół na Placu po Farze?
+    -> faithful_kurosawa_pitch -> ask
 * [Ile z tego zapisu jest prawdziwe? #tone:optional]
     SEKI: Ile z tego zapisu jest prawdziwe?
     KUROSAWA: Tyle, ile pani zechce. Prawdziwe jest to, co się pamięta.

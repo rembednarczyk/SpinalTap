@@ -33,6 +33,13 @@
     HIDEO: Bo tak najkrócej do autobusu. Pod kładką stoją Hebi i liczą ludziom portfele, więc idę środkiem i patrzę w bruk.
     HIDEO: Kaito podobno płaci za takich, co tam handlują. Ja tylko mówię, co widzę.
     -> talk
+// The side job "Wierni hologramu" (ADR-0108, `sq-hologram.ink`).
++ { has_flag("quest_start:sq_faithful_hologram") && not has_flag("faithful_warrant") } [Tessen wyłącza hologram na farze? #tone:main]
+    -> faithful_hideo.warrant
++ { has_flag("faithful_plan_keep") && not has_flag("faithful_kept") } [W sprawie pozwolenia dla fary. #tone:main]
+    -> faithful_hideo.permit
++ { has_flag("faithful_plan_hand") && not has_flag("faithful_surrendered") } [Mam projektor z fary. #tone:main]
+    -> faithful_hideo.projector
 + [Trzymaj się. #tone:leave]
     SEKI: Trzymaj się.
     HIDEO: Poręczy. Codziennie rano i codziennie wieczorem.

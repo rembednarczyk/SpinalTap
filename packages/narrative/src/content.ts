@@ -19,6 +19,7 @@ import radioPl from "../ink/pl/radio.ink?raw";
 import m3ZrodloPl from "../ink/pl/m3-zrodlo.ink?raw";
 import streetCrimesPl from "../ink/pl/street-crimes.ink?raw";
 import sellersPl from "../ink/pl/sellers.ink?raw";
+import sqHologramPl from "../ink/pl/sq-hologram.ink?raw";
 import m0En from "../ink/en/m0.ink?raw";
 import m3EchoEn from "../ink/en/m3-echo.ink?raw";
 import m3LustroEn from "../ink/en/m3-lustro.ink?raw";
@@ -38,6 +39,7 @@ import radioEn from "../ink/en/radio.ink?raw";
 import m3ZrodloEn from "../ink/en/m3-zrodlo.ink?raw";
 import streetCrimesEn from "../ink/en/street-crimes.ink?raw";
 import sellersEn from "../ink/en/sellers.ink?raw";
+import sqHologramEn from "../ink/en/sq-hologram.ink?raw";
 
 /**
  * The ink files of the build in story order, one per dialogue group (knots are the dialogue ids).
@@ -63,6 +65,8 @@ export const INK_FILES = [
   "m3-zrodlo",
   "street-crimes",
   "sellers",
+  // Side jobs (ADR-0108).
+  "sq-hologram",
 ] as const;
 export type InkFile = (typeof INK_FILES)[number];
 
@@ -87,6 +91,7 @@ export const INK_PL: Readonly<Record<InkFile, string>> = {
   "m3-zrodlo": m3ZrodloPl,
   "street-crimes": streetCrimesPl,
   sellers: sellersPl,
+  "sq-hologram": sqHologramPl,
 };
 
 /**
@@ -113,6 +118,7 @@ export const INK_EN: Readonly<Partial<Record<InkFile, string>>> = {
   "m3-zrodlo": m3ZrodloEn,
   "street-crimes": streetCrimesEn,
   sellers: sellersEn,
+  "sq-hologram": sqHologramEn,
 };
 
 /** The whole story in `language`, file by file, Polish where a translation is missing. */

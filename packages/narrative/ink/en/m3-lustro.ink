@@ -166,6 +166,9 @@ REN: The Hebi are already taking orders. You know what someone will pay for the 
 { quest_step == "overpass" && choice_archive == "":
     -> deal
 }
+{ has_flag("faithful_warrant") && not has_flag("faithful_offer"):
+    -> faithful_kurosawa
+}
 KUROSAWA: I'm waiting for someone. Please don't block my view.
 -> END
 
@@ -186,6 +189,9 @@ KUROSAWA: The offer is simple. Odagiri and the archive for us. For you, the full
     You know that tone. The tech in the earpiece sounded just as bored when he switched off the Odagiri filter.
 }
 - (ask)
++ { has_flag("faithful_warrant") && not has_flag("faithful_offer") } [What about the church on Plac po Farze? #tone:optional]
+    SEKI: What about the church on Plac po Farze?
+    -> faithful_kurosawa_pitch -> ask
 * [How much of it is true? #tone:optional]
     SEKI: How much of that recording is true?
     KUROSAWA: As much as you like. What's true is what you remember.

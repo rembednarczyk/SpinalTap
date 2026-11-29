@@ -86,6 +86,9 @@ REN: Kagami isn't getting anything back. The archive never left them. We only ca
     KUROSAWA: The archivist is waiting by the Chapel. Let's not keep her waiting.
     -> END
 }
+{ has_flag("faithful_warrant") && not has_flag("faithful_offer"):
+    -> faithful_kurosawa
+}
 KUROSAWA: The Castle is open to you, for now at least.
 -> END
 
@@ -97,6 +100,9 @@ KUROSAWA: Our core stands in the Trinity Chapel. Thick walls, frescoes, no signa
     KUROSAWA: Kaito says you always see things through.
 }
 - (ask)
++ { has_flag("faithful_warrant") && not has_flag("faithful_offer") } [What about the church on Plac po Farze? #tone:optional]
+    SEKI: What about the church on Plac po Farze?
+    -> faithful_kurosawa_pitch -> ask
 * [What happens when you find those two days? #tone:optional]
     SEKI: What happens when you find those two days?
     KUROSAWA: The recording will be complete. A complete recording can be sold. An incomplete one only stored.
