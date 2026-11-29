@@ -83,11 +83,15 @@ const PODWALE: readonly [P, P] = [
   { x: 758.7, z: 155 },
   { x: 728.3, z: 183.8 },
 ];
-/** The Bystrzyca's embankment path under both bridges of Mełgiewska (G-1022's report). */
-const BULWAR: readonly [P, P] = [
-  { x: 2453, z: 352 },
-  { x: 2438, z: 248 },
-];
+/**
+ * The Bystrzyca's embankment path (G-1022's report: (2453; 352) to (2438; 248)) under each bridge
+ * of Mełgiewska, from 10 m before its deck to past it: the lower deck over the path at z 317.5 to
+ * 300.5, the upper at z 264 to 246. Two short runs, each under its own bridge, keep a case of this
+ * file within its time (ADR-0083), not the stretch of open path between them.
+ */
+const onBulwar = (z: number): P => ({ x: 2453 + ((2438 - 2453) * (352 - z)) / (352 - 248), z });
+const BULWAR_LOWER: readonly [P, P] = [onBulwar(327.5), onBulwar(290.5)];
+const BULWAR_UPPER: readonly [P, P] = [onBulwar(274), onBulwar(242)];
 
 /** A bridge's deck over (x, z) (its own outline), with its axis. */
 const deckOver = (x: number, z: number) => {
@@ -99,7 +103,8 @@ const deckOver = (x: number, z: number) => {
 describe("the player's car under a bridge and on it (G-1022)", () => {
   it.each([
     ["Podwale under the viaduct of Zamkowa", PODWALE],
-    ["the embankment path under both bridges of Mełgiewska", BULWAR],
+    ["the embankment path under the lower bridge of Mełgiewska", BULWAR_LOWER],
+    ["the embankment path under the upper bridge of Mełgiewska", BULWAR_UPPER],
   ])("drives %s on the road, under the deck, through to the other side", (_, [a, b]) => {
     const run = drive(a, b, terrainAt);
     expect(run.putBack, "put back by the net under the map").toBe(0);
