@@ -1,6 +1,4 @@
-import { type EntityId, type EventBus, type DomainEvents, type GameClock, type Vec3, GAME_SECONDS_PER_REAL_SECOND, terrainHeightAt } from "@seki/core";
-import { p1DriveFloor } from "../content/alchemia/parking";
-import { surfaceLiftAt } from "../content/lublin/roads";
+import { type EntityId, type EventBus, type DomainEvents, type GameClock, type Vec3, GAME_SECONDS_PER_REAL_SECOND } from "@seki/core";
 import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute } from "../content/traffic";
 import { ownWayRoom } from "../content/traffic-ramp";
 import { pointsAlong } from "../content/traffic-lane";
@@ -8,6 +6,7 @@ import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
 import { roomBeforePlayerCars } from "./traffic-player-cars";
 import type { Entity, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
+import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
 import { VEHICLE_IDS_PER_ROUTE, halfSize, lanePose, timetable, vehicleCount, vehicleId, vehiclePlan } from "../world/traffic";
 import { worldTimeScale } from "./ability-system";
 import { inPlayerView } from "./crime-system";
@@ -86,15 +85,9 @@ const apart = (a: { x: number; z: number }, b: { x: number; z: number }, d: numb
  * Height a vehicle drives at over (x, z): the ground and the lift of the carriageway the renderer
  * draws there (`SURFACE_LIFT`, G-130), on a bridge that of its deck's paving; down Alchemia's ramp the ramp's.
  */
-const roadY = (ctx: SimContext, lane: TrafficRoute, x: number, z: number): number => {
+const roadY = (ctx: SimContext, lane: TrafficRoute, x: number, z: number): number =>
   // On a set piece's own carriageway (Alchemia's ramp and P-1), its floor.
-  const own = lane.ownWay ? p1DriveFloor(x, z) : null;
-  if (own !== null) return own;
-  const g = ctx.streamer.ground;
-  const y = g.heightAt(x, z);
-  const grid = g.gridAt(x, z);
-  return y + surfaceLiftAt(x, z, grid !== null && y !== terrainHeightAt(grid, x, z));
-};
+  (lane.ownWay ? ownFloorAt(x, z) : null) ?? roadHeightAt(ctx.streamer.ground, x, z);
 
 /** A vehicle on its lane at arc length `s`, at the clock's time: unkeyed, unsaved, bodiless (it drives itself). */
 const vehicleEntity = (ctx: SimContext, route: number, index: number, s: number): Vehicle => {
