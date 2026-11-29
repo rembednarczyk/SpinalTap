@@ -2311,7 +2311,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1022 Auto gracza pod wiaduktem Zamkowej i mostami Mełgiewskiej bierze pomost za podłoże
 - Ważność: S3 · Zasięg: Podwale pod wiaduktem Zamkowej (758,7; 155 → 728,3; 183,8), bulwar pod mostami Mełgiewskiej (2453; 352 → 2438; 248)
 - Opis: Znalezisko weryfikatora G-1016 (#1168): roadHeightAt (world/drive-surface.ts:15) pyta g.heightAt bez reach, więc pomost nad autem zawsze jest jego podłożem. Na main auto spada pod mapę (rel −20 m); od #1168 catchFallen łapie je dwa razy w 8 s i cofa, auto staje na skraju wiaduktu (along 15 z 42 m, 1 m/s). Kandydat: reach = from + STEP; ryzyko na końcach pomostów (G-339), więc osobny PR.
-- Status: zgłoszone (29.11, weryfikator #1168)
+- Status: w PR (29.11, gałąź fix/g1022-auto-pod-wiaduktem); wcześniej: zgłoszone (29.11, weryfikator #1168)
 - Pakiet właściciela: packages/sim (world/drive-surface.ts, vehicle/suspension.ts)
 - Test przyjęcia: auto gracza jedzie Podwalem pod wiaduktem Zamkowej i bulwarem pod Mełgiewską po jezdni (y w ±0,3 m od drogi), bez catchFallen
 

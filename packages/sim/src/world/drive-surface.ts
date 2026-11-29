@@ -10,11 +10,17 @@ import type { GroundField } from "./ground";
  * are wedges and slabs the ground knows nothing of (it is dug out over the ramp, a terrace over P-1).
  */
 
-/** The map's ground a vehicle drives at over (x, z): the world's, lifted where the renderer draws the paving (`SURFACE_LIFT`, G-130). */
-export const roadHeightAt = (g: GroundField, x: number, z: number): number => {
-  const y = g.heightAt(x, z);
+/**
+ * The map's ground a vehicle drives at over (x, z): the world's, lifted where the renderer draws the
+ * paving (`SURFACE_LIFT`, G-130). Reaching up to `reach`, a bridge's deck over it with headroom is
+ * overhead, as for feet (`GroundField.heightAt`, G-062): the road under the bridge is the floor (G-1022).
+ */
+export const roadHeightAt = (g: GroundField, x: number, z: number, reach = Infinity): number => {
   const grid = g.gridAt(x, z);
-  return y + surfaceLiftAt(x, z, grid !== null && y !== terrainHeightAt(grid, x, z));
+  const terrain = grid === null ? 0 : terrainHeightAt(grid, x, z);
+  // Never under the terrain: a vault under the street (ADR-0071 stage 4) is a room for feet, no carriageway.
+  const y = g.heightAt(x, z, Math.max(reach, terrain));
+  return y + surfaceLiftAt(x, z, grid !== null && y !== terrain);
 };
 
 /** A set piece's own carriageway at (x, z), or null off every one. */
@@ -26,10 +32,11 @@ const STEP = 0.5;
 /**
  * The floor a vehicle drives on at (x, z) seen from height `from` (a wheel's mount): of the map's
  * ground and a set piece's carriageway the highest not over `from` by more than `STEP`, so a car on
- * the terrace over P-1 drives on the terrace and one under it on P-1's floor. Under both, the higher.
+ * the terrace over P-1 drives on the terrace and one under it on P-1's floor, and one on Podwale
+ * under the viaduct of Zamkowa on Podwale (G-1022). Under both, the higher.
  */
 export const driveHeightAt = (g: GroundField, x: number, z: number, from = Infinity): number => {
-  const road = roadHeightAt(g, x, z);
+  const road = roadHeightAt(g, x, z, from + STEP);
   const own = ownFloorAt(x, z);
   if (own === null) return road;
   const hi = Math.max(road, own);
@@ -37,9 +44,9 @@ export const driveHeightAt = (g: GroundField, x: number, z: number, from = Infin
   return hi <= from + STEP || lo > from + STEP ? hi : lo;
 };
 
-/** The lowest floor a vehicle drives on at (x, z): under it, it is under the map. */
+/** The lowest floor a vehicle drives on at (x, z): under it, it is under the map. Under a bridge, the road there, not its deck. */
 export const lowestDriveHeightAt = (g: GroundField, x: number, z: number): number => {
-  const road = roadHeightAt(g, x, z);
+  const road = roadHeightAt(g, x, z, -Infinity);
   const own = ownFloorAt(x, z);
   return own === null ? road : Math.min(road, own);
 };
