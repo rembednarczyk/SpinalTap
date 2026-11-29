@@ -136,7 +136,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: każde z 8 zadaszeń jest daszkiem na słupach, przez który da się przejść; kontrola `osm-roof-skipped` 8 → 0
 
 ### G-065 Budynki podpisane nazwą muralu lub tablicy pamiątkowej
-- Status: zgłoszone (audyt topografii 2; ta sama przyczyna co G-051, naprawiać razem)
+- Status: w PR (29.11, gałąź fix/g065-mural-nazwy; test tools/osm-import/test/building-named-by-artwork.test.ts; 13 → 0 budynków z nazwą muralu, tablicy albo Stolpersteinu); wcześniej: zgłoszone (audyt topografii 2; ta sama przyczyna co G-051, naprawiać razem)
 - Ważność: S4 (proponowana) · Zasięg: 13 w mieście · Koszt: mały
 - Gdzie (Podzamcze): w73833875 (682.4, 512.6), w1306000299 (658.8, 503), w73833890 (727.5, 532.9), w444375213 (596.4, 445.6); T-027
 - Dowód: nazwa z węzłów n9059454201, n8175404403, n13252131249; `labels.ts` traktuje `tourism=artwork` i `historic=memorial` jako „sight”

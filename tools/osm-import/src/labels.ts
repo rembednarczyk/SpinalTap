@@ -191,6 +191,12 @@ const BAR = new Set(["bar", "pub", "biergarten", "nightclub"]);
 const CULTURE = new Set(["theatre", "cinema", "arts_centre", "library", "community_centre"]);
 const SERVICE = new Set(["pharmacy", "bank", "post_office", "clinic", "doctors", "dentist", "police", "townhall", "courthouse", "hospital"]);
 
+/**
+ * Sights that mark a work on a wall or in the street, not the house (G-065, T-027): a mural, a
+ * plaque, a stumbling stone. They stay points of the map, but never name the building round them.
+ */
+export const WORK_ON_A_WALL: ReadonlySet<string> = new Set(["tourism=artwork", "historic=memorial", "memorial=stolperstein"]);
+
 /** What a named point is for the game, or null when it is street furniture or noise. */
 export const poiKind = (t: Tags): { kind: PoiKind; tag: string } | null => {
   const a = t.amenity ?? "";
