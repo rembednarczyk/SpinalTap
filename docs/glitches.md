@@ -575,7 +575,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: przesunięcie obrysu w69916021 i w1382552285 dopasowane do skoków NMPT ≤ 0,5 m; wierzchołek wieży w grze ≤ 0,5 m od (269,7; −10,0)
 
 ### G-258 Ławki na chodniku stoją ok. 16 cm w nawierzchni
-- Status: zgłoszone (2.11, autor ADR-0058 etap 8, PR #228)
+- Status: w PR (29.11, gałąź fix/g258-prop-sunk): przyczyna usunięta wcześniej (street-props.ts stawia rekwizyty na groundY z SURFACE_LIFT, najpóźniej #583 z 15.11); sonda 29.11: 0 z 339 ławek i 0 z ok. 10 000 rekwizytów ponad 5 cm pod nawierzchnią; nowa kontrola skanu prop-sunk, baza 0; wcześniej: zgłoszone (2.11, autor ADR-0058 etap 8, PR #228)
 - Ważność: S4 (siedzisko 0,29 m nad chodnikiem zamiast ok. 0,45 m; nogi ławki znikają w płycie) · Zasięg: ławki rekwizytów na chodnikach (liczba do ustalenia sondą, tabela `props.generated.ts`) · Koszt: mały
 - Dowód: przy etapie 8 siedzące postacie wymagały pozy „przysiad” (łydki cofnięte o 50°), bo ławka stoi na terenie pod chodnikiem, a chodnik jest podniesiony o `SURFACE_LIFT`; różnica ok. 0,16 m
 - Przyczyna (do potwierdzenia): wysokość rekwizytu z `groundY` terenu bez podniesienia nawierzchni chodnika
