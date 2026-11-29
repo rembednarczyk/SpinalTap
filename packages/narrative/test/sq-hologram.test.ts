@@ -100,15 +100,27 @@ describe("Wierni hologramu in ink (ADR-0108)", () => {
     const refused = day.runtime.choose(mainChoice(day.runtime.start("hideo", at(12, flags))));
     expect(refused.ended).toBe(false);
     expect(day.commands).toEqual([]);
+    // Without Setsuko's envelope only Nao's forgery (G-1010).
+    const bare = setup(locale);
+    expect(bare.runtime.choose(mainChoice(bare.runtime.start("hideo", at(23, flags)))).choices.map((c) => c.tone)).toEqual(["hack", "leave"]);
     for (const [k, way] of [[0, FAITHFUL.forged], [1, FAITHFUL.bribed]] as const) {
       for (const hour of [23, 3]) {
         const { runtime, commands } = setup(locale);
-        const permit = runtime.choose(mainChoice(runtime.start("hideo", at(hour, flags))));
+        const permit = runtime.choose(mainChoice(runtime.start("hideo", at(hour, [...flags, FAITHFUL.envelope]))));
         expect(permit.choices.map((c) => c.tone)).toEqual(["hack", "persuade", "leave"]);
         runtime.choose(k);
         expect(flagsOf(commands), `${way} ${hour}`).toEqual([way, FAITHFUL.kept]);
       }
     }
+  });
+
+  it.each(LOCALES)("Setsuko gives the collection's envelope once the plan is to keep the hologram (%s)", (locale) => {
+    const { runtime, commands } = setup(locale);
+    runtime.start("setsuko", at(22, [...STARTED, FAITHFUL.warrant, FAITHFUL.offer, FAITHFUL.planKeep]));
+    expect(flagsOf(commands)).toEqual([FAITHFUL.envelope]);
+    const earlier = setup(locale);
+    earlier.runtime.start("setsuko", at(22, [...STARTED, FAITHFUL.warrant, FAITHFUL.offer]));
+    expect(flagsOf(earlier.commands)).toEqual([]);
   });
 
   it.each(LOCALES)("Hideo takes the projector after dark and gives the metro pass (%s)", (locale) => {
