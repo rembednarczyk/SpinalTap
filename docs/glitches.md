@@ -2331,6 +2331,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (props-place)
 
+### G-1003 Postać z rozkładu w trakcie spadania: wczytana gra rozjeżdża się w pierwszym kroku
+- Ważność: S4 · Zasięg: postacie z rozkładem dnia postawione poza podłogą (wariant planu albo stop w powietrzu); dziś żaden plan gry, wykryte sondą
+- Opis: Sonda weryfikatora etapu 1 ADR-0108 (28.11): wariant planu Oyajiego 12 m na wschód od lady stawia go w powietrzu za płytą P3; zapis w trakcie spadania i wczytanie rozjeżdżają się już w pierwszym kroku, bo stan spadania postaci (fall) nie trafia do EntitySnapshot. Przy wariantach na płycie (2, 4, 6 m) rozjazdu nie ma. Nie sprawdzone na main.
+- Status: zgłoszone (28.11, weryfikator ADR-0108 e1)
+- Pakiet właściciela: packages/sim/src/world
+- Test przyjęcia: zapis postaci w trakcie spadania i wczytanie dają ten sam hash po N krokach; treść wariantów rozkładu stawia postacie na podłodze
+
 ### G-1007 Trasy 76 i 77 jadą czołowo po jednej linii na Ruskiej
 - Ważność: S3 · Zasięg: Ruska x 1000–1035, podzamcze-2-1; traffic-junction-drive ziarna 9 i 11 (zakleszczenia po 58 s), także na main
 - Opis: Pas trasy 76 po zmianie pasa (G-989) i pas trasy 77 leżą na jednej linii w przeciwnych kierunkach; auta spotykają się czołowo i stoją. Znalezione przy G-999 (28.11).

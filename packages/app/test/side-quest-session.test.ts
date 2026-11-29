@@ -3,8 +3,8 @@ import type * as Core from "@seki/core";
 import { type DomainState, type Vec3, createDomainState, hm, questStartFlag, stackCount } from "@seki/core";
 import { STORY_SOURCES } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
-import { type Entity, type Interactable, type ScheduleDef, ground } from "@seki/sim";
-import { createUiStore } from "@seki/ui";
+import { type Entity, type Interactable, OUT_OF_SIGHT, type ScheduleDef, ground } from "@seki/sim";
+import { createUiStore, patchUi } from "@seki/ui";
 import { GameSession } from "../src/game-session";
 import { buildJournal } from "../src/journal";
 import { describeObjective, shownEntryId } from "../src/objective";
@@ -96,7 +96,21 @@ const start = () => {
   steps(session, 2);
   const p = session.sim.player()!.position;
   const home = ground(p.x + 3, p.z);
-  const keeper: Entity = { id: session.sim.streamer.takeId(), key: "sq-keeper", position: home, prevPosition: home, yaw: 0, prevYaw: 0, pitch: 0, interactable: offer, schedule: { def: keeperPlan(home), own: offer, pose: null } };
+  // A bystander as the content's are (a body as the player's): the civilian AI walks her after her plan's pose.
+  const keeper: Entity = {
+    body: session.sim.player()!.body!,
+    id: session.sim.streamer.takeId(),
+    key: "sq-keeper",
+    position: home,
+    prevPosition: home,
+    yaw: 0,
+    prevYaw: 0,
+    pitch: 0,
+    velocity: { x: 0, y: 0, z: 0 },
+    civilian: { home },
+    interactable: offer,
+    schedule: { def: keeperPlan(home), own: offer, pose: null },
+  };
   session.sim.world.add(keeper);
   steps(session, 1);
   return { session, ui, keeper };
@@ -136,13 +150,52 @@ describe("a side quest in a session (ADR-0108)", () => {
       expect(sideEntry(ui)).toMatchObject({ kind: "side", status: "completed" });
       expect(objective(ui)).toBe(mainObjective);
 
-      // The outcome's plan: elsewhere, with the after-talk (a wait puts her where it says at once).
+      // The outcome's plan takes over out of the player's sight only (ADR-0108, stage 1): while
+      // she is in view the keeper stays where she stood, with the talk she had.
+      const home = keeper.schedule!.def.stops[0].path[0];
+      steps(session, 30);
+      expect(Math.hypot(keeper.position.x - home.x, keeper.position.z - home.z)).toBeLessThan(0.1);
+      expect(keeper.interactable?.dialogueId).toBe("sq_fixture_offer");
+      if (way === "Pay") {
+        // The player walks off out of sight: the next step puts the keeper at her new place.
+        teleport(session, home.x, home.z + OUT_OF_SIGHT + 5);
+        steps(session, 1);
+      } else {
+        // Or the player waits on the spot: the time passes in a cut, out of sight too.
+        session.sim.enqueue({ type: "wait", minutes: 1 });
+        steps(session, 1);
+      }
+      // In that one step, so not walked (1.2 m/s), and with no slide drawn from the old place.
+      expect(keeper.position.x - home.x).toBeCloseTo(dx, 6);
+      expect(keeper.prevPosition).toEqual(keeper.position);
       expect(keeper.interactable?.dialogueId).toBe("sq_fixture_after");
-      session.sim.enqueue({ type: "wait", minutes: 1 });
-      steps(session, 1);
-      expect(keeper.position.x - (keeper.schedule?.def.stops[0].path[0].x ?? 0)).toBeCloseTo(dx, 6);
       talkToKeeper(session, keeper);
       expect(allText(ui)).toContain("Settled.");
+    });
+  }
+
+  it("keeps the keeper where she stands, the outcome's flag up, while the player stays by her", () => {
+    const { session, keeper } = start();
+    const home = keeper.schedule!.def.stops[0].path[0];
+    session.sim.enqueue({ type: "set-flag", flag: "sq_paid" });
+    steps(session, 60);
+    expect(Math.hypot(keeper.position.x - home.x, keeper.position.z - home.z)).toBeLessThan(0.1);
+    expect(keeper.interactable?.dialogueId).toBe("sq_fixture_offer");
+  });
+});
+
+describe("a side quest's start on screen (ADR-0108, stage 1)", () => {
+  for (const [locale, title] of [["en", "New side job: "], ["pl", "Nowe zadanie poboczne: "]] as const) {
+    it(`has its own toast with the quest's name (${locale}), not the main thread's "quest updated"`, () => {
+      const { session, ui, keeper } = start();
+      patchUi(ui, { settings: { ...ui.getState().settings, locale } });
+      talkToKeeper(session, keeper);
+      finishDialogue(session, ui, "Take it");
+      steps(session, 1);
+      const toasts = ui.getState().toasts;
+      // The fixture's keys are in no catalog, so they show as they are.
+      expect(toasts.filter((t) => t.kind === "side-quest")).toEqual([expect.objectContaining({ title: `${title}${SIDE.title}`, text: "quest.sq_fixture.settle" })]);
+      expect(toasts.filter((t) => t.kind === "quest" && t.text === "quest.sq_fixture.settle")).toEqual([]);
     });
   }
 });

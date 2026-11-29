@@ -1,7 +1,7 @@
 import { useText } from "../i18n/use-t";
 import { useUi } from "../use-ui";
 
-const ICON: Record<string, string> = { quest: "◆", memory: "◎", money: "€$", reputation: "▲", system: "■", cyberware: "⌬" };
+const ICON: Record<string, string> = { quest: "◆", "side-quest": "◇", memory: "◎", money: "€$", reputation: "▲", system: "■", cyberware: "⌬" };
 
 export const Toasts = () => {
   const toasts = useUi((s) => s.toasts);

@@ -58,9 +58,12 @@ export const waitMinutes = (ctx: SimContext, cmd: Command<"wait">): void => {
   if (!(minutes >= 1)) return;
   const clock = advanceClock(ctx.state.domain.clock, minutes * SECONDS_PER_MINUTE);
   ctx.state.domain = { ...ctx.state.domain, clock };
-  // A cut, not a fast-forward: everyone on a daily plan is where it says at the new time.
+  // A cut, not a fast-forward: everyone on a daily plan is where it says at the new time, and a
+  // plan the flags changed takes over now, the time passing out of the player's sight (ADR-0108, stage 1).
   for (const e of inCreationOrder(ctx.world.with("schedule"))) {
-    if (!e.ai?.alerted) placeOnSchedule(e, planFor(e.schedule.def, ctx.state.domain.flags), clock);
+    if (e.ai?.alerted) continue;
+    e.schedule.plan = planFor(e.schedule.def, ctx.state.domain.flags);
+    placeOnSchedule(e, e.schedule.plan, clock);
   }
   ctx.bus.emit("TimeSkipped", { minutes, clock });
 };

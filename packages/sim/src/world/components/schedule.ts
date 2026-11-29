@@ -58,11 +58,15 @@ export interface SchedulePose {
 
 /**
  * A daily plan (see schedule.ts). Stateless like the rest of the AI: the pose is recomputed
- * from the clock every step, so nothing of it is saved.
+ * from the clock every step, so nothing of it is saved but the choice of the plan in force (`plan`).
  */
 export interface Scheduled {
   readonly def: ScheduleDef;
-  /** The plan in force by the flags (`def` or one of its variants), set with the pose; `def` until then. */
+  /**
+   * The plan in force (`def` or one of its variants), set with the pose; `def` until then. It
+   * follows the flags only out of the player's sight (ADR-0108, stage 1), so it may lag them.
+   * Saved with a plan that has variants (`EntitySnapshot.plan`, v54); a character woken with its chunk takes the flags' plan.
+   */
   plan?: ScheduleDef;
   /** The NPC's own interaction; a stop may replace it while it is current. */
   readonly own: Interactable | null;

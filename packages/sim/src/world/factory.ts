@@ -14,6 +14,7 @@ import { isEnforcer } from "./enforcer";
 import { bodySnapshotOf } from "./bodies";
 import { type EnemyScaling, enemyMaxHp, gradeEnemy } from "./enemy-grade";
 import { applyMotion, withMotion } from "./stance-snapshot";
+import { planIndexOf, restorePlan } from "./plan-swap";
 
 export const BODY = { radius: BODY_RADIUS, height: 1.8 } as const;
 
@@ -449,9 +450,12 @@ export const entitySnapshotOf = (e: Entity & { key: string }): EntitySnapshot =>
   // A quickhack still running (G-882): a rebooted camera stays blind through a save.
   const fx = e.hackFx;
   const hacked = fx && (fx.pinged > 0 || fx.blind > 0 || fx.crippled > 0) ? { ...body, hackFx: { pinged: fx.pinged, blind: fx.blind, crippled: fx.crippled } } : body;
+  // A daily plan waiting to change out of the player's sight (ADR-0108): it goes on waiting.
+  const plan = planIndexOf(e.schedule);
+  const kept = plan === undefined ? hacked : { ...hacked, plan };
   const ai = e.ai;
-  if (!ai?.lastKnown) return hacked;
-  return { ...hacked, lastKnown: { ...ai.lastKnown }, search: ai.search ?? 0, lost: ai.lost ?? 0 };
+  if (!ai?.lastKnown) return kept;
+  return { ...kept, lastKnown: { ...ai.lastKnown }, search: ai.search ?? 0, lost: ai.lost ?? 0 };
 };
 
 /** Puts saved state back onto a freshly built entity. */
@@ -468,6 +472,7 @@ export const applyEntitySnapshot = (e: Entity, s: EntitySnapshot): void => {
   }
   if (e.combatant) e.combatant.cooldown = s.cooldown;
   if (s.fought) e.fought = true;
+  restorePlan(e.schedule, s.plan);
   if (e.combatant && s.gun) {
     // No more than its own weapon holds: the weapon is the content's, not the save's.
     e.combatant.loaded = Math.min(s.gun.loaded, e.combatant.stats?.magazine ?? s.gun.loaded);

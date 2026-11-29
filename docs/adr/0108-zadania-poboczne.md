@@ -33,12 +33,37 @@ Różnice wobec wzorców:
 ## Etapy
 
 1. Etap 0 (ten ADR, jeden PR): punkty 1–5 z testami jednostkowymi w core, sim i narrative oraz testem sesji w `packages/app/test` na zadaniu-fixture (`side-quest-session.test.ts`). Gra nie ma jeszcze żadnego zadania pobocznego, więc test podaje fixture przez `vi.mock` listy `QUEST_DEFINITIONS`.
-2. „Wierni hologramu” (osobny PR): treść zadania, postacie, ink i skutki w mieście na tej technice.
+2. Etap 1 (osobny PR, sekcja „Etap 1” niżej): komunikat startu zadania pobocznego i zamiana planu postaci poza wzrokiem gracza, obie z decyzji użytkownika z 28.11 przed treścią „Wiernych hologramu”.
+3. „Wierni hologramu” (osobny PR): treść zadania, postacie, ink i skutki w mieście na tej technice.
+
+## Etap 1 (28.11)
+
+Decyzje użytkownika z 28.11 wieczorem (`docs/decyzje.md`): start zadania pobocznego ma osobny komunikat z nazwą zadania, a postać zmienia miejsce po fladze dopiero wtedy, gdy gracz jej nie widzi.
+
+1. **Komunikat „nowe zadanie poboczne”.** Prezenter zadań w app (`presenters/quests.ts`) rozpoznaje start zadania pobocznego po istniejącym zdarzeniu `QuestAdvanced`: zadanie `main: false` i pierwszy krok. Taki start daje toast nowego rodzaju `side-quest` (UI: otwarty romb `◇`, cyjanowa ramka, trzyma miejsce w serii jak toast zadania) z tytułem `quest.sideNew` („New side job: {title}” / „Nowe zadanie poboczne: {title}”) i celem pierwszego kroku. Kolejne kroki i wątek główny dalej mówią „Quest updated”. Kontrakty `core/src/{events,commands}` bez zmian.
+2. **Zamiana planu poza wzrokiem.** Plan wybrany przez flagi (`planFor`) wchodzi w życie dopiero wtedy, gdy postać jest poza wzrokiem gracza (`sim/src/world/plan-swap.ts`, `planInForce`). Do tego czasu postać zostaje przy planie, który miała (miejsce, rozmowa i czynność). Kryterium jest proste, deterministyczne i bez renderera: miejsce postaci i miejsce, które wyznacza nowy plan, są dalej niż `OUT_OF_SIGHT` = 75 m od gracza w poziomie (renderer nie rysuje postaci dalej niż 60 m, ADR-0040, a 15 m zapasu jest na kamerę za graczką). Gdy w świecie nie ma gracza (metro), warunek jest spełniony. W chwili zamiany postać od razu staje na nowym miejscu (`placeOnSchedule`, także `prevPosition`, więc renderer nie rysuje poślizgu), zamiast iść niesprawdzoną drogą od starego. Plan zmienia się też bez czekania na odległość przy:
+   - komendzie `wait`, bo to cięcie czasu: jak dotąd stawia na planie każdego poza zaalarmowanymi, także nieprzytomnych;
+   - przebudzeniu postaci z chunkiem (strumieniowanie), bo ono też jest cięciem: postać rodzi się na planie z flag, na którymkolwiek zasnęła.
+
+   Przy zamianie w zwykłym kroku (system rozkładu) postać zaalarmowana albo nieprzytomna zostaje przy starym planie, dopóki nie wróci do siebie.
+
+   Wczytanie gry odtwarza plan w mocy (zapis v54, pole `plan` w `EntitySnapshot`: -1 plan własny, inaczej indeks wariantu, tylko dla planów z wariantami). Postać wczytana obok gracza dalej stoi przy starym planie i zmienia go dopiero poza jego wzrokiem, a wczytana gra toczy się jak zapisana (test `sim/test/plan-in-force-save.test.ts`). Zapis sprzed v54 nie ma pola, więc postać bierze plan z flag, jak w etapie 0. Indeks wariantu, którego treść już nie ma, zostawia plan z flag.
+
+Wzorce:
+- **Out-of-sight swap / offscreen simulation**: zmiana stanu NPC poza kadrem. Bethesda w Radiant AI (Oblivion, Skyrim) przesuwa postacie z niewczytanych komórek zgrubnie, przeskokiem do miejsca ich pakietu, zamiast symulować ich drogę krok po kroku. Wiele gier z otwartym światem podmienia NPC i rekwizyty dopiero wtedy, gdy znikną z kadru albo z wczytanego obszaru.
+- **State** („Game Programming Patterns”, R. Nystrom, rozdział „State”): `Scheduled.plan` to bieżący stan postaci. Przejście do planu z flag ma strażnika („poza wzrokiem”) i akcję wejścia (postawienie na miejscu).
+
+Różnice wobec wzorców:
+- „Poza wzrokiem” to odległość, a nie frustum ani linia wzroku. Sim nie zna kamery i nie może zależeć od renderera, a próg za zasięgiem rysowania jest pewny w każdą stronę i przez ściany. Kosztem są postacie stojące za ścianą bliżej niż 75 m, które czekają, choć ich nie widać.
+- Stan oczekujący na zamianę jest zapisywany jako sam wybór planu (indeks), a nie cała maszyna stanów: pozycja, pora i flagi już są w zapisie, więc z nimi indeks wystarcza, żeby wczytana gra była tą samą. Wczytanie nie jest cięciem, bo autozapis po zakończeniu zadania (`QuestCompleted`) wypada zwykle przy postaci, która właśnie dała wynik.
+- Gdy nowe miejsce jest w zasięgu wzroku, a stare nie, postać czeka, aż gracz odejdzie od obu. Gracza, który idzie do niej, i tak prowadzi znacznik na minimapie za jej żywą pozycją (`minimap.ts`), czyli do starego miejsca.
+
+Przy okazji godziny sklepów Oyajiego i Fumiko (`oyajiStallOpen`, `yataiOpen`, `keeperServes`) liczą się z planu w mocy właściciela, a nie z planu bazowego. Gdy właściciel jest w świecie, to jego plan w mocy (`livePlanOf`), więc handel zgadza się z tym, gdzie stoi i co mówi. Gdy go nie ma, to plan z flag (`planFor`). Sklep jest otwarty, gdy bieżący stop tego planu nie zastępuje rozmowy właściciela, czyli jego sklepu. Dla planów bazowych wynik jest ten sam co z godzin `OYAJI_HOURS` i `YATAI_HOURS`.
 
 ## Skutki
 
-- Zapis bez zmian (`SAVE_SCHEMA_VERSION` ten sam): stan zadania pobocznego to wpis w istniejącym dzienniku `quests`, a jego start to flaga. Plan rozkładu nie jest zapisywany, liczy się z zegara i flag, jak dotąd.
-- Złoty hash determinizmu bez zmian: żadne zadanie ani rozkład gry nie używa jeszcze nowych pól.
-- Postać, której plan zmienia się po fladze, idzie do nowego miejsca piechotą od miejsca, w którym stoi (AI idzie za pozą). Ta droga nie jest sprawdzana tak jak ścieżki planu. Treść zadania powinna zmieniać plan, gdy postaci nie widać (po rozmowie, w nocy) albo dać wariantowi ścieżkę od starego miejsca.
+- Etap 0: zapis bez zmian (`SAVE_SCHEMA_VERSION` ten sam): stan zadania pobocznego to wpis w istniejącym dzienniku `quests`, a jego start to flaga. Etap 1 podbija zapis do v54 o plan w mocy (pole opcjonalne, migracja v53 → v54 zmienia tylko wersję).
+- Złoty hash determinizmu: etap 0 bez zmian, bo żadne zadanie ani rozkład gry nie używa jeszcze nowych pól. W etapie 1 zmienia się sama wersja zapisu (na podłodze testowej nie ma planu z wariantami): z wersją 53 przebieg daje skrót sprzed zmiany.
+- Etap 0: postać, której plan zmienia się po fladze, szła do nowego miejsca piechotą od miejsca, w którym stała (AI idzie za pozą), a ta droga nie była sprawdzana tak jak ścieżki planu. Od etapu 1 plan zmienia się tylko poza wzrokiem gracza i postać od razu staje na nowym miejscu, więc tej drogi nie ma. Rozmowa postaci po wyniku zadania (do zamiany zostaje stara) rozgałęzia się w ink przez `has_flag`.
 - Nagroda przedmiotami daje tylko przedmioty stackowalne. Broń i mody (egzemplarze z `uid`) wymagają deterministycznego nadania egzemplarza; dodamy to, gdy zadanie tego potrzebuje („Piosenka z piwnic”).
 - ink rozgałęzia rozmowę o zadaniu pobocznym przez `has_flag` (flaga startu i flagi wyników). Zmienna `quest_step` dalej opisuje tylko wątek główny.

@@ -52,7 +52,8 @@ export interface AbilityVm {
 
 export interface Toast {
   readonly id: number;
-  readonly kind: "quest" | "memory" | "money" | "reputation" | "system" | "cyberware" | "heat" | "radio";
+  /** `side-quest`: a side quest just taken (ADR-0108, stage 1), told apart from the main thread's steps. */
+  readonly kind: "quest" | "side-quest" | "memory" | "money" | "reputation" | "system" | "cyberware" | "heat" | "radio";
   /**
    * A catalog key with its parameters or a text as it is (ADR-0056); a key is translated when
    * shown, so a toast up during a language switch reads the new language (G-466).
