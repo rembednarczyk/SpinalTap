@@ -250,6 +250,10 @@ describe("map city batches (ADR-0044)", () => {
     faraHolo.set(true);
     city.flush();
     expect(signs()).toBe(lit);
+    // Kept: the vigil's candles burn before the chancel, by the lit hologram.
+    faraHolo.set(true, false, true);
+    city.flush();
+    expect(signs()).toBeGreaterThan(lit);
   });
 
   it("builds Krakowskie Przedmieście and Nabrzeże of the generated Lublin with near detail around Plac Litewski and far blocks beyond", () => {

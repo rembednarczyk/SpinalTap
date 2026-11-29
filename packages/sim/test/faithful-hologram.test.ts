@@ -9,6 +9,7 @@ import {
   OUT_OF_SIGHT,
   SCHEDULES,
   type ScheduleDef,
+  VIGIL_CANDLES,
   WORLD_CHUNKS,
   chunkAt,
   isPresent,
@@ -128,6 +129,17 @@ describe("Wierni hologramu: who comes and goes, and where from (ADR-0108)", () =
         const apart = (p.all ?? []).some((f) => (q.none ?? []).includes(f)) || (q.all ?? []).some((f) => (p.none ?? []).includes(f));
         expect(apart, `${a} ${JSON.stringify(p)} / ${b} ${JSON.stringify(q)}`).toBe(true);
       }
+  });
+
+  it("stands the vigil's candles on the floor, clear of the walls, of every walk and stand of the job's people and of the projector", () => {
+    expect(VIGIL_CANDLES.length).toBeGreaterThanOrEqual(16);
+    const people = [...PLANS.flatMap(([, def]) => walked(def)), ...FAITHFUL_ACTORS.map((a) => a.spawn.position), FARA_PROJECTOR];
+    for (const c of VIGIL_CANDLES) {
+      expect(Math.abs(groundY(c.x, c.z) - FARA_LEVEL), `${c.x},${c.z} on the floor`).toBeLessThan(0.05);
+      expect(wallAt(c), `${c.x},${c.z} off the walls`).toBeGreaterThan(0.15);
+      const near = Math.min(...people.map((p) => flat(c, p)));
+      expect(near, `${c.x},${c.z} off the people's ways`).toBeGreaterThan(0.5);
+    }
   });
 
   it("keeps Kurosawa on Zamkowa out of sight of the projector and of SAKE", () => {

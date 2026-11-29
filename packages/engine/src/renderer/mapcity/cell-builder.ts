@@ -13,6 +13,7 @@ import { findSpans, planFarCanyon, planNearCanyon } from "./canyon-plan";
 import { planCanyonSigns } from "./canyon-signs";
 import { type FaraLook, planFaraHolo } from "./fara-holo-signs";
 import { planKagamiAd } from "./fara-kagami-ad";
+import { planVigilCandles } from "./fara-vigil-candles";
 import { planFestoons, planNeonEdges } from "./festoon-signs";
 import { planBeacons } from "./beacon-signs";
 import { planGround } from "./cell-ground";
@@ -48,7 +49,7 @@ export interface CellBuilderDeps {
   readonly water: MapWaterMaterial;
   /** The building sites' board texts in the player's language (ADR-0087 stage 2), by catalog key. */
   readonly siteTexts: () => SiteTextMap;
-  /** What stands over the fara's foundations (ADR-0108): the church's hologram while it is on, Kagami's ad once the scan is sold. */
+  /** What stands over the fara's foundations (ADR-0108): the church's hologram while it is on, Kagami's ad once the scan is sold, the vigil's candles once it is kept. */
   readonly fara: () => FaraLook;
 }
 
@@ -101,6 +102,7 @@ export class CellBuilder {
     const fara = this.deps.fara();
     if (fara.lit) planFaraHolo(signs, cell.bounds);
     else if (fara.kagami) planKagamiAd(signs, cell.bounds);
+    if (fara.vigil) planVigilCandles(signs, cell.bounds);
     // And the markets' festoons (Plac Zamkowy's from its lamp posts, the night markets' across their aisles) and their canopies' neon strips (24.11).
     planFestoons(signs, cell.bounds);
     planNeonEdges(signs, cell.bounds);

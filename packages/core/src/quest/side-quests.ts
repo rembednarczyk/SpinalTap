@@ -106,3 +106,6 @@ export const faraHologramLit = (flags: Flags): boolean => !hasFlag(flags, FAITHF
 
 /** Kagami's ad stands on the square once the scan was sold to it. */
 export const faraKagamiAd = (flags: Flags): boolean => hasFlag(flags, FAITHFUL.sold);
+
+/** The vigil's candles burn before the chancel once the hologram is kept (the ending "kept", as the vigil's people). */
+export const faraVigil = (flags: Flags): boolean => hasFlag(flags, FAITHFUL.kept);

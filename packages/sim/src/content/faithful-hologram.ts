@@ -49,6 +49,23 @@ const VIGIL: readonly { readonly day: Vec3; readonly night: Vec3 }[] = [
   { day: ground(669.6, 40.0), night: ground(676.8, 44.0) },
 ];
 
+/**
+ * The vigil's candles (the ending "kept"): grave lanterns (znicze) on the floor before the chancel arch, in two banks
+ * either side of the axis so Setsuko's way east along it (z 42.4) stays clear, behind the vigil's people (x 677.2 at
+ * most) and inside the aisle's walls by the arch (z 39.5..44.6, the north bank shorter). Two rows each, a candle every
+ * 0.3 m, the back row offset half a step.
+ */
+export const VIGIL_CANDLES: readonly Vec3[] = [
+  [39.8, 41.4],
+  [43.4, 44.3],
+].flatMap(([from, to]) =>
+  [677.9, 678.25].flatMap((x, row) => {
+    const out: Vec3[] = [];
+    for (let z = from! + row * 0.15; z <= to! + 1e-9; z += 0.3) out.push(ground(x, Math.round(z * 100) / 100));
+    return out;
+  }),
+);
+
 /** The keys of the vigil's people. */
 export const VIGIL_KEYS: readonly string[] = VIGIL.map((_, i) => `faithful-${i + 1}`);
 
