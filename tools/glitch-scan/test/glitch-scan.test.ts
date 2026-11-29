@@ -60,6 +60,7 @@ import { planPropsInGame } from "./plan-prop-under-game";
 import { pavilionOnPaving, pavingInGame } from "./pavilion-checks";
 import { levelExitsInGame, undergroundLevelExits } from "./level-exit-checks";
 import { cutOnRoadInGame } from "./cut-on-road";
+import { contractApproaches, contractSpawnsInSight } from "./contract-world";
 import { signsInNeighbours } from "./sign-neighbours";
 import { lowCables } from "./cable-spans";
 import { type CoverageRegister, hitsPerCell, registerProblems } from "../src/map-coverage.ts";
@@ -2708,6 +2709,17 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
       .map((a) => a.ring),
     pointInRing,
   ),
+  /**
+   * The contract sites' fights (ADR-0110, G-1014, `contract-world.ts`), measured in the simulation's
+   * world. Rule 1: a crew's character (a post, a bodyguard, the twin, the lookout, the ambush) the
+   * player sees from her eyes by the job's giver, or within 25 m of the giver and less than a storey
+   * (3 m) above or below.
+   */
+  "contract-spawn-in-sight": () => contractSpawnsInSight(),
+  /** Rule 4: a guarded site (a mark, a crate, the data) with no way in from 25 m off or a stair to its goal over cells no guard sees crouched. */
+  "contract-no-quiet-way": () => contractApproaches().quiet,
+  /** Rule 4: a guarded site with no front: a cell 15-30 m off, walked to the goal, the crew in sight standing and cover crouched. */
+  "contract-no-loud-front": () => contractApproaches().loud,
 };
 
 /** A building's own tags in the map data, by the game's id (`w…`, `r…`, a split's `/n` dropped). */

@@ -1,0 +1,5 @@
+# contract-no-loud-front: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+? hebi_stash
+? koi_back
+? south_gate
+? tessen_office
