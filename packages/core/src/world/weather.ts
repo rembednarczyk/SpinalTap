@@ -90,6 +90,12 @@ const wetnessAt = (seed: number, hours: number): number => {
   return wet;
 };
 
+/**
+ * The share of the full rain (the look and the sound the city had before ADR-0112, when it
+ * always rained) for how hard it falls (`Weather.rain`): drizzle as fine drops, a storm as all of it.
+ */
+export const rainShare = (rain: number): number => (rain > 0 ? 0.15 + 0.85 * Math.min(1, rain) : 0);
+
 /** The sky over the city at `clock` for the run's `seed` (ADR-0112). */
 export const weatherAt = (seed: number, clock: GameClock): Weather => {
   const hours = clock.seconds / SECONDS_PER_HOUR;

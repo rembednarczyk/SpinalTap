@@ -1,6 +1,7 @@
 import { Matrix } from "../babylon";
 import { FootfallCount } from "./footfalls";
-import type { ActivityId, AppearanceDescriptor, CameraMode, DespawnReason, EffectDescriptor, EntityId, PrepareStage, RenderPort, Transform, Vec3, ViewDescriptor } from "@seki/core";
+import type { ActivityId, AppearanceDescriptor, CameraMode, DespawnReason, EffectDescriptor, EntityId, PrepareStage, RenderPort, Transform, Vec3, ViewDescriptor, Weather } from "@seki/core";
+import { rainShare } from "@seki/core";
 import type { ChunkDef } from "@seki/sim";
 import { WORLD_CHUNKS } from "@seki/sim";
 import { type CameraOccluder, CameraRig } from "../camera/camera-rig";
@@ -385,6 +386,11 @@ export class BabylonRenderer implements RenderPort {
       this.fx.setBloom(options.effects.bloom);
     }
     if (options.resolution !== undefined) this.stage.setRenderResolution(options.resolution);
+  }
+
+  /** The sky over the city (ADR-0112): the rain in front of the camera falls as hard as it does there. */
+  setWeather(weather: Weather): void {
+    this.fx.setRain(rainShare(weather.rain));
   }
 
   /**

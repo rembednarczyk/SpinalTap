@@ -18,6 +18,8 @@ interface Ambience {
   readonly steamPan: StereoPannerNode | null;
   /** Level of the synthesized rain (hiss and wash), lowered once the recorded loop runs. */
   readonly rainSynth: GainNode;
+  /** Both rains, the synthesized and the recorded, as hard as it falls (ADR-0112). */
+  readonly rain: GainNode;
   /** The recorded rain loop, once its buffer is decoded. */
   rainLoop: AudioBufferSourceNode | null;
 }
@@ -132,6 +134,8 @@ export class AmbientScape {
   private lastMix: { hum: EmitterMix; steam: EmitterMix } = { hum: { gain: 0, pan: 0 }, steam: { gain: 0, pan: 0 } };
   /** How loud the whole street plays, 1 in the open (lower under W-3's roof, ADR-0082 stage 4). */
   private street = 1;
+  /** How hard it rains, a share of the full rain (ADR-0112, `rainShare`): 1 before any weather is set. */
+  private rainLevel = 1;
 
   constructor(
     private readonly voices: SynthVoices,
@@ -166,6 +170,19 @@ export class AmbientScape {
     this.nextCar = now + 3;
   }
 
+  /** The rain as hard as it falls (ADR-0112): its loops eased over a couple of seconds, its single drops thinned out; applied only on a change. */
+  setRain(level: number, now: number): void {
+    const k = Math.min(1, Math.max(0, level));
+    if (Math.abs(k - this.rainLevel) < 0.005) return;
+    this.rainLevel = k;
+    this.ambience?.rain.gain.setTargetAtTime(k, now, 2);
+  }
+
+  /** How hard the street's rain plays, 0..1 (debug, tests). */
+  get rainShare(): number {
+    return this.rainLevel;
+  }
+
   /** Lowers the whole street (rain, traffic, hum, steam) under a roof; eased, applied only on a change. */
   setStreetLevel(level: number, now: number): void {
     const k = Math.min(1, Math.max(0, level));
@@ -197,12 +214,15 @@ export class AmbientScape {
     out.gain.setTargetAtTime(this.street, ctx.currentTime, 0.8);
     out.connect(g.buses.ambience);
     const k = nodeKit(g, sources);
-    const rainSynth = buildRain(k, out);
+    const rain = ctx.createGain();
+    rain.gain.value = this.rainLevel;
+    rain.connect(out);
+    const rainSynth = buildRain(k, rain);
     buildTraffic(k, out);
     const { hum, humPan } = buildHum(k, out);
     const { steam, steamPan } = buildSteam(k, out);
     for (const s of sources) s.start();
-    const a: Ambience = { sources, out, hum, humPan, steam, steamPan, rainSynth, rainLoop: null };
+    const a: Ambience = { sources, out, hum, humPan, steam, steamPan, rainSynth, rain, rainLoop: null };
     this.startRecordedRain(g, a, ctx.currentTime);
     return a;
   }
@@ -220,7 +240,7 @@ export class AmbientScape {
     const level = ctx.createGain();
     level.gain.value = 0;
     level.gain.setTargetAtTime(spec.gain ?? 1, now, 1.2);
-    src.connect(level).connect(a.out);
+    src.connect(level).connect(a.rain);
     // Start inside the loop so a restart never begins on the same drop.
     src.start(now, this.rnd() * buffer.duration * 0.9);
     a.sources.push(src);
@@ -231,6 +251,8 @@ export class AmbientScape {
   private schedule(g: Graph, now: number): void {
     const dest = g.buses.ambience;
     if (this.nextDrop < now - 0.1) this.nextDrop = now;
+    // No drops when it is dry; fewer and softer ones in a drizzle.
+    if (this.rainLevel <= 0) this.nextDrop = now + LOOKAHEAD;
     while (this.nextDrop < now + LOOKAHEAD) {
       // Single drops on puddles, awnings and metal: short pitched blips scattered in stereo.
       const metal = this.rnd() < 0.18;
@@ -242,7 +264,7 @@ export class AmbientScape {
         dest,
         PRIORITY.ambience,
       );
-      this.nextDrop += 0.04 + -Math.log(1 - this.rnd()) * 0.12;
+      this.nextDrop += (0.04 + -Math.log(1 - this.rnd()) * 0.12) / this.rainLevel;
     }
     if (now >= this.nextCar) {
       // A car hissing past on wet asphalt, somewhere beyond the block.
