@@ -636,6 +636,9 @@ export const KRAKOWSKIE_CHUNKS: readonly LublinChunkData[] = [
     ],
     squares: [
       {"name":"Plac Józefa Czechowicza","x":15.7,"z":-88.8},
+      {"name":"Plac Lecha Kaczyńskiego","x":-179.7,"z":-196.6},
+      {"name":"Skwer Dzieci z Pahiatua","x":-175.4,"z":-157},
+      {"name":"Skwer Ignacego Kędzierskiego","x":-68.6,"z":-190.7},
     ],
   },
   {
@@ -1400,6 +1403,7 @@ export const KRAKOWSKIE_CHUNKS: readonly LublinChunkData[] = [
       {"surface":"footway","outline":[166.3,-194.5,153,-123.1,147.4,-81.2,148.2,-69,149,-60.2,148.7,-59.3,147.9,-58.9,139,-59,139,-61.5,146.4,-61.4,145.7,-68.8,144.9,-81.2,150.5,-123.6,163.8,-194.9]},
     ],
     squares: [
+      {"name":"Plac Jana Kochanowskiego","x":134.9,"z":-254.6},
       {"name":"Skwer im. Tadeusza Witkowskiego","x":125.6,"z":-63.2},
     ],
   },
@@ -2338,6 +2342,7 @@ export const KRAKOWSKIE_CHUNKS: readonly LublinChunkData[] = [
     ],
     squares: [
       {"name":"Plac Władysława Łokietka","x":439.5,"z":-105.6},
+      {"name":"Skwer adw. Stanisława Kalinowskiego","x":359.8,"z":-179.8},
     ],
   },
   {
@@ -3641,6 +3646,9 @@ export const KRAKOWSKIE_CHUNKS: readonly LublinChunkData[] = [
       {"surface":"footway","outline":[96,-20,102.4,26,106.1,48.4,112.5,88.2,110,88.6,105.4,59.4,99.9,26.4,93.5,-20]},
       {"surface":"footway","outline":[175.5,40.5,137.4,45.3,119.4,47.9,105.4,49.8,100.2,53.2,98.8,51.1,104.2,47.5,104.8,47.3,111.447,46.457,113.3,48.7,116.806,45.778,119,45.5,137.1,42.8,175.2,38.1]},
     ],
+    squares: [
+      {"name":"Plac Mieczysława Alberta Krąpca","x":158.4,"z":62.4},
+    ],
   },
   {
     id: "krakowskie-2-1",
@@ -4135,7 +4143,7 @@ export const KRAKOWSKIE_CHUNKS: readonly LublinChunkData[] = [
       {"id":"w1382568876","x":337.9,"z":-15.8,"y":-1.9,"outline":[9.2,-3.8,-0.6,0.3,2.2,7.7,-2.7,9.3,-7.3,-2.2,7.7,-7.7],"parts":[[7.7,-7.7,9.2,-3.8,-0.6,0.3,-7.3,-2.2],[-0.6,0.3,2.2,7.7,-2.7,9.3,-7.3,-2.2]],"soffit":3.7,"height":4,"plinth":0.7,"look":2405969618,"posts":[8.7,-4,4.2,-2.1,-1.1,0.1,0.5,4.1,1.8,7.5,-2.5,8.9,-3.9,5.3,-5.4,1.5,-6.8,-2,-2.2,-3.7,2.8,-5.5,7.5,-7.2]},
     ],
     squares: [
-      {"name":"Plac Ofiar Getta","x":439.3,"z":91.9},
+      {"name":"Plac Ofiar Getta","x":438.6,"z":90.8},
     ],
   },
 ];

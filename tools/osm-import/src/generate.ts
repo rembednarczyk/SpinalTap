@@ -485,7 +485,7 @@ const generateMap = (
   const steep = steepWays(laidLines.map((l) => l.piece), gridsHeight(terrains));
   // The named squares once for the map (G-084): a chunk takes those whose names stand in it.
   // Its name off the buildings standing in it (the Rynek's Trybunał); a fenced hole is still the square's (Plac Ofiar Getta).
-  const squares = namedSquares(areas, (a) => (a.holes > 0 && a.id.startsWith("r") ? relationInners(data, a.osmId, (w) => w.tags?.building !== undefined) : []));
+  const squares = namedSquares(areas, (a) => (a.holes > 0 && a.id.startsWith("r") ? relationInners(data, a.osmId, (w) => w.tags?.building !== undefined) : []), DISTRICTS.map((d) => d.rect));
   const results = chunks.map((c, i) => withSquares(withCanopies(generateChunk(c, src, terrains[i]!, placed, bands, lines, pois, markings, passages, parts, alone, towered, venues, kerb, barriers, heights, streets, steep, fill), areas, c.rect, src, terrains[i]!, LUBLIN_ANCHOR.altitude), chunkSquares(squares, c.rect)));
   return { chunks: results.map((r) => r.chunk), stats: results.map((r) => r.stats), venues: venueStatsOf(mapped, results.reduce((n, r) => n + r.stats.venues, 0)), widths };
 };
