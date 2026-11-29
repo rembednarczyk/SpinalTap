@@ -29,6 +29,8 @@ export const FAITHFUL = {
   kept: "faithful_kept",
   forged: "faithful_forged",
   bribed: "faithful_bribed",
+  /** Setsuko gave Seki the collection's envelope (with the plan to keep the hologram): the bribe needs it (G-1010). */
+  envelope: "faithful_envelope",
   /** Ending: the scan went to Kagami, the hologram is dark for good. */
   sold: "faithful_sold",
   /** Ending: the projector went to Tessen, the sexton is gone. */

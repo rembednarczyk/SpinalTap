@@ -190,6 +190,11 @@ describe("Wierni hologramu across a save (ADR-0108)", () => {
     steps(again.session, 1);
     expect(again.session.sim.domain.quests[SQ_FAITHFUL_HOLOGRAM]).toEqual({ status: "active", stepIndex: 3 });
     expect(again.session.sim.domain.flags).toContain(questStartFlag(SQ_FAITHFUL_HOLOGRAM));
+    // The envelope comes from Setsuko once the plan is to keep it (G-1010): only then can Hideo take it.
+    goTo(again.session, FAITHFUL_SPOTS.setsukoNight);
+    open(again.session, "setsuko");
+    say(again.session, again.ui);
+    expect(again.session.sim.domain.flags).toContain(FAITHFUL.envelope);
     goTo(again.session, KANAL_SPOTS.hideoSake);
     open(again.session, "hideo");
     say(again.session, again.ui, "W sprawie pozwolenia dla fary.", "Daj mu kopertę z tacy.", "Trzymaj się.");

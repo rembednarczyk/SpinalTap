@@ -2362,20 +2362,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Sonda 29.11 (orkiestrator): z wpisami T-381 i T-384 zmienia się m.in. trawa Nabrzeża ok. 1,5 km dalej, np. ring przy (2390; 380): zostaje wierzchołek (2389,8; 353,5), 0,056 m od prostej krawędzi, który bez wpisów usuwa simplifyRing (tolerancja 0,3, removeCollinear 0,02). Kanoniczny start pierścienia przed Douglas–Peuckerem (próba, niescalona) tego nie zmienia: ta sama różnica 36 linii w nabrzeze.generated.ts. Do sprawdzenia: czy ten ring z wpisami idzie przez simplifyRing (holed? powrót do oryginału przez selfIntersects?) i czy jego wejście (difference z sumą pasm ulic dzielnicy) ma z wpisami inne wierzchołki.
 - Druga sonda 29.11: log w simplifyRing dla pierścieni z wierzchołkiem przy (2389,8; 353,5) nie złapał żadnego wywołania ani na main, ani z wpisami. Ten pierścień nie przechodzi przez simplifyRing (np. droga holed albo inny etap), więc dodatkowy wierzchołek przychodzi z wejścia: operacji clippera na pasmach albo trawie dzielnicy. Następny krok: zrzut pasma trawy przed chunkGround w obu wariantach.
 
-### G-1009 Cel kroku oferty Kagami wskazuje Kurosawę na dziedzińcu, gdzie oferty nie ma
-- Ważność: S4 · Zasięg: zadanie poboczne sq_faithful_hologram po zakończeniu aktu kagami, kroki chapel i core_choice, do końca aktu III
-- Opis: Weryfikator #1118: po zakończeniu kagami cel kroku 2 (side-quests.ts:62, .castle) prowadzi do Kurosawy na dziedzińcu, ale jego rozmowa kończy się zdaniem o archiwistce (m3-zrodlo.ink:85) przed gałęzią oferty, więc faithful_offer nie da się wtedy dostać; zadanie się nie blokuje, cel wprowadza w błąd.
-- Status: zgłoszone (29.11, weryfikator #1118)
-- Pakiet właściciela: packages/core (quest), packages/narrative (m3-zrodlo.ink)
-- Test przyjęcia: po zakończeniu kagami w krokach chapel i core_choice cel kroku 2 nie wskazuje Kurosawy albo jego rozmowa daje ofertę
-
-### G-1010 Hideo daje łapówkę z koperty tacy, której gracz nie odebrał
-- Ważność: S4 · Zasięg: zadanie poboczne sq_faithful_hologram, zakończenie chronić, sq-hologram.ink:174
-- Opis: Weryfikator #1118: opcja collection envelope u Hideo jest dostępna także graczowi, który po wyborze planu nie odebrał koperty od Setsuko; niespójność fabuły.
-- Status: zgłoszone (29.11, weryfikator #1118)
-- Pakiet właściciela: packages/narrative (sq-hologram.ink)
-- Test przyjęcia: opcja koperty u Hideo tylko z flagą odebranej koperty
-
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
