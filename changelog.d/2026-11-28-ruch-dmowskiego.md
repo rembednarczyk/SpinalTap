@@ -1,0 +1,1 @@
+Auto na zbiegu pasów nie ustępuje autu, które stoi za nim w kolejce i zdąży się zatrzymać: koniec zakleszczenia dwóch aut przy Ruskiej i Lwowskiej, widocznego z szerokościami kuratora Ronda Dmowskiego i ul. Podzamcze (G-999).
