@@ -4,7 +4,7 @@ Status: Przyjęty (29.11, decyzje użytkownika z 29.11 wieczorem). Rozszerza ADR
 
 ## Kontekst
 
-Prośba użytkownika z 29.11: „urozmaicić budynek Centrum Kultury w Lublinie: przed nim zawsze dzieje się coś ciekawego i jest artystycznie”. W prawdziwym Lublinie Centrum Kultury (Peowiaków 12, dawny klasztor i szkoła, OSM r1071050) i jego okolica są sceną Carnavalu Sztukmistrzów (nowy cyrk, linoskoczkowie), Nocy Kultury i festiwali muzycznych.
+Prośba użytkownika z 29.11: „urozmaicić budynek Centrum Kultury w Lublinie: przed nim zawsze dzieje się coś ciekawego i jest artystycznie”. W prawdziwym Lublinie Centrum Kultury (Peowiaków 12, późnobarokowy klasztor wizytek, OSM r1071050) i jego okolica są sceną Carnavalu Sztukmistrzów (nowy cyrk, linoskoczkowie), Nocy Kultury i festiwali muzycznych.
 
 Stan gry (main 29.11): bryła z OSM, nawierzchnia dorobiona wokół (T-243, `tools/osm-import/src/corrections-ck.ts`), pomnik Matki Sybiraczki przed zachodnim skrzydłem, obok Plac Lecha Kaczyńskiego i biblioteka. Brak karty lokacji, detalu i życia. Słownik czynności (`ActivityId`, `core/world/wave2.ts`) nie ma nic artystycznego, a miejsca aktywności z ADR-0040 są tylko w pięciu chunkach fikcyjnych dzielnic.
 
