@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-361 Latarnia na wschodnim końcu mostu północnego Mełgiewskiej stoi 0,66 m pod pomostem
+- Status: naprawione (29.11, #383 scalony); wcześniej: zgłoszone (5.11, naprawiacz G-349)
+- Ważność: S4 · Zasięg: `lamp-road` (2445,6; 246,4), −25,89 przy pomoście −25,23; blokuje przejście ok. 6 m od osi · Koszt: mały
+- Pakiet właściciela: tools/osm-import (rozstawienie latarni przy pomostach)
+- 29.11: sonda: latarnia stoi dziś na pomoście (2446,8; 243,4), stopa −25,23 = pomost; przeniesiona przez regułę latarni linii planu nad przęsłem w G-503 (#383, 7.11: 3 lamp-road Mełgiewskiej na pomoście). Kontrola skanu lamp-beside-deck pilnuje tego z bazą bez tego miejsca.
+
 ### G-258 Ławki na chodniku stoją ok. 16 cm w nawierzchni
 - Status: naprawione (29.11, #1146 scalony); wcześniej: w PR (29.11, gałąź fix/g258-prop-sunk): przyczyna usunięta wcześniej (street-props.ts stawia rekwizyty na groundY z SURFACE_LIFT, najpóźniej #583 z 15.11); sonda 29.11: 0 z 339 ławek i 0 z ok. 10 000 rekwizytów ponad 5 cm pod nawierzchnią; nowa kontrola skanu prop-sunk, baza 0; wcześniej: zgłoszone (2.11, autor ADR-0058 etap 8, PR #228)
 - Ważność: S4 (siedzisko 0,29 m nad chodnikiem zamiast ok. 0,45 m; nogi ławki znikają w płycie) · Zasięg: ławki rekwizytów na chodnikach (liczba do ustalenia sondą, tabela `props.generated.ts`) · Koszt: mały
