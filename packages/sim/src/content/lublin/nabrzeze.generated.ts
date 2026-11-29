@@ -1486,6 +1486,9 @@ export const NABRZEZE_CHUNKS: readonly LublinChunkData[] = [
     barriers: [
       {"id":"w231372397","kind":"fence","height":1.6,"line":[2300,445.5,2304.2,437.4,2308.5,436.1,2323.8,439.2,2361.2,445.5,2373.7,466.7,2374.4,480]},
     ],
+    squares: [
+      {"name":"Słomiany Rynek","x":2326.5,"z":375.4},
+    ],
   },
   {
     id: "nabrzeze-1-1",

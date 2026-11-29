@@ -25,6 +25,10 @@ const SQUARES = [
   { name: "Skwer Jurka Bitschana", x: 788, z: 271 },
   { name: "Skwer Pod Akacją", x: 699, z: 68 },
   { name: "Skwer Tarasa Szewczenki", x: 1053, z: 511 },
+  // A park with its middle off the map, named on its part in it (the curator's review of T-388).
+  { name: "Błonia pod Zamkiem", x: 995, z: 199 },
+  { name: "Plac Lecha Kaczyńskiego", x: -180, z: -197 },
+  { name: "Skwer Dzieci z Pahiatua", x: -175, z: -157 },
 ] as const;
 
 describe("the squares' names on the city map (G-084)", () => {

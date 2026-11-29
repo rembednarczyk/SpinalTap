@@ -62,18 +62,53 @@ export const labelPoint = (ring: readonly Pt[], holes: readonly (readonly Pt[])[
 const round = (v: number): number => Math.round(v * 10) / 10;
 
 /** Every named square of the map once, by name: the biggest outline of that name, its label point. */
-export const namedSquares = (areas: readonly Area[], holesOf: (a: Area) => readonly (readonly Pt[])[] = () => []): SquareOut[] => {
-  const biggest = new Map<string, Area>();
+/** The ring clipped to a rectangle (Sutherland–Hodgman: a rectangle is convex, one pass per edge). */
+export const clipToRect = (ring: readonly Pt[], r: Rect): Pt[] => {
+  const edges: readonly [(p: Pt) => boolean, (a: Pt, b: Pt) => Pt][] = [
+    [(p) => p.x >= r.minX, (a, b) => ({ x: r.minX, z: a.z + ((b.z - a.z) * (r.minX - a.x)) / (b.x - a.x) })],
+    [(p) => p.x <= r.maxX, (a, b) => ({ x: r.maxX, z: a.z + ((b.z - a.z) * (r.maxX - a.x)) / (b.x - a.x) })],
+    [(p) => p.z >= r.minZ, (a, b) => ({ x: a.x + ((b.x - a.x) * (r.minZ - a.z)) / (b.z - a.z), z: r.minZ })],
+    [(p) => p.z <= r.maxZ, (a, b) => ({ x: a.x + ((b.x - a.x) * (r.maxZ - a.z)) / (b.z - a.z), z: r.maxZ })],
+  ];
+  let out: Pt[] = [...ring];
+  for (const [inside, cut] of edges) {
+    const src = out;
+    out = [];
+    src.forEach((b, i) => {
+      const a = src[(i + src.length - 1) % src.length]!;
+      if (inside(b)) {
+        if (!inside(a)) out.push(cut(a, b));
+        out.push(b);
+      } else if (inside(a)) out.push(cut(a, b));
+    });
+    if (out.length === 0) break;
+  }
+  return out;
+};
+
+/**
+ * Every named square of the map once, by name: the biggest piece of an outline of that name inside
+ * the map's rectangles (`rects`; the whole outline without them), its label point on that piece. A
+ * park reaching into the map with its middle outside it (Błonia pod Zamkiem: the curator's review of
+ * T-388) is named on its part in the map.
+ */
+export const namedSquares = (areas: readonly Area[], holesOf: (a: Area) => readonly (readonly Pt[])[] = () => [], rects?: readonly Rect[]): SquareOut[] => {
+  const biggest = new Map<string, { a: Area; ring: readonly Pt[]; area: number }>();
   for (const a of areas) {
     if (!isNamedSquare(a.tags)) continue;
     const name = a.tags.name!;
-    const was = biggest.get(name);
-    if (!was || Math.abs(signedArea(a.ring)) > Math.abs(signedArea(was.ring))) biggest.set(name, a);
+    // Whole when it lies in the map (across two districts too), else its pieces in the districts' rectangles.
+    const inMap = !rects || a.ring.every((p) => rects.some((r) => p.x >= r.minX && p.x <= r.maxX && p.z >= r.minZ && p.z <= r.maxZ));
+    for (const ring of inMap ? [a.ring] : rects.map((r) => clipToRect(a.ring, r)).filter((c) => c.length >= 3)) {
+      const area = Math.abs(signedArea(ring));
+      const was = biggest.get(name);
+      if (area > 1 && (!was || area > was.area)) biggest.set(name, { a, ring, area });
+    }
   }
   return [...biggest.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([name, a]) => {
-      const p = labelPoint(a.ring, holesOf(a));
+    .map(([name, { a, ring }]) => {
+      const p = labelPoint(ring, holesOf(a));
       const alt = a.tags.alt_name;
       return { name, x: round(p.x), z: round(p.z), ...(alt ? { alt } : {}) };
     });
