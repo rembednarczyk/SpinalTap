@@ -1,0 +1,1 @@
+Start zadania pobocznego ma własny komunikat z nazwą zadania („Nowe zadanie poboczne”), a postać po wyniku zadania zmienia miejsce dopiero poza wzrokiem gracza; gracz zobaczy to z pierwszym zadaniem pobocznym (ADR-0108 etap 1).

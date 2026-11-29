@@ -160,6 +160,7 @@ export const enWorld = {
   "progress.levelUpPoints": "An attribute point and a perk point to spend",
   // Quest and contract toasts.
   "quest.updated": "Quest updated",
+  "quest.sideNew": "New side job: {title}",
   "quest.completed": "Job done",
   "quest.contractNew": "New contract: {kind}",
   "quest.pay": "Pay: {reward} €$",

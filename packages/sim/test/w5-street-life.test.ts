@@ -178,10 +178,10 @@ describe("daily plans on the street (ADR-0026)", () => {
 
 describe("Fumiko's ramen stall (ADR-0026)", () => {
   it("is open from the afternoon to the small hours", () => {
-    expect(yataiOpen({ seconds: YATAI_HOURS.open * 60 })).toBe(true);
-    expect(yataiOpen({ seconds: 2 * 3600 })).toBe(true);
-    expect(yataiOpen({ seconds: YATAI_HOURS.close * 60 })).toBe(false);
-    expect(yataiOpen({ seconds: 12 * 3600 })).toBe(false);
+    expect(yataiOpen({ seconds: YATAI_HOURS.open * 60 }, [])).toBe(true);
+    expect(yataiOpen({ seconds: 2 * 3600 }, [])).toBe(true);
+    expect(yataiOpen({ seconds: YATAI_HOURS.close * 60 }, [])).toBe(false);
+    expect(yataiOpen({ seconds: 12 * 3600 }, [])).toBe(false);
   });
 
   it("opens its counter at night, sells ramen that heals from the bag", () => {

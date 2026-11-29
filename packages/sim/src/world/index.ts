@@ -5,6 +5,7 @@ export * from "./ordering";
 export * from "./streaming";
 export * from "./hitboxes";
 export * from "./schedule";
+export { OUT_OF_SIGHT, outOfSight } from "./plan-swap";
 export * from "./knockback";
 export { DEFLECT_COST, DEFLECT_THRESHOLD, deflects } from "./deflect";
 export * from "./activity";

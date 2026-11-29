@@ -67,7 +67,9 @@ describe("determinism on the test floor", () => {
     // The run of 21.11 (user's notes: too fast from the start): the base move 3.5 m/s (4.2 before) and
     // the sprint 1.7 times it (1.65), a rule of the simulation; the floor's start 2.7 m nearer the Hebi
     // and the baton's approach 36 steps (30), so the same fight is played.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"21746311"`);
+    // v54 (ADR-0108 stage 1, the daily plan in force; no plan with variants on the floor) changes only
+    // the version: with SAVE_SCHEMA_VERSION at 53 the run hashes to 21746311, the golden of before.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"f9fc92ae"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {
