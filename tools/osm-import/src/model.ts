@@ -222,4 +222,13 @@ export interface ChunkOut {
    * step 3), the big ones the crowd's loops are drawn round (`walkAreas`), when it has any.
    */
   readonly walkAreas?: readonly WalkAreaOut[];
+  /** The named squares whose names stand in it (G-084), when it has any. */
+  readonly squares?: readonly SquareOut[];
+}
+
+/** A named square (G-084): its name and the point inside it the map hangs the name on. */
+export interface SquareOut {
+  readonly name: string;
+  readonly x: number;
+  readonly z: number;
 }
