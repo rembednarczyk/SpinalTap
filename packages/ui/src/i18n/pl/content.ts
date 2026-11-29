@@ -183,7 +183,7 @@ export const plContent = {
   "brief.modifier.night_only": "Robota tylko po zmroku, za dnia cel siedzi w środku.",
   "brief.modifier.time_limit": "Klient liczy czas, więc nie zwlekaj.",
   "brief.modifier.bodyguards": "Cel chodzi z obstawą.",
-  "brief.modifier.ambush": "Coś mi tu pachnie zasadzką, miej oczy dookoła głowy.",
+  "brief.modifier.ambush": "Coś mi tu pachnie zasadzką: ktoś będzie na ciebie czekał w drodze powrotnej. Przemknij się obok albo się przebij.",
   "brief.modifier.twin": "Mówią, że jest ich dwóch i wyglądają tak samo.",
   "brief.security.light": "Ochrona jest cienka.",
   "brief.security.lockdown": "Teren zamknięty na głucho, ochrona w pełnej gotowości.",

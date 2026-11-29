@@ -10,6 +10,8 @@ import {
   VARIATION_PAY_MIN,
   applyVariation,
   contractFailureNote,
+  contractObjective,
+  endsInAmbush,
   rollContractVariation,
   variationDifficulty,
   variationPayFactor,
@@ -90,5 +92,15 @@ describe("contract variations (ADR-0034)", () => {
   it("tells a missed deadline of a job from a late package", () => {
     expect(contractFailureNote("timeout")).toBe("contract.failure.timeout");
     expect(contractFailureNote("timeout", "eliminate")).toBe("contract.failure.deadline");
+  });
+
+  it("says once the job is done that someone waits by the way back, after an ambush or a setup (ADR-0110 §3)", () => {
+    const done = (variation?: ContractVariation): Contract => ({ id: "c4", kind: "retrieve", siteId: "hebi_stash", targets: 4, reward: 500, status: "cleared", ...(variation ? { variation } : {}) });
+    const ambush = done({ modifiers: ["ambush"], security: "standard" });
+    const setup = done({ modifiers: [], security: "light", twist: "setup" });
+    expect([ambush, setup, done(), done({ modifiers: ["bodyguards"], security: "standard", twist: "wrong_target" })].map(endsInAmbush)).toEqual([true, true, false, false]);
+    expect(contractObjective(ambush).key).toBe("contract.objective.clearedAmbush");
+    expect(contractObjective(setup).key).toBe("contract.objective.clearedAmbush");
+    expect(contractObjective(done()).key).toBe("contract.objective.cleared");
   });
 });

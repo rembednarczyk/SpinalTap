@@ -270,6 +270,7 @@ export const enDomain = {
   "contract.objective.sabotageFuse": "Get out of the hall before the charges go off ({time})",
   "contract.objective.sabotageEscape": "Get away from W-3: out through a gate or into the metro",
   "contract.objective.cleared": "{note}. Go back to {giver} for your pay",
+  "contract.objective.clearedAmbush": "{note}. Someone is waiting on the way back: slip past them or break through, then go back to {giver} for your pay",
   "contract.cleared.eliminate": "Targets down",
   "contract.cleared.delivery": "Package delivered",
   "contract.cleared.retrieve": "Crate taken",

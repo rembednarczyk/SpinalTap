@@ -102,6 +102,25 @@ describe("contract toasts, the HUD objective and the journal", () => {
     expect(entry("pl")?.title).toBe("Kontrakt 2 · Hana");
   });
 
+  it("say someone waits by the way back once a job with an ambush or a setup is done, not who (ADR-0110 §3)", () => {
+    const done = (variation: Contract["variation"]): Contract => ({ ...job, status: "cleared", ...(variation ? { variation } : {}) });
+    const ambush = done({ modifiers: ["ambush"], security: "standard" });
+    const setupTwist = done({ modifiers: [], security: "standard", twist: "setup" });
+    const plain = done({ modifiers: ["bodyguards"], security: "standard" });
+    const objective = (c: Contract, locale: Locale) => describeObjective({ ...createDomainState(), quests: { m0_first_contract: { status: "completed" as const } }, contracts: { active: c, completed: 1 } }, locale).objective;
+    for (const c of [ambush, setupTwist]) {
+      expect(objective(c, "en")).toBe("Crate taken. Someone is waiting on the way back: slip past them or break through, then go back to Hana for your pay");
+      expect(objective(c, "pl")).toBe("Skrzynka zabrana. Ktoś czeka w drodze powrotnej: przemknij się obok albo przebij, potem wróć do Hany po zapłatę");
+    }
+    expect(objective(plain, "en")).toBe("Crate taken. Go back to Hana for your pay");
+    const { bus, toasts } = setup("en");
+    bus.emit("ContractCleared", { contract: setupTwist });
+    bus.emit("ContractCleared", { contract: plain });
+    expect(toasts()).toEqual(["Crate taken | Someone is waiting on the way back: slip past them or break through, then go back to Hana for your pay", "Crate taken | Go back to Hana for your pay"]);
+    const step = buildJournal({ ...createDomainState(), contracts: { active: ambush, completed: 1 } }, "pl").quests.find((q) => q.id === "contract-c2")?.steps.at(-1);
+    expect(step?.objective).toBe("Ktoś czeka w drodze powrotnej: przemknij się obok albo przebij, potem wróć do Hany po zapłatę");
+  });
+
   it("say who else has work once the story is quiet", () => {
     const quiet = { ...createDomainState(), quests: { m0_first_contract: { status: "completed" as const } }, flags: ["met_hana", "met_genzo"] };
     expect(describeObjective(quiet, "en")).toEqual({

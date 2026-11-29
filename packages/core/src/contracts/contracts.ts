@@ -12,6 +12,7 @@ import type { ContractVariation } from "../world/wave2";
 import type { GameClock } from "../time/game-clock";
 import { SABOTAGE, sabotageDeadlineTick, sabotageUploadSeconds } from "./sabotage";
 import { SABOTAGE_LOUD, type W3StationId, chargesLeft } from "./sabotage-loud";
+import { endsInAmbush } from "./variation";
 
 /**
  * Places where a contract sends Seki. Positions live in sim content. `text` is the catalog key of
@@ -327,7 +328,11 @@ const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String
  * the giver are texts of their own, the clock a string. `secondsLeft` adds the delivery clock.
  */
 export const contractObjective = (c: Contract, secondsLeft: number | null = null): TextRef => {
-  if (c.status === "cleared") return textRef("contract.objective.cleared", { note: textRef(contractClearedNote(c)), giver: giverText(contractGiver(c).id) });
+  if (c.status === "cleared") {
+    // Someone waits by the way back (ADR-0110 §3): said once it is there, not who.
+    const key = endsInAmbush(c) ? "contract.objective.clearedAmbush" : "contract.objective.cleared";
+    return textRef(key, { note: textRef(contractClearedNote(c)), giver: giverText(contractGiver(c).id) });
+  }
   const site = textRef(CONTRACT_SITES[c.siteId].text);
   const targets = c.targets;
   const timed: Readonly<Record<string, string>> = secondsLeft === null ? {} : { time: clock(secondsLeft) };

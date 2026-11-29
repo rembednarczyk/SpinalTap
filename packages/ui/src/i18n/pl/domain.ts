@@ -267,6 +267,7 @@ export const plDomain = {
   "contract.objective.sabotageFuse": "Wyjdź z hali, zanim ładunki wybuchną ({time})",
   "contract.objective.sabotageEscape": "Uciekaj z W-3: przez bramę albo do metra",
   "contract.objective.cleared": "{note}. Wróć do {giver} po zapłatę",
+  "contract.objective.clearedAmbush": "{note}. Ktoś czeka w drodze powrotnej: przemknij się obok albo przebij, potem wróć do {giver} po zapłatę",
   "contract.cleared.eliminate": "Cele zneutralizowane",
   "contract.cleared.delivery": "Paczka oddana",
   "contract.cleared.retrieve": "Skrzynka zabrana",
