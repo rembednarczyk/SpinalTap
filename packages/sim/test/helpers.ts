@@ -1,5 +1,5 @@
 import { type Contract, EMPTY_INPUT, type InputFrame, VEHICLE_SIZE, type Vec3, contractTag } from "@seki/core";
-import { type Entity, type LaneWalk, Simulation, type SimulationOptions, ground, laneGeom, laneTarget, nearestArc, realSeconds } from "../src";
+import { type Entity, type LaneWalk, STALL_KEEPERS, Simulation, type SimulationOptions, ground, laneGeom, laneTarget, nearestArc, realSeconds } from "../src";
 import { CROWD_LANES } from "../src/content/crowd";
 import { PARKED_CARS } from "../src/content/parked-cars";
 
@@ -200,9 +200,15 @@ export const standInFront = (sim: Simulation, e: Entity, metres: number): void =
 };
 
 /**
- * Steps until the job's crew is all in the world: a raid on its way turns up after its site's delay
- * (`SitePlan.delay`, ADR-0093 O3). The steps it took; a guard of a minute.
+ * Steps until the job's crew is all in the world: a raid on its way turns up once she is by Oyaji,
+ * or 45 s after the acceptance (`SitePlan.onWay`, ADR-0110 §2). The steps it took; a guard of a minute.
  */
+/** Before Oyaji's counter on P3 (the level graph's node out of his shop): there a raid on him turns up (ADR-0110 §2). */
+export const BY_OYAJI: Vec3 = { x: 428.6, y: STALL_KEEPERS.oyaji.y, z: 37.8 };
+
+/** She stands by Oyaji, facing out of his shop; the raid of a protection job turns up on the step after the next. */
+export const byOyaji = (sim: Simulation): void => teleportPlayer(sim, BY_OYAJI, Math.PI);
+
 export const untilCrew = (sim: Simulation, c: Contract, frame: InputFrame = EMPTY_INPUT): number => {
   const here = () => [...sim.world].filter((e) => e.tag === contractTag(c.id)).length >= c.targets;
   let n = 0;

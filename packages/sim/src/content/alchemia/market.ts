@@ -205,27 +205,26 @@ export const ALCHEMIA_MARKET_ACTORS: readonly ActorDef[] = [
 
 type MarketSite = "hana_stall" | "hebi_stash" | "raid_north" | "raid_east";
 
-/** A point on the gallery's P2. */
-const onP2 = (x: number, z: number): Vec3 => ({ x, y: MALL_LEVELS.p2, z });
+/** A point on the floor of P-1, the car park's deck under the square (ADR-0074 stage 4). */
+const onP1 = (x: number, z: number): Vec3 => ({ x, y: MALL_LEVELS.p0, z });
 
 /**
  * Spawn points of the market jobs, four per site. A delivery spawns nobody; its points are round
  * Hana's cart, kept for symmetry. The raids come for Oyaji in the food hall's south-east corner on
- * P3 (ADR-0093 O3; in the hall's north-east corner on T1's level until then) through the gallery:
- * up the south-west core from the car park by Świętoduska, and up the north-east one from the east
- * door on T1, the way from Lubartowska; they turn up at the cores' doors on P2, the last escalator
- * still before them, after the climb to there (`SitePlan.delay`, `contract-plans.ts`). Not walked
- * from T1 any more: the four climbed three floors on the level graph, some 20 s at twice a step's
- * cost (the raid's tests four times as long as before O3); on the way up they are out of sight.
+ * P3 (ADR-0093 O3) once she is by him (`SitePlan.onWay`, ADR-0110 §2), out of her sight there and
+ * of Hana's, and some 17 s of their walk from him and her: from the car park by Świętoduska, on
+ * P-1 by its deck's aisle, through its door into the hall; and from Lubartowska, its pavement south
+ * of the walk to the gallery's east door on T0. Both on into the hall and up its escalators. Before,
+ * they turned up by the cores' doors on P2, 5 s from him (G-1014).
  */
 export const TARG_CONTRACT_SITE_SPAWNS: Readonly<Record<MarketSite, readonly Vec3[]>> = {
   hana_stall: [ground(426.5, 66), ground(426.5, 67.5), ground(426.5, 64.5), ground(425, 66)],
   // In the shelter's room round the stash (stage 5d2): by its cover, by the hatch's flight, by the bench, by the stash.
   hebi_stash: [inShelter(423.0, 90.6), inShelter(431.6, 94.2), inShelter(429.2, 86.2), inShelter(426.2, 95.2)],
-  // Out of the south-west core's door, in the passage to the west gallery.
-  raid_north: [onP2(401.2, 38.9), onP2(402.9, 39.0), onP2(404.6, 38.8), onP2(406.3, 39.0)],
-  // Out of the north-east core's door, two of them on in the north gallery's east end.
-  raid_east: [onP2(426.4, 56.2), onP2(426.4, 54.6), onP2(425.6, 52.2), onP2(427.2, 51.6)],
+  // On P-1 by the deck's aisle, 50 m from Hana under the square: in from the car park's ramp.
+  raid_north: [onP1(402, 22.8), onP1(404, 21.5), onP1(400, 21.5), onP1(402, 20)],
+  // On Lubartowska's pavement past the gallery's south-east corner, 42-48 m from Hana.
+  raid_east: [ground(441, 22), ground(442.5, 24), ground(441, 26), ground(442.5, 20)],
 };
 
 /**

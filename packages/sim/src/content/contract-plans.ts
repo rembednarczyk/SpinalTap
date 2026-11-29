@@ -2,7 +2,7 @@ import type { ContractSiteId, Vec3 } from "@seki/core";
 import { KRAKOWSKIE_SITE_POINTS } from "./district-m0";
 import { COURIER_SPOT, YARD_GAP } from "./car-wash-detail";
 import { w3 } from "./tessen-w3/site";
-import { inShelter } from "./alchemia/market";
+import { STALL_KEEPERS, inShelter } from "./alchemia/market";
 import { P2 } from "./alchemia/p2";
 import { koiPoint } from "./interiors";
 import { spotNear } from "./lublin/places";
@@ -16,15 +16,35 @@ import type { ScheduleDef } from "../world/components";
  * - `twin`: the look-alike (`twin`; with `wrong_target` the two swap places);
  * - `lookout`: the extra guard of a `lockdown`, where the site is watched from the street;
  * - `ambush`: the crew waiting by the way out (`ambush`, or the `setup` twist);
- * - `delay`: seconds from the acceptance before the job's crew turns up (a raid on its way).
+ * - `onWay`: the job's crew is on its way and turns up later (a raid, `CrewOnWay`).
  */
 export interface SitePlan {
   readonly guards?: readonly [Vec3, Vec3];
   readonly twin?: Vec3;
   readonly lookout?: Vec3;
   readonly ambush?: readonly Vec3[];
-  readonly delay?: number;
+  readonly onWay?: CrewOnWay;
 }
+
+/**
+ * A crew on its way (ADR-0110 §2): it turns up once she has come within `radius` of `near` on its
+ * floor (a trigger volume), or `limit` seconds after the acceptance if she dawdles, and then only
+ * while she sees none of its spawn points (`world/crew-arrival.ts`).
+ */
+export interface CrewOnWay {
+  readonly near: Vec3;
+  readonly radius: number;
+  readonly limit: number;
+}
+
+/**
+ * The raids on Oyaji's shop on P3 (ADR-0093 O3) come once she is by him: within the Hebi guns'
+ * 15 m of his post on his floor, which takes in the head of the escalators up to P3 (13.5 m off
+ * him) and a few steps out of either core's door there. She gets there from Hana's cart in some
+ * 14 s at a run's pace (`contract-raid.test.ts`); 45 s after the job is taken, three times that, a
+ * margin for a stop on the way, they come anyway.
+ */
+const RAID_WAY: CrewOnWay = { near: STALL_KEEPERS.oyaji, radius: 15, limit: 45 };
 
 const { east_lot: lot, koi_back: back, car_wash: wash, south_gate: gate } = KRAKOWSKIE_SITE_POINTS;
 
@@ -48,11 +68,11 @@ export const SITE_PLANS: Readonly<Partial<Record<ContractSiteId, SitePlan>>> = {
     lookout: ground(444.6, 96.2),
     ambush: [ground(443.5, 87.2), { x: 417.6, y: P2.floor, z: 95.5 }, { x: 418.2, y: P2.floor, z: 91.0 }],
   },
-  // The raids turn up at the gallery's cores on P2 (ADR-0093 O3) once they have climbed to there: Oyaji
-  // is hit some 18 s after the job is taken, as on T1's level before O3 (1020 steps), and the
-  // player running up from Hana's cart gets to P3 before them.
-  raid_north: { lookout: ground(431.5, 123), delay: 6.5 },
-  raid_east: { lookout: ground(445, 74), delay: 9.5 },
+  // The raids turn up out of her sight once she is by Oyaji (ADR-0110 §2), far enough off to be some
+  // 17 s from him and her (`TARG_CONTRACT_SITE_SPAWNS`). Before, they turned up by the cores on P2
+  // 6.5 and 9.5 s after the job was taken, 5 s from him, while she was still on her way (G-1014).
+  raid_north: { lookout: ground(431.5, 123), onWay: RAID_WAY },
+  raid_east: { lookout: ground(445, 74), onWay: RAID_WAY },
   // W-3 (ADR-0082): the pass office in the tower, the quay by the pier, the riverside path.
   tessen_office: { guards: [w3(2490, 0, 439), w3(2493, 0, 438.2)], lookout: w3(2492, 0, 432) },
   quay_terminal: { lookout: w3(2488, 0, 426), ambush: [w3(2497, 0, 424), w3(2493, 0, 420), w3(2498, 0, 433)] },

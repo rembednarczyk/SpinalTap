@@ -8,8 +8,8 @@ import {
   contractTag,
   takenFlag,
 } from "@seki/core";
-import { CONTRACT_ITEM_SPOTS, HANA_SPOT, OYAJI_MAX_HP, SIM_HZ, SITE_PLANS, STALL_KEEPERS, Simulation, ground, stateHash } from "../src";
-import { byKey, collect, input, run, teleportPlayer, debriefExtras, untilCrew } from "./helpers";
+import { CONTRACT_ITEM_SPOTS, HANA_SPOT, OYAJI_MAX_HP, SIM_HZ, STALL_KEEPERS, Simulation, ground, stateHash } from "../src";
+import { byKey, byOyaji, collect, input, run, teleportPlayer, debriefExtras, untilCrew } from "./helpers";
 
 /** A point on the ground at (x, z) (the terrain of ADR-0045). */
 const at = (x: number, z: number) => ground(x, z);
@@ -225,10 +225,13 @@ describe("protection (Hebi come for Oyaji)", () => {
     expect(c).toMatchObject({ kind: "protect", status: "active" });
     // He has patched himself up since last time.
     expect(byKey(sim, "oyaji")!.health!.current).toBe(OYAJI_MAX_HP);
-    // The raid is on its way up the gallery's cores and turns up on P2 after its site's delay (ADR-0093 O3):
-    // the streamer spawns it on the step after the plan lowers its flag.
+    // The raid is on its way and turns up once she is by Oyaji (ADR-0110 §2): the plan lowers its
+    // flag on her first step there, the streamer spawns it on the next.
     expect(gangers(sim, c)).toEqual([]);
-    expect(untilCrew(sim, c)).toBe(Math.round(SITE_PLANS[c.siteId]!.delay! * SIM_HZ) + 1);
+    run(sim, 30);
+    expect(gangers(sim, c)).toEqual([]);
+    byOyaji(sim);
+    expect(untilCrew(sim, c)).toBe(2);
     const wave = gangers(sim, c);
     expect(wave).toHaveLength(c.targets);
     expect(wave.every((g) => g.ai?.victim === "oyaji")).toBe(true);
@@ -329,16 +332,19 @@ describe("protection (Hebi come for Oyaji)", () => {
   it("a save during the raid continues exactly like the original", () => {
     const sim = friendlyHebi(Simulation.create({ seed: 5 }));
     toMarket(sim);
-    untilCrew(sim, accept(sim, "protect"));
+    const c = accept(sim, "protect");
+    // Left alone at Hana's cart she never comes by Oyaji: the raid turns up at its limit (ADR-0110 §2).
+    untilCrew(sim, c);
     // Saved while the wave walks in, before anyone fires: weapon bloom is transient and not saved (ADR-0016).
+    // Some 15 s of its walk from Oyaji (ADR-0110 §2): saved once the first of it is within 22 m of him, still out of its guns' 15.
     const shots = collect(sim, "ShotFired");
-    run(sim, 60);
+    const near = () => gangers(sim, c).some((g) => Math.hypot(g.position.x - STALL_KEEPERS.oyaji.x, g.position.z - STALL_KEEPERS.oyaji.z) < 22);
+    for (let i = 0; i < 3000 && !near(); i++) sim.step();
+    expect(near()).toBe(true);
     expect(shots).toHaveLength(0);
     const restored = reload(sim);
     expect(hash(restored)).toBe(hash(sim));
-    // Until the wave has hurt Oyaji (the game's state, not a clock): with seed 5 some 520 steps
-    // after it turns up on the gallery's P2 (ADR-0093 O3: 1170 from T1 up to his shop on P3, 1000
-    // to it on T1's level before), a hang guard well past that.
+    // Until the wave has hurt Oyaji (the game's state, not a clock), a hang guard well past it.
     let n = 0;
     while (n < 3000 && (byKey(sim, "oyaji")?.health?.current ?? 0) >= OYAJI_MAX_HP) {
       sim.step();
