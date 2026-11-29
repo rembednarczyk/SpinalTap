@@ -1,26 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { ABILITY_CATALOG } from "@seki/core";
+import { ABILITY_CATALOG, SCAN_TIME_SCALE, SECONDS_PER_DAY, SECONDS_PER_HOUR, type DomainState } from "@seki/core";
 import { SIM_DT, Simulation, type Entity } from "../src";
 import { input, run, streetSim } from "./helpers";
 
 /*
  * The Kairos overclock slows the street's traffic too (G-1015, ADR-0010: the overdrive scales the
  * time of everything but the player). Before the fix the cars drove on at full speed through its
- * window while the guards and passers-by slowed to 0.3. A car keeps to its timetable all the same:
- * it falls behind it by nothing, so it neither jumps back onto it nor hurries after the window.
+ * window while the guards and passers-by slowed to 0.3. The traffic's own clock falls behind the
+ * day's while it is slowed, so a car keeps to its timetable without a jump; after the window it
+ * catches up at the pace a car catches up with its timetable (HURRY 1.3) and is the day's again,
+ * so the street is then as if nothing had slowed it, a save included. How many cars drive at an
+ * hour never follows the traffic's clock.
  */
 
 type Car = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 
 const OVERDRIVE = ABILITY_CATALOG.reflex_overdrive;
+/** The pace at which the traffic's clock catches up with the day's (traffic-system's HURRY). */
+const HURRY = 1.3;
+/** Seconds after the overdrive's window till the traffic's clock is the day's again. */
+const CATCH_UP = (OVERDRIVE.duration * (1 - OVERDRIVE.enemyTimeScale)) / (HURRY - 1);
 const steps = (seconds: number) => Math.round(seconds / SIM_DT);
 
 /** Seed 77's street with high traffic, the Kairos overclock fitted or not, warmed up for two seconds. */
-const street = (kairos: boolean): Simulation => {
+const street = (kairos: boolean, patch: (d: DomainState) => DomainState = (d) => d): Simulation => {
   const base = streetSim({ seed: 77, traffic: "high" });
   const snap = base.snapshot(null, "t", "");
   const cyberware = kairos ? { ...snap.domain.character.cyberware, nervous: "kairos_overclock" as const } : snap.domain.character.cyberware;
-  const sim = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, character: { ...snap.domain.character, cyberware } } }, undefined, "high");
+  const domain = patch({ ...snap.domain, character: { ...snap.domain.character, cyberware } });
+  const sim = Simulation.fromSnapshot({ ...snap, domain }, undefined, "high");
   run(sim, 120);
   return sim;
 };
@@ -43,10 +51,12 @@ const ways = (from: Map<number, { x: number; z: number }>, sim: Simulation): Map
  * sight may jump back onto its timetable in either run (tens of metres in a step).
  */
 const medianRatio = (slow: Map<number, number>, plain: Map<number, number>): { ratio: number; cars: number } => {
-  const r = [...slow].flatMap(([id, w]) => {
-    const p = plain.get(id) ?? 0;
-    return p > 1 ? [w / p] : [];
-  }).sort((a, b) => a - b);
+  const r = [...slow]
+    .flatMap(([id, w]) => {
+      const p = plain.get(id) ?? 0;
+      return p > 1 ? [w / p] : [];
+    })
+    .sort((a, b) => a - b);
   return { ratio: r[Math.floor(r.length / 2)] ?? NaN, cars: r.length };
 };
 
@@ -66,7 +76,7 @@ const longestStep = (sim: Simulation, n: number, frame = input()): number => {
 
 /**
  * The ability pressed, then a second in its window: the way the cars drove; the longest step of a
- * car from then till a second past the window; the way they drove in the second after that.
+ * car from then till the traffic has caught up; a second of catching up; a second after it.
  */
 const overdrive = (kairos: boolean) => {
   const sim = street(kairos);
@@ -75,10 +85,25 @@ const overdrive = (kairos: boolean) => {
   run(sim, 59);
   const inWindow = ways(from, sim);
   const active = sim.domain.ability.activeTime;
-  const jump = longestStep(sim, steps(OVERDRIVE.duration));
+  const jump = longestStep(sim, steps(OVERDRIVE.duration - 1));
+  const caught = places(sim);
+  run(sim, steps(1));
+  const catching = ways(caught, sim);
+  run(sim, steps(CATCH_UP));
   const tail = places(sim);
   run(sim, steps(1));
-  return { inWindow, active, jump, afterWindow: ways(tail, sim) };
+  return { inWindow, active, jump, catching, afterWindow: ways(tail, sim) };
+};
+
+/** Where every car of `a` stands off where it stands in `b` (m), and how many there are in each. */
+const offsets = (a: Simulation, b: Simulation): { most: number; a: number; b: number; both: number } => {
+  const pa = places(a);
+  const pb = places(b);
+  const both = [...pa].flatMap(([id, p]) => {
+    const q = pb.get(id);
+    return q ? [Math.hypot(p.x - q.x, p.z - q.z)] : [];
+  });
+  return { most: Math.max(0, ...both), a: pa.size, b: pb.size, both: both.length };
 };
 
 describe("the Kairos overclock and the street's traffic (G-1015)", () => {
@@ -95,13 +120,61 @@ describe("the Kairos overclock and the street's traffic (G-1015)", () => {
     expect(ratio).toBeLessThan(OVERDRIVE.enemyTimeScale * 1.05);
   });
 
-  it("neither jumps a car back onto its timetable nor makes it hurry after the window", () => {
-    // A step at a main road's 50 km/h is 0.23 m; a jump back onto the timetable is metres.
+  it("jumps no car, catches up at a car's hurry and then drives at the day's pace", () => {
+    // A step at a main road's 50 km/h is 0.23 m, at its hurry 0.30; a jump back onto the timetable is metres.
     expect(slowed.jump).toBeLessThan(0.5);
-    // A second after the window the cars drive at the pace they would have driven without it.
-    const { ratio, cars } = medianRatio(slowed.afterWindow, plain.afterWindow);
-    expect(cars).toBeGreaterThan(10);
-    expect(ratio).toBeGreaterThan(0.95);
-    expect(ratio).toBeLessThan(1.05);
+    const catching = medianRatio(slowed.catching, plain.catching);
+    expect(catching.ratio).toBeGreaterThan(HURRY * 0.95);
+    expect(catching.ratio).toBeLessThan(HURRY * 1.05);
+    const after = medianRatio(slowed.afterWindow, plain.afterWindow);
+    expect(after.cars).toBeGreaterThan(10);
+    expect(after.ratio).toBeGreaterThan(0.95);
+    expect(after.ratio).toBeLessThan(1.05);
+  });
+
+  it("is after the catching up as if nothing had slowed it, after a load too", () => {
+    // Without the overdrive a load already puts a car held up (a queue, a junction) back on its
+    // timetable, metres off where it would have driven on; so each is held to the plain game.
+    const [plainGame, kairosGame] = [false, true].map((kairos) => {
+      const sim = street(kairos);
+      sim.step(input({ ability: true }));
+      run(sim, steps(OVERDRIVE.duration + CATCH_UP + 0.5));
+      const loaded = Simulation.fromSnapshot(sim.snapshot(null, "t", ""), undefined, "high");
+      run(sim, 120);
+      run(loaded, 120);
+      return { sim, loaded };
+    });
+    const loaded = offsets(kairosGame!.loaded, plainGame!.loaded);
+    expect(loaded.a).toBeGreaterThan(10);
+    expect([loaded.both, loaded.b]).toEqual([loaded.a, loaded.a]);
+    expect(loaded.most).toBeLessThan(1e-6);
+    // Played on, the cars stand within centimetres of the plain game's: a car's lag closes in
+    // shorter and longer steps through the window and the catching up than in the plain game, and
+    // what that leaves fades as a lag does (GAIN 0.5/s): at most 0.11 m two seconds on, 0.001 m twelve.
+    const played = offsets(kairosGame!.sim, plainGame!.sim);
+    expect([played.both, played.b]).toEqual([played.a, played.a]);
+    expect(played.most).toBeLessThan(0.25);
+  });
+
+  it("keeps the hour's number of cars through a long hold of the scanner (the day's clock)", () => {
+    // From 06:20 (06:22 after the warm-up) 50 s of the scanner take the day into 07:12, the morning's
+    // busier hour, and would leave a clock behind it by the time lost (20 min) in the quieter one.
+    const at620 = (d: DomainState): DomainState => ({ ...d, clock: { seconds: Math.floor(d.clock.seconds / SECONDS_PER_DAY) * SECONDS_PER_DAY + 6 * SECONDS_PER_HOUR + 20 * 60 } });
+    /** The mean number of cars round the player, once a second for six seconds after the scanner. */
+    const cars = (scan: boolean): number => {
+      const sim = street(false, at620);
+      run(sim, steps(50), input({ scan }));
+      let sum = 0;
+      for (let i = 0; i < 6; i++) {
+        run(sim, steps(1));
+        sum += places(sim).size;
+      }
+      return sum / 6;
+    };
+    expect(SCAN_TIME_SCALE).toBeLessThan(1);
+    const plainCars = cars(false);
+    expect(plainCars).toBeGreaterThan(20);
+    // Cars come and go round the player by a few either way from second to second.
+    expect(cars(true) / plainCars).toBeGreaterThan(0.9);
   });
 });
