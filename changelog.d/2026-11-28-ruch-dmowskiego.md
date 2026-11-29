@@ -1,1 +1,1 @@
-Auta na skrzyżowaniu Ruskiej i Lwowskiej nie stoją już, czekając na siebie nawzajem: auto przed nie ustępuje temu, które jedzie za nim; wracają szerokości Ronda Dmowskiego i ul. Podzamcze (G-999, T-381, T-384).
+Auta na skrzyżowaniu Ruskiej i Lwowskiej nie stoją już, czekając na siebie nawzajem: auto przed nie ustępuje temu, które jedzie za nim (G-999).
