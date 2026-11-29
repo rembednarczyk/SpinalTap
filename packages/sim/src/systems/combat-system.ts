@@ -232,10 +232,13 @@ const warnPlayer = (ctx: SimContext, shot: ShotRequest, hurtPlayer: boolean, imp
   }
 };
 
-/** How high `p` stands over the terrain under it (a storey up, a cellar down); its height where there is none. */
-const overTerrain = (ctx: SimContext, p: Vec3): number => {
+/** Feet within this of the terrain stand on the ground (m): the paving's lift and a kerb's step. */
+const ON_GROUND = 0.5;
+
+/** Does `p` stand on the ground, not on a floor, a deck or in a cellar (no terrain there: no)? */
+const onGround = (ctx: SimContext, p: Vec3): boolean => {
   const grid = ctx.streamer.ground.gridAt(p.x, p.z);
-  return grid ? p.y - terrainHeightAt(grid, p.x, p.z) : p.y;
+  return grid !== null && Math.abs(p.y - terrainHeightAt(grid, p.x, p.z)) < ON_GROUND;
 };
 
 /**
@@ -248,18 +251,21 @@ const overTerrain = (ctx: SimContext, p: Vec3): number => {
  * there, as before, but not through a floor or a ceiling: a ganger a storey up or down hears it only
  * along an open line from `at` to its chest (down a stair's well, from a roof to the street). Before,
  * the radius was flat whatever the storey, and the ambush in P-2's cutting woke to a shot in the
- * shelter 3 m under it (G-1024). A level is the height over the terrain, not the height itself: on
- * a sloping street, or from a terrace down into an open cutting, both stand on the ground and hear
- * each other as before (the gang of Ruska's market, 1.9 m down the street from a shot, G-1024's review).
+ * shelter 3 m under it (G-1024). One level is feet within `LEVEL_GAP` of each other, or both on
+ * the ground: on a sloping street, or from a terrace down into an open cutting, both hear as before
+ * (the gang of Ruska's market, 1.9 m down the street from a shot, G-1024's review). The height over
+ * the terrain alone will not do: the terrain under Alchemia's flat floors steps by 3-6 m.
  */
 export const alertNearbyGangers = (ctx: SimContext, at: Vec3, radius: number, source?: Entity): void => {
   const ownBusiness = source !== undefined && !source.player && source.ai !== undefined && !source.ai.alerted ? source.faction : undefined;
-  const level = overTerrain(ctx, source?.position ?? at);
+  const from = source?.position ?? at;
+  const fromGround = onGround(ctx, from);
   for (const g of ctx.world.with("ai")) {
     // Someone knocked out hears nothing (ADR-0065).
     if (g.unconscious || (ownBusiness !== undefined && g.faction === ownBusiness)) continue;
     if (Math.hypot(g.position.x - at.x, g.position.z - at.z) > radius) continue;
-    if (Math.abs(overTerrain(ctx, g.position) - level) < LEVEL_GAP || clearSight(ctx.world, at, chestOf(g))) g.ai.alerted = true;
+    const level = Math.abs(g.position.y - from.y) < LEVEL_GAP || (fromGround && onGround(ctx, g.position));
+    if (level || clearSight(ctx.world, at, chestOf(g))) g.ai.alerted = true;
   }
 };
 

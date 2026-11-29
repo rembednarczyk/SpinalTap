@@ -164,6 +164,30 @@ describe("the ambush and a shot near it, by the storey (G-1024)", () => {
     expect(stays!.ai!.alerted).toBe(false);
   });
 
+  // Alchemia's floors stand over a terrain that steps by 3-6 m under them (G-1024's second review):
+  // the height over the terrain does not tell their storeys, the feet's height does.
+  it("in Alchemia it does not carry up a storey through the slab: from P1's gallery to L2 of the front, no open line", () => {
+    const { sim, inCutting } = scene();
+    const [ganger, other] = inCutting;
+    ganger!.position = { x: 396.7, y: 2.3, z: 20.2 };
+    other!.position = { x: 380, y: 2.3, z: 60 };
+    const shots = collect<DomainEvents["ShotFired"]>(sim, "ShotFired");
+    shoot(sim, { x: 400.7, y: -2.2, z: 33.5 });
+    expect(clearSight(sim.world, shots[0]!.from, chestOf(ganger!))).toBe(false);
+    expect(ganger!.ai!.alerted).toBe(false);
+  });
+
+  it("in Alchemia it carries on one floor through a wall, over the ramp's open cut below: L2 of the front", () => {
+    const { sim, inCutting } = scene();
+    const [ganger, other] = inCutting;
+    ganger!.position = { x: 413.5, y: 2.3, z: 7 };
+    other!.position = { x: 380, y: 2.3, z: 60 };
+    const shots = collect<DomainEvents["ShotFired"]>(sim, "ShotFired");
+    shoot(sim, { x: 396, y: 2.3, z: 20 });
+    expect(clearSight(sim.world, shots[0]!.from, chestOf(ganger!))).toBe(false);
+    expect(ganger!.ai!.alerted).toBe(true);
+  });
+
   it("on the ground it carries as before however far down: from T1's edge into the open cutting 2.4 m under it, through its wall", () => {
     const { sim, inCutting } = scene();
     const over = ground(421.5, 78);
