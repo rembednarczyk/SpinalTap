@@ -545,7 +545,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   const plan = vehiclePlan(ctx.seed, st.route, st.index);
   const dt = ctx.dt;
   const tt = timetable(plan, ctx.state.domain.clock);
-  // A guest has no timetable on the lane it drives on as one (G-966): it keeps the lane's pace.
+  // A guest has no timetable on the lane it drives on as one (G-1008): it keeps the lane's pace.
   let lag = st.guest ? 0 : tt.s - st.s;
   if (lag > lane.length / 2) lag -= lane.length;
   if (lag < -lane.length / 2) lag += lane.length;
@@ -601,7 +601,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   st.v += Math.max(-BRAKE * 1.5 * dt, Math.min(ACCEL * dt, goal - st.v));
   if (goal <= 0 && st.v < 0.05) st.v = 0;
   st.s += st.v * dt;
-  // A ring's end is its start: on round it (the pocket south of the deptak, T-324); a guest leaves it there unseen (G-966).
+  // A ring's end is its start: on round it (the pocket south of the deptak, T-324); a guest leaves it there unseen (G-1008).
   if (lane.ring && st.s >= lane.length) {
     st.s -= lane.length;
     if (st.guest && !watched(ctx, player, v.position, TRAFFIC_RANGE[ctx.traffic].radius)) return remove(ctx, live, v);
@@ -613,7 +613,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
       remove(ctx, live, v);
       return;
     }
-    // Where its lane runs on into another's, on along it as a guest: held on its end it would stand in that lane's way (G-966).
+    // Where its lane runs on into another's, on along it as a guest: held on its end it would stand in that lane's way (G-1008).
     if (lane.then) [st.route, st.s, st.guest] = [lane.then.route, lane.then.s + (st.s - lane.length), true];
     else [st.s, st.v] = [lane.length - 0.01, 0];
   }

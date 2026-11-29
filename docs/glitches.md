@@ -2304,13 +2304,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (corrections, streets/graph-bands)
 
-### G-999 Auta trasy 69 stoją 2× dłużej przy Ruskiej i Lwowskiej z szerokościami kuratora na Rondzie Dmowskiego i ul. Podzamcze
-- Ważność: S3 · Zasięg: skrzyżowanie Ruskiej i Lwowskiej (1081; 448), wlot zachodni (1050–1070; 440–450), podzamcze-2-1; trasa 69 (Biernackiego → Lwowska → Rondo Dmowskiego)
-- Opis: Z wyjątkami KERBS_CHECKED w330086794 (Rondo Dmowskiego 14 m na osi OSM zamiast BDOT10k 10,6 m 2,2 m na lewo, T-381) i w1004768546 (ul. Podzamcze 6,2 m zamiast 13,3 m, T-384) minuta ruchu traffic-junction-drive przy (1081; 448) daje stood: ziarno 3 86,3 → 176,5 s (próg 113), ziarno 7 95,5 → 110,7 s (próg 106); 12 ziaren razem 1224 → 2031 s (+66%), kolizje 9 → 20. Bisekcja (28.11): bez Mohyły w330086796 bez zmian; bez obu wpisów wynik main; bez samej ul. Podzamcze 106,0/110,7. Stoją auta trasy 69 (ziarno 3: 12 → 69 s, ziarno 6: 1 → 54 s) na zachodnim wlocie; jej pas na Rondzie Dmowskiego przesuwa się o ok. 2 m na południe (z 333,1 na 335,3), bez nowego załamania. Przyczyny w ruchu nie ustalono. Do czasu poprawki oba wyjątki zdjęte (gałąź fix/e4-wyjatki-szerokosci).
-- Status: w PR #1114 (poprawka ruchu; szerokości T-381 i T-384 wracają osobno); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim (systems/ai, traffic)
-- Test przyjęcia: packages/sim/test/traffic-junction-drive.test.ts „by Ruska and Lwowska” (ziarna 3 i 7) zielony z wpisami KERBS_CHECKED w330086794 i w1004768546
-
 ### G-1000 Kliny chodnika grafu na pasie wewnętrznym Ronda Mohyły
 - Ważność: S4 · Zasięg: Rondo Mohyły w330086796, złącza z sąsiednimi odcinkami ronda: (1088–1101; 448–461) ok. 41 m² i (1110–1119; 448–458) ok. 13 m², podzamcze-2-1
 - Opis: Po wyjątku KERBS_CHECKED T-382 (7 m, same pasy) wyspa grafu między pasmami odcinków ronda leży jako chodnik z krawężnikiem na pasie wewnętrznym; na ortofoto PZGiK 2025-04 asfalt z przerywaną linią pasa. Zachodni klin +23 m² wobec main (część z ≥ 452 była na main), wschodni nowy (na main jezdnia na trawniku). Linie pasów ruchu go nie przecinają. Poprawka: wyspa grafu na asfalcie ortofoto, dotykająca jezdni z dwóch stron, jako road (reguła dla miasta, rodzina G-994). Przegląd kuratora wdrożenia wyjątków po E4.

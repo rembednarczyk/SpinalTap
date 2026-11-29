@@ -4,7 +4,7 @@ export interface VehicleState {
   route: number;
   readonly index: number;
   /**
-   * Driven on from its own lane's end onto the next one in the player's view (`TrafficRoute.then`, G-966): no timetable
+   * Driven on from its own lane's end onto the next one in the player's view (`TrafficRoute.then`, G-1008): no timetable
    * there (the lane's are its own vehicles'), it cruises behind the one ahead and goes out of sight at the next end it
    * reaches unseen, and its own lane puts it back on its timetable from then.
    */
