@@ -70,6 +70,11 @@ export interface CarState {
    * scrape and the sparks heard (user's request of 22.11). Not saved: a loaded car touches nothing yet.
    */
   scrape: number;
+  /**
+   * Where it last stood on all four wheels (`catchFallen`, G-1016): put back there if it ever ends up
+   * under the map. Not saved: a loaded car stands on its floor.
+   */
+  stood: { pos: V3; q: Quat } | null;
 }
 
 const wheel = (): WheelState => ({ omega: 0, compression: 0, alpha: 0, load: 0, contact: null, normal: v3(0, 1, 0), slipRatio: 0, slipAngle: 0, fx: 0, fy: 0, eased: null, rolled: 0 });
@@ -98,6 +103,7 @@ export const newCar = (model: VehicleModel, x: number, groundY: number, z: numbe
     damage: 0,
     door: 0,
     scrape: 0,
+    stood: null,
   };
 };
 

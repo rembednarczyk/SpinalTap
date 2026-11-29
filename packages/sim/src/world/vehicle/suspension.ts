@@ -2,26 +2,29 @@ import type { VehicleSpec } from "@seki/core";
 import { type V3, add, dot, normalize, scale, toWorld, v3 } from "./frame";
 import { type CarState, isFront, isLeft, mountOf } from "./state";
 
-/** The ground a car drives on: its height under a point (the world's, with the paving's lift). */
+/**
+ * The ground a car drives on: its height under a point (the world's, with the paving's lift), seen
+ * from height `from` where floors lie over one another (a terrace over a car park, G-1016).
+ */
 export interface CarGround {
-  heightAt(x: number, z: number): number;
+  heightAt(x: number, z: number, from?: number): number;
 }
 
-/** The ground's normal at (x, z), from its heights 0.25 m round (central differences). */
-export const groundNormal = (g: CarGround, x: number, z: number): V3 => {
+/** The ground's normal at (x, z), from its heights 0.25 m round (central differences), on the floor at `from`. */
+export const groundNormal = (g: CarGround, x: number, z: number, from?: number): V3 => {
   const e = 0.25;
-  const dx = g.heightAt(x + e, z) - g.heightAt(x - e, z);
-  const dz = g.heightAt(x, z + e) - g.heightAt(x, z - e);
+  const dx = g.heightAt(x + e, z, from) - g.heightAt(x - e, z, from);
+  const dz = g.heightAt(x, z + e, from) - g.heightAt(x, z - e, from);
   return normalize(v3(-dx, 2 * e, -dz));
 };
 
 /** Where the ray from `from` along `dir` (unit, downwards) meets the ground, or null within `reach`: a few fixed-point steps over the height field. */
 export const groundHit = (g: CarGround, from: V3, dir: V3, reach: number): { t: number; at: V3 } | null => {
   if (dir.y >= -1e-6) return null;
-  let t = (from.y - g.heightAt(from.x, from.z)) / -dir.y;
+  let t = (from.y - g.heightAt(from.x, from.z, from.y)) / -dir.y;
   for (let k = 0; k < 4; k++) {
     const p = add(from, scale(dir, t));
-    t = (from.y - g.heightAt(p.x, p.z)) / -dir.y;
+    t = (from.y - g.heightAt(p.x, p.z, from.y)) / -dir.y;
   }
   if (t < -0.5 || t > reach) return null;
   return { t: Math.max(t, 0), at: add(from, scale(dir, t)) };
@@ -48,7 +51,7 @@ export const suspensionForces = (car: CarState, spec: VehicleSpec, g: CarGround,
       return;
     }
     w.contact = hit.at;
-    w.normal = groundNormal(g, hit.at.x, hit.at.z);
+    w.normal = groundNormal(g, hit.at.x, hit.at.z, hit.at.y);
     x.push(Math.min(reach - hit.t, s.travel + 0.1));
   });
   const out: { at: V3; force: V3 }[] = [];
