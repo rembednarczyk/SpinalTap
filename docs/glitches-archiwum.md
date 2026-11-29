@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-356 `__seki.capture()` zwraca klatkę spóźnioną o jedną
+- Status: naprawione (29.11, kontrakt capture()/frames(), G-031 i G-054 scalony); wcześniej: zgłoszone (5.11, weryfikator PR #297)
+- Ważność: S4 (narzędzia testowe) · Zasięg: zrzuty w e2e i w skryptach zrzutów pokazują stan sprzed ostatniego kroku · Koszt: mały
+- Pakiet właściciela: packages/app (debug API), e2e
+- Test przyjęcia: zrzut po `step` pokazuje stan po tym kroku
+- 29.11: rozwiązane kontraktem, nie zmianą capture(): captureFrame (babylon-renderer.ts) celowo czyta ostatnią narysowaną klatkę bez rysowania własnej (G-031: klatka narysowana w capture stawiała przed odczytem całą klatkę SwiftShadera), a wywołujący czekają na klatkę po kroku przez frames(): glitch-shots.spec (frames() > n, potem +2, G-054), fpp-hands.spec (frames() > n po citySettled i modelach), npr-perf.spec (still klatki referencyjnej). Wszystkie trzy wywołania w e2e trzymają się tego kontraktu.
+
 ### G-363 Pawilon metra w komórce bez szyldów (Nabrzeże) bez nazwy stacji i litery wejścia
 - Status: naprawione (29.11, #1019 scalony); wcześniej: zgłoszone (6.11, weryfikator PR #303)
 - Ważność: S4 · Zasięg: litery pawilonu trafiają tylko do komórki, która ma już siatkę szyldów (`cell-builder.ts:70`); pylon i „M” są · Koszt: mały
