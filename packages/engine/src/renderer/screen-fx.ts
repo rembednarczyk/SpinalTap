@@ -149,8 +149,8 @@ export class ScreenFx {
   private readonly trailMeshes: TrailMeshes;
   private readonly rain: ReturnType<typeof createRain> | null;
   private readonly splashes: ReturnType<typeof createSplashes> | null;
-  /** The rain's and the splashes' rate by the weather and the roof (ADR-0112). */
-  private readonly rainWeather: RainWeather;
+  /** The rain's and the splashes' rate by the weather and the roof (ADR-0112); a part the renderer sets the weather on. */
+  readonly rainWeather: RainWeather;
   private readonly steam: SteamVents | null;
   /** District colour script on screen, blending when the camera crosses a seam. */
   private readonly palette = new PaletteBlend(DISTRICT_PALETTES["shinsekai-7"]);
@@ -435,11 +435,6 @@ export class ScreenFx {
   /** Under a roof (the metro car, ADR-0036): no rain or splashes in front of the camera. */
   setIndoor(on: boolean): void {
     this.rainWeather.setIndoor(on);
-  }
-
-  /** How hard it rains, a share of the full rain (ADR-0112, `rainShare`). */
-  setRain(level: number): void {
-    this.rainWeather.setLevel(level);
   }
 
   /** Starts a frame: the flash budget moves on before anything asks it. */

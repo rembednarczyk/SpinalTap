@@ -1,6 +1,6 @@
 import "./fonts";
 import { degToRad } from "@seki/core";
-import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry } from "@seki/engine";
+import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, captureFrame } from "@seki/engine";
 import { audioSampleManifest } from "./audio-manifest";
 import { loadModelManifest } from "./model-manifest";
 import { STORY_SOURCES } from "@seki/narrative";
@@ -329,7 +329,7 @@ const debug = createDebugApi(session, ui, loop, () => probe.sample(), (position,
   () => renderer.stats.modelsLoading,
   () => renderer.stats.citySettled,
 );
-debug.capture = () => renderer.captureFrame();
+debug.capture = () => captureFrame(stage);
 debug.camera = () => {
   const { position: p, rotation: r } = renderer.rig.camera;
   return { x: p.x, y: p.y, z: p.z, yaw: r.y, pitch: r.x };

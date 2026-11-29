@@ -11,12 +11,12 @@ describe("the street's rain by the weather (ADR-0112)", () => {
     const timer = new ManualTimer();
     const audio = new SynthAudio({ createContext: () => ctx.asContext(), setInterval: timer.setInterval, clearInterval: timer.clearInterval, fetchBytes: () => Promise.reject(new Error("none")), voiceUrl: (k) => k });
     audio.unlock();
-    expect(audio.rainShare).toBe(1);
+    expect(audio.ambient.rainShare).toBe(1);
     audio.setWeather(sky(0));
-    expect(audio.rainShare).toBe(0);
+    expect(audio.ambient.rainShare).toBe(0);
     audio.setWeather(sky(0.5));
-    expect(audio.rainShare).toBeCloseTo(0.575, 3);
+    expect(audio.ambient.rainShare).toBeCloseTo(0.575, 3);
     audio.setWeather(sky(1));
-    expect(audio.rainShare).toBe(1);
+    expect(audio.ambient.rainShare).toBe(1);
   });
 });

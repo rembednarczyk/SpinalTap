@@ -70,7 +70,8 @@ export class SynthAudio implements AudioPort, AudioScenePort {
   /** Loaded recordings (tests, debug overlay). */
   readonly sampleBank: SampleBank;
   private readonly voices: SynthVoices;
-  private readonly ambient: AmbientScape;
+  /** The street soundscape (debug, tests: its recorded rain, how hard its rain plays); a part of the facade, ADR-0031. */
+  readonly ambient: AmbientScape;
   private readonly music: LayeredMusic;
   private readonly radio: RadioPlayer;
   private readonly w3: W3Scape;
@@ -106,16 +107,6 @@ export class SynthAudio implements AudioPort, AudioScenePort {
   /** The sky over the city (ADR-0112): the street's rain plays as hard as it falls. */
   setWeather(weather: Weather): void {
     this.ambient.setRain(rainShare(weather.rain), this.host.graph?.ctx.currentTime ?? 0);
-  }
-
-  /** How hard the street's rain plays, 0..1 (debug, tests). */
-  get rainShare(): number {
-    return this.ambient.rainShare;
-  }
-
-  /** True while the recorded rain loop plays instead of the synthesized hiss alone. */
-  get recordedRain(): boolean {
-    return this.ambient.recordedRain;
   }
 
   /** True once a context exists. */

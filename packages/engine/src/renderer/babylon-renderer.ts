@@ -390,7 +390,7 @@ export class BabylonRenderer implements RenderPort {
 
   /** The sky over the city (ADR-0112): the rain in front of the camera falls as hard as it does there. */
   setWeather(weather: Weather): void {
-    this.fx.setRain(rainShare(weather.rain));
+    this.fx.rainWeather.setLevel(rainShare(weather.rain));
   }
 
   /**
@@ -481,18 +481,6 @@ export class BabylonRenderer implements RenderPort {
   /** What a character wears and carries (ADR-0015): weapons in hand, holster and on the back, garment add-ons. */
   setAppearance(id: EntityId, appearance: AppearanceDescriptor): void {
     this.characters.setAppearance(id, appearance);
-  }
-
-  /**
-   * Reads the last drawn frame straight from the canvas as a PNG data URL (ADR-0046): the
-   * snapshot test compares these pixels instead of waiting for the browser's compositor, which
-   * under SwiftShader may not settle within a test's patience. It draws nothing itself (G-031):
-   * the canvas keeps its frame (`preserveDrawingBuffer`), and a frame drawn here, past the GPU
-   * pacer, put a whole frame of SwiftShader work in front of the readback. Callers wait for a
-   * frame drawn after their step (debug `frames()`) or for the reference still.
-   */
-  captureFrame(): string {
-    return this.stage.engine.getRenderingCanvas()?.toDataURL("image/png") ?? "";
   }
 
   /** Interpolated transform of the entity the camera follows (the player), if any. */

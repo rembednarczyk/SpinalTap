@@ -237,11 +237,11 @@ describe("SynthAudio with recordings", () => {
   it("loops the recorded rain on the ambience and turns the synthesized rain down", async () => {
     const { ctx, audio } = await setup();
     audio.unlock();
-    expect(audio.recordedRain).toBe(false);
+    expect(audio.ambient.recordedRain).toBe(false);
     await audio.sampleBank.settled();
     ctx.currentTime += 0.05;
     audio.tick();
-    expect(audio.recordedRain).toBe(true);
+    expect(audio.ambient.recordedRain).toBe(true);
     const loops = recordings(ctx).filter((s) => s.loop);
     expect(loops).toHaveLength(1);
     expect(loops[0]!.started).not.toBeNull();
@@ -252,9 +252,9 @@ describe("SynthAudio with recordings", () => {
     expect(recordings(ctx).filter((s) => s.loop)).toHaveLength(1);
     // stopAll stops it; a new soundscape starts the loop again from the cache.
     audio.stopAll();
-    expect(audio.recordedRain).toBe(false);
+    expect(audio.ambient.recordedRain).toBe(false);
     audio.startAmbience();
-    expect(audio.recordedRain).toBe(true);
+    expect(audio.ambient.recordedRain).toBe(true);
     expect(ctx.decodeCalls).toBe(manifestUrls(MANIFEST).length - 1);
   });
 
@@ -264,7 +264,7 @@ describe("SynthAudio with recordings", () => {
     await audio.sampleBank.settled();
     ctx.currentTime += 0.05;
     audio.tick();
-    expect(audio.recordedRain).toBe(false);
+    expect(audio.ambient.recordedRain).toBe(false);
     expect(audio.sampleBank.status("nope.ogg")).toBe("failed");
     expect(recordings(ctx).filter((s) => s.loop)).toHaveLength(0);
   });
