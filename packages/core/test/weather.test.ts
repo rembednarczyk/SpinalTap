@@ -86,6 +86,20 @@ describe("the weather of Lublin (ADR-0112)", () => {
     expect(seen).toBe(10);
   });
 
+  it("eases every channel, a game minute at a time: the renderer follows them without a jump", () => {
+    const channels = ["cloud", "rain", "fog", "smog", "wetness"] as const;
+    for (const seed of SEEDS.slice(0, 2)) {
+      let was = weatherAt(seed, { seconds: 0 });
+      let worst = 0;
+      for (let s = 60; s < 30 * 86_400; s += 60) {
+        const now = weatherAt(seed, { seconds: s });
+        for (const c of channels) worst = Math.max(worst, Math.abs(now[c] - was[c]));
+        was = now;
+      }
+      expect(worst, `seed ${seed}`).toBeLessThan(0.1);
+    }
+  });
+
   it("is a pure function of the seed and the clock: the same sky again, another for another seed", () => {
     const at = { seconds: 12 * 86_400 + 7_777 };
     expect(weatherAt(5, at)).toEqual(weatherAt(5, at));

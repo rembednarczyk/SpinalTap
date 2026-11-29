@@ -9,7 +9,7 @@ import {
 } from "@seki/core";
 import type { Presence } from "../content/builders";
 import { CONTRACT_SITE_SPAWNS } from "../content/district-m0";
-import { SITE_PLANS, drinkerSchedule } from "../content/contract-plans";
+import { type CrewOnWay, SITE_PLANS, drinkerSchedule } from "../content/contract-plans";
 import { hooksOfKind } from "../content/contract-hooks";
 import type { Entity } from "./components";
 import { gangerEntity } from "./factory";
@@ -27,12 +27,14 @@ export const dayFlag = (contractId: string): string => `plan:day:${contractId}`;
 export const offPostFlag = (contractId: string, post: number): string => `plan:off:${contractId}:${post}`;
 /** Raised while W-3's smoker stands by the service gate during the sabotage (19:00-23:00, G-929). */
 export const smokeFlag = (contractId: string): string => `plan:smoke:${contractId}`;
-/** Raised at the acceptance of a job whose crew is on its way (`SitePlan.delay`), lowered when it turns up. */
+/** Raised at the acceptance of a job whose crew is on its way (`SitePlan.onWay`), lowered when it turns up. */
 export const onWayFlag = (contractId: string): string => `plan:way:${contractId}`;
-/** The tick a job's crew turns up at, for a site whose crew is on its way; undefined otherwise. */
-export const arrivalTick = (c: Contract, startTick: number): number | undefined => {
-  const delay = SITE_PLANS[c.siteId]?.delay;
-  return delay === undefined ? undefined : startTick + Math.round(delay * SIM_HZ);
+/** The way a job's crew is on, for a site whose crew comes later (a raid); undefined otherwise. */
+export const crewOnWay = (c: Contract): CrewOnWay | undefined => SITE_PLANS[c.siteId]?.onWay;
+/** The tick by which a crew on its way comes even if she has not come near (`CrewOnWay.limit`); undefined without one. */
+export const crewLimitTick = (c: Contract, startTick: number): number | undefined => {
+  const way = crewOnWay(c);
+  return way === undefined ? undefined : startTick + Math.round(way.limit * SIM_HZ);
 };
 /** Raised once the job is done and the crew by the way out moves in. */
 export const ambushFlag = (contractId: string): string => `plan:ambush:${contractId}`;
@@ -58,7 +60,7 @@ const docksKind = (c: Contract): boolean => ["escort", "infiltrate", "hack"].inc
 export const targetPresence = (c: Contract, i: number, base?: Presence): Presence | undefined => {
   const none = [...(base?.none ?? [])];
   if (hasModifier(c, "night_only")) none.push(dayFlag(c.id));
-  if (SITE_PLANS[c.siteId]?.delay !== undefined) none.push(onWayFlag(c.id));
+  if (crewOnWay(c)) none.push(onWayFlag(c.id));
   for (const h of hooksOfKind(contractKind(c))) if (h.reveal.kind === "rotation_gap" && h.reveal.post === i) none.push(offPostFlag(c.id, i));
   if (none.length === 0) return base;
   return { ...(base?.all ? { all: base.all } : {}), none };

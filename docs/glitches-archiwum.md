@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1022 Auto gracza pod wiaduktem Zamkowej i mostami Mełgiewskiej bierze pomost za podłoże
+- Ważność: S3 · Zasięg: Podwale pod wiaduktem Zamkowej (758,7; 155 → 728,3; 183,8), bulwar pod mostami Mełgiewskiej (2453; 352 → 2438; 248)
+- Opis: Znalezisko weryfikatora G-1016 (#1168): roadHeightAt (world/drive-surface.ts:15) pyta g.heightAt bez reach, więc pomost nad autem zawsze jest jego podłożem. Na main auto spada pod mapę (rel −20 m); od #1168 catchFallen łapie je dwa razy w 8 s i cofa, auto staje na skraju wiaduktu (along 15 z 42 m, 1 m/s). Kandydat: reach = from + STEP; ryzyko na końcach pomostów (G-339), więc osobny PR.
+- Status: naprawione (29.11, 1184 scalony); wcześniej: w PR (29.11, gałąź fix/g1022-auto-pod-wiaduktem); wcześniej: zgłoszone (29.11, weryfikator #1168)
+- Pakiet właściciela: packages/sim (world/drive-surface.ts, vehicle/suspension.ts)
+- Test przyjęcia: auto gracza jedzie Podwalem pod wiaduktem Zamkowej i bulwarem pod Mełgiewską po jezdni (y w ±0,3 m od drogi), bez catchFallen
+
+### G-1017 Kolumna pasażu Alchemii przebija strop rampy P-1
+- Ważność: S3 · Zasięg: rampa P-1 Alchemii, (414; 15)
+- Opis: Bryła i rysunek kolumny PASSAGE_COLUMNS (content/alchemia/front.ts, P1_RAMP.minX+4, z 15) od FOOT −3, a spód stropu rampy −2,3…−2,6: kolumna przebija strop o 0,4–0,7 m; auto gracza jadące osią x 414 staje przy z 12,4 (naprawiacz G-1016). Otwór schodów do P-2 osobno: G-1021.
+- Status: naprawione (29.11, 1181 scalony); wcześniej: w PR (29.11, gałąź fix/g1017-kolumna-rampy); wcześniej: zgłoszone (29.11, naprawiacz G-1016)
+- Pakiet właściciela: packages/sim (content/alchemia/front.ts, parking.ts)
+- Test przyjęcia: auto gracza na osi x 414 zjeżdża rampą do P-1 bez zatrzymania; kolumna kończy się pod stropem rampy
+
 ### G-1019 Rower przy Farze unosi się do 0,28 m nad pochyłym gruntem
 - Ważność: S4 · Zasięg: jeden stojak, Grodzka przy Farze (665,5; 72,7)
 - Opis: Sonda łowcy (29.11, zgłoszenie rowerów przy Bramie Grodzkiej): rower stojaka na spadku stoi płasko na wysokości stojaka, więc jego dalszy koniec wisi do 0,28 m nad gruntem. Przyczyna do ustalenia: wysokość stojaka z jednego punktu w tools/osm-import albo osadzenie modelu roweru bez dopasowania do gruntu w packages/engine. Zrzutu brak (G-1012).
