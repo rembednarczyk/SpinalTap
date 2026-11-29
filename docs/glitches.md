@@ -150,7 +150,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: żaden rekwizyt pod pomostem nie sięga wyżej niż spód pomostu
 
 ### G-073 Stare stragany pchlego targu na Placu Zamkowym wchodzą w drzewa i meble uliczne
-- Status: zgłoszone (z weryfikacji G-064)
+- Status: w PR (29.11, gałąź fix/g073-stragany; test packages/sim/test/market-stall-room.test.ts: 3 → 0 straganów bliżej niż 0,9 m od drzewa, stojaka, automatu albo słupa; z 8 w zgłoszeniu 5 zniknęło wcześniej); wcześniej: zgłoszone (z weryfikacji G-064)
 - Ważność: S4 (proponowana) · Zasięg: 8 straganów · Koszt: mały
 - Gdzie: Plac Zamkowy, np. (704.9, 266); stragany 0,3–0,8 m od drzew, stojaka na rowery, automatu biletowego i słupa ogłoszeniowego
 - Dowód: sonda weryfikatora G-064 na `WORLD_STREET_PROPS`; problem sprzed G-064 (nowe stragany z G-064 nie nachodzą na nic)
