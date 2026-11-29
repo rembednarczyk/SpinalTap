@@ -13,6 +13,7 @@ import { Site } from "../src/props-site.ts";
 import { PropSolidIndex, clearSpot } from "../src/props-solid.ts";
 import { cityProps } from "./city.ts";
 import { loadPropsPlan } from "../src/props-osm.ts";
+import { TRAFFIC_ROUTES, projectOn } from "../../../packages/sim/src/content/traffic.ts";
 
 const CHUNKS = [...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS];
 /** The plan as `pnpm osm:props` places it: with the OSM extract's furniture it lacks (G-099). */
@@ -33,6 +34,20 @@ const street = (): LublinChunkData => ({
   markings: [],
   pois: [],
 });
+
+/** The car routes at the street's level (Alchemia's ramps run their own way under T0's square). */
+const carRoutes = TRAFFIC_ROUTES.filter((r) => r.use !== "deliveries" && !r.ownWay);
+/** How near a car lane's axis a piece stands in it: half a car's width (0.9 m) and a lamp's post. */
+const LANE_CLEAR = 1.1;
+const inCarLane = (p: { readonly x: number; readonly z: number }): boolean => carRoutes.some((r) => projectOn(r.points, p.x, p.z).d < LANE_CLEAR);
+
+/**
+ * The pieces standing on a carriageway. A road lamp in front of a car park's cars, on its asphalt
+ * strip with no kerb (T-172), is not where they drive, unless a car lane runs over it (G-388:
+ * `byLot` takes 44 of the 62 lots, so the strip alone would excuse a lamp in the lane by any of them).
+ */
+const onCarRoad = <T extends { readonly prop: string; readonly x: number; readonly z: number }>(city: Site, items: readonly T[]): T[] =>
+  items.filter((i) => city.surfaceAt(i) === "road" && !(i.prop === "lamp-road" && city.byLot(i, 2) && !inCarLane(i)));
 
 describe("street furniture generator (ADR-0047)", () => {
   it("knows every kind of the plan: drawn, mapped to the nearest prop, or left out with a reason", () => {
@@ -307,7 +322,7 @@ describe("street furniture generator (ADR-0047)", () => {
     expect(sideOffset(paved, { x: 8, z: 30 }, { x: 0, z: 1 }, "path", 4)).toBeGreaterThanOrEqual(5);
   });
 
-  it("moves a traffic light from its node in the road's axis onto the pavement; covers and bollards stay", () => {
+  it("moves a traffic light from its node in the road's axis onto the pavement; covers and bollards stay", { timeout: 60_000 }, () => {
     const site = new Site([street()]);
     const at = offRoad(site, { x: 40, z: 30.5 })!;
     expect(site.surfaceAt(at)).toBe("walk");
@@ -315,12 +330,26 @@ describe("street furniture generator (ADR-0047)", () => {
     expect(at.z).toBeCloseTo(34.6, 1);
     expect(offRoad(site, { x: 40, z: 24 })).toEqual({ x: 40, z: 24 });
     expect(offRoad(site, { x: 40, z: 30 }, 2)).toBeNull();
-    // Over the whole city: only covers and bollards stand where the cars drive. A road lamp in front
-    // of a car park's cars, on its asphalt strip with no kerb (T-172), is not where they drive.
+    // Over the whole city: only covers and bollards stand where the cars drive.
     const { byChunk } = cityProps();
     const city = new Site(CHUNKS);
-    const onRoad = [...byChunk.values()].flat().filter((i) => city.surfaceAt({ x: i.x, z: i.z }) === "road" && !(i.prop === "lamp-road" && city.byLot({ x: i.x, z: i.z }, 2)));
-    expect(onRoad.filter((i) => i.prop !== "manhole" && i.prop !== "bollard").length).toBeLessThanOrEqual(1);
+    expect(onCarRoad(city, [...byChunk.values()].flat()).filter((i) => i.prop !== "manhole" && i.prop !== "bollard").length).toBeLessThanOrEqual(1);
+  });
+
+  it("counts a road lamp in a car lane by a car park as on the road (G-388)", { timeout: 60_000 }, () => {
+    // A point of a car route on asphalt within 2 m of a lot: a lamp there stands where the cars drive.
+    const city = new Site(CHUNKS);
+    const samples = carRoutes.flatMap((r) =>
+      r.points.slice(1).flatMap(([bx, bz], k) => {
+        const [ax, az] = r.points[k]!;
+        const n = Math.ceil(Math.hypot(bx - ax, bz - az));
+        return Array.from({ length: n }, (_, j) => ({ x: ax + ((bx - ax) * j) / n, z: az + ((bz - az) * j) / n }));
+      }),
+    );
+    const lane = samples.find((p) => city.surfaceAt(p) === "road" && city.byLot(p, 2));
+    expect(lane).toBeDefined();
+    const lamp = { prop: "lamp-road" as const, x: lane!.x, y: 0, z: lane!.z, yaw: 0, variant: 0 };
+    expect(onCarRoad(city, [lamp])).toEqual([lamp]);
   });
 
   it("moves a sculpture from a node on a facade out of the wall by its footprint", () => {

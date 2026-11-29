@@ -834,7 +834,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (walka, raycast)
 
 ### G-388 `Site.byLot(p, 2)` obejmuje 44 z 62 parkingów; generator pomija tam `offRoad` dla latarni
-- Status: zgłoszone (6.11, weryfikator #318)
+- Status: w PR (29.11, gałąź test/g388-latarnie-przy-parkingu): test props.test.ts zwalnia lamp-road przy parkingu tylko poza pasem aut (oś trasy dalej niż 1,1 m); dziś żadna latarnia miasta nie stoi na pasie; wcześniej: zgłoszone (6.11, weryfikator #318)
 - Ważność: S4 (narzędzia/generator) · Zasięg: `lamp-road` i `lamp-modern-pole` w 2 m od parkingu `surface` nie są spychane z jezdni; przed latarnią w pasie ruchu chroni dziś tylko skan `furniture-in-car-lane` (0), `props.test.ts` jej nie złapie · Koszt: mały
 - Pakiet właściciela: tools/osm-import (`props-gen`, `props-site`)
 - Test przyjęcia: test `props.test.ts` łapie latarnię w pasie ruchu także przy parkingu
