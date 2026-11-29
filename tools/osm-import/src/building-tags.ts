@@ -202,11 +202,11 @@ const heights = (tags: Tags, opts: { area: number; shops: boolean; range: readon
   return { walls: floors(levels), roof, levels, source: "default" };
 };
 
-/** Landmark names the renderer may label: anything named that is not a plain block of flats. */
+/** Landmark names the renderer may label: anything named that is not a plain block of flats; a listed building (`heritage`) keeps its name (T-390). */
 export const landmarkName = (tags: Tags, use: BuildingUse): string | undefined => {
   const name = tags["name:pl"] ?? tags.name;
   if (!name) return undefined;
-  if (use !== "residential" || tags.historic !== undefined || tags.tourism !== undefined) return name;
+  if (use !== "residential" || tags.historic !== undefined || tags.heritage !== undefined || tags.tourism !== undefined) return name;
   return undefined;
 };
 
