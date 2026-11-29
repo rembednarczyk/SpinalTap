@@ -2356,6 +2356,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, użytkownik; pomiar orkiestratora)
 - Pakiet właściciela: packages/sim (content/lublin/furniture.ts PARTS, content/*), packages/engine (rysowane bez bryły)
 - Test przyjęcia: kontrola skanu: każdy rysowany obiekt stały wyższy niż ok. 0,3 m i szerszy niż ok. 0,1 m ma bryłę w sim albo jest na liście świadomie przechodnich (np. fontanna, wiszące, płaskie); baza tylko spada
+- Audyt łowcy 29.11: słupki z bryłą 2590 z 2590 (próba ruchu 14 z 14 zablokowanych), jedyne źródło słupków to StreetPropItem bollard; pojazdy 320, drzewa 2032, bariery (poza otworami bram), rusztowania i kontenery mają bryły. Braki rozpisane: G-1034 łańcuchy słupków, G-1035 krzewy, figury i siedziska, G-1036 przystanki, potykacze, donice i ogródki, G-1037 drobne meble i detal. Kontrola skanu: solid-missing (próg 0,45 m = STEP_HEIGHT zamiast 0,3, ok. 863 miejsc dziś) i chain-walkable (1608 odcinków), baza tylko spada.
 
 ### G-1029 Auto gracza przy wschodniej ścianie rampy P-1 staje w otwartej części
 - Ważność: S4 · Zasięg: rampa P-1 Alchemii, pas x 416,5–418 (chodnik rampy), z −0,3
@@ -2391,6 +2392,34 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, naprawiacz G-1022)
 - Pakiet właściciela: packages/sim (world/vehicle/world-car.ts)
 - Test przyjęcia: auto bez stood złapane pod mostem wraca na jezdnię pod pomostem, nie na pomost
+
+### G-1034 Łańcuchy rzędów słupków bez bryły: gracz przechodzi między słupkami
+- Ważność: S3 · Zasięg: całe miasto: 1608 odcinków łańcucha, 2848 m, np. (−95,1; −53,6), (−20,4; −188,1), (−96,2; −65,4), (−86,0; −253,8)
+- Opis: Audyt G-1028 (29.11): słupki (2590 w scenerii) mają bryły, ale łańcuch między nimi (wisi na 0,75 m, ponad STEP_HEIGHT 0,45) nie ma: w próbie ruchu 23 z 24 odcinków gracz przeszedł między słupkami.
+- Status: zgłoszone (29.11, audyt G-1028)
+- Pakiet właściciela: packages/sim (content/lublin/furniture.ts chainSegments, content/street-props.ts)
+- Test przyjęcia: próba ruchu poprzecznie do odcinka: gracz zatrzymany; kontrola skanu chain-walkable, baza 0
+
+### G-1035 Krzewy, stojące figury i granitowe siedziska bez bryły
+- Ważność: S3 · Zasięg: shrubs 421 z 459 (np. (−142,9; −51,2), (1034,1; 312,4)), stojące figure 209 (np. (−78,2; −252,5), (512,7; −207,5)), granite-block 70 (np. (18,2; −45,7), (−61,3; −50,0))
+- Opis: Audyt G-1028 (29.11): próba ruchu przeszła środkiem krzewów 11 z 14, stojących ludzi 14 z 14, siedzisk 14 z 14. Siedzisko granitowe ma szczyt 0,45 m równy STEP_HEIGHT, więc jego bryła potrzebuje szczytu ok. 0,5 m, inaczej gracz na nie wejdzie. Siedzące figury siedzą na ławkach z bryłą.
+- Status: zgłoszone (29.11, audyt G-1028)
+- Pakiet właściciela: packages/sim (content/lublin/furniture.ts PARTS; figury przez figureLayout)
+- Test przyjęcia: pchnięcie w krzew, stojącą postać i siedzisko zatrzymuje gracza na co najmniej 0,45 m od środka
+
+### G-1036 Przystanki, potykacze, donice i ogródki kawiarni bez bryły
+- Ważność: S3 · Zasięg: bus-stop 18 z 19 (np. (233,9; −164,2)), a-frame-sign 30 (np. (546,0; −74,1)), planter 21 z 32 (np. (138,6; −56,3)), cafe-garden 38 (np. (−131,4; −163,4))
+- Opis: Audyt G-1028 (29.11): słupy przystanków, potykacze, donice i ogródki (stoliki, krzesła, słup parasola, barierka 0,55 m) bez bryły; próba ruchu przeszła 14 z 14 dla każdego rodzaju, donice 11 z 14. Podest ogródka 0,12 m zostaje do przejścia.
+- Status: zgłoszone (29.11, audyt G-1028)
+- Pakiet właściciela: packages/sim (content/lublin/furniture.ts PARTS)
+- Test przyjęcia: gracz zatrzymany przy każdym z czterech rodzajów; przez podest ogródka przechodzi
+
+### G-1037 Drobne meble i detal pomieszczeń bez bryły
+- Ważność: S4 · Zasięg: floodlight 15 (np. (461,0; −97,0)), street-plate na słupie 4, kosze na peronach metra 4 ((61,0; 13,9), (430,0; −120,0), (718,8; 273,0), (2514,0; 385,0)), room-detail ok. 33 (w3h-station ×4 przy (2519–2537; 412–424), w3h-barrels, w3h-jack, w3b-pump, lit-skid ×3, targ-bulb-pole ×3, clinic-stool, fh-stool, fara-telescope, kat-terminal, dw-kiku, metro-vent ×4, metro-validator ×4)
+- Opis: Audyt G-1028 (29.11): mniejsze obiekty stojące rysowane bez bryły; próba ruchu przeszła przez każdy z listy. Do rozpoznania przy okazji: 4 budynki przepuszczające na 3,25 m (#388 (−168,7; −32,2), #1368 (315,1; −94,0), #1389 (376,8; −175,6), Wieża Trynitarska (587,1; −153,8); możliwe przejścia), 9 bloków wnętrz solid:false przy (309–321; −99,8), słupki bram barier.
+- Status: zgłoszone (29.11, audyt G-1028)
+- Pakiet właściciela: packages/sim (furniture.ts, content/*-detail.ts)
+- Test przyjęcia: każdy obiekt z listy zatrzymuje gracza
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
