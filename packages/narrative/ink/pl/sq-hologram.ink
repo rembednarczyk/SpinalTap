@@ -149,9 +149,13 @@ NAO: Pozwolenie trzyma. System Tessenu twierdzi, że kościół jest legalny do 
 }
 -> END
 
-// Część Hideo, z jego rozmowy (`m4-ulica.ink`): nakaz o każdej porze, pozwolenie i projektor po zmroku.
+// Część Hideo, z jego rozmowy (`m4-ulica.ink`): nakaz, pozwolenie i projektor po zmroku (daleko od fary i od Kurosawy na Zamkowej, więc jego przyjście dzieje się poza wzrokiem).
 === faithful_hideo ===
 = warrant
+{ not night_paper():
+    HIDEO: Nie za dnia. O takich nakazach mówię po zmroku. SAKE albo moja brama na Bramowej.
+    -> hideo.talk
+}
 ~ set_flag("faithful_warrant")
 SEKI: Tessen wyłącza hologram na farze?
 HIDEO: Fara. Tak. Noszę ten nakaz w torbie jak kamień. „Nielicencjonowana projekcja obiektu historycznego”.

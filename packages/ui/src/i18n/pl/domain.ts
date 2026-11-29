@@ -207,7 +207,7 @@ export const plDomain = {
   "quest.m3_zrodlo.core_choice": "Wróć do archiwistki przy Kaplicy i zdecyduj, co stanie się z rdzeniem",
   // Zadania poboczne (ADR-0108): brane w rozmowie.
   "quest.sq_faithful_hologram.title": "Wierni hologramu",
-  "quest.sq_faithful_hologram.warrant": "Tessen wyłącza hologram fary. Zapytaj Hideo o nakaz (nocą SAKE na Rynku, za dnia Grodzka)",
+  "quest.sq_faithful_hologram.warrant": "Tessen wyłącza hologram fary. Zapytaj Hideo o nakaz po zmroku (SAKE na Rynku albo jego brama na Bramowej)",
   "quest.sq_faithful_hologram.kagami_offer": "Kagami chce skanu kościoła. Kurosawa czeka na Zamkowej, pod Bramą Grodzką",
   "quest.sq_faithful_hologram.kagami_offer.castle": "Kagami chce skanu kościoła. Kurosawa jest na dziedzińcu Zamku",
   "quest.sq_faithful_hologram.kagami_offer.away": "Kagami chce skanu kościoła, ale Kurosawa na razie zniknął: najpierw jego czyściciele w przejściu pod frontem Alchemii",

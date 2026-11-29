@@ -46,16 +46,22 @@ describe("Wierni hologramu in ink (ADR-0108)", () => {
     expect(again.runtime.start("setsuko", at(22)).choices.map((c) => c.tone)).toContain("main");
   });
 
-  it.each(LOCALES)("Hideo shows the order at any hour, once (%s)", (locale) => {
+  it.each(LOCALES)("Hideo shows the order only after dark, once (%s)", (locale) => {
+    // By day he stands by the bus stop on Zamkowa, some 24 m from Kurosawa's place: the order's flag
+    // brings Kurosawa there, so it is given only where Hideo stands after dark, far out of his sight.
+    const day = setup(locale);
+    const asked = day.runtime.choose(mainChoice(day.runtime.start("hideo", at(12, STARTED))));
+    expect(flagsOf(day.commands)).toEqual([]);
+    expect(mainChoice(asked)).toBeGreaterThanOrEqual(0);
     const { runtime, commands } = setup(locale);
-    const talk = runtime.start("hideo", at(12, STARTED));
+    const talk = runtime.start("hideo", at(22, STARTED));
     const i = mainChoice(talk);
     expect(i).toBeGreaterThanOrEqual(0);
     const after = runtime.choose(i);
     expect(flagsOf(commands)).toEqual([FAITHFUL.warrant]);
     // Back in his talk, the order's question gone.
     expect(mainChoice(after)).toBe(-1);
-    expect(mainChoice(setup(locale).runtime.start("hideo", at(12)))).toBe(-1);
+    expect(mainChoice(setup(locale).runtime.start("hideo", at(22)))).toBe(-1);
   });
 
   it.each(LOCALES)("Kurosawa makes Kagami's offer on Zamkowa and in act II's passage (%s)", (locale) => {

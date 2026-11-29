@@ -149,9 +149,13 @@ NAO: The permit holds. Tessen's system says the church is legal until 2080. I ga
 }
 -> END
 
-// Hideo's part, from his talk (`m4-ulica.ink`): the order at any hour, the permit and the projector after dark.
+// Hideo's part, from his talk (`m4-ulica.ink`): the order, the permit and the projector after dark (far from the fara and from Kurosawa on Zamkowa, so his coming is out of sight).
 === faithful_hideo ===
 = warrant
+{ not night_paper():
+    HIDEO: Not in daylight. Orders like that I talk about after dark. SAKE, or my doorway on Bramowa.
+    -> hideo.talk
+}
 ~ set_flag("faithful_warrant")
 SEKI: Tessen is switching off the hologram at the fara?
 HIDEO: The fara. Yes. I carry the order in my bag like a stone. "Unlicensed projection of a historical object."
