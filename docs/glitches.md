@@ -2364,6 +2364,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/app (city-map)
 - Test przyjęcia: street-unlabelled 7 → 0
 
+### G-1012 Lokalny podgląd gry pod SwiftShaderem często nie zgłasza gotowości (ready) w 15 min
+- Ważność: S4 · Zasięg: narzędzia: zrzuty i e2e w kontenerze sesji (vite preview + chromium SwiftShader), ok. 4 z 6 prób 29.11
+- Opis: window.__seki.ready (scene.executeWhenReady) nie przychodzi przez 15 min w ok. 2/3 prób, a w pozostałych przychodzi po ok. 105 s. Sonda 29.11: brak wiszących żądań sieci, brak pageerror, maszyna bezczynna, więc przyczyna leży w scenie (materiał albo efekt nigdy isReady pod SwiftShaderem). W CI rozruch przechodzi. Skutek: zrzuty wyglądu (umiejętność glitch-shots) trzeba ponawiać po kilka razy.
+- Status: zgłoszone (29.11, orkiestrator przy zrzutach Wiernych hologramu)
+- Pakiet właściciela: packages/app (rozruch), e2e (QA)
+- Test przyjęcia: 10 kolejnych rozruchów podglądu w kontenerze daje ready w 180 s; ślad, który materiał albo efekt nie jest gotowy
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
