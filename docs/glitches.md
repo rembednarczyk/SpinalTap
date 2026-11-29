@@ -796,7 +796,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: w tych przypadkach skoki w drugiej połowie ≤ 4, bez biegu w miejscu
 
 ### G-375 `elevatorSystem` przesuwa bramki windy bez sprawdzenia, czy ktoś stoi na ich linii
-- Status: zgłoszone (6.11, weryfikator #312)
+- Status: w naprawie (29.11, gałąź fix/g375-bramka-windy; test packages/sim/test/lift-gate-obstruction.test.ts); wcześniej: zgłoszone (6.11, weryfikator #312)
 - Ważność: S4 · Zasięg: windy ADR-0020 (targ, Alchemia); zgniatanie sprawdza tylko platforma przy zjeździe · Koszt: mały
 - Pakiet właściciela: packages/sim (`elevator-system`)
 
