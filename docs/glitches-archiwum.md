@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1019 Rower przy Farze unosi się do 0,28 m nad pochyłym gruntem
+- Ważność: S4 · Zasięg: jeden stojak, Grodzka przy Farze (665,5; 72,7)
+- Opis: Sonda łowcy (29.11, zgłoszenie rowerów przy Bramie Grodzkiej): rower stojaka na spadku stoi płasko na wysokości stojaka, więc jego dalszy koniec wisi do 0,28 m nad gruntem. Przyczyna do ustalenia: wysokość stojaka z jednego punktu w tools/osm-import albo osadzenie modelu roweru bez dopasowania do gruntu w packages/engine. Zrzutu brak (G-1012).
+- Status: naprawione (29.11, 1174 scalony); wcześniej: w PR (29.11, gałąź fix/g1019-rower-spadek); wcześniej: zgłoszone (29.11, łowca)
+- Pakiet właściciela: tools/osm-import (wysokość stojaka) albo packages/engine (osadzenie modelu)
+- Test przyjęcia: sonda wysokości kół nad gruntem dla każdego roweru stojaka: najwyżej 0,05 m
+
 ### G-1018 Skaner trzymany ponad ok. 10 s: auta zwalniają do 0,78 zamiast 0,6
 - Ważność: S4 · Zasięg: ruch uliczny przy długim skanowaniu (SCAN_TIME_SCALE 0,6, ADR-0029); Kairos nie dotyczy (okno najwyżej 3,92 s opóźnienia, poniżej BEHIND_MAX 4 s)
 - Opis: Znalezisko weryfikatora #1165: po osiągnięciu BEHIND_MAX (traffic-system.ts:437) auta odstają od rozkładu jak w korku, a GAIN popycha je do HURRY (:588), więc w spowolnionym czasie jadą 0,6 × 1,3 = 0,78. Sonda, kolejne okna po 4 s skanowania: 0,599, 0,600, 0,650, 0,782, 0,780. Niezgodne z ADR-0029 („zwalnia świat do 0,6”); dopisek w ADR-0050 tego nie opisuje. Propozycja: w spowolnieniu nie doganiać rozkładu (want najwyżej tt.v) albo opisać w ADR.

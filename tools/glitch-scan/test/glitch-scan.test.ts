@@ -20,7 +20,7 @@ import { decalChecks } from "./decal-pieces";
 import { lublinDecalWorld } from "./decal-world";
 import { doorChecks } from "./door-pieces";
 import { droneChecks } from "./drone-pieces";
-import { airMesh } from "./patrol-mesh";
+import { airMesh, scanProps } from "./patrol-mesh";
 import { patrolChecks } from "./patrol-pieces";
 import { deckPaint, mapGround } from "./deck-paint";
 import { drawnPieces, pavingOverlapSteps } from "./paving-overlap";
@@ -101,6 +101,7 @@ import { canopyWithoutTree } from "./canopy-trees";
 import { stallsOnPosts } from "./canopy-posts";
 import { lampsInCrown } from "./lamp-crown";
 import { propsSunk } from "./prop-sunk";
+import { bikeWheelsFloating } from "./bike-wheels";
 import { treesThroughDeck } from "./tree-deck-crown";
 import { deckRings, treesByDeck, treesInStructure } from "./tree-structures";
 import { cityMeasuredPieces, cityMeasuredTrees, treesBelowMeasured, treesRoofCaptured, treesUnmeasured } from "./tree-heights";
@@ -2600,6 +2601,8 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "tree-crown-through-deck": () => treesThroughDeck([...BRIDGE_DECKS.values()].flat(), Object.values(WORLD_STREET_PROPS).flat()),
   /** A piece of furniture standing more than 5 cm under the paving drawn at its point: a bench's legs in a raised sidewalk (G-258, `prop-sunk.ts`). */
   "prop-sunk": () => propsSunk(Object.values(WORLD_STREET_PROPS).flat(), groundY),
+  /** A bike parked at a rack, as the renderer places its model, with a tyre more than 5 cm over the ground: level on a slope by the Fara (G-1019, `bike-wheels.ts`). */
+  "bike-wheel-floating": () => bikeWheelsFloating(Object.values(WORLD_STREET_PROPS).flat(), scanProps(), groundY),
   /** A street lamp whose lantern hangs inside a tree's drawn crown: the light in the leaves (G-267, `lamp-crown.ts`). */
   "lamp-in-crown": () => lampsInCrown(Object.values(WORLD_STREET_PROPS).flat()),
   /** A tree OSM names a genus of the renderer's models (`genus`, `species`: Quercus, Populus...) drawn as another one: the oaks and the "Baobab" of Plac Litewski as limes and maples (G-423, `tree-species.ts`). */
