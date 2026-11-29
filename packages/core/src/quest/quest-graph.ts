@@ -18,11 +18,16 @@ export interface RewardItem {
   readonly qty: number;
 }
 
-export type QuestReward =
+/**
+ * A step's reward. With `when` it is paid only if that condition holds as the step ends: a step
+ * that ends in several ways (`any`) pays each way its own (ADR-0108, "Wierni hologramu").
+ */
+export type QuestReward = (
   | { readonly type: "eddies"; readonly amount: number }
   | { readonly type: "reputation"; readonly faction: FactionId; readonly delta: number }
   | { readonly type: "memory"; readonly memoryId: MemoryId }
-  | { readonly type: "items"; readonly items: readonly RewardItem[] };
+  | { readonly type: "items"; readonly items: readonly RewardItem[] }
+) & { readonly when?: QuestCondition };
 
 /**
  * Who the step sends the player to, by the character's key in the content (`fixer`, `ume`).
@@ -114,6 +119,12 @@ export const stepObjective = (step: QuestStep, flags: Flags): string =>
 export const stepTarget = (step: QuestStep, flags: Flags): QuestTarget | undefined =>
   step.variants?.find((v) => evaluateCondition(v.when, flags))?.target ?? step.target;
 
+/** The rewards of `step` the way it ended pays: those without a condition and those whose `when` holds. */
+export const paidRewards = (step: QuestStep, flags: Flags): readonly QuestReward[] => {
+  const paid = step.rewards.filter((r) => !r.when || evaluateCondition(r.when, flags));
+  return paid.length === step.rewards.length ? step.rewards : paid;
+};
+
 export const startQuest = (log: QuestLog, quest: QuestDefinition): QuestLog =>
   log[quest.id] ? log : { ...log, [quest.id]: { status: "active", stepIndex: 0 } };
 
@@ -145,10 +156,10 @@ export const evaluateQuests = (
       const nextStep = quest.steps[nextIndex];
       if (nextStep) {
         progress = { status: "active", stepIndex: nextIndex };
-        transitions.push({ type: "advanced", questId: quest.id, step: nextStep, rewards: step.rewards, xp: step.xp ?? 0 });
+        transitions.push({ type: "advanced", questId: quest.id, step: nextStep, rewards: paidRewards(step, flags), xp: step.xp ?? 0 });
       } else {
         progress = { status: "completed" };
-        transitions.push({ type: "completed", questId: quest.id, title: quest.title, rewards: step.rewards, xp: (step.xp ?? 0) + (quest.xp ?? 0) });
+        transitions.push({ type: "completed", questId: quest.id, title: quest.title, rewards: paidRewards(step, flags), xp: (step.xp ?? 0) + (quest.xp ?? 0) });
         for (const follow of definitions) {
           const first = follow.steps[0];
           if (follow.startsAfter !== quest.id || next[follow.id] || !first) continue;

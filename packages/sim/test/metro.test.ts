@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type SaveSnapshot, metroFare, metroRideSeconds } from "@seki/core";
+import { METRO_PASS_FLAG, type SaveSnapshot, metroFare, metroRideSeconds } from "@seki/core";
 import { METRO_ENTRANCES, SIM_HZ, Simulation, metroStation, stateHash } from "../src";
 import { collect, input, run, teleportPlayer } from "./helpers";
 
@@ -103,6 +103,19 @@ describe("riding the metro (ADR-0034)", () => {
     // The world went on meanwhile.
     expect(sim.clock.seconds).toBeGreaterThan(clock + 60 * metroRideSeconds("shinsekai", "doki") - 60);
     expect(sim.domain.metro.ride).toBeNull();
+  });
+
+  it("rides for nothing with Hideo's standing pass, even with an empty wallet (ADR-0108, Wierni hologramu)", () => {
+    const snap = Simulation.create({ seed: 2 }).snapshot(null, "t", "");
+    const sim = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, wallet: { eddies: 0 }, flags: [...snap.domain.flags, METRO_PASS_FLAG] } });
+    atKiosk(sim, "shinsekai");
+    const departed = collect<{ from: string; to: string }>(sim, "MetroDeparted");
+    const paid = collect(sim, "EddiesChanged");
+    sim.enqueue({ type: "travel-metro", to: "doki" });
+    run(sim, 1);
+    expect(departed).toEqual([expect.objectContaining({ from: "shinsekai", to: "doki" })]);
+    expect(sim.domain.wallet.eddies).toBe(0);
+    expect(paid).toEqual([]);
   });
 
   it("buys in the hall of entrance B and gets off on the platform of the destination's A", () => {

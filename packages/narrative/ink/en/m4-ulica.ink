@@ -33,6 +33,13 @@
     HIDEO: Because it's the shortest way to the bus. The Hebi stand under the footbridge counting people's wallets, so I keep to the middle and look at the cobbles.
     HIDEO: Kaito supposedly pays for the ones dealing down there. I'm just saying what I see.
     -> talk
+// The side job "Wierni hologramu" (ADR-0108, `sq-hologram.ink`).
++ { has_flag("quest_start:sq_faithful_hologram") && not has_flag("faithful_warrant") } [Tessen is switching off the hologram at the fara? #tone:main]
+    -> faithful_hideo.warrant
++ { has_flag("faithful_plan_keep") && not has_flag("faithful_kept") } [About the fara's permit. #tone:main]
+    -> faithful_hideo.permit
++ { has_flag("faithful_plan_hand") && not has_flag("faithful_surrendered") } [I've got the fara's projector. #tone:main]
+    -> faithful_hideo.projector
 + [Take care. #tone:leave]
     SEKI: Take care.
     HIDEO: Of the handrail. Every morning and every evening.

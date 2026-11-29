@@ -1,0 +1,1 @@
+Pierwsze zadanie poboczne „Wierni hologramu” na Placu po Farze: kościelna Setsuko i Nao przy hologramie fary, nakaz Hideo, oferta Kurosawy i trzy zakończenia (czuwanie wiernych, pieniądze Kagami, stały bilet metra) (ADR-0108).

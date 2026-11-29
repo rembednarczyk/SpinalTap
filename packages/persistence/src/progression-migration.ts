@@ -21,6 +21,8 @@ const V17_QUEST_XP: Readonly<Record<string, { readonly steps: readonly number[];
   m3_lustro: { steps: [600, 1000, 1000, 1500], quest: 3000 },
   // Act III (ADR-0095) came later; no v16 save has it, but the table stays the quests' XP of today.
   m3_zrodlo: { steps: [800, 1500, 2000], quest: 4000 },
+  // The first side job (ADR-0108), likewise later than v16.
+  sq_faithful_hologram: { steps: [100, 100, 150, 250], quest: 300 },
 };
 
 /**

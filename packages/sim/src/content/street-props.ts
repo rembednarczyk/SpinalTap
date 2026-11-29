@@ -6,6 +6,7 @@ import { KANAL_ACTORS, KANAL_PROPS } from "./district-kanal";
 import { ALCHEMIA_MARKET_ACTORS, ALCHEMIA_MARKET_PROPS } from "./alchemia/market";
 import { SELLER_ACTORS } from "./alchemia/sellers";
 import { CASTLE_ACT3_ACTORS } from "./castle-act3";
+import { FAITHFUL_ACTORS } from "./faithful-hologram";
 import { FRONT_FOOTPRINTS, L2_SLABS } from "./alchemia/front";
 import { ARCADE_FRONT } from "./alchemia/arcade-front";
 import { W3_ACTORS, W3_PROPS } from "./tessen-w3";
@@ -28,7 +29,17 @@ const distanceToRect = (x: number, z: number, r: Rect): number => Math.hypot(Mat
 /** What the game adds to the map, in the order its entity ids are reserved. */
 export const GAME_PROPS: readonly StaticProp[] = [...DISTRICT_M0_PROPS, ...KANAL_PROPS, ...ALCHEMIA_MARKET_PROPS, ...W3_PROPS];
 // The gangs' groups (ADR-0091 stage 4) last, so the ids of the actors before them stay; Alchemia's sellers (ADR-0101) after them.
-export const GAME_ACTORS: readonly ActorDef[] = [...DISTRICT_M0_ACTORS, ...KANAL_ACTORS, ...ALCHEMIA_MARKET_ACTORS, ...W3_ACTORS, ...TERRITORY_ACTORS, ...CASTLE_ACT3_ACTORS, ...SELLER_ACTORS];
+// The side jobs' people (ADR-0108) before the sellers, who stay last (none of them shares a chunk with the sellers).
+export const GAME_ACTORS: readonly ActorDef[] = [
+  ...DISTRICT_M0_ACTORS,
+  ...KANAL_ACTORS,
+  ...ALCHEMIA_MARKET_ACTORS,
+  ...W3_ACTORS,
+  ...TERRITORY_ACTORS,
+  ...CASTLE_ACT3_ACTORS,
+  ...FAITHFUL_ACTORS,
+  ...SELLER_ACTORS,
+];
 
 /** A set piece's or a game block's clearance from the map's furniture (m). */
 const FURNITURE_CLEARANCE = 1.2;

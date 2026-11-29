@@ -231,7 +231,8 @@ export const QUEST_SOURCE: QuestDefinition = {
   ],
 };
 
-export const QUEST_DEFINITIONS: readonly QuestDefinition[] = [QUEST_FIRST_CONTRACT, QUEST_ECHO, QUEST_MIRROR, QUEST_SOURCE];
+/** The main thread in order (the game's whole list with the side jobs is `QUEST_DEFINITIONS`, `catalog.ts`). */
+export const MAIN_QUESTS: readonly QuestDefinition[] = [QUEST_FIRST_CONTRACT, QUEST_ECHO, QUEST_MIRROR, QUEST_SOURCE];
 
 /**
  * The scene that should play on its own as soon as the player is free: an unplayed memory
@@ -249,4 +250,3 @@ export const pendingScene = (domain: { readonly character: CharacterState; reado
   return null;
 };
 
-export const findQuest = (id: string): QuestDefinition | undefined => QUEST_DEFINITIONS.find((q) => q.id === id);

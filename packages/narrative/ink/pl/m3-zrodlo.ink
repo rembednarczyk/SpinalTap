@@ -86,6 +86,9 @@ REN: Kagami niczego nie odzyskuje. Archiwum nigdy od nich nie wyszło. My tylko 
     KUROSAWA: Archiwistka czeka przy Kaplicy. Nie każmy jej czekać.
     -> END
 }
+{ has_flag("faithful_warrant") && not has_flag("faithful_offer"):
+    -> faithful_kurosawa
+}
 KUROSAWA: Zamek jest dla pani otwarty, przynajmniej na razie.
 -> END
 
@@ -97,6 +100,9 @@ KUROSAWA: Nasz rdzeń stoi w Kaplicy Trójcy. Grube mury, freski, zero zasięgu.
     KUROSAWA: Kaito mówi, że pani zawsze doprowadza sprawy do końca.
 }
 - (ask)
++ { has_flag("faithful_warrant") && not has_flag("faithful_offer") } [A kościół na Placu po Farze? #tone:optional]
+    SEKI: A kościół na Placu po Farze?
+    -> faithful_kurosawa_pitch -> ask
 * [Co będzie, jak znajdziecie te dwa dni? #tone:optional]
     SEKI: Co będzie, jak znajdziecie te dwa dni?
     KUROSAWA: Zapis będzie kompletny. Kompletny zapis można sprzedać. Niekompletny tylko przechować.

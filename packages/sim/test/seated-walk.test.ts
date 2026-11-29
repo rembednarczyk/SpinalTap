@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ActivityId } from "@seki/core";
 import { ACTIVITY_STILL_SPEED, SCHEDULES, SIM_HZ, Simulation, spotNear } from "../src";
+import { GAME_ACTORS } from "../src/content/street-props";
 import { byKey, input, run, teleportPlayer } from "./helpers";
 
 /*
@@ -11,6 +12,15 @@ import { byKey, input, run, teleportPlayer } from "./helpers";
  */
 
 const SEATED: readonly ActivityId[] = ["sit", "sleep"];
+
+/** A new game, with the flags that bring a figure of a side job's ending into the world (ADR-0108: the vigil at the fara). */
+const gameWith = (key: string): Simulation => {
+  const flags = GAME_ACTORS.find((a) => a.spawn.key === key)?.when?.all ?? [];
+  const sim = Simulation.create({ seed: 7 });
+  if (flags.length === 0) return sim;
+  const snap = sim.snapshot(null, "t", "");
+  return Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, flags: [...new Set([...snap.domain.flags, ...flags])].sort() } });
+};
 
 /** Skips time to the given minute of the day, in one step. */
 const skipTo = (sim: Simulation, minute: number) => {
@@ -41,7 +51,7 @@ describe("G-732: nobody walks seated", () => {
   });
 
   it.each(seatedLegs)("$key, $label: seated only while standing still", ({ key, at, seat, arriving }) => {
-    const sim = Simulation.create({ seed: 7 });
+    const sim = gameWith(key);
     // By the seat, so its chunk is loaded with the figure in it.
     teleportPlayer(sim, spotNear(seat.x + 3, seat.z + 3), 0);
     // Gun away: drawn on the Hebi's ground, a patrol walking by warns her, the minutes skipped run

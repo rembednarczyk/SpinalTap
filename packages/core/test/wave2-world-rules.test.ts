@@ -43,6 +43,15 @@ describe("metro rules (ADR-0034)", () => {
     expect(metroRefusal({ ...ok, eddies: 24 })).toBe("funds");
     expect(metroRefusal({ ...ok, eddies: 25 })).toBeNull();
   });
+
+  it("lets a standing pass ride for nothing, the kiosk's other rules unchanged", () => {
+    expect(metroFare("doki", "shinsekai", true)).toBe(0);
+    const pass = { from: "kanal", to: "doki", riding: false, eddies: 0, contract: false, heat: 0, pass: true } as const;
+    expect(metroRefusal(pass)).toBeNull();
+    expect(metroRefusal({ ...pass, pass: false })).toBe("funds");
+    expect(metroRefusal({ ...pass, riding: true })).toBe("riding");
+    expect(metroRefusal({ ...pass, contract: true, heat: 1 })).toBe("watched");
+  });
 });
 
 describe("street encounters (ADR-0034)", () => {

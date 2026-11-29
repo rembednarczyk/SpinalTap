@@ -31,6 +31,10 @@ export const SPEAKERS: Readonly<Record<string, Named | Keyed>> = {
   GORO: { name: "Goro" },
   KENTA: { name: "Kenta" },
   FUMIKO: { name: "Fumiko" },
+  // The side job "Wierni hologramu" on Plac po Farze (ADR-0108).
+  SETSUKO: { key: "speaker.setsuko" },
+  NAO: { name: "Nao" },
+  WIERNY: { key: "speaker.wierny" },
   // Neon Koi (ADR-0038).
   BARMAN: { key: "speaker.barman" },
   BYWALEC: { key: "speaker.bywalec" },

@@ -36,7 +36,9 @@
     "koi-regular-2": { "url": "civilian.vrm", "scale": 0.97, "variant": 106, "dress": { "accessories": [] } },
     "salaryman": { "url": "ganger.vrm", "scale": 1.04, "variant": 111, "dress": { "hair": "#1b1b1f", "top": "#2a2f3a", "bottom": "#23262d", "topFrom": null, "accessories": [] } },
     "gull-guard": { "url": "ganger.vrm", "scale": 1.07, "variant": 112, "dress": { "top": "#2f4a6b", "bottom": "#15171c", "topFrom": null, "accessories": [{ "id": "cap", "color": "#2f4a6b" }] } },
-    "mika": { "url": "civilian.vrm", "scale": 0.97, "variant": 107, "dress": { "hair": "#2b211c", "top": "#5a5f68", "accessories": ["glasses"] } }
+    "mika": { "url": "civilian.vrm", "scale": 0.97, "variant": 107, "dress": { "hair": "#2b211c", "top": "#5a5f68", "accessories": ["glasses"] } },
+    "setsuko": {"url": "base-female.vrm", "scale": 0.87, "variant": 104, "dress": {"skin": "#ecc9ad", "hair": "#e4e4e8", "top": "#1b1b1f", "bottom": "#23262d", "tie": "#1b1b1f", "topFrom": null, "bottomFrom": null, "accessories": [{"id": "headscarf", "color": "#2a2f3a"}, {"id": "shawl", "color": "#46392c"}, {"id": "skirt", "color": "#1b1b1f"}], "figure": {"stoop": 0.45, "build": 0.92, "pace": 0.6}}},
+    "nao": { "url": "mori.vrm", "scale": 0.76, "variant": 103, "dress": { "hair": "#00e5ff", "top": "#14161a", "accessories": [{ "id": "bag", "color": "#2a2f3a" }, "glasses"] } }
   },
   "pools": {
     "civilian": [{ "url": "civilian.vrm", "scale": 0.97, "weight": 2 }, { "url": "mori.vrm", "scale": 0.98 }, { "url": "ganger.vrm", "scale": 1.04, "weight": 2 }, { "url": "kaito.vrm", "scale": 1.01 }],

@@ -45,6 +45,7 @@ export * from "./interior-floors";
 export * from "./capsule-room";
 export * from "./alchemia";
 export { ARCHIVIST_SPOT, CASTLE_ACT3_ACTORS, KUROSAWA_CASTLE_SPOT } from "./castle-act3";
+export { FAITHFUL_ACTORS, FAITHFUL_SCHEDULES, FAITHFUL_SPOTS, FARA_PROJECTOR, VIGIL_KEYS } from "./faithful-hologram";
 export * from "./metro";
 export { FLIGHT, FLIGHT_HEADROOM, PLATFORM, PLATFORM_CAR, PLATFORM_DEPTH, type PlatformDef } from "./metro-platform";
 export * from "./encounters";

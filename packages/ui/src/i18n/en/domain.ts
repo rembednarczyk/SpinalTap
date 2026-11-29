@@ -208,6 +208,16 @@ export const enDomain = {
   "quest.m3_zrodlo.source_lead.kurosawa": "Kurosawa calls you in for calibration. Meet him on the Castle's courtyard",
   "quest.m3_zrodlo.chapel": "The Kagami archive's core stands in the Trinity Chapel at the Castle. Talk to the archivist by the door",
   "quest.m3_zrodlo.core_choice": "Go back to the archivist by the Chapel and decide what becomes of the core",
+  // Side jobs (ADR-0108): taken in a conversation.
+  "quest.sq_faithful_hologram.title": "Faithful of the Hologram",
+  "quest.sq_faithful_hologram.warrant": "Tessen is switching off the fara's hologram. Ask Hideo about the order after dark (SAKE on the Rynek, or his doorway on Bramowa)",
+  "quest.sq_faithful_hologram.kagami_offer": "Kagami wants the church's scan. Kurosawa waits on Zamkowa, below Brama Grodzka",
+  "quest.sq_faithful_hologram.kagami_offer.castle": "Kagami wants the church's scan. Kurosawa is on the Castle's courtyard",
+  "quest.sq_faithful_hologram.kagami_offer.away": "Kagami wants the church's scan, but Kurosawa is gone for now: first his cleaners in the passage under Alchemia's front",
+  "quest.sq_faithful_hologram.kagami_offer.passage": "Kagami wants the church's scan. Kurosawa waits in the passage under Alchemia's front, by the lift",
+  "quest.sq_faithful_hologram.projector": "Go back to Nao by the projector in the fara's foundations and decide what becomes of the hologram",
+  "quest.sq_faithful_hologram.settle": "Get the permit past Hideo after dark: Nao's forgery or the collection money (SAKE on the Rynek, his doorway on Bramowa)",
+  "quest.sq_faithful_hologram.settle.hand": "Take the projector to Hideo after dark (SAKE on the Rynek, his doorway on Bramowa)",
   // Contracts: kinds, sites, objectives, notes and bonus conditions.
   "contract.kind.eliminate": "Elimination",
   "contract.kind.delivery": "Run",

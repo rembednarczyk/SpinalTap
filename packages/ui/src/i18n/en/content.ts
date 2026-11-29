@@ -17,6 +17,8 @@ export const enContent = {
   "prompt.talk.hideo": "Talk to Hideo",
   "prompt.talk.tetsu": "Talk to Tetsu (DENKI)",
   "prompt.talk.mei": "Talk to Mei",
+  "prompt.talk.setsuko": "Talk to Setsuko",
+  "prompt.talk.nao": "Talk to Nao",
   "prompt.talk.genzo": "Talk to Genzō",
   "prompt.talk.seller": "Chat at the counter",
   "prompt.chat": "Chat",
@@ -178,6 +180,8 @@ export const enContent = {
   "speaker.dziecko": "Child",
   "speaker.reklama": "Ad",
   "speaker.yuki": "Mama Yuki",
+  "speaker.setsuko": "Setsuko the sexton",
+  "speaker.wierny": "One of the faithful",
   // The fixer's lines about a contract's variation (ink variable `contract_variation`).
   "brief.modifier.night_only": "The job's after dark only; by day the target stays indoors.",
   "brief.modifier.time_limit": "The client is counting the hours, so don't drag your feet.",

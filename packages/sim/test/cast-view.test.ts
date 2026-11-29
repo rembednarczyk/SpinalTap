@@ -36,8 +36,10 @@ describe("the cast in the views (ADR-0076)", () => {
     expect(new Set([...Object.values(CAST_OF_SPAWN), "mika"])).toEqual(new Set(CAST_KEYS));
     // One spawn key per name: two bodies of one character would be the same look twice. Kurosawa
     // is the one exception (ADR-0095): his body of act II (Alchemia) goes at the act-II ending, and
-    // the one of act III (the Castle) comes only with the "kagami" ending, so they never stand at once.
-    expect(Object.values(CAST_OF_SPAWN).length).toBe(CAST_KEYS.length);
+    // the one of act III (the Castle) comes only with the "kagami" ending, so they never stand at once;
+    // the third, on Zamkowa for the side job (ADR-0108), stands only while neither does (faithful-hologram test).
+    const bodies = Object.values(CAST_OF_SPAWN).reduce<Record<string, number>>((n, c) => ({ ...n, [c]: (n[c] ?? 0) + 1 }), {});
+    expect(Object.entries(bodies).filter(([, n]) => n > 1)).toEqual([["kurosawa", 3]]);
     const when = (key: string) => ACTORS.find((a) => a.spawn.key === key)?.when;
     expect(when("kurosawa")?.none).toContain(ACT_TWO_ENDING_FLAG);
     expect(when("kurosawa-castle")?.all).toContain(endingFlag("kagami"));
