@@ -2307,7 +2307,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-999 Auta trasy 69 stoją 2× dłużej przy Ruskiej i Lwowskiej z szerokościami kuratora na Rondzie Dmowskiego i ul. Podzamcze
 - Ważność: S3 · Zasięg: skrzyżowanie Ruskiej i Lwowskiej (1081; 448), wlot zachodni (1050–1070; 440–450), podzamcze-2-1; trasa 69 (Biernackiego → Lwowska → Rondo Dmowskiego)
 - Opis: Z wyjątkami KERBS_CHECKED w330086794 (Rondo Dmowskiego 14 m na osi OSM zamiast BDOT10k 10,6 m 2,2 m na lewo, T-381) i w1004768546 (ul. Podzamcze 6,2 m zamiast 13,3 m, T-384) minuta ruchu traffic-junction-drive przy (1081; 448) daje stood: ziarno 3 86,3 → 176,5 s (próg 113), ziarno 7 95,5 → 110,7 s (próg 106); 12 ziaren razem 1224 → 2031 s (+66%), kolizje 9 → 20. Bisekcja (28.11): bez Mohyły w330086796 bez zmian; bez obu wpisów wynik main; bez samej ul. Podzamcze 106,0/110,7. Stoją auta trasy 69 (ziarno 3: 12 → 69 s, ziarno 6: 1 → 54 s) na zachodnim wlocie; jej pas na Rondzie Dmowskiego przesuwa się o ok. 2 m na południe (z 333,1 na 335,3), bez nowego załamania. Przyczyny w ruchu nie ustalono. Do czasu poprawki oba wyjątki zdjęte (gałąź fix/e4-wyjatki-szerokosci).
-- Status: zgłoszone
+- Status: w PR #1114 (poprawka ruchu; szerokości T-381 i T-384 wracają osobno); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (systems/ai, traffic)
 - Test przyjęcia: packages/sim/test/traffic-junction-drive.test.ts „by Ruska and Lwowska” (ziarna 3 i 7) zielony z wpisami KERBS_CHECKED w330086794 i w1004768546
 
@@ -2330,6 +2330,34 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Krawężnik zachodni wyjątku T-380 (−6,0 m od osi, zgodny z ortofoto) leży na x −117,1; słupki w punktach OSM stoją 0,06–0,23 m w jezdni. Na ortofoto PZGiK 2025-04 słupki są w cieniu na −6,6 m od osi, ok. 0,5 m za krawężnikiem: OSM jest przesunięty o ok. 0,5 m. Poprawka: słupek OSM w jezdni do 0,5 m od krawężnika odsunąć za krawężnik (rozstawienie, jak G-830). Przegląd kuratora wdrożenia wyjątków po E4.
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (props-place)
+
+### G-1003 Trasy 76 i 77 jadą czołowo po jednej linii na Ruskiej
+- Ważność: S3 · Zasięg: Ruska x 1000–1035, podzamcze-2-1; traffic-junction-drive ziarna 9 i 11 (zakleszczenia po 58 s), także na main
+- Opis: Pas trasy 76 po zmianie pasa (G-989) i pas trasy 77 leżą na jednej linii w przeciwnych kierunkach; auta spotykają się czołowo i stoją. Znalezione przy G-999 (28.11).
+- Status: zgłoszone (29.11, przy G-999)
+- Pakiet właściciela: packages/sim (content/traffic, traffic-drops)
+- Test przyjęcia: traffic-junction-drive „by Ruska and Lwowska” ziarna 9 i 11 bez zakleszczeń dłuższych niż próg
+
+### G-1004 Załamanie pasa trasy 69 na narożniku SW Ronda Dmowskiego
+- Ważność: S3 · Zasięg: (1049,6; 282,8), podzamcze-2-0; na main 1 kolizja na 12 ziaren, z szerokością T-381 8
+- Opis: Pas trasy 69 ma tam załamanie ok. 60°, auto wjeżdża w stojące auto trasy 50. Znalezione przy G-999 (28.11).
+- Status: zgłoszone (29.11, przy G-999)
+- Pakiet właściciela: packages/sim (content/traffic)
+- Test przyjęcia: traffic-junction-drive: bez kolizji tras 69 i 50 przy (1049,6; 282,8) na 12 ziarnach
+
+### G-1005 Kolizje tras 69 i 64 przy (1095; 270)
+- Ważność: S4 · Zasięg: (1095; 270), Rondo Dmowskiego, także na main
+- Opis: Auta tras 69 i 64 zderzają się w tym miejscu w traffic-junction-drive. Znalezione przy G-999 (28.11).
+- Status: zgłoszone (29.11, przy G-999)
+- Pakiet właściciela: packages/sim (systems/traffic)
+- Test przyjęcia: traffic-junction-drive bez kolizji tras 69 i 64 przy (1095; 270)
+
+### G-1006 Wyjątki KERBS_CHECKED Dmowskiego i ul. Podzamcze ruszają obrysy 400 m dalej
+- Ważność: S3 · Zasięg: podzamcze (całe), nabrzeze-0-1; kiosk przy parkingu w227679484, nowa goła próbka (640,75; 566,25)
+- Opis: osm:build z wpisami w330086794 (T-381) i w1004768546 (T-384) przesuwa obrysy w całym Podzamczu i w nabrzeze-0-1 o 0,01–0,1 m, ok. 400 m od obu dróg; landuse-bare-podzamcze (kioski) pada 3 przy progu 2. Zmiana dwóch dróg nie powinna ruszać geometrii daleko od nich (nielokalność, jak roadStations w E3). Blokuje powrót T-381 i T-384.
+- Status: zgłoszone (29.11, przy G-999)
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: z oboma wpisami obrysy dalej niż 50 m od obu dróg bez zmian; landuse-bare-podzamcze zielony
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
