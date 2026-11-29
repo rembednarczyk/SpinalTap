@@ -12,6 +12,7 @@ import {
   type DerivedStats,
   type DialogueInterruptReason,
   type Vec3,
+  terrainHeightAt,
   addBloom,
   applyDamage,
   angleTo,
@@ -231,6 +232,12 @@ const warnPlayer = (ctx: SimContext, shot: ShotRequest, hurtPlayer: boolean, imp
   }
 };
 
+/** How high `p` stands over the terrain under it (a storey up, a cellar down); its height where there is none. */
+const overTerrain = (ctx: SimContext, p: Vec3): number => {
+  const grid = ctx.streamer.ground.gridAt(p.x, p.z);
+  return grid ? p.y - terrainHeightAt(grid, p.x, p.z) : p.y;
+};
+
 /**
  * Gangers within `radius` of a shot or a blow at `at` are alerted. A gang's own member who is not
  * fighting (a mugger at its victim, G-938) alerts none of its gang: they know what the noise is,
@@ -241,16 +248,18 @@ const warnPlayer = (ctx: SimContext, shot: ShotRequest, hurtPlayer: boolean, imp
  * there, as before, but not through a floor or a ceiling: a ganger a storey up or down hears it only
  * along an open line from `at` to its chest (down a stair's well, from a roof to the street). Before,
  * the radius was flat whatever the storey, and the ambush in P-2's cutting woke to a shot in the
- * shelter 3 m under it (G-1024).
+ * shelter 3 m under it (G-1024). A level is the height over the terrain, not the height itself: on
+ * a sloping street, or from a terrace down into an open cutting, both stand on the ground and hear
+ * each other as before (the gang of Ruska's market, 1.9 m down the street from a shot, G-1024's review).
  */
 export const alertNearbyGangers = (ctx: SimContext, at: Vec3, radius: number, source?: Entity): void => {
   const ownBusiness = source !== undefined && !source.player && source.ai !== undefined && !source.ai.alerted ? source.faction : undefined;
-  const level = source?.position.y ?? at.y;
+  const level = overTerrain(ctx, source?.position ?? at);
   for (const g of ctx.world.with("ai")) {
     // Someone knocked out hears nothing (ADR-0065).
     if (g.unconscious || (ownBusiness !== undefined && g.faction === ownBusiness)) continue;
     if (Math.hypot(g.position.x - at.x, g.position.z - at.z) > radius) continue;
-    if (Math.abs(g.position.y - level) < LEVEL_GAP || clearSight(ctx.world, at, chestOf(g))) g.ai.alerted = true;
+    if (Math.abs(overTerrain(ctx, g.position) - level) < LEVEL_GAP || clearSight(ctx.world, at, chestOf(g))) g.ai.alerted = true;
   }
 };
 

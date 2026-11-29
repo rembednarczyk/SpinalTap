@@ -164,7 +164,7 @@ describe("the ambush and a shot near it, by the storey (G-1024)", () => {
     expect(stays!.ai!.alerted).toBe(false);
   });
 
-  it("off the shooter's level it carries along an open line only: from T1's edge over the cutting's portal", () => {
+  it("on the ground it carries as before however far down: from T1's edge into the open cutting 2.4 m under it, through its wall", () => {
     const { sim, inCutting } = scene();
     const over = ground(421.5, 78);
     for (const e of inCutting) expect(over.y - e!.position.y).toBeGreaterThan(2);
@@ -174,6 +174,29 @@ describe("the ambush and a shot near it, by the storey (G-1024)", () => {
     expect([seen!.open, walled!.open]).toEqual([true, false]);
     for (const { e } of [seen!, walled!]) expect(flat(e.position, over)).toBeLessThan(22);
     expect(seen!.e.ai!.alerted).toBe(true);
-    expect(walled!.e.ai!.alerted).toBe(false);
+    expect(walled!.e.ai!.alerted).toBe(true);
+  });
+});
+
+/**
+ * A shot on a sloping street (G-1024's review): the gang of Ruska's market stands 17.6-19.5 m down
+ * the street, 1.8-1.9 m lower, a stall's block between. All on the ground, it is one level: they hear
+ * it as before, not only along an open line.
+ */
+describe("a shot down a sloping street (G-1024)", () => {
+  it("wakes the gang of Ruska's market 1.9 m down the street, a block between", () => {
+    const sim = Simulation.create({ seed: 1 });
+    const at = ground(829.9, 539.8);
+    teleportPlayer(sim, at);
+    sim.step();
+    const gang = [...sim.world].filter((e) => e.key?.startsWith("hebi-ruska-market") && e.ai);
+    expect(gang.length).toBe(3);
+    for (const g of gang) expect(at.y - g.position.y).toBeGreaterThan(1.5);
+    const uid = sim.player()!.combatant!.uid!;
+    patchDomain(sim, (d) => ({ ...d, inventory: updateItem(d.inventory, uid, (i) => ({ ...i, loaded: 1 })) }));
+    sim.player()!.pitch = -0.6;
+    sim.step(input({ crouch: true, fire: true }));
+    expect(findItem(sim.domain.inventory, uid)?.loaded).toBe(0);
+    for (const g of gang) expect(g.ai!.alerted, g.key).toBe(true);
   });
 });
