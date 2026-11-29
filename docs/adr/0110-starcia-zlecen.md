@@ -1,0 +1,32 @@
+# ADR-0110: Starcia zleceń: ekipy poza wzrokiem, droga cicha i front głośny
+
+Status: Przyjęty (29.11, decyzje użytkownika z 29.11 wieczorem). Uzupełnia ADR-0024 (zlecenia doków), ADR-0034 (wariacje zleceń) i ADR-0093 (rajdy na P3). Dotyczy G-1014.
+
+## Kontekst
+
+Zgłoszenie użytkownika z 29.11: postacie zleceń Hany powstają na miejscu i od razu otwierają konflikt („eskorta pod nosem”), a pościg po wzięciu walizki psuje immersję. Miejsce ma pozwalać przejść zlecenie cicho i głośno, we wszystkich zleceniach.
+
+Audyt łowcy (sondy w symulacji, G-1014):
+- Ekipa powstaje przy przyjęciu, gdy fragment mapy z miejscem jest załadowany (gracz w 30 m od jego granic), inaczej przy pierwszym załadowaniu. Żadna reguła nie sprawdza widoczności ani odległości od gracza; zasłonięcie wynika z tego, gdzie leżą punkty.
+- Od zleceniodawcy żadnej ekipy nie widać. Fala rajdu `raid_east` pojawia się 10,5 m od Hany (piętro wyżej), po 6,5 albo 9,5 s, i jest przy Oyajim po ok. 17 s, a gracz ma do niego 32 m i trzy piętra.
+- Drogi ciche (36 kierunków, stożki widzenia): biuro Tessena 0 z 2, most na Kanale 0 z 9 na stojąco, skrytka Hebi ze skrzynią w stożkach strażników (alarm po 1,5 s przy skrzyni).
+- Zlecenie ze skrzynią: samo wzięcie nie wywołuje pościgu; w zleceniach z wariacją zasadzka (`ambush`, zwrot `setup`) w 42% przebiegów, od razu zaalarmowana, jeden punkt 9,4 m od Hany na drodze powrotu.
+
+## Wzorce
+
+- **Spawn poza polem widzenia gracza i z minimalną odległością**: AI Director z Left 4 Dead (Valve, M. Booth, „The AI Systems of Left 4 Dead”, 2009) stawia przeciwników tylko tam, gdzie gracz ich nie widzi, w strefie odległości od niego. Różnica: nasze ekipy mają stałe punkty z treści (wierność miejscu, ADR-0042), więc reguła jest testem treści i warunkiem momentu pojawienia się, a nie wyborem punktu w biegu.
+- **Starcie z wieloma podejściami**: immersive sim (Deus Ex, Dishonored; „Level design for stealth and combat”, zasada co najmniej dwóch dróg do celu): każde miejsce ma drogę cichą (poza stożkami widzenia, z osłonami albo bocznym wejściem) i front, którym da się wejść głośno.
+- **Zapowiedź zagrożenia** (telegraphing): zasadzka jest znana graczowi przed starciem (hak zlecenia, wiadomość), a nie spada na niego bez ostrzeżenia.
+
+## Decyzja
+
+1. **Spawn poza wzrokiem i z dystansem.** Każda postać ekipy powstaje w punkcie, którego gracz nie widzi w chwili pojawienia się (`clearSight` od oczu gracza), i dalej niż 25 m w poziomie od zleceniodawcy albo za co najmniej jednym piętrem. Test w CI sprawdza każdy punkt każdego miejsca względem stanowiska zleceniodawcy; w grze ekipa, której punkt gracz widzi, czeka, aż przestanie go widzieć.
+2. **Rajd rusza po dojściu gracza (decyzja użytkownika).** Fala obrony Oyajiego pojawia się, gdy gracz dojdzie w pobliże chronionego (albo po limicie czasu, gdy zwleka), z co najmniej 15 s na zajęcie pozycji przed pierwszym kontaktem; punkty pojawienia się poza wzrokiem (pkt 1).
+3. **Zasadzka do ominięcia (decyzja użytkownika).** Zasadzka po wykonaniu zlecenia (`ambush`, zwrot `setup`) nie jest zaalarmowana: stoi albo patroluje na drodze powrotu, z dala od zleceniodawcy (pkt 1), i da się ją ominąć cicho albo rozbić głośno. Hak zlecenia ją zapowiada. Zwrot `setup` zostaje niespodzianką co do tego, kto czeka, nie co do tego, że ktoś czeka.
+4. **Droga cicha i front głośny.** Każde miejsce zlecenia z ekipą ma drogę od wejścia do celu poza stożkami widzenia wszystkich strażników w kucki (cel, np. skrzynia, też poza stożkiem albo w nim tylko w oknie, które da się wyczekać) oraz front z osłoną i widokiem na ekipę z co najmniej 15 m. Test w CI mierzy podejścia per miejsce (wzorem sondy audytu: kierunki, stożki, osłony), a treść poprawiamy miejsce po miejscu: skrytka Hebi, biuro Tessena, most na Kanale.
+5. **Kolejność (decyzja użytkownika: ADR, testy, poprawki).** Etap 1: testy reguł 1 i 4 z bazą znanych naruszeń (tylko spada). Etap 2: zlecenia Hany (zasadzka, rajd, skrytka Hebi). Etap 3: pozostałe miejsca. Każda poprawka osobnym PR-em, zmiany symulacji osobno.
+
+## Skutki
+
+- Rozgrywka zleceń Hany się zmienia: rajd daje czas na przygotowanie, zasadzka przestaje gonić od progu. Złoty hash podłogi testowej (mały świat bez zleceń) raczej bez zmian; testy rajdów i zasadzek w `packages/sim/test` do przepisania na nowe warunki.
+- Nowe testy treści zleceń kosztują czas CI: pomiar podejść liczony raz na miejsce, w projekcie `shared`.
