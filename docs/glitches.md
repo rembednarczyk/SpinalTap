@@ -2344,6 +2344,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, przy G-999)
 - Pakiet właściciela: packages/sim (content/traffic)
 - Test przyjęcia: traffic-junction-drive: bez kolizji tras 69 i 50 przy (1049,6; 282,8) na 12 ziarnach
+- Weryfikator #1114 (29.11): po poprawce G-999 rondo przestaje się korkować (sonda (1075; 285), 12 ziaren: stanie 7444 → 4657 s), a kolizje przy tym narożniku rosną 13 → 22 (trasy 69/50, 69/11 w (1049,6; 282,8), 77/51 w (1052,8; 283,2)); żadnej nie poprzedza pominięcie ustępowania. Do testu przyjęcia: kontrola drive(…, 1075, 285) w traffic-junction-drive.
 
 ### G-1005 Kolizje tras 69 i 64 przy (1095; 270)
 - Ważność: S4 · Zasięg: (1095; 270), Rondo Dmowskiego, także na main
