@@ -335,7 +335,9 @@ const ZAMEK: LandmarkRecipe = {
           // The rose windows 2 m higher than in round 2: on the photograph their centres stand about
           // 2.9 m under the parapet's foot (y 9.1), 5.8 m in round 2 (the curator's review).
           rose: { r: 1.7, at: 12.6, off: 3.4 },
-          portal: { width: 4.4, apex: 7.4 },
+          // The portal round the measured passage (3.8 × 5.8 m, G-078): its opening as wide as the
+          // passage, the tympanum with the museum's sign between the passage's crown and the arch.
+          portal: { width: 4.7, apex: 8.6 },
           lancets: {
             rows: [[1.6, 4.4]],
             courtyard: [[6.6, 9.2]],
