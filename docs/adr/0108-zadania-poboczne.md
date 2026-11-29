@@ -60,6 +60,16 @@ Różnice wobec wzorców:
 
 Przy okazji godziny sklepów Oyajiego i Fumiko (`oyajiStallOpen`, `yataiOpen`, `keeperServes`) liczą się z planu w mocy właściciela, a nie z planu bazowego. Gdy właściciel jest w świecie, to jego plan w mocy (`livePlanOf`), więc handel zgadza się z tym, gdzie stoi i co mówi. Gdy go nie ma, to plan z flag (`planFor`). Sklep jest otwarty, gdy bieżący stop tego planu nie zastępuje rozmowy właściciela, czyli jego sklepu. Dla planów bazowych wynik jest ten sam co z godzin `OYAJI_HOURS` i `YATAI_HOURS`.
 
+## „Wierni hologramu” (29.11, treść bez renderera)
+
+Pierwsze zadanie poboczne `sq_faithful_hologram` (`core/src/quest/side-quests.ts`, ink `sq-hologram.ink`, ludzie i rozkłady `sim/src/content/faithful-hologram.ts`). Treść dołożyła trzy drobne rzeczy do techniki etapów 0 i 1:
+
+1. **Nagroda z warunkiem.** `QuestReward` ma opcjonalne `when` (`QuestCondition`): krok kończony kilkoma drogami (`any`) płaci każdej drodze jej nagrody (`paidRewards`). Bez tego zakończenia jednego kroku dawałyby te same eddies i tę samą reputację. Wzorzec ten sam co warunku kroku: Specification.
+2. **Stały bilet metra.** Flaga `METRO_PASS_FLAG` („metro_pass”) zeruje cenę przejazdu (`metroFare`), kiosk w sim nie pobiera opłaty, mapa linii w app pokazuje 0. To nagroda zakończenia „Oddać projektor Tessenowi” (Hideo podnosi flagę w ink).
+3. **Lista zadań w osobnym module.** `QUEST_DEFINITIONS` i `findQuest` są w `core/src/quest/catalog.ts` (wątek główny `MAIN_QUESTS` w `definitions.ts`, zadania poboczne `SIDE_QUESTS`), bo zadanie poboczne czyta flagi aktu II z `definitions.ts`, a `definitions.ts` nie może go importować z powrotem.
+
+Zmiana obecności „poza wzrokiem” dotyczy w etapie 1 tylko planów dnia, a obecność (`when`) zmienia się od razu przy fladze. Zadanie omija to treścią, bez nowej techniki: Hideo bierze pozwolenie i projektor tylko po zmroku (ink `night_paper`, 21:00–8:00), gdy stoi w SAKE albo w swojej bramie na Bramowej, co najmniej 120 m od fundamentów fary (test `sim/test/faithful-hologram.test.ts`), a Kurosawa czeka na Zamkowej, ponad 75 m od projektora i od SAKE. Dzięki temu kościelna znika, czuwanie przychodzi, a Kurosawa odchodzi zawsze poza wzrokiem gracza. Nao zmienia miejsce wariantem planu (etap 1). Jeśli kolejne zadanie będzie potrzebowało zmiany obecności przy postaci, presence-sync dostanie strażnika `outOfSight` jak `planInForce`.
+
 ## Skutki
 
 - Etap 0: zapis bez zmian (`SAVE_SCHEMA_VERSION` ten sam): stan zadania pobocznego to wpis w istniejącym dzienniku `quests`, a jego start to flaga. Etap 1 podbija zapis do v54 o plan w mocy (pole opcjonalne, migracja v53 → v54 zmienia tylko wersję).

@@ -54,6 +54,15 @@ Frakcja: ulica.
 - Co się dzieje: w dzień ludzie przysiadają na murkach fundamentów i fotografują Zamek i Podzamcze; po południu u wylotu placu Koji zaczepia przechodniów, a ci przyspieszają ku schodom Zaułka Panasa; nocą plac jest pusty i ciemny między latarniami Grodzkiej.
 - Ślad obecności: puszka i kartka z rysunkiem fary na murku fundamentów, filiżanki na stolikach ogródka, niedopałki przy barierce tarasu.
 
+## Zadanie poboczne „Wierni hologramu” (ADR-0108, 29.11)
+Ludzie zadania stoją na wyrównanej płycie wewnątrz fundamentów (y −3,6, `fara-pad.ts`), w nawie głównej między dwoma rzędami filarów (z 39,5..45,3), co najmniej 0,6 m od murków i filarów (`packages/sim/src/content/faithful-hologram.ts`, test `packages/sim/test/faithful-hologram.test.ts`):
+- kościelna Setsuko: nocą od 20:00 w prezbiterium (684,5; 42,4), zamiata i czuwa; za dnia od 6:00 siedzi u stopy południowo-zachodniego filara wieży (662,6; 40,2); po oddaniu projektora Tessenowi znika z placu;
+- Nao: nocą od 18:00 przy projektorze (674,2; 41,4), projektor w środku hologramu (676,0; 42,3); za dnia od 4:00 śpi u północno-zachodniego filara (664,6; 44,6); gdy projektora nie ma (sprzedany skan albo oddany), siedzi na tarasie przy modelu z brązu (686,5; 28,8; y −3,32);
+- czuwanie wiernych (cztery osoby, tylko po zakończeniu „chronić”): nocą od 21:00 przed łukiem tęczowym (672,6; 44,4), (674,8; 43,8), (677,2; 40,4), (676,8; 44,0); za dnia od 3:00 siedzą w zachodnim przęśle (667,0; 44,4), (669,6; 43,6), (667,0; 40,4), (669,6; 40,0);
+- Kurosawa z Kagami czeka poza placem, na Zamkowej pod Bramą Grodzką (736,5; 163,5; y −13,52, chunk `podzamcze-1-0`), twarzą do Zamku.
+
+Renderer (osobny PR) ma pokazać projektor, znicze czuwania, gaśnięcie hologramu (`faraHologramLit`) i reklamę Kagami po sprzedaży skanu (`faraKagamiAd`).
+
 ## Dług sceny
 Zrobione 23.11 (`packages/sim/src/content/po-farze-detail.ts`, `tools/blender/rooms/plac_po_farze.py`, test `packages/sim/test/po-farze-scene.test.ts`): luneta widokowa z ekranem AR na wschodniej, otwartej części placu i dwie ławki przy niej (bryły w puli ulicy). Zostaje:
 - Fundamenty fary z licem i żwirem w nawie (G-053): generator barier `packages/engine/src/renderer/mapcity` (bariery ADR-0077) i nawierzchnia w `tools/osm-import`, przegląd `topography-curator`.
