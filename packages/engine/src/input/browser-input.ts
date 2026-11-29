@@ -1,5 +1,5 @@
 import { EMPTY_INPUT, type InputFrame, type InputPort } from "@seki/core";
-import { type ButtonMode, DEFAULT_KEYMAP, DEFAULT_PAD_TUNING, DoubleTap, InputLatches, type KeyMap, type PadTuning, mapGamepad, mapKeyboardMouse, mergeFrames } from "./keymap";
+import { type ButtonMode, type ButtonModes, DEFAULT_KEYMAP, DEFAULT_PAD_TUNING, DoubleTap, InputLatches, type KeyMap, type PadTuning, mapGamepad, mapKeyboardMouse, mergeFrames } from "./keymap";
 import { PAD_LEFT_STICK, ShoulderSwitch } from "./shoulder-switch";
 import { VirtualPad } from "./virtual-pad";
 import { AimAssist } from "./aim-assist";
@@ -69,7 +69,7 @@ export class BrowserInput implements InputPort {
   private lastPoll: number | null = null;
   private readonly disposers: (() => void)[] = [];
   private readonly latches = new InputLatches();
-  private modes: { aim: ButtonMode; crouch: ButtonMode; sprint: ButtonMode } = { aim: "hold", crouch: "hold", sprint: "hold" };
+  private modes: ButtonModes = { aim: "hold", crouch: "hold", sprint: "hold" };
   /** Wheel travel not yet turned into a notch (trackpads send many small deltas). */
   private wheel = 0;
   private lookTuning: LookTuning = DEFAULT_LOOK_TUNING;
@@ -144,8 +144,8 @@ export class BrowserInput implements InputPort {
     this.setButtonModes({ ...this.modes, aim: mode });
   }
 
-  /** Hold or toggle for aim, crouch and sprint, from the control settings. */
-  setButtonModes(modes: { aim: ButtonMode; crouch: ButtonMode; sprint: ButtonMode }): void {
+  /** Hold or toggle for aim, crouch and sprint, and whether a sprint stands her up from a crouch, from the control settings. */
+  setButtonModes(modes: ButtonModes): void {
     this.modes = modes;
     this.latches.setModes(modes);
   }
