@@ -98,6 +98,7 @@ import { markingSteps } from "./marking-step";
 import { busStopOnFill, cityFillWorld, kerbFillWideEstimated } from "./kerb-fill";
 import { canopyWithoutTree } from "./canopy-trees";
 import { stallsOnPosts } from "./canopy-posts";
+import { lampsInCrown } from "./lamp-crown";
 import { propsSunk } from "./prop-sunk";
 import { treesThroughDeck } from "./tree-deck-crown";
 import { deckRings, treesByDeck, treesInStructure } from "./tree-structures";
@@ -2598,6 +2599,8 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "tree-crown-through-deck": () => treesThroughDeck([...BRIDGE_DECKS.values()].flat(), Object.values(WORLD_STREET_PROPS).flat()),
   /** A piece of furniture standing more than 5 cm under the paving drawn at its point: a bench's legs in a raised sidewalk (G-258, `prop-sunk.ts`). */
   "prop-sunk": () => propsSunk(Object.values(WORLD_STREET_PROPS).flat(), groundY),
+  /** A street lamp whose lantern hangs inside a tree's drawn crown: the light in the leaves (G-267, `lamp-crown.ts`). */
+  "lamp-in-crown": () => lampsInCrown(Object.values(WORLD_STREET_PROPS).flat()),
   /** A tree OSM names a genus of the renderer's models (`genus`, `species`: Quercus, Populus...) drawn as another one: the oaks and the "Baobab" of Plac Litewski as limes and maples (G-423, `tree-species.ts`). */
   "tree-species-ignored": () => treesOfOtherSpecies(cityNamedTrees(), Object.values(WORLD_STREET_PROPS).flat()),
   // The building sites' pieces of ADR-0087 against the ground the game draws (`site-pieces.ts`): on a carriageway or pavement, through a wall, a gate with no way in.
