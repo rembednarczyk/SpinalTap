@@ -70,6 +70,14 @@ Pierwsze zadanie poboczne `sq_faithful_hologram` (`core/src/quest/side-quests.ts
 
 Zmiana obecności „poza wzrokiem” dotyczy w etapie 1 tylko planów dnia, a obecność (`when`) zmienia się od razu przy fladze. Zadanie omija to treścią, bez nowej techniki: Hideo bierze pozwolenie i projektor tylko po zmroku (ink `night_paper`, 21:00–8:00), gdy stoi w SAKE albo w swojej bramie na Bramowej, co najmniej 120 m od fundamentów fary (test `sim/test/faithful-hologram.test.ts`), a Kurosawa czeka na Zamkowej, ponad 75 m od projektora i od SAKE. Dzięki temu kościelna znika, czuwanie przychodzi, a Kurosawa odchodzi zawsze poza wzrokiem gracza. Nao zmienia miejsce wariantem planu (etap 1). Jeśli kolejne zadanie będzie potrzebowało zmiany obecności przy postaci, presence-sync dostanie strażnika `outOfSight` jak `planInForce`.
 
+## „Wierni hologramu”, renderer: hologram gaśnie (29.11)
+Skutek zakończeń „sprzedać skan” i „oddać projektor” w mieście: hologram fary gaśnie na stałe.
+- Kontrakt: nowy rodzaj efektu `fara-holo` w `EffectDescriptor` (`core/ports/types.ts`), trzymany jak `alarm-light` (ostatni obowiązuje do następnego). Zmiana w obszarze architekta: jeden rodzaj stanu świata, bez nowej metody portu.
+- App: `FaraHoloSync` (`presenters/fara-holo.ts`) przy `HudSync`, jak `W3MissionSync`: wysyła `faraHologramLit(flags)` tylko przy zmianie i znowu po wyczyszczeniu widoków (nowa gra, wczytanie).
+- Engine: `FaraHoloState` w slocie miasta (wersja zmienia się tylko przy zmianie, jak `SiteTexts` tablic budów); `MapCity.flush` przy nowej wersji oznacza komórkę fary do przebudowy, a `CellBuilder` kładzie panele hologramu tylko przy `lit`. Bez osobnej siatki i bez dodatkowego wywołania rysowania.
+- Wzorzec: wersjonowany stan świata z odświeżaniem zależnych komórek (dirty flag, „Game Programming Patterns”), jak tablice budów. Różnica: stan dochodzi efektem przez `RenderPort`, a nie osobnym celem w app, bo zależy od domeny, nie od ustawień.
+- Do zrobienia: reklama Kagami po sprzedaży (`faraKagamiAd`, napis w atlasie szyldów), znicze czuwania i model projektora (odsunięty od drogi Setsuko, uwaga kuratora).
+
 ## Skutki
 
 - Etap 0: zapis bez zmian (`SAVE_SCHEMA_VERSION` ten sam): stan zadania pobocznego to wpis w istniejącym dzienniku `quests`, a jego start to flaga. Etap 1 podbija zapis do v54 o plan w mocy (pole opcjonalne, migracja v53 → v54 zmienia tylko wersję).

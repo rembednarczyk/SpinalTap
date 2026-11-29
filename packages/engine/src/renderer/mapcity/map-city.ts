@@ -7,6 +7,7 @@ import type { CityProps } from "../city-props";
 import { SPAN_MAX } from "./canyon-plan";
 import { CellBuilder } from "./cell-builder";
 import { SiteTexts, siteBoardSpots } from "./construction/site-signs";
+import { FaraHoloState, faraHoloSpot } from "./fara-holo-signs";
 import { type MapLod, streamCells } from "./cell-stream";
 import { landmarkAt } from "./landmarks";
 import { type CellLod, MapCells, cellMeshes, releaseCell } from "./map-cells";
@@ -43,6 +44,8 @@ export interface MapCityDeps {
   readonly signAtlas?: BaseTexture;
   /** The building sites' board texts the app hands the renderer (ADR-0087 stage 2); none without. */
   readonly siteTexts?: SiteTexts;
+  /** The fara's hologram on or off (ADR-0108); on without. */
+  readonly faraHolo?: FaraHoloState;
 }
 
 const toRing = (outline: readonly { x: number; z: number }[], at: Vec3): P2[] => cleanRing(outline.map((p) => ({ x: p.x + at.x, z: p.z + at.z })));
@@ -73,12 +76,17 @@ export class MapCity {
   /** The building sites' board texts and the version of them the cells were built with. */
   private readonly siteTexts: SiteTexts;
   private textsSeen = 0;
+  /** The fara's hologram's state and the version of it the cells were built with. */
+  private readonly faraHolo: FaraHoloState;
+  private faraSeen = 0;
 
   constructor(private readonly deps: MapCityDeps) {
     this.look = new MapLook(deps);
     const texts = deps.siteTexts ?? new SiteTexts();
     this.siteTexts = texts;
-    this.builder = new CellBuilder({ ...deps, lite: deps.quality === "low", entries: this.entries, signs: this.look.signs, water: this.look.water, siteTexts: () => texts.texts });
+    const holo = deps.faraHolo ?? new FaraHoloState();
+    this.faraHolo = holo;
+    this.builder = new CellBuilder({ ...deps, lite: deps.quality === "low", entries: this.entries, signs: this.look.signs, water: this.look.water, siteTexts: () => texts.texts, faraLit: () => holo.lit });
     this.furniture = new MapFurniture({ scene: deps.scene, materials: deps.materials, quality: deps.quality });
     this.lamps = new SceneLamps(deps.materials);
     this.lod = MAP_LOD[deps.quality];
@@ -202,6 +210,11 @@ export class MapCity {
     if (this.siteTexts.version !== this.textsSeen) {
       this.textsSeen = this.siteTexts.version;
       for (const b of siteBoardSpots()) this.grid.touch(b);
+    }
+    // The fara's hologram went off or on (ADR-0108): its cell builds its signs again, with or without the panes.
+    if (this.faraHolo.version !== this.faraSeen) {
+      this.faraSeen = this.faraHolo.version;
+      this.grid.touch(faraHoloSpot());
     }
     if (this.terrainsDirty) {
       this.terrainsDirty = false;

@@ -13,6 +13,25 @@ import { type Uv, quadUv } from "./sink-ops";
  * Pattern: the "ghost structure" of reconstructions over a ruin; the pane, the city's own hologram.
  */
 
+/**
+ * Whether the hologram is on, as the app hands it over (`fara-holo` effect), and a version that moves when it changes:
+ * the map city builds the fara's cell again, so the panes go or come back with no mesh or draw call of their own
+ * (as the building sites' board texts, `SiteTexts`).
+ */
+export class FaraHoloState {
+  lit = true;
+  version = 0;
+
+  set(lit: boolean): void {
+    if (lit === this.lit) return;
+    this.lit = lit;
+    this.version++;
+  }
+}
+
+/** Where the fara's hologram stands: the cells to build again when it goes on or off. */
+export const faraHoloSpot = (): Box2 => ({ minX: FARA_HOLO.x - 1, maxX: FARA_HOLO.x + 1, minZ: FARA_HOLO.z - 1, maxZ: FARA_HOLO.z + 1 });
+
 /** The hologram's cyan, as the city's holo lines (`prop-civic.ts`). */
 const TINT = "#38e4ff";
 /** The panes' brightness: under the boards' (1), the church is large and many of its panes overlap. */
