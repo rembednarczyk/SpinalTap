@@ -2295,7 +2295,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1018 Skaner trzymany ponad ok. 10 s: auta zwalniają do 0,78 zamiast 0,6
 - Ważność: S4 · Zasięg: ruch uliczny przy długim skanowaniu (SCAN_TIME_SCALE 0,6, ADR-0029); Kairos nie dotyczy (okno najwyżej 3,92 s opóźnienia, poniżej BEHIND_MAX 4 s)
 - Opis: Znalezisko weryfikatora #1165: po osiągnięciu BEHIND_MAX (traffic-system.ts:437) auta odstają od rozkładu jak w korku, a GAIN popycha je do HURRY (:588), więc w spowolnionym czasie jadą 0,6 × 1,3 = 0,78. Sonda, kolejne okna po 4 s skanowania: 0,599, 0,600, 0,650, 0,782, 0,780. Niezgodne z ADR-0029 („zwalnia świat do 0,6”); dopisek w ADR-0050 tego nie opisuje. Propozycja: w spowolnieniu nie doganiać rozkładu (want najwyżej tt.v) albo opisać w ADR.
-- Status: zgłoszone (29.11, weryfikator #1165)
+- Status: w PR (29.11, gałąź fix/g1018-skaner-ruch); wcześniej: zgłoszone (29.11, weryfikator #1165)
 - Pakiet właściciela: packages/sim (systems/traffic-system.ts)
 - Test przyjęcia: kairos-traffic.test.ts: 20 s skanera: stosunek drogi aut w każdym 4-sekundowym oknie 0,6 ± 0,02
 
