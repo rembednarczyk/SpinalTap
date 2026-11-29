@@ -90,7 +90,8 @@ describe("street furniture models of ADR-0058 stage 2 (street-props.glb)", () =>
   it("parks the bikes and the scooter across a rack's hoops, inside the rack's solid", () => {
     const box = solidBox("bike-rack");
     const rack = { prop: "bike-rack" as const, x: 10, y: 1, z: -4, yaw: 0.7, shape: 3, scale: 1 };
-    const parked = rackXforms(props, rack);
+    // On level ground, where the models were fitted into the solid; a slope pitches them (G-1019, `rack-tilt.test.ts`).
+    const parked = rackXforms(props, rack, () => rack.y);
     expect(parked.map((b) => b.model.key)).toEqual(["st-bike", "st-scooter"]);
     expect(rackXforms(props, { ...rack, shape: 1 }).map((b) => b.model.key)).toEqual(["st-bike"]);
     expect(rackXforms(null, rack)).toEqual([]);

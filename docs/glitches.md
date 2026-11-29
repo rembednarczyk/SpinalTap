@@ -2302,7 +2302,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1019 Rower przy Farze unosi się do 0,28 m nad pochyłym gruntem
 - Ważność: S4 · Zasięg: jeden stojak, Grodzka przy Farze (665,5; 72,7)
 - Opis: Sonda łowcy (29.11, zgłoszenie rowerów przy Bramie Grodzkiej): rower stojaka na spadku stoi płasko na wysokości stojaka, więc jego dalszy koniec wisi do 0,28 m nad gruntem. Przyczyna do ustalenia: wysokość stojaka z jednego punktu w tools/osm-import albo osadzenie modelu roweru bez dopasowania do gruntu w packages/engine. Zrzutu brak (G-1012).
-- Status: zgłoszone (29.11, łowca)
+- Status: w PR (29.11, gałąź fix/g1019-rower-spadek); wcześniej: zgłoszone (29.11, łowca)
 - Pakiet właściciela: tools/osm-import (wysokość stojaka) albo packages/engine (osadzenie modelu)
 - Test przyjęcia: sonda wysokości kół nad gruntem dla każdego roweru stojaka: najwyżej 0,05 m
 
