@@ -795,11 +795,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim/src/systems/ai (civilian-ai-system, steering)
 - Test przyjęcia: w tych przypadkach skoki w drugiej połowie ≤ 4, bez biegu w miejscu
 
-### G-375 `elevatorSystem` przesuwa bramki windy bez sprawdzenia, czy ktoś stoi na ich linii
-- Status: w naprawie (29.11, gałąź fix/g375-bramka-windy; test packages/sim/test/lift-gate-obstruction.test.ts); wcześniej: zgłoszone (6.11, weryfikator #312)
-- Ważność: S4 · Zasięg: windy ADR-0020 (targ, Alchemia); zgniatanie sprawdza tylko platforma przy zjeździe · Koszt: mały
-- Pakiet właściciela: packages/sim (`elevator-system`)
-
 ### G-378 Graf poziomów łączy węzły tylko prostą: ścigający bez prostej do drzwi albo narożnika wraca na posterunek
 - Status: zgłoszone (6.11, naprawiacz G-368)
 - Ważność: S4 · Zasięg: targ A 15 m na północ od otworu, za murem podwórza przy doki A, shinsekai A przy (u −6, w 6) · Koszt: średni
