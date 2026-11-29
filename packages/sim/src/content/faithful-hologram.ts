@@ -60,7 +60,7 @@ const setsukoPlan = (): ScheduleDef => {
   return {
     speed: WALK * 0.7,
     stops: [
-      { label: "dzien", at: hm(6), path: [s.setsukoWay, s.setsukoDay], yaw: EAST, activity: "sit" },
+      { label: "spoczynek", at: hm(6), path: [s.setsukoWay, s.setsukoDay], yaw: EAST, activity: "sit" },
       { label: "fundamenty", at: hm(20), path: [s.setsukoWay, s.setsukoNight], yaw: WEST, activity: { cycle: ["sweep", "idle"], minutes: 20 } },
     ],
   };
@@ -78,7 +78,7 @@ const naoPlan = (): ScheduleDef => {
   return {
     speed: WALK,
     stops: [
-      { label: "dzien", at: hm(4), path: [s.naoDay], yaw: EAST, activity: "sit" },
+      { label: "spanie", at: hm(4), path: [s.naoDay], yaw: EAST, activity: "sit" },
       { label: "projektor", at: hm(18), path: [s.naoNight], yaw: facing(s.naoNight, FARA_PROJECTOR), activity: "phone" },
     ],
     // Out of sight only (ADR-0108 stage 1): she leaves the foundations once no one sees her go.
@@ -93,7 +93,7 @@ const naoPlan = (): ScheduleDef => {
 const vigilPlan = (v: (typeof VIGIL)[number]): ScheduleDef => ({
   speed: WALK * 0.8,
   stops: [
-    { label: "dzien", at: hm(3), path: [v.day], yaw: v.day.z > 42.4 ? Math.PI : 0, activity: "sit" },
+    { label: "spoczynek", at: hm(3), path: [v.day], yaw: v.day.z > 42.4 ? Math.PI : 0, activity: "sit" },
     { label: "czuwanie", at: hm(21), path: [v.night], yaw: EAST, activity: { cycle: ["idle", "talk"], minutes: 15 } },
   ],
 });

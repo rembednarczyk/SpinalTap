@@ -29,7 +29,7 @@ const distanceToRect = (x: number, z: number, r: Rect): number => Math.hypot(Mat
 /** What the game adds to the map, in the order its entity ids are reserved. */
 export const GAME_PROPS: readonly StaticProp[] = [...DISTRICT_M0_PROPS, ...KANAL_PROPS, ...ALCHEMIA_MARKET_PROPS, ...W3_PROPS];
 // The gangs' groups (ADR-0091 stage 4) last, so the ids of the actors before them stay; Alchemia's sellers (ADR-0101) after them.
-// The side jobs' people (ADR-0108) after them all, so no id of an earlier chunk's actor moves within its chunk.
+// The side jobs' people (ADR-0108) before the sellers, who stay last (none of them shares a chunk with the sellers).
 export const GAME_ACTORS: readonly ActorDef[] = [
   ...DISTRICT_M0_ACTORS,
   ...KANAL_ACTORS,
@@ -37,8 +37,8 @@ export const GAME_ACTORS: readonly ActorDef[] = [
   ...W3_ACTORS,
   ...TERRITORY_ACTORS,
   ...CASTLE_ACT3_ACTORS,
-  ...SELLER_ACTORS,
   ...FAITHFUL_ACTORS,
+  ...SELLER_ACTORS,
 ];
 
 /** A set piece's or a game block's clearance from the map's furniture (m). */
