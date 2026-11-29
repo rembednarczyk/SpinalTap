@@ -453,7 +453,7 @@ export const CITY_ROUTES: readonly TrafficRoute[] = laneDrops(deptakMouthRoutes(
 
 /**
  * The routes the vehicles drive: the city's, then the two in and out of Alchemia's P-1 off Bajkowskiego (ADR-0074 §4,
- * G-491); the ones ending where the deptak's ring starts linked on into it (G-966).
+ * G-491); the ones ending where the deptak's ring starts linked on into it (G-1008).
  */
 export const TRAFFIC_ROUTES: readonly TrafficRoute[] = ontoRings([...CITY_ROUTES, ...alchemiaRampRoutes(CITY_ROUTES)]);
 

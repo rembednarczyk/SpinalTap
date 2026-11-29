@@ -16,7 +16,7 @@ const joinOf = (r: TrafficRoute) => junctionJoins(TRAFFIC_LANES).find((j) => TRA
 /** The route a lane drives on. */
 const routeOf = (id: string) => TRAFFIC_ROUTES.find((r) => r.id.split(">").includes(id));
 
-/** A route as made, without its link on into a ring (`ontoRings`, G-966). */
+/** A route as made, without its link on into a ring (`ontoRings`, G-1008). */
 const withoutLink = (r: TrafficRoute): TrafficRoute => {
   const copy: { -readonly [K in keyof TrafficRoute]?: TrafficRoute[K] } = { ...r };
   delete copy.then;
@@ -127,7 +127,7 @@ describe("turns at junctions (ADR-0055)", () => {
     const again = joinAtJunctions(TRAFFIC_LANES);
     expect(again).toEqual(JUNCTION_ROUTES);
     expect(laneDrops(deptakMouthRoutes(again, TRAFFIC_LANES))).toEqual(CITY_ROUTES);
-    // The routes driven are the city's and Alchemia's, as they are but for the links on into the deptak's ring (G-966).
+    // The routes driven are the city's and Alchemia's, as they are but for the links on into the deptak's ring (G-1008).
     expect(TRAFFIC_ROUTES).toEqual(ontoRings([...CITY_ROUTES, ...alchemiaRampRoutes(CITY_ROUTES)]));
     expect(TRAFFIC_ROUTES.slice(0, CITY_ROUTES.length).map(withoutLink)).toEqual(CITY_ROUTES);
     expect(junctionJoins(TRAFFIC_LANES)).toEqual(junctionJoins(TRAFFIC_LANES));
