@@ -11,6 +11,7 @@ import { FUMIKO_WINDOW_YAW } from "./alchemia/fumiko-p0";
 import { spotNear } from "./lublin/places";
 import { ground } from "./lublin/terrain";
 import { WORLD_CHUNKS } from "./world-map";
+import { FAITHFUL_SCHEDULES } from "./faithful-hologram";
 
 /**
  * Daily plans of the characters placed by content (plan §6, "Spawn / schedule"), keyed by the
@@ -217,4 +218,6 @@ export const SCHEDULES: Readonly<Record<string, ScheduleDef>> = {
   goro: hallKeeper("goro"),
   sachiko: sachiko(),
   ...KANAL_PATROL_SCHEDULES,
+  // The side job "Wierni hologramu" on Plac po Farze (ADR-0108).
+  ...FAITHFUL_SCHEDULES,
 };

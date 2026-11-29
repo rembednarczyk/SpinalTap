@@ -43,6 +43,10 @@ export const CAST_OF_SPAWN: Readonly<Record<string, CastKey>> = {
   "koi-barman": "barman",
   "koi-regular-1": "koi-regular-1",
   "koi-regular-2": "koi-regular-2",
+  // The side job "Wierni hologramu" (ADR-0108): the sexton and the kid of Plac po Farze, Kurosawa on Zamkowa.
+  setsuko: "setsuko",
+  nao: "nao",
+  "kurosawa-zamkowa": "kurosawa",
 };
 
 /** The defector of every escort job is Mika (`contractEscortKey`: the contract's id and "-escort"). */
