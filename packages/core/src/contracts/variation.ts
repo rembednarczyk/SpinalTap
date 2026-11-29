@@ -1,24 +1,8 @@
 import type { RandomPort } from "../ports/random-port";
 import type { ContractModifier, ContractVariation, SecurityProfile, TargetTrait } from "../world/wave2";
 import type { Contract, ContractSiteId } from "./contracts";
-import type { ContractKind } from "./kinds";
+import { type ContractKind, KIND_MODIFIERS } from "./kinds";
 
-/**
- * Contract variations (ADR-0034): rolled once at acceptance, they change the plan of a
- * templated job, not its look. The modifiers each kind can take are the ones its site and
- * its job make sense for; the plan itself is laid out by the simulation.
- */
-export const KIND_MODIFIERS: Readonly<Record<ContractKind, readonly ContractModifier[]>> = {
-  eliminate: ["night_only", "time_limit", "bodyguards", "ambush", "twin"],
-  delivery: [],
-  retrieve: ["time_limit", "bodyguards", "ambush"],
-  protect: [],
-  escort: [],
-  infiltrate: ["time_limit", "bodyguards"],
-  hack: ["ambush"],
-  // A one-off job without a variation (ADR-0082).
-  sabotage: [],
-};
 
 /** Traits of the mark (the first target) a kind can roll. */
 export const KIND_TRAITS: Readonly<Record<ContractKind, readonly TargetTrait[]>> = {

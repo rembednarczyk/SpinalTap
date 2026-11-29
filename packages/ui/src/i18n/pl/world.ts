@@ -23,6 +23,7 @@ export const plWorld = {
   "journal.contractsDone": "Wykonane kontrakty",
   "journal.contractsPaid": "Wykonane i opłacone: {count}",
   "journal.returnForPay": "Wróć do {giver} po zapłatę",
+  "journal.returnPastAmbush": "Ktoś czeka w drodze powrotnej: przemknij się obok albo przebij, potem wróć do {giver} po zapłatę",
   // Map tab.
   "map.none": "Brak mapy.",
   "map.label": "Mapa Lublina",

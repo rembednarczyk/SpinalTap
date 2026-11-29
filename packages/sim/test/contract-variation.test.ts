@@ -124,7 +124,8 @@ describe("contract variations in the world (ADR-0034)", () => {
     for (const e of [...sim.world]) if (e.tag === contractTag("c3")) e.health = { current: 0, max: 80 };
     run(sim, 2);
     expect(sim.domain.flags).toContain(ambushFlag("c3"));
-    expect(byKey(sim, "c3-a0")?.ai?.alerted).toBe(true);
+    // It waits by the way out unalerted (ADR-0110 §3): she goes round it or into it.
+    expect(byKey(sim, "c3-a0")?.ai?.alerted).toBe(false);
     expect(byKey(sim, "c3-a1")).toBeDefined();
     const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "t", "")));
     expect(hash(loaded)).toBe(hash(sim));

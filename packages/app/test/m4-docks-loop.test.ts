@@ -8,6 +8,7 @@ import {
   type InputFrame,
   type RenderPort,
   contractTag,
+  endsInAmbush,
 } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
@@ -139,7 +140,9 @@ describe("M4 acceptance: the docks", () => {
     expect(session.sim.domain.contracts.active!.progress).toBe(progress);
     teleport(session, t.x, t.z - 1.4, 0);
     steps(session, HACK_SECONDS * SIM_HZ - progress + 2);
-    expect(ui.getState().objective).toBe("Terminal cracked. Go back to Genzō for your pay");
+    // This hack rolled an ambush by the way back: the objective says someone waits (ADR-0110 §3).
+    expect(endsInAmbush(hack)).toBe(true);
+    expect(ui.getState().objective).toBe("Terminal cracked. Someone is waiting on the way back: slip past them or break through, then go back to Genzō for your pay");
 
     const before = eddies();
     const extra = extraPay(session);

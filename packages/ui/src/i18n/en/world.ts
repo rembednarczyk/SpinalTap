@@ -25,6 +25,7 @@ export const enWorld = {
   "journal.contractsDone": "Completed contracts",
   "journal.contractsPaid": "Done and paid: {count}",
   "journal.returnForPay": "Go back to {giver} for your pay",
+  "journal.returnPastAmbush": "Someone is waiting on the way back: slip past them or break through, then go back to {giver} for your pay",
   // Map tab.
   "map.none": "No map.",
   "map.label": "Map of Lublin",

@@ -5,7 +5,7 @@ import { type TextRef, textRef } from "../i18n/text";
 import type { RandomPort } from "../ports/random-port";
 import type { FactionId, ReputationState } from "../reputation/reputation";
 import type { Flags } from "../state/flags";
-import { CONTRACT_KINDS, type ContractGiverId, type ContractKind } from "./kinds";
+import { CONTRACT_KINDS, type ContractGiverId, type ContractKind, KIND_MODIFIERS } from "./kinds";
 import type { ContractTally } from "./scoring";
 import type { BreachDaemonId } from "../hacking/quickhacks";
 import type { ContractVariation } from "../world/wave2";
@@ -323,11 +323,26 @@ export const contractSecondsLeft = (c: Contract, tick: number, ticksPerSecond: n
 const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 /**
+ * Does the job end with a crew waiting by the way back (an `ambush`, or the `setup` twist)? Once
+ * the job is done the objective says someone waits (ADR-0110 §3, telegraphing); who, only the
+ * `ambush`'s brief tells, the setup's stays a surprise. Here, not by `hasModifier`: `variation.ts`
+ * imports this file.
+ */
+export const endsInAmbush = (c: Contract): boolean =>
+  // Only a kind that can roll an ambush has its points at every site (protect, escort and infiltrate do not):
+  // a setup there plans nobody, so the objective must not say someone waits.
+  KIND_MODIFIERS[contractKind(c)].includes("ambush") && ((c.variation?.modifiers.includes("ambush") ?? false) || c.variation?.twist === "setup");
+
+/**
  * What to do next, for the HUD and the journal, as a key with parameters (ADR-0056): the site and
  * the giver are texts of their own, the clock a string. `secondsLeft` adds the delivery clock.
  */
 export const contractObjective = (c: Contract, secondsLeft: number | null = null): TextRef => {
-  if (c.status === "cleared") return textRef("contract.objective.cleared", { note: textRef(contractClearedNote(c)), giver: giverText(contractGiver(c).id) });
+  if (c.status === "cleared") {
+    // Someone waits by the way back (ADR-0110 §3): said once it is there, not who.
+    const key = endsInAmbush(c) ? "contract.objective.clearedAmbush" : "contract.objective.cleared";
+    return textRef(key, { note: textRef(contractClearedNote(c)), giver: giverText(contractGiver(c).id) });
+  }
   const site = textRef(CONTRACT_SITES[c.siteId].text);
   const targets = c.targets;
   const timed: Readonly<Record<string, string>> = secondsLeft === null ? {} : { time: clock(secondsLeft) };

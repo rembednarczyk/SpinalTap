@@ -10,6 +10,8 @@ import {
   VARIATION_PAY_MIN,
   applyVariation,
   contractFailureNote,
+  contractObjective,
+  endsInAmbush,
   rollContractVariation,
   variationDifficulty,
   variationPayFactor,
@@ -90,5 +92,23 @@ describe("contract variations (ADR-0034)", () => {
   it("tells a missed deadline of a job from a late package", () => {
     expect(contractFailureNote("timeout")).toBe("contract.failure.timeout");
     expect(contractFailureNote("timeout", "eliminate")).toBe("contract.failure.deadline");
+  });
+
+  it("says once the job is done that someone waits by the way back, after an ambush or a setup (ADR-0110 §3)", () => {
+    const done = (variation?: ContractVariation): Contract => ({ id: "c4", kind: "retrieve", siteId: "hebi_stash", targets: 4, reward: 500, status: "cleared", ...(variation ? { variation } : {}) });
+    const ambush = done({ modifiers: ["ambush"], security: "standard" });
+    const setup = done({ modifiers: [], security: "light", twist: "setup" });
+    expect([ambush, setup, done(), done({ modifiers: ["bodyguards"], security: "standard", twist: "wrong_target" })].map(endsInAmbush)).toEqual([true, true, false, false]);
+    expect(contractObjective(ambush).key).toBe("contract.objective.clearedAmbush");
+    expect(contractObjective(setup).key).toBe("contract.objective.clearedAmbush");
+    expect(contractObjective(done()).key).toBe("contract.objective.cleared");
+  });
+
+  it("says nothing of a crew waiting after a setup in a kind whose sites have no ambush (protect, escort, infiltrate)", () => {
+    for (const [kind, siteId] of [["protect", "raid_east"], ["escort", "docks_escort"], ["infiltrate", "tessen_office"]] as const) {
+      const setup: Contract = { id: "c5", kind, siteId, targets: 4, reward: 500, status: "cleared", variation: { modifiers: [], security: "light", twist: "setup" } };
+      expect(endsInAmbush(setup)).toBe(false);
+      expect(contractObjective(setup).key).toBe("contract.objective.cleared");
+    }
   });
 });
