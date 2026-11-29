@@ -69,7 +69,6 @@ export { LOOT_REACH, syncBags } from "./loot-system";
 export { gameSecondsPerStep } from "./clock-system";
 export {
   playerStatsOf,
-  statsFor,
   AIR_ACCEL,
   COYOTE_TIME,
   CROUCH_SPEED_MULTIPLIER,
