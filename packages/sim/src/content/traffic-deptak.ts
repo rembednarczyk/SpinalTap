@@ -111,7 +111,7 @@ export const deptakMouthRoutes = (routes: readonly TrafficRoute[], lanes: readon
 const ONTO_RING = 0.5;
 
 /**
- * The routes with each car lane that ends where a ring starts, on its lane, linked on into it (`TrafficRoute.then`, G-966):
+ * The routes with each car lane that ends where a ring starts, on its lane, linked on into it (`TrafficRoute.then`, G-1008):
  * Bajkowskiego's two and the way out of Alchemia's P-1 end at the start of the pocket's ring south of the deptak, and a
  * vehicle held on its end in the player's view stood in the ring's way. Pattern: a lane graph's successor link, as
  * traffic simulations join lanes (a vehicle at a lane's end goes on in the next).

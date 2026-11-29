@@ -39,8 +39,9 @@ afterAll(() => {
 });
 
 describe("bodies of two lanes going one way beside each other, the lanes moved closer (G-744)", () => {
-  // The seeds that met there, and two that never did.
-  it.each([2, 3, 1, 4])("by 3 Maja at Żołnierzy Niepodległej, seed %i: no two vehicles meet", (seed) => {
+  // The seeds that met there (2 and 3 before G-744's fix, 6 with G-999's first one, where the one ahead
+  // turning in across the other did not give way to the one behind it), and the rest of seeds 1-12.
+  it.each([2, 3, 6, 1, 4, 5, 7, 8, 9, 10, 11, 12])("by 3 Maja at Żołnierzy Niepodległej, seed %i: no two vehicles meet", (seed) => {
     expect(drive(seed, -105, 90).collisions).toBe(0);
   });
 });

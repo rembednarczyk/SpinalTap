@@ -108,7 +108,7 @@ describe("the cars at the deptak's south mouth (T-324)", () => {
     expect(Number(rounds[0])).toBeLessThan(0.5);
   });
 
-  it("drives a vehicle of Bajkowskiego on round the ring from its lane's end in view, not standing in the ring's way (G-966)", () => {
+  it("drives a vehicle of Bajkowskiego on round the ring from its lane's end in view, not standing in the ring's way (G-1008)", () => {
     const ringRoute = TRAFFIC_ROUTES.findIndex((r) => r.ring);
     const ring = TRAFFIC_ROUTES[ringRoute]!;
     const feeders = TRAFFIC_ROUTES.flatMap((r, i) => (r.then?.route === ringRoute ? [i] : []));

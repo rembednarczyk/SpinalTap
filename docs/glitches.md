@@ -2304,13 +2304,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (corrections, streets/graph-bands)
 
-### G-999 Auta trasy 69 stoją 2× dłużej przy Ruskiej i Lwowskiej z szerokościami kuratora na Rondzie Dmowskiego i ul. Podzamcze
-- Ważność: S3 · Zasięg: skrzyżowanie Ruskiej i Lwowskiej (1081; 448), wlot zachodni (1050–1070; 440–450), podzamcze-2-1; trasa 69 (Biernackiego → Lwowska → Rondo Dmowskiego)
-- Opis: Z wyjątkami KERBS_CHECKED w330086794 (Rondo Dmowskiego 14 m na osi OSM zamiast BDOT10k 10,6 m 2,2 m na lewo, T-381) i w1004768546 (ul. Podzamcze 6,2 m zamiast 13,3 m, T-384) minuta ruchu traffic-junction-drive przy (1081; 448) daje stood: ziarno 3 86,3 → 176,5 s (próg 113), ziarno 7 95,5 → 110,7 s (próg 106); 12 ziaren razem 1224 → 2031 s (+66%), kolizje 9 → 20. Bisekcja (28.11): bez Mohyły w330086796 bez zmian; bez obu wpisów wynik main; bez samej ul. Podzamcze 106,0/110,7. Stoją auta trasy 69 (ziarno 3: 12 → 69 s, ziarno 6: 1 → 54 s) na zachodnim wlocie; jej pas na Rondzie Dmowskiego przesuwa się o ok. 2 m na południe (z 333,1 na 335,3), bez nowego załamania. Przyczyny w ruchu nie ustalono. Do czasu poprawki oba wyjątki zdjęte (gałąź fix/e4-wyjatki-szerokosci).
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim (systems/ai, traffic)
-- Test przyjęcia: packages/sim/test/traffic-junction-drive.test.ts „by Ruska and Lwowska” (ziarna 3 i 7) zielony z wpisami KERBS_CHECKED w330086794 i w1004768546
-
 ### G-1000 Kliny chodnika grafu na pasie wewnętrznym Ronda Mohyły
 - Ważność: S4 · Zasięg: Rondo Mohyły w330086796, złącza z sąsiednimi odcinkami ronda: (1088–1101; 448–461) ok. 41 m² i (1110–1119; 448–458) ok. 13 m², podzamcze-2-1
 - Opis: Po wyjątku KERBS_CHECKED T-382 (7 m, same pasy) wyspa grafu między pasmami odcinków ronda leży jako chodnik z krawężnikiem na pasie wewnętrznym; na ortofoto PZGiK 2025-04 asfalt z przerywaną linią pasa. Zachodni klin +23 m² wobec main (część z ≥ 452 była na main), wschodni nowy (na main jezdnia na trawniku). Linie pasów ruchu go nie przecinają. Poprawka: wyspa grafu na asfalcie ortofoto, dotykająca jezdni z dwóch stron, jako road (reguła dla miasta, rodzina G-994). Przegląd kuratora wdrożenia wyjątków po E4.
@@ -2337,6 +2330,51 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (28.11, weryfikator ADR-0108 e1)
 - Pakiet właściciela: packages/sim/src/world
 - Test przyjęcia: zapis postaci w trakcie spadania i wczytanie dają ten sam hash po N krokach; treść wariantów rozkładu stawia postacie na podłodze
+
+### G-1007 Trasy 76 i 77 jadą czołowo po jednej linii na Ruskiej
+- Ważność: S3 · Zasięg: Ruska x 1000–1035, podzamcze-2-1; traffic-junction-drive ziarna 9 i 11 (zakleszczenia po 58 s), także na main
+- Opis: Pas trasy 76 po zmianie pasa (G-989) i pas trasy 77 leżą na jednej linii w przeciwnych kierunkach; auta spotykają się czołowo i stoją. Znalezione przy G-999 (28.11).
+- Status: zgłoszone (29.11, przy G-999)
+- Pakiet właściciela: packages/sim (content/traffic, traffic-drops)
+- Test przyjęcia: traffic-junction-drive „by Ruska and Lwowska” ziarna 9 i 11 bez zakleszczeń dłuższych niż próg
+
+### G-1004 Załamanie pasa trasy 69 na narożniku SW Ronda Dmowskiego
+- Ważność: S3 · Zasięg: (1049,6; 282,8), podzamcze-2-0; na main 1 kolizja na 12 ziaren, z szerokością T-381 8
+- Opis: Pas trasy 69 ma tam załamanie ok. 60°, auto wjeżdża w stojące auto trasy 50. Znalezione przy G-999 (28.11).
+- Status: zgłoszone (29.11, przy G-999)
+- Pakiet właściciela: packages/sim (content/traffic)
+- Test przyjęcia: traffic-junction-drive: bez kolizji tras 69 i 50 przy (1049,6; 282,8) na 12 ziarnach
+- Weryfikator #1114 (29.11): po poprawce G-999 rondo przestaje się korkować (sonda (1075; 285), 12 ziaren: stanie 7444 → 4657 s), a kolizje przy tym narożniku rosną 13 → 22 (trasy 69/50, 69/11 w (1049,6; 282,8), 77/51 w (1052,8; 283,2)); żadnej nie poprzedza pominięcie ustępowania. Do testu przyjęcia: kontrola drive(…, 1075, 285) w traffic-junction-drive.
+
+### G-1005 Kolizje tras 69 i 64 przy (1095; 270)
+- Ważność: S4 · Zasięg: (1095; 270), Rondo Dmowskiego, także na main
+- Opis: Auta tras 69 i 64 zderzają się w tym miejscu w traffic-junction-drive. Znalezione przy G-999 (28.11).
+- Status: zgłoszone (29.11, przy G-999)
+- Pakiet właściciela: packages/sim (systems/traffic)
+- Test przyjęcia: traffic-junction-drive bez kolizji tras 69 i 64 przy (1095; 270)
+
+### G-1006 Wyjątki KERBS_CHECKED Dmowskiego i ul. Podzamcze ruszają obrysy 400 m dalej
+- Ważność: S3 · Zasięg: podzamcze (całe), nabrzeze-0-1; kiosk przy parkingu w227679484, nowa goła próbka (640,75; 566,25)
+- Opis: osm:build z wpisami w330086794 (T-381) i w1004768546 (T-384) przesuwa obrysy w całym Podzamczu i w nabrzeze-0-1 o 0,01–0,1 m, ok. 400 m od obu dróg; landuse-bare-podzamcze (kioski) pada 3 przy progu 2. Zmiana dwóch dróg nie powinna ruszać geometrii daleko od nich (nielokalność, jak roadStations w E3). Blokuje powrót T-381 i T-384.
+- Status: zgłoszone (29.11, przy G-999)
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: z oboma wpisami obrysy dalej niż 50 m od obu dróg bez zmian; landuse-bare-podzamcze zielony
+- Sonda 29.11 (orkiestrator): z wpisami T-381 i T-384 zmienia się m.in. trawa Nabrzeża ok. 1,5 km dalej, np. ring przy (2390; 380): zostaje wierzchołek (2389,8; 353,5), 0,056 m od prostej krawędzi, który bez wpisów usuwa simplifyRing (tolerancja 0,3, removeCollinear 0,02). Kanoniczny start pierścienia przed Douglas–Peuckerem (próba, niescalona) tego nie zmienia: ta sama różnica 36 linii w nabrzeze.generated.ts. Do sprawdzenia: czy ten ring z wpisami idzie przez simplifyRing (holed? powrót do oryginału przez selfIntersects?) i czy jego wejście (difference z sumą pasm ulic dzielnicy) ma z wpisami inne wierzchołki.
+- Druga sonda 29.11: log w simplifyRing dla pierścieni z wierzchołkiem przy (2389,8; 353,5) nie złapał żadnego wywołania ani na main, ani z wpisami. Ten pierścień nie przechodzi przez simplifyRing (np. droga holed albo inny etap), więc dodatkowy wierzchołek przychodzi z wejścia: operacji clippera na pasmach albo trawie dzielnicy. Następny krok: zrzut pasma trawy przed chunkGround w obu wariantach.
+
+### G-1009 Cel kroku oferty Kagami wskazuje Kurosawę na dziedzińcu, gdzie oferty nie ma
+- Ważność: S4 · Zasięg: zadanie poboczne sq_faithful_hologram po zakończeniu aktu kagami, kroki chapel i core_choice, do końca aktu III
+- Opis: Weryfikator #1118: po zakończeniu kagami cel kroku 2 (side-quests.ts:62, .castle) prowadzi do Kurosawy na dziedzińcu, ale jego rozmowa kończy się zdaniem o archiwistce (m3-zrodlo.ink:85) przed gałęzią oferty, więc faithful_offer nie da się wtedy dostać; zadanie się nie blokuje, cel wprowadza w błąd.
+- Status: zgłoszone (29.11, weryfikator #1118)
+- Pakiet właściciela: packages/core (quest), packages/narrative (m3-zrodlo.ink)
+- Test przyjęcia: po zakończeniu kagami w krokach chapel i core_choice cel kroku 2 nie wskazuje Kurosawy albo jego rozmowa daje ofertę
+
+### G-1010 Hideo daje łapówkę z koperty tacy, której gracz nie odebrał
+- Ważność: S4 · Zasięg: zadanie poboczne sq_faithful_hologram, zakończenie chronić, sq-hologram.ink:174
+- Opis: Weryfikator #1118: opcja collection envelope u Hideo jest dostępna także graczowi, który po wyborze planu nie odebrał koperty od Setsuko; niespójność fabuły.
+- Status: zgłoszone (29.11, weryfikator #1118)
+- Pakiet właściciela: packages/narrative (sq-hologram.ink)
+- Test przyjęcia: opcja koperty u Hideo tylko z flagą odebranej koperty
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
