@@ -2333,7 +2333,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1013 Mapa nie podpisuje zabytków o zwykłym użyciu budynku
 - Ważność: S4 · Zasięg: budynki z heritage przy use residential: Klasztor Kapucynów r5420680, Archiwum Państwowe r5420359
 - Opis: landmarkLabels w packages/app/src/city-map.ts podpisuje tylko use historic, civic albo church. Po T-390 (#1139) oba zabytki rejestrowe mają nazwę w tablicy, ale use residential, więc mapa ich nie podpisuje. Propozycja: podpis także przy fladze heritage albo isLandmark.
-- Status: zgłoszone (29.11, z przeglądu kuratora T-390)
+- Status: w PR (29.11, gałąź fix/g1013-podpisy-zabytkow; test packages/app/test/city-map-heritage.test.ts); wcześniej: zgłoszone (29.11, z przeglądu kuratora T-390)
 - Pakiet właściciela: packages/app (city-map), tools/osm-import (flaga heritage w tablicy)
 - Test przyjęcia: test w packages/app/test: Klasztor Kapucynów i Archiwum Państwowe mają podpis landmark na mapie miasta
 

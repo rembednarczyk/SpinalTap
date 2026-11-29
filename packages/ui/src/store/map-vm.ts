@@ -16,8 +16,11 @@ export interface MapAreaVm {
   readonly points: MapPolygon;
 }
 
-/** A street name, a district, a landmark (Zamek, Brama Krakowska), a metro station or a venue (ADR-0100). */
-export type MapLabelKind = "street" | "district" | "landmark" | "station" | "venue";
+/**
+ * A street name, a district, a landmark (Zamek, Brama Krakowska), a metro station, a venue (ADR-0100)
+ * or a listed house named in OSM (Klasztor Kapucynów, kamienica Konopniców: G-1013).
+ */
+export type MapLabelKind = "street" | "district" | "landmark" | "station" | "venue" | "heritage";
 
 /** What a venue label stands for (ADR-0100): a venue of the map by its kind (ADR-0064), or a named interior of the game. */
 export type MapVenueKind = VenueKind | "interior";
