@@ -2294,7 +2294,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ### G-1017 Kolumna pasażu Alchemii przebija strop rampy P-1
 - Ważność: S3 · Zasięg: rampa P-1 Alchemii, (414; 15)
-- Opis: Bryła i rysunek kolumny PASSAGE_COLUMNS (content/alchemia/front.ts, P1_RAMP.minX+4, z 15) od FOOT −3, a spód stropu rampy −2,3…−2,6: kolumna przebija strop o 0,4–0,7 m; auto gracza jadące osią x 414 staje przy z 12,4 (naprawiacz G-1016). Przy okazji: otwór schodów do P-2 w podłodze fartucha (P1_STAIR_DOWN) jest dla p1DriveFloor pełną podłogą, auto przejedzie nad nim.
+- Opis: Bryła i rysunek kolumny PASSAGE_COLUMNS (content/alchemia/front.ts, P1_RAMP.minX+4, z 15) od FOOT −3, a spód stropu rampy −2,3…−2,6: kolumna przebija strop o 0,4–0,7 m; auto gracza jadące osią x 414 staje przy z 12,4 (naprawiacz G-1016). Otwór schodów do P-2 osobno: G-1021.
 - Status: zgłoszone (29.11, naprawiacz G-1016)
 - Pakiet właściciela: packages/sim (content/alchemia/front.ts, parking.ts)
 - Test przyjęcia: auto gracza na osi x 414 zjeżdża rampą do P-1 bez zatrzymania; kolumna kończy się pod stropem rampy
@@ -2319,6 +2319,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, łowca; czeka na potwierdzenie użytkownika)
 - Pakiet właściciela: tools/osm-import (rozstawienie stojaków)
 - Test przyjęcia: minWallToBike co najmniej 0,6 m dla (704,5; 136) i żaden rower bliżej niż 0,3 m od ściany w całym mieście
+
+### G-1021 Otwór schodów do P-2 jest dla auta gracza pełną podłogą fartucha P-1
+- Ważność: S4 · Zasięg: fartuch P-1 Alchemii, otwór P1_STAIR_DOWN
+- Opis: Znalezisko naprawiacza i weryfikatora G-1016 (#1168): p1DriveFloor nie wycina otworu schodów P1_STAIR_DOWN, więc auto gracza, które od #1168 zjeżdża na P-1, przejeżdża nad otworem jak po podłodze. Wydzielone z G-1017.
+- Status: zgłoszone (29.11, weryfikator #1168)
+- Pakiet właściciela: packages/sim (content/alchemia/parking.ts)
+- Test przyjęcia: auto gracza nad otworem P1_STAIR_DOWN nie ma podłoża p1DriveFloor (zatrzymuje je krawędź albo bariera)
+
+### G-1022 Auto gracza pod wiaduktem Zamkowej i mostami Mełgiewskiej bierze pomost za podłoże
+- Ważność: S3 · Zasięg: Podwale pod wiaduktem Zamkowej (758,7; 155 → 728,3; 183,8), bulwar pod mostami Mełgiewskiej (2453; 352 → 2438; 248)
+- Opis: Znalezisko weryfikatora G-1016 (#1168): roadHeightAt (world/drive-surface.ts:15) pyta g.heightAt bez reach, więc pomost nad autem zawsze jest jego podłożem. Na main auto spada pod mapę (rel −20 m); od #1168 catchFallen łapie je dwa razy w 8 s i cofa, auto staje na skraju wiaduktu (along 15 z 42 m, 1 m/s). Kandydat: reach = from + STEP; ryzyko na końcach pomostów (G-339), więc osobny PR.
+- Status: zgłoszone (29.11, weryfikator #1168)
+- Pakiet właściciela: packages/sim (world/drive-surface.ts, vehicle/suspension.ts)
+- Test przyjęcia: auto gracza jedzie Podwalem pod wiaduktem Zamkowej i bulwarem pod Mełgiewską po jezdni (y w ±0,3 m od drogi), bez catchFallen
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
