@@ -64,6 +64,14 @@ describe("Wierni hologramu in ink (ADR-0108)", () => {
     expect(mainChoice(setup(locale).runtime.start("hideo", at(22)))).toBe(-1);
   });
 
+  it.each(LOCALES)("Kurosawa on the Castle's courtyard makes the offer while act III is at the chapel (G-1009, %s)", (locale) => {
+    for (const stepIndex of [1, 2]) {
+      const { runtime, commands } = setup(locale);
+      runtime.start("kurosawa_castle", at(22, [...STARTED, FAITHFUL.warrant], { quests: { m3_zrodlo: { status: "active", stepIndex } } }));
+      expect(flagsOf(commands), `step ${stepIndex}`).toEqual([FAITHFUL.offer]);
+    }
+  });
+
   it.each(LOCALES)("Kurosawa makes Kagami's offer on Zamkowa and in act II's passage (%s)", (locale) => {
     const zamkowa = setup(locale);
     const pitch = zamkowa.runtime.start("faithful_kurosawa", at(22, [...STARTED, FAITHFUL.warrant]));
