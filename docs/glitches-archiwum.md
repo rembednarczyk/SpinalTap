@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1015 Kairos: ruch uliczny nie zwalnia w oknie zdolności (opis obiecuje spowolnienie świata do 30%)
+- Ważność: S3 · Zasięg: wszczep kairos_overclock (reflex_overdrive, enemyTimeScale 0,3): auta TRAFFIC i wahadłowce jadą pełną prędkością; wrogowie i piesi zwalniają poprawnie
+- Opis: Zgłoszenie użytkownika 29.11: „efekt wszczepu Kairos nie działa”. Sonda łowcy: strażnik w oknie Q przechodzi 0,465 m zamiast 1,550 (0,30, zgodnie z obietnicą), także przy puli 15/12; auta: średnio 13,889 m na sekundę z Kairosem i bez (19 aut). traffic-system.ts:546 bierze ctx.dt bez worldTimeScale, a rozkład jazdy (timetable) liczy z zegara świata; shuttle-system.ts tak samo. Gracz na ulicy widzi pełny ruch i może uznać, że efekt nie działa. Uwaga: Kairos i wzmacniacz synaps dzielą gniazdo nervous; z wzmacniaczem Q nic nie robi.
+- Status: naprawione (29.11, #1165 scalony); wcześniej: w PR (29.11, gałąź fix/g1015-kairos-ruch; test packages/sim/test/kairos-traffic.test.ts: 1,000 → 0,298 w oknie, 1,000 po oknie); wcześniej: zgłoszone (29.11, użytkownik; potwierdzone dla ruchu aut)
+- Pakiet właściciela: packages/sim (systems/traffic-system.ts, shuttle-system.ts)
+- Test przyjęcia: packages/sim/test/kairos-traffic.test.ts: streetSim z ruchem high i kairos_overclock, Q, 59 kroków: średnia droga aut ≈ 0,3 drogi bez wszczepu (dziś 13,889 i 13,889)
+- 29.11: wahadłowce (shuttle-system.ts: podnośnik aut i roboty P-2) zostają bez spowolnienia, jak windy i drzwi (maszyny wożące auto gracza); decyzja naprawiacza, opisana w commicie #1165.
+
 ### G-375 `elevatorSystem` przesuwa bramki windy bez sprawdzenia, czy ktoś stoi na ich linii
 - Status: naprawione (29.11, #1159 scalony); wcześniej: w naprawie (29.11, gałąź fix/g375-bramka-windy; test packages/sim/test/lift-gate-obstruction.test.ts); wcześniej: zgłoszone (6.11, weryfikator #312)
 - Ważność: S4 · Zasięg: windy ADR-0020 (targ, Alchemia); zgniatanie sprawdza tylko platforma przy zjeździe · Koszt: mały
