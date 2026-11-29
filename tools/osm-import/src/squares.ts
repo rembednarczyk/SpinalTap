@@ -92,14 +92,36 @@ export const clipToRect = (ring: readonly Pt[], r: Rect): Pt[] => {
  * park reaching into the map with its middle outside it (Błonia pod Zamkiem: the curator's review of
  * T-388) is named on its part in the map.
  */
+const inRects = (p: Pt, rects: readonly Rect[]): boolean => rects.some((r) => p.x >= r.minX && p.x <= r.maxX && p.z >= r.minZ && p.z <= r.maxZ);
+
+/**
+ * The pieces of an outline its name may stand on: the whole outline when it lies in the map (across
+ * two districts too); else cut to the box round the districts it reaches into, so only its part off
+ * the map goes and no line along a border between two districts (Plac Ofiar Getta, the curator's
+ * review); else, where that box reaches off the map too, its pieces in each district (Błonia pod Zamkiem).
+ */
+const piecesInMap = (ring: readonly Pt[], holes: readonly (readonly Pt[])[], rects: readonly Rect[]): (readonly Pt[])[] => {
+  if (ring.every((p) => inRects(p, rects))) return [ring];
+  const pieces = rects.map((r) => clipToRect(ring, r)).filter((c) => c.length >= 3);
+  if (pieces.length === 0) return [];
+  const reached = rects.filter((_, k) => clipToRect(ring, rects[k]!).length >= 3);
+  const box: Rect = { minX: Math.min(...reached.map((r) => r.minX)), maxX: Math.max(...reached.map((r) => r.maxX)), minZ: Math.min(...reached.map((r) => r.minZ)), maxZ: Math.max(...reached.map((r) => r.maxZ)) };
+  const boxed = clipToRect(ring, box);
+  return boxed.length >= 3 && inRects(labelPoint(boxed, holes), rects) ? [boxed] : pieces;
+};
+
+/**
+ * Every named square of the map once, by name: the biggest piece of an outline of that name in the
+ * map's rectangles (`rects`; the whole outline without them, `piecesInMap`), its label point on it.
+ * A park reaching into the map with its middle outside it (Błonia pod Zamkiem: the curator's review
+ * of T-388) is named on its part in the map.
+ */
 export const namedSquares = (areas: readonly Area[], holesOf: (a: Area) => readonly (readonly Pt[])[] = () => [], rects?: readonly Rect[]): SquareOut[] => {
   const biggest = new Map<string, { a: Area; ring: readonly Pt[]; area: number }>();
   for (const a of areas) {
     if (!isNamedSquare(a.tags)) continue;
     const name = a.tags.name!;
-    // Whole when it lies in the map (across two districts too), else its pieces in the districts' rectangles.
-    const inMap = !rects || a.ring.every((p) => rects.some((r) => p.x >= r.minX && p.x <= r.maxX && p.z >= r.minZ && p.z <= r.maxZ));
-    for (const ring of inMap ? [a.ring] : rects.map((r) => clipToRect(a.ring, r)).filter((c) => c.length >= 3)) {
+    for (const ring of rects ? piecesInMap(a.ring, holesOf(a), rects) : [a.ring]) {
       const area = Math.abs(signedArea(ring));
       const was = biggest.get(name);
       if (area > 1 && (!was || area > was.area)) biggest.set(name, { a, ring, area });
