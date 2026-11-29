@@ -8,7 +8,8 @@
  * `NOT_A_CROWN` is a roof or a tower the outlines miss: none. Where the surface model shows no crown
  * (under 3 m: a young tree or one planted since) the tree takes the smallest size of `TREE_SCALE`.
  * The drawn crown's reach grows with the height: the model is scaled as a whole (`TREE_CROWN`),
- * and narrowed where the walls leave it no room (`treeVariant`, G-814).
+ * and narrowed where the walls leave it no room (`treeVariant`, G-814), or a bridge's deck hanging
+ * over the tree's foot lower than its top (G-070: the lime under Zamkowa's viaduct grew through it).
  */
 import {
   TREE_CROWN,
@@ -16,6 +17,7 @@ import {
   measuredTreeVariant,
   narrowTreeVariant,
   plainTreeVariant,
+  treeHeight,
   treeScale,
   treeSpecies,
   treeSpread,
@@ -82,12 +84,27 @@ export const withTreeHeights = (tags: ReadonlyMap<string, Tags>, points: readonl
 /** Directions the crown's reach is tried in, at its full reach and at half of it. */
 const AROUND = 16;
 
-/** Whether a crown reaching `r` from the trunk at p stays off every building's outline. */
-const clearOfWalls = (site: Site, p: Pt, r: number): boolean => {
-  if (!site.buildingNear(p, r)) return true;
+/** How deep a bridge's deck hangs under its walk (m): the sim's `DECK_DEPTH` (its own module reads `@seki/core`, which the import's node does not resolve; a test keeps the two equal). */
+export const DECK_UNDERSIDE = 0.9;
+
+/** Whether a bridge's deck over q hangs with its underside between the tree's foot and its top there (G-070). */
+const deckInCrown = (site: Site, q: Pt, foot: number, top: number): boolean => {
+  const d = site.deckHeightAt(q);
+  return d !== null && d - DECK_UNDERSIDE > foot && d - DECK_UNDERSIDE < top;
+};
+
+/** Whether a crown reaching `r` from the trunk at p, `height` tall, stays off every building's outline and every bridge's deck over it. */
+const clearOfWalls = (site: Site, p: Pt, r: number, height: number): boolean => {
+  const walls = site.buildingNear(p, r);
+  const decks = site.deckNear(p, r);
+  if (!walls && !decks) return true;
+  const foot = site.heightAt(p);
   for (let i = 0; i < AROUND; i++) {
     const a = (2 * Math.PI * i) / AROUND;
-    for (const d of [r, r / 2]) if (site.inBuilding({ x: p.x + Math.cos(a) * d, z: p.z + Math.sin(a) * d })) return false;
+    for (const d of [r, r / 2]) {
+      const q = { x: p.x + Math.cos(a) * d, z: p.z + Math.sin(a) * d };
+      if ((walls && site.inBuilding(q)) || (decks && deckInCrown(site, q, foot, foot + height))) return false;
+    }
   }
   return true;
 };
@@ -95,8 +112,8 @@ const clearOfWalls = (site: Site, p: Pt, r: number): boolean => {
 /** How far the drawn crown of `variant` reaches from its trunk, narrowed or not (m). */
 const drawnReach = (variant: number): number => TREE_CROWN[treeSpecies(variant)]! * treeScale(variant) * treeSpread(variant);
 
-/** Whether the drawn crown of `variant` at p stays off every building's outline. */
-export const crownClear = (site: Site, p: Pt, variant: number): boolean => clearOfWalls(site, p, drawnReach(variant));
+/** Whether the drawn crown of `variant` at p stays off every building's outline and every bridge's deck over it. */
+export const crownClear = (site: Site, p: Pt, variant: number): boolean => clearOfWalls(site, p, drawnReach(variant), treeHeight(variant));
 
 /**
  * A tree's variant from its seed: of `species` where OSM names it (`tree-species.ts`, G-423), else

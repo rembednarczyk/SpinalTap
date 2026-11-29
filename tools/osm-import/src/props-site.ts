@@ -156,6 +156,12 @@ export class Site {
     return this.buildings.some(p.x - r, p.z - r, p.x + r, p.z + r, () => true);
   }
 
+  /** Whether a bridge's deck's box comes within `reach` of p (a centimetre to spare). */
+  deckNear(p: Pt, reach: number): boolean {
+    const r = reach + 0.01;
+    return this.decks.some(p.x - r, p.z - r, p.x + r, p.z + r, () => true);
+  }
+
   /** What a bridge's deck carries at p (its road or walk), null off every deck. */
   deckAt(p: Pt): SiteSurface {
     return this.surfaceIn(this.decks, p);

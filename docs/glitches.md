@@ -143,7 +143,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: spawn w punkcie pod pomostem z prześwitem > 2 m stoi na terenie
 
 ### G-070 Drzewo i stragan pod wiaduktem Zamkowej wchodzą w pomost
-- Status: zgłoszone (z weryfikacji G-062)
+- Status: w naprawie (29.11, gałąź fix/g070-korona-pod-pomostem; test tools/osm-import/test/tree-deck-crown.test.ts, kontrola skanu tree-crown-through-deck 1 → 0; stragan stoi dziś na pomoście: G-069); wcześniej: zgłoszone (z weryfikacji G-062)
 - Ważność: S4 (proponowana; widoczne z Podwala po G-062) · Zasięg: lokalny · Koszt: mały
 - Gdzie: drzewo pod wiaduktem Zamkowej (koroną przebija pomost), stragan (750.1, 177.7) przy 2,66 m prześwitu
 - Pakiet właściciela: tools/osm-import (props) / packages/engine
