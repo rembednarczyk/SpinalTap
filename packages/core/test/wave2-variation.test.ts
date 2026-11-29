@@ -103,4 +103,12 @@ describe("contract variations (ADR-0034)", () => {
     expect(contractObjective(setup).key).toBe("contract.objective.clearedAmbush");
     expect(contractObjective(done()).key).toBe("contract.objective.cleared");
   });
+
+  it("says nothing of a crew waiting after a setup in a kind whose sites have no ambush (protect, escort, infiltrate)", () => {
+    for (const [kind, siteId] of [["protect", "raid_east"], ["escort", "docks_escort"], ["infiltrate", "tessen_office"]] as const) {
+      const setup: Contract = { id: "c5", kind, siteId, targets: 4, reward: 500, status: "cleared", variation: { modifiers: [], security: "light", twist: "setup" } };
+      expect(endsInAmbush(setup)).toBe(false);
+      expect(contractObjective(setup).key).toBe("contract.objective.cleared");
+    }
+  });
 });

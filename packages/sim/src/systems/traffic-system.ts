@@ -1,6 +1,4 @@
-import { type EntityId, type EventBus, type DomainEvents, type GameClock, type Vec3, GAME_SECONDS_PER_REAL_SECOND, terrainHeightAt } from "@seki/core";
-import { p1DriveFloor } from "../content/alchemia/parking";
-import { surfaceLiftAt } from "../content/lublin/roads";
+import { type EntityId, type EventBus, type DomainEvents, type GameClock, type Vec3, GAME_SECONDS_PER_REAL_SECOND } from "@seki/core";
 import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute } from "../content/traffic";
 import { ownWayRoom } from "../content/traffic-ramp";
 import { pointsAlong } from "../content/traffic-lane";
@@ -8,13 +6,14 @@ import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
 import { roomBeforePlayerCars } from "./traffic-player-cars";
 import type { Entity, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
+import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
 import { VEHICLE_IDS_PER_ROUTE, halfSize, lanePose, timetable, vehicleCount, vehicleId, vehiclePlan } from "../world/traffic";
 import { worldTimeScale } from "./ability-system";
 import { inPlayerView } from "./crime-system";
 
 type Vehicle = Entity & { vehicle: VehicleState; velocity: Vec3 };
-/** The traffic's own clock, the one of its timetables, and this step's time on it (s). */
-type TrafficTime = { readonly clock: GameClock; readonly dt: number };
+/** The traffic's own clock, the one of its timetables, this step's time on it (s), and is the world slowed. */
+type TrafficTime = { readonly clock: GameClock; readonly dt: number; readonly slowed: boolean };
 
 /** Steps between looks at which vehicles come and go (a look may cast a ray per vehicle). */
 const LOOK_STEPS = 10;
@@ -86,15 +85,9 @@ const apart = (a: { x: number; z: number }, b: { x: number; z: number }, d: numb
  * Height a vehicle drives at over (x, z): the ground and the lift of the carriageway the renderer
  * draws there (`SURFACE_LIFT`, G-130), on a bridge that of its deck's paving; down Alchemia's ramp the ramp's.
  */
-const roadY = (ctx: SimContext, lane: TrafficRoute, x: number, z: number): number => {
+const roadY = (ctx: SimContext, lane: TrafficRoute, x: number, z: number): number =>
   // On a set piece's own carriageway (Alchemia's ramp and P-1), its floor.
-  const own = lane.ownWay ? p1DriveFloor(x, z) : null;
-  if (own !== null) return own;
-  const g = ctx.streamer.ground;
-  const y = g.heightAt(x, z);
-  const grid = g.gridAt(x, z);
-  return y + surfaceLiftAt(x, z, grid !== null && y !== terrainHeightAt(grid, x, z));
-};
+  (lane.ownWay ? ownFloorAt(x, z) : null) ?? roadHeightAt(ctx.streamer.ground, x, z);
 
 /** A vehicle on its lane at arc length `s`, at the clock's time: unkeyed, unsaved, bodiless (it drives itself). */
 const vehicleEntity = (ctx: SimContext, route: number, index: number, s: number): Vehicle => {
@@ -409,7 +402,7 @@ export const createTrafficSystem = (): System => {
       for (const [id, e] of live) if (!ctx.world.has(e)) live.delete(id);
       const step = trafficStep(behind, ctx.dt, worldTimeScale(ctx));
       behind = step.behind;
-      const time: TrafficTime = { clock: { seconds: ctx.state.domain.clock.seconds - behind * GAME_SECONDS_PER_REAL_SECOND }, dt: step.dt };
+      const time: TrafficTime = { clock: { seconds: ctx.state.domain.clock.seconds - behind * GAME_SECONDS_PER_REAL_SECOND }, dt: step.dt, slowed: step.slowed };
       const player = ctx.session.gameOver ? null : (ctx.world.with("player").first ?? null);
       const focus = player?.position ?? null;
       // A new game, a load, a metro ride or a teleport: the street fills at once.
@@ -430,14 +423,15 @@ export const createTrafficSystem = (): System => {
  * One step on the traffic's clock (G-1015): how far it is behind the day's after the step and the
  * step's time on it (s). Slowed with the world (the overdrive, the scanner, ADR-0010), it falls
  * behind by the time it lost, so a car keeps to its timetable without a jump, but never further than
- * `BEHIND_MAX`: past that a car falls behind its timetable as in a hold-up, back on it out of sight.
+ * `BEHIND_MAX`: past that a car falls behind its timetable as in a hold-up (and while slowed does not
+ * hurry after it, G-1018), back on it out of sight or by its hurry once the world is unslowed.
  * Unslowed, it runs at a car's hurry till it is the day's again, and the street is as if unslowed.
  * Never saved, as the vehicles: a load in the window or the catching up puts them on the day's.
  */
-const trafficStep = (behind: number, dt: number, scale: number): { behind: number; dt: number } => {
-  if (scale < 1) return { behind: Math.min(BEHIND_MAX, behind + dt * (1 - scale)), dt: dt * scale };
+const trafficStep = (behind: number, dt: number, scale: number): { behind: number; dt: number; slowed: boolean } => {
+  if (scale < 1) return { behind: Math.min(BEHIND_MAX, behind + dt * (1 - scale)), dt: dt * scale, slowed: true };
   const gain = Math.min(behind, dt * (HURRY - 1));
-  return { behind: behind - gain, dt: dt + gain };
+  return { behind: behind - gain, dt: dt + gain, slowed: false };
 };
 
 /** Would the player see a vehicle come or go at `p`? */
@@ -585,7 +579,10 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
     // It lands at the speed of where it lands: braking from its old speed would take it through a turn round fast.
     st.v = Math.min(st.v, tt.v, turning() ? TURN_SPEED : Infinity);
   }
-  let want = st.guest ? plan.speed : Math.max(0, Math.min(plan.speed * HURRY, tt.v + GAIN * lag));
+  // Slowed, a car drives its timetable's pace and never hurries after it (G-1018): a scanner held past
+  // BEHIND_MAX runs the timetable on at the day's pace, and hurrying after it drove the car at 0.78, not 0.6.
+  const chase = time.slowed ? Math.min(0, lag) : lag;
+  let want = st.guest ? plan.speed : Math.max(0, Math.min(plan.speed * HURRY, tt.v + GAIN * chase));
   if (turning()) want = Math.min(want, TURN_SPEED);
   if (!st.panic && shots.some((p) => flat(p, v.position) < PANIC_RADIUS)) {
     const kind = coin(v.id, ctx.tick) ? "stop" : "flee";

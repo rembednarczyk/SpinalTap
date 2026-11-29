@@ -2286,19 +2286,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 29.11 etap 1 ADR-0110 (gałąź feat/adr0110-testy-starc): trzy rodzaje skanu glitchy z bazą znanych naruszeń (tylko spada), w tools/glitch-scan/test/contract-world.ts i contract-sites.ts. contract-spawn-in-sight (reguła 1: widać ze stanowiska zleceniodawcy albo bliżej niż 25 m i mniej niż piętro 3 m): 24 naruszenia w 23 kluczach (koi_back 6 punktów 19,4–24,6 m od Kaito; hebi_stash zasadzka 418,6; 66 9,4 m od Hany oraz czujka i dwie zasadzki na T2 widoczne; czujki raid_north i raid_east; tessen_office 4 i quay_terminal 9 punktów widocznych od Genzō). contract-no-quiet-way (reguła 4, raster nawigacji, stożki w kucki): 2 (? hebi_stash, ? tessen_office). contract-no-loud-front (front 15–30 m z osłoną i widokiem): 4 (? koi_back, ? south_gate, ? hebi_stash, ? tessen_office). raid_east (P2, 8,7 m nad Haną, niewidoczny) reguły 1 nie łamie, jego kłopot to czas (reguła 2, etap 2); kanal_bridge ma drogę cichą w kucki.
 - 29.11 etap 2a ADR-0110 (gałąź feat/adr0110-zasadzka): zasadzka po zleceniu (ambush, zwrot setup) powstaje niezaalarmowana jak strażnik na posterunku, we wszystkich miejscach (contract-plan.ts). Nowe punkty hebi_stash poza wzrokiem Hany i ponad 25 m od niej: T2 na południe od włazu (443,5; 87,2), przekop P-2 przy wyjściu na T2 (417,6; 95,5) i (418,2; 91,0). Test contract-ambush.test.ts: przed 4 z 4 czerwone, po 4 z 4 zielone (gracz w kucki wraca włazem do Hany, zasadzka niezaalarmowana; idąc wprost na nią zostaje zauważony); także ziarno 11 i lockdown. contract-spawn-in-sight 23 -> 20 kluczy (znikają 419,66; 446,100; 439,101). Zapowiedź: brief.modifier.ambush wskazuje drogę powrotną, cel i dziennik po wykonaniu zlecenia z ambush albo setup mówią, że ktoś czeka (contract.objective.clearedAmbush, journal.returnPastAmbush). Zostaje na etap 2/3: strażnicy skrytki widzą gracza przy skrzyni i ich strzały budzą zasadzkę (contract-no-quiet-way hebi_stash), czujka hebi-lookout ma wyjście z włazu w stożku; zasadzki koi_back (300,-110: 19-25 m od Kaito) i quay_terminal (3 punkty widoczne od Genzō) bez zmiany punktów; zasadzki eliminate stoją przy celach i widzą gracza zaraz po pojawieniu się (brak czekania z pkt 1 w grze).
 
-### G-1016 Auto gracza spada pod mapę na rampie do garażu P-1 Alchemii
-- Ważność: S2 · Zasięg: jedyny garaż z wjazdem dla auta gracza: rampa P-1 Alchemii przy Bajkowskiego (414; −8,8), pas x 410–418, z −8,8…24,5
-- Opis: Zgłoszenie użytkownika 29.11: „nie da się wjechać do garażu, samochód spada za mapę”. Sonda łowcy (sim, bez renderera): sedan z gazem od z −14 (3–6 m/s) i −20 (14 m/s), każdym pasem (x 412, 414, 416), spada do y ≈ −650 w 14 s. Przy z ≈ −8,8 grunt auta spada z −0,94 do −5,19 (płaskie dno wykopu P1_RAMP_CUT), 4 m pod rampą (−1,0); za z 12 grunt to teren nad stropem (−1,5…−2,0), a podłoga P-1 −6,4. Przyczyna: worldGround (world-car.ts:19) bierze ground.heightAt bez zasięgu i bez rampy; rampa i podłoga P-1 (p1DriveFloor, parking.ts:62) są tylko dla aut ruchu (traffic-system.ts:86); zawieszenie (suspension.ts) szuka podłoża tylko w dół od koła, więc auto pod gruntem spada bez końca. Nie wyjaśnione: co cofa auto z −8,4 na −11 (prawdopodobnie collideSolids na wlocie).
-- Status: zgłoszone (29.11, użytkownik; potwierdzone sondą)
-- Pakiet właściciela: packages/sim (world/vehicle/world-car.ts, suspension.ts; źródło content/alchemia/parking.ts)
-- Test przyjęcia: test w packages/sim/test: auto gracza z (414; −14) z gazem 0,5 zjeżdża rampą i staje na podłodze P-1 (y ≈ −6,4); dziś y < −20 po 5 s; na całej rampie y auta w zakresie p1DriveFloor ± 0,6 m
-
-### G-1018 Skaner trzymany ponad ok. 10 s: auta zwalniają do 0,78 zamiast 0,6
-- Ważność: S4 · Zasięg: ruch uliczny przy długim skanowaniu (SCAN_TIME_SCALE 0,6, ADR-0029); Kairos nie dotyczy (okno najwyżej 3,92 s opóźnienia, poniżej BEHIND_MAX 4 s)
-- Opis: Znalezisko weryfikatora #1165: po osiągnięciu BEHIND_MAX (traffic-system.ts:437) auta odstają od rozkładu jak w korku, a GAIN popycha je do HURRY (:588), więc w spowolnionym czasie jadą 0,6 × 1,3 = 0,78. Sonda, kolejne okna po 4 s skanowania: 0,599, 0,600, 0,650, 0,782, 0,780. Niezgodne z ADR-0029 („zwalnia świat do 0,6”); dopisek w ADR-0050 tego nie opisuje. Propozycja: w spowolnieniu nie doganiać rozkładu (want najwyżej tt.v) albo opisać w ADR.
-- Status: zgłoszone (29.11, weryfikator #1165)
-- Pakiet właściciela: packages/sim (systems/traffic-system.ts)
-- Test przyjęcia: kairos-traffic.test.ts: 20 s skanera: stosunek drogi aut w każdym 4-sekundowym oknie 0,6 ± 0,02
+### G-1017 Kolumna pasażu Alchemii przebija strop rampy P-1
+- Ważność: S3 · Zasięg: rampa P-1 Alchemii, (414; 15)
+- Opis: Bryła i rysunek kolumny PASSAGE_COLUMNS (content/alchemia/front.ts, P1_RAMP.minX+4, z 15) od FOOT −3, a spód stropu rampy −2,3…−2,6: kolumna przebija strop o 0,4–0,7 m; auto gracza jadące osią x 414 staje przy z 12,4 (naprawiacz G-1016). Otwór schodów do P-2 osobno: G-1021.
+- Status: zgłoszone (29.11, naprawiacz G-1016)
+- Pakiet właściciela: packages/sim (content/alchemia/front.ts, parking.ts)
+- Test przyjęcia: auto gracza na osi x 414 zjeżdża rampą do P-1 bez zatrzymania; kolumna kończy się pod stropem rampy
 
 ### G-1019 Rower przy Farze unosi się do 0,28 m nad pochyłym gruntem
 - Ważność: S4 · Zasięg: jeden stojak, Grodzka przy Farze (665,5; 72,7)
@@ -2313,6 +2306,41 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, łowca; czeka na potwierdzenie użytkownika)
 - Pakiet właściciela: tools/osm-import (rozstawienie stojaków)
 - Test przyjęcia: minWallToBike co najmniej 0,6 m dla (704,5; 136) i żaden rower bliżej niż 0,3 m od ściany w całym mieście
+
+### G-1021 Otwór schodów do P-2 jest dla auta gracza pełną podłogą fartucha P-1
+- Ważność: S4 · Zasięg: fartuch P-1 Alchemii, otwór P1_STAIR_DOWN
+- Opis: Znalezisko naprawiacza i weryfikatora G-1016 (#1168): p1DriveFloor nie wycina otworu schodów P1_STAIR_DOWN, więc auto gracza, które od #1168 zjeżdża na P-1, przejeżdża nad otworem jak po podłodze. Wydzielone z G-1017.
+- Status: zgłoszone (29.11, weryfikator #1168)
+- Pakiet właściciela: packages/sim (content/alchemia/parking.ts)
+- Test przyjęcia: auto gracza nad otworem P1_STAIR_DOWN nie ma podłoża p1DriveFloor (zatrzymuje je krawędź albo bariera)
+
+### G-1022 Auto gracza pod wiaduktem Zamkowej i mostami Mełgiewskiej bierze pomost za podłoże
+- Ważność: S3 · Zasięg: Podwale pod wiaduktem Zamkowej (758,7; 155 → 728,3; 183,8), bulwar pod mostami Mełgiewskiej (2453; 352 → 2438; 248)
+- Opis: Znalezisko weryfikatora G-1016 (#1168): roadHeightAt (world/drive-surface.ts:15) pyta g.heightAt bez reach, więc pomost nad autem zawsze jest jego podłożem. Na main auto spada pod mapę (rel −20 m); od #1168 catchFallen łapie je dwa razy w 8 s i cofa, auto staje na skraju wiaduktu (along 15 z 42 m, 1 m/s). Kandydat: reach = from + STEP; ryzyko na końcach pomostów (G-339), więc osobny PR.
+- Status: zgłoszone (29.11, weryfikator #1168)
+- Pakiet właściciela: packages/sim (world/drive-surface.ts, vehicle/suspension.ts)
+- Test przyjęcia: auto gracza jedzie Podwalem pod wiaduktem Zamkowej i bulwarem pod Mełgiewską po jezdni (y w ±0,3 m od drogi), bez catchFallen
+
+### G-1023 Meble ulicy stoją pod nawierzchnią o SURFACE_LIFT, a prop-sunk mierzy bez podniesienia
+- Ważność: S4 · Zasięg: meble na bruku i chodnikach w całym mieście
+- Opis: Sonda naprawiacza G-1019 (29.11): mebel stoi na groundY, a nawierzchnię rysuje się na groundY + SURFACE_LIFT (bruk 8 cm, chodnik 16 cm), np. stojak (15; 119,3) 0,16 m pod chodnikiem. Kontrola prop-sunk porównuje z groundY bez podniesienia, więc tego nie widzi; G-258 mógł zostać zamknięty za wcześnie.
+- Status: zgłoszone (29.11, naprawiacz G-1019)
+- Pakiet właściciela: packages/sim (street-props.ts) albo packages/engine; kontrola tools/glitch-scan/test/prop-sunk.ts
+- Test przyjęcia: prop-sunk liczy zagłębienie względem wysokości rysowanej nawierzchni (groundY + lift); stojak (15; 119,3) stoi na chodniku ±0,02 m
+
+### G-1024 Alarm gangu budzi strażników po odległości poziomej, przez piętra i ściany
+- Ważność: S3 · Zasięg: wszystkie miejsca zleceń z ekipą na kilku poziomach (np. skrytka Hebi: schron i przekop P-2)
+- Opis: Znalezisko weryfikatora #1171 (29.11): alertNearbyGangers budzi gangerów w promieniu liczonym w poziomie, bez względu na piętro i ściany, więc zasadzka w przekopie P-2 (3 m nad schronem) budzi się od strzałów w schronie. Psuje regułę 4 ADR-0110 (droga cicha) i ominięcie zasadzki (reguła 3).
+- Status: zgłoszone (29.11, weryfikator #1171)
+- Pakiet właściciela: packages/sim (systems/ai, alarm gangu)
+- Test przyjęcia: strzał w schronie skrytki Hebi nie budzi zasadzki w przekopie P-2; strzał w tym samym pomieszczeniu budzi jak dziś
+
+### G-1025 Długi skaner (ponad ok. 16 s): auta poza wzrokiem co kilka sekund przeskakują RESYNC do przodu
+- Ważność: S4 · Zasięg: ruch uliczny przy skanerze trzymanym ponad ok. 16 s
+- Opis: Sonda weryfikatora #1173 (29.11): 40 s skanera, ziarna 3, 77, 101, 2024: 31–35 przeskoków RESYNC (przed G-1018 14–20, bez skanera 0), 3–5 z nich zaczyna się albo kończy w stożku widoku z czystą linią wzroku dalej niż 156 m (watched sprawdza tylko pozycję startu i zasięg radius × SEEN_SHARE). W oknie 20–24 s mediana drogi 1,21–1,67. Propozycja: w spowolnieniu po BEHIND_MAX wstrzymać RESYNC albo nie liczyć opóźnienia narosłego ponad limit.
+- Status: zgłoszone (29.11, weryfikator #1173)
+- Pakiet właściciela: packages/sim (systems/traffic-system.ts)
+- Test przyjęcia: kairos-traffic.test.ts: 40 s skanera, przeskoki RESYNC najwyżej tyle co bez skanera w tym samym czasie gry, żaden w stożku widoku z czystą linią wzroku
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

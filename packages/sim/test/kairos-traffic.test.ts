@@ -156,6 +156,27 @@ describe("the Kairos overclock and the street's traffic (G-1015)", () => {
     expect(played.most).toBeLessThan(0.25);
   });
 
+  it("slows the cars to the scanner's time scale all through a long hold (G-1018)", () => {
+    // Past the most the traffic's clock falls behind (4 s, 10 s of the scanner) the timetable runs
+    // on at the day's pace: before the fix a car hurried after it (HURRY) and drove at 0.78.
+    const [plainRun, scanRun] = [false, true].map((scan) => {
+      const sim = street(false);
+      const windows: Map<number, number>[] = [];
+      for (let w = 0; w < 5; w++) {
+        const from = places(sim);
+        run(sim, steps(4), input({ scan }));
+        windows.push(ways(from, sim));
+      }
+      return windows;
+    });
+    const windows = scanRun!.map((slow, w) => medianRatio(slow, plainRun![w]!));
+    const ratios = windows.map((r) => r.ratio.toFixed(3)).join(", ");
+    for (const { ratio, cars } of windows) {
+      expect(cars).toBeGreaterThan(10);
+      expect(Math.abs(ratio - SCAN_TIME_SCALE), ratios).toBeLessThan(0.02);
+    }
+  });
+
   it("keeps the hour's number of cars through a long hold of the scanner (the day's clock)", () => {
     // From 06:20 (06:22 after the warm-up) 50 s of the scanner take the day into 07:12, the morning's
     // busier hour, and would leave a clock behind it by the time lost (20 min) in the quieter one.
