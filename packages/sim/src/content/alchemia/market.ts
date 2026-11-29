@@ -224,7 +224,7 @@ export const TARG_CONTRACT_SITE_SPAWNS: Readonly<Record<MarketSite, readonly Vec
   // On P-1 by the deck's aisle, 50 m from Hana under the square: in from the car park's ramp.
   raid_north: [onP1(402, 22.8), onP1(404, 21.5), onP1(400, 21.5), onP1(402, 20)],
   // On Lubartowska's pavement past the gallery's south-east corner, 42-48 m from Hana.
-  raid_east: [ground(441, 22), ground(442.5, 24), ground(441, 26), ground(442.5, 20)],
+  raid_east: [ground(441, 22), ground(442.5, 24), ground(441, 26), ground(441, 20)],
 };
 
 /**
