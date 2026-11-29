@@ -1,4 +1,4 @@
-# ADR-0112: Pogoda: łańcuch stanów z zegara gry, klimat Lublina z deszczem ok. 25–30% czasu
+# ADR-0112: Pogoda: krzywe pogody z zegara gry, klimat Lublina z deszczem ok. 25–30% czasu
 
 Status: Przyjęty (29.11, decyzja użytkownika z 29.11 wieczorem). Dotyczy ADR-0010 (czas gry), ADR-0013 (dźwięk), ADR-0030 (efekty nad klatką), ADR-0046 (budżety).
 
@@ -10,13 +10,13 @@ Decyzja użytkownika z pytania: „Klimat Lublina”. Pogoda zmienia się co kil
 
 ## Wzorce
 
-- **Łańcuch Markowa stanów pogody**: standard generatorów pogody (WGEN, C. W. Richardson, 1981: opad jako łańcuch Markowa, czas trwania epizodów z rozkładu) i systemów pogody w grach z otwartym światem (stan, macierz przejść, czas trwania, płynne przejście). Różnica: u nas pogoda jest czystą funkcją ziarna i zegara gry (epizody liczone od początku doby gry ze strumienia `deriveRandom(seed, "weather:<dzień>")`, z ostatnim stanem poprzedniej doby jako startem), jak sloty przechodniów w ADR-0040. Wczytana gra odtwarza ją bez zmiany schematu zapisu.
+- **Szum wartości w czasie** (value noise: gładkie krzywe losowe próbkowane z zegara, jak gry wyprowadzają pogodę i wiatr z czasu): po jednej krzywej na kanał (zachmurzenie, opad, mgła poranna, smog), stan odczytany progami. Pierwszy szkic zakładał łańcuch Markowa stanów (WGEN, C. W. Richardson, 1981: opad jako łańcuch Markowa); jako czysta funkcja zegara wymagałby przejścia od pierwszej doby albo zrywałby ciągłość o północy. Krzywe liczą się w stałym czasie, zmieniają się w sposób ciągły (deszcz rośnie z mżawki pod chmurami, ulewa tylko z deszczu), a wczytana gra odtwarza je bez zmiany schematu zapisu, jak sloty przechodniów w ADR-0040.
 - **Wilgotność jako stan ciągły** (wetness, np. w silnikach z mokrymi nawierzchniami): poziom 0–1 rośnie w deszczu i opada po nim z czasem schnięcia, więc kałuże i połysk nie znikają z ostatnią kroplą.
 
 ## Decyzja
 
-1. **Stan pogody w `core`** (`world/weather.ts`): `WeatherId` = `clear`, `overcast`, `drizzle`, `rain`, `storm`, `fog`, `smog`. Funkcja `weatherAt(seed, clock)` zwraca stan bieżący, następny i postęp przejścia (ok. 10 minut gry) oraz `wetness` 0–1. Bez `Math.random` i `Date.now`; losowość przez strumień ziarna.
-2. **Klimat.** Macierz przejść i czasy epizodów (ok. 1,5–6 godzin gry) dobrane tak, żeby w długim przebiegu udział czasu wynosił w przybliżeniu: pogodnie 25%, pochmurno 25%, mżawka 10%, deszcz 15%, ulewa z burzą 3–5%, mgła 10% (częściej rano), smog 10%. Opad razem (mżawka, deszcz, ulewa) ok. 25–30%. Test w `packages/core/test` liczy udziały na wielu dobach gry i pilnuje przedziałów oraz tego, że przejścia mają sens (bez skoku z pogodnie w ulewę).
+1. **Stan pogody w `core`** (`world/weather.ts`): `WeatherId` = `clear`, `overcast`, `drizzle`, `rain`, `storm`, `fog`, `smog`. Funkcja `weatherAt(seed, clock)` zwraca stan i ciągłe kanały 0–1: zachmurzenie, siłę opadu, gęstość mgły i smogu oraz `wetness` (najsilniejszy opad ostatnich 4 godzin gry, gasnący z czasem schnięcia 1,5 h). Bez `Math.random` i `Date.now`; losowość z ziarna przez `mulberry32`. Renderer płynnie przechodzi po kanałach, a stan służy dźwiękowi i HUD.
+2. **Klimat.** Progi krzywych dobrane tak, żeby w długim przebiegu udział czasu wynosił w przybliżeniu: pogodnie 25%, pochmurno 22%, mżawka 8%, deszcz 15%, ulewa z burzą 5%, mgła 10% (tylko w godzinach 3–11), smog 12%. Opad razem ok. 28%. Stan trwa średnio ponad godzinę gry. Test `packages/core/test/weather.test.ts` liczy udziały na 60 dobach i czterech ziarnach, pilnuje przedziałów, przejść (bez deszczu z pogodnego nieba, burza tylko z deszczu), mgły rano i schnięcia ulic.
 3. **Sim** czyta pogodę tylko tam, gdzie zmienia rozgrywkę: na start nigdzie. Później, na przykład zasięg wzroku strażników we mgle albo przechodnie pod daszkami w ulewie, osobnymi PR-ami.
 4. **Engine i app.** App podaje rendererowi pogodę z zegara (`RenderPort`: jedna metoda ustawiająca stan, przejście i wilgotność). Renderer steruje:
    - deszczem (gęstość cząstek, rozbryzgi, kierunek od wiatru; zero przy pogodnie, mgle i smogu);
