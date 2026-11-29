@@ -223,9 +223,9 @@ export const TARG_CONTRACT_SITE_SPAWNS: Readonly<Record<MarketSite, readonly Vec
   hebi_stash: [inShelter(423.0, 90.6), inShelter(431.6, 94.2), inShelter(429.2, 86.2), inShelter(426.2, 95.2)],
   // On P-1 by the deck's aisle, 50 m from Hana under the square: in from the car park's ramp.
   raid_north: [onP1(402, 22.8), onP1(404, 21.5), onP1(400, 21.5), onP1(402, 20)],
-  // On Lubartowska's pavement south of the gallery's south-east corner, 56-62 m from Hana, within the market's band (x up to 441):
+  // On Lubartowska's pavement south of the gallery's south-east corner, 54-64 m from Hana, within the market's band (x up to 441):
   // 12 m further south than first laid, so a wave started as she steps off the escalator onto P3 is still 15 s off her landing there (#1186's review).
-  raid_east: [ground(440.6, 8), ground(440.6, 10), ground(440.6, 12), ground(440.6, 6)],
+  raid_east: [ground(440.6, 10), ground(440.6, 12), ground(440.6, 6), ground(440.6, 4)],
 };
 
 /**
