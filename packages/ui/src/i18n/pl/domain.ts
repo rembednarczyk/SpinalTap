@@ -205,6 +205,16 @@ export const plDomain = {
   "quest.m3_zrodlo.source_lead.kurosawa": "Kurosawa wzywa cię na kalibrację. Spotkaj się z nim na dziedzińcu Zamku",
   "quest.m3_zrodlo.chapel": "Rdzeń archiwum Kagami stoi w Kaplicy Trójcy na Zamku. Porozmawiaj z archiwistką przy drzwiach",
   "quest.m3_zrodlo.core_choice": "Wróć do archiwistki przy Kaplicy i zdecyduj, co stanie się z rdzeniem",
+  // Zadania poboczne (ADR-0108): brane w rozmowie.
+  "quest.sq_faithful_hologram.title": "Wierni hologramu",
+  "quest.sq_faithful_hologram.warrant": "Tessen wyłącza hologram fary. Zapytaj Hideo o nakaz (nocą SAKE na Rynku, za dnia Grodzka)",
+  "quest.sq_faithful_hologram.kagami_offer": "Kagami chce skanu kościoła. Kurosawa czeka na Zamkowej, pod Bramą Grodzką",
+  "quest.sq_faithful_hologram.kagami_offer.castle": "Kagami chce skanu kościoła. Kurosawa jest na dziedzińcu Zamku",
+  "quest.sq_faithful_hologram.kagami_offer.away": "Kagami chce skanu kościoła, ale Kurosawa na razie zniknął: najpierw jego czyściciele w przejściu pod frontem Alchemii",
+  "quest.sq_faithful_hologram.kagami_offer.passage": "Kagami chce skanu kościoła. Kurosawa czeka w przejściu pod frontem Alchemii, przy windzie",
+  "quest.sq_faithful_hologram.projector": "Wróć do Nao przy projektorze w fundamentach fary i zdecyduj, co z hologramem",
+  "quest.sq_faithful_hologram.settle": "Przepchnij pozwolenie przez Hideo po zmroku: fałszywka Nao albo pieniądze z tacy (SAKE na Rynku, jego brama na Bramowej)",
+  "quest.sq_faithful_hologram.settle.hand": "Zanieś projektor Hideo po zmroku (SAKE na Rynku, jego brama na Bramowej)",
   // Contracts: kinds, sites, objectives, notes and bonus conditions.
   "contract.kind.eliminate": "Likwidacja",
   "contract.kind.delivery": "Kurs",

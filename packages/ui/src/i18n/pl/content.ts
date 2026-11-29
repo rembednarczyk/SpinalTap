@@ -14,6 +14,8 @@ export const plContent = {
   "prompt.talk.hideo": "Rozmawiaj z Hideo",
   "prompt.talk.tetsu": "Rozmawiaj z Tetsu (DENKI)",
   "prompt.talk.mei": "Rozmawiaj z Mei",
+  "prompt.talk.setsuko": "Rozmawiaj z Setsuko",
+  "prompt.talk.nao": "Rozmawiaj z Nao",
   "prompt.talk.genzo": "Rozmawiaj z Genzō",
   "prompt.talk.seller": "Zagadaj przy ladzie",
   "prompt.chat": "Zagadaj",
@@ -175,6 +177,8 @@ export const plContent = {
   "speaker.dziecko": "Dziecko",
   "speaker.reklama": "Reklama",
   "speaker.yuki": "Mama Yuki",
+  "speaker.setsuko": "Kościelna Setsuko",
+  "speaker.wierny": "Ktoś z wiernych",
   // The fixer's lines about a contract's variation (ink variable `contract_variation`).
   "brief.modifier.night_only": "Robota tylko po zmroku, za dnia cel siedzi w środku.",
   "brief.modifier.time_limit": "Klient liczy czas, więc nie zwlekaj.",

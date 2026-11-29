@@ -8,6 +8,7 @@ import {
   evaluateQuests,
   paidRewards,
   questStartFlag,
+  SQ_FAITHFUL_HOLOGRAM,
   startQuest,
   startedByTalk,
 } from "../src";
@@ -38,8 +39,9 @@ describe("side quests (ADR-0108)", () => {
     expect(startedByTalk(SIDE)).toBe(true);
     expect(startedByTalk(QUEST_FIRST_CONTRACT)).toBe(false);
     expect(startedByTalk({ ...SIDE, startsAfter: QUEST_FIRST_CONTRACT.id })).toBe(false);
-    // No quest of the game is one yet: the main thread starts by itself.
-    expect(QUEST_DEFINITIONS.filter(startedByTalk)).toEqual([]);
+    // The game's side jobs, after the main thread, which starts by itself.
+    expect(QUEST_DEFINITIONS.filter(startedByTalk).map((q) => q.id)).toEqual([SQ_FAITHFUL_HOLOGRAM]);
+    expect(QUEST_DEFINITIONS.filter((q) => q.main).every((q) => !startedByTalk(q))).toBe(true);
   });
 
   it("start once the conversation raises the start flag, and only then", () => {
