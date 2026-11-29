@@ -6,10 +6,10 @@ import { MAP_SIGN_KIND, signTint } from "./sign-plan";
 import { type Uv, quadUv } from "./sink-ops";
 
 /*
- * Kagami's ad over the fara's foundations once the church's scan is sold (ADR-0108, "Wierni hologramu"): the same
- * projector in the nave's middle aisle (`FARA_HOLO`) throws a corporation's sign where the church stood. In the map
- * city's signs' mesh of the cell holding it, as the building sites' boards (`site-signs.ts`): one pane of the sign
- * shader's hologram (`holoPanel`) across the nave's axis, both ways, the projector's beam fanning up to its foot, and
+ * Kagami's ad over the fara's foundations once the church's scan is sold (ADR-0108, "Wierni hologramu"): Kagami's own
+ * projector, set where the community's stood in the nave's middle aisle (`FARA_HOLO`), throws a corporation's sign where
+ * the church stood. In the map city's signs' mesh of the cell holding it, as the building sites' boards
+ * (`site-signs.ts`): one pane of the sign shader's hologram (`holoPanel`) along the nave's axis, both ways, the projector's beam fanning up to its foot, and
  * the brand in the glyph atlas's letters on each face, so it reads from Grodzka and from the square's south side alike.
  * No draw call and no mesh more. The brand is a name, not a sentence: no catalog key (ADR-0056).
  * Pattern: the advertising takeover of a public screen (the city's billboards); the pane, the site boards' hologram.
@@ -58,7 +58,7 @@ export const planKagamiAd = (sink: MeshSink, bounds: Box2): number => {
   if (x < bounds.minX || x >= bounds.maxX || z < bounds.minZ || z >= bounds.maxZ) return 0;
   const foot = FARA_HOLO_FOOT;
   const hw = AD.width / 2;
-  // Across the nave's axis (east to west along x): the pane faces north and south.
+  // Along the nave's axis (east to west along x): the pane faces north and south.
   const n: Vec = { x: 0, y: 0, z: 1 };
   const p = (dx: number, y: number): Vec => ({ x: x + dx, y: foot + y, z });
   const pane = signTint(PANE_TINT, BRIGHTNESS);
