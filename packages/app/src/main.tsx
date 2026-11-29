@@ -12,7 +12,7 @@ import { browserClock } from "./browser-clock";
 import { type DebugApi, createDebugApi } from "./debug-api";
 import { GameSession } from "./game-session";
 import { CarAudio } from "./presenters/car-audio";
-import { keymapFor } from "./controls";
+import { buttonModesFor, keymapFor } from "./controls";
 import { pushToastTimed } from "./controllers/shared";
 import { bindAudioMix } from "./controllers/audio-mix";
 import { bindCrashWatch } from "./crash-watch";
@@ -173,7 +173,7 @@ const applyControls = (s: typeof settings) => {
   if (controlsFor === s) return;
   controlsFor = s;
   input.keymap = keymapFor(s.bindings);
-  input.setButtonModes({ aim: s.aimMode, crouch: s.crouchMode, sprint: s.sprintMode });
+  input.setButtonModes(buttonModesFor(s));
   input.shoulder.left = s.shoulder === "left";
   feedLookTuning(input, s);
   renderer.rig.horizontalFov = degToRad(s.horizontalFov);

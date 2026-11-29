@@ -2285,13 +2285,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 29.11 audyt łowcy (sondy sim, wyniki w scratchpadzie sesji contract-spawns/): ekipa powstaje przy przyjęciu, gdy chunk miejsca jest załadowany (gracz w 30 m od granic), inaczej przy pierwszym załadowaniu; reguły widoczności i dystansu nie ma. Od zleceniodawcy żadna ekipa nie jest widoczna (ściany, piętra). Naruszenia: protect raid_east 10,5 m od Hany (piętro wyżej), raid po 6,5/9,5 s, ekipa przy Oyajim po ok. 17 s, a gracz ma do niego 32 m i trzy piętra (brak czasu na przygotowanie); koi_back 24,6 m za ścianą baru. Drogi ciche (36 kierunków, stożki widzenia): tessen_office 0 z 2, kanal_bridge 0 z 9 stojąc (5 w kucki), hebi_stash: skrzynia w stożkach strażników 4–5,5 m od nich (alarm 4 z 4 po 1,5 s przy skrzyni), cicho tylko z hakami hook_retrieve_1/2. Retrieve: samo wzięcie skrzyni nie wywołuje pościgu; pierwsze zlecenie 0 z 24; z wariacją 5 z 12 (42%): modyfikator ambush (2 osoby) albo zwrot setup (3), zasadzka od razu alerted, jeden z punktów (418,6; 66) 9,4 m od Hany na drodze powrotu.
 - 29.11 etap 1 ADR-0110 (gałąź feat/adr0110-testy-starc): trzy rodzaje skanu glitchy z bazą znanych naruszeń (tylko spada), w tools/glitch-scan/test/contract-world.ts i contract-sites.ts. contract-spawn-in-sight (reguła 1: widać ze stanowiska zleceniodawcy albo bliżej niż 25 m i mniej niż piętro 3 m): 24 naruszenia w 23 kluczach (koi_back 6 punktów 19,4–24,6 m od Kaito; hebi_stash zasadzka 418,6; 66 9,4 m od Hany oraz czujka i dwie zasadzki na T2 widoczne; czujki raid_north i raid_east; tessen_office 4 i quay_terminal 9 punktów widocznych od Genzō). contract-no-quiet-way (reguła 4, raster nawigacji, stożki w kucki): 2 (? hebi_stash, ? tessen_office). contract-no-loud-front (front 15–30 m z osłoną i widokiem): 4 (? koi_back, ? south_gate, ? hebi_stash, ? tessen_office). raid_east (P2, 8,7 m nad Haną, niewidoczny) reguły 1 nie łamie, jego kłopot to czas (reguła 2, etap 2); kanal_bridge ma drogę cichą w kucki.
 
-### G-1015 Kairos: ruch uliczny nie zwalnia w oknie zdolności (opis obiecuje spowolnienie świata do 30%)
-- Ważność: S3 · Zasięg: wszczep kairos_overclock (reflex_overdrive, enemyTimeScale 0,3): auta TRAFFIC i wahadłowce jadą pełną prędkością; wrogowie i piesi zwalniają poprawnie
-- Opis: Zgłoszenie użytkownika 29.11: „efekt wszczepu Kairos nie działa”. Sonda łowcy: strażnik w oknie Q przechodzi 0,465 m zamiast 1,550 (0,30, zgodnie z obietnicą), także przy puli 15/12; auta: średnio 13,889 m na sekundę z Kairosem i bez (19 aut). traffic-system.ts:546 bierze ctx.dt bez worldTimeScale, a rozkład jazdy (timetable) liczy z zegara świata; shuttle-system.ts tak samo. Gracz na ulicy widzi pełny ruch i może uznać, że efekt nie działa. Uwaga: Kairos i wzmacniacz synaps dzielą gniazdo nervous; z wzmacniaczem Q nic nie robi.
-- Status: zgłoszone (29.11, użytkownik; potwierdzone dla ruchu aut)
-- Pakiet właściciela: packages/sim (systems/traffic-system.ts, shuttle-system.ts)
-- Test przyjęcia: packages/sim/test/kairos-traffic.test.ts: streetSim z ruchem high i kairos_overclock, Q, 59 kroków: średnia droga aut ≈ 0,3 drogi bez wszczepu (dziś 13,889 i 13,889)
-
 ### G-1016 Auto gracza spada pod mapę na rampie do garażu P-1 Alchemii
 - Ważność: S2 · Zasięg: jedyny garaż z wjazdem dla auta gracza: rampa P-1 Alchemii przy Bajkowskiego (414; −8,8), pas x 410–418, z −8,8…24,5
 - Opis: Zgłoszenie użytkownika 29.11: „nie da się wjechać do garażu, samochód spada za mapę”. Sonda łowcy (sim, bez renderera): sedan z gazem od z −14 (3–6 m/s) i −20 (14 m/s), każdym pasem (x 412, 414, 416), spada do y ≈ −650 w 14 s. Przy z ≈ −8,8 grunt auta spada z −0,94 do −5,19 (płaskie dno wykopu P1_RAMP_CUT), 4 m pod rampą (−1,0); za z 12 grunt to teren nad stropem (−1,5…−2,0), a podłoga P-1 −6,4. Przyczyna: worldGround (world-car.ts:19) bierze ground.heightAt bez zasięgu i bez rampy; rampa i podłoga P-1 (p1DriveFloor, parking.ts:62) są tylko dla aut ruchu (traffic-system.ts:86); zawieszenie (suspension.ts) szuka podłoża tylko w dół od koła, więc auto pod gruntem spada bez końca. Nie wyjaśnione: co cofa auto z −8,4 na −11 (prawdopodobnie collideSolids na wlocie).
@@ -2305,6 +2298,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, naprawiacz G-1016)
 - Pakiet właściciela: packages/sim (content/alchemia/front.ts, parking.ts)
 - Test przyjęcia: auto gracza na osi x 414 zjeżdża rampą do P-1 bez zatrzymania; kolumna kończy się pod stropem rampy
+
+### G-1018 Skaner trzymany ponad ok. 10 s: auta zwalniają do 0,78 zamiast 0,6
+- Ważność: S4 · Zasięg: ruch uliczny przy długim skanowaniu (SCAN_TIME_SCALE 0,6, ADR-0029); Kairos nie dotyczy (okno najwyżej 3,92 s opóźnienia, poniżej BEHIND_MAX 4 s)
+- Opis: Znalezisko weryfikatora #1165: po osiągnięciu BEHIND_MAX (traffic-system.ts:437) auta odstają od rozkładu jak w korku, a GAIN popycha je do HURRY (:588), więc w spowolnionym czasie jadą 0,6 × 1,3 = 0,78. Sonda, kolejne okna po 4 s skanowania: 0,599, 0,600, 0,650, 0,782, 0,780. Niezgodne z ADR-0029 („zwalnia świat do 0,6”); dopisek w ADR-0050 tego nie opisuje. Propozycja: w spowolnieniu nie doganiać rozkładu (want najwyżej tt.v) albo opisać w ADR.
+- Status: zgłoszone (29.11, weryfikator #1165)
+- Pakiet właściciela: packages/sim (systems/traffic-system.ts)
+- Test przyjęcia: kairos-traffic.test.ts: 20 s skanera: stosunek drogi aut w każdym 4-sekundowym oknie 0,6 ± 0,02
+
+### G-1019 Rower przy Farze unosi się do 0,28 m nad pochyłym gruntem
+- Ważność: S4 · Zasięg: jeden stojak, Grodzka przy Farze (665,5; 72,7)
+- Opis: Sonda łowcy (29.11, zgłoszenie rowerów przy Bramie Grodzkiej): rower stojaka na spadku stoi płasko na wysokości stojaka, więc jego dalszy koniec wisi do 0,28 m nad gruntem. Przyczyna do ustalenia: wysokość stojaka z jednego punktu w tools/osm-import albo osadzenie modelu roweru bez dopasowania do gruntu w packages/engine. Zrzutu brak (G-1012).
+- Status: zgłoszone (29.11, łowca)
+- Pakiet właściciela: tools/osm-import (wysokość stojaka) albo packages/engine (osadzenie modelu)
+- Test przyjęcia: sonda wysokości kół nad gruntem dla każdego roweru stojaka: najwyżej 0,05 m
+
+### G-1020 Trzy stojaki rowerowe stawiają rower 0,17–0,21 m od ściany
+- Ważność: S4 · Zasięg: stojaki (704,5; 136,0) przed Bramą Grodzką, (245,9; −201,7), (665,5; 72,7), (853,2; 241,2)
+- Opis: Sonda łowcy (29.11): rower na stojaku stoi prostopadle do ściany, a odstęp stojaka od ściany (bike-rack 1,1 w props-kinds.ts:180) nie liczy długości roweru, więc koło dochodzi do 0,17–0,21 m od elewacji; przy Bramie Grodzkiej 0,37 m. Możliwa przyczyna zgłoszenia użytkownika o źle ustawionych rowerach w kącie przed Bramą Grodzką; czeka na jego zrzut albo opis. Propozycja: obrót stojaka równolegle do ściany albo odstęp z długości roweru.
+- Status: zgłoszone (29.11, łowca; czeka na potwierdzenie użytkownika)
+- Pakiet właściciela: tools/osm-import (rozstawienie stojaków)
+- Test przyjęcia: minWallToBike co najmniej 0,6 m dla (704,5; 136) i żaden rower bliżej niż 0,3 m od ściany w całym mieście
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

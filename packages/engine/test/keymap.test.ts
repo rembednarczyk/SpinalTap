@@ -151,7 +151,7 @@ describe("PC controls (wheel, F, hold or toggle)", () => {
     expect(mergeFrames({ ...EMPTY_INPUT, weaponCycle: -1 }, EMPTY_INPUT).weaponCycle).toBe(-1);
   });
 
-  it("toggles crouch with a press and drops it on a sprint or a jump", () => {
+  it("toggles crouch with a press and drops it on a jump", () => {
     const l = new InputLatches();
     l.setModes({ aim: "hold", crouch: "toggle", sprint: "hold" });
     expect(l.apply({ ...EMPTY_INPUT, crouch: true }).crouch).toBe(true);
