@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-258 Ławki na chodniku stoją ok. 16 cm w nawierzchni
+- Status: naprawione (29.11, #1146 scalony); wcześniej: w PR (29.11, gałąź fix/g258-prop-sunk): przyczyna usunięta wcześniej (street-props.ts stawia rekwizyty na groundY z SURFACE_LIFT, najpóźniej #583 z 15.11); sonda 29.11: 0 z 339 ławek i 0 z ok. 10 000 rekwizytów ponad 5 cm pod nawierzchnią; nowa kontrola skanu prop-sunk, baza 0; wcześniej: zgłoszone (2.11, autor ADR-0058 etap 8, PR #228)
+- Ważność: S4 (siedzisko 0,29 m nad chodnikiem zamiast ok. 0,45 m; nogi ławki znikają w płycie) · Zasięg: ławki rekwizytów na chodnikach (liczba do ustalenia sondą, tabela `props.generated.ts`) · Koszt: mały
+- Dowód: przy etapie 8 siedzące postacie wymagały pozy „przysiad” (łydki cofnięte o 50°), bo ławka stoi na terenie pod chodnikiem, a chodnik jest podniesiony o `SURFACE_LIFT`; różnica ok. 0,16 m
+- Przyczyna (do potwierdzenia): wysokość rekwizytu z `groundY` terenu bez podniesienia nawierzchni chodnika
+- Poprawka: rekwizyty na chodniku stawiane na wysokości nawierzchni (teren + `SURFACE_LIFT`), jak ludzie i pasy chodu; po poprawce siedzący z ławki mogą wrócić do zwykłej pozy siedzącej
+- Pakiet właściciela: tools/osm-import (props), packages/engine (renderer/mapcity), packages/sim (jeśli wysokość w tabeli)
+- Test przyjęcia: kontrola skanu `prop-sunk` (rekwizyt z podstawą ponad 5 cm pod nawierzchnią w swoim punkcie) baza z main → 0
+
+### G-380 Martwy eksport `statsFor` liczy statystyki z pełnego wyposażenia, z pominięciem puli wszczepów
+- Status: naprawione (29.11, #1144 scalony); wcześniej: w naprawie (29.11, gałąź fix/g380-statsfor; eksport usunięty, jedynym odczytem statystyk zostaje playerStatsOf z pulą wszczepów); wcześniej: zgłoszone (6.11, weryfikator #317)
+- Ważność: S4 (kod) · Zasięg: `packages/sim/src/systems/player-control-system.ts:40`, eksportowany, nieużywany w src; pułapka dla przyszłych odczytów po etapie 3c · Koszt: mały (usunąć albo przejść na `workingCyberware`)
+- Pakiet właściciela: packages/sim
+
 ### G-386 Memo `playerStatsOf` nie ma w kluczu `inventory`, choć ubranie z `inventory.items` wpływa na wynik
 - Status: naprawione (29.11, #1143 scalony); wcześniej: w naprawie (29.11, gałąź fix/g386-memo-statystyk; test packages/sim/test/player-stats-inventory.test.ts); wcześniej: zgłoszone (6.11, weryfikator #317; sprzed etapu 3c)
 - Ważność: S4 · Zasięg: `packages/sim/src/systems/player-control-system.ts:74-81`, `wornGarments(domain.inventory, …)`; zmiana ubrania przy tym samym `equipment` może dać nieaktualne statystyki · Koszt: mały
