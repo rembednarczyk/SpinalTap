@@ -2290,7 +2290,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1017 Kolumna pasażu Alchemii przebija strop rampy P-1
 - Ważność: S3 · Zasięg: rampa P-1 Alchemii, (414; 15)
 - Opis: Bryła i rysunek kolumny PASSAGE_COLUMNS (content/alchemia/front.ts, P1_RAMP.minX+4, z 15) od FOOT −3, a spód stropu rampy −2,3…−2,6: kolumna przebija strop o 0,4–0,7 m; auto gracza jadące osią x 414 staje przy z 12,4 (naprawiacz G-1016). Otwór schodów do P-2 osobno: G-1021.
-- Status: zgłoszone (29.11, naprawiacz G-1016)
+- Status: w PR (29.11, gałąź fix/g1017-kolumna-rampy); wcześniej: zgłoszone (29.11, naprawiacz G-1016)
 - Pakiet właściciela: packages/sim (content/alchemia/front.ts, parking.ts)
 - Test przyjęcia: auto gracza na osi x 414 zjeżdża rampą do P-1 bez zatrzymania; kolumna kończy się pod stropem rampy
 

@@ -65,6 +65,17 @@ export const p1DriveFloor = (x: number, z: number): number | null => {
   return x >= P1.minX && x <= P1.maxX && z >= P1.minZ && z <= P1.maxZ ? F : null;
 };
 
+/** The ramp's covered ceiling in steps of this length, each one's underside the headroom over its high end. */
+export const P1_RAMP_STEP = 2;
+
+/** The underside of the ramp's covered ceiling over z (its step's); null where it is open to the sky or past its foot. */
+export const p1RampCeiling = (z: number): number | null => {
+  const r = P1_RAMP;
+  if (z < r.covered || z >= r.foot) return null;
+  const z0 = r.covered + Math.floor((z - r.covered) / P1_RAMP_STEP) * P1_RAMP_STEP;
+  return Math.max(p1RampY(z0) + r.headroom, C);
+};
+
 /** Its grade: rise over run. */
 export const P1_RAMP_GRADE = (P1_RAMP.yTop - F) / (P1_RAMP.foot - P1_RAMP.top);
 
@@ -177,9 +188,6 @@ export const P1_ROOMS: readonly (Rect & { readonly bottom: number; readonly top:
   { ...P1_STAIR_LINK, bottom: F, top: C },
 ];
 
-/** The ramp's covered ceiling in steps of this length, each one's underside the headroom over its high end. */
-const RAMP_STEP = 2;
-
 /** The ramp's walls, its trench's parapets and portal, the stepped ceiling over its covered part. */
 const rampPieces = (): Piece[] => {
   const r = P1_RAMP;
@@ -195,9 +203,9 @@ const rampPieces = (): Piece[] => {
     }
   }
   // Under the terrace: the ceiling in steps, the walls up to it, the portal over the trench's end.
-  for (let z = r.covered; z < r.foot - 1e-6; z += RAMP_STEP) {
-    const z1 = Math.min(z + RAMP_STEP, r.foot);
-    const bottom = Math.max(p1RampY(z) + r.headroom, C);
+  for (let z = r.covered; z < r.foot - 1e-6; z += P1_RAMP_STEP) {
+    const z1 = Math.min(z + P1_RAMP_STEP, r.foot);
+    const bottom = p1RampCeiling(z)!;
     out.push(piece(box(r.minX, r.maxX, z, z1, bottom, bottom + P1.slab), "roof", true));
     out.push(piece(box(r.minX - W, r.minX, z, z1, base, bottom + P1.slab), "wall", true));
     out.push(piece(box(r.maxX, r.maxX + W, z, z1, base, bottom + P1.slab), "wall", true));
