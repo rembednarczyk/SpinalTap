@@ -1221,6 +1221,7 @@ export const PODZAMCZE_CHUNKS: readonly LublinChunkData[] = [
     ],
     squares: [
       {"name":"Dziedziniec Zamkowy","x":895,"z":231.3},
+      {"name":"Skwer Jurka Bitschana","x":787.5,"z":271.4},
     ],
   },
   {
@@ -3731,6 +3732,9 @@ export const PODZAMCZE_CHUNKS: readonly LublinChunkData[] = [
       {"id":"w1021136338","kind":"hedge","height":1.2,"line":[994.7,580,987.2,554.6]},
       {"id":"w1344884335","kind":"fence","height":1.6,"line":[980.3,480.9,920,496.6]},
       {"id":"w1344884335","kind":"fence","height":1.6,"line":[1005,580,994.6,551.9,989.2,528.3,987.7,516.4,980.3,480.9]},
+    ],
+    squares: [
+      {"name":"Skwer Tarasa Szewczenki","x":1053.4,"z":511.3},
     ],
   },
   {

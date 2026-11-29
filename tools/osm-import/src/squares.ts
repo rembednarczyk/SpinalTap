@@ -14,7 +14,16 @@ import type { Area } from "./features.ts";
 import { type Pt, type Rect, centroid, pointInRing, signedArea } from "./geometry.ts";
 import type { SquareOut } from "./model.ts";
 
-export const isNamedSquare = (tags: Area["tags"]): boolean => !!tags.name && (tags.place === "square" || tags.highway === "pedestrian");
+/** A lawn is named on the map only as a square or a skwer (T-388): a named grass of another kind (a verge's, a yard's) is not a place. */
+const NAMED_LAWN = /^(Skwer|Plac)\b/;
+
+/**
+ * A named square: `place=square` or a pedestrian square, and (the user's decision of 29.11, T-388)
+ * a named park, a village green or a lawn named as a square or a skwer.
+ */
+export const isNamedSquare = (tags: Area["tags"]): boolean =>
+  !!tags.name &&
+  (tags.place === "square" || tags.highway === "pedestrian" || tags.leisure === "park" || tags.landuse === "village_green" || (tags.landuse === "grass" && NAMED_LAWN.test(tags.name)));
 
 const edgeDistance = (p: Pt, ring: readonly Pt[]): number => {
   let best = Infinity;

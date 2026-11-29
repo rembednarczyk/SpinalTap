@@ -636,6 +636,7 @@ export const KRAKOWSKIE_CHUNKS: readonly LublinChunkData[] = [
     ],
     squares: [
       {"name":"Plac Józefa Czechowicza","x":15.7,"z":-88.8},
+      {"name":"Skwer Ignacego Kędzierskiego","x":-68.6,"z":-190.7},
     ],
   },
   {
@@ -1400,6 +1401,7 @@ export const KRAKOWSKIE_CHUNKS: readonly LublinChunkData[] = [
       {"surface":"footway","outline":[166.3,-194.5,153,-123.1,147.4,-81.2,148.2,-69,149,-60.2,148.7,-59.3,147.9,-58.9,139,-59,139,-61.5,146.4,-61.4,145.7,-68.8,144.9,-81.2,150.5,-123.6,163.8,-194.9]},
     ],
     squares: [
+      {"name":"Plac Jana Kochanowskiego","x":135.8,"z":-256.7},
       {"name":"Skwer im. Tadeusza Witkowskiego","x":125.6,"z":-63.2},
     ],
   },
@@ -2338,6 +2340,7 @@ export const KRAKOWSKIE_CHUNKS: readonly LublinChunkData[] = [
     ],
     squares: [
       {"name":"Plac Władysława Łokietka","x":439.5,"z":-105.6},
+      {"name":"Skwer adw. Stanisława Kalinowskiego","x":359.8,"z":-179.8},
     ],
   },
   {
@@ -3640,6 +3643,9 @@ export const KRAKOWSKIE_CHUNKS: readonly LublinChunkData[] = [
       {"surface":"footway","outline":[99.5,53.4,96.6,53.5,20,58.9,20,56.4,96.6,51,99.5,50.9]},
       {"surface":"footway","outline":[96,-20,102.4,26,106.1,48.4,112.5,88.2,110,88.6,105.4,59.4,99.9,26.4,93.5,-20]},
       {"surface":"footway","outline":[175.5,40.5,137.4,45.3,119.4,47.9,105.4,49.8,100.2,53.2,98.8,51.1,104.2,47.5,104.8,47.3,111.447,46.457,113.3,48.7,116.806,45.778,119,45.5,137.1,42.8,175.2,38.1]},
+    ],
+    squares: [
+      {"name":"Plac Mieczysława Alberta Krąpca","x":158.4,"z":62.4},
     ],
   },
   {

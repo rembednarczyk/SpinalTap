@@ -18,10 +18,17 @@ const SQUARES = [
   { name: "Dziedziniec Zamkowy", x: 910, z: 223 },
   { name: "Zaułek Jerzego Giedroycia", x: 723, z: -147 },
   { name: "Skwer im. Tadeusza Witkowskiego", x: 118, z: -79 },
+  // The named lawns and parks (the user's decision of 29.11, T-388).
+  { name: "Plac Mieczysława Alberta Krąpca", x: 158, z: 62 },
+  { name: "Skwer adw. Stanisława Kalinowskiego", x: 360, z: -180 },
+  { name: "Skwer Ignacego Kędzierskiego", x: -69, z: -191 },
+  { name: "Skwer Jurka Bitschana", x: 788, z: 271 },
+  { name: "Skwer Pod Akacją", x: 699, z: 68 },
+  { name: "Skwer Tarasa Szewczenki", x: 1053, z: 511 },
 ] as const;
 
 describe("the squares' names on the city map (G-084)", () => {
-  it("names each square the audit found nameless once, inside it", () => {
+  it("names each square the audit found nameless, and the named lawns and parks, once, inside it", () => {
     for (const s of SQUARES) {
       const own = labels.filter((l) => l.text === s.name);
       expect(own, s.name).toHaveLength(1);
