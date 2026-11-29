@@ -1,0 +1,1 @@
+Rajd Hebi na Oyajiego w zleceniu obrony rusza dopiero, gdy Seki dojdzie do jego sklepu na P3 (albo po 45 s, gdy zwleka), pojawia się poza jej wzrokiem, na parkingu P-1 albo na Lubartowskiej, i daje ok. 17 s na zajęcie pozycji przed pierwszym strzałem (G-1014, ADR-0110 etap 2b).

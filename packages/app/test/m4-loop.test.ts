@@ -10,7 +10,7 @@ import {
 } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
-import { CONTRACT_ITEM_SPOTS, HANA_SPOT, clinicPoint, ground } from "@seki/sim";
+import { CONTRACT_ITEM_SPOTS, HANA_SPOT, STALL_KEEPERS, clinicPoint, ground } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { nearKaito } from "./story-helpers";
 import { GameSession } from "../src/game-session";
@@ -183,8 +183,10 @@ describe("M4 acceptance: market contracts → eddies → cyberware", () => {
     const protection = session.sim.domain.contracts.active!;
     expect(protection.kind).toBe("protect");
     expect(ui.getState().objective).toContain("Defend Oyaji");
-    // The raid is on its way up the gallery's cores: it turns up on P2 after its site's delay (ADR-0093 O3).
+    // The raid is on its way: it turns up out of her sight once she is by Oyaji on P3 (ADR-0110 §2),
+    // before his counter (the level graph's node out of his shop).
     const raid = () => [...session.sim.world].filter((e) => e.tag === contractTag(protection.id)).map((e) => e.key!);
+    teleport(session, 428.6, 37.8, Math.PI, 0, STALL_KEEPERS.oyaji.y);
     for (let i = 0; i < 60 * 20 && raid().length === 0; i++) steps(session, 1);
     const wave = raid();
     expect(wave).toHaveLength(protection.targets);
