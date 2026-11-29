@@ -204,7 +204,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: kontrola `pedestrian-bare` 59 → ≤ 10
 
 ### G-085 Ścieżki w remoncie (`highway=construction`) bez nawierzchni
-- Status: zgłoszone (audyt dróg) (T-050) · Ważność: S4 · Zasięg: 3 drogi, 316 m · Koszt: mały
+- Status: w PR (29.11, gałąź fix/g085-sciezki-remont; test tools/osm-import/test/paths-under-castle.test.ts); wcześniej: zgłoszone (audyt dróg) (T-050) · Ważność: S4 · Zasięg: 3 drogi, 316 m · Koszt: mały
 - Propozycja: korekta typu na `path` (poprzednia wersja OSM) z odsyłaczem T-050
 - Pakiet: tools/osm-import
 
