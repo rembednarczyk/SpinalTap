@@ -1,11 +1,11 @@
-import { type CarWheelPose, type EntityId, applyDamage, terrainHeightAt, vehicleSpec } from "@seki/core";
-import { surfaceLiftAt } from "../../content/lublin/roads";
+import { type CarWheelPose, type EntityId, applyDamage, vehicleSpec } from "@seki/core";
 import { offend } from "../street";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
+import { driveHeightAt, lowestDriveHeightAt, ownFloorAt } from "../drive-surface";
 import { solidIndexOf } from "../solid-index";
-import { pushCircleOut } from "../solids";
-import { type V3, attitude, dot, length, scale, sub, toWorld, v3 } from "./frame";
+import { type Collider, closestXZ, colliderTop, pushCircleOut } from "../solids";
+import { type V3, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
 import { type CarState, restHeight } from "./state";
 import { strike } from "./struck";
 import { steerAngles } from "./tyre";
@@ -13,17 +13,37 @@ import type { CarGround } from "./suspension";
 
 /**
  * The car in Lublin (ADR-0097 §2.7, §3): the ground it drives on (the world's, lifted where the
- * renderer draws the paving, as the street's traffic drives, `traffic-system.ts` `roadY`), and
- * its body against the city's solids and the street's vehicles.
+ * renderer draws the paving, and the set pieces' carriageways, as the street's traffic drives,
+ * `drive-surface.ts`), and its body against the city's solids and the street's vehicles.
  */
 export const worldGround = (ctx: SimContext): CarGround => ({
-  heightAt: (x, z) => {
-    const g = ctx.streamer.ground;
-    const y = g.heightAt(x, z);
-    const grid = g.gridAt(x, z);
-    return y + surfaceLiftAt(x, z, grid !== null && y !== terrainHeightAt(grid, x, z));
-  },
+  heightAt: (x, z, from) => driveHeightAt(ctx.streamer.ground, x, z, from),
 });
+
+/** A car's floor this far under the lowest floor where it is has fallen under the map (m). */
+const UNDER = 3;
+
+/**
+ * The net under the map (G-1016): a car whose floor is `UNDER` under every floor where it is (its
+ * wheels see no ground under them, and it would fall without end) is put back, still, where it last
+ * stood on all four wheels; one that never stood there, onto the floor over it. Returns true then.
+ */
+export const catchFallen = (ctx: SimContext, car: CarState): boolean => {
+  const g = ctx.streamer.ground;
+  const rest = restHeight(vehicleSpec(car.model));
+  if (car.pos.y - rest > lowestDriveHeightAt(g, car.pos.x, car.pos.z) - UNDER) {
+    if (car.wheels.every((w) => w.contact !== null)) car.stood = { pos: { ...car.pos }, q: { ...car.q } };
+    return false;
+  }
+  const back = car.stood ?? { pos: v3(car.pos.x, driveHeightAt(g, car.pos.x, car.pos.z) + rest, car.pos.z), q: fromYaw(attitude(car.q).yaw) };
+  car.pos = { ...back.pos };
+  car.q = { ...back.q };
+  car.vel = v3(0, 0, 0);
+  car.ang = v3(0, 0, 0);
+  car.hold = null;
+  for (const w of car.wheels) w.omega = 0;
+  return true;
+};
 
 /** Circles along the body (its half width each) standing in for its box against the solids. */
 const bodyCircles = (car: CarState): { at: V3; r: number }[] => {
@@ -41,6 +61,18 @@ const DRIVE_OVER = 0.25;
 /** Share of the speed into a wall it keeps bouncing back. */
 const BOUNCE = 0.15;
 
+const near = { x: 0, z: 0 };
+/**
+ * Is the collider the body of a set piece's carriageway where the circle at (x, z) meets it, its top
+ * no higher than the floor driven there? The ramp down to Alchemia's P-1 is sloped wedges, each one's
+ * box as high as its upper end (G-1016): a car on it is over them, not against them.
+ */
+const carriageway = (col: Collider, x: number, z: number): boolean => {
+  const p = closestXZ(col, x, z, near);
+  const own = ownFloorAt(p.x, p.z);
+  return own !== null && colliderTop(col, p.x, p.z) <= own + 0.01;
+};
+
 /**
  * The body against the solids (ADR-0097 §2.7): each circle pushed out of the colliders near it
  * whose height spans the body's; the car moved by the largest push, and its velocity into the
@@ -56,7 +88,7 @@ export const collideSolids = (ctx: SimContext, car: CarState): number => {
     const x = car.pos.x + c.at.x;
     const z = car.pos.z + c.at.z;
     for (const col of index.collidersNear(x - c.r, z - c.r, x + c.r, z + c.r)) {
-      if (col.box.max.y < floor + DRIVE_OVER || col.box.min.y > roof) continue;
+      if (col.box.max.y < floor + DRIVE_OVER || col.box.min.y > roof || carriageway(col, x, z)) continue;
       const out = pushCircleOut(col, x + push.x, z + push.z, c.r);
       const d = v3(out.x - x - push.x, 0, out.z - z - push.z);
       if (length(d) > 1e-6) push = v3(push.x + d.x, 0, push.z + d.z);

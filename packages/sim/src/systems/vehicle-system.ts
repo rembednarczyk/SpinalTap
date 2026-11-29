@@ -9,7 +9,7 @@ import { stepStruckBodies } from "../world/vehicle/struck";
 import { driveCar, wake } from "../world/vehicle/step";
 import { FootZoneWatch } from "../world/vehicle/foot-zones";
 import { takeHit } from "../world/vehicle/damage";
-import { collideBodies, collideSolids, collideTraffic, placeEntity, worldGround } from "../world/vehicle/world-car";
+import { catchFallen, collideBodies, collideSolids, collideTraffic, placeEntity, worldGround } from "../world/vehicle/world-car";
 import { offend } from "../world/street";
 import { BODY } from "../world/factory";
 import { BODY_RADIUS } from "../content/walker-size";
@@ -301,6 +301,7 @@ export const createVehicleSystem = (): System => {
         // Her assists while she drives it; a car left standing keeps all of them.
         e.car.assist = mine ? ctx.session.drivingAssist : "full";
         driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : null, ground, ctx.dt);
+        catchFallen(ctx, e.car);
         const wall = collideSolids(ctx, e.car);
         const traffic = collideTraffic(ctx, e.car, e.id);
         collideBodies(ctx, e.car, e.id);
