@@ -2295,7 +2295,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1016 Auto gracza spada pod mapę na rampie do garażu P-1 Alchemii
 - Ważność: S2 · Zasięg: jedyny garaż z wjazdem dla auta gracza: rampa P-1 Alchemii przy Bajkowskiego (414; −8,8), pas x 410–418, z −8,8…24,5
 - Opis: Zgłoszenie użytkownika 29.11: „nie da się wjechać do garażu, samochód spada za mapę”. Sonda łowcy (sim, bez renderera): sedan z gazem od z −14 (3–6 m/s) i −20 (14 m/s), każdym pasem (x 412, 414, 416), spada do y ≈ −650 w 14 s. Przy z ≈ −8,8 grunt auta spada z −0,94 do −5,19 (płaskie dno wykopu P1_RAMP_CUT), 4 m pod rampą (−1,0); za z 12 grunt to teren nad stropem (−1,5…−2,0), a podłoga P-1 −6,4. Przyczyna: worldGround (world-car.ts:19) bierze ground.heightAt bez zasięgu i bez rampy; rampa i podłoga P-1 (p1DriveFloor, parking.ts:62) są tylko dla aut ruchu (traffic-system.ts:86); zawieszenie (suspension.ts) szuka podłoża tylko w dół od koła, więc auto pod gruntem spada bez końca. Nie wyjaśnione: co cofa auto z −8,4 na −11 (prawdopodobnie collideSolids na wlocie).
-- Status: zgłoszone (29.11, użytkownik; potwierdzone sondą)
+- Status: w PR (29.11, gałąź fix/g1016-rampa-p1; test packages/sim/test/player-car-p1-ramp.test.ts, 6 przypadków); wcześniej: zgłoszone (29.11, użytkownik; potwierdzone sondą)
 - Pakiet właściciela: packages/sim (world/vehicle/world-car.ts, suspension.ts; źródło content/alchemia/parking.ts)
 - Test przyjęcia: test w packages/sim/test: auto gracza z (414; −14) z gazem 0,5 zjeżdża rampą i staje na podłodze P-1 (y ≈ −6,4); dziś y < −20 po 5 s; na całej rampie y auta w zakresie p1DriveFloor ± 0,6 m
 
