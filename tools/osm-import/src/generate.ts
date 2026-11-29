@@ -44,7 +44,7 @@ import { roundJoints } from "./line-buffer.ts";
 import { busStopPosts, chunkBusStops, chunkCarParks, chunkMultiLaneWays, isParkingAisle } from "./kerbside.ts";
 import { type StreetHalves, streetHalves } from "./street-half.ts";
 import { type LaidWay, type StreetWidths, carriagewaySource, streetWidths } from "./street-section.ts";
-import { allPois, chunkFlights, chunkFootWays, chunkPois, chunkServiceWays, chunkStepRuns, chunkStreets } from "./labels.ts";
+import { WORK_ON_A_WALL, allPois, chunkFlights, chunkFootWays, chunkPois, chunkServiceWays, chunkStepRuns, chunkStreets } from "./labels.ts";
 import { type PassageOut, buildingPassages, streetLevelTunnels } from "./passages.ts";
 import { type BuildingOut, type ChunkOut, type GroundOut, type SquareOut, type SteepWayOut } from "./model.ts";
 import { type OsmData } from "./osm.ts";
@@ -147,7 +147,7 @@ const generateChunk = (
   const altitude = LUBLIN_ANCHOR.altitude;
   const shopPoints = pois.filter((p) => p.kind === "shop" || p.kind === "food" || p.kind === "bar" || p.kind === "service").map((p) => p.at);
   const namedPoints = pois
-    .filter((p) => p.kind === "hotel" || p.kind === "sight" || p.kind === "culture" || p.kind === "church")
+    .filter((p) => (p.kind === "hotel" || p.kind === "sight" || p.kind === "culture" || p.kind === "church") && !WORK_ON_A_WALL.has(p.tag))
     .map((p) => ({ at: p.at, name: p.kind === "hotel" && !/hotel/i.test(p.name) ? `Hotel ${p.name}` : p.name, ...(p.addr ? { addr: p.addr } : {}) }));
   const civicPoints = pois.flatMap((p) => (CIVIC_POINTS.has(p.tag) ? [{ at: p.at, name: p.name, amenity: p.tag.replace("amenity=", ""), ...(p.addr ? { addr: p.addr } : {}) }] : []));
   const out = [];
