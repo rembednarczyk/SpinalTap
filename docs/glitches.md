@@ -2371,6 +2371,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (systems/crime-system.ts)
 - Test przyjęcia: strzał piętro wyżej bez otwartej linii nie płoszy cywilów pod stropem; na tym samym poziomie płoszy jak dziś
 
+### G-1031 Przewrócone auto bez styku kół przelatuje przez teren
+- Ważność: S3 · Zasięg: auto gracza po przewróceniu, np. koniec górnego mostu Mełgiewskiej (2438; 248)
+- Opis: Sonda naprawiacza G-1022 (29.11): przy końcu górnego mostu Mełgiewskiej jedno koło na końcu pomostu (prześwit poniżej 2 m), auto się przewraca, traci styk wszystkich kół i spada przez skarpę: ciało auta nie zderza się z terenem, tylko koła. Związane z G-339.
+- Status: zgłoszone (29.11, naprawiacz G-1022)
+- Pakiet właściciela: packages/sim (world/vehicle)
+- Test przyjęcia: auto przewrócone na skarpie przy (2438; 248) zostaje na terenie (ciało ponad gruntem) i nie trafia do catchFallen
+
+### G-1032 Auto gracza wjeżdża na kładkę Podzamcza i spada z jej boku
+- Ważność: S4 · Zasięg: kładka Podzamcza (1070–1083; 160–161)
+- Opis: Sonda naprawiacza G-1022 (29.11): kładka jest węższa niż sedan; auto wjeżdża, spada z boku, catchFallen cofa je 7–9 razy, przed i po G-1022. Propozycja: bariera przy wjeździe albo kładka niejezdna dla aut.
+- Status: zgłoszone (29.11, naprawiacz G-1022)
+- Pakiet właściciela: packages/sim (world/drive-surface.ts, treść kładki)
+- Test przyjęcia: auto gracza nie wjeżdża na kładkę (bariera albo brak podłoża jezdnego) i nie wpada w catchFallen
+
+### G-1033 catchFallen bez zapamiętanego miejsca stawia auto na najwyższym podłożu, pod mostem na pomoście
+- Ważność: S4 · Zasięg: auto gracza po wczytaniu albo bez stood, pod mostami
+- Opis: Sonda naprawiacza G-1022 (29.11): world-car.ts przy braku stood używa driveHeightAt(g, x, z) z from = Infinity, więc pod mostem stawia auto na pomoście; start (2438,2; 248,1). Łączy się z uwagą weryfikatora #1168 (stood null po wczytaniu).
+- Status: zgłoszone (29.11, naprawiacz G-1022)
+- Pakiet właściciela: packages/sim (world/vehicle/world-car.ts)
+- Test przyjęcia: auto bez stood złapane pod mostem wraca na jezdnię pod pomostem, nie na pomost
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
