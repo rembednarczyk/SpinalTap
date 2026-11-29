@@ -1,9 +1,13 @@
-import { type Contract, type DomainState, type Locale, MEMORY_CATALOG, QUEST_DEFINITIONS, contractGiver, contractObjective, giverText, stepObjective, textRef } from "@seki/core";
+import { type Contract, type DomainState, type Locale, MEMORY_CATALOG, QUEST_DEFINITIONS, contractGiver, contractObjective, endsInAmbush, giverText, stepObjective, textRef } from "@seki/core";
 import { contractEntryId, contractTitle, shownEntryId } from "./objective";
 import { type JournalMemoryVm, type JournalQuestVm, type JournalVm, translate, translateText } from "@seki/ui";
 
-/** "Go back to the giver for your pay"; the catalog names the giver (the genitive in Polish, ADR-0056). */
-export const returnForPay = (locale: Locale, c: Contract): string => translateText(locale, textRef("journal.returnForPay", { giver: giverText(contractGiver(c).id) }));
+/**
+ * "Go back to the giver for your pay"; the catalog names the giver (the genitive in Polish, ADR-0056).
+ * A job with a crew by the way back says someone waits there (ADR-0110 §3), not who.
+ */
+export const returnForPay = (locale: Locale, c: Contract): string =>
+  translateText(locale, textRef(endsInAmbush(c) ? "journal.returnPastAmbush" : "journal.returnForPay", { giver: giverText(contractGiver(c).id) }));
 
 /**
  * Quest log, contracts and recovered memories as the journal shows them, all in `locale`: the

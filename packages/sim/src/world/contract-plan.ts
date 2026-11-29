@@ -118,13 +118,16 @@ export interface ExtraContext {
   readonly yawAt: (p: Vec3) => number;
 }
 
-const crew = (c: Contract, key: string, at: Vec3, x: ExtraContext, tag: string, alerted = false, when?: Presence): ExtraActor => ({
+/**
+ * A character of the job's crew, unalerted as a guard on his post: the ambush too (ADR-0110 §3), so
+ * it waits by the way back for her to go round it or into it, not running her down from the start.
+ */
+const crew = (c: Contract, key: string, at: Vec3, x: ExtraContext, tag: string, when?: Presence): ExtraActor => ({
   key,
   at,
   ...(when ? { when } : {}),
   make: (id, chunk) => {
     const g = gangerEntity(id, { key, position: at, yaw: x.yawAt(at) }, tag, x.hp, chunk, undefined, x.type);
-    if (g.ai && alerted) g.ai.alerted = true;
     // The crew is not the mark: the security profile applies, the trait does not.
     return decorateTarget(g, c, 1);
   },
@@ -166,7 +169,7 @@ export const planExtras = (c: Contract, x: ExtraContext): ExtraActor[] => {
   const ambush = hasModifier(c, "ambush") || c.variation?.twist === "setup";
   const size = c.variation?.twist === "setup" ? 3 : 2;
   if (ambush && plan.ambush) {
-    plan.ambush.slice(0, size).forEach((p, i) => out.push(crew(c, `${c.id}-a${i}`, p, x, crewTag, true, { all: [ambushFlag(c.id)] })));
+    plan.ambush.slice(0, size).forEach((p, i) => out.push(crew(c, `${c.id}-a${i}`, p, x, crewTag, { all: [ambushFlag(c.id)] })));
   }
   for (const h of hooksOfKind(contractKind(c))) if ("at" in h.carrier) out.push(hookTerminal(c, h.id, h.knot, h.carrier.at));
   return out;

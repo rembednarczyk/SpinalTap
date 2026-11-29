@@ -39,11 +39,14 @@ export const SITE_PLANS: Readonly<Partial<Record<ContractSiteId, SitePlan>>> = {
   south_gate: { guards: [gate(-5, -34.2), gate(-3, -34.6)], twin: gate(8.5, -34.5), lookout: gate(-3, -29), ambush: [gate(0, -24), gate(-5, -26), gate(5, -25)] },
   kanal_bridge: { guards: [spotNear(660.5, 75.5), spotNear(658, 73.5)], twin: spotNear(664, 79.5), lookout: spotNear(650, 63), ambush: [spotNear(646, 58), spotNear(668, 84), spotNear(652, 66)] },
   // In the shelter under T2 (ADR-0074 stage 5d2): the guards by the stash's cover, the lockdown's lookout on T2 by the
-  // hatch, the ambush at both ways out (P-2's corridor before the gate, T2 round the hatch).
+  // hatch. The ambush (ADR-0110 §3) by both ways back, out of sight of Hana's cart and over 25 m off it: on T2 south of
+  // the hatch, looking west to the foot of the stairs up to T1 (she gets past it crouched along the shaft's north
+  // side, 9 m and more off it), and in P-2's cutting by its mouth onto T2 (the setup's third further down it). Before,
+  // one of it stood in P-2's corridor 9.4 m from Hana and two on T2 in her sight (G-1014).
   hebi_stash: {
     guards: [inShelter(422.4, 89.2), inShelter(423.8, 90.4)],
     lookout: ground(444.6, 96.2),
-    ambush: [{ x: 418.6, y: P2.floor, z: 66.0 }, ground(446.0, 99.6), ground(439.0, 101.0)],
+    ambush: [ground(443.5, 87.2), { x: 417.6, y: P2.floor, z: 95.5 }, { x: 418.2, y: P2.floor, z: 91.0 }],
   },
   // The raids turn up at the gallery's cores on P2 (ADR-0093 O3) once they have climbed to there: Oyaji
   // is hit some 18 s after the job is taken, as on T1's level before O3 (1020 steps), and the

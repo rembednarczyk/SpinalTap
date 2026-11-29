@@ -186,7 +186,7 @@ export const enContent = {
   "brief.modifier.night_only": "The job's after dark only; by day the target stays indoors.",
   "brief.modifier.time_limit": "The client is counting the hours, so don't drag your feet.",
   "brief.modifier.bodyguards": "The target goes about with bodyguards.",
-  "brief.modifier.ambush": "This smells like an ambush to me, keep your eyes peeled.",
+  "brief.modifier.ambush": "This smells like an ambush: someone will be waiting for you on the way back. Slip past them or break through.",
   "brief.modifier.twin": "They say there are two of them and they look the same.",
   "brief.security.light": "Security is thin.",
   "brief.security.lockdown": "The site is locked down tight, security on full alert.",

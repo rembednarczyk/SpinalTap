@@ -1,0 +1,1 @@
+Zasadzka po zleceniu (modyfikator zasadzki albo zwrot „wystawka”) czeka niezaalarmowana na drodze powrotu, z dala od Hany: można ją ominąć albo rozbić. Cel zlecenia i dziennik zapowiadają, że ktoś czeka, tylko w zleceniach, w których zasadzka naprawdę stoi (G-1014, ADR-0110 etap 2a).

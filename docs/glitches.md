@@ -2284,6 +2284,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: każda postać ekipy przy przyjęciu poza wzrokiem gracza i dalej niż ustalona odległość; każde miejsce ma drogę do celu poza stożkami widzenia strażników i front do wejścia głośno
 - 29.11 audyt łowcy (sondy sim, wyniki w scratchpadzie sesji contract-spawns/): ekipa powstaje przy przyjęciu, gdy chunk miejsca jest załadowany (gracz w 30 m od granic), inaczej przy pierwszym załadowaniu; reguły widoczności i dystansu nie ma. Od zleceniodawcy żadna ekipa nie jest widoczna (ściany, piętra). Naruszenia: protect raid_east 10,5 m od Hany (piętro wyżej), raid po 6,5/9,5 s, ekipa przy Oyajim po ok. 17 s, a gracz ma do niego 32 m i trzy piętra (brak czasu na przygotowanie); koi_back 24,6 m za ścianą baru. Drogi ciche (36 kierunków, stożki widzenia): tessen_office 0 z 2, kanal_bridge 0 z 9 stojąc (5 w kucki), hebi_stash: skrzynia w stożkach strażników 4–5,5 m od nich (alarm 4 z 4 po 1,5 s przy skrzyni), cicho tylko z hakami hook_retrieve_1/2. Retrieve: samo wzięcie skrzyni nie wywołuje pościgu; pierwsze zlecenie 0 z 24; z wariacją 5 z 12 (42%): modyfikator ambush (2 osoby) albo zwrot setup (3), zasadzka od razu alerted, jeden z punktów (418,6; 66) 9,4 m od Hany na drodze powrotu.
 - 29.11 etap 1 ADR-0110 (gałąź feat/adr0110-testy-starc): trzy rodzaje skanu glitchy z bazą znanych naruszeń (tylko spada), w tools/glitch-scan/test/contract-world.ts i contract-sites.ts. contract-spawn-in-sight (reguła 1: widać ze stanowiska zleceniodawcy albo bliżej niż 25 m i mniej niż piętro 3 m): 24 naruszenia w 23 kluczach (koi_back 6 punktów 19,4–24,6 m od Kaito; hebi_stash zasadzka 418,6; 66 9,4 m od Hany oraz czujka i dwie zasadzki na T2 widoczne; czujki raid_north i raid_east; tessen_office 4 i quay_terminal 9 punktów widocznych od Genzō). contract-no-quiet-way (reguła 4, raster nawigacji, stożki w kucki): 2 (? hebi_stash, ? tessen_office). contract-no-loud-front (front 15–30 m z osłoną i widokiem): 4 (? koi_back, ? south_gate, ? hebi_stash, ? tessen_office). raid_east (P2, 8,7 m nad Haną, niewidoczny) reguły 1 nie łamie, jego kłopot to czas (reguła 2, etap 2); kanal_bridge ma drogę cichą w kucki.
+- 29.11 etap 2a ADR-0110 (gałąź feat/adr0110-zasadzka): zasadzka po zleceniu (ambush, zwrot setup) powstaje niezaalarmowana jak strażnik na posterunku, we wszystkich miejscach (contract-plan.ts). Nowe punkty hebi_stash poza wzrokiem Hany i ponad 25 m od niej: T2 na południe od włazu (443,5; 87,2), przekop P-2 przy wyjściu na T2 (417,6; 95,5) i (418,2; 91,0). Test contract-ambush.test.ts: przed 4 z 4 czerwone, po 4 z 4 zielone (gracz w kucki wraca włazem do Hany, zasadzka niezaalarmowana; idąc wprost na nią zostaje zauważony); także ziarno 11 i lockdown. contract-spawn-in-sight 23 -> 20 kluczy (znikają 419,66; 446,100; 439,101). Zapowiedź: brief.modifier.ambush wskazuje drogę powrotną, cel i dziennik po wykonaniu zlecenia z ambush albo setup mówią, że ktoś czeka (contract.objective.clearedAmbush, journal.returnPastAmbush). Zostaje na etap 2/3: strażnicy skrytki widzą gracza przy skrzyni i ich strzały budzą zasadzkę (contract-no-quiet-way hebi_stash), czujka hebi-lookout ma wyjście z włazu w stożku; zasadzki koi_back (300,-110: 19-25 m od Kaito) i quay_terminal (3 punkty widoczne od Genzō) bez zmiany punktów; zasadzki eliminate stoją przy celach i widzą gracza zaraz po pojawieniu się (brak czekania z pkt 1 w grze).
+- Etap 2a scalony w #1171 (29.11): zasadzka niezaalarmowana, punkty hebi_stash na drodze powrotu, zapowiedź w celu i dzienniku tylko w rodzajach z ambush (B1 weryfikatora: setup w protect, escort i infiltrate nie zapowiada nikogo). Zostaje: strażnicy skrytki widzą gracza przy skrzyni i ich strzały budzą zasadzkę (etap 2c, G-1024), czujka hebi-lookout przy włazie, koi_back i quay_terminal (etap 3).
 
 ### G-1017 Kolumna pasażu Alchemii przebija strop rampy P-1
 - Ważność: S3 · Zasięg: rampa P-1 Alchemii, (414; 15)
@@ -2291,20 +2293,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, naprawiacz G-1016)
 - Pakiet właściciela: packages/sim (content/alchemia/front.ts, parking.ts)
 - Test przyjęcia: auto gracza na osi x 414 zjeżdża rampą do P-1 bez zatrzymania; kolumna kończy się pod stropem rampy
-
-### G-1018 Skaner trzymany ponad ok. 10 s: auta zwalniają do 0,78 zamiast 0,6
-- Ważność: S4 · Zasięg: ruch uliczny przy długim skanowaniu (SCAN_TIME_SCALE 0,6, ADR-0029); Kairos nie dotyczy (okno najwyżej 3,92 s opóźnienia, poniżej BEHIND_MAX 4 s)
-- Opis: Znalezisko weryfikatora #1165: po osiągnięciu BEHIND_MAX (traffic-system.ts:437) auta odstają od rozkładu jak w korku, a GAIN popycha je do HURRY (:588), więc w spowolnionym czasie jadą 0,6 × 1,3 = 0,78. Sonda, kolejne okna po 4 s skanowania: 0,599, 0,600, 0,650, 0,782, 0,780. Niezgodne z ADR-0029 („zwalnia świat do 0,6”); dopisek w ADR-0050 tego nie opisuje. Propozycja: w spowolnieniu nie doganiać rozkładu (want najwyżej tt.v) albo opisać w ADR.
-- Status: w PR (29.11, gałąź fix/g1018-skaner-ruch); wcześniej: zgłoszone (29.11, weryfikator #1165)
-- Pakiet właściciela: packages/sim (systems/traffic-system.ts)
-- Test przyjęcia: kairos-traffic.test.ts: 20 s skanera: stosunek drogi aut w każdym 4-sekundowym oknie 0,6 ± 0,02
-
-### G-1019 Rower przy Farze unosi się do 0,28 m nad pochyłym gruntem
-- Ważność: S4 · Zasięg: jeden stojak, Grodzka przy Farze (665,5; 72,7)
-- Opis: Sonda łowcy (29.11, zgłoszenie rowerów przy Bramie Grodzkiej): rower stojaka na spadku stoi płasko na wysokości stojaka, więc jego dalszy koniec wisi do 0,28 m nad gruntem. Przyczyna do ustalenia: wysokość stojaka z jednego punktu w tools/osm-import albo osadzenie modelu roweru bez dopasowania do gruntu w packages/engine. Zrzutu brak (G-1012).
-- Status: zgłoszone (29.11, łowca)
-- Pakiet właściciela: tools/osm-import (wysokość stojaka) albo packages/engine (osadzenie modelu)
-- Test przyjęcia: sonda wysokości kół nad gruntem dla każdego roweru stojaka: najwyżej 0,05 m
 
 ### G-1020 Trzy stojaki rowerowe stawiają rower 0,17–0,21 m od ściany
 - Ważność: S4 · Zasięg: stojaki (704,5; 136,0) przed Bramą Grodzką, (245,9; −201,7), (665,5; 72,7), (853,2; 241,2)
@@ -2340,6 +2328,48 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, weryfikator #1171)
 - Pakiet właściciela: packages/sim (systems/ai, alarm gangu)
 - Test przyjęcia: strzał w schronie skrytki Hebi nie budzi zasadzki w przekopie P-2; strzał w tym samym pomieszczeniu budzi jak dziś
+
+### G-1025 Długi skaner (ponad ok. 16 s): auta poza wzrokiem co kilka sekund przeskakują RESYNC do przodu
+- Ważność: S4 · Zasięg: ruch uliczny przy skanerze trzymanym ponad ok. 16 s
+- Opis: Sonda weryfikatora #1173 (29.11): 40 s skanera, ziarna 3, 77, 101, 2024: 31–35 przeskoków RESYNC (przed G-1018 14–20, bez skanera 0), 3–5 z nich zaczyna się albo kończy w stożku widoku z czystą linią wzroku dalej niż 156 m (watched sprawdza tylko pozycję startu i zasięg radius × SEEN_SHARE). W oknie 20–24 s mediana drogi 1,21–1,67. Propozycja: w spowolnieniu po BEHIND_MAX wstrzymać RESYNC albo nie liczyć opóźnienia narosłego ponad limit.
+- Status: zgłoszone (29.11, weryfikator #1173)
+- Pakiet właściciela: packages/sim (systems/traffic-system.ts)
+- Test przyjęcia: kairos-traffic.test.ts: 40 s skanera, przeskoki RESYNC najwyżej tyle co bez skanera w tym samym czasie gry, żaden w stożku widoku z czystą linią wzroku
+
+### G-1026 Warunek zasadzki liczony w sim osobno od endsInAmbush w core
+- Ważność: S4 · Zasięg: zlecenia z zasadzką (modyfikator ambush, zwrot setup)
+- Opis: Znalezisko weryfikatora #1171 (29.11): to, czy zasadzka stoi, sim liczy w trzech miejscach (contract-plan.ts:157 hasAmbush, :169 planExtras, contract-plan-system.ts:70) bez warunku rodzaju z KIND_MODIFIERS, a zapowiedź w HUD i dzienniku daje core endsInAmbush z tym warunkiem. Dziś zgodne (sonda 200 ziaren × 10 id: 0 rozjazdów), ale dodanie punktów zasadzki rodzajowi bez ambush w KIND_MODIFIERS postawi zasadzkę bez zapowiedzi. Propozycja: sim pyta endsInAmbush.
+- Status: zgłoszone (29.11, weryfikator #1171)
+- Pakiet właściciela: packages/sim (systems/contract-plan.ts, contract-plan-system.ts)
+- Test przyjęcia: test sim: dla każdej pary rodzaj i miejsce zasadzka stoi wtedy i tylko wtedy, gdy endsInAmbush daje true
+
+### G-1027 Kontrola bike-wheel-floating nie widzi zakopanych opon ani rowerów proceduralnych z telefonu
+- Ważność: S4 · Zasięg: stojaki rowerowe w całym mieście (skan glitchy)
+- Opis: Uwaga weryfikatora #1174 (29.11): kontrola skanu liczy tylko opony w powietrzu i tylko modele z street-props.glb. Zakopanie opony w gruncie i rowery proceduralne (telefon) pilnuje dziś tylko rack-tilt.test.ts na sztucznym gruncie. Po G-1019 w mieście: model najgłębiej 0,008 m w gruncie, rowery proceduralne 5–15 mm.
+- Status: zgłoszone (29.11, weryfikator #1174)
+- Pakiet właściciela: tools/glitch-scan (test/bike-wheels.ts)
+- Test przyjęcia: kontrola liczy też oponę ponad 0,05 m w gruncie i rowery proceduralne; baza 0
+
+### G-1028 Meble i obiekty bez bryły kolizji: audyt całego miasta
+- Ważność: S3 · Zasięg: całe miasto: meble uliczne, detal miejsc, wnętrza
+- Opis: Zgłoszenie użytkownika 29.11: wszystkie słupki mają mieć kolizje; sprawdzić, gdzie jeszcze brakuje kolizji. Pomiar wstępny: słupki z tabeli mebli (2608) mają bryłę w furniture.ts (PARTS), ale bez bryły są m.in. figure 352, shrubs 299 (żywopłoty i krzewy), lamp-wall-lantern 191, granite-block 72, cafe-garden 37 (stoliki i krzesła), a-frame-sign 30, bus-stop 18, floodlight 15, planter 12, fountain-jets 11. Nie sprawdzone: słupki i meble spoza tabeli (detal miejsc gry, przejścia, Alchemia, wnętrza, dressing pomieszczeń), rysowane w engine bez odpowiednika w sim.
+- Status: zgłoszone (29.11, użytkownik; pomiar orkiestratora)
+- Pakiet właściciela: packages/sim (content/lublin/furniture.ts PARTS, content/*), packages/engine (rysowane bez bryły)
+- Test przyjęcia: kontrola skanu: każdy rysowany obiekt stały wyższy niż ok. 0,3 m i szerszy niż ok. 0,1 m ma bryłę w sim albo jest na liście świadomie przechodnich (np. fontanna, wiszące, płaskie); baza tylko spada
+
+### G-1029 Auto gracza przy wschodniej ścianie rampy P-1 staje w otwartej części
+- Ważność: S4 · Zasięg: rampa P-1 Alchemii, pas x 416,5–418 (chodnik rampy), z −0,3
+- Opis: Sonda naprawiacza G-1017 (29.11): sedan z (417; −14), gaz 0,5, zjeżdża do x 415,8 i staje przy z −0,3 (y −2,32), także na main. Przyczyna do ustalenia: ściana i parapet albo krawędź chodnika rampy (walk 416,5).
+- Status: zgłoszone (29.11, naprawiacz G-1017)
+- Pakiet właściciela: packages/sim (world/vehicle, content/alchemia/parking.ts)
+- Test przyjęcia: auto z (417; −14) z gazem 0,5 dojeżdża do stopy rampy albo jedzie wzdłuż ściany bez zatrzymania
+
+### G-1030 Cywile uciekają od strzału przez piętra i stropy
+- Ważność: S4 · Zasięg: całe miasto, miejsca na kilku poziomach
+- Opis: Znalezisko naprawiacza G-1024 (29.11): react w packages/sim/src/systems/crime-system.ts liczy promień zakłócenia gunshot w poziomie, bez poziomu i linii wzroku; siostrzany przypadek G-1024 (alarm gangu), którego poprawka (poziom plus clearSight) da się tu powtórzyć.
+- Status: zgłoszone (29.11, naprawiacz G-1024)
+- Pakiet właściciela: packages/sim (systems/crime-system.ts)
+- Test przyjęcia: strzał piętro wyżej bez otwartej linii nie płoszy cywilów pod stropem; na tym samym poziomie płoszy jak dziś
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
