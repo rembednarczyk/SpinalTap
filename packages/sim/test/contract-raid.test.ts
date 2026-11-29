@@ -22,6 +22,10 @@ const LIMIT = 45;
 /** Seeds whose protection job is each raid (the site is rolled at the acceptance). */
 const SEED: Readonly<Record<"raid_north" | "raid_east", number>> = { raid_east: 5, raid_north: 7 };
 const OYAJI = STALL_KEEPERS.oyaji;
+/** Seconds by which the wave has come up to him or her: it does reach them (a walk of some 17-24 s). */
+const ARRIVES = 30;
+/** P3's landing at the head of the P2-P3 escalator, on the wave's way to Oyaji (G-1014's review of #1186). */
+const LANDING = { x: 416.9, z: 40.8 };
 
 /** Lane A's and lane B's middles along the atrium's south edge, where the escalators run (`mall-plan.ts`). */
 const LANE_A = 40.75;
@@ -112,8 +116,21 @@ describe("the raid on Oyaji waits for her (ADR-0110 §2)", () => {
     expect(Math.abs(p.y - OYAJI.y)).toBeLessThan(1.5);
     expect(steps).toBeLessThan(LIMIT * SIM_HZ);
     for (const g of wave) expect(seenByHer(sim, g), g.key).toBe(false);
-    // On to Oyaji's counter and waiting there: the first contact is the lull's length away.
-    expect(untilContact(sim, c, WAY_TO_OYAJI.slice(leg), LULL)).toBe(Infinity);
+    // On to Oyaji's counter and waiting there: the first contact is the lull's length away, and it does come.
+    const contact = untilContact(sim, c, WAY_TO_OYAJI.slice(leg), ARRIVES);
+    expect(contact).toBeGreaterThan(LULL);
+    expect(contact, "the wave never reached him or her").toBeLessThan(ARRIVES);
+  });
+
+  it.each(["raid_north", "raid_east"] as const)(`%s: she stops on P3's landing over the escalator as it turns up: still ${LULL} s and more to the first contact`, (site) => {
+    const { sim, c } = protection(SEED[site]);
+    let leg = 0;
+    for (let steps = 0; leg < WAY_TO_OYAJI.length && steps < 60 * SIM_HZ && waveOf(sim, c).length === 0; steps++) {
+      if (!runTowards(sim, WAY_TO_OYAJI[leg]!)) leg++;
+    }
+    expect(waveOf(sim, c)).toHaveLength(c.targets);
+    // Up the last of the escalator to the landing at its head, and waiting there, where the wave comes up.
+    expect(untilContact(sim, c, [{ x: 416.6, z: LANE_A }, LANDING], LULL)).toBe(Infinity);
   });
 
   it("she dawdles at Hana's cart: the wave comes after the limit, not before, out of her sight", () => {
