@@ -33,12 +33,12 @@ export const FAITHFUL_SPOTS = {
   setsukoWay: ground(666.0, 42.4),
   /** Nao at night: by the projector, a deck in hand, south of the axis. */
   naoNight: ground(674.2, 41.4),
-  /** By day Nao sits by the tower's north-west pier. */
+  /** By day Nao sits by the tower's north-east pier. */
   naoDay: ground(664.6, 44.6),
   /** With the projector gone: on the terrace by the bronze model of the fara, looking out at the Castle. */
   naoAfter: ground(686.5, 28.8),
-  /** Kurosawa on Zamkowa, below Brama Grodzka, his back to the gate, the Castle before him. */
-  kurosawa: ground(736.5, 163.5),
+  /** Kurosawa on the Zamkowa viaduct some 20 m past Brama Grodzka, on its paving clear of the stairs' landing (curator 29.11), the Castle before him. */
+  kurosawa: ground(738.0, 165.0),
 } as const;
 
 /** The vigil with candles (the ending "kept"): by day they sit in the west bay, at night they stand before the chancel. */

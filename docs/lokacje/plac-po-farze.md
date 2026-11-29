@@ -51,15 +51,15 @@ Frakcja: ulica.
 
 ## Scenariusz tła
 - Kto tu bywa: spacerowicze między Rynkiem a Bramą Grodzką; turyści na tarasie widokowym przy modelu fary; goście ogródka kawiarni; Hebi spod kładki na Grodzkiej i ich rekrut Koji, który po południu ćwiczy groźby na przechodniach (`enc_kanal_recruit`).
-- Co się dzieje: w dzień ludzie przysiadają na murkach fundamentów i fotografują Zamek i Podzamcze; po południu u wylotu placu Koji zaczepia przechodniów, a ci przyspieszają ku schodom Zaułka Panasa; nocą plac jest pusty i ciemny między latarniami Grodzkiej.
+- Co się dzieje: w dzień ludzie przysiadają na murkach fundamentów i fotografują Zamek i Podzamcze; po południu u wylotu placu Koji zaczepia przechodniów, a ci przyspieszają ku schodom Zaułka Panasa; nocą plac jest ciemny między latarniami Grodzkiej, a w ruinach fary czuwa kościelna Setsuko z dzieciakiem Nao przy projektorze hologramu (zadanie poniżej).
 - Ślad obecności: puszka i kartka z rysunkiem fary na murku fundamentów, filiżanki na stolikach ogródka, niedopałki przy barierce tarasu.
 
 ## Zadanie poboczne „Wierni hologramu” (ADR-0108, 29.11)
 Ludzie zadania stoją na wyrównanej płycie wewnątrz fundamentów (y −3,6, `fara-pad.ts`), w nawie głównej między dwoma rzędami filarów (z 39,5..45,3), co najmniej 0,6 m od murków i filarów (`packages/sim/src/content/faithful-hologram.ts`, test `packages/sim/test/faithful-hologram.test.ts`):
 - kościelna Setsuko: nocą od 20:00 w prezbiterium (684,5; 42,4), zamiata i czuwa; za dnia od 6:00 siedzi u stopy południowo-zachodniego filara wieży (662,6; 40,2); po oddaniu projektora Tessenowi znika z placu;
-- Nao: nocą od 18:00 przy projektorze (674,2; 41,4), projektor w środku hologramu (676,0; 42,3); za dnia od 4:00 śpi u północno-zachodniego filara (664,6; 44,6); gdy projektora nie ma (sprzedany skan albo oddany), siedzi na tarasie przy modelu z brązu (686,5; 28,8; y −3,32);
-- czuwanie wiernych (cztery osoby, tylko po zakończeniu „chronić”): nocą od 21:00 przed łukiem tęczowym (672,6; 44,4), (674,8; 43,8), (677,2; 40,4), (676,8; 44,0); za dnia od 3:00 siedzą w zachodnim przęśle (667,0; 44,4), (669,6; 43,6), (667,0; 40,4), (669,6; 40,0);
-- Kurosawa z Kagami czeka poza placem, na Zamkowej pod Bramą Grodzką (736,5; 163,5; y −13,52, chunk `podzamcze-1-0`), twarzą do Zamku.
+- Nao: nocą od 18:00 przy projektorze (674,2; 41,4), projektor w środku hologramu (676,0; 42,3); za dnia od 4:00 śpi u północno-wschodniego filara wieży (664,6; 44,6); gdy projektora nie ma (sprzedany skan albo oddany), siedzi na tarasie przy modelu z brązu (686,5; 28,8; y −3,32);
+- czuwanie wiernych (cztery osoby, tylko po zakończeniu „chronić”): nocą od 21:00 w prześwicie łuku tęczowego i przed nim (672,6; 44,4), (674,8; 43,8), (677,2; 40,4), (676,8; 44,0); za dnia od 3:00 siedzą w przęśle za wieżą (667,0; 44,4), (669,6; 43,6), (667,0; 40,4), (669,6; 40,0);
+- Kurosawa z Kagami czeka poza placem, na wiadukcie Zamkowej ok. 20 m za Bramą Grodzką, na bruku obok podestu schodów w56965515 (738,0; 165,0, chunk `podzamcze-1-0`; przegląd kuratora 29.11), twarzą do Zamku. Pojawia się po nakazie Hideo, który Hideo pokazuje tylko po zmroku, w SAKE albo w bramie na Bramowej, ponad 75 m od niego (zmiana poza wzrokiem gracza).
 
 Renderer (osobny PR) ma pokazać projektor, znicze czuwania, gaśnięcie hologramu (`faraHologramLit`) i reklamę Kagami po sprzedaży skanu (`faraKagamiAd`).
 

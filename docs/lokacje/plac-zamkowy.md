@@ -54,6 +54,9 @@ Frakcja: ulica.
 - Co się dzieje: rano rozkładają się koce pod kandelabrami, a Daigo biega za kurą przy pawilonie metra; w dzień targ i parking żyją razem, turyści wchodzą schodami na wzgórze; wieczorem stoiska się zwijają i zostaje parking, łuk podcieni i droga na dziedziniec Zamku.
 - Ślad obecności: pudełko po bateriach na bruku przy schodach, porzucone kable i obudowy przy kocach, znicze pod tablicą Widzącego z Lublina.
 
+## Zadanie poboczne „Wierni hologramu” (29.11)
+Kurosawa z Kagami (`kurosawa-zamkowa`, `packages/sim/src/content/faithful-hologram.ts`) czeka na wiadukcie Zamkowej ok. 20 m za Bramą Grodzką, na bruku obok podestu schodów w56965515 (738,0; 165,0), twarzą do Zamku: od nakazu Hideo do końca zadania, gdy nie stoi w przejściu aktu II ani na dziedzińcu Zamku. Karta zadania: `plac-po-farze.md`.
+
 ## Dług sceny
 Zrobione 23.11 (`packages/sim/src/content/plac-zamkowy-detail.ts`, `tools/blender/rooms/plac_zamkowy.py`, test `packages/sim/test/plac-zamkowy-scene.test.ts`): przed każdym straganem placu koc z elektroniką i wszczepami, girlanda ciepłych żarówek między przednimi słupkami (rysunek), skupiska; zielona oprawa nad otworem pawilonu metra (rysunek). Zostaje:
 - Zrobione 23.11: światło w girlandzie każdego z 6 straganów placu (ciepłe, zasięg 5 m) i zielone przy lampie pawilonu metra A (6 m), w oprawach z modeli `rd-pz-stall` i `rd-pz-metro-lamp` (`PLAC_ZAMKOWY_LAMPS` w `packages/sim/src/content/district-targ.ts`, `SceneLamps` w `packages/engine/src/renderer/mapcity/scene-lamps.ts`; włączone do 60 m od środka placu).
