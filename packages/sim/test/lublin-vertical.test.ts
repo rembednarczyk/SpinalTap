@@ -14,6 +14,16 @@ describe("vertical Lublin 2077 (ADR-0051)", () => {
     expect(new Set(varied).size).toBeGreaterThan(4);
   });
 
+  it("raises no superstructure on a listed house outside the Old Town's districts (G-066, heritage-overbuilt 0)", () => {
+    const karczma = all.find(({ b }) => b.id === "w294483985");
+    expect(karczma?.b.heritage, "the Budzyń inn is listed").toBe(true);
+    expect(verticalOf(karczma!.b, karczma!.district)?.rise ?? 0).toBe(0);
+    const listed = all.filter(({ b }) => b.heritage);
+    expect(listed.length).toBeGreaterThan(30);
+    const overbuilt = listed.filter(({ district, b }) => district !== "kanal" && district !== "targ" && (verticalOf(b, district)?.rise ?? 0) > 0).map(({ b }) => b.id);
+    expect(overbuilt).toEqual([]);
+  });
+
   it("leaves the landmarks as they are", () => {
     const named = ["Brama Krakowska", "Trybunał Koronny", "Wieża Trynitarska", "Zamek w Lublinie", "Brama Grodzka", "Teatr Stary"];
     for (const name of named) {
