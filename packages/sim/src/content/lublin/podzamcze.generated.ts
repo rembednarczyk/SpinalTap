@@ -1215,6 +1215,9 @@ export const PODZAMCZE_CHUNKS: readonly LublinChunkData[] = [
     canopies: [
       {"id":"w828763988","x":858.9,"z":226.5,"y":-7.1,"outline":[1.7,-2.1,2.1,1.7,-1.6,2.1,-2,-1.7],"parts":[[-2,-1.7,1.7,-2.1,2.1,1.7,-1.6,2.1]],"soffit":2.6,"height":2.9,"plinth":0.2,"look":3058258365,"name":"Studnia","posts":[1.4,-1.7,1.7,1.4,-1.3,1.7,-1.6,-1.4]},
     ],
+    squares: [
+      {"name":"Dziedziniec Zamkowy","x":895,"z":231.3},
+    ],
   },
   {
     id: "podzamcze-2-0",
