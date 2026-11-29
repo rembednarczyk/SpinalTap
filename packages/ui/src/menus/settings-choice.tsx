@@ -1,6 +1,6 @@
 import type { MessageKey } from "../i18n/en";
 import { useT } from "../i18n/use-t";
-import type { SettingsVm } from "../store/ui-store";
+import type { AimMode, SettingsVm } from "../store/ui-store";
 
 /** A setting on a range, with its value as text beside it. */
 export const Slider = ({
@@ -42,6 +42,12 @@ export const percent = (v: number) => `${Math.round(v * 100)}%`;
 
 /** A choice's values with the catalog keys of their names (ADR-0056). */
 export type Options<T extends string> = readonly (readonly [T, MessageKey])[];
+
+/** Hold or toggle, for the aim, crouch and sprint buttons. */
+export const BUTTON_MODES: Options<AimMode> = [
+  ["hold", "settings.mode.hold"],
+  ["toggle", "settings.mode.toggle"],
+];
 
 /** A row of radio buttons; `disabled` greys them out for a setting the current quality lacks. */
 export const Choice = <T extends string>({

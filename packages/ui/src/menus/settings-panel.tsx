@@ -3,23 +3,19 @@ import { LOCALES, type Locale } from "@seki/core";
 import { type Translate, isMessageKey } from "../i18n/t";
 import { useT } from "../i18n/use-t";
 import { type ColorblindMode, type DamageNumbersMode, HUD_SCALE_RANGE, SUBTITLE_SCALE_RANGE } from "../store/hud-vm";
-import { type AimAssistMode, type AimMode, type DrivingAssistMode, type CameraShoulder, type ControlBindingVm, type GraphicsQuality, PAD_DEADZONE_SETTING_RANGE, PAD_SENSITIVITY_RANGE, type PadCurveMode, type SettingsVm, type TouchFireMode } from "../store/ui-store";
+import { type AimAssistMode, type DrivingAssistMode, type CameraShoulder, type ControlBindingVm, type GraphicsQuality, PAD_DEADZONE_SETTING_RANGE, PAD_SENSITIVITY_RANGE, type PadCurveMode, type SettingsVm, type TouchFireMode } from "../store/ui-store";
 import { TOKENS } from "../hud/tokens";
 import { useSettingsIntents, useUi } from "../use-ui";
 import { RESERVED_KEYS, keyLabel } from "./key-label";
 import { useFieldOfView } from "./use-field-of-view";
 import { GraphicsEffectSwitches } from "./graphics-effects";
-import { Choice, type Options, Slider, Toggle, percent } from "./settings-choice";
+import { BUTTON_MODES, Choice, type Options, Slider, Toggle, percent } from "./settings-choice";
+import { StanceControls } from "./stance-controls";
 
 const QUALITY: Options<GraphicsQuality> = [
   ["high", "settings.quality.high"],
   ["medium", "settings.quality.medium"],
   ["low", "settings.quality.low"],
-];
-
-const AIM_MODES: Options<AimMode> = [
-  ["hold", "settings.mode.hold"],
-  ["toggle", "settings.mode.toggle"],
 ];
 
 const TOUCH_FIRE: Options<TouchFireMode> = [
@@ -158,9 +154,8 @@ const MouseAndCamera = ({ settings, set }: SectionProps) => {
       <Slider id="adsSensitivity" label={t("settings.adsSensitivity")} value={settings.adsSensitivity} min={0.3} max={2} step={0.05} format={format} onChange={(v) => set({ adsSensitivity: v })} />
       <Toggle label="settings.invertY" on={settings.invertY} onChange={(invertY) => set({ invertY })} />
       <FieldOfViewSlider />
-      <Choice label="settings.aimMode" value={settings.aimMode} options={AIM_MODES} onChange={(aimMode) => set({ aimMode })} />
-      <Choice label="settings.crouchMode" value={settings.crouchMode} options={AIM_MODES} onChange={(crouchMode) => set({ crouchMode })} />
-      <Choice label="settings.sprintMode" value={settings.sprintMode} options={AIM_MODES} onChange={(sprintMode) => set({ sprintMode })} />
+      <Choice label="settings.aimMode" value={settings.aimMode} options={BUTTON_MODES} onChange={(aimMode) => set({ aimMode })} />
+      <StanceControls />
       <Choice label="settings.shoulder" value={settings.shoulder} options={SHOULDERS} onChange={(shoulder) => set({ shoulder })} />
     </>
   );
@@ -176,7 +171,7 @@ const TouchAndGamepad = ({ settings, set }: SectionProps) => {
     <>
       <Slider id="touchSensitivity" label={t("settings.touchSensitivity")} value={settings.touchSensitivity} min={0.2} max={3} step={0.1} format={times(settings.locale)} onChange={(v) => set({ touchSensitivity: v })} />
       <Choice label="settings.touchFire" value={settings.touchFire} options={TOUCH_FIRE} onChange={(touchFire) => set(touchFire === "separate" ? { touchFire, aimMode: "toggle" } : { touchFire })} />
-      <Choice label="settings.aimMode" value={settings.aimMode} options={AIM_MODES} onChange={(aimMode) => set({ aimMode })} />
+      <Choice label="settings.aimMode" value={settings.aimMode} options={BUTTON_MODES} onChange={(aimMode) => set({ aimMode })} />
       <Choice label="settings.aimAssist" value={settings.aimAssist} options={AIM_ASSIST} onChange={(aimAssist) => set({ aimAssist })} />
       <Gamepad settings={settings} set={set} />
     </>
