@@ -29,6 +29,9 @@ import type { SimContext, System } from "../world/context";
 import { crouchOf } from "../world/hitboxes";
 import { chestOf, clearSight, hitscan, type HitscanResult, shotOrigin } from "../world/hitscan";
 import { LEVEL_GAP } from "../world/nav";
+import { groundOf } from "../world/ground";
+import { solidIndexOf } from "../world/solid-index";
+import { groundAt } from "./movement-system";
 import { consumeRound, loadedOf, readyToFire } from "../world/player-weapon";
 import { playerStatsOf } from "./player-control-system";
 import { disturb, isEngaged, noteViolence, offend, playerEngaged } from "../world/street";
@@ -232,17 +235,27 @@ const warnPlayer = (ctx: SimContext, shot: ShotRequest, hurtPlayer: boolean, imp
   }
 };
 
-/** Feet within this of the terrain stand on the ground (m): the paving's lift and a kerb's step. */
-const ON_GROUND = 0.5;
-/** In the air, feet as high as a jump's over the terrain still came off the ground (m; a jump lifts them some 1.2 m). */
-const OFF_GROUND_JUMP = 1.4;
+/** Feet within this of the floor under them stand on it (m); in the air, as high as a jump lifts them (some 1.2 m). */
+const ON_FLOOR = 0.5;
+const OFF_FLOOR_JUMP = 1.4;
+/** A floor within this of the terrain is the ground (m): the paving's lift and a kerb's step, not a slab or a deck. */
+const FLOOR_IS_TERRAIN = 0.3;
 
-/** Does a body at `p` stand on the ground, or jump off it, not on a floor, a deck or in a cellar (no terrain there: no)? */
+/**
+ * Does a body at `p` stand on the ground, or jump off it: the floor under it (`groundAt`, the
+ * movement's own: the terrain, a deck or the top of a solid within a step) is the terrain, not a
+ * slab, a deck or a cellar's floor, and its feet are on it or a jump over it. By the floor, not by
+ * the feet over the terrain: under the shelter's hatch the chunk's terrain lies a metre under the
+ * shelter's floor, so a jump there read as the street's ground (G-1024's fourth review).
+ */
 const onGround = (ctx: SimContext, p: Vec3, airborne = false): boolean => {
   const grid = ctx.streamer.ground.gridAt(p.x, p.z);
   if (grid === null) return false;
-  const over = p.y - terrainHeightAt(grid, p.x, p.z);
-  return airborne ? over > -ON_GROUND && over < OFF_GROUND_JUMP : Math.abs(over) < ON_GROUND;
+  const solids = solidIndexOf(ctx.world).collidersNear(p.x - 0.5, p.z - 0.5, p.x + 0.5, p.z + 0.5);
+  const floor = groundAt(solids, groundOf(ctx.world), p.x, p.z, p.y);
+  if (Math.abs(floor - terrainHeightAt(grid, p.x, p.z)) >= FLOOR_IS_TERRAIN) return false;
+  const over = p.y - floor;
+  return over > -ON_FLOOR && over < (airborne ? OFF_FLOOR_JUMP : ON_FLOOR);
 };
 
 /**

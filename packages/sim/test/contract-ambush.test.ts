@@ -164,6 +164,22 @@ describe("the ambush and a shot near it, by the storey (G-1024)", () => {
     expect(stays!.ai!.alerted).toBe(false);
   });
 
+  it("a shot in a jump by the shelter's hatch does not wake the cutting's crew over it (G-1024's fourth review)", () => {
+    const { sim, inCutting } = scene();
+    // Under the hatch's flight the terrain of the chunk lies a metre under the shelter's floor.
+    teleportPlayer(sim, { x: 435.5, y: SHELTER.floor, z: 95.9 });
+    sim.step();
+    const uid = sim.player()!.combatant!.uid!;
+    patchDomain(sim, (d) => ({ ...d, inventory: updateItem(d.inventory, uid, (i) => ({ ...i, loaded: 1 })) }));
+    sim.step(input({ jump: true }));
+    for (let i = 0; i < 40 && sim.player()!.position.y - SHELTER.floor < 0.15; i++) sim.step();
+    expect(sim.player()!.fall).toBeDefined();
+    sim.player()!.pitch = -0.6;
+    sim.step(input({ fire: true }));
+    expect(findItem(sim.domain.inventory, uid)?.loaded).toBe(0);
+    for (const e of inCutting) expect(e!.ai!.alerted, e!.key).toBe(false);
+  });
+
   // Alchemia's floors stand over a terrain that steps by 3-6 m under them (G-1024's second review):
   // the height over the terrain does not tell their storeys, the feet's height does.
   it("in Alchemia it does not carry up a storey through the slab: from P1's gallery to L2 of the front, no open line", () => {
