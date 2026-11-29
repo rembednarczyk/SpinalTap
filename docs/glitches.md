@@ -2292,7 +2292,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (world/vehicle/world-car.ts, suspension.ts; źródło content/alchemia/parking.ts)
 - Test przyjęcia: test w packages/sim/test: auto gracza z (414; −14) z gazem 0,5 zjeżdża rampą i staje na podłodze P-1 (y ≈ −6,4); dziś y < −20 po 5 s; na całej rampie y auta w zakresie p1DriveFloor ± 0,6 m
 
-### G-1017 Skaner trzymany ponad ok. 10 s: auta zwalniają do 0,78 zamiast 0,6
+### G-1018 Skaner trzymany ponad ok. 10 s: auta zwalniają do 0,78 zamiast 0,6
 - Ważność: S4 · Zasięg: ruch uliczny przy długim skanowaniu (SCAN_TIME_SCALE 0,6, ADR-0029); Kairos nie dotyczy (okno najwyżej 3,92 s opóźnienia, poniżej BEHIND_MAX 4 s)
 - Opis: Znalezisko weryfikatora #1165: po osiągnięciu BEHIND_MAX (traffic-system.ts:437) auta odstają od rozkładu jak w korku, a GAIN popycha je do HURRY (:588), więc w spowolnionym czasie jadą 0,6 × 1,3 = 0,78. Sonda, kolejne okna po 4 s skanowania: 0,599, 0,600, 0,650, 0,782, 0,780. Niezgodne z ADR-0029 („zwalnia świat do 0,6”); dopisek w ADR-0050 tego nie opisuje. Propozycja: w spowolnieniu nie doganiać rozkładu (want najwyżej tt.v) albo opisać w ADR.
 - Status: zgłoszone (29.11, weryfikator #1165)
