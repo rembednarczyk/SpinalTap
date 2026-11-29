@@ -2327,6 +2327,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (world/drive-surface.ts, vehicle/suspension.ts)
 - Test przyjęcia: auto gracza jedzie Podwalem pod wiaduktem Zamkowej i bulwarem pod Mełgiewską po jezdni (y w ±0,3 m od drogi), bez catchFallen
 
+### G-1023 Meble ulicy stoją pod nawierzchnią o SURFACE_LIFT, a prop-sunk mierzy bez podniesienia
+- Ważność: S4 · Zasięg: meble na bruku i chodnikach w całym mieście
+- Opis: Sonda naprawiacza G-1019 (29.11): mebel stoi na groundY, a nawierzchnię rysuje się na groundY + SURFACE_LIFT (bruk 8 cm, chodnik 16 cm), np. stojak (15; 119,3) 0,16 m pod chodnikiem. Kontrola prop-sunk porównuje z groundY bez podniesienia, więc tego nie widzi; G-258 mógł zostać zamknięty za wcześnie.
+- Status: zgłoszone (29.11, naprawiacz G-1019)
+- Pakiet właściciela: packages/sim (street-props.ts) albo packages/engine; kontrola tools/glitch-scan/test/prop-sunk.ts
+- Test przyjęcia: prop-sunk liczy zagłębienie względem wysokości rysowanej nawierzchni (groundY + lift); stojak (15; 119,3) stoi na chodniku ±0,02 m
+
+### G-1024 Alarm gangu budzi strażników po odległości poziomej, przez piętra i ściany
+- Ważność: S3 · Zasięg: wszystkie miejsca zleceń z ekipą na kilku poziomach (np. skrytka Hebi: schron i przekop P-2)
+- Opis: Znalezisko weryfikatora #1171 (29.11): alertNearbyGangers budzi gangerów w promieniu liczonym w poziomie, bez względu na piętro i ściany, więc zasadzka w przekopie P-2 (3 m nad schronem) budzi się od strzałów w schronie. Psuje regułę 4 ADR-0110 (droga cicha) i ominięcie zasadzki (reguła 3).
+- Status: zgłoszone (29.11, weryfikator #1171)
+- Pakiet właściciela: packages/sim (systems/ai, alarm gangu)
+- Test przyjęcia: strzał w schronie skrytki Hebi nie budzi zasadzki w przekopie P-2; strzał w tym samym pomieszczeniu budzi jak dziś
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
