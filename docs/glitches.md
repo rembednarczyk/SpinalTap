@@ -1387,14 +1387,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: pas x 199…229, z 83…104 przy murach oporowych w1365971524/25/27/31: po G-613 `unloop` zjada pętlę z 180 do 69 próbek, reszta leży na ścianach i budynku, alejka bez przechodniów; rozwiązanie razem z G-650 (jedna linia zamiast zapadniętej pętli)
 - Pakiet właściciela: packages/sim (tłum)
 
-### G-659 30 samoprzecinających się obrysów nawierzchni bez kontroli w skanie
-- Status: częściowo naprawione: ground-ring-self-cross 30 → 1 (#509, #559); zostaje stare-miasto-1-0 742,-97; wcześniej: kontrola w main (#453, baza 30); wcześniej: kontrola w main (#453, `ground-ring-self-cross` baza 30); naprawa w etapach 2–3 ADR-0078
-- Klucze skanu: ground-ring-self-cross stare-miasto-1-0 742,-97
-- Ważność: S4 · Zasięg: place przycięte na krawędzi kawałka mapy przy (20; −20), pętle zamkniętych ścieżek w Podzamczu i Nabrzeżu; skan nie liczy tego rodzaju; poprawka: kontrola w `tools/glitch-scan` z bazą z przebiegu (i wpis w `docs/mapa-pokrycie.json`), potem naprawy; propozycja kuratora (przegląd #433): `ground-ring-self-cross`, baza 30 (Krakowskie 15, w tym 6 placów przy (20; −20), Nabrzeże 5, Podzamcze 5, Stare Miasto 5); podzamcze-2-1 (12.11): `ground-ring-self-cross` 3 kwadraty (4 trafienia), pętle ścieżek (footway) w (961; 538) 37 punktów, (1057; 504) 34, (1046; 424) 42 i (1045; 424) 46; ta sama klasa.; nabrzeze-0-0 (12.11): `ground-ring-self-cross` 2 pętle ścieżek (footway): (2483; 137) 20 punktów i (2488; 144) 17 punktów.; nabrzeze-0-1 (12.11): `ground-ring-self-cross` pętla ścieżki (footway) (2427; 451), 42 punkty.; nabrzeze-1-0 (12.11): `ground-ring-self-cross` droga (road) nabrzeze-1-0, 10 punktów (2599; 263).
-- Pakiet właściciela: tools/glitch-scan, tools/osm-import
-- 13.11 gałąź G-744 (ADR-0078 etap 2): ground-ring-self-cross 30 -> 8, wnętrza 16 pętli ścieżek kładzione w całości (pathLoops); kurator: Podzamcze (1046,424) plac na kostce ortofoto, Nabrzeże w154012559/60 trawa na ściółce pod koronami (2025-04) zgodne.
-- Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
-
 ### G-661 Goły plac na północ od VIVO
 - Status: zgłoszone (12.11, kurator przeglądu G-647; T-260)
 - Ważność: S4 · Zasięg: Podzamcze, x 1101–1120, z 239,7–252, ok. 55 m² gołe od G-647 (wcześniej przykryte trawnikiem r11978659); ortofoto: jasna nawierzchnia placu; poprawka: kostka lub płyty do krawędzi garażu albo reguła gołej ziemi z ortofoto (ADR-0077 krok 1.1)
@@ -1454,6 +1446,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: `gate-mouth-off-axis` = 1 (od 24.11, K4): (463; −94) −1,80 m od środka frontu 7,47 m; wcześniej także Trynitarska (587; −140) −0,81 m z 5,90 m i (588; −154) −4,44 m z 15,84 m; G-136 (Brama Grodzka) zapowiadał pomiar Krakowskiej; najpierw pomiar z OSM i ortofoto
 - Pakiet właściciela: packages/sim (`GATE_PASSAGES`), tools/glitch-scan
 - Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
+- 29.11: wcześniejszy dopisek „klucze zniknęły” wynikał z błędu g-sieve (#1149); 463,-94 jest nadal w bazie gate-mouth-off-axis.
 
 ### G-687 `startOf` wybiera komórkę za cienkim płotem
 - Status: zgłoszone (12.11, naprawiacz G-643; także na main)
@@ -1616,6 +1609,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 13.11 G-771: pokrycie SM bez pustych nalotów dodało 92 próbki kerb-gap-bare (szczeliny 0,07-0,2 m przy z -178, x 500..540) i klucze 470,70; 610,-220 Podwale; przyjęte accept
 - 14.11 G-771: kerb-strip-bare SM-1-0 610,-220 (Podwale w40052391 610,-213, 3,1 m gołego asfaltu do nowego trawnika) i kerb-gap-bare SM-0-0 530,-180 (szczelina 0,15 m) przyjęte accept
 - 20.11 (przesiew): klucz kerb-gap-bare stare-miasto-1-0 610,-220 zniknął z bazy (#597 albo wcześniej); zostają 4 z 5.
+- 29.11 (g-sieve po #1149): z bazy kerb-gap-bare zniknęły stare-miasto-1-0 610,-220 i stare-miasto-0-0 530,-180; zostają 3 z 5.
 
 ### G-729 Szyld Neon Koi wchodzi na szyld BANK POWSZEDNI
 - Status: odłożone za priorytet mapowania i refaktoru (decyzja użytkownika 12.11: „póki co trzymaj obecne priorytety”); zgłoszone (12.11, zgłoszenie użytkownika; przyczyna do potwierdzenia)
@@ -1922,6 +1916,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 20.11 (przesiew): kerb-gap-bare krakowskie-0-1 -130,40 i nabrzeze-0-1 2360,430 zniknęły z bazy (#597); zostają 3 z 5.
 - Kurator E4 27.11: na grafie E4 klucze 2650,110 i 920,470 znikają, w tych samych narożnikach kerb-jag 2660,100 i 910–930,460–480, kerb-gap-bare 910,460; nie zamykać.
 - Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
+- 29.11 (g-sieve po #1149): z bazy kerb-gap-bare zniknęły 4 z 5 miejsc (krakowskie-1-1 220,150; nabrzeze-1-0 2650,110; nabrzeze-0-1 2360,430; podzamcze-2-1 920,470); zostaje 1.
 
 ### G-847 Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
 - Ważność: S4 · Zasięg: biegi z mapy, najwięcej strome i ściśnięte (Plac Zamkowy)
@@ -2190,6 +2185,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: deck-abutment-step bez kluczy w nabrzeze-0-0 i nabrzeze-0-1
 - Klucze skanu: deck-abutment-step nabrzeze-0-0 2444,242; deck-abutment-step nabrzeze-0-1 2415,311; deck-abutment-step nabrzeze-0-1 2418,329; deck-abutment-step nabrzeze-0-1 2441,429
 - Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
+- 29.11 (g-sieve po #1149): zniknęło tylko nabrzeze-0-0 2444,242; trzy miejsca w nabrzeze-0-1 są nadal w bazie na siatce 10 m (2410,310, 2410,320, 2440,420). Wcześniejszy dopisek „wszystkie zniknęły” wynikał z błędu g-sieve (porównanie bez siatki).
 
 ### G-992 Przystanek przy Lubartowskiej (702; 692) na kawałku jezdni wypełnienia zamiast na chodniku
 - Ważność: S4 · Zasięg: podzamcze-0-2 (701,9; 691,9)
