@@ -15,6 +15,7 @@ import { bridgeFills, onCarriagewayDecks } from "./bridge-fill.ts";
 import { type EdgeCut, edgeOutlines, partsWithin } from "./building-edge.ts";
 import { makeBuilding } from "./buildings.ts";
 import { withCanopies } from "./canopies.ts";
+import { chunkSquares, namedSquares } from "./squares.ts";
 import { COVER } from "../../orto/src/classify.ts";
 import { withBuiltSites } from "./built-sites.ts";
 import { type Cover, coverAt, coverFor } from "../../orto/src/cover.ts";
@@ -26,7 +27,7 @@ import { ORTHO_OFFSETS, type Offsets, orthoOffsetAt, orthoPieces, orthoSides } f
 import { withBdot } from "./streets/bdot-ways.ts";
 import { ALL_CHUNKS, type ChunkSpec, DISTRICTS } from "./config.ts";
 import { type HeightSource } from "./dtm.ts";
-import { type Area, type Line, extractFeatures } from "./features.ts";
+import { type Area, type Line, extractFeatures, relationInners } from "./features.ts";
 import { CROWD_DISTRICTS, partitionGround, walkAreas } from "./ground-partition.ts";
 import { cutsAtKerb, deptakCuts, deptakLanes, squareDeptakEnds } from "./deptak-ends.ts";
 import { type Band, areaBand, chunkGround, crossingBand, crossingWay, cutSidewalk, fitToKerb, groundJoints, isCarriageway, lineBands, markedCrossing, openPavings } from "./ground.ts";
@@ -45,7 +46,7 @@ import { type StreetHalves, streetHalves } from "./street-half.ts";
 import { type LaidWay, type StreetWidths, carriagewaySource, streetWidths } from "./street-section.ts";
 import { allPois, chunkFlights, chunkFootWays, chunkPois, chunkServiceWays, chunkStepRuns, chunkStreets } from "./labels.ts";
 import { type PassageOut, buildingPassages, streetLevelTunnels } from "./passages.ts";
-import { type BuildingOut, type ChunkOut, type GroundOut, type SteepWayOut } from "./model.ts";
+import { type BuildingOut, type ChunkOut, type GroundOut, type SquareOut, type SteepWayOut } from "./model.ts";
 import { type OsmData } from "./osm.ts";
 import { sidewalkIndex } from "./sidewalk-index.ts";
 import { lod1Index, ruinTops, withLod1Height } from "./lod1-heights.ts";
@@ -482,9 +483,15 @@ const generateMap = (
   const fill = covers && coverFiller(covers, placed.map((b) => ("edge" in b ? b.edge.ring : b.ring)), townPlaces(data, areas, pathLoops(lines), frontages(lines)));
   // On the ways as laid: a stretch on a deck over a tunnel is no bank (G-088).
   const steep = steepWays(laidLines.map((l) => l.piece), gridsHeight(terrains));
-  const results = chunks.map((c, i) => withCanopies(generateChunk(c, src, terrains[i]!, placed, bands, lines, pois, markings, passages, parts, alone, towered, venues, kerb, barriers, heights, streets, steep, fill), areas, c.rect, src, terrains[i]!, LUBLIN_ANCHOR.altitude));
+  // The named squares once for the map (G-084): a chunk takes those whose names stand in it.
+  // Its name off the buildings standing in it (the Rynek's Trybunał); a fenced hole is still the square's (Plac Ofiar Getta).
+  const squares = namedSquares(areas, (a) => (a.holes > 0 && a.id.startsWith("r") ? relationInners(data, a.osmId, (w) => w.tags?.building !== undefined) : []));
+  const results = chunks.map((c, i) => withSquares(withCanopies(generateChunk(c, src, terrains[i]!, placed, bands, lines, pois, markings, passages, parts, alone, towered, venues, kerb, barriers, heights, streets, steep, fill), areas, c.rect, src, terrains[i]!, LUBLIN_ANCHOR.altitude), chunkSquares(squares, c.rect)));
   return { chunks: results.map((r) => r.chunk), stats: results.map((r) => r.stats), venues: venueStatsOf(mapped, results.reduce((n, r) => n + r.stats.venues, 0)), widths };
 };
+
+/** A chunk with the named squares standing in it, when it has any. */
+const withSquares = <R extends { readonly chunk: ChunkOut }>(r: R, squares: readonly SquareOut[]): R => (squares.length > 0 ? { ...r, chunk: { ...r.chunk, squares } } : r);
 
 /** The tally of the venues the map has in the built chunks (`mapped`), `signed` of them hung on a building. */
 const venueStatsOf = (mapped: readonly WorldVenue[], signed: number): VenueStats => {

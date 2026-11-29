@@ -280,6 +280,8 @@ export interface LublinChunkData {
    * step 3), the crowd's loops drawn round them, when it has any: `ground` has them cut by what lies on them.
    */
   readonly walkAreas?: readonly { readonly surface: "square" | "footway"; readonly outline: FlatPoints }[];
+  /** The named squares whose names stand in it (G-084: OSM draws a square as an area, so no street's label names it), when it has any. */
+  readonly squares?: readonly { readonly name: string; readonly x: number; readonly z: number; readonly alt?: string }[];
 }
 
 /**

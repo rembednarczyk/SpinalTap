@@ -79,6 +79,21 @@ const LANDMARK_USES: ReadonlySet<string> = new Set(["historic", "civic", "church
 const landmarkLabels = (chunks: readonly LublinChunkData[]): MapLabelVm[] =>
   chunks.flatMap((c) => c.buildings.filter((b) => b.name && LANDMARK_USES.has(b.use)).map((b) => ({ kind: "landmark" as const, text: b.name ?? "", x: b.x, z: b.z, angle: 0 })));
 
+/** How near a street's label of the same name makes a square's own label a repeat (m): Plac Łokietka's frontage is a street of that name. */
+const SQUARE_GAP = 150;
+
+/**
+ * The named squares (G-084): OSM draws a square as an area, so no street's label names it; its name
+ * over the point inside it the import gives, as a landmark's, unless a street of its name or of its
+ * `alt_name` is labelled by it already (Plac Litewski, the Rynek).
+ */
+export const squareLabels = (chunks: readonly LublinChunkData[], streets: readonly MapLabelVm[]): MapLabelVm[] =>
+  chunks.flatMap((c) =>
+    (c.squares ?? [])
+      .filter((s) => !streets.some((l) => (l.text === s.name || l.text === s.alt) && Math.hypot(l.x - s.x, l.z - s.z) < SQUARE_GAP))
+      .map((s) => ({ kind: "landmark" as const, text: s.name, x: s.x, z: s.z, angle: 0 })),
+  );
+
 /** The venues of the map's buildings that stand (ADR-0064 stage 4) with their 2077 names, kinds and neon (ADR-0100). */
 export const venueLabels = (chunks: readonly LublinChunkData[]): MapLabelVm[] =>
   chunks.flatMap((c) =>
@@ -128,11 +143,13 @@ export const buildCityMap = (chunks: readonly LublinChunkData[] = MAP_CHUNKS): M
   const game = buildDistrictMap([...WORLD_CHUNKS.flatMap((c) => c.props), ...sidewalkProps()], (x, z) => ground(x, z).y);
   const plates = chunks.map(chunkRect);
   const places = districtPlaces(chunks);
+  const streets = streetLabels(chunks);
   const labels: MapLabelVm[] = [
     ...places.map((p) => ({ kind: "district" as const, text: p.name, x: p.x, z: p.z, angle: 0 })),
     ...landmarkLabels(chunks),
     ...WORLD_METRO.map((s) => ({ kind: "station" as const, text: `Ⓜ ${s.name}`, x: s.node.x, z: s.node.z, angle: 0 })),
-    ...streetLabels(chunks),
+    ...streets,
+    ...squareLabels(chunks, streets),
     ...venueLabels(chunks),
     ...interiorLabels(),
   ];
