@@ -41,6 +41,7 @@
 .citymap__label--street { fill: rgba(225, 245, 255, 0.85); letter-spacing: 0.04em; }
 .citymap__label--district { fill: var(--cyan); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; }
 .citymap__label--landmark { fill: var(--amber); font-style: italic; }
+.citymap__label--heritage { fill: var(--amber); font-style: italic; opacity: 0.75; }
 .citymap__label--station { fill: #39ffd0; font-weight: 700; }
 /* Venues and named interiors (ADR-0100): a dot in the venue's neon, the name beside it. */
 .minimap__label--venue, .citymap__label--venue { text-anchor: start; fill: rgba(225, 245, 255, 0.75); letter-spacing: 0.02em; }

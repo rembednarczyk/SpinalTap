@@ -120,6 +120,10 @@ const LANDMARK_USES: ReadonlySet<string> = new Set(["historic", "civic", "church
 const landmarkLabels = (chunks: readonly LublinChunkData[]): MapLabelVm[] =>
   chunks.flatMap((c) => c.buildings.filter((b) => b.name && LANDMARK_USES.has(b.use)).map((b) => ({ kind: "landmark" as const, text: b.name ?? "", x: b.x, z: b.z, angle: 0 })));
 
+/** The listed houses named in OSM (G-1013): a house's use, a register's `heritage`, its own name (Klasztor Kapucynów, Archiwum Państwowe). */
+const heritageLabels = (chunks: readonly LublinChunkData[]): MapLabelVm[] =>
+  chunks.flatMap((c) => c.buildings.filter((b) => b.name && b.heritage).map((b) => ({ kind: "heritage" as const, text: b.name ?? "", x: b.x, z: b.z, angle: 0 })));
+
 /** How near a street's label of the same name makes a square's own label a repeat (m): Plac Łokietka's frontage is a street of that name. */
 const SQUARE_GAP = 150;
 
@@ -188,6 +192,7 @@ export const buildCityMap = (chunks: readonly LublinChunkData[] = MAP_CHUNKS): M
   const labels: MapLabelVm[] = [
     ...places.map((p) => ({ kind: "district" as const, text: p.name, x: p.x, z: p.z, angle: 0 })),
     ...landmarkLabels(chunks),
+    ...heritageLabels(chunks),
     ...WORLD_METRO.map((s) => ({ kind: "station" as const, text: `Ⓜ ${s.name}`, x: s.node.x, z: s.node.z, angle: 0 })),
     ...streets,
     ...squareLabels(chunks, streets),
