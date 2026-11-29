@@ -15,7 +15,14 @@ export const METRO_SECONDS_PER_STOP = 2;
 export const metroStops = (from: MetroStationId, to: MetroStationId): number =>
   Math.abs(METRO_STATION_IDS.indexOf(from) - METRO_STATION_IDS.indexOf(to));
 
-export const metroFare = (from: MetroStationId, to: MetroStationId): number => METRO_BASE_FARE + METRO_FARE_PER_STOP * metroStops(from, to);
+/**
+ * The flag of a standing metro pass (ADR-0108, "Wierni hologramu": Hideo's thanks for the projector):
+ * with it every ride is free, the kiosk's other rules stand.
+ */
+export const METRO_PASS_FLAG = "metro_pass";
+
+/** The fare from `from` to `to`; nothing with a standing pass. */
+export const metroFare = (from: MetroStationId, to: MetroStationId, pass = false): number => (pass ? 0 : METRO_BASE_FARE + METRO_FARE_PER_STOP * metroStops(from, to));
 
 /** Real seconds of the ride (simulation seconds; the clock runs on as usual). */
 export const metroRideSeconds = (from: MetroStationId, to: MetroStationId): number => METRO_BASE_SECONDS + METRO_SECONDS_PER_STOP * metroStops(from, to);
@@ -47,6 +54,8 @@ export interface MetroTicketCheck {
   /** A contract is running (active or cleared, not yet paid). */
   readonly contract: boolean;
   readonly heat: number;
+  /** She holds a standing pass (`METRO_PASS_FLAG`): the ride costs nothing. */
+  readonly pass?: boolean;
 }
 
 /**
@@ -59,6 +68,6 @@ export const metroRefusal = (c: MetroTicketCheck): MetroRefusal | null => {
   if (c.from === null) return "not-at-kiosk";
   if (c.from === c.to) return "same-station";
   if (c.contract && c.heat > 0) return "watched";
-  if (c.eddies < metroFare(c.from, c.to)) return "funds";
+  if (c.eddies < metroFare(c.from, c.to, c.pass)) return "funds";
   return null;
 };

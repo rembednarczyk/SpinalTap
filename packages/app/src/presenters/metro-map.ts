@@ -86,7 +86,7 @@ export const metroNear = (id: MetroStationId, points: readonly NearPoint[] = NEA
     .map((p) => ({ ...p, distance: Math.round(p.distance / 10) * 10 }));
 };
 
-export const metroPreviewVm = (from: MetroStationId, to: MetroStationId): MetroPreviewVm => {
+export const metroPreviewVm = (from: MetroStationId, to: MetroStationId, pass = false): MetroPreviewVm => {
   const s = stationVm(to);
   return {
     id: to,
@@ -97,7 +97,7 @@ export const metroPreviewVm = (from: MetroStationId, to: MetroStationId): MetroP
     z: s.z,
     near: metroNear(to),
     route: metroRoute(from, to),
-    fare: metroFare(from, to),
+    fare: metroFare(from, to, pass),
     stops: metroStops(from, to),
     seconds: metroRideSeconds(from, to),
   };
@@ -106,8 +106,8 @@ export const metroPreviewVm = (from: MetroStationId, to: MetroStationId): MetroP
 /** Said at the kiosk while a contract is hot: the platform is watched (ADR-0032). */
 export const METRO_GUARDED = "metro.guarded" as const;
 
-/** The kiosk at `from`: every stop with its fare and time, and the chosen one's route and card. */
-export const metroMapVm = (from: MetroStationId, guarded: boolean, locale: Locale, selected: MetroStationId | null = null): MetroMapVm => {
+/** The kiosk at `from`: every stop with its fare (nothing with a standing pass) and time, and the chosen one's route and card. */
+export const metroMapVm = (from: MetroStationId, guarded: boolean, locale: Locale, selected: MetroStationId | null = null, pass = false): MetroMapVm => {
   const to = selected !== null && selected !== from ? selected : null;
   return {
     line: translate(locale, "metro.line"),
@@ -115,13 +115,13 @@ export const metroMapVm = (from: MetroStationId, guarded: boolean, locale: Local
     stops: METRO_STATION_IDS.map((id) => ({
       id,
       name: metroStation(id).name,
-      fare: id === from ? 0 : metroFare(from, id),
+      fare: id === from ? 0 : metroFare(from, id, pass),
       stops: metroStops(from, id),
       seconds: id === from ? 0 : metroRideSeconds(from, id),
       here: id === from,
     })),
     selected: to,
-    preview: to ? metroPreviewVm(from, to) : null,
+    preview: to ? metroPreviewVm(from, to, pass) : null,
     refusal: guarded ? translate(locale, METRO_GUARDED) : null,
   };
 };

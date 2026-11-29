@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { type AudioCue, type DomainEvents, type DomainState, EventBus, type GameCommand, createDomainState } from "@seki/core";
+import { type AudioCue, type DomainEvents, type DomainState, EventBus, type GameCommand, METRO_PASS_FLAG, createDomainState } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { CONTRACT_HOOKS, DASH_COOLDOWN, type Entity, type Simulation } from "@seki/sim";
 import { type UiState, createUiStore, patchUi } from "@seki/ui";
@@ -14,9 +14,9 @@ import { createKnotLines, createKnotPool, createKnotRenderer } from "../src/phon
 import { sanitizeSettings } from "../src/settings";
 import { Wave2Hud } from "../src/wave2-hud";
 
-const fakeSim = (eddies = 500) => {
+const fakeSim = (eddies = 500, flags: readonly string[] = []) => {
   const commands: GameCommand[] = [];
-  const domain = { ...createDomainState(), wallet: { eddies } };
+  const domain = { ...createDomainState(), wallet: { eddies }, flags };
   const sim = { domain, tick: 0, district: "kanal", enqueue: (c: GameCommand) => commands.push(c) } as unknown as Simulation;
   return { sim: () => sim, commands, raw: sim };
 };
@@ -69,13 +69,20 @@ describe("metro data", () => {
     // Polish as before; station names stay Polish in both.
     expect(metroMapVm("kanal", true, "pl")).toMatchObject({ line: "Linia Kanjō", refusal: "Ochrona pilnuje peronu. Zgub pościg, zanim wsiądziesz.", stops: map.stops });
   });
+
+  it("shows every fare as nothing with Hideo's standing pass, on the line and the chosen stop's card", () => {
+    const pass = metroMapVm("kanal", false, "en", "doki", true);
+    expect(pass.stops.map((s) => s.fare)).toEqual([0, 0, 0, 0]);
+    expect(pass.preview?.fare).toBe(0);
+    expect(metroMapVm("kanal", false, "en", "doki").preview?.fare).toBe(metroFare("kanal", "doki"));
+  });
 });
 
 describe("MetroController without a session", () => {
-  const setup = (opts: { eddies?: number; guarded?: boolean } = {}) => {
+  const setup = (opts: { eddies?: number; guarded?: boolean; flags?: readonly string[] } = {}) => {
     const bus = new EventBus<DomainEvents>();
     const ui = createUiStore({ screen: "playing", prompt: "Bilet" });
-    const { sim, commands } = fakeSim(opts.eddies);
+    const { sim, commands } = fakeSim(opts.eddies, opts.flags);
     const cues: AudioCue[] = [];
     const { focus, calls } = fakeFocus();
     const metro = new MetroController({ bus, sim, ui, audio: fakeAudio(cues), focus, canOpen: () => true, guarded: () => opts.guarded ?? false, rideLines: createKnotPool(lines, "metro_ride_", domain) });
@@ -122,6 +129,16 @@ describe("MetroController without a session", () => {
     expect(hot.commands).toEqual([]);
     hot.metro.closeMetro();
     expect(hot.commands).toEqual([{ type: "end-dialogue" }]);
+  });
+
+  it("sells the ride with an empty wallet to a holder of the standing pass, its fares shown as nothing", () => {
+    const { ui, metro, commands, cues } = setup({ eddies: 0, flags: [METRO_PASS_FLAG] });
+    metro.open("kanal");
+    metro.selectMetroStop("doki");
+    expect(ui.getState().metroMap?.preview?.fare).toBe(0);
+    metro.buyMetroTicket();
+    expect(commands).toEqual([{ type: "travel-metro", to: "doki" }, { type: "end-dialogue" }]);
+    expect(cues).not.toContain("denied");
   });
 
   it("says why the kiosk refused a ticket", () => {

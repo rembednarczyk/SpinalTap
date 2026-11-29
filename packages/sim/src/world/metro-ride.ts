@@ -1,4 +1,4 @@
-import { type GameCommand, type MetroStationId, debit, metroFare, metroRefusal, metroRideSeconds } from "@seki/core";
+import { type GameCommand, METRO_PASS_FLAG, type MetroStationId, debit, hasFlag, metroFare, metroRefusal, metroRideSeconds } from "@seki/core";
 import { type MetroStationDef, kioskAt, metroStation } from "../content/metro";
 import type { Entity } from "./components";
 import type { SimContext, System } from "./context";
@@ -38,6 +38,7 @@ export const travelMetro = (ctx: SimContext, cmd: Extract<GameCommand, { type: "
   const player = ctx.world.with("player").first;
   if (ctx.session.gameOver || (!player && !ctx.session.passenger)) return;
   const from = player ? kioskAt(player.position) : null;
+  const pass = hasFlag(domain.flags, METRO_PASS_FLAG);
   const refusal = metroRefusal({
     from: from?.id ?? null,
     to: cmd.to,
@@ -45,18 +46,20 @@ export const travelMetro = (ctx: SimContext, cmd: Extract<GameCommand, { type: "
     eddies: domain.wallet.eddies,
     contract: domain.contracts.active !== null,
     heat: domain.heat.level,
+    pass,
   });
   if (refusal || !from || !player) {
     ctx.bus.emit("MetroRefused", { reason: refusal ?? "not-at-kiosk", to: cmd.to });
     return;
   }
-  const fare = metroFare(from.id, cmd.to);
-  const paid = debit(domain.wallet, fare);
+  const fare = metroFare(from.id, cmd.to, pass);
+  // A pass rides for nothing: no charge, no change of the wallet.
+  const paid = fare > 0 ? debit(domain.wallet, fare) : { ok: true as const, wallet: domain.wallet };
   if (!paid.ok) return;
   const seconds = metroRideSeconds(from.id, cmd.to);
   const arriveTick = ctx.tick + Math.round(seconds / ctx.dt);
   ctx.state.domain = { ...domain, wallet: paid.wallet, metro: { ride: { from: from.id, to: cmd.to, arriveTick } } };
-  ctx.bus.emit("EddiesChanged", { balance: paid.wallet.eddies, delta: -fare });
+  if (fare > 0) ctx.bus.emit("EddiesChanged", { balance: paid.wallet.eddies, delta: -fare });
   ctx.session.dialogueActive = false;
   ctx.session.talkingTo = null;
   park(ctx, player, metroStation(cmd.to));

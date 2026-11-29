@@ -1,4 +1,4 @@
-import { type AudioPort, type DomainEvents, type EventBus, type MetroStationId, isMetroStationId } from "@seki/core";
+import { type AudioPort, type DomainEvents, type EventBus, METRO_PASS_FLAG, type MetroStationId, hasFlag, isMetroStationId } from "@seki/core";
 import { type MetroIntents, type MetroRideVm, type PhoneLineVm, type UiStore, patchUi, translate } from "@seki/ui";
 import { METRO_STATION_NAMES, metroFare, metroLine, metroMapVm, metroRefusalText } from "../metro";
 import type { KnotPool } from "../phone";
@@ -91,7 +91,7 @@ export class MetroController implements MetroIntents {
     const to = kiosk?.selected ?? null;
     if (!kiosk || to === null) return;
     const eddies = this.deps.sim().domain.wallet.eddies;
-    if (this.deps.guarded() || eddies < metroFare(kiosk.from, to)) {
+    if (this.deps.guarded() || eddies < metroFare(kiosk.from, to, this.pass())) {
       this.deps.audio.play("denied");
       return;
     }
@@ -126,8 +126,13 @@ export class MetroController implements MetroIntents {
     patchUi(this.deps.ui, { metroRide: null });
   }
 
+  /** She holds Hideo's standing pass (ADR-0108, Wierni hologramu): every fare is nothing. */
+  private pass(): boolean {
+    return hasFlag(this.deps.sim().domain.flags, METRO_PASS_FLAG);
+  }
+
   private mapVm(kiosk: Kiosk) {
-    return metroMapVm(kiosk.from, this.deps.guarded(), this.deps.ui.getState().settings.locale, kiosk.selected);
+    return metroMapVm(kiosk.from, this.deps.guarded(), this.deps.ui.getState().settings.locale, kiosk.selected, this.pass());
   }
 
   private leave(): void {
