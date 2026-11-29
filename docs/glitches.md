@@ -754,12 +754,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (`weapon-mount`)
 - Test przyjęcia: w TPP z modelem VRM ze spódnicą schowana broń nie wchodzi w siatkę spódnicy (zrzut przed/po)
 
-### G-356 `__seki.capture()` zwraca klatkę spóźnioną o jedną
-- Status: zgłoszone (5.11, weryfikator PR #297)
-- Ważność: S4 (narzędzia testowe) · Zasięg: zrzuty w e2e i w skryptach zrzutów pokazują stan sprzed ostatniego kroku · Koszt: mały
-- Pakiet właściciela: packages/app (debug API), e2e
-- Test przyjęcia: zrzut po `step` pokazuje stan po tym kroku
-
 ### G-360 Nawigacja AI przepuszcza krawędź pomostu ze stopniem 0,25–0,45 m, a ruch postaci na niej staje
 - Status: zgłoszone (5.11, naprawiacz G-349)
 - Ważność: S3 · Zasięg: rampa na wschodnim końcu Zamkowej psuła pościgi (`flight-chase`, `under-deck-ai`); pozostałe stopnie przyczółków z `deck-abutment-step` (wiadukt Zamkowej 9, kładka podzamcze-2-0 3) · Koszt: średni
