@@ -11,7 +11,8 @@ import { planAlchemiaSigns } from "../alchemia/front-signs";
 import { planDeptakSigns } from "../alchemia/deptak-signs";
 import { findSpans, planFarCanyon, planNearCanyon } from "./canyon-plan";
 import { planCanyonSigns } from "./canyon-signs";
-import { planFaraHolo } from "./fara-holo-signs";
+import { type FaraLook, planFaraHolo } from "./fara-holo-signs";
+import { planKagamiAd } from "./fara-kagami-ad";
 import { planFestoons, planNeonEdges } from "./festoon-signs";
 import { planBeacons } from "./beacon-signs";
 import { planGround } from "./cell-ground";
@@ -47,8 +48,8 @@ export interface CellBuilderDeps {
   readonly water: MapWaterMaterial;
   /** The building sites' board texts in the player's language (ADR-0087 stage 2), by catalog key. */
   readonly siteTexts: () => SiteTextMap;
-  /** Whether the fara's hologram is on (ADR-0108): off, its cell has no panes. */
-  readonly faraLit: () => boolean;
+  /** What stands over the fara's foundations (ADR-0108): the church's hologram while it is on, Kagami's ad once the scan is sold. */
+  readonly fara: () => FaraLook;
 }
 
 /**
@@ -97,7 +98,9 @@ export class CellBuilder {
     // And the neons of the deptak on Lubartowska on the tenement across from it (ADR-0074 C7).
     if (!signs.empty) planDeptakSigns(signs, cell.bounds);
     // And the hologram of the parish church over its foundations on Plac po Farze, whether the cell has signs or not.
-    if (this.deps.faraLit()) planFaraHolo(signs, cell.bounds);
+    const fara = this.deps.fara();
+    if (fara.lit) planFaraHolo(signs, cell.bounds);
+    else if (fara.kagami) planKagamiAd(signs, cell.bounds);
     // And the markets' festoons (Plac Zamkowy's from its lamp posts, the night markets' across their aisles) and their canopies' neon strips (24.11).
     planFestoons(signs, cell.bounds);
     planNeonEdges(signs, cell.bounds);
