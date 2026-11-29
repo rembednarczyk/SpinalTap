@@ -45,6 +45,7 @@ const chunkText = (c: ChunkOut): string =>
     ...(c.barriers ? [`    barriers: ${list(c.barriers)},`] : []),
     ...(c.walkAreas ? [`    walkAreas: ${list(c.walkAreas)},`] : []),
     ...(c.canopies ? [`    canopies: ${list(c.canopies)},`] : []),
+    ...(c.squares ? [`    squares: ${list(c.squares)},`] : []),
     "  },",
   ].join("\n");
 

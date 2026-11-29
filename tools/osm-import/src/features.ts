@@ -103,3 +103,18 @@ export const extractFeatures = (data: OsmData): { areas: Area[]; lines: Line[] }
   }
   return { areas, lines };
 };
+
+/** The inner rings of a multipolygon relation whose ways pass `keep` (e.g. the buildings standing in a square), in world metres. */
+export const relationInners = (data: OsmData, relId: number, keep: (way: OsmWay) => boolean = () => true): Pt[][] => {
+  const r = data.relations.get(relId);
+  if (!r) return [];
+  const inner = r.members
+    .filter((m) => m.type === "way" && m.role === "inner")
+    .map((m) => data.ways.get(m.ref))
+    .filter((w): w is OsmWay => !!w && keep(w))
+    .map((w) => w.nodes);
+  return assembleRings(inner).flatMap((ids) => {
+    const pts = ids.map((id) => data.nodes.get(id)).filter((n) => !!n).map((n) => geoToWorld(n.lat, n.lon));
+    return pts.length === ids.length ? [openRing(pts)] : [];
+  });
+};

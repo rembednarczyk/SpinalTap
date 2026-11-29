@@ -203,11 +203,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: kontrola `pedestrian-bare` 59 → ≤ 10
 
-### G-084 Place bez nazw na mapie miasta
-- Status: zgłoszone (audyt dróg) (T-048) · Ważność: S4 · Zasięg: 6 placów · Koszt: mały
-- Przyczyna: import zapisuje nazwy tylko z linii; `city-map.ts` podpisuje `streets` i budynki
-- Pakiet: tools/osm-import + packages/app (city-map) · Test przyjęcia: `square-name-missing` 6 → 0
-
 ### G-085 Ścieżki w remoncie (`highway=construction`) bez nawierzchni
 - Status: zgłoszone (audyt dróg) (T-050) · Ważność: S4 · Zasięg: 3 drogi, 316 m · Koszt: mały
 - Propozycja: korekta typu na `path` (poprzednia wersja OSM) z odsyłaczem T-050
@@ -2361,6 +2356,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: z oboma wpisami obrysy dalej niż 50 m od obu dróg bez zmian; landuse-bare-podzamcze zielony
 - Sonda 29.11 (orkiestrator): z wpisami T-381 i T-384 zmienia się m.in. trawa Nabrzeża ok. 1,5 km dalej, np. ring przy (2390; 380): zostaje wierzchołek (2389,8; 353,5), 0,056 m od prostej krawędzi, który bez wpisów usuwa simplifyRing (tolerancja 0,3, removeCollinear 0,02). Kanoniczny start pierścienia przed Douglas–Peuckerem (próba, niescalona) tego nie zmienia: ta sama różnica 36 linii w nabrzeze.generated.ts. Do sprawdzenia: czy ten ring z wpisami idzie przez simplifyRing (holed? powrót do oryginału przez selfIntersects?) i czy jego wejście (difference z sumą pasm ulic dzielnicy) ma z wpisami inne wierzchołki.
 - Druga sonda 29.11: log w simplifyRing dla pierścieni z wierzchołkiem przy (2389,8; 353,5) nie złapał żadnego wywołania ani na main, ani z wpisami. Ten pierścień nie przechodzi przez simplifyRing (np. droga holed albo inny etap), więc dodatkowy wierzchołek przychodzi z wejścia: operacji clippera na pasmach albo trawie dzielnicy. Następny krok: zrzut pasma trawy przed chunkGround w obu wariantach.
+
+### G-1011 Ulice łukowe bez nazwy na mapie miasta (Plac Wolności, Plac Po Farze)
+- Ważność: S4 · Zasięg: 7 ulic ≥ 60 m (Plac Wolności, Plac Po Farze, Ciasna, Lwowska, ronda Mohyły, Dmowskiego, Cybulskiego)
+- Opis: city-map.ts longestRun bierze tylko najdłuższy pojedynczy odcinek; łuk bez odcinka ≥ 24 m zostaje bez podpisu (T-387; przegląd kuratora G-084, 29.11). Proponowana kontrola skanu street-unlabelled: ulica z nazwą ≥ 60 m bez podpisu tej nazwy, baza 7.
+- Status: zgłoszone (29.11, kurator przy G-084)
+- Pakiet właściciela: packages/app (city-map)
+- Test przyjęcia: street-unlabelled 7 → 0
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
