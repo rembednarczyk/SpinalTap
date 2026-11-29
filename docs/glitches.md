@@ -825,6 +825,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (6.11, weryfikator #312)
 - Ważność: S4 · Zasięg: górny przycisk (−1,0; −1,8 od środka) dalej niż `BUTTON_REACH` 3 m z (0; 1,05) i (0,95; 1,0); trzeba podejść pół metra na południe. Przy okazji: `lift-bake.ts` kopiuje wymiar `BUTTON` z sim zamiast brać go z planu · Koszt: mały
 - Pakiet właściciela: packages/sim (`content/alchemia-lift.ts`), packages/engine (`renderer/alchemia/lift-bake.ts`)
+- 29.11 pomiar na main (środek gracza w kabinie ±0,62 m, BODY_RADIUS 0,38, BUTTON_REACH 3 m): górny poziom (10,7, strona n) cały w zasięgu, najdalej 2,83 m, więc zgłoszony przypadek naprawiony przy przebudowie bram (G-939). Zostaje P-2 (−9,2, strona e): z narożnika SW kabiny 3,11 m do przycisku (c.x+1,65; c.z+1,5), o 0,11 m za daleko; reszta poziomów 2,83–2,90 m. lift-bake.ts już nie istnieje (część „przy okazji” nieaktualna). Poprawka P-2: panel w kabinie (wzorzec: car operating panel) albo zasięg przycisku liczony od kabiny w treści windy zamiast stałej BUTTON_REACH w factory.ts; koszt raczej średni (mechanizm button dostaje własny zasięg).
 
 ### G-385 Strzelec 15 m niżej o dwa biegi schodów metra nigdy nie trafia (shinsekai A, doki A, seed 11)
 - Status: zgłoszone (6.11, naprawiacz G-368; także na main)
