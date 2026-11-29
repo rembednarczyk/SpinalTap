@@ -2,6 +2,26 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-386 Memo `playerStatsOf` nie ma w kluczu `inventory`, choć ubranie z `inventory.items` wpływa na wynik
+- Status: naprawione (29.11, #1143 scalony); wcześniej: w naprawie (29.11, gałąź fix/g386-memo-statystyk; test packages/sim/test/player-stats-inventory.test.ts); wcześniej: zgłoszone (6.11, weryfikator #317; sprzed etapu 3c)
+- Ważność: S4 · Zasięg: `packages/sim/src/systems/player-control-system.ts:74-81`, `wornGarments(domain.inventory, …)`; zmiana ubrania przy tym samym `equipment` może dać nieaktualne statystyki · Koszt: mały
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: zmiana zużycia albo sztuki odzieży w `inventory.items` zmienia wynik `playerStatsOf`
+
+### G-070 Drzewo i stragan pod wiaduktem Zamkowej wchodzą w pomost
+- Status: naprawione (29.11, #1142 scalony); wcześniej: w naprawie (29.11, gałąź fix/g070-korona-pod-pomostem; test tools/osm-import/test/tree-deck-crown.test.ts, kontrola skanu tree-crown-through-deck 1 → 0; stragan stoi dziś na pomoście: G-069); wcześniej: zgłoszone (z weryfikacji G-062)
+- Ważność: S4 (proponowana; widoczne z Podwala po G-062) · Zasięg: lokalny · Koszt: mały
+- Gdzie: drzewo pod wiaduktem Zamkowej (koroną przebija pomost), stragan (750.1, 177.7) przy 2,66 m prześwitu
+- Pakiet właściciela: tools/osm-import (props) / packages/engine
+- Test przyjęcia: żaden rekwizyt pod pomostem nie sięga wyżej niż spód pomostu
+
+### G-1013 Mapa nie podpisuje zabytków o zwykłym użyciu budynku
+- Ważność: S4 · Zasięg: budynki z heritage przy use residential: Klasztor Kapucynów r5420680, Archiwum Państwowe r5420359
+- Opis: landmarkLabels w packages/app/src/city-map.ts podpisuje tylko use historic, civic albo church. Po T-390 (#1139) oba zabytki rejestrowe mają nazwę w tablicy, ale use residential, więc mapa ich nie podpisuje. Propozycja: podpis także przy fladze heritage albo isLandmark.
+- Status: naprawione (29.11, #1141 scalony); wcześniej: w PR (29.11, gałąź fix/g1013-podpisy-zabytkow; test packages/app/test/city-map-heritage.test.ts); wcześniej: zgłoszone (29.11, z przeglądu kuratora T-390)
+- Pakiet właściciela: packages/app (city-map), tools/osm-import (flaga heritage w tablicy)
+- Test przyjęcia: test w packages/app/test: Klasztor Kapucynów i Archiwum Państwowe mają podpis landmark na mapie miasta
+
 ### G-073 Stare stragany pchlego targu na Placu Zamkowym wchodzą w drzewa i meble uliczne
 - Status: naprawione (29.11, #1138 scalony); wcześniej: w PR (29.11, gałąź fix/g073-stragany; test packages/sim/test/market-stall-room.test.ts: 3 → 0 straganów bliżej niż 0,9 m od drzewa, stojaka, automatu albo słupa; z 8 w zgłoszeniu 5 zniknęło wcześniej); wcześniej: zgłoszone (z weryfikacji G-064)
 - Ważność: S4 (proponowana) · Zasięg: 8 straganów · Koszt: mały

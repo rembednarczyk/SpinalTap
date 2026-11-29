@@ -141,13 +141,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Dowód: `settle`/`clearSpot` (`placement.ts:17`), teleport w `app/debug-api.ts` (l.145), `street-scenes`, `micro-events` i spawn tłumu biorą najwyższy pomost; rekwizyty ulicy też (artwork (745, 166.4), stragan (750.1, 177.7) na pomoście Zamkowej)
 - Pakiet właściciela: packages/sim (content, world)
 - Test przyjęcia: spawn w punkcie pod pomostem z prześwitem > 2 m stoi na terenie
-
-### G-070 Drzewo i stragan pod wiaduktem Zamkowej wchodzą w pomost
-- Status: w naprawie (29.11, gałąź fix/g070-korona-pod-pomostem; test tools/osm-import/test/tree-deck-crown.test.ts, kontrola skanu tree-crown-through-deck 1 → 0; stragan stoi dziś na pomoście: G-069); wcześniej: zgłoszone (z weryfikacji G-062)
-- Ważność: S4 (proponowana; widoczne z Podwala po G-062) · Zasięg: lokalny · Koszt: mały
-- Gdzie: drzewo pod wiaduktem Zamkowej (koroną przebija pomost), stragan (750.1, 177.7) przy 2,66 m prześwitu
-- Pakiet właściciela: tools/osm-import (props) / packages/engine
-- Test przyjęcia: żaden rekwizyt pod pomostem nie sięga wyżej niż spód pomostu
+- 29.11 (po #1142): stragan (750,1; 177,7) i postać kolejki stoją na pomoście Zamkowej, bo treść liczy wysokość punktu przez ground(x, z), który zwraca najwyższy pomost; clearSpot stawia stopy już według zasięgu kroku. Poprawka dotyka kilku systemów sim (street-scenes, micro-events, tłum, debug-api), więc koszt raczej średni niż mały.
 
 ### G-079 Wypełnione wirydarze klasztorów Kapucynów i Dominikanów
 - Status: zgłoszone (audyt bram i przejazdów) · Ważność: S4 · Koszt: średni (dziury multipoligonów)
@@ -854,12 +848,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (6.11, naprawiacz G-368; także na main)
 - Ważność: S4 · Zasięg: oddaje wszystkie strzały, zero trafień; prawdopodobnie linia strzału przez strop przejścia albo kąt · Koszt: nieznany
 - Pakiet właściciela: packages/sim (walka, raycast)
-
-### G-386 Memo `playerStatsOf` nie ma w kluczu `inventory`, choć ubranie z `inventory.items` wpływa na wynik
-- Status: w naprawie (29.11, gałąź fix/g386-memo-statystyk; test packages/sim/test/player-stats-inventory.test.ts); wcześniej: zgłoszone (6.11, weryfikator #317; sprzed etapu 3c)
-- Ważność: S4 · Zasięg: `packages/sim/src/systems/player-control-system.ts:74-81`, `wornGarments(domain.inventory, …)`; zmiana ubrania przy tym samym `equipment` może dać nieaktualne statystyki · Koszt: mały
-- Pakiet właściciela: packages/sim
-- Test przyjęcia: zmiana zużycia albo sztuki odzieży w `inventory.items` zmienia wynik `playerStatsOf`
 
 ### G-388 `Site.byLot(p, 2)` obejmuje 44 z 62 parkingów; generator pomija tam `offRoad` dla latarni
 - Status: zgłoszone (6.11, weryfikator #318)
@@ -2329,13 +2317,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/app (rozruch), e2e (QA)
 - Test przyjęcia: 10 kolejnych rozruchów podglądu w kontenerze daje ready w 180 s; ślad, który materiał albo efekt nie jest gotowy
 - 29.11: ten sam objaw w CI: fpp-hands i npr-perf (TPP) bez ready w 60 s na #1122 i #1138; po jednym ponowieniu oba zielone.
-
-### G-1013 Mapa nie podpisuje zabytków o zwykłym użyciu budynku
-- Ważność: S4 · Zasięg: budynki z heritage przy use residential: Klasztor Kapucynów r5420680, Archiwum Państwowe r5420359
-- Opis: landmarkLabels w packages/app/src/city-map.ts podpisuje tylko use historic, civic albo church. Po T-390 (#1139) oba zabytki rejestrowe mają nazwę w tablicy, ale use residential, więc mapa ich nie podpisuje. Propozycja: podpis także przy fladze heritage albo isLandmark.
-- Status: w PR (29.11, gałąź fix/g1013-podpisy-zabytkow; test packages/app/test/city-map-heritage.test.ts); wcześniej: zgłoszone (29.11, z przeglądu kuratora T-390)
-- Pakiet właściciela: packages/app (city-map), tools/osm-import (flaga heritage w tablicy)
-- Test przyjęcia: test w packages/app/test: Klasztor Kapucynów i Archiwum Państwowe mają podpis landmark na mapie miasta
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
