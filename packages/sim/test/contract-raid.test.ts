@@ -80,7 +80,10 @@ const inContact = (sim: Simulation, g: Entity): boolean => {
 /** Does she see the ganger's chest from her eye? */
 const seenByHer = (sim: Simulation, g: Entity): boolean => clearSight(sim.world, eyeOf(sim.player()!), chestOf(g));
 
-/** Runs the rest of `legs`, then stands, until the first contact; the seconds it took, Infinity past `seconds`. */
+/**
+ * Runs the rest of `legs`, then stands, until the first contact; the seconds it took, Infinity past
+ * `seconds` (the walk past the lull is not run: some 17 s, `contract-plans.ts`, at four gangers' cost a step).
+ */
 const untilContact = (sim: Simulation, c: Contract, legs: readonly { x: number; z: number }[], seconds: number): number => {
   let leg = 0;
   for (let i = 1; i <= seconds * SIM_HZ; i++) {
@@ -110,7 +113,7 @@ describe("the raid on Oyaji waits for her (ADR-0110 §2)", () => {
     expect(steps).toBeLessThan(LIMIT * SIM_HZ);
     for (const g of wave) expect(seenByHer(sim, g), g.key).toBe(false);
     // On to Oyaji's counter and waiting there: the first contact is the lull's length away.
-    expect(untilContact(sim, c, WAY_TO_OYAJI.slice(leg), 40)).toBeGreaterThanOrEqual(LULL);
+    expect(untilContact(sim, c, WAY_TO_OYAJI.slice(leg), LULL)).toBe(Infinity);
   });
 
   it("she dawdles at Hana's cart: the wave comes after the limit, not before, out of her sight", () => {

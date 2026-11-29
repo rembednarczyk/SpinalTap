@@ -216,6 +216,33 @@ describe("protection (Hebi come for Oyaji)", () => {
   /** Hebi friendly to the player: the wave ignores Seki and goes straight for Oyaji. */
   const friendlyHebi = (sim: Simulation) => withDomain(sim, (d) => ({ ...d, reputation: { ...d.reputation, hebi: 30 } }));
 
+  /** Where the raid of seed 5 (`raid_east`) turned up before ADR-0110 §2: by the north-east core's door on P2, 5 s of its walk from Oyaji. */
+  const NE_CORE_P2 = [
+    { x: 426.4, y: 2.3, z: 56.2 },
+    { x: 426.4, y: 2.3, z: 54.6 },
+    { x: 425.6, y: 2.3, z: 52.2 },
+    { x: 427.2, y: 2.3, z: 51.6 },
+  ] as const;
+
+  /**
+   * The raid turned up as she came by Oyaji, and she back at Hana's cart: it is then some 17 s of its
+   * walk from him (`contract-raid.test.ts` has that walk), and these tests take it on from the
+   * north-east core on P2, where it turned up before (ADR-0110 §2), as they did then.
+   */
+  const raidUpTheCore = (sim: Simulation, c: Contract): void => {
+    byOyaji(sim);
+    untilCrew(sim, c);
+    toMarket(sim);
+    // Ganger `i` (`<job>-g<i>`) at the point `i` it had there.
+    gangers(sim, c).forEach((g) => {
+      const at = NE_CORE_P2[Number(g.key!.split("-g")[1]) % NE_CORE_P2.length]!;
+      g.position = { ...at };
+      g.prevPosition = { ...at };
+      // Its way from Lubartowska made afresh from there, as one just turned up.
+      sim.world.removeComponent(g, "walk");
+    });
+  };
+
   it("the wave goes for Oyaji; killing it clears the job; Hana pays", () => {
     const sim = Simulation.create({ seed: 5 });
     toMarket(sim);
@@ -256,7 +283,7 @@ describe("protection (Hebi come for Oyaji)", () => {
     toMarket(sim);
     const failed = collect<{ reason: string }>(sim, "ContractFailed");
     const c = accept(sim, "protect");
-    untilCrew(sim, c);
+    raidUpTheCore(sim, c);
     const [g] = gangers(sim, c);
     const start = Math.hypot(g!.position.x - STALL_KEEPERS.oyaji.x, g!.position.z - STALL_KEEPERS.oyaji.z);
     run(sim, 120);
@@ -275,13 +302,20 @@ describe("protection (Hebi come for Oyaji)", () => {
     // Oyaji runs from the shots now (ADR-0029), so the wave needs about 45 s of play: roomy timeout.
   }, 20_000);
 
-  it("a save while the raid is on its way: the loaded game's turns up on the same tick", () => {
+  it("a save while the raid is on its way: the loaded game's turns up on the same tick as she comes by Oyaji", () => {
     const sim = friendlyHebi(Simulation.create({ seed: 5 }));
     toMarket(sim);
     const c = accept(sim, "protect");
     run(sim, 120);
     expect(gangers(sim, c)).toEqual([]);
     const restored = reload(sim);
+    // Its limit runs from the acceptance's tick, saved with the job (ADR-0110 §2).
+    expect(restored.domain.contracts.tally?.startTick).toBe(sim.domain.contracts.tally?.startTick);
+    run(sim, 60);
+    run(restored, 60);
+    expect(gangers(restored, c)).toEqual([]);
+    byOyaji(sim);
+    byOyaji(restored);
     expect(untilCrew(restored, c)).toBe(untilCrew(sim, c));
     expect(gangers(restored, c)).toHaveLength(c.targets);
     expect(hash(restored)).toBe(hash(sim));
@@ -332,19 +366,15 @@ describe("protection (Hebi come for Oyaji)", () => {
   it("a save during the raid continues exactly like the original", () => {
     const sim = friendlyHebi(Simulation.create({ seed: 5 }));
     toMarket(sim);
-    const c = accept(sim, "protect");
-    // Left alone at Hana's cart she never comes by Oyaji: the raid turns up at its limit (ADR-0110 §2).
-    untilCrew(sim, c);
+    raidUpTheCore(sim, accept(sim, "protect"));
     // Saved while the wave walks in, before anyone fires: weapon bloom is transient and not saved (ADR-0016).
-    // Some 15 s of its walk from Oyaji (ADR-0110 §2): saved once the first of it is within 22 m of him, still out of its guns' 15.
     const shots = collect(sim, "ShotFired");
-    const near = () => gangers(sim, c).some((g) => Math.hypot(g.position.x - STALL_KEEPERS.oyaji.x, g.position.z - STALL_KEEPERS.oyaji.z) < 22);
-    for (let i = 0; i < 3000 && !near(); i++) sim.step();
-    expect(near()).toBe(true);
+    run(sim, 60);
     expect(shots).toHaveLength(0);
     const restored = reload(sim);
     expect(hash(restored)).toBe(hash(sim));
-    // Until the wave has hurt Oyaji (the game's state, not a clock), a hang guard well past it.
+    // Until the wave has hurt Oyaji (the game's state, not a clock): with seed 5 some 520 steps
+    // from the north-east core on P2, a hang guard well past that.
     let n = 0;
     while (n < 3000 && (byKey(sim, "oyaji")?.health?.current ?? 0) >= OYAJI_MAX_HP) {
       sim.step();
