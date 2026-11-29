@@ -2292,13 +2292,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (content/alchemia/front.ts, parking.ts)
 - Test przyjęcia: auto gracza na osi x 414 zjeżdża rampą do P-1 bez zatrzymania; kolumna kończy się pod stropem rampy
 
-### G-1018 Skaner trzymany ponad ok. 10 s: auta zwalniają do 0,78 zamiast 0,6
-- Ważność: S4 · Zasięg: ruch uliczny przy długim skanowaniu (SCAN_TIME_SCALE 0,6, ADR-0029); Kairos nie dotyczy (okno najwyżej 3,92 s opóźnienia, poniżej BEHIND_MAX 4 s)
-- Opis: Znalezisko weryfikatora #1165: po osiągnięciu BEHIND_MAX (traffic-system.ts:437) auta odstają od rozkładu jak w korku, a GAIN popycha je do HURRY (:588), więc w spowolnionym czasie jadą 0,6 × 1,3 = 0,78. Sonda, kolejne okna po 4 s skanowania: 0,599, 0,600, 0,650, 0,782, 0,780. Niezgodne z ADR-0029 („zwalnia świat do 0,6”); dopisek w ADR-0050 tego nie opisuje. Propozycja: w spowolnieniu nie doganiać rozkładu (want najwyżej tt.v) albo opisać w ADR.
-- Status: w PR (29.11, gałąź fix/g1018-skaner-ruch); wcześniej: zgłoszone (29.11, weryfikator #1165)
-- Pakiet właściciela: packages/sim (systems/traffic-system.ts)
-- Test przyjęcia: kairos-traffic.test.ts: 20 s skanera: stosunek drogi aut w każdym 4-sekundowym oknie 0,6 ± 0,02
-
 ### G-1019 Rower przy Farze unosi się do 0,28 m nad pochyłym gruntem
 - Ważność: S4 · Zasięg: jeden stojak, Grodzka przy Farze (665,5; 72,7)
 - Opis: Sonda łowcy (29.11, zgłoszenie rowerów przy Bramie Grodzkiej): rower stojaka na spadku stoi płasko na wysokości stojaka, więc jego dalszy koniec wisi do 0,28 m nad gruntem. Przyczyna do ustalenia: wysokość stojaka z jednego punktu w tools/osm-import albo osadzenie modelu roweru bez dopasowania do gruntu w packages/engine. Zrzutu brak (G-1012).
@@ -2340,6 +2333,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, weryfikator #1171)
 - Pakiet właściciela: packages/sim (systems/ai, alarm gangu)
 - Test przyjęcia: strzał w schronie skrytki Hebi nie budzi zasadzki w przekopie P-2; strzał w tym samym pomieszczeniu budzi jak dziś
+
+### G-1025 Długi skaner (ponad ok. 16 s): auta poza wzrokiem co kilka sekund przeskakują RESYNC do przodu
+- Ważność: S4 · Zasięg: ruch uliczny przy skanerze trzymanym ponad ok. 16 s
+- Opis: Sonda weryfikatora #1173 (29.11): 40 s skanera, ziarna 3, 77, 101, 2024: 31–35 przeskoków RESYNC (przed G-1018 14–20, bez skanera 0), 3–5 z nich zaczyna się albo kończy w stożku widoku z czystą linią wzroku dalej niż 156 m (watched sprawdza tylko pozycję startu i zasięg radius × SEEN_SHARE). W oknie 20–24 s mediana drogi 1,21–1,67. Propozycja: w spowolnieniu po BEHIND_MAX wstrzymać RESYNC albo nie liczyć opóźnienia narosłego ponad limit.
+- Status: zgłoszone (29.11, weryfikator #1173)
+- Pakiet właściciela: packages/sim (systems/traffic-system.ts)
+- Test przyjęcia: kairos-traffic.test.ts: 40 s skanera, przeskoki RESYNC najwyżej tyle co bez skanera w tym samym czasie gry, żaden w stożku widoku z czystą linią wzroku
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
