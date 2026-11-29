@@ -2357,6 +2357,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (content/lublin/furniture.ts PARTS, content/*), packages/engine (rysowane bez bryły)
 - Test przyjęcia: kontrola skanu: każdy rysowany obiekt stały wyższy niż ok. 0,3 m i szerszy niż ok. 0,1 m ma bryłę w sim albo jest na liście świadomie przechodnich (np. fontanna, wiszące, płaskie); baza tylko spada
 
+### G-1029 Auto gracza przy wschodniej ścianie rampy P-1 staje w otwartej części
+- Ważność: S4 · Zasięg: rampa P-1 Alchemii, pas x 416,5–418 (chodnik rampy), z −0,3
+- Opis: Sonda naprawiacza G-1017 (29.11): sedan z (417; −14), gaz 0,5, zjeżdża do x 415,8 i staje przy z −0,3 (y −2,32), także na main. Przyczyna do ustalenia: ściana i parapet albo krawędź chodnika rampy (walk 416,5).
+- Status: zgłoszone (29.11, naprawiacz G-1017)
+- Pakiet właściciela: packages/sim (world/vehicle, content/alchemia/parking.ts)
+- Test przyjęcia: auto z (417; −14) z gazem 0,5 dojeżdża do stopy rampy albo jedzie wzdłuż ściany bez zatrzymania
+
+### G-1030 Cywile uciekają od strzału przez piętra i stropy
+- Ważność: S4 · Zasięg: całe miasto, miejsca na kilku poziomach
+- Opis: Znalezisko naprawiacza G-1024 (29.11): react w packages/sim/src/systems/crime-system.ts liczy promień zakłócenia gunshot w poziomie, bez poziomu i linii wzroku; siostrzany przypadek G-1024 (alarm gangu), którego poprawka (poziom plus clearSight) da się tu powtórzyć.
+- Status: zgłoszone (29.11, naprawiacz G-1024)
+- Pakiet właściciela: packages/sim (systems/crime-system.ts)
+- Test przyjęcia: strzał piętro wyżej bez otwartej linii nie płoszy cywilów pod stropem; na tym samym poziomie płoszy jak dziś
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
