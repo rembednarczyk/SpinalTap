@@ -2,6 +2,23 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-066 Nadbudowa na zabytkowej Karczmie „Budzyń”
+- Status: naprawione (29.11, #1136 scalony); wcześniej: w PR (29.11, gałąź fix/g066-karczma; test packages/sim/test/lublin-vertical.test.ts: heritage-overbuilt 0 poza dzielnicami Starego Miasta); wcześniej: zgłoszone (audyt topografii 2)
+- Ważność: S4 (proponowana) · Zasięg: 1 · Koszt: mały
+- Gdzie: w294483985 (2620.7, 368.2), Nabrzeże; T-029
+- Dowód: `verticalOf` daje rise 3, bo `building=house` z `historic=yes` dostaje `use=residential`
+- Pakiet właściciela: tools/osm-import (building-tags) albo packages/sim (vertical.ts)
+- Test przyjęcia: kontrola `heritage-overbuilt` (budynek z `historic`/`heritage` poza Starym Miastem z rise > 0) daje 0 po G-050 i tej poprawce
+- Przegląd kuratora 29.11 (NIE PRZYJĘTE za wyjątek Podzamcza) uwzględniony: reguła poza Starym Miastem (kanal), testy G-050 na w66324576, heritage tylko dla budynków niebędących zabytkami w grze (34).
+
+### G-065 Budynki podpisane nazwą muralu lub tablicy pamiątkowej
+- Status: naprawione (29.11, #1135 scalony); wcześniej: w PR (29.11, gałąź fix/g065-mural-nazwy; test tools/osm-import/test/building-named-by-artwork.test.ts; 13 → 0 budynków z nazwą muralu, tablicy albo Stolpersteinu); wcześniej: zgłoszone (audyt topografii 2; ta sama przyczyna co G-051, naprawiać razem)
+- Ważność: S4 (proponowana) · Zasięg: 13 w mieście · Koszt: mały
+- Gdzie (Podzamcze): w73833875 (682.4, 512.6), w1306000299 (658.8, 503), w73833890 (727.5, 532.9), w444375213 (596.4, 445.6); T-027
+- Dowód: nazwa z węzłów n9059454201, n8175404403, n13252131249; `labels.ts` traktuje `tourism=artwork` i `historic=memorial` jako „sight”
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: kontrola `building-named-by-artwork` 13 → 0
+
 ### G-078 Brama Zamku z domyślnymi wymiarami przejazdu
 - Status: naprawione (29.11, #1132 scalony); wcześniej: w PR (29.11, gałąź fix/g078-brama-zamku; test tools/osm-import/test/castle-gate.test.ts); wcześniej: zgłoszone (audyt bram i przejazdów) · Ważność: S4 · Koszt: mały
 - Gdzie: brama wjazdowa Zamku, 2,4 × 3,4 m domyślnie; T-040
