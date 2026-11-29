@@ -2299,6 +2299,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (systems/traffic-system.ts)
 - Test przyjęcia: kairos-traffic.test.ts: 20 s skanera: stosunek drogi aut w każdym 4-sekundowym oknie 0,6 ± 0,02
 
+### G-1019 Rower przy Farze unosi się do 0,28 m nad pochyłym gruntem
+- Ważność: S4 · Zasięg: jeden stojak, Grodzka przy Farze (665,5; 72,7)
+- Opis: Sonda łowcy (29.11, zgłoszenie rowerów przy Bramie Grodzkiej): rower stojaka na spadku stoi płasko na wysokości stojaka, więc jego dalszy koniec wisi do 0,28 m nad gruntem. Przyczyna do ustalenia: wysokość stojaka z jednego punktu w tools/osm-import albo osadzenie modelu roweru bez dopasowania do gruntu w packages/engine. Zrzutu brak (G-1012).
+- Status: zgłoszone (29.11, łowca)
+- Pakiet właściciela: tools/osm-import (wysokość stojaka) albo packages/engine (osadzenie modelu)
+- Test przyjęcia: sonda wysokości kół nad gruntem dla każdego roweru stojaka: najwyżej 0,05 m
+
+### G-1020 Trzy stojaki rowerowe stawiają rower 0,17–0,21 m od ściany
+- Ważność: S4 · Zasięg: stojaki (704,5; 136,0) przed Bramą Grodzką, (245,9; −201,7), (665,5; 72,7), (853,2; 241,2)
+- Opis: Sonda łowcy (29.11): rower na stojaku stoi prostopadle do ściany, a odstęp stojaka od ściany (bike-rack 1,1 w props-kinds.ts:180) nie liczy długości roweru, więc koło dochodzi do 0,17–0,21 m od elewacji; przy Bramie Grodzkiej 0,37 m. Możliwa przyczyna zgłoszenia użytkownika o źle ustawionych rowerach w kącie przed Bramą Grodzką; czeka na jego zrzut albo opis. Propozycja: obrót stojaka równolegle do ściany albo odstęp z długości roweru.
+- Status: zgłoszone (29.11, łowca; czeka na potwierdzenie użytkownika)
+- Pakiet właściciela: tools/osm-import (rozstawienie stojaków)
+- Test przyjęcia: minWallToBike co najmniej 0,6 m dla (704,5; 136) i żaden rower bliżej niż 0,3 m od ściany w całym mieście
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
