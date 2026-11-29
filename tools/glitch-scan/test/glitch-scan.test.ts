@@ -98,6 +98,7 @@ import { markingSteps } from "./marking-step";
 import { busStopOnFill, cityFillWorld, kerbFillWideEstimated } from "./kerb-fill";
 import { canopyWithoutTree } from "./canopy-trees";
 import { stallsOnPosts } from "./canopy-posts";
+import { treesThroughDeck } from "./tree-deck-crown";
 import { deckRings, treesByDeck, treesInStructure } from "./tree-structures";
 import { cityMeasuredPieces, cityMeasuredTrees, treesBelowMeasured, treesRoofCaptured, treesUnmeasured } from "./tree-heights";
 import { cityNamedTrees, treesOfOtherSpecies } from "./tree-species";
@@ -2592,6 +2593,8 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "tree-in-structure": () => treesInStructure(IMPORT_STRUCTURES(), Object.values(WORLD_STREET_PROPS).flat()),
   /** A tree whose trunk lies 2 m or nearer to a bridge's deck: the deck's height read as a crown (G-815, `tree-structures.ts`). */
   "tree-by-deck": () => treesByDeck(deckRings(MAP_CHUNKS), Object.values(WORLD_STREET_PROPS).flat()),
+  /** A tree under or beside a bridge's deck whose drawn crown reaches up into it: the lime through Zamkowa's viaduct (G-070, `tree-deck-crown.ts`). */
+  "tree-crown-through-deck": () => treesThroughDeck([...BRIDGE_DECKS.values()].flat(), Object.values(WORLD_STREET_PROPS).flat()),
   /** A tree OSM names a genus of the renderer's models (`genus`, `species`: Quercus, Populus...) drawn as another one: the oaks and the "Baobab" of Plac Litewski as limes and maples (G-423, `tree-species.ts`). */
   "tree-species-ignored": () => treesOfOtherSpecies(cityNamedTrees(), Object.values(WORLD_STREET_PROPS).flat()),
   // The building sites' pieces of ADR-0087 against the ground the game draws (`site-pieces.ts`): on a carriageway or pavement, through a wall, a gate with no way in.
