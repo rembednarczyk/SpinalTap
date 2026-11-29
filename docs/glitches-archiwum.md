@@ -2,6 +2,11 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-084 Place bez nazw na mapie miasta
+- Status: naprawione (29.11, #1125 scalony); wcześniej: w PR (29.11, gałąź fix/g084-nazwy-placow; test przyjęcia: `packages/app/test/city-map-squares.test.ts`, bo brak nazwy widać tylko w surowym OSM, nie w danych gry, które czyta skan) (T-048) · Ważność: S4 · Zasięg: 6 placów · Koszt: mały
+- Przyczyna: import zapisuje nazwy tylko z linii; `city-map.ts` podpisuje `streets` i budynki
+- Pakiet: tools/osm-import + packages/app (city-map) · Test przyjęcia: `square-name-missing` 6 → 0
+
 ### G-1010 Hideo daje łapówkę z koperty tacy, której gracz nie odebrał
 - Ważność: S4 · Zasięg: zadanie poboczne sq_faithful_hologram, zakończenie chronić, sq-hologram.ink:174
 - Opis: Weryfikator #1118: opcja collection envelope u Hideo jest dostępna także graczowi, który po wyborze planu nie odebrał koperty od Setsuko; niespójność fabuły.
