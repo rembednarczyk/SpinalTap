@@ -34,7 +34,6 @@ export {
   fireShot,
   GUNFIRE_INTERRUPT_RADIUS,
   playerStatsOf,
-  statsFor,
   PITCH_LIMIT,
   SPRINT_MULTIPLIER,
   worldTimeScale,

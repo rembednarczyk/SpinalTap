@@ -37,18 +37,6 @@ export const CROUCH_SPEED_MULTIPLIER = 0.5;
 /** Seconds to get fully down or back up. */
 export const CROUCH_TIME = 0.22;
 
-let cachedCharacter: CharacterState | null = null;
-let cachedStats: DerivedStats | null = null;
-
-/** Memoised on the (immutable) character object; stats only change when it does. */
-export const statsFor = (c: CharacterState): DerivedStats => {
-  if (c !== cachedCharacter || !cachedStats) {
-    cachedCharacter = c;
-    cachedStats = deriveStats(c);
-  }
-  return cachedStats;
-};
-
 let cachedFor: {
   character: CharacterState;
   equipment: DomainState["equipment"];
