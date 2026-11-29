@@ -223,7 +223,7 @@ describe("map city batches (ADR-0044)", () => {
     return city;
   };
 
-  it("builds the fara's cell again without the hologram's panes once it goes dark, and with them once it is back (ADR-0108)", () => {
+  it("builds the fara's cell again without the hologram's panes once it goes dark, with Kagami's ad once the scan is sold, and with the panes once it is back (ADR-0108)", () => {
     const scene = new Scene(new NullEngine());
     const faraHolo = new FaraHoloState();
     const city = new MapCity({ scene, materials: new ToonMaterials(scene), shadow: null, quality: "high", signAtlas: RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene), faraHolo });
@@ -240,6 +240,12 @@ describe("map city batches (ADR-0044)", () => {
     expect(lit).toBeGreaterThan(0);
     faraHolo.set(false);
     city.flush();
+    expect(signs()).toBeLessThan(lit);
+    const dark = signs();
+    faraHolo.set(false, true);
+    city.flush();
+    // Kagami's ad in its place once the scan is sold: a pane, its beam and the brand's letters, far fewer than the church's.
+    expect(signs()).toBeGreaterThan(dark);
     expect(signs()).toBeLessThan(lit);
     faraHolo.set(true);
     city.flush();

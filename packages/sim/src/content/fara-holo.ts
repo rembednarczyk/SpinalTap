@@ -47,6 +47,8 @@ export const FARA_HOLO = { x: 676.0, z: 42.3 } as const;
 
 /** The hologram's foot: the foundations' top, one level over the levelled square (`fara-pad.ts`). */
 const base = FARA_FOUNDATION_TOP;
+/** The same foot for the renderer: Kagami's ad stands on it once the church's scan is sold (ADR-0108). */
+export const FARA_HOLO_FOOT = base;
 const top = (x: number, h: number, z: number): HoloPoint => [x, base + h, z];
 /** The foundations' walls in the game (`world-barriers.ts`): cut where a route crosses (Archidiakońska over the south-west chapel's face). */
 const RUIN_PIECES = Object.values(WORLD_BARRIERS)
