@@ -641,6 +641,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Poprawka: wyrównanie styku pomostów w narożniku i u szczytu do ≤ STEP_HEIGHT; test `SEAM_STEP === STEP_HEIGHT` (albo stała we wspólnym module bez cyklu)
 - Pakiet właściciela: packages/sim (content/lublin decks, world/ground)
 - Także (stare, nie z G-255): podrzut 1,0 m na wiadukt przy (727,67; 157,66) (reguła G-062); 1,73 m (728,88; 156,77) i 2,0 m (736,68; 159,97) tylko przy wymuszonej prędkości 10–14 m/s
+- 29.11: część „SEAM_STEP bez testu” załatwiona: packages/sim/test/flight-walk.test.ts:94 sprawdza expect(SEAM_STEP).toBe(STEP_HEIGHT) (najpóźniej od #583, 15.11). Zostają kroki 0,56–0,60 m w narożniku (729,89; 162,80) i u szczytu biegu (733,6; 160,9) do zmierzenia na dziś.
 
 ### G-276 Na WebGL1 wnętrze pokoju kapsułowego prawie czarne
 - Status: zgłoszone (2.11, weryfikator G-263; także na main 8b8ee07, nie regresja)
