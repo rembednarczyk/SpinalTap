@@ -54,6 +54,7 @@
     SETSUKO: Powiedz tylko Hideo, żeby niósł go ostrożnie.
 - has_flag("faithful_plan_keep"):
     SETSUKO: Weź kopertę z tacy, gdyby papier od Nao nie wystarczył. Trzysta dwanaście eddies i guzik.
+    ~ set_flag("faithful_envelope")
 - has_flag("faithful_offer"):
     SETSUKO: Czyli człowiek w płaszczu znalazł i ciebie. Porozmawiaj z Nao, przy projektorze. Ten kościół jest bardziej jej niż mój.
 - has_flag("faithful_warrant"):
@@ -175,7 +176,7 @@ HIDEO: Pozwolenie dla fary. No dobrze. Pokaż, co masz.
     SEKI: Proszę. Przedłużone dziś rano, wszystkie pieczątki.
     HIDEO: Ma nawet pieczęć hologramową. Prawdziwe od cięć budżetu jej nie mają. Dobra, wprowadzę. Wprowadzałem gorsze.
     -> hideo.talk
-+ [Daj mu kopertę z tacy. #tone:persuade]
++ { has_flag("faithful_envelope") } [Daj mu kopertę z tacy. #tone:persuade]
     ~ set_flag("faithful_bribed")
     ~ set_flag("faithful_kept")
     SEKI: Wierni zebrali na opłatę. Trzysta dwanaście eddies. I guzik.
