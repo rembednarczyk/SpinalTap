@@ -1,1 +1,1 @@
-Auta na skrzyżowaniu Ruskiej i Lwowskiej nie stoją już, czekając na siebie nawzajem: auto przed nie ustępuje temu, które jedzie za nim (G-999).
+Auto na zbiegu pasów nie ustępuje autu, które stoi za nim w kolejce i zdąży się zatrzymać: koniec zakleszczenia dwóch aut przy Ruskiej i Lwowskiej, widocznego z szerokościami kuratora Ronda Dmowskiego i ul. Podzamcze (G-999).
