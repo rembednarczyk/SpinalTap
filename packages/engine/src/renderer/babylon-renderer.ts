@@ -357,7 +357,7 @@ export class BabylonRenderer implements RenderPort {
       this.w3.setMission(effect);
       return;
     }
-    if (effect.kind === "fara-holo") return this.map.faraHolo.set(effect.lit);
+    if (effect.kind === "fara-holo") return this.map.faraHolo.set(effect.lit, effect.kagami);
     this.fx.play(effect);
     if (effect.kind === "time-of-day") {
       this.map.setDaylight(effect.daylight);

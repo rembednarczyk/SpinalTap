@@ -14,20 +14,25 @@ import { type Uv, quadUv } from "./sink-ops";
  */
 
 /**
- * Whether the hologram is on, as the app hands it over (`fara-holo` effect), and a version that moves when it changes:
- * the map city builds the fara's cell again, so the panes go or come back with no mesh or draw call of their own
- * (as the building sites' board texts, `SiteTexts`).
+ * Whether the hologram is on and whether Kagami's ad stands in its place, as the app hands them over (`fara-holo`
+ * effect), and a version that moves when they change: the map city builds the fara's cell again, so the panes go or
+ * come back with no mesh or draw call of their own (as the building sites' board texts, `SiteTexts`).
  */
 export class FaraHoloState {
   lit = true;
+  kagami = false;
   version = 0;
 
-  set(lit: boolean): void {
-    if (lit === this.lit) return;
+  set(lit: boolean, kagami = false): void {
+    if (lit === this.lit && kagami === this.kagami) return;
     this.lit = lit;
+    this.kagami = kagami;
     this.version++;
   }
 }
+
+/** What the fara's cell shows, as the state holds it. */
+export type FaraLook = Pick<FaraHoloState, "lit" | "kagami">;
 
 /** Where the fara's hologram stands: the cells to build again when it goes on or off. */
 export const faraHoloSpot = (): Box2 => ({ minX: FARA_HOLO.x - 1, maxX: FARA_HOLO.x + 1, minZ: FARA_HOLO.z - 1, maxZ: FARA_HOLO.z + 1 });

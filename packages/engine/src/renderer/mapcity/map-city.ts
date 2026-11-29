@@ -86,7 +86,7 @@ export class MapCity {
     this.siteTexts = texts;
     const holo = deps.faraHolo ?? new FaraHoloState();
     this.faraHolo = holo;
-    this.builder = new CellBuilder({ ...deps, lite: deps.quality === "low", entries: this.entries, signs: this.look.signs, water: this.look.water, siteTexts: () => texts.texts, faraLit: () => holo.lit });
+    this.builder = new CellBuilder({ ...deps, lite: deps.quality === "low", entries: this.entries, signs: this.look.signs, water: this.look.water, siteTexts: () => texts.texts, fara: () => holo });
     this.furniture = new MapFurniture({ scene: deps.scene, materials: deps.materials, quality: deps.quality });
     this.lamps = new SceneLamps(deps.materials);
     this.lod = MAP_LOD[deps.quality];

@@ -476,10 +476,11 @@ export type EffectDescriptor =
   | { readonly kind: "line-wrecks"; readonly stations: readonly W3StationId[] }
   /**
    * Whether the hologram of St Michael's over the fara's foundations is on (ADR-0108, "Wierni
-   * hologramu": dark for good once its scan is sold or its projector handed over). Held like
-   * `alarm-light`: the latest one holds until the next.
+   * hologramu": dark for good once its scan is sold or its projector handed over), and whether
+   * Kagami's ad stands in its place (the scan sold). Held like `alarm-light`: the latest one holds
+   * until the next.
    */
-  | { readonly kind: "fara-holo"; readonly lit: boolean };
+  | { readonly kind: "fara-holo"; readonly lit: boolean; readonly kagami: boolean };
 
 /**
  * W-3's line screens by the job (ADR-0082): the line's own read-out, the calibration being
