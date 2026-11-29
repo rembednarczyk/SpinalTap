@@ -6,6 +6,7 @@ import {
   activeMainStep,
   evaluateCondition,
   evaluateQuests,
+  paidRewards,
   questStartFlag,
   startQuest,
   startedByTalk,
@@ -69,6 +70,25 @@ describe("side quests (ADR-0108)", () => {
       expect(r.transitions).toEqual([{ type: "completed", questId: SIDE.id, title: SIDE.title, rewards: [{ type: "items", items: [{ item: "bandage", qty: 2 }] }], xp: 50 }]);
     }
     expect(evaluateQuests(log, DEFS, ["sq_fought"]).transitions).toEqual([]);
+  });
+
+  it("pay each way of a step its own rewards: the unconditional ones always, the others by their when", () => {
+    const step = {
+      id: "settle",
+      objective: "quest.sq_fixture.settle",
+      completeWhen: { type: "any", of: [{ type: "flag", flag: "sq_paid" }, { type: "flag", flag: "sq_fought" }] },
+      rewards: [
+        { type: "eddies", amount: 100 },
+        { type: "reputation", faction: "civilians", delta: 5, when: { type: "flag", flag: "sq_paid" } },
+        { type: "reputation", faction: "hebi", delta: -5, when: { type: "flag", flag: "sq_fought" } },
+      ],
+    } as const satisfies QuestDefinition["steps"][number];
+    const quest: QuestDefinition = { ...SIDE, id: "sq_ways", steps: [step] };
+    const log = { [quest.id]: { status: "active", stepIndex: 0 } } as const;
+    const paid = (flags: string[]) => evaluateQuests(log, [quest], flags).transitions.flatMap((t) => t.rewards);
+    expect(paid(["sq_paid"])).toEqual([step.rewards[0], step.rewards[1]]);
+    expect(paid(["sq_fought"])).toEqual([step.rewards[0], step.rewards[2]]);
+    expect(paidRewards(step, ["sq_paid", "sq_fought"])).toBe(step.rewards);
   });
 
   it("leave the main thread's step as it is", () => {
