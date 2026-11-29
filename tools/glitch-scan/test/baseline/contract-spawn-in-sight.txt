@@ -1,0 +1,24 @@
+# contract-spawn-in-sight: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+krakowskie-2-0 304,-121
+krakowskie-2-0 303,-120
+krakowskie-2-0 302,-119
+krakowskie-2-0 305,-115
+krakowskie-2-0 300,-112
+krakowskie-2-0 300,-110
+krakowskie-2-1 419,66
+krakowskie-2-1 445,74
+krakowskie-2-1 445,96
+krakowskie-2-1 446,100
+krakowskie-2-1 439,101
+krakowskie-2-1 432,123
+nabrzeze-0-1 2494,413
+nabrzeze-0-1 2493,420
+nabrzeze-0-1 2497,420
+nabrzeze-0-1 2497,424
+nabrzeze-0-1 2488,426
+nabrzeze-0-1 2492,428
+nabrzeze-0-1 2482,429
+nabrzeze-0-1 2492,432
+nabrzeze-0-1 2498,433
+nabrzeze-0-1 2498,445 *2
+nabrzeze-1-1 2501,434

@@ -1,0 +1,3 @@
+# contract-no-quiet-way: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+? hebi_stash
+? tessen_office
