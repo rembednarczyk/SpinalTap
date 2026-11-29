@@ -2282,6 +2282,21 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, użytkownik)
 - Pakiet właściciela: packages/sim (content: market.ts, contract-plans.ts; systems: contract-system), packages/core (contracts)
 - Test przyjęcia: każda postać ekipy przy przyjęciu poza wzrokiem gracza i dalej niż ustalona odległość; każde miejsce ma drogę do celu poza stożkami widzenia strażników i front do wejścia głośno
+- 29.11 audyt łowcy (sondy sim, wyniki w scratchpadzie sesji contract-spawns/): ekipa powstaje przy przyjęciu, gdy chunk miejsca jest załadowany (gracz w 30 m od granic), inaczej przy pierwszym załadowaniu; reguły widoczności i dystansu nie ma. Od zleceniodawcy żadna ekipa nie jest widoczna (ściany, piętra). Naruszenia: protect raid_east 10,5 m od Hany (piętro wyżej), raid po 6,5/9,5 s, ekipa przy Oyajim po ok. 17 s, a gracz ma do niego 32 m i trzy piętra (brak czasu na przygotowanie); koi_back 24,6 m za ścianą baru. Drogi ciche (36 kierunków, stożki widzenia): tessen_office 0 z 2, kanal_bridge 0 z 9 stojąc (5 w kucki), hebi_stash: skrzynia w stożkach strażników 4–5,5 m od nich (alarm 4 z 4 po 1,5 s przy skrzyni), cicho tylko z hakami hook_retrieve_1/2. Retrieve: samo wzięcie skrzyni nie wywołuje pościgu; pierwsze zlecenie 0 z 24; z wariacją 5 z 12 (42%): modyfikator ambush (2 osoby) albo zwrot setup (3), zasadzka od razu alerted, jeden z punktów (418,6; 66) 9,4 m od Hany na drodze powrotu.
+
+### G-1015 Kairos: ruch uliczny nie zwalnia w oknie zdolności (opis obiecuje spowolnienie świata do 30%)
+- Ważność: S3 · Zasięg: wszczep kairos_overclock (reflex_overdrive, enemyTimeScale 0,3): auta TRAFFIC i wahadłowce jadą pełną prędkością; wrogowie i piesi zwalniają poprawnie
+- Opis: Zgłoszenie użytkownika 29.11: „efekt wszczepu Kairos nie działa”. Sonda łowcy: strażnik w oknie Q przechodzi 0,465 m zamiast 1,550 (0,30, zgodnie z obietnicą), także przy puli 15/12; auta: średnio 13,889 m na sekundę z Kairosem i bez (19 aut). traffic-system.ts:546 bierze ctx.dt bez worldTimeScale, a rozkład jazdy (timetable) liczy z zegara świata; shuttle-system.ts tak samo. Gracz na ulicy widzi pełny ruch i może uznać, że efekt nie działa. Uwaga: Kairos i wzmacniacz synaps dzielą gniazdo nervous; z wzmacniaczem Q nic nie robi.
+- Status: zgłoszone (29.11, użytkownik; potwierdzone dla ruchu aut)
+- Pakiet właściciela: packages/sim (systems/traffic-system.ts, shuttle-system.ts)
+- Test przyjęcia: packages/sim/test/kairos-traffic.test.ts: streetSim z ruchem high i kairos_overclock, Q, 59 kroków: średnia droga aut ≈ 0,3 drogi bez wszczepu (dziś 13,889 i 13,889)
+
+### G-1016 Auto gracza spada pod mapę na rampie do garażu P-1 Alchemii
+- Ważność: S2 · Zasięg: jedyny garaż z wjazdem dla auta gracza: rampa P-1 Alchemii przy Bajkowskiego (414; −8,8), pas x 410–418, z −8,8…24,5
+- Opis: Zgłoszenie użytkownika 29.11: „nie da się wjechać do garażu, samochód spada za mapę”. Sonda łowcy (sim, bez renderera): sedan z gazem od z −14 (3–6 m/s) i −20 (14 m/s), każdym pasem (x 412, 414, 416), spada do y ≈ −650 w 14 s. Przy z ≈ −8,8 grunt auta spada z −0,94 do −5,19 (płaskie dno wykopu P1_RAMP_CUT), 4 m pod rampą (−1,0); za z 12 grunt to teren nad stropem (−1,5…−2,0), a podłoga P-1 −6,4. Przyczyna: worldGround (world-car.ts:19) bierze ground.heightAt bez zasięgu i bez rampy; rampa i podłoga P-1 (p1DriveFloor, parking.ts:62) są tylko dla aut ruchu (traffic-system.ts:86); zawieszenie (suspension.ts) szuka podłoża tylko w dół od koła, więc auto pod gruntem spada bez końca. Nie wyjaśnione: co cofa auto z −8,4 na −11 (prawdopodobnie collideSolids na wlocie).
+- Status: zgłoszone (29.11, użytkownik; potwierdzone sondą)
+- Pakiet właściciela: packages/sim (world/vehicle/world-car.ts, suspension.ts; źródło content/alchemia/parking.ts)
+- Test przyjęcia: test w packages/sim/test: auto gracza z (414; −14) z gazem 0,5 zjeżdża rampą i staje na podłodze P-1 (y ≈ −6,4); dziś y < −20 po 5 s; na całej rampie y auta w zakresie p1DriveFloor ± 0,6 m
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
