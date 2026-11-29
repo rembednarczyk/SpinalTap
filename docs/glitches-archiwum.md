@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-999 Auta trasy 69 stoją 2× dłużej przy Ruskiej i Lwowskiej z szerokościami kuratora na Rondzie Dmowskiego i ul. Podzamcze
+- Ważność: S3 · Zasięg: skrzyżowanie Ruskiej i Lwowskiej (1081; 448), wlot zachodni (1050–1070; 440–450), podzamcze-2-1; trasa 69 (Biernackiego → Lwowska → Rondo Dmowskiego)
+- Opis: Z wyjątkami KERBS_CHECKED w330086794 (Rondo Dmowskiego 14 m na osi OSM zamiast BDOT10k 10,6 m 2,2 m na lewo, T-381) i w1004768546 (ul. Podzamcze 6,2 m zamiast 13,3 m, T-384) minuta ruchu traffic-junction-drive przy (1081; 448) daje stood: ziarno 3 86,3 → 176,5 s (próg 113), ziarno 7 95,5 → 110,7 s (próg 106); 12 ziaren razem 1224 → 2031 s (+66%), kolizje 9 → 20. Bisekcja (28.11): bez Mohyły w330086796 bez zmian; bez obu wpisów wynik main; bez samej ul. Podzamcze 106,0/110,7. Stoją auta trasy 69 (ziarno 3: 12 → 69 s, ziarno 6: 1 → 54 s) na zachodnim wlocie; jej pas na Rondzie Dmowskiego przesuwa się o ok. 2 m na południe (z 333,1 na 335,3), bez nowego załamania. Przyczyny w ruchu nie ustalono. Do czasu poprawki oba wyjątki zdjęte (gałąź fix/e4-wyjatki-szerokosci).
+- Status: naprawione (29.11, #1114 scalony); wcześniej: w PR #1114 (poprawka ruchu; szerokości T-381 i T-384 wracają osobno); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (systems/ai, traffic)
+- Test przyjęcia: packages/sim/test/traffic-junction-drive.test.ts „by Ruska and Lwowska” (ziarna 3 i 7) zielony z wpisami KERBS_CHECKED w330086794 i w1004768546
+- Poprawka ruchu scalona w #1114 (29.11): test przyjęcia z wpisami T-381 i T-384 zielony na gałęzi fix/g999-ruch-dmowskiego (ziarno 3 76,4 s, ziarno 7 80,2 s). Same wpisy wracają osobno po G-1006.
+
 ### G-351 Pas dzielący al. Tysiąclecia za wąski i goły (T-174)
 - Status: naprawione (28.11, #1096 scalony); wcześniej: zgłoszone (5.11, kurator, przegląd G-337)
 - Ważność: S4 · Zasięg: x 620–810 i dalej, ok. 250 m²; w grze 1,25–1,5 m, w rzeczywistości ok. 3 m z barierą · Koszt: średni (szerokość z geometrii jezdni)
@@ -178,7 +186,8 @@ Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [r
 - Naprawa (23.11): `turnRound` (`packages/sim/src/content/traffic.ts`) cofa oba pasy o promień półokręgu i 0,5 m zapasu (`TURN_CLEAR`), więc wierzchołek zawrotki zostaje 0,5 m przed końcem pasów, na jezdni. Z `KNOWN_OFF_ROAD` znikają oba punkty G-962 i znany wcześniej `Ciasna:b 583.1,575.5` tego samego rodzaju. Zmienia wszystkie zawrotki w mieście o 0,5 m.
 - Zależność (23.11): zawrotki krótsze o 0,5 m przestawiły rozkład aut i test pętli przy deptaku odsłonił G-966 (auta z Bajkowskiego stojące na szwie pętli). Ten PR idzie po naprawie G-966; z nią test pętli przechodzi.
 
-### G-966 Auta z Bajkowskiego stoją na szwie pętli przy deptaku i blokują pętlę, gdy gracz patrzy
+### G-1008 Auta z Bajkowskiego stoją na szwie pętli przy deptaku i blokują pętlę, gdy gracz patrzy
+- Numer: do 29.11 zdublowany jako G-966 (ten sam numer ma wpis o słupach daszka Targu na Ruskiej); przenumerowany razem z odwołaniami w kodzie ruchu.
 - Status: naprawione (23.11, gałąź fix/g966-kieszen-petla, PR w drodze); wcześniej: zgłoszone (S4: auto stoi na pasie pętli, auta pętli czekają za nim, po kilku sekundach przeskakują na rozkład)
 - Gdzie: kieszeń na południe od deptaka (T-324), szew pętli `Lubartowska#13:b>Królewska#18:b+Królewska#18:f>Lubartowska#13:f+ring` przy (457,5; −153,9), początek zawrotki na Królewskiej
 - Dowód: trasy prawego i lewego pasa Bajkowskiego (`deptakMouthRoutes` w `packages/sim/src/content/traffic-deptak.ts`) kończą się w `back[0]`, dokładnie na szwie pętli, na tym samym pasie. Pojazd na końcu trasy, którą gracz widzi, stoi (`traffic-system.ts`, „held while the player watches”), więc auta pętli stają za nim (s ≈ 256 z 272) i po zwłoce wracają na rozkład skokiem. Sonda 23.11 (seed 3, 8:00, gracz 8 m od szwu): auto trasy 115 stoi na końcu (0,0 m od szwu), auto pętli 3003618 czeka 16 m przed szwem i przeskakuje z 256,1 na 54,9. Test `traffic-deptak.test.ts` („drives a ring vehicle on from its end to its start in view”) przechodzi na main przypadkiem: w jego 45 s żadne auto z Bajkowskiego nie dojeżdża do końca. Każda zmiana długości pasów (np. G-962, zawrotki o 0,5 m krótsze) przestawia rozkład i test pada.

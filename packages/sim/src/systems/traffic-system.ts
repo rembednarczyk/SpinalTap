@@ -219,15 +219,43 @@ const onItsWay = (self: Vehicle, o: Vehicle, wayOf: () => readonly { x: number; 
 /** How far ahead a vehicle looks: past its stopping distance and a margin (m). */
 const reachOf = (v: Vehicle): number => v.vehicle.half.l + 4 + (v.vehicle.v * v.vehicle.v) / (2 * BRAKE);
 
+type Pose = { readonly x: number; readonly z: number; readonly tx: number; readonly tz: number };
+
+/**
+ * How far ahead of `self` at `pose` the vehicle `o` is, when it is the one ahead `self` keeps
+ * behind (car following: its leader), or null: ahead within its reach and `o`'s length, across
+ * within both widths and a margin (two lanes squeeze together in a sharp bend, and the one behind
+ * there gives way).
+ */
+const leaderAt = (self: Vehicle, o: Vehicle, pose: Pose, reach: number): number | null => {
+  const dx = o.position.x - pose.x;
+  const dz = o.position.z - pose.z;
+  const fwd = dx * pose.tx + dz * pose.tz;
+  if (fwd <= 0 || fwd > reach + o.vehicle.half.l) return null;
+  return Math.abs(dx * pose.tz - dz * pose.tx) > self.vehicle.half.w + o.vehicle.half.w + SIDE_MARGIN ? null : fwd;
+};
+
+/**
+ * Is `o` queued behind `self`: `self` is its leader no further off than the gap it stops at (IDM's
+ * jam distance), so the rule of the vehicle ahead holds it until `self` moves on?
+ */
+const queuedBehind = (o: Vehicle, self: Vehicle): boolean => {
+  const fwd = leaderAt(o, self, { x: o.position.x, z: o.position.z, tx: Math.sin(o.yaw), tz: Math.cos(o.yaw) }, reachOf(o));
+  return fwd !== null && fwd - o.vehicle.half.l - self.vehicle.half.l <= FOLLOW_GAP;
+};
+
 /**
  * Gives way to a vehicle whose body would meet its own (G-744): an oncoming one at a bend, where a
  * body turns at once with its lane and swings across the other, or down a narrow street; one going
  * its way in the lane beside, where one of the two turns out across the other. The one `goesFirst`
  * does not choose waits short of where they meet.
  */
-const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead): void => {
+const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, queued = false): void => {
   const met = bodiesMeet(self, reach, o, reachOf(o));
   if (!met || goesFirst(self, met.a, o, met.b)) return;
+  // One queued behind it that stops short of where their bodies meet (braking as `drive` does) waits for it to move
+  // on: waiting for that one as well, both stood (G-999). One that would still drive into that place does not (G-744).
+  if (queued && met.b > 0 && (o.vehicle.v * o.vehicle.v) / (3 * BRAKE) < met.b) return;
   const gap = met.a - WAY_STEP;
   const allowed = gap <= 0 ? 0 : Math.sqrt(2 * BRAKE * gap);
   if (allowed < out.allowed) {
@@ -302,13 +330,9 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
       continue;
     }
     // Beside it in another lane going its way: their bodies meet where one turns out across the other.
-    if (o.vehicle.route !== st.route) giveWayToBody(self, o, reach, out);
-    const dx = o.position.x - pose.x;
-    const dz = o.position.z - pose.z;
-    const fwd = dx * pose.tx + dz * pose.tz;
-    if (fwd <= 0 || fwd > reach + o.vehicle.half.l) continue;
-    // With a margin: two lanes squeeze together in a sharp bend, and the one behind there gives way.
-    if (Math.abs(dx * pose.tz - dz * pose.tx) > st.half.w + o.vehicle.half.w + SIDE_MARGIN) continue;
+    if (o.vehicle.route !== st.route) giveWayToBody(self, o, reach, out, queuedBehind(o, self));
+    const fwd = leaderAt(self, o, pose, reach);
+    if (fwd === null) continue;
     const gap = fwd - st.half.l - o.vehicle.half.l;
     const allowed = gap <= FOLLOW_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - FOLLOW_GAP));
     if (allowed < out.allowed) {
@@ -521,7 +545,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   const plan = vehiclePlan(ctx.seed, st.route, st.index);
   const dt = ctx.dt;
   const tt = timetable(plan, ctx.state.domain.clock);
-  // A guest has no timetable on the lane it drives on as one (G-966): it keeps the lane's pace.
+  // A guest has no timetable on the lane it drives on as one (G-1008): it keeps the lane's pace.
   let lag = st.guest ? 0 : tt.s - st.s;
   if (lag > lane.length / 2) lag -= lane.length;
   if (lag < -lane.length / 2) lag += lane.length;
@@ -577,7 +601,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   st.v += Math.max(-BRAKE * 1.5 * dt, Math.min(ACCEL * dt, goal - st.v));
   if (goal <= 0 && st.v < 0.05) st.v = 0;
   st.s += st.v * dt;
-  // A ring's end is its start: on round it (the pocket south of the deptak, T-324); a guest leaves it there unseen (G-966).
+  // A ring's end is its start: on round it (the pocket south of the deptak, T-324); a guest leaves it there unseen (G-1008).
   if (lane.ring && st.s >= lane.length) {
     st.s -= lane.length;
     if (st.guest && !watched(ctx, player, v.position, TRAFFIC_RANGE[ctx.traffic].radius)) return remove(ctx, live, v);
@@ -589,7 +613,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
       remove(ctx, live, v);
       return;
     }
-    // Where its lane runs on into another's, on along it as a guest: held on its end it would stand in that lane's way (G-966).
+    // Where its lane runs on into another's, on along it as a guest: held on its end it would stand in that lane's way (G-1008).
     if (lane.then) [st.route, st.s, st.guest] = [lane.then.route, lane.then.s + (st.s - lane.length), true];
     else [st.s, st.v] = [lane.length - 0.01, 0];
   }

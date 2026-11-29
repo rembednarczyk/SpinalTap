@@ -35,7 +35,7 @@ export interface TrafficRoute {
   /** Its end is its start, the way it set out: driven round and round, its vehicles on from the end to the start (the pocket south of the deptak, T-324). */
   readonly ring?: true;
   /**
-   * Its lane runs on into another route's at its end (Bajkowskiego's into the pocket's ring south of the deptak, G-966):
+   * Its lane runs on into another route's at its end (Bajkowskiego's into the pocket's ring south of the deptak, G-1008):
    * that route's index and the arc length its lane goes on from there. A vehicle reaching the end in the player's view
    * drives on along it as a guest instead of standing on its end.
    */
