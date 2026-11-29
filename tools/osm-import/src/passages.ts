@@ -37,10 +37,10 @@ const widthOf = (l: Line): number => parseLength(l.tags.width) ?? (l.tags.highwa
 const BELOW_DEFAULT = 3.6;
 /**
  * The range a mapped `maxheight` may set the crown to (m): above a walker's head with the
- * springing above a door, and no higher than a gate in a house front. A typo in the map
- * ("1.8" for a car park barrier, "50") would otherwise seal or swallow the passage.
+ * springing above a door, and no higher than the Castle's carriage gate (5.8 m measured, G-078).
+ * A typo in the map ("1.8" for a car park barrier, "50") would otherwise seal or swallow the passage.
  */
-const VAULT_RANGE: readonly [number, number] = [2.2, 5];
+const VAULT_RANGE: readonly [number, number] = [2.2, 6];
 
 /**
  * Crown and rise of the vault (m): the default by width, or lower to the map's `maxheight` (G-089),
