@@ -150,6 +150,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: dziedziniec z `inner` multipoligonu jest otwarty i dostępny przejściem z OSM; `runsInside` widzi dziury, więc w586408568 (wirydarz Dominikanów → Zaułek Giedroycia, `tunnel=yes`) dostaje przejście przez r2366732 (uwaga kuratora z przeglądu G-076)
 - 13.11 audyt luk SM: ta sama reguła wypełnia 22 inne dziedzińce multipoligonów (ok. 6 450 m²): SM r5420359 420, r3119721 137, r6477272 112, r18246399/400/401 69+67+26, r6477346 63, r7224409 41; Krakowskie r1071052 2 849, r1071050 819, r14476826 638, r1071051 205, r1207679 204, r1207677 155, r5420467 96, r17337408 70, r1156579 31; Podzamcze r6476362 234, r6476361 213. Jedna reguła: inner >= 20 m² otwarty, chyba że NMPT/LoD2 pokazuje dach; ważność do S3. Proponowana kontrola courtyard-filled (baza 24 pierścienie).
 - 14.11: zakres poszerzony o dziedzińce Centrum Kultury r1071050 i Szkoły Urszulanek r14476826 (T-042). Test przyjęcia obejmuje też 4 drzewa z OSM (n7261650288…90, n9992771464), które mają wrócić do gry po otwarciu dziedzińców, czyli spadek osm-furniture-missing o 4.
+- 29.11 karta CK: z 819 m² r1071050 otworzyć tylko duży wirydarz w67884879 (615 m²); dwa małe są zadaszone (NMPT ok. 10 m), reguła z NMPT je zostawi. Holo-wystawa ADR-0111 nad dziedzińcem zależy od tej poprawki.
 
 ### G-080 Dach dwuspadowy i pulpitowy liczony od prostokąta całego obrysu
 - Status: zgłoszone (weryfikacja ADR-0064 etap 1, PR #78) · Ważność: S4 · Koszt: średni
@@ -2287,6 +2288,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 29.11 etap 2a ADR-0110 (gałąź feat/adr0110-zasadzka): zasadzka po zleceniu (ambush, zwrot setup) powstaje niezaalarmowana jak strażnik na posterunku, we wszystkich miejscach (contract-plan.ts). Nowe punkty hebi_stash poza wzrokiem Hany i ponad 25 m od niej: T2 na południe od włazu (443,5; 87,2), przekop P-2 przy wyjściu na T2 (417,6; 95,5) i (418,2; 91,0). Test contract-ambush.test.ts: przed 4 z 4 czerwone, po 4 z 4 zielone (gracz w kucki wraca włazem do Hany, zasadzka niezaalarmowana; idąc wprost na nią zostaje zauważony); także ziarno 11 i lockdown. contract-spawn-in-sight 23 -> 20 kluczy (znikają 419,66; 446,100; 439,101). Zapowiedź: brief.modifier.ambush wskazuje drogę powrotną, cel i dziennik po wykonaniu zlecenia z ambush albo setup mówią, że ktoś czeka (contract.objective.clearedAmbush, journal.returnPastAmbush). Zostaje na etap 2/3: strażnicy skrytki widzą gracza przy skrzyni i ich strzały budzą zasadzkę (contract-no-quiet-way hebi_stash), czujka hebi-lookout ma wyjście z włazu w stożku; zasadzki koi_back (300,-110: 19-25 m od Kaito) i quay_terminal (3 punkty widoczne od Genzō) bez zmiany punktów; zasadzki eliminate stoją przy celach i widzą gracza zaraz po pojawieniu się (brak czekania z pkt 1 w grze).
 - Etap 2a scalony w #1171 (29.11): zasadzka niezaalarmowana, punkty hebi_stash na drodze powrotu, zapowiedź w celu i dzienniku tylko w rodzajach z ambush (B1 weryfikatora: setup w protect, escort i infiltrate nie zapowiada nikogo). Zostaje: strażnicy skrytki widzą gracza przy skrzyni i ich strzały budzą zasadzkę (etap 2c, G-1024), czujka hebi-lookout przy włazie, koi_back i quay_terminal (etap 3).
 - 29.11 etap 2b ADR-0110 (gałąź feat/adr0110-rajd): fala rajdu na Oyajiego pojawia się, gdy gracz wejdzie w strefę 15 m przy jego stanowisku na P3 (|dy| < 1,5 m), albo po 45 s od przyjęcia, i tylko gdy gracz nie widzi żadnego jej punktu (world/crew-arrival.ts, wzorzec AI Director z Left 4 Dead, punkty stałe z treści). Nowe punkty: raid_north na P-1 przy alejce pokładu (402; 20-22,8), raid_east na chodniku Lubartowskiej (440,6; 18-24), oba w pasie targu, ponad 25 m od Hany i poza jej wzrokiem. Test contract-raid.test.ts: przed 5 z 5 czerwonych (fala po 6,5/9,5 s, gdy gracz jest na P0/P1; kontakt 5,3/8,6 s po pojawieniu się), po 5 z 5 zielonych (gracz biegnący od Hany wchodzi w strefę po 14,3 s; kontakt po 17,5 s raid_east i 18,5 s raid_north, ziarna 1-3, 5, 7-9, 12). Zostaje: zapowiedź „przygotuj się” w HUD (brak), opisy miejsc contract.site.raid_* mówią o schodach trzonów, a fala idzie schodami ruchomymi.
+- Etap 2b scalony w #1186 (29.11): fala rajdu na Oyajiego po dojściu gracza w strefę 15 m na P3 albo po 45 s, poza jego wzrokiem; kontakt po 16,2–20,8 s od pojawienia (podest nad schodami ruchomymi, galeria, lada); punkty raid_east na chodniku Lubartowskiej (440,6; 4–12). Zostaje: zapowiedź w HUD przed atakiem, opisy contract.site.raid_* (schody trzonów), etap 2c (skrytka Hebi).
 
 ### G-1020 Trzy stojaki rowerowe stawiają rower 0,17–0,21 m od ściany
 - Ważność: S4 · Zasięg: stojaki (704,5; 136,0) przed Bramą Grodzką, (245,9; −201,7), (665,5; 72,7), (853,2; 241,2)
@@ -2409,6 +2411,28 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, audyt G-1028)
 - Pakiet właściciela: packages/sim (furniture.ts, content/*-detail.ts)
 - Test przyjęcia: każdy obiekt z listy zatrzymuje gracza
+- 29.11 (G-1036, orkiestrator): donice Alchemii (hala, dach, plac, arkady: ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, FRONT_PLAZA_PROPS, FRONT_ROOM_MODELS) mają bryły z treści Alchemii (np. planterSolids tylko pod drzewem), nie z furnitureProps; np. donica przy fontannie P0 (416,3; 44,3) bez bryły, gracz przechodzi środkiem. G-1036 obejmuje tylko meble mapy (WORLD_STREET_PROPS).
+
+### G-1038 Rajd na Oyajiego po limicie 45 s: gracz czekający przy schodach P0 i P1 ma kontakt przed 15 s
+- Ważność: S4 · Zasięg: Alchemia, stopy schodów ruchomych P0 (425,6; 40,75) i P1 (417,5; 39)
+- Opis: Weryfikatorzy #1186 (29.11): gdy gracz zwleka u stóp schodów ruchomych P0 albo P1 na drodze fali, fala po limicie 45 s ma kontakt po 7,8–15,0 s od pojawienia (ziarna 5 i 7). ADR-0110 §2 mówi o 15 s po dojściu gracza, nie mówi, czy reguła obejmuje limit.
+- Status: zgłoszone (29.11, weryfikator #1186; decyzja do ADR-0110)
+- Pakiet właściciela: packages/sim (world/crew-arrival.ts, content/alchemia/market.ts)
+- Test przyjęcia: decyzja w ADR-0110 §2 i test postoju na drodze fali po limicie w contract-raid.test.ts
+
+### G-1039 Pogoda: stany krótsze niż 10 minut gry ok. 1,3 razy na dobę
+- Ważność: S4 · Zasięg: pogoda w całym mieście (core weatherAt)
+- Opis: Weryfikator #1190 (29.11): przy próbkach co 10 min, 365 dób, 16 ziaren 420–510 stanów rocznie trwa jedną próbkę: próg bez histerezy, więc dźwięk i HUD mogą na chwilę przełączyć stan. Kanały są ciągłe; dotyczy tylko id stanu.
+- Status: zgłoszone (29.11, weryfikator #1190)
+- Pakiet właściciela: packages/core (world/weather.ts)
+- Test przyjęcia: weather.test.ts: żaden stan nie trwa krócej niż 10 minut gry (histereza progów)
+
+### G-1040 Pomniki i rzeźby z OSM bez bryły w grze (m.in. Pomnik Matki Sybiraczki)
+- Ważność: S3 · Zasięg: 17 punktów w 4 dzielnicach, m.in. Sybiraczki (−162,2; −203), Kochanowskiego (130,6; −254), Obelisk Grunwaldzki (158,9; −252,7), Statua Maryi (180,3; −220), Koziołek Wiktoria (133,6; −239), Pomnik Ofiar Getta (66,7; 129,6), św. Józef (371,3; 119,5), MB Niepokalana (891,3; 583,9)
+- Opis: Przegląd kuratora karty CK (29.11): punkt sights tourism=artwork albo historic=memorial/monument z kształtem wolnostojącym bez rekwizytu monument/artwork w 3 m; rekwizyty bierze tylko statyczny plan z 29.10 (pas z < −200 poza nim, wyciąg furniture.json bez tourism=artwork); obeliski z G-099 wchodzą tu.
+- Status: zgłoszone (29.11, kurator, karta CK)
+- Pakiet właściciela: tools/osm-import (plan rekwizytów)
+- Test przyjęcia: kontrola skanu art-sight-no-prop: baza ok. 13 (17 bez neonu, liny i 2 murali z decyzją), po poprawce 0 poza listą wyłączeń
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
