@@ -2350,6 +2350,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/glitch-scan (test/bike-wheels.ts)
 - Test przyjęcia: kontrola liczy też oponę ponad 0,05 m w gruncie i rowery proceduralne; baza 0
 
+### G-1028 Meble i obiekty bez bryły kolizji: audyt całego miasta
+- Ważność: S3 · Zasięg: całe miasto: meble uliczne, detal miejsc, wnętrza
+- Opis: Zgłoszenie użytkownika 29.11: wszystkie słupki mają mieć kolizje; sprawdzić, gdzie jeszcze brakuje kolizji. Pomiar wstępny: słupki z tabeli mebli (2608) mają bryłę w furniture.ts (PARTS), ale bez bryły są m.in. figure 352, shrubs 299 (żywopłoty i krzewy), lamp-wall-lantern 191, granite-block 72, cafe-garden 37 (stoliki i krzesła), a-frame-sign 30, bus-stop 18, floodlight 15, planter 12, fountain-jets 11. Nie sprawdzone: słupki i meble spoza tabeli (detal miejsc gry, przejścia, Alchemia, wnętrza, dressing pomieszczeń), rysowane w engine bez odpowiednika w sim.
+- Status: zgłoszone (29.11, użytkownik; pomiar orkiestratora)
+- Pakiet właściciela: packages/sim (content/lublin/furniture.ts PARTS, content/*), packages/engine (rysowane bez bryły)
+- Test przyjęcia: kontrola skanu: każdy rysowany obiekt stały wyższy niż ok. 0,3 m i szerszy niż ok. 0,1 m ma bryłę w sim albo jest na liście świadomie przechodnich (np. fontanna, wiszące, płaskie); baza tylko spada
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
