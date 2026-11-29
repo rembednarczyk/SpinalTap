@@ -2359,6 +2359,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, przy G-999)
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: z oboma wpisami obrysy dalej niż 50 m od obu dróg bez zmian; landuse-bare-podzamcze zielony
+- Sonda 29.11 (orkiestrator): z wpisami T-381 i T-384 zmienia się m.in. trawa Nabrzeża ok. 1,5 km dalej, np. ring przy (2390; 380): zostaje wierzchołek (2389,8; 353,5), 0,056 m od prostej krawędzi, który bez wpisów usuwa simplifyRing (tolerancja 0,3, removeCollinear 0,02). Kanoniczny start pierścienia przed Douglas–Peuckerem (próba, niescalona) tego nie zmienia: ta sama różnica 36 linii w nabrzeze.generated.ts. Do sprawdzenia: czy ten ring z wpisami idzie przez simplifyRing (holed? powrót do oryginału przez selfIntersects?) i czy jego wejście (difference z sumą pasm ulic dzielnicy) ma z wpisami inne wierzchołki.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
