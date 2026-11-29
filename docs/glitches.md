@@ -2281,6 +2281,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: 10 kolejnych rozruchów podglądu w kontenerze daje ready w 180 s; ślad, który materiał albo efekt nie jest gotowy
 - 29.11: ten sam objaw w CI: fpp-hands i npr-perf (TPP) bez ready w 60 s na #1122 i #1138; po jednym ponowieniu oba zielone.
 
+### G-1014 Ekipy zleceń pojawiają się przy graczu po przyjęciu i nie dają drogi cichej
+- Ważność: S3 · Zasięg: wszystkie zlecenia; zgłoszone przy zleceniach Hany (retrieve, protect): postacie pojawiają się na miejscu i od razu otwierają konflikt
+- Opis: Zgłoszenie użytkownika 29.11: postacie zleceń Hany powstają na miejscu, otwierając konflikt (eskorta pod nosem); powinny powstawać gdzie indziej, a miejsce ma pozwalać przejść zlecenie cicho i głośno. Dotyczy wszystkich zleceń. Ekipa powstaje po przyjęciu przez streamer (contract-system.ts, spawnWaiting) w stałych punktach (market.ts TARG_CONTRACT_SITE_SPAWNS, contract-plans.ts SITE_PLANS). Wzorce: spawn poza polem widzenia gracza z minimalną odległością (AI Director, Left 4 Dead); starcie z wieloma podejściami, cichym i głośnym (immersive sim: Deus Ex, Dishonored). Audyt miejsc w toku (łowca, 29.11).
+- Status: zgłoszone (29.11, użytkownik)
+- Pakiet właściciela: packages/sim (content: market.ts, contract-plans.ts; systems: contract-system), packages/core (contracts)
+- Test przyjęcia: każda postać ekipy przy przyjęciu poza wzrokiem gracza i dalej niż ustalona odległość; każde miejsce ma drogę do celu poza stożkami widzenia strażników i front do wejścia głośno
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
