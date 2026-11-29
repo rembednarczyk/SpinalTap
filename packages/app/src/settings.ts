@@ -121,6 +121,8 @@ export const sanitizeSettings = (raw: unknown, defaults: SettingsVm = DEFAULT_SE
     aimMode: isAimMode(r.aimMode) ? r.aimMode : defaults.aimMode,
     crouchMode: isAimMode(r.crouchMode) ? r.crouchMode : defaults.crouchMode,
     sprintMode: isAimMode(r.sprintMode) ? r.sprintMode : defaults.sprintMode,
+    // 29.11: a new field, so SETTINGS_REV stays; old entries take the default (a crouch wins over sprint).
+    sprintLiftsCrouch: bool(r.sprintLiftsCrouch, defaults.sprintLiftsCrouch),
     // G-275: entries saved before the setting look over the right shoulder.
     shoulder: isShoulder(r.shoulder) ? r.shoulder : defaults.shoulder,
     mouseSensitivity: clamp(r.mouseSensitivity, 0.2, 3, defaults.mouseSensitivity),

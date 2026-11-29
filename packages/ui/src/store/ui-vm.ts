@@ -343,6 +343,8 @@ export interface SettingsVm {
   readonly crouchMode: AimMode;
   /** Sprint key: held (default), or pressed once to run until stopping. */
   readonly sprintMode: AimMode;
+  /** A sprint press stands her up from a toggled crouch (29.11); off: in a crouch the sprint key does nothing. */
+  readonly sprintLiftsCrouch: boolean;
   /** TPP camera over the right (default) or the left shoulder; a key swaps it in play. */
   readonly shoulder: CameraShoulder;
   /** Look speed multiplier, 1 = default. */
@@ -440,6 +442,7 @@ export const DEFAULT_SETTINGS: SettingsVm = {
   aimMode: "hold",
   crouchMode: "toggle",
   sprintMode: "hold",
+  sprintLiftsCrouch: false,
   shoulder: "right",
   mouseSensitivity: 1,
   adsSensitivity: 1,

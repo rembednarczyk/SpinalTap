@@ -4,6 +4,7 @@ import type { DomainEvents } from "@seki/core";
 import { BrowserInput, DEFAULT_KEYMAP, remap } from "@seki/engine";
 import { SIM_DT, TAKEDOWN_TIME, clinicPoint, gangerEntity, type Entity } from "@seki/sim";
 import { afterEach, describe, expect, it } from "vitest";
+import { buttonModesFor } from "../src/controls";
 import { feedTouchFire } from "../src/touch-fire";
 import { type Game, mountGame, unmountGame } from "./game-ui";
 import { teleport } from "./story-helpers";
@@ -27,7 +28,7 @@ const steps = (g: Game, n: number) =>
     const i = input!;
     for (let k = 0; k < n; k++) {
       const s = g.ui.getState().settings;
-      i.setButtonModes({ aim: s.aimMode, crouch: s.crouchMode, sprint: s.sprintMode });
+      i.setButtonModes(buttonModesFor(s));
       feedTouchFire(i.virtualPad, s, g.session.sim.player());
       g.session.step(i.poll());
     }
