@@ -223,4 +223,22 @@ describe("a shot down a sloping street (G-1024)", () => {
     expect(findItem(sim.domain.inventory, uid)?.loaded).toBe(0);
     for (const g of gang) expect(g.ai!.alerted, g.key).toBe(true);
   });
+
+  it("wakes them as well when she shoots in a jump, her feet up off the street (G-1024's third review)", () => {
+    const sim = Simulation.create({ seed: 1 });
+    const at = ground(829.9, 539.8);
+    teleportPlayer(sim, at);
+    sim.step();
+    const gang = [...sim.world].filter((e) => e.key?.startsWith("hebi-ruska-market") && e.ai);
+    expect(gang.length).toBe(3);
+    const uid = sim.player()!.combatant!.uid!;
+    patchDomain(sim, (d) => ({ ...d, inventory: updateItem(d.inventory, uid, (i) => ({ ...i, loaded: 1 })) }));
+    sim.step(input({ jump: true }));
+    for (let i = 0; i < 40 && sim.player()!.position.y - at.y < 0.6; i++) sim.step();
+    expect(sim.player()!.position.y - at.y).toBeGreaterThan(0.6);
+    sim.player()!.pitch = -0.6;
+    sim.step(input({ fire: true }));
+    expect(findItem(sim.domain.inventory, uid)?.loaded).toBe(0);
+    for (const g of gang) expect(g.ai!.alerted, g.key).toBe(true);
+  });
 });

@@ -234,11 +234,15 @@ const warnPlayer = (ctx: SimContext, shot: ShotRequest, hurtPlayer: boolean, imp
 
 /** Feet within this of the terrain stand on the ground (m): the paving's lift and a kerb's step. */
 const ON_GROUND = 0.5;
+/** In the air, feet as high as a jump's over the terrain still came off the ground (m; a jump lifts them some 1.2 m). */
+const OFF_GROUND_JUMP = 1.4;
 
-/** Does `p` stand on the ground, not on a floor, a deck or in a cellar (no terrain there: no)? */
-const onGround = (ctx: SimContext, p: Vec3): boolean => {
+/** Does a body at `p` stand on the ground, or jump off it, not on a floor, a deck or in a cellar (no terrain there: no)? */
+const onGround = (ctx: SimContext, p: Vec3, airborne = false): boolean => {
   const grid = ctx.streamer.ground.gridAt(p.x, p.z);
-  return grid !== null && Math.abs(p.y - terrainHeightAt(grid, p.x, p.z)) < ON_GROUND;
+  if (grid === null) return false;
+  const over = p.y - terrainHeightAt(grid, p.x, p.z);
+  return airborne ? over > -ON_GROUND && over < OFF_GROUND_JUMP : Math.abs(over) < ON_GROUND;
 };
 
 /**
@@ -259,12 +263,12 @@ const onGround = (ctx: SimContext, p: Vec3): boolean => {
 export const alertNearbyGangers = (ctx: SimContext, at: Vec3, radius: number, source?: Entity): void => {
   const ownBusiness = source !== undefined && !source.player && source.ai !== undefined && !source.ai.alerted ? source.faction : undefined;
   const from = source?.position ?? at;
-  const fromGround = onGround(ctx, from);
+  const fromGround = onGround(ctx, from, source?.fall !== undefined);
   for (const g of ctx.world.with("ai")) {
     // Someone knocked out hears nothing (ADR-0065).
     if (g.unconscious || (ownBusiness !== undefined && g.faction === ownBusiness)) continue;
     if (Math.hypot(g.position.x - at.x, g.position.z - at.z) > radius) continue;
-    const level = Math.abs(g.position.y - from.y) < LEVEL_GAP || (fromGround && onGround(ctx, g.position));
+    const level = Math.abs(g.position.y - from.y) < LEVEL_GAP || (fromGround && onGround(ctx, g.position, g.fall !== undefined));
     if (level || clearSight(ctx.world, at, chestOf(g))) g.ai.alerted = true;
   }
 };
