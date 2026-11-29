@@ -13,8 +13,8 @@ import { worldTimeScale } from "./ability-system";
 import { inPlayerView } from "./crime-system";
 
 type Vehicle = Entity & { vehicle: VehicleState; velocity: Vec3 };
-/** The traffic's own clock, the one of its timetables, and this step's time on it (s). */
-type TrafficTime = { readonly clock: GameClock; readonly dt: number };
+/** The traffic's own clock, the one of its timetables, this step's time on it (s), and is the world slowed. */
+type TrafficTime = { readonly clock: GameClock; readonly dt: number; readonly slowed: boolean };
 
 /** Steps between looks at which vehicles come and go (a look may cast a ray per vehicle). */
 const LOOK_STEPS = 10;
@@ -409,7 +409,7 @@ export const createTrafficSystem = (): System => {
       for (const [id, e] of live) if (!ctx.world.has(e)) live.delete(id);
       const step = trafficStep(behind, ctx.dt, worldTimeScale(ctx));
       behind = step.behind;
-      const time: TrafficTime = { clock: { seconds: ctx.state.domain.clock.seconds - behind * GAME_SECONDS_PER_REAL_SECOND }, dt: step.dt };
+      const time: TrafficTime = { clock: { seconds: ctx.state.domain.clock.seconds - behind * GAME_SECONDS_PER_REAL_SECOND }, dt: step.dt, slowed: step.slowed };
       const player = ctx.session.gameOver ? null : (ctx.world.with("player").first ?? null);
       const focus = player?.position ?? null;
       // A new game, a load, a metro ride or a teleport: the street fills at once.
@@ -430,14 +430,15 @@ export const createTrafficSystem = (): System => {
  * One step on the traffic's clock (G-1015): how far it is behind the day's after the step and the
  * step's time on it (s). Slowed with the world (the overdrive, the scanner, ADR-0010), it falls
  * behind by the time it lost, so a car keeps to its timetable without a jump, but never further than
- * `BEHIND_MAX`: past that a car falls behind its timetable as in a hold-up, back on it out of sight.
+ * `BEHIND_MAX`: past that a car falls behind its timetable as in a hold-up (and while slowed does not
+ * hurry after it, G-1018), back on it out of sight or by its hurry once the world is unslowed.
  * Unslowed, it runs at a car's hurry till it is the day's again, and the street is as if unslowed.
  * Never saved, as the vehicles: a load in the window or the catching up puts them on the day's.
  */
-const trafficStep = (behind: number, dt: number, scale: number): { behind: number; dt: number } => {
-  if (scale < 1) return { behind: Math.min(BEHIND_MAX, behind + dt * (1 - scale)), dt: dt * scale };
+const trafficStep = (behind: number, dt: number, scale: number): { behind: number; dt: number; slowed: boolean } => {
+  if (scale < 1) return { behind: Math.min(BEHIND_MAX, behind + dt * (1 - scale)), dt: dt * scale, slowed: true };
   const gain = Math.min(behind, dt * (HURRY - 1));
-  return { behind: behind - gain, dt: dt + gain };
+  return { behind: behind - gain, dt: dt + gain, slowed: false };
 };
 
 /** Would the player see a vehicle come or go at `p`? */
@@ -585,7 +586,10 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
     // It lands at the speed of where it lands: braking from its old speed would take it through a turn round fast.
     st.v = Math.min(st.v, tt.v, turning() ? TURN_SPEED : Infinity);
   }
-  let want = st.guest ? plan.speed : Math.max(0, Math.min(plan.speed * HURRY, tt.v + GAIN * lag));
+  // Slowed, a car drives its timetable's pace and never hurries after it (G-1018): a scanner held past
+  // BEHIND_MAX runs the timetable on at the day's pace, and hurrying after it drove the car at 0.78, not 0.6.
+  const chase = time.slowed ? Math.min(0, lag) : lag;
+  let want = st.guest ? plan.speed : Math.max(0, Math.min(plan.speed * HURRY, tt.v + GAIN * chase));
   if (turning()) want = Math.min(want, TURN_SPEED);
   if (!st.panic && shots.some((p) => flat(p, v.position) < PANIC_RADIUS)) {
     const kind = coin(v.id, ctx.tick) ? "stop" : "flee";
