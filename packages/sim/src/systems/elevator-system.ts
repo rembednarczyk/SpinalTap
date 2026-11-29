@@ -50,7 +50,9 @@ const lift = (e: Entity & { solid: NonNullable<Entity["solid"]> }, dy: number): 
 /**
  * Drives lift platforms and their gates (ADR-0020). Riders (feet on the platform top) move with
  * it in the same step and cannot walk off mid-ride; a body under a descending platform stops it. Runs before movement, so
- * the floor test sees where the platform is now.
+ * the floor test sees where the platform is now. A gate does not rise into a body standing in its
+ * line (G-375): it holds where it is, as a lift door's safety edge or light curtain holds it open,
+ * and closes once the way is clear.
  */
 export const elevatorSystem: System = {
   name: "elevator",
@@ -102,7 +104,9 @@ export const elevatorSystem: System = {
       const want = open ? g.gate.closed.max.y - g.gate.travel : g.gate.closed.max.y;
       const now = g.solid.max.y;
       if (now === want) continue;
-      lift(g, Math.sign(want - now) * Math.min(GATE_SPEED * ctx.dt, Math.abs(want - now)));
+      const dy = Math.sign(want - now) * Math.min(GATE_SPEED * ctx.dt, Math.abs(want - now));
+      if (dy > 0 && bodies.some((b) => overFootprint(g.solid, b.position.x, b.position.z, b.body.radius) && b.position.y < now + dy && b.position.y + b.body.height > g.solid.min.y)) continue;
+      lift(g, dy);
     }
   },
 };
