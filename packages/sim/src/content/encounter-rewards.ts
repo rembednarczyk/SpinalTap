@@ -39,8 +39,9 @@ export const ENCOUNTER_REWARDS: Readonly<Record<string, EncounterReward>> = {
 export const MICRO_SPOTS: Readonly<Record<DistrictId, readonly Vec3[]>> = {
   // ADR-0091 stage 5b: 7 per district, on pavements and squares of real streets, 40 m and more off the gangs' cores,
   // 50 m off churches and 100 m off places of memory (`street-crime-board.test.ts`). Then the deptak of Krakowskie
-  // Przedmieście, Plac Litewski, Karmelicka and Peowiaków. The second moved 44 m south-west, off the church it stood 18 m from.
-  "shinsekai-7": [spotNear(290, -84), spotNear(313, -113), spotNear(205, -63), spotNear(0, -54), spotNear(108, 72), spotNear(264, 144), spotNear(66, -222)],
+  // Przedmieście, Plac Litewski, Karmelicka and Peowiaków. The second moved 44 m south-west, off the church it stood 18 m from;
+  // Plac Litewski's 39 m north onto the square, 50 m off the Capuchins' friary once it has its name (T-390).
+  "shinsekai-7": [spotNear(290, -84), spotNear(313, -113), spotNear(205, -63), spotNear(0, -15), spotNear(108, 72), spotNear(264, 144), spotNear(66, -222)],
   // The third off Zaułek Panasa to the square east of the Trybunał: 40 m and more off the gangs' cores (ADR-0091, decision 9).
   // The second 6 m north-east of where it stood, clear of the corner by it (its people and the van need the room).
   // Then Podwale under the Old Town's east slope, Kowalska, Olejna and Rybna.
