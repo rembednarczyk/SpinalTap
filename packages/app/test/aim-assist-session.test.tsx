@@ -7,6 +7,7 @@ import { type SettingsVm, patchUi } from "@seki/ui";
 import { afterEach, describe, expect, it } from "vitest";
 import { aimTargetAlong, feedAimAssist } from "../src/aim-assist-feed";
 import { feedLookTuning, viewLook } from "../src/look-tuning";
+import { buttonModesFor } from "../src/controls";
 import { feedTouchFire } from "../src/touch-fire";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
 
@@ -77,7 +78,7 @@ const steps = (g: Game, n: number) =>
     const i = input!;
     for (let k = 0; k < n; k++) {
       const s = g.ui.getState().settings;
-      i.setButtonModes({ aim: s.aimMode, crouch: s.crouchMode, sprint: s.sprintMode });
+      i.setButtonModes(buttonModesFor(s));
       feedLookTuning(i, s);
       feedTouchFire(i.virtualPad, s, g.session.sim.player());
       feedAimAssist(i.aimAssist, s, g.session.sim, i.shoulder.left);

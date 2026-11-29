@@ -1,5 +1,5 @@
-import { type Action, DEFAULT_KEYMAP, type KeyMap } from "@seki/engine";
-import type { ControlBindingVm } from "@seki/ui";
+import { type Action, type ButtonModes, DEFAULT_KEYMAP, type KeyMap } from "@seki/engine";
+import type { ControlBindingVm, SettingsVm } from "@seki/ui";
 
 /**
  * The remappable controls in the order the settings list them. The UI names them in the chosen
@@ -63,3 +63,14 @@ export const bindKey = (bindings: Readonly<Record<string, readonly string[]>>, a
   }
   return next;
 };
+
+/**
+ * Hold or toggle for aim, crouch and sprint, and "Sprint stands up from crouch" (29.11), as the
+ * input adapter's `setButtonModes` takes them.
+ */
+export const buttonModesFor = (s: Pick<SettingsVm, "aimMode" | "crouchMode" | "sprintMode" | "sprintLiftsCrouch">): ButtonModes => ({
+  aim: s.aimMode,
+  crouch: s.crouchMode,
+  sprint: s.sprintMode,
+  sprintLiftsCrouch: s.sprintLiftsCrouch,
+});
