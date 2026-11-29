@@ -2331,7 +2331,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (props-place)
 
-### G-1003 Trasy 76 i 77 jadą czołowo po jednej linii na Ruskiej
+### G-1007 Trasy 76 i 77 jadą czołowo po jednej linii na Ruskiej
 - Ważność: S3 · Zasięg: Ruska x 1000–1035, podzamcze-2-1; traffic-junction-drive ziarna 9 i 11 (zakleszczenia po 58 s), także na main
 - Opis: Pas trasy 76 po zmianie pasa (G-989) i pas trasy 77 leżą na jednej linii w przeciwnych kierunkach; auta spotykają się czołowo i stoją. Znalezione przy G-999 (28.11).
 - Status: zgłoszone (29.11, przy G-999)
