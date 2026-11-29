@@ -11,6 +11,7 @@ import type { Pt } from "./geometry.ts";
 type Poly = readonly Pt[];
 
 interface Solid {
+  readonly prop: string;
   readonly p: Pt;
   readonly r: number;
   readonly parts: readonly Poly[];
@@ -56,10 +57,20 @@ const hull = (pts: readonly Pt[]): Pt[] => {
  * posts or inside a shelter, under the canvas or the roof the renderer draws over them.
  */
 const solidOf = (item: StreetPropItem): Solid => ({
+  prop: item.prop,
   p: { x: item.x, z: item.z },
   r: furnitureRadius(item),
   parts: [hull(furniturePrisms(item).flatMap((pr) => pr.points.map((q) => ({ x: item.x + q.x, z: item.z + q.z }))))],
 });
+
+/**
+ * A stall keeps room round it from the street's fixed pieces (G-073): a buyer stands at its counter, so it is set
+ * 0.9 m clear of a tree, a bike rack, a ticket machine and an advertising column, not only off their solids.
+ */
+const STALL_ROOM = { margin: 0.9, from: new Set(["tree", "bike-rack", "ticket-machine", "advertising-column"]) } as const;
+
+/** A convex polygon grown by `m` each way (the hull of its corners moved ±m on both axes: a little more than an offset). */
+const grown = (poly: Poly, m: number): Poly => hull(poly.flatMap((q) => [-m, m].flatMap((dx) => [-m, m].map((dz) => ({ x: q.x + dx, z: q.z + dz })))));
 
 /** Kinds left out: bollards stand in tight rows of their own, a cover has no solid. */
 const LOOSE: ReadonlySet<string> = new Set(["bollard", "manhole"]);
@@ -75,9 +86,13 @@ export class PropSolidIndex {
     if (LOOSE.has(item.prop)) return false;
     const s = solidOf(item);
     if (s.r === 0) return false;
-    return this.grid.some(s.p.x - s.r - this.reach, s.p.z - s.r - this.reach, s.p.x + s.r + this.reach, s.p.z + s.r + this.reach, (o) => {
-      if (Math.hypot(o.p.x - s.p.x, o.p.z - s.p.z) >= o.r + s.r) return false;
-      return o.parts.some((a) => s.parts.some((b) => depth(a, b) > 0));
+    const room = item.prop === "market-stall" ? STALL_ROOM.margin : 0;
+    const roomy = room > 0 ? s.parts.map((b) => grown(b, room)) : s.parts;
+    const far = s.r + this.reach + room;
+    return this.grid.some(s.p.x - far, s.p.z - far, s.p.x + far, s.p.z + far, (o) => {
+      const keep = room > 0 && STALL_ROOM.from.has(o.prop);
+      if (Math.hypot(o.p.x - s.p.x, o.p.z - s.p.z) >= o.r + s.r + (keep ? room * Math.SQRT2 : 0)) return false;
+      return o.parts.some((a) => (keep ? roomy : s.parts).some((b) => depth(a, b) > 0));
     });
   }
 
