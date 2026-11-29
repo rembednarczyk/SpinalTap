@@ -1,3 +1,4 @@
+import { FaraHoloSync } from "../presenters/fara-holo";
 import { W3MissionSync } from "../presenters/w3-mission";
 import { ABILITY_CATALOG, type DomainState, type AudioPort, type ImplantGrades, type RenderPort, dayOf, dayPhase, daylight, formatClock, loadoutAbility, secondOfDay, stackRoom, workingCyberware } from "@seki/core";
 import { DISTRICTS, type DistrictId, type Entity, SIM_HZ, type Simulation, ground, interiorAt } from "@seki/sim";
@@ -92,9 +93,11 @@ export class HudSync implements ContractIntents {
   private daylightSent: number | null = null;
   /** W-3's line by the job (ADR-0082 stage 3): its beacons and screens. */
   private readonly w3Mission: W3MissionSync;
+  private readonly faraHolo: FaraHoloSync;
 
   constructor(private readonly deps: HudSyncDeps) {
     this.w3Mission = new W3MissionSync(deps.render, deps.audio);
+    this.faraHolo = new FaraHoloSync(deps.render);
   }
 
   /** The player fought within a few seconds or is hunted: the contextual HUD shows. */
@@ -106,6 +109,7 @@ export class HudSync implements ContractIntents {
   reset(next: Simulation): void {
     this.daylightSent = null;
     this.w3Mission.reset();
+    this.faraHolo.reset();
     this.deps.wave1.reset();
     this.deps.wave2.reset();
     this.deps.gps.reset();
@@ -117,6 +121,7 @@ export class HudSync implements ContractIntents {
     this.syncTimeOfDay();
     const sim = this.deps.sim();
     this.w3Mission.frame(sim.domain, sim.tick, sim.player()?.position ?? null);
+    this.faraHolo.frame(sim.domain);
     this.announceDistrict();
     this.sync();
   }

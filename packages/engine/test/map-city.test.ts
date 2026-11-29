@@ -9,6 +9,8 @@ import { type MapBuilding, facadeFrame, hiddenWall, seedBin, wallMeta } from "..
 import { planFarBuilding, planNearBuilding } from "../src/renderer/mapcity/facade-plan";
 import { SHOPFRONT_BIT, WINDOW_STYLE, facadeStyle } from "../src/renderer/mapcity/facade-style";
 import { MAP_LOD, MapCity, type MapView } from "../src/renderer/mapcity/map-city";
+import { FaraHoloState } from "../src/renderer/mapcity/fara-holo-signs";
+import { FARA_HOLO } from "@seki/sim";
 import { cleanRing } from "../src/renderer/mapcity/polygon";
 import { MAP_SIGN_KIND, planBuildingSigns } from "../src/renderer/mapcity/sign-plan";
 import { stackTiers } from "../src/renderer/mapcity/vertical-plan";
@@ -220,6 +222,29 @@ describe("map city batches (ADR-0044)", () => {
     if (resident.size === 2) expect([...resident.values()].reduce((a, b) => a + b, 0)).toBeLessThan(2_500_000);
     return city;
   };
+
+  it("builds the fara's cell again without the hologram's panes once it goes dark, and with them once it is back (ADR-0108)", () => {
+    const scene = new Scene(new NullEngine());
+    const faraHolo = new FaraHoloState();
+    const city = new MapCity({ scene, materials: new ToonMaterials(scene), shadow: null, quality: "high", signAtlas: RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene), faraHolo });
+    const square = [
+      { x: -3, z: -3 },
+      { x: 3, z: -3 },
+      { x: 3, z: 3 },
+      { x: -3, z: 3 },
+    ];
+    city.spawn(1, building(square, 1), { x: FARA_HOLO.x + 20, y: 0, z: FARA_HOLO.z + 20 });
+    city.flush();
+    const signs = () => city.meshes.filter((m) => m.name.startsWith("map-signs-")).reduce((n, m) => n + m.getTotalVertices(), 0);
+    const lit = signs();
+    expect(lit).toBeGreaterThan(0);
+    faraHolo.set(false);
+    city.flush();
+    expect(signs()).toBeLessThan(lit);
+    faraHolo.set(true);
+    city.flush();
+    expect(signs()).toBe(lit);
+  });
 
   it("builds Krakowskie Przedmieście and Nabrzeże of the generated Lublin with near detail around Plac Litewski and far blocks beyond", () => {
     const city = buildPart("first", LUBLIN_CHUNKS.filter(firstPart));

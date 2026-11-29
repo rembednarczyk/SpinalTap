@@ -7,6 +7,7 @@ import { groundLift } from "./ground-lift";
 import { MapCity } from "./mapcity/map-city";
 import { sightBlocked } from "./mapcity/sight";
 import { SiteTexts } from "./mapcity/construction/site-signs";
+import { FaraHoloState } from "./mapcity/fara-holo-signs";
 
 export interface MapCitySlotDeps {
   readonly scene: Scene;
@@ -28,6 +29,8 @@ export class MapCitySlot {
   private reduceFlashes = false;
   /** The building sites' board texts the app hands over (ADR-0087 stage 2), kept for a city made later. */
   readonly siteTexts = new SiteTexts();
+  /** The fara's hologram on or off (ADR-0108), kept for a city made later. */
+  readonly faraHolo = new FaraHoloState();
 
   constructor(private readonly deps: MapCitySlotDeps) {}
 
@@ -40,7 +43,7 @@ export class MapCitySlot {
   get(): MapCity {
     if (!this.city) {
       const { scene, materials, shadow, quality } = this.deps;
-      this.city = new MapCity({ scene, materials, shadow, quality, siteTexts: this.siteTexts });
+      this.city = new MapCity({ scene, materials, shadow, quality, siteTexts: this.siteTexts, faraHolo: this.faraHolo });
       this.city.setDaylight(this.daylight);
       this.city.setReduceFlashes(this.reduceFlashes);
       const props = this.deps.props();

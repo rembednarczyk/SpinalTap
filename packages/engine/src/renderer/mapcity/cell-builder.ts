@@ -47,6 +47,8 @@ export interface CellBuilderDeps {
   readonly water: MapWaterMaterial;
   /** The building sites' board texts in the player's language (ADR-0087 stage 2), by catalog key. */
   readonly siteTexts: () => SiteTextMap;
+  /** Whether the fara's hologram is on (ADR-0108): off, its cell has no panes. */
+  readonly faraLit: () => boolean;
 }
 
 /**
@@ -95,7 +97,7 @@ export class CellBuilder {
     // And the neons of the deptak on Lubartowska on the tenement across from it (ADR-0074 C7).
     if (!signs.empty) planDeptakSigns(signs, cell.bounds);
     // And the hologram of the parish church over its foundations on Plac po Farze, whether the cell has signs or not.
-    planFaraHolo(signs, cell.bounds);
+    if (this.deps.faraLit()) planFaraHolo(signs, cell.bounds);
     // And the markets' festoons (Plac Zamkowy's from its lamp posts, the night markets' across their aisles) and their canopies' neon strips (24.11).
     planFestoons(signs, cell.bounds);
     planNeonEdges(signs, cell.bounds);

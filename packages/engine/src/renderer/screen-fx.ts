@@ -228,10 +228,11 @@ export class ScreenFx {
         this.applyLook();
         materials.get("dressing").setFloat("selfLit", 1 - 0.5 * Math.max(0, Math.min(1, effect.daylight)));
         return;
-      // W-3's line (ADR-0082): the renderer hands these to its view, not to the screen.
+      // W-3's line (ADR-0082): the renderer hands these to its view, not to the screen; the fara's hologram (ADR-0108) to the map city.
       case "alarm-light":
       case "line-screens":
       case "line-wrecks":
+      case "fara-holo":
         return;
       default:
         this.playActor(effect);
