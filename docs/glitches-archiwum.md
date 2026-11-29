@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-078 Brama Zamku z domyślnymi wymiarami przejazdu
+- Status: naprawione (29.11, #1132 scalony); wcześniej: w PR (29.11, gałąź fix/g078-brama-zamku; test tools/osm-import/test/castle-gate.test.ts); wcześniej: zgłoszone (audyt bram i przejazdów) · Ważność: S4 · Koszt: mały
+- Gdzie: brama wjazdowa Zamku, 2,4 × 3,4 m domyślnie; T-040
+- Test przyjęcia: wymiar zmierzony ze zdjęcia jako korekta w `corrections.ts` (ADR-0042)
+- Pomiar (kurator, 1.11): portal ok. 3,8 × 5,8 m (zdjęcie Commons z wiaduktu Zamkowej, skala z osób, ±0,7 m); plan `docs/plany/zamek-lubelski.md`, etap Z0
+
 ### G-085 Ścieżki w remoncie (`highway=construction`) bez nawierzchni
 - Status: naprawione (29.11, #1130 scalony); wcześniej: w PR (29.11, gałąź fix/g085-sciezki-remont; test tools/osm-import/test/paths-under-castle.test.ts); wcześniej: zgłoszone (audyt dróg) (T-050) · Ważność: S4 · Zasięg: 3 drogi, 316 m · Koszt: mały
 - Propozycja: korekta typu na `path` (poprzednia wersja OSM) z odsyłaczem T-050
