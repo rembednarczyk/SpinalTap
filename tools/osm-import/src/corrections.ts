@@ -159,12 +159,6 @@ export const TAG_CORRECTIONS: readonly TagCorrection[] = [
   // stand 9.6..10.1 m apart (centre lines), about 11 m with the balustrades on the orthophoto.
   ...stairs(["w1435832499", "w1305940836", "w1305889408", "w1305940837", "w1306105687"], "biegi"),
   ...stairs(["w1435832498", "w56965512", "w1305889407", "w1305940838", "w48500135", "w1306105686"], "podesty"),
-  // The paths under the castle hill closed for works since 11.05.2026 (changeset 182499298, "teren
-  // ogrodzony, dłuższy remont"): `highway=construction` with no `construction=*` laid no band. In
-  // 2077 the works are long done: back to the `highway=path` of their previous versions (G-085).
-  { id: "w65351909", tags: { highway: "path", lit: "yes" }, reason: "ścieżka pod wzgórzem zamkowym w remoncie od 05.2026: highway=path z poprzedniej wersji OSM (oświetlona)", ref: "T-050" },
-  { id: "w56965507", tags: { highway: "path" }, reason: "ścieżka pod wzgórzem zamkowym w remoncie od 05.2026: highway=path z poprzedniej wersji OSM", ref: "T-050" },
-  { id: "w65351903", tags: { highway: "path" }, reason: "ścieżka pod wzgórzem zamkowym w remoncie od 05.2026: highway=path z poprzedniej wersji OSM", ref: "T-050" },
   ...TAG_CORRECTIONS_TAIL,
   ...LANDMARK_HEIGHT_CORRECTIONS,
   ...SURFACE_STOREYS,
