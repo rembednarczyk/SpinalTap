@@ -176,6 +176,8 @@ export const pl = {
   "settings.aimMode": "Przycisk celowania",
   "settings.crouchMode": "Kucanie",
   "settings.sprintMode": "Sprint",
+  "settings.sprintLiftsCrouch": "Bieg podnosi z kucania",
+  "settings.sprintLiftsCrouch.hint": "Wyłączone: w kucaniu przycisk biegu nic nie robi, wstajesz kucaniem albo skokiem. Włączone: bieg podnosi z kucania i biegniesz.",
   "settings.mode.hold": "Przytrzymaj",
   "settings.mode.toggle": "Przełącz",
   "settings.shoulder": "Ramię kamery TPP",

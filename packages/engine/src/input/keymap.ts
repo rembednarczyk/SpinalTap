@@ -374,61 +374,77 @@ export class AimLatch {
 class Latch {
   mode: ButtonMode = "hold";
   latched = false;
+  /** The button went down this tick. */
+  pressed = false;
   private wasDown = false;
 
   apply(down: boolean): boolean {
-    const pressed = down && !this.wasDown;
+    this.pressed = down && !this.wasDown;
     this.wasDown = down;
     if (this.mode === "hold") {
       this.latched = false;
       return down;
     }
-    if (pressed) this.latched = !this.latched;
+    if (this.pressed) this.latched = !this.latched;
     return this.latched;
   }
 
   reset(): void {
     this.latched = false;
+    this.pressed = false;
     this.wasDown = false;
   }
 }
 
+/** Hold or toggle for each of the three buttons, and whether a sprint press stands her up from a crouch. */
+export interface ButtonModes {
+  readonly aim: ButtonMode;
+  readonly crouch: ButtonMode;
+  readonly sprint: ButtonMode;
+  /** "Sprint stands up from a crouch" in the control settings (29.11); off by default. */
+  readonly sprintLiftsCrouch?: boolean;
+}
+
 /**
- * Hold or toggle for aim, crouch and sprint, as PC games offer in their control settings.
- * A toggled sprint ends when the player stops moving forward, aims, or crouches; a toggled
- * crouch ends on a sprint or a jump. The frame then says what the player wants this tick.
+ * Hold or toggle for aim, crouch and sprint, as PC games offer in their control settings. The
+ * stance has a priority, as in stealth games: a crouch wins over a sprint, so in a crouch the
+ * sprint button does nothing (she stands with the crouch button or a jump), and crouching ends
+ * a toggled sprint. A held sprint comes back once the crouch is off. With `sprintLiftsCrouch`
+ * (as in action games) a sprint press drops a toggled crouch and she runs. A toggled sprint also
+ * ends when the player stops moving forward or aims. The frame then says what the player wants
+ * this tick.
  */
 export class InputLatches {
   private readonly aim = new Latch();
   private readonly crouch = new Latch();
   private readonly sprint = new Latch();
+  private sprintLiftsCrouch = false;
 
-  setModes(modes: {
-    aim: ButtonMode;
-    crouch: ButtonMode;
-    sprint: ButtonMode;
-  }): void {
+  setModes(modes: ButtonModes): void {
     for (const key of ["aim", "crouch", "sprint"] as const) {
       if (this[key].mode !== modes[key]) this[key].reset();
       this[key].mode = modes[key];
     }
+    this.sprintLiftsCrouch = modes.sprintLiftsCrouch ?? false;
   }
 
   apply(frame: InputFrame): InputFrame {
     const aim = this.aim.apply(frame.aim);
+    let crouch = this.crouch.apply(frame.crouch);
     let sprint = this.sprint.apply(frame.sprint);
-    if (
-      this.sprint.mode === "toggle" &&
-      sprint &&
-      (frame.moveZ <= 0.1 || aim)
-    ) {
+    // A crouch pressed this tick wins over a sprint pressed with it.
+    const lifts = this.sprintLiftsCrouch && this.sprint.pressed && !this.crouch.pressed;
+    if (this.crouch.mode === "toggle" && crouch && (frame.jump || lifts)) {
+      this.crouch.latched = false;
+      crouch = false;
+    }
+    if (crouch) {
       this.sprint.latched = false;
       sprint = false;
     }
-    let crouch = this.crouch.apply(frame.crouch);
-    if (this.crouch.mode === "toggle" && crouch && (sprint || frame.jump)) {
-      this.crouch.latched = false;
-      crouch = false;
+    if (this.sprint.mode === "toggle" && sprint && (frame.moveZ <= 0.1 || aim)) {
+      this.sprint.latched = false;
+      sprint = false;
     }
     return aim === frame.aim &&
       sprint === frame.sprint &&

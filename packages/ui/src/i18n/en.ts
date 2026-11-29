@@ -179,6 +179,8 @@ export const en = {
   "settings.aimMode": "Aim button",
   "settings.crouchMode": "Crouch",
   "settings.sprintMode": "Sprint",
+  "settings.sprintLiftsCrouch": "Sprint stands up from crouch",
+  "settings.sprintLiftsCrouch.hint": "Off: while crouched the sprint button does nothing; stand up with crouch or jump. On: sprint stands you up and you run.",
   "settings.mode.hold": "Hold",
   "settings.mode.toggle": "Toggle",
   "settings.shoulder": "TPP camera shoulder",

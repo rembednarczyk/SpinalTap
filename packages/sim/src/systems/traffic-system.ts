@@ -1,4 +1,4 @@
-import { type EntityId, type EventBus, type DomainEvents, type Vec3, terrainHeightAt } from "@seki/core";
+import { type EntityId, type EventBus, type DomainEvents, type GameClock, type Vec3, GAME_SECONDS_PER_REAL_SECOND, terrainHeightAt } from "@seki/core";
 import { p1DriveFloor } from "../content/alchemia/parking";
 import { surfaceLiftAt } from "../content/lublin/roads";
 import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute } from "../content/traffic";
@@ -9,9 +9,12 @@ import { roomBeforePlayerCars } from "./traffic-player-cars";
 import type { Entity, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { VEHICLE_IDS_PER_ROUTE, halfSize, lanePose, timetable, vehicleCount, vehicleId, vehiclePlan } from "../world/traffic";
+import { worldTimeScale } from "./ability-system";
 import { inPlayerView } from "./crime-system";
 
 type Vehicle = Entity & { vehicle: VehicleState; velocity: Vec3 };
+/** The traffic's own clock, the one of its timetables, and this step's time on it (s). */
+type TrafficTime = { readonly clock: GameClock; readonly dt: number };
 
 /** Steps between looks at which vehicles come and go (a look may cast a ray per vehicle). */
 const LOOK_STEPS = 10;
@@ -23,6 +26,8 @@ const GAIN = 0.5;
 const TURN_BRAKE = 12;
 /** Most a vehicle drives over its lane's speed to catch up with its timetable. */
 const HURRY = 1.3;
+/** Furthest the traffic's clock falls behind the day's (real s): the longest overdrive (4 s, Capacitor 1.4) at 0.3. */
+const BEHIND_MAX = 4;
 /** A body's radius and the margin a vehicle keeps beside it (m). */
 const BODY = 0.38;
 const SIDE_MARGIN = 0.35;
@@ -389,6 +394,7 @@ export const createTrafficSystem = (): System => {
   let bus: EventBus<DomainEvents> | null = null;
   let wait = 0;
   let last: Vec3 | null = null;
+  let behind = 0;
   return {
     name: "traffic",
     run(ctx) {
@@ -401,6 +407,9 @@ export const createTrafficSystem = (): System => {
         });
       }
       for (const [id, e] of live) if (!ctx.world.has(e)) live.delete(id);
+      const step = trafficStep(behind, ctx.dt, worldTimeScale(ctx));
+      behind = step.behind;
+      const time: TrafficTime = { clock: { seconds: ctx.state.domain.clock.seconds - behind * GAME_SECONDS_PER_REAL_SECOND }, dt: step.dt };
       const player = ctx.session.gameOver ? null : (ctx.world.with("player").first ?? null);
       const focus = player?.position ?? null;
       // A new game, a load, a metro ride or a teleport: the street fills at once.
@@ -409,12 +418,26 @@ export const createTrafficSystem = (): System => {
       wait -= 1;
       if (wait <= 0 || fresh) {
         wait = LOOK_STEPS;
-        comeAndGo(ctx, live, player, range.radius, fresh);
+        comeAndGo(ctx, live, player, range.radius, fresh, time.clock);
       }
       const near = shots.splice(0);
-      for (const v of [...live.values()].sort((a, b) => a.id - b.id)) drive(ctx, live, v, player, near);
+      for (const v of [...live.values()].sort((a, b) => a.id - b.id)) drive(ctx, live, v, player, near, time);
     },
   };
+};
+
+/**
+ * One step on the traffic's clock (G-1015): how far it is behind the day's after the step and the
+ * step's time on it (s). Slowed with the world (the overdrive, the scanner, ADR-0010), it falls
+ * behind by the time it lost, so a car keeps to its timetable without a jump, but never further than
+ * `BEHIND_MAX`: past that a car falls behind its timetable as in a hold-up, back on it out of sight.
+ * Unslowed, it runs at a car's hurry till it is the day's again, and the street is as if unslowed.
+ * Never saved, as the vehicles: a load in the window or the catching up puts them on the day's.
+ */
+const trafficStep = (behind: number, dt: number, scale: number): { behind: number; dt: number } => {
+  if (scale < 1) return { behind: Math.min(BEHIND_MAX, behind + dt * (1 - scale)), dt: dt * scale };
+  const gain = Math.min(behind, dt * (HURRY - 1));
+  return { behind: behind - gain, dt: dt + gain };
 };
 
 /** Would the player see a vehicle come or go at `p`? */
@@ -428,19 +451,22 @@ const remove = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle): void
   ctx.streamer.streamedOut.add(v.id);
 };
 
-/** Vehicles that should drive near the player come, the others go (out of sight). */
-const comeAndGo = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity | null, radius: number, fresh: boolean): void => {
+/**
+ * Vehicles that should drive near the player come, the others go (out of sight): as many as the
+ * day's hour asks for, each where its timetable puts it on the traffic's `clock`.
+ */
+const comeAndGo = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity | null, radius: number, fresh: boolean, clock: GameClock): void => {
   const focus = player?.position;
+  const day = ctx.state.domain.clock;
   for (const v of [...live.values()]) {
-    const count = vehicleCount(ctx.seed, v.vehicle.route, ctx.traffic, ctx.state.domain.clock);
+    const count = vehicleCount(ctx.seed, v.vehicle.route, ctx.traffic, day);
     const far = !focus || flat(v.position, focus) > radius * 1.1;
     if (far || (v.vehicle.index >= count && !watched(ctx, player, v.position, radius))) remove(ctx, live, v);
   }
   if (!focus || radius <= 0) return;
-  const clock = ctx.state.domain.clock;
   TRAFFIC_ROUTES.forEach((lane, route) => {
     if (boxDistance(route, focus.x, focus.z) > radius) return;
-    const count = Math.min(VEHICLE_IDS_PER_ROUTE, vehicleCount(ctx.seed, route, ctx.traffic, clock));
+    const count = Math.min(VEHICLE_IDS_PER_ROUTE, vehicleCount(ctx.seed, route, ctx.traffic, day));
     for (let i = 0; i < count; i++) {
       if (live.has(vehicleId(route, i))) continue;
       const s = timetable(vehiclePlan(ctx.seed, route, i), clock).s;
@@ -539,12 +565,12 @@ const roundWithin = (room: readonly [number, number], away: number, other: numbe
 };
 
 /** One step of one vehicle: its timetable, what is in its way, a shot, the player; then on along the lane. */
-const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player: Entity | null, shots: readonly Vec3[]): void => {
+const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player: Entity | null, shots: readonly Vec3[], time: TrafficTime): void => {
   const st = v.vehicle;
   const lane = TRAFFIC_ROUTES[st.route]!;
   const plan = vehiclePlan(ctx.seed, st.route, st.index);
-  const dt = ctx.dt;
-  const tt = timetable(plan, ctx.state.domain.clock);
+  const dt = time.dt;
+  const tt = timetable(plan, time.clock);
   // A guest has no timetable on the lane it drives on as one (G-1008): it keeps the lane's pace.
   let lag = st.guest ? 0 : tt.s - st.s;
   if (lag > lane.length / 2) lag -= lane.length;
@@ -620,7 +646,8 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   const on = TRAFFIC_ROUTES[st.route]!;
   const next = lanePose(on, st.s, st.aside);
   const y = roadY(ctx, on, next.x, next.z);
-  v.velocity = { x: (next.x - v.position.x) / dt, y: 0, z: (next.z - v.position.z) / dt };
+  // Over the step's real time: the way it is seen to go, slowed or not.
+  v.velocity = { x: (next.x - v.position.x) / ctx.dt, y: 0, z: (next.z - v.position.z) / ctx.dt };
   v.position = { x: next.x, y, z: next.z };
   v.yaw = next.yaw;
   if (player) pushOut(player, v, ctx.session.driving !== null);

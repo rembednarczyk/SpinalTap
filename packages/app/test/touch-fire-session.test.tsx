@@ -6,6 +6,7 @@ import { SIM_DT, type Entity, ground } from "@seki/sim";
 import { DEFAULT_SETTINGS, type SettingsVm, patchUi } from "@seki/ui";
 import { afterEach, describe, expect, it } from "vitest";
 import { sanitizeSettings } from "../src/settings";
+import { buttonModesFor } from "../src/controls";
 import { feedTouchFire } from "../src/touch-fire";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
 
@@ -43,7 +44,7 @@ const steps = (g: Game, n: number) =>
     const i = input!;
     for (let k = 0; k < n; k++) {
       const s = g.ui.getState().settings;
-      i.setButtonModes({ aim: s.aimMode, crouch: s.crouchMode, sprint: s.sprintMode });
+      i.setButtonModes(buttonModesFor(s));
       feedTouchFire(i.virtualPad, s, g.session.sim.player());
       const frame = i.poll();
       sent.push(frame);
