@@ -2,6 +2,11 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-375 `elevatorSystem` przesuwa bramki windy bez sprawdzenia, czy ktoś stoi na ich linii
+- Status: naprawione (29.11, #1159 scalony); wcześniej: w naprawie (29.11, gałąź fix/g375-bramka-windy; test packages/sim/test/lift-gate-obstruction.test.ts); wcześniej: zgłoszone (6.11, weryfikator #312)
+- Ważność: S4 · Zasięg: windy ADR-0020 (targ, Alchemia); zgniatanie sprawdza tylko platforma przy zjeździe · Koszt: mały
+- Pakiet właściciela: packages/sim (`elevator-system`)
+
 ### G-356 `__seki.capture()` zwraca klatkę spóźnioną o jedną
 - Status: naprawione (29.11, kontrakt capture()/frames(), G-031 i G-054 scalony); wcześniej: zgłoszone (5.11, weryfikator PR #297)
 - Ważność: S4 (narzędzia testowe) · Zasięg: zrzuty w e2e i w skryptach zrzutów pokazują stan sprzed ostatniego kroku · Koszt: mały
