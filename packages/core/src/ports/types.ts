@@ -477,10 +477,10 @@ export type EffectDescriptor =
   /**
    * Whether the hologram of St Michael's over the fara's foundations is on (ADR-0108, "Wierni
    * hologramu": dark for good once its scan is sold or its projector handed over), and whether
-   * Kagami's ad stands in its place (the scan sold). Held like `alarm-light`: the latest one holds
-   * until the next.
+   * Kagami's ad stands in its place (the scan sold), and whether the vigil's candles burn (kept).
+   * Held like `alarm-light`: the latest one holds until the next.
    */
-  | { readonly kind: "fara-holo"; readonly lit: boolean; readonly kagami: boolean };
+  | { readonly kind: "fara-holo"; readonly lit: boolean; readonly kagami: boolean; readonly vigil: boolean };
 
 /**
  * W-3's line screens by the job (ADR-0082): the line's own read-out, the calibration being

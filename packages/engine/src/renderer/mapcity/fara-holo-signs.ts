@@ -14,28 +14,30 @@ import { type Uv, quadUv } from "./sink-ops";
  */
 
 /**
- * Whether the hologram is on and whether Kagami's ad stands in its place, as the app hands them over (`fara-holo`
+ * Whether the hologram is on, whether Kagami's ad stands in its place and whether the vigil's candles burn, as the app hands them over (`fara-holo`
  * effect), and a version that moves when they change: the map city builds the fara's cell again, so the panes go or
  * come back with no mesh or draw call of their own (as the building sites' board texts, `SiteTexts`).
  */
 export class FaraHoloState {
   lit = true;
   kagami = false;
+  vigil = false;
   version = 0;
 
-  set(lit: boolean, kagami = false): void {
-    if (lit === this.lit && kagami === this.kagami) return;
+  set(lit: boolean, kagami = false, vigil = false): void {
+    if (lit === this.lit && kagami === this.kagami && vigil === this.vigil) return;
     this.lit = lit;
     this.kagami = kagami;
+    this.vigil = vigil;
     this.version++;
   }
 }
 
 /** What the fara's cell shows, as the state holds it. */
-export type FaraLook = Pick<FaraHoloState, "lit" | "kagami">;
+export type FaraLook = Pick<FaraHoloState, "lit" | "kagami" | "vigil">;
 
-/** Where the fara's hologram stands: the cells to build again when it goes on or off. */
-export const faraHoloSpot = (): Box2 => ({ minX: FARA_HOLO.x - 1, maxX: FARA_HOLO.x + 1, minZ: FARA_HOLO.z - 1, maxZ: FARA_HOLO.z + 1 });
+/** Where the fara's hologram stands, and the vigil's candles before the chancel arch: the cells to build again when they change. */
+export const faraHoloSpot = (): Box2 => ({ minX: FARA_HOLO.x - 1, maxX: FARA_HOLO.x + 3, minZ: FARA_HOLO.z - 3, maxZ: FARA_HOLO.z + 3 });
 
 /** The hologram's cyan, as the city's holo lines (`prop-civic.ts`). */
 const TINT = "#38e4ff";
