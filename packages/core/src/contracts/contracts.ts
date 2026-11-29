@@ -12,7 +12,6 @@ import type { ContractVariation } from "../world/wave2";
 import type { GameClock } from "../time/game-clock";
 import { SABOTAGE, sabotageDeadlineTick, sabotageUploadSeconds } from "./sabotage";
 import { SABOTAGE_LOUD, type W3StationId, chargesLeft } from "./sabotage-loud";
-import { endsInAmbush } from "./variation";
 
 /**
  * Places where a contract sends Seki. Positions live in sim content. `text` is the catalog key of
@@ -322,6 +321,14 @@ export const contractSecondsLeft = (c: Contract, tick: number, ticksPerSecond: n
 };
 
 const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+/**
+ * Does the job end with a crew waiting by the way back (an `ambush`, or the `setup` twist)? Once
+ * the job is done the objective says someone waits (ADR-0110 §3, telegraphing); who, only the
+ * `ambush`'s brief tells, the setup's stays a surprise. Here, not by `hasModifier`: `variation.ts`
+ * imports this file.
+ */
+export const endsInAmbush = (c: Contract): boolean => (c.variation?.modifiers.includes("ambush") ?? false) || c.variation?.twist === "setup";
 
 /**
  * What to do next, for the HUD and the journal, as a key with parameters (ADR-0056): the site and

@@ -109,13 +109,6 @@ export const variationPayFactor = (v: ContractVariation): number =>
 
 export const hasModifier = (c: Contract, m: ContractModifier): boolean => c.variation?.modifiers.includes(m) ?? false;
 
-/**
- * Does the job end with a crew waiting by the way back (an `ambush`, or the `setup` twist)? Once
- * the job is done the objective says someone waits (ADR-0110 §3, telegraphing); who, only the
- * `ambush`'s brief tells, the setup's stays a surprise.
- */
-export const endsInAmbush = (c: Contract): boolean => hasModifier(c, "ambush") || c.variation?.twist === "setup";
-
 /** Most guards a varied job can field. */
 const MAX_TARGETS = 6;
 
