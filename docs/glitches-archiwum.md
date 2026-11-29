@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-085 Ścieżki w remoncie (`highway=construction`) bez nawierzchni
+- Status: naprawione (29.11, #1130 scalony); wcześniej: w PR (29.11, gałąź fix/g085-sciezki-remont; test tools/osm-import/test/paths-under-castle.test.ts); wcześniej: zgłoszone (audyt dróg) (T-050) · Ważność: S4 · Zasięg: 3 drogi, 316 m · Koszt: mały
+- Propozycja: korekta typu na `path` (poprzednia wersja OSM) z odsyłaczem T-050
+- Pakiet: tools/osm-import
+
+### G-1011 Ulice łukowe bez nazwy na mapie miasta (Plac Wolności, Plac Po Farze)
+- Ważność: S4 · Zasięg: 7 ulic ≥ 60 m (Plac Wolności, Plac Po Farze, Ciasna, Lwowska, ronda Mohyły, Dmowskiego, Cybulskiego)
+- Opis: city-map.ts longestRun bierze tylko najdłuższy pojedynczy odcinek; łuk bez odcinka ≥ 24 m zostaje bez podpisu (T-387; przegląd kuratora G-084, 29.11). Proponowana kontrola skanu street-unlabelled: ulica z nazwą ≥ 60 m bez podpisu tej nazwy, baza 7.
+- Status: naprawione (29.11, #1129 scalony); wcześniej: w PR (29.11, gałąź fix/g1011-luki-podpisy; test packages/app/test/city-map-streets.test.ts: 7 ulic → 0); wcześniej: zgłoszone (29.11, kurator przy G-084)
+- Pakiet właściciela: packages/app (city-map)
+- Test przyjęcia: street-unlabelled 7 → 0
+
 ### G-084 Place bez nazw na mapie miasta
 - Status: naprawione (29.11, #1125 scalony); wcześniej: w PR (29.11, gałąź fix/g084-nazwy-placow; test przyjęcia: `packages/app/test/city-map-squares.test.ts`, bo brak nazwy widać tylko w surowym OSM, nie w danych gry, które czyta skan) (T-048) · Ważność: S4 · Zasięg: 6 placów · Koszt: mały
 - Przyczyna: import zapisuje nazwy tylko z linii; `city-map.ts` podpisuje `streets` i budynki
