@@ -26,7 +26,8 @@ import {
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { crouchOf } from "../world/hitboxes";
-import { chestOf, hitscan, type HitscanResult, shotOrigin } from "../world/hitscan";
+import { chestOf, clearSight, hitscan, type HitscanResult, shotOrigin } from "../world/hitscan";
+import { LEVEL_GAP } from "../world/nav";
 import { consumeRound, loadedOf, readyToFire } from "../world/player-weapon";
 import { playerStatsOf } from "./player-control-system";
 import { disturb, isEngaged, noteViolence, offend, playerEngaged } from "../world/street";
@@ -235,13 +236,21 @@ const warnPlayer = (ctx: SimContext, shot: ShotRequest, hurtPlayer: boolean, imp
  * fighting (a mugger at its victim, G-938) alerts none of its gang: they know what the noise is,
  * and taking it for the player's would set a whole territory on a player who only watched. Once
  * the member fights (alerted), its noise calls its gang as before.
+ *
+ * The noise carries on the level of whoever made it (`source`'s feet, else `at`) through the walls
+ * there, as before, but not through a floor or a ceiling: a ganger a storey up or down hears it only
+ * along an open line from `at` to its chest (down a stair's well, from a roof to the street). Before,
+ * the radius was flat whatever the storey, and the ambush in P-2's cutting woke to a shot in the
+ * shelter 3 m under it (G-1024).
  */
-export const alertNearbyGangers = (ctx: SimContext, at: { x: number; z: number }, radius: number, source?: Entity): void => {
+export const alertNearbyGangers = (ctx: SimContext, at: Vec3, radius: number, source?: Entity): void => {
   const ownBusiness = source !== undefined && !source.player && source.ai !== undefined && !source.ai.alerted ? source.faction : undefined;
+  const level = source?.position.y ?? at.y;
   for (const g of ctx.world.with("ai")) {
     // Someone knocked out hears nothing (ADR-0065).
     if (g.unconscious || (ownBusiness !== undefined && g.faction === ownBusiness)) continue;
-    if (Math.hypot(g.position.x - at.x, g.position.z - at.z) <= radius) g.ai.alerted = true;
+    if (Math.hypot(g.position.x - at.x, g.position.z - at.z) > radius) continue;
+    if (Math.abs(g.position.y - level) < LEVEL_GAP || clearSight(ctx.world, at, chestOf(g))) g.ai.alerted = true;
   }
 };
 
