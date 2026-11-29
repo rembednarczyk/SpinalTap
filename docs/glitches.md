@@ -144,12 +144,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: kontrola `building-named-by-artwork` 13 → 0
 
 ### G-066 Nadbudowa na zabytkowej Karczmie „Budzyń”
-- Status: zgłoszone (audyt topografii 2)
+- Status: w PR (29.11, gałąź fix/g066-karczma; test packages/sim/test/lublin-vertical.test.ts: heritage-overbuilt 0 poza dzielnicami Starego Miasta); wcześniej: zgłoszone (audyt topografii 2)
 - Ważność: S4 (proponowana) · Zasięg: 1 · Koszt: mały
 - Gdzie: w294483985 (2620.7, 368.2), Nabrzeże; T-029
 - Dowód: `verticalOf` daje rise 3, bo `building=house` z `historic=yes` dostaje `use=residential`
 - Pakiet właściciela: tools/osm-import (building-tags) albo packages/sim (vertical.ts)
 - Test przyjęcia: kontrola `heritage-overbuilt` (budynek z `historic`/`heritage` poza Starym Miastem z rise > 0) daje 0 po G-050 i tej poprawce
+- Przegląd kuratora 29.11 (NIE PRZYJĘTE za wyjątek Podzamcza) uwzględniony: reguła poza Starym Miastem (kanal), testy G-050 na w66324576, heritage tylko dla budynków niebędących zabytkami w grze (34).
 
 ### G-069 Postać zespawnowana pod mostem trafia na pomost
 - Status: zgłoszone (z weryfikacji G-062)

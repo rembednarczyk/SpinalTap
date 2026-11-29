@@ -136,6 +136,9 @@ export const nearLandmarks = (buildings: readonly LublinBuildingData[]): Readonl
 const storeys = (b: LublinBuildingData, district: District): number => {
   if (isLandmark(b) || b.use === "garage") return 0;
   if (district === "kanal" && Math.hypot(b.x - RYNEK.x, b.z - RYNEK.z) < RYNEK.radius) return 0;
+  // A listed house keeps its roofline outside the Old Town (G-066: the Budzyń inn, the Capuchins' friary); in Stare
+  // Miasto it takes the district's own low rule.
+  if (b.heritage && district !== "kanal") return 0;
   const rule = RULES[district];
   const { area, short } = footprint(b.outline);
   if (area < 60 || short < 4 || unit(b.look, 1) >= rule.share) return 0;

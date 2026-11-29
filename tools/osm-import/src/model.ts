@@ -36,6 +36,8 @@ export interface BuildingOut {
   readonly roofAcross?: true;
   readonly name?: string;
   readonly look: number;
+  /** A listed house that is no landmark (`historic`/`heritage` on a house, G-066): no superstructure outside the Old Town. */
+  readonly heritage?: true;
   /** Shops on the ground floor (a 4 m storey). */
   readonly shopfront?: true;
   /** A church with a tower of the map in its outline or by its walls (G-212): the renderer adds none of its own. */

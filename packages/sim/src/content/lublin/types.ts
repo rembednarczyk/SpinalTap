@@ -38,6 +38,8 @@ export interface LublinBuildingData {
   readonly roofAcross?: true;
   /** Landmark name (named OSM building, or a named hotel or sight mapped as a point inside it). */
   readonly name?: string;
+  /** A listed house that is no landmark (`historic`/`heritage` on a house, G-066): no superstructure outside the Old Town. */
+  readonly heritage?: true;
   /** Seed of the facade's variation: FNV-1a of `id`. */
   readonly look: number;
   /** Shops on the ground floor (a 4 m storey). */

@@ -2849,9 +2849,9 @@ const FITTED = (() => {
 const ROOF_KIND: Readonly<Record<string, string>> = { gabled: "gable", "half-hipped": "half-hip", mansard: "mansard", hipped: "hip", pyramidal: "pyramid", skillion: "skillion", dome: "dome", onion: "onion", flat: "flat" };
 
 describe("the glitch scan (ADR-0054)", () => {
-  it("stacks Grodzka 36a 5 m back from the Grodzka Gate instead of over it (G-050)", () => {
-    const house = MAP_CHUNKS.flatMap((c) => c.buildings.map((b) => ({ b, district: c.district }))).find(({ b }) => b.id === "w66293355")!;
-    const gate = MAP_CHUNKS.flatMap((c) => c.buildings).find((b) => b.name === "Brama Grodzka")!;
+  it("stacks the house by the Evangelical church 5 m back from it instead of over it (G-050; Grodzka 36a by the gate is listed and has none, G-066)", () => {
+    const house = MAP_CHUNKS.flatMap((c) => c.buildings.map((b) => ({ b, district: c.district }))).find(({ b }) => b.id === "w66324576")!;
+    const gate = MAP_CHUNKS.flatMap((c) => c.buildings).find((b) => b.id === "r6476361")!;
     const view = buildingView(house.b, house.district);
     if (view.kind !== "building") throw new Error("not a building");
     expect(view.vertical?.rise).toBeGreaterThan(0);
