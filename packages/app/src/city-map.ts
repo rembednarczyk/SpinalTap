@@ -26,7 +26,7 @@ const AREA: Readonly<Record<GroundSurface, MapAreaKind>> = {
   rail: "rail",
 };
 
-/** A street gets a name where it runs straight for this long, metres. */
+/** A street gets a name where it runs straight (or gently curving) for this long, or is this long as a whole, metres. */
 const LABEL_RUN = 24;
 /** The same name again only this far from the last one, metres. */
 const LABEL_GAP = 90;
@@ -47,18 +47,59 @@ export const cityAreas = (chunks: readonly LublinChunkData[]): MapAreaVm[] => ch
 export const cityBuildings = (chunks: readonly LublinChunkData[]): MapPolygon[] =>
   chunks.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)).map((b) => b.outline.map((v, i) => round(v + (i % 2 === 0 ? b.x : b.z)))));
 
-/** The longest straight piece of a street's line: where its name goes. */
-const longestRun = (s: LublinStreetData): { x: number; z: number; angle: number; length: number } | null => {
-  let best: { x: number; z: number; angle: number; length: number } | null = null;
-  for (let i = 2; i + 1 < s.line.length; i += 2) {
-    const ax = s.line[i - 2] as number;
-    const az = s.line[i - 1] as number;
-    const bx = s.line[i] as number;
-    const bz = s.line[i + 1] as number;
-    const length = Math.hypot(bx - ax, bz - az);
-    if (!best || length > best.length) best = { x: (ax + bx) / 2, z: (az + bz) / 2, angle: Math.atan2(bz - az, bx - ax), length };
+/** How far a run may turn from its first segment and stay one run (rad, about 20°): a gentle arc is one run. */
+const RUN_BEND = 0.35;
+
+type Run = { x: number; z: number; angle: number; length: number };
+
+/** The point `at` metres along the line's segments `from`..`to` (indices of points). */
+const pointAlong = (line: readonly number[], from: number, to: number, at: number): { x: number; z: number } => {
+  let left = at;
+  for (let k = from + 1; k <= to; k++) {
+    const [ax, az, bx, bz] = [line[2 * k - 2]!, line[2 * k - 1]!, line[2 * k]!, line[2 * k + 1]!];
+    const l = Math.hypot(bx - ax, bz - az);
+    if (left <= l || k === to) {
+      const t = l > 0 ? Math.min(1, left / l) : 0;
+      return { x: ax + (bx - ax) * t, z: az + (bz - az) * t };
+    }
+    left -= l;
   }
-  return best;
+  return { x: line[2 * from]!, z: line[2 * from + 1]! };
+};
+
+/** A run of points `from`..`to`: its length along the line, its name at its middle along the chord. */
+const runOf = (line: readonly number[], from: number, to: number, length: number): Run => {
+  const mid = pointAlong(line, from, to, length / 2);
+  return { ...mid, angle: Math.atan2(line[2 * to + 1]! - line[2 * from + 1]!, line[2 * to]! - line[2 * from]!), length };
+};
+
+/**
+ * Where a street's name goes (G-1011): its longest run of segments turning less than `RUN_BEND`
+ * from the run's first, its name at the run's middle along its chord (a straight label along a
+ * gentle curve, as maps set them). A street of short segments bending more (a roundabout) gets its
+ * name over the middle of its points, level, when it is long enough as a whole.
+ */
+const longestRun = (s: LublinStreetData): Run | null => {
+  const line = s.line;
+  const n = line.length / 2;
+  if (n < 2) return null;
+  const dir = (k: number): number => Math.atan2(line[2 * k + 1]! - line[2 * k - 1]!, line[2 * k]! - line[2 * k - 2]!);
+  const seg = (k: number): number => Math.hypot(line[2 * k]! - line[2 * k - 2]!, line[2 * k + 1]! - line[2 * k - 1]!);
+  let best: Run | null = null;
+  let total = 0;
+  for (let start = 1; start < n; start++) {
+    const first = dir(start);
+    let length = 0;
+    let end = start;
+    while (end < n && Math.abs(Math.atan2(Math.sin(dir(end) - first), Math.cos(dir(end) - first))) <= RUN_BEND) length += seg(end++);
+    if (!best || length > best.length) best = runOf(line, start - 1, end - 1, length);
+  }
+  for (let k = 1; k < n; k++) total += seg(k);
+  if (best && best.length >= LABEL_RUN) return best;
+  if (total < LABEL_RUN) return best;
+  let [x, z] = [0, 0];
+  for (let k = 0; k < n; k++) [x, z] = [x + line[2 * k]! / n, z + line[2 * k + 1]! / n];
+  return { x, z, angle: 0, length: total };
 };
 
 export const streetLabels = (chunks: readonly LublinChunkData[]): MapLabelVm[] => {
