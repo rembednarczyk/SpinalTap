@@ -373,14 +373,22 @@ const NO_VIEW: ViewDescriptor = { kind: "street-props", items: [] };
  * other, the import's rows too) is as before and nothing of the city moves; only `furnitureProps`,
  * the simulation's solids, has them.
  */
-const BODY_PARTS: Partial<Record<StreetPropKind, () => readonly Part[]>> = {
+const BODY_PARTS: Partial<Record<StreetPropKind, (item: StreetPropItem) => readonly Part[]>> = {
   "bus-stop": () => [post(0.08, 2.9)],
   "a-frame-sign": () => [box(0, 0, 0.28, 0.15, 0.9)],
   planter: () => [box(0, 0, 0.6, 0.6, 0.6)],
+  // G-1035: a granite seat 0.55 m square, its top at 0.45 (STEP_HEIGHT): its solid half a hand higher, so
+  // a body stops at it instead of stepping onto it; a shrub's dense middle (its three blobs, 0.7 to 1.2
+  // of their size by the variant's bits 4 to 7, as `prop-shapes.ts` draws it), the leaves round it soft.
+  "granite-block": () => [box(0, 0, 0.275, 0.275, 0.5)],
+  shrubs: (item) => {
+    const s = 0.7 + 0.5 * (((item.variant >> 4) % 16) / 15);
+    return [post(0.6 * s, 1.1 * s)];
+  },
 };
 
 /** The body-only solids of a piece (`BODY_PARTS`), relative to its foot; none for other kinds. */
-const bodyPrisms = (item: StreetPropItem): PrismDef[] => (BODY_PARTS[item.prop]?.() ?? []).map((p) => prismOf(item.yaw, p));
+const bodyPrisms = (item: StreetPropItem): PrismDef[] => (BODY_PARTS[item.prop]?.(item) ?? []).map((p) => prismOf(item.yaw, p));
 
 /** Every solid a body meets at a piece: the map's (`furniturePrisms`) and the body-only ones (G-1036). */
 export const solidPrisms = (item: StreetPropItem): PrismDef[] => [...furniturePrisms(item), ...bodyPrisms(item)];
