@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { SpatialHash, segmentDistance } from "@seki/core";
 import { Simulation, WORLD_SCENERY, ground } from "../src";
+import { CROWD_LANES } from "../src/content/crowd";
 import { chainSegments, furnitureProps } from "../src/content/lublin/furniture";
 import { input, run, teleportPlayer } from "./helpers";
 
@@ -56,4 +58,59 @@ describe("a bollard row's chain is a solid (G-1034)", () => {
     expect(pick.length).toBe(8);
     for (const { from, to } of pick) for (const side of [1, -1] as const) expect(crosses(sim, from, to, side), `chain ${from.x.toFixed(1)},${from.z.toFixed(1)} → ${to.x.toFixed(1)},${to.z.toFixed(1)}, side ${side}`).toBe(false);
   }, 60_000);
+});
+
+/**
+ * The crowd's routes keep clear of the chains (G-1057): since #1230 a chain is a solid of the
+ * simulation only, not of the crowd's furniture index (its circles round each post looped the
+ * squares' routes), so nothing else keeps a route from running through a row. Each leg of a route
+ * against every chain near it: no crossing, and the route's line stays a body's width off the chain.
+ */
+const CHAIN_CLEARANCE = 0.4;
+
+const crossing = (a: { x: number; z: number }, b: { x: number; z: number }, c: { x: number; z: number }, d: { x: number; z: number }): boolean => {
+  const side = (p: { x: number; z: number }, q: { x: number; z: number }, r: { x: number; z: number }) => Math.sign((q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x));
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+};
+
+/** The legs of every crowd route that cross a chain or pass it closer than `CHAIN_CLEARANCE`. */
+const routesOverChains = (lanes: readonly { id: string; points: readonly (readonly [number, number])[] }[]): string[] => {
+  const grid = new SpatialHash<(typeof chains)[number]>(8);
+  for (const c of chains) grid.insert(c, Math.min(c.from.x, c.to.x), Math.min(c.from.z, c.to.z), Math.max(c.from.x, c.to.x), Math.max(c.from.z, c.to.z));
+  const out: string[] = [];
+  for (const lane of lanes) {
+    const pts = lane.points.map(([x, z]) => ({ x, z }));
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i]!;
+      const b = pts[(i + 1) % pts.length]!;
+      const r = CHAIN_CLEARANCE;
+      for (const c of grid.query(Math.min(a.x, b.x) - r, Math.min(a.z, b.z) - r, Math.max(a.x, b.x) + r, Math.max(a.z, b.z) + r)) {
+        const apart = Math.min(
+          segmentDistance(c.from.x, c.from.z, a.x, a.z, b.x, b.z),
+          segmentDistance(c.to.x, c.to.z, a.x, a.z, b.x, b.z),
+          segmentDistance(a.x, a.z, c.from.x, c.from.z, c.to.x, c.to.z),
+          segmentDistance(b.x, b.z, c.from.x, c.from.z, c.to.x, c.to.z),
+        );
+        if (crossing(a, b, c.from, c.to) || apart < r) out.push(`${lane.id} leg ${i} at ${a.x.toFixed(1)},${a.z.toFixed(1)}`);
+      }
+    }
+  }
+  return out;
+};
+
+describe("the crowd's routes and the bollards' chains (G-1057)", () => {
+  it("tells a route across a chain or along it too close", () => {
+    const c = chains[0]!;
+    const mid = { x: (c.from.x + c.to.x) / 2, z: (c.from.z + c.to.z) / 2 };
+    const dx = c.to.x - c.from.x;
+    const dz = c.to.z - c.from.z;
+    const n = Math.hypot(dx, dz);
+    const across = { id: "probe", points: [[mid.x - (dz / n) * 2, mid.z + (dx / n) * 2], [mid.x + (dz / n) * 2, mid.z - (dx / n) * 2]] as const };
+    expect(routesOverChains([across])).not.toEqual([]);
+  });
+
+  it("runs no crowd route across a chain or within a body's width of one", () => {
+    expect(chains.length).toBeGreaterThan(1000);
+    expect(routesOverChains(CROWD_LANES)).toEqual([]);
+  });
 });
