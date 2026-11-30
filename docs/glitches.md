@@ -2441,6 +2441,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (30.11, weryfikator #1193)
 - Pakiet właściciela: tools/glitch-scan
 - Test przyjęcia: tools/glitch-scan/test/glitch-scan.test.ts: kontrole liczą solidPrisms
+- 30.11: prop-blocks-entrance nie jest ślepa (czyta KEEPS_OFF_ENTRANCES, potykacz 0,4 m, donica 0,6 m); ślepa była tylko furniture-in-car-lane. Poprawka liczy solidRadius (wszystkie bryły, solidPrisms); skan nie znalazł nowych miejsc (donice przy osi tras dostaw są poza tą kontrolą, bo cars pomija dostawy).
 
 ### G-1044 Zrzuty: glitch-shots i shots:compare bez ?weather=, pogoda startu z ziarna (seed 7 mżawka)
 - Ważność: S4 · Zasięg: debug

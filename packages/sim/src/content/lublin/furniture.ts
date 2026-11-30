@@ -385,6 +385,13 @@ const bodyPrisms = (item: StreetPropItem): PrismDef[] => (BODY_PARTS[item.prop]?
 /** Every solid a body meets at a piece: the map's (`furniturePrisms`) and the body-only ones (G-1036). */
 export const solidPrisms = (item: StreetPropItem): PrismDef[] => [...furniturePrisms(item), ...bodyPrisms(item)];
 
+/** The footprint radius of every solid a body meets at a piece (`solidPrisms`), 0 without one. */
+export const solidRadius = (item: StreetPropItem): number => {
+  let r = 0;
+  for (const p of solidPrisms(item)) for (const q of p.points) r = Math.max(r, Math.hypot(q.x, q.z));
+  return r;
+};
+
 /** The solid pieces of a chunk's furniture as scenery props of the game, in table order. */
 export const furnitureProps = (items: readonly StreetPropItem[]): StaticProp[] =>
   items.flatMap((item) => {
