@@ -1,6 +1,6 @@
 # Zielony dach Alchemii (`alchemia-zielony-dach`)
 
-Dach galerii na poziomie 10,7 (dach L3 frontu), w balustradzie x 399,9–436,1, z 32,5–58,1 (`ROOF_INNER`), wokół atrium x 411–425, z 40–50, od 30.11 nakrytego szklanym świetlikiem (`skylight.ts`, decyzja użytkownika z 30.11) (ADR-0093 O4, `roof-plan.ts`, `roof-garden.ts`, `roof-dress.ts`). Pierścień ścieżek z płyt, 11 grządek, trzy pergole z rubinowymi lampionami, cztery drzewa z gry, a we wschodniej części technika dachu obok dzikiego ogródka mieszkańców. Jest najwyższym miejscem Alchemii, do którego gracz dochodzi pieszo. Stan gry na `22b1808`.
+Dach galerii na poziomie 10,7 (dach L3 frontu), w balustradzie x 399,9–436,1, z 32,5–58,1 (`ROOF_INNER`), wokół atrium x 411–425, z 40–50, od 30.11 nakrytego szklanym świetlikiem (`skylight.ts`, decyzja użytkownika z 30.11) (ADR-0093 O4, `roof-plan.ts`, `roof-garden.ts`, `roof-dress.ts`). Pierścień ścieżek z płyt, 11 grządek, trzy pergole z rubinowymi lampionami, cztery drzewa z gry, a we wschodniej części technika dachu obok dzikiego ogródka mieszkańców. Jest najwyższym miejscem Alchemii, do którego gracz dochodzi pieszo. Stan gry na `22b1808`; świetlik na `12719e05`.
 
 ## Historia
 Pod dachem leży działka w1559354343, przez lata ogrodzony nieużytek na stanowisku archeologicznym w1559354344 z osadą wczesnośredniowieczną wokół centralnego placu i dawnym wąwozem głębokim na 7–8 m (`docs/plany/alchemia.md`, S9, S13). Plan inwestora z 2026 roku daje kompleksowi zielony plac i tarasy, a plansza użytkownika (`docs/world/koncepty/alchemia/01-rozbudowa-front.jpg`) zielony dach z otworem nad dziedzińcem. Zielony dach był w grze najpierw na dachu hali food hallu (etap 7, T-242), a od etapu O4 jest na dachu galerii (T-329).
@@ -11,8 +11,8 @@ Przed chwilą (§5, jest w grze): przy krześle dymi papieros w popielniczce i p
 
 ## Klimat
 - **Światło:** 44 rubinowe lampiony chōchin pod krokwiami trzech pergoli (dół 1,95 m nad dachem), sześć latarni parkowych przy ścieżkach (`ROOF_LAMPS`), zielony pas LED pod obrzeżem podniesionych grządek wzdłuż dróg (§4: zielone to drogi), czerwone światło masztu i czerwona lampka agregatu, ekran telefonu na stole, dioda radia. Z dołu przez otwór atrium bije sód galerii i cyjan pasów pod płytami (`alchemia-lights.ts`). Za balustradą od południa holo-ekrany i napis L3, od wschodu neony deptaku.
-- **Dźwięk (cel):** wentylatory agregatu, radio przy krześle, gwar food hallu z otworu atrium, deszcz na pergolach i liściach, sieć i ulica Lubartowskiej w dole. W grze dach nie ma własnych źródeł (dług).
-- **Zapach:** mokra ziemia z grządek, pomidory, papierosy, smażone z food hallu przez otwór atrium.
+- **Dźwięk (cel):** wentylatory agregatu, radio przy krześle, gwar food hallu stłumiony szkłem świetlika, deszcz na pergolach i liściach, sieć i ulica Lubartowskiej w dole. W grze dach nie ma własnych źródeł (dług).
+- **Zapach:** mokra ziemia z grządek, pomidory, papierosy, smażone z food hallu.
 - **Pogoda:** dach otwarty, deszcz pada na wszystko poza podłogą pod gęstymi krokwiami; kałuża przy konewce.
 - **Kontrast (§3):** panele i maszt galerii obok skrzynek z warzywami i prania na sznurku; kable na taśmie przez ogródek.
 - **Ruch i życie:** tłum na ławkach trzech pergoli i dwie osoby oparte o balustradę atrium (418; 50,62) i (425,62; 45) (`ROOF_CROWD`), trzy postacie stałe (dwie na ławkach, ogrodniczka), wentylatory agregatu, pranie, ruch w atrium w dole.
@@ -22,7 +22,7 @@ Przed chwilą (§5, jest w grze): przy krześle dymi papieros w popielniczce i p
 - **Wejścia:** domek trzonu SW (drzwi w północnej ścianie, z 38,1), domek trzonu NE (drzwi od zachodu, z 55,5–57,0), kiosk windy hali (bramka od północy, z 34,9), kiosk windy NE (bramka od południa, z 51,8), przejście na dach L3 od południa.
 - **Osłony:** podniesione grządki (0,55 m), słupy pergoli, agregat z kanałem, regały paneli, maszt, domki trzonów, kioski wind, pnie drzew.
 - **Ucieczka:** dwa trzony i dwie windy w dół, dach L3 i jego taras. Do atrium nie da się zeskoczyć, balustrada jest cała.
-- **Punkt widokowy:** z balustrady dachu widać deptak Lubartowskiej, plac T2 z Arkadami na północy i dachy Starego Miasta; przez otwór atrium wszystkie kondygnacje galerii. Narożnik NE (x ≥ 435, z ≥ 57) zostaje pusty, bo tamtędy biegną linie widzenia na kościół św. Józefa.
+- **Punkt widokowy:** z balustrady dachu widać deptak Lubartowskiej, plac T2 z Arkadami na północy i dachy Starego Miasta; przez szkło świetlika wszystkie kondygnacje galerii. Narożnik NE (x ≥ 435, z ≥ 57) zostaje pusty, bo tamtędy biegną linie widzenia na kościół św. Józefa.
 
 ## Topografia
 - Prawdziwe miejsce: środek działki w1559354343 (`landuse=brownfield`, `proposed:landuse=retail`) na stanowisku w1559354344; teren pod dachem według NMT −6,9…−2,1.

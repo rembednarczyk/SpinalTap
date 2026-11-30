@@ -68,7 +68,7 @@ const loaded = (() => {
 const seats = (b: (typeof ROOF_BENCHES)[number]) => seatGroups({ prop: "bench", x: b.x, y: R, z: b.z, yaw: b.yaw, variant: b.variant })[0]!;
 
 describe("the gallery's green roof (ADR-0093 O4)", () => {
-  it("keeps the atrium's opening open to the sky and railed all round on the roof", () => {
+  it("keeps the atrium's opening open to its skylight (30.11) and railed all round on the roof", () => {
     for (const p of ALCHEMIA_ROOF_PIECES) {
       const b = p.box;
       expect(b.x1 <= ATRIUM.x0 - 0.1 || b.x0 >= ATRIUM.x1 + 0.1 || b.z1 <= ATRIUM.z0 - 0.1 || b.z0 >= ATRIUM.z1 + 0.1, `${p.kind} ${b.x0},${b.z0}`).toBe(true);

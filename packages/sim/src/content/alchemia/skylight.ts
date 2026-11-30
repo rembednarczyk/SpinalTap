@@ -3,10 +3,11 @@ import { type Piece, box, outlined, piece } from "./plan";
 
 /**
  * The glass roof over the atrium (decision of the user of 30.11: „dodaj szklany dach nad Alchemią”;
- * the 2009 vision had „a gallery under a glass roof”, `docs/plany/alchemia.md` S3). Pattern: the
- * lantern skylight of shopping arcades (a glazed upstand round the opening and a flat glazed top on a
- * grid of steel glazing bars, as the arcades' glass roofs since the Galleria Vittorio Emanuele II),
- * drawn as the gallery's glass is: its frame only, so the sky and the neon show through. On the
+ * not in the investor's 2026 plan, the base since 6.11; the glass roof of the 2009 vision, S3, was
+ * over a gallery across Lubartowska, in the Bramowa–Szambelańska–Olejna block, not here; ADR-0093
+ * „Zmiana 30.11”). Pattern: the flat lantern skylight on a steel grid of atria (a glazed upstand round
+ * the opening, a flat glazed top on glazing bars, a ridge beam), drawn as the gallery's glass is: its
+ * frame only, so the sky and the neon show through. On the
  * roof's slab inside the atrium's balustrade, so nobody walks on it; not solid, the balustrade stops a
  * body before it, and the rain stops under it (`hallRoofOver`).
  */

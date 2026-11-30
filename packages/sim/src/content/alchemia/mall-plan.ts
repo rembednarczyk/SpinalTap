@@ -4,7 +4,7 @@ import type { Corners, Rectangle } from "./rounded";
 /*
  * Alchemia as a gallery round an atrium (ADR-0093 O1, the board's floor plan and its scheme of
  * storeys): a body on the food hall's outline whose every floor is a ring round one atrium open from
- * P0's floor to the sky. Pattern: the shopping mall with a central atrium (galleria): shops in the
+ * P0's floor to the roof, under its skylight since 30.11. Pattern: the shopping mall with a central atrium (galleria): shops in the
  * outer ring, a gallery with a balustrade round the atrium, escalators in pairs in it, two cores
  * (stairs and a lift) in opposite corners. Pure numbers, world metres: `mall.ts` builds the slabs,
  * glass and balustrades on them, `mall-cores.ts` the cores, `escalators.ts` the escalators.

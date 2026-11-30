@@ -71,7 +71,7 @@ const loaded = (() => {
 })();
 
 describe("the gallery's body round its atrium (ADR-0093 O1)", () => {
-  it("keeps the atrium open from P0's floor to the sky, but for the escalators along its south edge", () => {
+  it("keeps the atrium open from P0's floor to the skylight (30.11), but for the escalators along its south edge", () => {
     for (let x = ATRIUM.x0 + 0.2; x < ATRIUM.x1; x += 0.7) {
       for (let z = ATRIUM.z0 + 0.2; z < ATRIUM.z1; z += 0.7) {
         if (within(ESCALATOR_ZONE, x, z)) continue;
