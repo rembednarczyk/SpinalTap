@@ -1,3 +1,4 @@
+// @ts-expect-error The engine is typed for the browser; the test reads the kit off disk.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ATRIUM, MALL_LEVELS, SKYLIGHT, skylightPieces } from "@seki/sim";
