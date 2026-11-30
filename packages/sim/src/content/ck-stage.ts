@@ -15,10 +15,16 @@ import { groundY } from "./lublin/terrain";
 /** The chunk of the square. */
 export const STAGE_CHUNK = "krakowskie-0-0";
 
-/** The middle of the stage: on the square between its paths, 8 m and more off the shrine and the monument (the card). */
+/**
+ * The middle of the stage: on the square between its paths (x −148 to −136: the path w1550442719 crosses
+ * the card's band at x −134), 8 m and more off the shrine and the monument (the card, topography review of #1250).
+ */
 export const STAGE = { x: -139, z: -183 } as const;
-/** Where the outdoor cinema's picture falls: the west part of the north facade (the card). */
-export const SCREEN = { x: -150, z: -207 } as const;
+/**
+ * Where the outdoor cinema's picture falls: on the north facade, (−149.6; −189.6) to (−87.0; −213.6) in OSM
+ * w67884882, east of the mural (the curator's review of #1250).
+ */
+export const SCREEN = { x: -138, z: -194 } as const;
 
 /** The programme's acts: mornings the mural and the dancers' rehearsal, afternoons the buskers and the juggler, evenings the cinema or the holo show. */
 export type StageAct = "mural" | "rehearsal" | "buskers" | "circus" | "cinema" | "holo";
@@ -44,28 +50,36 @@ const spot = (id: string, x: number, z: number, yaw: number): ActivitySpot => ({
 /** An artist facing the square's audience (north). */
 const artist = (id: string, x: number, z: number, activity: ActivityId, yaw = 0): StageRole => ({ spot: spot(id, x, z, yaw), activity });
 
-const PAINTER = artist("ck-painter", -145, -186.5, "paint", Math.PI);
-const DANCER = artist("ck-dancer", -135, -183, "dance");
+/** The painter at the mural on the facade's west end, facing the wall (it turns 21° off east-west there). */
+const PAINTER = artist("ck-painter", -144.1, -190.6, "paint", -2.78);
+const DANCER = artist("ck-dancer", -137.5, -182, "dance");
 const BUSKER_SOLO = artist("ck-busker", STAGE.x, STAGE.z, "perform_music");
 const JUGGLER_SOLO = artist("ck-juggler", STAGE.x, STAGE.z, "perform_circus");
 const BUSKER_SIDE = artist("ck-busker-side", -144, -183, "perform_music");
-const JUGGLER_SIDE = artist("ck-juggler-side", -134, -184, "perform_circus");
+const JUGGLER_SIDE = artist("ck-juggler-side", -137, -184.5, "perform_circus");
 
 /** The audience of the stage, in an arc north of it, each facing its middle. */
 const STAGE_AUDIENCE: readonly ActivitySpot[] = [
   [-142, -175],
   [-137.5, -175.5],
   [-133.5, -176.5],
-  [-146, -177],
+  [-147, -181],
 ].map(([x, z], i) => spot(`ck-watch-${i + 1}`, x!, z!, facing(x!, z!, STAGE.x, STAGE.z)));
 
-/** The cinema's audience before the facade, facing the picture. */
+/** The cinema's audience on the square before the facade, facing the picture. */
 const CINEMA_AUDIENCE: readonly ActivitySpot[] = [
-  [-153, -197],
-  [-150, -196.5],
-  [-147, -197],
-  [-151.5, -194.5],
+  [-143.1, -184.1],
+  [-140.3, -185.1],
+  [-137.5, -186.2],
+  [-140.6, -181.8],
 ].map(([x, z], i) => spot(`ck-cinema-${i + 1}`, x!, z!, facing(x!, z!, SCREEN.x, SCREEN.z)));
+
+/** Every place of the programme: the artists', the stage's audience and the cinema's. */
+export const STAGE_SPOTS: readonly ActivitySpot[] = [
+  ...[PAINTER, DANCER, BUSKER_SOLO, JUGGLER_SOLO, BUSKER_SIDE, JUGGLER_SIDE].map((r) => r.spot),
+  ...STAGE_AUDIENCE,
+  ...CINEMA_AUDIENCE,
+];
 
 /** The programme's hours (from, to) of the morning, the afternoon and the evening; nothing on from midnight to eight. */
 export const STAGE_HOURS = { morning: [8, 12], afternoon: [12, 19], evening: [19, 24] } as const;

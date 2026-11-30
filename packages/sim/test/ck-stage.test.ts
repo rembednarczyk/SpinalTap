@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hm } from "@seki/core";
-import { ACTIVITY_SPOTS, SIM_HZ, STAGE_CHUNK, Simulation, WORLD_STREET_PROPS, passerbyStop, stageShow, stageStop } from "../src";
+import { ACTIVITY_SPOTS, SCREEN, SIM_HZ, STAGE_CHUNK, STAGE_SPOTS, Simulation, WORLD_STREET_PROPS, inBuilding, passerbyStop, stageShow, stageStop } from "../src";
+import { LUBLIN_CHUNKS } from "../src/content/lublin";
 import type { Entity } from "../src";
 import { run, teleportPlayer } from "./helpers";
 
@@ -61,6 +62,32 @@ describe("the programme of the stage before Centrum Kultury (ADR-0111)", () => {
     expect(stageStop(5, "krakowskie-2-0", 0, clock)).toBeNull();
     // At night the square's passers-by keep their routine: its benches.
     expect(passerbyStop(5, STAGE_CHUNK, 0, 3, clockAt(4, 3))!.spot.kind).toBe("bench");
+  });
+
+  // The topography review of #1250: the cinema's screen and audience stood in the building, four places on the paths.
+  it("keeps every place of the programme on the square: out of the building, off its paths; the screen on the north facade", () => {
+    const ways = LUBLIN_CHUNKS.find((c) => c.id === STAGE_CHUNK)!.footWays ?? [];
+    const toWay = (x: number, z: number) => {
+      let best = Infinity;
+      for (const w of ways) {
+        const l = w.line;
+        for (let i = 0; i + 3 < l.length; i += 2) {
+          const [ax, az, bx, bz] = [l[i]!, l[i + 1]!, l[i + 2]!, l[i + 3]!];
+          const [dx, dz] = [bx - ax, bz - az];
+          const k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+          best = Math.min(best, Math.hypot(x - ax - k * dx, z - az - k * dz) - w.width / 2);
+        }
+      }
+      return best;
+    };
+    expect(ways.length).toBeGreaterThan(0);
+    for (const s of STAGE_SPOTS) {
+      // A body's radius round the feet clear of the walls.
+      for (const [ox, oz] of [[0, 0], [0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]] as const) expect(inBuilding(s.at.x + ox, s.at.z + oz), s.id).toBe(false);
+      expect(toWay(s.at.x, s.at.z), s.id).toBeGreaterThan(1);
+    }
+    expect(inBuilding(SCREEN.x, SCREEN.z - 0.6)).toBe(true);
+    expect(inBuilding(SCREEN.x, SCREEN.z + 0.6)).toBe(false);
   });
 
   it("sits the square's passers-by on its real benches when no show is on", () => {

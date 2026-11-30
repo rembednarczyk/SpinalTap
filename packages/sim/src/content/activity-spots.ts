@@ -119,7 +119,7 @@ const KRAKOWSKIE: readonly ActivitySpot[] = [
   benchSpot("ck-bench-1", -153.5, -179.9, NORTH),
   benchSpot("ck-bench-2", -150, -170, NORTH),
   benchSpot("ck-bench-3", -138.2, -172.8, NORTH),
-  benchSpot("ck-bench-4", -135.2, -173.8, NORTH),
+  benchSpot("ck-bench-4", -127.9, -186.2, NORTH),
 ];
 
 /** Stare Miasto: the Rynek round the Trybunał, the corner of Grodzka. */
