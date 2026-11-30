@@ -13,6 +13,17 @@ void main(void) {
 }
 `;
 
+/**
+ * How bright the sky flashes `t` seconds after a strike of `strength` (ADR-0112): a lightning's two
+ * strokes, 0.06 s and 0.1 s, the second 0.18 s after the first, as a return stroke and a re-strike
+ * look. With reduced flashes (ADR-0028) one soft swell of a quarter of it, no strobe.
+ */
+export const lightningFlash = (t: number, strength: number, reduced: boolean): number => {
+  if (t < 0 || strength <= 0) return 0;
+  const k = reduced ? 0.25 * strength * Math.sin(Math.min(1, t / 1.2) * Math.PI) : strength * (Math.exp(-t / 0.06) + (t >= 0.18 ? 0.6 * Math.exp(-(t - 0.18) / 0.1) : 0));
+  return k < 0.002 ? 0 : Math.min(1.6, k);
+};
+
 /** Night sky over a lit city: dark zenith, warm-teal city glow at the horizon, under-lit cloud banks. */
 const SKY_FRAGMENT = /* glsl */ `
 precision highp float;
@@ -21,6 +32,8 @@ uniform vec3 zenith;
 uniform vec3 horizon;
 uniform vec3 cityGlow;
 uniform vec3 cloudLit;
+/** A strike of lightning (ADR-0112): the cloud banks lit from inside, the whole dome a little. */
+uniform float flash;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p);
@@ -44,6 +57,7 @@ void main(void) {
   float c = smoothstep(0.48, 0.78, fbm(uv + vec2(3.1, 7.7)));
   float lit = pow(1.0 - clamp(h, 0.0, 1.0), 2.0);
   col = mix(col, cloudLit * (0.45 + 0.55 * lit), c * smoothstep(0.04, 0.25, h) * 0.75);
+  col += vec3(0.62, 0.68, 0.85) * flash * (0.3 + 0.7 * c);
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -234,10 +248,25 @@ export class Atmosphere {
 
   /** Accessibility (ADR-0028): signs stop sputtering, reflections stop rippling. */
   reduceFlicker = false;
+  /** The last strike of lightning: seconds since it and how bright (ADR-0112). */
+  private strikeAge = Infinity;
+  private strikeStrength = 0;
+
+  /** A strike of lightning (ADR-0112): the sky flashes, softly with reduced flashes (ADR-0028). */
+  strike(strength: number): void {
+    this.strikeAge = 0;
+    this.strikeStrength = Math.max(0, Math.min(1, strength));
+  }
 
   update(dt: number, frozen: boolean): void {
     if (frozen) return;
     this.time += dt;
+    if (this.strikeAge !== Infinity) {
+      this.strikeAge += dt;
+      const k = lightningFlash(this.strikeAge, this.strikeStrength, this.reduceFlicker);
+      this.sky?.setFloat("flash", k);
+      if (k === 0 && this.strikeAge > 1) this.strikeAge = Infinity;
+    }
     for (const m of this.streakMaterials.values()) m.setFloat("time", this.time);
     for (const f of this.flickers) {
       if (this.reduceFlicker) {
@@ -272,12 +301,13 @@ export class Atmosphere {
     const sky = MeshBuilder.CreateSphere("sky", { diameter: SKY_DIAMETER, segments: 24, sideOrientation: MeshClass.BACKSIDE }, this.scene);
     const m = new ShaderMaterial("sky", this.scene, { vertexSource: SKY_VERTEX, fragmentSource: SKY_FRAGMENT }, {
       attributes: ["position"],
-      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit"],
+      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash"],
     });
     m.setColor3("zenith", Color3.FromHexString(NIGHT_ZENITH));
     m.setColor3("horizon", Color3.FromHexString(rig.fogColor));
     m.setColor3("cityGlow", Color3.FromHexString("#2c2a33"));
     m.setColor3("cloudLit", Color3.FromHexString(NIGHT_CLOUDS));
+    m.setFloat("flash", 0);
     m.disableDepthWrite = true;
     sky.material = m;
     this.sky = m;

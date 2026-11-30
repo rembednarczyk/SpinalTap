@@ -10,6 +10,7 @@ import {
   QUEST_ECHO,
   type RenderPort,
   type Transform,
+  type LightningStrike,
   type Weather,
   contractTag,
   progressFlag,
@@ -45,7 +46,13 @@ export class FakeRender implements RenderPort {
   setAppearance() {}
   /** Every sky handed to it (ADR-0112). */
   weathers: Weather[] = [];
-  setWeather(w: Weather) {
+  /** The strikes of lightning handed over at their moments (ADR-0112). */
+  strikes: LightningStrike[] = [];
+  setWeather(w: Weather, strike?: LightningStrike) {
+    if (strike) {
+      this.strikes.push(strike);
+      return;
+    }
     this.weathers.push(w);
   }
 }

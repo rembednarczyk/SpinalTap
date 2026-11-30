@@ -1,4 +1,4 @@
-import { type AudioPort, type RenderPort, type Weather, weatherAt } from "@seki/core";
+import { type AudioPort, type RenderPort, STRIKE_SLOT, type Weather, stormIntensity, strikesBetween, weatherAt } from "@seki/core";
 import type { Simulation } from "@seki/sim";
 
 export interface WeatherDeps {
@@ -21,6 +21,8 @@ const moved = (a: Weather, b: Weather): boolean =>
  */
 export class WeatherController {
   private last: Weather | null = null;
+  /** The game seconds of the last frame, for the strikes since (null before the first). */
+  private lastAt: number | null = null;
 
   constructor(private readonly deps: WeatherDeps) {}
 
@@ -30,8 +32,23 @@ export class WeatherController {
     return this.deps.forced?.() ?? weatherAt(sim.seed, sim.clock);
   }
 
+  /**
+   * The sky to the ports when it has moved, and each strike of lightning since the last frame at its
+   * moment (ADR-0112 §4): the renderer flashes, the sound sends its thunder after. A jump of the clock
+   * (waiting, a load) plays none of the strikes it skipped.
+   */
   frame(): void {
+    const sim = this.deps.sim();
     const w = this.now();
+    const at = sim.clock.seconds;
+    const since = this.lastAt;
+    this.lastAt = at;
+    const strikes = since !== null && at > since && at - since <= 2 * STRIKE_SLOT ? strikesBetween(sim.seed, since, at, stormIntensity(w)) : [];
+    for (const strike of strikes) {
+      this.deps.render.setWeather?.(w, strike);
+      this.deps.audio.setWeather?.(w, strike);
+      this.last = w;
+    }
     if (this.last && !moved(this.last, w)) return;
     this.last = w;
     this.deps.render.setWeather?.(w);
