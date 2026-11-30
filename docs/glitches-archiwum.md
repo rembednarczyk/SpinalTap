@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1058 Strażnicy Tessen nie rozchodzą się wokół gracza na 35° na innych ziarnach (attack-tokens)
+- Ważność: S3 · Zasięg: walki z grupą wrogów (ADR-0089 etap 4)
+- Opis: Przegląd ziaren 30.11 (docs/plany/przeglad-ziaren-30-11.md): test attack-tokens „rest part round her to 35° or more” przechodzi na ziarnie 2, a na ziarnie 3 najmniejszy rozstaw osiadłego strażnika to 0,572 rad (33°), na ziarnie 4 0,532 rad (30°), poniżej SPREAD 0,611. Reguła gry, nie próg testu: do zbadania, czemu obchodzenie gracza staje przed SPREAD.
+- Status: naprawione (30.11, 1244 scalony); wcześniej: nowy
+- Pakiet właściciela: sim (systems/ai/ganger-tokens.ts)
+- Test przyjęcia: packages/sim/test/attack-tokens.test.ts
+- 30.11 wieczorem: nie błąd gry. Sonda na ziarnach 2–7: posiadacze tokenów sami robią uniki (8–10° na 17 m), więc oczekujący ustawieni 40° od nich na chwilę spadają poniżej 35° i ruszają dalej; na ziarnach 3 i 4 ostatni krok złapał strzelca w ruchu (pozostało 2,0 i 2,9 m) albo w pauzie przed krokiem. Najdłuższe stanie bez ruchu poniżej 35°: 0,32–0,33 s na wszystkich ziarnach, czyli SPREAD_REST (0,3 s). Test sprawdza teraz tę regułę zamiast rozstawu w ostatnim kroku (#1244).
+
 ### G-1057 Trasy tłumu bez kontroli przecięcia z łańcuchami słupków
 - Ważność: S4 · Zasięg: miasto
 - Opis: Od #1230 łańcuchy są bryłą tylko w furnitureProps, nie w solidPrisms ani w indeksie tłumu (okręgi wokół słupków zapętlały trasy placów); dziś 0 tras przez łańcuch (weryfikator 30.11), ale brak testu: nowa trasa albo rząd słupków w poprzek trasy przejdzie bez czerwonego testu. Dodać asercję w crowd.test.ts albo kontrolę skanu.

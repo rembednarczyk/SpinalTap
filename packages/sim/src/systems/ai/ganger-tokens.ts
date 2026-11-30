@@ -30,7 +30,8 @@ const TOKEN_GRACE = 0.5;
 const TAKEOVER_NEARER = 2;
 /** Holding its fire, it steps round her at a walk, in strides up to this long (m), standing a moment between. */
 const SPREAD_STRIDE = MOST_STRIDE;
-const SPREAD_REST = 0.3;
+/** How long it stands between strides round her (s): nearer a holder than `SPREAD`, it moves on within this. */
+export const SPREAD_REST = 0.3;
 
 const GRACE_STEPS = Math.round(TOKEN_GRACE * SIM_HZ);
 

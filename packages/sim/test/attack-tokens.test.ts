@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EnemyTypeId } from "@seki/core";
 import { type Entity, SIM_HZ, Simulation, gangerEntity } from "../src";
-import { ATTACK_TOKENS, SPREAD, TOKEN_HOLD, holdsToken, spreadOf } from "../src/systems/ai/ganger-tokens";
+import { ATTACK_TOKENS, SPREAD, SPREAD_REST, TOKEN_HOLD, holdsToken, spreadOf } from "../src/systems/ai/ganger-tokens";
 import { FLOOR, floorAt } from "./fixtures/determinism-floor";
 import { collect, teleportPlayer } from "./helpers";
 import { BARK_GAP } from "../src/systems/ai/ganger-ai-system";
@@ -86,6 +86,9 @@ describe("attack tokens (ADR-0089 stage 4)", () => {
     const shots = collect<Shot>(sim, "ShotFired");
     let fired = 0;
     const waitingSince = new Map<Entity, number>();
+    // Steps each waiting guard has stood still nearer a holder than `SPREAD`, and the longest such stand.
+    const close = new Map<Entity, number>();
+    const longest = new Map<Entity, number>();
     for (let i = 0; i < 12 * SIM_HZ; i++) {
       const n = shots.length;
       step(sim);
@@ -97,15 +100,23 @@ describe("attack tokens (ADR-0089 stage 4)", () => {
       for (const g of guards) {
         if (holding.includes(g)) waitingSince.delete(g);
         else if (!waitingSince.has(g)) waitingSince.set(g, i);
+        const still = !holding.includes(g) && (g.ai?.tactic?.stride ?? 0) <= 0 && spreadOf(sim.world, sim.tick, g, sim.player()!.position) < SPREAD;
+        close.set(g, still ? (close.get(g) ?? 0) + 1 : 0);
+        if (i >= 4 * SIM_HZ) longest.set(g, Math.max(longest.get(g) ?? 0, close.get(g)!));
       }
     }
     expect(fired).toBeGreaterThan(5);
     const her = sim.player()!.position;
     const end = 12 * SIM_HZ - 1;
-    // Who has waited for a token 4 s or more stands 35° or more round her from the nearest holder.
+    // Who has waited for a token 4 s or more never stands still nearer a holder than 35° round her for
+    // longer than its rest between strides: it parts again. Not its spread at the last step (G-1058,
+    // 30.11): the holders sidestep too (8-10° at 17 m), and on seeds 3 and 4 the last step caught a
+    // waiter at 31-33° walking off again; on seeds 2-7 none stood so longer than 0.33 s.
     const settled = guards.filter((g) => end - (waitingSince.get(g) ?? end) >= 4 * SIM_HZ);
     expect(settled.length).toBeGreaterThanOrEqual(2);
-    for (const g of settled) expect(spreadOf(sim.world, sim.tick, g, her), g.key).toBeGreaterThanOrEqual(SPREAD);
+    for (const g of settled) expect((longest.get(g) ?? 0) / SIM_HZ, g.key).toBeLessThanOrEqual(SPREAD_REST + 2 / SIM_HZ);
+    // And most of them do stand clear of the holders when the 12 s are up.
+    expect(settled.filter((g) => spreadOf(sim.world, sim.tick, g, her) >= SPREAD).length).toBeGreaterThanOrEqual(Math.ceil(settled.length / 2));
   });
 
   it("a nearer guard takes over the farthest holder's token once it has been held 2 s", () => {
