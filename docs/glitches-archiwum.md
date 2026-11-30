@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1042 Pogoda: brak wymuszenia pogody w debugu (ADR-0112 pkt 5)
+- Ważność: S4 · Zasięg: debug, zrzuty i migawki
+- Opis: Weryfikator #1191 (30.11): pole WeatherDeps.forced (?weather=) nie jest podłączone w main.tsx; pogoda startu zależy od ziarna (seed 3 i 11 sucho, 7 mżawka, 42 deszcz), więc zrzuty seed 7 (glitch-shots, shots:compare) pokażą rzadszy deszcz niż przed #1191.
+- Status: naprawione (30.11, 1195 scalony); wcześniej: zgłoszone (30.11, weryfikator #1191)
+- Pakiet właściciela: packages/app (main.tsx, controllers/weather.ts)
+- Test przyjęcia: weather-session.test.ts: ?weather=rain wymusza deszcz; zrzuty z wymuszoną pogodą
+- W PR #1195 (30.11): ?weather= z typicalWeather; migawki NPR i e2e bez zmian, przestawienie ich na wymuszoną pogodę osobno.
+
 ### G-1024 Alarm gangu budzi strażników po odległości poziomej, przez piętra i ściany
 - Ważność: S3 · Zasięg: wszystkie miejsca zleceń z ekipą na kilku poziomach (np. skrytka Hebi: schron i przekop P-2)
 - Opis: Znalezisko weryfikatora #1171 (29.11): alertNearbyGangers budzi gangerów w promieniu liczonym w poziomie, bez względu na piętro i ściany, więc zasadzka w przekopie P-2 (3 m nad schronem) budzi się od strzałów w schronie. Psuje regułę 4 ADR-0110 (droga cicha) i ominięcie zasadzki (reguła 3).

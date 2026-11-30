@@ -2435,20 +2435,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (systems/combat-system.ts)
 - Test przyjęcia: contract-ambush.test.ts: strzał z ławki przy Panasa budzi gangera na stoku jak strzał z chodnika
 
-### G-1042 Pogoda: brak wymuszenia pogody w debugu (ADR-0112 pkt 5)
-- Ważność: S4 · Zasięg: debug, zrzuty i migawki
-- Opis: Weryfikator #1191 (30.11): pole WeatherDeps.forced (?weather=) nie jest podłączone w main.tsx; pogoda startu zależy od ziarna (seed 3 i 11 sucho, 7 mżawka, 42 deszcz), więc zrzuty seed 7 (glitch-shots, shots:compare) pokażą rzadszy deszcz niż przed #1191.
-- Status: zgłoszone (30.11, weryfikator #1191)
-- Pakiet właściciela: packages/app (main.tsx, controllers/weather.ts)
-- Test przyjęcia: weather-session.test.ts: ?weather=rain wymusza deszcz; zrzuty z wymuszoną pogodą
-- W PR #1195 (30.11): ?weather= z typicalWeather; migawki NPR i e2e bez zmian, przestawienie ich na wymuszoną pogodę osobno.
-
 ### G-1043 Skan: furniture-in-car-lane i prop-blocks-entrance nie widzą brył tylko dla ciał (BODY_PARTS z G-1036)
 - Ważność: S4 · Zasięg: miasto
 - Opis: Obie kontrole filtrują furnitureRadius > 0, więc donice Krakowskiego 0,01–0,20 m od osi trasy dostaw (np. (351,8; -91,0)) i potykacze w wejściach nie trafiają do skanu. Tłum widzi je od #1193 (indeks bodyClearance w furniture-index.ts).
 - Status: zgłoszone (30.11, weryfikator #1193)
 - Pakiet właściciela: tools/glitch-scan
 - Test przyjęcia: tools/glitch-scan/test/glitch-scan.test.ts: kontrole liczą solidPrisms
+
+### G-1044 Zrzuty: glitch-shots i shots:compare bez ?weather=, pogoda startu z ziarna (seed 7 mżawka)
+- Ważność: S4 · Zasięg: debug
+- Opis: Po #1195 ?weather= działa, ale spec e2e/glitch-shots.spec.ts i pnpm shots:compare go nie podają. Pełnego deszczu sprzed ADR-0112 (rainShare 1) nie da się wymusić: burza daje 0,87. Do zrobienia z migawkami etapu 2b ADR-0112.
+- Status: zgłoszone (30.11, weryfikator #1195)
+- Pakiet właściciela: e2e
+- Test przyjęcia: e2e/glitch-shots.spec.ts z ?weather=rain
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
