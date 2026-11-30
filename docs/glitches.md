@@ -2385,6 +2385,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 30.11: w PR tylko granitowe siedziska (70, bryła do 0,5 m). Krzewy wstrzymane: bryły 20 krzewów pierścienia przed W-3 (ok. (2544; 336), y −25) wydłużają drugą falę korytarza S w w3-start-save-session (gracz poziomu 6 zabija 3 zamiast ≤ 2). Najpierw ustalić drogę fali przez pierścień, potem krzewy z decyzją o balansie. Stojące figury osobno.
 - 30.11: granitowe siedziska z bryłą 0,55 × 0,55 × 0,5 m w main (#1221, weryfikator PRZYJĘTE; zawis 5 cm po wskoczeniu w G-1051). Zostają krzewy (bryły wydłużają drugą falę W-3 w korytarzu S: 3 zabicia zamiast najwyżej 2, potrzebna decyzja o balansie) i stojące figury.
 - 30.11: krzewy z bryłą ciała w main (#1227, weryfikator PRZYJĘTE): 299 krzewów z WORLD_STREET_PROPS; test korytarza S W-3 na poziomie 6 z mediany ziaren 75–77 (raster nawigacji w kawałkach, ziarno 77 chaotyczne także bez krzewów; decyzja użytkownika: bryły bez zmiany trudności). Zostają: 160 krzewów Alchemii (front-green 124, dach 20, front-rooms 14, hala 2) bez bryły ciała (razem z G-1037) i stojące figury.
+- 30.11: stojące figury (stand, hips, smoke) z bryłą ciała w PR #1247: słup koła stóp (0,24 m, 0,3 z rękami na biodrach) do 1,7 m, siedzący bez własnej. Zostaje 160 krzewów Alchemii bez bryły (razem z G-1037).
 
 ### G-1036 Przystanki, potykacze, donice i ogródki kawiarni bez bryły
 - Ważność: S3 · Zasięg: bus-stop 18 z 19 (np. (233,9; −164,2)), a-frame-sign 30 (np. (546,0; −74,1)), planter 21 z 32 (np. (138,6; −56,3)), cafe-garden 38 (np. (−131,4; −163,4))
