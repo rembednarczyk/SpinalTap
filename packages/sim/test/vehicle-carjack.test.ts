@@ -406,6 +406,9 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     const runInto = (ahead: number) => {
       const { sim, mine } = takenAndStopped();
       const car = mine();
+      // The rush hour's other vehicles off the street: on another seed one stood in her 45 m run-up
+      // and she hit the walker at 7.4 m/s (30.11, the review of single seeds). The speed is the test.
+      for (const v of [...sim.world].filter((e) => e.vehicle !== undefined && e.id !== car.id)) sim.world.remove(v);
       const [fx, fz] = [Math.sin(car.yaw), Math.cos(car.yaw)];
       const at = { x: car.position.x + fx * ahead, y: car.position.y, z: car.position.z + fz * ahead };
       const walker = sim.world.add({ id: 4_990_200, position: { ...at }, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, body: { radius: 0.38, height: 1.8 }, health: { current: 100, max: 100 }, view: { kind: "npc", preset: "civilian", look: 0 } });
