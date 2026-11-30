@@ -397,6 +397,7 @@ export class BabylonRenderer implements RenderPort {
     this.fx.rainWeather.setLevel(rainShare(weather.rain));
     this.fx.skyHaze.set(weather);
     this.materials.wet.setWetness(weather.wetness);
+    this.atmosphere.setCloud(weather.cloud);
   }
 
   /**

@@ -13,6 +13,41 @@ void main(void) {
 }
 `;
 
+/** The sky's cloud before the weather (ADR-0112): a rainy night's, the reference frame's (0.85). */
+export const SKY_CLOUD = 0.85;
+
+/**
+ * The dome's cloud noise (ADR-0112, G-1050): the plane's coordinates per unit of `xz / y` and their
+ * offset. At 0.35 the sky over 25° fell in one or two cells of the noise, no banks there; the offset
+ * puts the zenith on the noise's median (0.53), where (3.1; 7.7) left it bare in every weather (0.38).
+ */
+export const CLOUD_UV_SCALE = 1.4;
+export const CLOUD_UV_OFFSET: readonly [number, number] = [5.4, 5.7];
+
+/**
+ * The cloud banks' thresholds on the dome's noise by the weather's cloud, as points between which
+ * they run straight (ADR-0112 §4). Read off the noise's quantiles over the dome (10th 0.34, median
+ * 0.49, 95th 0.70): a clear sky's cloud (0.35) leaves wisps on the crests over it (2% of the dome,
+ * 6% round the zenith); `SKY_CLOUD` keeps the reference frame's 0.42–0.62 (half of it); a storm's
+ * (0.95) sits under the 10th, a closed lid (98%). Pattern: coverage as a threshold on cloud noise, as procedural skies drive it from the weather.
+ */
+const CLOUD_BANKS: readonly (readonly [number, number, number])[] = [
+  [0, 0.82, 0.97],
+  [0.35, 0.7, 0.85],
+  [SKY_CLOUD, 0.42, 0.62],
+  [0.95, 0.1, 0.32],
+  [1, 0, 0.22],
+];
+
+export const cloudBanks = (cloud: number): readonly [number, number] => {
+  const c = Math.max(0, Math.min(1, cloud));
+  const k = Math.max(1, CLOUD_BANKS.findIndex(([at]) => at >= c));
+  const [a, loA, hiA] = CLOUD_BANKS[k - 1] ?? [0, 0, 0];
+  const [b, loB, hiB] = CLOUD_BANKS[k] ?? [1, 0, 0];
+  const t = (c - a) / (b - a);
+  return [loA + (loB - loA) * t, hiA + (hiB - hiA) * t];
+};
+
 /**
  * How bright the sky flashes `t` seconds after a strike of `strength` (ADR-0112): a lightning's two
  * strokes, 0.06 s and 0.1 s, the second 0.18 s after the first, as a return stroke and a re-strike
@@ -34,6 +69,9 @@ uniform vec3 cityGlow;
 uniform vec3 cloudLit;
 /** A strike of lightning (ADR-0112): the cloud banks lit from inside, the whole dome a little. */
 uniform float flash;
+/** The cloud banks' thresholds on their noise (ADR-0112, \`cloudBanks\`): lower, more of the sky is cloud. */
+uniform float coverLo;
+uniform float coverHi;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p);
@@ -53,10 +91,11 @@ void main(void) {
   vec3 col = mix(horizon, zenith, smoothstep(0.0, 0.55, h));
   col += cityGlow * pow(1.0 - clamp(h, 0.0, 1.0), 6.0);
   // Cloud banks projected on a plane, lit from below by the city.
-  vec2 uv = d.xz / max(d.y, 0.08) * 0.35;
-  float c = smoothstep(0.48, 0.78, fbm(uv + vec2(3.1, 7.7)));
+  // G-1050: \`CLOUD_UV_SCALE\` and \`CLOUD_UV_OFFSET\`, the banks across the dome and over the zenith.
+  vec2 uv = d.xz / max(d.y, 0.08) * ${CLOUD_UV_SCALE.toFixed(2)};
+  float c = smoothstep(coverLo, coverHi, fbm(uv + vec2(${CLOUD_UV_OFFSET.map((v) => v.toFixed(2)).join(", ")})));
   float lit = pow(1.0 - clamp(h, 0.0, 1.0), 2.0);
-  col = mix(col, cloudLit * (0.45 + 0.55 * lit), c * smoothstep(0.04, 0.25, h) * 0.75);
+  col = mix(col, cloudLit * (0.7 + 0.3 * lit), c * smoothstep(0.04, 0.25, h) * 0.9);
   col += vec3(0.62, 0.68, 0.85) * flash * (0.3 + 0.7 * c);
   gl_FragColor = vec4(col, 1.0);
 }
@@ -252,6 +291,19 @@ export class Atmosphere {
   private strikeAge = Infinity;
   private strikeStrength = 0;
 
+  /** How much of the sky is cloud (ADR-0112 `Weather.cloud`); the look before the weather until it is set. */
+  private cloud = SKY_CLOUD;
+
+  /** The weather's cloud (ADR-0112): the dome's cloud banks thicken or thin; applied only on a change. */
+  setCloud(cloud: number): void {
+    const c = Math.max(0, Math.min(1, cloud));
+    if (Math.abs(c - this.cloud) < 0.01) return;
+    this.cloud = c;
+    const [lo, hi] = cloudBanks(c);
+    this.sky?.setFloat("coverLo", lo);
+    this.sky?.setFloat("coverHi", hi);
+  }
+
   /** A strike of lightning (ADR-0112): the sky flashes, softly with reduced flashes (ADR-0028). */
   strike(strength: number): void {
     this.strikeAge = 0;
@@ -301,13 +353,16 @@ export class Atmosphere {
     const sky = MeshBuilder.CreateSphere("sky", { diameter: SKY_DIAMETER, segments: 24, sideOrientation: MeshClass.BACKSIDE }, this.scene);
     const m = new ShaderMaterial("sky", this.scene, { vertexSource: SKY_VERTEX, fragmentSource: SKY_FRAGMENT }, {
       attributes: ["position"],
-      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash"],
+      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi"],
     });
     m.setColor3("zenith", Color3.FromHexString(NIGHT_ZENITH));
     m.setColor3("horizon", Color3.FromHexString(rig.fogColor));
     m.setColor3("cityGlow", Color3.FromHexString("#2c2a33"));
     m.setColor3("cloudLit", Color3.FromHexString(NIGHT_CLOUDS));
     m.setFloat("flash", 0);
+    const [lo, hi] = cloudBanks(this.cloud);
+    m.setFloat("coverLo", lo);
+    m.setFloat("coverHi", hi);
     m.disableDepthWrite = true;
     sky.material = m;
     this.sky = m;
