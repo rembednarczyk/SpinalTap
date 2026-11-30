@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1034 Łańcuchy rzędów słupków bez bryły: gracz przechodzi między słupkami
+- Ważność: S3 · Zasięg: całe miasto: 1608 odcinków łańcucha, 2848 m, np. (−95,1; −53,6), (−20,4; −188,1), (−96,2; −65,4), (−86,0; −253,8)
+- Opis: Audyt G-1028 (29.11): słupki (2590 w scenerii) mają bryły, ale łańcuch między nimi (wisi na 0,75 m, ponad STEP_HEIGHT 0,45) nie ma: w próbie ruchu 23 z 24 odcinków gracz przeszedł między słupkami.
+- Status: naprawione (30.11, 1230 scalony); wcześniej: zgłoszone (29.11, audyt G-1028)
+- Pakiet właściciela: packages/sim (content/lublin/furniture.ts chainSegments, content/street-props.ts)
+- Test przyjęcia: próba ruchu poprzecznie do odcinka: gracz zatrzymany; kontrola skanu chain-walkable, baza 0
+- Gałąź fix/g1034-lancuchy-slupkow (29.11 w nocy, orkiestrator): cienki pryzmat wzdłuż każdego łańcucha w furnitureProps (bez zmiany furniturePrisms, więc rozstawienie mebli bez zmian), test bollard-chain-solid.test.ts pada bez, przechodzi z nim; żaden łańcuch nie przecina tras tłumu (0 z 1608). Przed PR-em dwie sprawy: (1) w3-site: łańcuch słupków (2484,5; 407,6) wisi w poprzek drogi pieszej na wschodnim końcu mostu Lutosławskiego i z bryłą zamyka prosty marsz z mostu na brzeg; reguła importu (props-rows.ts, blocked) nie zna drogi pieszej (dane ulic chunków mają 9 footway), więc potrzebna lista dróg bez łańcuchów albo sieć chodników OSM w Site; (2) flee-wall G-326: przechodzień 17:1002005 na deptaku (269,6; −148,2) omija nowy łańcuch (skręt 0,9 rad 0,5 m od niego) i potem waha się (5 i 3 skoki przy progu 2): ucieczka AI do poprawy przy nowych przeszkodach.
+
 ### G-1053 Burza za dnia jaśniejsza od pogodnego nieba
 - Ważność: S4 · Zasięg: miasto: niebo w dzień przy burzy
 - Opis: Po #1225 (weryfikator, runda 2): pokrywa burzy w kolorze DAY_CLOUDS (#a3a9b4 · 0,7) zakrywa całe niebo; widok pochylony o −1,1 o 12:00 ma jasność 117,3 przy burzy i 105,6 przy pogodnym, a prawdziwa burza za dnia jest ciemniejsza. Propozycja: kolor chmur przyciemniany z zachmurzeniem.
