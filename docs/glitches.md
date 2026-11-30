@@ -2443,6 +2443,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: e2e/glitch-shots.spec.ts z ?weather=rain
 - 30.11: SHOT_WEATHER w e2e/glitch-shots.spec.ts (PR #1199); shots:compare dalej bez pogody, pełny deszcz (rainShare 1) dalej nieosiągalny.
 
+### G-1046 Wczytanie zapisu z przejazdu metrem nie pokazuje wagonu
+- Ważność: S4 · Zasięg: lokalnie: wczytanie w trakcie przejazdu metrem
+- Opis: Sim trzyma domain.metro.ride i parkuje gracza, ale po wczytaniu clear() zdejmuje widok wagonu, a MetroDeparted nie przychodzi ponownie: renderer pokazuje ulicę aż do MetroArrived. Stan sprzed #1202.
+- Status: zgłoszone (30.11, weryfikator #1202)
+- Pakiet właściciela: packages/app (sesja, metro)
+- Test przyjęcia: packages/app/test: wczytanie zapisu z przejazdu pokazuje wagon (setMetroRide)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

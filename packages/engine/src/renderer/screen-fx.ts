@@ -436,9 +436,10 @@ export class ScreenFx {
   /** The interior's own light in place of the sky's (W-3's hall, ADR-0082 §4); the renderer sets it. */
   readonly indoorFade = new IndoorFade();
 
-  /** Under a roof (the metro car, ADR-0036): no rain or splashes in front of the camera. */
+  /** Under a roof (the metro car, ADR-0036): no rain or splashes in front of the camera, no street haze (G-1045). */
   setIndoor(on: boolean): void {
     this.rainWeather.setIndoor(on);
+    this.skyHaze.setIndoor(on);
   }
 
   /** Starts a frame: the flash budget moves on before anything asks it. */
