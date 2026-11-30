@@ -2443,15 +2443,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: packages/app/test: wczytanie zapisu z przejazdu pokazuje wagon (setMetroRide)
 - 30.11, orkiestrator: w obecnej grze nieosiągalne: canSave (controllers/compose.ts:202) blokuje zapis ręczny i autozapis przy travel.metro.riding, więc zapis z przejazdem może pochodzić tylko ze starego zapisu (migracja v11->v12, „a metro ride goes on”). Niski priorytet; poprawka tylko razem z inną zmianą wczytywania.
 
-### G-1048 Deszcz i grzmot grają pełną głośnością ulicy w metrze, w Alchemii i w pokojach
-- Ważność: S4 · Zasięg: miasto
-- Opis: setStreetLevel ścisza szynę ulicy (deszcz, ruch, a od #1212 grzmot) tylko pod dachem W-3. W wagonie metra, w Alchemii i w małych pokojach deszcz i grzmot grają jak na ulicy. Stan deszczu sprzed #1212; grzmot dziedziczy szynę.
-- Status: zgłoszone (30.11, weryfikator #1212)
-- Pakiet właściciela: packages/engine (audio/soundscape-clock, ambience setStreetLevel)
-- Test przyjęcia: packages/engine/test: setStreetLevel dla wnętrz z ADR-0082 i metra (ADR-0036)
-- 30.11: poprawka w PR (fix/g1048-ulica-we-wnetrzach): poziom ulicy 0,35 we wnętrzach z INTERIORS (interiorAt pozy słuchacza, soundscape-clock.ts), W-3 bez zmian. Wagon metra zostaje: dźwięk nie dostaje przejazdu (AudioPort bez metra), osobno.
-- 30.11: #1216 scalony (wnętrza z INTERIORS 0,35, W-3 bez zmian). Zostaje wagon metra: dźwięk nie dostaje przejazdu; wpis otwarty tylko dla metra.
-
 ### G-1051 Granitowe siedzisko: gracz stoi ok. 5 cm nad kamieniem po wskoczeniu (bryła 0,5 m, model 0,45 m)
 - Ważność: S4 · Zasięg: miasto
 - Opis: #1221: bryła wyżej od modelu, żeby nie wchodzić krokiem (grunt obok do 3,2 cm wyżej, próg kroku 0,45 m); propozycja: model graniteBlock w prop-street.ts do wierzchu 0,5 m
