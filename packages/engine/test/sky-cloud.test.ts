@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLOUD_UV_OFFSET, CLOUD_UV_SCALE, SKY_CLOUD, cloudBanks } from "../src/renderer/atmosphere";
+import { CLOUD_UV_OFFSET, CLOUD_UV_SCALE, DAY_ZENITH, SKY_CLOUD, cloudBanks, cloudColour } from "../src/renderer/atmosphere";
 
 /**
  * The sky shader's cloud noise on the CPU (`SKY_FRAGMENT` in atmosphere.ts: `hash`, `noise`, `fbm`,
@@ -102,5 +102,17 @@ describe("the sky's cloud by the weather (ADR-0112)", () => {
     expect(cover(STORM, 60, 90)).toBeGreaterThan(0.85);
     expect(cover(SKY_CLOUD, 60, 90)).toBeGreaterThan(0.3);
     expect(cover(CLEAR, 60, 90)).toBeLessThan(0.1);
+  });
+
+  it("darkens a storm's lid by day below the clear sky's zenith, as before at night and in the rain (G-1053)", () => {
+    const lum = (hex: string) => 0.2126 * parseInt(hex.slice(1, 3), 16) + 0.7152 * parseInt(hex.slice(3, 5), 16) + 0.0722 * parseInt(hex.slice(5, 7), 16);
+    // The reference frame's rain and the night keep their colours.
+    expect(cloudColour(1, SKY_CLOUD)).toBe("#a3a9b4");
+    expect(cloudColour(0, 1)).toBe("#3a3442");
+    expect(cloudColour(0, SKY_CLOUD)).toBe("#3a3442");
+    // Overhead the shader draws the undersides at 0.7 of their colour: a storm's by day under the clear zenith.
+    expect(0.7 * lum(cloudColour(1, 0.95))).toBeLessThan(0.85 * lum(DAY_ZENITH));
+    // Thicker is darker by day, never lighter.
+    for (let k = 0; k < 20; k++) expect(lum(cloudColour(1, (k + 1) / 20))).toBeLessThanOrEqual(lum(cloudColour(1, k / 20)));
   });
 });

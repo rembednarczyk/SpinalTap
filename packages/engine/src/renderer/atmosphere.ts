@@ -196,9 +196,23 @@ interface Flicker {
 export const SKY_DIAMETER = 600;
 
 const NIGHT_ZENITH = "#03060b";
-const DAY_ZENITH = "#5d6b7c";
+export const DAY_ZENITH = "#5d6b7c";
 const NIGHT_CLOUDS = "#3a3442";
 const DAY_CLOUDS = "#a3a9b4";
+/** A storm's cloud by day (G-1053): a slate under the sun, darker than the clear sky's zenith. */
+const STORM_DAY_CLOUDS = "#4c525c";
+
+/**
+ * The cloud undersides' colour by daylight and the weather's cloud (ADR-0112, G-1053): pale by day,
+ * dark by night as before; by day a thicker cloud than `SKY_CLOUD` darkens towards a storm's slate,
+ * for a lid of cloud lets less sun through (a cumulonimbus' base is dark under the sun). At night
+ * the city lights them from below whatever their thickness, so they keep `NIGHT_CLOUDS`.
+ */
+export const cloudColour = (daylight: number, cloud: number): string => {
+  const t = Math.max(0, Math.min(1, daylight));
+  const heavy = Math.max(0, Math.min(1, (cloud - SKY_CLOUD) / (1 - SKY_CLOUD)));
+  return mixHex(NIGHT_CLOUDS, mixHex(DAY_CLOUDS, STORM_DAY_CLOUDS, heavy), t);
+};
 
 /**
  * Everything that makes the street read as a place at night rather than boxes in fog: sky,
@@ -277,7 +291,8 @@ export class Atmosphere {
     const t = Math.max(0, Math.min(1, daylight));
     this.sky?.setColor3("zenith", Color3.FromHexString(mixHex(NIGHT_ZENITH, DAY_ZENITH, t)));
     this.sky?.setColor3("horizon", Color3.FromHexString(rig.fogColor));
-    this.sky?.setColor3("cloudLit", Color3.FromHexString(mixHex(NIGHT_CLOUDS, DAY_CLOUDS, t)));
+    this.daylight = t;
+    this.sky?.setColor3("cloudLit", Color3.FromHexString(cloudColour(t, this.cloud)));
   }
 
   removeFlicker(material: { emissiveColor: Color3 }): void {
@@ -293,6 +308,8 @@ export class Atmosphere {
 
   /** How much of the sky is cloud (ADR-0112 `Weather.cloud`); the look before the weather until it is set. */
   private cloud = SKY_CLOUD;
+  /** The last daylight (`setDaylight`), for the clouds' colour on a change of the weather. */
+  private daylight = 0;
 
   /** The weather's cloud (ADR-0112): the dome's cloud banks thicken or thin; applied only on a change. */
   setCloud(cloud: number): void {
@@ -302,6 +319,7 @@ export class Atmosphere {
     const [lo, hi] = cloudBanks(c);
     this.sky?.setFloat("coverLo", lo);
     this.sky?.setFloat("coverHi", hi);
+    this.sky?.setColor3("cloudLit", Color3.FromHexString(cloudColour(this.daylight, c)));
   }
 
   /** A strike of lightning (ADR-0112): the sky flashes, softly with reduced flashes (ADR-0028). */
