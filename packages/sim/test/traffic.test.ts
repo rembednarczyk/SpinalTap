@@ -366,9 +366,10 @@ describe("the traffic in the simulation (ADR-0050)", () => {
     expect(Math.abs(v.vehicle.aside) > 1 || v.vehicle.s > startS + 40 || !sim.world.has(v)).toBe(true);
   });
 
-  // By the market on seeds 3–8 (G-1059: on 5–7 one appeared on route 77 where it crosses its own way, onto one driving there).
+  // By the market on seeds 3–8 and 10 (G-1059: on 5, 6 and 10 one appeared on route 69, on 7 on route 77,
+  // where the route crosses its own way, onto one of it driving there).
   it.each([
-    ...[3, 4, 5, 6, 7, 8].map((seed) => ["by the market", seed, TYSIACLECIA] as const),
+    ...[3, 4, 5, 6, 7, 8, 10].map((seed) => ["by the market", seed, TYSIACLECIA] as const),
     ["east of the market, by Rondo Dmowskiego", 3, ground(860, 334)] as const,
   ])("takes turns at crossings %s (seed %i): two vehicles crossing each other's way never drive into each other", (_, seed, at) => {
     const sim = busySim(seed, at);

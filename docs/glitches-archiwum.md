@@ -5,9 +5,10 @@ Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [r
 ### G-1059 Pojazdy na skrzyżowaniu przy targu (al. Tysiąclecia) wjeżdżają w siebie na innych ziarnach
 - Ważność: S3 · Zasięg: skrzyżowanie przy targu, al. Tysiąclecia (820; 352), ruch w szczycie
 - Opis: Przegląd ziaren 30.11: test traffic.test.ts „takes turns at crossings by the market” (ziarno 3) przechodzi, ale na ziarnach 5, 6 i 7 dwa pojazdy przecinające sobie drogę zbliżają się na mniej niż suma pół szerokości: 1,66 m przy 1,90 (ziarno 5, krok 312, pojazdy 3002220 i 3002223), 1,73 przy 1,75 (ziarno 6, krok 300), 0,93 przy 1,885 (ziarno 7, krok 750, 3002466 i 3002476). Ziarna 3, 4 i 8 czyste; skrzyżowanie przy Rondzie Dmowskiego czyste na 5–7. Błąd ustępowania na skrzyżowaniu (ADR-0055), nie próg testu.
+- Przyczyna: pojawianie się pojazdu, nie ustępowanie. `crowded` i `tooLateFor` mierzyły pojazdy tej samej trasy tylko po łuku, a trasy 69 (Biernackiego, 1058; 333; ziarna 5, 6, 10) i 77 (1059; 329; ziarno 7) przecinają same siebie, więc pojazd pojawiał się na innym z tej samej trasy. Poprawka: dalej niż 50 m po łuku pojazd tej samej trasy jest sprawdzany jak pojazd innego pasa (weryfikator: gęstość ruchu w 11 miejscach bez zmian, przy targu −0,7%).
 - Status: naprawione (30.11, 1246 scalony); wcześniej: nowy
 - Pakiet właściciela: sim
-- Test przyjęcia: packages/sim/test/traffic.test.ts › takes turns at crossings by the market, ziarna 3–8
+- Test przyjęcia: packages/sim/test/traffic.test.ts › takes turns at crossings by the market, ziarna 3–8 i 10
 
 ### G-1058 Strażnicy Tessen nie rozchodzą się wokół gracza na 35° na innych ziarnach (attack-tokens)
 - Ważność: S3 · Zasięg: walki z grupą wrogów (ADR-0089 etap 4)
