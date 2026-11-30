@@ -2391,6 +2391,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (content/lublin/furniture.ts PARTS; figury przez figureLayout)
 - Test przyjęcia: pchnięcie w krzew, stojącą postać i siedzisko zatrzymuje gracza na co najmniej 0,45 m od środka
 - 30.11: w PR tylko granitowe siedziska (70, bryła do 0,5 m). Krzewy wstrzymane: bryły 20 krzewów pierścienia przed W-3 (ok. (2544; 336), y −25) wydłużają drugą falę korytarza S w w3-start-save-session (gracz poziomu 6 zabija 3 zamiast ≤ 2). Najpierw ustalić drogę fali przez pierścień, potem krzewy z decyzją o balansie. Stojące figury osobno.
+- 30.11: granitowe siedziska z bryłą 0,55 × 0,55 × 0,5 m w main (#1221, weryfikator PRZYJĘTE; zawis 5 cm po wskoczeniu w G-1051). Zostają krzewy (bryły wydłużają drugą falę W-3 w korytarzu S: 3 zabicia zamiast najwyżej 2, potrzebna decyzja o balansie) i stojące figury.
 
 ### G-1036 Przystanki, potykacze, donice i ogródki kawiarni bez bryły
 - Ważność: S3 · Zasięg: bus-stop 18 z 19 (np. (233,9; −164,2)), a-frame-sign 30 (np. (546,0; −74,1)), planter 21 z 32 (np. (138,6; −56,3)), cafe-garden 38 (np. (−131,4; −163,4))
@@ -2460,6 +2461,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer/atmosphere.ts, far-city, skyline)
 - Test przyjęcia: e2e/zrzut nieba: odchylenie jasności górnej części kadru różne dla pogodnego i burzy
 - 30.11, łowca: przyczyna w shaderze, nie zasłonięcie. Zenit na zrzucie = DAY_ZENITH, kopuła się rysuje. SKY_FRAGMENT: uv = d.xz / max(d.y, 0.08) * 0.35 mieści półkulę nad 25° w 1–2 komórkach najniższej oktawy fbm (średnia ok. 0,43 < progu 0,48), a za dnia cloudLit*(0.45+0.55*lit) ma prawie kolor nieba (różnica < 15/255). Render shadera: chmury zmieniają < 10/255 i 0% pikseli nad 40°. Poprawka: skala uv ok. 1,4, smoothstep(0.42, 0.62), jasność 0.7+0.3*lit, waga 0,9 (37–52% pikseli zmienionych o ≥ 8/255 na 10–60°); zmienia migawkę NPR. Gałąź feat/adr0112-chmury dopasować do nowych progów. Pliki łowcy: scratchpad haze/g1050-*.
+
+### G-1051 Granitowe siedzisko: gracz stoi ok. 5 cm nad kamieniem po wskoczeniu (bryła 0,5 m, model 0,45 m)
+- Ważność: S4 · Zasięg: miasto
+- Opis: #1221: bryła wyżej od modelu, żeby nie wchodzić krokiem (grunt obok do 3,2 cm wyżej, próg kroku 0,45 m); propozycja: model graniteBlock w prop-street.ts do wierzchu 0,5 m
+- Status: nowy
+- Pakiet właściciela: engine
+- Test przyjęcia: packages/sim/test/street-furniture-bodies.test.ts
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
