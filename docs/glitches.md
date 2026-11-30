@@ -2449,6 +2449,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (30.11, weryfikator #1202)
 - Pakiet właściciela: packages/app (sesja, metro)
 - Test przyjęcia: packages/app/test: wczytanie zapisu z przejazdu pokazuje wagon (setMetroRide)
+- 30.11, orkiestrator: w obecnej grze nieosiągalne: canSave (controllers/compose.ts:202) blokuje zapis ręczny i autozapis przy travel.metro.riding, więc zapis z przejazdem może pochodzić tylko ze starego zapisu (migracja v11->v12, „a metro ride goes on”). Niski priorytet; poprawka tylko razem z inną zmianą wczytywania.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
