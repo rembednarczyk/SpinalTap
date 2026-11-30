@@ -42,8 +42,8 @@ const CLOUD_BANKS: readonly (readonly [number, number, number])[] = [
 export const cloudBanks = (cloud: number): readonly [number, number] => {
   const c = Math.max(0, Math.min(1, cloud));
   const k = Math.max(1, CLOUD_BANKS.findIndex(([at]) => at >= c));
-  const [a, loA, hiA] = CLOUD_BANKS[k - 1];
-  const [b, loB, hiB] = CLOUD_BANKS[k];
+  const [a, loA, hiA] = CLOUD_BANKS[k - 1] ?? [0, 0, 0];
+  const [b, loB, hiB] = CLOUD_BANKS[k] ?? [1, 0, 0];
   const t = (c - a) / (b - a);
   return [loA + (loB - loA) * t, hiA + (hiB - hiA) * t];
 };
