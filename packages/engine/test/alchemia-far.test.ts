@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ALCHEMIA_CENTRE, ALCHEMIA_CUTS, ARKADY, FOODHALL, FOODHALL_INNER, arkadyLocal, arkadyPoint, ATRIUM, MALL_OVER } from "@seki/sim";
-import { MeshSink } from "../src/renderer/mesh-sink";
+import { ALCHEMIA_CENTRE, ALCHEMIA_CUTS, ARKADY, FOODHALL, FOODHALL_INNER, arkadyLocal, arkadyPoint, ATRIUM, MALL_OVER, SKYLIGHT } from "@seki/sim";
+import { DRESS_FLAG, MeshSink } from "../src/renderer/mesh-sink";
 import { alchemiaIn, arkadyIn, bakeAlchemiaStandIn, bakeArkadyStandIn } from "../src/renderer/alchemia/alchemia-far";
 import { ALCHEMIA_DRAW } from "../src/renderer/alchemia/alchemia-view";
 
@@ -41,9 +41,9 @@ describe("Alchemia's food hall from afar (ADR-0074 stage 1)", () => {
     for (let x = cut.minX + 0.05; x < cut.maxX; x += 1) {
       for (let z = cut.minZ + 0.05; z < cut.maxZ; z += 1) {
         const y = hitDown(s, x, z);
-        // Over the gallery's atrium, open to its skylight (30.11), the hall's floor.
+        // Over the gallery's atrium, its skylight's glass (30.11, G-1049); before, the hall's floor.
         const atrium = x > ATRIUM.x0 && x < ATRIUM.x1 && z > ATRIUM.z0 && z < ATRIUM.z1;
-        if (y === null || y < (atrium ? FOODHALL.floor - 0.1 : FOODHALL.roof - 0.1)) misses.push(`${x.toFixed(1)},${z.toFixed(1)}: ${y}`);
+        if (y === null || y < (atrium ? SKYLIGHT.y1 - 0.1 : FOODHALL.roof - 0.1)) misses.push(`${x.toFixed(1)},${z.toFixed(1)}: ${y}`);
       }
     }
     expect(misses).toEqual([]);
@@ -100,4 +100,20 @@ describe("the Arkady from afar (ADR-0074 stage 2)", () => {
     expect(arkadyIn({ minX: 256, maxX: 512, minZ: 0, maxZ: 256 })).toBe(true);
     expect(arkadyIn({ minX: 256, maxX: 512, minZ: -256, maxZ: 0 })).toBe(false);
   });
+
+  it("shows the atrium's skylight from afar as one pane of glass facing up, its back to the atrium (G-1049)", () => {
+    const s = new MeshSink();
+    bakeAlchemiaStandIn(s);
+    const ups: number[] = [];
+    for (let v = 0; v < s.vertexCount; v++) {
+      const [x, y, z] = [s.positions[v * 3]!, s.positions[v * 3 + 1]!, s.positions[v * 3 + 2]!];
+      if (x > ATRIUM.x0 && x < ATRIUM.x1 && z > ATRIUM.z0 && z < ATRIUM.z1 && Math.abs(y - SKYLIGHT.y1) < 0.1) ups.push(v);
+    }
+    expect(ups).toHaveLength(4);
+    for (const v of ups) {
+      expect(s.normals[v * 3 + 1]).toBe(1);
+      expect(s.colors[v * 4 + 3]).toBe(DRESS_FLAG.glass);
+    }
+  });
 });
+

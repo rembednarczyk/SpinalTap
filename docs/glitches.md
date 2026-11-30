@@ -2457,6 +2457,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (30.11, weryfikator #1214)
 - Pakiet właściciela: packages/engine (renderer/alchemia/alchemia-far.ts)
 - Test przyjęcia: packages/engine/test/alchemia-far.test.ts: bryła zastępcza ma płytę albo ramę nad atrium
+- 30.11: poprawka w PR (fix/g1049-swietlik-z-daleka): bryła zastępcza dostaje jedną taflę szkła (DRESS_FLAG.glass) skierowaną w górę na wierzchu świetlika; z dołu tylna ściana odrzucona, atrium dalej widzi niebo.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
