@@ -100,7 +100,8 @@ describe("a lamp's streak on the wet street (ADR-0084)", () => {
   });
 
   it("is drawn by the wet ground, which no longer mirrors the probe off its standing water (stray dots of neon)", () => {
-    expect(TOON_FRAGMENT).toContain("spec += lampStreaks(vWorldPos, standing, vWater.y);");
+    // Only as wet as the street is (ADR-0112): a dry street mirrors no lamps.
+    expect(TOON_FRAGMENT).toContain("spec += lampStreaks(vWorldPos, standing, vWater.y) * wetness;");
     expect(TOON_FRAGMENT).toContain("env *= step(0.25, standing);");
     expect(TOON_FRAGMENT).not.toContain("wetStreaks");
   });
