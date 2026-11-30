@@ -1,5 +1,6 @@
 import { type AudioBus, type AudioCue, type AudioListenerPose, type AudioPort, type AudioScenePort, type LightningStrike, type MusicMood, type Weather, mulberry32, rainShare } from "@seki/core";
 import { AmbientScape } from "./ambience";
+import { type AudioProbe, audioProbe } from "./audio-probe";
 import { applyBus } from "./audio-graph";
 import { AudioContextHost } from "./audio-context-host";
 import { EngineLoop } from "./engine-loop";
@@ -8,15 +9,12 @@ import { LayeredMusic } from "./layered-music";
 import { MixState } from "./mixer";
 import { RadioPlayer } from "./radio";
 import type { RadioStationId } from "./radio-stations";
-import type { EmitterMix } from "./spatial";
 import { type AudioSampleManifest, type FetchBytes, SampleBank, manifestUrls } from "./samples";
 import { SoundscapeClock } from "./soundscape-clock";
 import { SynthVoices } from "./synth-voices";
 import { TickTimer } from "./tick-timer";
 import { RoomScape } from "./room-scape";
 import { W3Scape } from "./w3-scape";
-import type { RoomMix } from "./room-sound-map";
-import type { W3Mix } from "./w3-sound-map";
 
 export { CUES, type Recipe, type Voice } from "./cues";
 export { RADIO_STATIONS, RADIO_STATION_IDS, type RadioStationId } from "./radio-stations";
@@ -82,6 +80,11 @@ export class SynthAudio implements AudioPort, AudioScenePort {
   readonly engine: EngineLoop;
   /** The voiced line speaking now and the duck under it (debug, tests). */
   readonly speech: SpeechState;
+  /**
+   * What the mix is doing, read by tests and the debug overlay (ADR-0031: out of the class's methods):
+   * the voices in the pool, the positional mix, the score's mood, the station heard.
+   */
+  readonly probe: AudioProbe;
   /** Last start of each cue; identical cues in the same instant would only phase and cost voices. */
   private readonly lastCue = new Map<AudioCue, number>();
 
@@ -103,6 +106,7 @@ export class SynthAudio implements AudioPort, AudioScenePort {
     this.lines = new DialogueLines(new SampleBank(opts.fetchBytes), opts.voiceUrl, this.mix);
     this.speech = this.lines;
     this.engine = new EngineLoop(this.sampleBank, this.samples.engine, () => this.host.graph, this.samples.carLoops);
+    this.probe = audioProbe({ host: this.host, voices: this.voices, ambient: this.ambient, music: this.music, radio: this.radio, w3: this.w3, rooms: this.rooms });
   }
   /** The sky over the city (ADR-0112): the street's rain plays as hard as it falls; a strike's thunder comes after its delay. */
   setWeather(weather: Weather, strike?: LightningStrike): void {
@@ -116,36 +120,9 @@ export class SynthAudio implements AudioPort, AudioScenePort {
     return this.host.graph !== null;
   }
 
-  /** Voices currently held in the pool (for tests and the perf overlay). */
-  get voiceCount(): number {
-    return this.voices.size;
-  }
-
-  /**
-   * Last positional mix of the neon hum and steam, W-3's soundscape (ADR-0082 stage 4): built or not, what the listener
-   * hears of it and how loud the street is under its roof; and the rooms' things (§17) (debug, tests).
-   */
-  get positional(): {
-    readonly hum: EmitterMix;
-    readonly steam: EmitterMix;
-    readonly sector: { readonly active: boolean; readonly mix: W3Mix; readonly street: number };
-    readonly rooms: { readonly active: boolean; readonly mix: RoomMix };
-  } {
-    return { ...this.ambient.positional, sector: { active: this.w3.active, mix: this.w3.mix, street: this.ambient.streetLevel }, rooms: { active: this.rooms.active, mix: this.rooms.mix } };
-  }
-
-  get currentMood(): MusicMood {
-    return this.music.moodAt(this.host.graph?.ctx.currentTime ?? 0);
-  }
-
   /** The player's own station, null while her radio is off. */
   get radioStation(): RadioStationId | null {
     return this.radio.station;
-  }
-
-  /** The station heard right now: her own, a speaker's nearby, or none (debug, tests). */
-  get radioAudible(): RadioStationId | null {
-    return this.radio.audible;
   }
 
   /** Level of the score under the radio, 0..1 (debug, tests). */

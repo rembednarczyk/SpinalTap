@@ -194,15 +194,15 @@ describe("SynthAudio music", () => {
     audio.setListener({ position: { x: 0, y: 1.6, z: -28 }, yaw: 0, speed: 0 });
     audio.unlock();
     const { layers } = graph(ctx);
-    expect(audio.currentMood).toBe("explore");
+    expect(audio.probe.currentMood).toBe("explore");
     const explore = layerTargets(layers);
     expect(explore[3]).toBe(0); // drums
     audio.play("enemy-shot");
-    expect(audio.currentMood).toBe("combat");
+    expect(audio.probe.currentMood).toBe("combat");
     const combat = layerTargets(layers);
     expect(combat[3]).toBeGreaterThan(0);
     run(ctx, audio, 10);
-    expect(audio.currentMood).toBe("explore");
+    expect(audio.probe.currentMood).toBe("explore");
     expect(layerTargets(layers)).toEqual(explore);
   });
 
@@ -251,9 +251,9 @@ describe("SynthAudio voices and performance", () => {
       audio.play(i % 2 ? "shot" : "memory");
       if (i % 4 === 0) ctx.currentTime += 0.03;
     }
-    expect(audio.voiceCount).toBeLessThanOrEqual(12);
+    expect(audio.probe.voiceCount).toBeLessThanOrEqual(12);
     run(ctx, audio, 3);
-    expect(audio.voiceCount).toBeLessThanOrEqual(12);
+    expect(audio.probe.voiceCount).toBeLessThanOrEqual(12);
   });
 
   it("does not stack the same cue triggered in one instant", () => {
@@ -288,12 +288,12 @@ describe("SynthAudio voices and performance", () => {
     const { audio } = setup();
     audio.unlock();
     audio.setListener(pose(0, -60));
-    const far = audio.positional;
+    const far = audio.probe.positional;
     // On the deptak west of the Neon Koi sign, facing north; by the manhole (ADR-0045).
     audio.setListener(pose(311, -91));
-    const sign = audio.positional;
+    const sign = audio.probe.positional;
     audio.setListener(pose(312.5, -81));
-    const vent = audio.positional;
+    const vent = audio.probe.positional;
     expect(sign.hum.gain).toBeGreaterThan(far.hum.gain);
     expect(sign.hum.pan).toBeGreaterThan(0); // the bar's sign is on the east (right) side
     expect(vent.steam.gain).toBeGreaterThan(far.steam.gain);
@@ -320,7 +320,7 @@ describe("SynthAudio voices and performance", () => {
     run(ctx, audio, 0.5);
     audio.stopAll();
     expect(timer.cleared).toBe(1);
-    expect(audio.voiceCount).toBe(0);
+    expect(audio.probe.voiceCount).toBe(0);
     for (const s of ctx.sources()) expect(s.stopped).not.toBeNull();
     const n = ctx.created.length;
     audio.startAmbience();
