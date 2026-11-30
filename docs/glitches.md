@@ -2386,6 +2386,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 30.11: granitowe siedziska z bryłą 0,55 × 0,55 × 0,5 m w main (#1221, weryfikator PRZYJĘTE; zawis 5 cm po wskoczeniu w G-1051). Zostają krzewy (bryły wydłużają drugą falę W-3 w korytarzu S: 3 zabicia zamiast najwyżej 2, potrzebna decyzja o balansie) i stojące figury.
 - 30.11: krzewy z bryłą ciała w main (#1227, weryfikator PRZYJĘTE): 299 krzewów z WORLD_STREET_PROPS; test korytarza S W-3 na poziomie 6 z mediany ziaren 75–77 (raster nawigacji w kawałkach, ziarno 77 chaotyczne także bez krzewów; decyzja użytkownika: bryły bez zmiany trudności). Zostają: 160 krzewów Alchemii (front-green 124, dach 20, front-rooms 14, hala 2) bez bryły ciała (razem z G-1037) i stojące figury.
 - 30.11: stojące figury (stand, hips, smoke) z bryłą ciała w PR #1247: słup koła stóp (0,24 m, 0,3 z rękami na biodrach) do 1,7 m, siedzący bez własnej. Zostaje 160 krzewów Alchemii bez bryły (razem z G-1037).
+- 30.11: weryfikator #1247 NIE PRZYJĘTE dla słupa r 0,3 (podciąganie na głowę figury z rękami na biodrach); poprawione kształtem postaci z góry (szerokość ramion × 0,26 m, poniżej FOOTHOLD_WIDTH). Figury są teraz osłoną: zatrzymują strzały i wzrok SI jak inne meble (seeThrough tylko dla kamery) — do decyzji użytkownika, czy tak ma zostać.
 
 ### G-1036 Przystanki, potykacze, donice i ogródki kawiarni bez bryły
 - Ważność: S3 · Zasięg: bus-stop 18 z 19 (np. (233,9; −164,2)), a-frame-sign 30 (np. (546,0; −74,1)), planter 21 z 32 (np. (138,6; −56,3)), cafe-garden 38 (np. (−131,4; −163,4))
@@ -2482,6 +2483,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch nie przecina pod kątem ≥ 30° osi drogi pieszej OSM (także sidewalk, crossing, most) ani korytarza szerokość/2 przy końcu drogi
+
+### G-1060 Podciąganie na wąskie bryły mebli z wierzchem do ok. 2,5 m (krzewy, słupki)
+- Ważność: S3 · Zasięg: bryły ciała mebli szersze niż FOOTHOLD_WIDTH 0,45 m przekrojem, a wąskie dla ciała: krzewy (r do 0,72 m, wierzch do 1,32 m), możliwe inne słupki
+- Opis: Weryfikator #1247 (30.11): ledgeAhead sprawdza podparcie w jednym punkcie 0,88 m przed graczem, a foothold tylko przekrój bryły (G-372), więc po skoku gracz kończy podciągnięcie na wierzchu wąskiej bryły i stoi na niej. Potwierdzone na słupie figury r 0,3 (342/720 prób, naprawione w #1247 kształtem postaci); krzewy i słupki niesprawdzone.
+- Status: zgłoszone (30.11, weryfikator #1247)
+- Pakiet właściciela: packages/sim (movement-system.ts ledgeAhead/foothold albo treść BODY_PARTS)
+- Test przyjęcia: skok z biegu w krzew z czterech stron: stopy nigdy wyżej niż 1 m nad stopą krzewu
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
