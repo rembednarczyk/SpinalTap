@@ -2449,6 +2449,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (30.11, weryfikator #1212)
 - Pakiet właściciela: packages/engine (audio/soundscape-clock, ambience setStreetLevel)
 - Test przyjęcia: packages/engine/test: setStreetLevel dla wnętrz z ADR-0082 i metra (ADR-0036)
+- 30.11: poprawka w PR (fix/g1048-ulica-we-wnetrzach): poziom ulicy 0,35 we wnętrzach z INTERIORS (interiorAt pozy słuchacza, soundscape-clock.ts), W-3 bez zmian. Wagon metra zostaje: dźwięk nie dostaje przejazdu (AudioPort bez metra), osobno.
 
 ### G-1049 Świetlik Alchemii znika z daleka: bryła zastępcza pokazuje otwarty otwór atrium
 - Ważność: S4 · Zasięg: lokalnie: dach Alchemii widziany z ponad 135 m (wieże, wyższe piętra)
