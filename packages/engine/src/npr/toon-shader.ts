@@ -100,9 +100,9 @@ varying vec2 vUV2;
 varying vec2 vWater;
 /** District tint of wet paving and standing water (ADR-0084), a multiplier near white. */
 uniform vec3 wetTint;
-/** How wet the streets are (ADR-0112: \`Weather.wetness\` eased): 1 the rain's look of ADR-0084, 0 dry. */
-uniform float wetness;
 #endif
+/** How wet the streets are (ADR-0112: \`Weather.wetness\` eased): 1 the rain's look of ADR-0084, 0 dry; read by every variant. */
+uniform float wetness;
 #ifdef TEXTURE
 uniform sampler2D baseSampler;
 #endif
