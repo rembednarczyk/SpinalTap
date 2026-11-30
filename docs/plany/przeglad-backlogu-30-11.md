@@ -9,11 +9,11 @@ Metoda: każda pozycja sprawdzona w treści backlogu, historii commitów (`git l
 | Ocena | Pozycji | Znaczenie |
 |---|---:|---|
 | Zapis stanu albo zamknięte | 22 | Notatka z nocy, decyzja, obserwacja albo zrobiona praca. Do archiwum; reszta jest w rejestrze glitchy albo w innej pozycji |
-| Częściowo zrobione | 26 | Część etapów w main, reszta konkretna (kolumna „Co zostaje”) |
+| Częściowo zrobione | 27 | Część etapów w main, reszta konkretna (kolumna „Co zostaje”) |
 | Otwarte, nie zaczęte | 9 | Plan albo pomysł bez kodu w main |
-| Duplikaty | 6 | Ta sama praca w dwóch pozycjach. Scalić w jedną |
+| Duplikaty | 5 | Ta sama praca w dwóch pozycjach. Scalić w jedną |
 
-Pozycji z realną pracą do zrobienia jest 35 (częściowe i otwarte). Pozostałe 28 to głównie zapisy stanu z nocy 15.11–24.11 i duplikaty, które zajmują ok. 60% tekstu sekcji (pozycje 13, 19 i 20 mają razem ok. 45 000 znaków).
+Pozycji z realną pracą do zrobienia jest 36 (częściowe i otwarte). Pozostałe 27 to głównie zapisy stanu z nocy 15.11–24.11 i duplikaty, które zajmują ok. 60% tekstu sekcji (pozycje 13, 19 i 20 mają razem ok. 45 000 znaków).
 
 ## Pozycje
 
@@ -52,7 +52,7 @@ Numer to kolejność w sekcji „Następne” na 30.11. „Zapis” oznacza pozy
 | 29 | Limit 25 min joba e2e liczy czekanie | zapis | Brak | Obserwacja CI |
 | 30 | Ubrania jako assety (ADR-0086) | duplikat z 56 | Ikony przedmiotów, pancerz | 4 commity ADR-0086, ostatni #818 |
 | 31 | ADR-0083 kroki 1–2 w PR #583 | zapis | Brak | 28 commitów ADR-0083 w main |
-| 32 | Woda na ulicach (ADR-0084) | duplikat z 1 | Mokrość z pogody przejęła ADR-0112 | #1204 (mokre ulice według pogody) |
+| 32 | Woda na ulicach (ADR-0084) | częściowo | Etapy 2–4 (sonda z paralaksą i Fresnel, kręgi deszczu i wysychanie do zgrania z pogodą, SSR na high) | Etap 1 w main (#591); mokrość według pogody w ADR-0112 (#1204). Poprawka 30.11: w pierwszej wersji przeglądu błędnie jako duplikat pogody |
 | 33 | Zaległości rejestru przed W-3 | zapis | 22 G są w rejestrze, pozycja dubluje rejestr | 15 G w archiwum |
 | 34 | Strategia po ocenie kierunku (14.11) | zapis | G-041, G-190, G-726, G-816 (w rejestrze) | Kolejność z 14.11 zastąpiona przez pozycje 23 i 53 |
 | 35 | Doki: Sektor W-3, montownia Tessen | częściowo | Nie sprawdzono głębiej etapów wnętrz i pomostu | W-3 grywalny w main (ADR-0082) |
@@ -88,10 +88,10 @@ Numer to kolejność w sekcji „Następne” na 30.11. „Zapis” oznacza pozy
 ## Propozycje porządków
 
 1. **Archiwum.** Przenieść 22 pozycje z oceną „zapis” albo „zamknięte” do `docs/backlog-archiwum.md` (6, 7, 10–13, 18–24, 26–29, 31, 33, 34, 48, 52). Reszty z nich są już w rejestrze glitchy; dwie reszty bez numeru G (targowisko na al. Tysiąclecia i winda z pozycji 48) dopisać do pozycji 47 (Alchemia).
-2. **Scalenia.** 30 i 56 w jedną pozycję „Ubrania, pancerz i ikony”; 45 i 57 w jedną „Głosy i dźwięk (ADR-0060)” bez części zrobionej przez pogodę; 47 i 63 w jedną „Alchemia”; 32 usunąć, bo mokrość ulic jest w pozycji 1.
-3. **Kolejność.** Po porządkach sekcja ma 37 pozycji. Na górze zostają decyzje użytkownika z 26.11–29.11 (pogoda, Centrum Kultury, grunt z grafu) i plan z audytu luk (53), który zbiera P0 i P1.
+2. **Scalenia.** 30 i 56 w jedną pozycję „Ubrania, pancerz i ikony”; 45 i 57 w jedną „Głosy i dźwięk (ADR-0060)” bez części zrobionej przez pogodę; 47 i 63 w jedną „Alchemia”.
+3. **Kolejność.** Po porządkach sekcja ma 38 pozycji. Na górze zostają decyzje użytkownika z 26.11–29.11 (pogoda, Centrum Kultury, grunt z grafu) i plan z audytu luk (53), który zbiera P0 i P1.
 
-Porządki 1–2 zmieniają tylko dokumentację i nie wymagają decyzji produktowej. Robię je osobnym PR-em, jeśli użytkownik ich nie wstrzyma.
+**Wykonane 30.11** (prośba użytkownika „pozbądź się duplikatów, posprzątaj, poscalaj”): 22 pozycje i 3 scalone duplikaty (56, 57, 63) w `docs/backlog-archiwum.md` („Przeniesione 30.11”); treść duplikatów dopisana do pozycji 30, 45 i 47, reszty z pozycji 48 do pozycji 47; pozycja 32 dostała stan zamiast usunięcia. Sekcja „Następne” ma 38 pozycji.
 
 ## Czego nie sprawdzono
 
