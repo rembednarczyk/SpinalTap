@@ -64,4 +64,23 @@ describe("the weather's haze in the light rig (ADR-0112)", () => {
     expect(relit).toBe(1);
     expect(haze.value).toEqual({ fog: 0.4, smog: 0 });
   });
+
+  it("keeps the street's haze out of the metro car, and brings it back on the platform (G-1045)", () => {
+    let relit = 0;
+    const haze = new SkyHaze(() => relit++);
+    haze.set({ fog: 0.8, smog: 0 });
+    haze.setIndoor(true);
+    expect(haze.value).toEqual(CLEAR_AIR);
+    expect(relit).toBe(2);
+    haze.set({ fog: 0.7, smog: 0 });
+    expect(haze.value).toEqual(CLEAR_AIR);
+    haze.setIndoor(false);
+    expect(haze.value).toEqual({ fog: 0.7, smog: 0 });
+    // In clear air a ride relights nothing.
+    const dry = new SkyHaze(() => relit++);
+    const before = relit;
+    dry.setIndoor(true);
+    dry.setIndoor(false);
+    expect(relit).toBe(before);
+  });
 });

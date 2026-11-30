@@ -10,11 +10,21 @@ const STEP = 0.005;
  */
 export class SkyHaze {
   private current: Haze = CLEAR_AIR;
+  /** In the metro car (ADR-0036): no street's haze inside, whatever the weather (G-1045). */
+  private indoor = false;
 
   constructor(private readonly relight: () => void) {}
 
+  /** The haze in the air round the eye: the weather's, clear under a roof without a light of its own. */
   get value(): Haze {
-    return this.current;
+    return this.indoor ? CLEAR_AIR : this.current;
+  }
+
+  /** Under a roof (the metro car) or out under the sky again; relights on a change. */
+  setIndoor(on: boolean): void {
+    if (on === this.indoor) return;
+    this.indoor = on;
+    if (this.current.fog > 0 || this.current.smog > 0) this.relight();
   }
 
   /** The weather's fog and smog; relights only when either has moved. */
