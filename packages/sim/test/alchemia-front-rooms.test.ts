@@ -221,9 +221,9 @@ describe("the front's storeys as rooms of the gallery's arcade (ADR-0093 O5)", (
     for (const b of UNITS.filter((u) => shopOpen(u.shop))) {
       const f = galleryShopFrame(b.shop);
       const d = b.layout!.door;
-      // A street unit's door opens on the arcade's podium (NIGHT SILK: from the square before its arches) or the walk (KONBINI), the
-      // others' on their storey's arcade.
-      const out = f.point((d.u0 + d.u1) / 2, b.shop.street && b.shop.floor === "l1" ? -3.6 : -0.9);
+      // A street unit's door opens on the arcade's podium (NIGHT SILK: from the square before its arches, past the planter
+      // that stands before them, its solid since G-1037) or the walk (KONBINI), the others' on their storey's arcade.
+      const out = f.point((d.u0 + d.u1) / 2, b.shop.street && b.shop.floor === "l1" ? -4.8 : -0.9);
       const y = !b.shop.street ? b.customer!.y : b.shop.floor === "l1" ? PLAZA_TOP : groundY(out.x, out.z);
       const before = { ...out, y };
       expect(routeAcrossLevels(sim.world, WORLD_NAV, before, gallery), `${b.shop.id} out`).not.toBeNull();

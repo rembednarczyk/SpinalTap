@@ -1,6 +1,6 @@
 import type { ActivityId, StreetPropItem, Vec3 } from "@seki/core";
 import type { CrowdSpot } from "../crowd-spot";
-import { furniturePrisms } from "../lublin/furniture";
+import { furniturePrisms, solidPrisms } from "../lublin/furniture";
 import { type Piece, box, piece } from "./plan";
 import { MALL_LEVELS } from "./mall-plan";
 import { FOUNTAIN_P0 } from "./landmark";
@@ -159,10 +159,17 @@ const vacant = (k: Fit, L: Layout, sales: { w: number; s: number }): void => {
   litter(k, { u: (L.door.u0 + L.door.u1) / 2, v: 0.8 }, 6, 93);
 };
 
-/** The game's models as solids: the boxes of their furniture (their yaw a quarter turn's multiple). */
-export const modelBoxes = (props: readonly StreetPropItem[]): Piece[] =>
+/**
+ * The game's models as solids: the boxes of every solid a body meets at them (their yaw a quarter
+ * turn's multiple), the body's own of a shrub, a planter or an A-frame sign too (G-1037: the map's
+ * solids alone left Alchemia's shrubs and planters walked through). Not a still figure's: a box
+ * round its turned shoulders would be wide enough to stand on (G-1035, G-372). Given the `floor`
+ * (a shop's), a model raised over it (a florist's flowers on their plinth) keeps only the map's
+ * solids: what it stands on is its solid.
+ */
+export const modelBoxes = (props: readonly StreetPropItem[], floor?: number): Piece[] =>
   props.flatMap((p) =>
-    furniturePrisms(p).map((q) => {
+    (p.prop === "figure" ? [] : floor !== undefined && p.y > floor + 0.05 ? furniturePrisms(p) : solidPrisms(p)).map((q) => {
       const xs = q.points.map((c) => p.x + c.x);
       const zs = q.points.map((c) => p.z + c.z);
       return piece(box(Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), p.y - 0.05, p.y + q.top), "machine", true);
@@ -188,7 +195,7 @@ export const buildShop = (shop: ShopDef): ShopBuild => {
   return {
     shop,
     pieces: k.pieces,
-    solids: [...k.solids, ...modelBoxes(k.props)],
+    solids: [...k.solids, ...modelBoxes(k.props, k.y)],
     props: k.props,
     detail: k.detail,
     layout: shop.state === "shut" ? null : L,

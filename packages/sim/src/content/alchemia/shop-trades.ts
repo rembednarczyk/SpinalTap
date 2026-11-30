@@ -92,15 +92,19 @@ const mannequins = (k: Fit, s: Slot): void => {
   }
 };
 
-/** Shrubs of the game's as plastic flowers on a plinth (the plinth solid), buckets of them on the floor. */
+/**
+ * Shrubs of the game's as plastic flowers on a plinth (the plinth solid), buckets of them on the floor.
+ * The plinth's solid half a hand over a step (G-1037, as a granite seat's): a body stops at the flowers
+ * instead of stepping up into them.
+ */
 const flowers = (k: Fit, s: Slot, key: number): void => {
-  draw(k, s, 0, 0.45, "counter", true);
+  draw(k, s, 0, 0.5, "counter", true);
   const alongU = s.u1 - s.u0 >= s.v1 - s.v0;
   const len = alongU ? s.u1 - s.u0 : s.v1 - s.v0;
   for (let a = 0.3; a < len - 0.2; a += 0.55) {
     const g = shopHash(k.shop.id, key, a * 10);
     const p = alongU ? { u: s.u0 + a, v: (s.v0 + s.v1) / 2 } : { u: (s.u0 + s.u1) / 2, v: s.v0 + a };
-    model(k, "shrubs", p.u, p.v, "out", (Math.floor(g * 4096) & 0x0f0f) | 0x10, 0.45);
+    model(k, "shrubs", p.u, p.v, "out", (Math.floor(g * 4096) & 0x0f0f) | 0x10, 0.5);
   }
 };
 
