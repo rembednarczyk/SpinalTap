@@ -2,7 +2,7 @@ import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
-import { SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
+import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
 
 /** Number of point lights the toon shader evaluates per fragment. */
 export const MAX_POINT_LIGHTS = 8;
@@ -101,6 +101,8 @@ varying vec2 vWater;
 /** District tint of wet paving and standing water (ADR-0084), a multiplier near white. */
 uniform vec3 wetTint;
 #endif
+/** How wet the streets are (ADR-0112: \`Weather.wetness\` eased): 1 the rain's look of ADR-0084, 0 dry; read by every variant. */
+uniform float wetness;
 #ifdef TEXTURE
 uniform sampler2D baseSampler;
 #endif
@@ -340,7 +342,7 @@ void main(void) {
   // Dressing flags in the vertex alpha (ADR-0027): 1 painted, 0.5 wet, 0 self-lit.
   float wetFlag = step(0.25, vColor.a) * (1.0 - step(0.75, vColor.a));
   float litFlag = 1.0 - step(0.25, vColor.a);
-  g = mix(gloss, 1.8, wetFlag);
+  g = mix(gloss, 1.8, wetFlag * wetness);
 #endif
   // Highlights of the street lights: tight on glass and standing water, broad on the wet street.
   float shine = 18.0;
@@ -348,15 +350,16 @@ void main(void) {
   // Three zones (ADR-0084): the whole street wet in the rain, darker and with a broad sheen;
   // standing water where the mask says, nearly black and a mirror; its soft rim a step between.
   float code = floor(vUV2.x + 0.5);
-  float standing = waterStanding(vWater, vWorldPos.xz);
+  float standing = waterStanding(vWater, vWorldPos.xz) * wetness;
   // The setts' joints hold the rain: darker and glinting all over the wet Old Town.
-  float joint = code > 3.5 && code < 4.5 ? step(0.5, settJoint(vWorldPos.xz, dist)) * step(-0.5, vWater.y) : 0.0;
+  float joint = code > 3.5 && code < 4.5 ? step(0.5, settJoint(vWorldPos.xz, dist)) * step(-0.5, vWater.y) * wetness : 0.0;
   float soak = code > 5.5 ? 0.45 : 1.0;
   // Wet is only darker, no colour of its own; the district's tint is in the standing water alone.
-  albedo *= mix(1.0, ${WET_DARKEN.toFixed(2)}, soak) * (1.0 - 0.45 * joint);
+  // A drying street (ADR-0112) eases back to the dry paint and its own gloss.
+  albedo *= mix(mix(1.0, ${DRY_SHADE.toFixed(2)}, soak), mix(1.0, ${WET_DARKEN.toFixed(2)}, soak), wetness) * (1.0 - 0.45 * joint);
   albedo = mix(albedo, albedo * 0.2 * wetTint, standing);
-  g = mix(max(max(g * 0.5, 0.75 * soak), 1.4 * joint), 1.8, standing);
-  shine = mix(mix(7.0, 22.0, joint), 22.0, standing);
+  g = mix(g, mix(max(max(g * 0.5, 0.75 * soak), 1.4 * joint), 1.8, standing), wetness);
+  shine = mix(shine, mix(mix(7.0, 22.0, joint), 22.0, standing), wetness);
 #endif
 
   float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
@@ -396,7 +399,7 @@ void main(void) {
   // at grazing angles; walls and dry dressing stay matte.
   float wetK = min(g, 1.0);
 #if defined(DRESS_FLAGS) && defined(VERTEXCOLOR)
-  wetK = wetFlag;
+  wetK = wetFlag * wetness;
 #endif
   // Standing water mirrors fully, the wet street a dim blur of it; without the mask, glass-like
   // surfaces (puddles of the dressing, the harbour) are standing water and the rest wet.
@@ -405,7 +408,7 @@ void main(void) {
   float puddle = mix(0.7, 1.0, standing);
 #else
   // The game's own asphalt (no field baked): the street's mask, the lamps' glow clear on all of it.
-  float puddle = max(step(1.5, g), mix(0.45, 1.0, waterStanding(${STREET_FIELD_GLSL}, vWorldPos.xz)));
+  float puddle = max(step(1.5, g), mix(0.45, 1.0, waterStanding(${STREET_FIELD_GLSL}, vWorldPos.xz)) * wetness);
 #endif
   if (wetK > 0.4 && n.y > 0.6 && envStrength > 0.0) {
     vec3 r = reflect(-v, n);
@@ -422,7 +425,7 @@ void main(void) {
   }
 #endif
 #ifdef WATER_MASK
-  spec += lampStreaks(vWorldPos, standing, vWater.y);
+  spec += lampStreaks(vWorldPos, standing, vWater.y) * wetness;
 #endif
 
   if (flashLight.w > 0.0) {
