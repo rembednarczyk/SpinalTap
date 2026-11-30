@@ -24,6 +24,8 @@ varying vec2 vUV;
 attribute vec4 color;
 varying vec4 vColor;
 #endif
+/** How wet the streets are (ADR-0112): the dressing's puddles sink under the ground as they dry (G-1047). */
+uniform float wetness;
 #ifdef UV2
 attribute vec2 uv2;
 varying vec2 vUV2;
@@ -53,6 +55,13 @@ void main(void) {
 #include<bonesVertex>
   vec4 wp = finalWorld * vec4(positionUpdated, 1.0);
   vec3 nw = mat3(finalWorld) * normalUpdated;
+#if defined(DRESS_FLAGS) && defined(VERTEXCOLOR)
+  // A puddle of the dressing (G-1047): flagged 0.4 in the middle, 0.3 on the rim, 8 mm over the ground.
+  // Drying, the rim sinks faster than the middle: the puddle shrinks from 80% wet and is gone under 33%.
+  float puddleRim = step(0.27, color.a) * (1.0 - step(0.33, color.a));
+  float puddleCore = step(0.37, color.a) * (1.0 - step(0.43, color.a));
+  wp.y -= (1.0 - wetness) * (0.04 * puddleRim + 0.012 * puddleCore);
+#endif
 #ifdef MAP_GROUND
   vec3 onRamp = wp.xyz;
   stepsMorph(onRamp, nw, uv2);

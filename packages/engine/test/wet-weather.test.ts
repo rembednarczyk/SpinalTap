@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ShaderMaterial } from "../src/babylon";
 import { METRO_PLATFORMS } from "@seki/sim";
-import { TOON_FRAGMENT } from "../src/npr/toon-shader";
+import { TOON_FRAGMENT, TOON_VERTEX } from "../src/npr/toon-shader";
 import { ToonWetGround, wetLook } from "../src/npr/toon-wet-ground";
 import { WATER_COLOR } from "../src/renderer/mapcity/ground-plan";
 import { DRESS_FLAG, MeshSink } from "../src/renderer/mesh-sink";
@@ -70,3 +70,31 @@ describe("glass and water stay a mirror in a dry spell (ADR-0112)", () => {
     for (const i of screen) expect(sink.colors[i * 4 + 3]).toBe(DRESS_FLAG.glass);
   });
 });
+
+describe("the dressing's puddles dry with the street (G-1047)", () => {
+  it("flags a puddle's middle and rim apart, both wet to the fragment stage", () => {
+    const sink = new MeshSink();
+    sink.puddle({ x: 0, y: 0, z: 0 }, 0.7, 0.5, 10, [0.1, 0.1, 0.12]);
+    const alpha = Array.from({ length: sink.vertexCount }, (_, i) => sink.colors[i * 4 + 3]!);
+    const at = (i: number) => ({ x: sink.positions[i * 3]!, z: sink.positions[i * 3 + 2]! });
+    alpha.forEach((a, i) => {
+      const middle = Math.hypot(at(i).x, at(i).z) < 1e-9;
+      expect(a, `vertex ${i}`).toBe(middle ? DRESS_FLAG.puddleCore : DRESS_FLAG.puddleRim);
+      // The fragment stage's wet band: as glossy as any wet dressing in the rain.
+      expect(a).toBeGreaterThanOrEqual(0.25);
+      expect(a).toBeLessThan(0.58);
+    });
+  });
+
+  it("sinks the rim under the ground faster than the middle as the street dries", () => {
+    expect(TOON_VERTEX).toContain("uniform float wetness;");
+    expect(TOON_VERTEX).toContain("wp.y -= (1.0 - wetness) * (0.04 * puddleRim + 0.012 * puddleCore);");
+    // 8 mm over the ground: the middle stays above it while wetter than a third, the rim from 80%.
+    const height = (wet: number, rim: boolean) => 0.008 - (1 - wet) * (rim ? 0.04 : 0.012);
+    expect(height(1, true)).toBeGreaterThan(0);
+    expect(height(0.8, true)).toBeCloseTo(0, 6);
+    expect(height(0.34, false)).toBeGreaterThan(0);
+    expect(height(0.3, false)).toBeLessThan(0);
+  });
+});
+
