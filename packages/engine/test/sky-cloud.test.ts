@@ -1,23 +1,106 @@
 import { describe, expect, it } from "vitest";
-import { SKY_CLOUD, cloudBanks } from "../src/renderer/atmosphere";
+import { CLOUD_UV_OFFSET, CLOUD_UV_SCALE, SKY_CLOUD, cloudBanks } from "../src/renderer/atmosphere";
+
+/**
+ * The sky shader's cloud noise on the CPU (`SKY_FRAGMENT` in atmosphere.ts: `hash`, `noise`, `fbm`,
+ * the plane `xz / max(y, 0.08)` and `smoothstep(coverLo, coverHi, …)`), to measure how much of the
+ * dome is cloud by the weather. Doubles stand for the GPU's floats: the hash's last digits differ,
+ * the coverage over thousands of directions does not.
+ */
+const fract = (x: number) => x - Math.floor(x);
+const hash = (x: number, y: number) => fract(Math.sin(x * 41.3 + y * 289.1) * 43758.5453);
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const noise = (x: number, y: number) => {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = smooth(x - ix);
+  const fy = smooth(y - iy);
+  return lerp(lerp(hash(ix, iy), hash(ix + 1, iy), fx), lerp(hash(ix, iy + 1), hash(ix + 1, iy + 1), fx), fy);
+};
+const fbm = (x0: number, y0: number) => {
+  let [x, y, v, a] = [x0, y0, 0, 0.5];
+  for (let i = 0; i < 4; i++) {
+    v += a * noise(x, y);
+    x *= 2.03;
+    y *= 2.03;
+    a *= 0.5;
+  }
+  return v;
+};
+const smoothstep = (lo: number, hi: number, x: number) => smooth(Math.max(0, Math.min(1, (x - lo) / (hi - lo))));
+
+/** How much cloud the shader draws towards elevation `el` and azimuth `az` (degrees) under `cloud`. */
+const cloudAt = (cloud: number, el: number, az: number) => {
+  const e = (el * Math.PI) / 180;
+  const a = (az * Math.PI) / 180;
+  const y = Math.max(Math.sin(e), 0.08);
+  const [lo, hi] = cloudBanks(cloud);
+  const f = fbm((Math.cos(e) * Math.cos(a) * CLOUD_UV_SCALE) / y + CLOUD_UV_OFFSET[0], (Math.cos(e) * Math.sin(a) * CLOUD_UV_SCALE) / y + CLOUD_UV_OFFSET[1]);
+  return smoothstep(lo, hi, f);
+};
+
+/** The dome's mean cloud between two elevations, each direction weighted by its solid angle. */
+const cover = (cloud: number, from: number, to: number) => {
+  let sum = 0;
+  let weight = 0;
+  for (let el = from + 0.5; el < to; el += 1) {
+    const w = Math.cos((el * Math.PI) / 180);
+    for (let az = 0; az < 360; az += 2) {
+      sum += w * cloudAt(cloud, el, az);
+      weight += w;
+    }
+  }
+  return sum / weight;
+};
+
+const CLEAR = 0.35;
+const STORM = 0.95;
 
 /** The dome's cloud banks by the weather's cloud (ADR-0112 §4), visible since G-1050. */
 describe("the sky's cloud by the weather (ADR-0112)", () => {
-  it("draws the banks round the noise's mean at the reference frame's cloud (G-1050)", () => {
+  it("keeps the reference frame's banks at its cloud", () => {
     expect(cloudBanks(SKY_CLOUD)).toEqual([0.42, 0.62]);
   });
 
-  it("thins them under a clear sky and closes them in a storm, the thresholds always in order", () => {
+  it("lowers the thresholds as the cloud grows, always in order", () => {
     let prev = cloudBanks(0);
     for (let k = 1; k <= 100; k++) {
       const now = cloudBanks(k / 100);
-      expect(now[0]).toBeLessThanOrEqual(prev[0]);
-      expect(now[1]).toBeLessThanOrEqual(prev[1]);
-      expect(now[1]).toBeGreaterThan(now[0] + 0.1);
+      expect(now[0]).toBeLessThanOrEqual(prev[0] + 1e-12);
+      expect(now[1]).toBeLessThanOrEqual(prev[1] + 1e-12);
+      expect(now[1] - now[0]).toBeGreaterThan(0.14);
       prev = now;
     }
-    // A clear sky's typical cloud (0.35) leaves the banks to the noise's high crests, a storm's (0.95) low.
-    expect(cloudBanks(0.35)[0]).toBeGreaterThan(0.57);
-    expect(cloudBanks(0.95)[0]).toBeLessThan(0.4);
+  });
+
+  it("draws banks over the dome: a few under a clear sky, half of it in the rain, a lid in a storm (G-1050)", () => {
+    expect(cover(CLEAR, 10, 90)).toBeLessThan(0.1);
+    expect(cover(SKY_CLOUD, 10, 60)).toBeGreaterThan(0.3);
+    expect(cover(SKY_CLOUD, 10, 60)).toBeLessThan(0.7);
+    expect(cover(STORM, 10, 90)).toBeGreaterThan(0.85);
+  });
+
+  it("breaks the sky into banks with gaps between them, not one sheet (G-1050)", () => {
+    // Around the 30° ring the cloud goes from bank (over 0.7) to gap (under 0.2) and back a dozen
+    // times; at the old scale (0.35) the whole ring lay in one or two cells of the noise, twice.
+    const switches = (el: number) => {
+      let state: number | undefined;
+      let n = 0;
+      for (let az = 0; az <= 360; az++) {
+        const c = cloudAt(SKY_CLOUD, el, az);
+        const now = c > 0.7 ? 1 : c < 0.2 ? 0 : state;
+        if (state !== undefined && now !== state) n++;
+        state = now;
+      }
+      return n;
+    };
+    expect(switches(30)).toBeGreaterThanOrEqual(8);
+  });
+
+  it("clouds the zenith as the rest of the sky: closed in a storm, banks in the rain, bare when clear", () => {
+    expect(cover(STORM, 60, 90)).toBeGreaterThan(0.85);
+    expect(cover(SKY_CLOUD, 60, 90)).toBeGreaterThan(0.3);
+    expect(cover(CLEAR, 60, 90)).toBeLessThan(0.1);
   });
 });
