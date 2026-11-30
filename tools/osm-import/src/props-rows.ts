@@ -3,7 +3,7 @@
  * neighbours, each post turned along its row with its chain hung on the next post, or on the
  * shaft of a lamp standing in the row and on from it to the post after. The chains go into the
  * posts' `variant` (`bollardChains` of the simulation reads them). No post and no chain stands
- * in the mouth of a zebra crossing.
+ * in the mouth of a zebra crossing, and no chain hangs across a footway (G-1034).
  */
 import { SpatialHash } from "../../../packages/core/src/math/spatial-hash.ts";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
@@ -15,6 +15,32 @@ import type { Site } from "./props-site.ts";
 
 /** Farthest two posts of one row stand apart (m): the plan's rows keep 1.7 to 3.1 m. */
 export const ROW_GAP = 3.5;
+
+/**
+ * A footway's leg (G-1034): no chain hangs across one, for since chains have solids a body stops at
+ * a chain where the map leads a walk on (the footbridge's east end by the metro, the deptak's paths).
+ */
+export interface WalkLeg {
+  readonly a: Pt;
+  readonly b: Pt;
+}
+
+/** The least angle of a footway to a chain for it to cross it (a footway along the row is none): 30°, as a way's mouth at a kerb. */
+const WALK_ACROSS = Math.sin((30 * Math.PI) / 180);
+
+/** Whether the chain from `p` to `q` and the leg cross, the leg at `WALK_ACROSS` or more to it. */
+export const crossesWalk = (p: Pt, q: Pt, w: WalkLeg): boolean => {
+  const rx = q.x - p.x;
+  const rz = q.z - p.z;
+  const sx = w.b.x - w.a.x;
+  const sz = w.b.z - w.a.z;
+  const den = rx * sz - rz * sx;
+  const lengths = Math.hypot(rx, rz) * Math.hypot(sx, sz);
+  if (lengths <= 1e-9 || Math.abs(den) < WALK_ACROSS * lengths) return false;
+  const t = ((w.a.x - p.x) * sz - (w.a.z - p.z) * sx) / den;
+  const u = ((w.a.x - p.x) * rz - (w.a.z - p.z) * rx) / den;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+};
 
 /** Sharpest turn a row takes at a post: rows follow a kerb's curve, a corner starts a new row. */
 const ROW_TURN = (35 * Math.PI) / 180;
@@ -186,7 +212,14 @@ export interface BollardRef {
  * chains on the lamps of the rows and clear of every other piece; a post `bare` takes holds none. Returns the refs of the posts
  * that had to go, their places in the table left empty (undefined) for the caller to drop.
  */
-export const stringBollards = <R extends BollardRef>(site: Site, byChunk: Map<string, (StreetPropItem | undefined)[]>, refs: readonly R[], bands: readonly CrossingBand[], bare: (r: R) => boolean = () => false): R[] => {
+export const stringBollards = <R extends BollardRef>(
+  site: Site,
+  byChunk: Map<string, (StreetPropItem | undefined)[]>,
+  refs: readonly R[],
+  bands: readonly CrossingBand[],
+  bare: (r: R) => boolean = () => false,
+  walks: readonly WalkLeg[] = [],
+): R[] => {
   const posts = refs.map((b) => byChunk.get(b.chunk)![b.index]!);
   const others = [...byChunk.values()].flat().filter((i): i is StreetPropItem => i !== undefined && i.prop !== "bollard" && furnitureRadius(i) > 0);
   const close = (o: StreetPropItem, p: Pt, r: number) => Math.abs(o.x - p.x) < r && Math.abs(o.z - p.z) < r;
@@ -210,6 +243,8 @@ export const stringBollards = <R extends BollardRef>(site: Site, byChunk: Map<st
   }
   const liveGrid = new SpatialHash<StreetPropItem>(4);
   for (const { p } of live) liveGrid.insertPoint(p, p.x, p.z);
+  const walkGrid = new SpatialHash<WalkLeg>(8);
+  for (const w of walks) walkGrid.insert(w, Math.min(w.a.x, w.b.x), Math.min(w.a.z, w.b.z), Math.max(w.a.x, w.b.x), Math.max(w.a.z, w.b.z));
   // The posts that hold no chain (G-820: the row of a narrow pavement): a link to one hangs none.
   const chainless = new Set(live.filter(({ k }) => bare(refs[k]!)).map(({ p }) => p));
   const inWay = (a: StreetPropItem, b: StreetPropItem) => {
@@ -224,6 +259,9 @@ export const stringBollards = <R extends BollardRef>(site: Site, byChunk: Map<st
     if (liveGrid.query(a.x - r, a.z - r, a.x + r, a.z + r).some((p) => p !== a && p !== b && close(p, a, r) && chainThrough(from, to, p))) return true;
     const way = inWay(a, b);
     if (way.some((o) => !isPole(o)) || way.length > 1) return true;
+    const lo = { x: Math.min(from.x, to.x), z: Math.min(from.z, to.z) };
+    const hi = { x: Math.max(from.x, to.x), z: Math.max(from.z, to.z) };
+    if (walkGrid.query(lo.x, lo.z, hi.x, hi.z).some((w) => crossesWalk(from, to, w))) return true;
     // The ground under the chain last: it is read every 10 cm.
     return alongSegment(from, to, 0.1).some((q) => site.surfaceAt(q) === "building" || bandGrid.at(q.x, q.z).some((bd) => inCrossingBand(bd, q)));
   };
