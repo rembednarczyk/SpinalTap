@@ -2482,13 +2482,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch nie przecina pod kątem ≥ 30° osi drogi pieszej OSM (także sidewalk, crossing, most) ani korytarza szerokość/2 przy końcu drogi
 
-### G-1057 Trasy tłumu bez kontroli przecięcia z łańcuchami słupków
-- Ważność: S4 · Zasięg: miasto
-- Opis: Od #1230 łańcuchy są bryłą tylko w furnitureProps, nie w solidPrisms ani w indeksie tłumu (okręgi wokół słupków zapętlały trasy placów); dziś 0 tras przez łańcuch (weryfikator 30.11), ale brak testu: nowa trasa albo rząd słupków w poprzek trasy przejdzie bez czerwonego testu. Dodać asercję w crowd.test.ts albo kontrolę skanu.
-- Status: nowy
-- Pakiet właściciela: sim
-- Test przyjęcia: packages/sim/test/crowd.test.ts
-
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

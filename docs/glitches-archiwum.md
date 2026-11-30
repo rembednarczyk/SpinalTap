@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1057 Trasy tłumu bez kontroli przecięcia z łańcuchami słupków
+- Ważność: S4 · Zasięg: miasto
+- Opis: Od #1230 łańcuchy są bryłą tylko w furnitureProps, nie w solidPrisms ani w indeksie tłumu (okręgi wokół słupków zapętlały trasy placów); dziś 0 tras przez łańcuch (weryfikator 30.11), ale brak testu: nowa trasa albo rząd słupków w poprzek trasy przejdzie bez czerwonego testu. Dodać asercję w crowd.test.ts albo kontrolę skanu.
+- Status: naprawione (30.11, 1239 scalony); wcześniej: nowy
+- Pakiet właściciela: sim
+- Test przyjęcia: packages/sim/test/crowd.test.ts
+
 ### G-1034 Łańcuchy rzędów słupków bez bryły: gracz przechodzi między słupkami
 - Ważność: S3 · Zasięg: całe miasto: 1608 odcinków łańcucha, 2848 m, np. (−95,1; −53,6), (−20,4; −188,1), (−96,2; −65,4), (−86,0; −253,8)
 - Opis: Audyt G-1028 (29.11): słupki (2590 w scenerii) mają bryły, ale łańcuch między nimi (wisi na 0,75 m, ponad STEP_HEIGHT 0,45) nie ma: w próbie ruchu 23 z 24 odcinków gracz przeszedł między słupkami.
