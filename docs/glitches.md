@@ -2443,13 +2443,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: packages/app/test: wczytanie zapisu z przejazdu pokazuje wagon (setMetroRide)
 - 30.11, orkiestrator: w obecnej grze nieosiągalne: canSave (controllers/compose.ts:202) blokuje zapis ręczny i autozapis przy travel.metro.riding, więc zapis z przejazdem może pochodzić tylko ze starego zapisu (migracja v11->v12, „a metro ride goes on”). Niski priorytet; poprawka tylko razem z inną zmianą wczytywania.
 
-### G-1047 Kałuże dekoracji na suchej ulicy zostają ciemną matową plamą
-- Ważność: S4 · Zasięg: miasto
-- Opis: Od #1204 wetFlag * wetness gasi połysk i odbicie kałuż dekoracji (flaga mokrości 0,5 w alfie wierzchołka), ale ich albedo zostaje, więc przy wetness 0 na ulicy leżą ciemne plamy bez połysku. Kierunek: kałuża znika z mokrością (discard z ditheringiem progu wetness), jak wysychająca woda.
-- Status: zgłoszone (30.11, weryfikator #1204)
-- Pakiet właściciela: packages/engine (npr/toon-shader.ts, DRESS_FLAGS)
-- Test przyjęcia: packages/engine/test: tekst shadera i zrzut suchej ulicy z kałużą dekoracji
-
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

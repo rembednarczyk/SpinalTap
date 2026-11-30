@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1047 Kałuże dekoracji na suchej ulicy zostają ciemną matową plamą
+- Ważność: S4 · Zasięg: miasto
+- Opis: Od #1204 wetFlag * wetness gasi połysk i odbicie kałuż dekoracji (flaga mokrości 0,5 w alfie wierzchołka), ale ich albedo zostaje, więc przy wetness 0 na ulicy leżą ciemne plamy bez połysku. Kierunek: kałuża znika z mokrością (discard z ditheringiem progu wetness), jak wysychająca woda.
+- Status: naprawione (30.11, 1210 scalony); wcześniej: zgłoszone (30.11, weryfikator #1204)
+- Pakiet właściciela: packages/engine (npr/toon-shader.ts, DRESS_FLAGS)
+- Test przyjęcia: packages/engine/test: tekst shadera i zrzut suchej ulicy z kałużą dekoracji
+- 30.11, weryfikator #1210: w obecnym mieście nie ma kałuż dressGround (0 niskich bloków asfaltowych w WORLD_CHUNKS), więc glitch nie miał widocznego skutku; poprawka działa dla przyszłych bloków.
+
 ### G-1044 Zrzuty: glitch-shots i shots:compare bez ?weather=, pogoda startu z ziarna (seed 7 mżawka)
 - Ważność: S4 · Zasięg: debug
 - Opis: Po #1195 ?weather= działa, ale spec e2e/glitch-shots.spec.ts i pnpm shots:compare go nie podają. Pełnego deszczu sprzed ADR-0112 (rainShare 1) nie da się wymusić: burza daje 0,87. Do zrobienia z migawkami etapu 2b ADR-0112.
