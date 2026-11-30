@@ -1,0 +1,102 @@
+/**
+ * The tests near a change (decision of 30.11, `docs/decyzje.md` „Szybsze iteracje”): the test files
+ * that import a changed file within `depth` steps of the import graph, never through a hub (a module
+ * that more than `hub` files import: the content index, the renderer's facade), plus the known far
+ * dependents of `data/far.json`. Pattern: reverse-dependency test selection (as `jest
+ * --findRelatedTests`, `vitest related`, Bazel's `rdeps`), cut at hubs; `vitest related` follows the
+ * whole graph and through the facades chose 114 files (9 min) for one renderer file.
+ */
+import { posix } from "node:path";
+
+/** A source file's imports as written: relative paths and `@seki/<package>`. */
+const IMPORT = /(?:import|export)\s[^"']*?from\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)|^\s*import\s*["']([^"']+)["']/gm;
+
+export const importsOf = (text: string): string[] => {
+  const out: string[] = [];
+  for (const m of text.matchAll(IMPORT)) {
+    const spec = m[1] ?? m[2] ?? m[3];
+    if (spec) out.push(spec);
+  }
+  return out;
+};
+
+const EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
+
+/** The repo path an import of `from` resolves to among `files`, or null (a package outside the repo). */
+export const resolveImport = (from: string, spec: string, files: ReadonlySet<string>): string | null => {
+  const base = spec.startsWith("@seki/") ? `packages/${spec.slice("@seki/".length)}/src/index` : spec.startsWith(".") ? posix.join(posix.dirname(from), spec) : null;
+  if (base === null) return null;
+  for (const ext of EXTENSIONS) {
+    const p = (base + ext).replace(/\.js$/, ".ts");
+    if (files.has(p)) return p;
+  }
+  return null;
+};
+
+/** For each file, the files that import it. */
+export const importers = (sources: ReadonlyMap<string, string>): Map<string, Set<string>> => {
+  const files = new Set(sources.keys());
+  const rev = new Map<string, Set<string>>();
+  for (const [file, text] of sources) {
+    for (const spec of importsOf(text)) {
+      const to = resolveImport(file, spec, files);
+      if (!to || to === file) continue;
+      let set = rev.get(to);
+      if (!set) rev.set(to, (set = new Set()));
+      set.add(file);
+    }
+  }
+  return rev;
+};
+
+export const isTest = (file: string): boolean => /\.test\.tsx?$/.test(file);
+
+export interface Related {
+  /** Test files with the number of steps from the nearest changed file (0: the change is a test). */
+  readonly tests: Map<string, number>;
+  /** The hubs the walk did not pass through. */
+  readonly hubs: string[];
+}
+
+/**
+ * The test files within `depth` import steps of the changed files. A hub (imported by more than
+ * `hub` files) is not walked through: its importers are most of the repo. A test that imports a
+ * changed file itself is kept even when that file is a hub.
+ */
+export const relatedTests = (rev: ReadonlyMap<string, ReadonlySet<string>>, changed: readonly string[], depth = 3, hub = 20): Related => {
+  const tests = new Map<string, number>();
+  const hubs = new Set<string>();
+  const seen = new Set<string>(changed);
+  let front = [...changed];
+  for (const c of changed) if (isTest(c)) tests.set(c, 0);
+  for (let d = 1; d <= depth && front.length > 0; d++) {
+    const next: string[] = [];
+    for (const f of front) {
+      const by = rev.get(f) ?? new Set<string>();
+      // The changed files' own importing tests at any size; past them a hub stops the walk.
+      if (d > 1 && by.size > hub) {
+        hubs.add(f);
+        continue;
+      }
+      for (const imp of by) {
+        if (isTest(imp)) {
+          if (!tests.has(imp)) tests.set(imp, d);
+          continue;
+        }
+        if (seen.has(imp)) continue;
+        seen.add(imp);
+        if ((rev.get(imp)?.size ?? 0) > hub) hubs.add(imp);
+        else next.push(imp);
+      }
+    }
+    front = next;
+  }
+  return { tests, hubs: [...hubs].sort() };
+};
+
+/** The far dependents of `far` for the changed files (keys are repo paths). */
+export const farTests = (far: Readonly<Record<string, unknown>>, changed: readonly string[]): string[] =>
+  changed.flatMap((c) => {
+    const list = far[c];
+    return Array.isArray(list) ? list.filter((t): t is string => typeof t === "string") : [];
+  });

@@ -42,13 +42,21 @@ Specjaliści pakietów z rosteru (§12 planu) to role, które `glitch-fixer` prz
    - potem poprawka;
    - potem pokazuje, że test przechodzi i że bez poprawki pada;
    - na końcu DoD w zakresie zmiany.
-6. **Weryfikacja.** Dla każdej poprawki uruchom `change-verifier` z diffem i ID. Jego werdykt NIE PRZYJĘTE wraca do naprawiacza z uwagami. Nie przyjmujesz poprawki bez jego PRZYJĘTE.
+6. **Weryfikacja (decyzja użytkownika 30.11).** Przed PR-em autor (naprawiacz albo orkiestrator) przechodzi listę kontrolną:
+   - typecheck zmienionego pakietu;
+   - `pnpm test:related <zmienione pliki>` przed commitem, pełne testy pakietów potem;
+   - test pada bez poprawki i przechodzi z nią: sprawdza to autor (`git show <baza>:<plik> > <plik>`, test, przywrócenie), nie dopiero weryfikator;
+   - zmiana wyglądu: najpierw zrzut jednego kadru, dopiero potem pełny przebieg zrzutów albo migawki.
+
+   Zmiany ryzykowne (symulacja, ruch, zapis, renderer poza samym kolorem, import mapy, balans) idą do `change-verifier` z diffem, ID, numerem PR i ścieżką logu bramek autora. Weryfikator nie powtarza bramek (bierze je z CI i logu), sprawdza dowód testu, skutki uboczne i zachowanie w grze, limit ok. 15 min. Jego werdykt NIE PRZYJĘTE wraca do autora z uwagami. Ryzykownej zmiany nie scalasz bez PRZYJĘTE.
+
+   Zmiany niskiego ryzyka (rejestr, dokumentacja, changelog, kolor albo stała w shaderze z testem, poprawka testu bez zmiany kodu gry) scalasz po zielonym CI. Weryfikator sprawdza je później zbiorczo, raz na kilka PR-ów, jednym briefem z listą numerów; uwagi idą do rejestru jak inne znaleziska.
 7. **Integracja.** Każda przyjęta zmiana dostaje własną gałąź od `main` i własny PR (zgoda użytkownika, 31.10). Nazwa: gałąź sesji z sufiksem zmiany, np. `ccr-…-g006`, `ccr-…-i18n2b`. Drobne, niezależne poprawki z jednego obszaru mogą iść razem (najwyżej 3), ale zmiany ryzykowne (symulacja, renderer, ruch, zapis) zawsze osobno. Jedna regresja nie blokuje wtedy reszty (lekcja z PR #47). Na gałęzi:
    - po każdej odpalasz typecheck, lint i testy pakietów, których dotyczy;
    - obniżasz bazę skanu, jeśli poprawka zmniejszyła licznik (`GLITCH_BASELINE=update`);
    - commity w Conventional Commits, opis po polsku.
 8. **CI i merge.** Obserwuj PR. Czerwone CI to praca teraz, według reguł z `CLAUDE.md` i ADR-0054: przyczyna, nie podniesiony limit. Zielony PR scalasz i synchronizujesz gałąź z `main`.
-9. **Zamknięcie.** Statusy w rejestrze zmieniasz w dwóch momentach, a nie po każdym kroku: przy otwarciu PR (`w PR #N`) i po merge'u (`naprawione (#N)`, jednym commitem na `main` dla wszystkich zmergowanych). Naprawione wpisy przenosisz do `docs/glitches-archiwum.md`, żeby rejestr zawierał tylko otwarte sprawy. Dopisz kontrolę do skanu, jeśli glitch da się policzyć. Worktree i gałąź agenta usuwasz dopiero po merge'u PR (przy regresji wznawiasz tego samego agenta).
+9. **Zamknięcie.** Wpisy rejestru idą w tym samym PR co poprawka (decyzja użytkownika 30.11): po otwarciu PR dopisz commit z `g-status … w PR #N` albo od razu z `g-archive G-x N` (archiwum, jeśli PR zamyka sprawę), dopiski weryfikatora i kuratora (nowe G, wiersze T) też w tym PR, przed scaleniem. Osobny PR rejestru tylko dla wpisów bez PR-a kodu (np. zgłoszenia łowcy). Jeśli w tygodniu dwa PR-y złapią konflikt w `docs/glitches.md` przez tę zasadę, wróć do osobnych PR-ów rejestru i zapisz to w lekcjach. Naprawione wpisy przenosisz do `docs/glitches-archiwum.md`, żeby rejestr zawierał tylko otwarte sprawy. Dopisz kontrolę do skanu, jeśli glitch da się policzyć. Worktree i gałąź agenta usuwasz dopiero po merge'u PR (przy regresji wznawiasz tego samego agenta).
 
 ## Lekcje z pracy (ADR-0054)
 - Pamięć: wszystkie powłoki agentów dzielą jedną grupę cgroup z limitem ok. 14 GB, a Chrome z e2e ma `oom_score_adj` 300, więc ginie pierwszy (`Target crashed`) przy 2–5 GB własnej pamięci, gdy inni agenci budują i testują. Przy e2e z modelami nie puszczaj równolegle innych ciężkich e2e; wpadka „Target crashed” pod dużym obciążeniem to najpierw powtórka, a dopiero potem diagnoza (13.11, ręce FPP).

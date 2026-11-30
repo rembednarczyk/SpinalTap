@@ -63,6 +63,7 @@ Zmiana w cudzym obszarze idzie przez zmianę kontraktu (port, typ zdarzenia, kom
 - Logikę i UI sprawdzaj testami sesji bez renderera (`packages/app/test`, fałszywy `RenderPort`) i testami komponentów (`packages/ui/test`). Przeglądarka tylko do rozruchu, rysowania (migawka NPR, budżety, modele), układu HUD na telefonie i dotyku.
 - Testy krokują symulację (`freeze` + `step`) i czekają na stan gry, nie na zegar.
 - Podniesienie limitu czasu albo budżetu nie jest poprawką. Najpierw ustal przyczynę (ślad, nagranie, pomiar). Wyjątek wymaga uzasadnienia w commicie i wpisu do długu w ADR-0046.
+- Przed commitem `pnpm test:related` (testy zależne od zmienionych plików, `tools/test-related`), pełne testy pakietów po nim. Test walki albo symulacji z progiem liczy medianę co najmniej trzech ziaren.
 - Lokalne e2e: `pnpm e2e e2e/<spec>.spec.ts`. Skrypt trzyma jedną przeglądarkę na maszynę i daje własny port na checkout. Agenty puszczają tylko spece swojej zmiany; pełny zestaw puszcza CI.
 - Czas klatki pod SwiftShaderem to raport. Bramką są wywołania rysowania i aktywne siatki.
 

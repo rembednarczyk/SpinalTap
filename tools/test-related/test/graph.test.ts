@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { farTests, importers, importsOf, relatedTests, resolveImport } from "../src/graph.ts";
+
+describe("the tests near a change (test:related)", () => {
+  it("reads a file's imports and resolves them to repo paths", () => {
+    expect(importsOf(`import { a } from "./a";\nimport type { B } from "@seki/core";\nexport { c } from "../c.ts";\nconst d = await import("./d");`)).toEqual(["./a", "@seki/core", "../c.ts", "./d"]);
+    const files = new Set(["packages/sim/src/a.ts", "packages/core/src/index.ts", "packages/sim/src/dir/index.ts"]);
+    expect(resolveImport("packages/sim/src/b.ts", "./a", files)).toBe("packages/sim/src/a.ts");
+    expect(resolveImport("packages/sim/src/b.ts", "@seki/core", files)).toBe("packages/core/src/index.ts");
+    expect(resolveImport("packages/sim/src/b.ts", "./dir", files)).toBe("packages/sim/src/dir/index.ts");
+    expect(resolveImport("packages/sim/src/b.ts", "vitest", files)).toBeNull();
+  });
+
+  it("finds the tests a few steps from the change and stops at a hub", () => {
+    // leaf <- mid <- near.test; leaf <- hub (imported by 3 > hub 2) <- a.test, b.test, c.test; leaf <- leaf.test.
+    const src = new Map<string, string>([
+      ["p/src/leaf.ts", ""],
+      ["p/src/mid.ts", `import "./leaf";`],
+      ["p/src/hub.ts", `import "./leaf";`],
+      ["p/test/near.test.ts", `import "../src/mid";`],
+      ["p/test/leaf.test.ts", `import "../src/leaf";`],
+      ["p/test/a.test.ts", `import "../src/hub";`],
+      ["p/test/b.test.ts", `import "../src/hub";`],
+      ["p/test/c.test.ts", `import "../src/hub";`],
+    ]);
+    const r = relatedTests(importers(src), ["p/src/leaf.ts"], 3, 2);
+    expect([...r.tests]).toEqual([
+      ["p/test/leaf.test.ts", 1],
+      ["p/test/near.test.ts", 2],
+    ]);
+    expect(r.hubs).toEqual(["p/src/hub.ts"]);
+    // A test that imports the changed hub itself still runs.
+    expect([...relatedTests(importers(src), ["p/src/hub.ts"], 3, 2).tests.keys()].sort()).toEqual(["p/test/a.test.ts", "p/test/b.test.ts", "p/test/c.test.ts"]);
+  });
+
+  it("adds the known far dependents of a changed file", () => {
+    expect(farTests({ "a.ts": ["x.test.ts", 3], _: "note" }, ["a.ts", "b.ts"])).toEqual(["x.test.ts"]);
+  });
+});
