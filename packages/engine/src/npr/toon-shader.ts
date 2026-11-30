@@ -339,10 +339,13 @@ void main(void) {
 
   float g = gloss;
 #if defined(DRESS_FLAGS) && defined(VERTEXCOLOR)
-  // Dressing flags in the vertex alpha (ADR-0027): 1 painted, 0.5 wet, 0 self-lit.
-  float wetFlag = step(0.25, vColor.a) * (1.0 - step(0.75, vColor.a));
+  // Dressing flags in the vertex alpha (ADR-0027): 1 painted, 0.66 glass, 0.5 wet, 0 self-lit. The
+  // wet street dries with the weather (ADR-0112), glass and water stay a mirror.
+  float wetFlag = step(0.25, vColor.a) * (1.0 - step(0.58, vColor.a));
+  float glassFlag = step(0.58, vColor.a) * (1.0 - step(0.75, vColor.a));
   float litFlag = 1.0 - step(0.25, vColor.a);
-  g = mix(gloss, 1.8, wetFlag * wetness);
+  float shiny = wetFlag * wetness + glassFlag;
+  g = mix(gloss, 1.8, shiny);
 #endif
   // Highlights of the street lights: tight on glass and standing water, broad on the wet street.
   float shine = 18.0;
@@ -399,7 +402,7 @@ void main(void) {
   // at grazing angles; walls and dry dressing stay matte.
   float wetK = min(g, 1.0);
 #if defined(DRESS_FLAGS) && defined(VERTEXCOLOR)
-  wetK = wetFlag * wetness;
+  wetK = shiny;
 #endif
   // Standing water mirrors fully, the wet street a dim blur of it; without the mask, glass-like
   // surfaces (puddles of the dressing, the harbour) are standing water and the rest wet.

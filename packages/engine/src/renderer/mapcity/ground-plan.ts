@@ -71,7 +71,7 @@ const SURFACE_COLOR: Readonly<Record<Exclude<GroundSurface, "water" | "basin" | 
 };
 const KERB = hexColor("#a3a39e", DRESS_FLAG.solid);
 const TERRAIN = hexColor("#514c45", DRESS_FLAG.solid);
-export const WATER_COLOR = hexColor("#0b1822", DRESS_FLAG.wet);
+export const WATER_COLOR = hexColor("#0b1822", DRESS_FLAG.glass);
 
 /** Longest edge of the terrain cells and of the kerbs' parts (m). */
 export const DRAPE_STEP = 5;

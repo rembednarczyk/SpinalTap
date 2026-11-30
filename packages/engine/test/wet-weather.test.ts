@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { ShaderMaterial } from "../src/babylon";
+import { METRO_PLATFORMS } from "@seki/sim";
+import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { ToonWetGround, wetLook } from "../src/npr/toon-wet-ground";
+import { WATER_COLOR } from "../src/renderer/mapcity/ground-plan";
+import { DRESS_FLAG, MeshSink } from "../src/renderer/mesh-sink";
+import { planPlatform } from "../src/renderer/metro/platform-plan";
 
 /**
  * Wet streets by the weather (ADR-0112 stage 2b): the toon materials' `wetness` follows the sky's,
@@ -42,5 +47,26 @@ describe("wet streets by the weather (ADR-0112)", () => {
     ground.setWetness(0.9);
     expect(a.floats.get("wetness")).toBe(1);
     expect(b.floats.get("wetness")).toBe(1);
+  });
+});
+
+describe("glass and water stay a mirror in a dry spell (ADR-0112)", () => {
+  it("dries only the wet street's flag, the glass's keeps its gloss", () => {
+    expect(TOON_FRAGMENT).toContain("float shiny = wetFlag * wetness + glassFlag;");
+    expect(TOON_FRAGMENT).toContain("g = mix(gloss, 1.8, shiny);");
+    expect(TOON_FRAGMENT).toContain("wetK = shiny;");
+    // The flags apart: glass between wet and painted, both off the self-lit band.
+    expect(DRESS_FLAG.glass).toBeGreaterThan(0.58);
+    expect(DRESS_FLAG.glass).toBeLessThan(0.75);
+    expect(DRESS_FLAG.wet).toBeLessThan(0.58);
+  });
+
+  it("marks the map's water and the metro platforms' screens as glass", () => {
+    expect(WATER_COLOR[3]).toBe(DRESS_FLAG.glass);
+    const sink = new MeshSink();
+    planPlatform(sink, METRO_PLATFORMS[0]!);
+    const screen = Array.from({ length: sink.vertexCount }, (_, i) => i).filter((i) => [0x4f, 0x74, 0x88].every((c, k) => Math.abs(sink.colors[i * 4 + k]! - c / 255) < 1e-6));
+    expect(screen.length).toBeGreaterThan(0);
+    for (const i of screen) expect(sink.colors[i * 4 + 3]).toBe(DRESS_FLAG.glass);
   });
 });

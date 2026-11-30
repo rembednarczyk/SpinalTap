@@ -24,7 +24,7 @@ export const PAVILION_COLORS = {
   nosing: hexColor("#e5bf2a"),
 } as const;
 /** Wet on the street: the panes catch the street lights like the asphalt does; plain on the phone (ADR-0071). */
-const glass = (quality: RenderQuality): Rgba => hexColor("#4f7488", quality === "low" ? DRESS_FLAG.solid : DRESS_FLAG.wet);
+const glass = (quality: RenderQuality): Rgba => hexColor("#4f7488", quality === "low" ? DRESS_FLAG.solid : DRESS_FLAG.glass);
 /** The panes over the transom glow with the lights inside: the pavilion reads as lit at night. */
 const CLERESTORY: Rgba = hexColor("#2a5468", DRESS_FLAG.lit);
 const SCREEN: Rgba = hexColor("#36c5ff", DRESS_FLAG.lit);
