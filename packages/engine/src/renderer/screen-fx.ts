@@ -10,6 +10,7 @@ import { ExplosionFx } from "../effects/explosion-fx";
 import { MuzzleFx } from "../effects/muzzle-fx";
 import { createRain } from "../effects/rain";
 import { RainWeather } from "./rain-weather";
+import { SkyHaze } from "./sky-haze";
 import { TrailMeshes } from "../effects/trail-meshes";
 import { TrailState } from "../effects/trails";
 import { DISTRICT_PALETTES, PaletteBlend, districtAt, rigWithPalette } from "../npr/district-palette";
@@ -17,6 +18,7 @@ import { Grading } from "../npr/grading";
 import { applyMsaa } from "../npr/msaa";
 import { qualityTier } from "../npr/quality";
 import { indoorRig, mixRig, rigForDaylight } from "../npr/lighting";
+import { rigWithHaze } from "../npr/weather-haze";
 import type { SpeedLines } from "../npr/speed-lines";
 import type { ToonMaterials } from "../npr/toon-material";
 import { type Atmosphere, createSplashes } from "./atmosphere";
@@ -151,6 +153,8 @@ export class ScreenFx {
   private readonly splashes: ReturnType<typeof createSplashes> | null;
   /** The rain's and the splashes' rate by the weather and the roof (ADR-0112); a part the renderer sets the weather on. */
   readonly rainWeather: RainWeather;
+  /** The weather's fog and smog in the light rig (ADR-0112 §4). */
+  readonly skyHaze = new SkyHaze(() => this.applyLook());
   private readonly steam: SteamVents | null;
   /** District colour script on screen, blending when the camera crosses a seam. */
   private readonly palette = new PaletteBlend(DISTRICT_PALETTES["shinsekai-7"]);
@@ -310,7 +314,7 @@ export class ScreenFx {
   private applyLook(): void {
     const { materials, atmosphere, farCity, signage } = this.deps;
     const p = this.palette.value;
-    const look = rigWithPalette(rigForDaylight(this.daylight), p, this.daylight);
+    const look = rigWithHaze(rigWithPalette(rigForDaylight(this.daylight), p, this.daylight), this.skyHaze.value, this.daylight);
     const scale = this.fogScale ?? this.deps.fogScale ?? 1;
     const rig = scale === 1 ? look : { ...look, fogDensity: look.fogDensity * scale };
     // Inside a closed hall its own light replaces the sky's on the materials (ADR-0082 §4; Alchemia's, 22.11); the sky and the signs keep the night's.
