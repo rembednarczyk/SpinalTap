@@ -413,7 +413,27 @@ const BODY_PARTS: Partial<Record<StreetPropKind, (item: StreetPropItem) => reado
     const s = 0.7 + 0.5 * (((item.variant >> 4) % 16) / 15);
     return [post(0.6 * s, 1.1 * s)];
   },
+  // G-1035: one of the still crowd standing is a body as tall as one, as it is seen from above: as wide
+  // as its feet's circle across the shoulders (the elbows out with the hands on the hips), a chest
+  // deep. Thinner than a foothold (G-372), so no pull-up ends on its head; a sitter sits on its
+  // seat's solid and has none of its own.
+  figure: (item) => {
+    const half = FIGURE_STANDING_R[item.variant & 7] ?? 0;
+    return half > 0 ? [box(0, 0, half, FIGURE_DEPTH / 2, FIGURE_HEIGHT)] : [];
+  },
 };
+
+/** The top of a standing still figure's solid over its foot (m): the models of `crowd-props.glb` stand 1.66 to 1.76 m. */
+const FIGURE_HEIGHT = 1.7;
+/** A standing figure's chest, front to back (m): under `FOOTHOLD_WIDTH` (0.45), a top no foot holds on. */
+const FIGURE_DEPTH = 0.26;
+/**
+ * A still figure's feet's circle by its pose (bits 0-2 of its variant: sit, perch, stand, hips, smoke),
+ * 0 for a sitter: core's `figureLayout` and `figureFootprint` (`world/figures.ts`), which this file
+ * cannot import at run time (the import tools load it under plain node, as `treeScale`); a test pins
+ * the two together.
+ */
+const FIGURE_STANDING_R: readonly number[] = [0, 0, 0.24, 0.3, 0.24];
 
 /** The body-only solids of a piece (`BODY_PARTS`), relative to its foot; none for other kinds. */
 const bodyPrisms = (item: StreetPropItem): PrismDef[] => (BODY_PARTS[item.prop]?.(item) ?? []).map((p) => prismOf(item.yaw, p));
