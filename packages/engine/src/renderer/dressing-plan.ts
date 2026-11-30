@@ -422,7 +422,8 @@ const dressGround = (sink: MeshSink, b: DressBlock): void => {
       const z = b.center.z + w;
       const kerb = Math.min(b.size.x / 2 - Math.abs(u), b.size.z / 2 - Math.abs(w));
       if (standingWater(kerb, 0, x, z) < 1) continue;
-      sink.disc({ x, y, z }, step * 0.6, step * 0.45, 10, C(PALETTE.puddle, DRESS_FLAG.wet));
+      const [r, g, bl] = C(PALETTE.puddle, DRESS_FLAG.wet);
+      sink.puddle({ x, y, z }, step * 0.6, step * 0.45, 10, [r, g, bl]);
       count++;
     }
   }

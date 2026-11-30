@@ -20,6 +20,12 @@ export const DRESS_FLAG = {
   wet: 0.5,
   /** Glass and water: a mirror whatever the weather (the metro's glass and screens, the map's water). */
   glass: 0.66,
+  /**
+   * A puddle's middle and its rim (both wet): as the street dries (ADR-0112) the vertex stage sinks
+   * the rim under the ground faster than the middle, so the puddle shrinks to nothing (G-1047).
+   */
+  puddleCore: 0.4,
+  puddleRim: 0.3,
   /** Self-lit: neon tubes, road studs, vending machine fronts. */
   lit: 0,
 } as const;
@@ -126,6 +132,21 @@ export class MeshSink {
       const p0 = { x: c.x + Math.cos(a0) * rx, y: c.y, z: c.z + Math.sin(a0) * rz };
       const p1 = { x: c.x + Math.cos(a1) * rx, y: c.y, z: c.z + Math.sin(a1) * rz };
       this.quad([c, p0, p1, c], { x: 0, y: 1, z: 0 }, color);
+    }
+  }
+
+  /** A puddle: a flat disc, its middle and rim flagged apart so it dries from the rim in (G-1047). */
+  puddle(c: Vec, rx: number, rz: number, sides: number, rgb: readonly [number, number, number]): void {
+    for (let i = 0; i < sides; i++) {
+      const base = this.vertexCount;
+      const a0 = (i / sides) * Math.PI * 2;
+      const a1 = ((i + 1) / sides) * Math.PI * 2;
+      const p0 = { x: c.x + Math.cos(a0) * rx, y: c.y, z: c.z + Math.sin(a0) * rz };
+      const p1 = { x: c.x + Math.cos(a1) * rx, y: c.y, z: c.z + Math.sin(a1) * rz };
+      this.quad([c, p0, p1, c], { x: 0, y: 1, z: 0 }, [rgb[0], rgb[1], rgb[2], DRESS_FLAG.puddleCore]);
+      // The quad's corners 1 and 2 are the rim.
+      this.colors[(base + 1) * 4 + 3] = DRESS_FLAG.puddleRim;
+      this.colors[(base + 2) * 4 + 3] = DRESS_FLAG.puddleRim;
     }
   }
 
