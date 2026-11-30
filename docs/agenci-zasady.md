@@ -19,7 +19,8 @@ Każdy agent (naprawiacz, budowniczy, łowca, weryfikator, kurator, zwiadowca) c
 
 ## Zasady pracy
 - Podniesienie limitu czasu, budżetu albo bazy to nie poprawka. Najpierw ustal przyczynę. Wyjątek jest możliwy tylko z uzasadnieniem w commicie i decyzją orkiestratora.
-- Poprawka to reguła dla całego miasta, nie wyjątek dla jednego punktu. Zaczynasz od testu, który pada bez poprawki.
+- Poprawka to reguła dla całego miasta, nie wyjątek dla jednego punktu. Zaczynasz od testu, który pada bez poprawki, i przed oddaniem sam sprawdzasz, że pada bez niej (`git show <baza>:<plik> > <plik>`, test, przywrócenie; nie `git stash`).
+- Test walki, pościgu albo innej symulacji z progiem (zabicia, zdrowie, czas) liczy medianę co najmniej trzech ziaren, nie jeden przebieg: pojedyncze ziarno przeskakuje od niezwiązanych zmian (bryła 70 m dalej, budowa rastra nawigacji w kawałkach; G-1035, #1227; budynek 2 km dalej, #1026). Próg zostaje ten sam.
 - Złote hashe (`determinism`, `map-ground-golden`, `ground-cut`) zmieniaj tylko świadomie, z uzasadnieniem w commicie.
 - Baza skanu to lista miejsc (`tools/glitch-scan/test/baseline/`): `pnpm scan:update` usuwa poprawione miejsca w tym samym commicie co poprawka; nowe miejsce tylko przez `GLITCH_BASELINE=accept` z uzasadnieniem w commicie.
 - Gdy dotykasz cudzego obszaru (tabela własności w `CLAUDE.md`), opisz to w raporcie. Testów cudzych obszarów nie osłabiaj.
@@ -42,7 +43,9 @@ Każdy agent (naprawiacz, budowniczy, łowca, weryfikator, kurator, zwiadowca) c
   - `pnpm orto:diff <A> <B> [--cell] [--box]` liczy zmiany nawierzchni na klasach ortofoto, przesunięcia terenu i pomostów (do przeglądu kuratora);
   - `pnpm hashes:check [--write]` przelicza skróty testów złotych po scaleniu main i zapisuje tylko, gdy liczby się nie zmieniły;
   - `pnpm pr:prep <gałąź>` sprawdza scalanie z main i wspólne pliki z innymi gałęziami.
-- Typecheck uruchamiaj jako `pnpm typecheck >log; echo tc=$?`. Dalej `pnpm lint` i `pnpm depcheck`.
+- Przed commitem: typecheck zmienionego pakietu i `pnpm test:related <zmienione pliki>` (testy zależne od zmienionych plików, minuty zamiast pełnego zestawu). Pełny zestaw pakietów po nim.
+- Typecheck uruchamiaj jako `pnpm typecheck >log; echo tc=$?`. Dalej `pnpm lint` i `pnpm depcheck`. Log bramek zapisz w scratchpadzie i podaj ścieżkę w raporcie: weryfikator bierze z niego wynik, nie powtarza bramek.
+- Zmiana wyglądu: najpierw zrzut jednego kadru (sprawdza ścieżki, port i ustawienia), dopiero potem pełny przebieg.
 - Testy dotkniętych pakietów. Przy obciążeniu maszyny testy padają na limicie 5 s. Pliki z samymi przekroczeniami czasu puść osobno z `--maxWorkers=1`. Asercje to prawdziwe błędy.
 - Determinism, skan glitchy (`tools/glitch-scan`): żaden rodzaj nie rośnie.
 - Zmiana wyglądu: zrzuty przed i po, które oglądasz (spec `e2e/glitch-shots.spec.ts`, `SHOTS`, `GLITCH_SPOTS` jako `[[nazwa,x,z,yaw,pitch]]`, `SHOT_HOUR=13`). Zrzuty, które trafią do użytkownika, rób z modelami postaci (`SHOT_MODELS=on`, także przez `pnpm shots:compare`); bez modeli (`models=off`) Seki i ludzie są proceduralnymi bryłami, a gra wygląda inaczej niż u gracza. Bez modeli zostają tylko pomiary i migawki testów. Zmiana NPR: migawka `--update-snapshots=all`, nową oglądasz przed commitem.

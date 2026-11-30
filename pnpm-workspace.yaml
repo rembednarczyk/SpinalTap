@@ -11,6 +11,7 @@ packages:
   - "tools/shots"
   - "tools/bench-ab"
   - "tools/test-rerun"
+  - "tools/test-related"
   - "tools/hashes"
   - "tools/grid-verify"
   - "tools/pr-prep"

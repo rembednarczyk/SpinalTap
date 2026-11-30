@@ -1,0 +1,23 @@
+{
+  "_": "Known dependents the import graph does not lead to (through the content index or the city's tables): a change to a file matching the key runs these tests too. Add a line when the full suite catches what the near set missed.",
+  "packages/sim/src/content/lublin/furniture.ts": [
+    "packages/sim/test/street-furniture-bodies.test.ts",
+    "packages/sim/test/bollard-chain-solid.test.ts",
+    "packages/sim/test/crowd-square-barriers.test.ts",
+    "packages/sim/test/alchemia-market.test.ts",
+    "packages/app/test/w3-start-save-session.test.ts"
+  ],
+  "packages/sim/src/content/lublin/props.generated.ts": [
+    "tools/osm-import/test/chains-footways.test.ts",
+    "packages/sim/test/crowd-square-barriers.test.ts",
+    "packages/sim/test/alchemia-market.test.ts"
+  ],
+  "packages/sim/src/content/alchemia/market.ts": [
+    "packages/sim/test/alchemia-market.test.ts",
+    "packages/sim/test/contract-raid.test.ts"
+  ],
+  "packages/engine/src/renderer/atmosphere.ts": [
+    "packages/engine/test/sky-cloud.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts"
+  ]
+}

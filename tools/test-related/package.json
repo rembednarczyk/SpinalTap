@@ -1,0 +1,13 @@
+{
+  "name": "@seki/test-related",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The tests near a change: test files that import the changed files within a few steps, past no hub, plus a list of known far dependents.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
