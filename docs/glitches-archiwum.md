@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1059 Pojazdy na skrzyżowaniu przy targu (al. Tysiąclecia) wjeżdżają w siebie na innych ziarnach
+- Ważność: S3 · Zasięg: skrzyżowanie przy targu, al. Tysiąclecia (820; 352), ruch w szczycie
+- Opis: Przegląd ziaren 30.11: test traffic.test.ts „takes turns at crossings by the market” (ziarno 3) przechodzi, ale na ziarnach 5, 6 i 7 dwa pojazdy przecinające sobie drogę zbliżają się na mniej niż suma pół szerokości: 1,66 m przy 1,90 (ziarno 5, krok 312, pojazdy 3002220 i 3002223), 1,73 przy 1,75 (ziarno 6, krok 300), 0,93 przy 1,885 (ziarno 7, krok 750, 3002466 i 3002476). Ziarna 3, 4 i 8 czyste; skrzyżowanie przy Rondzie Dmowskiego czyste na 5–7. Błąd ustępowania na skrzyżowaniu (ADR-0055), nie próg testu.
+- Status: naprawione (30.11, 1246 scalony); wcześniej: nowy
+- Pakiet właściciela: sim
+- Test przyjęcia: packages/sim/test/traffic.test.ts › takes turns at crossings by the market, ziarna 3–8
+
 ### G-1058 Strażnicy Tessen nie rozchodzą się wokół gracza na 35° na innych ziarnach (attack-tokens)
 - Ważność: S3 · Zasięg: walki z grupą wrogów (ADR-0089 etap 4)
 - Opis: Przegląd ziaren 30.11 (docs/plany/przeglad-ziaren-30-11.md): test attack-tokens „rest part round her to 35° or more” przechodzi na ziarnie 2, a na ziarnie 3 najmniejszy rozstaw osiadłego strażnika to 0,572 rad (33°), na ziarnie 4 0,532 rad (30°), poniżej SPREAD 0,611. Reguła gry, nie próg testu: do zbadania, czemu obchodzenie gracza staje przed SPREAD.
