@@ -12,7 +12,7 @@ import { input, run, teleportPlayer } from "./helpers";
  * the city moves.
  */
 
-const KINDS = ["bus-stop", "a-frame-sign", "planter", "granite-block"] as const satisfies readonly StreetPropKind[];
+const KINDS = ["bus-stop", "a-frame-sign", "planter", "granite-block", "shrubs"] as const satisfies readonly StreetPropKind[];
 
 /** The map's pieces of a kind (Alchemia's own pieces have their solids in its content, G-1037). */
 const pieces = (kind: StreetPropKind) => Object.values(WORLD_STREET_PROPS).flat().filter((i) => i.prop === kind);
