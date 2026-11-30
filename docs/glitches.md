@@ -2469,13 +2469,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - Test przyjęcia: packages/engine/test/sky-cloud.test.ts
 
-### G-1053 Burza za dnia jaśniejsza od pogodnego nieba
-- Ważność: S4 · Zasięg: miasto: niebo w dzień przy burzy
-- Opis: Po #1225 (weryfikator, runda 2): pokrywa burzy w kolorze DAY_CLOUDS (#a3a9b4 · 0,7) zakrywa całe niebo; widok pochylony o −1,1 o 12:00 ma jasność 117,3 przy burzy i 105,6 przy pogodnym, a prawdziwa burza za dnia jest ciemniejsza. Propozycja: kolor chmur przyciemniany z zachmurzeniem.
-- Status: nowy
-- Pakiet właściciela: engine
-- Test przyjęcia: packages/engine/test/sky-cloud.test.ts
-
 ### G-1054 Krzewy z bryłą poza kontrolą prop-blocks-entrance
 - Ważność: S4 · Zasięg: miasto
 - Opis: KEEPS_OFF_ENTRANCES (tools/osm-import/src/props-entrances.ts) nie ma shrubs; od #1227 krzew ma bryłę ciała, a skan nie sprawdza krzewu przed drzwiami (dziś 0 w 1,2 m, weryfikator 30.11)
@@ -2489,6 +2482,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: osm-import
 - Test przyjęcia: packages/sim/test/street-furniture-bodies.test.ts
+
+### G-1056 Łańcuchy słupków w wylotach zebr i w poprzek dróg pieszych spoza reguły G-1034
+- Ważność: S4 · Zasięg: 4 miejsca: zebra w814972373 Narutowicza/Wróblewskiego (273,2; −155,2), zebra skośna w444114992 Zesłańców Sybiru (−100,6; −176,6), chodnik w814972375 (267,8; −147,8), most Lutosławskiego (2485,6; 409,2)
+- Opis: Przegląd kuratora #1230: reguła bierze tylko footWays (bez sidewalk, crossing, mostów). Zebra w814972373 ma w grze 2,9 m, na ortofoto 6,1 m, więc łańcuch zamyka zachodnią część wylotu; na w444114992 prostokąt T-312 nie obejmuje ok. 2/3 skośnego wylotu; przy moście (path bridge=yes width=9) zostaje 1 z 2 łańcuchów, a na ortofoto 3 słupki są bez łańcuchów. Proponowana kontrola skanu chain-across-way (baza 2–3).
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: żaden łańcuch nie przecina pod kątem ≥ 30° osi drogi pieszej OSM (także sidewalk, crossing, most) ani korytarza szerokość/2 przy końcu drogi
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
