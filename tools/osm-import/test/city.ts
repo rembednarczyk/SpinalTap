@@ -30,11 +30,50 @@ import { ALL_CHUNKS } from "../src/config.ts";
 import { type Generated, generate } from "../src/generate.ts";
 import { loadInputs } from "../src/load.ts";
 import { REPO } from "../src/paths.ts";
+import { importsOf, resolveImport } from "../../test-related/src/graph.ts";
 import { type PropsOut, type PropsPlan, generateProps } from "../src/props-gen.ts";
 import { loadPropsPlan } from "../src/props-osm.ts";
 
-/** What the generators read: the raw data, the plan, and the sources they import (theirs, core, sim, engine). */
-const INPUTS = ["data/osm", "data/terrain", "data/orto", "data/gugik", "tools/orto/src", "tools/gugik/src", "docs/world/lublin-props.todo.json", "tools/osm-import/src", "packages/core/src", "packages/sim/src", "packages/engine/src"];
+/**
+ * What the generators read: the raw data, the plan and the tools' sources, whole; of the packages
+ * only the files the generator's process imports (`GENERATOR_SOURCES`). Before 30.11 the key took
+ * the whole of core, sim and engine: a change of any of their 968 files (a sky shader's colour) was
+ * a new key, and the next shared test run rebuilt the city first (112 s under load), though the
+ * generator imports 156 of them (all of core, 26 of sim, none of engine).
+ */
+const INPUTS = ["data/osm", "data/terrain", "data/orto", "data/gugik", "tools/orto/src", "tools/gugik/src", "docs/world/lublin-props.todo.json", "tools/osm-import/src"];
+
+/** The process that makes the cache (`city-make.ts`), whose imports the key follows. */
+const GENERATOR = "tools/osm-import/test/city-make.ts";
+
+/**
+ * The source files of `packages/` the generator's process imports, by the import graph
+ * (`tools/test-related`): its static imports and literal dynamic ones, resolved as the repo's own
+ * (relative paths, `@seki/<package>`). A non-literal `import(…)` in one of them would hide a file
+ * from the walk: `generator-sources.test.ts` keeps there being none.
+ */
+export const generatorSources = (): string[] => {
+  const all = new Set(
+    ["packages", "tools"].flatMap((top) =>
+      readdirSync(join(REPO, top), { recursive: true, encoding: "utf8" })
+        .map((f) => `${top}/${f}`)
+        .filter((f) => /\.tsx?$/.test(f) && !f.includes("node_modules")),
+    ),
+  );
+  const seen = new Set<string>([GENERATOR]);
+  const todo = [GENERATOR];
+  while (todo.length > 0) {
+    const f = todo.pop()!;
+    for (const spec of importsOf(readFileSync(join(REPO, f), "utf8"))) {
+      const to = resolveImport(f, spec, all);
+      if (to && !seen.has(to)) {
+        seen.add(to);
+        todo.push(to);
+      }
+    }
+  }
+  return [...seen].filter((f) => f.startsWith("packages/")).sort();
+};
 const DIR = join(REPO, "node_modules/.cache/seki-city");
 
 const filesOf = (path: string): string[] =>
@@ -49,7 +88,7 @@ let key: string | undefined;
 const inputKey = (): string => {
   if (key !== undefined) return key;
   const h = createHash("sha256");
-  for (const f of INPUTS.flatMap(filesOf).sort()) h.update(f).update("\0").update(readFileSync(join(REPO, f))).update("\0");
+  for (const f of [...INPUTS.flatMap(filesOf), ...generatorSources()].sort()) h.update(f).update("\0").update(readFileSync(join(REPO, f))).update("\0");
   return (key = h.digest("hex").slice(0, 32));
 };
 
