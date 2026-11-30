@@ -13,17 +13,17 @@ void main(void) {
 }
 `;
 
-/** The sky's cloud before the weather (ADR-0112): the dome as it was drawn, a rainy night's (the reference frame's 0.85). */
+/** The sky's cloud before the weather (ADR-0112): a rainy night's, the reference frame's (0.85). */
 export const SKY_CLOUD = 0.85;
 
 /**
- * The cloud banks' thresholds on the dome's noise for the weather's cloud (ADR-0112 §4): as drawn
- * before (0.48–0.78) at `SKY_CLOUD`, thinner under a clear sky, a lid in a storm. Pattern: coverage
+ * The cloud banks' thresholds on the dome's noise for the weather's cloud (ADR-0112 §4): 0.42–0.62
+ * at `SKY_CLOUD` (G-1050: the old 0.48–0.78 over the fbm's mean of 0.43 left the dome bare), thinner under a clear sky, a lid in a storm. Pattern: coverage
  * as a threshold on cloud noise, as procedural skies drive it from the weather.
  */
 export const cloudBanks = (cloud: number): readonly [number, number] => {
   const d = SKY_CLOUD - Math.max(0, Math.min(1, cloud));
-  return [0.48 + d * 0.4, 0.78 + d * 0.25];
+  return [0.42 + d * 0.35, 0.62 + d * 0.25];
 };
 
 /**
@@ -69,10 +69,11 @@ void main(void) {
   vec3 col = mix(horizon, zenith, smoothstep(0.0, 0.55, h));
   col += cityGlow * pow(1.0 - clamp(h, 0.0, 1.0), 6.0);
   // Cloud banks projected on a plane, lit from below by the city.
-  vec2 uv = d.xz / max(d.y, 0.08) * 0.35;
+  // G-1050: at 0.35 the whole sky over 25° fell in one or two cells of the noise, no banks there.
+  vec2 uv = d.xz / max(d.y, 0.08) * 1.4;
   float c = smoothstep(coverLo, coverHi, fbm(uv + vec2(3.1, 7.7)));
   float lit = pow(1.0 - clamp(h, 0.0, 1.0), 2.0);
-  col = mix(col, cloudLit * (0.45 + 0.55 * lit), c * smoothstep(0.04, 0.25, h) * 0.75);
+  col = mix(col, cloudLit * (0.7 + 0.3 * lit), c * smoothstep(0.04, 0.25, h) * 0.9);
   col += vec3(0.62, 0.68, 0.85) * flash * (0.3 + 0.7 * c);
   gl_FragColor = vec4(col, 1.0);
 }

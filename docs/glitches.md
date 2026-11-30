@@ -2455,7 +2455,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1050 Ławice chmur kopuły nieba niewidoczne w grze: niebo jednolite od horyzontu po zenit
 - Ważność: S3 · Zasięg: miasto: całe niebo, w dzień i w nocy
 - Opis: Zrzuty z Krakowskiego (30.11, scratchpad haze/sky2 i sky3: pochylenie −0,35 i −1,1, pogodnie i burza, 12:00 i 22:00) pokazują niebo jednolite w kolorze mgły dnia (#6f7e8c), bez ławic chmur, choć shader nieba miesza cloudLit #a3a9b4 z zenitem #5d6b7c tam, gdzie fbm przekracza próg. Kopuła (średnica 600, maxZ 320) jest tworzona; coś ją zasłania (pas skyline, mgła dalekiego miasta, kolejność rysowania) albo uv chmur przy zenicie zlewa się w jedną próbkę. Gałąź feat/adr0112-chmury (8f74388e, zachmurzenie według pogody: progi cloudBanks) czeka na wyjaśnienie, bo bez widocznych ławic nie zmienia obrazu.
-- Status: zgłoszone (30.11, orkiestrator przy ADR-0112)
+- Status: w naprawie (30.11, feat/adr0112-chmury); wcześniej: zgłoszone (30.11, orkiestrator przy ADR-0112)
 - Pakiet właściciela: packages/engine (renderer/atmosphere.ts, far-city, skyline)
 - Test przyjęcia: e2e/zrzut nieba: odchylenie jasności górnej części kadru różne dla pogodnego i burzy
 
