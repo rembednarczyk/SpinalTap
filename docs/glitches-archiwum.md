@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1043 Skan: furniture-in-car-lane i prop-blocks-entrance nie widzą brył tylko dla ciał (BODY_PARTS z G-1036)
+- Ważność: S4 · Zasięg: miasto
+- Opis: Obie kontrole filtrują furnitureRadius > 0, więc donice Krakowskiego 0,01–0,20 m od osi trasy dostaw (np. (351,8; -91,0)) i potykacze w wejściach nie trafiają do skanu. Tłum widzi je od #1193 (indeks bodyClearance w furniture-index.ts).
+- Status: naprawione (30.11, 1198 scalony); wcześniej: zgłoszone (30.11, weryfikator #1193)
+- Pakiet właściciela: tools/glitch-scan
+- Test przyjęcia: tools/glitch-scan/test/glitch-scan.test.ts: kontrole liczą solidPrisms
+- 30.11: prop-blocks-entrance nie jest ślepa (czyta KEEPS_OFF_ENTRANCES, potykacz 0,4 m, donica 0,6 m); ślepa była tylko furniture-in-car-lane. Poprawka liczy solidRadius (wszystkie bryły, solidPrisms); skan nie znalazł nowych miejsc (donice przy osi tras dostaw są poza tą kontrolą, bo cars pomija dostawy).
+
 ### G-1042 Pogoda: brak wymuszenia pogody w debugu (ADR-0112 pkt 5)
 - Ważność: S4 · Zasięg: debug, zrzuty i migawki
 - Opis: Weryfikator #1191 (30.11): pole WeatherDeps.forced (?weather=) nie jest podłączone w main.tsx; pogoda startu zależy od ziarna (seed 3 i 11 sucho, 7 mżawka, 42 deszcz), więc zrzuty seed 7 (glitch-shots, shots:compare) pokażą rzadszy deszcz niż przed #1191.
