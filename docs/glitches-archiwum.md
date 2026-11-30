@@ -2,6 +2,15 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1044 Zrzuty: glitch-shots i shots:compare bez ?weather=, pogoda startu z ziarna (seed 7 mżawka)
+- Ważność: S4 · Zasięg: debug
+- Opis: Po #1195 ?weather= działa, ale spec e2e/glitch-shots.spec.ts i pnpm shots:compare go nie podają. Pełnego deszczu sprzed ADR-0112 (rainShare 1) nie da się wymusić: burza daje 0,87. Do zrobienia z migawkami etapu 2b ADR-0112.
+- Status: naprawione (30.11, 1206 scalony); wcześniej: zgłoszone (30.11, weryfikator #1195)
+- Pakiet właściciela: e2e
+- Test przyjęcia: e2e/glitch-shots.spec.ts z ?weather=rain
+- 30.11: SHOT_WEATHER w e2e/glitch-shots.spec.ts (PR #1199); shots:compare dalej bez pogody, pełny deszcz (rainShare 1) dalej nieosiągalny.
+- 30.11: shots:compare przekazuje SHOT_WEATHER do speca i liczy go w kluczu pamięci zrzutów (fix/g1044-shots-pogoda). Pełny deszcz sprzed ADR-0112 (rainShare 1) świadomie pominięty: burza 0,87 wystarcza do zrzutów.
+
 ### G-1045 Mgła i smog pogody w wagonie metra
 - Ważność: S4 · Zasięg: lokalnie: przejazd metrem
 - Opis: Przejazd metrem włącza tylko setIndoor (gasi deszcz), nie światło wnętrza, więc mgła sceny zostaje: przy mgle 0,8 toon fog zasłania ok. 26% na 12 m w wagonie. Inne wnętrza (69 z INTERIORS) mają własne światło i mixRig zabiera mgłę.

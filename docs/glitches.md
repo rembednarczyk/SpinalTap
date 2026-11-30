@@ -2435,15 +2435,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (systems/combat-system.ts)
 - Test przyjęcia: contract-ambush.test.ts: strzał z ławki przy Panasa budzi gangera na stoku jak strzał z chodnika
 
-### G-1044 Zrzuty: glitch-shots i shots:compare bez ?weather=, pogoda startu z ziarna (seed 7 mżawka)
-- Ważność: S4 · Zasięg: debug
-- Opis: Po #1195 ?weather= działa, ale spec e2e/glitch-shots.spec.ts i pnpm shots:compare go nie podają. Pełnego deszczu sprzed ADR-0112 (rainShare 1) nie da się wymusić: burza daje 0,87. Do zrobienia z migawkami etapu 2b ADR-0112.
-- Status: zgłoszone (30.11, weryfikator #1195)
-- Pakiet właściciela: e2e
-- Test przyjęcia: e2e/glitch-shots.spec.ts z ?weather=rain
-- 30.11: SHOT_WEATHER w e2e/glitch-shots.spec.ts (PR #1199); shots:compare dalej bez pogody, pełny deszcz (rainShare 1) dalej nieosiągalny.
-- 30.11: shots:compare przekazuje SHOT_WEATHER do speca i liczy go w kluczu pamięci zrzutów (fix/g1044-shots-pogoda). Pełny deszcz sprzed ADR-0112 (rainShare 1) świadomie pominięty: burza 0,87 wystarcza do zrzutów.
-
 ### G-1046 Wczytanie zapisu z przejazdu metrem nie pokazuje wagonu
 - Ważność: S4 · Zasięg: lokalnie: wczytanie w trakcie przejazdu metrem
 - Opis: Sim trzyma domain.metro.ride i parkuje gracza, ale po wczytaniu clear() zdejmuje widok wagonu, a MetroDeparted nie przychodzi ponownie: renderer pokazuje ulicę aż do MetroArrived. Stan sprzed #1202.
