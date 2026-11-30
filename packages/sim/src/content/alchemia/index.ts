@@ -22,6 +22,7 @@ import { GALLERY_LIGHTS } from "./gallery-lights";
 import { EXIT_SIGNS } from "./exit-signs";
 import { unitPieces } from "./units";
 import { MALL_CUTS, mallInsidePieces, mallOutsidePieces, mallSolidProps } from "./mall";
+import { skylightPieces } from "./skylight";
 import { frontPieces } from "./front";
 import { frontDressPieces } from "./front-dress";
 import { frontGreenPieces } from "./front-green";
@@ -68,6 +69,7 @@ export { PARAPET_BEDS } from "./square";
 export * from "./mall-plan";
 export { EXIT_FLOORS, EXIT_SIGNS } from "./exit-signs";
 export { ATRIUM_COLUMN, MALL_HOLES, P1_DOORS, mallGlass, mallInsidePieces, mallOutsidePieces, mallSlabs, rectsMinus } from "./mall";
+export { SKYLIGHT, skylightPieces } from "./skylight";
 export { CORE_GOING, coreLanes, coreRisers, coreSpan, corePieces, coreStoreys } from "./mall-cores";
 export { escalatorFlight, escalatorPieces, escalatorTread } from "./escalators";
 export { slabOf as storeySlabOf } from "./storey";
@@ -148,6 +150,8 @@ const SQUARE = squarePieces();
 const LIFT_NE = liftPieces(ALCHEMIA_LIFT_NE);
 /** The gallery round the atrium (ADR-0093 O1): its body drawn from afar, its galleries' balustrades, escalators and cores near. */
 const MALL_OUT = mallOutsidePieces();
+/** The glass roof over the atrium (30.11, `skylight.ts`). */
+const SKYLIGHT_PIECES = skylightPieces();
 const MALL_IN = mallInsidePieces();
 /** The front's storeys (B1) with their glass, floors and steps as rooms since ADR-0093 O5 (`front-shell.ts`), drawn with the storeys. */
 const FRONT = [...frontPieces(), ...frontDressPieces(), ...frontGreenPieces(), ...entrancePieces(), ...frontShellPieces()];
@@ -195,6 +199,7 @@ export const ALCHEMIA_PIECES: readonly Piece[] = [
   ...FUMIKO_P0,
   ...LANDMARK,
   ...ROOF,
+  ...SKYLIGHT_PIECES,
   ...FRONT_SQUARE,
   ...DEPTAK,
   ...FRONT_ROOM_DRAWN,

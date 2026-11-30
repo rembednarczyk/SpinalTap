@@ -40,7 +40,7 @@ Frakcja: ulica (handel); druga: korporacja (inwestor, wejścia i atrium).
 ## Scenariusz
 
 ### Pierwszy kadr
-Najczęstsza droga to biegiem od wózka Hany na T1 (428; −6,4; 66) do Oyajiego na P3, gdy Hebi idą na jego sklep. Seki wchodzi wejściem od T1 na P0 i widzi atrium otwarte do nieba (x 411–425, z 40–50): na środku fontanna z hologramem koi, za nią przy południowej krawędzi schody ruchome nożycowo, trzy biegi jeden nad drugim. Dookoła witryny sklepów P0, każda w innym kolorze, nad nimi balustrady galerii P1–P3, a pod stropem P3 neon FOOD HALL nad galerią północną. Zielone znaki wyjścia nad drzwiami obu trzonów. Wzrok ma iść na stopę pierwszych schodów ruchomych przy wschodnim końcu atrium (x 424,4) i w górę, na neon FOOD HALL.
+Najczęstsza droga to biegiem od wózka Hany na T1 (428; −6,4; 66) do Oyajiego na P3, gdy Hebi idą na jego sklep. Seki wchodzi wejściem od T1 na P0 i widzi atrium pod szklanym dachem (x 411–425, z 40–50; od 30.11 świetlik latarniowy na dachu, `skylight.ts`): na środku fontanna z hologramem koi, za nią przy południowej krawędzi schody ruchome nożycowo, trzy biegi jeden nad drugim. Dookoła witryny sklepów P0, każda w innym kolorze, nad nimi balustrady galerii P1–P3, a pod stropem P3 neon FOOD HALL nad galerią północną. Zielone znaki wyjścia nad drzwiami obu trzonów. Wzrok ma iść na stopę pierwszych schodów ruchomych przy wschodnim końcu atrium (x 424,4) i w górę, na neon FOOD HALL.
 
 ### Postacie i miejsca
 - Hebi napadu `protect` (ADR-0093 O3, `alchemia/market.ts`, `contract-plans.ts`), 2–4 ludzi, pojawiają się na P2 przy drzwiach trzonów, gdy już się wspięli:
@@ -67,7 +67,7 @@ Poza zleceniem galeria to handel (sklepy P0–P2), spacer i droga do food hallu,
 - Pułapka: schody ruchome są widoczne z całego atrium, a dwa kierunki napadu wchodzą z dwóch końców P2.
 
 ### Pora i stan świata
-- Atrium jest otwarte do nieba, więc dzień i noc różnią się: za dnia światło z góry i deszcz do P0, w nocy witryny, pasy LED i lampy praktyczne (§13). W nocy na P0 okienko Fumiko i śpiący na ławkach.
+- Atrium jest pod szklanym świetlikiem (decyzja użytkownika z 30.11: „szklany dach nad Alchemią”; wizualizacja z 2009 r. miała galerię ze szklanym dachem, `docs/plany/alchemia.md` S3), więc dzień i noc dalej się różnią: za dnia światło z góry przez kratę szprosów, a deszcz nie pada już do P0; w nocy witryny, pasy LED i lampy praktyczne (§13), a przez szkło widać niebo i neony. W nocy na P0 okienko Fumiko i śpiący na ławkach.
 - Napady tylko od 8:00 do 22:00, gdy Oyaji ma otwarte. Po śmierci Oyajiego (`dead:oyaji`) Hana nie daje już ochrony.
 - Terytorium Hebi `alchemia-arcades` leży na zewnątrz, pod Arkadami na T2, a gang wchodzi do galerii tylko w napadzie.
 
