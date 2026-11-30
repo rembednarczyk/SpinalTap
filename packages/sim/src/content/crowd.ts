@@ -7,7 +7,7 @@ import { againstWall, inBuilding, nearestWall } from "./lublin/places";
 import { MAP_CHUNKS } from "./lublin/sites";
 import { w3 } from "./tessen-w3/site";
 import { ground } from "./lublin/terrain";
-import { furnitureClearance, furnitureNear } from "./furniture-index";
+import { bodyClearance, bodyNear } from "./furniture-index";
 import { SEAT_SPOTS } from "./crowd-seats";
 import { offKerbParks, onKerbPark } from "./crowd-kerb-parks";
 import { offBarriers } from "./crowd-barriers";
@@ -102,7 +102,7 @@ const WEAVE_CLEARANCE = 1.0;
 /** Pushes a point out of every furniture circle it is too close to. */
 const pushOut = (p: Pt): Pt => {
   let [x, z] = p;
-  for (const f of furnitureNear(x, z)) {
+  for (const f of bodyNear(x, z)) {
     const d = Math.hypot(x - f.x, z - f.z);
     const want = f.r + WEAVE_CLEARANCE;
     if (d >= want) continue;
@@ -127,7 +127,7 @@ const weave = (loop: readonly Pt[]): Pt[] => {
     const n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az)));
     for (let k = 0; k < n; k++) dense.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
   }
-  if (!dense.some((p) => furnitureClearance(p[0], p[1]) < WEAVE_CLEARANCE)) return [...loop];
+  if (!dense.some((p) => bodyClearance(p[0], p[1]) < WEAVE_CLEARANCE)) return [...loop];
   let pts = dense.map(pushOut);
   for (let pass = 0; pass < 2; pass++) {
     pts = pts.map((p, i) => {
@@ -140,7 +140,7 @@ const weave = (loop: readonly Pt[]): Pt[] => {
 };
 
 const nearBlock = (x: number, z: number): boolean =>
-  furnitureClearance(x, z) < BLOCK_CLEARANCE || BLOCKS.some((b) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ)) < BLOCK_CLEARANCE);
+  bodyClearance(x, z) < BLOCK_CLEARANCE || BLOCKS.some((b) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ)) < BLOCK_CLEARANCE);
 
 /** Shortest out-and-back walk worth a lane, metres. */
 const MIN_RUN = 25;
@@ -355,7 +355,8 @@ const SET_PIECE_LANES: readonly CrowdLane[] = [
   },
 ];
 
-export { furnitureClearance };
+/** What the crowd keeps clear of: every solid a body meets (G-1036). */
+export { bodyClearance as furnitureClearance };
 
 export const CROWD_LANES: readonly CrowdLane[] = [...streetLanes(), ...squareLanes(), ...SET_PIECE_LANES];
 

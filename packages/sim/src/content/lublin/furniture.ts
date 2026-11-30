@@ -246,9 +246,9 @@ export const furnitureRadius = (item: StreetPropItem): number => {
 };
 
 /** Distance from (x, z) to the footprint of a piece's solid (0 inside; Infinity without one). */
-export const distanceToPiece = (item: StreetPropItem, x: number, z: number): number => {
+export const distanceToPiece = (item: StreetPropItem, x: number, z: number, prisms: readonly PrismDef[] = furniturePrisms(item)): number => {
   let best = Infinity;
-  for (const p of furniturePrisms(item)) {
+  for (const p of prisms) {
     const pts = p.points;
     let inside = true;
     let edge = Infinity;
@@ -366,10 +366,29 @@ export const chainThrough = (a: GroundPoint, b: GroundPoint, piece: StreetPropIt
 /** Seen nowhere: the renderer draws the piece from the scenery's `street-props` view. */
 const NO_VIEW: ViewDescriptor = { kind: "street-props", items: [] };
 
+/**
+ * Solids of pieces that stop a body but keep no room on the map (G-1036, the audit of G-1028):
+ * a bus stop's post (the drawn one, `busStop`), an A-frame sign and a planter's concrete trough.
+ * Not in `PARTS`, so `furnitureRadius` (the room the map's pieces keep from the game and from each
+ * other, the import's rows too) is as before and nothing of the city moves; only `furnitureProps`,
+ * the simulation's solids, has them.
+ */
+const BODY_PARTS: Partial<Record<StreetPropKind, () => readonly Part[]>> = {
+  "bus-stop": () => [post(0.08, 2.9)],
+  "a-frame-sign": () => [box(0, 0, 0.28, 0.15, 0.9)],
+  planter: () => [box(0, 0, 0.6, 0.6, 0.6)],
+};
+
+/** The body-only solids of a piece (`BODY_PARTS`), relative to its foot; none for other kinds. */
+const bodyPrisms = (item: StreetPropItem): PrismDef[] => (BODY_PARTS[item.prop]?.() ?? []).map((p) => prismOf(item.yaw, p));
+
+/** Every solid a body meets at a piece: the map's (`furniturePrisms`) and the body-only ones (G-1036). */
+export const solidPrisms = (item: StreetPropItem): PrismDef[] => [...furniturePrisms(item), ...bodyPrisms(item)];
+
 /** The solid pieces of a chunk's furniture as scenery props of the game, in table order. */
 export const furnitureProps = (items: readonly StreetPropItem[]): StaticProp[] =>
   items.flatMap((item) => {
-    const prisms = furniturePrisms(item);
+    const prisms = solidPrisms(item);
     if (prisms.length === 0) return [];
     return [{ center: { x: item.x, y: item.y, z: item.z }, view: NO_VIEW, solid: true, prisms, scenery: true, seeThrough: true } satisfies StaticProp];
   });

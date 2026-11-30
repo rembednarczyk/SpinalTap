@@ -1,7 +1,7 @@
 import type { StreetPropItem } from "@seki/core";
 import type { CrowdSpot } from "./crowd-spot";
 import { ACTIVITY_SPOTS } from "./activity-spots";
-import { furnitureClearance } from "./furniture-index";
+import { bodyClearance } from "./furniture-index";
 import { inBuilding, nearestWall } from "./lublin/places";
 import { SEAT_KINDS, type SeatSpot, seatGroups } from "./lublin/seats";
 import { groundY } from "./lublin/terrain";
@@ -45,7 +45,7 @@ const spotFits = (s: SeatSpot, bounds: { minX: number; maxX: number; minZ: numbe
   s.z <= bounds.maxZ &&
   !inBuilding(s.x, s.z) &&
   nearestWall(s.x, s.z).d >= WALL_CLEARANCE &&
-  furnitureClearance(s.x, s.z) >= BODY_CLEARANCE &&
+  bodyClearance(s.x, s.z) >= BODY_CLEARANCE &&
   !ACTIVITY_SPOTS.some((a) => Math.hypot(a.at.x - s.x, a.at.z - s.z) < OTHERS_CLEARANCE) &&
   !named.some((p) => Math.hypot(p.x - s.x, p.z - s.z) < OTHERS_CLEARANCE);
 
