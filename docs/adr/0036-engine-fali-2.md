@@ -61,6 +61,7 @@ ADR-0032 dał engine pięć rzeczy z fali 2 (raport `docs/research/reports/Resea
 
 ## Propozycje kontraktu
 - `RenderPort.setMetroRide?(ride: { from: MetroStationId; to: MetroStationId; seconds: number } | null)`. App woła ją, jeśli istnieje, na `MetroDeparted` i `MetroArrived`.
+- `AudioPort.setMetroRide?(riding: boolean)` (G-1048, 30.11, #1249): `MetroController` woła `true` na `MetroDeparted`, `false` na `MetroArrived` i przy wczytaniu w trakcie jazdy. W wagonie ulica (deszcz, grzmot, ruch) gra na poziomie 0,1.
 - `AudioScenePort.setRadioStation?(id: RadioStationId | null)` i typ `RadioStationId = "drift" | "yoru" | "tessen"` w `core` (dziś w engine, eksportowany z `@seki/engine`). Stan stacji żyje w app (ADR-0032).
 - `EffectDescriptor` dostaje `dash { entityId, at, air }` i `reflect { defenderId, at, to }` (dziś `GameplayFxEvent`). Wtedy `bindEventPresenter` przekaże je przez `playEffect`, a `main.tsx` przestanie słuchać szyny, tak jak proponował ADR-0030.
 - `PaletteKey` dostaje `overalls-staff` (szaroniebieski kombinezon personelu, propozycja `#7d8794`) dla `tessen_overalls`, a `GarmentMeshId` dostaje `badge` (identyfikator na piersi). Engine doda kolor do `GARMENT_TINT` i kształt do `ADD_ONS`.

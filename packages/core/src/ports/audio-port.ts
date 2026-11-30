@@ -9,6 +9,12 @@ export interface AudioPort {
   stopAll(): void;
   /** The sky over the city now (ADR-0112): the street's rain plays as hard as it falls; a strike's thunder comes after its delay. */
   setWeather?(weather: Weather, strike?: LightningStrike): void;
+  /**
+   * The metro's ride (ADR-0036), from `MetroDeparted` (true) to `MetroArrived` or a load (false), as
+   * `RenderPort.setMetroRide`: the player is off the street, so the street's rain, thunder and
+   * traffic stay above (G-1048).
+   */
+  setMetroRide?(riding: boolean): void;
 }
 
 /** Musical situation. The adapter crossfades music layers between moods. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { INTERIORS, interiorAt } from "@seki/sim";
 import { SynthAudio } from "../src";
-import { INDOOR_STREET_LEVEL, streetLevelAt } from "../src/audio/soundscape-clock";
+import { INDOOR_STREET_LEVEL, METRO_STREET_LEVEL, streetLevelAt } from "../src/audio/soundscape-clock";
 import { W3_STREET_LEVEL } from "../src/audio/w3-sound-map";
 import { FakeAudioContext, ManualTimer } from "./fixtures/fake-audio-context";
 
@@ -47,6 +47,21 @@ describe("the street heard from a room (G-1048)", () => {
       checked++;
     }
     expect(checked).toBeGreaterThan(30);
+  });
+
+  it("lowers the street to a murmur in the metro's car and lifts it again on arrival, wherever her last pose was", () => {
+    const a = audio();
+    const street = { x: 300, y: 0, z: -81 };
+    a.setListener({ position: street, yaw: 0, speed: 0 });
+    expect(a.ambient.streetLevel).toBe(1);
+    a.setMetroRide(true);
+    expect(a.ambient.streetLevel).toBe(METRO_STREET_LEVEL);
+    // A pose during the ride (the picture's last one, the platform) keeps the car's level.
+    a.setListener({ position: street, yaw: 0, speed: 0 });
+    expect(a.ambient.streetLevel).toBe(METRO_STREET_LEVEL);
+    a.setMetroRide(false);
+    expect(a.ambient.streetLevel).toBe(1);
+    expect(METRO_STREET_LEVEL).toBeLessThan(INDOOR_STREET_LEVEL);
   });
 
   it("keeps W-3's own levels in its hall, basement and Tessen's office, a room of the list too", () => {

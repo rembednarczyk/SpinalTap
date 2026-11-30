@@ -26,7 +26,7 @@ const fakeFocus = () => {
   return { focus: { panel: () => calls.push("panel"), settle: () => calls.push("settle") }, calls };
 };
 
-const fakeAudio = (cues: AudioCue[]) => ({ play: (c: AudioCue) => cues.push(c), stopAll() {} });
+const fakeAudio = (cues: AudioCue[], rides: boolean[] = []) => ({ play: (c: AudioCue) => cues.push(c), stopAll() {}, setMetroRide: (r: boolean) => void rides.push(r) });
 
 const lines = createKnotLines(STORY_SOURCE, () => "en");
 const domain = () => createDomainState();
@@ -85,8 +85,9 @@ describe("MetroController without a session", () => {
     const { sim, commands } = fakeSim(opts.eddies, opts.flags);
     const cues: AudioCue[] = [];
     const { focus, calls } = fakeFocus();
-    const metro = new MetroController({ bus, sim, ui, audio: fakeAudio(cues), focus, canOpen: () => true, guarded: () => opts.guarded ?? false, rideLines: createKnotPool(lines, "metro_ride_", domain) });
-    return { bus, ui, metro, commands, cues, calls };
+    const rides: boolean[] = [];
+    const metro = new MetroController({ bus, sim, ui, audio: fakeAudio(cues, rides), focus, canOpen: () => true, guarded: () => opts.guarded ?? false, rideLines: createKnotPool(lines, "metro_ride_", domain) });
+    return { bus, ui, metro, commands, cues, calls, rides };
   };
 
   it("opens the line map at a kiosk, chooses a stop and buys the ticket with travel-metro, then frees the player", () => {
@@ -166,6 +167,20 @@ describe("MetroController without a session", () => {
     bus.emit("MetroArrived", { station: "doki" });
     expect(ui.getState().metroRide).toBeNull();
     expect(metro.riding).toBe(false);
+  });
+
+  // G-1048: down in the car the street's rain, thunder and traffic stay above.
+  it("tells the sound the ride begins and ends, and ends it on a load mid-ride", () => {
+    const { bus, metro, rides } = setup();
+    bus.emit("MetroDeparted", { from: "kanal", to: "doki", seconds: 4 });
+    bus.emit("MetroArrived", { station: "doki" });
+    expect(rides).toEqual([true, false]);
+    bus.emit("MetroDeparted", { from: "doki", to: "kanal", seconds: 4 });
+    metro.reset();
+    expect(rides).toEqual([true, false, true, false]);
+    // A load on the street, no ride: nothing to end.
+    metro.reset();
+    expect(rides).toEqual([true, false, true, false]);
   });
 
   it("forgets the ride on a load", () => {

@@ -130,12 +130,12 @@ describe("SynthAudio radio", () => {
     audio.setListener(pose(0, -300));
     audio.unlock();
     run(ctx, audio, 1);
-    expect(audio.radioAudible).toBeNull();
+    expect(audio.probe.radioAudible).toBeNull();
     expect(audio.scoreLevel).toBe(1);
     audio.setRadioStation("yoru");
     run(ctx, audio, 1);
     expect(audio.radioStation).toBe("yoru");
-    expect(audio.radioAudible).toBe("yoru");
+    expect(audio.probe.radioAudible).toBe("yoru");
     expect(audio.scoreLevel).toBe(0);
     audio.play("shot");
     run(ctx, audio, 0.2);
@@ -150,11 +150,11 @@ describe("SynthAudio radio", () => {
     audio.unlock();
     audio.setListener(pose(karaoke.position.x, karaoke.position.z - 2));
     run(ctx, audio, 1);
-    expect(audio.radioAudible).toBe("yoru");
+    expect(audio.probe.radioAudible).toBe("yoru");
     expect(audio.scoreLevel).toBeLessThan(1);
     audio.setListener(pose(0, -300));
     run(ctx, audio, 1);
-    expect(audio.radioAudible).toBeNull();
+    expect(audio.probe.radioAudible).toBeNull();
   });
 
   it("stays silent before the soundscape starts", () => {
@@ -163,6 +163,6 @@ describe("SynthAudio radio", () => {
     audio.unlock();
     audio.setRadioStation("drift");
     run(ctx, audio, 1);
-    expect(audio.radioAudible).toBeNull();
+    expect(audio.probe.radioAudible).toBeNull();
   });
 });

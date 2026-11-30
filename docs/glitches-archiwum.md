@@ -2,6 +2,15 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1048 Deszcz i grzmot grają pełną głośnością ulicy w metrze, w Alchemii i w pokojach
+- Ważność: S4 · Zasięg: miasto
+- Opis: setStreetLevel ścisza szynę ulicy (deszcz, ruch, a od #1212 grzmot) tylko pod dachem W-3. W wagonie metra, w Alchemii i w małych pokojach deszcz i grzmot grają jak na ulicy. Stan deszczu sprzed #1212; grzmot dziedziczy szynę.
+- Status: naprawione (30.11, 1249 scalony); wcześniej: zgłoszone (30.11, weryfikator #1212)
+- Pakiet właściciela: packages/engine (audio/soundscape-clock, ambience setStreetLevel)
+- Test przyjęcia: packages/engine/test: setStreetLevel dla wnętrz z ADR-0082 i metra (ADR-0036)
+- 30.11: poprawka w PR (fix/g1048-ulica-we-wnetrzach): poziom ulicy 0,35 we wnętrzach z INTERIORS (interiorAt pozy słuchacza, soundscape-clock.ts), W-3 bez zmian. Wagon metra zostaje: dźwięk nie dostaje przejazdu (AudioPort bez metra), osobno.
+- 30.11: #1216 scalony (wnętrza z INTERIORS 0,35, W-3 bez zmian). Zostaje wagon metra: dźwięk nie dostaje przejazdu; wpis otwarty tylko dla metra.
+
 ### G-1059 Pojazdy na skrzyżowaniu przy targu (al. Tysiąclecia) wjeżdżają w siebie na innych ziarnach
 - Ważność: S3 · Zasięg: skrzyżowanie przy targu, al. Tysiąclecia (820; 352), ruch w szczycie
 - Opis: Przegląd ziaren 30.11: test traffic.test.ts „takes turns at crossings by the market” (ziarno 3) przechodzi, ale na ziarnach 5, 6 i 7 dwa pojazdy przecinające sobie drogę zbliżają się na mniej niż suma pół szerokości: 1,66 m przy 1,90 (ziarno 5, krok 312, pojazdy 3002220 i 3002223), 1,73 przy 1,75 (ziarno 6, krok 300), 0,93 przy 1,885 (ziarno 7, krok 750, 3002466 i 3002476). Ziarna 3, 4 i 8 czyste; skrzyżowanie przy Rondzie Dmowskiego czyste na 5–7. Błąd ustępowania na skrzyżowaniu (ADR-0055), nie próg testu.
