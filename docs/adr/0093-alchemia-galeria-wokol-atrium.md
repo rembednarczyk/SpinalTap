@@ -24,7 +24,7 @@ Rekomendowane opcje wybiera agent. Wcześniej w tym samym dniu użytkownik zdecy
   - dwa trzony komunikacyjne (klatka i winda) w przeciwległych narożnikach, jako drogi ewakuacyjne;
   - food court na najwyższej kondygnacji jako kotwica, która ciągnie ruch w górę (przyjęta praktyka projektowania galerii).
 - Różnice:
-  - otwór atrium jest otwarty do nieba, jak na planszy: zielony dach z otworem, bez świetlika;
+  - otwór atrium jest otwarty do nieba, jak na planszy: zielony dach z otworem, bez świetlika (do 30.11; patrz „Zmiana 30.11”);
   - fasada jest szklana z widocznym wnętrzem;
   - gęstość i bieda według `docs/zasady-lokacji.md`, a nie sterylna galeria.
 
@@ -35,7 +35,7 @@ Rekomendowane opcje wybiera agent. Wcześniej w tym samym dniu użytkownik zdecy
    - **P2, 2,3:** sklepy i pasaże;
    - **P3, 6,5:** food hall: stoiska wokół atrium i stoliki;
    - **dach, 10,7:** zielony dach na poziomie dachu L3 frontu, z otworem nad atrium, pergolami z lampionami, ławkami, ścieżkami i drzewami z gry.
-2. **Atrium:** x 411–425, z 40–50, otwarte od posadzki P0 do nieba. Na środku posadzki P0 stoi punkt orientacyjny (fontanna z hologramem albo kiosk). Wokół atrium na P1–P3 biegnie galeria szeroka na 3 m z bryłową balustradą szklaną 1,1 m.
+2. **Atrium:** x 411–425, z 40–50, otwarte od posadzki P0 do nieba (od 30.11 pod świetlikiem). Na środku posadzki P0 stoi punkt orientacyjny (fontanna z hologramem albo kiosk). Wokół atrium na P1–P3 biegnie galeria szeroka na 3 m z bryłową balustradą szklaną 1,1 m.
 3. **Trzony:**
    - **SW:** dzisiejsze schody hali i winda, przedłużone do dachu. Winda obsługuje −9,2, −6,4, −2,2, 2,3, 6,5 i 10,7, a schody biegną zakosami w trzonie.
    - **NE:** x 428–436, z 52–58, nowa klatka zakosami i druga winda, od P0 do dachu.
@@ -278,6 +278,12 @@ Rekomendowane opcje wybiera agent. Wcześniej w tym samym dniu użytkownik zdecy
   - czas klatki na telefonie odniesienia z siatką wnętrza ok. 136 tys. trójkątów niezmierzony;
   - dalej niż 75 m od frontu (np. z Rynku) wnętrza frontu nie są rysowane: przez ramy szkła widać oświetlone stropy (panele, pasy i sufity w siatce kondygnacji), bez mebli i ludzi;
   - jasność frontu z placu (`plac-front`) o ok. 3% i ciepłe piksele o ok. 1,4 punktu poniżej main (szczegóły wyżej), do decyzji.
+
+## Zmiana 30.11: świetlik nad atrium (gałąź `feat/alchemia-swietlik`)
+- **Decyzja użytkownika (30.11):** „dodaj szklany dach nad Alchemią”. Zmienia „Różnice” (otwór bez świetlika) i punkt 2 decyzji (atrium otwarte do nieba): atrium x 411–425, z 40–50 jest otwarte od posadzki P0 do dachu 10,7 i nakryte świetlikiem (`skylight.ts`, y 10,7–12,5, w balustradzie atrium). Zielony dach O4 bez zmian, otwór w nim zostaje, przeszklony.
+- **Wzorzec:** płaski świetlik latarniowy na stalowym ruszcie nad atrium galerii handlowej (przeszklona ścianka na obwodzie otworu, przeszklony wierzch na szprosach, belka kalenicowa). Plan inwestora 2026 i plansza go nie mają; szklany dach z wersji 2009 (S3) dotyczył innej galerii, po drugiej stronie Lubartowskiej. Różnica: płaski wierzch zamiast spadku, bo części Alchemii są pudełkami wyrównanymi do osi; dwuspad wymagałby rysunku pochyłych tafli (dług).
+- **Bryły i rysunek:** części niekolizyjne (gracz nie dochodzi do szkła: balustrada 1,1 m, `thin-top`), szkło rysowane ramą jak szkło galerii; deszcz zatrzymuje się pod świetlikiem (`hallRoofOver`). Szkło nie zatrzymuje strzałów.
+- **Topografia:** T-329 (dopisek 30.11), obrys i wysokość bez zmian (wierzch 12,5 < 13,5), z ulic w promieniu ok. 190 m niewidoczny.
 
 ## Konsekwencje
 - Graf, punkty tłumu, zadania i dialogi związane z halą zmieniają się w O1 i O3. Testy tras i zadań idą za nimi.

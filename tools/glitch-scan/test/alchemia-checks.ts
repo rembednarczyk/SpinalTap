@@ -3,6 +3,7 @@ import {
   ALCHEMIA_LIFT_NE,
   ALCHEMIA_PIECES,
   ALCHEMIA_ROOF_PIECES,
+  skylightPieces,
   ARKADY,
   P1_PIECES,
   P2_CUTTING_PIECES,
@@ -226,6 +227,8 @@ const galleryPieces = (): AlchemiaPiece[] => [
   ...liftPieces(ALCHEMIA_LIFT_NE),
   ...GALLERY_SHOPS.flatMap((b) => [...b.pieces, ...b.solids]),
   ...ALCHEMIA_ROOF_PIECES,
+  // The glass roof over the atrium (30.11): within the plot and under the gallery's top too.
+  ...skylightPieces(),
 ];
 
 /** The gallery's plot: the body's outline and its slabs' overhang on the west, north and east (the front stands against its south face). */

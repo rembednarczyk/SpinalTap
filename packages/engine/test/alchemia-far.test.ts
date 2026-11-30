@@ -41,7 +41,7 @@ describe("Alchemia's food hall from afar (ADR-0074 stage 1)", () => {
     for (let x = cut.minX + 0.05; x < cut.maxX; x += 1) {
       for (let z = cut.minZ + 0.05; z < cut.maxZ; z += 1) {
         const y = hitDown(s, x, z);
-        // Over the gallery's atrium, open to the sky, the hall's floor.
+        // Over the gallery's atrium, open to its skylight (30.11), the hall's floor.
         const atrium = x > ATRIUM.x0 && x < ATRIUM.x1 && z > ATRIUM.z0 && z < ATRIUM.z1;
         if (y === null || y < (atrium ? FOODHALL.floor - 0.1 : FOODHALL.roof - 0.1)) misses.push(`${x.toFixed(1)},${z.toFixed(1)}: ${y}`);
       }

@@ -33,14 +33,14 @@ Frakcja: ulica (handel); druga: korporacja (inwestor, wejścia i atrium).
 - §12 dług: 5 z 38 wymiarów na siatce (plan z planszy). Sklepy i lokale frontu są od 22.11 osobnymi wnętrzami (`alchemia-shop-*`, karty obok); ta karta to pasaże, atrium, trzony i pomieszczenia frontu bez lokali.
 - §13 częściowo: tryb wnętrza i lampy praktyczne (PR #909); od 22.11 oprawy pod stropem pasów P1 i P2 (panele co 4 m, `gallery-lights.ts`), lampy atrium na krawędziach z pasami LED, test `lamp-fixtures.test.ts` (żadna lampa dalej niż 3 m od oprawy); kontrast funkcjonalny: nad drzwiami obu trzonów na każdym piętrze zielony znak wyjścia (`exit-signs.ts`, ISO 7010 E001) i zielona plama światła przed drzwiami (`alchemia-lamp-exit-*`, test `functional-contrast.test.ts`). Dług: drzwi windy bez znaku; witryny zamkniętych lokali bez źródła są ciemne, dobrze. Dług: drzwi do klatek i wind w trzonach bez zielonego światła nawigacji. 60-30-10 na zrzucie z 22.11 (noc, ujęcie z `tools/shots/room-spots.json`): przed zmianą baza 83,6%, światło 11,1%, akcenty 5,3%, poza pasmem: baza 83,6% > 75%; światło 11,1% < 18%; po mocniejszych oprawach pasów P1 i P2 (1,6 zamiast 1,05, zasięg 13 m): baza 80%, światło 14,7%, akcenty 5,3%, poza pasmem: baza 80% > 75%; światło 14,7% < 18%. Dług: siedem miejsc lamp idzie do pasów i sklepów obok oka, a sklepy przed nim stoją ciemne za szybą; wybór lamp z kierunkiem patrzenia (odcinanie lamp poza bryłą widzenia) osobno.
 - §14 częściowo: na pasażach 240 z 280 rzeczy drobiazgu w skupiskach (14% luzem); towar liczą karty sklepów. Dług: pasaże bez śladów obecności poza ławkami i kawiarnią frontu.
-- §15 dług: posadzka pasaży matowa wszędzie; połysk tylko na szkle. Połysk posadzki przy wejściach, wilgoć pod atrium (deszcz pada do P0).
+- §15 dług: posadzka pasaży matowa wszędzie; połysk tylko na szkle. Połysk posadzki przy wejściach; pod atrium od 30.11 sucho (świetlik), wilgoć tylko z przecieku albo mycia (§15).
 - §16 częściowo: pasaże czyste jak u korporacji, zaplecza mają być brudne jak ulica.
 - §17 do sprawdzenia: szum schodów ruchomych i muzyka sklepów ze źródła.
 
 ## Scenariusz
 
 ### Pierwszy kadr
-Najczęstsza droga to biegiem od wózka Hany na T1 (428; −6,4; 66) do Oyajiego na P3, gdy Hebi idą na jego sklep. Seki wchodzi wejściem od T1 na P0 i widzi atrium otwarte do nieba (x 411–425, z 40–50): na środku fontanna z hologramem koi, za nią przy południowej krawędzi schody ruchome nożycowo, trzy biegi jeden nad drugim. Dookoła witryny sklepów P0, każda w innym kolorze, nad nimi balustrady galerii P1–P3, a pod stropem P3 neon FOOD HALL nad galerią północną. Zielone znaki wyjścia nad drzwiami obu trzonów. Wzrok ma iść na stopę pierwszych schodów ruchomych przy wschodnim końcu atrium (x 424,4) i w górę, na neon FOOD HALL.
+Najczęstsza droga to biegiem od wózka Hany na T1 (428; −6,4; 66) do Oyajiego na P3, gdy Hebi idą na jego sklep. Seki wchodzi wejściem od T1 na P0 i widzi atrium pod szklanym dachem (x 411–425, z 40–50; od 30.11 świetlik latarniowy na dachu, `skylight.ts`): na środku fontanna z hologramem koi, za nią przy południowej krawędzi schody ruchome nożycowo, trzy biegi jeden nad drugim. Dookoła witryny sklepów P0, każda w innym kolorze, nad nimi balustrady galerii P1–P3, a pod stropem P3 neon FOOD HALL nad galerią północną. Zielone znaki wyjścia nad drzwiami obu trzonów. Wzrok ma iść na stopę pierwszych schodów ruchomych przy wschodnim końcu atrium (x 424,4) i w górę, na neon FOOD HALL.
 
 ### Postacie i miejsca
 - Hebi napadu `protect` (ADR-0093 O3, `alchemia/market.ts`, `contract-plans.ts`), 2–4 ludzi, pojawiają się na P2 przy drzwiach trzonów, gdy już się wspięli:
@@ -62,12 +62,12 @@ Poza zleceniem galeria to handel (sklepy P0–P2), spacer i droga do food hallu,
 
 ### Drogi
 - Cicha: galeria nie ma tu drogi cichej, napad to obrona. Ukrycie daje ogród na dachu nad otworem atrium (hak) i balustrady.
-- Głośna: P2 przy drzwiach trzonów i stopa schodów P2→P3 to wąskie gardła. Osłony: bryłowe balustrady atrium 1,1 m, filary, lady sklepów, kosze i automaty.
+- Głośna: P2 przy drzwiach trzonów i stopa schodów P2→P3 to wąskie gardła. Osłony: bryłowe balustrady atrium 1,1 m, filary, lady sklepów, kosze i automaty. Szkło świetlika jest tylko rysowane: strzał z ogrodu na dachu w dół przechodzi przez nie bez śladu (dług, §7).
 - Ucieczka i skróty: trzony SW i NE z windami i klatkami (zielone znaki wyjścia nad drzwiami na każdym piętrze), schody ruchome w obie strony, wyjścia na T1, T0 (Bajkowskiego) i do parkingu P−1.
 - Pułapka: schody ruchome są widoczne z całego atrium, a dwa kierunki napadu wchodzą z dwóch końców P2.
 
 ### Pora i stan świata
-- Atrium jest otwarte do nieba, więc dzień i noc różnią się: za dnia światło z góry i deszcz do P0, w nocy witryny, pasy LED i lampy praktyczne (§13). W nocy na P0 okienko Fumiko i śpiący na ławkach.
+- Atrium jest pod szklanym świetlikiem (decyzja użytkownika z 30.11: „dodaj szklany dach nad Alchemią”; w planie inwestora 2026 świetlika nie ma, a szklany dach z wersji 2009 (S3) dotyczył galerii po drugiej stronie Lubartowskiej, w kwartale Bramowa–Szambelańska–Olejna), więc dzień i noc dalej się różnią: za dnia światło z góry przez kratę szprosów, a deszcz nie pada już do P0; w nocy witryny, pasy LED i lampy praktyczne (§13), a przez szkło widać niebo i neony. W nocy na P0 okienko Fumiko i śpiący na ławkach.
 - Napady tylko od 8:00 do 22:00, gdy Oyaji ma otwarte. Po śmierci Oyajiego (`dead:oyaji`) Hana nie daje już ochrony.
 - Terytorium Hebi `alchemia-arcades` leży na zewnątrz, pod Arkadami na T2, a gang wchodzi do galerii tylko w napadzie.
 

@@ -1,5 +1,5 @@
 import type { Vec3 } from "@seki/core";
-import { ALCHEMIA_CENTRE, ALCHEMIA_LIFT, ARKADY_CENTRE, ATRIUM, FOODHALL, FOODHALL_INNER, FRONT_ROOMS, LIFT_HOLE, MALL_LEVELS, P2_CORRIDOR, STAIR_HOUSE } from "@seki/sim";
+import { ALCHEMIA_CENTRE, ALCHEMIA_LIFT, ARKADY_CENTRE, ATRIUM, FOODHALL, FOODHALL_INNER, FRONT_ROOMS, LIFT_HOLE, MALL_LEVELS, P2_CORRIDOR, SKYLIGHT, STAIR_HOUSE } from "@seki/sim";
 import { type Mesh, MeshClass, type Scene, VertexBuffer } from "../../babylon";
 import type { ToonMaterials } from "../../npr/toon-material";
 import type { GeometrySink } from "../city-kit-data";
@@ -46,14 +46,15 @@ const inRect = (r: Rect, x: number, z: number): boolean => x >= r.minX && x <= r
 
 /**
  * Whether a roof is over (x, y, z) at the food hall (ADR-0074 stage 1), where no rain falls: in the
- * hall and the gallery over it (ADR-0093 O1) under its roof but in the atrium open to the sky, in the
- * lift's kiosk on the roof; not on the roof or on T1.
+ * hall and the gallery over it (ADR-0093 O1) under its roof, in the atrium under its glass roof (30.11,
+ * `SKYLIGHT`), in the lift's kiosk on the roof; not on the roof or on T1.
  */
 export const hallRoofOver = (x: number, y: number, z: number): boolean => {
   if (inRect(STAIR_HOUSE, x, z) && y < FOODHALL.roof + STAIR_HOUSE.height) return true;
   if (inRect(LIFT_HOLE, x, z) && y < ALCHEMIA_LIFT.head) return true;
   const atrium = x > ATRIUM.x0 && x < ATRIUM.x1 && z > ATRIUM.z0 && z < ATRIUM.z1;
-  if (inRect(FOODHALL, x, z) && !atrium && y < MALL_LEVELS.roof) return true;
+  if (atrium) return y < SKYLIGHT.y1;
+  if (inRect(FOODHALL, x, z) && y < MALL_LEVELS.roof) return true;
   // The front's storeys' rooms (ADR-0093 O5): under their slabs, not on the terraces over them.
   return FRONT_ROOMS.some((r) => inRect(r, x, z) && y > r.bottom - 0.5 && y < r.top);
 };

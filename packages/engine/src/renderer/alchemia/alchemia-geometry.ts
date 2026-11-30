@@ -174,7 +174,7 @@ const frontFrame = (sink: GeometrySink, data: CityKitData): void => {
 };
 
 /**
- * The ceiling's light strips round the atrium on P0 (open to the sky since ADR-0093 O1, its fountain
+ * The ceiling's light strips round the atrium on P0 (open since ADR-0093 O1, under its skylight since 30.11, its fountain
  * in it since O3), under the gallery's P1 over the walkways: warm (ADR-0074 §6).
  */
 const ceilingLights = (sink: GeometrySink, data: CityKitData): void => {

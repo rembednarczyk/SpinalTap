@@ -152,7 +152,7 @@ describe("Alchemia's food hall in the engine (ADR-0074 stage 1)", () => {
     }
   });
 
-  it("stops the rain in the hall and the gallery over it, its stair house and the lift's kiosk, not in the atrium, on the roof or on T1", () => {
+  it("stops the rain in the hall and the gallery over it, its stair house, the lift's kiosk and the atrium under its skylight, not on the roof or on T1", () => {
     // Under the gallery's floors (ADR-0093 O1): by the counters, at the foot of the stairs, under the ceiling.
     for (const [x, z] of [[418, 38.5], [430, 55], [402, 40], [411, 34]] as const) expect(builtRoofOver(x, ALCHEMIA_T1 + 1.5, z), `${x},${z}`).toBe(true);
     expect(builtRoofOver(430, FOODHALL.ceiling - 0.1, 45)).toBe(true);
@@ -160,8 +160,9 @@ describe("Alchemia's food hall in the engine (ADR-0074 stage 1)", () => {
     expect(builtRoofOver(404, ALCHEMIA_T0 + 1.5, 33.5)).toBe(true);
     expect(builtRoofOver(413.5, ALCHEMIA_T0 + 1.5, 33.5)).toBe(true);
     expect(builtRoofOver(430, ALCHEMIA_T0 + 1, 45)).toBe(true);
-    // Rain into the atrium down to the hall's floor, on the gallery's roof and on T1 before the front, as on the car park over P-1; P-1 stays dry.
-    expect(builtRoofOver(418, ALCHEMIA_T1 + 1.5, 45)).toBe(false);
+    // The atrium dry under its skylight since 30.11 (before, the rain fell down to the hall's floor); rain on
+    // the gallery's roof and on T1 before the front, as on the car park over P-1; P-1 stays dry.
+    expect(builtRoofOver(418, ALCHEMIA_T1 + 1.5, 45)).toBe(true);
     expect(builtRoofOver(420, MALL_LEVELS.roof + 1, 52)).toBe(false);
     expect(builtRoofOver(420, ALCHEMIA_T1 + 1.5, 65)).toBe(false);
     // On the car park in the passage under L2 (in L1's west wing at x 402 since ADR-0093 O5, a room: dry there now).
