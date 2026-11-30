@@ -169,8 +169,8 @@ describe("the difficulty's pressure on a gunner (ADR-0089 stage 5)", () => {
 
 describe("a novice in the lower half of its band (ADR-0089 stage 5)", () => {
   /** A Hebi ganger on Krakowskie (band 1-8) graded for the player at `level`, 20 s in its band: its shots, sidesteps and novice. */
-  const graded = (level: number) => {
-    const sim = streetSim({ seed: 5 });
+  const graded = (level: number, seed = 5) => {
+    const sim = streetSim({ seed });
     sim.step();
     for (const o of [...sim.world.with("ai")]) sim.world.remove(o);
     const g = duel(sim, "hebi_ganger", 11);
@@ -188,13 +188,25 @@ describe("a novice in the lower half of its band (ADR-0089 stage 5)", () => {
     return { level: g.enemy?.level, novice: novice(g), shots: shots.filter((s) => s.shooterId === g.id).length, strides };
   };
 
-  it("a Hebi ganger at the bottom of Krakowskie's band holds its ground and pauses longer; at its top it steps aside", () => {
-    const low = graded(1);
-    const high = graded(8);
-    expect([low.level, low.novice, high.level, high.novice]).toEqual([1, true, 8, false]);
-    expect(low.strides).toBe(0);
-    expect(high.strides).toBeGreaterThan(3);
-    expect(low.shots).toBeLessThan(high.shots);
+  // Seeds 5-7, a test each (the file's tests run in order), the shots summed over them in the last:
+  // on seed 5 alone the novice fired 14 against 16, on seed 6 as many (30.11, the review of single seeds).
+  const SEEDS = [5, 6, 7] as const;
+  const pairs: { low: ReturnType<typeof graded>; high: ReturnType<typeof graded> }[] = [];
+  for (const seed of SEEDS) {
+    it(`a Hebi ganger at the bottom of Krakowskie's band holds its ground; at its top it steps aside (seed ${seed})`, () => {
+      const low = graded(1, seed);
+      const high = graded(8, seed);
+      pairs.push({ low, high });
+      expect([low.level, low.novice, high.level, high.novice]).toEqual([1, true, 8, false]);
+      expect(low.strides).toBe(0);
+      expect(high.strides).toBeGreaterThan(3);
+    });
+  }
+
+  it("the novice at the bottom of the band pauses longer: fewer shots over the seeds than at its top", () => {
+    expect(pairs).toHaveLength(SEEDS.length);
+    const sum = (k: "low" | "high") => pairs.reduce((n, p) => n + p[k].shots, 0);
+    expect(sum("low")).toBeLessThan(sum("high"));
   });
 
   it("Tessen and the elites have the whole set whatever their level", () => {
