@@ -2311,13 +2311,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (street-props.ts) albo packages/engine; kontrola tools/glitch-scan/test/prop-sunk.ts
 - Test przyjęcia: prop-sunk liczy zagłębienie względem wysokości rysowanej nawierzchni (groundY + lift); stojak (15; 119,3) stoi na chodniku ±0,02 m
 
-### G-1024 Alarm gangu budzi strażników po odległości poziomej, przez piętra i ściany
-- Ważność: S3 · Zasięg: wszystkie miejsca zleceń z ekipą na kilku poziomach (np. skrytka Hebi: schron i przekop P-2)
-- Opis: Znalezisko weryfikatora #1171 (29.11): alertNearbyGangers budzi gangerów w promieniu liczonym w poziomie, bez względu na piętro i ściany, więc zasadzka w przekopie P-2 (3 m nad schronem) budzi się od strzałów w schronie. Psuje regułę 4 ADR-0110 (droga cicha) i ominięcie zasadzki (reguła 3).
-- Status: w PR (29.11, gałąź fix/g1024-alarm-przez-pietra); wcześniej: zgłoszone (29.11, weryfikator #1171)
-- Pakiet właściciela: packages/sim (systems/ai, alarm gangu)
-- Test przyjęcia: strzał w schronie skrytki Hebi nie budzi zasadzki w przekopie P-2; strzał w tym samym pomieszczeniu budzi jak dziś
-
 ### G-1025 Długi skaner (ponad ok. 16 s): auta poza wzrokiem co kilka sekund przeskakują RESYNC do przodu
 - Ważność: S4 · Zasięg: ruch uliczny przy skanerze trzymanym ponad ok. 16 s
 - Opis: Sonda weryfikatora #1173 (29.11): 40 s skanera, ziarna 3, 77, 101, 2024: 31–35 przeskoków RESYNC (przed G-1018 14–20, bez skanera 0), 3–5 z nich zaczyna się albo kończy w stożku widoku z czystą linią wzroku dalej niż 156 m (watched sprawdza tylko pozycję startu i zasięg radius × SEEN_SHARE). W oknie 20–24 s mediana drogi 1,21–1,67. Propozycja: w spowolnieniu po BEHIND_MAX wstrzymać RESYNC albo nie liczyć opóźnienia narosłego ponad limit.
@@ -2433,6 +2426,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, kurator, karta CK)
 - Pakiet właściciela: tools/osm-import (plan rekwizytów)
 - Test przyjęcia: kontrola skanu art-sight-no-prop: baza ok. 13 (17 bez neonu, liny i 2 murali z decyzją), po poprawce 0 poza listą wyłączeń
+
+### G-1041 Strzał z niskiej bryły (ławka, donica, skrzynia) nie liczy się jako z gruntu
+- Ważność: S4 · Zasięg: lokalnie: T1 Alchemii, Zaułek Panasa i podobne miejsca z niskimi bryłami na stoku
+- Opis: Weryfikator #1182 (30.11): od G-1024 strzelec na bryle 0,32–0,73 m nad terenem nie stoi na gruncie (próg podłoga–teren FLOOR_IS_TERRAIN 0,3 w combat-system.ts), więc ganger 1,5 m niżej na stoku słyszy tylko po linii wzroku; kilka par na 3024 (arcades, lookout, panasa).
+- Status: zgłoszone (30.11, weryfikator #1182)
+- Pakiet właściciela: packages/sim (systems/combat-system.ts)
+- Test przyjęcia: contract-ambush.test.ts: strzał z ławki przy Panasa budzi gangera na stoku jak strzał z chodnika
+
+### G-1042 Pogoda: brak wymuszenia pogody w debugu (ADR-0112 pkt 5)
+- Ważność: S4 · Zasięg: debug, zrzuty i migawki
+- Opis: Weryfikator #1191 (30.11): pole WeatherDeps.forced (?weather=) nie jest podłączone w main.tsx; pogoda startu zależy od ziarna (seed 3 i 11 sucho, 7 mżawka, 42 deszcz), więc zrzuty seed 7 (glitch-shots, shots:compare) pokażą rzadszy deszcz niż przed #1191.
+- Status: zgłoszone (30.11, weryfikator #1191)
+- Pakiet właściciela: packages/app (main.tsx, controllers/weather.ts)
+- Test przyjęcia: weather-session.test.ts: ?weather=rain wymusza deszcz; zrzuty z wymuszoną pogodą
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
