@@ -8,6 +8,7 @@ import { loadInputs } from "../src/load.ts";
 import { type BuildingOut } from "../src/model.ts";
 import { filterOsm, parseOsmXml } from "../src/osm.ts";
 import { worldToGeo } from "../src/project.ts";
+import { generatedCity } from "./city.ts";
 
 /**
  * Landmarks mapped with `building:part` (Simple 3D Buildings, G-049): their towers, helmets and
@@ -143,9 +144,9 @@ describe("roof shapes of the landmarks' parts (ADR-0064, G-056)", () => {
 
 describe("a part on no outline (G-061)", () => {
   it("builds the Bona pavilion, mapped only as building:part, as a building of its own", () => {
-    const inputs = loadInputs();
-    const specs = ALL_CHUNKS.filter((c) => inRect({ x: 708.4, z: 166.8 }, c.rect));
-    const all = generate(inputs.osm, inputs.src, specs).chunks.flatMap((c) => c.buildings);
+    // From the whole city of the cache (`city.ts`, made once before the tests), not its chunk made
+    // again here: the pavilion is the same in both (30.11), and the chunk took 16 s on a slow runner.
+    const all = generatedCity().chunks.flatMap((c) => c.buildings);
     const bona = all.find((b) => b.id === "w1236054202");
     expect(bona).toBeDefined();
     expect(bona!.soffit).toBeUndefined();
