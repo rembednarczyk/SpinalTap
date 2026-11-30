@@ -2,7 +2,7 @@ import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
-import { SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
+import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
 
 /** Number of point lights the toon shader evaluates per fragment. */
 export const MAX_POINT_LIGHTS = 8;
@@ -356,7 +356,7 @@ void main(void) {
   float soak = code > 5.5 ? 0.45 : 1.0;
   // Wet is only darker, no colour of its own; the district's tint is in the standing water alone.
   // A drying street (ADR-0112) eases back to the dry paint and its own gloss.
-  albedo *= mix(1.0, ${WET_DARKEN.toFixed(2)}, soak * wetness) * (1.0 - 0.45 * joint);
+  albedo *= mix(mix(1.0, ${DRY_SHADE.toFixed(2)}, soak), mix(1.0, ${WET_DARKEN.toFixed(2)}, soak), wetness) * (1.0 - 0.45 * joint);
   albedo = mix(albedo, albedo * 0.2 * wetTint, standing);
   g = mix(g, mix(max(max(g * 0.5, 0.75 * soak), 1.4 * joint), 1.8, standing), wetness);
   shine = mix(shine, mix(mix(7.0, 22.0, joint), 22.0, standing), wetness);

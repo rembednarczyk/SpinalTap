@@ -24,6 +24,11 @@ export const STREET_FIELD_GLSL = `vec2(${WATER_FAR.toFixed(1)}, 0.6)`;
 
 /** Darkening of wet paving: 36% darker (ADR-0084: 30-40%). */
 export const WET_DARKEN = 0.64;
+/**
+ * The dry street's shade (ADR-0112): the paving was tuned wet, so dry at full albedo it burnt to white
+ * at noon (Krakowskie, 30.11: 240-253 of 255). Dry paving is about a third lighter than wet, not more.
+ */
+export const DRY_SHADE = 0.82;
 
 /** Width of a lane (m) and the wheel tracks in it from its side nearer the kerb. */
 const LANE = 3.5;
