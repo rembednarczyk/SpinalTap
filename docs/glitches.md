@@ -2458,6 +2458,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (30.11, orkiestrator przy ADR-0112)
 - Pakiet właściciela: packages/engine (renderer/atmosphere.ts, far-city, skyline)
 - Test przyjęcia: e2e/zrzut nieba: odchylenie jasności górnej części kadru różne dla pogodnego i burzy
+- 30.11, łowca: przyczyna w shaderze, nie zasłonięcie. Zenit na zrzucie = DAY_ZENITH, kopuła się rysuje. SKY_FRAGMENT: uv = d.xz / max(d.y, 0.08) * 0.35 mieści półkulę nad 25° w 1–2 komórkach najniższej oktawy fbm (średnia ok. 0,43 < progu 0,48), a za dnia cloudLit*(0.45+0.55*lit) ma prawie kolor nieba (różnica < 15/255). Render shadera: chmury zmieniają < 10/255 i 0% pikseli nad 40°. Poprawka: skala uv ok. 1,4, smoothstep(0.42, 0.62), jasność 0.7+0.3*lit, waga 0,9 (37–52% pikseli zmienionych o ≥ 8/255 na 10–60°); zmienia migawkę NPR. Gałąź feat/adr0112-chmury dopasować do nowych progów. Pliki łowcy: scratchpad haze/g1050-*.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
