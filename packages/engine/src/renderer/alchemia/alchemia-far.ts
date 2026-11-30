@@ -1,4 +1,4 @@
-import { ALCHEMIA_PIECES, ARKADY_CENTRE, ARKADY_FRAME, ARKADY_PIECES, type AlchemiaPiece, type AlchemiaPieceKind, FOODHALL, FOODHALL_INNER, arkadyPoint } from "@seki/sim";
+import { ALCHEMIA_PIECES, ARKADY_CENTRE, ARKADY_FRAME, ARKADY_PIECES, type AlchemiaPiece, type AlchemiaPieceKind, FOODHALL, FOODHALL_INNER, SKYLIGHT, arkadyPoint } from "@seki/sim";
 import type { Box2 } from "../mapcity/polygon";
 import { DRESS_FLAG, type MeshSink, type Rgba, hexColor } from "../mesh-sink";
 
@@ -29,6 +29,8 @@ const COLORS: Partial<Readonly<Record<AlchemiaPieceKind, Rgba>>> = {
 const WARM: Rgba = hexColor("#c99662", DRESS_FLAG.lit);
 const GREEN: Rgba = hexColor("#1f4a3a");
 const FLOOR: Rgba = hexColor("#5a6170");
+/** The skylight's glass from afar (G-1049): dark, glossy as glass. */
+const SKY_GLASS: Rgba = hexColor("#1d3346", DRESS_FLAG.glass);
 
 /** Is a piece's outline its box's rectangle (its box lies inside what the detailed mesh draws)? */
 const boxLike = (p: AlchemiaPiece): boolean =>
@@ -74,6 +76,13 @@ export const bakeAlchemiaStandIn = (sink: MeshSink, pieces: readonly AlchemiaPie
   }
   const I = FOODHALL_INNER;
   sink.box({ x: (I.minX + I.maxX) / 2, y: FOODHALL.floor - 0.05, z: (I.minZ + I.maxZ) / 2 }, I.maxX - I.minX, 0.04, I.maxZ - I.minZ, FLOOR);
+  // The atrium's glass roof (30.11, G-1049): not solid, so not in the pieces above. One pane facing up at
+  // its top, under the detailed frame: from afar and above the glass, from below its back is culled and
+  // the sky shows through (the stand-in is drawn near too).
+  const S = SKYLIGHT;
+  const y = S.y1 - INSET;
+  const [x0, x1, z0, z1] = [S.x0 + INSET, S.x1 - INSET, S.z0 + INSET, S.z1 - INSET];
+  sink.quad([{ x: x0, y, z: z0 }, { x: x1, y, z: z0 }, { x: x1, y, z: z1 }, { x: x0, y, z: z1 }], { x: 0, y: 1, z: 0 }, SKY_GLASS);
 };
 
 /** True when the hall's middle stands in a block of the street furniture. */
