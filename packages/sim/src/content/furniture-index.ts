@@ -1,10 +1,13 @@
 import type { StreetPropItem } from "@seki/core";
-import { distanceToPiece, furnitureRadius } from "./lublin/furniture";
+import type { PrismDef } from "../world/prism";
+import { distanceToPiece, furnitureRadius, solidPrisms } from "./lublin/furniture";
 import { WORLD_STREET_PROPS } from "./street-props";
 
 /**
  * The game's solid street furniture (ADR-0050) bucketed by 16 m, for the content tables that
- * keep clear of it (the crowd's routes and places). Each piece with its footprint circle.
+ * keep clear of it (the crowd's routes and places). Each piece with its footprint circle. Two
+ * indexes: the map's pieces (`furnitureRadius`, the room the layout keeps: parked cars, barriers,
+ * the scan) and every solid a body meets, the body-only ones of G-1036 too, for the crowd.
  */
 
 export interface FurniturePiece {
@@ -13,21 +16,44 @@ export interface FurniturePiece {
   /** Radius of the circle round the footprint. */
   readonly r: number;
   readonly item: StreetPropItem;
+  /** Its solids' footprints (the body index's take the body-only ones in). */
+  readonly prisms?: readonly PrismDef[];
 }
 
 const CELL = 16;
-const cells = new Map<string, FurniturePiece[]>();
+type Cells = Map<string, FurniturePiece[]>;
+const add = (cells: Cells, piece: FurniturePiece): void => {
+  const key = `${Math.floor(piece.x / CELL)}:${Math.floor(piece.z / CELL)}`;
+  const list = cells.get(key);
+  if (list) list.push(piece);
+  else cells.set(key, [piece]);
+};
+const cells: Cells = new Map();
+const bodyCells: Cells = new Map();
 for (const items of Object.values(WORLD_STREET_PROPS)) {
   for (const item of items) {
     const r = furnitureRadius(item);
-    if (r <= 0) continue;
-    const key = `${Math.floor(item.x / CELL)}:${Math.floor(item.z / CELL)}`;
-    const list = cells.get(key);
-    const piece = { x: item.x, z: item.z, r, item };
-    if (list) list.push(piece);
-    else cells.set(key, [piece]);
+    if (r > 0) add(cells, { x: item.x, z: item.z, r, item });
+    const prisms = solidPrisms(item);
+    let br = 0;
+    for (const p of prisms) for (const q of p.points) br = Math.max(br, Math.hypot(q.x, q.z));
+    if (br > 0) add(bodyCells, { x: item.x, z: item.z, r: br, item, prisms });
   }
 }
+
+const near = (index: Cells, x: number, z: number): FurniturePiece[] => {
+  const out: FurniturePiece[] = [];
+  const cx = Math.floor(x / CELL);
+  const cz = Math.floor(z / CELL);
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) out.push(...(index.get(`${cx + dx}:${cz + dz}`) ?? []));
+  return out;
+};
+
+const clearance = (pieces: readonly FurniturePiece[], x: number, z: number): number => {
+  let best = Infinity;
+  for (const f of pieces) if (Math.hypot(f.x - x, f.z - z) - f.r < best) best = Math.min(best, distanceToPiece(f.item, x, z, f.prisms));
+  return best;
+};
 
 /**
  * The pieces in the cells round (x, z): every piece within 16 m, and some further. Not core's
@@ -35,17 +61,13 @@ for (const items of Object.values(WORLD_STREET_PROPS)) {
  * further pieces it takes in (a big footprint 17 m off) count in the clearance, so a box query
  * would change the tables.
  */
-export const furnitureNear = (x: number, z: number): FurniturePiece[] => {
-  const out: FurniturePiece[] = [];
-  const cx = Math.floor(x / CELL);
-  const cz = Math.floor(z / CELL);
-  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) out.push(...(cells.get(`${cx + dx}:${cz + dz}`) ?? []));
-  return out;
-};
+export const furnitureNear = (x: number, z: number): FurniturePiece[] => near(cells, x, z);
 
-/** Distance from (x, z) to the nearest solid footprint of the furniture (0 inside; Infinity with none within 16 m). */
-export const furnitureClearance = (x: number, z: number): number => {
-  let best = Infinity;
-  for (const f of furnitureNear(x, z)) if (Math.hypot(f.x - x, f.z - z) - f.r < best) best = Math.min(best, distanceToPiece(f.item, x, z));
-  return best;
-};
+/** Distance from (x, z) to the nearest solid footprint of the map's furniture (0 inside; Infinity with none within 16 m). */
+export const furnitureClearance = (x: number, z: number): number => clearance(furnitureNear(x, z), x, z);
+
+/** Every solid a body meets round (x, z), the body-only ones too (G-1036): what the crowd walks round. */
+export const bodyNear = (x: number, z: number): FurniturePiece[] => near(bodyCells, x, z);
+
+/** Distance from (x, z) to the nearest solid a body meets (0 inside; Infinity with none within 16 m). */
+export const bodyClearance = (x: number, z: number): number => clearance(bodyNear(x, z), x, z);

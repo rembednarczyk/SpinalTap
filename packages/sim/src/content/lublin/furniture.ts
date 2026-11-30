@@ -246,9 +246,9 @@ export const furnitureRadius = (item: StreetPropItem): number => {
 };
 
 /** Distance from (x, z) to the footprint of a piece's solid (0 inside; Infinity without one). */
-export const distanceToPiece = (item: StreetPropItem, x: number, z: number): number => {
+export const distanceToPiece = (item: StreetPropItem, x: number, z: number, prisms: readonly PrismDef[] = furniturePrisms(item)): number => {
   let best = Infinity;
-  for (const p of furniturePrisms(item)) {
+  for (const p of prisms) {
     const pts = p.points;
     let inside = true;
     let edge = Infinity;
@@ -382,10 +382,13 @@ const BODY_PARTS: Partial<Record<StreetPropKind, () => readonly Part[]>> = {
 /** The body-only solids of a piece (`BODY_PARTS`), relative to its foot; none for other kinds. */
 const bodyPrisms = (item: StreetPropItem): PrismDef[] => (BODY_PARTS[item.prop]?.() ?? []).map((p) => prismOf(item.yaw, p));
 
+/** Every solid a body meets at a piece: the map's (`furniturePrisms`) and the body-only ones (G-1036). */
+export const solidPrisms = (item: StreetPropItem): PrismDef[] => [...furniturePrisms(item), ...bodyPrisms(item)];
+
 /** The solid pieces of a chunk's furniture as scenery props of the game, in table order. */
 export const furnitureProps = (items: readonly StreetPropItem[]): StaticProp[] =>
   items.flatMap((item) => {
-    const prisms = [...furniturePrisms(item), ...bodyPrisms(item)];
+    const prisms = solidPrisms(item);
     if (prisms.length === 0) return [];
     return [{ center: { x: item.x, y: item.y, z: item.z }, view: NO_VIEW, solid: true, prisms, scenery: true, seeThrough: true } satisfies StaticProp];
   });
