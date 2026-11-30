@@ -84,12 +84,15 @@ describe("chasing the player through a metro entrance (G-368)", () => {
   // Since ADR-0089 stage 2 a gunner closer than its band backs off a step while it shoots, so
   // the test asks that it went no nearer the player, not that it stood still; its sidestep
   // (stage 3), which takes it off the opening's axis, is held off.
+  // 8 s, not 3: when its first shot comes is the draw of its pause after the alert, the same at every
+  // entrance for a seed (seeds 3-14 on 30.11: 0-2.4 s, 5.5 s on seed 12, 6.5 s on seed 10), not
+  // the opening's sight; the test asks that it shoots from where it stands, not how soon.
   it("a gunner half a metre out of the opening shoots the player in the hall from where it stands", () => {
     for (const e of [ALCHEMIA_B, entrance("shinsekai", "A")]) {
       for (const seed of [3, 5, 11]) {
         const track = { moved: 0, closer: 0 };
         const label = `${e.station} ${e.label} seed ${seed}`;
-        expect(chase(outside(e), e.hallSpot, e.chunk, 3, "hebi_ganger", seed, track, true), label).not.toBeNull();
+        expect(chase(outside(e), e.hallSpot, e.chunk, 8, "hebi_ganger", seed, track, true), label).not.toBeNull();
         expect(track.closer, label).toBeLessThan(0.2);
       }
     }
