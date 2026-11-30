@@ -2452,6 +2452,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 30.11: poprawka w PR (fix/g1048-ulica-we-wnetrzach): poziom ulicy 0,35 we wnętrzach z INTERIORS (interiorAt pozy słuchacza, soundscape-clock.ts), W-3 bez zmian. Wagon metra zostaje: dźwięk nie dostaje przejazdu (AudioPort bez metra), osobno.
 - 30.11: #1216 scalony (wnętrza z INTERIORS 0,35, W-3 bez zmian). Zostaje wagon metra: dźwięk nie dostaje przejazdu; wpis otwarty tylko dla metra.
 
+### G-1050 Ławice chmur kopuły nieba niewidoczne w grze: niebo jednolite od horyzontu po zenit
+- Ważność: S3 · Zasięg: miasto: całe niebo, w dzień i w nocy
+- Opis: Zrzuty z Krakowskiego (30.11, scratchpad haze/sky2 i sky3: pochylenie −0,35 i −1,1, pogodnie i burza, 12:00 i 22:00) pokazują niebo jednolite w kolorze mgły dnia (#6f7e8c), bez ławic chmur, choć shader nieba miesza cloudLit #a3a9b4 z zenitem #5d6b7c tam, gdzie fbm przekracza próg. Kopuła (średnica 600, maxZ 320) jest tworzona; coś ją zasłania (pas skyline, mgła dalekiego miasta, kolejność rysowania) albo uv chmur przy zenicie zlewa się w jedną próbkę. Gałąź feat/adr0112-chmury (8f74388e, zachmurzenie według pogody: progi cloudBanks) czeka na wyjaśnienie, bo bez widocznych ławic nie zmienia obrazu.
+- Status: zgłoszone (30.11, orkiestrator przy ADR-0112)
+- Pakiet właściciela: packages/engine (renderer/atmosphere.ts, far-city, skyline)
+- Test przyjęcia: e2e/zrzut nieba: odchylenie jasności górnej części kadru różne dla pogodnego i burzy
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
