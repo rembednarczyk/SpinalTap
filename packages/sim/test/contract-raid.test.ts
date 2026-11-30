@@ -84,23 +84,37 @@ const inContact = (sim: Simulation, g: Entity): boolean => {
 /** Does she see the ganger's chest from her eye? */
 const seenByHer = (sim: Simulation, g: Entity): boolean => clearSight(sim.world, eyeOf(sim.player()!), chestOf(g));
 
+/** A walk along `legs` and then a stand: the leg she is on and the steps since it began. */
+interface Walk {
+  readonly legs: readonly { x: number; z: number }[];
+  leg: number;
+  steps: number;
+}
+const walkOf = (legs: readonly { x: number; z: number }[]): Walk => ({ legs, leg: 0, steps: 0 });
+
 /**
- * Runs the rest of `legs`, then stands, until the first contact; the seconds it took, Infinity past
- * `seconds` (the walk past the lull is not run: some 17 s, `contract-plans.ts`, at four gangers' cost a step).
+ * Runs the rest of the walk's legs, then stands, until the first contact; the seconds since the walk
+ * began, Infinity past `seconds` of it (the walk past the lull is not run: some 17 s,
+ * `contract-plans.ts`, at four gangers' cost a step). Called again, it goes on from where it stopped.
  */
-const untilContact = (sim: Simulation, c: Contract, legs: readonly { x: number; z: number }[], seconds: number): number => {
-  let leg = 0;
-  for (let i = 1; i <= seconds * SIM_HZ; i++) {
-    while (leg < legs.length && flat(sim.player()!.position, legs[leg]!) < 0.3) leg++;
-    if (leg < legs.length) runTowards(sim, legs[leg]!);
+const untilContact = (sim: Simulation, c: Contract, walk: Walk, seconds: number): number => {
+  while (walk.steps < seconds * SIM_HZ) {
+    walk.steps++;
+    while (walk.leg < walk.legs.length && flat(sim.player()!.position, walk.legs[walk.leg]!) < 0.3) walk.leg++;
+    if (walk.leg < walk.legs.length) runTowards(sim, walk.legs[walk.leg]!);
     else sim.step();
-    if (waveOf(sim, c).some((g) => inContact(sim, g))) return i / SIM_HZ;
+    if (waveOf(sim, c).some((g) => inContact(sim, g))) return walk.steps / SIM_HZ;
   }
   return Infinity;
 };
 
 describe("the raid on Oyaji waits for her (ADR-0110 §2)", () => {
-  it.each(["raid_north", "raid_east"] as const)(`%s: she runs from Hana's cart to Oyaji; the wave turns up once she is by him, out of her sight, ${LULL} s and more from its first contact`, (site) => {
+  // Each raid in three tests one after the other (vitest runs a file's tests in order) on the same
+  // game: the run up to Oyaji, the lull with no contact, the contact: as one test each took 13-16 s
+  // on the fast runners and 18-23 s on the slow ones (AMD EPYC 7763, 30.11), over the 20 s limit,
+  // three quarters of it the wait. The same steps and the same checks.
+  const runs = new Map<"raid_north" | "raid_east", { sim: Simulation; c: Contract; walk: Walk }>();
+  it.each(["raid_north", "raid_east"] as const)("%s: she runs from Hana's cart to Oyaji; the wave turns up once she is by him, out of her sight", (site) => {
     const { sim, c } = protection(SEED[site]);
     expect(c.siteId).toBe(site);
     let leg = 0;
@@ -116,8 +130,25 @@ describe("the raid on Oyaji waits for her (ADR-0110 §2)", () => {
     expect(Math.abs(p.y - OYAJI.y)).toBeLessThan(1.5);
     expect(steps).toBeLessThan(LIMIT * SIM_HZ);
     for (const g of wave) expect(seenByHer(sim, g), g.key).toBe(false);
-    // On to Oyaji's counter and waiting there: the first contact is the lull's length away, and it does come.
-    const contact = untilContact(sim, c, WAY_TO_OYAJI.slice(leg), ARRIVES);
+    runs.set(site, { sim, c, walk: walkOf(WAY_TO_OYAJI.slice(leg)) });
+  });
+
+  /** The game of `site` its earlier test left by Oyaji. */
+  const runOf = (site: "raid_north" | "raid_east") => {
+    const run = runs.get(site);
+    if (!run) throw new Error(`no run of ${site} to Oyaji before this test`);
+    return run;
+  };
+
+  it.each(["raid_north", "raid_east"] as const)(`%s: by Oyaji, no contact for ${LULL} s after the wave turned up`, (site) => {
+    const { sim, c, walk } = runOf(site);
+    // On to Oyaji's counter and waiting there: the first contact is the lull's length away.
+    expect(untilContact(sim, c, walk, LULL)).toBe(Infinity);
+  });
+
+  it.each(["raid_north", "raid_east"] as const)("%s: by Oyaji, the first contact does come", (site) => {
+    const { sim, c, walk } = runOf(site);
+    const contact = untilContact(sim, c, walk, ARRIVES);
     expect(contact).toBeGreaterThan(LULL);
     expect(contact, "the wave never reached him or her").toBeLessThan(ARRIVES);
   });
@@ -130,7 +161,7 @@ describe("the raid on Oyaji waits for her (ADR-0110 §2)", () => {
     }
     expect(waveOf(sim, c)).toHaveLength(c.targets);
     // Up the last of the escalator to the landing at its head, and waiting there, where the wave comes up.
-    expect(untilContact(sim, c, [{ x: 416.6, z: LANE_A }, LANDING], LULL)).toBe(Infinity);
+    expect(untilContact(sim, c, walkOf([{ x: 416.6, z: LANE_A }, LANDING]), LULL)).toBe(Infinity);
   });
 
   it("she dawdles at Hana's cart: the wave comes after the limit, not before, out of her sight", () => {
