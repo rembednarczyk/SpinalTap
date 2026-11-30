@@ -2442,6 +2442,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: e2e
 - Test przyjęcia: e2e/glitch-shots.spec.ts z ?weather=rain
 - 30.11: SHOT_WEATHER w e2e/glitch-shots.spec.ts (PR #1199); shots:compare dalej bez pogody, pełny deszcz (rainShare 1) dalej nieosiągalny.
+- 30.11: shots:compare przekazuje SHOT_WEATHER do speca i liczy go w kluczu pamięci zrzutów (fix/g1044-shots-pogoda). Pełny deszcz sprzed ADR-0112 (rainShare 1) świadomie pominięty: burza 0,87 wystarcza do zrzutów.
 
 ### G-1046 Wczytanie zapisu z przejazdu metrem nie pokazuje wagonu
 - Ważność: S4 · Zasięg: lokalnie: wczytanie w trakcie przejazdu metrem
