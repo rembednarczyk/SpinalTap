@@ -53,4 +53,25 @@ describe("lightning in the running game (ADR-0112)", () => {
     storm.weather.frame();
     expect(storm.render.strikes.length).toBeLessThanOrEqual(2);
   });
+
+  it("still hands on a sky that moved in the frame of a strike", () => {
+    let sky: Weather = typicalWeather("storm");
+    const clock = { seconds: 20 * 3600 };
+    const sim = { seed: 9, clock } as unknown as Simulation;
+    const render = new FakeRender();
+    const weather = new WeatherController({ sim: () => sim, render, audio: { play() {}, stopAll() {} }, forced: () => sky });
+    weather.frame();
+    // Step to the frame of the next strike, then move the sky in it.
+    const next = strikesBetween(9, clock.seconds, clock.seconds + 20 * STRIKE_SLOT, stormIntensity(sky))[0]!;
+    while (clock.seconds + 1 < next.at) {
+      clock.seconds += 1;
+      weather.frame();
+    }
+    sky = { ...sky, rain: sky.rain - 0.05 };
+    clock.seconds += 1;
+    weather.frame();
+    expect(render.strikes).toHaveLength(1);
+    expect(render.weathers.at(-1)!.rain).toBeCloseTo(sky.rain, 6);
+  });
 });
+

@@ -47,7 +47,6 @@ export class WeatherController {
     for (const strike of strikes) {
       this.deps.render.setWeather?.(w, strike);
       this.deps.audio.setWeather?.(w, strike);
-      this.last = w;
     }
     if (this.last && !moved(this.last, w)) return;
     this.last = w;
