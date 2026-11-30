@@ -2450,6 +2450,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (audio/soundscape-clock, ambience setStreetLevel)
 - Test przyjęcia: packages/engine/test: setStreetLevel dla wnętrz z ADR-0082 i metra (ADR-0036)
 
+### G-1049 Świetlik Alchemii znika z daleka: bryła zastępcza pokazuje otwarty otwór atrium
+- Ważność: S4 · Zasięg: lokalnie: dach Alchemii widziany z ponad 135 m (wieże, wyższe piętra)
+- Opis: Bryła zastępcza Alchemii z daleka (alchemia-far) powstaje tylko z części kolizyjnych, a świetlik #1214 jest niekolizyjny, więc ponad 135 m widać otwór atrium w zielonym dachu jak przed zmianą. Z ulic niewidoczne (kurator: linia nad balustradą sięga wierzchu dopiero z ok. 190 m), widać z wież i wyższych pięter.
+- Status: zgłoszone (30.11, weryfikator #1214)
+- Pakiet właściciela: packages/engine (renderer/alchemia/alchemia-far.ts)
+- Test przyjęcia: packages/engine/test/alchemia-far.test.ts: bryła zastępcza ma płytę albo ramę nad atrium
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
