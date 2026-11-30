@@ -1,6 +1,7 @@
 import { type ActivityId, type EntityId, type GameClock, LruMap, type RandomPort, SECONDS_PER_DAY, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from "@seki/core";
 import { ACTIVITY_SPOTS, SPOT_ACTIVITIES, spotWeightsAt } from "../content/activity-spots";
 import { castViewOf } from "../content/cast";
+import { stageStop } from "../content/ck-stage";
 import { deriveRandom } from "../rng/derive-random";
 import type { ActivitySpot } from "./activity-types";
 import type { Entity } from "./components";
@@ -79,6 +80,9 @@ const memo = new LruMap<string, RoutineStop[]>(64);
 
 /** The stop of passer-by `index` of `chunk` at the clock's time. Memoised; a miss gives what a hit would. */
 export const passerbyStop = (seed: number, chunk: string, index: number, count: number, clock: GameClock): RoutineStop | null => {
+  // The square before Centrum Kultury plays its stage's programme while an act is on (ADR-0111).
+  const stage = stageStop(seed, chunk, index, clock);
+  if (stage) return stage;
   const slot = slotOf(clock);
   const key = `${seed}:${chunk}:${count}:${slot}`;
   let plan = memo.get(key);
