@@ -173,6 +173,11 @@ jobs:
   # vitest.config.ts, LPT over tools/test-time/data/file-times.json, the median of the last green
   # runs of main, refreshed by `pnpm test-time:refresh`); no times file, Vitest's own split. The
   # heaviest shard of five runs of main: 33-42 min of file time by the hash, 28-33 by the times.
+  # Four since 30.11: on the older runners (AMD EPYC 7763) every file ran 1.35 times as long as on
+  # the newer ones of the morning (EPYC 9V74/9V45, Xeon 6975P; median over the files, UI and engine
+  # tests alike), and from 13:00 every full run of main had one to three shards cancelled at 20 min
+  # (#1234's three on 7763s: 386, 311 and 232 of some 387 files each done); a shard of three took
+  # 12-16 min on the fast runners, about 19-22 on the slow. Four take about 10-12 and 14-16.
   unit:
     # No matrix value in the name, as with the e2e shards.
     name: Unit tests
@@ -183,7 +188,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
