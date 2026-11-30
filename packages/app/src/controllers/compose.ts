@@ -1,4 +1,4 @@
-import { type DomainEvents, type EventBus, type SaveSnapshot, formatClock } from "@seki/core";
+import { type DomainEvents, type EventBus, type SaveSnapshot, formatClock, typicalWeather } from "@seki/core";
 import type { NarrativeRuntime } from "@seki/narrative";
 import { SIM_HZ } from "@seki/sim";
 import type { RadioStationId, Screen } from "@seki/ui";
@@ -227,6 +227,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const facts = () => ({ fighting: hud.inCombat, airborne: airborne() });
   const canOpenWait = () => free() && !character.isOpen && !hack.breachOpen && !phone.isOpen;
   const wait: WaitController = new WaitController({ sim, ui, audio, focus, screen: s.screen, setScreen: s.setScreen, canOpen: canOpenWait, facts, syncHud: () => hud.frame() });
-  const weather = new WeatherController({ sim, render, audio });
+  const held = deps.weather ? typicalWeather(deps.weather) : null;
+  const weather = new WeatherController({ sim, render, audio, forced: () => held });
   return { focus, hints, dialogue, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, weather, ...travel };
 };

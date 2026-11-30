@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WEATHER_IDS, type WeatherId, hourOf, weatherAt } from "../src";
+import { WEATHER_IDS, type WeatherId, hourOf, typicalWeather, weatherAt, weatherIdOf } from "../src";
 
 /**
  * The weather of Lublin 2077 (ADR-0112): the climate the user chose on 29.11 ("Lublin's", rain of
@@ -105,5 +105,28 @@ describe("the weather of Lublin (ADR-0112)", () => {
     expect(weatherAt(5, at)).toEqual(weatherAt(5, at));
     expect(run(5).slice(0, 500)).toEqual(run(5).slice(0, 500));
     expect(runs[0]!.slice(0, 2000)).not.toEqual(runs[1]!.slice(0, 2000));
+  });
+
+  it("holds a typical sky of each state for the debug page, one the run's own curves give (G-1042)", () => {
+    const seen = new Map<WeatherId, { lo: number[]; hi: number[] }>();
+    for (const seed of SEEDS) for (let s = 0; s < DAYS * 86_400; s += STEP) {
+      const w = weatherAt(seed, { seconds: s });
+      const v = [w.cloud, w.rain, w.fog, w.smog, w.wetness];
+      const e = seen.get(w.id) ?? { lo: [...v], hi: [...v] };
+      v.forEach((x, i) => ((e.lo[i] = Math.min(e.lo[i]!, x)), (e.hi[i] = Math.max(e.hi[i]!, x))));
+      seen.set(w.id, e);
+    }
+    for (const id of WEATHER_IDS) {
+      const t = typicalWeather(id);
+      const e = seen.get(id)!;
+      expect(t.id).toBe(id);
+      [t.cloud, t.rain, t.fog, t.smog, t.wetness].forEach((x, i) => {
+        expect(x, `${id} channel ${i}`).toBeGreaterThanOrEqual(e.lo[i]!);
+        expect(x, `${id} channel ${i}`).toBeLessThanOrEqual(e.hi[i]!);
+      });
+      expect(weatherIdOf(id)).toBe(id);
+    }
+    expect(weatherIdOf("snow")).toBeNull();
+    expect(weatherIdOf(null)).toBeNull();
   });
 });

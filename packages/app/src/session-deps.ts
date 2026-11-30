@@ -1,4 +1,4 @@
-import type { AudioPort, PersistencePort, RenderPort } from "@seki/core";
+import type { AudioPort, PersistencePort, RenderPort, WeatherId } from "@seki/core";
 import type { StorySources } from "@seki/narrative";
 import type { CrowdDensity, TrafficDensity } from "@seki/sim";
 import type { UiStore } from "@seki/ui";
@@ -39,6 +39,8 @@ export interface GameSessionDeps {
   readonly crowd?: CrowdDensity;
   /** The street's traffic (ADR-0050); the crowd's density without. */
   readonly traffic?: TrafficDensity;
+  /** A sky held whatever the clock says (`?weather=` on the debug page, ADR-0112 §5); the run's own without. */
+  readonly weather?: WeatherId;
   /**
    * Hand the map's scenery (Lublin's terrain, surfaces and buildings, ADR-0045) to the render
    * port. Default on; headless tests that count the port's spawns may leave it out.

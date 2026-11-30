@@ -1,5 +1,5 @@
 import "./fonts";
-import { degToRad } from "@seki/core";
+import { degToRad, weatherIdOf } from "@seki/core";
 import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, captureFrame } from "@seki/engine";
 import { audioSampleManifest } from "./audio-manifest";
 import { loadModelManifest } from "./model-manifest";
@@ -74,6 +74,7 @@ const quality = qualityParam === "low" || qualityParam === "medium" || qualityPa
 const renderQuality = quality;
 const crowdParam = params.get("crowd");
 const trafficParam = params.get("traffic");
+const weatherParam = weatherIdOf(params.get("weather"));
 const stage = new Stage(canvas, { reference, quality: renderQuality });
 // Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
 // the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
@@ -146,6 +147,8 @@ const session = new GameSession({
   crowd: crowdParam === "off" || crowdParam === "low" || crowdParam === "medium" || crowdParam === "high" ? crowdParam : quality,
   // The traffic follows the crowd (ADR-0050); ?traffic=off|low|medium|high overrides it.
   ...(trafficParam === "off" || trafficParam === "low" || trafficParam === "medium" || trafficParam === "high" ? { traffic: trafficParam } : {}),
+  // The sky follows the run's seed and clock (ADR-0112); ?weather=clear|overcast|drizzle|rain|storm|fog|smog holds one.
+  ...(weatherParam ? { weather: weatherParam } : {}),
   hints: { seen: loadHintsSeen(storage), save: (seen) => saveHintsSeen(storage, seen) },
   settings: {
     applied: { ...settings, quality },
