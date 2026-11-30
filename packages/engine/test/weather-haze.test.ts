@@ -22,14 +22,15 @@ describe("the weather's haze in the light rig (ADR-0112)", () => {
     expect(rigWithHaze(NIGHT_RIG, CLEAR_AIR, 0)).toBe(NIGHT_RIG);
   });
 
-  it("hides a street at 60 m in a full fog and at 100 m in a thick smog, a few metres stay clear", () => {
+  it("hides a street at 40 m in the typical fog and three quarters at 60 m in the typical smog, a few metres stay clear", () => {
     expect(hidden(DAY_RIG, 100)).toBeLessThan(0.45);
-    const fog = rigWithHaze(DAY_RIG, { fog: 1, smog: 0 }, 1);
-    expect(hidden(fog, 60)).toBeGreaterThan(0.85);
-    expect(hidden(fog, 10)).toBeLessThan(0.1);
-    const smog = rigWithHaze(DAY_RIG, { fog: 0, smog: 1 }, 1);
-    expect(hidden(smog, 100)).toBeGreaterThan(0.7);
-    expect(hidden(smog, 100)).toBeLessThan(hidden(fog, 100));
+    const fog = rigWithHaze(DAY_RIG, { fog: 0.8, smog: 0 }, 1);
+    expect(hidden(fog, 40)).toBeGreaterThan(0.85);
+    expect(hidden(rigWithHaze(DAY_RIG, { fog: 1, smog: 0 }, 1), 5)).toBeLessThan(0.1);
+    const smog = rigWithHaze(DAY_RIG, { fog: 0, smog: 0.75 }, 1);
+    expect(hidden(smog, 60)).toBeGreaterThan(0.7);
+    expect(hidden(smog, 20)).toBeLessThan(0.2);
+    expect(hidden(smog, 60)).toBeLessThan(hidden(fog, 60));
   });
 
   it("greys the haze in a fog and yellows it in a smog; the night's stays dark", () => {
@@ -37,7 +38,10 @@ describe("the weather's haze in the light rig (ADR-0112)", () => {
     const [rs, , bs] = rgb(rigWithHaze(DAY_RIG, { fog: 0, smog: 1 }, 1).fogColor);
     expect(rs! - bs!).toBeGreaterThan(r0! - b0! + 20);
     expect(luma(rigWithHaze(DAY_RIG, { fog: 1, smog: 0 }, 1).fogColor)).toBeGreaterThan(luma(DAY_RIG.fogColor));
-    expect(luma(rigWithHaze(NIGHT_RIG, { fog: 1, smog: 1 }, 0).fogColor)).toBeLessThan(60);
+    // At night the haze is the lamps' glow: lighter than the night's own, under half the day's.
+    const night = luma(rigWithHaze(NIGHT_RIG, { fog: 1, smog: 1 }, 0).fogColor);
+    expect(night).toBeGreaterThan(luma(NIGHT_RIG.fogColor));
+    expect(night).toBeLessThan(luma(rigWithHaze(DAY_RIG, { fog: 1, smog: 1 }, 1).fogColor) / 2);
   });
 
   it("moves with the channels without a jump", () => {

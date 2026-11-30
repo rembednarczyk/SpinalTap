@@ -11,21 +11,23 @@ export const CLEAR_AIR: Haze = { fog: 0, smog: 0 };
 
 /**
  * How much thicker the air is in a full fog and a full smog. The toon fog falls off as
- * `1 - exp(-(d * density)^2)`: the day's 0.007 hides some 40% at 100 m; a full fog (x3.6, 0.025)
- * hides 90% at 60 m, a real fog's visibility; a full smog (x1.8) some 80% at 100 m, a thick haze.
+ * `1 - exp(-(d * density)^2)`: the day's 0.007 hides some 40% at 100 m; the run's typical fog (0.8,
+ * x5.4) hides 90% at 40 m, a real fog's visibility, and a full one at 33 m; the typical smog (0.75,
+ * x2.8) three quarters at 60 m, a thick brown haze down a street. Measured on Krakowskie (30.11):
+ * a third of this left the street's far end hardly greyer, the grade flattening the rest.
  */
-const FOG_THICKENS = 2.6;
-const SMOG_THICKENS = 0.8;
+const FOG_THICKENS = 5.5;
+const SMOG_THICKENS = 2.4;
 
 /**
- * The haze's own colour by day and by night. Fog is a pale grey that the sodium lamps warm at
- * night; smog a dirty yellow-brown (ADR-0112 §4), its night a brown glow over the neon.
+ * The haze's own colour by day and by night. Fog is a pale grey, lit by the lamps at night (a glow,
+ * not black); smog a dirty yellow-brown (ADR-0112 §4), its night a brown glow over the neon.
  */
-const FOG_TINT = { day: "#a3a9ad", night: "#2b2e30" } as const;
-const SMOG_TINT = { day: "#8d7f57", night: "#30281a" } as const;
+const FOG_TINT = { day: "#aab0b4", night: "#3a3f44" } as const;
+const SMOG_TINT = { day: "#9c8650", night: "#40331f" } as const;
 /** How far the haze's colour takes over the fog's at full density. */
-const FOG_COLOURS = 0.7;
-const SMOG_COLOURS = 0.6;
+const FOG_COLOURS = 0.85;
+const SMOG_COLOURS = 0.85;
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 
