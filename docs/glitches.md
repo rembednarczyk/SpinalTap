@@ -2482,13 +2482,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch nie przecina pod kątem ≥ 30° osi drogi pieszej OSM (także sidewalk, crossing, most) ani korytarza szerokość/2 przy końcu drogi
 
-### G-1059 Pojazdy na skrzyżowaniu przy targu (al. Tysiąclecia) wjeżdżają w siebie na innych ziarnach
-- Ważność: S3 · Zasięg: skrzyżowanie przy targu, al. Tysiąclecia (820; 352), ruch w szczycie
-- Opis: Przegląd ziaren 30.11: test traffic.test.ts „takes turns at crossings by the market” (ziarno 3) przechodzi, ale na ziarnach 5, 6 i 7 dwa pojazdy przecinające sobie drogę zbliżają się na mniej niż suma pół szerokości: 1,66 m przy 1,90 (ziarno 5, krok 312, pojazdy 3002220 i 3002223), 1,73 przy 1,75 (ziarno 6, krok 300), 0,93 przy 1,885 (ziarno 7, krok 750, 3002466 i 3002476). Ziarna 3, 4 i 8 czyste; skrzyżowanie przy Rondzie Dmowskiego czyste na 5–7. Błąd ustępowania na skrzyżowaniu (ADR-0055), nie próg testu.
-- Status: nowy
-- Pakiet właściciela: sim
-- Test przyjęcia: packages/sim/test/traffic.test.ts › takes turns at crossings by the market, ziarna 3–8
-
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

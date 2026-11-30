@@ -125,6 +125,8 @@ const CROSS_MARGIN = 0.5;
 const MERGE_COS = 0.7;
 /** How far ahead both look for a crossing (m): far enough to stop from a hurried drive. */
 const CROSS_LOOK = 25;
+/** Along its own lane, the stretch within which another of the lane is read by arc length, not as another lane's (m). */
+const SAME_STRETCH = 2 * CROSS_LOOK;
 
 /**
  * Turns at a crossing: where the two vehicles' lines meet ahead of `self`, the one nearer the
@@ -477,6 +479,17 @@ const comeAndGo = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity
 };
 
 /**
+ * Is `o` on the same stretch of the lane as arc length `s` (within `SAME_STRETCH` along it either way)?
+ * One of the same lane farther along its way is another stretch: where the lane comes back across
+ * itself (G-1059: route 77 by the market crosses its own way), it is read as another lane's vehicle.
+ */
+const sameStretch = (o: Vehicle, route: number, s: number, length: number): boolean => {
+  if (o.vehicle.route !== route) return false;
+  const gap = Math.abs(o.vehicle.s - s);
+  return Math.min(gap, length - gap) < SAME_STRETCH;
+};
+
+/**
  * Is there a vehicle too close to arc length `s` of the lane for another to appear there: one
  * of the lane itself, one crossing its way within `CROSS_LOOK` (it could not stop in time
  * for a vehicle that turned up at the crossing), or one beside it that reaches into its way
@@ -486,7 +499,11 @@ const crowded = (live: ReadonlyMap<EntityId, Vehicle>, route: number, s: number,
   const at = lanePose(lane, s);
   let ahead: { x: number; z: number }[] | null = null;
   for (const o of live.values()) {
-    if (o.vehicle.route !== route) {
+    if (o.vehicle.route === route) {
+      const gap = Math.abs(o.vehicle.s - s);
+      if (gap < o.vehicle.half.l + 9 || gap > lane.length - 9) return true;
+    }
+    if (!sameStretch(o, route, s, lane.length)) {
       const across = Math.abs(Math.sin(o.yaw) * at.tx + Math.cos(o.yaw) * at.tz) < 0.7;
       if (across && flat(o.position, at) < CROSS_LOOK) return true;
       // One of another lane on the same line its way (a trolleybus on a car lane, lanes meeting at a
@@ -504,9 +521,7 @@ const crowded = (live: ReadonlyMap<EntityId, Vehicle>, route: number, s: number,
         const theirs = wayAhead(o, APPEAR_AHEAD);
         if (ahead.some((p) => theirs.some((q) => !apart(p, q, o.vehicle.half.w + SPAWN_BESIDE)))) return true;
       }
-      continue;
     }
-    if (Math.abs(o.vehicle.s - s) < o.vehicle.half.l + 9 || Math.abs(o.vehicle.s - s) > lane.length - 9) return true;
   }
   return false;
 };
@@ -517,7 +532,7 @@ const crowded = (live: ReadonlyMap<EntityId, Vehicle>, route: number, s: number,
  */
 const tooLateFor = (live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle): boolean =>
   [...live.values()].some((o) => {
-    if (o.vehicle.route === v.vehicle.route || Math.sin(o.yaw) * Math.sin(v.yaw) + Math.cos(o.yaw) * Math.cos(v.yaw) > -0.7) return false;
+    if (sameStretch(o, v.vehicle.route, v.vehicle.s, TRAFFIC_ROUTES[v.vehicle.route]?.length ?? 0) || Math.sin(o.yaw) * Math.sin(v.yaw) + Math.cos(o.yaw) * Math.cos(v.yaw) > -0.7) return false;
     const met = bodiesMeet(v, reachOf(v), o, reachOf(o));
     return met !== null && (cannotStop(v, met.a) || cannotStop(o, met.b));
   });
