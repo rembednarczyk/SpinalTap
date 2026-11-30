@@ -2443,6 +2443,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: packages/app/test: wczytanie zapisu z przejazdu pokazuje wagon (setMetroRide)
 - 30.11, orkiestrator: w obecnej grze nieosiągalne: canSave (controllers/compose.ts:202) blokuje zapis ręczny i autozapis przy travel.metro.riding, więc zapis z przejazdem może pochodzić tylko ze starego zapisu (migracja v11->v12, „a metro ride goes on”). Niski priorytet; poprawka tylko razem z inną zmianą wczytywania.
 
+### G-1048 Deszcz i grzmot grają pełną głośnością ulicy w metrze, w Alchemii i w pokojach
+- Ważność: S4 · Zasięg: miasto
+- Opis: setStreetLevel ścisza szynę ulicy (deszcz, ruch, a od #1212 grzmot) tylko pod dachem W-3. W wagonie metra, w Alchemii i w małych pokojach deszcz i grzmot grają jak na ulicy. Stan deszczu sprzed #1212; grzmot dziedziczy szynę.
+- Status: zgłoszone (30.11, weryfikator #1212)
+- Pakiet właściciela: packages/engine (audio/soundscape-clock, ambience setStreetLevel)
+- Test przyjęcia: packages/engine/test: setStreetLevel dla wnętrz z ADR-0082 i metra (ADR-0036)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
