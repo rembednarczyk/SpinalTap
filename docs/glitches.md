@@ -2397,6 +2397,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, audyt G-1028)
 - Pakiet właściciela: packages/sim (content/lublin/furniture.ts PARTS)
 - Test przyjęcia: gracz zatrzymany przy każdym z czterech rodzajów; przez podest ogródka przechodzi
+- PR #1193 (30.11) obejmuje przystanki, potykacze i donice; trasy i miejsca tłumu omijają je przez bodyClearance (weryfikator: przechodzień w rogu donicy (280,8; -79,0) przez 38 s). Ogródki kawiarni (cafe-garden, 38) zostają otwarte, wpis nie idzie do archiwum.
 
 ### G-1037 Drobne meble i detal pomieszczeń bez bryły
 - Ważność: S4 · Zasięg: floodlight 15 (np. (461,0; −97,0)), street-plate na słupie 4, kosze na peronach metra 4 ((61,0; 13,9), (430,0; −120,0), (718,8; 273,0), (2514,0; 385,0)), room-detail ok. 33 (w3h-station ×4 przy (2519–2537; 412–424), w3h-barrels, w3h-jack, w3b-pump, lit-skid ×3, targ-bulb-pole ×3, clinic-stool, fh-stool, fara-telescope, kat-terminal, dw-kiku, metro-vent ×4, metro-validator ×4)
@@ -2440,6 +2441,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (30.11, weryfikator #1191)
 - Pakiet właściciela: packages/app (main.tsx, controllers/weather.ts)
 - Test przyjęcia: weather-session.test.ts: ?weather=rain wymusza deszcz; zrzuty z wymuszoną pogodą
+- W PR #1195 (30.11): ?weather= z typicalWeather; migawki NPR i e2e bez zmian, przestawienie ich na wymuszoną pogodę osobno.
+
+### G-1043 Skan: furniture-in-car-lane i prop-blocks-entrance nie widzą brył tylko dla ciał (BODY_PARTS z G-1036)
+- Ważność: S4 · Zasięg: miasto
+- Opis: Obie kontrole filtrują furnitureRadius > 0, więc donice Krakowskiego 0,01–0,20 m od osi trasy dostaw (np. (351,8; -91,0)) i potykacze w wejściach nie trafiają do skanu. Tłum widzi je od #1193 (indeks bodyClearance w furniture-index.ts).
+- Status: zgłoszone (30.11, weryfikator #1193)
+- Pakiet właściciela: tools/glitch-scan
+- Test przyjęcia: tools/glitch-scan/test/glitch-scan.test.ts: kontrole liczą solidPrisms
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
