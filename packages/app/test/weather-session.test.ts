@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { type AudioPort, type Weather, weatherAt } from "@seki/core";
-import { setup, steps } from "./story-helpers";
+import { type AudioPort, type Weather, typicalWeather, weatherAt } from "@seki/core";
+import { STORY_SOURCE } from "@seki/narrative";
+import { MemorySaveStore, SavePersistence } from "@seki/persistence";
+import { createUiStore } from "@seki/ui";
+import { GameSession } from "../src/game-session";
+import { FakeRender, setup, steps } from "./story-helpers";
 
 /**
  * The sky of the running game (ADR-0112): the session reads it off its seed and the game clock and
@@ -58,5 +62,18 @@ describe("the weather in the running game (ADR-0112)", () => {
     session.sim.enqueue({ type: "wait", minutes: Math.max(1, wet) });
     steps(session, 1);
     expect(render.weathers.at(-1)!.rain).toBeGreaterThan(0);
+  });
+
+  it("holds the sky the debug page asks for (?weather=), whatever the clock says (G-1042)", () => {
+    const render = new FakeRender();
+    const silent: AudioPort = { play() {}, stopAll() {} };
+    const session = new GameSession({ render, audio: silent, persistence: new SavePersistence(new MemorySaveStore()), ui: createUiStore(), story: STORY_SOURCE, seed: () => 77, now: () => new Date(2026, 9, 27), weather: "storm" });
+    session.newGame();
+    steps(session, 1);
+    for (const minutes of [180, 600, 1_440]) {
+      session.sim.enqueue({ type: "wait", minutes });
+      steps(session, 1);
+    }
+    expect(render.weathers).toEqual([typicalWeather("storm")]);
   });
 });

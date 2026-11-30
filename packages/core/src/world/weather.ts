@@ -139,3 +139,23 @@ export const weatherAt = (seed: number, clock: GameClock): Weather => {
     precip > STORM_AT ? "storm" : precip > RAIN_AT ? "rain" : precip > DRIZZLE_AT ? "drizzle" : fog >= HAZE_STATE ? "fog" : smog >= HAZE_STATE ? "smog" : overcast ? "overcast" : "clear";
   return { id, cloud, rain, fog, smog, wetness };
 };
+
+/**
+ * A sky of each state as the run's curves give it on average (their means over 240 days, 30.11),
+ * for the debug page's `?weather=` and the snapshots that hold one (ADR-0112 §5).
+ */
+const TYPICAL: Readonly<Record<WeatherId, Omit<Weather, "id">>> = {
+  clear: { cloud: 0.35, rain: 0, fog: 0, smog: 0, wetness: 0 },
+  overcast: { cloud: 0.7, rain: 0, fog: 0, smog: 0, wetness: 0 },
+  drizzle: { cloud: 0.75, rain: 0.1, fog: 0, smog: 0, wetness: 0.45 },
+  rain: { cloud: 0.85, rain: 0.45, fog: 0, smog: 0, wetness: 0.95 },
+  storm: { cloud: 0.95, rain: 0.85, fog: 0, smog: 0, wetness: 1 },
+  fog: { cloud: 0.5, rain: 0, fog: 0.8, smog: 0, wetness: 0 },
+  smog: { cloud: 0.5, rain: 0, fog: 0, smog: 0.75, wetness: 0 },
+};
+
+/** The typical sky of a state (`?weather=rain`), held whatever the clock says. */
+export const typicalWeather = (id: WeatherId): Weather => ({ id, ...TYPICAL[id] });
+
+/** The state a word names (`?weather=` on the debug page), or null for any other word. */
+export const weatherIdOf = (word: string | null): WeatherId | null => WEATHER_IDS.find((id) => id === word) ?? null;
