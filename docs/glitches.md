@@ -2405,6 +2405,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: każdy obiekt z listy zatrzymuje gracza
 - 29.11 (G-1036, orkiestrator): donice Alchemii (hala, dach, plac, arkady: ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, FRONT_PLAZA_PROPS, FRONT_ROOM_MODELS) mają bryły z treści Alchemii (np. planterSolids tylko pod drzewem), nie z furnitureProps; np. donica przy fontannie P0 (416,3; 44,3) bez bryły, gracz przechodzi środkiem. G-1036 obejmuje tylko meble mapy (WORLD_STREET_PROPS).
 - 30.11: krzewy i donice Alchemii (hala, dach, pokoje frontu, plac) z bryłą w PR #1248: modelBoxes bierze solidPrisms (bez figur), model podniesiony nad podłogę sklepu tylko z bryłą mapy, podest kwiaciarni 0,5 m. Zostają: 124 krzewy przy balustradach dachów frontu (front-green, dachy bez ludzi) i reszta listy (reflektory, tablice, kosze metra, detal pomieszczeń).
+- 30.11 (weryfikator #1248): planterSolids placu, a może też ROOF_PLANTER_SOLIDS i FRONT_PLANTER_SOLIDS, dublują teraz bryłę donicy z modelBoxes (ta sama 1,2 × 1,2 × 0,6 m); do sprzątnięcia osobno.
 
 ### G-1038 Rajd na Oyajiego po limicie 45 s: gracz czekający przy schodach P0 i P1 ma kontakt przed 15 s
 - Ważność: S4 · Zasięg: Alchemia, stopy schodów ruchomych P0 (425,6; 40,75) i P1 (417,5; 39)
@@ -2492,6 +2493,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (30.11, weryfikator #1247)
 - Pakiet właściciela: packages/sim (movement-system.ts ledgeAhead/foothold albo treść BODY_PARTS)
 - Test przyjęcia: skok z biegu w krzew z czterech stron: stopy nigdy wyżej niż 1 m nad stopą krzewu
+- 30.11 (weryfikator #1248): na krzewy Alchemii (wierzch 0,81 m) i donice (0,6 m) da się teraz wskoczyć i stać; poniżej progu 1 m z testu przyjęcia, tak samo jak krzewy mapy po #1227.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
