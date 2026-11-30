@@ -1,4 +1,4 @@
-import { type AudioBus, type AudioCue, type AudioListenerPose, type AudioPort, type AudioScenePort, type MusicMood, type Weather, mulberry32, rainShare } from "@seki/core";
+import { type AudioBus, type AudioCue, type AudioListenerPose, type AudioPort, type AudioScenePort, type LightningStrike, type MusicMood, type Weather, mulberry32, rainShare } from "@seki/core";
 import { AmbientScape } from "./ambience";
 import { applyBus } from "./audio-graph";
 import { AudioContextHost } from "./audio-context-host";
@@ -104,9 +104,11 @@ export class SynthAudio implements AudioPort, AudioScenePort {
     this.speech = this.lines;
     this.engine = new EngineLoop(this.sampleBank, this.samples.engine, () => this.host.graph, this.samples.carLoops);
   }
-  /** The sky over the city (ADR-0112): the street's rain plays as hard as it falls. */
-  setWeather(weather: Weather): void {
-    this.ambient.setRain(rainShare(weather.rain), this.host.graph?.ctx.currentTime ?? 0);
+  /** The sky over the city (ADR-0112): the street's rain plays as hard as it falls; a strike's thunder comes after its delay. */
+  setWeather(weather: Weather, strike?: LightningStrike): void {
+    const now = this.host.graph?.ctx.currentTime ?? 0;
+    if (strike) this.ambient.thunder(strike.thunderDelay, strike.strength, strike.distance, now);
+    else this.ambient.setRain(rainShare(weather.rain), now);
   }
 
   /** True once a context exists. */

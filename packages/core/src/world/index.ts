@@ -17,3 +17,4 @@ export * from "./room-kits";
 export * from "./step-norm";
 export * from "./vehicle-spec";
 export * from "./weather";
+export * from "./lightning";

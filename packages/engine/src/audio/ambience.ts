@@ -3,6 +3,7 @@ import type { Graph } from "./audio-graph";
 import type { AudioSampleManifest, SampleBank } from "./samples";
 import { DISTRICT_M0_VENTS, type Emitter, type EmitterMix, emitterMix, neonEmitters } from "./spatial";
 import type { SynthVoices } from "./synth-voices";
+import { playThunder } from "./thunder";
 import { PRIORITY } from "./voice-pool";
 
 const LOOKAHEAD = 0.25;
@@ -125,6 +126,8 @@ const buildSteam = (k: NodeKit, out: GainNode): { steam: GainNode; steamPan: Ste
  */
 export class AmbientScape {
   private ambience: Ambience | null = null;
+  /** The graph the loops were built on, for the one-off thunder (ADR-0112). */
+  private graph: Graph | null = null;
   private readonly neon: readonly Emitter[] = neonEmitters();
   private readonly vents: readonly Emitter[] = DISTRICT_M0_VENTS;
   private nextDrop = 0;
@@ -161,7 +164,14 @@ export class AmbientScape {
 
   /** Builds the loops if they are not running. */
   start(g: Graph): void {
+    this.graph = g;
     if (!this.ambience) this.ambience = this.build(g);
+  }
+
+  /** A strike's thunder (ADR-0112), `delay` seconds from `now`, on the street's bus; none while the street is silent. */
+  thunder(delay: number, strength: number, distance: number, now: number): void {
+    if (!this.graph || !this.ambience) return;
+    playThunder(this.graph, this.ambience.out, now + Math.max(0, delay), strength, distance);
   }
 
   /** The first drop and the first car after the soundscape starts. */

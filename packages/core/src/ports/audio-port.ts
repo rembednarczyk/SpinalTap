@@ -1,4 +1,5 @@
 import type { RadioStationId } from "../world/wave2";
+import type { LightningStrike } from "../world/lightning";
 import type { Weather } from "../world/weather";
 import type { Vec3 } from "../math/vec3";
 import type { AudioCue } from "./types";
@@ -6,8 +7,8 @@ import type { AudioCue } from "./types";
 export interface AudioPort {
   play(cue: AudioCue): void;
   stopAll(): void;
-  /** The sky over the city now (ADR-0112): the street's rain plays as hard as it falls. */
-  setWeather?(weather: Weather): void;
+  /** The sky over the city now (ADR-0112): the street's rain plays as hard as it falls; a strike's thunder comes after its delay. */
+  setWeather?(weather: Weather, strike?: LightningStrike): void;
 }
 
 /** Musical situation. The adapter crossfades music layers between moods. */
