@@ -366,6 +366,34 @@ export const chainThrough = (a: GroundPoint, b: GroundPoint, piece: StreetPropIt
 /** Seen nowhere: the renderer draws the piece from the scenery's `street-props` view. */
 const NO_VIEW: ViewDescriptor = { kind: "street-props", items: [] };
 
+/** Half the width of a chain's solid (m): a few centimetres, like the links. */
+const CHAIN_HALF = 0.04;
+
+/** How high a chain's solid stands (m): over the chain at its posts, so a body does not step over it. */
+const CHAIN_TOP = BOLLARD.chainY + 0.1;
+
+/**
+ * A bollard's chains as thin solids along them, relative to its foot (G-1034): a body walking
+ * across a row stops at the chain as at its posts. Not part of `furniturePrisms`, so the room the
+ * furniture keeps from the game's pieces and from itself, which places the map's pieces, is as before.
+ */
+export const chainPrisms = (item: StreetPropItem): PrismDef[] =>
+  chainSegments(item).flatMap(({ from, to }) => {
+    const len = Math.hypot(to.x - from.x, to.z - from.z);
+    if (len <= 1e-6) return [];
+    const nx = (-(to.z - from.z) / len) * CHAIN_HALF;
+    const nz = ((to.x - from.x) / len) * CHAIN_HALF;
+    const a = { x: from.x - item.x, z: from.z - item.z };
+    const b = { x: to.x - item.x, z: to.z - item.z };
+    const points = [
+      { x: a.x + nx, z: a.z + nz },
+      { x: b.x + nx, z: b.z + nz },
+      { x: b.x - nx, z: b.z - nz },
+      { x: a.x - nx, z: a.z - nz },
+    ];
+    return [{ points, bottom: -SINK, top: CHAIN_TOP }];
+  });
+
 /**
  * Solids of pieces that stop a body but keep no room on the map (G-1036, the audit of G-1028):
  * a bus stop's post (the drawn one, `busStop`), an A-frame sign and a planter's concrete trough.
@@ -390,7 +418,12 @@ const BODY_PARTS: Partial<Record<StreetPropKind, (item: StreetPropItem) => reado
 /** The body-only solids of a piece (`BODY_PARTS`), relative to its foot; none for other kinds. */
 const bodyPrisms = (item: StreetPropItem): PrismDef[] => (BODY_PARTS[item.prop]?.(item) ?? []).map((p) => prismOf(item.yaw, p));
 
-/** Every solid a body meets at a piece: the map's (`furniturePrisms`) and the body-only ones (G-1036). */
+/**
+ * Every solid a body meets at a piece: the map's (`furniturePrisms`) and the body-only ones (G-1036).
+ * A bollard's chains (G-1034) stay out: the crowd bends round these as circles about the piece, and a
+ * row's chains as circles of 2.7 m round each post looped the squares' routes; no crowd route crosses
+ * a chain (0 of 1608), so only the simulation's solids (`furnitureProps`) take them.
+ */
 export const solidPrisms = (item: StreetPropItem): PrismDef[] => [...furniturePrisms(item), ...bodyPrisms(item)];
 
 /** The footprint radius of every solid a body meets at a piece (`solidPrisms`), 0 without one. */
@@ -400,10 +433,10 @@ export const solidRadius = (item: StreetPropItem): number => {
   return r;
 };
 
-/** The solid pieces of a chunk's furniture as scenery props of the game, in table order. */
+/** The solid pieces of a chunk's furniture as scenery props of the game, in table order; a bollard with its chains. */
 export const furnitureProps = (items: readonly StreetPropItem[]): StaticProp[] =>
   items.flatMap((item) => {
-    const prisms = solidPrisms(item);
+    const prisms = [...solidPrisms(item), ...chainPrisms(item)];
     if (prisms.length === 0) return [];
     return [{ center: { x: item.x, y: item.y, z: item.z }, view: NO_VIEW, solid: true, prisms, scenery: true, seeThrough: true } satisfies StaticProp];
   });

@@ -224,8 +224,9 @@ export const TARG_CONTRACT_SITE_SPAWNS: Readonly<Record<MarketSite, readonly Vec
   // On P-1 by the deck's aisle, 50 m from Hana under the square: in from the car park's ramp.
   raid_north: [onP1(402, 22.8), onP1(404, 21.5), onP1(400, 21.5), onP1(402, 20)],
   // On Lubartowska's pavement south of the gallery's south-east corner, 54-64 m from Hana, within the market's band (x up to 441):
-  // 12 m further south than first laid, so a wave started as she steps off the escalator onto P3 is still 15 s off her landing there (#1186's review).
-  raid_east: [ground(440.6, 10), ground(440.6, 12), ground(440.6, 6), ground(440.6, 4)],
+  // 12 m further south than first laid, so a wave started as she steps off the escalator onto P3 is still 15 s off her landing there (#1186's review);
+  // 0.9 m west of the kerb's row of chained posts, which runs from (439.6; 2.3) to (441.2; 13) and is a solid since G-1034, clear of the trolley pole at (439.2; 5.9).
+  raid_east: [ground(439.8, 10), ground(440.1, 12), ground(439.0, 7), ground(438.9, 4)],
 };
 
 /**
