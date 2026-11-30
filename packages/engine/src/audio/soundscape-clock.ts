@@ -1,4 +1,5 @@
 import type { AudioListenerPose } from "@seki/core";
+import { interiorAt } from "@seki/sim";
 import type { AmbientScape } from "./ambience";
 import type { Graph } from "./audio-graph";
 import { FootstepClock } from "./footsteps";
@@ -8,7 +9,22 @@ import type { RoomScape } from "./room-scape";
 import { DEFAULT_POSE } from "./spatial";
 import type { SynthVoices } from "./synth-voices";
 import type { W3Scape } from "./w3-scape";
-import { W3_STREET_LEVEL } from "./w3-sound-map";
+import { type W3Place, W3_STREET_LEVEL } from "./w3-sound-map";
+
+/**
+ * How much of the street (rain, thunder, traffic, the neon's hum) comes through a room's walls and
+ * glass (G-1048): Alchemia's gallery, the old town's rooms and shops, Tessen's office. Between W-3's
+ * hall (0.3) and its office (0.5). Pattern: the occlusion of an ambience bed by the listener's room,
+ * as game audio ducks the outside in interiors.
+ */
+export const INDOOR_STREET_LEVEL = 0.35;
+
+/**
+ * The street's level where the listener stands: W-3's by its place there (its hall, basement and office
+ * keep their own levels), a room's under its roof elsewhere, else the full street.
+ */
+export const streetLevelAt = (pose: AudioListenerPose, w3Place: W3Place): number =>
+  w3Place !== "outside" ? W3_STREET_LEVEL[w3Place] : interiorAt(pose.position) ? INDOOR_STREET_LEVEL : 1;
 
 /** The looping parts of the mix that the scheduler drives. */
 export interface SoundscapeParts {
@@ -45,8 +61,8 @@ export class SoundscapeClock {
     this.parts.ambient.updatePositional(pose, now, false);
     this.parts.w3.update(pose, now);
     this.parts.rooms.update(pose, now);
-    // Under W-3's roof the street's rain and traffic come through dull.
-    this.parts.ambient.setStreetLevel(W3_STREET_LEVEL[this.parts.w3.place], now);
+    // Under W-3's roof and in a room the street's rain and traffic come through dull (G-1048).
+    this.parts.ambient.setStreetLevel(streetLevelAt(pose, this.parts.w3.place), now);
   }
 
   /** Starts rain, traffic, neon hum, steam and the music loop. Idempotent. */
@@ -60,7 +76,7 @@ export class SoundscapeClock {
     ambient.updatePositional(this.pose, now, true);
     this.parts.w3.update(this.pose, now, true);
     this.parts.rooms.update(this.pose, now);
-    ambient.setStreetLevel(W3_STREET_LEVEL[this.parts.w3.place], now);
+    ambient.setStreetLevel(streetLevelAt(this.pose, this.parts.w3.place), now);
   }
 
   /** One scheduler step. */
