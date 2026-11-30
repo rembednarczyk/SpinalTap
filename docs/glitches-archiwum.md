@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1045 Mgła i smog pogody w wagonie metra
+- Ważność: S4 · Zasięg: lokalnie: przejazd metrem
+- Opis: Przejazd metrem włącza tylko setIndoor (gasi deszcz), nie światło wnętrza, więc mgła sceny zostaje: przy mgle 0,8 toon fog zasłania ok. 26% na 12 m w wagonie. Inne wnętrza (69 z INTERIORS) mają własne światło i mixRig zabiera mgłę.
+- Status: naprawione (30.11, 1202 scalony); wcześniej: zgłoszone (30.11, weryfikator #1199)
+- Pakiet właściciela: packages/engine (renderer/screen-fx.ts, setMetroRide)
+- Test przyjęcia: packages/engine/test: wagon metra bez mgły ulicy przy ?weather=fog
+
 ### G-1043 Skan: furniture-in-car-lane i prop-blocks-entrance nie widzą brył tylko dla ciał (BODY_PARTS z G-1036)
 - Ważność: S4 · Zasięg: miasto
 - Opis: Obie kontrole filtrują furnitureRadius > 0, więc donice Krakowskiego 0,01–0,20 m od osi trasy dostaw (np. (351,8; -91,0)) i potykacze w wejściach nie trafiają do skanu. Tłum widzi je od #1193 (indeks bodyClearance w furniture-index.ts).

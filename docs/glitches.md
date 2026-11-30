@@ -2443,12 +2443,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: e2e/glitch-shots.spec.ts z ?weather=rain
 - 30.11: SHOT_WEATHER w e2e/glitch-shots.spec.ts (PR #1199); shots:compare dalej bez pogody, pełny deszcz (rainShare 1) dalej nieosiągalny.
 
-### G-1045 Mgła i smog pogody w wagonie metra
-- Ważność: S4 · Zasięg: lokalnie: przejazd metrem
-- Opis: Przejazd metrem włącza tylko setIndoor (gasi deszcz), nie światło wnętrza, więc mgła sceny zostaje: przy mgle 0,8 toon fog zasłania ok. 26% na 12 m w wagonie. Inne wnętrza (69 z INTERIORS) mają własne światło i mixRig zabiera mgłę.
-- Status: zgłoszone (30.11, weryfikator #1199)
-- Pakiet właściciela: packages/engine (renderer/screen-fx.ts, setMetroRide)
-- Test przyjęcia: packages/engine/test: wagon metra bez mgły ulicy przy ?weather=fog
+### G-1046 Wczytanie zapisu z przejazdu metrem nie pokazuje wagonu
+- Ważność: S4 · Zasięg: lokalnie: wczytanie w trakcie przejazdu metrem
+- Opis: Sim trzyma domain.metro.ride i parkuje gracza, ale po wczytaniu clear() zdejmuje widok wagonu, a MetroDeparted nie przychodzi ponownie: renderer pokazuje ulicę aż do MetroArrived. Stan sprzed #1202.
+- Status: zgłoszone (30.11, weryfikator #1202)
+- Pakiet właściciela: packages/app (sesja, metro)
+- Test przyjęcia: packages/app/test: wczytanie zapisu z przejazdu pokazuje wagon (setMetroRide)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
