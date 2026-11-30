@@ -391,6 +391,7 @@ export class BabylonRenderer implements RenderPort {
   /** The sky over the city (ADR-0112): the rain in front of the camera falls as hard as it does there. */
   setWeather(weather: Weather): void {
     this.fx.rainWeather.setLevel(rainShare(weather.rain));
+    this.fx.skyHaze.set(weather);
   }
 
   /**

@@ -14,6 +14,8 @@ import { freeze, step, teleport, newGame, waitForGame, waitForPlay } from "./hel
  * the character models (Seki's own hands in FPP among them), once every character in range is
  * dressed; without it the models are off. `SHOT_JUMP` (JSON, a part of the domain such as a running
  * contract and flags) is jumped into before the shots, for a job's look (W-3's line, ADR-0082).
+ * `SHOT_WEATHER` (clear, overcast, drizzle, rain, storm, fog, smog) holds that sky (`?weather=`,
+ * ADR-0112, G-1044); without it the sky is seed 7's at the clock.
  */
 const listed = process.env.GLITCH_SPOTS ?? "[]";
 const spots = JSON.parse(listed.endsWith(".json") ? readFileSync(listed, "utf8") : listed) as [string, number, number, number, number, number?][];
@@ -25,6 +27,9 @@ const TURNED = 0.01;
 
 /** The character models on (`SHOT_MODELS=on`) or off, as the shots always were. */
 const models = process.env.SHOT_MODELS === "on";
+
+/** The sky held for the shots (`?weather=`), or the run's own. */
+const weather = process.env.SHOT_WEATHER ? `&weather=${encodeURIComponent(process.env.SHOT_WEATHER)}` : "";
 
 /** The hour of the shots, or null for the game's starting time. */
 const hour = process.env.SHOT_HOUR === undefined ? null : Number(process.env.SHOT_HOUR);
@@ -42,7 +47,7 @@ const turn = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.
 test("shots of the hunters' places", async ({ page }) => {
   test.skip(!process.env.SHOTS || spots.length === 0, "SHOTS and GLITCH_SPOTS not set");
   test.setTimeout(60_000 + spots.length * 40_000);
-  await page.goto(models ? "/?seed=7" : "/?seed=7&models=off");
+  await page.goto((models ? "/?seed=7" : "/?seed=7&models=off") + weather);
   await waitForGame(page);
   await newGame(page);
   await waitForPlay(page);
