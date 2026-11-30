@@ -74,7 +74,8 @@ const quality = qualityParam === "low" || qualityParam === "medium" || qualityPa
 const renderQuality = quality;
 const crowdParam = params.get("crowd");
 const trafficParam = params.get("traffic");
-const weatherParam = weatherIdOf(params.get("weather"));
+// The reference frame holds its sky (ADR-0112 §5): the rain, wet streets with no fog or smog, as the NPR snapshot was taken.
+const weatherParam = weatherIdOf(params.get("weather")) ?? (reference ? "rain" : null);
 const stage = new Stage(canvas, { reference, quality: renderQuality });
 // Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
 // the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
