@@ -208,19 +208,21 @@ describe("civilians and the street's opinion", () => {
 
   it("cue one escape however long they stand off past the flee radius, a new one after a real break (G-281)", () => {
     const sim = simWith({ civilians: -60 });
-    const reactions = collect<{ reaction: string }>(sim, "NpcReacted");
+    const reactions = collect<{ entityId: number; reaction: string }>(sim, "NpcReacted");
     const walker = passerbyOnDeptak(sim);
+    // Its own escapes: another passer-by in reach on another seed cues one of its own (30.11).
+    const its = () => reactions.filter((r) => r.entityId === walker.id);
     const spot = { ...walker.position };
     // Runs off and stands past the radius, its spot within it (the dead zone, ADR-0070).
     run(sim, 1200);
     expect(walkerDistance(sim, walker.id)).toBeGreaterThanOrEqual(FLEE_RADIUS);
     expect(walkerDistance(sim, walker.id)).toBeLessThanOrEqual(FLEE_RADIUS + FLEE_DEAD_ZONE);
-    expect(reactions).toHaveLength(1);
+    expect(its()).toHaveLength(1);
     teleportPlayer(sim, ground(290, -60));
     run(sim, 900);
     teleportPlayer(sim, { x: spot.x + 2, y: spot.y, z: spot.z });
     run(sim, 60);
-    expect(reactions).toHaveLength(2);
+    expect(its()).toHaveLength(2);
   });
 
   it("only flee within the flee radius", () => {
@@ -263,7 +265,8 @@ describe("civilians and the street's opinion", () => {
     run(sim, 89, frame);
     run(restored, 89, frame);
     expect(stateHash(restored.snapshot(null, "x", ""))).toBe(stateHash(sim.snapshot(null, "x", "")));
-    expect(reactions.map((r) => [r.entityId, r.reaction])).toEqual([[walker.id, "flee"]]);
+    // Its own reactions: seeds 12 and 14 bring another passer-by into reach (30.11).
+    expect(reactions.filter((r) => r.entityId === walker.id).map((r) => [r.entityId, r.reaction])).toEqual([[walker.id, "flee"]]);
     const now = [...restored.world].find((e) => e.id === walker.id)!.position;
     expect(Math.hypot(now.x - spot.x, now.z - spot.z)).toBeGreaterThan(2.5);
   });

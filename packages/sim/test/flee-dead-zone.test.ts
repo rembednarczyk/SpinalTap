@@ -32,10 +32,11 @@ describe("the flee radius's dead zone (ADR-0070)", () => {
 
   it("cues one escape for the whole stand-off", () => {
     const sim = simWith(HOSTILE);
-    const reactions = collect(sim, "NpcReacted");
-    passerbyOnDeptak(sim);
+    const reactions = collect<{ entityId: number }>(sim, "NpcReacted");
+    const walker = passerbyOnDeptak(sim);
     run(sim, 1800);
-    expect(reactions).toHaveLength(1);
+    // Its own escapes: another passer-by in reach on another seed cues one of its own (30.11).
+    expect(reactions.filter((r) => r.entityId === walker.id)).toHaveLength(1);
   });
 
   it("holds on another seed too", () => {
@@ -54,7 +55,7 @@ describe("the flee radius's dead zone (ADR-0070)", () => {
     run(sim, 400);
     expect(walker.key).toBeUndefined();
     const restored = Simulation.fromSnapshot(sim.snapshot(null, "x", ""));
-    const reactions = collect(restored, "NpcReacted");
+    const reactions = collect<{ entityId: number }>(restored, "NpcReacted");
     run(restored, 1);
     // Spawned at its spot in this step, and already one step into its run.
     const back = byId(restored, walker.id).position;
@@ -67,8 +68,8 @@ describe("the flee radius's dead zone (ADR-0070)", () => {
     expect(is.yaw).toBe(was.yaw);
     expect(is.velocity).toEqual({ x: 0, y: 0, z: 0 });
     expect(is.passerby).toEqual(was.passerby);
-    // The loaded game does not know it ran: it cues its escape again, once.
-    expect(reactions).toHaveLength(1);
+    // The loaded game does not know it ran: it cues its escape again, once (its own: 30.11).
+    expect(reactions.filter((r) => r.entityId === walker.id)).toHaveLength(1);
   });
 
   it("walks back to its spot once the player is far enough", () => {
