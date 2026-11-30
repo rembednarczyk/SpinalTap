@@ -378,9 +378,13 @@ const BODY_PARTS: Partial<Record<StreetPropKind, (item: StreetPropItem) => reado
   "a-frame-sign": () => [box(0, 0, 0.28, 0.15, 0.9)],
   planter: () => [box(0, 0, 0.6, 0.6, 0.6)],
   // G-1035: a granite seat 0.55 m square, its top at 0.45 (STEP_HEIGHT): its solid half a hand higher, so
-  // a body stops at it instead of stepping onto it. Shrubs apart: their solids lengthen W-3's second wave
-  // through the hedge ring before the yard (w3-start-save-session's corridor S), to be weighed first.
+  // a body stops at it instead of stepping onto it; a shrub's dense middle (its three blobs, 0.7 to 1.2
+  // of their size by the variant's bits 4 to 7, as `prop-shapes.ts` draws it), the leaves round it soft.
   "granite-block": () => [box(0, 0, 0.275, 0.275, 0.5)],
+  shrubs: (item) => {
+    const s = 0.7 + 0.5 * (((item.variant >> 4) % 16) / 15);
+    return [post(0.6 * s, 1.1 * s)];
+  },
 };
 
 /** The body-only solids of a piece (`BODY_PARTS`), relative to its foot; none for other kinds. */
