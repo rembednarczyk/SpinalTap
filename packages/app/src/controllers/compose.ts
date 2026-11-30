@@ -34,6 +34,7 @@ import { DifficultyController } from "./difficulty-controller";
 import { ProgressionController } from "./progression-controller";
 import { WaitController } from "./wait-controller";
 import { EndScreenController } from "./end-screen-controller";
+import { WeatherController } from "./weather";
 
 /** What the controllers need from the session that composes them. */
 export interface SessionHooks {
@@ -86,6 +87,8 @@ export interface Controllers {
   readonly wait: WaitController;
   // The end screen after the main thread (ADR-0095 stage 2).
   readonly endScreen: EndScreenController;
+  /** The sky for the renderer and the sound (ADR-0112). */
+  readonly weather: WeatherController;
 }
 
 /** The metro and the radio: their ink pools come from one knot renderer shared with the phone. */
@@ -224,5 +227,6 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const facts = () => ({ fighting: hud.inCombat, airborne: airborne() });
   const canOpenWait = () => free() && !character.isOpen && !hack.breachOpen && !phone.isOpen;
   const wait: WaitController = new WaitController({ sim, ui, audio, focus, screen: s.screen, setScreen: s.setScreen, canOpen: canOpenWait, facts, syncHud: () => hud.frame() });
-  return { focus, hints, dialogue, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, ...travel };
+  const weather = new WeatherController({ sim, render, audio });
+  return { focus, hints, dialogue, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, weather, ...travel };
 };

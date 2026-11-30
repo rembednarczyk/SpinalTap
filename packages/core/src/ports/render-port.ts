@@ -1,5 +1,6 @@
 import type { Vec3 } from "../math/vec3";
 import type { ActivityId, MetroRideView } from "../world/wave2";
+import type { Weather } from "../world/weather";
 import type { AppearanceDescriptor, CameraMode, DespawnReason, EffectDescriptor, EntityId, Transform, ViewDescriptor } from "./types";
 
 /**
@@ -46,6 +47,8 @@ export interface RenderPort {
   setActivity?(entityId: EntityId, activity: ActivityId | null): void;
   /** The metro car on screen while the player rides (ADR-0036); null back to the city. */
   setMetroRide?(ride: MetroRideView | null): void;
+  /** The sky over the city now (ADR-0112): the rain, the fog and the wet of the streets follow it. */
+  setWeather?(weather: Weather): void;
   /**
    * Loads what the start of a game needs before it is shown (ADR-0057): models, the city kit,
    * the city round `at` (where the player starts) and the shaders. `onProgress` reports the

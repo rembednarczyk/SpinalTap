@@ -1,10 +1,13 @@
 import type { RadioStationId } from "../world/wave2";
+import type { Weather } from "../world/weather";
 import type { Vec3 } from "../math/vec3";
 import type { AudioCue } from "./types";
 
 export interface AudioPort {
   play(cue: AudioCue): void;
   stopAll(): void;
+  /** The sky over the city now (ADR-0112): the street's rain plays as hard as it falls. */
+  setWeather?(weather: Weather): void;
 }
 
 /** Musical situation. The adapter crossfades music layers between moods. */

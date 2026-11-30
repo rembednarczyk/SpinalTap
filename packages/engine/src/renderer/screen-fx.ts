@@ -9,6 +9,7 @@ import { GameplayPost } from "../effects/gameplay-post";
 import { ExplosionFx } from "../effects/explosion-fx";
 import { MuzzleFx } from "../effects/muzzle-fx";
 import { createRain } from "../effects/rain";
+import { RainWeather } from "./rain-weather";
 import { TrailMeshes } from "../effects/trail-meshes";
 import { TrailState } from "../effects/trails";
 import { DISTRICT_PALETTES, PaletteBlend, districtAt, rigWithPalette } from "../npr/district-palette";
@@ -148,6 +149,8 @@ export class ScreenFx {
   private readonly trailMeshes: TrailMeshes;
   private readonly rain: ReturnType<typeof createRain> | null;
   private readonly splashes: ReturnType<typeof createSplashes> | null;
+  /** The rain's and the splashes' rate by the weather and the roof (ADR-0112); a part the renderer sets the weather on. */
+  readonly rainWeather: RainWeather;
   private readonly steam: SteamVents | null;
   /** District colour script on screen, blending when the camera crosses a seam. */
   private readonly palette = new PaletteBlend(DISTRICT_PALETTES["shinsekai-7"]);
@@ -181,6 +184,7 @@ export class ScreenFx {
     this.trailMeshes = new TrailMeshes(scene, stage.glow);
     this.rain = stage.options.reference ? null : createRain(scene, deps.roofOver);
     this.splashes = stage.options.reference || !tier.splashes ? null : createSplashes(scene, deps.roofOver);
+    this.rainWeather = new RainWeather([this.rain?.system, this.splashes?.system].flatMap((s) => (s ? [s] : [])));
     // The street's vents (ADR-0045), steaming near the camera only (`SteamVents`).
     this.steam = stage.options.reference ? null : new SteamVents(scene, STEAM_VENTS.map((at, i) => ({ at, ...(STEAM_LOOKS[i] ?? STEAM_LOOK) })));
   }
@@ -430,11 +434,7 @@ export class ScreenFx {
 
   /** Under a roof (the metro car, ADR-0036): no rain or splashes in front of the camera. */
   setIndoor(on: boolean): void {
-    for (const p of [this.rain, this.splashes]) {
-      if (!p) continue;
-      if (on) p.system.stop();
-      else p.system.start();
-    }
+    this.rainWeather.setIndoor(on);
   }
 
   /** Starts a frame: the flash budget moves on before anything asks it. */

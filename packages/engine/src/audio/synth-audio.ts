@@ -1,4 +1,4 @@
-import { type AudioBus, type AudioCue, type AudioListenerPose, type AudioPort, type AudioScenePort, type MusicMood, mulberry32 } from "@seki/core";
+import { type AudioBus, type AudioCue, type AudioListenerPose, type AudioPort, type AudioScenePort, type MusicMood, type Weather, mulberry32, rainShare } from "@seki/core";
 import { AmbientScape } from "./ambience";
 import { applyBus } from "./audio-graph";
 import { AudioContextHost } from "./audio-context-host";
@@ -70,7 +70,8 @@ export class SynthAudio implements AudioPort, AudioScenePort {
   /** Loaded recordings (tests, debug overlay). */
   readonly sampleBank: SampleBank;
   private readonly voices: SynthVoices;
-  private readonly ambient: AmbientScape;
+  /** The street soundscape (debug, tests: its recorded rain, how hard its rain plays); a part of the facade, ADR-0031. */
+  readonly ambient: AmbientScape;
   private readonly music: LayeredMusic;
   private readonly radio: RadioPlayer;
   private readonly w3: W3Scape;
@@ -103,9 +104,9 @@ export class SynthAudio implements AudioPort, AudioScenePort {
     this.speech = this.lines;
     this.engine = new EngineLoop(this.sampleBank, this.samples.engine, () => this.host.graph, this.samples.carLoops);
   }
-  /** True while the recorded rain loop plays instead of the synthesized hiss alone. */
-  get recordedRain(): boolean {
-    return this.ambient.recordedRain;
+  /** The sky over the city (ADR-0112): the street's rain plays as hard as it falls. */
+  setWeather(weather: Weather): void {
+    this.ambient.setRain(rainShare(weather.rain), this.host.graph?.ctx.currentTime ?? 0);
   }
 
   /** True once a context exists. */

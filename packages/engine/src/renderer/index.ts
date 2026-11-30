@@ -4,6 +4,7 @@ export * from "./props";
 export * from "./city-kit";
 export * from "./city-kit-data";
 export * from "./babylon-renderer";
+export * from "./frame-capture";
 export * from "./atmosphere";
 export * from "./dressing";
 export * from "./model-loader";

@@ -10,6 +10,7 @@ import {
   QUEST_ECHO,
   type RenderPort,
   type Transform,
+  type Weather,
   contractTag,
   progressFlag,
 } from "@seki/core";
@@ -42,6 +43,11 @@ export class FakeRender implements RenderPort {
     this.effects.push(e.kind);
   }
   setAppearance() {}
+  /** Every sky handed to it (ADR-0112). */
+  weathers: Weather[] = [];
+  setWeather(w: Weather) {
+    this.weathers.push(w);
+  }
 }
 const audio: AudioPort = { play() {}, stopAll() {} };
 

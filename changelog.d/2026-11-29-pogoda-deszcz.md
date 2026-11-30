@@ -1,0 +1,1 @@
+Deszcz nie pada już bez przerwy: pogoda w Lublinie zmienia się co kilka godzin gry (pogodnie, pochmurno, mżawka, deszcz, ulewa z burzą, mgła, smog), deszcz pada łącznie około 28% czasu, a jego krople i szum są tak gęste, jak mocno pada (ADR-0112). Mgła, smog i mokre nawierzchnie przyjdą w kolejnym kroku.
