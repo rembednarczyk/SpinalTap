@@ -7,12 +7,20 @@ import { hex } from "./toon-material-factory";
 const mirrorsLamps = (key: string): boolean => (PRESETS as Record<string, { readonly water?: boolean }>)[key]?.water === true;
 
 /**
- * The wet street's share of the toon uniforms (ADR-0084): the district tint of the water,
+ * The wet street's share of the toon uniforms (ADR-0084): how wet it is (ADR-0112), the district tint of the water,
  * pushed to every material, and the lamps it mirrors, pushed only to the wet ground's.
  * Kept apart from `ToonMaterials`, which hands it its material cache (ADR-0031).
  */
+/** A street's wet from the weather's `wetness`: dry under 0.05, as wet as in the rain from 0.6 (drizzle's 0.3 half). */
+export const wetLook = (wetness: number): number => {
+  const t = Math.max(0, Math.min(1, (wetness - 0.05) / 0.55));
+  return t * t * (3 - 2 * t);
+};
+
 export class ToonWetGround {
   private tint = "#ffffff";
+  /** The rain's look (ADR-0084) until a weather is set: the city before ADR-0112. */
+  private wet = 1;
   private streaks: { pos: number[]; col: number[] } = { pos: [], col: [] };
 
   constructor(private readonly materials: ReadonlyMap<string, ShaderMaterial>) {}
@@ -22,6 +30,14 @@ export class ToonWetGround {
     if (color === this.tint) return;
     this.tint = color;
     for (const m of this.materials.values()) this.applyTint(m);
+  }
+
+  /** How wet the streets are (ADR-0112 `Weather.wetness`), pushed to every material on a change. */
+  setWetness(wetness: number): void {
+    const w = wetLook(wetness);
+    if (Math.abs(w - this.wet) < 0.005) return;
+    this.wet = w;
+    for (const m of this.materials.values()) m.setFloat("wetness", w);
   }
 
   /** The lamps the wet street mirrors (`lamp-streaks.ts`): xyz and seed, colour with its brightness. */
@@ -38,6 +54,7 @@ export class ToonWetGround {
 
   private applyTint(m: ShaderMaterial): void {
     m.setColor3("wetTint", hex(this.tint));
+    m.setFloat("wetness", this.wet);
   }
 
   private applyStreaks(m: ShaderMaterial): void {
