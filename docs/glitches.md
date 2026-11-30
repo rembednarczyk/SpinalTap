@@ -2390,6 +2390,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (29.11, audyt G-1028)
 - Pakiet właściciela: packages/sim (content/lublin/furniture.ts PARTS; figury przez figureLayout)
 - Test przyjęcia: pchnięcie w krzew, stojącą postać i siedzisko zatrzymuje gracza na co najmniej 0,45 m od środka
+- 30.11: w PR tylko granitowe siedziska (70, bryła do 0,5 m). Krzewy wstrzymane: bryły 20 krzewów pierścienia przed W-3 (ok. (2544; 336), y −25) wydłużają drugą falę korytarza S w w3-start-save-session (gracz poziomu 6 zabija 3 zamiast ≤ 2). Najpierw ustalić drogę fali przez pierścień, potem krzewy z decyzją o balansie. Stojące figury osobno.
 
 ### G-1036 Przystanki, potykacze, donice i ogródki kawiarni bez bryły
 - Ważność: S3 · Zasięg: bus-stop 18 z 19 (np. (233,9; −164,2)), a-frame-sign 30 (np. (546,0; −74,1)), planter 21 z 32 (np. (138,6; −56,3)), cafe-garden 38 (np. (−131,4; −163,4))
