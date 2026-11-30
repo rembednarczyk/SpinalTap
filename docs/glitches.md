@@ -2376,14 +2376,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (world/vehicle/world-car.ts)
 - Test przyjęcia: auto bez stood złapane pod mostem wraca na jezdnię pod pomostem, nie na pomost
 
-### G-1034 Łańcuchy rzędów słupków bez bryły: gracz przechodzi między słupkami
-- Ważność: S3 · Zasięg: całe miasto: 1608 odcinków łańcucha, 2848 m, np. (−95,1; −53,6), (−20,4; −188,1), (−96,2; −65,4), (−86,0; −253,8)
-- Opis: Audyt G-1028 (29.11): słupki (2590 w scenerii) mają bryły, ale łańcuch między nimi (wisi na 0,75 m, ponad STEP_HEIGHT 0,45) nie ma: w próbie ruchu 23 z 24 odcinków gracz przeszedł między słupkami.
-- Status: zgłoszone (29.11, audyt G-1028)
-- Pakiet właściciela: packages/sim (content/lublin/furniture.ts chainSegments, content/street-props.ts)
-- Test przyjęcia: próba ruchu poprzecznie do odcinka: gracz zatrzymany; kontrola skanu chain-walkable, baza 0
-- Gałąź fix/g1034-lancuchy-slupkow (29.11 w nocy, orkiestrator): cienki pryzmat wzdłuż każdego łańcucha w furnitureProps (bez zmiany furniturePrisms, więc rozstawienie mebli bez zmian), test bollard-chain-solid.test.ts pada bez, przechodzi z nim; żaden łańcuch nie przecina tras tłumu (0 z 1608). Przed PR-em dwie sprawy: (1) w3-site: łańcuch słupków (2484,5; 407,6) wisi w poprzek drogi pieszej na wschodnim końcu mostu Lutosławskiego i z bryłą zamyka prosty marsz z mostu na brzeg; reguła importu (props-rows.ts, blocked) nie zna drogi pieszej (dane ulic chunków mają 9 footway), więc potrzebna lista dróg bez łańcuchów albo sieć chodników OSM w Site; (2) flee-wall G-326: przechodzień 17:1002005 na deptaku (269,6; −148,2) omija nowy łańcuch (skręt 0,9 rad 0,5 m od niego) i potem waha się (5 i 3 skoki przy progu 2): ucieczka AI do poprawy przy nowych przeszkodach.
-
 ### G-1035 Krzewy, stojące figury i granitowe siedziska bez bryły
 - Ważność: S3 · Zasięg: shrubs 421 z 459 (np. (−142,9; −51,2), (1034,1; 312,4)), stojące figure 209 (np. (−78,2; −252,5), (512,7; −207,5)), granite-block 70 (np. (18,2; −45,7), (−61,3; −50,0))
 - Opis: Audyt G-1028 (29.11): próba ruchu przeszła środkiem krzewów 11 z 14, stojących ludzi 14 z 14, siedzisk 14 z 14. Siedzisko granitowe ma szczyt 0,45 m równy STEP_HEIGHT, więc jego bryła potrzebuje szczytu ok. 0,5 m, inaczej gracz na nie wejdzie. Siedzące figury siedzą na ławkach z bryłą.
@@ -2489,6 +2481,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch nie przecina pod kątem ≥ 30° osi drogi pieszej OSM (także sidewalk, crossing, most) ani korytarza szerokość/2 przy końcu drogi
+
+### G-1057 Trasy tłumu bez kontroli przecięcia z łańcuchami słupków
+- Ważność: S4 · Zasięg: miasto
+- Opis: Od #1230 łańcuchy są bryłą tylko w furnitureProps, nie w solidPrisms ani w indeksie tłumu (okręgi wokół słupków zapętlały trasy placów); dziś 0 tras przez łańcuch (weryfikator 30.11), ale brak testu: nowa trasa albo rząd słupków w poprzek trasy przejdzie bez czerwonego testu. Dodać asercję w crowd.test.ts albo kontrolę skanu.
+- Status: nowy
+- Pakiet właściciela: sim
+- Test przyjęcia: packages/sim/test/crowd.test.ts
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
