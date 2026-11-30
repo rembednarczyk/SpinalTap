@@ -12,6 +12,7 @@ import {
   type DerivedStats,
   type DialogueInterruptReason,
   type Vec3,
+  terrainHeightAt,
   addBloom,
   applyDamage,
   angleTo,
@@ -26,7 +27,11 @@ import {
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { crouchOf } from "../world/hitboxes";
-import { chestOf, hitscan, type HitscanResult, shotOrigin } from "../world/hitscan";
+import { chestOf, clearSight, hitscan, type HitscanResult, shotOrigin } from "../world/hitscan";
+import { LEVEL_GAP } from "../world/nav";
+import { groundOf } from "../world/ground";
+import { solidIndexOf } from "../world/solid-index";
+import { groundAt } from "./movement-system";
 import { consumeRound, loadedOf, readyToFire } from "../world/player-weapon";
 import { playerStatsOf } from "./player-control-system";
 import { disturb, isEngaged, noteViolence, offend, playerEngaged } from "../world/street";
@@ -230,18 +235,54 @@ const warnPlayer = (ctx: SimContext, shot: ShotRequest, hurtPlayer: boolean, imp
   }
 };
 
+/** Feet within this of the floor under them stand on it (m); in the air, as high as a jump lifts them (some 1.2 m). */
+const ON_FLOOR = 0.5;
+const OFF_FLOOR_JUMP = 1.4;
+/** A floor within this of the terrain is the ground (m): the paving's lift and a kerb's step, not a slab or a deck. */
+const FLOOR_IS_TERRAIN = 0.3;
+
+/**
+ * Does a body at `p` stand on the ground, or jump off it: the floor under it (`groundAt`, the
+ * movement's own: the terrain, a deck or the top of a solid within a step) is the terrain, not a
+ * slab, a deck or a cellar's floor, and its feet are on it or a jump over it. By the floor, not by
+ * the feet over the terrain: under the shelter's hatch the chunk's terrain lies a metre under the
+ * shelter's floor, so a jump there read as the street's ground (G-1024's fourth review).
+ */
+const onGround = (ctx: SimContext, p: Vec3, airborne = false): boolean => {
+  const grid = ctx.streamer.ground.gridAt(p.x, p.z);
+  if (grid === null) return false;
+  const solids = solidIndexOf(ctx.world).collidersNear(p.x - 0.5, p.z - 0.5, p.x + 0.5, p.z + 0.5);
+  const floor = groundAt(solids, groundOf(ctx.world), p.x, p.z, p.y);
+  if (Math.abs(floor - terrainHeightAt(grid, p.x, p.z)) >= FLOOR_IS_TERRAIN) return false;
+  const over = p.y - floor;
+  return over > -ON_FLOOR && over < (airborne ? OFF_FLOOR_JUMP : ON_FLOOR);
+};
+
 /**
  * Gangers within `radius` of a shot or a blow at `at` are alerted. A gang's own member who is not
  * fighting (a mugger at its victim, G-938) alerts none of its gang: they know what the noise is,
  * and taking it for the player's would set a whole territory on a player who only watched. Once
  * the member fights (alerted), its noise calls its gang as before.
+ *
+ * The noise carries on the level of whoever made it (`source`'s feet, else `at`) through the walls
+ * there, as before, but not through a floor or a ceiling: a ganger a storey up or down hears it only
+ * along an open line from `at` to its chest (down a stair's well, from a roof to the street). Before,
+ * the radius was flat whatever the storey, and the ambush in P-2's cutting woke to a shot in the
+ * shelter 3 m under it (G-1024). One level is feet within `LEVEL_GAP` of each other, or both on
+ * the ground: on a sloping street, or from a terrace down into an open cutting, both hear as before
+ * (the gang of Ruska's market, 1.9 m down the street from a shot, G-1024's review). The height over
+ * the terrain alone will not do: the terrain under Alchemia's flat floors steps by 3-6 m.
  */
-export const alertNearbyGangers = (ctx: SimContext, at: { x: number; z: number }, radius: number, source?: Entity): void => {
+export const alertNearbyGangers = (ctx: SimContext, at: Vec3, radius: number, source?: Entity): void => {
   const ownBusiness = source !== undefined && !source.player && source.ai !== undefined && !source.ai.alerted ? source.faction : undefined;
+  const from = source?.position ?? at;
+  const fromGround = onGround(ctx, from, source?.fall !== undefined);
   for (const g of ctx.world.with("ai")) {
     // Someone knocked out hears nothing (ADR-0065).
     if (g.unconscious || (ownBusiness !== undefined && g.faction === ownBusiness)) continue;
-    if (Math.hypot(g.position.x - at.x, g.position.z - at.z) <= radius) g.ai.alerted = true;
+    if (Math.hypot(g.position.x - at.x, g.position.z - at.z) > radius) continue;
+    const level = Math.abs(g.position.y - from.y) < LEVEL_GAP || (fromGround && onGround(ctx, g.position, g.fall !== undefined));
+    if (level || clearSight(ctx.world, at, chestOf(g))) g.ai.alerted = true;
   }
 };
 

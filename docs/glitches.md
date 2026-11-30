@@ -2314,7 +2314,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1024 Alarm gangu budzi strażników po odległości poziomej, przez piętra i ściany
 - Ważność: S3 · Zasięg: wszystkie miejsca zleceń z ekipą na kilku poziomach (np. skrytka Hebi: schron i przekop P-2)
 - Opis: Znalezisko weryfikatora #1171 (29.11): alertNearbyGangers budzi gangerów w promieniu liczonym w poziomie, bez względu na piętro i ściany, więc zasadzka w przekopie P-2 (3 m nad schronem) budzi się od strzałów w schronie. Psuje regułę 4 ADR-0110 (droga cicha) i ominięcie zasadzki (reguła 3).
-- Status: zgłoszone (29.11, weryfikator #1171)
+- Status: w PR (29.11, gałąź fix/g1024-alarm-przez-pietra); wcześniej: zgłoszone (29.11, weryfikator #1171)
 - Pakiet właściciela: packages/sim (systems/ai, alarm gangu)
 - Test przyjęcia: strzał w schronie skrytki Hebi nie budzi zasadzki w przekopie P-2; strzał w tym samym pomieszczeniu budzi jak dziś
 
