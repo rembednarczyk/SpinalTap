@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { INTERIORS, interiorAt } from "@seki/sim";
 import { SynthAudio } from "../src";
-import { INDOOR_STREET_LEVEL } from "../src/audio/soundscape-clock";
+import { INDOOR_STREET_LEVEL, streetLevelAt } from "../src/audio/soundscape-clock";
+import { W3_STREET_LEVEL } from "../src/audio/w3-sound-map";
 import { FakeAudioContext, ManualTimer } from "./fixtures/fake-audio-context";
 
 /**
@@ -47,4 +48,15 @@ describe("the street heard from a room (G-1048)", () => {
     }
     expect(checked).toBeGreaterThan(30);
   });
+
+  it("keeps W-3's own levels in its hall, basement and Tessen's office, a room of the list too", () => {
+    const office = inside("tessen-office");
+    expect(interiorAt(office)).not.toBeNull();
+    const pose = { position: office, yaw: 0, speed: 0 };
+    expect(streetLevelAt(pose, "office")).toBe(W3_STREET_LEVEL.office);
+    expect(streetLevelAt(pose, "hall")).toBe(W3_STREET_LEVEL.hall);
+    expect(streetLevelAt(pose, "basement")).toBe(W3_STREET_LEVEL.basement);
+    expect(streetLevelAt(pose, "outside")).toBe(INDOOR_STREET_LEVEL);
+  });
 });
+
