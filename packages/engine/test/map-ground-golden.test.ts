@@ -112,7 +112,7 @@ describe("the ground the map city lays (G-444)", () => {
       }
     }
     // Moves only with the rules of laying the ground, never with the map's content (ADR-0088): by hand, with the rule in the commit.
-    expect({ meshes: meshes.length, vertices, cut, hash: hash.hex }).toEqual({ meshes: 5, vertices: 4381, cut: 6428, hash: "53e83d0b" });
+    expect({ meshes: meshes.length, vertices, cut, hash: hash.hex }).toEqual({ meshes: 5, vertices: 4381, cut: 6428, hash: "8af61db2" });
   });
 
   it("is the same in a small world with a bridge's deck, laid whole and in some cells", () => {

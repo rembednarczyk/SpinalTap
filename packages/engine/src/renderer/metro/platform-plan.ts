@@ -35,7 +35,7 @@ const C = {
   rail: hexColor("#9aa1aa"),
   tunnel: hexColor("#050608"),
   strip: hexColor("#eef6ff", DRESS_FLAG.lit),
-  screen: hexColor("#4f7488", DRESS_FLAG.wet),
+  screen: hexColor("#4f7488", DRESS_FLAG.glass),
   doorLamp: hexColor("#39ff8a", DRESS_FLAG.lit),
 } as const;
 

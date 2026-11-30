@@ -16,8 +16,10 @@ export interface Vec {
 export const DRESS_FLAG = {
   /** Ordinary painted surface. */
   solid: 1,
-  /** Wet: puddles and the deck's asphalt catch the street lights like glass. */
+  /** Wet: puddles and the deck's asphalt catch the street lights like glass, as wet as the weather (ADR-0112). */
   wet: 0.5,
+  /** Glass and water: a mirror whatever the weather (the metro's glass and screens, the map's water). */
+  glass: 0.66,
   /** Self-lit: neon tubes, road studs, vending machine fronts. */
   lit: 0,
 } as const;
