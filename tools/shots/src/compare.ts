@@ -17,6 +17,8 @@
  * `report.json` (refs, SHAs, load, numbers of `metrics.ts` for every spot) and the logs. Prints
  * one line a spot. Exits 1 when a ref failed to build or shoot, or a spot has no pair. Shots of a
  * committed ref are reused from `<work>/cache` on the next run with the same spots (`--no-cache`).
+ * `SHOT_MODELS` and `SHOT_WEATHER` (a held sky, `?weather=`, ADR-0112, G-1044) go through to the
+ * spec and into the cache key; a ref older than the spec's `SHOT_WEATHER` keeps its own sky.
  */
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -70,7 +72,7 @@ const cleanup = () => {
 
 const cacheRoot = join(work, "cache");
 const cacheKey = (ref: string, spotsFile: string): string | null =>
-  opt["no-cache"] || ref === "HEAD" ? null : shotsCacheKey(root, ref, hour, [readFileSync(spotsFile), readFileSync(join(root, SPEC)), process.env.SHOT_MODELS ?? ""]);
+  opt["no-cache"] || ref === "HEAD" ? null : shotsCacheKey(root, ref, hour, [readFileSync(spotsFile), readFileSync(join(root, SPEC)), process.env.SHOT_MODELS ?? "", process.env.SHOT_WEATHER ?? ""]);
 const pruneCache = (): void => pruneShotsCache(cacheRoot);
 
 /** One ref: from the cache, or checkout, build, the spec, and everything but the shots removed again. */
