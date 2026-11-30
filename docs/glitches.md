@@ -2482,13 +2482,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch nie przecina pod kątem ≥ 30° osi drogi pieszej OSM (także sidewalk, crossing, most) ani korytarza szerokość/2 przy końcu drogi
 
-### G-1058 Strażnicy Tessen nie rozchodzą się wokół gracza na 35° na innych ziarnach (attack-tokens)
-- Ważność: S3 · Zasięg: walki z grupą wrogów (ADR-0089 etap 4)
-- Opis: Przegląd ziaren 30.11 (docs/plany/przeglad-ziaren-30-11.md): test attack-tokens „rest part round her to 35° or more” przechodzi na ziarnie 2, a na ziarnie 3 najmniejszy rozstaw osiadłego strażnika to 0,572 rad (33°), na ziarnie 4 0,532 rad (30°), poniżej SPREAD 0,611. Reguła gry, nie próg testu: do zbadania, czemu obchodzenie gracza staje przed SPREAD.
-- Status: nowy
-- Pakiet właściciela: sim (systems/ai/ganger-tokens.ts)
-- Test przyjęcia: packages/sim/test/attack-tokens.test.ts
-
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
