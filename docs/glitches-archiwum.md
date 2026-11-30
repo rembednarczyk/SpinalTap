@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1049 Świetlik Alchemii znika z daleka: bryła zastępcza pokazuje otwarty otwór atrium
+- Ważność: S4 · Zasięg: lokalnie: dach Alchemii widziany z ponad 135 m (wieże, wyższe piętra)
+- Opis: Bryła zastępcza Alchemii z daleka (alchemia-far) powstaje tylko z części kolizyjnych, a świetlik #1214 jest niekolizyjny, więc ponad 135 m widać otwór atrium w zielonym dachu jak przed zmianą. Z ulic niewidoczne (kurator: linia nad balustradą sięga wierzchu dopiero z ok. 190 m), widać z wież i wyższych pięter.
+- Status: naprawione (30.11, 1217 scalony); wcześniej: zgłoszone (30.11, weryfikator #1214)
+- Pakiet właściciela: packages/engine (renderer/alchemia/alchemia-far.ts)
+- Test przyjęcia: packages/engine/test/alchemia-far.test.ts: bryła zastępcza ma płytę albo ramę nad atrium
+- 30.11: poprawka w PR (fix/g1049-swietlik-z-daleka): bryła zastępcza dostaje jedną taflę szkła (DRESS_FLAG.glass) skierowaną w górę na wierzchu świetlika; z dołu tylna ściana odrzucona, atrium dalej widzi niebo.
+
 ### G-1047 Kałuże dekoracji na suchej ulicy zostają ciemną matową plamą
 - Ważność: S4 · Zasięg: miasto
 - Opis: Od #1204 wetFlag * wetness gasi połysk i odbicie kałuż dekoracji (flaga mokrości 0,5 w alfie wierzchołka), ale ich albedo zostaje, więc przy wetness 0 na ulicy leżą ciemne plamy bez połysku. Kierunek: kałuża znika z mokrością (discard z ditheringiem progu wetness), jak wysychająca woda.

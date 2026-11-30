@@ -2450,14 +2450,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (audio/soundscape-clock, ambience setStreetLevel)
 - Test przyjęcia: packages/engine/test: setStreetLevel dla wnętrz z ADR-0082 i metra (ADR-0036)
 - 30.11: poprawka w PR (fix/g1048-ulica-we-wnetrzach): poziom ulicy 0,35 we wnętrzach z INTERIORS (interiorAt pozy słuchacza, soundscape-clock.ts), W-3 bez zmian. Wagon metra zostaje: dźwięk nie dostaje przejazdu (AudioPort bez metra), osobno.
-
-### G-1049 Świetlik Alchemii znika z daleka: bryła zastępcza pokazuje otwarty otwór atrium
-- Ważność: S4 · Zasięg: lokalnie: dach Alchemii widziany z ponad 135 m (wieże, wyższe piętra)
-- Opis: Bryła zastępcza Alchemii z daleka (alchemia-far) powstaje tylko z części kolizyjnych, a świetlik #1214 jest niekolizyjny, więc ponad 135 m widać otwór atrium w zielonym dachu jak przed zmianą. Z ulic niewidoczne (kurator: linia nad balustradą sięga wierzchu dopiero z ok. 190 m), widać z wież i wyższych pięter.
-- Status: zgłoszone (30.11, weryfikator #1214)
-- Pakiet właściciela: packages/engine (renderer/alchemia/alchemia-far.ts)
-- Test przyjęcia: packages/engine/test/alchemia-far.test.ts: bryła zastępcza ma płytę albo ramę nad atrium
-- 30.11: poprawka w PR (fix/g1049-swietlik-z-daleka): bryła zastępcza dostaje jedną taflę szkła (DRESS_FLAG.glass) skierowaną w górę na wierzchu świetlika; z dołu tylna ściana odrzucona, atrium dalej widzi niebo.
+- 30.11: #1216 scalony (wnętrza z INTERIORS 0,35, W-3 bez zmian). Zostaje wagon metra: dźwięk nie dostaje przejazdu; wpis otwarty tylko dla metra.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
