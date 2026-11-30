@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { StreetPropKind } from "@seki/core";
 import { Simulation } from "../src";
 import { WORLD_STREET_PROPS } from "../src/content/street-props";
-import { furnitureProps, furnitureRadius } from "../src/content/lublin/furniture";
+import { furnitureProps, furnitureRadius, solidRadius } from "../src/content/lublin/furniture";
 import { input, run, teleportPlayer } from "./helpers";
 
 /**
@@ -38,6 +38,8 @@ describe("street furniture a body stops at (G-1036)", () => {
     for (const item of all.slice(0, 20)) {
       expect(furnitureProps([item]).length, `${kind} at ${item.x},${item.z}`).toBe(1);
       expect(furnitureRadius(item)).toBe(0);
+      // The scan's reach of a piece (G-1043): its body-only solid counts, the map's room does not.
+      expect(solidRadius(item), `${kind} at ${item.x},${item.z}`).toBeGreaterThan(0.07);
     }
   });
 

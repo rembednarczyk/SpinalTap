@@ -178,7 +178,7 @@ import { INTERIORS, interiorAt } from "../../../packages/sim/src/content/interio
 import { CLINIC_DOOR, KOI_DOOR } from "../../../packages/sim/src/content/interiors";
 import { CAPSULE_DOOR, CAPSULE_SITE } from "../../../packages/sim/src/content/capsule-room";
 import { furnitureNear } from "../../../packages/sim/src/content/furniture-index";
-import { BOLLARD, alongSegment, anchors, chainSegments, chainThrough, distanceToPiece, furniturePrisms, furnitureRadius, turnLocal } from "../../../packages/sim/src/content/lublin/furniture";
+import { BOLLARD, alongSegment, anchors, chainSegments, chainThrough, distanceToPiece, furniturePrisms, furnitureRadius, solidRadius, turnLocal } from "../../../packages/sim/src/content/lublin/furniture";
 import { CANOPY_POST, LUBLIN_CHUNKS, LUBLIN_STREET_PROPS, buildingView, canopyPosts, isLandmark } from "../../../packages/sim/src/content/lublin";
 import { LUBLIN_CONSTRUCTION_SITES } from "../../../packages/sim/src/content/lublin/construction";
 import { inBuilding, nearestWall } from "../../../packages/sim/src/content/lublin/places";
@@ -794,12 +794,12 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     CROWD_LANES.filter((l) => !l.id.startsWith("targ-") && !l.id.startsWith("doki-")).flatMap((l) =>
       l.points.flatMap(([x, z]) => (cars.some((r) => projectOn(r.points, x, z).d < 2.5) ? [{ at: near(x, z), what: l.id }] : [])),
     ),
-  /** A solid piece of furniture (covers and bollards aside) a car would drive into. */
+  /** A solid piece of furniture (covers and bollards aside) a car would drive into, its body-only solids too (G-1043). */
   "furniture-in-car-lane": () =>
     Object.values(WORLD_STREET_PROPS)
       .flat()
-      .filter((i) => i.prop !== "manhole" && i.prop !== "bollard" && furnitureRadius(i) > 0)
-      .flatMap((i) => (cars.some((r) => fromStreetLane(r, i.x, i.z) < furnitureRadius(i) + 0.9) ? [{ at: near(i.x, i.z), what: i.prop }] : [])),
+      .filter((i) => i.prop !== "manhole" && i.prop !== "bollard" && solidRadius(i) > 0)
+      .flatMap((i) => (cars.some((r) => fromStreetLane(r, i.x, i.z) < solidRadius(i) + 0.9) ? [{ at: near(i.x, i.z), what: i.prop }] : [])),
   /**
    * A piece people walk round (a café's garden, a board, a bench, a bin, a stall…) in the clear zone
    * before a door (ADR-0094 stage 1): an entrance of the map, a passage's mouth (the gates, Trasa

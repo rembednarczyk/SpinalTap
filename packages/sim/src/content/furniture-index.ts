@@ -1,6 +1,6 @@
 import type { StreetPropItem } from "@seki/core";
 import type { PrismDef } from "../world/prism";
-import { distanceToPiece, furnitureRadius, solidPrisms } from "./lublin/furniture";
+import { distanceToPiece, furnitureRadius, solidPrisms, solidRadius } from "./lublin/furniture";
 import { WORLD_STREET_PROPS } from "./street-props";
 
 /**
@@ -34,10 +34,8 @@ for (const items of Object.values(WORLD_STREET_PROPS)) {
   for (const item of items) {
     const r = furnitureRadius(item);
     if (r > 0) add(cells, { x: item.x, z: item.z, r, item });
-    const prisms = solidPrisms(item);
-    let br = 0;
-    for (const p of prisms) for (const q of p.points) br = Math.max(br, Math.hypot(q.x, q.z));
-    if (br > 0) add(bodyCells, { x: item.x, z: item.z, r: br, item, prisms });
+    const br = solidRadius(item);
+    if (br > 0) add(bodyCells, { x: item.x, z: item.z, r: br, item, prisms: solidPrisms(item) });
   }
 }
 
