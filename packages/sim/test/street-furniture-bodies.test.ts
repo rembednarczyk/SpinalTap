@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StreetPropKind } from "@seki/core";
+import { FIGURE_POSES, type StreetPropItem, type StreetPropKind, figureFootprint, figureLayout, figureVariant, isSitting } from "@seki/core";
 import { Simulation } from "../src";
 import { WORLD_STREET_PROPS } from "../src/content/street-props";
 import { furnitureProps, furnitureRadius, solidRadius } from "../src/content/lublin/furniture";
@@ -12,10 +12,16 @@ import { input, run, teleportPlayer } from "./helpers";
  * the city moves.
  */
 
-const KINDS = ["bus-stop", "a-frame-sign", "planter", "granite-block", "shrubs"] as const satisfies readonly StreetPropKind[];
+const KINDS = ["bus-stop", "a-frame-sign", "planter", "granite-block", "shrubs", "figure"] as const satisfies readonly StreetPropKind[];
 
-/** The map's pieces of a kind (Alchemia's own pieces have their solids in its content, G-1037). */
-const pieces = (kind: StreetPropKind) => Object.values(WORLD_STREET_PROPS).flat().filter((i) => i.prop === kind);
+/**
+ * The map's pieces of a kind (Alchemia's own pieces have their solids in its content, G-1037); of the
+ * still figures, those standing (G-1035): a sitter sits on its seat's solid.
+ */
+const pieces = (kind: StreetPropKind) =>
+  Object.values(WORLD_STREET_PROPS)
+    .flat()
+    .filter((i) => i.prop === kind && (kind !== "figure" || !isSitting(figureLayout(i.variant).pose)));
 
 /** How near the player gets to the piece's centre walking at it from 2.5 m off along `dir`. */
 const closest = (sim: Simulation, x: number, y: number, z: number, dir: number): number => {
@@ -32,6 +38,22 @@ const closest = (sim: Simulation, x: number, y: number, z: number, dir: number):
 };
 
 describe("street furniture a body stops at (G-1036)", () => {
+  it("a sitting figure keeps no solid of its own: it sits on its seat's", () => {
+    const sitters = Object.values(WORLD_STREET_PROPS)
+      .flat()
+      .filter((i) => i.prop === "figure" && isSitting(figureLayout(i.variant).pose));
+    expect(sitters.length).toBeGreaterThan(0);
+    expect(furnitureProps(sitters)).toEqual([]);
+  });
+
+  it("a still figure's solid is its feet's circle by core's layout, for every pose", () => {
+    for (const pose of FIGURE_POSES) {
+      const f = { pose, body: "b" as const, seat: 0, look: 7 };
+      const item: StreetPropItem = { prop: "figure", x: 0, y: 0, z: 0, yaw: 0, variant: figureVariant(f) };
+      expect(solidRadius(item), pose).toBeCloseTo(isSitting(pose) ? 0 : Math.max(...figureFootprint(f).map((c) => Math.hypot(c.x, c.z) + c.r)), 2);
+    }
+  });
+
   it.each(KINDS)("%s has a solid for bodies, and keeps no more room on the map than before", (kind) => {
     const all = pieces(kind);
     expect(all.length).toBeGreaterThan(0);
@@ -48,7 +70,7 @@ describe("street furniture a body stops at (G-1036)", () => {
     const all = pieces(kind);
     for (const item of all.filter((_, k) => k % Math.max(1, Math.floor(all.length / 3)) === 0).slice(0, 3)) {
       for (const dir of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
-        expect(closest(sim, item.x, item.y, item.z, dir), `${kind} at ${item.x.toFixed(1)},${item.z.toFixed(1)} from ${dir.toFixed(2)}`).toBeGreaterThan(0.3);
+        expect(closest(sim, item.x, item.y, item.z, dir), `${kind} at ${item.x.toFixed(1)},${item.z.toFixed(1)} from ${dir.toFixed(2)}`).toBeGreaterThan(kind === "figure" ? 0.45 : 0.3);
       }
     }
   }, 60_000);
