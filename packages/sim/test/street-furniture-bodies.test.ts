@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { FIGURE_POSES, type StreetPropItem, type StreetPropKind, figureFootprint, figureLayout, figureVariant, isSitting } from "@seki/core";
+import { type DomainEvents, FIGURE_POSES, type StreetPropItem, type StreetPropKind, figureFootprint, figureLayout, figureVariant, isSitting } from "@seki/core";
 import { Simulation } from "../src";
 import { WORLD_STREET_PROPS } from "../src/content/street-props";
 import { furnitureProps, furnitureRadius, solidRadius } from "../src/content/lublin/furniture";
-import { input, run, teleportPlayer } from "./helpers";
+import { collect, input, run, teleportPlayer } from "./helpers";
 
 /**
  * Street furniture a body stops at (G-1036, the audit of G-1028): a bus stop's post, an A-frame
@@ -46,13 +46,47 @@ describe("street furniture a body stops at (G-1036)", () => {
     expect(furnitureProps(sitters)).toEqual([]);
   });
 
-  it("a still figure's solid is its feet's circle by core's layout, for every pose", () => {
+  it("a standing figure's solid is as wide as its feet's circle by core's layout and a chest deep, for every pose", () => {
     for (const pose of FIGURE_POSES) {
       const f = { pose, body: "b" as const, seat: 0, look: 7 };
       const item: StreetPropItem = { prop: "figure", x: 0, y: 0, z: 0, yaw: 0, variant: figureVariant(f) };
-      expect(solidRadius(item), pose).toBeCloseTo(isSitting(pose) ? 0 : Math.max(...figureFootprint(f).map((c) => Math.hypot(c.x, c.z) + c.r)), 2);
+      const points = furnitureProps([item]).flatMap((p) => p.prisms!.flatMap((q) => q.points));
+      if (isSitting(pose)) {
+        expect(points, pose).toEqual([]);
+        continue;
+      }
+      const r = Math.max(...figureFootprint(f).map((c) => Math.hypot(c.x, c.z) + c.r));
+      expect(Math.max(...points.map((q) => Math.abs(q.x))), pose).toBeCloseTo(r, 3);
+      expect(Math.max(...points.map((q) => Math.abs(q.z))), pose).toBeCloseTo(0.13, 3);
     }
   });
+
+  // The verifier of #1247: on a post 0.6 m across a pull-up ended on a figure's head (342 of 720 runs).
+  it("gives no pull-up onto a standing figure's head: a run and a jump at it from four sides", () => {
+    const sim = Simulation.create({ seed: 1 });
+    const all = pieces("figure");
+    const hips = all.filter((i) => figureLayout(i.variant).pose === "hips");
+    const some = [...hips.slice(0, 3), ...all.filter((i) => figureLayout(i.variant).pose !== "hips").slice(0, 2)];
+    const mantles = collect<DomainEvents["Mantled"]>(sim, "Mantled");
+    for (const item of some) {
+      for (const dir of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+        for (const off of [-0.1, 0, 0.1]) {
+          const [sx, sz] = [Math.cos(dir) * off, -Math.sin(dir) * off];
+          teleportPlayer(sim, { x: item.x + sx - Math.sin(dir) * 3, y: item.y, z: item.z + sz - Math.cos(dir) * 3 }, dir);
+          run(sim, 4);
+          run(sim, 10, input({ moveZ: 1 }));
+          sim.step(input({ moveZ: 1, jump: true }));
+          run(sim, 40, input({ moveZ: 1 }));
+          run(sim, 30);
+          const p = sim.player()!.position;
+          expect(p.y - item.y, `on the figure at ${item.x.toFixed(1)},${item.z.toFixed(1)} from ${dir.toFixed(2)}`).toBeLessThan(1);
+        }
+      }
+    }
+    // None ends on a figure (a pull-up onto a counter or a wall beside one is the furniture's own).
+    const onHead = mantles.filter((m) => some.some((i) => Math.hypot(m.at.x - i.x, m.at.z - i.z) < 0.5 && m.at.y > i.y + 1.5));
+    expect(onHead.map((m) => `${m.at.x.toFixed(2)},${m.at.y.toFixed(2)},${m.at.z.toFixed(2)}`)).toEqual([]);
+  }, 60_000);
 
   it.each(KINDS)("%s has a solid for bodies, and keeps no more room on the map than before", (kind) => {
     const all = pieces(kind);
