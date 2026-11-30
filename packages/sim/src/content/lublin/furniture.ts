@@ -418,8 +418,13 @@ const BODY_PARTS: Partial<Record<StreetPropKind, (item: StreetPropItem) => reado
 /** The body-only solids of a piece (`BODY_PARTS`), relative to its foot; none for other kinds. */
 const bodyPrisms = (item: StreetPropItem): PrismDef[] => (BODY_PARTS[item.prop]?.(item) ?? []).map((p) => prismOf(item.yaw, p));
 
-/** Every solid a body meets at a piece: the map's (`furniturePrisms`), the body-only ones (G-1036) and a bollard's chains (G-1034). */
-export const solidPrisms = (item: StreetPropItem): PrismDef[] => [...furniturePrisms(item), ...bodyPrisms(item), ...chainPrisms(item)];
+/**
+ * Every solid a body meets at a piece: the map's (`furniturePrisms`) and the body-only ones (G-1036).
+ * A bollard's chains (G-1034) stay out: the crowd bends round these as circles about the piece, and a
+ * row's chains as circles of 2.7 m round each post looped the squares' routes; no crowd route crosses
+ * a chain (0 of 1608), so only the simulation's solids (`furnitureProps`) take them.
+ */
+export const solidPrisms = (item: StreetPropItem): PrismDef[] => [...furniturePrisms(item), ...bodyPrisms(item)];
 
 /** The footprint radius of every solid a body meets at a piece (`solidPrisms`), 0 without one. */
 export const solidRadius = (item: StreetPropItem): number => {
@@ -428,10 +433,10 @@ export const solidRadius = (item: StreetPropItem): number => {
   return r;
 };
 
-/** The solid pieces of a chunk's furniture as scenery props of the game, in table order. */
+/** The solid pieces of a chunk's furniture as scenery props of the game, in table order; a bollard with its chains. */
 export const furnitureProps = (items: readonly StreetPropItem[]): StaticProp[] =>
   items.flatMap((item) => {
-    const prisms = solidPrisms(item);
+    const prisms = [...solidPrisms(item), ...chainPrisms(item)];
     if (prisms.length === 0) return [];
     return [{ center: { x: item.x, y: item.y, z: item.z }, view: NO_VIEW, solid: true, prisms, scenery: true, seeThrough: true } satisfies StaticProp];
   });
