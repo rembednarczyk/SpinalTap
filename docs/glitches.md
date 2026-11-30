@@ -2454,20 +2454,26 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 30.11: poprawka w PR (fix/g1048-ulica-we-wnetrzach): poziom ulicy 0,35 we wnętrzach z INTERIORS (interiorAt pozy słuchacza, soundscape-clock.ts), W-3 bez zmian. Wagon metra zostaje: dźwięk nie dostaje przejazdu (AudioPort bez metra), osobno.
 - 30.11: #1216 scalony (wnętrza z INTERIORS 0,35, W-3 bez zmian). Zostaje wagon metra: dźwięk nie dostaje przejazdu; wpis otwarty tylko dla metra.
 
-### G-1050 Ławice chmur kopuły nieba niewidoczne w grze: niebo jednolite od horyzontu po zenit
-- Ważność: S3 · Zasięg: miasto: całe niebo, w dzień i w nocy
-- Opis: Zrzuty z Krakowskiego (30.11, scratchpad haze/sky2 i sky3: pochylenie −0,35 i −1,1, pogodnie i burza, 12:00 i 22:00) pokazują niebo jednolite w kolorze mgły dnia (#6f7e8c), bez ławic chmur, choć shader nieba miesza cloudLit #a3a9b4 z zenitem #5d6b7c tam, gdzie fbm przekracza próg. Kopuła (średnica 600, maxZ 320) jest tworzona; coś ją zasłania (pas skyline, mgła dalekiego miasta, kolejność rysowania) albo uv chmur przy zenicie zlewa się w jedną próbkę. Gałąź feat/adr0112-chmury (8f74388e, zachmurzenie według pogody: progi cloudBanks) czeka na wyjaśnienie, bo bez widocznych ławic nie zmienia obrazu.
-- Status: w naprawie (30.11, feat/adr0112-chmury); wcześniej: zgłoszone (30.11, orkiestrator przy ADR-0112)
-- Pakiet właściciela: packages/engine (renderer/atmosphere.ts, far-city, skyline)
-- Test przyjęcia: e2e/zrzut nieba: odchylenie jasności górnej części kadru różne dla pogodnego i burzy
-- 30.11, łowca: przyczyna w shaderze, nie zasłonięcie. Zenit na zrzucie = DAY_ZENITH, kopuła się rysuje. SKY_FRAGMENT: uv = d.xz / max(d.y, 0.08) * 0.35 mieści półkulę nad 25° w 1–2 komórkach najniższej oktawy fbm (średnia ok. 0,43 < progu 0,48), a za dnia cloudLit*(0.45+0.55*lit) ma prawie kolor nieba (różnica < 15/255). Render shadera: chmury zmieniają < 10/255 i 0% pikseli nad 40°. Poprawka: skala uv ok. 1,4, smoothstep(0.42, 0.62), jasność 0.7+0.3*lit, waga 0,9 (37–52% pikseli zmienionych o ≥ 8/255 na 10–60°); zmienia migawkę NPR. Gałąź feat/adr0112-chmury dopasować do nowych progów. Pliki łowcy: scratchpad haze/g1050-*.
-
 ### G-1051 Granitowe siedzisko: gracz stoi ok. 5 cm nad kamieniem po wskoczeniu (bryła 0,5 m, model 0,45 m)
 - Ważność: S4 · Zasięg: miasto
 - Opis: #1221: bryła wyżej od modelu, żeby nie wchodzić krokiem (grunt obok do 3,2 cm wyżej, próg kroku 0,45 m); propozycja: model graniteBlock w prop-street.ts do wierzchu 0,5 m
 - Status: nowy
 - Pakiet właściciela: engine
 - Test przyjęcia: packages/sim/test/street-furniture-bodies.test.ts
+
+### G-1052 Pochmurne niebo prawie jak pogodne: ławice na 16–23% kopuły, zenit bez zmian
+- Ważność: S4 · Zasięg: miasto: niebo przy pogodzie overcast
+- Opis: Po #1225 (weryfikator, runda 2): cloud 0,7 daje progi ok. 0,50–0,69; GPU 16–23% pikseli z chmurą na 10–60°, 3–4% na 60–90°; widok pochylony o −1,1 o 22:00: jasność 7,4 przy pochmurnym i 7,3 przy pogodnym. Pochmurno nie może przekroczyć deszczu (ok. 45%, kadr referencyjny), ale punkt tabeli CLOUD_BANKS przy 0,7 da się obniżyć.
+- Status: nowy
+- Pakiet właściciela: engine
+- Test przyjęcia: packages/engine/test/sky-cloud.test.ts
+
+### G-1053 Burza za dnia jaśniejsza od pogodnego nieba
+- Ważność: S4 · Zasięg: miasto: niebo w dzień przy burzy
+- Opis: Po #1225 (weryfikator, runda 2): pokrywa burzy w kolorze DAY_CLOUDS (#a3a9b4 · 0,7) zakrywa całe niebo; widok pochylony o −1,1 o 12:00 ma jasność 117,3 przy burzy i 105,6 przy pogodnym, a prawdziwa burza za dnia jest ciemniejsza. Propozycja: kolor chmur przyciemniany z zachmurzeniem.
+- Status: nowy
+- Pakiet właściciela: engine
+- Test przyjęcia: packages/engine/test/sky-cloud.test.ts
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

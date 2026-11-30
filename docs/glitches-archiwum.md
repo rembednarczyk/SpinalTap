@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1050 Ławice chmur kopuły nieba niewidoczne w grze: niebo jednolite od horyzontu po zenit
+- Ważność: S3 · Zasięg: miasto: całe niebo, w dzień i w nocy
+- Opis: Zrzuty z Krakowskiego (30.11, scratchpad haze/sky2 i sky3: pochylenie −0,35 i −1,1, pogodnie i burza, 12:00 i 22:00) pokazują niebo jednolite w kolorze mgły dnia (#6f7e8c), bez ławic chmur, choć shader nieba miesza cloudLit #a3a9b4 z zenitem #5d6b7c tam, gdzie fbm przekracza próg. Kopuła (średnica 600, maxZ 320) jest tworzona; coś ją zasłania (pas skyline, mgła dalekiego miasta, kolejność rysowania) albo uv chmur przy zenicie zlewa się w jedną próbkę. Gałąź feat/adr0112-chmury (8f74388e, zachmurzenie według pogody: progi cloudBanks) czeka na wyjaśnienie, bo bez widocznych ławic nie zmienia obrazu.
+- Status: naprawione (30.11, 1225 scalony); wcześniej: w naprawie (30.11, feat/adr0112-chmury); wcześniej: zgłoszone (30.11, orkiestrator przy ADR-0112)
+- Pakiet właściciela: packages/engine (renderer/atmosphere.ts, far-city, skyline)
+- Test przyjęcia: e2e/zrzut nieba: odchylenie jasności górnej części kadru różne dla pogodnego i burzy
+- 30.11, łowca: przyczyna w shaderze, nie zasłonięcie. Zenit na zrzucie = DAY_ZENITH, kopuła się rysuje. SKY_FRAGMENT: uv = d.xz / max(d.y, 0.08) * 0.35 mieści półkulę nad 25° w 1–2 komórkach najniższej oktawy fbm (średnia ok. 0,43 < progu 0,48), a za dnia cloudLit*(0.45+0.55*lit) ma prawie kolor nieba (różnica < 15/255). Render shadera: chmury zmieniają < 10/255 i 0% pikseli nad 40°. Poprawka: skala uv ok. 1,4, smoothstep(0.42, 0.62), jasność 0.7+0.3*lit, waga 0,9 (37–52% pikseli zmienionych o ≥ 8/255 na 10–60°); zmienia migawkę NPR. Gałąź feat/adr0112-chmury dopasować do nowych progów. Pliki łowcy: scratchpad haze/g1050-*.
+
 ### G-1049 Świetlik Alchemii znika z daleka: bryła zastępcza pokazuje otwarty otwór atrium
 - Ważność: S4 · Zasięg: lokalnie: dach Alchemii widziany z ponad 135 m (wieże, wyższe piętra)
 - Opis: Bryła zastępcza Alchemii z daleka (alchemia-far) powstaje tylko z części kolizyjnych, a świetlik #1214 jest niekolizyjny, więc ponad 135 m widać otwór atrium w zielonym dachu jak przed zmianą. Z ulic niewidoczne (kurator: linia nad balustradą sięga wierzchu dopiero z ok. 190 m), widać z wież i wyższych pięter.
