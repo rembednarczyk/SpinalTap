@@ -2392,6 +2392,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: pchnięcie w krzew, stojącą postać i siedzisko zatrzymuje gracza na co najmniej 0,45 m od środka
 - 30.11: w PR tylko granitowe siedziska (70, bryła do 0,5 m). Krzewy wstrzymane: bryły 20 krzewów pierścienia przed W-3 (ok. (2544; 336), y −25) wydłużają drugą falę korytarza S w w3-start-save-session (gracz poziomu 6 zabija 3 zamiast ≤ 2). Najpierw ustalić drogę fali przez pierścień, potem krzewy z decyzją o balansie. Stojące figury osobno.
 - 30.11: granitowe siedziska z bryłą 0,55 × 0,55 × 0,5 m w main (#1221, weryfikator PRZYJĘTE; zawis 5 cm po wskoczeniu w G-1051). Zostają krzewy (bryły wydłużają drugą falę W-3 w korytarzu S: 3 zabicia zamiast najwyżej 2, potrzebna decyzja o balansie) i stojące figury.
+- 30.11: krzewy z bryłą ciała w main (#1227, weryfikator PRZYJĘTE): 299 krzewów z WORLD_STREET_PROPS; test korytarza S W-3 na poziomie 6 z mediany ziaren 75–77 (raster nawigacji w kawałkach, ziarno 77 chaotyczne także bez krzewów; decyzja użytkownika: bryły bez zmiany trudności). Zostają: 160 krzewów Alchemii (front-green 124, dach 20, front-rooms 14, hala 2) bez bryły ciała (razem z G-1037) i stojące figury.
 
 ### G-1036 Przystanki, potykacze, donice i ogródki kawiarni bez bryły
 - Ważność: S3 · Zasięg: bus-stop 18 z 19 (np. (233,9; −164,2)), a-frame-sign 30 (np. (546,0; −74,1)), planter 21 z 32 (np. (138,6; −56,3)), cafe-garden 38 (np. (−131,4; −163,4))
@@ -2474,6 +2475,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: engine
 - Test przyjęcia: packages/engine/test/sky-cloud.test.ts
+
+### G-1054 Krzewy z bryłą poza kontrolą prop-blocks-entrance
+- Ważność: S4 · Zasięg: miasto
+- Opis: KEEPS_OFF_ENTRANCES (tools/osm-import/src/props-entrances.ts) nie ma shrubs; od #1227 krzew ma bryłę ciała, a skan nie sprawdza krzewu przed drzwiami (dziś 0 w 1,2 m, weryfikator 30.11)
+- Status: nowy
+- Pakiet właściciela: tools
+- Test przyjęcia: tools/glitch-scan/test/glitch-scan.test.ts
+
+### G-1055 Krzewy na biegu schodów (555–567; 104–140)
+- Ważność: S4 · Zasięg: Stare Miasto: jeden bieg schodów
+- Opis: 10 krzewów stoi częściowo na powierzchni steps; od #1227 z bryłą zwężają bieg do ok. 2 m, nie zamykają go (weryfikator 30.11)
+- Status: nowy
+- Pakiet właściciela: osm-import
+- Test przyjęcia: packages/sim/test/street-furniture-bodies.test.ts
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
