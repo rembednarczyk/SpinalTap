@@ -217,6 +217,10 @@ export class SynthAudio implements AudioPort, AudioScenePort {
     this.clock.setPose(pose, this.host.graph);
   }
 
+  setMetroRide(riding: boolean): void {
+    this.clock.setRiding(riding, this.host.graph);
+  }
+
   setVolume(bus: AudioBus, value: number): void {
     this.mix.set(bus, value);
     const g = this.host.graph;

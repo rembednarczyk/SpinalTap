@@ -20,11 +20,18 @@ import { type W3Place, W3_STREET_LEVEL } from "./w3-sound-map";
 export const INDOOR_STREET_LEVEL = 0.35;
 
 /**
- * The street's level where the listener stands: W-3's by its place there (its hall, basement and office
- * keep their own levels), a room's under its roof elsewhere, else the full street.
+ * How much of the street comes down to the metro's car (G-1048, ADR-0036): the tunnel under the city,
+ * the rain and the traffic left above, a strike's thunder a murmur through the ground.
  */
-export const streetLevelAt = (pose: AudioListenerPose, w3Place: W3Place): number =>
-  w3Place !== "outside" ? W3_STREET_LEVEL[w3Place] : interiorAt(pose.position) ? INDOOR_STREET_LEVEL : 1;
+export const METRO_STREET_LEVEL = 0.1;
+
+/**
+ * The street's level where the listener is: in the metro's car the tunnel's, W-3's by its place there
+ * (its hall, basement and office keep their own levels), a room's under its roof elsewhere, else the
+ * full street.
+ */
+export const streetLevelAt = (pose: AudioListenerPose, w3Place: W3Place, riding = false): number =>
+  riding ? METRO_STREET_LEVEL : w3Place !== "outside" ? W3_STREET_LEVEL[w3Place] : interiorAt(pose.position) ? INDOOR_STREET_LEVEL : 1;
 
 /** The looping parts of the mix that the scheduler drives. */
 export interface SoundscapeParts {
@@ -46,6 +53,8 @@ export class SoundscapeClock {
   private readonly steps = new FootstepClock();
   private lastTick = 0;
   private pose: AudioListenerPose = DEFAULT_POSE;
+  /** In the metro's car (ADR-0036): the player is off the street, her last pose the platform she left. */
+  private riding = false;
 
   constructor(private readonly parts: SoundscapeParts) {
     parts.radio.updateListener(this.pose);
@@ -62,7 +71,13 @@ export class SoundscapeClock {
     this.parts.w3.update(pose, now);
     this.parts.rooms.update(pose, now);
     // Under W-3's roof and in a room the street's rain and traffic come through dull (G-1048).
-    this.parts.ambient.setStreetLevel(streetLevelAt(pose, this.parts.w3.place), now);
+    this.parts.ambient.setStreetLevel(streetLevelAt(pose, this.parts.w3.place, this.riding), now);
+  }
+
+  /** The metro's ride begins (true) or ends (false): the street goes quiet in the tunnel and comes back on the platform. */
+  setRiding(riding: boolean, g: Graph | null): void {
+    this.riding = riding;
+    if (g) this.parts.ambient.setStreetLevel(streetLevelAt(this.pose, this.parts.w3.place, riding), g.ctx.currentTime);
   }
 
   /** Starts rain, traffic, neon hum, steam and the music loop. Idempotent. */
@@ -76,7 +91,7 @@ export class SoundscapeClock {
     ambient.updatePositional(this.pose, now, true);
     this.parts.w3.update(this.pose, now, true);
     this.parts.rooms.update(this.pose, now);
-    ambient.setStreetLevel(streetLevelAt(this.pose, this.parts.w3.place), now);
+    ambient.setStreetLevel(streetLevelAt(this.pose, this.parts.w3.place, this.riding), now);
   }
 
   /** One scheduler step. */

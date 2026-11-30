@@ -121,6 +121,8 @@ export class MetroController implements MetroIntents {
   /** A new game or a load: no ride carries over. */
   reset(): void {
     this.closeSilently();
+    // A save made in the car loads on the platform: the street comes back (G-1048).
+    if (this.ride) this.deps.audio.setMetroRide?.(false);
     this.ride = null;
     this.lastRide = null;
     patchUi(this.deps.ui, { metroRide: null });
@@ -145,12 +147,15 @@ export class MetroController implements MetroIntents {
   private depart(e: DomainEvents["MetroDeparted"]): void {
     if (this.kiosk) this.closeSilently();
     this.ride = { from: e.from, to: e.to, seconds: Math.max(0.1, e.seconds), elapsed: 0, lines: this.deps.rideLines.next() ?? [] };
+    // Down in the tunnel the street's rain, thunder and traffic stay above (G-1048).
+    this.deps.audio.setMetroRide?.(true);
     patchUi(this.deps.ui, { prompt: null });
     this.showRide();
   }
 
   private arrive(): void {
     if (!this.ride) return;
+    this.deps.audio.setMetroRide?.(false);
     this.ride = null;
     this.lastRide = null;
     patchUi(this.deps.ui, { metroRide: null });
