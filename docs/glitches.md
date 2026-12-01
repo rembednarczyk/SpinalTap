@@ -2479,13 +2479,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (movement-system pushOut)
 - Test przyjęcia: gracz postawiony w środku krzewu bez ruchu jest po 1 kroku symulacji poza jego bryłą
 
-### G-1066 Krzewy Alchemii dają oparcie stopie (modelBoxes bez noFoothold)
-- Ważność: S4 · Zasięg: krzewy Alchemii: pokoje frontu, rabaty dachu (wierzch ok. 0,81 m)
-- Opis: Weryfikator #1257 (1.12): modelBoxes buduje krzewom Alchemii twardą bryłę Piece bez flagi noFoothold, więc da się na nich stanąć, niespójnie z regułą G-1060 (choć poniżej progu 1 m z jej testu przyjęcia). Pieces nie niosą flag na StaticProp: potrzebna droga dla flagi przez tiledSolidProps albo osobne StaticProp dla krzewów.
-- Status: nowy
-- Pakiet właściciela: packages/sim (content/alchemia/shops.ts modelBoxes, tiledSolidProps)
-- Test przyjęcia: skok na krzew Alchemii: stopy nie wyżej niż 0,3 m nad jego stopą
-
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
