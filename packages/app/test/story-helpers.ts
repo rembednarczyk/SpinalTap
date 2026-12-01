@@ -94,29 +94,63 @@ export const nearKaito = (s: GameSession): [number, number, number] => {
   return [at.x, at.z + 1.5, Math.PI];
 };
 
-export const talkToKaito = (s: GameSession) => {
-  teleport(s, ...nearKaito(s));
+/** A spot to stand on: x, z, the yaw to face, and the floor (Lublin's ground by default). */
+export type Spot = readonly [x: number, z: number, yaw: number, y?: number];
+
+/**
+ * How the acceptance tests get the player where the story needs her (the Strategy pattern, GoF):
+ * put there at once (`TELEPORT`, the default), or walked there along the GPS route as a player
+ * goes (`RouteWalker` in route-walker.ts, the route test T1 of docs/plany/trasa-2h.md).
+ */
+export interface Approach {
+  /** To `spot` by the keyed character (or place); `spot` is read when the move starts. */
+  to(s: GameSession, key: string, spot: () => Spot): void;
+  /** Takes the keyed enemies down, one after another. */
+  takeDown(s: GameSession, keys: readonly string[]): void;
+}
+
+export const TELEPORT: Approach = {
+  to: (s, _key, spot) => {
+    const [x, z, yaw, y] = spot();
+    teleport(s, x, z, yaw, 0, y);
+  },
+  takeDown: (s, keys) => {
+    for (const key of keys) shootDown(s, key);
+  },
+};
+
+export const talkToKaito = (s: GameSession, go: Approach = TELEPORT) => {
+  go.to(s, "fixer", () => nearKaito(s));
   steps(s, 1, frame({ interact: true }));
 };
 
-/** Walks up to the keyed NPC (1.5 m west of it, facing it, on its floor) and presses the interact key. */
-export const talkTo = (s: GameSession, key: string) => {
+const placeOf = (s: GameSession, key: string) => {
   const npc = [...s.sim.world].find((e) => e.key === key);
   expect(npc, `${key} is in the world`).toBeDefined();
-  teleport(s, npc!.position.x - 1.5, npc!.position.z, Math.PI / 2, 0, npc!.position.y);
+  return npc!.position;
+};
+
+/** Walks up to the keyed NPC (1.5 m west of it, facing it, on its floor) and presses the interact key. */
+export const talkTo = (s: GameSession, key: string, go: Approach = TELEPORT) => {
+  go.to(s, key, () => {
+    const at = placeOf(s, key);
+    return [at.x - 1.5, at.z, Math.PI / 2, at.y];
+  });
   steps(s, 1, frame({ interact: true }));
 };
 
 /** Mori's interaction opens the clinic; the counter has a button to talk instead. */
-export const openClinic = (s: GameSession, ui: Ui) => {
-  const mori = [...s.sim.world].find((e) => e.key === "mori")!;
-  teleport(s, mori.position.x + 1.5, mori.position.z, -Math.PI / 2, 0, mori.position.y);
+export const openClinic = (s: GameSession, ui: Ui, go: Approach = TELEPORT) => {
+  go.to(s, "mori", () => {
+    const at = placeOf(s, "mori");
+    return [at.x + 1.5, at.z, -Math.PI / 2, at.y];
+  });
   steps(s, 1, frame({ interact: true }));
   expect(ui.getState().shopOpen).toBe(true);
 };
 
-export const talkToMori = (s: GameSession, ui: Ui) => {
-  openClinic(s, ui);
+export const talkToMori = (s: GameSession, ui: Ui, go: Approach = TELEPORT) => {
+  openClinic(s, ui, go);
   s.intents.talkToShopkeeper();
   expect(ui.getState().shopOpen).toBe(false);
   expect(ui.getState().dialogue).not.toBeNull();
@@ -161,21 +195,21 @@ export const shootDown = (s: GameSession, key: string) => {
 export const objective = (ui: Ui) => ui.getState().objective ?? "";
 
 /** M0 from a new game: name from Kaito, the courier, payday. Ends with act I started. */
-export const playFirstContract = (s: GameSession, ui: Ui) => {
+export const playFirstContract = (s: GameSession, ui: Ui, go: Approach = TELEPORT) => {
   s.newGame();
-  talkToKaito(s);
+  talkToKaito(s, go);
   finishDialogue(s, ui);
-  shootDown(s, "courier");
+  go.takeDown(s, ["courier"]);
   steps(s, 1);
-  talkToKaito(s);
+  talkToKaito(s, go);
   finishDialogue(s, ui);
   expect(s.sim.domain.quests[QUEST_ECHO.id]).toEqual({ status: "active", stepIndex: 0 });
   expect(objective(ui)).toBe("Take a contract from Kaito and see it through (Neon Koi bar)");
 };
 
 /** Fragment 1, unlocked by a finished fixer contract. */
-export const playContractFragment = (s: GameSession, ui: Ui, render: FakeRender, pick: number) => {
-  talkToKaito(s);
+export const playContractFragment = (s: GameSession, ui: Ui, render: FakeRender, pick: number, go: Approach = TELEPORT) => {
+  talkToKaito(s, go);
   s.intents.choose(0); // "Biorę robotę."
   s.intents.closeDialogue();
   steps(s, 1);
@@ -183,17 +217,20 @@ export const playContractFragment = (s: GameSession, ui: Ui, render: FakeRender,
   expect(objective(ui)).toContain("Take out the Hebi gangers");
   // The site may be off the street (under the Kanałowa footbridge): walk there so it streams in.
   const site = CONTRACT_SITE_SPAWNS[contract.siteId][0]!;
-  teleport(s, site.x, site.z - 3, 0);
+  go.to(s, "contract-site", () => [site.x, site.z - 3, 0]);
   steps(s, 1);
-  for (const e of [...s.sim.world].filter((x) => x.tag === contractTag(contract.id))) shootDown(s, e.key!);
+  go.takeDown(
+    s,
+    [...s.sim.world].filter((x) => x.tag === contractTag(contract.id)).map((e) => e.key!),
+  );
   steps(s, 1);
   // A Hebi post by the site (Grodzka's, at the footbridge) may have fired at her too, and the
   // flashback after Kaito's talk waits for calm: back at the bar, out of its reach, first.
-  teleport(s, ...nearKaito(s));
+  go.to(s, "fixer", () => nearKaito(s));
   steps(s, RECALL_CALM_TICKS);
 
   render.effects = [];
-  talkToKaito(s);
+  talkToKaito(s, go);
   steps(s, 1);
   expect(allText(ui)).toContain("Gdzie odpłynęłaś?");
   expect(s.sim.domain.flags).toContain(progressFlag("contract_completed", "echo_contract"));
@@ -210,9 +247,9 @@ export const playContractFragment = (s: GameSession, ui: Ui, render: FakeRender,
 };
 
 /** Fragment 2, unlocked by talking to the ripperdoc. */
-export const playMoriFragment = (s: GameSession, ui: Ui, render: FakeRender, pick: number) => {
+export const playMoriFragment = (s: GameSession, ui: Ui, render: FakeRender, pick: number, go: Approach = TELEPORT) => {
   render.effects = [];
-  talkToMori(s, ui);
+  talkToMori(s, ui, go);
   expect(allText(ui)).toContain("Moduł pamięci Kagami");
   finishDialogue(s, ui);
   expect(s.sim.domain.character.memories).toContain("operating_table");
@@ -223,9 +260,9 @@ export const playMoriFragment = (s: GameSession, ui: Ui, render: FakeRender, pic
 };
 
 /** Fragment 3, unlocked by buying an implant. */
-export const playImplantFragment = (s: GameSession, ui: Ui, render: FakeRender, pick: number) => {
+export const playImplantFragment = (s: GameSession, ui: Ui, render: FakeRender, pick: number, go: Approach = TELEPORT) => {
   render.effects = [];
-  openClinic(s, ui);
+  openClinic(s, ui, go);
   s.intents.buyCyberware("steady_grip");
   steps(s, 1);
   expect(s.sim.domain.character.cyberware.arms).toBe("steady_grip");
@@ -241,19 +278,19 @@ export const playImplantFragment = (s: GameSession, ui: Ui, render: FakeRender, 
 };
 
 /** The act-I finale at Mori's. Returns what was said; the act-II opening is then on screen. */
-export const playFinale = (s: GameSession, ui: Ui): string => {
-  talkToMori(s, ui);
+export const playFinale = (s: GameSession, ui: Ui, go: Approach = TELEPORT): string => {
+  talkToMori(s, ui, go);
   const text = allText(ui);
   finishDialogue(s, ui);
   return text;
 };
 
 /** Act I from a new game with the given flashback picks, through the finale and the act-II opening. */
-export const playActOne = (s: GameSession, ui: Ui, render: FakeRender, picks: readonly [number, number, number]) => {
-  playFirstContract(s, ui);
-  playContractFragment(s, ui, render, picks[0]);
-  playMoriFragment(s, ui, render, picks[1]);
-  playImplantFragment(s, ui, render, picks[2]);
-  playFinale(s, ui);
+export const playActOne = (s: GameSession, ui: Ui, render: FakeRender, picks: readonly [number, number, number], go: Approach = TELEPORT) => {
+  playFirstContract(s, ui, go);
+  playContractFragment(s, ui, render, picks[0], go);
+  playMoriFragment(s, ui, render, picks[1], go);
+  playImplantFragment(s, ui, render, picks[2], go);
+  playFinale(s, ui, go);
   finishDialogue(s, ui);
 };
