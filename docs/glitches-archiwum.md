@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1052 Pochmurne niebo prawie jak pogodne: ławice na 16–23% kopuły, zenit bez zmian
+- Ważność: S4 · Zasięg: miasto: niebo przy pogodzie overcast
+- Opis: Po #1225 (weryfikator, runda 2): cloud 0,7 daje progi ok. 0,50–0,69; GPU 16–23% pikseli z chmurą na 10–60°, 3–4% na 60–90°; widok pochylony o −1,1 o 22:00: jasność 7,4 przy pochmurnym i 7,3 przy pogodnym. Pochmurno nie może przekroczyć deszczu (ok. 45%, kadr referencyjny), ale punkt tabeli CLOUD_BANKS przy 0,7 da się obniżyć.
+- Status: naprawione (1.12, 1254 scalony); wcześniej: nowy
+- Pakiet właściciela: engine
+- Test przyjęcia: packages/engine/test/sky-cloud.test.ts
+
 ### G-1064 Krzewy przy Zaułku Hartwigów wchodzą bryłą w ścianę budynku
 - Ważność: S4 · Zasięg: 5 krzewów, Stare Miasto (565,9; 114,7) … (570,5; 138,3)
 - Opis: Kurator #1252 (1.12): zewnętrzny wschodni rząd krzewów z natural=scrub w895572838 ma środki 0,2–0,3 m od obrysu budynku, bryła r 0,72 m wchodzi 0,4–0,5 m w ścianę; krzewy nie mają WALL_ROOM w props-kinds.ts. Jedyne 5 z 297 krzewów z bryłą ≥ 0,3 m w budynku. Proponowana kontrola skanu shrub-in-wall (bryła ≥ 0,3 m w obrysie), baza 5.
