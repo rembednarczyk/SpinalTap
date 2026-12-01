@@ -2450,13 +2450,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - Test przyjęcia: packages/sim/test/street-furniture-bodies.test.ts
 
-### G-1052 Pochmurne niebo prawie jak pogodne: ławice na 16–23% kopuły, zenit bez zmian
-- Ważność: S4 · Zasięg: miasto: niebo przy pogodzie overcast
-- Opis: Po #1225 (weryfikator, runda 2): cloud 0,7 daje progi ok. 0,50–0,69; GPU 16–23% pikseli z chmurą na 10–60°, 3–4% na 60–90°; widok pochylony o −1,1 o 22:00: jasność 7,4 przy pochmurnym i 7,3 przy pogodnym. Pochmurno nie może przekroczyć deszczu (ok. 45%, kadr referencyjny), ale punkt tabeli CLOUD_BANKS przy 0,7 da się obniżyć.
-- Status: nowy
-- Pakiet właściciela: engine
-- Test przyjęcia: packages/engine/test/sky-cloud.test.ts
-
 ### G-1056 Łańcuchy słupków w wylotach zebr i w poprzek dróg pieszych spoza reguły G-1034
 - Ważność: S4 · Zasięg: 4 miejsca: zebra w814972373 Narutowicza/Wróblewskiego (273,2; −155,2), zebra skośna w444114992 Zesłańców Sybiru (−100,6; −176,6), chodnik w814972375 (267,8; −147,8), most Lutosławskiego (2485,6; 409,2)
 - Opis: Przegląd kuratora #1230: reguła bierze tylko footWays (bez sidewalk, crossing, mostów). Zebra w814972373 ma w grze 2,9 m, na ortofoto 6,1 m, więc łańcuch zamyka zachodnią część wylotu; na w444114992 prostokąt T-312 nie obejmuje ok. 2/3 skośnego wylotu; przy moście (path bridge=yes width=9) zostaje 1 z 2 łańcuchów, a na ortofoto 3 słupki są bez łańcuchów. Proponowana kontrola skanu chain-across-way (baza 2–3).

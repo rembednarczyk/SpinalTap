@@ -81,6 +81,16 @@ describe("the sky's cloud by the weather (ADR-0112)", () => {
     expect(cover(STORM, 10, 90)).toBeGreaterThan(0.85);
   });
 
+  // G-1052: an overcast sky (0.7) drew 16–23% of the dome over 10°, near a clear one's.
+  it("covers an overcast sky well past a clear one's and short of the rain's, the drizzle between (G-1052)", () => {
+    const [clear, overcast, drizzle, rain] = [CLEAR, 0.7, 0.75, SKY_CLOUD].map((c) => cover(c, 10, 60));
+    expect(overcast).toBeGreaterThan(0.3);
+    expect(overcast).toBeGreaterThan(clear! + 0.25);
+    expect(drizzle).toBeGreaterThan(overcast!);
+    expect(rain).toBeGreaterThan(drizzle!);
+    expect(cover(0.7, 60, 90)).toBeGreaterThan(0.2);
+  });
+
   it("breaks the sky into banks with gaps between them, not one sheet (G-1050)", () => {
     // Around the 30° ring the cloud goes from bank (over 0.7) to gap (under 0.2) and back a dozen
     // times; at the old scale (0.35) the whole ring lay in one or two cells of the noise, twice.
