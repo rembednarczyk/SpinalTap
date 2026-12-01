@@ -169,6 +169,12 @@ export const ACTIVITY_SPOTS: readonly ActivitySpot[] = [...KRAKOWSKIE, ...KANAL,
 /** Most background passers-by a chunk ever holds (ADR-0040's budget). */
 export const MAX_PASSERSBY_PER_CHUNK = 3;
 
+/**
+ * The chunks whose passers-by take their ids from their own range (`PASSERBY_ID_BASE`), not the
+ * allocator: every chunk given passers-by from now on (G-1063). The first ones keep theirs.
+ */
+export const PASSERSBY_IN_RANGE: ReadonlySet<string> = new Set(["krakowskie-0-0"]);
+
 /** Background passers-by per chunk, in the chunk table's order. Capped by MAX_PASSERSBY_PER_CHUNK. */
 export const PASSERSBY: Readonly<Record<string, number>> = {
   // The square before Centrum Kultury: its artists and their audience by the programme (ADR-0111).
