@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1072 GPS nie prowadzi do fixera po zabiciu celów zlecenia
+- Ważność: S3 · Zasięg: każde zlecenie po Targets down; T1 ziarno 77/1/3
+- Opis: gpsGoal (controllers/gps-controller.ts) prowadzi tylko do znacznika quest i obszaru target; po celach zlecenia cel to Kaito ze znacznikiem fixer, trasy brak (route-act-one: krok powrotu z własnym znacznikiem)
+- Status: naprawione (1.12, 1274 scalony); wcześniej: zgłoszone (T1, 1.12)
+- Pakiet właściciela: packages/app
+- Poprawka (fix/g1072-gps-fixer): jeden selektor celu kroku (quest-target.ts): krok zadania wskazuje swoją postać, wykonane zlecenie (cleared) swojego zleceniodawcę (Kaito/Hana/Genzō); GPS bierze go jak znacznik quest. Test gps-session „G-1072” i quest-target; T1 ziarno 77/1/3: krok powrotu do Kaito bez własnego znacznika bota (route-act-one pilnuje).
+
 ### G-1071 Trasa GPS prowadzi przez szklany pawilon Alchemii: siatka chodzenia nie blokuje jego bryły
 - Ważność: S3 · Zasięg: każda trasa GPS przez narożnik Bajkowskiego i Lubartowskiej (pawilon ADR-0074, ok. 423–436; -9…6); w teście T1 droga do zlecenia „pod kładką” (ziarno 2) z deptaka
 - Opis: Siatka chodzenia GPS (ADR-0106, app/src/gps/walk-grid.ts) blokuje budynki z mapy i bryły gry o widoku block, a pawilon Alchemii (bryła z pryzm: trójkąt i aneks 424,5–428,5 × -3,5…1) jest w niej wolny (koszt 2 we wszystkich komórkach). Trasa do zlecenia pod kładką idzie z (427; -4) prosto na (467; 35) przez aneks; gracz idący za linią opiera się o ścianę aneksu (z = -3,5). Znalezione testem trasy T1 (packages/app/test/route-act-one.test.ts, it.fails): utknięcie 10 s w (427; -4).

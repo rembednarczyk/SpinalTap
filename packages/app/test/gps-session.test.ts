@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { QUEST_MIRROR } from "@seki/core";
+import { QUEST_MIRROR, contractTag } from "@seki/core";
 import { MemorySaveStore } from "@seki/persistence";
+import { CONTRACT_SITE_SPAWNS, FIXER_SPAWN } from "@seki/sim";
 import { patchUi } from "@seki/ui";
 import { gpsGoal } from "../src/controllers/gps-controller";
 import { createGpsTracker } from "../src/gps/gps-tracker";
 import { BLOCKED, OPEN, WALK, type WalkGrid } from "../src/gps/walk-grid";
-import { playActOne, setup, steps, teleport } from "./story-helpers";
+import { objective, playActOne, playFirstContract, setup, shootDown, steps, talkToKaito, teleport } from "./story-helpers";
 
 /*
  * The GPS (ADR-0106 stage 1): the route is searched when the goal moves or the player strays,
@@ -112,6 +113,29 @@ describe("the GPS in the game (ADR-0106)", () => {
     steps(session, 2);
     expect(ui.getState().mapRoute).toBeNull();
   }, 120_000);
+
+  it("G-1072: leads back to Kaito once the contract's targets are down", () => {
+    const { session, ui } = setup(new MemorySaveStore());
+    playFirstContract(session, ui);
+    talkToKaito(session);
+    session.intents.choose(0); // "Biorę robotę."
+    session.intents.closeDialogue();
+    steps(session, 1);
+    const contract = session.sim.domain.contracts.active!;
+    const site = CONTRACT_SITE_SPAWNS[contract.siteId][0]!;
+    teleport(session, site.x, site.z - 3);
+    steps(session, 2);
+    for (const e of [...session.sim.world].filter((x) => x.tag === contractTag(contract.id))) shootDown(session, e.key!);
+    steps(session, 2);
+    expect(session.sim.domain.contracts.active?.status).toBe("cleared");
+    expect(objective(ui)).toContain("Go back to Kaito");
+    const kaito = [...session.sim.world].find((e) => e.key === "fixer")?.position ?? FIXER_SPAWN.position;
+    const route = ui.getState().mapRoute;
+    expect(route?.to).toBe("quest");
+    // Kaito stands inside the bar, which the walking grid has not got: the route ends by it.
+    const end = route?.points.slice(-2) ?? [];
+    expect(Math.hypot((end[0] ?? 0) - kaito.x, (end[1] ?? 0) - kaito.z)).toBeLessThan(20);
+  }, 60_000);
 
   it("forgets the waypoint on a new game", () => {
     const { session, ui } = setup(new MemorySaveStore());

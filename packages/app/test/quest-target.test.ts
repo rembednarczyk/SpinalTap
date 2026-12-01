@@ -108,6 +108,18 @@ describe("G-035: which step's target the map marks", () => {
     expect(shownQuestTarget(at(echo, { contracts }))).toBeNull();
   });
 
+  it("G-1072: a cleared contract sends the player back to its giver, whoever gave it and wherever they stand", () => {
+    const cleared = (kind: "eliminate" | "retrieve" | "escort") => ({ active: { id: "c4", kind, siteId: "car_wash", targets: 3, reward: 625, status: "cleared" }, completed: 3 }) as const;
+    expect(shownQuestTarget(at(echo, { contracts: cleared("eliminate") }))).toEqual({ actor: "fixer" });
+    // Hana's and Genzō's jobs show only once the main thread is quiet (or pinned).
+    const quiet = { m0_first_contract: { status: "completed" } } as const;
+    expect(shownQuestTarget(at(quiet, { contracts: cleared("retrieve") }))).toEqual({ actor: "hana" });
+    expect(shownQuestTarget(at(quiet, { contracts: cleared("escort") }))).toEqual({ actor: "genzo" });
+    const clock = createDomainState().clock;
+    for (const actor of ["fixer", "hana", "genzo"]) expect(expectedSpot(actor, ["met_hana", "met_genzo"], clock), actor).not.toBeNull();
+    expect(shownQuestTarget(at(echo, { contracts: cleared("eliminate"), flags: ["dead:fixer"] }))).toBeNull();
+  });
+
   it("puts an absent character where the content has it: Kaito at the bar, before and after the first talk (G-034)", () => {
     const clock = createDomainState().clock;
     expect(expectedSpot("fixer", [], clock)).toEqual(FIXER_SPAWN.position);

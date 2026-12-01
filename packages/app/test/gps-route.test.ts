@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type PointXZ, pointInRingEvenOdd } from "@seki/core";
-import { PAVILION_ANNEX, PAVILION_CORNERS, PAVILION_OUTLINE } from "@seki/sim";
+import { PAVILION_ANNEX, PAVILION_CORNERS, PAVILION_OUTLINE, WORLD_CHUNKS } from "@seki/sim";
 import { findRoute, pullStraight, searchCells } from "../src/gps/route";
 import { BLOCKED, CELL, OPEN, WALK, type WalkGrid, cellAt, cityWalkGrid } from "../src/gps/walk-grid";
 
@@ -129,6 +129,18 @@ describe("GPS routes in Lublin", () => {
     const route = findRoute(g, { x: 418, z: -12 }, { x: 467, z: 35 });
     expect(route).not.toBeNull();
     expect(entersRing(route?.points ?? [], PAVILION_OUTLINE)).toBe(false);
+  });
+
+  it("blocks the ground the game digs out and leads round P-1's ramp trench and stair house by Alchemia (G-1072)", () => {
+    const cuts = WORLD_CHUNKS.flatMap((c) => c.cuts ?? []).map((c) => c.bounds);
+    for (const b of cuts) expect(g.cost[cellAt(g, (b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2)], JSON.stringify(b)).toBe(BLOCKED);
+    // T1's way back from the contract under the Kanałowa footbridge (seed 2) to Kaito went through the stair house's walls.
+    const route = findRoute(g, { x: 467, z: 35 }, { x: 317, z: -99.75 });
+    expect(route).not.toBeNull();
+    const ring = (b: (typeof cuts)[number]): PointXZ[] => [{ x: b.minX, z: b.minZ }, { x: b.maxX, z: b.minZ }, { x: b.maxX, z: b.maxZ }, { x: b.minX, z: b.maxZ }];
+    const near = cuts.filter((b) => b.maxX > 405 && b.minX < 430 && b.maxZ > -10 && b.minZ < 25);
+    expect(near.length).toBeGreaterThanOrEqual(2);
+    for (const b of near) expect(entersRing(route?.points ?? [], ring(b)), JSON.stringify(b)).toBe(false);
   });
 
   it("has no walk to the docks: Nabrzeże is reached by the metro (stage 2)", () => {
