@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { type PointXZ, pointInRingEvenOdd } from "@seki/core";
+import { PAVILION_ANNEX, PAVILION_CORNERS, PAVILION_OUTLINE } from "@seki/sim";
 import { findRoute, pullStraight, searchCells } from "../src/gps/route";
 import { BLOCKED, CELL, OPEN, WALK, type WalkGrid, cellAt, cityWalkGrid } from "../src/gps/walk-grid";
 
@@ -27,6 +29,16 @@ const walkable = (g: WalkGrid, pts: readonly number[]): boolean => {
     }
   }
   return true;
+};
+
+/** Does the route (flat points) pass, at a tenth of a metre, inside the ring? */
+const entersRing = (pts: readonly number[], ring: readonly PointXZ[]): boolean => {
+  for (let k = 0; k + 3 < pts.length; k += 2) {
+    const [ax, az, bx, bz] = [pts[k] as number, pts[k + 1] as number, pts[k + 2] as number, pts[k + 3] as number];
+    const n = Math.ceil(Math.hypot(bx - ax, bz - az) * 10);
+    for (let s = 0; s <= n; s++) if (pointInRingEvenOdd(ax + ((bx - ax) * s) / n, az + ((bz - az) * s) / n, ring)) return true;
+  }
+  return false;
 };
 
 describe("the GPS search on the grid", () => {
@@ -107,6 +119,16 @@ describe("GPS routes in Lublin", () => {
     expect(route).not.toBeNull();
     expect(walkable(g, route?.points ?? [])).toBe(true);
     expect(route?.length).toBeLessThan(1.5 * Math.hypot(786.2, 289.1));
+  });
+
+  it("blocks Alchemia's glass pavilion, a solid among the chunk's rooms, and leads round it (G-1071)", () => {
+    const [a, b, c] = PAVILION_CORNERS;
+    expect(g.cost[cellAt(g, (a.x + b.x + c.x) / 3, (a.z + b.z + c.z) / 3)]).toBe(BLOCKED);
+    expect(g.cost[cellAt(g, (PAVILION_ANNEX.minX + PAVILION_ANNEX.maxX) / 2, (PAVILION_ANNEX.minZ + PAVILION_ANNEX.maxZ) / 2)]).toBe(BLOCKED);
+    // T1's way to the contract under the Kanałowa footbridge (seed 2) went from Bajkowskiego straight through its annex.
+    const route = findRoute(g, { x: 418, z: -12 }, { x: 467, z: 35 });
+    expect(route).not.toBeNull();
+    expect(entersRing(route?.points ?? [], PAVILION_OUTLINE)).toBe(false);
   });
 
   it("has no walk to the docks: Nabrzeże is reached by the metro (stage 2)", () => {
