@@ -629,7 +629,7 @@ export const placeProps = (
     const surface = site.surfaceAt(x.p);
     // A lantern stepped aside from a solid keeps off the boards too.
     const clearOfBoards = (q: Pt) => !lantern || !boardBehind(boards, q, site.heightAt(q), site.awayFromWall(q));
-    const steps = stepsRule(site, x.prop, surface);
+    const steps = stepsRule(site, x.prop, surface, x.p);
     const fits = (q: Pt) => steps.ground(q) && site.chunkAt(q) === chunk && (room === undefined || offWall(site, q, room) === q) && clearOfBoards(q);
     const item = clearSpot(solids, { prop: x.prop, x: r1(x.p.x), y: 0, z: r1(x.p.z), yaw: r2(facingOf(site, x)), variant }, fits, steps.move(x.p));
     // A piece from an OSM node that may not wander off it (a hydrant on its water main).

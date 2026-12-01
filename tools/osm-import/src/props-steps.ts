@@ -34,10 +34,14 @@ const LAMP_ON_STEPS: ReadonlySet<StreetPropKind> = new Set(["lamp-road", "lamp-m
  * a piece that keeps off the steps may step aside onto the paving or the green beside them, never within
  * its reach of a flight; any other keeps to its own surface.
  */
-export const stepsRule = (site: Site, prop: StreetPropKind, surface: ReturnType<Site["surfaceAt"]>) => {
+export const stepsRule = (site: Site, prop: StreetPropKind, surface: ReturnType<Site["surfaceAt"]>, from: Pt) => {
   const reach = OFF_STEPS[prop];
   const own = (q: Pt) => site.surfaceAt(q) === surface;
-  if (reach !== undefined) return { ground: (q: Pt) => offStepsFits(site, q, reach), bad: (q: Pt) => stepsWithin(site, q, reach), move: (q: Pt) => stepsWithin(site, q, reach) };
+  if (reach !== undefined) {
+    // Only one on the flight may leave its surface (verifier of #1252): a shrub on a lawn bumping another stays on the lawn.
+    const leaves = stepsWithin(site, from, reach);
+    return { ground: (q: Pt) => (leaves ? offStepsFits(site, q, reach) : own(q) && !stepsWithin(site, q, reach)), bad: (q: Pt) => stepsWithin(site, q, reach), move: (_: Pt) => leaves };
+  }
   if (LAMP_ON_STEPS.has(prop)) return { ground: own, bad: (q: Pt) => site.onSteps(q), move: (_: Pt) => false };
   return { ground: own, bad: (_: Pt) => false, move: (_: Pt) => false };
 };

@@ -2493,6 +2493,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (systems/ai/ganger-walk.ts), balans W-3
 - Test przyjęcia: w3-start-save-session korytarz S niezależny od przesunięcia identyfikatorów (np. +1 encja w katalogu)
 
+### G-1064 Krzewy przy Zaułku Hartwigów wchodzą bryłą w ścianę budynku
+- Ważność: S4 · Zasięg: 5 krzewów, Stare Miasto (565,9; 114,7) … (570,5; 138,3)
+- Opis: Kurator #1252 (1.12): zewnętrzny wschodni rząd krzewów z natural=scrub w895572838 ma środki 0,2–0,3 m od obrysu budynku, bryła r 0,72 m wchodzi 0,4–0,5 m w ścianę; krzewy nie mają WALL_ROOM w props-kinds.ts. Jedyne 5 z 297 krzewów z bryłą ≥ 0,3 m w budynku. Proponowana kontrola skanu shrub-in-wall (bryła ≥ 0,3 m w obrysie), baza 5.
+- Status: nowy
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: tools/glitch-scan/test/glitch-scan.test.ts: shrub-in-wall 0
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

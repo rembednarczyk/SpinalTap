@@ -7,7 +7,7 @@ Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [r
 - Opis: 10 krzewów stoi częściowo na powierzchni steps; od #1227 z bryłą zwężają bieg do ok. 2 m, nie zamykają go (weryfikator 30.11)
 - Status: naprawione (1.12, 1252 scalony); wcześniej: nowy
 - Pakiet właściciela: osm-import
-- Test przyjęcia: packages/sim/test/street-furniture-bodies.test.ts
+- Test przyjęcia: tools/glitch-scan/test/glitch-scan.test.ts, rodzaj shrub-on-steps (przed poprawką 17 miejsc: 15 na Starym Mieście, 2 przy Nabrzeżu; po niej 0)
 
 ### G-1054 Krzewy z bryłą poza kontrolą prop-blocks-entrance
 - Ważność: S4 · Zasięg: miasto
