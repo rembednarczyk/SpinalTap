@@ -139,6 +139,7 @@ export {
   nearestPerch,
   npcCombatant,
   PLAYER_MAX_HP,
+  propEntity,
   sniperEntity,
   terminalEntity,
 } from "./world/factory";
@@ -146,6 +147,7 @@ export { ESCORT_ARRIVE, HACK_RANGE } from "./systems/contract-system";
 export { firingPosition, routeAcrossLevels } from "./world/nav";
 export { activeWeaponItem, loadedOf, readyToFire, reserveOf } from "./world/player-weapon";
 export { deviceEntity } from "./world/factory";
+export { STEP_HEIGHT } from "./systems/step";
 export { phoneKnot } from "./world/street";
 export { BREACH_DATAMINE_EDDIES, BREACH_ICEPICK_SECONDS, BREACH_MARK_SECONDS } from "./simulation";
 export type { SessionState, SimContext, System, TakedownRun } from "./world/context";

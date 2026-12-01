@@ -2476,6 +2476,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (T1, 1.12)
 - Pakiet właściciela: packages/app (gps/walk-grid.ts)
 - Test przyjęcia: route-act-one.test.ts: przypadek ziarna 2 przechodzi pieszo do końca aktu I (zdjąć it.fails); siatka blokuje komórki pawilonu
+- Naprawa na fix/g1071-pawilon-gps (od feat/trasa-2h-t1): siatka chodzenia brała tylko bloki z chunk.props, a pawilon to pryzmy wśród chunk.rooms. Teraz siatka zajętości z geometrii kolizji symulacji (propEntity) ze wszystkich list strumienia (props, street, rooms, wejścia metra), bez brył ruchomych; blokuje część stojącą na gruncie (spód do STEP_HEIGHT nad gruntem, wierzch od 1,5 m), więc tarasy Alchemii nad food hallem zostają otwarte. Wynik: komórki pawilonu zablokowane (gps-route), T1 ziarno 2 przechodzi akt I pieszo bez it.fails (328 s gry, 25 s testu), ziarno 77 bez zmian; +576 komórek zablokowanych w mieście, 727 komórek zamkniętego podwórza (701-761; -45..33) odcięte: było osiągalne tylko przez szparę w śladzie muru, który w symulacji stoi.
 
 ### G-1072 GPS nie prowadzi do fixera po zabiciu celów zlecenia
 - Ważność: S3 · Zasięg: każde zlecenie po Targets down; T1 ziarno 77/1/3

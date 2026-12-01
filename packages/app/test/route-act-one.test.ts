@@ -59,10 +59,9 @@ describe("route T1: act I on foot along the GPS (docs/plany/trasa-2h.md)", () =>
     walkActOne(77);
   }, 60_000);
 
-  // G-1071: the Echo contract under the Kanałowa footbridge; the GPS leads through Alchemia's
-  // glass pavilion, which the walking grid leaves open, and she is stuck against it at (427; -4).
-  // Drop `fails` once the grid blocks the pavilion.
-  it.fails("G-1071: walks to the contract under the footbridge past Alchemia's pavilion", () => {
+  // G-1071: the Echo contract under the Kanałowa footbridge; the GPS led through Alchemia's glass
+  // pavilion, which the walking grid left open, and she was stuck against it at (427; -4).
+  it("G-1071: walks to the contract under the footbridge past Alchemia's pavilion", () => {
     walkActOne(2);
   }, 60_000);
 });
