@@ -112,7 +112,7 @@ const supported = (solids: readonly Collider[], field: GroundField, self: Collid
   if (field.heightAt(x, z, top + STEP_HEIGHT) >= top - STEP_HEIGHT) return true;
   // Down a flight the point leaves the body's rectangle: the solids' every part there (20.11).
   for (const c of collidersAt(solids, x, z, EDGE_MARGIN)) {
-    if (c === self || c.box.min.y > top + STEP_HEIGHT || !overCollider(c, x, z, EDGE_MARGIN)) continue;
+    if (c === self || c.soft || c.box.min.y > top + STEP_HEIGHT || !overCollider(c, x, z, EDGE_MARGIN)) continue;
     const t = colliderTop(c, x, z);
     if (t < top - STEP_HEIGHT) continue;
     if (across(c).width >= FOOTHOLD_WIDTH) return true;
@@ -128,6 +128,8 @@ const supported = (solids: readonly Collider[], field: GroundField, self: Collid
  * the others, a cornice against its house), not a railing or a gate with a drop on both sides.
  */
 const foothold = (solids: readonly Collider[], field: GroundField, c: Collider, x: number, z: number, top: number, hops = LEVEL_HOPS): boolean => {
+  // A shrub's leaves hold no foot however wide (G-1060).
+  if (c.soft) return false;
   const a = across(c);
   if (a.width >= FOOTHOLD_WIDTH) return true;
   const q = closestXZ(c, x, z, footAt);

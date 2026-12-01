@@ -12,6 +12,8 @@ export interface Collider {
   readonly box: Aabb;
   readonly slope: Slope | undefined;
   readonly prism: Prism | null;
+  /** Its solid's top holds no foot (`Entity.noFoothold`, G-1060). */
+  readonly soft?: true;
 }
 
 export type SolidEntity = Entity & { solid: Aabb };
@@ -20,8 +22,9 @@ export type SolidEntity = Entity & { solid: Aabb };
 export const collidersOf = (solids: readonly SolidEntity[]): Collider[] => {
   const out: Collider[] = [];
   for (const s of solids) {
-    if (s.prisms) for (const p of s.prisms) out.push({ box: p.box, slope: undefined, prism: p });
-    else out.push({ box: s.solid, slope: s.slope, prism: null });
+    const soft = s.noFoothold ? ({ soft: true } as const) : {};
+    if (s.prisms) for (const p of s.prisms) out.push({ box: p.box, slope: undefined, prism: p, ...soft });
+    else out.push({ box: s.solid, slope: s.slope, prism: null, ...soft });
   }
   return out;
 };

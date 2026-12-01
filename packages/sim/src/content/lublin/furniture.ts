@@ -458,5 +458,7 @@ export const furnitureProps = (items: readonly StreetPropItem[]): StaticProp[] =
   items.flatMap((item) => {
     const prisms = [...solidPrisms(item), ...chainPrisms(item)];
     if (prisms.length === 0) return [];
-    return [{ center: { x: item.x, y: item.y, z: item.z }, view: NO_VIEW, solid: true, prisms, scenery: true, seeThrough: true } satisfies StaticProp];
+    // A shrub's leaves stop a body but hold no foot (G-1060).
+    const soft = item.prop === "shrubs" ? ({ noFoothold: true } as const) : {};
+    return [{ center: { x: item.x, y: item.y, z: item.z }, view: NO_VIEW, solid: true, prisms, scenery: true, seeThrough: true, ...soft } satisfies StaticProp];
   });
