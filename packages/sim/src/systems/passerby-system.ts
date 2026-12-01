@@ -2,6 +2,8 @@ import type { EntityId } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { System } from "../world/context";
 import { passerbyEntity, passerbyStop } from "../world/passersby";
+import { stageStop } from "../content/ck-stage";
+import { syncStageTip } from "../world/stage-tips";
 
 /**
  * Background passers-by (ADR-0040): keeps each resident chunk's few passers-by in the world
@@ -34,6 +36,8 @@ export const createPasserbySystem = (): System => {
             return;
           }
           const p = e.passerby;
+          // The square before Centrum Kultury (ADR-0111): a busker at its place takes tips.
+          syncStageTip(ctx, e, stageStop(ctx.seed, chunk, index, clock));
           if (!p || p.goal === stop.spot.at) return;
           p.goal = stop.spot.at;
           p.yaw = stop.spot.yaw;

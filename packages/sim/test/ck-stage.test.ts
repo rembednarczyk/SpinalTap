@@ -3,7 +3,8 @@ import { hm } from "@seki/core";
 import { ACTIVITY_SPOTS, PASSERSBY, PASSERSBY_IN_RANGE, SCREEN, SIM_HZ, STAGE_CHUNK, STAGE_SPOTS, Simulation, WORLD_STREET_PROPS, inBuilding, passerbyStop, stageShow, stageStop } from "../src";
 import { LUBLIN_CHUNKS } from "../src/content/lublin";
 import type { Entity } from "../src";
-import { run, teleportPlayer } from "./helpers";
+import { input, run, teleportPlayer } from "./helpers";
+import { TIP_EDDIES, TIP_REPUTATION } from "../src/world/stage-tips";
 
 /**
  * The stage before Centrum Kultury (ADR-0111 stage 2): a programme by the time of day, a pure function
@@ -127,5 +128,39 @@ describe("the programme of the stage before Centrum Kultury (ADR-0111)", () => {
       expect(p.activity, role.spot.id).toBe(role.activity);
     }
     expect(people.some((p) => p.activity === "watch")).toBe(true);
+  });
+
+  // ADR-0111 §4, stage 2b: a few eddies into a busker's case, once an act, for the residents' nod.
+  it("lets the player tip a busker at its place once an act, for a little of the residents' good will", () => {
+    const sim = Simulation.create({ seed: 5 });
+    skipTo(sim, hm(15));
+    teleportPlayer(sim, { x: -120, y: 0, z: -165 }, Math.PI);
+    run(sim, 2);
+    run(sim, 40 * SIM_HZ);
+    const show = stageShow(sim.seed, sim.clock)!;
+    const busker = square(sim).find((p) => p.passerby!.index === 0)!;
+    expect(["perform_music", "perform_circus"]).toContain(show.artists[0]!.activity);
+    expect(busker.interactable?.prompt).toBe("prompt.tip");
+    // Up to it, facing it: the prompt.
+    const at = busker.position;
+    teleportPlayer(sim, { x: at.x, y: at.y, z: at.z + 1.2 }, Math.PI);
+    run(sim, 2);
+    expect(sim.session.focusPrompt).toBe("prompt.tip");
+    const eddies = sim.domain.wallet.eddies;
+    const rep = sim.domain.reputation.civilians;
+    sim.step(input({ interact: true }));
+    run(sim, 2);
+    expect(sim.domain.wallet.eddies).toBe(eddies - TIP_EDDIES);
+    expect(sim.domain.reputation.civilians).toBe(rep + TIP_REPUTATION);
+    // Once an act: no prompt and no charge again.
+    expect(busker.interactable).toBeUndefined();
+    sim.step(input({ interact: true }));
+    run(sim, 2);
+    expect(sim.domain.wallet.eddies).toBe(eddies - TIP_EDDIES);
+    // The next day's act takes a tip again.
+    skipTo(sim, hm(9));
+    skipTo(sim, hm(15));
+    run(sim, 40 * SIM_HZ);
+    expect(square(sim).find((p) => p.passerby!.index === 0)!.interactable?.prompt).toBe("prompt.tip");
   });
 });

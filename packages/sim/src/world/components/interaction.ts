@@ -7,9 +7,9 @@ export interface Interactable {
    * `dialogueId` is then the container key. "terminal": a hack job's terminal, the key starts
    * the hack. Wave 2 (ADR-0034): "metro" is a ticket kiosk of `station`, "read" a mail on a
    * terminal (an observation hook, `dialogueId` its knot), "help" a passer-by in need (a
-   * micro-event).
+   * micro-event). ADR-0111: "tip" an artist before Centrum Kultury playing for the square.
    */
-  readonly kind: "dialogue" | "shop" | "pickup" | "loot" | "elevator" | "ladder" | "terminal" | "metro" | "read" | "help" | "door" | "crawl";
+  readonly kind: "dialogue" | "shop" | "pickup" | "loot" | "elevator" | "ladder" | "terminal" | "metro" | "read" | "help" | "door" | "crawl" | "tip";
   readonly station?: MetroStationId;
   /** For a shop: which one (the clinic when absent). `dialogueId` is then the shopkeeper's ink knot. */
   readonly shopId?: ShopId;

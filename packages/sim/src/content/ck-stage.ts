@@ -111,6 +111,13 @@ export const stageShow = (seed: number, clock: GameClock): StageShow | null => {
   return null;
 };
 
+/** The act an artist of passer-by `index` plays at the clock's time, for its tips (ADR-0111 §4): the day, the part of it, the place. */
+export const stageTipKey = (seed: number, clock: GameClock, index: number): string => {
+  const hour = hourOf(clock);
+  const part = within(hour, STAGE_HOURS.morning) ? "m" : within(hour, STAGE_HOURS.afternoon) ? "a" : within(hour, STAGE_HOURS.evening) ? "e" : "n";
+  return `${dayOf(clock)}:${part}:${(stageShow(seed, clock)?.acts ?? []).join("+")}:${index}`;
+};
+
 /**
  * Where passer-by `index` of `chunk` is in the stage's programme at the clock's time: an artist of
  * the act on, or in its audience; null off the square, with no act on or with no place left (it
