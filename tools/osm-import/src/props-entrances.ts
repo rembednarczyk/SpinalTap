@@ -39,6 +39,8 @@ export const KEEPS_OFF_ENTRANCES: Readonly<Partial<Record<StreetPropKind, number
   "market-stall": 1.6,
   "food-cart": 1.5,
   "fountain-jets": 0.5,
+  // G-1054: a shrub's dense middle has a body since #1227, up to 0.72 m round (`BODY_PARTS.shrubs`, the largest variant).
+  shrubs: 0.72,
 };
 
 /** The door under a venue's board: the middle of the board, on its wall. */
