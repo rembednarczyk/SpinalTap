@@ -2457,6 +2457,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch nie przecina pod kątem ≥ 30° osi drogi pieszej OSM (także sidewalk, crossing, most) ani korytarza szerokość/2 przy końcu drogi
+- 1.12 (orkiestrator): plan. Cztery miejsca mają różne przyczyny: zebra w814972373 wąska w danych (2,9 m wobec 6,1 m na ortofoto, szerokość crossing), skośny wylot w444114992 poza prostokątem T-312, chodnik w814972375 i most (path bridge=yes) poza footWays. Reguła łańcuchów (props-rows crossesWalk) bierze tylko chunk.footWays; dodanie sidewalk/crossing/bridge do footWays zmieni też parkowanie (G-143) i słupki krawężnikowe, więc osobne pole tablic (np. chainWays z chunkFootWays dla tych tagów) albo osobna lista w props-gen. Do zrobienia w jednym PR z przeglądem kuratora i kontrolą skanu chain-across-way.
 
 ### G-1062 Artyści i widzowie przed Centrum Kultury w pozach zastępczych, bez rekwizytów
 - Ważność: S4 · Zasięg: plac przed Centrum Kultury (−139; −183), czynności perform_music, perform_circus, paint, dance, watch
@@ -2478,6 +2479,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: packages/sim (movement-system pushOut)
 - Test przyjęcia: gracz postawiony w środku krzewu bez ruchu jest po 1 kroku symulacji poza jego bryłą
+- 1.12 (orkiestrator): bez poprawki na razie. pushOut działa tylko w ruchu (movement-system moveAcross); wypychanie także stojących ciał dotyka każdego ciała w każdym kroku (koszt, zmiana zachowania w wielu testach, możliwy złoty hash). Przypadek: tylko zapis sprzed #1257 z graczem na krzewie albo zrzucone ciało; po 1 kroku ciało wychodzi. Koszt poprawki większy niż zysk; wrócić, jeśli pojawi się częstsza ścieżka.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
