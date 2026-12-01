@@ -28,12 +28,15 @@ export const CLOUD_UV_OFFSET: readonly [number, number] = [5.4, 5.7];
  * The cloud banks' thresholds on the dome's noise by the weather's cloud, as points between which
  * they run straight (ADR-0112 §4). Read off the noise's quantiles over the dome (10th 0.34, median
  * 0.49, 95th 0.70): a clear sky's cloud (0.35) leaves wisps on the crests over it (2% of the dome,
- * 6% round the zenith); `SKY_CLOUD` keeps the reference frame's 0.42–0.62 (half of it); a storm's
+ * 6% round the zenith); an overcast one's (0.7) a third of it, well past a clear sky's and short of
+ * the rain's (G-1052: on the straight line between them it drew a fifth, near a clear sky); `SKY_CLOUD`
+ * keeps the reference frame's 0.42–0.62 (half of it); a storm's
  * (0.95) sits under the 10th, a closed lid (98%). Pattern: coverage as a threshold on cloud noise, as procedural skies drive it from the weather.
  */
 const CLOUD_BANKS: readonly (readonly [number, number, number])[] = [
   [0, 0.82, 0.97],
   [0.35, 0.7, 0.85],
+  [0.7, 0.46, 0.64],
   [SKY_CLOUD, 0.42, 0.62],
   [0.95, 0.1, 0.32],
   [1, 0, 0.22],
