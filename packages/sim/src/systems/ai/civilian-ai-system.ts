@@ -13,6 +13,7 @@ import { type Walker, holdLanePlace, laneSpot } from "./crowd-walk";
 import { walkRoutine } from "./passerby-walk";
 import { fleeDetourStep, steerPoint, straightWalk } from "./steering";
 import { safestTurn } from "./flee-map";
+import { type DescentMemo, descentStep } from "./flee-descent";
 
 type Agent = ConstructorParameters<typeof BehaviourTree>[1];
 
@@ -332,6 +333,8 @@ class CivilianAgent {
   distance = Infinity;
   /** Presentation memory only: one "flee" cue per escape, never read back into the state. */
   fleeing = false;
+  /** The path of an escape down the safety map (ADR-0113 stage 1, `SimContext.fleeDescent`); not saved. */
+  descent: DescentMemo = { plan: null };
 
   private crowd = (): CrowdState => this.self?.civilian.crowd?.state ?? "calm";
   IsCowering = (): boolean => this.crowd() === "cowering";
@@ -438,8 +441,10 @@ class CivilianAgent {
     const away = d < 1e-6 ? fallbackYaw : Math.atan2(dx, dz);
     const running = Math.hypot(self.velocity.x, self.velocity.z) > 0.9 * speed;
     const course = running ? Math.atan2(self.velocity.x, self.velocity.z) : null;
-    const turn = fleeTurn(ctx, self.position, away, self.yaw, course, self.body?.radius ?? 0, from);
-    if (turn === null) {
+    // ADR-0113 stage 1: down the safety map; off it (another floor, far off), the probes below.
+    const planned = ctx.fleeDescent ? descentStep(ctx.world, self.position, from, course ?? away, this.descent) : undefined;
+    const turn = planned === undefined ? fleeTurn(ctx, self.position, away, self.yaw, course, self.body?.radius ?? 0, from) : 0;
+    if (turn === null || planned === null) {
       // Cornered: it stands with its back to the wall and faces what it runs from.
       self.velocity = { x: 0, y: 0, z: 0 };
       self.yaw = Math.atan2(-Math.sin(away), -Math.cos(away));
@@ -448,7 +453,7 @@ class CivilianAgent {
     const ux = Math.sin(away + turn);
     const uz = Math.cos(away + turn);
     const ahead = { x: self.position.x + ux * FLEE_LOOKAHEAD, y: self.position.y, z: self.position.z + uz * FLEE_LOOKAHEAD };
-    const p = fleeStep(ctx, self.position, ahead, Math.atan2(self.velocity.x, self.velocity.z), running, self.body?.radius ?? 0);
+    const p = planned ?? fleeStep(ctx, self.position, ahead, Math.atan2(self.velocity.x, self.velocity.z), running, self.body?.radius ?? 0);
     const sx = p.x - self.position.x;
     const sz = p.z - self.position.z;
     const s = Math.hypot(sx, sz);

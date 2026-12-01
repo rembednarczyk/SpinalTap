@@ -65,6 +65,8 @@ export interface SimulationOptions {
    * world is built, so the enemies round the start already appear with its health.
    */
   readonly difficulty?: DifficultyProfile;
+  /** The escape down the safety map (ADR-0113 stage 1, `SimContext.fleeDescent`); off without. */
+  readonly fleeDescent?: boolean;
 }
 
 /**
@@ -84,6 +86,8 @@ export class Simulation {
   private tickCount = 0;
   private crowdCap = 0;
   private trafficDensity: TrafficDensity = "off";
+  /** The escape down the safety map (ADR-0113 stage 1): off by default, takes effect from the next step. Never saved. */
+  fleeDescent = false;
 
   /**
    * Builds the world around `focus`: the player first in id order, then every chunk's content
@@ -122,6 +126,7 @@ export class Simulation {
     const sim = new Simulation(options.seed, domain, options.bus ?? new EventBus<DomainEvents>(), undefined, options.chunks);
     sim.setCrowd(options.crowd ?? "off");
     sim.setTraffic(options.traffic ?? options.crowd ?? "off");
+    sim.fleeDescent = options.fleeDescent ?? false;
     return sim;
   }
 
@@ -241,6 +246,7 @@ export class Simulation {
       bus: this.bus,
       crowdCap: this.crowdCap,
       traffic: this.trafficDensity,
+      fleeDescent: this.fleeDescent,
       dt: SIM_DT,
       tick: this.tickCount,
       input,

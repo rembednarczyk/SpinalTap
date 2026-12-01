@@ -77,7 +77,7 @@ const outOfReach = (r: Raster, n: number, from: Vec3): boolean => !!r.ledges && 
  * from the low end of a bridge's deck one where it rises out of the walk's reach (`pastLedge`,
  * G-072): on Zamkowa's viaduct the walk set out from a cell under it, the feet on it.
  */
-const startOf = (field: Field, from: Vec3): number => {
+export const startOf = (field: Field, from: Vec3): number => {
   const { raster } = field;
   const here = cellIndex(raster, from.x, from.z);
   if (here < 0) return -1;
