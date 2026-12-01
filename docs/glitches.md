@@ -2496,6 +2496,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: flee-wall.test.ts: an escape past a corner (G-326), seed 17 walker 1002005, dx 2 i dx 1, na tablicach z #1262: najwyżej 2 skoki
 - Część dx 1 (1.12): fleeTurn trzymał drogę z kierunku, w który biegacz patrzy (skos), choć biegł obejściem drogi prosto, a sonda prosto na zmianę przechodziła przez przerwę i trafiała w słupek. Poprawka walkedWay (civilian-ai-system.ts): droga, której obejście biegacz już biegnie, jest trzymana przed resztą reguł (histereza jak heldCourse, podążanie ścieżką Reynoldsa). Skoki na tablicach #1262: dx 1 4 → 1, dx 2 2 → 2; na main dx 1 1 → 0, dx 2 1 → 0. Test flee-wall „an escape along a row of posts with gaps (G-1069)” (scena bez dwóch łańcuchów na tablicach main, mediana z 1; 1,25; 1,5 m: 3 → 2). Korytarz W-3: 1042 → 953 jednostek na krok. Złoty hash podłogi bez zmian.
 
+### G-1070 Uciekający przy końcu biegu przełącza drogę co krok, gdy ani prosto, ani skos nie są otwarte na sondę z marginesem
+- Ważność: S4 · Zasięg: scena flee-wall 17:1002008 z pościgiem (G-338), kroki 291–296; każde miejsce, gdzie warunek !open(held, far) w fleeTurn zachodzi przez kilka kroków
+- Opis: Gałąź fleeTurn: gdy held nie jest otwarty na FLEE_PROBE + FLEE_SWITCH_MARGIN, zwraca best; przy granicy otwarcia wybór przełącza się co krok. Istniało przed G-1069 (skok w kroku 296); po G-1069 scena G-338 ma 4 skoki przy progu testu 4 (bez zapasu). Zgłoszone przez naprawiacza G-1069.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim/src/systems/ai
+- Test przyjęcia: flee-wall G-338 (17:1002008, pościg): skoki wyraźnie pod progiem 4, bez przełączeń w krokach 291–296
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
