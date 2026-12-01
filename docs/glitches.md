@@ -2487,6 +2487,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch ≤ 2 m od końca oznakowanej drogi przejścia albo w szerokości zebry z ortofoto
 
+### G-1070 Uciekający przy końcu biegu przełącza drogę co krok, gdy ani prosto, ani skos nie są otwarte na sondę z marginesem
+- Ważność: S4 · Zasięg: scena flee-wall 17:1002008 z pościgiem (G-338), kroki 291–296; każde miejsce, gdzie warunek !open(held, far) w fleeTurn zachodzi przez kilka kroków
+- Opis: Gałąź fleeTurn: gdy held nie jest otwarty na FLEE_PROBE + FLEE_SWITCH_MARGIN, zwraca best; przy granicy otwarcia wybór przełącza się co krok. Istniało przed G-1069 (skok w kroku 296); po G-1069 scena G-338 ma 4 skoki przy progu testu 4 (bez zapasu). Zgłoszone przez naprawiacza G-1069.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim/src/systems/ai
+- Test przyjęcia: flee-wall G-338 (17:1002008, pościg): skoki wyraźnie pod progiem 4, bez przełączeń w krokach 291–296
+- 1.12 weryfikator #1263: test G-338 liczy jeden przebieg i stoi na progu (4/4); przejść na medianę ≥ 3 wariantów pościgu (4,5 m/s stop 2,5 m: 4 → 2; stop 1,5 m: 5 w obu wersjach). walkedWay stoi przed regułami G-343 (FLEE_REVERSAL) i G-317 (bendsBack) i je omija; odwrót ogranicza tylko turnBetween(course, away) > π/2.
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

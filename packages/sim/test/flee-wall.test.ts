@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FLEE_RADIUS, Simulation } from "../src";
+import { solidIndexOf } from "../src/world/solid-index";
 import { type RouteWalk, passerbyOnDeptak, run, setWalkerDown, teleportPlayer } from "./helpers";
 
 /** A fresh game with the deptak's crowd out (ADR-0041), on a street hostile to the player (ADR-0070). */
@@ -60,10 +61,12 @@ type Chase = { speed: number; stop: number };
  * (five seconds): how many times its heading jumped while it ran (`lateJumps` in the second half)
  * and its sharpest turn, in how many steps it ran back towards the player and in how many of the
  * second half it ran at all (`late`), how close to the player it came after `SETTLE`, where it
- * ended up and how far from where it set off (`gone`). With `chase` the player runs after it.
+ * ended up and how far from where it set off (`gone`). With `chase` the player runs after it;
+ * `edit` changes the street before the escape.
  */
-const watchEscape = (seed: number, id: number, dx: number, dz = 0, chase?: Chase, steps = 300) => {
+const watchEscape = (seed: number, id: number, dx: number, dz = 0, chase?: Chase, steps = 300, edit?: (sim: Simulation) => void) => {
   const sim = hostileCrowd(seed);
+  edit?.(sim);
   const walker = sceneWalker(sim, seed, id);
   const at = { ...byId(sim, walker.id).position };
   teleportPlayer(sim, { x: at.x + dx, y: at.y, z: at.z + dz });
@@ -202,6 +205,35 @@ describe("an escape past a corner (G-326)", () => {
   // (since withdrawn) pinned it against a wall 2.69 m off the player, running on the spot.
   it("takes the way round even when it leads back past the player (seed 43, walker 1002008)", () => {
     expect(watchEscape(43, 1002008, 2).distance).toBeGreaterThanOrEqual(FLEE_RADIUS);
+  });
+});
+
+/**
+ * The row of posts on Narutowicza by (267; -151) without the two chains the orthophoto does not
+ * show (G-1056): the posts at (266.6; -153.5) and (267.8; -147.8) keep only themselves. Once the
+ * tables drop those chains too, there is nothing left to take off.
+ */
+const rowWithGaps = (sim: Simulation): void => {
+  for (const e of solidIndexOf(sim.world).near(265, -156, 269, -145, true)) {
+    const [post, chain] = e.prisms ?? [];
+    if (!post || !chain || !e.seeThrough) continue;
+    if (![[266.6, -153.5], [267.8, -147.8]].some(([x, z]) => Math.hypot(e.position.x - x!, e.position.z - z!) < 0.05)) continue;
+    sim.world.remove(e);
+    Object.assign(e, { prisms: [post], solid: post.box });
+    sim.world.add(e);
+  }
+};
+
+describe("an escape along a row of posts with gaps (G-1069)", () => {
+  // Seed 17, walker 1002005 runs south along the row: the way straight away from the player opened
+  // through a gap and shut at the next post while the walk round the posts ran on alongside, and
+  // it swung between that walk and the slant. Jumps with the player 1, 1.25 and 1.5 m off: 4, 3, 3;
+  // their median against G-326's bound (a turn to the gap and one round the chain beyond it).
+  it("keeps to the walk along the row instead of swinging to the slant and back", () => {
+    const runs = [1, 1.25, 1.5].map((dx) => watchEscape(17, 1002005, dx, 0, undefined, 300, rowWithGaps));
+    const jumps = runs.map((w) => w.jumps).sort((a, b) => a - b);
+    expect(jumps[1]).toBeLessThanOrEqual(2);
+    for (const w of runs) expect(w.distance).toBeGreaterThanOrEqual(FLEE_RADIUS);
   });
 });
 
