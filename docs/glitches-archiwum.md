@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1055 Krzewy na biegu schodów (555–567; 104–140)
+- Ważność: S4 · Zasięg: Stare Miasto: jeden bieg schodów
+- Opis: 10 krzewów stoi częściowo na powierzchni steps; od #1227 z bryłą zwężają bieg do ok. 2 m, nie zamykają go (weryfikator 30.11)
+- Status: naprawione (1.12, 1252 scalony); wcześniej: nowy
+- Pakiet właściciela: osm-import
+- Test przyjęcia: tools/glitch-scan/test/glitch-scan.test.ts, rodzaj shrub-on-steps (przed poprawką 17 miejsc: 15 na Starym Mieście, 2 przy Nabrzeżu; po niej 0)
+
 ### G-1054 Krzewy z bryłą poza kontrolą prop-blocks-entrance
 - Ważność: S4 · Zasięg: miasto
 - Opis: KEEPS_OFF_ENTRANCES (tools/osm-import/src/props-entrances.ts) nie ma shrubs; od #1227 krzew ma bryłę ciała, a skan nie sprawdza krzewu przed drzwiami (dziś 0 w 1,2 m, weryfikator 30.11)

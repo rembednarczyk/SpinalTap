@@ -112,8 +112,9 @@ const SLIDES = [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6];
  * The piece where its solid keeps out of the kept ones: where it stands, else slid to the
  * nearest spot `fits` accepts, at the 0.1 m the chunks keep; null when none is clear.
  */
-export const clearSpot = (solids: PropSolidIndex, item: StreetPropItem, fits: (p: Pt) => boolean): StreetPropItem | null => {
-  if (!solids.clashes(item)) return item;
+export const clearSpot = (solids: PropSolidIndex, item: StreetPropItem, fits: (p: Pt) => boolean, move = false): StreetPropItem | null => {
+  // `move`: its own point does not fit either (a shrub on a flight's edge, G-1055), so it looks round as one clashing would.
+  if (!move && !solids.clashes(item)) return item;
   // The renderer's frame: the front is +z turned by the yaw, the side +x.
   const side = { x: Math.cos(item.yaw), z: -Math.sin(item.yaw) };
   const front = { x: Math.sin(item.yaw), z: Math.cos(item.yaw) };

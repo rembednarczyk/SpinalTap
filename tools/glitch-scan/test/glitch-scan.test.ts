@@ -1513,6 +1513,22 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     return lampsOnSteps(Object.values(LUBLIN_STREET_PROPS).flat(), (p) => flights.some((r) => pointInRing(p, r)));
   },
   /**
+   * A shrub of the generator's table whose body (#1227, `solidRadius`) reaches onto a band of steps
+   * (G-1055): in Stare Miasto ten narrowed a flight to about 2 m. Its point and eight round its body's edge.
+   */
+  "shrub-on-steps": () => {
+    const flights = MAP_CHUNKS.flatMap((c) => c.ground.filter((g) => g.surface === "steps").map((g) => worldOutline({ x: 0, z: 0, outline: g.outline })));
+    const onSteps = (p: Pt) => flights.some((r) => pointInRing(p, r));
+    return Object.values(LUBLIN_STREET_PROPS)
+      .flat()
+      .filter((i) => i.prop === "shrubs")
+      .flatMap((i) => {
+        const r = solidRadius(i);
+        const round = Array.from({ length: 8 }, (_, k) => ({ x: i.x + r * Math.cos((k * Math.PI) / 4), z: i.z + r * Math.sin((k * Math.PI) / 4) }));
+        return [{ x: i.x, z: i.z }, ...round].some(onSteps) ? [{ at: near(i.x, i.z), what: `shrub's body on steps` }] : [];
+      });
+  },
+  /**
    * A plain town lamp of the generator's table within 8 m of a styled one (G-259): two lamps of
    * one street nearer than the 7 m that merges two of a kind read as one light point doubled.
    */

@@ -2457,13 +2457,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - Test przyjęcia: packages/engine/test/sky-cloud.test.ts
 
-### G-1055 Krzewy na biegu schodów (555–567; 104–140)
-- Ważność: S4 · Zasięg: Stare Miasto: jeden bieg schodów
-- Opis: 10 krzewów stoi częściowo na powierzchni steps; od #1227 z bryłą zwężają bieg do ok. 2 m, nie zamykają go (weryfikator 30.11)
-- Status: nowy
-- Pakiet właściciela: osm-import
-- Test przyjęcia: packages/sim/test/street-furniture-bodies.test.ts
-
 ### G-1056 Łańcuchy słupków w wylotach zebr i w poprzek dróg pieszych spoza reguły G-1034
 - Ważność: S4 · Zasięg: 4 miejsca: zebra w814972373 Narutowicza/Wróblewskiego (273,2; −155,2), zebra skośna w444114992 Zesłańców Sybiru (−100,6; −176,6), chodnik w814972375 (267,8; −147,8), most Lutosławskiego (2485,6; 409,2)
 - Opis: Przegląd kuratora #1230: reguła bierze tylko footWays (bez sidewalk, crossing, mostów). Zebra w814972373 ma w grze 2,9 m, na ortofoto 6,1 m, więc łańcuch zamyka zachodnią część wylotu; na w444114992 prostokąt T-312 nie obejmuje ok. 2/3 skośnego wylotu; przy moście (path bridge=yes width=9) zostaje 1 z 2 łańcuchów, a na ortofoto 3 słupki są bez łańcuchów. Proponowana kontrola skanu chain-across-way (baza 2–3).
@@ -2499,6 +2492,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (30.11, #1250)
 - Pakiet właściciela: packages/sim (systems/ai/ganger-walk.ts), balans W-3
 - Test przyjęcia: w3-start-save-session korytarz S niezależny od przesunięcia identyfikatorów (np. +1 encja w katalogu)
+
+### G-1064 Krzewy przy Zaułku Hartwigów wchodzą bryłą w ścianę budynku
+- Ważność: S4 · Zasięg: 5 krzewów, Stare Miasto (565,9; 114,7) … (570,5; 138,3)
+- Opis: Kurator #1252 (1.12): zewnętrzny wschodni rząd krzewów z natural=scrub w895572838 ma środki 0,2–0,3 m od obrysu budynku, bryła r 0,72 m wchodzi 0,4–0,5 m w ścianę; krzewy nie mają WALL_ROOM w props-kinds.ts. Jedyne 5 z 297 krzewów z bryłą ≥ 0,3 m w budynku. Proponowana kontrola skanu shrub-in-wall (bryła ≥ 0,3 m w obrysie), baza 5.
+- Status: nowy
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: tools/glitch-scan/test/glitch-scan.test.ts: shrub-in-wall 0
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
