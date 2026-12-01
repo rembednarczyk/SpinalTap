@@ -2480,6 +2480,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 1.12 naprawiacz: dwie przyczyny. (1) fleeTurn trzymał drogę biegu tylko do FLEE_PROBE + marginesu, tym samym progiem, którym przejmuje droga bliższa prosto; gdy żadna tam nie sięgała, wygrywała lista i droga prosto migająca na sondzie przy ścianie przełączała co krok. Teraz próg Schmitta: trzymana do sondy, przejmowana od far (droga, której obejście wraca ku zagrożeniu, nadal tylko do far). (2) safestTurn wybierał skos we wnękę 3 m przy (240; -96,5) (koniec sondy 0,5–1,1 m dalej od gracza), skąd biegacz wybiegał obok gracza (9–11 kroków ku niemu przy stop 1,5/2,5). Teraz kieszeń mapy bezpieczeństwa (zejście w dół mapy z końca sondy kończy się w 12 komórkach) przegrywa ze skosem bez kieszeni, poza trzymanym skosem. G-338 (mediana 3 pościgów 3,5/1,5, 4/2, 4,5/2,5): skoki 4 → 2, ku graczowi 0 w każdym (przed 9/0/11). Złoty hash bez zmian.
 - 1.12 orkiestrator: zostaje zaułek ziarna 11 przy graczu 1 m (65 skoków, 39 w drugiej połowie; test sprawdza tam tylko kroki ku graczowi i odległość) i 2 kroki ku graczowi przy fasadzie (gracz 1,5 m SW, stop 2,5 m); oba do ADR-0113 (ucieczka po mapie bezpieczeństwa) zamiast kolejnej łatki.
 
+### G-1071 Trasa GPS prowadzi przez szklany pawilon Alchemii: siatka chodzenia nie blokuje jego bryły
+- Ważność: S3 · Zasięg: każda trasa GPS przez narożnik Bajkowskiego i Lubartowskiej (pawilon ADR-0074, ok. 423–436; -9…6); w teście T1 droga do zlecenia „pod kładką” (ziarno 2) z deptaka
+- Opis: Siatka chodzenia GPS (ADR-0106, app/src/gps/walk-grid.ts) blokuje budynki z mapy i bryły gry o widoku block, a pawilon Alchemii (bryła z pryzm: trójkąt i aneks 424,5–428,5 × -3,5…1) jest w niej wolny (koszt 2 we wszystkich komórkach). Trasa do zlecenia pod kładką idzie z (427; -4) prosto na (467; 35) przez aneks; gracz idący za linią opiera się o ścianę aneksu (z = -3,5). Znalezione testem trasy T1 (packages/app/test/route-act-one.test.ts, it.fails): utknięcie 10 s w (427; -4).
+- Status: zgłoszone (T1, 1.12)
+- Pakiet właściciela: packages/app (gps/walk-grid.ts)
+- Test przyjęcia: route-act-one.test.ts: przypadek ziarna 2 przechodzi pieszo do końca aktu I (zdjąć it.fails); siatka blokuje komórki pawilonu
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
