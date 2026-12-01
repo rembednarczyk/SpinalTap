@@ -2,6 +2,25 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1069 Uciekający przechodzień skacze co krok między lustrzanymi skosami ucieczki
+- Ważność: S3 · Zasięg: Narutowicza przy rzędzie słupków (267,3; −153,4), scena flee-wall 17:1002005 na tablicach #1262 (G-1056); każde miejsce, gdzie prosta ucieczka jest zamknięta, a oba skosy ±π/4 otwarte i podobnie bezpieczne
+- Opis: safestTurn (G-980) trzymał margines MIRROR_MARGIN przy pierwszym skosie listy (+π/4), nie przy skosie, którym biegacz biegnie: na skosie −π/4 musiał być bezpieczniejszy o margines, żeby go zatrzymać. Przy słupku na Narutowicza po zdjęciu łańcucha (G-1056) wybór przeskakiwał co krok: 8 skoków po 1,56 rad (flee-wall seed 17, dx 2). Drugi mechanizm w tej samej scenie (dx 1, 4 skoki po 0,42–0,68 rad): bieg wzdłuż rzędu słupków z przerwami, linia prosto od gracza na zmianę przechodzi przez przerwę i trafia w słupek.
+- Status: naprawione (1.12, 1263 scalony); wcześniej: w naprawie
+- Pakiet właściciela: packages/sim/src/systems/ai
+- Test przyjęcia: flee-wall.test.ts: an escape past a corner (G-326), seed 17 walker 1002005, dx 2 i dx 1, na tablicach z #1262: najwyżej 2 skoki
+- Część dx 1 (1.12): fleeTurn trzymał drogę z kierunku, w który biegacz patrzy (skos), choć biegł obejściem drogi prosto, a sonda prosto na zmianę przechodziła przez przerwę i trafiała w słupek. Poprawka walkedWay (civilian-ai-system.ts): droga, której obejście biegacz już biegnie, jest trzymana przed resztą reguł (histereza jak heldCourse, podążanie ścieżką Reynoldsa). Skoki na tablicach #1262: dx 1 4 → 1, dx 2 2 → 2; na main dx 1 1 → 0, dx 2 1 → 0. Test flee-wall „an escape along a row of posts with gaps (G-1069)” (scena bez dwóch łańcuchów na tablicach main, mediana z 1; 1,25; 1,5 m: 3 → 2). Korytarz W-3: 1042 → 953 jednostek na krok. Złoty hash podłogi bez zmian.
+- 1.12 weryfikator #1263: PRZYJĘTE; 24 warianty odległości gracza z poprawką 0–2 skoki (bez niej do 23); przy zdjętych łańcuchach zostają 2 skoki po 0,7–0,97 rad (na main 0), dokładnie na progu G-326.
+
+### G-1056 Łańcuchy słupków w wylotach zebr i w poprzek dróg pieszych spoza reguły G-1034
+- Ważność: S4 · Zasięg: 4 miejsca: zebra w814972373 Narutowicza/Wróblewskiego (273,2; −155,2), zebra skośna w444114992 Zesłańców Sybiru (−100,6; −176,6), chodnik w814972375 (267,8; −147,8), most Lutosławskiego (2485,6; 409,2)
+- Opis: Przegląd kuratora #1230: reguła bierze tylko footWays (bez sidewalk, crossing, mostów). Zebra w814972373 ma w grze 2,9 m, na ortofoto 6,1 m, więc łańcuch zamyka zachodnią część wylotu; na w444114992 prostokąt T-312 nie obejmuje ok. 2/3 skośnego wylotu; przy moście (path bridge=yes width=9) zostaje 1 z 2 łańcuchów, a na ortofoto 3 słupki są bez łańcuchów. Proponowana kontrola skanu chain-across-way (baza 2–3).
+- Status: naprawione (1.12, 1262 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: żaden łańcuch nie przecina pod kątem ≥ 30° osi drogi pieszej OSM (także sidewalk, crossing, most) ani korytarza szerokość/2 przy końcu drogi
+- 1.12 (orkiestrator): plan. Cztery miejsca mają różne przyczyny: zebra w814972373 wąska w danych (2,9 m wobec 6,1 m na ortofoto, szerokość crossing), skośny wylot w444114992 poza prostokątem T-312, chodnik w814972375 i most (path bridge=yes) poza footWays. Reguła łańcuchów (props-rows crossesWalk) bierze tylko chunk.footWays; dodanie sidewalk/crossing/bridge do footWays zmieni też parkowanie (G-143) i słupki krawężnikowe, więc osobne pole tablic (np. chainWays z chunkFootWays dla tych tagów) albo osobna lista w props-gen. Do zrobienia w jednym PR z przeglądem kuratora i kontrolą skanu chain-across-way.
+- 1.12: w PR (fix/g1056-lancuchy-chodniki) reguła łańcuchów bierze wszystkie drogi piesze OSM (loadWalkWays: footway/path poza obszarami, także chodniki, przejścia, mosty i footway w690580254 przy Narutowicza, które import czyta jako chodnik ulicy) i nowa kontrola skanu chain-across-way (przed 3, po 0). Usunięte łańcuchy: skośny wylot w444114992 (−100,6; −176,6), Narutowicza (266,6; −153,5), chodnik w814972375 (267,8; −147,8). Zostaje most Lutosławskiego (2485,6; 409,2): łańcuch nie przecina osi ścieżki, tylko jej wylot przy końcu (korytarz szerokość/2), oraz szerokość zebry w814972373 w danych (2,9 m wobec 6,1 m).
+- 1.12 PR #1262: reguła łańcuchów bierze wszystkie drogi piesze OSM i korytarz width/2 drogi z tagiem width (most w58643325); skan chain-across-way 4 → 0, kurator: usunięcia zgodne z ortofoto. Wyloty zebr szerszych niż w grze przeniesione do osobnego glitcha.
+
 ### G-1066 Krzewy Alchemii dają oparcie stopie (modelBoxes bez noFoothold)
 - Ważność: S4 · Zasięg: krzewy Alchemii: pokoje frontu, rabaty dachu (wierzch ok. 0,81 m)
 - Opis: Weryfikator #1257 (1.12): modelBoxes buduje krzewom Alchemii twardą bryłę Piece bez flagi noFoothold, więc da się na nich stanąć, niespójnie z regułą G-1060 (choć poniżej progu 1 m z jej testu przyjęcia). Pieces nie niosą flag na StaticProp: potrzebna droga dla flagi przez tiledSolidProps albo osobne StaticProp dla krzewów.

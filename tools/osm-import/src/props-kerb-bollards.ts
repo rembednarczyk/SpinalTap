@@ -28,6 +28,7 @@ import { BOLLARD, POLE_SHAFT, distanceToPiece, furnitureRadius } from "../../../
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import { type Pt, pointInRing } from "./geometry.ts";
 import { type KerbLine, type KerbSample, LEAST_HALF, bandHash, inRowArea, kerbLines, onGround, ringHash } from "./props-kerb-lines.ts";
+import type { WalkWay } from "./props-rows.ts";
 import type { Site } from "./props-site.ts";
 import { type CornerWorld, cornerCurve, cornerEnds, cornerPairs, cornerPosts, isSquareStreet } from "./props-kerb-corners.ts";
 
@@ -69,6 +70,8 @@ export interface KerbRuleContext {
   readonly taxis?: readonly (readonly Pt[])[];
   /** The orthophoto's cover at a point: asphalt or not, null where it has none (`ortoAsphalt`). */
   readonly asphalt?: (p: Pt) => boolean | null;
+  /** Every walking way of the map (`loadWalkWays`): no chain across one (G-1034, G-1056). */
+  readonly walks?: readonly WalkWay[];
 }
 
 /** A post of the rule: its spot, its key, and whether it holds no chain. */

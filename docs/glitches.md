@@ -2451,14 +2451,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - Test przyjęcia: packages/sim/test/street-furniture-bodies.test.ts
 
-### G-1056 Łańcuchy słupków w wylotach zebr i w poprzek dróg pieszych spoza reguły G-1034
-- Ważność: S4 · Zasięg: 4 miejsca: zebra w814972373 Narutowicza/Wróblewskiego (273,2; −155,2), zebra skośna w444114992 Zesłańców Sybiru (−100,6; −176,6), chodnik w814972375 (267,8; −147,8), most Lutosławskiego (2485,6; 409,2)
-- Opis: Przegląd kuratora #1230: reguła bierze tylko footWays (bez sidewalk, crossing, mostów). Zebra w814972373 ma w grze 2,9 m, na ortofoto 6,1 m, więc łańcuch zamyka zachodnią część wylotu; na w444114992 prostokąt T-312 nie obejmuje ok. 2/3 skośnego wylotu; przy moście (path bridge=yes width=9) zostaje 1 z 2 łańcuchów, a na ortofoto 3 słupki są bez łańcuchów. Proponowana kontrola skanu chain-across-way (baza 2–3).
-- Status: zgłoszone
-- Pakiet właściciela: tools/osm-import
-- Test przyjęcia: żaden łańcuch nie przecina pod kątem ≥ 30° osi drogi pieszej OSM (także sidewalk, crossing, most) ani korytarza szerokość/2 przy końcu drogi
-- 1.12 (orkiestrator): plan. Cztery miejsca mają różne przyczyny: zebra w814972373 wąska w danych (2,9 m wobec 6,1 m na ortofoto, szerokość crossing), skośny wylot w444114992 poza prostokątem T-312, chodnik w814972375 i most (path bridge=yes) poza footWays. Reguła łańcuchów (props-rows crossesWalk) bierze tylko chunk.footWays; dodanie sidewalk/crossing/bridge do footWays zmieni też parkowanie (G-143) i słupki krawężnikowe, więc osobne pole tablic (np. chainWays z chunkFootWays dla tych tagów) albo osobna lista w props-gen. Do zrobienia w jednym PR z przeglądem kuratora i kontrolą skanu chain-across-way.
-
 ### G-1062 Artyści i widzowie przed Centrum Kultury w pozach zastępczych, bez rekwizytów
 - Ważność: S4 · Zasięg: plac przed Centrum Kultury (−139; −183), czynności perform_music, perform_circus, paint, dance, watch
 - Opis: ADR-0111 etap 2 (30.11): nowe czynności grają pozy zastępcze z samego ciała w activity-poses.ts (bez instrumentu, maczug, pędzla, rusztowania, ekranu kina i leżaków); widzowie kina stoją, bo leżaków jeszcze nie ma. Właściwe animacje, rekwizyty, detal sceny, światło i dźwięk ze źródła to etap 3.
@@ -2488,13 +2480,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (world/stage-tips.ts), ewentualnie persistence
 - Test przyjęcia: zapis i wczytanie w trakcie tego samego występu nie przywraca datku
 
-### G-1069 Uciekający przechodzień skacze co krok między lustrzanymi skosami ucieczki
-- Ważność: S3 · Zasięg: Narutowicza przy rzędzie słupków (267,3; −153,4), scena flee-wall 17:1002005 na tablicach #1262 (G-1056); każde miejsce, gdzie prosta ucieczka jest zamknięta, a oba skosy ±π/4 otwarte i podobnie bezpieczne
-- Opis: safestTurn (G-980) trzymał margines MIRROR_MARGIN przy pierwszym skosie listy (+π/4), nie przy skosie, którym biegacz biegnie: na skosie −π/4 musiał być bezpieczniejszy o margines, żeby go zatrzymać. Przy słupku na Narutowicza po zdjęciu łańcucha (G-1056) wybór przeskakiwał co krok: 8 skoków po 1,56 rad (flee-wall seed 17, dx 2). Drugi mechanizm w tej samej scenie (dx 1, 4 skoki po 0,42–0,68 rad): bieg wzdłuż rzędu słupków z przerwami, linia prosto od gracza na zmianę przechodzi przez przerwę i trafia w słupek.
-- Status: w naprawie
-- Pakiet właściciela: packages/sim/src/systems/ai
-- Test przyjęcia: flee-wall.test.ts: an escape past a corner (G-326), seed 17 walker 1002005, dx 2 i dx 1, na tablicach z #1262: najwyżej 2 skoki
-- Część dx 1 (1.12): fleeTurn trzymał drogę z kierunku, w który biegacz patrzy (skos), choć biegł obejściem drogi prosto, a sonda prosto na zmianę przechodziła przez przerwę i trafiała w słupek. Poprawka walkedWay (civilian-ai-system.ts): droga, której obejście biegacz już biegnie, jest trzymana przed resztą reguł (histereza jak heldCourse, podążanie ścieżką Reynoldsa). Skoki na tablicach #1262: dx 1 4 → 1, dx 2 2 → 2; na main dx 1 1 → 0, dx 2 1 → 0. Test flee-wall „an escape along a row of posts with gaps (G-1069)” (scena bez dwóch łańcuchów na tablicach main, mediana z 1; 1,25; 1,5 m: 3 → 2). Korytarz W-3: 1042 → 953 jednostek na krok. Złoty hash podłogi bez zmian.
+### G-1068 Łańcuchy słupków w wylotach zebr szerszych w Lublinie niż w grze
+- Ważność: S4 · Zasięg: 6 łańcuchów: w444114992 (−102,1; −173,5), (−101,3; −175,1); w814972373 (273,2; −155,2), (278,3; −157,7), (270,4; −166,1); w1261814239 (221,1; 154,2)
+- Opis: Zebra w grze ma 3 m (CROSSING_ALONG, T-312), na ortofoto 4–10 m; łańcuch obok zebry gry zamyka część prawdziwego wylotu, gdzie słupki są bez łańcuchów (T-392). Proponowana kontrola chain-in-zebra-mouth: łańcuch ≤ 2 m od końca oznakowanej footway=crossing, baza 6 (przy 3 m wychodzi 19). Źródło: przegląd kuratora PR #1262 (G-1056).
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: żaden łańcuch ≤ 2 m od końca oznakowanej drogi przejścia albo w szerokości zebry z ortofoto
 
 ### G-1070 Uciekający przy końcu biegu przełącza drogę co krok, gdy ani prosto, ani skos nie są otwarte na sondę z marginesem
 - Ważność: S4 · Zasięg: scena flee-wall 17:1002008 z pościgiem (G-338), kroki 291–296; każde miejsce, gdzie warunek !open(held, far) w fleeTurn zachodzi przez kilka kroków
@@ -2502,6 +2493,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim/src/systems/ai
 - Test przyjęcia: flee-wall G-338 (17:1002008, pościg): skoki wyraźnie pod progiem 4, bez przełączeń w krokach 291–296
+- 1.12 weryfikator #1263: test G-338 liczy jeden przebieg i stoi na progu (4/4); przejść na medianę ≥ 3 wariantów pościgu (4,5 m/s stop 2,5 m: 4 → 2; stop 1,5 m: 5 w obu wersjach). walkedWay stoi przed regułami G-343 (FLEE_REVERSAL) i G-317 (bendsBack) i je omija; odwrót ogranicza tylko turnBetween(course, away) > π/2.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

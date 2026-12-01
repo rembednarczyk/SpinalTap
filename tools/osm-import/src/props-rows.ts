@@ -5,6 +5,7 @@
  * posts' `variant` (`bollardChains` of the simulation reads them). No post and no chain stands
  * in the mouth of a zebra crossing, and no chain hangs across a footway (G-1034).
  */
+import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
 import { SpatialHash } from "../../../packages/core/src/math/spatial-hash.ts";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
 import { type CrossingBand, inCrossingBand } from "../../../packages/sim/src/content/lublin/crossing-bands.ts";
@@ -23,12 +24,33 @@ export const ROW_GAP = 3.5;
 export interface WalkLeg {
   readonly a: Pt;
   readonly b: Pt;
+  /** Half the way's mapped `width` (m), 0 where OSM gives none: a chain this near the axis closes the way too (G-1056, the Lutosławski bridge). */
+  readonly half?: number;
 }
+
+/** A walking way of the map: its points and its mapped `width` (m), 0 where OSM gives none. */
+export interface WalkWay {
+  readonly pts: readonly Pt[];
+  readonly width: number;
+}
+
+/**
+ * The legs of the walking ways no chain crosses: the chunks' own footways (G-1034) and the ways the
+ * footways leave out, sidewalks, crossings and paths on bridges (G-1056).
+ */
+export const walkLegs = (chunks: readonly { readonly footWays?: readonly { readonly line: readonly number[] }[] }[], more: readonly WalkWay[] = []): WalkLeg[] => [
+  ...chunks.flatMap((c) => (c.footWays ?? []).flatMap((w) => w.line.slice(0, -2).flatMap((_, i) => (i % 2 === 0 ? [{ a: { x: w.line[i]!, z: w.line[i + 1]! }, b: { x: w.line[i + 2]!, z: w.line[i + 3]! } }] : [])))),
+  ...more.flatMap((w) => w.pts.slice(1).map((b, i) => ({ a: w.pts[i]!, b, half: w.width / 2 }))),
+];
 
 /** The least angle of a footway to a chain for it to cross it (a footway along the row is none): 30°, as a way's mouth at a kerb. */
 const WALK_ACROSS = Math.sin((30 * Math.PI) / 180);
 
-/** Whether the chain from `p` to `q` and the leg cross, the leg at `WALK_ACROSS` or more to it. */
+/**
+ * Whether the chain from `p` to `q` and the leg cross, the leg at `WALK_ACROSS` or more to it; for a
+ * way of mapped width, also a chain within its half-width of the axis (the width's corridor, G-1056:
+ * a way's end short of the chain still leads the walk across it).
+ */
 export const crossesWalk = (p: Pt, q: Pt, w: WalkLeg): boolean => {
   const rx = q.x - p.x;
   const rz = q.z - p.z;
@@ -39,7 +61,22 @@ export const crossesWalk = (p: Pt, q: Pt, w: WalkLeg): boolean => {
   if (lengths <= 1e-9 || Math.abs(den) < WALK_ACROSS * lengths) return false;
   const t = ((w.a.x - p.x) * sz - (w.a.z - p.z) * sx) / den;
   const u = ((w.a.x - p.x) * rz - (w.a.z - p.z) * rx) / den;
-  return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+  if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return true;
+  const half = w.half ?? 0;
+  if (half <= 0) return false;
+  const gap = Math.min(
+    segmentDistance(p.x, p.z, w.a.x, w.a.z, w.b.x, w.b.z),
+    segmentDistance(q.x, q.z, w.a.x, w.a.z, w.b.x, w.b.z),
+    segmentDistance(w.a.x, w.a.z, p.x, p.z, q.x, q.z),
+    segmentDistance(w.b.x, w.b.z, p.x, p.z, q.x, q.z),
+  );
+  return gap <= half;
+};
+
+/** The box of a leg with its corridor, for a grid of legs. */
+export const walkBox = (w: WalkLeg): [number, number, number, number] => {
+  const h = w.half ?? 0;
+  return [Math.min(w.a.x, w.b.x) - h, Math.min(w.a.z, w.b.z) - h, Math.max(w.a.x, w.b.x) + h, Math.max(w.a.z, w.b.z) + h];
 };
 
 /** Sharpest turn a row takes at a post: rows follow a kerb's curve, a corner starts a new row. */
@@ -244,7 +281,7 @@ export const stringBollards = <R extends BollardRef>(
   const liveGrid = new SpatialHash<StreetPropItem>(4);
   for (const { p } of live) liveGrid.insertPoint(p, p.x, p.z);
   const walkGrid = new SpatialHash<WalkLeg>(8);
-  for (const w of walks) walkGrid.insert(w, Math.min(w.a.x, w.b.x), Math.min(w.a.z, w.b.z), Math.max(w.a.x, w.b.x), Math.max(w.a.z, w.b.z));
+  for (const w of walks) walkGrid.insert(w, ...walkBox(w));
   // The posts that hold no chain (G-820: the row of a narrow pavement): a link to one hangs none.
   const chainless = new Set(live.filter(({ k }) => bare(refs[k]!)).map(({ p }) => p));
   const inWay = (a: StreetPropItem, b: StreetPropItem) => {
