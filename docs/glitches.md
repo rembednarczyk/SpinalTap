@@ -2481,6 +2481,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: gracz postawiony w środku krzewu bez ruchu jest po 1 kroku symulacji poza jego bryłą
 - 1.12 (orkiestrator): bez poprawki na razie. pushOut działa tylko w ruchu (movement-system moveAcross); wypychanie także stojących ciał dotyka każdego ciała w każdym kroku (koszt, zmiana zachowania w wielu testach, możliwy złoty hash). Przypadek: tylko zapis sprzed #1257 z graczem na krzewie albo zrzucone ciało; po 1 kroku ciało wychodzi. Koszt poprawki większy niż zysk; wrócić, jeśli pojawi się częstsza ścieżka.
 
+### G-1067 Datek przed Centrum Kultury odnawia się po wczytaniu gry: reputacja do kupienia
+- Ważność: S4 · Zasięg: plac przed Centrum Kultury, grajek i żongler
+- Opis: Weryfikator #1261 (1.12): pamięć datku (session.street2.tipped) nie trafia do zapisu, zgodnie z ADR-0111 §4, więc zapis i wczytanie w trakcie występu pozwalają dawać datek znowu: +1 reputacji u mieszkańców za 5 kredytów bez limitu. Do decyzji: zostawić (ADR) albo trzymać klucze datków w zapisie (zmiana schematu z migracją).
+- Status: nowy
+- Pakiet właściciela: packages/sim (world/stage-tips.ts), ewentualnie persistence
+- Test przyjęcia: zapis i wczytanie w trakcie tego samego występu nie przywraca datku
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

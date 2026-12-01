@@ -43,6 +43,7 @@ export const enContent = {
   "prompt.pickup.data": "Copy the Tessen data",
   "prompt.metro": "Ticket",
   "prompt.help": "Help",
+  "prompt.tip": "Toss in a few eddies",
   "prompt.crime.talk": "Talk",
   "prompt.door.force": "Force the lock (raises the alarm)",
   "prompt.door.locked": "Keypad door: locked",

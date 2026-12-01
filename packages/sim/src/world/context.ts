@@ -106,6 +106,8 @@ export interface StreetScenes {
   micro: MicroEventRun | null;
   /** District at the end of the last step, for entries. */
   district: string | null;
+  /** The stage's acts the player has tipped an artist of (ADR-0111, `stageTipKey`): once an act. Not saved. */
+  tipped?: Set<string>;
 }
 
 /** A micro-event in progress: who is in it, where, and what ends it. Transient, not saved. */

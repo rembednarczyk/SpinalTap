@@ -40,6 +40,7 @@ export const plContent = {
   "prompt.pickup.data": "Zgraj dane Tessen",
   "prompt.metro": "Bilet",
   "prompt.help": "Pomóż",
+  "prompt.tip": "Wrzuć kredyty",
   "prompt.crime.talk": "Pogadaj",
   "prompt.door.force": "Wyłam zamek (podniesie alarm)",
   "prompt.door.locked": "Drzwi na kod: zamknięte",

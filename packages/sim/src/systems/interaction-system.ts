@@ -15,6 +15,7 @@ import { grabLadder } from "./ladder-system";
 import { enterCrawl } from "../world/crawl";
 import { readHookTerminal } from "../world/hook-tracker";
 import { helpPasserBy } from "../world/micro-events";
+import { tipArtist } from "../world/stage-tips";
 import { GRAB_PROMPT, TAKEDOWN_PROMPT } from "../world/takedown";
 import { CARRY_PROMPT, DROP_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT } from "../world/bodies";
 
@@ -223,6 +224,11 @@ export const interactionSystem: System = {
       }
       if (interactable.kind === "help") {
         helpPasserBy(ctx, best);
+        return;
+      }
+      // ADR-0111: a few eddies into a busker's case before Centrum Kultury.
+      if (interactable.kind === "tip") {
+        tipArtist(ctx, best);
         return;
       }
       session.dialogueActive = true;
