@@ -73,6 +73,11 @@ export interface Leg {
   readonly straight: number;
   /** The GPS did not lead there: she put her own waypoint on the goal. */
   waypoint: boolean;
+  /**
+   * The HUD's objective moved on before she asked the GPS (she shot the job's targets on her way
+   * out of the bar): it leads to what comes next, and her waypoint on the old goal is no fault of it.
+   */
+  moot: boolean;
   readonly stalls: Stall[];
   readonly hints: string[];
   /** Health lost on the leg, fights included. */
@@ -191,6 +196,7 @@ export class RouteWalker implements Approach {
       gps: null,
       straight: Math.round(dist(s.sim.player()!.position, goal)),
       waypoint: false,
+      moot: false,
       stalls: [],
       hints: [],
       damage: 0,
@@ -226,9 +232,12 @@ export class RouteWalker implements Approach {
     if (near()) return;
     let route = this.ui.getState().mapRoute;
     const end = (r: NonNullable<typeof route>) => ({ x: r.points.at(-2)!, z: r.points.at(-1)! });
-    if (!route || dist(end(route), goal) > ROUTE_ENDS_NEAR) {
+    const placed = !route || dist(end(route), goal) > ROUTE_ENDS_NEAR;
+    if (placed) {
       s.intents.setWaypoint(goal.x, goal.z);
-      leg.waypoint = true;
+      const moot = this.ui.getState().objective !== leg.objective;
+      leg.moot ||= moot;
+      leg.waypoint ||= !moot;
       s.render(0);
       route = this.ui.getState().mapRoute;
     }
@@ -244,7 +253,7 @@ export class RouteWalker implements Approach {
       const k = r.points.length >= 6 && Math.hypot(r.points[2]! - p.x, r.points[3]! - p.z) < 1 ? 4 : 2;
       return r.points.length > k + 1 ? { x: r.points[k]!, z: r.points[k + 1]! } : null;
     }, 0);
-    if (leg.waypoint) s.intents.clearWaypoint();
+    if (placed) s.intents.clearWaypoint();
   }
 
   /** Seeks `next()` until it is null or within `near`; a stall gets a sidestep and a jump, stuck fails. */
