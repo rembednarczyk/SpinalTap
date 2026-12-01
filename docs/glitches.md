@@ -2488,7 +2488,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (world/stage-tips.ts), ewentualnie persistence
 - Test przyjęcia: zapis i wczytanie w trakcie tego samego występu nie przywraca datku
 
-### G-1068 Uciekający przechodzień skacze co krok między lustrzanymi skosami ucieczki
+### G-1069 Uciekający przechodzień skacze co krok między lustrzanymi skosami ucieczki
 - Ważność: S3 · Zasięg: Narutowicza przy rzędzie słupków (267,3; −153,4), scena flee-wall 17:1002005 na tablicach #1262 (G-1056); każde miejsce, gdzie prosta ucieczka jest zamknięta, a oba skosy ±π/4 otwarte i podobnie bezpieczne
 - Opis: safestTurn (G-980) trzymał margines MIRROR_MARGIN przy pierwszym skosie listy (+π/4), nie przy skosie, którym biegacz biegnie: na skosie −π/4 musiał być bezpieczniejszy o margines, żeby go zatrzymać. Przy słupku na Narutowicza po zdjęciu łańcucha (G-1056) wybór przeskakiwał co krok: 8 skoków po 1,56 rad (flee-wall seed 17, dx 2). Drugi mechanizm w tej samej scenie (dx 1, 4 skoki po 0,42–0,68 rad): bieg wzdłuż rzędu słupków z przerwami, linia prosto od gracza na zmianę przechodzi przez przerwę i trafia w słupek.
 - Status: w naprawie
