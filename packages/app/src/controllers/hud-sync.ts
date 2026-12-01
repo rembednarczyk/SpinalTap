@@ -1,7 +1,7 @@
 import { FaraHoloSync } from "../presenters/fara-holo";
 import { W3MissionSync } from "../presenters/w3-mission";
 import { ABILITY_CATALOG, type DomainState, type AudioPort, type ImplantGrades, type RenderPort, dayOf, dayPhase, daylight, formatClock, loadoutAbility, secondOfDay, stackRoom, workingCyberware } from "@seki/core";
-import { DISTRICTS, type DistrictId, type Entity, SIM_HZ, type Simulation, ground, interiorAt } from "@seki/sim";
+import { DISTRICTS, type DistrictId, type Entity, SIM_HZ, type Simulation, contractSiteSpot, ground, interiorAt } from "@seki/sim";
 import { type AbilityVm, type ContractIntents, type LootVm, type Screen, type TradeVm, type UiStore, patchUi } from "@seki/ui";
 import { createStatsCache } from "../character-view";
 import { createJournalCache } from "../journal";
@@ -203,6 +203,7 @@ export class HudSync implements ContractIntents {
       enforcers: wave2.enforcers,
       focus: mapFocus(sim.domain),
       quest: questMark(sim.domain),
+      site: sim.domain.contracts.active ? contractSiteSpot(sim.domain.contracts.active) : null,
       // Before the first step has read it (a new game), from the position, so the start shows the storey at once.
       interior: sim.session.interior === undefined ? (interiorAt(sim.player()?.position ?? NOWHERE)?.id ?? null) : sim.session.interior,
     });

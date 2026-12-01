@@ -2475,6 +2475,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: minimap.ts bierze cele z encji świata; śpiący chunk nie ma encji, więc nie ma obszaru celu ani trasy GPS
 - Status: zgłoszone (T1, 1.12)
 - Pakiet właściciela: packages/app
+- 1.12 naprawa (fix/g1073-dalekie-zlecenie): minimapa i GPS biorą miejsce zlecenia z danych zlecenia (sim contractSiteSpot: przedmiot do zabrania albo terminal, Oyaji dla napadu, pierwszy posterunek), dopóki żaden cel zlecenia nie jest w świecie; trasa T1 ziarna 2: noga contract-site bez własnego znacznika bota (GPS 510 m). Test gps-session G-1073 (ziarna 2, 3, 6) i route-act-one.
 
 ### G-1074 Attyka rampy P-1 Alchemii poniżej progu siatki GPS: trasa prowadzi nad wykopem rampy
 - Ważność: S4 · Zasięg: trasa T1 ziarna 2 przy (418; 1…9), postoje 3–8 s
