@@ -11,6 +11,7 @@ import { type Scene, WALL_SCENES } from "./flee-scenes";
 /**
  * ADR-0113 stage 1's measurement: every scene of the escapes run twice, with `fleeDescent` off
  * (the probes of `fleeTurn`) and on (down the safety map), and per scene
+ * - moved: steps a runner moved while it fled;
  * - jumps: turns of a runner's heading by more than 0.4 rad from one step to the next, while it moves;
  * - towards: steps it runs towards what it flees (its velocity closer to it by 0.05 m/s and more);
  * - distance: how far from it it ends (several runners: the median);
@@ -21,6 +22,8 @@ import { type Scene, WALL_SCENES } from "./flee-scenes";
  */
 
 interface Metrics {
+  /** Steps a runner moved while it fled (all runners): 0, the scene did not run the escape. */
+  moved: number;
   jumps: number;
   towards: number;
   distance: number;
@@ -42,7 +45,7 @@ const work = (sim: Simulation) => steeringWork(sim.world) + safetyWork(sim.world
  */
 const watch = (sim: Simulation, ids: readonly number[], steps: number, threat: (e: Entity) => Vec3 | null, after?: (i: number) => void, from = 0, frame?: () => InputFrame): Metrics => {
   const last = new Map<number, number>();
-  let [jumps, towards, w0, t0] = [0, 0, work(sim), now()];
+  let [moved, jumps, towards, w0, t0] = [0, 0, 0, work(sim), now()];
   for (let i = 0; i < steps; i++) {
     if (i === from) [w0, t0] = [work(sim), now()];
     sim.step(frame?.());
@@ -50,6 +53,7 @@ const watch = (sim: Simulation, ids: readonly number[], steps: number, threat: (
       const e = byId(sim, id);
       const t = threat(e);
       if (!t || !e.velocity || Math.hypot(e.velocity.x, e.velocity.z) < 0.05) continue;
+      moved++;
       const [ox, oz] = [e.position.x - t.x, e.position.z - t.z];
       const d = Math.hypot(ox, oz);
       if (d > 1e-6 && (e.velocity.x * ox + e.velocity.z * oz) / d < -0.05) towards++;
@@ -65,7 +69,7 @@ const watch = (sim: Simulation, ids: readonly number[], steps: number, threat: (
     const t = threat(e) ?? sim.player()!.position;
     return Math.hypot(e.position.x - t.x, e.position.z - t.z);
   }));
-  return { jumps, towards, distance, units: (work(sim) - w0) / span, ms: (now() - t0) / span };
+  return { moved, jumps, towards, distance, units: (work(sim) - w0) / span, ms: (now() - t0) / span };
 };
 
 const hostile = (seed: number, chunks?: ReturnType<typeof bareChunk>, reputation: Partial<ReputationState> = { civilians: -60 }, crowd: "high" | "off" = "high"): Simulation => {
@@ -173,17 +177,26 @@ describe("ADR-0113 stage 1: escapes with the descent off and on", () => {
   }
 
   // The dead zone's stand-offs (`flee-dead-zone.test.ts`): 30 s with the player 2 m off.
-  const standOff = (seed: number, chunks?: ReturnType<typeof bareChunk>, reputation?: Partial<ReputationState>, pick?: (sim: Simulation) => number) => (on: boolean) => {
+  const standOff = (seed: number, chunks?: ReturnType<typeof bareChunk>, reputation?: Partial<ReputationState>, pick?: () => number) => (on: boolean) => {
+    const id = pick?.();
     const sim = hostile(seed, chunks, reputation, chunks ? "high" : "off");
     sim.fleeDescent = on;
-    const id = pick?.(sim);
     const walker = passerbyOnDeptak(sim, 2, id === undefined ? undefined : (e) => e.id === id);
     return watch(sim, [walker.id], 1800, () => sim.player()!.position);
   };
   measure("flee-dead-zone", "seed 3", standOff(3));
   measure("flee-dead-zone", "seed 17", standOff(17));
   const DEPTAK = bareChunk(300, -84);
-  const laneWalker = (n: number) => (sim: Simulation) => [...sim.world].filter((e) => e.civilian && e.passerby?.lane && !e.interactable).map((e) => e.id).sort((a, b) => a - b)[n]!;
+  // The first three walkers of the crowd routes in a calm game of seed 3, once the crowd is out (as the test finds them).
+  let lanes: number[] | undefined;
+  const laneWalker = (n: number) => (): number => {
+    if (!lanes) {
+      const sim = hostile(3, DEPTAK, {});
+      passerbyOnDeptak(sim);
+      lanes = [...sim.world].filter((e) => e.civilian && e.passerby?.lane && !e.interactable).map((e) => e.id).sort((a, b) => a - b);
+    }
+    return lanes[n]!;
+  };
   for (const [tier, reputation] of [["hostile", { civilians: -60 }], ["wary", { civilians: -30 }]] as const) {
     for (const n of [0, 1, 2]) measure("flee-dead-zone", `crowd route walker ${n + 1}, ${tier}`, standOff(3, DEPTAK, reputation, laneWalker(n)));
   }
@@ -221,11 +234,11 @@ describe("ADR-0113 stage 1: escapes with the descent off and on", () => {
 
   // The table to the console, and to the file `FLEE_AUDIT_OUT` names (a passing test's console may be cut).
   afterAll(async () => {
-    const f = (m: Metrics) => `${m.jumps} | ${m.towards} | ${m.distance.toFixed(1)} | ${m.units.toFixed(0)} | ${m.ms.toFixed(2)}`;
-    const lines = ["| grupa | scena | skoki wył. | ku zagr. wył. | odl. wył. | jedn./krok wył. | ms/krok wył. | skoki wł. | ku zagr. wł. | odl. wł. | jedn./krok wł. | ms/krok wł. |", "|---|---|---|---|---|---|---|---|---|---|---|---|"];
+    const f = (m: Metrics) => `${m.moved} | ${m.jumps} | ${m.towards} | ${m.distance.toFixed(1)} | ${m.units.toFixed(0)} | ${m.ms.toFixed(2)}`;
+    const lines = ["| grupa | scena | ruch wył. | skoki wył. | ku zagr. wył. | odl. wył. | jedn./krok wył. | ms/krok wył. | ruch wł. | skoki wł. | ku zagr. wł. | odl. wł. | jedn./krok wł. | ms/krok wł. |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"];
     for (const r of rows) lines.push(`| ${r.group} | ${r.scene} | ${f(r.off)} | ${f(r.on)} |`);
     const sum = (k: "off" | "on", m: "jumps" | "towards") => rows.reduce((s, r) => s + r[k][m], 0);
-    lines.push(`| razem | ${rows.length} scen | ${sum("off", "jumps")} | ${sum("off", "towards")} | | | | ${sum("on", "jumps")} | ${sum("on", "towards")} | | | |`);
+    lines.push(`| razem | ${rows.length} scen | | ${sum("off", "jumps")} | ${sum("off", "towards")} | | | | | ${sum("on", "jumps")} | ${sum("on", "towards")} | | | |`);
     const text = `${lines.join("\n")}\n`;
     host.console?.info(`\n[ADR-0113]\n${text}`);
     const out = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.FLEE_AUDIT_OUT;

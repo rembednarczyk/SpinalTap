@@ -37,6 +37,22 @@ const OFF_PATH = 1;
 const NEAR_END = 2;
 /** How many cells past its last one along the path the runner looks for where it is now. */
 const FOLLOW_AHEAD = 6;
+/**
+ * The path stays on the runner's side of the line through it square to the way away from the
+ * threat, but for this much (m, half a cell: the cells' rounding), and the runner aims at a cell of
+ * it ahead of that line only (G-328's rule of the probes, none of which turns more than a quarter
+ * off the way away: no way leads back towards the danger). The map alone leads a runner with no
+ * way on past the threat, as Brogue's monsters slip past the player out of a dead end (its
+ * relaxation makes the pocket less safe than the way out); chased from the south by the planter of
+ * G-338 the path led through the player, 81 steps towards it. And the farthest cell of a path
+ * along a wall, aimed at straight, cut its bend towards the player beside it (seed 3, 22 steps).
+ * A rule per step instead (no cell nearer the threat than the last) still let the path round the
+ * player at one distance, and stood runners by a fence at a slant to the way away. The cost of
+ * the rule: where the relaxed map falls only past the threat (the corner of W-3's hall, a pocket by
+ * a fence), the runner stands as cornered though a way along the wall is open (ADR-0113, stage 1's
+ * measurement).
+ */
+const BEHIND = 0.25;
 
 /** A runner's path: the field of the threat it was walked on, its cells, and the one the runner is at. */
 export interface DescentPlan {
@@ -50,15 +66,25 @@ export interface DescentMemo {
   plan: DescentPlan | null;
 }
 
+/** How far ahead of `from` along the way away from `threat` a point lies (m); behind is negative. */
+const aheadOf = (from: Vec3, threat: Vec3, course: number) => {
+  const d = Math.hypot(from.x - threat.x, from.z - threat.z);
+  const [ax, az] = d < 1e-6 ? [Math.sin(course), Math.cos(course)] : [(from.x - threat.x) / d, (from.z - threat.z) / d];
+  return (p: { x: number; z: number }): number => (p.x - from.x) * ax + (p.z - from.z) * az;
+};
+
 /**
  * The walk down `map` from `start`: each step to the neighbour whose value falls the most per
- * metre, equal falls to the cell nearer the line from `start` along `course`. Stops after
- * `PATH_LENGTH` or in a sink (a dead end, the safest cell about).
+ * metre and that lies no more than `BEHIND` behind its start (`ahead`: pressed to a wall the runner
+ * sets out from an open cell beside it, a little behind), equal falls to the cell
+ * nearer the line from `start` along `course`. Stops after `PATH_LENGTH` or where no such step is
+ * left: a sink of the map (a dead end, the safest cell about), or every way on back past the threat.
  */
-export const descend = (field: Field, map: Int32Array, start: number, course: number): number[] => {
+export const descend = (field: Field, map: Int32Array, start: number, course: number, ahead: (p: { x: number; z: number }) => number): number[] => {
   const { raster } = field;
   const origin = cellCentre(raster, start, 0);
   const [ux, uz] = [Math.sin(course), Math.cos(course)];
+  const back = ahead(origin) - BEHIND;
   // Distance off the course's line, and behind its start counts as off too.
   const offLine = (n: number): number => {
     const p = cellCentre(raster, n, 0);
@@ -74,7 +100,7 @@ export const descend = (field: Field, map: Int32Array, start: number, course: nu
       const n = passable(raster, c, dx, dz, true);
       if (n < 0) continue;
       const fall = (map[n] ?? FAR) - here;
-      if (fall >= 0) continue;
+      if (fall >= 0 || ahead(cellCentre(raster, n, 0)) < back) continue;
       // fall / k against drop / cost, in integers.
       const by = fall * cost - drop * k;
       if (by > 0) continue;
@@ -89,6 +115,16 @@ export const descend = (field: Field, map: Int32Array, start: number, course: nu
   }
   return path;
 };
+
+/**
+ * How far above the runner's feet (m) a danger still counts as on its floor: a shot's point is the
+ * muzzle's, some 1.4 m over the shooter's feet (`SAME_FLOOR` is 1 m), and the crowd scared by a
+ * shot on the deptak was off the map and kept to the probes.
+ */
+const MUZZLE = 2;
+
+/** The danger at the runner's feet' height when it is within `MUZZLE` of them. */
+const onFloor = (from: Vec3, danger: Vec3): Vec3 => (Math.abs(danger.y - from.y) <= MUZZLE ? { x: danger.x, y: from.y, z: danger.z } : danger);
 
 /** The path cell nearest the runner from its last one on, a few cells ahead; -1 when it is off the path. */
 const follow = (plan: DescentPlan, from: Vec3): number => {
@@ -108,7 +144,8 @@ const follow = (plan: DescentPlan, from: Vec3): number => {
  * the near window round the threat), where `fleeTurn` stays the way. `course` breaks the ties of
  * a new path: the way its velocity points while it runs, else the way away.
  */
-export const descentStep = (world: World<Entity>, from: Vec3, threat: Vec3, course: number, memo: DescentMemo): Vec3 | null | undefined => {
+export const descentStep = (world: World<Entity>, from: Vec3, danger: Vec3, course: number, memo: DescentMemo): Vec3 | null | undefined => {
+  const threat = onFloor(from, danger);
   const detour = planDetour(world, from, threat, [], NEAR_WINDOW);
   const start = detour ? startOf(detour.field, from) : -1;
   if (!detour || start < 0) {
@@ -121,22 +158,23 @@ export const descentStep = (world: World<Entity>, from: Vec3, threat: Vec3, cour
     memo.plan = null;
     return undefined;
   }
+  const ahead = aheadOf(from, threat, course);
   let plan = memo.plan;
   const at = plan && plan.field === field ? follow(plan, from) : -1;
   if (plan && at >= 0) plan.at = at;
   if (!plan || at < 0 || plan.path.length - 1 - at <= NEAR_END) {
-    const path = descend(field, map, start, course);
+    const path = descend(field, map, start, course, ahead);
     chargeSafety(world, path.length);
     plan = { field, path, at: 0 };
     memo.plan = plan;
   }
   if (plan.path.length < 2) return null;
   const { raster } = field;
-  // String-pulling (as `followDetour`): the farthest cell of the path the body walks to straight.
+  // String-pulling (as `followDetour`): the farthest cell of the path the body walks to straight, not behind it.
   let aim = cellCentre(raster, plan.path[plan.at + 1]!, from.y);
   for (let i = plan.path.length - 1; i > plan.at; i--) {
     const p = cellCentre(raster, plan.path[i]!, from.y);
-    if (walkable(raster, from, p)) {
+    if (ahead(p) >= 0 && walkable(raster, from, p)) {
       aim = p;
       break;
     }
