@@ -32,6 +32,28 @@ const closest = (sim: Simulation, p: StreetPropItem, dir: number): number => {
 };
 
 describe("Alchemia's shrubs and planters a body stops at (G-1037)", () => {
+  // G-1066: a shrub of Alchemia's gave a foothold (its solid a hard box of modelBoxes), unlike the map's since G-1060.
+  it.each(LISTS.filter(([name]) => name === "the roof" || name === "the front's rooms"))("gives no foothold on a shrub of %s: a run and a jump at it leaves the feet low", (_, list) => {
+    const sim = Simulation.create({ seed: 1 });
+    const shrubs = list.filter((p) => p.prop === "shrubs").slice(0, 3);
+    expect(shrubs.length).toBeGreaterThan(0);
+    for (const p of shrubs) {
+      for (const dir of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+        teleportPlayer(sim, { x: p.x - Math.sin(dir) * 3, y: p.y, z: p.z - Math.cos(dir) * 3 }, dir);
+        run(sim, 4);
+        run(sim, 10, input({ moveZ: 1 }));
+        sim.step(input({ moveZ: 1, jump: true }));
+        let highest = -Infinity;
+        for (let k = 0; k < 70; k++) {
+          sim.step(input({ moveZ: k < 40 ? 1 : 0 }));
+          const q = sim.player()!;
+          if (q.fall === undefined && !q.mantle && Math.hypot(q.position.x - p.x, q.position.z - p.z) < 0.5) highest = Math.max(highest, q.position.y - p.y);
+        }
+        expect(highest, `on the shrub at ${p.x.toFixed(1)},${p.y.toFixed(1)},${p.z.toFixed(1)} from ${dir.toFixed(2)}`).toBeLessThan(0.3);
+      }
+    }
+  }, 60_000);
+
   it.each(LISTS)("stops the player walking into a shrub or a planter of %s, from four sides", (_, list) => {
     const sim = Simulation.create({ seed: 1 });
     const all = list.filter((p) => KINDS.includes(p.prop));

@@ -23,7 +23,7 @@ export const collidersOf = (solids: readonly SolidEntity[]): Collider[] => {
   const out: Collider[] = [];
   for (const s of solids) {
     const soft = s.noFoothold ? ({ soft: true } as const) : {};
-    if (s.prisms) for (const p of s.prisms) out.push({ box: p.box, slope: undefined, prism: p, ...soft });
+    if (s.prisms) for (const p of s.prisms) out.push({ box: p.box, slope: undefined, prism: p, ...(p.soft ? { soft: true as const } : soft) });
     else out.push({ box: s.solid, slope: s.slope, prism: null, ...soft });
   }
   return out;
