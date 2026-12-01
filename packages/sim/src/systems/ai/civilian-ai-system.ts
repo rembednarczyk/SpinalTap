@@ -146,11 +146,13 @@ const bendsBack = (ctx: SimContext, from: Vec3, away: number, turn: number): boo
  */
 const fleeTurn = (ctx: SimContext, from: Vec3, away: number, yaw: number, course: number | null, radius: number, threat?: Vec3): number | null => {
   const open = (turn: number, reach: number): boolean => bodyWalk(ctx, from, away + turn, reach, radius);
-  const best = safestTurn(ctx.world, from, away, FLEE_TURNS.filter((t) => open(t, FLEE_PROBE)), FLEE_PROBE, threat);
+  // The way it faces, held only while it runs (G-1069: the slants' tie keeps it too).
+  const facing = course === null ? undefined : FLEE_TURNS.find((t) => turnBetween(away + t, yaw) <= FLEE_HELD_TURN);
+  const best = safestTurn(ctx.world, from, away, FLEE_TURNS.filter((t) => open(t, FLEE_PROBE)), FLEE_PROBE, threat, facing);
   if (best === undefined || course === null) return best ?? null;
   const faces = turnBetween(yaw, course) <= FLEE_HELD_TURN;
   const walksOn = (t: number): boolean => faces && open(t, FLEE_PROBE) && turnBetween(walkHeading(ctx, from, away + t), course) <= FLEE_HELD_TURN;
-  const held = FLEE_TURNS.find((t) => turnBetween(away + t, yaw) <= FLEE_HELD_TURN) ?? FLEE_TURNS.find(walksOn);
+  const held = facing ?? FLEE_TURNS.find(walksOn);
   if (held === undefined || held === best) return best;
   if (faces && open(held, FLEE_PROBE) && turnBetween(walkHeading(ctx, from, away + best), course) > FLEE_REVERSAL) return held;
   const far = FLEE_PROBE + FLEE_SWITCH_MARGIN;
