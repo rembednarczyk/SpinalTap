@@ -2406,6 +2406,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 29.11 (G-1036, orkiestrator): donice Alchemii (hala, dach, plac, arkady: ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, FRONT_PLAZA_PROPS, FRONT_ROOM_MODELS) mają bryły z treści Alchemii (np. planterSolids tylko pod drzewem), nie z furnitureProps; np. donica przy fontannie P0 (416,3; 44,3) bez bryły, gracz przechodzi środkiem. G-1036 obejmuje tylko meble mapy (WORLD_STREET_PROPS).
 - 30.11: krzewy i donice Alchemii (hala, dach, pokoje frontu, plac) z bryłą w PR #1248: modelBoxes bierze solidPrisms (bez figur), model podniesiony nad podłogę sklepu tylko z bryłą mapy, podest kwiaciarni 0,5 m. Zostają: 124 krzewy przy balustradach dachów frontu (front-green, dachy bez ludzi) i reszta listy (reflektory, tablice, kosze metra, detal pomieszczeń).
 - 30.11 (weryfikator #1248): planterSolids placu, a może też ROOF_PLANTER_SOLIDS i FRONT_PLANTER_SOLIDS, dublują teraz bryłę donicy z modelBoxes (ta sama 1,2 × 1,2 × 0,6 m); do sprzątnięcia osobno.
+- 1.12: zdublowane bryły donic usunięte w PR #1256 (planterSolids placu i ROOF_PLANTER_SOLIDS dachu; FRONT_PLANTER_SOLIDS zostaje, bo donic zieleni frontu nie ma w modelBoxes).
 
 ### G-1038 Rajd na Oyajiego po limicie 45 s: gracz czekający przy schodach P0 i P1 ma kontakt przed 15 s
 - Ważność: S4 · Zasięg: Alchemia, stopy schodów ruchomych P0 (425,6; 40,75) i P1 (417,5; 39)

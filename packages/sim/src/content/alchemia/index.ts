@@ -38,7 +38,7 @@ import { FOODHALL_PROPS, seatingPieces } from "./foodhall-seating";
 import { kitchenPieces } from "./foodhall-kitchens";
 import { fumikoWindowPieces } from "./fumiko-p0";
 import { LANDMARK_PROPS, landmarkPieces } from "./landmark";
-import { ROOF_GARDEN_PROPS, ROOF_PLANTER_SOLIDS, roofGardenPieces } from "./roof-garden";
+import { ROOF_GARDEN_PROPS, roofGardenPieces } from "./roof-garden";
 import { ROOF_DRESS_PROPS, roofDressPieces } from "./roof-dress";
 import { plazaFloorPieces } from "./front-plaza";
 import { plazaCafePieces, plazaCafeSolids } from "./front-plaza-cafe";
@@ -106,7 +106,7 @@ export { kitchenPieces } from "./foodhall-kitchens";
 export { FUMIKO_WINDOW, FUMIKO_WINDOW_SPOT, FUMIKO_WINDOW_YAW, beforeHatch, fumikoWindowPieces } from "./fumiko-p0";
 export { FOUNTAIN_P0, LANDMARK_PROPS, landmarkPieces } from "./landmark";
 export * from "./roof-plan";
-export { ROOF_CROWD, ROOF_GARDEN_PROPS, ROOF_PLANTER_SOLIDS, bedOutline, inBed, roofGardenPieces } from "./roof-garden";
+export { ROOF_CROWD, ROOF_GARDEN_PROPS, bedOutline, inBed, roofGardenPieces } from "./roof-garden";
 export { AIR_HANDLER, CHAIR, CRATES, MAST, PANELS, PANEL_ROWS, ROOF_DRESS_PROPS, WASHING, roofDressPieces } from "./roof-dress";
 export { ARCADE_BAYS, ARCADE_FRONT, ARCADE_PIER, ARCADE_WALK, arcadePiers } from "./arcade-front";
 export { FOUNTAIN_CENTRE, FOUNTAIN_RADIUS, FOUNTAIN_RIM, PASSAGE_STEPS, PLAZA_FLOOR, PLAZA_GOING, PLAZA_RISER, PLAZA_STEPS, PLAZA_TOP, PODIUM, SOUTH_STEPS, WEST_STEPS, plazaFloorPieces } from "./front-plaza";
@@ -219,7 +219,7 @@ export const ALCHEMIA_ROOF_PROPS: readonly StreetPropItem[] = [...ROOF_GARDEN_PR
  * residents' crates and chair, the planters' boxes and the boxes of the game's models (the trees'
  * trunks, the benches, the lamps' posts, the cabinet).
  */
-export const ROOF_SOLID_PROPS: readonly StaticProp[] = tiledSolidProps([...ROOF, ...ROOF_PLANTER_SOLIDS, ...modelBoxes(ALCHEMIA_ROOF_PROPS)], 12);
+export const ROOF_SOLID_PROPS: readonly StaticProp[] = tiledSolidProps([...ROOF, ...modelBoxes(ALCHEMIA_ROOF_PROPS)], 12);
 
 /** The game's models of the food hall and of P0's landmark (ADR-0093 O3), drawn with the shops' (one street-props view). */
 export const ALCHEMIA_HALL_PROPS: readonly StreetPropItem[] = [...SHOP_PROPS, ...FOODHALL_PROPS, ...LANDMARK_PROPS];
