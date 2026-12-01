@@ -1,5 +1,5 @@
-import { BARRIER_OPENINGS, type GroundSurface } from "@seki/core";
-import { MAP_CHUNKS, WORLD_CHUNKS, clearedBuilding, ground } from "@seki/sim";
+import { BARRIER_OPENINGS, type GroundPoint, type GroundSurface } from "@seki/core";
+import { MAP_CHUNKS, STEP_HEIGHT, type StaticProp, WORLD_CHUNKS, WORLD_METRO, clearedBuilding, ground, propEntity } from "@seki/sim";
 import type { LublinChunkData } from "@seki/sim/lublin";
 
 /**
@@ -47,8 +47,6 @@ const COST: Readonly<Record<GroundSurface, number>> = {
 /** The game's own solids (ADR-0045 set pieces) block the route from this size: a bench or a bin does not. */
 const SOLID_SIDE = 2;
 const SOLID_HEIGHT = 1.5;
-/** A solid whose underside is this high over its centre's ground is a deck, walked under. */
-const SOLID_RAISED = 2;
 
 /** Fills a polygon (flat `[x0, z0, x1, z1, …]`, world metres) by its cells' centres, even-odd. */
 export const fillPolygon = (g: WalkGrid, points: readonly number[], set: (i: number) => void): void => {
@@ -127,7 +125,64 @@ const paintGround = (g: WalkGrid, chunks: readonly LublinChunkData[]): void => {
   for (const a of ground) if (COST[a.surface] === WALK) fillPolygon(g, a.outline, (i) => (g.cost[i] = WALK));
 };
 
-/** The map's solid barriers, the ways that cross them, the buildings and the passages under them, the game's solids. */
+/** Every static prop the world streams in (`StreamCatalog`): each chunk's own, its street's and its rooms', and the metro entrances'. */
+const streamedProps = (): (readonly [StaticProp, string])[] => [
+  ...WORLD_CHUNKS.flatMap((c) => [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])].map((p) => [p, c.id] as const)),
+  ...WORLD_METRO.flatMap((s) => s.entrances.flatMap((e) => e.props.map((p) => [p, e.chunk] as const))),
+];
+
+/** A convex part of a solid on the map, between world heights. */
+interface SolidPart {
+  readonly points: readonly GroundPoint[];
+  readonly bottom: number;
+  readonly top: number;
+}
+
+/**
+ * The game's solids, as an occupancy grid made from the simulation's own collision geometry (one
+ * source of truth): each static prop's solid as `propEntity` makes it for the world, its convex parts
+ * or a block's box, from every list the world streams. Before G-1071 only the chunks' own blocks
+ * counted, and the route went through Alchemia's glass pavilion (prisms among the chunk's rooms).
+ * A moving solid (a lift, a door, P-2's robots) is left out, as the AI's ground raster leaves it.
+ * A part blocks where it stands on the ground (its underside within a step of the ground under it)
+ * and rises past a bench: one raised higher is a deck or a floor over dug ground (Alchemia's terraces
+ * over the food hall) or stands on one, and this grid of one level on the terrain leaves those open.
+ */
+const paintSolids = (g: WalkGrid, block: (i: number) => void): void => {
+  for (const [prop, chunk] of streamedProps()) {
+    if (!prop.solid || prop.interior) continue;
+    const e = propEntity(0, prop, chunk);
+    const box = e.solid;
+    if (!box || e.velocity) continue;
+    const parts: readonly SolidPart[] = e.prisms ?? [
+      {
+        points: [
+          { x: box.min.x, z: box.min.z },
+          { x: box.max.x, z: box.min.z },
+          { x: box.max.x, z: box.max.z },
+          { x: box.min.x, z: box.max.z },
+        ],
+        bottom: box.min.y,
+        top: box.max.y,
+      },
+    ];
+    for (const part of parts) {
+      const xs = part.points.map((q) => q.x);
+      const zs = part.points.map((q) => q.z);
+      const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+      if (Math.max(x1 - x0, z1 - z0) < SOLID_SIDE) continue;
+      const y = ground((x0 + x1) / 2, (z0 + z1) / 2).y;
+      if (part.top - y < SOLID_HEIGHT || part.bottom - y > STEP_HEIGHT) continue;
+      fillPolygon(
+        g,
+        part.points.flatMap((q) => [q.x, q.z]),
+        block,
+      );
+    }
+  }
+};
+
+/** The map's solid barriers, the ways that cross them, the buildings, the game's solids, and the passages under the buildings last: the map's way through wins. */
 const paintObstacles = (g: WalkGrid, chunks: readonly LublinChunkData[]): void => {
   const block = (i: number) => (g.cost[i] = BLOCKED);
   const walk = (i: number) => (g.cost[i] = WALK);
@@ -148,20 +203,8 @@ const paintObstacles = (g: WalkGrid, chunks: readonly LublinChunkData[]): void =
       );
     }
   }
+  paintSolids(g, block);
   for (const c of chunks) for (const p of c.passages ?? []) tracePolyline(g, [p.from.x, p.from.z, p.to.x, p.to.z], walk);
-  for (const chunk of WORLD_CHUNKS) {
-    for (const p of chunk.props) {
-      if (!p.solid || p.view.kind !== "block" || p.interior) continue;
-      const s = p.view.size;
-      if (Math.max(s.x, s.z) < SOLID_SIDE || s.y < SOLID_HEIGHT) continue;
-      if (p.center.y - s.y / 2 - ground(p.center.x, p.center.z).y > SOLID_RAISED) continue;
-      const x0 = p.center.x - s.x / 2;
-      const x1 = p.center.x + s.x / 2;
-      const z0 = p.center.z - s.z / 2;
-      const z1 = p.center.z + s.z / 2;
-      fillPolygon(g, [x0, z0, x1, z0, x1, z1, x0, z1], block);
-    }
-  }
 };
 
 /** The walking grid of `chunks` (all of Lublin by default). Pure; built once per call. */
