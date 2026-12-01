@@ -137,6 +137,28 @@ describe("the GPS in the game (ADR-0106)", () => {
     expect(Math.hypot((end[0] ?? 0) - kaito.x, (end[1] ?? 0) - kaito.z)).toBeLessThan(20);
   }, 60_000);
 
+  // G-1073: Kaito's first contract far from the bar (the east lot, the wreck by the south gate,
+  // under the Kanałowa footbridge 382 m off), its chunk asleep at the acceptance: the map and the
+  // GPS take the site from the job, not from its gangers, which are not in the world yet.
+  it.each([2, 3, 6])("G-1073: marks a far contract's site and leads there from its acceptance (seed %i)", (seed) => {
+    const { session, ui } = setup(new MemorySaveStore(), undefined, seed);
+    playFirstContract(session, ui);
+    talkToKaito(session);
+    session.intents.choose(0); // "Biorę robotę."
+    session.intents.closeDialogue();
+    steps(session, 2);
+    const contract = session.sim.domain.contracts.active!;
+    expect([...session.sim.world].filter((e) => e.tag === contractTag(contract.id))).toEqual([]);
+    const site = CONTRACT_SITE_SPAWNS[contract.siteId][0]!;
+    const area = ui.getState().mapMarkers.filter((m) => m.kind === "target");
+    expect(area).toHaveLength(1);
+    expect(Math.hypot((area[0]?.x ?? 0) - site.x, (area[0]?.z ?? 0) - site.z)).toBeLessThan(area[0]?.radius ?? 0);
+    const route = ui.getState().mapRoute;
+    expect(route?.to).toBe("target");
+    const end = route?.points.slice(-2) ?? [];
+    expect(Math.hypot((end[0] ?? 0) - site.x, (end[1] ?? 0) - site.z)).toBeLessThan(20);
+  }, 60_000);
+
   it("forgets the waypoint on a new game", () => {
     const { session, ui } = setup(new MemorySaveStore());
     session.intents.newGame();

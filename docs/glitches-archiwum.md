@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1073 Dalekie miejsce zlecenia bez znacznika celu i bez GPS do czasu wczytania chunka
+- Ważność: S3 · Zasięg: zlecenia poza wczytanymi chunkami; T1 ziarno 2 (pod kładką, 382 m)
+- Opis: minimap.ts bierze cele z encji świata; śpiący chunk nie ma encji, więc nie ma obszaru celu ani trasy GPS
+- Status: naprawione (1.12, 1275 scalony); wcześniej: zgłoszone (T1, 1.12)
+- Pakiet właściciela: packages/app
+- 1.12 naprawa (fix/g1073-dalekie-zlecenie): minimapa i GPS biorą miejsce zlecenia z danych zlecenia (sim contractSiteSpot: przedmiot do zabrania albo terminal, Oyaji dla napadu, pierwszy posterunek), dopóki żaden cel zlecenia nie jest w świecie; trasa T1 ziarna 2: noga contract-site bez własnego znacznika bota (GPS 510 m). Test gps-session G-1073 (ziarna 2, 3, 6) i route-act-one.
+
 ### G-1072 GPS nie prowadzi do fixera po zabiciu celów zlecenia
 - Ważność: S3 · Zasięg: każde zlecenie po Targets down; T1 ziarno 77/1/3
 - Opis: gpsGoal (controllers/gps-controller.ts) prowadzi tylko do znacznika quest i obszaru target; po celach zlecenia cel to Kaito ze znacznikiem fixer, trasy brak (route-act-one: krok powrotu z własnym znacznikiem)

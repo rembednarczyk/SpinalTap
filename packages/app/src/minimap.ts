@@ -118,6 +118,8 @@ export interface MinimapContext {
   readonly focus?: "story" | "contract";
   /** Whom the shown quest step sends the player to, and where they should be if not in the world. */
   readonly quest?: QuestMark;
+  /** Where the accepted contract's site is, from the job itself (`contractSiteSpot`), for while none of its targets is in the world. */
+  readonly site?: { readonly x: number; readonly z: number } | null;
   /** The interior the player is in (`session.interior`, ADR-0061): the minimap shows its storey (ADR-0100). */
   readonly interior?: string | null;
 }
@@ -142,6 +144,14 @@ const markerOf = (e: Entity, kind: MapMarkerVm["kind"]): MapMarkerVm => {
   if (kind !== "target") return { id, kind, x: snap(e.position.x, SNAP), z: snap(e.position.z, SNAP) };
   return { id, kind, x: snap(e.position.x, TARGET_AREA_GRID), z: snap(e.position.z, TARGET_AREA_GRID), radius: TARGET_AREA_RADIUS };
 };
+
+const siteMarker = (contractId: string, at: { readonly x: number; readonly z: number }): MapMarkerVm => ({
+  id: `site:${contractId}`,
+  kind: "target",
+  x: snap(at.x, TARGET_AREA_GRID),
+  z: snap(at.z, TARGET_AREA_GRID),
+  radius: TARGET_AREA_RADIUS,
+});
 
 const sameMarkers = (a: readonly MapMarkerVm[], b: readonly MapMarkerVm[]) =>
   a.length === b.length && a.every((m, i) => m.id === b[i]?.id && m.x === b[i].x && m.z === b[i].z && m.kind === b[i].kind && m.radius === b[i].radius);
@@ -206,6 +216,7 @@ export const createMinimapTracker = (groundAt: GroundAt = FLAT_GROUND) => {
     let goal = 1;
     const nextMarkers: MapMarkerVm[] = [];
     let questAt: { x: number; z: number } | null = ctx.quest?.spot ?? null;
+    let jobMarked = false;
     for (const e of entities) {
       if (ctx.quest && e.key === ctx.quest.actor && (e.health?.current ?? 1) > 0) questAt = e.position;
       if (e.player) {
@@ -220,7 +231,12 @@ export const createMinimapTracker = (groundAt: GroundAt = FLAT_GROUND) => {
       }
       const kind = markerKind(e, targetTags, contract, ctx);
       if (kind) nextMarkers.push(markerOf(e, kind));
+      if (kind === "target" && e.tag !== M0_TARGET_TAG) jobMarked = true;
     }
+    // The objective marker from the job's data (G-1073), as maps of streamed worlds mark a quest's
+    // area before its actors are loaded: while the site's chunk sleeps (or its crew is still on its
+    // way) the map marks the site's area, and the targets take over once they are in the world.
+    if (contract && contracts.active && ctx.site && !jobMarked) nextMarkers.push(siteMarker(contracts.active.id, ctx.site));
     // Also while the character sleeps with its chunk: the map points where its plan puts it.
     if (ctx.quest && questAt) nextMarkers.push({ id: `quest:${ctx.quest.actor}`, kind: "quest", x: snap(questAt.x, SNAP), z: snap(questAt.z, SNAP) });
     // Eases towards the goal, at least one step a frame, so it always gets there.

@@ -1,8 +1,9 @@
-import type { ContractSiteId, Vec3 } from "@seki/core";
-import { KRAKOWSKIE_SITE_POINTS } from "./district-m0";
+import { type Contract, type ContractSiteId, type Vec3, contractKind } from "@seki/core";
+import { CONTRACT_SITE_SPAWNS, KRAKOWSKIE_SITE_POINTS } from "./district-m0";
 import { COURIER_SPOT, YARD_GAP } from "./car-wash-detail";
 import { w3 } from "./tessen-w3/site";
-import { STALL_KEEPERS, inShelter } from "./alchemia/market";
+import { CONTRACT_ITEM_SPOTS, STALL_KEEPERS, inShelter } from "./alchemia/market";
+import { W3_ITEM_SPOTS, W3_TERMINAL_SPOTS } from "./tessen-w3/posts";
 import { P2 } from "./alchemia/p2";
 import { koiPoint } from "./interiors";
 import { spotNear } from "./lublin/places";
@@ -77,6 +78,19 @@ export const SITE_PLANS: Readonly<Partial<Record<ContractSiteId, SitePlan>>> = {
   tessen_office: { guards: [w3(2490, 0, 439), w3(2493, 0, 438.2)], lookout: w3(2492, 0, 432) },
   quay_terminal: { lookout: w3(2488, 0, 426), ambush: [w3(2497, 0, 424), w3(2493, 0, 420), w3(2498, 0, 433)] },
   docks_escort: { lookout: ground(2480, 384) },
+};
+
+/**
+ * Where a job sends the player on its site, from the job alone (G-1073): what the map marks and the
+ * GPS leads to before its people and things are in the world, its site's chunk still asleep. The
+ * thing to take or break into (the crate, the data, the terminal), else where the crew comes for
+ * (a raid: Oyaji's stall), else the crew's first post, the point the job's chunk is picked by. None
+ * for a delivery: nothing of it waits on a site.
+ */
+export const contractSiteSpot = (c: Contract): Vec3 | null => {
+  if (contractKind(c) === "delivery") return null;
+  const thing = CONTRACT_ITEM_SPOTS[c.siteId] ?? W3_ITEM_SPOTS[c.siteId] ?? W3_TERMINAL_SPOTS[c.siteId];
+  return thing ?? SITE_PLANS[c.siteId]?.onWay?.near ?? CONTRACT_SITE_SPAWNS[c.siteId][0] ?? null;
 };
 
 /** Where the night drinker drinks: at the street counter by Neon Koi's door, on the deptak. */

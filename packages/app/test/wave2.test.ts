@@ -1,7 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 import { type AudioCue, type DomainEvents, type DomainState, EventBus, type GameCommand, METRO_PASS_FLAG, createDomainState } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
-import { CONTRACT_HOOKS, DASH_COOLDOWN, type Entity, type Simulation } from "@seki/sim";
+import {
+  CONTRACT_HOOKS,
+  CONTRACT_ITEM_SPOTS,
+  CONTRACT_SITE_SPAWNS,
+  DASH_COOLDOWN,
+  type Entity,
+  STALL_KEEPERS,
+  type Simulation,
+  W3_TERMINAL_SPOTS,
+  contractSiteSpot,
+} from "@seki/sim";
 import { type UiState, createUiStore, patchUi } from "@seki/ui";
 import { mapFocus } from "../src/controllers/hud-sync";
 import { MetroController } from "../src/controllers/metro-controller";
@@ -409,6 +419,27 @@ describe("minimap of wave 2", () => {
     expect(ids("story")).toEqual(["courier"]);
     expect(ids("contract")).toEqual(["c1-g0"]);
     expect(mapFocus(createDomainState())).toBe("story");
+  });
+
+  it("G-1073: marks the job's site from its data while none of its targets is in the world", () => {
+    const track = createMinimapTracker();
+    const site = { x: 659.5, z: 74.5 };
+    const hired = { id: 5, key: "c1-g0", tag: "contract:c1", health: { current: 80, max: 80 }, position: { x: 3, y: 0, z: 13 } } as unknown as Entity;
+    const asleep = track([player(0, 0)], [], contracts, { ticksPerSecond: 60, focus: "contract", site });
+    expect(asleep.mapMarkers).toEqual([{ id: "site:c1", kind: "target", x: 656, z: 72, radius: TARGET_AREA_RADIUS }]);
+    // In the world, its targets take over; on the story's job, or without a site, nothing.
+    expect(track([player(0, 0), hired], [], contracts, { ticksPerSecond: 60, focus: "contract", site }).mapMarkers.map((m) => m.id)).toEqual(["c1-g0"]);
+    expect(track([player(0, 0)], [], contracts, { ticksPerSecond: 60, focus: "story", site }).mapMarkers).toEqual([]);
+    expect(track([player(0, 0)], [], contracts, { ticksPerSecond: 60, focus: "contract", site: null }).mapMarkers).toEqual([]);
+  });
+
+  it("G-1073: takes a job's site from the thing to take, where the crew comes for, or the crew's first post; none for a delivery", () => {
+    const job = (kind: string, siteId: string) => ({ id: "c1", kind, siteId, targets: 2, reward: 1, status: "active" }) as never;
+    expect(contractSiteSpot(job("eliminate", "kanal_bridge"))).toEqual(CONTRACT_SITE_SPAWNS.kanal_bridge[0]);
+    expect(contractSiteSpot(job("retrieve", "hebi_stash"))).toEqual(CONTRACT_ITEM_SPOTS.hebi_stash);
+    expect(contractSiteSpot(job("protect", "raid_east"))).toEqual(STALL_KEEPERS.oyaji);
+    expect(contractSiteSpot(job("hack", "quay_terminal"))).toEqual(W3_TERMINAL_SPOTS.quay_terminal);
+    expect(contractSiteSpot(job("delivery", "hana_stall"))).toBeNull();
   });
 
   it("zooms out with speed and after a dash, looks ahead while moving, and keeps still on the metro", () => {
