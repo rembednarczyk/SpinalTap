@@ -2,6 +2,17 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1070 Uciekający przy końcu biegu przełącza drogę co krok, gdy ani prosto, ani skos nie są otwarte na sondę z marginesem
+- Ważność: S4 · Zasięg: scena flee-wall 17:1002008 z pościgiem (G-338), kroki 291–296; każde miejsce, gdzie warunek !open(held, far) w fleeTurn zachodzi przez kilka kroków
+- Opis: Gałąź fleeTurn: gdy held nie jest otwarty na FLEE_PROBE + FLEE_SWITCH_MARGIN, zwraca best; przy granicy otwarcia wybór przełącza się co krok. Istniało przed G-1069 (skok w kroku 296); po G-1069 scena G-338 ma 4 skoki przy progu testu 4 (bez zapasu). Zgłoszone przez naprawiacza G-1069.
+- Status: naprawione (1.12, 1265 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim/src/systems/ai
+- Test przyjęcia: flee-wall G-338 (17:1002008, pościg): skoki wyraźnie pod progiem 4, bez przełączeń w krokach 291–296
+- 1.12 weryfikator #1263: test G-338 liczy jeden przebieg i stoi na progu (4/4); przejść na medianę ≥ 3 wariantów pościgu (4,5 m/s stop 2,5 m: 4 → 2; stop 1,5 m: 5 w obu wersjach). walkedWay stoi przed regułami G-343 (FLEE_REVERSAL) i G-317 (bendsBack) i je omija; odwrót ogranicza tylko turnBetween(course, away) > π/2.
+- 1.12 naprawiacz: dwie przyczyny. (1) fleeTurn trzymał drogę biegu tylko do FLEE_PROBE + marginesu, tym samym progiem, którym przejmuje droga bliższa prosto; gdy żadna tam nie sięgała, wygrywała lista i droga prosto migająca na sondzie przy ścianie przełączała co krok. Teraz próg Schmitta: trzymana do sondy, przejmowana od far (droga, której obejście wraca ku zagrożeniu, nadal tylko do far). (2) safestTurn wybierał skos we wnękę 3 m przy (240; -96,5) (koniec sondy 0,5–1,1 m dalej od gracza), skąd biegacz wybiegał obok gracza (9–11 kroków ku niemu przy stop 1,5/2,5). Teraz kieszeń mapy bezpieczeństwa (zejście w dół mapy z końca sondy kończy się w 12 komórkach) przegrywa ze skosem bez kieszeni, poza trzymanym skosem. G-338 (mediana 3 pościgów 3,5/1,5, 4/2, 4,5/2,5): skoki 4 → 2, ku graczowi 0 w każdym (przed 9/0/11). Złoty hash bez zmian.
+- 1.12 orkiestrator: zostaje zaułek ziarna 11 przy graczu 1 m (65 skoków, 39 w drugiej połowie; test sprawdza tam tylko kroki ku graczowi i odległość) i 2 kroki ku graczowi przy fasadzie (gracz 1,5 m SW, stop 2,5 m); oba do ADR-0113 (ucieczka po mapie bezpieczeństwa) zamiast kolejnej łatki.
+- 1.12 weryfikator #1265: PRZYJĘTE; 25 wariantów pościgu i 8 przesunięć startu bez pogorszenia. Scena 17:1002008 nadal wbiega we wnękę (241,9; −97,3) i wraca ku graczowi przy pościgu 3 m/s (9 kroków, każde zatrzymanie) i przy zatrzymaniu 3 m (10 kroków, 3,5–5 m/s), bez zmian względem main; kieszeń sprawdzana tylko między skosami w safestTurn. Resztki do ADR-0113 (lista scen do pomiaru).
+
 ### G-063 Zadaszenia `building=roof` pominięte (perony dworca, daszki Targu na Ruskiej, studnia)
 - Status: naprawione (1.12, 1003 scalony); wcześniej: naprawione na gałęzi `fix/g063-zadaszenia` (23.11): każde z 8 zadaszeń to płyta od prześwitu na stalowych słupach, we własnej liście chunku (`canopies`), z bryłami na końcu ulicznej puli; testy `tools/osm-import/test/canopies.test.ts` i `packages/sim/test/canopies.test.ts`. Do archiwum po scaleniu.
 - Ważność: S3 (proponowana) · Zasięg: 8 w mieście · Koszt: średni

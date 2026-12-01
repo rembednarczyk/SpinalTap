@@ -2470,22 +2470,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch ≤ 2 m od końca oznakowanej drogi przejścia albo w szerokości zebry z ortofoto
 
-### G-1070 Uciekający przy końcu biegu przełącza drogę co krok, gdy ani prosto, ani skos nie są otwarte na sondę z marginesem
-- Ważność: S4 · Zasięg: scena flee-wall 17:1002008 z pościgiem (G-338), kroki 291–296; każde miejsce, gdzie warunek !open(held, far) w fleeTurn zachodzi przez kilka kroków
-- Opis: Gałąź fleeTurn: gdy held nie jest otwarty na FLEE_PROBE + FLEE_SWITCH_MARGIN, zwraca best; przy granicy otwarcia wybór przełącza się co krok. Istniało przed G-1069 (skok w kroku 296); po G-1069 scena G-338 ma 4 skoki przy progu testu 4 (bez zapasu). Zgłoszone przez naprawiacza G-1069.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim/src/systems/ai
-- Test przyjęcia: flee-wall G-338 (17:1002008, pościg): skoki wyraźnie pod progiem 4, bez przełączeń w krokach 291–296
-- 1.12 weryfikator #1263: test G-338 liczy jeden przebieg i stoi na progu (4/4); przejść na medianę ≥ 3 wariantów pościgu (4,5 m/s stop 2,5 m: 4 → 2; stop 1,5 m: 5 w obu wersjach). walkedWay stoi przed regułami G-343 (FLEE_REVERSAL) i G-317 (bendsBack) i je omija; odwrót ogranicza tylko turnBetween(course, away) > π/2.
-- 1.12 naprawiacz: dwie przyczyny. (1) fleeTurn trzymał drogę biegu tylko do FLEE_PROBE + marginesu, tym samym progiem, którym przejmuje droga bliższa prosto; gdy żadna tam nie sięgała, wygrywała lista i droga prosto migająca na sondzie przy ścianie przełączała co krok. Teraz próg Schmitta: trzymana do sondy, przejmowana od far (droga, której obejście wraca ku zagrożeniu, nadal tylko do far). (2) safestTurn wybierał skos we wnękę 3 m przy (240; -96,5) (koniec sondy 0,5–1,1 m dalej od gracza), skąd biegacz wybiegał obok gracza (9–11 kroków ku niemu przy stop 1,5/2,5). Teraz kieszeń mapy bezpieczeństwa (zejście w dół mapy z końca sondy kończy się w 12 komórkach) przegrywa ze skosem bez kieszeni, poza trzymanym skosem. G-338 (mediana 3 pościgów 3,5/1,5, 4/2, 4,5/2,5): skoki 4 → 2, ku graczowi 0 w każdym (przed 9/0/11). Złoty hash bez zmian.
-- 1.12 orkiestrator: zostaje zaułek ziarna 11 przy graczu 1 m (65 skoków, 39 w drugiej połowie; test sprawdza tam tylko kroki ku graczowi i odległość) i 2 kroki ku graczowi przy fasadzie (gracz 1,5 m SW, stop 2,5 m); oba do ADR-0113 (ucieczka po mapie bezpieczeństwa) zamiast kolejnej łatki.
-
 ### G-1071 Trasa GPS prowadzi przez szklany pawilon Alchemii: siatka chodzenia nie blokuje jego bryły
 - Ważność: S3 · Zasięg: każda trasa GPS przez narożnik Bajkowskiego i Lubartowskiej (pawilon ADR-0074, ok. 423–436; -9…6); w teście T1 droga do zlecenia „pod kładką” (ziarno 2) z deptaka
 - Opis: Siatka chodzenia GPS (ADR-0106, app/src/gps/walk-grid.ts) blokuje budynki z mapy i bryły gry o widoku block, a pawilon Alchemii (bryła z pryzm: trójkąt i aneks 424,5–428,5 × -3,5…1) jest w niej wolny (koszt 2 we wszystkich komórkach). Trasa do zlecenia pod kładką idzie z (427; -4) prosto na (467; 35) przez aneks; gracz idący za linią opiera się o ścianę aneksu (z = -3,5). Znalezione testem trasy T1 (packages/app/test/route-act-one.test.ts, it.fails): utknięcie 10 s w (427; -4).
 - Status: zgłoszone (T1, 1.12)
 - Pakiet właściciela: packages/app (gps/walk-grid.ts)
 - Test przyjęcia: route-act-one.test.ts: przypadek ziarna 2 przechodzi pieszo do końca aktu I (zdjąć it.fails); siatka blokuje komórki pawilonu
+
+### G-1072 GPS nie prowadzi do fixera po zabiciu celów zlecenia
+- Ważność: S3 · Zasięg: każde zlecenie po Targets down; T1 ziarno 77/1/3
+- Opis: gpsGoal (controllers/gps-controller.ts) prowadzi tylko do znacznika quest i obszaru target; po celach zlecenia cel to Kaito ze znacznikiem fixer, trasy brak (route-act-one: krok powrotu z własnym znacznikiem)
+- Status: zgłoszone (T1, 1.12)
+- Pakiet właściciela: packages/app
+
+### G-1073 Dalekie miejsce zlecenia bez znacznika celu i bez GPS do czasu wczytania chunka
+- Ważność: S3 · Zasięg: zlecenia poza wczytanymi chunkami; T1 ziarno 2 (pod kładką, 382 m)
+- Opis: minimap.ts bierze cele z encji świata; śpiący chunk nie ma encji, więc nie ma obszaru celu ani trasy GPS
+- Status: zgłoszone (T1, 1.12)
+- Pakiet właściciela: packages/app
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
