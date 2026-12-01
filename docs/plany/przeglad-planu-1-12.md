@@ -37,3 +37,5 @@ Dane z main 1.12 (przed południem). Gry nie uruchamiano: ocena dotyczy kierunku
 5. Testy i CI: pozostałe pozycje przeglądu testów na krawędzi ziarna z 30.11 i czasy jobów CI blisko limitów.
 
 Plac przed Centrum Kultury (ADR-0111, etap 2b2 i 3) wraca do „Następne” po decyzji G-1063. Pozostałe pozycje dawnego „Następne” są w „Później” bez zmian treści.
+
+**Korekta 1.12 (po południu).** Animacje ruchu są w main od ADR-0090 (17.11); punkt 3 oceny opierał się na nieaktualnym wpisie backlogu. Decyzja użytkownika: „Następne” ma 4 pozycje, trasa „pierwsze 2 godziny” jest pierwsza.
