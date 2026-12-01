@@ -2470,13 +2470,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch ≤ 2 m od końca oznakowanej drogi przejścia albo w szerokości zebry z ortofoto
 
-### G-1072 GPS nie prowadzi do fixera po zabiciu celów zlecenia
-- Ważność: S3 · Zasięg: każde zlecenie po Targets down; T1 ziarno 77/1/3
-- Opis: gpsGoal (controllers/gps-controller.ts) prowadzi tylko do znacznika quest i obszaru target; po celach zlecenia cel to Kaito ze znacznikiem fixer, trasy brak (route-act-one: krok powrotu z własnym znacznikiem)
-- Status: zgłoszone (T1, 1.12)
-- Pakiet właściciela: packages/app
-- Poprawka (fix/g1072-gps-fixer): jeden selektor celu kroku (quest-target.ts): krok zadania wskazuje swoją postać, wykonane zlecenie (cleared) swojego zleceniodawcę (Kaito/Hana/Genzō); GPS bierze go jak znacznik quest. Test gps-session „G-1072” i quest-target; T1 ziarno 77/1/3: krok powrotu do Kaito bez własnego znacznika bota (route-act-one pilnuje).
-
 ### G-1073 Dalekie miejsce zlecenia bez znacznika celu i bez GPS do czasu wczytania chunka
 - Ważność: S3 · Zasięg: zlecenia poza wczytanymi chunkami; T1 ziarno 2 (pod kładką, 382 m)
 - Opis: minimap.ts bierze cele z encji świata; śpiący chunk nie ma encji, więc nie ma obszaru celu ani trasy GPS
@@ -2488,6 +2481,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Attyka rampy P-1 ma 1,05 m i segmenty po 1 m, poniżej progu wierzchu 1,5 m w siatce GPS (G-1071, walk-grid paintSolids), więc linia GPS idzie nad wykopem rampy i gracz przystaje przy attyce. Znalezisko naprawiacza G-1071.
 - Status: zgłoszone (T1, 1.12)
 - Pakiet właściciela: packages/app (gps/walk-grid.ts)
+
+### G-1075 GPS bez celu w trakcie dostawy do Hany
+- Ważność: S3 · Zasięg: każde zlecenie delivery
+- Opis: minimap: delivery nie ma znaczników target ani quest; gpsGoal null do oddania paczki (znalezisko naprawiacza G-1072)
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
