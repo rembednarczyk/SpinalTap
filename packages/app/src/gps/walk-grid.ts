@@ -7,9 +7,9 @@ import type { LublinChunkData } from "@seki/sim/lublin";
  * at street level from the map data, a cell every `CELL` metres. A cell holds its cost of walking
  * (`BLOCKED` none): sidewalks, footways, squares and crossings the cheapest, a carriageway and
  * grass dearer, so the route keeps to the walks as a pedestrian does. Buildings, water, the map's
- * walls and fences and the game's big solids block it; the ways of the map and the passages under
- * buildings open what a wall's cut or a gate leaves at this grain. One level: decks, interiors and
- * the metro are not in it.
+ * walls and fences, the game's big solids and the ground it digs out block it; the ways of the map
+ * and the passages under buildings open what a wall's cut or a gate leaves at this grain. One
+ * level: decks, interiors and the metro are not in it.
  */
 
 /** Metres per cell. */
@@ -182,7 +182,24 @@ const paintSolids = (g: WalkGrid, block: (i: number) => void): void => {
   }
 };
 
-/** The map's solid barriers, the ways that cross them, the buildings, the game's solids, and the passages under the buildings last: the map's way through wins. */
+/**
+ * The ground the game digs out (`GroundCut`: a trench, a stair or lift shaft, a dug room): no
+ * street there, only a floor of its own below it, so nothing of this one level leads over it. Its
+ * walls are thinner than a cell or stop short of a bench over the street, so the solids leave it
+ * open: before G-1072 the route ran over P-1's ramp trench and through its stair house by Alchemia.
+ */
+const paintCuts = (g: WalkGrid, block: (i: number) => void): void => {
+  for (const c of WORLD_CHUNKS) {
+    for (const { bounds: b } of c.cuts ?? []) {
+      // Every cell it reaches into, a lift shaft narrower than a cell included.
+      const ring = [b.minX, b.minZ, b.maxX, b.minZ, b.maxX, b.maxZ, b.minX, b.maxZ];
+      fillPolygon(g, ring, block);
+      tracePolyline(g, [...ring, b.minX, b.minZ], block);
+    }
+  }
+};
+
+/** The map's solid barriers, the ways that cross them, the buildings, the game's solids, the dug ground, and the passages under the buildings last: the map's way through wins. */
 const paintObstacles = (g: WalkGrid, chunks: readonly LublinChunkData[]): void => {
   const block = (i: number) => (g.cost[i] = BLOCKED);
   const walk = (i: number) => (g.cost[i] = WALK);
@@ -204,6 +221,7 @@ const paintObstacles = (g: WalkGrid, chunks: readonly LublinChunkData[]): void =
     }
   }
   paintSolids(g, block);
+  paintCuts(g, block);
   for (const c of chunks) for (const p of c.passages ?? []) tracePolyline(g, [p.from.x, p.from.z, p.to.x, p.to.z], walk);
 };
 
