@@ -88,6 +88,30 @@ describe("street furniture a body stops at (G-1036)", () => {
     expect(onHead.map((m) => `${m.at.x.toFixed(2)},${m.at.y.toFixed(2)},${m.at.z.toFixed(2)}`)).toEqual([]);
   }, 60_000);
 
+  // G-1060: a shrub's solid is wide enough to hold a foot by its width (G-372), so a pull-up ended on top of one.
+  it("gives no foothold on a shrub: a run and a jump at the tallest ones from four sides leaves the feet low", () => {
+    const sim = Simulation.create({ seed: 1 });
+    const tall = pieces("shrubs")
+      .filter((i) => furnitureProps([i])[0]!.prisms!.some((q) => q.top > 1.1))
+      .slice(0, 4);
+    expect(tall.length).toBe(4);
+    for (const item of tall) {
+      for (const dir of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+        teleportPlayer(sim, { x: item.x - Math.sin(dir) * 3, y: item.y, z: item.z - Math.cos(dir) * 3 }, dir);
+        run(sim, 4);
+        run(sim, 10, input({ moveZ: 1 }));
+        sim.step(input({ moveZ: 1, jump: true }));
+        let highest = -Infinity;
+        for (let k = 0; k < 70; k++) {
+          sim.step(input({ moveZ: k < 40 ? 1 : 0 }));
+          const p = sim.player()!;
+          if (p.fall === undefined && !p.mantle && Math.hypot(p.position.x - item.x, p.position.z - item.z) < 1) highest = Math.max(highest, p.position.y - item.y);
+        }
+        expect(highest, `on the shrub at ${item.x.toFixed(1)},${item.z.toFixed(1)} from ${dir.toFixed(2)}`).toBeLessThan(1);
+      }
+    }
+  }, 60_000);
+
   it.each(KINDS)("%s has a solid for bodies, and keeps no more room on the map than before", (kind) => {
     const all = pieces(kind);
     expect(all.length).toBeGreaterThan(0);

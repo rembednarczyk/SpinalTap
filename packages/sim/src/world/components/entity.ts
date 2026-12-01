@@ -52,6 +52,8 @@ export interface Entity {
    * camera looks past it (a lamp post between the camera and the player does not pull it in).
    */
   seeThrough?: true;
+  /** A solid no foot holds on (a shrub's leaves, G-1060): a body stops at it and neither steps nor pulls up onto it. */
+  noFoothold?: true;
   /**
    * A fence or a hedge of the map (ADR-0077): a solid for bodies, shots and the AI's walking, but
    * the eye sees through it (`clearSight`): an enemy notices the player behind it, and goes round

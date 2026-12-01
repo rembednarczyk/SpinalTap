@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1060 Podciąganie na wąskie bryły mebli z wierzchem do ok. 2,5 m (krzewy, słupki)
+- Ważność: S3 · Zasięg: bryły ciała mebli szersze niż FOOTHOLD_WIDTH 0,45 m przekrojem, a wąskie dla ciała: krzewy (r do 0,72 m, wierzch do 1,32 m), możliwe inne słupki
+- Opis: Weryfikator #1247 (30.11): ledgeAhead sprawdza podparcie w jednym punkcie 0,88 m przed graczem, a foothold tylko przekrój bryły (G-372), więc po skoku gracz kończy podciągnięcie na wierzchu wąskiej bryły i stoi na niej. Potwierdzone na słupie figury r 0,3 (342/720 prób, naprawione w #1247 kształtem postaci); krzewy i słupki niesprawdzone.
+- Status: naprawione (1.12, 1257 scalony); wcześniej: zgłoszone (30.11, weryfikator #1247)
+- Pakiet właściciela: packages/sim (movement-system.ts ledgeAhead/foothold albo treść BODY_PARTS)
+- Test przyjęcia: skok z biegu w krzew z czterech stron: stopy nigdy wyżej niż 1 m nad stopą krzewu
+- 30.11 (weryfikator #1248): na krzewy Alchemii (wierzch 0,81 m) i donice (0,6 m) da się teraz wskoczyć i stać; poniżej progu 1 m z testu przyjęcia, tak samo jak krzewy mapy po #1227.
+
 ### G-1061 Hale stacji metra pod pawilonami grają pełną ulicą (interiorAt ich nie zna)
 - Ważność: S4 · Zasięg: hale stacji 2,6–30 m pod ulicą, biletomaty wejść B przy Kanale i Targu
 - Opis: Weryfikator #1249 (30.11): interiorAt zna perony (metro-<stacja>, ulica 0,35), ale nie hale stacji pod pawilonami (null), więc tam deszcz, grzmot i ruch grają poziomem 1, głośniej niż na peronie niżej.
