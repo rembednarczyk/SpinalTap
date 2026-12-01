@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ENTRANCE_ROOM, EntranceZones, KEEPS_OFF_ENTRANCES, boardDoor } from "../src/props-entrances.ts";
+import { solidRadius } from "../../../packages/sim/src/content/lublin/furniture.ts";
 
 /*
  * The clear zones before the doors (ADR-0094 stage 1): a café's garden, a board, a bench keep
@@ -19,6 +20,17 @@ describe("the doors' clear zones (ADR-0094 stage 1)", () => {
     expect(zones.clear({ x: 2.8, z: 0 }, "a-frame-sign")).toBe(true);
     expect(zones.clear({ x: 2.8, z: 0 }, "cafe-garden")).toBe(false);
     expect(zones.clear({ x: 1, z: 0 }, "a-frame-sign")).toBe(false);
+  });
+
+  // G-1054: a shrub's body (#1227) keeps off the doors like a planter's, by the reach of the largest one.
+  it("keeps a shrub off a door by its body's reach, the largest variant's", () => {
+    const reach = KEEPS_OFF_ENTRANCES.shrubs!;
+    expect(zones.clear({ x: ENTRANCE_ROOM + reach - 0.05, z: 0 }, "shrubs")).toBe(false);
+    expect(zones.clear({ x: ENTRANCE_ROOM + reach + 0.05, z: 0 }, "shrubs")).toBe(true);
+    // Bits 4 to 7 of the variant size it (0.7 to 1.2): the largest's solid, its octagon's corners, within the reach.
+    const largest = solidRadius({ prop: "shrubs", x: 0, y: 0, z: 0, yaw: 0, variant: 0xf0 });
+    expect(largest).toBeGreaterThan(0.6);
+    expect(largest).toBeLessThanOrEqual(reach + 1e-9);
   });
 
   it("does not move what stands where the street needs it (lamps, bollards, covers)", () => {
