@@ -182,6 +182,8 @@ import { BOLLARD, alongSegment, anchors, chainSegments, chainThrough, distanceTo
 import { CANOPY_POST, LUBLIN_CHUNKS, LUBLIN_STREET_PROPS, buildingView, canopyPosts, isLandmark } from "../../../packages/sim/src/content/lublin";
 import { LUBLIN_CONSTRUCTION_SITES } from "../../../packages/sim/src/content/lublin/construction";
 import { inBuilding, nearestWall } from "../../../packages/sim/src/content/lublin/places";
+import { crossesWalk } from "../../osm-import/src/props-rows.ts";
+import { SpatialHash } from "../../../packages/core/src/math/spatial-hash.ts";
 import { ROAD_CHAINS, type RoadChain, polylineLength, surfaceLiftAt, surfacesAt } from "../../../packages/sim/src/content/lublin/roads";
 import { clearedBuilding } from "../../../packages/sim/src/content/cleared-buildings";
 import { CLEARED, CLEARED_BUILDINGS, FLIGHT_RAMPS, GATE_PASSAGES, MAP_CHUNKS, PADS, PASSAGES, ROOM_SITES, ROOM_STOREY, rawHeight } from "../../../packages/sim/src/content/lublin/sites";
@@ -955,6 +957,28 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
         return wall ? [...hit, { at: near(i.x, i.z), what: `chain through a building at ${near(wall.x, wall.z)}` }] : hit;
       }),
     );
+  },
+  /**
+   * A chain of the generator's table across a walking way of the map at 30° or more (G-1034, G-1056):
+   * a footway, a sidewalk or a crossing mapped as a way, a path on a bridge.
+   */
+  "chain-across-way": () => {
+    const legs = [...SOURCE_OSM.ways.values()]
+      .filter((w) => (w.tags?.highway === "footway" || w.tags?.highway === "path") && w.tags?.area !== "yes")
+      .flatMap((w) => {
+        const pts = wayPoints(w.nodes);
+        return pts.slice(1).map((b, k) => ({ a: pts[k]!, b }));
+      });
+    const grid = new SpatialHash<(typeof legs)[number]>(8);
+    for (const l of legs) grid.insert(l, Math.min(l.a.x, l.b.x), Math.min(l.a.z, l.b.z), Math.max(l.a.x, l.b.x), Math.max(l.a.z, l.b.z));
+    return Object.values(LUBLIN_STREET_PROPS)
+      .flat()
+      .filter((i) => i.prop === "bollard")
+      .flatMap((i) =>
+        chainSegments(i).flatMap(({ from, to }) =>
+          grid.query(Math.min(from.x, to.x), Math.min(from.z, to.z), Math.max(from.x, to.x), Math.max(from.z, to.z)).some((l) => crossesWalk(from, to, l)) ? [{ at: near(i.x, i.z), what: "chain across a walking way" }] : [],
+        ),
+      );
   },
   /** A bollard or its chain in the mouth of a zebra crossing, where the walkers step off it (G-032). */
   "bollard-blocks-crossing": () =>

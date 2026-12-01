@@ -69,6 +69,8 @@ export interface KerbRuleContext {
   readonly taxis?: readonly (readonly Pt[])[];
   /** The orthophoto's cover at a point: asphalt or not, null where it has none (`ortoAsphalt`). */
   readonly asphalt?: (p: Pt) => boolean | null;
+  /** Every walking way of the map (`loadWalkWays`): no chain across one (G-1034, G-1056). */
+  readonly walks?: readonly (readonly Pt[])[];
 }
 
 /** A post of the rule: its spot, its key, and whether it holds no chain. */

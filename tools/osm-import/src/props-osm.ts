@@ -136,4 +136,25 @@ export const loadPropsPlan = (root = REPO): PropsPlan => {
 };
 
 /** What the kerb rows' rule (G-820) reads beyond the chunks: OSM's taxi ranks and the orthophoto's asphalt. */
-export const loadKerbRule = (root = REPO): KerbRuleContext => ({ taxis: loadTaxiRanks(root), asphalt: loadOrtoAsphalt() });
+/**
+ * Every walking way of the districts' extracts (`highway=footway` or `path`, not an area): the chunks'
+ * own footways (`chunkFootWays`) leave out sidewalks, crossings, paths on bridges and the footways the
+ * import reads as a street's sidewalk, and no chain may cross any of them either (G-1056: a zebra's mouth,
+ * a sidewalk's, Lutosławski bridge's end, Narutowicza's footway w690580254). The scan checks the same ways.
+ */
+export const loadWalkWays = (root = REPO): (readonly Pt[])[] => {
+  const osm = loadDistricts(root);
+  // The nodes the extracts hold: a way whose far end lies past a district's edge still counts.
+  return [...osm.ways.values()]
+    .filter((w) => (w.tags?.highway === "footway" || w.tags?.highway === "path") && w.tags.area !== "yes")
+    .sort((a, b) => a.id - b.id)
+    .map((w) =>
+      w.nodes.flatMap((id) => {
+        const n = osm.nodes.get(id);
+        return n ? [geoToWorld(n.lat, n.lon)] : [];
+      }),
+    )
+    .filter((pts) => pts.length > 1);
+};
+
+export const loadKerbRule = (root = REPO): KerbRuleContext => ({ taxis: loadTaxiRanks(root), asphalt: loadOrtoAsphalt(), walks: loadWalkWays(root) });

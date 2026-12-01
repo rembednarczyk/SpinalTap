@@ -25,6 +25,15 @@ export interface WalkLeg {
   readonly b: Pt;
 }
 
+/**
+ * The legs of the walking ways no chain crosses: the chunks' own footways (G-1034) and the ways the
+ * footways leave out, sidewalks, crossings and paths on bridges (G-1056).
+ */
+export const walkLegs = (chunks: readonly { readonly footWays?: readonly { readonly line: readonly number[] }[] }[], more: readonly (readonly Pt[])[] = []): WalkLeg[] => [
+  ...chunks.flatMap((c) => (c.footWays ?? []).flatMap((w) => w.line.slice(0, -2).flatMap((_, i) => (i % 2 === 0 ? [{ a: { x: w.line[i]!, z: w.line[i + 1]! }, b: { x: w.line[i + 2]!, z: w.line[i + 3]! } }] : [])))),
+  ...more.flatMap((w) => w.slice(1).map((b, i) => ({ a: w[i]!, b }))),
+];
+
 /** The least angle of a footway to a chain for it to cross it (a footway along the row is none): 30°, as a way's mouth at a kerb. */
 const WALK_ACROSS = Math.sin((30 * Math.PI) / 180);
 

@@ -29,7 +29,7 @@ import { type SideMode, type Station, evenStations, fnv, offRoad, offWall, openF
 import { type BoardSpan, boardBehind, offBoards } from "./props-boards.ts";
 import { byStyledLamp, oldTownLook } from "./props-lamp-looks.ts";
 import { type KerbRowStats, type KerbRuleContext, kerbBollards } from "./props-kerb-bollards.ts";
-import { type BollardRef, stringBollards } from "./props-rows.ts";
+import { type BollardRef, stringBollards, walkLegs } from "./props-rows.ts";
 import { Site } from "./props-site.ts";
 import { PropSolidIndex, clearSpot } from "./props-solid.ts";
 import { BASKET, BASKET_LAMPS, nearTraffic, placeStreetGroup } from "./props-streets.ts";
@@ -672,8 +672,8 @@ const finishProps = (
   // The rows along the kerbs of the centre (G-820), round everything placed: its lamps hold their chains.
   const rows = kerbRule ? addKerbRows(site, chunks, byChunk, bollards, bands, kerbRule, { perKind, perDistrict, perItem }) : null;
   const table = byChunk as Map<string, (StreetPropItem | undefined)[]>;
-  // The footways' legs (G-1034): no chain across one.
-  const walks = chunks.flatMap((c) => (c.footWays ?? []).flatMap((w) => w.line.slice(0, -2).flatMap((_, i) => (i % 2 === 0 ? [{ a: { x: w.line[i]!, z: w.line[i + 1]! }, b: { x: w.line[i + 2]!, z: w.line[i + 3]! } }] : []))));
+  // The footways' legs (G-1034) and the sidewalks', crossings' and bridges' (G-1056): no chain across one.
+  const walks = walkLegs(chunks, kerbRule?.walks);
   for (const r of stringBollards(site, table, bollards, bands, (b) => b.from === KERB_ROWS_BARE, walks)) {
     perKind.bollard = perKind.bollard! - 1;
     perDistrict[r.district] = perDistrict[r.district]! - 1;
