@@ -51,6 +51,9 @@ const walkActOne = (seed: number) => {
   writeFileSync(`${REPORT}route-act-one-${seed}.json`, JSON.stringify({ total, failure: failure ? String(failure) : null, legs: walker.legs }, null, 2));
   expect(failure, String(failure)).toBeNull();
   expect(walker.legs.flatMap((l) => l.stalls.filter((s) => s.stuck))).toEqual([]);
+  // G-1072: the GPS leads to everyone the story sends her to; only the contract's yard, which the
+  // map shows as an area, may take her own waypoint on the spot she aims for in it.
+  expect(walker.legs.filter((l) => l.waypoint && l.label !== "contract-site").map((l) => `${l.label}: ${l.objective}`)).toEqual([]);
   expect(session.sim.domain.story.ending).toBe("aya");
 };
 

@@ -2482,6 +2482,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: gpsGoal (controllers/gps-controller.ts) prowadzi tylko do znacznika quest i obszaru target; po celach zlecenia cel to Kaito ze znacznikiem fixer, trasy brak (route-act-one: krok powrotu z własnym znacznikiem)
 - Status: zgłoszone (T1, 1.12)
 - Pakiet właściciela: packages/app
+- Poprawka (fix/g1072-gps-fixer): jeden selektor celu kroku (quest-target.ts): krok zadania wskazuje swoją postać, wykonane zlecenie (cleared) swojego zleceniodawcę (Kaito/Hana/Genzō); GPS bierze go jak znacznik quest. Test gps-session „G-1072” i quest-target; T1 ziarno 77/1/3: krok powrotu do Kaito bez własnego znacznika bota (route-act-one pilnuje).
 
 ### G-1073 Dalekie miejsce zlecenia bez znacznika celu i bez GPS do czasu wczytania chunka
 - Ważność: S3 · Zasięg: zlecenia poza wczytanymi chunkami; T1 ziarno 2 (pod kładką, 382 m)

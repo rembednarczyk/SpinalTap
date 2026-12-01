@@ -19,7 +19,12 @@ export interface GpsFrame {
 
 const tenth = (v: number) => Math.round(v * 10) / 10;
 
-/** The goal of the route: the waypoint, else the quest's character, else the nearest target area. */
+/**
+ * The goal of the route, one selector with a fixed priority (the "objective marker" of open-world
+ * GPS: a custom waypoint over the tracked objective): the waypoint, else the character the shown
+ * step sends the player to (the `quest` mark, a quest's or a cleared contract's giver, G-1072),
+ * else the nearest target area. Fixers, traders and the rest are places, not goals.
+ */
 export const gpsGoal = (waypoint: Point | null, markers: readonly MapMarkerVm[], player: Point, marked: boolean): GpsGoal | null => {
   if (waypoint) return { x: waypoint.x, z: waypoint.z, to: "waypoint" };
   if (!marked) return null;

@@ -1,6 +1,6 @@
-import { type DomainState, type GameClock, QUEST_DEFINITIONS, type QuestTarget, type Vec3, stepTarget } from "@seki/core";
+import { type ContractGiverId, type DomainState, type GameClock, QUEST_DEFINITIONS, type QuestTarget, type Vec3, contractGiver, stepTarget } from "@seki/core";
 import { type ActorDef, SCHEDULES, WORLD_CHUNKS, isPresent, planFor, scheduledPose } from "@seki/sim";
-import { shownEntryId } from "./objective";
+import { contractEntryId, shownEntryId } from "./objective";
 
 /** What the minimap needs to mark the target of the shown step: whom, and where to look if they are not in the world. */
 export interface QuestMark {
@@ -8,16 +8,30 @@ export interface QuestMark {
   readonly spot: Vec3 | null;
 }
 
+/** Who each contract giver is in the world: the key of their character (Kaito is the bar's "fixer"). */
+const GIVER_ACTORS: Readonly<Record<ContractGiverId, string>> = { kaito: "fixer", hana: "hana", genzo: "genzo" };
+
 /**
- * The target of the quest step the HUD shows (`shownEntryId`, the journal's pin included):
- * none for a contract, for a step that marks its own targets, or once the character is dead.
+ * The character the shown entry's step sends the player to: a quest step's target, or the giver
+ * of a cleared contract ("go back to … for your pay", G-1072). A running contract has none: its
+ * targets, crate or terminal are marked on the map themselves.
  */
-export const shownQuestTarget = (domain: DomainState): QuestTarget | null => {
-  const id = shownEntryId(domain);
+const entryTarget = (domain: DomainState, id: string): QuestTarget | undefined => {
+  const contract = domain.contracts.active;
+  if (contract && id === contractEntryId(contract)) return contract.status === "cleared" ? { actor: GIVER_ACTORS[contractGiver(contract).id] } : undefined;
   const quest = QUEST_DEFINITIONS.find((q) => q.id === id);
   const progress = quest ? domain.quests[quest.id] : undefined;
   const step = quest && progress?.status === "active" ? quest.steps[progress.stepIndex] : undefined;
-  const target = step ? stepTarget(step, domain.flags) : undefined;
+  return step ? stepTarget(step, domain.flags) : undefined;
+};
+
+/**
+ * The target of the step the HUD shows (`shownEntryId`, the journal's pin included), a quest's or
+ * a contract's alike: none for a step that marks its own targets, or once the character is dead.
+ */
+export const shownQuestTarget = (domain: DomainState): QuestTarget | null => {
+  const id = shownEntryId(domain);
+  const target = id ? entryTarget(domain, id) : undefined;
   return target && !domain.flags.includes(`dead:${target.actor}`) ? target : null;
 };
 
