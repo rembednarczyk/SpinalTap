@@ -2,6 +2,25 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-063 Zadaszenia `building=roof` pominięte (perony dworca, daszki Targu na Ruskiej, studnia)
+- Status: naprawione (1.12, 1003 scalony); wcześniej: naprawione na gałęzi `fix/g063-zadaszenia` (23.11): każde z 8 zadaszeń to płyta od prześwitu na stalowych słupach, we własnej liście chunku (`canopies`), z bryłami na końcu ulicznej puli; testy `tools/osm-import/test/canopies.test.ts` i `packages/sim/test/canopies.test.ts`. Do archiwum po scaleniu.
+- Ważność: S3 (proponowana) · Zasięg: 8 w mieście · Koszt: średni
+- Gdzie: w458862470 (837, 386), w1547216433/35/36/37 (747..813, 529..577), w828763988 (859, 226), w175886790 (2619, 207), w1382568876 (340, −16); T-025
+- Dowód: `SKIP_BUILDING` w `tools/osm-import/src/generate.ts`
+- Pakiet właściciela: tools/osm-import, packages/engine (mapcity)
+- Test przyjęcia: każde z 8 zadaszeń jest daszkiem na słupach, przez który da się przejść; kontrola `osm-roof-skipped` 8 → 0
+- 1.12 porządek rejestru (przegląd planu, punkt E): zadaszenia scalone w #979 (23.11) i #1003 (24.11); wpis został w otwartych przez pomyłkę.
+
+### G-053 Plac po Farze bez fundamentów fary; ruiny z OSM pominięte
+- Status: naprawione (1.12, 981 scalony); wcześniej: ruiny `building=ruins` naprawione na gałęzi `fix/g053-ruiny` (23.11): cztery obrysy (w232362881, w1330433247, w813194693, w67498742) to mury barier wzdłuż obwodu, wysokie jak blok LoD1 nad nimi (w1330433247 3,3 m, w232362881 przycięta do 4 m), bez LoD1 1,5 m; test `tools/osm-import/test/ruins.test.ts`. Fundamenty fary jako bariery 0,5 m od #418 (T-251). Do archiwum po scaleniu.
+- Ważność: S4 (proponowana) · Zasięg: lokalny (Plac po Farze na trasie Grodzkiej) · Koszt: średni (nowa bryła niskiego muru w imporcie i rendererze)
+- Gdzie: w173519315 (672.8, 43.2) i 3 budynki `building=ruins` (T-015); ile w mieście: 4 w dwóch dzielnicach
+- Dowód: `SKIP_BUILDING` w generate.ts; `props-kinds.ts` „ruins: structures (later)”
+- Przyczyna (przypuszczalna): ruiny nie mają reprezentacji
+- Pakiet właściciela: tools/osm-import i packages/engine (renderer/mapcity)
+- Test przyjęcia: zarys fundamentów fary jest w danych chunku stare-miasto-1-1 jako niski mur (≤ 1 m) i nie ma kolizji z nawierzchnią placu
+- 1.12 porządek rejestru (przegląd planu, punkt E): ruiny scalone w #981 (23.11); wpis został w otwartych przez pomyłkę.
+
 ### G-1069 Uciekający przechodzień skacze co krok między lustrzanymi skosami ucieczki
 - Ważność: S3 · Zasięg: Narutowicza przy rzędzie słupków (267,3; −153,4), scena flee-wall 17:1002005 na tablicach #1262 (G-1056); każde miejsce, gdzie prosta ucieczka jest zamknięta, a oba skosy ±π/4 otwarte i podobnie bezpieczne
 - Opis: safestTurn (G-980) trzymał margines MIRROR_MARGIN przy pierwszym skosie listy (+π/4), nie przy skosie, którym biegacz biegnie: na skosie −π/4 musiał być bezpieczniejszy o margines, żeby go zatrzymać. Przy słupku na Narutowicza po zdjęciu łańcucha (G-1056) wybór przeskakiwał co krok: 8 skoków po 1,56 rad (flee-wall seed 17, dx 2). Drugi mechanizm w tej samej scenie (dx 1, 4 skoki po 0,42–0,68 rad): bieg wzdłuż rzędu słupków z przerwami, linia prosto od gracza na zmianę przechodzi przez przerwę i trafia w słupek.
