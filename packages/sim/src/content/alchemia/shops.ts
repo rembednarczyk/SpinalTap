@@ -172,7 +172,9 @@ export const modelBoxes = (props: readonly StreetPropItem[], floor?: number): Pi
     (p.prop === "figure" ? [] : floor !== undefined && p.y > floor + 0.05 ? furniturePrisms(p) : solidPrisms(p)).map((q) => {
       const xs = q.points.map((c) => p.x + c.x);
       const zs = q.points.map((c) => p.z + c.z);
-      return piece(box(Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), p.y - 0.05, p.y + q.top), "machine", true);
+      const b = piece(box(Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), p.y - 0.05, p.y + q.top), "machine", true);
+      // A shrub's leaves stop a body but hold no foot (G-1060, G-1066).
+      return p.prop === "shrubs" ? { ...b, soft: true as const } : b;
     }),
   );
 

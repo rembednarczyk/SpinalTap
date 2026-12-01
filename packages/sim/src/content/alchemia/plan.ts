@@ -138,6 +138,8 @@ export interface Piece {
    * 19.11): a convex outline counter-clockwise on the map within the box's x and z, its prism's.
    */
   readonly outline?: readonly GroundPoint[];
+  /** Its top holds no foot (a shrub of the game's, G-1066): a body stops at it, nobody stands on it. */
+  readonly soft?: true;
 }
 
 export const piece = (b: Box, kind: PieceKind, inside: boolean, solid = true): Piece => ({ box: b, kind, solid, inside });
@@ -182,7 +184,11 @@ export const solidProp = (pieces: readonly Piece[]): StaticProp => {
     y: Math.min(...boxes.map((b) => b.y0)),
     z: (Math.min(...boxes.map((b) => b.z0)) + Math.max(...boxes.map((b) => b.z1))) / 2,
   };
-  return { center: c, view: NO_VIEW, solid: true, prisms: solids.map((p) => (p.outline ? outlinePrism(p, c) : prismOf(p.box, c))), scenery: true };
+  const def = (p: Piece): PrismDef => {
+    const d = p.outline ? outlinePrism(p, c) : prismOf(p.box, c);
+    return p.soft ? { ...d, soft: true } : d;
+  };
+  return { center: c, view: NO_VIEW, solid: true, prisms: solids.map(def), scenery: true };
 };
 
 /** Is a piece's footprint its box (no outline, or one that is the box's own rectangle)? */

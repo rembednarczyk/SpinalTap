@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1066 Krzewy Alchemii dają oparcie stopie (modelBoxes bez noFoothold)
+- Ważność: S4 · Zasięg: krzewy Alchemii: pokoje frontu, rabaty dachu (wierzch ok. 0,81 m)
+- Opis: Weryfikator #1257 (1.12): modelBoxes buduje krzewom Alchemii twardą bryłę Piece bez flagi noFoothold, więc da się na nich stanąć, niespójnie z regułą G-1060 (choć poniżej progu 1 m z jej testu przyjęcia). Pieces nie niosą flag na StaticProp: potrzebna droga dla flagi przez tiledSolidProps albo osobne StaticProp dla krzewów.
+- Status: naprawione (1.12, 1259 scalony); wcześniej: nowy
+- Pakiet właściciela: packages/sim (content/alchemia/shops.ts modelBoxes, tiledSolidProps)
+- Test przyjęcia: skok na krzew Alchemii: stopy nie wyżej niż 0,3 m nad jego stopą
+
 ### G-1060 Podciąganie na wąskie bryły mebli z wierzchem do ok. 2,5 m (krzewy, słupki)
 - Ważność: S3 · Zasięg: bryły ciała mebli szersze niż FOOTHOLD_WIDTH 0,45 m przekrojem, a wąskie dla ciała: krzewy (r do 0,72 m, wierzch do 1,32 m), możliwe inne słupki
 - Opis: Weryfikator #1247 (30.11): ledgeAhead sprawdza podparcie w jednym punkcie 0,88 m przed graczem, a foothold tylko przekrój bryły (G-372), więc po skoku gracz kończy podciągnięcie na wierzchu wąskiej bryły i stoi na niej. Potwierdzone na słupie figury r 0,3 (342/720 prób, naprawione w #1247 kształtem postaci); krzewy i słupki niesprawdzone.

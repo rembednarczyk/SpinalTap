@@ -16,6 +16,8 @@ export interface Prism {
   readonly top: number;
   /** Bounding box: the broad phase of every test. */
   readonly box: Aabb;
+  /** Its top holds no foot (a shrub's leaves, G-1060, G-1066). */
+  readonly soft?: true;
 }
 
 /** A convex part as content gives it (ADR-0043): corners relative to the prop's centre, heights above its y. */
@@ -23,6 +25,8 @@ export interface PrismDef {
   readonly points: readonly GroundPoint[];
   readonly bottom: number;
   readonly top: number;
+  /** Its top holds no foot (a shrub's leaves in a prop of many parts, G-1066). */
+  readonly soft?: true;
 }
 
 const EPS = 1e-9;
@@ -97,13 +101,14 @@ export const makePrism = (corners: readonly GroundPoint[], bottom: number, top: 
 
 /** World prisms of a prop's convex parts, placed at `center`. */
 export const prismsAt = (defs: readonly PrismDef[], center: Vec3): Prism[] =>
-  defs.map((d) =>
-    makePrism(
-      d.points.map((p) => ({ x: center.x + p.x, z: center.z + p.z })),
+  defs.map((d) => {
+    const p = makePrism(
+      d.points.map((q) => ({ x: center.x + q.x, z: center.z + q.z })),
       center.y + d.bottom,
       center.y + d.top,
-    ),
-  );
+    );
+    return d.soft ? { ...p, soft: true } : p;
+  });
 
 /** Box around every prism (the solid's broad phase). */
 export const boundsOfPrisms = (prisms: readonly Prism[]): Aabb => {
