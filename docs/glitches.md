@@ -2451,15 +2451,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - Test przyjęcia: packages/sim/test/street-furniture-bodies.test.ts
 
-### G-1056 Łańcuchy słupków w wylotach zebr i w poprzek dróg pieszych spoza reguły G-1034
-- Ważność: S4 · Zasięg: 4 miejsca: zebra w814972373 Narutowicza/Wróblewskiego (273,2; −155,2), zebra skośna w444114992 Zesłańców Sybiru (−100,6; −176,6), chodnik w814972375 (267,8; −147,8), most Lutosławskiego (2485,6; 409,2)
-- Opis: Przegląd kuratora #1230: reguła bierze tylko footWays (bez sidewalk, crossing, mostów). Zebra w814972373 ma w grze 2,9 m, na ortofoto 6,1 m, więc łańcuch zamyka zachodnią część wylotu; na w444114992 prostokąt T-312 nie obejmuje ok. 2/3 skośnego wylotu; przy moście (path bridge=yes width=9) zostaje 1 z 2 łańcuchów, a na ortofoto 3 słupki są bez łańcuchów. Proponowana kontrola skanu chain-across-way (baza 2–3).
-- Status: zgłoszone
-- Pakiet właściciela: tools/osm-import
-- Test przyjęcia: żaden łańcuch nie przecina pod kątem ≥ 30° osi drogi pieszej OSM (także sidewalk, crossing, most) ani korytarza szerokość/2 przy końcu drogi
-- 1.12 (orkiestrator): plan. Cztery miejsca mają różne przyczyny: zebra w814972373 wąska w danych (2,9 m wobec 6,1 m na ortofoto, szerokość crossing), skośny wylot w444114992 poza prostokątem T-312, chodnik w814972375 i most (path bridge=yes) poza footWays. Reguła łańcuchów (props-rows crossesWalk) bierze tylko chunk.footWays; dodanie sidewalk/crossing/bridge do footWays zmieni też parkowanie (G-143) i słupki krawężnikowe, więc osobne pole tablic (np. chainWays z chunkFootWays dla tych tagów) albo osobna lista w props-gen. Do zrobienia w jednym PR z przeglądem kuratora i kontrolą skanu chain-across-way.
-- 1.12: w PR (fix/g1056-lancuchy-chodniki) reguła łańcuchów bierze wszystkie drogi piesze OSM (loadWalkWays: footway/path poza obszarami, także chodniki, przejścia, mosty i footway w690580254 przy Narutowicza, które import czyta jako chodnik ulicy) i nowa kontrola skanu chain-across-way (przed 3, po 0). Usunięte łańcuchy: skośny wylot w444114992 (−100,6; −176,6), Narutowicza (266,6; −153,5), chodnik w814972375 (267,8; −147,8). Zostaje most Lutosławskiego (2485,6; 409,2): łańcuch nie przecina osi ścieżki, tylko jej wylot przy końcu (korytarz szerokość/2), oraz szerokość zebry w814972373 w danych (2,9 m wobec 6,1 m).
-
 ### G-1062 Artyści i widzowie przed Centrum Kultury w pozach zastępczych, bez rekwizytów
 - Ważność: S4 · Zasięg: plac przed Centrum Kultury (−139; −183), czynności perform_music, perform_circus, paint, dance, watch
 - Opis: ADR-0111 etap 2 (30.11): nowe czynności grają pozy zastępcze z samego ciała w activity-poses.ts (bez instrumentu, maczug, pędzla, rusztowania, ekranu kina i leżaków); widzowie kina stoją, bo leżaków jeszcze nie ma. Właściwe animacje, rekwizyty, detal sceny, światło i dźwięk ze źródła to etap 3.
@@ -2488,6 +2479,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: packages/sim (world/stage-tips.ts), ewentualnie persistence
 - Test przyjęcia: zapis i wczytanie w trakcie tego samego występu nie przywraca datku
+
+### G-1068 Łańcuchy słupków w wylotach zebr szerszych w Lublinie niż w grze
+- Ważność: S4 · Zasięg: 6 łańcuchów: w444114992 (−102,1; −173,5), (−101,3; −175,1); w814972373 (273,2; −155,2), (278,3; −157,7), (270,4; −166,1); w1261814239 (221,1; 154,2)
+- Opis: Zebra w grze ma 3 m (CROSSING_ALONG, T-312), na ortofoto 4–10 m; łańcuch obok zebry gry zamyka część prawdziwego wylotu, gdzie słupki są bez łańcuchów (T-392). Proponowana kontrola chain-in-zebra-mouth: łańcuch ≤ 2 m od końca oznakowanej footway=crossing, baza 6 (przy 3 m wychodzi 19). Źródło: przegląd kuratora PR #1262 (G-1056).
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: żaden łańcuch ≤ 2 m od końca oznakowanej drogi przejścia albo w szerokości zebry z ortofoto
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

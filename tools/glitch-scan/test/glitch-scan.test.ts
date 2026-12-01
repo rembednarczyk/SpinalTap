@@ -149,7 +149,7 @@ import { cityOutlinesOffSurface } from "./landmark-outlines";
 import { cityBricks, plasteredWalls } from "./wall-materials";
 import { EMPTY_STRIPS_KNOWN, bayCarsMisturned, bayCarsOutOfPark, bayStripsEmptyKnown, bayStripsSparse, crowdLanesOnParking, kerbParksOf, kerbStripsOffCarStreets } from "./kerb-bays";
 import { SMALL_ALONE_AREA, smallAlone } from "../../osm-import/src/building-alone.ts";
-import { belowGround } from "../../osm-import/src/building-tags.ts";
+import { belowGround, parseLength } from "../../osm-import/src/building-tags.ts";
 import { isTowerTags } from "../../osm-import/src/building-towers.ts";
 import { ADDED_AREAS, TAG_CORRECTIONS, correctedLine } from "../../osm-import/src/corrections.ts";
 import { withoutReplaced } from "../../osm-import/src/corrections-alchemia.ts";
@@ -182,7 +182,7 @@ import { BOLLARD, alongSegment, anchors, chainSegments, chainThrough, distanceTo
 import { CANOPY_POST, LUBLIN_CHUNKS, LUBLIN_STREET_PROPS, buildingView, canopyPosts, isLandmark } from "../../../packages/sim/src/content/lublin";
 import { LUBLIN_CONSTRUCTION_SITES } from "../../../packages/sim/src/content/lublin/construction";
 import { inBuilding, nearestWall } from "../../../packages/sim/src/content/lublin/places";
-import { crossesWalk } from "../../osm-import/src/props-rows.ts";
+import { crossesWalk, walkBox } from "../../osm-import/src/props-rows.ts";
 import { SpatialHash } from "../../../packages/core/src/math/spatial-hash.ts";
 import { ROAD_CHAINS, type RoadChain, polylineLength, surfaceLiftAt, surfacesAt } from "../../../packages/sim/src/content/lublin/roads";
 import { clearedBuilding } from "../../../packages/sim/src/content/cleared-buildings";
@@ -960,17 +960,19 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   },
   /**
    * A chain of the generator's table across a walking way of the map at 30° or more (G-1034, G-1056):
-   * a footway, a sidewalk or a crossing mapped as a way, a path on a bridge.
+   * a footway, a sidewalk or a crossing mapped as a way, a path on a bridge; for a way of mapped
+   * `width`, a chain within its half-width of the axis too (the Lutosławski bridge's path end).
    */
   "chain-across-way": () => {
     const legs = [...SOURCE_OSM.ways.values()]
       .filter((w) => (w.tags?.highway === "footway" || w.tags?.highway === "path") && w.tags?.area !== "yes")
       .flatMap((w) => {
         const pts = wayPoints(w.nodes);
-        return pts.slice(1).map((b, k) => ({ a: pts[k]!, b }));
+        const half = (parseLength(w.tags?.width) ?? 0) / 2;
+        return pts.slice(1).map((b, k) => ({ a: pts[k]!, b, half }));
       });
     const grid = new SpatialHash<(typeof legs)[number]>(8);
-    for (const l of legs) grid.insert(l, Math.min(l.a.x, l.b.x), Math.min(l.a.z, l.b.z), Math.max(l.a.x, l.b.x), Math.max(l.a.z, l.b.z));
+    for (const l of legs) grid.insert(l, ...walkBox(l));
     return Object.values(LUBLIN_STREET_PROPS)
       .flat()
       .filter((i) => i.prop === "bollard")
