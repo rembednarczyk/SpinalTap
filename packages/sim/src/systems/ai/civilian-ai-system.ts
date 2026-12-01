@@ -136,21 +136,47 @@ const bendsBack = (ctx: SimContext, from: Vec3, away: number, turn: number): boo
 };
 
 /**
+ * The way whose walk the runner is on (G-1069): its `course` follows the walk (`walkHeading`) of
+ * `best` while it faces another way, or of a way closer to straight away, shut at its probe, that
+ * its course turned to off `best`'s by more than a step turns it. Only where the course is open
+ * for the body and not back towards the danger. The way is held by the walk that moves the runner,
+ * not by the straight probe that only gates the switch (hysteresis as `heldCourse`'s, on Reynolds'
+ * path following). Along a row of posts with gaps on Narutowicza the probe straight away opened
+ * through a gap and shut at the next post, and the heading the runner faced read as the slant
+ * while it ran the walk round the posts alongside: it swung between that walk and the slant, 4
+ * jumps of 0.42 to 0.68 rad (flee-wall.test.ts, seed 17, the player 1 m off).
+ */
+const walkedWay = (ctx: SimContext, from: Vec3, away: number, best: number, facing: number | undefined, course: number, radius: number): number | undefined => {
+  if (turnBetween(course, away) > Math.PI / 2 || !bodyWalk(ctx, from, course, FLEE_PROBE, radius)) return undefined;
+  const on = (t: number): boolean => turnBetween(walkHeading(ctx, from, away + t), course) <= FLEE_HELD_TURN;
+  // Turned towards it, so not on best's way: also spares a way round for every runner along a wall.
+  const towards = (t: number): boolean => turnBetween(course, away + t) < turnBetween(away + best, away + t) - FLEE_HELD_STEP;
+  const shut = FLEE_TURNS.find((t) => Math.abs(t) < Math.abs(best) && towards(t) && on(t));
+  if (shut !== undefined) return shut;
+  return facing !== best && on(best) ? best : undefined;
+};
+
+/**
  * The turn off `away` to run on: straight away when the way is open, else the open way closest
  * to it (a wall at its back), with the hysteresis above. `course` is the way its velocity points
  * while it runs, null while it only walked: such a heading is not kept (kept for its first step,
  * it turned 1.5 rad on the next). Nor is any heading kept past a way closer to straight away that
  * `bendsBack`. Null when every way is blocked. Running the way it faces (fleeing, not making
  * way), the way it runs on is also one whose walk round a corner its course follows (G-343): read
- * only from the turn, it was lost on the first step round, and the walker turned back.
+ * only from the turn, it was lost on the first step round, and the walker turned back. The way
+ * whose walk it runs on is kept before all that (`walkedWay`).
  */
 const fleeTurn = (ctx: SimContext, from: Vec3, away: number, yaw: number, course: number | null, radius: number, threat?: Vec3): number | null => {
   const open = (turn: number, reach: number): boolean => bodyWalk(ctx, from, away + turn, reach, radius);
-  const best = safestTurn(ctx.world, from, away, FLEE_TURNS.filter((t) => open(t, FLEE_PROBE)), FLEE_PROBE, threat);
+  // The way it faces, held only while it runs (G-1069: the slants' tie keeps it too).
+  const facing = course === null ? undefined : FLEE_TURNS.find((t) => turnBetween(away + t, yaw) <= FLEE_HELD_TURN);
+  const best = safestTurn(ctx.world, from, away, FLEE_TURNS.filter((t) => open(t, FLEE_PROBE)), FLEE_PROBE, threat, facing);
   if (best === undefined || course === null) return best ?? null;
   const faces = turnBetween(yaw, course) <= FLEE_HELD_TURN;
+  const walked = faces ? walkedWay(ctx, from, away, best, facing, course, radius) : undefined;
+  if (walked !== undefined) return walked;
   const walksOn = (t: number): boolean => faces && open(t, FLEE_PROBE) && turnBetween(walkHeading(ctx, from, away + t), course) <= FLEE_HELD_TURN;
-  const held = FLEE_TURNS.find((t) => turnBetween(away + t, yaw) <= FLEE_HELD_TURN) ?? FLEE_TURNS.find(walksOn);
+  const held = facing ?? FLEE_TURNS.find(walksOn);
   if (held === undefined || held === best) return best;
   if (faces && open(held, FLEE_PROBE) && turnBetween(walkHeading(ctx, from, away + best), course) > FLEE_REVERSAL) return held;
   const far = FLEE_PROBE + FLEE_SWITCH_MARGIN;

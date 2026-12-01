@@ -119,12 +119,18 @@ export const safetyFrom = (world: World<Entity>, from: Vec3, threat: Vec3): ((p:
  * probe's end (`probe` metres on) is safer from `threat`; else the first of `turns`. Only there:
  * the list's order put the turn into a facade at a slant before the one along it, and the runner
  * swung across to the other side a few steps on (G-980). The rest of the choice is `fleeTurn`'s.
+ *
+ * The margin holds the slant the runner is on (`held`), not the list's first (G-1069, a Schmitt
+ * trigger as `heldCourse`'s): on the mirror slant the runner had to be safer by the margin to keep
+ * it, and where the two stood within it of each other, by a post on Narutowicza between a walk
+ * through the row and one along it, the choice flipped every step, 8 jumps of 1.56 rad.
  */
-export const safestTurn = (world: World<Entity>, from: Vec3, away: number, turns: readonly number[], probe: number, threat: Vec3 | undefined): number | undefined => {
-  const first = turns[0];
+export const safestTurn = (world: World<Entity>, from: Vec3, away: number, turns: readonly number[], probe: number, threat: Vec3 | undefined, held?: number): number | undefined => {
+  const listed = turns[0];
   // Only the two slants: a turn square to the way away and its mirror lead along a wall either way,
   // and the safer of those in a blind alley is the way out past the player (G-317 keeps it in).
-  if (first === undefined || Math.abs(first) !== SLANT || !threat || !turns.includes(-first)) return first;
+  if (listed === undefined || Math.abs(listed) !== SLANT || !threat || !turns.includes(-listed)) return listed;
+  const first = held === -listed ? held : listed;
   const safety = safetyFrom(world, from, threat);
   if (!safety) return first;
   // The last cell along the probe the map knows: its end may lie in a cell closed within a body of a wall.
