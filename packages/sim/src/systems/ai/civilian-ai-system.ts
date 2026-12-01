@@ -63,11 +63,19 @@ const FLEE_LOOKAHEAD = 6;
 const FLEE_TURNS = [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2];
 const FLEE_PROBE = 2.5;
 /**
- * Hysteresis of the turn (G-317): the way it runs on (read from its heading) is kept while it is
- * open this much further than the probe, and a way closer to straight away takes over only once
- * it is open as far. Along a wall the probe of the next way in opened and closed every step, and
- * the heading swung by 0.8 rad 24 times. Half a metre already lets it run up and down a blind
- * alley closer to the player; 1.5 m keeps others swinging (flee-wall.test.ts).
+ * Hysteresis of the turn (G-317): a way closer to straight away takes over from the way it runs on
+ * (read from its heading) only once it is open this much further than the probe. Along a wall the
+ * probe of the next way in opened and closed every step, and the heading swung by 0.8 rad 24 times.
+ * Half a metre already lets it run up and down a blind alley closer to the player; 1.5 m keeps
+ * others swinging (flee-wall.test.ts).
+ *
+ * The way it runs on is kept while it is open as far as the probe (G-1070, a Schmitt trigger as
+ * `heldCourse`'s: in at the far threshold, out at the near one). Kept only as far as a way closer to
+ * straight away takes over, it was dropped whenever neither was open that far, and with the
+ * straight way by a wall opening and shutting at the probe a chased walker swung between it and
+ * the slant 0.79 rad a step (G-338's scene). A way whose walk leads back towards the danger is
+ * still kept only that far: held to the probe, it ran a walker in a blind alley 14 steps towards
+ * the player (seed 11).
  */
 const FLEE_SWITCH_MARGIN = 1;
 /** How close its heading has to be to a turn to count as running on it (radians). */
@@ -180,7 +188,8 @@ const fleeTurn = (ctx: SimContext, from: Vec3, away: number, yaw: number, course
   if (held === undefined || held === best) return best;
   if (faces && open(held, FLEE_PROBE) && turnBetween(walkHeading(ctx, from, away + best), course) > FLEE_REVERSAL) return held;
   const far = FLEE_PROBE + FLEE_SWITCH_MARGIN;
-  if (open(best, far) || !open(held, far)) return best;
+  const keep = turnBetween(walkHeading(ctx, from, away + held), away) > Math.PI / 2 ? far : FLEE_PROBE;
+  if (open(best, far) || !open(held, keep)) return best;
   return bendsBack(ctx, from, away, best) ? best : held;
 };
 

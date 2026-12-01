@@ -2494,6 +2494,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim/src/systems/ai
 - Test przyjęcia: flee-wall G-338 (17:1002008, pościg): skoki wyraźnie pod progiem 4, bez przełączeń w krokach 291–296
 - 1.12 weryfikator #1263: test G-338 liczy jeden przebieg i stoi na progu (4/4); przejść na medianę ≥ 3 wariantów pościgu (4,5 m/s stop 2,5 m: 4 → 2; stop 1,5 m: 5 w obu wersjach). walkedWay stoi przed regułami G-343 (FLEE_REVERSAL) i G-317 (bendsBack) i je omija; odwrót ogranicza tylko turnBetween(course, away) > π/2.
+- 1.12 naprawiacz: dwie przyczyny. (1) fleeTurn trzymał drogę biegu tylko do FLEE_PROBE + marginesu, tym samym progiem, którym przejmuje droga bliższa prosto; gdy żadna tam nie sięgała, wygrywała lista i droga prosto migająca na sondzie przy ścianie przełączała co krok. Teraz próg Schmitta: trzymana do sondy, przejmowana od far (droga, której obejście wraca ku zagrożeniu, nadal tylko do far). (2) safestTurn wybierał skos we wnękę 3 m przy (240; -96,5) (koniec sondy 0,5–1,1 m dalej od gracza), skąd biegacz wybiegał obok gracza (9–11 kroków ku niemu przy stop 1,5/2,5). Teraz kieszeń mapy bezpieczeństwa (zejście w dół mapy z końca sondy kończy się w 12 komórkach) przegrywa ze skosem bez kieszeni, poza trzymanym skosem. G-338 (mediana 3 pościgów 3,5/1,5, 4/2, 4,5/2,5): skoki 4 → 2, ku graczowi 0 w każdym (przed 9/0/11). Złoty hash bez zmian.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
