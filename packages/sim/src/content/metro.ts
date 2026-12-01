@@ -131,6 +131,16 @@ export const METRO_FOOTPRINTS: readonly Rect[] = METRO_ENTRANCES.map((e) => e.ou
 /** The ground dug out under the pavilions' stairs and halls (`GroundField`, and the renderer's terrain and paving). */
 export const METRO_CUTS: readonly GroundCut[] = METRO_ENTRANCES.map((e) => e.cut);
 
+/** How far under the street at the opening the feet are down the stairs before the pavilion's roof and walls hold the street off (m). */
+const UNDER_STREET = 0.5;
+
+/**
+ * Is `p` down in a pavilion's hall, under its roof, its stairs' lower half included (G-1061: the
+ * street's rain and traffic dull there as in a room; the platform below is an interior already)?
+ */
+export const metroHallAt = (p: Vec3): boolean =>
+  METRO_ENTRANCES.some((e) => p.x > e.outline.minX && p.x < e.outline.maxX && p.z > e.outline.minZ && p.z < e.outline.maxZ && p.y < e.street - UNDER_STREET && p.y > e.floor - 1);
+
 /** The entrances with a platform (ADR-0071 stage 4), each with its station. */
 export const METRO_PLATFORMS: readonly (MetroEntranceDef & { readonly station: MetroStationId; readonly platform: PlatformDef })[] = METRO_ENTRANCES.flatMap((e) =>
   e.platform ? [{ ...e, platform: e.platform }] : [],

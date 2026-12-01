@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INTERIORS, interiorAt } from "@seki/sim";
+import { INTERIORS, METRO_ENTRANCES, interiorAt } from "@seki/sim";
 import { SynthAudio } from "../src";
 import { INDOOR_STREET_LEVEL, METRO_STREET_LEVEL, streetLevelAt } from "../src/audio/soundscape-clock";
 import { W3_STREET_LEVEL } from "../src/audio/w3-sound-map";
@@ -62,6 +62,18 @@ describe("the street heard from a room (G-1048)", () => {
     a.setMetroRide(false);
     expect(a.ambient.streetLevel).toBe(1);
     expect(METRO_STREET_LEVEL).toBeLessThan(INDOOR_STREET_LEVEL);
+  });
+
+  // G-1061: the stations' halls under their pavilions played the full street, louder than the platform below.
+  it("lowers the street in every metro station's hall, and not on the street before its pavilion", () => {
+    const a = audio();
+    expect(METRO_ENTRANCES.length).toBeGreaterThan(3);
+    for (const e of METRO_ENTRANCES) {
+      a.setListener({ position: { ...e.arrival }, yaw: 0, speed: 0 });
+      expect(a.ambient.streetLevel, `${e.station} ${e.label}`).toBe(INDOOR_STREET_LEVEL);
+      a.setListener({ position: { ...e.door, y: e.street }, yaw: 0, speed: 0 });
+      expect(a.ambient.streetLevel, `${e.station} ${e.label} street`).toBe(1);
+    }
   });
 
   it("keeps W-3's own levels in its hall, basement and Tessen's office, a room of the list too", () => {

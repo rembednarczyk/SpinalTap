@@ -1,5 +1,5 @@
 import type { AudioListenerPose } from "@seki/core";
-import { interiorAt } from "@seki/sim";
+import { interiorAt, metroHallAt } from "@seki/sim";
 import type { AmbientScape } from "./ambience";
 import type { Graph } from "./audio-graph";
 import { FootstepClock } from "./footsteps";
@@ -27,11 +27,11 @@ export const METRO_STREET_LEVEL = 0.1;
 
 /**
  * The street's level where the listener is: in the metro's car the tunnel's, W-3's by its place there
- * (its hall, basement and office keep their own levels), a room's under its roof elsewhere, else the
- * full street.
+ * (its hall, basement and office keep their own levels), a room's under its roof elsewhere (a metro
+ * station's hall too, G-1061), else the full street.
  */
 export const streetLevelAt = (pose: AudioListenerPose, w3Place: W3Place, riding = false): number =>
-  riding ? METRO_STREET_LEVEL : w3Place !== "outside" ? W3_STREET_LEVEL[w3Place] : interiorAt(pose.position) ? INDOOR_STREET_LEVEL : 1;
+  riding ? METRO_STREET_LEVEL : w3Place !== "outside" ? W3_STREET_LEVEL[w3Place] : interiorAt(pose.position) || metroHallAt(pose.position) ? INDOOR_STREET_LEVEL : 1;
 
 /** The looping parts of the mix that the scheduler drives. */
 export interface SoundscapeParts {

@@ -2465,13 +2465,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: skok z biegu w krzew z czterech stron: stopy nigdy wyżej niż 1 m nad stopą krzewu
 - 30.11 (weryfikator #1248): na krzewy Alchemii (wierzch 0,81 m) i donice (0,6 m) da się teraz wskoczyć i stać; poniżej progu 1 m z testu przyjęcia, tak samo jak krzewy mapy po #1227.
 
-### G-1061 Hale stacji metra pod pawilonami grają pełną ulicą (interiorAt ich nie zna)
-- Ważność: S4 · Zasięg: hale stacji 2,6–30 m pod ulicą, biletomaty wejść B przy Kanale i Targu
-- Opis: Weryfikator #1249 (30.11): interiorAt zna perony (metro-<stacja>, ulica 0,35), ale nie hale stacji pod pawilonami (null), więc tam deszcz, grzmot i ruch grają poziomem 1, głośniej niż na peronie niżej.
-- Status: zgłoszone (30.11, weryfikator #1249)
-- Pakiet właściciela: packages/sim (INTERIORS, treść metra) albo engine (streetLevelAt)
-- Test przyjęcia: packages/engine/test/street-indoors.test.ts: poziom ulicy w hali każdej stacji poniżej 1
-
 ### G-1062 Artyści i widzowie przed Centrum Kultury w pozach zastępczych, bez rekwizytów
 - Ważność: S4 · Zasięg: plac przed Centrum Kultury (−139; −183), czynności perform_music, perform_circus, paint, dance, watch
 - Opis: ADR-0111 etap 2 (30.11): nowe czynności grają pozy zastępcze z samego ciała w activity-poses.ts (bez instrumentu, maczug, pędzla, rusztowania, ekranu kina i leżaków); widzowie kina stoją, bo leżaków jeszcze nie ma. Właściwe animacje, rekwizyty, detal sceny, światło i dźwięk ze źródła to etap 3.

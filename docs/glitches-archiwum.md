@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1061 Hale stacji metra pod pawilonami grają pełną ulicą (interiorAt ich nie zna)
+- Ważność: S4 · Zasięg: hale stacji 2,6–30 m pod ulicą, biletomaty wejść B przy Kanale i Targu
+- Opis: Weryfikator #1249 (30.11): interiorAt zna perony (metro-<stacja>, ulica 0,35), ale nie hale stacji pod pawilonami (null), więc tam deszcz, grzmot i ruch grają poziomem 1, głośniej niż na peronie niżej.
+- Status: naprawione (1.12, 1255 scalony); wcześniej: zgłoszone (30.11, weryfikator #1249)
+- Pakiet właściciela: packages/sim (INTERIORS, treść metra) albo engine (streetLevelAt)
+- Test przyjęcia: packages/engine/test/street-indoors.test.ts: poziom ulicy w hali każdej stacji poniżej 1
+
 ### G-1052 Pochmurne niebo prawie jak pogodne: ławice na 16–23% kopuły, zenit bez zmian
 - Ważność: S4 · Zasięg: miasto: niebo przy pogodzie overcast
 - Opis: Po #1225 (weryfikator, runda 2): cloud 0,7 daje progi ok. 0,50–0,69; GPU 16–23% pikseli z chmurą na 10–60°, 3–4% na 60–90°; widok pochylony o −1,1 o 22:00: jasność 7,4 przy pochmurnym i 7,3 przy pogodnym. Pochmurno nie może przekroczyć deszczu (ok. 45%, kadr referencyjny), ale punkt tabeli CLOUD_BANKS przy 0,7 da się obniżyć.
