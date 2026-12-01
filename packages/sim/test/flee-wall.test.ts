@@ -238,7 +238,7 @@ describe("an escape along a row of posts with gaps (G-1069)", () => {
 });
 
 describe("an escape through a gap narrower than the body (G-338)", () => {
-  // Seed 17, walker 1002008 by (248.2; -65), chased from the south at 4 m/s up to 2 m: the way
+  // Seed 17, walker 1002008 by (242.8; -107.2), chased from the south at 4 m/s up to 2 m: the way
   // straight away runs between a lamp post and a planter 0.2 m apart. The knee-high line went
   // through, the body did not: 242 jumps of a quarter turn on the spot, 0.1 m from where it was.
   //
