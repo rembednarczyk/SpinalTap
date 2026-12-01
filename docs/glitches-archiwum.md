@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1054 Krzewy z bryłą poza kontrolą prop-blocks-entrance
+- Ważność: S4 · Zasięg: miasto
+- Opis: KEEPS_OFF_ENTRANCES (tools/osm-import/src/props-entrances.ts) nie ma shrubs; od #1227 krzew ma bryłę ciała, a skan nie sprawdza krzewu przed drzwiami (dziś 0 w 1,2 m, weryfikator 30.11)
+- Status: naprawione (1.12, 1251 scalony); wcześniej: nowy
+- Pakiet właściciela: tools
+- Test przyjęcia: tools/glitch-scan/test/glitch-scan.test.ts
+
 ### G-1048 Deszcz i grzmot grają pełną głośnością ulicy w metrze, w Alchemii i w pokojach
 - Ważność: S4 · Zasięg: miasto
 - Opis: setStreetLevel ścisza szynę ulicy (deszcz, ruch, a od #1212 grzmot) tylko pod dachem W-3. W wagonie metra, w Alchemii i w małych pokojach deszcz i grzmot grają jak na ulicy. Stan deszczu sprzed #1212; grzmot dziedziczy szynę.
