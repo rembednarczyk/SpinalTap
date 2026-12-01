@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { EXCEPTIONS, SHOWN_WORDS, isPolish, needsCatalog, scanPackages, scanSource } from "../src/scan";
+import { beforeAll, describe, expect, it } from "vitest";
+import { EXCEPTIONS, type Finding, SHOWN_WORDS, isPolish, needsCatalog, scanPackages, scanSource } from "../src/scan";
 
 /**
  * The language ratchet (ADR-0056): Polish text written into `packages/<name>/src` outside the
@@ -109,8 +109,15 @@ describe("what counts as Polish", () => {
 });
 
 describe("i18n scan (ADR-0056)", () => {
+  // One scan of every package's sources for the four checks below: each scanned the whole tree
+  // again (about 15 s on a slow CI shard, three quarters of the test limit, ADR-0083), and the
+  // tree does not change between them.
+  let found: Record<string, Finding[]> = {};
+  beforeAll(() => {
+    found = scanPackages(ROOT);
+  }, 60_000);
+
   it("counts Polish text in code per package, never above its baseline", () => {
-    const found = scanPackages(ROOT);
     const counts = Object.fromEntries(Object.entries(found).map(([pkg, f]) => [pkg, f.length]));
     mkdirSync(join(ROOT, "reports"), { recursive: true });
     writeFileSync(join(ROOT, "reports/i18n-scan.json"), JSON.stringify({ counts, found }, null, 2));
@@ -120,19 +127,17 @@ describe("i18n scan (ADR-0056)", () => {
   });
 
   it("finds no Polish in the menus and options translated in stage 1", () => {
-    const ui = scanPackages(ROOT).ui ?? [];
+    const ui = found.ui ?? [];
     expect(ui.filter((f) => STAGE_1_MENUS.some((m) => f.file.startsWith(m)))).toEqual([]);
   });
 
   it("finds no Polish in the panels translated in stage 2a", () => {
-    const found = scanPackages(ROOT);
     const panels = [...(found.ui ?? []), ...(found.app ?? [])].filter((f) => STAGE_2A_PANELS.some((m) => f.file.startsWith(m)));
     const inventory = (found.ui ?? []).filter((f) => f.file.startsWith("packages/ui/src/inventory/") && f.file !== "packages/ui/src/inventory/item-text.ts");
     expect([...panels, ...inventory]).toEqual([]);
   });
 
   it("finds no Polish in the simulation, the narrative's code and the app after stage 4", () => {
-    const found = scanPackages(ROOT);
     expect([...(found.sim ?? []), ...(found.narrative ?? []), ...(found.app ?? [])]).toEqual([]);
   });
 
