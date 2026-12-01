@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1064 Krzewy przy Zaułku Hartwigów wchodzą bryłą w ścianę budynku
+- Ważność: S4 · Zasięg: 5 krzewów, Stare Miasto (565,9; 114,7) … (570,5; 138,3)
+- Opis: Kurator #1252 (1.12): zewnętrzny wschodni rząd krzewów z natural=scrub w895572838 ma środki 0,2–0,3 m od obrysu budynku, bryła r 0,72 m wchodzi 0,4–0,5 m w ścianę; krzewy nie mają WALL_ROOM w props-kinds.ts. Jedyne 5 z 297 krzewów z bryłą ≥ 0,3 m w budynku. Proponowana kontrola skanu shrub-in-wall (bryła ≥ 0,3 m w obrysie), baza 5.
+- Status: naprawione (1.12, 1253 scalony); wcześniej: nowy
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: tools/glitch-scan/test/glitch-scan.test.ts: shrub-in-wall 0
+
 ### G-1055 Krzewy na biegu schodów (555–567; 104–140)
 - Ważność: S4 · Zasięg: Stare Miasto: jeden bieg schodów
 - Opis: 10 krzewów stoi częściowo na powierzchni steps; od #1227 z bryłą zwężają bieg do ok. 2 m, nie zamykają go (weryfikator 30.11)
