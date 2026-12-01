@@ -172,3 +172,7 @@ Pełna tabela (wył. / A / B):
 | crowd: a shot on the deptak (seed 8) | 0 / 0 / 7,0 / 1264 | 0 / 0 / 7,0 / 1264 | 0 / 0 / 7,4 / 196 |
 | w3-corridor-steering: technicians in the fight | 1 / 1 / 26,4 / 953 | 1 / 14 / 25,4 / 861 | 2 / 1 / 26,2 / 15 |
 | **razem, 59 scen (skoki / ku)** | **714 / 828** | **22 / 1499** | **65 / 223** |
+
+## Decyzja użytkownika po etapie 1 (1.12)
+
+Pytanie: co robi przechodzień osaczony przez gracza, gdy jedyne wyjście ze ślepego zaułka albo wnęki prowadzi obok gracza. Odpowiedź: „Biegnie wzdłuż ściany”. Wariant C: gdy w półpłaszczyźnie z dala od zagrożenia nie ma kroku po mapie, biegacz schodzi wzdłuż ściany po samej odległości od zagrożenia, a kuli się dopiero na końcu drogi; nie wybiega obok gracza (odrzucony wariant A, jak w Brogue). Etap 2 buduje wariant C za tą samą flagą i powtarza pomiar; przełączenie domyślne dopiero, gdy na wszystkich scenach skoki i kroki ku zagrożeniu nie są gorsze niż dziś, a koszt mieści się w budżecie korytarza W-3.
