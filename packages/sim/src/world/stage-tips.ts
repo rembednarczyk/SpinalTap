@@ -24,14 +24,16 @@ const AT_PLACE = 0.6;
 const tipped = (ctx: SimContext): Set<string> => (ctx.session.street2.tipped ??= new Set());
 
 /**
- * Keeps the tip offered at passer-by `e` of the square while it busks at its place and the act is not
- * tipped yet; takes it away otherwise. `role` is its stop of the stage's programme, null off it.
+ * Keeps the tip offered at passer-by `e` of the square while it busks at its place, the act is not
+ * tipped yet and the player has the eddies for it (no prompt that does nothing, the verifier of #1261);
+ * takes it away otherwise. `role` is its stop of the stage's programme, null off it.
  */
 export const syncStageTip = (ctx: SimContext, e: Entity, role: StageRole | null): void => {
   const p = e.passerby;
   if (!p || p.chunk !== STAGE_CHUNK) return;
   const at = role ? Math.hypot(e.position.x - role.spot.at.x, e.position.z - role.spot.at.z) < AT_PLACE : false;
-  const offer = role !== null && BUSKING.has(role.activity) && at && !tipped(ctx).has(stageTipKey(ctx.seed, ctx.state.domain.clock, p.index));
+  const afford = ctx.state.domain.wallet.eddies >= TIP_EDDIES;
+  const offer = role !== null && BUSKING.has(role.activity) && at && afford && !tipped(ctx).has(stageTipKey(ctx.seed, ctx.state.domain.clock, p.index));
   if (offer && !e.interactable) ctx.world.addComponent(e, "interactable", { kind: "tip", dialogueId: "", prompt: "prompt.tip", radius: 1.8 });
   else if (!offer && e.interactable?.kind === "tip") ctx.world.removeComponent(e, "interactable");
 };

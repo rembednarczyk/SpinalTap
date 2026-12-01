@@ -163,4 +163,16 @@ describe("the programme of the stage before Centrum Kultury (ADR-0111)", () => {
     run(sim, 40 * SIM_HZ);
     expect(square(sim).find((p) => p.passerby!.index === 0)!.interactable?.prompt).toBe("prompt.tip");
   });
+
+  it("offers no tip to a player without the eddies for it: no prompt that does nothing", () => {
+    const first = Simulation.create({ seed: 5 });
+    skipTo(first, hm(15));
+    const snap = first.snapshot(null, "t", "");
+    const sim = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, wallet: { eddies: TIP_EDDIES - 1 } } });
+    teleportPlayer(sim, { x: -120, y: 0, z: -165 }, Math.PI);
+    run(sim, 2);
+    run(sim, 40 * SIM_HZ);
+    expect(stageShow(sim.seed, sim.clock)!.artists.length).toBeGreaterThan(0);
+    expect(square(sim).find((p) => p.passerby!.index === 0)!.interactable).toBeUndefined();
+  });
 });
