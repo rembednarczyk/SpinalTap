@@ -47,6 +47,9 @@ const sources = (dir: string): string[] =>
     return /\.tsx?$/.test(name) && !/\.(d|generated)\.ts$/.test(name) ? [full] : [];
   });
 
+/** The keyword without which no class can be declared or expressed in a file. */
+const CLASS_WORD = /\bclass\b/;
+
 /** Classes of `packages/<name>/src` and `tools/<name>/src` over `MEMBER_LIMIT`, largest first. */
 export const godObjects = (root: string): ClassSize[] => {
   const dirs = ["packages", "tools"].flatMap((top) =>
@@ -62,7 +65,12 @@ export const godObjects = (root: string): ClassSize[] => {
   );
   return dirs
     .flatMap(sources)
-    .flatMap((file) => classSizes(relative(root, file).split(sep).join("/"), readFileSync(file, "utf8")))
+    .flatMap((file) => {
+      const text = readFileSync(file, "utf8");
+      // Only a file that names a class can hold one: most of the tree parses for nothing
+      // (15.8 s of the 20 s limit on a slow CI shard, 1.12).
+      return CLASS_WORD.test(text) ? classSizes(relative(root, file).split(sep).join("/"), text) : [];
+    })
     .filter((c) => c.members > MEMBER_LIMIT)
     .sort((a, b) => b.members - a.members || a.key.localeCompare(b.key));
 };
