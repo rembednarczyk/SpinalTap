@@ -2481,12 +2481,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Attyka rampy P-1 ma 1,05 m i segmenty po 1 m, poniżej progu wierzchu 1,5 m w siatce GPS (G-1071, walk-grid paintSolids), więc linia GPS idzie nad wykopem rampy i gracz przystaje przy attyce. Znalezisko naprawiacza G-1071.
 - Status: zgłoszone (T1, 1.12)
 - Pakiet właściciela: packages/app (gps/walk-grid.ts)
+- 1.12 G-1072 (#1274): siatka GPS blokuje teraz cięcia gruntu (paintCuts: wykopy, szyby schodów i wind), w tym wykop rampy P-1; trasa T1 ziarna 2 już nie prowadzi nad wykopem. Sprawdzić przy następnym pomiarze T1, czy postoje przy attyce zniknęły, i wtedy zamknąć.
 
 ### G-1075 GPS bez celu w trakcie dostawy do Hany
 - Ważność: S3 · Zasięg: każde zlecenie delivery
 - Opis: minimap: delivery nie ma znaczników target ani quest; gpsGoal null do oddania paczki (znalezisko naprawiacza G-1072)
 - Status: zgłoszone
 - Pakiet właściciela: packages/app
+
+### G-1076 Postać przepchnięta przez cienką ścianę klatki schodowej P-1 krokiem w bok i skokiem
+- Ważność: S3 · Zasięg: ściana klatki P-1 przy Alchemii, grubość 0,2 m: z (428,1; 22,4) na (426,6) i spadek na schody (y −4,5); do potwierdzenia w zwykłej grze
+- Opis: Bot trasy T1 (ziarno 2, przed G-1072/paintCuts) utknięty przy ścianie klatki zrobił krok w bok i skok i przeszedł przez ścianę 0,2 m. Możliwe przenikanie przez cienkie bryły w kolizjach ruchu (znalezisko naprawiacza G-1072).
+- Status: zgłoszone (do potwierdzenia)
+- Pakiet właściciela: packages/sim (ruch i kolizje)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
