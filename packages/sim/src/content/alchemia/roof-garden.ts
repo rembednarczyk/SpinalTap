@@ -177,8 +177,6 @@ export const ROOF_GARDEN_PROPS: readonly StreetPropItem[] = [
   ...FIGURES,
 ];
 
-/** The planters' concrete boxes (the game's planter: 1.2 m square, 0.6 m over its foot, `prop-green.ts`): solid, not drawn. */
-export const ROOF_PLANTER_SOLIDS: readonly Piece[] = ROOF_PLANTERS.map((p) => piece(box(p.x - 0.6, p.x + 0.6, p.z - 0.6, p.z + 0.6, R - 0.05, R + 0.6), "machine", false));
 
 const CHUNK = "krakowskie-2-1";
 

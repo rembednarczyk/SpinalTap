@@ -272,18 +272,10 @@ export const FRONT_PLAZA_PROPS: readonly StreetPropItem[] = [
 const ON_FLOOR = FRONT_PLAZA_PROPS.filter((p) => p.prop !== "figure" && p.y < floorAt(p.x, p.z) + 1);
 
 /**
- * The box of the planter a tree stands in (the game's planter: 1.2 m square, 0.6 m over its foot, as
- * the terraces' `FRONT_PLANTER_SOLIDS`): not a solid of the street's furniture, so the tree's trunk
- * stood 0.4 m over the ground in it (the user's 20.11, `alchemia-off-ground`). Since G-1037 every
- * planter of the square, the two by the arcade's piers too, has its body's box from `modelBoxes`, the
- * same 1.2 m square (the one at x 397.2 stands before a pier, not in NIGHT SILK's door: both gaps
- * between the piers stay open, 1.87 m), so this repeats it under the trees.
+ * The square's solids: the drawn ones of the kiosks and café, the tables' and chairs' footprints, the game's models'
+ * boxes, its planters' with them (their body's 1.2 m square since G-1037, the trees' trunks standing in them).
  */
-const planterSolids = (): Piece[] =>
-  ON_FLOOR.filter((p) => p.prop === "planter" && ON_FLOOR.some((t) => t.prop === "tree" && t.x === p.x && t.z === p.z)).map((p) => piece(box(p.x - 0.6, p.x + 0.6, p.z - 0.6, p.z + 0.6, p.y - 0.05, p.y + 0.6), "machine", false));
-
-/** The square's solids: the drawn ones of the kiosks and café, the tables' and chairs' footprints, the game's models' boxes and its planters'. */
-export const plazaCafeSolids = (): Piece[] => [...CAFE_TABLES.flatMap(tableSolids), ...modelBoxes(ON_FLOOR), ...planterSolids()];
+export const plazaCafeSolids = (): Piece[] => [...CAFE_TABLES.flatMap(tableSolids), ...modelBoxes(ON_FLOOR)];
 
 const spot = (at: Vec3, yaw: number, does: readonly [ActivityId, ...ActivityId[]], group?: string): CrowdSpot => (group ? { chunk: CHUNK, at, yaw, does, group } : { chunk: CHUNK, at, yaw, does });
 
