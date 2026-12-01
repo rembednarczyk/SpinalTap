@@ -10,6 +10,7 @@ import type { StreetPropItem, StreetPropKind } from "../../../packages/core/src/
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import { crossingBands } from "../../../packages/sim/src/content/lublin/crossing-bands.ts";
 import { type Pt, centroid } from "./geometry.ts";
+import { stepsRule } from "./props-steps.ts";
 import type { Tags } from "./osm.ts";
 import { ART_SHAPE, artShape } from "./props-art.ts";
 import { KERB_SHY, MAPPED, MAX_MOVE, ON_BUILDINGS, WALL_REACH, WALL_ROOM, propOf, withShape } from "./props-kinds.ts";
@@ -396,8 +397,6 @@ export const VENUE_CLUTTER = "rule.venue-clutter";
 const ON_ROAD: ReadonlySet<StreetPropKind> = new Set(["manhole", "bollard"]);
 /** Lamps set at a kerb, and how far before a car park one may stand on its asphalt (m, past `LOT_GAP` in `props-place`). */
 const KERB_LAMPS: ReadonlySet<StreetPropKind> = new Set(["lamp-road", "lamp-modern-pole"]);
-/** The free-standing lamps, which never stand on a flight of steps. */
-const LAMP_ON_STEPS: ReadonlySet<StreetPropKind> = new Set(["lamp-road", "lamp-modern-pole", "lamp-pastoral", "lamp-candelabra", "lamp-park"]);
 const LOT_REACH = 2;
 
 /** Least distance between two pieces of one kind before the later one is dropped. */
@@ -630,12 +629,13 @@ export const placeProps = (
     const surface = site.surfaceAt(x.p);
     // A lantern stepped aside from a solid keeps off the boards too.
     const clearOfBoards = (q: Pt) => !lantern || !boardBehind(boards, q, site.heightAt(q), site.awayFromWall(q));
-    const fits = (q: Pt) => site.surfaceAt(q) === surface && site.chunkAt(q) === chunk && (room === undefined || offWall(site, q, room) === q) && clearOfBoards(q);
-    const item = clearSpot(solids, { prop: x.prop, x: r1(x.p.x), y: 0, z: r1(x.p.z), yaw: r2(facingOf(site, x)), variant }, fits);
+    const steps = stepsRule(site, x.prop, surface);
+    const fits = (q: Pt) => steps.ground(q) && site.chunkAt(q) === chunk && (room === undefined || offWall(site, q, room) === q) && clearOfBoards(q);
+    const item = clearSpot(solids, { prop: x.prop, x: r1(x.p.x), y: 0, z: r1(x.p.z), yaw: r2(facingOf(site, x)), variant }, fits, steps.move(x.p));
     // A piece from an OSM node that may not wander off it (a hydrant on its water main).
     const reach = MAX_MOVE[x.prop];
-    // A lamp stepped aside onto a flight of steps (G-203) goes, as one with no room.
-    if (!item || (reach !== undefined && Math.hypot(item.x - placedAt.p.x, item.z - placedAt.p.z) > reach) || (LAMP_ON_STEPS.has(x.prop) && site.onSteps(item))) {
+    // A lamp stepped aside onto a flight of steps (G-203) goes, as one with no room; so does a shrub with none off it (G-1055).
+    if (!item || (reach !== undefined && Math.hypot(item.x - placedAt.p.x, item.z - placedAt.p.z) > reach) || steps.bad(item)) {
       crowded++;
       continue;
     }
