@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hm } from "@seki/core";
-import { ACTIVITY_SPOTS, SCREEN, SIM_HZ, STAGE_CHUNK, STAGE_SPOTS, Simulation, WORLD_STREET_PROPS, inBuilding, passerbyStop, stageShow, stageStop } from "../src";
+import { ACTIVITY_SPOTS, PASSERSBY, PASSERSBY_IN_RANGE, SCREEN, SIM_HZ, STAGE_CHUNK, STAGE_SPOTS, Simulation, WORLD_STREET_PROPS, inBuilding, passerbyStop, stageShow, stageStop } from "../src";
 import { LUBLIN_CHUNKS } from "../src/content/lublin";
 import type { Entity } from "../src";
 import { run, teleportPlayer } from "./helpers";
@@ -88,6 +88,13 @@ describe("the programme of the stage before Centrum Kultury (ADR-0111)", () => {
     }
     expect(inBuilding(SCREEN.x, SCREEN.z - 0.6)).toBe(true);
     expect(inBuilding(SCREEN.x, SCREEN.z + 0.6)).toBe(false);
+  });
+
+  // G-1063: a chunk given passers-by from the allocator moves every id after the catalog, and W-3's fights with them.
+  it("takes the ids of every chunk's passers-by but the first six's from their own range", () => {
+    const FIRST = ["krakowskie-1-0", "krakowskie-2-0", "stare-miasto-0-0", "stare-miasto-0-1", "krakowskie-2-1", "nabrzeze-1-1"];
+    for (const chunk of Object.keys(PASSERSBY)) if (!FIRST.includes(chunk)) expect(PASSERSBY_IN_RANGE.has(chunk), chunk).toBe(true);
+    for (const chunk of FIRST) expect(PASSERSBY_IN_RANGE.has(chunk), chunk).toBe(false);
   });
 
   it("sits the square's passers-by on its real benches when no show is on", () => {
