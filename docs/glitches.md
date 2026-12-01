@@ -70,15 +70,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-007 Strzałki na pasach i napis BUS
 - Status: później (ADR-0052 „Na później”)
 
-### G-053 Plac po Farze bez fundamentów fary; ruiny z OSM pominięte
-- Status: ruiny `building=ruins` naprawione na gałęzi `fix/g053-ruiny` (23.11): cztery obrysy (w232362881, w1330433247, w813194693, w67498742) to mury barier wzdłuż obwodu, wysokie jak blok LoD1 nad nimi (w1330433247 3,3 m, w232362881 przycięta do 4 m), bez LoD1 1,5 m; test `tools/osm-import/test/ruins.test.ts`. Fundamenty fary jako bariery 0,5 m od #418 (T-251). Do archiwum po scaleniu.
-- Ważność: S4 (proponowana) · Zasięg: lokalny (Plac po Farze na trasie Grodzkiej) · Koszt: średni (nowa bryła niskiego muru w imporcie i rendererze)
-- Gdzie: w173519315 (672.8, 43.2) i 3 budynki `building=ruins` (T-015); ile w mieście: 4 w dwóch dzielnicach
-- Dowód: `SKIP_BUILDING` w generate.ts; `props-kinds.ts` „ruins: structures (later)”
-- Przyczyna (przypuszczalna): ruiny nie mają reprezentacji
-- Pakiet właściciela: tools/osm-import i packages/engine (renderer/mapcity)
-- Test przyjęcia: zarys fundamentów fary jest w danych chunku stare-miasto-1-1 jako niski mur (≤ 1 m) i nie ma kolizji z nawierzchnią placu
-
 ## Proponowane kontrole skanu (`tools/glitch-scan`)
 
 | Kontrola | Definicja | Baza |
@@ -126,14 +117,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Dowód: części OSM w73833861/65 i w587306232 mają 4 kondygnacje, w73833864 ma 2, a obrysy w grze mają 16 m (pokrycie 43% i 32%). Tagowanie OSM niespójne; możliwe rozwiązanie: rysować części, resztę obrysu zostawić
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: nowa kontrola skanu `building-part-lower-ignored` (okap części > 1 kondygnację niżej od ścian obrysu w jej środku), baza 2 → 0
-
-### G-063 Zadaszenia `building=roof` pominięte (perony dworca, daszki Targu na Ruskiej, studnia)
-- Status: naprawione na gałęzi `fix/g063-zadaszenia` (23.11): każde z 8 zadaszeń to płyta od prześwitu na stalowych słupach, we własnej liście chunku (`canopies`), z bryłami na końcu ulicznej puli; testy `tools/osm-import/test/canopies.test.ts` i `packages/sim/test/canopies.test.ts`. Do archiwum po scaleniu.
-- Ważność: S3 (proponowana) · Zasięg: 8 w mieście · Koszt: średni
-- Gdzie: w458862470 (837, 386), w1547216433/35/36/37 (747..813, 529..577), w828763988 (859, 226), w175886790 (2619, 207), w1382568876 (340, −16); T-025
-- Dowód: `SKIP_BUILDING` w `tools/osm-import/src/generate.ts`
-- Pakiet właściciela: tools/osm-import, packages/engine (mapcity)
-- Test przyjęcia: każde z 8 zadaszeń jest daszkiem na słupach, przez który da się przejść; kontrola `osm-roof-skipped` 8 → 0
 
 ### G-069 Postać zespawnowana pod mostem trafia na pomost
 - Status: zgłoszone (z weryfikacji G-062)
