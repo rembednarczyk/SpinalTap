@@ -36,7 +36,7 @@ Różnica od Brogue: Brogue działa na siatce kratek, a my na polach `nav-raster
 
 ## Etapy
 
-1. Nowy wybór za flagą w `SimContext`, bez zmiany domyślnego zachowania. Pomiar na wszystkich scenach `flee-*`, `crowd`, `w3-corridor-steering` i scenie Narutowicza z #1262:
+1. Nowy wybór za flagą w `SimContext`, bez zmiany domyślnego zachowania. Sceny z resztkami po łatkach (G-1070, #1265): wnęka (241,9; −97,3) w scenie 17:1002008 przy pościgu 3 m/s i przy zatrzymaniu 3 m (9–10 kroków ku graczowi), zaułek ziarna 11 przy graczu 1 m (65 skoków), fasada przy graczu 1,5 m SW i zatrzymaniu 2,5 m (2 kroki ku graczowi). Pomiar na wszystkich scenach `flee-*`, `crowd`, `w3-corridor-steering` i scenie Narutowicza z #1262:
    - skoki;
    - kroki ku graczowi;
    - odległość końcowa;
