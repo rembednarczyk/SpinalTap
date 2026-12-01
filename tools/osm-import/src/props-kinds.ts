@@ -183,6 +183,9 @@ export const WALL_ROOM: Partial<Record<StreetPropKind, number>> = {
   // ADR-0058 stage 3: a booth's centre 1.35 m out with its back posts by the wall, the stock by its stall.
   "food-stall": 1.3,
   "market-goods": 0.5,
+  // G-1064: a shrub's body (#1227, up to 0.72 m round) less the glitch scan's 0.3 m, and 0.1 m for a wall's
+  // corner nearer aslant than the nearest wall square to it (Zaułek Hartwigów's flight).
+  shrubs: 0.55,
 };
 
 /**

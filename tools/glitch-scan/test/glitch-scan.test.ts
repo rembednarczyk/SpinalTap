@@ -1529,6 +1529,19 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
       });
   },
   /**
+   * A shrub of the generator's table whose body (`solidRadius`) reaches 0.3 m or more into a building
+   * (G-1064): its point or eight round it, its body's radius less 0.3 m out, inside an outline.
+   */
+  "shrub-in-wall": () =>
+    Object.values(LUBLIN_STREET_PROPS)
+      .flat()
+      .filter((i) => i.prop === "shrubs")
+      .flatMap((i) => {
+        const r = solidRadius(i) - 0.3;
+        const round = Array.from({ length: 8 }, (_, k) => ({ x: i.x + r * Math.cos((k * Math.PI) / 4), z: i.z + r * Math.sin((k * Math.PI) / 4) }));
+        return [{ x: i.x, z: i.z }, ...round].some((p) => inBuilding(p.x, p.z)) ? [{ at: near(i.x, i.z), what: `shrub's body 0.3 m in a wall` }] : [];
+      }),
+  /**
    * A plain town lamp of the generator's table within 8 m of a styled one (G-259): two lamps of
    * one street nearer than the 7 m that merges two of a kind read as one light point doubled.
    */
