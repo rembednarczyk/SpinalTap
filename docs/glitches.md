@@ -2458,14 +2458,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch nie przecina pod kątem ≥ 30° osi drogi pieszej OSM (także sidewalk, crossing, most) ani korytarza szerokość/2 przy końcu drogi
 
-### G-1060 Podciąganie na wąskie bryły mebli z wierzchem do ok. 2,5 m (krzewy, słupki)
-- Ważność: S3 · Zasięg: bryły ciała mebli szersze niż FOOTHOLD_WIDTH 0,45 m przekrojem, a wąskie dla ciała: krzewy (r do 0,72 m, wierzch do 1,32 m), możliwe inne słupki
-- Opis: Weryfikator #1247 (30.11): ledgeAhead sprawdza podparcie w jednym punkcie 0,88 m przed graczem, a foothold tylko przekrój bryły (G-372), więc po skoku gracz kończy podciągnięcie na wierzchu wąskiej bryły i stoi na niej. Potwierdzone na słupie figury r 0,3 (342/720 prób, naprawione w #1247 kształtem postaci); krzewy i słupki niesprawdzone.
-- Status: zgłoszone (30.11, weryfikator #1247)
-- Pakiet właściciela: packages/sim (movement-system.ts ledgeAhead/foothold albo treść BODY_PARTS)
-- Test przyjęcia: skok z biegu w krzew z czterech stron: stopy nigdy wyżej niż 1 m nad stopą krzewu
-- 30.11 (weryfikator #1248): na krzewy Alchemii (wierzch 0,81 m) i donice (0,6 m) da się teraz wskoczyć i stać; poniżej progu 1 m z testu przyjęcia, tak samo jak krzewy mapy po #1227.
-
 ### G-1062 Artyści i widzowie przed Centrum Kultury w pozach zastępczych, bez rekwizytów
 - Ważność: S4 · Zasięg: plac przed Centrum Kultury (−139; −183), czynności perform_music, perform_circus, paint, dance, watch
 - Opis: ADR-0111 etap 2 (30.11): nowe czynności grają pozy zastępcze z samego ciała w activity-poses.ts (bez instrumentu, maczug, pędzla, rusztowania, ekranu kina i leżaków); widzowie kina stoją, bo leżaków jeszcze nie ma. Właściwe animacje, rekwizyty, detal sceny, światło i dźwięk ze źródła to etap 3.
