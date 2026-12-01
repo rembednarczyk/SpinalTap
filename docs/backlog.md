@@ -9,7 +9,7 @@ Otwarte zadania: zgłoszone, w toku albo odłożone. Kolejność to propozycja, 
 
 Najwyżej 5 pozycji, w tej kolejności (decyzja użytkownika 1.12, przegląd `docs/plany/przeglad-planu-1-12.md`). Pętla agentów bierze pracę tylko stąd, z budżetu glitchy S4 z mapy (ok. 20%, kryterium: widać albo czuć to z ulicy w zwykłej grze) i z PR-ów w toku. Nowa pozycja wchodzi, gdy któraś się zamknie albo użytkownik ją podmieni.
 
-1. **[1.12] Trasa „pierwsze 2 godziny gry”.** Scenariusz sesji przez akt I i 2–3 zadania poboczne z `docs/plany/zadania-poboczne.md` („Wierni hologramu” w main), krok po kroku z oczekiwanym odczuciem; potem poprawki według przejścia tej trasy (testy sesji bez renderera, ADR-0046). Wejście: cotygodniowa sesja gry użytkownika (ok. 30 minut, lista odczuć).
+1. **[1.12] Trasa „pierwsze 2 godziny gry”.** Szkic trasy, etapy T1–T3 i pytania do playtestu: `docs/plany/trasa-2h.md`. Scenariusz sesji przez akt I i 2–3 zadania poboczne z `docs/plany/zadania-poboczne.md` („Wierni hologramu” w main), krok po kroku z oczekiwanym odczuciem; potem poprawki według przejścia tej trasy (testy sesji bez renderera, ADR-0046). Wejście: cotygodniowa sesja gry użytkownika (ok. 30 minut, lista odczuć).
 2. **[1.12] AI ucieczki na mapie bezpieczeństwa (ADR-0113, proponowany).** Etap 1 za flagą z pomiarem wszystkich scen ucieczki; G-1070 to ostatnia łatka starych reguł.
 3. **[29.11, decyzja użytkownika] Pogoda etap 3: wpływ na rozgrywkę (ADR-0112).** Etapy 1 i 2 w main; treść w „Później” pod „Pogoda (ADR-0112)”.
 4. **[30.11 i 26.11, decyzje użytkownika] Testy i CI.** Pozostałe pozycje „Testy na krawędzi ziarna” (`docs/plany/przeglad-ziaren-30-11.md`; decyzja o teście Ruskiej czeka na użytkownika) i „Czasy jobów CI blisko limitów”; treść obu w „Później”.
