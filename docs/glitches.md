@@ -2457,13 +2457,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - Test przyjęcia: packages/engine/test/sky-cloud.test.ts
 
-### G-1055 Krzewy na biegu schodów (555–567; 104–140)
-- Ważność: S4 · Zasięg: Stare Miasto: jeden bieg schodów
-- Opis: 10 krzewów stoi częściowo na powierzchni steps; od #1227 z bryłą zwężają bieg do ok. 2 m, nie zamykają go (weryfikator 30.11)
-- Status: nowy
-- Pakiet właściciela: osm-import
-- Test przyjęcia: packages/sim/test/street-furniture-bodies.test.ts
-
 ### G-1056 Łańcuchy słupków w wylotach zebr i w poprzek dróg pieszych spoza reguły G-1034
 - Ważność: S4 · Zasięg: 4 miejsca: zebra w814972373 Narutowicza/Wróblewskiego (273,2; −155,2), zebra skośna w444114992 Zesłańców Sybiru (−100,6; −176,6), chodnik w814972375 (267,8; −147,8), most Lutosławskiego (2485,6; 409,2)
 - Opis: Przegląd kuratora #1230: reguła bierze tylko footWays (bez sidewalk, crossing, mostów). Zebra w814972373 ma w grze 2,9 m, na ortofoto 6,1 m, więc łańcuch zamyka zachodnią część wylotu; na w444114992 prostokąt T-312 nie obejmuje ok. 2/3 skośnego wylotu; przy moście (path bridge=yes width=9) zostaje 1 z 2 łańcuchów, a na ortofoto 3 słupki są bez łańcuchów. Proponowana kontrola skanu chain-across-way (baza 2–3).
