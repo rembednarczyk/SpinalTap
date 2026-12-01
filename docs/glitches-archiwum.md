@@ -2,6 +2,15 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1071 Trasa GPS prowadzi przez szklany pawilon Alchemii: siatka chodzenia nie blokuje jego bryły
+- Ważność: S3 · Zasięg: każda trasa GPS przez narożnik Bajkowskiego i Lubartowskiej (pawilon ADR-0074, ok. 423–436; -9…6); w teście T1 droga do zlecenia „pod kładką” (ziarno 2) z deptaka
+- Opis: Siatka chodzenia GPS (ADR-0106, app/src/gps/walk-grid.ts) blokuje budynki z mapy i bryły gry o widoku block, a pawilon Alchemii (bryła z pryzm: trójkąt i aneks 424,5–428,5 × -3,5…1) jest w niej wolny (koszt 2 we wszystkich komórkach). Trasa do zlecenia pod kładką idzie z (427; -4) prosto na (467; 35) przez aneks; gracz idący za linią opiera się o ścianę aneksu (z = -3,5). Znalezione testem trasy T1 (packages/app/test/route-act-one.test.ts, it.fails): utknięcie 10 s w (427; -4).
+- Status: naprawione (1.12, 1273 scalony); wcześniej: zgłoszone (T1, 1.12)
+- Pakiet właściciela: packages/app (gps/walk-grid.ts)
+- Test przyjęcia: route-act-one.test.ts: przypadek ziarna 2 przechodzi pieszo do końca aktu I (zdjąć it.fails); siatka blokuje komórki pawilonu
+- Naprawa na fix/g1071-pawilon-gps (od feat/trasa-2h-t1): siatka chodzenia brała tylko bloki z chunk.props, a pawilon to pryzmy wśród chunk.rooms. Teraz siatka zajętości z geometrii kolizji symulacji (propEntity) ze wszystkich list strumienia (props, street, rooms, wejścia metra), bez brył ruchomych; blokuje część stojącą na gruncie (spód do STEP_HEIGHT nad gruntem, wierzch od 1,5 m), więc tarasy Alchemii nad food hallem zostają otwarte. Wynik: komórki pawilonu zablokowane (gps-route), T1 ziarno 2 przechodzi akt I pieszo bez it.fails (328 s gry, 25 s testu), ziarno 77 bez zmian; +576 komórek zablokowanych w mieście, 727 komórek zamkniętego podwórza (701-761; -45..33) odcięte: było osiągalne tylko przez szparę w śladzie muru, który w symulacji stoi.
+- 1.12 orkiestrator: skutki uboczne — zamknięte podwórze (701–761; −45…33, 727 komórek) nieosiągalne po GPS (wcześniej przez szparę w śladzie muru, który w symulacji stoi; bez celów tam); linia może ściąć narożnik bryły o pół komórki (ziarno siatki). Attyka rampy P-1 osobno.
+
 ### G-1070 Uciekający przy końcu biegu przełącza drogę co krok, gdy ani prosto, ani skos nie są otwarte na sondę z marginesem
 - Ważność: S4 · Zasięg: scena flee-wall 17:1002008 z pościgiem (G-338), kroki 291–296; każde miejsce, gdzie warunek !open(held, far) w fleeTurn zachodzi przez kilka kroków
 - Opis: Gałąź fleeTurn: gdy held nie jest otwarty na FLEE_PROBE + FLEE_SWITCH_MARGIN, zwraca best; przy granicy otwarcia wybór przełącza się co krok. Istniało przed G-1069 (skok w kroku 296); po G-1069 scena G-338 ma 4 skoki przy progu testu 4 (bez zapasu). Zgłoszone przez naprawiacza G-1069.

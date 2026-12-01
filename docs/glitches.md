@@ -2470,14 +2470,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch ≤ 2 m od końca oznakowanej drogi przejścia albo w szerokości zebry z ortofoto
 
-### G-1071 Trasa GPS prowadzi przez szklany pawilon Alchemii: siatka chodzenia nie blokuje jego bryły
-- Ważność: S3 · Zasięg: każda trasa GPS przez narożnik Bajkowskiego i Lubartowskiej (pawilon ADR-0074, ok. 423–436; -9…6); w teście T1 droga do zlecenia „pod kładką” (ziarno 2) z deptaka
-- Opis: Siatka chodzenia GPS (ADR-0106, app/src/gps/walk-grid.ts) blokuje budynki z mapy i bryły gry o widoku block, a pawilon Alchemii (bryła z pryzm: trójkąt i aneks 424,5–428,5 × -3,5…1) jest w niej wolny (koszt 2 we wszystkich komórkach). Trasa do zlecenia pod kładką idzie z (427; -4) prosto na (467; 35) przez aneks; gracz idący za linią opiera się o ścianę aneksu (z = -3,5). Znalezione testem trasy T1 (packages/app/test/route-act-one.test.ts, it.fails): utknięcie 10 s w (427; -4).
-- Status: zgłoszone (T1, 1.12)
-- Pakiet właściciela: packages/app (gps/walk-grid.ts)
-- Test przyjęcia: route-act-one.test.ts: przypadek ziarna 2 przechodzi pieszo do końca aktu I (zdjąć it.fails); siatka blokuje komórki pawilonu
-- Naprawa na fix/g1071-pawilon-gps (od feat/trasa-2h-t1): siatka chodzenia brała tylko bloki z chunk.props, a pawilon to pryzmy wśród chunk.rooms. Teraz siatka zajętości z geometrii kolizji symulacji (propEntity) ze wszystkich list strumienia (props, street, rooms, wejścia metra), bez brył ruchomych; blokuje część stojącą na gruncie (spód do STEP_HEIGHT nad gruntem, wierzch od 1,5 m), więc tarasy Alchemii nad food hallem zostają otwarte. Wynik: komórki pawilonu zablokowane (gps-route), T1 ziarno 2 przechodzi akt I pieszo bez it.fails (328 s gry, 25 s testu), ziarno 77 bez zmian; +576 komórek zablokowanych w mieście, 727 komórek zamkniętego podwórza (701-761; -45..33) odcięte: było osiągalne tylko przez szparę w śladzie muru, który w symulacji stoi.
-
 ### G-1072 GPS nie prowadzi do fixera po zabiciu celów zlecenia
 - Ważność: S3 · Zasięg: każde zlecenie po Targets down; T1 ziarno 77/1/3
 - Opis: gpsGoal (controllers/gps-controller.ts) prowadzi tylko do znacznika quest i obszaru target; po celach zlecenia cel to Kaito ze znacznikiem fixer, trasy brak (route-act-one: krok powrotu z własnym znacznikiem)
@@ -2489,6 +2481,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: minimap.ts bierze cele z encji świata; śpiący chunk nie ma encji, więc nie ma obszaru celu ani trasy GPS
 - Status: zgłoszone (T1, 1.12)
 - Pakiet właściciela: packages/app
+
+### G-1074 Attyka rampy P-1 Alchemii poniżej progu siatki GPS: trasa prowadzi nad wykopem rampy
+- Ważność: S4 · Zasięg: trasa T1 ziarna 2 przy (418; 1…9), postoje 3–8 s
+- Opis: Attyka rampy P-1 ma 1,05 m i segmenty po 1 m, poniżej progu wierzchu 1,5 m w siatce GPS (G-1071, walk-grid paintSolids), więc linia GPS idzie nad wykopem rampy i gracz przystaje przy attyce. Znalezisko naprawiacza G-1071.
+- Status: zgłoszone (T1, 1.12)
+- Pakiet właściciela: packages/app (gps/walk-grid.ts)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
