@@ -2489,6 +2489,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (do potwierdzenia)
 - Pakiet właściciela: packages/sim (ruch i kolizje)
 
+### G-1077 safestTurn nie działa dla strzałów: punkt strzału na wysokości wylotu lufy, mapa bezpieczeństwa poza piętrem
+- Ważność: S3 · Zasięg: tłum spłoszony strzałem (każdy strzał gracza i NPC)
+- Opis: Punkt strzału to wylot lufy ok. 1,4 m nad stopami; safetyFrom traktuje go jako inne piętro, więc mapa bezpieczeństwa nie powstaje i remis skosów (G-980) nie jest rozstrzygany dla ucieczek po strzale. Znalezisko etapu 1 ADR-0113 (flee-descent liczy zagrożenie do 2 m nad stopami jako to samo piętro).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim/src/systems/ai
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

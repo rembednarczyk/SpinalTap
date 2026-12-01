@@ -27,6 +27,8 @@ const SCALE = 12;
 const WALK = 10;
 
 const maps = new WeakMap<Field, Int32Array>();
+/** The cells a map's Dijkstra settled: its units of work, as a field's (`steeringWork`). */
+const settledOf = new WeakMap<Field, number>();
 
 /**
  * How much safer the mirror slant has to be to take over from the first (in the map's tenths of
@@ -79,9 +81,11 @@ export const safetyOf = (field: Field): Int32Array => {
     out[c] = -SCALE * d;
     push(out[c]!, c);
   }
+  let settled = 0;
   while (heap.length > 0) {
     const [v, c] = pop();
     if (v !== out[c]) continue;
+    settled++;
     // The cells a step leads into `c` from: the runner there may step on to `c`.
     const bits = inMask(raster, c);
     for (let i = 0; i < STEPS.length; i++) {
@@ -96,8 +100,38 @@ export const safetyOf = (field: Field): Int32Array => {
     }
   }
   maps.set(field, out);
+  settledOf.set(field, settled);
   return out;
 };
+
+/**
+ * The units of work a world's escapes paid for safety maps and walks down them (ADR-0113 stage 1's
+ * measurement, beside `steeringWork`): a map once a field a world asks it of, whoever made it (the
+ * tests' shared store hands fields between worlds), and the cells walked (`chargeSafety`).
+ */
+const paid = new WeakMap<World<Entity>, { readonly fields: WeakSet<Field>; units: number }>();
+const paidBy = (world: World<Entity>) => {
+  let p = paid.get(world);
+  if (!p) {
+    p = { fields: new WeakSet(), units: 0 };
+    paid.set(world, p);
+  }
+  return p;
+};
+export const chargeSafety = (world: World<Entity>, units: number): void => {
+  paidBy(world).units += units;
+};
+/** `safetyOf` for a world's escape, its work counted once a field (`safetyWork`). */
+export const safetyFor = (world: World<Entity>, field: Field): Int32Array => {
+  const map = safetyOf(field);
+  const p = paidBy(world);
+  if (!p.fields.has(field)) {
+    p.fields.add(field);
+    p.units += settledOf.get(field) ?? 0;
+  }
+  return map;
+};
+export const safetyWork = (world: World<Entity>): number => paid.get(world)?.units ?? 0;
 
 /**
  * How many cells the walk down the map from a probe's end has to go on for to lead out of a pocket:
@@ -134,7 +168,7 @@ export const safetyFrom = (world: World<Entity>, from: Vec3, threat: Vec3): ((p:
   const detour = planDetour(world, from, threat, [], NEAR_WINDOW);
   if (!detour) return null;
   const { field } = detour;
-  const map = safetyOf(field);
+  const map = safetyFor(world, field);
   return (p) => {
     const c = cellIndex(field.raster, p.x, p.z);
     const value = c < 0 ? FAR : (map[c] ?? FAR);

@@ -103,7 +103,7 @@ const signature = (solids: readonly Solid[]): string => {
 export const FAR = 0x3fffffff;
 
 /** Can a body move from cell `c` by (dx, dz)? A diagonal needs both straight neighbours open (no corner cutting). */
-const passable = (r: Raster, c: number, dx: number, dz: number, out: boolean): number => {
+export const passable = (r: Raster, c: number, dx: number, dz: number, out: boolean): number => {
   const { open, cells } = r;
   const ix = c % cells;
   const iz = (c - ix) / cells;
