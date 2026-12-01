@@ -365,16 +365,15 @@ export const outsideWindow = (win: Window, from: Vec3, goal: Vec3): boolean => {
   return Math.max(Math.abs(from.x - cx), Math.abs(from.z - cz)) > win.half + NAV_CELL;
 };
 
-/** The next cell down the field from `c` towards its goal, or -1 at the bottom. */
-export const downhill = (field: Field, c: number): number => {
-  const { raster, dist } = field;
+/** The next cell down the field from `c` towards its goal (or down `values` over its cells), or -1 at the bottom. */
+export const downhill = (field: Field, c: number, values: Int32Array = field.dist): number => {
   let next = -1;
-  let best = dist[c] ?? FAR;
+  let best = values[c] ?? FAR;
   for (const [dx, dz] of STEPS) {
-    const n = passable(raster, c, dx, dz, true);
-    if (n >= 0 && (dist[n] ?? FAR) < best) {
+    const n = passable(field.raster, c, dx, dz, true);
+    if (n >= 0 && (values[n] ?? FAR) < best) {
       next = n;
-      best = dist[n] ?? FAR;
+      best = values[n] ?? FAR;
     }
   }
   return next;

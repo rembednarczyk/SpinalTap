@@ -238,14 +238,28 @@ describe("an escape along a row of posts with gaps (G-1069)", () => {
 });
 
 describe("an escape through a gap narrower than the body (G-338)", () => {
-  // Seed 17, walker 1002008 by (248.2; -65), chased from the south at 4 m/s up to 2 m: the way
+  // Seed 17, walker 1002008 by (242.8; -107.2), chased from the south at 4 m/s up to 2 m: the way
   // straight away runs between a lamp post and a planter 0.2 m apart. The knee-high line went
   // through, the body did not: 242 jumps of a quarter turn on the spot, 0.1 m from where it was.
+  //
+  // Three chases, one at each speed and where the player stops (G-1070): at 4 m/s up to 2 m, 4 jumps,
+  // as the straight way by the facade beyond opened and shut at the probe and it swung to the slant
+  // and back each time; up to 1.5 and 2.5 m it ran into a recess 3 m deep by (240; -96.5) and back
+  // out past the player, 9 to 11 steps towards it. Their median of the jumps against a turn off the
+  // planter, one at the facade and one back once it falls away; none runs towards the player.
   it("does not take a way its body does not fit through (seed 17, walker 1002008, 242 jumps before)", () => {
-    const w = watchEscape(17, 1002008, 0, -2, { speed: 4, stop: 2 });
-    expect(w.jumps).toBeLessThanOrEqual(4);
-    expect(w.towards).toBe(0);
-    expect(w.gone).toBeGreaterThanOrEqual(FLEE_RADIUS);
+    const chases = [
+      { speed: 3.5, stop: 1.5 },
+      { speed: 4, stop: 2 },
+      { speed: 4.5, stop: 2.5 },
+    ];
+    const runs = chases.map((chase) => watchEscape(17, 1002008, 0, -2, chase));
+    const jumps = runs.map((w) => w.jumps).sort((a, b) => a - b);
+    expect(jumps[1]).toBeLessThanOrEqual(3);
+    for (const w of runs) {
+      expect(w.towards).toBe(0);
+      expect(w.gone).toBeGreaterThanOrEqual(FLEE_RADIUS);
+    }
   });
 });
 

@@ -1,7 +1,7 @@
 import type { Vec3 } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "../../world/components";
-import { FAR, NEAR_WINDOW, inMask } from "./nav-field";
+import { FAR, NEAR_WINDOW, downhill, inMask } from "./nav-field";
 import { type Field, STEPS, cellIndex } from "./nav-raster";
 import { planDetour } from "./steering";
 
@@ -100,17 +100,45 @@ export const safetyOf = (field: Field): Int32Array => {
 };
 
 /**
- * The safety at a point for a runner at `from` from a threat at `threat` (lower is safer), or null
- * where the map does not reach: another floor, outside the window round the threat, a closed cell.
+ * How many cells the walk down the map from a probe's end has to go on for to lead out of a pocket:
+ * 6 m straight, the point ahead a runner heads for.
  */
-export const safetyFrom = (world: World<Entity>, from: Vec3, threat: Vec3): ((p: { x: number; z: number }) => number | null) | null => {
+const POCKET_CELLS = 12;
+
+/**
+ * Does the walk down `map` from cell `c` (stepping to the safest cell next to it, as Brogue's
+ * monsters walk it) stop within `POCKET_CELLS`? It stops in a sink of the map: a dead end, whose
+ * cells lie farther by the walk from the threat than all round them, and the window's edge, too far
+ * off a probe's end to count.
+ */
+const inPocket = (field: Field, map: Int32Array, c: number): boolean => {
+  let at = c;
+  for (let i = 0; i < POCKET_CELLS; i++) {
+    at = downhill(field, at, map);
+    if (at < 0) return true;
+  }
+  return false;
+};
+
+/** The safety at a point (lower is safer), and whether the walk down the map from there ends in a pocket (`inPocket`). */
+export interface Safety {
+  readonly value: number;
+  readonly pocket: boolean;
+}
+
+/**
+ * The safety at a point for a runner at `from` from a threat at `threat`, or null where the map
+ * does not reach: another floor, outside the window round the threat, a closed cell.
+ */
+export const safetyFrom = (world: World<Entity>, from: Vec3, threat: Vec3): ((p: { x: number; z: number }) => Safety | null) | null => {
   const detour = planDetour(world, from, threat, [], NEAR_WINDOW);
   if (!detour) return null;
-  const map = safetyOf(detour.field);
+  const { field } = detour;
+  const map = safetyOf(field);
   return (p) => {
-    const c = cellIndex(detour.field.raster, p.x, p.z);
-    const v = c < 0 ? FAR : (map[c] ?? FAR);
-    return v >= FAR ? null : v;
+    const c = cellIndex(field.raster, p.x, p.z);
+    const value = c < 0 ? FAR : (map[c] ?? FAR);
+    return value >= FAR ? null : { value, pocket: inPocket(field, map, c) };
   };
 };
 
@@ -141,7 +169,15 @@ export const safestTurn = (world: World<Entity>, from: Vec3, away: number, turns
     }
     return null;
   };
-  // Either unknown: the list's order stands.
   const [a, b] = [at(first), at(-first)];
-  return a !== null && b !== null && b < a - MIRROR_MARGIN ? -first : first;
+  // Either unknown: the list's order stands.
+  if (!a || !b) return first;
+  // Not into a pocket (G-1070): by a recess 3 m deep in a facade by (240; -96.5) the slant into it
+  // ended 0.5 to 1.1 m further by the walk from a player chasing from the south than the slant
+  // past the facade's corner, and the runner ran in, was cornered and ran out past the player, 10
+  // steps towards it. Out of one only from a slant it does not run on: on the slant past the corner
+  // its end touched a pocket for a step by the corner, and it swung into the recess (1.55 rad).
+  if (b.pocket && !a.pocket) return first;
+  if (a.pocket && !b.pocket && first !== held) return -first;
+  return b.value < a.value - MIRROR_MARGIN ? -first : first;
 };
