@@ -7,6 +7,33 @@ Otwarte zadania: zgłoszone, w toku albo odłożone. Kolejność to propozycja, 
 
 ## Następne
 
+Najwyżej 5 pozycji, w tej kolejności (decyzja użytkownika 1.12, przegląd `docs/plany/przeglad-planu-1-12.md`). Pętla agentów bierze pracę tylko stąd, z budżetu glitchy S4 z mapy (ok. 20%, kryterium: widać albo czuć to z ulicy w zwykłej grze) i z PR-ów w toku. Nowa pozycja wchodzi, gdy któraś się zamknie albo użytkownik ją podmieni.
+
+1. **[1.12, pierwszy priorytet od 12.11] Animacje ruchu: chód w bok i w poprzek, chód w kucki.** Treść i plan w „Później” pod tym samym tytułem (pozycja z 12.11).
+2. **[1.12] Trasa „pierwsze 2 godziny gry”.** Scenariusz sesji przez akt I i 2–3 zadania poboczne z `docs/plany/zadania-poboczne.md` („Wierni hologramu” w main), krok po kroku z oczekiwanym odczuciem; potem poprawki według przejścia tej trasy (testy sesji bez renderera, ADR-0046). Wejście: cotygodniowa sesja gry użytkownika (ok. 30 minut, lista odczuć).
+3. **[1.12] AI ucieczki na mapie bezpieczeństwa (ADR-0113, proponowany).** Etap 1 za flagą z pomiarem wszystkich scen ucieczki; G-1070 to ostatnia łatka starych reguł.
+4. **[29.11, decyzja użytkownika] Pogoda etap 3: wpływ na rozgrywkę (ADR-0112).** Etapy 1 i 2 w main; treść w „Później” pod „Pogoda (ADR-0112)”.
+5. **[30.11 i 26.11, decyzje użytkownika] Testy i CI.** Pozostałe pozycje „Testy na krawędzi ziarna” (`docs/plany/przeglad-ziaren-30-11.md`; decyzja o teście Ruskiej czeka na użytkownika) i „Czasy jobów CI blisko limitów”; treść obu w „Później”.
+
+Plac przed Centrum Kultury (ADR-0111, etap 2b2 i 3) wraca tu po decyzji G-1063.
+
+## Poszerzanie mapy (zbiór, decyzja użytkownika 8.11)
+
+Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
+
+- G-096 / T-058: narożnik Starego Miasta za z = −240 (Pałac Ordynacki w66335239, Kuria w66293168 i 5 budynków), uskok gruntu Krakowskiego na x = 460, z −270..−240; propozycja: `stare-miasto` minZ −270.
+- G-556: budynki ze środkiem poza mapą (49 w skanie `edge-building-dropped`). Poprawka w gałęzi `ccr-ec2c4269-ilh8k8-g556` przycina je do brzegu; pełne bryły (m.in. Szkoła Urszulanek r14476826, XVI LO w66330436, Probostwo 7 w444375255, Towarowa 29 w171014944, Pałac Morskich, Cicha 6) wrócą z poszerzeniem.
+- G-556, płyty płytsze niż 3 m od brzegu (zostają poza grą do poszerzenia): Probostwo 7 w444375255 (12,1 m², 1,0 m), Towarowa 29 w171014944 (15,9 m², 1,4 m), Pałac Morskich w67884888 (20,9 m², 2,1 m), w227679355 Podzamcze (613; 579) (9,1 m², 2,4 m); skrawki poniżej 6 m²: w66324534 Lubartowska 8, w66335123 (T-058), w67504437 Pałac Tarłów (T-057), w151379173 Montażowa 16a, w227679367, w227679402 Probostwo 5b, w227679417.
+- Lwowska w139586648 na brzegu x = 1120 (podzamcze-2-1): jezdnia częściowo poza mapą (przegląd #409).
+
+## Usprawnienia procesu (reguła 15.11: to, co powtórzyło się drugi raz, przestaje być pracą ręczną)
+- [16.11, kurator] topo:review/orto:diff nie widzi wycięć GroundCut jako zmian terenu; dopisać. Proponowana kontrola ground-cut-off-footprint (GroundCut poza obrysem budynku/bryły obniżający teren > 0,2 m pod NMT na > 2 m², baza ok. 1: wylot W-3, T-320).
+- [15.11, do zrobienia przez agenta] bramka czasu testów z trendem zamiast ostrzeżenia; testy całego miasta w osobnym shardzie; wspólna pamięć podręczna wygenerowanego miasta dla testów.
+
+## Później
+
+### Z „Następne” sprzed 1.12 (bez zmian treści, kolejność dawna)
+
 Przegląd sekcji z 30.11 (status każdej pozycji, propozycje archiwum i scaleń): `docs/plany/przeglad-backlogu-30-11.md`.
 
 - **[30.11, decyzja użytkownika, punkt 6 usprawnień] Testy na krawędzi ziarna.** Przegląd: `docs/plany/przeglad-ziaren-30-11.md` (16 pozycji). Zrobione: walki W-3 z mediany pięciu ziaren (#1235), rajd na Oyajiego w trzech krokach (#1236), `gun-tactic` „novice” z sumy ziaren 5–7 (#1240), uciekinierzy w `flee-dead-zone` i `reputation` liczeni po id przechodnia (#1241), `metro-chase` z oknem 8 s (pierwszy strzał to losowa pauza, do 6,5 s, #1242), `vehicle-carjack` z pustą drogą przed rozbiegiem (#1243), `attack-tokens` sprawdza reakcję strzelca (stanie za blisko najwyżej SPREAD_REST), nie rozstaw w ostatnim kroku (G-1058, #1244); `traffic` „takes turns” odkrył prawdziwy błąd ustępowania przy targu (G-1059: ziarna 5–7 wjeżdżają w siebie). Zostają, od najbardziej ryzykownego: `traffic-junction-drive` Ruska (margines 9–10%, 3 z 8 ziaren łamią limit; plik już najdłuższy w CI, 144 s, więc więcej ziaren to decyzja: czas CI albo odporność).
@@ -121,20 +148,8 @@ Przegląd sekcji z 30.11 (status każdej pozycji, propozycje archiwum i scaleń)
 - **[następne] Okna wnętrz zgodne z elewacją (ADR-0061, uzupełnienie 31.10, wymóg użytkownika).** Prawdziwe otwory z szybą tam, gdzie budynek ma okna, widoczne z obu stron; najpierw klinika, Neon Koi i biuro Tessen, potem każde nowe wnętrze (także zabytki z ADR-0062). Kontrola skanu: okno elewacji przy wnętrzu bez otworu i odwrotnie. Stan w main 12.11 (z historii commitów): etap 1 w main.
 - **[propozycja] Wnętrza głównych zabytków z wątkiem fabularnym (dodane 31.10).** Dziś wnętrza mają tylko klinika, Neon Koi, biuro Tessen, Trasa Podziemna i kanał. Pomysł użytkownika: główne budowle (Archikatedra, Brama Krakowska z muzeum, Trybunał, Zamek z Kaplicą Trójcy, Wieża Trynitarska) z wnętrzami i questem pobocznym albo wątkiem głównym. Najpierw odpowiedź kuratora (które wnętrza mają sens topograficznie, skala, wejścia z OSM), potem ADR (wnętrza zabytków jako obszary `INTERIORS` z ADR-0061, z warstwą 2077) i pisanie questów w ink (en/pl).
 - **[w toku] Zabytki z własnej geometrii, wersja 2077 (ADR-0062, decyzja użytkownika 31.10).** Etap 1: Brama Krakowska. Po G-049 zabytki mają prawdziwe bryły z części OSM, ale ścianę i okna z tego samego zestawu co kamienice, więc Brama Krakowska wygląda jak dom z wieżą. Propozycja: osobne modele dla kilku zabytków, które gracz rozpoznaje z daleka: Brama Krakowska (gotycka ceglana wieża, biały barokowy ośmiobok, hełm), Brama Grodzka, Trybunał, Ratusz, Wieża Trynitarska, Zamek z Kaplicą Trójcy. Model wstawiany w miejsce bryły z OSM, w obrysie i wysokościach z danych; kolizja dalej z danych. Źródło: modele CC0, jeśli są, a jeśli nie, proceduralny „zestaw zabytków” (cegła, tynk, ośmiobok, hełm, blanki). Przed tym: G-056 (kształty dachów z OSM) i G-051 (podpis muzeum na złej kamienicy). Wymaga ADR-u i przeglądu kuratora topografii. Stan w main 12.11 (z historii commitów): etapy 1–2 w main (#109).
-## Poszerzanie mapy (zbiór, decyzja użytkownika 8.11)
 
-Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
-
-- G-096 / T-058: narożnik Starego Miasta za z = −240 (Pałac Ordynacki w66335239, Kuria w66293168 i 5 budynków), uskok gruntu Krakowskiego na x = 460, z −270..−240; propozycja: `stare-miasto` minZ −270.
-- G-556: budynki ze środkiem poza mapą (49 w skanie `edge-building-dropped`). Poprawka w gałęzi `ccr-ec2c4269-ilh8k8-g556` przycina je do brzegu; pełne bryły (m.in. Szkoła Urszulanek r14476826, XVI LO w66330436, Probostwo 7 w444375255, Towarowa 29 w171014944, Pałac Morskich, Cicha 6) wrócą z poszerzeniem.
-- G-556, płyty płytsze niż 3 m od brzegu (zostają poza grą do poszerzenia): Probostwo 7 w444375255 (12,1 m², 1,0 m), Towarowa 29 w171014944 (15,9 m², 1,4 m), Pałac Morskich w67884888 (20,9 m², 2,1 m), w227679355 Podzamcze (613; 579) (9,1 m², 2,4 m); skrawki poniżej 6 m²: w66324534 Lubartowska 8, w66335123 (T-058), w67504437 Pałac Tarłów (T-057), w151379173 Montażowa 16a, w227679367, w227679402 Probostwo 5b, w227679417.
-- Lwowska w139586648 na brzegu x = 1120 (podzamcze-2-1): jezdnia częściowo poza mapą (przegląd #409).
-
-## Usprawnienia procesu (reguła 15.11: to, co powtórzyło się drugi raz, przestaje być pracą ręczną)
-- [16.11, kurator] topo:review/orto:diff nie widzi wycięć GroundCut jako zmian terenu; dopisać. Proponowana kontrola ground-cut-off-footprint (GroundCut poza obrysem budynku/bryły obniżający teren > 0,2 m pod NMT na > 2 m², baza ok. 1: wylot W-3, T-320).
-- [15.11, do zrobienia przez agenta] bramka czasu testów z trendem zamiast ostrzeżenia; testy całego miasta w osobnym shardzie; wspólna pamięć podręczna wygenerowanego miasta dla testów.
-
-## Później
+### Wcześniejsze „Później”
 
 - Witryna obok Neon Koi w scenie referencyjnej to duża płaska bursztynowa plama: dodać
   podział szyby, wnętrze albo szyld.
