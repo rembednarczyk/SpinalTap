@@ -90,9 +90,15 @@ export type ActivityId =
   | "talk"
   | "sleep"
   | "terminal"
-  | "guard";
+  | "guard"
+  // The street's artists and their audience (ADR-0111): before Centrum Kultury by the time of day.
+  | "perform_music"
+  | "perform_circus"
+  | "paint"
+  | "dance"
+  | "watch";
 
-export const ACTIVITY_IDS: readonly ActivityId[] = ["idle", "smoke", "phone", "lean", "sit", "eat", "drink", "cook", "sweep", "talk", "sleep", "terminal", "guard"];
+export const ACTIVITY_IDS: readonly ActivityId[] = ["idle", "smoke", "phone", "lean", "sit", "eat", "drink", "cook", "sweep", "talk", "sleep", "terminal", "guard", "perform_music", "perform_circus", "paint", "dance", "watch"];
 
 /** Radio stations (ADR-0036): Neon Drift 88.1, Yoru FM 76.5, Tessen Info 24. */
 export type RadioStationId = "drift" | "yoru" | "tessen";

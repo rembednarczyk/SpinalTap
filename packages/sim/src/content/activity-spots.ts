@@ -24,6 +24,7 @@ export const SPOT_ACTIVITIES: Readonly<Record<SpotKind, readonly [ActivityId, ..
   vending: ["drink"],
   stall: ["eat"],
   bar: ["drink", "talk"],
+  stage: ["watch"],
 };
 
 /**
@@ -31,16 +32,16 @@ export const SPOT_ACTIVITIES: Readonly<Record<SpotKind, readonly [ActivityId, ..
  * the morning, the stalls at lunch and in the evening. Weights, not probabilities.
  */
 export const SPOT_WEIGHTS: readonly { readonly from: number; readonly weights: Readonly<Record<SpotKind, number>> }[] = [
-  { from: 0, weights: { bar: 5, stall: 1, wall: 2, bench: 1, vending: 1 } },
-  { from: 5, weights: { bar: 0, stall: 1, wall: 2, bench: 2, vending: 5 } },
-  { from: 11, weights: { bar: 0, stall: 4, wall: 2, bench: 2, vending: 2 } },
-  { from: 17, weights: { bar: 2, stall: 4, wall: 2, bench: 1, vending: 1 } },
-  { from: 20, weights: { bar: 5, stall: 1, wall: 2, bench: 1, vending: 1 } },
+  { from: 0, weights: { bar: 5, stall: 1, wall: 2, bench: 1, vending: 1, stage: 0 } },
+  { from: 5, weights: { bar: 0, stall: 1, wall: 2, bench: 2, vending: 5, stage: 0 } },
+  { from: 11, weights: { bar: 0, stall: 4, wall: 2, bench: 2, vending: 2, stage: 0 } },
+  { from: 17, weights: { bar: 2, stall: 4, wall: 2, bench: 1, vending: 1, stage: 0 } },
+  { from: 20, weights: { bar: 5, stall: 1, wall: 2, bench: 1, vending: 1, stage: 0 } },
 ];
 
 /** Weights in force at `hour` (0..23). */
 export const spotWeightsAt = (hour: number): Readonly<Record<SpotKind, number>> => {
-  let out = SPOT_WEIGHTS[0]?.weights ?? { bar: 1, stall: 1, wall: 1, bench: 1, vending: 1 };
+  let out = SPOT_WEIGHTS[0]?.weights ?? { bar: 1, stall: 1, wall: 1, bench: 1, vending: 1, stage: 0 };
   for (const w of SPOT_WEIGHTS) if (w.from <= hour) out = w.weights;
   return out;
 };
@@ -114,6 +115,11 @@ const KRAKOWSKIE: readonly ActivitySpot[] = [
   benchSpot("pl-bench-2", 80, -33, NORTH),
   benchSpot("pl-bench-3", 100, -37, NORTH),
   benchSpot("pl-bench-4", 118, -41, WEST),
+  // The square before Centrum Kultury (ADR-0111): its benches when no show is on.
+  benchSpot("ck-bench-1", -153.5, -179.9, NORTH),
+  benchSpot("ck-bench-2", -150, -170, NORTH),
+  benchSpot("ck-bench-3", -138.2, -172.8, NORTH),
+  benchSpot("ck-bench-4", -127.9, -186.2, NORTH),
 ];
 
 /** Stare Miasto: the Rynek round the Trybunał, the corner of Grodzka. */
@@ -163,8 +169,16 @@ export const ACTIVITY_SPOTS: readonly ActivitySpot[] = [...KRAKOWSKIE, ...KANAL,
 /** Most background passers-by a chunk ever holds (ADR-0040's budget). */
 export const MAX_PASSERSBY_PER_CHUNK = 3;
 
+/**
+ * The chunks whose passers-by take their ids from their own range (`PASSERBY_ID_BASE`), not the
+ * allocator: every chunk given passers-by from now on (G-1063). The first ones keep theirs.
+ */
+export const PASSERSBY_IN_RANGE: ReadonlySet<string> = new Set(["krakowskie-0-0"]);
+
 /** Background passers-by per chunk, in the chunk table's order. Capped by MAX_PASSERSBY_PER_CHUNK. */
 export const PASSERSBY: Readonly<Record<string, number>> = {
+  // The square before Centrum Kultury: its artists and their audience by the programme (ADR-0111).
+  "krakowskie-0-0": 3,
   "krakowskie-1-0": 2,
   "krakowskie-2-0": 3,
   "stare-miasto-0-0": 3,

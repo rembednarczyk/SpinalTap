@@ -55,6 +55,7 @@ export * from "./contract-hooks";
 export * from "./contract-plans";
 export * from "./encounter-rewards";
 export * from "./activity-spots";
+export * from "./ck-stage";
 export * from "./actor-activities";
 export * from "./sidewalks";
 export * from "./crowd";

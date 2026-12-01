@@ -1,7 +1,7 @@
 import type { EntityId } from "@seki/core";
 import type { ChunkDef } from "../content/world-map";
 import type { DeviceDef } from "../content/devices";
-import { MAX_PASSERSBY_PER_CHUNK, PASSERSBY } from "../content/activity-spots";
+import { MAX_PASSERSBY_PER_CHUNK, PASSERSBY, PASSERSBY_IN_RANGE } from "../content/activity-spots";
 import type { MetroStationDef } from "../content/metro";
 import { type Presence, isPresent } from "../content/builders";
 import type { Entity } from "./components";
@@ -23,6 +23,13 @@ export const STREET_IDS_PER_CHUNK = 4_000;
  */
 export const ROOM_ID_BASE = 4_000_000;
 export const ROOM_IDS_PER_CHUNK = 1_000;
+/**
+ * Ids of the background passers-by of the chunks in `PASSERSBY_IN_RANGE` (ADR-0111): MAX_PASSERSBY_PER_CHUNK
+ * per chunk in table order from here, outside the allocator, so giving a chunk passers-by moves no id the
+ * allocator hands out after the catalog (G-1063: W-3's corridor fight turned on their parity). Above the
+ * vehicles' (3 000 000 + 32 a route), below the player's cars' (3 990 000).
+ */
+export const PASSERBY_ID_BASE = 3_980_000;
 
 /** A recipe for one entity with an id reserved up front, so reloading gives it the same id. */
 export interface Template {
@@ -97,10 +104,12 @@ export class StreamCatalog {
       }
     }
     // Passers-by (ADR-0040) last, so every id above stays what it was.
-    for (const chunk of chunks) {
+    chunks.forEach((chunk, order) => {
       const count = Math.min(MAX_PASSERSBY_PER_CHUNK, PASSERSBY[chunk.id] ?? 0);
-      if (count > 0) this.passerbyIds.set(chunk.id, Array.from({ length: count }, () => ids.take()));
-    }
+      if (count === 0) return;
+      const inRange = PASSERSBY_IN_RANGE.has(chunk.id);
+      this.passerbyIds.set(chunk.id, Array.from({ length: count }, (_, i) => (inRange ? PASSERBY_ID_BASE + order * MAX_PASSERSBY_PER_CHUNK + i : ids.take())));
+    });
   }
 
   /** Replaces the contract's targets; the old ones are forgotten by key, the new ones known by it. */

@@ -18,8 +18,11 @@ export const planActivity = (plan: ActivityPlan, clock: GameClock, from = 0): Ac
   return plan.cycle[step % plan.cycle.length] ?? plan.cycle[0];
 };
 
-/** Kinds of activity spots (smart spots) placed in the districts. */
-export type SpotKind = "bench" | "wall" | "vending" | "stall" | "bar";
+/**
+ * Kinds of activity spots (smart spots) placed in the districts. A `stage` spot is a scenario
+ * point of a stage's programme (ADR-0111): the programme sends someone there, never a routine.
+ */
+export type SpotKind = "bench" | "wall" | "vending" | "stall" | "bar" | "stage";
 
 /** A place in a district where a passer-by stops and does something, facing `yaw`. */
 export interface ActivitySpot {

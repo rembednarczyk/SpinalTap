@@ -2493,6 +2493,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (INTERIORS, treść metra) albo engine (streetLevelAt)
 - Test przyjęcia: packages/engine/test/street-indoors.test.ts: poziom ulicy w hali każdej stacji poniżej 1
 
+### G-1062 Artyści i widzowie przed Centrum Kultury w pozach zastępczych, bez rekwizytów
+- Ważność: S4 · Zasięg: plac przed Centrum Kultury (−139; −183), czynności perform_music, perform_circus, paint, dance, watch
+- Opis: ADR-0111 etap 2 (30.11): nowe czynności grają pozy zastępcze z samego ciała w activity-poses.ts (bez instrumentu, maczug, pędzla, rusztowania, ekranu kina i leżaków); widzowie kina stoją, bo leżaków jeszcze nie ma. Właściwe animacje, rekwizyty, detal sceny, światło i dźwięk ze źródła to etap 3.
+- Status: zgłoszone (30.11, ADR-0111 etap 2)
+- Pakiet właściciela: packages/engine (renderer/activity-poses.ts, clips, detal sceny)
+- Test przyjęcia: ADR-0111 etap 3: migawka sceny i testy póz z rekwizytami
+
+### G-1063 Strona obejścia wroga zależy od parzystości identyfikatora: każda nowa treść w mieście zmienia walki W-3
+- Ważność: S3 · Zasięg: wrogowie bez numeru posterunku (fale W-3, kontrakty bez security.n), cała gra
+- Opis: PR #1250 (30.11): firstSide (packages/sim/src/systems/ai/ganger-walk.ts:75) bierze stronę pierwszego obejścia z id % 2. Trzy nowe identyfikatory z alokatora odwróciły parzystość wszystkiego po katalogu i mediana zdrowia w korytarzu S W-3 (w3-start-save-session, ziarna 75–79) spadła z 0,639 do 0,579 przy progu 0,6. Strona z hasza klucza (stała) daje na main też 0,579: próg przechodzi tylko przy jednym układzie stron. #1250 obchodzi to osobną pulą identyfikatorów przechodniów (PASSERBY_ID_BASE). Do decyzji: stała strona z klucza i przegląd balansu korytarza S albo progu z pomiaru obu układów.
+- Status: zgłoszone (30.11, #1250)
+- Pakiet właściciela: packages/sim (systems/ai/ganger-walk.ts), balans W-3
+- Test przyjęcia: w3-start-save-session korytarz S niezależny od przesunięcia identyfikatorów (np. +1 encja w katalogu)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
