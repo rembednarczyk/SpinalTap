@@ -72,4 +72,73 @@ describe("mantle (ADR-0021 addendum)", () => {
     // Back on the square, which falls a few millimetres along a step of the jump.
     expect(pos(still).y).toBeCloseTo(0, 1);
   });
+
+  // G-1076: the hands catch a plinth, but a wall stands on it by its edge (a pavilion on its base,
+  // its outer wall at the base's edge): the pull-up ended past the wall, in the pavilion's body, and
+  // the push-out from there took her through the thin wall of a stair house beside it.
+  for (const [what, body] of [
+    ["a thin wall", false],
+    ["a solid body", true],
+  ] as const) {
+    it(`does not pull her up through ${what} standing on the ledge (G-1076)`, () => {
+      const sim = withWall(0.8);
+      const add = (id: number, z0: number, z1: number) => {
+        const c = { x: O.x, y: O.y + 0.75 + 1.25, z: (z0 + z1) / 2 };
+        sim.world.add({ id, position: c, prevPosition: c, yaw: 0, prevYaw: 0, pitch: 0, solid: aabbFromCenter(c, { x: 3, y: 2.5, z: z1 - z0 }) });
+      };
+      // The plinth's face is 0.7 m north; the wall on it 0.15 m in, 0.2 m thick, or a body from there on.
+      const face = O.z + 0.7;
+      add(90003, face + 0.15, body ? face + 2 : face + 0.35);
+      const mantles = collect(sim, "Mantled");
+      sim.step(input({ jump: true, moveZ: 1 }));
+      let deepest = -Infinity;
+      for (let i = 0; i < 90; i++) {
+        sim.step(input({ moveZ: 1, jump: i % 30 === 29 }));
+        deepest = Math.max(deepest, sim.player()!.position.z - face);
+      }
+      expect(mantles).toHaveLength(0);
+      expect(deepest).toBeLessThan(0.15);
+    });
+  }
+
+  // G-1076 too: the ledge between two walls standing on it, closer than her body is wide (a wall
+  // on a plinth's edge closing on a stair house's beside it); the pull-up ended in the slot and the
+  // push-out squeezed her through one of the walls.
+  it("does not pull her up into a slot on the ledge narrower than her body (G-1076)", () => {
+    const sim = withWall(0.8);
+    const face = O.z + 0.7;
+    for (const [id, x0] of [
+      [90004, O.x - 0.4],
+      [90005, O.x + 0.2],
+    ] as const) {
+      const c = { x: x0 + 0.1, y: O.y + 0.75 + 1.25, z: face + 0.75 };
+      sim.world.add({ id, position: c, prevPosition: c, yaw: 0, prevYaw: 0, pitch: 0, solid: aabbFromCenter(c, { x: 0.2, y: 2.5, z: 1.5 }) });
+    }
+    const mantles = collect(sim, "Mantled");
+    sim.step(input({ jump: true, moveZ: 1 }));
+    // In a wall, or on the ledge past one.
+    let through = false;
+    for (let i = 0; i < 120; i++) {
+      sim.step(input({ moveZ: 1, jump: i % 30 === 29 }));
+      const p = sim.player()!.position;
+      if (p.z > face && Math.abs(p.x - O.x) >= 0.2) through = true;
+    }
+    expect(through).toBe(false);
+    expect(mantles).toHaveLength(0);
+  });
+
+  it("still pulls her up onto a ledge as deep as she is wide, a wall at its back (G-1076)", () => {
+    const sim = withWall(1.6);
+    const face = O.z + 0.7;
+    const c = { x: O.x, y: O.y + 1.55 + 1.25, z: face + 0.8 + 0.1 };
+    sim.world.add({ id: 90006, position: c, prevPosition: c, yaw: 0, prevYaw: 0, pitch: 0, solid: aabbFromCenter(c, { x: 3, y: 2.5, z: 0.2 }) });
+    const mantles = collect(sim, "Mantled");
+    sim.step(input({ jump: true, moveZ: 1 }));
+    run(sim, 60, input({ moveZ: 1 }));
+    expect(mantles).toHaveLength(1);
+    expect(pos(sim).y).toBeCloseTo(1.6, 5);
+    // On the ledge, off the wall behind it.
+    expect(sim.player()!.position.z - face).toBeGreaterThan(0.3);
+    expect(sim.player()!.position.z - face).toBeLessThan(0.8 - 0.37);
+  });
 });

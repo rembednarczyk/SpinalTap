@@ -190,10 +190,34 @@ const ledgeAhead = (solids: readonly Collider[], field: GroundField, e: Entity &
     if (!overCollider(s, tx, tz)) continue;
     const top = colliderTop(s, tx, tz);
     if (top - feet <= STEP_HEIGHT || top - feet > MANTLE_REACH) continue;
-    if (groundAt(solids, field, tx, tz, top) !== top || ceilingAt(solids, tx, tz, top) < top + e.body.height) continue;
-    return { x: tx, y: top, z: tz };
+    // Room for her body on the ledge, reached past nothing standing on it (G-1076): a wall by its
+    // edge, a pavilion on its base, a slot narrower than she is between two walls.
+    const at = roomOnLedge(solids, field, e, tx, tz, top);
+    if (!at || groundAt(solids, field, at.x, at.z, top) !== top || ceilingAt(solids, at.x, at.z, top) < top + e.body.height) continue;
+    if (crossesSolid(solids, field, e, e.position.x, e.position.z, at.x, at.z, top)) continue;
+    return { x: at.x, y: top, z: at.z };
   }
   return null;
+};
+
+/** How far a settled footprint may still overlap a solid, metres: the push-out's rounding. */
+const FIT_SLACK = 1e-3;
+
+/**
+ * Where her body fits with its feet at `feet` near (x, z): off the sides of what stops her there, as
+ * the push-out would after the pull-up; null when the centre is in such a solid or the body still
+ * does not fit (squeezed between solids).
+ */
+const roomOnLedge = (solids: readonly Collider[], field: GroundField, e: Entity & { body: NonNullable<Entity["body"]> }, x: number, z: number, feet: number): { x: number; z: number } | null => {
+  const { radius, height } = e.body;
+  for (let i = 0; i < ITERATIONS; i++) {
+    for (const s of solids) {
+      if (!blocks(solids, field, s, x, z, radius, feet, height)) continue;
+      if (overCollider(s, x, z)) return null;
+      ({ x, z } = pushCircleOut(s, x, z, radius));
+    }
+  }
+  return solids.some((s) => blocks(solids, field, s, x, z, radius - FIT_SLACK, feet, height)) ? null : { x, z };
 };
 
 /** Moves a pull-up on; at its end the character stands on the ledge. */
@@ -273,7 +297,7 @@ const rayDir = { x: 0, y: 0, z: 0 };
  * Does the centre's way from (fx, fz) to (x, z) cross the footprint of a solid that stops her
  * there (G-485)? Felt just above the solid's bottom, so a sloped top is above the ray throughout.
  */
-const crossesSolid = (solids: readonly Collider[], field: GroundField, e: Mover, fx: number, fz: number, x: number, z: number, feet: number): boolean => {
+const crossesSolid = (solids: readonly Collider[], field: GroundField, e: Entity, fx: number, fz: number, x: number, z: number, feet: number): boolean => {
   const len = Math.hypot(x - fx, z - fz);
   if (len < 1e-9) return false;
   [rayDir.x, rayDir.z] = [(x - fx) / len, (z - fz) / len];
