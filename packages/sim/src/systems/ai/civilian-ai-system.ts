@@ -12,7 +12,6 @@ import { CIVILIAN_TREE } from "./civilian-tree";
 import { type Walker, holdLanePlace, laneSpot } from "./crowd-walk";
 import { walkRoutine } from "./passerby-walk";
 import { fleeDetourStep, steerPoint, straightWalk } from "./steering";
-import { safestTurn } from "./flee-map";
 import { type DescentMemo, descentStep } from "./flee-descent";
 
 type Agent = ConstructorParameters<typeof BehaviourTree>[1];
@@ -70,8 +69,8 @@ const FLEE_PROBE = 2.5;
  * Half a metre already lets it run up and down a blind alley closer to the player; 1.5 m keeps
  * others swinging (flee-wall.test.ts).
  *
- * The way it runs on is kept while it is open as far as the probe (G-1070, a Schmitt trigger as
- * `heldCourse`'s: in at the far threshold, out at the near one). Kept only as far as a way closer to
+ * The way it runs on is kept while it is open as far as the probe (G-1070, a Schmitt trigger: in
+ * at the far threshold, out at the near one). Kept only as far as a way closer to
  * straight away takes over, it was dropped whenever neither was open that far, and with the
  * straight way by a wall opening and shutting at the probe a chased walker swung between it and
  * the slant 0.79 rad a step (G-338's scene). A way whose walk leads back towards the danger is
@@ -130,68 +129,34 @@ const walkHeading = (ctx: SimContext, from: Vec3, heading: number): number => {
 const turnBetween = (a: number, b: number): number => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 /**
- * Does the walk along `turn` off `away`, round its obstacle as `steerPoint` takes it, bend back
- * across the line straight away from the danger or nearer to it (straight away itself: back
- * towards the danger)? Then the probe of that way was cut by a corner the walk goes round, not
- * by the wall alongside, and keeping the way it ran on led a chased walker off the way out of an
- * alley into a corner, where it swung at the player's feet (G-317, flee-wall.test.ts).
+ * The turn off `away` to run on, the way of an escape off the safety map (ADR-0113: another floor,
+ * far from the threat) and of the emergency switch: straight away when the way is open, else the
+ * open way closest to it (a wall at its back), with the hysteresis above. `course` is the way its
+ * velocity points while it runs, null while it only walked: such a heading is not kept (kept for
+ * its first step, it turned 1.5 rad on the next). Null when every way is blocked. Running the way
+ * it faces (fleeing, not making way), the way it runs on is also one whose walk round a corner its
+ * course follows (G-343): read only from the turn, it was lost on the first step round, and the
+ * walker turned back.
+ *
+ * The rules of the scenes the map took over went with the switch (ADR-0113, 2.12; each one's tests
+ * pass without it): the tie of the slants broken by the safety map (G-980, `safestTurn`), the way
+ * whose walk the runner is on (G-1069, `walkedWay`) and the way not kept past a way closer to
+ * straight away whose walk bends back (G-317, `bendsBack`).
  */
-const bendsBack = (ctx: SimContext, from: Vec3, away: number, turn: number): boolean => {
-  const off = walkHeading(ctx, from, away + turn) - away;
-  const bend = Math.atan2(Math.sin(off), Math.cos(off));
-  if (Math.abs(bend - turn) <= FLEE_HELD_TURN) return false;
-  if (turn === 0) return Math.abs(bend) > Math.PI / 2;
-  return Math.sign(bend) !== Math.sign(turn) || Math.abs(bend) < Math.abs(turn);
-};
-
-/**
- * The way whose walk the runner is on (G-1069): its `course` follows the walk (`walkHeading`) of
- * `best` while it faces another way, or of a way closer to straight away, shut at its probe, that
- * its course turned to off `best`'s by more than a step turns it. Only where the course is open
- * for the body and not back towards the danger. The way is held by the walk that moves the runner,
- * not by the straight probe that only gates the switch (hysteresis as `heldCourse`'s, on Reynolds'
- * path following). Along a row of posts with gaps on Narutowicza the probe straight away opened
- * through a gap and shut at the next post, and the heading the runner faced read as the slant
- * while it ran the walk round the posts alongside: it swung between that walk and the slant, 4
- * jumps of 0.42 to 0.68 rad (flee-wall.test.ts, seed 17, the player 1 m off).
- */
-const walkedWay = (ctx: SimContext, from: Vec3, away: number, best: number, facing: number | undefined, course: number, radius: number): number | undefined => {
-  if (turnBetween(course, away) > Math.PI / 2 || !bodyWalk(ctx, from, course, FLEE_PROBE, radius)) return undefined;
-  const on = (t: number): boolean => turnBetween(walkHeading(ctx, from, away + t), course) <= FLEE_HELD_TURN;
-  // Turned towards it, so not on best's way: also spares a way round for every runner along a wall.
-  const towards = (t: number): boolean => turnBetween(course, away + t) < turnBetween(away + best, away + t) - FLEE_HELD_STEP;
-  const shut = FLEE_TURNS.find((t) => Math.abs(t) < Math.abs(best) && towards(t) && on(t));
-  if (shut !== undefined) return shut;
-  return facing !== best && on(best) ? best : undefined;
-};
-
-/**
- * The turn off `away` to run on: straight away when the way is open, else the open way closest
- * to it (a wall at its back), with the hysteresis above. `course` is the way its velocity points
- * while it runs, null while it only walked: such a heading is not kept (kept for its first step,
- * it turned 1.5 rad on the next). Nor is any heading kept past a way closer to straight away that
- * `bendsBack`. Null when every way is blocked. Running the way it faces (fleeing, not making
- * way), the way it runs on is also one whose walk round a corner its course follows (G-343): read
- * only from the turn, it was lost on the first step round, and the walker turned back. The way
- * whose walk it runs on is kept before all that (`walkedWay`).
- */
-const fleeTurn = (ctx: SimContext, from: Vec3, away: number, yaw: number, course: number | null, radius: number, threat?: Vec3): number | null => {
+const fleeTurn = (ctx: SimContext, from: Vec3, away: number, yaw: number, course: number | null, radius: number): number | null => {
   const open = (turn: number, reach: number): boolean => bodyWalk(ctx, from, away + turn, reach, radius);
-  // The way it faces, held only while it runs (G-1069: the slants' tie keeps it too).
+  // The way it faces, held only while it runs.
   const facing = course === null ? undefined : FLEE_TURNS.find((t) => turnBetween(away + t, yaw) <= FLEE_HELD_TURN);
-  const best = safestTurn(ctx.world, from, away, FLEE_TURNS.filter((t) => open(t, FLEE_PROBE)), FLEE_PROBE, threat, facing);
+  const best = FLEE_TURNS.find((t) => open(t, FLEE_PROBE));
   if (best === undefined || course === null) return best ?? null;
   const faces = turnBetween(yaw, course) <= FLEE_HELD_TURN;
-  const walked = faces ? walkedWay(ctx, from, away, best, facing, course, radius) : undefined;
-  if (walked !== undefined) return walked;
   const walksOn = (t: number): boolean => faces && open(t, FLEE_PROBE) && turnBetween(walkHeading(ctx, from, away + t), course) <= FLEE_HELD_TURN;
   const held = facing ?? FLEE_TURNS.find(walksOn);
   if (held === undefined || held === best) return best;
   if (faces && open(held, FLEE_PROBE) && turnBetween(walkHeading(ctx, from, away + best), course) > FLEE_REVERSAL) return held;
   const far = FLEE_PROBE + FLEE_SWITCH_MARGIN;
   const keep = turnBetween(walkHeading(ctx, from, away + held), away) > Math.PI / 2 ? far : FLEE_PROBE;
-  if (open(best, far) || !open(held, keep)) return best;
-  return bendsBack(ctx, from, away, best) ? best : held;
+  return open(best, far) || !open(held, keep) ? best : held;
 };
 
 /**
@@ -213,36 +178,16 @@ const offHeading = (from: Vec3, to: Vec3, heading: number): number => {
  * the way round on its last step (`heading`, the way its velocity points) keeps it while the
  * straight walk is free again. Not its yaw: making way, it faces the player. The knee-high
  * line grazed a corner that the way round, in cells with room for a body, keeps clear of: the
- * line opened and closed every step, and the heading swung by 0.42 rad 25 times.
+ * line opened and closed every step, and the heading swung by 0.42 rad 25 times. The course
+ * held while only the body's width shut the straight walk (G-928 round 3, `heldCourse`, by the
+ * Bystrzyca's fence) went with the switch to the safety map (ADR-0113): its test passes without it.
  */
-const fleeStep = (ctx: SimContext, from: Vec3, ahead: Vec3, heading: number, running: boolean, radius: number): Vec3 => {
+const fleeStep = (ctx: SimContext, from: Vec3, ahead: Vec3, heading: number, running: boolean): Vec3 => {
   if (!straightWalk(ctx.world, from, ahead)) return steerPoint(ctx.world, from, ahead, true, fleeDetourStep);
   if (!running || offHeading(from, ahead, heading) <= FLEE_HELD_STEP) return ahead;
   const round = fleeDetourStep(ctx.world, from, ahead);
   if (round && offHeading(from, round, heading) <= FLEE_HELD_STEP) return round;
-  return heldCourse(ctx, from, ahead, heading, radius) ?? ahead;
-};
-
-/**
- * The course a runner off its straight way keeps while the straight walk is free only along its
- * axis (G-928 round 3, a Schmitt trigger: two thresholds, so it does not chatter at one). The way
- * round starts when the knee-high line to `ahead` is cut; the straight way takes over again only
- * once the body's width clears it too (both side lines). A runner closing on a fence at a shallow
- * angle (the Bystrzyca's, 0.24 rad) grazed its posts with the one line: cut, free, cut, and its
- * heading swung between the way round and the straight way 8 times in 5 s. Null when the body
- * clears the straight walk, or the course itself is not free.
- */
-const heldCourse = (ctx: SimContext, from: Vec3, ahead: Vec3, heading: number, radius: number): Vec3 | null => {
-  const away = Math.atan2(ahead.x - from.x, ahead.z - from.z);
-  const side = radius;
-  const [ux, uz] = [Math.sin(away), Math.cos(away)];
-  const clear = [side, -side].every((s) => {
-    const start = { x: from.x + uz * s, y: from.y, z: from.z - ux * s };
-    return straightWalk(ctx.world, start, { x: start.x + ux * FLEE_LOOKAHEAD, y: from.y, z: start.z + uz * FLEE_LOOKAHEAD });
-  });
-  if (clear) return null;
-  const on = { x: from.x + Math.sin(heading) * FLEE_PROBE, y: from.y, z: from.z + Math.cos(heading) * FLEE_PROBE };
-  return straightWalk(ctx.world, from, on) ? on : null;
+  return ahead;
 };
 
 const FEAR: Readonly<Record<CrowdState, number>> = { calm: 0, alarmed: 1, fleeing: 2, cowering: 3 };
@@ -443,7 +388,7 @@ class CivilianAgent {
     const course = running ? Math.atan2(self.velocity.x, self.velocity.z) : null;
     // ADR-0113 stage 1: down the safety map; off it (another floor, far off), the probes below.
     const planned = ctx.fleeDescent ? descentStep(ctx.world, self.position, from, course ?? away, this.descent, running, ctx.tick) : undefined;
-    const turn = planned === undefined ? fleeTurn(ctx, self.position, away, self.yaw, course, self.body?.radius ?? 0, from) : 0;
+    const turn = planned === undefined ? fleeTurn(ctx, self.position, away, self.yaw, course, self.body?.radius ?? 0) : 0;
     if (turn === null || planned === null) {
       // Cornered: it stands with its back to the wall and faces what it runs from.
       self.velocity = { x: 0, y: 0, z: 0 };
@@ -453,7 +398,7 @@ class CivilianAgent {
     const ux = Math.sin(away + turn);
     const uz = Math.cos(away + turn);
     const ahead = { x: self.position.x + ux * FLEE_LOOKAHEAD, y: self.position.y, z: self.position.z + uz * FLEE_LOOKAHEAD };
-    const p = planned ?? fleeStep(ctx, self.position, ahead, Math.atan2(self.velocity.x, self.velocity.z), running, self.body?.radius ?? 0);
+    const p = planned ?? fleeStep(ctx, self.position, ahead, Math.atan2(self.velocity.x, self.velocity.z), running);
     const sx = p.x - self.position.x;
     const sz = p.z - self.position.z;
     const s = Math.hypot(sx, sz);
