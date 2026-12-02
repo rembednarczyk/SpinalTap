@@ -12,6 +12,7 @@ import { cameraSeesPoint, dropBodyCalls, report, securityAt, sendSecurity } from
 import { BODY_NOISE } from "../death-system";
 import { scare } from "./civilian-ai-system";
 import { TRACK_GRACE, giveLead, inSightCone } from "./ganger-perception";
+import { weatherSightShare } from "./weather-sight";
 
 /** Seconds an NPC spends at the side of someone knocked out before it comes round (ADR-0065). */
 export const WAKE_TIME = 6;
@@ -31,11 +32,11 @@ const civilianBody = (b: Entity): boolean => !!b.civilian || b.faction === "civi
 const freeToLook = (ctx: SimContext, g: Entity): boolean =>
   !!g.ai && !g.ai.alerted && !g.ai.victim && !g.downed && !incapacitated(ctx, g) && (g.health?.current ?? 1) > 0;
 
-/** Does this AI see the body: its sight range, its cone (or right next to it, ADR-0069), a clear line. */
+/** Does this AI see the body: its sight range (shorter in fog and smog, ADR-0112), its cone (or right next to it, ADR-0069), a clear line. */
 const aiSeesBody = (ctx: SimContext, g: Entity, b: Entity): boolean => {
   if (!g.ai || (g.hackFx?.blind ?? 0) > 0) return false;
   const distance = Math.hypot(b.position.x - g.position.x, b.position.z - g.position.z);
-  if (distance > g.ai.aggroRange) return false;
+  if (distance > g.ai.aggroRange * weatherSightShare(ctx)) return false;
   if (!g.ai.alerted && !inSightCone(g, b.position.x, b.position.z, distance)) return false;
   return clearSight(ctx.world, eyeOf(g), lyingAt(b));
 };

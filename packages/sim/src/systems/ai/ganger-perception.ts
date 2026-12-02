@@ -6,6 +6,7 @@ import { LEVEL_GAP } from "../../world/nav";
 import { noteDetected } from "../../world/street";
 import { coveredFrom } from "../../world/disguise";
 import { disguisedSight } from "./disguise-sight";
+import { weatherSightShare } from "./weather-sight";
 import { detectionPaceOf } from "../../world/progression-ops";
 
 /*
@@ -216,7 +217,7 @@ export const lenientTo = (ctx: SimContext, g: Ganger): boolean => {
 const sightLine = (ctx: SimContext, g: Ganger, player: Entity | null, reputation: DomainState["reputation"]) => {
   const distance = player ? Math.hypot(player.position.x - g.position.x, player.position.z - g.position.z) : Infinity;
   const stance = factionStance(reputation, g.faction ?? "hebi");
-  const aggro = effectiveAggroRange(g.ai.aggroRange, stance);
+  const aggro = effectiveAggroRange(g.ai.aggroRange, stance) * weatherSightShare(ctx);
   const blind = (g.hackFx?.blind ?? 0) > 0;
   const inSight = !blind && !!player && distance <= aggro && clearSight(ctx.world, eyeOf(g), chestOf(player));
   return { distance, stance, aggro, inSight };
