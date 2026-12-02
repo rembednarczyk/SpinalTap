@@ -19,7 +19,7 @@ import { planDetour } from "./steering";
  * the runner ran into it, swung to the other slant and back (1.56 and 2.35 rad).
  *
  * Integer tenths of the field's half cells: 12 a half cell of the distance, 10 a half cell walked.
- * The same on every machine: a binary heap ordered by the value, then by the cell. A map is made
+ * The same on every machine: integers, and Dijkstra gives one map whatever its order. A map is made
  * only when a runner faces that tie, once per field (the threat's cell) and kept with it.
  */
 
@@ -72,59 +72,68 @@ export const safetyWithin = (field: Field, bound: number): { readonly map: Int32
 };
 const bounded = new WeakMap<Field, Map<number, { readonly map: Int32Array; readonly settled: number }>>();
 
-/** Brogue's relaxation over the cells of `field` no farther than `bound` from its source. */
+/** A copy of `a` twice as long. */
+const grown = (a: Int32Array): Int32Array => {
+  const out = new Int32Array(2 * a.length);
+  out.set(a);
+  return out;
+};
+
+/**
+ * Brogue's relaxation over the cells of `field` no farther than `bound` from its source: Dijkstra
+ * with a bucket queue (Dial's algorithm), as the fields' own growth (`nav-field.ts`). Every value is
+ * an integer between the lowest seed (`-SCALE` times the farthest distance) and 0, and a step adds
+ * at least 20, so the buckets are taken in order once each; a cell's value only falls, so it is
+ * settled once, at its last. The map and the count are those of any Dijkstra, whatever order a
+ * bucket's cells come in. A binary heap of the pairs, swapped as arrays, took half of the determinism
+ * floor's run once the escape down the map was the game's (0.95 of 1.8 s, 1.5 µs a cell settled).
+ */
 const relaxed = (field: Field, bound: number): { out: Int32Array; settled: number } => {
   const { raster, dist } = field;
   const cells = raster.cells;
   const out = new Int32Array(cells * cells).fill(FAR);
-  // A heap of (value, cell) pairs, smallest first.
-  const heap: number[] = [];
-  const less = (a: number, b: number) => (heap[2 * a]! < heap[2 * b]! || (heap[2 * a] === heap[2 * b] && heap[2 * a + 1]! < heap[2 * b + 1]!));
-  const swap = (a: number, b: number) => {
-    [heap[2 * a], heap[2 * b]] = [heap[2 * b]!, heap[2 * a]!];
-    [heap[2 * a + 1], heap[2 * b + 1]] = [heap[2 * b + 1]!, heap[2 * a + 1]!];
-  };
-  const push = (v: number, c: number) => {
-    heap.push(v, c);
-    for (let i = heap.length / 2 - 1; i > 0 && less(i, (i - 1) >> 1); i = (i - 1) >> 1) swap(i, (i - 1) >> 1);
-  };
-  const pop = (): [number, number] => {
-    const top: [number, number] = [heap[0]!, heap[1]!];
-    const n = heap.length / 2 - 1;
-    swap(0, n);
-    heap.length -= 2;
-    for (let i = 0; ; ) {
-      const [l, r] = [2 * i + 1, 2 * i + 2];
-      let m = i;
-      if (l < n && less(l, m)) m = l;
-      if (r < n && less(r, m)) m = r;
-      if (m === i) break;
-      swap(i, m);
-      i = m;
-    }
-    return top;
-  };
+  let low = 0;
+  let seeds = 0;
   for (let c = 0; c < dist.length; c++) {
     const d = dist[c]!;
     if (d > bound) continue;
     out[c] = -SCALE * d;
-    push(out[c]!, c);
+    low = Math.min(low, out[c]!);
+    seeds++;
   }
+  // Each bucket a list of entries (a cell, the next entry), newest first.
+  const head = new Int32Array(1 - low).fill(-1);
+  let cellOf: Int32Array = new Int32Array(Math.max(16, 2 * seeds));
+  let next: Int32Array = new Int32Array(cellOf.length);
+  let size = 0;
+  for (let c = 0; c < dist.length; c++) {
+    if (out[c]! >= FAR) continue;
+    cellOf[size] = c;
+    next[size] = head[out[c]! - low]!;
+    head[out[c]! - low] = size++;
+  }
+  // The steps into a cell as offsets of the index and as the value they add.
+  const offset = STEPS.map(([dx, dz]) => dz * cells + dx);
+  const adds = STEPS.map(([, , cost]) => WALK * cost);
   let settled = 0;
-  while (heap.length > 0) {
-    const [v, c] = pop();
-    if (v !== out[c]) continue;
-    settled++;
-    // The cells a step leads into `c` from: the runner there may step on to `c`.
-    const bits = inMask(raster, c);
-    for (let i = 0; i < STEPS.length; i++) {
-      if (!(bits & (1 << i))) continue;
-      const [dx, dz, cost] = STEPS[i]!;
-      const n = c + dz * cells + dx;
-      const nv = v + WALK * cost;
-      if (nv < out[n]! && dist[n]! <= bound) {
+  for (let b = 0; b < head.length; b++) {
+    const v = b + low;
+    for (let e = head[b]!; e >= 0; e = next[e]!) {
+      const c = cellOf[e]!;
+      if (v !== out[c]) continue;
+      settled++;
+      // The cells a step leads into `c` from: the runner there may step on to `c`.
+      const bits = inMask(raster, c);
+      for (let i = 0; i < offset.length; i++) {
+        if (!(bits & (1 << i))) continue;
+        const n = c + offset[i]!;
+        const nv = v + adds[i]!;
+        if (nv >= out[n]! || dist[n]! > bound) continue;
         out[n] = nv;
-        push(nv, n);
+        if (size === cellOf.length) [cellOf, next] = [grown(cellOf), grown(next)];
+        cellOf[size] = n;
+        next[size] = head[nv - low]!;
+        head[nv - low] = size++;
       }
     }
   }
