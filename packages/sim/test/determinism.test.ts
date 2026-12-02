@@ -69,7 +69,9 @@ describe("determinism on the test floor", () => {
     // and the baton's approach 36 steps (30), so the same fight is played.
     // v54 (ADR-0108 stage 1, the daily plan in force; no plan with variants on the floor) changes only
     // the version: with SAVE_SCHEMA_VERSION at 53 the run hashes to 21746311, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"f9fc92ae"`);
+    // The switch of 2.12 (ADR-0113, variant C): the floor's residents and bystander run from the shots
+    // down the safety map, not on the probes; with `fleeDescent` off the run hashes to f9fc92ae, the golden of before.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"acdbc903"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {

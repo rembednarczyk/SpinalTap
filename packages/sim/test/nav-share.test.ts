@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { SIM_HZ, Simulation, gangerEntity, giveLead, ground, stateHash } from "../src";
-import { FLEE_WINDOW, type Field, memoOf, nearBuilds, wideBuilds } from "../src/systems/ai/nav-field";
+import { FLEE_MAP_WINDOW, FLEE_WINDOW, type Field, memoOf, nearBuilds, wideBuilds } from "../src/systems/ai/nav-field";
 import type { Raster } from "../src/systems/ai/nav-raster";
 import { type Made, type NavShare, shapesKey, shareNav, through } from "../src/systems/ai/nav-share";
 import type { Collider } from "../src/world/solids";
@@ -32,11 +32,11 @@ const storeOf = () => ({ rasters: mapStore<Raster>(), fields: mapStore<Field>() 
 type Builds = ReturnType<typeof nearBuilds>;
 
 /**
- * A shot on the deptak: the residents run, round what stands in the way (in the runners' window,
- * G-928), and a ganger told of her behind the building south of her plans its way round it (in
- * the near window).
+ * A shot on the deptak: the residents run, round what stands in the way (down the safety map's
+ * window since ADR-0113, in the runners' window off it, G-928), and a ganger told of her behind the
+ * building south of her plans its way round it (in the near window).
  */
-const panic = (): { hashes: string[]; near: Builds; wide: Builds; flee: Builds } => {
+const panic = (): { hashes: string[]; near: Builds; wide: Builds; flee: Builds; map: Builds } => {
   const sim = Simulation.create({ seed: 8, crowd: "low" });
   teleportPlayer(sim, ground(300, -84), Math.PI / 2);
   run(sim, 2);
@@ -50,7 +50,8 @@ const panic = (): { hashes: string[]; near: Builds; wide: Builds; flee: Builds }
     run(sim, SIM_HZ);
     hashes.push(stateHash(sim.snapshot(null, "t", "")));
   }
-  return { hashes, near: nearBuilds(sim.world), wide: wideBuilds(sim.world), flee: { ...memoOf(sim.world, FLEE_WINDOW).built } };
+  const [flee, map] = [{ ...memoOf(sim.world, FLEE_WINDOW).built }, { ...memoOf(sim.world, FLEE_MAP_WINDOW).built }];
+  return { hashes, near: nearBuilds(sim.world), wide: wideBuilds(sim.world), flee, map };
 };
 
 let before: NavShare<Raster, Field> | null = null;
@@ -71,11 +72,12 @@ describe("the steering's store shared by a process's worlds (ADR-0083 step 3)", 
     expect(first).toEqual(alone);
     expect(second).toEqual(alone);
     expect(alone.near.fields).toBeGreaterThan(0);
-    expect(alone.flee.rasters).toBeGreaterThan(0);
+    // The runners' rasters: the safety map's window (ADR-0113's switch); the probes' only off the map.
+    expect(alone.map.rasters).toBeGreaterThan(0);
     // The second world made nothing anew: every raster and field it made came out of the store. Not
     // the runners' fields: each is grown in its own world only as far as its runners ask (G-928).
     expect(store.rasters.size()).toBeGreaterThan(0);
-    expect(store.rasters.counts.hits - rasterHits).toBe(alone.near.rasters + alone.wide.rasters + alone.flee.rasters);
+    expect(store.rasters.counts.hits - rasterHits).toBe(alone.near.rasters + alone.wide.rasters + alone.flee.rasters + alone.map.rasters);
     expect(store.fields.counts.hits - hitsBefore).toBe(alone.near.fields + alone.wide.fields);
   });
 

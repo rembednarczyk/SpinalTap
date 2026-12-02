@@ -67,12 +67,13 @@ export const follow = (plan: PathOnField, from: Vec3): number => {
   return best;
 };
 
-/**
- * The point `length` metres along the path's line of cell centres past the runner's nearest point
- * on it, brought up to the line through the runner square to the way away when it lies behind it,
- * and how far behind that line it lay.
- */
-export const carrotOf = (plan: PathOnField, from: Vec3, ahead: Ahead, length = CARROT): { aim: Vec3; behind: number } => {
+/** The runner's nearest point on its path: the segment from cell `seg` to the next, `t` of the way along it. */
+interface OnPath {
+  readonly seg: number;
+  readonly t: number;
+}
+
+const nearestOn = (plan: PathOnField, from: Vec3): OnPath => {
   const { raster } = plan.field;
   const at = (i: number) => cellCentre(raster, plan.path[i]!, from.y);
   let [seg, t, best] = [plan.at, 0, Infinity];
@@ -84,6 +85,21 @@ export const carrotOf = (plan: PathOnField, from: Vec3, ahead: Ahead, length = C
     const d = Math.hypot(a.x + ux * u - from.x, a.z + uz * u - from.z);
     if (d < best) [seg, t, best] = [i, u, d];
   }
+  return { seg, t };
+};
+
+/**
+ * The point `length` metres along the path's line of cell centres past the runner's nearest point
+ * on it, brought up to the line through the runner square to the way away when it lies behind it,
+ * and how far behind that line it lay.
+ */
+export const carrotOf = (plan: PathOnField, from: Vec3, ahead: Ahead, length = CARROT): { aim: Vec3; behind: number } =>
+  pointAlong(plan, from, ahead, length, nearestOn(plan, from));
+
+/** `carrotOf` from the runner's nearest point on the path, `on`. */
+const pointAlong = (plan: PathOnField, from: Vec3, ahead: Ahead, length: number, { seg, t }: OnPath): { aim: Vec3; behind: number } => {
+  const { raster } = plan.field;
+  const at = (i: number) => cellCentre(raster, plan.path[i]!, from.y);
   let [left, p] = [length, at(seg)];
   for (let i = seg; i < plan.path.length - 1; i++) {
     const [a, b] = [at(i), at(i + 1)];
@@ -146,9 +162,11 @@ const pastBody = (a: { x: number; z: number }, b: { x: number; z: number }, s: S
  */
 export const clearAim = (world: World<Entity>, plan: PathOnField, from: Vec3, ahead: Ahead, people: readonly Standing[], full: Vec3): Vec3 | null => {
   const clear = (p: Vec3) => straightWalk(world, from, p) && walkable(plan.field.raster, from, p) && people.every((b) => pastBody(from, p, b));
+  // The nearest point once: it is the same for every look-ahead (each `carrotOf` looked for it again).
+  const on = nearestOn(plan, from);
   let aim: Vec3 | null = null;
   for (let l = ARRIVE; l <= CARROT + 1e-9; l += SHORTER) {
-    const p = l >= CARROT ? full : carrotOf(plan, from, ahead, l).aim;
+    const p = l >= CARROT ? full : pointAlong(plan, from, ahead, l, on).aim;
     if (!clear(p)) break;
     aim = p;
   }

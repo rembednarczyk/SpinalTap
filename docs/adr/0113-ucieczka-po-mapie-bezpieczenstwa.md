@@ -1,6 +1,6 @@
 # ADR-0113: Ucieczka przechodniów po mapie bezpieczeństwa zamiast stosu sond
 
-Status: Proponowany (1.12, przegląd kierunku gry przyjęty przez użytkownika: „zgadzam się z kierunkiem”, `docs/plany/przeglad-planu-1-12.md`, punkt D). Do przyjęcia po pomiarze etapu 1. Dotyczy ADR-0041 (tłum), ADR-0070 (reakcje mieszkańców), G-980 (mapa bezpieczeństwa).
+Status: Przyjęty (2.12, decyzja użytkownika: „Tak, zmień test”; wariant C domyślnie w grze, sekcja „Przełączenie (2.12)”). Wcześniej proponowany 1.12 (przegląd kierunku gry przyjęty przez użytkownika: „zgadzam się z kierunkiem”, `docs/plany/przeglad-planu-1-12.md`, punkt D). Dotyczy ADR-0041 (tłum), ADR-0070 (reakcje mieszkańców), G-980 (mapa bezpieczeństwa).
 
 ## Kontekst
 
@@ -292,3 +292,58 @@ Propozycja:
 1. Użytkownik albo orkiestrator zatwierdza zmianę asercji k6, k7 i k0 w `flee-far-way` na zachowanie C: biegacz przebiega co najmniej 4 m wzdłuż ściany, nie robi kroku ku zagrożeniu i stoi na końcu drogi. Asercja k5 („far”) zostaje.
 2. k5 zostaje wyjątkiem kosztu jako zapas na sondach, tak jak przy wyłączonej fladze. Inna możliwość to osobna reguła dla biegacza w części okna, do której zagrożenie nie dochodzi.
 3. Po zatwierdzeniu: przełączenie domyślne w osobnym PR, usunięcie reguł sond tylko tam, gdzie ich testy przechodzą bez nich, i flaga jako wyłącznik awaryjny przenoszony przez `Simulation.fromSnapshot`.
+
+## Przełączenie (2.12)
+
+Decyzja użytkownika (2.12): „Tak, zmień test”. Wariant C jest domyślnym wyborem drogi ucieczki w grze.
+
+**Flaga.** `FLEE_DESCENT = true` (`packages/sim/src/simulation.ts`). Flaga `fleeDescent` zostaje jako wyłącznik awaryjny: `false` przywraca sondy `fleeTurn` wszędzie. Nie jest zapisywana, a `Simulation.fromSnapshot` bierze ją z `FLEE_DESCENT` jak nowa gra albo z jawnego szóstego parametru. Wcześniej wczytana gra miała zawsze `false`. Poza mapą (inne piętro, dalej niż 20 m od zagrożenia) biegacz nadal biegnie na sondach (decyzja 5).
+
+**Testy po nowemu.**
+- `flee-far-way`, hala W-3. k5 bez zmian: co najmniej 10 m i postój najwyżej 2 s. k6, k7 i k0 według decyzji użytkownika:
+  - biegacz przebiega co najmniej 4 m wzdłuż ściany (jest 6,5, 6,5 i 4,5 m);
+  - nie robi żadnego kroku ku zagrożeniu;
+  - ma mniej niż 5 skoków (jest 1, 1 i 0);
+  - stoi tylko na końcu drogi: z miejsca każdego postoju dłuższego niż 0,5 s osiągalny zysk drogi od zagrożenia po jego stronie (półpłaszczyzna jak w `flee-descent.ts`) wynosi najwyżej 0,5 m. Jest 0,5, 0,5 i 0,25 m, a z punktu startu 7, 7 i 4,25 m.
+
+  Na sondach test pada: 204 i 246 skoków, 159 i 146 kroków ku zagrożeniu.
+- G-883 z biegaczem ulicy wrogiej graczowi (`flee-descent.test.ts`). Doker z placu W-3, zapisywany po kluczu, zapisany po 0,5 s ucieczki. Dwa wczytania tego samego zapisu biegną 3 s tak samo, krok po kroku i co do skrótu stanu. Ścieżkę planują od zera.
+- `nav-share`: rastry biegaczy to teraz okno mapy (`FLEE_MAP_WINDOW`), a okno sond (`FLEE_WINDOW`) tylko poza mapą. Test liczy oba okna.
+
+**Złoty hash podłogi** (`determinism.test.ts`): `f9fc92ae` → `acdbc903`, jak w pomiarze etapu 2. Zmieniła go reguła ucieczki wariantu C: mieszkańcy i gap na podłodze uciekają przed strzałami po mapie. Usunięcie reguł sond (niżej) go nie zmienia.
+
+**Czas.** Przełączenie bez zmian w kodzie spowalniało bieg podłogi z 0,45–0,65 s do 1,65–1,8 s. Dwa testy determinizmu z trzema biegami przekraczały 5 s. Według profilu 0,95 s z 1,8 s zajmowała relaksacja mapy na stercie par zamienianych destrukturyzacją tablic (79 map, 636 tys. komórek przy ostrzale w ruchu). Poprawki bez zmiany zachowania:
+- relaksacja kolejką kubełkową (algorytm Diala, jak wzrost pól w `nav-field.ts`);
+- najbliższy punkt ścieżki w `clearAim` raz na krok.
+
+Każdą mapę porównano w trakcie z dawną implementacją, z 0 różnic. Tabela pomiaru jest co do liczby jak wyżej. Bieg podłogi z flagą trwa teraz 0,82–0,97 s, średnio 857 jednostek na krok, czyli w budżecie korytarza W-3. Reszta czasu przypada na pracę mapy: relaksację (ok. 60 ms na bieg), rastry okna mapy (ok. 75 ms), podążanie za ścieżką (ok. 50 ms) i pola (ok. 40 ms).
+
+Testy ucieczki wobec main (lokalnie, 3 przebiegi naprzemiennie, load 2,5, mediana):
+- testy podłogi w `determinism.test.ts` są wolniejsze o 36–75%;
+- „three fresh runs” trwa 2,77 s zamiast 1,73 s (+1,04 s), „same seed” 2,57 s zamiast 1,68 s, „hard” 2,49 s zamiast 1,77 s;
+- pozostałe testy `flee-*`, `crowd*` i `save-load-crowd-panic` zmieniły się o +1–32%, w każdym poniżej 0,5 s;
+- cała grupa: 97,8 s zamiast 92,5 s.
+
+Bramka czasu CI (ADR-0083: +30% i ponad 1 s) może zatrzymać 1–3 testy podłogi. Wyjątek albo dalsze przyspieszenie mapy wymaga decyzji orkiestratora.
+
+**Usunięte reguły sond.** Każdą sprawdzono osobno: testy ucieczki i pomiar sceny W-3 hall k5, jedynej zmierzonej sceny na sondach poza mapą.
+- `safestTurn` (G-980): remis skosów rozstrzygany mapą całego okna bliskiego. Razem z nią zniknęły `safetyOf`, `safetyFor`, `safetyFrom` i `inPocket`.
+- `walkedWay` (G-1069): droga obejścia, po której biegnie biegacz.
+- `bendsBack` (G-317): kurs nietrzymany za drogą bliższą prostej, gdy jej obejście zawraca.
+- `heldCourse` (G-928 runda 3): kurs trzymany, gdy prostą drogę zamyka tylko szerokość ciała.
+
+Zostają:
+- `FLEE_REVERSAL` (G-343). Bez niej k5 ma 25 skoków, 85 kroków ku zagrożeniu i 5,9 m zamiast 11,3, a `flee-far-way` pada.
+- Rdzeń zapasu poza mapą: pięć sond z `bodyWalk` (G-338), histereza drogi (G-317, G-1070) i `fleeStep` (G-326).
+
+**Wynik po usunięciu** (te same 59 scen):
+- z flagą (gra): co do liczby jak w etapie 2 poza k5, która ma 11,1 m zamiast 11,3 m i 2944 jednostek zamiast 2924 (skoki i kroki ku bez zmian, 5 / 62);
+- z wyłącznikiem awaryjnym: 788 skoków i 963 kroki ku zagrożeniu (przed usunięciem 714 / 828). Wracają skoki tam, gdzie pracowały usunięte reguły:
+  - zaułek ziarna 11 przy pościgu: 21 → 107 i 6 → 23 skoki, 0 → 74 i 0 → 133 kroki ku;
+  - płot z drzewem: 1 → 5;
+  - fasada: 1 → 4;
+  - korytarz W-3: 1 → 6.
+
+  Wyłącznik nadal działa, ale nie jest już stanem sprzed etapu 1. Pełne cofnięcie to rewert tego commita.
+
+**Znany wyjątek kosztu: W-3 hall (2519; 396) k5.** 2944 jednostek na krok przy budżecie korytarza W-3 1150. Przy wyłączonej fladze było 2769, a przed usunięciem reguł 2924. Biegacz stoi w części hali, do której zagrożenie nie dochodzi po drodze. Pole zagrożenia go nie obejmuje, więc biegnie na sondach `fleeTurn` (decyzja 5) z ich kosztem. Nadwyżka nad sondami (175 jednostek) to pole rośnięte do końca, żeby to stwierdzić. Dług do spłaty osobną regułą dla biegacza w części okna, do której zagrożenie nie dochodzi. Na pozostałych 58 scenach koszt mieści się w budżecie.

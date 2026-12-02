@@ -65,9 +65,16 @@ export interface SimulationOptions {
    * world is built, so the enemies round the start already appear with its health.
    */
   readonly difficulty?: DifficultyProfile;
-  /** The escape down the safety map (ADR-0113 stage 1, `SimContext.fleeDescent`); off without. */
+  /** The escape down the safety map (ADR-0113, `SimContext.fleeDescent`); `FLEE_DESCENT` without. */
   readonly fleeDescent?: boolean;
 }
+
+/**
+ * The escape down the safety map (ADR-0113) in a new game and a loaded one alike: on since the
+ * switch of 2.12 (the user's decision), `false` the emergency switch back to the probes. It is not
+ * saved, so a load takes it from here, as a new game does, unless told otherwise.
+ */
+export const FLEE_DESCENT = true;
 
 /**
  * The headless game simulation: an ECS world, the domain state and a fixed system order.
@@ -86,8 +93,8 @@ export class Simulation {
   private tickCount = 0;
   private crowdCap = 0;
   private trafficDensity: TrafficDensity = "off";
-  /** The escape down the safety map (ADR-0113 stage 1): off by default, takes effect from the next step. Never saved. */
-  fleeDescent = false;
+  /** The escape down the safety map (ADR-0113): `FLEE_DESCENT` by default, takes effect from the next step. Never saved. */
+  fleeDescent = FLEE_DESCENT;
 
   /**
    * Builds the world around `focus`: the player first in id order, then every chunk's content
@@ -126,13 +133,25 @@ export class Simulation {
     const sim = new Simulation(options.seed, domain, options.bus ?? new EventBus<DomainEvents>(), undefined, options.chunks);
     sim.setCrowd(options.crowd ?? "off");
     sim.setTraffic(options.traffic ?? options.crowd ?? "off");
-    sim.fleeDescent = options.fleeDescent ?? false;
+    sim.fleeDescent = options.fleeDescent ?? FLEE_DESCENT;
     return sim;
   }
 
-  /** A saved game; `chunks` replaces the city as `SimulationOptions.chunks` does (a test floor), the city by default. */
-  static fromSnapshot(snapshot: SaveSnapshot, bus?: EventBus<DomainEvents>, crowd: CrowdDensity = "off", traffic: TrafficDensity = crowd, chunks?: readonly ChunkDef[]): Simulation {
+  /**
+   * A saved game; `chunks` replaces the city as `SimulationOptions.chunks` does (a test floor), the
+   * city by default. The escape down the safety map is not saved: `fleeDescent` as a new game has it
+   * (`FLEE_DESCENT`), or the one the game saved from had.
+   */
+  static fromSnapshot(
+    snapshot: SaveSnapshot,
+    bus?: EventBus<DomainEvents>,
+    crowd: CrowdDensity = "off",
+    traffic: TrafficDensity = crowd,
+    chunks?: readonly ChunkDef[],
+    fleeDescent: boolean = FLEE_DESCENT,
+  ): Simulation {
     const sim = new Simulation(snapshot.seed, snapshot.domain, bus ?? new EventBus<DomainEvents>(), snapshot, chunks);
+    sim.fleeDescent = fleeDescent;
     sim.setCrowd(crowd);
     sim.setTraffic(traffic);
     sim.rng.setState(snapshot.rngState);
