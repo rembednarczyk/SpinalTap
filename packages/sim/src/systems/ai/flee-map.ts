@@ -1,7 +1,7 @@
 import type { Vec3 } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "../../world/components";
-import { FAR, NEAR_WINDOW, downhill, inMask } from "./nav-field";
+import { FAR, NEAR_WINDOW, downhill, growThrough, inMask } from "./nav-field";
 import { type Field, STEPS, cellIndex } from "./nav-raster";
 import { planDetour } from "./steering";
 
@@ -45,6 +45,35 @@ const ALONG = 0.25;
 export const safetyOf = (field: Field): Int32Array => {
   const known = maps.get(field);
   if (known) return known;
+  const { out, settled } = relaxed(field, FAR - 1);
+  maps.set(field, out);
+  settledOf.set(field, settled);
+  return out;
+};
+
+/**
+ * The map of `safetyOf` over the cells within `bound` (the field's half cells) of the threat by the
+ * walk only, the rest `FAR`: the map a runner near a threat on the move asks for, a new one for each
+ * cell the threat steps into. The whole window's, 80 m a side, cost 2,900 to 4,700 units a step in
+ * a chase up an alley (ADR-0113, stage 1's measurement). Within the bound the map is the relaxed
+ * one of a world that ends there, so the far parts of the window do not pull at it either (the
+ * point of Brogue CE's saturated distance, here a cut-off). Kept per field and bound.
+ */
+export const safetyWithin = (field: Field, bound: number): { readonly map: Int32Array; readonly settled: number } => {
+  let byBound = bounded.get(field);
+  if (!byBound) bounded.set(field, (byBound = new Map()));
+  const known = byBound.get(bound);
+  if (known) return known;
+  growThrough(field, bound);
+  const made = relaxed(field, bound);
+  const kept = { map: made.out, settled: made.settled };
+  byBound.set(bound, kept);
+  return kept;
+};
+const bounded = new WeakMap<Field, Map<number, { readonly map: Int32Array; readonly settled: number }>>();
+
+/** Brogue's relaxation over the cells of `field` no farther than `bound` from its source. */
+const relaxed = (field: Field, bound: number): { out: Int32Array; settled: number } => {
   const { raster, dist } = field;
   const cells = raster.cells;
   const out = new Int32Array(cells * cells).fill(FAR);
@@ -77,7 +106,7 @@ export const safetyOf = (field: Field): Int32Array => {
   };
   for (let c = 0; c < dist.length; c++) {
     const d = dist[c]!;
-    if (d >= FAR) continue;
+    if (d > bound) continue;
     out[c] = -SCALE * d;
     push(out[c]!, c);
   }
@@ -93,15 +122,13 @@ export const safetyOf = (field: Field): Int32Array => {
       const [dx, dz, cost] = STEPS[i]!;
       const n = c + dz * cells + dx;
       const nv = v + WALK * cost;
-      if (nv < out[n]!) {
+      if (nv < out[n]! && dist[n]! <= bound) {
         out[n] = nv;
         push(nv, n);
       }
     }
   }
-  maps.set(field, out);
-  settledOf.set(field, settled);
-  return out;
+  return { out, settled };
 };
 
 /**
@@ -109,11 +136,11 @@ export const safetyOf = (field: Field): Int32Array => {
  * measurement, beside `steeringWork`): a map once a field a world asks it of, whoever made it (the
  * tests' shared store hands fields between worlds), and the cells walked (`chargeSafety`).
  */
-const paid = new WeakMap<World<Entity>, { readonly fields: WeakSet<Field>; units: number }>();
+const paid = new WeakMap<World<Entity>, { readonly fields: WeakSet<Field>; readonly bounds: WeakMap<Field, Set<number>>; units: number }>();
 const paidBy = (world: World<Entity>) => {
   let p = paid.get(world);
   if (!p) {
-    p = { fields: new WeakSet(), units: 0 };
+    p = { fields: new WeakSet(), bounds: new WeakMap(), units: 0 };
     paid.set(world, p);
   }
   return p;
@@ -132,6 +159,19 @@ export const safetyFor = (world: World<Entity>, field: Field): Int32Array => {
   return map;
 };
 export const safetyWork = (world: World<Entity>): number => paid.get(world)?.units ?? 0;
+
+/** `safetyWithin` for a world's escape, its work counted once a field and bound. */
+export const safetyNear = (world: World<Entity>, field: Field, bound: number): Int32Array => {
+  const { map, settled } = safetyWithin(field, bound);
+  const p = paidBy(world);
+  const once = p.bounds.get(field) ?? new Set<number>();
+  if (!once.has(bound)) {
+    once.add(bound);
+    p.bounds.set(field, once);
+    p.units += settled;
+  }
+  return map;
+};
 
 /**
  * How many cells the walk down the map from a probe's end has to go on for to lead out of a pocket:

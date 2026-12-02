@@ -334,7 +334,7 @@ class CivilianAgent {
   /** Presentation memory only: one "flee" cue per escape, never read back into the state. */
   fleeing = false;
   /** The path of an escape down the safety map (ADR-0113 stage 1, `SimContext.fleeDescent`); not saved. */
-  descent: DescentMemo = { plan: null };
+  descent: DescentMemo = { plan: null, tick: -1 };
 
   private crowd = (): CrowdState => this.self?.civilian.crowd?.state ?? "calm";
   IsCowering = (): boolean => this.crowd() === "cowering";
@@ -442,7 +442,7 @@ class CivilianAgent {
     const running = Math.hypot(self.velocity.x, self.velocity.z) > 0.9 * speed;
     const course = running ? Math.atan2(self.velocity.x, self.velocity.z) : null;
     // ADR-0113 stage 1: down the safety map; off it (another floor, far off), the probes below.
-    const planned = ctx.fleeDescent ? descentStep(ctx.world, self.position, from, course ?? away, this.descent) : undefined;
+    const planned = ctx.fleeDescent ? descentStep(ctx.world, self.position, from, course ?? away, this.descent, running, ctx.tick) : undefined;
     const turn = planned === undefined ? fleeTurn(ctx, self.position, away, self.yaw, course, self.body?.radius ?? 0, from) : 0;
     if (turn === null || planned === null) {
       // Cornered: it stands with its back to the wall and faces what it runs from.

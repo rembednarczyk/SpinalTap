@@ -9,7 +9,7 @@ import { type RouteWalk, input, passerbyOnDeptak, run, setWalkerDown, teleportPl
 import { type Scene, WALL_SCENES } from "./flee-scenes";
 
 /**
- * ADR-0113 stage 1's measurement: every scene of the escapes run twice, with `fleeDescent` off
+ * ADR-0113's measurement (stages 1 and 2): every scene of the escapes run twice, with `fleeDescent` off
  * (the probes of `fleeTurn`) and on (down the safety map), and per scene
  * - moved: steps a runner moved while it fled;
  * - jumps: turns of a runner's heading by more than 0.4 rad from one step to the next, while it moves;
@@ -136,7 +136,7 @@ const measure = (group: string, scene: string, run: (on: boolean) => Metrics) =>
   });
 };
 
-describe("ADR-0113 stage 1: escapes with the descent off and on", () => {
+describe("ADR-0113: escapes with the descent off and on", () => {
   for (const s of WALL_SCENES) measure(s.group, s.name, (on) => wallScene(s, on));
 
   /** One civilian alone, set running from a danger 5 m behind it (`flee-far-way.test.ts`). */
