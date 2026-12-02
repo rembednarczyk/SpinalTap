@@ -40,6 +40,7 @@ import { alertedNear, disturb, hackFxOf, isEngaged, noteDetected, noteHacked, no
 import { scanning, worldTimeScale } from "./ability-system";
 import { SEARCH_SECONDS, TRACK_GRACE, effectiveAggroRange, enemySees, giveLead } from "./ai/ganger-perception";
 import { cameraSees } from "./crime-system";
+import { weatherSightShare } from "./ai/weather-sight";
 
 /** Seconds a `short_circuit` knocks a device out. */
 export const DEVICE_SHORT_SECONDS = 15;
@@ -189,7 +190,7 @@ const watchers = (ctx: SimContext, player: Entity, except: Entity | null): Entit
     const stance = factionStance(reputation, g.faction ?? "hebi");
     if (stance === "friendly" && !(heat.level > 0 && heat.faction === g.faction)) continue;
     const distance = Math.hypot(player.position.x - g.position.x, player.position.z - g.position.z);
-    const sight = effectiveAggroRange(g.ai.aggroRange, stance);
+    const sight = effectiveAggroRange(g.ai.aggroRange, stance) * weatherSightShare(ctx);
     if (distance > sight || !clearSight(ctx.world, eyeOf(g), chest)) continue;
     if (!enemySees(g, player, distance, true, sight)) continue;
     out.push(g);

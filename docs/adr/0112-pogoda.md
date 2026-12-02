@@ -32,3 +32,5 @@ Decyzja użytkownika z pytania: „Klimat Lublina”. Pogoda zmienia się co kil
 - Złoty hash podłogi testowej bez zmian, dopóki sim nie czyta pogody.
 - Zapis bez zmian: pogoda wynika z ziarna i zegara.
 - Kilka migawek na pogodę kosztuje czas e2e; liczymy je w jednym specu.
+
+**Mgła skraca wzrok (2.12).** `packages/sim/src/systems/ai/weather-sight.ts`: zasięg wzroku (zasięg frakcji z `sightLine`, w skanerach i u świadków przestępstw) razy `sightShareIn(fog, smog)` = 1 − 0,5 · mgła − 0,3 · smog, nie mniej niż 0,4; bliski zasięg (`near`) bez zmian. Pogoda czytana raz na krok z `weatherAt(seed, clock)`. Wzorzec: modyfikator widoczności w percepcji AI jak w grach skradankowych (Thief, Splinter Cell): jeden mnożnik zasięgu wykrycia. Złoty hash podłogi `acdbc903` → `ad166038`: podłoga (ziarno 1234) startuje o 21:00 w smogu 0,36 (wzrok 89%).
