@@ -233,8 +233,9 @@ export interface SimContext {
   /** How much traffic drives round the player (ADR-0050): follows the crowd's density unless set. */
   readonly traffic: TrafficDensity;
   /**
-   * Passers-by choose the way of an escape down the safety map (ADR-0113 stage 1, `flee-descent.ts`)
-   * instead of `fleeTurn`'s probes. Off by default until the stage's measurement is decided; never saved.
+   * Passers-by choose the way of an escape down the safety map (ADR-0113, `flee-descent.ts`) instead
+   * of `fleeTurn`'s probes, which stay the way off the map. On by default since the switch of 2.12
+   * (`FLEE_DESCENT`); off is the emergency switch back to the probes everywhere. Never saved.
    */
   readonly fleeDescent?: boolean;
   readonly dt: number;

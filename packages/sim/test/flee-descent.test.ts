@@ -6,10 +6,11 @@ import { bareChunk } from "./fixtures/bare-chunk";
 import { passerbyOnDeptak, setWalkerDown, teleportPlayer, watchStandOff } from "./helpers";
 
 /**
- * The escape down the safety map (ADR-0113): off by default, and with it on a passer-by of a
- * hostile street runs down the map of the player's cell past the flee radius and stands in the
- * dead zone, as with the probes. Stage 2: variant C's way along the wall, and the cost of a threat
- * on the move. The stages' measurement of every scene is `audit/flee-descent.audit.ts`.
+ * The escape down the safety map (ADR-0113): the game's since the switch of 2.12, off only as an
+ * emergency switch; either way a passer-by of a hostile street runs down the map of the player's
+ * cell past the flee radius and stands in the dead zone, as with the probes. Stage 2: variant C's
+ * way along the wall, and the cost of a threat on the move. The stages' measurement of every scene
+ * is `audit/flee-descent.audit.ts`.
  */
 const DEPTAK = bareChunk(300, -84);
 
@@ -31,9 +32,10 @@ const work = (sim: Simulation): number => steeringWork(sim.world) + safetyWork(s
 const UNITS_A_STEP = 1_150;
 
 describe("the escape down the safety map (ADR-0113)", () => {
-  it("is off by default", () => {
-    expect(Simulation.create({ seed: 3, chunks: DEPTAK }).fleeDescent).toBe(false);
-    expect(Simulation.create({ seed: 3, chunks: DEPTAK, fleeDescent: true }).fleeDescent).toBe(true);
+  it("is on by default (the switch of 2.12), and can be turned off", () => {
+    expect(FLEE_DESCENT).toBe(true);
+    expect(Simulation.create({ seed: 3, chunks: DEPTAK }).fleeDescent).toBe(true);
+    expect(Simulation.create({ seed: 3, chunks: DEPTAK, fleeDescent: false }).fleeDescent).toBe(false);
   });
 
   // Not saved: a load used to turn it off whatever the game saved from or a new game had.

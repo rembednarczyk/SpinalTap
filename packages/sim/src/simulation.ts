@@ -70,10 +70,11 @@ export interface SimulationOptions {
 }
 
 /**
- * The escape down the safety map (ADR-0113) in a new game and a loaded one alike: it is not saved,
- * so a load takes it from here, as a new game does, unless told otherwise.
+ * The escape down the safety map (ADR-0113) in a new game and a loaded one alike: on since the
+ * switch of 2.12 (the user's decision), `false` the emergency switch back to the probes. It is not
+ * saved, so a load takes it from here, as a new game does, unless told otherwise.
  */
-export const FLEE_DESCENT = false;
+export const FLEE_DESCENT = true;
 
 /**
  * The headless game simulation: an ECS world, the domain state and a fixed system order.
