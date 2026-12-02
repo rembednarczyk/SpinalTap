@@ -49,6 +49,16 @@ export const FLEE_WINDOW = windowOf("flee", 20, 8, 8, 16, true);
  */
 export const FLEE_FAR_WINDOW = windowOf("flee-far", NEAR_WINDOW.half, NEAR_WINDOW.snap, NEAR_WINDOW.rasters, NEAR_WINDOW.fields, true);
 /**
+ * The window of a runner's safety map round the threat (ADR-0113 stage 2, `flee-descent.ts`):
+ * 48 m a side, its fields grown only as far as the map reaches (`lazyField`). The threat lies
+ * within 4 m of its middle, so it holds everything within 20 m of it, and a runner farther off
+ * is off the map (`fleeTurn`). In the near window, 80 m a side, a threat on the move (a player
+ * chasing a runner up an alley) made a raster of some 95,000 units every 8 m it ran and a whole
+ * field every half metre: 2,900 to 4,700 units a step (stage 1's measurement), and 1,000 to 1,650
+ * with the fields grown only as far as the map reaches; in this window 600 to 940.
+ */
+export const FLEE_MAP_WINDOW = windowOf("flee-map", 24, 8, 4, 16, true);
+/**
  * A ganger cut off from its target in `NEAR_WINDOW` (a long fence or a wall of a yard, G-625)
  * looks again in this one, 192 m a side (`chaseDetour`): a raster costs some 37 ms and a field
  * some 15 (a near one's 20 and 3), so the ganger keeps the goal it planned for and plans anew
