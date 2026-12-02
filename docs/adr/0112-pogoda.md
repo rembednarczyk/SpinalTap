@@ -32,3 +32,7 @@ Decyzja użytkownika z pytania: „Klimat Lublina”. Pogoda zmienia się co kil
 - Złoty hash podłogi testowej bez zmian, dopóki sim nie czyta pogody.
 - Zapis bez zmian: pogoda wynika z ziarna i zegara.
 - Kilka migawek na pogodę kosztuje czas e2e; liczymy je w jednym specu.
+
+## Etap 3: kolejność (decyzja użytkownika 2.12)
+
+Pierwszy wpływ na rozgrywkę: mgła i smog skracają zasięg wzroku strażników i gangerów (wybór „Mgła skraca wzrok”). `sim` czyta kanały pogody z `weatherAt(seed, clock)` (`core`) przy liczeniu zasięgu wzroku (`ganger-perception.ts`, `sightOf`), z płynnym przejściem według gęstości mgły i smogu. Osobny PR z testem (ten sam strażnik widzi gracza z danej odległości przy pogodnie i nie widzi we mgle), z pomiarem wpływu na sceny skradania i z jawną zmianą złotego hasha, jeśli reguła go rusza. Kolejne do wyboru później: ulewa tłumi kroki (słuch), przechodnie chowają się w ulewie, śliska jezdnia.
