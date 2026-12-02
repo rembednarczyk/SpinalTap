@@ -1,4 +1,4 @@
-import { type ContractGiverId, type DomainState, type GameClock, QUEST_DEFINITIONS, type QuestTarget, type Vec3, contractGiver, stepTarget } from "@seki/core";
+import { type ContractGiverId, type DomainState, type GameClock, QUEST_DEFINITIONS, type QuestTarget, type Vec3, contractGiver, contractKind, stepTarget } from "@seki/core";
 import { type ActorDef, SCHEDULES, WORLD_CHUNKS, isPresent, planFor, scheduledPose } from "@seki/sim";
 import { contractEntryId, shownEntryId } from "./objective";
 
@@ -11,14 +11,21 @@ export interface QuestMark {
 /** Who each contract giver is in the world: the key of their character (Kaito is the bar's "fixer"). */
 const GIVER_ACTORS: Readonly<Record<ContractGiverId, string>> = { kaito: "fixer", hana: "hana", genzo: "genzo" };
 
+/** Whom a delivery's package goes to: Hana, at her stall (`contract.kind.delivery`). */
+const DELIVERY_RECIPIENT = "hana";
+
 /**
- * The character the shown entry's step sends the player to: a quest step's target, or the giver
- * of a cleared contract ("go back to … for your pay", G-1072). A running contract has none: its
- * targets, crate or terminal are marked on the map themselves.
+ * The character the shown entry's step sends the player to: a quest step's target, the giver
+ * of a cleared contract ("go back to … for your pay", G-1072), or Hana for a running delivery (the
+ * package goes to her stall, G-1075: the job has no target, crate or terminal for the map to mark).
+ * Another running contract has none: its targets, crate or terminal are marked on the map themselves.
  */
 const entryTarget = (domain: DomainState, id: string): QuestTarget | undefined => {
   const contract = domain.contracts.active;
-  if (contract && id === contractEntryId(contract)) return contract.status === "cleared" ? { actor: GIVER_ACTORS[contractGiver(contract).id] } : undefined;
+  if (contract && id === contractEntryId(contract)) {
+    if (contract.status === "cleared") return { actor: GIVER_ACTORS[contractGiver(contract).id] };
+    return contractKind(contract) === "delivery" ? { actor: DELIVERY_RECIPIENT } : undefined;
+  }
   const quest = QUEST_DEFINITIONS.find((q) => q.id === id);
   const progress = quest ? domain.quests[quest.id] : undefined;
   const step = quest && progress?.status === "active" ? quest.steps[progress.stepIndex] : undefined;

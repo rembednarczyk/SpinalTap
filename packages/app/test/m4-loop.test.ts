@@ -137,6 +137,8 @@ describe("M4 acceptance: market contracts → eddies → cyberware", () => {
     expect(ui.getState().objective).toMatch(/Carry Kaito's package to Hana: .* \(\d:\d\d left\)/);
     steps(session, 120);
     expect(ui.getState().objective).toMatch(/\(\d:\d\d left\)/);
+    // G-1075: the GPS leads to Hana with the package; the job has no target of its own to mark.
+    expect(ui.getState().mapRoute?.to).toBe("quest");
 
     talkToHana(session);
     expect(text(ui)).toContain("Od Kaito?");
