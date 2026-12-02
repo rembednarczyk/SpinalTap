@@ -33,4 +33,8 @@ Decyzja użytkownika z pytania: „Klimat Lublina”. Pogoda zmienia się co kil
 - Zapis bez zmian: pogoda wynika z ziarna i zegara.
 - Kilka migawek na pogodę kosztuje czas e2e; liczymy je w jednym specu.
 
+## Etap 3: kolejność (decyzja użytkownika 2.12)
+
+Pierwszy wpływ na rozgrywkę: mgła i smog skracają zasięg wzroku strażników i gangerów (wybór „Mgła skraca wzrok”). `sim` czyta kanały pogody z `weatherAt(seed, clock)` (`core`) przy liczeniu zasięgu wzroku (`ganger-perception.ts`, `sightOf`), z płynnym przejściem według gęstości mgły i smogu. Osobny PR z testem (ten sam strażnik widzi gracza z danej odległości przy pogodnie i nie widzi we mgle), z pomiarem wpływu na sceny skradania i z jawną zmianą złotego hasha, jeśli reguła go rusza. Kolejne do wyboru później: ulewa tłumi kroki (słuch), przechodnie chowają się w ulewie, śliska jezdnia.
+
 **Mgła skraca wzrok (2.12).** `packages/sim/src/systems/ai/weather-sight.ts`: zasięg wzroku (zasięg frakcji z `sightLine`, w skanerach i u świadków przestępstw) razy `sightShareIn(fog, smog)` = 1 − 0,5 · mgła − 0,3 · smog, nie mniej niż 0,4; bliski zasięg (`near`) bez zmian. Pogoda czytana raz na krok z `weatherAt(seed, clock)`. Wzorzec: modyfikator widoczności w percepcji AI jak w grach skradankowych (Thief, Splinter Cell): jeden mnożnik zasięgu wykrycia. Złoty hash podłogi `acdbc903` → `ad166038`: podłoga (ziarno 1234) startuje o 21:00 w smogu 0,36 (wzrok 89%).
