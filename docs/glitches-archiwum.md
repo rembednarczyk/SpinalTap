@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1075 GPS bez celu w trakcie dostawy do Hany
+- Ważność: S3 · Zasięg: każde zlecenie delivery
+- Opis: minimap: delivery nie ma znaczników target ani quest; gpsGoal null do oddania paczki (znalezisko naprawiacza G-1072)
+- Status: naprawione (2.12, 1279 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/app
+- 2.12 naprawa: entryTarget (app/quest-target.ts) daje dla trwającej dostawy postać Hany; minimapa i GPS biorą ją jak każdy znacznik quest (także z expectedSpot, gdy jej chunk śpi). Test m4-loop: trasa GPS „quest” po przyjęciu dostawy; bez poprawki pada (undefined).
+
 ### G-1073 Dalekie miejsce zlecenia bez znacznika celu i bez GPS do czasu wczytania chunka
 - Ważność: S3 · Zasięg: zlecenia poza wczytanymi chunkami; T1 ziarno 2 (pod kładką, 382 m)
 - Opis: minimap.ts bierze cele z encji świata; śpiący chunk nie ma encji, więc nie ma obszaru celu ani trasy GPS
