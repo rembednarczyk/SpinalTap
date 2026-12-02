@@ -2489,6 +2489,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (movement-system)
 
+### G-1079 Brak podciągnięcia w narożniku przy ścianie bocznej, gdy postać biegnie pod kątem do krawędzi
+- Ważność: S4 · Zasięg: narożnik krawędzi przy ścianie bocznej, kąt ok. 40° do krawędzi
+- Opis: Po G-1076 (#1284) punkt celu podciągnięcia wypada w ścianie bocznej i roomOnLedge od razu odrzuca, zamiast przesunąć cel wzdłuż krawędzi; po stronie postaci jest miejsce. Ustawienie się prosto do krawędzi wystarcza. Znalezisko weryfikatora #1284.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (movement-system)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
