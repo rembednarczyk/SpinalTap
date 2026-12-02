@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Entity, FLEE_DEAD_ZONE, FLEE_RADIUS, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, w3 } from "../src";
+import { type Entity, FLEE_DEAD_ZONE, FLEE_DESCENT, FLEE_RADIUS, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, w3 } from "../src";
 import { safetyWork } from "../src/systems/ai/flee-map";
 import { steeringWork } from "../src/systems/ai/steering";
 import { bareChunk } from "./fixtures/bare-chunk";
@@ -34,6 +34,14 @@ describe("the escape down the safety map (ADR-0113)", () => {
   it("is off by default", () => {
     expect(Simulation.create({ seed: 3, chunks: DEPTAK }).fleeDescent).toBe(false);
     expect(Simulation.create({ seed: 3, chunks: DEPTAK, fleeDescent: true }).fleeDescent).toBe(true);
+  });
+
+  // Not saved: a load used to turn it off whatever the game saved from or a new game had.
+  it("a loaded game has it as a new game has, or as it is given", () => {
+    const snap = Simulation.create({ seed: 3, chunks: DEPTAK, fleeDescent: true }).snapshot(null, "test", "");
+    expect(Simulation.fromSnapshot(snap, undefined, "off", "off", DEPTAK).fleeDescent).toBe(FLEE_DESCENT);
+    expect(Simulation.fromSnapshot(snap, undefined, "off", "off", DEPTAK, true).fleeDescent).toBe(true);
+    expect(Simulation.fromSnapshot(snap, undefined, "off", "off", DEPTAK, false).fleeDescent).toBe(false);
   });
 
   it.each([false, true])("runs a passer-by past the flee radius and stands it in the dead zone (descent %s)", (on) => {
