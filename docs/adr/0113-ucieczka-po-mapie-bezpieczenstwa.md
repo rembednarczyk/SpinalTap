@@ -176,3 +176,119 @@ Pełna tabela (wył. / A / B):
 ## Decyzja użytkownika po etapie 1 (1.12)
 
 Pytanie: co robi przechodzień osaczony przez gracza, gdy jedyne wyjście ze ślepego zaułka albo wnęki prowadzi obok gracza. Odpowiedź: „Biegnie wzdłuż ściany”. Wariant C: gdy w półpłaszczyźnie z dala od zagrożenia nie ma kroku po mapie, biegacz schodzi wzdłuż ściany po samej odległości od zagrożenia, a kuli się dopiero na końcu drogi; nie wybiega obok gracza (odrzucony wariant A, jak w Brogue). Etap 2 buduje wariant C za tą samą flagą i powtarza pomiar; przełączenie domyślne dopiero, gdy na wszystkich scenach skoki i kroki ku zagrożeniu nie są gorsze niż dziś, a koszt mieści się w budżecie korytarza W-3.
+
+## Pomiar etapu 2 (2.12)
+
+**Zbudowane** (za tą samą flagą `fleeDescent`, nadal domyślnie wyłączoną; przy wyłączonej wynik wszystkich scen jest co do liczby taki jak w etapie 1):
+- **Wariant C** (`flee-descent.ts`). Gdy zejście po mapie w półpłaszczyźnie (B) nie daje ścieżki, biegacz idzie po samej odległości od zagrożenia w tej samej półpłaszczyźnie, czyli wzdłuż ściany. Ścieżka raz poprowadzona po odległości (`along`) idzie tak dalej i nie wraca na mapę, bo mapa prowadziła z powrotem do kieszeni i biegacz biegał wzdłuż ściany tam i z powrotem. Biegacz stoi (kuli się) dopiero na końcu drogi. Nowa ścieżka krótsza niż 3 komórki (ok. 1 m) też jest końcem drogi: to przerzutnik Schmitta razem z progiem dojścia 0,3 m. Biegnący biegacz zaczyna nową ścieżkę najpierw w swoim kursie, a zawraca dopiero, gdy innej drogi nie ma.
+- **Podążanie za ścieżką: pure pursuit** (Coulter 1992, path following Reynoldsa; nowy plik `flee-pursuit.ts`). Biegacz celuje w punkt 2 m wzdłuż ścieżki za swoim najbliższym punktem na niej. Punkt za prostą biegacza prostopadłą do drogi od zagrożenia jest podciągany do tej prostej, więc biegacz nie robi kroku ku zagrożeniu. Punkt jest przybliżany wzdłuż ścieżki, dopóki droga do niego jest wolna na całej długości. Najdalsza wolna komórka z etapu 1 przeskakiwała przy słupku i narożniku: we wnęce z G-338 dawała 11–12 kroków ku graczowi, przy rogu 0,41 rad.
+- **Przedłużanie zamiast przeplanowania.** Na 5 komórek przed końcem ścieżka jest przedłużana od swojego końca, a pure pursuit ścina zakręt. Od biegacza ścieżka powstaje na nowo tylko wtedy, gdy zszedł ze ścieżki, gdy ścieżka zawraca za niego albo na końcu drogi. Zagrożenie w ruchu daje nową mapę w każdej komórce, ale ścieżka zostaje, dopóki leży na tym samym rastrze. Nowa mapa tylko ją przedłuża.
+- **Stojący ludzie** (`standingNear`) są omijani jak ściany, bez osobnego pola (jak `withBodies`). W ślepym zaułku ziarna 11 ścieżka wzdłuż ściany prowadziła przez fixera stojącego w (317; −99,8) i biegacz napierał na niego przez 50 kroków.
+
+**Koszt przy zagrożeniu w ruchu.** Zamiast ponownie używać mapy przy małej zmianie pola zagrożenia mapa stała się tania. Wzorce:
+- **Dijkstra z odcięciem** (mapa ograniczona zasięgiem, `safetyWithin` w `flee-map.ts`): relaksacja Brogue tylko po komórkach do odległości biegacza plus 12 m po drodze, z zasięgiem zaokrąglanym w górę co 4 m. To ten sam cel co nasycenie odległości w Brogue CE: dalekie rejony okna nie ciągną mapy.
+- **Pole rosnące leniwie** (`lazyField`, jak `FLEE_WINDOW`) tylko do tego zasięgu.
+- **Własne okno mapy** `FLEE_MAP_WINDOW`: 48 m boku, przyciąganie co 8 m, czyli wszystko do 20 m od zagrożenia. Biegacz dalej jest poza mapą i biegnie na sondach.
+- **Zachowanie planu przy zmianie pola** (opisane wyżej), jak korytarz ścieżki w Detour (M. Mononen): korytarz zostaje, a przy przesunięciu celu zmienia się tylko jego koniec.
+
+W oknie bliskim, 80 m boku, każdy raster kosztował ok. 95 000 jednostek co 8 m ruchu gracza, a każde pole i mapa po 25 600 jednostek na komórkę. Pomiar kolejnych kroków:
+- pełne okno: 2900–4662 jednostek na krok;
+- mapa z odcięciem w oknie bliskim: 1000–1650;
+- przyciąganie rastra co 16 m: 1000–1335;
+- okno 48 m: 600–936.
+
+**Pomiar.** Te same 59 scen co w etapie 1 (`flee-descent.audit.ts`). W komórce: skoki / kroki ku zagrożeniu / odległość końcowa (m) / jednostki pracy na krok. Wyniki zbiorczo:
+- skoki: 714 przy wyłączonej fladze, 8 w C;
+- kroki ku zagrożeniu: 828 przy wyłączonej fladze, 62 w C. Te 62 to scena W-3 hall k5, w której biegacz jest poza mapą (opis niżej);
+- mediana jednostek na krok: 958 przy wyłączonej fladze, 125 w C;
+- średni czas kroku: 1,97 ms przy wyłączonej fladze, 2,00 ms w C (raport; maszyna była obciążona).
+
+Na każdej scenie skoki i kroki ku zagrożeniu w C są nie gorsze niż przy wyłączonej fladze.
+
+| scena | wył. | C |
+|---|---|---|
+| flee-wall G-317: 3:1002004 gracz 2 m | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 209 |
+| flee-wall G-317: 3:1002004 gracz 1 m | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 208 |
+| flee-wall G-317: 17:1002004 gracz -2 m | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 118 |
+| flee-wall G-317: 3:1002003 gracz 2 m | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 100 |
+| flee-wall G-317: 3:1002009 start | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 120 |
+| flee-wall G-317: zaułek 11:1002001 gracz 2 m | 10 / 9 / 5,8 / 1000 | 0 / 0 / 7,0 / 105 |
+| flee-wall G-317 / ADR: zaułek 11:1002001 gracz 1 m | 65 / 0 / 5,6 / 1000 | 0 / 0 / 7,0 / 104 |
+| flee-wall G-328: zaułek 11:1002001 osaczony 8 s | 10 / 9 / 5,8 / 625 | 0 / 0 / 7,0 / 66 |
+| flee-wall G-317: zaułek 11 pościg 4/1,5 | 21 / 0 / 1,5 / 958 | 0 / 0 / 1,5 / 611 |
+| flee-wall G-317: zaułek 11 pościg 6/1 | 6 / 0 / 1,0 / 658 | 0 / 0 / 1,0 / 766 |
+| flee-wall G-326: 17:1002005 gracz 2 m | 2 / 0 / 7,0 / 505 | 0 / 0 / 7,0 / 124 |
+| flee-wall G-326: 17:1002005 gracz 1 m | 1 / 0 / 7,0 / 494 | 0 / 0 / 7,0 / 123 |
+| flee-wall G-326: 23:1002006 | 2 / 0 / 7,0 / 581 | 0 / 0 / 7,0 / 189 |
+| flee-wall G-326: 29:1002006 | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 126 |
+| flee-wall G-326: 43:1002008 droga obok gracza | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 181 |
+| flee-wall G-1069 / ADR: Narutowicza 17:1002005 gracz 1 m | 1 / 0 / 7,0 / 494 | 0 / 0 / 7,0 / 123 |
+| flee-wall G-1069 / ADR: Narutowicza 17:1002005 gracz 1,25 m | 2 / 0 / 7,0 / 492 | 0 / 0 / 7,0 / 123 |
+| flee-wall G-1069 / ADR: Narutowicza 17:1002005 gracz 1,5 m | 2 / 0 / 7,0 / 499 | 0 / 0 / 7,0 / 124 |
+| flee-wall G-338: 17:1002008 pościg 3,5/1,5 | 2 / 0 / 1,5 / 3868 | 1 / 0 / 1,5 / 625 |
+| flee-wall G-338: 17:1002008 pościg 4/2 | 2 / 0 / 2,0 / 3461 | 0 / 0 / 2,0 / 612 |
+| flee-wall G-338: 17:1002008 pościg 4,5/2,5 | 4 / 0 / 2,5 / 3959 | 0 / 0 / 2,5 / 613 |
+| flee-wall G-343: 43:1002008 gracz 3; 0 (8 s) | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 113 |
+| flee-wall G-343: 11:1002001 gracz 2; 0 (8 s) | 25 / 118 / 6,2 / 1302 | 0 / 0 / 5,4 / 73 |
+| flee-wall G-343: 7:1002001 gracz 2; 0 (8 s) | 58 / 63 / 7,0 / 932 | 0 / 0 / 3,7 / 66 |
+| flee-wall G-343: 3:1002002 gracz 0; -2 (8 s) | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 75 |
+| flee-wall G-343: 29:1002002 gracz 0; -2 (8 s) | 0 / 0 / 7,0 / 498 | 0 / 0 / 7,0 / 72 |
+| flee-wall G-343: 3:1002001 gracz 1; 0 (8 s) | 0 / 0 / 7,1 / 34 | 0 / 0 / 7,0 / 62 |
+| flee-facade G-980: fasada ziarno 3 | 1 / 0 / 7,0 / 1781 | 0 / 0 / 7,0 / 118 |
+| flee-facade G-980: fasada ziarno 17 | 1 / 0 / 7,0 / 2043 | 0 / 0 / 7,0 / 118 |
+| flee-facade G-980: fasada ziarno 29 | 1 / 0 / 7,0 / 1781 | 0 / 0 / 7,0 / 118 |
+| ADR wnęka: 17:1002008 pościg 3/1,5 | 2 / 9 / 1,9 / 3484 | 0 / 0 / 1,5 / 625 |
+| ADR wnęka: 17:1002008 pościg 3/2 | 2 / 9 / 2,3 / 3485 | 0 / 0 / 2,0 / 623 |
+| ADR wnęka: 17:1002008 pościg 3/2,5 | 2 / 9 / 2,7 / 3256 | 0 / 0 / 2,5 / 622 |
+| ADR wnęka: 17:1002008 pościg 3,5/3 | 3 / 10 / 3,0 / 3252 | 0 / 0 / 3,0 / 618 |
+| ADR wnęka: 17:1002008 pościg 4/3 | 3 / 10 / 3,0 / 3252 | 0 / 0 / 3,0 / 618 |
+| ADR wnęka: 17:1002008 pościg 4,5/3 | 3 / 10 / 3,0 / 3252 | 0 / 0 / 3,0 / 618 |
+| ADR wnęka: 17:1002008 pościg 5/3 | 3 / 10 / 3,0 / 3252 | 0 / 0 / 3,0 / 618 |
+| ADR fasada SW: 17:1002008 gracz 1,5 m SW, pościg 3,5/2,5 | 4 / 0 / 2,5 / 2390 | 0 / 0 / 2,5 / 936 |
+| ADR fasada SW: 17:1002008 gracz 1,5 m SW, pościg 4/2,5 | 4 / 0 / 2,5 / 2390 | 0 / 0 / 2,5 / 936 |
+| ADR fasada SW: 17:1002008 gracz 1,5 m SW, pościg 4,5/2,5 | 4 / 0 / 2,5 / 2390 | 0 / 0 / 2,5 / 936 |
+| flee-far-way: fence (2322; 437) k0 | 0 / 11 / 16,9 / 2608 | 0 / 0 / 18,6 / 167 |
+| flee-far-way: fence (2362; 449) k2 | 1 / 0 / 19,6 / 2425 | 0 / 0 / 19,8 / 125 |
+| flee-far-way: fence (2346; 445) k4 | 1 / 0 / 18,4 / 2753 | 0 / 0 / 18,1 / 148 |
+| flee-far-way: fence (2334; 437) k0 | 1 / 0 / 17,1 / 3813 | 0 / 0 / 18,8 / 170 |
+| flee-far-way: fence with a tree (2362; 449) k2 | 1 / 0 / 19,6 / 2425 | 0 / 0 / 19,8 / 125 |
+| flee-far-way: W-3 hall (2519; 396) k5 | 5 / 62 / 11,3 / 2769 | 5 / 62 / 11,3 / 2924 |
+| flee-far-way: W-3 hall (2519; 396) k6 | 204 / 159 / 4,3 / 2403 | 1 / 0 / 11,5 / 154 |
+| flee-far-way: W-3 hall (2519; 396) k7 | 246 / 146 / 4,3 / 1188 | 1 / 0 / 10,4 / 143 |
+| flee-far-way: W-3 hall (2519; 436) k0 | 8 / 183 / 1,3 / 2002 | 0 / 0 / 8,2 / 139 |
+| flee-dead-zone: seed 3 | 0 / 0 / 7,0 / 21 | 0 / 0 / 7,0 / 18 |
+| flee-dead-zone: seed 17 | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 20 |
+| flee-dead-zone: crowd route walker 1, hostile | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 28 |
+| flee-dead-zone: crowd route walker 2, hostile | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 17 |
+| flee-dead-zone: crowd route walker 3, hostile | 0 / 0 / 7,0 / 0 | 0 / 0 / 7,0 / 17 |
+| flee-dead-zone: crowd route walker 1, wary | 0 / 0 / 3,5 / 0 | 0 / 0 / 3,5 / 13 |
+| flee-dead-zone: crowd route walker 2, wary | 0 / 0 / 3,5 / 7 | 0 / 0 / 3,5 / 17 |
+| flee-dead-zone: crowd route walker 3, wary | 0 / 0 / 3,5 / 7 | 0 / 0 / 3,5 / 13 |
+| crowd: a shot on the deptak (seed 8) | 0 / 0 / 7,0 / 1264 | 0 / 0 / 14,2 / 60 |
+| w3-corridor-steering: technicians in the fight | 1 / 1 / 26,4 / 953 | 0 / 0 / 24,1 / 303 |
+| **razem, 59 scen (skoki / ku)** | **714 / 828** | **8 / 62** |
+
+Uwagi do odległości końcowej:
+- W zaułku ziarna 11 biegacz wychodzi teraz wzdłuż ściany obok fixera na 7,0 m. Przy wyłączonej fladze było to 5,8 m, w B 4,0 m.
+- W G-343 7:1002001 biegacz stoi na końcu drogi w zaułku 3,7 m od gracza (przy wyłączonej fladze 7,0 m z 63 krokami ku graczowi). W 11:1002001 stoi na 5,4 m.
+- Strzał na deptaku: 14,2 m wobec 7,0.
+- W-3 hall k6, k7 i k0: biegacz przebiega 4,5–6,5 m wzdłuż ściany i stoi na końcu korytarza albo w narożniku pokoju. Jedyne wyjście prowadzi tam obok zagrożenia.
+
+**Koszt.** Na 58 scenach koszt mieści się w budżecie korytarza W-3 (1150): najwięcej 936 przy fasadzie SW, pościgi w zaułku 611–766. Wyjątek to W-3 hall (2519; 396) k5: 2924 jednostek, przy wyłączonej fladze 2769. Biegacz stoi tam w ścianie po stronie hali, do której zagrożenie nie dochodzi po drodze. Pole zagrożenia go nie obejmuje, więc biegnie na sondach `fleeTurn` (decyzja 5) z ich kosztem. Nadwyżka 155 jednostek to pole rośnięte do końca, żeby to stwierdzić. Korytarz W-3: 303 jednostek, 0 pól okna bliskiego (test pozwala na 2, w B były 4).
+
+**Asercje istniejących testów z flagą** (`flee-descent-on.config.ts`, 10 plików, 75 testów): 74 przechodzi. Nie przechodzi `flee-far-way`: „by the west wall of W-3's hall they do not stand”, przypadki k6, k7 i k0. Biegacz stoi tam 3,1–3,6 s (próg 2 s) po przebiegnięciu wzdłuż ściany do końca korytarza albo pokoju, a wyjście prowadzi obok zagrożenia. To zachowanie z decyzji użytkownika (kuli się na końcu drogi), a test sprzed niej pilnuje G-928: biegacz stał od razu, bo nie miał drogi okna. Przechodzą zaułek (5,6 i 5,4 m), osaczony w zaułku (`late` 0), G-338 (0 kroków ku graczowi, ucieka ≥ 7 m), G-343, G-326, Narutowicza, fasada, martwa strefa, `crowd`, korytarz W-3 i zapis z paniką.
+
+**Determinizm z flagą** (uwagi weryfikatora etapu 1).
+- Pomiar wszystkich 59 scen z pamięcią miasta i bez niej (`SEKI_CITY_CACHE=off`) daje tę samą tabelę co do liczby.
+- Z flagą test „saved and loaded at every 50th step” (G-883) rozjeżdżał się po 6 z 17 wczytań. Gra, z której zapisano, trzymała ścieżkę sprzed zapisu (`DescentMemo`), a wczytana szła nową. Teraz ścieżka przepada po każdym kroku bez ucieczki (`DescentMemo.tick`), więc ucieczka uspokojona do zapisu (`calmForSave`) zaczyna się w obu grach od zera. Z flagą przechodzą wszystkie testy `determinism.test.ts` poza złotym hashem (z flagą `acdbc903` zamiast `f9fc92ae`: reguła ucieczki zmienia przebieg podłogi) oraz `save-load-crowd-panic`, z pamięcią miasta i bez niej.
+- Mapa, okno i pole to czyste funkcje położenia zagrożenia i biegacza. Historią jest tylko ścieżka. Biegacz ulicy wrogiej graczowi (nie strach tłumu, więc nie uspokajany do zapisu), zapisany w połowie ucieczki, po wczytaniu planuje od zera i może pobiec inaczej niż w grze, z której zapisano. Dotyczy to tylko postaci zapisywanych, bo tłum jest odtwarzany. Żaden test tego nie sprawdza.
+
+**Kryterium przełączenia: niespełnione, nie przełączono.**
+- Skoki i kroki ku zagrożeniu: spełnione na wszystkich 59 scenach.
+- Koszt: spełniony poza sceną k5, która biegnie na sondach.
+- Asercje: jeden test (3 przypadki) jest sprzeczny z decyzją o kuleniu się na końcu drogi.
+
+Propozycja:
+1. Użytkownik albo orkiestrator zatwierdza zmianę asercji k6, k7 i k0 w `flee-far-way` na zachowanie C: biegacz przebiega co najmniej 4 m wzdłuż ściany, nie robi kroku ku zagrożeniu i stoi na końcu drogi. Asercja k5 („far”) zostaje.
+2. k5 zostaje wyjątkiem kosztu jako zapas na sondach, tak jak przy wyłączonej fladze. Inna możliwość to osobna reguła dla biegacza w części okna, do której zagrożenie nie dochodzi.
+3. Po zatwierdzeniu: przełączenie domyślne w osobnym PR, usunięcie reguł sond tylko tam, gdzie ich testy przechodzą bez nich, i flaga jako wyłącznik awaryjny przenoszony przez `Simulation.fromSnapshot`.
