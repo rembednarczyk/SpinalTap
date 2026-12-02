@@ -1,0 +1,1 @@
+Przechodnie uciekają płynniej: wybierają drogę po mapie bezpieczeństwa, biegną wzdłuż ścian zamiast skakać w miejscu, nie przebiegają obok gracza, a z zaułka bez wyjścia kulą się dopiero na końcu drogi (ADR-0113).
