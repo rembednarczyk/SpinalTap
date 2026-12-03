@@ -139,8 +139,8 @@ describe("a gunner steps aside round the player in its band (ADR-0089 stage 3)",
 
 describe("the difficulty's pressure on a gunner (ADR-0089 stage 5)", () => {
   /** A Tessen guard alone in its band, 24 s: its shots and its sidesteps begun, under `npcPressure`. */
-  const under = (npcPressure: number) => {
-    const sim = streetSim({ seed: 5 });
+  const under = (npcPressure: number, seed: number) => {
+    const sim = streetSim({ seed });
     sim.step();
     for (const o of [...sim.world.with("ai")]) sim.world.remove(o);
     setProfile(sim, { npcPressure });
@@ -158,8 +158,25 @@ describe("the difficulty's pressure on a gunner (ADR-0089 stage 5)", () => {
     return { shots: shots.filter((s) => s.shooterId === g.id).length, strides };
   };
 
-  it("under more pressure it fires more (shorter pauses) and steps aside more often; under less, the other way", () => {
-    const [story, normal, hard] = [0.6, 1, 1.5].map(under) as [ReturnType<typeof under>, ReturnType<typeof under>, ReturnType<typeof under>];
+  // Story, normal and hard on seeds 5-7, a test each (the file's tests run in order, a run is 1 s
+  // here), summed over the seeds in the last: on a single seed the shots of two neighbours differ by
+  // one on seeds 3, 4, 7 and 9 (2.12, seeds 2-9: 15-17, 17-19 and 18-21 shots; 8-9, 10-11 and
+  // 12-14 sidesteps); summed over any three seeds of them by 3 shots and 4 sidesteps at least.
+  const SEEDS = [5, 6, 7] as const;
+  const PRESSURES = [0.6, 1, 1.5] as const;
+  const total = PRESSURES.map(() => ({ runs: 0, shots: 0, strides: 0 }));
+  PRESSURES.forEach((pressure, i) => {
+    for (const seed of SEEDS) {
+      it(`a Tessen guard under pressure ${pressure} (seed ${seed})`, () => {
+        const r = under(pressure, seed);
+        total[i] = { runs: total[i]!.runs + 1, shots: total[i]!.shots + r.shots, strides: total[i]!.strides + r.strides };
+      });
+    }
+  });
+
+  it("under more pressure it fires more (shorter pauses) and steps aside more often over the seeds; under less, the other way", () => {
+    expect(total.map((t) => t.runs)).toEqual(PRESSURES.map(() => SEEDS.length));
+    const [story, normal, hard] = total as [(typeof total)[0], (typeof total)[0], (typeof total)[0]];
     expect(story.shots).toBeLessThan(normal.shots);
     expect(normal.shots).toBeLessThan(hard.shots);
     expect(story.strides).toBeLessThan(normal.strides);
