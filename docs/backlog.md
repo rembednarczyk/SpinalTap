@@ -129,7 +129,7 @@ Przegląd sekcji z 30.11 (status każdej pozycji, propozycje archiwum i scaleń)
   - **P1, potem:**
     1. Raportowanie błędów (`window.onerror`, `unhandledrejection`, utrata kontekstu WebGL) i widoczna wersja gry. Koszt S–M.
     2. Automatyczny dobór jakości, limit klatek, tryb baterii na telefonie. Po ADR-0057 i podziale renderera, z danymi z raportów błędów.
-    3. AI walki: osłony, potem koordynacja grupy (flankowanie, tłumienie, wycofanie). Koszt L.
+    3. AI walki: osłony, potem koordynacja grupy (flankowanie, tłumienie, wycofanie). Koszt L. Wraca tu decyzja o postaciach jako osłonie (3.12, G-1035: na razie stojące figury zatrzymują tylko ciało, strzał i wzrok przechodzą; do rozstrzygnięcia, czy postacie mają być osłoną i jak reagują na trafienie).
     4. Granaty i urządzenia rzucane (EMP, dym, flash). Po osłonach, przed etapem 4 ADR-0059.
     5. [etap 1 zrobiony, #1097; dalej etapy 2–5 ADR-0106] Nawigacja: własny znacznik i trasa GPS na minimapie i mapie. Trasa A* po siatce 2 m z powierzchni mapy zamiast grafu chodników (graf linii OSM ma 381 rozłącznych kawałków). Dalej etapy 2–5 ADR-0106: trasa przez metro na Nabrzeże, znacznik w zapisie, siatka na ekranie ładowania, kondygnacje.
     6. Autorskie zadania poboczne z wyborami oraz akt III z epilogiem i ekranem końca. Po etapie 5 ADR-0056 i etapach 1 i 5 ADR-0059. Plan do decyzji (28.11): `docs/plany/zadania-poboczne.md`.
