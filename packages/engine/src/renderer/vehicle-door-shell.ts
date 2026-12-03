@@ -3,11 +3,12 @@ import type { GeometrySink } from "./city-kit-data";
 /*
  * The driver's door made solid (user's notes of 3.12: open, it showed nothing from inside, a thin
  * line edge on). The bake cuts the door out of the car's one-sided skin (`tools/city_vehicle_doors.py`),
- * so it has an outside only. As Blender's Solidify modifier: a copy of its faces moved inward along the
- * normals by the panel's thickness, wound the other way with the normals turned, and a rim of quads
- * along its open edges joining the two. Unlike the modifier the thickness is the same everywhere (no
- * even-thickness correction at the corners: a door panel is nearly flat) and the rim gets flat normals;
- * the inside keeps the outside's UVs and paint.
+ * so it has an outside only. As Blender's Solidify modifier: a copy of its faces moved inward by the
+ * panel's thickness, wound the other way with the normals turned, and a rim of quads along its open
+ * edges joining the two. Unlike the modifier the copy is moved straight in across the car, not along
+ * each vertex's normal: along the normals the flange over the window, bent down, carried it 6 cm over
+ * the roof and folded faces over (verifier, 3.12); a door is nearly flat across the car. The rim gets
+ * flat normals; the inside keeps the outside's UVs and paint.
  */
 
 /** How thick the door is (m): a car door's skin, frame and trim. */
@@ -27,19 +28,11 @@ const unit = (a: V3): V3 => {
   return l > 1e-9 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 0, 0];
 };
 
-/** The door's outward normal at each place (the mean of its vertices' there), outward across the car when they cancel. */
-const outwardAt = (sink: GeometrySink, first: number, end: number): Map<string, V3> => {
+/** The door's side across the car (-1 left, 1 right): where its vertices lie on the whole. */
+const sideOf = (P: readonly number[], first: number, end: number): number => {
   let sumX = 0;
-  const sums = new Map<string, [number, number, number]>();
-  for (let v = first; v < end; v++) {
-    const k = placeKey(sink.positions, v);
-    const n = at(sink.normals, v);
-    const s = sums.get(k) ?? [0, 0, 0];
-    sums.set(k, [s[0] + n[0], s[1] + n[1], s[2] + n[2]]);
-    sumX += sink.positions[v * 3] ?? 0;
-  }
-  const across: V3 = [sumX < 0 ? -1 : 1, 0, 0];
-  return new Map([...sums].map(([k, s]) => [k, Math.hypot(...s) > 1e-3 ? unit(s) : across]));
+  for (let v = first; v < end; v++) sumX += P[v * 3] ?? 0;
+  return sumX < 0 ? -1 : 1;
 };
 
 /**
@@ -56,8 +49,10 @@ export const solidDoor = (sink: GeometrySink, [first, count]: readonly [number, 
     const t: [number, number, number] = [sink.indices[i] ?? 0, sink.indices[i + 1] ?? 0, sink.indices[i + 2] ?? 0];
     if (t.every((v) => v >= first && v < end)) tris.push(t);
   }
-  const out = outwardAt(sink, first, end);
-  const outOf = (v: number): V3 => out.get(placeKey(P, v)) ?? [0, 0, 0];
+  // In across the car by the thickness: a move alone keeps each face's shape, so its turned winding
+  // agrees with its turned normals, and the door stays within its own height and length (its hinge and
+  // its top under the roof's line when shut).
+  const into: V3 = [-sideOf(P, first, end) * thick, 0, 0];
   const add = (v: number, p: V3, n: V3): number => {
     const i = sink.vertexCount;
     sink.positions.push(...p);
@@ -67,8 +62,8 @@ export const solidDoor = (sink: GeometrySink, [first, count]: readonly [number, 
     return i;
   };
   const inward = (v: number): V3 => {
-    const [p, o] = [at(P, v), outOf(v)];
-    return [p[0] - o[0] * thick, p[1] - o[1] * thick, p[2] - o[2] * thick];
+    const p = at(P, v);
+    return [p[0] + into[0], p[1] + into[1], p[2] + into[2]];
   };
   // The inside: each face moved in, wound the other way, its normals turned.
   const inner = new Map<number, number>();
@@ -84,12 +79,14 @@ export const solidDoor = (sink: GeometrySink, [first, count]: readonly [number, 
       const [a, b] = [t[e]!, t[(e + 1) % 3]!];
       if (uses.get(edgeKey(a, b)) !== 1) continue;
       const [pa, pb] = [at(P, a), at(P, b)];
-      const depth = unit([-(outOf(a)[0] + outOf(b)[0]), -(outOf(a)[1] + outOf(b)[1]), -(outOf(a)[2] + outOf(b)[2])]);
-      let n = unit(cross(sub(pb, pa), depth));
+      let n = unit(cross(sub(pb, pa), into));
       const away = sub([(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, (pa[2] + pb[2]) / 2], mid);
       if (dot(n, away) < 0) n = [-n[0], -n[1], -n[2]];
       const [a0, b0, a1, b1] = [add(a, pa, n), add(b, pb, n), add(a, inward(a), n), add(b, inward(b), n)];
-      sink.indices.push(b0, a0, a1, b0, a1, b1);
+      // Wound so that its face turns the way of its normal.
+      const facing = dot(cross(sub(pa, pb), sub(inward(a), pb)), n) >= 0;
+      if (facing) sink.indices.push(b0, a0, a1, b0, a1, b1);
+      else sink.indices.push(b0, a1, a0, b0, b1, a1);
     }
   }
   return [first, sink.vertexCount - first];

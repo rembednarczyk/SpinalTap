@@ -83,6 +83,17 @@ const openEdges = (t: { positions: Float32Array; indices: Uint32Array | readonly
   return [...uses.values()].filter((n) => n === 1).length;
 };
 
+/** The sports car's close-up with its door made solid. */
+const closeUp = () => {
+  const file = (name: string): ArrayBuffer => {
+    const b = (readFileSync as (url: URL) => Uint8Array)(new URL(`../../app/public/city/${name}`, import.meta.url));
+    return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+  };
+  const kit = parseCityKit(file("city-kit.glb"));
+  const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
+  return vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-cyber", weight: 1 } })!.high!;
+};
+
 describe("the door solid from inside (3.12: open, it showed only a thin line)", () => {
   it("adds an inside moved in by the thickness, turned, and a rim that closes it", () => {
     const sink = new GeometrySink();
@@ -115,15 +126,56 @@ describe("the door solid from inside (3.12: open, it showed only a thin line)", 
   });
 
   it("closes the sports car's close-up door: no open edge, so it has an inside when it is up", () => {
-    const file = (name: string): ArrayBuffer => {
-      const b = (readFileSync as (url: URL) => Uint8Array)(new URL(`../../app/public/city/${name}`, import.meta.url));
-      return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
-    };
-    const kit = parseCityKit(file("city-kit.glb"));
-    const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
-    const high = vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-cyber", weight: 1 } })!.high!;
+    const high = closeUp();
     const door = high.door!;
     expect(door.first + door.count).toBe(high.vertexCount);
     expect(openEdges(high, door.first, door.count)).toBe(0);
+  });
+
+  it("keeps the solid door within the skin's door when shut: no higher, longer or lower, and each face turned the way of its normal (3.12)", () => {
+    const high = closeUp();
+    const door = high.door!;
+    const P = high.positions;
+    // The bake's skin is the range's start, then its inside: a copy with the normals turned.
+    const N = high.normals;
+    const turned = (v: number, w: number): boolean => [0, 1, 2].every((i) => Math.abs(N[w * 3 + i]! + N[v * 3 + i]!) < 1e-5);
+    const n = Array.from({ length: door.count / 2 }, (_, k) => k + 1).find((k) => Array.from({ length: k }, (_, v) => v).every((v) => turned(door.first + v, door.first + k + v)))!;
+    expect(n).toBeGreaterThan(100);
+    const end = door.first + n;
+    const span = (from: number, to: number, i: number): [number, number] => {
+      let [lo, hi] = [Infinity, -Infinity];
+      for (let v = from; v < to; v++) [lo, hi] = [Math.min(lo, P[v * 3 + i]!), Math.max(hi, P[v * 3 + i]!)];
+      return [lo, hi];
+    };
+    for (const i of [1, 2]) {
+      const [lo, hi] = span(door.first, end, i);
+      const [aLo, aHi] = span(end, door.first + door.count, i);
+      expect(aLo, `axis ${i}`).toBeGreaterThanOrEqual(lo - 1e-6);
+      expect(aHi, `axis ${i}`).toBeLessThanOrEqual(hi + 1e-6);
+    }
+    // The hinge where the skin's door alone would have it.
+    // The inside is the skin moved straight in across the car by the thickness.
+    const into = -door.side * DOOR_THICK;
+    for (let v = door.first; v < end; v++) expect(P[(v + n) * 3]! - P[v * 3]!).toBeCloseTo(into, 5);
+    const skin = doorPart(P, [door.first, n]);
+    expect(door.hinge.y).toBeCloseTo(skin.hinge.y, 6);
+    expect(door.hinge.z).toBeCloseTo(skin.hinge.z, 6);
+    // Faces turned against their normals: the inside no more than the outside it copies, the rim none.
+    const against = (from: number, to: number): number => {
+      let n = 0;
+      const p = (v: number) => [high.positions[v * 3]!, high.positions[v * 3 + 1]!, high.positions[v * 3 + 2]!];
+      for (let i = 0; i < high.indices.length; i += 3) {
+        const [a, b, c] = [high.indices[i]!, high.indices[i + 1]!, high.indices[i + 2]!];
+        if (a < from || a >= to) continue;
+        const [pa, pb, pc] = [p(a), p(b), p(c)];
+        const [u, w] = [pb.map((x, k) => x - pa[k]!), pc.map((x, k) => x - pa[k]!)];
+        const g = [u[1]! * w[2]! - u[2]! * w[1]!, u[2]! * w[0]! - u[0]! * w[2]!, u[0]! * w[1]! - u[1]! * w[0]!];
+        const nn = [0, 1, 2].map((k) => high.normals[a * 3 + k]! + high.normals[b * 3 + k]! + high.normals[c * 3 + k]!);
+        if (g[0]! * nn[0]! + g[1]! * nn[1]! + g[2]! * nn[2]! < 0) n++;
+      }
+      return n;
+    };
+    expect(against(end, end + n)).toBeLessThanOrEqual(against(door.first, end));
+    expect(against(end + n, door.first + door.count)).toBe(0);
   });
 });
