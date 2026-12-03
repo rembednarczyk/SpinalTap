@@ -1,9 +1,9 @@
 import { writeFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type AudioPort, DIFFICULTY_PRESETS, INITIAL_PROGRESSION, SAVE_SCHEMA_VERSION, contractAlarmFlag, contractTag, xpForLevel } from "@seki/core";
 import { STORY_SOURCES } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence, decodeSave } from "@seki/persistence";
-import { type Entity, GENZO_SPOT, SIM_HZ, W3_Y, lineOfSight, playerStatsOf, stateHash } from "@seki/sim";
+import { type Entity, GENZO_SPOT, IdAllocator, SIM_HZ, W3_Y, lineOfSight, playerStatsOf, stateHash } from "@seki/sim";
 import { DEFAULT_SETTINGS, W3_SLICE_SLOT, createUiStore, translateText } from "@seki/ui";
 import { GameSession } from "../src/game-session";
 import { FakeRender, frame, setup, steps, teleport } from "./story-helpers";
@@ -128,9 +128,14 @@ const duel = (session: GameSession, id: string): Fight => {
  * start save's to about three quarters. Shorter than the death, to keep the tests short (ADR-0083).
  */
 const CORRIDOR_SECONDS = 18;
-/** The share of her health left after corridor S: the level 6 game under it, the start save over it. */
+/**
+ * The share of her health left after corridor S: the level 6 game under it, the start save over it.
+ * The start save's from a measure, with room (G-1063, user decision 3.12): its median over seeds
+ * 75-79 was 0.639 with the enemies' first sidesteps by the parity of their ids and 0.579 with every
+ * id one higher; by their keys 0.639 under both. 0.6 held only one of the two parities.
+ */
 const PISTOL_CORRIDOR_HEALTH = 0.4;
-const RIFLE_CORRIDOR_HEALTH = 0.6;
+const RIFLE_CORRIDOR_HEALTH = 0.55;
 
 /**
  * The pistol's duel takes longer than this; the start save's rifle takes under half of the pistol's.
@@ -152,6 +157,23 @@ const PISTOL_CORRIDOR_KILLS = 2;
 const FIGHT_SEEDS = [75, 76, 77, 78, 79] as const;
 const CORRIDOR_SEEDS = FIGHT_SEEDS;
 const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
+
+/**
+ * `run` with one entity more in the catalog (G-1063): the allocator skips the id after the player's,
+ * so every id it hands out after it is one higher, as a new prop or actor of the city makes them.
+ */
+const shiftedIds = async <T>(run: () => Promise<T>): Promise<T> => {
+  const take = IdAllocator.prototype.take;
+  const spy = vi.spyOn(IdAllocator.prototype, "take").mockImplementation(function (this: IdAllocator) {
+    const id = take.call(this);
+    return id === 2 ? take.call(this) : id;
+  });
+  try {
+    return await run();
+  } finally {
+    spy.mockRestore();
+  }
+};
 
 /** Into armoury S, the charges taken (the alarm and the first wave), out at its inner door to corridor S. */
 const corridor = (session: GameSession, id: string): Fight => {
@@ -324,5 +346,20 @@ describe("W-3's start save at level 12 (ADR-0082, G-909)", () => {
     expect(runs).toHaveLength(CORRIDOR_SEEDS.length);
     expect(median(runs.map((r) => r.hpLeft / r.maxHp))).toBeGreaterThan(RIFLE_CORRIDOR_HEALTH);
     expect(median(runs.map((r) => r.kills))).toBeGreaterThan(PISTOL_CORRIDOR_KILLS);
+  });
+
+  // The same fights with every id one higher (G-1063): who goes round an obstacle which way is fixed
+  // by the content, so one entity more anywhere in the city does not fight corridor S another way.
+  const shifted: Awaited<ReturnType<typeof fightOf>>[] = [];
+  for (const seed of CORRIDOR_SEEDS) {
+    it(`corridor S from the start save with every id one higher, seed ${seed}`, async () => {
+      shifted.push(await shiftedIds(() => fightOf(slice, "corridor", seed)));
+    });
+  }
+
+  it("corridor S from the start save is the same fight with every id one higher (G-1063)", () => {
+    const of = (r: Fight) => ({ hpLeft: r.hpLeft, kills: r.kills, shots: r.shots, dealt: r.dealt });
+    expect(shifted).toHaveLength(CORRIDOR_SEEDS.length);
+    expect(shifted.map(of)).toEqual(runs.map(of));
   });
 });

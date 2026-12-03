@@ -2,6 +2,7 @@ import { MOST_UNSTICK_STEPS, type Vec3 } from "@seki/core";
 import { aboveGround, groundOf, heightApart } from "../../world/ground";
 import type { SimContext } from "../../world/context";
 import { inCreationOrder } from "../../world/ordering";
+import { keyHash } from "../../world/key-hash";
 import { LEVEL_GAP, firingPosition, levelSearch, routeAcrossLevels } from "../../world/nav";
 import { type Detour, SAME_FLOOR, chaseDetour, detourStep, followDetour, cutOffNear, planDetour, straightWalk } from "./steering";
 import { CHASE_DRIFT, lentChase, planChase } from "./chase-plan";
@@ -69,10 +70,17 @@ const detourOf = (ctx: SimContext, plan: WalkPlan | null): Detour | null => {
 };
 
 /**
- * The side of its first sidestep: by its id, but a reinforcement's by which of the heat's it is,
- * since a loaded game gives it another id (G-208).
+ * The side of its first sidestep, fixed by who it is in the content (G-1063): a reinforcement's by
+ * which of the heat's it is, since a loaded game gives it another id (G-208), anyone else's by its
+ * key. Not by its id: one entity more in the catalog shifted every id after it, turned every side
+ * and fought W-3's corridor S another way. The hash's top bit, as its lowest is only the parity of
+ * the key's odd characters. A stray (a mugger whose event is gone) has no key and goes by its id.
  */
-const firstSide = (g: Ganger): 1 | -1 => ((g.security?.n ?? g.id) % 2 === 0 ? 1 : -1);
+export const firstSide = (g: Pick<Ganger, "id" | "key" | "security">): 1 | -1 => {
+  if (g.security) return g.security.n % 2 === 0 ? 1 : -1;
+  if (g.key) return keyHash(g.key) >>> 31 === 0 ? 1 : -1;
+  return g.id % 2 === 0 ? 1 : -1;
+};
 
 /** The legs of one ganger: where it walks this step and whether it gets anywhere. */
 export class GangerWalk {

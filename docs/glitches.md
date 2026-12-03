@@ -2444,10 +2444,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1063 Strona obejścia wroga zależy od parzystości identyfikatora: każda nowa treść w mieście zmienia walki W-3
 - Ważność: S3 · Zasięg: wrogowie bez numeru posterunku (fale W-3, kontrakty bez security.n), cała gra
 - Opis: PR #1250 (30.11): firstSide (packages/sim/src/systems/ai/ganger-walk.ts:75) bierze stronę pierwszego obejścia z id % 2. Trzy nowe identyfikatory z alokatora odwróciły parzystość wszystkiego po katalogu i mediana zdrowia w korytarzu S W-3 (w3-start-save-session, ziarna 75–79) spadła z 0,639 do 0,579 przy progu 0,6. Strona z hasza klucza (stała) daje na main też 0,579: próg przechodzi tylko przy jednym układzie stron. #1250 obchodzi to osobną pulą identyfikatorów przechodniów (PASSERBY_ID_BASE). Do decyzji: stała strona z klucza i przegląd balansu korytarza S albo progu z pomiaru obu układów.
-- Status: zgłoszone (30.11, #1250)
+- Status: w naprawie (3.12, gałąź fix/g1063-strona-z-klucza); wcześniej: zgłoszone (30.11, #1250)
 - Pakiet właściciela: packages/sim (systems/ai/ganger-walk.ts), balans W-3
 - Test przyjęcia: w3-start-save-session korytarz S niezależny od przesunięcia identyfikatorów (np. +1 encja w katalogu)
 - Decyzja użytkownika 3.12: wariant 1, strona obejścia ze stałego klucza wroga zamiast parzystości id; próg korytarza S w w3-start-save-session z pomiaru z zapasem (np. 0,55), bez zmiany korytarza. W kolejce przed pałką NPC.
+- 3.12 (naprawiacz): strona pierwszego obejścia z klucza wroga (security.n, inaczej górny bit FNV-1a klucza treści). Korytarz S W-3, ziarna 75–79: mediana zdrowia 0,639 w obu układach identyfikatorów (wcześniej 0,639 / 0,579), wyniki co do ziarna te same; próg 0,55. Złoty hash determinism bez zmian.
 
 ### G-1065 Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
 - Ważność: S4 · Zasięg: krzewy z noFoothold (#1257): wczytanie zapisu z graczem na krzewie sprzed #1257, możliwe zwłoki zrzucone z ramienia
