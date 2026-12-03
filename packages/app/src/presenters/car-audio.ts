@@ -35,8 +35,8 @@ export interface CarAudioPorts {
 
 /**
  * The car she drives as heard (ADR-0097), read once a frame from the simulation: the doors and
- * the engine's stop at the changes of her seat (getting in sounds when she reaches the door, not
- * when the act begins, which `VehicleEntered` marks; getting out when she opens the door), and while
+ * the engine's stop at the changes of her seat (getting in sounds when she reaches the door, as
+ * `VehicleEntered` marks it since 3.12; getting out when she opens the door), and while
  * she sits at the wheel the engine's revs and throttle for its loop, a blip of the throttle as she
  * sits down. A state machine
  * over the seat, as the HUD's parts read the frame (`VehicleHud`).
@@ -56,7 +56,8 @@ export class CarAudio {
   /** One rendered frame, `dt` seconds after the last. */
   frame(sim: Pick<Simulation, "session" | "world">, dt: number): void {
     const s = sim.session;
-    const seat: Seat = s.driving === null ? "out" : s.carAct?.kind === "enter" ? "entering" : s.carAct?.kind === "exit" ? "exiting" : "in";
+    // On her way to the door she is still out: its sound comes as it goes up (3.12).
+    const seat: Seat = s.driving === null || (s.carAct?.walk?.length ?? 0) > 0 ? "out" : s.carAct?.kind === "enter" ? "entering" : s.carAct?.kind === "exit" ? "exiting" : "in";
     // Another car (a load, a new game) starts from outside it.
     const from = s.driving !== null && s.driving !== this.car && this.seat !== "out" ? "out" : this.seat;
     for (const cue of CHANGES[`${from}>${seat}`]) this.audio.play(cue);

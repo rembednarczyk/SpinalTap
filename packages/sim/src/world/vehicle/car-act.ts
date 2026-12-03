@@ -1,4 +1,4 @@
-import { type DriveInput, type Vec3, driverSeat, vehicleSpec } from "@seki/core";
+import { type DriveInput, type EntityId, type Vec3, driverSeat, vehicleSpec } from "@seki/core";
 import { add, toWorld, v3 } from "./frame";
 import { type CarState, restHeight } from "./state";
 
@@ -22,14 +22,41 @@ export type CarActKind = keyof typeof CAR_ACT;
 export interface CarActState {
   readonly kind: CarActKind;
   t: number;
-  /** Seconds it waits at the start first: at the door while the driver is pulled out. */
+  /** Seconds it waits at the start first, standing at the door: while the driver is pulled out, the window smashed. */
   hold: number;
+  /** Getting in: the way she still walks to the door before the clip (`door-approach.ts`); empty once there. */
+  readonly walk?: { x: number; z: number }[];
+  /** Getting in: what happens once she is at the door (the driver pulled out, the window smashed, `VehicleEntered`); gone after. */
+  arrive?: CarArrival;
 }
 
-export const startAct = (kind: CarActKind, hold = 0): CarActState => ({ kind, t: CAR_ACT[kind].from, hold });
+/** What starts at the door of the car she gets into: how she took it, and the driver she pulls out of a street car. */
+export interface CarArrival {
+  readonly vehicleId: EntityId;
+  readonly from: "traffic" | "parked" | "own";
+  readonly driver?: EntityId;
+}
 
-/** Plays the act on by `dt` seconds; true once its clip is through. */
+export const startAct = (kind: CarActKind, hold = 0, walk?: { x: number; z: number }[], arrive?: CarArrival): CarActState => ({
+  kind,
+  t: CAR_ACT[kind].from,
+  hold,
+  ...(walk ? { walk } : {}),
+  ...(arrive ? { arrive } : {}),
+});
+
+/** True while she still walks to the door (or turns there to face the car): the door stays shut till she is there. */
+export const onTheWay = (act: CarActState): boolean => (act.walk?.length ?? 0) > 0;
+
+/** True while she is still on her feet before the clip: walking to the door or waiting at it. */
+export const beforeClip = (act: CarActState): boolean => act.hold > 0 || (act.walk?.length ?? 0) > 0;
+
+/**
+ * Plays the act on by `dt` seconds; true once its clip is through. The wait at the door (the driver
+ * pulled out, the window smashed) counts down once she is there, as in GTA's enter-vehicle task.
+ */
 export const stepAct = (act: CarActState, dt: number): boolean => {
+  if (onTheWay(act)) return false;
   if (act.hold > 0) {
     act.hold = Math.max(0, act.hold - dt);
     return false;
@@ -65,7 +92,7 @@ const DOOR_RATE = 2.2;
 
 /** Where the door of a car is heading: up for the act played at it (`act`, null for a car nobody is at). */
 export const doorTarget = (act: CarActState | null): number => {
-  if (!act) return 0;
+  if (!act || onTheWay(act)) return 0;
   if (act.kind === "exit") return 1;
   return act.t < CAR_ACT.enter.to - DOOR_SHUT_BEFORE ? 1 : 0;
 };
