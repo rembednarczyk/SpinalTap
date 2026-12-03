@@ -2470,13 +2470,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch ≤ 2 m od końca oznakowanej drogi przejścia albo w szerokości zebry z ortofoto
 
-### G-1074 Attyka rampy P-1 Alchemii poniżej progu siatki GPS: trasa prowadzi nad wykopem rampy
-- Ważność: S4 · Zasięg: trasa T1 ziarna 2 przy (418; 1…9), postoje 3–8 s
-- Opis: Attyka rampy P-1 ma 1,05 m i segmenty po 1 m, poniżej progu wierzchu 1,5 m w siatce GPS (G-1071, walk-grid paintSolids), więc linia GPS idzie nad wykopem rampy i gracz przystaje przy attyce. Znalezisko naprawiacza G-1071.
-- Status: zgłoszone (T1, 1.12)
-- Pakiet właściciela: packages/app (gps/walk-grid.ts)
-- 1.12 G-1072 (#1274): siatka GPS blokuje teraz cięcia gruntu (paintCuts: wykopy, szyby schodów i wind), w tym wykop rampy P-1; trasa T1 ziarna 2 już nie prowadzi nad wykopem. Sprawdzić przy następnym pomiarze T1, czy postoje przy attyce zniknęły, i wtedy zamknąć.
-
 ### G-1077 safestTurn nie działa dla strzałów: punkt strzału na wysokości wylotu lufy, mapa bezpieczeństwa poza piętrem
 - Ważność: S3 · Zasięg: tłum spłoszony strzałem (każdy strzał gracza i NPC)
 - Opis: Punkt strzału to wylot lufy ok. 1,4 m nad stopami; safetyFrom traktuje go jako inne piętro, więc mapa bezpieczeństwa nie powstaje i remis skosów (G-980) nie jest rozstrzygany dla ucieczek po strzale. Znalezisko etapu 1 ADR-0113 (flee-descent liczy zagrożenie do 2 m nad stopami jako to samo piętro).

@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1074 Attyka rampy P-1 Alchemii poniżej progu siatki GPS: trasa prowadzi nad wykopem rampy
+- Ważność: S4 · Zasięg: trasa T1 ziarna 2 przy (418; 1…9), postoje 3–8 s
+- Opis: Attyka rampy P-1 ma 1,05 m i segmenty po 1 m, poniżej progu wierzchu 1,5 m w siatce GPS (G-1071, walk-grid paintSolids), więc linia GPS idzie nad wykopem rampy i gracz przystaje przy attyce. Znalezisko naprawiacza G-1071.
+- Status: naprawione (3.12, 1274 scalony); wcześniej: zgłoszone (T1, 1.12)
+- Pakiet właściciela: packages/app (gps/walk-grid.ts)
+- 1.12 G-1072 (#1274): siatka GPS blokuje teraz cięcia gruntu (paintCuts: wykopy, szyby schodów i wind), w tym wykop rampy P-1; trasa T1 ziarna 2 już nie prowadzi nad wykopem. Sprawdzić przy następnym pomiarze T1, czy postoje przy attyce zniknęły, i wtedy zamknąć.
+- 3.12 pomiar T1 ziarno 2 na main (po #1274 paintCuts): brak postojów przy attyce rampy P-1 (418; 1…9); zostają tylko krótkie postoje 3–4 s gdzie indziej (ławki deptaka 321,-89, 404,1, 365,-24, 531,-50). Naprawione przez blokadę cięć gruntu w siatce GPS (G-1072, #1274).
+
 ### G-1076 Postać przepchnięta przez cienką ścianę klatki schodowej P-1 krokiem w bok i skokiem
 - Ważność: S3 · Zasięg: ściana klatki P-1 przy Alchemii, grubość 0,2 m: z (428,1; 22,4) na (426,6) i spadek na schody (y −4,5); do potwierdzenia w zwykłej grze
 - Opis: Bot trasy T1 (ziarno 2, przed G-1072/paintCuts) utknięty przy ścianie klatki zrobił krok w bok i skok i przeszedł przez ścianę 0,2 m. Możliwe przenikanie przez cienkie bryły w kolizjach ruchu (znalezisko naprawiacza G-1072).
