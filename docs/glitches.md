@@ -2447,6 +2447,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (30.11, #1250)
 - Pakiet właściciela: packages/sim (systems/ai/ganger-walk.ts), balans W-3
 - Test przyjęcia: w3-start-save-session korytarz S niezależny od przesunięcia identyfikatorów (np. +1 encja w katalogu)
+- Decyzja użytkownika 3.12: wariant 1, strona obejścia ze stałego klucza wroga zamiast parzystości id; próg korytarza S w w3-start-save-session z pomiaru z zapasem (np. 0,55), bez zmiany korytarza. W kolejce przed pałką NPC.
 
 ### G-1065 Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
 - Ważność: S4 · Zasięg: krzewy z noFoothold (#1257): wczytanie zapisu z graczem na krzewie sprzed #1257, możliwe zwłoki zrzucone z ramienia
