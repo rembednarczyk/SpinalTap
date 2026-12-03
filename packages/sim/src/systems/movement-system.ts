@@ -185,8 +185,11 @@ const ledgeAhead = (solids: readonly Collider[], field: GroundField, e: Entity &
     if (!blocks(solids, field, s, x, z, e.body.radius, feet, e.body.height)) continue;
     // A point just over the edge, past the body's radius, in the direction of travel.
     const reach = e.body.radius + MANTLE_INSET;
-    const tx = e.position.x + dx * (reach + e.body.radius);
-    const tz = e.position.z + dz * (reach + e.body.radius);
+    let tx = e.position.x + dx * (reach + e.body.radius);
+    let tz = e.position.z + dz * (reach + e.body.radius);
+    // Run at a slant into a corner, it lands in or past the wall beside the ledge (G-1079): the hands
+    // catch the edge across from her instead, on her side of that wall.
+    if (sideInTheWay(solids, field, e, s, tx, tz, dx, dz)) [tx, tz] = [edge.x + edgeIn.x * reach, edge.z + edgeIn.z * reach];
     if (!overCollider(s, tx, tz)) continue;
     const top = colliderTop(s, tx, tz);
     if (top - feet <= STEP_HEIGHT || top - feet > MANTLE_REACH) continue;
@@ -198,6 +201,27 @@ const ledgeAhead = (solids: readonly Collider[], field: GroundField, e: Entity &
     return { x: at.x, y: top, z: at.z };
   }
   return null;
+};
+
+/** The point of a ledge's edge across from her and the way onto the ledge there: set by sideInTheWay. */
+const edge = { x: 0, z: 0 };
+const edgeIn = { x: 0, z: 0 };
+
+/**
+ * Is the pull-up's point (x, z), reached moving along (dx, dz) into the ledge `s`, in or past another
+ * solid that stops a body standing on the ledge: a wall beside it, at a corner (G-1079)? If so, sets
+ * `edge` and `edgeIn` to where the hands catch instead, as a ledge grab snaps to the edge's nearest
+ * point and turns square to it (the mantle check of Unreal's Advanced Locomotion System traces down
+ * along the wall's normal, not along the run).
+ */
+const sideInTheWay = (solids: readonly Collider[], field: GroundField, e: Body, s: Collider, x: number, z: number, dx: number, dz: number): boolean => {
+  closestXZ(s, e.position.x, e.position.z, edge);
+  const [nx, nz] = [edge.x - e.position.x, edge.z - e.position.z];
+  const d = Math.hypot(nx, nz);
+  // Her centre over the ledge, or moving off its edge rather than into it: no edge to catch across.
+  if (d < 1e-6 || nx * dx + nz * dz <= 0) return false;
+  [edgeIn.x, edgeIn.z] = [nx / d, nz / d];
+  return crossesSolid(solids, field, e, e.position.x, e.position.z, x, z, colliderTop(s, edge.x, edge.z));
 };
 
 /** How far a settled footprint may still overlap a solid, metres: the push-out's rounding. */
