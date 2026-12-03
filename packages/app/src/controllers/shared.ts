@@ -15,13 +15,22 @@ export type SimRef = () => Simulation;
 export interface Focus {
   /** A panel or a menu took over: the pointer is free. */
   panel(): void;
-  /** Something closed: the pointer follows whether the player is in control again. */
+  /** Something closed: the pointer follows whether the player is in control again, and so does the prompt. */
   settle(): void;
 }
 
-export const focusOf = (onFocusChange: ((wantsPointer: boolean) => void) | undefined, inControl: () => boolean): Focus => ({
+/**
+ * `showPrompt`: puts the simulation's prompt of the moment back on the HUD. A panel hides the
+ * prompt while it is up, and the simulation names it only when its focus changes, so a focus
+ * that held under the panel ("Get out" at the wheel, the phone's only way out) would stay hidden.
+ */
+export const focusOf = (onFocusChange: ((wantsPointer: boolean) => void) | undefined, inControl: () => boolean, showPrompt: () => void = () => {}): Focus => ({
   panel: () => onFocusChange?.(false),
-  settle: () => onFocusChange?.(inControl()),
+  settle: () => {
+    const back = inControl();
+    onFocusChange?.(back);
+    if (back) showPrompt();
+  },
 });
 
 /** A system toast that goes away on its own; a key with its parameters follows the language while up. */

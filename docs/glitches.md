@@ -2480,6 +2480,42 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (systems/traffic-system.ts)
 - Test przyjęcia: drive(14, 1081, 448, gracz (1067; 423)): żadne auto nie stoi dłużej niż 20 s
 
+### G-1085 Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
+- Ważność: S3 · Zasięg: parkingi z miejscami obok siebie (249 aut)
+- Opis: Punkt przy drzwiach, w którym klip wsiadania stawia Seki (1,24 m od bioder kierowcy w lewo), leży w obrysie auta na sąsiednim miejscu w 580 z 996 prób (sonda weryfikatora PR #1312, 3.12). Seki dochodzi do drzwi przez blachę sąsiada. Było tak przed #1312.
+- Status: nowy
+- Pakiet właściciela: sim (world/vehicle)
+
+### G-1086 Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
+- Ważność: S4 · Zasięg: 7 z 1192 prób (auta 134, 145, 287)
+- Opis: Dojście do drzwi (door-approach.ts, PR #1312) omija tylko obrys własnego auta; przy wolnym miejscu przy drzwiach droga wokół auta czasem przecina sąsiednie auto (sonda weryfikatora, 3.12). Bryły miasta też jej nie zatrzymują (różnica opisana w ADR-0097).
+- Status: nowy
+- Pakiet właściciela: sim (world/vehicle)
+
+### G-1087 Zapis w trakcie dojścia do auta gubi drogę i czekanie
+- Ważność: S4 · Zasięg: zapis i wczytanie w czasie wsiadania
+- Opis: saved-cars.ts:51 zapisuje z aktu wsiadania tylko rodzaj i czas klipu. Po wczytaniu Seki od razu siedzi w aucie, bez dojścia i bez czekania przy drzwiach (weryfikator PR #1312, 3.12). Czas czekania ginął już wcześniej.
+- Status: nowy
+- Pakiet właściciela: sim (world/vehicle)
+
+### G-1088 Seki przechodzi przez własne auto z fizyką
+- Ważność: S3 · Zasięg: auta gracza zostawione w mieście
+- Opis: Ciało Seki nie zderza się z bryłą auta z fizyką, które zostawiła (zauważone przy pracy nad G-1084, 3.12).
+- Status: nowy
+- Pakiet właściciela: sim
+
+### G-1089 Wysoki kierowca wyciągany z auta przebija dach o ok. 3 cm
+- Ważność: S4 · Zasięg: przechodnie wyglądu 3 i 4 (1,84 i 1,92 m)
+- Opis: W niskim fotelu (ADR-0097, 3.12) najwyżsi z tłumu sięgają czubkiem głowy 1,06 m, do 3 cm ponad dach zbliżenia. Widać to tylko u kierowcy wyciąganego z auta w pierwszej chwili.
+- Status: nowy
+- Pakiet właściciela: engine (renderer/clips)
+
+### G-1090 Obrzeże drzwi na poziomym kołnierzu leży w płaszczyźnie ściany
+- Ważność: S4 · Zasięg: drzwi sportowego auta z bliska
+- Opis: Kopia drzwi przesunięta w poprzek auta (PR #1313) daje na poziomym kołnierzu nad szybą 24 czworokąty obrzeża w płaszczyźnie ściany kołnierza, z normalną niejednoznaczną; może migotać, gdy krawędź kołnierza widać (weryfikator #1313, 3.12).
+- Status: nowy
+- Pakiet właściciela: engine (renderer)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
