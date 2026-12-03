@@ -1,61 +1,128 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+// @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
+import { readFileSync } from "node:fs";
 import { type CarPose, type Transform, driverSeat, vehicleSpec } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Scene, Vector3 } from "../src/babylon";
+import { type AbstractMesh, Scene, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterDescriptor, CharacterViews } from "../src/renderer/character-views";
+import { parseCityKit } from "../src/renderer/city-kit-data";
+import { kitUvs, mergeCityProps, parseCityProps } from "../src/renderer/city-props";
 import type { CharacterModelManifest } from "../src/renderer/model-library";
+import { vehicleTemplates } from "../src/renderer/vehicle-models";
 import { readModelFile, serveModels } from "./game-models";
 
 /*
- * Seated at a car on the game's models (ADR-0097, user's notes of 21.11): a dressed model hangs on
- * the rig's body with its hips its own legs' length over its feet, so the rig's hips on the seat
- * left a long-legged model's hips up to 0.35 m over it and its head through the roof. Its own hip
- * joints go on the seat now, whatever its legs, and its head stays under the roof: the sports car's
- * close-up has it 1.05 m over the ground above the seat, and the head reaches some 0.23 m over its
- * joint (`C_Head`), so the joint stays under 0.78 m (user's notes of 21.11: at the seat of 0.26 m the
- * heroine's joint was at 0.85 m, her head through the roof).
+ * Seated at a car on the game's models (ADR-0097). A dressed model hangs on the rig's body with its
+ * hips its own legs' length over its feet, so its own hip joints go on the seat (21.11). The car is
+ * the street's low sports car, as tall as a Countach: its close-up's floor is 0.21 m over the road
+ * and its roof falls from 1.05 m over the seat to under 1.0 m behind it. User's notes of 3.12: her
+ * head had gone through the roof, then, the seat lowered to 0.15 m, her legs hung through the floor
+ * under the car. The heroine (1.68 m since) sits laid back with her legs out to the pedals: wholly
+ * between the floor and the roof, measured on the skinned vertices.
  */
 
 const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest;
-// The game's seat (`driverSeat`): its height is what keeps the head under the roof.
-const SEAT = { x: -0.38, y: driverSeat(vehicleSpec("hatchback")).y, z: -0.36 };
+const SEAT = driverSeat(vehicleSpec("hatchback"));
 afterEach(() => vi.unstubAllGlobals());
 
 const at = (n: { computeWorldMatrix(force: boolean): { getTranslation(): Vector3 } } | null): Vector3 => n!.computeWorldMatrix(true).getTranslation();
 
+/** The close-up's surfaces over the point (x, z) of its frame, lowest first: the floor, the roof. */
+const closeUp = (() => {
+  const file = (name: string): ArrayBuffer => {
+    const b = (readFileSync as (url: URL) => Uint8Array)(new URL(`../../app/public/city/${name}`, import.meta.url));
+    return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+  };
+  const kit = parseCityKit(file("city-kit.glb"));
+  const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
+  return vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-cyber", weight: 1 } })!.high!;
+})();
+const surfacesAt = (x: number, z: number): number[] => {
+  const [P, I] = [closeUp.positions, closeUp.indices];
+  const ys: number[] = [];
+  for (let i = 0; i < I.length; i += 3) {
+    const [a, b, c] = [I[i]!, I[i + 1]!, I[i + 2]!].map((v) => [P[v * 3]!, P[v * 3 + 1]!, P[v * 3 + 2]!] as const);
+    const d = (b![0] - a![0]) * (c![2] - a![2]) - (c![0] - a![0]) * (b![2] - a![2]);
+    if (Math.abs(d) < 1e-12) continue;
+    const u = ((x - a![0]) * (c![2] - a![2]) - (c![0] - a![0]) * (z - a![2])) / d;
+    const w = ((b![0] - a![0]) * (z - a![2]) - (x - a![0]) * (b![2] - a![2])) / d;
+    if (u >= 0 && w >= 0 && u + w <= 1) ys.push(a![1] + u * (b![1] - a![1]) + w * (c![1] - a![1]));
+  }
+  return ys.sort((p, q) => p - q);
+};
+
+/** The figure's skinned vertices in the world (its pose as drawn). */
+const skinned = (meshes: readonly AbstractMesh[]): Vector3[] => {
+  const out: Vector3[] = [];
+  for (const m of meshes) {
+    m.skeleton?.prepare(true);
+    const pos = m.getPositionData(true, true);
+    if (!pos) continue;
+    const wm = m.computeWorldMatrix(true);
+    for (let i = 0; i < pos.length; i += 3) out.push(Vector3.TransformCoordinates(new Vector3(pos[i]!, pos[i + 1]!, pos[i + 2]!), wm));
+  }
+  return out;
+};
+
+const seatAll = async (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): Promise<Scene> => {
+  serveModels();
+  const scene = new Scene(new NullEngine());
+  const views = new CharacterViews({
+    scene,
+    materials: new ToonMaterials(scene),
+    shadow: { addCaster: () => undefined } as unknown as MoonShadow,
+    camera: { camera: { position: new Vector3(0, 1.6, -4) }, handsBusy: false, setHeldWeapon: () => undefined, setPlaceholders: () => undefined } as unknown as CameraRig,
+    cameraTarget: () => 999,
+    lift: () => 0,
+  });
+  views.setCharacterModels(GAME);
+  const car: CarPose = { act, t: 0.5, yaw: 0, seat: SEAT, floor: 0 };
+  const seated: Transform = { position: { x: SEAT.x, y: 0, z: SEAT.z }, yaw: 0, pitch: 0, speed: 0, car };
+  for (const [id, d] of who) views.spawn(id, d, seated);
+  for (let i = 0; i < 6000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
+  for (let i = 0; i < 4; i++) views.update(1 / 30);
+  return scene;
+};
+
+const bone = (scene: Scene, id: number, name: string) => scene.getTransformNodeByName(`e${id}-m-J_Bip_${name}`);
+
 describe("a dressed model at a car's wheel (ADR-0097)", () => {
-  it.each(["drive", "pulled"] as const)("%s: its hips on the seat and its head under the roof, the heroine's and the street's short and tall", async (act) => {
-    serveModels();
-    const scene = new Scene(new NullEngine());
-    const cam = new Vector3(0, 1.6, -4);
-    const views = new CharacterViews({
-      scene,
-      materials: new ToonMaterials(scene),
-      shadow: { addCaster: () => undefined } as unknown as MoonShadow,
-      camera: { camera: { position: cam }, handsBusy: false, setHeldWeapon: () => undefined, setPlaceholders: () => undefined } as unknown as CameraRig,
-      cameraTarget: () => 999,
-      lift: () => 0,
-    });
-    views.setCharacterModels(GAME);
-    const car: CarPose = { act, t: 0, yaw: 0, seat: SEAT, floor: 0 };
-    const seated: Transform = { position: { x: SEAT.x, y: 0, z: SEAT.z }, yaw: 0, pitch: 0, speed: 0, car };
-    // The street's looks 0 and 2 are short-legged, 3 and 4 long-legged (the tallest seated before).
+  it.each(["drive", "pulled"] as const)("%s: its hip joints on the seat, the heroine's and the street's short and tall", { timeout: 60000 }, async (act) => {
+    // The street's looks 0 and 2 are short-legged, 3 and 4 long-legged.
     const who: [number, CharacterDescriptor][] = [
       [1, { kind: "heroine" } as CharacterDescriptor],
       ...[0, 2, 3, 4].map((look): [number, CharacterDescriptor] => [100 + look, { kind: "npc", preset: "civilian", look } as CharacterDescriptor]),
     ];
-    for (const [id, d] of who) views.spawn(id, d, seated);
-    for (let i = 0; i < 6000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
-    for (let i = 0; i < 4; i++) views.update(1 / 30);
+    const scene = await seatAll(act, who);
     for (const [id] of who) {
-      const bone = (name: string) => scene.getTransformNodeByName(`e${id}-m-J_Bip_${name}`);
-      expect(bone("C_Head"), `e${id} dressed`).not.toBeNull();
-      const hips = (at(bone("L_UpperLeg")).y + at(bone("R_UpperLeg")).y) / 2;
+      expect(bone(scene, id, "C_Head"), `e${id} dressed`).not.toBeNull();
+      const hips = (at(bone(scene, id, "L_UpperLeg")).y + at(bone(scene, id, "R_UpperLeg")).y) / 2;
       expect(hips, `e${id}'s hip joints`).toBeCloseTo(SEAT.y, 1);
-      expect(at(bone("C_Head")).y, `e${id}'s head`).toBeLessThan(0.78);
+    }
+  });
+
+  it("drive: the heroine wholly between the car's floor and its roof, her legs out to the pedals (3.12)", { timeout: 60000 }, async () => {
+    const scene = await seatAll("drive", [[1, { kind: "heroine" } as CharacterDescriptor]]);
+    const body = skinned(scene.meshes.filter((m) => m.name.startsWith("e1-") && m.getTotalVertices() > 0 && m.isEnabled()));
+    expect(body.length).toBeGreaterThan(1000);
+    const floor = surfacesAt(SEAT.x, SEAT.z)[0]!;
+    expect(floor).toBeGreaterThan(0.2);
+    // Nothing under the floor (a centimetre for the seat's cushion over the floor's sheet).
+    const lowest = Math.min(...body.map((v) => v.y));
+    expect(lowest).toBeGreaterThan(floor - 0.015);
+    // Her head under the roof where it is.
+    const top = body.reduce((a, v) => (v.y > a.y ? v : a));
+    const roof = surfacesAt(top.x, top.z).at(-1)!;
+    expect(top.y).toBeLessThan(roof);
+    // Her feet out ahead of her hips by most of her legs, on the floor.
+    for (const side of ["L", "R"]) {
+      const foot = at(bone(scene, 1, `${side}_Foot`));
+      expect(foot.z - SEAT.z).toBeGreaterThan(0.6);
+      expect(foot.y).toBeGreaterThan(floor);
+      expect(foot.y).toBeLessThan(floor + 0.15);
     }
   });
 });

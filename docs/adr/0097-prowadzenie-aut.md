@@ -193,6 +193,24 @@ Havok ma sens po stronie renderera dla rzeczy, które nie wpływają na rozgrywk
 - `DRIVER_HIPS` w `driverSeat` ma teraz 0,15 m: niski fotel jak w Countachu. Staw głowy bohaterki jest na 0,74 m, najwyższego modelu z tłumu na 0,75 m, czubek głowy ok. 0,97 m pod dachem 1,05 m.
 - Test `car-seat-model` bierze wysokość fotela z `driverSeat` i wymaga stawu głowy poniżej 0,78 m. Przy starym fotelu pada (0,85 m), przy nowym przechodzi. `car-pulled-head` dostał nowy fotel.
 
+## Seki w niskim fotelu (3.12, uwagi użytkownika)
+- Zgłoszenie: po obniżeniu fotela do 0,15 m głowa nie wystaje już nad dach, ale podczas jazdy postać przebija model i widać ją pod podwoziem. Użytkownik woli dobrą kalibrację od chowania postaci i prosi o sprawdzenie skali Seki wobec świata.
+- Pomiar (modele gry, wierzchołki po skinningu, `car-seat-model.test.ts`):
+  - Seki stała 1,88 m (model `seki.vrm` w skali 1,15), a tłum ma 1,62–1,92 m;
+  - auto zbliżenia ma 4,10 × 1,75 × 1,07 m, jak Countach (4,14 × 1,89 × 1,07 m); podłoga kabiny jest na 0,21 m, a dach nad fotelem na 1,05 m i opada za nim do 1,03 m na 0,3 m i 0,96 m na 0,6 m;
+  - biodra na 0,15 m były 6 cm pod podłogą. Klip „Driving” siedzi na krześle (uda poziomo, golenie pionowo), więc stopy schodziły 0,4–0,6 m pod podłogę, pod auto;
+  - w Countachu mieszczą się kierowcy do ok. 1,80 m, wyżsi trą głową o podsufitkę (test drogowy Octane, relacje właścicieli).
+- Decyzja użytkownika (`docs/decyzje.md`): Seki zmniejszona do ok. 1,70 m, skala modelu 1,04, czyli 1,68 m.
+- Wzorzec: ułożenie kierowcy w nisko zabudowanym aucie sportowym (projektowanie stanowiska kierowcy wg punktu H, SAE J1100/J826): nisko punkt bioder, oparcie odchylone, nogi prawie proste do pedałów, pięty na podłodze. W grach odpowiada mu osobny zestaw animacji siedzenia dla klasy pojazdu (np. niskie auta sportowe w grach z otwartym światem). Nie mamy osobnego klipu, więc `car-seat-pose.ts` przerabia „Driving”:
+  - tułów odchylony w tył o 30° wokół bioder, głowa obrócona z powrotem do poziomu;
+  - nogi do przodu: uda 10° w górę do kolan, golenie 8° w dół do pięt na podłodze;
+  - ręce zostają z klipu;
+  - przy wsiadaniu i wysiadaniu ułożenie idzie za tym, jak bardzo postać siedzi w klipie (to samo `stand`, którym biodra przechodzą z fotela na stojąco), więc koniec wsiadania i początek wysiadania łączą się z jazdą.
+- `DRIVER_HIPS` w `driverSeat` ma 0,33 m, czyli stawy biodrowe ok. 12 cm nad podłogą, jak przy siedzeniu na podłodze kabiny.
+- Wynik dla Seki: najniższy punkt 0,201 m (tył siedzenia, 1 cm poniżej arkusza podłogi), stopy 0,1 m nad podłogą, czubek głowy 1,017 m pod dachem 1,030 m w tym miejscu.
+- Ograniczenie: najwyżsi z tłumu (1,84 i 1,92 m) w fotelu sięgają 1,06 m, czyli do 3 cm ponad dach. Widać to tylko u kierowcy wyciąganego z auta w pierwszej chwili.
+- Wysokość oczu w symulacji (`EYE_HEIGHT` 1,62 m) zostaje. Przy 1,68 m oczy modelu są na 1,51 m, więc kamera w widoku z oczu jest ok. 11 cm wyżej niż oczy postaci. Zmiana oczu w symulacji wpływa na strzał, wzrok SI i złoty hash, więc idzie osobno.
+
 ## Potrąceni piesi (21.11, klip użytkownika „Hit By Car”)
 - Pieszy uderzony autem szybciej niż 4 m/s (napaść, zdarzenie `VehicleRanOver`, jak dotąd) zostaje rzucony na jezdnię wzdłuż kierunku jazdy auta. Leży 0,8 s, wstaje w miejscu, gdzie upadł (ok. 1,6 m dalej), i wraca do własnej SI (zwykle ucieka przed przestępstwem). Wspólny moduł `struck.ts` prowadzi ten sam ciąg dla kierowcy wyrzuconego z przejętego auta.
 - Do kogo to nie dotyczy:
