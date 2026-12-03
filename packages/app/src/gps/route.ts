@@ -1,4 +1,4 @@
-import { BLOCKED, CELL, WALK, type WalkGrid, cellAt } from "./walk-grid";
+import { BLOCKED, CELL, CROWDED, SQUEEZE, WALK, type WalkGrid, cellAt } from "./walk-grid";
 
 /**
  * The GPS route on the walking grid (ADR-0106): A* (Hart, Nilsson and Raphael 1968) over eight
@@ -125,6 +125,9 @@ const octile = (grid: WalkGrid, a: number, b: number): number => {
   return (Math.max(dx, dz) + (SQRT2 - 1) * Math.min(dx, dz)) * WALK;
 };
 
+/** A side a diagonal step does not pass: blocked, or a small solid's middle. */
+const shut = (k: number): boolean => k === BLOCKED || k >= SQUEEZE;
+
 /** The cheapest cell path from `start` to `goal` (both walkable), or null when there is none. */
 export const searchCells = (grid: WalkGrid, start: number, goal: number): number[] | null => {
   const s = scratchFor(grid);
@@ -153,8 +156,8 @@ export const searchCells = (grid: WalkGrid, start: number, goal: number): number
       const n = nr * w + nc;
       const k = cost[n] as number;
       if (k === BLOCKED || s.closed[n] === s.stamp) continue;
-      // Diagonally only past two open sides: no squeezing between the corners of two buildings.
-      if (d >= 4 && (cost[cr * w + nc] === BLOCKED || cost[nr * w + cc] === BLOCKED)) continue;
+      // Diagonally only past two open sides: no squeezing between the corners of two buildings, or of two planters.
+      if (d >= 4 && (shut(cost[cr * w + nc] as number) || shut(cost[nr * w + cc] as number))) continue;
       const step = (d >= 4 ? SQRT2 : 1) * ((k + (cost[cur] as number)) / 2);
       const g1 = g0 + step;
       if (s.seen[n] === s.stamp && (s.g[n] as number) <= g1) continue;
@@ -168,15 +171,21 @@ export const searchCells = (grid: WalkGrid, start: number, goal: number): number
 };
 
 /**
- * Does a straight line between two cells' centres cross only open cells no dearer than `limit`?
+ * Does a straight line between two cells' centres cross only open cells no dearer than `limit`,
+ * and a `CROWDED` one (a bench beside it) only where the path did, between its places `lo` and `hi`
+ * (`at`: each crowded cell's place on the path)?
  * Every cell it touches, walked cell by cell ("A Fast Voxel Traversal Algorithm", Amanatides and
  * Woo 1987); through a corner both cells beside it count, as the search's diagonal does.
  */
-const clearLine = (grid: WalkGrid, a: number, b: number, limit: number): boolean => {
+const clearLine = (grid: WalkGrid, a: number, b: number, limit: number, at: ReadonlyMap<number, number>, lo: number, hi: number): boolean => {
   const w = grid.w;
   const ok = (c: number, r: number) => {
-    const k = grid.cost[r * w + c] as number;
-    return k !== BLOCKED && k <= limit;
+    const i = r * w + c;
+    const k = grid.cost[i] as number;
+    if (k === BLOCKED) return false;
+    if (k < CROWDED) return k <= limit;
+    const n = at.get(i);
+    return n !== undefined && n >= lo && n <= hi;
   };
   let c = a % w;
   let r = Math.floor(a / w);
@@ -208,17 +217,29 @@ const clearLine = (grid: WalkGrid, a: number, b: number, limit: number): boolean
   return true;
 };
 
-/** Keeps the corners of a cell path a straight line cannot skip. */
+/**
+ * Keeps the corners of a cell path a straight line cannot skip. A line between two corners keeps
+ * to cells no dearer than the dearest ground of the path between them, and goes by a small solid
+ * (`CROWDED`) only through the cells by it that the path itself went through: the path starting
+ * by a bench does not let the line run over the next one.
+ */
 export const pullStraight = (grid: WalkGrid, path: readonly number[]): number[] => {
   if (path.length <= 2) return [...path];
+  const ground = (cell: number) => {
+    const k = grid.cost[cell] as number;
+    return k >= CROWDED ? WALK : k;
+  };
+  // Each crowded cell's place on the path: the line from corner i to k may cross those in between.
+  const at = new Map<number, number>();
+  path.forEach((c, n) => (grid.cost[c] as number) >= CROWDED && at.set(c, n));
   const out = [path[0] as number];
   let i = 0;
   while (i < path.length - 1) {
     let j = i + 1;
-    let limit = Math.max(grid.cost[path[i] as number] as number, grid.cost[path[j] as number] as number);
+    let limit = Math.max(ground(path[i] as number), ground(path[j] as number));
     for (let k = j + 1; k < path.length; k++) {
-      const top = Math.max(limit, grid.cost[path[k] as number] as number);
-      if (!clearLine(grid, path[i] as number, path[k] as number, top)) break;
+      const top = Math.max(limit, ground(path[k] as number));
+      if (!clearLine(grid, path[i] as number, path[k] as number, top, at, i, k)) break;
       j = k;
       limit = top;
     }

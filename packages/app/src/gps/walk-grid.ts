@@ -8,7 +8,8 @@ import type { LublinChunkData } from "@seki/sim/lublin";
  * (`BLOCKED` none): sidewalks, footways, squares and crossings the cheapest, a carriageway and
  * grass dearer, so the route keeps to the walks as a pedestrian does. Buildings, water, the map's
  * walls and fences, the game's big solids and the ground it digs out block it; the ways of the map
- * and the passages under buildings open what a wall's cut or a gate leaves at this grain. One
+ * and the passages under buildings open what a wall's cut or a gate leaves at this grain. The
+ * game's small solids (a bench, a planter, a crate) make the cells they reach into dear. One
  * level: decks, interiors and the metro are not in it.
  */
 
@@ -19,6 +20,19 @@ export const BLOCKED = 0;
 export const WALK = 2;
 /** A carriageway, grass, or ground with no surface mapped. */
 export const OPEN = 3;
+/**
+ * A cell a small solid of the game reaches into, a body's radius around it included (a bench, a
+ * planter, a crate, a post), but not its middle: the route goes round it where a cell or two
+ * beside it is free, and through it where nothing else leads (a narrow walk with a bench).
+ */
+export const CROWDED = 6;
+/**
+ * A cell whose middle a small solid takes, a body's radius around it included: only a squeeze past
+ * it, if anything, and no diagonal step between two of them. The route goes round a row of planters
+ * or a stall where the way round is shorter than about 40 m, and through only where nothing else
+ * leads (a gap by a lamp post into a yard), so no corner of the city is shut off by a post.
+ */
+export const SQUEEZE = 40;
 
 export interface WalkGrid {
   readonly minX: number;
@@ -44,9 +58,11 @@ const COST: Readonly<Record<GroundSurface, number>> = {
   basin: BLOCKED,
 };
 
-/** The game's own solids (ADR-0045 set pieces) block the route from this size: a bench or a bin does not. */
+/** The game's own solids (ADR-0045 set pieces) block the route from this size; a smaller one makes its cells `CROWDED` or `SQUEEZE`. */
 const SOLID_SIDE = 2;
 const SOLID_HEIGHT = 1.5;
+/** The walker's radius (sim `content/walker-size.ts`): how far from a solid the middle of a body stays (m). */
+export const BODY_RADIUS = 0.38;
 
 /** Fills a polygon (flat `[x0, z0, x1, z1, …]`, world metres) by its cells' centres, even-odd. */
 export const fillPolygon = (g: WalkGrid, points: readonly number[], set: (i: number) => void): void => {
@@ -77,6 +93,60 @@ export const fillPolygon = (g: WalkGrid, points: readonly number[], set: (i: num
       const c0 = Math.max(0, Math.ceil(((xs[k] as number) - g.minX) / CELL - 0.5));
       const c1 = Math.min(g.w - 1, Math.floor(((xs[k + 1] as number) - g.minX) / CELL - 0.5));
       for (let c = c0; c <= c1; c++) set(r * g.w + c);
+    }
+  }
+};
+
+/**
+ * Every cell a convex polygon (world points) reaches into once grown by `radius`, a conservative
+ * rasterisation of its configuration-space obstacle: a cell is left out only when an axis (x, z or
+ * an edge's normal) parts it from the polygon by more than `radius`, so it errs on the side of a
+ * cell too many by at most (√2 − 1) · `radius` at a corner. `covered` tells the cells whose centre
+ * the grown polygon holds, by the same axes: a line through that centre would run into it.
+ */
+export const touchPolygon = (g: WalkGrid, points: readonly GroundPoint[], radius: number, set: (i: number, covered: boolean) => void): void => {
+  const n = points.length;
+  if (n === 0) return;
+  // The axes, four numbers each (normal x, z, the grown polygon's least and greatest projection): x, z, the edges' normals.
+  const axes: number[] = [];
+  const along = (nx: number, nz: number) => {
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const q of points) {
+      const d = q.x * nx + q.z * nz;
+      lo = Math.min(lo, d);
+      hi = Math.max(hi, d);
+    }
+    axes.push(nx, nz, lo - radius, hi + radius);
+  };
+  along(1, 0);
+  along(0, 1);
+  for (let a = 0, b = n - 1; a < n && n >= 3; b = a++) {
+    const pa = points[a] as GroundPoint;
+    const pb = points[b] as GroundPoint;
+    const len = Math.hypot(pa.x - pb.x, pa.z - pb.z);
+    if (len > 1e-6) along((pa.z - pb.z) / len, (pb.x - pa.x) / len);
+  }
+  const c0 = Math.max(0, Math.floor(((axes[2] as number) - g.minX) / CELL));
+  const c1 = Math.min(g.w - 1, Math.floor(((axes[3] as number) - g.minX) / CELL));
+  const r0 = Math.max(0, Math.floor(((axes[6] as number) - g.minZ) / CELL));
+  const r1 = Math.min(g.h - 1, Math.floor(((axes[7] as number) - g.minZ) / CELL));
+  for (let r = r0; r <= r1; r++) {
+    const cz = g.minZ + (r + 0.5) * CELL;
+    for (let c = c0; c <= c1; c++) {
+      const cx = g.minX + (c + 0.5) * CELL;
+      let apart = false;
+      let covered = true;
+      for (let k = 0; k < axes.length && !apart; k += 4) {
+        const nx = axes[k] as number;
+        const nz = axes[k + 1] as number;
+        // The cell along the axis: its centre's projection ± half its spread.
+        const mid = cx * nx + cz * nz;
+        const half = ((Math.abs(nx) + Math.abs(nz)) * CELL) / 2;
+        apart = mid + half < (axes[k + 2] as number) || mid - half > (axes[k + 3] as number);
+        covered &&= mid >= (axes[k + 2] as number) && mid <= (axes[k + 3] as number);
+      }
+      if (!apart) set(r * g.w + c, covered);
     }
   }
 };
@@ -144,11 +214,17 @@ interface SolidPart {
  * or a block's box, from every list the world streams. Before G-1071 only the chunks' own blocks
  * counted, and the route went through Alchemia's glass pavilion (prisms among the chunk's rooms).
  * A moving solid (a lift, a door, P-2's robots) is left out, as the AI's ground raster leaves it.
- * A part blocks where it stands on the ground (its underside within a step of the ground under it)
- * and rises past a bench: one raised higher is a deck or a floor over dug ground (Alchemia's terraces
+ * A part counts where it stands on the ground (its underside within a step of the ground under it)
+ * and rises past a step: one raised higher is a deck or a floor over dug ground (Alchemia's terraces
  * over the food hall) or stands on one, and this grid of one level on the terrain leaves those open.
+ * A big part blocks the cells whose centres it covers. A small one (a bench, a planter, a crate, a
+ * post, the pieces of a stall) makes dear every cell it reaches into, grown by a body's radius
+ * (configuration space, Lozano-Pérez 1983; the agent radius of Recast), the dearest those whose
+ * middle it takes: before, it was left out, and the route ran over the benches before Neon Koi,
+ * where a player who keeps to it stood for 3–4 s. Dear, not blocked: blocking the middles shut off
+ * 336 cells of yards behind a lamp post or a planter in a gap one cell wide.
  */
-const paintSolids = (g: WalkGrid, block: (i: number) => void): void => {
+const paintSolids = (g: WalkGrid, block: (i: number) => void, crowd: (i: number, covered: boolean) => void): void => {
   for (const [prop, chunk] of streamedProps()) {
     if (!prop.solid || prop.interior) continue;
     const e = propEntity(0, prop, chunk);
@@ -170,14 +246,15 @@ const paintSolids = (g: WalkGrid, block: (i: number) => void): void => {
       const xs = part.points.map((q) => q.x);
       const zs = part.points.map((q) => q.z);
       const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-      if (Math.max(x1 - x0, z1 - z0) < SOLID_SIDE) continue;
       const y = ground((x0 + x1) / 2, (z0 + z1) / 2).y;
-      if (part.top - y < SOLID_HEIGHT || part.bottom - y > STEP_HEIGHT) continue;
-      fillPolygon(
-        g,
-        part.points.flatMap((q) => [q.x, q.z]),
-        block,
-      );
+      if (part.bottom - y > STEP_HEIGHT || part.top - y <= STEP_HEIGHT) continue;
+      if (Math.max(x1 - x0, z1 - z0) >= SOLID_SIDE && part.top - y >= SOLID_HEIGHT) {
+        fillPolygon(
+          g,
+          part.points.flatMap((q) => [q.x, q.z]),
+          block,
+        );
+      } else touchPolygon(g, part.points, BODY_RADIUS, crowd);
     }
   }
 };
@@ -203,6 +280,9 @@ const paintCuts = (g: WalkGrid, block: (i: number) => void): void => {
 const paintObstacles = (g: WalkGrid, chunks: readonly LublinChunkData[]): void => {
   const block = (i: number) => (g.cost[i] = BLOCKED);
   const walk = (i: number) => (g.cost[i] = WALK);
+  const crowd = (i: number, covered: boolean) => {
+    if (g.cost[i] !== BLOCKED) g.cost[i] = Math.max(g.cost[i] as number, covered ? SQUEEZE : CROWDED);
+  };
   for (const c of chunks) for (const b of c.barriers ?? []) if (!BARRIER_OPENINGS.has(b.kind)) tracePolyline(g, b.line, block);
   for (const c of chunks) {
     for (const b of c.barriers ?? []) if (BARRIER_OPENINGS.has(b.kind)) tracePolyline(g, b.line, walk);
@@ -220,7 +300,7 @@ const paintObstacles = (g: WalkGrid, chunks: readonly LublinChunkData[]): void =
       );
     }
   }
-  paintSolids(g, block);
+  paintSolids(g, block, crowd);
   paintCuts(g, block);
   for (const c of chunks) for (const p of c.passages ?? []) tracePolyline(g, [p.from.x, p.from.z, p.to.x, p.to.z], walk);
 };
