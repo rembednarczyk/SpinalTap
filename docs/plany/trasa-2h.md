@@ -148,7 +148,7 @@ Propozycje T3 (3.12), w kolejności według odczucia z tabeli trasy:
    - Ryzyko: siatka 2 m może zamknąć wąskie przejścia. Wtedy komórka z drobną bryłą dostaje wysoki koszt zamiast blokady.
    - Miara: zatory ≥ 3 s w T1 na ziarnach 1–5 spadają z 6–25 s do 0.
    - Szacunek: średnia (`walk-grid.ts`, test `gps-session`, T1, dopisek do ograniczeń ADR-0106).
-2. **Krzywa trudności walk aktu I** (problem 7). **Decyzja użytkownika 3.12: wariant A** (profil NPC pałki, cios 30 → 15; `docs/decyzje.md`), do zrobienia po G-1081. Odczucie z wierszy 10–30 i 45–75 min, „pierwsza walka czytelna, wygrana z wysiłkiem”: kurier nie stawia oporu, a pierwsze zlecenie potrafi zabić. Wzorzec: krzywa trudności (difficulty ramp; Schell, „The Art of Game Design”, rozdział o krzywej zainteresowania).
+2. **Krzywa trudności walk aktu I** (problem 7). **Decyzja użytkownika 3.12: wariant A** (profil NPC pałki, cios 30 → 15; `docs/decyzje.md`), zrobiony 3.12 (gałąź `feat/palka-npc`, wynik w „T3 nr 2: pomiar” niżej). Odczucie z wierszy 10–30 i 45–75 min, „pierwsza walka czytelna, wygrana z wysiłkiem”: kurier nie stawia oporu, a pierwsze zlecenie potrafi zabić. Wzorzec: krzywa trudności (difficulty ramp; Schell, „The Art of Game Design”, rozdział o krzywej zainteresowania).
    - Najpierw pomiar (mała): mediana co najmniej trzech ziaren, kto i z jakiej odległości zadaje obrażenia na parkingu i przy wraku, i czy to skutek mgły albo ucieczki. Zrobiony 3.12, wyniki i warianty reguły w „T3 nr 2: pomiar” niżej.
    - Potem jedna reguła dla wszystkich zleceń Kaito (średnia): np. pierwsze zlecenie z mniejszą liczbą wrogów albo dłuższą reakcją gangerów. Jeśli zmiana idzie przez symulację, rusza złoty hash.
 3. **GPS z wnętrz przez drzwi** (problem 4, ADR-0106, etap 5). Odczucie z wiersza 0–10 min: pierwsza linia, którą gracz widzi po przebudzeniu, wychodzi z kliniki przez ścianę, a z baru na podwórze za Koi prowadzi dookoła budynku zamiast tylnymi drzwiami. Niżej niż 1 i 2, bo gracz widzi drzwi, a zator i śmierć czuje bardziej.
@@ -231,6 +231,12 @@ Wielkość skoku (5 razy więcej obrażeń, jedno uratowanie) wynika z przypadku
   - Sam C nie wystarcza. Mniejszy mnożnik ma sens dopiero po pierwszym playteście (T2), gdy wiadomo, jak gracz celujący na telefonie wypada przy bocie.
 
 Rekomendacja: wariant A teraz. Kurier zostaje łatwy (12 HP). Czy to przeszkadza, rozstrzygnie T2 (pytanie 3). Jeśli tak, dźwignią jest C z mnożnikiem mniejszym niż 2 albo czujniejsza eskorta kuriera.
+
+**Wariant A zrobiony (3.12, gałąź `feat/palka-npc`).** Pałka dostała w katalogu profil `npc` z ciosem 15. Ten profil ma już każda broń palna wrogów, więc nie trzeba było nowego wpisu broni. Pałka gracza (łup Hebi, sklep) dalej bije za 30. Pałkę nosi tylko `hebi_brawler`. Pomiar przed i po na tej samej bazie main:
+- Test tempa walki (`combat-pace.test.ts`) ma wiersz brawlera. Zgon biernego gracza z 20 m na ziarnach 1–10, Normalny: Plac Litewski 9,4–9,8 s → 15,4–17,2 s, W-3 8,2–9,7 s → 13,9–15,7 s. Zabicie brawlera przez bota bez zmian (0,9–1,4 s).
+- Trasa T1 (sonda `RouteWalker`, ziarna 77 i 1–21). Baza to main `ec17ddc5`, 10 commitów po pomiarze wyżej (`97005eb5`), i przebiegi już się różnią: brawler rani teraz gracza na 5 ziarnach z 22 (4, 12, 14, 15, 21), a na ziarnach 1 i 5 już nie. Na tych pięciu zlecenie kosztuje medianę 129 HP (95–149) przed i 78 HP (56–98) po. Obrażenia od brawlera spadają z 93 do 42 HP (mediana), uratowania z 4 do 0. Na pozostałych 17 ziarnach i u kuriera (mediana 12 HP) wynik się nie zmienia, więc mediana zlecenia ze wszystkich 22 ziaren stoi na 22 HP.
+- Korytarz S W-3 (`w3-start-save-session`, ziarna 75–79): wyniki identyczne przed i po (mediana zdrowia 0,639), bo w W-3 nie ma brawlerów.
+- Złoty hash podłogi: `319fc2dc` → `c1cf8709` (`floor-brawler`).
 
 ## Pytania do playtestu (T2)
 

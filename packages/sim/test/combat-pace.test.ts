@@ -33,7 +33,7 @@ export const PACE_TARGETS = {
 } as const;
 
 type Scene = "plac" | "w3";
-type Foe = "hebi_ganger" | "hebi_enforcer" | "tessen_guard";
+type Foe = "hebi_ganger" | "hebi_enforcer" | "tessen_guard" | "hebi_brawler";
 
 const SCENES: Readonly<Record<Scene, { readonly at: Vec3; readonly level: number }>> = {
   plac: { at: STREET_START, level: 1 },
@@ -99,17 +99,30 @@ interface Pace {
  * moved five deaths by a few seconds either way (seeds 1-10): Plac Litewski, tessen_guard normal
  * 21.7-47.8 and hard 9.8-31.7 (past the cap: no upper bound); W-3, hebi_enforcer normal 21.7-50.8,
  * tessen_guard normal 18.3-45.6 and hard 5.6-24.4.
+ *
+ * The brawler's row (3.12, the user's decision "A: a weaker NPC baton", ADR-0019): its swing got
+ * its own NPC profile, 15 against the player's 30. Seeds 1-10, seconds, before and after:
+ *   Plac Litewski  story  kill 0.87-1.15  death 13.9-15.7 -> 26.7-28.1
+ *                  normal kill 0.87-1.43  death  9.4-9.8  -> 15.4-17.2
+ *                  hard   kill 1.15-1.43  death  7.8-8.2  -> 12.1-12.8
+ *   W-3            story  kill 0.87       death 13.6-14.3 -> 22.7-24.6
+ *                  normal kill 0.87-1.15  death  8.2-9.7  -> 13.9-15.7
+ *                  hard   kill 1.15-1.43  death  6.7-8.2  -> 10.9-12.7
+ * The kill does not move (the bot shoots it on its way in). It walks the 20 m before its first swing,
+ * so from nearer it kills sooner: at level 4 from 2 m in 10.9 s (5.1 s with the player's blow).
  */
 const TODAY: Readonly<Record<Scene, Readonly<Record<Foe, Readonly<Record<DifficultyPresetId, Pace>>>>>> = {
   plac: {
     hebi_ganger: { story: { kill: [0.3, 1.2], die: [DIE_CAP, null] }, normal: { kill: [0.55, 1.45], die: [DIE_CAP, null] }, hard: { kill: [0.85, 1.75], die: [DIE_CAP, null] } },
     hebi_enforcer: { story: { kill: [1.1, 2.0], die: [DIE_CAP, null] }, normal: { kill: [1.1, 2.3], die: [DIE_CAP, null] }, hard: { kill: [1.7, 2.9], die: [15, null] } },
     tessen_guard: { story: { kill: [0.85, 1.75], die: [DIE_CAP, null] }, normal: { kill: [1.1, 2.9], die: [19.5, null] }, hard: { kill: [1.4, 3.15], die: [6, null] } },
+    hebi_brawler: { story: { kill: [0.55, 1.45], die: [24, null] }, normal: { kill: [0.55, 1.75], die: [14, 19] }, hard: { kill: [0.85, 1.75], die: [11, 14] } },
   },
   w3: {
     hebi_ganger: { story: { kill: [0.3, 1.2], die: [DIE_CAP, null] }, normal: { kill: [0.55, 1.45], die: [DIE_CAP, null] }, hard: { kill: [0.55, 1.75], die: [28, null] } },
     hebi_enforcer: { story: { kill: [0.85, 1.75], die: [DIE_CAP, null] }, normal: { kill: [1.1, 2.3], die: [19.5, null] }, hard: { kill: [1.4, 2.6], die: [11, 27] } },
     tessen_guard: { story: { kill: [0.85, 1.75], die: [DIE_CAP, null] }, normal: { kill: [1.1, 2.0], die: [16.5, null] }, hard: { kill: [1.4, 2.9], die: [5, 27] } },
+    hebi_brawler: { story: { kill: [0.55, 1.2], die: [20.5, 27] }, normal: { kill: [0.55, 1.45], die: [12.5, 17.5] }, hard: { kill: [0.85, 1.75], die: [10, 14] } },
   },
 };
 
@@ -175,7 +188,7 @@ const timeToDie = (scene: Scene, type: Foe, preset: DifficultyPresetId, seed: nu
 };
 
 const CASES = (["plac", "w3"] as const).flatMap((scene) =>
-  (["hebi_ganger", "hebi_enforcer", "tessen_guard"] as const).flatMap((type) => (["story", "normal", "hard"] as const).map((preset) => [scene, type, preset] as const)),
+  (["hebi_ganger", "hebi_enforcer", "tessen_guard", "hebi_brawler"] as const).flatMap((type) => (["story", "normal", "hard"] as const).map((preset) => [scene, type, preset] as const)),
 );
 
 describe("the pace of a fight with one enemy, today (ADR-0089, stage 1)", () => {

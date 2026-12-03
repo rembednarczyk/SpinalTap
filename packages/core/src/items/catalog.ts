@@ -636,6 +636,10 @@ export const WEAPON_CATALOG = {
     alertRadius: MELEE_ALERT,
     value: 250,
     look: "baton",
+    // The brawler's swing (ADR-0019, the user's decision of 3.12): half the player's blow. With hers
+    // a Hebi brawler at level 4 took 31 HP a swing and killed a passive player in 5 s, against
+    // ADR-0089's 10-14 s for Hebi. The player's baton, from loot or the shop, keeps its 30.
+    npc: { damage: 15, interval: 0.6, range: 2.2, spread: NO_SPREAD },
     melee: {
       combo: [
         { damage: 1, windup: 0.16, recovery: 0.3, stagger: 0.45 },
