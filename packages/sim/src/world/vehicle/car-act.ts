@@ -22,15 +22,20 @@ export type CarActKind = keyof typeof CAR_ACT;
 export interface CarActState {
   readonly kind: CarActKind;
   t: number;
-  /** Seconds it waits at the start first: at the door while the driver is pulled out. */
+  /** Seconds it waits at the start first, standing at the door: while the driver is pulled out, the window smashed. */
   hold: number;
+  /** Getting in: the way she still walks to the door before the clip (`door-approach.ts`); empty once there. */
+  readonly walk?: { x: number; z: number }[];
 }
 
-export const startAct = (kind: CarActKind, hold = 0): CarActState => ({ kind, t: CAR_ACT[kind].from, hold });
+export const startAct = (kind: CarActKind, hold = 0, walk?: { x: number; z: number }[]): CarActState => ({ kind, t: CAR_ACT[kind].from, hold, ...(walk ? { walk } : {}) });
 
-/** Plays the act on by `dt` seconds; true once its clip is through. */
+/** True while she is still on her feet before the clip: walking to the door or waiting at it. */
+export const beforeClip = (act: CarActState): boolean => act.hold > 0 || (act.walk?.length ?? 0) > 0;
+
+/** Plays the act on by `dt` seconds; true once its clip is through. The wait counts down while she walks to the door. */
 export const stepAct = (act: CarActState, dt: number): boolean => {
-  if (act.hold > 0) {
+  if (beforeClip(act)) {
     act.hold = Math.max(0, act.hold - dt);
     return false;
   }

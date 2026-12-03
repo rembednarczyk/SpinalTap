@@ -64,6 +64,53 @@ const takenAndStopped = (): { sim: Simulation; mine: () => Entity } => {
   return { sim, mine };
 };
 
+/** The clip table's spots (`door-approach.ts`): the getting-in clip starts her 1.24 m out of the driver's hips to the car's left and 0.155 m back; getting out leaves her 1.23 m out. */
+const fromSeat = (pose: NonNullable<Entity["carPose"]>, out: number, back: number) => ({
+  x: pose.seat.x - Math.cos(pose.yaw) * out - Math.sin(pose.yaw) * back,
+  z: pose.seat.z + Math.sin(pose.yaw) * out - Math.cos(pose.yaw) * back,
+});
+
+describe("getting in and out without a freeze or a jump (user's notes of 3.12)", () => {
+  it("walks her to the door while the driver is pulled out, plays the clip on from there without a still frame, and leaves her where the clip ends", () => {
+    const { sim } = inTheWay();
+    for (let i = 0; i < 300 && sim.session.focusPrompt !== TAKE_CAR_PROMPT; i++) sim.step();
+    const p = playerOf(sim);
+    let last = { ...p.position };
+    let longestStep = 0;
+    let atClip: { x: number; z: number } | null = null;
+    let lastT = -1;
+    let stillFrames = 0;
+    sim.step(press({ interact: true }));
+    for (let n = 0; sim.session.carAct && n < 600; n++) {
+      if (!p.carPose) {
+        longestStep = Math.max(longestStep, Math.hypot(p.position.x - last.x, p.position.z - last.z));
+        last = { ...p.position };
+      } else if (p.carPose.act === "enter") {
+        atClip ??= fromSeat(p.carPose, 1.24, 0.155);
+        if (p.carPose.t === lastT) stillFrames++;
+        lastT = p.carPose.t;
+      }
+      sim.step();
+    }
+    // On her feet she walks, no step farther than a brisk walk's; the clip starts where she stopped.
+    expect(longestStep).toBeLessThan(0.1);
+    expect(atClip).not.toBeNull();
+    expect(Math.hypot(atClip!.x - last.x, atClip!.z - last.z)).toBeLessThan(0.1);
+    // The clip runs on every step: no frame held while the driver is pulled out (it held 89 steps).
+    expect(stillFrames).toBe(0);
+    // Out: she stands where the clip of getting out leaves her.
+    for (let i = 0; i < 30; i++) sim.step();
+    sim.step(press({ interact: true }));
+    let pose = p.carPose!;
+    while (sim.session.carAct) {
+      pose = p.carPose ?? pose;
+      sim.step();
+    }
+    const out = fromSeat(pose, 1.23, 0);
+    expect(Math.hypot(out.x - p.position.x, out.z - p.position.z)).toBeLessThan(0.1);
+  });
+});
+
 /**
  * A post where she would step out of the car's `side` (-1 left, 1 right): 0.5 m square, 3 m tall,
  * 1.6 m from the car's middle and 0.4 m ahead of it, clear of the body whatever the car's heading.
@@ -102,14 +149,15 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     sim.step(press({ interact: true }));
     expect(sim.session.driving).not.toBeNull();
     expect([...sim.world].some((e) => e.id === car.id)).toBe(false);
-    // She gets in with the clip (ADR-0097, 21.11): the car stands meanwhile and the throttle waits.
+    // She gets in with the clip (ADR-0097, 21.11): first on her feet to the door (6 m ahead of the car, round
+    // its front), the car standing meanwhile and the throttle waiting; then the clip.
     expect(sim.session.carAct?.kind).toBe("enter");
     sim.step(press({ moveZ: 1 }));
-    expect(playerOf(sim).carPose?.act).toBe("enter");
+    expect(playerOf(sim).carPose).toBeUndefined();
     const steps = untilActDone(sim);
-    // At the door while its driver is pulled out (1.5 s), then in (2.7 s).
-    expect(steps).toBeGreaterThan(210);
-    expect(steps).toBeLessThan(290);
+    // To the door and waiting there while its driver is pulled out (at least 1.5 s), then in (2.7 s).
+    expect(steps).toBeGreaterThan(250);
+    expect(steps).toBeLessThan(340);
     expect(playerOf(sim).carPose?.act).toBe("drive");
     const mine = () => [...sim.world].find((e) => e.id === sim.session.driving)!;
     const from = { ...mine().position };

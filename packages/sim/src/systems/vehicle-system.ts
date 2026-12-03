@@ -3,7 +3,8 @@ import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { type V3, attitude, toWorld, v3 } from "../world/vehicle/frame";
 import { type CarState, forwardSpeed, newCar } from "../world/vehicle/state";
-import { type CarActState, HELD, JACK_WAIT, doorTarget, seatInWorld, startAct, stepAct, stepDoor } from "../world/vehicle/car-act";
+import { type CarActState, HELD, JACK_WAIT, beforeClip, doorTarget, seatInWorld, startAct, stepAct, stepDoor } from "../world/vehicle/car-act";
+import { approachPath, doorFacing, exitSpot, stepApproach } from "../world/vehicle/door-approach";
 import { DRIVER_ID_BASE, ejectDriver, stepEjectedDrivers } from "../world/vehicle/ejected-driver";
 import { stepStruckBodies } from "../world/vehicle/struck";
 import { driveCar, wake } from "../world/vehicle/step";
@@ -82,9 +83,8 @@ export const takeCar = (ctx: SimContext, player: Entity, v: Entity & { vehicle: 
   const e = addCar(ctx, view.model, view.tint, v.position, v.yaw);
   // Its driver pulled out and thrown onto the road first (ADR-0097, clips of 21.11), then she gets in.
   ejectDriver(ctx, DRIVER_ID_BASE + (e.id - PLAYER_CAR_ID_BASE), seatInWorld(e.car), v.yaw, v.position.y);
-  ctx.session.carAct = startAct("enter", JACK_WAIT);
+  ctx.session.carAct = startAct("enter", JACK_WAIT, approachPath(e.car, player.position));
   ctx.bus.emit("VehicleEntered", { vehicleId: e.id, from: "traffic" });
-  placeSeat(player, e);
   return e;
 };
 
@@ -109,9 +109,8 @@ export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car =
   raiseFlag(ctx, parkedTakenFlag(index));
   ctx.world.remove(p);
   const e = addCar(ctx, model, tint, p.position, yaw);
-  ctx.session.carAct = startAct("enter", BREAK_IN_WAIT);
+  ctx.session.carAct = startAct("enter", BREAK_IN_WAIT, approachPath(e.car, player.position));
   ctx.bus.emit("VehicleEntered", { vehicleId: e.id, from: "parked" });
-  placeSeat(player, e);
   return e;
 };
 
@@ -137,9 +136,27 @@ export const ownCarToEnter = (ctx: SimContext, player: Entity): Car | null => {
 const getIn = (ctx: SimContext, player: Entity, car: Car): void => {
   wake(car.car);
   ctx.session.driving = car.id;
-  ctx.session.carAct = startAct("enter");
+  ctx.session.carAct = startAct("enter", 0, approachPath(car.car, player.position));
   ctx.bus.emit("VehicleEntered", { vehicleId: car.id, from: "own" });
+};
+
+/**
+ * Before the clip of getting in: she walks to the door and waits there on her feet (`door-approach.ts`),
+ * drawn as on foot, not yet in her seat. True while she still does; once through she sits in the car's
+ * frame and the clip plays from its start, where the walk left her.
+ */
+const toTheDoor = (ctx: SimContext, player: Entity, car: Car, act: CarActState): boolean => {
+  if (!beforeClip(act)) return false;
+  if (act.walk && act.walk.length > 0) stepApproach(player, act.walk, car.car, ctx.dt);
+  else {
+    player.velocity = { x: 0, y: 0, z: 0 };
+    player.yaw = doorFacing(car.car);
+  }
+  stepAct(act, ctx.dt);
+  delete player.carPose;
+  if (beforeClip(act)) return true;
   placeSeat(player, car);
+  return false;
 };
 
 /**
@@ -236,8 +253,12 @@ const endAct = (ctx: SimContext, player: Entity, car: Car, act: CarActState): vo
     return;
   }
   const side = exitSide(ctx, car);
-  if (side) stepOut(ctx, player, car, side.at);
-  else ctx.session.carAct = null;
+  if (!side) ctx.session.carAct = null;
+  // Out by the door where the clip left her standing (it carries her hips 1.23 m out), else beside the car.
+  else if (side.left) {
+    const at = exitSpot(car.car);
+    stepOut(ctx, player, car, roomFor(ctx, car.position.x + at.x, car.position.y, car.position.z + at.z, car.id) ? at : side.at);
+  } else stepOut(ctx, player, car, side.at);
 };
 
 /**
@@ -316,7 +337,9 @@ export const createVehicleSystem = (): System => {
           if (takeHit(e.car, 0.5 * vehicleSpec(e.car.model).mass * speed * speed)) ctx.bus.emit("VehicleWrecked", { vehicleId: e.id, at: { ...e.position } });
         }
         placeEntity(e, e.car);
-        if (mine) {
+        if (mine && ctx.session.carAct && toTheDoor(ctx, player, e, ctx.session.carAct)) {
+          // On her feet by the car: the car held still, the door up for her.
+        } else if (mine) {
           placeSeat(player, e, false);
           feet.step(ctx, e.position, Math.abs(forwardSpeed(e.car)), ctx.dt);
           // Free look round the car with the mouse, back behind it when let go.
