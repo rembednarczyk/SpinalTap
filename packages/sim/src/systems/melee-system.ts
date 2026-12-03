@@ -2,7 +2,7 @@ import { type EntityId, type MeleeProfile, applyDamage, knockbackScale, meleeRea
 import type { Entity, MeleeState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { bodyHeightOf } from "../world/hitboxes";
-import { chestOf, eyeOf, lineOfSight } from "../world/hitscan";
+import { chestOf, clearShot, eyeOf } from "../world/hitscan";
 import { KNOCKBACK_SPEED, KNOCKBACK_TIME } from "../world/knockback";
 import { inCreationOrder } from "../world/ordering";
 import { incapacitated, playerHeld } from "../world/takedown";
@@ -97,7 +97,7 @@ const land = (ctx: SimContext, f: Fighter, profile: MeleeProfile): boolean => {
     const reach = meleeReach(facing, t.position.x, t.position.z, t.body.radius, weapon.range, profile.arc);
     if (!reach) continue;
     const chest = chestOf(t);
-    if (!lineOfSight(ctx.world, eye, chest)) continue;
+    if (!clearShot(ctx.world, eye, chest)) continue;
     hits++;
     const guard = guardAgainst(t, f.position, "melee");
     if (guard.parried) {

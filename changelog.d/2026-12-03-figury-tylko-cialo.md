@@ -1,0 +1,1 @@
+Stojący przechodnie na ulicach nie są już osłoną: zatrzymują Seki i wrogów w ruchu, ale strzał i wzrok wroga przez nich przechodzą, więc chowanie się za palącym przechodniem nie chroni przed kulą (G-1035).

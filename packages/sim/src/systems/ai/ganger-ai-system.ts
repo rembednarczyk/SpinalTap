@@ -10,7 +10,7 @@ import { LEVEL_GAP } from "../../world/nav";
 import { worldTimeScale } from "../ability-system";
 import { SIM_HZ } from "../../step-rate";
 import { knockbackVelocity } from "../../world/knockback";
-import { chestOf, eyeOf, lineOfSight } from "../../world/hitscan";
+import { chestOf, clearShot, eyeOf } from "../../world/hitscan";
 import { GANGER_TREE } from "./ganger-tree";
 import { routePose } from "./route";
 import { GANGER_SPEED, GangerWalk } from "./ganger-walk";
@@ -123,7 +123,7 @@ class GangerAgent {
    */
   HasClearShot = (): boolean => {
     const { ctx, self, seen } = this;
-    return !!ctx && !!self && !!seen.player && lineOfSight(ctx.world, eyeOf(self), chestOf(seen.player));
+    return !!ctx && !!self && !!seen.player && clearShot(ctx.world, eyeOf(self), chestOf(seen.player));
   };
   HasVictim = (): boolean => this.target.victim !== null;
   VictimInAttackRange = (): boolean => !!this.self && this.target.visible && this.target.distance <= this.self.ai.attackRange;

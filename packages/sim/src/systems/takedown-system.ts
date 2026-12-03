@@ -1,7 +1,7 @@
 import { type GameCommand, type PerkRanks, angleTo, hasProgressionPerk, takedownReachBonus, takedownTimeScale } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System, TakedownRun } from "../world/context";
-import { chestOf, eyeOf, lineOfSight } from "../world/hitscan";
+import { chestOf, clearShot, eyeOf } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { isEngaged, noteViolence } from "../world/street";
 import { playerHeld } from "../world/takedown";
@@ -58,10 +58,10 @@ export const takedownDistance = (player: Entity, e: Target, reach = TAKEDOWN_REA
   return behind(e, player) || stunned(e) || unaware(e) ? distance : null;
 };
 
-/** As `takedownDistance`, with nothing solid between the player's eyes and the target's chest. */
+/** As `takedownDistance`, with nothing between the player's eyes and the target's chest that stops a shot (`clearShot`). */
 const reachOf = (ctx: SimContext, player: Entity, e: Target, perks: PerkRanks): number | null => {
   const distance = takedownDistance(player, e, TAKEDOWN_REACH + takedownReachBonus(perks));
-  return distance !== null && lineOfSight(ctx.world, eyeOf(player), chestOf(e)) ? distance : null;
+  return distance !== null && clearShot(ctx.world, eyeOf(player), chestOf(e)) ? distance : null;
 };
 
 /**

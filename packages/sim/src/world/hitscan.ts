@@ -40,17 +40,32 @@ const groundRay = (ground: GroundField, origin: Vec3, dir: Vec3, maxDist: number
 };
 
 /**
- * Distance along a ray to the first static geometry: solids (boxes, slopes, prisms) and the
- * terrain (ADR-0043), or null within `maxDist`. For the `camera`, street furniture does not count.
+ * What a ray stands for, and so which solids let it through (collision channels, as Unreal's
+ * Block/Ignore by channel: Pawn, Visibility, Camera, projectiles). Every solid stops a `body`'s
+ * way; a `shot` passes a still figure (`bodyOnly`, G-1035); the `sight` of an eye passes a still
+ * figure and a fence or a hedge (`sightThrough`, ADR-0077); the TPP `camera` passes a still figure
+ * and the street furniture (`seeThrough`, ADR-0050). The terrain stops them all.
  */
-export const rayGeometry = (world: World<Entity>, origin: Vec3, dir: Vec3, maxDist: number, camera = false): number | null => {
+export type RayChannel = "body" | "shot" | "sight" | "camera";
+
+/** Does a ray of `channel` pass the solid `e`? */
+const passes = (e: Entity, channel: RayChannel): boolean => {
+  if (channel === "body") return false;
+  if (e.bodyOnly) return true;
+  return channel === "sight" ? !!e.sightThrough : channel === "camera" && !!e.seeThrough;
+};
+
+/**
+ * Distance along a ray to the first static geometry: solids (boxes, slopes, prisms) and the
+ * terrain (ADR-0043), or null within `maxDist`. Solids `channel` passes do not count.
+ */
+export const rayGeometry = (world: World<Entity>, origin: Vec3, dir: Vec3, maxDist: number, channel: RayChannel = "body"): number | null => {
   let best = maxDist;
   let hit = false;
   const end = { x: origin.x + dir.x * maxDist, y: 0, z: origin.z + dir.z * maxDist };
   // The nearest hit does not depend on the order: the index hands over the solids along the ray.
   for (const e of solidIndexOf(world).alongSegment(origin, end)) {
-    // The TPP camera looks past street furniture (ADR-0050).
-    if (camera && e.seeThrough) continue;
+    if (passes(e, channel)) continue;
     const t = raySolidEntity(origin, dir, e, best);
     if (t !== null && t < best) {
       best = t;
@@ -64,7 +79,7 @@ export const rayGeometry = (world: World<Entity>, origin: Vec3, dir: Vec3, maxDi
 
 /** Casts a ray against static geometry and character bodies. Returns the nearest hit, or the ray end. */
 export const hitscan = (world: World<Entity>, origin: Vec3, dir: Vec3, maxDist: number, ignore: EntityId): HitscanResult => {
-  let best = rayGeometry(world, origin, dir, maxDist) ?? maxDist;
+  let best = rayGeometry(world, origin, dir, maxDist, "shot") ?? maxDist;
   let hitEntity: Entity | null = null;
   let zone: HitZone | null = null;
   for (const e of world.with("body", "health")) {
@@ -88,10 +103,10 @@ export const hitscan = (world: World<Entity>, origin: Vec3, dir: Vec3, maxDist: 
 
 /**
  * True when nothing static (solids, and the terrain unless `terrain` is false) blocks the segment
- * between two points; `sight` lets it through the fences and hedges (ADR-0077), which stop a body
- * only. A walk's clearance leaves `sight` off, the eye turns it on (`clearSight`).
+ * between two points for a ray of `channel`. A walk's clearance keeps the `body`'s, a shot's line
+ * is `clearShot`, the eye's `clearSight`.
  */
-export const lineOfSight = (world: World<Entity>, from: Vec3, to: Vec3, terrain = true, sight = false): boolean => {
+export const lineOfSight = (world: World<Entity>, from: Vec3, to: Vec3, terrain = true, channel: RayChannel = "body"): boolean => {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const dz = to.z - from.z;
@@ -99,12 +114,15 @@ export const lineOfSight = (world: World<Entity>, from: Vec3, to: Vec3, terrain 
   if (len < 1e-6) return true;
   const dir = { x: dx / len, y: dy / len, z: dz / len };
   // Whether, not which: only the solids whose boxes the segment passes, not all of its box's (G-884).
-  if (solidIndexOf(world).someAlongSegment(from, to, (e) => !(sight && e.sightThrough) && raySolidEntityHits(from, dir, e, len))) return false;
+  if (solidIndexOf(world).someAlongSegment(from, to, (e) => !passes(e, channel) && raySolidEntityHits(from, dir, e, len))) return false;
   return !terrain || groundRay(groundOf(world), from, dir, len) === null;
 };
 
-/** Does the eye at `from` see `to`: nothing static between but the fences and hedges (ADR-0077)? */
-export const clearSight = (world: World<Entity>, from: Vec3, to: Vec3): boolean => lineOfSight(world, from, to, true, true);
+/** Does the eye at `from` see `to`: nothing static between but the fences and hedges (ADR-0077) and the still figures (G-1035)? */
+export const clearSight = (world: World<Entity>, from: Vec3, to: Vec3): boolean => lineOfSight(world, from, to, true, "sight");
+
+/** Would a shot from `from` reach `to`: nothing static between but the still figures (G-1035)? */
+export const clearShot = (world: World<Entity>, from: Vec3, to: Vec3): boolean => lineOfSight(world, from, to, true, "shot");
 
 export const EYE_HEIGHT = 1.62;
 /**
@@ -161,7 +179,7 @@ export const shotOrigin = (world: World<Entity>, e: Entity, mode: CameraMode, le
   const len = Math.hypot(d.x, d.y, d.z);
   if (len < 1e-9) return o;
   const dir = { x: d.x / len, y: d.y / len, z: d.z / len };
-  const t = rayGeometry(world, eye, dir, len);
+  const t = rayGeometry(world, eye, dir, len, "shot");
   if (t === null) return o;
   const k = Math.max(0, t - SHOT_CLEAR);
   return { x: eye.x + dir.x * k, y: eye.y + dir.y * k, z: eye.z + dir.z * k };

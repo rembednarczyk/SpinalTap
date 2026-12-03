@@ -26,7 +26,7 @@ import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
 import { completeContract } from "../world/contract-commands";
 import { adjustReputation, clearContract, lowerFlag, raiseFlag } from "../world/domain-ops";
-import { chestOf, lineOfSight } from "../world/hitscan";
+import { chestOf, clearShot } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { contractChargeKey } from "../world/sabotage-templates";
 import { disturb } from "../world/street";
@@ -154,7 +154,7 @@ const blast = (ctx: SimContext, at: { x: number; y: number; z: number }, by: Ent
   for (const e of inCreationOrder(ctx.world.with("health", "body"))) {
     const chest = chestOf(e);
     const amount = blastDamageAt(Math.hypot(chest.x - from.x, chest.y - from.y, chest.z - from.z));
-    if (amount <= 0 || e.health.current <= 0 || !lineOfSight(ctx.world, from, chest)) continue;
+    if (amount <= 0 || e.health.current <= 0 || !clearShot(ctx.world, from, chest)) continue;
     e.health = applyDamage(e.health, amount);
     if (by && !e.player) e.lastHitBy = by.id;
     if (e.ai && !e.unconscious) e.ai.alerted = true;

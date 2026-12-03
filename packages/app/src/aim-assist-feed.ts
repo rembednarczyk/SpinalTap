@@ -1,6 +1,6 @@
 import { type Vec3, angleDelta, directionFromAngles } from "@seki/core";
 import type { AimAssistLevel, AimTarget } from "@seki/engine";
-import { type Entity, type Simulation, lineOfSight, shotOrigin } from "@seki/sim";
+import { type Entity, type Simulation, clearShot, shotOrigin } from "@seki/sim";
 import type { SettingsVm } from "@seki/ui";
 
 /** The part of the engine's AimAssist the app feeds before each poll (ADR-0072). */
@@ -44,7 +44,7 @@ export const aimTargetsFor = (sim: Simulation, player: Entity, leftShoulder: boo
   const origin = shotOrigin(sim.world, player, mode, leftShoulder);
   const out: AimTarget[] = [];
   for (const c of sim.aimTargets()) {
-    if (mode === "TPP" && !lineOfSight(sim.world, origin, c.point)) continue;
+    if (mode === "TPP" && !clearShot(sim.world, origin, c.point)) continue;
     const t = aimTargetAlong(origin, player.yaw, player.pitch, c.point, c.radius);
     if (t) out.push(t);
   }

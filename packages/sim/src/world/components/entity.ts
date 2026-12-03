@@ -60,6 +60,11 @@ export interface Entity {
    * it for a clear shot. Only the walls stop the eye.
    */
   sightThrough?: true;
+  /**
+   * A still figure of the map standing (G-1035): a solid for bodies and the AI's walking alone. A
+   * shot, the eye and the TPP camera pass it (`RayChannel`): nobody takes cover behind a passer-by.
+   */
+  bodyOnly?: true;
   /** Sloped top of the solid (stairs, ramps, stair railings). */
   slope?: Slope;
   /** Vertical speed while airborne (a fall, or a jump while positive), m/s. Saved for the player (`stance`, G-883). */

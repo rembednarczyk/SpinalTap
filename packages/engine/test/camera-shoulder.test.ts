@@ -150,7 +150,7 @@ describe("the crosshair is where the shot goes (G-275)", () => {
     const scene = newScene();
     const camera = new CameraRig(scene, new ToonMaterials(scene), () => false);
     camera.setMode("TPP");
-    camera.setOccluder((origin, dir, maxDist) => rayGeometry(world, origin, dir, maxDist, true));
+    camera.setOccluder((origin, dir, maxDist) => rayGeometry(world, origin, dir, maxDist, "camera"));
     const room = CAPSULE_INTERIOR_ROOM;
     settle(camera, { position: { x: room.minX + 0.9, y: room.bottom, z: room.minZ + 0.385 }, yaw: Math.PI / 2, pitch: 0, speed: 0, crouch: 1, aim: 1 });
     // The facade's outer face; with the aim line 0.8 m out the camera stood in the street.

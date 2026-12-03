@@ -123,7 +123,7 @@ describe("metro platforms (ADR-0071 stage 4)", () => {
     const eye = at(e, p.u.back + 2, (p.w0 + p.w1) / 2, p.floor + 1.6);
     const along = at(e, p.u.back + 2, p.w1 + 1, p.floor + 1.6);
     const d = Math.hypot(along.x - eye.x, along.z - eye.z);
-    const t = rayGeometry(sim.world, eye, { x: (along.x - eye.x) / d, y: 0, z: (along.z - eye.z) / d }, 40, true);
+    const t = rayGeometry(sim.world, eye, { x: (along.x - eye.x) / d, y: 0, z: (along.z - eye.z) / d }, 40, "camera");
     expect(t).not.toBeNull();
     expect(t!).toBeGreaterThan((p.w1 - p.w0) / 2 - 0.5);
   });
