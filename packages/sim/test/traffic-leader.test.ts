@@ -59,7 +59,9 @@ describe("a vehicle and the one following it (G-999)", () => {
     expect(mohyly).toBeGreaterThan(ruska);
   });
 
-  it.each([3, 7])("seed %i: the one ahead over the other's turn drives on, and the one behind turns after it", (seed) => {
+  // The seed only gives the two cars to put there (a fixture): in seed 7 none of Mohyły's turns up in the
+  // half minute since Ruska's eastbound left lane starts where the carriageways part (G-1081).
+  it.each([3, 8])("seed %i: the one ahead over the other's turn drives on, and the one behind turns after it", (seed) => {
     const sim = Simulation.create({ seed, crowd: "high" });
     const now = Math.floor((sim.clock.seconds % 86400) / 60);
     sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });

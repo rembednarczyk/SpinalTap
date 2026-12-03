@@ -27,6 +27,14 @@ describe("the traffic through the junctions (ADR-0055, G-006)", () => {
     expect(after.stood).toBeLessThanOrEqual(stood);
   }, 120_000);
 
+  // Ruska's westbound left lane changed onto the right one along the eastbound left lane, 0.3-0.7 m
+  // off it, 55 m west of Lwowska: two cars met nose to nose there, each giving way to the other, and
+  // stood for good (G-1081; measured before the fix with the player off the road: seed 9, 3 vehicles,
+  // 201 vehicle-seconds stood, one of them the whole minute).
+  it("by Ruska and Lwowska, the player off the road (seed 9): no vehicle stands longer than 20 s (G-1081)", () => {
+    expect(drive(9, 1081, 448, { x: 1067, z: 423 }).longest).toBeLessThanOrEqual(20);
+  }, 120_000);
+
   // 3 Maja's left lane shifts across into the lane its right one turns out of into Żołnierzy
   // Niepodległej: vehicles appeared beside one on its way there and drove into it (G-075; measured
   // before the fix: 3 collisions in these seeds, 8 with Krakowskie reaching z = -270).
