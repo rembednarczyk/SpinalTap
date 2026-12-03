@@ -2476,12 +2476,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (movement-system)
 
-### G-1080 Podciągnięcie przechodzi przez przerwę w płocie lub barierce na krawędzi węższą niż ciało
-- Ważność: S3 · Zasięg: płot albo barierka 1,2 m na krawędzi z przerwą 0,4–0,6 m (ciało 0,76 m); kąty 0,35–1,0 rad; jest tak na main przed G-1079
-- Opis: crossesSolid (movement-system.ts) sprawdza tylko linię środka postaci, więc podciągnięcie przez przerwę węższą niż ciało przechodzi, a ciało wchodzi w płot do 0,34 m. Znalezisko weryfikatora #1289 (G-1079); nowych osiągalnych miejsc nie daje (za płot da się dojść innym kątem).
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim (movement-system)
-
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

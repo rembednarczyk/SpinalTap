@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1080 Podciągnięcie przechodzi przez przerwę w płocie lub barierce na krawędzi węższą niż ciało
+- Ważność: S3 · Zasięg: płot albo barierka 1,2 m na krawędzi z przerwą 0,4–0,6 m (ciało 0,76 m); kąty 0,35–1,0 rad; jest tak na main przed G-1079
+- Opis: crossesSolid (movement-system.ts) sprawdza tylko linię środka postaci, więc podciągnięcie przez przerwę węższą niż ciało przechodzi, a ciało wchodzi w płot do 0,34 m. Znalezisko weryfikatora #1289 (G-1079); nowych osiągalnych miejsc nie daje (za płot da się dojść innym kątem).
+- Status: naprawione (3.12, 1291 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (movement-system)
+- Naprawa (fix/g1080-przerwa-plot): droga podciągnięcia sprawdzana kołem ciała (swept circle co 0,1 m), nie linią środka; sztuczny przegląd 495->0 ciał w bryle, miasto P-1 102->0, podciągnięcia 1699->1598 (98 przez bryłę, 5 przypadków brzegowych: narożnik 1,6 cm, kabina windy P-1, pochyły krawężnik przy rampie P-1)
+
 ### G-1079 Brak podciągnięcia w narożniku przy ścianie bocznej, gdy postać biegnie pod kątem do krawędzi
 - Ważność: S4 · Zasięg: narożnik krawędzi przy ścianie bocznej, kąt ok. 40° do krawędzi
 - Opis: Po G-1076 (#1284) punkt celu podciągnięcia wypada w ścianie bocznej i roomOnLedge od razu odrzuca, zamiast przesunąć cel wzdłuż krawędzi; po stronie postaci jest miejsce. Ustawienie się prosto do krawędzi wystarcza. Znalezisko weryfikatora #1284.

@@ -167,4 +167,62 @@ describe("mantle (ADR-0021 addendum)", () => {
     expect(sim.player()!.position.z - face).toBeGreaterThan(0.3);
     expect(sim.player()!.position.z - face).toBeLessThan(0.8 - 0.37);
   });
+
+  // G-1080: a fence 1.2 m high on the ledge's edge with a gap narrower than her body (0.76 m). Run at
+  // a slant, her centre's way went through the gap, and the pull-up took her body into the fence on
+  // both sides of it, up to 0.35 m; a gap wider than she is, run into square, still lets her up.
+  const withFence = (gap: number) => {
+    const sim = withWall(1.6);
+    const face = O.z + 0.7;
+    const posts: { x0: number; x1: number }[] = [
+      { x0: O.x - 1.5, x1: O.x - gap / 2 },
+      { x0: O.x + gap / 2, x1: O.x + 1.5 },
+    ];
+    posts.forEach(({ x0, x1 }, i) => {
+      const c = { x: (x0 + x1) / 2, y: O.y + 1.6 + 0.6, z: face + 0.05 };
+      sim.world.add({ id: 90010 + i, position: c, prevPosition: c, yaw: 0, prevYaw: 0, pitch: 0, solid: aabbFromCenter(c, { x: x1 - x0, y: 1.2, z: 0.1 }) });
+    });
+    // How deep her body went into the fence, standing below its top.
+    const depth = (): number => {
+      const p = sim.player()!.position;
+      if (p.y - O.y > 1.6 + 1.2 - 0.45) return 0;
+      const d = Math.min(...posts.map(({ x0, x1 }) => Math.hypot(p.x - Math.max(x0, Math.min(p.x, x1)), p.z - Math.max(face, Math.min(p.z, face + 0.1)))));
+      return sim.player()!.body!.radius - d;
+    };
+    return { sim, depth };
+  };
+
+  for (const [gap, yaw] of [
+    [0.4, 0.35],
+    [0.6, 0.35],
+    [0.6, -0.35],
+  ] as const) {
+    it(`does not pull her through a gap of ${gap} m in a fence on the edge, run at ${yaw} rad (G-1080)`, () => {
+      const { sim, depth } = withFence(gap);
+      teleportPlayer(sim, O, yaw);
+      run(sim, 1);
+      sim.step(input({ jump: true, moveZ: 1 }));
+      let deepest = -Infinity;
+      for (let i = 0; i < 90; i++) {
+        sim.step(input({ moveZ: 1, jump: i % 30 === 29 }));
+        deepest = Math.max(deepest, depth());
+      }
+      expect(deepest).toBeLessThan(0.01);
+      expect(pos(sim).y).toBeLessThan(1);
+    });
+  }
+
+  it("still pulls her up through a gap in a fence wider than she is, run into square (G-1080)", () => {
+    const { sim, depth } = withFence(0.9);
+    const mantles = collect(sim, "Mantled");
+    sim.step(input({ jump: true, moveZ: 1 }));
+    let deepest = -Infinity;
+    for (let i = 0; i < 60; i++) {
+      sim.step(input({ moveZ: 1 }));
+      deepest = Math.max(deepest, depth());
+    }
+    expect(mantles).toHaveLength(1);
+    expect(pos(sim).y).toBeCloseTo(1.6, 5);
+    expect(deepest).toBeLessThan(0.01);
+  });
 });
