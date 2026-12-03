@@ -2541,6 +2541,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine (camera)
 - Test przyjęcia: test kamery: prześwit liczony od wysokości modelu Seki
+- 3.12, gałąź feat/oczy-seki: FIGURE_HEIGHT 1,68 m i FIGURE_CROUCHED 1,30 m w body-fade.ts (model Seki 1,678 i 1,300 m), oczy gracza w sim 1,50 i 1,13 m (model 1,504 i 1,126 m), NPC bez zmian 1,62 i 1,14 m; test przyjęcia engine seki-eyes.test.ts (pada na 1,85 m: postać 17,2 cm nad modelem, prześwit nad głową). ADR-0097, sekcja „Oczy Seki”.
 
 ### G-1096 Wsiadanie, wysiadanie i wyciąganie przebijają górę drzwi niskiego auta
 - Ważność: S3 · Zasięg: każde wsiadanie i wysiadanie (Seki i NPC) oraz wyciąganie wysokich NPC, auto zbliżenia wielkości Countacha
