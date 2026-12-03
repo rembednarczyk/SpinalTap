@@ -2548,6 +2548,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine (renderer/clips)
 - Test przyjęcia: car-seat-model: akty enter, exit, pulled, Seki i wyglądy 0–4, wszystkie wierzchołki pod dachem i górą drzwi
+- 3.12 (weryfikator #1315, runda 4): przy wsiadaniu i wysiadaniu wierzchołki modeli schodzą 12–34 cm pod jezdnię, tak samo na main; nie ustalono, czy to stopy, czy niewidoczna siatka. Sprawdzić przy dopasowaniu klipów (test przyjęcia: także nad jezdnią). Wyciąganie wysokich po #1315: wygląd 3 do 5,2 cm, wygląd 4 do 4,1 cm ponad górę drzwi; w grze ich nie ma, bo kierowcy są z puli niskich (#1319).
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
