@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { type DomainEvents, type StreetPropItem, type Vec3, figureVariant } from "@seki/core";
+import { type DomainEvents, type StreetPropItem, type Vec3, figureLayout, figureVariant, isSitting } from "@seki/core";
 import { type ChunkDef, Simulation, gangerEntity } from "../src";
 import { furnitureProps } from "../src/content/lublin/furniture";
-import { chestOf, clearSight, eyeOf, hitscan, lineOfSight } from "../src/world/hitscan";
+import { WORLD_STREET_PROPS } from "../src/content/street-props";
+import { chestOf, clearShot, clearSight, eyeOf, hitscan, lineOfSight, rayGeometry } from "../src/world/hitscan";
 import { collect, input, run, teleportPlayer } from "./helpers";
 
 /**
@@ -44,6 +45,28 @@ describe("a standing figure stops a body only (G-1035)", () => {
     expect(clearSight(sim.world, from, to)).toBe(true);
     // A walk's clearance (the knee's line of the AI's steering) still meets it.
     expect(lineOfSight(sim.world, { x: 0, y: 0.5, z: -2 }, { x: 0, y: 0.5, z: 2 })).toBe(false);
+  });
+
+  it("every standing figure of the map, each pose and turn: a shot, the eye and the camera pass its middle, a walk does not", () => {
+    const standing = Object.values(WORLD_STREET_PROPS)
+      .flat()
+      .filter((i) => i.prop === "figure" && !isSitting(figureLayout(i.variant).pose));
+    expect(standing.length).toBeGreaterThan(100);
+    // Each as it stands on the map, laid 4 m apart along x on a floor of its own.
+    const laid = standing.map((i, k) => ({ ...i, x: k * 4, y: 0, z: 0 }));
+    const chunk: ChunkDef = { id: "figure-row", district: "shinsekai-7", bounds: { minX: -10, maxX: laid.length * 4 + 10, minZ: -20, maxZ: 20 }, props: furnitureProps(laid), actors: [] };
+    const sim = Simulation.create({ seed: 1, chunks: [chunk] });
+    teleportPlayer(sim, { x: -5, y: 0, z: -10 });
+    run(sim, 2);
+    for (const i of laid) {
+      const at = (y: number, z: number) => ({ x: i.x, y, z });
+      const where = `${figureLayout(i.variant).pose} turned ${i.yaw.toFixed(2)} at ${i.x}`;
+      expect(lineOfSight(sim.world, at(0.5, -1.5), at(0.5, 1.5)), where).toBe(false);
+      expect(clearShot(sim.world, at(1.3, -1.5), at(1.3, 1.5)), where).toBe(true);
+      expect(clearSight(sim.world, at(1.3, -1.5), at(1.3, 1.5)), where).toBe(true);
+      expect(rayGeometry(sim.world, at(1.3, -1.5), { x: 0, y: 0, z: 1 }, 3, "shot"), where).toBeNull();
+      expect(rayGeometry(sim.world, at(1.3, -1.5), { x: 0, y: 0, z: 1 }, 3, "camera"), where).toBeNull();
+    }
   });
 
   it("a ganger before it notices her behind it", () => {
