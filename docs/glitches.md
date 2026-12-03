@@ -2479,12 +2479,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (movement-system)
 - Weryfikator #1291 (3.12): w przeglądzie miasta wokół klatki P-1 pushOut zostawia ciało do kilku cm w ścianie bocznej w narożniku wewnętrznym (12 przebiegów, tak samo przed i po G-1080), a ten stan jest osiągalny w grze. Druga uwaga weryfikatora: odcinek pochyłego krawężnika wyższy o 3 cm bez oparcia stopy (reguła G-372, P-1 x 409,7–410) zatrzymuje jak ściana także przy chodzeniu; osobne zgłoszenie, jeśli przeszkadza w grze.
 
-### G-1081 Na Ruskiej 55 m na zachód od Lwowskiej łuk trasy 76 jedzie pod prąd po pasie trasy 77; dwa auta naprzeciw siebie stają na stałe
-- Ważność: S3 · Zasięg: Ruska ok. (1000–1034; 461–464), poranny szczyt; zakleszczenie na ziarnach 5, 8 i 9 z 2–9 (minuta testu traffic-junction-drive), auta stoją do końca minuty i dalej
-- Opis: Łuk trasy 76 (id Podzamcze#111:1>Ruska#113:1~Podzamcze#120:b>…, arcs s 194,3–224,1) prowadzi na zachód od końca Ruska#113:1 w (1033,7; 461,4) do początku Podzamcze#120 w (1004,4; 463,8), 30 m wzdłuż ulicy, o 0,3–0,7 m od pasu trasy 77 (Ruska#112:1>Lwowska…, start (1000,0; 463,8), na wschód). Auto trasy 77 na s ≈ 26 i auto trasy 76 na s ≈ 194 stają nos w nos 7,5 m od siebie (giveWayToBody dla ruchu z naprzeciwka: każde czeka na drugie) i stoją całą minutę; za nimi kolejka trasy 76. Na ziarnie 9: 3 auta, 144 s z 207 s postoju w teście; ziarno 8 z graczem poza jezdnią 175 s. Znalezisko przy ustalaniu przyczyny rozrzutu testu Ruskiej (decyzja użytkownika 3.12, wariant 1).
+### G-1082 Na wjeździe z Ruskiej na rondo Mohyły auto ronda i auto Ruskiej z pasa obok czekają na siebie
+- Ważność: S3 · Zasięg: wjazd z Ruskiej na rondo Mohyły (1080,2; 449,4), poranny szczyt; 1 z 28 ziaren (14) z graczem obok jezdni, 44 s
+- Opis: Auto ronda (Mohyły#114:0) stoi w (1080,2; 449,4) i ustępuje autu Ruska#112:1, które stoi 7,6 m za nim w pasie obok; odstęp 2,9 m jest większy niż FOLLOW_GAP 2,2 m, więc queuedBehind (G-999) tego nie łapie i oba czekają. Odmiana G-999. Znalezisko naprawiacza G-1081 (pomiar drive(14, 1081, 448) z graczem w (1067; 423)).
 - Status: zgłoszone
-- Pakiet właściciela: packages/sim (content/traffic.ts, traffic-junctions.ts, ADR-0055)
-- Test przyjęcia: traffic-junction-drive: z graczem poza jezdnią ziarna 5, 8, 9 bez auta stojącego dłużej niż 20 s w promieniu 60 m
+- Pakiet właściciela: packages/sim (systems/traffic-system.ts)
+- Test przyjęcia: drive(14, 1081, 448, gracz (1067; 423)): żadne auto nie stoi dłużej niż 20 s
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

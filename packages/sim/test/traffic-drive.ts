@@ -37,21 +37,23 @@ const overlap = (a: V, b: V): boolean => {
 };
 
 /**
- * One minute of the morning rush with the player 25 m south of a junction looking at it: the
- * times two vehicles came to overlap, the times two of one route did, and the vehicle-seconds
- * stood within 60 m of it, away from the last 40 m of a lane (held at a lane's end in view is
- * ADR-0050's rule, and a lane fed through the junctions now reaches its end in view).
+ * One minute of the morning rush with the player 25 m south of a junction looking at it (or at
+ * `player`): the times two vehicles came to overlap, the times two of one route did, and the
+ * vehicle-seconds stood within 60 m of it, away from the last 40 m of a lane (held at a lane's end
+ * in view is ADR-0050's rule, and a lane fed through the junctions now reaches its end in view),
+ * and the most one vehicle stood there (s).
  */
-export const drive = (seed: number, x: number, z: number) => {
+export const drive = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }) => {
   const sim = Simulation.create({ seed, crowd: "high" });
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
   sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
   sim.step();
-  teleportPlayer(sim, ground(x, z - 25), 0);
+  teleportPlayer(sim, ground(player.x, player.z), 0);
   const pairs = new Set<string>();
   let collisions = 0;
   let stacked = 0;
   let stood = 0;
+  const each = new Map<V["id"], number>();
   for (let t = 0; t < 60 * 60; t++) {
     sim.step();
     const vs = vehicles(sim);
@@ -71,8 +73,10 @@ export const drive = (seed: number, x: number, z: number) => {
     for (const k of now) pairs.add(k);
     for (const v of vs) {
       if (Math.hypot(v.position.x - x, v.position.z - z) > 60 || Math.abs(v.vehicle.v) >= 0.1) continue;
-      if (v.vehicle.s < TRAFFIC_ROUTES[v.vehicle.route]!.length - 40) stood++;
+      if (v.vehicle.s >= TRAFFIC_ROUTES[v.vehicle.route]!.length - 40) continue;
+      stood++;
+      each.set(v.id, (each.get(v.id) ?? 0) + 1);
     }
   }
-  return { collisions, stacked, stood: stood / 60 };
+  return { collisions, stacked, stood: stood / 60, longest: Math.max(0, ...each.values()) / 60 };
 };

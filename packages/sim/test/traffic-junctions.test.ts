@@ -23,6 +23,39 @@ const withoutLink = (r: TrafficRoute): TrafficRoute => {
   return copy as TrafficRoute;
 };
 
+/** Cars' bodies in two lanes heading opposite ways meet closer than this (m): the widest car's width and a margin. */
+const BODY = 2;
+/** A route may come this close to a route coming the other way for this long (m): a turn crossing its lane. */
+const CROSSING = 6;
+
+/**
+ * Each car route's stretches running along a car route the other way (headings over 145 degrees
+ * apart) within `BODY` of it for more than `CROSSING`, as "route from–to (x; z)", sampled every metre (G-1081).
+ */
+const headOn = (routes: readonly TrafficRoute[]): string[] => {
+  const cars = routes.filter((r) => r.use === "cars" && r.points.length >= 2);
+  const cell = (x: number, z: number) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`;
+  const samples = cars.map((r) => Array.from({ length: Math.floor(r.length) + 1 }, (_, s) => ({ s, ...pointAt(r.points, s) })));
+  const grid = new Map<string, { i: number; x: number; z: number; tx: number; tz: number }[]>();
+  samples.forEach((ss, i) => ss.forEach((p) => (grid.get(cell(p.x, p.z)) ?? grid.set(cell(p.x, p.z), []).get(cell(p.x, p.z))!).push({ i, ...p })));
+  const meets = (i: number, p: { x: number; z: number; tx: number; tz: number }) =>
+    [-4, 0, 4].some((a) => [-4, 0, 4].some((b) => (grid.get(cell(p.x + a, p.z + b)) ?? []).some((o) => o.i !== i && Math.hypot(o.x - p.x, o.z - p.z) < BODY && o.tx * p.tx + o.tz * p.tz < -0.8)));
+  return samples.flatMap((ss, i) => {
+    const out: string[] = [];
+    let from = -1;
+    for (const p of [...ss, null]) {
+      if (p && meets(i, p)) from = from < 0 ? p.s : from;
+      else if (from >= 0) {
+        const to = p ? p.s : ss[ss.length - 1]!.s + 1;
+        const at = ss[from]!;
+        if (to - from > CROSSING) out.push(`${cars[i]!.id} ${from}–${to} (${at.x.toFixed(0)}; ${at.z.toFixed(0)})`);
+        from = -1;
+      }
+    }
+    return out;
+  });
+};
+
 describe("turns at junctions (ADR-0055)", () => {
   it.each([
     ["Ruska", "0", 1081, 448, "Lwowska:0", "right"],
@@ -121,6 +154,14 @@ describe("turns at junctions (ADR-0055)", () => {
       expect(j.d).toBeLessThan(JUNCTION_REACH);
       expect(TRAFFIC_LANES[j.to]!.use).toBe(TRAFFIC_LANES[j.from]!.use);
     }
+  });
+
+  // Where a two-way street splits into a dual road (Ruska west of Lwowska, Podzamcze, Turystyczna)
+  // the carriageways' axes meet at a node, and a left lane 1.6 m off its axis lay on the other
+  // carriageway's lanes: Ruska's lane change ran 0.3-0.7 m along the lane coming the other way, and
+  // two cars met nose to nose and stood for good (G-1081; measured before the fix: 8 stretches, 7-41 m).
+  it("no route runs along a lane coming the other way, closer than a car's width (G-1081)", () => {
+    expect(headOn(TRAFFIC_ROUTES)).toEqual([]);
   });
 
   it("is a pure function of the lanes: the same routes every time, in the same order", () => {
