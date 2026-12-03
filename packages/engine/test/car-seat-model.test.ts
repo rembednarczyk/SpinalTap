@@ -179,8 +179,7 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
 
   it("never throws a head across the car: the heroine's and the street's, getting in, at the wheel, getting out, pulled out (verifier, 3.12)", { timeout: 240000 }, async () => {
     // Held under the roof by turning the torso the nearer way, a pulled driver's head went over the top in
-    // one frame, 0.6-0.7 m. The clips themselves move a head up to 0.16 m in 0.05 s; a tall driver let go
-    // as his hips leave the door, 0.3 m.
+    // one frame, 0.6-0.7 m. The clips themselves move a head up to 0.16 m in 0.05 s (main, 3.12).
     const { scene, views, seated } = await seatViews("drive", STREET);
     for (const act of ["enter", "drive", "exit", "pulled"] as const) {
       const last = new Map<number, Vector3>();
@@ -195,8 +194,30 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
           last.set(id, head);
         }
       }
-      expect(worst, act).toBeLessThan(0.35);
+      expect(worst, act).toBeLessThan(0.2);
     }
+  });
+
+  it("pulled: the driver bent no further back than the head half the torso over the hips, its head no faster than the clip's, frame by frame (verifier, 3.12)", { timeout: 120000 }, async () => {
+    // Out by the door the limit fell under the hips: the street's bent back over the road (look 3's head
+    // 7 mm over it) and their heads ran 0.12-0.24 m a frame. Off the clip alone (main): heads 0.25-0.35 m
+    // over the hips at the lowest, at most 0.054 m a frame.
+    const { scene, views, seated } = await seatViews("pulled", STREET);
+    const last = new Map<number, Vector3>();
+    let [step, low] = [0, Infinity];
+    for (let t = 0; t <= CLIP_LENGTH.pulled + 1e-6; t += 1 / 60) {
+      for (const [id] of STREET) views.move(id, { ...seated, car: { ...seated.car!, t } });
+      views.update(1 / 60);
+      for (const [id] of STREET) {
+        const head = at(bone(scene, id, "C_Head"));
+        low = Math.min(low, head.y - at(bone(scene, id, "C_Hips")).y);
+        const before = last.get(id);
+        if (before) step = Math.max(step, head.subtract(before).length());
+        last.set(id, head);
+      }
+    }
+    expect(low).toBeGreaterThan(0.2);
+    expect(step).toBeLessThan(0.065);
   });
 
   it("pulled: a driver of the street's short build stays wholly under the roof and the door's top till out (verifier, 3.12)", { timeout: 120000 }, async () => {

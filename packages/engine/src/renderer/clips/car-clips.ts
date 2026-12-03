@@ -104,7 +104,8 @@ export const poseAtCar = (rig: CharacterRig, car: CarPose): void => {
   // Seated in the low car (3.12): laid back with the legs to the pedals, as far as she sits in the clip now.
   const low = ON_GROUND.has(car.act) ? 0 : 1 - stand;
   const hip = new Vector3(0, hipH, 0);
-  const toHead = rig.head.position.subtract(hip);
+  // The model's own head over its own hips (a tall one's torso is longer than the rig's, verifier 3.12).
+  const toHead = new Vector3(rig.head.position.x, (rig.headY ?? rig.head.position.y) - hipH, rig.head.position.z);
   const lain = laidBack(f.chest, low);
   // Pulled out, his head stays under the roof till he is out of the door: no higher than at the wheel,
   // lower toward the door (`underRoof`). The clip faces ahead, so the door is its -x.

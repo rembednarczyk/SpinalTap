@@ -28,6 +28,8 @@ export interface CharacterRig {
   reach: ArmReach | null;
   /** The dressed model's hip joints over its feet (m), where they differ from the rig's own; unset: the rig's. */
   hips?: number;
+  /** The dressed model's head bone over its feet (m), where it differs from the rig's own; unset: the rig's. */
+  headY?: number;
   /** How far the fingers of the left and the right hand close, 0 open .. 1 a fist (imported models). */
   readonly fist: [number, number];
   readonly meshes: Mesh[];

@@ -211,6 +211,7 @@ export class CharacterModels {
     this.retries.delete(rig);
     rig.reach = null;
     delete rig.hips;
+    delete rig.headY;
     if (this.builtMasculine.has(rig)) rig.masculine = this.builtMasculine.get(rig);
   }
 
@@ -310,6 +311,7 @@ export class CharacterModels {
     rig.reach = retarget.reach;
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
     rig.hips = retarget.hipHeight;
+    rig.headY = retarget.headHeight;
     // The model's build decides the gait (a woman on a man's file walks as a man, and the other way).
     this.builtMasculine.set(rig, rig.masculine);
     rig.masculine = retarget.masculine;

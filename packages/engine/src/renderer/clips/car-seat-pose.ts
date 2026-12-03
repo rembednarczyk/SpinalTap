@@ -32,6 +32,12 @@ const LEGS = [...leg(-0.1), ...leg(0.1)];
  * the head is held this much lower per metre it is out of the seat (m/m).
  */
 const ROOF_SIDE = 0.8;
+/**
+ * The head never goes lower over the hips than half the torso (laid back at most 60 degrees): out by the
+ * door the limit falls under the hips, and leaning past it bent a pulled driver back over the road, his
+ * head jumping as `acos` ran to its end (verifier 3.12).
+ */
+const LEAN_FLOOR = 0.5;
 
 /**
  * The torso turned back about the hips, as little as it takes, so that the head (`toHead`, from the hips
@@ -46,7 +52,7 @@ const ROOF_SIDE = 0.8;
  */
 export const underRoof = (chest: Quaternion, seated: Quaternion, toHead: Vector3, risen: number, out: number, w: number): Quaternion => {
   if (w <= 0) return chest;
-  const cap = toHead.applyRotationQuaternion(seated).y - risen - ROOF_SIDE * Math.max(0, out);
+  const cap = Math.max(LEAN_FLOOR * toHead.length(), toHead.applyRotationQuaternion(seated).y - risen - ROOF_SIDE * Math.max(0, out));
   const now = toHead.applyRotationQuaternion(chest);
   const r = Math.hypot(now.y, now.z);
   if (r <= cap) return chest;
