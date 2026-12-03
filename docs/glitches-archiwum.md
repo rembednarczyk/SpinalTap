@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1079 Brak podciągnięcia w narożniku przy ścianie bocznej, gdy postać biegnie pod kątem do krawędzi
+- Ważność: S4 · Zasięg: narożnik krawędzi przy ścianie bocznej, kąt ok. 40° do krawędzi
+- Opis: Po G-1076 (#1284) punkt celu podciągnięcia wypada w ścianie bocznej i roomOnLedge od razu odrzuca, zamiast przesunąć cel wzdłuż krawędzi; po stronie postaci jest miejsce. Ustawienie się prosto do krawędzi wystarcza. Znalezisko weryfikatora #1284.
+- Status: naprawione (3.12, 1289 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (movement-system)
+- 3.12 naprawa (#1289): cel podciągnięcia odcięty ścianą boczną przechodzi na krawędź naprzeciw postaci (sideInTheWay, wzorzec mantle check wzdłuż normalnej jak w ALS), kontrole G-1076 bez zmian; test mantle.test.ts pada bez poprawki; narożnik P-1 0/4608. Drobiazgi S4 bez osobnych wpisów (polityka C przeglądu 1.12): wąska skrzynia 0,9–1,2 m pod kątem 0,7 rad bez podciągnięcia (cel poza blatem); w fazie przejścia ciało przez chwilę ociera się o koniec ściany na krawędzi do ok. 0,2 m (tak samo na main).
+
 ### G-1077 safestTurn nie działa dla strzałów: punkt strzału na wysokości wylotu lufy, mapa bezpieczeństwa poza piętrem
 - Ważność: S3 · Zasięg: tłum spłoszony strzałem (każdy strzał gracza i NPC)
 - Opis: Punkt strzału to wylot lufy ok. 1,4 m nad stopami; safetyFrom traktuje go jako inne piętro, więc mapa bezpieczeństwa nie powstaje i remis skosów (G-980) nie jest rozstrzygany dla ucieczek po strzale. Znalezisko etapu 1 ADR-0113 (flee-descent liczy zagrożenie do 2 m nad stopami jako to samo piętro).
