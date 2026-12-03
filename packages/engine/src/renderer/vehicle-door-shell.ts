@@ -69,6 +69,14 @@ export const solidDoor = (sink: GeometrySink, [first, count]: readonly [number, 
   const inner = new Map<number, number>();
   for (let v = first; v < end; v++) inner.set(v, add(v, inward(v), sub([0, 0, 0], at(sink.normals, v))));
   for (const [a, b, c] of tris) sink.indices.push(inner.get(a) ?? a, inner.get(c) ?? c, inner.get(b) ?? b);
+  // How the skin's faces are wound to their normals: 1 with the geometric normal (b - a) × (c - a) along
+  // the vertices' normals, -1 against (as this model is: Babylon draws clockwise faces as the front).
+  let lean = 0;
+  for (const [a, b, c] of tris) {
+    const g = cross(sub(at(P, b), at(P, a)), sub(at(P, c), at(P, a)));
+    lean += dot(g, at(sink.normals, a)) + dot(g, at(sink.normals, b)) + dot(g, at(sink.normals, c));
+  }
+  const wound = lean < 0 ? -1 : 1;
   // The rim along the open edges (one face's only, by place): a quad wound against the face's edge a -> b.
   const edgeKey = (a: number, b: number): string => [placeKey(P, a), placeKey(P, b)].sort().join("|");
   const uses = new Map<string, number>();
@@ -83,8 +91,8 @@ export const solidDoor = (sink: GeometrySink, [first, count]: readonly [number, 
       const away = sub([(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, (pa[2] + pb[2]) / 2], mid);
       if (dot(n, away) < 0) n = [-n[0], -n[1], -n[2]];
       const [a0, b0, a1, b1] = [add(a, pa, n), add(b, pb, n), add(a, inward(a), n), add(b, inward(b), n)];
-      // Wound so that its face turns the way of its normal.
-      const facing = dot(cross(sub(pa, pb), sub(inward(a), pb)), n) >= 0;
+      // Wound as the skin's faces are to their normals (the model's front is clockwise, Babylon's).
+      const facing = dot(cross(sub(pa, pb), sub(inward(a), pb)), n) * wound >= 0;
       if (facing) sink.indices.push(b0, a0, a1, b0, a1, b1);
       else sink.indices.push(b0, a1, a0, b0, b1, a1);
     }

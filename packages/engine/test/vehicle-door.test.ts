@@ -160,9 +160,10 @@ describe("the door solid from inside (3.12: open, it showed only a thin line)", 
     const skin = doorPart(P, [door.first, n]);
     expect(door.hinge.y).toBeCloseTo(skin.hinge.y, 6);
     expect(door.hinge.z).toBeCloseTo(skin.hinge.z, 6);
-    // Faces turned against their normals: the inside no more than the outside it copies, the rim none.
-    const against = (from: number, to: number): number => {
-      let n = 0;
+    // Faces wound the way the body's are to their normals (verifier, 3.12: Babylon culls the others):
+    // the body's geometric normals (b - a) × (c - a) point against its vertices' (clockwise fronts).
+    const wound = (from: number, to: number): { along: number; against: number } => {
+      const out = { along: 0, against: 0 };
       const p = (v: number) => [high.positions[v * 3]!, high.positions[v * 3 + 1]!, high.positions[v * 3 + 2]!];
       for (let i = 0; i < high.indices.length; i += 3) {
         const [a, b, c] = [high.indices[i]!, high.indices[i + 1]!, high.indices[i + 2]!];
@@ -171,11 +172,18 @@ describe("the door solid from inside (3.12: open, it showed only a thin line)", 
         const [u, w] = [pb.map((x, k) => x - pa[k]!), pc.map((x, k) => x - pa[k]!)];
         const g = [u[1]! * w[2]! - u[2]! * w[1]!, u[2]! * w[0]! - u[0]! * w[2]!, u[0]! * w[1]! - u[1]! * w[0]!];
         const nn = [0, 1, 2].map((k) => high.normals[a * 3 + k]! + high.normals[b * 3 + k]! + high.normals[c * 3 + k]!);
-        if (g[0]! * nn[0]! + g[1]! * nn[1]! + g[2]! * nn[2]! < 0) n++;
+        const d = g[0]! * nn[0]! + g[1]! * nn[1]! + g[2]! * nn[2]!;
+        if (Math.abs(d) < 1e-9) continue;
+        if (d > 0) out.along++;
+        else out.against++;
       }
-      return n;
+      return out;
     };
-    expect(against(end, end + n)).toBeLessThanOrEqual(against(door.first, end));
-    expect(against(end + n, door.first + door.count)).toBe(0);
+    const body = wound(0, door.first);
+    expect(body.against).toBeGreaterThan(100 * body.along);
+    const [skinFaces, inside, rim] = [wound(door.first, end), wound(end, end + n), wound(end + n, door.first + door.count)];
+    expect(inside.along).toBeLessThanOrEqual(skinFaces.along);
+    expect(rim.against).toBeGreaterThan(300);
+    expect(rim.along).toBe(0);
   });
 });
