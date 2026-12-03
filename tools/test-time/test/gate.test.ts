@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXCEPTIONS } from "../src/exceptions.ts";
-import { MIN_GROWTH_RUNS, blocking, errors, exceptionFor, gateSummary, gateTests, median, medianTimes, runPace, testId, type TestTimes } from "../src/gate.ts";
+import { LIMIT_PACE_MAX, LIMIT_PACE_MIN_TESTS, MIN_GROWTH_RUNS, blocking, errors, exceptionFor, gateSummary, gateTests, median, medianTimes, runPace, testId, type TestTimes } from "../src/gate.ts";
 import { mergeTests } from "../src/times.ts";
 
 /** Gate of single tests (ADR-0083 step 2): fixed times in, breaches out, no clock. */
@@ -136,5 +136,68 @@ describe("gate of single tests (ADR-0083 step 2)", () => {
     const lines = errors(g);
     expect(lines.filter((l) => l.startsWith("::error")).length).toBe(1);
     expect(lines.filter((l) => l.startsWith("::warning")).length).toBe(2);
+  });
+  // 1.12, CI runs 46664618258 and 46669744246: shards at pace 1.37 and 1.44 failed i18n-scan (15.1 s, 8.9 s on main)
+  // and god-objects (15.8 s, 11.3 s on main) at 75% of 20 s; at main's pace both were about 11 s, 55%.
+  describe("the limits at main's pace: a test's time over its shard's pace, at most 1.5 (2.12)", () => {
+    const others = Array.from({ length: 40 }, (_, i) => `tools/x.test.ts > other ${i}`);
+    const KNOWN = "tools/i18n-scan/test/i18n-scan.test.ts > finds no Polish";
+    const NEW = "tools/new.test.ts > new";
+    const main: TestTimes[] = [0, 1, 2].map(() => ({ ...Object.fromEntries(others.map((id) => [id, t(3000)])), [KNOWN]: t(8900) }));
+    /** One shard: the other tests at `pace` times main, and `extra` as it is. */
+    const shard = (pace: number, extra: TestTimes, list: readonly string[] = others): TestTimes => ({ ...Object.fromEntries(list.map((id) => [id, t(3000 * pace)])), ...extra });
+    const run = (sh: TestTimes) => gateTests(sh, main, [], [sh]);
+    const limits = (sh: TestTimes) => blocking(run(sh)).map((b) => b.test);
+
+    it("lets a known test of 15.1 s through on a shard at pace 1.44, and fails it at pace 1", () => {
+      const slow = shard(1.44, { [KNOWN]: t(15_100) });
+      expect(run(slow).paces).toEqual([1.44]);
+      expect(run(slow).scales).toEqual([1.44]);
+      expect(limits(slow)).toEqual([]);
+      const normal = shard(1, { [KNOWN]: t(15_100) });
+      expect(run(normal).scales).toEqual([1]);
+      expect(limits(normal)).toEqual([KNOWN]);
+      expect(errors(run(normal))[0]).toContain("15.1 s, over 76% of its 20.0 s limit.");
+    });
+
+    it("fails a new test of 11 s at pace 1, and lets it through at pace 1.44, where it is 7.6 s at main's pace", () => {
+      expect(limits(shard(1, { [NEW]: t(11_000) }))).toEqual([NEW]);
+      expect(limits(shard(1.44, { [NEW]: t(11_000) }))).toEqual([]);
+      // At main's pace it is still over half: 15 s on a shard at 1.44 is 10.4 s.
+      const g = run(shard(1.44, { [NEW]: t(15_000) }));
+      expect(blocking(g).map((b) => [b.test, b.scale])).toEqual([[NEW, 1.44]]);
+      expect(errors(g)[0]).toContain("15.0 s on a shard at pace 1.44 (10.4 s at main's pace), over 52% of its 20.0 s limit.");
+    });
+
+    it("scales the limits by at most 1.5, so a shard slowed by its own change does not hide a slow test", () => {
+      expect(LIMIT_PACE_MAX).toBe(1.5);
+      const g = run(shard(2, { [NEW]: t(16_000) }));
+      expect(g.paces).toEqual([2]);
+      expect(g.scales).toEqual([1.5]);
+      // 16 s over 2 would be 8 s, 40%; over 1.5 it is 10.7 s, over half.
+      expect(blocking(g).map((b) => b.test)).toEqual([NEW]);
+    });
+
+    it("scales the limits only by a pace of at least 30 tests main ran too; fewer give a pace for the growth alone", () => {
+      expect(LIMIT_PACE_MIN_TESTS).toBe(30);
+      const few = shard(1.44, { [KNOWN]: t(15_100) }, others.slice(0, 12));
+      expect(run(few).paces).toEqual([1.44]);
+      expect(run(few).scales).toEqual([1]);
+      expect(limits(few)).toEqual([KNOWN]);
+      expect(limits(shard(1.44, { [KNOWN]: t(15_100) }, others.slice(0, 30)))).toEqual([]);
+    });
+
+    it("keeps the limits as they were without runs of main: no pace to scale by", () => {
+      const sh = shard(1.44, { [KNOWN]: t(15_100), [NEW]: t(14_000) });
+      const g = gateTests(sh, [], [], [sh]);
+      expect(g.scales).toEqual([1]);
+      expect(blocking(g).map((b) => b.test)).toEqual([KNOWN]);
+    });
+
+    it("never scales the limits below 1: a fast shard is held as one at main's pace", () => {
+      const g = run(shard(0.7, { [KNOWN]: t(15_100) }));
+      expect(g.scales).toEqual([1]);
+      expect(blocking(g).map((b) => b.test)).toEqual([KNOWN]);
+    });
   });
 });

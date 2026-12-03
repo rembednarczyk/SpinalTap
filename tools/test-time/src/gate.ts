@@ -3,7 +3,9 @@
  * more than half of its time limit, or more than 30% longer than the median of the last green runs
  * of main. The slowdown fails in the pull request that brings it, with room left, before any test
  * runs into its limit in the next, innocent one (`props.test` on 15.11). Exceptions only by the
- * explicit list (`exceptions.ts`), each with its reason. Pure functions, no clock: the times come in.
+ * explicit list (`exceptions.ts`), each with its reason. The limits hold at main's pace: a slow
+ * runner's times are divided by its shard's pace, at most 1.5 (2.12, `LIMIT_PACE_MAX`). Pure
+ * functions, no clock: the times come in.
  */
 
 /** Time of one test (ms) and its limit (`timeout`, ms), as the shard ran it. */
@@ -59,14 +61,43 @@ export const MIN_GROWTH_RUNS = 3;
  */
 export const PACE_MIN_MS = 1000;
 
-/** The run's pace (≥ 1) from the tests that main ran too, of `PACE_MIN_MS` or more there; 1 with fewer than 10 of them. */
-export const runPace = (head: TestTimes, medians: ReadonlyMap<string, { readonly ms: number; readonly runs: number }>): number => {
+/**
+ * The limits are held at main's pace (2.12): a test's time is divided by its shard's pace, at most
+ * `LIMIT_PACE_MAX`, before it is compared with `LIMIT_SHARE` and `HARD_SHARE`. Unscaled, shards at
+ * pace 1.37 and 1.44 failed tests of about 11 s at main's pace (55% of 20 s) by 75% one after
+ * another (1.12, CI runs 46664618258 and 46669744246: i18n-scan at 15.1 s, god-objects at 15.8 s).
+ * Pattern: a measurement normalised to the machine's speed, as relative benchmarking compares with
+ * a reference measured on the same runner (noise-aware CI performance gates); here main ran on other
+ * runners, so the speed is estimated by the shard's own pace against main (`runPace`). The cap keeps
+ * the gate's teeth: a change that slows a whole shard looks like a slow runner, so it can hide at
+ * most half again of a test's time; on a runner slower than that the limits tighten again.
+ */
+export const LIMIT_PACE_MAX = 1.5;
+
+/**
+ * The limits are scaled only by a pace from at least this many tests: a full shard has 200-330
+ * (1.12), so the median's error is about 0.02; a pull request's shard runs the tests related to its
+ * files, whose pace is that of the change as much as of the runner, from as few as 10 (error about
+ * 0.08). With fewer the pace still scales the growth (`runPace`), the limits stay as they are.
+ */
+export const LIMIT_PACE_MIN_TESTS = 30;
+
+type Medians = ReadonlyMap<string, { readonly ms: number; readonly runs: number }>;
+
+/** The pace of a run (≥ 1, `runPace`) and how many tests it comes from. */
+const paceOf = (head: TestTimes, medians: Medians): { readonly pace: number; readonly tests: number } => {
   const ratios = Object.entries(head).flatMap(([id, t]) => {
     const m = medians.get(id);
     return m && m.runs >= MIN_GROWTH_RUNS && m.ms >= PACE_MIN_MS ? [t.ms / m.ms] : [];
   });
-  return ratios.length >= 10 ? Math.max(1, median(ratios)) : 1;
+  return { pace: ratios.length >= 10 ? Math.max(1, median(ratios)) : 1, tests: ratios.length };
 };
+
+/** The run's pace (≥ 1) from the tests that main ran too, of `PACE_MIN_MS` or more there; 1 with fewer than 10 of them. */
+export const runPace = (head: TestTimes, medians: Medians): number => paceOf(head, medians).pace;
+
+/** What a run's times are divided by before the limits: its pace, at most `LIMIT_PACE_MAX`; 1 from fewer than `LIMIT_PACE_MIN_TESTS` tests or without main. */
+export const limitScale = (p: { readonly pace: number; readonly tests: number }): number => (p.tests >= LIMIT_PACE_MIN_TESTS ? Math.min(p.pace, LIMIT_PACE_MAX) : 1);
 
 export interface Exception {
   /** A test's id (`testId`), or a test file for each of its tests. */
@@ -83,6 +114,8 @@ export interface Breach {
   /** The median of main and over how many runs it is, for a growth. */
   readonly medianMs?: number;
   readonly runs?: number;
+  /** What the test's time was divided by before its limit (`limitScale`), for a limit over 1. */
+  readonly scale?: number;
 }
 
 export interface Gate {
@@ -98,6 +131,8 @@ export interface Gate {
   readonly pace: number;
   /** Each shard's own pace, in the order of the shards given; one entry without shards. */
   readonly paces: readonly number[];
+  /** What each shard's times were divided by before the limits (`limitScale`), in the same order. */
+  readonly scales: readonly number[];
 }
 
 export const median = (xs: readonly number[]): number => {
@@ -119,22 +154,26 @@ export const exceptionFor = (exceptions: readonly Exception[], test: string, kin
 /**
  * The tests of the pull request (`head`) against their limits and the runs of main (`base`, newest
  * first; none: the limits alone). With the head's `shards`, each test's growth is scaled by the pace
- * of the shard that ran it; without them, by the pace of the whole head.
+ * of the shard that ran it, and its time over its limit by that pace up to `LIMIT_PACE_MAX`; without
+ * them, by the pace of the whole head.
  */
 export const gateTests = (head: TestTimes, base: readonly TestTimes[], exceptions: readonly Exception[], shards: readonly TestTimes[] = []): Gate => {
   const medians = medianTimes(base);
-  const paces = shards.length > 0 ? shards.map((sh) => runPace(sh, medians)) : [runPace(head, medians)];
-  const paceOf = new Map<string, number>();
+  const measured = shards.length > 0 ? shards.map((sh) => paceOf(sh, medians)) : [paceOf(head, medians)];
+  const paces = measured.map((p) => p.pace);
+  const scales = measured.map(limitScale);
+  const shardOf = new Map<string, number>();
   shards.forEach((sh, i) => {
-    for (const id of Object.keys(sh)) if (!paceOf.has(id)) paceOf.set(id, paces[i]!);
+    for (const id of Object.keys(sh)) if (!shardOf.has(id)) shardOf.set(id, i);
   });
   const found: Breach[] = [];
   for (const id of Object.keys(head).sort()) {
     const t = head[id]!;
     const m = medians.get(id);
-    const pace = paceOf.get(id) ?? (shards.length > 0 ? 1 : paces[0]!);
+    const i = shards.length > 0 ? shardOf.get(id) : 0;
+    const [pace, scale] = i === undefined ? [1, 1] : [paces[i]!, scales[i]!];
     const share = m === undefined && base.length > 0 ? LIMIT_SHARE : HARD_SHARE;
-    if (t.ms > t.limitMs * share) found.push({ test: id, kind: "limit", head: t });
+    if (t.ms / scale > t.limitMs * share) found.push({ test: id, kind: "limit", head: t, ...(scale > 1 ? { scale } : {}) });
     if (m && m.runs >= MIN_GROWTH_RUNS && t.ms > m.ms * pace * (1 + GROWTH) && t.ms - m.ms * pace > GROWTH_FLOOR_MS) found.push({ test: id, kind: "growth", head: t, medianMs: m.ms, runs: m.runs });
   }
   const breaches: Breach[] = [];
@@ -144,14 +183,14 @@ export const gateTests = (head: TestTimes, base: readonly TestTimes[], exception
     if (e) excused.push({ ...b, reason: e.reason });
     else breaches.push(b);
   }
-  return { breaches, excused, compared: Object.keys(head).filter((id) => medians.has(id)).length, runs: base.length, pace: Math.max(...paces), paces };
+  return { breaches, excused, compared: Object.keys(head).filter((id) => medians.has(id)).length, runs: base.length, pace: Math.max(...paces), paces, scales };
 };
 
 const s = (ms: number): string => (ms / 1000).toFixed(1);
 
 const what = (b: Breach): string =>
   b.kind === "limit"
-    ? `${s(b.head.ms)} s, over ${Math.round(Math.min(b.head.ms / b.head.limitMs, 1) * 100)}% of its ${s(b.head.limitMs)} s limit`
+    ? `${s(b.head.ms)} s${b.scale ? ` on a shard at pace ${b.scale.toFixed(2)} (${s(b.head.ms / b.scale)} s at main's pace)` : ""}, over ${Math.round(Math.min(b.head.ms / (b.scale ?? 1) / b.head.limitMs, 1) * 100)}% of its ${s(b.head.limitMs)} s limit`
     : `${s(b.head.ms)} s against ${s(b.medianMs!)} s on main (median of ${b.runs} run${b.runs === 1 ? "" : "s"}, +${Math.round((b.head.ms / b.medianMs! - 1) * 100)}%)`;
 
 /**
@@ -176,7 +215,7 @@ export const errors = (g: Gate): string[] =>
 export const gateSummary = (g: Gate): string => {
   const lines = ["## Single tests (ADR-0083)", ""];
   lines.push(
-    `A new test fails over ${LIMIT_SHARE * 100}% of its limit, any test over ${HARD_SHARE * 100}%; a test over ${GROWTH * 100}% and ${s(GROWTH_FLOOR_MS)} s slower than the median of main scaled by the pace of the shard that ran it is reported, not failed (paces ${g.paces.map((p) => p.toFixed(2)).join(", ")}; ${g.runs} green run${g.runs === 1 ? "" : "s"} of main with test times, ${g.compared} tests compared).`,
+    `A new test fails over ${LIMIT_SHARE * 100}% of its limit, any test over ${HARD_SHARE * 100}%, at main's pace: its time over its shard's pace, at most ${LIMIT_PACE_MAX} (limit scales ${g.scales.map((p) => p.toFixed(2)).join(", ")}); a test over ${GROWTH * 100}% and ${s(GROWTH_FLOOR_MS)} s slower than the median of main scaled by the pace of the shard that ran it is reported, not failed (paces ${g.paces.map((p) => p.toFixed(2)).join(", ")}; ${g.runs} green run${g.runs === 1 ? "" : "s"} of main with test times, ${g.compared} tests compared).`,
     "",
   );
   const row = (b: Breach, reason = "") => `| ${b.test} | ${b.kind} | ${what(b)} |${reason ? ` ${reason} |` : ""}`;
