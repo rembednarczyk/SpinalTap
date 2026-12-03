@@ -2534,6 +2534,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine (renderer/clips)
 - Test przyjęcia: car-seat-model: akt drive, wygląd 3 i 4, czubek głowy pod dachem w każdej chwili klipu
+- Po #1315 (fotel 6,5% długości za środkiem, 3.12): w jeździe wyglądy 3 i 4 wychodzą do 3,1 i 3,2 cm ponad dach (wszystkie wierzchołki), wygląd 2 1,5 cm; Seki pod dachem. Decyzja użytkownika „Podział”: w osobnym zadaniu razem z nowym wpisem o górze drzwi.
 
 ### G-1094 Wyciągany kierowca ma nogi pod ziemią przy upadku
 - Ważność: S3 · Zasięg: każde porwanie auta z kierowcą (akt pulled), t 2,0–2,6 s
@@ -2548,6 +2549,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine (camera)
 - Test przyjęcia: test kamery: prześwit liczony od wysokości modelu Seki
+
+### G-1096 Wsiadanie, wysiadanie i wyciąganie przebijają górę drzwi niskiego auta
+- Ważność: S3 · Zasięg: każde wsiadanie i wysiadanie (Seki i NPC) oraz wyciąganie wysokich NPC, auto zbliżenia wielkości Countacha
+- Opis: Pomiar przy PR #1315 (3.12; wszystkie wierzchołki po skinningu względem dachu nad nimi, co 0,05 s): góra drzwi ok. 0,90 m nad ziemią przy progu. Wsiadanie: Seki 17,6 cm ponad (na main 29,5), NPC 11–40 cm; wysiadanie: Seki 14,6 cm (main 11,7), NPC 16–23 cm; wyciąganie: wygląd 2 2,8 cm, 3 8,7 cm, 4 6,0 cm. Klipy Mixamo są z wyższego auta. Decyzja użytkownika 3.12 „Podział”: osobne zadanie (dopasowanie klipów do niskich drzwi; wzorzec: osobne animacje wejścia na klasę pojazdu albo schylanie pod framugą jak ograniczenie prześwitu).
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer/clips)
+- Test przyjęcia: car-seat-model: akty enter, exit, pulled, Seki i wyglądy 0–4, wszystkie wierzchołki pod dachem i górą drzwi
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
