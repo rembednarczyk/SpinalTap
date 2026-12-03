@@ -139,7 +139,7 @@ Problemy na trasie (do T3), stan 3.12:
    - na powrocie spod kładki (ziarno 2): słupek przy narożniku budynku w (531; -50), tarasy Alchemii w (404; 1) i ławki z donicami w (365; -24).
 
    Poza Koi dawało to 9–18 s zatorów na ziarnach 2, 4 i 5. Po poprawce ziarno 4 (te same miejsca) i ziarno 2 nie mają żadnego zatoru. Pierwsza wersja z samym kosztem brzegu przeprowadziła ziarno 2 przez ciąg donic w (438; -3), stąd koszt 40 dla komórki ze środkiem w bryle.
-7. **Nowe:** walka z gangerami na podwórzu za Koi, na parkingu i przy wraku zabiera 82–116 HP w 5–7 s (ziarna 1, 4 i 5; patrz odstępstwa). Tych miejsc 1.12 nie mierzono poza ziarnem 1, które już wtedy traciło 82 HP. Nie wiadomo, czy mgła (ADR-0112, etap 3) albo ucieczka (ADR-0113) coś tu zmieniły.
+7. **Nowe:** walka z gangerami na podwórzu za Koi, na parkingu i przy wraku zabiera 82–116 HP w 5–7 s (ziarna 1, 4 i 5; patrz odstępstwa). Tych miejsc 1.12 nie mierzono poza ziarnem 1, które już wtedy traciło 82 HP. Nie wiadomo, czy mgła (ADR-0112, etap 3) albo ucieczka (ADR-0113) coś tu zmieniły. Pomiar 3.12 („T3 nr 2: pomiar” niżej): 76–90% tych obrażeń zadaje brawler z pałką z bliska; mgła i ucieczka nic nie zmieniają.
 8. Bot, nie gra: brak linii GPS w promieniu `ARRIVED` od celu bot liczy jako własny znacznik (ziarno 1). Do poprawy w `route-walker.ts`, zanim ziarno z miejscem przy drzwiach trafi do testu.
 
 Propozycje T3 (3.12), w kolejności według odczucia z tabeli trasy:
@@ -149,11 +149,88 @@ Propozycje T3 (3.12), w kolejności według odczucia z tabeli trasy:
    - Miara: zatory ≥ 3 s w T1 na ziarnach 1–5 spadają z 6–25 s do 0.
    - Szacunek: średnia (`walk-grid.ts`, test `gps-session`, T1, dopisek do ograniczeń ADR-0106).
 2. **Krzywa trudności walk aktu I** (problem 7). Odczucie z wierszy 10–30 i 45–75 min, „pierwsza walka czytelna, wygrana z wysiłkiem”: kurier nie stawia oporu, a pierwsze zlecenie potrafi zabić. Wzorzec: krzywa trudności (difficulty ramp; Schell, „The Art of Game Design”, rozdział o krzywej zainteresowania).
-   - Najpierw pomiar (mała): mediana co najmniej trzech ziaren, kto i z jakiej odległości zadaje obrażenia na parkingu i przy wraku, i czy to skutek mgły albo ucieczki.
+   - Najpierw pomiar (mała): mediana co najmniej trzech ziaren, kto i z jakiej odległości zadaje obrażenia na parkingu i przy wraku, i czy to skutek mgły albo ucieczki. Zrobiony 3.12, wyniki i warianty reguły w „T3 nr 2: pomiar” niżej.
    - Potem jedna reguła dla wszystkich zleceń Kaito (średnia): np. pierwsze zlecenie z mniejszą liczbą wrogów albo dłuższą reakcją gangerów. Jeśli zmiana idzie przez symulację, rusza złoty hash.
 3. **GPS z wnętrz przez drzwi** (problem 4, ADR-0106, etap 5). Odczucie z wiersza 0–10 min: pierwsza linia, którą gracz widzi po przebudzeniu, wychodzi z kliniki przez ścianę, a z baru na podwórze za Koi prowadzi dookoła budynku zamiast tylnymi drzwiami. Niżej niż 1 i 2, bo gracz widzi drzwi, a zator i śmierć czuje bardziej.
    - Wzorzec: hierarchiczne szukanie drogi (HPA*, Botea, Müller, Schaeffer 2004). Graf wnętrz `S7_NAV`, z którego bot już korzysta, łączy się z siatką ulicy w węzłach drzwi.
    - Szacunek: duża (etap ADR-0106).
+
+## T3 nr 2: pomiar walk aktu I (3.12)
+
+Wzorzec: telemetria walk z playtestów (rozkład obrażeń według źródła, czasu i odległości) pod krzywą trudności (Schell). Różnica od studia: gra bot T1, nie człowiek, więc liczby to górna granica obrażeń: bot nie paruje, nie cofa się i strzela bez osłon.
+
+Sonda poza repo: ścieżka `playActOne` z `RouteWalker` (pieszo po GPS, jak T1) do końca walki zlecenia, a do tego liczniki `ShotFired`, `DamageDealt`, `EntityKilled` i stan AI wrogów co krok. Main `97005eb5`, Normalny, ziarna 77, 1, 3, 4, 5 i 2. Walka to odcinek walki bota z T1. Wyniki są powtarzalne: każdy wariant niżej daje te same liczby tam, gdzie go nie dotyczy.
+
+| Miara | Kurier (6 ziaren) | Pierwsze zlecenie Kaito (6 ziaren) |
+|---|---|---|
+| Wrogowie | 2 × `hebi_ganger` (SMG), poziom 2, 83 HP | 2–9 (mediana 3): `hebi_ganger` poziomu 4–5 (90–93 HP), na 5 ziarnach z 6 także brawler (`hebi_brawler`, pałka) |
+| Czas walki | mediana 2,5 s (2,3–2,6) | mediana 7,1 s (5,0–13,4) |
+| Obrażenia gracza | mediana 12 HP (8–21) | mediana 60,5 HP (14–116), bez ziarna 2: 82 HP |
+| Kto je zadaje i skąd | SMG z 5–10 m | brawler z mniej niż 5 m: 62, 93 i 93 HP (ziarna 1, 4, 5), czyli 76–90% obrażeń; SMG z 5–15 m |
+| Obrażenia z jednego trafienia (po pancerzu) | SMG 2–5 HP | SMG 2–5 HP, pałka 31 HP |
+| Celność SMG (trafienia / strzały) | 2/5–3/4 z 7–8 m | 4/8–6/10 z 7–9 m, 4/17 i 11/22 z 10–12 m |
+| Kto pierwszy | gracz, na każdym ziarnie: strzela, gdy liczniki podejrzeń wrogów stoją na 38–76% | wróg: alarm 0,03–0,23 s przed jej pierwszym strzałem albo w tym samym kroku |
+| Reakcja wroga | licznik podejrzeń rośnie 1,2–1,6 s; strzał gracza alarmuje, wróg odpowiada po 0,02 s (1 krok) | SMG: od alarmu do pierwszego strzału 0–7,8 s, mediana na ziarno 0–1,8 s przy 2–3 wrogach i 4,2–5,1 s przy 6–9 (żetony ataku: strzela naraz dwóch); brawler: alarm z 1,7–5,7 m, zamach 0,5 s |
+| Strzały zza osłony | 0: gracz widzi tors każdego wroga, który strzela | 0 |
+| Trafienia gracza na wroga (Unity-9, 22 obrażeń) | 4–5 | 3–5 (mediana 4) |
+
+Zlecenie według ziaren:
+
+| Ziarno | Miejsce | Wrogowie w walce | Czas | Obrażenia | Brawler: alarm z / obrażenia | Uratowania |
+|---|---|---|---|---|---|---|
+| 77 | podwórze za Neon Koi | 2 SMG (2 cele) | 7,4 s | 24 HP | brak | – |
+| 1 | podwórze za Neon Koi | 2 SMG + brawler | 5,0 s | 82 HP | 1,7 m / 62 HP | – |
+| 3 | podwórze za myjnią | 5 SMG (3 z posterunku podwórza) + brawler | 9,4 s | 14 HP | 17,6 m / 0 | – |
+| 4 | parking przy Placu Litewskim | 2 SMG + brawler | 6,5 s | 103 HP | 1,8 m / 93 HP | – |
+| 5 | wrak na Krakowskim | 2 SMG + brawler | 6,7 s | 116 HP | 5,7 m / 93 HP | 1 |
+| 2 | pod kładką na Grodzkiej | 8 SMG (5 z posterunków Grodzkiej i Rynku) + brawler | 13,4 s | 39 HP | 22,7 m / 0 | – |
+
+**Mgła i ucieczka nic tu nie zmieniają.** Obie walki trwają między 21:07 a 23:03 czasu gry. Mgła wynosi 0 na każdym ziarnie, a smog tylko na ziarnie 1 (0,46: wzrok 86%, 14,6 m zamiast 17 m). Sonda z `weatherSightShare` stałym 1 daje na ziarnie 1 te same 82 HP (brawler podnosi alarm z 1,6 m zamiast 1,7 m), a na pozostałych ziarnach identyczny przebieg. Ucieczka po mapie bezpieczeństwa wyłączona (`fleeDescent`) daje identyczne przebiegi na wszystkich sześciu ziarnach.
+
+**Przyczyna różnicy między kurierem a zleceniem:**
+1. **Brawler.** ADR-0019 stawia go na co trzecim miejscu fali zlecenia (indeks 2), więc jest w zleceniu z co najmniej trzema celami. Pierwsze zlecenie Kaito ma poziom 4, a `generateContract` daje wtedy 2 albo 3 cele (`contractExperience(4)` = 0), więc brawler wypada w połowie losowań. Kurier to stała para z SMG i brawlera nigdy nie ma. Pałka nie ma profilu NPC (`npcWeapon` bierze obrażenia gracza, 30, razy 1,12 za poziom 4), więc jeden cios to 31 HP, a zamach przychodzi co ok. 1,5 s. Sonda pojedynku z ustawieniem `combat-pace` (Plac Litewski, poziom 4, ziarna 1–5) mierzy, kiedy ginie bierny gracz:
+   - brawler z 2 m: po 5,1 s (4,8–5,2);
+   - brawler z 10 m: po 7,2 s;
+   - ganger z SMG z 10 m: żyje dłużej niż 40 s.
+
+   Cel ADR-0089 dla Hebi to 10–14 s. Brawlera nie obejmuje test tempa (`combat-pace.test.ts` mierzy gangera, enforcera i Tessena) ani żetony ataku (żeton zwarcia odłożono), więc obok dwóch strzelców atakuje trzeci wróg.
+2. **Odległość przy dojściu.** Bot T1 idzie do punktu 3 m od pierwszego celu. Na trzech z czterech miejsc z brawlerem budzi go z 1,7–5,7 m, więc brawler uderza, zanim padną 4–5 strzałów z pistoletu. W sondzie bot staje, gdy widzi cel zlecenia w 15 m, a reszta walki się nie zmienia. Wtedy zlecenie kosztuje medianę 20,5 HP (0–59), a brawler dochodzi tylko na podwórzu za Koi: tylne drzwi baru wychodzą 5 m od niego (31 HP). Liczby T1 są więc górną granicą, ale podwórze za Koi od strony baru zostaje ciasne.
+3. **Kurier jest łatwy.** To dwóch gangerów z SMG poziomu 2, gracz strzela pierwszy, a SMG zabiera 2–5 HP z trafienia i trafia mniej więcej co drugim strzałem.
+
+**Z założenia czy przypadek?** Z założenia zlecenie jest trochę trudniejsze od kuriera:
+- ma więcej wrogów: 2–3 cele zamiast 2;
+- wrogowie mają poziom 4 zamiast 2: +8% zdrowia i obrażeń;
+- ADR-0019 wprost zapowiada brawlera w falach z co najmniej trzema celami („z pistoletem trzeba go zatrzymać przed dojściem”).
+
+Wielkość skoku (5 razy więcej obrażeń, jedno uratowanie) wynika z przypadku. Składają się na nią trzy rzeczy: losowanie liczby celów, punkt dojścia i siła ciosu brawlera, której ADR-0089 nie stroił („Brawler bez zmian”). ADR-0110 wymaga frontu z widokiem na ekipę z co najmniej 15 m. Tylne drzwi Koi wyprowadzają gracza 4–12 m od ekipy (punkt 8 wyżej).
+
+**Warianty jednej reguły** (do wyboru użytkownika). Przewidywany skutek podaje ta sama sonda z podmianą liczby w symulacji, bez zmiany gry, na 6 ziarnach:
+
+| Wariant | Kurier | Zlecenie: mediana (zakres) | Uratowania | Złoty hash podłogi |
+|---|---|---|---|---|
+| dziś | 12 HP (8–21) | 60,5 HP (14–116) | 1 | – |
+| A. profil NPC pałki: cios 30 → 15 | 12 HP | 43,5 HP (14–65) | 0 | rusza |
+| B. pierwsze zlecenie Kaito bez brawlera | 12 HP | 23 HP (14–58) | 0 | bez zmian |
+| C. SMG gangera ×2 | 36 HP (24–51) | 106,5 HP (40–149) | 5 | rusza |
+
+- **A. Profil NPC pałki (rekomendacja).**
+  - Zmiana: `baton` dostaje w katalogu profil `npc` z obrażeniami 15.
+  - Bierny gracz przy brawlerze z 2 m ginie po 10,9 s zamiast 5,1 s, a z 10 m po 12,9 s zamiast 7,2 s. To pasmo celu ADR-0089 dla Hebi.
+  - Reguła działa na każdego brawlera, a brawlerzy stoją tylko w falach zleceń z co najmniej trzema celami (`contract-templates.ts`), więc obejmuje każde takie zlecenie Kaito. Nie jest wyjątkiem dla jednego zlecenia.
+  - Brawler zostaje groźny z bliska (2 ciosy to 30 HP). Krzywa kurier → zlecenie: 12 → 43,5 HP (bez ziarna 2: 48 HP), bez uratowań.
+  - Koszt: `core` (katalog, Core Domain) i wiersz brawlera w `combat-pace.test.ts`. Złoty hash podłogi rusza, bo podłoga ma `floor-brawler`. Testy brawlera, które sprawdzają proporcje (`difficulty.test.ts`), zostają bez zmiany progów.
+- **B. Pierwsze zlecenie Kaito bez brawlera.**
+  - Zmiana: trzeci cel zlecenia `c1` to ganger z SMG (`targetType` w `contract-plan.ts`).
+  - Mediana 23 HP, dwa razy tyle co kurier.
+  - Brawler przychodzi dopiero z drugim zleceniem, z tym samym ciosem, więc skok 60–90 HP przesuwa się na później.
+  - Złoty hash bez zmian, bo podłoga nie ma zleceń. To wyjątek dla jednego zlecenia, a nie reguła dla wszystkich.
+- **C. Mocniejszy SMG gangera** (kierunek etapu 5 ADR-0089).
+  - Mnożnik ×2 daje kurierowi „wysiłek” (36 HP), ale zlecenie z 3–9 wrogami zabija: mediana 106,5 HP i uratowanie na 5 ziarnach z 6.
+  - Razem z A zostaje 84,5 HP (40–99) i 4 uratowania.
+  - Na ziarnie 77 zmienia też miejsce zlecenia (wcześniejszy napad uliczny rozjeżdża losowanie).
+  - Sam C nie wystarcza. Mniejszy mnożnik ma sens dopiero po pierwszym playteście (T2), gdy wiadomo, jak gracz celujący na telefonie wypada przy bocie.
+
+Rekomendacja: wariant A teraz. Kurier zostaje łatwy (12 HP). Czy to przeszkadza, rozstrzygnie T2 (pytanie 3). Jeśli tak, dźwignią jest C z mnożnikiem mniejszym niż 2 albo czujniejsza eskorta kuriera.
 
 ## Pytania do playtestu (T2)
 
