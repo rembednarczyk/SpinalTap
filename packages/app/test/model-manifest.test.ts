@@ -36,6 +36,8 @@ describe("parseModelManifest", () => {
     expect(
       parseModelManifest({ pools: { vendor: [{ url: "a.vrm", weight: "abc" }, { url: "b.vrm", weight: -1 }, { url: "c.vrm", weight: 0 }, { url: "d.vrm", weight: Number.POSITIVE_INFINITY }] } }, BASE),
     ).toEqual({ pools: { vendor: [{ url: "https://example.test/game/models/c.vrm", weight: 0 }] } });
+    // The street cars' drivers have a pool of their own (ADR-0097, 3.12).
+    expect(parseModelManifest({ pools: { driver: [{ url: "short.vrm", scale: 0.97 }] } }, BASE)).toEqual({ pools: { driver: [{ url: "https://example.test/game/models/short.vrm", scale: 0.97 }] } });
     // Broken sections are dropped, the role models stay.
     expect(parseModelManifest({ civilian: { url: "c.vrm" }, cast: [1], pools: "x" }, BASE)).toEqual({ civilian: { url: "https://example.test/game/models/c.vrm" } });
   });
@@ -115,6 +117,9 @@ describe("the game's cast (ADR-0076)", () => {
   });
 
   it("keeps a pool for every background role, in the files of the role models", () => {
-    expect(Object.keys(GAME.pools ?? {}).sort()).toEqual(["civilian", "corpo", "ganger", "vendor"]);
+    expect(Object.keys(GAME.pools ?? {}).sort()).toEqual(["civilian", "corpo", "driver", "ganger", "vendor"]);
+    // The drivers wear only files the civilians do: short ones, for the low sports car (ADR-0097, 3.12).
+    const civilians = new Set(GAME.pools!.civilian!.map((s) => s.url));
+    expect(GAME.pools!.driver!.every((s) => civilians.has(s.url))).toBe(true);
   });
 });

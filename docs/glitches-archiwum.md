@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1084 Wsiadanie do auta: Seki zamiera przy drzwiach podczas porwania i przeskakuje do drzwi
+- Ważność: S3 · Zasięg: każde wsiadanie (porwanie auta z ruchu, włamanie, własne auto) i wysiadanie
+- Opis: Zgłoszenie użytkownika 3.12: przy porwaniu auta animacja się zawiesza, po czym nagle rusza, a kierowca jest wyrzucony poprawnie. Przyczyna: przy porwaniu bohaterka stała 1,5 s w jednej klatce klipu wsiadania (JACK_WAIT, 89 kroków), przy włamaniu 2,2 s (BREAK_IN_WAIT); do tego klip zaczynał się zawsze przy drzwiach, więc z miejsca, z którego wzięła auto (do 2,4 m od jego obrysu), przeskakiwała do drzwi (5,1 m w teście porwania), a po wysiadaniu stawała 0,74 m od miejsca, gdzie kończy ją klip.
+- Status: naprawione (3.12, 1312 scalony); wcześniej: w PR #1312
+- Pakiet właściciela: sim (vehicle-system, car-act, door-approach)
+- Test przyjęcia: packages/sim/test/vehicle-carjack.test.ts („getting in and out without a freeze or a jump”)
+
 ### G-1083 Prompt interakcji znika po zamknięciu panelu i nie wraca, w aucie znika przycisk „Get out” na telefonie
 - Ważność: S3 · Zasięg: szeroki (każdy prompt po każdym panelu, który chowa prompt: czekanie, menu postaci, telefon, breach; pieszo i w aucie) · Koszt: mały
 - Opis: Panele aplikacji przy otwarciu ustawiają w HUD prompt: null, a interaction-system wysyła InteractionFocusChanged tylko przy zmianie fokusu (session.focusId/focusPrompt). Gdy fokus pod panelem się nie zmienił, po zamknięciu HUD zostaje bez promptu. W aucie (ADR-0097) znika „Get out”, a z nim przycisk „Use” na telefonie, jedyna droga wysiadania z dotyku (DriveControls nie ma innej); prompt wraca dopiero po ruszeniu powyżej 3 m/s i zatrzymaniu, czego gracz się nie domyśli. Na klawiaturze E działa bez promptu. Pieszo znika np. „Talk to Kaito” do odejścia i powrotu. Ten sam błąd ma „Stand up” z leżaka kina (PR #1310). Zgłoszone z weryfikacji PR #1310.

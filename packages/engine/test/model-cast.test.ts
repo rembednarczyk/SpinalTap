@@ -35,6 +35,16 @@ describe("the model a character wears", () => {
     expect(resolveModel({ civilian: { url: "civilian.vrm" } }, modelChoiceOf({ kind: "npc", preset: "civilian", cast: "ume", look: 1 }))?.url).toBe("civilian.vrm");
   });
 
+  it("dresses a street car's driver from the drivers' pool, or the civilians' without one (ADR-0097, 3.12)", () => {
+    const drivers: CharacterModelManifest = { ...MANIFEST, pools: { ...MANIFEST.pools, driver: [{ url: "short.vrm" }] } };
+    for (let look = 0; look < 50; look++) {
+      expect(resolveModel(drivers, modelChoiceOf({ kind: "npc", preset: "civilian", driver: true, look }))?.url).toBe("short.vrm");
+      expect(["a.vrm", "b.vrm"]).toContain(resolveModel(MANIFEST, modelChoiceOf({ kind: "npc", preset: "civilian", driver: true, look }))?.url);
+    }
+    // Everyone else of the street as before.
+    expect(["a.vrm", "b.vrm"]).toContain(resolveModel(drivers, modelChoiceOf({ kind: "npc", preset: "civilian", look: 7 }))?.url);
+  });
+
   it("draws a pool by its weights, the same file for the same look", () => {
     const pool = [{ url: "a", weight: 3 }, { url: "b" }, { url: "none", weight: 0 }];
     const counts = new Map<string, number>();

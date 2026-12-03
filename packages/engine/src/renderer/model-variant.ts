@@ -180,7 +180,7 @@ export const variantOf = (id: number, dress?: VariantDress, elders = true): Mode
  * groups).
  */
 export const backgroundLookOf = (id: number, pool: string | undefined, armed: boolean): ModelVariant => {
-  const look = variantOf(id, undefined, !armed && (pool === "civilian" || pool === "vendor"));
+  const look = variantOf(id, undefined, !armed && (pool === "civilian" || pool === "vendor" || pool === "driver"));
   return armed ? { ...look, accessories: look.accessories.filter((a) => a.id !== "bag") } : look;
 };
 

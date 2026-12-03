@@ -4,6 +4,7 @@ import { type CityProps, swatchAt } from "./city-props";
 import { TROLLEY_LIVERY, type VehicleVariant } from "./vehicle-variants";
 import { type WheelPart, wheelParts } from "./vehicle-wheels";
 import { type DoorPart, doorPart } from "./vehicle-door";
+import { solidDoor } from "./vehicle-door-shell";
 
 /**
  * The street's vehicles (ADR-0050) as geometry on the city kit's texture (ADR-0022), in the
@@ -124,8 +125,10 @@ const propsVehicle = (props: VehicleProps, m: KitModel, model: VehicleModel, col
     for (let v = 0; v * 4 < sink.colors.length; v++) sink.colors.splice(v * 4, 3, r, g, b);
     // The kit's sink moves UVs into the palette's rows: the skin's are its own.
     for (let i = 0; i < m.uvs.length; i++) sink.uvs[i] = m.uvs[i] ?? 0;
+    // The door solid, so that it has an inside when it is up (3.12), while it is still the sink's last range.
+    const door = m.door && solidDoor(sink, m.door);
     extra?.(sink);
-    return toTemplate(sink, m.skin, m.wheels, m.door);
+    return toTemplate(sink, m.skin, m.wheels, door);
   }
   for (let v = 0; v * 2 < m.uvs.length; v++) {
     const s = swatchAt(props.data, m.uvs[v * 2] ?? 0, m.uvs[v * 2 + 1] ?? 0);

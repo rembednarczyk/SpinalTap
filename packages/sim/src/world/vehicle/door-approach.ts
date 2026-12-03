@@ -1,0 +1,132 @@
+import { type Vec3, driverSeat, vehicleSpec } from "@seki/core";
+import { BODY_RADIUS } from "../../content/walker-size";
+import type { Entity } from "../components";
+import { attitude, toWorld, v3 } from "./frame";
+import type { CarState } from "./state";
+
+/*
+ * Her walk up to the driver's door before the clip of getting in (user's notes of 3.12: she froze
+ * at the door through a carjack, and jumped to it from wherever she took the car). As the vehicle
+ * entry of the open world games, an entry point by the door the figure goes to before the getting-in
+ * animation plays (GTA's "enter vehicle" task: go to the door, then the clip; the smart object's
+ * slot of The Sims): she walks round the car's box to the spot where the clip starts, then stands
+ * there facing the car while the driver is still pulled out or the window smashed, then the clip.
+ * Unlike the games' navigation she walks straight to the door when her body passes clear of the
+ * car, else round its nearer end by the box's corners only (she takes a car within 2.4 m of it),
+ * and the city's solids do not stop her on the way. The door goes up and sounds once she is there.
+ */
+
+/** Where the clip of getting in stands her at its start (`CAR_ACT.enter.from`), from the clip table: 1.24 m out of the driver's hips to the car's left, 0.15 m back. */
+const DOOR_OUT = 1.24;
+const DOOR_BACK = 0.155;
+/** Where the clip of getting out leaves her standing: 1.23 m out of the driver's hips to the car's left. */
+export const EXIT_OUT = 1.23;
+/** How far round the car's box she keeps at its corners (m), how fast she walks (m/s, a brisk walk) and turns (rad/s). */
+const CLEAR = 0.45;
+const WALK = 2.6;
+const TURN = 9;
+
+type P2 = { x: number; z: number };
+
+/** A point on the ground in the car's frame (x to its right, z ahead of its middle) in the world. */
+const inWorld = (car: CarState, x: number, z: number): P2 => {
+  const p = toWorld(car.q, v3(x, 0, z));
+  return { x: car.pos.x + p.x, z: car.pos.z + p.z };
+};
+
+/** The door's spot in the car's frame. */
+const doorLocal = (car: CarState): P2 => {
+  const s = driverSeat(vehicleSpec(car.model));
+  return { x: s.x - DOOR_OUT, z: s.z - DOOR_BACK };
+};
+
+/** Where the clip of getting out leaves her (in the car's frame, from its middle, on the ground), for the step out by the door. */
+export const exitSpot = (car: CarState): { x: number; y: number; z: number } => {
+  const s = driverSeat(vehicleSpec(car.model));
+  return toWorld(car.q, v3(s.x - EXIT_OUT, 0, s.z));
+};
+
+/** How far a point is from the car's box of half-sizes (hx, hz) in its frame (0 inside). */
+const offBox = (p: P2, hx: number, hz: number): number => Math.hypot(Math.max(0, Math.abs(p.x) - hx), Math.max(0, Math.abs(p.z) - hz));
+
+/**
+ * How near the segment a -> b comes to the box (its least distance, a convex function along it:
+ * found by ternary search, deterministic).
+ */
+const nearest = (a: P2, b: P2, hx: number, hz: number): number => {
+  const at = (k: number): number => offBox({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k }, hx, hz);
+  let [lo, hi] = [0, 1];
+  for (let i = 0; i < 40; i++) {
+    const [m1, m2] = [lo + (hi - lo) / 3, hi - (hi - lo) / 3];
+    if (at(m1) < at(m2)) hi = m2;
+    else lo = m1;
+  }
+  return Math.min(at(0), at(1), at((lo + hi) / 2));
+};
+
+const length = (pts: readonly P2[]): number => pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i]!.x, p.z - pts[i]!.z), 0);
+
+/**
+ * The way to the door from `from`: straight there when her body passes clear of the car's box (a
+ * line-of-sight check, as a navigation path is smoothed), else round the nearer end by the box's
+ * corners (kept `CLEAR` off it): the left corner, or the right one and the left one when she is at
+ * the car's right. She keeps at least her body's radius off the box, or as near as she stands now.
+ */
+export const approachPath = (car: CarState, from: Vec3): P2[] => {
+  const half = vehicleSpec(car.model).half;
+  const yaw = attitude(car.q).yaw;
+  const dx = from.x - car.pos.x;
+  const dz = from.z - car.pos.z;
+  // Her place in the car's frame: x to its right, z ahead.
+  const me = { x: dx * Math.cos(yaw) - dz * Math.sin(yaw), z: dx * Math.sin(yaw) + dz * Math.cos(yaw) };
+  const keep = Math.min(BODY_RADIUS, offBox(me, half.x, half.z)) - 1e-6;
+  const clear = (pts: readonly P2[]): boolean => pts.slice(1).every((p, i) => nearest(pts[i]!, p, half.x, half.z) >= keep);
+  const door = doorLocal(car);
+  const [w, l] = [half.x + CLEAR, half.z + CLEAR];
+  const ways: P2[][] = [[me, door]];
+  for (const end of [l, -l]) ways.push([me, { x: -w, z: end }, door], [me, { x: w, z: end }, { x: -w, z: end }, door]);
+  const way = ways.filter(clear).sort((a, b) => length(a) - length(b))[0] ?? [me, door];
+  return way.slice(1).map((p) => inWorld(car, p.x, p.z));
+};
+
+/** The way she faces at the door: the car's side (the clip's facing at its start). */
+export const doorFacing = (car: CarState): number => attitude(car.q).yaw + Math.PI / 2;
+
+/** The heading's difference to `to`, the short way round (rad). */
+const off = (from: number, to: number): number => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+
+/**
+ * Walks her on along `path` by `dt`: her place, her velocity for the walk's clip and her heading,
+ * turned at `TURN` (no snap of the view at a corner); her height goes evenly to the car's `floor`
+ * by the door. The points she passed are dropped; the door's stays while she turns there to face
+ * the car, and goes once she does. True once she is there facing it (the path empty).
+ */
+export const stepApproach = (player: Entity, path: P2[], car: CarState, dt: number, floor: number): boolean => {
+  const before = { ...player.position };
+  const togo = length([before, ...path]);
+  let left = WALK * dt;
+  while (path.length > 0 && left > 0) {
+    const to = path[0]!;
+    const dx = to.x - player.position.x;
+    const dz = to.z - player.position.z;
+    const d = Math.hypot(dx, dz);
+    if (d < 1e-9) break;
+    const k = d <= left ? 1 : left / d;
+    player.position = { x: player.position.x + dx * k, y: player.position.y, z: player.position.z + dz * k };
+    // Short of the point the step is spent (no float remainder to loop on).
+    left = k === 1 ? left - d : 0;
+    if (k === 1 && path.length > 1) path.shift();
+  }
+  const moved = { x: player.position.x - before.x, z: player.position.z - before.z };
+  const walked = Math.hypot(moved.x, moved.z);
+  const y = togo > 1e-9 ? before.y + (floor - before.y) * Math.min(1, walked / togo) : floor;
+  player.position = { ...player.position, y };
+  const last = path[0];
+  const atDoor = path.length === 1 && last !== undefined && Math.hypot(last.x - player.position.x, last.z - player.position.z) < 1e-9;
+  const heading = atDoor || walked < 1e-6 ? doorFacing(car) : Math.atan2(moved.x, moved.z);
+  const d = off(player.yaw, heading);
+  player.yaw = Math.abs(d) <= TURN * dt ? heading : player.yaw + Math.sign(d) * TURN * dt;
+  player.velocity = { x: moved.x / dt, y: (y - before.y) / dt, z: moved.z / dt };
+  if (atDoor && Math.abs(off(player.yaw, doorFacing(car))) < 1e-9) path.length = 0;
+  return path.length === 0;
+};

@@ -29,4 +29,6 @@ export interface EjectedDriver {
   readonly floor: number;
   /** The way he runs (a unit vector on the ground), once up. */
   away?: { x: number; z: number };
+  /** Sat at the wheel till she is at the door to pull him out. */
+  waiting?: boolean;
 }

@@ -31,8 +31,11 @@ const LOOK_AHEAD = 8;
 /** The car's left (the driver's door) in the world, for heading `yaw`. */
 const leftOf = (yaw: number): { x: number; z: number } => ({ x: -Math.cos(yaw), z: Math.sin(yaw) });
 
-/** The driver of the car taken at `seat` (its hips in the world), heading `yaw`, on the ground at `floor`. */
-export const ejectDriver = (ctx: SimContext, id: EntityId, seat: Vec3, yaw: number, floor: number): Entity => {
+/**
+ * The driver of the car taken at `seat` (its hips in the world), heading `yaw`, on the ground at `floor`;
+ * `waiting`, he sits at the wheel till `pullDriver` (she is at the door).
+ */
+export const ejectDriver = (ctx: SimContext, id: EntityId, seat: Vec3, yaw: number, floor: number, waiting = false): Entity => {
   const position = { x: seat.x, y: floor, z: seat.z };
   return ctx.world.add({
     id,
@@ -42,9 +45,14 @@ export const ejectDriver = (ctx: SimContext, id: EntityId, seat: Vec3, yaw: numb
     prevYaw: yaw,
     pitch: 0,
     velocity: { x: 0, y: 0, z: 0 },
-    view: { kind: "npc", preset: "civilian", ...castViewOf(undefined, `driver:${id}`) },
-    ejected: { phase: "pulled", t: PULL.from, yaw, spot: { ...seat }, floor },
+    view: { kind: "npc", preset: "civilian", driver: true, ...castViewOf(undefined, `driver:${id}`) },
+    ejected: { phase: "pulled", t: PULL.from, yaw, spot: { ...seat }, floor, ...(waiting ? { waiting } : {}) },
   });
+};
+
+/** She is at the door: the driver `id` sat waiting is pulled out now. */
+export const pullDriver = (ctx: SimContext, id: EntityId): void => {
+  for (const e of ctx.world.with("ejected").entities) if (e.id === id) delete e.ejected.waiting;
 };
 
 /** Plays the driver on by `dt`; true once it is out of the way (to be removed). */
@@ -52,7 +60,9 @@ const stepDriver = (ctx: SimContext, e: Entity & { ejected: EjectedDriver }, dt:
   const d = e.ejected;
   const left = leftOf(d.yaw);
   if (d.phase === "pulled") {
-    d.t += dt * PULL.rate;
+    // Waiting for her at the door; should her getting in stop short (the car gone), he gets out anyway.
+    if (d.waiting && ctx.session.carAct?.arrive?.driver !== e.id) delete d.waiting;
+    if (!d.waiting) d.t += dt * PULL.rate;
     e.carPose = { act: "pulled", t: d.t, yaw: d.yaw, seat: d.spot, floor: d.floor } satisfies CarPose;
     e.position = { x: d.spot.x, y: d.floor, z: d.spot.z };
     e.prevPosition = { ...e.position };

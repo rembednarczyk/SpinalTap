@@ -2516,6 +2516,48 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: engine (renderer)
 
+### G-1091 Napaść przy porwaniu auta liczy się przy naciśnięciu, a nie przy wyciąganiu kierowcy
+- Ważność: S4 · Zasięg: porwanie auta z ruchu
+- Opis: takeCar (packages/sim/src/systems/vehicle-system.ts, offend(ctx, "assault", …)) zgłasza napaść w chwili naciśnięcia klawisza. Od #1312 kierowca siedzi, póki Seki nie dojdzie do drzwi, więc świadek widzi napaść do ok. 3 s przed wyciągnięciem kierowcy (weryfikator #1312, 3.12).
+- Status: nowy
+- Pakiet właściciela: sim (systems)
+
+### G-1092 Po zabraniu skrzynki zlecenia może wrócić stary napis podpowiedzi
+- Ważność: S4 · Zasięg: zlecenia odzyskania i infiltracji
+- Opis: takeContractCrate (packages/sim/src/systems/interaction-system.ts) czyści focusId i wysyła InteractionFocusChanged z prompt null, ale zostawia session.focusPrompt. Po zamknięciu panelu showPrompt (app/controllers/compose.ts) kładzie z powrotem napis z session.focusPrompt, czyli już nieaktualny (zauważone przy G-1083, 3.12).
+- Status: nowy
+- Pakiet właściciela: sim (systems)
+
+### G-1093 Najwyższy z tłumu (1,92 m) za kierownicą przebija dach niskiego auta
+- Ważność: S3 · Zasięg: każde niskie auto (sedan zbliżenia) z kierowcą wyglądu 4 (1,92 m), akt drive
+- Opis: Wierzchołki po skinningu (car-seat-model, pomiar 3.12 przy PR #1315): czubek głowy do 1,035 m; gdy klip Driving odchyla głowę w tył, pod opadający dach (1,004–1,018 m), wychodzi do 2,3 cm ponad dach w chwilach 1,0–2,0 s. Wygląd 3 (1,84 m) i Seki mieszczą się. underRoof trzyma głowę 2 cm pod wysokością przy odchyleniu, ale wysokość ta dla 1,92 m jest już przy dachu.
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer/clips)
+- Test przyjęcia: car-seat-model: akt drive, wygląd 3 i 4, czubek głowy pod dachem w każdej chwili klipu
+- Po #1315 (fotel 6,5% długości za środkiem, 3.12): w jeździe wyglądy 3 i 4 wychodzą do 3,1 i 3,2 cm ponad dach (wszystkie wierzchołki), wygląd 2 1,5 cm; Seki pod dachem. Decyzja użytkownika „Podział”: w osobnym zadaniu razem z nowym wpisem o górze drzwi.
+- 3.12: decyzja użytkownika „w sportowych niscy”: kierowcy aut ulicznych z puli `driver` (tylko civilian.vrm, 1,59 m), PR feat/kierowcy-niscy; wpis do archiwum po teście wszystkich plików puli pod dachem (po #1315).
+
+### G-1094 Wyciągany kierowca ma nogi pod ziemią przy upadku
+- Ważność: S3 · Zasięg: każde porwanie auta z kierowcą (akt pulled), t 2,0–2,6 s
+- Opis: Weryfikator PR #1315 (3.12): stopy wyciąganego kierowcy schodzą 0,23–0,59 m pod ziemię w t 2,0–2,6 s klipu Removing Driver (na main 0,49–0,81 m, więc nie regresja #1315). Biodra idą za outOfDoor i stand, a klip zakłada wyższy fotel.
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer/clips)
+- Test przyjęcia: test silnika: najniższy wierzchołek wyciąganego kierowcy nad ziemią przy drzwiach w każdej chwili aktu pulled
+
+### G-1095 FIGURE_HEIGHT kamery 1,85 m po zmniejszeniu Seki do 1,68 m
+- Ważność: S4 · Zasięg: kamera TPP i kolizje kamery z sufitem
+- Opis: Weryfikator PR #1315 (3.12): camera-rig.ts:34 FIGURE_HEIGHT 1,85 m, Seki od 3.12 ma 1,68 m (skala 1,04). Kamera liczy prześwit nad postacią o 17 cm za wysoko; skutki do pomiaru (ciasne wnętrza, kadr TPP). Razem z EYE_HEIGHT w sim (osobny PR, ADR).
+- Status: zgłoszone
+- Pakiet właściciela: engine (camera)
+- Test przyjęcia: test kamery: prześwit liczony od wysokości modelu Seki
+
+### G-1096 Wsiadanie, wysiadanie i wyciąganie przebijają górę drzwi niskiego auta
+- Ważność: S3 · Zasięg: każde wsiadanie i wysiadanie (Seki i NPC) oraz wyciąganie wysokich NPC, auto zbliżenia wielkości Countacha
+- Opis: Pomiar przy PR #1315 (3.12; wszystkie wierzchołki po skinningu względem dachu nad nimi, co 0,05 s): góra drzwi ok. 0,90 m nad ziemią przy progu. Wsiadanie: Seki 17,6 cm ponad (na main 29,5), NPC 11–40 cm; wysiadanie: Seki 14,6 cm (main 11,7), NPC 16–23 cm; wyciąganie: wygląd 2 2,8 cm, 3 8,7 cm, 4 6,0 cm. Klipy Mixamo są z wyższego auta. Decyzja użytkownika 3.12 „Podział”: osobne zadanie (dopasowanie klipów do niskich drzwi; wzorzec: osobne animacje wejścia na klasę pojazdu albo schylanie pod framugą jak ograniczenie prześwitu).
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer/clips)
+- Test przyjęcia: car-seat-model: akty enter, exit, pulled, Seki i wyglądy 0–4, wszystkie wierzchołki pod dachem i górą drzwi
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
