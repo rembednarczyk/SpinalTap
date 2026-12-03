@@ -2477,17 +2477,23 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/app (gps/walk-grid.ts)
 - 1.12 G-1072 (#1274): siatka GPS blokuje teraz cięcia gruntu (paintCuts: wykopy, szyby schodów i wind), w tym wykop rampy P-1; trasa T1 ziarna 2 już nie prowadzi nad wykopem. Sprawdzić przy następnym pomiarze T1, czy postoje przy attyce zniknęły, i wtedy zamknąć.
 
-### G-1076 Postać przepchnięta przez cienką ścianę klatki schodowej P-1 krokiem w bok i skokiem
-- Ważność: S3 · Zasięg: ściana klatki P-1 przy Alchemii, grubość 0,2 m: z (428,1; 22,4) na (426,6) i spadek na schody (y −4,5); do potwierdzenia w zwykłej grze
-- Opis: Bot trasy T1 (ziarno 2, przed G-1072/paintCuts) utknięty przy ścianie klatki zrobił krok w bok i skok i przeszedł przez ścianę 0,2 m. Możliwe przenikanie przez cienkie bryły w kolizjach ruchu (znalezisko naprawiacza G-1072).
-- Status: zgłoszone (do potwierdzenia)
-- Pakiet właściciela: packages/sim (ruch i kolizje)
-
 ### G-1077 safestTurn nie działa dla strzałów: punkt strzału na wysokości wylotu lufy, mapa bezpieczeństwa poza piętrem
 - Ważność: S3 · Zasięg: tłum spłoszony strzałem (każdy strzał gracza i NPC)
 - Opis: Punkt strzału to wylot lufy ok. 1,4 m nad stopami; safetyFrom traktuje go jako inne piętro, więc mapa bezpieczeństwa nie powstaje i remis skosów (G-980) nie jest rozstrzygany dla ucieczek po strzale. Znalezisko etapu 1 ADR-0113 (flee-descent liczy zagrożenie do 2 m nad stopami jako to samo piętro).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim/src/systems/ai
+
+### G-1078 Rozpychanie przepycha przez cienką ścianę postać zaczynającą krok w klinie brył
+- Ważność: S4 · Zasięg: postać ze środkiem w bryle albo w klinie węższym niż ciało na początku kroku (np. po teleporcie, odrodzeniu, wyjściu z auta); w grze nie znaleziono już drogi do tego stanu
+- Opis: pushOut wychodzi z bryły najbliższą ścianą, także po drugiej stronie cienkiej (0,2 m). Po G-1076 podciągnięcie nie prowadzi już do takiego stanu. Znalezisko naprawiacza G-1076.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (movement-system)
+
+### G-1079 Brak podciągnięcia w narożniku przy ścianie bocznej, gdy postać biegnie pod kątem do krawędzi
+- Ważność: S4 · Zasięg: narożnik krawędzi przy ścianie bocznej, kąt ok. 40° do krawędzi
+- Opis: Po G-1076 (#1284) punkt celu podciągnięcia wypada w ścianie bocznej i roomOnLedge od razu odrzuca, zamiast przesunąć cel wzdłuż krawędzi; po stronie postaci jest miejsce. Ustawienie się prosto do krawędzi wystarcza. Znalezisko weryfikatora #1284.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (movement-system)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

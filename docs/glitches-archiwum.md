@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1076 Postać przepchnięta przez cienką ścianę klatki schodowej P-1 krokiem w bok i skokiem
+- Ważność: S3 · Zasięg: ściana klatki P-1 przy Alchemii, grubość 0,2 m: z (428,1; 22,4) na (426,6) i spadek na schody (y −4,5); do potwierdzenia w zwykłej grze
+- Opis: Bot trasy T1 (ziarno 2, przed G-1072/paintCuts) utknięty przy ścianie klatki zrobił krok w bok i skok i przeszedł przez ścianę 0,2 m. Możliwe przenikanie przez cienkie bryły w kolizjach ruchu (znalezisko naprawiacza G-1072).
+- Status: naprawione (2.12, 1284 scalony); wcześniej: zgłoszone (do potwierdzenia)
+- Pakiet właściciela: packages/sim (ruch i kolizje)
+- Potwierdzone w zwykłej grze: skok przy cokole pawilonu metra B, 176/4608 prób przegląd narożnika na main, 0 bez skoku. Przyczyna: podciągnięcie (ledgeAhead) kończyło się w bryle pawilonu albo w klinie 0,29 m przy ścianie domku klatki, rozpychanie wypychało przez ścianę 0,2 m. Poprawka (#1284): roomOnLedge + droga środka (crossesSolid); 0/4608 po, inne cienkie ściany 0/90; testy mantle.test.ts i app stair-house-wall.test.ts; złoty hash bez zmian.
+
 ### G-1075 GPS bez celu w trakcie dostawy do Hany
 - Ważność: S3 · Zasięg: każde zlecenie delivery
 - Opis: minimap: delivery nie ma znaczników target ani quest; gpsGoal null do oddania paczki (znalezisko naprawiacza G-1072)

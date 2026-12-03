@@ -38,6 +38,27 @@ Linia `// Inputs: sha1 …` znika z nagłówków tablic mapy, a z nią szybki te
 
 Lista wejść (`tools/osm-import/src/table-inputs.ts`, dawniej `fingerprint.ts`) zostaje. Job sprawdza śladem odczytów (`read-trace.ts`, `tables:check --trace`), że generatory czytają tylko te wejścia i że zmiana każdego z nich uruchamia job. Test jednostkowy `table-inputs.test.ts` sprawdza to samo dla całej listy wejść poza dokumentacją. Zastrzeżenie z kroku 3 („odcisk z kroku 1 jest kluczem”) nie obowiązuje, bo krok 3 wdrożono bez odcisku.
 
+### Limity w tempie maina (2.12, gałąź ci/bramka-tempo-shardu)
+Od 16.11 wzrost wobec maina był skalowany tempem shardu, a progi limitu (50% dla nowego testu, 75% dla każdego) nie. Na wolnym runnerze test, który na zwykłym mieści się w limicie, przekraczał więc 75% i wywracał bramkę. 1.12 zdarzyło się to dwa razy pod rząd:
+- run 46664618258: `i18n-scan` „finds no Polish in the simulation…” 15,1 s na shardzie w tempie 1,37 (mediana maina 8,9 s);
+- run 46669744246: `god-objects` 15,8 s na shardzie w tempie 1,44 (mediana maina 11,3 s).
+
+W tempie maina oba testy trwały ok. 11 s, czyli 55% limitu. Oba poprawiono u przyczyny (#1270, #1271), ale bramka zostawała krucha.
+
+**Wzorzec:** normalizacja pomiaru do tempa maszyny, jak w relatywnym benchmarkingu (punkt odniesienia mierzony na tym samym runnerze, „noise-aware” bramki wydajności w CI; u nas też `pnpm bench:ab`). Różnica: main biegł na innych runnerach, więc szybkości maszyny nie mierzymy osobnym przebiegiem odniesienia. Szacujemy ją tempem shardu wobec maina (`runPace`), tym samym, które już skalowało wzrost. Słabość tego szacunku: zmiana, która spowalnia cały shard, wygląda jak wolny runner. Stąd górna granica skali.
+
+Reguła (`tools/test-time/src/gate.ts`, `limitScale`): czas testu dzielony przez skalę porównujemy z tymi samymi progami 50% i 75%. Skala to tempo shardu, z trzema zastrzeżeniami:
+- **(a) Tempo** to mediana stosunków czasu w PR do mediany z co najmniej 3 przebiegów maina, liczona po testach, które na mainie trwają co najmniej 1 s. Nigdy nie spada poniżej 1. W pełnym przebiegu shard ma 202–329 takich testów (1.12), a rozstęp ćwiartkowy stosunków wynosi ok. 0,25, więc błąd mediany to ok. 0,02. PR z `vitest related` daje mniej testów, a są to testy związane ze zmianą, więc ich tempo jest w równym stopniu tempem zmiany co runnera. Przy 10 testach błąd wynosi ok. 0,08. Dlatego limit skalujemy tylko tempem z co najmniej 30 testów (`LIMIT_PACE_MIN_TESTS`). Przy mniejszej liczbie tempo skaluje tylko wzrost, jak dotąd. Do tego przebieg `related` idzie bez pokrycia, a main z pokryciem, więc jego tempo zwykle i tak wychodzi 1.
+- **(b) Górna granica 1,5** (`LIMIT_PACE_MAX`). Obejmuje obserwowane wolne runnery: 1,27–1,44, a 20.11 raz 1,6. Zmiana, która spowalnia cały shard, ukryje najwyżej połowę czasu testu. Przy tempie 1,5 próg 75% odpowiada 22,5 s, czyli więcej niż sam limit 20 s, więc test zatrzyma wtedy limit Vitesta. Na runnerze wolniejszym niż 1,5 progi znów się zacieśniają: przy tempie 2 test przechodzi do ok. 56% limitu w tempie maina.
+- **(c) Pierwszy przebieg bez danych maina:** tempa nie ma, skala wynosi 1 i obowiązuje samo 75%, jak przed zmianą. Nowy test dostaje skalę swojego shardu, bo jego tempo liczy się z pozostałych testów.
+
+Wpływ na przykładowe przebiegi, policzony na ich artefaktach `unit-times-*` i pięciu przebiegach maina (46632239540, 46604051021, 46575081725, 46566758330, 46553084975), czyli tych, z którymi porównywało CI:
+- skale wyszły 1,37 / 1,34 / 1,00 / 1,10 i 1,00 / 1,37 / 1,13 / 1,44;
+- oba przebiegi przechodzą: 0 przekroczeń blokujących zamiast 1;
+- `i18n-scan` ma 15,1 / 1,37 = 11,0 s (55%), a `god-objects` 15,8 / 1,44 = 11,0 s (55%).
+
+Bez listy wyjątków padałyby dalej tylko testy, które ją mają z powodu własnej pracy: `traffic-junction-drive`, `props-build`, `route-act-one`, a w drugim przebiegu też `w5-street-life` (19,2 / 1,13 = 17,1 s). Wyjątki z grupy `KNOWN_SLOW` (modele, determinizm, `prism-perf`) w obu przebiegach mieszczą się w 75% w tempie maina.
+
 ## Konsekwencje
 - Krok 1 i 2 to ok. dzień pracy jednego agenta, bez zmian gry, zapisu i hashy; kroki 3 i 4 po pomiarze kroków 1–2.
 - Tablice: nagłówek z odciskiem zmieniał jeden wiersz `*.generated.ts` (odwołane 16.11, patrz wyżej); `pnpm merge:main` przelicza je po każdym scaleniu.
