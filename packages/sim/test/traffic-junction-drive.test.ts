@@ -9,8 +9,6 @@ import { drive } from "./traffic-drive";
 
 /** The city before the turns (7e034bb), the same minute: collisions and vehicle-seconds stood. */
 const BEFORE: readonly (readonly [string, number, number, number, number, number])[] = [
-  ["Ruska and Lwowska", 3, 1081, 448, 22, 113],
-  ["Ruska and Lwowska", 7, 1081, 448, 24, 106],
   ["Mełgiewska and Aleja Andersa", 3, 2401, 282, 12, 348],
   ["Mełgiewska and Aleja Andersa", 7, 2401, 282, 12, 338],
   ["Peowiaków and Kołłątaja", 3, -98.7, -168.6, 0, 0],
@@ -27,12 +25,23 @@ describe("the traffic through the junctions (ADR-0055, G-006)", () => {
     expect(after.stood).toBeLessThanOrEqual(stood);
   }, 120_000);
 
-  // Ruska's westbound left lane changed onto the right one along the eastbound left lane, 0.3-0.7 m
-  // off it, 55 m west of Lwowska: two cars met nose to nose there, each giving way to the other, and
-  // stood for good (G-1081; measured before the fix with the player off the road: seed 9, 3 vehicles,
-  // 201 vehicle-seconds stood, one of them the whole minute).
-  it("by Ruska and Lwowska, the player off the road (seed 9): no vehicle stands longer than 20 s (G-1081)", () => {
-    expect(drive(9, 1081, 448, { x: 1067, z: 423 }).longest).toBeLessThanOrEqual(20);
+  // Ruska and Lwowska with the player off the road, 14 m west of Ruska's southbound lane. With her on it
+  // (25 m south of the junction, as above) its vehicles stopped for her 3-4 s each and queued behind,
+  // and the vehicle-seconds stood (51-137 s over seeds 2-8, against 113 and 106 measured before the
+  // turns) counted how many came along that minute, not hold-ups at the junction (seed review 30.11,
+  // point 7). Ruska's westbound left lane changed onto the right one along the eastbound left lane,
+  // 0.3-0.7 m off it, 55 m west of Lwowska: two cars met nose to nose there, each giving way to the
+  // other, and stood for good (G-1081; measured before the fix with the player off the road: seeds 8
+  // and 9, 227 and 201 vehicle-seconds, one vehicle the whole minute). Collisions as before the turns.
+  it.each([
+    [3, 22],
+    [7, 24],
+    [9, 24],
+  ])("by Ruska and Lwowska, the player off the road (seed %i): none in one of its own route, no more collisions than before, no vehicle stands longer than 20 s (G-1081)", (seed, collisions) => {
+    const after = drive(seed, 1081, 448, { x: 1067, z: 423 });
+    expect(after.stacked).toBe(0);
+    expect(after.collisions).toBeLessThanOrEqual(collisions);
+    expect(after.longest).toBeLessThanOrEqual(20);
   }, 120_000);
 
   // 3 Maja's left lane shifts across into the lane its right one turns out of into Żołnierzy
