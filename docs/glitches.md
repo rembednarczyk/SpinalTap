@@ -2528,6 +2528,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: sim (systems)
 
+### G-1093 Najwyższy z tłumu (1,92 m) za kierownicą przebija dach niskiego auta
+- Ważność: S3 · Zasięg: każde niskie auto (sedan zbliżenia) z kierowcą wyglądu 4 (1,92 m), akt drive
+- Opis: Wierzchołki po skinningu (car-seat-model, pomiar 3.12 przy PR #1315): czubek głowy do 1,035 m; gdy klip Driving odchyla głowę w tył, pod opadający dach (1,004–1,018 m), wychodzi do 2,3 cm ponad dach w chwilach 1,0–2,0 s. Wygląd 3 (1,84 m) i Seki mieszczą się. underRoof trzyma głowę 2 cm pod wysokością przy odchyleniu, ale wysokość ta dla 1,92 m jest już przy dachu.
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer/clips)
+- Test przyjęcia: car-seat-model: akt drive, wygląd 3 i 4, czubek głowy pod dachem w każdej chwili klipu
+
+### G-1094 Wyciągany kierowca ma nogi pod ziemią przy upadku
+- Ważność: S3 · Zasięg: każde porwanie auta z kierowcą (akt pulled), t 2,0–2,6 s
+- Opis: Weryfikator PR #1315 (3.12): stopy wyciąganego kierowcy schodzą 0,23–0,59 m pod ziemię w t 2,0–2,6 s klipu Removing Driver (na main 0,49–0,81 m, więc nie regresja #1315). Biodra idą za outOfDoor i stand, a klip zakłada wyższy fotel.
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer/clips)
+- Test przyjęcia: test silnika: najniższy wierzchołek wyciąganego kierowcy nad ziemią przy drzwiach w każdej chwili aktu pulled
+
+### G-1095 FIGURE_HEIGHT kamery 1,85 m po zmniejszeniu Seki do 1,68 m
+- Ważność: S4 · Zasięg: kamera TPP i kolizje kamery z sufitem
+- Opis: Weryfikator PR #1315 (3.12): camera-rig.ts:34 FIGURE_HEIGHT 1,85 m, Seki od 3.12 ma 1,68 m (skala 1,04). Kamera liczy prześwit nad postacią o 17 cm za wysoko; skutki do pomiaru (ciasne wnętrza, kadr TPP). Razem z EYE_HEIGHT w sim (osobny PR, ADR).
+- Status: zgłoszone
+- Pakiet właściciela: engine (camera)
+- Test przyjęcia: test kamery: prześwit liczony od wysokości modelu Seki
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
