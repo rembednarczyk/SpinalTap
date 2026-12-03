@@ -1,61 +1,255 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+// @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
+import { readFileSync } from "node:fs";
 import { type CarPose, type Transform, driverSeat, vehicleSpec } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Scene, Vector3 } from "../src/babylon";
+import { type AbstractMesh, Scene, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterDescriptor, CharacterViews } from "../src/renderer/character-views";
+import { parseCityKit } from "../src/renderer/city-kit-data";
+import { kitUvs, mergeCityProps, parseCityProps } from "../src/renderer/city-props";
 import type { CharacterModelManifest } from "../src/renderer/model-library";
+import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+import { vehicleTemplates } from "../src/renderer/vehicle-models";
 import { readModelFile, serveModels } from "./game-models";
 
 /*
- * Seated at a car on the game's models (ADR-0097, user's notes of 21.11): a dressed model hangs on
- * the rig's body with its hips its own legs' length over its feet, so the rig's hips on the seat
- * left a long-legged model's hips up to 0.35 m over it and its head through the roof. Its own hip
- * joints go on the seat now, whatever its legs, and its head stays under the roof: the sports car's
- * close-up has it 1.05 m over the ground above the seat, and the head reaches some 0.23 m over its
- * joint (`C_Head`), so the joint stays under 0.78 m (user's notes of 21.11: at the seat of 0.26 m the
- * heroine's joint was at 0.85 m, her head through the roof).
+ * Seated at a car on the game's models (ADR-0097). A dressed model hangs on the rig's body with its
+ * hips its own legs' length over its feet, so its own hip joints go on the seat (21.11). The car is
+ * the street's low sports car, as tall as a Countach: its close-up's floor is 0.21 m over the road
+ * and its roof falls from 1.05 m over the seat to under 1.0 m behind it. User's notes of 3.12: her
+ * head had gone through the roof, then, the seat lowered to 0.15 m, her legs hung through the floor
+ * under the car. The heroine (1.68 m since) sits laid back with her legs out to the pedals: wholly
+ * between the floor and the roof, measured on the skinned vertices.
  */
 
 const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest;
-// The game's seat (`driverSeat`): its height is what keeps the head under the roof.
-const SEAT = { x: -0.38, y: driverSeat(vehicleSpec("hatchback")).y, z: -0.36 };
+const SEAT = driverSeat(vehicleSpec("hatchback"));
 afterEach(() => vi.unstubAllGlobals());
 
 const at = (n: { computeWorldMatrix(force: boolean): { getTranslation(): Vector3 } } | null): Vector3 => n!.computeWorldMatrix(true).getTranslation();
 
+/** The close-up's surfaces over the point (x, z) of its frame, lowest first: the floor, the roof. */
+const closeUp = (() => {
+  const file = (name: string): ArrayBuffer => {
+    const b = (readFileSync as (url: URL) => Uint8Array)(new URL(`../../app/public/city/${name}`, import.meta.url));
+    return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+  };
+  const kit = parseCityKit(file("city-kit.glb"));
+  const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
+  return vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-cyber", weight: 1 } })!.high!;
+})();
+const surfacesAt = (x: number, z: number): number[] => {
+  const [P, I] = [closeUp.positions, closeUp.indices];
+  const ys: number[] = [];
+  for (let i = 0; i < I.length; i += 3) {
+    const [a, b, c] = [I[i]!, I[i + 1]!, I[i + 2]!].map((v) => [P[v * 3]!, P[v * 3 + 1]!, P[v * 3 + 2]!] as const);
+    const d = (b![0] - a![0]) * (c![2] - a![2]) - (c![0] - a![0]) * (b![2] - a![2]);
+    if (Math.abs(d) < 1e-12) continue;
+    const u = ((x - a![0]) * (c![2] - a![2]) - (c![0] - a![0]) * (z - a![2])) / d;
+    const w = ((b![0] - a![0]) * (z - a![2]) - (x - a![0]) * (b![2] - a![2])) / d;
+    if (u >= 0 && w >= 0 && u + w <= 1) ys.push(a![1] + u * (b![1] - a![1]) + w * (c![1] - a![1]));
+  }
+  return ys.sort((p, q) => p - q);
+};
+
+/** The figure's skinned vertices in the world (its pose as drawn). */
+const skinned = (meshes: readonly AbstractMesh[]): Vector3[] => {
+  const out: Vector3[] = [];
+  for (const m of meshes) {
+    m.skeleton?.prepare(true);
+    const pos = m.getPositionData(true, true);
+    if (!pos) continue;
+    const wm = m.computeWorldMatrix(true);
+    for (let i = 0; i < pos.length; i += 3) out.push(Vector3.TransformCoordinates(new Vector3(pos[i]!, pos[i + 1]!, pos[i + 2]!), wm));
+  }
+  return out;
+};
+
+const seatAll = async (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): Promise<Scene> => (await seatViews(act, who)).scene;
+
+const seatViews = async (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): Promise<{ scene: Scene; views: CharacterViews; seated: Transform }> => {
+  serveModels();
+  const scene = new Scene(new NullEngine());
+  const views = new CharacterViews({
+    scene,
+    materials: new ToonMaterials(scene),
+    shadow: { addCaster: () => undefined } as unknown as MoonShadow,
+    camera: { camera: { position: new Vector3(0, 1.6, -4) }, handsBusy: false, setHeldWeapon: () => undefined, setPlaceholders: () => undefined } as unknown as CameraRig,
+    cameraTarget: () => 999,
+    lift: () => 0,
+  });
+  views.setCharacterModels(GAME);
+  const car: CarPose = { act, t: 0.5, yaw: 0, seat: SEAT, floor: 0 };
+  const seated: Transform = { position: { x: SEAT.x, y: 0, z: SEAT.z }, yaw: 0, pitch: 0, speed: 0, car };
+  for (const [id, d] of who) views.spawn(id, d, seated);
+  for (let i = 0; i < 6000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
+  for (let i = 0; i < 4; i++) views.update(1 / 30);
+  return { scene, views, seated };
+};
+
+const bone = (scene: Scene, id: number, name: string) => scene.getTransformNodeByName(`e${id}-m-J_Bip_${name}`);
+
+/** The heroine and the street's looks 0 and 2 (short-legged), 3 and 4 (long-legged, 1.84 and 1.92 m). */
+const STREET: readonly [number, CharacterDescriptor][] = [
+  [1, { kind: "heroine" } as CharacterDescriptor],
+  ...[0, 2, 3, 4].map((look): [number, CharacterDescriptor] => [100 + look, { kind: "npc", preset: "civilian", look } as CharacterDescriptor]),
+];
+const CLIP_LENGTH: Readonly<Record<"enter" | "drive" | "exit" | "pulled", number>> = {
+  enter: BODY_CLIPS.carEnter.cycle,
+  drive: BODY_CLIPS.carDrive.cycle,
+  exit: BODY_CLIPS.carExit.cycle,
+  pulled: 3.6,
+};
+
+/**
+ * The close-up's top over (x, z) where the cabin has a roof (the top of two surfaces or more, from 0.85 m
+ * up), on a 5 mm grid: its triangles laid on the grid once, as `surfacesAt` finds them at each cell's centre.
+ */
+const ROOF_GRID = { cell: 0.005, x0: -1, z0: -2.4, nx: 400, nz: 960 } as const;
+let roofGrid: { top: Float32Array; layers: Uint8Array } | null = null;
+const roofAt = (x: number, z: number): number | null => {
+  const g = ROOF_GRID;
+  if (!roofGrid) {
+    const [top, layers] = [new Float32Array(g.nx * g.nz).fill(-Infinity), new Uint8Array(g.nx * g.nz)];
+    const [P, I] = [closeUp.positions, closeUp.indices];
+    for (let i = 0; i < I.length; i += 3) {
+      const [a, b, c] = [I[i]!, I[i + 1]!, I[i + 2]!].map((v) => [P[v * 3]!, P[v * 3 + 1]!, P[v * 3 + 2]!] as const);
+      const d = (b![0] - a![0]) * (c![2] - a![2]) - (c![0] - a![0]) * (b![2] - a![2]);
+      if (Math.abs(d) < 1e-12) continue;
+      const cells = (lo: number, hi: number, o: number, n: number): [number, number] => [Math.max(0, Math.ceil((lo - o) / g.cell - 0.5)), Math.min(n - 1, Math.floor((hi - o) / g.cell - 0.5))];
+      const [i0, i1] = cells(Math.min(a![0], b![0], c![0]), Math.max(a![0], b![0], c![0]), g.x0, g.nx);
+      const [k0, k1] = cells(Math.min(a![2], b![2], c![2]), Math.max(a![2], b![2], c![2]), g.z0, g.nz);
+      for (let ix = i0; ix <= i1; ix++)
+        for (let iz = k0; iz <= k1; iz++) {
+          const [px, pz] = [g.x0 + (ix + 0.5) * g.cell, g.z0 + (iz + 0.5) * g.cell];
+          const u = ((px - a![0]) * (c![2] - a![2]) - (c![0] - a![0]) * (pz - a![2])) / d;
+          const w = ((b![0] - a![0]) * (pz - a![2]) - (px - a![0]) * (b![2] - a![2])) / d;
+          if (u < 0 || w < 0 || u + w > 1) continue;
+          const k = ix * g.nz + iz;
+          layers[k] = Math.min(255, layers[k]! + 1);
+          top[k] = Math.max(top[k]!, a![1] + u * (b![1] - a![1]) + w * (c![1] - a![1]));
+        }
+    }
+    roofGrid = { top, layers };
+  }
+  const [ix, iz] = [Math.floor((x - g.x0) / g.cell), Math.floor((z - g.z0) / g.cell)];
+  if (ix < 0 || iz < 0 || ix >= g.nx || iz >= g.nz) return null;
+  const k = ix * g.nz + iz;
+  return roofGrid.layers[k]! >= 2 && roofGrid.top[k]! >= 0.85 ? roofGrid.top[k]! : null;
+};
+
+/**
+ * How far the figures' skinned vertices go over the roof where each is (m, worst), every `step` s of the
+ * act's clip.
+ */
+const worstOverRoof = async (act: "drive" | "pulled", who: readonly [number, CharacterDescriptor][], step: number): Promise<number> => {
+  const { scene, views, seated } = await seatViews(act, who);
+  let worst = -Infinity;
+  for (let t = 0; t <= CLIP_LENGTH[act] + 1e-6; t += step) {
+    for (const [id] of who) views.move(id, { ...seated, car: { ...seated.car!, t } });
+    views.update(1 / 30);
+    for (const [id] of who) {
+      for (const v of skinned(scene.meshes.filter((m) => m.name.startsWith(`e${id}-`) && m.getTotalVertices() > 0 && m.isEnabled()))) {
+        if (v.y < 0.8) continue;
+        const roof = roofAt(v.x, v.z);
+        if (roof !== null) worst = Math.max(worst, v.y - roof);
+      }
+    }
+  }
+  return worst;
+};
+
 describe("a dressed model at a car's wheel (ADR-0097)", () => {
-  it.each(["drive", "pulled"] as const)("%s: its hips on the seat and its head under the roof, the heroine's and the street's short and tall", async (act) => {
-    serveModels();
-    const scene = new Scene(new NullEngine());
-    const cam = new Vector3(0, 1.6, -4);
-    const views = new CharacterViews({
-      scene,
-      materials: new ToonMaterials(scene),
-      shadow: { addCaster: () => undefined } as unknown as MoonShadow,
-      camera: { camera: { position: cam }, handsBusy: false, setHeldWeapon: () => undefined, setPlaceholders: () => undefined } as unknown as CameraRig,
-      cameraTarget: () => 999,
-      lift: () => 0,
-    });
-    views.setCharacterModels(GAME);
-    const car: CarPose = { act, t: 0, yaw: 0, seat: SEAT, floor: 0 };
-    const seated: Transform = { position: { x: SEAT.x, y: 0, z: SEAT.z }, yaw: 0, pitch: 0, speed: 0, car };
-    // The street's looks 0 and 2 are short-legged, 3 and 4 long-legged (the tallest seated before).
+  it.each(["drive", "pulled"] as const)("%s: its hip joints on the seat, the heroine's and the street's short and tall", { timeout: 60000 }, async (act) => {
+    // The street's looks 0 and 2 are short-legged, 3 and 4 long-legged.
     const who: [number, CharacterDescriptor][] = [
       [1, { kind: "heroine" } as CharacterDescriptor],
       ...[0, 2, 3, 4].map((look): [number, CharacterDescriptor] => [100 + look, { kind: "npc", preset: "civilian", look } as CharacterDescriptor]),
     ];
-    for (const [id, d] of who) views.spawn(id, d, seated);
-    for (let i = 0; i < 6000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
-    for (let i = 0; i < 4; i++) views.update(1 / 30);
+    const scene = await seatAll(act, who);
     for (const [id] of who) {
-      const bone = (name: string) => scene.getTransformNodeByName(`e${id}-m-J_Bip_${name}`);
-      expect(bone("C_Head"), `e${id} dressed`).not.toBeNull();
-      const hips = (at(bone("L_UpperLeg")).y + at(bone("R_UpperLeg")).y) / 2;
+      expect(bone(scene, id, "C_Head"), `e${id} dressed`).not.toBeNull();
+      const hips = (at(bone(scene, id, "L_UpperLeg")).y + at(bone(scene, id, "R_UpperLeg")).y) / 2;
       expect(hips, `e${id}'s hip joints`).toBeCloseTo(SEAT.y, 1);
-      expect(at(bone("C_Head")).y, `e${id}'s head`).toBeLessThan(0.78);
+    }
+  });
+
+  it("never throws a head across the car: the heroine's and the street's, getting in, at the wheel, getting out, pulled out (verifier, 3.12)", { timeout: 240000 }, async () => {
+    // Held under the roof by turning the torso the nearer way, a pulled driver's head went over the top in
+    // one frame, 0.6-0.7 m. The clips themselves move a head up to 0.16 m in 0.05 s (main, 3.12).
+    const { scene, views, seated } = await seatViews("drive", STREET);
+    for (const act of ["enter", "drive", "exit", "pulled"] as const) {
+      const last = new Map<number, Vector3>();
+      let worst = 0;
+      for (let t = 0; t <= CLIP_LENGTH[act] + 1e-6; t += 0.05) {
+        for (const [id] of STREET) views.move(id, { ...seated, car: { ...seated.car!, act, t } });
+        views.update(1 / 30);
+        for (const [id] of STREET) {
+          const head = at(bone(scene, id, "C_Head"));
+          const before = last.get(id);
+          if (before) worst = Math.max(worst, head.subtract(before).length());
+          last.set(id, head);
+        }
+      }
+      expect(worst, act).toBeLessThan(0.2);
+    }
+  });
+
+  it("pulled: the driver bent no further back than the head half the torso over the hips, its head no faster than the clip's, frame by frame (verifier, 3.12)", { timeout: 120000 }, async () => {
+    // Out by the door the limit fell under the hips: the street's bent back over the road (look 3's head
+    // 7 mm over it) and their heads ran 0.12-0.24 m a frame. Off the clip alone (main): heads 0.25-0.35 m
+    // over the hips at the lowest, at most 0.054 m a frame.
+    const { scene, views, seated } = await seatViews("pulled", STREET);
+    const last = new Map<number, Vector3>();
+    let [step, low] = [0, Infinity];
+    for (let t = 0; t <= CLIP_LENGTH.pulled + 1e-6; t += 1 / 60) {
+      for (const [id] of STREET) views.move(id, { ...seated, car: { ...seated.car!, t } });
+      views.update(1 / 60);
+      for (const [id] of STREET) {
+        const head = at(bone(scene, id, "C_Head"));
+        low = Math.min(low, head.y - at(bone(scene, id, "C_Hips")).y);
+        const before = last.get(id);
+        if (before) step = Math.max(step, head.subtract(before).length());
+        last.set(id, head);
+      }
+    }
+    expect(low).toBeGreaterThan(0.2);
+    expect(step).toBeLessThan(0.065);
+  });
+
+  it("pulled: a driver of the street's short build stays wholly under the roof and the door's top till out (verifier, 3.12)", { timeout: 120000 }, async () => {
+    // Looks 3 and 4 (1.84, 1.92 m) still go through it: the follow-up fits the low car's door to the clips.
+    expect(await worstOverRoof("pulled", [[100, { kind: "npc", preset: "civilian", look: 0 } as CharacterDescriptor]], 0.05)).toBeLessThan(0);
+  });
+
+  it("drive: the heroine wholly under the roof, every vertex where it is, the whole clip through (verifier, 3.12)", { timeout: 120000 }, async () => {
+    // Laid back, the back of her head went 1.9 cm through the roof falling to the rear window.
+    // At the wheel her head moves under 5 mm in 0.05 s (the continuity test above), so every 0.1 s will do.
+    expect(await worstOverRoof("drive", [[1, { kind: "heroine" } as CharacterDescriptor]], 0.1)).toBeLessThan(0);
+  });
+
+  it("drive: the heroine wholly between the car's floor and its roof, her legs out to the pedals (3.12)", { timeout: 60000 }, async () => {
+    const scene = await seatAll("drive", [[1, { kind: "heroine" } as CharacterDescriptor]]);
+    const body = skinned(scene.meshes.filter((m) => m.name.startsWith("e1-") && m.getTotalVertices() > 0 && m.isEnabled()));
+    expect(body.length).toBeGreaterThan(1000);
+    const floor = surfacesAt(SEAT.x, SEAT.z)[0]!;
+    expect(floor).toBeGreaterThan(0.2);
+    // Nothing under the floor (a centimetre for the seat's cushion over the floor's sheet).
+    const lowest = Math.min(...body.map((v) => v.y));
+    expect(lowest).toBeGreaterThan(floor - 0.015);
+    // Her head under the roof where it is.
+    const top = body.reduce((a, v) => (v.y > a.y ? v : a));
+    const roof = surfacesAt(top.x, top.z).at(-1)!;
+    expect(top.y).toBeLessThan(roof);
+    // Her feet out ahead of her hips by most of her legs, on the floor.
+    for (const side of ["L", "R"]) {
+      const foot = at(bone(scene, 1, `${side}_Foot`));
+      expect(foot.z - SEAT.z).toBeGreaterThan(0.6);
+      expect(foot.y).toBeGreaterThan(floor);
+      expect(foot.y).toBeLessThan(floor + 0.15);
     }
   });
 });

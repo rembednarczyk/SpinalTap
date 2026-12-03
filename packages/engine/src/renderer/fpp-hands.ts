@@ -86,6 +86,14 @@ const boneIndices = (skeleton: Skeleton, nodes: ReadonlySet<TransformNode>): Set
 };
 
 /**
+ * Her arms' scale in first person, apart from her figure's (the manifest's): a viewmodel, as shooters
+ * draw first-person arms as their own model tuned to the screen. The grips the user chose (G-770, 13.11)
+ * were set on her hands at 1.15; her figure is 1.04 since 3.12 (1.68 m), and at that scale her fingers
+ * went up to 6 mm into the guns.
+ */
+export const VIEW_ARMS_SCALE = 1.15;
+
+/**
  * Seki's own forearms and hands in first person (the user's wish of 13.11), instead of the
  * camera's procedural forearm. A second instance of her model file (the one the start has loaded,
  * so nothing more is fetched) hangs in the viewmodel's space under the camera with every mesh
@@ -137,7 +145,8 @@ export class FppHands implements ViewArms {
   }
 
   /** Her model (the manifest's heroine); undefined drops the arms back to the procedural forearm. */
-  setModel(spec: CharacterModelSpec | undefined): void {
+  setModel(heroine: CharacterModelSpec | undefined): void {
+    const spec = heroine && { ...heroine, scale: VIEW_ARMS_SCALE };
     const key = spec ? `${spec.url}|${spec.scale ?? 1}` : null;
     if (key === this.key) return;
     this.key = key;

@@ -1,5 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import type { CarPose } from "@seki/core";
+import { type CarPose, driverSeat, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Scene, type Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -17,7 +17,7 @@ import { poseAtCar } from "../src/renderer/clips/car-clips";
 const scene = new Scene(new NullEngine());
 const materials = new ToonMaterials(scene);
 const SIDE = 0.91;
-const SEAT = { x: -0.38, y: 0.15, z: -0.36 };
+const SEAT = { x: -0.38, y: driverSeat(vehicleSpec("sedan")).y, z: -0.36 };
 /** The pull's span the simulation plays (s of clip, `ejected-driver.ts`). */
 const PULL_TO = 3.6;
 

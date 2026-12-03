@@ -121,18 +121,20 @@ export const vehicleSpec = (model: VehicleModel): VehicleSpec => {
 
 /**
  * The driver's hips in the body's frame (ADR-0097, the clips of 21.11): left of the middle by
- * a fifth of the width, a twelfth of the length behind it, and 0.15 m over the ground under the car.
- * Every street car wears the low sports car, whatever its box: its full close-up (21.11, 4d_Bob's car)
- * has its roof 1.05 m over the ground above the seat, and the seated heroine's head reaches 0.82 m
- * over her hips. A Countach-like car's hip point sits that low (user's notes of 21.11: at 0.26 m, as
- * for the 1.15 m roof of the car before, her head stuck out through the roof).
+ * a fifth of the width, 6.5% of the length behind it (laid back, her head clear of the roof falling to
+ * the rear window, verifier 3.12), and 0.33 m over the ground under the car.
+ * Every street car wears the low sports car, whatever its box: its full close-up (21.11, 4d_Bob's car,
+ * as tall as a Countach) has its floor 0.21 m over the ground and its roof 1.05 m over the seat,
+ * falling to 1.03 m where her head is. As in such a car the driver sits on the floor, laid back
+ * (30°, `car-seat-pose.ts` in the engine) with the legs out to the pedals (user's notes of 3.12:
+ * at 0.15 m her hips were under the floor and her legs through it; the heroine is 1.68 m since).
  */
 export const driverSeat = (spec: VehicleSpec): { readonly x: number; readonly y: number; readonly z: number } => ({
   x: -Math.round(spec.half.x * 0.42 * 1000) / 1000,
   y: DRIVER_HIPS,
-  z: -Math.round(spec.half.z * 2 * 0.08 * 1000) / 1000,
+  z: -Math.round(spec.half.z * 2 * 0.065 * 1000) / 1000,
 });
-const DRIVER_HIPS = 0.15;
+const DRIVER_HIPS = 0.33;
 
 /** The engine's torque at `rpm` (N·m at full throttle), linear between the table's points, flat past its ends. */
 export const engineTorque = (spec: VehicleSpec, rpm: number): number => {
