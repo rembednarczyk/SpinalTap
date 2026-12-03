@@ -121,7 +121,8 @@ export const vehicleSpec = (model: VehicleModel): VehicleSpec => {
 
 /**
  * The driver's hips in the body's frame (ADR-0097, the clips of 21.11): left of the middle by
- * a fifth of the width, a twelfth of the length behind it, and 0.33 m over the ground under the car.
+ * a fifth of the width, 6.5% of the length behind it (laid back, her head clear of the roof falling to
+ * the rear window, verifier 3.12), and 0.33 m over the ground under the car.
  * Every street car wears the low sports car, whatever its box: its full close-up (21.11, 4d_Bob's car,
  * as tall as a Countach) has its floor 0.21 m over the ground and its roof 1.05 m over the seat,
  * falling to 1.03 m where her head is. As in such a car the driver sits on the floor, laid back
@@ -131,7 +132,7 @@ export const vehicleSpec = (model: VehicleModel): VehicleSpec => {
 export const driverSeat = (spec: VehicleSpec): { readonly x: number; readonly y: number; readonly z: number } => ({
   x: -Math.round(spec.half.x * 0.42 * 1000) / 1000,
   y: DRIVER_HIPS,
-  z: -Math.round(spec.half.z * 2 * 0.08 * 1000) / 1000,
+  z: -Math.round(spec.half.z * 2 * 0.065 * 1000) / 1000,
 });
 const DRIVER_HIPS = 0.33;
 

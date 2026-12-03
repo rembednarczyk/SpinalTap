@@ -57,6 +57,14 @@ const outOfDoor = (act: CarAct, f: BodyFrame): number => {
   return smooth(Math.min(1, Math.max(0, (-f.hips.x - OUT.from) / (OUT.to - OUT.from))));
 };
 
+/**
+ * How far the hips are in the cabin (1 on the seat .. 0 out of the door), by how far they have gone from
+ * the seat in the clip (leg lengths; every car clip has them there when seated): the head is held under
+ * the roof only there (verifier, 3.12), and let go over the hips' way out, so it rises smoothly.
+ */
+const CABIN = { from: 0.3, to: 1.0 } as const;
+const inCabin = (f: BodyFrame): number => 1 - smooth(Math.min(1, Math.max(0, (Math.hypot(f.hips.x, f.hips.z) - CABIN.from) / (CABIN.to - CABIN.from))));
+
 /** How high the hips stand in a clip's standing end over its seated one (leg lengths): the enter's start, the exit's end. */
 const standingRise = (clip: BodyClip, last: boolean): number => clip.hips[(last ? clip.frames - 1 : 0) * 3 + 1] ?? 0;
 const RISE: Readonly<Record<CarAct, number>> = {
@@ -93,13 +101,15 @@ export const poseAtCar = (rig: CharacterRig, car: CarPose): void => {
   const hipsY = ON_GROUND.has(car.act) ? car.floor + hipH + f.hips.y * RIG_LEG : car.seat.y + stand * (car.floor + hipH - car.seat.y);
   rig.root.rotation.set(0, car.yaw + act.turn, 0);
   rig.root.position.set(car.seat.x, hipsY - hipH - f.hips.y * RIG_LEG, car.seat.z);
-  // Seated in the low car (3.12): laid back with the legs to the pedals, as far as she sits in the clip now,
-  // and in the car her head no higher over her hips than laid back, whatever the clip bends (under the roof).
+  // Seated in the low car (3.12): laid back with the legs to the pedals, as far as she sits in the clip now.
   const low = ON_GROUND.has(car.act) ? 0 : 1 - stand;
-  // Held till the hips are well out of the door, so he ducks as he rises out of the low seat.
-  const inCar = ON_GROUND.has(car.act) ? 0 : car.act === "pulled" ? 1 - outOfDoor(car.act, f) ** 3 : low;
   const hip = new Vector3(0, hipH, 0);
-  const chest = underRoof(laidBack(f.chest, low), SEATED, rig.head.position.subtract(hip), hipsY - car.seat.y, inCar);
+  const toHead = rig.head.position.subtract(hip);
+  const lain = laidBack(f.chest, low);
+  // Pulled out, his head stays under the roof till he is out of the door: no higher than at the wheel,
+  // lower toward the door (`underRoof`). The clip faces ahead, so the door is its -x.
+  const out = car.act === "pulled" ? -(f.hips.x * RIG_LEG + toHead.applyRotationQuaternion(lain).x) : 0;
+  const chest = underRoof(lain, SEATED, toHead, hipsY - car.seat.y, out, car.act === "pulled" ? inCabin(f) : 0);
   const b = rig.body;
   b.rotation.copyFrom(chest.toEulerAngles());
   b.position.copyFrom(hip.subtract(hip.applyRotationQuaternion(chest)).add(f.hips.scale(RIG_LEG)));

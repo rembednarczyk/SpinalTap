@@ -10,8 +10,8 @@ import { poseLeg } from "./leg-pose";
  * nearly straight to the pedals (as the packaging of low sports cars: a low hip point, a reclined
  * back, the heels on the floor ahead). Over the clip's pose: the torso laid back about the hips by
  * `RECLINE` with the head turned back level, and the legs out ahead, the thighs a little up to the
- * knees and the shins down to the heels on the floor. The arms keep the clip's (at the wheel). Until
- * out of the door the head stays a little lower over the seat than laid back at the wheel (`underRoof`).
+ * knees and the shins down to the heels on the floor. The arms keep the clip's (at the wheel). A pulled
+ * driver's head stays under the roof till he is out of the door (`underRoof`).
  */
 
 /** How far her back is laid back (rad) from the clip's sitting. */
@@ -28,33 +28,34 @@ const leg = (x: number): number[] => {
 const LEGS = [...leg(-0.1), ...leg(0.1)];
 
 /**
- * How much lower than at the wheel the head is held (m): the roof falls behind the seat (1.05 m over it,
- * 1.03 m 0.3 m behind), and a head kept no higher by laying the torso back moves back under it.
+ * Toward the door the roof falls (the close-up: 1.06 m over the seat, 0.90 m over the sill 0.25 m out):
+ * the head is held this much lower per metre it is out of the seat (m/m).
  */
-const ROOF_FALL = 0.02;
+const ROOF_SIDE = 0.8;
 
 /**
- * The torso turned on about the hips, as little as it takes, so that the head (`toHead`, from the hips
- * in the body's frame) is `ROOF_FALL` lower than with the torso `seated` (laid back at the wheel) and the hips
- * on the seat, the hips now `risen` over it: under the low roof (verifier,
- * 3.12: the pulled driver, bent forward by his clip, came upright on the seat and his head went through
- * the roof). Forward where the head is ahead of the hips, back where it is behind; `w` how far it holds
- * (0 free, as out of the door). A clearance constraint as in procedural animation's look-at and reach limits.
+ * The torso turned back about the hips, as little as it takes, so that the head (`toHead`, from the hips
+ * in the body's frame) is no higher than with the torso `seated` (laid back at the wheel) and the hips on
+ * the seat, the hips now `risen` over it and the head `out` (m) of the seat toward the door: under the low
+ * roof (verifier, 3.12: the pulled driver, bent forward by his clip, came upright on the seat and his head
+ * went through the roof). Always back, the way the seated figure already lies: a head that the clip
+ * carries forward over the hips is laid back too, so it never passes over the top under the roof (picking
+ * the nearer side turned the torso over in one frame, the head 0.4-0.8 m, verifier 3.12). `w` how far it
+ * holds (0 free, out of the door). A clearance constraint as in procedural animation's look-at and reach
+ * limits, kept to one side so that it is continuous.
  */
-export const underRoof = (chest: Quaternion, seated: Quaternion, toHead: Vector3, risen: number, w: number): Quaternion => {
+export const underRoof = (chest: Quaternion, seated: Quaternion, toHead: Vector3, risen: number, out: number, w: number): Quaternion => {
   if (w <= 0) return chest;
-  const turned = (a: number): Quaternion => Quaternion.RotationAxis(new Vector3(1, 0, 0), a).multiply(chest);
-  const height = (a: number): number => toHead.applyRotationQuaternion(turned(a)).y;
-  const cap = toHead.applyRotationQuaternion(seated).y - risen - ROOF_FALL;
-  if (height(0) <= cap) return chest;
-  const way = toHead.applyRotationQuaternion(chest).z >= 0 ? 1 : -1;
-  let [lo, hi] = [0, Math.PI / 2];
-  for (let i = 0; i < 24; i++) {
-    const mid = (lo + hi) / 2;
-    if (height(way * mid) > cap) lo = mid;
-    else hi = mid;
-  }
-  return turned(way * hi * w);
+  const cap = toHead.applyRotationQuaternion(seated).y - risen - ROOF_SIDE * Math.max(0, out);
+  const now = toHead.applyRotationQuaternion(chest);
+  const r = Math.hypot(now.y, now.z);
+  if (r <= cap) return chest;
+  // In the body's y-z plane the head is `lean` from straight up (forward +), and must be at least `clear`
+  // from it on the back side.
+  const lean = Math.atan2(now.z, now.y);
+  const clear = Math.acos(Math.max(-1, Math.min(1, cap / r)));
+  const back = Math.min(0, -clear - lean);
+  return Quaternion.RotationAxis(new Vector3(1, 0, 0), back * w).multiply(chest);
 };
 
 /** The torso's turn laid back by `RECLINE` × `w` over the clip's `chest` (its back toward -z). */

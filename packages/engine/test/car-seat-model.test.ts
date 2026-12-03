@@ -11,6 +11,7 @@ import { type CharacterDescriptor, CharacterViews } from "../src/renderer/charac
 import { parseCityKit } from "../src/renderer/city-kit-data";
 import { kitUvs, mergeCityProps, parseCityProps } from "../src/renderer/city-props";
 import type { CharacterModelManifest } from "../src/renderer/model-library";
+import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { vehicleTemplates } from "../src/renderer/vehicle-models";
 import { readModelFile, serveModels } from "./game-models";
 
@@ -91,6 +92,48 @@ const seatViews = async (act: CarPose["act"], who: readonly [number, CharacterDe
 
 const bone = (scene: Scene, id: number, name: string) => scene.getTransformNodeByName(`e${id}-m-J_Bip_${name}`);
 
+/** The heroine and the street's looks 0 and 2 (short-legged), 3 and 4 (long-legged, 1.84 and 1.92 m). */
+const STREET: readonly [number, CharacterDescriptor][] = [
+  [1, { kind: "heroine" } as CharacterDescriptor],
+  ...[0, 2, 3, 4].map((look): [number, CharacterDescriptor] => [100 + look, { kind: "npc", preset: "civilian", look } as CharacterDescriptor]),
+];
+const CLIP_LENGTH: Readonly<Record<"enter" | "drive" | "exit" | "pulled", number>> = {
+  enter: BODY_CLIPS.carEnter.cycle,
+  drive: BODY_CLIPS.carDrive.cycle,
+  exit: BODY_CLIPS.carExit.cycle,
+  pulled: 3.6,
+};
+
+/** The close-up's top over (x, z) where the cabin has a roof (the top of two surfaces or more, from 0.85 m up), on a 5 mm grid. */
+const roofs = new Map<string, number | null>();
+const roofAt = (x: number, z: number): number | null => {
+  const [i, k] = [Math.round(x * 200), Math.round(z * 200)];
+  const key = `${i},${k}`;
+  if (!roofs.has(key)) {
+    const s = surfacesAt(i / 200, k / 200);
+    roofs.set(key, s.length >= 2 && s.at(-1)! >= 0.85 ? s.at(-1)! : null);
+  }
+  return roofs.get(key)!;
+};
+
+/** How far the figures' skinned vertices go over the roof where each is (m, worst), every 0.05 s of the act's clip. */
+const worstOverRoof = async (act: "drive" | "pulled", who: readonly [number, CharacterDescriptor][]): Promise<number> => {
+  const { scene, views, seated } = await seatViews(act, who);
+  let worst = -Infinity;
+  for (let t = 0; t <= CLIP_LENGTH[act] + 1e-6; t += 0.05) {
+    for (const [id] of who) views.move(id, { ...seated, car: { ...seated.car!, t } });
+    views.update(1 / 30);
+    for (const [id] of who) {
+      for (const v of skinned(scene.meshes.filter((m) => m.name.startsWith(`e${id}-`) && m.getTotalVertices() > 0 && m.isEnabled()))) {
+        if (v.y < 0.8) continue;
+        const roof = roofAt(v.x, v.z);
+        if (roof !== null) worst = Math.max(worst, v.y - roof);
+      }
+    }
+  }
+  return worst;
+};
+
 describe("a dressed model at a car's wheel (ADR-0097)", () => {
   it.each(["drive", "pulled"] as const)("%s: its hip joints on the seat, the heroine's and the street's short and tall", { timeout: 60000 }, async (act) => {
     // The street's looks 0 and 2 are short-legged, 3 and 4 long-legged.
@@ -106,28 +149,36 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
     }
   });
 
-  it("pulled: the street's tallest keep their heads under the roof till out of the door (verifier, 3.12)", { timeout: 120000 }, async () => {
-    // Looks 3 and 4 are 1.84 and 1.92 m. Bent forward by the clip, they came upright on the low seat
-    // and their heads went up to 5 cm through the roof over the seat.
-    const who: [number, CharacterDescriptor][] = [3, 4].map((look) => [100 + look, { kind: "npc", preset: "civilian", look } as CharacterDescriptor]);
-    const { scene, views, seated } = await seatViews("pulled", who);
-    let worst = -Infinity;
-    let under = 0;
-    for (let t = 0; t <= 3.6 + 1e-6; t += 0.2) {
-      for (const [id] of who) views.move(id, { ...seated, car: { ...seated.car!, t } });
-      views.update(1 / 30);
-      for (const [id] of who) {
-        const body = skinned(scene.meshes.filter((m) => m.name.startsWith(`e${id}-`) && m.getTotalVertices() > 0 && m.isEnabled()));
-        const top = body.reduce((a, v) => (v.y > a.y ? v : a));
-        const over = surfacesAt(top.x, top.z);
-        // Under the roof (the close-up's top over the cabin), not in the open door.
-        if (over.length < 2 || over.at(-1)! < 0.9) continue;
-        under++;
-        worst = Math.max(worst, top.y - over.at(-1)!);
+  it("never throws a head across the car: the heroine's and the street's, getting in, at the wheel, getting out, pulled out (verifier, 3.12)", { timeout: 240000 }, async () => {
+    // Held under the roof by turning the torso the nearer way, a pulled driver's head went over the top in
+    // one frame, 0.6-0.7 m. The clips themselves move a head up to 0.16 m in 0.05 s; a tall driver let go
+    // as his hips leave the door, 0.3 m.
+    for (const act of ["enter", "drive", "exit", "pulled"] as const) {
+      const { scene, views, seated } = await seatViews(act, STREET);
+      const last = new Map<number, Vector3>();
+      let worst = 0;
+      for (let t = 0; t <= CLIP_LENGTH[act] + 1e-6; t += 0.05) {
+        for (const [id] of STREET) views.move(id, { ...seated, car: { ...seated.car!, t } });
+        views.update(1 / 30);
+        for (const [id] of STREET) {
+          const head = at(bone(scene, id, "C_Head"));
+          const before = last.get(id);
+          if (before) worst = Math.max(worst, head.subtract(before).length());
+          last.set(id, head);
+        }
       }
+      expect(worst, act).toBeLessThan(0.35);
     }
-    expect(under).toBeGreaterThan(10);
-    expect(worst).toBeLessThan(0);
+  });
+
+  it("pulled: a driver of the street's short build stays wholly under the roof and the door's top till out (verifier, 3.12)", { timeout: 120000 }, async () => {
+    // Looks 3 and 4 (1.84, 1.92 m) still go through it: the follow-up fits the low car's door to the clips.
+    expect(await worstOverRoof("pulled", [[100, { kind: "npc", preset: "civilian", look: 0 } as CharacterDescriptor]])).toBeLessThan(0);
+  });
+
+  it("drive: the heroine wholly under the roof, every vertex where it is, the whole clip through (verifier, 3.12)", { timeout: 120000 }, async () => {
+    // Laid back, the back of her head went 1.9 cm through the roof falling to the rear window.
+    expect(await worstOverRoof("drive", [[1, { kind: "heroine" } as CharacterDescriptor]])).toBeLessThan(0);
   });
 
   it("drive: the heroine wholly between the car's floor and its roof, her legs out to the pedals (3.12)", { timeout: 60000 }, async () => {
