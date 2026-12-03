@@ -28,6 +28,7 @@ import type { SimContext, System } from "../world/context";
 import { overFootprint } from "../world/collision";
 import { restingLevel } from "./elevator-system";
 import { roomToStand } from "./movement-system";
+import { holdSeated } from "../world/cinema-seat";
 
 export const PITCH_LIMIT = 1.25;
 /** The sprint over the run: 6 m/s (21.6 km/h) from the base 3.5, a fit runner's sprint (user's notes of 21.11). */
@@ -276,6 +277,12 @@ export const playerControlSystem: System = {
       // At the wheel (ADR-0097) the car takes the input; her body sits still in it.
       if (ctx.session.driving !== null) {
         p.velocity = { x: 0, y: 0, z: 0 };
+        continue;
+      }
+      // In the cinema's lounger (ADR-0111) she sits still and looks round; a step or a jump stands her up.
+      if (holdSeated(ctx, p)) {
+        p.yaw += input.lookYaw;
+        p.pitch = clamp(p.pitch + input.lookPitch, -PITCH_LIMIT, PITCH_LIMIT);
         continue;
       }
       const frozen = playerHeld(ctx);
