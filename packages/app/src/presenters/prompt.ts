@@ -1,6 +1,6 @@
 import type { Locale } from "@seki/core";
 import { GRAB_PROMPT } from "@seki/sim";
-import { patchUi } from "@seki/ui";
+import { type UiStore, patchUi } from "@seki/ui";
 import { contentText } from "../content-text";
 import type { Presenter } from "./context";
 
@@ -12,6 +12,9 @@ const promptState = (locale: Locale, key: string | null) => {
   const hold = key === null ? undefined : HOLD_TEXT[key];
   return { prompt: key === null ? null : contentText(locale, key), promptHold: hold ? contentText(locale, hold) : null };
 };
+
+/** Puts the prompt of `key` (none: `null`) on the HUD in the player's language of the moment. */
+export const showPrompt = (ui: UiStore, key: string | null): void => patchUi(ui, promptState(ui.getState().settings.locale, key));
 
 /**
  * The interaction prompt (ADR-0056): the simulation names it by key, the HUD gets it in the
@@ -30,7 +33,7 @@ export const presentPrompt: Presenter = ({ bus, ui }) => {
     ui.subscribe((s) => {
       if (s.settings.locale === shownIn) return;
       shownIn = s.settings.locale;
-      // A panel hid the prompt (prompt: null): it stays hidden until the next focus.
+      // A panel hid the prompt (prompt: null): it stays hidden until the panel closes (`Focus.settle`).
       if (key !== null && s.prompt !== null) patchUi(ui, promptState(shownIn, key));
     }),
   ];

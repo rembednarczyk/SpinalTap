@@ -20,6 +20,7 @@ import { HudSync } from "./hud-sync";
 import { LootController } from "./loot-controller";
 import { PhoneController } from "./phone-controller";
 import { autosaveView } from "../presenters/autosave";
+import { showPrompt } from "../presenters/prompt";
 import { AutosaveController } from "./autosave-controller";
 import { SaveController } from "./save-controller";
 import { SettingsController } from "./settings-controller";
@@ -129,7 +130,8 @@ const createTravel = (deps: GameSessionDeps, s: SessionHooks, lines: KnotLines, 
 export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Controllers => {
   const { bus, sim } = s;
   const { ui, audio, render } = deps;
-  const focus = focusOf(deps.onFocusChange, s.inControl);
+  // The prompt as the simulation holds it, not the last event: after a load that event was the old game's.
+  const focus = focusOf(deps.onFocusChange, s.inControl, () => showPrompt(ui, sim().session.focusPrompt));
   const hints = new HintSync({ bus, sim, ui, host: deps.hints, touch: deps.touch });
   const dialogue = new DialogueController({ bus, narrative: s.narrative, sim, ui, render, audio, focus });
   const shop = new ShopController({ sim, ui, focus, talk: (id) => dialogue.open(id) });

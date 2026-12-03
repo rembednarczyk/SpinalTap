@@ -2480,6 +2480,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (systems/traffic-system.ts)
 - Test przyjęcia: drive(14, 1081, 448, gracz (1067; 423)): żadne auto nie stoi dłużej niż 20 s
 
+### G-1083 Prompt interakcji znika po zamknięciu panelu i nie wraca, w aucie znika przycisk „Get out” na telefonie
+- Ważność: S3 · Zasięg: szeroki (każdy prompt po każdym panelu, który chowa prompt: czekanie, menu postaci, telefon, breach; pieszo i w aucie) · Koszt: mały
+- Opis: Panele aplikacji przy otwarciu ustawiają w HUD prompt: null, a interaction-system wysyła InteractionFocusChanged tylko przy zmianie fokusu (session.focusId/focusPrompt). Gdy fokus pod panelem się nie zmienił, po zamknięciu HUD zostaje bez promptu. W aucie (ADR-0097) znika „Get out”, a z nim przycisk „Use” na telefonie, jedyna droga wysiadania z dotyku (DriveControls nie ma innej); prompt wraca dopiero po ruszeniu powyżej 3 m/s i zatrzymaniu, czego gracz się nie domyśli. Na klawiaturze E działa bez promptu. Pieszo znika np. „Talk to Kaito” do odejścia i powrotu. Ten sam błąd ma „Stand up” z leżaka kina (PR #1310). Zgłoszone z weryfikacji PR #1310.
+- Status: w naprawie (gałąź fix/prompt-po-panelu)
+- Pakiet właściciela: packages/app
+- Test przyjęcia: packages/app/test/prompt-after-panel.test.ts: po zamknięciu czekania i menu postaci w aucie HUD znów pokazuje „Get out”, pieszo przy Kaito „Talk to Kaito”; pada bez poprawki
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
