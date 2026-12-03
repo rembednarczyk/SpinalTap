@@ -194,10 +194,11 @@ const ledgeAhead = (solids: readonly Collider[], field: GroundField, e: Entity &
     const top = colliderTop(s, tx, tz);
     if (top - feet <= STEP_HEIGHT || top - feet > MANTLE_REACH) continue;
     // Room for her body on the ledge, reached past nothing standing on it (G-1076): a wall by its
-    // edge, a pavilion on its base, a slot narrower than she is between two walls.
+    // edge, a pavilion on its base, a slot narrower than she is between two walls, a gap in a fence
+    // on its edge narrower than she is (G-1080).
     const at = roomOnLedge(solids, field, e, tx, tz, top);
     if (!at || groundAt(solids, field, at.x, at.z, top) !== top || ceilingAt(solids, at.x, at.z, top) < top + e.body.height) continue;
-    if (crossesSolid(solids, field, e, e.position.x, e.position.z, at.x, at.z, top)) continue;
+    if (bodyCrosses(solids, field, e, s, at.x, at.z, top)) continue;
     return { x: at.x, y: top, z: at.z };
   }
   return null;
@@ -242,6 +243,40 @@ const roomOnLedge = (solids: readonly Collider[], field: GroundField, e: Entity 
     }
   }
   return solids.some((s) => blocks(solids, field, s, x, z, radius - FIT_SLACK, feet, height)) ? null : { x, z };
+};
+
+/** Spacing of her footprints along a pull-up's way, metres: they miss the swept body's sides by under 4 mm. */
+const SWEEP_STEP = 0.1;
+/** How far her swept body may graze a solid, metres: a centimetre is a touch, not a way through. */
+const SWEEP_SLACK = 0.01;
+
+/**
+ * Does her body, feet at `feet`, pass through a solid that stops it on the pull-up's way from where
+ * she is to (x, z) onto the ledge `ledge` (G-1080)? Her footprint swept along the way (continuous
+ * collision detection with a swept circle, sampled closer than its width), not only her centre's
+ * line (G-485): the centre slips through a gap in a fence on the ledge's edge narrower than she is,
+ * and her body went into the fence on both sides. The ledge itself is her floor there, and so is a
+ * top within LEVEL of her feet (the next piece of a sloping kerb). A solid she already overlaps (the
+ * push-out in an inner corner leaves her short of her radius) stops only a way deeper into it, as a
+ * sweep starting in penetration lets the body out (Unreal's sweeps, PhysX's initial overlap).
+ */
+const bodyCrosses = (solids: readonly Collider[], field: GroundField, e: Body, ledge: Collider, x: number, z: number, feet: number): boolean => {
+  const { x: fx, z: fz } = e.position;
+  const radius = e.body.radius - SWEEP_SLACK;
+  const height = bodyHeightOf(e);
+  const floor = feet + LEVEL;
+  const n = Math.max(1, Math.ceil(Math.hypot(x - fx, z - fz) / SWEEP_STEP));
+  const [minX, maxX, minZ, maxZ] = [Math.min(fx, x) - radius, Math.max(fx, x) + radius, Math.min(fz, z) - radius, Math.max(fz, z) + radius];
+  for (const s of solids) {
+    if (s === ledge || s.box.max.x < minX || s.box.min.x > maxX || s.box.max.z < minZ || s.box.min.z > maxZ) continue;
+    let r = radius;
+    if (blocks(solids, field, s, fx, fz, r, floor, height)) {
+      r = Math.hypot(fx - near.x, fz - near.z) - SWEEP_SLACK;
+      if (r <= 0) return true;
+    }
+    for (let i = 1; i <= n; i++) if (blocks(solids, field, s, fx + ((x - fx) * i) / n, fz + ((z - fz) * i) / n, r, floor, height)) return true;
+  }
+  return false;
 };
 
 /** Moves a pull-up on; at its end the character stands on the ledge. */
