@@ -104,23 +104,51 @@ const CLIP_LENGTH: Readonly<Record<"enter" | "drive" | "exit" | "pulled", number
   pulled: 3.6,
 };
 
-/** The close-up's top over (x, z) where the cabin has a roof (the top of two surfaces or more, from 0.85 m up), on a 5 mm grid. */
-const roofs = new Map<string, number | null>();
+/**
+ * The close-up's top over (x, z) where the cabin has a roof (the top of two surfaces or more, from 0.85 m
+ * up), on a 5 mm grid: its triangles laid on the grid once, as `surfacesAt` finds them at each cell's centre.
+ */
+const ROOF_GRID = { cell: 0.005, x0: -1, z0: -2.4, nx: 400, nz: 960 } as const;
+let roofGrid: { top: Float32Array; layers: Uint8Array } | null = null;
 const roofAt = (x: number, z: number): number | null => {
-  const [i, k] = [Math.round(x * 200), Math.round(z * 200)];
-  const key = `${i},${k}`;
-  if (!roofs.has(key)) {
-    const s = surfacesAt(i / 200, k / 200);
-    roofs.set(key, s.length >= 2 && s.at(-1)! >= 0.85 ? s.at(-1)! : null);
+  const g = ROOF_GRID;
+  if (!roofGrid) {
+    const [top, layers] = [new Float32Array(g.nx * g.nz).fill(-Infinity), new Uint8Array(g.nx * g.nz)];
+    const [P, I] = [closeUp.positions, closeUp.indices];
+    for (let i = 0; i < I.length; i += 3) {
+      const [a, b, c] = [I[i]!, I[i + 1]!, I[i + 2]!].map((v) => [P[v * 3]!, P[v * 3 + 1]!, P[v * 3 + 2]!] as const);
+      const d = (b![0] - a![0]) * (c![2] - a![2]) - (c![0] - a![0]) * (b![2] - a![2]);
+      if (Math.abs(d) < 1e-12) continue;
+      const cells = (lo: number, hi: number, o: number, n: number): [number, number] => [Math.max(0, Math.ceil((lo - o) / g.cell - 0.5)), Math.min(n - 1, Math.floor((hi - o) / g.cell - 0.5))];
+      const [i0, i1] = cells(Math.min(a![0], b![0], c![0]), Math.max(a![0], b![0], c![0]), g.x0, g.nx);
+      const [k0, k1] = cells(Math.min(a![2], b![2], c![2]), Math.max(a![2], b![2], c![2]), g.z0, g.nz);
+      for (let ix = i0; ix <= i1; ix++)
+        for (let iz = k0; iz <= k1; iz++) {
+          const [px, pz] = [g.x0 + (ix + 0.5) * g.cell, g.z0 + (iz + 0.5) * g.cell];
+          const u = ((px - a![0]) * (c![2] - a![2]) - (c![0] - a![0]) * (pz - a![2])) / d;
+          const w = ((b![0] - a![0]) * (pz - a![2]) - (px - a![0]) * (b![2] - a![2])) / d;
+          if (u < 0 || w < 0 || u + w > 1) continue;
+          const k = ix * g.nz + iz;
+          layers[k] = Math.min(255, layers[k]! + 1);
+          top[k] = Math.max(top[k]!, a![1] + u * (b![1] - a![1]) + w * (c![1] - a![1]));
+        }
+    }
+    roofGrid = { top, layers };
   }
-  return roofs.get(key)!;
+  const [ix, iz] = [Math.floor((x - g.x0) / g.cell), Math.floor((z - g.z0) / g.cell)];
+  if (ix < 0 || iz < 0 || ix >= g.nx || iz >= g.nz) return null;
+  const k = ix * g.nz + iz;
+  return roofGrid.layers[k]! >= 2 && roofGrid.top[k]! >= 0.85 ? roofGrid.top[k]! : null;
 };
 
-/** How far the figures' skinned vertices go over the roof where each is (m, worst), every 0.05 s of the act's clip. */
-const worstOverRoof = async (act: "drive" | "pulled", who: readonly [number, CharacterDescriptor][]): Promise<number> => {
+/**
+ * How far the figures' skinned vertices go over the roof where each is (m, worst), every `step` s of the
+ * act's clip.
+ */
+const worstOverRoof = async (act: "drive" | "pulled", who: readonly [number, CharacterDescriptor][], step: number): Promise<number> => {
   const { scene, views, seated } = await seatViews(act, who);
   let worst = -Infinity;
-  for (let t = 0; t <= CLIP_LENGTH[act] + 1e-6; t += 0.05) {
+  for (let t = 0; t <= CLIP_LENGTH[act] + 1e-6; t += step) {
     for (const [id] of who) views.move(id, { ...seated, car: { ...seated.car!, t } });
     views.update(1 / 30);
     for (const [id] of who) {
@@ -153,12 +181,12 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
     // Held under the roof by turning the torso the nearer way, a pulled driver's head went over the top in
     // one frame, 0.6-0.7 m. The clips themselves move a head up to 0.16 m in 0.05 s; a tall driver let go
     // as his hips leave the door, 0.3 m.
+    const { scene, views, seated } = await seatViews("drive", STREET);
     for (const act of ["enter", "drive", "exit", "pulled"] as const) {
-      const { scene, views, seated } = await seatViews(act, STREET);
       const last = new Map<number, Vector3>();
       let worst = 0;
       for (let t = 0; t <= CLIP_LENGTH[act] + 1e-6; t += 0.05) {
-        for (const [id] of STREET) views.move(id, { ...seated, car: { ...seated.car!, t } });
+        for (const [id] of STREET) views.move(id, { ...seated, car: { ...seated.car!, act, t } });
         views.update(1 / 30);
         for (const [id] of STREET) {
           const head = at(bone(scene, id, "C_Head"));
@@ -173,12 +201,13 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
 
   it("pulled: a driver of the street's short build stays wholly under the roof and the door's top till out (verifier, 3.12)", { timeout: 120000 }, async () => {
     // Looks 3 and 4 (1.84, 1.92 m) still go through it: the follow-up fits the low car's door to the clips.
-    expect(await worstOverRoof("pulled", [[100, { kind: "npc", preset: "civilian", look: 0 } as CharacterDescriptor]])).toBeLessThan(0);
+    expect(await worstOverRoof("pulled", [[100, { kind: "npc", preset: "civilian", look: 0 } as CharacterDescriptor]], 0.05)).toBeLessThan(0);
   });
 
   it("drive: the heroine wholly under the roof, every vertex where it is, the whole clip through (verifier, 3.12)", { timeout: 120000 }, async () => {
     // Laid back, the back of her head went 1.9 cm through the roof falling to the rear window.
-    expect(await worstOverRoof("drive", [[1, { kind: "heroine" } as CharacterDescriptor]])).toBeLessThan(0);
+    // At the wheel her head moves under 5 mm in 0.05 s (the continuity test above), so every 0.1 s will do.
+    expect(await worstOverRoof("drive", [[1, { kind: "heroine" } as CharacterDescriptor]], 0.1)).toBeLessThan(0);
   });
 
   it("drive: the heroine wholly between the car's floor and its roof, her legs out to the pedals (3.12)", { timeout: 60000 }, async () => {
