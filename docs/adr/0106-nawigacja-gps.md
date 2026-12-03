@@ -34,6 +34,7 @@ Różnice wobec wzorców: gry prowadzą GPS po grafie dróg, bo gracz jeździ. U
 
 ## Skutki
 
-- Znane ograniczenia etapu 1: jeden poziom (pomosty, wnętrza i metro nie są w siatce), małe przeszkody gry (ławki, kosze) nie blokują trasy, przejście węższe niż komórka może zniknąć między dwoma budynkami. Pierwsza trasa w sesji buduje siatkę w klatce gry.
+- Znane ograniczenia etapu 1: jeden poziom (pomosty, wnętrza i metro nie są w siatce), przejście węższe niż komórka może zniknąć między dwoma budynkami. Pierwsza trasa w sesji buduje siatkę w klatce gry.
+- Drobne bryły gry (3.12, T3 nr 1 z `docs/plany/trasa-2h.md`): ławki, donice, skrzynie, słupki i części straganów wyższe od kroku (0,45 m) i stojące na gruncie podnoszą koszt komórek zamiast ich nie obchodzić. Wzorzec: przestrzeń konfiguracji (Lozano-Pérez 1983) i promień agenta z Recast. Obrys bryły poszerzony o promień ciała (0,38 m) trafia konserwatywnie do każdej dotkniętej komórki (koszt 6), a komórka ze środkiem w tym obrysie dostaje koszt 40 i nie przepuszcza skosu. Różnica od wzorca: drobna bryła nie blokuje, bo blokada środków komórek 2 m odcinała 336 komórek podwórek za latarnią albo donicą w przejściu na jedną komórkę. Wyciąganie linii przechodzi przez komórki przy drobnej bryle tylko tam, gdzie szła ścieżka. Koszt: przejście szczeliny węższej niż komórka (1,2 m między ławką a donicą przed Koi) siatka widzi jako ciasne, więc linia obchodzi cały rząd ławek (+5 m). Budowa siatki 96 → 115 ms (mediana), linia na deptaku ma więcej załamań.
 - Pamięć: siatka 0,77 MB i bufory wyszukiwania ok. 12 MB, raz na sesję.
 - Symulacja, zapis, złote hashe i rysowanie świata bez zmian. Trasa to dodatkowa linia SVG w HUD-zie.

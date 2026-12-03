@@ -27,7 +27,7 @@ const row = (l: Leg) => ({
   hints: l.hints.length ? `${l.hints.length} (${l.hints.join(" ")})` : "0",
   "damage hp": Math.round(l.damage),
   fight: l.fight
-    ? `${l.fight.enemies} en, ${Math.round(l.fight.seconds)} s, ${Math.round(l.fight.damage)} hp${l.fight.rescues ? `, ${l.fight.rescues} rescued` : ""}${l.fight.helper ? ", helper" : ""}`
+    ? `${l.fight.enemies} en, ${Math.round(l.fight.seconds)} s, ${Math.round(l.fight.damage)} hp${l.fight.rescues ? `, ${l.fight.rescues} rescued` : ""}${l.fight.resupplies ? `, ${l.fight.resupplies} resupplied` : ""}${l.fight.helper ? ", helper" : ""}`
     : "",
 });
 

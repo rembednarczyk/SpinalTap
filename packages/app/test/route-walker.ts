@@ -26,6 +26,8 @@ export const STUCK_S = 10;
 const FIGHT_S = 90;
 /** Below this share of health with no medkit she is topped up in a fight. */
 const RESCUE_AT = 0.25;
+/** Out of rounds in a fight (none loaded, none in the pouch) she gets this many magazines' worth. */
+const RESUPPLY_MAGAZINES = 4;
 /** How often a walk looks for enemies shooting at her (steps). */
 const RETURN_FIRE_EVERY = 15;
 /** She walks up to an enemy until this near and in sight, then stands and fires (m). */
@@ -54,6 +56,11 @@ export interface Fight {
   damage: number;
   /** Times she was topped up near death (she would have died there). */
   rescues: number;
+  /**
+   * Times her gun ran dry with nothing in the pouch and she was given rounds: the bot does not loot
+   * the bodies as a player does, and a fight it cannot win would go on until the walk's cap.
+   */
+  resupplies: number;
   /** The helper finished it (`shootDown`), the fight on foot did not. */
   helper: boolean;
 }
@@ -297,7 +304,7 @@ export class RouteWalker implements Approach {
   }
 
   private fightOf(leg: Leg): Fight {
-    return (leg.fight ??= { enemies: 0, seconds: 0, damage: 0, rescues: 0, helper: false });
+    return (leg.fight ??= { enemies: 0, seconds: 0, damage: 0, rescues: 0, resupplies: 0, helper: false });
   }
 
   /**
@@ -320,6 +327,14 @@ export class RouteWalker implements Approach {
           p.health = { ...p.health, current: p.health.max };
           this.hp = p.health.max;
           fight.rescues++;
+        }
+        // The HUD's magazine (drawn every few steps), the pouch from the game, so one dry spell counts once.
+        const arms = this.ui.getState().weapons;
+        const ammo = p.combatant?.stats?.ammo;
+        const domain = s.sim.domain as { ammo: Readonly<Record<string, number>> };
+        if (ammo && arms?.loaded === 0 && arms.magazine && !domain.ammo[ammo]) {
+          domain.ammo = { ...domain.ammo, [ammo]: RESUPPLY_MAGAZINES * arms.magazine };
+          fight.resupplies++;
         }
         const o = shotOrigin(s.sim.world, p, s.sim.domain.preferences.cameraMode);
         const c: Vec3 = chestOf(target);
