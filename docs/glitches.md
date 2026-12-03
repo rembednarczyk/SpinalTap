@@ -2535,6 +2535,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine (renderer/clips)
 - Test przyjęcia: car-seat-model: akt drive, wygląd 3 i 4, czubek głowy pod dachem w każdej chwili klipu
 - Po #1315 (fotel 6,5% długości za środkiem, 3.12): w jeździe wyglądy 3 i 4 wychodzą do 3,1 i 3,2 cm ponad dach (wszystkie wierzchołki), wygląd 2 1,5 cm; Seki pod dachem. Decyzja użytkownika „Podział”: w osobnym zadaniu razem z nowym wpisem o górze drzwi.
+- 3.12: decyzja użytkownika „w sportowych niscy”: kierowcy aut ulicznych z puli `driver` (tylko civilian.vrm, 1,59 m), PR feat/kierowcy-niscy; wpis do archiwum po teście wszystkich plików puli pod dachem (po #1315).
 
 ### G-1094 Wyciągany kierowca ma nogi pod ziemią przy upadku
 - Ważność: S3 · Zasięg: każde porwanie auta z kierowcą (akt pulled), t 2,0–2,6 s

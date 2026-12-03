@@ -44,6 +44,7 @@
     "civilian": [{ "url": "civilian.vrm", "scale": 0.97, "weight": 2 }, { "url": "mori.vrm", "scale": 0.98 }, { "url": "ganger.vrm", "scale": 1.04, "weight": 2 }, { "url": "kaito.vrm", "scale": 1.01 }],
     "vendor": [{ "url": "civilian.vrm", "scale": 0.97, "weight": 2 }, { "url": "mori.vrm", "scale": 0.98 }, { "url": "ganger.vrm", "scale": 1.04, "weight": 2 }, { "url": "kaito.vrm", "scale": 1.01 }],
     "ganger": [{ "url": "ganger.vrm", "scale": 1.07, "weight": 2 }, { "url": "kaito.vrm", "scale": 1.03 }],
-    "corpo": [{ "url": "ganger.vrm", "scale": 1.07 }]
+    "corpo": [{ "url": "ganger.vrm", "scale": 1.07 }],
+    "driver": [{ "url": "civilian.vrm", "scale": 0.97 }]
   }
 }

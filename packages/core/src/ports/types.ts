@@ -124,7 +124,9 @@ export type ViewDescriptor =
   /**
    * `umbrella: false` leaves a civilian's umbrella at home: indoors (ADR-0041). `cast` names a
    * character of the story and `look` seeds a background character's look (ADR-0076); both only
-   * pick the model, `preset` stays the role and the fallback look.
+   * pick the model, `preset` stays the role and the fallback look. `driver`: a street car's
+   * driver, drawn from the drivers' pool, short enough for the low sports car every street car wears
+   * (ADR-0097, user's decision of 3.12: as in a Countach, the tall do not fit under its roof).
    */
   | {
       readonly kind: "npc";
@@ -132,6 +134,7 @@ export type ViewDescriptor =
       readonly umbrella?: boolean;
       readonly cast?: CastKey;
       readonly look?: number;
+      readonly driver?: true;
     }
   /**
    * A resident of the city (ADR-0041): one of the crowd on the sidewalks, drawn in bulk and

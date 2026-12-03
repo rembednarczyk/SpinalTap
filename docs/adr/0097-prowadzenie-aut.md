@@ -244,3 +244,9 @@ Havok ma sens po stronie renderera dla rzeczy, które nie wpływają na rozgrywk
 - `VirtualPad` podaje pedały i suwak jako osie ruchu, tak jak W/S i A/D, więc `sim` wygładza je tempem klawiatury jak dotąd. Ręczny trzymany to `jump` przez cały czas trzymania, klakson to `horn`. Bez nowych pól w `InputFrame` i bez zmian w `sim`.
 - Wsiadanie i wysiadanie zdejmuje palce z poprzedniego układu (`reset`), żeby gałka trzymana w chwili wejścia nie jechała dalej.
 - Testy: `virtual-pad` (engine), `touch-drive` (ui).
+
+## Kierowcy aut ulicznych niscy (3.12, decyzja użytkownika)
+- Każde auto uliczne nosi ten sam niski model sportowy. Pomiar przy PR #1315 (wierzchołki po skinningu wobec dachu): wysocy z tłumu (1,83 i 1,93 m) wychodzą za kierownicą do 3,2 cm ponad dach, a wyciągani do 8,7 cm (G-1093). Użytkownik: „inni kierowcy tak jak pisałeś, w sportowych niscy”, jak w prawdziwym Countachu, w którym wysoki się nie mieści.
+- Kierowca auta ulicznego (`ejected-driver.ts`) ma w opisie widoku flagę `driver` (kontrakt `core/ports/types.ts`) i dostaje model z osobnej puli `driver` w manifeście (`pools.driver`), a bez niej z puli przechodniów. Pula to dziś tylko `civilian.vrm` (1,59 m): `mori.vrm` (1,67 m) przebija dach o 1,5–2,8 cm, więc w niej nie jest. Odmiana wyglądu (włosy, ubranie z puli dawców) zostaje jak u tła.
+- Wzorzec: pule modeli według roli z ADR-0076 (dane w manifeście, wybór ziarnem wyglądu), u nas z nową rolą. Od zwykłego doboru po wzroście (np. filtr wysokości przy losowaniu) różnimy się tym, że ograniczenie wyraża dane, a nie kod: nowy niski model trafia do puli jednym wpisem w manifeście.
+- Testy: `model-cast` (engine: pula kierowców i powrót do puli przechodniów), `vehicle-carjack` (sim: flaga kierowcy), `model-manifest` (app: pula czytana, pliki tylko z puli przechodniów).

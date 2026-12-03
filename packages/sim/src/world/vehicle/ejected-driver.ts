@@ -45,7 +45,7 @@ export const ejectDriver = (ctx: SimContext, id: EntityId, seat: Vec3, yaw: numb
     prevYaw: yaw,
     pitch: 0,
     velocity: { x: 0, y: 0, z: 0 },
-    view: { kind: "npc", preset: "civilian", ...castViewOf(undefined, `driver:${id}`) },
+    view: { kind: "npc", preset: "civilian", driver: true, ...castViewOf(undefined, `driver:${id}`) },
     ejected: { phase: "pulled", t: PULL.from, yaw, spot: { ...seat }, floor, ...(waiting ? { waiting } : {}) },
   });
 };
