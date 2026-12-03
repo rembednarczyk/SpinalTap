@@ -2,6 +2,10 @@
 
 Zamknięte pozycje [backlogu](backlog.md) (zrobione, w main albo zastąpione nowszą kolejnością) i migawki stanu dla dawnych sesji. Plik czyta się tylko w razie potrzeby, np. przy pytaniu, skąd wzięła się decyzja albo kiedy coś weszło do main. Nowe wpisy dopisujemy na górze.
 
+## Przeniesione 3.12
+
+- **[1.12, zamknięte 3.12] AI ucieczki na mapie bezpieczeństwa (ADR-0113).** Etap 1 (mapa za flagą z pomiarem scen ucieczki), etap 2 (bieg wzdłuż ściany, wariant C) i przełączenie domyślne w main; ADR-0113 przyjęty. Flaga `fleeDescent` zostaje jako wyłącznik (stare reguły po usunięciu łatek są słabsze). Pozycja z backlogu brzmiała: Etap 1 za flagą z pomiarem wszystkich scen ucieczki; G-1070 to ostatnia łatka starych reguł.
+
 ## Przeniesione 30.11
 
 Przegląd backlogu 30.11 (prośba użytkownika, `docs/plany/przeglad-backlogu-30-11.md`): zapisy stanu z nocy 15.11–24.11, pozycje zrobione i trzy pozycje scalone z duplikatami (treść scalona jest w backlogu przy pozycjach Ubrania (ADR-0086), ADR-0060 i Alchemia według przetargu). Otwarte glitche z tych pozycji są w `docs/glitches.md`.
