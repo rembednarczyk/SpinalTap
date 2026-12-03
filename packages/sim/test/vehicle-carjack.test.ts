@@ -110,6 +110,37 @@ describe("getting in and out without a freeze or a jump (user's notes of 3.12)",
     const out = fromSeat(pose, 1.23, 0);
     expect(Math.hypot(out.x - p.position.x, out.z - p.position.z)).toBeLessThan(0.1);
   });
+
+  it("pulls the driver out once she is at the door, through the door up, and tells of the entry then (verifier, 3.12)", () => {
+    // As GTA's enter-vehicle task: the driver sits on at the wheel while she walks round to the door.
+    const { sim } = inTheWay();
+    for (let i = 0; i < 300 && sim.session.focusPrompt !== TAKE_CAR_PROMPT; i++) sim.step();
+    const entered: number[] = [];
+    sim.bus.on("VehicleEntered", () => entered.push(sim.tick));
+    sim.step(press({ interact: true }));
+    const driver = () => [...sim.world].find((e) => e.ejected !== undefined);
+    const car = () => [...sim.world].find((e) => e.car !== undefined && e.id === sim.session.driving)!;
+    let walked = 0;
+    for (; sim.session.carAct && onTheWay(sim.session.carAct) && walked < 600; walked++) {
+      expect(driver()?.ejected).toMatchObject({ phase: "pulled", t: 0 });
+      expect(entered).toEqual([]);
+      sim.step();
+    }
+    // The way round the car's front to its left takes a while.
+    expect(walked).toBeGreaterThan(30);
+    sim.step();
+    expect(entered).toHaveLength(1);
+    // Pulled out through the open door: up once he is half out of the seat (the clip's first second).
+    let pulled = 0;
+    for (let n = 0; driver()?.ejected?.phase === "pulled" && n < 600; n++) {
+      if (driver()!.ejected!.t >= 1) {
+        expect(car().car!.door).toBe(1);
+        pulled++;
+      }
+      sim.step();
+    }
+    expect(pulled).toBeGreaterThan(30);
+  });
 });
 
 /**
@@ -156,9 +187,10 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     sim.step(press({ moveZ: 1 }));
     expect(playerOf(sim).carPose).toBeUndefined();
     const steps = untilActDone(sim);
-    // To the door and waiting there while its driver is pulled out (at least 1.5 s), then in (2.7 s).
-    expect(steps).toBeGreaterThan(250);
-    expect(steps).toBeLessThan(340);
+    // To the door (about 2 s round the car's front), waiting there while its driver is pulled out (1.5 s,
+    // from her arrival: 3.12), then in (2.7 s).
+    expect(steps).toBeGreaterThan(340);
+    expect(steps).toBeLessThan(420);
     expect(playerOf(sim).carPose?.act).toBe("drive");
     const mine = () => [...sim.world].find((e) => e.id === sim.session.driving)!;
     const from = { ...mine().position };
@@ -297,7 +329,8 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     expect(d.key).toBeUndefined();
     const seen = new Set<string>();
     let far = 0;
-    for (let i = 0; i < 60 * 16 && driver(); i++) {
+    // He sits on till she is round at the door (about 2 s), then the pull, the fall, the getting up and the run.
+    for (let i = 0; i < 60 * 20 && driver(); i++) {
       sim.step();
       const e = driver();
       if (!e) break;

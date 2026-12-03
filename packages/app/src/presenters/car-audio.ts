@@ -35,8 +35,8 @@ export interface CarAudioPorts {
 
 /**
  * The car she drives as heard (ADR-0097), read once a frame from the simulation: the doors and
- * the engine's stop at the changes of her seat (getting in sounds when she reaches the door, not
- * when the act begins, which `VehicleEntered` marks; getting out when she opens the door), and while
+ * the engine's stop at the changes of her seat (getting in sounds when she reaches the door, as
+ * `VehicleEntered` marks it since 3.12; getting out when she opens the door), and while
  * she sits at the wheel the engine's revs and throttle for its loop, a blip of the throttle as she
  * sits down. A state machine
  * over the seat, as the HUD's parts read the frame (`VehicleHud`).
