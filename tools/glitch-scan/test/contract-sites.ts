@@ -1,4 +1,5 @@
 import { type SightProfile, type Vec3, angleTo } from "../../../packages/core/src";
+import { CROUCH_EYE_HEIGHT, EYE_HEIGHT, NPC_EYE_HEIGHT } from "../../../packages/sim/src/world/hitscan";
 
 /**
  * The contract sites' fights measured (ADR-0110, G-1014), pure: the world comes in as a test of
@@ -26,10 +27,12 @@ export const FRONT_FAR = 30;
 /** The quiet way starts this far from the crew, or on a stair to another floor. */
 export const ENTRY_REACH = 25;
 
-export const EYE = 1.62;
+/** The player's eyes, standing and crouched, and a guard's (`eyeOf`, ADR-0097 "Oczy Seki"). */
+export const EYE = EYE_HEIGHT;
+export const CROUCH_EYE = CROUCH_EYE_HEIGHT;
+export const GUARD_EYE = NPC_EYE_HEIGHT;
 export const CHEST = 1.25;
-/** Crouched (`CROUCH_EYE_HEIGHT`, the chest at 0.7 of the body's height, `chestOf`). */
-export const CROUCH_EYE = 1.14;
+/** Crouched: the chest at 0.7 of the body's height (`chestOf`). */
 export const CROUCH_CHEST = CHEST * 0.7;
 
 const up = (p: Vec3, dy: number): Vec3 => ({ x: p.x, y: p.y + dy, z: p.z });
@@ -52,7 +55,7 @@ export interface Giver {
 }
 
 /** Does the player see `c` from any spot by the giver: from her eyes to its chest or head? */
-export const seenFromGiver = (c: CrewPoint, g: Giver, sees: Sees): boolean => g.spots.some((s) => sees(up(s, EYE), up(c.at, CHEST)) || sees(up(s, EYE), up(c.at, EYE)));
+export const seenFromGiver = (c: CrewPoint, g: Giver, sees: Sees): boolean => g.spots.some((s) => sees(up(s, EYE), up(c.at, CHEST)) || sees(up(s, EYE), up(c.at, GUARD_EYE)));
 
 /**
  * Rule 1 (ADR-0110 §1): a crew's character the player sees from where she takes the job
@@ -84,7 +87,7 @@ export const watcherSees = (w: Watcher, feet: Vec3, crouched: boolean, sees: See
   const v = w.vision;
   const close = !crouched && d <= v.near;
   if (!close && (d > v.sight * (crouched ? v.crouchSight : 1) || Math.abs(angleTo({ x: w.at.x, z: w.at.z, yaw: w.yaw }, feet.x, feet.z)) > v.cone)) return false;
-  return sees(up(w.at, EYE), up(feet, crouched ? CROUCH_CHEST : CHEST));
+  return sees(up(w.at, GUARD_EYE), up(feet, crouched ? CROUCH_CHEST : CHEST));
 };
 
 /** The walkable cells round a site, one floor: a cell's feet, and the cells a body steps into a cell from. */
@@ -157,7 +160,7 @@ const frontOf = (fight: SiteFight, grid: WalkGrid, sees: Sees, stride: number): 
     const eye = up(feet, EYE);
     if (!fight.watchers.some((w) => sees(eye, up(w.at, CHEST)))) continue;
     const low = up(feet, CROUCH_EYE);
-    if (fight.watchers.every((w) => !sees(up(w.at, EYE), low))) return feet;
+    if (fight.watchers.every((w) => !sees(up(w.at, GUARD_EYE), low))) return feet;
   }
   return null;
 };
