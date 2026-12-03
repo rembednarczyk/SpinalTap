@@ -10,6 +10,7 @@ import { joinAtJunctions } from "./traffic-junctions";
 import { alchemiaRampRoutes } from "./traffic-ramp";
 import { deptakMouthRoutes, ontoRings } from "./traffic-deptak";
 import { laneDrops } from "./traffic-drops";
+import { ownSideSpans } from "./traffic-sides";
 import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reach";
 import { parkingShift } from "./traffic-parking";
 
@@ -439,8 +440,25 @@ const turnRound = (pieces: readonly Piece[]): TrafficRoute[] => {
   });
 };
 
+/**
+ * The pieces with each carriageway's left lane cut to its own side of the road, or left out where that is too short
+ * (`traffic-sides.ts`, G-1081). A cut end is no dead end: the lane does not turn round there.
+ */
+const onOwnSides = (pieces: readonly Piece[]): Piece[] => {
+  const spans = ownSideSpans(pieces.map((p) => p.route));
+  return pieces.flatMap((p, i) => {
+    const span = spans[i];
+    if (span === undefined) return [p];
+    if (span === null) return [];
+    const [a, b] = span;
+    const r = p.route;
+    const route = routeOf(r.id, r.street, r.use, slice(r.points, a, b), r.speed, Math.max(1, Math.round((r.vehicles * (b - a)) / r.length)));
+    return [{ route, cutStart: p.cutStart && a === 0, cutEnd: p.cutEnd && b === r.length }];
+  });
+};
+
 /** Every lane of the city's traffic, in a stable order (the chains' order, then lane by lane), clear of the game's blocks, on the map. */
-export const TRAFFIC_LANES: readonly TrafficRoute[] = turnRound(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, k, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap)));
+export const TRAFFIC_LANES: readonly TrafficRoute[] = turnRound(onOwnSides(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, k, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap))));
 
 /** The lanes joined at the junctions (ADR-0055): each lane on one route. */
 export const JUNCTION_ROUTES: readonly TrafficRoute[] = joinAtJunctions(TRAFFIC_LANES);
