@@ -48,7 +48,7 @@ Wzorzec: **ścieżka krytyczna pionowego wycinka i scenariusz playtestu** (verti
 2. **T2: playtest użytkownika** (ok. 30 minut, raz w tygodniu). Lista pytań poniżej. Odpowiedzi trafiają do tej strony jako lista odczuć z datą.
 3. **T3: poprawki według T1 i T2.** Każda dostaje kolejny numer w tym pliku. Najpierw te, które psują odczucie z tabeli. Luki z audytu bierzemy tylko wtedy, gdy wychodzą na trasie.
 
-## T1: pomiar (1.12)
+## T1: pomiar (1.12, ponowiony 3.12)
 
 Test `packages/app/test/route-act-one.test.ts` z graczem `route-walker.ts` przechodzi akt I przez te same pomocnicze funkcje co `m3-loop` (`playActOne` z parametrem `Approach`, wzorzec Strategia), ale pieszo:
 - idzie za linią GPS z HUD-u (kolejny róg trasy, „seek” Reynoldsa);
@@ -56,39 +56,81 @@ Test `packages/app/test/route-act-one.test.ts` z graczem `route-walker.ts` przec
 - gdy GPS nie prowadzi do celu, stawia własny znacznik, jak gracz na mapie;
 - strzela do wrogów, którzy do niej strzelają, także po drodze. Przy zdrowiu poniżej 25% bez apteczki dostaje doładowanie (liczone jako „uratowanie”). Wroga żywego po 90 s dobija pomocnik `shootDown`.
 
-Asercje sprawdzają tylko to, że trasa przechodzi do końca aktu bez utknięcia (10 s bez ruchu dalej niż 1,5 m). Czasy idą do tabeli w logu i do `reports/route-act-one-<ziarno>.json`. Czas gry to kroki symulacji (sprint, bez czytania dialogów: dialog nie krokuje gry). Test trwa ok. 10 s na przypadek, oba przypadki ok. 20 s (maszyna 4 rdzenie, load 0,4).
+Asercje sprawdzają, że trasa przechodzi do zakończenia aktu (Aya) bez utknięcia (10 s bez ruchu dalej niż 1,5 m) i że żaden krok nie wymaga własnego znacznika (G-1072, G-1073). Czasy idą do tabeli w logu i do `reports/route-act-one-<ziarno>.json`. Czas gry to kroki symulacji (sprint, bez czytania dialogów: dialog nie krokuje gry). Zator to postój ≥ 3 s w promieniu 1,5 m. Przypadki: ziarno 77 i ziarno 2 (oba zwykłe `it`). 3.12 trwały 7,4 s i 17,3 s (maszyna 4 rdzenie, load 0,2–0,5). Ziarna 1, 3, 4 i 5 mierzy ta sama ścieżka w sondzie poza CI, bo bramka czasu testów ma limit. Wynik jest powtarzalny: drugi przebieg dał identyczne raporty.
 
-Ziarno 77 (zlecenie Echo na podwórzu myjni, jak `m3-loop`):
+Ziarno 77, main 3.12 (`3b1b1ed9`). Zlecenie Echo na podwórzu za Neon Koi (`koi_back`). W wersji 1.12 opisane jako myjnia; nazwa przypadku w teście nadal mówi o myjni.
 
 | Krok | Minuty w planie | Czas gry (s) | Pieszo (m) | GPS (m) | Prosto (m) | Własny znacznik | Zatory (≥ 3 s) | Podpowiedzi | Obrażenia | Walka |
 |---|---|---|---|---|---|---|---|---|---|---|
 | klinika → Kaito | 0–10 | 6 | 37 | 20 | 34 | | | 3 (move, talk, levelUp) | 0 | |
 | do kuriera i walka | 10–30 | 24 | 104 | 110 | 104 | | 3 s (322; -90) | 2 (journal, stealth) | 12 | 2 wrogów, 2 s, 12 HP |
-| meldunek u Kaito | 30–45 | 21 | 104 | 100 | 95 | | 4 s (321; -89) | 1 (loot) | 0 | |
+| meldunek u Kaito | 30–45 | 21 | 103 | 100 | 95 | | 3 s (322; -89) | 1 (loot) | 0 | |
 | zlecenie Echo (rozmowa) | 45–75 | 0 | 0 | – | 1 | | | 0 | 0 | |
-| na miejsce zlecenia i walka | 45–75 | 13 | 35 | 10 | 29 | tak | | 1 (takedown) | 20 | 4 wrogów, 7 s, 15 HP |
-| powrót do Kaito, wspomnienie 1 | 45–75 | 17 | 67 | 60 | 28 | tak | | 1 (scan) | 0 | |
-| Mori, wspomnienie 2 | 75–105 | 7 | 38 | 20 | 35 | | | 0 | 0 | |
+| na miejsce zlecenia i walka | 45–75 | 14 | 35 | 10 | 29 | nie (cel zaliczony w drzwiach) | | 1 (takedown) | 34 | 4 wrogów, 7 s, 24 HP |
+| powrót do Kaito, wspomnienie 1 | 45–75 | 17 | 67 | 60 | 28 | | | 1 (heal) | 0 | |
+| Mori, wspomnienie 2 | 75–105 | 7 | 38 | 20 | 35 | | | 1 (scan) | 0 | |
 | implant, wspomnienie 3 | 75–105 | 0 | 0 | – | 1 | | | 0 | 0 | |
 | zakończenie aktu I | 105–120 | 0 | 0 | – | 1 | | | 0 | 0 | |
-| **razem** | 120 min | **89 s** | **384 m** | | | | | 8 | | |
+| **razem** | 120 min | **89 s** | **383 m** | | | 0 | 6 s | 9 | 46 | |
 
-Inne ziarna (miejsce zlecenia losuje Kaito):
-- 1 i 3 (myjnia): przechodzą. Razem 90 s i 384 m (ziarno 1) oraz 117 s i 502 m (ziarno 3, dłuższe dojście na miejsce zlecenia: 111 m). Walka z kurierem 2–3 s i 8–21 HP. Gangerzy: 3–6 wrogów, 5–9 s, 14–82 HP. Bez uratowań.
-- 2 (zlecenie „pod kładką”, 382 m w linii prostej): GPS nie prowadzi, bo cel daleko nie ma znacznika. Gracz stawia znacznik, trasa ma 510 m. Utyka na 10 s w (427; -4) o aneks szklanego pawilonu Alchemii, przez który prowadzi linia GPS (G-1071). Przypadek w teście ma `it.fails`.
-- Wersja bez strzelania po drodze ginęła na ziarnie 3: 38 HP straconych w drodze na miejsce zlecenia, potem 64 HP w 3 s od trzech gangerów.
+Zmiany od 1.12 na ziarnie 77 (czasy i odległości poza tym ±1 s i ±1 m):
+- powrót do Kaito bez własnego znacznika: GPS prowadzi do zleceniodawcy (G-1072, #1274);
+- na miejsce zlecenia też bez znacznika: gangerzy strzelają już w tylnych drzwiach baru, więc cel jest zaliczony, zanim bot pyta GPS (1.12 bot stawiał tu znacznik);
+- walka z gangerami 15 → 24 HP (cały krok 20 → 34 HP);
+- nowa podpowiedź `heal` na powrocie, a `scan` przesunęła się na krok do Mori (8 → 9 podpowiedzi);
+- zatory przy ławkach Neon Koi bez zmian: 3 s i 3 s (1.12: 3 s i 4 s).
 
-Odstępstwa od tabeli celów:
-- Ścieżka krytyczna aktu I zajmuje półtorej minuty gry i 400 m marszu: wszystko poza zleceniem leży w promieniu ok. 100 m od kliniki. Do tabeli minut brakuje ponad 100 minut. Mogą je dać tylko dialogi, retrospekcje, zadania poboczne i zwiedzanie, więc trasa 2 h wymaga treści pobocznej na drodze, nie wydłużania drogi.
-- Walki są krótkie (2–9 s) i nie grożą śmiercią, jeśli gracz odpowiada ogniem. „Wygrana z wysiłkiem” (10–30 min) zależy od tego, czy gracz idzie prosto pod lufy (wersja bez odpowiedzi ogniem ginęła).
+Wszystkie ziarna 3.12 (miejsce zlecenia losuje Kaito). Każde kończy akt bez utknięcia. Walka z kurierem trwa wszędzie 2–3 s i kosztuje 8–21 HP.
+
+| Ziarno | Miejsce zlecenia | Razem 1.12 | Razem 3.12 | Krok na miejsce zlecenia | Walka z gangerami | Zatory ≥ 3 s | Własny znacznik |
+|---|---|---|---|---|---|---|---|
+| 77 | podwórze za Neon Koi | 89 s, 384 m | 89 s, 383 m | 14 s, 35 m | 4 wrogów, 7 s, 24 HP | 2 (6 s), Koi | – |
+| 1 | podwórze za Neon Koi | 90 s, 384 m | 90 s, 384 m | 11 s, 35 m | 3 wrogów, 5 s, 82 HP | 2 (7 s), Koi | 1, artefakt bota (niżej) |
+| 2 | pod kładką na Grodzkiej | utyka w (427; -4) | 275 s, 1347 m | 107 s, 541 m (GPS 510 m) | 9 wrogów, 13 s, 39 HP | 7 (23 s), w tym Koi 4 (14 s) | – |
+| 3 | podwórze za myjnią (Plac Łokietka) | 117 s, 502 m | 117 s, 502 m | 31 s, 111 m | 6 wrogów, 9 s, 14 HP | 4 (13 s), Koi | – |
+| 4 | parking przy furgonetce (Plac Litewski) | – | 172 s, 748 m | 57 s, 244 m | 3 wrogów, 7 s, 103 HP | 6 (19 s), w tym Koi 2 (7 s) | – |
+| 5 | wrak na Krakowskim | – | 154 s, 677 m | 57 s, 209 m | 3 wrogów, 7 s, 116 HP, 1 uratowanie | 7 (25 s), w tym Koi 2 (7 s) | – |
+
+- Ziarna 1 i 3 bez zmian od 1.12 (te same sumy, walki i zatory).
+- Ziarno 2 przechodzi od #1273 (G-1071). GPS prowadzi pod kładkę od razu, bez znacznika (G-1073, #1275), i z powrotem do Kaito (G-1072). Na powrocie stoi 3–4 s w czterech miejscach (problem 6).
+- Ziarna 4 i 5 mierzone pierwszy raz. Całe obrażenia biorą w walce, nie po drodze.
+- Własny znacznik na ziarnie 1 to artefakt bota, nie błąd GPS. Bot wychodzi tylnymi drzwiami Koi prosto na podwórze, gangerzy stoją 4–12 m od niego, a GPS gaśnie w promieniu 8 m od celu (`ARRIVED`). Bot bierze brak linii za brak trasy. Gdyby ziarno 1 było przypadkiem testu, asercja „bez własnego znacznika” by padła.
+- Wersja bez strzelania po drodze (1.12) ginęła na ziarnie 3: 38 HP straconych w drodze na miejsce zlecenia, potem 64 HP w 3 s od trzech gangerów.
+
+Odstępstwa od tabeli celów (stan 3.12):
+- Ścieżka krytyczna aktu I zajmuje 1,5–4,5 minuty gry i 380–1350 m marszu. Z pięciu zmierzonych miejsc zlecenia dwa leżą do ok. 100 m od baru (podwórze za Koi 29 m, myjnia 102 m), dwa 180–210 m (wrak, parking), a najdalsze, pod kładką, 380 m w linii prostej. Do tabeli minut brakuje ponad 100 minut. Mogą je dać tylko dialogi, retrospekcje, zadania poboczne i zwiedzanie, więc trasa 2 h wymaga treści pobocznej na drodze, nie wydłużania drogi.
+- Trudność walk jest nierówna. Kurier pada w 2–3 s za 8–21 HP. Pierwsze zlecenie na trzech ziarnach z sześciu zabiera 82–116 HP w 5–7 s (zdrowie 100, apteczki w użyciu), a ziarno 5 potrzebowało uratowania. Bot biegnie sprintem na 10 m i strzela bez osłon, więc to górna granica. Mimo to „wygrana z wysiłkiem” (10–30 min) przy kurierze nie jest wysiłkiem, a zlecenie w 45. minucie potrafi zabić.
 - Pierwszy krok (0–10 min) trwa 6 s: Kaito jest po drugiej stronie deptaka. Samouczek pokazuje 3 podpowiedzi naraz, a `levelUp` już przy pierwszej rozmowie.
 
-Problemy na trasie (do T3):
-1. **G-1071**: GPS prowadzi przez pawilon Alchemii, bo siatka chodzenia go nie blokuje. Gracz idący za linią utyka.
-2. Po zabiciu celów zlecenia („Targets down. Go back to Kaito”) GPS nie prowadzi do Kaito. `gpsGoal` zna tylko znacznik zadania i obszar celu, a fixer ma znacznik `fixer`. Gracz musi postawić znacznik sam (wiersz „powrót do Kaito”).
-3. Zlecenie w dalekim miejscu nie ma znacznika celu, dopóki jego chunk się nie wczyta (`minimap.ts` bierze cele z encji świata), więc GPS milczy (ziarno 2).
-4. GPS z wnętrza kliniki i baru rysuje linię przez ścianę frontową, obok drzwi. To znane ograniczenie ADR-0106 (etap 5): gracz widzi drzwi, test idzie po `S7_NAV`.
-5. Rząd ławek i donic na deptaku przed Neon Koi (z ≈ -89,6, x 318,7–324,1) leży w poprzek linii GPS z baru na wschód. Gracz zatrzymuje się na 3–4 s przy każdym przejściu. To znane ograniczenie ADR-0106: małe bryły nie blokują trasy.
+Problemy na trasie (do T3), stan 3.12:
+1. **G-1071**, GPS przez pawilon Alchemii: naprawione w #1273. Ziarno 2 przechodzi, bez zatoru w (427; -4).
+2. GPS do Kaito po zabiciu celów zlecenia: naprawione w #1274 (G-1072). Krok powrotu nie wymaga znacznika na żadnym z sześciu ziaren.
+3. Dalekie zlecenie bez znacznika celu: naprawione w #1275 (G-1073). Na ziarnie 2 GPS od razu prowadzi trasą 510 m.
+4. GPS z wnętrza kliniki i baru przez ścianę frontową: **nadal jest** (ADR-0106, etap 5). Pomiar na ziarnie 77: linia zaczyna się w pokoju i przecina ścianę ok. 2 m (klinika) i 3–7 m (Koi) obok drzwi. Z baru na podwórze za Koi linia obchodzi budynek przez rogi (291; -91) i (289; -107), choć tylne drzwi są 24 m od celu.
+5. Ławki i donice przed Neon Koi: **nadal jest, bez zmian**. Na każdym ziarnie każde przejście deptakiem między barem a wschodem staje na 3–4 s w (321–322; -89…-90). To 2–4 przejścia na przebieg, razem 6–14 s. Stoją tam bryły 2,2 × 0,5 m (0,5 m wysokości), 1,8 × 0,7 m (1,0 m) i 0,6 × 0,6 m (0,9 m), poniżej progów siatki GPS (bok 2 m, wysokość 1,5 m w `paintSolids`).
+6. **Nowe:** drobne bryły poza Koi na drogach zleceń, zatory 3–5 s z tej samej przyczyny co punkt 5:
+   - metalowa skrzynia 1,2 × 2,2 m, 1,4 m wysokości, tuż za tylnymi drzwiami Koi (307; -112), na ziarnach 4 i 5: niższa od progu 1,5 m, a dużo wyższa od kroku 0,45 m;
+   - dwie bryły ulicy 2,4 × 2,2 m, 2,4 m wysokości, w (268; -81) i (237; -75), w drodze na Plac Litewski (ziarna 4 i 5): jako całość mieszczą się w progach, a siatka i tak zostaje tam otwarta (komórki wokół mają koszt chodnika). Albo żadna komórka 2 m nie ma środka w ich obrysie, albo bryła składa się z części mniejszych od progu; do ustalenia przy poprawce;
+   - ławki przed kliniką w (300; -76) na powrocie z zachodu (ziarna 4 i 5);
+   - bryła 1,1 × 1,0 m przy wraku w (181; -60), 4 s (ziarno 5);
+   - na powrocie spod kładki (ziarno 2): słupek przy narożniku budynku w (531; -50), tarasy Alchemii w (404; 1) i ławki z donicami w (365; -24).
+
+   Poza Koi daje to 9–18 s zatorów na ziarnach 2, 4 i 5.
+7. **Nowe:** walka z gangerami na podwórzu za Koi, na parkingu i przy wraku zabiera 82–116 HP w 5–7 s (ziarna 1, 4 i 5; patrz odstępstwa). Tych miejsc 1.12 nie mierzono poza ziarnem 1, które już wtedy traciło 82 HP. Nie wiadomo, czy mgła (ADR-0112, etap 3) albo ucieczka (ADR-0113) coś tu zmieniły.
+8. Bot, nie gra: brak linii GPS w promieniu `ARRIVED` od celu bot liczy jako własny znacznik (ziarno 1). Do poprawy w `route-walker.ts`, zanim ziarno z miejscem przy drzwiach trafi do testu.
+
+Propozycje T3 (3.12), w kolejności według odczucia z tabeli trasy:
+1. **Drobne bryły w siatce GPS** (problemy 5 i 6). Odczucie z wierszy 0–10 i 10–30 min, „wiem, gdzie iść”: już pierwsza droga do kuriera, w 2. minucie gry, staje na ławkach przed Koi. Każdy przebieg traci 6–25 s na zatorach, zawsze w tych samych miejscach.
+   - Wzorzec: rasteryzacja konserwatywna z poszerzeniem o promień postaci (przestrzeń konfiguracji, Lozano-Pérez 1983; promień agenta w Recast/Detour). Bryła wyższa od kroku blokuje każdą komórkę, której dotyka, nie tylko te ze środkiem w obrysie. Progi `SOLID_SIDE` i `SOLID_HEIGHT` schodzą do wysokości kroku.
+   - Ryzyko: siatka 2 m może zamknąć wąskie przejścia. Wtedy komórka z drobną bryłą dostaje wysoki koszt zamiast blokady.
+   - Miara: zatory ≥ 3 s w T1 na ziarnach 1–5 spadają z 6–25 s do 0.
+   - Szacunek: średnia (`walk-grid.ts`, test `gps-session`, T1, dopisek do ograniczeń ADR-0106).
+2. **Krzywa trudności walk aktu I** (problem 7). Odczucie z wierszy 10–30 i 45–75 min, „pierwsza walka czytelna, wygrana z wysiłkiem”: kurier nie stawia oporu, a pierwsze zlecenie potrafi zabić. Wzorzec: krzywa trudności (difficulty ramp; Schell, „The Art of Game Design”, rozdział o krzywej zainteresowania).
+   - Najpierw pomiar (mała): mediana co najmniej trzech ziaren, kto i z jakiej odległości zadaje obrażenia na parkingu i przy wraku, i czy to skutek mgły albo ucieczki.
+   - Potem jedna reguła dla wszystkich zleceń Kaito (średnia): np. pierwsze zlecenie z mniejszą liczbą wrogów albo dłuższą reakcją gangerów. Jeśli zmiana idzie przez symulację, rusza złoty hash.
+3. **GPS z wnętrz przez drzwi** (problem 4, ADR-0106, etap 5). Odczucie z wiersza 0–10 min: pierwsza linia, którą gracz widzi po przebudzeniu, wychodzi z kliniki przez ścianę, a z baru na podwórze za Koi prowadzi dookoła budynku zamiast tylnymi drzwiami. Niżej niż 1 i 2, bo gracz widzi drzwi, a zator i śmierć czuje bardziej.
+   - Wzorzec: hierarchiczne szukanie drogi (HPA*, Botea, Müller, Schaeffer 2004). Graf wnętrz `S7_NAV`, z którego bot już korzysta, łączy się z siatką ulicy w węzłach drzwi.
+   - Szacunek: duża (etap ADR-0106).
 
 ## Pytania do playtestu (T2)
 
