@@ -5,12 +5,14 @@ import { LEVEL_GAP } from "../../world/nav";
 import { incapacitated } from "../../world/takedown";
 import { difficultyOf } from "../../world/difficulty";
 import { giveLead, glimpses, lenientTo } from "./ganger-perception";
+import { weatherHearingShare } from "./weather-hearing";
 
 /*
  * Hearing the player's steps (ADR-0069, stage 2). Deterministic: a moving player makes a noise
  * of a radius set by her gait, a landing one of its own. An unalerted enemy within it, on the
  * same level, grows suspicious and goes to look where she was. A noise never raises the alarm
- * (the weapons' noise, `alertNearbyGangers`, does, and stays as it was).
+ * (the weapons' noise, `alertNearbyGangers`, does, and stays as it was). The rain drowns the
+ * steps (ADR-0112 stage 3, `weather-hearing.ts`), not the shots.
  */
 
 /** Noise radius of the player's steps, m, by gait. Crouching is silent. */
@@ -39,10 +41,10 @@ export const footstepNoise = (p: Entity): number => {
  * come over for a step it hears. One that has her in sight gets the lead but not the floor of
  * suspicion (stage 3): its eyes already fill the meter, so a sprint it sees is seen no sooner for
  * being heard as well, and once she slips out of its sight it still goes to look. Soft Steps
- * (ADR-0059) shrinks every noise of hers.
+ * (ADR-0059) shrinks every noise of hers, and so does the rain (`weatherHearingShare`, ADR-0112).
  */
 export const hearNoise = (ctx: SimContext, at: Vec3, noise: number): void => {
-  const radius = noise * noiseScale(ctx.state.domain.progression.perks);
+  const radius = noise * noiseScale(ctx.state.domain.progression.perks) * weatherHearingShare(ctx);
   if (radius <= 0) return;
   const level = Math.min(1, NOISE_SUSPICION * difficultyOf(ctx).awareness);
   const player = ctx.world.with("player").first;

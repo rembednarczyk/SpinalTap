@@ -3,22 +3,23 @@ import { type InputFrame, type SaveSnapshot, angleTo } from "@seki/core";
 import { SIM_DT, Simulation, type Entity } from "../src";
 import { NOISE_SUSPICION } from "../src/systems/ai/ganger-hearing";
 import { input, run } from "./helpers";
-import { SIGHTED, STAND, emptySquare, enemyAt } from "./stealth-scenes";
+import { DRY_DUSK, SIGHTED, STAND, emptySquare, enemyAt } from "./stealth-scenes";
 
 /*
  * Stage 2 of ADR-0069: the player's steps are heard (sprint 9 m, walk 3.5 m, crouch 0, landing
  * 6 m), on her level. An unalerted enemy that hears her grows suspicious and goes to look; the
  * noise never raises the alarm. Plac Litewski (seed 7, Normal), the enemy north of the player
- * with its back to her, she faces east and moves across its back.
+ * with its back to her, she faces east and moves across its back. The scenes are dry (17:00): the
+ * rain dulls her steps (ADR-0112 stage 3, `weather-hearing.test.ts`).
  */
 
 const WALK = input({ moveZ: 1 });
 const SPRINT = input({ moveZ: 1, sprint: true });
 const CREEP_ACROSS = input({ moveZ: 1, crouch: true });
 
-/** The empty square with the player facing east (across the enemy's back). */
+/** The empty square, dry, with the player facing east (across the enemy's back). */
 const square = (crouch = false, awareness = 1): Simulation => {
-  const sim = emptySquare(crouch, awareness);
+  const sim = emptySquare(crouch, awareness, 7, DRY_DUSK);
   const p = sim.player()!;
   p.yaw = Math.PI / 2;
   p.prevYaw = p.yaw;

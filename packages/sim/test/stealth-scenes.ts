@@ -17,9 +17,19 @@ export const CREEP = input({ crouch: true, moveZ: 1 });
 /** The longest a measurement waits for the alarm. */
 export const PATIENCE = 6;
 
-/** The square, nobody armed on it, the player facing north (crouched with `crouch`), at `awareness`. */
-export const emptySquare = (crouch: boolean, awareness = 1, seed = 7): Simulation => {
-  const sim = streetSim({ seed });
+/** 17:00 of day 1: dry, clear air in seed 7's weather (21:00, the start, is in a drizzle that dulls her steps, ADR-0112). */
+export const DRY_DUSK = 61_200;
+
+/** `sim` loaded again with its clock at `seconds`, if given. */
+const atClock = (sim: Simulation, seconds?: number): Simulation => {
+  if (seconds === undefined) return sim;
+  const snap = sim.snapshot(null, "test", "");
+  return Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, clock: { ...snap.domain.clock, seconds } } });
+};
+
+/** The square, nobody armed on it, the player facing north (crouched with `crouch`), at `awareness` (and the clock at `seconds`). */
+export const emptySquare = (crouch: boolean, awareness = 1, seed = 7, seconds?: number): Simulation => {
+  const sim = atClock(streetSim({ seed }), seconds);
   for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
   if (awareness !== 1) setProfile(sim, { awareness });
   const p = sim.player()!;
