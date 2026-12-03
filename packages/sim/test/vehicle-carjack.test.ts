@@ -4,6 +4,7 @@ import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { EXIT_CAR_PROMPT, TAKE_CAR_PROMPT } from "../src/systems/vehicle-system";
 import { lanePose } from "../src/world/traffic";
+import { onTheWay } from "../src/world/vehicle/car-act";
 import { firesFromCar } from "../src/world/vehicle/drive-by";
 import { RUN_OVER_HARM, runOverDamage } from "../src/world/vehicle/world-car";
 import { teleportPlayer } from "./helpers";
@@ -193,8 +194,14 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     sim.step(press({ interact: true }));
     const mine = () => [...sim.world].find((e) => e.id === sim.session.driving)!;
     const car = mine();
-    // Up within the wait at the door, while its driver is thrown out.
-    for (let i = 0; i < 45; i++) sim.step();
+    // Shut while she walks to the door (3.12: it went up as she set off, seconds before she got there), up once she is there.
+    let walking = 0;
+    for (; sim.session.carAct && onTheWay(sim.session.carAct) && walking < 600; walking++) {
+      expect(car.car!.door).toBe(0);
+      sim.step();
+    }
+    expect(walking).toBeGreaterThan(30);
+    for (let i = 0; i < 35; i++) sim.step();
     expect(car.car!.door).toBe(1);
     expect(sim.session.carAct?.kind).toBe("enter");
     // Down before the clip of getting in ends: she is sat and has pulled it shut.

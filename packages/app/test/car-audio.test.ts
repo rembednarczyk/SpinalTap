@@ -9,7 +9,7 @@ const fakeSim = () => {
   const spec = vehicleSpec("sedan");
   const wheel = () => ({ load: 3000, slipRatio: 0, slipAngle: 0 });
   const car = { model: "sedan" as const, gear: 1, scrape: 0, rpm: spec.engine.idle, controls: { throttle: 0, brake: 0, steer: 0, handbrake: false }, q: { w: 1, x: 0, y: 0, z: 0 }, vel: { x: 0, y: 0, z: 0 }, wheels: [wheel(), wheel(), wheel(), wheel()] };
-  const session: { driving: number | null; carAct: { kind: "enter" | "exit"; t: number } | null } = { driving: null, carAct: null };
+  const session: { driving: number | null; carAct: { kind: "enter" | "exit"; t: number; walk?: { x: number; z: number }[] } | null } = { driving: null, carAct: null };
   const world = { with: () => ({ entities: session.driving === null ? [] : [{ id: session.driving, car }] }) };
   return { sim: { session, world } as unknown as Pick<Simulation, "session" | "world">, session, car, spec };
 };
@@ -28,7 +28,11 @@ describe("the car she drives as heard (ADR-0097)", () => {
     audio.frame(sim, 1 / 60);
     expect(ears.played).toEqual([]);
     session.driving = 900;
-    session.carAct = { kind: "enter", t: 0 };
+    // On her way to the door it stays shut and silent (3.12); it opens once she is there.
+    session.carAct = { kind: "enter", t: 0, walk: [{ x: 1, z: 1 }] };
+    audio.frame(sim, 1 / 60);
+    expect(ears.played).toEqual([]);
+    session.carAct = { kind: "enter", t: 0, walk: [] };
     audio.frame(sim, 1 / 60);
     audio.frame(sim, 1 / 60);
     expect(ears.played).toEqual(["car-door-open"]);

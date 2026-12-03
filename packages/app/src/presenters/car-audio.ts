@@ -56,7 +56,8 @@ export class CarAudio {
   /** One rendered frame, `dt` seconds after the last. */
   frame(sim: Pick<Simulation, "session" | "world">, dt: number): void {
     const s = sim.session;
-    const seat: Seat = s.driving === null ? "out" : s.carAct?.kind === "enter" ? "entering" : s.carAct?.kind === "exit" ? "exiting" : "in";
+    // On her way to the door she is still out: its sound comes as it goes up (3.12).
+    const seat: Seat = s.driving === null || (s.carAct?.walk?.length ?? 0) > 0 ? "out" : s.carAct?.kind === "enter" ? "entering" : s.carAct?.kind === "exit" ? "exiting" : "in";
     // Another car (a load, a new game) starts from outside it.
     const from = s.driving !== null && s.driving !== this.car && this.seat !== "out" ? "out" : this.seat;
     for (const cue of CHANGES[`${from}>${seat}`]) this.audio.play(cue);

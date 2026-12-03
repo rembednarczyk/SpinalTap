@@ -147,7 +147,7 @@ const getIn = (ctx: SimContext, player: Entity, car: Car): void => {
  */
 const toTheDoor = (ctx: SimContext, player: Entity, car: Car, act: CarActState): boolean => {
   if (!beforeClip(act)) return false;
-  if (act.walk && act.walk.length > 0) stepApproach(player, act.walk, car.car, ctx.dt);
+  if (act.walk && act.walk.length > 0) stepApproach(player, act.walk, car.car, ctx.dt, car.position.y);
   else {
     player.velocity = { x: 0, y: 0, z: 0 };
     player.yaw = doorFacing(car.car);

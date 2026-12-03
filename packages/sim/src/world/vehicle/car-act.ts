@@ -30,6 +30,9 @@ export interface CarActState {
 
 export const startAct = (kind: CarActKind, hold = 0, walk?: { x: number; z: number }[]): CarActState => ({ kind, t: CAR_ACT[kind].from, hold, ...(walk ? { walk } : {}) });
 
+/** True while she still walks to the door (or turns there to face the car): the door stays shut till she is there. */
+export const onTheWay = (act: CarActState): boolean => (act.walk?.length ?? 0) > 0;
+
 /** True while she is still on her feet before the clip: walking to the door or waiting at it. */
 export const beforeClip = (act: CarActState): boolean => act.hold > 0 || (act.walk?.length ?? 0) > 0;
 
@@ -70,7 +73,7 @@ const DOOR_RATE = 2.2;
 
 /** Where the door of a car is heading: up for the act played at it (`act`, null for a car nobody is at). */
 export const doorTarget = (act: CarActState | null): number => {
-  if (!act) return 0;
+  if (!act || onTheWay(act)) return 0;
   if (act.kind === "exit") return 1;
   return act.t < CAR_ACT.enter.to - DOOR_SHUT_BEFORE ? 1 : 0;
 };
