@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1077 safestTurn nie działa dla strzałów: punkt strzału na wysokości wylotu lufy, mapa bezpieczeństwa poza piętrem
+- Ważność: S3 · Zasięg: tłum spłoszony strzałem (każdy strzał gracza i NPC)
+- Opis: Punkt strzału to wylot lufy ok. 1,4 m nad stopami; safetyFrom traktuje go jako inne piętro, więc mapa bezpieczeństwa nie powstaje i remis skosów (G-980) nie jest rozstrzygany dla ucieczek po strzale. Znalezisko etapu 1 ADR-0113 (flee-descent liczy zagrożenie do 2 m nad stopami jako to samo piętro).
+- Status: naprawione (3.12, 1280 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim/src/systems/ai
+- 3.12: nieaktualne po przełączeniu ucieczki (ADR-0113, #1280): safestTurn usunięty; flee-descent liczy zagrożenie do 2 m nad stopami biegacza (wylot lufy ok. 1,4 m) jako to samo piętro, więc tłum spłoszony strzałem schodzi po mapie bezpieczeństwa.
+
 ### G-1074 Attyka rampy P-1 Alchemii poniżej progu siatki GPS: trasa prowadzi nad wykopem rampy
 - Ważność: S4 · Zasięg: trasa T1 ziarna 2 przy (418; 1…9), postoje 3–8 s
 - Opis: Attyka rampy P-1 ma 1,05 m i segmenty po 1 m, poniżej progu wierzchu 1,5 m w siatce GPS (G-1071, walk-grid paintSolids), więc linia GPS idzie nad wykopem rampy i gracz przystaje przy attyce. Znalezisko naprawiacza G-1071.
