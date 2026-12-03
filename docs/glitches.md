@@ -2475,6 +2475,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: pushOut wychodzi z bryły najbliższą ścianą, także po drugiej stronie cienkiej (0,2 m). Po G-1076 podciągnięcie nie prowadzi już do takiego stanu. Znalezisko naprawiacza G-1076.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (movement-system)
+- Weryfikator #1291 (3.12): w przeglądzie miasta wokół klatki P-1 pushOut zostawia ciało do kilku cm w ścianie bocznej w narożniku wewnętrznym (12 przebiegów, tak samo przed i po G-1080), a ten stan jest osiągalny w grze. Druga uwaga weryfikatora: odcinek pochyłego krawężnika wyższy o 3 cm bez oparcia stopy (reguła G-372, P-1 x 409,7–410) zatrzymuje jak ściana także przy chodzeniu; osobne zgłoszenie, jeśli przeszkadza w grze.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
