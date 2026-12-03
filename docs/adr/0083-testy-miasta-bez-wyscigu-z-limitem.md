@@ -59,6 +59,8 @@ Wpływ na przykładowe przebiegi, policzony na ich artefaktach `unit-times-*` i 
 
 Bez listy wyjątków padałyby dalej tylko testy, które ją mają z powodu własnej pracy: `traffic-junction-drive`, `props-build`, `route-act-one`, a w drugim przebiegu też `w5-street-life` (19,2 / 1,13 = 17,1 s). Wyjątki z grupy `KNOWN_SLOW` (modele, determinizm, `prism-perf`) w obu przebiegach mieszczą się w 75% w tempie maina.
 
+3.12 przegląd wyjątków na 20 przebiegach main zdjął 6 wpisów (P-1 Alchemii, dwa z trzech `model-release`, determinizm, `prism-perf`, pościg do hali Alchemii): maksimum w tempie maina najwyżej 2/3 limitu przy bazie pięciu i trzech przebiegów. `model-donors`, `model-kurosawa` i „lets go of kurosawa.vrm” tę regułę łamią i zostają; wynik i reguła w ADR-0046, „Dług: testy ponad połową limitu…”.
+
 ## Konsekwencje
 - Krok 1 i 2 to ok. dzień pracy jednego agenta, bez zmian gry, zapisu i hashy; kroki 3 i 4 po pomiarze kroków 1–2.
 - Tablice: nagłówek z odciskiem zmieniał jeden wiersz `*.generated.ts` (odwołane 16.11, patrz wyżej); `pnpm merge:main` przelicza je po każdym scaleniu.
