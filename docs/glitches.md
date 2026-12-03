@@ -2470,12 +2470,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: żaden łańcuch ≤ 2 m od końca oznakowanej drogi przejścia albo w szerokości zebry z ortofoto
 
-### G-1077 safestTurn nie działa dla strzałów: punkt strzału na wysokości wylotu lufy, mapa bezpieczeństwa poza piętrem
-- Ważność: S3 · Zasięg: tłum spłoszony strzałem (każdy strzał gracza i NPC)
-- Opis: Punkt strzału to wylot lufy ok. 1,4 m nad stopami; safetyFrom traktuje go jako inne piętro, więc mapa bezpieczeństwa nie powstaje i remis skosów (G-980) nie jest rozstrzygany dla ucieczek po strzale. Znalezisko etapu 1 ADR-0113 (flee-descent liczy zagrożenie do 2 m nad stopami jako to samo piętro).
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim/src/systems/ai
-
 ### G-1078 Rozpychanie przepycha przez cienką ścianę postać zaczynającą krok w klinie brył
 - Ważność: S4 · Zasięg: postać ze środkiem w bryle albo w klinie węższym niż ciało na początku kroku (np. po teleporcie, odrodzeniu, wyjściu z auta); w grze nie znaleziono już drogi do tego stanu
 - Opis: pushOut wychodzi z bryły najbliższą ścianą, także po drugiej stronie cienkiej (0,2 m). Po G-1076 podciągnięcie nie prowadzi już do takiego stanu. Znalezisko naprawiacza G-1076.
