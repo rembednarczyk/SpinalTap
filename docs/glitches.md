@@ -2486,6 +2486,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (gałąź fix/prompt-po-panelu)
 - Pakiet właściciela: packages/app
 - Test przyjęcia: packages/app/test/prompt-after-panel.test.ts: po zamknięciu czekania i menu postaci w aucie HUD znów pokazuje „Get out”, pieszo przy Kaito „Talk to Kaito”; pada bez poprawki
+- Leżak kina (PR #1310 w main): packages/app/test/cinema-ticket-session.test.ts sprawdza „Stand up” po czekaniu i menu postaci w siedzeniu; pada bez poprawki.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
