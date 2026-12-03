@@ -2371,6 +2371,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 30.11: stojące figury (stand, hips, smoke) z bryłą ciała w PR #1247: słup koła stóp (0,24 m, 0,3 z rękami na biodrach) do 1,7 m, siedzący bez własnej. Zostaje 160 krzewów Alchemii bez bryły (razem z G-1037).
 - 30.11: weryfikator #1247 NIE PRZYJĘTE dla słupa r 0,3 (podciąganie na głowę figury z rękami na biodrach); poprawione kształtem postaci z góry (szerokość ramion × 0,26 m, poniżej FOOTHOLD_WIDTH). Figury są teraz osłoną: zatrzymują strzały i wzrok SI jak inne meble (seeThrough tylko dla kamery); do decyzji użytkownika, czy tak ma zostać.
 - 30.11: krzewy Alchemii poza dachami frontu z bryłą w PR #1248 (G-1037); 124 krzewy przy balustradach dachów frontu bez bryły, dachy bez ludzi.
+- 3.12: decyzja użytkownika o figurach (docs/decyzje.md, „Stojące figury jako osłona”): na razie wariant 2, figura zatrzymuje tylko ciało, strzał i wzrok SI przechodzą (nowa flaga bryły obok seeThrough i sightThrough). W kolejce po G-1063, przed pałką NPC. Wraca przy osłonach i AI walki (backlog P1 nr 3).
 
 ### G-1036 Przystanki, potykacze, donice i ogródki kawiarni bez bryły
 - Ważność: S3 · Zasięg: bus-stop 18 z 19 (np. (233,9; −164,2)), a-frame-sign 30 (np. (546,0; −74,1)), planter 21 z 32 (np. (138,6; −56,3)), cafe-garden 38 (np. (−131,4; −163,4))
