@@ -127,6 +127,32 @@ describe("mantle (ADR-0021 addendum)", () => {
     expect(mantles).toHaveLength(0);
   });
 
+  // G-1079: run at a slant into a corner, a wall rising beside the ledge, the point ahead of her
+  // landed in that wall (or, a thin one, past it) and no pull-up came, though her side had room.
+  for (const thick of [0.2, 0.1]) {
+    it(`pulls her up at a corner run into at a slant, on her side of a side wall ${thick} m thick (G-1079)`, () => {
+      const sim = withWall(1.6);
+      const face = O.z + 0.7;
+      const side = O.x + 0.15;
+      const c = { x: side + thick / 2, y: O.y + 1.75, z: O.z + 0.6 };
+      sim.world.add({ id: 90007, position: c, prevPosition: c, yaw: 0, prevYaw: 0, pitch: 0, solid: aabbFromCenter(c, { x: thick, y: 3.5, z: 4.2 }) });
+      teleportPlayer(sim, { ...O, x: side - 0.38 }, 0.7);
+      run(sim, 1);
+      const mantles = collect(sim, "Mantled");
+      sim.step(input({ jump: true, moveZ: 1 }));
+      let past = -Infinity;
+      for (let i = 0; i < 60; i++) {
+        sim.step(input({ moveZ: 1 }));
+        past = Math.max(past, sim.player()!.position.x - side);
+      }
+      expect(mantles).toHaveLength(1);
+      expect(pos(sim).y).toBeCloseTo(1.6, 5);
+      expect(sim.player()!.position.z - face).toBeGreaterThan(0.3);
+      // Never in the side wall or past it.
+      expect(past).toBeLessThan(-0.3);
+    });
+  }
+
   it("still pulls her up onto a ledge as deep as she is wide, a wall at its back (G-1076)", () => {
     const sim = withWall(1.6);
     const face = O.z + 0.7;
