@@ -26,3 +26,11 @@ Bazowy shift 0: wszystkie 2583 testy sim zielone.
 
 ## Podsumowanie niepodatnych (przeszły na wszystkich shiftach)
 W sim reszta 2400+ testów przeszła na shiftach 1,2 (3 w sim), w app 640 z 653 na shiftach 1,2.
+
+## Postęp
+- Zrobione 30.11–1.12: punkty 1–4 (#1235), contract-raid z punktu 14 (#1236), 5 „novice” (#1240), 13 (#1241), 12 (#1242), 10 (#1243), 6 (#1244, G-1058), 9 (G-1059, #1245, #1246).
+- 2.12, punkt 5 „pressure”: ziarna 2–9 dają strzały 15–17 / 17–19 / 18–21 i uniki 8–9 / 10–11 / 12–14; sąsiednie poziomy różnią się o 1 strzał na ziarnach 3, 4, 7, 9. Test liczy sumę ziaren 5–7 (50/55/61 strzałów, 25/32/36 uników), każde okno trzech kolejnych ziaren trzyma co najmniej 3 strzały i 4 uniki zapasu; przebieg (poziom, ziarno) to osobny test, ok. 1 s.
+- 2.12, punkt 11 combat-pace: ziarna 1–10 × 18 przypadków, wypada jedna wartość (W-3, hebi_enforcer, Hard, śmierć na ziarnie 6: 10,43 s wobec 11). Test trzyma w pasmach medianę ziaren 1–3; mediana każdego okna trzech kolejnych ziaren mieści się we wszystkich pasmach. Czas bez zmian.
+- 2.12, punkt 8 traffic-leader: po G-1059 para znajduje się na ziarnach 1–11, went0 25,2 m (próg 7,5), went1 12,6 albo 41,3 m (próg 8). Bez zmiany testu.
+- 2.12, punkt 7 (tylko pomiar, decyzja użytkownika): Ruska ziarna 2–9 postój 50,8 / 102,6 / 106,0 / 136,9 / 58,2 / 95,5 / 117,0 / 206,6 s, kolizje 0–2; mediana okien trzech ziaren: 102,6 / 106,0 / 106,0 / 95,5 / 95,5 / 117,0, więc okno 7–9 łamie oba limity. Mełgiewska ziarna 2–9 postój 240,4 / 94,8 / 9,5 / 25,6 / 16,4 / 283,4 / 2,2 / 2,6 s (limity 348/338), kolizje 11 / 3 / 1 / 1 / 7 / 4 / 1 / 4 (limit 12). Jeden przebieg ok. 11 s lokalnie.
+- Zostają: punkt 7 (decyzja), punkty 14–17 (scenariusze i złote liczby związane z ziarnem, bez progu).
