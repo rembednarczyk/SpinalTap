@@ -30,6 +30,8 @@ export interface StaticProp {
   readonly seeThrough?: true;
   /** A fence or a hedge of the map (ADR-0077): it stops a body and a shot, not the eye. */
   readonly sightThrough?: true;
+  /** A still figure standing (G-1035): it stops a body, not a shot, the eye nor the camera. */
+  readonly bodyOnly?: true;
   /** A solid no foot holds on (a shrub's leaves, G-1060): it stops a body, but nobody stands or pulls up onto it. */
   readonly noFoothold?: true;
   /** A hiding place for one body (ADR-0065): a container, a dumpster, a locker. */

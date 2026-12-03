@@ -2,7 +2,7 @@ import { factionStance, normalize, sub, type Vec3 } from "@seki/core";
 import { aboveGround, heightApart } from "../../world/ground";
 import type { Entity } from "../../world/components";
 import type { SimContext, System } from "../../world/context";
-import { chestOf, eyeOf, lineOfSight } from "../../world/hitscan";
+import { chestOf, clearShot, eyeOf } from "../../world/hitscan";
 import { inCreationOrder } from "../../world/ordering";
 import { incapacitated } from "../../world/takedown";
 import { readyToFire } from "../../world/player-weapon";
@@ -124,7 +124,7 @@ const seesTarget = (ctx: SimContext, self: Sniper, player: Entity): boolean => {
   const hostile = factionStance(ctx.state.domain.reputation, self.faction ?? "tessen") !== "friendly" && !coveredFrom(ctx, self.faction ?? "tessen");
   // Optics rebooted by a quickhack (ADR-0029): it sees nothing.
   const blind = (self.hackFx?.blind ?? 0) > 0;
-  return hostile && !blind && dist3(player.position, self.position) <= range && lineOfSight(ctx.world, eyeOf(self), chestOf(player));
+  return hostile && !blind && dist3(player.position, self.position) <= range && clearShot(ctx.world, eyeOf(self), chestOf(player));
 };
 
 /** On the perch: rest, start aiming, track the target and fire when the aim time is up. */

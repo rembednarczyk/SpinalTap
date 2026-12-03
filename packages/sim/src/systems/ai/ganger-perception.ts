@@ -1,7 +1,7 @@
 import { type AwarenessState, DISGUISE_FACTION, type DomainState, type FactionStance, type SightProfile, TERRITORIES, type Vec3, angleTo, factionStance, gangTolerates, sightOf, standingOf } from "@seki/core";
 import type { Entity } from "../../world/components";
 import type { SimContext } from "../../world/context";
-import { chestOf, clearSight, eyeOf, lineOfSight } from "../../world/hitscan";
+import { chestOf, clearShot, clearSight, eyeOf } from "../../world/hitscan";
 import { LEVEL_GAP } from "../../world/nav";
 import { noteDetected } from "../../world/street";
 import { coveredFrom } from "../../world/disguise";
@@ -180,7 +180,7 @@ export const victimsOf = (ctx: SimContext): Map<string, Entity> => {
 
 export const perceiveVictim = (ctx: SimContext, g: Entity, victim: Entity): VictimPerception => {
   const distance = Math.hypot(victim.position.x - g.position.x, victim.position.z - g.position.z);
-  return { victim, distance, visible: lineOfSight(ctx.world, eyeOf(g), chestOf(victim)) };
+  return { victim, distance, visible: clearShot(ctx.world, eyeOf(g), chestOf(victim)) };
 };
 
 /**

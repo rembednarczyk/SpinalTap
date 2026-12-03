@@ -2,7 +2,7 @@ import type { Vec3 } from "@seki/core";
 import type { World } from "miniplex";
 import type { NavGraph } from "../content/builders";
 import type { Entity } from "./components";
-import { lineOfSight } from "./hitscan";
+import { clearShot, lineOfSight } from "./hitscan";
 
 /**
  * Navigation between levels (ADR-0021): a small hand-placed graph of transition points per
@@ -255,7 +255,7 @@ export const firingPosition = (world: World<Entity>, graph: NavGraph, from: Vec3
     if ((s.cost[i] ?? Infinity) < Infinity && flat(at, target) <= range - FIRING_MARGIN) order.push(i);
   });
   order.sort((a, b) => s.cost[a]! - s.cost[b]! || a - b);
-  const end = order.find((i) => lineOfSight(world, raise(p.at[i]!, EYE), raise(target, CHEST))) ?? -1;
+  const end = order.find((i) => clearShot(world, raise(p.at[i]!, EYE), raise(target, CHEST))) ?? -1;
   if (end < 0) return null;
   const endCost = s.cost[end]!;
   const step = firstStep(p, s, end, from);
@@ -263,6 +263,6 @@ export const firingPosition = (world: World<Entity>, graph: NavGraph, from: Vec3
   // Standing on it already: hold there, unless the shot is the node's and not from here. Within
   // `ARRIVE` of the head of a metro's stairs the pavilion's lintel hides the hall (G-368).
   const at = p.at[end];
-  const held = !at || lineOfSight(world, raise(from, EYE), raise(target, CHEST)) ? from : at;
+  const held = !at || clearShot(world, raise(from, EYE), raise(target, CHEST)) ? from : at;
   return { next: held, cost: endCost };
 };

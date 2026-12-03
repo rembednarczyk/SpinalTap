@@ -105,7 +105,7 @@ describe("street furniture in the game (ADR-0050)", () => {
     const len = Math.hypot(dx, dz);
     const dir = { x: dx / len, y: 0, z: dz / len };
     expect(rayGeometry(sim.world, eye, dir, 3)).not.toBeNull();
-    const t = rayGeometry(sim.world, eye, dir, 3, true);
+    const t = rayGeometry(sim.world, eye, dir, 3, "camera");
     expect(t === null || t > len).toBe(true);
   });
 

@@ -1,7 +1,7 @@
 import type { EntityId, Vec3 } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "../world/components";
-import { chestOf, eyeOf, lineOfSight } from "../world/hitscan";
+import { chestOf, clearShot, eyeOf } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 
 /** The farthest an enemy pulls the aim assist (ADR-0072), metres; less with a shorter weapon. */
@@ -44,7 +44,7 @@ export const aimTargets = (world: World<Entity>, player: Entity, range = aimRang
     const point = chestOf(e);
     const distance = Math.hypot(point.x - eye.x, point.y - eye.y, point.z - eye.z);
     if (distance > range || distance < 1e-6) continue;
-    if (!lineOfSight(world, eye, point)) continue;
+    if (!clearShot(world, eye, point)) continue;
     out.push({ id: e.id, point, distance, radius: e.body?.radius ?? 0 });
   }
   return out;

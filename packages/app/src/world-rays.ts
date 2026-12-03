@@ -18,6 +18,6 @@ export interface RayClient {
  * - a lying body is laid clear of every solid, the street furniture too (G-458).
  */
 export const connectWorldRays = (renderer: RayClient, sim: () => Simulation): void => {
-  renderer.rig.setOccluder((origin, dir, maxDist) => rayGeometry(sim().world, origin, dir, maxDist, true));
+  renderer.rig.setOccluder((origin, dir, maxDist) => rayGeometry(sim().world, origin, dir, maxDist, "camera"));
   renderer.wallRay = (origin, dir, maxDist) => rayGeometry(sim().world, origin, dir, maxDist);
 };
