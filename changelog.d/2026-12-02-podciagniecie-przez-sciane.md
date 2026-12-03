@@ -1,0 +1,1 @@
+Podciągnięcie na krawędź nie wciąga już Seki w ścianę ani bryłę stojącą na krawędzi i nie kończy się w szczelinie węższej niż ona, więc skok przy pawilonie metra B nie przepycha jej przez ścianę klatki schodowej P-1 przy Alchemii (G-1076).
