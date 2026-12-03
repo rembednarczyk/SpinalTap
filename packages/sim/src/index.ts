@@ -134,6 +134,7 @@ export {
   escortEntity,
   gangerEntity,
   GANGER_MAX_HP,
+  IdAllocator,
   idleMelee,
   meleeAttackRange,
   nearestPerch,

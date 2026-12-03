@@ -2,6 +2,16 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1063 Strona obejścia wroga zależy od parzystości identyfikatora: każda nowa treść w mieście zmienia walki W-3
+- Ważność: S3 · Zasięg: wrogowie bez numeru posterunku (fale W-3, kontrakty bez security.n), cała gra
+- Opis: PR #1250 (30.11): firstSide (packages/sim/src/systems/ai/ganger-walk.ts:75) bierze stronę pierwszego obejścia z id % 2. Trzy nowe identyfikatory z alokatora odwróciły parzystość wszystkiego po katalogu i mediana zdrowia w korytarzu S W-3 (w3-start-save-session, ziarna 75–79) spadła z 0,639 do 0,579 przy progu 0,6. Strona z hasza klucza (stała) daje na main też 0,579: próg przechodzi tylko przy jednym układzie stron. #1250 obchodzi to osobną pulą identyfikatorów przechodniów (PASSERBY_ID_BASE). Do decyzji: stała strona z klucza i przegląd balansu korytarza S albo progu z pomiaru obu układów.
+- Status: naprawione (3.12, 1301 scalony); wcześniej: w naprawie (3.12, gałąź fix/g1063-strona-z-klucza); wcześniej: zgłoszone (30.11, #1250)
+- Pakiet właściciela: packages/sim (systems/ai/ganger-walk.ts), balans W-3
+- Test przyjęcia: w3-start-save-session korytarz S niezależny od przesunięcia identyfikatorów (np. +1 encja w katalogu)
+- Decyzja użytkownika 3.12: wariant 1, strona obejścia ze stałego klucza wroga zamiast parzystości id; próg korytarza S w w3-start-save-session z pomiaru z zapasem (np. 0,55), bez zmiany korytarza. W kolejce przed pałką NPC.
+- 3.12 (naprawiacz): strona pierwszego obejścia z klucza wroga (security.n, inaczej górny bit FNV-1a klucza treści). Korytarz S W-3, ziarna 75–79: mediana zdrowia 0,639 w obu układach identyfikatorów (wcześniej 0,639 / 0,579), wyniki co do ziarna te same; próg 0,55. Złoty hash determinism bez zmian.
+- 3.12: weryfikator #1301 NIE PRZYJĘTE dla górnego bitu FNV-1a (klucze jednej grupy różnią się ostatnią cyfrą, cała załoga i fala szły w jedną stronę). Poprawione: parzystość numeru z końca klucza (-g<n>, -w<n>, -<n>), klucz bez numeru przez hasz z finalizatorem fmix32. Korytarz S ziarna 75–79: 0,729/0,639/0,639/0,579/0,579 jak na main, mediana 0,639, identycznie z przesuniętymi id. Złoty hash podłogi ad166038 → 319fc2dc.
+
 ### G-1081 Na Ruskiej 55 m na zachód od Lwowskiej łuk trasy 76 jedzie pod prąd po pasie trasy 77; dwa auta naprzeciw siebie stają na stałe
 - Ważność: S3 · Zasięg: Ruska ok. (1000–1034; 461–464), poranny szczyt; zakleszczenie na ziarnach 5, 8 i 9 z 2–9 (w teście przyjęcia 8 i 9, plus 10 jako straż G-999) (minuta testu traffic-junction-drive), auta stoją do końca minuty i dalej
 - Opis: Łuk trasy 76 (id Podzamcze#111:1>Ruska#113:1~Podzamcze#120:b>…, arcs s 194,3–224,1) prowadzi na zachód od końca Ruska#113:1 w (1033,7; 461,4) do początku Podzamcze#120 w (1004,4; 463,8), 30 m wzdłuż ulicy, o 0,3–0,7 m od pasu trasy 77 (Ruska#112:1>Lwowska…, start (1000,0; 463,8), na wschód). Auto trasy 77 na s ≈ 26 i auto trasy 76 na s ≈ 194 stają nos w nos 7,5 m od siebie (giveWayToBody dla ruchu z naprzeciwka: każde czeka na drugie) i stoją całą minutę; za nimi kolejka trasy 76. Na ziarnie 9: 3 auta, 144 s z 207 s postoju w teście; ziarno 8 z graczem poza jezdnią 175 s. Znalezisko przy ustalaniu przyczyny rozrzutu testu Ruskiej (decyzja użytkownika 3.12, wariant 1).

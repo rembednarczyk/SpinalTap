@@ -1,13 +1,7 @@
 import type { EntityId, FactionId } from "@seki/core";
+import { keyHash } from "./key-hash";
 
 /* Enforcers (ADR-0033): who sees through disguises. Kept free of world imports, so the factory can use it. */
-
-/** FNV-1a of a string, for a fixed choice from a key. */
-const hashOf = (s: string): number => {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
-  return h;
-};
 
 /**
  * Does this enemy see through disguises? In a contract crew (keys `<contract>-g<n>`) the
@@ -22,5 +16,5 @@ export const isEnforcer = (key: string, id: EntityId, faction: FactionId): boole
     const n = Number(post[1]);
     return faction === "tessen" ? n === 0 : n % 3 === 0;
   }
-  return faction === "hebi" && hashOf(key || `#${id}`) % 3 === 0;
+  return faction === "hebi" && keyHash(key || `#${id}`) % 3 === 0;
 };
