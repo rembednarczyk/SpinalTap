@@ -108,6 +108,10 @@ export interface StreetScenes {
   district: string | null;
   /** The stage's acts the player has tipped an artist of (ADR-0111, `stageTipKey`): once an act. Not saved. */
   tipped?: Set<string>;
+  /** The cinema's show the player has a ticket for (ADR-0111, `cinemaShowKey`): a seat again in it is free. Not saved. */
+  ticket?: string;
+  /** She sits in a lounger of the cinema (ADR-0111): its show and the lounger's spot. Not saved: a loaded game stands her by it. */
+  seated?: { readonly show: string; readonly seat: string };
 }
 
 /** A micro-event in progress: who is in it, where, and what ends it. Transient, not saved. */

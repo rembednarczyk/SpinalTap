@@ -41,7 +41,8 @@ describe("the programme of the stage before Centrum Kultury (ADR-0111)", () => {
       expect(afternoon.artists.every((a) => a.activity === "perform_music" || a.activity === "perform_circus")).toBe(true);
       seen.afternoon.add(afternoon.acts.join("+"));
       const evening = stageShow(11, clockAt(day, 21))!;
-      expect(evening.artists).toEqual([]);
+      // The cinema has its projectionist (stage 2b2), the holo show nobody.
+      expect(evening.artists.map((a) => a.spot.id)).toEqual(evening.acts.includes("cinema") ? ["ck-projectionist"] : []);
       seen.evening.add(evening.acts.join("+"));
       // A day keeps its act through its afternoon.
       expect(stageShow(11, clockAt(day, 12, 5))!.acts).toEqual(afternoon.acts);

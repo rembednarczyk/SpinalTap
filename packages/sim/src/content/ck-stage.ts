@@ -57,6 +57,11 @@ const BUSKER_SOLO = artist("ck-busker", STAGE.x, STAGE.z, "perform_music");
 const JUGGLER_SOLO = artist("ck-juggler", STAGE.x, STAGE.z, "perform_circus");
 const BUSKER_SIDE = artist("ck-busker-side", -144, -183, "perform_music");
 const JUGGLER_SIDE = artist("ck-juggler-side", -137, -184.5, "perform_circus");
+/**
+ * The projectionist at the cinema's projector by the back row of its audience, facing the picture, off the paths; the ticket
+ * is bought from it (ADR-0111 §4, stage 2b2).
+ */
+const PROJECTIONIST = artist("ck-projectionist", -143.6, -181, "idle", facing(-143.6, -181, SCREEN.x, SCREEN.z));
 
 /** The audience of the stage, in an arc north of it, each facing its middle. */
 const STAGE_AUDIENCE: readonly ActivitySpot[] = [
@@ -74,9 +79,18 @@ const CINEMA_AUDIENCE: readonly ActivitySpot[] = [
   [-140.6, -181.8],
 ].map(([x, z], i) => spot(`ck-cinema-${i + 1}`, x!, z!, facing(x!, z!, SCREEN.x, SCREEN.z)));
 
+/**
+ * The player's lounger of the cinema (ADR-0111 §4, stage 2b2): the last place of its audience, kept
+ * for her, so no passer-by ever sits in it.
+ */
+export const CINEMA_SEAT: ActivitySpot = CINEMA_AUDIENCE[CINEMA_AUDIENCE.length - 1]!;
+
+/** The cinema's places for the passers-by: all but the player's lounger. */
+const CINEMA_CROWD: readonly ActivitySpot[] = CINEMA_AUDIENCE.filter((s) => s !== CINEMA_SEAT);
+
 /** Every place of the programme: the artists', the stage's audience and the cinema's. */
 export const STAGE_SPOTS: readonly ActivitySpot[] = [
-  ...[PAINTER, DANCER, BUSKER_SOLO, JUGGLER_SOLO, BUSKER_SIDE, JUGGLER_SIDE].map((r) => r.spot),
+  ...[PAINTER, DANCER, BUSKER_SOLO, JUGGLER_SOLO, BUSKER_SIDE, JUGGLER_SIDE, PROJECTIONIST].map((r) => r.spot),
   ...STAGE_AUDIENCE,
   ...CINEMA_AUDIENCE,
 ];
@@ -106,7 +120,7 @@ export const stageShow = (seed: number, clock: GameClock): StageShow | null => {
     return { acts: ["buskers", "circus"], artists: [BUSKER_SIDE, JUGGLER_SIDE], audience: STAGE_AUDIENCE };
   }
   if (within(hour, STAGE_HOURS.evening)) {
-    return evening < 0.6 ? { acts: ["cinema"], artists: [], audience: CINEMA_AUDIENCE } : { acts: ["holo"], artists: [], audience: STAGE_AUDIENCE };
+    return evening < 0.6 ? { acts: ["cinema"], artists: [PROJECTIONIST], audience: CINEMA_CROWD } : { acts: ["holo"], artists: [], audience: STAGE_AUDIENCE };
   }
   return null;
 };
@@ -117,6 +131,9 @@ export const stageTipKey = (seed: number, clock: GameClock, index: number): stri
   const part = within(hour, STAGE_HOURS.morning) ? "m" : within(hour, STAGE_HOURS.afternoon) ? "a" : within(hour, STAGE_HOURS.evening) ? "e" : "n";
   return `${dayOf(clock)}:${part}:${(stageShow(seed, clock)?.acts ?? []).join("+")}:${index}`;
 };
+
+/** The cinema's show on at the clock's time, for its ticket (ADR-0111 §4): its day; null with no film on. */
+export const cinemaShowKey = (seed: number, clock: GameClock): string | null => (stageShow(seed, clock)?.acts.includes("cinema") ? `${dayOf(clock)}:cinema` : null);
 
 /**
  * Where passer-by `index` of `chunk` is in the stage's programme at the clock's time: an artist of
