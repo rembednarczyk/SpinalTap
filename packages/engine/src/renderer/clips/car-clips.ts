@@ -3,7 +3,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
-import { forwardLean, headLevel, laidBack, legsToPedals } from "./car-seat-pose";
+import { headLevel, laidBack, legsToPedals, underRoof } from "./car-seat-pose";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg } from "./leg-pose";
 import { poseArm } from "./pose-lay";
@@ -69,6 +69,9 @@ const RISE: Readonly<Record<CarAct, number>> = {
   getup: 0,
 };
 
+/** The torso at the wheel, laid back in the low seat: the head goes no higher over the hips while in the car. */
+const SEATED = laidBack(sampleBody(BODY_CLIPS.carDrive, 0, true).chest, 1);
+
 /** The clip's frame now; getting up, eased out of the throw's last frame into the landing's crouch. */
 const frameOf = (car: CarPose, act: Act): BodyFrame => {
   const f = sampleBody(act.clip, car.t, act.loop);
@@ -90,12 +93,14 @@ export const poseAtCar = (rig: CharacterRig, car: CarPose): void => {
   const hipsY = ON_GROUND.has(car.act) ? car.floor + hipH + f.hips.y * RIG_LEG : car.seat.y + stand * (car.floor + hipH - car.seat.y);
   rig.root.rotation.set(0, car.yaw + act.turn, 0);
   rig.root.position.set(car.seat.x, hipsY - hipH - f.hips.y * RIG_LEG, car.seat.z);
-  // Seated in the low car (3.12): laid back with the legs to the pedals, as far as she sits in the clip now
-  // and as far as the clip does not bend her forward itself (the pulled driver ducks under the roof's edge).
-  const low = ON_GROUND.has(car.act) ? 0 : (1 - stand) * (1 - forwardLean(f.chest));
-  const chest = laidBack(f.chest, low);
-  const b = rig.body;
+  // Seated in the low car (3.12): laid back with the legs to the pedals, as far as she sits in the clip now,
+  // and in the car her head no higher over her hips than laid back, whatever the clip bends (under the roof).
+  const low = ON_GROUND.has(car.act) ? 0 : 1 - stand;
+  // Held till the hips are well out of the door, so he ducks as he rises out of the low seat.
+  const inCar = ON_GROUND.has(car.act) ? 0 : car.act === "pulled" ? 1 - outOfDoor(car.act, f) ** 3 : low;
   const hip = new Vector3(0, hipH, 0);
+  const chest = underRoof(laidBack(f.chest, low), SEATED, rig.head.position.subtract(hip), hipsY - car.seat.y, inCar);
+  const b = rig.body;
   b.rotation.copyFrom(chest.toEulerAngles());
   b.position.copyFrom(hip.subtract(hip.applyRotationQuaternion(chest)).add(f.hips.scale(RIG_LEG)));
   rig.head.rotation.copyFrom(headLevel(f.head, low).toEulerAngles());

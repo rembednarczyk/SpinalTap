@@ -10,7 +10,8 @@ import { poseLeg } from "./leg-pose";
  * nearly straight to the pedals (as the packaging of low sports cars: a low hip point, a reclined
  * back, the heels on the floor ahead). Over the clip's pose: the torso laid back about the hips by
  * `RECLINE` with the head turned back level, and the legs out ahead, the thighs a little up to the
- * knees and the shins down to the heels on the floor. The arms keep the clip's (at the wheel).
+ * knees and the shins down to the heels on the floor. The arms keep the clip's (at the wheel). Until
+ * out of the door the head stays a little lower over the seat than laid back at the wheel (`underRoof`).
  */
 
 /** How far her back is laid back (rad) from the clip's sitting. */
@@ -26,8 +27,35 @@ const leg = (x: number): number[] => {
 };
 const LEGS = [...leg(-0.1), ...leg(0.1)];
 
-/** How far (0..1 of `RECLINE`) the clip's `chest` bends the body forward itself: the recline gives way to it. */
-export const forwardLean = (chest: Quaternion): number => Math.min(1, Math.max(0, chest.toEulerAngles().x / RECLINE));
+/**
+ * How much lower than at the wheel the head is held (m): the roof falls behind the seat (1.05 m over it,
+ * 1.03 m 0.3 m behind), and a head kept no higher by laying the torso back moves back under it.
+ */
+const ROOF_FALL = 0.02;
+
+/**
+ * The torso turned on about the hips, as little as it takes, so that the head (`toHead`, from the hips
+ * in the body's frame) is `ROOF_FALL` lower than with the torso `seated` (laid back at the wheel) and the hips
+ * on the seat, the hips now `risen` over it: under the low roof (verifier,
+ * 3.12: the pulled driver, bent forward by his clip, came upright on the seat and his head went through
+ * the roof). Forward where the head is ahead of the hips, back where it is behind; `w` how far it holds
+ * (0 free, as out of the door). A clearance constraint as in procedural animation's look-at and reach limits.
+ */
+export const underRoof = (chest: Quaternion, seated: Quaternion, toHead: Vector3, risen: number, w: number): Quaternion => {
+  if (w <= 0) return chest;
+  const turned = (a: number): Quaternion => Quaternion.RotationAxis(new Vector3(1, 0, 0), a).multiply(chest);
+  const height = (a: number): number => toHead.applyRotationQuaternion(turned(a)).y;
+  const cap = toHead.applyRotationQuaternion(seated).y - risen - ROOF_FALL;
+  if (height(0) <= cap) return chest;
+  const way = toHead.applyRotationQuaternion(chest).z >= 0 ? 1 : -1;
+  let [lo, hi] = [0, Math.PI / 2];
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (height(way * mid) > cap) lo = mid;
+    else hi = mid;
+  }
+  return turned(way * hi * w);
+};
 
 /** The torso's turn laid back by `RECLINE` × `w` over the clip's `chest` (its back toward -z). */
 export const laidBack = (chest: Quaternion, w: number): Quaternion => Quaternion.RotationAxis(new Vector3(1, 0, 0), -RECLINE * w).multiply(chest);

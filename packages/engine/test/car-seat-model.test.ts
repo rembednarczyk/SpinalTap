@@ -67,7 +67,9 @@ const skinned = (meshes: readonly AbstractMesh[]): Vector3[] => {
   return out;
 };
 
-const seatAll = async (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): Promise<Scene> => {
+const seatAll = async (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): Promise<Scene> => (await seatViews(act, who)).scene;
+
+const seatViews = async (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): Promise<{ scene: Scene; views: CharacterViews; seated: Transform }> => {
   serveModels();
   const scene = new Scene(new NullEngine());
   const views = new CharacterViews({
@@ -84,7 +86,7 @@ const seatAll = async (act: CarPose["act"], who: readonly [number, CharacterDesc
   for (const [id, d] of who) views.spawn(id, d, seated);
   for (let i = 0; i < 6000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
   for (let i = 0; i < 4; i++) views.update(1 / 30);
-  return scene;
+  return { scene, views, seated };
 };
 
 const bone = (scene: Scene, id: number, name: string) => scene.getTransformNodeByName(`e${id}-m-J_Bip_${name}`);
@@ -102,6 +104,30 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
       const hips = (at(bone(scene, id, "L_UpperLeg")).y + at(bone(scene, id, "R_UpperLeg")).y) / 2;
       expect(hips, `e${id}'s hip joints`).toBeCloseTo(SEAT.y, 1);
     }
+  });
+
+  it("pulled: the street's tallest keep their heads under the roof till out of the door (verifier, 3.12)", { timeout: 120000 }, async () => {
+    // Looks 3 and 4 are 1.84 and 1.92 m. Bent forward by the clip, they came upright on the low seat
+    // and their heads went up to 5 cm through the roof over the seat.
+    const who: [number, CharacterDescriptor][] = [3, 4].map((look) => [100 + look, { kind: "npc", preset: "civilian", look } as CharacterDescriptor]);
+    const { scene, views, seated } = await seatViews("pulled", who);
+    let worst = -Infinity;
+    let under = 0;
+    for (let t = 0; t <= 3.6 + 1e-6; t += 0.2) {
+      for (const [id] of who) views.move(id, { ...seated, car: { ...seated.car!, t } });
+      views.update(1 / 30);
+      for (const [id] of who) {
+        const body = skinned(scene.meshes.filter((m) => m.name.startsWith(`e${id}-`) && m.getTotalVertices() > 0 && m.isEnabled()));
+        const top = body.reduce((a, v) => (v.y > a.y ? v : a));
+        const over = surfacesAt(top.x, top.z);
+        // Under the roof (the close-up's top over the cabin), not in the open door.
+        if (over.length < 2 || over.at(-1)! < 0.9) continue;
+        under++;
+        worst = Math.max(worst, top.y - over.at(-1)!);
+      }
+    }
+    expect(under).toBeGreaterThan(10);
+    expect(worst).toBeLessThan(0);
   });
 
   it("drive: the heroine wholly between the car's floor and its roof, her legs out to the pedals (3.12)", { timeout: 60000 }, async () => {
