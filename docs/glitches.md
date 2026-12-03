@@ -2449,6 +2449,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: w3-start-save-session korytarz S niezależny od przesunięcia identyfikatorów (np. +1 encja w katalogu)
 - Decyzja użytkownika 3.12: wariant 1, strona obejścia ze stałego klucza wroga zamiast parzystości id; próg korytarza S w w3-start-save-session z pomiaru z zapasem (np. 0,55), bez zmiany korytarza. W kolejce przed pałką NPC.
 - 3.12 (naprawiacz): strona pierwszego obejścia z klucza wroga (security.n, inaczej górny bit FNV-1a klucza treści). Korytarz S W-3, ziarna 75–79: mediana zdrowia 0,639 w obu układach identyfikatorów (wcześniej 0,639 / 0,579), wyniki co do ziarna te same; próg 0,55. Złoty hash determinism bez zmian.
+- 3.12: weryfikator #1301 NIE PRZYJĘTE dla górnego bitu FNV-1a (klucze jednej grupy różnią się ostatnią cyfrą, cała załoga i fala szły w jedną stronę). Poprawione: parzystość numeru z końca klucza (-g<n>, -w<n>, -<n>), klucz bez numeru przez hasz z finalizatorem fmix32. Korytarz S ziarna 75–79: 0,729/0,639/0,639/0,579/0,579 jak na main, mediana 0,639, identycznie z przesuniętymi id. Złoty hash podłogi ad166038 → 319fc2dc.
 
 ### G-1065 Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
 - Ważność: S4 · Zasięg: krzewy z noFoothold (#1257): wczytanie zapisu z graczem na krzewie sprzed #1257, możliwe zwłoki zrzucone z ramienia

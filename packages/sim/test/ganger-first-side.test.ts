@@ -31,6 +31,25 @@ describe("an enemy's first sidestep (G-1063)", () => {
     }
   });
 
+  it("neighbours of one group part to both sides, as consecutive ids did (ADR-0025)", () => {
+    const groups = new Map<string, string[]>();
+    for (const key of KEYS) {
+      const m = /^(.*?)(\d+)$/.exec(key);
+      if (m?.[1]) groups.set(m[1], [...(groups.get(m[1]) ?? []), key]);
+    }
+    const sorted = [...groups.values()].filter((g) => g.length > 1);
+    expect(sorted.length).toBeGreaterThan(30);
+    const sameWay = sorted.filter((g) => new Set(g.map((key) => firstSide({ id: 1, key }))).size === 1);
+    expect(sameWay).toEqual([]);
+  });
+
+  it("a key without a number goes by its hash, about half each way", () => {
+    const bare = Array.from({ length: 200 }, (_, i) => `micro:mugging:${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`);
+    const right = bare.filter((key) => firstSide({ id: 1, key }) === 1).length / bare.length;
+    expect(right).toBeGreaterThan(0.4);
+    expect(right).toBeLessThan(0.6);
+  });
+
   it("about half of them go round one way", () => {
     const right = KEYS.filter((key) => firstSide({ id: 1, key }) === 1).length / KEYS.length;
     expect(right).toBeGreaterThan(0.4);

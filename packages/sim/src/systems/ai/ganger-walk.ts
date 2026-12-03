@@ -2,7 +2,7 @@ import { MOST_UNSTICK_STEPS, type Vec3 } from "@seki/core";
 import { aboveGround, groundOf, heightApart } from "../../world/ground";
 import type { SimContext } from "../../world/context";
 import { inCreationOrder } from "../../world/ordering";
-import { keyHash } from "../../world/key-hash";
+import { keyMix } from "../../world/key-hash";
 import { LEVEL_GAP, firingPosition, levelSearch, routeAcrossLevels } from "../../world/nav";
 import { type Detour, SAME_FLOOR, chaseDetour, detourStep, followDetour, cutOffNear, planDetour, straightWalk } from "./steering";
 import { CHASE_DRIFT, lentChase, planChase } from "./chase-plan";
@@ -73,12 +73,18 @@ const detourOf = (ctx: SimContext, plan: WalkPlan | null): Detour | null => {
  * The side of its first sidestep, fixed by who it is in the content (G-1063): a reinforcement's by
  * which of the heat's it is, since a loaded game gives it another id (G-208), anyone else's by its
  * key. Not by its id: one entity more in the catalog shifted every id after it, turned every side
- * and fought W-3's corridor S another way. The hash's top bit, as its lowest is only the parity of
- * the key's odd characters. A stray (a mugger whose event is gone) has no key and goes by its id.
+ * and fought W-3's corridor S another way. A key ending in its number in the group (a post's
+ * `<contract>-g<n>`, a wave's `-w<n>`, a street crew's `-<n>`) goes by that number's parity, so
+ * neighbours of one group still part to both sides (ADR-0025), as consecutive ids did; a key
+ * without one by a bit of its mixed hash. A stray (a mugger whose event is gone) has no key and
+ * goes by its id.
  */
 export const firstSide = (g: Pick<Ganger, "id" | "key" | "security">): 1 | -1 => {
   if (g.security) return g.security.n % 2 === 0 ? 1 : -1;
-  if (g.key) return keyHash(g.key) >>> 31 === 0 ? 1 : -1;
+  if (g.key) {
+    const n = /(\d+)$/.exec(g.key);
+    return (n ? Number(n[1]) : keyMix(g.key)) % 2 === 0 ? 1 : -1;
+  }
   return g.id % 2 === 0 ? 1 : -1;
 };
 
