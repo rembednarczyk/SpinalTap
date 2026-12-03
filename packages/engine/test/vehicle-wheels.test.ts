@@ -81,7 +81,9 @@ describe("a close-up's wheels (ADR-0097 §3)", () => {
       expect(Math.abs(w.axle.x)).toBeGreaterThan(0.6);
       expect(Math.abs(w.axle.z)).toBeGreaterThan(1);
     }
-    // The wheels last in the mesh, after the body.
-    expect(Math.min(...wheels.map((w) => w.first))).toBeGreaterThan(high!.vertexCount / 2);
+    // The wheels last in the bake's mesh, after the body, before the door (whose inside the engine adds after it, 3.12).
+    const door = high!.door!;
+    expect(Math.min(...wheels.map((w) => w.first))).toBeGreaterThan(door.first / 2);
+    expect(Math.max(...wheels.map((w) => w.first + w.count))).toBeLessThanOrEqual(door.first);
   });
 });

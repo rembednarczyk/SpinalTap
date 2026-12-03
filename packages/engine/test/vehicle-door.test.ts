@@ -1,10 +1,11 @@
 // @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseCityKit } from "../src/renderer/city-kit-data";
+import { GeometrySink, parseCityKit } from "../src/renderer/city-kit-data";
 import { kitUvs, mergeCityProps, parseCityProps } from "../src/renderer/city-props";
 import { vehicleTemplates } from "../src/renderer/vehicle-models";
 import { DOOR_OUT, doorPart, poseDoor } from "../src/renderer/vehicle-door";
+import { DOOR_THICK, solidDoor } from "../src/renderer/vehicle-door-shell";
 
 /*
  * The driver's door opening upward (scissor doors, user's request of 21.11): the bake keeps it a range
@@ -64,5 +65,65 @@ describe("a close-up's driver's door (scissor door, 21.11)", () => {
     expect(door!.hinge.y).toBeGreaterThan(0.5);
     // Last in the mesh, after the wheels.
     expect(door!.first).toBeGreaterThan(Math.max(...high!.wheels!.map((w) => w.first)));
+  });
+});
+
+/** The open edges (one triangle's only, by place) of the triangles of vertex range [first, first + count): a solid door has none. */
+const openEdges = (t: { positions: Float32Array; indices: Uint32Array | readonly number[] }, first: number, count: number): number => {
+  const key = (v: number): string => [0, 1, 2].map((i) => Math.round(t.positions[v * 3 + i]! * 1e4)).join(",");
+  const uses = new Map<string, number>();
+  for (let i = 0; i < t.indices.length; i += 3) {
+    const tri = [t.indices[i]!, t.indices[i + 1]!, t.indices[i + 2]!];
+    if (!tri.every((v) => v >= first && v < first + count)) continue;
+    for (let e = 0; e < 3; e++) {
+      const k = [key(tri[e]!), key(tri[(e + 1) % 3]!)].sort().join("|");
+      uses.set(k, (uses.get(k) ?? 0) + 1);
+    }
+  }
+  return [...uses.values()].filter((n) => n === 1).length;
+};
+
+describe("the door solid from inside (3.12: open, it showed only a thin line)", () => {
+  it("adds an inside moved in by the thickness, turned, and a rim that closes it", () => {
+    const sink = new GeometrySink();
+    // A body triangle, then the door panel on the left: two triangles facing out (-x).
+    sink.positions.push(0, 1, 0, 0, 1, 1, 1, 1, 0, -0.9, 0.2, 0.5, -0.9, 1, 0.5, -0.9, 1, -0.4, -0.9, 0.2, -0.4);
+    sink.normals.push(0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0);
+    sink.uvs.push(...new Array(14).fill(0));
+    sink.colors.push(...new Array(28).fill(1));
+    sink.indices.push(0, 1, 2, 3, 4, 5, 3, 5, 6);
+    expect(openEdges({ positions: Float32Array.from(sink.positions), indices: sink.indices }, 3, 4)).toBe(4);
+    const [first, count] = solidDoor(sink, [3, 4]);
+    expect(first).toBe(3);
+    expect(count).toBe(sink.vertexCount - 3);
+    const positions = Float32Array.from(sink.positions);
+    expect(openEdges({ positions, indices: sink.indices }, first, count)).toBe(0);
+    // The inside's copy of the first door vertex: in by the thickness, its normal into the car.
+    expect(vertex(positions, 7)).toEqual({ x: expect.closeTo(-0.9 + DOOR_THICK, 6), y: expect.closeTo(0.2, 6), z: expect.closeTo(0.5, 6) });
+    expect(sink.normals[7 * 3]).toBe(1);
+    // The body is left alone.
+    expect(sink.indices.slice(0, 3)).toEqual([0, 1, 2]);
+  });
+
+  it("leaves a range that is not the sink's last as it is", () => {
+    const sink = new GeometrySink();
+    sink.positions.push(0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 5, 5);
+    sink.normals.push(0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1);
+    sink.indices.push(0, 1, 2);
+    expect(solidDoor(sink, [0, 3])).toEqual([0, 3]);
+    expect(sink.vertexCount).toBe(4);
+  });
+
+  it("closes the sports car's close-up door: no open edge, so it has an inside when it is up", () => {
+    const file = (name: string): ArrayBuffer => {
+      const b = (readFileSync as (url: URL) => Uint8Array)(new URL(`../../app/public/city/${name}`, import.meta.url));
+      return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+    };
+    const kit = parseCityKit(file("city-kit.glb"));
+    const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
+    const high = vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-cyber", weight: 1 } })!.high!;
+    const door = high.door!;
+    expect(door.first + door.count).toBe(high.vertexCount);
+    expect(openEdges(high, door.first, door.count)).toBe(0);
   });
 });
