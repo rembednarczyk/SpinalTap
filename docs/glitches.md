@@ -2516,12 +2516,17 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: engine (renderer)
 
-### G-1084 Wsiadanie do auta: Seki zamiera przy drzwiach podczas porwania i przeskakuje do drzwi
-- Ważność: S3 · Zasięg: każde wsiadanie (porwanie auta z ruchu, włamanie, własne auto) i wysiadanie
-- Opis: Zgłoszenie użytkownika 3.12: przy porwaniu auta animacja się zawiesza, po czym nagle rusza, a kierowca jest wyrzucony poprawnie. Przyczyna: przy porwaniu bohaterka stała 1,5 s w jednej klatce klipu wsiadania (JACK_WAIT, 89 kroków), przy włamaniu 2,2 s (BREAK_IN_WAIT); do tego klip zaczynał się zawsze przy drzwiach, więc z miejsca, z którego wzięła auto (do 2,4 m od jego obrysu), przeskakiwała do drzwi (5,1 m w teście porwania), a po wysiadaniu stawała 0,74 m od miejsca, gdzie kończy ją klip.
-- Status: w PR #1312
-- Pakiet właściciela: sim (vehicle-system, car-act, door-approach)
-- Test przyjęcia: packages/sim/test/vehicle-carjack.test.ts („getting in and out without a freeze or a jump”)
+### G-1091 Napaść przy porwaniu auta liczy się przy naciśnięciu, a nie przy wyciąganiu kierowcy
+- Ważność: S4 · Zasięg: porwanie auta z ruchu
+- Opis: takeCar (packages/sim/src/systems/vehicle-system.ts, offend(ctx, "assault", …)) zgłasza napaść w chwili naciśnięcia klawisza. Od #1312 kierowca siedzi, póki Seki nie dojdzie do drzwi, więc świadek widzi napaść do ok. 3 s przed wyciągnięciem kierowcy (weryfikator #1312, 3.12).
+- Status: nowy
+- Pakiet właściciela: sim (systems)
+
+### G-1092 Po zabraniu skrzynki zlecenia może wrócić stary napis podpowiedzi
+- Ważność: S4 · Zasięg: zlecenia odzyskania i infiltracji
+- Opis: takeContractCrate (packages/sim/src/systems/interaction-system.ts) czyści focusId i wysyła InteractionFocusChanged z prompt null, ale zostawia session.focusPrompt. Po zamknięciu panelu showPrompt (app/controllers/compose.ts) kładzie z powrotem napis z session.focusPrompt, czyli już nieaktualny (zauważone przy G-1083, 3.12).
+- Status: nowy
+- Pakiet właściciela: sim (systems)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
