@@ -2485,6 +2485,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: traffic-junction-drive: z graczem poza jezdnią ziarna 5, 8, 9 bez auta stojącego dłużej niż 20 s w promieniu 60 m
 - Przyczyna (3.12): w węźle, gdzie Ruska rozchodzi się na dwie jezdnie (x = 1000), osie obu jezdni się zbiegają, a lewy pas każdej (1,6 m od osi) leżał na pasach drugiej; to samo na Podzamczu (1085; 600) i Turystycznej (2680; 375): 8 odcinków tras wzdłuż trasy z naprzeciwka bliżej niż 2 m. Poprawka (41a45cac): lewy pas zaczyna się i kończy tam, gdzie jezdnie się rozchodzą (traffic-sides.ts); 8 -> 0, z graczem obok jezdni ziarna 2-29 postój jednego auta ponad 20 s na 11 z 28 -> 1 z 28 (ziarno 14, inny zator na wjeździe na rondo Mohyły).
 
+### G-1082 Na wjeździe z Ruskiej na rondo Mohyły auto ronda i auto Ruskiej z pasa obok czekają na siebie
+- Ważność: S3 · Zasięg: wjazd z Ruskiej na rondo Mohyły (1080,2; 449,4), poranny szczyt; 1 z 28 ziaren (14) z graczem obok jezdni, 44 s
+- Opis: Auto ronda (Mohyły#114:0) stoi w (1080,2; 449,4) i ustępuje autu Ruska#112:1, które stoi 7,6 m za nim w pasie obok; odstęp 2,9 m jest większy niż FOLLOW_GAP 2,2 m, więc queuedBehind (G-999) tego nie łapie i oba czekają. Odmiana G-999. Znalezisko naprawiacza G-1081 (pomiar drive(14, 1081, 448) z graczem w (1067; 423)).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (systems/traffic-system.ts)
+- Test przyjęcia: drive(14, 1081, 448, gracz (1067; 423)): żadne auto nie stoi dłużej niż 20 s
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
