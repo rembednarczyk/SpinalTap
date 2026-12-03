@@ -238,6 +238,10 @@ Rekomendacja: wariant A teraz. Kurier zostaje łatwy (12 HP). Czy to przeszkadza
 - Korytarz S W-3 (`w3-start-save-session`, ziarna 75–79): wyniki identyczne przed i po (mediana zdrowia 0,639), bo w W-3 nie ma brawlerów.
 - Złoty hash podłogi: `319fc2dc` → `c1cf8709` (`floor-brawler`).
 
+Scalone w #1305 (weryfikator PRZYJĘTE, powtórzył T1 na ziarnach 4, 14 i 21 z tymi samymi liczbami). Zostaje do T2 i etapu 5 ADR-0089:
+- `PACE_TARGETS` w `combat-pace.test.ts` nie ma celu dla brawlera. Bierny gracz ginie od niego teraz po 15,4–17,2 s (Normalny), dłużej niż cel Hebi 10–14 s; wiersz brawlera pilnuje tylko pasma z pomiaru.
+- Na ziarnach z brawlerem zlecenie dalej kosztuje medianę 78 HP, głównie od SMG gangerów, bo bot podchodzi na 3 m (punkt 2 przyczyn wyżej). Czy to za dużo, rozstrzyga playtest.
+
 ## Pytania do playtestu (T2)
 
 1. Gdzie pierwszy raz nie wiedziałeś, co robić albo gdzie iść?
