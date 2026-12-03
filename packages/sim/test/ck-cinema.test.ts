@@ -78,6 +78,20 @@ describe("the outdoor cinema's ticket and lounger (ADR-0111 stage 2b2)", () => {
     expect(offSeat(sim)).toBeGreaterThan(0.5);
   });
 
+  it("sits her down out of the sprint and the crouch she bought the ticket in: she sits, she does not run", () => {
+    for (const held of [{ sprint: true, moveZ: 1 }, { crouch: true }]) {
+      const sim = Simulation.create({ seed: 5 });
+      atProjector(sim);
+      run(sim, 3, input(held));
+      sim.step(input({ ...held, interact: true }));
+      expect(sim.player()!.activity).toBe("sit");
+      run(sim, 3 * SIM_HZ);
+      expect(sim.player()!.activity).toBe("sit");
+      expect(sim.player()!.posture).toMatchObject({ sprinting: false, crouched: false, aiming: false });
+      expect(sim.player()!.posture!.amount).toBe(0);
+    }
+  });
+
   it("seats her again for free in the same show, stands her up on the interact key, and wants a new ticket the next evening", () => {
     const sim = Simulation.create({ seed: 5 });
     atProjector(sim);

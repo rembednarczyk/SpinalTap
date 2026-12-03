@@ -61,6 +61,10 @@ const sitDown = (ctx: SimContext, player: Entity, show: string): void => {
   player.velocity = { x: 0, y: 0, z: 0 };
   player.yaw = CINEMA_SEAT.yaw;
   player.activity = "sit";
+  // Leaving her last state (State, "Game Programming Patterns"): the player control skips the posture
+  // while she sits, so a sprint, crouch or aim she bought the ticket in would hang on in the lounger.
+  if (player.posture) Object.assign(player.posture, { crouched: false, amount: 0, prevAmount: 0, sprinting: false, aiming: false, aim: 0, prevAim: 0 });
+  if (player.melee) Object.assign(player.melee, { guard: false, parry: 0 });
   clearFocus(ctx);
 };
 
