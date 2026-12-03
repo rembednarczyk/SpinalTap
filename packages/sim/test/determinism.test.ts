@@ -71,7 +71,9 @@ describe("determinism on the test floor", () => {
     // the version: with SAVE_SCHEMA_VERSION at 53 the run hashes to 21746311, the golden of before.
     // The switch of 2.12 (ADR-0113, variant C): the floor's residents and bystander run from the shots
     // down the safety map, not on the probes; with `fleeDescent` off the run hashes to f9fc92ae, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"319fc2dc"`);
+    // The NPC baton of 3.12 (the user's decision "A", ADR-0019): `floor-brawler` swings for 15, not
+    // the player's 30; with the baton's `npc` profile out the run hashes to 319fc2dc, the golden of before.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"c1cf8709"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {
