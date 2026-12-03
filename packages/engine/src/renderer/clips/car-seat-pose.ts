@@ -26,6 +26,9 @@ const leg = (x: number): number[] => {
 };
 const LEGS = [...leg(-0.1), ...leg(0.1)];
 
+/** How far (0..1 of `RECLINE`) the clip's `chest` bends the body forward itself: the recline gives way to it. */
+export const forwardLean = (chest: Quaternion): number => Math.min(1, Math.max(0, chest.toEulerAngles().x / RECLINE));
+
 /** The torso's turn laid back by `RECLINE` × `w` over the clip's `chest` (its back toward -z). */
 export const laidBack = (chest: Quaternion, w: number): Quaternion => Quaternion.RotationAxis(new Vector3(1, 0, 0), -RECLINE * w).multiply(chest);
 

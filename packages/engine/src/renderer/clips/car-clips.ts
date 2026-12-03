@@ -3,7 +3,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
-import { headLevel, laidBack, legsToPedals } from "./car-seat-pose";
+import { forwardLean, headLevel, laidBack, legsToPedals } from "./car-seat-pose";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg } from "./leg-pose";
 import { poseArm } from "./pose-lay";
@@ -90,8 +90,9 @@ export const poseAtCar = (rig: CharacterRig, car: CarPose): void => {
   const hipsY = ON_GROUND.has(car.act) ? car.floor + hipH + f.hips.y * RIG_LEG : car.seat.y + stand * (car.floor + hipH - car.seat.y);
   rig.root.rotation.set(0, car.yaw + act.turn, 0);
   rig.root.position.set(car.seat.x, hipsY - hipH - f.hips.y * RIG_LEG, car.seat.z);
-  // Seated in the low car (3.12): laid back with the legs to the pedals, as far as she sits in the clip now.
-  const low = ON_GROUND.has(car.act) ? 0 : 1 - stand;
+  // Seated in the low car (3.12): laid back with the legs to the pedals, as far as she sits in the clip now
+  // and as far as the clip does not bend her forward itself (the pulled driver ducks under the roof's edge).
+  const low = ON_GROUND.has(car.act) ? 0 : (1 - stand) * (1 - forwardLean(f.chest));
   const chest = laidBack(f.chest, low);
   const b = rig.body;
   const hip = new Vector3(0, hipH, 0);

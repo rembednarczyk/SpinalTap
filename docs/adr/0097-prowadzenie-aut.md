@@ -206,9 +206,11 @@ Havok ma sens po stronie renderera dla rzeczy, które nie wpływają na rozgrywk
   - nogi do przodu: uda 10° w górę do kolan, golenie 8° w dół do pięt na podłodze;
   - ręce zostają z klipu;
   - przy wsiadaniu i wysiadaniu ułożenie idzie za tym, jak bardzo postać siedzi w klipie (to samo `stand`, którym biodra przechodzą z fotela na stojąco), więc koniec wsiadania i początek wysiadania łączą się z jazdą.
+  - odchylenie ustępuje pochyleniu do przodu, które robi sam klip (`forwardLean`): wyciągany kierowca w klipie schyla się pod krawędzią dachu, a odchylenie zdejmowałoby mu ten skłon i głowa szłaby w górę jeszcze w kabinie. Test `car-pulled-head` sprawdza, że głowa nad autem nie idzie wyżej niż przy siedzeniu prosto w fotelu.
 - `DRIVER_HIPS` w `driverSeat` ma 0,33 m, czyli stawy biodrowe ok. 12 cm nad podłogą, jak przy siedzeniu na podłodze kabiny.
 - Wynik dla Seki: najniższy punkt 0,201 m (tył siedzenia, 1 cm poniżej arkusza podłogi), stopy 0,1 m nad podłogą, czubek głowy 1,017 m pod dachem 1,030 m w tym miejscu.
 - Ograniczenie: najwyżsi z tłumu (1,84 i 1,92 m) w fotelu sięgają 1,06 m, czyli do 3 cm ponad dach. Widać to tylko u kierowcy wyciąganego z auta w pierwszej chwili.
+- Ręce w widoku z oczu zostają w skali 1,15 (`VIEW_ARMS_SCALE` w `fpp-hands.ts`). Wzorzec: osobny model rąk w widoku z oczu (viewmodel), który strzelanki stroją pod ekran niezależnie od modelu postaci. Chwyty broni wybrane przez użytkownika (G-770, 13.11) ustawiono na dłoniach w tej skali; w skali 1,04 palce wchodziły do 6 mm w broń.
 - Wysokość oczu w symulacji (`EYE_HEIGHT` 1,62 m) zostaje. Przy 1,68 m oczy modelu są na 1,51 m, więc kamera w widoku z oczu jest ok. 11 cm wyżej niż oczy postaci. Zmiana oczu w symulacji wpływa na strzał, wzrok SI i złoty hash, więc idzie osobno.
 
 ## Potrąceni piesi (21.11, klip użytkownika „Hit By Car”)
