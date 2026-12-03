@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type DomainEvents, type PerkId, contractTag, findItem, updateItem } from "@seki/core";
 import { GENZO_SPOT, SIM_HZ, Simulation, TAKEDOWN_TIME, w3, gangerEntity, ground, type Entity } from "../src";
 import { byKey, collect, input, run, streetSim, teleportPlayer } from "./helpers";
-import { emptySquare, enemyAt } from "./stealth-scenes";
+import { DRY_DUSK, emptySquare, enemyAt } from "./stealth-scenes";
 import { CROUCH, quietStreet, takeDown, ticks, victim } from "./takedown-scenes";
 import { tough } from "./difficulty-scenes";
 import { patchDomain, withPerks } from "./perk-scenes";
@@ -99,7 +99,7 @@ describe("Net", () => {
 describe("Shadow", () => {
   it("Soft Steps: a walk 3 m behind a ganger is not heard at two ranks", () => {
     const heard = (bought: boolean) => {
-      const sim = withPerks(emptySquare(false), { shadow_soft_steps: 2 }, bought);
+      const sim = withPerks(emptySquare(false, 1, 7, DRY_DUSK), { shadow_soft_steps: 2 }, bought);
       const p = sim.player()!;
       p.yaw = Math.PI / 2;
       p.prevYaw = p.yaw;

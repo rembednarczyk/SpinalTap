@@ -4,7 +4,7 @@ import { SIM_DT, Simulation, gangerEntity, w3, type Entity } from "../src";
 import { chestOf, eyeOf, lineOfSight } from "../src/world/hitscan";
 import { giveLead } from "../src/systems/ai/ganger-perception";
 import { input, run, teleportPlayer } from "./helpers";
-import { CROUCH, emptySquare, enemyAt, secondsToAlarm } from "./stealth-scenes";
+import { CROUCH, DRY_DUSK, emptySquare, enemyAt, secondsToAlarm } from "./stealth-scenes";
 
 /*
  * Stage 3 of ADR-0069, the balance of sight and hearing: a lead heard through a wall follows her
@@ -61,7 +61,7 @@ describe("walking to a lead (ADR-0069, stage 3)", () => {
   });
 
   it("heard sprinting behind it, it turns round on its way and sees her", () => {
-    const sim = emptySquare(false);
+    const sim = emptySquare(false, 1, 7, DRY_DUSK);
     const g = enemyAt(sim, "hebi_ganger", 8);
     run(sim, 3, SPRINT);
     expect(g.ai!.lastKnown).toBeTruthy();
@@ -86,7 +86,7 @@ describe("sight of a sprint in front (ADR-0069, stage 3)", () => {
 
   for (const type of ["hebi_ganger", "kagami_cleaner"] as const) {
     it(`${type}: a sprint it sees still gives it a lead, so crouching just out of its crouched sight does not lose it`, () => {
-      const sim = emptySquare(false);
+      const sim = emptySquare(false, 1, 7, DRY_DUSK);
       const p = sim.player()!;
       p.yaw = Math.PI / 2;
       p.prevYaw = p.yaw;
