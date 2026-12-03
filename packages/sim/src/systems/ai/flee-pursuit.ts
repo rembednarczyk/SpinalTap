@@ -129,12 +129,14 @@ export interface Standing {
  * side the runner keeps to keep it off): ways round them, as a walker stuck behind its own people
  * has (`withBodies`), here without a field of its own. In the blind alley of seed 11 the path led
  * along the wall past the fixer standing at (317; -99.8), and the runner pressed against him for
- * 50 steps. One the runner already touches is not in its way: it only leaves it.
+ * 50 steps. One the runner already touches is not in its way: it only leaves it. Background passers-by
+ * (ADR-0040) are not: they give way and never change the saved state (`movement-system.ts`); a loaded
+ * game has them elsewhere, and a runner going round one went another way than in the game it was saved from.
  */
 export const standingNear = (world: World<Entity>, from: Vec3, threat: Vec3): Standing[] => {
   const out: Standing[] = [];
   for (const e of world.with("body")) {
-    if (e.position === from || Math.abs(e.position.y - from.y) > SAME_FLOOR) continue;
+    if (e.position === from || e.passerby || Math.abs(e.position.y - from.y) > SAME_FLOOR) continue;
     if (Math.hypot(e.position.x - threat.x, e.position.z - threat.z) < e.body.radius) continue;
     if (e.velocity && Math.hypot(e.velocity.x, e.velocity.z) > STILL) continue;
     const d = Math.hypot(e.position.x - from.x, e.position.z - from.z);
