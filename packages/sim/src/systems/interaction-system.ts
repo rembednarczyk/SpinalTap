@@ -16,6 +16,7 @@ import { enterCrawl } from "../world/crawl";
 import { readHookTerminal } from "../world/hook-tracker";
 import { helpPasserBy } from "../world/micro-events";
 import { tipArtist } from "../world/stage-tips";
+import { STAND_PROMPT, buyTicket, isSeated, standUp } from "../world/cinema-seat";
 import { GRAB_PROMPT, TAKEDOWN_PROMPT } from "../world/takedown";
 import { CARRY_PROMPT, DROP_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT } from "../world/bodies";
 
@@ -177,6 +178,16 @@ export const interactionSystem: System = {
       }
       return;
     }
+    // In the cinema's lounger (ADR-0111) the key only stands her up, like "Get out" of the car.
+    if (isSeated(ctx)) {
+      if (ctx.input.interact) standUp(ctx, player);
+      else if (session.focusPrompt !== STAND_PROMPT) {
+        session.focusId = null;
+        session.focusPrompt = STAND_PROMPT;
+        ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: STAND_PROMPT });
+      }
+      return;
+    }
     const { best, bestDist } = nearest(ctx, player);
     const action = bodyAction(session, bestDist);
     // Nothing else in reach: a car of her own, else a street car she can take, holds the prompt (the vehicle system takes it).
@@ -229,6 +240,11 @@ export const interactionSystem: System = {
       // ADR-0111: a few eddies into a busker's case before Centrum Kultury.
       if (interactable.kind === "tip") {
         tipArtist(ctx, best);
+        return;
+      }
+      // ADR-0111: a ticket from the outdoor cinema's projectionist, and a seat in its lounger.
+      if (interactable.kind === "ticket") {
+        buyTicket(ctx, player);
         return;
       }
       session.dialogueActive = true;

@@ -4,6 +4,7 @@ import type { System } from "../world/context";
 import { passerbyEntity, passerbyStop } from "../world/passersby";
 import { stageStop } from "../content/ck-stage";
 import { syncStageTip } from "../world/stage-tips";
+import { syncCinemaTicket } from "../world/cinema-seat";
 
 /**
  * Background passers-by (ADR-0040): keeps each resident chunk's few passers-by in the world
@@ -36,8 +37,10 @@ export const createPasserbySystem = (): System => {
             return;
           }
           const p = e.passerby;
-          // The square before Centrum Kultury (ADR-0111): a busker at its place takes tips.
-          syncStageTip(ctx, e, stageStop(ctx.seed, chunk, index, clock));
+          // The square before Centrum Kultury (ADR-0111): a busker at its place takes tips, the projectionist sells tickets.
+          const role = stageStop(ctx.seed, chunk, index, clock);
+          syncStageTip(ctx, e, role);
+          syncCinemaTicket(ctx, e, role);
           if (!p || p.goal === stop.spot.at) return;
           p.goal = stop.spot.at;
           p.yaw = stop.spot.yaw;
