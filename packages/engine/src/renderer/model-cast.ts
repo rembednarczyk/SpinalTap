@@ -30,7 +30,7 @@ const fallbackOf = (view: CharacterDescriptor): CharacterModelKey => {
 
 /** Background roles by the view: the fixer and the ripperdoc are characters of their own, not a pool. */
 const poolOf = (view: CharacterDescriptor): ModelPoolRole | undefined =>
-  view.kind === "enemy" ? view.preset : view.kind === "npc" && view.preset === "civilian" ? "civilian" : undefined;
+  view.kind === "enemy" ? view.preset : view.kind === "npc" && view.preset === "civilian" ? (view.driver ? "driver" : "civilian") : undefined;
 
 export const modelChoiceOf = (view: CharacterDescriptor): ModelChoice => {
   const fallback = fallbackOf(view);
@@ -72,7 +72,7 @@ export const pickFromPool = (pool: readonly PooledModelSpec[], look: number): Po
 export const resolveModel = (manifest: CharacterModelManifest, choice: ModelChoice): CharacterModelSpec | undefined => {
   const named = choice.cast !== undefined ? manifest.cast?.[choice.cast] : undefined;
   if (named) return named;
-  const pool = choice.pool !== undefined ? manifest.pools?.[choice.pool] : undefined;
+  const pool = choice.pool !== undefined ? (manifest.pools?.[choice.pool] ?? (choice.pool === "driver" ? manifest.pools?.civilian : undefined)) : undefined;
   if (pool && choice.look !== undefined) {
     const drawn = pickFromPool(pool, choice.look);
     if (drawn) return drawn;

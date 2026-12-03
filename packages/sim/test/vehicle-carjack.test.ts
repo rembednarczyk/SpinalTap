@@ -327,6 +327,8 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     const d = driver()!;
     expect(d).toBeDefined();
     expect(d.key).toBeUndefined();
+    // A driver of the drivers' pool: short enough for the low sports car (user's decision of 3.12).
+    expect(d.view).toMatchObject({ kind: "npc", preset: "civilian", driver: true });
     const seen = new Set<string>();
     let far = 0;
     // He sits on till she is round at the door (about 2 s), then the pull, the fall, the getting up and the run.
