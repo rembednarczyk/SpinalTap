@@ -49,8 +49,10 @@ const KILL_CAP = 10;
 const DIE_CAP = 30;
 
 /**
- * Bands of today in seconds: the range over seeds 1-10 with about a shot (0.29 s) or 10% to spare
- * (the test plays seeds 1-3; the bands hold the others too).
+ * Bands of today in seconds: the range over seeds 1-10 with about a shot (0.29 s) or 10% to spare.
+ * The test plays seeds 1-3 and holds their median to a band (the user's decision of 30.11): a single
+ * seed falls out of one on its own, W-3's hebi_enforcer killing her on Hard in 10.4 s on seed 6
+ * against 11 (2.12; the median of any three seeds of 1-10 holds every band).
  * `die: [lo, null]`: no death before `lo`, and she may outlive the cap; `[DIE_CAP, null]`: she outlives it.
  */
 interface Pace {
@@ -180,19 +182,14 @@ describe("the pace of a fight with one enemy, today (ADR-0089, stage 1)", () => 
   it.each(CASES)("%s, %s on %s: the bot's kill and the passive player's death in today's bands", (scene, type, preset) => {
     const pace = TODAY[scene][type][preset];
     const [dieLo, dieHi] = pace.die;
-    for (const seed of SEEDS) {
-      const kill = timeToKill(scene, type, preset, seed);
-      expect(kill, `kill, seed ${seed}`).not.toBeNull();
-      expect(kill!, `kill, seed ${seed}`).toBeGreaterThanOrEqual(pace.kill[0]);
-      expect(kill!, `kill, seed ${seed}`).toBeLessThanOrEqual(pace.kill[1]);
-      const die = timeToDie(scene, type, preset, seed);
-      if (dieHi === null) {
-        if (die !== null) expect(die, `death, seed ${seed}`).toBeGreaterThanOrEqual(dieLo);
-      } else {
-        expect(die, `death, seed ${seed}`).not.toBeNull();
-        expect(die!, `death, seed ${seed}`).toBeGreaterThanOrEqual(dieLo);
-        expect(die!, `death, seed ${seed}`).toBeLessThanOrEqual(dieHi);
-      }
-    }
+    // Null (no kill in KILL_CAP, she outlived DIE_CAP) counts as the longest.
+    const median = (xs: readonly (number | null)[]): number => xs.map((x) => x ?? Infinity).sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
+    const kills = SEEDS.map((seed) => timeToKill(scene, type, preset, seed));
+    const deaths = SEEDS.map((seed) => timeToDie(scene, type, preset, seed));
+    const runs = `kills ${kills.join(", ")}; deaths ${deaths.join(", ")} (seeds ${SEEDS.join(", ")})`;
+    expect(median(kills), runs).toBeGreaterThanOrEqual(pace.kill[0]);
+    expect(median(kills), runs).toBeLessThanOrEqual(pace.kill[1]);
+    expect(median(deaths), runs).toBeGreaterThanOrEqual(dieLo);
+    if (dieHi !== null) expect(median(deaths), runs).toBeLessThanOrEqual(dieHi);
   });
 });
