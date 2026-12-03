@@ -32,16 +32,15 @@ describe("the traffic through the junctions (ADR-0055, G-006)", () => {
   // point 7). Ruska's westbound left lane changed onto the right one along the eastbound left lane,
   // 0.3-0.7 m off it, 55 m west of Lwowska: two cars met nose to nose there, each giving way to the
   // other, and stood for good (G-1081; measured before the fix with the player off the road: seeds 8
-  // and 9, 227 and 201 vehicle-seconds, one vehicle the whole minute). Collisions as before the turns.
-  it.each([
-    [3, 22],
-    [7, 24],
-    [9, 24],
-  ])("by Ruska and Lwowska, the player off the road (seed %i): none in one of its own route, no more collisions than before, no vehicle stands longer than 20 s (G-1081)", (seed, collisions) => {
+  // and 9, 227 and 201 vehicle-seconds, one vehicle the whole minute). Seed 10 caught G-999 the
+  // same way (without its rule: 200 vehicle-seconds, one vehicle 47 s, 2 stacked). After the fix,
+  // over 12 seeds: 0-9.6 vehicle-seconds stood, 0-2 collisions in the traffic's reach.
+  it.each([8, 9, 10])("by Ruska and Lwowska, the player off the road (seed %i): none in one of its own route, few collisions, no vehicle held up (G-1081, G-999)", (seed) => {
     const after = drive(seed, 1081, 448, { x: 1067, z: 423 });
     expect(after.stacked).toBe(0);
-    expect(after.collisions).toBeLessThanOrEqual(collisions);
+    expect(after.collisions).toBeLessThanOrEqual(5);
     expect(after.longest).toBeLessThanOrEqual(20);
+    expect(after.stood).toBeLessThanOrEqual(20);
   }, 120_000);
 
   // 3 Maja's left lane shifts across into the lane its right one turns out of into Żołnierzy

@@ -3,11 +3,11 @@
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
 ### G-1081 Na Ruskiej 55 m na zachód od Lwowskiej łuk trasy 76 jedzie pod prąd po pasie trasy 77; dwa auta naprzeciw siebie stają na stałe
-- Ważność: S3 · Zasięg: Ruska ok. (1000–1034; 461–464), poranny szczyt; zakleszczenie na ziarnach 5, 8 i 9 z 2–9 (minuta testu traffic-junction-drive), auta stoją do końca minuty i dalej
+- Ważność: S3 · Zasięg: Ruska ok. (1000–1034; 461–464), poranny szczyt; zakleszczenie na ziarnach 5, 8 i 9 z 2–9 (w teście przyjęcia 8 i 9, plus 10 jako straż G-999) (minuta testu traffic-junction-drive), auta stoją do końca minuty i dalej
 - Opis: Łuk trasy 76 (id Podzamcze#111:1>Ruska#113:1~Podzamcze#120:b>…, arcs s 194,3–224,1) prowadzi na zachód od końca Ruska#113:1 w (1033,7; 461,4) do początku Podzamcze#120 w (1004,4; 463,8), 30 m wzdłuż ulicy, o 0,3–0,7 m od pasu trasy 77 (Ruska#112:1>Lwowska…, start (1000,0; 463,8), na wschód). Auto trasy 77 na s ≈ 26 i auto trasy 76 na s ≈ 194 stają nos w nos 7,5 m od siebie (giveWayToBody dla ruchu z naprzeciwka: każde czeka na drugie) i stoją całą minutę; za nimi kolejka trasy 76. Na ziarnie 9: 3 auta, 144 s z 207 s postoju w teście; ziarno 8 z graczem poza jezdnią 175 s. Znalezisko przy ustalaniu przyczyny rozrzutu testu Ruskiej (decyzja użytkownika 3.12, wariant 1).
 - Status: naprawione (3.12, 1299 scalony); wcześniej: w naprawie (fix/g1081-ruska-pod-prad); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (content/traffic.ts, traffic-junctions.ts, ADR-0055)
-- Test przyjęcia: traffic-junction-drive: z graczem poza jezdnią ziarna 5, 8, 9 bez auta stojącego dłużej niż 20 s w promieniu 60 m
+- Test przyjęcia: traffic-junction-drive: z graczem poza jezdnią ziarna 8, 9 i 10: żadne auto nie stoi dłużej niż 20 s, suma postoju do 20 auto-sekund, bez aut w jednym miejscu, do 5 zderzeń w promieniu 60 m
 - Przyczyna (3.12): w węźle, gdzie Ruska rozchodzi się na dwie jezdnie (x = 1000), osie obu jezdni się zbiegają, a lewy pas każdej (1,6 m od osi) leżał na pasach drugiej; to samo na Podzamczu (1085; 600) i Turystycznej (2680; 375): 8 odcinków tras wzdłuż trasy z naprzeciwka bliżej niż 2 m. Poprawka (41a45cac): lewy pas zaczyna się i kończy tam, gdzie jezdnie się rozchodzą (traffic-sides.ts); 8 -> 0, z graczem obok jezdni ziarna 2-29 postój jednego auta ponad 20 s na 11 z 28 -> 1 z 28 (ziarno 14, inny zator na wjeździe na rondo Mohyły).
 
 ### G-1080 Podciągnięcie przechodzi przez przerwę w płocie lub barierce na krawędzi węższą niż ciało
