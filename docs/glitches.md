@@ -2528,15 +2528,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: sim (systems)
 
-### G-1093 Najwyższy z tłumu (1,92 m) za kierownicą przebija dach niskiego auta
-- Ważność: S3 · Zasięg: każde niskie auto (sedan zbliżenia) z kierowcą wyglądu 4 (1,92 m), akt drive
-- Opis: Wierzchołki po skinningu (car-seat-model, pomiar 3.12 przy PR #1315): czubek głowy do 1,035 m; gdy klip Driving odchyla głowę w tył, pod opadający dach (1,004–1,018 m), wychodzi do 2,3 cm ponad dach w chwilach 1,0–2,0 s. Wygląd 3 (1,84 m) i Seki mieszczą się. underRoof trzyma głowę 2 cm pod wysokością przy odchyleniu, ale wysokość ta dla 1,92 m jest już przy dachu.
-- Status: zgłoszone
-- Pakiet właściciela: engine (renderer/clips)
-- Test przyjęcia: car-seat-model: akt drive, wygląd 3 i 4, czubek głowy pod dachem w każdej chwili klipu
-- Po #1315 (fotel 6,5% długości za środkiem, 3.12): w jeździe wyglądy 3 i 4 wychodzą do 3,1 i 3,2 cm ponad dach (wszystkie wierzchołki), wygląd 2 1,5 cm; Seki pod dachem. Decyzja użytkownika „Podział”: w osobnym zadaniu razem z nowym wpisem o górze drzwi.
-- 3.12: decyzja użytkownika „w sportowych niscy”: kierowcy aut ulicznych z puli `driver` (tylko civilian.vrm, 1,59 m), PR feat/kierowcy-niscy; wpis do archiwum po teście wszystkich plików puli pod dachem (po #1315).
-
 ### G-1094 Wyciągany kierowca ma nogi pod ziemią przy upadku
 - Ważność: S3 · Zasięg: każde porwanie auta z kierowcą (akt pulled), t 2,0–2,6 s
 - Opis: Weryfikator PR #1315 (3.12): stopy wyciąganego kierowcy schodzą 0,23–0,59 m pod ziemię w t 2,0–2,6 s klipu Removing Driver (na main 0,49–0,81 m, więc nie regresja #1315). Biodra idą za outOfDoor i stand, a klip zakłada wyższy fotel.

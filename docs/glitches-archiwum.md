@@ -2,6 +2,16 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1093 Najwyższy z tłumu (1,92 m) za kierownicą przebija dach niskiego auta
+- Ważność: S3 · Zasięg: każde niskie auto (sedan zbliżenia) z kierowcą wyglądu 4 (1,92 m), akt drive
+- Opis: Wierzchołki po skinningu (car-seat-model, pomiar 3.12 przy PR #1315): czubek głowy do 1,035 m; gdy klip Driving odchyla głowę w tył, pod opadający dach (1,004–1,018 m), wychodzi do 2,3 cm ponad dach w chwilach 1,0–2,0 s. Wygląd 3 (1,84 m) i Seki mieszczą się. underRoof trzyma głowę 2 cm pod wysokością przy odchyleniu, ale wysokość ta dla 1,92 m jest już przy dachu.
+- Status: naprawione (3.12, 1320 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: engine (renderer/clips)
+- Test przyjęcia: car-seat-model: akt drive, wygląd 3 i 4, czubek głowy pod dachem w każdej chwili klipu
+- Po #1315 (fotel 6,5% długości za środkiem, 3.12): w jeździe wyglądy 3 i 4 wychodzą do 3,1 i 3,2 cm ponad dach (wszystkie wierzchołki), wygląd 2 1,5 cm; Seki pod dachem. Decyzja użytkownika „Podział”: w osobnym zadaniu razem z nowym wpisem o górze drzwi.
+- 3.12: decyzja użytkownika „w sportowych niscy”: kierowcy aut ulicznych z puli `driver` (tylko civilian.vrm, 1,59 m), PR feat/kierowcy-niscy; wpis do archiwum po teście wszystkich plików puli pod dachem (po #1315).
+- 3.12: naprawione decyzją „w sportowych niscy” (#1319, pula driver) i poprawką wyciągania (#1315); test car-seat-model sprawdza każdy plik puli kierowców pod dachem w jeździe i przy wyciąganiu (pada, gdy pula kierowców = pula przechodniów: 3,2 cm).
+
 ### G-1084 Wsiadanie do auta: Seki zamiera przy drzwiach podczas porwania i przeskakuje do drzwi
 - Ważność: S3 · Zasięg: każde wsiadanie (porwanie auta z ruchu, włamanie, własne auto) i wysiadanie
 - Opis: Zgłoszenie użytkownika 3.12: przy porwaniu auta animacja się zawiesza, po czym nagle rusza, a kierowca jest wyrzucony poprawnie. Przyczyna: przy porwaniu bohaterka stała 1,5 s w jednej klatce klipu wsiadania (JACK_WAIT, 89 kroków), przy włamaniu 2,2 s (BREAK_IN_WAIT); do tego klip zaczynał się zawsze przy drzwiach, więc z miejsca, z którego wzięła auto (do 2,4 m od jego obrysu), przeskakiwała do drzwi (5,1 m w teście porwania), a po wysiadaniu stawała 0,74 m od miejsca, gdzie kończy ją klip.
