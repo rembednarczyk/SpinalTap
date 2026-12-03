@@ -2550,6 +2550,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: car-seat-model: akty enter, exit, pulled, Seki i wyglądy 0–4, wszystkie wierzchołki pod dachem i górą drzwi
 - 3.12 (weryfikator #1315, runda 4): przy wsiadaniu i wysiadaniu wierzchołki modeli schodzą 12–34 cm pod jezdnię, tak samo na main; nie ustalono, czy to stopy, czy niewidoczna siatka. Sprawdzić przy dopasowaniu klipów (test przyjęcia: także nad jezdnią). Wyciąganie wysokich po #1315: wygląd 3 do 5,2 cm, wygląd 4 do 4,1 cm ponad górę drzwi; w grze ich nie ma, bo kierowcy są z puli niskich (#1319).
 
+### G-1097 Uciekający omijają przechodniów tła, których zapis nie trzyma
+- Ważność: S3 · Zasięg: zapis i wczytanie w trakcie ucieczki cywila obok przechodnia tła
+- Opis: standingNear (flee-pursuit.ts) liczy stojących przechodniów tła (ADR-0040). Nie ma ich w zapisie, a gra wczytana stawia ich kilka cm dalej, więc uciekający idzie inną drogą: save-load-crowd-panic, ziarno 9, krok 412 (hash 72cc8654 wobec 12bdae25), odsłonięte przez oczy Seki na 1,50 m (feat/oczy-seki).
+- Status: w naprawie (fix/uciekajacy-przechodnie)
+- Pakiet właściciela: sim (systems/ai)
+- Test przyjęcia: flee-standing-passerby: przechodzień tła nie jest przeszkodą uciekającego; save-load-crowd-panic z oczami 1,50 m
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
