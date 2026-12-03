@@ -92,12 +92,6 @@ export const approachPath = (car: CarState, from: Vec3): P2[] => {
 /** The way she faces at the door: the car's side (the clip's facing at its start). */
 export const doorFacing = (car: CarState): number => attitude(car.q).yaw + Math.PI / 2;
 
-/** `from` turned toward `to` by at most `step` (rad), the short way round. */
-const turnTo = (from: number, to: number, step: number): number => {
-  const d = Math.atan2(Math.sin(to - from), Math.cos(to - from));
-  return Math.abs(d) <= step ? to : from + Math.sign(d) * step;
-};
-
 /** The heading's difference to `to`, the short way round (rad). */
 const off = (from: number, to: number): number => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
