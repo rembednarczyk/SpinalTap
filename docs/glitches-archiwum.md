@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1083 Prompt interakcji znika po zamknięciu panelu i nie wraca, w aucie znika przycisk „Get out” na telefonie
+- Ważność: S3 · Zasięg: szeroki (każdy prompt po każdym panelu, który chowa prompt: czekanie, menu postaci, telefon, breach; pieszo i w aucie) · Koszt: mały
+- Opis: Panele aplikacji przy otwarciu ustawiają w HUD prompt: null, a interaction-system wysyła InteractionFocusChanged tylko przy zmianie fokusu (session.focusId/focusPrompt). Gdy fokus pod panelem się nie zmienił, po zamknięciu HUD zostaje bez promptu. W aucie (ADR-0097) znika „Get out”, a z nim przycisk „Use” na telefonie, jedyna droga wysiadania z dotyku (DriveControls nie ma innej); prompt wraca dopiero po ruszeniu powyżej 3 m/s i zatrzymaniu, czego gracz się nie domyśli. Na klawiaturze E działa bez promptu. Pieszo znika np. „Talk to Kaito” do odejścia i powrotu. Ten sam błąd ma „Stand up” z leżaka kina (PR #1310). Zgłoszone z weryfikacji PR #1310.
+- Status: naprawione (3.12, 1311 scalony); wcześniej: w naprawie (gałąź fix/prompt-po-panelu)
+- Pakiet właściciela: packages/app
+- Test przyjęcia: packages/app/test/prompt-after-panel.test.ts: po zamknięciu czekania i menu postaci w aucie HUD znów pokazuje „Get out”, pieszo przy Kaito „Talk to Kaito”; pada bez poprawki
+- Leżak kina (PR #1310 w main): packages/app/test/cinema-ticket-session.test.ts sprawdza „Stand up” po czekaniu i menu postaci w siedzeniu; pada bez poprawki.
+
 ### G-1063 Strona obejścia wroga zależy od parzystości identyfikatora: każda nowa treść w mieście zmienia walki W-3
 - Ważność: S3 · Zasięg: wrogowie bez numeru posterunku (fale W-3, kontrakty bez security.n), cała gra
 - Opis: PR #1250 (30.11): firstSide (packages/sim/src/systems/ai/ganger-walk.ts:75) bierze stronę pierwszego obejścia z id % 2. Trzy nowe identyfikatory z alokatora odwróciły parzystość wszystkiego po katalogu i mediana zdrowia w korytarzu S W-3 (w3-start-save-session, ziarna 75–79) spadła z 0,639 do 0,579 przy progu 0,6. Strona z hasza klucza (stała) daje na main też 0,579: próg przechodzi tylko przy jednym układzie stron. #1250 obchodzi to osobną pulą identyfikatorów przechodniów (PASSERBY_ID_BASE). Do decyzji: stała strona z klucza i przegląd balansu korytarza S albo progu z pomiaru obu układów.
