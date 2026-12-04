@@ -1,1 +1,1 @@
-Tabliczki z nazwami budynków dostają najbliższe budynki wokół Seki i są takie same w danym miejscu bez względu na to, którędy tam dotarła (ADR-0115, #1349, G-916).
+Tabliczki z nazwami budynków dostają najbliższe budynki wokół Seki i są takie same w danym miejscu bez względu na to, którędy tam dotarła; atlas mieści 60 nazw zamiast 28, więc w Rynku i przy Grodzkiej tabliczki nie przeskakują przy przechodzeniu, a napis na portyku Nowego Ratusza jest zawsze (ADR-0115, #1349, G-916, G-142).

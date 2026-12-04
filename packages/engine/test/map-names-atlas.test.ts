@@ -97,11 +97,11 @@ const frame = (city: MapCity, x: number): void => {
 };
 
 describe("the names atlas's rows go to the names nearest the player (#1349)", () => {
-  // A street of more names than the atlas has rows for, one every 20 m along x.
+  // A street of more names than the atlas has rows for, one every 13 m along x, all within `NAME_REACH`.
   const COUNT = NAME_SLOTS + 8;
   const label = (i: number) => `Kamienica ${String(i).padStart(2, "0")}`;
   const spawnStreet = (city: MapCity, order: readonly number[]): void => {
-    for (const i of order) city.spawn(i + 1, named(label(i), i), { x: i * 20, y: 0, z: 10 });
+    for (const i of order) city.spawn(i + 1, named(label(i), i), { x: i * 13, y: 0, z: 10 });
   };
   const forward = Array.from({ length: COUNT }, (_, i) => i);
 
@@ -115,7 +115,7 @@ describe("the names atlas's rows go to the names nearest the player (#1349)", ()
     // Streamed in from the street's other end with the player there, then the player walks back.
     const back = makeCity();
     spawnStreet(back, [...forward].reverse());
-    for (let f = 0; f < 3; f++) frame(back, COUNT * 20);
+    for (let f = 0; f < 3; f++) frame(back, COUNT * 13);
     expect(drawnNames(back)).toEqual(forward.slice(COUNT - NAME_ROWS).map(label));
     const solidsOf = (c: MapCity) => c.meshes.filter((m) => /^map-(far|ground|water)-/.test(m.name)).map((m) => m.uniqueId);
     const solids = solidsOf(back);

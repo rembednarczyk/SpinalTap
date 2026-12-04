@@ -9,11 +9,12 @@ import { MapCity, type MapView, isMapView } from "../src/renderer/mapcity/map-ci
 /**
  * #1349, round 2: Nowy Ratusz writes its data name ("Urząd Miasta Lublin") on its portico's
  * nameplate, a landmark's plaque. A cell built while that name had no row has to build its signs
- * again once it has one, whichever way the player came: from the Rynek or off the metro.
+ * again once it has one, whichever way the player came: from the east or off the metro.
  */
 
 const START = { x: 319.6, z: -64.9 };
-const RYNEK = { x: 585, z: -125 };
+/** By Podzamcze, a kilometre east: Nowy Ratusz's cell is in the rings, its name past `NAME_REACH`. */
+const EAST = { x: 1450, z: 0 };
 /** The metro's car, far from every district (`CAR_ORIGIN`): the camera's focus during a ride. */
 const CAR: Vec3 = { x: 0, y: 0, z: -2600 };
 const RATUSZ = "Urząd Miasta Lublin";
@@ -42,19 +43,19 @@ const world = () => {
 };
 
 describe("Nowy Ratusz's nameplate (#1349)", () => {
-  it("is on the portico at the start, after the walk from the Rynek and off the metro", { timeout: 120_000 }, () => {
+  it("is on the portico at the start, after the way from the east and off the metro", { timeout: 120_000 }, () => {
     const fresh = world();
     fresh.frames(6, START);
     expect(fresh.ratusz()).toBe(true);
     fresh.scene.dispose();
 
-    // The Rynek first, where the name has no row, then over to Plac Łokietka.
-    const fromRynek = world();
-    fromRynek.frames(6, RYNEK);
-    expect(fromRynek.ratusz()).toBe(false);
-    fromRynek.frames(6, START);
-    expect(fromRynek.ratusz()).toBe(true);
-    fromRynek.scene.dispose();
+    // East first, where the name has no row, then over to Plac Łokietka.
+    const fromEast = world();
+    fromEast.frames(6, EAST);
+    expect(fromEast.ratusz()).toBe(false);
+    fromEast.frames(6, START);
+    expect(fromEast.ratusz()).toBe(true);
+    fromEast.scene.dispose();
 
     // The ride: the rider already on the platform, the camera in the car; then off the train.
     const metro = world();

@@ -37,6 +37,16 @@ void main(void) {
 `;
 
 /**
+ * Rows of the names atlas: 2 columns x 32 rows of 512 x 64 in a 1024 x 2048 texture (#1349: 64,
+ * so the 27-31 names within 120 m in the Rynek and on Grodzka all have one and the plaques stop
+ * changing at the 128 m cells' borders; 32 before).
+ */
+export const NAME_SLOTS = 64;
+
+/** Height of the names atlas (px): its rows two to a line. */
+const NAMES_HEIGHT = (NAME_SLOTS / 2) * 64;
+
+/**
  * The map city's neon (ADR-0044), additive like the street signage (ADR-0030): atlas boards
  * and blades with a hum, the venues' boards and their names in neon letters (ADR-0064),
  * holo-ads with glyph rain, a ring logo or a figure (fresnel edges, scanlines, rare dropouts and slice glitches unless flashes are reduced), lit name plaques
@@ -190,7 +200,7 @@ void main(void) {
     col = mix(col, vec3(1.0) - col * 0.4, fres * 0.5) * mix(1.2, 0.8, uv.y);
   } else if (kind < 2.5) {
     float row = floor(seed + 0.5);
-    vec2 nuv = vec2((mod(row, 2.0) + clamp(uv.x, 0.003, 0.997)) / 2.0, 1.0 - (floor(row / 2.0) + 1.0 - clamp(uv.y, 0.01, 0.99)) / 16.0);
+    vec2 nuv = vec2((mod(row, 2.0) + clamp(uv.x, 0.003, 0.997)) / 2.0, 1.0 - (floor(row / 2.0) + 1.0 - clamp(uv.y, 0.01, 0.99)) / ${(NAME_SLOTS / 2).toFixed(1)});
     float m = texture2D(names, nuv).r;
     a = (m * 1.2 + 0.1) * hum;
     col = mix(col * vec3(1.0, 0.85, 0.6), vec3(1.0), m * 0.5);
@@ -352,9 +362,6 @@ const glyphTexture = (scene: Scene, size: number): BaseTexture => {
   return RawTexture.CreateLuminanceTexture(lum, size, size, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
 };
 
-/** Rows of the names atlas: 2 columns x 16 rows of 512 x 64. */
-export const NAME_SLOTS = 32;
-
 export const drawName = (ctx: CanvasRenderingContext2D, slot: number, name: string): void => {
   const x = (slot % 2) * 512;
   const y = Math.floor(slot / 2) * 64;
@@ -412,10 +419,10 @@ export class MapSignMaterial {
       ads.update();
       m.setTexture("ads", ads);
       m.setTexture("glyphs", glyphTexture(scene, glyphSize));
-      this.names = new DynamicTexture("map-names", { width: 1024, height: 1024 }, scene, true, Texture.TRILINEAR_SAMPLINGMODE);
+      this.names = new DynamicTexture("map-names", { width: 1024, height: NAMES_HEIGHT }, scene, true, Texture.TRILINEAR_SAMPLINGMODE);
       const nctx = this.names.getContext() as unknown as CanvasRenderingContext2D;
       nctx.fillStyle = "#000000";
-      nctx.fillRect(0, 0, 1024, 1024);
+      nctx.fillRect(0, 0, 1024, NAMES_HEIGHT);
       this.names.update();
       m.setTexture("names", this.names);
     }
