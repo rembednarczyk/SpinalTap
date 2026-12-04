@@ -1,0 +1,1 @@
+Po skoku i na początku jazdy metrem miasto dobudowuje się po kawałku, od miejsca Seki, zamiast zatrzymywać obraz na pół sekundy; markizy fasad nie zostają wycięte wokół mebli, które zniknęły z daleka (ADR-0115 commit 5).
