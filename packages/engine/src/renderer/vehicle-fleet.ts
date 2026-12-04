@@ -8,7 +8,7 @@ import type { CarAt } from "./alchemia/parking-traffic";
 import { foldVertices, placeTemplate } from "./vehicle-closeups";
 import { CloseUpPools, type LookMember } from "./vehicle-closeup-pools";
 import type { CloseUpFiles } from "./vehicle-closeup-files";
-import { FleetLooks } from "./vehicle-fleet-looks";
+import { FleetLooks, LOOK_MARGIN, chooseLook } from "./vehicle-fleet-looks";
 
 export type VehicleDescriptor = Extract<ViewDescriptor, { kind: "vehicle" }>;
 
@@ -69,6 +69,12 @@ export interface FleetDeps {
   /** The looks' close-ups in files of their own, loaded when needed (4.12); without it only those of the props files. */
   readonly closeUps: CloseUpFiles | null;
 }
+
+/**
+ * The car the camera chases: the player's, at the wheel or getting in or out (its simulated wheels or its
+ * door, ADR-0097; the street's traffic has neither).
+ */
+const chased = (m: Member): boolean => m.transform.wheels !== undefined || m.transform.door !== undefined;
 
 /** Room round a vehicle for the mesh's bounds (m). */
 const PAD = 7;
@@ -262,17 +268,23 @@ export class Fleet {
 
   /**
    * Those of the vehicles with a close-up that should wear it: the nearest within reach, as many as the
-   * places, all of one look, the nearest's whose close-up is at hand (one pool drawn per fleet, as before
-   * the looks: each look's pool is a draw call, and two looks near one another put the car park P-2 two
-   * over its budget, CI of PR #1347). A LOD chosen under a budget per frame (Funkhouser and Séquin 1993),
-   * the budget here one draw call: the cars of the other looks near stay in their near versions.
+   * places, all of one look (one pool drawn per fleet, as before the looks: each look's pool is a draw
+   * call, and two looks near one another put the car park P-2 two over its budget, CI of PR #1347).
+   * The look is the chased car's when there is one (`chased`: the player's car keeps its close-up, its
+   * door and its wheels, whatever passes nearer the camera, the verifier of PR #1347), else the nearest's
+   * whose close-up is at hand, kept until another is nearer by `LOOK_MARGIN` (`chooseLook`). A LOD chosen
+   * under a budget per frame by benefit (Funkhouser and Séquin 1993): the budget one draw call, the
+   * benefit the chased car's first, then nearness; the cars of the other looks stay in their near versions.
    */
   private readonly wantsHigh = new Set<Member>();
+  /** The look whose close-ups the fleet wore last frame. */
+  private shownLook: string | null = null;
 
   private closest(kit: CityKit, eye: { x: number; z: number }): ReadonlySet<Member> {
     this.wantsHigh.clear();
     const lod = VEHICLE_LOD[this.deps.quality];
-    if (this.closeUps.places === 0) return this.wantsHigh;
+    const places = this.closeUps.places;
+    if (places === 0) return this.wantsHigh;
     const near: [number, Member][] = [];
     for (const m of this.members.values()) {
       if (!this.looks.hasCloseUp(m)) continue;
@@ -280,15 +292,24 @@ export class Fleet {
       const d = Math.hypot(p.x - eye.x, p.z - eye.z);
       if (d <= Math.min(lod.highReach, lod.near)) near.push([d, m]);
     }
-    near.sort((a, b) => a[0] - b[0]);
-    let look: string | null = null;
+    // The chased car first, then by distance.
+    near.sort((a, b) => Number(chased(b[1])) - Number(chased(a[1])) || a[0] - b[0]);
+    // The looks at hand among the first places (asked now, a look whose file is on its way starts to load
+    // and waits in its near version), each at its nearest; the chased car's look.
+    const ready = new Map<string, number>();
+    let first: string | null = null;
+    for (const [i, [d, m]] of near.entries()) {
+      if (i >= places && !chased(m)) break;
+      const look = m.pair?.look;
+      if (look === undefined || !this.looks.highOf(kit, m)) continue;
+      if (chased(m)) first ??= look;
+      if (!ready.has(look)) ready.set(look, d);
+    }
+    const look = first ?? chooseLook(ready, this.shownLook, LOOK_MARGIN);
+    this.shownLook = look;
     for (const [, m] of near) {
-      if (this.wantsHigh.size >= this.closeUps.places) break;
-      if (look !== null && m.pair?.look !== look) continue;
-      // A look whose file is still on its way waits in its near version; asked now, it starts to load.
-      if (!this.looks.highOf(kit, m)) continue;
-      look = m.pair?.look ?? null;
-      this.wantsHigh.add(m);
+      if (this.wantsHigh.size >= places) break;
+      if (look !== null && m.pair?.look === look && this.looks.highOf(kit, m)) this.wantsHigh.add(m);
     }
     return this.wantsHigh;
   }

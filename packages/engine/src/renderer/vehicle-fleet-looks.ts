@@ -5,6 +5,25 @@ import type { CloseUpFiles } from "./vehicle-closeup-files";
 import { CLOSE_UP_IDLE } from "./vehicle-closeup-pools";
 import { type VehicleTemplate, type VehicleTemplates, closeUpTemplate } from "./vehicle-models";
 
+/** How much nearer another look must come than the one worn before its close-ups take the places (m). */
+export const LOOK_MARGIN = 2;
+
+/**
+ * The look whose close-ups a fleet wears: of `ready` (each look at hand, at its nearest vehicle's distance)
+ * the nearest's, but the one worn now (`shown`) while the nearest's is not nearer by `margin` or more:
+ * hysteresis (as a thermostat's), so cars of two looks at about the same distance do not swap the whole
+ * pool every frame (the verifier of PR #1347). Null with none at hand.
+ */
+export const chooseLook = (ready: ReadonlyMap<string, number>, shown: string | null, margin: number): string | null => {
+  let best: string | null = null;
+  let bestAt = Infinity;
+  for (const [look, d] of ready) {
+    if (d < bestAt) [best, bestAt] = [look, d];
+  }
+  const kept = shown === null ? undefined : ready.get(shown);
+  return kept !== undefined && kept < bestAt + margin ? shown : best;
+};
+
 /** A fleet's vehicle as its looks see it: its body and its look's templates (`Fleet`'s pair). */
 export interface LookedVehicle {
   readonly view: { readonly model: VehicleModel };
