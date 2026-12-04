@@ -18,6 +18,7 @@ import { MapFurniture } from "./map-furniture";
 import { SceneLamps } from "./scene-lamps";
 import { cellKey, grow } from "./map-index";
 import { MapLook } from "./map-look";
+import { NameRows } from "./name-rows";
 import { type Box2, type P2, boundsOf, centroid, cleanRing } from "./polygon";
 
 export type { CellLod } from "./map-cells";
@@ -64,6 +65,10 @@ export class MapCity {
   private readonly entries = new MapEntries();
   private readonly grid = new MapCells(this.entries);
   private readonly cells = this.grid.all;
+  /** Which names take the names atlas's rows: the nearest to the player's cell (#1349). */
+  private readonly names = new NameRows(this.entries);
+  /** Buildings came or went since the names were last chosen. */
+  private namesStale = false;
   private readonly look: MapLook;
   private readonly builder: CellBuilder;
   private readonly furniture: MapFurniture;
@@ -86,7 +91,7 @@ export class MapCity {
     this.siteTexts = texts;
     const holo = deps.faraHolo ?? new FaraHoloState();
     this.faraHolo = holo;
-    this.builder = new CellBuilder({ ...deps, lite: deps.quality === "low", entries: this.entries, signs: this.look.signs, water: this.look.water, siteTexts: () => texts.texts, fara: () => holo });
+    this.builder = new CellBuilder({ ...deps, lite: deps.quality === "low", entries: this.entries, signs: this.look.signs, water: this.look.water, siteTexts: () => texts.texts, fara: () => holo, allowsName: (n) => this.names.allows(n) });
     this.furniture = new MapFurniture({ scene: deps.scene, materials: deps.materials, quality: deps.quality });
     this.lamps = new SceneLamps(deps.materials);
     this.lod = MAP_LOD[deps.quality];
@@ -146,6 +151,7 @@ export class MapCity {
       this.entries.addBuilding(id, { ring, view, at: { x: at.x, y: at.y, z: at.z }, base: at.y, bounds, cell, landmark: landmarkAt(at.x, at.z, view.outline.length) });
       this.grid.cellOf(cell).buildings.add(id);
       this.grid.touchUnder(ring, view);
+      this.namesStale = true;
     } else {
       this.entries.addGround(id, { surface: view.surface, ring, y: at.y, bounds, cell, ...(view.deck ? { deck: view.deck } : {}), ...(view.zebra ? { zebra: toRing(view.zebra, at) } : {}) });
       this.grid.cellOf(cell).grounds.add(id);
@@ -171,6 +177,7 @@ export class MapCity {
     const e = b ?? this.entries.grounds.get(id);
     if (!e) return;
     if (b) this.grid.touchUnder(b.ring, b.view);
+    if (b) this.namesStale = true;
     this.entries.remove(id);
     const cell = this.cells.get(e.cell);
     cell?.buildings.delete(id);
@@ -221,19 +228,26 @@ export class MapCity {
       changed = true;
       for (const [id, t] of this.entries.terrains) if (!t.mesh) t.mesh = this.builder.terrain(id, t);
     }
-    for (const [key, cell] of this.cells) {
-      if (!cell.dirty) continue;
+    if (this.namesStale) {
+      this.namesStale = false;
+      if (this.names.refresh()) this.markNames();
+    }
+    const dirty = [...this.cells].filter(([, cell]) => cell.dirty);
+    // Every row of the names atlas is given back before any is taken again (#1349): the names chosen always fit.
+    for (const [key, cell] of dirty) {
       changed = true;
       cell.dirty = false;
       this.builder.releaseNames(cell);
       releaseCell(cell);
-      if (cell.buildings.size === 0 && cell.grounds.size === 0) {
-        this.cells.delete(key);
-        continue;
-      }
-      this.builder.cell(cell);
+      if (cell.buildings.size === 0 && cell.grounds.size === 0) this.cells.delete(key);
     }
+    for (const [key, cell] of dirty) if (this.cells.has(key)) this.builder.cell(cell);
     return changed;
+  }
+
+  /** The cells whose plaques hold other names than those chosen build again. */
+  private markNames(): void {
+    for (const cell of this.cells.values()) if (!cell.dirty && this.names.stale(cell)) cell.dirty = true;
   }
 
   /**
@@ -244,6 +258,7 @@ export class MapCity {
    */
   update(dt: number, eye: Vec3, frozen: boolean, keep: Box2 | null = null, focus: Vec3 = eye): void {
     this.look.update(dt, frozen);
+    if (this.names.focus(focus.x, focus.z)) this.markNames();
     this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []));
     this.furniture.current?.update(eye);
     this.lamps.update(eye, keep === null, [focus.x, focus.z]);

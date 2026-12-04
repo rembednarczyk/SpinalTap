@@ -51,6 +51,8 @@ export interface CellBuilderDeps {
   readonly siteTexts: () => SiteTextMap;
   /** What stands over the fara's foundations (ADR-0108): the church's hologram while it is on, Kagami's ad once the scan is sold, the vigil's candles once it is kept. */
   readonly fara: () => FaraLook;
+  /** May a plaque take a row of the names atlas for this name (#1349, `NameRows`)? */
+  readonly allowsName: (name: string) => boolean;
 }
 
 /**
@@ -82,6 +84,7 @@ export class CellBuilder {
     // The rows of the names atlas its plaques take, given back when it is built again or goes (G-916).
     const names: string[] = [];
     const nameSlot = (name: string): number | null => {
+      if (!this.deps.allowsName(name)) return null;
       const slot = this.deps.signs.slotFor(name);
       if (slot !== null) names.push(name);
       return slot;
