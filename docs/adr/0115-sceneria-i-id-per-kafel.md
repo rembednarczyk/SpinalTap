@@ -117,7 +117,7 @@ Zapis (sprawdzone w `core/src/save/save-snapshot.ts` i `sim/src/simulation.ts`):
   - `furniture-index`: komórki 16 m per chunk, scalane leniwie z chunków, które komórka przecina, w kolejności tabeli;
   - `barrier-room`: odciski i drzwi fasad per komórka 16 m, drzwi z zasięgiem 4 m (`DOOR_REACH`); drzwi bramy S7 i kapsuły zostają stałe (`GAME_DOOR_WAYS`);
   - `district-targ`, `plac-zamkowy-*`, `katedralny-detail`, `activity-spots`, `traffic` (przystanki w zasięgu 10 m od trasy) biorą kawałki ze swojego miejsca przez `streetPropsNear(box, reach)`.
-- **Zostają przy całej mapie:** `SEAT_SPOTS` (`crowd-seats`) i `world-map` (`WORLD_SCENERY`) nadal przechodzą wszystkie chunki przy imporcie. Podział przyjdzie z kaflami (pkt 8), bo oba budują listy dla całego świata.
+- **Zostają przy całej mapie:** `SEAT_SPOTS` (`crowd-seats`) i `world-map` (`WORLD_SCENERY`) nadal przechodzą wszystkie chunki przy imporcie. Oba budują listy dla całego świata, więc podział przyjdzie z kaflami.
 - **Testy** (`street-props-chunks.test.ts`): każdy chunk sam w osobnej instancji, trzy kolejności, oraz sztuczny podział każdego chunka siatką 5 × 5 (także z chunkami zwężonymi do pudełek ich kawałków, z przerwami między nimi), porównany z jednym dużym chunkiem; czytelnicy po komórkach porównani z listą z całej mapy.
 - **Sondy mutacyjne:** 9, z czego 6 czerwonych. Zielone są trzy zasięgi czytelników (drzwi 4 m, przystanki 10 m, ławki): na dzisiejszych danych żaden taki kawałek nie leży w innym chunku niż ten, który punkt przecina, więc bez zasięgu wynik jest ten sam. Równość czytelników przed i po (skróty) sprawdzono osobno.
 - **Start:** suma importu `@seki/sim` i `setup` bez zmian; budowa indeksu mebli przeszła z importu do pierwszych zapytań w `setup`. Liczby w opisie commita.
