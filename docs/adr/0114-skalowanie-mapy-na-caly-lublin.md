@@ -144,6 +144,28 @@ Praca przeszła z importu do pierwszego użycia. Gra (i każdy test, który twor
 - `WORLD_STREET_PROPS` (0,35 s z `clearOfGame`): czytają go przy imporcie `furniture-index`, `activity-spots`, `traffic`, `crowd-seats`, `district-targ`, `katedralny-detail`, `plac-zamkowy-*`; te same moduły scen.
 - Katalog strumieniowania per chunk (id brył ulicy są już stałe: `STREET_ID_BASE + order * STREET_IDS_PER_CHUNK + i`) i `WORLD_SCENERY` per chunk to E1c.
 
+### E1b, część 2: szybsze algorytmy zamiast przenoszenia pracy (4.12, gałąź feat/mapa-kafle-e1b)
+
+**Wzorzec.** Spatial Partition („Game Programming Patterns”, Nystrom; w repo `SpatialHash` z core) i odsiew po pudełkach (broad phase przed dokładnym testem, jak w wykrywaniu kolizji). Zapytanie kwadratem o boku progu odległości odwiedza każdy element, który mógłby dać wynik, a dokładny test liczy się tymi samymi wzorami, więc odpowiedź jest ta sama co z pętlą po wszystkich. Różnica wobec wzorca: siatki są budowane leniwie przy pierwszym użyciu (Lazy Load z części 1), a `shapeGrid` dzieli nie elementy, tylko punkty siatki terenu na bloki 16 × 16 i każdemu bierze listę podkładek i ramp w zasięgu, w ich kolejności (mieszanie wag zależy od kolejności).
+
+**Dlaczego tak.** Po części 1 `setup` sesji niósł całe dociąganie miasta (4,4–5,2 s), a warunek etapu to start, który nie rośnie. Profil `setup` pokazał, że 80% to pętle po całym mieście dla każdego punktu: linia bariery sprawdzała każdy blok gry, zburzony budynek, postać i drogę (`clearOfGame`), każde zaparkowane auto (`byParkedCar`) i każde schody przy moście (`flightDeckAt` tworzył tablicę i wpis w `WeakMap` przy każdym wywołaniu); miejsce parkingowe każdą trasę ruchu (`fits`); budynek każdy prostokąt zburzenia (`clearedBuilding`); punkt terenu każdą podkładkę i rampę (`shapeGrid`, 0,86 s importu).
+
+**Dowód równości.** Skróty SHA-256 dwunastu struktur jak w części 1 identyczne po każdej zmianie; złoty hash bez zmian. Test `content-culling.test.ts`: `shapeGrid` równy `shapeHeight` punkt po punkcie (trzy losowe zestawy z pierścieniami, kwadratowymi końcami, `fill`, `ceiling`, rampą zerowej długości; wszystkie kawałki mapy); niezmiennik `clearedBuilding`: prostokąt rozłączny z pudełkiem obrysu nachodzi na budynek 0. Sonda: zasięg rampy bez blendu daje czerwony test.
+
+**Pomiar** (node, test sesji bez renderera; przed: HEAD gałęzi po scaleniu e1a, 2 przebiegi, load 1,6–2,8; po: 3 przebiegi, load 3,5–5,8):
+- `setup`: 4,44–5,17 s → 2,06–2,24 s;
+- import `@seki/sim`: 2,45–2,76 s → 1,76–2,10 s;
+- import i `setup` razem: 6,9–7,9 s → 3,8–4,3 s (przed E1b 6,2–6,5 s);
+- pamięć bez zmian (232 MB po nowej grze);
+- w profilu: `shapeGrid` 857 → 97 ms, `setup` pod profilerem 8,2 → 3,2 s.
+
+**Czego nie zrobiono i dlaczego.** Teren i `WORLD_STREET_PROPS` zostają liczone przy imporcie. Po przyspieszeniu teren kosztuje ok. 0,4 s, a ulica ok. 0,15 s importu. Przeniesienie ich na pierwsze użycie wymaga przepisania na leniwe kilkudziesięciu modułów, które czytają je na najwyższym poziomie (śledzenie: 22 733 odczytów terenu przy imporcie, m.in. `street-props` 9459, `alchemia/front-plaza` 6140, `alchemia/index`, `metro`, `plac-zamkowy-detail`, `crowd`, `lublin/places`, `crowd-seats`, `tessen-w3/quay`; ulicę czytają `furniture-index`, `activity-spots`, `traffic`, `crowd-seats`, `district-targ`, `katedralny-detail`, `plac-zamkowy-*`, `barrier-room`). Gra i tak wymusza obie rzeczy w `setup` (`RenderSync` czyta całe `WORLD_SCENERY`). Zysk w grze byłby więc zerowy, aż powstanie katalog per chunk.
+
+**Plan na E1c.**
+- `StreamCatalog` i `WORLD_SCENERY` per chunk: bryły i sceneria chunka liczone, gdy chunk wchodzi do strumienia (id brył ulicy już stałe).
+- Teren per chunk z szwami liczonymi parami sąsiadów. Dopiero wtedy moduły scen przechodzą na `lazyArray`, w kolejności z listy śledzenia.
+- Dalsze koszty `setup` do odsiewu tą samą metodą: pasy tłumu (0,66 s, `clearRun`, `weave`, `nearBlock`), zaparkowane auta (0,55 s), `furnitureClearance` przy barierach (0,35 s), kompilacja ink narracji (0,3 s, poza sim).
+
 ## Konsekwencje
 - Zmiana dotyka sim (ładowanie, id), core (port), persistence (migracja), tools (generator, skan) i app (serwowanie kafli). Każdy etap to osobny PR; E1 i E2 to ryzykowne zmiany symulacji i zapisu (CLAUDE.md: zawsze osobno).
 - Dopóki E1 nie wejdzie, nowe dzielnice nie trafiają do main (każda dokłada ok. 3 MB paczki na km², pomiar E0).
