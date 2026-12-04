@@ -68,8 +68,9 @@ PORSCHE_CABIN = {
 # The 930's Lublin 2077 accents (the user's decision of 4.12, "porsche dostaje cyberpunkowe akcenty";
 # `city_vehicle_accents`): a restomod, its shape the source's.
 #   led: LED strips, a material's triangles with their middle in a box (`mirror`: and its mirror across x = 0) split
-#   `depth` in from their lowest along `axis`: the sills' black trims between the arches (0.14-0.29 m up), their
-#   lowest 3.5 cm, and the whale tail's rubber lip, its rearmost 5 cm (its trailing edge across the car)
+#   `depth` in from their lowest along `axis`: the rockers' paint between the arches (0.14-0.31 m up), their
+#   lowest 4 cm (the black trims over them too few triangles: 0.006 m2 of LED, unseen in the shots of 4.12), and
+#   the whale tail's rubber lip, its rearmost 5 cm (its trailing edge across the car)
 #   plate: the number plates' material, lit, "LU 2077" (Lublin's letters) in the close-up
 #   livery: the faction's stripe along the sides' paint (outward, off the middle by `min_x`, facing out by
 #   `facing`): its band's heights (over the rocker's trim, under the door's handle), its ends along z leaning
@@ -78,7 +79,7 @@ PORSCHE_CABIN = {
 #   the gang holds the car wash's yard); the palette's versions' by the swatch `wall` the engine tints to it
 #   (`VehicleVariant.livery`); roles: the accents' swatches in the palette's versions
 PORSCHE_ACCENTS = {
-    'led': [{'material': '930_plastics', 'box': ((0.6, 0.1, -0.7), (1.0, 0.36, 0.86)), 'mirror': True, 'axis': (0, 1, 0), 'depth': 0.035},
+    'led': [{'material': 'paint', 'box': ((0.6, 0.1, -0.65), (1.0, 0.3, 0.8)), 'mirror': True, 'axis': (0, 1, 0), 'depth': 0.04},
             {'material': '930_plastics', 'box': ((-0.6, 0.8, -2.0), (0.6, 1.0, -1.66)), 'axis': (0, 0, 1), 'depth': 0.05}],
     'plate': 'plate',
     'livery': {'material': 'paint', 'band': (0.36, 0.44), 'z': (-1.72, 1.78), 'slant': 0.5, 'min_x': 0.55, 'facing': 0.35,

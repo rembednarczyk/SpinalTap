@@ -65,7 +65,7 @@ GLOW_AT = {'lamp-tail': 0.0}
 # round headlights and half to the rear's light bar, so neither collapses into the other (night, ADR-0058).
 LITE_LAMPS = 5
 # The share of the phone's budget a look's self-lit accents (LEDs, plates) get on their own (1 / this, `_lite`).
-LITE_ACCENTS = 35
+LITE_ACCENTS = 25
 
 
 def _image(j, blob, mat, side=1024):
@@ -397,21 +397,21 @@ def _lite(P, roles, target, _reduce, height=None, lit=(), spare=0):
     then the rest on what they leave. A source car of many small parts (lamps of a few pieces each, trims) holds
     the quadrics' error at its default over the phone's budget. With `height` (a look's `lite_height`), the rest
     with its corners' height as an attribute of that weight (`_rest_by_height`). A look's accents' (`city_vehicle_
-    accents.versions`): its self-lit roles `lit` on their own, and `spare` triangles left by the rest to its stripe."""
-    lamps = target // LITE_LAMPS // 2
-    groups = [(lambda r: r == 'headlight', lamps), (lambda r: r in GLOWS, lamps), (lambda r: r in WHEELS[0], target // WHEELS[1])]
+    accents.versions`): its self-lit roles `lit` piece by piece, and `spare` triangles left by the rest to its stripe."""
+    lamps, qem = target // LITE_LAMPS // 2, (lambda Q, R, t: qem_simplify(Q, R, t, 1.0))
+    groups = [(lambda r: r == 'headlight', lamps, qem), (lambda r: r in GLOWS, lamps, qem), (lambda r: r in WHEELS[0], target // WHEELS[1], qem)]
     if lit:
-        groups.insert(1, (lambda r: r in lit, target // LITE_ACCENTS))
+        groups.insert(1, (lambda r: r in lit, target // LITE_ACCENTS, lambda Q, R, t: accents.by_piece(Q, R, t, qem)))
     rest = np.ones(len(P), bool)
     outP, outR = [], []
-    for test, budget in groups:
+    for test, budget, simplify in groups:
         sel = np.array([test(r) for r in roles]) & rest
         rest &= ~sel
         if sel.any():
-            Q, R = qem_simplify(P[sel], [r for r, k in zip(roles, sel) if k], budget, 1.0)
+            Q, R = simplify(P[sel], [r for r, k in zip(roles, sel) if k], budget)
             outP.append(Q)
             outR += R
-    simplify = (lambda Q, R, t: _rest_by_height(Q, R, t, height)) if height else (lambda Q, R, t: qem_simplify(Q, R, t, 1.0))
+    simplify = (lambda Q, R, t: _rest_by_height(Q, R, t, height)) if height else qem
     Q, R = simplify(P[rest], [r for r, k in zip(roles, rest) if k], target - spare - sum(len(q) for q in outP))
     return np.concatenate(outP + [Q]), outR + R
 

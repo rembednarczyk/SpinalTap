@@ -224,6 +224,34 @@ def lite(P, roles, target, simplify, acc):
     raise SystemExit("the stripe does not fit the phone's budget")
 
 
+
+def by_piece(P, roles, target, simplify):
+    """The phone's self-lit accents simplified piece by piece (the triangles sharing corners: each sill's strip, the
+    spoiler's, each plate), each to its share of `target` by its triangles, at least 2. Simplified as one the
+    sills' strips took the spoiler's share (all 10 of 350 triangles on them, 4.12)."""
+    _, corner = np.unique(np.round(P.reshape(-1, 3), 4), axis=0, return_inverse=True)
+    corner = corner.reshape(-1, 3)
+    parent = np.arange(int(corner.max()) + 1)
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for a, b, c in corner:
+        for u in (b, c):
+            ra, ru = find(a), find(u)
+            parent[max(ra, ru)] = min(ra, ru)
+    piece = np.array([find(a) for a in corner[:, 0]])
+    outP, outR = [], []
+    for p in piece[np.sort(np.unique(piece, return_index=True)[1])]:
+        sel = piece == p
+        Q, R = simplify(P[sel], [r for r, k in zip(roles, sel) if k], max(2, target * int(sel.sum()) // len(P)))
+        outP.append(Q)
+        outR += list(R)
+    return np.concatenate(outP), outR
+
 def _hits(P, origins, direction):
     """The first triangle of P [T, 3, 3] each ray from `origins` [n, 3] along `direction` meets, and how far (-1 and
     inf for none; Möller and Trumbore 1997, both faces)."""
