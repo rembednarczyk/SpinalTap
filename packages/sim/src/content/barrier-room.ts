@@ -8,7 +8,7 @@ import { bridgeDeckAt, flightDeckAt } from "./lublin/decks";
 import { surfacesAt } from "./lublin/roads";
 import { FLIGHT_RAMPS, MAP_CHUNKS } from "./lublin/sites";
 import { type ParkedCar, parkedCars } from "./parked-cars";
-import { WORLD_STREET_PROPS, clearOfGame, streetChunksNear } from "./street-props";
+import { GAME_STREET, type StreetSource, WORLD_STREET_PROPS, clearOfGame, streetChunksNear } from "./street-props";
 import { inBuilding } from "./lublin/places";
 import { BODY_RADIUS, WALKER_SIDE } from "./walker-size";
 import { SegmentGrid } from "./segment-grid";
@@ -108,20 +108,26 @@ const DOOR_REACH = 4;
 
 /**
  * The facades' doors (out, +z of the piece) within `DOOR_REACH` of a 16 m cell, from the chunks
- * that box meets, on the first test in the cell (ADR-0115): a door stands in its chunk's rectangle.
+ * that box meets (ADR-0115): a door stands in its chunk's rectangle.
  */
+export const facadeDoorsOf = (street: StreetSource, cx: number, cz: number): DoorWay[] =>
+  street
+    .chunksNear({ minX: cx * 16, maxX: (cx + 1) * 16, minZ: cz * 16, maxZ: (cz + 1) * 16 }, DOOR_REACH)
+    .flatMap((id) =>
+      street
+        .propsOf(id)
+        .filter((i) => i.prop === "door" && i.x >= cx * 16 - DOOR_REACH && i.x <= (cx + 1) * 16 + DOOR_REACH && i.z >= cz * 16 - DOOR_REACH && i.z <= (cz + 1) * 16 + DOOR_REACH)
+        .map((i) => ({ x: i.x, z: i.z, ox: Math.sin(i.yaw), oz: Math.cos(i.yaw), half: doorLayout(i.variant).width / 2 })),
+    );
+
+/** The game's facades' doors of a cell, on the first test in it. */
 const doorCells = new Map<number, readonly DoorWay[]>();
 const doorsAt = (cx: number, cz: number): readonly DoorWay[] => {
   // A number, not a string: a barrier's every sample asks (cells within ±32 km).
   const k = (cx + 2048) * 4096 + (cz + 2048);
   const known = doorCells.get(k);
   if (known) return known;
-  const ids = streetChunksNear({ minX: cx * 16, maxX: (cx + 1) * 16, minZ: cz * 16, maxZ: (cz + 1) * 16 }, DOOR_REACH);
-  const doors = ids.flatMap((id) =>
-    (WORLD_STREET_PROPS[id] ?? [])
-      .filter((i) => i.prop === "door" && i.x >= cx * 16 - DOOR_REACH && i.x <= (cx + 1) * 16 + DOOR_REACH && i.z >= cz * 16 - DOOR_REACH && i.z <= (cz + 1) * 16 + DOOR_REACH)
-      .map((i) => ({ x: i.x, z: i.z, ox: Math.sin(i.yaw), oz: Math.cos(i.yaw), half: doorLayout(i.variant).width / 2 })),
-  );
+  const doors = facadeDoorsOf(GAME_STREET, cx, cz);
   doorCells.set(k, doors);
   return doors;
 };

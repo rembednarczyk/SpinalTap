@@ -275,12 +275,21 @@ export const WORLD_STREET_PROPS: Readonly<Record<string, readonly StreetPropItem
   (id) => STREET().propsOf(id),
 );
 
+/** The chunks whose rectangle meets `box` grown by `reach`, in table order (`streetPropsNear` chunk by chunk). */
+export const streetChunksNear = (box: Rect, reach = 0): readonly string[] => STREET().chunksNear(box, reach);
+
+/** The furniture by chunk a reader looks in: the game's (`GAME_STREET`), or a test's own chunks (`chunkStreetProps`). */
+export type StreetSource = Pick<ChunkStreetProps, "propsOf" | "chunksNear">;
+
+/** The game's: `WORLD_STREET_PROPS` and its chunks' lookup. */
+export const GAME_STREET: StreetSource = { propsOf: (id) => WORLD_STREET_PROPS[id] ?? [], chunksNear: streetChunksNear };
+
+/** The pieces of the chunks whose rectangle meets `box` grown by `reach`, chunk by chunk in table order. */
+export const propsNear = (street: StreetSource, box: Rect, reach: number): StreetPropItem[] => street.chunksNear(box, reach).flatMap((id) => street.propsOf(id));
+
 /**
  * The street furniture of the chunks whose rectangle meets `box` grown by `reach`, chunk by chunk in
  * table order: what a reader of one place takes instead of the whole city (ADR-0115). Filtered to
  * the place, it is what the whole city's pieces filtered to it give, in the same order.
  */
-export const streetPropsNear = (box: Rect, reach = 0): StreetPropItem[] => STREET().chunksNear(box, reach).flatMap((id) => WORLD_STREET_PROPS[id] ?? []);
-
-/** The chunks whose rectangle meets `box` grown by `reach`, in table order (`streetPropsNear` chunk by chunk). */
-export const streetChunksNear = (box: Rect, reach = 0): readonly string[] => STREET().chunksNear(box, reach);
+export const streetPropsNear = (box: Rect, reach = 0): StreetPropItem[] => propsNear(GAME_STREET, box, reach);

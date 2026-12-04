@@ -3,7 +3,9 @@ import { LUBLIN_STREET_PROPS } from "../src/content/lublin";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { WORLD_STREET_PROPS, chunkStreetProps, streetPropsNear } from "../src/content/street-props";
 import { bodyNear, furnitureNear } from "../src/content/furniture-index";
-import { facadeDoorsAt } from "../src/content/barrier-room";
+import { facadeDoorsAt, facadeDoorsOf } from "../src/content/barrier-room";
+import { benchSeatNear } from "../src/content/activity-spots";
+import { stopsAlong } from "../src/content/traffic";
 import { furnitureRadius, solidRadius } from "../src/content/lublin/furniture";
 
 /**
@@ -135,5 +137,50 @@ describe("the readers of the street furniture by 16 m cell (ADR-0115)", () => {
       const found = facadeDoorsAt(x, z).filter((d) => Math.abs(d.x - x) < 4 && Math.abs(d.z - z) < 4).map((d) => `${d.x},${d.z}`);
       expect(found).toEqual(near);
     }
+  });
+});
+
+describe("the readers' reaches across a chunk's edge (ADR-0115, laid by hand)", () => {
+  // Off the city, chunks 2 m apart, a door, a bench and two stops each just past a neighbour's edge:
+  // a reader that looked only in the chunks its place meets would miss them. Today's map has no such
+  // piece, so only this pins the readers' reaches (the door's 4 m, the stop's 10 m, the bench's snap).
+  const like = (prop: string) => Object.values(LUBLIN_STREET_PROPS).flat().find((i) => i.prop === prop)!;
+  const X = 6000;
+  const raw = {
+    b: [{ ...like("door"), x: X + 99, z: 40, yaw: 0 }, { ...like("bench"), x: X + 99, z: 70, yaw: 0 }],
+    north: [{ ...like("bus-stop"), x: X + 50, z: 118, yaw: 0 }],
+    south: [{ ...like("bus-stop"), x: X + 50, z: 102, yaw: Math.PI }],
+  };
+  const cut = chunkStreetProps(
+    [
+      { id: "a", bounds: { minX: X, maxX: X + 96, minZ: 0, maxZ: 96 } },
+      { id: "b", bounds: { minX: X + 98, maxX: X + 200, minZ: 0, maxZ: 96 } },
+      { id: "south", bounds: { minX: X, maxX: X + 96, minZ: 98, maxZ: 103 } },
+      { id: "lane", bounds: { minX: X, maxX: X + 96, minZ: 105, maxZ: 115 } },
+      { id: "north", bounds: { minX: X, maxX: X + 96, minZ: 117, maxZ: 130 } },
+    ],
+    raw,
+  );
+  const one = chunkStreetProps([{ id: "one", bounds: { minX: X, maxX: X + 200, minZ: 0, maxZ: 130 } }], { one: Object.values(raw).flat() });
+
+  it("keeps every piece laid", () => {
+    expect(["a", "b", "south", "lane", "north"].flatMap((id) => cut.propsOf(id)).length).toBe(4);
+  });
+
+  it("finds a facade's door in the next chunk within 4 m of a cell", () => {
+    const [cx, cz] = [Math.floor((X + 95.5) / 16), Math.floor(40 / 16)];
+    expect(facadeDoorsOf(one, cx, cz)).toHaveLength(1);
+    expect(facadeDoorsOf(cut, cx, cz)).toEqual(facadeDoorsOf(one, cx, cz));
+  });
+
+  it("finds a bench in the next chunk within the snap of a spot", () => {
+    expect(benchSeatNear(one, X + 90, 70)).not.toBeNull();
+    expect(benchSeatNear(cut, X + 90, 70)).toEqual(benchSeatNear(one, X + 90, 70));
+  });
+
+  it("finds a stop in the next chunk within 10 m right of a lane", () => {
+    const lane: [number, number][] = [[X + 10, 110], [X + 90, 110]];
+    expect(stopsAlong(lane, one)).toHaveLength(1);
+    expect(stopsAlong(lane, cut)).toEqual(stopsAlong(lane, one));
   });
 });

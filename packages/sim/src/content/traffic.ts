@@ -2,7 +2,7 @@ import { VEHICLE_SIZE, type VehicleModel, offsetPolylineRight, polylineTangent }
 import { type Pt, ROAD_CHAINS, type RoadChain, polylineLength } from "./lublin/roads";
 import { inBuilding } from "./lublin/places";
 import { MAP_CHUNKS, PASSAGES } from "./lublin/sites";
-import { GAME_PROPS, streetPropsNear } from "./street-props";
+import { GAME_PROPS, GAME_STREET, type StreetSource, propsNear } from "./street-props";
 import { METRO_FOOTPRINTS } from "./metro";
 import { groundY } from "./lublin/terrain";
 import { type RouteUse, type TrafficRoute, pointAt, projectOn, slice, uTurn } from "./traffic-lane";
@@ -189,11 +189,11 @@ const isCarriageway = (c: RoadChain, all: readonly RoadChain[]): boolean => {
 const STOP_REACH = 10;
 
 /** The bus and trolleybus stops of the furniture along a lane: within `STOP_REACH` to its right. */
-const stopsAlong = (pts: readonly Pt[]): number[] => {
+export const stopsAlong = (pts: readonly Pt[], street: StreetSource = GAME_STREET): number[] => {
   const out: number[] = [];
   // The chunks within 10 m of the lane's box, in the table's order: a stop nearer than that stands in one of them.
   const box = { minX: Math.min(...pts.map((p) => p[0])), maxX: Math.max(...pts.map((p) => p[0])), minZ: Math.min(...pts.map((p) => p[1])), maxZ: Math.max(...pts.map((p) => p[1])) };
-  for (const i of streetPropsNear(box, STOP_REACH)) {
+  for (const i of propsNear(street, box, STOP_REACH)) {
     if (i.prop !== "bus-stop" && i.prop !== "bus-shelter") continue;
     const q = projectOn(pts, i.x, i.z);
     if (q.d > STOP_REACH || q.side < 0) continue;
