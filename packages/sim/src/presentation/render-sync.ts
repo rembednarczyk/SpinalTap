@@ -100,11 +100,13 @@ export class RenderSync {
 
   /**
    * `takedown`: the grab under way (ADR-0075); the player and its target get its phase in `grab`.
-   * Only the picture reads it: nothing here feeds back into the simulation.
+   * Only the picture reads it: nothing here feeds back into the simulation. `rider`: the player off
+   * the street on a metro ride, already on the destination's platform (ADR-0034): the scenery's
+   * rings go there while the ride lasts, so the arrival finds them in (#1349).
    */
-  sync(world: World<Entity>, alpha: number, streamedOut?: ReadonlySet<EntityId>, domain?: DomainState, takedown?: GrabView | null): void {
+  sync(world: World<Entity>, alpha: number, streamedOut?: ReadonlySet<EntityId>, domain?: DomainState, takedown?: GrabView | null, rider?: Entity | null): void {
     const player = world.with("player").first?.position ?? null;
-    this.scenery.sync(player, domain?.flags);
+    this.scenery.sync(player ?? rider?.position ?? null, domain?.flags);
     const seen = new Set<EntityId>();
     const phase = takedown ? grabPhaseOf(takedown) : null;
     for (const e of world.with("view")) {
