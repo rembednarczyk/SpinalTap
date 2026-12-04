@@ -14,6 +14,7 @@ import { LUBLIN_CHUNKS } from "../../../packages/sim/src/content/lublin";
 import { MAP_CHUNKS } from "../../../packages/sim/src/content/lublin/sites";
 import { groundY, surfaceY } from "../../../packages/sim/src/content/lublin/terrain";
 import { WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
+import { worldSceneryId } from "../../../packages/sim/src/presentation/world-scenery";
 import { extractFeatures } from "../../osm-import/src/features.ts";
 import { type OsmData, mergeOsm, parseExtract } from "../../osm-import/src/osm.ts";
 import { REPO } from "../../osm-import/src/paths.ts";
@@ -34,7 +35,7 @@ export const readSourceOsm = (): OsmData =>
 
 /** The low patrols' lanes (ADR-0058 stage 7b) as the renderer plans them from the whole scenery, under the canyon drones' lanes. */
 export const cityPatrolLanes = (): readonly PatrolLane[] =>
-  planPatrolLanes(patrolWorldOf(WORLD_SCENERY, streetAxes(LUBLIN_CHUNKS, PATROL_STREETS), groundY, quietAt, surfaceY), planDroneLanes(droneWorldOf(WORLD_SCENERY, streetAxes(LUBLIN_CHUNKS), groundY)));
+  planPatrolLanes(patrolWorldOf(WORLD_SCENERY, streetAxes(LUBLIN_CHUNKS, PATROL_STREETS), groundY, quietAt, surfaceY, worldSceneryId), planDroneLanes(droneWorldOf(WORLD_SCENERY, streetAxes(LUBLIN_CHUNKS), groundY)));
 
 /**
  * `walk-blocked` over the whole city, or with `ids` (comma-separated) over those chunks alone: the
