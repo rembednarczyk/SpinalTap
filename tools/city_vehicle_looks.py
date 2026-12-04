@@ -28,7 +28,7 @@ from PIL import Image
 from city_ccby import flat_normals, weld
 from city_kit_gltf import png_bytes, scene_triangles, write_glb
 from city_kit_palette import GRID, SWATCHES, palette_images, swatch_uv
-from city_qem import qem_simplify
+from city_qem import qem_simplify, qem_simplify_attributes
 from city_street_e2 import is_ccby
 from city_vehicle_atlas import BODY, body_image, cell_uv, compose
 from city_vehicle_cabin import cabin
@@ -328,10 +328,11 @@ def _close_up(key, HP, HN, HUV, HM, wheels, opts, credit):
     return m, extras
 
 
-def _lite(P, roles, target, _reduce):
+def _lite(P, roles, target, _reduce, height=None):
     """The phone's version (`city_vehicles.reduce` with no bound on the error): its lamps and tyres on their own,
     then the rest on what they leave. A source car of many small parts (lamps of a few pieces each, trims) holds
-    the quadrics' error at its default over the phone's budget."""
+    the quadrics' error at its default over the phone's budget. With `height` (a look's `lite_height`), the rest
+    with its corners' height as an attribute of that weight (`_rest_by_height`)."""
     lamps = target // LITE_LAMPS // 2
     groups = [(lambda r: r == 'headlight', lamps), (lambda r: r in GLOWS, lamps), (lambda r: r in WHEELS[0], target // WHEELS[1])]
     rest = np.ones(len(P), bool)
@@ -343,8 +344,20 @@ def _lite(P, roles, target, _reduce):
             Q, R = qem_simplify(P[sel], [r for r, k in zip(roles, sel) if k], budget, 1.0)
             outP.append(Q)
             outR += R
-    Q, R = qem_simplify(P[rest], [r for r, k in zip(roles, rest) if k], target - sum(len(q) for q in outP), 1.0)
+    simplify = (lambda Q, R, t: _rest_by_height(Q, R, t, height)) if height else (lambda Q, R, t: qem_simplify(Q, R, t, 1.0))
+    Q, R = simplify(P[rest], [r for r, k in zip(roles, rest) if k], target - sum(len(q) for q in outP))
     return np.concatenate(outP + [Q]), outR + R
+
+
+def _rest_by_height(P, roles, target, weight):
+    """`P` [T, 3, 3] down to `target` by meshoptimizer's attribute-aware quadrics with each corner's height an
+    attribute of `weight` and its role a seam of no weight: a collapse that lowers a vertex costs more, so a gently
+    curved roof's crown is kept (the Datsun's phone version lost 8 cm of it, 1.284 m against 1.365, verifier of
+    PR #1352); the roles' seams as `qem_simplify`'s first pass keeps them."""
+    names = sorted(set(roles))
+    rid = np.repeat(np.array([names.index(r) for r in roles], float)[:, None, None], 3, 1)
+    Q, A = qem_simplify_attributes(P, np.concatenate([P[..., 1:2], rid], -1), target, [weight, 0.0], 1.0)
+    return Q, [names[int(round(a))] for a in A[:, 0, 1]]
 
 
 def _baked(P, N, UV, names, keep, rebuilt, body, opts, segments):
@@ -391,7 +404,8 @@ def build_look(folder, out_dir, key, body, src, opts):
     (HP, HN, HUV, HM), (WP, WN, WUV, wroles), opts = _baked(P, N, UV, names, keep, rebuilt, body, opts, WHEEL_SEGMENTS)
     hroles = [_role(m, p, n, opts) for m, p, n in zip(HM, HP, HN)]
     models, extras = [], {}
-    for k, Q, r in lods(key, np.concatenate([HP, WP]), hroles + wroles, lite=_lite):
+    lite = lambda Q, R, t, reduce_: _lite(Q, R, t, reduce_, opts.get('lite_height'))
+    for k, Q, r in lods(key, np.concatenate([HP, WP]), hroles + wroles, lite=lite):
         flat = Q.reshape(-1, 3)
         Q = fit(Q, body, min(float(np.ptp(flat[:, 1])), SIZE[body][1]))
         m = weld(k, Q, flat_normals(Q), r, swatch_uv, MAX_TRIS)

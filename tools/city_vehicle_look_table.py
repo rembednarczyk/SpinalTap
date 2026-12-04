@@ -37,6 +37,7 @@ DATSUN = ('sketchfab-datsun-240k-gt', 'free_1972_datsun_240k_gt.glb')
 #   (`city_vehicle_simplify`)
 #   split: name -> (material, lo, hi): the pieces wholly in the box under a name with its own role and budget
 #   lamps: round lamps rebuilt as discs where the source's were (`city_vehicle_lamps`)
+#   lite_height: the weight of the corners' height in the phone's simplification (its roof's crown kept)
 #   hi: the close-up's own options over the near versions' (the user's decision of 4.12: some 12 thousand triangles):
 #   its `budget`, `speck`, `min_closed` (`city_vehicle_simplify`) and `lamp_segments` (`city_vehicle_lamps`)
 
@@ -182,6 +183,9 @@ LOOKS = [
         'speck': 0.015,
         'min_closed': 8,
         'layers': True,
+        # Its phone's version simplified with the corners' height weighing in (`city_vehicle_looks._lite`): its roof's
+        # crown kept, 1.362 m against the near version's 1.365 (else 1.284, verifier of PR #1352).
+        'lite_height': 2.0,
         # The door's panel below the belt (its front edge behind the front arch, its rear on the hardtop's quarter
         # window's line) and its frameless window up to the roof's rail, under the A-pillar (convex parts).
         'door': [[(-0.43, 0.25), (0.72, 0.25), (0.72, 0.91), (-0.475, 0.91)],
