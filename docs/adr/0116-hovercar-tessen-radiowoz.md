@@ -1,6 +1,6 @@
 # ADR-0116: Hovercar Tessenu: lewitujący radiowóz z pościgiem
 
-Status: Proponowany (4.12), do przeglądu użytkownika przed budową. Wynika z decyzji użytkownika z 4.12 (`docs/decyzje.md`, wpis „Hovercar jako radiowóz Tessenu, lewitujący, z pościgiem”, PR #1369). Dotyczy ADR-0029 (heat, świadkowie, wsparcie), ADR-0058 (wyglądy aut, zbliżenia), ADR-0063 (CC-BY-SA dla modeli), ADR-0082 (pościg Tessen po W-3), ADR-0089 (AI walki), ADR-0091 (§3a Tessen jako policja, etap 8), ADR-0097 (prowadzenie aut), ADR-0113 (pure pursuit), ADR-0114 i ADR-0115 (kafle i pierścienie). Stan kodu: `origin/main` c849700b.
+Status: Przyjęty (4.12, decyzja użytkownika: „Przyjmuję całość” z wszystkimi dziewięcioma rekomendacjami z sekcji pytań). Wynika z decyzji użytkownika z 4.12 (`docs/decyzje.md`, wpis „Hovercar jako radiowóz Tessenu, lewitujący, z pościgiem”, PR #1369). Dotyczy ADR-0029 (heat, świadkowie, wsparcie), ADR-0058 (wyglądy aut, zbliżenia), ADR-0063 (CC-BY-SA dla modeli), ADR-0082 (pościg Tessen po W-3), ADR-0089 (AI walki), ADR-0091 (§3a Tessen jako policja, etap 8), ADR-0097 (prowadzenie aut), ADR-0113 (pure pursuit), ADR-0114 i ADR-0115 (kafle i pierścienie). Stan kodu: `origin/main` c849700b.
 
 ## Kontekst
 
