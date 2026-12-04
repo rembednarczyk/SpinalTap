@@ -12,6 +12,6 @@ export default defineConfig({
     isolate: false,
     // A measurement of whole scenes twice over, not a test's time.
     testTimeout: 600_000,
-    setupFiles: ["tools/city-cache/src/setup.ts"],
+    setupFiles: ["tools/osm-import/src/tiles-install.ts", "tools/city-cache/src/setup.ts"],
   },
 });

@@ -6,6 +6,8 @@
  * `git archive` (only `packages/core`, `packages/sim` and `tsconfig.base.json`, no `node_modules`:
  * the map's modules import nothing but `@seki/core`, aliased to the unpacked source).
  */
+// Lublin's map tiles in before the module runner loads the city (ADR-0114 E1a).
+import "../../osm-import/src/tiles-install.ts";
 import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";

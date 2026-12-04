@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PODZAMCZE_CHUNKS } from "../../../packages/sim/src/content/lublin/podzamcze.generated.ts";
+import { PODZAMCZE_CHUNKS } from "../src/tile-tables.ts";
 import { TAG_CORRECTIONS, corrected } from "../src/corrections.ts";
 import type { Area } from "../src/features.ts";
 import { mergeOsm, parseExtract } from "../src/osm.ts";

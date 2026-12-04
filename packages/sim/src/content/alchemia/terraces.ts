@@ -1,4 +1,4 @@
-import { KRAKOWSKIE_CHUNKS } from "../lublin/krakowskie.generated";
+import { KRAKOWSKIE_CHUNKS } from "../lublin/tables";
 import type { GroundRect, Pad, Ramp } from "../lublin/shape";
 import { HALL, T0, T1 } from "./plan";
 import { T2_PADS, T2_STAIRS } from "./plaza";

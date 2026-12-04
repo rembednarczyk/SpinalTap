@@ -12,6 +12,9 @@ const shard = process.env.VITEST_COVERAGE_SHARD === "1";
 // leave nothing behind for the next file, checked by shuffled runs; Vitest still restores mocks
 // between files. The rest, and any new package, stays isolated: ui and app (jsdom, React) and
 // narrative (its `vi.mock` of inkjs counts compilations that a shared worker's cache already holds).
+// ADR-0114 E1a: Lublin's map tiles from the disk before any file loads the city (`tile-slot.ts`).
+const TILES = "tools/osm-import/src/tiles-install.ts";
+
 const SHARED = ["core", "sim", "engine", "persistence"].map((p) => `packages/${p}/test/**/*.test.{ts,tsx}`);
 
 export default defineConfig({
@@ -22,8 +25,8 @@ export default defineConfig({
       // here: an isolated file would load the simulation for it alone (ui), and keep it to itself.
       // A shared worker also keeps what a file leaves in Babylon's EngineStore: freed after each file (G-865).
       // The generated city's cache made before the tests (`warm-city.ts`, 26.11): no test pays its cold build to the time gate.
-      { extends: true, test: { name: "shared", include: [...SHARED, "tools/*/test/**/*.test.ts"], isolate: false, setupFiles: ["tools/city-cache/src/setup.ts", "packages/engine/test/free-engines.ts"], globalSetup: ["tools/city-cache/src/warm-city.ts"] } },
-      { extends: true, test: { name: "isolated", include: ["packages/*/test/**/*.test.{ts,tsx}"], exclude: [...configDefaults.exclude, ...SHARED] } },
+      { extends: true, test: { name: "shared", include: [...SHARED, "tools/*/test/**/*.test.ts"], isolate: false, setupFiles: [TILES, "tools/city-cache/src/setup.ts", "packages/engine/test/free-engines.ts"], globalSetup: ["tools/city-cache/src/warm-city.ts"] } },
+      { extends: true, test: { name: "isolated", setupFiles: [TILES], include: ["packages/*/test/**/*.test.{ts,tsx}"], exclude: [...configDefaults.exclude, ...SHARED] } },
     ],
     environment: "node",
     // ADR-0109: `--shard` splits the files by their recorded times (LPT, `tools/test-time/data/file-times.json`,

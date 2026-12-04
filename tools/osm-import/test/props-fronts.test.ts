@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LUBLIN_PROP_TABLE } from "../../../packages/sim/src/content/lublin/props.generated.ts";
+import { LUBLIN_PROP_TABLE } from "../src/tile-tables.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import { Site } from "../src/props-site.ts";
 

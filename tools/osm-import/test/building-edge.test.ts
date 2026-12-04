@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KRAKOWSKIE_CHUNKS } from "../../../packages/sim/src/content/lublin/krakowskie.generated.ts";
+import { KRAKOWSKIE_CHUNKS } from "../src/tile-tables.ts";
 import { LUBLIN_CHUNKS } from "../../../packages/sim/src/content/lublin";
 import { MIN_EDGE_DEPTH, edgeDepth, piecesInRect } from "../src/building-edge.ts";
 import { ALL_CHUNKS } from "../src/config.ts";

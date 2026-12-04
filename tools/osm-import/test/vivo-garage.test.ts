@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PODZAMCZE_CHUNKS } from "../../../packages/sim/src/content/lublin/podzamcze.generated.ts";
+import { PODZAMCZE_CHUNKS } from "../src/tile-tables.ts";
 import { type Pt, pointInRing } from "../src/geometry.ts";
 
 /**

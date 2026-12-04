@@ -7,5 +7,5 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   root: fileURLToPath(new URL("../../..", import.meta.url)),
-  test: { include: ["tools/osm-import/bench/**/*.measure.ts"], environment: "node", testTimeout: 600_000 },
+  test: { include: ["tools/osm-import/bench/**/*.measure.ts"], setupFiles: ["tools/osm-import/src/tiles-install.ts"], environment: "node", testTimeout: 600_000 },
 });

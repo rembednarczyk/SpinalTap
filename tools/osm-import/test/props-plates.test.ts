@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KRAKOWSKIE_CHUNKS } from "../../../packages/sim/src/content/lublin/krakowskie.generated.ts";
-import { NABRZEZE_CHUNKS } from "../../../packages/sim/src/content/lublin/nabrzeze.generated.ts";
-import { PODZAMCZE_CHUNKS } from "../../../packages/sim/src/content/lublin/podzamcze.generated.ts";
-import { LUBLIN_PROP_TABLE } from "../../../packages/sim/src/content/lublin/props.generated.ts";
-import { STARE_MIASTO_CHUNKS } from "../../../packages/sim/src/content/lublin/stare-miasto.generated.ts";
+import { KRAKOWSKIE_CHUNKS, LUBLIN_PROP_TABLE, NABRZEZE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "../src/tile-tables.ts";
 import { CENTRE, WALL_PLATE, streetEnds, streetStart } from "../src/props-plates.ts";
 import { Site } from "../src/props-site.ts";
 

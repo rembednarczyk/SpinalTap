@@ -39,9 +39,12 @@ describe("the map tables' inputs (ADR-0083)", () => {
     expect(outside).toEqual([]);
   });
 
-  it("follows every import of the generators into the workspace's packages, the city's tables among them", () => {
+  it("follows every import of the generators into the workspace's packages, and reads the city's tiles", () => {
     const props = inputFiles(TABLES.props);
-    expect(props).toContain("packages/sim/src/content/lublin/stare-miasto.generated.ts");
+    // The chunks come from the tiles (ADR-0114 E1a); the furniture's own tiles are its outputs.
+    expect(props.filter((f) => f.endsWith(".chunks.json")).length).toBeGreaterThan(10);
+    expect(props.filter((f) => f.endsWith(".props.json"))).toEqual([]);
+    expect(props).toContain("packages/sim/src/content/lublin/tables.ts");
     expect(props).toContain("packages/core/src/index.ts");
     expect(props).toContain("docs/world/lublin-props.todo.json");
     expect(props).not.toContain(TABLES.props.outputs[0]);
@@ -49,6 +52,7 @@ describe("the map tables' inputs (ADR-0083)", () => {
     expect(build).toContain("tools/orto/src/cover.ts");
     expect(build).toContain("data/osm/stare-miasto.json");
     for (const out of TABLES.build.outputs) expect(build).not.toContain(out);
+    expect(build.filter((f) => f.endsWith(".props.json")).length).toBeGreaterThan(10);
   });
 });
 

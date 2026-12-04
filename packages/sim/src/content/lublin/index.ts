@@ -1,11 +1,8 @@
 import type { GroundPoint, StreetPropItem, TerrainOpenSides, ViewDescriptor } from "@seki/core";
-import { KRAKOWSKIE_CHUNKS } from "./krakowskie.generated";
-import { NABRZEZE_CHUNKS } from "./nabrzeze.generated";
-import { PODZAMCZE_CHUNKS } from "./podzamcze.generated";
+import { KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "./tables";
 import { LUBLIN_CONSTRUCTION_SITES, withSitePieces } from "./construction";
 import { decodePropTable, propsViewOf } from "./props";
-import { LUBLIN_PROP_TABLE } from "./props.generated";
-import { STARE_MIASTO_CHUNKS } from "./stare-miasto.generated";
+import { LUBLIN_PROP_TABLE } from "./prop-table";
 import type { FlatPoints, LublinBuildingData, LublinChunkData, LublinGroundData, LublinMarkingData } from "./types";
 import { type NearLandmark, nearLandmarks, verticalOf } from "./vertical";
 

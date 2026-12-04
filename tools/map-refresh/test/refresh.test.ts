@@ -16,14 +16,14 @@ import type { Step } from "../src/steps.ts";
 const BUILD = `const fs = require("node:fs");
 const d = JSON.parse(fs.readFileSync("data/osm/a.json", "utf8"));
 const chunks = d.chunks.map((c) => ({ id: c.id, district: "targ", bounds: {}, terrain: {}, buildings: c.buildings.map((id) => ({ id })), ground: c.ground }));
-fs.mkdirSync("packages/sim/src/content/lublin", { recursive: true });
-if (!process.argv.includes("--no-write")) fs.writeFileSync("packages/sim/src/content/lublin/a.generated.ts", "export const A_CHUNKS = " + JSON.stringify(chunks) + ";\\n");
+fs.mkdirSync("packages/app/public/map", { recursive: true });
+if (!process.argv.includes("--no-write")) fs.writeFileSync("packages/app/public/map/a.chunks.json", JSON.stringify({ format: 1, chunks }) + "\\n");
 `;
 const PROPS = `const fs = require("node:fs");
 const d = JSON.parse(fs.readFileSync("data/osm/a.json", "utf8"));
 const t = {};
 for (const c of d.chunks) t[c.id] = { bench: c.benches.flatMap((x) => [x, 0, 0, 0, 1]) };
-fs.writeFileSync("packages/sim/src/content/lublin/props.generated.ts", "export const LUBLIN_PROP_TABLE = " + JSON.stringify(t) + ";\\n");
+fs.writeFileSync("packages/app/public/map/a.props.json", JSON.stringify({ format: 1, props: t }) + "\\n");
 `;
 
 const STEPS: readonly Step[] = [
@@ -73,7 +73,7 @@ describe("pnpm map:refresh on a small set, offline", () => {
     const first = tree(root);
     const second = await run(root);
     expect(tree(root)).toEqual(first);
-    expect(Object.keys(first)).toEqual(expect.arrayContaining(["reports/map-refresh.md", "reports/map-refresh.json", "packages/sim/src/content/lublin/a.generated.ts"]));
+    expect(Object.keys(first)).toEqual(expect.arrayContaining(["reports/map-refresh.md", "reports/map-refresh.json", "packages/app/public/map/a.chunks.json"]));
     // A copy of the repo elsewhere gives the same report: no path, date or machine in it.
     const copy = mkdtempSync(join(tmpdir(), "map-refresh-copy-"));
     roots.push(copy);
@@ -97,7 +97,7 @@ describe("pnpm map:refresh on a small set, offline", () => {
     data.chunks[1]!.ground[0]!.outline = [0, 0, 4, 0, 4, 6, 0, 6];
     writeFileSync(join(root, "data/osm/a.json"), JSON.stringify(data));
     const { report: r } = await run(root);
-    expect(r.files.map((f) => f.path)).toEqual(["packages/sim/src/content/lublin/a.generated.ts"]);
+    expect(r.files.map((f) => f.path)).toEqual(["packages/app/public/map/a.chunks.json"]);
     expect(r.objects).toEqual({ buildings: { before: 3, after: 4 } });
     expect(r.surfaces).toEqual({ road: { before: 20, after: 24 } });
     expect(r.surfaceByChunk).toEqual({ "a-0-1": 4 });

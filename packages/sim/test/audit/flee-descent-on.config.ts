@@ -25,6 +25,6 @@ export default defineConfig({
     environment: "node",
     isolate: false,
     testTimeout: 20_000,
-    setupFiles: ["tools/city-cache/src/setup.ts", "packages/sim/test/audit/flee-descent-on.ts"],
+    setupFiles: ["tools/osm-import/src/tiles-install.ts", "tools/city-cache/src/setup.ts", "packages/sim/test/audit/flee-descent-on.ts"],
   },
 });

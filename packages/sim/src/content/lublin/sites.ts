@@ -1,8 +1,5 @@
 import type { Vec3 } from "@seki/core";
-import { KRAKOWSKIE_CHUNKS } from "./krakowskie.generated";
-import { NABRZEZE_CHUNKS } from "./nabrzeze.generated";
-import { PODZAMCZE_CHUNKS } from "./podzamcze.generated";
-import { STARE_MIASTO_CHUNKS } from "./stare-miasto.generated";
+import { KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "./tables";
 import { GATE_PASSAGES, type PassageSite } from "./gate-passages";
 import { abutmentRamps, flightTopRamps } from "./abutments";
 import { LUBLIN_CONSTRUCTION_SITES, digPads } from "./construction";

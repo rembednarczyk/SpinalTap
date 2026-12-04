@@ -5,14 +5,13 @@
  */
 
 /** The files a refresh may change, by directory (recursive), repo paths. Caches are left out. */
-export const WATCHED_DIRS = ["data/osm", "data/terrain", "data/gugik", "data/orto", "packages/sim/src/content/lublin"] as const;
+export const WATCHED_DIRS = ["data/osm", "data/terrain", "data/gugik", "data/orto", "packages/sim/src/content/lublin", "packages/app/public/map"] as const;
 
 /** Directories under the watched ones never compared (not committed). */
 export const IGNORED_DIRS = ["data/osm/cache"] as const;
 
-/** The city's tables (`pnpm osm:build`, `pnpm osm:props`): the objects are counted in these. */
-export const TABLE_DIR = "packages/sim/src/content/lublin";
-export const PROPS_TABLE = "props.generated.ts";
+/** The city's tables (`pnpm osm:build`, `pnpm osm:props`): the map tiles (ADR-0114 E1a), whose objects are counted. */
+export const TABLE_DIR = "packages/app/public/map";
 
 /** The glitch scan's base and the report of its last run. */
 export const SCAN_BASE = "tools/glitch-scan/test/baseline";

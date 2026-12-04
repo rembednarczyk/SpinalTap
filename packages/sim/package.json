@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./lublin": "./src/content/lublin/index.ts"
+    "./lublin": "./src/content/lublin/index.ts",
+    "./map-tiles": "./src/content/lublin/tiles.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."

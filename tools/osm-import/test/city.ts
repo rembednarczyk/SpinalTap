@@ -15,6 +15,8 @@
  * always cold. The tools are not measured for coverage, and the code of core and sim they run is
  * covered by its own tests.
  */
+// Lublin's map tiles in before a module of the city loads (ADR-0114 E1a; `city-make.ts` runs this in a process of its own).
+import "../src/tiles-install.ts";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
@@ -22,10 +24,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deserialize } from "node:v8";
 import { threadId } from "node:worker_threads";
-import { KRAKOWSKIE_CHUNKS } from "../../../packages/sim/src/content/lublin/krakowskie.generated.ts";
-import { NABRZEZE_CHUNKS } from "../../../packages/sim/src/content/lublin/nabrzeze.generated.ts";
-import { PODZAMCZE_CHUNKS } from "../../../packages/sim/src/content/lublin/podzamcze.generated.ts";
-import { STARE_MIASTO_CHUNKS } from "../../../packages/sim/src/content/lublin/stare-miasto.generated.ts";
+import { KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "../src/tile-tables.ts";
 import { ALL_CHUNKS } from "../src/config.ts";
 import { type Generated, generate } from "../src/generate.ts";
 import { loadInputs } from "../src/load.ts";
@@ -41,7 +40,8 @@ import { loadPropsPlan } from "../src/props-osm.ts";
  * a new key, and the next shared test run rebuilt the city first (112 s under load), though the
  * generator imports 156 of them (all of core, 26 of sim, none of engine).
  */
-const INPUTS = ["data/osm", "data/terrain", "data/orto", "data/gugik", "tools/orto/src", "tools/gugik/src", "docs/world/lublin-props.todo.json", "tools/osm-import/src"];
+// The map tiles (ADR-0114 E1a): the committed chunks `props` lays its furniture on.
+const INPUTS = ["data/osm", "data/terrain", "data/orto", "data/gugik", "tools/orto/src", "tools/gugik/src", "docs/world/lublin-props.todo.json", "tools/osm-import/src", "packages/app/public/map"];
 
 /** The process that makes the cache (`city-make.ts`), whose imports the key follows. */
 const GENERATOR = "tools/osm-import/test/city-make.ts";

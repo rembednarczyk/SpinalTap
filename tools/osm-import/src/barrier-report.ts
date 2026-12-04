@@ -3,6 +3,8 @@
  * kind and length, as the chunks have them and as the game lays them (after its own cuts), and
  * what each cut took. Offline; reads the simulation's content through Vite's module runner.
  */
+// Lublin's map tiles in before the module runner loads the city (ADR-0114 E1a).
+import "./tiles-install.ts";
 import { join } from "node:path";
 import { runnerImport } from "vite";
 import { barrierLayout } from "../../../packages/core/src/world/barriers.ts";

@@ -2,17 +2,24 @@
  * `pnpm osm:props`: street furniture of Lublin 2077 (ADR-0047) from
  * `docs/world/lublin-props.todo.json`, the OSM furniture it lacks (`data/osm/points/furniture.json`)
  * and the generated chunks into
- * `packages/sim/src/content/lublin/props.generated.ts` (`props-build.ts`), then the control numbers;
+ * the map tiles' `props` layer (`packages/app/public/map/<tile>.props.json`, ADR-0114 E1a; `props-build.ts`), then the control numbers;
  * `--check` compares the table with what it would write (`pnpm tables:check`, exit 1 when they differ).
  */
-import { PROPS_OUT, buildProps } from "./props-build.ts";
+import { buildProps } from "./props-build.ts";
 import { SITES_OUT } from "./construction-table.ts";
 import { MAPPED, SKIPPED, SKIPPED_ART } from "./props-kinds.ts";
 import { endCheck, writeTable } from "./table-write.ts";
 import { ENTRANCE_SKIP } from "./props-gen.ts";
+import { INDEX_FILE, emitPropsLayer, indexText, layerFile, readIndex, writeTileFile } from "./tile-files.ts";
 
-const { text, sitesText, sites, byChunk, stats, crowns, decals, doors, figures, entrances, doorWalls } = await buildProps();
-writeTable(PROPS_OUT, text);
+const { text, table, sitesText, sites, byChunk, stats, crowns, decals, doors, figures, entrances, doorWalls } = await buildProps();
+// Each tile's furniture, its chunks in the index's order (ADR-0114 E1a); then the index with the layers' digests.
+const index = readIndex();
+const placed = new Set(index.tiles.flatMap((t) => t.chunks.map((c) => c.id)));
+const stray = Object.keys(table).filter((id) => !placed.has(id));
+if (stray.length > 0) throw new Error(`osm:props: furniture of chunks no tile holds: ${stray.join(", ")}; run pnpm osm:build first`);
+for (const t of index.tiles) writeTileFile(layerFile(t.id, "props"), emitPropsLayer(t.id, Object.fromEntries(t.chunks.filter((c) => table[c.id]).map((c) => [c.id, table[c.id]!]))));
+writeTileFile(INDEX_FILE, indexText(index.tiles.map(({ id, chunks }) => ({ id, chunks }))));
 writeTable(SITES_OUT, sitesText);
 endCheck("pnpm osm:props");
 console.log(
@@ -20,7 +27,7 @@ console.log(
   sites.map((s) => `${s.id} ${s.set} ${s.area} m², ${s.pieces.length} pieces, ${s.gate ? (s.gate.wicket ? "wicket" : "gate") : "no gate"}, dig ${s.dig ? `${s.dig.area} m²` : "none"}, ${s.unfenced} m unfenced, crane ${s.crane ? `${s.crane.height} m, jib ${s.crane.jib} m` : "none"}, scaffold ${s.scaffold ? `${s.scaffold.length} x ${s.scaffold.height.toFixed(1)} m` : "none"}`).join("; "),
 );
 const total = Object.values(stats.perKind).reduce((a, b) => a + b, 0);
-console.log(`props.generated.ts: ${(Buffer.byteLength(text) / 1024).toFixed(0)} KiB, ${total} pieces in ${byChunk.size} chunks`);
+console.log(`props (as a table) ${(Buffer.byteLength(text) / 1024).toFixed(0)} KiB, ${total} pieces in ${byChunk.size} chunks`);
 console.log("per kind:", Object.entries(stats.perKind).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", "));
 console.log("per district:", Object.entries(stats.perDistrict).map(([k, n]) => `${k} ${n}`).join(", "));
 console.log(`dropped: ${stats.outside} outside the chunks, ${stats.inBuilding} inside building outlines, ${stats.onRoad} on a road with no pavement near, ${stats.merged} too close to the same kind, ${stats.crowded} with no room beside a solid placed before`);

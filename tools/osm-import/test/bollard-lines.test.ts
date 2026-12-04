@@ -4,8 +4,7 @@ import { bollardChains, chainSegments } from "../../../packages/sim/src/content/
 import { loadBollardLines } from "../src/furniture.ts";
 import { LINE_GROUP, linePosts, withBollardLines } from "../src/props-bollard-lines.ts";
 import type { PropsPlan } from "../src/props-gen.ts";
-import { KRAKOWSKIE_CHUNKS } from "../../../packages/sim/src/content/lublin/krakowskie.generated.ts";
-import { STARE_MIASTO_CHUNKS } from "../../../packages/sim/src/content/lublin/stare-miasto.generated.ts";
+import { KRAKOWSKIE_CHUNKS, STARE_MIASTO_CHUNKS } from "../src/tile-tables.ts";
 import { Site } from "../src/props-site.ts";
 import { cityProps } from "./city.ts";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STARE_MIASTO_CHUNKS } from "../../../packages/sim/src/content/lublin/stare-miasto.generated.ts";
+import { STARE_MIASTO_CHUNKS } from "../src/tile-tables.ts";
 import { groundY } from "../../../packages/sim/src/content/lublin/terrain";
 import { SURFACE_TOPS, withSurfaceTop } from "../src/corrections-surface.ts";
 import { pointInRing } from "../src/geometry.ts";

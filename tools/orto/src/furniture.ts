@@ -3,7 +3,7 @@
  * where the map has one (OSM) and how many the generator placed by its rules, and the pavements
  * running more than `EMPTY_RUN` metres without any piece.
  *
- * The table (`props.generated.ts`) does not keep where a piece came from. A piece counts as from
+ * The table (the map tiles' `props` layer) does not keep where a piece came from. A piece counts as from
  * OSM when it stands within `OSM_MATCH` of a point of a plan group whose positions are the map's
  * (`inOsm` with `points` or `position` in the plan `pnpm osm:props` places, `loadPropsPlan`:
  * `docs/world/lublin-props.todo.json` with the extract's `osm.furniture.*` groups); the rest (pieces
