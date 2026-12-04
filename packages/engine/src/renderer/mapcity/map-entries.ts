@@ -62,6 +62,8 @@ export class MapEntries {
   private readonly roadIndex = new BinIndex();
   /** Every surface but water, for the lift of the feet standing on one (ADR-0045). */
   private readonly surfaceIndex = new BinIndex();
+  /** Every ground entry, markings and water too: the cells a change touches (`MapCells.touch`). */
+  private readonly groundIndex = new BinIndex();
   readonly decks = new Decks();
 
   addBuilding(id: EntityId, e: BuildingEntry): void {
@@ -71,6 +73,7 @@ export class MapEntries {
 
   addGround(id: EntityId, g: GroundEntry): void {
     this.grounds.set(id, g);
+    this.groundIndex.add(id, g.bounds);
     if (g.marking) return;
     if (g.deck) this.decks.add(id, g.ring, g.deck);
     // A zebra is a piece of the carriageway of its own (the ground a partition, ADR-0078 step 3): a sidewalk's edge on it gets a kerb too.
@@ -86,6 +89,7 @@ export class MapEntries {
     this.buildingIndex.remove(id);
     this.roadIndex.remove(id);
     this.surfaceIndex.remove(id);
+    this.groundIndex.remove(id);
   }
 
   /** Whether a map building's roof is above (x, y, z): a gate's passage, the footbridge, a room under the floors. */
@@ -133,6 +137,11 @@ export class MapEntries {
       },
       { surfaceAt: (x: number, z: number) => (this.decks.near(x, z) ? this.decks.surfaceAt(x, z, terrain(x, z)) : null) ?? terrain, breaks: terrain.breaks },
     );
+  }
+
+  /** Every ground entry whose box meets `box`, markings and water too, in the order they came. */
+  groundsWithin(box: Box2): Set<EntityId> {
+    return this.groundIndex.within(box);
   }
 
   /** The surfaces (not water, fountains or markings) whose boxes meet `box`. */

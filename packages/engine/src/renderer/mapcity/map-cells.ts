@@ -81,16 +81,12 @@ export class MapCells {
       const c = this.all.get(k);
       if (c) c.dirty = true;
     }
-    // Large surfaces and buildings belong to the cell of their centre, which may lie further out.
-    for (const c of this.all.values()) {
-      if (c.dirty) continue;
-      for (const id of c.grounds) {
-        const g = this.entries.grounds.get(id);
-        if (g && g.bounds.minX <= b.maxX && g.bounds.maxX >= b.minX && g.bounds.minZ <= b.maxZ && g.bounds.maxZ >= b.minZ) {
-          c.dirty = true;
-          break;
-        }
-      }
+    // Large surfaces belong to the cell of their centre, which may lie further out: those whose boxes
+    // meet the box, from the ground index (a spatial hash), not a pass over every cell's grounds.
+    for (const id of this.entries.groundsWithin(b)) {
+      const g = this.entries.grounds.get(id);
+      const c = g ? this.all.get(g.cell) : undefined;
+      if (c) c.dirty = true;
     }
   }
 
