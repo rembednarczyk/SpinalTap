@@ -6,6 +6,7 @@ import { inBuilding, nearestWall } from "./lublin/places";
 import { type Pt, ROAD_CHAINS, type RoadChain, polylineLength, surfacesAt } from "./lublin/roads";
 import { MAP_CHUNKS } from "./lublin/sites";
 import { footprint, pairSegmentDistance, segmentsGap } from "./parked-geometry";
+import { ParkedClash } from "./parked-clash";
 import { type KerbStrip, clearOfFurniture, clearOfKeptWays } from "./parked-room";
 import { breaklineDistance } from "./lublin/breaklines";
 import { groundY, restingY, surfaceY } from "./lublin/terrain";
@@ -268,6 +269,7 @@ const modelAt = (x: number, z: number): VehicleModel => PARKED_MODELS[hash(x, z,
  */
 const kerbCars = (): ParkedCar[] => {
   const out: ParkedCar[] = [];
+  const laid = new ParkedClash();
   for (const c of ROAD_CHAINS) {
     if (c.use !== "cars" || (c.kind !== "residential" && c.kind !== "tertiary" && c.kind !== "unclassified")) continue;
     const len = polylineLength(c.points);
@@ -292,9 +294,11 @@ const kerbCars = (): ParkedCar[] => {
         // inside the kerb must not end up past it (ADR-0078, the carriageway's edge as the buffer lays it).
         const spot = KERB_SLIDE.flatMap((a) => KERB_NUDGE.map((d) => at(a, d))).find((q) => {
           const k0 = car(q);
-          return !inKerbPark(q.x, q.z) && fits(k0.x, k0.z, k0.yaw, model, c) && !out.some((k) => Math.hypot(k.x - q.x, k.z - q.z) < 8 && overlap(k, k0));
+          return !inKerbPark(q.x, q.z) && fits(k0.x, k0.z, k0.yaw, model, c) && !laid.clashes(q, k0);
         });
-        if (spot !== undefined) out.push(car(spot));
+        if (spot === undefined) continue;
+        out.push(car(spot));
+        laid.add(out.at(-1)!);
       }
     }
   }
@@ -318,7 +322,7 @@ const endsOffLanes = (x: number, z: number, yaw: number, model: VehicleModel): b
   const { width, length } = VEHICLE_SIZE[model];
   return [-0.5, 0.5].every((t) => {
     const [px, pz] = [x + Math.sin(yaw) * length * t, z + Math.cos(yaw) * length * t];
-    return TRAFFIC_ROUTES.every((r) => r.use === "deliveries" || projectOn(r.points, px, pz).d >= LANE_CLEAR + width / 2);
+    return !byLane(px, pz, LANE_CLEAR + width / 2);
   });
 };
 
@@ -328,7 +332,7 @@ const endsOffLanes = (x: number, z: number, yaw: number, model: VehicleModel): b
  * body in the car park. A model longer than the strip is deep gives way to a shorter one, and so
  * does one that fits nowhere in its bay (by a footway past the kerb, G-189).
  */
-const stripCars = (park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout, taken: readonly ParkedCar[]): ParkedCar[] => {
+const stripCars = (park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout, laid: ParkedClash): ParkedCar[] => {
   const out: ParkedCar[] = [];
   const turned = !c.oneway && side < 0;
   const len = polylineLength(c.points);
@@ -359,11 +363,14 @@ const stripCars = (park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout
             footprint(k.x, k.z, yaw, model, 0).every(([x, z]) => pointInPairRingEvenOdd(x, z, park.ring)) &&
             fits(k.x, k.z, yaw, model, undefined, { ring: park.ring, axis: c.points, side }) &&
             (layout === "parallel" || endsOffLanes(k.x, k.z, yaw, model)) &&
-            ![...taken, ...out].some((o) => Math.hypot(o.x - k.x, o.z - k.z) < 8 && overlap(o, k)),
+            !laid.clashes(k, k),
         );
     };
     const spot = tried.reduce<ParkedCar | undefined>((got, m) => got ?? spotOf(m), undefined);
-    if (spot) out.push(spot);
+    if (!spot) continue;
+    out.push(spot);
+    // A layout that laid a car is the one kept (`bayCars`), so its cars count for the next ones at once.
+    laid.add(spot);
   }
   return out;
 };
@@ -377,13 +384,14 @@ const stripCars = (park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout
  */
 const bayCars = (): ParkedCar[] => {
   const out: ParkedCar[] = [];
+  const laid = new ParkedClash();
   for (const park of KERB_PARKS) {
     for (const c of CAR_STREETS) {
       if (!park.ring.some(([x, z]) => projectOn(c.points, x, z).d < BAY_REACH)) continue;
       for (const side of [1, -1] as const) {
         const depth = stripDepth(park.ring, c.points, side, BAY_REACH);
         if (depth === 0) continue;
-        out.push(...bayLayouts(park.orientation, depth).reduce<ParkedCar[]>((got, l) => (got.length > 0 ? got : stripCars(park, c, side, l, out)), []));
+        out.push(...bayLayouts(park.orientation, depth).reduce<ParkedCar[]>((got, l) => (got.length > 0 ? got : stripCars(park, c, side, l, laid)), []));
       }
     }
   }
@@ -474,35 +482,21 @@ const aisleCars = (): ParkedCar[] =>
     return [{ chunk: chunkOf(at.x, at.z), x: at.x, y: 0, z: at.z, yaw: b.yaw, model, tint: hash(b.x, b.z, 7) }];
   });
 
-/** Do two footprints overlap (separating axes of two rectangles)? */
-const overlap = (a: ParkedCar, b: ParkedCar): boolean => {
-  const pa = footprint(a.x, a.z, a.yaw, a.model, 0.15);
-  const pb = footprint(b.x, b.z, b.yaw, b.model, 0.15);
-  for (const poly of [pa, pb]) {
-    for (let i = 0; i < 2; i++) {
-      const ex = poly[i + 1]![0] - poly[i]![0];
-      const ez = poly[i + 1]![1] - poly[i]![1];
-      const ax = -ez;
-      const az = ex;
-      const span = (pts: Pt[]) => pts.map((p) => p[0] * ax + p[1] * az);
-      const sa = span(pa);
-      const sb = span(pb);
-      if (Math.max(...sa) < Math.min(...sb) || Math.max(...sb) < Math.min(...sa)) return false;
-    }
-  }
-  return true;
-};
-
 /**
  * Every parked car of the city, on the paving drawn under its body (G-130), in a stable order;
  * the square's bays first, then the surface car parks' along their aisles, the kerbs' and the mapped kerb car parks', no two overlapping.
  * Parked on first use (ADR-0114 E1b); the content's own hot loops read the plain array.
  */
-export const parkedCars: () => readonly ParkedCar[] = lazy(() =>
-  [...squareCars(), ...aisleCars(), ...kerbCars(), ...bayCars()]
-    .reduce<ParkedCar[]>((kept, c) => (kept.some((k) => Math.hypot(k.x - c.x, k.z - c.z) < 8 && overlap(k, c)) ? kept : [...kept, c]), [])
-    .map((c) => ({ ...c, y: Math.round(restingY(underBody(c.x, c.z, c.yaw, c.model)) * 100) / 100 })),
-);
+export const parkedCars: () => readonly ParkedCar[] = lazy(() => {
+  const kept: ParkedCar[] = [];
+  const laid = new ParkedClash();
+  for (const c of [...squareCars(), ...aisleCars(), ...kerbCars(), ...bayCars()]) {
+    if (laid.clashes(c, c)) continue;
+    kept.push(c);
+    laid.add(c);
+  }
+  return kept.map((c) => ({ ...c, y: Math.round(restingY(underBody(c.x, c.z, c.yaw, c.model)) * 100) / 100 }));
+});
 /** `parkedCars()` as an array, for the readers outside the content. */
 export const PARKED_CARS: readonly ParkedCar[] = lazyArray(parkedCars);
 

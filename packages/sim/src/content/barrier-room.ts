@@ -47,7 +47,7 @@ const DOOR_SIDE = 0.6;
  * their lines. One running along it stays on its edge (G-607): the import moved it there.
  */
 const FLIGHT_ROOM = 1.9;
-/** A barrier keeps this far from a solid piece of furniture and a parked car (m). */
+/** A barrier keeps this far from a solid piece of furniture (m); from a parked car `CAR_PARK_ROOM`. */
 const FURNITURE_ROOM = 0.25;
 /** A barrier keeps this far from a parked car's body (m). */
 export const CAR_PARK_ROOM = 0.35;
@@ -198,8 +198,20 @@ export const inFootprint = (x: number, z: number, room: number): boolean => {
 
 /** A resident's place keeps a body and the room before its face clear (G-612): the seats, the wall spots, the activities. */
 const SPOT_ROOM = 0.8;
-const spots = lazy((): readonly GroundPoint[] => [...CROWD_SPOTS.map((s) => s.at), ...ACTIVITY_SPOTS.map((s) => s.at)]);
-const bySpot = (x: number, z: number, half: number): boolean => spots().some((s) => Math.abs(s.x - x) < 2 && Math.abs(s.z - z) < 2 && Math.hypot(s.x - x, s.z - z) < SPOT_ROOM + half);
+export const residentSpots = lazy((): readonly GroundPoint[] => [...CROWD_SPOTS.map((s) => s.at), ...ACTIVITY_SPOTS.map((s) => s.at)]);
+/** How far off a place `bySpot` looks at it (m), along either axis. */
+const SPOT_REACH = 2;
+/** Is (x, z) by a resident's place (within `SPOT_ROOM` and `half` of it)? */
+export const byResidentSpot = (s: GroundPoint, x: number, z: number, half: number): boolean =>
+  Math.abs(s.x - x) < SPOT_REACH && Math.abs(s.z - z) < SPOT_REACH && Math.hypot(s.x - x, s.z - z) < SPOT_ROOM + half;
+/** The places by their points in 16 m cells (`SpatialHash`), on the first barrier tested: a test visits the few within `SPOT_REACH`. */
+const spotGrid = lazy(() => {
+  const grid = new SpatialHash<GroundPoint>(16);
+  for (const s of residentSpots()) grid.insertPoint(s, s.x, s.z);
+  return grid;
+});
+export const bySpot = (x: number, z: number, half: number): boolean =>
+  spotGrid().some(x - SPOT_REACH, z - SPOT_REACH, x + SPOT_REACH, z + SPOT_REACH, (s) => byResidentSpot(s, x, z, half));
 
 /**
  * Does the game need a barrier `half` metres thick either side of its line (x, z), running along
