@@ -63,7 +63,7 @@ describe("street furniture generator (ADR-0047)", () => {
     for (const c of CHUNKS) {
       for (const i of a.byChunk.get(c.id) ?? []) {
         total++;
-        // The chunk its stored point lies in, half-open as `Site.chunkAt`, to the bit: the game finds a piece's chunk by it.
+        // The chunk its stored point lies in, to the bit, by the import's half-open `Site.chunkAt` (the convention of the import, not of the game).
         expect(site.chunkAt(i)?.id, `${i.prop} at ${i.x}, ${i.z} in ${c.id}`).toBe(c.id);
         // A lamp of the plan over a bridge's span stands on its deck, its basket with it (G-503).
         const deck = i.prop.startsWith("lamp-") || i.prop === "hanging-basket" ? site.deckHeightAt(i) : null;
