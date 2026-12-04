@@ -42,6 +42,8 @@ const STREET = ["city/street-props.glb"] as const;
 const MARKET = ["city/market-props.glb"] as const;
 const DOORS = ["city/door-props.glb"] as const;
 const VEHICLES = ["city/vehicle-props.glb"] as const;
+/** The looks with files of their own (4.12): near, phone and far, and the close-up loaded when needed. */
+const PORSCHE = ["city/vehicles/veh-porsche.glb", "city/vehicles/veh-porsche-hi.glb"] as const;
 const DRONES = ["city/drone-props.glb"] as const;
 const CROWD = ["city/crowd-props.glb"] as const;
 const ROOMS = ["city/room-props.glb"] as const;
@@ -101,6 +103,8 @@ export const CREDITS: readonly Credit[] = [
   { id: "sketchfab-dirty-car", section: "street", title: "Dirty car", author: "3D Error 404", authorUrl: "https://sketchfab.com/3DError404", url: "https://sketchfab.com/3d-models/dirty-car-da77a8c75ddd4d7a8391912ba35735b8", license: "CC-BY-4.0", files: [...VEHICLES, "city/room-detail-krakowskie-props.glb"], changed: true },
   // CC-BY 4.0 (ADR-0063, the user's pack of 4.12): Lublin's trolleybus in MPK Lublin's livery, vehicle-props.glb.
   { id: "sketchfab-city-bus-5236", section: "street", title: "City Bus - rigged | РоАЗ-5236", author: "Yo.Ri", authorUrl: "https://sketchfab.com/grox777", url: "https://sketchfab.com/3d-models/city-bus-rigged-5236-36646fcf41da498ca24a02f4b6fb1d95", license: "CC-BY-4.0", files: VEHICLES, changed: true },
+  // CC-BY 4.0 (the user's Drive pack of 4.12, "option 3"): the Porsche 911 930 Turbo on the sedans and hatchbacks, a file of its own with its close-up.
+  { id: "sketchfab-porsche-911-930-turbo", section: "street", title: "FREE 1975 Porsche 911 (930) Turbo", author: "Lionsharp Studios", authorUrl: "https://sketchfab.com/lionsharp", url: "https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e", license: "CC-BY-4.0", files: PORSCHE, changed: true },
   // CC0 (ADR-0058 stage 4): SUV, pickup and garbage truck, also in vehicle-props.glb (with the far and phone versions of the city kit cars, Car Kit 3.1).
   { id: "kenney-car-kit-2", section: "street", title: "Car Kit 2.0", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://opengameart.org/content/car-kit", license: "CC0-1.0", files: VEHICLES, changed: true },
   // CC-BY 4.0 (ADR-0058 stage 7, E4 of the second pack): the drones over the street canyons, drone-props.glb.

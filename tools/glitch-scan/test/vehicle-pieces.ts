@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { VEHICLE_MODELS, VEHICLE_SIZE, type VehicleModel } from "../../../packages/core/src";
 import { parseCityKit } from "../../../packages/engine/src/renderer/city-kit-data";
-import { kitUvs, parseCityProps } from "../../../packages/engine/src/renderer/city-props";
+import { kitUvs, mergeCityProps, parseCityProps } from "../../../packages/engine/src/renderer/city-props";
 import { type VehicleTemplate, paintOf, vehicleTemplates } from "../../../packages/engine/src/renderer/vehicle-models";
 import { VEHICLE_VARIANTS, type VehicleVariant, pickVariant } from "../../../packages/engine/src/renderer/vehicle-variants";
 import type { ParkedCar } from "../../../packages/sim/src/content/parked-cars";
@@ -68,7 +68,8 @@ const file = (name: string): ArrayBuffer => {
 export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () => Finding[]> => {
   let memo: Map<string, Partial<Record<string, string>>> | null = null;
   const kit = parseCityKit(file("city-kit.glb"));
-  const props = parseCityProps(file("vehicle-props.glb"));
+  // The looks with files of their own (4.12) come with the props, as in the game.
+  const props = mergeCityProps(parseCityProps(file("vehicle-props.glb")), parseCityProps(file("vehicles/veh-porsche.glb")));
   const look = { data: props, uvs: kitUvs(props, kit) };
   const has = (k: string) => kit.models.has(k) || props.models.has(k);
   const keyOf = (model: VehicleModel, v: VehicleVariant | null) => `${model}:${v?.key ?? "procedural"}`;

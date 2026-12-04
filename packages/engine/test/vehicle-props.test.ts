@@ -25,7 +25,11 @@ const file = (name: string): ArrayBuffer => {
 const kit = parseCityKit(file("city-kit.glb"));
 const vehicleBytes = file("vehicle-props.glb");
 const vehicles = parseCityProps(vehicleBytes);
-const props = mergeCityProps(parseCityProps(file("city-props.glb")), vehicles);
+/** The looks with files of their own (4.12, `city/vehicles/<look>.glb`), loaded with the props. */
+const looks = parseCityProps(file("vehicles/veh-porsche.glb"));
+const props = mergeCityProps(mergeCityProps(parseCityProps(file("city-props.glb")), vehicles), looks);
+/** A look's models in its file: the props file's, or the look's own. */
+const fileOf = (key: string) => (looks.models.has(key) ? looks : vehicles);
 const look = { data: props, uvs: kitUvs(props, kit) };
 const has = (k: string): boolean => kit.models.has(k) || props.models.has(k);
 
@@ -47,11 +51,11 @@ describe("vehicle-props.glb (ADR-0058 stage 4)", () => {
       for (const v of VEHICLE_VARIANTS[model]) {
         expect(has(v.key), v.key).toBe(true);
         // The body the file fits it to (the sports car a hatchback's): the renderer fits it to the vehicle's own.
-        const own = v.key.startsWith("veh-") ? (vehicles.models.get(v.key)!.styles[0]!.slice(4) as typeof model) : model;
+        const own = v.key.startsWith("veh-") ? (fileOf(v.key).models.get(v.key)!.styles[0]!.slice(4) as typeof model) : model;
         const size = VEHICLE_SIZE[own];
         const hi = vehicles.models.has(`${v.key}-hi`) ? [`${v.key}-hi`] : [];
         for (const k of [`${v.key}-lite`, `${v.key}-far`, ...(v.key.startsWith("veh-") ? [v.key] : []), ...hi]) {
-          const m = vehicles.models.get(k)!;
+          const m = fileOf(v.key).models.get(k)!;
           expect(m, k).toBeDefined();
           // Across and along exactly the body's; never above it.
           expect(m.size.x, k).toBeCloseTo(size.width, 2);
@@ -85,9 +89,10 @@ describe("vehicle-props.glb (ADR-0058 stage 4)", () => {
       sources: { id: string; used?: string[] }[];
     }).sources;
     const used = sources.flatMap((s) => (s.used ?? []).filter((k) => k.startsWith("veh-")).map((k) => ({ id: s.id, k })));
-    expect(used.map((u) => u.k).sort()).toEqual([...vehicles.models.keys()].filter((k) => k.startsWith("veh-") && !/-(lite|far|hi)$/.test(k)).sort());
+    expect(used.map((u) => u.k).sort()).toEqual([...vehicles.models.keys(), ...looks.models.keys()].filter((k) => k.startsWith("veh-") && !/-(lite|far|hi)$/.test(k)).sort());
     expect(used.find((u) => u.k === "veh-cyber")!.id).toBe("sketchfab-cyberpunk-car");
     expect(used.find((u) => u.k === "veh-trolleybus")!.id).toBe("sketchfab-city-bus-5236");
+    expect(used.find((u) => u.k === "veh-porsche")!.id).toBe("sketchfab-porsche-911-930-turbo");
   });
 });
 
@@ -156,13 +161,16 @@ describe("vehicle looks (ADR-0058 stage 4)", () => {
     expect(neon.length).toBeGreaterThan(0);
     expect(Math.min(...neon)).toBeGreaterThan(2.62);
     expect(Math.max(...neon) - Math.min(...neon)).toBeLessThan(0.025);
-    // Every vehicle but the trolleybus wears the sports car (19.11); the taxis are amber whatever their seed.
-    for (const model of VEHICLE_MODELS) if (model !== "trolleybus") expect(VEHICLE_VARIANTS[model].map((v) => v.key)).toEqual(["veh-cyber"]);
+    // Every vehicle but the trolleybus wears the sports car (19.11), the sedans and hatchbacks the Porsche 930 too (4.12); the
+    // taxis are amber whatever their seed.
+    for (const model of VEHICLE_MODELS) if (model !== "trolleybus") expect(VEHICLE_VARIANTS[model].map((v) => v.key)).toEqual(model === "sedan" || model === "hatchback" ? ["veh-cyber", "veh-porsche"] : ["veh-cyber"]);
     expect(VEHICLE_VARIANTS.taxi[0]!.paint).toBe(4);
   });
 });
 
 describe("vehicle views with the vehicles' file (ADR-0058 stage 4)", () => {
+  /** The looks' close-up files (4.12) as the browser would fetch them, off the disk. */
+  const closeUps = { url: (name: string) => `vehicles/${name}.glb`, fetch: (url: string) => Promise.resolve(file(url)) };
   const verts = (scene: Scene, name: string) => scene.getMeshByName(name)?.getTotalVertices() ?? 0;
   const at = (x: number, z: number) => ({ position: { x, y: 0, z }, yaw: 0, pitch: 0, speed: 0 });
 
@@ -199,25 +207,30 @@ describe("vehicle views with the vehicles' file (ADR-0058 stage 4)", () => {
     for (let i = 0; i < 4; i++) views.spawn(i + 1, { kind: "vehicle", model: "sedan", tint: 7 + i, parked: true }, at(0, 5 + i * 3));
     views.update();
     expect(views.stats.high).toBeGreaterThan(0);
-    const closeUps = scene.getMeshByName("parked-hi")!;
+    const closeUps = scene.getMeshByName("parked-hi-veh-cyber")!;
     expect(closeUps.isEnabled()).toBe(true);
     expect(closeUps.material).toBe(city.skinMaterial("veh-cyber"));
     expect(closeUps.material).not.toBe(city.material);
   });
 
-  it("puts the close-up on the nearest few only, as many as the pool's places, none on phones; a car leaving gives its place to the next", () => {
+  it("puts the close-up on the nearest few of the nearest's look only, as many as the pool's places, none on phones; a car leaving gives its place to the next", async () => {
     for (const quality of ["high", "medium", "low"] as const) {
       const scene = new Scene(new NullEngine());
       const city = new CityKit(scene, new ToonMaterials(scene), null, kit, { labels: false });
       city.setProps(props);
       let eye = { x: 0, z: 0 };
-      const views = new VehicleViews({ scene, kit: () => city, glow: null, eye: () => eye, quality });
-      // Thirty parked cars in a row, 2 m apart from 5 m off the eye.
+      const views = new VehicleViews({ scene, kit: () => city, glow: null, eye: () => eye, quality, closeUps });
+      // Thirty parked cars in a row, 2 m apart from 5 m off the eye; the looks' own close-up files come in a moment.
       for (let i = 0; i < 30; i++) views.spawn(i + 1, { kind: "vehicle", model: "sedan", tint: 7 + i, parked: true }, at(0, 5 + i * 2));
       views.update();
+      await views.closeUpFiles!.settled();
+      views.update();
       const lod = VEHICLE_LOD[quality];
-      const within = Array.from({ length: 30 }, (_, i) => 5 + i * 2).filter((d) => d <= lod.highReach).length;
+      // All of one look (one pool drawn per fleet): the nearest's, the first car's.
+      const lookOf = (i: number) => pickVariant("sedan", 7 + i, has)?.key;
+      const within = Array.from({ length: 30 }, (_, i) => i).filter((i) => 5 + i * 2 <= lod.highReach && lookOf(i) === lookOf(0)).length;
       expect(views.stats.high, quality).toBe(Math.min(lod.high, within));
+      expect(views.stats.meshes, quality).toBe(lod.high > 0 ? 2 : 1);
       expect(views.stats.near, quality).toBe(Array.from({ length: 30 }, (_, i) => 5 + i * 2).filter((d) => d <= lod.near).length);
       // The eye moves along the row: the close-ups follow it, never more than the places.
       eye = { x: 0, z: 40 };
@@ -227,13 +240,15 @@ describe("vehicle views with the vehicles' file (ADR-0058 stage 4)", () => {
     }
   });
 
-  it("puts the close-up on the nearest of the driving cars too (the player's own), as many as their pool's places", () => {
+  it("puts the close-up on the nearest of the driving cars too (the player's own), as many as their pool's places", async () => {
     for (const quality of ["high", "medium", "low"] as const) {
       const scene = new Scene(new NullEngine());
       const city = new CityKit(scene, new ToonMaterials(scene), null, kit, { labels: false });
       city.setProps(props);
-      const views = new VehicleViews({ scene, kit: () => city, glow: null, eye: () => ({ x: 0, z: 0 }), quality });
+      const views = new VehicleViews({ scene, kit: () => city, glow: null, eye: () => ({ x: 0, z: 0 }), quality, closeUps });
       for (let i = 0; i < 10; i++) views.spawn(i + 1, { kind: "vehicle", model: "sedan", tint: 7 + i }, at(0, 4 + i * 3));
+      views.update();
+      await views.closeUpFiles!.settled();
       views.update();
       const lod = VEHICLE_LOD[quality];
       expect(views.stats.high, quality).toBe(lod.driving);

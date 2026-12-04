@@ -1,6 +1,6 @@
 import { VEHICLE_SIZE, type Vec3, type VehicleModel } from "@seki/core";
 import { type CityKitData, GeometrySink, type KitModel, hexRgb, swatchUv } from "./city-kit-data";
-import { type CityProps, swatchAt } from "./city-props";
+import { type CityProps, kitUvs, swatchAt } from "./city-props";
 import { TROLLEY_LIVERY, type VehicleVariant } from "./vehicle-variants";
 import { type WheelPart, wheelParts } from "./vehicle-wheels";
 import { type DoorPart, doorPart } from "./vehicle-door";
@@ -125,8 +125,9 @@ const propsVehicle = (props: VehicleProps, m: KitModel, model: VehicleModel, col
     for (let v = 0; v * 4 < sink.colors.length; v++) sink.colors.splice(v * 4, 3, r, g, b);
     // The kit's sink moves UVs into the palette's rows: the skin's are its own.
     for (let i = 0; i < m.uvs.length; i++) sink.uvs[i] = m.uvs[i] ?? 0;
-    // The door solid, so that it has an inside when it is up (3.12), while it is still the sink's last range.
-    const door = m.door && solidDoor(sink, m.door);
+    // The door solid, so that it has an inside when it is up (3.12), while it is still the sink's last range;
+    // a lined door has its own (4.12: the copy of its window showed as a black slab from the seat).
+    const door = m.door && (m.doorLined ? m.door : solidDoor(sink, m.door));
     extra?.(sink);
     return toTemplate(sink, m.skin, m.wheels, door);
   }
@@ -216,6 +217,15 @@ const farVehicle = (data: CityKitData, model: VehicleModel, paint: string): Vehi
   return toTemplate(sink);
 };
 
+/** A vehicle's geometry: near, far, its close-up when its look has one at hand, or the name of its close-up's own file. */
+export interface VehicleTemplates {
+  readonly near: VehicleTemplate;
+  readonly far: VehicleTemplate;
+  readonly high?: VehicleTemplate;
+  /** Its close-up's own file (`KitModel.closeUp`), loaded when needed (4.12). */
+  readonly closeUp?: string;
+}
+
 /**
  * The near and far geometry of a model in a paint (index into PAINTS), in the look given; null for
  * a car the kit lacks. A look's model missing from the props falls back to the kit's car (or the
@@ -226,7 +236,7 @@ export const vehicleTemplates = (
   model: VehicleModel,
   paint: number,
   look: VehicleLook = {},
-): { readonly near: VehicleTemplate; readonly far: VehicleTemplate; readonly high?: VehicleTemplate } | null => {
+): VehicleTemplates | null => {
   const color = PAINTS[paint] ?? PAINTS[0];
   const props = look.props ?? null;
   const key = look.variant?.key;
@@ -240,5 +250,19 @@ export const vehicleTemplates = (
   // The close-up of the nearest few (19.11), not on phones.
   const highModel = look.lite ? undefined : fromProps(`${key}-hi`);
   const high = props && highModel ? propsVehicle(props, highModel, model, tintOf, gear) : undefined;
-  return near ? { near, far, ...(high ? { high } : {}) } : null;
+  // Or in a file of its own, loaded when needed (4.12): its name off the near model.
+  const closeUp = high || look.lite ? undefined : fromProps(key ?? "")?.closeUp;
+  return near ? { near, far, ...(high ? { high } : {}), ...(closeUp ? { closeUp } : {}) } : null;
+};
+
+/**
+ * The close-up of a look from its own file (`city/vehicles/<look>-hi.glb`, loaded when needed, 4.12),
+ * fitted to the body in a paint (an index into PAINTS), as `vehicleTemplates` fits one of the props;
+ * null when the file lacks it.
+ */
+export const closeUpTemplate = (data: CityKitData, file: CityProps, name: string, model: VehicleModel, paint: number): VehicleTemplate | null => {
+  const m = file.models.get(name);
+  if (!m) return null;
+  const color = PAINTS[paint] ?? PAINTS[0];
+  return propsVehicle({ data: file, uvs: kitUvs(file, data) }, m, model, () => color);
 };

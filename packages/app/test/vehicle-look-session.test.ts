@@ -1,0 +1,161 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { type AudioPort, EMPTY_INPUT, type EntityId, type InputFrame, type Transform, VEHICLE_SIZE, type ViewDescriptor } from "@seki/core";
+import { STORY_SOURCE } from "@seki/narrative";
+import { MemorySaveStore, SavePersistence } from "@seki/persistence";
+import { createUiStore } from "@seki/ui";
+import { BREAK_IN_PROMPT, type Entity, PARKED_CARS, TAKE_CAR_PROMPT, ground } from "@seki/sim";
+import { mergeCityProps, parseCityKit, parseCityProps, pickVehicleVariant } from "@seki/engine";
+import { GameSession } from "../src/game-session";
+import { FakeRender, teleport } from "./story-helpers";
+
+/**
+ * A car keeps its look through her taking it (4.12, "option 3": each look its own close-up with its seat,
+ * door and wheels), headless: the renderer is handed the vehicle's body and seed (`model`, `tint`) as the
+ * street's car, as her car once she has taken it, and as the car she left; the look the renderer picks from
+ * them is the Porsche's every time, and the Porsche's close-up file has its own skin, wheels and door. A
+ * look of the vehicles' props file was the only one before (`veh-cyber-hi`): no seed picked the Porsche.
+ */
+
+const audio: AudioPort = { play() {}, stopAll() {} };
+const press = (over: Partial<InputFrame>): InputFrame => ({ ...EMPTY_INPUT, ...over });
+/** A step of the game and its frame: the views go to the renderer with the frame. */
+const step = (session: GameSession, input: InputFrame = EMPTY_INPUT) => {
+  session.step(input);
+  session.render(1);
+};
+const fileOf = (name: string): ArrayBuffer => {
+  const b = (readFileSync as (url: URL) => Uint8Array)(new URL(`../public/city/${name}`, import.meta.url));
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+};
+const kit = parseCityKit(fileOf("city-kit.glb"));
+const props = mergeCityProps(mergeCityProps(parseCityProps(fileOf("city-props.glb")), parseCityProps(fileOf("vehicle-props.glb"))), parseCityProps(fileOf("vehicles/veh-porsche.glb")));
+const has = (k: string) => kit.models.has(k) || props.models.has(k);
+type VehicleView = Extract<ViewDescriptor, { kind: "vehicle" }>;
+const lookOf = (v: VehicleView) => pickVehicleVariant(v.model, v.tint, has)?.key ?? null;
+/**
+ * The close-up the renderer gives a view (`vehiclePair`: its look's `closeUp` file), with what it poses:
+ * the wheels it turns and the door it opens. The renderer's own choice, past the look, not just the seed.
+ */
+const closeUps = new Map<string, ReturnType<typeof parseCityProps>>();
+const closeUpOf = (v: VehicleView) => {
+  const name = props.models.get(lookOf(v) ?? "")?.closeUp;
+  if (name === undefined) return { name, wheels: 0, door: false };
+  if (!closeUps.has(name)) closeUps.set(name, parseCityProps(fileOf(`vehicles/${name}.glb`)));
+  const hi = closeUps.get(name)!.models.get(name);
+  return { name, wheels: hi?.wheels?.length ?? 0, door: hi?.door !== undefined };
+};
+
+/** The views each id was spawned with, in turn. */
+class LookRender extends FakeRender {
+  readonly views = new Map<EntityId, VehicleView[]>();
+  override spawn(id: EntityId, view: unknown, t: Transform) {
+    super.spawn(id, view, t);
+    const v = view as ViewDescriptor;
+    if (v.kind === "vehicle") this.views.set(id, [...(this.views.get(id) ?? []), v]);
+  }
+}
+
+const start = (traffic: "off" | "high") => {
+  const render = new LookRender();
+  const session = new GameSession({ render, audio, persistence: new SavePersistence(new MemorySaveStore()), ui: createUiStore(), story: STORY_SOURCE, seed: () => 3, now: () => new Date(2026, 11, 4), traffic });
+  session.newGame();
+  return { session, render };
+};
+
+/** Steps until she is seated at the wheel or out on her feet again (the clips' spans, a few seconds). */
+const settle = (session: GameSession, seated: boolean) => {
+  for (let i = 0; i < 900 && ((session.sim.session.driving !== null) !== seated || session.sim.session.carAct); i++) step(session);
+  expect(session.sim.session.driving !== null).toBe(seated);
+};
+
+/** Out of the car she drives, beside it; the car stays where she left it. */
+const getOut = (session: GameSession) => {
+  step(session, press({ interact: true }));
+  settle(session, false);
+};
+
+describe("a car's look through her taking it (4.12)", () => {
+  it("has the Porsche's close-up in its own file: its skin, its four wheels and its driver's door", () => {
+    const near = props.models.get("veh-porsche")!;
+    expect(near.closeUp).toBe("veh-porsche-hi");
+    const file = parseCityProps(fileOf(`vehicles/${near.closeUp}.glb`));
+    const hi = file.models.get("veh-porsche-hi")!;
+    expect(hi.skin).toBe("veh-porsche");
+    expect(file.skins?.get("veh-porsche")?.glow).not.toBeNull();
+    expect(hi.wheels).toHaveLength(4);
+    expect(hi.door?.[1]).toBeGreaterThan(50);
+  });
+
+  it("keeps a parked Porsche's look when she breaks into it, drives it and leaves it", () => {
+    const { session, render } = start("off");
+    // A parked sedan or hatchback the Porsche's look falls to, its driver's side clear.
+    const out = (c: (typeof PARKED_CARS)[number]) => VEHICLE_SIZE[c.model].width / 2 + 0.7;
+    const stand = (c: (typeof PARKED_CARS)[number]) => ({ x: c.x - Math.cos(c.yaw) * out(c), z: c.z + Math.sin(c.yaw) * out(c) });
+    const clear = (c: (typeof PARKED_CARS)[number]) => PARKED_CARS.every((o) => o === c || Math.hypot(o.x - stand(c).x, o.z - stand(c).z) > 3.5);
+    const near = (c: (typeof PARKED_CARS)[number]) => Math.hypot(c.x - 400, c.z + 97);
+    const car = PARKED_CARS.filter((c) => (c.model === "sedan" || c.model === "hatchback") && clear(c) && lookOf({ kind: "vehicle", model: c.model, tint: c.tint }) === "veh-porsche").sort((a, b) => near(a) - near(b))[0];
+    expect(car, "a parked car in the Porsche's look").toBeDefined();
+    const at = stand(car!);
+    teleport(session, at.x, at.z, car!.yaw, 0, car!.y + 0.05);
+    for (let i = 0; i < 120 && session.sim.session.focusPrompt !== BREAK_IN_PROMPT; i++) step(session);
+    expect(session.sim.session.focusPrompt).toBe(BREAK_IN_PROMPT);
+    // The street's parked cars go to the renderer as scenery: hers among them, parked.
+    const shown = [...render.views.values()].flat().filter((v) => v.parked && v.model === car!.model && v.tint === car!.tint);
+    expect(shown.length).toBeGreaterThan(0);
+    step(session, press({ interact: true }));
+    settle(session, true);
+    const mine = session.sim.session.driving! as EntityId;
+    for (let i = 0; i < 30; i++) step(session, press({ moveZ: 1 }));
+    for (let i = 0; i < 240; i++) step(session, press({ moveZ: -0.3 }));
+    getOut(session);
+    // Hers at the wheel and left standing: the same body and seed, so the same look, close-up and skin.
+    const views = render.views.get(mine)!;
+    expect(views.length).toBeGreaterThan(0);
+    for (const v of views) {
+      expect(lookOf(v)).toBe("veh-porsche");
+      expect(closeUpOf(v)).toEqual({ name: "veh-porsche-hi", wheels: 4, door: true });
+    }
+    expect(views.every((v) => v.model === car!.model && v.tint === car!.tint)).toBe(true);
+    expect([...session.sim.world].some((e: Entity) => e.id === mine && e.car !== undefined)).toBe(true);
+  });
+
+  it("keeps a street Porsche's look when she takes it from the traffic and leaves it", () => {
+    const { session, render } = start("high");
+    // Rush hour on Aleja Tysiąclecia (as the carjacking's own test): a Porsche driving there.
+    const now = Math.floor((session.sim.clock.seconds % 86400) / 60);
+    session.sim.enqueue({ type: "wait", minutes: (8 * 60 - now + 1440) % 1440 });
+    step(session);
+    const avenue = ground(820, 352);
+    teleport(session, avenue.x, avenue.z);
+    type Car = Entity & { vehicle: NonNullable<Entity["vehicle"]>; view: VehicleView };
+    let car: Car | undefined;
+    for (let i = 0; i < 600 && !car; i++) {
+      step(session);
+      car = [...session.sim.world.with("vehicle")]
+        .filter((e): e is Car => e.view?.kind === "vehicle" && e.vehicle.v > 4 && lookOf(e.view) === "veh-porsche")
+        .sort((a, b) => a.id - b.id)[0];
+    }
+    expect(car, "a Porsche in the traffic").toBeDefined();
+    const street = { model: car!.view.model, tint: car!.view.tint };
+    expect(render.views.get(car!.id)?.at(-1)).toMatchObject(street);
+    // She stands 6 m ahead of it in its lane, facing it: it stops for her.
+    const ahead = car!.vehicle.half.l + 6;
+    teleport(session, car!.position.x + Math.sin(car!.yaw) * ahead, car!.position.z + Math.cos(car!.yaw) * ahead, car!.yaw + Math.PI, 0, car!.position.y);
+    for (let i = 0; i < 300 && session.sim.session.focusPrompt !== TAKE_CAR_PROMPT; i++) step(session);
+    expect(session.sim.session.focusPrompt).toBe(TAKE_CAR_PROMPT);
+    step(session, press({ interact: true }));
+    settle(session, true);
+    const mine = session.sim.session.driving! as EntityId;
+    expect(mine).not.toBe(car!.id);
+    for (let i = 0; i < 240; i++) step(session, press({ moveZ: -0.3 }));
+    getOut(session);
+    const views = render.views.get(mine)!;
+    expect(views.length).toBeGreaterThan(0);
+    for (const v of views) {
+      expect(v).toMatchObject(street);
+      expect(lookOf(v)).toBe("veh-porsche");
+      expect(closeUpOf(v)).toEqual({ name: "veh-porsche-hi", wheels: 4, door: true });
+    }
+  });
+});

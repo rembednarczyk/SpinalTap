@@ -25,6 +25,19 @@ export interface ImportedMaterialOptions {
   readonly tint?: boolean;
 }
 
+/** Picks the cached materials `ToonMaterials.release` disposes, by cache key and material. */
+export type MaterialDrop = (key: string, material: ShaderMaterial) => boolean;
+
+/** The imported materials painted with these textures (`forImported`, key `imp:<preset>:<base>:<texture id>…`). */
+export const importedWith = (textures: Iterable<BaseTexture>): MaterialDrop => {
+  const ids = new Set<string>();
+  for (const t of textures) ids.add(String(t.uniqueId));
+  return (key) => key.startsWith("imp:") && ids.has(key.split(":")[3] ?? "");
+};
+
+/** One material of the cache, under whatever key it is held. */
+export const theMaterial = (m: ShaderMaterial): MaterialDrop => (_key, held) => held === m;
+
 /**
  * Owns all toon materials (one per preset, shared between meshes) and pushes the shared
  * light rig into them. Point lights are registered by key so they can be removed again.
@@ -145,16 +158,16 @@ export class ToonMaterials {
   }
 
   /**
-   * Disposes the imported materials painted with these textures (`forImported`, key
-   * `imp:<preset>:<base>:<texture id>…`): a model file let go of (ADR-0076 stage 4b).
+   * Disposes the cached materials `drop` picks (`importedWith`: a model file let go of, ADR-0076
+   * stage 4b; `theMaterial`: a vehicle look's skin let go with its close-up file, 4.12). Their
+   * textures are the caller's. One method for both keeps the class within ADR-0031's limit.
    */
-  releaseTextures(textures: Iterable<BaseTexture>): number {
-    const ids = new Set<string>();
-    for (const t of textures) ids.add(String(t.uniqueId));
+  release(drop: MaterialDrop): number {
     let released = 0;
     for (const [key, m] of this.materials) {
-      if (!key.startsWith("imp:") || !ids.has(key.split(":")[3] ?? "")) continue;
+      if (!drop(key, m)) continue;
       this.materials.delete(key);
+      this.detailed.delete(m);
       m.dispose(false, false);
       released++;
     }

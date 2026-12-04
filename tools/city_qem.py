@@ -64,3 +64,38 @@ def _simplify(P, roles, target, error, seams):
     V = np.asarray(verts)
     Q = V[I]
     return Q, ([vroles[a] for a, _, _ in I] if seams else _nearest_roles(Q, P, roles))
+
+
+def qem_simplify_attributes(P, A, target, weights, error=0.05, flags=(), sloppy=False):
+    """`P` [T,3,3] with attributes `A` [T,3,K] per corner (a close-up on its own skin: normals and UVs, 4.12)
+    down to at most `target` triangles by meshoptimizer's attribute-aware quadrics (`simplifyWithAttributes`,
+    after Hoppe 1999): the corners are welded by position and attributes, so a UV seam is a seam the
+    simplifier collapses along, and the attributes weigh in the error by `weights` (one per K); `flags` meshoptimizer's
+    (`Permissive`: collapses across the seams too). With `sloppy`, vertex clustering (`simplifySloppy`) instead, for a
+    part whose holes hold the quadrics back (a grille). (P', A') out."""
+    if len(P) <= target:
+        return P, A
+    keys, at = {}, {}
+    verts, attrs, idx = [], [], []
+    for t in range(len(P)):
+        for k in range(3):
+            p = tuple(np.round(P[t, k], 5))
+            key = (p, tuple(np.round(A[t, k], 4)))
+            vi = keys.get(key)
+            if vi is None:
+                vi = keys[key] = len(verts)
+                # The corners of a seam at one position exactly: meshoptimizer tells a seam from a border by
+                # positions bit for bit, and a border it would pull apart (holes along the UV islands' edges).
+                verts.append(at.setdefault(p, P[t, k]))
+                attrs.append(A[t, k])
+            idx.append(vi)
+    V, W = np.asarray(verts, np.float64), np.asarray(attrs, np.float64)
+    job = {'positions': V.reshape(-1).tolist(), 'indices': idx, 'target': int(target), 'error': error,
+           'attributes': W.reshape(-1).tolist(), 'stride': int(W.shape[1]), 'weights': [float(w) for w in weights]}
+    if flags:
+        job['flags'] = list(flags)
+    if sloppy:
+        job['sloppy'] = True
+    out = subprocess.run(['node', SCRIPT], input=json.dumps(job), capture_output=True, text=True, check=True, cwd=os.path.join(HERE, 'mesh-tools'))
+    I = np.array(json.loads(out.stdout)['indices'], np.int64).reshape(-1, 3)
+    return V[I], W[I]

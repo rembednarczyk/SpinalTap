@@ -1,7 +1,7 @@
 import type { BlockSkin, EntityId, Vec3 } from "@seki/core";
 import { Color3, Constants, type GlowLayer, type Mesh, MeshClass, RawTexture, type Scene, type ShaderMaterial, Texture, VertexData } from "../babylon";
 import { KIT_GRID, kitDetailCodes } from "../npr/detail-kit";
-import type { ToonMaterials } from "../npr/toon-material";
+import { theMaterial, type ToonMaterials } from "../npr/toon-material";
 import {
   BLADE_LABELS,
   BOARD_LABELS,
@@ -147,6 +147,8 @@ export class CityKit {
   private props: { readonly data: CityProps; readonly uvs: readonly (readonly [number, number])[] } | null = null;
   /** The props' own textures as materials (`skinMaterial`), null for a name without one. */
   private readonly skins = new Map<string, ShaderMaterial | null>();
+  /** The textures of each skin's material, let go with it (`releaseSkin`). */
+  private readonly skinTextures = new Map<string, readonly Texture[]>();
   private selfLit = 1;
 
   constructor(
@@ -222,19 +224,32 @@ export class CityKit {
    * A props model's own texture (`KitModel.skin`: a vehicle's close-up, user's notes of 21.11) as a
    * material in the kit's code: the same toon shading, its alpha telling lit, tinted and self-lit
    * texels apart, its glow twin for the glow layer, the time of day as the kit's. Null before the
-   * props have loaded or for a name they lack.
+   * props have loaded or for a name they lack. A look's close-up file of its own (`from`, loaded when
+   * needed, 4.12) brings its skin with it.
    */
-  skinMaterial(name: string): ShaderMaterial | null {
+  skinMaterial(name: string, from: CityProps | null = null): ShaderMaterial | null {
     if (!this.skins.has(name)) {
-      const skin = this.props?.data.skins?.get(name);
+      const skin = (from ?? this.props?.data)?.skins?.get(name);
       if (!skin) return null;
       const texture = (bytes: Uint8Array, tag: string) => new Texture(`data:${tag}`, this.scene, false, false, Texture.TRILINEAR_SAMPLINGMODE, null, null, bytes, false);
-      const m = this.materials.forCityKit(texture(skin.color, `skin-${name}`));
-      Object.assign(m, { emissiveTexture: skin.glow ? texture(skin.glow, `skin-glow-${name}`) : null, emissiveColor: this.glowColor });
+      const color = texture(skin.color, `skin-${name}`);
+      const glow = skin.glow ? texture(skin.glow, `skin-glow-${name}`) : null;
+      const m = this.materials.forCityKit(color);
+      Object.assign(m, { emissiveTexture: glow, emissiveColor: this.glowColor });
       m.setFloat("selfLit", this.selfLit);
       this.skins.set(name, m);
+      this.skinTextures.set(name, glow ? [color, glow] : [color]);
     }
     return this.skins.get(name) ?? null;
+  }
+
+  /** Lets go of a skin's material and its textures (a look's close-up file let go, 4.12). */
+  releaseSkin(name: string): void {
+    const m = this.skins.get(name);
+    this.skins.delete(name);
+    if (m) this.materials.release(theMaterial(m));
+    for (const t of this.skinTextures.get(name) ?? []) t.dispose();
+    this.skinTextures.delete(name);
   }
 
   /** The facade props have loaded: every cell is rebuilt with them. */

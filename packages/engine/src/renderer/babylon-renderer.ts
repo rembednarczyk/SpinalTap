@@ -63,6 +63,8 @@ export interface RendererOptions {
    * without them the procedural decor stays.
    */
   readonly cityProps?: string | readonly string[] | null;
+  /** The folder (`city/vehicles/`, 4.12) of the looks' close-ups `<look>-hi.glb`, loaded when a car of the look comes near. */
+  readonly vehicleCloseUps?: string | null;
   /**
    * The game's chunk table for the dressing, the far city and the street signage (default
    * `WORLD_CHUNKS`); the map preview passes none, so only the city from map data is drawn.
@@ -107,6 +109,9 @@ const rideCast = (characters: CharacterViews, activities: CharacterActivities): 
  * city kit to `CityKitLoader`, the map city to `MapCitySlot`, the wet asphalt to `WetAsphalt`,
  * the start of a game to `RendererLoading` and the debug counters to `RendererStats`.
  */
+/** The looks' close-up files in the folder `at` (4.12): `<look>-hi.glb` by name. */
+const closeUpsIn = (at: string | null | undefined) => (at ? { url: (name: string) => new URL(`${name}.glb`, at).href } : null);
+
 export class BabylonRenderer implements RenderPort {
   readonly materials: ToonMaterials;
   readonly rig: CameraRig;
@@ -247,7 +252,7 @@ export class BabylonRenderer implements RenderPort {
       cityKit: this.cityKit,
       groundAt: (x, z) => this.map.current?.heightAt(x, z) ?? null,
     });
-    this.vehicles = new VehicleViews({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high" });
+    this.vehicles = new VehicleViews({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps), chase: () => (this.cameraTargetTransform?.seat === "driver" ? this.cameraTargetTransform.position : null) });
     this.drones = new DroneViews({
       scene,
       kit: () => this.cityKit.kit, props: () => this.cityKit.props,
