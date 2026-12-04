@@ -11,6 +11,7 @@ import { PropSolidIndex, clearSpot } from "../src/props-solid.ts";
 import { cityProps } from "./city.ts";
 import { loadPropsPlan } from "../src/props-osm.ts";
 import { TRAFFIC_ROUTES, projectOn } from "../../../packages/sim/src/content/traffic.ts";
+import { LUBLIN_STREET_PROPS } from "../../../packages/sim/src/content/lublin/index.ts";
 
 const CHUNKS = [...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS];
 /** The plan as `pnpm osm:props` places it: with the OSM extract's furniture it lacks (G-099). */
@@ -62,7 +63,8 @@ describe("street furniture generator (ADR-0047)", () => {
     for (const c of CHUNKS) {
       for (const i of a.byChunk.get(c.id) ?? []) {
         total++;
-        expect(i.x >= c.bounds.minX - 0.05 && i.x <= c.bounds.maxX + 0.05 && i.z >= c.bounds.minZ - 0.05 && i.z <= c.bounds.maxZ + 0.05, `${i.prop} in ${c.id}`).toBe(true);
+        // The chunk its stored point lies in, half-open as `Site.chunkAt`, to the bit: the game finds a piece's chunk by it.
+        expect(site.chunkAt(i)?.id, `${i.prop} at ${i.x}, ${i.z} in ${c.id}`).toBe(c.id);
         // A lamp of the plan over a bridge's span stands on its deck, its basket with it (G-503).
         const deck = i.prop.startsWith("lamp-") || i.prop === "hanging-basket" ? site.deckHeightAt(i) : null;
         expect(Math.min(Math.abs(i.y - terrainHeightAt(c.terrain, i.x, i.z)), Math.abs(i.y - (deck ?? Infinity))), `${i.prop} at ${i.x}, ${i.z}`).toBeLessThan(0.2);
@@ -73,6 +75,23 @@ describe("street furniture generator (ADR-0047)", () => {
     expect(total).toBeGreaterThan(3000);
     expect(a.stats.perKind["lamp-pastoral"]).toBeGreaterThan(50);
     expect(a.stats.perKind["lamp-wall-lantern"]).toBeGreaterThan(100);
+  });
+
+  it("keeps every piece of the committed tiles, the doors, decals and figures with them, in the chunk its stored point lies in", () => {
+    // `pnpm osm:props` adds the kerbs' rows, the doors, the decals and the still crowd after the plan;
+    // `pnpm tables:check` holds the tiles to what it writes. Chosen before the point was rounded, a
+    // kerb post just short of z = -20 stayed krakowskie-2-0's though it is stored at -20, on krakowskie-2-1.
+    const site = new Site(CHUNKS);
+    const off: string[] = [];
+    const kinds = new Map<string, number>();
+    for (const [id, items] of Object.entries(LUBLIN_STREET_PROPS)) {
+      for (const i of items) {
+        kinds.set(i.prop, (kinds.get(i.prop) ?? 0) + 1);
+        if (site.chunkAt(i)?.id !== id) off.push(`${i.prop} at ${i.x}, ${i.z} in ${id}, lies in ${site.chunkAt(i)?.id ?? "no chunk"}`);
+      }
+    }
+    expect(off).toEqual([]);
+    for (const prop of ["door", "figure", "sticker", "graffiti", "drain-grate", "bollard"]) expect(kinds.get(prop) ?? 0, prop).toBeGreaterThan(50);
   });
 
   it("stands lamps on the pavement beside the road on both sides, their arms towards it, and lanterns on the facades", () => {
