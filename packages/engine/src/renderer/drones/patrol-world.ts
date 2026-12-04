@@ -152,8 +152,8 @@ const buildingAir = (items: readonly Item[], near: (x: number, z: number) => boo
     const top = at.y + view.height + Math.max(0, view.vertical?.rise ?? 0) + Math.max(0, view.roof ?? 0) + (view.vertical ? MAST : 0);
     prisms.push({ ring, bottom: at.y + (view.soffit ?? 0), top, pad: FACADE_ROOM });
   });
-  // In the order of their ids, as a cell frames them.
-  for (const [id, e] of [...entries.buildings].sort((a, b) => a[0] - b[0])) {
+  // In the list's order: a building's spans hang on the ids (the lower one draws), not on the order it is framed in.
+  for (const [id, e] of entries.buildings) {
     const b = e.bounds;
     if (![b.minX, b.maxX].some((x) => [b.minZ, b.maxZ].some((z) => near(x, z)))) continue;
     const f = withLandmark(facadeFrame(entries.building(id, e), entries.neighbourAt, entries.neighboursNear, entries.mapEdgeAt), e.landmark);
