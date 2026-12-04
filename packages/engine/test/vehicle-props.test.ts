@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CityKit } from "../src/renderer/city-kit";
-import { parseCityKit } from "../src/renderer/city-kit-data";
+import { parseCityKit, swatchUv } from "../src/renderer/city-kit-data";
 import { kitUvs, mergeCityProps, parseCityProps, triangleCount } from "../src/renderer/city-props";
 import { PAINTS, type VehicleTemplate, vehicleTemplates } from "../src/renderer/vehicle-models";
 import { TROLLEY_LIVERY, VEHICLE_VARIANTS, pickVariant } from "../src/renderer/vehicle-variants";
@@ -145,8 +145,17 @@ describe("vehicle looks (ADR-0058 stage 4)", () => {
     const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(",");
     const dirty = vehicleTemplates(kit, "sedan", 1, { props: look, variant: { key: "veh-dirty", weight: 1 } })!;
     expect([...colours(dirty.near)]).toEqual([hex(PAINTS[1])]);
-    const bus = colours(vehicleTemplates(kit, "trolleybus", 0, { props: look, variant: VEHICLE_VARIANTS.trolleybus[0] })!.near);
+    const busNear = vehicleTemplates(kit, "trolleybus", 0, { props: look, variant: VEHICLE_VARIANTS.trolleybus[0] })!.near;
+    const bus = colours(busNear);
     for (const c of Object.values(TROLLEY_LIVERY)) expect(bus.has(hex(c)), c).toBe(true);
+    // Lublin 2077's neon on it only as a thin line along the roof's edge, in the red band, off MPK's white and green (4.12).
+    const [cu, cv] = swatchUv(kit, "neon-cyan");
+    const neon = Array.from({ length: busNear.vertexCount }, (_, v) => v)
+      .filter((v) => Math.abs(busNear.uvs[v * 2]! - cu) < 1e-4 && Math.abs(busNear.uvs[v * 2 + 1]! - cv) < 1e-4)
+      .map((v) => busNear.positions[v * 3 + 1]!);
+    expect(neon.length).toBeGreaterThan(0);
+    expect(Math.min(...neon)).toBeGreaterThan(2.62);
+    expect(Math.max(...neon) - Math.min(...neon)).toBeLessThan(0.025);
     // Every vehicle but the trolleybus wears the sports car (19.11); the taxis are amber whatever their seed.
     for (const model of VEHICLE_MODELS) if (model !== "trolleybus") expect(VEHICLE_VARIANTS[model].map((v) => v.key)).toEqual(["veh-cyber"]);
     expect(VEHICLE_VARIANTS.taxi[0]!.paint).toBe(4);
