@@ -12,7 +12,7 @@ import {
   QUICKHACKS,
   type Vec3,
 } from "@seki/core";
-import { SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, W3_PATROL_HALL, W3_PATROL_MANAGER, W3_SMOKER, W3_VIRUS_TERMINAL, ground, inW3Zone, routePose, stateHash, w3 } from "../src";
+import { SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, W3_PATROL_HALL, W3_PATROL_MANAGER, W3_SMOKER, W3_VIRUS_TERMINAL, ground, inW3Zone, routePose, stateHash, w3, EYE_HEIGHT } from "../src";
 import { giveLead } from "../src/systems/ai/ganger-perception";
 import { freshDowned } from "../src/world/bodies";
 import { byKey, collect, input, run, teleportPlayer } from "./helpers";
@@ -59,7 +59,7 @@ const lookAt = (sim: Simulation, p: Vec3) => {
   const dx = p.x - me.position.x;
   const dz = p.z - me.position.z;
   me.yaw = Math.atan2(dx, dz);
-  me.pitch = Math.atan2(me.position.y + 1.62 - p.y, Math.hypot(dx, dz));
+  me.pitch = Math.atan2(me.position.y + EYE_HEIGHT - p.y, Math.hypot(dx, dz));
 };
 /** `reboot_optics` (slot 2) on what she looks at, held until the upload lands. */
 const rebootOptics = (sim: Simulation) => {

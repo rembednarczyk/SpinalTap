@@ -19,8 +19,12 @@ const setDomain = (sim: Simulation, change: (d: DomainState) => DomainState): vo
 };
 const squad = (sim: Simulation) => [...sim.world].filter((e) => e.security && e.enemy?.type === "tessen_guard" && (e.health?.current ?? 0) > 0);
 
-/** At (140; -140) the first of the entries is the only one 45-140 m off her and 60 m off the clinic. */
-const SPOT = ground(140, -140);
+/**
+ * At (135; -120) the first of the entries is the only one 45-140 m off her and 60 m off the clinic,
+ * and in her view over the cars parked along the street: from (140; -140), where it was before 3.12,
+ * her eyes at 1.50 m (1.68 m Seki, ADR-0097) no longer clear the parked cars' roofs, 1.5 m over the street.
+ */
+const SPOT = ground(135, -120);
 const ENTRY = SECURITY_ENTRIES[0]!;
 /** Facing it, it is in her view: the squad may not come in there. */
 const FACING = Math.atan2(ENTRY.x - SPOT.x, ENTRY.z - SPOT.z);

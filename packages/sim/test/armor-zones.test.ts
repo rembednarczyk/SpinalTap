@@ -22,7 +22,8 @@ describe("armor per zone (plan E5)", () => {
     sim.world.removeComponent(guard, "ai");
     guard.health = { current: 10_000, max: 10_000 };
     // Look a touch up and down to land on the torso and on the head.
-    for (const pitch of [0.09, -0.01]) {
+    // From her eyes at 1.50 m (EYE_HEIGHT; 1.62 m and a pitch of -0.01 before 3.12).
+    for (const pitch of [0.09, -0.04]) {
       sim.player()!.pitch = pitch;
       run(sim, 20, input({ fire: true }));
     }

@@ -2541,6 +2541,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine (camera)
 - Test przyjęcia: test kamery: prześwit liczony od wysokości modelu Seki
+- 3.12, gałąź feat/oczy-seki: FIGURE_HEIGHT 1,68 m i FIGURE_CROUCHED 1,30 m w body-fade.ts (model Seki 1,678 i 1,300 m), oczy gracza w sim 1,50 i 1,13 m (model 1,504 i 1,126 m), NPC bez zmian 1,62 i 1,14 m; test przyjęcia engine seki-eyes.test.ts (pada na 1,85 m: postać 17,2 cm nad modelem, prześwit nad głową). ADR-0097, sekcja „Oczy Seki”.
 
 ### G-1096 Wsiadanie, wysiadanie i wyciąganie przebijają górę drzwi niskiego auta
 - Ważność: S3 · Zasięg: każde wsiadanie i wysiadanie (Seki i NPC) oraz wyciąganie wysokich NPC, auto zbliżenia wielkości Countacha
@@ -2550,12 +2551,23 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: car-seat-model: akty enter, exit, pulled, Seki i wyglądy 0–4, wszystkie wierzchołki pod dachem i górą drzwi
 - 3.12 (weryfikator #1315, runda 4): przy wsiadaniu i wysiadaniu wierzchołki modeli schodzą 12–34 cm pod jezdnię, tak samo na main; nie ustalono, czy to stopy, czy niewidoczna siatka. Sprawdzić przy dopasowaniu klipów (test przyjęcia: także nad jezdnią). Wyciąganie wysokich po #1315: wygląd 3 do 5,2 cm, wygląd 4 do 4,1 cm ponad górę drzwi; w grze ich nie ma, bo kierowcy są z puli niskich (#1319).
 
-### G-1097 Uciekający omijają przechodniów tła, których zapis nie trzyma
-- Ważność: S3 · Zasięg: zapis i wczytanie w trakcie ucieczki cywila obok przechodnia tła
-- Opis: standingNear (flee-pursuit.ts) liczy stojących przechodniów tła (ADR-0040). Nie ma ich w zapisie, a gra wczytana stawia ich kilka cm dalej, więc uciekający idzie inną drogą: save-load-crowd-panic, ziarno 9, krok 412 (hash 72cc8654 wobec 12bdae25), odsłonięte przez oczy Seki na 1,50 m (feat/oczy-seki).
-- Status: w naprawie (fix/uciekajacy-przechodnie)
-- Pakiet właściciela: sim (systems/ai)
-- Test przyjęcia: flee-standing-passerby: przechodzień tła nie jest przeszkodą uciekającego; save-load-crowd-panic z oczami 1,50 m
+### G-1098 Stojący przechodzień nie ustępuje biegnącemu, biegnący przenika przez niego
+- Ważność: S3 · Zasięg: ulice z tłumem, ucieczki i biegi NPC
+- Opis: Weryfikator #1322 (4.12): przechodzień tła, który stoi (pali, rozmawia), nie robi miejsca biegnącemu NPC, a biegnący przechodzi przez jego ciało. Po #1322 uciekający nie liczą przechodniów tła jako przeszkody (zapis ich nie trzyma, G-1097), więc ustąpić musi przechodzień: krok w bok albo odsunięcie, jak w modelu sił społecznych (Helbing, Molnár 1995), po stronie tłumu tła.
+- Status: nowe
+- Pakiet właściciela: sim (systems/ai, tłum tła)
+
+### G-1099 Strefa głowy gracza nad głową modelu Seki
+- Ważność: S4 · Zasięg: trafienia w głowę gracza
+- Opis: Weryfikator oczu Seki (4.12): ciało gracza w sim ma 1,8 m, a model Seki 1,68 m (FIGURE_HEIGHT, G-1095). Strefa głowy (armor-zones) leży więc ok. 12 cm nad głową modelu: strzał nad włosami liczy się jako trafienie w głowę. Ciało gracza i strefy powinny wynikać z wysokości modelu, z osobnym ciałem NPC.
+- Status: nowe
+- Pakiet właściciela: sim (bodies, armor-zones)
+
+### G-1100 Test seki-skirt w starej skali modelu 1,15
+- Ważność: S4 · Zasięg: testy engine
+- Opis: Weryfikator oczu Seki (4.12): packages/engine/test/seki-skirt.test.ts liczy spódnicę w skali 1,15, a Seki od #1315 ma skalę 1,04 (1,68 m). Test przechodzi, ale sprawdza inną postać niż w grze; przenieść na stałą skali z character-models.
+- Status: nowe
+- Pakiet właściciela: engine (renderer)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, type PerkId, QUICKHACKS, type QuickhackSlotInput, SCAN_RANGE, SHORT_CIRCUIT_DAMAGE, contractTag, hackInSlot } from "@seki/core";
-import { GENZO_SPOT, SIM_HZ, Simulation, TAKEDOWN_REACH, w3, gangerEntity, ground, type Entity } from "../src";
+import { GENZO_SPOT, SIM_HZ, Simulation, TAKEDOWN_REACH, w3, gangerEntity, ground, type Entity, EYE_HEIGHT } from "../src";
 import { byKey, collect, input, run, streetSim, teleportPlayer } from "./helpers";
 import { CROUCH, offset, quietStreet, ticks } from "./takedown-scenes";
 import { tough } from "./difficulty-scenes";
@@ -24,7 +24,7 @@ const hackScene = (perks: Perks, bought: boolean, distance = 8): { sim: Simulati
   sim.step();
   const p = sim.player()!.position;
   const guard = sim.world.add(gangerEntity(90010, { key: "guard-90010", position: { ...p, x: p.x - distance }, yaw: Math.PI / 2 }, null, 1e6, "nabrzeze-1-1", undefined, "tessen_guard"));
-  sim.player()!.pitch = Math.atan2(1.62 - 1.25, distance);
+  sim.player()!.pitch = Math.atan2(EYE_HEIGHT - 1.25, distance);
   return { sim, guard };
 };
 

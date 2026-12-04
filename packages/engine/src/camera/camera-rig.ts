@@ -4,7 +4,7 @@ import { type CameraMode, FOV_REFERENCE_ASPECT, type Transform, type Vec3, type 
 import { TPP_HEIGHT_OFFSET, TPP_SHOULDER_OFFSET, eyeHeightAt } from "@seki/sim";
 import { applyOutline } from "../npr/outline";
 import type { ToonMaterials } from "../npr/toon-material";
-import { BodyFade, bodyFadeTarget } from "./body-fade";
+import { BodyFade, bodyFadeTarget, figureHeightAt } from "./body-fade";
 import { ChokeArms } from "./choke-arms";
 import { type ReloadMotion, beginReload, reloadDown, reloadReach, tickReload } from "../renderer/reload-motion";
 import { ViewMelee } from "./view-melee";
@@ -30,9 +30,6 @@ const SPRINT_WIDEN = 0.1;
 const TPP_ADS_PULL = 0.45;
 /** FPP melee guard: the weapon across the view, a little left of centre. */
 const VIEWMODEL_GUARD = { x: 0.08, y: -0.12, z: 0.5 } as const;
-/** Height of the figure the TPP camera fades when it is in the way (G-275), standing and crouched. */
-const FIGURE_HEIGHT = 1.85;
-const FIGURE_CROUCHED = 1.3;
 
 /** Field of view for an aim of 0..1 with a weapon zooming by `zoom` at full aim. */
 export const aimedFov = (aim: number, zoom: number, base: number = BASE_FOV): number => base * (1 + (zoom - 1) * Math.min(1, Math.max(0, aim)));
@@ -404,6 +401,6 @@ export class CameraRig {
     // The chase camera stands metres off: the shoulder camera's place (pulled in by the car round her
     // seat) would fade her to dots while she gets in or out (user notes of 21.11).
     this.onBodyVisibility(seat || !fpp);
-    this.bodyFade.update(fpp || seat ? 0 : bodyFadeTarget(pos, dir, p, FIGURE_HEIGHT + (FIGURE_CROUCHED - FIGURE_HEIGHT) * Math.min(1, Math.max(0, crouch))), dt);
+    this.bodyFade.update(fpp || seat ? 0 : bodyFadeTarget(pos, dir, p, figureHeightAt(crouch)), dt);
   }
 }

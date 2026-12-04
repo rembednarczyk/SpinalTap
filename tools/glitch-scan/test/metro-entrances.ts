@@ -3,6 +3,7 @@ import { METRO_ENTRANCES, PAVILION, STAIRS } from "../../../packages/sim/src/con
 import { spotFrame } from "../../../packages/sim/src/content/metro-pavilion";
 import { WORLD_CHUNKS } from "../../../packages/sim/src/content/world-map";
 import { GroundField } from "../../../packages/sim/src/world/ground";
+import { CROUCH_EYE_HEIGHT, EYE_HEIGHT, NPC_CROUCH_EYE_HEIGHT, NPC_EYE_HEIGHT } from "../../../packages/sim/src/world/hitscan";
 import { MAP_CHUNKS } from "../../../packages/sim/src/content/lublin/sites";
 import type { CrowdLane } from "../../../packages/sim/src/content/crowd";
 import type { TrafficRoute } from "../../../packages/sim/src/content/traffic-lane";
@@ -206,7 +207,7 @@ export const metroShaftRay = (entrances: readonly Entrance[] = METRO_ENTRANCES, 
     const out: Finding[] = [];
     for (const u of [-0.5, -1, -2, -3])
       for (const w of [-inner, 0, inner])
-        for (const eye of [1.14, 1.62])
+        for (const eye of [CROUCH_EYE_HEIGHT, NPC_CROUCH_EYE_HEIGHT, EYE_HEIGHT, NPC_EYE_HEIGHT])
           for (const hu of hallU)
             for (const hw of [-inner, 0, inner])
               for (const body of [0.5, 1.25]) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Contract, contractAlarmFlag, contractTag } from "@seki/core";
-import { type Entity, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, lineOfSight, w3 } from "../src";
+import { EYE_HEIGHT, type Entity, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, lineOfSight, w3 } from "../src";
 import { nearBuilds, steeringWork } from "../src/systems/ai/steering";
 import { input, teleportPlayer } from "./helpers";
 
@@ -24,7 +24,7 @@ const accept = (sim: Simulation): Contract => {
 };
 
 const alive = (e: Entity) => (e.health?.current ?? 0) > 0;
-const eye = (e: Entity) => ({ x: e.position.x, y: e.position.y + 1.62, z: e.position.z });
+const eye = (e: Entity) => ({ x: e.position.x, y: e.position.y + EYE_HEIGHT, z: e.position.z });
 const chest = (e: Entity) => ({ x: e.position.x, y: e.position.y + 1.25, z: e.position.z });
 
 /** Aims at the nearest guard of the job she sees; true when there is one. */

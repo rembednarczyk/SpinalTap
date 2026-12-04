@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DomainState, LOOT_TABLES, PITY_AFTER, QUICKHACKS, RARITIES, type SaveSnapshot, type StyleKind, hasItemLevel, rollLootFor } from "@seki/core";
-import { SIM_HZ, Simulation, deriveRandom, gangerEntity, stateHash, type Entity } from "../src";
+import { SIM_HZ, Simulation, deriveRandom, gangerEntity, stateHash, type Entity, EYE_HEIGHT } from "../src";
 import { enemyScalingOf } from "../src/world/enemy-grade";
 import { reinforcementEntity } from "../src/world/reinforcements";
 import { input, run, streetSim } from "./helpers";
@@ -66,7 +66,7 @@ describe("the style in play", () => {
   /** Hack `slot` (1 ping, 4 Short Circuit) on `g` in front of her, held until the upload lands. */
   const hack = (sim: Simulation, g: Entity, slot: 1 | 4, upload: number): void => {
     const me = sim.player()!;
-    me.pitch = Math.atan2(me.position.y + 1.62 - (g.position.y + 1.25), Math.hypot(g.position.x - me.position.x, g.position.z - me.position.z));
+    me.pitch = Math.atan2(me.position.y + EYE_HEIGHT - (g.position.y + 1.25), Math.hypot(g.position.x - me.position.x, g.position.z - me.position.z));
     sim.step(input({ scan: true, quickhack: slot, lookPitch: 0 }));
     run(sim, Math.ceil(upload * SIM_HZ) + 2, input({ scan: true, lookPitch: 0 }));
   };
