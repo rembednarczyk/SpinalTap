@@ -146,27 +146,40 @@ const hex = (h: string): [number, number, number] => {
 /** Halo kinds read by the halo shader from uv2.y. */
 export const HALO_KIND = { sprite: 0, pool: 1 } as const;
 
+type P3 = { readonly x: number; readonly y: number; readonly z: number };
+
+/** The pool under a light hanging `height` over the ground: wider the higher it hangs (m, half its side). */
+export const poolSize = (height: number): number => Math.min(2.5 + height * 0.6, 7.5);
+
 /**
- * The halos of a piece's lights: a camera-facing sprite at each light (the shader spreads the
- * corners from uv) and a soft pool on the ground under lamps that light the pavement.
+ * A light's halo: a camera-facing sprite of `size` at `at` (the shader spreads the corners from uv)
+ * and, with `pool`, a soft pool of its size on the ground at its height under the light.
+ */
+export const planHalo = (sink: MeshSink, at: P3, color: string, size: number, pool: { readonly y: number; readonly size: number } | null): void => {
+  const [r, g, b] = hex(color);
+  const corners: [number, number][] = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ];
+  const up = { x: 0, y: 1, z: 0 };
+  const quad = (center: P3, s: number, kind: number) => {
+    const ids = corners.map((uv) => vertex(sink, center, up, [r, g, b, 1], uv, [s, kind]));
+    sink.indices.push(ids[0]!, ids[1]!, ids[2]!, ids[0]!, ids[2]!, ids[3]!);
+  };
+  quad(at, size, HALO_KIND.sprite);
+  if (pool) quad({ x: at.x, y: pool.y, z: at.z }, pool.size, HALO_KIND.pool);
+};
+
+/**
+ * The halos of a piece's lights: a camera-facing sprite at each light and a soft pool on the
+ * ground under lamps that light the pavement.
  */
 export const planHalos = (sink: MeshSink, p: WorldProp, lights: readonly PropLight[]): void => {
   for (const l of lights) {
     const at = placePoint(p, l.at);
-    const [r, g, b] = hex(l.color);
-    const corners: [number, number][] = [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ];
-    const up = { x: 0, y: 1, z: 0 };
-    const quad = (center: { x: number; y: number; z: number }, size: number, kind: number) => {
-      const ids = corners.map((uv) => vertex(sink, center, up, [r, g, b, 1], uv, [size, kind]));
-      sink.indices.push(ids[0]!, ids[1]!, ids[2]!, ids[0]!, ids[2]!, ids[3]!);
-    };
-    quad(at, l.size * p.scale, HALO_KIND.sprite);
-    if (l.pool) quad({ x: at.x, y: p.y + 0.24, z: at.z }, Math.min(2.5 + (at.y - p.y) * 0.6, 7.5), HALO_KIND.pool);
+    planHalo(sink, at, l.color, l.size * p.scale, l.pool ? { y: p.y + 0.24, size: poolSize(at.y - p.y) } : null);
   }
 };
 

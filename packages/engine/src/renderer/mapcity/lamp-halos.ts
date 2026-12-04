@@ -5,18 +5,21 @@ import type { ToonMaterials } from "../../npr/toon-material";
 import { sinkToMesh } from "../dressing";
 import { MeshSink } from "../mesh-sink";
 import { LampStreakFeed, type StreakLamp } from "./lamp-streak-feed";
+import { cellKey } from "./map-index";
 import { planHalos, poolLights } from "./prop-batch";
 import { type PropBlock, sortedPieces } from "./prop-block";
 import { PropHaloMaterial } from "./prop-halo";
 import { propModel } from "./prop-models";
 import type { PropPoles } from "./prop-poles";
+import { PROP_BLOCK } from "./prop-shapes";
+import { planSceneHalos } from "./scene-lamp-halos";
 import { poleLights } from "./utility-poles";
 
 /** The kinds that light the street at night and get halos. */
 const LIT = (kind: StreetPropKind): boolean => kind.startsWith("lamp-") || kind === "floodlight";
 
 /**
- * The halos of every lamp of the city (ADR-0047) in one additive mesh, outside the G-buffer,
+ * The halos of every lamp of the city (ADR-0047) and of the scenes' lights (`planSceneHalos`) in one additive mesh, outside the G-buffer,
  * shadow and glow: built from the blocks, shown at night, faded by day and into the fog.
  */
 export class LampHalos {
@@ -63,7 +66,7 @@ export class LampHalos {
     this.streaks.setNight(this.night);
   }
 
-  /** Builds the halos again for the lamps of the blocks, in the order of their keys. */
+  /** Builds the halos again for the lamps of the blocks, in the order of their keys, then the scenes' lights in them. */
   build(blocks: ReadonlyMap<string, PropBlock>, poles: PropPoles): void {
     this.haloMesh?.dispose(false, false);
     this.haloMesh = null;
@@ -79,6 +82,7 @@ export class LampHalos {
         for (const l of poolLights(p, lights)) lamps.push({ ...l, seed: lamps.length % 97 });
       }
     }
+    planSceneHalos(sink, (x, z) => (blocks.get(cellKey(x, z, PROP_BLOCK))?.pieces.size ?? 0) > 0);
     this.streaks.setLamps(lamps);
     if (sink.empty) return;
     this.haloMesh = sinkToMesh(this.scene, "props-halo", sink, true);
