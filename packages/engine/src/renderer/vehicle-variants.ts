@@ -28,12 +28,16 @@ export const VEHICLE_VARIANTS: Readonly<Record<VehicleModel, readonly VehicleVar
   taxi: [{ key: "veh-cyber", weight: 1, paint: 4 }],
   van: CYBER,
   delivery: CYBER,
-  // Quaternius' bus lengthened to Lublin's trolleybus; without the file the procedural one.
+  // Yo.Ri's РоАЗ-5236 in MPK Lublin's livery (4.12); without the file the procedural one.
   trolleybus: [{ key: "veh-trolleybus", weight: 1 }],
 };
 
-/** The trolleybus's livery by swatch: white body, red roof, green skirt, like Lublin's. */
-export const TROLLEY_LIVERY: Readonly<Record<string, string>> = { paint: "#e8ebe6", wall: "#b0242c", "wall-dark": "#1f7a45" };
+/**
+ * The trolleybus's livery by swatch, MPK Lublin's (the user's photo of 4.12): white band, red roof and top
+ * band, green skirt; its windows' band is the palette's black. The albedo under the photo's sunlit
+ * #e22a30 and #278334.
+ */
+export const TROLLEY_LIVERY: Readonly<Record<string, string>> = { paint: "#e8ebe6", wall: "#c4242c", "wall-dark": "#21823a" };
 
 /**
  * The look of a body for a tint seed, among those whose model has loaded (`has`); null when none

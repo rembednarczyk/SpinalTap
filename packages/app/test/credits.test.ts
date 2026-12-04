@@ -46,6 +46,7 @@ describe("credits (ADR-0063)", () => {
       "sketchfab-asian-shop-pack",
       "sketchfab-avika-street-food-cart",
       "sketchfab-cctv-camera",
+      "sketchfab-city-bus-5236",
       "sketchfab-cyberpunk-car",
       "sketchfab-cyberpunk-doors-and-windows",
       "sketchfab-cyberpunk-drone",
@@ -79,7 +80,8 @@ describe("credits (ADR-0063)", () => {
     for (const c of CREDITS.filter((x) => x.license === "CC-BY-4.0")) {
       expect(c.changed, c.id).toBe(true);
       for (const f of c.files) {
-        const row = readme(f).split("\n").find((l) => l.startsWith("|") && l.includes(`| ${c.title} |`));
+        // A "|" of a title is escaped in its table cell ("City Bus - rigged \| РоАЗ-5236").
+        const row = readme(f).split("\n").find((l) => l.startsWith("|") && l.includes(`| ${c.title.split("|").join("\\|")} |`));
         expect(row, `${dirname(f)}/README.md has no row for ${c.title}`).toBeDefined();
         expect(row).toContain(`[${c.author}](${c.authorUrl})`);
         expect(row).toContain(`(${c.url})`);

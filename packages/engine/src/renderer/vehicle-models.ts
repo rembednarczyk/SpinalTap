@@ -13,7 +13,7 @@ import { solidDoor } from "./vehicle-door-shell";
  * red roof like Lublin's, with its two booms up to the wires. Each has a far version of a few
  * boxes. With `vehicle-props.glb` (ADR-0058 stage 4) a vehicle has the look its variant picks,
  * fitted to its body, with that model's phone (`-lite`) and far (`-far`) versions; the
- * trolleybus is then Quaternius' bus lengthened, with the same booms. Pure data, no Babylon.
+ * trolleybus is then Yo.Ri's РоАЗ-5236 in MPK Lublin's livery, with the same booms. Pure data, no Babylon.
  */
 
 export interface VehicleTemplate {
@@ -174,11 +174,11 @@ const trolleybus = (data: CityKitData): VehicleTemplate => {
   const { width, length } = VEHICLE_SIZE.trolleybus;
   const hw = width / 2;
   const hl = length / 2;
-  box(sink, data, { x: 0, y: 1.75, z: 0 }, [hw, 1.15, hl], "paint", "#e8ebe6");
-  box(sink, data, { x: 0, y: 0.62, z: 0 }, [hw + 0.01, 0.3, hl + 0.01], "paint", "#1f7a45");
+  box(sink, data, { x: 0, y: 1.75, z: 0 }, [hw, 1.15, hl], "paint", TROLLEY_LIVERY.paint);
+  box(sink, data, { x: 0, y: 0.62, z: 0 }, [hw + 0.01, 0.3, hl + 0.01], "paint", TROLLEY_LIVERY["wall-dark"]);
   box(sink, data, { x: 0, y: 1.95, z: -0.3 }, [hw + 0.015, 0.5, hl - 0.5], "glass-dark");
   box(sink, data, { x: 0, y: 1.8, z: hl + 0.01 }, [hw - 0.15, 0.75, 0.02], "glass-blue");
-  box(sink, data, { x: 0, y: 2.97, z: 0 }, [hw - 0.08, 0.08, hl - 0.2], "paint", "#b0242c");
+  box(sink, data, { x: 0, y: 2.97, z: 0 }, [hw - 0.08, 0.08, hl - 0.2], "paint", TROLLEY_LIVERY.wall);
   for (const sx of [-1, 1]) {
     box(sink, data, { x: sx * 0.85, y: 0.9, z: hl + 0.02 }, [0.2, 0.09, 0.02], "headlight");
     box(sink, data, { x: sx * 0.95, y: 0.95, z: -hl - 0.02 }, [0.14, 0.12, 0.02], "taillight");

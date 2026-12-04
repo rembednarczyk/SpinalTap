@@ -8,17 +8,17 @@ body. Near models, one per look, style `veh-<body>`:
 - `veh-dirty`: 3D Error 404's Dirty car (CC-BY 4.0, E5), an old saloon, a sedan's body;
 - `veh-suv`, `veh-pickup`: Kenney Car Kit's SUV and pickup (CC0), a van's body;
 - `veh-garbage`: Kenney Car Kit's garbage truck (CC0), a delivery's body;
-- `veh-trolleybus`: Quaternius' bus (Public Transport Pack, CC0) lengthened to Lublin's 12 m trolleybus
-  (its middle stretched, the cab and the tail kept), the roof's gear and the booms drawn by the engine.
+- `veh-trolleybus`: Yo.Ri's РоАЗ-5236 (CC-BY 4.0, the user's pack of 4.12), a 12 m city bus as Lublin's
+  trolleybus in the livery of MPK Lublin (`city_vehicle_livery`), the roof's gear and the booms drawn by the engine.
 Each near model also has `<key>-lite` (the phone's, style `veh-lite`) and `<key>-far` (style `veh-far`, a few
 boxes after its silhouette, slice by slice along its length); so have the city kit's own cars (`car-sedan`...,
 read from packages/app/public/city/city-kit.glb itself), whose near models stay in the kit.
 
 Colours per triangle: Kenney's from its colormap (`city_kit.car_roles`), a textured model's by the value of its
-mean texel (`bands`; emissive texels become the nearest neon; with `settle` smoothed over its mesh), an OBJ's by
-material name. The `paint` swatch is
-tinted per vehicle by the engine; the trolleybus's livery is tinted by swatch (`wall` its red roof, `wall-dark`
-its green skirt). Node `extras`: {"size", "styles", "credit": source id for CC-BY}.
+mean texel (`bands`; emissive texels become the nearest neon; with `settle` smoothed over its mesh), the
+trolleybus's by its livery's bands cut into its mesh (`city_vehicle_livery`). The `paint` swatch is tinted per
+vehicle by the engine; the trolleybus's livery is tinted by swatch (`paint` white, `wall` red, `wall-dark` green).
+Node `extras`: {"size", "styles", "credit": source id for CC-BY}.
 
 Usage: python3 -I tools/city_kit.py --vehicles DIR --out DIR (DIR as filled by tools/assets/fetch.mjs).
 """
@@ -37,6 +37,7 @@ from city_vehicle_roles import settle_roles
 from city_vehicle_skin import fitted_normals, skin_images, skin_model
 from city_vehicle_wheels import wheels
 from city_vehicle_doors import cut_door
+from city_vehicle_livery import far as livery_far, lite as livery_lite, trolleybus as livery_trolleybus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.join(HERE, '..', 'packages', 'app', 'public', 'city', 'city-kit.glb')
@@ -52,7 +53,7 @@ TROLLEY_BODY = 3.05
 CYBER = ('sketchfab-cyberpunk-car', 'cyberpunk_car.glb')
 DIRTY = ('sketchfab-dirty-car', 'dirty_car.glb')
 KENNEY = 'kenney-car-kit-2'
-BUS = ('quaternius-public-transport', 'OBJ/Bus.obj')
+BUS = ('sketchfab-city-bus-5236', 'city_bus_-_rigged__-5236.glb')
 
 # A textured car by the value of its mean texel: (upper bound, role) in turn.
 CYBER_BANDS = [(0.06, 'tyre'), (0.1, 'trim'), (0.16, 'paint'), (0.25, 'metal'), (9, 'trim-light')]
@@ -60,9 +61,10 @@ DIRTY_BANDS = [(0.12, 'tyre'), (0.3, 'trim'), (0.45, 'metal'), (9, 'paint')]
 
 # key, body, source, file, yaw (deg about Y, front to +Z), options
 #   bands: value bands of a textured model; materials: material name -> role (or 'bands:<list>' by value)
-#   obj: an OBJ's material name -> role; lights: the role whose front half is headlight, rear half taillight
+#   livery: the trolleybus's own roles and far version (`city_vehicle_livery`); wheels: (roles, share) as `WHEELS`
+#   lights: the role whose front half is headlight, rear half taillight
 #   glass: (lowest height share, highest |normal y|, z share range) where the paint above the belt is glass
-#   roof: role of the up-facing triangles of the top tenth; lengthen: (z0, z1) shares of the length stretched
+#   roof: role of the up-facing triangles of the top tenth
 #   proportional: its height scaled as its length (not stretched to the body's)
 #   settle: its roles settled over its mesh (dark rims, no specks; `city_vehicle_roles`)
 #   skin: its close-up `-hi` whole on its own UVs and texture (`city_vehicle_skin`, user's notes of 21.11)
@@ -73,10 +75,8 @@ VEHICLES = [
     ('veh-suv', 'van', (KENNEY, 'x/Models/GLB format/suv.glb'), 0, {'kenney': True}),
     ('veh-pickup', 'van', (KENNEY, 'x/Models/GLB format/truck.glb'), 0, {'kenney': True}),
     ('veh-garbage', 'delivery', (KENNEY, 'x/Models/GLB format/garbage-truck.glb'), 0, {'kenney': True}),
-    ('veh-trolleybus', 'trolleybus', BUS, -90, {
-        'obj': {'Top': 'paint', 'Material': 'tyre', 'Bottom': 'wall-dark', 'Bumper': 'trim', 'Windows': 'glass-dark', 'Details': 'metal', 'Lights': 'lights'},
-        # The whole of Quaternius' bus near (1530 triangles in Bus.obj; decision of the user of 20.11: the models as their originals).
-        'lights': 'lights', 'roof': 'wall', 'lengthen': (0.22, 0.72), 'near': 1600}),
+    # РоАЗ-5236 in MPK Lublin's livery (4.12): 843 triangles of body cut by its bands, wheels and lamps, near some 2 thousand.
+    ('veh-trolleybus', 'trolleybus', BUS, 0, {'livery': True, 'near': 2000, 'wheels': (('tyre', 'metal'), 4)}),
 ]
 # The city kit's own cars (front -Z in the kit): their phone and far versions.
 KIT_CARS = [('car-sedan', 'sedan'), ('car-hatchback', 'hatchback'), ('car-taxi', 'taxi'), ('car-van', 'van'), ('car-delivery', 'delivery')]
@@ -153,17 +153,6 @@ def fit(P, body, height=None):
     return (P - np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])) * (np.array([w, height or hgt, l]) / (hi - lo))
 
 
-def lengthen(P, z0, z1, length):
-    """Stretches the part between the shares z0 and z1 of the length so the whole is `length` long; the rest moves."""
-    flat = P.reshape(-1, 3).copy()
-    lo, hi = flat[:, 2].min(), flat[:, 2].max()
-    a, b = lo + (hi - lo) * z0, lo + (hi - lo) * z1
-    k = (length - (hi - lo) + (b - a)) / (b - a)
-    z = flat[:, 2]
-    flat[:, 2] = np.where(z < a, z, np.where(z > b, z + (b - a) * (k - 1), a + (z - a) * k))
-    return flat.reshape(-1, 3, 3)
-
-
 def tidy(P, roles, opts):
     """Lights split front and back, glass above a sports car's belt, the roof's role."""
     flat = P.reshape(-1, 3)
@@ -237,59 +226,6 @@ def far_lod(P, roles):
     return np.concatenate(out).astype(np.float64), out_roles
 
 
-def ear_clip(poly):
-    """Triangles of a planar polygon (Bus.obj has concave n-gons a fan would cut across), by ear clipping in
-    the plane of its Newell normal."""
-    pts = np.array(poly)
-    n = sum(np.cross(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts)))
-    n = n / max(np.linalg.norm(n), 1e-12)
-    # A right-handed basis (u, v, n) of its plane: the polygon runs counter-clockwise in (u, v).
-    u = np.cross(n, [1, 0, 0] if abs(n[0]) < 0.9 else [0, 1, 0])
-    u /= np.linalg.norm(u)
-    uv = np.stack([pts @ u, pts @ np.cross(n, u)], 1)
-    idx = list(range(len(pts)))
-    out = []
-
-    def cross(o, a, b):
-        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-    guard = 0
-    while len(idx) > 3 and guard < 1000:
-        guard += 1
-        for k in range(len(idx)):
-            a, b, c = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]
-            if cross(uv[a], uv[b], uv[c]) <= 1e-12:
-                continue
-            if any(cross(uv[a], uv[b], uv[p]) >= 0 and cross(uv[b], uv[c], uv[p]) >= 0 and cross(uv[c], uv[a], uv[p]) >= 0 for p in idx if p not in (a, b, c)):
-                continue
-            out.append([pts[a], pts[b], pts[c]])
-            idx.pop(k)
-            break
-        else:
-            break
-    for k in range(1, len(idx) - 1):
-        out.append([pts[idx[0]], pts[idx[k]], pts[idx[k + 1]]])
-    return out
-
-
-def obj_polygons(path):
-    """Triangles of an OBJ and the material name of each, n-gons ear-clipped."""
-    V, P, mats, cur = [], [], [], ''
-    for line in open(path, encoding='utf-8', errors='replace'):
-        p = line.split()
-        if not p:
-            continue
-        if p[0] == 'v':
-            V.append([float(x) for x in p[1:4]])
-        elif p[0] == 'usemtl':
-            cur = ' '.join(p[1:])
-        elif p[0] == 'f':
-            idx = [int(t.split('/')[0]) for t in p[1:]]
-            tris = ear_clip([V[i - 1 if i > 0 else len(V) + i] for i in idx])
-            P += tris
-            mats += [cur] * len(tris)
-    return np.array(P, np.float64), mats
-
-
 def kit_car(key):
     """A car of city-kit.glb as triangles and roles (its swatch by UV), turned front to +Z."""
     j, blob = read_glb(KIT)
@@ -309,9 +245,8 @@ def source(folder, key, src, yaw, body, opts, tex=None):
     """The fitted model and its roles; for a textured one with `tex` (a dict), its turned and fitted normals and
     its UVs and images too (the skin of its close-up, `city_vehicle_skin`)."""
     path = os.path.join(folder, src[0], src[1])
-    if src[1].endswith('.obj'):
-        P, mats = obj_polygons(path)
-        roles = [opts['obj'].get(m, 'trim') for m in mats]
+    if opts.get('livery'):
+        P, roles = livery_trolleybus(path)
     elif opts.get('kenney'):
         P, roles = kenney_roles(path)
     else:
@@ -322,11 +257,6 @@ def source(folder, key, src, yaw, body, opts, tex=None):
     if tex is not None and 'N' in tex:
         tex['N'] = turn(tex['N'], yaw)
         tex['turned'] = P
-    if 'lengthen' in opts:
-        w, _, l = SIZE[body]
-        flat = P.reshape(-1, 3)
-        P = P * (w / (flat[:, 0].max() - flat[:, 0].min()))
-        P = lengthen(P, *opts['lengthen'], l)
     height = TROLLEY_BODY if body == 'trolleybus' else None
     if opts.get('proportional'):
         # A low sports car stays low: its height scaled as its length, never above the body.
@@ -340,11 +270,16 @@ def source(folder, key, src, yaw, body, opts, tex=None):
 GLOWS = {name for name, _, kind in SWATCHES if kind == 'glow'}
 
 
-def reduce(P, roles, target):
+# The wheels' roles simplified on their own and their share of the budget (a sixth): the tyres; the trolleybus's
+# rims too, whose bolts and twin rear wheels would otherwise eat its body's budget.
+WHEELS = (('tyre',), 6)
+
+
+def reduce(P, roles, target, wheels=WHEELS):
     """Quadric simplification (`city_qem`, meshoptimizer) with the lamps and neon (a tenth of the budget) and the
     tyres (a sixth) on their own: small or round, they would melt into the body, and the lamps are what shows at
     night. Vertex clustering tore the near and phone versions (holes, wedges, a wheel off; audit of 20.11)."""
-    groups = [(lambda r: r in GLOWS, target // 10), (lambda r: r == 'tyre', target // 6)]
+    groups = [(lambda r: r in GLOWS, target // 10), (lambda r: r in wheels[0], target // wheels[1])]
     rest = np.ones(len(P), bool)
     outP, outR = [], []
     for test, budget in groups:
@@ -359,13 +294,13 @@ def reduce(P, roles, target):
     return np.concatenate(outP + [Q]), outR + R
 
 
-def lods(key, P, roles, high_tris=None, near_tris=NEAR_TRIS):
+def lods(key, P, roles, high_tris=None, near_tris=NEAR_TRIS, far=far_lod, wheels=WHEELS, lite=None):
     """The near, phone and far versions of a fitted model, and with `high_tris` its close-up `-hi`:
-    (key, triangles, roles) each."""
-    near = reduce(P, roles, near_tris)
-    lite = reduce(P, roles, LITE_TRIS)
-    far = far_lod(P, roles)
-    hi = [(f'{key}-hi', *reduce(P, roles, high_tris))] if high_tris else []
+    (key, triangles, roles) each; `lite` makes the phone's version its own way (the trolleybus's livery)."""
+    near = reduce(P, roles, near_tris, wheels)
+    lite = lite(P, roles, LITE_TRIS, lambda Q, r, t: reduce(Q, r, t, wheels)) if lite else reduce(P, roles, LITE_TRIS, wheels)
+    far = far(P, roles)
+    hi = [(f'{key}-hi', *reduce(P, roles, high_tris, wheels))] if high_tris else []
     return [(key, *near), (f'{key}-lite', *lite), (f'{key}-far', *far), *hi]
 
 
@@ -458,7 +393,8 @@ def build_vehicles(folder, out_dir):
             images += list(zip((f'skin:{key}', f'skin-glow:{key}'), skin_images(tex['base'], tex['emissive'], tex['uv'], roles)))
             print(f"{m['key']:24s} verts {len(m['pos']):5d} tris {len(m['ind']) // 3:5d} skin {key}")
             high = None
-        for k, Q, r in lods(key, P, roles, high, near):
+        far, lite = (livery_far, livery_lite) if opts.get('livery') else (far_lod, None)
+        for k, Q, r in lods(key, P, roles, high, near, far, opts.get('wheels', WHEELS), lite):
             style = f'veh-{body}' if k == key else 'veh-hi' if k.endswith('-hi') else 'veh-lite' if k.endswith('-lite') else 'veh-far'
             emit(k, body, Q, r, [style], credit, int(high * MAX_OVER) if k.endswith('-hi') else max(MAX_TRIS, int(near * MAX_OVER)) if k == key else MAX_TRIS)
     for key, body in KIT_CARS:
