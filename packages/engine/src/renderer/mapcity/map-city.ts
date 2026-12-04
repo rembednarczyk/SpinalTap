@@ -254,11 +254,12 @@ export class MapCity {
    * Levels of detail from the camera, the water's ripples and the signs' hum; the interior mode over
    * them (ADR-0082 §3.8): with `keep`, the box round a closed hall the eye is in, the cells, terrains
    * and furniture clear of it and the skyline go off; null puts them back. `focus`: where the light
-   * slots are centred (what the camera follows, `light-focus.ts`).
+   * slots are centred (what the camera follows, `light-focus.ts`); `names`: the place the plaques'
+   * names are chosen round (`NameRows`), the destination's platform during a metro ride.
    */
-  update(dt: number, eye: Vec3, frozen: boolean, keep: Box2 | null = null, focus: Vec3 = eye): void {
+  update(dt: number, eye: Vec3, frozen: boolean, keep: Box2 | null = null, focus: Vec3 = eye, names: Vec3 = focus): void {
     this.look.update(dt, frozen);
-    if (this.names.focus(focus.x, focus.z)) this.names.mark(this.cells.values());
+    if (this.names.focus(names.x, names.z)) this.names.mark(this.cells.values());
     this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []));
     this.furniture.current?.update(eye);
     this.lamps.update(eye, keep === null, [focus.x, focus.z]);
