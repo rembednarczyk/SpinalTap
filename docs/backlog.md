@@ -24,6 +24,16 @@ Animacje ruchu (dawna pozycja 1) zdjęte 1.12: chód w bok i w poprzek, bieg i k
 
 Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
 
+**Cały Lublin (decyzja użytkownika 4.12, ADR-0114).** Najpierw skalowanie (E0 pomiar i kontrakt kafla, E1 treść poza paczką JS, E2 id i zapis per kafel, E3 dane wejściowe poza gitem, E4 skan i testy per kafel, E5 pilot jednej dzielnicy), potem surowy import dzielnic bez sprawdzeń krawędzi; szwy po scaleniu całości. Status dzielnic:
+
+| Dzielnica | Status |
+|---|---|
+| Krakowskie Przedmieście | kuracja |
+| Stare Miasto | kuracja |
+| Podzamcze | kuracja |
+| Nabrzeże | kuracja |
+
+
 - G-096 / T-058: narożnik Starego Miasta za z = −240 (Pałac Ordynacki w66335239, Kuria w66293168 i 5 budynków), uskok gruntu Krakowskiego na x = 460, z −270..−240; propozycja: `stare-miasto` minZ −270.
 - G-556: budynki ze środkiem poza mapą (49 w skanie `edge-building-dropped`). Poprawka w gałęzi `ccr-ec2c4269-ilh8k8-g556` przycina je do brzegu; pełne bryły (m.in. Szkoła Urszulanek r14476826, XVI LO w66330436, Probostwo 7 w444375255, Towarowa 29 w171014944, Pałac Morskich, Cicha 6) wrócą z poszerzeniem.
 - G-556, płyty płytsze niż 3 m od brzegu (zostają poza grą do poszerzenia): Probostwo 7 w444375255 (12,1 m², 1,0 m), Towarowa 29 w171014944 (15,9 m², 1,4 m), Pałac Morskich w67884888 (20,9 m², 2,1 m), w227679355 Podzamcze (613; 579) (9,1 m², 2,4 m); skrawki poniżej 6 m²: w66324534 Lubartowska 8, w66335123 (T-058), w67504437 Pałac Tarłów (T-057), w151379173 Montażowa 16a, w227679367, w227679402 Probostwo 5b, w227679417.
