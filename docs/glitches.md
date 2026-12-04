@@ -2568,6 +2568,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine/src/npr (toon-point-lights), Rendering / NPR
 - Wprowadzone w PR #1330 (scalony 4.12); kierunek poprawki w dopisku ADR-0047 „Konsekwencje”.
 
+### G-1102 Neon trolejbusu migocze z dalszych odległości
+- Ważność: S4 · Zasięg: trolejbusy na liniach, każda dzielnica
+- Opis: Po #1338 neon warstwy 2077 na trolejbusie to linia 2 cm wzdłuż krawędzi dachu. Na zrzutach z podglądu (scratchpad sesji, pojazdy/po3) jest kropkowana; z dalszych odległości przekrój spada poniżej piksela, więc w ruchu i na telefonie będzie migotać (aliasing cienkiej geometrii). Zgłoszenie weryfikatora PR #1338. Kierunek: minimalna szerokość linii w pikselach albo neon tylko w LOD near, w lite i far zastąpiony pasem w teksturze.
+- Status: nowe
+- Pakiet właściciela: tools/city_vehicle_livery.py, packages/engine (vehicle-props), Rendering / NPR
+
+### G-1103 Barwy trolejbusu odbiegają od zdjęcia wozu 4035
+- Ważność: S4 · Zasięg: trolejbusy na liniach
+- Opis: Po #1338 trolejbus odbiega od wzoru (docs/world/koncepty/pojazdy/mpk-lublin-trolejbus-barwy.jpg) w szczegółach widocznych z bliska: biały pas wychodzi liliowo-szary (próbka paint #c8ccd4 niebieskawa, kanał nie przekroczy #ff); szyby granatowe zamiast czarnych; biały łuk jest na obu bokach, a na zdjęciu tylko na lewym boku pod oknem kierowcy (opis w ADR-0058 jako panel przednich drzwi też się nie zgadza); nad szybą czołową czerwony pas zamiast czarnego przodu. Zgłoszenie weryfikatora PR #1338. Kierunek: próbka bieli bez odcienia w palecie zestawu, łuk tylko po stronie kierowcy, czarny przód nad szybą, poprawka opisu w ADR-0058.
+- Status: nowe
+- Pakiet właściciela: tools/city_vehicle_livery.py, Rendering / NPR
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
