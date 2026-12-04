@@ -239,3 +239,22 @@ Audyt wypieczonych plików (20.11, wszystkie `.glb`, podgląd każdego modelu w 
   - (a) własna bryła 4,46 × 1,63 m w core (`VehicleModel`, kontrakt i złoty hash);
   - (b) szerokość wyglądu w extras i silnik, który jej nie rozciąga, przy kolizji 1,82 m i progu skanu 0,89.
   Do decyzji orkiestratora i użytkownika.
+
+## Wdrożenie 4.12: akcenty Lublina 2077 na Porsche 930 (decyzja użytkownika 4.12)
+- **Co:** Porsche zostaje 930 Turbo, a cyberpunk dostaje w szczegółach (restomod). Akcenty są w skórze i palecie plików wyglądu, bez własnych siatek i wywołań rysowania, we wszystkich wersjach (zbliżenie `-hi`, blisko, telefon `-lite`, daleko); wypiek `tools/city_vehicle_accents.py` (dane `PORSCHE_ACCENTS` w `tools/city_vehicle_look_table.py`), komórki `tools/city_vehicle_accent_cells.py`:
+  - LED-y progów: najniższe 4 cm lakieru progu między nadkolami (0,14–0,31 m), oba boki; pierwsza wersja na czarnej listwie (`930_plastics`) miała w wersji bliskiej 0,006 m² i nocą jej nie było widać;
+  - krawędź LED spojlera „wieloryba”: tylne 5 cm gumowej wargi przez całą szerokość;
+  - świecące tablice z przodu i z tyłu: biała, niebieski pas UE, „LU 2077” (litery Lublina) rysowane czcionką z kropek 5 × 7;
+  - pas frakcji wzdłuż boków (pas 0,36–0,44 m, końce pochylone): zieleń Hebi #4fa85c (gang ulicy z myjni, ta sama co `jacket-hebi`). Repo nie miało palety frakcji: jest teraz `packages/engine/src/renderer/faction-colors.ts` (Hebi, Tessen), z którego bierze też `loadout.ts`;
+  - ekran nawigacji w desce (mapa, rzeka, trasa w cyjanie, pinezka): część kabiny z narzędzia (`nav` w `PORSCHE_CABIN`, 10 trójkątów z ramką), widoczny z fotela w zbliżeniu.
+- **Gdzie:** komórki skóry zbliżenia `nav` (256, 832, 128 × 80), `plate-lit` (384, 832, 128 × 32), `led` (384, 864, 32 × 32) jako samoświecące (alfa 0, poświata w bliźniaczej teksturze), `livery` (256, 960, 256 × 64) jako komórka tintowana z maską `lit`: teksele pasa alfa 255 (stały kolor), lakieru 128 (kolor auta). Wersje palety: LED-y na `neon-cyan`, tablice na `win-white`, pas na `wall` (#b4bac4), który silnik tintuje do zieleni Hebi (`VehicleVariant.livery`, `tintTo`), więc pas ma ten sam kolor przy każdym lakierze.
+- **Noc i dzień:** samoświecenie jak lampy i neony miasta: nocą świeci (poświata 0,55), w dzień ten sam płaski kolor bez blasku (`selfLit` 0,5); bez nowych świateł sceny.
+- **Wzorce i różnice:**
+  - atlas tekstur z kanałem emisji (maska): komórka na akcent, kod alfa mówi, co świeci, co jest tintowane, a co ma stały kolor (ADR-0022). Różnica: maska jest na teksel tylko w komórce pasa (kształt pasa nie trzyma się trójkątów źródła); w pozostałych cała komórka ma jeden kod, a kształt daje rzut UV (tablice na swoje pudełko, pas na okno boku);
+  - dyskretne LOD na poziom (Luebke i in. 2002), daleka wersja jak ostatni poziom mipmapy: akcent to uśredniony kolor komórki (swatch) na łacie nad pudełkiem bryły. Różnica: każdy poziom robi akcenty po swojemu. Zbliżenie i blisko tną je w siatkę (płaszczyzny jak w `city_vehicle_livery.cut`), daleko ma łaty, a telefon nakładki: czworokąty swatchy nad uproszczoną karoserią (rzutowana naklejka, promienie Möllera i Trumbore'a). Wycięte w siatkę przed uproszczeniem zostawiały krawędzie, które uproszczenie trzymało jako brzegi: 187 promieni przez karoserię tam, gdzie wersja bliska je zatrzymuje (z 1508), wobec 139 na main; z nakładkami 141. Trójkąty nakładek (18) idą z udziałów reflektorów i opon (35 → 26, 58 → 48): zabrane reszcie karoserii od 12 w górę gubiły panel drzwi kierowcy;
+  - restomod: kształt, proporcje i detal 930 bez zmian (zasady lokacji: komiksowy realizm), cyberpunk tylko w świetle i kolorze. Różnica wobec prawdziwego restomodu: bez zmian w bryle (poszerzeń, felg), bo bryła i kolizja są z core.
+- **Liczby (przed → po):**
+  - zbliżenie 11 689 → 11 867 trójkątów (limit 12 000), 11 971 → 12 336 wierzchołków, plik 2 475 496 → 2 495 772 B (limit 2600 KiB), skóra PNG 2 053 015 → 2 059 679 B, poświata 107 757 → 113 003 B;
+  - blisko 2114 → 2461 trójkątów, 5526 → 6041 wierzchołków; telefon 350 → 349; daleko 100 → 122; `veh-porsche.glb` 152 624 → 166 056 B;
+  - pamięć skóry bez zmian (2048² i poświata 1024², ok. 28 MB z mipmapami na wczytany wygląd); pula zbliżeń na CPU (14 miejsc × 40 B na wierzchołek) 6,70 → 6,91 MB;
+  - Datsun bez zmian bajtów; wypiek deterministyczny (dwa przebiegi, te same bajty).

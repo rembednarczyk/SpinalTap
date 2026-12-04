@@ -1,0 +1,1 @@
+Porsche 930 dostaje akcenty Lublina 2077: LED-y progów i krawędzi spojlera, świecące tablice „LU 2077”, zielony pas gangu Hebi na bokach i ekran nawigacji w desce; nocą świecą, w dzień tylko kolor (ADR-0058, decyzja 4.12).
