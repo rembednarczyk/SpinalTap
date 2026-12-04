@@ -1,58 +1,68 @@
 import type { Vec3 } from "@seki/core";
 import { SCENE_LAMP_GROUPS, type SceneLamp, type SceneLampGroup } from "@seki/sim";
-import type { ToonMaterials } from "../../npr/toon-material";
+import { LIGHT_FAR, type ToonMaterials } from "../../npr/toon-material";
 
-/** On past `near`, a group stays on this much farther before it goes off (m): no flicker at the edge. */
-const HOLD = 5;
 /**
- * How many of the scenes' lights are registered at once, the nearest to the eye: the toon shader has eight point
- * slots and gives them in registration order near the eye (`addLight`), so a market of 171 festoons registered whole
- * would light whichever stalls came first, not the ones round the player; the rest of the slots stay for the
- * street's other lights.
+ * How many of the scenes' lights are registered at once, the nearest to the eye: more than the toon shader's eight
+ * point slots, which go to the nearest of all lights (`ToonPointLights`), so the first light left without a slot is
+ * among them and the slots fade towards it. A market of 171 festoons registered whole would sort them all each frame.
  */
-export const SCENE_LAMP_SLOTS = 5;
-/** The eye moves this far before the nearest lights are picked again (m). */
-const REPICK = 1;
+export const SCENE_LAMP_SLOTS = 12;
+/**
+ * A scene's light is registered only nearer than this to the eye (m): past LIGHT_FAR the shader gives it nothing, so it
+ * comes in dark and brightens as the eye nears, instead of switching on when a group's place comes near.
+ */
+export const SCENE_LAMP_REACH = LIGHT_FAR + 5;
+/** The eye moves this far before the nearest lights are picked again (m): small, so the slots' edge stays among them. */
+const REPICK = 0.1;
+
+/** A group and how far its lamps lie from its centre at most. */
+interface Spread {
+  readonly group: SceneLampGroup;
+  readonly radius: number;
+}
 
 /**
- * The scenes' lights on the map (`SCENE_LAMP_GROUPS`, ADR-0102 point 5): of the groups whose place is near the eye
- * while the city is out (not in a closed hall, ADR-0082 §3.8), the `SCENE_LAMP_SLOTS` lights nearest the eye are
- * registered, the others not, so the toon shader's few light slots light the stalls round the player. The lights'
- * fittings are the scenes' models; this part draws nothing. A part of the map city, as Alchemia's pavilion lamps are
- * of its view (`PavilionLamps`).
+ * The scenes' lights on the map (`SCENE_LAMP_GROUPS`, ADR-0102 point 5): while the city is out (not in a closed hall,
+ * ADR-0082 §3.8), the `SCENE_LAMP_SLOTS` lights nearest the eye within `SCENE_LAMP_REACH` are registered, the others
+ * not; the toon shader gives its few slots to the nearest and fades them at the edge, so the stalls round the player
+ * are lit and none pops on. The lights' fittings are the scenes' models and their far glow `LampHalos`; this part
+ * draws nothing. A part of the map city, as Alchemia's pavilion lamps are of its view (`PavilionLamps`).
  */
 export class SceneLamps {
-  private readonly on = new Set<string>();
   private readonly lit = new Map<string, SceneLamp>();
+  private readonly spreads: readonly Spread[];
   private picked: Vec3 | null = null;
 
   constructor(
     private readonly materials: Pick<ToonMaterials, "addLight" | "removeLight">,
-    private readonly groups: readonly SceneLampGroup[] = SCENE_LAMP_GROUPS,
-  ) {}
+    groups: readonly SceneLampGroup[] = SCENE_LAMP_GROUPS,
+  ) {
+    this.spreads = groups.map((group) => ({ group, radius: Math.max(0, ...group.lamps.map((l) => Math.hypot(l.at.x - group.centre.x, l.at.z - group.centre.z))) }));
+  }
 
-  /** Each frame: the groups near their places on (`allowed` false: all off), their nearest lights registered. */
+  /** Each frame: the lights nearest the eye registered (`allowed` false: none). */
   update(eye: Vec3, allowed: boolean): void {
-    let changed = false;
-    for (const g of this.groups) {
-      const was = this.on.has(g.id);
-      const d = Math.hypot(eye.x - g.centre.x, eye.z - g.centre.z);
-      const want = allowed && d < g.near + (was ? HOLD : 0);
-      if (want === was) continue;
-      if (want) this.on.add(g.id);
-      else this.on.delete(g.id);
-      changed = true;
+    if (!allowed) {
+      this.picked = null;
+      this.register([]);
+      return;
     }
-    if (!changed && this.picked && Math.hypot(eye.x - this.picked.x, eye.y - this.picked.y, eye.z - this.picked.z) < REPICK) return;
+    if (this.picked && Math.hypot(eye.x - this.picked.x, eye.z - this.picked.z) < REPICK) return;
     this.picked = { ...eye };
-    const near = (l: SceneLamp) => Math.hypot(eye.x - l.at.x, eye.y - l.at.y, eye.z - l.at.z);
-    const nearest = this.groups
-      .filter((g) => this.on.has(g.id))
-      .flatMap((g) => g.lamps)
-      .map((l) => ({ l, d: near(l) }))
-      .sort((a, b) => a.d - b.d || (a.l.key < b.l.key ? -1 : 1))
-      .slice(0, SCENE_LAMP_SLOTS)
-      .map((x) => x.l);
+    const near: { l: SceneLamp; d: number }[] = [];
+    for (const { group, radius } of this.spreads) {
+      if (Math.hypot(eye.x - group.centre.x, eye.z - group.centre.z) - radius >= SCENE_LAMP_REACH) continue;
+      for (const l of group.lamps) {
+        const d = Math.hypot(eye.x - l.at.x, eye.z - l.at.z);
+        if (d < SCENE_LAMP_REACH) near.push({ l, d });
+      }
+    }
+    near.sort((a, b) => a.d - b.d || (a.l.key < b.l.key ? -1 : 1));
+    this.register(near.slice(0, SCENE_LAMP_SLOTS).map((x) => x.l));
+  }
+
+  private register(nearest: readonly SceneLamp[]): void {
     const keep = new Set(nearest.map((l) => l.key));
     for (const key of [...this.lit.keys()]) {
       if (keep.has(key)) continue;
@@ -66,9 +76,9 @@ export class SceneLamps {
     }
   }
 
-  /** The groups on now (tests, debug). */
+  /** The groups with a light registered now (tests, debug). */
   get groupsOn(): readonly string[] {
-    return [...this.on];
+    return this.spreads.filter((s) => s.group.lamps.some((l) => this.lit.has(l.key))).map((s) => s.group.id);
   }
 
   /** The keys of the lights registered now (tests, debug). */

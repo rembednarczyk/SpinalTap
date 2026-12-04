@@ -1,7 +1,7 @@
 import type { Vec3 } from "@seki/core";
 import { ALCHEMIA_PAVILION, PAVILION_CAMP_LAMP, PAVILION_CENTRE, PAVILION_NAV_LAMP } from "@seki/sim";
 import type { PointLightDef } from "../../npr/lighting";
-import type { ToonMaterials } from "../../npr/toon-material";
+import { LIGHT_FAR, type ToonMaterials } from "../../npr/toon-material";
 
 /**
  * The two lamps of the pavilion's roof scene (`docs/lokacje/alchemia-pawilon-dach.md`, §13 of `docs/zasady-lokacji.md`),
@@ -9,7 +9,7 @@ import type { ToonMaterials } from "../../npr/toon-material";
  * neon's accent), and the green bulkhead lamp over the ladder's foot and the service door (the way up stands out in the
  * green of the ways). Each in its fitting (Blender's models `rd-ren-table`, `rd-pav-bulkhead`), clipped so neither lights
  * what is behind a wall or a slab (G-263): the lantern the roof over the restaurant, the bulkhead the ground and the box's
- * walls below the roof. On only near the pavilion, so the lights' slots go to the street everywhere else.
+ * walls below the roof. On only within reach of the pavilion; the shader gives its slots to the nearest lights.
  */
 
 const R = ALCHEMIA_PAVILION.roof;
@@ -25,8 +25,8 @@ export const PAVILION_LAMPS: readonly { readonly key: string; readonly light: Po
   },
 ];
 
-/** On within this of the pavilion's middle, off past it and the margin. */
-export const PAVILION_LAMPS_NEAR = 30;
+/** On within this of the pavilion's middle, off past it and the margin: past the toon shader's fade (`LIGHT_FAR`), so they come in dark. */
+export const PAVILION_LAMPS_NEAR = LIGHT_FAR + 5;
 const HOLD = 5;
 
 export class PavilionLamps {
