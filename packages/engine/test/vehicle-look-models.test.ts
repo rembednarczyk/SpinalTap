@@ -28,6 +28,8 @@ interface Look {
   readonly key: string;
   readonly name: string;
   readonly body: VehicleModel;
+  /** The bodies that wear it (`VEHICLE_VARIANTS`): its close-up stretched to each, the driver seated in each. */
+  readonly bodies: readonly VehicleModel[];
   readonly credit: string;
   /** Its height: the real car's (m), within a few centimetres. */
   readonly height: readonly [number, number];
@@ -44,9 +46,9 @@ interface Look {
 
 const LOOKS: readonly Look[] = [
   // The 930: 1.31 m high on 4.29 m (stretched up from 1.21 m in proportion), wheelbase 2.27 m.
-  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", credit: "sketchfab-porsche-911-930-turbo", height: [1.1, Number.POSITIVE_INFINITY], wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000 },
+  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", height: [1.1, Number.POSITIVE_INFINITY], wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000 },
   // The 240K GT (Skyline C110 hardtop): 1.375 m high on 4.46 m, wheelbase 2.61 m (2.63 m on the 4.5 m body).
-  { key: "veh-datsun", name: "Datsun 240K GT", body: "sedan", credit: "sketchfab-datsun-240k-gt", height: [1.33, 1.4], wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000 },
+  { key: "veh-datsun", name: "Datsun 240K GT", body: "sedan", bodies: ["sedan"], credit: "sketchfab-datsun-240k-gt", height: [1.33, 1.4], wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000 },
 ];
 
 describe.each(LOOKS)("the $name's files (4.12)", (look) => {
@@ -55,8 +57,9 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
   const near = parseCityProps(nearBytes);
   const hiFile = parseCityProps(hiBytes);
   const hiKey = `${look.key}-hi`;
-  const template = () => closeUpTemplate(kit, hiFile, hiKey, look.body, 0)!;
+  const template = (body: VehicleModel = look.body) => closeUpTemplate(kit, hiFile, hiKey, body, 0)!;
   const seat = driverSeat(vehicleSpec(look.body));
+  const seatIn = (body: VehicleModel) => driverSeat(vehicleSpec(body));
 
   it("is on the props' palette with its near, phone and far versions fitted to its body, light and credited", () => {
     expect(near.swatches).toEqual(vehicleProps.swatches);
@@ -112,12 +115,14 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
     expect(t.door!.count).toBeGreaterThan(50);
   });
 
-  it("seats the driver where the simulation does: the floor under her, her seat under her hips, no part up to her chest, the roof over her head", () => {
-    expect(seatFaults(template(), seat)).toEqual([]);
+  // On each body that wears it: the 930's close-up, baked on the hatchback's 4.1 m, is stretched 1.0976 times up and
+  // along on the sedan's 4.5 m, its cushion's front with it (0.26 m, 7 cm under her hips, verifier of PR #1352).
+  it("seats the driver where the simulation does on each body that wears it: the floor under her, her seat under her hips, no part up to her chest, the roof over her head", () => {
+    for (const body of look.bodies) expect(seatFaults(template(body), seatIn(body)), body).toEqual([]);
   });
 
-  it("closes its cabin: from the driver's eye, down all round and up, a face turned to her (the road never through the floor)", () => {
-    expect(openRays(template(), seat), "rays out of the cabin with no face turned to the eye").toEqual([]);
+  it("closes its cabin on each body that wears it: from the driver's eye, down all round and up, a face turned to her (the road never through the floor)", () => {
+    for (const body of look.bodies) expect(openRays(template(body), seatIn(body)), `${body}: rays out of the cabin with no face turned to the eye`).toEqual([]);
   });
 
   it("lines its own door, so that its window is clear from the seat (the engine's copy of it showed a black slab)", () => {

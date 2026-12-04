@@ -45,11 +45,14 @@ DATSUN = ('sketchfab-datsun-240k-gt', 'free_1972_datsun_240k_gt.glb')
 # before the front arches, the rear seats' front and the parcel shelf under the rear window (its foot at 0.96 m),
 # the dashboard's profile (z, y) from under the windscreen's foot (0.68 m, 0.89 m) to the firewall, the gauges'
 # middle, the gear lever, the steering wheel (centre y, z, radius 0.19 m as the 930's 380 mm, tilt), the cushion,
-# the seat back's recline as the game's driver lies (`car-seat-pose.ts`), the roof's outside over the cabin.
+# the seat back's recline as the game's driver lies (`car-seat-pose.ts`), the roof's outside over the cabin. The
+# cushion 0.195 m (at first 0.21): on the sedan's body (4.5 m) the close-up is stretched 1.0976 times up and along,
+# and its front 15 cm ahead of her hips came 0.26 m high, 7 cm under them (the test's 8 cm; verifier of PR #1352);
+# now 0.242 m there, 0.221 m on the hatchback's.
 PORSCHE_CABIN = {
     'floor': 0.12, 'side': 0.68, 'belt': 0.86, 'sill': 0.29, 'door': (-0.44, 0.67), 'toe': 0.5, 'firewall': 0.78,
     'rear_seat': -0.62, 'parcel': (-1.3, 0.9), 'dash': [(0.68, 0.875), (0.5, 0.875), (0.445, 0.865), (0.432, 0.855), (0.44, 0.6), (0.6, 0.55), (0.78, 0.55)],
-    'gauges': 0.8, 'gear': 0.15, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.21, 'recline': 35,
+    'gauges': 0.8, 'gear': 0.15, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.195, 'recline': 35,
     'roof_z': [-0.7, -0.4, -0.1, 0.18], 'roof_y': [1.247, 1.295, 1.31, 1.297],
 }
 
