@@ -97,12 +97,42 @@ def node_matrix(n):
     return m
 
 
-def scene_triangles(path, keep=None):
+def node_globals(j):
+    """The world matrix of every node of the scene graph, by index."""
+    parent = {c: i for i, n in enumerate(j['nodes']) for c in n.get('children', [])}
+    out = {}
+
+    def world(i):
+        if i not in out:
+            m = node_matrix(j['nodes'][i])
+            out[i] = world(parent[i]) @ m if i in parent else m
+        return out[i]
+    return {i: world(i) for i in range(len(j['nodes']))}
+
+
+def skin_matrices(j, blob, node, pr, world):
+    """Per vertex, the rest pose's blend of a skinned primitive's joints (glTF 2.0 §3.7.3: the joints'
+    world matrices times their inverse bind matrices, by weight; the node's own transform is ignored)."""
+    sk = j['skins'][node['skin']]
+    ibm = accessor(j, blob, sk['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1)
+    J = np.array([world[x] @ b for x, b in zip(sk['joints'], ibm)])
+    joints = accessor(j, blob, pr['attributes']['JOINTS_0']).astype(np.int64)
+    w = accessor(j, blob, pr['attributes']['WEIGHTS_0'])
+    total = w.sum(1, keepdims=True)
+    M = np.einsum('vk,vkij->vij', w / np.maximum(total, 1e-9), J[joints])
+    # A vertex no joint holds (weights all zero) stays with its first joint.
+    M[total[:, 0] < 1e-6] = J[joints[total[:, 0] < 1e-6, 0]]
+    return M
+
+
+def scene_triangles(path, keep=None, skins=False):
     """World-space triangles of a glTF scene: positions [T,3,3], normals [T,3,3], material index [T],
     UVs per corner [T,3,2] (NaN without TEXCOORD_0), the glTF json and its binary buffer. With `keep`,
-    only the meshes of the nodes whose name it accepts (one model out of a pack)."""
+    only the meshes of the nodes whose name it accepts (one model out of a pack). With `skins`, a
+    skinned mesh stands in its skeleton's rest pose (a rigged model's parts where its rig puts them)."""
     j, blob = read_model(path)
     out = {'p': [], 'n': [], 'mat': [], 'uv': []}
+    world = node_globals(j) if skins else None
 
     def visit(ni, parent):
         node = j['nodes'][ni]
@@ -112,12 +142,19 @@ def scene_triangles(path, keep=None):
                 P = accessor(j, blob, pr['attributes']['POSITION'])
                 N = accessor(j, blob, pr['attributes']['NORMAL']) if 'NORMAL' in pr['attributes'] else None
                 I = accessor(j, blob, pr['indices']).astype(np.int64).reshape(-1, 3) if 'indices' in pr else np.arange(len(P)).reshape(-1, 3)
-                Pw = P @ m[:3, :3].T + m[:3, 3]
+                if skins and 'skin' in node:
+                    M = skin_matrices(j, blob, node, pr, world)
+                    Pw = np.einsum('vij,vj->vi', M[:, :3, :3], P) + M[:, :3, 3]
+                    N = None if N is None else np.einsum('vji,vj->vi', np.linalg.inv(M[:, :3, :3]), N)
+                    nm = np.eye(3)
+                else:
+                    Pw = P @ m[:3, :3].T + m[:3, 3]
+                    nm = m[:3, :3]
                 if N is None:
                     fn = np.cross(Pw[I[:, 1]] - Pw[I[:, 0]], Pw[I[:, 2]] - Pw[I[:, 0]])
                     Nw = np.repeat(fn[:, None, :], 3, 1)
                 else:
-                    Nw = (N @ np.linalg.inv(m[:3, :3])).reshape(-1, 3)[I]
+                    Nw = (N @ np.linalg.inv(nm)).reshape(-1, 3)[I]
                 Nw = Nw / np.maximum(np.linalg.norm(Nw, axis=-1, keepdims=True), 1e-9)
                 out['p'].append(Pw[I])
                 out['n'].append(Nw)

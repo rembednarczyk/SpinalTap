@@ -32,7 +32,9 @@ describe("asset licences (ADR-0063, 15.11)", () => {
 
   it("holds every credit to a licence of the list, with its source and, for VRoid Hub NC, the author's terms", () => {
     expect(licenseProblems(CREDITS)).toEqual([]);
-    expect(licenseProblems([credit({ license: "CC-BY-SA-4.0" as Credit["license"] })])).toEqual(["x: licence CC-BY-SA-4.0 is not on the list"]);
+    // CC BY-SA 4.0 is on it since 4.12 (models); a no-derivatives licence never is.
+    expect(licenseProblems([credit({ license: "CC-BY-ND-4.0" as Credit["license"] })])).toEqual(["x: licence CC-BY-ND-4.0 is not on the list"]);
+    expect(licenseProblems([credit({ license: "CC-BY-SA-4.0" })])).toEqual([]);
     expect(licenseProblems([credit({ license: "VRoid-Hub-NC" })])).toEqual(["x: VRoid-Hub-NC needs a link to the author's terms"]);
     expect(licenseProblems([credit({ license: "VRoid-Hub-NC", licenseUrl: "https://hub.vroid.com/en/characters/1/models/2" })])).toEqual([]);
     expect(licenseProblems([credit({ license: "CC-BY-NC-4.0", url: undefined })])).toEqual(["x: no source url"]);

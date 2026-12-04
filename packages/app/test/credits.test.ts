@@ -46,6 +46,7 @@ describe("credits (ADR-0063)", () => {
       "sketchfab-asian-shop-pack",
       "sketchfab-avika-street-food-cart",
       "sketchfab-cctv-camera",
+      "sketchfab-city-bus-5236",
       "sketchfab-cyberpunk-car",
       "sketchfab-cyberpunk-doors-and-windows",
       "sketchfab-cyberpunk-drone",
@@ -79,7 +80,8 @@ describe("credits (ADR-0063)", () => {
     for (const c of CREDITS.filter((x) => x.license === "CC-BY-4.0")) {
       expect(c.changed, c.id).toBe(true);
       for (const f of c.files) {
-        const row = readme(f).split("\n").find((l) => l.startsWith("|") && l.includes(`| ${c.title} |`));
+        // A "|" of a title is escaped in its table cell ("City Bus - rigged \| РоАЗ-5236").
+        const row = readme(f).split("\n").find((l) => l.startsWith("|") && l.includes(`| ${c.title.split("|").join("\\|")} |`));
         expect(row, `${dirname(f)}/README.md has no row for ${c.title}`).toBeDefined();
         expect(row).toContain(`[${c.author}](${c.authorUrl})`);
         expect(row).toContain(`(${c.url})`);
@@ -117,9 +119,14 @@ describe("credits (ADR-0063)", () => {
     }
   });
 
-  it("credits every source of sources.json the game uses; all of them CC0, CC-BY 4.0, CC BY-NC(-SA) 4.0, VRoid Hub terms or (game-icons.net) CC BY 3.0", () => {
+  it("credits every source of sources.json the game uses; all of them CC0, CC-BY 4.0, CC BY-NC(-SA) 4.0, (models) CC BY-SA 4.0, VRoid Hub terms or (game-icons.net) CC BY 3.0", () => {
     for (const s of SOURCES.sources) {
-      expect(["CC0", "CC-BY-4.0", "CC-BY-3.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "VRoid-Hub-NC"], s.id).toContain(s.license);
+      expect(["CC0", "CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-3.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "VRoid-Hub-NC"], s.id).toContain(s.license);
+      // CC BY-SA 4.0 for models only (ADR-0063, change of 4.12): a Sketchfab model, one GLB.
+      if (s.license === "CC-BY-SA-4.0") {
+        expect(s.licenseUrl, s.id).toBe(LICENSES["CC-BY-SA-4.0"].url);
+        expect(s.page, s.id).toMatch(/^https:\/\/sketchfab\.com\/3d-models\//);
+      }
       if (s.license === "VRoid-Hub-NC") {
         // The author's terms of the day of the download (ADR-0063, 15.11): modification, redistribution and violence allowed, the file by its sha256.
         for (const term of ["modification=allow", "redistribution=allow", "violent_expression=allow"]) expect(s.licenseUrl, s.id).toContain(term);

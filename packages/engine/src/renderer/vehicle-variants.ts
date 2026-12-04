@@ -28,12 +28,19 @@ export const VEHICLE_VARIANTS: Readonly<Record<VehicleModel, readonly VehicleVar
   taxi: [{ key: "veh-cyber", weight: 1, paint: 4 }],
   van: CYBER,
   delivery: CYBER,
-  // Quaternius' bus lengthened to Lublin's trolleybus; without the file the procedural one.
+  // Yo.Ri's РоАЗ-5236 in MPK Lublin's livery (4.12); without the file the procedural one.
   trolleybus: [{ key: "veh-trolleybus", weight: 1 }],
 };
 
-/** The trolleybus's livery by swatch: white body, red roof, green skirt, like Lublin's. */
-export const TROLLEY_LIVERY: Readonly<Record<string, string>> = { paint: "#e8ebe6", wall: "#b0242c", "wall-dark": "#1f7a45" };
+/**
+ * The trolleybus's livery by swatch, MPK Lublin's (the user's photo of 4.12, car 4035): white band, red roof
+ * and top band, green skirt; its windows' band is the palette's black. A tint multiplies its swatch's own
+ * colour (`paint` #c8ccd4, `wall` #b4bac4, `wall-dark` #868c98), so each is the photo's colour (white
+ * #dcdfde, red #e72a34, green #25a63c) divided by it, as far as the swatch goes: white #c8ccd4, red #b42a34,
+ * green #258c3c on the body. Before (4.12, first cut) the photo's colours went in as tints, and the green
+ * came out bottle green (#114722).
+ */
+export const TROLLEY_LIVERY: Readonly<Record<string, string>> = { paint: "#ffffff", wall: "#ff3a44", "wall-dark": "#46ff64" };
 
 /**
  * The look of a body for a tint seed, among those whose model has loaded (`has`); null when none
