@@ -32,7 +32,22 @@ const SET_PIECE_BLOCKS: readonly GroundRect[] = [...W3_PROPS, ...CAR_WASH_PROPS]
  * before, and a building centred just outside stood through the walls (G-008).
  */
 export const clearedBuilding = (b: LublinBuildingData): boolean => {
-  if (SET_PIECE_BLOCKS.some((r) => rectOverlap(r, b.outline, b.x, b.z) > 0.01)) return true;
-  const over = CLEARED_BUILDINGS.reduce((s, r) => s + rectOverlap(r, b.outline, b.x, b.z), 0);
-  return over > OVER_SET_PIECE * rectOverlap(ANYWHERE, b.outline, b.x, b.z);
+  // A rectangle off the outline's box overlaps none of it: only those meeting it are clipped (ADR-0114 E1b).
+  const box = outlineBox(b);
+  if (SET_PIECE_BLOCKS.some((r) => meets(r, box) && rectOverlap(r, b.outline, b.x, b.z) > 0.01)) return true;
+  const over = CLEARED_BUILDINGS.reduce((s, r) => (meets(r, box) ? s + rectOverlap(r, b.outline, b.x, b.z) : s), 0);
+  return over > 0 && over > OVER_SET_PIECE * rectOverlap(ANYWHERE, b.outline, b.x, b.z);
 };
+
+/** The box of a building's outline, its points placed as `rectOverlap` places them. */
+const outlineBox = (b: LublinBuildingData): GroundRect => {
+  let [minX, maxX, minZ, maxZ] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (let i = 0; i + 1 < b.outline.length; i += 2) {
+    const [x, z] = [b.outline[i]! + b.x, b.outline[i + 1]! + b.z];
+    [minX, maxX, minZ, maxZ] = [Math.min(minX, x), Math.max(maxX, x), Math.min(minZ, z), Math.max(maxZ, z)];
+  }
+  return { minX, maxX, minZ, maxZ };
+};
+
+/** Do the rectangles meet (closed)? */
+const meets = (r: GroundRect, box: GroundRect): boolean => r.minX <= box.maxX && r.maxX >= box.minX && r.minZ <= box.maxZ && r.maxZ >= box.minZ;

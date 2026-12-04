@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { type Pad, type Ramp, shapeGrid, shapeHeight } from "../src/content/lublin/shape";
-import { FLIGHT_RAMPS, MAP_CHUNKS, PADS, RAMPS } from "../src/content/lublin/sites";
+import { type Pad, type Ramp, rectOverlap, shapeGrid, shapeHeight } from "../src/content/lublin/shape";
+import { CLEARED_BUILDINGS, FLIGHT_RAMPS, MAP_CHUNKS, PADS, RAMPS } from "../src/content/lublin/sites";
 
 /**
  * ADR-0114 E1b: `shapeGrid` shapes each block of points with only the pads and ramps that reach
- * it. Every height must be the one `shapeHeight` gives with all of them, in their order.
+ * it, and `clearedBuilding` clips a building's outline only to the rectangles meeting its box.
+ * Every height must be the one `shapeHeight` gives with all of them, in their order, and every
+ * rectangle left out must overlap the building by 0.
  */
 
 /** A small deterministic generator (an LCG), so the case is the same on every run. */
@@ -51,7 +53,7 @@ const features = (seed: number): { pads: Pad[]; ramps: Ramp[] } => {
 const shapedByPoint = (g: typeof grid & { heights: number[] }, pads: readonly Pad[], ramps: readonly Ramp[]): number[] =>
   g.heights.map((h, i) => shapeHeight(g.originX + (i % g.cols) * g.cell, g.originZ + Math.floor(i / g.cols) * g.cell, h, pads, ramps));
 
-describe("shapeGrid by blocks (ADR-0114 E1b)", () => {
+describe("content culled by boxes as without (ADR-0114 E1b)", () => {
   it("gives every point the height shapeHeight gives with all the pads and ramps", () => {
     for (const seed of [1, 7, 42]) {
       const r = rng(seed * 31);
@@ -66,6 +68,27 @@ describe("shapeGrid by blocks (ADR-0114 E1b)", () => {
     for (const c of MAP_CHUNKS) {
       const g = { ...c.terrain, heights: [...c.terrain.heights] };
       expect(shapeGrid(g, PADS, ramps).heights, c.id).toEqual(shapedByPoint(g, PADS, ramps));
+    }
+  });
+
+  it("overlaps no building with a rectangle off its outline's box (clearedBuilding clips only those meeting it)", () => {
+    const r = rng(5);
+    for (const c of MAP_CHUNKS) {
+      for (const b of c.buildings) {
+        const xs = b.outline.filter((_, i) => i % 2 === 0).map((x) => x + b.x);
+        const zs = b.outline.filter((_, i) => i % 2 === 1).map((z) => z + b.z);
+        const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+        // Rectangles just off each side of the box, and the cleared ones that miss it.
+        const off = 1e-6 + r() * 3;
+        const beside = [
+          { minX: box.maxX + off, maxX: box.maxX + 50, minZ: box.minZ - 50, maxZ: box.maxZ + 50 },
+          { minX: box.minX - 50, maxX: box.minX - off, minZ: box.minZ - 50, maxZ: box.maxZ + 50 },
+          { minX: box.minX - 50, maxX: box.maxX + 50, minZ: box.maxZ + off, maxZ: box.maxZ + 50 },
+          { minX: box.minX - 50, maxX: box.maxX + 50, minZ: box.minZ - 50, maxZ: box.minZ - off },
+        ];
+        const missing = CLEARED_BUILDINGS.filter((q) => q.maxX < box.minX || q.minX > box.maxX || q.maxZ < box.minZ || q.minZ > box.maxZ);
+        for (const q of [...beside, ...missing]) expect(rectOverlap(q, b.outline, b.x, b.z)).toBe(0);
+      }
     }
   });
 });
