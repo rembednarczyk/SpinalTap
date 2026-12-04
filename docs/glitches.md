@@ -2620,6 +2620,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: otwarte
 - Pakiet właściciela: tools/glitch-scan
 
+### G-1110 Wersja -lite Porsche 930 ma dziurę w burcie kierowcy (+x)
+- Ważność: S3 · Zasięg: Porsche 930 w jakości Low (telefon), wersja -lite z bliska
+- Opis: 44 z 65 sond po +x i 4 po -x trafia w pustkę; uproszczenie gubi panel drzwi od 338 trójkątów karoserii (promienie przez karoserię 133 -> 208). Prawdopodobnie city_qem._simplify z seams dodaje wierzchołki o różnych bitach dla tej samej zaokrąglonej pozycji (brak at.setdefault jak w wersji z atrybutami). Poprawka zmieni wypiek Datsuna.
+- Status: otwarte
+- Pakiet właściciela: tools (city_qem, wypiek aut)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
