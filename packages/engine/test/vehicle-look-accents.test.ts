@@ -61,6 +61,20 @@ const inCell = (cell: readonly [number, number, number, number]): Tri[] => {
   return triangles(porscheHi).filter((t) => t.u >= x && t.u < x + w && t.v >= y && t.v < y + h);
 };
 
+/** The corners (x, y) of the close-up's triangles in a cell, each triangle's by its UVs' middle. */
+const cornersIn = (cell: readonly [number, number, number, number]): [number, number][] => {
+  const [x, y, w, h] = cell.map((c) => c / 1024) as [number, number, number, number];
+  const m = porscheHi;
+  const out: [number, number][] = [];
+  for (let i = 0; i < m.indices.length; i += 3) {
+    const at = [0, 1, 2].map((k) => m.indices[i + k]!);
+    const u = at.reduce((s, a) => s + m.uvs[2 * a]! / 3, 0);
+    const v = at.reduce((s, a) => s + m.uvs[2 * a + 1]! / 3, 0);
+    if (u >= x && u < x + w && v >= y && v < y + h) for (const a of at) out.push([m.positions[3 * a]!, m.positions[3 * a + 1]!]);
+  }
+  return out;
+};
+
 /** The skin's cells of the accents (`tools/city_vehicle_look_table.py`). */
 const CELLS = { nav: [256, 832, 128, 80], plate: [384, 832, 128, 32], led: [384, 864, 32, 32], livery: [256, 960, 256, 64] } as const;
 
@@ -90,6 +104,18 @@ describe("the Porsche 930's Lublin 2077 accents (4.12)", () => {
       expect(t.z).toBeLessThan(-0.35);
       expect(t.z).toBeGreaterThan(-0.5);
     }
+  });
+
+  it("keeps the navigation screen clear of the gauges, by a centimetre at least", () => {
+    // At first its corner stood 3.3 cm from the rightmost gauge's middle (radius 4.2 cm), its bezel through the drum
+    // (verifier of #1366). The gauges' cell: `gauge` of the 930's skin.
+    const nav = cornersIn(CELLS.nav);
+    const [x0, x1] = [Math.min(...nav.map((p) => p[0])), Math.max(...nav.map((p) => p[0]))];
+    const [y0, y1] = [Math.min(...nav.map((p) => p[1])), Math.max(...nav.map((p) => p[1]))];
+    const gauges = cornersIn([768, 768, 128, 128]);
+    expect(gauges.length).toBeGreaterThan(100);
+    const inside = gauges.filter(([x, y]) => x > x0 - 0.01 && x < x1 + 0.01 && y > y0 - 0.01 && y < y1 + 0.01);
+    expect(inside).toEqual([]);
   });
 
   it("paints its stripe in Hebi's green on every body that wears it, whatever the car's paint", () => {
