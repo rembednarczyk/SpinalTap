@@ -99,6 +99,7 @@ Zapis (sprawdzone w `core/src/save/save-snapshot.ts` i `sim/src/simulation.ts`):
   - (a) zostawić globalnie: dziś 0,5 s, na całe miasto ok. 75 s, odpada;
   - (b) jednorazowa zmiana treści: auta kładzione per kafel, nakładanie sprawdzane w kaflu, a na krawędzi kafla przerwa przy krawężniku jak przy wjeździe (`JUNCTION_CLEAR`). Zmienia `PARKED_CARS` raz; flagi po miejscu (G-978) zostają ważne dla aut, które zostały.
 - Rekomendacja: (b) w osobnym PR-ze, z `pnpm scan:diff`, przeglądem `topography-curator` i decyzją użytkownika.
+- Decyzja użytkownika 4.12: (b), auta per kafel (`docs/decyzje.md`).
 
 ### 9. Wzorce i różnice
 - **Unreal World Partition** (komórki siatki ładowane wokół źródeł strumieniowania, HLOD dla dali). U nas:
