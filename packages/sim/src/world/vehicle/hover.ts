@@ -10,7 +10,7 @@ import { type CarGround, groundHit } from "./suspension";
  * A car on repulsors (ADR-0116 §3): the raycast vehicle of `suspension.ts` (Bullet's
  * `btRaycastVehicle`) with a repulsor at the end of each ray instead of a wheel and its tyre. Each
  * pod's ray measures its gap to the ground; the repulsor pushes along the body's axis as the hover
- * controller of the user's PodRcr (`HoverModel`): the weight's quarter, a spring to the hover and a
+ * controller of the user's PodRcr (`HoverModel`): its share of the weight, a spring to the hover and a
  * damper, pushing only. Thrust, the side force and the yaw act on the body, not through a contact.
  * Differences from PodRcr: a force on each of four pods instead of one vertical axis (pitch and roll
  * come of their difference), the Earth's gravity, the stiffness from a natural frequency, no bob
