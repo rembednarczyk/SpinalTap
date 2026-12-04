@@ -90,6 +90,44 @@ Zasada: obraz w danym miejscu zależy od miejsca, nie od drogi dojazdu. Sondy ku
 - Do decyzji przy E2 (uwaga kuratora z #1345): postać, która po zaokrągleniu wypada poza każdy chunk, przerywa dziś cały import (`ownerOf`). Przy całym Lublinie lepiej odrzucić takie miejsce przez `turn(...)` z licznikiem w raporcie importu, jak inne odrzucone miejsca postaci, i zostawić błąd tylko dla słupków i drzwi.
 - Wzorzec: Hi/Lo (blokowe przydzielanie identyfikatorów, Fowler PoEAA, NHibernate). Różnica: „hi” nie jest wydawane w biegu, tylko wynika ze współrzędnych kafla, więc jest takie samo na każdej maszynie i po dodaniu kafla. Luki w numeracji są dozwolone.
 
+#### Wykonanie (commit 6, 4.12)
+Widoki scenerii chunków z kafli mają id ze slotu kafla (`TILE_VIEW_BASE + slot × 10 000 + lokalny`). Kod: `core/src/world/tile-ids.ts` (`tileSlot`, `tileOfSlot`, `tileOfBounds`, `tileViewId`), `sceneryCatalog` z opcjonalnym `tile` chunka, `WORLD_SCENERY_CATALOG` i `worldSceneryId(i)`. Różnice wobec planu:
+- **Kafel chunka** wynika z jego granic: kafel pod środkiem, ta sama reguła co w `pnpm osm:build` (`tileOfChunk`). Tablice miasta nie niosą indeksu, a reguła jest jedna. Test sprawdza, że każdy chunk trafia do kafla, w którym trzyma go `map/index.json`. Narzędzia nie biorą tej funkcji z core, bo `tile-files.ts` działa też w natywnym node, który nie rozwiązuje importów bez rozszerzeń.
+- **Katalog nadal czyta całą listę** przy pierwszym użyciu. `WORLD_SCENERY` to jedna leniwa lista: budynki, meble, auta, bariery, sceny gry i detal pokoi w jednej kolejności. Id już od tej kolejności nie zależą, a listy per chunk przyjdą, gdy gra przestanie trzymać całe miasto (commit 8).
+- **Chunki spoza kafli** (bez `tile`: listy testów, sceny z ręki) zostają przy `5_000_000 + i`. W grze każdy chunk `MAP_CHUNKS` ma kafel, więc każdy widok ma id kafla.
+- **Przepełnienie.** Kafel mieści 10 000 widoków. Pierwszy widok ponad zakres i wszystkie po nim w kaflu nie wchodzą, zawsze te same, a id sąsiadów się nie zmieniają. Na kafel jest jeden błąd w konsoli; sim nie ma typów konsoli, więc idzie przez `globalThis.console`. Dziś najwięcej ma kafel `3_1` (1722 widoki), potem `2_1` (909).
+- **Kolejność po id w rendererze.** `map-city` porządkuje część pracy po id widoków:
+  - przęsło nad ulicą rysuje budynek o niższym id (`findSpans`);
+  - budynki i grunty komórki idą po id;
+  - remis w `drawnOver` rozstrzyga id.
+
+  Id kafli biegną inaczej niż lista: kafle wierszami, w kaflu chunki w kolejności tabeli, a sceny gry przy swoim chunku. Sprawdzone, że obraz się nie zmienia:
+  - sonda przęseł na całym mieście: 788 przęseł przed i po, 0 różnic (ta sama sonda z odwróconymi id: 788 różnic);
+  - sondy kuratora z #1355 (`topo-1355-r4` w trybie `whole`, 6 miejsc × 5 dróg, powrót z Nabrzeża; `topo-1355-ratusz`): odciski siatek i nazwy tabliczek równe przebiegowi kuratora na głowie #1355. Siatki terenu mają id w nazwie (`map-terrain-<id>`), więc porównane po odcisku. Różnice między drogami (siatki `map-near` po skoku i spacerze) są te same co na głowie #1355, czyli sprzed tej zmiany;
+  - migawka `npr-perf` bez zmian.
+- **Kto kadruje miasto jak renderer, bierze id gry** (`worldSceneryId`): powietrze patroli (`patrol-world`), tablica mebli `fixed-furniture`, siatka patroli i plan ich tras w skanie glitchy. Powietrze patroli kadruje budynki w kolejności listy, jak przed zmianą, więc jego wynik jest ten sam co do kolejności. `fixed-furniture` liczy „wcześniej” w kolejności tabeli, nie po id, bo z id kafli pierwszy mebel bloku może mieć wyższe id niż bariera po nim. Test na sztucznej tabeli pada przy porównaniu po id; test całego miasta pada ze starą tablicą (5 przesuniętych barier).
+- **`patrol-world` i `drone-world` per chunk: niezrobione, oddzielone od tego commitu.** Id budynków patroli musiały przyjść razem z id widoków, bo inaczej powietrze patroli rozjechałoby się z rysunkiem przęseł. Reszta to nowa praca. Trasy dronów i patroli planuje się raz dla całego miasta (`planDroneLanes`, `planPatrolLanes`, osie ulic łączone przez granice chunków), a świat złożony z widoków trzymanych przez renderer zmienia się z pierścieniami. Potrzebne jest więc przeplanowanie tras w budżecie klatki i przy dronach w locie, a dziś renderer i tak trzyma całe miasto. Zostaje na commit 8, razem z kaflami w `MAP_TILE_DRAW_RADIUS`.
+- **Do commitu 7:** byty z kafli dostaną id od 100 000 000, czyli ponad `SCENERY_ID_BASE` (5 000 000). Sprawdzenia „id poniżej `SCENERY_ID_BASE` to byt” (`WORLD_FURNITURE`, filtr portu w `scenery-rings-session.test.ts`) trzeba wtedy przenieść na zakresy widoków.
+- **Wzorce:** Hi/Lo (Fowler, PoEAA) z „hi” ze współrzędnych kafla, jak w punkcie 3, oraz Unreal World Partition, który nazywa komórki po współrzędnych siatki. Różnica wobec World Partition: tam aktor ma stały GUID niezależny od komórki. U nas id widoku wynika z kafla i miejsca w nim, bo port renderera przyjmuje liczbę, a nie klucz.
+- **Testy:**
+  - `scenery-tile-ids.test.ts`: numeracja, dodanie kafla w środku tabeli i listy nie zmienia id innych kafli, chunki spoza kafli, przepełnienie z jednym błędem, ten sam stan po czterech drogach, kafel każdego chunka zgodny z indeksem, pojemność poniżej połowy i jedno id na widok;
+  - nowy przypadek w `barrier-blocks-fixed.test.ts`.
+
+  Bez zmiany katalogu pada 6 z 7 nowych testów sim. Czas: plik sim 13 ms testów (4,3 s razem z importem miasta), test całego miasta w `barrier-blocks-fixed` 1,6 s.
+- **Bramki:** testy sim, engine i app (771 plików, 5637 testów), skan glitchy bez zmian (4802 → 4802, nic nie przybyło ani nie ubyło), `hashes:check` zgodny, złoty hash podłogi i test dwóch przebiegów Lublina zielone.
+- **Pomiar** (main 47325e8d i gałąź, przeplatane, node po 4 przebiegi, przeglądarka po 1 przebiegu przy obciążeniu 1,3–1,5):
+
+  | | main | commit 6 |
+  |---|---|---|
+  | import sim (node), mediana i zakres | 1250 ms (1199–1539) | 1428 ms (1276–1591) |
+  | `setup` (node), mediana i zakres | 1576 ms (1463–1704) | 1562 ms (1487–1672) |
+  | heap po starcie (node) | 235,7–235,8 MB | 236,1 MB |
+  | etap `city` „Streets round you” (przeglądarka) | 8475 ms | 8581 ms |
+  | shadery, heap strony | 6508 ms, 2330 MB | 6502 ms, 2330 MB |
+
+  Heap rośnie o 0,3 MB, czyli o tablice id katalogu. Czasy mieszczą się w rozrzucie przebiegów; import sim wyszedł średnio wolniejszy, ale zakresy na siebie zachodzą.
+
+
 ### 4. Zapis
 `SAVE_SCHEMA_VERSION` (54) się nie zmienia i nie ma migracji: zapis nie trzyma id bytów ani widoków (patrz Kontekst). Zapis sprzed zmiany wczytuje te same postacie po kluczach, te same drzwi i te same zabrane auta po miejscach. Test: zapis z gałęzi sprzed commitu 7 wczytany po nim daje ten sam `snapshot()` bez pól id. ADR-0114 zakładał migrację; po sprawdzeniu nie jest potrzebna.
 
