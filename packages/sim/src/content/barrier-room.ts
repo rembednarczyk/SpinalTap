@@ -8,7 +8,7 @@ import { bridgeDeckAt, flightDeckAt } from "./lublin/decks";
 import { surfacesAt } from "./lublin/roads";
 import { FLIGHT_RAMPS, MAP_CHUNKS } from "./lublin/sites";
 import { type ParkedCar, parkedCars } from "./parked-cars";
-import { WORLD_STREET_PROPS, clearOfGame } from "./street-props";
+import { GAME_STREET, type StreetSource, WORLD_STREET_PROPS, clearOfGame, streetChunksNear } from "./street-props";
 import { inBuilding } from "./lublin/places";
 import { BODY_RADIUS, WALKER_SIDE } from "./walker-size";
 import { SegmentGrid } from "./segment-grid";
@@ -86,7 +86,7 @@ const grids = lazy(() => {
 });
 
 /** The way in front of a door: its centre, the unit direction out of it, its half width. */
-interface DoorWay {
+export interface DoorWay {
   readonly x: number;
   readonly z: number;
   readonly ox: number;
@@ -94,18 +94,52 @@ interface DoorWay {
   readonly half: number;
 }
 
-/** The game's doors (the clinic, Neon Koi, the capsule room) open both ways; the facades' doors out (+z of the piece). */
-const DOOR_WAYS: readonly DoorWay[] = [
+/** The game's doors (the clinic, Neon Koi, the capsule room) open both ways. */
+const GAME_DOOR_WAYS: readonly DoorWay[] = [
   ...S7_DOORS.flatMap((d) => {
     const [ox, oz] = d.along === "x" ? [0, 1] : [1, 0];
     return [1, -1].map((s) => ({ x: d.at.x, z: d.at.z, ox: ox * s, oz: oz * s, half: d.width / 2 }));
   }),
   ...[1, -1].map((s) => ({ x: CAPSULE_DOOR.at.x, z: CAPSULE_DOOR.at.z, ox: 0, oz: s, half: CAPSULE_DOOR.width / 2 })),
-  ...Object.values(WORLD_STREET_PROPS)
-    .flat()
-    .filter((i) => i.prop === "door")
-    .map((i) => ({ x: i.x, z: i.z, ox: Math.sin(i.yaw), oz: Math.cos(i.yaw), half: doorLayout(i.variant).width / 2 })),
 ];
+
+/** How far round a door its way is looked at (m): past `DOOR_OUT` and its width. */
+const DOOR_REACH = 4;
+
+/**
+ * The facades' doors (out, +z of the piece) within `DOOR_REACH` of a 16 m cell, from the chunks
+ * that box meets (ADR-0115): a door stands in its chunk's rectangle.
+ */
+export const facadeDoorsOf = (street: StreetSource, cx: number, cz: number): DoorWay[] =>
+  street
+    .chunksNear({ minX: cx * 16, maxX: (cx + 1) * 16, minZ: cz * 16, maxZ: (cz + 1) * 16 }, DOOR_REACH)
+    .flatMap((id) =>
+      street
+        .propsOf(id)
+        .filter((i) => i.prop === "door" && i.x >= cx * 16 - DOOR_REACH && i.x <= (cx + 1) * 16 + DOOR_REACH && i.z >= cz * 16 - DOOR_REACH && i.z <= (cz + 1) * 16 + DOOR_REACH)
+        .map((i) => ({ x: i.x, z: i.z, ox: Math.sin(i.yaw), oz: Math.cos(i.yaw), half: doorLayout(i.variant).width / 2 })),
+    );
+
+/** The game's facades' doors of a cell, on the first test in it. */
+const doorCells = new Map<number, readonly DoorWay[]>();
+const doorsAt = (cx: number, cz: number): readonly DoorWay[] => {
+  // A number, not a string: a barrier's every sample asks (cells within ±32 km).
+  const k = (cx + 2048) * 4096 + (cz + 2048);
+  const known = doorCells.get(k);
+  if (known) return known;
+  const doors = facadeDoorsOf(GAME_STREET, cx, cz);
+  doorCells.set(k, doors);
+  return doors;
+};
+
+/** The facades' doors of the 16 m cell of (x, z), with those within `DOOR_REACH` of it (for the tests). */
+export const facadeDoorsAt = (x: number, z: number): readonly DoorWay[] => doorsAt(Math.floor(x / 16), Math.floor(z / 16));
+
+/** Is (x, z) in the way in front of a door near it: the game's, or a facade's within `DOOR_REACH` of its cell? */
+const inDoorWay = (x: number, z: number, half: number): boolean => {
+  const by = (d: DoorWay) => Math.abs(x - d.x) < DOOR_REACH && Math.abs(z - d.z) < DOOR_REACH && beforeDoor(x, z, d, half);
+  return GAME_DOOR_WAYS.some(by) || doorsAt(Math.floor(x / 16), Math.floor(z / 16)).some(by);
+};
 
 /** Is (x, z) in the way in front of a door: out to `DOOR_OUT`, `DOOR_SIDE` wider than it either side? */
 export const beforeDoor = (x: number, z: number, d: DoorWay, half = 0): boolean => {
@@ -168,23 +202,24 @@ const FOOTPRINT: Readonly<Partial<Record<StreetPropItem["prop"], { readonly hx: 
   shrubs: { hx: 0.8, hz: 0.8 },
 };
 
-/** Those pieces, by 16 m, on first use. */
-const footprints = lazy(() => {
-  const out = new Map<string, StreetPropItem[]>();
-  for (const i of Object.values(WORLD_STREET_PROPS).flat()) {
-    if (!FOOTPRINT[i.prop]) continue;
-    const k = `${Math.floor(i.x / 16)}:${Math.floor(i.z / 16)}`;
-    out.set(k, [...(out.get(k) ?? []), i]);
-  }
+/** Those pieces of a 16 m cell, from the chunks it meets, on first use (ADR-0115): a piece stands in its chunk's rectangle. */
+const footprintCells = new Map<string, readonly StreetPropItem[]>();
+const footprintsAt = (cx: number, cz: number): readonly StreetPropItem[] => {
+  const k = `${cx}:${cz}`;
+  const known = footprintCells.get(k);
+  if (known) return known;
+  const ids = streetChunksNear({ minX: cx * 16, maxX: (cx + 1) * 16, minZ: cz * 16, maxZ: (cz + 1) * 16 });
+  const out = ids.flatMap((id) => (WORLD_STREET_PROPS[id] ?? []).filter((i) => FOOTPRINT[i.prop] && Math.floor(i.x / 16) === cx && Math.floor(i.z / 16) === cz));
+  footprintCells.set(k, out);
   return out;
-});
+};
 
 /** Is (x, z) within `room` of the footprint of a café's garden, a planter or shrubs? */
 export const inFootprint = (x: number, z: number, room: number): boolean => {
   const [cx, cz] = [Math.floor(x / 16), Math.floor(z / 16)];
   for (let i = cx - 1; i <= cx + 1; i++) {
     for (let k = cz - 1; k <= cz + 1; k++) {
-      for (const p of footprints().get(`${i}:${k}`) ?? []) {
+      for (const p of footprintsAt(i, k)) {
         const f = FOOTPRINT[p.prop]!;
         const [dx, dz] = [x - p.x, z - p.z];
         const along = Math.abs(dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw));
@@ -222,7 +257,7 @@ export const bySpot = (x: number, z: number, half: number): boolean =>
 export const barrierBlocked = (x: number, z: number, half = 0, dir?: GroundPoint, stepEdge = false): boolean =>
   inBuilding(x, z) ||
   !clearOfGame(x, z, 0.3 + half) ||
-  DOOR_WAYS.some((d) => Math.abs(x - d.x) < 4 && Math.abs(z - d.z) < 4 && beforeDoor(x, z, d, half)) ||
+  inDoorWay(x, z, half) ||
   grids().crowd.near(x, z, CROWD_ROOM + half, dir) ||
   grids().crowd.near(x, z, CROWD_LINE + half) ||
   grids().cars.near(x, z, CAR_ROOM + half) ||

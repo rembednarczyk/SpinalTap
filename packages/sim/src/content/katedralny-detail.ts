@@ -1,6 +1,6 @@
 import { type StreetPropItem, roomDetailShape } from "@seki/core";
 import { groundY } from "./lublin/terrain";
-import { WORLD_STREET_PROPS } from "./street-props";
+import { streetPropsNear } from "./street-props";
 
 /*
  * Plac Katedralny after its card (`docs/lokacje/plac-katedralny.md`, ADR-0102 point 5). Pattern: environmental
@@ -10,11 +10,13 @@ import { WORLD_STREET_PROPS } from "./street-props";
  * Drawn only.
  */
 
-const pieces = Object.values(WORLD_STREET_PROPS).flat();
+/** The first piece of the chunks within a metre of (x, z) that is a `prop` within a metre of it. */
+const pieceAt = (prop: StreetPropItem["prop"], x: number, z: number): StreetPropItem | undefined =>
+  streetPropsNear({ minX: x, maxX: x, minZ: z, maxZ: z }, 1).find((i) => i.prop === prop && Math.abs(i.x - x) < 1 && Math.abs(i.z - z) < 1);
 /** The Wyszyński monument on the square (the import's `monument`). */
-export const KATEDRALNY_MONUMENT = pieces.find((i) => i.prop === "monument" && Math.abs(i.x - 656.5) < 1 && Math.abs(i.z + 227.2) < 1);
+export const KATEDRALNY_MONUMENT = pieceAt("monument", 656.5, -227.2);
 /** The Executioner's Stone under the Trinitarian Tower (OSM `Głaz Katowski-Kamień Nieszczęścia`, the import's `granite-block`). */
-export const GLAZ_KATOWSKI = pieces.find((i) => i.prop === "granite-block" && Math.abs(i.x - 582.7) < 1 && Math.abs(i.z + 135) < 1);
+export const GLAZ_KATOWSKI = pieceAt("granite-block", 582.7, -135);
 
 const before = (p: StreetPropItem, d: number) => ({ x: p.x + Math.sin(p.yaw) * d, z: p.z + Math.cos(p.yaw) * d });
 const beside = (p: StreetPropItem, d: number) => ({ x: p.x + Math.cos(p.yaw) * d, z: p.z - Math.sin(p.yaw) * d });

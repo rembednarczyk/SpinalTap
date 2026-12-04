@@ -2,7 +2,7 @@ import { VEHICLE_SIZE, type VehicleModel, offsetPolylineRight, polylineTangent }
 import { type Pt, ROAD_CHAINS, type RoadChain, polylineLength } from "./lublin/roads";
 import { inBuilding } from "./lublin/places";
 import { MAP_CHUNKS, PASSAGES } from "./lublin/sites";
-import { GAME_PROPS, WORLD_STREET_PROPS } from "./street-props";
+import { GAME_PROPS, GAME_STREET, type StreetSource, propsNear } from "./street-props";
 import { METRO_FOOTPRINTS } from "./metro";
 import { groundY } from "./lublin/terrain";
 import { type RouteUse, type TrafficRoute, pointAt, projectOn, slice, uTurn } from "./traffic-lane";
@@ -185,17 +185,20 @@ const isCarriageway = (c: RoadChain, all: readonly RoadChain[]): boolean => {
   return samples > 0 && twin / samples > 0.5;
 };
 
-/** The bus and trolleybus stops of the furniture along a lane: within 10 m to its right. */
-const stopsAlong = (pts: readonly Pt[]): number[] => {
+/** How far right of a lane its stops stand at most (m). */
+const STOP_REACH = 10;
+
+/** The bus and trolleybus stops of the furniture along a lane: within `STOP_REACH` to its right. */
+export const stopsAlong = (pts: readonly Pt[], street: StreetSource = GAME_STREET): number[] => {
   const out: number[] = [];
-  for (const items of Object.values(WORLD_STREET_PROPS)) {
-    for (const i of items) {
-      if (i.prop !== "bus-stop" && i.prop !== "bus-shelter") continue;
-      const q = projectOn(pts, i.x, i.z);
-      if (q.d > 10 || q.side < 0) continue;
-      if (out.some((s) => Math.abs(s - q.s) < 30)) continue;
-      out.push(Math.round(q.s * 10) / 10);
-    }
+  // The chunks within 10 m of the lane's box, in the table's order: a stop nearer than that stands in one of them.
+  const box = { minX: Math.min(...pts.map((p) => p[0])), maxX: Math.max(...pts.map((p) => p[0])), minZ: Math.min(...pts.map((p) => p[1])), maxZ: Math.max(...pts.map((p) => p[1])) };
+  for (const i of propsNear(street, box, STOP_REACH)) {
+    if (i.prop !== "bus-stop" && i.prop !== "bus-shelter") continue;
+    const q = projectOn(pts, i.x, i.z);
+    if (q.d > STOP_REACH || q.side < 0) continue;
+    if (out.some((s) => Math.abs(s - q.s) < 30)) continue;
+    out.push(Math.round(q.s * 10) / 10);
   }
   return out.sort((a, b) => a - b);
 };

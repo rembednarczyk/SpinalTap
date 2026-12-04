@@ -3,7 +3,7 @@ import { METRO_ENTRANCES } from "./metro";
 import { inBuilding } from "./lublin/places";
 import { surfacesAt } from "./lublin/roads";
 import { PLAC_ZAMKOWY_AREA, PLAC_ZAMKOWY_STALLS } from "./plac-zamkowy-detail";
-import { WORLD_STREET_PROPS } from "./street-props";
+import { streetPropsNear } from "./street-props";
 
 /*
  * The flea market's festoons on Plac Zamkowy (decision of the user 24.11: garlands and strips of light, the night of
@@ -45,9 +45,7 @@ const MOST = 8;
 type P = { readonly x: number; readonly z: number };
 
 const props = (keys: readonly string[]): StreetPropItem[] =>
-  Object.values(WORLD_STREET_PROPS)
-    .flat()
-    .filter((i) => keys.includes(i.prop) && i.x > PLAC_ZAMKOWY_AREA.minX && i.x < PLAC_ZAMKOWY_AREA.maxX && i.z > PLAC_ZAMKOWY_AREA.minZ && i.z < PLAC_ZAMKOWY_AREA.maxZ);
+  streetPropsNear(PLAC_ZAMKOWY_AREA).filter((i) => keys.includes(i.prop) && i.x > PLAC_ZAMKOWY_AREA.minX && i.x < PLAC_ZAMKOWY_AREA.maxX && i.z > PLAC_ZAMKOWY_AREA.minZ && i.z < PLAC_ZAMKOWY_AREA.maxZ);
 
 const toSegment = (p: P, a: P, b: P): number => {
   const dx = b.x - a.x;

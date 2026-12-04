@@ -91,6 +91,7 @@ Zapis (sprawdzone w `core/src/save/save-snapshot.ts` i `sim/src/simulation.ts`):
 - **Rozmiar siatki (odstępstwo od planu).** Rozmiar siatki sąsiada pochodzi z jego ukształtowanej siatki (`shaped(id).cell`), nie z predykatów na pudełkach. Chunk liczy więc także sąsiadów swoich właścicieli, czyli drugi pierścień.
   - Pomiar na 23 chunkach: chunk sam liczy mediana 6, najwięcej 12 siatek `laid` (zamiast 23), w czasie mediana 23 ms, najwięcej 66 ms. Cała mapa w nowym kodzie 109–153 ms, w starym 167 ms.
   - Tańsze predykaty dadzą jeden pierścień: zostawione na później, gdy pomiar przy całym Lublinie tego zażąda.
+- **Rampy stromych dróg** liczy się osobno dla każdej drogi, a chunk bierze drogi w zasięgu `WAY_REACH` (16 m). Tego zasięgu pilnuje tylko test 23 chunków na obecnych danych: droga dłuższa albo bardziej stroma przy krawędzi chunka wymaga sprawdzenia go od nowa.
 - **Globalne zostają:** listy `PADS`, `RAMPS`, `FLIGHT_RAMPS`, `DIG_PADS`, `STEEP_WAYS` (z `sites.ts`), pomosty `mapDecks` i wyszukiwanie chunka pod punktem. To przeglądy surowych danych, a nie kształtowanie siatek; podział przyjdzie z kaflami.
 - **Testy.** Zamiast osobnego grafu modułów: osobna instancja `chunkTerrain` na każdy chunk (te same pamięci podręczne nie przeciekają) oraz trzy kolejności. Do tego 40 losowych układów siatek 10, 5, 2,5 i 1,25 m dla `stitchedChunk` (z przesunięciem rzędów, czyli ze szwami w kształcie T).
 - **Sondy mutacyjne:** 7, z czego 6 czerwonych. Zielona to węższe okno odczytu właściciela (bez komórki). Bilinearna interpolacja na krawędzi siatki ma niezerową wagę tylko na linii szwu, więc okno z komórką to zapas na linie łamania (`breaks`).
@@ -107,6 +108,19 @@ Zapis (sprawdzone w `core/src/save/save-snapshot.ts` i `sim/src/simulation.ts`):
   - `traffic` (`:191`), `activity-spots`, `crowd-seats`;
   - `district-targ`, `katedralny-detail`, `plac-zamkowy-*` (znane miejsca, czyli ich chunki);
   - `barrier-room` (`footprints`, `DOOR_WAYS`).
+
+#### Wykonanie (commit 3, 4.12)
+`chunkStreetProps(chunks, raw)` w `street-props.ts` liczy chunk na żądanie; chunki leżą w `SpatialHash` po granicach. `WORLD_STREET_PROPS` to `lazyRecord` nad nim. Wynik jest co do bitu ten sam co przebieg przez całą mapę (skróty `WORLD_STREET_PROPS`, `WORLD_SCENERY`, `GAME_PROPS` i reszta bez zmian). Różnice wobec planu wyżej:
+- **Dwa pierścienie.** `kept` sąsiada potrzebuje `clear` jego własnych sąsiadów, a łańcuch może wisieć na kawałku sąsiada. Chunk czyta więc najwyżej dwa pierścienie (test pilnuje tego dla każdego z 23 chunków). Pudełko zasięgu łańcuchów to granice chunka razem z końcami jego łańcuchów, poszerzone o 1 m (`HOLD_REACH`).
+- **Niezmiennik:** każdy surowy kawałek leży w granicach swojego chunka (dziś 0 wyjątków, test). Na nim opiera się wyszukiwanie sąsiadów po granicach.
+- **Czytelnicy:**
+  - `furniture-index`: komórki 16 m per chunk, scalane leniwie z chunków, które komórka przecina, w kolejności tabeli;
+  - `barrier-room`: odciski i drzwi fasad per komórka 16 m, drzwi z zasięgiem 4 m (`DOOR_REACH`); drzwi bramy S7 i kapsuły zostają stałe (`GAME_DOOR_WAYS`);
+  - `district-targ`, `plac-zamkowy-*`, `katedralny-detail`, `activity-spots`, `traffic` (przystanki w zasięgu 10 m od trasy) biorą kawałki ze swojego miejsca przez `streetPropsNear(box, reach)`.
+- **Zostają przy całej mapie:** `SEAT_SPOTS` (`crowd-seats`) i `world-map` (`WORLD_SCENERY`) nadal przechodzą wszystkie chunki przy imporcie. Oba budują listy dla całego świata, więc podział przyjdzie z kaflami.
+- **Testy** (`street-props-chunks.test.ts`): każdy chunk sam w osobnej instancji, trzy kolejności, oraz sztuczny podział każdego chunka siatką 5 × 5 (także z chunkami zwężonymi do pudełek ich kawałków, z przerwami między nimi), porównany z jednym dużym chunkiem; czytelnicy po komórkach porównani z listą z całej mapy.
+- **Sondy mutacyjne:** 9, wszystkie czerwone. Zasięgi czytelników (drzwi 4 m, przystanki 10 m, ławki) na dzisiejszych danych niczego nie zmieniają, bo żaden taki kawałek nie leży w innym chunku niż ten, który przecina miejsce czytelnika. Pilnuje ich więc przypadek ułożony ręcznie poza miastem: chunki 2 m od siebie, drzwi, ławka i przystanki tuż za granicą sąsiada. Czytelnicy przyjmują do tego źródło mebli (`StreetSource`: gra albo własne chunki testu). Równość czytelników przed i po (skróty) sprawdzono osobno.
+- **Start:** suma importu `@seki/sim` i `setup` bez zmian; budowa indeksu mebli przeszła z importu do pierwszych zapytań w `setup`. Liczby w opisie commita.
 
 ### 8. Zaparkowane auta i tłum (do decyzji przy commicie 9)
 - Tłum: pasy już powstają per chunk (`streetLanes`, `squareLanes`). Globalne są tylko indeksy (`grids()` w `barrier-room`, `offBarriers`, `offKerbParks`), więc da się je podzielić z tym samym wynikiem.
