@@ -84,6 +84,21 @@ Zapis (sprawdzone w `core/src/save/save-snapshot.ts` i `sim/src/simulation.ts`):
 - Test: każdy chunk liczony sam, we własnym grafie modułów, w trzech kolejnościach, równy `SHAPED_TERRAIN` co do bitu.
 - Moduły, które czytają teren na najwyższym poziomie, liczą wtedy tylko chunki, których dotykają. Te, które czytają wiele chunków, przechodzą na leniwe od największych (`street-props`, `alchemia/front-plaza`, `alchemia/index`, `metro`).
 
+#### Wykonanie (commit 2, 4.12)
+`lublin/chunk-terrain.ts` (`chunkTerrain`) liczy chunk na żądanie; `SHAPED_TERRAIN` to `lazyMap` nad nim (mapa, nie rekord, bo czytelnicy biorą `get` i `keys`), `WAY_RAMPS` to `lazyArray`. Wynik jest co do bitu ten sam co przebieg przez całą mapę. Różnice wobec planu wyżej:
+- **Pomosty.** `underDecks` obniża razem komórki o wspólnym narożniku pod pomostem, w każdej siatce, która go ma. Chunk liczy się więc ze spójną składową swoich komórek (przeszukanie po kluczach narożników), nie z „sąsiadami w zasięgu pomostu”. Pierwsza wersja brała całe chunki sąsiadów i rosła wzdłuż mostów (do 434 m).
+- **Szwy.** Głębokość nie jest ograniczona liczbą rozmiarów siatki: przy remisie właścicielem jest wcześniejszy w tabeli, więc wzdłuż rzędu równych siatek zależność biegnie przez narożniki aż do początku tabeli. `stitchedChunk` bierze więc z wcześniejszego szwu tylko tę część, którą dany szew czyta (punkty w komórce właściciela wokół jego punktów). Zależności zostają przy narożnikach chunka.
+- **Rozmiar siatki (odstępstwo od planu).** Rozmiar siatki sąsiada pochodzi z jego ukształtowanej siatki (`shaped(id).cell`), nie z predykatów na pudełkach. Chunk liczy więc także sąsiadów swoich właścicieli, czyli drugi pierścień.
+  - Pomiar na 23 chunkach: chunk sam liczy mediana 6, najwięcej 12 siatek `laid` (zamiast 23), w czasie mediana 23 ms, najwięcej 66 ms. Cała mapa w nowym kodzie 109–153 ms, w starym 167 ms.
+  - Tańsze predykaty dadzą jeden pierścień: zostawione na później, gdy pomiar przy całym Lublinie tego zażąda.
+- **Globalne zostają:** listy `PADS`, `RAMPS`, `FLIGHT_RAMPS`, `DIG_PADS`, `STEEP_WAYS` (z `sites.ts`), pomosty `mapDecks` i wyszukiwanie chunka pod punktem. To przeglądy surowych danych, a nie kształtowanie siatek; podział przyjdzie z kaflami.
+- **Testy.** Zamiast osobnego grafu modułów: osobna instancja `chunkTerrain` na każdy chunk (te same pamięci podręczne nie przeciekają) oraz trzy kolejności. Do tego 40 losowych układów siatek 10, 5, 2,5 i 1,25 m dla `stitchedChunk` (z przesunięciem rzędów, czyli ze szwami w kształcie T).
+- **Sondy mutacyjne:** 7, z czego 6 czerwonych. Zielona to węższe okno odczytu właściciela (bez komórki). Bilinearna interpolacja na krawędzi siatki ma niezerową wagę tylko na linii szwu, więc okno z komórką to zapas na linie łamania (`breaks`).
+- **Start bez zmian**, bo czytelnicy przy imporcie nadal wymuszają cały teren (3 pary przemiennie, load 1,1–1,3):
+  - import `@seki/sim` 1473–1851 ms po, 1410–1632 ms przed;
+  - `setup` 1645–1864 ms po, 1726–1919 ms przed;
+  - `heapTotal` 233,4 MB po, 231,9 MB przed. Siatki pośrednie per chunk (`laid`, `shaped`, `decked`) zostają w pamięci, bo czytają je sąsiedzi.
+
 ### 7. `WORLD_STREET_PROPS` per chunk
 - `clear[c]` (odsiew `clearOfGame`) jest lokalny.
 - `kept[c]` zależy od straganów i miejsc postaci w zasięgu `STOCK_REACH` (2,6 m) i `FIGURE_REACH`, a `unhung` od kawałków w odległości 1 m. Chunk bierze więc `clear` sąsiadów, których granice są w tym zasięgu. Predykaty są ograniczone odległością, więc wynik jest ten sam.

@@ -78,3 +78,48 @@ const FILLED = new WeakSet<object>();
 
 /** Has the `lazyArray` been computed yet (ADR-0114: what the loading screen computed, so a frame does not)? */
 export const lazyFilled = (array: readonly unknown[]): boolean => FILLED.has(array);
+
+/**
+ * A read-only map by key, each value computed when its key is first read (`get`), all of them when
+ * it is listed (`values`, `entries`, iteration). The keys are known up front, in the order of
+ * `keys`, and listing them (`keys`, `has`, `size`) computes nothing.
+ */
+export const lazyMap = <V>(keys: readonly string[], compute: (key: string) => V): ReadonlyMap<string, V> => new LazyMap(keys, compute);
+
+class LazyMap<V> implements ReadonlyMap<string, V> {
+  private readonly known: ReadonlyMap<string, true>;
+  private readonly cache = new Map<string, V>();
+  private readonly full = lazy(() => new Map(this.ids.map((k) => [k, this.get(k)!] as const)));
+  constructor(
+    private readonly ids: readonly string[],
+    private readonly compute: (key: string) => V,
+  ) {
+    this.known = new Map(ids.map((k) => [k, true] as const));
+  }
+  get size(): number {
+    return this.known.size;
+  }
+  get(key: string): V | undefined {
+    if (!this.known.has(key)) return undefined;
+    if (!this.cache.has(key)) this.cache.set(key, this.compute(key));
+    return this.cache.get(key);
+  }
+  has(key: string): boolean {
+    return this.known.has(key);
+  }
+  keys(): MapIterator<string> {
+    return this.known.keys();
+  }
+  values(): MapIterator<V> {
+    return this.full().values();
+  }
+  entries(): MapIterator<[string, V]> {
+    return this.full().entries();
+  }
+  [Symbol.iterator](): MapIterator<[string, V]> {
+    return this.full()[Symbol.iterator]();
+  }
+  forEach(callback: (value: V, key: string, map: ReadonlyMap<string, V>) => void): void {
+    this.full().forEach((value, key) => callback(value, key, this));
+  }
+}
