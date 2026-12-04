@@ -87,7 +87,7 @@ const signShapes = (city: MapCity): Record<string, string> =>
   Object.fromEntries(
     city.meshes
       .filter((m) => m.name.startsWith("map-signs"))
-      .map((m) => [m.name, `${m.getTotalVertices()}:${(m.getVerticesData("position") ?? []).reduce((a, v) => a + v, 0).toFixed(3)}`]),
+      .map((m) => [m.name, `${m.getTotalVertices()}:${Array.from(m.getVerticesData("position") ?? []).reduce((a: number, v: number) => a + v, 0).toFixed(3)}`]),
   );
 
 /** One frame of the renderer: flush, then the update with the player's place. */
