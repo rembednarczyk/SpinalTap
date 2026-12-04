@@ -2,12 +2,13 @@ import type { EntityId, Transform, ViewDescriptor } from "@seki/core";
 import { type GlowLayer, type Mesh, MeshClass, type Plane, type Scene, type ShaderMaterial, Vector3, VertexBuffer } from "../babylon";
 import type { RenderQuality } from "../npr/quality";
 import type { CityKit } from "./city-kit";
-import { type VehicleTemplate, type VehicleTemplates, closeUpTemplate, paintOf, vehicleTemplates } from "./vehicle-models";
+import { type VehicleTemplates, paintOf, vehicleTemplates } from "./vehicle-models";
 import { pickVariant } from "./vehicle-variants";
 import type { CarAt } from "./alchemia/parking-traffic";
 import { foldVertices, placeTemplate } from "./vehicle-closeups";
-import { CLOSE_UP_IDLE, CloseUpPools, type LookMember } from "./vehicle-closeup-pools";
+import { CloseUpPools, type LookMember } from "./vehicle-closeup-pools";
 import type { CloseUpFiles } from "./vehicle-closeup-files";
+import { FleetLooks } from "./vehicle-fleet-looks";
 
 export type VehicleDescriptor = Extract<ViewDescriptor, { kind: "vehicle" }>;
 
@@ -92,8 +93,8 @@ const boxInView = (planes: readonly Plane[], x: number, y: number, z: number): b
 export class Fleet {
   private readonly members = new Map<EntityId, Member>();
   private readonly templates = new Map<string, Pair | null>();
-  /** Close-ups out of their own files, by body, look and paint, built once the file is in. */
-  private readonly highs = new Map<string, VehicleTemplate | null>();
+  /** The looks' close-ups out of their own files, and those files (4.12). */
+  private readonly looks: FleetLooks;
   private mesh: Mesh | null = null;
   private dirty = false;
   private positions = new Float32Array(0);
@@ -106,9 +107,6 @@ export class Fleet {
   private readonly drawn: number[] = [];
   private kitSeen: CityKit | null = null;
   private propsSeen: CityKit["loadedProps"] = null;
-  /** The close-up file each look asked for, and when it was last asked (s of this fleet's clock): let go `CLOSE_UP_IDLE` s after. */
-  private readonly fileOf = new Map<string, { readonly name: string; asked: number }>();
-  private clock = 0;
 
   constructor(
     private readonly deps: FleetDeps,
@@ -118,6 +116,7 @@ export class Fleet {
   ) {
     this.closeUps = new CloseUpPools<Member>(deps.scene, name, deps.glow, (planes) => this.inView(planes));
     this.closeUps.places = VEHICLE_LOD[deps.quality][pool];
+    this.looks = new FleetLooks(deps.closeUps, this);
   }
 
   has(id: EntityId): boolean {
@@ -195,14 +194,13 @@ export class Fleet {
       this.propsSeen = kit.loadedProps;
       this.templates.clear();
       this.closeUps.clear();
-      for (const look of [...this.fileOf.keys()]) this.letGo(look);
+      this.looks.clear();
       this.dirty = true;
     }
     if (this.dirty) this.rebuild(kit);
     this.draw(kit, eye);
-    this.clock += dt;
     this.closeUps.tick(dt);
-    for (const [look, f] of [...this.fileOf]) if (this.clock - f.asked >= CLOSE_UP_IDLE && !this.closeUps.looks.includes(look)) this.letGo(look);
+    this.looks.tick(dt, this.closeUps.looks);
   }
 
   private pairOf(kit: CityKit, view: VehicleDescriptor): Pair | null {
@@ -216,37 +214,6 @@ export class Fleet {
       this.templates.set(key, t ? { ...t, look, paint } : null);
     }
     return this.templates.get(key) ?? null;
-  }
-
-  /** A member's close-up: its look's at hand, or out of the look's own file once that is in (the first ask loads it); null with none yet. */
-  private highOf(kit: CityKit, m: Member): VehicleTemplate | null {
-    const pair = m.pair;
-    if (!pair) return null;
-    if (pair.high) return pair.high;
-    const files = this.deps.closeUps;
-    if (!pair.closeUp || !files) return null;
-    const file = files.get(pair.closeUp, this);
-    this.fileOf.set(pair.look, { name: pair.closeUp, asked: this.clock });
-    if (!file) return null;
-    const key = `${m.view.model}:${pair.look}:${pair.paint}`;
-    if (!this.highs.has(key)) this.highs.set(key, closeUpTemplate(kit.data, file, pair.closeUp, m.view.model, pair.paint));
-    return this.highs.get(key) ?? null;
-  }
-
-  /** The material of a look's close-ups: its skin (from the props or the look's own file), else the kit's palette. */
-  private materialOf(kit: CityKit, look: string, high: VehicleTemplate): ShaderMaterial {
-    const name = this.fileOf.get(look)?.name;
-    const file = name ? this.deps.closeUps?.get(name, this) : null;
-    return (high.skin ? kit.skinMaterial(high.skin, file ?? null) : null) ?? kit.material;
-  }
-
-  /** A look no longer worn near: its own file goes too, as far as this fleet goes, and the close-ups built from it. */
-  private letGo(look: string): void {
-    const f = this.fileOf.get(look);
-    if (!f) return;
-    this.fileOf.delete(look);
-    for (const k of [...this.highs.keys()]) if (k.split(":")[1] === look) this.highs.delete(k);
-    this.deps.closeUps?.release(f.name, this);
   }
 
   private draw(kit: CityKit, eye: { x: number; z: number }): void {
@@ -264,12 +231,12 @@ export class Fleet {
       const p = m.transform.position;
       const dist = Math.hypot(p.x - eye.x, p.z - eye.z);
       const want: Shown = dist > lod.draw ? "none" : dist > lod.near ? "far" : m.shown === "high" || this.wantsHigh.has(m) ? "high" : "near";
-      const high = want === "high" ? this.highOf(kit, m) : null;
+      const high = want === "high" ? this.looks.highOf(kit, m) : null;
       const changed = want !== m.shown;
       if (changed) {
         if (m.shown === "near") foldVertices(this.positions, m.offset, pair.near.vertexCount, p);
         if (m.shown === "far") foldVertices(this.positions, m.offset + pair.near.vertexCount, pair.far.vertexCount, p);
-        if (want === "high" && high) this.closeUps.take(m, pair.look, high, () => this.materialOf(kit, pair.look, high));
+        if (want === "high" && high) this.closeUps.take(m, pair.look, high, () => this.looks.materialOf(kit, pair.look, high));
         m.shown = want === "high" && m.slot < 0 ? "near" : want;
         wrote = true;
       }
@@ -302,7 +269,7 @@ export class Fleet {
     if (this.closeUps.places === 0) return this.wantsHigh;
     const near: [number, Member][] = [];
     for (const m of this.members.values()) {
-      if (!m.pair?.high && !(m.pair?.closeUp && this.deps.closeUps)) continue;
+      if (!this.looks.hasCloseUp(m)) continue;
       const p = m.transform.position;
       const d = Math.hypot(p.x - eye.x, p.z - eye.z);
       if (d <= Math.min(lod.highReach, lod.near)) near.push([d, m]);
@@ -310,7 +277,7 @@ export class Fleet {
     near.sort((a, b) => a[0] - b[0]);
     for (const [, m] of near.slice(0, this.closeUps.places)) {
       // A look whose file is still on its way waits in its near version; asked now, it starts to load.
-      if (this.highOf(kit, m)) this.wantsHigh.add(m);
+      if (this.looks.highOf(kit, m)) this.wantsHigh.add(m);
     }
     return this.wantsHigh;
   }
