@@ -495,7 +495,7 @@
       "files": [
         { "path": "free_1975_porsche_911_930_turbo.glb", "url": "https://drive.usercontent.google.com/download?id=1QvsnFW5jAnXXpH870aJBCO-GjVRNMUa-&export=download&confirm=t", "sha256": "b5e142b4b9ffabe3959fe64ba38470618733c2a4436b6e9fe5d1c6ce4983ff3c" }
       ],
-      "used": []
+      "used": ["veh-porsche"]
     },
     {
       "id": "sketchfab-datsun-240k-gt",

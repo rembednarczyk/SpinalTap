@@ -6,8 +6,10 @@ import { test } from "@playwright/test";
  * Shots of the street's vehicles on their own (ADR-0058, ADR-0063 change of 4.12): the bodies of
  * `VEHICLE_SHOTS` (JSON list of [name, model, tint]) parked side by side on a flat square of the map
  * preview (`?lublin-preview&kit`, the game's props files), each close up (three quarters front and
- * back) and from afar, by day and by night. The PNGs go to `SHOTS`; skipped without it, so the full
- * suite in CI passes over it. The look a tint picks is the renderer's (`pickVariant`).
+ * back) and from afar, by day and by night, and a car's cabin from inside its close-up (the driver's
+ * eye ahead, and across from the passenger's seat to the driver's: the seat's room, 4.12). The PNGs go to
+ * `SHOTS`; skipped without it, so the full suite in CI passes over it. The look a tint picks is the
+ * renderer's (`pickVariant`).
  */
 const listed = process.env.VEHICLE_SHOTS ?? '[["trolleybus","trolleybus",7]]';
 const bodies = JSON.parse(listed) as [string, string, number][];
@@ -22,11 +24,20 @@ interface Shot {
   readonly target: { x: number; y: number; z: number };
 }
 
-/** The camera's places round a vehicle at `x` (front +z): three quarters front and back, the side, and far. */
-const shotsAt = (name: string, x: number, length: number): Shot[] => {
+/** The camera's places round a vehicle at `x` (front +z): three quarters front and back, the side, far, and a car's cabin. */
+const shotsAt = (name: string, x: number, length: number, car: boolean): Shot[] => {
   const half = length / 2;
   const look = { x, y: 1.4, z: 0 };
+  // The driver's seat as the simulation's (`driverSeat`): 0.42 of the half width to the left, 6.5 % of the length back.
+  const seat = { x: x - 0.42 * 0.9, z: -0.065 * length };
+  const cabin: Shot[] = car
+    ? [
+        { name: `${name}-wnetrze`, position: { x: seat.x, y: 1.0, z: seat.z }, target: { x: seat.x, y: 0.85, z: seat.z + 3 } },
+        { name: `${name}-wnetrze-bok`, position: { x: x + 0.4, y: 1.0, z: seat.z }, target: { x: x - 1.5, y: 0.45, z: seat.z } },
+      ]
+    : [];
   return [
+    ...cabin,
     { name: `${name}-przod`, position: { x: x + 4 + half * 0.4, y: 1.7, z: half + 4 }, target: { x, y: 1.2, z: half * 0.3 } },
     { name: `${name}-tyl`, position: { x: x - 4 - half * 0.4, y: 1.7, z: -half - 4 }, target: { x, y: 1.2, z: -half * 0.3 } },
     { name: `${name}-bok`, position: { x: x - 3 - length * 0.9, y: 1.6, z: 0 }, target: look },
@@ -58,7 +69,9 @@ test("shots of the vehicles' looks", async ({ page }) => {
   await page.goto(`/?lublin-preview&kit&clean&fog=0.05&data=${encodeURIComponent(data)}`);
   type Api = { ready: boolean; setHour(h: number): void; camera(p: Shot["position"], t: Shot["target"]): void; perf(): { frames?: number } };
   await page.waitForFunction(() => (window as unknown as { __lublin?: Api }).__lublin?.ready === true, null, { timeout: 90_000 });
-  // The props files come after the kit: give them the time to load and the vehicles to take their looks.
+  // The props files come after the kit, a look's close-up once a car of it is near the camera: give them the time to
+  // load and the vehicles to take their looks, the camera among them.
+  await page.evaluate(() => (window as unknown as { __lublin: Api }).__lublin.camera({ x: 0, y: 2, z: 8 }, { x: 0, y: 1, z: 0 }));
   await page.waitForTimeout(8_000);
   const lengths: Record<string, number> = { sedan: 4.5, hatchback: 4.1, taxi: 4.6, van: 5, delivery: 5.8, trolleybus: 12 };
   for (const [hour, tag] of [
@@ -66,7 +79,7 @@ test("shots of the vehicles' looks", async ({ page }) => {
     [23, "noc"],
   ] as const) {
     for (const [i, [name, model]] of bodies.entries()) {
-      for (const s of shotsAt(name, i * GAP, lengths[model] ?? 5)) {
+      for (const s of shotsAt(name, i * GAP, lengths[model] ?? 5, model !== "trolleybus")) {
         await page.evaluate(
           ([h, p, t]) => {
             const api = (window as unknown as { __lublin: Api }).__lublin;

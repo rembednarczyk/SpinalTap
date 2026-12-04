@@ -59,6 +59,7 @@ describe("credits (ADR-0063)", () => {
       "sketchfab-megacity-cluster",
       "sketchfab-mini-atm",
       "sketchfab-paper-lantern-chochin",
+      "sketchfab-porsche-911-930-turbo",
       "sketchfab-psx-garage-doors",
       "sketchfab-ramen-vending-machine",
       "sketchfab-reston-b2-terminal",
