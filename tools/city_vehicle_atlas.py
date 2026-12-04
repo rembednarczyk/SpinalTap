@@ -6,8 +6,8 @@ A source car of the user's pack (the Porsche 930 of 4.12) has a material per par
 lamps, glass, tyres, rims), most with a texture of their own whose UVs lie within 0..1. Each material gets a
 cell (`CELLS`); a triangle's UVs are taken back by the whole tiles of its lowest corner, clamped to 0..1 and put
 into its cell with a margin of a few texels, so the trilinear filter of the engine does not bleed between cells.
-A material with no texture is a flat cell of its colour. The wheels' outer face is a cell of its own: the
-source's rim and tyre seen from outside, drawn once (`bake_side`), on which the rebuilt wheel's disc is mapped.
+A material with no texture is a flat cell of its colour; the cells drawn by the tool (the rims, the gauges, the
+cabin's leather and carpet, `city_vehicle_trims`) are images of their own, put in as the source's are.
 
 Usage: from city_vehicle_looks; `python3 -I tools/city_vehicle_atlas.py` runs the self-test.
 """
@@ -78,45 +78,6 @@ def body_image(coat):
     v = coat.mean(-1)
     shade = np.clip(v / max(float(np.median(v)), 1e-3), 0.55, 1.15)
     return np.repeat((BODY * shade)[..., None], 3, -1)
-
-
-def bake_side(P, uv, images, mat, centre, radius, size=256, sign=1):
-    """The wheel's outer face as the source draws it: its triangles P [T, 3, 3] (rim and tyre of one wheel)
-    seen along x from the `sign` side, each texel the texture of its material at the interpolated UV (z-buffer),
-    over a square 2 `radius` wide round `centre`. Float RGB [size, size, 3], the background the tyre's black."""
-    img = np.zeros((size, size, 3))
-    img[:] = 0.06
-    zb = np.full((size, size), -1e9)
-    U = (P[..., 2] - centre[2]) / (2 * radius) * size + size / 2
-    V = size / 2 - (P[..., 1] - centre[1]) / (2 * radius) * size
-    D = P[..., 0] * sign
-    for t in range(len(P)):
-        u, v, d = U[t], V[t], D[t]
-        x0, x1 = int(max(0, np.floor(u.min()))), int(min(size - 1, np.ceil(u.max())))
-        y0, y1 = int(max(0, np.floor(v.min()))), int(min(size - 1, np.ceil(v.max())))
-        den = (v[1] - v[2]) * (u[0] - u[2]) + (u[2] - u[1]) * (v[0] - v[2])
-        if x1 < x0 or y1 < y0 or abs(den) < 1e-12:
-            continue
-        xs, ys = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
-        a = ((v[1] - v[2]) * (xs - u[2]) + (u[2] - u[1]) * (ys - v[2])) / den
-        b = ((v[2] - v[0]) * (xs - u[2]) + (u[0] - u[2]) * (ys - v[2])) / den
-        c = 1 - a - b
-        inside = (a >= -1e-3) & (b >= -1e-3) & (c >= -1e-3)
-        z = a * d[0] + b * d[1] + c * d[2]
-        sub = zb[y0:y1 + 1, x0:x1 + 1]
-        win = inside & (z > sub)
-        if not win.any():
-            continue
-        sub[win] = z[win]
-        tex = images.get(int(mat[t]))
-        if tex is None:
-            img[y0:y1 + 1, x0:x1 + 1][win] = 0.1
-            continue
-        tu = (a * uv[t, 0, 0] + b * uv[t, 1, 0] + c * uv[t, 2, 0])[win] % 1
-        tv = (a * uv[t, 0, 1] + b * uv[t, 1, 1] + c * uv[t, 2, 1])[win] % 1
-        th, tw = tex.shape[:2]
-        img[y0:y1 + 1, x0:x1 + 1][win] = tex[np.clip((tv * th).astype(int), 0, th - 1), np.clip((tu * tw).astype(int), 0, tw - 1)]
-    return img
 
 
 def _png(arr):
