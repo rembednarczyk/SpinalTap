@@ -104,7 +104,9 @@ export class CellBuilder {
     const signs = new MeshSink();
     // The rows of the names atlas its plaques take, given back when it is built again or goes (G-916).
     const names: string[] = [];
+    const asked: string[] = [];
     const nameSlot = (name: string): number | null => {
+      asked.push(name);
       if (!this.deps.allowsName(name)) return null;
       const slot = this.deps.signs.slotFor(name);
       if (slot !== null) names.push(name);
@@ -112,6 +114,7 @@ export class CellBuilder {
     };
     planFrameSigns(signs, cell.frames, nameSlot, entries.drawnGround, lite);
     cell.names = names;
+    cell.asked = asked;
     planCanyonSigns(signs, cell.frames, cell.spans, lite);
     // The metro's glass and names (ADR-0071 stage 3) join a cell's signs; the glass is a pavilion's walls, so in any cell.
     planPavilionSigns(signs, cell.bounds, lite);

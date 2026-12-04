@@ -1,6 +1,6 @@
 import { LANDMARK_TEXTS } from "./landmarks/recipes";
 import type { Cell } from "./map-cells";
-import type { MapEntries } from "./map-entries";
+import type { BuildingEntry, MapEntries } from "./map-entries";
 import { cellBounds, cellKey } from "./map-index";
 import { NAME_SLOTS } from "./map-signs";
 
@@ -12,6 +12,17 @@ import { NAME_SLOTS } from "./map-signs";
 export const NAME_REACH = 1000;
 
 const PINNED = new Set(LANDMARK_TEXTS);
+
+/**
+ * The name a building's plaque writes: any named building's, and a landmark's on its portico's
+ * nameplate (Nowy Ratusz, #1349); the landmarks' other texts are pinned.
+ */
+const plaqueName = (e: BuildingEntry): string | undefined => {
+  const name = e.view.name;
+  if (!name || PINNED.has(name)) return undefined;
+  if (!e.landmark) return name;
+  return e.landmark.recipe.layer.nameplate && e.landmark.part.tier.palace ? name : undefined;
+};
 
 /** The rows building names may take: the atlas's but for the landmarks' texts, which keep theirs. */
 export const NAME_ROWS = NAME_SLOTS - PINNED.size;
@@ -56,12 +67,8 @@ export class NameRows {
 
   /** Does the cell hold rows other than those its names may take now? */
   private stale(cell: Cell): boolean {
-    const want = new Set<string>();
-    for (const id of cell.buildings) {
-      const e = this.entries.buildings.get(id);
-      const name = e && !e.landmark ? e.view.name : undefined;
-      if (name && !PINNED.has(name) && this.allows(name)) want.add(name);
-    }
+    // What its plaques asked for when it was built, the landmarks' too: the plan decides, not a guess from the buildings.
+    const want = new Set(cell.asked.filter((n) => !PINNED.has(n) && this.allows(n)));
     const have = new Set(cell.names.filter((n) => !PINNED.has(n)));
     return have.size !== want.size || [...want].some((n) => !have.has(n));
   }
@@ -72,8 +79,8 @@ export class NameRows {
     const [cx, cz] = [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
     const best = new Map<string, number>();
     for (const e of this.entries.buildings.values()) {
-      const name = e.landmark ? undefined : e.view.name;
-      if (!name || PINNED.has(name)) continue;
+      const name = plaqueName(e);
+      if (!name) continue;
       const d = Math.hypot((e.bounds.minX + e.bounds.maxX) / 2 - cx, (e.bounds.minZ + e.bounds.maxZ) / 2 - cz);
       if (d <= NAME_REACH && d < (best.get(name) ?? Infinity)) best.set(name, d);
     }
