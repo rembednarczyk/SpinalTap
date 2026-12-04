@@ -2561,6 +2561,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowe
 - Pakiet właściciela: engine (renderer)
 
+### G-1101 Światła targu dochodzą do pełni dopiero przy aucie przy dużej prędkości
+- Ważność: S4 · Zasięg: gęste skupiska lamp (targi Ruskiej i placu Zamkowego) przy jeździe autem i sprincie
+- Opis: Po #1330 (ADR-0047, dopisek 4.12) wymiana światła w miejscu toon idzie po kolei: stare gaśnie 0,25 s, potem nowe wchodzi 0,25 s. Autem 25 m/s przez targ Ruskiej najbliższa lampa przed autem ma wagę poniżej 0,5 przez 56–69% czasu, lampy dochodzą do 0,5 w medianie dopiero przy aucie (40–60% za nim); światło na ziemi pod autem 0,075 wobec ok. 0,086 na main. Bieg 6 m/s: 6–23% czasu, 0,5 w medianie 3 m przed graczem. Teleport 9,9 m (poniżej progu cięcia 10 m): miejsca ustalone po 0,48 s, suma wag chwilowo 3 z 8. Pomiar weryfikatora PR #1330 (sondy w scratchpadzie sesji). Kierunek: wchodzenie nowego światła równolegle z gaśnięciem starego albo tempo przenikania zależne od prędkości fokusu.
+- Status: nowe
+- Pakiet właściciela: packages/engine/src/npr (toon-point-lights), Rendering / NPR
+- Wprowadzone w PR #1330 (scalony 4.12); kierunek poprawki w dopisku ADR-0047 „Konsekwencje”.
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
