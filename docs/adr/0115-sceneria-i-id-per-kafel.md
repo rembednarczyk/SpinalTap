@@ -111,11 +111,10 @@ Zrobione: budżet przebudowy komórek z §2, indeks gruntów w `touch`, `despawn
   - Budżetu 8 ms nie da się dotrzymać co do klatki, bo jedna komórka kosztuje 10–190 ms, a grunt to ok. 9/10 tego czasu. Następny krok: budowa komórki jako zadanie wznawiane po kawałkach gruntu, jak `continueNear` w `StreetProps`.
   - Wzorzec: Unreal World Partition, czyli komórki od źródła strumieniowania z limitem czasu na klatkę (`s.LevelStreamingActorsUpdateTimeLimit`). Do tego Update Method i kolejka zdarzeń z „Game Programming Patterns”: brudne komórki to kolejka scalająca powtórzone `touch`, opróżniana co klatkę. Różnice: kolejka ma priorytet odległości, nie FIFO; źródło jest jedno (gracz albo pasażer); gra nigdy nie czeka na kolejkę (Unreal przy `bBlockOnSlowStreaming` czeka), a całość buduje tylko ekran ładowania.
 - **Meble.** `despawn` mebli robi `touchNear` na pudełku zapamiętanym przy `spawn`, więc markizy fasad nie zostają wycięte wokół mebli, których już nie ma. Test: dwie kolejności wejść i wyjście z ponownym wejściem dają te same siatki szczegółu, a samo wyjście daje siatki jak bez mebli.
-- **Test połączeń klatki** (uwaga weryfikatora #1349). Czysta funkcja `frameFocus(target, ride, eye)` daje `BabylonRenderer.frame` trzy miejsca:
+- **Test połączeń klatki** (uwaga weryfikatora #1349). Czysta funkcja `frameFocus(target, ride, eye)` daje `BabylonRenderer.frame` dwa miejsca:
   - `light`: cień i sloty świateł;
-  - `place`: nazwy i kolejność budowy komórek, na jeździe peron celu;
-  - `chase`: ścigane auto floty (#1347).
-  Renderer bierze z niej wszystkie trzy, a test sprawdza je pieszo, za kierownicą, w metrze i bez gracza. Pełny renderer pod NullEngine odpada, bo `Stage` wymaga `Engine` z płótnem i potoku efektów.
+  - `place`: nazwy i kolejność budowy komórek, na jeździe peron celu.
+  Renderer bierze z niej oba, a test sprawdza je pieszo, za kierownicą, w metrze i bez gracza. Ścigane auto floty (#1347) ma własną funkcję z testem na main (`streetVehicles`, `vehicle-chase.test.ts`, #1352), więc `frameFocus` go nie powtarza. Pełny renderer pod NullEngine odpada, bo `Stage` wymaga `Engine` z płótnem i potoku efektów.
 - **Cienie i sloty świateł na pasażerze: niezrobione.** Dwa powody:
   - shader oświetla księżycem wszystko poza kwadratem cienia (`moonShadow`: „Outside the square: lit”), a wagon stoi 2,6 km od miasta. Z kwadratem przy peronie celu dach wagonu przestaje go zasłaniać i wnętrze dostaje księżyc;
   - sloty świateł nic by nie zyskały. `SceneLamps` i inne części rejestrują światła w promieniu od kamery (`LIGHT_REGISTER_REACH`), więc przy peronie nie byłoby czego wybrać, a dwa światła sufitu wagonu (bez priorytetu) straciłyby sloty. Przeskok fokusu ponad 10 m (`SLOT_CUT`) i tak ustawia sloty od razu.

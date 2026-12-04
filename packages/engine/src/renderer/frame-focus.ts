@@ -14,16 +14,14 @@ export interface FrameFocus {
    * (#1349); else `light`.
    */
   readonly place: Vec3;
-  /** The car the camera chases (`VehicleViews`, #1347): the followed figure at the wheel; null on foot. */
-  readonly chase: Vec3 | null;
 }
 
 /**
  * The places one renderer frame hands its parts, in one pure function, so a test holds what
- * `BabylonRenderer.frame` passes on (the names' focus on a ride, the chased car) without a
- * browser or a whole renderer.
+ * `BabylonRenderer.frame` passes on (the names' focus on a ride) without a browser or a whole
+ * renderer. The car the camera chases has its own (`streetVehicles`, #1352).
  */
 export const frameFocus = (target: Transform | null, ride: MetroRideView | null, eye: Vec3): FrameFocus => {
   const light = target && !ride ? target.position : eye;
-  return { light, place: namesFocus(ride, light), chase: target?.seat === "driver" ? target.position : null };
+  return { light, place: namesFocus(ride, light) };
 };
