@@ -285,12 +285,48 @@ def _door_edges(m, c, s, skin, opens):
         m.strip(rings, want, 'leather', closed=False)
 
 
+def _frame_sheet(frame):
+    """The sheet of the door's window frame's inside (`frame` [T, 3, 3], its outward faces over the belt): each corner's
+    |x| 12 mm in from the frame's innermost corner within 2 cm (a function of y and z), and the faces of a part
+    standing out of it (the mirror's housing at its corner)."""
+    V = frame.reshape(-1, 3)
+    d = np.linalg.norm(V[:, None, 1:] - V[None, :, 1:], axis=-1)
+    x = np.where(d < 0.02, np.abs(V[:, 0])[None, :], np.inf).min(1) - 0.012
+    return x, (np.abs(V[:, 0]) - x > 0.04).reshape(-1, 3).any(1)
+
+
 def _frame_inside(m, frame, s):
-    """The inside of the door's window frame (`frame` [T, 3, 3], its outward faces over the belt): each face moved in
-    by 12 mm, facing in, black rubber and paint as a 930's frame is from the seat."""
-    for t in frame:
-        n = np.cross(t[1] - t[0], t[2] - t[0])
-        m.tri(*(p - _v(s * 0.012, 0, 0) for p in t), -n, 'black')
+    """The inside of the door's window frame (`frame` [T, 3, 3], its outward faces over the belt), black rubber and
+    paint as a 930's frame is from the seat: each face laid on the frame's sheet (`_frame_sheet`), facing in, a part
+    standing out of it moved in inside itself. Each face only moved in, its seals and lips at their own depths with
+    no faces between them (those turn in or along), stood in the windscreen from the seat as loose black slivers once
+    the close-up kept them (12 thousand triangles, the coordinator's review of 4.12)."""
+    if not len(frame):
+        return
+    x, out = _frame_sheet(frame)
+    flat = np.concatenate([s * x[:, None], frame.reshape(-1, 3)[:, 1:]], 1).reshape(-1, 3, 3)
+    for t, o, k in zip(flat, frame, out):
+        if k:
+            m.tri(*(p - _v(s * 0.012, 0, 0) for p in o), -np.cross(o[1] - o[0], o[2] - o[0]), 'black')
+        elif np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) > 1e-8:
+            m.tri(*t, _v(-s, 0, 0), 'black')
+
+
+def _pillar_trims(m, c):
+    """The A-pillars' trims, on both sides, facing in: `pillar`, the band the pillar shows from the seat on the door's
+    frame's lining and the windscreen's seal, its rear edge and its front edge each at its foot and its head (x, y,
+    z); the trim 4 mm in from it (before it from the seat, as a car's pillar trim is) and 15 mm past each edge. The lining of a frame of 12 thousand triangles
+    is many faces with cracks between them (the source's pillar is its outer skin, which the renderer culls from the
+    seat), so from the seat the street showed through the pillar in slits (the coordinator's review of 4.12)."""
+    if 'pillar' not in c:
+        return
+    rear_foot, rear_head, front_foot, front_head = (np.asarray(p, float) for p in c['pillar'])
+    for s in (1, -1):
+        rings = []
+        for t in np.linspace(0, 1, 5):
+            r, f = (1 - t) * rear_foot + t * rear_head, (1 - t) * front_foot + t * front_head
+            rings.append([_v(s * (r[0] - 0.004), r[1], r[2] - 0.015), _v(s * (f[0] - 0.004), f[1], f[2] + 0.015)])
+        m.strip(rings, _v(-s, 0, 0), 'black', closed=False)
 
 
 def _door_card(c, s, door=None, frame=None):
@@ -338,6 +374,7 @@ def cabin(c, seat, door=None, frame=None):
     m.extend(seats.mirrored())
     m.extend(_door_card(c, -1, door))
     _visors(m, c)
+    _pillar_trims(m, c)
     return m.arrays(), _door_card(c, 1, door, frame).arrays()
 
 

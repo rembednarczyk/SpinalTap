@@ -300,12 +300,49 @@ def _cabin_parts(opts, door):
     return out
 
 
+def _aperture_seal(V, names, opts):
+    """The close-up's pieces (`cut_door`'s [T, 3, 8]: positions, normals, UVs; `names` their materials) with the paint
+    of the front pillars' rear faces (over the belt, at the sides, facing back: the door's aperture) on the black
+    cell, as a door's seal is on a real car, and which to keep: not the paint's flanges round the windscreen's foot
+    (ahead of the door's card, short of the wings by the bonnet, over the belt less 10 cm) facing in or back, loose
+    splinters only the cabin sees. From the seat the 930's showed a strip of paint up its A-pillar once the close-up
+    kept the faces, and on the sedan's body (her eye lower in the stretched car) the splinters by the mirror's foot
+    (12 thousand triangles, the coordinator's review of 4.12). The doors' tops along the belt (inboard of the cabin's
+    side or facing in) are on the black cell too: the 930's showed a 6 cm strip of paint over its door card, the
+    Datsun's a strip facing in over hers."""
+    keep = np.ones(len(V), bool)
+    if 'cabin' not in opts:
+        return V, keep
+    T = V[..., :3]
+    c = T.mean(1)
+    # The way it is wound (the renderer culls by it), not its corners' normals: a face the simplification folded
+    # back keeps the pillar's outward normals.
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    paint = np.array([opts['roles'][m] == 'paint' for m in names])
+    side = paint & (np.abs(c[:, 0]) > 0.4) & (c[:, 2] > -0.2)
+    cab = opts['cabin']
+    back = side & (c[:, 1] > cab['belt'] + 0.05) & (n[:, 2] < -0.4)
+    flange = side & (c[:, 1] > cab['belt'] - 0.1) & (c[:, 2] < cab['door'][1] - 0.15) & ((n[:, 0] * np.sign(c[:, 0]) < -0.3) | (n[:, 2] < -0.4))
+    # The doors' tops along the belt, inboard of the cabin's side or facing in: a real car's window sill is a black cap.
+    sill = paint & (np.abs(c[:, 0]) > 0.4) & (np.abs(c[:, 1] - cab['belt']) < 0.04) \
+        & ((np.abs(c[:, 0]) < cab['side'] + 0.02) | (n[:, 0] * np.sign(c[:, 0]) < -0.5)) \
+        & (c[:, 2] > cab['door'][0] - 0.05) & (c[:, 2] < cab['door'][1] + 0.02)
+    out = V.copy()
+    dark = back | sill
+    out[dark, :, 6:8] = cell_uv(np.full((int(dark.sum()), 3, 2), 0.5), opts['cells']['black'][0])
+    keep[flange & ~dark] = False
+    return out, keep
+
+
 def _close_up(key, HP, HN, HUV, HM, wheels, opts, credit):
     """The close-up model: its body with the driver's door cut out (`cut_door`, along the look's outline) and the
     built cabin, then the four wheels in the simulation's order, then the door with its card, as `skin_model`
     parts; and its node extras."""
     glass = np.array([opts['roles'][m] == 'glass-dark' for m in HM])
     V2, src, door = cut_door(np.concatenate([HP, HN, HUV], -1), glass, None, opts['door'], opts['side'], np.isin(HM, opts['door_cut']))
+    V2, kept = _aperture_seal(V2, HM[src], opts)
+    V2, src, door = V2[kept], src[kept], door[kept]
     WP, WN, WUV = wheels
     order, found = find_wheels(WP)
     if order is None:

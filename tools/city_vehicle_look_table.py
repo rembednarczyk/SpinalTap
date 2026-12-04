@@ -49,12 +49,15 @@ DATSUN = ('sketchfab-datsun-240k-gt', 'free_1972_datsun_240k_gt.glb')
 # the seat back's recline as the game's driver lies (`car-seat-pose.ts`), the roof's outside over the cabin. The
 # cushion 0.195 m (at first 0.21): on the sedan's body (4.5 m) the close-up is stretched 1.0976 times up and along,
 # and its front 15 cm ahead of her hips came 0.26 m high, 7 cm under them (the test's 8 cm; verifier of PR #1352);
-# now 0.242 m there, 0.221 m on the hatchback's.
+# now 0.242 m there, 0.221 m on the hatchback's. The A-pillar's trim (`pillar`: the band the pillar shows from the
+# seat, its rear and front edges at the foot and the head, x, y, z): measured from the eye on the close-up of 12
+# thousand triangles (the door's frame's lining and the windscreen's seal; the coordinator's review of 4.12).
 PORSCHE_CABIN = {
     'floor': 0.12, 'side': 0.68, 'belt': 0.86, 'sill': 0.29, 'door': (-0.44, 0.67), 'toe': 0.5, 'firewall': 0.78,
     'rear_seat': -0.62, 'parcel': (-1.3, 0.9), 'dash': [(0.68, 0.875), (0.5, 0.875), (0.445, 0.865), (0.432, 0.855), (0.44, 0.6), (0.6, 0.55), (0.78, 0.55)],
     'gauges': 0.8, 'gear': 0.15, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.195, 'recline': 35,
     'roof_z': [-0.7, -0.4, -0.1, 0.18], 'roof_y': [1.247, 1.295, 1.31, 1.297],
+    'pillar': ((0.639, 0.9, 0.41), (0.51, 1.235, 0.105), (0.587, 0.9, 0.44), (0.497, 1.235, 0.135)),
 }
 
 # The 240K GT's cabin (the Skyline C110 hardtop, "Kenmeri") on its fitted sedan body, measured on the body 1.37 m
@@ -62,13 +65,17 @@ PORSCHE_CABIN = {
 # (0.81 m, 0.92 m), the roof's outside 1.33-1.36 m, the rear window's foot (-1.8 m, 1.04 m). A deeper dashboard than
 # the 930's under the longer bonnet, the speedometer and the tachometer before the driver and two small gauges toward
 # the middle (`dials`: dx from the driver, radius, segments), a bench at the back. The floor 0.17 m (under her hips by
-# 0.16 m; the source's own at 0.2 m would leave her 0.13 m), the source's headliner and pillars' trims kept.
+# 0.16 m; the source's own at 0.2 m would leave her 0.13 m), the source's headliner and pillars' trims kept, the
+# A-pillar's trim over its door's chrome frame as the 930's (`pillar`, measured the same way; its rear edge 1.5 cm
+# further back, past the frame's chrome; its foot 6 cm lower along the same line, behind the dash's top, where the
+# frame's chrome showed under it).
 DATSUN_CABIN = {
     'floor': 0.17, 'side': 0.66, 'belt': 0.9, 'sill': 0.29, 'door': (-0.44, 0.7), 'toe': 0.72, 'firewall': 0.98,
     'rear_seat': -0.72, 'parcel': (-1.4, 0.97), 'dash': [(0.8, 0.895), (0.55, 0.895), (0.48, 0.885), (0.465, 0.875), (0.47, 0.62), (0.64, 0.57), (0.98, 0.57)],
     'gauges': 0.815, 'dials': [(-0.29, 0.036, 8), (-0.2, 0.036, 8), (-0.075, 0.062, 10), (0.075, 0.062, 10)],
     'gear': 0.2, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.22, 'recline': 35,
     'roof_z': [-1.1, -0.8, -0.4, 0.0, 0.3], 'roof_y': [1.291, 1.349, 1.363, 1.356, 1.327], 'headliner': False,
+    'pillar': ((0.74, 0.87, 0.617), (0.599, 1.24, 0.235), (0.715, 0.87, 0.713), (0.563, 1.24, 0.322)),
 }
 
 LOOKS = [

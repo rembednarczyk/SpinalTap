@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { parseCityKit } from "../src/renderer/city-kit-data";
 import { parseCityProps, triangleCount } from "../src/renderer/city-props";
 import { closeUpTemplate } from "../src/renderer/vehicle-models";
-import { openRays, seatFaults, windowHits } from "./vehicle-probes";
+import { openRays, pillarSlivers, seatFaults, windowHits } from "./vehicle-probes";
 
 /**
  * The models of the looks with files of their own (ADR-0058, user's decision of 4.12 "option 3"), each held to
@@ -53,7 +53,7 @@ const LOOKS: readonly Look[] = [
   // The 930: 1.31 m high on 4.29 m (stretched up from 1.21 m in proportion), wheelbase 2.27 m; its phone's 1.277 m.
   { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", height: [1.1, Number.POSITIVE_INFINITY], liteHeight: 1.1, wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000 },
   // The 240K GT (Skyline C110 hardtop): 1.375 m high on 4.46 m, wheelbase 2.61 m (2.63 m on the 4.5 m body); its
-  // phone's 1.284 m, its roof's crown 8 cm lower.
+  // phone's 1.362 m, its roof's crown kept (`lite_height`; 1.284 m before, 8 cm lower).
   { key: "veh-datsun", name: "Datsun 240K GT", body: "sedan", bodies: ["sedan"], credit: "sketchfab-datsun-240k-gt", height: [1.33, 1.4], liteHeight: 1.33, wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000 },
 ];
 
@@ -128,6 +128,12 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
 
   it("closes its cabin on each body that wears it: from the driver's eye, down all round and up, a face turned to her (the road never through the floor)", () => {
     for (const body of look.bodies) expect(openRays(template(body), seatIn(body)), `${body}: rays out of the cabin with no face turned to the eye`).toEqual([]);
+  });
+
+  // The coordinator's review of 4.12: the first close-up of 12 thousand triangles stood loose black slivers of the door's
+  // frame's lining in the windscreen's corner, with slits of street between them and the pillar.
+  it("shows its A-pillar whole from the driver's eye on each body that wears it: no loose sliver, no slit of street in it", () => {
+    for (const body of look.bodies) expect(pillarSlivers(template(body), seatIn(body)), body).toEqual([]);
   });
 
   it("lines its own door, so that its window is clear from the seat (the engine's copy of it showed a black slab)", () => {
