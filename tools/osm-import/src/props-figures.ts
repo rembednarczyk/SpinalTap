@@ -23,7 +23,7 @@ import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
 import type { Pt } from "./geometry.ts";
 import { fnv } from "./props-place.ts";
 import type { DoorSpan } from "./props-roads.ts";
-import type { Site } from "./props-site.ts";
+import { type Site, ownerOf } from "./props-site.ts";
 
 /** The moving crowd of the simulation the still one keeps clear of: its spots and the lines its walkers walk. */
 export interface CrowdClear {
@@ -253,7 +253,8 @@ export const addFigures = (byChunk: Map<string, StreetPropItem[]>, site: Site, c
           continue;
         }
         clear.figures.push({ item, circles });
-        added.push([site.chunkAt(item)?.id ?? chunk, item]);
+        // Its chunk where it is stored (at 0.01 m), not the host's: a host by a chunk's edge may seat it over the edge.
+        added.push([ownerOf(site, item, `a figure by the ${host.prop} of ${chunk}`).id, item]);
         placed++;
         per[host.prop] = (per[host.prop] ?? 0) + 1;
       }

@@ -30,7 +30,7 @@ import { type BoardSpan, boardBehind, offBoards } from "./props-boards.ts";
 import { byStyledLamp, oldTownLook } from "./props-lamp-looks.ts";
 import { type KerbRowStats, type KerbRuleContext, kerbBollards } from "./props-kerb-bollards.ts";
 import { type BollardRef, stringBollards, walkLegs } from "./props-rows.ts";
-import { Site } from "./props-site.ts";
+import { Site, ownerOf } from "./props-site.ts";
 import { PropSolidIndex, clearSpot } from "./props-solid.ts";
 import { BASKET, BASKET_LAMPS, nearTraffic, placeStreetGroup } from "./props-streets.ts";
 import { measureTree, treeVariant } from "./tree-heights.ts";
@@ -501,7 +501,8 @@ const addKerbRows = (
 ): KerbRowStats => {
   const { posts, stats } = kerbBollards(site, chunks, [...byChunk.values()].flat(), bands, ctx);
   for (const post of posts) {
-    const chunk = site.chunkAt(post.p)!;
+    // Its chunk where it is stored, at 0.1 m, as the plan's pieces (G-810): a post just short of z = -20 is stored at -20, on krakowskie-2-1.
+    const chunk = ownerOf(site, { x: r1(post.p.x), z: r1(post.p.z) }, "a kerb row's post");
     const from = post.bare ? KERB_ROWS_BARE : KERB_ROWS;
     const list = byChunk.get(chunk.id)!;
     list.push({ prop: "bollard", x: r1(post.p.x), y: r2(site.heightAt(post.p)), z: r1(post.p.z), yaw: 0, variant: 0 });
