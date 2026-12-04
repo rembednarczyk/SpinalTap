@@ -134,6 +134,29 @@ describe("the scenery in two rings round the player (ADR-0115)", () => {
     expect(idsOf(port)).toEqual([0, 1, 2, 3, 5, 6]);
   });
 
+  it("puts out only what it put in: a car never shown or taken away does not go again with its chunk", () => {
+    const port = new Recorder();
+    const sync = new ScenerySync(port, catalog());
+    // B's car (10) taken before the start, A's (9) taken while shown.
+    sync.sync(at(50), [parkedTakenFlag(1)]);
+    sync.sync(at(50), [parkedTakenFlag(1), parkedTakenFlag(0)]);
+    port.take();
+    sync.sync(at(3150), [parkedTakenFlag(1), parkedTakenFlag(0)]);
+    expect(port.take().filter((c) => c.startsWith("-"))).toEqual(["-5 unloaded", "-2 unloaded", "-0 unloaded", "-6 unloaded", "-1 unloaded", "-3 unloaded"]);
+  });
+
+  it("forgets its rings on a reset: the next sync takes every slot round her in again, as at the start", () => {
+    const port = new Recorder();
+    const sync = new ScenerySync(port, catalog());
+    sync.sync(at(50), []);
+    const first = port.take();
+    port.clear();
+    sync.reset();
+    sync.sync(at(50), []);
+    expect(port.take()).toEqual(first);
+    expect(idsOf(port)).toEqual([0, 1, 2, 3, 5, 6, 9, 10]);
+  });
+
   it("takes a list handed in whole as one chunk in both rings wherever she is", () => {
     const port = new Recorder();
     const sync = new ScenerySync(port, sceneryCatalog(ITEMS));
