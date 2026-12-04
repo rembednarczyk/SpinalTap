@@ -25,6 +25,8 @@ export interface StartPrepDeps {
   readonly canDraw: () => boolean;
   /** Draws one frame under the loading screen and marks it for the pacer. */
   readonly draw: () => void;
+  /** Computes the content a frame would compute on first use (`prepareMapContent`), once, as the city stage starts. */
+  readonly content?: () => void;
 }
 
 /** Share of the bar per stage (ADR-0057), in the order of `PREPARE_STAGES`. */
@@ -120,6 +122,7 @@ export class StartPrep {
     let peak = 0;
     let calm = 0;
     report("city", 0);
+    this.deps.content?.();
     return this.frames(live, () => {
       const waiting = this.deps.cityWaiting();
       peak = Math.max(peak, waiting);
@@ -177,16 +180,18 @@ export interface StartPrepHost {
   readonly cityKit: StartPrepDeps["cityKit"];
   readonly cityWaiting: StartPrepDeps["cityWaiting"];
   readonly passesReady?: StartPrepDeps["passesReady"];
+  readonly content?: StartPrepDeps["content"];
 }
 
 /** The renderer's preparation over its Babylon scene: its readiness, its pacer and its frames. */
-export const sceneStartPrep = ({ stage, modelFiles, cityKit, cityWaiting, passesReady }: StartPrepHost): StartPrep => {
+export const sceneStartPrep = ({ stage, modelFiles, cityKit, cityWaiting, passesReady, content }: StartPrepHost): StartPrep => {
   const { scene, pacer } = stage;
   return new StartPrep({
     modelFiles,
     cityKit,
     cityWaiting,
     ...(passesReady ? { passesReady } : {}),
+    ...(content ? { content } : {}),
     sceneReady: () => scene.whenReadyAsync(true),
     isReady: () => scene.isReady(true),
     canDraw: () => pacer.canDraw,

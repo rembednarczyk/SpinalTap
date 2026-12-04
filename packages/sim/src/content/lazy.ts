@@ -57,10 +57,11 @@ export const lazyArray = <T>(compute: () => readonly T[]): readonly T[] => {
     if (!filled) {
       filled = true;
       for (const item of compute()) items.push(item);
+      FILLED.add(proxy);
     }
     return items;
   };
-  return new Proxy(items, {
+  const proxy: readonly T[] = new Proxy(items, {
     get: (_, key) => Reflect.get(fill(), key),
     has: (_, key) => Reflect.has(fill(), key),
     ownKeys: () => Reflect.ownKeys(fill()),
@@ -69,5 +70,11 @@ export const lazyArray = <T>(compute: () => readonly T[]): readonly T[] => {
     defineProperty: () => false,
     deleteProperty: () => false,
   });
+  return proxy;
 };
 
+/** The `lazyArray`s computed so far. */
+const FILLED = new WeakSet<object>();
+
+/** Has the `lazyArray` been computed yet (ADR-0114: what the loading screen computed, so a frame does not)? */
+export const lazyFilled = (array: readonly unknown[]): boolean => FILLED.has(array);

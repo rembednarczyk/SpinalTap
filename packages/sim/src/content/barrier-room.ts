@@ -49,7 +49,8 @@ const DOOR_SIDE = 0.6;
 const FLIGHT_ROOM = 1.9;
 /** A barrier keeps this far from a solid piece of furniture and a parked car (m). */
 const FURNITURE_ROOM = 0.25;
-const CAR_PARK_ROOM = 0.35;
+/** A barrier keeps this far from a parked car's body (m). */
+export const CAR_PARK_ROOM = 0.35;
 
 export const pointsOf = (flat: readonly number[]): Pt[] => {
   const out: Pt[] = [];
@@ -142,17 +143,20 @@ const parkedGrid = lazy(() => {
   return grid;
 });
 
+/** Is (x, z) by the parked car's body (`CAR_PARK_ROOM` and `half` round it)? */
+export const byCar = (c: ParkedCar, x: number, z: number, half: number): boolean => {
+  const size = VEHICLE_SIZE[c.model];
+  const dx = x - c.x;
+  const dz = z - c.z;
+  if (Math.abs(dx) > CAR_REACH || Math.abs(dz) > CAR_REACH) return false;
+  const along = dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw);
+  const across = dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw);
+  return Math.abs(along) < size.length / 2 + CAR_PARK_ROOM + half && Math.abs(across) < size.width / 2 + CAR_PARK_ROOM + half;
+};
+
 /** Is (x, z) by a parked car's body (`CAR_PARK_ROOM` round it)? */
-const byParkedCar = (x: number, z: number, half = 0): boolean =>
-  parkedGrid().some(x - CAR_REACH, z - CAR_REACH, x + CAR_REACH, z + CAR_REACH, (c) => {
-    const size = VEHICLE_SIZE[c.model];
-    const dx = x - c.x;
-    const dz = z - c.z;
-    if (Math.abs(dx) > CAR_REACH || Math.abs(dz) > CAR_REACH) return false;
-    const along = dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw);
-    const across = dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw);
-    return Math.abs(along) < size.length / 2 + CAR_PARK_ROOM + half && Math.abs(across) < size.width / 2 + CAR_PARK_ROOM + half;
-  });
+export const byParkedCar = (x: number, z: number, half = 0): boolean =>
+  parkedGrid().some(x - CAR_REACH, z - CAR_REACH, x + CAR_REACH, z + CAR_REACH, (c) => byCar(c, x, z, half));
 
 /**
  * The pieces of furniture without a solid that a barrier still must not cut through (G-612): a
