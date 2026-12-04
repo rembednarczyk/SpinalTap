@@ -51,7 +51,15 @@ export const fixedFurniture = (views: () => Iterable<FurnitureView>): FixedFurni
   };
 };
 
-/** The city's scenery (`WORLD_SCENERY` under the ids `RenderSync` gives it), indexed on the first barrier. */
-export const WORLD_FURNITURE: FixedFurniture = fixedFurniture(function* () {
+const WORLD_TABLE = fixedFurniture(function* () {
   for (const [i, s] of WORLD_SCENERY.entries()) if (s.view.kind === "street-props") yield { id: SCENERY_ID_BASE + i, items: s.view.items, at: s.at };
 });
+
+/**
+ * The city's scenery (`WORLD_SCENERY` under the ids `RenderSync` gives it), indexed on the first
+ * barrier of a scenery view. A view under the scenery's ids (an entity's, a test's) is never the
+ * table's: it does not make the whole city's scenery be read (1.3 s on first use).
+ */
+export const WORLD_FURNITURE: FixedFurniture = {
+  before: (key, id, items) => (id < SCENERY_ID_BASE ? null : WORLD_TABLE.before(key, id, items)),
+};
