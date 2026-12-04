@@ -125,8 +125,9 @@ const propsVehicle = (props: VehicleProps, m: KitModel, model: VehicleModel, col
     for (let v = 0; v * 4 < sink.colors.length; v++) sink.colors.splice(v * 4, 3, r, g, b);
     // The kit's sink moves UVs into the palette's rows: the skin's are its own.
     for (let i = 0; i < m.uvs.length; i++) sink.uvs[i] = m.uvs[i] ?? 0;
-    // The door solid, so that it has an inside when it is up (3.12), while it is still the sink's last range.
-    const door = m.door && solidDoor(sink, m.door);
+    // The door solid, so that it has an inside when it is up (3.12), while it is still the sink's last range;
+    // a lined door has its own (4.12: the copy of its window showed as a black slab from the seat).
+    const door = m.door && (m.doorLined ? m.door : solidDoor(sink, m.door));
     extra?.(sink);
     return toTemplate(sink, m.skin, m.wheels, door);
   }

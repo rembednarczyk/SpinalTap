@@ -33,6 +33,8 @@ export interface KitModel {
   readonly wheels?: readonly (readonly [number, number])[];
   /** A car close-up's driver's door (ADR-0097, 21.11): [first vertex, vertex count], the part the engine opens. */
   readonly door?: readonly [number, number];
+  /** Its door carries its own inside (the bake's door card and edges, 4.12): the engine adds none (`solidDoor`). */
+  readonly doorLined?: boolean;
   /** A vehicle look's close-up in a file of its own, loaded when needed (`city/vehicles/<closeUp>.glb`, 4.12). */
   readonly closeUp?: string;
 }
@@ -163,12 +165,12 @@ const wheelsOf = (raw: unknown): { wheels?: readonly (readonly [number, number])
   return wheels.length > 0 && wheels.every(([, n]) => n > 0) ? { wheels } : {};
 };
 
-/** A close-up's door part from its extras ({first, count}), or nothing. */
-const doorOf = (raw: unknown): { door?: readonly [number, number] } => {
+/** A close-up's door part from its extras ({first, count, lined?}), or nothing. */
+const doorOf = (raw: unknown): { door?: readonly [number, number]; doorLined?: boolean } => {
   if (raw === undefined) return {};
   const d = obj(raw);
   const count = num(d.count);
-  return count > 0 ? { door: [num(d.first), count] } : {};
+  return count > 0 ? { door: [num(d.first), count], ...(d.lined === true ? { doorLined: true } : {}) } : {};
 };
 
 /** The file's skins: its images named `skin:<name>`, each with its `skin-glow:<name>` when there is one. */
