@@ -2580,6 +2580,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowe
 - Pakiet właściciela: tools/city_vehicle_livery.py, Rendering / NPR
 
+### G-1104 Czarna płyta i trójkąty w kabinie auta sportowego (veh-cyber-hi)
+- Ważność: S3 · Zasięg: każde przejęte auto sportowe, widok z fotela
+- Opis: Z fotela auta sportowego przy słupku A widać dużą czarną płytę, a w oknie drzwi czarne trójkąty (zrzut cyber-wnetrze-dzien z e2e/vehicle-shots.spec.ts). Przyczyna ustalona przy Porsche (PR #1347): solidDoor kopiuje całe drzwi 6 cm do środka razem z szybą. Porsche ma już drzwi wyłożone w pliku (door.lined) i silnik pomija dla niego solidDoor; veh-cyber potrzebuje tego samego, ale jego źródła nie ma w kontenerze.
+- Status: otwarte; czeka na źródło veh-cyber
+- Pakiet właściciela: engine (renderer/mapcity, pojazdy), tools (wypiek aut)
+- Test przyjęcia: packages/engine/test/vehicle-looks.test.ts: wzór testu „lines its own door” dla veh-cyber-hi
+
+### G-1105 Końce zderzaków Porsche 930 kanciaste i jaśniejsze z boku
+- Ważność: S4 · Zasięg: Porsche 930 w ruchu i zaparkowane, widok z boku z bliska
+- Opis: Z boku końce przedniego i tylnego zderzaka (mieszki) są kanciaste i jaśniejsze niż reszta nadwozia (zrzut porsche-bok-dzien z e2e/vehicle-shots.spec.ts). Od przodu zderzak jest czysty. Najpewniej skutek upraszczania po częściach przy budżecie zbliżenia 2956/3000 trójkątów (PR #1347).
+- Status: otwarte
+- Pakiet właściciela: tools (wypiek aut), packages/app/public/city/vehicles
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
