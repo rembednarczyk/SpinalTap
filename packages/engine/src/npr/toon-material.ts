@@ -8,7 +8,6 @@ import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonWetGround } from "./toon-wet-ground";
 
-export { LIGHT_FAR } from "./toon-point-lights";
 export type { ShadowBinding } from "./toon-scene-uniforms";
 
 export interface ImportedMaterialOptions {
@@ -184,10 +183,11 @@ export class ToonMaterials {
   }
 
   /**
-   * Registers a point light. Only MAX_POINT_LIGHTS fit the shader: the slots go to the nearest
-   * the focus (the camera), a light with a priority first, each faded towards the first light
-   * left without a slot and towards LIGHT_FAR (`ToonPointLights`), so a light takes or leaves a
-   * slot dark. Register a light from farther than LIGHT_FAR and it comes in without a jump.
+   * Registers a point light. Only MAX_POINT_LIGHTS fit the shader: the slots go to the most
+   * important at the focus (ahead of the camera), a light with a priority first, each faded
+   * towards the first light left without a slot and towards the end of its reach
+   * (`ToonPointLights`), so a light takes or leaves a slot dark. Register a light from beyond its
+   * reach (`LIGHT_REACH` ranges past the focus) and it comes in without a jump.
    */
   addLight(key: string, light: PointLightDef): void {
     if (this.lights.add(key, light)) this.pushLights();

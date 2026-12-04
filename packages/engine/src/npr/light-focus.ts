@@ -1,5 +1,4 @@
 import { type Camera, Vector3 } from "../babylon";
-import { LIGHT_FAR } from "./toon-point-lights";
 
 /**
  * How far ahead of the camera the point light slots are centred (m). The shader has eight slots for the nearest lights
@@ -20,7 +19,8 @@ export const lightFocus = (eye: { readonly x: number; readonly z: number }, forw
 export const lightFocusOf = (camera: Camera): [number, number] => lightFocus(camera.position, camera.getDirection(Vector3.Forward()));
 
 /**
- * A part registers its lights from this far from the eye (m) or farther: past the slots' fade (`LIGHT_FAR`) from any
- * centre the view puts ahead, so a light comes in dark, never whole.
+ * A part registers its lights from this far from the eye (m) or farther: past the reach of the scenes' lights
+ * (`LIGHT_REACH` ranges, 14 m the longest, 35 m) from any centre the view puts ahead, so a light comes in dark, never
+ * whole. The tests hold every scene's light to it.
  */
-export const LIGHT_REGISTER_REACH = LIGHT_FAR + LIGHT_LOOK_AHEAD + 5;
+export const LIGHT_REGISTER_REACH = 60;

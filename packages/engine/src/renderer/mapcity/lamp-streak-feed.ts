@@ -1,6 +1,5 @@
 import { MAX_LAMP_STREAKS, STREAK_REACH } from "../../npr/lamp-streaks";
 import type { RenderQuality } from "../../npr/quality";
-import { slotWeight } from "../../npr/toon-point-lights";
 import type { ToonWetGround } from "../../npr/toon-wet-ground";
 
 /** A lamp whose light the wet street mirrors (ADR-0084): where its light hangs, its colour and own seed. */
@@ -25,6 +24,21 @@ const BEHIND_COST = 8;
 /** A streak's weight changes by more than this before the lamps are pushed again. */
 const WEIGHT_STEP = 0.01;
 
+/** The fade before the edge of the choice is this wide at most (m): Unreal's "Max Distance Fade Range". */
+const STREAK_FADE = 15;
+
+/**
+ * How much of a picked lamp's streak shows, 0..1, at `score` (its distance, more behind the eye), `edge`
+ * the score of the first lamp left out or the reach: a smoothstep down to 0 at the edge over a band of
+ * at most STREAK_FADE and half the edge, so the eighth and the ninth trade places in the dark.
+ */
+const streakWeight = (score: number, edge: number): number => {
+  const band = Math.min(STREAK_FADE, edge / 2);
+  if (band <= 0) return 0;
+  const t = Math.max(0, Math.min(1, (edge - score) / band));
+  return t * t * (3 - 2 * t);
+};
+
 /** A lamp fed to the ground and how much of its streak shows, 0..1. */
 export interface PickedStreak {
   readonly lamp: StreakLamp;
@@ -33,8 +47,8 @@ export interface PickedStreak {
 
 /**
  * The lamps whose streaks the ground draws: the nearest within reach, those behind the eye last
- * (their streaks lie behind it too), at most `slots`, each weighed as the toon shader weighs its
- * point lights (`slotWeight`): down to nothing at the first lamp left out, or at the reach, so a
+ * (their streaks lie behind it too), at most `slots`, each weighed at the edge of the choice
+ * (`streakWeight`): down to nothing at the first lamp left out, or at the reach, so a
  * streak fades in and out as the eye walks instead of snapping on (the k nearest with a fade at
  * the edge of the choice). A lamp behind the eye counts as farther the further behind it stands
  * (`BEHIND_COST`), so it goes last and fades out as it falls behind, not at once.
@@ -52,7 +66,7 @@ export const weighStreakLamps = (lamps: readonly StreakLamp[], eye: { x: number;
   }
   scored.sort((a, b) => a.score - b.score || a.lamp.seed - b.lamp.seed);
   const edge = Math.min(scored[slots]?.score ?? STREAK_REACH, STREAK_REACH);
-  return scored.slice(0, slots).map((s) => ({ lamp: s.lamp, weight: slotWeight(s.score, edge) }));
+  return scored.slice(0, slots).map((s) => ({ lamp: s.lamp, weight: streakWeight(s.score, edge) }));
 };
 
 /** The lamps `weighStreakLamps` picks, without their weights. */

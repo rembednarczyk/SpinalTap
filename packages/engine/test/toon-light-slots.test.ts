@@ -59,8 +59,8 @@ describe("the toon shader's light slots along a walk", () => {
     const lights = new ToonPointLights();
     market(lights);
     const { share, light } = walk(lights, { x: -40, z: 2.5 }, { x: 80, z: 2.5 });
-    // Before 4.12 a light took its slot whole: a jump of its full strength (1.0) in one step; now some 0.07.
-    expect(share).toBeLessThan(0.2);
+    // Before 4.12 a light took its slot whole: a jump of its full strength (1.0) in one step; now some 0.04.
+    expect(share).toBeLessThan(0.1);
     expect(light).toBeLessThan(0.03);
   });
 
@@ -101,34 +101,35 @@ describe("the toon shader's light slots along a walk", () => {
   });
 
   /**
-   * The NPR reference frame (`?reference`, M0 by Neon Koi): the lights there as the shader got them (probed 4.12). Slots
-   * centred on the camera went to the signs round and behind it, and the lantern lighting the bar's wall 22 m ahead,
-   * the frame's motivated light, had none; centred ahead of the view it keeps one.
+   * The NPR reference frame (`?reference`, M0 on the deptak by Neon Koi): its point lights as probed in the browser on
+   * 4.12 (the shader's uniforms), the neon signs' (0.55, 11 m) and the lamps' (0.85, 14 m). The lantern over Koi's door
+   * is a street lamp of the map (a halo, no point light). Ranked by nearness to the camera, the slots went to the signs
+   * round and behind it and the lamp at the deptak's end by the bar's corner had none; ranked by importance at the point
+   * ahead of the view, the lamps and the sign by Seki are whole.
    */
-  it("gives the reference frame's lantern ahead of the view a slot, before the signs behind the camera", () => {
-    const at = (x: number, z: number, range: number): PointLightDef => ({ position: { x, y: 4, z }, color: "#ffffff", range, intensity: 1 });
+  it("keeps the reference frame's lamps and the sign by Seki whole: the most important take the slots", () => {
+    const sign = (x: number, z: number): PointLightDef => ({ position: { x, y: 3, z }, color: "#ff2e87", range: 11, intensity: 0.55 });
+    const lampAt = (x: number, z: number): PointLightDef => ({ position: { x, y: 4.2, z }, color: "#ffcf8a", range: 14, intensity: 0.85 });
     const reference: [string, PointLightDef][] = [
-      ["sign-koi", at(315, -92.7, 11)],
-      ["lamp-behind", at(326, -91.5, 14)],
-      ["sign-koi-2", at(322.9, -98.8, 11)],
-      ["sign-green", at(319.4, -73.8, 11)],
-      ["sign-orange", at(314, -74, 11)],
-      ["lamp-pink", at(334, -81.2, 14)],
-      ["lamp-blue", at(304, -77.5, 14)],
-      ["sign-kusuri", at(298.4, -92.2, 11)],
-      ["sign-lime", at(306.5, -73.2, 11)],
-      ["sign-cyan", at(320, -68.8, 11)],
-      ["lantern", at(297, -89.4, 14)],
+      ["sign-koi", sign(315, -92.7)],
+      ["lamp-behind", lampAt(326, -91.5)],
+      ["sign-koi-2", sign(322.9, -98.8)],
+      ["sign-green", sign(319.4, -73.8)],
+      ["sign-orange", sign(314, -74)],
+      ["sign-orange-2", sign(309.4, -111.1)],
+      ["lamp-pink", lampAt(334, -81.2)],
+      ["lamp-blue", lampAt(304, -77.5)],
+      ["sign-kusuri", sign(298.4, -92.2)],
+      ["sign-lime", sign(306.5, -73.2)],
+      ["sign-cyan", sign(320, -68.8)],
+      ["lamp-deptak-end", lampAt(297, -89.4)],
     ];
     const camera = { x: 319.09, z: -89.87 };
     const yaw = -2.0883;
-    const weightOf = (focus: [number, number]) => {
-      const lights = new ToonPointLights();
-      for (const [k, l] of reference) lights.add(k, l);
-      lights.setFocus(...focus);
-      return lights.slots.find((s) => s.key === "lantern")?.weight ?? 0;
-    };
-    expect(weightOf([camera.x, camera.z])).toBe(0);
-    expect(weightOf(lightFocus(camera, { x: Math.sin(yaw), z: Math.cos(yaw) }))).toBeGreaterThan(0.5);
+    const lights = new ToonPointLights();
+    for (const [k, l] of reference) lights.add(k, l);
+    lights.setFocus(...lightFocus(camera, { x: Math.sin(yaw), z: Math.cos(yaw) }));
+    const weight = (key: string) => lights.slots.find((s) => s.key === key)?.weight ?? 0;
+    for (const key of ["sign-koi", "lamp-behind", "lamp-deptak-end", "lamp-blue", "sign-kusuri", "sign-koi-2"]) expect(weight(key), key).toBe(1);
   });
 });

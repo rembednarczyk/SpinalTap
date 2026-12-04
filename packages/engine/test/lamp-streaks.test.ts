@@ -138,7 +138,7 @@ describe("the lamps fed to the ground (ADR-0084)", () => {
       before = now;
     }
     // Before 4.12 a streak came on whole at 45 m or as one of the nearest eight: a jump of 1.
-    expect(jump).toBeLessThan(0.15);
+    expect(jump).toBeLessThan(0.1);
   });
 
   it("go dark by day and fill half the slots on a phone", () => {

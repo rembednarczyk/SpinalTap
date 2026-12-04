@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PLAC_ZAMKOWY_LAMPS, RUSKA_LAMPS, SCENE_LAMP_GROUPS } from "@seki/sim";
 import type { PointLightDef } from "../src/npr/lighting";
 import { LIGHT_LOOK_AHEAD, lightFocus } from "../src/npr/light-focus";
-import { LIGHT_FAR, ToonPointLights } from "../src/npr/toon-point-lights";
+import { ToonPointLights, lightImportance, lightReach } from "../src/npr/toon-point-lights";
 import { MAX_POINT_LIGHTS } from "../src/npr/toon-shader";
 import { SCENE_LAMP_REACH, SCENE_LAMP_SLOTS, SceneLamps } from "../src/renderer/mapcity/scene-lamps";
 
@@ -26,17 +26,17 @@ describe("the scenes' lamps", () => {
   const { x, z } = PLAC_ZAMKOWY_LAMPS.centre;
   const flat = (p: { x: number; z: number }, q: { x: number; z: number }) => Math.hypot(p.x - q.x, p.z - q.z);
   const every = SCENE_LAMP_GROUPS.flatMap((g) => g.lamps);
-  /** The keys of the `n` scene lights nearest `p` within reach. */
+  /** The keys of the `n` scene lights within reach of `p` most important there, as the shader ranks them. */
   const nearestTo = (p: { x: number; z: number }, n = SCENE_LAMP_SLOTS) =>
     every
-      .map((l) => ({ l, d: flat(l.at, p) }))
-      .filter((e) => e.d < SCENE_LAMP_REACH)
-      .sort((a, b) => a.d - b.d)
+      .filter((l) => flat(l.at, p) < SCENE_LAMP_REACH)
+      .map((l) => ({ l, w: lightImportance({ ...l, position: l.at }, flat(l.at, p)) }))
+      .sort((a, b) => b.w - a.w || (a.l.key < b.l.key ? -1 : 1))
       .slice(0, n)
       .map((e) => e.l.key);
 
   it("registers a light only from past the shader's fade, so it comes in dark", () => {
-    expect(SCENE_LAMP_REACH).toBeGreaterThanOrEqual(LIGHT_FAR + LIGHT_LOOK_AHEAD);
+    for (const l of every) expect(SCENE_LAMP_REACH, l.key).toBeGreaterThanOrEqual(lightReach(l) + LIGHT_LOOK_AHEAD);
     expect(SCENE_LAMP_SLOTS).toBeGreaterThan(MAX_POINT_LIGHTS);
   });
 
@@ -94,7 +94,7 @@ describe("the scenes' lamps", () => {
         before = now;
       }
       // Before 4.12 a light came on whole where its group's place came near, or as one of the five nearest.
-      expect(jump, g.id).toBeLessThan(0.15);
+      expect(jump, g.id).toBeLessThan(0.1);
       // And the market is lit when the eye is in it.
       expect(lit, g.id).toBeGreaterThan(2);
     }

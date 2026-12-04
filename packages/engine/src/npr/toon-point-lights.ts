@@ -4,25 +4,52 @@ import { hex } from "./toon-material-factory";
 import { MAX_POINT_LIGHTS } from "./toon-shader";
 
 /**
- * Past this from the focus (the camera) a light gives nothing, whatever slots are free (m): Unreal's
- * "Max Draw Distance" of a light, Unity HDRP's "Fade Distance". A part that registers its lights from
- * farther than this lets them come in dark and brighten as the eye nears; one nearer makes them pop.
+ * A light counts for the slots out to this many of its ranges and LIGHT_VIEW more from the focus (the
+ * point ahead of the camera, `lightFocusOf`): past its own range it lights nothing there, but the view
+ * round the focus still shows what it lights. Its share falls to nothing at this reach, as a light's
+ * "Max Draw Distance" in Unreal and "Fade Distance" in Unity HDRP, scaled by its range.
  */
-export const LIGHT_FAR = 90;
-/** The fade before the edge is this wide at most (m): Unreal's "Max Distance Fade Range". */
-export const LIGHT_FADE = 15;
+export const LIGHT_REACH = 2;
+/** What the view shows round the focus, added to a light's reach (m). */
+export const LIGHT_VIEW = 15;
+/** How far from the focus a light counts at all (m). */
+export const lightReach = (l: { readonly range: number }): number => LIGHT_REACH * l.range + LIGHT_VIEW;
+/** A light whose amplitude (the root of its importance) passes the edge's by this share of it is whole. */
+const EDGE_BAND = 0.35;
+/** The band is at least what the amplitude changes over this distance (m), so it never turns steep at the reach's end. */
+const BAND_FLOOR = 4;
+
+const smooth = (t: number): number => {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+};
 
 /**
- * How much of a light in a slot the shader takes, 0..1, at `d` from the focus, `edge` the distance of
- * the first light left without a slot (or LIGHT_FAR): a smoothstep down to 0 at the edge over a band
- * of at most LIGHT_FADE and at most half the edge, so in a dense festoon the nearest are whole. When
- * the eighth light and the ninth trade places, both are at the edge and give nothing: no jump.
+ * What a light gives the view round the focus, `d` from it: its intensity times the toon shader's
+ * fall-off stretched to its reach (`lightReach`). The slots go to the most important: Unity's
+ * built-in forward renderer ranks the lights of an object by such an importance (brightness over
+ * distance), not by nearness alone, so a bright lamp of long range comes before a faint sign
+ * beside the eye.
  */
-export const slotWeight = (d: number, edge: number): number => {
-  const band = Math.min(LIGHT_FADE, edge / 2);
-  if (band <= 0) return 0;
-  const t = Math.max(0, Math.min(1, (edge - d) / band));
-  return t * t * (3 - 2 * t);
+export const lightImportance = (l: PointLightDef, d: number): number => {
+  const r = Math.max(0, 1 - d / lightReach(l));
+  return l.intensity * r * r;
+};
+
+/**
+ * How much of a light in a slot the shader takes, 0..1, `edge` the importance of the first light left
+ * without a slot (0 when all have one). Measured in amplitude (the root of the importance, linear in
+ * the distance): 0 at the edge's, whole once past it by EDGE_BAND of it, the band in proportion to the
+ * importance rather than a fixed distance, so a light much more important than the edge (the lamp by
+ * the player) is whole and only those near the edge fade; the eighth light and the ninth trade places
+ * in the dark. The band is never narrower than BAND_FLOOR metres of the light's fall-off, which also
+ * fades a light without an edge over the last metres of its reach.
+ */
+export const slotWeight = (l: PointLightDef, d: number, edge: number): number => {
+  const a = Math.sqrt(lightImportance(l, d));
+  const e = Math.sqrt(edge);
+  const floor = (Math.sqrt(l.intensity) * BAND_FLOOR) / lightReach(l);
+  return smooth((a - e) / Math.max(e * EDGE_BAND, floor));
 };
 
 /** A weight changes by more than this before the slots are pushed again (a fraction of the light). */
@@ -85,11 +112,11 @@ const moved = (w: number, was: number): boolean => Math.abs(w - was) > WEIGHT_ST
 
 /**
  * Point lights registered by key and the ones bound to the shader's slots. Only MAX_POINT_LIGHTS
- * fit: a light with a priority first, then the nearest the focus (the camera), the registration
- * order between equals. Each light in a slot is weighed by `slotWeight`, so it fades out towards
- * the first light left without a slot and towards LIGHT_FAR instead of snapping off and on (the k
- * nearest with a fade at the edge of the choice; a light with a priority, and every light while
- * there is no focus, is whole). The mutators say whether the slots or their weights changed, so
+ * fit: a light with a priority first, then the most important at the focus (`lightImportance`, the
+ * point ahead of the camera), the registration order between equals. Each light in a slot is
+ * weighed by `slotWeight`, so it fades out towards the first light left without a slot and towards
+ * the end of its reach instead of snapping off and on (the k most important with a fade at the edge
+ * of the choice; a light with a priority, and every light while there is no focus, is whole). The mutators say whether the slots or their weights changed, so
  * the owner pushes them only then.
  */
 export class ToonPointLights {
@@ -178,16 +205,18 @@ export class ToonPointLights {
 
   private select(): boolean {
     const f = this.focus;
-    const all: { key: string; light: PointLightDef; d: number; p: number; i: number }[] = [];
+    // `w`: the light's importance at the focus; without a focus, none (the registration order).
+    const all: { key: string; light: PointLightDef; d: number; w: number; p: number; i: number }[] = [];
     for (const [key, light] of this.lights) {
       if (this.scope !== null && !key.startsWith(this.scope)) continue;
       const d = f === null ? 0 : Math.hypot(light.position.x - f.x, light.position.z - f.z);
-      all.push({ key, light, d, p: light.priority ?? 0, i: all.length });
+      all.push({ key, light, d, w: f === null ? 0 : lightImportance(light, d), p: light.priority ?? 0, i: all.length });
     }
-    // A light with a priority goes first, then the nearest (stable: equals keep their registration order).
-    all.sort((a, b) => b.p - a.p || a.d - b.d || a.i - b.i);
-    const edge = Math.min(all[MAX_POINT_LIGHTS]?.d ?? LIGHT_FAR, LIGHT_FAR);
-    const next = all.slice(0, MAX_POINT_LIGHTS).map((c) => ({ key: c.key, light: c.light, weight: f === null || c.p > 0 ? 1 : slotWeight(c.d, edge) }));
+    // A light with a priority goes first, then the most important (stable: equals keep their registration order).
+    all.sort((a, b) => b.p - a.p || b.w - a.w || a.i - b.i);
+    const left = all[MAX_POINT_LIGHTS];
+    const edge = left && left.p === 0 ? left.w : 0;
+    const next = all.slice(0, MAX_POINT_LIGHTS).map((c) => ({ key: c.key, light: c.light, weight: f === null || c.p > 0 ? 1 : slotWeight(c.light, c.d, edge) }));
     const prev = this.active;
     if (next.length === prev.length && next.every((s, i) => s.light === prev[i]!.light && !moved(s.weight, prev[i]!.weight))) return false;
     this.active = next;

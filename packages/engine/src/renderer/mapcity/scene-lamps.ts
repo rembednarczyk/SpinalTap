@@ -2,10 +2,11 @@ import type { Vec3 } from "@seki/core";
 import { SCENE_LAMP_GROUPS, type SceneLamp, type SceneLampGroup } from "@seki/sim";
 import { LIGHT_REGISTER_REACH } from "../../npr/light-focus";
 import type { ToonMaterials } from "../../npr/toon-material";
+import { lightImportance } from "../../npr/toon-point-lights";
 
 /**
- * How many of the scenes' lights are registered at once, the nearest to the eye: more than the toon shader's eight
- * point slots, which go to the nearest of all lights (`ToonPointLights`), so the first light left without a slot is
+ * How many of the scenes' lights are registered at once, the most important at the eye's focus: more than the toon
+ * shader's eight point slots, which go to the most important of all lights (`ToonPointLights`), so the first light left without a slot is
  * among them and the slots fade towards it. A market of 171 festoons registered whole would sort them all each frame.
  */
 export const SCENE_LAMP_SLOTS = 12;
@@ -14,8 +15,8 @@ export const SCENE_LAMP_SLOTS = 12;
  * comes in dark and brightens as the eye nears, instead of switching on when a group's place comes near.
  */
 export const SCENE_LAMP_REACH = LIGHT_REGISTER_REACH;
-/** The eye moves this far before the nearest lights are picked again (m): small, so the slots' edge stays among them. */
-const REPICK = 0.1;
+/** The eye moves this far before the lights are picked again (m): small, so the slots' edge stays among them. */
+const REPICK = 0.05;
 
 /** A group and how far its lamps lie from its centre at most. */
 interface Spread {
@@ -25,8 +26,8 @@ interface Spread {
 
 /**
  * The scenes' lights on the map (`SCENE_LAMP_GROUPS`, ADR-0102 point 5): while the city is out (not in a closed hall,
- * ADR-0082 §3.8), the `SCENE_LAMP_SLOTS` lights nearest the eye within `SCENE_LAMP_REACH` are registered, the others
- * not; the toon shader gives its few slots to the nearest and fades them at the edge, so the stalls round the player
+ * ADR-0082 §3.8), the `SCENE_LAMP_SLOTS` lights most important at the eye's focus within `SCENE_LAMP_REACH` are
+ * registered, the others not; the toon shader gives its few slots to the most important and fades them at the edge, so the stalls round the player
  * are lit and none pops on. The lights' fittings are the scenes' models and their far glow `LampHalos`; this part
  * draws nothing. A part of the map city, as Alchemia's pavilion lamps are of its view (`PavilionLamps`).
  */
@@ -44,7 +45,7 @@ export class SceneLamps {
   }
 
   /**
-   * Each frame: of the lights within reach of the eye, those nearest `focus` registered, the point the toon shader
+   * Each frame: of the lights within reach of the eye, the most important at `focus` registered, the point the toon shader
    * centres its slots on (`lightFocusOf`; the eye without one), so the first light it leaves without a slot is among
    * them (`allowed` false: none).
    */
@@ -57,14 +58,15 @@ export class SceneLamps {
     const [fx, fz] = focus ?? [eye.x, eye.z];
     if (this.picked && Math.hypot(eye.x - this.picked.x, eye.z - this.picked.z) < REPICK && Math.hypot(fx - this.picked.y, fz - this.picked.w) < REPICK) return;
     this.picked = { x: eye.x, z: eye.z, y: fx, w: fz };
-    const near: { l: SceneLamp; d: number }[] = [];
+    const near: { l: SceneLamp; w: number }[] = [];
     for (const { group, radius } of this.spreads) {
       if (Math.hypot(eye.x - group.centre.x, eye.z - group.centre.z) - radius >= SCENE_LAMP_REACH) continue;
       for (const l of group.lamps) {
-        if (Math.hypot(eye.x - l.at.x, eye.z - l.at.z) < SCENE_LAMP_REACH) near.push({ l, d: Math.hypot(fx - l.at.x, fz - l.at.z) });
+        if (Math.hypot(eye.x - l.at.x, eye.z - l.at.z) < SCENE_LAMP_REACH) near.push({ l, w: lightImportance({ ...l, position: l.at }, Math.hypot(fx - l.at.x, fz - l.at.z)) });
       }
     }
-    near.sort((a, b) => a.d - b.d || (a.l.key < b.l.key ? -1 : 1));
+    // The shader's order (`ToonPointLights`): the most important at the focus first.
+    near.sort((a, b) => b.w - a.w || (a.l.key < b.l.key ? -1 : 1));
     this.register(near.slice(0, SCENE_LAMP_SLOTS).map((x) => x.l));
   }
 
