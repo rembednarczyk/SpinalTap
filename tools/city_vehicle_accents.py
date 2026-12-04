@@ -17,7 +17,8 @@ Patterns: a texture atlas with an emission channel (the skin's glow twin; a cell
 of what shines and what is tinted, ADR-0022) in place of meshes of lights of their own; a discrete LOD per level
 (Luebke et al., "Level of Detail for 3D Graphics", 2002), the far version's accents as the mean colour of their cell
 (the swatch, as a mipmap's last level would give it) on patches over its boxes; the marching triangles of
-`city_vehicle_livery.cut` (one iso-line at a time) for the cuts. Usage: from city_vehicle_looks.
+`city_vehicle_livery.cut` (one iso-line at a time) for the cuts. Usage: from city_vehicle_looks;
+`python3 tools/city_vehicle_accents.py` runs the self-test (not under `-I`: it imports its neighbours in tools/).
 """
 import numpy as np
 from city_vehicle_atlas import cell_uv

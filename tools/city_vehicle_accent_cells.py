@@ -9,7 +9,8 @@ close-up's skin: float RGB images (0..1), drawn at four times their size and fil
 - `stripe`: the faction's stripe over the side seen along x (`city_vehicle_accents.stripe_uv`), and its mask: the
   stripe's texels lit (the faction's colour whatever the paint), the rest the body's grey the paint tints.
 
-Usage: from city_vehicle_looks; `python3 -I tools/city_vehicle_accent_cells.py` runs the self-test.
+Usage: from city_vehicle_looks; `python3 tools/city_vehicle_accent_cells.py` runs the self-test (not under `-I`:
+it imports its neighbours in tools/ from the script's folder).
 """
 import numpy as np
 from PIL import Image, ImageDraw
