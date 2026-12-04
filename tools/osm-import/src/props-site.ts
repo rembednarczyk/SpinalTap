@@ -296,3 +296,14 @@ export class Site {
     return s !== "building" && s !== "water" && s !== "rail";
   }
 }
+
+/**
+ * The chunk of a piece stored at p, its point rounded as the table keeps it, by the import's own
+ * half-open `Site.chunkAt` (the game's `chunkAt` is closed and never derives a piece's chunk from its
+ * point). A piece off every chunk is a fault of the import, named by `what`.
+ */
+export const ownerOf = (site: Site, p: Pt, what: string): LublinChunkData => {
+  const c = site.chunkAt(p);
+  if (!c) throw new Error(`osm:props: ${what} at ${p.x}, ${p.z} lies off every chunk`);
+  return c;
+};
