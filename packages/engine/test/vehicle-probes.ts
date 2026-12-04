@@ -109,3 +109,73 @@ export const windowHits = (t: VehicleTemplate, seat: SeatAt): string[] => {
     })
     .map(([dy, dz]) => `${dy}/${dz}`);
 };
+
+/** The template's faces as rays meet them: corners and edges flat, and their corners' normals summed (`seesFace`). */
+const faceTable = (t: VehicleTemplate): Float64Array => {
+  const [P, N, I] = [t.positions, t.normals, t.indices];
+  const out = new Float64Array((I.length / 3) * 12);
+  for (let i = 0, f = 0; i < I.length; i += 3, f += 12) {
+    const [a, b, c] = [I[i]! * 3, I[i + 1]! * 3, I[i + 2]! * 3];
+    for (let k = 0; k < 3; k++) {
+      out[f + k] = P[a + k]!;
+      out[f + 3 + k] = P[b + k]! - P[a + k]!;
+      out[f + 6 + k] = P[c + k]! - P[a + k]!;
+      out[f + 9 + k] = N[a + k]! + N[b + k]! + N[c + k]!;
+    }
+  }
+  return out;
+};
+
+/** `seesFace` over a `faceTable`: thousands of rays through a close-up of 12 thousand faces. */
+const meets = (F: Float64Array, o: readonly number[], d: readonly number[]): boolean => {
+  const [ox, oy, oz, dx, dy, dz] = [o[0]!, o[1]!, o[2]!, d[0]!, d[1]!, d[2]!];
+  for (let f = 0; f < F.length; f += 12) {
+    if (F[f + 9]! * dx + F[f + 10]! * dy + F[f + 11]! * dz >= 0) continue;
+    const [e1x, e1y, e1z, e2x, e2y, e2z] = [F[f + 3]!, F[f + 4]!, F[f + 5]!, F[f + 6]!, F[f + 7]!, F[f + 8]!];
+    const [px, py, pz] = [dy * e2z - dz * e2y, dz * e2x - dx * e2z, dx * e2y - dy * e2x];
+    const det = e1x * px + e1y * py + e1z * pz;
+    if (Math.abs(det) < 1e-12) continue;
+    const [sx, sy, sz] = [ox - F[f]!, oy - F[f + 1]!, oz - F[f + 2]!];
+    const u = (sx * px + sy * py + sz * pz) / det;
+    if (u < 0 || u > 1) continue;
+    const [qx, qy, qz] = [sy * e1z - sz * e1y, sz * e1x - sx * e1z, sx * e1y - sy * e1x];
+    const w = (dx * qx + dy * qy + dz * qz) / det;
+    if (w < 0 || u + w > 1) continue;
+    const dist = (e2x * qx + e2y * qy + e2z * qz) / det;
+    if (dist > 0 && dist < 2.5) return true;
+  }
+  return false;
+};
+
+/**
+ * What stands loose by the A-pillar on her side, seen from her eye (the cabin's camera, 1 m up at her hips) along
+ * rows 5°, 10° and 15° up (the windscreen's corner ahead of her), straight ahead to 70° to her side in steps of
+ * 0.1°: within 3° of the pillar (the widest run of faces in the row), a run of faces narrower than 0.5° with the
+ * street on both sides (a sliver: the door frame's lining of 12 thousand triangles, its seals moved in each on its
+ * own, the coordinator's review of 4.12) or a slit of street narrower than 0.6° between faces (the pillar and the
+ * door's frame apart). Empty when the pillar stands whole.
+ */
+export const pillarSlivers = (t: VehicleTemplate, seat: SeatAt): string[] => {
+  const F = faceTable(t);
+  const eye = [seat.x, 1.0, seat.z] as const;
+  const out: string[] = [];
+  for (const el of [5, 10, 15]) {
+    const e = (el * Math.PI) / 180;
+    const hits: boolean[] = [];
+    for (let i = 0; i <= 700; i++) {
+      const a = (i * 0.1 * Math.PI) / 180;
+      hits.push(meets(F, eye, [Math.sign(seat.x) * Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)]));
+    }
+    // Runs of the same (hit or not), each with where it starts and how wide it is (tenths of a degree).
+    const runs: { hit: boolean; at: number; n: number }[] = [];
+    hits.forEach((h, i) => (runs.length && runs[runs.length - 1]!.hit === h ? runs[runs.length - 1]!.n++ : runs.push({ hit: h, at: i, n: 1 })));
+    const inner = runs.slice(1, -1);
+    const pillar = inner.filter((r) => r.hit).reduce((p, r) => (r.n > p.n ? r : p), { hit: true, at: 0, n: 0 });
+    for (const r of inner) {
+      if (r.at + r.n < pillar.at - 30 || r.at > pillar.at + pillar.n + 30) continue;
+      if (r.hit && r.n < 5) out.push(`sliver ${el}°/${(r.at / 10).toFixed(1)}° ${(r.n / 10).toFixed(1)}° wide`);
+      if (!r.hit && r.n < 6) out.push(`slit ${el}°/${(r.at / 10).toFixed(1)}° ${(r.n / 10).toFixed(1)}° wide`);
+    }
+  }
+  return out;
+};

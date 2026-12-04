@@ -1,6 +1,7 @@
 """The looks of the street's cars with files of their own (ADR-0058, the user's decision of 4.12 "option 3": each
-new look has its own close-up `-hi`, ~2500 triangles, with the seat's room, the driver's door and the wheels the
-taking of a car uses), in packages/app/public/city/vehicles/:
+new look has its own close-up `-hi`, with the seat's room, the driver's door and the wheels the taking of a car uses;
+the decision of 4.12 after it: some 12 thousand triangles, at first some 2500, and a skin of 2048 texels), in
+packages/app/public/city/vehicles/:
 - `<key>.glb`: the near version (style `veh-<body>`), the phone's `-lite` and the far `-far`, on the city kit's
   palette like vehicle-props.glb (the engine merges it with the props files, `mergeCityProps`); the near model's
   extras name its close-up's file (`closeUp`), which the engine loads when a car of the look comes near;
@@ -9,10 +10,12 @@ taking of a car uses), in packages/app/public/city/vehicles/:
 
 The source keeps its shape: its triangles fitted to the body as vehicle-props.glb's (`city_vehicles.fit`, the
 height the real car's or in proportion to the length), simplified per material by meshoptimizer's attribute-aware
-quadrics with the skin's UVs and the normals weighing in, part by part (`city_vehicle_simplify`), never in the game.
-Its wheels are rebuilt as solids of revolution on the source's axles (radius and width the source's), their outer
-face a few centimetres inside the wings (in the arches, flush with the side), straight ahead (the engine steers
-them), the face a drawn rim (`city_vehicle_trims.fuchs`). A source with no cabin gets one built after the real
+quadrics with the skin's UVs and the normals weighing in, part by part (`city_vehicle_simplify`), never in the game:
+twice, to the near versions' budget (`budget`, their bytes as before the close-ups of 12 thousand) and to the
+close-up's (`hi`). A discrete LOD with a triangle budget per level (Luebke et al., "Level of Detail for 3D Graphics",
+2002), the levels simplified from the source each, not one from the other: the near versions keep their file.
+Its wheels are rebuilt as solids of revolution on the source's axles (`city_vehicle_rebuilt_wheels`), the face a
+drawn rim (`city_vehicle_trims.fuchs`). A source with no cabin gets one built after the real
 car's plan (`city_vehicle_cabin`), its own seats' backs and steering wheel left out. Its stickers, number plate
 letters, badges and air freshener are left out (no brands), its roof aerial too (above the body's height).
 
@@ -25,13 +28,14 @@ from PIL import Image
 from city_ccby import flat_normals, weld
 from city_kit_gltf import png_bytes, scene_triangles, write_glb
 from city_kit_palette import GRID, SWATCHES, palette_images, swatch_uv
-from city_qem import qem_simplify
+from city_qem import qem_simplify, qem_simplify_attributes
 from city_street_e2 import is_ccby
-from city_vehicle_atlas import BODY, body_image, cell_uv, compose, planar_uv
+from city_vehicle_atlas import BODY, body_image, cell_uv, compose
 from city_vehicle_cabin import cabin
 from city_vehicle_doors import cut_door
 from city_vehicle_lamps import lamp_pieces, lamps as rebuilt_lamps
 from city_vehicle_look_table import LOOKS
+from city_vehicle_rebuilt_wheels import HI_SEGMENTS, RIM, WHEEL_SEGMENTS, rebuilt_wheels, round_wheels, wheel_meshes
 from city_vehicle_rim import face as rim_face
 from city_vehicle_simplify import simplified
 from city_vehicle_trims import carpet, dial, fuchs, leather
@@ -42,13 +46,13 @@ from city_vehicles import GLOWS, MAX_TRIS, SIZE, WHEELS, fit, lods
 
 Image.MAX_IMAGE_PIXELS = None
 
-# Segments round a rebuilt wheel, and the share of its radius the rim's face takes.
-WHEEL_SEGMENTS = 14
-RIM = 0.62
-# How far inside the wing a rebuilt wheel's outer face lies (source units).
-WHEEL_INSET = 0.03
-# The close-up's triangles: the decision of 4.12 asks some 2500; over this the bake stops.
-HI_MAX = 3000
+# The close-up's triangles: the decision of 4.12 asks some 12 thousand (at first some 2500); over this the bake stops.
+HI_MAX = 12000
+# The close-up's skin: its cells (`cells` of a look, texels of a 1024 square) this many times larger, the sources'
+# textures read at up to as many times 1024 (the 930's up to 4096: none is smaller than its cell, none scaled up);
+# its glow (the lamps' glass, blurred by the glow layer) at this side, a quarter of the memory.
+SKIN_SCALE = 2
+GLOW_SIDE = 1024
 # Flat colours of the skin's cells without a texture (linear 0..1).
 FLAT = {'black': (0.05, 0.05, 0.06), 'plate': (0.78, 0.8, 0.82), 'tyre': (0.07, 0.07, 0.08), '930_lights_refraction': (1.0, 0.96, 0.85),
         'headliner': (0.17, 0.17, 0.18)}
@@ -73,32 +77,6 @@ def _image(j, blob, mat, side=1024):
     return np.asarray(im).astype(np.float64) / 255
 
 
-def _wheel(axle, radius, width, outer):
-    """A wheel as a solid of revolution about an axle across x: its outer face (the rim's disc and the tyre's
-    ring) at x = `outer`, the tread, its inner face. Triangles [T, 3, 3] and their parts ('rim', 'tyre-face',
-    'tread', 'inner'), the faces' normals outward."""
-    s = np.sign(outer - axle[0]) or 1.0
-    xo, xi = outer, outer - s * width
-    a = np.linspace(0, 2 * np.pi, WHEEL_SEGMENTS, endpoint=False)
-    ring = lambda x, r: np.stack([np.full_like(a, x), axle[1] + r * np.sin(a), axle[2] + r * np.cos(a)], -1)
-    hub, rim_o, tyre_o, tyre_i = np.array([xo, axle[1], axle[2]]), ring(xo, radius * RIM), ring(xo, radius), ring(xi, radius)
-    hub_i = np.array([xi, axle[1], axle[2]])
-    tris, parts = [], []
-    for k in range(WHEEL_SEGMENTS):
-        n = (k + 1) % WHEEL_SEGMENTS
-        face = [[hub, rim_o[k], rim_o[n]], [rim_o[k], tyre_o[k], tyre_o[n]], [rim_o[k], tyre_o[n], rim_o[n]]]
-        tris += face + [[tyre_o[k], tyre_i[k], tyre_i[n]], [tyre_o[k], tyre_i[n], tyre_o[n]], [hub_i, tyre_i[n], tyre_i[k]]]
-        parts += ['rim', 'tyre-face', 'tyre-face', 'tread', 'tread', 'inner']
-    T = np.array(tris)
-    # Wound so the faces look out: the outer face along s x, the inner one against it, the tread away from the axle.
-    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
-    kind = np.array(parts)
-    radial = (T.mean(1) - [0, axle[1], axle[2]]) * [0, 1, 1]
-    facing = np.where(kind == 'tread', np.einsum('ij,ij->i', n, radial), np.where(kind == 'inner', -s * n[:, 0], s * n[:, 0]))
-    T[facing < 0] = T[facing < 0][:, ::-1]
-    return T, parts
-
-
 def _tyres(T):
     """The four tyres of a source's tyre material T [T, 3, 3], in the simulation's order (as `city_vehicle_wheels.
     wheels`): {'axle', 'radius', 'width'} each, from their boxes. Not that function's test of a narrow tyre: a
@@ -119,7 +97,8 @@ def _tyres(T):
 def _source(folder, src, opts):
     """The source's kept triangles (materials of `roles`, the aerial and the dropped ones out), their normals, UVs and
     material names, its tyres' wheels (axle, radius, width), the json and blob (its images), and with `rim: 'source'`
-    the triangles of a rear wheel (tyre, rim and hub) for its face (`_rim_face`)."""
+    the triangles of a rear wheel (tyre, rim and hub) for its face (`_rim_face`); and which are the lamp material's
+    behind the small lenses (`lens`: the fog lamps' reflectors, `_small_lamps`)."""
     P, N, mat, uv, j, blob = scene_triangles(os.path.join(folder, src[0], src[1]))
     uv = np.nan_to_num(uv)
     names = np.array([j['materials'][m].get('name', '') if m >= 0 else '' for m in mat])
@@ -136,12 +115,19 @@ def _source(folder, src, opts):
             v = P[idx[g]].reshape(-1, 3)
             if v[:, 1].min() > low and np.ptp(v[:, 0]) > wide:
                 keep[idx[g]] = False
+    behind = np.zeros(len(P), bool)
     if 'lens' in opts:
         lens, count = opts['lens']
         idx = np.flatnonzero(names == lens)
         pieces = sorted(_pieces(P[idx]), key=lambda g: -np.linalg.norm(np.ptp(P[idx[g]].reshape(-1, 3), 0)))
+        lamp, c = next(m for m, r in opts['roles'].items() if r == 'lamp'), P.mean(1)
         for g in pieces[count:]:
             names[idx[g]] = next(m for m, r in opts['roles'].items() if r == 'glass-dark')
+            # The lamp's own triangles in its box, a fifth of its diagonal round it (its reflector, a few cm deep).
+            v = P[idx[g]].reshape(-1, 3)
+            lo, hi = v.min(0), v.max(0)
+            m = 0.2 * np.linalg.norm(hi - lo)
+            behind |= (names == lamp) & np.all((c > lo - m) & (c < hi + m), 1)
     hubs = _hubs(P, names, keep, found) if opts.get('hub') else np.zeros(len(P), int) - 1
     keep &= hubs < 0
     # The aerial: a piece reaching above the body (its foot on the wing included).
@@ -157,7 +143,7 @@ def _source(folder, src, opts):
         sel = (hubs == 3) | (np.isin(names, list(opts['wheel'])) & near)
         colour = {m.get('name', ''): to_srgb(np.asarray(m.get('pbrMetallicRoughness', {}).get('baseColorFactor', [1, 1, 1, 1])[:3])) for m in j['materials']}
         rim = (P[sel], N[sel], np.array([colour[m] for m in names[sel]]), f)
-    return P[keep], N[keep], uv[keep], names[keep], found, j, blob, rim
+    return P[keep], N[keep], uv[keep], names[keep], found, j, blob, rim, behind[keep]
 
 
 def _on_axles(P, found):
@@ -217,45 +203,13 @@ def _split(P, names, opts):
 
 def _with_lamps(HP, HN, HUV, HM, opts):
     """The close-up's body with its rebuilt round lamps (`city_vehicle_lamps`) added, each triangle on its cell's
-    middle (flat cells), under a name of its role; the options with those names' roles."""
-    T, cells, roles = rebuilt_lamps(opts['lamps'])
+    middle (flat cells), under a name of its role; the options with those names' roles. At the options'
+    `lamp_segments` round (the close-up's of 12 thousand triangles), else the near versions' `SEGMENTS`."""
+    T, cells, roles = rebuilt_lamps(opts['lamps'], opts.get('lamp_segments'))
     uv = np.concatenate([cell_uv(np.full((1, 3, 2), 0.5), opts['cells'][c][0]) for c in cells])
     names = np.array([f'rebuilt:{r}' for r in roles])
     opts = {**opts, 'roles': {**opts['roles'], **{f'rebuilt:{r}': r for r in set(roles)}}}
     return np.concatenate([HP, T]), np.concatenate([HN, flat_normals(T)]), np.concatenate([HUV, uv]), np.concatenate([HM, names]), opts
-
-
-def _rebuilt_wheels(P, found):
-    """The four wheels on the source's axles, straight ahead, their outer faces `WHEEL_INSET` inside the body's
-    widest point round each wheel (in the arch, flush with the side). The narrowest tyre's width for all (the
-    source's front wheels are steered: their box is wider than the tyre)."""
-    width = min(f['width'] for f in found)
-    flat = P.reshape(-1, 3)
-    out = []
-    for f in found:
-        ax = np.array(f['axle'])
-        r = f['radius']
-        near = (np.abs(flat[:, 2] - ax[2]) < r) & (flat[:, 1] > ax[1] - 0.2 * r) & (flat[:, 1] < ax[1] + r) & (np.sign(flat[:, 0]) == np.sign(ax[0]))
-        wing = float(np.abs(flat[near, 0]).max())
-        outer = np.sign(ax[0]) * (wing - WHEEL_INSET)
-        out.append((ax, r, width, outer))
-    return out
-
-
-def _round(WP, WN):
-    """The fitted wheels round again: a body fitted to the real car's height is stretched up (the 930's source is
-    1.21 m in proportion to the hatchback's 4.1 m, the car 1.31 m), its wheels not; each wheel's height brought to
-    its length about its axle, on the ground."""
-    WP, WN = WP.copy(), WN.copy()
-    n = len(WP) // 4
-    for k in range(4):
-        P, N = WP[k * n:(k + 1) * n], WN[k * n:(k + 1) * n]
-        lo, hi = P.reshape(-1, 3).min(0), P.reshape(-1, 3).max(0)
-        k_y = (hi[2] - lo[2]) / (hi[1] - lo[1])
-        P[..., 1] = (P[..., 1] - lo[1]) * k_y
-        N[..., 1] /= k_y
-        N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
-    return WP, WN
 
 
 def _fit_xform(P, body, height=None):
@@ -268,6 +222,19 @@ def _fit_xform(P, body, height=None):
     height = min(hgt, height or span[1] * length / span[2])
     centre = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
     return centre, np.array([w, height, length]) / span
+
+
+def _small_lamps(P, N, uv, names, UV, behind, opts):
+    """The close-up's material names and skin UVs: the lamp material's triangles `behind` the small lenses (the
+    930's fog lamps' chrome reflectors) on the windows' dark glass with their lenses, whatever the close-up's
+    `speck` keeps. At its 1e-3 they came through on the self-lit headlight cell: two white blotches under the
+    bumper by night, grey by day (the verifier's review of #1361; the palette's versions leave them out, their
+    bytes as they were)."""
+    if not behind.any():
+        return names, UV
+    names = names.copy()
+    names[behind] = next(m for m, r in opts['roles'].items() if r == 'glass-dark')
+    return names, _skin_uvs(P, N, uv, names, opts)
 
 
 def _role(name, P, N, opts):
@@ -298,35 +265,15 @@ def _skin_uvs(P, N, uv, names, opts):
     return out
 
 
-def _wheel_meshes(rebuilt, opts):
-    """The rebuilt wheels' triangles, corner normals, skin UVs and palette roles: the faces on the drawn Fuchs rim
-    (`cells['wheel']`, `city_vehicle_trims.fuchs`), the tread and the inner face on the tyre's flat cell; the
-    tread's normals radial."""
-    cells = opts['cells']
-    tyre = cell_uv(np.full((1, 3, 2), 0.5), cells['tyre'][0])[0, 0]
-    P, N, UV, roles = [], [], [], []
-    for ax, r, w, outer in rebuilt:
-        T, parts = _wheel(ax, r, w, outer)
-        kind = np.array(parts)
-        n = flat_normals(T)
-        radial = (T - [0, ax[1], ax[2]]) * [0, 1, 1]
-        tread = kind == 'tread'
-        n[tread] = radial[tread] / np.maximum(np.linalg.norm(radial[tread], axis=-1, keepdims=True), 1e-9)
-        uv = np.repeat(np.repeat(tyre[None, None], len(T), 0), 3, 1)
-        face = np.isin(kind, ['rim', 'tyre-face'])
-        uv[face] = planar_uv(T[face], ax, r, cells['wheel'][0])
-        P.append(T)
-        N.append(n)
-        UV.append(uv)
-        roles += ['metal' if k == 'rim' else 'tyre' for k in parts]
-    return np.concatenate(P), np.concatenate(N), np.concatenate(UV), roles
-
-
-def _skin(j, blob, opts, rim=None):
+def _skin(j, blob, opts, rim=None, scale=1):
     """The close-up's skin (`city_vehicle_atlas.compose`): each material's texture times its colour in its cell, the
     body's from the clear coat's map (tinted; flat without one), the lamps' glass self-lit, the drawn cells
     (`city_vehicle_trims`: the wheel's Fuchs face, or the source's own wheel `rim` drawn by `city_vehicle_rim`, the
-    gauges' dial, the seats' leather, the carpet), the parts without a texture flat (the look's `flat` first)."""
+    gauges' dial, the seats' leather, the carpet), the parts without a texture flat (the look's `flat` first).
+
+    At `scale` times the cells' texels (`SKIN_SCALE`: the close-up of 12 thousand triangles, 4.12), the UVs as they
+    are (each cell the same share of the skin); the sources' textures read at up to `scale` x 1024 texels, the drawn
+    cells drawn at their new size, the glow at `GLOW_SIDE` (`compose`)."""
     mats = {m.get('name', ''): m for m in j['materials']}
     lamp = next(m for m, r in opts['roles'].items() if r == 'lamp')
     drawn = {'wheel': lambda s: fuchs(s, RIM), 'gauge': dial, 'leather': leather, 'carpet': carpet}
@@ -337,21 +284,24 @@ def _skin(j, blob, opts, rim=None):
     factor = lambda name: to_srgb(np.asarray(mats[name].get('pbrMetallicRoughness', {}).get('baseColorFactor', [1, 1, 1, 1])[:3]))
     entries = []
     for name, (cell, code, gain) in opts['cells'].items():
+        cell = tuple(scale * v for v in cell)
         if name in flat:
             image, color = None, flat[name]
         elif name == 'paint':
-            coat = _image(j, blob, mats[opts['coat']], 512) if opts['coat'] else None
+            coat = _image(j, blob, mats[opts['coat']], 512 * scale) if opts['coat'] else None
             image, color = (body_image(coat), (1, 1, 1)) if coat is not None else (None, (BODY,) * 3)
         elif name in ('lamp', 'lamp-housing', 'lamp-tail'):
-            image, color = _image(j, blob, mats[lamp]), factor(lamp)
+            image, color = _image(j, blob, mats[lamp], 1024 * scale), factor(lamp)
         elif name in drawn:
             image, color = drawn[name](cell[2]), (1, 1, 1)
         elif name in FLAT:
             image, color = None, FLAT[name]
         else:
-            image, color = _image(j, blob, mats[name]), factor(name)
+            image, color = _image(j, blob, mats[name], 1024 * scale), factor(name)
+        if image is not None and (image.shape[1] < cell[2] or image.shape[0] < cell[3]):
+            print(f'  skin cell {name}: {image.shape[1]} x {image.shape[0]} scaled up (Lanczos) to {cell[2]} x {cell[3]}')
         entries.append({'cell': cell, 'image': image, 'color': tuple(color), 'code': code, 'gain': gain, 'glow_at': glow_at.get(name, 0.35)})
-    return compose(entries)
+    return compose(entries, 1024 * scale, GLOW_SIDE)
 
 
 def _cabin_parts(opts, door):
@@ -371,12 +321,49 @@ def _cabin_parts(opts, door):
     return out
 
 
+def _aperture_seal(V, names, opts):
+    """The close-up's pieces (`cut_door`'s [T, 3, 8]: positions, normals, UVs; `names` their materials) with the paint
+    of the front pillars' rear faces (over the belt, at the sides, facing back: the door's aperture) on the black
+    cell, as a door's seal is on a real car, and which to keep: not the paint's flanges round the windscreen's foot
+    (ahead of the door's card, short of the wings by the bonnet, over the belt less 10 cm) facing in or back, loose
+    splinters only the cabin sees. From the seat the 930's showed a strip of paint up its A-pillar once the close-up
+    kept the faces, and on the sedan's body (her eye lower in the stretched car) the splinters by the mirror's foot
+    (12 thousand triangles, the coordinator's review of 4.12). The doors' tops along the belt (inboard of the cabin's
+    side or facing in) are on the black cell too: the 930's showed a 6 cm strip of paint over its door card, the
+    Datsun's a strip facing in over hers."""
+    keep = np.ones(len(V), bool)
+    if 'cabin' not in opts:
+        return V, keep
+    T = V[..., :3]
+    c = T.mean(1)
+    # The way it is wound (the renderer culls by it), not its corners' normals: a face the simplification folded
+    # back keeps the pillar's outward normals.
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    paint = np.array([opts['roles'][m] == 'paint' for m in names])
+    side = paint & (np.abs(c[:, 0]) > 0.4) & (c[:, 2] > -0.2)
+    cab = opts['cabin']
+    back = side & (c[:, 1] > cab['belt'] + 0.05) & (n[:, 2] < -0.4)
+    flange = side & (c[:, 1] > cab['belt'] - 0.1) & (c[:, 2] < cab['door'][1] - 0.15) & ((n[:, 0] * np.sign(c[:, 0]) < -0.3) | (n[:, 2] < -0.4))
+    # The doors' tops along the belt, inboard of the cabin's side or facing in: a real car's window sill is a black cap.
+    sill = paint & (np.abs(c[:, 0]) > 0.4) & (np.abs(c[:, 1] - cab['belt']) < 0.04) \
+        & ((np.abs(c[:, 0]) < cab['side'] + 0.02) | (n[:, 0] * np.sign(c[:, 0]) < -0.5)) \
+        & (c[:, 2] > cab['door'][0] - 0.05) & (c[:, 2] < cab['door'][1] + 0.02)
+    out = V.copy()
+    dark = back | sill
+    out[dark, :, 6:8] = cell_uv(np.full((int(dark.sum()), 3, 2), 0.5), opts['cells']['black'][0])
+    keep[flange & ~dark] = False
+    return out, keep
+
+
 def _close_up(key, HP, HN, HUV, HM, wheels, opts, credit):
     """The close-up model: its body with the driver's door cut out (`cut_door`, along the look's outline) and the
     built cabin, then the four wheels in the simulation's order, then the door with its card, as `skin_model`
     parts; and its node extras."""
     glass = np.array([opts['roles'][m] == 'glass-dark' for m in HM])
     V2, src, door = cut_door(np.concatenate([HP, HN, HUV], -1), glass, None, opts['door'], opts['side'], np.isin(HM, opts['door_cut']))
+    V2, kept = _aperture_seal(V2, HM[src], opts)
+    V2, src, door = V2[kept], src[kept], door[kept]
     WP, WN, WUV = wheels
     order, found = find_wheels(WP)
     if order is None:
@@ -399,10 +386,11 @@ def _close_up(key, HP, HN, HUV, HM, wheels, opts, credit):
     return m, extras
 
 
-def _lite(P, roles, target, _reduce):
+def _lite(P, roles, target, _reduce, height=None):
     """The phone's version (`city_vehicles.reduce` with no bound on the error): its lamps and tyres on their own,
     then the rest on what they leave. A source car of many small parts (lamps of a few pieces each, trims) holds
-    the quadrics' error at its default over the phone's budget."""
+    the quadrics' error at its default over the phone's budget. With `height` (a look's `lite_height`), the rest
+    with its corners' height as an attribute of that weight (`_rest_by_height`)."""
     lamps = target // LITE_LAMPS // 2
     groups = [(lambda r: r == 'headlight', lamps), (lambda r: r in GLOWS, lamps), (lambda r: r in WHEELS[0], target // WHEELS[1])]
     rest = np.ones(len(P), bool)
@@ -414,40 +402,69 @@ def _lite(P, roles, target, _reduce):
             Q, R = qem_simplify(P[sel], [r for r, k in zip(roles, sel) if k], budget, 1.0)
             outP.append(Q)
             outR += R
-    Q, R = qem_simplify(P[rest], [r for r, k in zip(roles, rest) if k], target - sum(len(q) for q in outP), 1.0)
+    simplify = (lambda Q, R, t: _rest_by_height(Q, R, t, height)) if height else (lambda Q, R, t: qem_simplify(Q, R, t, 1.0))
+    Q, R = simplify(P[rest], [r for r, k in zip(roles, rest) if k], target - sum(len(q) for q in outP))
     return np.concatenate(outP + [Q]), outR + R
 
 
-def build_look(folder, out_dir, key, body, src, opts):
-    """`<key>.glb` and `<key>-hi.glb` of one look in `out_dir`."""
-    P, N, uv, names, found, j, blob, rim = _source(folder, src, opts)
-    rebuilt = _rebuilt_wheels(P, found)
-    WP, WN, WUV, wroles = _wheel_meshes(rebuilt, opts)
-    UV = _skin_uvs(P, N, uv, names, opts)
+def _rest_by_height(P, roles, target, weight):
+    """`P` [T, 3, 3] down to `target` by meshoptimizer's attribute-aware quadrics with each corner's height an
+    attribute of `weight` and its role a seam of no weight: a collapse that lowers a vertex costs more, so a gently
+    curved roof's crown is kept (the Datsun's phone version lost 8 cm of it, 1.284 m against 1.365, verifier of
+    PR #1352); the roles' seams as `qem_simplify`'s first pass keeps them."""
+    names = sorted(set(roles))
+    rid = np.repeat(np.array([names.index(r) for r in roles], float)[:, None, None], 3, 1)
+    Q, A = qem_simplify_attributes(P, np.concatenate([P[..., 1:2], rid], -1), target, [weight, 0.0], 1.0)
+    return Q, [names[int(round(a))] for a in A[:, 0, 1]]
+
+
+def _baked(P, N, UV, names, keep, rebuilt, body, opts, segments):
+    """The source fitted to its body, its kept triangles simplified to the options' budgets (`city_vehicle_simplify`)
+    and fitted again, the wheels rebuilt at `segments` round, the lamps rebuilt: the body's triangles, normals, UVs
+    and names, the wheels' triangles, normals, UVs and roles, and the options with the rebuilt lamps' roles."""
+    WP, WN, WUV, wroles = wheel_meshes(rebuilt, opts, segments)
+    unit = lambda n: n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
     # Into the body's frame (metres, front +z, ground y = 0): the normals by the inverse scale.
     centre, scale = _fit_xform(np.concatenate([P, WP]), body, opts.get('height'))
-    unit = lambda n: n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
     P, N, WP, WN = (P - centre) * scale, unit(N / scale), (WP - centre) * scale, unit(WN / scale)
-    keep = _cabin_drop(P, names, opts) & ~lamp_pieces(P, opts.get('lamps'))
-    names = _split(P, names, opts)
     HP, HN, HUV, HM = simplified(P[keep], N[keep], UV[keep], names[keep], opts)
     # Fitted again (the simplification leaves it a few millimetres short of its body), as the near ones are.
     centre, scale = _fit_xform(np.concatenate([HP, WP]), body, opts.get('height'))
     HP, HN, WP, WN = (HP - centre) * scale, unit(HN / scale), (WP - centre) * scale, unit(WN / scale)
-    WP, WN = _round(WP, WN)
+    WP, WN = round_wheels(WP, WN)
     if opts.get('lamps'):
         HP, HN, HUV, HM, opts = _with_lamps(HP, HN, HUV, HM, opts)
-    hroles = [_role(m, p, n, opts) for m, p, n in zip(HM, HP, HN)]
+    return (HP, HN, HUV, HM), (WP, WN, WUV, wroles), opts
+
+
+def build_look(folder, out_dir, key, body, src, opts):
+    """`<key>.glb` and `<key>-hi.glb` of one look in `out_dir`: the palette's versions (near, phone, far) out of the
+    body simplified to its `budget`, as before the close-ups of 12 thousand triangles, and the close-up out of the
+    body simplified anew to its `hi` options' (`HI_MAX`, the user's decision of 4.12), its skin `SKIN_SCALE` times
+    the near versions' cells."""
+    P, N, uv, names, found, j, blob, rim, behind = _source(folder, src, opts)
+    rebuilt = rebuilt_wheels(P, found)
+    UV = _skin_uvs(P, N, uv, names, opts)
+    # The cabin's and the lamps' boxes in the body's frame (the near versions' fit).
+    centre, scale = _fit_xform(np.concatenate([P, wheel_meshes(rebuilt, opts)[0]]), body, opts.get('height'))
+    fitted = (P - centre) * scale
+    keep = _cabin_drop(fitted, names, opts) & ~lamp_pieces(fitted, opts.get('lamps'))
+    names = _split(fitted, names, opts)
     credit = src[0] if is_ccby(src[0]) else None
-    hi, hi_extras = _close_up(key, HP, HN, HUV, HM, (WP, WN, WUV), opts, credit)
-    color, glow = _skin(j, blob, opts, rim)
+    hi_names, hi_UV = _small_lamps(P, N, uv, names, UV, behind, opts)
+    (HP, HN, HUV, HM), (WP, WN, WUV, _), hi_opts = _baked(P, N, hi_UV, hi_names, keep, rebuilt, body, {**opts, **opts['hi']}, HI_SEGMENTS)
+    hi, hi_extras = _close_up(key, HP, HN, HUV, HM, (WP, WN, WUV), hi_opts, credit)
+    color, glow = _skin(j, blob, opts, rim, SKIN_SCALE)
     albedo, palette_glow = palette_images()
     dst = os.path.join(out_dir, f'{key}-hi.glb')
     write_glb([hi], png_bytes(albedo), png_bytes(palette_glow), dst, {hi['key']: hi_extras}, SWATCHES, GRID, [(f'skin:{key}', color), (f'skin-glow:{key}', glow)])
     print(f"{hi['key']:24s} verts {len(hi['pos']):5d} tris {len(hi['ind']) // 3:5d} door {hi_extras.get('door')} file {os.path.getsize(dst) // 1024} KB")
-    # The palette's versions out of the close-up's body and the wheels: near, phone, far.
+    # The palette's versions out of the body at its near budget and the wheels: near, phone, far.
+    (HP, HN, HUV, HM), (WP, WN, WUV, wroles), opts = _baked(P, N, UV, names, keep, rebuilt, body, opts, WHEEL_SEGMENTS)
+    hroles = [_role(m, p, n, opts) for m, p, n in zip(HM, HP, HN)]
     models, extras = [], {}
-    for k, Q, r in lods(key, np.concatenate([HP, WP]), hroles + wroles, lite=_lite):
+    lite = lambda Q, R, t, reduce_: _lite(Q, R, t, reduce_, opts.get('lite_height'))
+    for k, Q, r in lods(key, np.concatenate([HP, WP]), hroles + wroles, lite=lite):
         flat = Q.reshape(-1, 3)
         Q = fit(Q, body, min(float(np.ptp(flat[:, 1])), SIZE[body][1]))
         m = weld(k, Q, flat_normals(Q), r, swatch_uv, MAX_TRIS)

@@ -2,6 +2,5 @@
 ? closeup delivery:veh-cyber-hi
 ? closeup hatchback:veh-cyber-hi
 ? closeup sedan:veh-cyber-hi
-? closeup sedan:veh-porsche-hi
 ? closeup taxi:veh-cyber-hi
 ? closeup van:veh-cyber-hi

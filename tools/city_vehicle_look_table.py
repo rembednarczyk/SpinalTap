@@ -14,6 +14,8 @@ DATSUN = ('sketchfab-datsun-240k-gt', 'free_1972_datsun_240k_gt.glb')
 #   lens: (material, count): the lamps' clear glass, its largest pieces kept as the headlights' self-lit glass
 #   (the reflectors behind face every way), the smaller ones (indicators, fog lamps) the windows' dark glass: lit
 #   they shone by day, left out their chrome reflectors showed as white specks on the bumper (4.12)
+#   (the close-up's lamp material in their boxes, the reflectors, on the dark glass too whatever its `speck`:
+#   at 1e-3 they shone as two white blotches under the bumper, the review of #1361)
 #   shell: (material, lowest y, width): the source's stand-in for a cabin, a closed black box from the belt to the
 #   roof (its pieces of that material wholly above the lowest y and wider than the width), left out: it would cross
 #   the driver at her chest
@@ -37,18 +39,27 @@ DATSUN = ('sketchfab-datsun-240k-gt', 'free_1972_datsun_240k_gt.glb')
 #   (`city_vehicle_simplify`)
 #   split: name -> (material, lo, hi): the pieces wholly in the box under a name with its own role and budget
 #   lamps: round lamps rebuilt as discs where the source's were (`city_vehicle_lamps`)
+#   lite_height: the weight of the corners' height in the phone's simplification (its roof's crown kept)
+#   hi: the close-up's own options over the near versions' (the user's decision of 4.12: some 12 thousand triangles):
+#   its `budget`, `speck`, `min_closed` (`city_vehicle_simplify`) and `lamp_segments` (`city_vehicle_lamps`)
 
 # The 930's cabin on its fitted body (`city_vehicle_cabin`, measured on the body 1.31 m high): the floor and the
 # door cards' plane (the sides' skin at 0.72-0.75 m), the belt, the door's run, the toe board and the firewall
 # before the front arches, the rear seats' front and the parcel shelf under the rear window (its foot at 0.96 m),
 # the dashboard's profile (z, y) from under the windscreen's foot (0.68 m, 0.89 m) to the firewall, the gauges'
 # middle, the gear lever, the steering wheel (centre y, z, radius 0.19 m as the 930's 380 mm, tilt), the cushion,
-# the seat back's recline as the game's driver lies (`car-seat-pose.ts`), the roof's outside over the cabin.
+# the seat back's recline as the game's driver lies (`car-seat-pose.ts`), the roof's outside over the cabin. The
+# cushion 0.195 m (at first 0.21): on the sedan's body (4.5 m) the close-up is stretched 1.0976 times up and along,
+# and its front 15 cm ahead of her hips came 0.26 m high, 7 cm under them (the test's 8 cm; verifier of PR #1352);
+# now 0.242 m there, 0.221 m on the hatchback's. The A-pillar's trim (`pillar`: the band the pillar shows from the
+# seat, its rear and front edges at the foot and the head, x, y, z): measured from the eye on the close-up of 12
+# thousand triangles (the door's frame's lining and the windscreen's seal; the coordinator's review of 4.12).
 PORSCHE_CABIN = {
     'floor': 0.12, 'side': 0.68, 'belt': 0.86, 'sill': 0.29, 'door': (-0.44, 0.67), 'toe': 0.5, 'firewall': 0.78,
     'rear_seat': -0.62, 'parcel': (-1.3, 0.9), 'dash': [(0.68, 0.875), (0.5, 0.875), (0.445, 0.865), (0.432, 0.855), (0.44, 0.6), (0.6, 0.55), (0.78, 0.55)],
-    'gauges': 0.8, 'gear': 0.15, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.21, 'recline': 35,
+    'gauges': 0.8, 'gear': 0.15, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.195, 'recline': 35,
     'roof_z': [-0.7, -0.4, -0.1, 0.18], 'roof_y': [1.247, 1.295, 1.31, 1.297],
+    'pillar': ((0.639, 0.9, 0.41), (0.51, 1.235, 0.105), (0.587, 0.9, 0.44), (0.497, 1.235, 0.135)),
 }
 
 # The 240K GT's cabin (the Skyline C110 hardtop, "Kenmeri") on its fitted sedan body, measured on the body 1.37 m
@@ -56,13 +67,17 @@ PORSCHE_CABIN = {
 # (0.81 m, 0.92 m), the roof's outside 1.33-1.36 m, the rear window's foot (-1.8 m, 1.04 m). A deeper dashboard than
 # the 930's under the longer bonnet, the speedometer and the tachometer before the driver and two small gauges toward
 # the middle (`dials`: dx from the driver, radius, segments), a bench at the back. The floor 0.17 m (under her hips by
-# 0.16 m; the source's own at 0.2 m would leave her 0.13 m), the source's headliner and pillars' trims kept.
+# 0.16 m; the source's own at 0.2 m would leave her 0.13 m), the source's headliner and pillars' trims kept, the
+# A-pillar's trim over its door's chrome frame as the 930's (`pillar`, measured the same way; its rear edge 1.5 cm
+# further back, past the frame's chrome; its foot 6 cm lower along the same line, behind the dash's top, where the
+# frame's chrome showed under it).
 DATSUN_CABIN = {
     'floor': 0.17, 'side': 0.66, 'belt': 0.9, 'sill': 0.29, 'door': (-0.44, 0.7), 'toe': 0.72, 'firewall': 0.98,
     'rear_seat': -0.72, 'parcel': (-1.4, 0.97), 'dash': [(0.8, 0.895), (0.55, 0.895), (0.48, 0.885), (0.465, 0.875), (0.47, 0.62), (0.64, 0.57), (0.98, 0.57)],
     'gauges': 0.815, 'dials': [(-0.29, 0.036, 8), (-0.2, 0.036, 8), (-0.075, 0.062, 10), (0.075, 0.062, 10)],
     'gear': 0.2, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.22, 'recline': 35,
     'roof_z': [-1.1, -0.8, -0.4, 0.0, 0.3], 'roof_y': [1.291, 1.349, 1.363, 1.356, 1.327], 'headliner': False,
+    'pillar': ((0.74, 0.87, 0.617), (0.599, 1.24, 0.235), (0.715, 0.87, 0.713), (0.563, 1.24, 0.322)),
 }
 
 LOOKS = [
@@ -101,6 +116,10 @@ LOOKS = [
             'headliner': ((832, 896, 64, 64), 'lit', 1.0),
         },
         'budget': {'paint': 780, 'black': 120, '930_plastics': 300, '930_chromes': 150, 'glass': 100, '930_lights': 150, 'plate': 12, '930_lights_refraction': 60},
+        # The close-up's (12 thousand triangles, 4.12): most to the body, the bumpers' bellows and lips, the lamps; the parts
+        # down to 3 x 3 cm kept (the door's handle, the wipers' arms).
+        'hi': {'budget': {'paint': 4000, 'black': 500, '930_plastics': 2400, '930_chromes': 800, 'glass': 350, '930_lights': 800, 'plate': 40,
+                          '930_lights_refraction': 200}, 'speck': 1e-3, 'cabin': {**PORSCHE_CABIN, 'detail': 2}},
         # The door's panel below the belt, its window under the A-pillar and the mirror at its corner (convex parts).
         'door': [[(-0.47, 0.287), (0.70, 0.287), (0.70, 0.866), (-0.47, 0.866)],
                  [(-0.47, 0.866), (0.44, 0.866), (0.18, 1.213), (-0.47, 1.213)],
@@ -161,12 +180,21 @@ LOOKS = [
             'black': ((896, 256, 64, 64), 'lit', 1.0),
         },
         'budget': {'paint': 700, 'black_matte': 150, 'lining': 90, 'black_paint': 100, 'chrome': 200, 'glass': 100, 'headlights': 16, 'red_glass': 8, 'orange_glass': 20, 'license': 4},
+        # The close-up's (12 thousand triangles, 4.12): most to the body, the chrome (bumpers, over-fenders' rims, window
+        # frames) and the black trims; its parts down to 4.5 x 4.5 cm kept at 16 triangles at least (the over-fenders'
+        # bolts, the door's handle, the wipers), the rebuilt lamps at 24 segments round.
+        'hi': {'budget': {'paint': 4000, 'black_matte': 1000, 'lining': 400, 'black_paint': 600, 'chrome': 1700, 'glass': 350, 'headlights': 16,
+                          'red_glass': 8, 'orange_glass': 80, 'license': 24}, 'speck': 2e-3, 'min_closed': 16, 'lamp_segments': 24,
+               'cabin': {**DATSUN_CABIN, 'detail': 2}},
         # Its parts under 12 x 12 cm left out (the grille's slats, its frame's strips, the bolts, the door's handle and
         # the fuel cap: a few triangles each, they came out as spikes), its lamps' lenses one of each three
         # (`city_vehicle_simplify`).
         'speck': 0.015,
         'min_closed': 8,
         'layers': True,
+        # Its phone's version simplified with the corners' height weighing in (`city_vehicle_looks._lite`): its roof's
+        # crown kept, 1.362 m against the near version's 1.365 (else 1.284, verifier of PR #1352).
+        'lite_height': 2.0,
         # The door's panel below the belt (its front edge behind the front arch, its rear on the hardtop's quarter
         # window's line) and its frameless window up to the roof's rail, under the A-pillar (convex parts).
         'door': [[(-0.43, 0.25), (0.72, 0.25), (0.72, 0.91), (-0.475, 0.91)],

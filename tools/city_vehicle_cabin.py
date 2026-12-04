@@ -25,6 +25,17 @@ import numpy as np
 # radius, segments round).
 DIALS = tuple(zip((-0.24, -0.12, 0, 0.12, 0.24), (0.042, 0.05, 0.058, 0.05, 0.042), (8, 10, 10, 10, 8)))
 
+# The close-up's seat at `detail` 2 (12 thousand triangles, 4.12): the cushion's section (across from the hips, height)
+# with its bolsters rounded, its rows along it (from the front, the lift), the back's sections (along it, width,
+# bolster's reach) with the shoulders' bend rounded.
+ROUND_SEAT = {
+    'cushion': ((-0.25, -0.24, -0.225, -0.21, -0.19, -0.17, -0.15, 0.15, 0.17, 0.19, 0.21, 0.225, 0.24, 0.25),
+                (-0.03, 0.02, 0.045, 0.05, 0.04, 0.02, 0.0, 0.0, 0.02, 0.04, 0.05, 0.045, 0.02, -0.03)),
+    'rows': ((0, 0.03), (0.17, 0.026), (0.5, 0.012), (0.75, 0.005), (1, 0.0)),
+    'back': [(0.0, 0.27, 0.09), (0.26, 0.262, 0.07), (0.52, 0.25, 0.05), (0.56, 0.2, 0.03), (0.6, 0.13, 0.0), (0.72, 0.145, 0.0), (0.84, 0.14, 0.0)],
+}
+
+
 class Parts:
     """Triangles with the way each faces (`want`, wound to it at the end), their cell and UVs."""
 
@@ -156,7 +167,9 @@ def _dash(m, c, seat):
         m.fan([_v(x, p[1], p[0]) for p in hood], _v(x, hood[0][1] + 0.01, hood[1][0]), (s, 0, 0), 'black')
     # The gauges (`dials`: across from the driver, radius, segments), the 930's five by default.
     face_z = prof[3][0] - 0.008
+    d = c.get('detail', 1)
     for dx, r, k in c.get('dials', DIALS):
+        k *= d
         cx, cy = seat[0] + dx, c['gauges']
         a = np.linspace(0, 2 * np.pi, k, endpoint=False)
         front = [_v(cx + r * np.cos(t), cy + r * np.sin(t), face_z) for t in a]
@@ -175,52 +188,54 @@ def _dash(m, c, seat):
     m.fan(base[::-1], _v(0, F + 0.2, g - 0.01), (0, 1, 0), 'leather')
     stick = lambda y, z: [_v(s1 * 0.008, y, z + s2 * 0.008) for s1, s2 in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
     m.strip([stick(F + 0.19, g - 0.01), stick(F + 0.36, g - 0.05)], lambda i, p: _v(0, p[1], p[2]), 'plate')
-    knob = [_v(0.02 * np.cos(t), F + 0.38, g - 0.055 + 0.02 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 6, endpoint=False)]
+    knob = [_v(0.02 * np.cos(t), F + 0.38, g - 0.055 + 0.02 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 6 * d, endpoint=False)]
     m.fan(knob, _v(0, F + 0.405, g - 0.055), (0, 1, 0), 'black')
     m.fan(knob[::-1], _v(0, F + 0.355, g - 0.05), (0, -1, 0), 'black')
 
 
 def _wheel(m, c, seat):
-    """The steering wheel: a rim of four faces round, four spokes (two across, two down), the padded hub, the
-    column into the dash; its plane laid back toward the driver."""
-    w = c['wheel']
+    """The steering wheel: a rim of four faces round (eight at the close-up's `detail` 2), four spokes (two across,
+    two down), the padded hub, the column into the dash; its plane laid back toward the driver."""
+    w, dt = c['wheel'], c.get('detail', 1)
     centre, radius, tilt = _v(seat[0], w[0], w[1]), w[2], np.radians(w[3])
     n = _v(0, np.sin(tilt), -np.cos(tilt))
     ex, ey = _v(1, 0, 0), np.cross(n, _v(1, 0, 0))
     ey = -ey if ey[1] < 0 else ey
     on = lambda rr, t, d=0.0: centre + rr * (np.cos(t) * ex + np.sin(t) * ey) + d * n
-    a = np.linspace(0, 2 * np.pi, 12, endpoint=False)
-    tube = [(0.016, 0), (0, 0.016), (-0.016, 0), (0, -0.016)]
+    a = np.linspace(0, 2 * np.pi, 12 * dt, endpoint=False)
+    tube = [(0.016, 0), (0, 0.016), (-0.016, 0), (0, -0.016)] if dt == 1 else [(0.016 * np.cos(t), 0.016 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 4 * dt, endpoint=False)]
     rings = [[on(radius + dr, t, dn) for dr, dn in tube] for t in a]
-    for k in range(12):
-        r0, r1 = rings[k], rings[(k + 1) % 12]
-        for j in range(4):
-            q = (j + 1) % 4
+    for k in range(len(a)):
+        r0, r1 = rings[k], rings[(k + 1) % len(a)]
+        for j in range(len(tube)):
+            q = (j + 1) % len(tube)
             mid = (r0[j] + r0[q] + r1[j] + r1[q]) / 4
-            m.quad(r0[j], r0[q], r1[q], r1[j], mid - on(radius, (a[k] + a[(k + 1) % 12]) / 2), 'black')
+            m.quad(r0[j], r0[q], r1[q], r1[j], mid - on(radius, (a[k] + a[(k + 1) % len(a)]) / 2), 'black')
     for t in np.radians((-8, 188, 245, 295)):
         side = np.cos(t) * ey - np.sin(t) * ex
         p0, p1 = on(0.05, t), on(radius - 0.01, t)
         for d, want in ((0.006, n), (-0.006, -n)):
             m.quad(p0 + d * n - 0.014 * side, p1 + d * n - 0.014 * side, p1 + d * n + 0.014 * side, p0 + d * n + 0.014 * side, want, 'tyre')
-    hub = [on(0.06, t) for t in np.linspace(0, 2 * np.pi, 8, endpoint=False)]
+    hub = [on(0.06, t) for t in np.linspace(0, 2 * np.pi, 8 * dt, endpoint=False)]
     m.fan(hub, centre + 0.025 * n, n, 'black')
     m.strip([[p + 0.025 * n for p in hub], [p - 0.02 * n for p in hub]], lambda i, p: centre + n * float(np.dot(p - centre, n)), 'black')
-    col = [centre - 0.02 * n + 0.025 * (np.cos(t) * ex + np.sin(t) * ey) for t in np.linspace(0, 2 * np.pi, 6, endpoint=False)]
+    col = [centre - 0.02 * n + 0.025 * (np.cos(t) * ex + np.sin(t) * ey) for t in np.linspace(0, 2 * np.pi, 6 * dt, endpoint=False)]
     m.strip([col, [p - 0.2 * n for p in col]], lambda i, p: centre + n * float(np.dot(p - centre, n)), 'black')
 
 
 def _seat(c, seat):
     """A bucket seat for the hips at `seat`: the cushion (its bolsters up, its front a little raised), the back laid
-    back as the game's driver lies, narrowing to the neck and up to the headrest."""
+    back as the game's driver lies, narrowing to the neck and up to the headrest. At the close-up's `detail` 2 its
+    bolsters rounded (`ROUND_SEAT`), its back's shoulders too, the same seat within them."""
     m = Parts()
-    F, x = c['floor'], seat[0]
+    F, x, fine = c['floor'], seat[0], c.get('detail', 1) > 1
     top = c['cushion']
     zf, zb = seat[2] + 0.2, seat[2] - 0.155
-    us, hs = (-0.25, -0.21, -0.15, 0.15, 0.21, 0.25), (-0.03, 0.05, 0.0, 0.0, 0.05, -0.03)
+    us, hs = ROUND_SEAT['cushion'] if fine else ((-0.25, -0.21, -0.15, 0.15, 0.21, 0.25), (-0.03, 0.05, 0.0, 0.0, 0.05, -0.03))
     edge = lambda z, lift: [_v(x + u, top + h + lift, z) for u, h in zip(us, hs)]
-    front, mid, back = edge(zf, 0.03), edge((zf + zb) / 2, 0.012), edge(zb, 0.0)
-    m.strip([front, mid, back], _v(0, -1, 0), 'leather', closed=False)
+    rows = ROUND_SEAT['rows'] if fine else ((0, 0.03), (0.5, 0.012), (1, 0.0))
+    front, back = edge(zf, rows[0][1]), edge(zb, rows[-1][1])
+    m.strip([edge(zf + t * (zb - zf), lift) for t, lift in rows], _v(0, -1, 0), 'leather', closed=False)
     m.strip([[_v(p[0], F, p[2]) for p in front], front], _v(0, 0, 1), 'leather', closed=False)
     for s, i in ((-1, 0), (1, -1)):
         m.quad(_v(front[i][0], F, zf), front[i], back[i], _v(back[i][0], F, zb), (s, 0, 0), 'leather')
@@ -228,11 +243,12 @@ def _seat(c, seat):
     up, fwd = _v(0, np.cos(rec), -np.sin(rec)), _v(0, np.sin(rec), np.cos(rec))
     base = _v(x, top, zb)
     # Cross-sections along the back: (width, bolster's reach forward) at each height along it.
-    sections = [(0.0, 0.27, 0.09), (0.52, 0.25, 0.05), (0.6, 0.13, 0.0), (0.84, 0.14, 0.0)]
+    sections = ROUND_SEAT['back'] if fine else [(0.0, 0.27, 0.09), (0.52, 0.25, 0.05), (0.6, 0.13, 0.0), (0.84, 0.14, 0.0)]
     rings = []
     for s_, w, b in sections:
         o = base + s_ * up
-        pts = [(-w, 0), (-w + 0.05, b), (-w + 0.1, 0.02), (w - 0.1, 0.02), (w - 0.05, b), (w, 0), (w, -0.07), (-w, -0.07)]
+        half = [(-w, 0), (-w + 0.02, 0.65 * b), (-w + 0.05, b), (-w + 0.08, 0.5 * b + 0.01)] if fine else [(-w, 0), (-w + 0.05, b)]
+        pts = half + [(-w + 0.1, 0.02), (w - 0.1, 0.02)] + [(-u, d) for u, d in half[::-1]] + [(w, -0.07), (-w, -0.07)]
         rings.append([o + _v(u, 0, 0) + d * fwd for u, d in pts])
     m.strip(rings, lambda i, p: base + up * float(np.dot(p - base, up)) + _v(x - base[0], 0, 0) - 0.03 * fwd, 'leather')
     m.fan(rings[-1], base + 0.86 * up, up, 'leather')
@@ -269,12 +285,48 @@ def _door_edges(m, c, s, skin, opens):
         m.strip(rings, want, 'leather', closed=False)
 
 
+def _frame_sheet(frame):
+    """The sheet of the door's window frame's inside (`frame` [T, 3, 3], its outward faces over the belt): each corner's
+    |x| 12 mm in from the frame's innermost corner within 2 cm (a function of y and z), and the faces of a part
+    standing out of it (the mirror's housing at its corner)."""
+    V = frame.reshape(-1, 3)
+    d = np.linalg.norm(V[:, None, 1:] - V[None, :, 1:], axis=-1)
+    x = np.where(d < 0.02, np.abs(V[:, 0])[None, :], np.inf).min(1) - 0.012
+    return x, (np.abs(V[:, 0]) - x > 0.04).reshape(-1, 3).any(1)
+
+
 def _frame_inside(m, frame, s):
-    """The inside of the door's window frame (`frame` [T, 3, 3], its outward faces over the belt): each face moved in
-    by 12 mm, facing in, black rubber and paint as a 930's frame is from the seat."""
-    for t in frame:
-        n = np.cross(t[1] - t[0], t[2] - t[0])
-        m.tri(*(p - _v(s * 0.012, 0, 0) for p in t), -n, 'black')
+    """The inside of the door's window frame (`frame` [T, 3, 3], its outward faces over the belt), black rubber and
+    paint as a 930's frame is from the seat: each face laid on the frame's sheet (`_frame_sheet`), facing in, a part
+    standing out of it moved in inside itself. Each face only moved in, its seals and lips at their own depths with
+    no faces between them (those turn in or along), stood in the windscreen from the seat as loose black slivers once
+    the close-up kept them (12 thousand triangles, the coordinator's review of 4.12)."""
+    if not len(frame):
+        return
+    x, out = _frame_sheet(frame)
+    flat = np.concatenate([s * x[:, None], frame.reshape(-1, 3)[:, 1:]], 1).reshape(-1, 3, 3)
+    for t, o, k in zip(flat, frame, out):
+        if k:
+            m.tri(*(p - _v(s * 0.012, 0, 0) for p in o), -np.cross(o[1] - o[0], o[2] - o[0]), 'black')
+        elif np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) > 1e-8:
+            m.tri(*t, _v(-s, 0, 0), 'black')
+
+
+def _pillar_trims(m, c):
+    """The A-pillars' trims, on both sides, facing in: `pillar`, the band the pillar shows from the seat on the door's
+    frame's lining and the windscreen's seal, its rear edge and its front edge each at its foot and its head (x, y,
+    z); the trim 4 mm in from it (before it from the seat, as a car's pillar trim is) and 15 mm past each edge. The lining of a frame of 12 thousand triangles
+    is many faces with cracks between them (the source's pillar is its outer skin, which the renderer culls from the
+    seat), so from the seat the street showed through the pillar in slits (the coordinator's review of 4.12)."""
+    if 'pillar' not in c:
+        return
+    rear_foot, rear_head, front_foot, front_head = (np.asarray(p, float) for p in c['pillar'])
+    for s in (1, -1):
+        rings = []
+        for t in np.linspace(0, 1, 5):
+            r, f = (1 - t) * rear_foot + t * rear_head, (1 - t) * front_foot + t * front_head
+            rings.append([_v(s * (r[0] - 0.004), r[1], r[2] - 0.015), _v(s * (f[0] - 0.004), f[1], f[2] + 0.015)])
+        m.strip(rings, _v(-s, 0, 0), 'black', closed=False)
 
 
 def _door_card(c, s, door=None, frame=None):
@@ -322,6 +374,7 @@ def cabin(c, seat, door=None, frame=None):
     m.extend(seats.mirrored())
     m.extend(_door_card(c, -1, door))
     _visors(m, c)
+    _pillar_trims(m, c)
     return m.arrays(), _door_card(c, 1, door, frame).arrays()
 
 
@@ -349,6 +402,11 @@ if __name__ == '__main__':
     # Nothing over the driver's hips but her cushion (under them), up to her chest.
     over = (np.abs(c[:, 0] - 0.3675) < 0.08) & (np.abs(c[:, 2] + 0.2665) < 0.1) & (c[:, 1] > 0.26) & (c[:, 1] < 0.85)
     assert not over.any(), c[over]
+    # The close-up's (`detail` 2): more triangles, the seat's room the same, its wheel and gauges rounder.
+    (T2, C2, _), _ = cabin({**EXAMPLE, 'detail': 2}, (0.3675, 0.33, -0.2665))
+    c2 = T2.mean(1)
+    over = (np.abs(c2[:, 0] - 0.3675) < 0.08) & (np.abs(c2[:, 2] + 0.2665) < 0.1) & (c2[:, 1] > 0.26) & (c2[:, 1] < 0.85)
+    assert len(T2) > 2 * len(T) and not over.any() and (C2 == 'gauge').sum() == 2 * (C == 'gauge').sum(), (len(T2), c2[over])
     # Lined from a door skin at x 0.74 with a frame face over the belt: the edges reach the skin, the sill faces up,
     # the frame's inside faces in.
     skin = np.array([[(0.74, 0.29, -0.47), (0.74, 0.29, 0.7), (0.74, 0.86, 0.7)], [(0.74, 0.29, -0.47), (0.74, 0.86, 0.7), (0.74, 0.86, -0.47)]])
