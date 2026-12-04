@@ -62,7 +62,7 @@ const endRamps = (d: GroundDeck, decks: readonly GroundDeck[], flights: readonly
 };
 
 /** The decks of the map's bridges, each once, on the terrain's height at their axes' ends. */
-const mapDecks = (chunks: readonly LublinChunkData[], height: (x: number, z: number) => number): GroundDeck[] => {
+export const mapDecks = (chunks: readonly LublinChunkData[], height: (x: number, z: number) => number): GroundDeck[] => {
   const seen = new Set<string>();
   const decks: GroundDeck[] = [];
   for (const c of chunks) {
@@ -146,9 +146,17 @@ interface DeckCell {
   readonly corners: readonly (string | null)[];
 }
 
-/** The cells of `g` with a corner under one of `decks`. */
-const deckCells = (g: TerrainGrid, decks: readonly GroundDeck[]): DeckCell[] => {
-  const out = new Map<number, DeckCell>();
+/** A cell of a grid by a deck's box: its column and row, its points' indices and its corners under a deck as world keys. */
+interface CellByDeck {
+  readonly i: number;
+  readonly j: number;
+  readonly at: readonly number[];
+  readonly corners: readonly (string | null)[];
+}
+
+/** The cells of `g` by one of `decks`' boxes, each once, in the order `deckCells` takes them. */
+const cellsByDecks = (g: TerrainGrid, decks: readonly GroundDeck[]): CellByDeck[] => {
+  const out = new Map<number, CellByDeck>();
   for (const d of decks) {
     // A cell before the box's side has its corner in it.
     const [i0, i1] = [Math.max(0, Math.floor((d.box.minX - g.originX) / g.cell) - 1), Math.min(g.cols - 2, Math.floor((d.box.maxX - g.originX) / g.cell))];
@@ -162,14 +170,27 @@ const deckCells = (g: TerrainGrid, decks: readonly GroundDeck[]): DeckCell[] => 
           return deckAt(decks, x, z) === null ? null : `${x},${z}`;
         });
         if (corners.every((c) => c === null)) continue;
-        const samples: (number | null)[] = [];
-        for (let a = 0; a <= READ; a++) for (let b = 0; b <= READ; b++) samples.push(deckAt(decks, g.originX + (i + a / READ) * g.cell, g.originZ + (j + b / READ) * g.cell));
-        out.set(j * g.cols + i, { g, at, decks: samples, top: Math.max(...samples.filter((y) => y !== null)), corners });
+        out.set(j * g.cols + i, { i, j, at, corners });
       }
     }
   }
   return [...out.values()];
 };
+
+/** The cells of `g` with a corner under one of `decks`. */
+const deckCells = (g: TerrainGrid, decks: readonly GroundDeck[]): DeckCell[] =>
+  cellsByDecks(g, decks).map(({ i, j, at, corners }) => {
+    const samples: (number | null)[] = [];
+    for (let a = 0; a <= READ; a++) for (let b = 0; b <= READ; b++) samples.push(deckAt(decks, g.originX + (i + a / READ) * g.cell, g.originZ + (j + b / READ) * g.cell));
+    return { g, at, decks: samples, top: Math.max(...samples.filter((y) => y !== null)), corners };
+  });
+
+/**
+ * The cells of `g` `underDecks` works on, each as its corners under a deck (world keys "x,z"). Its
+ * cells sharing a corner, in any grid, are lowered together; cells joined by none, apart (ADR-0115,
+ * the terrain by chunk).
+ */
+export const deckCorners = (g: TerrainGrid, decks: readonly GroundDeck[]): string[][] => cellsByDecks(g, decks).map(({ corners }) => corners.filter((c): c is string => c !== null));
 
 /**
  * Over a cell, its corners lowered by `drop`: does the terrain lie anywhere over the deck (`over`),
@@ -245,8 +266,11 @@ const deckDrops = (cells: readonly DeckCell[], decks: readonly GroundDeck[]): Ma
  * drawn on to the deck lies a millimetre off its plane (G-320). By world point over all the
  * chunks: a point two of them share is lowered in both.
  */
-export const underDecks = (chunks: readonly LublinChunkData[], grids: ReadonlyMap<string, TerrainGrid>): Map<string, TerrainGrid> => {
-  const decks = mapDecks(chunks, (x, z) => mapHeight(chunks, x, z));
+export const underDecks = (
+  chunks: readonly LublinChunkData[],
+  grids: ReadonlyMap<string, TerrainGrid>,
+  decks: readonly GroundDeck[] = mapDecks(chunks, (x, z) => mapHeight(chunks, x, z)),
+): Map<string, TerrainGrid> => {
   const drop = deckDrops([...grids.values()].flatMap((g) => deckCells(g, decks)), decks);
   return new Map(
     [...grids].map(([id, g]) => {

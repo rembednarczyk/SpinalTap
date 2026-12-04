@@ -7,7 +7,7 @@ import { MAP_CHUNKS } from "./lublin/sites";
 import { w3 } from "./tessen-w3/site";
 import { seatGroups } from "./lublin/seats";
 import { groundY } from "./lublin/terrain";
-import { WORLD_STREET_PROPS } from "./street-props";
+import { GAME_STREET, type StreetSource } from "./street-props";
 
 /**
  * Activity spots (smart spots) of the districts (ADR-0040): a bench to sit on, a wall to lean
@@ -58,15 +58,12 @@ const spotAt = (id: string, kind: SpotKind, at: Vec3, yaw: number, only?: readon
 /** Benches of the map's furniture are this close to a hand-placed bench spot to take it over (m). */
 const BENCH_SNAP = 12;
 
-/**
- * A bench spot on the map's nearest real bench (ADR-0050): its middle seat, facing its front,
- * or the hand-placed point when there is no bench near.
- */
-const benchSpot = (id: string, x: number, z: number, yaw: number): ActivitySpot => {
+/** The middle seat, facing its front, of the map's nearest real bench within `BENCH_SNAP` of (x, z), if any. */
+export const benchSeatNear = (street: StreetSource, x: number, z: number): { x: number; z: number; yaw: number } | null => {
   let best: { x: number; z: number; yaw: number } | null = null;
   let bestD = BENCH_SNAP;
-  for (const items of Object.values(WORLD_STREET_PROPS)) {
-    for (const i of items) {
+  for (const id of street.chunksNear({ minX: x, maxX: x, minZ: z, maxZ: z }, BENCH_SNAP)) {
+    for (const i of street.propsOf(id)) {
       if (i.prop !== "bench") continue;
       const d = Math.hypot(i.x - x, i.z - z);
       if (d >= bestD) continue;
@@ -77,6 +74,15 @@ const benchSpot = (id: string, x: number, z: number, yaw: number): ActivitySpot 
       best = seat;
     }
   }
+  return best;
+};
+
+/**
+ * A bench spot on the map's nearest real bench (ADR-0050): its middle seat, facing its front,
+ * or the hand-placed point when there is no bench near.
+ */
+const benchSpot = (id: string, x: number, z: number, yaw: number): ActivitySpot => {
+  const best = benchSeatNear(GAME_STREET, x, z);
   return best ? spotAt(id, "bench", { x: best.x, y: groundY(best.x, best.z), z: best.z }, best.yaw) : spotAt(id, "bench", spotNear(x, z), yaw);
 };
 

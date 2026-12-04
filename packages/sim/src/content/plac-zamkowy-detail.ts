@@ -3,7 +3,7 @@ import { type StaticProp, v } from "./builders";
 import { PAVILION as PAVILION_SIZE } from "./metro-pavilion";
 import { METRO_STATIONS } from "./metro";
 import { groundY } from "./lublin/terrain";
-import { WORLD_STREET_PROPS } from "./street-props";
+import { streetPropsNear } from "./street-props";
 
 /*
  * Plac Zamkowy's flea market after its card (`docs/lokacje/plac-zamkowy.md`, ADR-0102 point 5). Pattern: environmental
@@ -24,9 +24,7 @@ const PAVILION = METRO_STATIONS.flatMap((s) => s.entrances).find((e) => e.name =
 export const PLAC_ZAMKOWY_METRO = { at: { x: (PAVILION.minX + PAVILION.maxX) / 2, z: PAVILION.maxZ + 0.02 }, yaw: 0 } as const;
 
 /** The market's stalls on the square, the import's (`WORLD_STREET_PROPS`), in its chunks' order. */
-export const PLAC_ZAMKOWY_STALLS: readonly StreetPropItem[] = Object.values(WORLD_STREET_PROPS)
-  .flat()
-  .filter((i) => i.prop === "market-stall" && i.x > PLAC_ZAMKOWY_AREA.minX && i.x < PLAC_ZAMKOWY_AREA.maxX && i.z > PLAC_ZAMKOWY_AREA.minZ && i.z < PLAC_ZAMKOWY_AREA.maxZ);
+export const PLAC_ZAMKOWY_STALLS: readonly StreetPropItem[] = streetPropsNear(PLAC_ZAMKOWY_AREA).filter((i) => i.prop === "market-stall" && i.x > PLAC_ZAMKOWY_AREA.minX && i.x < PLAC_ZAMKOWY_AREA.maxX && i.z > PLAC_ZAMKOWY_AREA.minZ && i.z < PLAC_ZAMKOWY_AREA.maxZ);
 
 export const PLAC_ZAMKOWY_DETAIL: readonly StreetPropItem[] = [
   ...PLAC_ZAMKOWY_STALLS.map((s): StreetPropItem => ({ prop: "room-detail", x: s.x, y: s.y, z: s.z, yaw: s.yaw, variant: roomDetailShape("rd-pz-stall") })),

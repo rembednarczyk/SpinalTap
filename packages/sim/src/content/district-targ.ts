@@ -10,7 +10,7 @@ import { groundY } from "./lublin/terrain";
 import { METRO_STATIONS } from "./metro";
 import { PLAC_ZAMKOWY_AREA, PLAC_ZAMKOWY_METRO, PLAC_ZAMKOWY_STALLS } from "./plac-zamkowy-detail";
 import { PO_FARZE_LAMPS } from "./po-farze-detail";
-import { WORLD_STREET_PROPS } from "./street-props";
+import { streetPropsNear } from "./street-props";
 import { TERRITORY_GROUPS } from "./territory-groups";
 
 /*
@@ -65,11 +65,9 @@ export const BAZAR_AREA: Area = { minX: 640, maxX: 720, minZ: 355, maxZ: 445 };
 /** Targ na Ruskiej's stalls on its square (w182461192, T-341). */
 export const RUSKA_AREA: Area = { minX: 700, maxX: 845, minZ: 518, maxZ: 598 };
 
-/** The import's market stalls in `area` (`WORLD_STREET_PROPS`), in its chunks' order. */
+/** The import's market stalls in `area` (`WORLD_STREET_PROPS` of the chunks it meets), in its chunks' order. */
 const stallsIn = (area: Area): StreetPropItem[] =>
-  Object.values(WORLD_STREET_PROPS)
-    .flat()
-    .filter((i) => i.prop === "market-stall" && i.x > area.minX && i.x < area.maxX && i.z > area.minZ && i.z < area.maxZ);
+  streetPropsNear(area).filter((i) => i.prop === "market-stall" && i.x > area.minX && i.x < area.maxX && i.z > area.minZ && i.z < area.maxZ);
 
 export const BAZAR_STALLS: readonly StreetPropItem[] = stallsIn(BAZAR_AREA);
 export const RUSKA_STALLS: readonly StreetPropItem[] = stallsIn(RUSKA_AREA);
