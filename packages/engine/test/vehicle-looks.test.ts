@@ -58,6 +58,34 @@ const surfacesAt = (t: VehicleTemplate, x: number, z: number): number[] => {
   return ys.sort((p, q) => p - q);
 };
 
+/**
+ * Whether a ray from `o` along `d` meets a triangle of the template turned to it (its corners' normals against the
+ * ray) within 2.5 m: what the renderer, culling back faces, draws there (Möller-Trumbore).
+ */
+const seesFace = (t: VehicleTemplate, o: readonly number[], d: readonly number[]): boolean => {
+  const [P, N, I] = [t.positions, t.normals, t.indices];
+  const v = (i: number) => [P[i * 3]!, P[i * 3 + 1]!, P[i * 3 + 2]!];
+  const sub = (a: number[], b: readonly number[]) => [a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!];
+  const cross = (a: readonly number[], b: readonly number[]) => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
+  const dot = (a: readonly number[], b: readonly number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
+  for (let i = 0; i < I.length; i += 3) {
+    const [a, b, c] = [I[i]!, I[i + 1]!, I[i + 2]!];
+    const facing = [a, b, c].reduce((s, k) => s + N[k * 3]! * d[0]! + N[k * 3 + 1]! * d[1]! + N[k * 3 + 2]! * d[2]!, 0);
+    if (facing >= 0) continue;
+    const [p0, e1, e2] = [v(a), sub(v(b), v(a)), sub(v(c), v(a))];
+    const p = cross(d, e2);
+    const det = dot(e1, p);
+    if (Math.abs(det) < 1e-12) continue;
+    const s = sub([...o], p0);
+    const u = dot(s, p) / det;
+    const q = cross(s, e1);
+    const w = dot(d, q) / det;
+    const dist = dot(e2, q) / det;
+    if (u >= 0 && w >= 0 && u + w <= 1 && dist > 0 && dist < 2.5) return true;
+  }
+  return false;
+};
+
 describe("the Porsche 930's files (4.12)", () => {
   it("is on the props' palette with its near, phone and far versions fitted to the hatchback's body, light and credited", () => {
     expect(porsche.swatches).toEqual(vehicleProps.swatches);
@@ -106,19 +134,50 @@ describe("the Porsche 930's files (4.12)", () => {
     expect(t.door!.count).toBeGreaterThan(50);
   });
 
-  it("seats the driver where the simulation does: the floor 0.1 m over the road under her, no part up to her chest, the roof over her head", () => {
+  it("seats the driver where the simulation does: the floor 0.1 m over the road under her, her seat under her hips, no part up to her chest, the roof over her head", () => {
     const t = closeUpTemplate(kit, porscheHi, "veh-porsche-hi", "hatchback", 0)!;
     const seat = driverSeat(vehicleSpec("hatchback"));
-    // Measured at her hips and round them (a hand's breadth each way): 0.11 m of floor, nothing up to 0.85 m.
+    // Measured at her hips and round them (a hand's breadth each way): 0.12 m of floor, the seat's cushion under
+    // her (8 cm under her hips at most), nothing over it up to 0.85 m.
     for (const [dx, dz] of [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.15], [0, -0.15]] as const) {
       const ys = surfacesAt(t, seat.x + dx, seat.z + dz);
       expect(ys[0], `floor at ${dx},${dz}`).toBeLessThan(seat.y - 0.15);
       expect(ys[0]).toBeGreaterThan(0.05);
-      expect(ys.filter((y) => y > ys[0]! + 0.01 && y < 0.85), `room at ${dx},${dz}`).toEqual([]);
+      expect(ys.filter((y) => y > seat.y - 0.08 && y < 0.85), `room at ${dx},${dz}`).toEqual([]);
     }
+    expect(surfacesAt(t, seat.x, seat.z).filter((y) => y > 0.15 && y <= seat.y - 0.08).length, "the cushion").toBeGreaterThan(0);
     // Its roof over her: from 1.1 m up, over her head and a little behind.
     const roof = [0.05, -0.1].map((dz) => surfacesAt(t, seat.x, seat.z + dz).filter((y) => y > 0.85));
     for (const r of roof) expect(r[0]).toBeGreaterThan(1.05);
+  });
+
+  it("closes its cabin: from the driver's eye, down all round and up, a face turned to her (the road never through the floor)", () => {
+    const t = closeUpTemplate(kit, porscheHi, "veh-porsche-hi", "hatchback", 0)!;
+    const seat = driverSeat(vehicleSpec("hatchback"));
+    const eye = [seat.x, 0.95, seat.z - 0.3] as const;
+    const open: string[] = [];
+    for (let az = 0; az < 360; az += 30) {
+      for (const el of [-25, -45, -70, 80]) {
+        const [a, e] = [(az * Math.PI) / 180, (el * Math.PI) / 180];
+        if (!seesFace(t, eye, [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)])) open.push(`${az}/${el}`);
+      }
+    }
+    expect(open, "rays out of the cabin with no face turned to the eye").toEqual([]);
+  });
+
+  it("lines its own door, so that its window is clear from the seat (the engine's copy of it showed a black slab)", () => {
+    const hi = porscheHi.models.get("veh-porsche-hi")!;
+    expect(hi.doorLined).toBe(true);
+    const t = closeUpTemplate(kit, porscheHi, "veh-porsche-hi", "hatchback", 0)!;
+    const seat = driverSeat(vehicleSpec("hatchback"));
+    const eye = [seat.x, 0.95, seat.z] as const;
+    // Out through the driver's window (her side, -x), from its rear to its front: the street, no face.
+    for (const [dy, dz] of [[0.15, 0.6], [0.2, 1.0], [0.1, 1.4]] as const) {
+      const l = Math.hypot(1, dy, dz);
+      expect(seesFace(t, eye, [Math.sign(seat.x) / l, dy / l, dz / l]), `${dy}/${dz}`).toBe(false);
+    }
+    // As the file has it: no inside added by the engine (`solidDoor`).
+    expect(t.door!.count).toBe(hi.door![1]);
   });
 });
 
