@@ -122,6 +122,28 @@ E1 w jednym PR-ze jest za duże i za ryzykowne. Tablice czyta synchronicznie prz
 
 **Różnica wobec wzorca.** Addressables ładują treść po kluczu leniwie; E1a ładuje cały katalog przed grą, bo moduły sim czytają miasto przy imporcie (E1b) i streamer nie prosi jeszcze o kafle (E1c).
 
+### E1b, część 1: miasto liczone przy pierwszym użyciu (4.12, gałąź feat/mapa-kafle-e1b)
+
+**Wzorzec.** Lazy Load (Fowler, PoEAA) jako wirtualne proxy (GoF Proxy): eksport zostaje pod tą samą nazwą i typem, czytelnicy się nie zmieniają, praca biegnie raz, przy pierwszym odczycie. `content/lazy.ts`: `lazy` (wartość), `lazyRecord` (rekord po chunku: wartość chunka liczona przy odczycie jego klucza, cały rekord przy wyliczaniu kluczy), `lazyArray` (proxy prawdziwej tablicy: `Array.isArray`, metody i JSON działają). Chunk w `WORLD_CHUNKS` to „ghost” z PoEAA: id, granice i postacie od razu, `props` i `street` przy pierwszym odczycie. Różnica wobec wzorca: treść jest czystą funkcją kafli, więc pamięć podręczna nie potrzebuje klucza treści (ADR-0083) w procesie; klucz zostaje sprawą pamięci miasta w narzędziach.
+
+**Co weszło.** Leniwe są: bariery mapy (`WORLD_BARRIERS`, per chunk; 3,8 s), bryły ulicy i budynki chunków (`WORLD_CHUNKS[].street`, `.props`), `WORLD_SCENERY`, zaparkowane auta (`PARKED_CARS`), pasy i chunki tłumu (`CROWD_LANES`, `CROWD_CHUNKS`), indeksy `barrier-room.ts` i fasety hologramu Fary (ruiny czytają tylko chunki z barierą przy placu). Gorące pętle treści czytają zwykłą tablicę (`parkedCars()`, `crowdLanes()`), nie proxy.
+
+**Dowód równości.** Skróty SHA-256 JSON-u `WORLD_BARRIERS`, `WORLD_STREET_PROPS`, `WORLD_CHUNKS` (także pole po polu), `WORLD_SCENERY`, `PARKED_CARS`, `CROWD_LANES`, `CROWD_CHUNKS`, `ROOM_DETAIL_SCENERY`, `SHAPED_TERRAIN` i fasety Fary: przed i po identyczne (podmiana plików, ten sam przebieg). Test `lazy-content.test.ts`: semantyka pomocników, bariery chunków liczone ponownie w odwrotnej kolejności równe rekordowi, treść czytana w innej kolejności we własnym grafie modułów (`vi.resetModules`) równa treści grafu pliku.
+
+**Pomiar** (node, test sesji bez renderera, po dwa przebiegi na zmianę przed i po, load 1,1–1,3):
+- import `@seki/sim`: 5,9–6,1 s → 2,1–2,4 s; pamięć importu 106,6 → 73,3 MB;
+- `setup` sesji (tworzy symulację, katalog strumieniowania czyta bryły wszystkich chunków): 0,33–0,37 s → 4,2–4,5 s;
+- import, moduły sesji i `setup` razem: 7,5–7,9 s → 7,7–8,1 s; pamięć po nowej grze 231,5 MB bez zmian.
+- testy `packages/app` (143 pliki w osobnych grafach modułów, 2 procesy, load 2,5–6): przed 768 i 672 s, po 679 i 734 s, czyli bez różnicy ponad szum;
+- przeglądarka (SwiftShader, `?models=off`, buildy E1a i E1b na zmianę, po dwa przebiegi, load 1,6–3,8): rozruch E1a 30,8 i 29,1 s, E1b 31,4 i 29,7 s; od kliknięcia do gry E1a 59,9 i 57,3 s, E1b 56,5 i 59,5 s; etap `city` 9,4–10,0 s w obu. Bez zmiany, zgodnie z tym, że gra dalej liczy całe miasto przed pierwszą klatką.
+
+Praca przeszła z importu do pierwszego użycia. Gra (i każdy test, który tworzy symulację Lublina) dalej liczy całe miasto, bo katalog strumieniowania (`StreamCatalog`) rezerwuje id brył ulicy wszystkich chunków przy starcie i renderer rysuje `WORLD_SCENERY` całe; to zmieni E1c. Zyskują testy i narzędzia, które importują sim bez symulacji Lublina.
+
+**Reszta E1b (plan).**
+- Teren (`SHAPED_TERRAIN`, 1,0 s): szwy i strome drogi łączą chunki, więc leniwy tylko w całości; dziś wymuszają go przy imporcie moduły scen, które stawiają elementy przez `groundY` na najwyższym poziomie (pierwszy w profilu: `car-wash-detail.ts`). Najpierw te moduły (sceny, `*-detail.ts`) na `lazyArray`, potem teren.
+- `WORLD_STREET_PROPS` (0,35 s z `clearOfGame`): czytają go przy imporcie `furniture-index`, `activity-spots`, `traffic`, `crowd-seats`, `district-targ`, `katedralny-detail`, `plac-zamkowy-*`; te same moduły scen.
+- Katalog strumieniowania per chunk (id brył ulicy są już stałe: `STREET_ID_BASE + order * STREET_IDS_PER_CHUNK + i`) i `WORLD_SCENERY` per chunk to E1c.
+
 ## Konsekwencje
 - Zmiana dotyka sim (ładowanie, id), core (port), persistence (migracja), tools (generator, skan) i app (serwowanie kafli). Każdy etap to osobny PR; E1 i E2 to ryzykowne zmiany symulacji i zapisu (CLAUDE.md: zawsze osobno).
 - Dopóki E1 nie wejdzie, nowe dzielnice nie trafiają do main (każda dokłada ok. 3 MB paczki na km², pomiar E0).
