@@ -1,6 +1,19 @@
 import type { EntityId } from "@seki/core";
 import { type Presence, isPresent } from "../content/builders";
-import type { Template } from "./stream-catalog";
+import type { Entity } from "./components";
+
+/** A recipe for one entity with an id reserved up front, so reloading gives it the same id. */
+export interface Template {
+  readonly id: EntityId;
+  readonly chunk: string;
+  /** Keyed entities carry state across unloads and saves; static props do not. */
+  readonly key: string | null;
+  readonly make: () => Entity;
+  /** Flags that decide whether the actor is in the world at all (ADR-0023). */
+  readonly when?: Presence;
+  /** A parked car's place in `PARKED_CARS` (ADR-0050): gone for good once she broke into it (ADR-0097). */
+  readonly parked?: number;
+}
 
 /**
  * A keyed entity of the content (a character in one of its places, ADR-0038, or a device) known by its key,

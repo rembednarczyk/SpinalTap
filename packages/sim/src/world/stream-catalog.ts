@@ -3,15 +3,14 @@ import type { ChunkDef } from "../content/world-map";
 import type { DeviceDef } from "../content/devices";
 import { MAX_PASSERSBY_PER_CHUNK, PASSERSBY, PASSERSBY_IN_RANGE } from "../content/activity-spots";
 import type { MetroStationDef } from "../content/metro";
-import type { ActorDef, Presence } from "../content/builders";
-import type { Entity } from "./components";
+import type { ActorDef } from "../content/builders";
 import { type IdAllocator, actorEntity, deviceEntity, propEntity } from "./factory";
 import { TileEntityIds, contentSlotOf } from "./tile-entity-ids";
-import { type ConditionalPlace, KeyIndex, KeyedPlace } from "./stream-keys";
+import { type ConditionalPlace, KeyIndex, KeyedPlace, type Template } from "./stream-keys";
 import { metroPieces } from "./metro-pieces";
 
 export { ROOM_ID_BASE, ROOM_IDS_PER_CHUNK, STREET_ID_BASE, STREET_IDS_PER_CHUNK } from "./tile-entity-ids";
-export type { ConditionalPlace } from "./stream-keys";
+export type { ConditionalPlace, Template } from "./stream-keys";
 
 /**
  * Ids of the background passers-by of the chunks off the map's tiles in `PASSERSBY_IN_RANGE` (ADR-0111):
@@ -24,19 +23,6 @@ export const PASSERBY_ID_BASE = 3_980_000;
 
 /** A keyed character of the content. */
 const actorTemplate = (id: EntityId, chunk: string, def: ActorDef): Template => ({ id, chunk, key: def.spawn.key, make: () => actorEntity(id, def, chunk), ...(def.when ? { when: def.when } : {}) });
-
-/** A recipe for one entity with an id reserved up front, so reloading gives it the same id. */
-export interface Template {
-  readonly id: EntityId;
-  readonly chunk: string;
-  /** Keyed entities carry state across unloads and saves; static props do not. */
-  readonly key: string | null;
-  readonly make: () => Entity;
-  /** Flags that decide whether the actor is in the world at all (ADR-0023). */
-  readonly when?: Presence;
-  /** A parked car's place in `PARKED_CARS` (ADR-0050): gone for good once she broke into it (ADR-0097). */
-  readonly parked?: number;
-}
 
 /**
  * What the streamed world is made of: each chunk's templates and the current contract's targets. A map
