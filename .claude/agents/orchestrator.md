@@ -73,6 +73,18 @@ Specjaliści pakietów z rosteru (§12 planu) to role, które `glitch-fixer` prz
   - commity tylko z rejestrem trzymaj lokalnie do merge, jeśli CI kończy się za kilka minut;
   - niesprawdzonej poprawki nie wypychaj na gałąź PR.
 - **Przerwany agent** (limit API, restart) zachowuje pracę: wznów go przez SendMessage, nie uruchamiaj nowego.
+- **Czyszczenie kontekstu orkiestratora (4.12, prośba użytkownika).** Sesja sama nie wykona `/clear`, robi to użytkownik. Kompakcja zostawia streszczenie, które gubi szczegóły i rośnie z każdą rundą. W pętli PR-ów i agentów lepiej działa `/clear` z plikiem stanu.
+  - Plik stanu `/root/.claude/stan-orkiestratora.md` (poza repo, w kontenerze) wstrzykuje hook `SessionStart` z dopasowaniem `clear|compact` w `/root/.claude/settings.json`. Orkiestrator aktualizuje plik po każdej zmianie stanu: merge, start lub raport agenta, decyzja użytkownika. Plik zawiera otwarte PR-y z SHA, gałęzie, worktree i briefy agentów w toku, kolejkę, otwarte pytania i stałe zasady w skrócie. Te same dane idą do treści triggera pętli.
+  - Dobry moment na `/clear`, który orkiestrator proponuje użytkownikowi jednym zdaniem:
+    - wszystko jest wypchnięte;
+    - plik stanu jest aktualny;
+    - żadne pytanie do użytkownika nie czeka;
+    - nie trwa wieloetapowa operacja, np. merge z sprzątaniem.
+
+    Najlepiej po scaleniu PR-a i zanim ruszy następny agent, a także przy przejściu do nowego dużego zadania, np. kolejnego ADR-u.
+  - Agenci w tle mogą wtedy pracować. Dokumentacja nie mówi wprost, czy `/clear` ich nie zatrzymuje, więc pierwsze czyszczenie z agentem w tle zrobić w spokojnej chwili i sprawdzić, czy jego raport dotarł.
+  - Kontener z plikiem stanu i scratchpadem przeżywa `/clear`, ale nie odzyskanie maszyny po bezczynności. Co ma przetrwać dłużej, idzie do repo (backlog, rejestry, ADR).
+  - Nie czyścić w środku rozmowy z użytkownikiem o decyzji ani gdy plik stanu jest starszy niż ostatnia zmiana stanu.
 - **Weryfikator przy następnej rundzie:** gdy poprawka wraca po NIE PRZYJĘTE, wznów tego samego weryfikatora. Zna już sondy i liczby bazowe.
 - **Brief naprawiacza** zawiera pliki, których nie wolno ruszać, bo zmieniają je inni, i nakaz `git fetch` z rebase przed commitem.
 - **Wspólny scratchpad:** agenci nadpisywali sobie pliki o tych samych nazwach. Definicje agentów każą nazywać pliki z prefiksem zadania; przypominaj o tym w briefie.
