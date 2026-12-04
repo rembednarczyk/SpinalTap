@@ -1,0 +1,1 @@
+Zapis zrobiony w wagonie metra wczytuje się w wagonie: wraca ekran jazdy z napisami i postępem, wagon z pasażerami i przytłumiona ulica, a miasto wokół peronu celu doczytuje się już w czasie jazdy (ADR-0115, ADR-0034, G-1048).

@@ -1,4 +1,5 @@
-import { type AudioPort, type DomainEvents, type EventBus, METRO_PASS_FLAG, type MetroStationId, hasFlag, isMetroStationId } from "@seki/core";
+import { type AudioPort, type DomainEvents, type EventBus, METRO_PASS_FLAG, type MetroRide, type MetroStationId, type RenderPort, hasFlag, isMetroStationId, metroRideSeconds } from "@seki/core";
+import { SIM_HZ } from "@seki/sim";
 import { type MetroIntents, type MetroRideVm, type PhoneLineVm, type UiStore, patchUi, translate } from "@seki/ui";
 import { METRO_STATION_NAMES, metroFare, metroLine, metroMapVm, metroRefusalText } from "../metro";
 import type { KnotPool } from "../phone";
@@ -12,6 +13,8 @@ export interface MetroControllerDeps {
   readonly sim: SimRef;
   readonly ui: UiStore;
   readonly audio: AudioPort;
+  /** The car on screen from the departure, or a load in the car, to the arrival (ADR-0036). */
+  readonly render?: Pick<RenderPort, "setMetroRide">;
   readonly focus: Focus;
   /** The kiosk may open now: playing, and no other panel on screen. */
   readonly canOpen: () => boolean;
@@ -43,7 +46,8 @@ interface Ride {
  * The metro (ADR-0035, ADR-0071): the line map at the ticket kiosk, where a destination is chosen
  * first (the route and its preview show) and the ticket bought second, which sends `travel-metro`; and the
  * ride screen between `MetroDeparted` and `MetroArrived` with the ride's ink lines as subtitles.
- * The simulation charges the fare and streams the destination; the engine draws the car.
+ * The simulation charges the fare and streams the destination; the engine draws the car, which this
+ * controller hands it on the departure and on a load in the car, and takes back on the arrival.
  */
 export class MetroController implements MetroIntents {
   private kiosk: Kiosk | null = null;
@@ -118,14 +122,21 @@ export class MetroController implements MetroIntents {
     patchUi(this.deps.ui, { metroMap: null });
   }
 
-  /** A new game or a load: no ride carries over. */
+  /**
+   * A new game or a load: the old game's ride ends, and a game saved in the car rides on (ADR-0034).
+   * The renderer's `clear` has dropped its car, so it gets the ride back with the seconds left: the
+   * cells and the signs stream round the destination platform, not round the camera (ADR-0115).
+   */
   reset(): void {
     this.closeSilently();
-    // A save made in the car loads on the platform: the street comes back (G-1048).
-    if (this.ride) this.deps.audio.setMetroRide?.(false);
+    const was = this.ride !== null;
     this.ride = null;
     this.lastRide = null;
     patchUi(this.deps.ui, { metroRide: null });
+    const ride = this.deps.sim().domain.metro.ride;
+    if (ride) this.resume(ride);
+    // Out of the car the street comes back (G-1048).
+    else if (was) this.deps.audio.setMetroRide?.(false);
   }
 
   /** She holds Hideo's standing pass (ADR-0108, Wierni hologramu): every fare is nothing. */
@@ -146,7 +157,20 @@ export class MetroController implements MetroIntents {
 
   private depart(e: DomainEvents["MetroDeparted"]): void {
     if (this.kiosk) this.closeSilently();
-    this.ride = { from: e.from, to: e.to, seconds: Math.max(0.1, e.seconds), elapsed: 0, lines: this.deps.rideLines.next() ?? [] };
+    this.board(e.from, e.to, e.seconds, 0);
+  }
+
+  /** The ride of a loaded game: `arriveTick` counts from the loaded simulation's tick. */
+  private resume(ride: MetroRide): void {
+    const left = Math.max(0, ride.arriveTick - this.deps.sim().tick) / SIM_HZ;
+    const seconds = Math.max(left, metroRideSeconds(ride.from, ride.to));
+    this.board(ride.from, ride.to, seconds, seconds - left);
+  }
+
+  /** Into the car with `elapsed` of its `seconds` gone. */
+  private board(from: MetroStationId, to: MetroStationId, seconds: number, elapsed: number): void {
+    this.ride = { from, to, seconds: Math.max(0.1, seconds), elapsed, lines: this.deps.rideLines.next() ?? [] };
+    this.deps.render?.setMetroRide?.({ from, to, seconds: Math.max(0.1, seconds - elapsed) });
     // Down in the tunnel the street's rain, thunder and traffic stay above (G-1048).
     this.deps.audio.setMetroRide?.(true);
     patchUi(this.deps.ui, { prompt: null });
@@ -154,6 +178,7 @@ export class MetroController implements MetroIntents {
   }
 
   private arrive(): void {
+    this.deps.render?.setMetroRide?.(null);
     if (!this.ride) return;
     this.deps.audio.setMetroRide?.(false);
     this.ride = null;
