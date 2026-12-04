@@ -1,4 +1,4 @@
-import { type GroundSurface, VEHICLE_SIZE, type VehicleModel, type ViewDescriptor, pointInPairRingEvenOdd } from "@seki/core";
+import { type GroundSurface, SpatialHash, VEHICLE_SIZE, type VehicleModel, type ViewDescriptor, pointInPairRingEvenOdd } from "@seki/core";
 import type { StaticProp } from "./builders";
 import { aisleBays, moduleAisles } from "./aisle-bays";
 import { BAY_STEP, type BayLayout, bayDepth, bayLayouts, bayReach, bayYaw, stripCut, stripDepth } from "./kerb-bays";
@@ -10,7 +10,7 @@ import { type KerbStrip, clearOfFurniture, clearOfKeptWays } from "./parked-room
 import { breaklineDistance } from "./lublin/breaklines";
 import { groundY, restingY, surfaceY } from "./lublin/terrain";
 import { clearOfGame } from "./street-props";
-import { KERB_ROOM, TRAFFIC_ROUTES, laneOffset, offsetLine, pointAt, projectOn, roadHalfWidth, turnedRound } from "./traffic";
+import { KERB_ROOM, TRAFFIC_ROUTES, type TrafficRoute, laneOffset, offsetLine, pointAt, projectOn, roadHalfWidth, turnedRound } from "./traffic";
 import { lazy, lazyArray } from "./lazy";
 
 /**
@@ -214,6 +214,23 @@ const offMultiLaneKerbs = (x: number, z: number, yaw: number): boolean =>
   ) || CAR_PARKS.some((p) => pointInPairRingEvenOdd(x, z, p.ring));
 
 /**
+ * The lanes cars drive (not the deliveries') by their segments' boxes in 16 m cells (`SpatialHash`),
+ * on the first car laid: a lane nearer than `reach` to a car has a segment whose box meets the
+ * square `reach` round it, so `fits` measures only those lanes, as it measured all before.
+ */
+const laneGrid = lazy(() => {
+  const grid = new SpatialHash<TrafficRoute>(16);
+  for (const r of TRAFFIC_ROUTES) {
+    if (r.use === "deliveries") continue;
+    r.points.slice(1).forEach(([bx, bz], k) => {
+      const [ax, az] = r.points[k] as Pt;
+      grid.insert(r, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
+    });
+  }
+  return grid;
+});
+
+/**
  * Is a car's footprint at (x, z), facing yaw, wholly on a carriageway or a square and free of
  * walls, furniture, the game's places, service roads, footways, bus stops, multi-lane kerbs and other streets' axes (and carriageways, by the kerb of
  * `own`)? A street's kerb line is set from its median width, so where the carriageway narrows
@@ -234,7 +251,8 @@ const fits = (x: number, z: number, yaw: number, model: VehicleModel, own?: Road
     if (inBuilding(px, pz) || nearestWall(px, pz).d < width / 2 + 0.4) return false;
   }
   // Off every lane cars drive (a junction, a bend of a crossing street).
-  for (const r of TRAFFIC_ROUTES) if (r.use !== "deliveries" && projectOn(r.points, x, z).d < LANE_CLEAR + width / 2) return false;
+  const reach = LANE_CLEAR + width / 2;
+  if (laneGrid().some(x - reach, z - reach, x + reach, z + reach, (r) => projectOn(r.points, x, z).d < reach)) return false;
   if (own && !offOtherRoads(x, z, width / 2, own)) return false;
   return clearOfGame(x, z, length / 2, length / 2) && chunkOf(x, z) !== "";
 };

@@ -1,4 +1,4 @@
-import { FIGURE_HOSTS, FIGURE_REACH, SITE_CABIN, type StreetPropItem, figureLayout, siteCabinStacked, isSitting, seatAt, segmentDistance } from "@seki/core";
+import { FIGURE_HOSTS, FIGURE_REACH, SITE_CABIN, SpatialHash, type StreetPropItem, figureLayout, siteCabinStacked, isSitting, seatAt, segmentDistance } from "@seki/core";
 import { TERRITORY_ACTORS } from "./territory-groups";
 import type { ActorDef, Rect, StaticProp } from "./builders";
 import { DISTRICT_M0_ACTORS, DISTRICT_M0_PROPS } from "./district-m0";
@@ -17,6 +17,7 @@ import { groundY } from "./lublin/terrain";
 import { LUBLIN_STREET_PROPS } from "./lublin";
 import { anchors, bollardChains, chainSegments, distanceToPiece, dropChains, furnitureRadius } from "./lublin/furniture";
 import { DRINKER_SITES, drinkerWay } from "./contract-plans";
+import { lazy } from "./lazy";
 
 /**
  * What stands on the game's streets besides the game's own content (ADR-0050): the map's
@@ -47,11 +48,12 @@ const FURNITURE_CLEARANCE = 1.2;
 /** A block whose top lies more than this under the ground is buried (W-3's culvert under the terrace): it clears nothing on the surface. */
 const BURIED = 0.3;
 
-const gameBlocks: readonly Rect[] = GAME_PROPS.flatMap((p) =>
-  p.view.kind === "block" && p.center.y + p.view.size.y / 2 >= groundY(p.center.x, p.center.z) - BURIED
-    ? [{ minX: p.center.x - p.view.size.x / 2, maxX: p.center.x + p.view.size.x / 2, minZ: p.center.z - p.view.size.z / 2, maxZ: p.center.z + p.view.size.z / 2 }]
-    : [],
-).concat(METRO_FOOTPRINTS, FRONT_FOOTPRINTS);
+const gameBlocks = (): readonly Rect[] =>
+  GAME_PROPS.flatMap((p) =>
+    p.view.kind === "block" && p.center.y + p.view.size.y / 2 >= groundY(p.center.x, p.center.z) - BURIED
+      ? [{ minX: p.center.x - p.view.size.x / 2, maxX: p.center.x + p.view.size.x / 2, minZ: p.center.z - p.view.size.z / 2, maxZ: p.center.z + p.view.size.z / 2 }]
+      : [],
+  ).concat(METRO_FOOTPRINTS, FRONT_FOOTPRINTS);
 
 type Pt = { readonly x: number; readonly z: number };
 
@@ -75,7 +77,7 @@ const CASTLE_WALK: readonly Pt[] = [
 ];
 
 /** Ways the content walks in straight lines (the night drinker's to the bar, the gates' passages): no furniture on them. */
-const KEEP_CLEAR: readonly (readonly [Pt, Pt])[] = [
+const keepClear = (): readonly (readonly [Pt, Pt])[] => [
   ...DRINKER_SITES.flatMap((site) => {
     const way = drinkerWay(site) ?? [];
     return way.slice(1).map((p, k) => [way[k] as Pt, p] as const);
@@ -101,16 +103,46 @@ const inPassage = (x: number, z: number, r: number): boolean =>
     return s >= 0 && s <= len && Math.abs(off) < p.width / 2 + r + 0.3;
   });
 
+/** Edge of a cell of `clearGrids` (m). */
+const CLEAR_CELL = 16;
+
+/**
+ * What `clearOfGame` keeps clear of, by their boxes in 16 m cells: the Spatial Partition of "Game
+ * Programming Patterns" (`SpatialHash`), built on first use (Lazy Load, ADR-0114 E1b). A thing
+ * nearer than `d` to a box lies in its box grown by `d`, so the query of the square `d` round the
+ * point visits every one the scan over all of them would find: the same answer from the few near it.
+ */
+const clearGrids = lazy(() => {
+  const rects = (list: readonly Rect[]) => {
+    const grid = new SpatialHash<Rect>(CLEAR_CELL);
+    for (const r of list) grid.insert(r, r.minX, r.minZ, r.maxX, r.maxZ);
+    return grid;
+  };
+  const actors = new SpatialHash<Pt>(CLEAR_CELL);
+  for (const a of GAME_ACTORS) actors.insertPoint(a.spawn.position, a.spawn.position.x, a.spawn.position.z);
+  const ways = new SpatialHash<readonly [Pt, Pt]>(CLEAR_CELL);
+  for (const w of keepClear()) ways.insert(w, Math.min(w[0].x, w[1].x), Math.min(w[0].z, w[1].z), Math.max(w[0].x, w[1].x), Math.max(w[0].z, w[1].z));
+  return { cleared: rects(CLEARED_BUILDINGS), blocks: rects(gameBlocks()), actors, ways };
+});
+
+/** Is a rectangle of `grid` nearer than `d` to (x, z)? */
+const nearRect = (grid: SpatialHash<Rect>, x: number, z: number, d: number): boolean => grid.some(x - d, z - d, x + d, z + d, (b) => distanceToRect(x, z, b) < d);
+
 /**
  * Does a thing of radius `r` at (x, z) stand clear of the ways the content walks straight, and
  * `pad` metres more than the furniture does of the game's set pieces, blocks and characters?
  */
-export const clearOfGame = (x: number, z: number, r: number, pad = 0): boolean =>
-  !CLEARED_BUILDINGS.some((c) => distanceToRect(x, z, c) < 2 + pad) &&
-  !gameBlocks.some((b) => distanceToRect(x, z, b) < FURNITURE_CLEARANCE + pad) &&
-  !GAME_ACTORS.some((a) => Math.hypot(a.spawn.position.x - x, a.spawn.position.z - z) < FURNITURE_CLEARANCE + pad) &&
-  !KEEP_CLEAR.some(([a, b]) => segmentDistance(x, z, a.x, a.z, b.x, b.z) < r + 0.7) &&
-  !inPassage(x, z, r);
+export const clearOfGame = (x: number, z: number, r: number, pad = 0): boolean => {
+  const { cleared, blocks, actors, ways } = clearGrids();
+  const [near, way] = [FURNITURE_CLEARANCE + pad, r + 0.7];
+  return (
+    !nearRect(cleared, x, z, 2 + pad) &&
+    !nearRect(blocks, x, z, near) &&
+    !actors.some(x - near, z - near, x + near, z + near, (a) => Math.hypot(a.x - x, a.z - z) < near) &&
+    !ways.some(x - way, z - way, x + way, z + way, ([a, b]) => segmentDistance(x, z, a.x, a.z, b.x, b.z) < way) &&
+    !inPassage(x, z, r)
+  );
+};
 
 /** How far a stall's stock stands from it (ADR-0058 stage 3, `props-food.ts`: beside its canvas), at most. */
 const STOCK_REACH = 2.6;

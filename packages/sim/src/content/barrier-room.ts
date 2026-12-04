@@ -1,4 +1,4 @@
-import { type GroundPoint, type StreetPropItem, VEHICLE_SIZE, doorLayout } from "@seki/core";
+import { type GroundPoint, SpatialHash, type StreetPropItem, VEHICLE_SIZE, doorLayout } from "@seki/core";
 import { ACTIVITY_SPOTS } from "./activity-spots";
 import { CAPSULE_DOOR } from "./capsule-room";
 import { CROWD_SPOTS, crowdLanes } from "./crowd";
@@ -7,7 +7,7 @@ import { S7_DOORS } from "./interiors";
 import { bridgeDeckAt, flightDeckAt } from "./lublin/decks";
 import { surfacesAt } from "./lublin/roads";
 import { FLIGHT_RAMPS, MAP_CHUNKS } from "./lublin/sites";
-import { parkedCars } from "./parked-cars";
+import { type ParkedCar, parkedCars } from "./parked-cars";
 import { WORLD_STREET_PROPS, clearOfGame } from "./street-props";
 import { inBuilding } from "./lublin/places";
 import { BODY_RADIUS, WALKER_SIDE } from "./walker-size";
@@ -132,13 +132,23 @@ const byDeck = (x: number, z: number): boolean => AROUND.some(([dx, dz]) => brid
 const onStepsOrZebra = (x: number, z: number, half: number): boolean =>
   AROUND.some(([dx, dz]) => surfacesAt(x + (dx / DECK_ROOM) * (half + 0.1), z + (dz / DECK_ROOM) * (half + 0.1)).some((s) => s === "steps" || s === "crossing"));
 
+/** How far off a parked car's centre `byParkedCar` looks at it (m): past its body and room. */
+const CAR_REACH = 7;
+
+/** The parked cars by their centres in 16 m cells (`SpatialHash`), on the first barrier tested: a test visits the few near it. */
+const parkedGrid = lazy(() => {
+  const grid = new SpatialHash<ParkedCar>(16);
+  for (const c of parkedCars()) grid.insertPoint(c, c.x, c.z);
+  return grid;
+});
+
 /** Is (x, z) by a parked car's body (`CAR_PARK_ROOM` round it)? */
 const byParkedCar = (x: number, z: number, half = 0): boolean =>
-  parkedCars().some((c) => {
+  parkedGrid().some(x - CAR_REACH, z - CAR_REACH, x + CAR_REACH, z + CAR_REACH, (c) => {
     const size = VEHICLE_SIZE[c.model];
     const dx = x - c.x;
     const dz = z - c.z;
-    if (Math.abs(dx) > 7 || Math.abs(dz) > 7) return false;
+    if (Math.abs(dx) > CAR_REACH || Math.abs(dz) > CAR_REACH) return false;
     const along = dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw);
     const across = dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw);
     return Math.abs(along) < size.length / 2 + CAR_PARK_ROOM + half && Math.abs(across) < size.width / 2 + CAR_PARK_ROOM + half;
