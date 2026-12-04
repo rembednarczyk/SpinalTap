@@ -383,6 +383,8 @@ if (reference) {
  */
 stage.engine.runRenderLoop(() => {
   if (reference) drawScene = session.screen === "playing";
+  // A game stepped by hand (tests, the still) builds the city whole each frame (#1355).
+  renderer.loading.stepped = loop.paused;
   loop.frame();
   if (!reference || !drawScene || !stage.scene.isReady(true)) return;
   stage.engine.stopRenderLoop();

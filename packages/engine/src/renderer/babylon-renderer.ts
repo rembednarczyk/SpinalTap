@@ -440,8 +440,8 @@ export class BabylonRenderer implements RenderPort {
     }
     const city = this.map.current;
     // The cells come in a slice of the frame nearest the player first (ADR-0115 commit 5); behind the
-    // loading screen and in the reference frame all at once.
-    const slice = this.loading.preparing || this.stage.options.reference ? Infinity : frameSlice(dt * 1000);
+    // loading screen, in a game stepped by hand and in the reference frame all at once.
+    const slice = this.loading.whole || this.stage.options.reference ? Infinity : frameSlice(dt * 1000);
     if (city?.flush(slice, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place)) this.wet?.invalidate();
     this.metro.update(dt);
     this.characters.update(dt, this.stage.options.reference);
