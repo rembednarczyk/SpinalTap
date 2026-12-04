@@ -1,6 +1,6 @@
 import type { StreetPropItem } from "@seki/core";
 import type { PrismDef } from "../world/prism";
-import { distanceToPiece, furnitureRadius, solidPrisms, solidRadius } from "./lublin/furniture";
+import { distanceToPiece, furniturePrisms, solidPrisms, solidRadius } from "./lublin/furniture";
 import { WORLD_STREET_PROPS } from "./street-props";
 
 /**
@@ -16,8 +16,8 @@ export interface FurniturePiece {
   /** Radius of the circle round the footprint. */
   readonly r: number;
   readonly item: StreetPropItem;
-  /** Its solids' footprints (the body index's take the body-only ones in). */
-  readonly prisms?: readonly PrismDef[];
+  /** Its solids' footprints, made once (ADR-0114 E1c): the map's index the furniture's (`furniturePrisms`), the body index's the body-only ones too. */
+  readonly prisms: readonly PrismDef[];
 }
 
 const CELL = 16;
@@ -28,12 +28,19 @@ const add = (cells: Cells, piece: FurniturePiece): void => {
   if (list) list.push(piece);
   else cells.set(key, [piece]);
 };
+/** The farthest corner of the prisms from the piece's foot (`furnitureRadius` of its prisms), 0 without one. */
+const radiusOf = (prisms: readonly PrismDef[]): number => {
+  let r = 0;
+  for (const p of prisms) for (const q of p.points) r = Math.max(r, Math.hypot(q.x, q.z));
+  return r;
+};
 const cells: Cells = new Map();
 const bodyCells: Cells = new Map();
 for (const items of Object.values(WORLD_STREET_PROPS)) {
   for (const item of items) {
-    const r = furnitureRadius(item);
-    if (r > 0) add(cells, { x: item.x, z: item.z, r, item });
+    const prisms = furniturePrisms(item);
+    const r = radiusOf(prisms);
+    if (r > 0) add(cells, { x: item.x, z: item.z, r, item, prisms });
     const br = solidRadius(item);
     if (br > 0) add(bodyCells, { x: item.x, z: item.z, r: br, item, prisms: solidPrisms(item) });
   }
