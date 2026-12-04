@@ -266,12 +266,13 @@ const overRoof = (meshes: readonly AbstractMesh[]): number => {
 
 /**
  * How far the figures' skinned vertices go over the roof where each is (m, worst), every `step` s of the
- * act's clip.
+ * act's clip from `from` s (seated anew there) to `to` s.
  */
-const worstOverRoof = async (act: "drive" | "pulled", who: readonly [number, CharacterDescriptor][], step: number): Promise<number> => {
+const worstOverRoof = async (act: "drive" | "pulled", who: readonly [number, CharacterDescriptor][], step: number, from = 0, to = CLIP_LENGTH[act]): Promise<number> => {
   const { scene, views, seated } = await seatToMove(act, who);
   let worst = -Infinity;
-  for (let t = 0; t <= CLIP_LENGTH[act] + 1e-6; t += step) {
+  for (let k = Math.round(from / step); k * step <= to + 1e-6; k++) {
+    const t = k * step;
     for (const [id] of who) views.move(id, { ...seated, car: { ...seated.car!, t } });
     views.update(1 / 30);
     for (const [id] of who) worst = Math.max(worst, overRoof(scene.meshes.filter((m) => m.name.startsWith(`e${id}-`) && m.getTotalVertices() > 0 && m.isEnabled())));
@@ -349,8 +350,15 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
     expect(await worstOverRoof("drive", drivers(), 0.1)).toBeLessThan(0);
   });
 
-  it("pulled: a street car's driver, whichever file of the drivers' pool, wholly under the roof and the door's top (ADR-0097, 3.12, G-1093)", { timeout: 120000 }, async () => {
-    expect(await worstOverRoof("pulled", drivers(), 0.05)).toBeLessThan(0);
+  // Pulled out, in two halves of the clip, each seated anew at its start: the pose at a time of the clip
+  // is the same whichever frames came before it (seated anew at 1.8 s, the same to the bit; at 0.9 s,
+  // within 0.1 mm, the hair's springs), and the whole clip in one test was over half its time on CI
+  // (13 s at main's pace, 4.12).
+  it.each([
+    ["first", 0, CLIP_LENGTH.pulled / 2 - 0.025],
+    ["second", CLIP_LENGTH.pulled / 2, CLIP_LENGTH.pulled],
+  ] as const)("pulled: a street car's driver, whichever file of the drivers' pool, wholly under the roof and the door's top, the clip's %s half (ADR-0097, 3.12, G-1093)", { timeout: 120000 }, async (_, from, to) => {
+    expect(await worstOverRoof("pulled", drivers(), 0.05, from, to)).toBeLessThan(0);
   });
 
   it("drive: the heroine wholly between the car's floor and its roof, her legs out to the pedals (3.12)", { timeout: 60000 }, async () => {

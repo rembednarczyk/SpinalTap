@@ -51,7 +51,8 @@
     "apk:fetch": "bash tools/apk-fetch.sh",
     "hashes:check": "node tools/hashes/src/check.ts",
     "grid:verify": "node tools/grid-verify/src/verify.ts",
-    "map:refresh": "node tools/map-refresh/src/refresh.ts"
+    "map:refresh": "node tools/map-refresh/src/refresh.ts",
+    "bundle:size": "node tools/bundle-size/src/size.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
