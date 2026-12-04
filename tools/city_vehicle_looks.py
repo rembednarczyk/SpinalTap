@@ -97,7 +97,8 @@ def _tyres(T):
 def _source(folder, src, opts):
     """The source's kept triangles (materials of `roles`, the aerial and the dropped ones out), their normals, UVs and
     material names, its tyres' wheels (axle, radius, width), the json and blob (its images), and with `rim: 'source'`
-    the triangles of a rear wheel (tyre, rim and hub) for its face (`_rim_face`)."""
+    the triangles of a rear wheel (tyre, rim and hub) for its face (`_rim_face`); and which are the lamp material's
+    behind the small lenses (`lens`: the fog lamps' reflectors, `_small_lamps`)."""
     P, N, mat, uv, j, blob = scene_triangles(os.path.join(folder, src[0], src[1]))
     uv = np.nan_to_num(uv)
     names = np.array([j['materials'][m].get('name', '') if m >= 0 else '' for m in mat])
@@ -114,12 +115,19 @@ def _source(folder, src, opts):
             v = P[idx[g]].reshape(-1, 3)
             if v[:, 1].min() > low and np.ptp(v[:, 0]) > wide:
                 keep[idx[g]] = False
+    behind = np.zeros(len(P), bool)
     if 'lens' in opts:
         lens, count = opts['lens']
         idx = np.flatnonzero(names == lens)
         pieces = sorted(_pieces(P[idx]), key=lambda g: -np.linalg.norm(np.ptp(P[idx[g]].reshape(-1, 3), 0)))
+        lamp, c = next(m for m, r in opts['roles'].items() if r == 'lamp'), P.mean(1)
         for g in pieces[count:]:
             names[idx[g]] = next(m for m, r in opts['roles'].items() if r == 'glass-dark')
+            # The lamp's own triangles in its box, a fifth of its diagonal round it (its reflector, a few cm deep).
+            v = P[idx[g]].reshape(-1, 3)
+            lo, hi = v.min(0), v.max(0)
+            m = 0.2 * np.linalg.norm(hi - lo)
+            behind |= (names == lamp) & np.all((c > lo - m) & (c < hi + m), 1)
     hubs = _hubs(P, names, keep, found) if opts.get('hub') else np.zeros(len(P), int) - 1
     keep &= hubs < 0
     # The aerial: a piece reaching above the body (its foot on the wing included).
@@ -135,7 +143,7 @@ def _source(folder, src, opts):
         sel = (hubs == 3) | (np.isin(names, list(opts['wheel'])) & near)
         colour = {m.get('name', ''): to_srgb(np.asarray(m.get('pbrMetallicRoughness', {}).get('baseColorFactor', [1, 1, 1, 1])[:3])) for m in j['materials']}
         rim = (P[sel], N[sel], np.array([colour[m] for m in names[sel]]), f)
-    return P[keep], N[keep], uv[keep], names[keep], found, j, blob, rim
+    return P[keep], N[keep], uv[keep], names[keep], found, j, blob, rim, behind[keep]
 
 
 def _on_axles(P, found):
@@ -214,6 +222,19 @@ def _fit_xform(P, body, height=None):
     height = min(hgt, height or span[1] * length / span[2])
     centre = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
     return centre, np.array([w, height, length]) / span
+
+
+def _small_lamps(P, N, uv, names, UV, behind, opts):
+    """The close-up's material names and skin UVs: the lamp material's triangles `behind` the small lenses (the
+    930's fog lamps' chrome reflectors) on the windows' dark glass with their lenses, whatever the close-up's
+    `speck` keeps. At its 1e-3 they came through on the self-lit headlight cell: two white blotches under the
+    bumper by night, grey by day (the verifier's review of #1361; the palette's versions leave them out, their
+    bytes as they were)."""
+    if not behind.any():
+        return names, UV
+    names = names.copy()
+    names[behind] = next(m for m, r in opts['roles'].items() if r == 'glass-dark')
+    return names, _skin_uvs(P, N, uv, names, opts)
 
 
 def _role(name, P, N, opts):
@@ -421,7 +442,7 @@ def build_look(folder, out_dir, key, body, src, opts):
     body simplified to its `budget`, as before the close-ups of 12 thousand triangles, and the close-up out of the
     body simplified anew to its `hi` options' (`HI_MAX`, the user's decision of 4.12), its skin `SKIN_SCALE` times
     the near versions' cells."""
-    P, N, uv, names, found, j, blob, rim = _source(folder, src, opts)
+    P, N, uv, names, found, j, blob, rim, behind = _source(folder, src, opts)
     rebuilt = rebuilt_wheels(P, found)
     UV = _skin_uvs(P, N, uv, names, opts)
     # The cabin's and the lamps' boxes in the body's frame (the near versions' fit).
@@ -430,7 +451,8 @@ def build_look(folder, out_dir, key, body, src, opts):
     keep = _cabin_drop(fitted, names, opts) & ~lamp_pieces(fitted, opts.get('lamps'))
     names = _split(fitted, names, opts)
     credit = src[0] if is_ccby(src[0]) else None
-    (HP, HN, HUV, HM), (WP, WN, WUV, _), hi_opts = _baked(P, N, UV, names, keep, rebuilt, body, {**opts, **opts['hi']}, HI_SEGMENTS)
+    hi_names, hi_UV = _small_lamps(P, N, uv, names, UV, behind, opts)
+    (HP, HN, HUV, HM), (WP, WN, WUV, _), hi_opts = _baked(P, N, hi_UV, hi_names, keep, rebuilt, body, {**opts, **opts['hi']}, HI_SEGMENTS)
     hi, hi_extras = _close_up(key, HP, HN, HUV, HM, (WP, WN, WUV), hi_opts, credit)
     color, glow = _skin(j, blob, opts, rim, SKIN_SCALE)
     albedo, palette_glow = palette_images()

@@ -47,14 +47,18 @@ interface Look {
   readonly hiBytes: number;
   /** Its skin's colour texture over this (bytes): the source's textures, or cells of flat colour. */
   readonly skinBytes: number;
+  /** Its headlights' self-lit cell of the skin (`lamp` in `tools/city_vehicle_look_table.py`): x, y, w, h of 1024 texels. */
+  readonly lampCell: readonly [number, number, number, number];
+  /** No triangle of that cell under this (m): its lit lamps' foot, the bumper below (the 930's indicators from 0.38 m). */
+  readonly litFrom: number;
 }
 
 const LOOKS: readonly Look[] = [
   // The 930: 1.31 m high on 4.29 m (stretched up from 1.21 m in proportion), wheelbase 2.27 m; its phone's 1.277 m.
-  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", height: [1.1, Number.POSITIVE_INFINITY], liteHeight: 1.1, wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000 },
+  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", height: [1.1, Number.POSITIVE_INFINITY], liteHeight: 1.1, wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000, lampCell: [0, 512, 256, 256], litFrom: 0.34 },
   // The 240K GT (Skyline C110 hardtop): 1.375 m high on 4.46 m, wheelbase 2.61 m (2.63 m on the 4.5 m body); its
   // phone's 1.362 m, its roof's crown kept (`lite_height`; 1.284 m before, 8 cm lower).
-  { key: "veh-datsun", name: "Datsun 240K GT", body: "sedan", bodies: ["sedan"], credit: "sketchfab-datsun-240k-gt", height: [1.33, 1.4], liteHeight: 1.33, wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000 },
+  { key: "veh-datsun", name: "Datsun 240K GT", body: "sedan", bodies: ["sedan"], credit: "sketchfab-datsun-240k-gt", height: [1.33, 1.4], liteHeight: 1.33, wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000, lampCell: [576, 256, 64, 64], litFrom: 0.4 },
 ];
 
 describe.each(LOOKS)("the $name's files (4.12)", (look) => {
@@ -134,6 +138,28 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
   // frame's lining in the windscreen's corner, with slits of street between them and the pillar.
   it("shows its A-pillar whole from the driver's eye on each body that wears it: no loose sliver, no slit of street in it", () => {
     for (const body of look.bodies) expect(pillarSlivers(template(body), seatIn(body)), body).toEqual([]);
+  });
+
+  // The verifier's review of #1361: the 930's fog lamps' chrome reflectors (some 10 triangles a side, 0.23-0.31 m up)
+  // came through the close-up's smaller speck on the headlights' self-lit cell, two white blotches under its bumper by
+  // night, grey by day. The small lamps are the windows' dark glass, their reflectors with them.
+  it("lights its lamps' glass only at its lamps: no triangle of its headlights' self-lit cell down in its bumper", () => {
+    const hi = hiFile.models.get(hiKey)!;
+    const [cx, cy, cw, ch] = look.lampCell.map((v) => v / 1024) as [number, number, number, number];
+    const low: number[] = [];
+    for (let i = 0; i < hi.indices.length; i += 3) {
+      let u = 0;
+      let v = 0;
+      let y = 0;
+      for (let k = 0; k < 3; k++) {
+        const a = hi.indices[i + k]!;
+        u += hi.uvs[2 * a]! / 3;
+        v += hi.uvs[2 * a + 1]! / 3;
+        y += hi.positions[3 * a + 1]! / 3;
+      }
+      if (u >= cx && u < cx + cw && v >= cy && v < cy + ch && y < look.litFrom) low.push(Math.round(y * 1000) / 1000);
+    }
+    expect(low, "heights (m) of self-lit triangles under the lamps").toEqual([]);
   });
 
   it("lines its own door, so that its window is clear from the seat (the engine's copy of it showed a black slab)", () => {

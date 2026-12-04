@@ -14,6 +14,8 @@ DATSUN = ('sketchfab-datsun-240k-gt', 'free_1972_datsun_240k_gt.glb')
 #   lens: (material, count): the lamps' clear glass, its largest pieces kept as the headlights' self-lit glass
 #   (the reflectors behind face every way), the smaller ones (indicators, fog lamps) the windows' dark glass: lit
 #   they shone by day, left out their chrome reflectors showed as white specks on the bumper (4.12)
+#   (the close-up's lamp material in their boxes, the reflectors, on the dark glass too whatever its `speck`:
+#   at 1e-3 they shone as two white blotches under the bumper, the review of #1361)
 #   shell: (material, lowest y, width): the source's stand-in for a cabin, a closed black box from the belt to the
 #   roof (its pieces of that material wholly above the lowest y and wider than the width), left out: it would cross
 #   the driver at her chest
