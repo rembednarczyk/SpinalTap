@@ -1,0 +1,1 @@
+Światła w mieście nie zapalają się już skokowo, gdy Seki podchodzi: lampy wygasają płynnie przy krawędzi zasięgu, odbicia latarń na mokrej ulicy też, a girlandy targów, żarówki i lampy metra świecą aureolą i plamą na ziemi już z daleka (ADR-0047, dopisek 4.12).

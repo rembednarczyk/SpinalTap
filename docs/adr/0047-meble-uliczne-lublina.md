@@ -76,3 +76,29 @@ Blok bliżej niż „szczegóły” rysuje swoje komórki w szczegółach (każd
 ## Dopisek 20.11: komiksowy realizm
 Decyzja użytkownika z 20.11 (`docs/zasady-lokacji.md` §9) zmienia zasadę modeli zieleni. Korony drzew jako kilka gładkich brył („żeby tusz rysował tylko obrys”) i krzewy jako trzy kule to bryły zastępcze. Wolno je zostawić tylko jako LOD z daleka (bloki 256 m, telefon `low`). Wersja bliska ma pień, konary, gałęzie i korony z kęp liści o nierównym obrysie, dla każdego z pięciu gatunków osobno (lipa, klon, kasztanowiec, dąb, topola). Krzew ma gałązki i liście. Instancje i bloki LOD zostają, więc wywołań rysowania nie przybywa.
 Zrobione 20.11 (`tree-plan.ts`): drzewo z pniem zwężanym ku górze, 5–6 konarami, po cztery gałęzie z każdego i koroną z kęp kart liści w obrysie elipsoid gatunku, z normalnymi przeniesionymi z obrysu korony; 6–9 tys. trójkątów. Wyjątek z decyzji użytkownika z 20.11: oryginalne drzewa z koronami z brył zostają w mieście obok nowych, bo mają dobry styl. Ok. 35% drzew wybiera je hash miejsca (`treeStyleAt`), a model to `gatunek + 5 * styl`. Na telefonie (`low`) wszystkie drzewa w pobliżu to oryginalne: drzewo z liśćmi przekraczało sufit trójkątów scen telefonu (W-3 515 tys. przy 270 tys., deptak 1,66 mln przy 1,2 mln).
+
+## Dopisek 4.12: światła bez zapalania przy graczu
+Prośba użytkownika z 4.12: oświetlenie nie może sprawiać wrażenia, że zapala się dopiero, gdy gracz się zbliża.
+
+Przyczyny:
+- shader toon ma 8 miejsc na światła punktowe (`MAX_POINT_LIGHTS`); dostawały je światła w promieniu 50 m od kamery w kolejności rejestracji, każde od razu z pełną jasnością, więc światło wskakiwało na miejsce i okolica rozjaśniała się skokowo, a w targu świeciły pierwsze zarejestrowane stragany, nie te przy graczu;
+- lampy scen (ADR-0102 punkt 5) włączały się grupą, gdy oko weszło w `near` grupy (40–90 m od środka), i tylko 5 najbliższych naraz;
+- odbicia latarń na mokrej ulicy (ADR-0084) pojawiały się w pełni na 45 m i przy zmianie ósemki najbliższych;
+- girlandy, żarówki i lampy metra nie miały atrapy światła z daleka, więc targ z daleka był ciemny.
+
+Wzorce:
+- wygaszanie świateł z odległością zamiast odcięcia: „Max Draw Distance” z „Max Distance Fade Range” świateł w Unreal Engine, „Fade Distance” świateł w Unity HDRP;
+- przy stałej liczbie miejsc: k najbliższych z ciągłą wagą, która schodzi do zera przy krawędzi wyboru (odległość pierwszego światła bez miejsca), więc zamiana ósmego i dziewiątego dzieje się przy wadze bliskiej zera;
+- dalekie lampy jako tania, zawsze obecna atrapa (aureola i plama), jak latarnie w tym ADR-ze.
+
+Decyzja:
+- `ToonPointLights`: miejsca dla świateł z priorytetem, potem najbliższych kamery (równe w kolejności rejestracji). Waga `slotWeight` to smoothstep do 0 przy krawędzi `min(odległość 9. światła, LIGHT_FAR = 90 m)` w pasie `min(15 m, krawędź/2)`, mnożona przez intensywność w uniformach. Światło z priorytetem (reflektor drona) i wszystkie bez fokusu są pełne; we wnętrzu z zakresem (`setScope`) liczą się tylko jego lampy, a przy najwyżej 8 lampach krawędź to 90 m, więc świecą pełną mocą. Różnica wobec Unreal i Unity: tam wygaszanie zależy tylko od odległości, u nas także od miejsca w kolejce, bo liczba miejsc jest stała.
+- `SceneLamps`: 12 najbliższych lamp wszystkich scen w promieniu `LIGHT_FAR + 5 m`, bez progu `near` grupy (pole zostaje w treści). Lampa wchodzi dalej niż wygaszanie, więc z wagą 0, a 12 > 8 trzyma krawędź wyboru wśród zarejestrowanych. Lampy dachu pawilonu Alchemii włączają się z tej samej odległości zamiast 30 m.
+- Odbicia: ta sama waga przy krawędzi wyboru i zasięgu 45 m; latarnia za okiem jest „dalej” w sposób ciągły (8 m na metr po 2 m zapasu), zamiast skoku o 1000 m.
+- Lampy scen z widoczną żarówką dostają sprite i plamę w tej samej siatce aureoli (`scene-lamp-halos.ts`, tabela `GLOWS`); reflektory katedry i ekran teleskopu celowo bez (`NO_GLOW`). Test wymaga decyzji dla każdej nowej lampy sceny.
+
+Konsekwencje:
+- Testy ciągłości bez przeglądarki (krok 0,1 m): największa zmiana udziału światła w targu 1,0 → 0,066 (`toon-light-slots`), wejście do targu Ruskiej z 150 m 0,9 → 0,084 (`scene-lamps`), smugi odbić 1,0 → 0,096 (`lamp-streaks`).
+- Bez nowych wywołań rysowania: aureole lamp scen są w tej samej siatce (+8 wierzchołków na lampę, ok. 240 lamp). Uniformy świateł liczone raz na zmianę dla wszystkich materiałów, wypychane przy zmianie wagi o więcej niż 0,01.
+- Nadal skokowo: lampy encji `lamp` z chunków (`district-m0`, `district-kanal`) wchodzą z chunkiem, a lampy W-3 i wnętrz wybierają swoje najbliższe po pokojach. Światło dalej niż 90 m nie świeci (dawniej świeciło, gdy były wolne miejsca).
+- Dalszy krok: klastrowane cieniowanie (Olsson, Billeter, Assarsson, „Clustered Deferred and Forward Shading”, HPG 2012; Persson, „Practical Clustered Shading”, SIGGRAPH 2013) bez limitu 8 świateł na materiał. Za duże na tę zmianę: wymaga tekstury świateł i podziału widoku na klastry w shaderze toon.
