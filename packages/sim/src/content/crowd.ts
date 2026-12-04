@@ -90,12 +90,12 @@ const loopAround = (line: readonly Pt[], half: number): Pt[] => {
 };
 
 /** The game's own solid blocks on the streets (the wreck, the van, crates, the metro pavilions): routes keep off them too. */
-const BLOCKS: readonly { minX: number; maxX: number; minZ: number; maxZ: number }[] = [...DISTRICT_M0_PROPS, ...KANAL_PROPS]
+export const CROWD_BLOCKS: readonly { minX: number; maxX: number; minZ: number; maxZ: number }[] = [...DISTRICT_M0_PROPS, ...KANAL_PROPS]
   .flatMap((p) => (p.solid && p.view.kind === "block" ? [{ minX: p.center.x - p.view.size.x / 2, maxX: p.center.x + p.view.size.x / 2, minZ: p.center.z - p.view.size.z / 2, maxZ: p.center.z + p.view.size.z / 2 }] : []))
   .concat(METRO_FOOTPRINTS);
 
 /** Clearance a route keeps from the game's blocks (the walkers' own offset and a body included). */
-const BLOCK_CLEARANCE = 0.9;
+export const BLOCK_CLEARANCE = 0.9;
 
 /** How far a lane bends round a piece of furniture: the walkers' own side, a body and a margin (m). */
 const WEAVE_CLEARANCE = 1.0;
@@ -140,8 +140,18 @@ const weave = (loop: readonly Pt[]): Pt[] => {
   return pts;
 };
 
-const nearBlock = (x: number, z: number): boolean =>
-  bodyClearance(x, z) < BLOCK_CLEARANCE || BLOCKS.some((b) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ)) < BLOCK_CLEARANCE);
+/** `CROWD_BLOCKS` by their boxes in 16 m cells (`SpatialHash`), on first use: a test visits the few within `BLOCK_CLEARANCE`. */
+const blockGrid = lazy(() => {
+  const grid = new SpatialHash<(typeof CROWD_BLOCKS)[number]>(16);
+  for (const b of CROWD_BLOCKS) grid.insert(b, b.minX, b.minZ, b.maxX, b.maxZ);
+  return grid;
+});
+
+/** Is (x, z) within `BLOCK_CLEARANCE` of one of `CROWD_BLOCKS`? */
+export const nearCrowdBlock = (x: number, z: number): boolean =>
+  blockGrid().some(x - BLOCK_CLEARANCE, z - BLOCK_CLEARANCE, x + BLOCK_CLEARANCE, z + BLOCK_CLEARANCE, (b) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ)) < BLOCK_CLEARANCE);
+
+const nearBlock = (x: number, z: number): boolean => bodyClearance(x, z) < BLOCK_CLEARANCE || nearCrowdBlock(x, z);
 
 /** Shortest out-and-back walk worth a lane, metres. */
 const MIN_RUN = 25;

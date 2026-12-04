@@ -92,7 +92,7 @@ export const clearOfFurniture = (x: number, z: number, yaw: number, model: Vehic
   const axis = [-0.5, 0, 0.5].map((t): Pt => [x + Math.sin(yaw) * length * t, z + Math.cos(yaw) * length * t]);
   const body = footprint(x, z, yaw, model, 0);
   return furnitureNear(x, z).every((f) => {
-    if (Math.hypot(f.x - x, f.z - z) - f.r >= length / 2 + room || axis.every(([px, pz]) => distanceToPiece(f.item, px, pz) >= room)) return true;
+    if (Math.hypot(f.x - x, f.z - z) - f.r >= length / 2 + room || axis.every(([px, pz]) => distanceToPiece(f.item, px, pz, f.prisms) >= room)) return true;
     const kept = roomBeyond([f.x, f.z], strip) - f.r;
     return kept > 0 && !inside([f.x, f.z], body) && ringDistance([f.x, f.z], body) - f.r >= kept;
   });
