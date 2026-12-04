@@ -31,6 +31,12 @@ const creditsIn = (file: string): string[] => {
   return (json.nodes ?? []).flatMap((n) => (n.extras?.credit ? [n.extras.credit] : []));
 };
 
+/** The attribution licences' links as the folders' READMEs give them. */
+const BY_LINK: Readonly<Record<string, string>> = {
+  "CC-BY-4.0": "[CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)",
+  "CC-BY-SA-4.0": "[CC-BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)",
+};
+
 describe("credits (ADR-0063)", () => {
   it("credits every model, sound and image that ships, and names only files that do", () => {
     const credited = new Set(CREDITS.flatMap((c) => c.files));
@@ -39,7 +45,7 @@ describe("credits (ADR-0063)", () => {
     expect(new Set(CREDITS.map((c) => c.id)).size).toBe(CREDITS.length);
   });
 
-  it("gives every CC-BY model in public its credit and a row in its folder's README", () => {
+  it("gives every CC-BY and CC-BY-SA model in public its credit and a row in its folder's README", () => {
     const glbs = ASSETS.filter((f) => f.endsWith(".glb"));
     const found = glbs.flatMap((f) => creditsIn(f).map((id) => ({ f, id })));
     expect([...new Set(found.map((x) => x.id))].sort()).toEqual([
@@ -52,6 +58,7 @@ describe("credits (ADR-0063)", () => {
       "sketchfab-cyberpunk-drone",
       "sketchfab-cyberpunk-led-neon-sign",
       "sketchfab-cyberpunk-scifi-door-3",
+      "sketchfab-datsun-240k-gt",
       "sketchfab-dirty-car",
       "sketchfab-electric-pole",
       "sketchfab-fire-escape-doors",
@@ -74,11 +81,11 @@ describe("credits (ADR-0063)", () => {
     for (const { f, id } of found) {
       const c = CREDITS.find((x) => x.id === id);
       expect(c, `${f}: ${id} not in credits.ts`).toBeDefined();
-      expect(c!.license).toBe("CC-BY-4.0");
+      expect(Object.keys(BY_LINK)).toContain(c!.license);
       expect(c!.files).toContain(f);
     }
-    // Every CC-BY entry: the README row (title, author with link, source, licence) and the same source in sources.json.
-    for (const c of CREDITS.filter((x) => x.license === "CC-BY-4.0")) {
+    // Every CC-BY and CC-BY-SA entry: the README row (title, author with link, source, licence) and the same source in sources.json.
+    for (const c of CREDITS.filter((x) => x.license in BY_LINK)) {
       expect(c.changed, c.id).toBe(true);
       for (const f of c.files) {
         // A "|" of a title is escaped in its table cell ("City Bus - rigged \| РоАЗ-5236").
@@ -86,11 +93,11 @@ describe("credits (ADR-0063)", () => {
         expect(row, `${dirname(f)}/README.md has no row for ${c.title}`).toBeDefined();
         expect(row).toContain(`[${c.author}](${c.authorUrl})`);
         expect(row).toContain(`(${c.url})`);
-        expect(row).toContain("[CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)");
+        expect(row).toContain(BY_LINK[c.license]);
       }
       const s = SOURCES.sources.find((x) => x.id === c.id);
       expect(s, `${c.id} not in sources.json`).toBeDefined();
-      expect({ title: s!.title, author: s!.author, authorUrl: s!.authorUrl, page: s!.page, license: s!.license }).toEqual({ title: c.title, author: c.author, authorUrl: c.authorUrl, page: c.url, license: "CC-BY-4.0" });
+      expect({ title: s!.title, author: s!.author, authorUrl: s!.authorUrl, page: s!.page, license: s!.license }).toEqual({ title: c.title, author: c.author, authorUrl: c.authorUrl, page: c.url, license: c.license });
     }
   });
 

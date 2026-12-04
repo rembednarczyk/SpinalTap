@@ -26,7 +26,7 @@ const kit = parseCityKit(file("city-kit.glb"));
 const vehicleBytes = file("vehicle-props.glb");
 const vehicles = parseCityProps(vehicleBytes);
 /** The looks with files of their own (4.12, `city/vehicles/<look>.glb`), loaded with the props. */
-const looks = parseCityProps(file("vehicles/veh-porsche.glb"));
+const looks = mergeCityProps(parseCityProps(file("vehicles/veh-porsche.glb")), parseCityProps(file("vehicles/veh-datsun.glb")));
 const props = mergeCityProps(mergeCityProps(parseCityProps(file("city-props.glb")), vehicles), looks);
 /** A look's models in its file: the props file's, or the look's own. */
 const fileOf = (key: string) => (looks.models.has(key) ? looks : vehicles);
@@ -93,6 +93,7 @@ describe("vehicle-props.glb (ADR-0058 stage 4)", () => {
     expect(used.find((u) => u.k === "veh-cyber")!.id).toBe("sketchfab-cyberpunk-car");
     expect(used.find((u) => u.k === "veh-trolleybus")!.id).toBe("sketchfab-city-bus-5236");
     expect(used.find((u) => u.k === "veh-porsche")!.id).toBe("sketchfab-porsche-911-930-turbo");
+    expect(used.find((u) => u.k === "veh-datsun")!.id).toBe("sketchfab-datsun-240k-gt");
   });
 });
 
@@ -161,9 +162,10 @@ describe("vehicle looks (ADR-0058 stage 4)", () => {
     expect(neon.length).toBeGreaterThan(0);
     expect(Math.min(...neon)).toBeGreaterThan(2.62);
     expect(Math.max(...neon) - Math.min(...neon)).toBeLessThan(0.025);
-    // Every vehicle but the trolleybus wears the sports car (19.11), the sedans and hatchbacks the Porsche 930 too (4.12); the
-    // taxis are amber whatever their seed.
-    for (const model of VEHICLE_MODELS) if (model !== "trolleybus") expect(VEHICLE_VARIANTS[model].map((v) => v.key)).toEqual(model === "sedan" || model === "hatchback" ? ["veh-cyber", "veh-porsche"] : ["veh-cyber"]);
+    // Every vehicle but the trolleybus wears the sports car (19.11), the sedans and hatchbacks the Porsche 930 too, the
+    // sedans the Datsun 240K GT as well (4.12); the taxis are amber whatever their seed.
+    const cars: Partial<Record<string, string[]>> = { sedan: ["veh-cyber", "veh-porsche", "veh-datsun"], hatchback: ["veh-cyber", "veh-porsche"] };
+    for (const model of VEHICLE_MODELS) if (model !== "trolleybus") expect(VEHICLE_VARIANTS[model].map((v) => v.key)).toEqual(cars[model] ?? ["veh-cyber"]);
     expect(VEHICLE_VARIANTS.taxi[0]!.paint).toBe(4);
   });
 });

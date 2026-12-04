@@ -69,7 +69,7 @@ export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () =
   let memo: Map<string, Partial<Record<string, string>>> | null = null;
   const kit = parseCityKit(file("city-kit.glb"));
   // The looks with files of their own (4.12) come with the props, as in the game.
-  const props = mergeCityProps(parseCityProps(file("vehicle-props.glb")), parseCityProps(file("vehicles/veh-porsche.glb")));
+  const props = ["veh-porsche", "veh-datsun"].reduce((p, k) => mergeCityProps(p, parseCityProps(file(`vehicles/${k}.glb`))), parseCityProps(file("vehicle-props.glb")));
   const look = { data: props, uvs: kitUvs(props, kit) };
   const has = (k: string) => kit.models.has(k) || props.models.has(k);
   const keyOf = (model: VehicleModel, v: VehicleVariant | null) => `${model}:${v?.key ?? "procedural"}`;

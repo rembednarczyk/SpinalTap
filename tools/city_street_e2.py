@@ -62,9 +62,10 @@ E2 = [
 
 
 def is_ccby(source):
-    """Is the source CC-BY 4.0 in tools/assets/sources.json (its models carry `extras.credit`)?"""
+    """Is the source CC-BY 4.0 or CC BY-SA 4.0 in tools/assets/sources.json (its models carry `extras.credit`: both ask
+    for the credit; ADR-0063, change of 4.12)?"""
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'sources.json'), encoding='utf-8') as f:
-        return next(s['license'] for s in json.load(f)['sources'] if s['id'] == source) == 'CC-BY-4.0'
+        return next(s['license'] for s in json.load(f)['sources'] if s['id'] == source) in ('CC-BY-4.0', 'CC-BY-SA-4.0')
 
 
 def obj_triangles(path):

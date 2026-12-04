@@ -1,0 +1,123 @@
+// @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
+import { readFileSync } from "node:fs";
+import { VEHICLE_SIZE, type VehicleModel, driverSeat, vehicleSpec } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { parseCityKit } from "../src/renderer/city-kit-data";
+import { parseCityProps, triangleCount } from "../src/renderer/city-props";
+import { closeUpTemplate } from "../src/renderer/vehicle-models";
+import { openRays, seatFaults, windowHits } from "./vehicle-probes";
+
+/**
+ * The models of the looks with files of their own (ADR-0058, user's decision of 4.12 "option 3"), each held to
+ * the same measure: `city/vehicles/<look>.glb` (near, phone, far on the props' palette, fitted to its body) and
+ * `<look>-hi.glb` (some 2.5 thousand triangles on its own skin, four wheels on the ground, the driver's door, the
+ * seat's room where the simulation seats her, a closed cabin, the door lined so its window is clear). Lionsharp
+ * Studios' Porsche 911 930 Turbo on the hatchback's body, Karol Miklas's Datsun 240K GT on the sedan's.
+ */
+
+const bytesOf = (name: string): ArrayBuffer => {
+  const b = (readFileSync as (url: URL) => Uint8Array)(new URL(`../../app/public/city/${name}`, import.meta.url));
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+};
+const kit = parseCityKit(bytesOf("city-kit.glb"));
+const vehicleProps = parseCityProps(bytesOf("vehicle-props.glb"));
+
+interface Look {
+  readonly key: string;
+  readonly name: string;
+  readonly body: VehicleModel;
+  readonly credit: string;
+  /** Its height: the real car's (m), within a few centimetres. */
+  readonly height: readonly [number, number];
+  /** Its axles apart at least (m): the real car's wheelbase on the fitted body. */
+  readonly wheelbase: number;
+  /** The close-up's file under this (bytes): its skin of the source's textures, or of flat cells. */
+  readonly hiBytes: number;
+  /** Its skin's colour texture over this (bytes): the source's textures, or cells of flat colour. */
+  readonly skinBytes: number;
+}
+
+const LOOKS: readonly Look[] = [
+  // The 930: 1.31 m high on 4.29 m (stretched up from 1.21 m in proportion), wheelbase 2.27 m.
+  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", credit: "sketchfab-porsche-911-930-turbo", height: [1.1, Number.POSITIVE_INFINITY], wheelbase: 2.0, hiBytes: 800 * 1024, skinBytes: 100_000 },
+  // The 240K GT (Skyline C110 hardtop): 1.375 m high on 4.46 m, wheelbase 2.61 m (2.63 m on the 4.5 m body).
+  { key: "veh-datsun", name: "Datsun 240K GT", body: "sedan", credit: "sketchfab-datsun-240k-gt", height: [1.33, 1.4], wheelbase: 2.55, hiBytes: 256 * 1024, skinBytes: 30_000 },
+];
+
+describe.each(LOOKS)("the $name's files (4.12)", (look) => {
+  const nearBytes = bytesOf(`vehicles/${look.key}.glb`);
+  const hiBytes = bytesOf(`vehicles/${look.key}-hi.glb`);
+  const near = parseCityProps(nearBytes);
+  const hiFile = parseCityProps(hiBytes);
+  const hiKey = `${look.key}-hi`;
+  const template = () => closeUpTemplate(kit, hiFile, hiKey, look.body, 0)!;
+  const seat = driverSeat(vehicleSpec(look.body));
+
+  it("is on the props' palette with its near, phone and far versions fitted to its body, light and credited", () => {
+    expect(near.swatches).toEqual(vehicleProps.swatches);
+    const size = VEHICLE_SIZE[look.body];
+    for (const [k, cap] of [[look.key, 2500], [`${look.key}-lite`, 350], [`${look.key}-far`, 200]] as const) {
+      const m = near.models.get(k)!;
+      expect(m, k).toBeDefined();
+      expect(triangleCount(m), k).toBeLessThanOrEqual(cap);
+      expect(m.size.x, k).toBeCloseTo(size.width, 2);
+      expect(m.size.z, k).toBeCloseTo(size.length, 2);
+      // As high as the real car, under the body's; the phone's version a few centimetres lower, its roof's crown
+      // flattened to its 350 triangles (the 930's by 3 cm, the Datsun's by 8 cm).
+      expect(m.size.y, k).toBeGreaterThan(look.height[0] - (k.endsWith("-lite") ? 0.07 : 0));
+      expect(m.size.y, k).toBeLessThanOrEqual(Math.min(look.height[1], size.height));
+    }
+    expect(near.models.get(look.key)!.closeUp).toBe(hiKey);
+    // Its file comes with the props; its close-up's (its skin, 1024 texels square) only near one.
+    expect(nearBytes.byteLength).toBeLessThan(256 * 1024);
+    expect(hiBytes.byteLength).toBeLessThan(look.hiBytes);
+    for (const b of [nearBytes, hiBytes]) {
+      const json = new TextDecoder().decode(new Uint8Array(b, 20, new DataView(b, 12, 4).getUint32(0, true)));
+      expect(json).toContain(`"credit":"${look.credit}"`);
+    }
+  });
+
+  it("has a close-up of some 2.5 thousand triangles on its own skin, its four wheels on the ground and its driver's door", () => {
+    const hi = hiFile.models.get(hiKey)!;
+    // The decision of 4.12: some 2500 triangles (the sports car's is whole, 11.4 thousand).
+    expect(triangleCount(hi)).toBeGreaterThan(2000);
+    expect(triangleCount(hi)).toBeLessThanOrEqual(3000);
+    expect(hi.skin).toBe(look.key);
+    expect(hiFile.skins?.get(look.key)?.color.length).toBeGreaterThan(look.skinBytes);
+    expect(new Set(Array.from(hi.uvs, (u) => Math.round(u * 1000))).size).toBeGreaterThan(300);
+    expect(hi.wheels).toHaveLength(4);
+    const t = template();
+    expect(t.wheels).toHaveLength(4);
+    for (const w of t.wheels!) {
+      expect(w.axle.y - w.ry, "on the ground").toBeLessThan(0.02);
+      // Round, straight ahead (the sources' front wheels steered, rebuilt in their arches).
+      expect(w.rz / w.ry).toBeCloseTo(1, 1);
+    }
+    // Front and rear axles apart as the real car's, left and right alike, each pair on one axle.
+    const zs = t.wheels!.map((w) => w.axle.z).sort((a, b) => a - b);
+    expect(zs[3]! - zs[0]!).toBeGreaterThan(look.wheelbase);
+    expect(Math.abs(t.wheels![0]!.axle.x + t.wheels![1]!.axle.x)).toBeLessThan(0.02);
+    expect(Math.abs(t.wheels![0]!.axle.z - t.wheels![1]!.axle.z)).toBeLessThan(0.02);
+    expect(Math.abs(t.wheels![2]!.axle.z - t.wheels![3]!.axle.z)).toBeLessThan(0.02);
+    expect(t.door).toBeDefined();
+    expect(t.door!.count).toBeGreaterThan(50);
+  });
+
+  it("seats the driver where the simulation does: the floor under her, her seat under her hips, no part up to her chest, the roof over her head", () => {
+    expect(seatFaults(template(), seat)).toEqual([]);
+  });
+
+  it("closes its cabin: from the driver's eye, down all round and up, a face turned to her (the road never through the floor)", () => {
+    expect(openRays(template(), seat), "rays out of the cabin with no face turned to the eye").toEqual([]);
+  });
+
+  it("lines its own door, so that its window is clear from the seat (the engine's copy of it showed a black slab)", () => {
+    const hi = hiFile.models.get(hiKey)!;
+    expect(hi.doorLined).toBe(true);
+    const t = template();
+    // Out through the driver's window (her side, -x), from its rear to its front: the street, no face.
+    expect(windowHits(t, seat)).toEqual([]);
+    // As the file has it: no inside added by the engine (`solidDoor`).
+    expect(t.door!.count).toBe(hi.door![1]);
+  });
+});

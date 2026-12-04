@@ -509,7 +509,7 @@
       "files": [
         { "path": "free_1972_datsun_240k_gt.glb", "url": "https://drive.usercontent.google.com/download?id=19Y9XfThTwXf_kdbP2XSLW2e_68otrzvJ&export=download&confirm=t", "sha256": "ad70c4265e3448d4650126d57a6bc3d07078bd9949bdb8ce8f1694e8a5b978bc" }
       ],
-      "used": []
+      "used": ["veh-datsun"]
     },
     {
       "id": "sketchfab-zuk",

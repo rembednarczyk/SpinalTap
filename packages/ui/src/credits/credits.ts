@@ -44,6 +44,7 @@ const DOORS = ["city/door-props.glb"] as const;
 const VEHICLES = ["city/vehicle-props.glb"] as const;
 /** The looks with files of their own (4.12): near, phone and far, and the close-up loaded when needed. */
 const PORSCHE = ["city/vehicles/veh-porsche.glb", "city/vehicles/veh-porsche-hi.glb"] as const;
+const DATSUN = ["city/vehicles/veh-datsun.glb", "city/vehicles/veh-datsun-hi.glb"] as const;
 const DRONES = ["city/drone-props.glb"] as const;
 const CROWD = ["city/crowd-props.glb"] as const;
 const ROOMS = ["city/room-props.glb"] as const;
@@ -105,6 +106,9 @@ export const CREDITS: readonly Credit[] = [
   { id: "sketchfab-city-bus-5236", section: "street", title: "City Bus - rigged | РоАЗ-5236", author: "Yo.Ri", authorUrl: "https://sketchfab.com/grox777", url: "https://sketchfab.com/3d-models/city-bus-rigged-5236-36646fcf41da498ca24a02f4b6fb1d95", license: "CC-BY-4.0", files: VEHICLES, changed: true },
   // CC-BY 4.0 (the user's Drive pack of 4.12, "option 3"): the Porsche 911 930 Turbo on the sedans and hatchbacks, a file of its own with its close-up.
   { id: "sketchfab-porsche-911-930-turbo", section: "street", title: "FREE 1975 Porsche 911 (930) Turbo", author: "Lionsharp Studios", authorUrl: "https://sketchfab.com/lionsharp", url: "https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e", license: "CC-BY-4.0", files: PORSCHE, changed: true },
+  // CC BY-SA 4.0 (the user's Drive pack of 4.12, ADR-0063 "change of 4.12"): the Datsun 240K GT on the sedans, files of its own
+  // (the changed model under the same licence, its notice beside each file: `<file>.license`).
+  { id: "sketchfab-datsun-240k-gt", section: "street", title: "(FREE) 1972 Datsun 240k GT", author: "Karol Miklas", authorUrl: "https://sketchfab.com/karolmiklas", url: "https://sketchfab.com/3d-models/free-1972-datsun-240k-gt-b2303a552b444e5b8637fdf5169b41cb", license: "CC-BY-SA-4.0", files: DATSUN, changed: true },
   // CC0 (ADR-0058 stage 4): SUV, pickup and garbage truck, also in vehicle-props.glb (with the far and phone versions of the city kit cars, Car Kit 3.1).
   { id: "kenney-car-kit-2", section: "street", title: "Car Kit 2.0", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://opengameart.org/content/car-kit", license: "CC0-1.0", files: VEHICLES, changed: true },
   // CC-BY 4.0 (ADR-0058 stage 7, E4 of the second pack): the drones over the street canyons, drone-props.glb.

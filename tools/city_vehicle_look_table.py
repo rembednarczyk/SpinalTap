@@ -1,0 +1,177 @@
+"""The looks with files of their own (`city_vehicle_looks`, ADR-0058, the user's decision of 4.12 "option 3"): their
+sources and the options of their bake, one entry per look. Data, as `city_vehicles.VEHICLES` is: the measures of each
+car on its fitted body (metres, front +z, ground y = 0, the driver's side +x, the game's left), taken from the source
+seen side on and in sections, and the real car's (its height, its cabin's plan).
+"""
+
+PORSCHE = ('sketchfab-porsche-911-930-turbo', 'free_1975_porsche_911_930_turbo.glb')
+DATSUN = ('sketchfab-datsun-240k-gt', 'free_1972_datsun_240k_gt.glb')
+
+# key, body, source, options
+#   roles: material -> role of the palette versions ('lamp': headlight ahead, taillight behind, its housing trim)
+#   drop: materials left out; above: pieces reaching above this height (source units) left out (an aerial)
+#   wheel: the tyre's and the rim's materials (rebuilt); coat: the clear coat whose map shades the body's cell
+#   lens: (material, count): the lamps' clear glass, its largest pieces kept as the headlights' self-lit glass
+#   (the reflectors behind face every way), the smaller ones (indicators, fog lamps) the windows' dark glass: lit
+#   they shone by day, left out their chrome reflectors showed as white specks on the bumper (4.12)
+#   shell: (material, lowest y, width): the source's stand-in for a cabin, a closed black box from the belt to the
+#   roof (its pieces of that material wholly above the lowest y and wider than the width), left out: it would cross
+#   the driver at her chest
+#   height: the body's height (m), the real car's; else in proportion to the length
+#   seat: the driver's hips (`driverSeat` of the body in core, x mirrored: the file's +x is the game's left);
+#   cabin: the built cabin's sizes on the fitted body (`city_vehicle_cabin`); cabin_drop: (material, lo, hi) or a
+#   list of them: the source's own cabin pieces wholly in that box (fitted frame) left out, the built one in their place
+#   cells: material or drawn part -> (x, y, w, h) texels of the skin, code, gain; budget: material -> triangles
+#   door: the driver's door seen from its side in the fitted frame, convex parts of (z, y) counter-clockwise;
+#   door_cut: materials sliced along it besides the body and the glass (its window frame); side: x past which the
+#   driver's side's skin lies (the file's +x, the game's left)
+# Options of a source with no textures (the Datsun's, flat colours only), and of its wheels:
+#   coat: None: the body's cell flat (`city_vehicle_atlas.BODY`); flat: cell -> its flat colour over
+#   `city_vehicle_looks.FLAT`; glow_at: cell -> the texel value from which it shines, over `GLOW_AT`
+#   lamp_rear: the role of the lamp material's glass facing back (default 'taillight'; the Datsun's clear inner rear
+#   lenses are its reversing lamps, unlit: 'trim-light')
+#   axles: the four wheels on two axles (each pair's axle at its middle: a steered source wheel's box is off its hub)
+#   hub: the source's pieces wholly within a wheel (its centre, nuts, brake) left out with the wheel
+#   rim: 'source': the wheel's face drawn from the source's own wheel (`city_vehicle_rim`), else the Fuchs rim
+#   speck, layers, min_closed: the parts left out of the close-up and the closed ones' fewest triangles
+#   (`city_vehicle_simplify`)
+#   split: name -> (material, lo, hi): the pieces wholly in the box under a name with its own role and budget
+#   lamps: round lamps rebuilt as discs where the source's were (`city_vehicle_lamps`)
+
+# The 930's cabin on its fitted body (`city_vehicle_cabin`, measured on the body 1.31 m high): the floor and the
+# door cards' plane (the sides' skin at 0.72-0.75 m), the belt, the door's run, the toe board and the firewall
+# before the front arches, the rear seats' front and the parcel shelf under the rear window (its foot at 0.96 m),
+# the dashboard's profile (z, y) from under the windscreen's foot (0.68 m, 0.89 m) to the firewall, the gauges'
+# middle, the gear lever, the steering wheel (centre y, z, radius 0.19 m as the 930's 380 mm, tilt), the cushion,
+# the seat back's recline as the game's driver lies (`car-seat-pose.ts`), the roof's outside over the cabin.
+PORSCHE_CABIN = {
+    'floor': 0.12, 'side': 0.68, 'belt': 0.86, 'sill': 0.29, 'door': (-0.44, 0.67), 'toe': 0.5, 'firewall': 0.78,
+    'rear_seat': -0.62, 'parcel': (-1.3, 0.9), 'dash': [(0.68, 0.875), (0.5, 0.875), (0.445, 0.865), (0.432, 0.855), (0.44, 0.6), (0.6, 0.55), (0.78, 0.55)],
+    'gauges': 0.8, 'gear': 0.15, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.21, 'recline': 35,
+    'roof_z': [-0.7, -0.4, -0.1, 0.18], 'roof_y': [1.247, 1.295, 1.31, 1.297],
+}
+
+# The 240K GT's cabin (the Skyline C110 hardtop, "Kenmeri") on its fitted sedan body, measured on the body 1.37 m
+# high: the source's door skin inside at 0.675 m, its belt at 0.91 m, its sills' top 0.29 m, the windscreen's foot
+# (0.81 m, 0.92 m), the roof's outside 1.33-1.36 m, the rear window's foot (-1.8 m, 1.04 m). A deeper dashboard than
+# the 930's under the longer bonnet, the speedometer and the tachometer before the driver and two small gauges toward
+# the middle (`dials`: dx from the driver, radius, segments), a bench at the back. The floor 0.17 m (under her hips by
+# 0.16 m; the source's own at 0.2 m would leave her 0.13 m), the source's headliner and pillars' trims kept.
+DATSUN_CABIN = {
+    'floor': 0.17, 'side': 0.66, 'belt': 0.9, 'sill': 0.29, 'door': (-0.44, 0.7), 'toe': 0.72, 'firewall': 0.98,
+    'rear_seat': -0.72, 'parcel': (-1.4, 0.97), 'dash': [(0.8, 0.895), (0.55, 0.895), (0.48, 0.885), (0.465, 0.875), (0.47, 0.62), (0.64, 0.57), (0.98, 0.57)],
+    'gauges': 0.815, 'dials': [(-0.29, 0.036, 8), (-0.2, 0.036, 8), (-0.075, 0.062, 10), (0.075, 0.062, 10)],
+    'gear': 0.2, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.22, 'recline': 35,
+    'roof_z': [-1.1, -0.8, -0.4, 0.0, 0.3], 'roof_y': [1.291, 1.349, 1.363, 1.356, 1.327], 'headliner': False,
+}
+
+LOOKS = [
+    # Lionsharp Studios' 930 Turbo (CC-BY 4.0, the user's pack of 4.12) on the hatchback's body (4.1 m, the real car
+    # 4.29 m), as high as the real car (1.31 m; its source in proportion would be 1.21 m).
+    ('veh-porsche', 'hatchback', PORSCHE, {
+        'roles': {'paint': 'paint', '930_plastics': 'trim', '930_chromes': 'metal', '930_lights': 'lamp', 'glass': 'glass-dark', 'black': 'dark', 'plate': 'trim-light',
+                  '930_lights_refraction': 'headlight'},
+        'drop': ('coat', 'material_0', '930_stickers', '930_wunderbaum'),
+        'lens': ('930_lights_refraction', 2),
+        'shell': ('black', 0.9, 1.2),
+        'above': 1.6,
+        'wheel': ('930_tire', '930_rim'),
+        'coat': 'coat',
+        'height': 1.31,
+        'seat': (0.3675, 0.33, -0.2665),
+        'cabin': PORSCHE_CABIN,
+        # The source's seats' backs and steering wheel (black), under the rear-view mirror.
+        'cabin_drop': ('black', (-0.5, 0.6, -0.5), (0.5, 1.09, 0.42)),
+        'cells': {
+            'paint': ((0, 0, 512, 512), 'tint', 1.0),
+            '930_plastics': ((512, 0, 512, 512), 'lit', 1.25),
+            'lamp': ((0, 512, 256, 256), 'glow', 1.0),
+            'lamp-housing': ((256, 512, 256, 256), 'lit', 1.0),
+            '930_chromes': ((512, 512, 256, 256), 'lit', 1.1),
+            'wheel': ((768, 512, 256, 256), 'lit', 1.0),
+            'glass': ((0, 768, 256, 256), 'lit', 0.55),
+            'black': ((256, 768, 64, 64), 'lit', 1.0),
+            'plate': ((320, 768, 64, 64), 'lit', 1.0),
+            'tyre': ((384, 768, 64, 64), 'lit', 1.0),
+            '930_lights_refraction': ((448, 768, 64, 64), 'glow', 1.0),
+            'lamp-tail': ((512, 768, 256, 256), 'glow', 2.2),
+            'gauge': ((768, 768, 128, 128), 'lit', 1.0),
+            'leather': ((896, 768, 128, 128), 'lit', 1.0),
+            'carpet': ((768, 896, 64, 64), 'lit', 1.0),
+            'headliner': ((832, 896, 64, 64), 'lit', 1.0),
+        },
+        'budget': {'paint': 780, 'black': 120, '930_plastics': 300, '930_chromes': 150, 'glass': 100, '930_lights': 150, 'plate': 12, '930_lights_refraction': 60},
+        # The door's panel below the belt, its window under the A-pillar and the mirror at its corner (convex parts).
+        'door': [[(-0.47, 0.287), (0.70, 0.287), (0.70, 0.866), (-0.47, 0.866)],
+                 [(-0.47, 0.866), (0.44, 0.866), (0.18, 1.213), (-0.47, 1.213)],
+                 [(0.40, 0.866), (0.56, 0.866), (0.56, 0.964), (0.40, 0.964)]],
+        'door_cut': ('930_plastics', '930_chromes'),
+        'side': 0.55,
+    }),
+    # Karol Miklas's 1972 Datsun 240K GT (CC BY-SA 4.0, the user's pack of 4.12), a Skyline C110 hardtop with the
+    # GT-R's riveted over-fenders, racing rims and rear louvres, on the sedan's body (4.5 m; the real car 4.46 m long,
+    # 1.375 m high): its height in proportion to its length, 1.37 m. Not on the hatchback's 4.1 m: as high, it would
+    # be 9 % short. Its source has no textures: every cell flat but the drawn ones and its own wheel's face.
+    ('veh-datsun', 'sedan', DATSUN, {
+        'roles': {'paint': 'paint', 'black_paint': 'trim', 'black_matte': 'dark', 'chrome': 'metal', 'glass': 'glass-dark',
+                  'headlights': 'lamp', 'red_glass': 'taillight', 'orange_glass': 'fabric-amber', 'license': 'trim-light', 'lining': 'dark'},
+        'drop': ('Plane.035__0', 'coat', 'stickers'),
+        'above': -9.6,
+        'wheel': ('tire', 'alloy'),
+        'coat': None,
+        'lamp_rear': 'trim-light',
+        'axles': True,
+        'hub': True,
+        'rim': 'source',
+        'seat': (0.382, 0.33, -0.292),
+        'cabin': DATSUN_CABIN,
+        # The source's floor, door cards, kick panels and rear quarters' trims (black, under the belt), and its floor
+        # pan under the whole car (its tunnel stood through the built floor; from the street it is not seen).
+        'cabin_drop': [('black_matte', (-0.76, 0.15, -1.2), (0.76, 0.95, 1.06)), ('black_matte', (-0.8, 0.1, -2.3), (0.8, 0.4, 2.3))],
+        # Its headliner with the pillars' trims, the parcel shelf and the rear window's frame and louvres' struts.
+        'split': {'lining': ('black_matte', (-0.78, 0.85, -1.82), (0.78, 1.36, 0.36))},
+        # The four round headlamps, the outer tail lamps and the inner reversing lamps with their red middles
+        # (`city_vehicle_lamps`: centre, radius, lens cell, role; the driver's side, mirrored; the outer tail lamps'
+        # chrome cups, 24 cm square, go with them).
+        'lamps': [((0.48, 0.62, 2.105), 0.068, 'lamp', 'headlight'), ((0.64, 0.62, 2.105), 0.068, 'lamp', 'headlight'),
+                  ((0.64, 0.7, -2.205), 0.07, 'red_glass', 'taillight', {'reach': 0.18}),
+                  ((0.4, 0.7, -2.2), 0.07, 'lamp-housing', 'trim-light', {'centre': (0.03, 'red_glass', 'taillight')})],
+        'flat': {'license': (0.78, 0.8, 0.82), 'red_glass': (0.85, 0.08, 0.06), 'lamp': (1.0, 0.96, 0.85),
+                 'lamp-housing': (0.55, 0.57, 0.6), 'lamp-tail': (0.85, 0.08, 0.06)},
+        'glow_at': {'red_glass': 0.0, 'lamp': 0.0, 'lamp-tail': 0.0},
+        'cells': {
+            'wheel': ((0, 0, 256, 256), 'lit', 1.0),
+            'gauge': ((256, 0, 128, 128), 'lit', 1.0),
+            'leather': ((384, 0, 128, 128), 'lit', 1.0),
+            'carpet': ((512, 0, 64, 64), 'lit', 1.0),
+            'headliner': ((576, 0, 64, 64), 'lit', 1.0),
+            'paint': ((0, 256, 128, 128), 'tint', 1.0),
+            'black_paint': ((128, 256, 64, 64), 'lit', 1.0),
+            'black_matte': ((192, 256, 64, 64), 'lit', 1.0),
+            'chrome': ((256, 256, 64, 64), 'lit', 1.1),
+            'glass': ((320, 256, 64, 64), 'lit', 0.55),
+            'license': ((384, 256, 64, 64), 'lit', 1.0),
+            'orange_glass': ((448, 256, 64, 64), 'lit', 1.0),
+            'red_glass': ((512, 256, 64, 64), 'glow', 1.0),
+            'lamp': ((576, 256, 64, 64), 'glow', 1.0),
+            'lamp-housing': ((640, 256, 64, 64), 'lit', 1.0),
+            'lamp-tail': ((704, 256, 64, 64), 'glow', 1.0),
+            'tyre': ((768, 256, 64, 64), 'lit', 1.0),
+            'plate': ((832, 256, 64, 64), 'lit', 1.0),
+            'black': ((896, 256, 64, 64), 'lit', 1.0),
+        },
+        'budget': {'paint': 700, 'black_matte': 150, 'lining': 90, 'black_paint': 100, 'chrome': 200, 'glass': 100, 'headlights': 16, 'red_glass': 8, 'orange_glass': 20, 'license': 4},
+        # Its parts under 12 x 12 cm left out (the grille's slats, its frame's strips, the bolts, the door's handle and
+        # the fuel cap: a few triangles each, they came out as spikes), its lamps' lenses one of each three
+        # (`city_vehicle_simplify`).
+        'speck': 0.015,
+        'min_closed': 8,
+        'layers': True,
+        # The door's panel below the belt (its front edge behind the front arch, its rear on the hardtop's quarter
+        # window's line) and its frameless window up to the roof's rail, under the A-pillar (convex parts).
+        'door': [[(-0.43, 0.25), (0.72, 0.25), (0.72, 0.91), (-0.475, 0.91)],
+                 [(-0.475, 0.91), (0.72, 0.91), (0.745, 0.95), (0.4, 1.255), (-0.475, 1.255)]],
+        'door_cut': ('chrome', 'black_matte'),
+        'side': 0.55,
+    }),
+]
