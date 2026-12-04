@@ -1,6 +1,6 @@
 import type { StreetPropItem } from "@seki/core";
 import type { PrismDef } from "../world/prism";
-import { distanceToPiece, furniturePrisms, solidPrisms, solidRadius } from "./lublin/furniture";
+import { bodyPrisms, distanceToPiece, furniturePrisms } from "./lublin/furniture";
 import { WORLD_STREET_PROPS } from "./street-props";
 
 /**
@@ -36,13 +36,23 @@ const radiusOf = (prisms: readonly PrismDef[]): number => {
 };
 const cells: Cells = new Map();
 const bodyCells: Cells = new Map();
+// One set of footprints for both indexes (the verifier's review of #1339): the body index takes
+// the map's prisms with the body-only ones after them, as `solidPrisms` lays them, and the very
+// piece where a body meets nothing more. Both indexes held 16.2 MB on 4.12 with a set each, 8.8 MB so.
 for (const items of Object.values(WORLD_STREET_PROPS)) {
   for (const item of items) {
     const prisms = furniturePrisms(item);
     const r = radiusOf(prisms);
-    if (r > 0) add(cells, { x: item.x, z: item.z, r, item, prisms });
-    const br = solidRadius(item);
-    if (br > 0) add(bodyCells, { x: item.x, z: item.z, r: br, item, prisms: solidPrisms(item) });
+    const piece = r > 0 ? { x: item.x, z: item.z, r, item, prisms } : null;
+    if (piece) add(cells, piece);
+    const only = bodyPrisms(item);
+    if (only.length === 0) {
+      if (piece) add(bodyCells, piece);
+      continue;
+    }
+    const solid = [...prisms, ...only];
+    const br = radiusOf(solid);
+    if (br > 0) add(bodyCells, { x: item.x, z: item.z, r: br, item, prisms: solid });
   }
 }
 

@@ -29,6 +29,27 @@ export const overlap = (a: CarBody, b: CarBody): boolean => {
   return true;
 };
 
+/**
+ * The pairs of `cars` that overlap (indices, the first lower), by a sweep along x: cars farther
+ * apart than their two widest reaches from the centre cannot touch. For the tests and the glitch
+ * scan, which check the city's cars without `ParkedClash`.
+ */
+export const overlappingPairs = (cars: readonly CarBody[]): [number, number][] => {
+  const reach = cars.map((c) => Math.max(...footprint(c.x, c.z, c.yaw, c.model, 0.15).map(([x, z]) => Math.hypot(x - c.x, z - c.z))));
+  const most = Math.max(0, ...reach);
+  const order = cars.map((_, i) => i).sort((a, b) => cars[a]!.x - cars[b]!.x || a - b);
+  const out: [number, number][] = [];
+  for (let p = 0; p < order.length; p++) {
+    const a = cars[order[p]!]!;
+    for (let q = p + 1; q < order.length && cars[order[q]!]!.x - a.x <= 2 * most; q++) {
+      const [i, j] = [order[p]!, order[q]!];
+      const b = cars[j]!;
+      if (Math.hypot(b.x - a.x, b.z - a.z) <= reach[i]! + reach[j]! && overlap(a, b)) out.push([Math.min(i, j), Math.max(i, j)]);
+    }
+  }
+  return out.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+};
+
 /** How far off a car's centre another one is tested for an overlap (m): past both bodies. */
 export const CLASH_REACH = 8;
 

@@ -482,6 +482,9 @@ const aisleCars = (): ParkedCar[] =>
     return [{ chunk: chunkOf(at.x, at.z), x: at.x, y: 0, z: at.z, yaw: b.yaw, model, tint: hash(b.x, b.z, 7) }];
   });
 
+/** The cars of each way of laying them, before the last pass drops those on an earlier one: the square's, the aisles', the kerbs', the kerb car parks'. */
+export const parkedStages = lazy((): readonly (readonly ParkedCar[])[] => [squareCars(), aisleCars(), kerbCars(), bayCars()]);
+
 /**
  * Every parked car of the city, on the paving drawn under its body (G-130), in a stable order;
  * the square's bays first, then the surface car parks' along their aisles, the kerbs' and the mapped kerb car parks', no two overlapping.
@@ -490,7 +493,7 @@ const aisleCars = (): ParkedCar[] =>
 export const parkedCars: () => readonly ParkedCar[] = lazy(() => {
   const kept: ParkedCar[] = [];
   const laid = new ParkedClash();
-  for (const c of [...squareCars(), ...aisleCars(), ...kerbCars(), ...bayCars()]) {
+  for (const c of parkedStages().flat()) {
     if (laid.clashes(c, c)) continue;
     kept.push(c);
     laid.add(c);
