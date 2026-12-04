@@ -162,6 +162,50 @@ Byty chunków z kafli mają id ze slotu kafla: `TILE_ENTITY_BASE + slot × TILE_
 
   Czasy bez zmian w granicach rozrzutu. Heap rośnie o ok. 0,25 MB (pole `tile` i liczniki kafli w katalogu).
 
+#### Wykonanie (commit 8, część A, 4.12)
+Punkt 8 planu dzieli się na trzy zmiany, każda osobną gałęzią: A (sim) katalog strumieniowania liczony przy wejściu chunka, B (app) etap `city` i kafle w `MAP_TILE_DRAW_RADIUS`, C (engine) `patrol-world` i `drone-world` per chunk. Ta część to A. Kod: `world/stream-catalog.ts` (`StreamCatalog`), `world/stream-keys.ts` (`KeyIndex`, `KeyedPlace`), `world/presence-sync.ts`, `contentSlotOf` w `world/tile-entity-ids.ts`.
+- **Liczenie przy wejściu.** Katalog nie czyta już przy budowie brył, ulicy ani pokoi chunków z kafli. Chunk liczy się przy pierwszym pytaniu: wejście do strumienia (`propsOf`, `actorsOf`) albo szukanie id po kluczu lub klucza po id. Razem z nim liczą się chunki jego kafla, które stoją przed nim w tabeli, bo lokalne id kafla biegną po kolei przez jego chunki (commit 7): id chunka zależą od liczby bytów wcześniejszych chunków kafla. Kafel ma dziś 1–4 chunki. Chunki spoza kafli (`nabrzeze-w3`, `stare-miasto-trasa-podziemna`, podłoga testu) biorą id z alokatora w kolejności tabeli, więc liczą się od razu, jak dotąd; chunki z kafli alokatora nie dotykają, więc jego kolejne id się nie zmieniają.
+- **Indeks kluczy.** `KeyIndex` powstaje od razu z postaci chunków (`actors` są w chunku od początku, ADR-0114 E1b) i urządzeń, bez treści chunka. Wpis to wirtualne proxy (`KeyedPlace`): klucz, chunk i warunek obecności od razu, szablon i id po policzeniu chunka. Zapis (`placeOf`), zagrożenie G-901 (`keyOf`, `idOf`) i obecność warunkowa dostają to samo co z katalogu liczonego w całości, także w kolejności rejestracji kluczy i przy przepełnieniu kafla (postać ucięta za zakresem kafla nie ma klucza). `keyOf(id)` liczy kafel z numeru id, gdy id należy do treści kafla.
+- **Obecność warunkowa** (`syncPresence`) idzie po wszystkich chunkach przy każdej zmianie flag. Pyta teraz o szablon miejsca tylko wtedy, gdy coś z jego kluczem jest w świecie albo śpi, a do wejścia tylko w chunkach w strumieniu. Inaczej pierwsza zmiana flag liczyłaby całe miasto.
+- **Pamięć podręczna, bez zwalniania.** Szablony policzonego chunka zostają. Pomiar (node, całe miasto, 23 chunki, 12 998 szablonów): same szablony 2,4–2,8 MB, a treść chunków, na którą wskazują (bryły, ulica, pokoje), ok. 18–30 MB i i tak zostaje w pamięci w leniwych wartościach `WORLD_CHUNKS`. Zwolnienie szablonów oddałoby ok. 10% pamięci chunka i kosztowałoby ponowne liczenie przy powrocie. Zwalniać ma sens dopiero treść chunka (leniwe wartości `world-map`), razem z kaflami w pamięci (część B).
+- **Kolejność nie zmienia wyniku.** Kafel liczy się zawsze cały od pierwszego chunka, w kolejności tabeli, a jego id nie zależą od niczego poza nim, więc moment i kolejność liczenia nie zmieniają id. Przepełnienie kafla daje te same cięcia; zmienia się tylko chwila, w której pada błąd w konsoli.
+- **Testy** (`stream-catalog-lazy.test.ts`, 8 przypadków, razem ok. 3 s, najdłuższy 1,1 s):
+  - budowa nie czyta treści żadnego chunka z kafla, a pytanie o chunk czyta tylko jego kafel do niego; klucze są znane bez liczenia;
+  - zmiana flag (każdy warunek w górę i w dół) nie liczy chunków spoza strumienia;
+  - trzy kolejności liczenia (tabela, odwrotna, przeplatana) dają te same szablony i id co katalog liczony w całości; na świeżym katalogu `idOf`, `placeOf` (trzy zestawy flag), `keyOf` każdej postaci i `conditional` dają to samo;
+  - jak przed zmianą: postać ucięta za zakresem kafla nie ma klucza ani szablonu, urządzenie chunka spoza kafli ma klucz i id z alokatora, a klucz z miejscem na każdy warunek bez żadnego spełnionego daje ostatnie miejsce;
+  - gra Lublina: spacer teleportami Plac Łokietka, Plac Zamkowy, Alchemia, Nabrzeże i z powrotem na Plac Łokietka (wyjście z chunków i ponowne wejście) daje ten sam `stateHash`, `snapshot()` i te same id bytów, gdy kafle liczą się w trakcie spaceru i gdy przed nim policzono je w trzech kolejnościach; po powrocie byty chunków mają te same id co przy pierwszym wejściu.
+
+  Bez zmiany padają 3 z 8 (budowa czyta wszystkie 23 chunki; `conditional` bez szablonu na żądanie). Pozostałe pilnują, że zachowanie się nie zmieniło.
+- **Sondy mutacyjne:** 8, z czego 7 czerwonych (sam chunk bez początku kafla, `keyOf` bez liczenia kafla z id, wszystkie chunki przy budowie, `conditional` z każdym miejscem, obecność pytająca o każdy szablon, urządzenia spoza kafli bez klucza, `placeOf` z pierwszą rejestracją zamiast ostatniej). Zielona jest równoważna: postać ucięta zostaje nierozwiązana zamiast oznaczona jako ucięta, a `template()` i tak nic nie daje.
+- **Przebieg Lublina** bez zmian: alokator wydaje te same id w tej samej kolejności, a byty kafli dostają te same id co przy liczeniu w całości (test wyżej). Test dwóch równych przebiegów Lublina i złoty hash podłogi zielone.
+- **Pomiar** (`pnpm bench:ab` origin/main 1b7f8467 i gałąź, pary przeplatane, node, obciążenie 1,2–3,8):
+
+  | | main | część A |
+  |---|---|---|
+  | `Simulation.create` Lublina bez aplikacji (8 par) | 1468–1630 ms | 876–1351 ms |
+  | ten sam test razem z importem sim, mediana | 3523 ms | 2810 ms (−18,8%) |
+  | heap po `Simulation.create` | 132,0 MB | 113,9 MB |
+  | import sim, mediana (6 par) | 1733 ms | 1793 ms (+2,9%, w rozrzucie) |
+  | sesja aplikacji: sam `setup()` (3 pary) | 1704–1973 ms | 1329–1518 ms |
+  | sesja aplikacji: `setup` z nową grą, mediana (8 par) | 5037 ms | 5040 ms (−0,3% w parach) |
+  | heap po nowej grze w sesji aplikacji | 235,6 MB | 230,4 MB |
+
+  W sesji aplikacji policzenie po nowej grze wszystkich 16 kafli kosztuje 4 ms i 2,4 MB, bo treść chunków jest już policzona (niżej).
+- **Gdzie zysk się kończy.** Sonda odczytów treści chunków w sesji aplikacji: `Simulation.create` liczy 1 chunk (start), ale `city-map.ts` (mapa miasta, przy `setup`) czyta bryły wszystkich chunków, a `gps/walk-grid.ts` (siatka marszu GPS, przy nowej grze) bryły i ulicę wszystkich chunków. Do tego pierwsza synchronizacja `RenderSync` czyta całe `WORLD_SCENERY` (commit 6), a engine (`far-city`, `signage-plan`, `dressing`, `radio-speakers`) `props` wszystkich chunków. W grze `setup` i nowa gra kosztują więc tyle samo co przed zmianą. Testy i narzędzia, które tworzą symulację Lublina bez aplikacji, zyskują od razu.
+- **Wzorce:** Lazy Load i Virtual Proxy (Fowler, PoEAA; GoF Proxy), indeks pomocniczy niezależny od treści (Spatial Partition, Nystrom, „Game Programming Patterns”) i Unreal World Partition (komórki ładowane przy wejściu źródła strumieniowania). Różnice:
+  - jednostką liczenia jest początek kafla do chunka, nie sama komórka, bo id w kaflu biegną po kolei przez jego chunki (Hi/Lo z commitu 7). World Partition ładuje komórkę niezależnie od sąsiadek;
+  - policzony chunk zostaje w pamięci (powód i pomiar wyżej), a World Partition zwalnia komórkę po wyjściu źródła;
+  - indeks kluczy nie dzieli przestrzeni, tylko trzyma klucze całego miasta osobno od treści. Proxy rozwiązuje się przy pierwszym pytaniu o szablon i liczy wtedy chunk; pytanie o klucz, chunk albo warunek niczego nie liczy.
+- **Przy okazji:**
+  - kontrola importu (propozycja kuratora z #1365): `pnpm osm:props` i `pnpm tables:check` kończą się błędem, gdy jakaś figura wypadła poza wszystkie chunki (`figuresOffChunks`, baza 0), a `props-build.test.ts` sprawdza to na mieście;
+  - poprawiony nieaktualny komentarz o id pokoi w `alchemia-pavilion.test.ts`.
+- **Do części B i C (propozycja kolejności).** Kafle tylko w `MAP_TILE_DRAW_RADIUS` wymagają, żeby nikt nie czytał treści całego miasta, bo treści kafli spoza promienia wtedy nie ma. Dziś czytają ją: `WORLD_SCENERY` (jedna lista, sim), `city-map.ts` i `gps/walk-grid.ts` (app), `far-city`, `signage-plan`, `dressing`, `radio-speakers`, `patrol-world` i `drone-world` (engine), a rejestr kafli w sim musi mieć wszystkie kafle przed importem (E1a). Kolejność, w której każdy krok daje zysk i nic nie psuje:
+  - B1 (app): etap `city` w `prepare` czeka na pierścienie wokół startu; to nie zależy od reszty;
+  - A2 (sim): `WORLD_SCENERY` per chunk, `SceneryCatalog.itemsOf` liczy listę chunka, a nie bierze jej z całej listy (id widoków już nie zależą od listy, commit 6);
+  - C (engine): `patrol-world` i `drone-world` per chunk z przeplanowaniem w budżecie klatki, a `far-city`, `signage-plan`, `dressing` i `radio-speakers` tylko z chunków w pierścieniach;
+  - B2 (app): `city-map` i `walk-grid` per chunk (mapa i trasa GPS z indeksu kafli albo z chunków policzonych);
+  - B3 (app i sim): rejestr kafli z częścią miasta, kafle ładowane w `MAP_TILE_DRAW_RADIUS` z ekranem błędu i ponowieniem.
 
 ### 4. Zapis
 `SAVE_SCHEMA_VERSION` (54) się nie zmienia i nie ma migracji: zapis nie trzyma id bytów ani widoków (patrz Kontekst). Zapis sprzed zmiany wczytuje te same postacie po kluczach, te same drzwi i te same zabrane auta po miejscach. Test: zapis z gałęzi sprzed commitu 7 wczytany po nim daje ten sam `snapshot()` bez pól id. ADR-0114 zakładał migrację; po sprawdzeniu nie jest potrzebna.
