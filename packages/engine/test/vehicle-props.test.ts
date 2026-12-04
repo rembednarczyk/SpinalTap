@@ -213,7 +213,7 @@ describe("vehicle views with the vehicles' file (ADR-0058 stage 4)", () => {
     expect(closeUps.material).not.toBe(city.material);
   });
 
-  it("puts the close-up on the nearest few only, as many as the pool's places, none on phones; a car leaving gives its place to the next", async () => {
+  it("puts the close-up on the nearest few of the nearest's look only, as many as the pool's places, none on phones; a car leaving gives its place to the next", async () => {
     for (const quality of ["high", "medium", "low"] as const) {
       const scene = new Scene(new NullEngine());
       const city = new CityKit(scene, new ToonMaterials(scene), null, kit, { labels: false });
@@ -226,8 +226,11 @@ describe("vehicle views with the vehicles' file (ADR-0058 stage 4)", () => {
       await views.closeUpFiles!.settled();
       views.update();
       const lod = VEHICLE_LOD[quality];
-      const within = Array.from({ length: 30 }, (_, i) => 5 + i * 2).filter((d) => d <= lod.highReach).length;
+      // All of one look (one pool drawn per fleet): the nearest's, the first car's.
+      const lookOf = (i: number) => pickVariant("sedan", 7 + i, has)?.key;
+      const within = Array.from({ length: 30 }, (_, i) => i).filter((i) => 5 + i * 2 <= lod.highReach && lookOf(i) === lookOf(0)).length;
       expect(views.stats.high, quality).toBe(Math.min(lod.high, within));
+      expect(views.stats.meshes, quality).toBe(lod.high > 0 ? 2 : 1);
       expect(views.stats.near, quality).toBe(Array.from({ length: 30 }, (_, i) => 5 + i * 2).filter((d) => d <= lod.near).length);
       // The eye moves along the row: the close-ups follow it, never more than the places.
       eye = { x: 0, z: 40 };

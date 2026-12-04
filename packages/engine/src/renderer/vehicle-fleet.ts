@@ -260,7 +260,13 @@ export class Fleet {
     mesh.buildBoundingInfo(this.min, this.max);
   }
 
-  /** Those of the vehicles with a close-up that should wear it: the nearest within reach, as many as the places, whatever their looks. */
+  /**
+   * Those of the vehicles with a close-up that should wear it: the nearest within reach, as many as the
+   * places, all of one look, the nearest's whose close-up is at hand (one pool drawn per fleet, as before
+   * the looks: each look's pool is a draw call, and two looks near one another put the car park P-2 two
+   * over its budget, CI of PR #1347). A LOD chosen under a budget per frame (Funkhouser and Séquin 1993),
+   * the budget here one draw call: the cars of the other looks near stay in their near versions.
+   */
   private readonly wantsHigh = new Set<Member>();
 
   private closest(kit: CityKit, eye: { x: number; z: number }): ReadonlySet<Member> {
@@ -275,9 +281,14 @@ export class Fleet {
       if (d <= Math.min(lod.highReach, lod.near)) near.push([d, m]);
     }
     near.sort((a, b) => a[0] - b[0]);
-    for (const [, m] of near.slice(0, this.closeUps.places)) {
+    let look: string | null = null;
+    for (const [, m] of near) {
+      if (this.wantsHigh.size >= this.closeUps.places) break;
+      if (look !== null && m.pair?.look !== look) continue;
       // A look whose file is still on its way waits in its near version; asked now, it starts to load.
-      if (this.looks.highOf(kit, m)) this.wantsHigh.add(m);
+      if (!this.looks.highOf(kit, m)) continue;
+      look = m.pair?.look ?? null;
+      this.wantsHigh.add(m);
     }
     return this.wantsHigh;
   }

@@ -12,7 +12,7 @@ import { type VehicleTemplate, closeUpTemplate, vehicleTemplates } from "../src/
 import { CloseUpFiles } from "../src/renderer/vehicle-closeup-files";
 import { CLOSE_UP_IDLE } from "../src/renderer/vehicle-closeup-pools";
 import { VEHICLE_VARIANTS, pickVariant } from "../src/renderer/vehicle-variants";
-import { VEHICLE_LOD, VehicleViews } from "../src/renderer/vehicle-views";
+import { VehicleViews } from "../src/renderer/vehicle-views";
 
 /**
  * The looks with files of their own (ADR-0058, user's decision of 4.12 "option 3"): `city/vehicles/<look>.glb`
@@ -232,23 +232,26 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
     return { scene: s, city };
   };
 
-  it("wears each look's close-up in its own pool on its own skin, the places shared, the file's loaded when the first of the look comes near", async () => {
+  it("wears each look's close-up in its own pool on its own skin, the nearest's look only (one pool drawn), the file's loaded when the first of the look comes near", async () => {
     const { scene: s, city } = scene();
     const views = new VehicleViews({ scene: s, kit: () => city, glow: null, eye: () => ({ x: 0, z: 0 }), quality: "high", closeUps });
     const [p, c] = [seedsOf("veh-porsche", 8), seedsOf("veh-cyber", 8)];
     // Sixteen parked sedans, the looks in turn, 2 m apart from 4 m off the eye.
     for (let i = 0; i < 16; i++) views.spawn(i + 1, { kind: "vehicle", model: "sedan", tint: (i % 2 ? c : p)[i >> 1]!, parked: true }, at(0, 4 + i * 2));
     views.update();
-    // The sports car's at once; the Porsche's in its near version while its file comes.
+    // The nearest (a Porsche) waits in its near version while its file comes: the sports cars wear theirs, all eight.
     expect(views.stats.closeUpLooks).toEqual(["veh-cyber"]);
+    expect(views.stats.high).toBe(8);
     expect(views.closeUpFiles!.loaded).toEqual([]);
     await views.closeUpFiles!.settled();
     views.update();
-    const lod = VEHICLE_LOD.high;
+    // Its file in, the nearest's look takes the places: the eight Porsches, the sports cars back in their near
+    // versions. One pool drawn, one draw call more than the fleet's (the car park P-2's budget, PR #1347).
     expect(views.stats.closeUpLooks).toEqual(["veh-cyber", "veh-porsche"]);
-    expect(views.stats.high).toBe(lod.high);
-    // Two pools, two draw calls more; each on its look's skin.
-    expect(views.stats.meshes).toBe(3);
+    expect(views.stats.high).toBe(8);
+    expect(views.stats.meshes).toBe(2);
+    expect(s.getMeshByName("parked-hi-veh-cyber")!.isEnabled()).toBe(false);
+    // Each pool on its look's skin.
     const [mp, mc] = [views.closeUpMaterial("veh-porsche", false)!, views.closeUpMaterial("veh-cyber", false)!];
     expect(mp).not.toBe(mc);
     expect(s.getMeshByName("parked-hi-veh-porsche")!.material).toBe(mp);

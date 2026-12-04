@@ -21,10 +21,11 @@ interface LookPool<M extends LookMember> {
  * The close-ups of a fleet, one pool per look (ADR-0058, user's decision of 4.12 "option 3"): every
  * look has its own close-up `-hi` with its own skin, seat, door and wheels, so a car taken on the move
  * keeps its look. Object Pool ("Game Programming Patterns"), one per look: a pool's mesh has one
- * topology and one material, so looks cannot share it. The places are shared: the fleet's `places`
- * nearest wear their close-up whatever their looks, as with the one pool before, and a look's pool is
- * laid out at its first vehicle (each takes up to all the places) and let go `CLOSE_UP_IDLE` seconds
- * after its last. A shown pool is one draw call more; phones have no places, so no pool.
+ * topology and one material, so looks cannot share it. The places are shared; the fleet gives them to
+ * the nearest of one look at a time (`Fleet`, the nearest's), so one pool is drawn, one draw call over
+ * the fleet's as with the one pool before (PR #1347: two looks near put the car park P-2 over its
+ * budget). A look's pool is laid out at its first vehicle (each takes up to all the places), hidden
+ * while it holds none and let go `CLOSE_UP_IDLE` seconds after its last; phones have no places, so no pool.
  */
 export class CloseUpPools<M extends LookMember> {
   private readonly pools = new Map<string, LookPool<M>>();
