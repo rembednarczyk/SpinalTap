@@ -166,6 +166,30 @@ Praca przeszła z importu do pierwszego użycia. Gra (i każdy test, który twor
 - Teren per chunk z szwami liczonymi parami sąsiadów. Dopiero wtedy moduły scen przechodzą na `lazyArray`, w kolejności z listy śledzenia.
 - Dalsze koszty `setup` do odsiewu tą samą metodą: pasy tłumu (0,66 s, `clearRun`, `weave`, `nearBlock`), zaparkowane auta (0,55 s), `furnitureClearance` przy barierach (0,35 s), kompilacja ink narracji (0,3 s, poza sim).
 
+### E1c, część 1: odsiew kosztów `setup` (4.12, gałąź feat/mapa-kafle-e1c)
+
+**Wzorzec** jak w E1b część 2: Spatial Partition (`SpatialHash`) i odsiew po pudełkach, z wynikiem identycznym co do bitu.
+
+**Co weszło.**
+- Indeks mebli trzyma pryzmaty każdego kawałka (`furnitureClearance` liczył je od nowa dla każdego punktu): profil 437 → 254 ms, pamięć +7 MB.
+- `ParkedClash` (siatka położonych aut) w `kerbCars`, `stripCars` i końcowym odsianiu `parkedCars` zamiast porównań z każdym położonym wcześniej (i kopii tablic przy każdej próbie).
+- Siatki miejsc mieszkańców (`bySpot`) i bloków tłumu (`nearCrowdBlock`).
+- Testy równoważności z pełnym przeglądem i sondy mutacyjne: `content-culling-near` (E1b: `nearGame`, `byLane`, `byParkedCar`) i `content-culling-e1c`.
+
+**Pomiar** (node, na przemian po i przed, load 8–18): `setup` 2089–2295 ms → 1749–2075 ms; import bez zmian.
+
+**Katalog per chunk: co blokuje.** Katalog strumieniowania mógłby liczyć bryły ulicy chunka przy jego wejściu do strumienia: id tych brył są stałe (`STREET_ID_BASE + order * STREET_IDS_PER_CHUNK + i`), a czyta je tylko `propsOf`. Nic to jednak nie da, dopóki `RenderSync` przy tworzeniu sesji przekazuje rendererowi całe `WORLD_SCENERY`, a renderer zużywa je od razu:
+- `map-city` (`furniture.spawn(items)`, `boundsOf(items)`);
+- `patrol-world` (słupy i latarnie dla dronów);
+- `room-sound-map` (emitery).
+
+Do tego id scenerii są pozycyjne (`SCENERY_ID_BASE + i`), a liczba pozycji zależy od treści (auta, chunki z barierami). Sceneria per chunk wymaga:
+- stałych slotów id per chunk (jak przy bryłach ulicy), co zmienia id widoków, nie stanu symulacji;
+- `RenderSync`, który podaje scenerię chunka, gdy wchodzi on w zasięg rysowania;
+- odpowiedników per chunk w engine (`map-city`, drony, dźwięk).
+
+To zmiana granicy sim i engine oraz sposobu użycia `RenderPort`, więc potrzebuje decyzji przed budową. Teren per chunk (szwy parami) i `WORLD_STREET_PROPS` per chunk dają zysk dopiero razem z nią.
+
 ## Konsekwencje
 - Zmiana dotyka sim (ładowanie, id), core (port), persistence (migracja), tools (generator, skan) i app (serwowanie kafli). Każdy etap to osobny PR; E1 i E2 to ryzykowne zmiany symulacji i zapisu (CLAUDE.md: zawsze osobno).
 - Dopóki E1 nie wejdzie, nowe dzielnice nie trafiają do main (każda dokłada ok. 3 MB paczki na km², pomiar E0).
