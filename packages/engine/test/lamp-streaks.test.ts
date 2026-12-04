@@ -116,6 +116,31 @@ describe("the lamps fed to the ground (ADR-0084)", () => {
     expect(pickStreakLamps(lamps, { x: 0, z: 0 }, null, 8).map((l) => l.seed)).toEqual([0, 1, 2]);
   });
 
+  it("fade in and out walking down a street of lamps, none snapping on at the reach or the slots' edge (the user's 4.12)", () => {
+    let col: readonly number[] = [];
+    let pos: readonly number[] = [];
+    const wet = {
+      setLampStreaks: (p: readonly number[], c: readonly number[]) => {
+        pos = [...p];
+        col = [...c];
+      },
+    } as unknown as ToonWetGround;
+    const feed = new LampStreakFeed(wet, "high");
+    // Two rows of lamps 8 m apart down a 200 m street: far more within reach than the slots.
+    feed.setLamps(Array.from({ length: 50 }, (_, i) => ({ x: i % 2 ? 6 : -6, y: 6, z: Math.floor(i / 2) * 8, color: [1, 1, 1] as const, seed: i })));
+    const shown = () => new Map(Array.from({ length: pos.length / 4 }, (_, i) => [pos[i * 4 + 3]!, col[i * 4]! / 0.42]));
+    let before = new Map<number, number>();
+    let jump = 0;
+    for (let z = -60; z <= 200; z += 0.1) {
+      feed.aim({ x: 0, z }, { x: 0, z: 1 });
+      const now = shown();
+      for (const seed of new Set([...before.keys(), ...now.keys()])) jump = Math.max(jump, Math.abs((now.get(seed) ?? 0) - (before.get(seed) ?? 0)));
+      before = now;
+    }
+    // Before 4.12 a streak came on whole at 45 m or as one of the nearest eight: a jump of 1.
+    expect(jump).toBeLessThan(0.15);
+  });
+
   it("go dark by day and fill half the slots on a phone", () => {
     const pushed: number[][] = [];
     const wet = { setLampStreaks: (pos: readonly number[]) => pushed.push([...pos]) } as unknown as ToonWetGround;
