@@ -1,8 +1,8 @@
 // @ts-expect-error The engine is typed for the browser; the test reads the file off disk.
 import { readFileSync } from "node:fs";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import type { EntityId, SceneryItem } from "@seki/core";
-import { WORLD_SCENERY_CATALOG, groundY } from "@seki/sim";
+import type { EntityId } from "@seki/core";
+import { type SceneryItem, WORLD_SCENERY_CATALOG, groundY } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { RawTexture, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
