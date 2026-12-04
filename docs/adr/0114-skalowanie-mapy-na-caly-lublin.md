@@ -12,7 +12,7 @@ Dziś mapa to cztery dzielnice z OSM, NMT i BDOT10k (ADR-0042, ADR-0104), razem 
 
 | Co | Dziś (0,95 km²) | Liniowo na 35 km² zwartej zabudowy | Liniowo na 147 km² |
 |---|---|---|---|
-| Treść `lublin` w paczce JS (min / gzip) | 5,5 MB / 0,89 MB, czyli 82% paczki sim (6,7 MB) | ok. 200 MB / 33 MB | ok. 850 MB / 140 MB |
+| Treść `lublin` w paczce JS (min / gzip) | 2,84 MB / 0,76 MB, czyli 80% sim (3,57 MB); pomiar E0, szkic podawał 5,5 / 0,89 MB | ok. 105 MB / 28 MB | ok. 440 MB / 118 MB |
 | Źródła `*.generated.ts` w repo | 3,1 MB | ok. 115 MB | ok. 480 MB |
 | Dane wejściowe w `data/` (gugik, osm, terrain, orto) | 15 MB | ok. 550 MB | ok. 2,3 GB |
 | Skan glitchy (`glitch-scan.test.ts`) | 72 s | ok. 45 min | ok. 3 h |
@@ -53,8 +53,53 @@ Różnice wobec wzorców i dlaczego:
   - Kontrole krawędzi kafli wyłączone do decyzji o scaleniu (decyzja 4.12).
 - **E5. Pilot.** Jedna nowa dzielnica surowo przez cały proces, z pomiarem czasu każdego kroku. Wycena z 4.12 dostaje realne tempo.
 
+### E0: kontrakt (4.12, gałąź feat/mapa-kafle-e0)
+
+**Pomiar dziś** (main `1b89f675`, 23 chunki, ok. 0,95 km²):
+- Paczka JS (`pnpm bundle:size`, nowe narzędzie `tools/bundle-size`: każdy bajt zbudowanego JS przypisany do źródła po mapie źródeł, jak `source-map-explorer`): razem 10,83 MB min / 3,02 MB gzip; sim 3,57 / 1,02 MB, z czego tablice miasta (`content/lublin/*.generated.ts`) 2,84 / 0,76 MB. Sprawdzone niezależnie buildem z pustymi tablicami: 7,99 / 2,26 MB, czyli dokładnie −2,84 / −0,76 MB. Największy plik (6,7 MB) to sim razem z engine (1,5 MB), częścią Babylona (0,96 MB) i UI (0,37 MB); bez tablic 3,87 MB. Szkic ADR-u podawał „5,5 MB treści z 6,7 MB”, prawie dwa razy za dużo (tabela w Kontekście poprawiona: na 147 km² liniowo ok. 440 MB min / 118 MB gzip zamiast 850 / 140).
+- Pamięć w node (test sesji bez renderera, heap po GC, trzy przebiegi): import treści `lublin` (tablice i rozkodowanie rekwizytów) +76,5 MB; import reszty `@seki/sim` +107 MB (moduły liczą przy imporcie struktury z całego miasta: grunt, indeksy, tłum, ruch); moduły sesji +71–77 MB; nowa gra i 60 kroków +22–24 MB; razem ok. 300 MB.
+- Czas w node (ciepła pamięć transformacji Vitesta): import `lublin` 0,27–0,34 s, import `@seki/sim` 6,6–8,1 s, moduły sesji 1,6–3,9 s, `setup` 0,39–0,49 s, `newGame` 0,23–0,31 s.
+- Przeglądarka (SwiftShader, `?models=off`, jeden przebieg jako raport, load 1,35): rozruch do `ready` 28,7 s; `prepare`: etap `city` 8,8 s, `shaders` 9,7 s; `usedJSHeapSize` 1,72 GB.
+
+**Kafel.**
+- 256 m, z całymi chunkami: chunk należy do kafla pod swoim środkiem. Chunki dzielnic mają 150–220 × 180–250 m, więc chunk wychodzi poza swój kwadrat najwyżej o pół chunka; dlatego kafle wokół gracza wybiera się po granicach chunków z indeksu (`mapTilesWithin`), nie po siatce.
+- Dziś 16 kafli po 1–4 chunki, 79–545 KB JSON (21–132 KB gzip). Przy 512 m: 9 kafli do 8 chunków i 1 MB JSON w jednym kaflu, czyli dłuższe parsowanie jednym kawałkiem przy tym samym zysku. Cały Lublin to ok. 2250 kafli 256 m, zwarta zabudowa (35 km²) ok. 530.
+- Warstwy: plik na warstwę kafla, jak warstwy danych World Partition: `chunks` (pisze `pnpm osm:build`) i `props` (pisze `pnpm osm:props`). Każdy generator pisze tylko swoją warstwę. Place budowy (`construction.generated.ts`, 7,6 KB, obiekty na kilku chunkach) zostają na razie w kodzie.
+- Indeks `map/index.json`: dla każdego kafla id, chunki z granicami i dla każdej warstwy SHA-256 tekstu pliku z rozmiarem. Gra trzyma indeks w całości od startu (dziś ok. 3 KB, na całe miasto ok. 0,5 MB; wtedy do podziału).
+
+**Format: JSON, gzip w transporcie** (pomiar na 16 kaflach 256 m, node, mediana z 5):
+- JSON 2870 KB; gzip-9 748 KB; brotli-11 614 KB; binarny prototyp (szkielet JSON i liczby jako varint z różnic setnych) 2085 KB, po gzip 827 KB.
+- Rozkodowanie całego miasta: `JSON.parse` 18 ms, gunzip i parse 28 ms, brotli i parse 32 ms, prototyp binarny 62 ms. Największy kafel: parse 3,8 ms.
+- Binarny po kompresji jest większy niż JSON po gzip i wolniejszy w JS, więc JSON. Brotli jest o 18% mniejszy, ale `DecompressionStream` w przeglądarkach i WebView zna na pewno tylko gzip i deflate.
+- W repo kafel leży jako tekst, nie `.json.gz`: jedna pozycja listy na linię jak dziś w tablicach, więc diff w PR i scalanie linia po linii zostają (ADR-0083: konflikt w danych w 5 z 30 scaleń), a git pakuje tekst z deltami, czego nie robi z blobami gzip. Gzip daje serwer albo krok budowania (decyzja przy E1, gdy będzie wiadomo, czy host kompresuje JSON).
+- Wersja `MAP_TILE_FORMAT = 1` w każdym pliku i w indeksie; czytelnik odmawia innej z komunikatem z obiema wersjami.
+- Skrót: SHA-256 tekstu pliku w indeksie. Służy pamięciom podręcznym (adres pliku ze skrótem, skan per kafel w E4) i sprawdzeniu, że indeks zgadza się z plikami.
+
+**Kontrakt** (`packages/core/src/ports/map-tile-port.ts`, zgoda w briefie orkiestratora 4.12):
+- `MapTilePort` dla gry: `index(): Promise<MapTileIndex>`, `load(id, layer): Promise<unknown>`; `MapTileSyncPort` dla testów i narzędzi: to samo synchronicznie, z dysku. Port przenosi JSON warstwy, jej kształt (typy chunków) zna sim.
+- `MAP_TILE_SIZE = 256`, `MAP_TILE_LAYERS = ["chunks", "props"]`, `mapTileAt`, `mapTileId` (`"<kolumna>_<wiersz>"`), `checkMapTileFormat`.
+- Promień: kafle z chunkiem bliżej niż `MAP_TILE_LOAD_RADIUS = 172 m` (44 m zwalniania ADR-0014 plus 128 m, czyli 2,5 s auta przy 50 m/s na pobranie) są w pamięci; zwalniane dopiero od `MAP_TILE_UNLOAD_RADIUS = 236 m` (histereza ćwierć kafla).
+
+**Różnice wobec wzorców (dopisek do Decyzji):**
+- World Partition wybiera komórki po siatce wokół źródła strumieniowania; my po granicach chunków z indeksu, bo chunk ADR-0014 nie leży w siatce 256 m.
+- Warstwy danych jak w World Partition, ale tylko dwie i stałe, bo każdą pisze inny generator.
+- Addressables trzymają katalog treści z kluczem i skrótem; nasz indeks jest takim katalogiem, ale z geometrią chunków, bo wybór po kluczu wymaga położenia.
+
+### E1: podział (4.12, wynik analizy przy E0)
+E1 w jednym PR-ze jest za duże i za ryzykowne. Tablice czyta synchronicznie przy imporcie modułu ok. 100 miejsc w `sim`, `engine`, `app` i narzędziach, a moduły sim liczą przy imporcie struktury z całego miasta (+107 MB, 7 s). Podział:
+- **E1a. Treść poza paczką JS, całe miasto ładowane przed grą.** Generator pisze warstwy kafli i indeks do `packages/app/public/map/` zamiast `*.generated.ts`. Rejestr kafli w sim (stan w `globalThis`, żeby osobne grafy modułów Vite w narzędziach widziały tę samą treść) instalowany przed importem reszty: w grze `boot.ts` pobiera indeks i wszystkie kafle, potem importuje `main`; w testach plik `setupFiles` z adapterem dyskowym; w narzędziach import instalatora jako pierwszy. Paczka −2,84 MB, pamięć i hash bez zmian, start nie wolniejszy (16 plików równolegle zamiast parsowania 2,84 MB JS). Do zrobienia przy okazji, bo inaczej zmiana kafla przejdzie bez testów:
+  - `tools/ci-scope`: dziś `packages/app/public/**` uruchamia tylko testy app i engine, a kafle muszą uruchamiać sim, skan i job „Map tables”;
+  - `tools/merge-main.sh`: konflikty w kaflach rozwiązywać jak w `*.generated.ts`;
+  - `pnpm test:related`: plik kafla nie ma importów, więc graf importów nie znajdzie zależnych testów; kafel ma liczyć się jak dawny plik tablicy;
+  - klucze pamięci miasta (`tools/osm-import/test/city.ts`, `INPUTS`) i skanu (`scan-cache`): kafle to wejście `osm:props`;
+  - `tools/osm-import/src/props-build.ts` podmienia moduł tablicy rekwizytów we własnym grafie Vite (`tableAs`): zostaje, jeśli warstwa `props` ma swój moduł;
+  - `tools/build-artifact.mjs`: pliki `map/*.json` do artefaktu;
+  - ok. 45 plików testów i narzędzi importuje `*.generated.ts` po ścieżce.
+- **E1b. Pochodne z całego miasta liczone leniwie i per chunk.** Moduły sim, które przy imporcie składają struktury z `LUBLIN_CHUNKS`, dostają pamięć per chunk albo per kafel. Bez zmian zachowania; pomiar pamięci przed i po.
+- **E1c. Strumieniowanie kafli wokół gracza.** `WorldStreamer` prosi o kafle w promieniu `MAP_TILE_LOAD_RADIUS`; etap `city` w `prepare` czeka na kafle wokół startu. Test: kolejność ładowania kafli nie zmienia stanu (złoty hash bez zmian, dwa równe przebiegi Lublina).
+
 ## Konsekwencje
 - Zmiana dotyka sim (ładowanie, id), core (port), persistence (migracja), tools (generator, skan) i app (serwowanie kafli). Każdy etap to osobny PR; E1 i E2 to ryzykowne zmiany symulacji i zapisu (CLAUDE.md: zawsze osobno).
-- Dopóki E1 nie wejdzie, nowe dzielnice nie trafiają do main (każda dokłada ok. 5,8 MB paczki na km²).
+- Dopóki E1 nie wejdzie, nowe dzielnice nie trafiają do main (każda dokłada ok. 3 MB paczki na km², pomiar E0).
 - Krawędzie dzielnic zostają niesprawdzone aż do scalenia całości: w tym czasie mogą tam być dziury, podwójne krawężniki i ucięte budynki. Skan je znajdzie po włączeniu kontroli krawędzi.
 - Dalszy krok (poza tym ADR): wielopoziomowe LOD dalekiego miasta dla całego Lublina (dziś `FarCity` obejmuje zestaw ręczny).
