@@ -49,8 +49,13 @@ export class NameRows {
     return this.at !== null && this.choose();
   }
 
-  /** Does the cell hold rows other than those its names may take now (it builds again)? */
-  stale(cell: Cell): boolean {
+  /** The cells whose plaques hold other names than those chosen build again. */
+  mark(cells: Iterable<Cell>): void {
+    for (const cell of cells) if (!cell.dirty && this.stale(cell)) cell.dirty = true;
+  }
+
+  /** Does the cell hold rows other than those its names may take now? */
+  private stale(cell: Cell): boolean {
     const want = new Set<string>();
     for (const id of cell.buildings) {
       const e = this.entries.buildings.get(id);

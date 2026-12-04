@@ -230,7 +230,7 @@ export class MapCity {
     }
     if (this.namesStale) {
       this.namesStale = false;
-      if (this.names.refresh()) this.markNames();
+      if (this.names.refresh()) this.names.mark(this.cells.values());
     }
     const dirty = [...this.cells].filter(([, cell]) => cell.dirty);
     // Every row of the names atlas is given back before any is taken again (#1349): the names chosen always fit.
@@ -245,11 +245,6 @@ export class MapCity {
     return changed;
   }
 
-  /** The cells whose plaques hold other names than those chosen build again. */
-  private markNames(): void {
-    for (const cell of this.cells.values()) if (!cell.dirty && this.names.stale(cell)) cell.dirty = true;
-  }
-
   /**
    * Levels of detail from the camera, the water's ripples and the signs' hum; the interior mode over
    * them (ADR-0082 §3.8): with `keep`, the box round a closed hall the eye is in, the cells, terrains
@@ -258,7 +253,7 @@ export class MapCity {
    */
   update(dt: number, eye: Vec3, frozen: boolean, keep: Box2 | null = null, focus: Vec3 = eye): void {
     this.look.update(dt, frozen);
-    if (this.names.focus(focus.x, focus.z)) this.markNames();
+    if (this.names.focus(focus.x, focus.z)) this.names.mark(this.cells.values());
     this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []));
     this.furniture.current?.update(eye);
     this.lamps.update(eye, keep === null, [focus.x, focus.z]);
