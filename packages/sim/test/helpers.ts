@@ -12,7 +12,7 @@ export const input = (partial: Partial<InputFrame> = {}): InputFrame => ({ ...EM
  */
 export const residentNamed = (sim: Simulation, name: number): number => {
   const n = name - 1_000_000;
-  const id = sim.streamer.residentId(Math.floor(n / 1_000), n % 1_000);
+  const id = sim.streamer.entityIds.residentId(Math.floor(n / 1_000), n % 1_000);
   if (id === null) throw new Error(`no resident ${name}`);
   return id;
 };

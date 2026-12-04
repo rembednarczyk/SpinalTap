@@ -1,0 +1,38 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { SAVE_SCHEMA_VERSION, type SaveSnapshot, TILE_ENTITY_BASE } from "@seki/core";
+import { Simulation } from "../src";
+
+/**
+ * A save holds no entity's id (ADR-0115 point 4): people by key, doors by key, the cars taken by
+ * their place. So a save made before the map tiles' entity ids (ADR-0115 commit 7) loads the same
+ * after them, with no new schema version. The saves of `fixtures/saves-before-tile-ids` were made by
+ * the code before that commit (W-3's job alarmed, its guards fighting on; a new game with the crowd
+ * and the traffic walked to Podzamcze), and that code loaded each back to the very same snapshot.
+ */
+
+const SAVES = new URL("./fixtures/saves-before-tile-ids/", import.meta.url);
+const read = (name: string): SaveSnapshot => JSON.parse(readFileSync(new URL(`${name}.json`, SAVES), "utf8")) as SaveSnapshot;
+const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
+
+/** A snapshot without its numeric `id` fields, were there any. */
+const withoutIds = (v: unknown): unknown =>
+  Array.isArray(v) ? v.map(withoutIds) : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k, x]) => !(k === "id" && typeof x === "number")).map(([k, x]) => [k, withoutIds(x)])) : v;
+
+describe("a save from before the tiles' entity ids (ADR-0115 point 4)", () => {
+  it.each([
+    ["w3-alarmed", "off"],
+    ["city", "high"],
+  ] as const)("loads the same: %s", (name, crowd) => {
+    const saved = read(name);
+    expect(saved.version).toBe(SAVE_SCHEMA_VERSION);
+    const loaded = Simulation.fromSnapshot(roundTrip(saved), undefined, crowd, crowd);
+    expect(withoutIds(roundTrip(loaded.snapshot(null, "t", "")))).toEqual(withoutIds(saved));
+    // The keyed people and devices of the tiles' chunks woke with their tiles' ids, not the allocator's they had
+    // when it was saved (a job's people, `c<n>-…`, keep the allocator's).
+    const tiled = new Set(loaded.streamer.chunks.filter((c) => c.tile !== undefined).map((c) => c.id));
+    const own = [...loaded.world].filter((e) => e.key && e.key !== "player" && !/^c\d+-/.test(e.key) && tiled.has(e.chunk ?? ""));
+    expect(own.length).toBeGreaterThan(3);
+    expect(own.filter((e) => e.id < TILE_ENTITY_BASE).map((e) => e.key)).toEqual([]);
+  });
+});

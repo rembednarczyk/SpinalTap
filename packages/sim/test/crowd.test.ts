@@ -59,7 +59,7 @@ const residents = (sim: Simulation, chunk?: string): Entity[] =>
 
 /** The ids the crowd gives the residents of every chunk (ADR-0041): its map tile's (ADR-0115 commit 7). */
 const residentIds = (sim: Simulation): Set<number> =>
-  new Set(sim.streamer.chunks.flatMap((_, order) => Array.from({ length: CROWD_CAP.high }, (_, i) => sim.streamer.residentId(order, i) ?? -1)));
+  new Set(sim.streamer.chunks.flatMap((_, order) => Array.from({ length: CROWD_CAP.high }, (_, i) => sim.streamer.entityIds.residentId(order, i) ?? -1)));
 
 const skipTo = (sim: Simulation, minute: number) => {
   const now = Math.floor((sim.clock.seconds % 86400) / 60);

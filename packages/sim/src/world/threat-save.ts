@@ -17,7 +17,7 @@ export const threatSnapshot = (world: World<Entity>, streamer: WorldStreamer, se
   const threat = session.lastThreat;
   if (!threat) return null;
   const shooter = world.entities.find((e) => e.id === threat.sourceId);
-  const source = shooter ? sourceKey(shooter) : streamer.actorKeys.keyOf(threat.sourceId);
+  const source = shooter ? sourceKey(shooter) : streamer.entityIds.keyOf(threat.sourceId);
   return source === undefined ? { tick: threat.tick } : { tick: threat.tick, source };
 };
 
@@ -29,6 +29,6 @@ export const threatSnapshot = (world: World<Entity>, streamer: WorldStreamer, se
 export const restoreThreat = (world: World<Entity>, streamer: WorldStreamer, flags: readonly string[], session: SessionState, saved: ThreatSnapshot | undefined): void => {
   if (!saved) return;
   const key = saved.source;
-  const id = key === undefined ? undefined : (world.entities.find((e) => sourceKey(e) === key)?.id ?? streamer.actorKeys.idOf(key, flags));
+  const id = key === undefined ? undefined : (world.entities.find((e) => sourceKey(e) === key)?.id ?? streamer.entityIds.idOf(key, flags));
   session.lastThreat = { tick: saved.tick, sourceId: id ?? 0 };
 };

@@ -86,8 +86,11 @@ export class WorldStreamer {
   readonly streamedOut: Set<EntityId>;
   /** Ids reserved for each chunk's background passers-by (ADR-0040); the passer-by system spawns them. */
   readonly passerbyIds: Map<string, readonly EntityId[]>;
-  /** Keys and ids of the keyed actors, those asleep with their chunk too (G-901: the last shooter). */
-  readonly actorKeys: Pick<StreamCatalog, "keyOf" | "idOf">;
+  /**
+   * The ids the catalog reserves: the keyed actors' by key, those asleep with their chunk too (G-901: the
+   * last shooter), and the crowd's residents' by chunk (ADR-0041, from the chunk's map tile, ADR-0115 point 3).
+   */
+  readonly entityIds: Pick<StreamCatalog, "keyOf" | "idOf" | "residentId">;
   /** The ground of these chunks (ADR-0043): their terrain, or the street plane. */
   readonly ground: GroundField;
   /** The level graph NPCs take between floors (ADR-0021): the city's, or a world of its own's (`ChunkDef.nav`). */
@@ -117,14 +120,9 @@ export class WorldStreamer {
     this.nav = chunks === WORLD_CHUNKS ? WORLD_NAV : mergeNav(...chunks.flatMap((c) => (c.nav ? [c.nav] : [])));
     this.catalog = new StreamCatalog(ids, chunks, devices, metro);
     this.passerbyIds = this.catalog.passerbyIds;
-    this.actorKeys = this.catalog;
+    this.entityIds = this.catalog;
     this.streamedOut = this.state.streamedOut;
     this.spawner = new ActorSpawner(this.state, this.catalog, this.ground, (p) => this.chunkIdAt(p), () => this.enemyScaling());
-  }
-
-  /** The id of resident `index` of the chunk at `order` in the table (ADR-0041, ADR-0115 point 3); null for one without room. */
-  residentId(order: number, index: number): EntityId | null {
-    return this.catalog.residentId(order, index);
   }
 
   /** A fresh entity id, for things spawned at run time (bags). */
