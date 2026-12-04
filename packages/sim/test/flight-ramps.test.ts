@@ -134,7 +134,7 @@ describe("flights' ramps in the city (G-236)", () => {
 
   it("are the city's terrain with the walls' steps (T-351), the steep ways (G-755) and the ground kept under the bridges' decks after them (G-736), the seams stitched last (G-748)", () => {
     const ways = new Map([...BROKEN].map(([id, g]) => [id, shapeWays(flightGrid(g, waySegments(WAY_RAMPS)), WAY_RAMPS)]));
-    expect(SHAPED_TERRAIN).toEqual(stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, ways)));
+    expect(new Map(SHAPED_TERRAIN)).toEqual(stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, ways)));
   });
 
   it("refines a grid by a whole factor without moving its surface", () => {

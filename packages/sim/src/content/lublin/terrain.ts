@@ -1,13 +1,12 @@
 import { type BlockStyle, type TerrainGrid, type Vec3, terrainHeightAt } from "@seki/core";
 import type { StaticProp } from "../builders";
-import { underDecks } from "./abutments";
+import { lazyArray, lazyMap } from "../lazy";
 import { breakGrid } from "./breaklines";
+import { chunkTerrain } from "./chunk-terrain";
 import { FLIGHT_CELL, type Pad, flightGrid, refineGrid, shapeGrid } from "./shape";
-import { shapeWays, wayRamps, waySegments } from "./steep-ways";
 import { bridgeDeckAt, deckGroundAt } from "./decks";
 import { DIG_PADS, FLIGHT_RAMPS, MAP_CHUNKS, PADS, RAMPS, STEEP_WAYS } from "./sites";
 import { surfaceLiftAt } from "./roads";
-import { stitchSeams } from "./seams";
 
 const inside = (b: { minX: number; maxX: number; minZ: number; maxZ: number }, x: number, z: number): boolean => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ;
 
@@ -44,19 +43,20 @@ export const siteGrid = (g: TerrainGrid, pads: readonly Pad[] = DIG_PADS): Terra
  * refined under them (`siteGrid`). The steps under retaining walls (`breaklines.ts`, T-351) are
  * laid after them, on a grid refined to `BREAK_CELL`, with the flights between the walls.
  */
-const LAID: ReadonlyMap<string, TerrainGrid> = new Map(
-  MAP_CHUNKS.map((c) => [c.id, breakGrid(shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, RAMPS)), FLIGHT_RAMPS), DIG_PADS, FLIGHT_RAMPS))]),
-);
+export const laidGrid = (c: { readonly terrain: TerrainGrid }): TerrainGrid =>
+  breakGrid(shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, RAMPS)), FLIGHT_RAMPS), DIG_PADS, FLIGHT_RAMPS));
+
+/**
+ * The terrain by chunk (ADR-0115): a chunk's grid is computed the first time it is read, from its
+ * own and its neighbours', to the bit what the pass over the whole map gives (`chunk-terrain.ts`).
+ */
+const TERRAIN = chunkTerrain({ chunks: MAP_CHUNKS, laid: laidGrid, ways: STEEP_WAYS, ground: deckGroundAt });
 /** The steep ways' stretches laid (G-755), read on the ground walked there: a way on a bridge's deck is not on the bank under it. */
-export const WAY_RAMPS = wayRamps(
-  STEEP_WAYS,
-  (x, z) => {
-    const c = MAP_CHUNKS.find((k) => inside(k.bounds, x, z));
-    return c ? terrainHeightAt(LAID.get(c.id)!, x, z) : 0;
-  },
-  deckGroundAt,
+export const WAY_RAMPS = lazyArray(() => TERRAIN.wayRamps());
+export const SHAPED_TERRAIN: ReadonlyMap<string, TerrainGrid> = lazyMap(
+  MAP_CHUNKS.map((c) => c.id),
+  (id) => TERRAIN.terrainOf(id),
 );
-export const SHAPED_TERRAIN: ReadonlyMap<string, TerrainGrid> = stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, new Map([...LAID].map(([id, g]) => [id, shapeWays(flightGrid(g, waySegments(WAY_RAMPS)), WAY_RAMPS)]))));
 
 /**
  * Ground height of the game's terrain at (x, z): the first chunk holding the point, or a bridge's
