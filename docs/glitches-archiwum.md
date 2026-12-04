@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1097 Uciekający omijają przechodniów tła, których zapis nie trzyma
+- Ważność: S3 · Zasięg: zapis i wczytanie w trakcie ucieczki cywila obok przechodnia tła
+- Opis: standingNear (flee-pursuit.ts) liczy stojących przechodniów tła (ADR-0040). Nie ma ich w zapisie, a gra wczytana stawia ich kilka cm dalej, więc uciekający idzie inną drogą: save-load-crowd-panic, ziarno 9, krok 412 (hash 72cc8654 wobec 12bdae25), odsłonięte przez oczy Seki na 1,50 m (feat/oczy-seki).
+- Status: naprawione (4.12, 1322 scalony); wcześniej: w naprawie (fix/uciekajacy-przechodnie)
+- Pakiet właściciela: sim (systems/ai)
+- Test przyjęcia: flee-standing-passerby: przechodzień tła nie jest przeszkodą uciekającego; save-load-crowd-panic z oczami 1,50 m
+
 ### G-1093 Najwyższy z tłumu (1,92 m) za kierownicą przebija dach niskiego auta
 - Ważność: S3 · Zasięg: każde niskie auto (sedan zbliżenia) z kierowcą wyglądu 4 (1,92 m), akt drive
 - Opis: Wierzchołki po skinningu (car-seat-model, pomiar 3.12 przy PR #1315): czubek głowy do 1,035 m; gdy klip Driving odchyla głowę w tył, pod opadający dach (1,004–1,018 m), wychodzi do 2,3 cm ponad dach w chwilach 1,0–2,0 s. Wygląd 3 (1,84 m) i Seki mieszczą się. underRoof trzyma głowę 2 cm pod wysokością przy odchyleniu, ale wysokość ta dla 1,92 m jest już przy dachu.
