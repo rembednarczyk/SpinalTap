@@ -27,9 +27,12 @@ from city_kit_gltf import png_bytes, scene_triangles, write_glb
 from city_kit_palette import GRID, SWATCHES, palette_images, swatch_uv
 from city_qem import qem_simplify
 from city_street_e2 import is_ccby
-from city_vehicle_atlas import body_image, cell_uv, compose, planar_uv
+from city_vehicle_atlas import BODY, body_image, cell_uv, compose, planar_uv
 from city_vehicle_cabin import cabin
 from city_vehicle_doors import cut_door
+from city_vehicle_lamps import lamp_pieces, lamps as rebuilt_lamps
+from city_vehicle_look_table import LOOKS
+from city_vehicle_rim import face as rim_face
 from city_vehicle_simplify import simplified
 from city_vehicle_trims import carpet, dial, fuchs, leather
 from city_vehicle_skin import skin_model
@@ -38,84 +41,6 @@ from city_props import to_srgb
 from city_vehicles import GLOWS, MAX_TRIS, SIZE, WHEELS, fit, lods
 
 Image.MAX_IMAGE_PIXELS = None
-
-PORSCHE = ('sketchfab-porsche-911-930-turbo', 'free_1975_porsche_911_930_turbo.glb')
-
-# key, body, source, options
-#   roles: material -> role of the palette versions ('lamp': headlight ahead, taillight behind, its housing trim)
-#   drop: materials left out; above: pieces reaching above this height (source units) left out (an aerial)
-#   wheel: the tyre's and the rim's materials (rebuilt); coat: the clear coat whose map shades the body's cell
-#   lens: (material, count): the lamps' clear glass, its largest pieces kept as the headlights' self-lit glass
-#   (the reflectors behind face every way), the smaller ones (indicators, fog lamps) the windows' dark glass: lit
-#   they shone by day, left out their chrome reflectors showed as white specks on the bumper (4.12)
-#   shell: (material, lowest y, width): the source's stand-in for a cabin, a closed black box from the belt to the
-#   roof (its pieces of that material wholly above the lowest y and wider than the width), left out: it would cross
-#   the driver at her chest
-#   height: the body's height (m), the real car's; else in proportion to the length
-#   seat: the driver's hips (`driverSeat` of the body in core, x mirrored: the file's +x is the game's left);
-#   cabin: the built cabin's sizes on the fitted body (`city_vehicle_cabin`); cabin_drop: (material, lo, hi): the
-#   source's own cabin pieces wholly in that box (fitted frame) left out, the built one in their place
-#   cells: material or drawn part -> (x, y, w, h) texels of the skin, code, gain; budget: material -> triangles
-#   door: the driver's door seen from its side in the fitted frame, convex parts of (z, y) counter-clockwise;
-#   door_cut: materials sliced along it besides the body and the glass (its window frame); side: x past which the
-#   driver's side's skin lies (the file's +x, the game's left)
-# The 930's cabin on its fitted body (`city_vehicle_cabin`, measured on the body 1.31 m high): the floor and the
-# door cards' plane (the sides' skin at 0.72-0.75 m), the belt, the door's run, the toe board and the firewall
-# before the front arches, the rear seats' front and the parcel shelf under the rear window (its foot at 0.96 m),
-# the dashboard's profile (z, y) from under the windscreen's foot (0.68 m, 0.89 m) to the firewall, the gauges'
-# middle, the gear lever, the steering wheel (centre y, z, radius 0.19 m as the 930's 380 mm, tilt), the cushion,
-# the seat back's recline as the game's driver lies (`car-seat-pose.ts`), the roof's outside over the cabin.
-PORSCHE_CABIN = {
-    'floor': 0.12, 'side': 0.68, 'belt': 0.86, 'sill': 0.29, 'door': (-0.44, 0.67), 'toe': 0.5, 'firewall': 0.78,
-    'rear_seat': -0.62, 'parcel': (-1.3, 0.9), 'dash': [(0.68, 0.875), (0.5, 0.875), (0.445, 0.865), (0.432, 0.855), (0.44, 0.6), (0.6, 0.55), (0.78, 0.55)],
-    'gauges': 0.8, 'gear': 0.15, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.21, 'recline': 35,
-    'roof_z': [-0.7, -0.4, -0.1, 0.18], 'roof_y': [1.247, 1.295, 1.31, 1.297],
-}
-
-LOOKS = [
-    # Lionsharp Studios' 930 Turbo (CC-BY 4.0, the user's pack of 4.12) on the hatchback's body (4.1 m, the real car
-    # 4.29 m), as high as the real car (1.31 m; its source in proportion would be 1.21 m).
-    ('veh-porsche', 'hatchback', PORSCHE, {
-        'roles': {'paint': 'paint', '930_plastics': 'trim', '930_chromes': 'metal', '930_lights': 'lamp', 'glass': 'glass-dark', 'black': 'dark', 'plate': 'trim-light',
-                  '930_lights_refraction': 'headlight'},
-        'drop': ('coat', 'material_0', '930_stickers', '930_wunderbaum'),
-        'lens': ('930_lights_refraction', 2),
-        'shell': ('black', 0.9, 1.2),
-        'above': 1.6,
-        'wheel': ('930_tire', '930_rim'),
-        'coat': 'coat',
-        'height': 1.31,
-        'seat': (0.3675, 0.33, -0.2665),
-        'cabin': PORSCHE_CABIN,
-        # The source's seats' backs and steering wheel (black), under the rear-view mirror.
-        'cabin_drop': ('black', (-0.5, 0.6, -0.5), (0.5, 1.09, 0.42)),
-        'cells': {
-            'paint': ((0, 0, 512, 512), 'tint', 1.0),
-            '930_plastics': ((512, 0, 512, 512), 'lit', 1.25),
-            'lamp': ((0, 512, 256, 256), 'glow', 1.0),
-            'lamp-housing': ((256, 512, 256, 256), 'lit', 1.0),
-            '930_chromes': ((512, 512, 256, 256), 'lit', 1.1),
-            'wheel': ((768, 512, 256, 256), 'lit', 1.0),
-            'glass': ((0, 768, 256, 256), 'lit', 0.55),
-            'black': ((256, 768, 64, 64), 'lit', 1.0),
-            'plate': ((320, 768, 64, 64), 'lit', 1.0),
-            'tyre': ((384, 768, 64, 64), 'lit', 1.0),
-            '930_lights_refraction': ((448, 768, 64, 64), 'glow', 1.0),
-            'lamp-tail': ((512, 768, 256, 256), 'glow', 2.2),
-            'gauge': ((768, 768, 128, 128), 'lit', 1.0),
-            'leather': ((896, 768, 128, 128), 'lit', 1.0),
-            'carpet': ((768, 896, 64, 64), 'lit', 1.0),
-            'headliner': ((832, 896, 64, 64), 'lit', 1.0),
-        },
-        'budget': {'paint': 780, 'black': 120, '930_plastics': 300, '930_chromes': 150, 'glass': 100, '930_lights': 150, 'plate': 12, '930_lights_refraction': 60},
-        # The door's panel below the belt, its window under the A-pillar and the mirror at its corner (convex parts).
-        'door': [[(-0.47, 0.287), (0.70, 0.287), (0.70, 0.866), (-0.47, 0.866)],
-                 [(-0.47, 0.866), (0.44, 0.866), (0.18, 1.213), (-0.47, 1.213)],
-                 [(0.40, 0.866), (0.56, 0.866), (0.56, 0.964), (0.40, 0.964)]],
-        'door_cut': ('930_plastics', '930_chromes'),
-        'side': 0.55,
-    }),
-]
 
 # Segments round a rebuilt wheel, and the share of its radius the rim's face takes.
 WHEEL_SEGMENTS = 14
@@ -182,7 +107,9 @@ def _tyres(T):
     if len(pieces) != 4:
         return None
     boxes = [(T[g].reshape(-1, 3).min(0), T[g].reshape(-1, 3).max(0)) for g in pieces]
-    corner = lambda b: (0 if (b[0][2] + b[1][2]) > 0 else 2) + (0 if (b[0][0] + b[1][0]) < 0 else 1)
+    # About the four's middle: a source car stands anywhere in its scene (the Datsun's 9 m off its origin).
+    mid = np.mean([lo + hi for lo, hi in boxes], 0)
+    corner = lambda b: (0 if (b[0][2] + b[1][2]) > mid[2] else 2) + (0 if (b[0][0] + b[1][0]) < mid[0] else 1)
     boxes.sort(key=corner)
     if [corner(b) for b in boxes] != [0, 1, 2, 3]:
         return None
@@ -191,12 +118,16 @@ def _tyres(T):
 
 def _source(folder, src, opts):
     """The source's kept triangles (materials of `roles`, the aerial and the dropped ones out), their normals, UVs and
-    material names, its tyres' wheels (axle, radius, width), and the json and blob (its images)."""
+    material names, its tyres' wheels (axle, radius, width), the json and blob (its images), and with `rim: 'source'`
+    the triangles of a rear wheel (tyre, rim and hub) for its face (`_rim_face`)."""
     P, N, mat, uv, j, blob = scene_triangles(os.path.join(folder, src[0], src[1]))
+    uv = np.nan_to_num(uv)
     names = np.array([j['materials'][m].get('name', '') if m >= 0 else '' for m in mat])
     found = _tyres(P[names == opts['wheel'][0]])
     if found is None:
         raise SystemExit(f'{src[1]}: no four tyres')
+    if opts.get('axles'):
+        P = _on_axles(P, found)
     keep = ~np.isin(names, list(opts['drop']) + list(opts['wheel']))
     if 'shell' in opts:
         shell, low, wide = opts['shell']
@@ -211,25 +142,87 @@ def _source(folder, src, opts):
         pieces = sorted(_pieces(P[idx]), key=lambda g: -np.linalg.norm(np.ptp(P[idx[g]].reshape(-1, 3), 0)))
         for g in pieces[count:]:
             names[idx[g]] = next(m for m, r in opts['roles'].items() if r == 'glass-dark')
+    hubs = _hubs(P, names, keep, found) if opts.get('hub') else np.zeros(len(P), int) - 1
+    keep &= hubs < 0
     # The aerial: a piece reaching above the body (its foot on the wing included).
     kept = np.flatnonzero(keep)
     for g in _pieces(P[kept]):
         if P[kept[g]][..., 1].max() > opts['above']:
             keep[kept[g]] = False
-    return P[keep], N[keep], uv[keep], names[keep], found, j, blob
+    rim = None
+    if opts.get('rim') == 'source':
+        f = found[3]
+        r = np.linalg.norm((P.mean(1) - f['axle'])[:, 1:], axis=-1)
+        near = (np.abs(P.mean(1)[:, 0] - f['axle'][0]) < f['width'] / 2 + 0.05) & (r < f['radius'] * 1.02)
+        sel = (hubs == 3) | (np.isin(names, list(opts['wheel'])) & near)
+        colour = {m.get('name', ''): to_srgb(np.asarray(m.get('pbrMetallicRoughness', {}).get('baseColorFactor', [1, 1, 1, 1])[:3])) for m in j['materials']}
+        rim = (P[sel], N[sel], np.array([colour[m] for m in names[sel]]), f)
+    return P[keep], N[keep], uv[keep], names[keep], found, j, blob, rim
+
+
+def _on_axles(P, found):
+    """The source and its four wheels about the wheels' middle in x and z (a car anywhere in its scene: the Datsun's
+    9 m off its origin), each pair of wheels on one axle (its middle): a steered wheel's box is off its hub (the
+    Datsun's front ones 6 cm apart along the car)."""
+    mid = np.mean([f['axle'] for f in found], 0) * [1, 0, 1]
+    for a, b in ((0, 1), (2, 3)):
+        yz = (np.array(found[a]['axle'])[1:] + np.array(found[b]['axle'])[1:]) / 2
+        for k in (a, b):
+            found[k]['axle'] = [found[k]['axle'][0] - mid[0], float(yz[0]), float(yz[1] - mid[2])]
+    return P - mid
+
+
+def _hubs(P, names, keep, found):
+    """The wheel (0-3) each kept triangle's piece lies wholly within (its centre, nuts, brake: within the tyre's radius
+    about the axle and its width), else -1: left out with the wheel, which is rebuilt."""
+    out = np.full(len(P), -1)
+    for m in set(names[keep].tolist()):
+        idx = np.flatnonzero((names == m) & keep)
+        for g in _pieces(P[idx]):
+            v = P[idx[g]].reshape(-1, 3)
+            for k, f in enumerate(found):
+                ax = np.asarray(f['axle'])
+                if (np.abs(v[:, 0] - ax[0]) < f['width'] / 2 + 0.03).all() and (np.linalg.norm(v[:, 1:] - ax[1:], axis=-1) < f['radius'] * 1.02).all():
+                    out[idx[g]] = k
+                    break
+    return out
 
 
 def _cabin_drop(P, names, opts):
     """The kept triangles of P (fitted frame) without the source's own cabin pieces (`cabin_drop`)."""
     keep = np.ones(len(P), bool)
-    if 'cabin_drop' in opts:
-        m, lo, hi = opts['cabin_drop']
+    drops = opts.get('cabin_drop', [])
+    for m, lo, hi in [drops] if drops and isinstance(drops[0], str) else drops:
         idx = np.flatnonzero(names == m)
         for g in _pieces(P[idx]):
             v = P[idx[g]].reshape(-1, 3)
             if (v.min(0) > lo).all() and (v.max(0) < hi).all():
                 keep[idx[g]] = False
     return keep
+
+
+def _split(P, names, opts):
+    """The material names with the pieces wholly in a box of `split` (fitted frame) under a name of their own, with
+    its own budget and role (the Datsun's headliner and pillars' trims, black as its grille, on a budget of their
+    own: by area and detail the black's 200 triangles gave them 23)."""
+    names = names.copy()
+    for new, (m, lo, hi) in opts.get('split', {}).items():
+        idx = np.flatnonzero(names == m)
+        for g in _pieces(P[idx]):
+            v = P[idx[g]].reshape(-1, 3)
+            if (v.min(0) > lo).all() and (v.max(0) < hi).all():
+                names[idx[g]] = new
+    return names
+
+
+def _with_lamps(HP, HN, HUV, HM, opts):
+    """The close-up's body with its rebuilt round lamps (`city_vehicle_lamps`) added, each triangle on its cell's
+    middle (flat cells), under a name of its role; the options with those names' roles."""
+    T, cells, roles = rebuilt_lamps(opts['lamps'])
+    uv = np.concatenate([cell_uv(np.full((1, 3, 2), 0.5), opts['cells'][c][0]) for c in cells])
+    names = np.array([f'rebuilt:{r}' for r in roles])
+    opts = {**opts, 'roles': {**opts['roles'], **{f'rebuilt:{r}': r for r in set(roles)}}}
+    return np.concatenate([HP, T]), np.concatenate([HN, flat_normals(T)]), np.concatenate([HUV, uv]), np.concatenate([HM, names]), opts
 
 
 def _rebuilt_wheels(P, found):
@@ -279,13 +272,13 @@ def _fit_xform(P, body, height=None):
 
 def _role(name, P, N, opts):
     """The palette role of a source triangle: its material's, a lamp a headlight facing ahead at the front, a
-    taillight facing back at the rear, else its housing."""
+    taillight facing back at the rear (or the look's `lamp_rear`), else its housing."""
     r = opts['roles'][name]
     if r != 'lamp':
         return r
     c, n = P.mean(0), N.mean(0)
     n = n / max(np.linalg.norm(n), 1e-12)
-    return 'headlight' if c[2] > 0 and n[2] > 0.3 else 'taillight' if c[2] < 0 and n[2] < -0.3 else 'trim-light'
+    return 'headlight' if c[2] > 0 and n[2] > 0.3 else opts.get('lamp_rear', 'taillight') if c[2] < 0 and n[2] < -0.3 else 'trim-light'
 
 
 def _skin_uvs(P, N, uv, names, opts):
@@ -329,18 +322,26 @@ def _wheel_meshes(rebuilt, opts):
     return np.concatenate(P), np.concatenate(N), np.concatenate(UV), roles
 
 
-def _skin(j, blob, opts):
+def _skin(j, blob, opts, rim=None):
     """The close-up's skin (`city_vehicle_atlas.compose`): each material's texture times its colour in its cell, the
-    body's from the clear coat's map (tinted), the lamps' glass self-lit, the drawn cells (`city_vehicle_trims`: the
-    wheel's Fuchs face, the gauges' dial, the seats' leather, the carpet), the parts without a texture flat."""
+    body's from the clear coat's map (tinted; flat without one), the lamps' glass self-lit, the drawn cells
+    (`city_vehicle_trims`: the wheel's Fuchs face, or the source's own wheel `rim` drawn by `city_vehicle_rim`, the
+    gauges' dial, the seats' leather, the carpet), the parts without a texture flat (the look's `flat` first)."""
     mats = {m.get('name', ''): m for m in j['materials']}
     lamp = next(m for m, r in opts['roles'].items() if r == 'lamp')
     drawn = {'wheel': lambda s: fuchs(s, RIM), 'gauge': dial, 'leather': leather, 'carpet': carpet}
+    if rim is not None:
+        P, N, colours, f = rim
+        drawn['wheel'] = lambda s: rim_face(P, N, colours, f['axle'], f['radius'], 1 if f['axle'][0] > 0 else -1, s)
+    flat, glow_at = opts.get('flat', {}), {**GLOW_AT, **opts.get('glow_at', {})}
     factor = lambda name: to_srgb(np.asarray(mats[name].get('pbrMetallicRoughness', {}).get('baseColorFactor', [1, 1, 1, 1])[:3]))
     entries = []
     for name, (cell, code, gain) in opts['cells'].items():
-        if name == 'paint':
-            image, color = body_image(_image(j, blob, mats[opts['coat']], 512)), (1, 1, 1)
+        if name in flat:
+            image, color = None, flat[name]
+        elif name == 'paint':
+            coat = _image(j, blob, mats[opts['coat']], 512) if opts['coat'] else None
+            image, color = (body_image(coat), (1, 1, 1)) if coat is not None else (None, (BODY,) * 3)
         elif name in ('lamp', 'lamp-housing', 'lamp-tail'):
             image, color = _image(j, blob, mats[lamp]), factor(lamp)
         elif name in drawn:
@@ -349,7 +350,7 @@ def _skin(j, blob, opts):
             image, color = None, FLAT[name]
         else:
             image, color = _image(j, blob, mats[name]), factor(name)
-        entries.append({'cell': cell, 'image': image, 'color': tuple(color), 'code': code, 'gain': gain, 'glow_at': GLOW_AT.get(name, 0.35)})
+        entries.append({'cell': cell, 'image': image, 'color': tuple(color), 'code': code, 'gain': gain, 'glow_at': glow_at.get(name, 0.35)})
     return compose(entries)
 
 
@@ -419,7 +420,7 @@ def _lite(P, roles, target, _reduce):
 
 def build_look(folder, out_dir, key, body, src, opts):
     """`<key>.glb` and `<key>-hi.glb` of one look in `out_dir`."""
-    P, N, uv, names, found, j, blob = _source(folder, src, opts)
+    P, N, uv, names, found, j, blob, rim = _source(folder, src, opts)
     rebuilt = _rebuilt_wheels(P, found)
     WP, WN, WUV, wroles = _wheel_meshes(rebuilt, opts)
     UV = _skin_uvs(P, N, uv, names, opts)
@@ -427,16 +428,19 @@ def build_look(folder, out_dir, key, body, src, opts):
     centre, scale = _fit_xform(np.concatenate([P, WP]), body, opts.get('height'))
     unit = lambda n: n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
     P, N, WP, WN = (P - centre) * scale, unit(N / scale), (WP - centre) * scale, unit(WN / scale)
-    keep = _cabin_drop(P, names, opts)
+    keep = _cabin_drop(P, names, opts) & ~lamp_pieces(P, opts.get('lamps'))
+    names = _split(P, names, opts)
     HP, HN, HUV, HM = simplified(P[keep], N[keep], UV[keep], names[keep], opts)
     # Fitted again (the simplification leaves it a few millimetres short of its body), as the near ones are.
     centre, scale = _fit_xform(np.concatenate([HP, WP]), body, opts.get('height'))
     HP, HN, WP, WN = (HP - centre) * scale, unit(HN / scale), (WP - centre) * scale, unit(WN / scale)
     WP, WN = _round(WP, WN)
+    if opts.get('lamps'):
+        HP, HN, HUV, HM, opts = _with_lamps(HP, HN, HUV, HM, opts)
     hroles = [_role(m, p, n, opts) for m, p, n in zip(HM, HP, HN)]
     credit = src[0] if is_ccby(src[0]) else None
     hi, hi_extras = _close_up(key, HP, HN, HUV, HM, (WP, WN, WUV), opts, credit)
-    color, glow = _skin(j, blob, opts)
+    color, glow = _skin(j, blob, opts, rim)
     albedo, palette_glow = palette_images()
     dst = os.path.join(out_dir, f'{key}-hi.glb')
     write_glb([hi], png_bytes(albedo), png_bytes(palette_glow), dst, {hi['key']: hi_extras}, SWATCHES, GRID, [(f'skin:{key}', color), (f'skin-glow:{key}', glow)])

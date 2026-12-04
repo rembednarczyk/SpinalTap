@@ -35,7 +35,7 @@ import { MapCitySlot } from "./map-city-slot";
 import type { SiteTexts } from "./mapcity/construction/site-signs";
 import { isMapView } from "./mapcity/map-city";
 import { MetroRide, type MetroRideView, type RideCast } from "./metro-ride";
-import { VehicleViews } from "./vehicle-views";
+import { type VehicleViews, streetVehicles } from "./vehicle-views";
 import { rungsNear } from "./ladder-hands";
 import { PropViews } from "./prop-views";
 import { RendererStats } from "./renderer-stats";
@@ -252,7 +252,8 @@ export class BabylonRenderer implements RenderPort {
       cityKit: this.cityKit,
       groundAt: (x, z) => this.map.current?.heightAt(x, z) ?? null,
     });
-    this.vehicles = new VehicleViews({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps), chase: () => (this.cameraTargetTransform?.seat === "driver" ? this.cameraTargetTransform.position : null) });
+    // Her car, chased by the camera, keeps its close-up (`streetVehicles`: the camera's target at the wheel).
+    this.vehicles = streetVehicles({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps) }, this);
     this.drones = new DroneViews({
       scene,
       kit: () => this.cityKit.kit, props: () => this.cityKit.props,

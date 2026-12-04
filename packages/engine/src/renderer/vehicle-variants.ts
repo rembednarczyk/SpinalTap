@@ -23,12 +23,15 @@ const CYBER: readonly VehicleVariant[] = [{ key: "veh-cyber", weight: 1 }];
 /**
  * The cars of the user's Drive pack (4.12, "option 3": each look with its close-up in a file of its own,
  * `city/vehicles/<key>.glb`) beside the sports car, on the bodies they fit: Lionsharp Studios' Porsche
- * 911 930 Turbo on the sedan's and the hatchback's. Without its file a look is not picked.
+ * 911 930 Turbo on the sedan's and the hatchback's, Karol Miklas's Datsun 240K GT (4.46 m long) on the
+ * sedan's alone (4.5 m; on the hatchback's 4.1 m it would be 9 % short at its height). Without its file a
+ * look is not picked.
  */
 const CARS: readonly VehicleVariant[] = [...CYBER, { key: "veh-porsche", weight: 1 }];
+const SEDANS: readonly VehicleVariant[] = [...CARS, { key: "veh-datsun", weight: 1 }];
 
 export const VEHICLE_VARIANTS: Readonly<Record<VehicleModel, readonly VehicleVariant[]>> = {
-  sedan: CARS,
+  sedan: SEDANS,
   hatchback: CARS,
   // A taxi in the city's amber.
   taxi: [{ key: "veh-cyber", weight: 1, paint: 4 }],

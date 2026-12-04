@@ -13,8 +13,9 @@ import { FakeRender, teleport } from "./story-helpers";
  * A car keeps its look through her taking it (4.12, "option 3": each look its own close-up with its seat,
  * door and wheels), headless: the renderer is handed the vehicle's body and seed (`model`, `tint`) as the
  * street's car, as her car once she has taken it, and as the car she left; the look the renderer picks from
- * them is the Porsche's every time, and the Porsche's close-up file has its own skin, wheels and door. A
- * look of the vehicles' props file was the only one before (`veh-cyber-hi`): no seed picked the Porsche.
+ * them is the look's every time (the Porsche 930's on a sedan or a hatchback, the Datsun 240K GT's on a sedan),
+ * and its close-up file has its own skin, wheels and door. A look of the vehicles' props file was the only one
+ * before (`veh-cyber-hi`): no seed picked the Porsche.
  */
 
 const audio: AudioPort = { play() {}, stopAll() {} };
@@ -29,7 +30,14 @@ const fileOf = (name: string): ArrayBuffer => {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 };
 const kit = parseCityKit(fileOf("city-kit.glb"));
-const props = mergeCityProps(mergeCityProps(parseCityProps(fileOf("city-props.glb")), parseCityProps(fileOf("vehicle-props.glb"))), parseCityProps(fileOf("vehicles/veh-porsche.glb")));
+const LOOKS = [
+  { key: "veh-porsche", name: "Porsche", models: ["sedan", "hatchback"] },
+  { key: "veh-datsun", name: "Datsun", models: ["sedan"] },
+] as const;
+const props = LOOKS.reduce(
+  (p, l) => mergeCityProps(p, parseCityProps(fileOf(`vehicles/${l.key}.glb`))),
+  mergeCityProps(parseCityProps(fileOf("city-props.glb")), parseCityProps(fileOf("vehicle-props.glb"))),
+);
 const has = (k: string) => kit.models.has(k) || props.models.has(k);
 type VehicleView = Extract<ViewDescriptor, { kind: "vehicle" }>;
 const lookOf = (v: VehicleView) => pickVehicleVariant(v.model, v.tint, has)?.key ?? null;
@@ -75,27 +83,31 @@ const getOut = (session: GameSession) => {
   settle(session, false);
 };
 
-describe("a car's look through her taking it (4.12)", () => {
-  it("has the Porsche's close-up in its own file: its skin, its four wheels and its driver's door", () => {
-    const near = props.models.get("veh-porsche")!;
-    expect(near.closeUp).toBe("veh-porsche-hi");
+describe.each(LOOKS)("a $name's look through her taking it (4.12)", (look) => {
+  const hiKey = `${look.key}-hi`;
+  const worn = { name: hiKey, wheels: 4, door: true };
+  const bodies: readonly string[] = look.models;
+
+  it("has its close-up in its own file: its skin, its four wheels and its driver's door", () => {
+    const near = props.models.get(look.key)!;
+    expect(near.closeUp).toBe(hiKey);
     const file = parseCityProps(fileOf(`vehicles/${near.closeUp}.glb`));
-    const hi = file.models.get("veh-porsche-hi")!;
-    expect(hi.skin).toBe("veh-porsche");
-    expect(file.skins?.get("veh-porsche")?.glow).not.toBeNull();
+    const hi = file.models.get(hiKey)!;
+    expect(hi.skin).toBe(look.key);
+    expect(file.skins?.get(look.key)?.glow).not.toBeNull();
     expect(hi.wheels).toHaveLength(4);
     expect(hi.door?.[1]).toBeGreaterThan(50);
   });
 
-  it("keeps a parked Porsche's look when she breaks into it, drives it and leaves it", () => {
+  it("keeps a parked car's look when she breaks into it, drives it and leaves it", () => {
     const { session, render } = start("off");
-    // A parked sedan or hatchback the Porsche's look falls to, its driver's side clear.
+    // A parked car the look falls to, its driver's side clear.
     const out = (c: (typeof PARKED_CARS)[number]) => VEHICLE_SIZE[c.model].width / 2 + 0.7;
     const stand = (c: (typeof PARKED_CARS)[number]) => ({ x: c.x - Math.cos(c.yaw) * out(c), z: c.z + Math.sin(c.yaw) * out(c) });
     const clear = (c: (typeof PARKED_CARS)[number]) => PARKED_CARS.every((o) => o === c || Math.hypot(o.x - stand(c).x, o.z - stand(c).z) > 3.5);
     const near = (c: (typeof PARKED_CARS)[number]) => Math.hypot(c.x - 400, c.z + 97);
-    const car = PARKED_CARS.filter((c) => (c.model === "sedan" || c.model === "hatchback") && clear(c) && lookOf({ kind: "vehicle", model: c.model, tint: c.tint }) === "veh-porsche").sort((a, b) => near(a) - near(b))[0];
-    expect(car, "a parked car in the Porsche's look").toBeDefined();
+    const car = PARKED_CARS.filter((c) => bodies.includes(c.model) && clear(c) && lookOf({ kind: "vehicle", model: c.model, tint: c.tint }) === look.key).sort((a, b) => near(a) - near(b))[0];
+    expect(car, `a parked car in the ${look.name}'s look`).toBeDefined();
     const at = stand(car!);
     teleport(session, at.x, at.z, car!.yaw, 0, car!.y + 0.05);
     for (let i = 0; i < 120 && session.sim.session.focusPrompt !== BREAK_IN_PROMPT; i++) step(session);
@@ -113,16 +125,16 @@ describe("a car's look through her taking it (4.12)", () => {
     const views = render.views.get(mine)!;
     expect(views.length).toBeGreaterThan(0);
     for (const v of views) {
-      expect(lookOf(v)).toBe("veh-porsche");
-      expect(closeUpOf(v)).toEqual({ name: "veh-porsche-hi", wheels: 4, door: true });
+      expect(lookOf(v)).toBe(look.key);
+      expect(closeUpOf(v)).toEqual(worn);
     }
     expect(views.every((v) => v.model === car!.model && v.tint === car!.tint)).toBe(true);
     expect([...session.sim.world].some((e: Entity) => e.id === mine && e.car !== undefined)).toBe(true);
   });
 
-  it("keeps a street Porsche's look when she takes it from the traffic and leaves it", () => {
+  it("keeps a street car's look when she takes it from the traffic and leaves it", () => {
     const { session, render } = start("high");
-    // Rush hour on Aleja Tysiąclecia (as the carjacking's own test): a Porsche driving there.
+    // Rush hour on Aleja Tysiąclecia (as the carjacking's own test): a car of the look driving there.
     const now = Math.floor((session.sim.clock.seconds % 86400) / 60);
     session.sim.enqueue({ type: "wait", minutes: (8 * 60 - now + 1440) % 1440 });
     step(session);
@@ -133,10 +145,10 @@ describe("a car's look through her taking it (4.12)", () => {
     for (let i = 0; i < 600 && !car; i++) {
       step(session);
       car = [...session.sim.world.with("vehicle")]
-        .filter((e): e is Car => e.view?.kind === "vehicle" && e.vehicle.v > 4 && lookOf(e.view) === "veh-porsche")
+        .filter((e): e is Car => e.view?.kind === "vehicle" && e.vehicle.v > 4 && lookOf(e.view) === look.key)
         .sort((a, b) => a.id - b.id)[0];
     }
-    expect(car, "a Porsche in the traffic").toBeDefined();
+    expect(car, `a ${look.name} in the traffic`).toBeDefined();
     const street = { model: car!.view.model, tint: car!.view.tint };
     expect(render.views.get(car!.id)?.at(-1)).toMatchObject(street);
     // She stands 6 m ahead of it in its lane, facing it: it stops for her.
@@ -154,8 +166,8 @@ describe("a car's look through her taking it (4.12)", () => {
     expect(views.length).toBeGreaterThan(0);
     for (const v of views) {
       expect(v).toMatchObject(street);
-      expect(lookOf(v)).toBe("veh-porsche");
-      expect(closeUpOf(v)).toEqual({ name: "veh-porsche-hi", wheels: 4, door: true });
+      expect(lookOf(v)).toBe(look.key);
+      expect(closeUpOf(v)).toEqual(worn);
     }
   });
 });

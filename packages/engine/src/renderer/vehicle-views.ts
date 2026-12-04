@@ -116,3 +116,22 @@ export class VehicleViews {
     for (const name of names) kit?.releaseSkin(name);
   }
 }
+
+/** What the street's vehicles see of the camera: the transform of the figure it follows (`BabylonRenderer`). */
+export interface ChaseCamera {
+  readonly cameraTargetTransform: Transform | null;
+}
+
+/**
+ * The renderer's street vehicles: their fleets know the car the camera chases (4.12, PR #1347), at the followed
+ * figure's place while she sits at the wheel (`Transform.seat`; seated, she is placed at her car's centre,
+ * ADR-0097), none on foot. Her car keeps its look's close-up, its door and its wheels, whatever passes nearer.
+ */
+export const streetVehicles = (deps: Omit<VehicleViewsDeps, "chase">, camera: ChaseCamera): VehicleViews =>
+  new VehicleViews({
+    ...deps,
+    chase: () => {
+      const t = camera.cameraTargetTransform;
+      return t?.seat === "driver" ? t.position : null;
+    },
+  });

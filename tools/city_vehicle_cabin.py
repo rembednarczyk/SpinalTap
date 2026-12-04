@@ -21,6 +21,9 @@ Usage: from city_vehicle_looks; `python3 -I tools/city_vehicle_cabin.py` runs th
 """
 import numpy as np
 
+# The 930's five round instruments in a row, the tachometer in the middle the largest: (across from the driver,
+# radius, segments round).
+DIALS = tuple(zip((-0.24, -0.12, 0, 0.12, 0.24), (0.042, 0.05, 0.058, 0.05, 0.042), (8, 10, 10, 10, 8)))
 
 class Parts:
     """Triangles with the way each faces (`want`, wound to it at the end), their cell and UVs."""
@@ -120,7 +123,9 @@ def _shell(m, c):
         m.quad(_v(a, cy + dip(a), zr), _v(b, cy + dip(b), zr), _v(b, cy + dip(b), zb), _v(a, cy + dip(a), zb), (0, 1, 0), 'leather', ((0, 0), (1, 0), (1, 1), (0, 1)))
         m.quad(_v(a, cy + dip(a), zb), _v(b, cy + dip(b), zb), _v(b, by - 0.06, bz + 0.12 - dip(b)), _v(a, by - 0.06, bz + 0.12 - dip(a)), (0, 0.5, 0.85), 'leather')
         m.quad(_v(a, by - 0.06, bz + 0.12 - dip(a)), _v(b, by - 0.06, bz + 0.12 - dip(b)), _v(b, by, bz), _v(a, by, bz), (0, 1, 0.2), 'black')
-    # The headliner under the roof, falling to the rails at its sides.
+    # The headliner under the roof, falling to the rails at its sides (unless the source's own is kept).
+    if not c.get('headliner', True):
+        return
     zs = c['roof_z']
     lx = [-side + 0.04, -0.3, 0.3, side - 0.04]
     y = lambda x, z: np.interp(z, zs, c['roof_y']) - 0.045 - (0.06 if abs(x) > 0.31 else 0.0)
@@ -149,9 +154,9 @@ def _dash(m, c, seat):
         m.quad(_v(x0, p[1], p[0]), _v(x1, p[1], p[0]), _v(x1, q[1], q[0]), _v(x0, q[1], q[0]), (0, 1, -0.6) if q[0] > p[0] - 0.05 else (0, 0.3, -1), 'black')
     for x, s in ((x0, -1), (x1, 1)):
         m.fan([_v(x, p[1], p[0]) for p in hood], _v(x, hood[0][1] + 0.01, hood[1][0]), (s, 0, 0), 'black')
-    # The five gauges: the tachometer in the middle the largest.
+    # The gauges (`dials`: across from the driver, radius, segments), the 930's five by default.
     face_z = prof[3][0] - 0.008
-    for dx, r, k in zip((-0.24, -0.12, 0, 0.12, 0.24), (0.042, 0.05, 0.058, 0.05, 0.042), (8, 10, 10, 10, 8)):
+    for dx, r, k in c.get('dials', DIALS):
         cx, cy = seat[0] + dx, c['gauges']
         a = np.linspace(0, 2 * np.pi, k, endpoint=False)
         front = [_v(cx + r * np.cos(t), cy + r * np.sin(t), face_z) for t in a]

@@ -10,6 +10,9 @@ Hoppe 1999) collapsing across the UV seams too (`Permissive`: the source's parts
   away (the coordinator's review of 4.12: over the whole material the plastics' 340 triangles went to the window
   frames, the bellows and the spoiler's lip vanished and the bumpers' ends showed torn); the parts smaller than a
   palm (`SPECK`, m²: clips, screws, the badges' frames) left out, on the panel they sit on.
+- A look's `speck` (m², the Datsun's 12 x 12 cm: its grille's slats and frames' strips, its over-fenders' bolts) in
+  place of `SPECK`, its `min_closed` in place of `MIN_CLOSED` (the Datsun's 17 closed chrome trims at 12 each took
+  204 of its 200), and its `layers`: of the parts of one box (a lamp's lenses, one over the other) the largest kept.
 - Grilles (`grilles`): vertex clustering (`simplifySloppy`, Rossignac and Borrel 1993) on a share of their material's
   budget, since collapse may not move a slot's rim off its line.
 
@@ -31,6 +34,8 @@ MIN_PART, MIN_CLOSED = 4, 12
 SPECK = 5e-3
 # A simplified part's area over its own by this share: it covers an opening it had.
 FILLED = 1.25
+# Parts whose boxes agree to this (m) lie in layers (the Datsun's lamps: three lenses each, one over the other).
+LAYER = 0.01
 
 
 def _borders(P):
@@ -56,24 +61,40 @@ def _area(P):
     return 0.5 * np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1)
 
 
-def by_part(P, A, budget):
-    """P [T, 3, 3] with attributes A down to about `budget` triangles part by part (see the module's text)."""
+def _layers(P, parts):
+    """The parts lying over a larger one of the same box (`LAYER`, m): a lamp's lens over its inner lenses."""
+    boxes, out = [], set()
+    for i, g in enumerate(parts):
+        v = P[g].reshape(-1, 3)
+        box = np.concatenate([v.min(0), v.max(0)])
+        if any(np.abs(box - b).max() < LAYER for b in boxes):
+            out.add(i)
+        else:
+            boxes.append(box)
+    return out
+
+
+def by_part(P, A, budget, speck=SPECK, layers=False, closed=MIN_CLOSED):
+    """P [T, 3, 3] with attributes A down to about `budget` triangles part by part (see the module's text); with
+    `layers` a part lying over another of the same box left out (`_layers`)."""
     parts = sorted(_pieces(P), key=lambda g: -_area(P[g]).sum())
     areas = np.array([_area(P[g]).sum() for g in parts])
-    shares = np.sqrt(areas * np.array([len(g) for g in parts])) * (areas >= SPECK)
+    under = _layers(P, parts) if layers else set()
+    shares = np.sqrt(areas * np.array([len(g) for g in parts])) * (areas >= speck) * np.array([i not in under for i in range(len(parts))])
     total = max(float(shares.sum()), 1e-12)
     outP, outA = [], []
     for g, a, share in zip(parts, areas, shares):
-        if a < SPECK:
+        if share == 0:
             continue
-        target = max(MIN_CLOSED if _borders(P[g]) < 0.02 * len(g) else MIN_PART, int(round(budget * share / total)))
+        target = max(closed if _borders(P[g]) < 0.02 * len(g) else MIN_PART, int(round(budget * share / total)))
         out = (P[g], A[g]) if len(g) <= target else _part(P[g], A[g], target, a)
         if out is None:
             print(f'    a part of {len(g)} triangles, {a:.4f} m2, left out: it covers its opening at {target}')
             continue
         outP.append(out[0])
         outA.append(out[1])
-    return np.concatenate(outP), np.concatenate(outA)
+    # Every part under the speck (a material of the source's left-overs, a lamp's rim around its rebuilt disc).
+    return (np.concatenate(outP), np.concatenate(outA)) if outP else (P[:0], A[:0])
 
 
 def _part(P, A, target, area):
@@ -108,7 +129,7 @@ def simplified(P, N, UV, names, opts):
             if not len(sel):
                 continue
             if kind == 'parts':
-                Q, B = by_part(P[sel], A[sel], target)
+                Q, B = by_part(P[sel], A[sel], target, opts.get('speck', SPECK), opts.get('layers', False), opts.get('min_closed', MIN_CLOSED))
             else:
                 Q, B = qem_simplify_attributes(P[sel], A[sel], target, WEIGHTS, 1.0, ('Permissive',), kind == 'grille')
             print(f'  {m:22s} {kind:6s} {len(sel):6d} -> {len(Q):5d} (budget {target})')

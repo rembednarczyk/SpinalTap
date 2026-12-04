@@ -1,0 +1,6 @@
+# vehicle-closeup-window: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+? closeup delivery:veh-cyber-hi
+? closeup hatchback:veh-cyber-hi
+? closeup sedan:veh-cyber-hi
+? closeup taxi:veh-cyber-hi
+? closeup van:veh-cyber-hi
