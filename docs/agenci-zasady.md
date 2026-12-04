@@ -52,6 +52,12 @@ Każdy agent (naprawiacz, budowniczy, łowca, weryfikator, kurator, zwiadowca) c
 - Zmiana wyglądu: zrzuty przed i po, które oglądasz (spec `e2e/glitch-shots.spec.ts`, `SHOTS`, `GLITCH_SPOTS` jako `[[nazwa,x,z,yaw,pitch]]`, `SHOT_HOUR=13`). Zrzuty, które trafią do użytkownika, rób z modelami postaci (`SHOT_MODELS=on`, także przez `pnpm shots:compare`); bez modeli (`models=off`) Seki i ludzie są proceduralnymi bryłami, a gra wygląda inaczej niż u gracza. Bez modeli zostają tylko pomiary i migawki testów. Zmiana NPR: migawka `--update-snapshots=all`, nową oglądasz przed commitem.
 - Zmiana importu, terenu albo pomostów: w raporcie podaj, co i o ile się przesuwa. Idzie to do przeglądu `topography-curator`.
 
+## Kontekst agenta: świeży zamiast wznowionego (4.12, prośba użytkownika o czyszczenie sesji)
+Agent nie wykona `/clear`: komendy z ukośnikiem działają tylko w wiadomości użytkownika. Odpowiednikiem czyszczenia jest nowy agent, bo każde wywołanie `Agent` startuje z pustym kontekstem, a wznowienie przez SendMessage niesie całą wcześniejszą rozmowę.
+- **Wznów** (SendMessage) tylko w dwóch przypadkach. Pierwszy: przerwę (limit API, restart). Drugi: poprawki do tego samego PR po weryfikacji, gdy agent zużył najwyżej ok. 300 tys. tokenów (linia `subagent_tokens` w powiadomieniu). Wtedy jego wiedza o zmianie jest warta więcej niż pusty kontekst.
+- **Uruchom nowego** przy nowym zadaniu, następnym etapie albo następnym commicie planu (także dla stałej roli `lublin-rozrost`: rola jest stała, a agent każdego commitu nowy), przy poprawkach agenta powyżej ok. 300 tys. tokenów i przy trzeciej rundzie tej samej poprawki. Brief nowego agenta wskazuje gałąź, ostatni SHA, ścieżki do raportu autora i raportów weryfikatora w scratchpadzie oraz listę uwag do zrobienia. Nie wkleja całej historii.
+- Agent sam kończy pracę raportem, a długie szczegóły zapisuje do pliku w scratchpadzie (punkt „Raport”), żeby następny agent mógł zacząć od pliku zamiast od rozmowy.
+
 ## Commit
 - Conventional Commits, małe kroki.
 - Trailer:
