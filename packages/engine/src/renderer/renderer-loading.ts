@@ -53,6 +53,11 @@ export class RendererLoading {
     });
   }
 
+  /** A start is being prepared behind the loading screen: the city builds whole, not a slice a frame. */
+  get preparing(): boolean {
+    return this.prep.active;
+  }
+
   /** The start under way leads nowhere any more (back to the title). */
   cancel(): void {
     this.runs++;

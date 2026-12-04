@@ -6,6 +6,7 @@ import type { CityProps } from "../city-props";
 import type { Obstacle } from "./facade-props";
 import { barrierBlock } from "./barrier-models";
 import { type FixedFurniture, WORLD_FURNITURE } from "./fixed-furniture";
+import { frameSlice } from "./frame-slice";
 import { LampHalos } from "./lamp-halos";
 import { cellKey } from "./map-index";
 import { type WorldProp, toWorld } from "./prop-batch";
@@ -39,21 +40,6 @@ export interface StreetPropsStats {
   /** Blocks drawing their far mesh. */
   readonly far: number;
 }
-
-/**
- * Time a frame bakes the detailed blocks for (ms), past the part it is in: a block of some hundred
- * thousand vertices is baked over frames, not in one that stalls (some hundred ms on a phone).
- */
-const BAKE_MS = 8;
-/**
- * A slow frame bakes this share of its own length, up to `BAKE_MAX_MS`: time slicing with a budget
- * in proportion to the frame (as engines amortise streaming by a fraction of the frame time). Under
- * a software renderer a frame takes a second and more, and 8 ms of it baked W-3's blocks over some
- * hundred frames: its perf scenes waited on them past their limit (backlog, CI times). At 60 or 30
- * frames a second the share is under `BAKE_MS` and nothing changes.
- */
-const BAKE_SHARE = 0.1;
-const BAKE_MAX_MS = 200;
 
 /** A block starts baking this far before it comes near (m), so its detail is ready when it does. */
 const PREFETCH = 40;
@@ -195,7 +181,7 @@ export class StreetProps {
       block.band = blockBand(d, this.lod, block.band);
       if (!block.baked && (block.band === "near" || d < this.lod.medium + PREFETCH)) due.push({ block, d, near: block.band === "near" });
     }
-    this.bakeDue(due, Math.min(BAKE_MAX_MS, Math.max(BAKE_MS, BAKE_SHARE * frame)));
+    this.bakeDue(due, frameSlice(frame));
     let waiting = 0;
     const drawn: Record<string, number> = {};
     for (const block of this.blocks.values()) {

@@ -34,6 +34,8 @@ import { FarCity } from "./far-city";
 import { MapCitySlot } from "./map-city-slot";
 import type { SiteTexts } from "./mapcity/construction/site-signs";
 import { isMapView } from "./mapcity/map-city";
+import { frameSlice } from "./mapcity/frame-slice";
+import { frameFocus } from "./frame-focus";
 import { MetroRide, type MetroRideView, type RideCast } from "./metro-ride";
 import { VehicleViews } from "./vehicle-views";
 import { rungsNear } from "./ladder-hands";
@@ -252,7 +254,7 @@ export class BabylonRenderer implements RenderPort {
       cityKit: this.cityKit,
       groundAt: (x, z) => this.map.current?.heightAt(x, z) ?? null,
     });
-    this.vehicles = new VehicleViews({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps), chase: () => (this.cameraTargetTransform?.seat === "driver" ? this.cameraTargetTransform.position : null) });
+    this.vehicles = new VehicleViews({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps), chase: () => frameFocus(this.cameraTargetTransform, this.metro.view, eye).chase });
     this.drones = new DroneViews({
       scene,
       kit: () => this.cityKit.kit, props: () => this.cityKit.props,
@@ -437,7 +439,10 @@ export class BabylonRenderer implements RenderPort {
       this.wet?.invalidate();
     }
     const city = this.map.current;
-    if (city?.flush()) this.wet?.invalidate();
+    // The cells come in a slice of the frame nearest the player first (ADR-0115 commit 5); behind the
+    // loading screen and in the reference frame all at once.
+    const slice = this.loading.preparing || this.stage.options.reference ? Infinity : frameSlice(dt * 1000);
+    if (city?.flush(slice, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place)) this.wet?.invalidate();
     this.metro.update(dt);
     this.characters.update(dt, this.stage.options.reference);
     this.crowd.update(dt, this.stage.options.reference);
@@ -458,8 +463,8 @@ export class BabylonRenderer implements RenderPort {
     this.metro.afterCamera();
     // Shadow and light slots follow what the camera looks at (the player, the metro car or the fixed
     // reference view): the shadow shrinks to what it shows, the slots go to the lights most important there.
-    const focus = target && !this.metro.active ? target.position : this.rig.camera.position;
-    city?.update(dt, this.rig.camera.position, this.stage.options.reference, this.w3.interior ? W3_KEEP : null, focus, this.metro.namesFocus(focus));
+    const { light: focus, place } = frameFocus(target, this.metro.view, this.rig.camera.position);
+    city?.update(dt, this.rig.camera.position, this.stage.options.reference, this.w3.interior ? W3_KEEP : null, focus, place);
     if (city) this.props.updateGlow(this.rig.camera.position, this.map.sight);
     this.props.updateInteriors(this.rig.camera.position);
     const moved = this.shadow.update(focus, this.rig.camera);

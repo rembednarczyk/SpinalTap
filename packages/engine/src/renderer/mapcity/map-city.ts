@@ -10,7 +10,7 @@ import { SiteTexts, siteBoardSpots } from "./construction/site-signs";
 import { FaraHoloState, faraHoloSpot } from "./fara-holo-signs";
 import { type MapLod, streamCells } from "./cell-stream";
 import { landmarkAt } from "./landmarks";
-import { type CellLod, MapCells, cellMeshes, releaseCell } from "./map-cells";
+import { type Cell, type CellLod, MapCells, cellMeshes, releaseCell } from "./map-cells";
 import { closeOff } from "./interior-mode";
 import { type MapCityStats, mapCityMeshes, mapCityStats } from "./map-city-stats";
 import { MapEntries } from "./map-entries";
@@ -19,7 +19,7 @@ import { SceneLamps } from "./scene-lamps";
 import { cellKey, grow } from "./map-index";
 import { MapLook } from "./map-look";
 import { NameRows } from "./name-rows";
-import { type Box2, type P2, boundsOf, centroid, cleanRing } from "./polygon";
+import { type Box2, type P2, boundsOf, centroid, cleanRing, distanceToBox } from "./polygon";
 
 export type { CellLod } from "./map-cells";
 export type { MapLod } from "./cell-stream";
@@ -47,6 +47,8 @@ export interface MapCityDeps {
   readonly siteTexts?: SiteTexts;
   /** The fara's hologram on or off (ADR-0108); on without. */
   readonly faraHolo?: FaraHoloState;
+  /** Milliseconds for the cells' slice of a frame (tests); `performance.now` by default. */
+  readonly now?: () => number;
 }
 
 const toRing = (outline: readonly { x: number; z: number }[], at: Vec3): P2[] => cleanRing(outline.map((p) => ({ x: p.x + at.x, z: p.z + at.z })));
@@ -84,6 +86,9 @@ export class MapCity {
   /** The fara's hologram's state and the version of it the cells were built with. */
   private readonly faraHolo: FaraHoloState;
   private faraSeen = 0;
+  /** Cells left to build after the last flush, for later frames. */
+  private pending = 0;
+  private readonly now: () => number;
 
   constructor(private readonly deps: MapCityDeps) {
     this.look = new MapLook(deps);
@@ -95,6 +100,7 @@ export class MapCity {
     this.furniture = new MapFurniture({ scene: deps.scene, materials: deps.materials, quality: deps.quality });
     this.lamps = new SceneLamps(deps.materials);
     this.lod = MAP_LOD[deps.quality];
+    this.now = deps.now ?? (() => performance.now());
     const terrain = deps.materials.get("mapTerrain");
     // Terrain gives way in depth to the surfaces laid on it, at any distance.
     terrain.zOffset = 2;
@@ -210,8 +216,14 @@ export class MapCity {
     return this.entries.surfaceLift(x, y, z);
   }
 
-  /** Rebuilds what changed: terrain meshes and the cells' far, sign and ground meshes. */
-  flush(): boolean {
+  /**
+   * Rebuilds what changed: terrain meshes and the cells' far, sign and ground meshes. With a `slice`
+   * (ms, `frameSlice`) and the place to start `from` (the player, the rider's destination platform),
+   * the cells nearest it first, till the slice is spent but at least one, and the rest in the next
+   * frames (ADR-0115 commit 5); without, every cell (a reset, the loading screen, the reference
+   * frame, tests). The picture once the queue is through is the same.
+   */
+  flush(slice = Infinity, from: P2 | null = null): boolean {
     let changed = this.furniture.current?.flush() ?? false;
     // The sites' board texts changed (another language, ADR-0087 stage 2): the cells with boards build their signs again.
     if (this.siteTexts.version !== this.textsSeen) {
@@ -232,22 +244,61 @@ export class MapCity {
       this.namesStale = false;
       if (this.names.refresh()) this.names.mark(this.cells.values());
     }
-    const dirty = [...this.cells].filter(([, cell]) => cell.dirty || cell.signsDirty);
-    // Every row of the names atlas is given back before any is taken again (#1349): the names chosen always fit.
-    for (const [key, cell] of dirty) {
-      changed = true;
+    const due = [...this.cells].filter(([, cell]) => cell.dirty || cell.signsDirty);
+    if (due.length === 0) return changed;
+    // Before the first update no names are chosen yet and there is no player to start from: everything at once.
+    if (Number.isFinite(slice) && from && this.names.focused) this.buildNearest(due, from, slice);
+    else this.buildAll(due);
+    return true;
+  }
+
+  /** Every cell due at once. Every row of the names atlas is given back before any is taken again (#1349): the names chosen always fit. */
+  private buildAll(due: readonly (readonly [string, Cell])[]): void {
+    for (const [key, cell] of due) {
       this.builder.releaseNames(cell);
-      if (!cell.dirty) continue;
-      releaseCell(cell);
-      if (cell.buildings.size === 0 && cell.grounds.size === 0) this.cells.delete(key);
+      if (cell.dirty) this.release(key, cell);
     }
-    // A cell whose plaques' names changed builds its signs alone, from its frames.
-    for (const [key, cell] of dirty) {
-      if (!cell.dirty) this.builder.signs(cell);
-      else if (this.cells.has(key)) this.builder.cell(cell);
-      cell.dirty = false;
+    for (const [key, cell] of due) this.build(key, cell);
+    this.pending = 0;
+  }
+
+  /**
+   * The cells due nearest `focus` first (time slicing, as `StreetProps` bakes its blocks), for `slice`
+   * ms. A cell left for later keeps its meshes, so the picture never has holes, but the rows of the
+   * names atlas it holds for names it may no longer take go back now, with its signs till it builds:
+   * so the names chosen always fit (#1349), whichever cells wait.
+   */
+  private buildNearest(due: [string, Cell][], focus: P2, slice: number): void {
+    for (const [, cell] of due) {
+      if (!this.builder.releaseNames(cell, (n) => !this.names.allows(n))) continue;
+      cell.signs?.dispose(false, false);
+      cell.signs = null;
     }
-    return changed;
+    const d = new Map(due.map(([key, cell]) => [key, distanceToBox(focus.x, focus.z, cell.bounds)]));
+    due.sort((a, b) => d.get(a[0])! - d.get(b[0])!);
+    const start = this.now();
+    let built = 0;
+    for (const [key, cell] of due) {
+      if (built > 0 && this.now() - start >= slice) break;
+      this.builder.releaseNames(cell);
+      if (cell.dirty) this.release(key, cell);
+      this.build(key, cell);
+      built++;
+    }
+    this.pending = due.length - built;
+  }
+
+  /** A cell to build again lets go of its meshes; one left with nothing goes. */
+  private release(key: string, cell: Cell): void {
+    releaseCell(cell);
+    if (cell.buildings.size === 0 && cell.grounds.size === 0) this.cells.delete(key);
+  }
+
+  /** A cell whose plaques' names changed builds its signs alone, from its frames. */
+  private build(key: string, cell: Cell): void {
+    if (!cell.dirty) this.builder.signs(cell);
+    else if (this.cells.has(key)) this.builder.cell(cell);
+    cell.dirty = false;
   }
 
   /**
@@ -283,9 +334,9 @@ export class MapCity {
     return this.waiting === 0;
   }
 
-  /** Near cells and street props still to build after the last update (the loading bar, ADR-0057). */
+  /** Cells, near cells and street props still to build after the last update (the loading bar, ADR-0057). */
   get waiting(): number {
-    return this.waitingNear + (this.furniture.current?.waiting ?? 0);
+    return this.pending + this.waitingNear + (this.furniture.current?.waiting ?? 0);
   }
 
   /** The facade props have loaded (ADR-0058): the near meshes are rebuilt with them. */

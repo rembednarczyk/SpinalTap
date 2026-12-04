@@ -142,10 +142,16 @@ export class CellBuilder {
     return m;
   }
 
-  /** Gives back the rows of the names atlas the cell's plaques took (G-916). */
-  releaseNames(cell: Cell): void {
-    for (const name of cell.names) this.deps.signs.release(name);
-    cell.names = [];
+  /**
+   * Gives back the rows of the names atlas the cell's plaques took (G-916), or only those of the names
+   * `which` picks; true when it gave back any.
+   */
+  releaseNames(cell: Cell, which: (name: string) => boolean = () => true): boolean {
+    const kept = cell.names.filter((name) => !which(name));
+    if (kept.length === cell.names.length) return false;
+    for (const name of cell.names) if (which(name)) this.deps.signs.release(name);
+    cell.names = kept;
+    return true;
   }
 
   /** The cell's ground with its water field (ADR-0084), piece by piece, and its water. */

@@ -23,7 +23,8 @@ export const streamCells = (cells: Iterable<Cell>, eye: Vec3, lod: MapLod, build
   for (const cell of cells) {
     const d = Math.hypot(distanceToBox(eye.x, eye.z, cell.bounds), Math.max(eye.y - 2, 0));
     const wantNear = d < lod.near + (cell.lod === "near" ? 15 : 0);
-    if (wantNear && (cell.nearDirty || !cell.near) && cell.frames.length > 0) {
+    // A cell waiting to build again (`MapCity.flush`) builds its detail from its new frames, not its old ones.
+    if (wantNear && (cell.nearDirty || !cell.near) && cell.frames.length > 0 && !cell.dirty) {
       if (builds < NEAR_BUILDS_PER_FRAME) {
         buildNear(cell);
         builds++;

@@ -73,9 +73,9 @@ export class MetroRide {
     return this.ride !== null;
   }
 
-  /** `namesFocus` of the ride on now. */
-  namesFocus(focus: Vec3): Vec3 {
-    return namesFocus(this.ride, focus);
+  /** The ride on now, null between rides. */
+  get view(): MetroRideView | null {
+    return this.ride;
   }
 
   /** Meshes of the car and its layers (debug, tests). */
