@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { VEHICLE_SIZE } from "../../../packages/core/src";
+import { VEHICLE_SIZE, driverSeat, vehicleSpec } from "../../../packages/core/src";
 import type { VehicleTemplate } from "../../../packages/engine/src/renderer/vehicle-models";
+import { windowHits } from "../../../packages/engine/test/vehicle-probes";
 import { vehicleFaults } from "./vehicle-pieces";
 
 /**
@@ -28,6 +29,19 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     const t = VEHICLE_SIZE.trolleybus;
     expect(vehicleFaults("trolleybus", "near", box(-t.width / 2, 0, -t.length / 2, t.width / 2, 6.05, t.length / 2))).toEqual({});
     expect(vehicleFaults("trolleybus", "far", box(-t.width / 2, 0, -t.length / 2, t.width / 2, 6.05, t.length / 2))).toHaveProperty("vehicle-off-body");
+  });
+
+  it("finds a close-up's window hidden from the driver's seat by a face turned to her, not by one turned away (G-1104)", () => {
+    const seat = driverSeat(vehicleSpec("sedan"));
+    const side = Math.sign(seat.x) * 0.7;
+    // A slab over the driver's door from inside: a quad at her side, 0.5 to 2 m up, the door's length and more.
+    const slab = (facing: number): VehicleTemplate => {
+      const positions = new Float32Array([side, 0.5, -1, side, 2, -1, side, 2, 3, side, 0.5, 3]);
+      const normals = new Float32Array([0, 1, 2, 3].flatMap(() => [-Math.sign(seat.x) * facing, 0, 0]));
+      return { positions, normals, uvs: new Float32Array(8), colors: new Float32Array(16), indices: new Uint32Array([0, 1, 2, 0, 2, 3]), vertexCount: 4 };
+    };
+    expect(windowHits(slab(1), seat)).toHaveLength(3);
+    expect(windowHits(slab(-1), seat)).toEqual([]);
   });
 
   it("finds a look short of its body, and one off the road", () => {
