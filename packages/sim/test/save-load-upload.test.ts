@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, type DomainState, type HeatState, QUICKHACKS, type SaveSnapshot } from "@seki/core";
-import { type Entity, SIM_HZ, Simulation, gangerEntity } from "../src";
+import { type Entity, SIM_HZ, Simulation, gangerEntity, EYE_HEIGHT } from "../src";
 import { ALLEY_START, alleySim, collect, input } from "./helpers";
 
 /**
@@ -19,7 +19,7 @@ const lookAt = (sim: Simulation, e: Entity): void => {
   const dx = e.position.x - me.position.x;
   const dz = e.position.z - me.position.z;
   me.yaw = Math.atan2(dx, dz);
-  me.pitch = Math.atan2(me.position.y + 1.62 - (e.position.y + 1.25), Math.hypot(dx, dz));
+  me.pitch = Math.atan2(me.position.y + EYE_HEIGHT - (e.position.y + 1.25), Math.hypot(dx, dz));
 };
 
 /**

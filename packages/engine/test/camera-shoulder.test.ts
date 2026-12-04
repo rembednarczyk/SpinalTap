@@ -88,6 +88,8 @@ describe("TPP camera aimed from close up (G-275)", () => {
 const shooter = (yaw: number, pitch: number, crouch: number, aim: number): Entity =>
   ({
     id: 1,
+    // Her eyes, not anyone's: `eyeOf` picks them by the flag (ADR-0097, "Oczy Seki").
+    player: true,
     position: { x: 3, y: 0.5, z: -2 },
     prevPosition: { x: 3, y: 0.5, z: -2 },
     yaw,

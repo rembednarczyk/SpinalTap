@@ -12,7 +12,7 @@ import {
   spendAttributePoint,
   xpForLevel,
 } from "@seki/core";
-import { SIM_DT, Simulation, cyberCapacityOf, w3, gangerEntity, playerStatsOf, type Entity } from "../src";
+import { SIM_DT, Simulation, cyberCapacityOf, w3, gangerEntity, playerStatsOf, type Entity, EYE_HEIGHT } from "../src";
 import { STREET_START, collect, input, run, streetSim, teleportPlayer } from "./helpers";
 import { emptySquare, enemyAt, secondsToAlarm } from "./stealth-scenes";
 
@@ -110,7 +110,7 @@ describe("attribute points in the running game (ADR-0059, stage 2)", () => {
       const p = sim.player()!.position;
       sim.world.add(gangerEntity(90010, { key: "test-guard", position: { ...p, x: p.x - 8 }, yaw: Math.PI / 2 }, null, 1e6, "nabrzeze-1-1", undefined, "tessen_guard"));
       // Looking at its chest: the scanner's focus follows the view.
-      sim.player()!.pitch = Math.atan2(1.62 - 1.25, 8);
+      sim.player()!.pitch = Math.atan2(EYE_HEIGHT - 1.25, 8);
       const started = collect<DomainEvents["QuickhackStarted"]>(sim, "QuickhackStarted");
       sim.step(input({ scan: true }));
       sim.step(input({ scan: true, quickhack: 1 }));

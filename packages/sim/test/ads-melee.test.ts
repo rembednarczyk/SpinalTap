@@ -175,7 +175,8 @@ describe("melee combo and arc (ADR-0019)", () => {
     };
     expect(zoneAt(0.6)).toBe("leg");
     expect(zoneAt(0)).toBe("torso");
-    expect(zoneAt(-0.25)).toBe("head");
+    // From her eyes at 1.50 m (EYE_HEIGHT): the head of a 1.8 m body wants a higher swing than from 1.62 m (-0.25 before 3.12).
+    expect(zoneAt(-0.4)).toBe("head");
   });
 
   it("deals the weapon's damage times the strike's, and the finisher hits harder", () => {

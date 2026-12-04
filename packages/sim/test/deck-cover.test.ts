@@ -1,6 +1,6 @@
 import type { Vec3 } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { type ChunkDef, Simulation } from "../src";
+import { type ChunkDef, Simulation, NPC_EYE_HEIGHT } from "../src";
 import { makeDeck } from "../src/world/deck";
 import { chestOf, clearSight, eyeOf, hitscan, lineOfSight, rayGeometry } from "../src/world/hitscan";
 import { gridOf } from "./terrain-world";
@@ -53,7 +53,7 @@ describe("a bridge's deck stops shots and sight between over and under it (G-071
 
   it("a shot from the deck at a target under it hits the deck", () => {
     const sim = floorSim({ x: 20, y: 0, z: 0 });
-    const shot = shootAtPlayer(sim, { x: 24, y: DECK_Y + 1.62, z: 1 });
+    const shot = shootAtPlayer(sim, { x: 24, y: DECK_Y + NPC_EYE_HEIGHT, z: 1 });
     expect(shot.hitPlayer).toBe(false);
     expect(shot.point.y).toBeGreaterThan(DECK_Y - 1);
     expect(shot.point.y).toBeLessThanOrEqual(DECK_Y + 1e-6);
@@ -61,7 +61,7 @@ describe("a bridge's deck stops shots and sight between over and under it (G-071
 
   it("a shot from under the deck at the player on it hits the deck's underside", () => {
     const sim = floorSim({ x: 20, y: DECK_Y, z: 0 });
-    const shot = shootAtPlayer(sim, { x: 26, y: 1.62, z: -1 });
+    const shot = shootAtPlayer(sim, { x: 26, y: NPC_EYE_HEIGHT, z: -1 });
     expect(shot.hitPlayer).toBe(false);
     expect(shot.point.y).toBeLessThan(DECK_Y);
     expect(shot.point.y).toBeGreaterThan(DECK_Y - 1);
@@ -78,23 +78,23 @@ describe("a bridge's deck stops shots and sight between over and under it (G-071
 
   it("a witness under the deck does not see the player on it, nor the player on it one under it", () => {
     const sim = floorSim({ x: 20, y: DECK_Y, z: 0 });
-    const witness = { x: 23, y: 1.62, z: 0 };
+    const witness = { x: 23, y: NPC_EYE_HEIGHT, z: 0 };
     expect(clearSight(sim.world, witness, chestOf(sim.player()!))).toBe(false);
     expect(lineOfSight(sim.world, eyeOf(sim.player()!), { x: 23, y: 1.25, z: 0 })).toBe(false);
   });
 
   it("a shot along the deck, one from beside it under it and one from far over it still hit", () => {
     const onDeck = floorSim({ x: 20, y: DECK_Y, z: 0 });
-    expect(shootAtPlayer(onDeck, { x: 5, y: DECK_Y + 1.62, z: 1 }).hitPlayer).toBe(true);
+    expect(shootAtPlayer(onDeck, { x: 5, y: DECK_Y + NPC_EYE_HEIGHT, z: 1 }).hitPlayer).toBe(true);
     expect(shootAtPlayer(onDeck, { x: 20, y: DECK_Y + 6, z: 25 }).hitPlayer).toBe(true);
     const under = floorSim({ x: 20, y: 0, z: 0 });
-    expect(shootAtPlayer(under, { x: 20, y: 1.62, z: 15 }).hitPlayer).toBe(true);
-    expect(shootAtPlayer(under, { x: -10, y: 1.62, z: 0 }).hitPlayer).toBe(true);
-    expect(clearSight(under.world, { x: 20, y: 1.62, z: 15 }, chestOf(under.player()!))).toBe(true);
+    expect(shootAtPlayer(under, { x: 20, y: NPC_EYE_HEIGHT, z: 15 }).hitPlayer).toBe(true);
+    expect(shootAtPlayer(under, { x: -10, y: NPC_EYE_HEIGHT, z: 0 }).hitPlayer).toBe(true);
+    expect(clearSight(under.world, { x: 20, y: NPC_EYE_HEIGHT, z: 15 }, chestOf(under.player()!))).toBe(true);
   });
 
   it("a shot past the deck's end over the terrain is no shot at the deck", () => {
     const sim = floorSim({ x: 45, y: 0, z: 0 });
-    expect(shootAtPlayer(sim, { x: 45, y: DECK_Y + 1.62, z: 10 }).hitPlayer).toBe(true);
+    expect(shootAtPlayer(sim, { x: 45, y: DECK_Y + NPC_EYE_HEIGHT, z: 10 }).hitPlayer).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Vec3, contractAlarmFlag } from "@seki/core";
-import { INTERIORS, Simulation, W3_HALL_DOORS, W3_LAYOUT, W3_NAV, W3_ROOF, W3_Y, inW3Zone, w3 } from "../src";
+import { INTERIORS, Simulation, W3_HALL_DOORS, W3_LAYOUT, W3_NAV, W3_ROOF, W3_Y, inW3Zone, w3, NPC_EYE_HEIGHT } from "../src";
 import { rayGeometry } from "../src/world/hitscan";
 import { straightWalk } from "../src/systems/ai/steering";
 import { CROUCH_BODY_SCALE } from "../src/world/hitboxes";
@@ -120,7 +120,7 @@ const sees = (sim: Simulation, from: Vec3, to: Vec3): boolean => {
 
 describe("W-3's lines of sight (ADR-0082 section 2)", () => {
   const sim = hallSim();
-  const eye = (x: number, y: number, z: number) => w3(x, y + 1.62, z);
+  const eye = (x: number, y: number, z: number) => w3(x, y + NPC_EYE_HEIGHT, z);
 
   it("from the tower's cabin: the quay, the pier, the pickup yard and row N's roof; not into the culvert", () => {
     // The cabin's glass stops the eye as glass does (ADR-0082 section 2): its west and east faces.

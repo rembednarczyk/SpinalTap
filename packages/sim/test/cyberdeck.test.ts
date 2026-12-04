@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BASE_RAM, type DomainEvents, type DomainState, type ImplantGrade, QUICKHACKS, deckStats, fitImplant, freeCells, implantOffer, priceWithTerms, shopTerms } from "@seki/core";
-import { SIM_DT, Simulation, w3, gangerEntity } from "../src";
+import { EYE_HEIGHT, SIM_DT, Simulation, w3, gangerEntity } from "../src";
 import { collect, input, run, streetSim, teleportPlayer } from "./helpers";
 
 /*
@@ -31,7 +31,7 @@ const firstUpload = (sim: Simulation): DomainEvents["QuickhackStarted"] => {
   sim.step();
   const p = sim.player()!.position;
   sim.world.add(gangerEntity(90010, { key: "test-guard", position: { ...p, x: p.x - 8 }, yaw: Math.PI / 2 }, null, 1e6, "nabrzeze-1-1", undefined, "tessen_guard"));
-  sim.player()!.pitch = Math.atan2(1.62 - 1.25, 8);
+  sim.player()!.pitch = Math.atan2(EYE_HEIGHT - 1.25, 8);
   const started = collect<DomainEvents["QuickhackStarted"]>(sim, "QuickhackStarted");
   sim.step(input({ scan: true }));
   sim.step(input({ scan: true, quickhack: 1 }));
