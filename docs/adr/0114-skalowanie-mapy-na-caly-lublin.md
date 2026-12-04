@@ -190,6 +190,9 @@ Do tego id scenerii są pozycyjne (`SCENERY_ID_BASE + i`), a liczba pozycji zale
 
 To zmiana granicy sim i engine oraz sposobu użycia `RenderPort`, więc potrzebuje decyzji przed budową. Teren per chunk (szwy parami) i `WORLD_STREET_PROPS` per chunk dają zysk dopiero razem z nią.
 
+### E1c i E2 razem: sceneria i id per kafel (decyzja orkiestratora 4.12)
+Sceneria per chunk i stałe sloty id łączą się w jeden etap, opisany w [ADR-0115](0115-sceneria-i-id-per-kafel.md): pierścienie scenerii wokół gracza, kontrakt `RenderSync`, sloty id z kafla, teren i ulica per chunk, plan commitów. Po sprawdzeniu zapis nie trzyma id bytów ani widoków, więc E2 nie zmienia `SAVE_SCHEMA_VERSION` i nie potrzebuje migracji (wbrew założeniu w punktach „Identyfikatory” i E2 wyżej).
+
 ## Konsekwencje
 - Zmiana dotyka sim (ładowanie, id), core (port), persistence (migracja), tools (generator, skan) i app (serwowanie kafli). Każdy etap to osobny PR; E1 i E2 to ryzykowne zmiany symulacji i zapisu (CLAUDE.md: zawsze osobno).
 - Dopóki E1 nie wejdzie, nowe dzielnice nie trafiają do main (każda dokłada ok. 3 MB paczki na km², pomiar E0).
