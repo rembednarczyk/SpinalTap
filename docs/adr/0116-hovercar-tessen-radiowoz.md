@@ -1,0 +1,263 @@
+# ADR-0116: Hovercar Tessenu: lewitujący radiowóz z pościgiem
+
+Status: Przyjęty (4.12, decyzja użytkownika: „Przyjmuję całość” z wszystkimi dziewięcioma rekomendacjami z sekcji pytań). Wynika z decyzji użytkownika z 4.12 (`docs/decyzje.md`, wpis „Hovercar jako radiowóz Tessenu, lewitujący, z pościgiem”, PR #1369). Dotyczy ADR-0029 (heat, świadkowie, wsparcie), ADR-0058 (wyglądy aut, zbliżenia), ADR-0063 (CC-BY-SA dla modeli), ADR-0082 (pościg Tessen po W-3), ADR-0089 (AI walki), ADR-0091 (§3a Tessen jako policja, etap 8), ADR-0097 (prowadzenie aut), ADR-0113 (pure pursuit), ADR-0114 i ADR-0115 (kafle i pierścienie). Stan kodu: `origin/main` c849700b.
+
+## Kontekst
+
+### Polecenie i odpowiedzi użytkownika (4.12)
+„Zrób hovercara lewitującym - fizykę możesz pobrać z naszego repo PodRcr i dopasować. Hovercar będzie samochodem policyjnym w naszej grze, a jednostkami policji będą tessen tak jak kiedyś ustalaliśmy.” Odpowiedzi na pytania:
+1. Zawis nisko nad jezdnią, ok. 0,5–1 m, jazda pasami ruchu, kolizje jak auto. Odrzucone: podskok nad przeszkodą i lot nad ruchem.
+2. Pościg od razu: patrol, reakcja na przestępstwa z tablicy (ADR-0091) i pościg przy heat i wrogości Tessenu. To etap 8 ADR-0091, który wymaga dopisku do ADR-0029.
+3. Gracz może przejąć radiowóz, z karą u Tessen. Jak każde auto z Dysku (decyzja 4.12, „opcja 3”) radiowóz ma własne zbliżenie `-hi`, a gracz prowadzi go z fizyką zawisu.
+
+### Co jest w grze dziś
+- **Pojazdy:** `VehicleModel` w `core/src/ports/types.ts` to sześć brył ulicy (`sedan`, `hatchback`, `taxi`, `van`, `delivery`, `trolleybus`) z wymiarami w `VEHICLE_SIZE`. Wygląd wybiera renderer (`VEHICLE_VARIANTS`, wpisy `LOOKS` w `tools/city_vehicle_look_table.py`). Ruch uliczny jest kinematyczny: pozycja to czysta funkcja ziarna i zegara po trasach pasów (`world/traffic.ts`), bez zapisu.
+- **Auto gracza (ADR-0097):** `VehicleSpec` w `core` (koło, opona Pacejki, napęd), w `sim` bryła sztywna (`frame.ts`), cztery promienie zawieszenia (`suspension.ts`, `groundHit` po `driveHeightAt`), 4 podkroki 240 Hz w kroku 60 Hz, kolizje nadwozia szeregiem kół przeciw `SolidIndex` (bryły niższe niż 0,25 m przejeżdża), auta ruchu jako przeszkody kinematyczne, zapis `cars` (`CarSnapshot`, v52–v53, dziś schemat v54). Auta z fizyką nie zderzają się dziś z innymi autami z fizyką, bo jest tylko jedno prowadzone.
+- **Heat (ADR-0029):** poziomy 0–3, frakcja ścigająca z pierwszego zgłoszenia, szukanie z `lastKnown` i licznikiem 20/30/40 s, wsparcie pieszo `HEAT_REINFORCEMENTS` 0/1/2/4 z punktów `SECURITY_ENTRIES`, zapisywane od v23 (G-179). Ochrona dzielnic (`securityAt`): Tessen tylko na Nabrzeżu, Hebi w trzech pozostałych.
+- **Tessen:** pościg po drodze głośnej W-3 (ADR-0082 §3.7, `tessen-hunt-system.ts`) to oddziały 2–3 `tessen_guard` pieszo przez 3 dni gry. Tablica przestępstw (ADR-0091 §3, §3a) płaci za udaremnienie w imieniu Tessenu, przy Tessen ≤ −50 nie płaci. Barwy: granat `#2f4a6b` (`FACTION_COLORS.tessen`, `engine/renderer/faction-colors.ts`, #1366), czerwony neon „TESSEN” `#ff3030` i `#ff5a3c` na W-3, cyjan ekranów biura `#45e8ff`.
+
+### Fizyka PodRcr (repo użytkownika, odczyt `src/physics/`)
+- `HoverModel`: ruch w pionie jako regulator z kompensacją ciężaru, `a = g − k·(h − h₀) − c·(ḣ − ḣ_gruntu)`, przycięty do 0..60 m/s² (repulsor tylko pcha). Stałe: `GRAVITY` 22 (mocniejsza od ziemskiej dla krótkich skoków), `STIFFNESS` 45 (ok. 1,07 Hz), `DAMPING` 9 (ok. 0,67 krytycznego), zasięg repulsorów 4,5 m, powyżej lot po paraboli, najniższy prześwit 0,5 m, twarde lądowanie od 26 m/s, kołysanie sinusem z czasu.
+- `PodDynamics`: ruch płaski. Ciąg i hamowanie jako przyspieszenia, opór liniowy i kwadratowy, poślizg boczny gaszony wykładniczo (`lateralGrip` 2,6/s, w locie 25%), odchylenie z dźwigni (`yawAccel` 9 rad/s², tłumienie 4,6/s, skuteczność od 30% na postoju do pełnej przy 28 m/s), przechył wizualny do środka łuku do 80°.
+- `PodCollisionSolver` i `ImpulseResponse`: bryły z kół, rozsunięcie odwrotnie do masy, impuls w punkcie styku ze sprężystością 0,35 i tarciem Coulomba 0,3, obrót z ramienia siły.
+- `EngineGround` (silniki na linkach sunące po gruncie), `Shove` (odbicie i skok), `Turbulence` (zawirowania za podem): mechanika wyścigu podów.
+- Fizyka nie używa `Math.random` ani zegara: `Math.random` jest w warstwie sesji i dźwięku (`RaceSession`, `Game`, `Roster`), a krok 1/120 s podaje pętla. W `sim` czas i tak bierze się z ticku.
+
+### Modele z Dysku (pomiar plików, oba w `tools/assets/sources.json` z sha256, CC-BY-SA 4.0, Karol Miklas)
+
+| | Merc Hovercar | Cyberpunk Hovercar |
+|---|---|---|
+| Trójkąty | 34 539 (lakier 30 921, światła 3 616) | 86 943 |
+| Siatki, materiały, obrazy | jedna siatka nadwozia w 2 częściach (lakier, światła) i grunt sceny, 3 materiały, 6 obrazów 1024²–2048² | 126 części, 7 materiałów, 11 obrazów do 4096² |
+| Wymiary w pliku | 1,6825 × 0,655 (z gondolami 0,819) × 0,469 jednostki, skala dowolna | 6,15 × 2,80 m, dach 2,07 m nad gruntem sceny, płetwa 2,38 m |
+| Napęd w bryle | cztery gondole w miejscu kół, ze świecącymi pierścieniami, wiszą 0,084 jednostki nad gruntem sceny | trzy pierścienie na wspornikach (przód, dwa z tyłu), stoją na gruncie sceny jak koła bez piasty |
+| Proporcje | coupé GT, długość : szerokość : wysokość jak Mercedes-AMG GT (4,54 × 1,94 × 1,29 m, rozstaw osi 2,63 m) | trójkołowiec koncepcyjny, szerszy od trolejbusu przy skali metrowej |
+| Tekstura | żółty, zniszczony lakier, gwiazdy marki na masce, grillu i klapie, tablica „ROCK ON”, dwa fotele i deska w mapie | kilka materiałów bez jednej skóry |
+
+Merc w skali 4,60 m (k = 2,734): nadwozie 1,79 m szerokości, z gondolami 2,24 m, 1,28 m od spodu gondoli do dachu, środki spodów gondoli 1,36 m przed i 1,27 m za środkiem bryły, rozstaw gondol wzdłuż 2,64 m (AMG GT: 2,63 m) i w poprzek 1,54 m, pierścień gondoli ok. 0,42 × 0,48 m. Skrypty i wyniki: scratchpad sesji (`hovercar-adr-skrypty/`, `hovercar-adr-pomiary.txt`).
+
+## Wzorce i różnice
+
+- **Pojazd promieniowy (raycast vehicle, Bullet `btRaycastVehicle`, Coumans), jak w ADR-0097.** Bryła sztywna nadwozia i cztery promienie w dół. Różnica: na końcu promienia nie ma koła ani opony. Promień mierzy prześwit gondoli, a siłę daje repulsor. Ciąg, siła boczna i odchylenie działają na bryłę, nie przez styk opony. Dzięki temu cała reszta auta zostaje wspólna: `frame.ts`, `groundHit`, podkroki, kolizje, zapis bryły.
+- **Regulator zawisu PD z kompensacją ciężaru (hover controller).** To `HoverModel` z PodRcr i zwykła praktyka „hover car physics” w Unity (promień na róg, sprężyna z tłumieniem), a w odczuciu hover racery WipEout i F-Zero. Różnice wobec PodRcr: siła na każdą z czterech gondol zamiast jednej osi pionowej (przechył i pochylenie wychodzą same z różnicy sił, jak w aucie), grawitacja 9,81 zamiast 22 (spadki w mieście są prawdziwe), sztywność z częstości własnej 1,2 Hz zamiast stałej przyspieszenia, bez kołysania w `sim` (kołysanie tylko w rendererze).
+- **Siła boczna jako tarcie anizotropowe, nie Pacejka.** Tłumienie lepkie prędkości bocznej nasycone granicą przyspieszenia (model Coulomba z lepkim zakresem), słabsze dalej od gruntu: `lateralGrip` z `PodDynamics` z dodanym nasyceniem i zależnością od zawisu. Pacejka opisuje oponę (kąt znoszenia i szczyt siły przy 6–10°), a hover opony nie ma. Przy okazji odpada niestabilność modelu opony przy prędkości bliskiej zeru (ADR-0097 pkt 3).
+- **Stały krok z podkrokami (Fiedler, „Fix Your Timestep!”).** Te same 4 podkroki 240 Hz co auto, w tym samym systemie.
+- **Steering Behaviors (Craig Reynolds, GDC 1999).** Pursuit z przewidywaniem, offset pursuit (obstawienie), path following, obstacle avoidance, separation i arrival dla radiowozów. Evade wobec ruchu ulicznego robi już `traffic-system` (zjazd na bok). Różnica: kierowca AI nie przesuwa radiowozu, tylko wystawia `DriveInput` jak gracz (wzorzec Command, jak AI w PodRcr, które steruje tym samym `PodDynamics` przez `EngineCommand`).
+- **Pure pursuit (Coulter 1992) i A\*** na grafie pasów do jazdy po trasie, jak ADR-0113 dla pieszych. **Model jazdy za poprzednikiem Gippsa (1981)** zostaje z ruchu ulicznego.
+- **Poziomy poszukiwania:** gwiazdki GTA (1–5, w GTA V stożki wzroku radiowozów i faza szukania z migającymi gwiazdkami), heat NCPD w Cyberpunk 2077 po łatce 2.0 (5 poziomów, pościgi radiowozami, MaxTac na 5, szukanie po utracie wzroku), Watch Dogs (krąg szukania, ucieczka poza krąg). Różnica opisana w §5.
+- **PIT maneuver** (Precision Immobilization Technique): zderzak radiowozu w tylny narożnik uciekającego auta, które obraca się wokół osi pionowej. W praktyce policji USA do ok. 35–40 mph, czyli ok. 55–65 km/h.
+- **Game Programming Patterns (Nystrom):** Component (napęd jako komponent bryły: koła albo repulsory), Type Object (`HoverSpec` jako dane), Update Method (krok w `vehicle-system`), State (stany jednostki: patrol, dojazd, postój, pościg, blokada, powrót), Command (AI i gracz przez `DriveInput`).
+- **LOD symulacji (dummy vehicles z gier z otwartym światem):** pełna fizyka blisko gracza, kinematyka po pasach dalej i poza wzrokiem. Tak samo pracuje dziś przejęcie auta z ruchu: kinematyczne auto zamienia się w auto z fizyką z jego prędkością.
+
+Czego z PodRcr nie przenosimy: `EngineGround` (silniki na linkach), `Shove` i skok (użytkownik odrzucił podskok nad przeszkodą), `Turbulence` (w mieście nie ma toru za podem), przechyłu do 80° i wahadła kokpitu.
+
+## Decyzja
+
+### 1. Który model zostaje radiowozem
+- **Radiowóz: Merc Hovercar.** Ma cztery gondole repulsorów dokładnie tam, gdzie fizyka ma cztery promienie, więc rysunek i bryła mają ten sam układ (zasada lokacji „rysunek i bryła o tym samym kształcie”). Proporcje coupé GT pasują do auta miejskiego (komiksowy realizm). Jedna skóra z mapą i 34,5 tys. trójkątów ułatwiają wypiek `-hi` do 12 tys. Fotele i deska są w mapie.
+- Wypiek usuwa gwiazdy marki i tablicę „ROCK ON” (bez marek, jak przy innych wyglądach), a żółty lakier zastępuje komórka lakieru barwiona granatem Tessenu (kod alfy 128, ADR-0022).
+- **Cyberpunk Hovercar nie zostaje radiowozem:** 6,15 × 2,80 m przy skali metrowej (szerszy od trolejbusu 2,55 m), 87 tys. trójkątów, 126 części, 7 materiałów, 11 obrazów, a jego pierścienie stoją na gruncie jak koła, więc nie wygląda na lewitujący. Propozycja: później rzadki cywilny hovercar na własnej bryle (pytanie 1).
+- **Bryła `tessen-hover`:** 4,60 × 2,24 × 1,88 m (długość, szerokość z gondolami, dach nad jezdnią przy zawisie 0,6 m). Szerokość kolizji równa szerokości rysunku, jak w decyzji o Datsunie.
+
+### 2. Kontrakty w `core`
+- **`VehicleModel` dostaje `"tessen-hover"`** z wpisem w `VEHICLE_SIZE`. To zmiana w `core/src/ports/types.ts`, czyli obszarze architekta: ten ADR o nią prosi. Bryła nie wchodzi do losowania ruchu (`CAR_MODELS`), radiowozy stawia system policji. `VEHICLE_VARIANTS` w engine dostaje wpis `veh-tessen`.
+- **Wspólna bryła, osobny napęd.** `BodySpec` (masa, pół-wymiary, środek masy, fotel kierowcy) jest częścią wspólną. `VehicleSpec` rozszerza ją o koła, oponę i napęd, bez zmian w liczbach. Nowy `HoverSpec` (`core/world/hover-spec.ts`) rozszerza ją o:
+  - repulsory: cztery punkty spodów gondol, zawis `h₀`, zasięg ponad zawis, najniższy prześwit, częstość, tłumienie, największą siłę;
+  - ciąg: przyspieszenie, moc, hamowanie ciągiem wstecznym, bieg wsteczny;
+  - opory: `Cd·A`, opór liniowy;
+  - siłę boczną: tłumienie, granicę przyspieszenia, udział w locie i nad wodą;
+  - odchylenie: największą prędkość odchylenia, wzmocnienie, prędkość pełnej skuteczności;
+  - ramię przechyłu i hamulec powietrzny.
+
+  `propulsionOf(model): "wheels" | "hover"` wybiera napęd. Funkcje, które pytają dziś `vehicleSpec(model)` o bryłę (kolizje, fotel, pół-wymiary), przechodzą na `bodySpec(model)`.
+- **`DriveInput` bez zmian.** Gaz to ciąg, hamulec to ciąg wsteczny (na postoju wsteczny, jak w aucie), skręt to odchylenie, ręczny to hamulec powietrzny. Zmiana biegu nic nie robi. `InputFrame`, wygładzanie klawiatury w `sim`, pad i dotyk zostają jak w ADR-0097.
+- **Zdarzenia bez nowych typów.** Przejęcie radiowozu to `VehicleEntered` z modelem `tessen-hover`, a karę liczy reguła reputacji w `core` (nowa przyczyna `police-car-taken`). Pościg zmienia heat zwykłym `HeatChanged`. Jeśli HUD będzie potrzebował poziomu pościgu albo blokady osobno, nowe pole dojdzie w etapie 6 z osobną zgodą.
+- **Zapis:**
+  - **v55** (etap 3, przejęcie): `CarSnapshot.model` przyjmuje `tessen-hover`, a radiowóz ma opcjonalne `repulsors` (cztery ugięcia) i `airBrake`, przy pustym `wheels`, `rpm` 0 i `gear` 0. Migracja tylko podbija wersję, bo starszy zapis nie ma radiowozu.
+  - **v56** (etap 5, wezwania): lista jednostek w akcji (`police`): stan bryły jak `CarSnapshot`, stan maszyny, cel, postęp trasy, liczniki i klucze załogi z kluczy wsparcia (`security:<n>@<tick>`, G-202). Patrol na rozkładzie nie wchodzi do zapisu, bo jest czystą funkcją ziarna, zegara i flag (`police-out:<jednostka>`). Migracja daje pustą listę.
+
+### 3. Fizyka zawisu w `sim`
+Nowy moduł `world/vehicle/hover.ts` obok `suspension.ts`, `tyre.ts` i `drivetrain.ts`. `substep` wybiera napęd po `propulsionOf`, bryła i całkowanie zostają wspólne (półniejawny Euler z członem żyroskopowym). Stan radiowozu to `CarState` z komponentem napędu: `{ kind: "wheels", wheels, rpm, gear, shift }` albo `{ kind: "hover", repulsors, airBrake }`.
+
+1. **Repulsor** (cztery, w spodach gondol): promień wzdłuż osi nadwozia w dół, długość `h₀ + zasięg`. Siła wzdłuż osi nadwozia w górę:
+   `F = m·g/4 + k·(h₀ − t) + c·ẋ`, przycięta do `0..m·g·maxG/4`.
+   To regulator z PodRcr (kompensacja ciężaru, sprężyna, tłumienie, tylko pcha) rozłożony na cztery punkty. Przy `m` = 1600 kg, 1,2 Hz i 0,6 krytycznego: `k` = 22,7 kN/m i `c` = 3,6 kN·s/m na gondolę (koło auta: 48–52 kN/m, 1,3–2 Hz). Kompensacja ciężaru trzyma zawis dokładnie na `h₀` bez ugięcia statycznego.
+2. **Zawis i zasięg:** `h₀` = 0,6 m od spodu gondoli (spód nadwozia 0,73 m nad jezdnią), zasięg 1,8 m ponad zawis. Poza zasięgiem nie ma siły i radiowóz leci po paraboli, jak pod nad uskokiem. Siła boczna spada wtedy do 25%, a skuteczność odchylenia do 40% (PodRcr: 25% i 50%).
+3. **Twarde dobicie:** spód gondoli nie schodzi niżej niż 0,12 m nad grunt. Prędkość zbliżenia idzie do `VehicleHit` jak uderzenie auta (zdarzenie od 0,8 m/s, szkoda od 2,5 m/s, ADR-0097). Zastępuje to próg 26 m/s z PodRcr liczony dla grawitacji 22.
+4. **Ciąg:** wzdłuż nadwozia, `a = gaz·min(a_max, P/(m·v))`, czyli z ograniczeniem mocy zamiast krzywej silnika i biegów. Hamowanie odwraca ciąg. Opór powietrza `½ρ·Cd·A·v²` i opór liniowy jak `linearDrag` z PodRcr.
+5. **Siła boczna:** `F_bok = −m·sign(v_bok)·min(k_bok·|v_bok|, a_bok)·s(h)`, gdzie `s(h)` = 0,25 + 0,75·bliskość gruntu (1 przy zawisie, 0 na końcu zasięgu). Przyłożona 0,45 m nad środkiem masy, więc radiowóz pochyla się w łuku lekko do środka, jak pod, tylko o kilka stopni. Nad wodą `s` × 0,6 (pytanie 7).
+6. **Odchylenie:** moment z dźwigni, ze skutecznością od 35% na postoju do pełnej przy 12 m/s. Radiowóz obraca się w miejscu wolno, czego auto nie umie. Wspomaganie `full` zadaje prędkość odchylenia najwyżej `0,85·a_bok/v` i dochodzi do niej regulatorem P, jak `steerLimit` auta. Ustawienie „Wspomaganie jazdy” (ADR-0097) zostaje wspólne:
+   - `full`: ogranicznik odchylenia i wspomaganie hamulca powietrznego;
+   - `abs`: sam ogranicznik;
+   - `off`: moment wprost z dźwigni.
+7. **Hamulec powietrzny** (ręczny): opór × 3 i siła boczna tyłu × 0,4, więc tył ucieka do poślizgu kontrolowanego, jak hamulce powietrzne w WipEout.
+8. **Postój:** zahamowany radiowóz, który prawie stoi, trzyma kotwica postoju z auta (`holdStill`), bo samo tłumienie boczne nie utrzyma go na pochyłości. Radiowóz bez kierowcy schodzi do zawisu jałowego 0,23 m (tyle gondole wiszą nad gruntem sceny w modelu źródłowym, w skali 4,6 m) i zasypia jak auto po sekundzie bez ruchu.
+9. **Grunt, krawężniki, schody, rampy i piętra:** promień pyta `driveHeightAt(x, z, from)` z wysokości spodu gondoli, więc taras nad P-1, P-1, wiadukt Zamkowej i rampy działają jak dla auta (`STEP` 0,5 m). Sieć pod mapą (`catchFallen`) zostaje.
+10. **Kolizje:** jak auto (ADR-0097 §2.7). Nadwozie to szereg kół przeciw `SolidIndex`, a bryły niższe niż 0,25 m nad jezdnią przejeżdża. Pole repulsorów pod nadwoziem liczy się do bryły aż do jezdni, więc ławka 0,45 m i słupek zatrzymują radiowóz jak auto, choć spód nadwozia jest wyżej. Tego chce odpowiedź „kolizje jak auto”, a słupki deptaków (G-032) dalej zamykają przejazd. Ruch uliczny widzi radiowóz jak auto gracza (`traffic-player-cars.ts`). Piesi są potrącani jak przez auto.
+11. **Zderzenia brył z fizyką** (gracz z radiowozem, radiowóz z radiowozem; etap 6, potrzebne do PIT): port `PodCollisionSolver` i `applyPairImpulse` z PodRcr. Bryły z kół, rozsunięcie odwrotnie do masy, impuls ze sprężystością 0,35 i tarciem Coulomba 0,3. Różnica: impuls działa w punkcie styku na wysokości środka masy z pełnym tensorem bezwładności bryły, a nie jako obrót wokół samej osi pionowej.
+12. **Determinizm:** bez `Math.random` i zegara. Kołysanie z PodRcr (`sin(time)`) przechodzi do renderera (±3 cm, faza z id), więc nie dotyka kolizji ani hasha. Decyzje AI biorą `deriveRandom(seed, flaga)` jak pościg W-3. Auta liczą się w kolejności id w `vehicle-system`. Złoty hash podłogi testowej zmienia się tylko przez numer wersji zapisu (etapy 3 i 5), bo na podłodze nie ma radiowozu.
+13. **Budżet procesora:** prototyp w scratchpadzie (pkt „Prototyp”) liczy krok 60 Hz zawisu w 6,1–9,1 µs wobec 25,5–34,0 µs auta z ADR-0097 na płaskiej podłodze (trzy przebiegi, obciążenie maszyny 2,9–9 na 4 rdzeniach). Zawis jest ok. 4 razy tańszy, bo nie ma opon, kół, napędu ani normalnych gruntu.
+    - Limit: najwyżej 3 radiowozy z pełną fizyką i auto gracza, czyli ok. 40 µs na krok na komputerze, a na telefonie przy 3–5 razy wolniejszym procesorze ok. 0,1–0,2 ms z 16,7 ms klatki.
+    - Pytania o grunt Lublina (`driveHeightAt` z siatką i podniesieniem nawierzchni) są droższe niż na podłodze testowej. Bramka etapu 1 sprawdza na podłodze Lublina, że krok zawisu nie jest droższy od kroku auta.
+    - Reszta radiowozów jedzie kinematycznie (LOD symulacji, §4).
+
+#### Prototyp (scratchpad, 4.12)
+`hovercar-adr-proto/hover-proto.test.ts`: bryła z `frame.ts` i `groundHit` z `sim`, pkt 1–6 powyżej, masa 1600 kg, `a_max` 7 m/s², 200 kW, `Cd·A` 0,75, `k_bok` 3,2/s, `a_bok` 8,5 m/s². Wyniki:
+- zawis po 3 s: 0,600 m, bez ruchu i przechyłu;
+- 0–100 km/h w 5,17 s, 161 km/h po 60 s pełnego ciągu, hamowanie ze 100 km/h na 38,5 m (testy auta: 4–7 s i 33–45 m);
+- pełny skręt przy 54 km/h ze wspomaganiem: do 0,75 g poprzecznie, poślizg do 7,4°, przechył 2,8° do środka łuku (znak sprawdzony: skręt w lewo obniża kurs, przechył ujemny); przy 90 km/h 0,74 g i 5,0°;
+- bez wspomagania: 0,95 g, a poślizg 61° przy 54 km/h i obrót przy 90 km/h, czyli wspomaganie jest potrzebne domyślnie na klawiaturze i dotyku, jak w aucie;
+- krawężnik 0,15 m przy 29 km/h: spód gondoli 0,48–0,62 m, pochylenie do 2,8°;
+- schody 12 × 0,17/0,30 m przy 11 km/h: wjeżdża, pochylenie do 32° (nachylenie biegu), spód gondoli najniżej 0,15 m, bez dobicia;
+- rampa 12%: 0,55–0,64 m, pochylenie do 8,4°;
+- zjazd z uskoku 3 m przy 54 km/h: lot po paraboli, dobicie 1,92 m/s (poniżej progu szkody 2,5 m/s);
+- dwa przebiegi bajt w bajt równe.
+
+Prototyp nie ma kolizji, hamulca powietrznego, AI ani gruntu Lublina. Prędkość maksymalna jest za niska: radiowóz ma mieć 190–220 km/h (pytanie 9), co daje ok. 260 kW. To strojenie etapu 1.
+
+### 4. Ruch NPC
+- **Stany jednostki (wzorzec State):** `patrol` (rozkład, kinematycznie) → `respond` (fizyka, kierowca AI) → `arrive` (postój przy krawężniku najbliżej celu, światła awaryjne) → `dismount` (załoga wysiada) → `engage` (AI walki ADR-0089) → `remount` → `return` (do najbliższego punktu swojej trasy, poza wzrokiem wraca na rozkład jak `RESYNC` ruchu) → `patrol`. Pościg dokłada `pursue`, `block` i `pit` (§5).
+- **Patrol:** po dwie trasy w dzielnicy (8 na cztery dzisiejsze dzielnice), po jednym radiowozie na trasie, z trasami z `TRAFFIC_ROUTES` (pętle albo zawroty). Rozkład jak `vehiclePlan` (czysta funkcja ziarna i zegara, bez zapisu), o każdej porze, z prędkością pasa. Id w osobnym zakresie nad `VEHICLE_ID_BASE`.
+- **Załoga:** dwóch `tessen_guard` (coupé ma dwa fotele). Wysiadanie i wsiadanie z klipów aut (ADR-0097). Załoga w akcji to wsparcie ochrony ADR-0029: zapisuje się z nim i liczy do `HEAT_REINFORCEMENTS`.
+- **Tablica przestępstw (ADR-0091):** radiowóz nigdy nie rozwiązuje przestępstwa za gracza i nie zabiera nagrody (pytanie 6). Przyjeżdża:
+  - po udaremnieniu: zabezpiecza miejsce przez ok. 60 s, załoga stoi przy ofierze, potem odjeżdża;
+  - przy pomocy gangowi, gdy świadek zgłosi przestępstwo: przez heat, jak każde zgłoszenie.
+- **Dojazd:**
+  - A\* po grafie pasów: węzły to końce pasów i łuki skrzyżowań z `traffic-junctions.ts`, krawędzie to pasy z kierunkiem i długością; heurystyka to odległość przez największą prędkość, remis rozstrzyga id;
+  - jazda po trasie: pure pursuit (ADR-0113) z modelem Gippsa za poprzednikiem;
+  - omijanie przeszkód: trzy promienie na 12 m przeciw `SolidIndex` i ruchowi;
+  - z syreną prędkość pasa × 1,4, a ruch zjeżdża na bok istniejącym `aside` (`MAX_ASIDE`).
+- **Deptaki i Stare Miasto:** radiowóz staje na najbliższym punkcie jezdni dla aut, a załoga idzie dalej pieszo po polu nawigacji. Rynek zostaje bez aut.
+- **Ile i gdzie:**
+  - najbliższy patrol z grafu pasów, jeśli jest w 400 m, inaczej nowa jednostka na pasie 120–260 m od gracza (`TRAFFIC_RANGE`), nigdy w kadrze (`SEEN_SHARE`, jak ruch) i nie bliżej niż 60 m od kliniki (ADR-0082);
+  - naraz najwyżej 3 jednostki w akcji.
+- **Kafle i pierścienie (ADR-0114, ADR-0115):**
+  - rozkład patrolu nie zależy od kafli, więc nie potrzebuje slotów id;
+  - jednostki w akcji nie mają klucza ani chunka, jak wsparcie (G-219);
+  - pełna fizyka tylko na wczytanych kaflach w zasięgu ruchu ulicznego wokół gracza (do 260 m, wewnątrz pierścienia bliskiego 650 m);
+  - dalej i poza kadrem jednostka jedzie kinematycznie po grafie pasów i przechodzi na fizykę przy wejściu w zasięg, z prędkością pasa (jak przejęcie auta z ruchu).
+
+### 5. Pościg (dopisek do ADR-0029, etap 8 ADR-0091)
+Po przyjęciu ten punkt trafia jako dopisek do ADR-0029, a etap 8 ADR-0091 dostaje odnośnik.
+- **Kto jest ochroną:** rekomendacja to Tessen jako ochrona przy heat we wszystkich dzielnicach (`securityAt` → `tessen`). Hebi zostają gangiem z terytoriami, urazą i prowokacją (ADR-0091 §1–2), ale nie przychodzą na zgłoszenie świadka. Zmienia to charakter pościgu na Starym Mieście, o czym ostrzegał ADR-0091 §3a, więc to pytanie 3.
+- **Co uruchamia pościg:**
+  1. zgłoszenie przestępstwa z frakcją Tessen (heat ≥ 1, jak dziś);
+  2. Tessen „wrogo” (≤ −50, `reputationTier` „hostile”) i patrol widzi gracza (linia wzroku, 40 m, stożek strażnika): heat 1 Tessen bez przestępstwa. Nowa reguła `wantedSighting` w `core/crime`, bez nowego zdarzenia;
+  3. pościg po drodze głośnej W-3: oddział przyjeżdża radiowozem, z tymi samymi losowaniami, zwłoką 20–40 s i odległościami 45–140 m (ADR-0082 §3.7), i wysiada przy wejściu;
+  4. kradzież radiowozu (§6).
+
+  Tessen „ostrożnie” (−11..−49) nie ściga: patrol zwalnia i jedzie za graczem ok. 10 s, bez heat.
+- **Poziomy = heat 1–3**, z dzisiejszymi licznikami szukania i liczbą wsparcia:
+  - **1:** jeden radiowóz z najbliższego patrolu jedzie do `lastKnown` z syreną, jedna jednostka wysiada (wsparcie 1, jak dziś). Bez taranowania i strzałów z okna.
+  - **2:** dwa radiowozy. Gracz w aucie: pościg i obstawienie (offset pursuit). Pasażer strzela z okna bronią jednoręczną (drive-by ADR-0097) w ramach żetonów ataku ADR-0089, tylko gdy gracz strzelał. Gracz pieszo: dwie jednostki wysiadają.
+  - **3:** trzy radiowozy: dwa w pościgu z PIT, jeden w blokadzie. Pieszo cztery jednostki (wsparcie 4).
+
+  Różnice wobec wzorów: trzy poziomy zamiast pięciu gwiazdek GTA i CP2077, bez śmigłowca i odpowiednika MaxTac (drony Tessen mogą przyjść później), szukanie to dzisiejsze `searching` z `lastKnown` i licznikiem 20/30/40 s zamiast osobnego systemu. Jak w Watch Dogs minimapa pokazuje krąg szukania 150 m wokół `lastKnown`.
+- **Sterowanie pościgiem:**
+  - pursuit Reynoldsa z przewidywaniem: cel `p + v·T`, `T = min(3 s, d/(v_własna + 1))`;
+  - path following po grafie pasów, gdy nie ma wzroku albo cel jest dalej niż 60 m;
+  - obstacle avoidance i separacja 6 m między radiowozami;
+  - wszystko przez `DriveInput`, na tej samej fizyce co gracz.
+- **Blokada (poziom 3):** jedna jednostka jedzie A\* do skrzyżowania na przewidywanej trasie gracza, 120–250 m przed nim i poza kadrem. Staje w poprzek pasa, a załoga stoi za radiowozem jak za osłoną. Tylko na jezdni z miejscem. Ruch staje przed nią istniejącą regułą.
+- **PIT (poziom 3, gracz w aucie):** gdy gracz jedzie 8–18 m/s (30–65 km/h), radiowóz jest obok zderzakiem przy tylnym narożniku (0,5–1,5 m w bok, ±0,5 m od tylnej osi), a przed nimi jest co najmniej 30 m prostej bez pieszych, radiowóz skręca w auto przez 0,6 s. Skutek liczą zderzenia brył z §3 pkt 11. Najwyżej raz na 20 s na jednostkę. Pieszego gracza radiowozy nie taranują: hamują przed nim i wysiadają.
+- **Ucieczka i zgubienie:**
+  - utrata wzroku włącza `searching`, a licznik 20/30/40 s obniża heat o poziom jak dziś;
+  - radiowozy jadą do `lastKnown`, potem przeczesują pasy w 150 m (kolejność z `deriveRandom`);
+  - wnętrza, metro i przejścia dla pieszych zrywają pościg radiowozów, a załogi szukają pieszo przy wejściu.
+- **Koniec:** heat 0, jednostki wracają na trasy (`return`), załogi wsiadają. Aresztowania nie ma (gra go nie ma), śmierć działa jak dziś. Zniszczony radiowóz to −5 u Tessen i przestępstwo `assault`, jeśli ktoś widzi. Zabicie jednostki to `murder` jak dziś.
+- **Droga głośna W-3 i „Tessen wrogo”:** flagi, czasy i liczności pościgu z ADR-0082 bez zmian, zmienia się tylko dojazd radiowozem. Przy Tessen ≤ −50 tablica dalej nie płaci (ADR-0091 §3a), a każdy patrol, który zobaczy gracza, podnosi heat 1 (pkt 2).
+- **Balans pieszo i w aucie (strojenie w etapie 6, mediana co najmniej trzech ziaren):**
+  - pieszo radiowóz jest osłoną i dowozem jednostek, walka zostaje w paśmie ADR-0089;
+  - w aucie sportowym (230–310 km/h) gracz ucieka na prostych przed radiowozem (190–220 km/h, pytanie 9), a radiowóz dogania w ciasnych zakrętach, bo obraca się w miejscu;
+  - cele do pomiaru: poziom 1 zgubiony autem w ≤ 60 s od startu na prostej, poziom 3 w 90–240 s, poziom 2 pieszo z kryjówką w ≤ 90 s.
+
+### 6. Przejęcie radiowozu
+- **Kiedy:** pusty radiowóz, czyli załoga wysiadła albo zginęła, a radiowóz stoi wolniej niż 6 m/s w zasięgu 2,4 m. Podpowiedź `prompt.car.takePolice` („Take the patrol car” / „Przejmij radiowóz”). Bez wybijania szyby: radiowóz jest otwarty, a drzwi kierowcy otwierają się w górę jak w aucie sportowym (ADR-0097, drzwi nożycowe), więc klipy wsiadania zostają. Radiowozu z załogą w środku nie da się przejąć: załoga wysiada i walczy (pytanie 5).
+- **Kara:**
+  - zawsze −5 u Tessen w chwili przejęcia, bo radiowóz ma lokalizator;
+  - świadkowie zgłaszają `theft` (heat 1) zwykłą drogą ADR-0029;
+  - gdy patrzy załoga, od razu heat 2;
+  - przez 30 s po przejęciu lokalizator daje Tessenowi kontakt (`heatContact` z pozycją radiowozu), więc kradzież przy heat od razu prowadzi radiowozy do gracza;
+  - trzy kradzieże od zera to −15, czyli postawa „ostrożnie”;
+  - wartości do potwierdzenia (pytanie 4).
+- **Zbliżenie i fotel:** własne `-hi` (do 12 tys. trójkątów, skóra 2048, decyzje 4.12), fotel kierowcy z mapy modelu na bryle `tessen-hover` (`driverSeat` per bryła, jak przy Datsunie), drzwi kierowcy wycięte `city_vehicle_doors`. Kabina z mapy źródła, a gdy fotel się nie zgadza z postacią, budowana `city_vehicle_cabin` jak w Porsche.
+- **Prowadzenie:** te same wejścia co auto:
+  - klawiatura: W/S ciąg i wsteczny, A/D odchylenie, spacja hamulec powietrzny;
+  - pad: spusty, gałka, A;
+  - dotyk: suwak skrętu, pedały, ręczny jako hamulec powietrzny;
+  - klakson to syrena, przy której ruch zjeżdża na bok (bez przestępstwa);
+  - HUD: prędkość, zamiast biegu „H”, zamiast obrotomierza pasek ciągu (prezenter `VehicleHud`, bez nowej intencji w UI).
+- **Zapis:** w `cars` jak każde auto gracza (v55).
+
+### 7. Wygląd, efekty i dźwięk
+- **LOD-y:** `veh-tessen` blisko, `-lite` na telefon, `-far` i `-hi`, wypiekane `city_vehicle_looks` z budżetami wersji bliskich jak Porsche i Datsun. Flota dalej jest jedną wspólną siatką ruchu (ADR-0050), więc radiowóz w ruchu nie dodaje wywołań rysowania. Zbliżenie dodaje jedno, gdy jest pokazane, jak każdy wygląd (ADR-0097). Budżety telefonu (`phone-low`) i P-2 bez zmian, a bramka to wywołania i aktywne siatki (ADR-0046).
+- **Barwy (pytanie 8):**
+  - lakier w granacie Tessenu `#2f4a6b`;
+  - pas LED w progach w czerwieni neonu „TESSEN” `#ff3030`;
+  - napis TESSEN na drzwiach;
+  - belka świateł na dachu czerwono-cyjanowa (`#ff3030` i `#45e8ff`);
+  - pierścienie gondol świecą jak w źródle (komórki poświaty skóry, warstwa poświaty, bez nowego przebiegu).
+- **Efekty:**
+  - kołysanie ±3 cm w rendererze;
+  - cień jak auta, który przy 0,6 m odrywa się od nadwozia i sam pokazuje zawis;
+  - kurz i bryzgi spod gondoli jako jeden system cząstek na radiowóz najbliżej gracza, tylko w High (jak para na W-3), nad wodą bryzgi;
+  - miganie belki w wersji bliskiej i w zbliżeniu, z daleka belka świeci stale.
+- **Dźwięk ze źródła** (dźwięk przestrzenny w miejscu radiowozu, ADR-0111), z nagrań CC0 bez dźwięków zastępczych (decyzja 22.11: brak nagrania to cisza):
+  - buczenie repulsorów, z wysokością od ciągu i głośnością od obciążenia gondol;
+  - syrena dwutonowa;
+  - drzwi i uderzenia z dźwięków auta;
+  - zgrzyt gondoli przy dobiciu jak otarcie karoserii.
+
+  Nagrań szuka etap 2 (buczenie) i etap 4 (syrena).
+- **Licencja:** wiersz w README zestawu z CC-BY-SA 4.0, autorem i opisem zmian, wpis na ekranie „Autorzy” (ADR-0063, zmiana 4.12).
+
+### 8. Testy (ADR-0046)
+- **`sim`, podłoga testowa:**
+  - zawis ±2 cm, postój zahamowany na zboczu 10%;
+  - 0–100 w 4,5–6 s, prędkość maksymalna 190–220 km/h, hamowanie ze 100 km/h 33–45 m;
+  - zakręt ze wspomaganiem: 0,6–0,85 g i poślizg ≤ 10°;
+  - znaki (skręt w lewo obniża kurs, przechył do środka łuku);
+  - krawężnik, schody, rampa i uskok z liczbami z prototypu jako dolnymi granicami;
+  - piętra jak w teście G-1016 auta;
+  - ściana przy 150 km/h bez tunelowania;
+  - determinizm bajt w bajt;
+  - koszt kroku wobec auta.
+- **`sim`, Lublin:** przejęcie, kara i lokalizator, zapis i wczytanie w trakcie jazdy (v55), patrol na rozkładzie po wczytaniu, wezwanie do udaremnienia, wysiadanie i powrót, zapis w trakcie dojazdu (v56), poziomy pościgu, blokada poza kadrem, PIT tylko w warunkach, ucieczka, koniec. Testy z progami liczą medianę trzech ziaren.
+- **`app` i `ui`:** HUD radiowozu, podpowiedź, syrena w dźwięku, dotyk jazdy.
+- **Przeglądarka tylko do rysowania:** migawka radiowozu, scena z radiowozem w `npr-perf` z budżetami i telefon.
+
+## Etapy (osobne PR-y; symulacja, ruch i zapis zawsze osobno)
+Kolejność z briefu zmieniona w jednym miejscu: przejęcie idzie przed patrol. Gracz może wtedy jeździć radiowozem i stroić fizykę, zanim AI zacznie na niej polegać. Przejęcie potrzebuje tylko stojącego radiowozu.
+1. **Kontrakty i fizyka zawisu** (`core`, `sim`): `VehicleModel` `tessen-hover`, `BodySpec` i `HoverSpec`, komponent napędu, `hover.ts`, testy z §8 na podłodze testowej, pomiar kosztu na podłodze Lublina. Bramka: testy, złote hashe bez zmian, koszt kroku zawisu nie wyższy od auta.
+2. **Wygląd i zbliżenie** (`tools`, `engine`): wypiek Merc do `veh-tessen` z LOD-ami i `-hi`, barwy, poświata, kołysanie, fotel i drzwi, źródło w README i „Autorach”, buczenie repulsorów. Bramka: migawka obejrzana, budżety telefonu bez zmian, skan `vehicle-pieces` z kontrolą zbliżeń (luka z backlogu przy PR B).
+3. **Przejęcie z karą i zapis v55** (`sim`, `app`, `ui`): jeden pusty radiowóz w stałym miejscu przed biurem Tessenu na Nabrzeżu (przegląd `topography-curator`), kara, lokalizator, HUD, wejścia, migracja z testem. Bramka: test sesji przejęcia i jazdy, zapis w trakcie jazdy, test migracji.
+4. **Patrol kinematyczny** (`sim`): trasy patroli, rozkład, ruch widzi radiowóz, reguła „Tessen wrogo” przy wzroku patrolu. Bez zmiany zapisu.
+5. **Wezwania** (`sim`): graf pasów i A\*, kierowca AI przez `DriveInput`, stany od `respond` do `return`, załoga, syrena i ustępowanie ruchu, zapis v56. Bramka: zapis w trakcie dojazdu daje ten sam przebieg.
+6. **Pościg** (`sim`, `core`, dopisek ADR-0029): `securityAt` według pytania 3, poziomy, pursuit, zderzenia brył z PodRcr, PIT, blokada, szukanie z kręgiem na minimapie, pościg W-3 radiowozem, balans z medianą ziaren.
+7. **Później, po decyzji:** cywilny Cyberpunk Hovercar (pytanie 1), drony Tessen przy pościgu, wyłączenie lokalizatora quickhackiem.
+
+## Pytania do użytkownika (z rekomendacją)
+1. **Drugi model.** Cyberpunk Hovercar jako rzadki cywilny hovercar na własnej bryle po etapie 6, czy pominąć? Rekomendacja: później, jako cywilny, bo jako radiowóz jest za duży i nie wygląda na lewitujący.
+2. **Wysokość zawisu.** 0,6 m od spodu gondoli (spód nadwozia 0,73 m, dach 1,88 m), czy wyżej, 0,8–1,0 m? Rekomendacja: 0,6 m. Zawis jest wyraźny, a radiowóz zostaje w skali auta i mieści się pod wiaduktami.
+3. **Kto ściga przy heat w mieście.** (A) Tessen we wszystkich dzielnicach, Hebi tylko jako gang, czy (B) Tessen na Nabrzeżu i radiowozy na głównych ulicach, a na Starym Mieście dalej Hebi? Rekomendacja: A, bo Tessen jest policją w całym mieście.
+4. **Kara za przejęcie.** −5 u Tessen zawsze (lokalizator) i zwykłe zgłoszenie kradzieży przez świadków, z 30 s lokalizatora, czy kara tylko przy świadkach? Rekomendacja: zawsze −5, bo radiowóz ma lokalizator, a kradzież radiowozu ma kosztować.
+5. **Radiowóz z załogą w środku.** Tylko pusty, czy też porwanie z wyciągnięciem załogi? Rekomendacja: tylko pusty. Załoga to uzbrojeni Tessen, więc wysiadają i walczą.
+6. **Radiowóz a tablica przestępstw.** Przyjeżdża po udaremnieniu i na zgłoszenie, nie zabiera nagrody, czy czasem dociera pierwszy i rozwiązuje przestępstwo sam? Rekomendacja: nie zabiera nagrody (ADR-0091 płaci graczowi).
+7. **Bystrzyca.** Radiowóz unosi się nad wodą z mniejszą przyczepnością, a NPC nie planują tras przez wodę, czy woda działa jak ściana? Rekomendacja: unosi się. Repulsory pchają od każdej powierzchni, a zjazd do rzeki i tak jest rzadki.
+8. **Barwy.** Granat Tessenu z czerwonym LED i belką czerwono-cyjanową, czy biało-granatowe jak polska policja albo NCPD? Rekomendacja: granat Tessenu. To korporacyjna policja, a jej kolory już są w grze.
+9. **Osiągi wobec auta gracza.** Radiowóz 190–220 km/h, wolniejszy od auta sportowego (230–310 km/h), ale zwrotniejszy, czy równie szybki? Rekomendacja: wolniejszy. Ucieczka autem na prostej daje grze sens, a zakręty i blokady wyrównują pościg.
+
+## Konsekwencje
+- Nowa wartość `VehicleModel` wymaga wpisów wszędzie, gdzie jest `Record<VehicleModel, …>` (`VEHICLE_SIZE`, `VEHICLE_VARIANTS`, walidacja zapisu). TypeScript je wskaże.
+- `traffic-system.ts` ma 667 linii, ponad limit 500. Logika patroli i wezwań idzie do własnych plików (`police-*.ts`), a do ruchu trafia najwyżej jedno wywołanie. `BabylonRenderer` ma 20 metod: efekty radiowozu wchodzą jako części floty i zbliżeń, bez nowej metody fasady.
+- Gra dostaje pierwsze zderzenia dwóch brył z fizyką (port z PodRcr). To nowe miejsce na glitche (zakleszczenie, wystrzelenie), więc testy etapu 6 obejmują zderzenia czołowe, boczne i PIT przy 150 km/h.
+- Kierowca AI na fizyce jest droższy i mniej przewidywalny niż ruch po rozkładzie. Stąd limit 3 jednostek i LOD symulacji.
+- Zmiana ochrony przy heat (pytanie 3, A) zmienia testy dzielnic z Hebi jako ochroną. Ich asercje przechodzą na Tessen bez osłabiania.
+
+## Czego nie sprawdzono
+- Kosztu pytań o grunt Lublina w kroku zawisu (prototyp liczył na płaskiej podłodze) i czasu na prawdziwym telefonie.
+- Wysokości gruntu nad Bystrzycą w `driveHeightAt` (czy to lustro wody z NMT, czy dno pod nim).
+- Wymiarów kabiny Merca z bliska (fotel i dach wobec postaci 1,68 m) i jakości jego mapy po przeskalowaniu do skóry 2048.
+- Prawdziwej skali Cyberpunk Hovercar (plik może nie być w metrach).
+- Prototyp nie ma kolizji, hamulca powietrznego, AI ani pościgu. Liczby PIT, blokady i balansu są propozycją do pomiaru w etapie 6.
+- Nagrań CC0 buczenia i syreny jeszcze nie wyszukano.
