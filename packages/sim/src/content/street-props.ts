@@ -113,36 +113,54 @@ const CLEAR_CELL = 16;
  * point visits every one the scan over all of them would find: the same answer from the few near it.
  */
 const clearGrids = lazy(() => {
+  const parts = gameClearance();
   const rects = (list: readonly Rect[]) => {
     const grid = new SpatialHash<Rect>(CLEAR_CELL);
     for (const r of list) grid.insert(r, r.minX, r.minZ, r.maxX, r.maxZ);
     return grid;
   };
   const actors = new SpatialHash<Pt>(CLEAR_CELL);
-  for (const a of GAME_ACTORS) actors.insertPoint(a.spawn.position, a.spawn.position.x, a.spawn.position.z);
+  for (const a of parts.actors) actors.insertPoint(a, a.x, a.z);
   const ways = new SpatialHash<readonly [Pt, Pt]>(CLEAR_CELL);
-  for (const w of keepClear()) ways.insert(w, Math.min(w[0].x, w[1].x), Math.min(w[0].z, w[1].z), Math.max(w[0].x, w[1].x), Math.max(w[0].z, w[1].z));
-  return { cleared: rects(CLEARED_BUILDINGS), blocks: rects(gameBlocks()), actors, ways };
+  for (const w of parts.ways) ways.insert(w, Math.min(w[0].x, w[1].x), Math.min(w[0].z, w[1].z), Math.max(w[0].x, w[1].x), Math.max(w[0].z, w[1].z));
+  return { cleared: rects(parts.cleared), blocks: rects(parts.blocks), actors, ways };
+});
+
+/** What `nearGame` keeps clear of, as lists: the source of its grids, and the full scan the tests hold them to. */
+export const gameClearance = lazy(() => ({
+  cleared: CLEARED_BUILDINGS as readonly Rect[],
+  blocks: gameBlocks(),
+  actors: GAME_ACTORS.map((a): Pt => a.spawn.position),
+  ways: keepClear(),
+}));
+
+/** How near `nearGame` lets a thing of radius `r` come, `pad` more: to a cleared building, to a block or character, to a way. */
+export const gameReach = (r: number, pad: number): { readonly cleared: number; readonly near: number; readonly way: number } => ({
+  cleared: 2 + pad,
+  near: FURNITURE_CLEARANCE + pad,
+  way: r + 0.7,
 });
 
 /** Is a rectangle of `grid` nearer than `d` to (x, z)? */
 const nearRect = (grid: SpatialHash<Rect>, x: number, z: number, d: number): boolean => grid.some(x - d, z - d, x + d, z + d, (b) => distanceToRect(x, z, b) < d);
 
+/** Is a thing of radius `r` at (x, z) within `gameReach` of a cleared building, a game block or character, or a way kept clear? */
+export const nearGame = (x: number, z: number, r: number, pad = 0): boolean => {
+  const { cleared, blocks, actors, ways } = clearGrids();
+  const { cleared: off, near, way } = gameReach(r, pad);
+  return (
+    nearRect(cleared, x, z, off) ||
+    nearRect(blocks, x, z, near) ||
+    actors.some(x - near, z - near, x + near, z + near, (a) => Math.hypot(a.x - x, a.z - z) < near) ||
+    ways.some(x - way, z - way, x + way, z + way, ([a, b]) => segmentDistance(x, z, a.x, a.z, b.x, b.z) < way)
+  );
+};
+
 /**
  * Does a thing of radius `r` at (x, z) stand clear of the ways the content walks straight, and
  * `pad` metres more than the furniture does of the game's set pieces, blocks and characters?
  */
-export const clearOfGame = (x: number, z: number, r: number, pad = 0): boolean => {
-  const { cleared, blocks, actors, ways } = clearGrids();
-  const [near, way] = [FURNITURE_CLEARANCE + pad, r + 0.7];
-  return (
-    !nearRect(cleared, x, z, 2 + pad) &&
-    !nearRect(blocks, x, z, near) &&
-    !actors.some(x - near, z - near, x + near, z + near, (a) => Math.hypot(a.x - x, a.z - z) < near) &&
-    !ways.some(x - way, z - way, x + way, z + way, ([a, b]) => segmentDistance(x, z, a.x, a.z, b.x, b.z) < way) &&
-    !inPassage(x, z, r)
-  );
-};
+export const clearOfGame = (x: number, z: number, r: number, pad = 0): boolean => !nearGame(x, z, r, pad) && !inPassage(x, z, r);
 
 /** How far a stall's stock stands from it (ADR-0058 stage 3, `props-food.ts`: beside its canvas), at most. */
 const STOCK_REACH = 2.6;

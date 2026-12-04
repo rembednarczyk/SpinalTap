@@ -4,6 +4,7 @@ import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterViews } from "./character-views";
 import type { CharacterModelManifest } from "./model-library";
+import { prepareMapContent } from "./mapcity/content-prep";
 import { scenePassesReady } from "./pass-warmup";
 import { type StartPrep, sceneStartPrep } from "./start-prep";
 import type { Stage } from "./stage";
@@ -35,7 +36,7 @@ export class RendererLoading {
   constructor(private readonly deps: RendererLoadingDeps) {
     const modelFiles = () => this.modelManifest.then(() => deps.characters.modelLoading.start());
     const passesReady = scenePassesReady(deps.stage.scene, deps.gbuffer, () => deps.characters.modelLoading.meshes());
-    this.prep = sceneStartPrep({ stage: deps.stage, modelFiles, cityKit: deps.cityKit, cityWaiting: deps.cityWaiting, passesReady });
+    this.prep = sceneStartPrep({ stage: deps.stage, modelFiles, cityKit: deps.cityKit, cityWaiting: deps.cityWaiting, passesReady, content: prepareMapContent });
   }
 
   /** The start of a game behind the loading screen (ADR-0057); the moon shadow goes on `at` first. */

@@ -230,6 +230,10 @@ const laneGrid = lazy(() => {
   return grid;
 });
 
+/** Is (x, z) nearer than `reach` to a lane cars drive (not the deliveries')? */
+export const byLane = (x: number, z: number, reach: number): boolean =>
+  laneGrid().some(x - reach, z - reach, x + reach, z + reach, (r) => projectOn(r.points, x, z).d < reach);
+
 /**
  * Is a car's footprint at (x, z), facing yaw, wholly on a carriageway or a square and free of
  * walls, furniture, the game's places, service roads, footways, bus stops, multi-lane kerbs and other streets' axes (and carriageways, by the kerb of
@@ -251,8 +255,7 @@ const fits = (x: number, z: number, yaw: number, model: VehicleModel, own?: Road
     if (inBuilding(px, pz) || nearestWall(px, pz).d < width / 2 + 0.4) return false;
   }
   // Off every lane cars drive (a junction, a bend of a crossing street).
-  const reach = LANE_CLEAR + width / 2;
-  if (laneGrid().some(x - reach, z - reach, x + reach, z + reach, (r) => projectOn(r.points, x, z).d < reach)) return false;
+  if (byLane(x, z, LANE_CLEAR + width / 2)) return false;
   if (own && !offOtherRoads(x, z, width / 2, own)) return false;
   return clearOfGame(x, z, length / 2, length / 2) && chunkOf(x, z) !== "";
 };
