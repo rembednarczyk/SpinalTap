@@ -436,7 +436,7 @@ const FIGURE_DEPTH = 0.26;
 const FIGURE_STANDING_R: readonly number[] = [0, 0, 0.24, 0.3, 0.24];
 
 /** The body-only solids of a piece (`BODY_PARTS`), relative to its foot; none for other kinds. */
-const bodyPrisms = (item: StreetPropItem): PrismDef[] => (BODY_PARTS[item.prop]?.(item) ?? []).map((p) => prismOf(item.yaw, p));
+export const bodyPrisms = (item: StreetPropItem): PrismDef[] => (BODY_PARTS[item.prop]?.(item) ?? []).map((p) => prismOf(item.yaw, p));
 
 /**
  * Every solid a body meets at a piece: the map's (`furniturePrisms`) and the body-only ones (G-1036).
