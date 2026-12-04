@@ -48,6 +48,7 @@ Każdy agent (naprawiacz, budowniczy, łowca, weryfikator, kurator, zwiadowca) c
 - Zmiana wyglądu: najpierw zrzut jednego kadru (sprawdza ścieżki, port i ustawienia), dopiero potem pełny przebieg.
 - Testy dotkniętych pakietów. Przy obciążeniu maszyny testy padają na limicie 5 s. Pliki z samymi przekroczeniami czasu puść osobno z `--maxWorkers=1`. Asercje to prawdziwe błędy.
 - Determinism, skan glitchy (`tools/glitch-scan`): żaden rodzaj nie rośnie.
+- `pnpm exec vitest run tools/code-health` przy każdej zmianie w `packages/*/src` (#1355, 4.12): zapadka god objectów (klasa ponad 20 członów) i limity linii są w `tools/`, a `test:rerun <pakiety>` ich nie obejmuje. Czas każdego nowego testu zmierz lokalnie: job „Unit test time” odrzuca nowy test ponad 50% limitu 20 s, a runner CI jest ok. 1,9 raza wolniejszy, więc lokalnie trzymaj nowy test poniżej ok. 5 s. Przy przekroczeniu profil i skrócenie albo podział testu, nie wyjątek.
 - Zmiana wyglądu: zrzuty przed i po, które oglądasz (spec `e2e/glitch-shots.spec.ts`, `SHOTS`, `GLITCH_SPOTS` jako `[[nazwa,x,z,yaw,pitch]]`, `SHOT_HOUR=13`). Zrzuty, które trafią do użytkownika, rób z modelami postaci (`SHOT_MODELS=on`, także przez `pnpm shots:compare`); bez modeli (`models=off`) Seki i ludzie są proceduralnymi bryłami, a gra wygląda inaczej niż u gracza. Bez modeli zostają tylko pomiary i migawki testów. Zmiana NPR: migawka `--update-snapshots=all`, nową oglądasz przed commitem.
 - Zmiana importu, terenu albo pomostów: w raporcie podaj, co i o ile się przesuwa. Idzie to do przeglądu `topography-curator`.
 
