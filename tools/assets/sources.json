@@ -222,11 +222,9 @@
       "licenseQuote": "CC0 (strona paczki i https://quaternius.com/license.html)",
       "files": [
         { "path": "OBJ/Bicycle.obj", "url": "https://drive.usercontent.google.com/download?id=1xcDStoR92udBmnrmk3OKl9LrAG_akHhU&export=download&confirm=t", "sha256": "0fbaab4418722d8f1baf11be05d099d79bfe704fb109a555924d49171fa39b92" },
-        { "path": "OBJ/Bicycle.mtl", "url": "https://drive.usercontent.google.com/download?id=19tHnIOgjZweeaPARNlEKlSkrOtIfbciZ&export=download&confirm=t", "sha256": "19b75b81f388cf465cd7f16f443af0dca81678a6b31a01681578e24fe346072e" },
-        { "path": "OBJ/Bus.obj", "url": "https://drive.usercontent.google.com/download?id=1jVrZEPeLP0Inr4oVurmKDF1vAbJwAIOp&export=download&confirm=t", "sha256": "04120821058586326c4db9abb455f8d680d2aadf6e2d59a6bf3e1ac0f3f74490" },
-        { "path": "OBJ/Bus.mtl", "url": "https://drive.usercontent.google.com/download?id=1loWXJGVX5_W1jrFnZEYr1C2PyDRGaweg&export=download&confirm=t", "sha256": "5f82e1cf7bda2ca1b26e0faff32420e575cd33118964739b81de7e4351d003c0" }
+        { "path": "OBJ/Bicycle.mtl", "url": "https://drive.usercontent.google.com/download?id=19tHnIOgjZweeaPARNlEKlSkrOtIfbciZ&export=download&confirm=t", "sha256": "19b75b81f388cf465cd7f16f443af0dca81678a6b31a01681578e24fe346072e" }
       ],
-      "used": ["st-bike", "veh-trolleybus"]
+      "used": ["st-bike"]
     },
     {
       "id": "kenney-car-kit-2",
@@ -470,6 +468,132 @@
         { "path": "cyberpunk_car.glb", "url": "https://drive.usercontent.google.com/download?id=1Tyhvx7WSYQqNvuq6MAYbf1aPhMlmuJo-&export=download&confirm=t", "sha256": "16dec5200c2f5f882e3ce90ee59bdf6b2e467c863fb57aa32e861facfe7a4101" }
       ],
       "used": ["veh-cyber"]
+    },
+    {
+      "id": "sketchfab-city-bus-5236",
+      "title": "City Bus - rigged | РоАЗ-5236",
+      "author": "Yo.Ri",
+      "authorUrl": "https://sketchfab.com/grox777",
+      "page": "https://sketchfab.com/3d-models/city-bus-rigged-5236-36646fcf41da498ca24a02f4b6fb1d95",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseQuote": "asset.extras.license: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "files": [
+        { "path": "city_bus_-_rigged__-5236.glb", "url": "https://drive.usercontent.google.com/download?id=1MVO26uVtQWFa5sKV_8s7UNCDi--evjKI&export=download&confirm=t", "sha256": "ca3c54952b8b7ea3ae4771654ec8d046a7e93ec9ace8423356ff0d5201c4f3d0" }
+      ],
+      "used": ["veh-trolleybus"]
+    },
+    {
+      "id": "sketchfab-porsche-911-930-turbo",
+      "title": "FREE 1975 Porsche 911 (930) Turbo",
+      "author": "Lionsharp Studios",
+      "authorUrl": "https://sketchfab.com/lionsharp",
+      "page": "https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseQuote": "asset.extras.license: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "files": [
+        { "path": "free_1975_porsche_911_930_turbo.glb", "url": "https://drive.usercontent.google.com/download?id=1QvsnFW5jAnXXpH870aJBCO-GjVRNMUa-&export=download&confirm=t", "sha256": "b5e142b4b9ffabe3959fe64ba38470618733c2a4436b6e9fe5d1c6ce4983ff3c" }
+      ],
+      "used": []
+    },
+    {
+      "id": "sketchfab-datsun-240k-gt",
+      "title": "(FREE) 1972 Datsun 240k GT",
+      "author": "Karol Miklas",
+      "authorUrl": "https://sketchfab.com/karolmiklas",
+      "page": "https://sketchfab.com/3d-models/free-1972-datsun-240k-gt-b2303a552b444e5b8637fdf5169b41cb",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseQuote": "asset.extras.license: CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)",
+      "files": [
+        { "path": "free_1972_datsun_240k_gt.glb", "url": "https://drive.usercontent.google.com/download?id=19Y9XfThTwXf_kdbP2XSLW2e_68otrzvJ&export=download&confirm=t", "sha256": "ad70c4265e3448d4650126d57a6bc3d07078bd9949bdb8ce8f1694e8a5b978bc" }
+      ],
+      "used": []
+    },
+    {
+      "id": "sketchfab-zuk",
+      "title": "(FREE) Żuk 3D model",
+      "author": "Karol Miklas",
+      "authorUrl": "https://sketchfab.com/karolmiklas",
+      "page": "https://sketchfab.com/3d-models/free-zuk-3d-model-bb4OJb5V4L0hgYjM3vtGvPB7ZMt",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseQuote": "asset.extras.license: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "files": [
+        { "path": "free_zuk_3d_model.glb", "url": "https://drive.usercontent.google.com/download?id=1MYkxVXqYZ2mv1shPaX0LC8CKHPxGsHlM&export=download&confirm=t", "sha256": "55463e13dfe6a2f6b55c393744a6551a815a11f21ede820d30b7347a4ddd6f33" }
+      ],
+      "used": []
+    },
+    {
+      "id": "sketchfab-gmc-motorhome",
+      "title": "FREE GMC Motorhome reimagined low poly",
+      "author": "Karol Miklas",
+      "authorUrl": "https://sketchfab.com/karolmiklas",
+      "page": "https://sketchfab.com/3d-models/free-gmc-motorhome-reimagined-low-poly-6hiH0iyDqXqtdD9wbqSbyLLhKmz",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseQuote": "asset.extras.license: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "files": [
+        { "path": "free_gmc_motorhome_reimagined_low_poly.glb", "url": "https://drive.usercontent.google.com/download?id=1MQPESvmrbElo6gvNcUk4guRcQUDwkukS&export=download&confirm=t", "sha256": "74579f798acd3b278c12d55d7497472d8f2ad1b39c0cc6f806d41a0be432a5ff" }
+      ],
+      "used": []
+    },
+    {
+      "id": "sketchfab-cyberpunk-hovercar",
+      "title": "(FREE) Cyberpunk Hovercar",
+      "author": "Karol Miklas",
+      "authorUrl": "https://sketchfab.com/karolmiklas",
+      "page": "https://sketchfab.com/3d-models/free-cyberpunk-hovercar-3205b1075bb44ffc826bce0c2a04d74c",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseQuote": "asset.extras.license: CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)",
+      "files": [
+        { "path": "free_cyberpunk_hovercar.glb", "url": "https://drive.usercontent.google.com/download?id=1P_10aQQ2vs6wcl3cDwiEdpJ35H-Hhouv&export=download&confirm=t", "sha256": "8c3b3563551d1fc208563ebac2451d498890070bc1e190a5654c12fb2ce11220" }
+      ],
+      "used": []
+    },
+    {
+      "id": "sketchfab-merc-hovercar",
+      "title": "(FREE) Merc Hovercar",
+      "author": "Karol Miklas",
+      "authorUrl": "https://sketchfab.com/karolmiklas",
+      "page": "https://sketchfab.com/3d-models/free-merc-hovercar-oFfjKlslHqXgtKdKqEtpffmSv6h",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseQuote": "asset.extras.license: CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)",
+      "files": [
+        { "path": "free_merc_hovercar.glb", "url": "https://drive.usercontent.google.com/download?id=1qrDxH26vTN2HHcfnvB5fGFqTU8x6McrI&export=download&confirm=t", "sha256": "8b13da2ecd37b9ca4ab7863ab99c245a277432d67c4187af6ab48a670bd0f533" }
+      ],
+      "used": []
+    },
+    {
+      "id": "sketchfab-standard-bus-stop",
+      "title": "Standard Bus Stop",
+      "author": "Pukka Films",
+      "authorUrl": "https://sketchfab.com/pukkafilms",
+      "page": "https://sketchfab.com/3d-models/standard-bus-stop-32cc4c5f6aa147acabdb173e2d2373fa",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseQuote": "asset.extras.license: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "files": [
+        { "path": "standard_bus_stop.glb", "url": "https://drive.usercontent.google.com/download?id=11HkDK4BjFtsLGi0MCnvHV2CRtHQ8leAV&export=download&confirm=t", "sha256": "4bff1def6f4cab6979d0657f9f91b8913374754512736a9ac916b1da8e9721b4" }
+      ],
+      "used": []
+    },
+    {
+      "id": "sketchfab-autonomous-gt-interior",
+      "title": "Autonomous GT Car Interior Design - Manual Mode",
+      "author": "benlockett",
+      "authorUrl": "https://sketchfab.com/benlockett",
+      "page": "https://sketchfab.com/3d-models/autonomous-gt-car-interior-design-manual-mode-b4627fc6d22f45c496ed548ba3c9be10",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseQuote": "asset.extras.license: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "files": [
+        { "path": "autonomous_gt_car_interior_design_-_manual_mode.glb", "url": "https://drive.usercontent.google.com/download?id=1DihUl_-jDp2fTpulNxqLhSGn7sb3gv8_&export=download&confirm=t", "sha256": "389de537dbbab073f766703f52228fc6166cb6037b48f43b047015bf2fcec317" }
+      ],
+      "used": []
     },
     {
       "id": "sketchfab-cyberpunk-diner-sign-japanese",

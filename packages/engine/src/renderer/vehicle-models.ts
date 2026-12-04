@@ -13,7 +13,7 @@ import { solidDoor } from "./vehicle-door-shell";
  * red roof like Lublin's, with its two booms up to the wires. Each has a far version of a few
  * boxes. With `vehicle-props.glb` (ADR-0058 stage 4) a vehicle has the look its variant picks,
  * fitted to its body, with that model's phone (`-lite`) and far (`-far`) versions; the
- * trolleybus is then Quaternius' bus lengthened, with the same booms. Pure data, no Babylon.
+ * trolleybus is then Yo.Ri's РоАЗ-5236 in MPK Lublin's livery, with the same booms. Pure data, no Babylon.
  */
 
 export interface VehicleTemplate {
@@ -154,18 +154,28 @@ const kitCar = (data: CityKitData, model: VehicleModel, paint: string): VehicleT
   return toTemplate(sink);
 };
 
-/** The trolleybus's gear over any body: the roof's box, two booms up to the wires, a cyan strip along each side, the destination sign. */
-const trolleyGear = (sink: GeometrySink, data: CityKitData): void => {
+/**
+ * Where the gear meets the trolleybus's body: the destination sign on the front of the procedural body,
+ * or 8 cm back on РоАЗ-5236's windscreen, which leans back to 5.90 m at the sign's height; the neon line
+ * 2 cm out of the procedural body's side, or on the model's, 1.26 m out at the roof's edge (4.12).
+ */
+const GEAR_FIT = { box: { front: 0.02, side: 0.02 }, model: { front: -0.08, side: -0.01 } } as const;
+
+/**
+ * The trolleybus's gear over any body: the roof's box, two booms up to the wires, the destination sign at
+ * the top of the windscreen, and Lublin 2077's thin cyan neon line along the roof's edge, in the red band
+ * (MPK's livery has none: kept off its white and green, 4.12).
+ */
+const trolleyGear = (sink: GeometrySink, data: CityKitData, fit: { readonly front: number; readonly side: number }): void => {
   const { width, length } = VEHICLE_SIZE.trolleybus;
   const hw = width / 2;
   const hl = length / 2;
   box(sink, data, { x: 0, y: 3.18, z: -1.5 }, [0.8, 0.14, 2.4], "metal");
   for (const sx of [-1, 1]) {
     rod(sink, data, { x: sx * 0.32, y: 3.32, z: 0.8 }, { x: sx * 0.32, y: 6.05, z: -4.6 }, 0.04, "dark");
-    // 2077: a cyan strip along each side under the windows.
-    box(sink, data, { x: sx * (hw + 0.02), y: 1.38, z: 0 }, [0.01, 0.03, hl - 0.6], "neon-cyan");
+    box(sink, data, { x: sx * (hw + fit.side), y: 2.88, z: 0 }, [0.01, 0.01, hl - 0.6], "neon-cyan");
   }
-  box(sink, data, { x: 0, y: 2.72, z: hl + 0.02 }, [0.95, 0.15, 0.02], "neon-amber");
+  box(sink, data, { x: 0, y: 2.46, z: hl + fit.front }, [0.8, 0.12, 0.02], "neon-amber");
 };
 
 /** Lublin's trolleybus: white over a green skirt, a red roof, dark glass, two booms up to the wires. */
@@ -174,17 +184,17 @@ const trolleybus = (data: CityKitData): VehicleTemplate => {
   const { width, length } = VEHICLE_SIZE.trolleybus;
   const hw = width / 2;
   const hl = length / 2;
-  box(sink, data, { x: 0, y: 1.75, z: 0 }, [hw, 1.15, hl], "paint", "#e8ebe6");
-  box(sink, data, { x: 0, y: 0.62, z: 0 }, [hw + 0.01, 0.3, hl + 0.01], "paint", "#1f7a45");
+  box(sink, data, { x: 0, y: 1.75, z: 0 }, [hw, 1.15, hl], "paint", TROLLEY_LIVERY.paint);
+  box(sink, data, { x: 0, y: 0.62, z: 0 }, [hw + 0.01, 0.3, hl + 0.01], "wall-dark", TROLLEY_LIVERY["wall-dark"]);
   box(sink, data, { x: 0, y: 1.95, z: -0.3 }, [hw + 0.015, 0.5, hl - 0.5], "glass-dark");
   box(sink, data, { x: 0, y: 1.8, z: hl + 0.01 }, [hw - 0.15, 0.75, 0.02], "glass-blue");
-  box(sink, data, { x: 0, y: 2.97, z: 0 }, [hw - 0.08, 0.08, hl - 0.2], "paint", "#b0242c");
+  box(sink, data, { x: 0, y: 2.97, z: 0 }, [hw - 0.08, 0.08, hl - 0.2], "wall", TROLLEY_LIVERY.wall);
   for (const sx of [-1, 1]) {
     box(sink, data, { x: sx * 0.85, y: 0.9, z: hl + 0.02 }, [0.2, 0.09, 0.02], "headlight");
     box(sink, data, { x: sx * 0.95, y: 0.95, z: -hl - 0.02 }, [0.14, 0.12, 0.02], "taillight");
     for (const z of [-3.9, 3.6]) box(sink, data, { x: sx * (hw - 0.12), y: 0.5, z }, [0.16, 0.5, 0.5], "tyre");
   }
-  trolleyGear(sink, data);
+  trolleyGear(sink, data, GEAR_FIT.box);
   return toTemplate(sink);
 };
 
@@ -195,7 +205,7 @@ const farVehicle = (data: CityKitData, model: VehicleModel, paint: string): Vehi
   const hw = width / 2;
   const hl = length / 2;
   const bus = model === "trolleybus";
-  const body = bus ? "#e8ebe6" : paint;
+  const body = bus ? TROLLEY_LIVERY.paint : paint;
   const low = bus ? height * 0.92 : height * 0.55;
   box(sink, data, { x: 0, y: 0.25 + low / 2, z: 0 }, [hw, low / 2, hl], "paint", body);
   if (!bus) box(sink, data, { x: 0, y: 0.25 + low + (height - low - 0.25) / 2, z: -hl * 0.1 }, [hw * 0.85, (height - low - 0.25) / 2, hl * 0.55], "glass-dark");
@@ -222,7 +232,7 @@ export const vehicleTemplates = (
   const key = look.variant?.key;
   const fromProps = (k: string): KitModel | undefined => (props && key !== undefined ? props.data.models.get(k) : undefined);
   const tintOf = (swatch: string): string => (model === "trolleybus" ? (TROLLEY_LIVERY[swatch] ?? color) : color);
-  const gear = model === "trolleybus" ? (sink: GeometrySink) => trolleyGear(sink, data) : undefined;
+  const gear = model === "trolleybus" ? (sink: GeometrySink) => trolleyGear(sink, data, GEAR_FIT.model) : undefined;
   const nearModel = (look.lite ? fromProps(`${key}-lite`) : undefined) ?? fromProps(key ?? "");
   const near = props && nearModel ? propsVehicle(props, nearModel, model, tintOf, gear) : model === "trolleybus" ? trolleybus(data) : kitCar(data, model, color);
   const farModel = fromProps(`${key}-far`);

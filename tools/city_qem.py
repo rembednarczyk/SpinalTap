@@ -34,14 +34,15 @@ def _nearest_roles(Q, P, roles):
     return out
 
 
-def qem_simplify(P, roles, target, error=0.05):
+def qem_simplify(P, roles, target, error=0.05, seams=False):
     """`P` [T,3,3] and its swatch per triangle down to at most `target` triangles; the same shapes out.
     First with the swatches' seams kept (clean colours); where they hold it over the target, welded by
-    position alone, the colours from the original."""
+    position alone, the colours from the original. With `seams`, the seams are kept whatever the count
+    (a livery's bands: blurred colours are worse than a few triangles over)."""
     if len(P) <= target:
         return P, roles
     Q, R = _simplify(P, roles, target, error, True)
-    return (Q, R) if len(Q) <= target else _simplify(P, roles, target, error, False)
+    return (Q, R) if len(Q) <= target or seams else _simplify(P, roles, target, error, False)
 
 
 def _simplify(P, roles, target, error, seams):
