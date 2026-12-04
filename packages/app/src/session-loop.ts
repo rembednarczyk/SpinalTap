@@ -42,7 +42,7 @@ export class SessionLoop {
     const c = this.deps.controllers();
     c.character.renderPreview();
     const simulation = this.deps.sim();
-    this.deps.renderSync.sync(simulation.world, alpha, simulation.streamer.streamedOut, simulation.domain, simulation.session.takedown);
+    this.deps.renderSync.sync(simulation.world, alpha, simulation.streamer.streamedOut, simulation.domain, simulation.session.takedown, simulation.session.passenger);
     c.weather.frame();
     c.hud.frame();
   }

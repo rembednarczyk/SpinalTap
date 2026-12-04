@@ -17,7 +17,7 @@ import { planVigilCandles } from "./fara-vigil-candles";
 import { planFestoons, planNeonEdges } from "./festoon-signs";
 import { planBeacons } from "./beacon-signs";
 import { planGround } from "./cell-ground";
-import { planFarFrames, planNearFrames } from "./cell-plan";
+import { planFarSolids, planFrameSigns, planNearFrames } from "./cell-plan";
 import { facadeFrame } from "./facade-frame";
 import { type ObstacleQuery, type PropSlot, bakeSlots } from "./facade-props";
 import { type SiteTextMap, planSiteSigns } from "./construction/site-signs";
@@ -51,6 +51,8 @@ export interface CellBuilderDeps {
   readonly siteTexts: () => SiteTextMap;
   /** What stands over the fara's foundations (ADR-0108): the church's hologram while it is on, Kagami's ad once the scan is sold, the vigil's candles once it is kept. */
   readonly fara: () => FaraLook;
+  /** May a plaque take a row of the names atlas for this name (#1349, `NameRows`)? */
+  readonly allowsName: (name: string) => boolean;
 }
 
 /**
@@ -69,7 +71,7 @@ export class CellBuilder {
 
   /** The facade frames and spans of a cell, its far and sign meshes, then its ground and water. */
   cell(cell: Cell): void {
-    const { entries, lite } = this.deps;
+    const { entries } = this.deps;
     const ids = [...cell.buildings].sort((a, b) => a - b);
     cell.frames = ids.flatMap((id) => {
       const e = entries.buildings.get(id);
@@ -77,18 +79,42 @@ export class CellBuilder {
     });
     cell.spans = cell.frames.flatMap((f) => findSpans(f, entries.acrossAt));
     const far = new MeshSink();
-    const signs = new MeshSink();
+    planFarSolids(far, cell.frames);
+    planFarCanyon(far, cell.spans);
     const field = new WaterField(entries, cell.bounds);
+    cell.far = far.empty ? null : this.mesh(`map-far-${cell.key}`, far, "facade");
+    cell.signs = this.planSigns(cell, field);
+    this.ground(cell, field);
+    cell.lod = "off";
+    cell.signsDirty = false;
+    for (const m of [cell.far, cell.signs, cell.ground, cell.water]) m?.setEnabled(false);
+  }
+
+  /** Only the cell's signs again, from its frames: the names its plaques may take changed (#1349). */
+  signs(cell: Cell): void {
+    cell.signsDirty = false;
+    cell.signs?.dispose(false, false);
+    cell.signs = this.planSigns(cell, new WaterField(this.deps.entries, cell.bounds));
+    cell.signs?.setEnabled(false);
+  }
+
+  /** The cell's sign mesh: its buildings' signs and plaques, and every other light planned over its box. */
+  private planSigns(cell: Cell, field: WaterField): Mesh | null {
+    const { entries, lite } = this.deps;
+    const signs = new MeshSink();
     // The rows of the names atlas its plaques take, given back when it is built again or goes (G-916).
     const names: string[] = [];
+    const asked: string[] = [];
     const nameSlot = (name: string): number | null => {
+      asked.push(name);
+      if (!this.deps.allowsName(name)) return null;
       const slot = this.deps.signs.slotFor(name);
       if (slot !== null) names.push(name);
       return slot;
     };
-    planFarFrames(far, signs, cell.frames, nameSlot, entries.drawnGround, lite);
+    planFrameSigns(signs, cell.frames, nameSlot, entries.drawnGround, lite);
     cell.names = names;
-    planFarCanyon(far, cell.spans);
+    cell.asked = asked;
     planCanyonSigns(signs, cell.frames, cell.spans, lite);
     // The metro's glass and names (ADR-0071 stage 3) join a cell's signs; the glass is a pavilion's walls, so in any cell.
     planPavilionSigns(signs, cell.bounds, lite);
@@ -108,17 +134,12 @@ export class CellBuilder {
     planNeonEdges(signs, cell.bounds);
     // And the masts' obstruction lights (Plac Katedralny's tower, 24.11).
     planBeacons(signs, cell.bounds);
-    cell.far = far.empty ? null : this.mesh(`map-far-${cell.key}`, far, "facade");
-    if (!signs.empty) {
-      // The neon's streaks shine in the puddles of the ground under them (ADR-0084).
-      field.bakeOver(signs, (v) => Math.round(signs.uvs2[v * 2 + 1] ?? 0) === MAP_SIGN_KIND.reflection);
-      const m = sinkToMesh(this.deps.scene, `map-signs-${cell.key}`, signs, true);
-      m.material = this.deps.signs.material;
-      cell.signs = m;
-    }
-    this.ground(cell, field);
-    cell.lod = "off";
-    for (const m of [cell.far, cell.signs, cell.ground, cell.water]) m?.setEnabled(false);
+    if (signs.empty) return null;
+    // The neon's streaks shine in the puddles of the ground under them (ADR-0084).
+    field.bakeOver(signs, (v) => Math.round(signs.uvs2[v * 2 + 1] ?? 0) === MAP_SIGN_KIND.reflection);
+    const m = sinkToMesh(this.deps.scene, `map-signs-${cell.key}`, signs, true);
+    m.material = this.deps.signs.material;
+    return m;
   }
 
   /** Gives back the rows of the names atlas the cell's plaques took (G-916). */

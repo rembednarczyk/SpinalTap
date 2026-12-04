@@ -8,7 +8,7 @@ import {
   type SaveSnapshot,
 } from "@seki/core";
 import { NarrativeRuntime } from "@seki/narrative";
-import { RenderSync, Simulation, WORLD_SCENERY } from "@seki/sim";
+import { RenderSync, Simulation, WORLD_SCENERY_CATALOG } from "@seki/sim";
 import { type Screen, type UiIntents, patchUi } from "@seki/ui";
 import { type Controllers, createControllers } from "./controllers/compose";
 import { LoadingController } from "./controllers/loading-controller";
@@ -68,8 +68,8 @@ export class GameSession {
       locale: deps.ui.getState().settings.locale,
       text: narrativeText(() => deps.ui.getState().settings.locale),
     });
-    // Lublin's terrain, surfaces and buildings are drawn for good, streamed in or not (ADR-0045).
-    const renderSync = new RenderSync(deps.render, deps.scenery === false ? [] : WORLD_SCENERY);
+    // Lublin's terrain, surfaces, buildings and furniture are drawn by chunk in two rings round the player (ADR-0045, ADR-0115).
+    const renderSync = new RenderSync(deps.render, deps.scenery === false ? [] : WORLD_SCENERY_CATALOG);
     const initial = Simulation.create({ seed: deps.seed(), bus: this.bus, crowd: deps.crowd ?? "off", traffic: deps.traffic ?? deps.crowd ?? "off" });
     // The whole city (ADR-0045): Lublin's streets, buildings and names under the game's decks and links (ADR-0021).
     patchUi(deps.ui, { map: buildCityMap() });

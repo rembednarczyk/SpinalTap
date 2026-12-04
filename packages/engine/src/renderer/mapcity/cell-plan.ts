@@ -15,19 +15,29 @@ import { planWallClutter } from "./wall-clutter";
  * (G-270), its superstructure (ADR-0051), clutter and signs.
  */
 
-/**
- * The far solids and the signs of a cell's buildings; `nameSlot` gives a name's row in the atlas,
- * `lite` (the low quality) draws the venues' signs without their streaks.
- */
-export const planFarFrames = (far: MeshSink, signs: MeshSink, frames: readonly FacadeFrame[], nameSlot: (name: string) => number | null, ground: SignGround, lite = false): void => {
+/** The far solids of a cell's buildings. */
+export const planFarSolids = (far: MeshSink, frames: readonly FacadeFrame[]): void => {
   for (const f of frames) {
     if (isLandmarkFrame(f)) {
       planFarLandmark(far, f);
-      planLandmarkSigns(signs, f, nameSlot);
       continue;
     }
     planFarBuilding(far, f);
     planFarVertical(far, f);
+  }
+};
+
+/**
+ * The signs of a cell's buildings; `nameSlot` gives a name's row in the atlas, `lite` (the low
+ * quality) draws the venues' signs without their streaks. Apart from the solids, so a cell whose
+ * plaques change builds its signs alone (#1349).
+ */
+export const planFrameSigns = (signs: MeshSink, frames: readonly FacadeFrame[], nameSlot: (name: string) => number | null, ground: SignGround, lite = false): void => {
+  for (const f of frames) {
+    if (isLandmarkFrame(f)) {
+      planLandmarkSigns(signs, f, nameSlot);
+      continue;
+    }
     planBuildingSigns(signs, f, nameSlot, ground);
     planVenueSigns(signs, f, ground, lite);
   }

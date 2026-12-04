@@ -26,6 +26,18 @@ export const MAP_TILE_FORMAT = 1;
 export const MAP_TILE_LOAD_RADIUS = 172;
 export const MAP_TILE_UNLOAD_RADIUS = MAP_TILE_LOAD_RADIUS + MAP_TILE_SIZE / 4;
 
+/**
+ * The scenery's two rings round the player (ADR-0115 point 1), to a chunk's bounds: the far one
+ * (buildings, terrain, ground, markings) and the near one (furniture, barriers, parked cars, the
+ * rooms' detail). Each is the farthest level of detail of the `high` quality plus a margin (1400 +
+ * 100, 650 + 50); a chunk in one is kept until past its unload radius, a quarter tile further, as
+ * the tiles are.
+ */
+export const SCENERY_FAR_RADIUS = 1500;
+export const SCENERY_FAR_UNLOAD_RADIUS = SCENERY_FAR_RADIUS + MAP_TILE_SIZE / 4;
+export const SCENERY_NEAR_RADIUS = 700;
+export const SCENERY_NEAR_UNLOAD_RADIUS = SCENERY_NEAR_RADIUS + MAP_TILE_SIZE / 4;
+
 /** The layers of a tile, a file each: the chunks, then the street furniture laid over them. */
 export const MAP_TILE_LAYERS = ["chunks", "props"] as const;
 export type MapTileLayer = (typeof MAP_TILE_LAYERS)[number];

@@ -1,4 +1,5 @@
-import type { ActivityId, AppearanceDescriptor, EntityId, Transform } from "@seki/core";
+import type { ActivityId, AppearanceDescriptor, EntityId, Transform, Vec3 } from "@seki/core";
+import { metroStation } from "@seki/sim";
 import type { Mesh, Scene } from "../babylon";
 import type { CameraRig } from "../camera/camera-rig";
 import type { MoonShadow } from "../npr/moon-shadow";
@@ -14,6 +15,13 @@ import { LAYERS, type LayerKind, RIDER_EYE, RIDER_LOOK, type Rider, TRAIN_SPEED,
 import type { MetroRideView } from "@seki/core";
 
 export type { MetroRideView };
+
+/**
+ * Where the city's plaques take their names from (#1349): during a ride the destination's platform,
+ * where the rider already stands and the scenery's rings already are (`RenderSync`'s rider), so the
+ * arrival finds them built; otherwise `focus`.
+ */
+export const namesFocus = (ride: MetroRideView | null, focus: Vec3): Vec3 => (ride ? metroStation(ride.to).arrival : focus);
 
 /** Where the car stands: far from every district, so the city stays out of the far plane. */
 export const CAR_ORIGIN = { x: 0, y: 0, z: -2600 } as const;
@@ -63,6 +71,11 @@ export class MetroRide {
 
   get active(): boolean {
     return this.ride !== null;
+  }
+
+  /** `namesFocus` of the ride on now. */
+  namesFocus(focus: Vec3): Vec3 {
+    return namesFocus(this.ride, focus);
   }
 
   /** Meshes of the car and its layers (debug, tests). */

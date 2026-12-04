@@ -4,6 +4,7 @@ import { RawTexture, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { MapCity, type MapView } from "../src/renderer/mapcity/map-city";
 import { MapSignMaterial, NAME_SLOTS } from "../src/renderer/mapcity/map-signs";
+import { NAME_ROWS } from "../src/renderer/mapcity/name-rows";
 
 /*
  * G-916: the names atlas has `NAME_SLOTS` rows for the whole city's 126 building names. A row was
@@ -72,5 +73,56 @@ describe("the names atlas when the city streams (G-916)", () => {
     signs.release("MDCCLXXXV");
     expect(signs.slotFor("Kamienica X")).toBeNull();
     expect(signs.slotFor("MDCCLXXXV")).not.toBeNull();
+  });
+});
+
+/** The names the city's plaques hold a row for. */
+const drawnNames = (city: MapCity): string[] => {
+  const cells = (city as unknown as { cells: Map<string, { names: string[] }> }).cells;
+  return [...new Set([...cells.values()].flatMap((c) => c.names))].sort();
+};
+
+/** Each sign mesh's vertex count and positions' sum (the atlas row a plaque reads may differ). */
+const signShapes = (city: MapCity): Record<string, string> =>
+  Object.fromEntries(
+    city.meshes
+      .filter((m) => m.name.startsWith("map-signs"))
+      .map((m) => [m.name, `${m.getTotalVertices()}:${Array.from(m.getVerticesData("position") ?? []).reduce((a: number, v: number) => a + v, 0).toFixed(3)}`]),
+  );
+
+/** One frame of the renderer: flush, then the update with the player's place. */
+const frame = (city: MapCity, x: number): void => {
+  city.flush();
+  city.update(1 / 60, { x, y: 2, z: 10 }, false);
+};
+
+describe("the names atlas's rows go to the names nearest the player (#1349)", () => {
+  // A street of more names than the atlas has rows for, one every 13 m along x, all within `NAME_REACH`.
+  const COUNT = NAME_SLOTS + 8;
+  const label = (i: number) => `Kamienica ${String(i).padStart(2, "0")}`;
+  const spawnStreet = (city: MapCity, order: readonly number[]): void => {
+    for (const i of order) city.spawn(i + 1, named(label(i), i), { x: i * 13, y: 0, z: 10 });
+  };
+  const forward = Array.from({ length: COUNT }, (_, i) => i);
+
+  it("draws the same plaques at a place whichever way the player came and in whatever order the street streamed in", () => {
+    const fresh = makeCity();
+    spawnStreet(fresh, forward);
+    for (let f = 0; f < 3; f++) frame(fresh, 0);
+    const want = drawnNames(fresh);
+    expect(want).toEqual(forward.slice(0, NAME_ROWS).map(label));
+
+    // Streamed in from the street's other end with the player there, then the player walks back.
+    const back = makeCity();
+    spawnStreet(back, [...forward].reverse());
+    for (let f = 0; f < 3; f++) frame(back, COUNT * 13);
+    expect(drawnNames(back)).toEqual(forward.slice(COUNT - NAME_ROWS).map(label));
+    const solidsOf = (c: MapCity) => c.meshes.filter((m) => /^map-(far|ground|water)-/.test(m.name)).map((m) => m.uniqueId);
+    const solids = solidsOf(back);
+    for (let f = 0; f < 3; f++) frame(back, 0);
+    expect(drawnNames(back)).toEqual(want);
+    // The plaques are the fresh city's, and only the cells' signs were built again: their far solids, ground and water stay.
+    expect(signShapes(back)).toEqual(signShapes(fresh));
+    expect(solidsOf(back)).toEqual(solids);
   });
 });
