@@ -86,6 +86,8 @@ export class MapCity {
   /** The fara's hologram's state and the version of it the cells were built with. */
   private readonly faraHolo: FaraHoloState;
   private faraSeen = 0;
+  /** The furniture views' boxes: the facades by them build again when they go, as when they came (ADR-0058). */
+  private readonly furnitureBoxes = new Map<EntityId, Box2>();
   /** Cells left to build after the last flush, for later frames. */
   private pending = 0;
   private readonly now: () => number;
@@ -126,8 +128,11 @@ export class MapCity {
     this.despawn(id);
     if (view.kind === "street-props") {
       this.furniture.get().spawn(id, view.items, at);
+      if (view.items.length === 0) return;
+      const box = boundsOf(view.items.map((p) => ({ x: p.x + at.x, z: p.z + at.z })));
+      this.furnitureBoxes.set(id, box);
       // The awnings keep clear of the furniture (ADR-0058): the facades by it are rebuilt.
-      if (this.furniture.facadeProps && view.items.length > 0) this.grid.touchNear(boundsOf(view.items.map((p) => ({ x: p.x + at.x, z: p.z + at.z }))));
+      if (this.furniture.facadeProps) this.grid.touchNear(box);
       return;
     }
     if (view.kind === "terrain") {
@@ -170,6 +175,10 @@ export class MapCity {
     const street = this.furniture.current;
     if (street?.has(id)) {
       street.despawn(id);
+      // And again when it goes (ADR-0115 point 5): the awnings reach where it stood.
+      const box = this.furnitureBoxes.get(id);
+      this.furnitureBoxes.delete(id);
+      if (box && this.furniture.facadeProps) this.grid.touchNear(box);
       return;
     }
     const t = this.entries.terrains.get(id);
