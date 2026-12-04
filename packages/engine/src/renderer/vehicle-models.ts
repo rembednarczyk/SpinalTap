@@ -154,8 +154,14 @@ const kitCar = (data: CityKitData, model: VehicleModel, paint: string): VehicleT
   return toTemplate(sink);
 };
 
-/** The trolleybus's gear over any body: the roof's box, two booms up to the wires, a cyan strip along each side, the destination sign. */
-const trolleyGear = (sink: GeometrySink, data: CityKitData): void => {
+/**
+ * How far the destination sign stands out of the trolleybus's middle: on the front of the procedural
+ * body, or 8 cm back on РоАЗ-5236's windscreen, which leans back to 5.90 m at the sign's height (4.12).
+ */
+const SIGN_FRONT = { box: 0.02, model: -0.08 } as const;
+
+/** The trolleybus's gear over any body: the roof's box, two booms up to the wires, a cyan strip along each side, the destination sign at the top of the windscreen. */
+const trolleyGear = (sink: GeometrySink, data: CityKitData, front: number): void => {
   const { width, length } = VEHICLE_SIZE.trolleybus;
   const hw = width / 2;
   const hl = length / 2;
@@ -165,7 +171,7 @@ const trolleyGear = (sink: GeometrySink, data: CityKitData): void => {
     // 2077: a cyan strip along each side under the windows.
     box(sink, data, { x: sx * (hw + 0.02), y: 1.38, z: 0 }, [0.01, 0.03, hl - 0.6], "neon-cyan");
   }
-  box(sink, data, { x: 0, y: 2.72, z: hl + 0.02 }, [0.95, 0.15, 0.02], "neon-amber");
+  box(sink, data, { x: 0, y: 2.46, z: hl + front }, [0.8, 0.12, 0.02], "neon-amber");
 };
 
 /** Lublin's trolleybus: white over a green skirt, a red roof, dark glass, two booms up to the wires. */
@@ -184,7 +190,7 @@ const trolleybus = (data: CityKitData): VehicleTemplate => {
     box(sink, data, { x: sx * 0.95, y: 0.95, z: -hl - 0.02 }, [0.14, 0.12, 0.02], "taillight");
     for (const z of [-3.9, 3.6]) box(sink, data, { x: sx * (hw - 0.12), y: 0.5, z }, [0.16, 0.5, 0.5], "tyre");
   }
-  trolleyGear(sink, data);
+  trolleyGear(sink, data, SIGN_FRONT.box);
   return toTemplate(sink);
 };
 
@@ -222,7 +228,7 @@ export const vehicleTemplates = (
   const key = look.variant?.key;
   const fromProps = (k: string): KitModel | undefined => (props && key !== undefined ? props.data.models.get(k) : undefined);
   const tintOf = (swatch: string): string => (model === "trolleybus" ? (TROLLEY_LIVERY[swatch] ?? color) : color);
-  const gear = model === "trolleybus" ? (sink: GeometrySink) => trolleyGear(sink, data) : undefined;
+  const gear = model === "trolleybus" ? (sink: GeometrySink) => trolleyGear(sink, data, SIGN_FRONT.model) : undefined;
   const nearModel = (look.lite ? fromProps(`${key}-lite`) : undefined) ?? fromProps(key ?? "");
   const near = props && nearModel ? propsVehicle(props, nearModel, model, tintOf, gear) : model === "trolleybus" ? trolleybus(data) : kitCar(data, model, color);
   const farModel = fromProps(`${key}-far`);

@@ -1,0 +1,84 @@
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "@playwright/test";
+
+/**
+ * Shots of the street's vehicles on their own (ADR-0058, ADR-0063 change of 4.12): the bodies of
+ * `VEHICLE_SHOTS` (JSON list of [name, model, tint]) parked side by side on a flat square of the map
+ * preview (`?lublin-preview&kit`, the game's props files), each close up (three quarters front and
+ * back) and from afar, by day and by night. The PNGs go to `SHOTS`; skipped without it, so the full
+ * suite in CI passes over it. The look a tint picks is the renderer's (`pickVariant`).
+ */
+const listed = process.env.VEHICLE_SHOTS ?? '[["trolleybus","trolleybus",7]]';
+const bodies = JSON.parse(listed) as [string, string, number][];
+
+/** Metres between the vehicles' lanes, and the square around them. */
+const GAP = 8;
+const EDGE = 40;
+
+interface Shot {
+  readonly name: string;
+  readonly position: { x: number; y: number; z: number };
+  readonly target: { x: number; y: number; z: number };
+}
+
+/** The camera's places round a vehicle at `x` (front +z): three quarters front and back, the side, and far. */
+const shotsAt = (name: string, x: number, length: number): Shot[] => {
+  const half = length / 2;
+  const look = { x, y: 1.4, z: 0 };
+  return [
+    { name: `${name}-przod`, position: { x: x + 4 + half * 0.4, y: 1.7, z: half + 4 }, target: { x, y: 1.2, z: half * 0.3 } },
+    { name: `${name}-tyl`, position: { x: x - 4 - half * 0.4, y: 1.7, z: -half - 4 }, target: { x, y: 1.2, z: -half * 0.3 } },
+    { name: `${name}-bok`, position: { x: x - 3 - length * 0.9, y: 1.6, z: 0 }, target: look },
+    // Past the near versions' 90 m (`VEHICLE_LOD` high): the far one.
+    { name: `${name}-daleko`, position: { x: x - 80, y: 8, z: 80 }, target: look },
+  ];
+};
+
+test("shots of the vehicles' looks", async ({ page }) => {
+  test.skip(!process.env.SHOTS, "SHOTS not set");
+  test.setTimeout(120_000 + bodies.length * 160_000);
+  const out = process.env.SHOTS!;
+  mkdirSync(out, { recursive: true });
+  const width = bodies.length * GAP + 2 * EDGE;
+  const outline = [
+    { x: -EDGE, z: -EDGE },
+    { x: width - EDGE, z: -EDGE },
+    { x: width - EDGE, z: EDGE },
+    { x: -EDGE, z: EDGE },
+  ];
+  const cols = Math.ceil(width / 10) + 1;
+  const rows = Math.ceil((2 * EDGE) / 10) + 1;
+  const views = [
+    { position: { x: 0, y: 0, z: 0 }, view: { kind: "terrain", grid: { originX: -EDGE, originZ: -EDGE, cell: 10, cols, rows, heights: new Array<number>(cols * rows).fill(0) } } },
+    { position: { x: 0, y: 0, z: 0 }, view: { kind: "ground", surface: "square", outline } },
+    ...bodies.map(([, model, tint], i) => ({ position: { x: i * GAP, y: 0, z: 0 }, view: { kind: "vehicle", model, tint, parked: true } })),
+  ];
+  const data = `data:application/json,${encodeURIComponent(JSON.stringify({ attribution: "vehicle shots", views }))}`;
+  await page.goto(`/?lublin-preview&kit&clean&fog=0.05&data=${encodeURIComponent(data)}`);
+  type Api = { ready: boolean; setHour(h: number): void; camera(p: Shot["position"], t: Shot["target"]): void; perf(): { frames?: number } };
+  await page.waitForFunction(() => (window as unknown as { __lublin?: Api }).__lublin?.ready === true, null, { timeout: 90_000 });
+  // The props files come after the kit: give them the time to load and the vehicles to take their looks.
+  await page.waitForTimeout(8_000);
+  const lengths: Record<string, number> = { sedan: 4.5, hatchback: 4.1, taxi: 4.6, van: 5, delivery: 5.8, trolleybus: 12 };
+  for (const [hour, tag] of [
+    [13, "dzien"],
+    [23, "noc"],
+  ] as const) {
+    for (const [i, [name, model]] of bodies.entries()) {
+      for (const s of shotsAt(name, i * GAP, lengths[model] ?? 5)) {
+        await page.evaluate(
+          ([h, p, t]) => {
+            const api = (window as unknown as { __lublin: Api }).__lublin;
+            api.setHour(h);
+            api.camera(p, t);
+          },
+          [hour, s.position, s.target] as const,
+        );
+        // A few frames for the camera, the light and the cells round it.
+        await page.waitForTimeout(2_500);
+        await page.screenshot({ path: join(out, `${s.name}-${tag}.png`) });
+      }
+    }
+  }
+});

@@ -245,8 +245,12 @@ def trolleybus(path):
         B_P, X = cut(B_P, X, f, region)
         B_U, tri_img = X[:, :, :2], np.rint(X[:, 0, 2]).astype(int)
     roles = body_roles(B_P, B_U, [B_img[i] for i in tri_img], front)
-    # The wheels: dark tyres, metal rims, by the value of their texels.
+    # The wheels: dark tyres, metal rims, by the value of their texels; the rear's inner twins left out (behind
+    # the outer ones and the skirt, they would take a third of the wheels' budget unseen).
     W = np.array([n == WHEEL for n in names])
+    _, wpart = _parts(P[W])
+    inner = [p for p in set(wpart) if np.abs(P[W][wpart == p][:, :, 0]).max() < 1.0]
+    W[np.flatnonzero(W)[np.isin(wpart, inner)]] = False
     W_roles = ['tyre' if texels(i, u).mean(0).max() < 0.3 else 'metal' for i, u, k in zip(imgs, UV, W) if k]
     L, L_roles = lamps(back)
     return np.concatenate([B_P, H, P[W], L]), roles + roles_head + W_roles + L_roles
