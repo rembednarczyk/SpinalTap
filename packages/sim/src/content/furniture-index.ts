@@ -1,7 +1,7 @@
 import type { StreetPropItem } from "@seki/core";
 import type { PrismDef } from "../world/prism";
 import { bodyPrisms, distanceToPiece, furniturePrisms } from "./lublin/furniture";
-import { WORLD_STREET_PROPS } from "./street-props";
+import { WORLD_STREET_PROPS, streetChunksNear } from "./street-props";
 
 /**
  * The game's solid street furniture (ADR-0050) bucketed by 16 m, for the content tables that
@@ -34,33 +34,55 @@ const radiusOf = (prisms: readonly PrismDef[]): number => {
   for (const p of prisms) for (const q of p.points) r = Math.max(r, Math.hypot(q.x, q.z));
   return r;
 };
-const cells: Cells = new Map();
-const bodyCells: Cells = new Map();
-// One set of footprints for both indexes (the verifier's review of #1339): the body index takes
-// the map's prisms with the body-only ones after them, as `solidPrisms` lays them, and the very
-// piece where a body meets nothing more. Both indexes held 16.2 MB on 4.12 with a set each, 8.8 MB so.
-for (const items of Object.values(WORLD_STREET_PROPS)) {
-  for (const item of items) {
+/** A chunk's pieces in both indexes, by 16 m cell, made when a cell it meets is first read. */
+const chunkCells = new Map<string, { readonly map: Cells; readonly body: Cells }>();
+const cellsOf = (id: string): { readonly map: Cells; readonly body: Cells } => {
+  const known = chunkCells.get(id);
+  if (known) return known;
+  const map: Cells = new Map();
+  const body: Cells = new Map();
+  // One set of footprints for both indexes (the verifier's review of #1339): the body index takes
+  // the map's prisms with the body-only ones after them, as `solidPrisms` lays them, and the very
+  // piece where a body meets nothing more. Both indexes held 16.2 MB on 4.12 with a set each, 8.8 MB so.
+  for (const item of WORLD_STREET_PROPS[id] ?? []) {
     const prisms = furniturePrisms(item);
     const r = radiusOf(prisms);
     const piece = r > 0 ? { x: item.x, z: item.z, r, item, prisms } : null;
-    if (piece) add(cells, piece);
+    if (piece) add(map, piece);
     const only = bodyPrisms(item);
     if (only.length === 0) {
-      if (piece) add(bodyCells, piece);
+      if (piece) add(body, piece);
       continue;
     }
     const solid = [...prisms, ...only];
     const br = radiusOf(solid);
-    if (br > 0) add(bodyCells, { x: item.x, z: item.z, r: br, item, prisms: solid });
+    if (br > 0) add(body, { x: item.x, z: item.z, r: br, item, prisms: solid });
   }
-}
+  chunkCells.set(id, { map, body });
+  return { map, body };
+};
 
-const near = (index: Cells, x: number, z: number): FurniturePiece[] => {
+/**
+ * A cell of both indexes (ADR-0115): the lists of the chunks it meets, in table order, each piece
+ * in its chunk's order, as the whole city's pass over its chunks filled it. A piece stands inside
+ * its chunk's rectangle, so a chunk that does not meet the cell has none in it.
+ */
+const merged = new Map<string, { readonly map: readonly FurniturePiece[]; readonly body: readonly FurniturePiece[] }>();
+const cellAt = (cx: number, cz: number): { readonly map: readonly FurniturePiece[]; readonly body: readonly FurniturePiece[] } => {
+  const key = `${cx}:${cz}`;
+  const known = merged.get(key);
+  if (known) return known;
+  const ids = streetChunksNear({ minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL });
+  const cell = { map: ids.flatMap((id) => cellsOf(id).map.get(key) ?? []), body: ids.flatMap((id) => cellsOf(id).body.get(key) ?? []) };
+  merged.set(key, cell);
+  return cell;
+};
+
+const near = (index: "map" | "body", x: number, z: number): FurniturePiece[] => {
   const out: FurniturePiece[] = [];
   const cx = Math.floor(x / CELL);
   const cz = Math.floor(z / CELL);
-  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) out.push(...(index.get(`${cx + dx}:${cz + dz}`) ?? []));
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) out.push(...cellAt(cx + dx, cz + dz)[index]);
   return out;
 };
 
@@ -76,13 +98,13 @@ const clearance = (pieces: readonly FurniturePiece[], x: number, z: number): num
  * further pieces it takes in (a big footprint 17 m off) count in the clearance, so a box query
  * would change the tables.
  */
-export const furnitureNear = (x: number, z: number): FurniturePiece[] => near(cells, x, z);
+export const furnitureNear = (x: number, z: number): FurniturePiece[] => near("map", x, z);
 
 /** Distance from (x, z) to the nearest solid footprint of the map's furniture (0 inside; Infinity with none within 16 m). */
 export const furnitureClearance = (x: number, z: number): number => clearance(furnitureNear(x, z), x, z);
 
 /** Every solid a body meets round (x, z), the body-only ones too (G-1036): what the crowd walks round. */
-export const bodyNear = (x: number, z: number): FurniturePiece[] => near(bodyCells, x, z);
+export const bodyNear = (x: number, z: number): FurniturePiece[] => near("body", x, z);
 
 /** Distance from (x, z) to the nearest solid a body meets (0 inside; Infinity with none within 16 m). */
 export const bodyClearance = (x: number, z: number): number => clearance(bodyNear(x, z), x, z);

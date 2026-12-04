@@ -7,7 +7,7 @@ import { MAP_CHUNKS } from "./lublin/sites";
 import { w3 } from "./tessen-w3/site";
 import { seatGroups } from "./lublin/seats";
 import { groundY } from "./lublin/terrain";
-import { WORLD_STREET_PROPS } from "./street-props";
+import { streetChunksNear, WORLD_STREET_PROPS } from "./street-props";
 
 /**
  * Activity spots (smart spots) of the districts (ADR-0040): a bench to sit on, a wall to lean
@@ -65,8 +65,8 @@ const BENCH_SNAP = 12;
 const benchSpot = (id: string, x: number, z: number, yaw: number): ActivitySpot => {
   let best: { x: number; z: number; yaw: number } | null = null;
   let bestD = BENCH_SNAP;
-  for (const items of Object.values(WORLD_STREET_PROPS)) {
-    for (const i of items) {
+  for (const id of streetChunksNear({ minX: x, maxX: x, minZ: z, maxZ: z }, BENCH_SNAP)) {
+    for (const i of WORLD_STREET_PROPS[id] ?? []) {
       if (i.prop !== "bench") continue;
       const d = Math.hypot(i.x - x, i.z - z);
       if (d >= bestD) continue;
