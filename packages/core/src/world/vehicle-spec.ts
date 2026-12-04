@@ -18,12 +18,21 @@ export interface PacejkaCoefficients {
   readonly e: number;
 }
 
-export interface VehicleSpec {
+/**
+ * The rigid body every drivable vehicle shares (ADR-0116 §2), whatever carries it: wheels
+ * (`VehicleSpec`) or repulsors (`HoverSpec`). The body's mass, box and seat; collisions, the
+ * inertia and the driver's place read only these.
+ */
+export interface BodySpec {
   readonly mass: number;
   /** Half extents of the body's box (collision and inertia), m. */
   readonly half: { readonly x: number; readonly y: number; readonly z: number };
   /** The centre of mass over the floor of the body's box (m). */
   readonly comHeight: number;
+}
+
+/** A car on wheels: the body, and its wheels, tyres and drive (ADR-0097 §1). */
+export interface VehicleSpec extends BodySpec {
   /** Distance between the axles and between the wheels of an axle (m). */
   readonly wheelbase: number;
   readonly track: number;
@@ -129,7 +138,7 @@ export const vehicleSpec = (model: VehicleModel): VehicleSpec => {
  * (30°, `car-seat-pose.ts` in the engine) with the legs out to the pedals (user's notes of 3.12:
  * at 0.15 m her hips were under the floor and her legs through it; the heroine is 1.68 m since).
  */
-export const driverSeat = (spec: VehicleSpec): { readonly x: number; readonly y: number; readonly z: number } => ({
+export const driverSeat = (spec: BodySpec): { readonly x: number; readonly y: number; readonly z: number } => ({
   x: -Math.round(spec.half.x * 0.42 * 1000) / 1000,
   y: DRIVER_HIPS,
   z: -Math.round(spec.half.z * 2 * 0.065 * 1000) / 1000,

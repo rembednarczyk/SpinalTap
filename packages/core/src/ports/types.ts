@@ -302,9 +302,17 @@ export type ViewDescriptor =
   /** A bag dropped by a defeated enemy (ADR-0015). `best` is the rarest item inside, for the neon strip. */
   | { readonly kind: "loot"; readonly style: "bag"; readonly best: Rarity | null };
 
-/** The street's vehicles (ADR-0050): five cars of the city kit (ADR-0022) and the procedural trolleybus. */
-export type VehicleModel = "sedan" | "hatchback" | "taxi" | "van" | "delivery" | "trolleybus";
+/**
+ * The vehicles' bodies: the street's (ADR-0050), five cars of the city kit (ADR-0022) and the procedural
+ * trolleybus, and Tessen's patrol car on repulsors (`tessen-hover`, ADR-0116), which the police put on
+ * the road, never the traffic's draw.
+ */
+export type VehicleModel = "sedan" | "hatchback" | "taxi" | "van" | "delivery" | "trolleybus" | "tessen-hover";
 
+/**
+ * The street's bodies, the ones a save's cars may carry (ADR-0097 v52). The patrol car joins them with its
+ * look and its taking (ADR-0116 stages 2-3, save v55); till then it has no look and no place in a save.
+ */
 export const VEHICLE_MODELS: readonly VehicleModel[] = ["sedan", "hatchback", "taxi", "van", "delivery", "trolleybus"];
 
 /** Footprint and height of each vehicle model in metres (x across, z along, front +z), shared by collision and drawing. */
@@ -315,6 +323,9 @@ export const VEHICLE_SIZE: Readonly<Record<VehicleModel, { readonly width: numbe
   van: { width: 1.95, length: 5.0, height: 1.95 },
   delivery: { width: 2.05, length: 5.8, height: 2.45 },
   trolleybus: { width: 2.55, length: 12, height: 3.4 },
+  // Karol Miklas's Merc Hovercar at 4.60 m (ADR-0116 §1): 2.24 m wide over its pods, its roof 1.88 m over the
+  // road at the hover of 0.6 m (the collision's width the drawing's, as for the Datsun).
+  "tessen-hover": { width: 2.24, length: 4.6, height: 1.88 },
 };
 
 /** An opening through a map building's facade (ADR-0045). */
