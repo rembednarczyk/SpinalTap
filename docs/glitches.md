@@ -2608,6 +2608,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: otwarte
 - Pakiet właściciela: tools (city_vehicle_looks), engine
 
+### G-1108 Powrót do tytułu w czasie jazdy metrem nie kończy jazdy
+- Ważność: S4 · Zasięg: metro, wyjście do menu tytułowego
+- Opis: quitToTitle nie kończy jazdy metrem: na tytule zostaje wagon w rendererze, metroRide w UI i dźwięk wagonu; nowa gra albo wczytanie czyści stan. Błąd sprzed #1359 (znaleziony przy jego weryfikacji).
+- Status: otwarte
+- Pakiet właściciela: app
+
+### G-1109 Skan deck-paint numeruje grunty po liście, nie po id gry
+- Ważność: S4 · Zasięg: tools/glitch-scan, kolejność osłon gruntów
+- Opis: mapGround w tools/glitch-scan (deck-paint.ts) używa 1_000_000 + i zamiast worldSceneryId, więc po #1360 (id widoków z kafli) kolejność osłon w skanie (drawnAbove po id) może odbiegać od gry przy 685 odwróconych parach gruntów. Zmienia się tylko podział trójkątów, nie zakryty obszar. Znalezione przy weryfikacji #1360.
+- Status: otwarte
+- Pakiet właściciela: tools/glitch-scan
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
