@@ -4,7 +4,8 @@ import { type CarBody, overlap, overlappingPairs } from "../src/content/parked-c
 
 /**
  * No parked car stands on another (ADR-0114 E1c, the verifier's review of #1339): the cars of the
- * city, and the cars of each way of laying them before the last pass drops those on earlier ones.
+ * city, and the cars of the kerbs and of the kerb car parks before the last pass drops those on
+ * earlier ones (the aisles leave theirs to that pass, so they are not checked here).
  * The kerbs and the kerb car parks lay each car clear of theirs so far (`ParkedClash`); a pass that
  * forgot one would leave two on each other, or the last pass dropping one of them.
  */
