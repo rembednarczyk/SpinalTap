@@ -3,7 +3,7 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { readFileSync } from "node:fs";
 import { type CarPose, type Transform, driverSeat, vehicleSpec } from "@seki/core";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, Scene, Vector3 } from "../src/babylon";
+import { type AbstractMesh, Scene, Vector3, VertexBuffer } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -188,20 +188,72 @@ const roofAt = (x: number, z: number): number | null => {
   return roofGrid.layers[k]! >= 2 && roofGrid.top[k]! >= 0.85 ? roofGrid.top[k]! : null;
 };
 
+/** A skinned mesh's data that do not change from frame to frame, read once. */
+interface Skin {
+  readonly bind: ArrayLike<number> | null;
+  readonly index: ArrayLike<number> | null;
+  readonly weight: ArrayLike<number> | null;
+  readonly indexExtra: ArrayLike<number> | null;
+  readonly weightExtra: ArrayLike<number> | null;
+}
+const skins = new WeakMap<AbstractMesh, Skin>();
+const skinOf = (m: AbstractMesh): Skin => {
+  let skin = skins.get(m);
+  if (!skin) {
+    const extra = m.numBoneInfluencers > 4;
+    skin = {
+      // A face's shape keys change from frame to frame: read with them each frame.
+      bind: m.morphTargetManager ? null : m.getVerticesData(VertexBuffer.PositionKind),
+      index: m.getVerticesData(VertexBuffer.MatricesIndicesKind),
+      weight: m.getVerticesData(VertexBuffer.MatricesWeightsKind),
+      indexExtra: extra ? m.getVerticesData(VertexBuffer.MatricesIndicesExtraKind) : null,
+      weightExtra: extra ? m.getVerticesData(VertexBuffer.MatricesWeightsExtraKind) : null,
+    };
+    skins.set(m, skin);
+  }
+  return skin;
+};
+
 /**
  * How far the meshes' skinned vertices go over the roof where each is (m, worst; -Infinity under no
- * roof), their pose as drawn: `skinned` without a vector a vertex, whose garbage was a third of a
- * test's time (4.12).
+ * roof), their pose as drawn. Skinned as Babylon's `getPositionData(true, true)` skins them (its
+ * `ApplySkeleton`: the bones' matrices summed by weight, the vertex through the sum), without a copy
+ * of the mesh and a matrix object a vertex: those were two thirds of a test's time on CI (4.12).
  */
+const blend = new Float64Array(16);
+const addBones = (bones: Float32Array, index: ArrayLike<number>, weight: ArrayLike<number>, k: number): void => {
+  for (let j = 0; j < 4; j++) {
+    const wt = weight[k + j]!;
+    if (!(wt > 0)) continue;
+    const o = Math.floor(index[k + j]!) * 16;
+    for (let e = 0; e < 16; e++) blend[e]! += bones[o + e]! * wt;
+  }
+};
 const overRoof = (meshes: readonly AbstractMesh[]): number => {
   let worst = -Infinity;
   for (const m of meshes) {
-    m.skeleton?.prepare(true);
-    const pos = m.getPositionData(true, true);
+    const skin = skinOf(m);
+    const pos = skin.bind ?? m.getPositionData(false, true);
     if (!pos) continue;
+    m.skeleton?.prepare(true);
+    const bones = m.skeleton && skin.index && skin.weight ? m.skeleton.getTransformMatrices(m) : null;
     const w = m.computeWorldMatrix(true).m;
-    for (let i = 0; i < pos.length; i += 3) {
-      const [x, y, z] = [pos[i]!, pos[i + 1]!, pos[i + 2]!];
+    for (let i = 0, k = 0; i < pos.length; i += 3, k += 4) {
+      let x = pos[i]!;
+      let y = pos[i + 1]!;
+      let z = pos[i + 2]!;
+      if (bones) {
+        blend.fill(0);
+        addBones(bones, skin.index!, skin.weight!, k);
+        if (skin.indexExtra && skin.weightExtra) addBones(bones, skin.indexExtra, skin.weightExtra, k);
+        const b = blend;
+        const r = x * b[3]! + y * b[7]! + z * b[11]! + b[15]!;
+        const bx = (x * b[0]! + y * b[4]! + z * b[8]! + b[12]!) / r;
+        const by = (x * b[1]! + y * b[5]! + z * b[9]! + b[13]!) / r;
+        z = (x * b[2]! + y * b[6]! + z * b[10]! + b[14]!) / r;
+        x = bx;
+        y = by;
+      }
       const h = x * w[3]! + y * w[7]! + z * w[11]! + w[15]!;
       const wy = (x * w[1]! + y * w[5]! + z * w[9]! + w[13]!) / h;
       if (wy < 0.8) continue;
