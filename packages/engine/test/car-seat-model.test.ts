@@ -221,18 +221,24 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
     expect(step).toBeLessThan(0.065);
   });
 
-  it("a street car's driver, whichever file of the drivers' pool, wholly under the roof at the wheel and pulled out (ADR-0097, user's decision of 3.12, G-1093)", { timeout: 120000 }, async () => {
-    // Only the short drive the low sports car, as in a Countach: the tallest of the street (1.84, 1.92 m)
-    // went 3.2 cm through its roof at the wheel and 5.1 cm through the door's top pulled out.
+  // Only the short drive the low sports car, as in a Countach: the tallest of the street (1.84, 1.92 m)
+  // went 3.2 cm through its roof at the wheel and 5.1 cm through the door's top pulled out.
+  const drivers = (): [number, CharacterDescriptor][] => {
     const pool = GAME.pools?.driver ?? [];
     expect(pool.length).toBeGreaterThan(0);
-    const drivers = pool.map((spec, k): [number, CharacterDescriptor] => {
+    return pool.map((spec, k): [number, CharacterDescriptor] => {
       const look = Array.from({ length: 1000 }, (_, i) => i).find((i) => pickFromPool(pool, i)?.url === spec.url);
       expect(look, spec.url).toBeDefined();
       return [200 + k, { kind: "npc", preset: "civilian", driver: true, look } as CharacterDescriptor];
     });
-    expect(await worstOverRoof("drive", drivers, 0.1)).toBeLessThan(0);
-    expect(await worstOverRoof("pulled", drivers, 0.05)).toBeLessThan(0);
+  };
+
+  it("drive: a street car's driver, whichever file of the drivers' pool, wholly under the roof (ADR-0097, user's decision of 3.12, G-1093)", { timeout: 120000 }, async () => {
+    expect(await worstOverRoof("drive", drivers(), 0.1)).toBeLessThan(0);
+  });
+
+  it("pulled: a street car's driver, whichever file of the drivers' pool, wholly under the roof and the door's top (ADR-0097, 3.12, G-1093)", { timeout: 120000 }, async () => {
+    expect(await worstOverRoof("pulled", drivers(), 0.05)).toBeLessThan(0);
   });
 
   it("drive: the heroine wholly under the roof, every vertex where it is, the whole clip through (verifier, 3.12)", { timeout: 120000 }, async () => {
