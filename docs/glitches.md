@@ -263,6 +263,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer)
 - Poprawka do wyboru: większy atlas, zwalnianie wierszy przy wyładowaniu komórki albo atlas na chunk; budżet tekstur na telefonie
 - Test przyjęcia: wszystkie nazwy z wczytanych komórek mają wiersz; test ładowania w różnej kolejności
+- 4.12 (kurator, #1349 r3 @ 59cb83de): atlas 64 wiersze (60 na nazwy) dla nazw najbliższych komórce 128 m gracza (NameRows, zasięg 1000 m); tabliczki zależą tylko od miejsca (4 drogi x 6 punktów, 0 różnic nazw), napis portyku Ratusza we wszystkich drogach. Stare Miasto mieści się w 120 m (0 przeskoków na 51 przejściach; w 250 m mediana 0, maks. 8), całe miasto nie: 125 nazw na 60 wierszy, w 320 m od środka chunków Starego Miasta brakuje do 4 nazw (np. Pałac Parysów, Cerkiew św. Jozafata). Scalone w #1349 (6f102bbf). Dalszy krok: atlas na całe miasto albo zamknięcie po decyzji.
 
 ### G-144 Szczeliny w asfalcie na styku dróg OSM na załamaniu
 - Status: zgłoszone (1.11, naprawiacz G-138)
