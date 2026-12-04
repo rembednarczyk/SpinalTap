@@ -4,10 +4,29 @@ import { hex } from "./toon-material-factory";
 import { MAX_POINT_LIGHTS } from "./toon-shader";
 
 /**
- * Lights farther than this from the camera only get a shader slot when nearer ones leave one
- * free. Wide enough that within one district the selection is the plain registration order.
+ * Past this from the focus (the camera) a light gives nothing, whatever slots are free (m): Unreal's
+ * "Max Draw Distance" of a light, Unity HDRP's "Fade Distance". A part that registers its lights from
+ * farther than this lets them come in dark and brighten as the eye nears; one nearer makes them pop.
  */
-export const LIGHT_SLOT_DISTANCE = 50;
+export const LIGHT_FAR = 90;
+/** The fade before the edge is this wide at most (m): Unreal's "Max Distance Fade Range". */
+export const LIGHT_FADE = 15;
+
+/**
+ * How much of a light in a slot the shader takes, 0..1, at `d` from the focus, `edge` the distance of
+ * the first light left without a slot (or LIGHT_FAR): a smoothstep down to 0 at the edge over a band
+ * of at most LIGHT_FADE and at most half the edge, so in a dense festoon the nearest are whole. When
+ * the eighth light and the ninth trade places, both are at the edge and give nothing: no jump.
+ */
+export const slotWeight = (d: number, edge: number): number => {
+  const band = Math.min(LIGHT_FADE, edge / 2);
+  if (band <= 0) return 0;
+  const t = Math.max(0, Math.min(1, (edge - d) / band));
+  return t * t * (3 - 2 * t);
+};
+
+/** A weight changes by more than this before the slots are pushed again (a fraction of the light). */
+const WEIGHT_STEP = 0.01;
 
 /** The clip of a light without one: farther than any light's range. */
 const NO_CLIP = 1e9;
@@ -45,16 +64,39 @@ export const pointLightOn = (l: PointLightDef, p: V3, n: V3, eye: V3): { readonl
   return { diffuse: ndl * att * 1.8, specular: ndl > 0 ? Math.max(dot(n, h), 0) ** 18 * att : 0 };
 };
 
+/** A light bound to a slot: its key, its definition and how much of it the shader takes. */
+export interface SlotLight {
+  readonly key: string;
+  readonly light: PointLightDef;
+  readonly weight: number;
+}
+
+/** The uniform arrays of the slots, built once a push for every material. */
+interface SlotUniforms {
+  readonly pos: number[];
+  readonly col: number[];
+  readonly clip: number[];
+  readonly clipY: number[];
+  readonly count: number;
+}
+
+/** Whether a weight moved enough since it was pushed: by a step, or onto its ends. */
+const moved = (w: number, was: number): boolean => Math.abs(w - was) > WEIGHT_STEP || (w !== was && (w === 0 || w === 1));
+
 /**
- * Point lights registered by key and the ones bound to the shader's slots. Only
- * MAX_POINT_LIGHTS fit: slots go in registration order, first to lights within
- * LIGHT_SLOT_DISTANCE of the focus (the camera), then to the rest. The mutators say whether
- * the slots changed, so the owner pushes them only then.
+ * Point lights registered by key and the ones bound to the shader's slots. Only MAX_POINT_LIGHTS
+ * fit: a light with a priority first, then the nearest the focus (the camera), the registration
+ * order between equals. Each light in a slot is weighed by `slotWeight`, so it fades out towards
+ * the first light left without a slot and towards LIGHT_FAR instead of snapping off and on (the k
+ * nearest with a fade at the edge of the choice; a light with a priority, and every light while
+ * there is no focus, is whole). The mutators say whether the slots or their weights changed, so
+ * the owner pushes them only then.
  */
 export class ToonPointLights {
   private readonly lights = new Map<string, PointLightDef>();
   /** Lights bound to the shader's point slots, in slot order. */
-  private active: PointLightDef[] = [];
+  private active: SlotLight[] = [];
+  private uniforms: SlotUniforms | null = null;
   private focus: { x: number; z: number } | null = null;
   /** Only lights whose key begins with it take a slot (an interior's own lamps); null: every light. */
   private scope: string | null = null;
@@ -94,17 +136,32 @@ export class ToonPointLights {
     return this.active.length;
   }
 
+  /** The lights in the slots with their weights, in slot order (tests, debug). */
+  get slots(): readonly SlotLight[] {
+    return this.active;
+  }
+
   /** Writes the slots into a material; unused slots get a dark light far below. */
   apply(m: ShaderMaterial): void {
+    this.uniforms ??= this.build();
+    const u = this.uniforms;
+    m.setArray4("pointPos", u.pos);
+    m.setArray4("pointColor", u.col);
+    m.setArray4("pointClip", u.clip);
+    m.setArray2("pointClipY", u.clipY);
+    m.setFloat("pointCount", u.count);
+  }
+
+  private build(): SlotUniforms {
     const pos: number[] = [];
     const col: number[] = [];
     const clip: number[] = [];
     const clipY: number[] = [];
-    for (const l of this.active) {
+    for (const { light: l, weight } of this.active) {
       const c = hex(l.color);
       const r = l.clip;
       pos.push(l.position.x, l.position.y, l.position.z, l.range);
-      col.push(c.r, c.g, c.b, l.intensity);
+      col.push(c.r, c.g, c.b, l.intensity * weight);
       if (r) clip.push(r.minX, r.minZ, r.maxX, r.maxZ);
       else clip.push(-NO_CLIP, -NO_CLIP, NO_CLIP, NO_CLIP);
       clipY.push(r?.minY ?? -NO_CLIP, r?.maxY ?? NO_CLIP);
@@ -116,26 +173,25 @@ export class ToonPointLights {
       clip.push(-NO_CLIP, -NO_CLIP, NO_CLIP, NO_CLIP);
       clipY.push(-NO_CLIP, NO_CLIP);
     }
-    m.setArray4("pointPos", pos);
-    m.setArray4("pointColor", col);
-    m.setArray4("pointClip", clip);
-    m.setArray2("pointClipY", clipY);
-    m.setFloat("pointCount", this.active.length);
+    return { pos, col, clip, clipY, count: this.active.length };
   }
 
   private select(): boolean {
-    const near: PointLightDef[] = [];
-    const far: PointLightDef[] = [];
     const f = this.focus;
-    for (const [key, l] of this.lights) {
+    const all: { key: string; light: PointLightDef; d: number; p: number; i: number }[] = [];
+    for (const [key, light] of this.lights) {
       if (this.scope !== null && !key.startsWith(this.scope)) continue;
-      (f === null || Math.hypot(l.position.x - f.x, l.position.z - f.z) <= LIGHT_SLOT_DISTANCE ? near : far).push(l);
+      const d = f === null ? 0 : Math.hypot(light.position.x - f.x, light.position.z - f.z);
+      all.push({ key, light, d, p: light.priority ?? 0, i: all.length });
     }
-    // A light with a priority goes first (stable: the rest keep their registration order).
-    const byPriority = (a: PointLightDef, b: PointLightDef) => (b.priority ?? 0) - (a.priority ?? 0);
-    const next = [...near.sort(byPriority), ...far.sort(byPriority)].slice(0, MAX_POINT_LIGHTS);
-    if (next.length === this.active.length && next.every((l, i) => l === this.active[i])) return false;
+    // A light with a priority goes first, then the nearest (stable: equals keep their registration order).
+    all.sort((a, b) => b.p - a.p || a.d - b.d || a.i - b.i);
+    const edge = Math.min(all[MAX_POINT_LIGHTS]?.d ?? LIGHT_FAR, LIGHT_FAR);
+    const next = all.slice(0, MAX_POINT_LIGHTS).map((c) => ({ key: c.key, light: c.light, weight: f === null || c.p > 0 ? 1 : slotWeight(c.d, edge) }));
+    const prev = this.active;
+    if (next.length === prev.length && next.every((s, i) => s.light === prev[i]!.light && !moved(s.weight, prev[i]!.weight))) return false;
     this.active = next;
+    this.uniforms = null;
     return true;
   }
 }
