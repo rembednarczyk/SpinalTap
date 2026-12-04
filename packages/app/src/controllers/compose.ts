@@ -94,13 +94,14 @@ export interface Controllers {
 
 /** The metro and the radio: their ink pools come from one knot renderer shared with the phone. */
 const createTravel = (deps: GameSessionDeps, s: SessionHooks, lines: KnotLines, focus: Focus, settings: SettingsController, wave1: Wave1Hud, canOpen: () => boolean) => {
-  const { ui, audio } = deps;
+  const { ui, audio, render } = deps;
   const domain = () => s.sim().domain;
   const metro = new MetroController({
     bus: s.bus,
     sim: s.sim,
     ui,
     audio,
+    render,
     focus,
     canOpen,
     // The kiosk's own rule (ADR-0034): a running contract, active or cleared, with heat on.

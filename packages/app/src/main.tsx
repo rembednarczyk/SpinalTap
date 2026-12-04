@@ -354,11 +354,10 @@ session.bus.on("QuickhackStarted", () => renderer.effects.gameplayFx({ kind: "qu
 session.bus.on("QuickhackApplied", () => renderer.effects.gameplayFx({ kind: "quickhack", phase: "applied" }));
 session.bus.on("HeatChanged", (e) => renderer.effects.gameplayFx({ kind: "heat", level: e.level, searching: e.searching }));
 session.bus.on("ScanFocusChanged", (e) => renderer.effects.setScanFocus(e.targetId, e.kind));
-// Wave 2 (ADR-0036): dash and reflection effects, the metro car while the destination streams in.
+// Wave 2 (ADR-0036): dash and reflection effects. The metro car goes through `MetroController`,
+// which also hands it back after a load in the car.
 session.bus.on("Dashed", (e) => renderer.effects.gameplayFx({ kind: "dash", entityId: e.entityId, at: e.at, air: e.air }));
 session.bus.on("ProjectileReflected", (e) => renderer.effects.gameplayFx({ kind: "reflect", defenderId: e.defenderId, at: e.at, to: e.to }));
-session.bus.on("MetroDeparted", (e) => renderer.setMetroRide({ from: e.from, to: e.to, seconds: e.seconds }));
-session.bus.on("MetroArrived", () => renderer.setMetroRide(null));
 
 if (reference) {
   // The snapshot guards the 3D look only; the HUD has its own component tests.
