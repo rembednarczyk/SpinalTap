@@ -2587,12 +2587,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: otwarte; czeka na źródło veh-cyber
 - Pakiet właściciela: engine (renderer/mapcity, pojazdy), tools (wypiek aut)
 - Test przyjęcia: packages/engine/test/vehicle-looks.test.ts: wzór testu „lines its own door” dla veh-cyber-hi
+- 4.12 (#1352): skan zbliżeń ma kontrolę vehicle-closeup-window; klucze veh-cyber-hi w bazie tools/glitch-scan/test/baseline/vehicle-closeup-window.txt. Poprawka usuwa je z bazy.
 
 ### G-1105 Końce zderzaków Porsche 930 kanciaste i jaśniejsze z boku
 - Ważność: S4 · Zasięg: Porsche 930 w ruchu i zaparkowane, widok z boku z bliska
 - Opis: Z boku końce przedniego i tylnego zderzaka (mieszki) są kanciaste i jaśniejsze niż reszta nadwozia (zrzut porsche-bok-dzien z e2e/vehicle-shots.spec.ts). Od przodu zderzak jest czysty. Najpewniej skutek upraszczania po częściach przy budżecie zbliżenia 2956/3000 trójkątów (PR #1347).
 - Status: otwarte
 - Pakiet właściciela: tools (wypiek aut), packages/app/public/city/vehicles
+
+### G-1106 Zbliżenie veh-cyber-hi: kabina otwarta i podłoga za wysoko
+- Ważność: S3 · Zasięg: veh-cyber-hi na 5 bryłach (klucze ? closeup <bryła>:veh-cyber-hi w bazie skanu vehicle-closeup-cabin-open i vehicle-closeup-seat)
+- Opis: skan zbliżeń z #1352: z oka 34–39 z 48 promieni wychodzi z kabiny, podłoga 0,21–0,30 m, na vanie i dostawczym brak siedziska
+- Status: zgłoszone
+- Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
+- Test przyjęcia: skan vehicle-closeup-cabin-open i vehicle-closeup-seat bez kluczy veh-cyber-hi
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
