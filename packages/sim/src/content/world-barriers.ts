@@ -9,6 +9,7 @@ import { BREAKLINES, nearBreakline } from "./lublin/breaklines";
 /** The walls the terrain steps under (`breaklines.ts`, T-351). */
 const BREAKLINE_IDS: ReadonlySet<string> = new Set(BREAKLINES.map((l) => l.id));
 import { groundY } from "./lublin/terrain";
+import { lazyRecord } from "./lazy";
 import type { LublinBarrierData } from "./lublin/types";
 
 export { barrierBlocked } from "./barrier-room";
@@ -102,10 +103,18 @@ const piecesOf = (b: LublinBarrierData): StreetPropItem[] => {
   return FARA_RUIN_IDS.includes(b.id) ? pieces.map((p) => levelTop(p, FARA_FOUNDATION_TOP)) : pieces.map(asKerb(b.id));
 };
 
-/** The barriers of the game's Lublin per chunk (ADR-0077), as street pieces of kind `barrier`. */
-export const WORLD_BARRIERS: Readonly<Record<string, readonly StreetPropItem[]>> = Object.fromEntries(
-  MAP_CHUNKS.flatMap((c) => {
-    const items = (c.barriers ?? []).flatMap(piecesOf);
-    return items.length > 0 ? [[c.id, items]] : [];
-  }),
+/** A chunk's barriers in the game, none (`undefined`) without one. */
+export const chunkBarriers = (id: string): readonly StreetPropItem[] | undefined => {
+  const items = (MAP_CHUNKS.find((c) => c.id === id)?.barriers ?? []).flatMap(piecesOf);
+  return items.length > 0 ? items : undefined;
+};
+
+/**
+ * The barriers of the game's Lublin per chunk (ADR-0077), as street pieces of kind `barrier`: the
+ * chunks with any, in the map's order. Each chunk's are laid when first read (ADR-0114 E1b, 3.8 s
+ * of the city's at once when the module loaded).
+ */
+export const WORLD_BARRIERS: Readonly<Record<string, readonly StreetPropItem[]>> = lazyRecord(
+  MAP_CHUNKS.map((c) => c.id),
+  chunkBarriers,
 );

@@ -155,12 +155,57 @@ export const shapeHeight = (x: number, z: number, h: number, pads: readonly Pad[
   return rampsOver(x, z, out, ramps, true);
 };
 
-/** The grid with every point shaped. */
+/** Side of a block of grid points `shapeGrid` shapes with the pads and ramps reaching it. */
+const BLOCK = 16;
+
+/** Do the boxes meet (closed)? A box with a coordinate not finite meets every one. */
+const meets = (minX: number, minZ: number, maxX: number, maxZ: number, b: GroundRect): boolean =>
+  ![minX, minZ, maxX, maxZ].every(Number.isFinite) || (minX <= b.maxX && maxX >= b.minX && minZ <= b.maxZ && maxZ >= b.minZ);
+
+/** Can the pad change a height in the box? Only within `blend` of its rectangle: further its weight is 0 (its ring lies in it). */
+const padReaches = (p: Pad, b: GroundRect): boolean => {
+  const reach = Math.max(0, p.blend);
+  return meets(p.rect.minX - reach, p.rect.minZ - reach, p.rect.maxX + reach, p.rect.maxZ + reach, b);
+};
+
+/**
+ * Can the ramp change a height in the box? Only within half its width and twice its blend of its
+ * axis (a square end's corner lies `hypot` of the two off it); a ramp of no length reaches everywhere.
+ */
+const rampReaches = (r: Ramp, b: GroundRect): boolean => {
+  const reach = Math.abs(r.width) / 2 + 2 * Math.max(0, r.blend);
+  if (r.a.x === r.b.x && r.a.z === r.b.z) return true;
+  return meets(Math.min(r.a.x, r.b.x) - reach, Math.min(r.a.z, r.b.z) - reach, Math.max(r.a.x, r.b.x) + reach, Math.max(r.a.z, r.b.z) + reach, b);
+};
+
+/**
+ * The grid with every point shaped. Each block of `BLOCK` x `BLOCK` points is shaped with the pads
+ * and ramps that reach it, in their order (Spatial Partition, ADR-0114 E1b): those left out weigh
+ * 0 at its points, so every height is the one `shapeHeight` gives with all of them.
+ */
 export const shapeGrid = (g: TerrainGrid, pads: readonly Pad[], ramps: readonly Ramp[]): TerrainGrid => {
+  const blocks = new Map<number, { readonly pads: readonly Pad[]; readonly ramps: readonly Ramp[] }>();
+  const blockOf = (bc: number, br: number) => {
+    const key = br * (Math.ceil(g.cols / BLOCK) + 1) + bc;
+    let found = blocks.get(key);
+    if (!found) {
+      const box = {
+        minX: g.originX + bc * BLOCK * g.cell,
+        maxX: g.originX + (bc * BLOCK + BLOCK - 1) * g.cell,
+        minZ: g.originZ + br * BLOCK * g.cell,
+        maxZ: g.originZ + (br * BLOCK + BLOCK - 1) * g.cell,
+      };
+      found = { pads: pads.filter((p) => padReaches(p, box)), ramps: ramps.filter((r) => rampReaches(r, box)) };
+      blocks.set(key, found);
+    }
+    return found;
+  };
   const heights = g.heights.map((h, i) => {
-    const x = g.originX + (i % g.cols) * g.cell;
-    const z = g.originZ + Math.floor(i / g.cols) * g.cell;
-    return shapeHeight(x, z, h, pads, ramps);
+    const [col, row] = [i % g.cols, Math.floor(i / g.cols)];
+    const x = g.originX + col * g.cell;
+    const z = g.originZ + row * g.cell;
+    const near = blockOf(Math.floor(col / BLOCK), Math.floor(row / BLOCK));
+    return shapeHeight(x, z, h, near.pads, near.ramps);
   });
   return { ...g, heights };
 };

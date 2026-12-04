@@ -21,6 +21,7 @@ import { PLAZA_CROWD } from "./alchemia/front-plaza-cafe";
 import { DEPTAK_CROWD } from "./alchemia/deptak-stalls";
 import { DEPTAK_NIGHT_CROWD } from "./alchemia/deptak-night";
 import { FRONT_CROWD } from "./alchemia";
+import { lazy, lazyArray, lazyRecord } from "./lazy";
 
 /** The chunks of Lublin that hold the market (in Alchemia, ADR-0063) and the docks (ADR-0045). */
 const MARKET_CHUNK = "krakowskie-2-1";
@@ -358,7 +359,10 @@ const SET_PIECE_LANES: readonly CrowdLane[] = [
 /** What the crowd keeps clear of: every solid a body meets (G-1036). */
 export { bodyClearance as furnitureClearance };
 
-export const CROWD_LANES: readonly CrowdLane[] = [...streetLanes(), ...squareLanes(), ...SET_PIECE_LANES];
+/** The crowd's lanes, laid on first use (ADR-0114 E1b); the content's own loops read the plain array. */
+export const crowdLanes: () => readonly CrowdLane[] = lazy(() => [...streetLanes(), ...squareLanes(), ...SET_PIECE_LANES]);
+/** `crowdLanes()` as an array, for the readers outside the content. */
+export const CROWD_LANES: readonly CrowdLane[] = lazyArray(crowdLanes);
 
 const spot = (chunk: string, at: Vec3, yaw: number, does: readonly [ActivityId, ...ActivityId[]], indoor = false): CrowdSpot =>
   indoor ? { chunk, at, yaw, does, indoor: true } : { chunk, at, yaw, does };
@@ -445,10 +449,12 @@ export const CROWD_BY_HOUR: Readonly<Record<string, readonly number[]>> = {
 
 
 
-/** Each chunk's crowd: its profile by the hour and its share of the cap. */
-export const CROWD_CHUNKS: Readonly<Record<string, { readonly profile: keyof typeof CROWD_BY_HOUR; readonly share: number }>> = Object.fromEntries(
-  MAP_CHUNKS.flatMap((c) => {
-    if (!CROWD_LANES.some((l) => l.chunk === c.id) && !CROWD_SPOTS.some((sp) => sp.chunk === c.id)) return [];
+/** Each chunk's crowd: its profile by the hour and its share of the cap; on first read (ADR-0114 E1b). */
+export const CROWD_CHUNKS: Readonly<Record<string, { readonly profile: keyof typeof CROWD_BY_HOUR; readonly share: number }>> = lazyRecord(
+  MAP_CHUNKS.map((c) => c.id),
+  (id) => {
+    const c = MAP_CHUNKS.find((m) => m.id === id);
+    if (!c || (!crowdLanes().some((l) => l.chunk === c.id) && !CROWD_SPOTS.some((sp) => sp.chunk === c.id))) return undefined;
     const crowd =
       c.id === MARKET_CHUNK
         ? { profile: "market" as const, share: 1 }
@@ -463,6 +469,6 @@ export const CROWD_CHUNKS: Readonly<Record<string, { readonly profile: keyof typ
                 : c.district === "targ"
                   ? { profile: "street" as const, share: 0.7 }
                   : { profile: "street" as const, share: 0.4 };
-    return [[c.id, crowd]];
-  }),
+    return crowd;
+  },
 );

@@ -56,7 +56,8 @@ import { barrierProps } from "./lublin/barriers";
 import { canopyScenery, chunkCanopies } from "./lublin/canopies";
 import { WORLD_BARRIERS } from "./world-barriers";
 import { GAME_ACTORS, GAME_PROPS, WORLD_STREET_PROPS } from "./street-props";
-import { PARKED_CARS, parkedProp, parkedView } from "./parked-cars";
+import { parkedCars, parkedProp, parkedView } from "./parked-cars";
+import { lazy, lazyArray } from "./lazy";
 
 export { WORLD_STREET_PROPS } from "./street-props";
 export { WORLD_BARRIERS } from "./world-barriers";
@@ -179,7 +180,38 @@ const roomsOf = (id: string): readonly StaticProp[] => [
 /** W-3's props stream in its own chunk (ADR-0082), not by the map's chunk under each. */
 const W3_OWN: ReadonlySet<StaticProp> = new Set(W3_PROPS);
 
-const MAP_BUILDINGS: ReadonlyMap<string, readonly StaticProp[]> = new Map(MAP_CHUNKS.map((c) => [c.id, chunkBuildings(c, ROOM_CUTS, PASSAGES, BUILDING_CUTS)]));
+/** A map chunk's buildings as solids, made on first use (ADR-0114 E1b). */
+const MAP_BUILDINGS: ReadonlyMap<string, () => readonly StaticProp[]> = new Map(MAP_CHUNKS.map((c) => [c.id, lazy(() => chunkBuildings(c, ROOM_CUTS, PASSAGES, BUILDING_CUTS))]));
+const mapBuildings = (id: string): readonly StaticProp[] => MAP_BUILDINGS.get(id)?.() ?? [];
+
+/** The solids of a map chunk's street, in the order their ids are reserved in (`STREET_ID_BASE`). */
+const streetOf = (c: (typeof MAP_CHUNKS)[number]): StaticProp[] => [
+  ...furnitureProps(WORLD_STREET_PROPS[c.id] ?? []),
+  ...basinRimProps(c),
+  ...parkedCars().filter((p) => p.chunk === c.id).map(parkedProp),
+  // The cars in the bays of Alchemia's P-1 (ADR-0074 stage 4), after the street's, so their ids stay.
+  ...(c.id === ALCHEMIA_CHUNK ? P1_CARS.map(p1CarProp) : []),
+  // The map's walls, fences and hedges (ADR-0077) last, so the ids before them stay.
+  ...barrierProps(WORLD_BARRIERS[c.id] ?? []),
+  // The car wash scene's solids (ADR-0102 point 5) after them, so every street id before them stays.
+  ...CAR_WASH_SOLIDS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
+  // T1's café garden and bin (its scene, ADR-0102), last, so the ids before them stay.
+  ...(c.id === ALCHEMIA_CHUNK ? furnitureProps(T1_FURNITURE) : []),
+  // The Rynek's drinks machine and Grodzka's lantern (its scene, ADR-0102), last, so the ids before them stay.
+  ...furnitureProps(RYNEK_FURNITURE.filter((p) => mapChunkOf(p.x, p.z) === c.id)),
+  // Grodzka's traders' table, the Lantern of Memory and the bus stop's sign (its scene, ADR-0102), last, so the ids before them stay.
+  ...GRODZKA_SOLIDS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
+  // The deptak's counter on Neon Koi, Nobu's bench and the lantern over Koi's door (its scene, ADR-0102), last, so the ids before them stay.
+  ...DEPTAK_SOLIDS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
+  // Plac po Farze's benches by the telescope (its scene, ADR-0102), last, so the ids before them stay.
+  ...furnitureProps(FARA_BENCHES.filter((p) => mapChunkOf(p.x, p.z) === c.id)),
+  // Lubartowska's 24-hour kiosk by the Hebi group (its scene, ADR-0102), last, so the ids before it stay.
+  ...furnitureProps(LUBARTOWSKA_FURNITURE.filter((p) => mapChunkOf(p.x, p.z) === c.id)),
+  // The map's roofs on posts (G-063), last, so the ids before them stay.
+  ...chunkCanopies(c),
+  // Plac Zamkowy's neon on the metro pavilion (its card, §13), last, so the ids before it stay.
+  ...PLAC_ZAMKOWY_SIGNS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
+];
 
 /**
  * Every chunk of the city (ADR-0045): Lublin's chunks from the map, each with the map's
@@ -189,41 +221,22 @@ const MAP_BUILDINGS: ReadonlyMap<string, readonly StaticProp[]> = new Map(MAP_CH
 export const WORLD_CHUNKS: readonly ChunkDef[] = [
   ...MAP_CHUNKS.map((c): ChunkDef => {
     const terrain = SHAPED_TERRAIN.get(c.id);
+    // A ghost (PoEAA Lazy Load, ADR-0114 E1b): id, bounds and characters at once, the solids on first read.
+    const props = lazy(() => [...mapBuildings(c.id), ...GAME_PROPS.filter((p) => !W3_OWN.has(p) && !KOI_BACK_SET.has(p) && mapChunkOf(p.center.x, p.center.z) === c.id)]);
+    const street = lazy(() => streetOf(c));
     return {
       id: c.id,
       district: c.district,
       bounds: c.bounds,
-      props: [...(MAP_BUILDINGS.get(c.id) ?? []), ...GAME_PROPS.filter((p) => !W3_OWN.has(p) && !KOI_BACK_SET.has(p) && mapChunkOf(p.center.x, p.center.z) === c.id)],
+      get props() {
+        return props();
+      },
       actors: GAME_ACTORS.filter((a) => mapChunkOf(a.spawn.position.x, a.spawn.position.z) === c.id),
       ...(terrain ? { terrain } : {}),
       ...((GROUND_DECKS.get(c.id) ?? []).length > 0 ? { decks: GROUND_DECKS.get(c.id) } : {}),
-      street: [
-        ...furnitureProps(WORLD_STREET_PROPS[c.id] ?? []),
-        ...basinRimProps(c),
-        ...PARKED_CARS.filter((p) => p.chunk === c.id).map(parkedProp),
-        // The cars in the bays of Alchemia's P-1 (ADR-0074 stage 4), after the street's, so their ids stay.
-        ...(c.id === ALCHEMIA_CHUNK ? P1_CARS.map(p1CarProp) : []),
-        // The map's walls, fences and hedges (ADR-0077) last, so the ids before them stay.
-        ...barrierProps(WORLD_BARRIERS[c.id] ?? []),
-        // The car wash scene's solids (ADR-0102 point 5) after them, so every street id before them stays.
-        ...CAR_WASH_SOLIDS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
-        // T1's café garden and bin (its scene, ADR-0102), last, so the ids before them stay.
-        ...(c.id === ALCHEMIA_CHUNK ? furnitureProps(T1_FURNITURE) : []),
-        // The Rynek's drinks machine and Grodzka's lantern (its scene, ADR-0102), last, so the ids before them stay.
-        ...furnitureProps(RYNEK_FURNITURE.filter((p) => mapChunkOf(p.x, p.z) === c.id)),
-        // Grodzka's traders' table, the Lantern of Memory and the bus stop's sign (its scene, ADR-0102), last, so the ids before them stay.
-        ...GRODZKA_SOLIDS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
-        // The deptak's counter on Neon Koi, Nobu's bench and the lantern over Koi's door (its scene, ADR-0102), last, so the ids before them stay.
-        ...DEPTAK_SOLIDS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
-        // Plac po Farze's benches by the telescope (its scene, ADR-0102), last, so the ids before them stay.
-        ...furnitureProps(FARA_BENCHES.filter((p) => mapChunkOf(p.x, p.z) === c.id)),
-        // Lubartowska's 24-hour kiosk by the Hebi group (its scene, ADR-0102), last, so the ids before it stay.
-        ...furnitureProps(LUBARTOWSKA_FURNITURE.filter((p) => mapChunkOf(p.x, p.z) === c.id)),
-        // The map's roofs on posts (G-063), last, so the ids before them stay.
-        ...chunkCanopies(c),
-        // Plac Zamkowy's neon on the metro pavilion (its card, §13), last, so the ids before it stay.
-        ...PLAC_ZAMKOWY_SIGNS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
-      ],
+      get street() {
+        return street();
+      },
       ...(roomsOf(c.id).length > 0 ? { rooms: roomsOf(c.id) } : {}),
       ...(c.id === ALCHEMIA_CHUNK ? { cuts: ALCHEMIA_CUTS, vaults: ALCHEMIA_VAULTS } : {}),
     };
@@ -250,17 +263,17 @@ export const ROOM_DETAIL_SCENERY: readonly SceneryItem[] = [roomDetail(KOI_DETAI
 /**
  * What the renderer draws of the city for good (ADR-0045): the shaped terrain, the surfaces and
  * the buildings of every chunk, whether the chunk is streamed in or not. The buildings' props
- * carry `scenery`, so their entities are solids without a view.
+ * carry `scenery`, so their entities are solids without a view. Made on first use (ADR-0114 E1b).
  */
-export const WORLD_SCENERY: readonly SceneryItem[] = [
+export const WORLD_SCENERY: readonly SceneryItem[] = lazyArray(() => [
   // Each chunk's roofs on posts (G-063) after its buildings, drawn as buildings lifted to their soffits.
-  ...MAP_CHUNKS.flatMap((c) => [...chunkScenery(c, MAP_BUILDINGS.get(c.id) ?? []), ...canopyScenery(c)]),
+  ...MAP_CHUNKS.flatMap((c) => [...chunkScenery(c, mapBuildings(c.id)), ...canopyScenery(c)]),
   // The game's own buildings drawn with the city: the covered footbridge over Grodzka (ADR-0048).
   ...KANAL_SCENERY.map((s): SceneryItem => ({ chunk: mapChunkOf(s.at.x, s.at.z), view: s.view, at: s.at })),
   // The furniture (ADR-0050), so the views above keep their scenery ids.
   ...MAP_CHUNKS.map((c): SceneryItem => ({ chunk: c.id, view: { kind: "street-props", items: WORLD_STREET_PROPS[c.id] ?? [] }, at: { x: 0, y: 0, z: 0 } })),
   // The parked cars (ADR-0050), each drawn where it stands.
-  ...PARKED_CARS.map((p, i): SceneryItem => ({ chunk: p.chunk, view: parkedView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, parked: i })),
+  ...parkedCars().map((p, i): SceneryItem => ({ chunk: p.chunk, view: parkedView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, parked: i })),
   // And those in the bays of Alchemia's P-1 under its car park (ADR-0074 stage 4).
   ...P1_CARS.map((p): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: p1CarView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw })),
   // The map's walls, fences and hedges (ADR-0077), drawn with the furniture, last so the ids above stay.
@@ -284,7 +297,7 @@ export const WORLD_SCENERY: readonly SceneryItem[] = [
   { chunk: ALCHEMIA_CHUNK, view: { kind: "street-props", items: FRONT_ROOM_MODELS }, at: { x: 0, y: 0, z: 0 } },
   // The rooms' detail built by Blender after their cards (ADR-0098), last so every id above stays.
   ...ROOM_DETAIL_SCENERY,
-];
+]);
 
 /** Cameras and hackable devices (ADR-0029); each one names its chunk above. */
 export const WORLD_DEVICES: readonly DeviceDef[] = DEVICES;

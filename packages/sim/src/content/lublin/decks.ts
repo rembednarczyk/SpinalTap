@@ -216,5 +216,9 @@ export const deckGroundAt = (x: number, z: number, terrain: number): number => g
 export const flightTopAt = (x: number, z: number): GroundDeck | null =>
   TOPS.some((t) => deckAt([t], x, z) !== null) ? (ALL_DECKS.find((d) => deckAt([d], x, z) !== null) ?? null) : null;
 
+/** Is (x, z) in the deck's box? A deck is ground only over its outline, which the box holds: the cheap test first. */
+const inBox = (d: GroundDeck, x: number, z: number): boolean => x >= d.box.minX && x <= d.box.maxX && z >= d.box.minZ && z <= d.box.maxZ;
+
 /** The flight hung off a bridge (G-255) whose band holds (x, z) off the bridges' decks (G-274), or null. */
-export const flightDeckAt = (x: number, z: number): GroundDeck | null => (deckAt(ALL_DECKS, x, z) === null ? (FLIGHT_DECKS.find((f) => deckAt([f], x, z) !== null) ?? null) : null);
+export const flightDeckAt = (x: number, z: number): GroundDeck | null =>
+  deckAt(ALL_DECKS, x, z) === null ? (FLIGHT_DECKS.find((f) => inBox(f, x, z) && deckAt([f], x, z) !== null) ?? null) : null;

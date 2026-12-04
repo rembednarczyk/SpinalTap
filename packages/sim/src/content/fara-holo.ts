@@ -2,6 +2,8 @@ import { FARA_FOUNDATION_TOP } from "./lublin/fara-pad";
 import { groundY } from "./lublin/terrain";
 import { distanceToBarrier } from "./lublin/barriers";
 import { WORLD_BARRIERS } from "./world-barriers";
+import { MAP_CHUNKS } from "./lublin/sites";
+import { lazy, lazyArray } from "./lazy";
 import {
   FARA_AXIS,
   FARA_CHANCEL,
@@ -50,11 +52,26 @@ const base = FARA_FOUNDATION_TOP;
 /** The same foot for the renderer: Kagami's ad stands on it once the church's scan is sold (ADR-0108). */
 export const FARA_HOLO_FOOT = base;
 const top = (x: number, h: number, z: number): HoloPoint => [x, base + h, z];
-/** The foundations' walls in the game (`world-barriers.ts`): cut where a route crosses (Archidiakońska over the south-west chapel's face). */
-const RUIN_PIECES = Object.values(WORLD_BARRIERS)
-  .flat()
-  .filter((p) => p.x > FARA_HOLO.x - 45 && p.x < FARA_HOLO.x + 45 && p.z > FARA_HOLO.z - 45 && p.z < FARA_HOLO.z + 45);
-const onMasonry = (x: number, z: number): boolean => RUIN_PIECES.some((p) => distanceToBarrier(p, x, z) < 0.25);
+/** Half the square round the hologram the foundations' walls are looked for in. */
+const RUIN_REACH = 45;
+/** A barrier's line whose box comes within this of that square can have a piece in it (a piece lies on its line). */
+const RUIN_LINE_PAD = 5;
+const nearRuin = (flat: readonly number[]): boolean => {
+  const xs = flat.filter((_, i) => i % 2 === 0);
+  const zs = flat.filter((_, i) => i % 2 === 1);
+  const r = RUIN_REACH + RUIN_LINE_PAD;
+  return Math.max(...xs) > FARA_HOLO.x - r && Math.min(...xs) < FARA_HOLO.x + r && Math.max(...zs) > FARA_HOLO.z - r && Math.min(...zs) < FARA_HOLO.z + r;
+};
+/**
+ * The foundations' walls in the game (`world-barriers.ts`): cut where a route crosses (Archidiakońska over the south-west chapel's face).
+ * Only the chunks with a barrier near the square lay theirs (ADR-0114 E1b), in the map's order.
+ */
+const ruinPieces = lazy(() =>
+  MAP_CHUNKS.filter((c) => (c.barriers ?? []).some((b) => nearRuin(b.line)))
+    .flatMap((c) => WORLD_BARRIERS[c.id] ?? [])
+    .filter((p) => p.x > FARA_HOLO.x - RUIN_REACH && p.x < FARA_HOLO.x + RUIN_REACH && p.z > FARA_HOLO.z - RUIN_REACH && p.z < FARA_HOLO.z + RUIN_REACH),
+);
+const onMasonry = (x: number, z: number): boolean => ruinPieces().some((p) => distanceToBarrier(p, x, z) < 0.25);
 /**
  * A wall's foot: on the foundations' top (their walls level, `levelTop`), on the south-west chapel's walls left on the
  * rising NMT (`fara-pad.ts`) on theirs, and on the paving where the game keeps no wall under it (the curator's review).
@@ -285,8 +302,11 @@ export const FARA_DOORS: readonly FaraOpening[] = [
 /** The windows (`windows`) and the doors, each a pane of its own on its wall. */
 export const FARA_OPENINGS: readonly FaraOpening[] = [...windows(), ...FARA_DOORS];
 
-/** The hologram's shell: the masonry's outer faces, the walls over the lean-tos, the roofs, the tower and its helmet, the openings. */
-export const FARA_HOLO_FACETS: readonly HoloFacet[] = [
+/**
+ * The hologram's shell: the masonry's outer faces, the walls over the lean-tos, the roofs, the tower and its helmet, the openings.
+ * Made on first use (ADR-0114 E1b): the walls' feet read the game's barriers.
+ */
+export const FARA_HOLO_FACETS: readonly HoloFacet[] = lazyArray(() => [
   ...masonryWalls(true),
   ...UPPER.map((u) => wall(u.a, u.b, u.hi, u.hi, u.lo)),
   wall(DOOR_HEAD.a, DOOR_HEAD.b, DOOR_HEAD.hi, DOOR_HEAD.hi, DOOR_HEAD.lo),
@@ -297,13 +317,13 @@ export const FARA_HOLO_FACETS: readonly HoloFacet[] = [
   ...helmet(),
   ...FARA_DETAIL_FACETS,
   ...FARA_OPENINGS.flatMap((o) => openingShape(o).panes),
-];
+]);
 
 /**
  * Inside the shell, drawn fainter (else the panes of a hall church's thick walls and piers pile up into a glare): the
  * masonry's faces towards the rooms, the piers' faces, the tower's walls down in the nave.
  */
-export const FARA_HOLO_INNER: readonly HoloFacet[] = [...masonryWalls(false), ...towerInNave()];
+export const FARA_HOLO_INNER: readonly HoloFacet[] = lazyArray(() => [...masonryWalls(false), ...towerInNave()]);
 
 /**
  * The openings' outlines, closed runs of points: the renderer draws them as thin tubes of light (the frame a pane's own

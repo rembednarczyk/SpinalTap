@@ -1,0 +1,73 @@
+/**
+ * Content computed on first use, not when its module loads (ADR-0114 E1b). Pattern: Lazy Load
+ * (Fowler, PoEAA) as a virtual proxy (GoF Proxy): the export keeps its name and type, its readers
+ * do not change, and the work runs once, the first time anyone looks. The content is a pure
+ * function of the map's tiles, so when and in which order it is computed does not change it.
+ */
+
+/** A value computed once, on the first call. */
+export const lazy = <T>(compute: () => T): (() => T) => {
+  let done = false;
+  let value: T;
+  return () => {
+    if (!done) {
+      value = compute();
+      done = true;
+    }
+    return value;
+  };
+};
+
+/**
+ * A record by key, each value computed when its key is first read (`record[key]`), the whole
+ * record when it is listed (`Object.keys`, `Object.entries`, spread, `JSON.stringify`). A key whose
+ * value is `undefined` is not in the record, as with `Object.fromEntries` of the non-empty ones.
+ * The keys keep the order of `keys`.
+ */
+export const lazyRecord = <T>(keys: readonly string[], compute: (key: string) => T | undefined): Readonly<Record<string, T>> => {
+  const known = new Set(keys);
+  const cache = new Map<string, T | undefined>();
+  const valueOf = (key: string | symbol): T | undefined => {
+    if (typeof key !== "string" || !known.has(key)) return undefined;
+    if (!cache.has(key)) cache.set(key, compute(key));
+    return cache.get(key);
+  };
+  return new Proxy<Record<string, T>>(Object.create(null) as Record<string, T>, {
+    get: (_, key) => valueOf(key),
+    has: (_, key) => valueOf(key) !== undefined,
+    ownKeys: () => keys.filter((k) => valueOf(k) !== undefined),
+    getOwnPropertyDescriptor: (_, key) => {
+      const value = valueOf(key);
+      return value === undefined ? undefined : { value, writable: false, enumerable: true, configurable: true };
+    },
+    set: () => false,
+    defineProperty: () => false,
+    deleteProperty: () => false,
+  });
+};
+
+/**
+ * A read-only array computed on its first use (an index, `length`, iteration, any method): the
+ * proxy of a real array, so `Array.isArray` holds and every array method works on it.
+ */
+export const lazyArray = <T>(compute: () => readonly T[]): readonly T[] => {
+  const items: T[] = [];
+  let filled = false;
+  const fill = (): T[] => {
+    if (!filled) {
+      filled = true;
+      for (const item of compute()) items.push(item);
+    }
+    return items;
+  };
+  return new Proxy(items, {
+    get: (_, key) => Reflect.get(fill(), key),
+    has: (_, key) => Reflect.has(fill(), key),
+    ownKeys: () => Reflect.ownKeys(fill()),
+    getOwnPropertyDescriptor: (_, key) => Reflect.getOwnPropertyDescriptor(fill(), key),
+    set: () => false,
+    defineProperty: () => false,
+    deleteProperty: () => false,
+  });
+};
+
