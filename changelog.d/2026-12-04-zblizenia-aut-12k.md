@@ -1,0 +1,1 @@
+Porsche 930 i Datsun 240K z bliska mają około 12 tys. trójkątów zamiast 3 tys. i skórę 2048 × 2048: okrągłe koła i lampy, zaokrąglone końce zderzaków, klamki i wycieraczki, a w kabinie okrągła kierownica, zegary i fotele z zaokrąglonymi boczkami (ADR-0058, G-1105).

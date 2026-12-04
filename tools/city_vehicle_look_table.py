@@ -37,6 +37,8 @@ DATSUN = ('sketchfab-datsun-240k-gt', 'free_1972_datsun_240k_gt.glb')
 #   (`city_vehicle_simplify`)
 #   split: name -> (material, lo, hi): the pieces wholly in the box under a name with its own role and budget
 #   lamps: round lamps rebuilt as discs where the source's were (`city_vehicle_lamps`)
+#   hi: the close-up's own options over the near versions' (the user's decision of 4.12: some 12 thousand triangles):
+#   its `budget`, `speck`, `min_closed` (`city_vehicle_simplify`) and `lamp_segments` (`city_vehicle_lamps`)
 
 # The 930's cabin on its fitted body (`city_vehicle_cabin`, measured on the body 1.31 m high): the floor and the
 # door cards' plane (the sides' skin at 0.72-0.75 m), the belt, the door's run, the toe board and the firewall
@@ -101,6 +103,10 @@ LOOKS = [
             'headliner': ((832, 896, 64, 64), 'lit', 1.0),
         },
         'budget': {'paint': 780, 'black': 120, '930_plastics': 300, '930_chromes': 150, 'glass': 100, '930_lights': 150, 'plate': 12, '930_lights_refraction': 60},
+        # The close-up's (12 thousand triangles, 4.12): most to the body, the bumpers' bellows and lips, the lamps; the parts
+        # down to 3 x 3 cm kept (the door's handle, the wipers' arms).
+        'hi': {'budget': {'paint': 4000, 'black': 500, '930_plastics': 2400, '930_chromes': 800, 'glass': 350, '930_lights': 800, 'plate': 40,
+                          '930_lights_refraction': 200}, 'speck': 1e-3, 'cabin': {**PORSCHE_CABIN, 'detail': 2}},
         # The door's panel below the belt, its window under the A-pillar and the mirror at its corner (convex parts).
         'door': [[(-0.47, 0.287), (0.70, 0.287), (0.70, 0.866), (-0.47, 0.866)],
                  [(-0.47, 0.866), (0.44, 0.866), (0.18, 1.213), (-0.47, 1.213)],
@@ -161,6 +167,12 @@ LOOKS = [
             'black': ((896, 256, 64, 64), 'lit', 1.0),
         },
         'budget': {'paint': 700, 'black_matte': 150, 'lining': 90, 'black_paint': 100, 'chrome': 200, 'glass': 100, 'headlights': 16, 'red_glass': 8, 'orange_glass': 20, 'license': 4},
+        # The close-up's (12 thousand triangles, 4.12): most to the body, the chrome (bumpers, over-fenders' rims, window
+        # frames) and the black trims; its parts down to 4.5 x 4.5 cm kept at 16 triangles at least (the over-fenders'
+        # bolts, the door's handle, the wipers), the rebuilt lamps at 24 segments round.
+        'hi': {'budget': {'paint': 4000, 'black_matte': 1000, 'lining': 400, 'black_paint': 600, 'chrome': 1700, 'glass': 350, 'headlights': 16,
+                          'red_glass': 8, 'orange_glass': 80, 'license': 24}, 'speck': 2e-3, 'min_closed': 16, 'lamp_segments': 24,
+               'cabin': {**DATSUN_CABIN, 'detail': 2}},
         # Its parts under 12 x 12 cm left out (the grille's slats, its frame's strips, the bolts, the door's handle and
         # the fuel cap: a few triangles each, they came out as spikes), its lamps' lenses one of each three
         # (`city_vehicle_simplify`).

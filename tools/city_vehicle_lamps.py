@@ -64,29 +64,32 @@ def _fan(tip, ring, want, out):
         out.append(([tip, ring[k], ring[(k + 1) % len(ring)]], want))
 
 
-def lamps(spec):
-    """The rebuilt lamps: triangles [T, 3, 3] wound to face out, and each one's cell and role."""
+def lamps(spec, segments=None):
+    """The rebuilt lamps: triangles [T, 3, 3] wound to face out, and each one's cell and role; `segments` round a lens
+    (`SEGMENTS` by default, the close-up of 12 thousand triangles more), its centre disc in proportion."""
+    k = segments or SEGMENTS
+    kc = CENTRE_SEGMENTS * k // SEGMENTS
     tris, cells, roles = [], [], []
     for c, r, cell, role, centre, _ in _all(spec):
         f = np.sign(c[2])
         out = []
-        lens = _ring(c, r, 0.0, SEGMENTS)
+        lens = _ring(c, r, 0.0, k)
         _fan(c + [0, 0, f * DOME], lens, (0, 0, f), out)
-        cells += [cell] * SEGMENTS
-        roles += [role] * SEGMENTS
-        outer = _ring(c, BEZEL * r, -f * 0.01, SEGMENTS)
-        for k in range(SEGMENTS):
-            q = (k + 1) % SEGMENTS
-            want = (lens[k] + lens[q]) / 2 - c
+        cells += [cell] * k
+        roles += [role] * k
+        outer = _ring(c, BEZEL * r, -f * 0.01, k)
+        for j in range(k):
+            q = (j + 1) % k
+            want = (lens[j] + lens[q]) / 2 - c
             want = want / np.linalg.norm(want) * 0.3 + [0, 0, f]
-            out += [([lens[k], outer[k], outer[q]], want), ([lens[k], outer[q], lens[q]], want)]
-        cells += ['chrome'] * (2 * SEGMENTS)
-        roles += ['metal'] * (2 * SEGMENTS)
+            out += [([lens[j], outer[j], outer[q]], want), ([lens[j], outer[q], lens[q]], want)]
+        cells += ['chrome'] * (2 * k)
+        roles += ['metal'] * (2 * k)
         if centre is not None:
             rc, cc, rr = centre
-            _fan(c + [0, 0, f * (DOME + 0.004)], _ring(c, rc, f * (DOME * (1 - (rc / r) ** 2) + 0.003), CENTRE_SEGMENTS), (0, 0, f), out)
-            cells += [cc] * CENTRE_SEGMENTS
-            roles += [rr] * CENTRE_SEGMENTS
+            _fan(c + [0, 0, f * (DOME + 0.004)], _ring(c, rc, f * (DOME * (1 - (rc / r) ** 2) + 0.003), kc), (0, 0, f), out)
+            cells += [cc] * kc
+            roles += [rr] * kc
         for t, want in out:
             t = np.array(t, float)
             n = np.cross(t[1] - t[0], t[2] - t[0])
@@ -103,6 +106,9 @@ if __name__ == '__main__':
     # Every face looks out of the car: ahead at the front, back at the rear.
     assert (n[front, 2] > 0).all() and (n[~front, 2] < 0).all()
     assert C.count('red_glass') == 2 * CENTRE_SEGMENTS and R.count('headlight') == 2 * SEGMENTS
+    # The close-up's at twice the segments: twice the triangles, as round.
+    T2, C2, _ = lamps(spec, 2 * SEGMENTS)
+    assert len(T2) == 2 * len(T) and C2.count('red_glass') == 4 * CENTRE_SEGMENTS, len(T2)
     # A lens's three layers within the bowl go with it; the grille round it (wider) stays.
     disc = lambda z, r: np.array([[(0.5, 0.6, z), (0.5 + r, 0.6, z), (0.5, 0.6 + r, z)]])
     P = np.concatenate([disc(2.1, 0.06), disc(2.09, 0.065) + [1, 0, 0], disc(2.1, 0.3) + [0, 0, 0.5]])

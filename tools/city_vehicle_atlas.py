@@ -49,10 +49,12 @@ def _fit(img, w, h):
     return np.asarray(Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS)).astype(np.float64) / 255
 
 
-def compose(cells, side=SIDE):
+def compose(cells, side=SIDE, glow_side=None):
     """The skin's colour and glow PNGs. `cells`: dicts with 'cell' (x, y, w, h), 'image' (float RGB or None),
     'color' (float RGB, the flat colour or the factor the image is multiplied by), 'code' ('tint', 'lit' or
-    'glow'), 'gain' (brightness), and for 'glow' 'glow_at' (texel value from which a texel shines)."""
+    'glow'), 'gain' (brightness), and for 'glow' 'glow_at' (texel value from which a texel shines). An image is
+    fitted to its cell by Lanczos, down or (smaller than its cell) up; the glow averaged down to `glow_side` (a
+    whole fraction of `side`) when given."""
     rgb = np.zeros((side, side, 3))
     alpha = np.full((side, side), 255, np.uint8)
     glow = np.zeros((side, side, 4), np.uint8)
@@ -69,6 +71,8 @@ def compose(cells, side=SIDE):
             alpha[y:y + h, x:x + w] = np.where(lit, 0, 255)
             glow[y:y + h, x:x + w, :3] = np.where(lit[..., None], col * 255, 0).astype(np.uint8)
     color = np.dstack([(np.clip(rgb, 0, 1) * 255).astype(np.uint8), alpha])
+    if glow_side and glow_side != side:
+        glow = np.asarray(Image.fromarray(glow, 'RGBA').resize((glow_side, glow_side), Image.BOX))
     return _png(color), _png(glow)
 
 
@@ -101,4 +105,9 @@ if __name__ == '__main__':
     g = np.asarray(Image.open(io.BytesIO(glow)))
     assert a[10, 10, 3] == 128 and a[10, 70, 3] == 0 and a[100, 100, 3] == 255, a[10, 10]
     assert g[10, 70, 0] == 255 and g[10, 10, 0] == 0
+    # The close-up's skin twice the cells' texels, its glow at half its side: the same cells, averaged down.
+    col2, glow2 = compose([{'cell': (0, 0, 128, 128), 'image': None, 'color': (0.6, 0.6, 0.6), 'code': 'tint'},
+                           {'cell': (128, 0, 128, 128), 'image': None, 'color': (1, 0.9, 0.8), 'code': 'glow', 'glow_at': 0.5}], side=256, glow_side=128)
+    a2, g2 = np.asarray(Image.open(io.BytesIO(col2))), np.asarray(Image.open(io.BytesIO(glow2)))
+    assert a2.shape[:2] == (256, 256) and g2.shape[:2] == (128, 128) and (g2 == g).all()
     print('ok')

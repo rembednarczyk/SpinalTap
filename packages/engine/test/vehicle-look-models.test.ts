@@ -10,7 +10,7 @@ import { openRays, seatFaults, windowHits } from "./vehicle-probes";
 /**
  * The models of the looks with files of their own (ADR-0058, user's decision of 4.12 "option 3"), each held to
  * the same measure: `city/vehicles/<look>.glb` (near, phone, far on the props' palette, fitted to its body) and
- * `<look>-hi.glb` (some 2.5 thousand triangles on its own skin, four wheels on the ground, the driver's door, the
+ * `<look>-hi.glb` (some 12 thousand triangles on its own skin of 2048 texels, four wheels on the ground, the driver's door, the
  * seat's room where the simulation seats her, a closed cabin, the door lined so its window is clear). Lionsharp
  * Studios' Porsche 911 930 Turbo on the hatchback's body, Karol Miklas's Datsun 240K GT on the sedan's.
  */
@@ -20,6 +20,8 @@ const bytesOf = (name: string): ArrayBuffer => {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 };
 const kit = parseCityKit(bytesOf("city-kit.glb"));
+/** A PNG's width (its IHDR's first field). */
+const pngSide = (png: Uint8Array): number => new DataView(png.buffer, png.byteOffset + 16, 4).getUint32(0);
 const vehicleProps = parseCityProps(bytesOf("vehicle-props.glb"));
 
 interface Look {
@@ -31,7 +33,10 @@ interface Look {
   readonly height: readonly [number, number];
   /** Its axles apart at least (m): the real car's wheelbase on the fitted body. */
   readonly wheelbase: number;
-  /** The close-up's file under this (bytes): its skin of the source's textures, or of flat cells. */
+  /**
+   * The close-up's file under this (bytes): its skin of the source's textures, or of flat cells. The decision of 4.12
+   * (some 12 thousand triangles, a skin of 2048 texels) lets it grow, measured, by 10 % at most over the bake.
+   */
   readonly hiBytes: number;
   /** Its skin's colour texture over this (bytes): the source's textures, or cells of flat colour. */
   readonly skinBytes: number;
@@ -39,9 +44,9 @@ interface Look {
 
 const LOOKS: readonly Look[] = [
   // The 930: 1.31 m high on 4.29 m (stretched up from 1.21 m in proportion), wheelbase 2.27 m.
-  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", credit: "sketchfab-porsche-911-930-turbo", height: [1.1, Number.POSITIVE_INFINITY], wheelbase: 2.0, hiBytes: 800 * 1024, skinBytes: 100_000 },
+  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", credit: "sketchfab-porsche-911-930-turbo", height: [1.1, Number.POSITIVE_INFINITY], wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000 },
   // The 240K GT (Skyline C110 hardtop): 1.375 m high on 4.46 m, wheelbase 2.61 m (2.63 m on the 4.5 m body).
-  { key: "veh-datsun", name: "Datsun 240K GT", body: "sedan", credit: "sketchfab-datsun-240k-gt", height: [1.33, 1.4], wheelbase: 2.55, hiBytes: 256 * 1024, skinBytes: 30_000 },
+  { key: "veh-datsun", name: "Datsun 240K GT", body: "sedan", credit: "sketchfab-datsun-240k-gt", height: [1.33, 1.4], wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000 },
 ];
 
 describe.each(LOOKS)("the $name's files (4.12)", (look) => {
@@ -68,7 +73,7 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
       expect(m.size.y, k).toBeLessThanOrEqual(Math.min(look.height[1], size.height));
     }
     expect(near.models.get(look.key)!.closeUp).toBe(hiKey);
-    // Its file comes with the props; its close-up's (its skin, 1024 texels square) only near one.
+    // Its file comes with the props; its close-up's (its skin, 2048 texels square) only near one.
     expect(nearBytes.byteLength).toBeLessThan(256 * 1024);
     expect(hiBytes.byteLength).toBeLessThan(look.hiBytes);
     for (const b of [nearBytes, hiBytes]) {
@@ -77,13 +82,17 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
     }
   });
 
-  it("has a close-up of some 2.5 thousand triangles on its own skin, its four wheels on the ground and its driver's door", () => {
+  it("has a close-up of some 12 thousand triangles on its own skin of 2048 texels, its four wheels on the ground and its driver's door", () => {
     const hi = hiFile.models.get(hiKey)!;
-    // The decision of 4.12: some 2500 triangles (the sports car's is whole, 11.4 thousand).
-    expect(triangleCount(hi)).toBeGreaterThan(2000);
-    expect(triangleCount(hi)).toBeLessThanOrEqual(3000);
+    // The decision of 4.12: some 12 thousand triangles (at first some 2500; the sports car's is whole, 11.4 thousand).
+    expect(triangleCount(hi)).toBeGreaterThan(10_000);
+    expect(triangleCount(hi)).toBeLessThanOrEqual(12_000);
     expect(hi.skin).toBe(look.key);
-    expect(hiFile.skins?.get(look.key)?.color.length).toBeGreaterThan(look.skinBytes);
+    const skin = hiFile.skins!.get(look.key)!;
+    expect(skin.color.length).toBeGreaterThan(look.skinBytes);
+    // Its skin at 2048 texels square (at first 1024), its glow (the lamps', blurred by the glow layer) at 1024.
+    expect(pngSide(skin.color)).toBe(2048);
+    expect(pngSide(skin.glow!)).toBe(1024);
     expect(new Set(Array.from(hi.uvs, (u) => Math.round(u * 1000))).size).toBeGreaterThan(300);
     expect(hi.wheels).toHaveLength(4);
     const t = template();
