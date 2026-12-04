@@ -6,7 +6,7 @@
 #
 # Kroki:
 #  1. git fetch origin main, git merge --no-edit origin/main;
-#  2. konflikt tylko w plikach *.generated.ts: bierze wersję main; konflikt w innym pliku:
+#  2. konflikt tylko w plikach *.generated.ts i w kaflach mapy (packages/app/public/map, ADR-0114): bierze wersję main; konflikt w innym pliku:
 #     przerywa scalanie (git merge --abort) i wypisuje pliki; potem zawsze przelicza tablice
 #     (pnpm osm:build && pnpm osm:props): tablice nie mają już odcisku wejść (ADR-0083, 16.11),
 #     a tylko przeliczenie mówi, czy scalenie tekstowe dało to, co daje generator;
@@ -48,6 +48,8 @@ if ! git merge --no-edit -q origin/main >/dev/null 2>&1; then
   for f in "${conflicts[@]}"; do
     case "$f" in
       *.generated.ts) git checkout --theirs -- "$f"; git add -- "$f"; regen=1 ;;
+      # Kafle mapy (ADR-0114 E1a) jak tablice; kafel usunięty na main znika też tu.
+      packages/app/public/map/*.json) { git checkout --theirs -- "$f" 2>/dev/null && git add -- "$f"; } || git rm -q -- "$f"; regen=1 ;;
       *) other+=("$f") ;;
     esac
   done
@@ -65,8 +67,8 @@ fi
 # przeliczenie zmieniło scalone tekstowo tablice.
 heavy pnpm -s osm:build >/dev/null
 heavy pnpm -s osm:props >/dev/null
-git diff --quiet -- packages/sim/src/content/lublin || regen=1
-git add -A packages/sim/src/content/lublin
+[ -z "$(git status --porcelain -- packages/sim/src/content/lublin packages/app/public/map)" ] || regen=1
+git add -A packages/sim/src/content/lublin packages/app/public/map
 
 heavy pnpm -s hashes:check
 heavy pnpm exec vitest run tools/glitch-scan/test/glitch-scan.test.ts --reporter=dot >/tmp/merge-main-scan.log 2>&1 || {

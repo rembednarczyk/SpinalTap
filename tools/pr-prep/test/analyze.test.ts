@@ -17,7 +17,7 @@ describe("pr:prep's analysis", () => {
     const mine = ["packages/engine/test/map-ground-golden.test.ts", "packages/engine/src/renderer/mapcity/ground-plan.ts"];
     expect(against(mine, "docs", ["docs/backlog.md"])).toEqual({ branch: "docs", shared: [], rerun: false, why: [] });
     // The ground golden lies on its own floor (ADR-0088): the map's tables do not feed it, the ground's rules do.
-    expect(against(mine, "import", ["packages/sim/src/content/lublin/nabrzeze.generated.ts"]).rerun).toBe(false);
+    expect(against(mine, "import", ["packages/app/public/map/2_1.chunks.json"]).rerun).toBe(false);
     const rules = against(mine, "rules", ["packages/engine/src/renderer/mapcity/cell-ground.ts"]);
     expect(rules.rerun).toBe(true);
     expect(rules.why).toContain("map-ground-golden: ta gałąź go zmienia, tamta jego wejścia");
@@ -27,11 +27,14 @@ describe("pr:prep's analysis", () => {
   });
 
   it("counts the furniture's plan among the map tables' inputs", () => {
-    const tables = ["packages/sim/src/content/lublin/props.generated.ts"];
+    // The map tables are the map tiles since ADR-0114 E1a.
+    const tables = ["packages/app/public/map/2_1.props.json"];
     const plan = against(tables, "plan", ["docs/world/lublin-props.todo.json"]);
     expect(plan.rerun).toBe(true);
     expect(plan.why).toContain("lublin-tables: ta gałąź go zmienia, tamta jego wejścia");
     expect(against(tables, "docs", ["docs/world/README.md"]).rerun).toBe(false);
+    // A tile feeds the city's ground cut.
+    expect(against(["packages/engine/test/ground-cut.test.ts"], "tiles", ["packages/app/public/map/index.json"]).why).toContain("ground-cut: ta gałąź go zmienia, tamta jego wejścia");
   });
 
   it("says it in one line", () => {

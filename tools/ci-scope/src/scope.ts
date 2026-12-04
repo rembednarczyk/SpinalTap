@@ -27,7 +27,7 @@ export interface Scope {
 export const DOCS = /^(docs\/|changelog\.d\/)(?!.*\.json$)|\.md$/;
 
 /** The tables' generators, their data and the tables (job "Map tables", unchanged from `ci.yml`). */
-export const TABLES = /^(tools\/osm-import\/|tools\/orto\/|data\/|packages\/sim\/src\/content\/lublin\/)/;
+export const TABLES = /^(tools\/osm-import\/|tools\/orto\/|data\/|packages\/sim\/src\/content\/lublin\/|packages\/app\/public\/map\/)/;
 
 /** Files every job depends on: dependencies, compiler settings, the workflows. Everything runs. */
 export const SHARED: readonly RegExp[] = [
@@ -43,7 +43,7 @@ export const SHARED: readonly RegExp[] = [
  * unit shards, this selector), and `data/`, which tests read from disk past the import graph
  * (`tools/glitch-scan`, `tools/osm-import`).
  */
-export const UNIT_FULL: readonly RegExp[] = [/(^|\/)vitest\.(config|workspace)\.[^/]+$/, /^tools\/(test-time|ci-scope)\//, /^data\//];
+export const UNIT_FULL: readonly RegExp[] = [/(^|\/)vitest\.(config|workspace)\.[^/]+$/, /^tools\/(test-time|ci-scope)\//, /^data\//, /^packages\/app\/public\/map\//];
 
 /** What a browser draws: e2e runs. */
 export const E2E: readonly RegExp[] = [

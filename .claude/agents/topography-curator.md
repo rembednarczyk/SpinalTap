@@ -11,7 +11,7 @@ Jesteś kuratorem topografii. Gra dzieje się w Lublinie 2077 i miasto ma być r
 
 ## Źródła prawdy
 - Dane importu: `data/osm/*.json` (OpenStreetMap, ODbL) i teren NMT (ADR-0042). Narzędzie: `tools/osm-import`.
-- Wygenerowana treść: `packages/sim/src/content/lublin/*.generated.ts`, `props.generated.ts`.
+- Wygenerowana treść: kafle mapy `packages/app/public/map/*.json` (warstwy `chunks` i `props`, ADR-0114) i `packages/sim/src/content/lublin/construction.generated.ts`.
 - Ręczne odstępstwa w treści: `packages/sim/src/content/lublin/sites.ts` (`CLEARED_BUILDINGS`, `PADS`, obszary scen), sceny i bloki gry (targ, doki, klinika, Neon Koi), `docs/world/lublin-street-plan.md`.
 - Decyzje: ADR-0042 (Lublin z danych mapowych), ADR-0043, ADR-0044, ADR-0045 (gra w Lublinie), ADR-0047, ADR-0051, ADR-0052, ADR-0055.
 - Rejestr odstępstw: `docs/topografia.md` (prowadzisz go Ty).

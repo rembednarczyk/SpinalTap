@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { farTests, importers, importsOf, relatedTests, resolveImport } from "../src/graph.ts";
+import { farTests, importers, importsOf, relatedTests, resolveImport, standInsOf } from "../src/graph.ts";
 
 describe("the tests near a change (test:related)", () => {
   it("reads a file's imports and resolves them to repo paths", () => {
@@ -35,5 +35,12 @@ describe("the tests near a change (test:related)", () => {
 
   it("adds the known far dependents of a changed file", () => {
     expect(farTests({ "a.ts": ["x.test.ts", 3], _: "note" }, ["a.ts", "b.ts"])).toEqual(["x.test.ts"]);
+  });
+
+  it("counts a changed map tile as the modules that read it (ADR-0114 E1a)", () => {
+    expect(standInsOf("packages/app/public/map/2_1.chunks.json")).toEqual(["packages/sim/src/content/lublin/tables.ts", "tools/osm-import/src/tile-tables.ts"]);
+    expect(standInsOf("packages/app/public/map/index.json")).toEqual(["packages/sim/src/content/lublin/tables.ts", "tools/osm-import/src/tile-tables.ts"]);
+    expect(standInsOf("packages/app/public/map/2_1.props.json")).toEqual(["packages/sim/src/content/lublin/prop-table.ts", "tools/osm-import/src/tile-tables.ts"]);
+    expect(standInsOf("packages/app/public/models/manifest.json")).toEqual(["packages/app/public/models/manifest.json"]);
   });
 });

@@ -7,7 +7,7 @@
     "packages/sim/test/alchemia-market.test.ts",
     "packages/app/test/w3-start-save-session.test.ts"
   ],
-  "packages/sim/src/content/lublin/props.generated.ts": [
+  "packages/sim/src/content/lublin/prop-table.ts": [
     "tools/osm-import/test/chains-footways.test.ts",
     "packages/sim/test/crowd-square-barriers.test.ts",
     "packages/sim/test/alchemia-market.test.ts"
