@@ -2535,14 +2535,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine (renderer/clips)
 - Test przyjęcia: test silnika: najniższy wierzchołek wyciąganego kierowcy nad ziemią przy drzwiach w każdej chwili aktu pulled
 
-### G-1095 FIGURE_HEIGHT kamery 1,85 m po zmniejszeniu Seki do 1,68 m
-- Ważność: S4 · Zasięg: kamera TPP i kolizje kamery z sufitem
-- Opis: Weryfikator PR #1315 (3.12): camera-rig.ts:34 FIGURE_HEIGHT 1,85 m, Seki od 3.12 ma 1,68 m (skala 1,04). Kamera liczy prześwit nad postacią o 17 cm za wysoko; skutki do pomiaru (ciasne wnętrza, kadr TPP). Razem z EYE_HEIGHT w sim (osobny PR, ADR).
-- Status: zgłoszone
-- Pakiet właściciela: engine (camera)
-- Test przyjęcia: test kamery: prześwit liczony od wysokości modelu Seki
-- 3.12, gałąź feat/oczy-seki: FIGURE_HEIGHT 1,68 m i FIGURE_CROUCHED 1,30 m w body-fade.ts (model Seki 1,678 i 1,300 m), oczy gracza w sim 1,50 i 1,13 m (model 1,504 i 1,126 m), NPC bez zmian 1,62 i 1,14 m; test przyjęcia engine seki-eyes.test.ts (pada na 1,85 m: postać 17,2 cm nad modelem, prześwit nad głową). ADR-0097, sekcja „Oczy Seki”.
-
 ### G-1096 Wsiadanie, wysiadanie i wyciąganie przebijają górę drzwi niskiego auta
 - Ważność: S3 · Zasięg: każde wsiadanie i wysiadanie (Seki i NPC) oraz wyciąganie wysokich NPC, auto zbliżenia wielkości Countacha
 - Opis: Pomiar przy PR #1315 (3.12; wszystkie wierzchołki po skinningu względem dachu nad nimi, co 0,05 s): góra drzwi ok. 0,90 m nad ziemią przy progu. Wsiadanie: Seki 17,6 cm ponad (na main 29,5), NPC 11–40 cm; wysiadanie: Seki 14,6 cm (main 11,7), NPC 16–23 cm; wyciąganie: wygląd 2 2,8 cm, 3 8,7 cm, 4 6,0 cm. Klipy Mixamo są z wyższego auta. Decyzja użytkownika 3.12 „Podział”: osobne zadanie (dopasowanie klipów do niskich drzwi; wzorzec: osobne animacje wejścia na klasę pojazdu albo schylanie pod framugą jak ograniczenie prześwitu).
