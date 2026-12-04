@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Contract, type ContractSiteId, type Vec3, contractTag } from "@seki/core";
-import { CONTRACT_SITE_SPAWNS, type Entity, HANA_SPOT, SIM_HZ, SITE_PLANS, STALL_KEEPERS, Simulation, ground } from "../src";
+import { CONTRACT_SITE_SPAWNS, type Entity, HANA_SPOT, SIM_HZ, SITE_PLANS, STALL_KEEPERS, Simulation, ground, NPC_EYE_HEIGHT } from "../src";
 import { chestOf, clearSight, eyeOf, lineOfSight } from "../src/world/hitscan";
 import { BY_OYAJI, byKey, byOyaji, input, teleportPlayer } from "./helpers";
 
@@ -196,7 +196,7 @@ describe("the raid on Oyaji waits for her (ADR-0110 §2)", () => {
       expect(SITE_PLANS[site]?.onWay).toEqual({ near: OYAJI, radius: NEAR, limit: LIMIT });
       for (const at of CONTRACT_SITE_SPAWNS[site]) {
         const chest = { ...at, y: at.y + 1.25 };
-        for (const w of watch) expect(clearSight(sim.world, { ...w, y: w.y + 1.62 }, chest), `${site} ${at.x},${at.z} from ${w.x},${w.z}`).toBe(false);
+        for (const w of watch) expect(clearSight(sim.world, { ...w, y: w.y + NPC_EYE_HEIGHT }, chest), `${site} ${at.x},${at.z} from ${w.x},${w.z}`).toBe(false);
         expect(flat(at, HANA_SPOT) > 25 || Math.abs(at.y - HANA_SPOT.y) >= 3, `${site} ${at.x},${at.z}`).toBe(true);
       }
     }

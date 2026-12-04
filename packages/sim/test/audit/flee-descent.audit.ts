@@ -1,6 +1,6 @@
 import { afterAll, describe, it } from "vitest";
 import { type Contract, type InputFrame, type ReputationState, type Vec3, contractTag } from "@seki/core";
-import { type Entity, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, ground, lineOfSight, makePrism, w3 } from "../../src";
+import { type Entity, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, ground, lineOfSight, makePrism, w3, EYE_HEIGHT } from "../../src";
 import { safetyWork } from "../../src/systems/ai/flee-map";
 import { steeringWork } from "../../src/systems/ai/steering";
 import { solidIndexOf } from "../../src/world/solid-index";
@@ -117,7 +117,7 @@ const wallScene = (s: Scene, on: boolean): Metrics => {
 /** Aims at the nearest guard of the job she sees, as `w3-corridor-steering.test.ts` does; true when there is one. */
 const aimAtNearest = (sim: Simulation, c: Contract): boolean => {
   const p = sim.player()!;
-  const eye = (e: Entity) => ({ x: e.position.x, y: e.position.y + 1.62, z: e.position.z });
+  const eye = (e: Entity) => ({ x: e.position.x, y: e.position.y + EYE_HEIGHT, z: e.position.z });
   const chest = (e: Entity) => ({ x: e.position.x, y: e.position.y + 1.25, z: e.position.z });
   const seen = [...sim.world.with("enemy", "health")]
     .filter((e) => e.tag === contractTag(c.id) && e.health.current > 0 && lineOfSight(sim.world, eye(p), chest(e)))

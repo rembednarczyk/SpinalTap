@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, type StreetPropItem, type Vec3, figureLayout, figureVariant, isSitting } from "@seki/core";
-import { type ChunkDef, Simulation, gangerEntity } from "../src";
+import { type ChunkDef, Simulation, gangerEntity, NPC_EYE_HEIGHT } from "../src";
 import { furnitureProps } from "../src/content/lublin/furniture";
 import { WORLD_STREET_PROPS } from "../src/content/street-props";
 import { chestOf, clearShot, clearSight, eyeOf, hitscan, lineOfSight, rayGeometry } from "../src/world/hitscan";
@@ -37,7 +37,7 @@ describe("a standing figure stops a body only (G-1035)", () => {
   it("lets a shot and the eye through to her behind it, but no walk", () => {
     const sim = floorSim();
     const p = sim.player()!;
-    const from = { ...BEFORE, y: 1.62 };
+    const from = { ...BEFORE, y: NPC_EYE_HEIGHT };
     const to = chestOf(p);
     const len = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
     const dir = { x: (to.x - from.x) / len, y: (to.y - from.y) / len, z: (to.z - from.z) / len };
