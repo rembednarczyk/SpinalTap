@@ -30,8 +30,8 @@ SIDE = 0.5
 SLIVER = 1e-8
 
 
-def _edges():
-    return list(zip(OUTLINE, OUTLINE[1:] + OUTLINE[:1]))
+def _edges(outline=OUTLINE):
+    return list(zip(outline, outline[1:] + outline[:1]))
 
 
 def _side(v, a, b):
@@ -64,9 +64,14 @@ def _area(t):
     return 0.5 * np.linalg.norm(np.cross(t[1, :3] - t[0, :3], t[2, :3] - t[0, :3]))
 
 
-def split(tri):
-    """A triangle (3 vertex rows: x, y, z and attributes) cut by the outline: (inside triangles, outside triangles)."""
-    edges = _edges()
+def _parts(outline):
+    """An outline as its convex parts: one convex polygon, or a list of them (a door whose window and panel make
+    a concave shape, cut by each part in turn)."""
+    return outline if isinstance(outline[0][0], (list, tuple)) else [outline]
+
+
+def _split_convex(tri, outline):
+    edges = _edges(outline)
     inside = list(tri)
     for a, b in edges:
         inside = _clip(inside, a, b, True)
@@ -79,14 +84,35 @@ def split(tri):
             break
         outside += _fan(_clip(rest, a, b, False))
         rest = _clip(rest, a, b, True)
+    return _fan(inside) if len(inside) >= 3 else [], outside
+
+
+def split(tri, outline=OUTLINE):
+    """A triangle (3 vertex rows: x, y, z and attributes) cut by the outline (a convex polygon or a list of them):
+    (inside triangles, outside triangles)."""
+    inside, rest = [], [tri]
+    for part in _parts(outline):
+        left = []
+        for t in rest:
+            i, o = _split_convex(np.asarray(t), part)
+            inside += i
+            left += o
+        rest = left
     keep = lambda ts: [t for t in ts if _area(t) > SLIVER]
-    return keep(_fan(inside) if len(inside) >= 3 else []), keep(outside)
+    return keep(inside), keep(rest)
 
 
-def cut_door(V, glass, keep=None):
+def _inside(v, outline):
+    """Is vertex v (x, y, z) within the outline (any of its convex parts)?"""
+    return any(all(_side(v, a, b) >= 0 for a, b in _edges(part)) for part in _parts(outline))
+
+
+def cut_door(V, glass, keep=None, outline=OUTLINE, side=SIDE, cut=None):
     """The driver's door cut out of triangles V [T, 3, A] (x, y, z first, then any attributes to interpolate).
 
-    `glass` [T] bools of the glass roles; `keep` [T] bools of triangles never cut (the wheels). Returns
+    `glass` [T] bools of the glass roles; `keep` [T] bools of triangles never cut (the wheels); `outline` and
+    `side` the door's of the car (4d_Bob's by default; each look of `city_vehicle_looks` has its own, its outline
+    in convex parts); `cut` [T] bools of more triangles sliced along the outline (a look's door frame). Returns
     (V2, src, door): the new triangles, the index in V each came from (its role), and a bool [T2] of the door's."""
     P = V[..., :3]
     c = P.mean(1)
@@ -96,18 +122,20 @@ def cut_door(V, glass, keep=None):
     cuttable = np.zeros(len(V), bool)
     cuttable[body] = True
     cuttable |= glass
-    zs = [q[0] for q in OUTLINE]
-    ys = [q[1] for q in OUTLINE]
+    if cut is not None:
+        cuttable |= cut
+    zs = [q[0] for part in _parts(outline) for q in part]
+    ys = [q[1] for part in _parts(outline) for q in part]
     for g in pieces:
         if g is body or glass[g].all():
             continue
         v = P[g].reshape(-1, 3)
-        inside_all = all(_side(np.array([x, y, z]), a, b) >= 0 for x, y, z in v for a, b in _edges())
-        if v[:, 0].min() > SIDE - 0.1 and inside_all:
+        inside_all = all(_inside(np.array([x, y, z]), outline) for x, y, z in v)
+        if v[:, 0].min() > side - 0.1 and inside_all:
             whole[g] = True
     out, src, door = [], [], []
     for t in range(len(V)):
-        if (keep is not None and keep[t]) or c[t, 0] <= SIDE:
+        if (keep is not None and keep[t]) or c[t, 0] <= side:
             out.append(V[t]); src.append(t); door.append(False)
             continue
         if whole[t]:
@@ -116,7 +144,7 @@ def cut_door(V, glass, keep=None):
         if not cuttable[t] or c[t, 2] < min(zs) - 0.2 or c[t, 2] > max(zs) + 0.2 or c[t, 1] < min(ys) - 0.2:
             out.append(V[t]); src.append(t); door.append(False)
             continue
-        ins, outs = split(V[t])
+        ins, outs = split(V[t], outline)
         for tri in ins:
             out.append(tri); src.append(t); door.append(True)
         for tri in outs:
@@ -152,6 +180,14 @@ def _self_test():
     # UVs follow the positions (interpolated with them).
     assert np.allclose(D[..., 3:5], D[..., 1:3] * 0.1)
     assert not door[src == len(P) - 1].any(), 'the skirt reaches past the door: it stays whole'
+    # A concave door (panel and window) as two convex parts: the door's area theirs, the side's kept.
+    parts = [[(-1.0, 0.2), (1.0, 0.2), (1.0, 0.7), (-1.0, 0.7)], [(-1.0, 0.7), (0.5, 0.7), (0.1, 1.1), (-1.0, 1.1)]]
+    V3, src3, door3 = cut_door(V, glass, None, parts, cut=np.ones(len(V), bool))
+    assert abs(area(V3) - area(V)) < 1e-9
+    # The grid's part of the door, and the skirt's strip above y 0.2 (cut too: `cut` takes it in).
+    want = 2.0 * 0.5 + (1.5 + 1.1) / 2 * 0.4
+    assert abs(area(V3[door3 & (src3 < len(P) - 1)]) - want) < 1e-6, area(V3[door3])
+    assert abs(area(V3[door3 & (src3 == len(P) - 1)]) - 0.03) < 1e-6
     print('ok', int(door.sum()), 'door triangles')
 
 

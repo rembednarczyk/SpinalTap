@@ -188,8 +188,30 @@ export class CloseUpPool<M extends PoolMember> {
     return this.mesh?.isEnabled() ?? false;
   }
 
+  /** True while a place is held. */
+  get held(): boolean {
+    return this.owners.some((m) => m !== null);
+  }
+
+  /** The bytes of its buffers on the CPU side (positions, normals, colours; the GPU holds them once more with the UVs and indices). */
+  get bytes(): number {
+    return this.positions.byteLength + this.normals.byteLength + this.colors.byteLength;
+  }
+
+  /** Gives every place back and lets go of the mesh and its buffers: the pool of a look no vehicle near wears. */
+  dispose(): void {
+    for (const m of this.owners) if (m) m.slot = -1;
+    this.owners = [];
+    this.verts = 0;
+    this.positions = new Float32Array(0);
+    this.normals = new Float32Array(0);
+    this.colors = new Float32Array(0);
+    this.mesh?.dispose(false, false);
+    this.mesh = null;
+  }
+
   private createMesh(): Mesh {
-    const mesh = new MeshClass(`${this.name}-hi`, this.scene);
+    const mesh = new MeshClass(this.name, this.scene);
     mesh.isPickable = false;
     mesh.doNotSyncBoundingInfo = true;
     mesh.freezeWorldMatrix();

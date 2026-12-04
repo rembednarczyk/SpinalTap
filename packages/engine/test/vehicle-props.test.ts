@@ -199,7 +199,7 @@ describe("vehicle views with the vehicles' file (ADR-0058 stage 4)", () => {
     for (let i = 0; i < 4; i++) views.spawn(i + 1, { kind: "vehicle", model: "sedan", tint: 7 + i, parked: true }, at(0, 5 + i * 3));
     views.update();
     expect(views.stats.high).toBeGreaterThan(0);
-    const closeUps = scene.getMeshByName("parked-hi")!;
+    const closeUps = scene.getMeshByName("parked-hi-veh-cyber")!;
     expect(closeUps.isEnabled()).toBe(true);
     expect(closeUps.material).toBe(city.skinMaterial("veh-cyber"));
     expect(closeUps.material).not.toBe(city.material);

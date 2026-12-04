@@ -33,6 +33,8 @@ export interface KitModel {
   readonly wheels?: readonly (readonly [number, number])[];
   /** A car close-up's driver's door (ADR-0097, 21.11): [first vertex, vertex count], the part the engine opens. */
   readonly door?: readonly [number, number];
+  /** A vehicle look's close-up in a file of its own, loaded when needed (`city/vehicles/<closeUp>.glb`, 4.12). */
+  readonly closeUp?: string;
 }
 
 /** A model's own texture (`KitModel.skin`): PNG bytes in the kit's alpha code (ADR-0022), and what of it glows. */
@@ -146,6 +148,7 @@ export const parseCityKit = (bytes: ArrayBuffer): CityKitData => {
       uvs,
       indices,
       ...(typeof ex.skin === "string" ? { skin: ex.skin } : {}),
+      ...(typeof ex.closeUp === "string" ? { closeUp: ex.closeUp } : {}),
       ...wheelsOf(ex.wheels),
       ...doorOf(ex.door),
     });

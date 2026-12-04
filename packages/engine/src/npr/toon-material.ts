@@ -161,6 +161,16 @@ export class ToonMaterials {
     return released;
   }
 
+  /** Disposes a material of the cache (a vehicle look's skin let go with its close-up file, 4.12); its textures are the caller's. */
+  releaseMaterial(m: ShaderMaterial): void {
+    for (const [key, held] of this.materials) {
+      if (held !== m) continue;
+      this.materials.delete(key);
+      this.detailed.delete(m);
+      m.dispose(false, false);
+    }
+  }
+
   private cached(key: string, make: () => ShaderMaterial): ShaderMaterial {
     let m = this.materials.get(key);
     if (!m) {
