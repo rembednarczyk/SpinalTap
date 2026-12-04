@@ -33,6 +33,11 @@ interface Look {
   readonly credit: string;
   /** Its height: the real car's (m), within a few centimetres. */
   readonly height: readonly [number, number];
+  /**
+   * Its phone's version over this (m): a look's own, its roof's crown flattened to 350 triangles by as much as it is
+   * measured (verifier of PR #1352: one threshold for both, 7 cm under the lowest, let the 930's fall to 1.03 m).
+   */
+  readonly liteHeight: number;
   /** Its axles apart at least (m): the real car's wheelbase on the fitted body. */
   readonly wheelbase: number;
   /**
@@ -45,10 +50,11 @@ interface Look {
 }
 
 const LOOKS: readonly Look[] = [
-  // The 930: 1.31 m high on 4.29 m (stretched up from 1.21 m in proportion), wheelbase 2.27 m.
-  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", height: [1.1, Number.POSITIVE_INFINITY], wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000 },
-  // The 240K GT (Skyline C110 hardtop): 1.375 m high on 4.46 m, wheelbase 2.61 m (2.63 m on the 4.5 m body).
-  { key: "veh-datsun", name: "Datsun 240K GT", body: "sedan", bodies: ["sedan"], credit: "sketchfab-datsun-240k-gt", height: [1.33, 1.4], wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000 },
+  // The 930: 1.31 m high on 4.29 m (stretched up from 1.21 m in proportion), wheelbase 2.27 m; its phone's 1.277 m.
+  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", height: [1.1, Number.POSITIVE_INFINITY], liteHeight: 1.1, wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000 },
+  // The 240K GT (Skyline C110 hardtop): 1.375 m high on 4.46 m, wheelbase 2.61 m (2.63 m on the 4.5 m body); its
+  // phone's 1.284 m, its roof's crown 8 cm lower.
+  { key: "veh-datsun", name: "Datsun 240K GT", body: "sedan", bodies: ["sedan"], credit: "sketchfab-datsun-240k-gt", height: [1.33, 1.4], liteHeight: 1.26, wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000 },
 ];
 
 describe.each(LOOKS)("the $name's files (4.12)", (look) => {
@@ -70,9 +76,8 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
       expect(triangleCount(m), k).toBeLessThanOrEqual(cap);
       expect(m.size.x, k).toBeCloseTo(size.width, 2);
       expect(m.size.z, k).toBeCloseTo(size.length, 2);
-      // As high as the real car, under the body's; the phone's version a few centimetres lower, its roof's crown
-      // flattened to its 350 triangles (the 930's by 3 cm, the Datsun's by 8 cm).
-      expect(m.size.y, k).toBeGreaterThan(look.height[0] - (k.endsWith("-lite") ? 0.07 : 0));
+      // As high as the real car, under the body's; the phone's version over its own threshold.
+      expect(m.size.y, k).toBeGreaterThan(k.endsWith("-lite") ? look.liteHeight : look.height[0]);
       expect(m.size.y, k).toBeLessThanOrEqual(Math.min(look.height[1], size.height));
     }
     expect(near.models.get(look.key)!.closeUp).toBe(hiKey);
