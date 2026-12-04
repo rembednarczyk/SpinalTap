@@ -179,6 +179,19 @@ export interface FiguresOut {
   readonly rejected: Record<string, number>;
 }
 
+/** Why a figure's place is turned down when its stored point lies in no chunk (ADR-0115, #1345). */
+export const OFF_EVERY_CHUNK = "off every chunk";
+
+/**
+ * The import's fault when some figure's place rounded off every chunk, or null (#1365): turned down so the
+ * import goes on, such a figure would go missing unseen, so `pnpm osm:props` and `pnpm tables:check` fail on
+ * one. The city has none.
+ */
+export const figuresOffChunks = (out: FiguresOut): string | null => {
+  const n = out.rejected[OFF_EVERY_CHUNK] ?? 0;
+  return n > 0 ? `osm:props: ${n} figure place(s) rounded off every chunk (ADR-0115, #1365); keep the hosts' seats inside their chunk` : null;
+};
+
 /** Adds the still crowd to the furniture per chunk, after every other piece (it keeps clear of them all). */
 export const addFigures = (byChunk: Map<string, StreetPropItem[]>, site: Site, ctx: FigureContext): FiguresOut => {
   const per: Record<string, number> = {};
@@ -257,7 +270,7 @@ export const addFigures = (byChunk: Map<string, StreetPropItem[]>, site: Site, c
         // (ADR-0115, #1345): one figure less, not a failed import. Posts and doors off every chunk stay errors (`ownerOf`).
         const owner = site.chunkAt(item);
         if (!owner) {
-          turn("off every chunk");
+          turn(OFF_EVERY_CHUNK);
           continue;
         }
         clear.figures.push({ item, circles });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIGURE_SEAT, type StreetPropItem, doorVariant, figureLayout, isSitting, seatAt } from "../../../packages/core/src";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
-import { type FigureContext, addFigures } from "../src/props-figures.ts";
+import { type FigureContext, addFigures, figuresOffChunks } from "../src/props-figures.ts";
 import { Site } from "../src/props-site.ts";
 
 /**
@@ -131,6 +131,9 @@ describe("the still crowd (ADR-0058 stage 8)", () => {
     const got = table.get("t-0-0")!.filter((i) => i.prop === "figure");
     expect(out.rejected["off every chunk"]).toBeGreaterThan(0);
     for (const f of got) expect(f.x).toBeLessThan(100);
+    // Turned down, not lost unseen (#1365): `pnpm osm:props` and `pnpm tables:check` fail on it, and not on the map's own chunk.
+    expect(figuresOffChunks(out)).toContain("off every chunk");
+    expect(figuresOffChunks(addFigures(new Map([["t-0-0", [piece("bench", 0, 0, Math.PI / 2, 0)]]]), new Site([wide]), ctx()))).toBeNull();
   });
 
   it("adds nobody to a block of the renderer's furniture the furniture leaves empty", () => {

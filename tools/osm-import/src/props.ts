@@ -6,6 +6,7 @@
  * `--check` compares the table with what it would write (`pnpm tables:check`, exit 1 when they differ).
  */
 import { buildProps } from "./props-build.ts";
+import { figuresOffChunks } from "./props-figures.ts";
 import { SITES_OUT } from "./construction-table.ts";
 import { MAPPED, SKIPPED, SKIPPED_ART } from "./props-kinds.ts";
 import { endCheck, writeTable } from "./table-write.ts";
@@ -43,6 +44,12 @@ console.log("doors (ADR-0058 stage 9):", Object.entries(doors.per).sort().map(([
 console.log(`  from ${entrances} entrances and ${doorWalls.boards} boards on ${doorWalls.walls} walls with slots; slots turned down:`, Object.entries(doors.rejected).map(([k, n]) => `${k} ${n}`).join(", "));
 console.log("figures (ADR-0058 stage 8) by host:", Object.entries(figures.per).sort().map(([k, n]) => `${k} ${n}`).join(", "));
 console.log("  spots turned down:", Object.entries(figures.rejected).sort().map(([k, n]) => `${k} ${n}`).join(", "));
+// No figure goes missing unseen (#1365): the generator and `pnpm tables:check` fail on one off every chunk.
+const offChunks = figuresOffChunks(figures);
+if (offChunks) {
+  console.error(offChunks);
+  process.exitCode = 1;
+}
 console.log(`wall lanterns slid off a venue's board: ${stats.offBoard}, dropped with no wall beside it: ${stats.onBoard}`);
 console.log("mapped:", Object.entries(stats.mapped).map(([k, v]) => `${k} -> ${v} (${MAPPED[k]?.why ?? ""})`).join("; "));
 console.log("skipped:", Object.entries(stats.skipped).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n} (${SKIPPED[k] ?? (SKIPPED_ART as Record<string, string>)[k] ?? (k === ENTRANCE_SKIP ? "in a door's clear zone (ADR-0094)" : "unknown kind")})`).join("; "));
