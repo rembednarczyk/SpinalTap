@@ -38,8 +38,9 @@ interface Slot {
  * the near ring's before the far one's, the views backwards, despawned as `"unloaded"`. Then the
  * ones in: the nearest first, on a tie the table's order and the far ring before the near one, at
  * most `budget` of them, the views in their order. The first sync after a reset takes every slot
- * in, behind the loading screen, its views in the order of their ids: today's whole list, whose
- * order `map-city`'s blocks of furniture and barriers still count on (ADR-0115 point 5).
+ * in, behind the loading screen, its views in the order of their ids: tile by tile, as the ids come
+ * from the map's tiles (ADR-0115 commit 6); `map-city`'s blocks of barriers take theirs from a fixed
+ * table in the city's order, not from the order they come in (#1349).
  * The parked cars she took (ADR-0097) stay out, and one taken while shown goes as `"removed"`.
  * Pattern: World Partition's streaming round a source (Unreal), by the chunks' bounds.
  */

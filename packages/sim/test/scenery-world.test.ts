@@ -12,12 +12,13 @@ const spawns = (scenery: ConstructorParameters<typeof RenderSync>[1], sim: Simul
 };
 
 describe("the game's scenery by chunk and ring (ADR-0115)", () => {
-  it("holds every view of `WORLD_SCENERY` once, in its chunk and ring, with today's id", () => {
+  it("holds every view of `WORLD_SCENERY` once, in its chunk and ring, with its tile's id (ADR-0115 commit 6)", () => {
+    const listed = new Map(WORLD_SCENERY.map((_, i) => [WORLD_SCENERY_CATALOG.idOf(i), i]));
     const seen: number[] = [];
     for (const c of WORLD_SCENERY_CATALOG.chunks()) {
       for (const tier of ["far", "near"] as const) {
         WORLD_SCENERY_CATALOG.itemsOf(c.id, tier).forEach((s, i) => {
-          const id = WORLD_SCENERY_CATALOG.viewId(c.id, tier, i) - SCENERY_ID_BASE;
+          const id = listed.get(WORLD_SCENERY_CATALOG.viewId(c.id, tier, i))!;
           expect(WORLD_SCENERY[id]).toBe(s);
           expect(s.chunk).toBe(c.id);
           seen.push(id);
@@ -28,7 +29,7 @@ describe("the game's scenery by chunk and ring (ADR-0115)", () => {
     expect(WORLD_SCENERY_CATALOG.chunks().map((c) => c.id)).toEqual(MAP_CHUNKS.map((c) => c.id));
   });
 
-  it("gives the port at the start today's views of the chunks in the rings round her, in today's order", () => {
+  it("gives the port at the start the views of the chunks in the rings round her, in the order of their ids", () => {
     const sim = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
     const p = sim.world.with("player").first!.position;
     const bounds = new Map(MAP_CHUNKS.map((c) => [c.id, c.bounds]));
@@ -40,10 +41,15 @@ describe("the game's scenery by chunk and ring (ADR-0115)", () => {
     const today = spawns(WORLD_SCENERY, sim);
     expect(today).toEqual(WORLD_SCENERY.map((_, i) => SCENERY_ID_BASE + i));
     const rings = spawns(WORLD_SCENERY_CATALOG, sim);
-    expect(rings).toEqual(today.filter((id) => {
-      const s = WORLD_SCENERY[id - SCENERY_ID_BASE]!;
-      return reach(s.chunk) <= (near(s.view.kind) ? SCENERY_NEAR_RADIUS : SCENERY_FAR_RADIUS);
-    }));
+    expect(rings).toEqual([...rings].sort((a, b) => a - b));
+    // The list's views by their places: the same ones as the list's filtered to the rings.
+    const listed = new Map(WORLD_SCENERY.map((_, i) => [WORLD_SCENERY_CATALOG.idOf(i), i]));
+    expect(rings.map((id) => listed.get(id)!).sort((a, b) => a - b)).toEqual(
+      today.map((id) => id - SCENERY_ID_BASE).filter((i) => {
+        const s = WORLD_SCENERY[i]!;
+        return reach(s.chunk) <= (near(s.view.kind) ? SCENERY_NEAR_RADIUS : SCENERY_FAR_RADIUS);
+      }),
+    );
     // Krakowskie: all but Nabrzeże, 1.8 km off, and the furniture of Podzamcze's far corner.
     expect(rings.length).toBeGreaterThan(0.8 * today.length);
     expect(rings.length).toBeLessThan(today.length);

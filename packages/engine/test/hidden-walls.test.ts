@@ -1,4 +1,4 @@
-import { SCENERY_ID_BASE, WORLD_SCENERY } from "@seki/sim";
+import { WORLD_SCENERY, worldSceneryId } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { facadeFrame, hiddenWall } from "../src/renderer/mapcity/facade-frame";
 import { landmarkAt } from "../src/renderer/mapcity/landmarks";
@@ -69,7 +69,7 @@ describe("walls behind a neighbour", () => {
       if (view.kind !== "building") return;
       const ring = cleanRing(view.outline.map((p) => ({ x: p.x + at.x, z: p.z + at.z })));
       if (ring.length < 3) return;
-      m.addBuilding(SCENERY_ID_BASE + i, { ring, view, at, base: at.y, bounds: boundsOf(ring), cell: "", landmark: landmarkAt(at.x, at.z, view.outline.length) });
+      m.addBuilding(worldSceneryId(i)!, { ring, view, at, base: at.y, bounds: boundsOf(ring), cell: "", landmark: landmarkAt(at.x, at.z, view.outline.length) });
     });
     expect(m.buildings.size).toBeGreaterThan(600);
     const open: string[] = [];

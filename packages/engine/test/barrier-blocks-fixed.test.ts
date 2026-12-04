@@ -1,6 +1,6 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { type EntityId, type RenderPort, type StreetPropItem, barrierVariant } from "@seki/core";
-import { SCENERY_ID_BASE, ScenerySync, WORLD_SCENERY, WORLD_SCENERY_CATALOG } from "@seki/sim";
+import { ScenerySync, WORLD_SCENERY, WORLD_SCENERY_CATALOG, worldSceneryId } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -61,10 +61,30 @@ describe("the map barriers' blocks (#1349)", () => {
     expect([...barrierBlocks(other).values()]).toEqual(["1:-2"]);
   });
 
+  it("reads 'before' in the table's order, not the ids': a tile's ids may run against it (ADR-0115 commit 6)", () => {
+    // The bench's view first in the table under the higher id (a later tile's), the barriers' second.
+    const table = fixedFurniture(() => [
+      { id: 9, items: bench, at: ORIGIN },
+      { id: 2, items: barriers, at: ORIGIN },
+    ]);
+    const alone = make(table);
+    alone.spawn(2, barriers, ORIGIN);
+    expect([...barrierBlocks(alone).values()]).toEqual(["1:-1"]);
+    // The other way round in the table, the barriers come first: their own block, whatever the ids.
+    const first = make(fixedFurniture(() => [
+      { id: 2, items: barriers, at: ORIGIN },
+      { id: 9, items: bench, at: ORIGIN },
+    ]));
+    first.spawn(9, bench, ORIGIN);
+    first.spawn(2, barriers, ORIGIN);
+    expect([...barrierBlocks(first).values()]).toEqual(["1:-2"]);
+  });
+
   it("gives every barrier of Lublin the block the whole city in its order gives it, after the metro to Nabrzeże and back", () => {
     const whole = make();
     WORLD_SCENERY.forEach((s, i) => {
-      if (s.view.kind === "street-props") whole.spawn(SCENERY_ID_BASE + i, s.view.items, s.at);
+      // Under the ids the game gives them (its map tiles', ADR-0115 commit 6), in the city's order.
+      if (s.view.kind === "street-props") whole.spawn(worldSceneryId(i)!, s.view.items, s.at);
     });
     const ref = barrierBlocks(whole);
     const props = make();

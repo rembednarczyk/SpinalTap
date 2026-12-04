@@ -1,5 +1,5 @@
-import { DECAL_KINDS, type StreetPropItem, type StreetPropKind, type Vec3, type ViewDescriptor } from "@seki/core";
-import { SCENERY_ID_BASE, WORLD_SCENERY, chunkAt, furniturePrisms, groundY, surfaceY } from "@seki/sim";
+import { DECAL_KINDS, type EntityId, type StreetPropItem, type StreetPropKind, type Vec3, type ViewDescriptor } from "@seki/core";
+import { SCENERY_ID_BASE, WORLD_SCENERY, chunkAt, furniturePrisms, groundY, surfaceY, worldSceneryId } from "@seki/sim";
 import { LUBLIN_CHUNKS } from "@seki/sim/lublin";
 import { LANTERN_DROP, cablePoint, findSpans, spanBillboard, spanCables, spanFootbridge } from "../mapcity/canyon-plan";
 import { CURTAIN_DROP, spanCurtain } from "../mapcity/canyon-signs";
@@ -21,8 +21,9 @@ import type { PatrolWorld } from "./patrol-lanes";
 /**
  * What the low patrols' lanes are planned from (ADR-0058 stage 7b), out of the map's views: the
  * pedestrian streets' axes, their surfaces, the ground and the air over them (`PatrolAir`). The
- * buildings are framed as the map city frames them (ids as the simulation hands the scenery over,
- * `SCENERY_ID_BASE`), so the spans over the streets and their cables, curtains, billboards and
+ * buildings are framed as the map city frames them, under the ids the simulation hands the scenery
+ * over with (`worldSceneryId`, from the map's tiles since ADR-0115 commit 6): a span over a street is
+ * drawn from the building with the lower id, so the spans and their cables, curtains, billboards and
  * footbridges are the ones drawn. Pure but for the memo.
  */
 
@@ -48,6 +49,10 @@ const CABLE_R = 0.05;
 const FOOTBRIDGE_H = 2.8;
 
 type Item = { readonly view: ViewDescriptor; readonly at: Vec3 };
+/** The id the renderer holds the `i`-th view under; null for one it never gets. */
+type IdOf = (i: number) => EntityId | null;
+/** A list's own ids, its place over `SCENERY_ID_BASE` (a test's list, a scene of its own). */
+const LISTED: IdOf = (i) => SCENERY_ID_BASE + i;
 
 /** A piece's reach round its foot and its top over it (m): its model's and its solid's. */
 const envelopes = new Map<string, { r: number; top: number }>();
@@ -134,19 +139,20 @@ const solidEnvelope = (item: StreetPropItem): { r: number; top: number } => {
 };
 
 /** The buildings' solids and what hangs over the streets between them near the given axes. */
-const buildingAir = (items: readonly Item[], near: (x: number, z: number) => boolean, surfaceAt: (x: number, z: number) => number): { prisms: AirPrism[]; posts: AirPost[] } => {
+const buildingAir = (items: readonly Item[], near: (x: number, z: number) => boolean, surfaceAt: (x: number, z: number) => number, idOf: IdOf): { prisms: AirPrism[]; posts: AirPost[] } => {
   const entries = new MapEntries();
   const prisms: AirPrism[] = [];
   const posts: AirPost[] = [];
   items.forEach(({ view, at }, i) => {
-    if (view.kind !== "building") return;
+    const id = idOf(i);
+    if (view.kind !== "building" || id === null) return;
     const ring = cleanRing(view.outline.map((p) => ({ x: p.x + at.x, z: p.z + at.z })));
     if (ring.length < 3) return;
-    entries.addBuilding(SCENERY_ID_BASE + i, { ring, view, at, base: at.y, bounds: boundsOf(ring), cell: "", landmark: landmarkAt(at.x, at.z, view.outline.length) });
+    entries.addBuilding(id, { ring, view, at, base: at.y, bounds: boundsOf(ring), cell: "", landmark: landmarkAt(at.x, at.z, view.outline.length) });
     const top = at.y + view.height + Math.max(0, view.vertical?.rise ?? 0) + Math.max(0, view.roof ?? 0) + (view.vertical ? MAST : 0);
     prisms.push({ ring, bottom: at.y + (view.soffit ?? 0), top, pad: FACADE_ROOM });
   });
-  // In the order of their ids, as a cell frames them.
+  // In the list's order: a building's spans hang on the ids (the lower one draws), not on the order it is framed in.
   for (const [id, e] of entries.buildings) {
     const b = e.bounds;
     if (![b.minX, b.maxX].some((x) => [b.minZ, b.maxZ].some((z) => near(x, z)))) continue;
@@ -175,7 +181,14 @@ const buildingAir = (items: readonly Item[], near: (x: number, z: number) => boo
 };
 
 /** The low patrols' world from views and where they stand, and the pedestrian streets' axes. */
-export const patrolWorldOf = (items: readonly Item[], axes: readonly (readonly P2[])[], groundAt: (x: number, z: number) => number | null, quietAt: (x: number, z: number) => boolean, surfaceAt: (x: number, z: number) => number): PatrolWorld => {
+export const patrolWorldOf = (
+  items: readonly Item[],
+  axes: readonly (readonly P2[])[],
+  groundAt: (x: number, z: number) => number | null,
+  quietAt: (x: number, z: number) => boolean,
+  surfaceAt: (x: number, z: number) => number,
+  idOf: IdOf = LISTED,
+): PatrolWorld => {
   const roads: P2[][] = [];
   const squares = new BinIndex();
   const squareRings: P2[][] = [];
@@ -188,7 +201,7 @@ export const patrolWorldOf = (items: readonly Item[], axes: readonly (readonly P
   }
   const squareAt = (x: number, z: number) => [...squares.at(x, z)].some((i) => pointInRing({ x, z }, squareRings[i] as P2[]));
   const near = nearAxes(axes);
-  const built = buildingAir(items, near, surfaceAt);
+  const built = buildingAir(items, near, surfaceAt, idOf);
   const air = new PatrolAir(built.prisms, [...built.posts, ...furniturePosts(items, near)]);
   return { axes, roads, air, groundAt, quietAt, surfaceAt, squareAt };
 };
@@ -203,4 +216,4 @@ let city: PatrolWorld | null = null;
  * terrain and the paving as the map city drapes it (G-293), the searchlight's pool laid on that.
  */
 export const cityPatrolWorld = (): PatrolWorld =>
-  (city ??= patrolWorldOf(WORLD_SCENERY, streetAxes(LUBLIN_CHUNKS, PATROL_STREETS), groundY, quietAt, drawnPavingOf(WORLD_SCENERY, groundY, surfaceY)));
+  (city ??= patrolWorldOf(WORLD_SCENERY, streetAxes(LUBLIN_CHUNKS, PATROL_STREETS), groundY, quietAt, drawnPavingOf(WORLD_SCENERY, groundY, surfaceY), worldSceneryId));

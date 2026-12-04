@@ -54,13 +54,18 @@ export const scanProps = (): CityProps => ["street-props.glb", "market-props.glb
 
 const meets = (a: Box2, b: Box2): boolean => a.minX <= b.maxX && a.maxX >= b.minX && a.minZ <= b.maxZ && a.maxZ >= b.minZ;
 
-/** The geometry of the scenery within `zones` (the lanes' boxes with a margin). */
-export const airMesh = (items: readonly Item[], zones: readonly Box2[], props: CityProps = scanProps()): AirMesh => {
+/**
+ * The geometry of the scenery within `zones` (the lanes' boxes with a margin), each view under the id
+ * `idOf` gives it: the game's (`worldSceneryId`) for its scenery, as the map city frames by the ids
+ * (a span over a street is drawn from the building with the lower one); a list's place by default.
+ */
+export const airMesh = (items: readonly Item[], zones: readonly Box2[], props: CityProps = scanProps(), idOf: (i: number) => number | null = (i) => SCENERY_ID_BASE + i): AirMesh => {
   const inZone = (b: Box2) => zones.some((z) => meets(z, b));
   const entries = new MapEntries();
   const blocks = new Map<string, PropBlock>();
   items.forEach(({ view, at }, i) => {
-    const id = SCENERY_ID_BASE + i;
+    const id = idOf(i);
+    if (id === null) return;
     if (view.kind === "terrain") {
       const g = view.grid;
       entries.terrains.set(id, { grid: g, open: view.open, bounds: { minX: g.originX, maxX: g.originX + (g.cols - 1) * g.cell, minZ: g.originZ, maxZ: g.originZ + (g.rows - 1) * g.cell }, mesh: null });

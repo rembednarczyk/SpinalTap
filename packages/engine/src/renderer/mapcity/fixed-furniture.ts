@@ -1,5 +1,5 @@
 import type { EntityId, StreetPropItem, Vec3 } from "@seki/core";
-import { SCENERY_ID_BASE, WORLD_SCENERY } from "@seki/sim";
+import { SCENERY_ID_BASE, WORLD_SCENERY, worldSceneryId } from "@seki/sim";
 import { cellKey } from "./map-index";
 import { PROP_BLOCK } from "./prop-shapes";
 
@@ -9,7 +9,8 @@ import { PROP_BLOCK } from "./prop-shapes";
  * order the player travels. The answer is fixed for the whole city instead, as it was when the
  * scenery came whole and in its order: a block holds furniture for a view when a view before it
  * in the city's table put a piece other than a barrier there. A lookup table computed once from
- * the catalog, the way a baked navigation or light index is (no runtime state).
+ * the catalog, the way a baked navigation or light index is (no runtime state). "Before" is the
+ * table's order, not the ids': the views' ids come from the map's tiles (ADR-0115 commit 6).
  */
 export interface FixedFurniture {
   /** Does block `key` hold furniture before view `id` with `items`? Null when the view is not the table's (then the blocks held decide). */
@@ -24,35 +25,40 @@ interface FurnitureView {
 
 /** The table of views in their order: for each block, the first view that furnishes it. */
 export const fixedFurniture = (views: () => Iterable<FurnitureView>): FixedFurniture => {
-  let first: Map<string, EntityId> | null = null;
-  let itemsOf: Map<EntityId, readonly StreetPropItem[]> | null = null;
-  const index = (): [Map<string, EntityId>, Map<EntityId, readonly StreetPropItem[]>] => {
-    if (!first || !itemsOf) {
+  let first: Map<string, number> | null = null;
+  let table: Map<EntityId, { readonly rank: number; readonly items: readonly StreetPropItem[] }> | null = null;
+  const index = (): [Map<string, number>, Map<EntityId, { readonly rank: number; readonly items: readonly StreetPropItem[] }>] => {
+    if (!first || !table) {
       first = new Map();
-      itemsOf = new Map();
+      table = new Map();
       for (const v of views()) {
-        itemsOf.set(v.id, v.items);
+        const rank = table.size;
+        table.set(v.id, { rank, items: v.items });
         for (const i of v.items) {
           if (i.prop === "barrier") continue;
           const k = cellKey(i.x + v.at.x, i.z + v.at.z, PROP_BLOCK);
-          if (!first.has(k)) first.set(k, v.id);
+          if (!first.has(k)) first.set(k, rank);
         }
       }
     }
-    return [first, itemsOf];
+    return [first, table];
   };
   return {
     before(key, id, items) {
       const [blocks, views] = index();
+      const v = views.get(id);
       // Only the very view of the table: another scene's or a test's view with the same id keeps the blocks held.
-      if (views.get(id) !== items) return null;
-      return (blocks.get(key) ?? Infinity) < id;
+      if (v?.items !== items) return null;
+      return (blocks.get(key) ?? Infinity) < v.rank;
     },
   };
 };
 
 const WORLD_TABLE = fixedFurniture(function* () {
-  for (const [i, s] of WORLD_SCENERY.entries()) if (s.view.kind === "street-props") yield { id: SCENERY_ID_BASE + i, items: s.view.items, at: s.at };
+  for (const [i, s] of WORLD_SCENERY.entries()) {
+    const id = worldSceneryId(i);
+    if (s.view.kind === "street-props" && id !== null) yield { id, items: s.view.items, at: s.at };
+  }
 });
 
 /**

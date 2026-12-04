@@ -195,6 +195,7 @@ import { mapHeight } from "../../../packages/sim/src/content/lublin/shape";
 import { groundY, surfaceY, w3Grid } from "../../../packages/sim/src/content/lublin/terrain";
 import { BRIDGE_DECKS, bridgeDeckAt } from "../../../packages/sim/src/content/lublin/decks";
 import { WORLD_CHUNKS, WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
+import { worldSceneryId } from "../../../packages/sim/src/presentation/world-scenery";
 import { DECK_DEPTH, DECK_HEADROOM, type GroundDeck, deckAt, deckHeight, makeDeck } from "../../../packages/sim/src/world/deck";
 import { GroundField } from "../../../packages/sim/src/world/ground";
 import { type Prism, circleTouchesPrism, makePrism, prismsAt } from "../../../packages/sim/src/world/prism";
@@ -2698,7 +2699,7 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   // The drones of ADR-0058 stage 7 flown round the lanes the renderer plans from the scenery, and the
   // low patrols of stage 7b through theirs (`drone-pieces.ts`, `patrol-pieces.ts`).
   ...droneChecks(WORLD_SCENERY, streetAxes(LUBLIN_CHUNKS), groundY, planDroneLanes, PATROL_LANES),
-  ...patrolChecks(PATROL_LANES, (zones) => airMesh(WORLD_SCENERY, zones), surfaceY),
+  ...patrolChecks(PATROL_LANES, (zones) => airMesh(WORLD_SCENERY, zones, scanProps(), worldSceneryId), surfaceY),
   /** `patrolChecks`' pool against the paving, computed in a process of its own (`scan-cache.ts`): 5 s under coverage. */
   "drone-low-pool": () => madeFindings("drone-low-pool"),
   /** A low patrol's searchlight pool, laid where the views lay it (`cityPatrolWorld`), sinking into the drawn paving: a dark middle (G-293). */
