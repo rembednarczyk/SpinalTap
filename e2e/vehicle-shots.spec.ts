@@ -13,6 +13,8 @@ import { test } from "@playwright/test";
  */
 const listed = process.env.VEHICLE_SHOTS ?? '[["trolleybus","trolleybus",7]]';
 const bodies = JSON.parse(listed) as [string, string, number][];
+/** `VEHICLE_QUALITY=low`: the Low quality's versions (`-lite` near, no close-ups), as on a phone set to it. */
+const quality = process.env.VEHICLE_QUALITY ? `&quality=${encodeURIComponent(process.env.VEHICLE_QUALITY)}` : "";
 
 /** Metres between the vehicles' lanes, and the square around them. */
 const GAP = 8;
@@ -66,7 +68,7 @@ test("shots of the vehicles' looks", async ({ page }) => {
     ...bodies.map(([, model, tint], i) => ({ position: { x: i * GAP, y: 0, z: 0 }, view: { kind: "vehicle", model, tint, parked: true } })),
   ];
   const data = `data:application/json,${encodeURIComponent(JSON.stringify({ attribution: "vehicle shots", views }))}`;
-  await page.goto(`/?lublin-preview&kit&clean&fog=0.05&data=${encodeURIComponent(data)}`);
+  await page.goto(`/?lublin-preview&kit&clean&fog=0.05${quality}&data=${encodeURIComponent(data)}`);
   type Api = { ready: boolean; setHour(h: number): void; camera(p: Shot["position"], t: Shot["target"]): void; perf(): { frames?: number } };
   await page.waitForFunction(() => (window as unknown as { __lublin?: Api }).__lublin?.ready === true, null, { timeout: 90_000 });
   // The props files come after the kit, a look's close-up once a car of it is near the camera: give them the time to

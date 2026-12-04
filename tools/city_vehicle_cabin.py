@@ -24,6 +24,8 @@ import numpy as np
 # The 930's five round instruments in a row, the tachometer in the middle the largest: (across from the driver,
 # radius, segments round).
 DIALS = tuple(zip((-0.24, -0.12, 0, 0.12, 0.24), (0.042, 0.05, 0.058, 0.05, 0.042), (8, 10, 10, 10, 8)))
+# The least gap between the navigation screen and a gauge (`nav_clearance`), so that its bezel stands clear of a drum.
+NAV_GAP = 0.01
 
 # The close-up's seat at `detail` 2 (12 thousand triangles, 4.12): the cushion's section (across from the hips, height)
 # with its bolsters rounded, its rows along it (from the front, the lift), the back's sections (along it, width,
@@ -177,6 +179,10 @@ def _dash(m, c, seat):
         dial_uv = lambda j: ((0.5, 0.5), (0.5 + 0.5 * np.cos(a[j]), 0.5 - 0.5 * np.sin(a[j])), (0.5 + 0.5 * np.cos(a[(j + 1) % k]), 0.5 - 0.5 * np.sin(a[(j + 1) % k])))
         m.fan(front, _v(cx, cy, face_z), (0, 0, -1), 'gauge', dial_uv)
         m.strip([front, back], lambda i, p: _v(cx, cy, p[2]), 'gauge', uv=lambda i, j: ((0.5, 0.02),) * 4)
+    if 'nav' in c:
+        if nav_clearance(c, seat) < NAV_GAP:
+            raise SystemExit(f"the navigation screen {c['nav']} cuts a gauge ({nav_clearance(c, seat):.3f} m)")
+        _nav(m, c['nav'])
     # The 911's pedals hinged at the floor: clutch, brake and throttle, standing up from the toe board's foot.
     F, zt = c['floor'], c['toe']
     for dx, w in ((-0.12, 0.05), (-0.02, 0.06), (0.1, 0.045)):
@@ -191,6 +197,31 @@ def _dash(m, c, seat):
     knob = [_v(0.02 * np.cos(t), F + 0.38, g - 0.055 + 0.02 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 6 * d, endpoint=False)]
     m.fan(knob, _v(0, F + 0.405, g - 0.055), (0, 1, 0), 'black')
     m.fan(knob[::-1], _v(0, F + 0.355, g - 0.05), (0, -1, 0), 'black')
+
+
+def nav_clearance(c, seat):
+    """The least gap (m, across the dash's face) between the navigation screen's bezel (`nav`) and a gauge's drum
+    (`dials`: across from the driver's `seat`, at `gauges`' height, its radius): below 0 they cross."""
+    x, y, w, h = c['nav'][:4]
+    gaps = []
+    for dx, r, _k in c.get('dials', DIALS):
+        cx, cy = seat[0] + dx, c['gauges']
+        near = np.clip([cx, cy], [x - w / 2, y - h / 2], [x + w / 2, y + h / 2])
+        gaps.append(float(np.hypot(cx - near[0], cy - near[1])) - r)
+    return min(gaps)
+
+
+def _nav(m, nav):
+    """A restomod's navigation screen (Lublin 2077's accents, 4.12) in the dashboard's middle: its face to the cabin
+    (the cell `nav`, drawn by `city_vehicle_accent_cells.nav`, read from the seat: her right is -x), its bezel's sides
+    back into the dash. `nav`: across, height of its middle, width, height, its face's z, its depth."""
+    x, y, w, h, z, depth = nav
+    face = [_v(x - w / 2, y - h / 2, z), _v(x + w / 2, y - h / 2, z), _v(x + w / 2, y + h / 2, z), _v(x - w / 2, y + h / 2, z)]
+    m.quad(*face, (0, 0, -1), 'nav', ((1, 1), (0, 1), (0, 0), (1, 0)))
+    back = [p + _v(0, 0, depth) for p in face]
+    for k, out in enumerate(((0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0))):
+        q = (k + 1) % 4
+        m.quad(face[k], face[q], back[q], back[k], out, 'black')
 
 
 def _wheel(m, c, seat):
@@ -407,6 +438,27 @@ if __name__ == '__main__':
     c2 = T2.mean(1)
     over = (np.abs(c2[:, 0] - 0.3675) < 0.08) & (np.abs(c2[:, 2] + 0.2665) < 0.1) & (c2[:, 1] > 0.26) & (c2[:, 1] < 0.85)
     assert len(T2) > 2 * len(T) and not over.any() and (C2 == 'gauge').sum() == 2 * (C == 'gauge').sum(), (len(T2), c2[over])
+    # The navigation screen (4.12), the 930's as its look has it: clear of every gauge (at first its bezel cut the
+    # rightmost one's drum, verifier of #1366), its face to the cabin, its bezel round it, nothing else moved; a screen
+    # over a gauge stops the bake.
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from city_vehicle_look_table import PORSCHE_CABIN
+    nav = PORSCHE_CABIN['nav']
+    assert nav_clearance({**EXAMPLE, 'nav': nav}, (0.3675, 0.33, -0.2665)) >= NAV_GAP, nav_clearance({**EXAMPLE, 'nav': nav}, (0.3675, 0.33, -0.2665))
+    assert nav_clearance({**EXAMPLE, 'nav': (0.0, 0.72, 0.2, 0.125, 0.42, 0.016)}, (0.3675, 0.33, -0.2665)) < 0
+    (T3, C3, _), _ = cabin({**EXAMPLE, 'nav': nav}, (0.3675, 0.33, -0.2665))
+    n3 = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0])
+    assert (C3 == 'nav').sum() == 2 and (n3[C3 == 'nav', 2] < 0).all() and len(T3) == len(T) + 10
+    # Its bezel's back sinks into the dash's face (z 0.432 at 0.855 m to 0.44 at 0.6 m): no slit round it.
+    face_z = lambda y: np.interp(y, (0.6, 0.855), (0.44, 0.432))
+    assert all(nav[4] + nav[5] >= face_z(y) for y in (nav[1] - nav[3] / 2, nav[1] + nav[3] / 2))
+    try:
+        cabin({**EXAMPLE, 'nav': (0.0, 0.72, 0.2, 0.125, 0.42, 0.016)}, (0.3675, 0.33, -0.2665))
+        raise AssertionError('a screen over a gauge baked')
+    except SystemExit:
+        pass
     # Lined from a door skin at x 0.74 with a frame face over the belt: the edges reach the skin, the sill faces up,
     # the frame's inside faces in.
     skin = np.array([[(0.74, 0.29, -0.47), (0.74, 0.29, 0.7), (0.74, 0.86, 0.7)], [(0.74, 0.29, -0.47), (0.74, 0.86, 0.7), (0.74, 0.86, -0.47)]])

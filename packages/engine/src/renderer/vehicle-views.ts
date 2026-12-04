@@ -20,7 +20,7 @@ export interface VehicleViewsDeps extends Omit<FleetDeps, "closeUps"> {
  * one shared mesh, moved on the CPU each frame, the parked cars of the whole city in another;
  * one draw call per pass each however many there are. Near ones are the kit's models, far ones a
  * few boxes, the farthest folded away; with `vehicle-props.glb` each has the look its seed picks
- * (ADR-0058 stage 4), its far version after its silhouette and, on phones, its light version; the
+ * (ADR-0058 stage 4), its far version after its silhouette and, at the Low quality (any device), its light version; the
  * nearest few wear their look's close-up, a pool per look, those of the looks with files of their own
  * loaded when needed (4.12). Their lamps glow. No moon shadow, no outline: like the kit's buildings.
  */

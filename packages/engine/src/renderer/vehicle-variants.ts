@@ -1,5 +1,6 @@
 import type { VehicleModel } from "@seki/core";
 import { propHash } from "./city-props";
+import { FACTION_COLORS } from "./faction-colors";
 
 /**
  * The looks of the street's vehicles (ADR-0058 stage 4). The simulation gives a vehicle its body
@@ -16,7 +17,26 @@ export interface VehicleVariant {
   readonly weight: number;
   /** A paint of its own (an index of `PAINTS`) instead of the seed's: the city's garbage trucks are amber. */
   readonly paint?: number;
+  /** Tints of its own by swatch over the paint's (a stripe in a faction's colours), as the trolleybus's livery. */
+  readonly livery?: Readonly<Record<string, string>>;
 }
+
+/**
+ * The tint that turns a swatch of colour `swatch` into `want` (a tint multiplies its swatch's colour per channel,
+ * as far as it goes): the Porsche 930's stripe (Lublin 2077's accents, 4.12) on the `wall` swatch (#b4bac4) in
+ * Hebi's green, whatever the car's paint.
+ */
+export const tintTo = (want: string, swatch: string): string => {
+  const channel = (hex: string, k: number): number => parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16);
+  const tint = [0, 1, 2].map((k) => Math.min(255, Math.round((255 * channel(want, k)) / Math.max(1, channel(swatch, k)))));
+  return `#${tint.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+};
+
+/**
+ * The Porsche 930's Lublin 2077 accents (the user's decision of 4.12): its stripe (the swatch `wall` of its files,
+ * `tools/city_vehicle_accents.py`) in Hebi's green, the street gang's (it holds the car wash's yard).
+ */
+const PORSCHE_LIVERY: Readonly<Record<string, string>> = { wall: tintTo(FACTION_COLORS.hebi ?? "#b4bac4", "#b4bac4") };
 
 /** The user's sports car (Cyberpunk car, 4d_Bob), near at some 4 thousand triangles: every vehicle of the street wears it but the trolleybus (decision of 19.11). */
 const CYBER: readonly VehicleVariant[] = [{ key: "veh-cyber", weight: 1 }];
@@ -27,7 +47,7 @@ const CYBER: readonly VehicleVariant[] = [{ key: "veh-cyber", weight: 1 }];
  * sedan's alone (4.5 m; on the hatchback's 4.1 m it would be 9 % short at its height). Without its file a
  * look is not picked.
  */
-const CARS: readonly VehicleVariant[] = [...CYBER, { key: "veh-porsche", weight: 1 }];
+const CARS: readonly VehicleVariant[] = [...CYBER, { key: "veh-porsche", weight: 1, livery: PORSCHE_LIVERY }];
 const SEDANS: readonly VehicleVariant[] = [...CARS, { key: "veh-datsun", weight: 1 }];
 
 export const VEHICLE_VARIANTS: Readonly<Record<VehicleModel, readonly VehicleVariant[]>> = {

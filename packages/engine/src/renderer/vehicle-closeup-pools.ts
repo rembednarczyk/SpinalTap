@@ -25,7 +25,8 @@ interface LookPool<M extends LookMember> {
  * the nearest of one look at a time (`Fleet`, the nearest's), so one pool is drawn, one draw call over
  * the fleet's as with the one pool before (PR #1347: two looks near put the car park P-2 over its
  * budget). A look's pool is laid out at its first vehicle (each takes up to all the places), hidden
- * while it holds none and let go `CLOSE_UP_IDLE` seconds after its last; phones have no places, so no pool.
+ * while it holds none and let go `CLOSE_UP_IDLE` seconds after its last. The places come with the quality, not the
+ * device: High and Medium have them, phones too, Low none, so no pool (the user's decision of 4.12).
  */
 export class CloseUpPools<M extends LookMember> {
   private readonly pools = new Map<string, LookPool<M>>();

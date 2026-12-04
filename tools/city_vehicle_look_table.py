@@ -4,6 +4,19 @@ car on its fitted body (metres, front +z, ground y = 0, the driver's side +x, th
 seen side on and in sections, and the real car's (its height, its cabin's plan).
 """
 
+import os
+import re
+
+
+def _faction_colour(faction):
+    """A faction's colour (0..1 RGB) from the engine's `FACTION_COLORS` (packages/engine/src/renderer/faction-colors.ts)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'packages', 'engine', 'src', 'renderer', 'faction-colors.ts')
+    found = re.search(faction + r': "#([0-9a-fA-F]{6})"', open(path, encoding='utf-8').read())
+    if not found:
+        raise SystemExit(f'no colour of {faction} in {path}')
+    return tuple(int(found.group(1)[k:k + 2], 16) / 255 for k in (0, 2, 4))
+
+
 PORSCHE = ('sketchfab-porsche-911-930-turbo', 'free_1975_porsche_911_930_turbo.glb')
 DATSUN = ('sketchfab-datsun-240k-gt', 'free_1972_datsun_240k_gt.glb')
 
@@ -60,6 +73,37 @@ PORSCHE_CABIN = {
     'gauges': 0.8, 'gear': 0.15, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.195, 'recline': 35,
     'roof_z': [-0.7, -0.4, -0.1, 0.18], 'roof_y': [1.247, 1.295, 1.31, 1.297],
     'pillar': ((0.639, 0.9, 0.41), (0.51, 1.235, 0.105), (0.587, 0.9, 0.44), (0.497, 1.235, 0.135)),
+    # Lublin 2077's navigation screen where the 930's radio sits, in the dash's middle under the gauges, as restomods
+    # fit theirs (`city_vehicle_cabin._nav`): across, height, 16 x 10 cm (the cell's 1.6 to 1), its face 1.8 cm proud of
+    # the dash (z 0.438 at its height), its bezel 2 cm deep, into the dash. At first 20 x 12.5 cm at 0.72 m: its corner
+    # 3.3 cm from the rightmost gauge's middle (radius 4.2 cm), its bezel through the drum (verifier of #1366); now
+    # its top 3.8 cm under that gauge's foot (`city_vehicle_cabin.nav_clearance`).
+    'nav': (0.0, 0.67, 0.16, 0.1, 0.42, 0.02),
+}
+
+# The 930's Lublin 2077 accents (the user's decision of 4.12, "porsche dostaje cyberpunkowe akcenty";
+# `city_vehicle_accents`): a restomod, its shape the source's.
+#   led: LED strips, a material's triangles with their middle in a box (`mirror`: and its mirror across x = 0) split
+#   `depth` in from their lowest along `axis`: the rockers' paint between the arches (0.14-0.31 m up), their
+#   lowest 4 cm (the black trims over them too few triangles: 0.006 m2 of LED, unseen in the shots of 4.12), and
+#   the whale tail's rubber lip, its rearmost 5 cm (its trailing edge across the car)
+#   plate: the number plates' material, lit, "LU 2077" (Lublin's letters) in the close-up
+#   livery: the faction's stripe along the sides' paint (outward, off the middle by `min_x`, facing out by
+#   `facing`): its band's heights (over the rocker's trim, under the door's handle), its ends along z leaning
+#   `slant` (m along per m up, the top forward), the window of the close-up's projection (z, y)
+#   colour: the stripe's, Hebi's green (the street gang's, `jacket-hebi` of packages/engine/src/renderer/loadout.ts:
+#   the gang holds the car wash's yard), read from the engine's `FACTION_COLORS` (one source: the close-up's skin and
+#   the palette's versions' swatch `wall`, which the engine tints to it, `VehicleVariant.livery`); every 930 of the
+#   city wears it, in Tessen's ground too (a district's colours a possible change); roles: the accents' swatches in
+#   the palette's versions
+PORSCHE_ACCENTS = {
+    'led': [{'material': 'paint', 'box': ((0.6, 0.1, -0.65), (1.0, 0.3, 0.8)), 'mirror': True, 'axis': (0, 1, 0), 'depth': 0.04},
+            {'material': '930_plastics', 'box': ((-0.6, 0.8, -2.0), (0.6, 1.0, -1.66)), 'axis': (0, 0, 1), 'depth': 0.05}],
+    'plate': 'plate',
+    'livery': {'material': 'paint', 'band': (0.36, 0.44), 'z': (-1.72, 1.78), 'slant': 0.5, 'min_x': 0.55, 'facing': 0.35,
+               'window': ((-2.1, 2.1), (0.05, 0.95))},
+    'colour': _faction_colour('hebi'),
+    'roles': {'led': 'neon-cyan', 'plate': 'win-white', 'livery': 'wall'},
 }
 
 # The 240K GT's cabin (the Skyline C110 hardtop, "Kenmeri") on its fitted sedan body, measured on the body 1.37 m
@@ -114,7 +158,16 @@ LOOKS = [
             'leather': ((896, 768, 128, 128), 'lit', 1.0),
             'carpet': ((768, 896, 64, 64), 'lit', 1.0),
             'headliner': ((832, 896, 64, 64), 'lit', 1.0),
+            # Lublin 2077's (`accents`): the screen and the plates lit whole (the letters dark), the LEDs flat cyan
+            # (the palette's `neon-cyan`), the stripe's texels lit in the paint's tinted cell.
+            'nav': ((256, 832, 128, 80), 'glow', 1.0),
+            'plate-lit': ((384, 832, 128, 32), 'glow', 0.85),
+            'led': ((384, 864, 32, 32), 'glow', 1.0),
+            'livery': ((256, 960, 256, 64), 'tint', 1.0),
         },
+        'flat': {'led': (0.0, 0.898, 1.0)},
+        'glow_at': {'plate-lit': 0.5, 'nav': 0.0},
+        'accents': PORSCHE_ACCENTS,
         'budget': {'paint': 780, 'black': 120, '930_plastics': 300, '930_chromes': 150, 'glass': 100, '930_lights': 150, 'plate': 12, '930_lights_refraction': 60},
         # The close-up's (12 thousand triangles, 4.12): most to the body, the bumpers' bellows and lips, the lamps; the parts
         # down to 3 x 3 cm kept (the door's handle, the wipers' arms).
