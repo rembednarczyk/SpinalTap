@@ -200,6 +200,7 @@ import { GroundField } from "../../../packages/sim/src/world/ground";
 import { type Prism, circleTouchesPrism, makePrism, prismsAt } from "../../../packages/sim/src/world/prism";
 import { STEP_HEIGHT, groundAt } from "../../../packages/sim/src/systems/movement-system";
 import { PARKED_CARS, SURFACE_PARKS } from "../../../packages/sim/src/content/parked-cars";
+import { overlappingPairs } from "../../../packages/sim/src/content/parked-clash";
 import { BREAKLINES, breaklineDistance } from "../../../packages/sim/src/content/lublin/breaklines";
 import { GAME_PROPS, WORLD_STREET_PROPS, clearOfGame } from "../../../packages/sim/src/content/street-props";
 import { WORLD_BARRIERS } from "../../../packages/sim/src/content/world-barriers";
@@ -1072,6 +1073,12 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
       return inAisle ? [{ at: near(c.x, c.z), what: `${c.model} in a car park's aisle` }] : [];
     });
   },
+  /** A parked car standing on another (the verifier's review of #1339): their bodies, 0.15 m round each, overlap (`overlap`). */
+  "parked-car-on-car": () =>
+    overlappingPairs(PARKED_CARS).map(([i, j]) => {
+      const [a, b] = [PARKED_CARS[i]!, PARKED_CARS[j]!];
+      return { at: near(a.x, a.z), what: `${a.model} on ${b.model} at ${near(b.x, b.z)}` };
+    }),
   "parked-car-against-traffic": () =>
     PARKED_CARS.filter((c) => !(c.x > 712 && c.x < 762 && c.z > 188 && c.z < 300) && !inSurfacePark(c.x, c.z)).flatMap((c) => {
       const fx = Math.sin(c.yaw);
