@@ -37,7 +37,7 @@ from city_vehicle_roles import settle_roles
 from city_vehicle_skin import fitted_normals, skin_images, skin_model
 from city_vehicle_wheels import wheels
 from city_vehicle_doors import cut_door
-from city_vehicle_livery import far as livery_far, lite as livery_lite, trolleybus as livery_trolleybus
+from city_vehicle_livery import far as livery_far, lite as livery_lite, near as livery_near, trolleybus as livery_trolleybus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.join(HERE, '..', 'packages', 'app', 'public', 'city', 'city-kit.glb')
@@ -246,7 +246,7 @@ def source(folder, key, src, yaw, body, opts, tex=None):
     its UVs and images too (the skin of its close-up, `city_vehicle_skin`)."""
     path = os.path.join(folder, src[0], src[1])
     if opts.get('livery'):
-        P, roles = livery_trolleybus(path)
+        P, roles = livery_trolleybus(path, opts['livery'] != 'plain')
     elif opts.get('kenney'):
         P, roles = kenney_roles(path)
     else:
@@ -294,10 +294,11 @@ def reduce(P, roles, target, wheels=WHEELS):
     return np.concatenate(outP + [Q]), outR + R
 
 
-def lods(key, P, roles, high_tris=None, near_tris=NEAR_TRIS, far=far_lod, wheels=WHEELS, lite=None):
+def lods(key, P, roles, high_tris=None, near_tris=NEAR_TRIS, far=far_lod, wheels=WHEELS, lite=None, near=None):
     """The near, phone and far versions of a fitted model, and with `high_tris` its close-up `-hi`:
-    (key, triangles, roles) each; `lite` makes the phone's version its own way (the trolleybus's livery)."""
-    near = reduce(P, roles, near_tris, wheels)
+    (key, triangles, roles) each; `near` and `lite` make the near and phone's versions their own way (the
+    trolleybus's livery)."""
+    near = near(P, roles, near_tris) if near else reduce(P, roles, near_tris, wheels)
     lite = lite(P, roles, LITE_TRIS, lambda Q, r, t: reduce(Q, r, t, wheels)) if lite else reduce(P, roles, LITE_TRIS, wheels)
     far = far(P, roles)
     hi = [(f'{key}-hi', *reduce(P, roles, high_tris, wheels))] if high_tris else []
@@ -393,8 +394,14 @@ def build_vehicles(folder, out_dir):
             images += list(zip((f'skin:{key}', f'skin-glow:{key}'), skin_images(tex['base'], tex['emissive'], tex['uv'], roles)))
             print(f"{m['key']:24s} verts {len(m['pos']):5d} tris {len(m['ind']) // 3:5d} skin {key}")
             high = None
-        far, lite = (livery_far, livery_lite) if opts.get('livery') else (far_lod, None)
-        for k, Q, r in lods(key, P, roles, high, near, far, opts.get('wheels', WHEELS), lite):
+        far, lite, own = (livery_far, None, livery_near) if opts.get('livery') else (far_lod, None, None)
+        if opts.get('livery'):
+            # The phone's version of the body cut by its bands alone (`city_vehicle_livery.lite`).
+            plain = source(folder, key, src, yaw, body, {**opts, 'livery': 'plain'})
+
+            def lite(_P, _roles, target, _reduce, plain=plain):
+                return livery_lite(*plain, target)
+        for k, Q, r in lods(key, P, roles, high, near, far, opts.get('wheels', WHEELS), lite, own):
             style = f'veh-{body}' if k == key else 'veh-hi' if k.endswith('-hi') else 'veh-lite' if k.endswith('-lite') else 'veh-far'
             emit(k, body, Q, r, [style], credit, int(high * MAX_OVER) if k.endswith('-hi') else max(MAX_TRIS, int(near * MAX_OVER)) if k == key else MAX_TRIS)
     for key, body in KIT_CARS:

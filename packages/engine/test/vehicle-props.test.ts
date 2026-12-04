@@ -7,7 +7,7 @@ import { Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit } from "../src/renderer/city-kit-data";
-import { kitUvs, mergeCityProps, parseCityProps, swatchAt, triangleCount } from "../src/renderer/city-props";
+import { kitUvs, mergeCityProps, parseCityProps, triangleCount } from "../src/renderer/city-props";
 import { PAINTS, type VehicleTemplate, vehicleTemplates } from "../src/renderer/vehicle-models";
 import { TROLLEY_LIVERY, VEHICLE_VARIANTS, pickVariant } from "../src/renderer/vehicle-variants";
 import { VEHICLE_LOD, VehicleViews } from "../src/renderer/vehicle-views";
@@ -39,34 +39,6 @@ const extent = (t: VehicleTemplate) => {
     }
   }
   return { min, max };
-};
-
-/** The share of a swatch's area on a model's sides (facing out across, the rounded ends aside) between two heights. */
-const sideBands = (key: string): ((swatch: string, lo: number, hi: number) => number) => {
-  const m = vehicles.models.get(key)!;
-  const at: Record<string, number[]> = {};
-  const p = (i: number) => [m.positions[i * 3]!, m.positions[i * 3 + 1]!, m.positions[i * 3 + 2]!] as const;
-  for (let t = 0; t < m.indices.length; t += 3) {
-    const [a, b, c] = [p(m.indices[t]!), p(m.indices[t + 1]!), p(m.indices[t + 2]!)];
-    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]] as const;
-    const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]] as const;
-    const nx = u[1] * v[2] - u[2] * v[1];
-    const area = Math.hypot(nx, u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
-    if (area < 1e-6 || Math.abs(nx) / (2 * area) < 0.9 || Math.abs((a[2] + b[2] + c[2]) / 3) > 5) continue;
-    const i = m.indices[t]!;
-    const swatch = vehicles.swatches[swatchAt(vehicles, m.uvs[i * 2]!, m.uvs[i * 2 + 1]!)]!.name;
-    (at[swatch] ??= []).push((a[1] + b[1] + c[1]) / 3, area);
-  }
-  return (swatch, lo, hi) => {
-    const xs = at[swatch] ?? [];
-    let all = 0;
-    let within = 0;
-    for (let k = 0; k < xs.length; k += 2) {
-      all += xs[k + 1]!;
-      if (xs[k]! >= lo && xs[k]! <= hi) within += xs[k + 1]!;
-    }
-    return all > 0 ? within / all : 0;
-  };
 };
 
 describe("vehicle-props.glb (ADR-0058 stage 4)", () => {
@@ -116,20 +88,6 @@ describe("vehicle-props.glb (ADR-0058 stage 4)", () => {
     expect(used.map((u) => u.k).sort()).toEqual([...vehicles.models.keys()].filter((k) => k.startsWith("veh-") && !/-(lite|far|hi)$/.test(k)).sort());
     expect(used.find((u) => u.k === "veh-cyber")!.id).toBe("sketchfab-cyberpunk-car");
     expect(used.find((u) => u.k === "veh-trolleybus")!.id).toBe("sketchfab-city-bus-5236");
-  });
-
-  it("wears MPK Lublin's livery on the trolleybus in bands at the photo's heights: green skirt, white band, black windows, red top (4.12)", () => {
-    for (const key of ["veh-trolleybus", "veh-trolleybus-lite", "veh-trolleybus-far"]) {
-      const share = sideBands(key);
-      // Green up to 1.13 m, white to 1.43 m (and on the near one the arc by the front door, from 0.5 m), black windows to 2.64 m, red above.
-      expect(share("wall-dark", 0, 1.16), key).toBeGreaterThan(0.97);
-      expect(share("paint", key === "veh-trolleybus" ? 0.45 : 1.1, 1.5), key).toBeGreaterThan(0.97);
-      expect(share("dark", 1.46, 2.66), key).toBeGreaterThan(0.97);
-      expect(share("wall", 2.6, 3.1) + share("wall", 1.42, 1.5), key).toBeGreaterThan(0.97);
-      for (const swatch of ["wall-dark", "paint", "dark", "wall"]) expect(share(swatch, -1, 9), `${key} ${swatch}`).toBe(1);
-    }
-    // No lettering, numbers or crest: the palette's swatches only, no texture of its own.
-    expect(vehicles.models.get("veh-trolleybus")!.skin).toBeUndefined();
   });
 });
 

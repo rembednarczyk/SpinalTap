@@ -1,8 +1,11 @@
 """Lublin's trolleybus (`veh-trolleybus` of tools/city_vehicles.py) on Yo.Ri's "City Bus - rigged | РоАЗ-5236"
 (CC-BY 4.0, the user's pack of 4.12) in the livery of MPK Lublin, after the user's photo
 (docs/world/koncepty/pojazdy/mpk-lublin-trolejbus-barwy.jpg): a red roof and a red band over the windows,
-the windows' band black (panes and pillars), a thin red line under it, a white band, a green skirt with a white
-arc on the front door's lower panel. No lettering, numbers or crest (somebody else's branding, ADR-0058).
+dark panes between white pillars (`spans`), the doors' leaves from the floor, the windscreen in a white frame,
+a thin red line under the windows, a white band, a green skirt with a white arc on the front door's lower panel;
+round wheels of a 275/70 R22.5 in the arches (`city_vehicle_wheel`). No lettering, numbers or crest (somebody
+else's branding, ADR-0058). The photo's Solaris has its pillars black under glued glazing; here they are white,
+so the panes read one by one in the comic line (review of 4.12: one black band read as no windows at all).
 
 Pattern: a palette swap by role masks (ADR-0022), not a texture: the livery is roles of the kit's palette the
 engine tints (`TROLLEY_LIVERY`: `wall` red, `paint` white, `wall-dark` green; `dark` and `glass-dark` black).
@@ -26,6 +29,7 @@ from city_qem import qem_simplify
 from city_props import material_image
 from city_street import box_tris
 from city_vehicle_roles import _parts
+from city_vehicle_wheel import LITE, NEAR, RADIUS, SEGMENTS, axles, wheel
 
 # The cabin's interior behind the dark glass, its shadow plane and the mirrors: the mirrors' arms reach
 # 0.28 m out of the 2.54 m body, past the sim's 2.55 m box the renderer fits the model to.
@@ -43,8 +47,59 @@ ARC = {'from': (0.12, 0.5), 'to': (1.55, 1.12), 'half': 0.035}
 FRONT_DOOR = (0.35, 1.2)
 # Cuts across the length along the arc (its curve follows them).
 ARC_STEP = 0.06
-# A texel this dark below the windows is glass (a door) or an arch.
+# A texel this dark below the windows is an arch's inside.
 DARK = 0.22
+
+# The glazing (4.12, after review): panes between pillars, the doors' leaves, the windscreen in a frame, measured
+# off the model's texture (metres along it, the front at +6.12, the door side x < 0). The texture's panes are one
+# black run along each side (its pillars a pixel or two), so the pillars are laid out: the doors' frames, the
+# driver's partition on the other side, and between them panes of at most PANE, as on a 12 m city bus
+# (pillars every 1.2-1.5 m). Pillars and frames wear the body's white (`PILLAR`), the glass is dark.
+DOORS = [(-4.56, -3.75), (-1.70, -0.27), (1.44, 2.91), (4.98, 5.73)]
+DOOR_SIDE = -1
+PARTITION = (3.6, 3.9)
+GLAZING = (-5.85, 5.75)
+PANE = 1.45
+POST = 0.1
+# A double door's leaves split down the middle by their frames (aluminium), a door this wide or wider.
+LEAF = 0.06
+DOUBLE = 1.1
+PILLAR = 'paint'
+LEAF_FRAME = 'trim-light'
+# The windscreen: from 1.55 m (the texture's) to the red band, inside a frame this wide at its sides.
+SCREEN = 1.55
+SCREEN_HALF = 1.17
+# A piece this far out across is on a side (1.25-1.27 m), not an arch's back wall (0.86 m).
+SIDE = 1.0
+# The wheels' arches (the model's, round its axles); the wheels in them at a 275/70 R22.5's size, their outer
+# face this far inside the body's side (1.25 m): in the arch, not out past the side.
+WHEEL_INSET = 0.03
+
+
+def spans(side):
+    """The panes of a side along it, [(z0, z1, role)]: glass, a door's leaf ('door') and its frames."""
+    fixed = [(z0 - POST, z1 + POST) for z0, z1 in DOORS] if side == DOOR_SIDE else [PARTITION]
+    out, at = [], GLAZING[0]
+    for a, b in sorted(fixed) + [(GLAZING[1], GLAZING[1])]:
+        length = a - at
+        if length > 0.25:
+            n = int(np.ceil((length + POST) / (PANE + POST)))
+            w = (length - (n - 1) * POST) / n
+            out += [(at + k * (w + POST), at + k * (w + POST) + w, 'glass') for k in range(n)]
+        at = b
+    if side == DOOR_SIDE:
+        for z0, z1 in DOORS:
+            mid = (z0 + z1) / 2
+            if z1 - z0 >= DOUBLE:
+                out += [(z0, mid - LEAF / 2, 'door'), (mid - LEAF / 2, mid + LEAF / 2, 'leaf'), (mid + LEAF / 2, z1, 'door')]
+            else:
+                out.append((z0, z1, 'door'))
+    return sorted(out)
+
+
+def span_at(side, z):
+    """The pane's role at `z` along a side: 'glass', 'door', 'leaf' or None (a pillar)."""
+    return next((r for z0, z1, r in spans(side) if z0 <= z <= z1), None)
 
 
 def cut(P, UV, f, region=None):
@@ -141,15 +196,21 @@ def body_roles(P, UV, imgs, front):
     for t in range(len(P)):
         y, back = c[t, 1], front - c[t, 2]
         role = band(y)
-        if y < BANDS[3][0]:
-            dark = (texels(imgs[t], UV[t]).max(1) < DARK).mean() > 0.5
-            door = FRONT_DOOR[0] <= back <= FRONT_DOOR[1]
-            if dark and abs(n[t, 0]) > 0.6 and not door:
-                role = 'glass-dark'
-            elif dark and abs(n[t, 0]) <= 0.6 and abs(n[t, 2]) < 0.6:
-                # The arches' insides and the floor's underside.
+        glazed = BANDS[3][0] <= y < BANDS[4][0]
+        side = abs(n[t, 0]) > 0.6 and abs(c[t, 0]) > SIDE
+        pane = span_at(int(np.sign(c[t, 0])), c[t, 2]) if side else None
+        if side and glazed:
+            role = PILLAR if pane is None else LEAF_FRAME if pane == 'leaf' else 'glass-dark'
+        elif side and pane in ('door', 'leaf') and y < BANDS[3][0] and not FRONT_DOOR[0] <= back <= FRONT_DOOR[1]:
+            # A door's leaves down to the floor; the front door's lower panel wears the livery (the photo).
+            role = LEAF_FRAME if pane == 'leaf' else 'glass-dark'
+        elif n[t, 2] > 0.6 and back < 0.6 and glazed:
+            role = 'glass-dark' if y >= SCREEN and abs(c[t, 0]) < SCREEN_HALF else PILLAR
+        elif y < BANDS[3][0]:
+            if not side and (texels(imgs[t], UV[t]).max(1) < DARK).mean() > 0.5 and abs(n[t, 2]) < 0.6:
+                # The arches' insides, their back walls and the floor's underside.
                 role = 'dark'
-            elif ARC['from'][0] <= back <= ARC['to'][0] and abs(c[t, 1] - arc_y(back)) < ARC['half'] and abs(n[t, 0]) > 0.6:
+            elif side and ARC['from'][0] <= back <= ARC['to'][0] and abs(c[t, 1] - arc_y(back)) < ARC['half']:
                 role = 'paint'
         if n[t, 1] < -0.5:
             role = 'dark'
@@ -170,17 +231,37 @@ def plain_roles(P):
     return [band(y) if y >= BANDS[3][0] or y < BANDS[1][0] else 'paint' for y in P.mean(1)[:, 1]]
 
 
-def lite(P, roles, target, reduce):
-    """The phone's version: the wheels and lamps by `reduce` on three quarters of the budget (their own shares
-    of it), the body's bands by height alone (`plain_roles`) simplified with their seams kept into the rest.
-    With the doors, the arc and the thin line the seams would hold the body over the phone's budget (650
-    triangles in all); without, the bands come out straight at some 250. A looser error bound would fit more
-    easily but flattens the roof onto the windows (2.64 m instead of 3.05 m)."""
+def _split(roles):
+    """Masks of the wheels, the lamps and the body."""
     roles = np.array(roles)
-    body = ~np.isin(roles, ['tyre', 'metal', 'headlight', 'taillight'])
-    Q, R = reduce(P[~body], list(roles[~body]), target * 3 // 4)
-    S, SR = qem_simplify(P[body], plain_roles(P[body]), target - len(Q), seams=True)
-    return np.concatenate([S, Q]), list(SR) + [str(r) for r in R]
+    wheels = np.isin(roles, ['tyre', 'metal'])
+    lamp = np.isin(roles, ['headlight', 'taillight'])
+    return roles, wheels, lamp, ~wheels & ~lamp
+
+
+def near(P, roles, target):
+    """The near version: the wheels as built (round, `city_vehicle_wheel`), the lamps on a tenth of the budget,
+    the body simplified with its seams kept (bands, panes, pillars, doors: a blurred colour is worse than a few
+    triangles over) into the rest."""
+    roles, wheels, lamp, body = _split(roles)
+    L, LR = qem_simplify(P[lamp], list(roles[lamp]), target // 10)
+    S, SR = qem_simplify(P[body], list(roles[body]), target - len(L) - int(wheels.sum()), seams=True)
+    return np.concatenate([S, L, P[wheels]]), [*SR, *LR, *map(str, roles[wheels])]
+
+
+def lite(P, roles, target):
+    """The phone's version, of the body cut by its bands alone (`trolleybus(path, panes=False)`): the wheels
+    spun again as discs (`LITE`), the lamps on a tenth of the budget, the body's bands by height alone
+    (`plain_roles`) simplified with their seams kept into the rest. With the doors, panes, the arc and the thin
+    line the seams would hold the body over the phone's budget (650 triangles in all; the panes' cuts alone 460
+    for the body); without, the bands come out straight at some 250. A looser error bound would fit more easily
+    but flattens the roof onto the windows (2.64 m instead of 3.05 m)."""
+    roles, wheels, lamp, body = _split(roles)
+    spun = [wheel(side, centre, outer, LITE, SEGMENTS['lite'], radius) for side, centre, outer, radius in axles(P, roles)]
+    L, LR = qem_simplify(P[lamp], list(roles[lamp]), target // 10)
+    taken = len(L) + sum(len(t) for t, _ in spun)
+    S, SR = qem_simplify(P[body], plain_roles(P[body]), target - taken, seams=True)
+    return np.concatenate([S, L, *[t for t, _ in spun]]), [*SR, *LR, *[r for _, rs in spun for r in rs]]
 
 
 def far(P, roles):
@@ -211,8 +292,9 @@ def far(P, roles):
     return np.concatenate(out).astype(np.float64), out_roles
 
 
-def trolleybus(path):
-    """The trolleybus's triangles (front +z, on the ground, centred) and their roles."""
+def trolleybus(path, panes=True):
+    """The trolleybus's triangles (front +z, on the ground, centred) and their roles; without `panes`, its body
+    cut by the bands alone (the phone's version, `lite`)."""
     P, UV, names, imgs = source(path)
     flat = P.reshape(-1, 3)
     front, back = flat[:, 2].max(), flat[:, 2].min()
@@ -231,12 +313,27 @@ def trolleybus(path):
     levels = [top for top, _ in BANDS[1:]]
     zs = sorted(set(np.round(np.concatenate([front - np.arange(ARC['from'][0], ARC['to'][0] + ARC_STEP, ARC_STEP), front - np.array(FRONT_DOOR)]), 4)))
 
+    def on_side(s):
+        def region(Q):
+            c, n = Q.mean(1), np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0])
+            return (np.abs(n[:, 0]) > 0.6 * np.linalg.norm(n, axis=1)) & (np.sign(c[:, 0]) == s) & (np.abs(c[:, 0]) > SIDE)
+        return region
+
+    def on_front(Q):
+        c, n = Q.mean(1), np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0])
+        return (n[:, 2] > 0.6 * np.linalg.norm(n, axis=1)) & (front - c[:, 2] < 0.6) & (c[:, 1] > BANDS[3][0])
+
     def low_front(Q):
         """Pieces under the windows by the front door and the arc: the only ones cut along the length."""
         return (Q[:, :, 1].min(1) < BANDS[2][0]) & (front - Q[:, :, 2].min(1) > min(ARC['from'][0], FRONT_DOOR[0]) - 0.01) & (front - Q[:, :, 2].max(1) < max(ARC['to'][0], FRONT_DOOR[1]) + 0.01)
     fields = [(lambda p, y=y: p[:, 1] - y, None) for y in levels] + [(lambda p, z=z: p[:, 2] - z, low_front) for z in zs]
     for side in (-1, 1):
         fields.append((lambda p, s=side: np.where((front - p[:, 2] >= ARC['from'][0]) & (front - p[:, 2] <= ARC['to'][0]), p[:, 1] - arc_y(front - p[:, 2]) - s * ARC['half'], 1.0), low_front))
+        # The panes' and doors' edges along the side, the whole height (a door's down to the floor).
+        edges = sorted({round(z, 4) for z0, z1, _ in spans(side) for z in (z0, z1)})
+        fields += [(lambda p, z=z: p[:, 2] - z, on_side(side)) for z in edges] if panes else []
+    # The windscreen's frame: its bottom and its sides.
+    fields += [(lambda p: p[:, 1] - SCREEN, on_front)] + [(lambda p, x=x: p[:, 0] - x, on_front) for x in (-SCREEN_HALF, SCREEN_HALF)] if panes else []
     B_P, B_U = B, BU
     tri_img = np.arange(len(B))
     for f, region in fields:
@@ -245,12 +342,15 @@ def trolleybus(path):
         B_P, X = cut(B_P, X, f, region)
         B_U, tri_img = X[:, :, :2], np.rint(X[:, 0, 2]).astype(int)
     roles = body_roles(B_P, B_U, [B_img[i] for i in tri_img], front)
-    # The wheels: dark tyres, metal rims, by the value of their texels; the rear's inner twins left out (behind
-    # the outer ones and the skirt, they would take a third of the wheels' budget unseen).
-    W = np.array([n == WHEEL for n in names])
-    _, wpart = _parts(P[W])
-    inner = [p for p in set(wpart) if np.abs(P[W][wpart == p][:, :, 0]).max() < 1.0]
-    W[np.flatnonzero(W)[np.isin(wpart, inner)]] = False
-    W_roles = ['tyre' if texels(i, u).mean(0).max() < 0.3 else 'metal' for i, u, k in zip(imgs, UV, W) if k]
+    # The wheels: the model's outer four at their axles (the rear's inner twins hidden behind them), spun round
+    # at a 275/70 R22.5's size (the model's are 1.15 m across) on the ground, their outer face inside the side.
+    W = P[np.array([n == WHEEL for n in names])]
+    _, wpart = _parts(W)
+    side_x = float(np.abs(B[(B[:, :, 1].max(1) < 1.2) & (B[:, :, 1].min(1) > 0.3)][:, :, 0]).max())
+    spun = []
+    for p in sorted(set(wpart)):
+        Q = W[wpart == p].reshape(-1, 3)
+        if np.abs(Q[:, 0]).max() >= 1.0:
+            spun.append(wheel(np.sign(Q[:, 0].mean()), (RADIUS, (Q[:, 2].min() + Q[:, 2].max()) / 2), side_x - WHEEL_INSET, NEAR, SEGMENTS['near']))
     L, L_roles = lamps(back)
-    return np.concatenate([B_P, H, P[W], L]), roles + roles_head + W_roles + L_roles
+    return np.concatenate([B_P, H, *[t for t, _ in spun], L]), roles + roles_head + [r for _, rs in spun for r in rs] + L_roles

@@ -1,1 +1,1 @@
-Trolejbusy Lublina mają model РоАЗ-5236 w barwach MPK Lublin: zielony dół, biały pas, czarne okna i czerwony dach (ADR-0058, ADR-0063).
+Trolejbusy Lublina mają model РоАЗ-5236 w barwach MPK Lublin: zielony dół, biały pas, szyby między białymi słupkami, szklane drzwi, szyba czołowa w ramie, czerwony dach i okrągłe koła w nadkolach (ADR-0058, ADR-0063).
