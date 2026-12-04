@@ -25,12 +25,12 @@ import {
   frontPieces,
   FOUNTAIN,
   FRONT_KIOSKS,
-  ROOM_ID_BASE,
   Simulation,
   groundY,
   DEPTAK_NIGHT_SOLID_PROPS,
   PAVILION_ROOF_PROPS,
 } from "../src";
+import { idParts } from "./fixtures/id-parts";
 import { teleportPlayer } from "./helpers";
 
 /**
@@ -124,7 +124,7 @@ describe("Alchemia's front over P-1 (B1)", () => {
     teleportPlayer(sim, { x: 400, y: groundY(400, -9.5), z: -9.5 });
     sim.step();
     for (const k of FRONT_KIOSKS) {
-      const hits = [...sim.world.with("solid")].filter((e) => e.id < ROOM_ID_BASE && e.solid.min.x < k.maxX + 0.3 && e.solid.max.x > k.minX - 0.3 && e.solid.min.z < k.maxZ + 0.3 && e.solid.max.z > k.minZ - 0.3 && e.solid.max.y > groundY(k.minX, k.minZ) - 0.5);
+      const hits = [...sim.world.with("solid")].filter((e) => !idParts().rooms.has(e.id) && e.solid.min.x < k.maxX + 0.3 && e.solid.max.x > k.minX - 0.3 && e.solid.min.z < k.maxZ + 0.3 && e.solid.max.z > k.minZ - 0.3 && e.solid.max.y > groundY(k.minX, k.minZ) - 0.5);
       expect(hits.map((e) => `${e.key ?? e.id} ${e.view?.kind}`), JSON.stringify(k)).toEqual([]);
     }
   });

@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_INPUT, type EntityId, type InputFrame, type Vec3, type ViewDescriptor } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
-import { ALCHEMIA_LIFT, ALCHEMIA_LIFT_MECHANISM, ROOM_ID_BASE, ground } from "@seki/sim";
+import { ALCHEMIA_LIFT, ALCHEMIA_LIFT_MECHANISM, ground } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { GameSession } from "../src/game-session";
+import { idParts } from "../../sim/test/fixtures/id-parts";
 import { FakeRender, frame, steps, teleport } from "./story-helpers";
 
 /**
@@ -110,7 +111,7 @@ describe("the lift of Alchemia, T0 to the food hall and P-2 (ADR-0074 stages 1, 
     const { session, views } = start();
     teleport(session, ON_T0.x, ON_T0.z - 2, 0);
     steps(session, 3);
-    const moving = session.sim.world.entities.filter((e) => e.id >= ROOM_ID_BASE && views.get(e.id)?.kind === "block" && Math.hypot(e.position.x - C.x, e.position.z - C.z) < 2.5);
+    const moving = session.sim.world.entities.filter((e) => idParts().rooms.has(e.id) && views.get(e.id)?.kind === "block" && Math.hypot(e.position.x - C.x, e.position.z - C.z) < 2.5);
     expect(moving).toHaveLength(ALCHEMIA_LIFT_MECHANISM.length);
   });
 });

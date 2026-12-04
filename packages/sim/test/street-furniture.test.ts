@@ -3,7 +3,7 @@ import { SITE_CABIN, type StreetPropItem, figureLayout, isSitting, seatAt, siteC
 import { CROWD_SPOTS, ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, FRONT_GREEN_PROPS, FRONT_PLAZA_PROPS, C7_PROPS, FRONT_ROOM_MODELS, Simulation, WORLD_CHUNKS, WORLD_SCENERY, WORLD_STREET_PROPS, ground, groundY, rayGeometry, residentOf, surfaceY, ROOM_DETAIL_SCENERY } from "../src";
 import { SOLID_FURNITURE, distanceToPiece, furniturePrisms, turnLocal } from "../src/content/lublin/furniture";
 import { seatGroups } from "../src/content/lublin/seats";
-import { STREET_ID_BASE } from "../src/world/streaming";
+import { idParts } from "./fixtures/id-parts";
 import { steerPoint } from "../src/systems/ai/steering";
 import { input, run, teleportPlayer } from "./helpers";
 
@@ -79,14 +79,15 @@ describe("street furniture in the game (ADR-0050)", () => {
   it("stream in with their chunk as solids with ids of their own, out with it", () => {
     const sim = Simulation.create({ seed: 1 });
     // The furniture: the parked cars share its ids (`stream-catalog.ts`) but are vehicles with views of their own.
-    const pieces = [...sim.world].filter((e) => e.id >= STREET_ID_BASE && e.id < STREET_ID_BASE + 1_000_000 && !e.parkedCar);
+    const { street } = idParts();
+    const pieces = [...sim.world].filter((e) => street.has(e.id) && !e.parkedCar);
     expect(pieces.length).toBeGreaterThan(100);
     expect(pieces.every((e) => e.solid && e.prisms && !e.view && e.seeThrough)).toBe(true);
     const chunks = new Set(pieces.map((e) => e.chunk));
     for (const c of chunks) expect(sim.streamer.isLoaded(c!)).toBe(true);
     teleportPlayer(sim, ground(2580, 400));
     run(sim, 2);
-    expect([...sim.world].some((e) => e.id >= STREET_ID_BASE && e.chunk === "krakowskie-2-0")).toBe(false);
+    expect([...sim.world].some((e) => street.has(e.id) && e.chunk === "krakowskie-2-0")).toBe(false);
   });
 
   it("a bench stops the player walking into it; the TPP camera looks past it, bullets do not", () => {

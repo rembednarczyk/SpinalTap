@@ -5,6 +5,18 @@ import { PARKED_CARS } from "../src/content/parked-cars";
 
 export const input = (partial: Partial<InputFrame> = {}): InputFrame => ({ ...EMPTY_INPUT, ...partial });
 
+/**
+ * The id the crowd gives a resident (ADR-0041) the tests name by its number from before the map tiles'
+ * ids, `1 000 000 + order × 1 000 + index` (walker 1002004: resident 4 of the table's third chunk,
+ * `krakowskie-2-0`). Since ADR-0115 commit 7 a tile's chunk takes its residents' ids from its tile.
+ */
+export const residentNamed = (sim: Simulation, name: number): number => {
+  const n = name - 1_000_000;
+  const id = sim.streamer.entityIds.residentId(Math.floor(n / 1_000), n % 1_000);
+  if (id === null) throw new Error(`no resident ${name}`);
+  return id;
+};
+
 export const run = (sim: Simulation, steps: number, frame: InputFrame = EMPTY_INPUT): void => {
   for (let i = 0; i < steps; i++) sim.step(frame);
 };

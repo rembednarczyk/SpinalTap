@@ -9,7 +9,7 @@ import { furniturePrisms, furnitureRadius } from "../src/content/lublin/furnitur
 import { inBuilding } from "../src/content/lublin/places";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { lanePose, timetable, vehicleCount, vehiclePlan } from "../src/world/traffic";
-import { STREET_ID_BASE } from "../src/world/streaming";
+import { idParts } from "./fixtures/id-parts";
 import { input, run, teleportPlayer } from "./helpers";
 
 /** Aleja Tysiąclecia by the market, where both carriageways and the trolleybus line run. */
@@ -493,7 +493,8 @@ describe("the traffic in the simulation (ADR-0050)", () => {
     const sim = Simulation.create({ seed: 1 });
     teleportPlayer(sim, ground(740, 240));
     run(sim, 2);
-    const solids = [...sim.world].filter((e) => e.id >= STREET_ID_BASE && e.id < STREET_ID_BASE + 1_000_000 && e.solid && e.chunk === "podzamcze-1-0");
+    const { street } = idParts();
+    const solids = [...sim.world].filter((e) => street.has(e.id) && e.solid && e.chunk === "podzamcze-1-0");
     const square = PARKED_CARS.filter((c) => c.chunk === "podzamcze-1-0");
     expect(square.length).toBeGreaterThan(10);
     for (const c of square) expect(solids.some((e) => Math.hypot(e.position.x - c.x, e.position.z - c.z) < 0.01)).toBe(true);

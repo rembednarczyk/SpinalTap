@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_INPUT, type EntityId, type InputFrame, type Vec3, type ViewDescriptor } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
-import { ALCHEMIA_CHUNK, ALCHEMIA_PROPS, FOODHALL, MALL_LEVELS, ROOM_ID_BASE, STAIR, STAIR_HEAD_X, beforeKeeper, ground, opening } from "@seki/sim";
+import { ALCHEMIA_CHUNK, ALCHEMIA_PROPS, FOODHALL, MALL_LEVELS, STAIR, STAIR_HEAD_X, beforeKeeper, ground, opening } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { GameSession } from "../src/game-session";
+import { idParts } from "../../sim/test/fixtures/id-parts";
 import { FakeRender, steps, teleport } from "./story-helpers";
 
 /**
@@ -123,7 +124,7 @@ describe("Alchemia's food hall under its terrace (ADR-0074 stage 1)", () => {
     teleport(session, 420, 28, 0);
     steps(session, 3);
     expect(session.sim.streamer.isLoaded(ALCHEMIA_CHUNK)).toBe(true);
-    const ids = [...session.sim.world.with("solid")].filter((e) => e.id >= ROOM_ID_BASE && Math.abs(e.position.x - 418) < 30 && e.position.z > -12 && e.position.z < 75).map((e) => e.id);
+    const ids = [...session.sim.world.with("solid")].filter((e) => idParts().rooms.has(e.id) && Math.abs(e.position.x - 418) < 30 && e.position.z > -12 && e.position.z < 75).map((e) => e.id);
     expect(ids.length).toBeGreaterThanOrEqual(ALCHEMIA_PROPS.filter((p) => !p.mechanism).length);
     for (const id of ids) {
       const v = views.get(id);

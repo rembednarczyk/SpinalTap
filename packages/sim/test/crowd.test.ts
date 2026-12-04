@@ -6,7 +6,6 @@ import {
   CROWD_BY_HOUR,
   CROWD_CAP,
   CROWD_CHUNKS,
-  CROWD_ID_BASE,
   CROWD_LANES,
   CROWD_SPOTS,
   LANE_HALF_GAP,
@@ -57,6 +56,10 @@ const clockAt = (hour: number) => ({ seconds: hour * 3600 });
 
 const residents = (sim: Simulation, chunk?: string): Entity[] =>
   [...sim.world].filter((e) => e.view?.kind === "crowd" && (chunk === undefined || e.chunk === chunk)).sort((a, b) => a.id - b.id);
+
+/** The ids the crowd gives the residents of every chunk (ADR-0041): its map tile's (ADR-0115 commit 7). */
+const residentIds = (sim: Simulation): Set<number> =>
+  new Set(sim.streamer.chunks.flatMap((_, order) => Array.from({ length: CROWD_CAP.high }, (_, i) => sim.streamer.entityIds.residentId(order, i) ?? -1)));
 
 const skipTo = (sim: Simulation, minute: number) => {
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
@@ -269,8 +272,9 @@ describe("the crowd in the simulation", () => {
     run(sim, 2);
     const here = residents(sim, S7);
     expect(here).toHaveLength(crowdCount(S7, CROWD_CAP.high, sim.clock));
+    const ids = residentIds(sim);
     for (const r of here) {
-      expect(r.id).toBeGreaterThanOrEqual(CROWD_ID_BASE);
+      expect(ids.has(r.id)).toBe(true);
       expect(r.key).toBeUndefined();
       expect(r.health).toBeUndefined();
     }
@@ -323,7 +327,8 @@ describe("the crowd in the simulation", () => {
     teleportPlayer(sim, ground(266, -73), -Math.PI / 2);
     const near = residents(sim, S7).filter((r) => flat(r.position, DEPTAK) < 15);
     expect(near.length).toBeGreaterThan(0);
-    expect(reacted.some((e) => e.entityId >= CROWD_ID_BASE)).toBe(true);
+    const ids = residentIds(sim);
+    expect(reacted.some((e) => ids.has(e.entityId))).toBe(true);
     expect(near.some((r) => r.civilian?.crowd?.state !== "calm")).toBe(true);
     run(sim, 40 * SIM_HZ);
     for (const r of residents(sim, S7)) {
@@ -364,7 +369,8 @@ describe("the crowd in the simulation", () => {
     expect(residents(busy).length).toBeGreaterThan(5);
     expect(hash(busy)).toBe(hash(plain));
     const snap = roundTrip(busy.snapshot(null, "t", ""));
-    expect(JSON.stringify(snap)).not.toContain(`${CROWD_ID_BASE}`);
+    const saved = JSON.stringify(snap);
+    for (const r of residents(busy)) expect(saved).not.toContain(`${r.id}`);
     const loaded = Simulation.fromSnapshot(snap, undefined, "high");
     loaded.step();
     busy.step();

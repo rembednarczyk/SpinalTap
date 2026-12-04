@@ -3,7 +3,7 @@ import { CIVILIAN_FLEE_SPEED, type Entity, FLEE_DEAD_ZONE, FLEE_DESCENT, FLEE_RA
 import { safetyWork } from "../src/systems/ai/flee-map";
 import { steeringWork } from "../src/systems/ai/steering";
 import { bareChunk } from "./fixtures/bare-chunk";
-import { passerbyOnDeptak, setWalkerDown, teleportPlayer, watchStandOff } from "./helpers";
+import { passerbyOnDeptak, residentNamed, setWalkerDown, teleportPlayer, watchStandOff } from "./helpers";
 
 /**
  * The escape down the safety map (ADR-0113): the game's since the switch of 2.12, off only as an
@@ -134,7 +134,7 @@ describe("the escape down the safety map (ADR-0113)", () => {
   // units a step; the probes 658.
   it("chased by the player, costs less a step than W-3 corridor's budget", () => {
     const sim = hostile(true, 11, null);
-    const walker = passerbyOnDeptak(sim, 2, (e) => e.id === 1002001);
+    const walker = passerbyOnDeptak(sim, 2, (e) => e.id === residentNamed(sim, 1002001));
     if (Math.hypot(walker.position.x - 312.8, walker.position.z + 99.89) > 1e-6) setWalkerDown(sim, walker, 312.8, -99.89);
     const at = byId(sim, walker.id).position;
     teleportPlayer(sim, { x: at.x, y: at.y, z: at.z - 2 });

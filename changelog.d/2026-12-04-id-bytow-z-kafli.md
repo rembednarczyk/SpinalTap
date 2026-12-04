@@ -1,0 +1,1 @@
+Mieszkańcy, przechodnie i rzeczy w kaflach mapy Lublina dostają stałe numery wyliczane z kafla, więc dodanie nowej części miasta nie zmienia ich w już istniejących dzielnicach. Jednorazowo zmieniają się imiona mieszkańców widoczne w skanerze, bo skaner wylicza je z tego numeru; stare zapisy wczytują się bez zmian (ADR-0115, #1345).

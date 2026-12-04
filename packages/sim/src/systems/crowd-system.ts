@@ -2,7 +2,7 @@ import type { EntityId, Vec3 } from "@seki/core";
 import { CROWD_CHUNKS } from "../content/crowd";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
-import { type ResidentPlan, crowdCount, residentEntity, residentId, residentOf, standerActivity } from "../world/crowd";
+import { type ResidentPlan, crowdCount, residentEntity, residentOf, standerActivity } from "../world/crowd";
 import { slotOf } from "../world/passersby";
 import { inPlayerView } from "./crime-system";
 
@@ -51,7 +51,8 @@ export const createCrowdSystem = (): System => {
         else resident.delete(chunk.id);
         const count = loaded ? crowdCount(chunk.id, cap, clock) : 0;
         for (let i = 0; i < cap; i++) {
-          const id = residentId(order, i);
+          const id = ctx.streamer.entityIds.residentId(order, i);
+          if (id === null) continue;
           let r = live.get(id);
           if (r && !ctx.world.has(r.entity)) {
             live.delete(id);

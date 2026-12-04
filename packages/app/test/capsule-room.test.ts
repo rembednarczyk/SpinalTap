@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_INPUT, type EntityId, type InputFrame, type ViewDescriptor } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
-import { CAPSULE_CHUNK, CAPSULE_DOOR, CAPSULE_FURNITURE, CAPSULE_INTERIOR_ROOM, ROOM_ID_BASE, Simulation, capsulePoint, interiorAt, stateHash } from "@seki/sim";
+import { CAPSULE_CHUNK, CAPSULE_DOOR, CAPSULE_FURNITURE, CAPSULE_INTERIOR_ROOM, Simulation, capsulePoint, interiorAt, stateHash } from "@seki/sim";
 import { createUiStore, translate } from "@seki/ui";
 import { AUTOSAVE_SLOT } from "../src/controllers/autosave-controller";
 import { GameSession } from "../src/game-session";
+import { idParts } from "../../sim/test/fixtures/id-parts";
 import { FakeRender, steps, teleport } from "./story-helpers";
 
 /**
@@ -120,7 +121,8 @@ describe("the capsule room on Jezuicka (ADR-0063 stage 3)", () => {
   it("streams its solids in with the Old Town's chunk, without views and with ids outside the allocator", () => {
     const { session, views } = start();
     walkIn(session);
-    const solids = session.sim.world.entities.filter((e) => e.id >= ROOM_ID_BASE && e.id < ROOM_ID_BASE + 1_000_000);
+    const { rooms } = idParts();
+    const solids = session.sim.world.entities.filter((e) => rooms.has(e.id));
     expect(solids.length).toBeGreaterThan(8);
     expect(solids.every((e) => e.chunk === CAPSULE_CHUNK && e.solid && !e.view)).toBe(true);
     expect(solids.some((e) => views.has(e.id))).toBe(false);

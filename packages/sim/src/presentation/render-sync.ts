@@ -7,7 +7,7 @@ import { StandIns } from "./stand-in";
 import { type SceneryCatalog, sceneryCatalog } from "./scenery-catalog";
 import { ScenerySync } from "./scenery-sync";
 
-export { SCENERY_ID_BASE } from "./scenery-catalog";
+export { SCENERY_ID_BASE, isSceneryViewId } from "./scenery-catalog";
 
 type AimFields = Pick<Transform, "aim" | "aimZoom" | "guard">;
 

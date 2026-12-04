@@ -65,7 +65,7 @@ describe("lazy content (ADR-0114 E1b)", () => {
     const chunk = WORLD_CHUNKS.find((c) => c.id === MAP_CHUNKS[0]!.id)!;
     // The solids read through the ghost are a plain field of a copy too.
     expect({ ...chunk }.street).toBe(chunk.street);
-    expect(Object.keys(chunk).slice(0, 5)).toEqual(["id", "district", "bounds", "props", "actors"]);
+    expect(Object.keys(chunk).slice(0, 6)).toEqual(["id", "district", "bounds", "tile", "props", "actors"]);
     expect(chunk.props.length).toBeGreaterThan(0);
   });
 
