@@ -19,3 +19,4 @@ packages:
   - "tools/city-cache"
   - "tools/animations"
   - "tools/mesh-tools"
+  - "tools/bundle-size"
