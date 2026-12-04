@@ -33,6 +33,18 @@ const props = mergeCityProps(mergeCityProps(parseCityProps(fileOf("city-props.gl
 const has = (k: string) => kit.models.has(k) || props.models.has(k);
 type VehicleView = Extract<ViewDescriptor, { kind: "vehicle" }>;
 const lookOf = (v: VehicleView) => pickVehicleVariant(v.model, v.tint, has)?.key ?? null;
+/**
+ * The close-up the renderer gives a view (`vehiclePair`: its look's `closeUp` file), with what it poses:
+ * the wheels it turns and the door it opens. The renderer's own choice, past the look, not just the seed.
+ */
+const closeUps = new Map<string, ReturnType<typeof parseCityProps>>();
+const closeUpOf = (v: VehicleView) => {
+  const name = props.models.get(lookOf(v) ?? "")?.closeUp;
+  if (name === undefined) return { name, wheels: 0, door: false };
+  if (!closeUps.has(name)) closeUps.set(name, parseCityProps(fileOf(`vehicles/${name}.glb`)));
+  const hi = closeUps.get(name)!.models.get(name);
+  return { name, wheels: hi?.wheels?.length ?? 0, door: hi?.door !== undefined };
+};
 
 /** The views each id was spawned with, in turn. */
 class LookRender extends FakeRender {
@@ -100,7 +112,10 @@ describe("a car's look through her taking it (4.12)", () => {
     // Hers at the wheel and left standing: the same body and seed, so the same look, close-up and skin.
     const views = render.views.get(mine)!;
     expect(views.length).toBeGreaterThan(0);
-    for (const v of views) expect(lookOf(v)).toBe("veh-porsche");
+    for (const v of views) {
+      expect(lookOf(v)).toBe("veh-porsche");
+      expect(closeUpOf(v)).toEqual({ name: "veh-porsche-hi", wheels: 4, door: true });
+    }
     expect(views.every((v) => v.model === car!.model && v.tint === car!.tint)).toBe(true);
     expect([...session.sim.world].some((e: Entity) => e.id === mine && e.car !== undefined)).toBe(true);
   });
@@ -140,6 +155,7 @@ describe("a car's look through her taking it (4.12)", () => {
     for (const v of views) {
       expect(v).toMatchObject(street);
       expect(lookOf(v)).toBe("veh-porsche");
+      expect(closeUpOf(v)).toEqual({ name: "veh-porsche-hi", wheels: 4, door: true });
     }
   });
 });
