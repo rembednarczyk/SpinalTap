@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PLAC_ZAMKOWY_LAMPS, RUSKA_LAMPS, SCENE_LAMP_GROUPS } from "@seki/sim";
 import type { PointLightDef } from "../src/npr/lighting";
+import { LIGHT_LOOK_AHEAD, lightFocus } from "../src/npr/light-focus";
 import { LIGHT_FAR, ToonPointLights } from "../src/npr/toon-point-lights";
 import { MAX_POINT_LIGHTS } from "../src/npr/toon-shader";
 import { SCENE_LAMP_REACH, SCENE_LAMP_SLOTS, SceneLamps } from "../src/renderer/mapcity/scene-lamps";
@@ -35,7 +36,7 @@ describe("the scenes' lamps", () => {
       .map((e) => e.l.key);
 
   it("registers a light only from past the shader's fade, so it comes in dark", () => {
-    expect(SCENE_LAMP_REACH).toBeGreaterThanOrEqual(LIGHT_FAR);
+    expect(SCENE_LAMP_REACH).toBeGreaterThanOrEqual(LIGHT_FAR + LIGHT_LOOK_AHEAD);
     expect(SCENE_LAMP_SLOTS).toBeGreaterThan(MAX_POINT_LIGHTS);
   });
 
@@ -82,8 +83,11 @@ describe("the scenes' lamps", () => {
       let lit = 0;
       for (let k = 0; k <= steps; k++) {
         const eye = { x: from.x + ((to.x - from.x) * k) / steps, y: 0, z: from.z + ((to.z - from.z) * k) / steps };
-        lamps.update(eye, true);
-        slots.setFocus(eye.x, eye.z);
+        // The slots centred ahead of the view, as the renderer does (`lightFocusOf`), looking the way of the walk.
+        const len = flat(from, to);
+        const focus = lightFocus(eye, { x: (to.x - from.x) / len, z: (to.z - from.z) / len });
+        lamps.update(eye, true, focus);
+        slots.setFocus(...focus);
         const now = new Map(slots.slots.map((s) => [s.key, s.light.intensity * s.weight]));
         if (k > 0) for (const key of new Set([...before.keys(), ...now.keys()])) jump = Math.max(jump, Math.abs((now.get(key) ?? 0) - (before.get(key) ?? 0)));
         lit = Math.max(lit, [...now.values()].reduce((a, b) => a + b, 0));

@@ -1,7 +1,8 @@
 import type { Vec3 } from "@seki/core";
 import { ALCHEMIA_PAVILION, PAVILION_CAMP_LAMP, PAVILION_CENTRE, PAVILION_NAV_LAMP } from "@seki/sim";
 import type { PointLightDef } from "../../npr/lighting";
-import { LIGHT_FAR, type ToonMaterials } from "../../npr/toon-material";
+import { LIGHT_REGISTER_REACH } from "../../npr/light-focus";
+import type { ToonMaterials } from "../../npr/toon-material";
 
 /**
  * The two lamps of the pavilion's roof scene (`docs/lokacje/alchemia-pawilon-dach.md`, §13 of `docs/zasady-lokacji.md`),
@@ -25,8 +26,8 @@ export const PAVILION_LAMPS: readonly { readonly key: string; readonly light: Po
   },
 ];
 
-/** On within this of the pavilion's middle, off past it and the margin: past the toon shader's fade (`LIGHT_FAR`), so they come in dark. */
-export const PAVILION_LAMPS_NEAR = LIGHT_FAR + 5;
+/** On within this of the pavilion's middle, off past it and the margin: past the toon shader's fade (`LIGHT_REGISTER_REACH`), so they come in dark. */
+export const PAVILION_LAMPS_NEAR = LIGHT_REGISTER_REACH;
 const HOLD = 5;
 
 export class PavilionLamps {

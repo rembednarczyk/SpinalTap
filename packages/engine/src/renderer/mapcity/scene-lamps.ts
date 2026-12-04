@@ -1,6 +1,7 @@
 import type { Vec3 } from "@seki/core";
 import { SCENE_LAMP_GROUPS, type SceneLamp, type SceneLampGroup } from "@seki/sim";
-import { LIGHT_FAR, type ToonMaterials } from "../../npr/toon-material";
+import { LIGHT_REGISTER_REACH } from "../../npr/light-focus";
+import type { ToonMaterials } from "../../npr/toon-material";
 
 /**
  * How many of the scenes' lights are registered at once, the nearest to the eye: more than the toon shader's eight
@@ -9,10 +10,10 @@ import { LIGHT_FAR, type ToonMaterials } from "../../npr/toon-material";
  */
 export const SCENE_LAMP_SLOTS = 12;
 /**
- * A scene's light is registered only nearer than this to the eye (m): past LIGHT_FAR the shader gives it nothing, so it
+ * A scene's light is registered only nearer than this to the eye (m): past the slots' fade the shader gives it nothing, so it
  * comes in dark and brightens as the eye nears, instead of switching on when a group's place comes near.
  */
-export const SCENE_LAMP_REACH = LIGHT_FAR + 5;
+export const SCENE_LAMP_REACH = LIGHT_REGISTER_REACH;
 /** The eye moves this far before the nearest lights are picked again (m): small, so the slots' edge stays among them. */
 const REPICK = 0.1;
 
@@ -32,7 +33,8 @@ interface Spread {
 export class SceneLamps {
   private readonly lit = new Map<string, SceneLamp>();
   private readonly spreads: readonly Spread[];
-  private picked: Vec3 | null = null;
+  /** The eye (x, z) and the focus (y, w) the lights were last picked for. */
+  private picked: { x: number; z: number; y: number; w: number } | null = null;
 
   constructor(
     private readonly materials: Pick<ToonMaterials, "addLight" | "removeLight">,
@@ -41,21 +43,25 @@ export class SceneLamps {
     this.spreads = groups.map((group) => ({ group, radius: Math.max(0, ...group.lamps.map((l) => Math.hypot(l.at.x - group.centre.x, l.at.z - group.centre.z))) }));
   }
 
-  /** Each frame: the lights nearest the eye registered (`allowed` false: none). */
-  update(eye: Vec3, allowed: boolean): void {
+  /**
+   * Each frame: of the lights within reach of the eye, those nearest `focus` registered, the point the toon shader
+   * centres its slots on (`lightFocusOf`; the eye without one), so the first light it leaves without a slot is among
+   * them (`allowed` false: none).
+   */
+  update(eye: Vec3, allowed: boolean, focus: readonly [number, number] | null = null): void {
     if (!allowed) {
       this.picked = null;
       this.register([]);
       return;
     }
-    if (this.picked && Math.hypot(eye.x - this.picked.x, eye.z - this.picked.z) < REPICK) return;
-    this.picked = { ...eye };
+    const [fx, fz] = focus ?? [eye.x, eye.z];
+    if (this.picked && Math.hypot(eye.x - this.picked.x, eye.z - this.picked.z) < REPICK && Math.hypot(fx - this.picked.y, fz - this.picked.w) < REPICK) return;
+    this.picked = { x: eye.x, z: eye.z, y: fx, w: fz };
     const near: { l: SceneLamp; d: number }[] = [];
     for (const { group, radius } of this.spreads) {
       if (Math.hypot(eye.x - group.centre.x, eye.z - group.centre.z) - radius >= SCENE_LAMP_REACH) continue;
       for (const l of group.lamps) {
-        const d = Math.hypot(eye.x - l.at.x, eye.z - l.at.z);
-        if (d < SCENE_LAMP_REACH) near.push({ l, d });
+        if (Math.hypot(eye.x - l.at.x, eye.z - l.at.z) < SCENE_LAMP_REACH) near.push({ l, d: Math.hypot(fx - l.at.x, fz - l.at.z) });
       }
     }
     near.sort((a, b) => a.d - b.d || (a.l.key < b.l.key ? -1 : 1));

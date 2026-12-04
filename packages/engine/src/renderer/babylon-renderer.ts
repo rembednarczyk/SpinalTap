@@ -11,6 +11,7 @@ import { CONTACT_SHADE } from "../npr/contact-shade";
 import type { GraphicsEffects } from "../npr/graphics-effects";
 import { LineArt } from "../npr/line-art";
 import { SpeedLines } from "../npr/speed-lines";
+import { lightFocusOf } from "../npr/light-focus";
 import { NIGHT_RIG } from "../npr/lighting";
 import { MoonShadow } from "../npr/moon-shadow";
 import { WET_PRESETS, qualityTier } from "../npr/quality";
@@ -458,7 +459,7 @@ export class BabylonRenderer implements RenderPort {
     // view) and shrinks to what it shows.
     const focus = target && !this.metro.active ? target.position : this.rig.camera.position;
     const moved = this.shadow.update(focus, this.rig.camera);
-    this.materials.setLightFocus(this.rig.camera.position.x, this.rig.camera.position.z, this.w3.lightScope ?? this.alchemia.rooms.lightScope ?? this.smallRooms.lightScope);
+    this.materials.setLightFocus(...lightFocusOf(this.rig.camera), this.w3.lightScope ?? this.alchemia.rooms.lightScope ?? this.smallRooms.lightScope);
     if (moved) this.materials.setShadowMatrix(moved);
     this.fx.update(dt);
     // The probe never re-renders in the metro.

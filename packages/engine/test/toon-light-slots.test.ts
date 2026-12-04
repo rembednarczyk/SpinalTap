@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { lightFocus } from "../src/npr/light-focus";
 import type { PointLightDef } from "../src/npr/lighting";
 import { ToonPointLights, pointLightAt } from "../src/npr/toon-point-lights";
 import { MAX_POINT_LIGHTS } from "../src/npr/toon-shader";
@@ -97,5 +98,37 @@ describe("the toon shader's light slots along a walk", () => {
     lights.setScope("hall-");
     lights.setFocus(104, 0);
     expect(lights.slots.map((s) => s.weight)).toEqual([1, 1, 1]);
+  });
+
+  /**
+   * The NPR reference frame (`?reference`, M0 by Neon Koi): the lights there as the shader got them (probed 4.12). Slots
+   * centred on the camera went to the signs round and behind it, and the lantern lighting the bar's wall 22 m ahead,
+   * the frame's motivated light, had none; centred ahead of the view it keeps one.
+   */
+  it("gives the reference frame's lantern ahead of the view a slot, before the signs behind the camera", () => {
+    const at = (x: number, z: number, range: number): PointLightDef => ({ position: { x, y: 4, z }, color: "#ffffff", range, intensity: 1 });
+    const reference: [string, PointLightDef][] = [
+      ["sign-koi", at(315, -92.7, 11)],
+      ["lamp-behind", at(326, -91.5, 14)],
+      ["sign-koi-2", at(322.9, -98.8, 11)],
+      ["sign-green", at(319.4, -73.8, 11)],
+      ["sign-orange", at(314, -74, 11)],
+      ["lamp-pink", at(334, -81.2, 14)],
+      ["lamp-blue", at(304, -77.5, 14)],
+      ["sign-kusuri", at(298.4, -92.2, 11)],
+      ["sign-lime", at(306.5, -73.2, 11)],
+      ["sign-cyan", at(320, -68.8, 11)],
+      ["lantern", at(297, -89.4, 14)],
+    ];
+    const camera = { x: 319.09, z: -89.87 };
+    const yaw = -2.0883;
+    const weightOf = (focus: [number, number]) => {
+      const lights = new ToonPointLights();
+      for (const [k, l] of reference) lights.add(k, l);
+      lights.setFocus(...focus);
+      return lights.slots.find((s) => s.key === "lantern")?.weight ?? 0;
+    };
+    expect(weightOf([camera.x, camera.z])).toBe(0);
+    expect(weightOf(lightFocus(camera, { x: Math.sin(yaw), z: Math.cos(yaw) }))).toBeGreaterThan(0.5);
   });
 });

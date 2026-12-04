@@ -1,5 +1,6 @@
 import type { EntityId, Vec3, ViewDescriptor } from "@seki/core";
 import type { BaseTexture, Mesh, Scene, ShaderMaterial } from "../../babylon";
+import { lightFocusOf } from "../../npr/light-focus";
 import type { MoonShadow } from "../../npr/moon-shadow";
 import type { RenderQuality } from "../../npr/quality";
 import type { ToonMaterials } from "../../npr/toon-material";
@@ -245,7 +246,8 @@ export class MapCity {
     this.look.update(dt, frozen);
     this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []));
     this.furniture.current?.update(eye);
-    this.lamps.update(eye, keep === null);
+    const cam = this.deps.scene.activeCamera;
+    this.lamps.update(eye, keep === null, cam ? lightFocusOf(cam) : null);
     this.look.updateSkyline(dt, eye, frozen);
     if (keep !== this.keep) {
       this.keep = keep;
