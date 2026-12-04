@@ -1,4 +1,4 @@
-import { type EntityId, TILE_CONTENT_SPAN, TILE_ENTITY_SPAN, tileEntityId, tileOfSlot } from "@seki/core";
+import { type EntityId, TILE_CONTENT_SPAN, TILE_ENTITY_BASE, TILE_ENTITY_SPAN, TILE_GRID_HALF, tileEntityId, tileOfSlot } from "@seki/core";
 import type { ChunkDef } from "../content/world-map";
 import { residentId } from "./crowd";
 import type { IdAllocator } from "./factory";
@@ -23,6 +23,14 @@ export const ROOM_IDS_PER_CHUNK = 1_000;
 export const TILE_CROWD_PER_CHUNK = 100;
 /** Of them, the residents' (ADR-0041; the densest crowd has 32 a chunk); the passers-by's (ADR-0040, 3 at most) after. */
 export const TILE_RESIDENTS_PER_CHUNK = 96;
+
+/** The slot of the tile whose content's id this is (`tileEntityId` backwards), or null for any other id. */
+export const contentSlotOf = (id: EntityId): number | null => {
+  const at = id - TILE_ENTITY_BASE;
+  if (!Number.isInteger(at) || at < 0 || at % TILE_ENTITY_SPAN >= TILE_CONTENT_SPAN) return null;
+  const slot = Math.floor(at / TILE_ENTITY_SPAN);
+  return slot < (2 * TILE_GRID_HALF) ** 2 ? slot : null;
+};
 
 /** An overflow is told once a tile, on the console (as the scenery's, ADR-0115 commit 6). */
 const report = (message: string): void => (globalThis as { console?: { error(m: string): void } }).console?.error(message);

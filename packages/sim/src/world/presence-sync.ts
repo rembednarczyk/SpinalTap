@@ -24,21 +24,25 @@ export const syncPresence = (world: World<Entity>, flags: readonly string[], clo
   for (const e of world) if (e.key) live.set(e.key, e);
   // The contract's people too: a variation's targets come and go with the clock (ADR-0034).
   const conditional = catalog.conditional(parts.chunks);
-  // Leaving first: one key may have a place per condition (ADR-0038).
-  for (const t of conditional) {
-    if (t.key === null || isPresent(t.when, flags)) continue;
-    const e = live.get(t.key);
-    if (e && e.id !== t.id) continue;
-    state.dormant.delete(t.key);
+  // Leaving first: one key may have a place per condition (ADR-0038). A place's template (its chunk counted,
+  // ADR-0115 commit 8) is asked for only when something of its key is about; one its tile had no room for is none.
+  for (const p of conditional) {
+    if (isPresent(p.when, flags)) continue;
+    const e = live.get(p.key);
+    if (!e && !state.dormant.has(p.key)) continue;
+    const t = p.template();
+    if (!t || (e && e.id !== t.id)) continue;
+    state.dormant.delete(p.key);
     if (e) {
       world.remove(e);
-      live.delete(t.key);
+      live.delete(p.key);
       // It walked off, it did not die: the renderer drops it like an unloaded chunk (G-033).
       state.streamedOut.add(e.id);
     }
   }
-  for (const t of conditional) {
-    if (t.key === null || !isPresent(t.when, flags)) continue;
-    if (state.resident.has(t.chunk) && !live.has(t.key)) spawner.spawnActors(world, flags, [t], clock);
+  for (const p of conditional) {
+    if (!isPresent(p.when, flags) || !state.resident.has(p.chunk) || live.has(p.key)) continue;
+    const t = p.template();
+    if (t) spawner.spawnActors(world, flags, [t], clock);
   }
 };
