@@ -184,10 +184,8 @@ export class ToonMaterials {
 
   /**
    * Registers a point light. Only MAX_POINT_LIGHTS fit the shader: the slots go to the most
-   * important at the focus (ahead of the camera), a light with a priority first, each faded
-   * towards the first light left without a slot and towards the end of its reach
-   * (`ToonPointLights`), so a light takes or leaves a slot dark. Register a light from beyond its
-   * reach (`LIGHT_REACH` ranges past the focus) and it comes in without a jump.
+   * important at the focus (what the camera follows), a light with a priority first, and a light
+   * takes or leaves a slot by fading in time (`ToonPointLights`), so it never snaps on or off.
    */
   addLight(key: string, light: PointLightDef): void {
     if (this.lights.add(key, light)) this.pushLights();
@@ -198,12 +196,14 @@ export class ToonMaterials {
   }
 
   /**
-   * Moves the point slot selection to a new viewpoint. Cheap when nothing changes. With `scope`, only
-   * the lights whose key begins with it take a slot (an interior's lamps, ADR-0082 §4); null: every light.
+   * Moves the point slot selection to a new viewpoint, `dt` seconds of the renderer's clock after the
+   * last, by which the slots cross-fade; null (the reference frame, a frozen world) settles them at
+   * once. Cheap when nothing changes. With `scope`, only the lights whose key begins with it take a
+   * slot (an interior's lamps, ADR-0082 §4); null: every light.
    */
-  setLightFocus(x: number, z: number, scope: string | null = null): void {
+  setLightFocus(x: number, z: number, scope: string | null = null, dt: number | null = null): void {
     const scoped = this.lights.setScope(scope);
-    if (this.lights.setFocus(x, z) || scoped) this.pushLights();
+    if (this.lights.setFocus(x, z, dt) || scoped) this.pushLights();
   }
 
   /** The point light registered under a key (tests, debug). */

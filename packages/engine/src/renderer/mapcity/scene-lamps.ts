@@ -2,7 +2,7 @@ import type { Vec3 } from "@seki/core";
 import { SCENE_LAMP_GROUPS, type SceneLamp, type SceneLampGroup } from "@seki/sim";
 import { LIGHT_REGISTER_REACH } from "../../npr/light-focus";
 import type { ToonMaterials } from "../../npr/toon-material";
-import { lightImportance } from "../../npr/toon-point-lights";
+import { SLOT_HOLD, lightImportance } from "../../npr/toon-point-lights";
 
 /**
  * How many of the scenes' lights are registered at once, the most important at the eye's focus: more than the toon
@@ -46,8 +46,8 @@ export class SceneLamps {
 
   /**
    * Each frame: of the lights within reach of the eye, the most important at `focus` registered, the point the toon shader
-   * centres its slots on (`lightFocusOf`; the eye without one), so the first light it leaves without a slot is among
-   * them (`allowed` false: none).
+   * centres its slots on (what the camera follows, `light-focus.ts`; the eye without one), so the lights near the edge of
+   * its choice are among them (`allowed` false: none).
    */
   update(eye: Vec3, allowed: boolean, focus: readonly [number, number] | null = null): void {
     if (!allowed) {
@@ -62,10 +62,12 @@ export class SceneLamps {
     for (const { group, radius } of this.spreads) {
       if (Math.hypot(eye.x - group.centre.x, eye.z - group.centre.z) - radius >= SCENE_LAMP_REACH) continue;
       for (const l of group.lamps) {
-        if (Math.hypot(eye.x - l.at.x, eye.z - l.at.z) < SCENE_LAMP_REACH) near.push({ l, w: lightImportance({ ...l, position: l.at }, Math.hypot(fx - l.at.x, fz - l.at.z)) });
+        if (Math.hypot(eye.x - l.at.x, eye.z - l.at.z) >= SCENE_LAMP_REACH) continue;
+        const w = lightImportance({ ...l, position: l.at }, Math.hypot(fx - l.at.x, fz - l.at.z));
+        near.push({ l, w: this.lit.has(l.key) ? w * SLOT_HOLD : w });
       }
     }
-    // The shader's order (`ToonPointLights`): the most important at the focus first.
+    // The shader's order (`ToonPointLights`): the most important at the focus first, a light registered kept till another is SLOT_HOLD times more.
     near.sort((a, b) => b.w - a.w || (a.l.key < b.l.key ? -1 : 1));
     this.register(near.slice(0, SCENE_LAMP_SLOTS).map((x) => x.l));
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PLAC_ZAMKOWY_LAMPS, RUSKA_LAMPS, SCENE_LAMP_GROUPS } from "@seki/sim";
 import type { PointLightDef } from "../src/npr/lighting";
-import { LIGHT_LOOK_AHEAD, lightFocus } from "../src/npr/light-focus";
+import { LIGHT_FOCUS_FROM_EYE } from "../src/npr/light-focus";
 import { ToonPointLights, lightImportance, lightReach } from "../src/npr/toon-point-lights";
 import { MAX_POINT_LIGHTS } from "../src/npr/toon-shader";
 import { SCENE_LAMP_REACH, SCENE_LAMP_SLOTS, SceneLamps } from "../src/renderer/mapcity/scene-lamps";
@@ -36,7 +36,7 @@ describe("the scenes' lamps", () => {
       .map((e) => e.l.key);
 
   it("registers a light only from past the shader's fade, so it comes in dark", () => {
-    for (const l of every) expect(SCENE_LAMP_REACH, l.key).toBeGreaterThanOrEqual(lightReach(l) + LIGHT_LOOK_AHEAD);
+    for (const l of every) expect(SCENE_LAMP_REACH, l.key).toBeGreaterThanOrEqual(lightReach(l) + LIGHT_FOCUS_FROM_EYE);
     expect(SCENE_LAMP_SLOTS).toBeGreaterThan(MAX_POINT_LIGHTS);
   });
 
@@ -66,37 +66,69 @@ describe("the scenes' lamps", () => {
     // A few lights registered at a time, not the market's 148 at once.
     expect(adds()).toBeLessThanOrEqual(2 * SCENE_LAMP_SLOTS);
   });
-
+  type Flat = { x: number; z: number };
+  /** The third-person camera's distance behind the player (`camera-rig.ts`). */
+  const TPP = 2.2;
   /**
-   * The user's 4.12: the light must not seem to switch on only when the player comes near. Walking into a market at
-   * 0.1 m a step, no light the shader gets changes by much in one step: none comes on whole, none goes off whole.
+   * The user's 4.12: the light must not seem to switch on only when the player comes near. Frame by frame (60 fps), no
+   * light the shader gets changes by much: none comes on whole, none goes off whole. `at(k)` gives the focus of frame k
+   * (the player, as the renderer centres the slots, or a harder one) and the eye; it also gives the mean of the slots'
+   * weights, how much of the eight the lights in them fill.
    */
-  it("brings the markets' lights in and out without a jump, walking in from 150 m and through", () => {
+  const frames = (steps: number, at: (k: number) => { focus: Flat; eye: Flat }) => {
+    const slots = new ToonPointLights();
+    const lamps = new SceneLamps({ addLight: (k, l) => slots.add(k, l), removeLight: (k) => slots.remove(k) });
+    let before = new Map<string, number>();
+    let jump = 0;
+    let lit = 0;
+    let filled = 0;
+    for (let k = 0; k <= steps; k++) {
+      const { focus, eye } = at(k);
+      lamps.update({ ...eye, y: 0 }, true, [focus.x, focus.z]);
+      slots.setFocus(focus.x, focus.z, 1 / 60);
+      const now = new Map(slots.slots.map((s) => [s.key, s.light.intensity * s.weight]));
+      if (k > 0) for (const key of new Set([...before.keys(), ...now.keys()])) jump = Math.max(jump, Math.abs((now.get(key) ?? 0) - (before.get(key) ?? 0)));
+      lit = Math.max(lit, [...now.values()].reduce((a, b) => a + b, 0));
+      filled += slots.slots.reduce((n, s) => n + s.weight, 0) / (steps + 1);
+      before = now;
+    }
+    return { jump, lit, filled };
+  };
+  const along = (look: Flat, d: number, from: Flat): Flat => ({ x: from.x + look.x * d, z: from.z + look.z * d });
+
+  it("brings the markets' lights in and out without a jump, walking in from 150 m and through at 0.1 m a frame", () => {
     for (const g of [RUSKA_LAMPS, PLAC_ZAMKOWY_LAMPS]) {
-      const slots = new ToonPointLights();
-      const lamps = new SceneLamps({ addLight: (k, l) => slots.add(k, l), removeLight: (k) => slots.remove(k) });
       const from = { x: g.centre.x + 150, z: g.centre.z + 10 };
       const to = { x: g.centre.x - 60, z: g.centre.z - 5 };
-      const steps = Math.ceil(flat(from, to) / 0.1);
-      let before = new Map<string, number>();
-      let jump = 0;
-      let lit = 0;
-      for (let k = 0; k <= steps; k++) {
-        const eye = { x: from.x + ((to.x - from.x) * k) / steps, y: 0, z: from.z + ((to.z - from.z) * k) / steps };
-        // The slots centred ahead of the view, as the renderer does (`lightFocusOf`), looking the way of the walk.
-        const len = flat(from, to);
-        const focus = lightFocus(eye, { x: (to.x - from.x) / len, z: (to.z - from.z) / len });
-        lamps.update(eye, true, focus);
-        slots.setFocus(...focus);
-        const now = new Map(slots.slots.map((s) => [s.key, s.light.intensity * s.weight]));
-        if (k > 0) for (const key of new Set([...before.keys(), ...now.keys()])) jump = Math.max(jump, Math.abs((now.get(key) ?? 0) - (before.get(key) ?? 0)));
-        lit = Math.max(lit, [...now.values()].reduce((a, b) => a + b, 0));
-        before = now;
-      }
+      const len = flat(from, to);
+      const steps = Math.ceil(len / 0.1);
+      const look = { x: (to.x - from.x) / len, z: (to.z - from.z) / len };
+      const { jump, lit } = frames(steps, (k) => {
+        const player = { x: from.x + ((to.x - from.x) * k) / steps, z: from.z + ((to.z - from.z) * k) / steps };
+        return { focus: player, eye: along(look, -TPP, player) };
+      });
       // Before 4.12 a light came on whole where its group's place came near, or as one of the five nearest.
       expect(jump, g.id).toBeLessThan(0.1);
       // And the market is lit when the eye is in it.
       expect(lit, g.id).toBeGreaterThan(2);
+    }
+  });
+
+  /**
+   * Turning the view in the middle of a market at 0.05 rad a frame (3 rad/s; the pad's full stick turns 2.8). The camera
+   * goes round the player and the slots stay on the player: nothing changes. A focus 8 m ahead of the camera (the slots'
+   * centre in 67fb59e7) sweeps round at 24 m/s and trades the slots as it goes; even then the cross-fade keeps every
+   * change small, though the slots fill less while it lasts.
+   */
+  it("keeps the markets' lights steady while the view turns in them", () => {
+    const steps = Math.ceil((4 * Math.PI) / 0.05);
+    const look = (k: number): Flat => ({ x: Math.sin(k * 0.05), z: Math.cos(k * 0.05) });
+    for (const g of [RUSKA_LAMPS, PLAC_ZAMKOWY_LAMPS]) {
+      const player = { x: g.centre.x, z: g.centre.z };
+      const orbit = frames(steps, (k) => ({ focus: player, eye: along(look(k), -TPP, player) }));
+      expect(orbit.jump, g.id).toBe(0);
+      const sweep = frames(steps, (k) => ({ focus: along(look(k), 8, player), eye: player }));
+      expect(sweep.jump, g.id).toBeLessThan(0.1);
     }
   });
 

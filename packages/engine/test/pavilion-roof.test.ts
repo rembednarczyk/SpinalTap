@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALCHEMIA_PAVILION, PAVILION_CENTRE, PAVILION_TARP, REN_SPOT, TARG_ROOF_STASH } from "@seki/sim";
 import type { PointLightDef } from "../src/npr/lighting";
-import { LIGHT_LOOK_AHEAD } from "../src/npr/light-focus";
+import { LIGHT_FOCUS_FROM_EYE } from "../src/npr/light-focus";
 import { lightReach } from "../src/npr/toon-point-lights";
 import { PAVILION_LAMPS, PAVILION_LAMPS_NEAR, PavilionLamps } from "../src/renderer/alchemia/pavilion-lamps";
 import { tarpPoint } from "../src/renderer/alchemia/pavilion-tarp";
@@ -64,7 +64,7 @@ describe("the pavilion roof's lamps", () => {
 
   it("are on near the pavilion only, and off with the city or down under it", () => {
     // Registered from past the shader's fade, they come in dark (the user's 4.12: no light switching on as one nears).
-    for (const l of PAVILION_LAMPS) expect(PAVILION_LAMPS_NEAR).toBeGreaterThanOrEqual(lightReach(l.light) + LIGHT_LOOK_AHEAD);
+    for (const l of PAVILION_LAMPS) expect(PAVILION_LAMPS_NEAR).toBeGreaterThanOrEqual(lightReach(l.light) + LIGHT_FOCUS_FROM_EYE);
     const lights = new Map<string, PointLightDef>();
     const lamps = new PavilionLamps({ addLight: (k, l) => lights.set(k, l), removeLight: (k) => lights.delete(k) });
     const far = { x: PAVILION_CENTRE.x + PAVILION_LAMPS_NEAR + 20, y: 0, z: PAVILION_CENTRE.z };
