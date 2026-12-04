@@ -2,7 +2,7 @@ import type { MessageKey } from "../i18n/en";
 
 /**
  * The closed list of licences a file of the game may ship under (ADR-0063, change of 15.11): CC0,
- * CC BY 4.0, the non-commercial CC BY-NC 4.0 and CC BY-NC-SA 4.0, a VRoid Hub model whose author's
+ * CC BY 4.0, CC BY-SA 4.0 for models (change of 4.12), the non-commercial CC BY-NC 4.0 and CC BY-NC-SA 4.0, a VRoid Hub model whose author's
  * terms allow non-commercial use and redistribution, and the game's own work. CC BY 3.0 only for
  * the icons of game-icons.net (ADR-0073); "VRoid Hub License 1.0" for the VRoid Project samples.
  */
@@ -10,6 +10,7 @@ export type CreditLicense =
   | "CC0-1.0"
   | "CC-BY-4.0"
   | "CC-BY-3.0"
+  | "CC-BY-SA-4.0"
   | "CC-BY-NC-4.0"
   | "CC-BY-NC-SA-4.0"
   | "VRoid-Hub-1.0"
@@ -29,6 +30,8 @@ export const LICENSES: Readonly<Record<CreditLicense, LicenseInfo>> = {
   "CC0-1.0": { name: "CC0 1.0", url: "https://creativecommons.org/publicdomain/zero/1.0/" },
   "CC-BY-4.0": { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
   "CC-BY-3.0": { name: "CC BY 3.0", url: "https://creativecommons.org/licenses/by/3.0/" },
+  // Models only (ADR-0063, change of 4.12): the changed model ships under it, the rest of its file does not.
+  "CC-BY-SA-4.0": { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
   "CC-BY-NC-4.0": { name: "CC BY-NC 4.0", url: "https://creativecommons.org/licenses/by-nc/4.0/" },
   "CC-BY-NC-SA-4.0": { name: "CC BY-NC-SA 4.0", url: "https://creativecommons.org/licenses/by-nc-sa/4.0/" },
   // Written in each model's VRM metadata (packages/app/public/models/README.md).
@@ -44,4 +47,4 @@ export const CREDIT_LICENSES = Object.keys(LICENSES) as readonly CreditLicense[]
 export const NON_COMMERCIAL: readonly CreditLicense[] = ["CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "VRoid-Hub-NC"];
 
 /** Licences whose changed work ships under the same licence, with the licence next to the file. */
-export const SHARE_ALIKE: readonly CreditLicense[] = ["CC-BY-NC-SA-4.0"];
+export const SHARE_ALIKE: readonly CreditLicense[] = ["CC-BY-SA-4.0", "CC-BY-NC-SA-4.0"];

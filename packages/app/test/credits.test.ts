@@ -117,9 +117,14 @@ describe("credits (ADR-0063)", () => {
     }
   });
 
-  it("credits every source of sources.json the game uses; all of them CC0, CC-BY 4.0, CC BY-NC(-SA) 4.0, VRoid Hub terms or (game-icons.net) CC BY 3.0", () => {
+  it("credits every source of sources.json the game uses; all of them CC0, CC-BY 4.0, CC BY-NC(-SA) 4.0, (models) CC BY-SA 4.0, VRoid Hub terms or (game-icons.net) CC BY 3.0", () => {
     for (const s of SOURCES.sources) {
-      expect(["CC0", "CC-BY-4.0", "CC-BY-3.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "VRoid-Hub-NC"], s.id).toContain(s.license);
+      expect(["CC0", "CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-3.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "VRoid-Hub-NC"], s.id).toContain(s.license);
+      // CC BY-SA 4.0 for models only (ADR-0063, change of 4.12): a Sketchfab model, one GLB.
+      if (s.license === "CC-BY-SA-4.0") {
+        expect(s.licenseUrl, s.id).toBe(LICENSES["CC-BY-SA-4.0"].url);
+        expect(s.page, s.id).toMatch(/^https:\/\/sketchfab\.com\/3d-models\//);
+      }
       if (s.license === "VRoid-Hub-NC") {
         // The author's terms of the day of the download (ADR-0063, 15.11): modification, redistribution and violence allowed, the file by its sha256.
         for (const term of ["modification=allow", "redistribution=allow", "violent_expression=allow"]) expect(s.licenseUrl, s.id).toContain(term);

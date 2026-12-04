@@ -32,12 +32,12 @@ if (!out || out.startsWith("--")) {
 const onlyAt = args.indexOf("--only");
 const only = onlyAt >= 0 ? new Set((args[onlyAt + 1] ?? "").split(",")) : null;
 
-/** Licences the game takes (ADR-0063); CC BY 3.0 only for the icons of game-icons.net (ADR-0073). */
-const LICENSES = new Set(["CC0", "CC-BY-4.0", "CC-BY-3.0"]);
+/** Licences the game takes (ADR-0063; CC BY-SA 4.0 for models since 4.12); CC BY 3.0 only for the icons of game-icons.net (ADR-0073). */
+const LICENSES = new Set(["CC0", "CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-3.0"]);
 
 /** Why a source may not be fetched, or null. */
 const refused = (s) => {
-  if (!LICENSES.has(s.license)) return `licence ${s.license} is not CC0, CC-BY-4.0 or CC-BY-3.0`;
+  if (!LICENSES.has(s.license)) return `licence ${s.license} is not CC0, CC-BY-4.0, CC-BY-SA-4.0 or CC-BY-3.0`;
   if (s.license.startsWith("CC-BY") && !(s.author && s.page && s.licenseUrl)) return "a CC-BY source needs author, page and licenseUrl";
   return null;
 };
