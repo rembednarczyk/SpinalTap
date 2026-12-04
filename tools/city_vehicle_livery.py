@@ -1,14 +1,14 @@
 """Lublin's trolleybus (`veh-trolleybus` of tools/city_vehicles.py) on Yo.Ri's "City Bus - rigged | РоАЗ-5236"
 (CC-BY 4.0, the user's pack of 4.12) in the livery of MPK Lublin, after the user's photo
 (docs/world/koncepty/pojazdy/mpk-lublin-trolejbus-barwy.jpg): a red roof and a red band over the windows,
-dark panes between white pillars (`spans`), the doors' leaves from the floor, the windscreen in a white frame,
-a thin red line under the windows, a white band, a green skirt with a white arc on the front door's lower panel;
-round wheels of a 275/70 R22.5 in the arches (`city_vehicle_wheel`). No lettering, numbers or crest (somebody
-else's branding, ADR-0058). The photo's Solaris has its pillars black under glued glazing; here they are white,
-so the panes read one by one in the comic line (review of 4.12: one black band read as no windows at all).
+the windows' band black, its panes (`spans`) a shade lighter than their pillars (the palette's sky-tinted
+glass, as glued glazing on the photo's Solaris), the doors' leaves from the floor, the windscreen in a black
+frame, a thin red line under the windows, a white band, a green skirt with a white arc on the front door's lower
+panel; round wheels of a 275/70 R22.5 in the arches (`city_vehicle_wheel`). No lettering, numbers or crest
+(somebody else's branding, ADR-0058).
 
 Pattern: a palette swap by role masks (ADR-0022), not a texture: the livery is roles of the kit's palette the
-engine tints (`TROLLEY_LIVERY`: `wall` red, `paint` white, `wall-dark` green; `dark` and `glass-dark` black).
+engine tints (`TROLLEY_LIVERY`: `wall` red, `paint` white, `wall-dark` green; `dark` black, `glass-blue` glass).
 The model is low-poly (843 triangles of body, a side panel one triangle from skirt to roof), so a role per
 source triangle could not draw a band. Each band's edge is cut into the mesh first, as the zero set of a
 field over the surface (y - level for a band, the arc's offset curves for the arc): a triangle the set
@@ -54,7 +54,8 @@ DARK = 0.22
 # off the model's texture (metres along it, the front at +6.12, the door side x < 0). The texture's panes are one
 # black run along each side (its pillars a pixel or two), so the pillars are laid out: the doors' frames, the
 # driver's partition on the other side, and between them panes of at most PANE, as on a 12 m city bus
-# (pillars every 1.2-1.5 m). Pillars and frames wear the body's white (`PILLAR`), the glass is dark.
+# (pillars every 1.2-1.5 m). Pillars and frames are black (`PILLAR`), as on the photo, and the glass (`GLASS`) the
+# palette's sky-tinted glass, a shade lighter, so the panes still read one by one in the black band.
 DOORS = [(-4.56, -3.75), (-1.70, -0.27), (1.44, 2.91), (4.98, 5.73)]
 DOOR_SIDE = -1
 PARTITION = (3.6, 3.9)
@@ -64,7 +65,8 @@ POST = 0.1
 # A double door's leaves split down the middle by their frames (aluminium), a door this wide or wider.
 LEAF = 0.06
 DOUBLE = 1.1
-PILLAR = 'paint'
+PILLAR = 'dark'
+GLASS = 'glass-blue'
 LEAF_FRAME = 'trim-light'
 # The windscreen: from 1.55 m (the texture's) to the red band, inside a frame this wide at its sides.
 SCREEN = 1.55
@@ -200,12 +202,12 @@ def body_roles(P, UV, imgs, front):
         side = abs(n[t, 0]) > 0.6 and abs(c[t, 0]) > SIDE
         pane = span_at(int(np.sign(c[t, 0])), c[t, 2]) if side else None
         if side and glazed:
-            role = PILLAR if pane is None else LEAF_FRAME if pane == 'leaf' else 'glass-dark'
+            role = PILLAR if pane is None else LEAF_FRAME if pane == 'leaf' else GLASS
         elif side and pane in ('door', 'leaf') and y < BANDS[3][0] and not FRONT_DOOR[0] <= back <= FRONT_DOOR[1]:
             # A door's leaves down to the floor; the front door's lower panel wears the livery (the photo).
-            role = LEAF_FRAME if pane == 'leaf' else 'glass-dark'
+            role = LEAF_FRAME if pane == 'leaf' else GLASS
         elif n[t, 2] > 0.6 and back < 0.6 and glazed:
-            role = 'glass-dark' if y >= SCREEN and abs(c[t, 0]) < SCREEN_HALF else PILLAR
+            role = GLASS if y >= SCREEN and abs(c[t, 0]) < SCREEN_HALF else PILLAR
         elif y < BANDS[3][0]:
             if not side and (texels(imgs[t], UV[t]).max(1) < DARK).mean() > 0.5 and abs(n[t, 2]) < 0.6:
                 # The arches' insides, their back walls and the floor's underside.

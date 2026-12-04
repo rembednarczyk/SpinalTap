@@ -185,10 +185,10 @@ const trolleybus = (data: CityKitData): VehicleTemplate => {
   const hw = width / 2;
   const hl = length / 2;
   box(sink, data, { x: 0, y: 1.75, z: 0 }, [hw, 1.15, hl], "paint", TROLLEY_LIVERY.paint);
-  box(sink, data, { x: 0, y: 0.62, z: 0 }, [hw + 0.01, 0.3, hl + 0.01], "paint", TROLLEY_LIVERY["wall-dark"]);
+  box(sink, data, { x: 0, y: 0.62, z: 0 }, [hw + 0.01, 0.3, hl + 0.01], "wall-dark", TROLLEY_LIVERY["wall-dark"]);
   box(sink, data, { x: 0, y: 1.95, z: -0.3 }, [hw + 0.015, 0.5, hl - 0.5], "glass-dark");
   box(sink, data, { x: 0, y: 1.8, z: hl + 0.01 }, [hw - 0.15, 0.75, 0.02], "glass-blue");
-  box(sink, data, { x: 0, y: 2.97, z: 0 }, [hw - 0.08, 0.08, hl - 0.2], "paint", TROLLEY_LIVERY.wall);
+  box(sink, data, { x: 0, y: 2.97, z: 0 }, [hw - 0.08, 0.08, hl - 0.2], "wall", TROLLEY_LIVERY.wall);
   for (const sx of [-1, 1]) {
     box(sink, data, { x: sx * 0.85, y: 0.9, z: hl + 0.02 }, [0.2, 0.09, 0.02], "headlight");
     box(sink, data, { x: sx * 0.95, y: 0.95, z: -hl - 0.02 }, [0.14, 0.12, 0.02], "taillight");
@@ -205,7 +205,7 @@ const farVehicle = (data: CityKitData, model: VehicleModel, paint: string): Vehi
   const hw = width / 2;
   const hl = length / 2;
   const bus = model === "trolleybus";
-  const body = bus ? "#e8ebe6" : paint;
+  const body = bus ? TROLLEY_LIVERY.paint : paint;
   const low = bus ? height * 0.92 : height * 0.55;
   box(sink, data, { x: 0, y: 0.25 + low / 2, z: 0 }, [hw, low / 2, hl], "paint", body);
   if (!bus) box(sink, data, { x: 0, y: 0.25 + low + (height - low - 0.25) / 2, z: -hl * 0.1 }, [hw * 0.85, (height - low - 0.25) / 2, hl * 0.55], "glass-dark");

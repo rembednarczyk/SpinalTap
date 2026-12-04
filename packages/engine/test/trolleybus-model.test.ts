@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseCityProps, swatchAt } from "../src/renderer/city-props";
+import { TROLLEY_LIVERY } from "../src/renderer/vehicle-variants";
 
 /**
  * Lublin's trolleybus in `vehicle-props.glb` (ADR-0058 change of 4.12): Yo.Ri's РоАЗ-5236 in MPK Lublin's
@@ -92,7 +93,7 @@ describe("the trolleybus of vehicle-props.glb (ADR-0058 change of 4.12)", () => 
     const near = sideBands("veh-trolleybus");
     // Green up to 1.13 m, white to 1.43 m (with the arc by the front door, from 0.5 m, and the pillars), red above.
     expect(near("wall-dark", 0, 1.16)).toBeGreaterThan(0.97);
-    expect(near("glass-dark", 0.35, 2.66)).toBeGreaterThan(0.97);
+    expect(near("glass-blue", 0.35, 2.66)).toBeGreaterThan(0.97);
     expect(near("wall", 2.6, 3.1) + near("wall", 1.42, 1.5)).toBeGreaterThan(0.97);
     // The phone's and far versions by height alone: the windows' band black.
     for (const key of ["veh-trolleybus-lite", "veh-trolleybus-far"]) {
@@ -102,41 +103,51 @@ describe("the trolleybus of vehicle-props.glb (ADR-0058 change of 4.12)", () => 
       expect(share("dark", 1.46, 2.66), key).toBeGreaterThan(0.97);
       expect(share("wall", 2.6, 3.1) + share("wall", 1.42, 1.5), key).toBeGreaterThan(0.97);
     }
+    // The colours as seen: a tint times its swatch's colour, the photo's (car 4035: white #dcdfde, red #e72a34,
+    // green #25a63c) as far as the swatch goes; the photo's colours as tints came out a bottle green (#114722).
+    const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+    const seen = (s: string) => {
+      const base = rgb(vehicles.swatches.find((w) => w.name === s)!.color);
+      return rgb(TROLLEY_LIVERY[s]!).map((c, k) => Math.round(c * base[k]! * 255));
+    };
+    for (const [s, want] of [["paint", "#c8ccd4"], ["wall", "#b42a34"], ["wall-dark", "#258c3c"]] as const) {
+      seen(s).forEach((c, k) => expect(Math.abs(c - Math.round(rgb(want)[k]! * 255)), `${s} ${k}`).toBeLessThanOrEqual(2));
+    }
     // No lettering, numbers or crest: the palette's swatches only, no texture of its own.
     expect(vehicles.models.get("veh-trolleybus")!.skin).toBeUndefined();
   });
 
-  it("has its side windows as panes of at most 1.5 m between white pillars, and the doors' leaves on one side", () => {
+  it("has its side windows as panes of at most 1.5 m between black pillars, and the doors' leaves on one side", () => {
     const at = probe("veh-trolleybus");
     const doorSides: number[] = [];
     for (const side of [-1, 1] as const) {
       const windows = runs(along(-5.6, 5.6).map((z) => at(0, side, 2.05, z)), STEP);
-      const panes = windows.filter(([s]) => s === "glass-dark");
+      const panes = windows.filter(([s]) => s === "glass-blue");
       // Between two panes a pillar, or a double door's leaves' frame.
-      const pillars = windows.filter(([s]) => s === "paint" || s === "trim-light");
+      const pillars = windows.filter(([s]) => s === "dark" || s === "trim-light");
       expect(panes.length, `side ${side}`).toBeGreaterThanOrEqual(6);
       for (const [, length] of panes) expect(length, `side ${side}`).toBeLessThan(1.52);
       expect(pillars.length, `side ${side}`).toBeGreaterThanOrEqual(panes.length - 1);
       for (const [, length] of pillars) expect(length, `side ${side}`).toBeGreaterThanOrEqual(0.04);
-      expect(windows.every(([s]) => s === "glass-dark" || s === "paint" || s === "trim-light"), `side ${side}`).toBe(true);
+      expect(windows.every(([s]) => s === "glass-blue" || s === "dark" || s === "trim-light"), `side ${side}`).toBe(true);
       // Below the windows: the doors' glass from the floor, a double door split by its leaves' frames.
       const low = runs(along(-5.6, 5.6).map((z) => at(0, side, 0.8, z)), STEP);
-      const doors = low.filter(([s]) => s === "glass-dark");
+      const doors = low.filter(([s]) => s === "glass-blue");
       if (doors.length) doorSides.push(side);
       if (doors.length) expect(low.filter(([s]) => s === "trim-light").length, `side ${side}`).toBeGreaterThanOrEqual(2);
     }
     expect(doorSides).toHaveLength(1);
   });
 
-  it("has a windscreen in a frame: dark glass across, white pillars at its sides", () => {
+  it("has a windscreen in a frame: glass across, black pillars at its sides and under it", () => {
     const at = probe("veh-trolleybus");
     // The front: the end with the headlights (the file's vehicles face -z, the kit's way).
     const lamps = triangles("veh-trolleybus").filter((t) => t.swatch === "headlight");
     const front = Math.sign(lamps.reduce((s, t) => s + t.a[2], 0)) as 1 | -1;
-    expect(at(2, front, 0, 2.0)).toBe("glass-dark");
-    expect(at(2, front, 0.9, 2.0)).toBe("glass-dark");
-    for (const x of [-1.22, 1.22]) expect(at(2, front, x, 2.0), `x ${x}`).toBe("paint");
-    expect(at(2, front, 0, 1.5)).toBe("paint");
+    expect(at(2, front, 0, 2.0)).toBe("glass-blue");
+    expect(at(2, front, 0.9, 2.0)).toBe("glass-blue");
+    for (const x of [-1.22, 1.22]) expect(at(2, front, x, 2.0), `x ${x}`).toBe("dark");
+    expect(at(2, front, 0, 1.5)).toBe("dark");
   });
 
   it("stands on four round wheels of a 275/70 R22.5 (0.96 m across), inside the body's sides", () => {
