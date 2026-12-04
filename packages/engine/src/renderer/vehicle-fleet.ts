@@ -272,13 +272,14 @@ export class Fleet {
    * call, and two looks near one another put the car park P-2 two over its budget, CI of PR #1347).
    * The look is the chased car's when there is one (`chased`: the player's car keeps its close-up, its
    * door and its wheels, whatever passes nearer the camera, the verifier of PR #1347), else the nearest's
-   * whose close-up is at hand, kept until another is nearer by `LOOK_MARGIN` (`chooseLook`). A LOD chosen
+   * whose close-up is at hand, kept until another at hand before is nearer by `LOOK_MARGIN` (`chooseLook`). A LOD chosen
    * under a budget per frame by benefit (Funkhouser and Séquin 1993): the budget one draw call, the
    * benefit the chased car's first, then nearness; the cars of the other looks stay in their near versions.
    */
   private readonly wantsHigh = new Set<Member>();
-  /** The look whose close-ups the fleet wore last frame. */
+  /** The look whose close-ups the fleet wore last frame, and the looks then at hand. */
   private shownLook: string | null = null;
+  private readyBefore: ReadonlySet<string> = new Set();
 
   private closest(kit: CityKit, eye: { x: number; z: number }): ReadonlySet<Member> {
     this.wantsHigh.clear();
@@ -305,8 +306,9 @@ export class Fleet {
       if (chased(m)) first ??= look;
       if (!ready.has(look)) ready.set(look, d);
     }
-    const look = first ?? chooseLook(ready, this.shownLook, LOOK_MARGIN);
+    const look = first ?? chooseLook(ready, this.shownLook, LOOK_MARGIN, this.readyBefore);
     this.shownLook = look;
+    this.readyBefore = new Set(ready.keys());
     for (const [, m] of near) {
       if (this.wantsHigh.size >= places) break;
       if (look !== null && m.pair?.look === look && this.looks.highOf(kit, m)) this.wantsHigh.add(m);

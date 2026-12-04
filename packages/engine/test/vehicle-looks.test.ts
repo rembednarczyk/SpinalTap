@@ -349,12 +349,38 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
     expect(worn()).toEqual(["veh-cyber"]);
   });
 
-  it("chooses the nearest look at hand, keeping the one worn within the margin", () => {
+  it("wears the same look on parked cars whatever order their files came in (as a start with them all in)", async () => {
+    // As in the car park P-2: the sports car's close-up is in the props, at hand at once; the Porsche's file
+    // comes after. The Porsche nearer, by less than the margin.
+    const worn = async (filesFirst: boolean) => {
+      const { scene: s, city } = scene();
+      const views = new VehicleViews({ scene: s, kit: () => city, glow: null, eye: () => ({ x: 0, z: 0 }), quality: "high", closeUps });
+      if (filesFirst) {
+        views.closeUpFiles!.get("veh-porsche-hi", {});
+        await views.closeUpFiles!.settled();
+      }
+      views.spawn(1, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-porsche", 1)[0]!, parked: true }, at(-1, 4));
+      views.spawn(2, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-cyber", 1)[0]!, parked: true }, at(2, 4));
+      views.update(1 / 60);
+      await views.closeUpFiles!.settled();
+      views.update(1 / 60);
+      return ["veh-porsche", "veh-cyber"].filter((l) => s.getMeshByName(`parked-hi-${l}`)?.isEnabled());
+    };
+    expect(Math.hypot(2, 4) - Math.hypot(-1, 4)).toBeLessThan(LOOK_MARGIN);
+    const atStart = await worn(true);
+    expect(atStart).toEqual(["veh-porsche"]);
+    expect(await worn(false), "the Porsche's file come in after the sports car's close-up").toEqual(atStart);
+  });
+
+  it("chooses the nearest look at hand, keeping the one worn within the margin against looks at hand before", () => {
     const ready = new Map([["a", 5], ["b", 6.5]]);
-    expect(chooseLook(ready, null, LOOK_MARGIN)).toBe("a");
-    expect(chooseLook(ready, "b", LOOK_MARGIN)).toBe("b");
-    expect(chooseLook(new Map([["a", 5], ["b", 7.5]]), "b", LOOK_MARGIN)).toBe("a");
-    expect(chooseLook(new Map([["a", 5]]), "b", LOOK_MARGIN)).toBe("a");
-    expect(chooseLook(new Map(), "b", LOOK_MARGIN)).toBeNull();
+    const both = new Set(["a", "b"]);
+    expect(chooseLook(ready, null, LOOK_MARGIN, both)).toBe("a");
+    expect(chooseLook(ready, "b", LOOK_MARGIN, both)).toBe("b");
+    // The nearer look just come in: no margin.
+    expect(chooseLook(ready, "b", LOOK_MARGIN, new Set(["b"]))).toBe("a");
+    expect(chooseLook(new Map([["a", 5], ["b", 7.5]]), "b", LOOK_MARGIN, both)).toBe("a");
+    expect(chooseLook(new Map([["a", 5]]), "b", LOOK_MARGIN, both)).toBe("a");
+    expect(chooseLook(new Map(), "b", LOOK_MARGIN, both)).toBeNull();
   });
 });

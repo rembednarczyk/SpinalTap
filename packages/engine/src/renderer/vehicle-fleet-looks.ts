@@ -12,16 +12,23 @@ export const LOOK_MARGIN = 2;
  * The look whose close-ups a fleet wears: of `ready` (each look at hand, at its nearest vehicle's distance)
  * the nearest's, but the one worn now (`shown`) while the nearest's is not nearer by `margin` or more:
  * hysteresis (as a thermostat's), so cars of two looks at about the same distance do not swap the whole
- * pool every frame (the verifier of PR #1347). Null with none at hand.
+ * pool every frame (the verifier of PR #1347). Only between looks both at hand the frame `before`: a nearer
+ * look whose file has just come in takes the places at once, so what a place wears does not hang on the
+ * order the files came in (as at a start with them all in). Null with none at hand.
  */
-export const chooseLook = (ready: ReadonlyMap<string, number>, shown: string | null, margin: number): string | null => {
+export const chooseLook = (
+  ready: ReadonlyMap<string, number>,
+  shown: string | null,
+  margin: number,
+  before: ReadonlySet<string>,
+): string | null => {
   let best: string | null = null;
   let bestAt = Infinity;
   for (const [look, d] of ready) {
     if (d < bestAt) [best, bestAt] = [look, d];
   }
   const kept = shown === null ? undefined : ready.get(shown);
-  return kept !== undefined && kept < bestAt + margin ? shown : best;
+  return kept !== undefined && best !== null && before.has(best) && kept < bestAt + margin ? shown : best;
 };
 
 /** A fleet's vehicle as its looks see it: its body and its look's templates (`Fleet`'s pair). */
