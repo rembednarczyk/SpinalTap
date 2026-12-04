@@ -1,4 +1,4 @@
-import { vehicleSpec } from "@seki/core";
+import { bodySpec } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "../components";
 import { rayGeometry } from "../hitscan";
@@ -18,7 +18,7 @@ const BUMPER = -0.15;
  * across the bumper, the nearest echo wins), for their beeps as she backs up (22.11).
  */
 export const rearGap = (world: World<Entity>, car: CarState): number | null => {
-  const spec = vehicleSpec(car.model);
+  const spec = bodySpec(car.model);
   const back = toWorld(car.q, v3(0, 0, -1));
   const dir = v3(back.x, 0, back.z);
   const len = Math.hypot(dir.x, dir.z);

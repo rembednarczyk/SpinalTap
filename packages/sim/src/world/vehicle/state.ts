@@ -1,5 +1,9 @@
-import { type DrivingAssist, type VehicleModel, type VehicleSpec, vehicleSpec } from "@seki/core";
+import { type DrivingAssist, type VehicleModel, type VehicleSpec, hoverRest, hoverSpec, vehicleSpec } from "@seki/core";
+import { restHeight } from "./body";
 import { type Quat, type V3, fromYaw, toWorld, v3 } from "./frame";
+import { type HoverState, newHoverState } from "./hover-state";
+
+export { restHeight };
 
 /** The wheels in order: front left, front right, rear left, rear right. */
 export const WHEELS = 4;
@@ -37,7 +41,11 @@ export interface Controls {
   handbrake: boolean;
 }
 
-/** A drivable car (ADR-0097): a rigid body, four wheels, the engine and the box. */
+/**
+ * A drivable car (ADR-0097): a rigid body, four wheels, the engine and the box. A car on repulsors
+ * (ADR-0116, `tessen-hover`) has the repulsors' component `hover` instead: no wheels, the engine at 0
+ * and in neutral, as its save will have them (v55).
+ */
 export interface CarState {
   readonly model: VehicleModel;
   /** The centre of mass in the world. */
@@ -75,25 +83,28 @@ export interface CarState {
    * under the map. Not saved: a loaded car stands on its floor.
    */
   stood: { pos: V3; q: Quat } | null;
+  /** The repulsors of a car on them (`hover.ts`); absent on wheels. */
+  hover?: HoverState;
 }
 
 const wheel = (): WheelState => ({ omega: 0, compression: 0, alpha: 0, load: 0, contact: null, normal: v3(0, 1, 0), slipRatio: 0, slipAngle: 0, fx: 0, fy: 0, eased: null, rolled: 0 });
 
-/** The height of the centre of mass over flat ground with the springs at their static sag. */
-export const restHeight = (spec: VehicleSpec): number => spec.suspension.rest + spec.wheelRadius - (spec.mass * 9.81) / 4 / spec.suspension.spring[0];
-
-/** A car standing on its wheels at ground height `groundY` under (x, z), heading `yaw`, still. */
+/**
+ * A car standing on its wheels at ground height `groundY` under (x, z), heading `yaw`, still; a car on
+ * repulsors hovering there.
+ */
 export const newCar = (model: VehicleModel, x: number, groundY: number, z: number, yaw: number): CarState => {
   const spec = vehicleSpec(model);
+  const hover = hoverSpec(model);
   return {
     model,
-    pos: v3(x, groundY + restHeight(spec), z),
+    pos: v3(x, groundY + (hover ? hoverRest(hover) : restHeight(spec)), z),
     q: fromYaw(yaw),
     vel: v3(0, 0, 0),
     ang: v3(0, 0, 0),
-    wheels: Array.from({ length: WHEELS }, wheel),
-    rpm: spec.engine.idle,
-    gear: 1,
+    wheels: hover ? [] : Array.from({ length: WHEELS }, wheel),
+    rpm: hover ? 0 : spec.engine.idle,
+    gear: hover ? 0 : 1,
     shift: 0,
     controls: { throttle: 0, brake: 0, steer: 0, handbrake: false },
     asleep: false,
@@ -104,6 +115,7 @@ export const newCar = (model: VehicleModel, x: number, groundY: number, z: numbe
     door: 0,
     scrape: 0,
     stood: null,
+    ...(hover ? { hover: newHoverState(hover) } : {}),
   };
 };
 

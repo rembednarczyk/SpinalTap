@@ -1,4 +1,4 @@
-import { type Vec3, driverSeat, vehicleSpec } from "@seki/core";
+import { type Vec3, bodySpec, driverSeat } from "@seki/core";
 import { BODY_RADIUS } from "../../content/walker-size";
 import type { Entity } from "../components";
 import { attitude, toWorld, v3 } from "./frame";
@@ -36,13 +36,13 @@ const inWorld = (car: CarState, x: number, z: number): P2 => {
 
 /** The door's spot in the car's frame. */
 const doorLocal = (car: CarState): P2 => {
-  const s = driverSeat(vehicleSpec(car.model));
+  const s = driverSeat(bodySpec(car.model));
   return { x: s.x - DOOR_OUT, z: s.z - DOOR_BACK };
 };
 
 /** Where the clip of getting out leaves her (in the car's frame, from its middle, on the ground), for the step out by the door. */
 export const exitSpot = (car: CarState): { x: number; y: number; z: number } => {
-  const s = driverSeat(vehicleSpec(car.model));
+  const s = driverSeat(bodySpec(car.model));
   return toWorld(car.q, v3(s.x - EXIT_OUT, 0, s.z));
 };
 
@@ -73,7 +73,7 @@ const length = (pts: readonly P2[]): number => pts.slice(1).reduce((sum, p, i) =
  * the car's right. She keeps at least her body's radius off the box, or as near as she stands now.
  */
 export const approachPath = (car: CarState, from: Vec3): P2[] => {
-  const half = vehicleSpec(car.model).half;
+  const half = bodySpec(car.model).half;
   const yaw = attitude(car.q).yaw;
   const dx = from.x - car.pos.x;
   const dz = from.z - car.pos.z;

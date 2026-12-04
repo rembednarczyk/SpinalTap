@@ -1,6 +1,6 @@
 import { terrainHeightAt } from "@seki/core";
 import { p1DriveFloor } from "../content/alchemia/parking";
-import { surfaceLiftAt } from "../content/lublin/roads";
+import { surfaceLiftAt, waterSurfaceAt } from "../content/lublin/roads";
 import type { GroundField } from "./ground";
 
 /**
@@ -42,6 +42,18 @@ export const driveHeightAt = (g: GroundField, x: number, z: number, from = Infin
   const hi = Math.max(road, own);
   const lo = Math.min(road, own);
   return hi <= from + STEP || lo > from + STEP ? hi : lo;
+};
+
+/**
+ * Is there open water under a vehicle at (x, z) seen from height `from` (ADR-0116 §3 pkt 5): the map's
+ * water (the Bystrzyca, its basins) where the floor under it is the ground's, not a bridge's deck nor a
+ * set piece's carriageway. The floor over the water is its surface: the river is drawn on the terrain.
+ */
+export const overWater = (g: GroundField, x: number, z: number, from: number): boolean => {
+  if (ownFloorAt(x, z) !== null) return false;
+  const grid = g.gridAt(x, z);
+  const terrain = grid === null ? 0 : terrainHeightAt(grid, x, z);
+  return g.heightAt(x, z, Math.max(from + STEP, terrain)) === terrain && waterSurfaceAt(x, z);
 };
 
 /** The lowest floor a vehicle drives on at (x, z): under it, it is under the map. Under a bridge, the road there, not its deck. */

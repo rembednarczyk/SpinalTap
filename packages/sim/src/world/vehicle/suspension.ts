@@ -8,6 +8,8 @@ import { type CarState, isFront, isLeft, mountOf } from "./state";
  */
 export interface CarGround {
   heightAt(x: number, z: number, from?: number): number;
+  /** Open water under (x, z) seen from height `from` (a river's surface, not a bridge's deck over it); a test floor has none. */
+  waterAt?(x: number, z: number, from: number): boolean;
 }
 
 /** The ground's normal at (x, z), from its heights 0.25 m round (central differences), on the floor at `from`. */
