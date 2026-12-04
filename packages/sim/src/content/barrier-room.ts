@@ -1,18 +1,19 @@
 import { type GroundPoint, type StreetPropItem, VEHICLE_SIZE, doorLayout } from "@seki/core";
 import { ACTIVITY_SPOTS } from "./activity-spots";
 import { CAPSULE_DOOR } from "./capsule-room";
-import { CROWD_LANES, CROWD_SPOTS } from "./crowd";
+import { CROWD_SPOTS, crowdLanes } from "./crowd";
 import { furnitureClearance } from "./furniture-index";
 import { S7_DOORS } from "./interiors";
 import { bridgeDeckAt, flightDeckAt } from "./lublin/decks";
 import { surfacesAt } from "./lublin/roads";
 import { FLIGHT_RAMPS, MAP_CHUNKS } from "./lublin/sites";
-import { PARKED_CARS } from "./parked-cars";
+import { parkedCars } from "./parked-cars";
 import { WORLD_STREET_PROPS, clearOfGame } from "./street-props";
 import { inBuilding } from "./lublin/places";
 import { BODY_RADIUS, WALKER_SIDE } from "./walker-size";
 import { SegmentGrid } from "./segment-grid";
 import { TRAFFIC_ROUTES } from "./traffic";
+import { lazy } from "./lazy";
 
 /**
  * Where the game needs the way clear of the map's barriers (ADR-0077 point 4): the import has cut
@@ -56,28 +57,32 @@ export const pointsOf = (flat: readonly number[]): Pt[] => {
   return out;
 };
 
-const crowdLanes = new SegmentGrid();
-for (const l of CROWD_LANES) {
-  l.points.forEach((p, k) => {
-    const q = l.points[(k + 1) % l.points.length] as readonly [number, number];
-    crowdLanes.add({ x: p[0], z: p[1] }, { x: q[0], z: q[1] });
-  });
-}
-const flights = new SegmentGrid();
-for (const r of FLIGHT_RAMPS) flights.add(r.a, r.b);
-for (const c of MAP_CHUNKS) {
-  for (const f of c.flights ?? []) {
-    const line = pointsOf(f.line);
-    line.slice(1).forEach((p, k) => flights.add(line[k] as Pt, p));
+/** The crowd's lanes, the flights and the car lanes as grids of segments, made on the first barrier tested (ADR-0114 E1b). */
+const grids = lazy(() => {
+  const crowd = new SegmentGrid();
+  for (const l of crowdLanes()) {
+    l.points.forEach((p, k) => {
+      const q = l.points[(k + 1) % l.points.length] as readonly [number, number];
+      crowd.add({ x: p[0], z: p[1] }, { x: q[0], z: q[1] });
+    });
   }
-}
-const carLanes = new SegmentGrid();
-for (const r of TRAFFIC_ROUTES) {
-  r.points.slice(1).forEach((p, k) => {
-    const a = r.points[k] as readonly [number, number];
-    carLanes.add({ x: a[0], z: a[1] }, { x: p[0], z: p[1] });
-  });
-}
+  const flights = new SegmentGrid();
+  for (const r of FLIGHT_RAMPS) flights.add(r.a, r.b);
+  for (const c of MAP_CHUNKS) {
+    for (const f of c.flights ?? []) {
+      const line = pointsOf(f.line);
+      line.slice(1).forEach((p, k) => flights.add(line[k] as Pt, p));
+    }
+  }
+  const cars = new SegmentGrid();
+  for (const r of TRAFFIC_ROUTES) {
+    r.points.slice(1).forEach((p, k) => {
+      const a = r.points[k] as readonly [number, number];
+      cars.add({ x: a[0], z: a[1] }, { x: p[0], z: p[1] });
+    });
+  }
+  return { crowd, flights, cars };
+});
 
 /** The way in front of a door: its centre, the unit direction out of it, its half width. */
 interface DoorWay {
@@ -129,7 +134,7 @@ const onStepsOrZebra = (x: number, z: number, half: number): boolean =>
 
 /** Is (x, z) by a parked car's body (`CAR_PARK_ROOM` round it)? */
 const byParkedCar = (x: number, z: number, half = 0): boolean =>
-  PARKED_CARS.some((c) => {
+  parkedCars().some((c) => {
     const size = VEHICLE_SIZE[c.model];
     const dx = x - c.x;
     const dz = z - c.z;
@@ -149,20 +154,23 @@ const FOOTPRINT: Readonly<Partial<Record<StreetPropItem["prop"], { readonly hx: 
   shrubs: { hx: 0.8, hz: 0.8 },
 };
 
-/** Those pieces, by 16 m. */
-const footprints = new Map<string, StreetPropItem[]>();
-for (const i of Object.values(WORLD_STREET_PROPS).flat()) {
-  if (!FOOTPRINT[i.prop]) continue;
-  const k = `${Math.floor(i.x / 16)}:${Math.floor(i.z / 16)}`;
-  footprints.set(k, [...(footprints.get(k) ?? []), i]);
-}
+/** Those pieces, by 16 m, on first use. */
+const footprints = lazy(() => {
+  const out = new Map<string, StreetPropItem[]>();
+  for (const i of Object.values(WORLD_STREET_PROPS).flat()) {
+    if (!FOOTPRINT[i.prop]) continue;
+    const k = `${Math.floor(i.x / 16)}:${Math.floor(i.z / 16)}`;
+    out.set(k, [...(out.get(k) ?? []), i]);
+  }
+  return out;
+});
 
 /** Is (x, z) within `room` of the footprint of a café's garden, a planter or shrubs? */
 export const inFootprint = (x: number, z: number, room: number): boolean => {
   const [cx, cz] = [Math.floor(x / 16), Math.floor(z / 16)];
   for (let i = cx - 1; i <= cx + 1; i++) {
     for (let k = cz - 1; k <= cz + 1; k++) {
-      for (const p of footprints.get(`${i}:${k}`) ?? []) {
+      for (const p of footprints().get(`${i}:${k}`) ?? []) {
         const f = FOOTPRINT[p.prop]!;
         const [dx, dz] = [x - p.x, z - p.z];
         const along = Math.abs(dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw));
@@ -176,8 +184,8 @@ export const inFootprint = (x: number, z: number, room: number): boolean => {
 
 /** A resident's place keeps a body and the room before its face clear (G-612): the seats, the wall spots, the activities. */
 const SPOT_ROOM = 0.8;
-const SPOTS: readonly GroundPoint[] = [...CROWD_SPOTS.map((s) => s.at), ...ACTIVITY_SPOTS.map((s) => s.at)];
-const bySpot = (x: number, z: number, half: number): boolean => SPOTS.some((s) => Math.abs(s.x - x) < 2 && Math.abs(s.z - z) < 2 && Math.hypot(s.x - x, s.z - z) < SPOT_ROOM + half);
+const spots = lazy((): readonly GroundPoint[] => [...CROWD_SPOTS.map((s) => s.at), ...ACTIVITY_SPOTS.map((s) => s.at)]);
+const bySpot = (x: number, z: number, half: number): boolean => spots().some((s) => Math.abs(s.x - x) < 2 && Math.abs(s.z - z) < 2 && Math.hypot(s.x - x, s.z - z) < SPOT_ROOM + half);
 
 /**
  * Does the game need a barrier `half` metres thick either side of its line (x, z), running along
@@ -189,10 +197,10 @@ export const barrierBlocked = (x: number, z: number, half = 0, dir?: GroundPoint
   inBuilding(x, z) ||
   !clearOfGame(x, z, 0.3 + half) ||
   DOOR_WAYS.some((d) => Math.abs(x - d.x) < 4 && Math.abs(z - d.z) < 4 && beforeDoor(x, z, d, half)) ||
-  crowdLanes.near(x, z, CROWD_ROOM + half, dir) ||
-  crowdLanes.near(x, z, CROWD_LINE + half) ||
-  carLanes.near(x, z, CAR_ROOM + half) ||
-  (!stepEdge && flights.near(x, z, FLIGHT_ROOM + half, dir)) ||
+  grids().crowd.near(x, z, CROWD_ROOM + half, dir) ||
+  grids().crowd.near(x, z, CROWD_LINE + half) ||
+  grids().cars.near(x, z, CAR_ROOM + half) ||
+  (!stepEdge && grids().flights.near(x, z, FLIGHT_ROOM + half, dir)) ||
   byDeck(x, z) ||
   (!stepEdge && onStepsOrZebra(x, z, half)) ||
   furnitureClearance(x, z) < FURNITURE_ROOM + half ||

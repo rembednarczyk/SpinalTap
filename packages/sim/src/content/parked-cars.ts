@@ -11,6 +11,7 @@ import { breaklineDistance } from "./lublin/breaklines";
 import { groundY, restingY, surfaceY } from "./lublin/terrain";
 import { clearOfGame } from "./street-props";
 import { KERB_ROOM, TRAFFIC_ROUTES, laneOffset, offsetLine, pointAt, projectOn, roadHalfWidth, turnedRound } from "./traffic";
+import { lazy, lazyArray } from "./lazy";
 
 /**
  * Cars parked along the kerbs and on Plac Zamkowy (ADR-0050), which really is a car park.
@@ -474,15 +475,20 @@ const overlap = (a: ParkedCar, b: ParkedCar): boolean => {
 /**
  * Every parked car of the city, on the paving drawn under its body (G-130), in a stable order;
  * the square's bays first, then the surface car parks' along their aisles, the kerbs' and the mapped kerb car parks', no two overlapping.
+ * Parked on first use (ADR-0114 E1b); the content's own hot loops read the plain array.
  */
-export const PARKED_CARS: readonly ParkedCar[] = [...squareCars(), ...aisleCars(), ...kerbCars(), ...bayCars()]
-  .reduce<ParkedCar[]>((kept, c) => (kept.some((k) => Math.hypot(k.x - c.x, k.z - c.z) < 8 && overlap(k, c)) ? kept : [...kept, c]), [])
-  .map((c) => ({ ...c, y: Math.round(restingY(underBody(c.x, c.z, c.yaw, c.model)) * 100) / 100 }));
+export const parkedCars: () => readonly ParkedCar[] = lazy(() =>
+  [...squareCars(), ...aisleCars(), ...kerbCars(), ...bayCars()]
+    .reduce<ParkedCar[]>((kept, c) => (kept.some((k) => Math.hypot(k.x - c.x, k.z - c.z) < 8 && overlap(k, c)) ? kept : [...kept, c]), [])
+    .map((c) => ({ ...c, y: Math.round(restingY(underBody(c.x, c.z, c.yaw, c.model)) * 100) / 100 })),
+);
+/** `parkedCars()` as an array, for the readers outside the content. */
+export const PARKED_CARS: readonly ParkedCar[] = lazyArray(parkedCars);
 
 /** The view of a parked car: drawn by the scenery. */
 let indexOfCar: Map<ParkedCar, number> | null = null;
 /** A car's place in `PARKED_CARS`; undefined for one parked elsewhere (P-1's bays). */
-const parkedIndex = (c: ParkedCar): number | undefined => (indexOfCar ??= new Map(PARKED_CARS.map((p, i) => [p, i]))).get(c);
+const parkedIndex = (c: ParkedCar): number | undefined => (indexOfCar ??= new Map(parkedCars().map((p, i) => [p, i]))).get(c);
 
 export const parkedView = (c: ParkedCar): ViewDescriptor => ({ kind: "vehicle", model: c.model, tint: c.tint, parked: true });
 
