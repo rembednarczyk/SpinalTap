@@ -104,7 +104,7 @@ export interface VehicleProps {
 export interface VehicleLook {
   readonly props?: VehicleProps | null;
   readonly variant?: VehicleVariant | null;
-  /** Phones (`low`): the variant's `-lite` model near. */
+  /** The Low quality (`low`, on any device, 4.12): the variant's `-lite` model near. */
   readonly lite?: boolean;
 }
 
@@ -247,7 +247,7 @@ export const vehicleTemplates = (
   const near = props && nearModel ? propsVehicle(props, nearModel, model, tintOf, gear) : model === "trolleybus" ? trolleybus(data) : kitCar(data, model, color);
   const farModel = fromProps(`${key}-far`);
   const far = props && farModel ? propsVehicle(props, farModel, model, tintOf) : farVehicle(data, model, color);
-  // The close-up of the nearest few (19.11), not on phones.
+  // The close-up of the nearest few (19.11), not at the Low quality (`lite`, any device).
   const highModel = look.lite ? undefined : fromProps(`${key}-hi`);
   const high = props && highModel ? propsVehicle(props, highModel, model, tintOf, gear) : undefined;
   // Or in a file of its own, loaded when needed (4.12): its name off the near model.
