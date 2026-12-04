@@ -4,7 +4,7 @@ import { ScenerySync, WORLD_SCENERY_CATALOG, groundY } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { RawTexture, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { MapCity, type MapView, isMapView } from "../src/renderer/mapcity/map-city";
+import { MapCity, type MapView } from "../src/renderer/mapcity/map-city";
 
 /**
  * #1349, round 2: Nowy Ratusz writes its data name ("Urząd Miasta Lublin") on its portico's
@@ -20,17 +20,21 @@ const CAR: Vec3 = { x: 0, y: 0, z: -2600 };
 const RATUSZ = "Urząd Miasta Lublin";
 const RATUSZ_CELL = "3:-1";
 
+/**
+ * One city streamed by the scenery's rings, its buildings only: the plaques' names come from them,
+ * and the ground (nearly 9 in 10 of a cell's build) and the furniture would only make it slow.
+ */
 const world = () => {
   const scene = new Scene(new NullEngine());
   const city = new MapCity({ scene, materials: new ToonMaterials(scene), shadow: null, quality: "high", signAtlas: RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene) });
   const port = {
     spawn: (id, view, t) => {
-      if (isMapView(view)) city.spawn(id, view as MapView, t.position);
+      if (view.kind === "building") city.spawn(id, view as MapView, t.position);
     },
     despawn: (id) => city.despawn(id),
   } as Partial<RenderPort> as RenderPort;
   const sync = new ScenerySync(port, WORLD_SCENERY_CATALOG);
-  /** One renderer frame: the scenery round the player at `at`, the flush, the update with the camera's focus. */
+  /** Renderer frames: the scenery round the player at `at`, the flush, the update with the camera's focus. */
   const frames = (n: number, at: { x: number; z: number }, focus: Vec3 = { ...at, y: groundY(at.x, at.z) + 1.7 }) => {
     for (let f = 0; f < n; f++) {
       sync.sync(at, []);
@@ -43,25 +47,20 @@ const world = () => {
 };
 
 describe("Nowy Ratusz's nameplate (#1349)", () => {
-  it("is on the portico at the start, after the way from the east and off the metro", { timeout: 120_000 }, () => {
-    const fresh = world();
-    fresh.frames(6, START);
-    expect(fresh.ratusz()).toBe(true);
-    fresh.scene.dispose();
-
-    // East first, where the name has no row, then over to Plac Łokietka.
-    const fromEast = world();
-    fromEast.frames(6, EAST);
-    expect(fromEast.ratusz()).toBe(false);
-    fromEast.frames(6, START);
-    expect(fromEast.ratusz()).toBe(true);
-    fromEast.scene.dispose();
-
+  it("is on the portico at the start, after the way from the east and off the metro", () => {
+    const w = world();
+    w.frames(6, START);
+    expect(w.ratusz()).toBe(true);
+    // East, where the name has no row (its cell stays in the rings), then back to Plac Łokietka.
+    w.frames(6, EAST);
+    expect(w.ratusz()).toBe(false);
+    w.frames(6, START);
+    expect(w.ratusz()).toBe(true);
     // The ride: the rider already on the platform, the camera in the car; then off the train.
-    const metro = world();
-    metro.frames(6, START, CAR);
-    metro.frames(6, START);
-    expect(metro.ratusz()).toBe(true);
-    metro.scene.dispose();
+    w.frames(6, START, CAR);
+    expect(w.ratusz()).toBe(false);
+    w.frames(6, START);
+    expect(w.ratusz()).toBe(true);
+    w.scene.dispose();
   });
 });
