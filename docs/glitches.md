@@ -2535,13 +2535,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine (renderer/clips)
 - Test przyjęcia: test silnika: najniższy wierzchołek wyciąganego kierowcy nad ziemią przy drzwiach w każdej chwili aktu pulled
 
-### G-1095 FIGURE_HEIGHT kamery 1,85 m po zmniejszeniu Seki do 1,68 m
-- Ważność: S4 · Zasięg: kamera TPP i kolizje kamery z sufitem
-- Opis: Weryfikator PR #1315 (3.12): camera-rig.ts:34 FIGURE_HEIGHT 1,85 m, Seki od 3.12 ma 1,68 m (skala 1,04). Kamera liczy prześwit nad postacią o 17 cm za wysoko; skutki do pomiaru (ciasne wnętrza, kadr TPP). Razem z EYE_HEIGHT w sim (osobny PR, ADR).
-- Status: zgłoszone
-- Pakiet właściciela: engine (camera)
-- Test przyjęcia: test kamery: prześwit liczony od wysokości modelu Seki
-
 ### G-1096 Wsiadanie, wysiadanie i wyciąganie przebijają górę drzwi niskiego auta
 - Ważność: S3 · Zasięg: każde wsiadanie i wysiadanie (Seki i NPC) oraz wyciąganie wysokich NPC, auto zbliżenia wielkości Countacha
 - Opis: Pomiar przy PR #1315 (3.12; wszystkie wierzchołki po skinningu względem dachu nad nimi, co 0,05 s): góra drzwi ok. 0,90 m nad ziemią przy progu. Wsiadanie: Seki 17,6 cm ponad (na main 29,5), NPC 11–40 cm; wysiadanie: Seki 14,6 cm (main 11,7), NPC 16–23 cm; wyciąganie: wygląd 2 2,8 cm, 3 8,7 cm, 4 6,0 cm. Klipy Mixamo są z wyższego auta. Decyzja użytkownika 3.12 „Podział”: osobne zadanie (dopasowanie klipów do niskich drzwi; wzorzec: osobne animacje wejścia na klasę pojazdu albo schylanie pod framugą jak ograniczenie prześwitu).
@@ -2550,12 +2543,23 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: car-seat-model: akty enter, exit, pulled, Seki i wyglądy 0–4, wszystkie wierzchołki pod dachem i górą drzwi
 - 3.12 (weryfikator #1315, runda 4): przy wsiadaniu i wysiadaniu wierzchołki modeli schodzą 12–34 cm pod jezdnię, tak samo na main; nie ustalono, czy to stopy, czy niewidoczna siatka. Sprawdzić przy dopasowaniu klipów (test przyjęcia: także nad jezdnią). Wyciąganie wysokich po #1315: wygląd 3 do 5,2 cm, wygląd 4 do 4,1 cm ponad górę drzwi; w grze ich nie ma, bo kierowcy są z puli niskich (#1319).
 
-### G-1097 Uciekający omijają przechodniów tła, których zapis nie trzyma
-- Ważność: S3 · Zasięg: zapis i wczytanie w trakcie ucieczki cywila obok przechodnia tła
-- Opis: standingNear (flee-pursuit.ts) liczy stojących przechodniów tła (ADR-0040). Nie ma ich w zapisie, a gra wczytana stawia ich kilka cm dalej, więc uciekający idzie inną drogą: save-load-crowd-panic, ziarno 9, krok 412 (hash 72cc8654 wobec 12bdae25), odsłonięte przez oczy Seki na 1,50 m (feat/oczy-seki).
-- Status: w naprawie (fix/uciekajacy-przechodnie)
-- Pakiet właściciela: sim (systems/ai)
-- Test przyjęcia: flee-standing-passerby: przechodzień tła nie jest przeszkodą uciekającego; save-load-crowd-panic z oczami 1,50 m
+### G-1098 Stojący przechodzień nie ustępuje biegnącemu, biegnący przenika przez niego
+- Ważność: S3 · Zasięg: ulice z tłumem, ucieczki i biegi NPC
+- Opis: Weryfikator #1322 (4.12): przechodzień tła, który stoi (pali, rozmawia), nie robi miejsca biegnącemu NPC, a biegnący przechodzi przez jego ciało. Po #1322 uciekający nie liczą przechodniów tła jako przeszkody (zapis ich nie trzyma, G-1097), więc ustąpić musi przechodzień: krok w bok albo odsunięcie, jak w modelu sił społecznych (Helbing, Molnár 1995), po stronie tłumu tła.
+- Status: nowe
+- Pakiet właściciela: sim (systems/ai, tłum tła)
+
+### G-1099 Strefa głowy gracza nad głową modelu Seki
+- Ważność: S4 · Zasięg: trafienia w głowę gracza
+- Opis: Weryfikator oczu Seki (4.12): ciało gracza w sim ma 1,8 m, a model Seki 1,68 m (FIGURE_HEIGHT, G-1095). Strefa głowy (armor-zones) leży więc ok. 12 cm nad głową modelu: strzał nad włosami liczy się jako trafienie w głowę. Ciało gracza i strefy powinny wynikać z wysokości modelu, z osobnym ciałem NPC.
+- Status: nowe
+- Pakiet właściciela: sim (bodies, armor-zones)
+
+### G-1100 Test seki-skirt w starej skali modelu 1,15
+- Ważność: S4 · Zasięg: testy engine
+- Opis: Weryfikator oczu Seki (4.12): packages/engine/test/seki-skirt.test.ts liczy spódnicę w skali 1,15, a Seki od #1315 ma skalę 1,04 (1,68 m). Test przechodzi, ale sprawdza inną postać niż w grze; przenieść na stałą skali z character-models.
+- Status: nowe
+- Pakiet właściciela: engine (renderer)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

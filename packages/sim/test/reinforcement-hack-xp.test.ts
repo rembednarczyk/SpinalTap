@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BASE_RAM, type DomainEvents, type DomainState, HACKED_MEMORY, type HeatState, NO_HEAT, QUICKHACK_XP, QUICKHACKS, type SaveSnapshot } from "@seki/core";
-import { type Entity, SIM_HZ, Simulation, gangerEntity } from "../src";
+import { type Entity, SIM_HZ, Simulation, gangerEntity, EYE_HEIGHT } from "../src";
 import { ALLEY_START, alleySim, collect, input } from "./helpers";
 
 /**
@@ -41,7 +41,7 @@ const ping = (sim: Simulation, target: Entity): readonly DomainEvents["Quickhack
     const dx = target.position.x - me.position.x;
     const dz = target.position.z - me.position.z;
     me.yaw = Math.atan2(dx, dz);
-    me.pitch = Math.atan2(me.position.y + 1.62 - (target.position.y + 1.25), Math.hypot(dx, dz));
+    me.pitch = Math.atan2(me.position.y + EYE_HEIGHT - (target.position.y + 1.25), Math.hypot(dx, dz));
     sim.step(input({ scan: true, quickhack: i === 0 ? 1 : 0 }));
   }
   expect(applied.map((a) => a.targetId)).toEqual([target.id]);

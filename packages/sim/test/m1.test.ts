@@ -199,8 +199,8 @@ describe("headshots", () => {
       for (let i = 0; i < 40 && hits().length === 0; i++) sim.step(input({ fire: true }));
       return hits()[0]!;
     };
-    // Eye at 1.62 m: aim slightly up for the head (>1.58 m at 4 m), down for the chest.
-    const head = damage(-0.03);
+    // Eye at 1.50 m (EYE_HEIGHT): aim up for the head (>1.58 m at 4 m), down for the chest.
+    const head = damage(-0.05);
     const body = damage(0.1);
     expect(head.zone).toBe("head");
     expect(body.zone).toBe("torso");

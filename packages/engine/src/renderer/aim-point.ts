@@ -1,3 +1,4 @@
+import { eyeHeightAt } from "@seki/sim";
 import { Matrix, Quaternion, Vector3 } from "../babylon";
 import type { CharacterRig } from "./character-rig";
 
@@ -11,9 +12,6 @@ import type { CharacterRig } from "./character-rig";
  * take it in as far as they are aimed (`character-poses.ts`, `two-hand-hold.ts`).
  */
 
-/** The simulation's eye height (`hitscan.ts`), standing and fully crouched. */
-const EYE = 1.62;
-const CROUCH_EYE = 1.14;
 /** How far along the look the player's gun points before any shot has gone further or nearer. */
 const LOOK_DISTANCE = 20;
 /** Nearer than this the point would swing the arm round wildly: it is taken this far off. */
@@ -46,7 +44,8 @@ export const aimShot = (rig: CharacterRig, from: { x: number; y: number; z: numb
 /** The player's look (the simulation's yaw and pitch, its crouch 0..1): the gun points along it, as far as the last shot went. */
 export const aimLook = (rig: CharacterRig, at: { x: number; y: number; z: number }, yaw: number, pitch: number, crouch: number): void => {
   const a = aimOf(rig);
-  const eye = EYE + (CROUCH_EYE - EYE) * Math.min(1, Math.max(0, crouch));
+  // The simulation's eye of the player (`hitscan.ts`), the same the camera sits at.
+  const eye = eyeHeightAt(crouch);
   const d = a.distance;
   a.point = new Vector3(at.x + Math.sin(yaw) * Math.cos(pitch) * d, at.y + eye - Math.sin(pitch) * d, at.z + Math.cos(yaw) * Math.cos(pitch) * d);
 };
