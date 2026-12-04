@@ -1,0 +1,142 @@
+# ADR-0115: Sceneria, teren i identyfikatory per kafel (ADR-0114 E1c i E2)
+
+Status: propozycja do przeglądu (4.12). Decyzja orkiestratora z 4.12: sceneria per chunk w ramach ADR-0114 (E1: ładowanie wokół gracza w promieniu większym niż histereza ADR-0014), razem ze stałymi slotami id per kafel (E2), w jednym etapie.
+
+## Kontekst
+Po ADR-0114 E1b i E1c część 1 cała treść miasta liczy się raz, przy starcie sesji: import `@seki/sim` 1,7–2,1 s, `setup` 1,7–2,1 s (node, 25 chunków, 0,95 km²). Koszt rośnie liniowo z miastem, na cały Lublin (ok. 150 razy więcej) to minuty. Wymusza go pięć miejsc, które czytają całe miasto naraz:
+- `RenderSync` przy pierwszej synchronizacji podaje rendererowi całe `WORLD_SCENERY` (8916 widoków), a `GameSession` tworzy je przy starcie;
+- engine zużywa je od razu: `map-city` (`MapFurniture.spawn(items)`, `touchNear(boundsOf(items))`), `cityPatrolWorld` i `cityDroneWorld` (memo z całego `WORLD_SCENERY`), `roomEmitters` w `room-sound-map` (cały `WORLD_SCENERY`), `planFarCity` (`chunk.props` chunków z `FAR_CHUNK_SLOTS`);
+- `StreamCatalog` czyta bryły wszystkich chunków (`props`, `street`, `rooms`) przy budowie, bo id z alokatora zależą od ich liczby;
+- teren (`SHAPED_TERRAIN`) i ulica (`WORLD_STREET_PROPS`) liczą się w całości przy imporcie; czyta je kilkadziesiąt modułów na najwyższym poziomie (22 733 odczytów terenu, E1b część 2);
+- zaparkowane auta mają porządek globalny: kolejne auto sprawdza nakładanie z każdym położonym wcześniej (`ParkedClash` przyspieszył to, ale nie podzielił).
+
+Identyfikatory dziś (stan 4.12):
+
+| Co | Schemat | Zależy od |
+|---|---|---|
+| Bryły i postacie chunka, urządzenia, metro, cele kontraktu, byty z gry | `IdAllocator` po kolei | liczby wszystkiego wcześniej w tabeli |
+| Bryły ulicy | `2_000_000 + order × 4000 + i` | miejsca chunka w tabeli |
+| Pokoje | `4_000_000 + order × 1000 + i` | j.w. |
+| Tłum, przechodnie | `1_000_000 + 1000 na chunk`, `3_980_000 + order × MAX` | j.w. |
+| Widoki scenerii | `5_000_000 + i` | pozycji w całym `WORLD_SCENERY` |
+
+Pomiar na dziś (chunk: bryły / postacie / ulica / pokoje / widoki): największy chunk `krakowskie-2-0` 156 / 11 / 904 / 21 / 612; `nabrzeze-w3` 565 brył (z alokatora); największy kafel `3_1` (4 chunki) 1819 bytów (58 / 15 / 1746 / 0) i 1722 widoki; kafel `1_-1` z samym `krakowskie-2-0` 1092 byty.
+
+Renderer rysuje budynki do 1400 m (`MAP_LOD.high.far`), grunt i meble do 650 m (`MAP_LOD.ground`, `PROP_LOD.far`), szczegół do 170 m. Symulacja trzyma byty w promieniu 30/44 m (ADR-0014), kafle w 172/236 m (ADR-0114 E0).
+
+Zapis (sprawdzone w `core/src/save/save-snapshot.ts` i `sim/src/simulation.ts`): nie zawiera żadnego `EntityId`.
+- Postacie są zapisane po kluczu (`EntitySnapshot.key`), drzwi po kluczu (`<door>#<leaf>`), a zabrane auta flagą po miejscu (G-978).
+- Wsparcie (`reinforcements`) i ciała (`strayBodies`) dostają przy wczytaniu nowe id z alokatora (`takeId`).
+- `streaming.loadedChunks` to id chunków.
+
+## Decyzja
+
+### 1. Źródło strumieniowania i dwa pierścienie scenerii
+- Źródłem jest pozycja gracza (jak w `WorldStreamer`), nie kamera. `RenderSync` jej nie zna, a tryb zdjęć i drony odlatują najwyżej kilkadziesiąt metrów.
+- Odległość liczy się do granic chunka, jak w ADR-0014 i przy wyborze kafli (`mapTilesWithin`). Chunk nie leży w siatce, więc nie wybieramy komórek siatki.
+- Dwa pierścienie (stałe w `core`, obok promieni kafli w `map-tile-port.ts`; to jedyna zmiana w `core/src/ports`, za zgodą z tego ADR-u):
+  - `SCENERY_FAR_RADIUS = 1500`, zwalnianie od `1564` (ćwierć kafla dalej, jak `MAP_TILE_UNLOAD_RADIUS`): budynki, teren, grunt, oznakowanie, wiaty, budynki gry (`KANAL_SCENERY`, `W3_SCENERY`);
+  - `SCENERY_NEAR_RADIUS = 700`, zwalnianie od `764`: meble i bariery (`street-props`), auta zaparkowane i w P-1/P-2, zielone i sklepowe listy Alchemii, detal pokoi.
+  - Wartości to najdalszy LOD jakości `high` plus zapas (1400 + 100, 650 + 50). Niższe jakości rysują bliżej, więc pierścień ich nie ogranicza.
+- Kafle: rysowanie wymaga warstwy `chunks` kafli w pierścieniu dalekim, więc dochodzi `MAP_TILE_DRAW_RADIUS = SCENERY_FAR_RADIUS + 64`. Dziś (E1a) gra i tak ładuje wszystkie kafle. Lekka warstwa „far” (obrysy i wysokości) jest poza tym ADR-em i przyjdzie, gdy pomiar pamięci jej zażąda.
+
+### 2. Kontrakt `RenderSync` i `RenderPort`
+- `RenderPort` się nie zmienia: `spawn`, `despawn(id, "unloaded")` przy wyjściu chunka z pierścienia, `clear` przy nowej grze i wczytaniu.
+- Nowy w sim `SceneryCatalog`: `chunks` (id w kolejności tabeli), `itemsOf(chunk, tier)` liczone leniwie per chunk, `viewId(chunk, tier, i)`. `RenderSync` dostaje katalog zamiast tablicy. Konstruktor z tablicą zostaje dla testów jako jeden chunk zawsze w pierścieniu.
+- Każda synchronizacja liczy chunki chciane w każdym pierścieniu z histerezą. Najpierw wyjścia: `despawn` w kolejności tabeli, widoki w odwrotnej kolejności. Potem wejścia: najbliższy chunk pierwszy, przy remisie kolejność tabeli, widoki w kolejności listy.
+- Budżet: najwyżej 2 wejścia chunk×pierścień na synchronizację w grze. Bez budżetu przy pierwszej synchronizacji po `clear`, która odbywa się za ekranem ładowania: etap `city` w `prepare` czeka na pierścienie wokół startu.
+- Zabrane auta (`takenParked`) działają per chunk jak dziś: widok zabranego auta nie wchodzi, a auto zabrane w trakcie wychodzi z `"removed"`.
+- Sceneria jest prezentacją, nie stanem symulacji. Kolejność wejść nie wpływa na hash. Wymóg: stan renderera po tych samych wejściach w dowolnej kolejności jest ten sam (test w engine), a wejście, wyjście i ponowne wejście daje stan jak samo wejście.
+
+### 3. Stałe sloty id per kafel (Hi/Lo z kafla)
+- Slot kafla: `tileSlot(col, row) = (row + 64) × 128 + (col + 64)` dla `col, row ∈ [−64, 63]` (32 × 32 km wokół początku układu; granice Lublina leżą do ok. 10 km od centrum). Generator odmawia kafla poza siatką.
+- Byty chunków z kafla: `TILE_ENTITY_BASE = 100_000_000 + slot × 20_000 + lokalny`.
+  - Lokalny numer biegnie po chunkach kafla w kolejności indeksu. W każdym chunku kolejność jak dziś: bryły, postacie, ulica, pokoje; potem urządzenia i elementy metra tych chunków.
+  - Zakres lokalny: `0–15 999` treść, `16 000–19 999` tłum i przechodnie (dziś do 1000 na chunk).
+- Widoki scenerii chunków z kafla: `TILE_VIEW_BASE = 1_000_000_000 + slot × 10_000 + lokalny`, po chunkach kafla, potem pierścień daleki przed bliskim, w kolejności listy.
+- Wszystkie id zostają poniżej 2³¹ (największe 1 163 839 999; byty kończą się na 427 679 999, więc zakresy się nie stykają).
+- Chunki spoza kafli (podłoga testu determinizmu, chunki z ręki: `nabrzeze-w3`, `stare-miasto-trasa-podziemna`, chunki testów) zostają przy dzisiejszych schematach. Dlatego złoty hash podłogi się nie zmienia.
+- Alokator obsługuje gracza, chunki spoza kafli, cele kontraktu i byty z gry. W Lublinie liczby z alokatora maleją, więc kolejność iteracji bytów w Lublinie zmienia się raz, w commicie 7. Lublin nie ma złotego hasha; test dwóch równych przebiegów zostaje.
+- `order` w indeksie zostaje jako kolejność tabeli miasta (od niej zależy treść, np. `mapChunkOf` bierze pierwszy chunk z punktem), ale przestaje wyznaczać id. Nowy chunk dostaje następny `order` i niczego nie przesuwa.
+- Przepełnienie:
+  - test CI sprawdza każdy kafel indeksu i pada, gdy kafel zużywa ponad połowę zakresu (dziś najwięcej 1819 z 16 000 bez urządzeń i metra, i 1722 z 10 000);
+  - w grze treść ponad zakres nie wchodzi, deterministycznie, jak dziś `slice(0, STREET_IDS_PER_CHUNK)`, z jednym błędem w konsoli; nigdy nie przesuwa sąsiadów.
+- Wzorzec: Hi/Lo (blokowe przydzielanie identyfikatorów, Fowler PoEAA, NHibernate). Różnica: „hi” nie jest wydawane w biegu, tylko wynika ze współrzędnych kafla, więc jest takie samo na każdej maszynie i po dodaniu kafla. Luki w numeracji są dozwolone.
+
+### 4. Zapis
+`SAVE_SCHEMA_VERSION` (54) się nie zmienia i nie ma migracji: zapis nie trzyma id bytów ani widoków (patrz Kontekst). Zapis sprzed zmiany wczytuje te same postacie po kluczach, te same drzwi i te same zabrane auta po miejscach. Test: zapis z gałęzi sprzed commitu 7 wczytany po nim daje ten sam `snapshot()` bez pól id. ADR-0114 zakładał migrację; po sprawdzeniu nie jest potrzebna.
+
+### 5. Odpowiedniki per chunk w engine
+- `map-city`: budynki, grunt, teren i meble już przychodzą i odchodzą po id (`spawn`, `despawn`, komórki 128 m przebudowywane po `touch`). Do dopilnowania: `despawn` mebli przebudowuje fasady przy nich (`touchNear`), jak robi to `spawn`. Test: dwie kolejności wejść dają ten sam plan komórek; wejście, wyjście i wejście daje plan jak samo wejście.
+- `patrol-world` i `drone-world`: zamiast memo z całego `WORLD_SCENERY`, części per chunk (drogi, place, powietrze nad budynkami i meblami) składane z widoków, które renderer trzyma. Plan tras tylko w zasięgu patroli. Id budynków z `viewId`, nie `SCENERY_ID_BASE + i`.
+- `room-sound-map`: emitery per chunk z pierścienia bliskiego, `room-scape` dodaje je i zdejmuje przy wejściu i wyjściu.
+- `far-city`: zastępniki tylko dla chunków w pierścieniu dalekim, a poza nim pierścienie wież jak dziś. `planFarCity` przestaje czytać `chunk.props` chunków spoza pierścienia. Do sprawdzenia przy commicie 5: `skyline.ts`.
+
+### 6. Teren per chunk, szwy parami
+- `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
+- `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
+- `WAY_RAMPS`: strome drogi czytają grunt chunków pod sobą, więc liczą się leniwie per droga, a chunk bierze drogi, które go dotykają.
+- `underDecks`: przyczółki mostów per chunk z sąsiadami w zasięgu pomostu.
+- `stitchSeams` przetwarza pary szwów (właściciel o grubszej siatce, przy remisie wcześniejszy w tabeli) w kolejności grubości siatki właściciela. Chunk C zależy więc od par, w których jest naśladowcą, a ich właściciele od par z jeszcze grubszymi siatkami. Domknięcie ma głębokość najwyżej liczby różnych rozmiarów siatki (dziś do 4).
+- Liczenie per chunk:
+  - lista par z indeksu (granice) i końcowych rozmiarów siatek; rozmiar wynika z predykatów `w3Grid`, `siteGrid`, `flightGrid` i `breakGrid` na pudełkach, bez kształtowania, co commit 2 sprawdza dla każdego;
+  - potem globalna pętla zawężona do domknięcia C, na kopiach siatek, w tej samej kolejności.
+- Test: każdy chunk liczony sam, we własnym grafie modułów, w trzech kolejnościach, równy `SHAPED_TERRAIN` co do bitu.
+- Moduły, które czytają teren na najwyższym poziomie, liczą wtedy tylko chunki, których dotykają. Te, które czytają wiele chunków, przechodzą na leniwe od największych (`street-props`, `alchemia/front-plaza`, `alchemia/index`, `metro`).
+
+### 7. `WORLD_STREET_PROPS` per chunk
+- `clear[c]` (odsiew `clearOfGame`) jest lokalny.
+- `kept[c]` zależy od straganów i miejsc postaci w zasięgu `STOCK_REACH` (2,6 m) i `FIGURE_REACH`, a `unhung` od kawałków w odległości 1 m. Chunk bierze więc `clear` sąsiadów, których granice są w tym zasięgu. Predykaty są ograniczone odległością, więc wynik jest ten sam.
+- Rekord staje się `lazyRecord` po chunku. Czytelnicy, którzy wyliczają całość przy imporcie, dostają chunki, których dotyczą:
+  - `furniture-index`: komórki per chunk leniwie;
+  - `traffic` (`:191`), `activity-spots`, `crowd-seats`;
+  - `district-targ`, `katedralny-detail`, `plac-zamkowy-*` (znane miejsca, czyli ich chunki);
+  - `barrier-room` (`footprints`, `DOOR_WAYS`).
+
+### 8. Zaparkowane auta i tłum (do decyzji przy commicie 9)
+- Tłum: pasy już powstają per chunk (`streetLanes`, `squareLanes`). Globalne są tylko indeksy (`grids()` w `barrier-room`, `offBarriers`, `offKerbParks`), więc da się je podzielić z tym samym wynikiem.
+- Auta: porządek jest globalny. `kerbCars` idzie po łańcuchach ulic przez wiele chunków, a każde auto zależy od wcześniejszych w odległości 8 m, które zależą od swoich wcześniejszych. Zasięgu tej zależności nie da się ograniczyć, więc dokładny podział nie istnieje. Opcje:
+  - (a) zostawić globalnie: dziś 0,5 s, na całe miasto ok. 75 s, odpada;
+  - (b) jednorazowa zmiana treści: auta kładzione per kafel, nakładanie sprawdzane w kaflu, a na krawędzi kafla przerwa przy krawężniku jak przy wjeździe (`JUNCTION_CLEAR`). Zmienia `PARKED_CARS` raz; flagi po miejscu (G-978) zostają ważne dla aut, które zostały.
+- Rekomendacja: (b) w osobnym PR-ze, z `pnpm scan:diff`, przeglądem `topography-curator` i decyzją użytkownika.
+- Decyzja użytkownika 4.12: (b), auta per kafel (`docs/decyzje.md`).
+
+### 9. Wzorce i różnice
+- **Unreal World Partition** (komórki siatki ładowane wokół źródeł strumieniowania, HLOD dla dali). U nas:
+  - chunki wybierane po odległości do granic, bo nie leżą w siatce;
+  - jedno źródło, czyli gracz;
+  - dwa pierścienie zamiast warstw HLOD, a rolę HLOD pełni `FarCity` i daleka siatka komórek `map-city`.
+- **Unity Addressables** (katalog z kluczem i skrótem, ładowanie po kluczu). Indeks kafli jest katalogiem z geometrią. Treść chunka liczy się leniwie i synchronicznie z kafli w pamięci, nie asynchronicznie.
+- **Hi/Lo i rezerwacja zakresów id**: jak w punkcie 3.
+- **Object Pool** (Nystrom, GoF). Nie pulujemy widoków: meble i budynki są wsadowane per komórka 128 m, więc pojedynczy widok to wpis w danych, nie obiekt sceny. Przed miganiem chroni histereza pierścieni i budżet wejść na klatkę. Puli używa `SpatialHash` (wolne uchwyty) i tak zostaje.
+- **Lazy Load / Ghost** (PoEAA) jak w E1b, teraz per chunk dla terenu, ulicy i scenerii.
+
+### 10. Plan commitów
+Bramki każdego commitu:
+- `pnpm typecheck`, `pnpm lint`, `pnpm depcheck`, `pnpm build`;
+- testy sim, engine i app;
+- skan glitchy bez nowych miejsc;
+- złoty hash podłogi bez zmian;
+- skróty dwunastu struktur miasta z E1b bez zmian, chyba że commit mówi inaczej;
+- test dwóch równych przebiegów Lublina;
+- pomiar przed i po: import, `setup`, heap; od commitu 4 także etap `city` w przeglądarce.
+
+1. docs: ten ADR (osobny PR).
+2. sim: teren per chunk z domknięciem szwów. Test: chunk sam, we własnym grafie, w trzech kolejnościach, równy całości.
+3. sim: `WORLD_STREET_PROPS` per chunk i czytelnicy z punktu 7. Test per chunk i kolejności.
+4. sim: `SceneryCatalog` i `RenderSync` z pierścieniami, na razie z dzisiejszymi id widoków (`5_000_000 + i` w kolejności dzisiejszej tablicy). Dziś całe miasto mieści się w pierścieniach, więc zbiór widoków po starcie jest ten sam co przed zmianą (test z fałszywym `RenderPort`). Test kolejności wejścia chunków: trzy kolejności i wyjście z ponownym wejściem dają ten sam stan portu.
+5. engine: odpowiedniki per chunk z punktu 5, test kolejności `map-city`, migawka `npr-perf` bez zmian.
+6. core i sim: sloty widoków per kafel. Test: dodanie kafla do sztucznego indeksu nie zmienia id widoków pozostałych kafli.
+7. core i sim: sloty bytów per kafel (z tłumem i przechodniami).
+   - Test: dodanie kafla nie zmienia id ani skrótów innych kafli.
+   - Test pojemności.
+   - Zapis sprzed commitu wczytuje się tak samo (punkt 4).
+   - Złoty hash podłogi bez zmian; przebieg Lublina zmienia się raz, z opisem w commicie.
+8. app: etap `city` w `prepare` czeka na pierścienie wokół startu. Kafle ładowane w `MAP_TILE_DRAW_RADIUS`, z ekranem błędu i ponowieniem (ryzyko z E1a).
+9. sim: auta per kafel według decyzji z punktu 8 (osobny PR, zmiana treści, `scan:diff`, kurator).
+
+## Konsekwencje
+- Gra liczy i rysuje tylko chunki w pierścieniach. Na dzisiejszej mapie (ok. 1 km średnicy) to nadal całe miasto, więc zysk w grze pojawi się dopiero z nowymi dzielnicami. Testy z fałszywym portem zyskują od commitu 4, jeśli umieszczą gracza z dala od reszty.
+- Id bytów Lublina zmieniają się raz (commit 7), a id widoków raz (commit 6). Zapis, złoty hash podłogi i treść się nie zmieniają.
+- Koszt: `RenderSync` i cztery części engine dostają stan per chunk, a do testów dochodzą testy kolejności. Zaparkowane auta wymagają jednorazowej zmiany treści (punkt 8).
+- Ryzyko: wejście chunka w trakcie gry kosztuje jego leniwe liczenie (teren, ulica, bariery). Budżet 2 wejść na synchronizację i zapas pierścieni ponad LOD (50 m w bliskim, przy 50 m/s auta to 1 s) muszą to zmieścić; pomiar przy commicie 4 na chunku `krakowskie-2-0`.
