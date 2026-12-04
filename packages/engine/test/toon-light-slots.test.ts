@@ -103,7 +103,7 @@ describe("the toon shader's light slots along a walk", () => {
     const lights = new ToonPointLights();
     lights.add("far", lamp(0, 0));
     const { share } = walk(lights, { x: 200, z: 0 }, { x: 0, z: 0 });
-    expect(share).toBeLessThan(0.1);
+    expect(share).toBeLessThan(0.05);
     expect(shares(lights).get("0,0")).toBe(1);
   });
 
