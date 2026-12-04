@@ -2,7 +2,7 @@ import type { Vec3 } from "@seki/core";
 import type { World } from "miniplex";
 import type { NavGraph } from "../content/builders";
 import type { Entity } from "./components";
-import { clearShot, lineOfSight } from "./hitscan";
+import { NPC_EYE_HEIGHT, clearShot, lineOfSight } from "./hitscan";
 
 /**
  * Navigation between levels (ADR-0021): a small hand-placed graph of transition points per
@@ -32,7 +32,8 @@ export const REACH = 120;
 /** A firing position lies this far inside the weapon range: the shooter stops short of the node. */
 const FIRING_MARGIN = ARRIVE + 1;
 
-const EYE = 1.62;
+/** A shooter's eye at its firing position (`eyeOf` of anyone but the player). */
+const EYE = NPC_EYE_HEIGHT;
 const CHEST = 1.25;
 
 const raise = (p: Vec3, dy: number): Vec3 => ({ x: p.x, y: p.y + dy, z: p.z });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BREACH_XP, BREACH_XP_PER_DAEMON, type Contract, QUICKHACKS, QUICKHACK_XP, type Vec3, contractTerminalKey } from "@seki/core";
-import { GENZO_SPOT, SIM_HZ, type Simulation, W3_TERMINAL_SPOTS, gangerEntity, ground, w3 } from "../src";
+import { GENZO_SPOT, SIM_HZ, type Simulation, W3_TERMINAL_SPOTS, gangerEntity, ground, w3, EYE_HEIGHT } from "../src";
 import { byKey, collect, input, run, streetSim, teleportPlayer } from "./helpers";
 
 /** XP from hacking (ADR-0059): the first quickhack on each target, and a breach that won daemons. */
@@ -18,7 +18,7 @@ const lookAt = (sim: Simulation, p: Vec3) => {
   const dx = p.x - me.position.x;
   const dz = p.z - me.position.z;
   me.yaw = Math.atan2(dx, dz);
-  me.pitch = Math.atan2(me.position.y + 1.62 - p.y, Math.hypot(dx, dz));
+  me.pitch = Math.atan2(me.position.y + EYE_HEIGHT - p.y, Math.hypot(dx, dz));
 };
 
 /** Holds the scanner (and hack `slot` on the first step) until the upload lands, then lets RAM come back. */

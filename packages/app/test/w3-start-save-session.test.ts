@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { type AudioPort, DIFFICULTY_PRESETS, INITIAL_PROGRESSION, SAVE_SCHEMA_VERSION, contractAlarmFlag, contractTag, xpForLevel } from "@seki/core";
 import { STORY_SOURCES } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence, decodeSave } from "@seki/persistence";
-import { type Entity, GENZO_SPOT, IdAllocator, SIM_HZ, W3_Y, lineOfSight, playerStatsOf, stateHash } from "@seki/sim";
+import { EYE_HEIGHT, type Entity, GENZO_SPOT, IdAllocator, SIM_HZ, W3_Y, lineOfSight, playerStatsOf, stateHash } from "@seki/sim";
 import { DEFAULT_SETTINGS, W3_SLICE_SLOT, createUiStore, translateText } from "@seki/ui";
 import { GameSession } from "../src/game-session";
 import { FakeRender, frame, setup, steps, teleport } from "./story-helpers";
@@ -57,7 +57,7 @@ const levelSix = async (seed?: number) => {
 
 const alive = (e: Entity) => (e.health?.current ?? 0) > 0;
 const hostiles = (session: GameSession, id: string): Entity[] => [...session.sim.world.with("enemy", "health")].filter((e) => e.tag === contractTag(id) && alive(e));
-const eye = (e: Entity) => ({ x: e.position.x, y: e.position.y + 1.62, z: e.position.z });
+const eye = (e: Entity) => ({ x: e.position.x, y: e.position.y + EYE_HEIGHT, z: e.position.z });
 const chest = (e: Entity) => ({ x: e.position.x, y: e.position.y + 1.25, z: e.position.z });
 const flat = (a: Entity, b: Entity) => Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z);
 

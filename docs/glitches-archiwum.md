@@ -2,6 +2,21 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1095 FIGURE_HEIGHT kamery 1,85 m po zmniejszeniu Seki do 1,68 m
+- Ważność: S4 · Zasięg: kamera TPP i kolizje kamery z sufitem
+- Opis: Weryfikator PR #1315 (3.12): camera-rig.ts:34 FIGURE_HEIGHT 1,85 m, Seki od 3.12 ma 1,68 m (skala 1,04). Kamera liczy prześwit nad postacią o 17 cm za wysoko; skutki do pomiaru (ciasne wnętrza, kadr TPP). Razem z EYE_HEIGHT w sim (osobny PR, ADR).
+- Status: naprawione (4.12, 1326 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: engine (camera)
+- Test przyjęcia: test kamery: prześwit liczony od wysokości modelu Seki
+- 3.12, gałąź feat/oczy-seki: FIGURE_HEIGHT 1,68 m i FIGURE_CROUCHED 1,30 m w body-fade.ts (model Seki 1,678 i 1,300 m), oczy gracza w sim 1,50 i 1,13 m (model 1,504 i 1,126 m), NPC bez zmian 1,62 i 1,14 m; test przyjęcia engine seki-eyes.test.ts (pada na 1,85 m: postać 17,2 cm nad modelem, prześwit nad głową). ADR-0097, sekcja „Oczy Seki”.
+
+### G-1097 Uciekający omijają przechodniów tła, których zapis nie trzyma
+- Ważność: S3 · Zasięg: zapis i wczytanie w trakcie ucieczki cywila obok przechodnia tła
+- Opis: standingNear (flee-pursuit.ts) liczy stojących przechodniów tła (ADR-0040). Nie ma ich w zapisie, a gra wczytana stawia ich kilka cm dalej, więc uciekający idzie inną drogą: save-load-crowd-panic, ziarno 9, krok 412 (hash 72cc8654 wobec 12bdae25), odsłonięte przez oczy Seki na 1,50 m (feat/oczy-seki).
+- Status: naprawione (4.12, 1322 scalony); wcześniej: w naprawie (fix/uciekajacy-przechodnie)
+- Pakiet właściciela: sim (systems/ai)
+- Test przyjęcia: flee-standing-passerby: przechodzień tła nie jest przeszkodą uciekającego; save-load-crowd-panic z oczami 1,50 m
+
 ### G-1093 Najwyższy z tłumu (1,92 m) za kierownicą przebija dach niskiego auta
 - Ważność: S3 · Zasięg: każde niskie auto (sedan zbliżenia) z kierowcą wyglądu 4 (1,92 m), akt drive
 - Opis: Wierzchołki po skinningu (car-seat-model, pomiar 3.12 przy PR #1315): czubek głowy do 1,035 m; gdy klip Driving odchyla głowę w tył, pod opadający dach (1,004–1,018 m), wychodzi do 2,3 cm ponad dach w chwilach 1,0–2,0 s. Wygląd 3 (1,84 m) i Seki mieszczą się. underRoof trzyma głowę 2 cm pod wysokością przy odchyleniu, ale wysokość ta dla 1,92 m jest już przy dachu.

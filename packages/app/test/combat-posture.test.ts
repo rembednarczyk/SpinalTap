@@ -165,7 +165,8 @@ describe("crosshair and crouch in the HUD", () => {
     const guard = byKey(session, "guard");
     const p = session.sim.player()!;
     teleport(p, guard.position.x, guard.position.z - 4, 0);
-    p.pitch = -0.03;
+    // From her eyes at 1.50 m (EYE_HEIGHT) up to the head of the 1.8 m guard, 4 m off (-0.03 from 1.62 m before 3.12).
+    p.pitch = -0.05;
     for (let i = 0; i < 60 && ui.getState().hitMarker === 0; i++) steps(session, 1, frame({ fire: true }));
     expect(ui.getState().hitZone).toBe("head");
     expect(audio.cues).toContain("critical");

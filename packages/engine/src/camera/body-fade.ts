@@ -8,6 +8,16 @@ const FADE_NEAR_FULL = 0.55;
 export const FADE_BODY_RADIUS = 0.42;
 /** Faded figure: the share of each dot cell left out; the dots that stay keep its shape readable. */
 export const FADE_MAX = 0.75;
+/**
+ * Height of the player's figure the TPP camera fades when it is in the way (G-275), standing and
+ * crouched: her model's top (Seki 1.68 m at scale 1.04, 1.30 m in the crouch pose; 1.85 m before
+ * 3.12, G-1095). `seki-eyes.test.ts` measures it on the model, as the eyes of `eyeHeightAt`.
+ */
+export const FIGURE_HEIGHT = 1.68;
+export const FIGURE_CROUCHED = 1.3;
+
+/** The figure's height for a crouch amount (0 standing .. 1 crouched). */
+export const figureHeightAt = (crouch: number): number => FIGURE_HEIGHT + (FIGURE_CROUCHED - FIGURE_HEIGHT) * Math.min(1, Math.max(0, crouch));
 
 const smooth = (t: number): number => {
   const c = Math.min(1, Math.max(0, t));

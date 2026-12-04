@@ -30,6 +30,7 @@ import {
   phoneKnot,
   stateHash,
   worldTimeScale,
+  EYE_HEIGHT,
 } from "../src";
 import { byKey, byOyaji, collect, input, run, teleportPlayer, streetSim, untilCrew } from "./helpers";
 import { scanName } from "../src/systems/scanner-system";
@@ -57,7 +58,7 @@ const tough = (sim: Simulation) => {
 /** Turns the player to look straight at a point (the scanner's focus follows the view). */
 const lookAt = (sim: Simulation, p: Vec3) => {
   const me = sim.player()!;
-  const eyeY = me.position.y + 1.62;
+  const eyeY = me.position.y + EYE_HEIGHT;
   const dx = p.x - me.position.x;
   const dz = p.z - me.position.z;
   me.yaw = Math.atan2(dx, dz);

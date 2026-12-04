@@ -6,3 +6,4 @@ export * from "./audio-port";
 export * from "./persistence-port";
 export * from "./clock-port";
 export * from "./random-port";
+export * from "./map-tile-port";

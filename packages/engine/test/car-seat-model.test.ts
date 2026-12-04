@@ -2,8 +2,8 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 // @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
 import { readFileSync } from "node:fs";
 import { type CarPose, type Transform, driverSeat, vehicleSpec } from "@seki/core";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, Scene, Vector3 } from "../src/babylon";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { type AbstractMesh, Scene, Vector3, VertexBuffer } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -28,7 +28,6 @@ import { readModelFile, serveModels } from "./game-models";
 
 const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest;
 const SEAT = driverSeat(vehicleSpec("hatchback"));
-afterEach(() => vi.unstubAllGlobals());
 
 const at = (n: { computeWorldMatrix(force: boolean): { getTranslation(): Vector3 } } | null): Vector3 => n!.computeWorldMatrix(true).getTranslation();
 
@@ -56,7 +55,7 @@ const surfacesAt = (x: number, z: number): number[] => {
   return ys.sort((p, q) => p - q);
 };
 
-/** The figure's skinned vertices in the world (its pose as drawn). */
+/** The figures' skinned vertices in the world (their pose as drawn). */
 const skinned = (meshes: readonly AbstractMesh[]): Vector3[] => {
   const out: Vector3[] = [];
   for (const m of meshes) {
@@ -69,11 +68,57 @@ const skinned = (meshes: readonly AbstractMesh[]): Vector3[] => {
   return out;
 };
 
-const seatAll = async (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): Promise<Scene> => (await seatViews(act, who)).scene;
+interface Seated {
+  readonly scene: Scene;
+  readonly views: CharacterViews;
+  readonly seated: Transform;
+}
 
-const seatViews = async (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): Promise<{ scene: Scene; views: CharacterViews; seated: Transform }> => {
+/**
+ * Seated scenes a test only read, by act and figures, kept for the next test that seats the same
+ * and moves them. Each scene loads its files anew, and the loader skins every vertex of a skinned
+ * mesh to bound it: about 0.6 s a figure, most of a test that reads (CI's unit test time, 4.12).
+ */
+const kept = new Map<string, Promise<Seated>>();
+const engines: NullEngine[] = [];
+const keyOf = (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): string => `${act}:${who.map(([id]) => id).join(",")}`;
+
+/** A seated scene to read only: kept for the next test that seats the same. */
+const seatToRead = (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): Promise<Seated> => {
+  const key = keyOf(act, who);
+  const seated = kept.get(key) ?? seatViews(act, who);
+  kept.set(key, seated);
+  return seated;
+};
+
+/** A seated scene to move: the one a test before only read, else a new one. */
+const seatToMove = (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): Promise<Seated> => {
+  const key = keyOf(act, who);
+  const seated = kept.get(key);
+  kept.delete(key);
   serveModels();
-  const scene = new Scene(new NullEngine());
+  return seated ?? seatViews(act, who);
+};
+
+// The scenes no test keeps go with their engines: Babylon holds every engine, and with it the files' vertex data (G-620).
+afterEach(async () => {
+  vi.unstubAllGlobals();
+  const keep = new Set((await Promise.all(kept.values())).map((s) => s.scene.getEngine()));
+  for (const e of engines.splice(0)) {
+    if (keep.has(e)) engines.push(e);
+    else e.dispose();
+  }
+});
+afterAll(() => {
+  kept.clear();
+  for (const e of engines.splice(0)) e.dispose();
+});
+
+const seatViews = async (act: CarPose["act"], who: readonly [number, CharacterDescriptor][]): Promise<Seated> => {
+  serveModels();
+  const engine = new NullEngine();
+  engines.push(engine);
+  const scene = new Scene(engine);
   const views = new CharacterViews({
     scene,
     materials: new ToonMaterials(scene),
@@ -93,6 +138,7 @@ const seatViews = async (act: CarPose["act"], who: readonly [number, CharacterDe
 
 const bone = (scene: Scene, id: number, name: string) => scene.getTransformNodeByName(`e${id}-m-J_Bip_${name}`);
 
+const HEROINE: readonly [number, CharacterDescriptor][] = [[1, { kind: "heroine" } as CharacterDescriptor]];
 /** The heroine and the street's looks 0 and 2 (short-legged), 3 and 4 (long-legged, 1.84 and 1.92 m). */
 const STREET: readonly [number, CharacterDescriptor][] = [
   [1, { kind: "heroine" } as CharacterDescriptor],
@@ -142,36 +188,103 @@ const roofAt = (x: number, z: number): number | null => {
   return roofGrid.layers[k]! >= 2 && roofGrid.top[k]! >= 0.85 ? roofGrid.top[k]! : null;
 };
 
+/** A skinned mesh's data that do not change from frame to frame, read once. */
+interface Skin {
+  readonly bind: ArrayLike<number> | null;
+  readonly index: ArrayLike<number> | null;
+  readonly weight: ArrayLike<number> | null;
+  readonly indexExtra: ArrayLike<number> | null;
+  readonly weightExtra: ArrayLike<number> | null;
+}
+const skins = new WeakMap<AbstractMesh, Skin>();
+const skinOf = (m: AbstractMesh): Skin => {
+  let skin = skins.get(m);
+  if (!skin) {
+    const extra = m.numBoneInfluencers > 4;
+    skin = {
+      // A face's shape keys change from frame to frame: read with them each frame.
+      bind: m.morphTargetManager ? null : m.getVerticesData(VertexBuffer.PositionKind),
+      index: m.getVerticesData(VertexBuffer.MatricesIndicesKind),
+      weight: m.getVerticesData(VertexBuffer.MatricesWeightsKind),
+      indexExtra: extra ? m.getVerticesData(VertexBuffer.MatricesIndicesExtraKind) : null,
+      weightExtra: extra ? m.getVerticesData(VertexBuffer.MatricesWeightsExtraKind) : null,
+    };
+    skins.set(m, skin);
+  }
+  return skin;
+};
+
+/**
+ * How far the meshes' skinned vertices go over the roof where each is (m, worst; -Infinity under no
+ * roof), their pose as drawn. Skinned as Babylon's `getPositionData(true, true)` skins them (its
+ * `ApplySkeleton`: the bones' matrices summed by weight, the vertex through the sum), without a copy
+ * of the mesh and a matrix object a vertex: those were two thirds of a test's time on CI (4.12).
+ */
+const blend = new Float64Array(16);
+const addBones = (bones: Float32Array, index: ArrayLike<number>, weight: ArrayLike<number>, k: number): void => {
+  for (let j = 0; j < 4; j++) {
+    const wt = weight[k + j]!;
+    if (!(wt > 0)) continue;
+    const o = Math.floor(index[k + j]!) * 16;
+    for (let e = 0; e < 16; e++) blend[e]! += bones[o + e]! * wt;
+  }
+};
+const overRoof = (meshes: readonly AbstractMesh[]): number => {
+  let worst = -Infinity;
+  for (const m of meshes) {
+    const skin = skinOf(m);
+    const pos = skin.bind ?? m.getPositionData(false, true);
+    if (!pos) continue;
+    m.skeleton?.prepare(true);
+    const bones = m.skeleton && skin.index && skin.weight ? m.skeleton.getTransformMatrices(m) : null;
+    const w = m.computeWorldMatrix(true).m;
+    for (let i = 0, k = 0; i < pos.length; i += 3, k += 4) {
+      let x = pos[i]!;
+      let y = pos[i + 1]!;
+      let z = pos[i + 2]!;
+      if (bones) {
+        blend.fill(0);
+        addBones(bones, skin.index!, skin.weight!, k);
+        if (skin.indexExtra && skin.weightExtra) addBones(bones, skin.indexExtra, skin.weightExtra, k);
+        const b = blend;
+        const r = x * b[3]! + y * b[7]! + z * b[11]! + b[15]!;
+        const bx = (x * b[0]! + y * b[4]! + z * b[8]! + b[12]!) / r;
+        const by = (x * b[1]! + y * b[5]! + z * b[9]! + b[13]!) / r;
+        z = (x * b[2]! + y * b[6]! + z * b[10]! + b[14]!) / r;
+        x = bx;
+        y = by;
+      }
+      const h = x * w[3]! + y * w[7]! + z * w[11]! + w[15]!;
+      const wy = (x * w[1]! + y * w[5]! + z * w[9]! + w[13]!) / h;
+      if (wy < 0.8) continue;
+      const roof = roofAt((x * w[0]! + y * w[4]! + z * w[8]! + w[12]!) / h, (x * w[2]! + y * w[6]! + z * w[10]! + w[14]!) / h);
+      if (roof !== null) worst = Math.max(worst, wy - roof);
+    }
+  }
+  return worst;
+};
+
 /**
  * How far the figures' skinned vertices go over the roof where each is (m, worst), every `step` s of the
- * act's clip.
+ * act's clip from `from` s (seated anew there) to `to` s.
  */
-const worstOverRoof = async (act: "drive" | "pulled", who: readonly [number, CharacterDescriptor][], step: number): Promise<number> => {
-  const { scene, views, seated } = await seatViews(act, who);
+const worstOverRoof = async (act: "drive" | "pulled", who: readonly [number, CharacterDescriptor][], step: number, from = 0, to = CLIP_LENGTH[act]): Promise<number> => {
+  const { scene, views, seated } = await seatToMove(act, who);
   let worst = -Infinity;
-  for (let t = 0; t <= CLIP_LENGTH[act] + 1e-6; t += step) {
+  for (let k = Math.round(from / step); k * step <= to + 1e-6; k++) {
+    const t = k * step;
     for (const [id] of who) views.move(id, { ...seated, car: { ...seated.car!, t } });
     views.update(1 / 30);
-    for (const [id] of who) {
-      for (const v of skinned(scene.meshes.filter((m) => m.name.startsWith(`e${id}-`) && m.getTotalVertices() > 0 && m.isEnabled()))) {
-        if (v.y < 0.8) continue;
-        const roof = roofAt(v.x, v.z);
-        if (roof !== null) worst = Math.max(worst, v.y - roof);
-      }
-    }
+    for (const [id] of who) worst = Math.max(worst, overRoof(scene.meshes.filter((m) => m.name.startsWith(`e${id}-`) && m.getTotalVertices() > 0 && m.isEnabled())));
   }
   return worst;
 };
 
 describe("a dressed model at a car's wheel (ADR-0097)", () => {
   it.each(["drive", "pulled"] as const)("%s: its hip joints on the seat, the heroine's and the street's short and tall", { timeout: 60000 }, async (act) => {
-    // The street's looks 0 and 2 are short-legged, 3 and 4 long-legged.
-    const who: [number, CharacterDescriptor][] = [
-      [1, { kind: "heroine" } as CharacterDescriptor],
-      ...[0, 2, 3, 4].map((look): [number, CharacterDescriptor] => [100 + look, { kind: "npc", preset: "civilian", look } as CharacterDescriptor]),
-    ];
-    const scene = await seatAll(act, who);
-    for (const [id] of who) {
+    // Read only: the scene goes on to the test that moves the same figures in the same act.
+    const { scene } = await seatToRead(act, STREET);
+    for (const [id] of STREET) {
       expect(bone(scene, id, "C_Head"), `e${id} dressed`).not.toBeNull();
       const hips = (at(bone(scene, id, "L_UpperLeg")).y + at(bone(scene, id, "R_UpperLeg")).y) / 2;
       expect(hips, `e${id}'s hip joints`).toBeCloseTo(SEAT.y, 1);
@@ -181,7 +294,7 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
   it("never throws a head across the car: the heroine's and the street's, getting in, at the wheel, getting out, pulled out (verifier, 3.12)", { timeout: 240000 }, async () => {
     // Held under the roof by turning the torso the nearer way, a pulled driver's head went over the top in
     // one frame, 0.6-0.7 m. The clips themselves move a head up to 0.16 m in 0.05 s (main, 3.12).
-    const { scene, views, seated } = await seatViews("drive", STREET);
+    const { scene, views, seated } = await seatToMove("drive", STREET);
     for (const act of ["enter", "drive", "exit", "pulled"] as const) {
       const last = new Map<number, Vector3>();
       let worst = 0;
@@ -203,7 +316,7 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
     // Out by the door the limit fell under the hips: the street's bent back over the road (look 3's head
     // 7 mm over it) and their heads ran 0.12-0.24 m a frame. Off the clip alone (main): heads 0.25-0.35 m
     // over the hips at the lowest, at most 0.054 m a frame.
-    const { scene, views, seated } = await seatViews("pulled", STREET);
+    const { scene, views, seated } = await seatToMove("pulled", STREET);
     const last = new Map<number, Vector3>();
     let [step, low] = [0, Infinity];
     for (let t = 0; t <= CLIP_LENGTH.pulled + 1e-6; t += 1 / 60) {
@@ -221,28 +334,36 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
     expect(step).toBeLessThan(0.065);
   });
 
-  it("a street car's driver, whichever file of the drivers' pool, wholly under the roof at the wheel and pulled out (ADR-0097, user's decision of 3.12, G-1093)", { timeout: 120000 }, async () => {
-    // Only the short drive the low sports car, as in a Countach: the tallest of the street (1.84, 1.92 m)
-    // went 3.2 cm through its roof at the wheel and 5.1 cm through the door's top pulled out.
+  // Only the short drive the low sports car, as in a Countach: the tallest of the street (1.84, 1.92 m)
+  // went 3.2 cm through its roof at the wheel and 5.1 cm through the door's top pulled out.
+  const drivers = (): [number, CharacterDescriptor][] => {
     const pool = GAME.pools?.driver ?? [];
     expect(pool.length).toBeGreaterThan(0);
-    const drivers = pool.map((spec, k): [number, CharacterDescriptor] => {
+    return pool.map((spec, k): [number, CharacterDescriptor] => {
       const look = Array.from({ length: 1000 }, (_, i) => i).find((i) => pickFromPool(pool, i)?.url === spec.url);
       expect(look, spec.url).toBeDefined();
       return [200 + k, { kind: "npc", preset: "civilian", driver: true, look } as CharacterDescriptor];
     });
-    expect(await worstOverRoof("drive", drivers, 0.1)).toBeLessThan(0);
-    expect(await worstOverRoof("pulled", drivers, 0.05)).toBeLessThan(0);
+  };
+
+  it("drive: a street car's driver, whichever file of the drivers' pool, wholly under the roof (ADR-0097, user's decision of 3.12, G-1093)", { timeout: 120000 }, async () => {
+    expect(await worstOverRoof("drive", drivers(), 0.1)).toBeLessThan(0);
   });
 
-  it("drive: the heroine wholly under the roof, every vertex where it is, the whole clip through (verifier, 3.12)", { timeout: 120000 }, async () => {
-    // Laid back, the back of her head went 1.9 cm through the roof falling to the rear window.
-    // At the wheel her head moves under 5 mm in 0.05 s (the continuity test above), so every 0.1 s will do.
-    expect(await worstOverRoof("drive", [[1, { kind: "heroine" } as CharacterDescriptor]], 0.1)).toBeLessThan(0);
+  // Pulled out, in two halves of the clip, each seated anew at its start: the pose at a time of the clip
+  // is the same whichever frames came before it (seated anew at 1.8 s, the same to the bit; at 0.9 s,
+  // within 0.1 mm, the hair's springs), and the whole clip in one test was over half its time on CI
+  // (13 s at main's pace, 4.12).
+  it.each([
+    ["first", 0, CLIP_LENGTH.pulled / 2 - 0.025],
+    ["second", CLIP_LENGTH.pulled / 2, CLIP_LENGTH.pulled],
+  ] as const)("pulled: a street car's driver, whichever file of the drivers' pool, wholly under the roof and the door's top, the clip's %s half (ADR-0097, 3.12, G-1093)", { timeout: 120000 }, async (_, from, to) => {
+    expect(await worstOverRoof("pulled", drivers(), 0.05, from, to)).toBeLessThan(0);
   });
 
   it("drive: the heroine wholly between the car's floor and its roof, her legs out to the pedals (3.12)", { timeout: 60000 }, async () => {
-    const scene = await seatAll("drive", [[1, { kind: "heroine" } as CharacterDescriptor]]);
+    // Read only: the scene goes on to the test of the whole clip below.
+    const { scene } = await seatToRead("drive", HEROINE);
     const body = skinned(scene.meshes.filter((m) => m.name.startsWith("e1-") && m.getTotalVertices() > 0 && m.isEnabled()));
     expect(body.length).toBeGreaterThan(1000);
     const floor = surfacesAt(SEAT.x, SEAT.z)[0]!;
@@ -262,4 +383,11 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
       expect(foot.y).toBeLessThan(floor + 0.15);
     }
   });
+
+  it("drive: the heroine wholly under the roof, every vertex where it is, the whole clip through (verifier, 3.12)", { timeout: 120000 }, async () => {
+    // Laid back, the back of her head went 1.9 cm through the roof falling to the rear window.
+    // At the wheel her head moves under 5 mm in 0.05 s (the continuity test above), so every 0.1 s will do.
+    expect(await worstOverRoof("drive", HEROINE, 0.1)).toBeLessThan(0);
+  });
+
 });

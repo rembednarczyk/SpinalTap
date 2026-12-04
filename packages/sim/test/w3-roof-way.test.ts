@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Contract, QUICKHACKS, contractAlarmFlag, contractTag, type Vec3 } from "@seki/core";
-import { SIM_HZ, Simulation, W3_CABIN, W3_CORE_BLIND_SPOT, W3_LAYOUT, W3_PIPE_LADDER, W3_PLATFORM, W3_ROOF, W3_ROOF_N, W3_VIRUS_TERMINAL, W3_Y, w3 } from "../src";
+import { SIM_HZ, Simulation, W3_CABIN, W3_CORE_BLIND_SPOT, W3_LAYOUT, W3_PIPE_LADDER, W3_PLATFORM, W3_ROOF, W3_ROOF_N, W3_VIRUS_TERMINAL, W3_Y, w3, eyeHeightAt } from "../src";
 import { inZone } from "../src/world/disguise";
 import { byKey, collect, input, run, teleportPlayer } from "./helpers";
 
@@ -62,7 +62,7 @@ const rebootOptics = (sim: Simulation, camKey: string, crouch: boolean): void =>
   const cam = byKey(sim, camKey)!.position;
   const [dx, dz] = [cam.x - me.position.x, cam.z - me.position.z];
   me.yaw = Math.atan2(dx, dz);
-  me.pitch = Math.atan2(me.position.y + (crouch ? 1.14 : 1.62) - cam.y, Math.hypot(dx, dz));
+  me.pitch = Math.atan2(me.position.y + eyeHeightAt(crouch ? 1 : 0) - cam.y, Math.hypot(dx, dz));
   sim.step(input({ scan: true, quickhack: 2, crouch }));
   run(sim, Math.ceil(QUICKHACKS.reboot_optics.upload * SIM_HZ) + 1, input({ scan: true, crouch }));
 };

@@ -1,0 +1,13 @@
+{
+  "name": "@seki/bundle-size",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Size of the game's JS bundle by source area (minified and gzip), from the build's source maps (ADR-0114 E0).",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -124,18 +124,27 @@ export const clearSight = (world: World<Entity>, from: Vec3, to: Vec3): boolean 
 /** Would a shot from `from` reach `to`: nothing static between but the still figures (G-1035)? */
 export const clearShot = (world: World<Entity>, from: Vec3, to: Vec3): boolean => lineOfSight(world, from, to, true, "shot");
 
-export const EYE_HEIGHT = 1.62;
-/**
- * Eye height fully crouched, for line of sight and the first-person camera. It sits a little below
- * the head of the rig's crouch pose (about 1.22 m since the shallower crouch): it is the eye, not the head.
+/*
+ * Eye heights over the feet, standing and fully crouched (m): one source for the lines of sight, the
+ * shots and the cameras (ADR-0097, "Oczy Seki"). Pattern: a character's own eye heights in the
+ * character controllers of engines (Unreal's `BaseEyeHeight` and `CrouchedEyeHeight` per pawn), here
+ * per figure. The player's are her model's eyes (Seki 1.68 m, `seki.vrm` at scale 1.04: 1.50 m, and
+ * 1.13 m in the crouch pose; `seki-eyes.test.ts` measures them); before 3.12 she was 1.88 m with
+ * eyes at 1.62 m. Everyone else keeps the crowd's 1.62 m and 1.14 m (models 1.59-1.92 m tall).
  */
-export const CROUCH_EYE_HEIGHT = 1.14;
+export const EYE_HEIGHT = 1.5;
+export const CROUCH_EYE_HEIGHT = 1.13;
+export const NPC_EYE_HEIGHT = 1.62;
+export const NPC_CROUCH_EYE_HEIGHT = 1.14;
 const CHEST_HEIGHT = 1.25;
 
-/** Eye height for a crouch amount (0 standing .. 1 crouched). The camera uses the same curve. */
-export const eyeHeightAt = (crouch: number): number => EYE_HEIGHT + (CROUCH_EYE_HEIGHT - EYE_HEIGHT) * Math.min(1, Math.max(0, crouch));
+/** Eye height for a crouch amount (0 standing .. 1 crouched): the player's, or with `player` false anyone else's. The camera uses the same curve. */
+export const eyeHeightAt = (crouch: number, player = true): number => {
+  const [standing, crouched] = player ? [EYE_HEIGHT, CROUCH_EYE_HEIGHT] : [NPC_EYE_HEIGHT, NPC_CROUCH_EYE_HEIGHT];
+  return standing + (crouched - standing) * Math.min(1, Math.max(0, crouch));
+};
 
-export const eyeOf = (e: Entity): Vec3 => ({ x: e.position.x, y: e.position.y + eyeHeightAt(crouchOf(e)), z: e.position.z });
+export const eyeOf = (e: Entity): Vec3 => ({ x: e.position.x, y: e.position.y + eyeHeightAt(crouchOf(e), e.player === true), z: e.position.z });
 
 /** Centre of the torso, where AI aims; lower while crouched. */
 export const chestOf = (e: Entity): Vec3 => {
