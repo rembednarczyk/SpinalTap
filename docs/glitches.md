@@ -2602,6 +2602,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
 - Test przyjęcia: skan vehicle-closeup-cabin-open i vehicle-closeup-seat bez kluczy veh-cyber-hi
 
+### G-1107 Czarna łata osłony przed tylnym kołem Porsche w zbliżeniu
+- Ważność: S4 · Zasięg: veh-porsche-hi, widok z boku z bliska
+- Opis: Plastik osłony 930 przed tylnym kołem (x≈0,84, z≈−0,7) świeci jak czarna łata: po upraszczaniu normalne wierzchołków są skręcone wobec nawinięcia. Na main podobna ciemna osłona, w #1361 (zbliżenia 12k) bez zmian. Zrzut: scratchpad auta-12k/porownanie/porsche-bok-dzien.png. Znalezione przy #1361.
+- Status: otwarte
+- Pakiet właściciela: tools (city_vehicle_looks), engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
