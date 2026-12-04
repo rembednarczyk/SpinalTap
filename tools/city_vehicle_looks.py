@@ -64,8 +64,6 @@ GLOW_AT = {'lamp-tail': 0.0}
 # The share of the phone's budget its lamps get (1 / this): a fifth, not `city_vehicles.reduce`'s tenth, half to the
 # round headlights and half to the rear's light bar, so neither collapses into the other (night, ADR-0058).
 LITE_LAMPS = 5
-# The share of the phone's budget a look's self-lit accents (LEDs, plates) get on their own (1 / this, `_lite`).
-LITE_ACCENTS = 25
 
 
 def _image(j, blob, mat, side=1024):
@@ -392,26 +390,25 @@ def _close_up(key, HP, HN, HUV, HM, wheels, opts, credit):
     return m, extras
 
 
-def _lite(P, roles, target, _reduce, height=None, lit=(), spare=0):
+def _lite(P, roles, target, _reduce, height=None, spare=0):
     """The phone's version (`city_vehicles.reduce` with no bound on the error): its lamps and tyres on their own,
     then the rest on what they leave. A source car of many small parts (lamps of a few pieces each, trims) holds
     the quadrics' error at its default over the phone's budget. With `height` (a look's `lite_height`), the rest
-    with its corners' height as an attribute of that weight (`_rest_by_height`). A look's accents' (`city_vehicle_
-    accents.versions`): its self-lit roles `lit` piece by piece, and `spare` triangles left by the rest to its stripe."""
-    lamps, qem = target // LITE_LAMPS // 2, (lambda Q, R, t: qem_simplify(Q, R, t, 1.0))
-    groups = [(lambda r: r == 'headlight', lamps, qem), (lambda r: r in GLOWS, lamps, qem), (lambda r: r in WHEELS[0], target // WHEELS[1], qem)]
-    if lit:
-        groups.insert(1, (lambda r: r in lit, target // LITE_ACCENTS, lambda Q, R, t: accents.by_piece(Q, R, t, qem)))
+    with its corners' height as an attribute of that weight (`_rest_by_height`); `spare` triangles taken off the
+    headlights' and the tyres' shares for a look's accents (`city_vehicle_accents.lite`; off the rest's, from 12 of
+    them on, the 930's lost its driver's door's panel)."""
+    lamps = target // LITE_LAMPS // 2
+    groups = [(lambda r: r == 'headlight', lamps - spare // 2), (lambda r: r in GLOWS, lamps), (lambda r: r in WHEELS[0], target // WHEELS[1] - (spare + 1) // 2)]
     rest = np.ones(len(P), bool)
     outP, outR = [], []
-    for test, budget, simplify in groups:
+    for test, budget in groups:
         sel = np.array([test(r) for r in roles]) & rest
         rest &= ~sel
         if sel.any():
-            Q, R = simplify(P[sel], [r for r, k in zip(roles, sel) if k], budget)
+            Q, R = qem_simplify(P[sel], [r for r, k in zip(roles, sel) if k], budget, 1.0)
             outP.append(Q)
             outR += R
-    simplify = (lambda Q, R, t: _rest_by_height(Q, R, t, height)) if height else qem
+    simplify = (lambda Q, R, t: _rest_by_height(Q, R, t, height)) if height else (lambda Q, R, t: qem_simplify(Q, R, t, 1.0))
     Q, R = simplify(P[rest], [r for r, k in zip(roles, rest) if k], target - spare - sum(len(q) for q in outP))
     return np.concatenate(outP + [Q]), outR + R
 
@@ -475,10 +472,10 @@ def build_look(folder, out_dir, key, body, src, opts):
     hroles = [_role(m, p, n, opts) for m, p, n in zip(HM, HP, HN)]
     striped = None
     if opts.get('accents'):
-        (HP, hroles), (SP, sroles) = accents.palette(HP, HN, HUV, HM, hroles, opts)
+        SP, sroles = accents.palette(HP, HN, HUV, HM, hroles, opts)
         striped = (np.concatenate([SP, WP]), sroles + wroles)
     models, extras = [], {}
-    near, lite, far = accents.versions(opts.get('accents'), lambda Q, R, t, lit=(), spare=0: _lite(Q, R, t, None, opts.get('lite_height'), lit, spare), striped)
+    near, lite, far = accents.versions(opts.get('accents'), lambda Q, R, t, spare=0: _lite(Q, R, t, None, opts.get('lite_height'), spare), striped)
     for k, Q, r in lods(key, np.concatenate([HP, WP]), hroles + wroles, lite=lite, far=far, near=near):
         flat = Q.reshape(-1, 3)
         Q = fit(Q, body, min(float(np.ptp(flat[:, 1])), SIZE[body][1]))

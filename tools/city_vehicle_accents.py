@@ -6,8 +6,10 @@ the skin and the palette of the look's own files (no mesh and no draw call of th
 - the number plates (`plate`): self-lit, Lublin's "LU" and a number drawn in the close-up's cell `plate-lit`
   (`city_vehicle_accent_cells`), each plate's triangles projected on its box;
 - the faction's stripe (`livery`): a band along the sides in a faction's colour, the close-up's by a projection of
-  the side's paint into a cell whose texels say paint (tinted) or stripe (lit), the palette's versions' cut into
-  their mesh (`split`) on a swatch the engine tints (`VehicleVariant.livery`), the far version's a patch of colour;
+  the side's paint into a cell whose texels say paint (tinted) or stripe (lit), the near palette version's cut into
+  its mesh (`split`) on a swatch the engine tints (`VehicleVariant.livery`), the far version's a patch of colour;
+- on the phone's version (`lite`) the stripe, the LEDs and the plates laid over its simplified body as quads of their
+  swatches (projected decals), the triangles they take off its headlights' and tyres' shares;
 - the dashboard's navigation screen: a part of the built cabin (`nav` of its options, `city_vehicle_cabin`), seen
   from the seat in the close-up only.
 
@@ -173,84 +175,99 @@ def close_up(P, N, UV, names, opts):
 
 def palette(P, N, UV, names, roles, opts):
     """The palette's versions' body (triangles and their roles `roles`) with the look's accents on their swatches
-    (`accents`' `roles`): with the LED strips split off and the plates, and the same with the stripe cut in, each as
-    (triangles, roles). The phone's version is simplified from the first, its stripe a decal (`lite`): the cut's
-    edges stop where the stripe's sides end, short of the paint's other triangles, and the simplification kept them
-    as borders (its body held at some 160 of 350 triangles, with holes along them)."""
+    (`accents`' `roles`): the LED strips split off, the plates lit and the stripe cut in, as (triangles, roles). The
+    near and far versions are made from it; the phone's from the body as it was, its accents laid over it (`lite`)."""
     acc = opts['accents']
+    plain = np.array(roles, object)
+    plain[names == acc['plate']] = acc['roles']['plate']
     # Each triangle's role and whether it is a LED carried through the cuts as attributes (the same at its three
     # corners, so they stay as they are along its edges).
     col = lambda a: np.repeat(np.asarray(a, float)[:, None, None], 3, 1)
     V, names, led = leds(np.concatenate([P, N, UV, col(np.arange(len(P)))], -1), names, acc['led'])
-    out = np.array(roles, object)[np.round(V[:, 0, 8]).astype(int)]
+    out = plain[np.round(V[:, 0, 8]).astype(int)]
     out[led] = acc['roles']['led']
-    out[names == acc['plate']] = acc['roles']['plate']
     V2, _, stripe = stripe_cut(np.concatenate([V[..., :8], col(np.arange(len(V)))], -1), names, acc['livery'])
     cut = out[np.round(V2[:, 0, 8]).astype(int)]
     cut[stripe] = acc['roles']['livery']
     print(f"  accents: {int(led.sum())} LED triangles, {int((names == acc['plate']).sum())} plate, {int(stripe.sum())} stripe")
-    return (V[..., :3], list(out)), (V2[..., :3], list(cut))
+    return V2[..., :3], list(cut)
 
 
 def versions(acc, simplify, striped=None):
-    """The near, phone's and far versions' makers for `city_vehicles.lods`. `simplify(P, roles, target, lit, spare)`:
-    the look's phone's simplification (`city_vehicle_looks._lite`), `lit` the roles it reduces on their own, `spare`
-    the triangles its body leaves. Without accents those as they were; with them the near and far versions out of
-    `striped` (`palette`'s second, with the wheels), the phone's self-lit accents on their own (the rear's light bar
-    keeps its share) and its stripe a decal (`lite`), the far version with its patches (`far`)."""
+    """The near, phone's and far versions' makers for `city_vehicles.lods`. `simplify(P, roles, target, spare)`: the
+    look's phone's simplification (`city_vehicle_looks._lite`), `spare` the triangles its body leaves. Without
+    accents those as they were; with them the near and far versions out of `striped` (`palette`'s, with the wheels),
+    the phone's accents laid over its body (`lite`), the far version's patches over its boxes (`far`)."""
     if not acc:
         return None, (lambda P, R, t, _reduce: simplify(P, R, t)), far_lod
-    roles = acc['roles']
-    lit = {roles['led'], roles['plate']}
-    return ((lambda _P, _R, t: reduce(*striped, t)), (lambda P, R, t, _reduce: lite(P, R, t, lambda Q, S, n, spare: simplify(Q, S, n, lit, spare), acc)),
-            (lambda _P, _R: far(*striped, roles)))
+    return ((lambda _P, _R, t: reduce(*striped, t)), (lambda P, R, t, _reduce: lite(P, R, t, simplify, acc, striped)),
+            (lambda _P, _R: far(*striped, acc['roles'])))
 
 
-def lite(P, roles, target, simplify, acc):
-    """The phone's version: simplified with the stripe's triangles as paint, then the stripe laid over its sides as a
-    decal (`decal`), the triangles it takes spared by the simplification (`spare`), until both fit the budget. At 350
-    triangles a band of its own role kept 3 of them, and cut into the simplified mesh it took some 150 (its side's
-    triangles span it whole)."""
+def lite(P, roles, target, simplify, acc, striped):
+    """The phone's version: its body simplified as it was, then the accents laid over it (`decal`, `_overlays`), the
+    triangles they take spared by the simplification (`spare`), until all fit the budget. Cut into its mesh (or
+    split off it) they cost more and left holes: at 350 triangles a band of the stripe's own role kept 3 of them,
+    and cut into the simplified mesh it took some 150 (its side's triangles span it whole); with the LEDs split off
+    the simplification kept the cuts' edges as borders: 187 rays through the body where the near version stops them
+    (of 1508), 139 on main, 141 so."""
     spec, role = acc['livery'], acc['roles']['livery']
-    plain = ['paint' if r == role else r for r in roles]
     spare = 0
     for _ in range(8):
-        Q, R = simplify(P, plain, target, spare)
-        D = decal(Q, R, spec)
-        print(f'  phone: body {len(Q)}, stripe {len(D)} (spared {spare})')
-        if len(Q) + len(D) <= target:
-            return np.concatenate([Q, D]), list(R) + [role] * len(D)
-        spare += len(Q) + len(D) - target
-    raise SystemExit("the stripe does not fit the phone's budget")
+        Q, R = simplify(P, roles, target, spare)
+        D = decal(Q, R, spec, span=0.8)
+        O, orl = _overlays(Q, R, striped, acc)
+        print(f'  phone: body {len(Q)}, stripe {len(D)}, LEDs and plates {len(O)} (spared {spare})')
+        if len(Q) + len(D) + len(O) <= target:
+            return np.concatenate([Q, D, O]), list(R) + [role] * len(D) + orl
+        spare += len(Q) + len(D) + len(O) - target
+    raise SystemExit("the accents do not fit the phone's budget")
 
 
+def _overlays(P, roles, striped, acc):
+    """The LEDs and the plates over a simplified body P [T, 3, 3], as (triangles, roles), where the near version
+    (`striped`) has them: the sills' a decal over its sides' paint (`decal`, a quad or two a side) as high as the
+    near version's, the spoiler's and the plates' a quad each off the body's ends (`_end`)."""
+    S, sroles = striped
+    S = np.asarray(S)[..., :3]
+    sroles = np.array(sroles)
+    c = S.mean(1)
+    led, plate = sroles == acc['roles']['led'], sroles == acc['roles']['plate']
+    sill = S[led & (c[:, 1] < 0.5)].reshape(-1, 3)
+    lo, hi = sill.min(0), sill.max(0)
+    # From the simplified rocker's foot (some 5 cm over the near version's: rays as low pass under it).
+    foot = _foot(P, roles, lo[1], np.linspace(lo[2], hi[2], 9))
+    out = [decal(P, roles, {'band': (foot, foot + hi[1] - lo[1]), 'z': (lo[2], hi[2]), 'slant': 0.0, 'min_x': 0.5}, span=0.8)]
+    out_roles = [acc['roles']['led']] * len(out[0])
+    for sel, role, front in ((led & (c[:, 1] >= 0.5), 'led', False), (plate & (c[:, 2] > 0), 'plate', True), (plate & (c[:, 2] < 0), 'plate', False)):
+        if sel.any():
+            out.append(_end(P, S[sel].reshape(-1, 3), front))
+            out_roles += [acc['roles'][role]] * 2
+    return np.concatenate(out), out_roles
 
-def by_piece(P, roles, target, simplify):
-    """The phone's self-lit accents simplified piece by piece (the triangles sharing corners: each sill's strip, the
-    spoiler's, each plate), each to its share of `target` by its triangles, at least 2. Simplified as one the
-    sills' strips took the spoiler's share (all 10 of 350 triangles on them, 4.12)."""
-    _, corner = np.unique(np.round(P.reshape(-1, 3), 4), axis=0, return_inverse=True)
-    corner = corner.reshape(-1, 3)
-    parent = np.arange(int(corner.max()) + 1)
 
-    def find(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
+def _end(P, v, front):
+    """A quad over the box of points `v` facing the car's front (+z) or back, `PATCH` off the body P [T, 3, 3] there
+    or off the points, whichever stands further out."""
+    a, b = v.min(0), v.max(0)
+    s = 1.0 if front else -1.0
+    at, t = _hits(P, np.array([[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 4.0 * s]]), np.array([0.0, 0.0, -s]))
+    z = s * (max(s * (b[2] if front else a[2]), 4.0 - t[0] if at[0] >= 0 else -np.inf) + PATCH)
+    return _quad((a[0], a[1], z), (b[0], a[1], z), (b[0], b[1], z), (a[0], b[1], z), (0, 0, s))
 
-    for a, b, c in corner:
-        for u in (b, c):
-            ra, ru = find(a), find(u)
-            parent[max(ra, ru)] = min(ra, ru)
-    piece = np.array([find(a) for a in corner[:, 0]])
-    outP, outR = [], []
-    for p in piece[np.sort(np.unique(piece, return_index=True)[1])]:
-        sel = piece == p
-        Q, R = simplify(P[sel], [r for r, k in zip(roles, sel) if k], max(2, target * int(sel.sum()) // len(P)))
-        outP.append(Q)
-        outR += list(R)
-    return np.concatenate(outP), outR
+
+def _foot(P, roles, low, zs, step=0.01, reach=0.12):
+    """The median height over stations `zs` on both sides of a body P [T, 3, 3] where a ray across the car first
+    meets its sides' paint, from `low` up by `step` (no higher than `reach` over it; `low` without any)."""
+    found = []
+    for s in (1, -1):
+        for z in zs:
+            for y in np.arange(low, low + reach, step):
+                at, t = _hits(P, np.array([[2.0 * s, y, z]]), np.array([-s, 0.0, 0.0]))
+                if at[0] >= 0 and roles[at[0]] == 'paint' and 2.0 - t[0] > 0.5:
+                    found.append(y)
+                    break
+    return float(np.median(found)) if found else low
 
 def _hits(P, origins, direction):
     """The first triangle of P [T, 3, 3] each ray from `origins` [n, 3] along `direction` meets, and how far (-1 and
