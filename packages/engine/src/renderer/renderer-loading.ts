@@ -53,6 +53,19 @@ export class RendererLoading {
     });
   }
 
+  /**
+   * The game is stepped by hand (the app's fixed-step loop paused: tests that `freeze` and `step`,
+   * the reference still): the city builds whole, as behind the loading screen. Its slices are for
+   * play; under SwiftShader a frame takes a second and its tenth built a cell or two, so a
+   * teleport's shot waited 37–43 s on the queue against 20–23 s before (#1355, `glitch-shots`).
+   */
+  stepped = false;
+
+  /** The map city builds every cell due in this frame, not a slice of it (ADR-0115 commit 5): behind the loading screen or while the game is stepped by hand. */
+  get whole(): boolean {
+    return this.prep.active || this.stepped;
+  }
+
   /** The start under way leads nowhere any more (back to the title). */
   cancel(): void {
     this.runs++;

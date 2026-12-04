@@ -42,6 +42,11 @@ export class NameRows {
 
   constructor(private readonly entries: MapEntries) {}
 
+  /** Names are chosen round a place (the player has stood somewhere); before, every name may take a row. */
+  get focused(): boolean {
+    return this.chosen !== null;
+  }
+
   /** May a cell's plaque take a row for `name`? */
   allows(name: string): boolean {
     return this.chosen === null || this.chosen.has(name) || PINNED.has(name);

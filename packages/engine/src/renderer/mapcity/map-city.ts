@@ -6,11 +6,12 @@ import type { ToonMaterials } from "../../npr/toon-material";
 import type { CityProps } from "../city-props";
 import { SPAN_MAX } from "./canyon-plan";
 import { CellBuilder } from "./cell-builder";
+import { CellQueue } from "./cell-queue";
 import { SiteTexts, siteBoardSpots } from "./construction/site-signs";
 import { FaraHoloState, faraHoloSpot } from "./fara-holo-signs";
 import { type MapLod, streamCells } from "./cell-stream";
 import { landmarkAt } from "./landmarks";
-import { type CellLod, MapCells, cellMeshes, releaseCell } from "./map-cells";
+import { type CellLod, MapCells, cellMeshes } from "./map-cells";
 import { closeOff } from "./interior-mode";
 import { type MapCityStats, mapCityMeshes, mapCityStats } from "./map-city-stats";
 import { MapEntries } from "./map-entries";
@@ -47,6 +48,8 @@ export interface MapCityDeps {
   readonly siteTexts?: SiteTexts;
   /** The fara's hologram on or off (ADR-0108); on without. */
   readonly faraHolo?: FaraHoloState;
+  /** Milliseconds for the cells' slice of a frame (tests); `performance.now` by default. */
+  readonly now?: () => number;
 }
 
 const toRing = (outline: readonly { x: number; z: number }[], at: Vec3): P2[] => cleanRing(outline.map((p) => ({ x: p.x + at.x, z: p.z + at.z })));
@@ -84,6 +87,10 @@ export class MapCity {
   /** The fara's hologram's state and the version of it the cells were built with. */
   private readonly faraHolo: FaraHoloState;
   private faraSeen = 0;
+  /** The furniture views' boxes: the facades by them build again when they go, as when they came (ADR-0058). */
+  private readonly furnitureBoxes = new Map<EntityId, Box2>();
+  /** The cells due to build again, all at once or nearest first in a frame's slice (ADR-0115 commit 5). */
+  private readonly queue: CellQueue;
 
   constructor(private readonly deps: MapCityDeps) {
     this.look = new MapLook(deps);
@@ -95,6 +102,7 @@ export class MapCity {
     this.furniture = new MapFurniture({ scene: deps.scene, materials: deps.materials, quality: deps.quality });
     this.lamps = new SceneLamps(deps.materials);
     this.lod = MAP_LOD[deps.quality];
+    this.queue = new CellQueue({ cells: this.cells, builder: this.builder, names: this.names, now: deps.now ?? (() => performance.now()) });
     const terrain = deps.materials.get("mapTerrain");
     // Terrain gives way in depth to the surfaces laid on it, at any distance.
     terrain.zOffset = 2;
@@ -120,8 +128,11 @@ export class MapCity {
     this.despawn(id);
     if (view.kind === "street-props") {
       this.furniture.get().spawn(id, view.items, at);
+      if (view.items.length === 0) return;
+      const box = boundsOf(view.items.map((p) => ({ x: p.x + at.x, z: p.z + at.z })));
+      this.furnitureBoxes.set(id, box);
       // The awnings keep clear of the furniture (ADR-0058): the facades by it are rebuilt.
-      if (this.furniture.facadeProps && view.items.length > 0) this.grid.touchNear(boundsOf(view.items.map((p) => ({ x: p.x + at.x, z: p.z + at.z }))));
+      if (this.furniture.facadeProps) this.grid.touchNear(box);
       return;
     }
     if (view.kind === "terrain") {
@@ -164,6 +175,10 @@ export class MapCity {
     const street = this.furniture.current;
     if (street?.has(id)) {
       street.despawn(id);
+      // And again when it goes (ADR-0115 point 5): the awnings reach where it stood.
+      const box = this.furnitureBoxes.get(id);
+      this.furnitureBoxes.delete(id);
+      if (box && this.furniture.facadeProps) this.grid.touchNear(box);
       return;
     }
     const t = this.entries.terrains.get(id);
@@ -210,8 +225,14 @@ export class MapCity {
     return this.entries.surfaceLift(x, y, z);
   }
 
-  /** Rebuilds what changed: terrain meshes and the cells' far, sign and ground meshes. */
-  flush(): boolean {
+  /**
+   * Rebuilds what changed: terrain meshes and the cells' far, sign and ground meshes. With a `slice`
+   * (ms, `frameSlice`) and the place to start `from` (the player, the rider's destination platform),
+   * the cells nearest it first, till the slice is spent but at least one, and the rest in the next
+   * frames (ADR-0115 commit 5); without, every cell (a reset, the loading screen, the reference
+   * frame, tests). The picture once the queue is through is the same.
+   */
+  flush(slice = Infinity, from: P2 | null = null): boolean {
     let changed = this.furniture.current?.flush() ?? false;
     // The sites' board texts changed (another language, ADR-0087 stage 2): the cells with boards build their signs again.
     if (this.siteTexts.version !== this.textsSeen) {
@@ -232,22 +253,12 @@ export class MapCity {
       this.namesStale = false;
       if (this.names.refresh()) this.names.mark(this.cells.values());
     }
-    const dirty = [...this.cells].filter(([, cell]) => cell.dirty || cell.signsDirty);
-    // Every row of the names atlas is given back before any is taken again (#1349): the names chosen always fit.
-    for (const [key, cell] of dirty) {
-      changed = true;
-      this.builder.releaseNames(cell);
-      if (!cell.dirty) continue;
-      releaseCell(cell);
-      if (cell.buildings.size === 0 && cell.grounds.size === 0) this.cells.delete(key);
-    }
-    // A cell whose plaques' names changed builds its signs alone, from its frames.
-    for (const [key, cell] of dirty) {
-      if (!cell.dirty) this.builder.signs(cell);
-      else if (this.cells.has(key)) this.builder.cell(cell);
-      cell.dirty = false;
-    }
-    return changed;
+    const due = [...this.cells].filter(([, cell]) => cell.dirty || cell.signsDirty);
+    if (due.length === 0) return changed;
+    // Before the first update no names are chosen yet and there is no player to start from: everything at once.
+    if (Number.isFinite(slice) && from && this.names.focused) this.queue.nearest(due, from, slice);
+    else this.queue.all(due);
+    return true;
   }
 
   /**
@@ -283,9 +294,9 @@ export class MapCity {
     return this.waiting === 0;
   }
 
-  /** Near cells and street props still to build after the last update (the loading bar, ADR-0057). */
+  /** Cells, near cells and street props still to build after the last update (the loading bar, ADR-0057). */
   get waiting(): number {
-    return this.waitingNear + (this.furniture.current?.waiting ?? 0);
+    return this.queue.pending + this.waitingNear + (this.furniture.current?.waiting ?? 0);
   }
 
   /** The facade props have loaded (ADR-0058): the near meshes are rebuilt with them. */

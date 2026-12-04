@@ -99,6 +99,33 @@ Zasada: obraz w danym miejscu zależy od miejsca, nie od drogi dojazdu. Sondy ku
 - `room-sound-map`: emitery per chunk z pierścienia bliskiego, `room-scape` dodaje je i zdejmuje przy wejściu i wyjściu.
 - `far-city`: zastępniki tylko dla chunków w pierścieniu dalekim, a poza nim pierścienie wież jak dziś. `planFarCity` przestaje czytać `chunk.props` chunków spoza pierścienia. Do sprawdzenia przy commicie 5: `skyline.ts`.
 
+#### Wykonanie (commit 5, część pierwsza, 4.12)
+Zrobione: budżet przebudowy komórek z §2, indeks gruntów w `touch`, `despawn` mebli w `map-city` i test połączeń klatki. Reszta punktu 5 i fokus cieni na pasażerze: niżej, z planem.
+- **Indeks gruntów.** `MapCells.touch` pyta `MapEntries.groundsWithin` (`BinIndex` nad `SpatialHash` z core, kosze 32 m, jak indeksy budynków i dróg) zamiast przeglądać grunty każdej komórki. Sonda przyjazdu #1349 (start → Nabrzeże, NullEngine): synchronizacja w pierwszej klatce skoku (7970 wywołań portu) 460 → 39 ms. Start (7543 widoków) bez zmian: synchronizacja 1,7–1,9 s przed, 1,6–2,2 s po, flush 7,0–7,8 s przed, 6,9–7,1 s po (2 pary przemiennie, load 3,3–3,7). Na starcie każda komórka jest brudna, a dawna pętla je pomijała; drogi był przegląd czystych komórek po `flush`. Wzorzec: Spatial Partition (Nystrom, „Game Programming Patterns”). Różnica: zapytanie o pudełko, nie o punkt, a pudełka są domknięte.
+- **Budżet przebudowy.** `MapCity.flush(slice, from)`:
+  - kolejka komórek brudnych od najbliższej `from`, w budżecie czasu `frameSlice` (8 ms albo 10% długości klatki, do 200 ms, stałe wspólne ze `StreetProps`), co najmniej jedna komórka na klatkę;
+  - bez budżetu: `clear`, ekran ładowania (`RendererLoading.preparing`), klatka referencyjna i testy, więc start i `prepare` robią to samo co przed zmianą;
+  - komórka czekająca zostaje ze starymi siatkami, więc w obrazie nie ma dziur. Wiersze atlasu nazw dla nazw już niewybranych oddaje od razu razem ze swoimi znakami, więc wybrane nazwy zawsze się mieszczą (#1349);
+  - `streamCells` nie buduje szczegółu komórki czekającej ze starych ram, a `waiting` liczy komórki czekające (pasek ładowania, `settled`).
+  - Pomiar (NullEngine, load 2–3): skok start → Nabrzeże, najdłuższy flush 484 → 116 ms (14 klatek zamiast 4); pierwsze klatki jazdy metrem do doków 563 → 182 ms (22 klatki jazdy zamiast 4); przyjazd 0 wywołań i 0 ms flushu, jak po #1349.
+  - Budżetu 8 ms nie da się dotrzymać co do klatki, bo jedna komórka kosztuje 10–190 ms, a grunt to ok. 9/10 tego czasu. Następny krok: budowa komórki jako zadanie wznawiane po kawałkach gruntu, jak `continueNear` w `StreetProps`.
+  - Wzorzec: Unreal World Partition, czyli komórki od źródła strumieniowania z limitem czasu na klatkę (`s.LevelStreamingActorsUpdateTimeLimit`). Do tego Update Method i kolejka zdarzeń z „Game Programming Patterns”: brudne komórki to kolejka scalająca powtórzone `touch`, opróżniana co klatkę. Różnice: kolejka ma priorytet odległości, nie FIFO; źródło jest jedno (gracz albo pasażer); gra nigdy nie czeka na kolejkę (Unreal przy `bBlockOnSlowStreaming` czeka), a całość buduje tylko ekran ładowania.
+- **Meble.** `despawn` mebli robi `touchNear` na pudełku zapamiętanym przy `spawn`, więc markizy fasad nie zostają wycięte wokół mebli, których już nie ma. Test: dwie kolejności wejść i wyjście z ponownym wejściem dają te same siatki szczegółu, a samo wyjście daje siatki jak bez mebli.
+- **Test połączeń klatki** (uwaga weryfikatora #1349). Czysta funkcja `frameFocus(target, ride, eye)` daje `BabylonRenderer.frame` dwa miejsca:
+  - `light`: cień i sloty świateł;
+  - `place`: nazwy i kolejność budowy komórek, na jeździe peron celu.
+  Renderer bierze z niej oba, a test sprawdza je pieszo, za kierownicą, w metrze i bez gracza. Ścigane auto floty (#1347) ma własną funkcję z testem na main (`streetVehicles`, `vehicle-chase.test.ts`, #1352), więc `frameFocus` go nie powtarza. Pełny renderer pod NullEngine odpada, bo `Stage` wymaga `Engine` z płótnem i potoku efektów.
+- **Cienie i sloty świateł na pasażerze: niezrobione.** Dwa powody:
+  - shader oświetla księżycem wszystko poza kwadratem cienia (`moonShadow`: „Outside the square: lit”), a wagon stoi 2,6 km od miasta. Z kwadratem przy peronie celu dach wagonu przestaje go zasłaniać i wnętrze dostaje księżyc;
+  - sloty świateł nic by nie zyskały. `SceneLamps` i inne części rejestrują światła w promieniu od kamery (`LIGHT_REGISTER_REACH`), więc przy peronie nie byłoby czego wybrać, a dwa światła sufitu wagonu (bez priorytetu) straciłyby sloty. Przeskok fokusu ponad 10 m (`SLOT_CUT`) i tak ustawia sloty od razu.
+  - Koszt na przyjeździe to jedno przerysowanie statycznych rzucających cień (GPU), nie przebudowa. Gdyby było potrzebne, wagon dostanie tryb „wnętrza bez księżyca” (jak `IndoorFade` W-3), a rejestracja świateł przejdzie z oka na źródło. To zmiana wyglądu wagonu, do decyzji.
+- **Wczytanie zapisu z wagonu.** `clear()` zeruje jazdę w rendererze, symulacja parkuje gracza w pierwszym kroku bez `MetroDeparted`, a `MetroController.reset` celowo pokazuje ulicę (G-1048). Do przyjazdu `place` to więc kamera, nie peron. Propozycja bez zmiany `RenderPort`: aplikacja po wczytaniu z `domain.metro.ride` woła `renderer.setMetroRide({ from, to, seconds: reszta })`, tą samą drogą co przy `MetroDeparted` (metoda jest poza `RenderPort`), i przywraca ekran jazdy. To zmiana w app i odwrócenie części G-1048, do decyzji orkiestratora.
+- **Do następnych commitów punktu 5:**
+  - `patrol-world` i `drone-world` razem z commitem 6, bo zmieniają id widoków;
+  - `room-sound-map` jako emitery per chunk z pierścienia bliskiego;
+  - `far-city` jako zastępniki tylko w pierścieniu dalekim;
+  - `skyline.ts` nie czyta widoków, tylko `MEGA_SITES` i tablicę układu. `skyline-landmarks` szuka budynków zamku po id w `LUBLIN_CHUNKS` wszystkich chunków; przy całym Lublinie wystarczy chunk pod punktem.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
