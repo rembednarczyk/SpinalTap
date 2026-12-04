@@ -113,7 +113,7 @@ Widoki scenerii chunków z kafli mają id ze slotu kafla (`TILE_VIEW_BASE + slot
   - `scenery-tile-ids.test.ts`: numeracja, dodanie kafla w środku tabeli i listy nie zmienia id innych kafli, chunki spoza kafli, przepełnienie z jednym błędem, ten sam stan po czterech drogach, kafel każdego chunka zgodny z indeksem, pojemność poniżej połowy i jedno id na widok;
   - nowy przypadek w `barrier-blocks-fixed.test.ts`.
 
-  Bez zmiany katalogu pada 6 z 7 nowych testów sim. Czas: plik sim 13 ms testów (4,3 s razem z importem miasta), test całego miasta w `barrier-blocks-fixed` 1,6 s.
+  Bez zmiany katalogu pada 7 z 7 nowych testów sim. Czas: plik sim 13 ms testów (4,3 s razem z importem miasta), test całego miasta w `barrier-blocks-fixed` 1,6 s.
 - **Bramki:** testy sim, engine i app (771 plików, 5637 testów), skan glitchy bez zmian (4802 → 4802, nic nie przybyło ani nie ubyło), `hashes:check` zgodny, złoty hash podłogi i test dwóch przebiegów Lublina zielone.
 - **Pomiar** (main 47325e8d i gałąź, przeplatane, node po 4 przebiegi, przeglądarka po 1 przebiegu przy obciążeniu 1,3–1,5):
 
@@ -126,6 +126,41 @@ Widoki scenerii chunków z kafli mają id ze slotu kafla (`TILE_VIEW_BASE + slot
   | shadery, heap strony | 6508 ms, 2330 MB | 6502 ms, 2330 MB |
 
   Heap rośnie o 0,3 MB, czyli o tablice id katalogu. Czasy mieszczą się w rozrzucie przebiegów; import sim wyszedł średnio wolniejszy, ale zakresy na siebie zachodzą.
+
+#### Wykonanie (commit 7, 4.12)
+Byty chunków z kafli mają id ze slotu kafla: `TILE_ENTITY_BASE + slot × TILE_ENTITY_SPAN + lokalny` (100 000 000, 20 000). Kod: `core/src/world/tile-ids.ts` (`TILE_ENTITY_BASE`, `TILE_ENTITY_SPAN`, `TILE_CONTENT_SPAN`, `tileEntityId`), `sim/src/world/tile-entity-ids.ts` (`TileEntityIds`), `ChunkDef.tile` i `StreamCatalog`. Różnice wobec planu:
+- **Kafel chunka** to pole `ChunkDef.tile` (slot), ustawiane w `WORLD_CHUNKS` z granic chunka tą samą regułą co w commicie 6 (`tileOfBounds`). Chunk bez pola to chunk spoza kafli: podłoga testu determinizmu, `nabrzeze-w3`, `stare-miasto-trasa-podziemna`, `bareChunk` i inne chunki testów. Test, który bierze chunki z `WORLD_CHUNKS`, dostaje ich kafle. Skrót `WORLD_CHUNKS` z E1b zmienia się przez nowe pole (bramki niżej).
+- **Urządzenia i metro w chunku.** Plan kładł urządzenia i metro „tych chunków” po treści kafla. Kładziemy je w każdym chunku zaraz po jego pokojach, więc nowy chunk na końcu kafla nie przesuwa urządzeń wcześniejszych chunków. Chunki spoza kafli biorą urządzenia i metro z alokatora po treści wszystkich chunków, jak dotąd, więc ich id się nie zmieniają.
+- **Tłum i przechodnie.** Zakres 16 000–19 999 dzieli się na bloki po 100 id na chunk kafla, w kolejności tabeli: 96 dla mieszkańców (najgęstszy tłum ma 32 na chunk), 4 dla przechodniów (najwyżej 3). Kafel mieści tłum 40 chunków; dziś najwięcej ma `3_1`, 4 chunki. `PASSERBY_ID_BASE` i `PASSERSBY_IN_RANGE` (G-1063) zostają dla chunków spoza kafli; w grze `krakowskie-0-0` bierze teraz przechodniów z kafla. System tłumu bierze id mieszkańca z katalogu (`streamer.entityIds.residentId`), bo id zależy od kafla chunka, nie od jego miejsca w tabeli.
+- **Przepełnienie.** Treść ponad 16 000 w kaflu nie wchodzi: pierwszy byt ponad zakres i wszystkie po nim w kaflu, zawsze te same, z jednym błędem w konsoli na kafel (jak widoki w commicie 6). Chunk ponad 40. w kaflu nie ma tłumu, też z jednym błędem. Dawne cięcia `STREET_IDS_PER_CHUNK` i `ROOM_IDS_PER_CHUNK` zostają tylko dla chunków spoza kafli. Zużycie dziś: najwięcej kafel `3_1`, 1871 z 16 000 bytów treści i 4 z 40 bloków tłumu; potem `2_0` (1177) i `1_-1` (1131).
+- **Zakresy jawne.** Byty kafli leżą powyżej widoków spoza kafli (`SCENERY_ID_BASE` = 5 000 000), więc „id poniżej `SCENERY_ID_BASE` to byt” przestało być prawdą. `isSceneryViewId(id)` w sim mówi, czy id to widok: od `SCENERY_ID_BASE` do `TILE_ENTITY_BASE` albo od `TILE_VIEW_BASE`. Biorą je `WORLD_FURNITURE` (`fixed-furniture`) oraz filtry portu w `scenery-rings-session` i `scenery-world`. Inne takie założenia były tylko w testach: wybór brył ulicy i pokoi po zakresach `STREET_ID_BASE` i `ROOM_ID_BASE` (`street-furniture`, `traffic`, `capsule-room`, `alchemia`, `alchemia-lift`) i mieszkańców po numerze `1 000 000 + order × 1 000 + i` (`flee-wall`, `flee-descent`, `crowd`). Trzy testy Alchemii (`alchemia-front`, `alchemia-shelter`, `alchemia-p2`) brały „id poniżej `ROOM_ID_BASE`” za bryły mapy; po zmianie ich filtr byłby pusty i przechodziłby bez sprawdzania. Testy biorą teraz części z katalogu (`test/fixtures/id-parts.ts`, `residentNamed`). Renderer nie wybiera niczego po zakresie id bytów. Skaner gracza (`scan-view.ts`) wyprowadza imię i profil przechodnia z jego id, więc ten sam mieszkaniec ma po zmianie inne imię w skanerze; to nie jest stan gry ani zapis.
+- **`WorldStreamer.actorKeys`** stał się `entityIds` (z `residentId`), żeby klasa została przy 20 członach (zapadka ADR-0031).
+- **Postać poza chunkami (#1345).** Mieści się w zakresie: `addFigures` w `osm-import` odrzuca miejsce figury, której zaokrąglony punkt nie leży w żadnym chunku (`turn("off every chunk")`, licznik w raporcie importu), zamiast przerywać import. Błąd `ownerOf` zostaje dla słupków i drzwi. Dziś takich figur nie ma (import by padł), więc treść miasta się nie zmienia.
+- **Przebieg Lublina.** Alokator wydaje w Lublinie już tylko id gracza, chunków spoza kafli, celów kontraktu i bytów z gry, więc ich numery maleją, a byty kafli mają id od 100 000 000. Przebieg zależy od id tam, gdzie reguły idą po id: kolejność tworzenia (`inCreationOrder`), żetony gangerów, strona marszu gangera z parzystości id i kolejność brył w `solid-index`. Sześć sond (trzy ziarna nowej gry z tłumem i ruchem po 600 krokach, alarm W-3 po 120 i 600 krokach, Podzamcze nocą 900 kroków) daje przed i po ten sam `stateHash` i te same pozycje postaci. Rozejście jest więc możliwe, ale w tych sondach go nie ma. Test dwóch równych przebiegów Lublina zielony, złoty hash podłogi bez zmian.
+- **Zapis (punkt 4).** Dwa zapisy zrobione kodem sprzed zmiany (alarm W-3 z gwardią w walce; nowa gra z tłumem i ruchem po spacerze na Podzamcze) leżą w `test/fixtures/saves-before-tile-ids`. Kod sprzed zmiany wczytywał je do tego samego `snapshot()`, a po zmianie wczytują się tak samo; postacie i urządzenia kafli budzą się z id kafla. `SAVE_SCHEMA_VERSION` bez zmian.
+- **Wzorzec:** Hi/Lo (Fowler, PoEAA) z „hi” ze współrzędnych kafla, jak w commicie 6. Różnica wobec Hi/Lo: „lo” nie jest licznikiem sesji, tylko miejscem bytu w treści kafla, więc dodanie bytu w kaflu przesuwa id dalszych bytów tego kafla (ale żadnego innego kafla). Wewnątrz kafla tłum ma osobne bloki per chunk, jak rezerwacja zakresów w ADR-0014.
+- **Testy:**
+  - `tile-entity-ids.test.ts`: numeracja w kaflu (bryły, postacie, ulica, potem drugi chunk), dodanie dwóch kafli (na początku i w środku tabeli) nie zmienia id ani skrótów pozostałych kafli, jedno id na byt i żadne nie jest widokiem, chunki spoza kafli przy dawnych schematach, przepełnienie treści i tłumu z jednym błędem, pojemność poniżej połowy;
+  - `tile-ids-save.test.ts`: dwa zapisy sprzed zmiany;
+  - nowy przypadek w `props-figures.test.ts`.
+
+  Bez zmiany pada 9 z 9 nowych testów (8 sim, 1 osm-import). Czas: najdłuższy nowy test 1,5 s (pierwszy w `tile-entity-ids`, liczy treść miasta), wczytanie zapisu W-3 1,2 s, reszta poniżej 0,6 s.
+- **Bramki:** typecheck, lint, depcheck; testy sim, engine i app (774 pliki, 5646 testów); `tools/code-health`; skan glitchy bez zmian wobec bazy gałęzi (4802 → 4802, nic nie przybyło ani nie ubyło); `hashes:check` zgodny; złoty hash podłogi i test dwóch przebiegów Lublina zielone; build; `npr-perf` 14 z 14, migawka bez zmian. Skróty dwunastu struktur z E1b: dziesięć bez zmian, a `WORLD_CHUNKS` i jego wersja pole po polu zmieniają się tylko o pole `tile` (bez niego skrót jest równy).
+- **Do commitów 8 i 9:**
+  - `StreamCatalog` nadal buduje szablony wszystkich chunków przy starcie. Id kafla nie zależą już od innych kafli, więc katalog może liczyć chunk dopiero przy jego wejściu do strumienia (commit 8, razem z kaflami w `MAP_TILE_DRAW_RADIUS`). Zostają klucze postaci (`byKey`, `places`), które zapis i zagrożenie (G-901) czytają dla całego miasta; trzeba je wtedy trzymać w indeksie kluczy niezależnym od treści chunka;
+  - `PASSERBY_ID_BASE` i `PASSERSBY_IN_RANGE` działają już tylko dla chunków spoza kafli, a żaden z nich nie ma przechodniów. Test G-1063 w `ck-stage.test.ts` nadal wymaga wpisu na listę dla każdego nowego chunka z przechodniami; to wymaganie i obie stałe można usunąć osobną zmianą;
+  - auta per kafel (punkt 8) w commicie 9.
+- **Sondy kuratora z #1355** (`topo-1355-r4` w trybie `whole`, 6 miejsc × 5 dróg, powrót z Nabrzeża; `topo-1355-ratusz`): 29 z 30 przebiegów, powrót i tabliczki Ratusza równe przebiegowi na głowie #1355. Różni się jeden: po spacerze na `nabrzeze-0-0` jest wyłączona siatka mebli `props-10:1`, której na głowie #1355 i na bazie gałęzi nie było. To czas, nie id: `StreetProps` piecze bloki w budżecie zegara ściennego (`frameSlice`), a sonda go nie zamraża. Z zamrożonym zegarem (`performance.now` stałe) baza i commit 7 dają w tym miejscu po wszystkich pięciu drogach te same siatki, tabliczki i teren, a `props-10:1` jest w obu. Sonda po bytach nie sięga (sama sceneria), więc commit 7 zmienia w niej tylko zakres w `WORLD_FURNITURE`.
+- **Pomiar** (`pnpm bench:ab` baza gałęzi 0ca51b48 i commit 7, po 8 par przeplatanych, node, obciążenie 0,9–2,4):
+
+  | | baza | commit 7 |
+  |---|---|---|
+  | import sim, mediana | 1589 ms | 1550 ms (mediana zmian w parach +0,3%) |
+  | import sesji, `setup` i nowa gra, mediana | 4649 ms | 4643 ms (−0,3%) |
+  | sam `setup`, mediana i zakres | 1557 ms (1425–1604) | 1555 ms (1441–1762) |
+  | heap po nowej grze | 234,7–234,8 MB | 235,0 MB |
+
+  Czasy bez zmian w granicach rozrzutu. Heap rośnie o ok. 0,25 MB (pole `tile` i liczniki kafli w katalogu).
 
 
 ### 4. Zapis
