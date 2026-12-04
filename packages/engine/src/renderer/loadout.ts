@@ -4,6 +4,7 @@ import { applyOutline } from "../npr/outline";
 import type { PresetName } from "../npr/presets";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterRig } from "./characters";
+import { FACTION_COLORS } from "./faction-colors";
 import { GarmentAssets, isSkinnedGarment } from "./garment-assets";
 import { GarmentDresser } from "./garment-dress";
 import { recolorSkin } from "./character-skin";
@@ -92,8 +93,8 @@ interface State {
 export const GARMENT_TINT: Readonly<Record<PaletteKey, string | null>> = {
   "jacket-seki": null,
   cargo: null,
-  "jacket-hebi": "#4fa85c",
-  "jacket-tessen": "#2f4a6b",
+  "jacket-hebi": FACTION_COLORS.hebi ?? null,
+  "jacket-tessen": FACTION_COLORS.tessen ?? null,
   vest: "#6b7352",
   kevlar: "#56627a",
 };

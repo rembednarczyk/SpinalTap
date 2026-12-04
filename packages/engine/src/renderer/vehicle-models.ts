@@ -241,7 +241,8 @@ export const vehicleTemplates = (
   const props = look.props ?? null;
   const key = look.variant?.key;
   const fromProps = (k: string): KitModel | undefined => (props && key !== undefined ? props.data.models.get(k) : undefined);
-  const tintOf = (swatch: string): string => (model === "trolleybus" ? (TROLLEY_LIVERY[swatch] ?? color) : color);
+  const livery = look.variant?.livery;
+  const tintOf = (swatch: string): string => livery?.[swatch] ?? (model === "trolleybus" ? (TROLLEY_LIVERY[swatch] ?? color) : color);
   const gear = model === "trolleybus" ? (sink: GeometrySink) => trolleyGear(sink, data, GEAR_FIT.model) : undefined;
   const nearModel = (look.lite ? fromProps(`${key}-lite`) : undefined) ?? fromProps(key ?? "");
   const near = props && nearModel ? propsVehicle(props, nearModel, model, tintOf, gear) : model === "trolleybus" ? trolleybus(data) : kitCar(data, model, color);

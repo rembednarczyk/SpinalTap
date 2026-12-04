@@ -52,9 +52,10 @@ def _fit(img, w, h):
 def compose(cells, side=SIDE, glow_side=None):
     """The skin's colour and glow PNGs. `cells`: dicts with 'cell' (x, y, w, h), 'image' (float RGB or None),
     'color' (float RGB, the flat colour or the factor the image is multiplied by), 'code' ('tint', 'lit' or
-    'glow'), 'gain' (brightness), and for 'glow' 'glow_at' (texel value from which a texel shines). An image is
-    fitted to its cell by Lanczos, down or (smaller than its cell) up; the glow averaged down to `glow_side` (a
-    whole fraction of `side`) when given."""
+    'glow'), 'gain' (brightness), for 'glow' 'glow_at' (texel value from which a texel shines), for 'tint' maybe
+    'lit' (a mask of its texels lit as they are among the tinted: a stripe over the paint). An image is fitted
+    to its cell by Lanczos, down or (smaller than its cell) up; the glow averaged down to `glow_side` (a whole
+    fraction of `side`) when given."""
     rgb = np.zeros((side, side, 3))
     alpha = np.full((side, side), 255, np.uint8)
     glow = np.zeros((side, side, 4), np.uint8)
@@ -65,7 +66,8 @@ def compose(cells, side=SIDE, glow_side=None):
         col = np.clip(tex * np.asarray(c.get('color', (1, 1, 1))) * c.get('gain', 1.0), 0, 1)
         rgb[y:y + h, x:x + w] = col
         if c['code'] == 'tint':
-            alpha[y:y + h, x:x + w] = 128
+            # A cell's `lit` mask: its texels lit as they are among the tinted (a stripe over the paint).
+            alpha[y:y + h, x:x + w] = np.where(c['lit'], 255, 128) if c.get('lit') is not None else 128
         elif c['code'] == 'glow':
             lit = col.max(-1) >= c.get('glow_at', 0.0)
             alpha[y:y + h, x:x + w] = np.where(lit, 0, 255)

@@ -177,6 +177,8 @@ def _dash(m, c, seat):
         dial_uv = lambda j: ((0.5, 0.5), (0.5 + 0.5 * np.cos(a[j]), 0.5 - 0.5 * np.sin(a[j])), (0.5 + 0.5 * np.cos(a[(j + 1) % k]), 0.5 - 0.5 * np.sin(a[(j + 1) % k])))
         m.fan(front, _v(cx, cy, face_z), (0, 0, -1), 'gauge', dial_uv)
         m.strip([front, back], lambda i, p: _v(cx, cy, p[2]), 'gauge', uv=lambda i, j: ((0.5, 0.02),) * 4)
+    if 'nav' in c:
+        _nav(m, c['nav'])
     # The 911's pedals hinged at the floor: clutch, brake and throttle, standing up from the toe board's foot.
     F, zt = c['floor'], c['toe']
     for dx, w in ((-0.12, 0.05), (-0.02, 0.06), (0.1, 0.045)):
@@ -191,6 +193,19 @@ def _dash(m, c, seat):
     knob = [_v(0.02 * np.cos(t), F + 0.38, g - 0.055 + 0.02 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 6 * d, endpoint=False)]
     m.fan(knob, _v(0, F + 0.405, g - 0.055), (0, 1, 0), 'black')
     m.fan(knob[::-1], _v(0, F + 0.355, g - 0.05), (0, -1, 0), 'black')
+
+
+def _nav(m, nav):
+    """A restomod's navigation screen (Lublin 2077's accents, 4.12) in the dashboard's middle: its face to the cabin
+    (the cell `nav`, drawn by `city_vehicle_accent_cells.nav`, read from the seat: her right is -x), its bezel's sides
+    back into the dash. `nav`: across, height of its middle, width, height, its face's z, its depth."""
+    x, y, w, h, z, depth = nav
+    face = [_v(x - w / 2, y - h / 2, z), _v(x + w / 2, y - h / 2, z), _v(x + w / 2, y + h / 2, z), _v(x - w / 2, y + h / 2, z)]
+    m.quad(*face, (0, 0, -1), 'nav', ((1, 1), (0, 1), (0, 0), (1, 0)))
+    back = [p + _v(0, 0, depth) for p in face]
+    for k, out in enumerate(((0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0))):
+        q = (k + 1) % 4
+        m.quad(face[k], face[q], back[q], back[k], out, 'black')
 
 
 def _wheel(m, c, seat):
@@ -407,6 +422,10 @@ if __name__ == '__main__':
     c2 = T2.mean(1)
     over = (np.abs(c2[:, 0] - 0.3675) < 0.08) & (np.abs(c2[:, 2] + 0.2665) < 0.1) & (c2[:, 1] > 0.26) & (c2[:, 1] < 0.85)
     assert len(T2) > 2 * len(T) and not over.any() and (C2 == 'gauge').sum() == 2 * (C == 'gauge').sum(), (len(T2), c2[over])
+    # The navigation screen (4.12): its face to the cabin, its bezel round it, nothing else moved.
+    (T3, C3, _), _ = cabin({**EXAMPLE, 'nav': (0.0, 0.72, 0.2, 0.125, 0.42, 0.016)}, (0.3675, 0.33, -0.2665))
+    n3 = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0])
+    assert (C3 == 'nav').sum() == 2 and (n3[C3 == 'nav', 2] < 0).all() and len(T3) == len(T) + 10
     # Lined from a door skin at x 0.74 with a frame face over the belt: the edges reach the skin, the sill faces up,
     # the frame's inside faces in.
     skin = np.array([[(0.74, 0.29, -0.47), (0.74, 0.29, 0.7), (0.74, 0.86, 0.7)], [(0.74, 0.29, -0.47), (0.74, 0.86, 0.7), (0.74, 0.86, -0.47)]])

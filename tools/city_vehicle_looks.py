@@ -25,12 +25,14 @@ folder of the vehicles' files).
 import io, os, zlib
 import numpy as np
 from PIL import Image
+import city_vehicle_accents as accents
 from city_ccby import flat_normals, weld
+from city_vehicle_accent_cells import skin_cells
 from city_kit_gltf import png_bytes, scene_triangles, write_glb
 from city_kit_palette import GRID, SWATCHES, palette_images, swatch_uv
 from city_qem import qem_simplify, qem_simplify_attributes
 from city_street_e2 import is_ccby
-from city_vehicle_atlas import BODY, body_image, cell_uv, compose
+from city_vehicle_atlas import BODY, MARGIN, body_image, cell_uv, compose
 from city_vehicle_cabin import cabin
 from city_vehicle_doors import cut_door
 from city_vehicle_lamps import lamp_pieces, lamps as rebuilt_lamps
@@ -62,6 +64,8 @@ GLOW_AT = {'lamp-tail': 0.0}
 # The share of the phone's budget its lamps get (1 / this): a fifth, not `city_vehicles.reduce`'s tenth, half to the
 # round headlights and half to the rear's light bar, so neither collapses into the other (night, ADR-0058).
 LITE_LAMPS = 5
+# The share of the phone's budget a look's self-lit accents (LEDs, plates) get on their own (1 / this, `_lite`).
+LITE_ACCENTS = 35
 
 
 def _image(j, blob, mat, side=1024):
@@ -282,10 +286,12 @@ def _skin(j, blob, opts, rim=None, scale=1):
         drawn['wheel'] = lambda s: rim_face(P, N, colours, f['axle'], f['radius'], 1 if f['axle'][0] > 0 else -1, s)
     flat, glow_at = opts.get('flat', {}), {**GLOW_AT, **opts.get('glow_at', {})}
     factor = lambda name: to_srgb(np.asarray(mats[name].get('pbrMetallicRoughness', {}).get('baseColorFactor', [1, 1, 1, 1])[:3]))
-    entries = []
+    entries, extra = [], skin_cells(opts, scale, MARGIN)
     for name, (cell, code, gain) in opts['cells'].items():
-        cell = tuple(scale * v for v in cell)
-        if name in flat:
+        cell, lit = tuple(scale * v for v in cell), None
+        if name in extra:
+            image, color, lit = extra[name]
+        elif name in flat:
             image, color = None, flat[name]
         elif name == 'paint':
             coat = _image(j, blob, mats[opts['coat']], 512 * scale) if opts['coat'] else None
@@ -300,7 +306,7 @@ def _skin(j, blob, opts, rim=None, scale=1):
             image, color = _image(j, blob, mats[name], 1024 * scale), factor(name)
         if image is not None and (image.shape[1] < cell[2] or image.shape[0] < cell[3]):
             print(f'  skin cell {name}: {image.shape[1]} x {image.shape[0]} scaled up (Lanczos) to {cell[2]} x {cell[3]}')
-        entries.append({'cell': cell, 'image': image, 'color': tuple(color), 'code': code, 'gain': gain, 'glow_at': glow_at.get(name, 0.35)})
+        entries.append({'cell': cell, 'image': image, 'color': tuple(color), 'code': code, 'gain': gain, 'glow_at': glow_at.get(name, 0.35), 'lit': lit})
     return compose(entries, 1024 * scale, GLOW_SIDE)
 
 
@@ -386,13 +392,16 @@ def _close_up(key, HP, HN, HUV, HM, wheels, opts, credit):
     return m, extras
 
 
-def _lite(P, roles, target, _reduce, height=None):
+def _lite(P, roles, target, _reduce, height=None, lit=(), spare=0):
     """The phone's version (`city_vehicles.reduce` with no bound on the error): its lamps and tyres on their own,
     then the rest on what they leave. A source car of many small parts (lamps of a few pieces each, trims) holds
     the quadrics' error at its default over the phone's budget. With `height` (a look's `lite_height`), the rest
-    with its corners' height as an attribute of that weight (`_rest_by_height`)."""
+    with its corners' height as an attribute of that weight (`_rest_by_height`). A look's accents' (`city_vehicle_
+    accents.versions`): its self-lit roles `lit` on their own, and `spare` triangles left by the rest to its stripe."""
     lamps = target // LITE_LAMPS // 2
     groups = [(lambda r: r == 'headlight', lamps), (lambda r: r in GLOWS, lamps), (lambda r: r in WHEELS[0], target // WHEELS[1])]
+    if lit:
+        groups.insert(1, (lambda r: r in lit, target // LITE_ACCENTS))
     rest = np.ones(len(P), bool)
     outP, outR = [], []
     for test, budget in groups:
@@ -403,7 +412,7 @@ def _lite(P, roles, target, _reduce, height=None):
             outP.append(Q)
             outR += R
     simplify = (lambda Q, R, t: _rest_by_height(Q, R, t, height)) if height else (lambda Q, R, t: qem_simplify(Q, R, t, 1.0))
-    Q, R = simplify(P[rest], [r for r, k in zip(roles, rest) if k], target - sum(len(q) for q in outP))
+    Q, R = simplify(P[rest], [r for r, k in zip(roles, rest) if k], target - spare - sum(len(q) for q in outP))
     return np.concatenate(outP + [Q]), outR + R
 
 
@@ -453,6 +462,8 @@ def build_look(folder, out_dir, key, body, src, opts):
     credit = src[0] if is_ccby(src[0]) else None
     hi_names, hi_UV = _small_lamps(P, N, uv, names, UV, behind, opts)
     (HP, HN, HUV, HM), (WP, WN, WUV, _), hi_opts = _baked(P, N, hi_UV, hi_names, keep, rebuilt, body, {**opts, **opts['hi']}, HI_SEGMENTS)
+    if opts.get('accents'):
+        HP, HN, HUV, HM = accents.close_up(HP, HN, HUV, HM, hi_opts)
     hi, hi_extras = _close_up(key, HP, HN, HUV, HM, (WP, WN, WUV), hi_opts, credit)
     color, glow = _skin(j, blob, opts, rim, SKIN_SCALE)
     albedo, palette_glow = palette_images()
@@ -462,9 +473,13 @@ def build_look(folder, out_dir, key, body, src, opts):
     # The palette's versions out of the body at its near budget and the wheels: near, phone, far.
     (HP, HN, HUV, HM), (WP, WN, WUV, wroles), opts = _baked(P, N, UV, names, keep, rebuilt, body, opts, WHEEL_SEGMENTS)
     hroles = [_role(m, p, n, opts) for m, p, n in zip(HM, HP, HN)]
+    striped = None
+    if opts.get('accents'):
+        (HP, hroles), (SP, sroles) = accents.palette(HP, HN, HUV, HM, hroles, opts)
+        striped = (np.concatenate([SP, WP]), sroles + wroles)
     models, extras = [], {}
-    lite = lambda Q, R, t, reduce_: _lite(Q, R, t, reduce_, opts.get('lite_height'))
-    for k, Q, r in lods(key, np.concatenate([HP, WP]), hroles + wroles, lite=lite):
+    near, lite, far = accents.versions(opts.get('accents'), lambda Q, R, t, lit=(), spare=0: _lite(Q, R, t, None, opts.get('lite_height'), lit, spare), striped)
+    for k, Q, r in lods(key, np.concatenate([HP, WP]), hroles + wroles, lite=lite, far=far, near=near):
         flat = Q.reshape(-1, 3)
         Q = fit(Q, body, min(float(np.ptp(flat[:, 1])), SIZE[body][1]))
         m = weld(k, Q, flat_normals(Q), r, swatch_uv, MAX_TRIS)
