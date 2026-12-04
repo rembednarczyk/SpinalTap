@@ -5,9 +5,11 @@
  * chunk belongs to the tile under its centre, so a tile's chunks may reach past its square, and
  * what is near is read off the chunks' bounds in the index, not off the grid.
  *
- * The port moves the tile's JSON; its content (the chunks' shape) is the simulation's, checked
- * against `MAP_TILE_FORMAT`. Two flavours over the same files: the game's asynchronous one
- * (fetch), the tests' and tools' synchronous one (the disk).
+ * A tile has a file per layer, as World Partition's data layers: the chunks (`pnpm osm:build`) and
+ * their street furniture (`pnpm osm:props`), each written by its own generator. The port moves a
+ * layer's JSON; its content (the chunks' shape) is the simulation's, checked against
+ * `MAP_TILE_FORMAT`. Two flavours over the same files: the game's asynchronous one (fetch), the
+ * tests' and tools' synchronous one (the disk).
  */
 
 /** Side of a tile in world metres (x east, z north). */
@@ -23,6 +25,10 @@ export const MAP_TILE_FORMAT = 1;
  */
 export const MAP_TILE_LOAD_RADIUS = 172;
 export const MAP_TILE_UNLOAD_RADIUS = MAP_TILE_LOAD_RADIUS + MAP_TILE_SIZE / 4;
+
+/** The layers of a tile, a file each: the chunks, then the street furniture laid over them. */
+export const MAP_TILE_LAYERS = ["chunks", "props"] as const;
+export type MapTileLayer = (typeof MAP_TILE_LAYERS)[number];
 
 /** A tile's id: its column and row on the grid, `"<col>_<row>"` (e.g. `"-1_0"`). */
 export type MapTileId = string;
@@ -44,15 +50,18 @@ export interface MapTileBounds {
   readonly maxZ: number;
 }
 
-/** A tile in the index: where its chunks lie, and its content's digest and size. */
+/** A layer's file in the index: SHA-256 of its text (hex) and its size in bytes; a changed file is a new digest to caches and tools. */
+export interface MapTileFile {
+  readonly sha256: string;
+  readonly bytes: number;
+}
+
+/** A tile in the index: where its chunks lie, and its layers' files. */
 export interface MapTileEntry {
   readonly id: MapTileId;
   /** Its chunks (ids and bounds), in the order the tile holds them. */
   readonly chunks: readonly { readonly id: string; readonly bounds: MapTileBounds }[];
-  /** SHA-256 of the tile file's text, hex: a changed tile is a new file to caches and tools. */
-  readonly sha256: string;
-  /** Size of the tile file's text in bytes. */
-  readonly bytes: number;
+  readonly layers: Readonly<Record<MapTileLayer, MapTileFile>>;
 }
 
 /** The index of the map's tiles (`map/index.json`), small enough to hold whole from the start. */
@@ -63,17 +72,17 @@ export interface MapTileIndex {
   readonly tiles: readonly MapTileEntry[];
 }
 
-/** The game's port: the index and each tile fetched when wanted. */
+/** The game's port: the index and each tile's layer fetched when wanted. */
 export interface MapTilePort {
   index(): Promise<MapTileIndex>;
-  /** The tile's parsed JSON; rejects when the tile cannot be had. */
-  load(id: MapTileId): Promise<unknown>;
+  /** A layer of the tile, its parsed JSON; rejects when it cannot be had. */
+  load(id: MapTileId, layer: MapTileLayer): Promise<unknown>;
 }
 
 /** The same over the disk, for tests and tools, which build the world without waiting. */
 export interface MapTileSyncPort {
   index(): MapTileIndex;
-  load(id: MapTileId): unknown;
+  load(id: MapTileId, layer: MapTileLayer): unknown;
 }
 
 /** Distance from a point to a rectangle (0 inside it). */
@@ -87,7 +96,7 @@ const reach = (b: MapTileBounds, x: number, z: number): number => Math.hypot(Mat
 export const mapTilesWithin = (index: MapTileIndex, x: number, z: number, radius: number): MapTileId[] =>
   index.tiles.filter((t) => t.chunks.some((c) => reach(c.bounds, x, z) <= radius)).map((t) => t.id);
 
-/** An index of another format is an error: the reader names both versions. */
+/** A file of another format is an error: the reader names both versions. */
 export const checkMapTileFormat = (format: unknown, what: string): void => {
   if (format !== MAP_TILE_FORMAT) throw new Error(`${what}: map tile format ${String(format)}, this game reads ${MAP_TILE_FORMAT}`);
 };
