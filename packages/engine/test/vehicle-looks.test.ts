@@ -322,6 +322,44 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
     expect(views.stats).toMatchObject({ high: 1, meshes: 2 });
   });
 
+  // The verifier's probe of PR #1347, round 3: her other cars are simulated as hers are (wheels), and are
+  // cars as any other; only the one the camera chases, or the one whose door moves, comes first.
+  const wheels = [0, 1, 2, 3].map(() => ({ rolled: 0, steer: 0.2, lift: 0 }));
+  const twoCars = async (chase: { x: number; z: number } | null, porsche: object, sports: object, fetch = closeUps.fetch) => {
+    const { scene: s, city } = scene();
+    const views = new VehicleViews({ scene: s, kit: () => city, glow: null, eye: () => ({ x: 0, z: 0 }), quality: "high", closeUps: { ...closeUps, fetch }, chase: () => chase });
+    views.spawn(1, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-porsche", 1)[0]! }, { ...at(0, 0), ...porsche });
+    views.spawn(2, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-cyber", 1)[0]! }, { ...at(0, 0), ...sports });
+    views.update(1 / 60);
+    await views.closeUpFiles!.settled();
+    for (let i = 0; i < 3; i++) views.update(1 / 60);
+    return { s, views, worn: ["veh-porsche", "veh-cyber"].filter((l) => s.getMeshByName(`vehicles-hi-${l}`)?.isEnabled()) };
+  };
+
+  it("gives the close-up to the car the camera chases, not to another of hers nearer the camera", async () => {
+    const { worn } = await twoCars({ x: 0, z: 6.2 }, { ...at(0, 6.2), wheels }, { ...at(2.5, 1.5), wheels });
+    expect(worn).toEqual(["veh-porsche"]);
+  });
+
+  it("gives the close-up to the car she gets into (its door moving), not to another of hers nearer the camera", async () => {
+    const { worn } = await twoCars(null, { ...at(0, 4), wheels, door: 0.5 }, { ...at(2.2, 2), wheels });
+    expect(worn).toEqual(["veh-porsche"]);
+  });
+
+  it("does not give the close-up to her car left far off over a street car near the camera", async () => {
+    const { worn } = await twoCars(null, at(0, 4), { ...at(0, 40), wheels });
+    expect(worn).toEqual(["veh-porsche"]);
+  });
+
+  it("gives the close-up to a car behind the nearest whose look's file failed to load", async () => {
+    const offline = (url: string) => (url.includes("veh-porsche") ? Promise.reject(new Error("offline")) : closeUps.fetch(url));
+    const { s, views } = await twoCars(null, at(0, 3), at(0, 6), offline);
+    views.spawn(3, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-porsche", 2)[1]! }, at(0, 4));
+    for (let i = 0; i < 3; i++) views.update(1 / 60);
+    expect(s.getMeshByName("vehicles-hi-veh-cyber")?.isEnabled(), "the sports car 6 m off, behind two Porsches 3 and 4 m off").toBe(true);
+    expect(views.stats.high).toBe(1);
+  });
+
   it("keeps the parked cars' look until another is nearer by a margin, not swapping the pool at every step", async () => {
     const { scene: s, city } = scene();
     let eye = { x: -4, z: 0 };

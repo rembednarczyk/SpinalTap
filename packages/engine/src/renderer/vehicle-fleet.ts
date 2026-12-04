@@ -68,13 +68,31 @@ export interface FleetDeps {
   readonly quality: RenderQuality;
   /** The looks' close-ups in files of their own, loaded when needed (4.12); without it only those of the props files. */
   readonly closeUps: CloseUpFiles | null;
+  /**
+   * Where the car the camera chases is: the followed figure at the wheel (`Transform.seat`; seated, she is
+   * placed at her car's centre, ADR-0097); null on foot. Without it no car is chased.
+   */
+  readonly chase?: () => { readonly x: number; readonly z: number } | null;
 }
 
+/** How near the chased point a car's centre must be to be the chased car (m): well under a car's width. */
+const CHASE_MATCH = 1;
+
 /**
- * The car the camera chases: the player's, at the wheel or getting in or out (its simulated wheels or its
- * door, ADR-0097; the street's traffic has neither).
+ * The car named for the first close-up, of `near` (by distance): the one the camera chases (at `at`), else
+ * the nearest whose driver's door moves (`Transform.door`: the car she gets into, out of or breaks into).
+ * Only these: her other cars, simulated as hers are (wheels), are cars as any other (the verifier of
+ * PR #1347, round 3: her car left 40 m off took the close-up from a Porsche 4 m off).
  */
-const chased = (m: Member): boolean => m.transform.wheels !== undefined || m.transform.door !== undefined;
+const chasedIn = (near: readonly (readonly [number, Member])[], at: { x: number; z: number } | null): Member | null => {
+  if (at) {
+    for (const [, m] of near) {
+      const p = m.transform.position;
+      if (Math.hypot(p.x - at.x, p.z - at.z) <= CHASE_MATCH) return m;
+    }
+  }
+  return near.find(([, m]) => m.transform.door !== undefined)?.[1] ?? null;
+};
 
 /** Room round a vehicle for the mesh's bounds (m). */
 const PAD = 7;
@@ -270,9 +288,10 @@ export class Fleet {
    * Those of the vehicles with a close-up that should wear it: the nearest within reach, as many as the
    * places, all of one look (one pool drawn per fleet, as before the looks: each look's pool is a draw
    * call, and two looks near one another put the car park P-2 two over its budget, CI of PR #1347).
-   * The look is the chased car's when there is one (`chased`: the player's car keeps its close-up, its
-   * door and its wheels, whatever passes nearer the camera, the verifier of PR #1347), else the nearest's
-   * whose close-up is at hand, kept until another at hand before is nearer by `LOOK_MARGIN` (`chooseLook`). A LOD chosen
+   * The look is the chased car's when there is one (`chasedIn`: the car the camera chases or the one whose
+   * door moves keeps its close-up, its door and its wheels, whatever passes nearer the camera, the verifier
+   * of PR #1347), else the nearest's whose close-up is at hand among the nearest within reach that have one
+   * at hand, kept until another at hand before is nearer by `LOOK_MARGIN` (`chooseLook`). A LOD chosen
    * under a budget per frame by benefit (Funkhouser and Séquin 1993): the budget one draw call, the
    * benefit the chased car's first, then nearness; the cars of the other looks stay in their near versions.
    */
@@ -293,20 +312,24 @@ export class Fleet {
       const d = Math.hypot(p.x - eye.x, p.z - eye.z);
       if (d <= Math.min(lod.highReach, lod.near)) near.push([d, m]);
     }
-    // The chased car first, then by distance.
-    near.sort((a, b) => Number(chased(b[1])) - Number(chased(a[1])) || a[0] - b[0]);
-    // The looks at hand among the first places (asked now, a look whose file is on its way starts to load
-    // and waits in its near version), each at its nearest; the chased car's look.
+    near.sort((a, b) => a[0] - b[0]);
+    // The chased car first.
+    const chased = chasedIn(near, this.deps.chase?.() ?? null);
+    if (chased) near.sort((a, b) => Number(b[1] === chased) - Number(a[1] === chased));
+    // The looks at hand, each at its nearest, of the nearest within reach with a close-up at hand, as many as
+    // the places (asked now, a look whose file is on its way or failed waits in its near version, and the
+    // nearer cars of such looks take no place from those behind them).
     const ready = new Map<string, number>();
-    let first: string | null = null;
-    for (const [i, [d, m]] of near.entries()) {
-      if (i >= places && !chased(m)) break;
+    let held = 0;
+    for (const [d, m] of near) {
+      if (held >= places) break;
       const look = m.pair?.look;
       if (look === undefined || !this.looks.highOf(kit, m)) continue;
-      if (chased(m)) first ??= look;
+      held++;
       if (!ready.has(look)) ready.set(look, d);
     }
-    const look = first ?? chooseLook(ready, this.shownLook, LOOK_MARGIN, this.readyBefore);
+    const own = chased?.pair?.look;
+    const look = own !== undefined && ready.has(own) ? own : chooseLook(ready, this.shownLook, LOOK_MARGIN, this.readyBefore);
     this.shownLook = look;
     this.readyBefore = new Set(ready.keys());
     for (const [, m] of near) {

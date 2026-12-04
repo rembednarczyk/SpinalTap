@@ -252,7 +252,7 @@ export class BabylonRenderer implements RenderPort {
       cityKit: this.cityKit,
       groundAt: (x, z) => this.map.current?.heightAt(x, z) ?? null,
     });
-    this.vehicles = new VehicleViews({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps) });
+    this.vehicles = new VehicleViews({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps), chase: () => (this.cameraTargetTransform?.seat === "driver" ? this.cameraTargetTransform.position : null) });
     this.drones = new DroneViews({
       scene,
       kit: () => this.cityKit.kit, props: () => this.cityKit.props,
