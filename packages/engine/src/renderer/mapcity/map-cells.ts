@@ -14,6 +14,8 @@ export interface Cell {
   readonly buildings: Set<EntityId>;
   readonly grounds: Set<EntityId>;
   dirty: boolean;
+  /** Only its signs build again: the names its plaques may take changed (#1349). */
+  signsDirty: boolean;
   frames: FacadeFrame[];
   /** What hangs over the streets from this cell's buildings (ADR-0051). */
   spans: Span[];
@@ -52,7 +54,7 @@ export class MapCells {
   cellOf(key: string): Cell {
     let c = this.all.get(key);
     if (!c) {
-      c = { key, bounds: cellBounds(key), buildings: new Set(), grounds: new Set(), dirty: true, frames: [], spans: [], near: null, nearDirty: true, far: null, signs: null, ground: null, water: null, lod: "off", names: [] };
+      c = { key, bounds: cellBounds(key), buildings: new Set(), grounds: new Set(), dirty: true, signsDirty: false, frames: [], spans: [], near: null, nearDirty: true, far: null, signs: null, ground: null, water: null, lod: "off", names: [] };
       this.all.set(key, c);
     }
     return c;

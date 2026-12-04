@@ -82,6 +82,14 @@ const drawnNames = (city: MapCity): string[] => {
   return [...new Set([...cells.values()].flatMap((c) => c.names))].sort();
 };
 
+/** Each sign mesh's vertex count and positions' sum (the atlas row a plaque reads may differ). */
+const signShapes = (city: MapCity): Record<string, string> =>
+  Object.fromEntries(
+    city.meshes
+      .filter((m) => m.name.startsWith("map-signs"))
+      .map((m) => [m.name, `${m.getTotalVertices()}:${(m.getVerticesData("position") ?? []).reduce((a, v) => a + v, 0).toFixed(3)}`]),
+  );
+
 /** One frame of the renderer: flush, then the update with the player's place. */
 const frame = (city: MapCity, x: number): void => {
   city.flush();
@@ -109,7 +117,12 @@ describe("the names atlas's rows go to the names nearest the player (#1349)", ()
     spawnStreet(back, [...forward].reverse());
     for (let f = 0; f < 3; f++) frame(back, COUNT * 20);
     expect(drawnNames(back)).toEqual(forward.slice(COUNT - NAME_ROWS).map(label));
+    const solidsOf = (c: MapCity) => c.meshes.filter((m) => /^map-(far|ground|water)-/.test(m.name)).map((m) => m.uniqueId);
+    const solids = solidsOf(back);
     for (let f = 0; f < 3; f++) frame(back, 0);
     expect(drawnNames(back)).toEqual(want);
+    // The plaques are the fresh city's, and only the cells' signs were built again: their far solids, ground and water stay.
+    expect(signShapes(back)).toEqual(signShapes(fresh));
+    expect(solidsOf(back)).toEqual(solids);
   });
 });

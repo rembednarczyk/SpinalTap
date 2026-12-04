@@ -232,16 +232,21 @@ export class MapCity {
       this.namesStale = false;
       if (this.names.refresh()) this.names.mark(this.cells.values());
     }
-    const dirty = [...this.cells].filter(([, cell]) => cell.dirty);
+    const dirty = [...this.cells].filter(([, cell]) => cell.dirty || cell.signsDirty);
     // Every row of the names atlas is given back before any is taken again (#1349): the names chosen always fit.
     for (const [key, cell] of dirty) {
       changed = true;
-      cell.dirty = false;
       this.builder.releaseNames(cell);
+      if (!cell.dirty) continue;
       releaseCell(cell);
       if (cell.buildings.size === 0 && cell.grounds.size === 0) this.cells.delete(key);
     }
-    for (const [key, cell] of dirty) if (this.cells.has(key)) this.builder.cell(cell);
+    // A cell whose plaques' names changed builds its signs alone, from its frames.
+    for (const [key, cell] of dirty) {
+      if (!cell.dirty) this.builder.signs(cell);
+      else if (this.cells.has(key)) this.builder.cell(cell);
+      cell.dirty = false;
+    }
     return changed;
   }
 

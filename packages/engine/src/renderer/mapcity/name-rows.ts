@@ -49,9 +49,9 @@ export class NameRows {
     return this.at !== null && this.choose();
   }
 
-  /** The cells whose plaques hold other names than those chosen build again. */
+  /** The cells whose plaques hold other names than those chosen build their signs again. */
   mark(cells: Iterable<Cell>): void {
-    for (const cell of cells) if (!cell.dirty && this.stale(cell)) cell.dirty = true;
+    for (const cell of cells) if (!cell.dirty && this.stale(cell)) cell.signsDirty = true;
   }
 
   /** Does the cell hold rows other than those its names may take now? */
