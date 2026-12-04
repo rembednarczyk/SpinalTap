@@ -7,7 +7,8 @@ Każdy nowy wygląd auta ulicy ma tu dwa pliki (`tools/city_vehicle_looks.py`):
   (`mergeCityProps`). Model bliski nazywa w `extras.closeUp` plik swojego zbliżenia.
 - `<klucz>-hi.glb`: zbliżenie (do ok. 12 tys. trójkątów, decyzja użytkownika z 4.12; wcześniej ok. 2,5–3 tys.) na własnej skórze 2048 × 2048 (poświata 1024) (atlas: komórka na materiał źródła,
   `tools/city_vehicle_atlas.py`), z kołami i drzwiami kierowcy jako osobnymi częściami. Gra wczytuje go dopiero,
-  gdy auto tego wyglądu podjedzie w zasięg zbliżenia (na telefonie nigdy), i zwalnia, gdy żadne nie jest blisko.
+  gdy auto tego wyglądu podjedzie w zasięg zbliżenia (w jakości High i Medium, bez względu na urządzenie; w Low nigdy),
+  i zwalnia, gdy żadne nie jest blisko.
 
 Wygląd wybiera renderer z ziarna pojazdu (`vehicle-variants.ts`), więc auto przejęte, z którego się wysiada,
 zachowuje model i skórę. Symulacja, kolizje i złote hashe się nie zmieniają.
