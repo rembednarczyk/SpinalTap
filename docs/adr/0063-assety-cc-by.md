@@ -15,7 +15,7 @@ ADR-0058 dopuszcza tylko modele na licencji CC0. Użytkownik przekazał (31.10, 
 Użytkownik zdecydował (31.10): dopuszczamy CC-BY 4.0.
 
 ## Decyzja
-- **Licencje:** CC0 albo CC-BY 4.0 (od 15.11 także NC i NC-SA, sekcja „Zmiana 15.11”). Inne (CC-BY-SA bez NC, płatne, bez licencji) dalej odpadają. Dotyczy modeli, tekstur i dźwięków (ADR-0060 bez zmian w części o głosach).
+- **Licencje:** CC0 albo CC-BY 4.0 (od 15.11 także NC i NC-SA, sekcja „Zmiana 15.11”; od 4.12 CC-BY-SA dla modeli, sekcja „Zmiana 4.12”). Inne (płatne, bez licencji) dalej odpadają. Dotyczy modeli, tekstur i dźwięków (ADR-0060 bez zmian w części o głosach).
 - **Wyjątek: CC BY 3.0 dla ikon game-icons.net** (decyzja użytkownika 6.11, ADR-0073 etap 2). Tylko ikony z game-icons.net (repozytorium `game-icons/icons`, plik `license.txt`: „Creative Commons 3.0 BY”), tylko jako źródło rysunków ikon przedmiotów w `packages/ui/src/icons/`, zawsze z atrybucją: wpis na ekranie „Autorzy” (sekcja „Ikony przedmiotów”, jeden wiersz na autora z tytułami ikon), wiersz na ikonę w `packages/ui/src/icons/README.md` (tytuł, autor z linkiem, strona ikony, licencja z linkiem, opis zmian) i źródło z sha256 w `tools/assets/sources.json` (`game-icons-<autor>`). Ikony z dopiskiem CC0 w `license.txt` są bez ograniczeń; inne paczki na CC BY 3.0 dalej odpadają.
 - **Uznanie autorstwa:**
   - każdy plik CC-BY ma wiersz w README katalogu (`packages/app/public/*/README.md`): tytuł, autor z linkiem, źródło, licencja z linkiem, opis zmian („uproszczony, kolory sprowadzone do palety”);
@@ -69,6 +69,11 @@ Gra na razie nie ma celu komercyjnego. Użytkownik dopuścił 15.11 także CC-BY
 - Assety SA: zmieniona wersja samego assetu jest udostępniana na tej samej licencji (plik w repo z nagłówkiem licencji); reszty gry to nie dotyczy.
 - Test listuje assety NC i NC-SA, żeby przed ewentualną komercjalizacją dało się je wymienić. To jest dług na wypadek zmiany celu, zapisany tutaj.
 - Dalej odpadają: Mixamo jako samodzielne modele (zakaz redystrybucji bez względu na cel), BOOTH bez pisemnej zgody twórcy, płatne „royalty free”, pliki bez licencji.
+
+## Zmiana 4.12: CC-BY-SA 4.0 dla modeli (decyzja użytkownika)
+- Użytkownik przekazał (4.12) pojazdy ze Sketchfaba; trzy z nich (Karol Miklas: „(FREE) 1972 Datsun 240k GT”, „(FREE) Cyberpunk Hovercar”, „(FREE) Merc Hovercar”) mają CC-BY-SA 4.0. Decyzja: CC-BY-SA 4.0 dopuszczone dla modeli 3D.
+- Warunek SA obejmuje przerobiony model (uproszczoną siatkę i kolory po wypieku), nie kod gry ani inne assety w tym samym pliku zestawu. Wiersz w README katalogu podaje licencję CC-BY-SA 4.0 z linkiem i opis zmian, a ekran „Autorzy” ma wpis jak przy CC-BY. Zbiór wspólny (np. `vehicle-props.glb`) jest zbiorem utworów, nie utworem zależnym, więc pozostałe modele zachowują swoje licencje.
+- Zdjęcia, tekstury i dźwięki CC-BY-SA dalej odpadają (ADR-0077 o Mapillary bez zmian).
 
 ## Konsekwencje
 - Więcej gotowych modeli w stylu cyberpunk, kosztem obowiązku podpisu; ekran „Autorzy” robi się stałym elementem menu.
