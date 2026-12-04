@@ -28,7 +28,7 @@ import { DWORZEC_METRO_DETAIL, HEBI_BULB_DETAIL, TARG_MARKET_DETAIL } from "./di
 import { SHOP_DRESSING } from "./room-dressing-shops";
 import { P1_DETAIL } from "./alchemia/p1-detail";
 import { FOODHALL_DETAIL } from "./alchemia/foodhall-detail";
-import type { TerrainGrid, StreetPropItem} from "@seki/core";
+import { type TerrainGrid, type StreetPropItem, tileOfBounds, tileSlot } from "@seki/core";
 import { type ActorDef, type NavGraph, type Rect, type StaticProp, mergeNav } from "./builders";
 import { S7_STASHES } from "./district-m0";
 import { KANAL_ALLEY_STASH, KANAL_SCENERY } from "./district-kanal";
@@ -80,6 +80,12 @@ export interface ChunkDef {
   readonly id: string;
   readonly district: DistrictId;
   readonly bounds: Rect;
+  /**
+   * The slot (`tileSlot`) of the map tile the chunk is filed in (ADR-0115 point 3): its entities take
+   * that tile's ids (`TileEntityIds`). None for a chunk off the tiles (a test floor, W-3, Trasa
+   * Podziemna), whose entities keep the schemes from before them.
+   */
+  readonly tile?: number;
   readonly props: readonly StaticProp[];
   readonly actors: readonly ActorDef[];
   /**
@@ -91,14 +97,14 @@ export interface ChunkDef {
   readonly decks?: readonly GroundDeck[];
   /**
    * Solids of the street (ADR-0050): the furniture a body stumbles on, drawn by the scenery.
-   * Their ids come from `STREET_ID_BASE`, not the allocator, so no id of the content moves.
+   * Their ids come from the chunk's tile, or off the tiles from `STREET_ID_BASE`, not the allocator.
    */
   readonly street?: readonly StaticProp[];
   /**
    * Solids the game adds to the map after its own data (ADR-0063): the rooms cut into its buildings
    * (the capsule room: walls, ceiling, floor and furniture) and the buildings of 2077 on its empty
-   * plots (Alchemia), drawn by the engine. Their ids come from `ROOM_ID_BASE`, not the allocator,
-   * so no id of the content moves.
+   * plots (Alchemia), drawn by the engine. Their ids come from the chunk's tile, or off the tiles
+   * from `ROOM_ID_BASE`, not the allocator.
    */
   readonly rooms?: readonly StaticProp[];
   /**
@@ -216,7 +222,7 @@ const streetOf = (c: (typeof MAP_CHUNKS)[number]): StaticProp[] => [
 /**
  * Every chunk of the city (ADR-0045): Lublin's chunks from the map, each with the map's
  * buildings as solids and the game's props and characters that stand in it, on the shaped
- * terrain. The order is the creation order (and the order entity ids are reserved in).
+ * terrain. The order is the creation order (and, within a map tile, the order its chunks' entity ids run in).
  */
 export const WORLD_CHUNKS: readonly ChunkDef[] = [
   ...MAP_CHUNKS.map((c): ChunkDef => {
@@ -224,10 +230,13 @@ export const WORLD_CHUNKS: readonly ChunkDef[] = [
     // A ghost (PoEAA Lazy Load, ADR-0114 E1b): id, bounds and characters at once, the solids on first read.
     const props = lazy(() => [...mapBuildings(c.id), ...GAME_PROPS.filter((p) => !W3_OWN.has(p) && !KOI_BACK_SET.has(p) && mapChunkOf(p.center.x, p.center.z) === c.id)]);
     const street = lazy(() => streetOf(c));
+    const tile = tileOfBounds(c.bounds);
     return {
       id: c.id,
       district: c.district,
       bounds: c.bounds,
+      // Filed in the tile under its centre, as the index holds it (ADR-0115 commit 7): its entities take that tile's ids.
+      tile: tileSlot(tile.col, tile.row),
       get props() {
         return props();
       },

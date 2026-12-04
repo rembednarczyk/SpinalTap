@@ -3,31 +3,20 @@ import type { ChunkDef } from "../content/world-map";
 import type { DeviceDef } from "../content/devices";
 import { MAX_PASSERSBY_PER_CHUNK, PASSERSBY, PASSERSBY_IN_RANGE } from "../content/activity-spots";
 import type { MetroStationDef } from "../content/metro";
-import { type Presence, isPresent } from "../content/builders";
+import { type ActorDef, type Presence, isPresent } from "../content/builders";
 import type { Entity } from "./components";
 import { type IdAllocator, actorEntity, deviceEntity, propEntity } from "./factory";
+import { TileEntityIds } from "./tile-entity-ids";
 import { metroPieces } from "./metro-pieces";
 
+export { ROOM_ID_BASE, ROOM_IDS_PER_CHUNK, STREET_ID_BASE, STREET_IDS_PER_CHUNK } from "./tile-entity-ids";
+
 /**
- * Ids of the street's solids (ADR-0050): the furniture and the parked cars of each chunk, from
- * here up, `STREET_IDS_PER_CHUNK` per chunk in table order. Outside the allocator, so adding them
- * moved no id of the content; above the residents' (1 000 000 + 1 000 per chunk), below the
- * scenery's (5 000 000).
- */
-export const STREET_ID_BASE = 2_000_000;
-export const STREET_IDS_PER_CHUNK = 4_000;
-/**
- * Ids of the rooms cut into the map's buildings (ADR-0063, the capsule room): `ROOM_IDS_PER_CHUNK`
- * per chunk in table order from here, outside the allocator like the street's, between the
- * vehicles' (3 000 000) and the scenery's (5 000 000).
- */
-export const ROOM_ID_BASE = 4_000_000;
-export const ROOM_IDS_PER_CHUNK = 1_000;
-/**
- * Ids of the background passers-by of the chunks in `PASSERSBY_IN_RANGE` (ADR-0111): MAX_PASSERSBY_PER_CHUNK
- * per chunk in table order from here, outside the allocator, so giving a chunk passers-by moves no id the
- * allocator hands out after the catalog (G-1063: W-3's corridor fight turned on their parity). Above the
- * vehicles' (3 000 000 + 32 a route), below the player's cars' (3 990 000).
+ * Ids of the background passers-by of the chunks off the map's tiles in `PASSERSBY_IN_RANGE` (ADR-0111):
+ * MAX_PASSERSBY_PER_CHUNK per chunk in table order from here, outside the allocator, so giving a chunk
+ * passers-by moves no id the allocator hands out after the catalog (G-1063: W-3's corridor fight turned
+ * on their parity). Above the vehicles' (3 000 000 + 32 a route), below the player's cars' (3 990 000).
+ * A tile's chunk takes its passers-by's from its tile (`TileEntityIds.passerby`).
  */
 export const PASSERBY_ID_BASE = 3_980_000;
 
@@ -46,7 +35,9 @@ export interface Template {
 
 /**
  * What the streamed world is made of: every chunk's templates, reserved up front in a fixed
- * order (the ids of the reference world depend on it), and the current contract's targets.
+ * order, and the current contract's targets. A map tile's chunks take their ids from the tile
+ * (ADR-0115 point 3), the others from the allocator in the table's order (the ids of the
+ * reference world depend on it).
  */
 export class StreamCatalog {
   private readonly content = new Map<string, Template[]>();
@@ -59,57 +50,79 @@ export class StreamCatalog {
   /** Ids reserved for each chunk's background passers-by (ADR-0040); the passer-by system spawns them. */
   readonly passerbyIds = new Map<string, readonly EntityId[]>();
 
-  constructor(ids: IdAllocator, chunks: readonly ChunkDef[], devices: readonly DeviceDef[], metro: readonly MetroStationDef[]) {
+  /** Where each chunk's entities take their ids (ADR-0115 point 3): its map tile, or the schemes from before the tiles. */
+  private readonly ids: TileEntityIds;
+
+  constructor(allocator: IdAllocator, chunks: readonly ChunkDef[], devices: readonly DeviceDef[], metro: readonly MetroStationDef[]) {
+    const ids = (this.ids = new TileEntityIds(allocator, chunks));
+    const tiled = new Set(chunks.filter((_, order) => ids.tiled(order)).map((c) => c.id));
     chunks.forEach((chunk, order) => {
       const list: Template[] = [];
-      for (const prop of chunk.props) {
-        const id = ids.take();
-        list.push({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id) });
-      }
-      for (const def of chunk.actors) {
-        const id = ids.take();
-        const t: Template = { id, chunk: chunk.id, key: def.spawn.key, make: () => actorEntity(id, def, chunk.id), ...(def.when ? { when: def.when } : {}) };
-        list.push(t);
-        this.byKey.set(def.spawn.key, t);
-        this.places.set(def.spawn.key, [...(this.places.get(def.spawn.key) ?? []), t]);
-      }
-      (chunk.street ?? []).slice(0, STREET_IDS_PER_CHUNK).forEach((prop, i) => {
-        const id = STREET_ID_BASE + order * STREET_IDS_PER_CHUNK + i;
-        list.push({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id), ...(prop.parked ? { parked: prop.parked.index } : {}) });
-      });
-      (chunk.rooms ?? []).slice(0, ROOM_IDS_PER_CHUNK).forEach((prop, i) => {
-        const id = ROOM_ID_BASE + order * ROOM_IDS_PER_CHUNK + i;
-        list.push({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id) });
-      });
       this.content.set(chunk.id, list);
+      const add = (id: EntityId | null, t: (id: EntityId) => Template) => id !== null && list.push(t(id));
+      for (const prop of chunk.props) add(ids.content(order, chunk.id), (id) => ({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id) }));
+      for (const def of chunk.actors) add(ids.content(order, chunk.id), (id) => this.actor(id, chunk.id, def));
+      (chunk.street ?? []).forEach((prop, i) =>
+        add(ids.street(order, chunk.id, i), (id) => ({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id), ...(prop.parked ? { parked: prop.parked.index } : {}) })),
+      );
+      (chunk.rooms ?? []).forEach((prop, i) => add(ids.room(order, chunk.id, i), (id) => ({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id) })));
+      // A tile's chunk: its devices and metro pieces after its own content, from its tile's range too.
+      if (!tiled.has(chunk.id)) return;
+      this.addDevices(devices.filter((d) => d.chunk === chunk.id), () => ids.content(order, chunk.id));
+      this.addMetro(metro, (c) => c === chunk.id, () => ids.content(order, chunk.id));
     });
-    // Devices (ADR-0029) after every chunk's own content, so the ids above stay what they were.
-    for (const def of devices) {
-      const list = this.content.get(def.chunk);
-      if (!list) continue;
-      const id = ids.take();
-      const t: Template = { id, chunk: def.chunk, key: def.key, make: () => deviceEntity(id, def) };
-      list.push(t);
-      this.byKey.set(def.key, t);
-    }
-    // Metro entrances (ADR-0071) after the devices, so every id above stays what it was.
-    for (const station of metro) {
-      for (const entrance of station.entrances) {
-        const list = this.content.get(entrance.chunk);
-        if (!list) continue;
-        for (const make of metroPieces(station.id, entrance)) {
-          const id = ids.take();
-          list.push({ id, chunk: entrance.chunk, key: null, make: () => make(id) });
-        }
-      }
-    }
+    // Off the tiles: devices (ADR-0029) after every chunk's own content, so the ids above stay what they were,
+    // then metro entrances (ADR-0071), from the allocator.
+    this.addDevices(devices.filter((d) => !tiled.has(d.chunk)), () => allocator.take());
+    this.addMetro(metro, (c) => !tiled.has(c), () => allocator.take());
     // Passers-by (ADR-0040) last, so every id above stays what it was.
     chunks.forEach((chunk, order) => {
       const count = Math.min(MAX_PASSERSBY_PER_CHUNK, PASSERSBY[chunk.id] ?? 0);
       if (count === 0) return;
       const inRange = PASSERSBY_IN_RANGE.has(chunk.id);
-      this.passerbyIds.set(chunk.id, Array.from({ length: count }, (_, i) => (inRange ? PASSERBY_ID_BASE + order * MAX_PASSERSBY_PER_CHUNK + i : ids.take())));
+      const idOf = (i: number): EntityId | null => (ids.tiled(order) ? ids.passerby(order, i) : inRange ? PASSERBY_ID_BASE + order * MAX_PASSERSBY_PER_CHUNK + i : allocator.take());
+      this.passerbyIds.set(chunk.id, Array.from({ length: count }, (_, i) => idOf(i)).filter((id): id is EntityId => id !== null));
     });
+  }
+
+  /** A keyed character of the content, known by its key in each of its places. */
+  private actor(id: EntityId, chunk: string, def: ActorDef): Template {
+    const t: Template = { id, chunk, key: def.spawn.key, make: () => actorEntity(id, def, chunk), ...(def.when ? { when: def.when } : {}) };
+    this.byKey.set(def.spawn.key, t);
+    this.places.set(def.spawn.key, [...(this.places.get(def.spawn.key) ?? []), t]);
+    return t;
+  }
+
+  /** Devices (ADR-0029) in their list's order, into the lists of their chunks of the table. */
+  private addDevices(devices: readonly DeviceDef[], take: () => EntityId | null): void {
+    for (const def of devices) {
+      const list = this.content.get(def.chunk);
+      if (!list) continue;
+      const id = take();
+      if (id === null) continue;
+      const t: Template = { id, chunk: def.chunk, key: def.key, make: () => deviceEntity(id, def) };
+      list.push(t);
+      this.byKey.set(def.key, t);
+    }
+  }
+
+  /** The pieces of the metro's entrances (ADR-0071) in the chunks `here` accepts, station by station. */
+  private addMetro(metro: readonly MetroStationDef[], here: (chunk: string) => boolean, take: () => EntityId | null): void {
+    for (const station of metro) {
+      for (const entrance of station.entrances) {
+        const list = this.content.get(entrance.chunk);
+        if (!list || !here(entrance.chunk)) continue;
+        for (const make of metroPieces(station.id, entrance)) {
+          const id = take();
+          if (id !== null) list.push({ id, chunk: entrance.chunk, key: null, make: () => make(id) });
+        }
+      }
+    }
+  }
+
+  /** The id of resident `index` of the chunk at `order` (ADR-0041): its tile's, or off the tiles the crowd's by its place in the table. */
+  residentId(order: number, index: number): EntityId | null {
+    return this.ids.resident(order, index);
   }
 
   /** Replaces the contract's targets; the old ones are forgotten by key, the new ones known by it. */

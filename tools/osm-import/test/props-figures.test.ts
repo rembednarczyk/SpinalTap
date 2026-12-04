@@ -121,6 +121,18 @@ describe("the still crowd (ADR-0058 stage 8)", () => {
     }
   });
 
+  it("turns down a figure whose stored point lies off every chunk instead of failing the import (ADR-0115, #1345)", () => {
+    // The square's paving runs 20 m past the chunk's east edge (x = 100): a bench astride the edge seats people over it.
+    const wide = chunk();
+    const ground = [{ surface: "square", outline: [-100, -100, 120, -100, 120, 20, -100, 20] }, ...(wide as unknown as { ground: unknown[] }).ground.slice(1)];
+    const site = new Site([{ ...wide, ground } as unknown as LublinChunkData]);
+    const table = new Map([["t-0-0", [piece("bench", 100, 0, Math.PI / 2, 0)]]]);
+    const out = addFigures(table, site, ctx());
+    const got = table.get("t-0-0")!.filter((i) => i.prop === "figure");
+    expect(out.rejected["off every chunk"]).toBeGreaterThan(0);
+    for (const f of got) expect(f.x).toBeLessThan(100);
+  });
+
   it("adds nobody to a block of the renderer's furniture the furniture leaves empty", () => {
     // The bench with a back seats two, 0.45 m either side of its middle: both in the next block.
     expect(figuresOf([piece("bench", 0, 0, 0, 1)], { blockOf: (p) => (p.x === 0 && p.z === 0 ? "home" : "next") })).toEqual([]);

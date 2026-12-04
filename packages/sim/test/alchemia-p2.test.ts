@@ -38,7 +38,6 @@ import {
   SHELTER_PROPS,
   CAR_LIFT_PROPS,
   P2_ROOMS,
-  ROOM_ID_BASE,
   P2_SHELL_PIECES,
   P2_STAIR,
   P2_STAIR_PIECES,
@@ -62,6 +61,7 @@ import {
 } from "../src";
 import { lineOfSight } from "../src/world/hitscan";
 import { routeAcrossLevels } from "../src/world/nav";
+import { idParts } from "./fixtures/id-parts";
 import { teleportPlayer } from "./helpers";
 
 /**
@@ -190,7 +190,7 @@ describe("P-2 under P-1 (ADR-0074 stage 5a)", () => {
     // No solid of the map's (buildings, furniture, barriers, parked cars) in it, nor any other of the game's own.
     const sim = loaded();
     const inside = { x0: P2_CUTTING.minX + P2.wall, x1: P2_CUTTING.maxX - P2.wall, z0: P2_CUTTING.minZ, z1: P2_CUTTING.maxZ, y0: F, y1: F + 3 };
-    const map = [...sim.world.with("solid")].filter((e) => e.id < ROOM_ID_BASE && overlap({ x0: e.solid.min.x, x1: e.solid.max.x, z0: e.solid.min.z, z1: e.solid.max.z, y0: e.solid.min.y, y1: e.solid.max.y }, inside) > 0);
+    const map = [...sim.world.with("solid")].filter((e) => !idParts().rooms.has(e.id) && overlap({ x0: e.solid.min.x, x1: e.solid.max.x, z0: e.solid.min.z, z1: e.solid.max.z, y0: e.solid.min.y, y1: e.solid.max.y }, inside) > 0);
     expect(map.map((e) => `${e.key ?? e.id} ${e.view?.kind}`)).toEqual([]);
     expect(solidOf([...ALCHEMIA_PIECES, ...P1_PIECES, ...P2_SHELL_PIECES, ...P2_CUTTING_PIECES]).filter((p) => overlap(p.box, inside) > 0)).toEqual([]);
   });

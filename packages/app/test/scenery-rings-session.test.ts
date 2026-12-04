@@ -3,7 +3,7 @@ import { type AudioPort, type DespawnReason, EMPTY_INPUT, type EntityId, type Re
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
-import { SCENERY_ENTERS_PER_SYNC, SCENERY_ID_BASE, SIM_HZ, ScenerySync, WORLD_SCENERY_CATALOG, ground, metroStation } from "@seki/sim";
+import { SCENERY_ENTERS_PER_SYNC, SIM_HZ, ScenerySync, WORLD_SCENERY_CATALOG, ground, isSceneryViewId, metroStation } from "@seki/sim";
 import { GameSession } from "../src/game-session";
 
 /** A renderer that keeps the scenery's views it holds and the calls for them, in order. */
@@ -11,12 +11,12 @@ class SceneryRender implements RenderPort {
   readonly views = new Map<EntityId, ViewDescriptor>();
   calls: { readonly id: EntityId; readonly out?: DespawnReason }[] = [];
   spawn(id: EntityId, view: ViewDescriptor) {
-    if (id < SCENERY_ID_BASE) return;
+    if (!isSceneryViewId(id)) return;
     this.views.set(id, view);
     this.calls.push({ id });
   }
   despawn(id: EntityId, out: DespawnReason) {
-    if (id < SCENERY_ID_BASE) return;
+    if (!isSceneryViewId(id)) return;
     this.views.delete(id);
     this.calls.push({ id, out });
   }

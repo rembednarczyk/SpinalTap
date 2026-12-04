@@ -1,5 +1,5 @@
 import type { EntityId, StreetPropItem, Vec3 } from "@seki/core";
-import { SCENERY_ID_BASE, WORLD_SCENERY, worldSceneryId } from "@seki/sim";
+import { WORLD_SCENERY, isSceneryViewId, worldSceneryId } from "@seki/sim";
 import { cellKey } from "./map-index";
 import { PROP_BLOCK } from "./prop-shapes";
 
@@ -64,8 +64,9 @@ const WORLD_TABLE = fixedFurniture(function* () {
 /**
  * The city's scenery (`WORLD_SCENERY` under the ids `RenderSync` gives it), indexed on the first
  * barrier of a scenery view. A view under the scenery's ids (an entity's, a test's) is never the
- * table's: it does not make the whole city's scenery be read (1.3 s on first use).
+ * table's: it does not make the whole city's scenery be read (1.3 s on first use). The ranges are
+ * explicit (`isSceneryViewId`): the tiles' entities lie above the scenery's ids off the tiles (ADR-0115 commit 7).
  */
 export const WORLD_FURNITURE: FixedFurniture = {
-  before: (key, id, items) => (id < SCENERY_ID_BASE ? null : WORLD_TABLE.before(key, id, items)),
+  before: (key, id, items) => (isSceneryViewId(id) ? WORLD_TABLE.before(key, id, items) : null),
 };

@@ -26,6 +26,22 @@ export const tileOfSlot = (slot: number): { readonly col: number; readonly row: 
 /** The tile a chunk is filed in: the one under the centre of its bounds, as `pnpm osm:build` files it (ADR-0114). */
 export const tileOfBounds = (b: MapTileBounds): { readonly col: number; readonly row: number } => mapTileAt((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2);
 
+/**
+ * The entities of the tiles' chunks (ADR-0115 point 3, commit 7): `TILE_ENTITY_BASE + slot × TILE_ENTITY_SPAN + local`,
+ * above every id of the old schemes (the allocator's, the crowd's, the street's, the rooms', the traffic's
+ * and the scenery's off the tiles, all under 100 000 000) and below every view of a tile (`TILE_VIEW_BASE`):
+ * the last tile's last entity is 427 679 999.
+ */
+export const TILE_ENTITY_BASE = 100_000_000;
+/** Ids per tile for its entities: its content's from 0, its crowd's from `TILE_CONTENT_SPAN`. */
+export const TILE_ENTITY_SPAN = 20_000;
+/** Local ids 0 to 15 999 of a tile are its content's (solids, characters, street, rooms, devices, metro); a tile of the index uses less than half (a test checks each). */
+export const TILE_CONTENT_SPAN = 16_000;
+
+/** The id of a tile's `local`-th entity; null past the tile's span (that entity stays out). */
+export const tileEntityId = (slot: number, local: number): number | null =>
+  Number.isInteger(local) && local >= 0 && local < TILE_ENTITY_SPAN ? TILE_ENTITY_BASE + slot * TILE_ENTITY_SPAN + local : null;
+
 /** The scenery's views of the tiles' chunks: `TILE_VIEW_BASE + slot × TILE_VIEW_SPAN + local`, above every entity's id. */
 export const TILE_VIEW_BASE = 1_000_000_000;
 /** Ids per tile for its views; a tile of the index uses less than half of them (a test checks each). */

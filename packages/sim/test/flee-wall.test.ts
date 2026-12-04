@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FLEE_RADIUS, Simulation } from "../src";
 import { solidIndexOf } from "../src/world/solid-index";
-import { type RouteWalk, passerbyOnDeptak, run, setWalkerDown, teleportPlayer } from "./helpers";
+import { type RouteWalk, passerbyOnDeptak, residentNamed, run, setWalkerDown, teleportPlayer } from "./helpers";
 
 /** A fresh game with the deptak's crowd out (ADR-0041), on a street hostile to the player (ADR-0070). */
 const hostileCrowd = (seed: number): Simulation => {
@@ -42,7 +42,7 @@ const SCENES: Readonly<Record<string, Scene>> = {
 
 /** The walker `id` of the game `seed`, set down in its scene if the crowd put it elsewhere. */
 const sceneWalker = (sim: Simulation, seed: number, id: number) => {
-  const walker = passerbyOnDeptak(sim, 2, (e) => e.id === id);
+  const walker = passerbyOnDeptak(sim, 2, (e) => e.id === residentNamed(sim, id));
   const { at: [x, z], walk } = SCENES[`${seed}:${id}`]!;
   if (Math.hypot(walker.position.x - x, walker.position.z - z) > 1e-6) setWalkerDown(sim, walker, x, z, walk);
   return walker;

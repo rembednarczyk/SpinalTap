@@ -23,7 +23,6 @@ import {
   P2_SHELL_PIECES,
   P2_SHELTER_GATE,
   P2_STORE_PIECES,
-  ROOM_ID_BASE,
   SHELTER,
   SHELTER_GATE_STAIR,
   SHELTER_HATCH,
@@ -52,6 +51,7 @@ import {
 } from "../src";
 import { lineOfSight } from "../src/world/hitscan";
 import { routeAcrossLevels } from "../src/world/nav";
+import { idParts } from "./fixtures/id-parts";
 import { teleportPlayer } from "./helpers";
 
 /**
@@ -149,7 +149,7 @@ describe("the shelter under T2 (ADR-0074 stage 5d1)", () => {
     expect(SHELTER_HATCH.minZ).toBeGreaterThan(T2_STAIRS.b.z + 2);
     const sim = loaded();
     const shaft = { x0: SHELTER_HATCH.minX, x1: SHELTER_HATCH.maxX + 1.5, z0: SHELTER_HATCH.minZ - 0.3, z1: SHELTER_HATCH.maxZ + 0.5, y0: ALCHEMIA_T2 - 3, y1: ALCHEMIA_T2 + 3 };
-    const map = [...sim.world.with("solid")].filter((e) => e.id < ROOM_ID_BASE && overlap({ x0: e.solid.min.x, x1: e.solid.max.x, z0: e.solid.min.z, z1: e.solid.max.z, y0: e.solid.min.y, y1: e.solid.max.y }, shaft) > 0);
+    const map = [...sim.world.with("solid")].filter((e) => !idParts().rooms.has(e.id) && overlap({ x0: e.solid.min.x, x1: e.solid.max.x, z0: e.solid.min.z, z1: e.solid.max.z, y0: e.solid.min.y, y1: e.solid.max.y }, shaft) > 0);
     expect(map.map((e) => `${e.key ?? e.id} ${e.view?.kind}`)).toEqual([]);
   });
 

@@ -122,6 +122,11 @@ export class WorldStreamer {
     this.spawner = new ActorSpawner(this.state, this.catalog, this.ground, (p) => this.chunkIdAt(p), () => this.enemyScaling());
   }
 
+  /** The id of resident `index` of the chunk at `order` in the table (ADR-0041, ADR-0115 point 3); null for one without room. */
+  residentId(order: number, index: number): EntityId | null {
+    return this.catalog.residentId(order, index);
+  }
+
   /** A fresh entity id, for things spawned at run time (bags). */
   takeId(): EntityId {
     return this.ids.take();

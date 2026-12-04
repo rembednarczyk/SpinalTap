@@ -1,9 +1,16 @@
-import { type EntityId, TILE_VIEW_SPAN, tileOfSlot, tileViewId } from "@seki/core";
+import { type EntityId, TILE_ENTITY_BASE, TILE_VIEW_BASE, TILE_VIEW_SPAN, tileOfSlot, tileViewId } from "@seki/core";
 import type { Rect } from "../content/builders";
 import type { SceneryItem } from "../content/lublin/city";
 
-/** Ids of the scenery's views off the map's tiles (ADR-0045): far above the entities' and the crowd's. */
+/** Ids of the scenery's views off the map's tiles (ADR-0045): above the entities' and the crowd's off the tiles, below the tiles' entities'. */
 export const SCENERY_ID_BASE = 5_000_000;
+
+/**
+ * Whether an id is a view of the scenery's (ADR-0115 point 3): one off the tiles (from `SCENERY_ID_BASE`,
+ * below the tiles' entities at `TILE_ENTITY_BASE`) or a tile's (from `TILE_VIEW_BASE`). An entity's id lies
+ * in neither: those off the tiles below `SCENERY_ID_BASE`, the tiles' between the two ranges.
+ */
+export const isSceneryViewId = (id: EntityId): boolean => (id >= SCENERY_ID_BASE && id < TILE_ENTITY_BASE) || id >= TILE_VIEW_BASE;
 
 /**
  * The scenery's ring a view streams in (ADR-0115 point 1): the far one for what is drawn far

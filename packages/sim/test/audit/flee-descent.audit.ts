@@ -5,7 +5,7 @@ import { safetyWork } from "../../src/systems/ai/flee-map";
 import { steeringWork } from "../../src/systems/ai/steering";
 import { solidIndexOf } from "../../src/world/solid-index";
 import { bareChunk } from "../fixtures/bare-chunk";
-import { type RouteWalk, input, passerbyOnDeptak, run, setWalkerDown, teleportPlayer } from "../helpers";
+import { type RouteWalk, input, passerbyOnDeptak, residentNamed, run, setWalkerDown, teleportPlayer } from "../helpers";
 import { type Scene, WALL_SCENES } from "./flee-scenes";
 
 /**
@@ -105,7 +105,8 @@ const wallScene = (s: Scene, on: boolean): Metrics => {
   const sim = hostile(s.seed);
   sim.fleeDescent = on;
   if (s.posts) rowWithGaps(sim);
-  const walker = passerbyOnDeptak(sim, 2, s.id === undefined ? undefined : (e) => e.id === s.id);
+  const name = s.id;
+  const walker = passerbyOnDeptak(sim, 2, name === undefined ? undefined : (e) => e.id === residentNamed(sim, name));
   const [x, z] = s.at;
   if (Math.hypot(walker.position.x - x, walker.position.z - z) > 1e-6) setWalkerDown(sim, walker, x, z, s.walk as RouteWalk | undefined);
   const at = byId(sim, walker.id).position;
