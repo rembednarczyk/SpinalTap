@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KRAKOWSKIE_CHUNKS } from "../../../packages/sim/src/content/lublin/krakowskie.generated.ts";
+import { KRAKOWSKIE_CHUNKS } from "../src/tile-tables.ts";
 
 /** The added paving on Plac Czechowicza (T-210): the strip before the Sąd Okręgowy w69672563 and along its east wall. */
 

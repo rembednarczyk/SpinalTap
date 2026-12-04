@@ -154,7 +154,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          paths=(data packages/sim/src/content/lublin)
+          paths=(data packages/sim/src/content/lublin packages/app/public/map)
           if [ -z "$(git status --porcelain -- "${paths[@]}")" ]; then
             echo "No change of the map's data or tables: nothing to open."
             exit 0

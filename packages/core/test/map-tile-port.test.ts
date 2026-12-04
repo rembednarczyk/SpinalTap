@@ -21,12 +21,12 @@ const INDEX: MapTileIndex = {
   format: MAP_TILE_FORMAT,
   tileSize: MAP_TILE_SIZE,
   tiles: [
-    { id: "-1_0", chunks: [{ id: "w", bounds: { minX: -200, maxX: -20, minZ: 0, maxZ: 200 } }], layers: FILES },
+    { id: "-1_0", chunks: [{ id: "w", bounds: { minX: -200, maxX: -20, minZ: 0, maxZ: 200 }, order: 0 }], layers: FILES },
     {
       id: "0_0",
       chunks: [
-        { id: "e", bounds: { minX: 0, maxX: 200, minZ: 0, maxZ: 200 } },
-        { id: "far", bounds: { minX: 150, maxX: 360, minZ: 0, maxZ: 200 } },
+        { id: "e", bounds: { minX: 0, maxX: 200, minZ: 0, maxZ: 200 }, order: 1 },
+        { id: "far", bounds: { minX: 150, maxX: 360, minZ: 0, maxZ: 200 }, order: 2 },
       ],
       layers: FILES,
     },

@@ -13,7 +13,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { scope } from "../../ci-scope/src/scope.ts";
-import { DISTRICTS } from "./config.ts";
 import { REPO } from "./paths.ts";
 
 export interface TableInputs {
@@ -28,9 +27,14 @@ export interface TableInputs {
 }
 
 const LUBLIN = "packages/sim/src/content/lublin";
-/** The districts' tables, as `pnpm osm:build` writes them. */
-export const DISTRICT_TABLES = DISTRICTS.map((d) => `${LUBLIN}/${d.slug}.generated.ts`);
-export const PROPS_TABLE = `${LUBLIN}/props.generated.ts`;
+/** The map's tiles (ADR-0114 E1a): a file per tile and layer, and the index. */
+export const MAP_TILES = "packages/app/public/map";
+const tileFiles = (layer: string): string[] =>
+  existsSync(join(REPO, MAP_TILES)) ? readdirSync(join(REPO, MAP_TILES)).filter((f) => f.endsWith(`.${layer}.json`)).sort().map((f) => `${MAP_TILES}/${f}`) : [];
+/** The tiles' chunks and the index, as `pnpm osm:build` writes them (the index again after `pnpm osm:props`). */
+export const DISTRICT_TABLES = [...tileFiles("chunks"), `${MAP_TILES}/index.json`];
+/** The tiles' furniture, as `pnpm osm:props` writes it. */
+export const PROPS_TABLES = tileFiles("props");
 /** The building sites' table (ADR-0087), written with the furniture's. */
 export const SITES_TABLE = `${LUBLIN}/construction.generated.ts`;
 
@@ -39,16 +43,18 @@ export const TABLES = {
     command: "pnpm osm:build",
     outputs: DISTRICT_TABLES,
     entries: ["tools/osm-import/src/build.ts"],
-    data: ["data/osm", "data/terrain", "data/orto", "data/gugik"],
+    // The tiles' furniture: the index holds its files' digests.
+    data: ["data/osm", "data/terrain", "data/orto", "data/gugik", MAP_TILES],
   },
   props: {
     command: "pnpm osm:props",
-    outputs: [PROPS_TABLE, SITES_TABLE],
+    // The index too, but it reads the index for the tiles' chunks first: an input as well.
+    outputs: [...PROPS_TABLES, SITES_TABLE],
     entries: ["tools/osm-import/src/props.ts", "tools/osm-import/src/decal-walls.ts", "tools/osm-import/src/venue-boards.ts", "tools/osm-import/src/game-doors.ts", "tools/osm-import/src/crowd-clear.ts"],
-    // The districts' tables come in as modules of the closure.
-    data: ["data/osm", "data/terrain", "data/orto", "data/gugik", "docs/world/lublin-props.todo.json"],
+    // The districts' tables come in as the tiles' chunks (ADR-0114 E1a).
+    data: ["data/osm", "data/terrain", "data/orto", "data/gugik", "docs/world/lublin-props.todo.json", MAP_TILES],
   },
-} as const satisfies Record<string, TableInputs>;
+} satisfies Record<string, TableInputs>;
 
 export type TableName = keyof typeof TABLES;
 

@@ -1,6 +1,5 @@
 import { type GroundPoint, SURFACE_LIFT } from "@seki/core";
-import { KRAKOWSKIE_CHUNKS } from "../lublin/krakowskie.generated";
-import { STARE_MIASTO_CHUNKS } from "../lublin/stare-miasto.generated";
+import { KRAKOWSKIE_CHUNKS, STARE_MIASTO_CHUNKS } from "../lublin/tables";
 import type { GroundRect, Pad, Ramp } from "../lublin/shape";
 import { ARKADY, ARKADY_ARCADE_SPAN, arkadyLineX, arkadyPoint } from "./arkady";
 import { type Box, type Piece, T1, box, piece } from "./plan";

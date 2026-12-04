@@ -34,11 +34,18 @@ describe("CI scope of a pull request (ADR-0046)", () => {
     expect(s.unitFiles).toEqual([...SCANS, "tools/osm-import/src/kerbside.ts"].sort());
   });
 
-  it("a kerb rule with the tables it generates runs e2e too", () => {
-    const s = scope(["tools/osm-import/src/kerbside.ts", "packages/sim/src/content/lublin/krakowskie.generated.ts", "packages/sim/src/content/lublin/props.generated.ts"], TESTS);
+  it("a kerb rule with the building sites' table it generates runs e2e too", () => {
+    const s = scope(["tools/osm-import/src/kerbside.ts", "packages/sim/src/content/lublin/construction.generated.ts"], TESTS);
     expect(s).toMatchObject({ code: true, tables: true, e2e: true, unit: "related" });
-    expect(s.unitFiles).toContain("packages/sim/src/content/lublin/krakowskie.generated.ts");
-    expect(s.reasons.join("\n")).toContain("e2e: packages/sim/src/content/lublin/krakowskie.generated.ts");
+    expect(s.unitFiles).toContain("packages/sim/src/content/lublin/construction.generated.ts");
+    expect(s.reasons.join("\n")).toContain("e2e: packages/sim/src/content/lublin/construction.generated.ts");
+  });
+
+  it("a map tile runs the tables' job, every unit test (the city's tests read the tiles past the import graph) and e2e (ADR-0114 E1a)", () => {
+    for (const f of ["packages/app/public/map/2_1.chunks.json", "packages/app/public/map/2_1.props.json", "packages/app/public/map/index.json"]) {
+      expect(scope(["tools/osm-import/src/kerbside.ts", f], TESTS), f).toMatchObject({ code: true, tables: true, e2e: true, unit: "full" });
+      expect(scope([f], TESTS), f).toMatchObject({ tables: true, e2e: true, unit: "full" });
+    }
   });
 
   it("a hand-written file of the map's content is the simulation's: tables and unit tests, no e2e", () => {

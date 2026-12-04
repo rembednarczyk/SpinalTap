@@ -98,6 +98,30 @@ E1 w jednym PR-ze jest za duże i za ryzykowne. Tablice czyta synchronicznie prz
 - **E1b. Pochodne z całego miasta liczone leniwie i per chunk.** Moduły sim, które przy imporcie składają struktury z `LUBLIN_CHUNKS`, dostają pamięć per chunk albo per kafel. Bez zmian zachowania; pomiar pamięci przed i po.
 - **E1c. Strumieniowanie kafli wokół gracza.** `WorldStreamer` prosi o kafle w promieniu `MAP_TILE_LOAD_RADIUS`; etap `city` w `prepare` czeka na kafle wokół startu. Test: kolejność ładowania kafli nie zmienia stanu (złoty hash bez zmian, dwa równe przebiegi Lublina).
 
+### E1a: treść poza paczką JS (4.12, gałąź feat/mapa-kafle-e1a)
+
+**Co weszło.**
+- `pnpm osm:build` pisze warstwę `chunks` każdego kafla i indeks, `pnpm osm:props` warstwę `props` i znów indeks (skróty obu warstw), do `packages/app/public/map/` (16 kafli, 23 chunki, 2,98 MB tekstu). Format linii jak w dawnych tablicach: element listy w linii, wiersz wysokości terenu w linii, rekwizyt w linii, więc diff i scalanie linia po linii zostają. Znikają `krakowskie`, `stare-miasto`, `podzamcze`, `nabrzeze` i `props.generated.ts`; `construction.generated.ts` zostaje (decyzja E0).
+- Kontrakt: wpis chunka w indeksie dostaje `order`, miejsce chunka w tablicy całego miasta. Kolejność chunków wyznacza kolejność rezerwacji id (ADR-0014), a kafle przychodzą w dowolnej kolejności; do E2, które da kaflom własne zakresy id, miasto składa się z kafli po `order`. Test: odwrócona, posortowana i przeplatana kolejność kafli daje te same tablice bajt w bajt.
+- Rejestr w sim (`content/lublin/tile-slot.ts`): tablice miasta w `globalThis[Symbol.for("seki.lublin-tables")]`, bo narzędzia mają kilka grafów modułów Vite i procesy natywnego node, a treść ma być jedna. Moduły `tables.ts` i `prop-table.ts` czytają z rejestru przy imporcie, jak dawniej z tablic, więc reszta sim, engine i app się nie zmienia; brak instalacji to błąd z nazwą ADR-u, nie puste miasto.
+- Instalacja przed pierwszym importem miasta: gra w `boot.ts` (`installMapTilesAsync` przez `fetchTilePort`: indeks z `no-cache`, warstwy równolegle pod adresem `?v=<skrót>`, potem import `main`); testy przez `setupFiles` (`tools/osm-import/src/tiles-install.ts`, dysk); narzędzia importują instalator jako pierwszy. Narzędzia natywne czytają kafle bez sim (`tile-files.ts`, `tile-tables.ts`), bo sim ma importy bez rozszerzeń.
+- `props-build.ts` dalej podmienia tablicę rekwizytów we własnym grafie Vite (`tableAs`, G-745), teraz moduł `prop-table.ts`; generator rekwizytów czyta tylko warstwę `chunks` i indeks, więc ślad odczytów joba „Map tables” zostaje czysty.
+- Przepięte ryzyka z listy E1: `ci-scope` (kafel uruchamia testy jednostkowe w całości, e2e i „Map tables”), `test:related` (kafel liczy się jak moduł swojej tablicy), `merge-main.sh` (konflikt w kaflu bierze main i regeneruje, sprawdza też nowe pliki), klucze pamięci miasta i skanu, `map-refresh` (statystyki z kafli), `pr:prep` (kafle jako tablice i wejście złotych), `build-artifact.mjs` (pliki `map/*.json`), ok. 30 importów po ścieżce.
+
+**Pomiar.**
+- Paczka (`pnpm bundle:size`): sim 3,57 → 0,74 MB min (1,02 → 0,27 MB gzip); razem 10,83 → 8,01 MB min (3,02 → 2,27 MB gzip); największy plik 6,70 → 3,30 MB. Zgodne z buildem bez tablic z E0 (7,99 MB).
+- Pamięć w node (ten sam test sesji co w E0, dwa przebiegi): razem ok. 300 → 231,5 MB. Kafle po `JSON.parse` to ok. 15 MB na starcie procesu, zamiast +76,5 MB modułów tablic. Import `@seki/sim` dalej +106,6 MB i 7,0–7,7 s (to E1b). Odczyt kafli z dysku 27–28 ms, `newGame` 0,32–0,35 s.
+- Przeglądarka (SwiftShader, `?models=off`; build E0 `b2c9c401` i E1a na zmianę, ta sama maszyna, po dwa przebiegi, load 1,3–4,1): rozruch do `ready` E0 30,4 i 31,1 s, E1a 31,2 i 30,9 s. 33 pliki kafli (774 KB w transferze z gzip serwera podglądu) przychodzą 0,13–0,14 s od startu strony. Od kliknięcia do gry E0 60,8 i 63,1 s, E1a 59,8 i 60,6 s. Start nie jest wolniejszy. `usedJSHeapSize` 1,83 GB w obu.
+- `e2e/smoke.spec.ts` lokalnie pada tak samo na E0 i E1a (2 z 3 testów: `beforeAll` 90 s nie wystarcza na rozruch i nową grę pod SwiftShaderem na tej maszynie, strona stoi na etapie „Streets round you”). Wynik w CI rozstrzyga.
+
+**Ryzyka i co dalej.**
+- Adres warstwy ma `?v=<skrót>`. Host artefaktu i serwer WebView Capacitora serwują po ścieżce, więc zapytanie im nie przeszkadza, ale też nie unieważnia ich pamięci. Nie sprawdzone na telefonie.
+- Gdy pobranie kafla się nie uda, `boot.ts` rzuca błąd i gra się nie uruchamia, bez komunikatu dla gracza. Ekran błędu z ponowieniem to E1c, razem z ładowaniem w `prepare`.
+- `order` w indeksie wiąże kafle z kolejnością całego miasta. E2 (własne zakresy id kafla) ma go usunąć.
+- E1b i E1c bez zmian w planie. E1b: pamięć w node pokazuje, że koszt jest teraz w modułach sim, nie w tablicach.
+
+**Różnica wobec wzorca.** Addressables ładują treść po kluczu leniwie; E1a ładuje cały katalog przed grą, bo moduły sim czytają miasto przy imporcie (E1b) i streamer nie prosi jeszcze o kafle (E1c).
+
 ## Konsekwencje
 - Zmiana dotyka sim (ładowanie, id), core (port), persistence (migracja), tools (generator, skan) i app (serwowanie kafli). Każdy etap to osobny PR; E1 i E2 to ryzykowne zmiany symulacji i zapisu (CLAUDE.md: zawsze osobno).
 - Dopóki E1 nie wejdzie, nowe dzielnice nie trafiają do main (każda dokłada ok. 3 MB paczki na km², pomiar E0).

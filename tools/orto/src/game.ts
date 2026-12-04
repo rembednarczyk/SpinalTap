@@ -3,13 +3,11 @@
  * the glitch scan's `landuse-bare` check, which reads the shaped city and so goes through Vite's
  * module runner, as `osm-import/src/props.ts` loads the renderer's modules.
  */
+// Lublin's map tiles in before the module runner loads the city (ADR-0114 E1a).
+import "../../osm-import/src/tiles-install.ts";
 import { join } from "node:path";
 import { runnerImport } from "vite";
-import { KRAKOWSKIE_CHUNKS } from "../../../packages/sim/src/content/lublin/krakowskie.generated.ts";
-import { NABRZEZE_CHUNKS } from "../../../packages/sim/src/content/lublin/nabrzeze.generated.ts";
-import { PODZAMCZE_CHUNKS } from "../../../packages/sim/src/content/lublin/podzamcze.generated.ts";
-import { LUBLIN_PROP_TABLE } from "../../../packages/sim/src/content/lublin/props.generated.ts";
-import { STARE_MIASTO_CHUNKS } from "../../../packages/sim/src/content/lublin/stare-miasto.generated.ts";
+import { KRAKOWSKIE_CHUNKS, LUBLIN_PROP_TABLE, NABRZEZE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "../../osm-import/src/tile-tables.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import type * as Sites from "../../../packages/sim/src/content/lublin/sites.ts";
 import type * as LanduseBare from "../../glitch-scan/test/landuse-bare.ts";

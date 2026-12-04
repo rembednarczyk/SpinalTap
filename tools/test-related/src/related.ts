@@ -12,7 +12,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { farTests, importers, isTest, relatedTests } from "./graph.ts";
+import { farTests, importers, isTest, relatedTests, standInsOf } from "./graph.ts";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const argv = process.argv.slice(2);
@@ -37,7 +37,8 @@ const git = (...a: string[]): string[] =>
     .map((l) => l.trim())
     .filter(Boolean);
 
-const changed = args.length > 0 ? args : [...new Set([...git("diff", "--name-only", "origin/main...HEAD"), ...git("diff", "--name-only", "HEAD")])];
+// A changed map tile stands for the modules that read it (ADR-0114 E1a).
+const changed = [...new Set((args.length > 0 ? args : [...git("diff", "--name-only", "origin/main...HEAD"), ...git("diff", "--name-only", "HEAD")]).flatMap(standInsOf))];
 const sources = new Map<string, string>();
 for (const f of git("ls-files", "packages", "tools")) {
   if (!/\.tsx?$/.test(f) || f.includes("node_modules")) continue;

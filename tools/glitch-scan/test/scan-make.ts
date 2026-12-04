@@ -3,6 +3,8 @@
  * writes `SCAN_MAKERS[name]()` of `scan-makers.ts`, serialised, to `<file>` (`writeResult`).
  * The scan's cache runs it in a process of its own, out of the reach of the test's coverage (`scan-cache.ts`).
  */
+// Lublin's map tiles in before the city's modules load (ADR-0114 E1a).
+import "../../osm-import/src/tiles-install.ts";
 import { writeResult } from "./process-cache.ts";
 import { SCAN_MAKERS, isMaker } from "./scan-makers.ts";
 

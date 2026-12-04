@@ -1,8 +1,7 @@
 import { type GroundPoint, SURFACE_LIFT, type Vec3, type ViewDescriptor } from "@seki/core";
 import type { StaticProp } from "../builders";
-import { KRAKOWSKIE_CHUNKS } from "../lublin/krakowskie.generated";
+import { KRAKOWSKIE_CHUNKS, STARE_MIASTO_CHUNKS } from "../lublin/tables";
 import { mapHeight } from "../lublin/shape";
-import { STARE_MIASTO_CHUNKS } from "../lublin/stare-miasto.generated";
 import type { PrismDef } from "../../world/prism";
 import { type Box, type Piece, box, piece } from "./plan";
 
@@ -29,7 +28,7 @@ import { type Box, type Piece, box, piece } from "./plan";
 export const ARKADY_OSM_ID = "w66286396";
 export const KEPT_OSM: readonly string[] = [ARKADY_OSM_ID, "w1565213799"];
 
-/** The outline's corners as the import has them (`krakowskie.generated.ts`): south-west, south-east, north-east, north-west. */
+/** The outline's corners as the import has them (the map tiles' `chunks`, district `shinsekai-7`): south-west, south-east, north-east, north-west. */
 export const ARKADY_OUTLINE: readonly GroundPoint[] = [
   { x: 443.1, z: 83.4 },
   { x: 448.5, z: 81.3 },

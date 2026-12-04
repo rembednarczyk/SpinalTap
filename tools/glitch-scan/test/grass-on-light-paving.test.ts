@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STARE_MIASTO_CHUNKS } from "../../../packages/sim/src/content/lublin/stare-miasto.generated.ts";
+import { STARE_MIASTO_CHUNKS } from "../../osm-import/src/tile-tables.ts";
 import { defaultCache } from "../../orto/src/config.ts";
 import { pointInRing } from "../../osm-import/src/geometry.ts";
 import { generatedCity } from "../../osm-import/test/city.ts";

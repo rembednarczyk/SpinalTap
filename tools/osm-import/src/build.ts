@@ -1,33 +1,40 @@
 /**
- * `pnpm osm:build`: generates `packages/sim/src/content/lublin/*.generated.ts` from the raw
- * data in `data/` (offline) and prints the control numbers; `--stats=<file>` also writes the
- * carriageway widths' sources (m of street side) and the barriers as JSON (`pnpm map:refresh`),
- * `--no-write` leaves the tables as they are (the numbers of the data before a refresh), and
- * `--check` compares them with what it would write (`pnpm tables:check`, exit 1 when they differ).
+ * `pnpm osm:build`: generates the map tiles' chunks (`packages/app/public/map/<tile>.chunks.json`
+ * and the index, ADR-0114 E1a) from the raw data in `data/` (offline) and prints the control
+ * numbers; `--stats=<file>` also writes the carriageway widths' sources (m of street side) and the
+ * barriers as JSON (`pnpm map:refresh`), `--no-write` leaves the tiles as they are (the numbers of
+ * the data before a refresh), and `--check` compares them with what it would write
+ * (`pnpm tables:check`, exit 1 when they differ).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import { DISTRICTS } from "./config.ts";
-import { emitDistrict } from "./emit.ts";
 import { generate } from "./generate.ts";
 import { loadInputs } from "./load.ts";
-import { REPO } from "./paths.ts";
 import { reportLine } from "./street-section.ts";
-import { endCheck, writeTable } from "./table-write.ts";
-
-const OUT = join(REPO, "packages/sim/src/content/lublin");
+import { endCheck } from "./table-write.ts";
+import { INDEX_FILE, MAP_DIR, dropOtherTiles, emitChunkLayer, emitPropsLayer, indexText, layerFile, textOf, tilesOf, writeTileFile } from "./tile-files.ts";
 
 const inputs = loadInputs();
 const { chunks, stats, venues, widths } = generate(inputs.osm, inputs.src, undefined, undefined, inputs.lod1, inputs.lod2, inputs.covers);
-mkdirSync(OUT, { recursive: true });
+// The city's order (ADR-0014 reserves entity ids in it): district by district, each in the generator's order.
+const tiles = tilesOf(DISTRICTS.flatMap((d) => chunks.filter((c) => c.district === d.id)) as unknown as LublinChunkData[]);
+const write = !process.argv.includes("--no-write");
+if (write) mkdirSync(MAP_DIR, { recursive: true });
 let total = 0;
-for (const d of DISTRICTS) {
-  const file = join(OUT, `${d.slug}.generated.ts`);
-  const text = emitDistrict(d.slug, d.name, chunks.filter((c) => c.district === d.id));
-  if (!process.argv.includes("--no-write")) writeTable(file, text);
-  const size = Buffer.byteLength(text);
-  total += size;
-  console.log(`${d.slug}.generated.ts: ${(size / 1024).toFixed(0)} KiB`);
+for (const t of tiles) {
+  const text = emitChunkLayer(t.id, t.chunks);
+  if (write) writeTileFile(layerFile(t.id, "chunks"), text);
+  // A new tile has no furniture until `pnpm osm:props` lays it: an empty layer keeps the map whole.
+  if (write && textOf(layerFile(t.id, "props")) === undefined) writeTileFile(layerFile(t.id, "props"), emitPropsLayer(t.id, {}));
+  total += Buffer.byteLength(text);
+  console.log(`${t.id}.chunks.json: ${t.chunks.map((c) => c.id).join(", ")}, ${(Buffer.byteLength(text) / 1024).toFixed(0)} KiB`);
+}
+if (write) {
+  const ids = new Set(tiles.map((t) => t.id));
+  dropOtherTiles("chunks", ids);
+  dropOtherTiles("props", ids);
+  writeTileFile(INDEX_FILE, indexText(tiles.map((t) => t.entry)));
 }
 endCheck("pnpm osm:build");
 console.log(`total ${(total / 1024).toFixed(0)} KiB, terrain from ${inputs.terrain}`);

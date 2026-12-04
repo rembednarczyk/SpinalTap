@@ -32,8 +32,9 @@ const files = Object.fromEntries(
 // Recorded sounds go along. The artifact host serves no 3D model types (.glb, .vrm), so the city
 // kit, the VRoid cast and the weapon models stay out: there the game falls back to the plain
 // blocks, the procedural cast and the box guns. A full build needs a regular static host.
-const MEDIA = { ".ogg": "audio/ogg" };
-for (const dir of ["audio"]) {
+// The map tiles (ADR-0114 E1a) go along too: the game cannot start without them.
+const MEDIA = { ".ogg": "audio/ogg", ".json": "application/json" };
+for (const dir of ["audio", "map"]) {
   for (const f of readdirSync(`${dist}/${dir}`)) {
     const ext = f.slice(f.lastIndexOf("."));
     const contentType = MEDIA[ext];

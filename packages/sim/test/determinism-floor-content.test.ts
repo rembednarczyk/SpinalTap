@@ -6,7 +6,7 @@ import * as currentFloor from "./fixtures/determinism-floor";
 /**
  * The floor's golden hash depends on the rules and the floor alone (decision of 16.11): the same
  * run with Lublin's content changed under it ends in the same state. Each table of the map
- * (`tools/osm-import`, ADR-0083) is swapped for a changed copy: the terrain 3 m higher, every
+ * (`tools/osm-import`, ADR-0083; the map tiles' modules since ADR-0114 E1a) is swapped for a changed copy: the terrain 3 m higher, every
  * building 2 m taller, the street furniture without its benches. The city's ground does change
  * with it, the floor does not. The changed modules are loaded once beside the file's own and
  * dropped after (`vi.resetModules`), so no other file of the worker sees them. They load while
@@ -17,13 +17,9 @@ import * as currentFloor from "./fixtures/determinism-floor";
 type Sim = typeof current;
 type Floor = typeof currentFloor;
 
-const CHUNK_TABLES = [
-  ["../src/content/lublin/krakowskie.generated", "KRAKOWSKIE_CHUNKS"],
-  ["../src/content/lublin/stare-miasto.generated", "STARE_MIASTO_CHUNKS"],
-  ["../src/content/lublin/podzamcze.generated", "PODZAMCZE_CHUNKS"],
-  ["../src/content/lublin/nabrzeze.generated", "NABRZEZE_CHUNKS"],
-] as const;
-const PROP_TABLE = "../src/content/lublin/props.generated";
+const CHUNK_TABLES = "../src/content/lublin/tables";
+const CHUNK_NAMES = ["KRAKOWSKIE_CHUNKS", "STARE_MIASTO_CHUNKS", "PODZAMCZE_CHUNKS", "NABRZEZE_CHUNKS"] as const;
+const PROP_TABLE = "../src/content/lublin/prop-table";
 
 const changedChunk = (c: LublinChunkData): LublinChunkData => ({
   ...c,
@@ -43,12 +39,10 @@ const measure = (sim: Sim, floor: Floor) => ({
 /** The modules again, with Lublin's tables changed; the mocks and the copies are gone after. */
 const withChangedCity = async (): Promise<ReturnType<typeof measure>> => {
   vi.resetModules();
-  for (const [path, name] of CHUNK_TABLES) {
-    vi.doMock(path, async (importOriginal) => {
-      const m = await importOriginal<Record<string, readonly LublinChunkData[]>>();
-      return { ...m, [name]: (m[name] ?? []).map(changedChunk) };
-    });
-  }
+  vi.doMock(CHUNK_TABLES, async (importOriginal) => {
+    const m = await importOriginal<Record<string, readonly LublinChunkData[]>>();
+    return { ...m, ...Object.fromEntries(CHUNK_NAMES.map((name) => [name, (m[name] ?? []).map(changedChunk)])) };
+  });
   vi.doMock(PROP_TABLE, async (importOriginal) => {
     const m = await importOriginal<{ LUBLIN_PROP_TABLE: LublinPropTable }>();
     return { ...m, LUBLIN_PROP_TABLE: changedProps(m.LUBLIN_PROP_TABLE) };
@@ -56,7 +50,7 @@ const withChangedCity = async (): Promise<ReturnType<typeof measure>> => {
   try {
     return measure(await import("../src"), await import("./fixtures/determinism-floor"));
   } finally {
-    for (const [path] of CHUNK_TABLES) vi.doUnmock(path);
+    vi.doUnmock(CHUNK_TABLES);
     vi.doUnmock(PROP_TABLE);
     vi.resetModules();
   }

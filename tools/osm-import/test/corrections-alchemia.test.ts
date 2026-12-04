@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALCHEMIA_NAV, MAIN_WAY_X, P1_RAMP, P1_STAIR, entrancePieces } from "../../../packages/sim/src/content/alchemia/index.ts";
-import { KRAKOWSKIE_CHUNKS } from "../../../packages/sim/src/content/lublin/krakowskie.generated.ts";
+import { KRAKOWSKIE_CHUNKS } from "../src/tile-tables.ts";
 import { groundY } from "../../../packages/sim/src/content/lublin/terrain.ts";
 import { ALCHEMIA_AREAS, REPLACED_WAYS, T0_LAWNS, withoutReplaced } from "../src/corrections-alchemia.ts";
 import { pointInRing } from "../src/geometry.ts";

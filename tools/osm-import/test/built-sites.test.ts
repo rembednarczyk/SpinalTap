@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KRAKOWSKIE_CHUNKS } from "../../../packages/sim/src/content/lublin/krakowskie.generated.ts";
+import { KRAKOWSKIE_CHUNKS } from "../src/tile-tables.ts";
 import { builtSites, finishedSites, withBuiltSites } from "../src/built-sites.ts";
 import { DISTRICTS } from "../src/config.ts";
 import { extractFeatures } from "../src/features.ts";

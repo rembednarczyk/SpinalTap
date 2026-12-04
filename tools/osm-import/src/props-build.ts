@@ -1,6 +1,7 @@
 /**
  * The street furniture of Lublin 2077 (ADR-0047) from `docs/world/lublin-props.todo.json`, the OSM
- * furniture it lacks (`data/osm/points/furniture.json`, `props-osm.ts`) and the generated chunks, as `pnpm osm:props` (`props.ts`) writes it to `props.generated.ts`.
+ * furniture it lacks (`data/osm/points/furniture.json`, `props-osm.ts`) and the generated chunks, as `pnpm osm:props` (`props.ts`) writes it to the map tiles' `props`
+ * layer (ADR-0114 E1a).
  *
  * The rules read the simulation's and the renderer's modules through Vite's module runner, and the
  * simulation imports the table this builds. The runner never gets the committed table (G-745): the
@@ -9,16 +10,15 @@
  */
 import { join } from "node:path";
 import { type Plugin, runnerImport } from "vite";
-import { KRAKOWSKIE_CHUNKS } from "../../../packages/sim/src/content/lublin/krakowskie.generated.ts";
-import { NABRZEZE_CHUNKS } from "../../../packages/sim/src/content/lublin/nabrzeze.generated.ts";
-import { PODZAMCZE_CHUNKS } from "../../../packages/sim/src/content/lublin/podzamcze.generated.ts";
-import { STARE_MIASTO_CHUNKS } from "../../../packages/sim/src/content/lublin/stare-miasto.generated.ts";
+import { hasLublinTables, setLublinTables } from "../../../packages/sim/src/content/lublin/tile-slot.ts";
+import { readCity } from "./tile-files.ts";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
 import { REPO } from "./paths.ts";
 import { loadLitWays, loadPropsPlan, loadKerbRule, loadStreetWays } from "./props-osm.ts";
 import { type CrownStats } from "./crown-trees.ts";
 import { loadCrownData, placeWithCrowns } from "./props-crowns.ts";
-import { emitProps } from "./props-emit.ts";
+import { emitProps, propRows } from "./props-emit.ts";
+import type { LublinPropTable } from "../../../packages/sim/src/content/lublin/types.ts";
 import { type PropsStats, placeProps } from "./props-gen.ts";
 import { loadBuildingTags, loadNodeTags } from "./props-art.ts";
 import type * as DecalWalls from "./decal-walls.ts";
@@ -34,8 +34,16 @@ import { buildingAddresses } from "./props-addresses.ts";
 import type * as CrowdClear from "./crowd-clear.ts";
 import { type FiguresOut, addFigures } from "./props-figures.ts";
 
-/** The table the generator writes, and the simulation imports. */
-export const PROPS_OUT = join(REPO, "packages/sim/src/content/lublin/props.generated.ts");
+/**
+ * The city's chunks from the tiles, in before the module runner loads any module of the city
+ * (ADR-0114 E1a; the slot is the process's, the runner's modules read it too). No furniture: the
+ * runner gets this run's in `PROPS_OUT`'s place, never the committed one (G-745). A test's process has the whole city in already.
+ */
+const CITY = readCity(undefined, false);
+if (!hasLublinTables()) setLublinTables(CITY);
+
+/** The simulation's module of the table the generator writes (the tiles' `props` layer): the runner gets this run's table in its place. */
+export const PROPS_OUT = join(REPO, "packages/sim/src/content/lublin/prop-table.ts");
 
 /** A module runner plugin that answers the simulation's import of the furniture's table with `source`, and of the building sites' with `sites`. */
 const tableAs = (source: string, sites: string): Plugin => ({
@@ -51,8 +59,10 @@ const runWith = async <T>(file: string, table: ReadonlyMap<string, readonly Stre
   (await runnerImport<T>(join(REPO, file), { root: REPO, configFile: false, logLevel: "warn", plugins: [tableAs(emitProps(table), sites), ...extra] })).module;
 
 export interface BuiltProps {
-  /** The text of `props.generated.ts`. */
+  /** The table as a module (what the runner gets for `prop-table.ts`): the same text whatever the tiles hold before (G-745). */
   readonly text: string;
+  /** The table per chunk, kinds in name order: the tiles' `props` layer. */
+  readonly table: LublinPropTable;
   /** The text of `construction.generated.ts` (ADR-0087), and its sites. */
   readonly sitesText: string;
   readonly sites: readonly SitePlan[];
@@ -93,7 +103,7 @@ export const onShapedGround = (table: Map<string, StreetPropItem[]>, site: Site,
 export const buildProps = async (extra: readonly Plugin[] = []): Promise<BuiltProps> => {
   // The current extract's furniture the plan lacks, after the plan's groups (ADR-0077 point 4, G-099).
   const plan = loadPropsPlan();
-  const chunks = [...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS];
+  const chunks = CITY.chunks;
   // The building sites first (ADR-0087): the simulation every pass reads has their fences and digs.
   // They read the buildings' tags (G-894: a listed building's front) and the venues' boards (G-893:
   // no scaffold over one), which the renderer hangs by the buildings alone: framed here with no site.
@@ -151,6 +161,7 @@ export const buildProps = async (extra: readonly Plugin[] = []): Promise<BuiltPr
   });
   return {
     text: emitProps(byChunk),
+    table: Object.fromEntries([...byChunk].map(([id, items]) => [id, Object.fromEntries(propRows(items))])),
     sitesText,
     sites,
     byChunk,

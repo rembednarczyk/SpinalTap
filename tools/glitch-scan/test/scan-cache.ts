@@ -41,7 +41,7 @@ export const makerInputs = (): string[] => [...new Set([...moduleClosure([rel(MA
  * The data the makers read besides their modules (`readSourceOsm`). Here, not beside the makers:
  * this module loads no module of the city, so a test may start a process before it loads them.
  */
-const MAKER_DATA = ["data/osm"];
+const MAKER_DATA = ["data/osm", "packages/app/public/map"];
 
 let key: string | undefined;
 const CACHE = processCache({

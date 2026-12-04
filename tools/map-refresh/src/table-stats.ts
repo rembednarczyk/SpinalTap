@@ -4,10 +4,10 @@
  * the tables of `<root>` in a process of its own, so the refresh counts the tables before and after
  * a build without a module cache in between.
  */
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { PROPS_TABLE, TABLE_DIR } from "./config.ts";
+import { TABLE_DIR } from "./config.ts";
 
 /** What of a chunk is counted: its id, the ground's surfaces and outlines, and any other list. */
 export interface ChunkLike {
@@ -80,20 +80,16 @@ export const tableStats = (chunks: readonly ChunkLike[], props: PropsLike): Tabl
   return { objects: sorted(objects), byChunk: sorted(byChunk), surfaces: round(surfaces), surfaceByChunk: sorted(Object.fromEntries(Object.entries(surfaceByChunk).map(([k, m]) => [k, round(m)]))) };
 };
 
-// A chunk has its terrain: the building sites' table (ADR-0087) is a list with ids too.
-const isChunkList = (v: unknown): v is ChunkLike[] => Array.isArray(v) && v.every((c) => c && typeof c === "object" && typeof (c as ChunkLike).id === "string" && "terrain" in c);
-
-/** Reads the tables of `root` (dynamic import) and counts them. */
+/** Reads the map tiles of `root` (their `chunks` and `props` layers, ADR-0114 E1a) and counts them. */
 export const readTableStats = async (root: string): Promise<TableStats> => {
   const dir = join(root, TABLE_DIR);
   if (!existsSync(dir)) return tableStats([], {});
-  const files = readdirSync(dir).filter((f) => f.endsWith(".generated.ts")).sort();
   const chunks: ChunkLike[] = [];
-  let props: PropsLike = {};
-  for (const f of files) {
-    const mod = (await import(pathToFileURL(join(dir, f)).href)) as Record<string, unknown>;
-    if (f === PROPS_TABLE) props = (Object.values(mod).find((v) => v && typeof v === "object" && !Array.isArray(v)) ?? {}) as PropsLike;
-    else for (const v of Object.values(mod)) if (isChunkList(v)) chunks.push(...v);
+  const props: Record<string, PropsLike[string]> = {};
+  for (const f of readdirSync(dir).sort()) {
+    const read = () => JSON.parse(readFileSync(join(dir, f), "utf8")) as { chunks?: ChunkLike[]; props?: PropsLike };
+    if (f.endsWith(".chunks.json")) chunks.push(...(read().chunks ?? []));
+    else if (f.endsWith(".props.json")) Object.assign(props, read().props ?? {});
   }
   return tableStats(chunks, props);
 };

@@ -59,8 +59,12 @@ export interface MapTileFile {
 /** A tile in the index: where its chunks lie, and its layers' files. */
 export interface MapTileEntry {
   readonly id: MapTileId;
-  /** Its chunks (ids and bounds), in the order the tile holds them. */
-  readonly chunks: readonly { readonly id: string; readonly bounds: MapTileBounds }[];
+  /**
+   * Its chunks, in the order the tile holds them: id, bounds and the chunk's place in the whole
+   * city's table (`order`, from 0), the order the streamer reserves entity ids in (ADR-0014) until
+   * E2 gives each tile its own.
+   */
+  readonly chunks: readonly { readonly id: string; readonly bounds: MapTileBounds; readonly order: number }[];
   readonly layers: Readonly<Record<MapTileLayer, MapTileFile>>;
 }
 
