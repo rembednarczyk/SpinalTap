@@ -12,8 +12,8 @@ import { distanceToBox } from "../src/renderer/mapcity/polygon";
  * ADR-0115 commit 5: `MapCity.flush` with a slice of the frame builds the cells due nearest the
  * player first, at least one a frame, and leaves the rest for the next frames; once the queue is
  * through, the city is the one a flush of everything builds, plaques' names too. The way: from the
- * start to Nabrzeże (four chunks in, the Old Town out) and back to Brama Krakowska (the Old Town's
- * buildings and its names in again).
+ * start to Nabrzeże (four chunks in, the Old Town out), and from Nabrzeże to Brama Krakowska (the
+ * Old Town's buildings and its names in again).
  */
 
 const START = { x: 319.6, z: -64.9 };
@@ -75,30 +75,48 @@ const world = (sliced: boolean) => {
   return { scene, city, frames, settle, picture, log, cells };
 };
 
+/** The jumps' frames: a slice of nothing builds one cell, the one nearest the player of those due. */
+const nearestFirst = (log: ReturnType<typeof world>["log"]) => {
+  expect(log.length).toBeGreaterThan(20);
+  for (const { built, due, at } of log) {
+    expect(built.length).toBe(1);
+    const nearest = Math.min(...due.map((c) => distanceToBox(at.x, at.z, c.bounds)));
+    expect(distanceToBox(at.x, at.z, built[0]!.bounds)).toBe(nearest);
+  }
+};
+
+/**
+ * A jump from `from` to `to` in a city that flushes everything and in one that flushes a slice of
+ * the frame: the same picture at both ends, and the jump's cells nearest the player first. Two
+ * jumps, two tests (each of its own 20 s, the job „Unit test time”).
+ */
+const jump = (from: { x: number; z: number }, to: { x: number; z: number }) => {
+  const whole = world(false);
+  const sliced = world(true);
+  for (const w of [whole, sliced]) {
+    w.frames(2, from);
+    w.settle(from);
+  }
+  expect(sliced.picture()).toEqual(whole.picture());
+  sliced.log.length = 0;
+  for (const w of [whole, sliced]) w.settle(to);
+  expect(sliced.picture(), `at ${to.x}, ${to.z}`).toEqual(whole.picture());
+  nearestFirst(sliced.log);
+  return { whole, sliced };
+};
+
 describe("the map city's cells in a slice of the frame (ADR-0115 commit 5)", () => {
-  it("are built nearest the player first, one a frame at least, and end as a flush of everything", () => {
-    const whole = world(false);
-    const sliced = world(true);
-    for (const w of [whole, sliced]) {
-      w.frames(2, START);
-      w.settle(START);
-    }
-    expect(sliced.picture()).toEqual(whole.picture());
-    sliced.log.length = 0;
-    for (const stop of [QUAY, KANAL]) {
-      for (const w of [whole, sliced]) w.settle(stop);
-      expect(sliced.picture(), `at ${stop.x}, ${stop.z}`).toEqual(whole.picture());
-    }
-    // The jumps' frames: a slice of nothing builds one cell, the one nearest the player of those due.
-    expect(sliced.log.length).toBeGreaterThan(20);
-    for (const { built, due, at } of sliced.log) {
-      expect(built.length).toBe(1);
-      const nearest = Math.min(...due.map((c) => distanceToBox(at.x, at.z, c.bounds)));
-      expect(distanceToBox(at.x, at.z, built[0]!.bounds)).toBe(nearest);
-    }
+  it("are built nearest the player first, one a frame at least, and end as a flush of everything: out of the Old Town", () => {
+    const { whole, sliced } = jump(START, QUAY);
     // The cells left wait in the loading bar's count.
-    sliced.frames(1, QUAY);
+    sliced.frames(1, START);
     expect(sliced.city.waiting).toBeGreaterThan(0);
+    whole.scene.dispose();
+    sliced.scene.dispose();
+  });
+
+  it("are built nearest the player first and end as a flush of everything, plaques' names too: back into the Old Town", () => {
+    const { whole, sliced } = jump(QUAY, KANAL);
     whole.scene.dispose();
     sliced.scene.dispose();
   });
