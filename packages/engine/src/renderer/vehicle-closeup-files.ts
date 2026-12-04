@@ -39,14 +39,17 @@ export class CloseUpFiles {
     this.users.set(name, users);
     const state = this.files.get(name);
     if (state) return state.kind === "loaded" ? state.props : null;
-    this.files.set(name, { kind: "loading" });
+    // This load's own state: the answer to a load let go while it came (released, then asked for anew) is
+    // nobody's and must not overwrite the newer load's state (the verifier of PR #1347).
+    const loading: State = { kind: "loading" };
+    this.files.set(name, loading);
     this.fetch(this.url(name))
       .then((bytes) => {
-        // Let go while it loaded: nobody waits for it.
-        if (this.files.get(name)?.kind !== "loading") return;
+        if (this.files.get(name) !== loading) return;
         this.files.set(name, { kind: "loaded", props: parseCityProps(bytes) });
       })
       .catch((err: unknown) => {
+        if (this.files.get(name) !== loading) return;
         console.warn(`[vehicles] ${name} failed to load, keeping the near versions`, err);
         this.files.set(name, { kind: "failed" });
       });
