@@ -1,7 +1,7 @@
 import type { BlockSkin, EntityId, Vec3 } from "@seki/core";
 import { Color3, Constants, type GlowLayer, type Mesh, MeshClass, RawTexture, type Scene, type ShaderMaterial, Texture, VertexData } from "../babylon";
 import { KIT_GRID, kitDetailCodes } from "../npr/detail-kit";
-import type { ToonMaterials } from "../npr/toon-material";
+import { theMaterial, type ToonMaterials } from "../npr/toon-material";
 import {
   BLADE_LABELS,
   BOARD_LABELS,
@@ -247,7 +247,7 @@ export class CityKit {
   releaseSkin(name: string): void {
     const m = this.skins.get(name);
     this.skins.delete(name);
-    if (m) this.materials.releaseMaterial(m);
+    if (m) this.materials.release(theMaterial(m));
     for (const t of this.skinTextures.get(name) ?? []) t.dispose();
     this.skinTextures.delete(name);
   }

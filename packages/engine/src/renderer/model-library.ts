@@ -15,7 +15,7 @@ import {
 import type { CastKey } from "@seki/core";
 import { applyOutline } from "../npr/outline";
 import type { PresetName } from "../npr/presets";
-import type { ToonMaterials } from "../npr/toon-material";
+import { importedWith, type ToonMaterials } from "../npr/toon-material";
 import { FaceRig } from "./face";
 import { ModelBytes } from "./model-bytes";
 import type { VariantDress } from "./model-variant";
@@ -361,7 +361,7 @@ export class ModelLibrary {
     if (!loaded) return false;
     this.ready.delete(url);
     this.containers.delete(url);
-    this.materials.releaseTextures(loaded.container.textures);
+    this.materials.release(importedWith(loaded.container.textures));
     loaded.container.dispose();
     return true;
   }
