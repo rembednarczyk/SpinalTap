@@ -329,7 +329,14 @@ Wynik:
   Pliki: `veh-tessen.glb` 189 KB, `veh-tessen-hi.glb` 2,5 MB (skóra 2048 powiększona Lanczosem ze źródłowej 1024, większej nie ma).
 - **Barwy** z `faction-colors.ts`:
   - lakier `#2f4a6b` w konwencji aut ulicy: kolor widziany, jak `PAINTS`, a pliki trzymają zapas na światło i kontur (szarość karoserii 0,6 w skórze zbliżenia, jak `city_vehicle_skin.BODY` Porsche i Datsuna, i próbka `paint` palety `#c8ccd4` w wersjach bliskich). Pierwsza wersja wyliczała tint tak, żeby albedo wyszło dokładnie `#2f4a6b`, i oświetlony bok wychodził 1,3–1,7 raza jaśniejszy od granatowego auta obok (#1378);
-  - gwiazdy marki zamalowane, a wyblakłe refleksy żółtego lakieru (nasycenie 0,08–0,35) dołączone do lakieru rozrostem obszaru od lakieru (seeded region growing, Adams i Bischof 1994). Bez tego na klapie zostawała gwiazda i krem źródła, oświetlony wprost i niebarwiony (#1378). Pilnuje tego rodzaj `vehicle-skin-remnant` skanu glitchy;
+  - gwiazdy marki zamalowane, a wyblakłe refleksy żółtego lakieru dołączone do lakieru rozrostem obszaru od lakieru (seeded region growing, Adams i Bischof 1994) z maską ograniczającą (`PALE` w `city_vehicle_hover_table.py`). Bez tego na klapie zostawała gwiazda i krem źródła, oświetlony wprost i niebarwiony (#1378). Różnice wobec wzorca:
+    - ziarnem jest cały lakier źródła (`is_paint`), a nie punkty ziarna; kryterium dołączenia to stała klasa barwy (jasny, ciepły albo szary, nasycenie do 0,35), a nie odległość od średniej obszaru;
+    - maska dopuszcza tylko małe wyspy tej klasy (poniżej 200 tekseli źródła, sąsiedztwo 8), czyli refleksy i paski przy krawędziach paneli. Białe części źródła są tak samo blade, ale to duże wyspy: progi (ok. 3100 tekseli) i narożniki przedniego zderzaka (ok. 800) zostają białe;
+    - region przedniego zderzaka (`keep`, ten sam prostokąt co w `REGIONS`) jest z rozrostu wyłączony w całości, bo biała warga i obwódki jego wlotów rozpadają się na wyspy różnej wielkości, po lewej i prawej stronie inaczej;
+    - pierwsza poprawka (1c5832c7) rozrastała lakier bez maski. Zjadła wtedy połowę wargi, narożniki i progi: warga była w połowie granatowa, z prostym cięciem i białymi plamkami (białych tekseli w lakierze 940, przed nią 1). Z maską warga, narożniki i progi są jak w źródle, a klapa zostaje bez gwiazdy i kremu;
+  - pilnują tego dwa testy:
+    - rodzaj `vehicle-skin-remnant` skanu glitchy liczy jasne teksele oświetlone wprost (krem, żółć, biel, szarość), których otoczenie jest w co najmniej 70% lakierem. Plamka albo pasek wśród lakieru ma 0,7 i więcej, a brzeg i narożnik białej części 0,5–0,65. Wynik: skóra sprzed poprawek 169 tekseli, 1c5832c7 215, obecna 0, a Porsche, Datsun i cyber też 0;
+    - `vehicle-hover-look` sprawdza udział białych tekseli w wardze, narożnikach i progach i ich symetrię lewa-prawa;
   - LED-y progów, napis TESSEN (zbliżenie), belka czerwona po stronie kierowcy i cyjanowa po drugiej, szczyt 1,88 m;
   - świecące pierścienie gondoli;
   - bez nowego materiału.
