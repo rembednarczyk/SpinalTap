@@ -207,6 +207,79 @@ Punkt 8 planu dzieli się na trzy zmiany, każda osobną gałęzią: A (sim) kat
   - B2 (app): `city-map` i `walk-grid` per chunk (mapa i trasa GPS z indeksu kafli albo z chunków policzonych);
   - B3 (app i sim): rejestr kafli z częścią miasta, kafle ładowane w `MAP_TILE_DRAW_RADIUS` z ekranem błędu i ponowieniem.
 
+#### Wykonanie (B1, 5.12)
+Etap `city` ekranu ładowania czeka tylko na komórki miasta wokół miejsca, które dostał `prepare`: startu nowej gry albo miejsca z zapisu. Resztę miasta gra buduje po ekranie ładowania w budżecie klatki. Kod: `renderer-loading.ts` (`cityBuild`, `START_REACH`), `MapCity.flush(slice, from, reach)` i `waitingInReach`, `CellQueue.within`. `prepare` jest w engine (`RendererLoading`, `StartPrep`), nie w app. Aplikacja podaje tylko `at`, położenie gracza po nowej grze albo po wczytaniu (`SessionFlow.startPlaying`), i to już robiła, więc app się nie zmienia.
+
+**Co blokowało etap `city` (pomiar przed zmianą).** Przeglądarka, SwiftShader, `?models=off`, main dc30d353 z tymczasowymi pomiarami czasu, jeden przebieg, load 5,2:
+- `MapCity.flush` bez budżetu w pierwszej klatce etapu: 7041 ms, 66 komórek, czyli 54% etapu (12 977 ms). Reszta etapu to szczegół bliskich komórek (`streamCells`, 2 na klatkę) i meble bliskich bloków (`StreetProps`);
+- pierwsza synchronizacja `RenderSync` po nowej grze: 260 ms (w tym `clear` 54 ms), przed ekranem ładowania, poza etapem;
+- `city-map` 25 ms (konstruktor `GameSession`) i `walk-grid` 176 ms (pierwsza trasa GPS, w klatce ekranu tytułowego): obie przy rozruchu, przed kliknięciem;
+- engine przy budowie renderera: `far-city` 4 ms, `signage-plan` 70 ms, `dressing` 2 ms, `radio-speakers` poniżej 1 ms; też przy rozruchu.
+
+Etap `city` blokowała więc tylko przebudowa komórek. `city-map`, `walk-grid`, `WORLD_SCENERY` i części engine dalej czytają całe miasto (kroki A2, B2, C), ale razem kosztują poniżej 0,6 s i nie leżą w etapie. W node (NullEngine, sama budowa komórek przy starcie) 66 komórek trwa 5069 ms. Komórki według odległości od startu:
+- do 320 m: 26 komórek, 1863 ms;
+- do 650 m: 47 komórek, 3747 ms;
+- do 700 m: 49 komórek, 3971 ms.
+
+**Zasięg.** `START_REACH = SCENERY_NEAR_RADIUS` (700 m), ten sam dla każdej jakości.
+- Bliski pierścień scenerii to najdalszy LOD gruntu jakości `high` plus zapas (650 + 50, punkt 1). W nim leżą bliski poziom komórek (szczegół, 170 m) i środkowy (grunt, woda, znaki i meble, do 650 m). Dalej komórka pokazuje tylko bryły (`far`, do 1400 m).
+- Kamera rysuje do 320 m (`camera-rig`, `maxZ`), w rogach płaszczyzny dalekiej do ok. 500 m, a sonda mokrego asfaltu bierze płaszczyzny kamery. Pierwsza klatka po ekranie ładowania pokazuje więc te same komórki co przed zmianą.
+- Zasięg z kamery (320 m) dałby więcej: 26 zamiast 49 komórek. Wiązałby jednak miasto z kamerą (obszar Physics & Controller) i z jakością, a przy niskiej jakości bryły komórek w rogach kadru wypadłyby poza zasięg.
+
+**Jak działa.**
+- `RendererLoading.prepare(at)` zapamiętuje `at`. Póki przygotowanie trwa (`StartPrep.active`, wszystkie etapy), `cityBuild` daje `MapCity.flush(Infinity, at, START_REACH)`: komórki w zasięgu budują się naraz, jak dotąd całe miasto, a dalsze czekają. Gra krokowana ręcznie i klatka referencyjna dalej budują wszystko, a gra wycinek klatki od najbliższej komórki (commit 5).
+- `CellQueue.within` buduje komórki w zasięgu jak `all`. Dalsze oddają wiersze atlasu nazw, których nie mogą już brać, jak w `nearest` (#1349), a `later` je liczy. Klatka, w której czekają tylko dalsze komórki, niczego nie zmienia, więc `flush` zwraca wtedy `false` i sonda mokrego asfaltu nie rysuje się od nowa.
+- Etap `city` czeka na `MapCity.waitingInReach`, czyli `waiting` bez komórek zostawionych grze. `waiting` i `citySettled` (próbki e2e) dalej liczą wszystko, więc próbki e2e mierzą miasto zbudowane w całości. Getter `MapCity.settled` zniknął (`RendererStats` pyta `waiting`), żeby klasa została przy 20 członach (ADR-0031).
+- Wczytanie zapisu: `SessionFlow.restore` podaje `prepare` położenie gracza z zapisu, więc pierścień leży wokół zapisu, nie wokół startu nowej gry. Na Nabrzeżu wszystkie 18 komórek pierścieni leży w zasięgu 700 m, więc tam wczytanie się nie zmienia. Test bierze miejsce w Podzamczu, 1 km od startu, gdzie komórki wokół startu leżą poza zasięgiem.
+- Dalsze komórki budują się dopiero w grze, nie w klatkach etapu `shaders`. Komórka zbudowana w czasie rozgrzewki dokładałaby siatki, na które czekają `isReady` i `passesReady`. Tego nie mierzyłem.
+
+**Pomiar.** Przeglądarka: SwiftShader, `?models=off`, buildy main dc30d353 i B1 na zmianę, 4 pary, load 1,0–2,7 (w jednym przebiegu main 13). Strona sama notuje zmiany etapu, zniknięcie ekranu ładowania i pierwszą narysowaną klatkę gry. Mediany, w nawiasie mediana zmiany w parach:
+
+| | main | B1 |
+|---|---|---|
+| etap `city` | 9006 ms | 7515 ms (−16,4%; pary −13,6…−20,9%) |
+| etap `shaders` | 3172 ms | 2708 ms (−17,6%) |
+| ekran ładowania razem | 12 179 ms | 10 306 ms (−16,7%) |
+| od zniknięcia ekranu do pierwszej klatki gry | 1480 ms | 1488 ms (−1,9%) |
+| od kliknięcia do pierwszej klatki gry | 52 600 ms | 50 731 ms (−3,9%) |
+| wczytanie stanu na Nabrzeżu, ekran ładowania | 4788 ms | 4742 ms (−2,2%, w rozrzucie) |
+| `usedJSHeapSize` 6 s po ekranie ładowania | 1530–2330 MB | 1720–2330 MB |
+
+- Od kliknięcia do ekranu ładowania mija ok. 39 s w obu buildach: to klatki ekranu tytułowego i ekranu ustawień pod SwiftShaderem, poza `prepare`.
+- Sterta przeglądarki to próbka bez wymuszonego GC i skacze między przebiegami w obu buildach, więc nie rozstrzyga. Po zbudowaniu reszty miasto jest to samo.
+- `pnpm bench:ab origin/main HEAD` w node (NullEngine, sama przebudowa komórek za ekranem ładowania przy starcie, 6 par, load 2,0–3,0): 5591 → 4404 ms (−21,9%).
+- Dwie wcześniejsze rundy po 4 pary liczyły etap `shaders` do chwili, w której test zobaczył ekran gry, a nie do zniknięcia ekranu ładowania. Dały etap `city` −18 i −12% (mediany zmian w parach), ale etap `shaders` dłuższy o 0,6–0,8 s. Ten czas obejmował pierwsze klatki gry, w których budowała się reszta miasta. Pierwsza runda była też przed poprawką sondy mokrego asfaltu (`flush` zwracał `true` w każdej klatce przygotowania); wpływu samej poprawki osobno nie mierzyłem.
+
+W pierwszych klatkach gry reszta komórek (17 przy starcie) buduje się w wycinkach. Pod SwiftShaderem to 5 klatek z przebudową 114–232 ms (wycinek to 10% długości klatki, do 200 ms, plus jedna komórka). Na szybkim urządzeniu to wycinek 8 ms plus jedna komórka na klatkę, czyli ok. 17 klatek z przestojem 10–190 ms (koszt komórki z commitu 5). Wszystkie te komórki leżą poza zasięgiem wzroku.
+
+**Testy** (`start-city.test.ts`, prawdziwy `RendererLoading` nad NullEngine, miasto z budynków pierścieni):
+- etap kończy się z każdą komórką w zasięgu startu zbudowaną i żadną dalszą; dalsze czekają do końca przygotowania, a ich klatki niczego nie zmieniają;
+- komórki w zasięgu wyglądają jak po przebudowie całości (siatki i nazwy tabliczek);
+- dalsze dochodzą w grze po jednej na klatkę, od najbliższej, aż nic nie czeka;
+- wczytanie zapisu 1 km od startu czeka na komórki wokół zapisu, a komórki wokół startu zostawia grze;
+- `cityBuild` w trzech trybach.
+
+Z `map-city.ts` i `cell-queue.ts` z main padają 4 z 5 (nie mają `waitingInReach`). Sondy mutacyjne: 8, wszystkie czerwone:
+- flush bez zasięgu, jak na main;
+- etap czekający na całość;
+- środek pierścienia z pierwszego `prepare`;
+- pierścień także w grze;
+- zasięg 0;
+- komórki dalsze bez `later`;
+- `within` budujące dalsze;
+- `within` zwracające zawsze `true`.
+
+Czas: najdłuższy test 2,4 s (z budową katalogu scenerii), reszta poniżej 1,7 s.
+
+**Wzorce.**
+- Unreal World Partition: przed startem gra czeka na komórki wokół źródła strumieniowania (blokujące wczytanie początkowe), a reszta dochodzi w tle. Różnice: źródło jest jedno (`at`), a zasięg blokujący to bliski pierścień scenerii, nie zasięg ładowania warstwy. Reszta dochodzi w budżecie klatki od najbliższej, nie w wątku w tle.
+- Time Slicing i Update Method („Game Programming Patterns”, Nystrom): reszta to kolejka z commitu 5, opróżniana co klatkę w budżecie.
+- Ekran ładowania z postępem (ADR-0057): pasek liczy tylko komórki w zasięgu.
+
+**Dalej.**
+- Po zmianie etap `city` to w ok. połowie przebudowa komórek w zasięgu, a w drugiej połowie szczegół bliskich komórek (2 na klatkę) i meble bliskich bloków. Następne kroki według listy z części A: A2, C, B2, B3.
+- Nowa gra nadal czyści renderer (`RenderSync.reset`, `clear`) i buduje od zera komórki, które ekran tytułowy zbudował już przy rozruchu: 5,6–5,8 s całego miasta w pierwszej klatce tytułu, przed nazwami (`all`). To osobna sprawa, poza B1.
+
 ### 4. Zapis
 `SAVE_SCHEMA_VERSION` (54) się nie zmienia i nie ma migracji: zapis nie trzyma id bytów ani widoków (patrz Kontekst). Zapis sprzed zmiany wczytuje te same postacie po kluczach, te same drzwi i te same zabrane auta po miejscach. Test: zapis z gałęzi sprzed commitu 7 wczytany po nim daje ten sam `snapshot()` bez pól id. ADR-0114 zakładał migrację; po sprawdzeniu nie jest potrzebna.
 
