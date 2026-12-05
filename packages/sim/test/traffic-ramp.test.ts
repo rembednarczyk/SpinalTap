@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bodiesOf } from "@seki/core";
 import { CITY_ROUTES, TRAFFIC_LANES, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, pointAt, projectOn } from "../src/content/traffic";
 import { RAMP_DOWN_X, RAMP_UP_X, alchemiaRampLanes, alchemiaRampRoutes, ownWayRoom, streetSegments } from "../src/content/traffic-ramp";
 import { DEPTAK_MOUTH } from "../src/content/traffic-deptak";
@@ -117,9 +118,11 @@ describe("the cars in and out of Alchemia's P-1 (ADR-0074 §4)", () => {
   });
 
   it("takes into the hand-over cabins only the cars that fit them: no van, no delivery van", () => {
+    // The drawn bodies and their shares (a third of the sedans are Datsuns, 4.12, shorter and narrower).
+    const fit = (["sedan", "hatchback", "taxi"] as const).flatMap((m) => bodiesOf(m));
     for (const r of [IN!, OUT!]) {
       expect(r.models?.map(([m]) => m)).toEqual(["sedan", "hatchback", "taxi"]);
-      for (let i = 0; i < 40; i++) expect(["sedan", "hatchback", "taxi"]).toContain(vehiclePlan(77 + i, TRAFFIC_ROUTES.indexOf(r), 0).model);
+      for (let i = 0; i < 40; i++) expect(fit).toContain(vehiclePlan(77 + i, TRAFFIC_ROUTES.indexOf(r), 0).model);
     }
   });
 

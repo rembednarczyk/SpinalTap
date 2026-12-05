@@ -304,16 +304,18 @@ export type ViewDescriptor =
 
 /**
  * The vehicles' bodies: the street's (ADR-0050), five cars of the city kit (ADR-0022) and the procedural
- * trolleybus, and Tessen's patrol car on repulsors (`tessen-hover`, ADR-0116), which the police put on
- * the road, never the traffic's draw.
+ * trolleybus, the bodies of the looks whose real car fits none of those (`datsun`, the user's decision of
+ * 4.12: the Datsun 240K GT, 1.63 m wide against the sedan's 1.82 m; ADR-0058), and Tessen's patrol car on
+ * repulsors (`tessen-hover`, ADR-0116), which the police put on the road, never the traffic's draw.
  */
-export type VehicleModel = "sedan" | "hatchback" | "taxi" | "van" | "delivery" | "trolleybus" | "tessen-hover";
+export type VehicleModel = "sedan" | "hatchback" | "taxi" | "van" | "delivery" | "trolleybus" | "datsun" | "tessen-hover";
 
 /**
- * The street's bodies, the ones a save's cars may carry (ADR-0097 v52). The patrol car joins them with its
- * look and its taking (ADR-0116 stages 2-3, save v55); till then it has no look and no place in a save.
+ * The street's bodies, the ones a save's cars may carry (ADR-0097 v52; `datsun` from 4.12, a value more, no
+ * field: a save of before reads as it did). The patrol car joins them with its look and its taking (ADR-0116
+ * stages 2-3, save v55); till then it has no look and no place in a save.
  */
-export const VEHICLE_MODELS: readonly VehicleModel[] = ["sedan", "hatchback", "taxi", "van", "delivery", "trolleybus"];
+export const VEHICLE_MODELS: readonly VehicleModel[] = ["sedan", "hatchback", "taxi", "van", "delivery", "trolleybus", "datsun"];
 
 /** Footprint and height of each vehicle model in metres (x across, z along, front +z), shared by collision and drawing. */
 export const VEHICLE_SIZE: Readonly<Record<VehicleModel, { readonly width: number; readonly length: number; readonly height: number }>> = {
@@ -323,6 +325,9 @@ export const VEHICLE_SIZE: Readonly<Record<VehicleModel, { readonly width: numbe
   van: { width: 1.95, length: 5.0, height: 1.95 },
   delivery: { width: 2.05, length: 5.8, height: 2.45 },
   trolleybus: { width: 2.55, length: 12, height: 3.4 },
+  // The Datsun 240K GT, a Skyline C110 hardtop "Kenmeri": 4.46 x 1.63 x 1.375 m (ADR-0058); its look as wide as its
+  // collision, not stretched to the sedan's 1.82 m (the user's decision of 4.12).
+  datsun: { width: 1.63, length: 4.46, height: 1.375 },
   // Karol Miklas's Merc Hovercar at 4.60 m (ADR-0116 §1): 2.24 m wide over its pods, its roof 1.88 m over the
   // road at the hover of 0.6 m (the collision's width the drawing's, as for the Datsun).
   "tessen-hover": { width: 2.24, length: 4.6, height: 1.88 },
