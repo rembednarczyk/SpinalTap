@@ -1,0 +1,1 @@
+Krótsze ładowanie nowej gry: ekran ładowania czeka tylko na miasto w promieniu 700 m od miejsca startu albo zapisu, a dalsze kwartały budują się w pierwszych sekundach gry, poza zasięgiem wzroku (ADR-0115 B1).

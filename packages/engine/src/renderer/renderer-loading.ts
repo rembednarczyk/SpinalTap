@@ -1,10 +1,12 @@
-import type { PrepareStage, Vec3 } from "@seki/core";
+import { type PrepareStage, SCENERY_NEAR_RADIUS, type Vec3 } from "@seki/core";
 import type { GeometryBufferRenderer } from "../babylon";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterViews } from "./character-views";
 import type { CharacterModelManifest } from "./model-library";
 import { prepareMapContent } from "./mapcity/content-prep";
+import { frameSlice } from "./mapcity/frame-slice";
+import type { P2 } from "./mapcity/polygon";
 import { scenePassesReady } from "./pass-warmup";
 import { type StartPrep, sceneStartPrep } from "./start-prep";
 import type { Stage } from "./stage";
@@ -23,6 +25,36 @@ export interface RendererLoadingDeps {
   readonly gbuffer: GeometryBufferRenderer | null;
 }
 
+/** How much of the map city a renderer frame builds, and round where (`MapCity.flush`). */
+export interface CityBuild {
+  /** Milliseconds for the cells; Infinity: every cell due (within `reach`). */
+  readonly slice: number;
+  readonly from: P2;
+  /** Metres from `from`: the cells beyond wait for the game's frames. */
+  readonly reach: number;
+}
+
+/**
+ * The reach of the start's city behind the loading screen (ADR-0115 B1): the scenery's near ring,
+ * the ground's farthest level of detail plus a margin. It holds all a first frame shows: the
+ * camera draws to 320 m (to some 500 m in the corners of its far plane), the ground, water, signs
+ * and detail of a cell to 650 m at most; beyond it only the cells' far blocks, past the far plane.
+ */
+export const START_REACH = SCENERY_NEAR_RADIUS;
+
+/**
+ * What the map city builds in a frame (ADR-0115 commit 5 and B1): every cell due in a game stepped
+ * by hand and in the reference frame; behind the loading screen (`start`, the player's place) every
+ * cell within `START_REACH` of it, the rest left for the game; in play a slice of the frame,
+ * nearest the `place` the frame centres on first. Streaming as Unreal's World Partition does it:
+ * the cells round the streaming source block the start, the rest stream in during play.
+ */
+export const cityBuild = (whole: boolean, start: P2 | null, place: P2, frameMs: number): CityBuild => {
+  if (whole) return { slice: Infinity, from: place, reach: Infinity };
+  if (start) return { slice: Infinity, from: start, reach: START_REACH };
+  return { slice: frameSlice(frameMs), from: place, reach: Infinity };
+};
+
 /**
  * What a game loads before it starts, behind the `BabylonRenderer` facade (ADR-0057): the model
  * manifests of the characters and the weapons, and the loading screen's work that waits for them.
@@ -32,6 +64,8 @@ export class RendererLoading {
   private modelManifest: Promise<unknown> = Promise.resolve();
   /** Starts so far: only the latest one, not cancelled, fetches the rest in the background. */
   private runs = 0;
+  /** Where the latest start puts the player: the city round it builds behind the loading screen. */
+  private at: P2 = { x: 0, z: 0 };
 
   constructor(private readonly deps: RendererLoadingDeps) {
     const modelFiles = () => this.modelManifest.then(() => deps.characters.modelLoading.start());
@@ -43,6 +77,7 @@ export class RendererLoading {
   prepare(at: Vec3, onProgress: (done: number, stage: PrepareStage) => void): Promise<void> {
     const moved = this.deps.shadow.update(at);
     if (moved) this.deps.materials.setShadowMatrix(moved);
+    this.at = { x: at.x, z: at.z };
     const run = ++this.runs;
     return this.prep.run(onProgress).then(() => {
       // Once the game is on screen, the files the start left out (ADR-0076 stage 4a). A start that
@@ -61,9 +96,13 @@ export class RendererLoading {
    */
   stepped = false;
 
-  /** The map city builds every cell due in this frame, not a slice of it (ADR-0115 commit 5): behind the loading screen or while the game is stepped by hand. */
-  get whole(): boolean {
-    return this.prep.active || this.stepped;
+  /**
+   * What the map city builds in this frame (`cityBuild`): every cell due while the game is stepped by
+   * hand (or in the reference frame, `reference`); behind the loading screen those round the start;
+   * in play a slice of the frame (ADR-0115 commit 5 and B1).
+   */
+  cityBuild(reference: boolean, place: P2, frameMs: number): CityBuild {
+    return cityBuild(this.stepped || reference, this.prep.active ? this.at : null, place, frameMs);
   }
 
   /** The start under way leads nowhere any more (back to the title). */

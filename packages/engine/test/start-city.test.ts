@@ -1,0 +1,174 @@
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { type PrepareStage, type RenderPort, SCENERY_NEAR_RADIUS } from "@seki/core";
+import { ScenerySync, WORLD_SCENERY_CATALOG, groundY } from "@seki/sim";
+import { describe, expect, it } from "vitest";
+import { FreeCamera, RawTexture, Scene, Vector3 } from "../src/babylon";
+import type { MoonShadow } from "../src/npr/moon-shadow";
+import { ToonMaterials } from "../src/npr/toon-material";
+import type { CharacterViews } from "../src/renderer/character-views";
+import type { Cell } from "../src/renderer/mapcity/map-cells";
+import { MapCity, type MapView } from "../src/renderer/mapcity/map-city";
+import { type P2, distanceToBox } from "../src/renderer/mapcity/polygon";
+import { RendererLoading, START_REACH, cityBuild } from "../src/renderer/renderer-loading";
+import type { Stage } from "../src/renderer/stage";
+
+/**
+ * ADR-0115 B1: behind the loading screen the map city builds the cells round the player's place
+ * (the scenery's near ring) and the city stage ends with them; the cells beyond come in the game's
+ * frames, a slice each, nearest first. A load far from the start waits for the cells round the
+ * save's place. The renderer's loading part is the real one over a NullEngine scene; the city gets
+ * the buildings of the scenery's rings (the ground would only make it slow).
+ */
+
+const START = { x: 319.6, z: -64.9 };
+/**
+ * A save on the far side of Podzamcze, 1 km from the start: its rings hold the start's cells too,
+ * beyond its reach (on Nabrzeże every cell of the rings is within it, so where they wait is not seen).
+ */
+const SAVED = { x: 1020, z: 685 };
+
+const world = () => {
+  const scene = new Scene(new NullEngine());
+  const materials = new ToonMaterials(scene);
+  // Each look at the clock takes 10 ms: a slice of the frame (8 ms) builds one cell.
+  let clock = 0;
+  const city = new MapCity({ scene, materials, shadow: null, quality: "high", signAtlas: RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene), now: () => (clock += 10) });
+  const port = {
+    spawn: (id, view, t) => {
+      if (view.kind === "building") city.spawn(id, view as MapView, t.position);
+    },
+    despawn: (id) => city.despawn(id),
+  } as Partial<RenderPort> as RenderPort;
+  const sync = new ScenerySync(port, WORLD_SCENERY_CATALOG);
+  // No shaders to compile without a GPU: the scene is ready at once.
+  scene.whenReadyAsync = async () => {};
+  scene.isReady = () => true;
+  new FreeCamera("eye", Vector3.Zero(), scene);
+  const loading = new RendererLoading({
+    stage: { scene, pacer: { canDraw: true, drawn: () => {} } } as unknown as Stage,
+    materials,
+    shadow: { update: () => null } as unknown as MoonShadow,
+    characters: { modelLoading: { start: () => [], meshes: () => [], rest: () => {} } } as unknown as CharacterViews,
+    cityKit: async () => {},
+    cityWaiting: () => city.waitingInReach,
+    gbuffer: null,
+  });
+  const cells = (city as unknown as { cells: Map<string, Cell> }).cells;
+  const due = () => [...cells.values()].filter((c) => c.dirty || c.signsDirty);
+  /** A renderer frame with the player at `place` (`BabylonRenderer.frame`): the rings, the flush, the update, the loading's tick. */
+  const frame = (place: P2, whole = false) => {
+    sync.sync(place, []);
+    const build = loading.cityBuild(whole, place, 16);
+    city.flush(build.slice, build.from, build.reach);
+    const eye = { x: place.x, y: groundY(place.x, place.z) + 1.7, z: place.z };
+    city.update(1 / 60, eye, false, null, eye, eye);
+    loading.tick();
+  };
+  /**
+   * A start at `place` behind the loading screen, its frames till the preparation is over: the
+   * cells due when the city stage ended and those still due once the preparation is over.
+   */
+  const prepare = async (place: P2) => {
+    sync.sync(place, []);
+    const seen: { atCityEnd: Cell[] | null } = { atCityEnd: null };
+    let over = false;
+    const onProgress = (_: number, stage: PrepareStage) => {
+      if (stage === "shaders") seen.atCityEnd ??= due();
+    };
+    void loading.prepare({ x: place.x, y: 0, z: place.z }, onProgress).then(() => (over = true));
+    for (let f = 0; f < 200; f++) {
+      await new Promise((r) => setTimeout(r, 0));
+      if (over) break;
+      frame(place);
+    }
+    expect(over).toBe(true);
+    return { atCityEnd: seen.atCityEnd ?? [], afterPrep: due() };
+  };
+  const inReach = (c: Cell, at: P2) => distanceToBox(at.x, at.z, c.bounds) <= START_REACH;
+  /** What the cells kept draw: their plaques' names and the shape of their far, sign, ground and water meshes. */
+  const picture = (keep: (c: Cell) => boolean) => {
+    const sum = (m: Cell["far"]) => {
+      const p = m?.getVerticesData("position");
+      if (!p) return "none";
+      let s = 0;
+      for (let i = 0; i < p.length; i += 3) s += p[i]! * 1.3 + p[i + 1]! * 0.7 + p[i + 2]!;
+      return `${p.length / 3}:${s.toFixed(2)}`;
+    };
+    return new Map([...cells].filter(([, c]) => keep(c)).map(([k, c]) => [k, `${[...c.names].sort().join("|")} far ${sum(c.far)} signs ${sum(c.signs)} ground ${sum(c.ground)} water ${sum(c.water)}`]));
+  };
+  return { scene, city, cells, due, frame, prepare, inReach, sync, port, picture };
+};
+
+describe("the start's city behind the loading screen (ADR-0115 B1)", () => {
+  it("builds every cell within the near ring of the start and ends the city stage before any beyond", async () => {
+    const w = world();
+    const { atCityEnd, afterPrep } = await w.prepare(START);
+    const cells = [...w.cells.values()];
+    const near = cells.filter((c) => w.inReach(c, START));
+    expect(near.length).toBeGreaterThan(20);
+    for (const c of near) expect(c.dirty || c.signsDirty).toBe(false);
+    // The cells beyond wait, unbuilt, through the city stage and the rest of the preparation.
+    expect(atCityEnd.length).toBeGreaterThan(5);
+    for (const c of atCityEnd) expect(w.inReach(c, START)).toBe(false);
+    expect(afterPrep.map((c) => c.bounds)).toEqual(atCityEnd.map((c) => c.bounds));
+    for (const c of afterPrep) expect(c.far).toBeNull();
+    // Their frames change nothing: the wet probe is not drawn again for them (each of its renders is six faces).
+    expect(w.city.flush(Infinity, START, START_REACH)).toBe(false);
+    w.scene.dispose();
+  });
+
+  it("ends the city stage with the cells round the start as a flush of everything builds them", async () => {
+    const w = world();
+    await w.prepare(START);
+    const whole = world();
+    for (let f = 0; f < 3; f++) whole.frame(START, true);
+    expect(whole.due()).toHaveLength(0);
+    const round = (c: Cell) => w.inReach(c, START);
+    const shown = w.picture(round);
+    expect(shown.size).toBeGreaterThan(20);
+    expect(shown).toEqual(whole.picture(round));
+    w.scene.dispose();
+    whole.scene.dispose();
+  });
+
+  it("leaves the cells beyond to the game's frames: a slice each, nearest the player first, till none is due", async () => {
+    const w = world();
+    const { afterPrep } = await w.prepare(START);
+    let left = afterPrep.length;
+    for (let f = 0; f < 100 && left > 0; f++) {
+      const before = w.due();
+      const nearest = Math.min(...before.map((c) => distanceToBox(START.x, START.z, c.bounds)));
+      w.frame(START);
+      const built = before.filter((c) => !c.dirty && !c.signsDirty);
+      expect(built).toHaveLength(1);
+      expect(distanceToBox(START.x, START.z, built[0]!.bounds)).toBe(nearest);
+      left = w.due().length;
+    }
+    expect(left).toBe(0);
+    expect(w.city.waiting).toBe(0);
+    w.scene.dispose();
+  });
+
+  it("waits, on a load far from the start, for the cells round the save's place", async () => {
+    const w = world();
+    await w.prepare(START);
+    // The load: the renderer cleared, the rings round the save's place, 1 km from the start.
+    for (const id of w.city.ids()) w.port.despawn(id);
+    w.sync.reset();
+    const { atCityEnd } = await w.prepare(SAVED);
+    const near = [...w.cells.values()].filter((c) => w.inReach(c, SAVED));
+    expect(near.length).toBeGreaterThan(20);
+    for (const c of near) expect(c.dirty || c.signsDirty).toBe(false);
+    // What waits is beyond the save's reach, the cells round the start among it.
+    expect(atCityEnd.filter((c) => w.inReach(c, START)).length).toBeGreaterThan(5);
+    for (const c of atCityEnd) expect(w.inReach(c, SAVED)).toBe(false);
+    w.scene.dispose();
+  });
+
+  it("builds whole in a game stepped by hand, round the start behind the loading screen, in a slice in play", () => {
+    const place = { x: 1, z: 2 };
+    expect(cityBuild(true, START, place, 16)).toEqual({ slice: Infinity, from: place, reach: Infinity });
+    expect(cityBuild(false, START, place, 16)).toEqual({ slice: Infinity, from: START, reach: SCENERY_NEAR_RADIUS });
+    expect(cityBuild(false, null, place, 16)).toEqual({ slice: 8, from: place, reach: Infinity });
+  });
+});

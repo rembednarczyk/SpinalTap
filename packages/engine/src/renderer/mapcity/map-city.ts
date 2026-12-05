@@ -229,10 +229,12 @@ export class MapCity {
    * Rebuilds what changed: terrain meshes and the cells' far, sign and ground meshes. With a `slice`
    * (ms, `frameSlice`) and the place to start `from` (the player, the rider's destination platform),
    * the cells nearest it first, till the slice is spent but at least one, and the rest in the next
-   * frames (ADR-0115 commit 5); without, every cell (a reset, the loading screen, the reference
-   * frame, tests). The picture once the queue is through is the same.
+   * frames (ADR-0115 commit 5); without, every cell (a reset, a game stepped by hand, the reference
+   * frame, tests). With a `reach` (m, the loading screen, ADR-0115 B1), every cell within it of
+   * `from` and none beyond: those wait for the slices of the game's frames. The picture once the
+   * queue is through is the same.
    */
-  flush(slice = Infinity, from: P2 | null = null): boolean {
+  flush(slice = Infinity, from: P2 | null = null, reach = Infinity): boolean {
     let changed = this.furniture.current?.flush() ?? false;
     // The sites' board texts changed (another language, ADR-0087 stage 2): the cells with boards build their signs again.
     if (this.siteTexts.version !== this.textsSeen) {
@@ -254,7 +256,12 @@ export class MapCity {
       if (this.names.refresh()) this.names.mark(this.cells.values());
     }
     const due = [...this.cells].filter(([, cell]) => cell.dirty || cell.signsDirty);
-    if (due.length === 0) return changed;
+    if (due.length === 0) {
+      this.queue.all(due);
+      return changed;
+    }
+    // Behind the loading screen a frame with only the cells beyond the reach due builds nothing.
+    if (from && Number.isFinite(reach)) return this.queue.within(due, from, reach) || changed;
     // Before the first update no names are chosen yet and there is no player to start from: everything at once.
     if (Number.isFinite(slice) && from && this.names.focused) this.queue.nearest(due, from, slice);
     else this.queue.all(due);
@@ -289,14 +296,17 @@ export class MapCity {
   /** The box round a closed hall the eye is in (ADR-0082 §3.8), null outside. */
   private keep: Box2 | null = null;
 
-  /** Every cell near the eye has its detailed buildings (they are built a few per frame). */
-  get settled(): boolean {
-    return this.waiting === 0;
-  }
-
-  /** Cells, near cells and street props still to build after the last update (the loading bar, ADR-0057). */
+  /** Cells, near cells and street props still to build after the last update; none: the city is settled. */
   get waiting(): number {
     return this.queue.pending + this.waitingNear + (this.furniture.current?.waiting ?? 0);
+  }
+
+  /**
+   * Of them, those within the reach of the last flush (the loading bar, ADR-0057 and ADR-0115 B1):
+   * the cells the loading screen left beyond it for the game do not hold the start.
+   */
+  get waitingInReach(): number {
+    return this.waiting - this.queue.later;
   }
 
   /** The facade props have loaded (ADR-0058): the near meshes are rebuilt with them. */
