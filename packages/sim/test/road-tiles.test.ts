@@ -59,6 +59,21 @@ describe("the streets by map tile (ADR-0115 B3b2)", () => {
     }
   });
 
+  it("fails out loud on a chunk whose street the map layer does not name there, or on a layer's chunk not in the table", () => {
+    // The reviews of #1406: a layer's entry missing or out of date would cut the street's chains short without a word.
+    for (const id of ["krakowskie-2-0", "podzamcze-1-1"]) {
+      const c = MAP_CHUNKS.find((k) => k.id === id)!;
+      const name = [...namesOf(c)][0]!;
+      const layer = LUBLIN_MAP_CHUNKS.map((m) => (m.id === id ? { ...m, streets: m.streets.filter((s) => s.name !== name) } : m));
+      expect(() => streetChainsOf(MAP_CHUNKS, layer).of(c), id).toThrow(`street ${name}: chunk ${id} has a piece of it, but the map layer does not name it there`);
+      // Through a neighbour's `near` and the whole map's list as well.
+      expect(() => streetChainsOf(MAP_CHUNKS, layer).near(c.bounds, 1), id).toThrow(`street ${name}: chunk ${id}`);
+      expect(() => streetChainsOf(MAP_CHUNKS, layer).all(), id).toThrow(`street ${name}: chunk ${id}`);
+    }
+    const stray = [...LUBLIN_MAP_CHUNKS, { ...LUBLIN_MAP_CHUNKS[0]!, id: "nowhere-9-9" }];
+    expect(() => streetChainsOf(MAP_CHUNKS, stray).of(MAP_CHUNKS[0]!)).toThrow("map layer: chunk nowhere-9-9 names streets, but the city's table has no such chunk");
+  });
+
   it("finds near a box every chain with a point within the reach, in the whole map's order", () => {
     const chains = streetChainsOf(MAP_CHUNKS, LUBLIN_MAP_CHUNKS);
     const all = chains.all();
