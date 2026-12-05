@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type DomainState, type Locale, METRO_SCENE_MEMORY, METRO_STATION_IDS, type MetroStationId, type WeatherId, WEATHER_IDS, createDomainState, killedFlag, M0_TARGET_TAG, metroRideSeconds, metroRoute, readSeconds } from "@seki/core";
+import { type DomainState, type Locale, METRO_SCENE_MEMORY, METRO_STATION_IDS, type MetroSceneRule, type MetroStationId, type WeatherId, WEATHER_IDS, createDomainState, killedFlag, M0_TARGET_TAG, metroRideSeconds, metroRoute, readSeconds } from "@seki/core";
 import { METRO_SCENES, STORY_SOURCES } from "@seki/narrative";
 import type { Simulation } from "@seki/sim";
 import { MetroScenes } from "../src/controllers/metro-scenes";
@@ -19,12 +19,13 @@ interface Setup {
   readonly weather?: WeatherId;
   readonly locale?: Locale;
   readonly seed?: number;
+  readonly rules?: readonly MetroSceneRule[];
 }
 
 const generator = (o: Setup = {}) => {
   const domain: DomainState = { ...createDomainState(), clock: { seconds: (o.hour ?? 13) * 3600 }, flags: o.flags ?? [] };
   const sim = { domain, tick: 0, seed: o.seed ?? 7 } as unknown as Simulation & { tick: number };
-  const scenes = new MetroScenes({ lines: lines[o.locale ?? "en"], sim: () => sim, weather: () => o.weather ?? "clear" });
+  const scenes = new MetroScenes({ lines: lines[o.locale ?? "en"], sim: () => sim, weather: () => o.weather ?? "clear", rules: o.rules });
   /** The next ride, a minute of ticks after the last. */
   const ride = (from: MetroStationId, to: MetroStationId) => {
     sim.tick += 3600;
@@ -110,6 +111,32 @@ describe("metro scene choice", () => {
         }
       }
     }
+  });
+
+  it.each(["en", "pl"] as const)("plays the whole scene on every ride, every pair, the calls on the way giving way first, in %s", (locale) => {
+    for (const setup of [{ locale }, { locale, hour: 0, flags: [killedFlag(M0_TARGET_TAG)], weather: "rain" as const }]) {
+      const { ride } = generator(setup);
+      for (let round = 0; round < 4; round++) {
+        for (const [from, to] of PAIRS) {
+          const script = ride(from, to);
+          const scene = (lines[locale](script.knot ?? "", createDomainState()) ?? []).map((l) => l.text);
+          const texts = script.lines.map((l) => l.text);
+          const start = texts.indexOf(scene[0] ?? "");
+          expect(texts.slice(start, start + scene.length), `${from}>${to} ${script.knot}`).toEqual(scene);
+        }
+      }
+    }
+  });
+
+  it.each(["en", "pl"] as const)("calls the first stop on the way before the scene when it fits, in %s", (locale) => {
+    // The cat on the tracks from Plac Litewski to Nabrzeże: Brama Krakowska fits before it, Plac Zamkowy does not after it.
+    const { ride } = generator({ locale, rules: METRO_SCENES.filter((r) => r.knot === "metro_ride_8") });
+    const script = ride("shinsekai", "doki");
+    const scene = (lines[locale]("metro_ride_8", createDomainState()) ?? []).map((l) => l.text);
+    const texts = script.lines.map((l) => l.text);
+    expect(texts[0]).toContain(METRO_STATION_NAMES.kanal);
+    expect(texts.slice(1, 1 + scene.length)).toEqual(scene);
+    expect(texts.slice(1 + scene.length).map((t) => METRO_STATION_IDS.filter((id) => t.includes(METRO_STATION_NAMES[id])))).toEqual([["doki"]]);
   });
 
   it.each(["en", "pl"] as const)("shows every line long enough to read and ends with the arrival, every pair, in %s", (locale) => {
