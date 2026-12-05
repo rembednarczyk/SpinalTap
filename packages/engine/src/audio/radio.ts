@@ -1,7 +1,7 @@
 import type { AudioListenerPose, MusicMood } from "@seki/core";
 import type { Graph } from "./audio-graph";
 import { midiToHz } from "./music";
-import { type RadioSpeaker, type SpeakerMix, radioMix, radioSpeakers, speakerMix } from "./radio-speakers";
+import { type RadioSpeaker, type SpeakerMix, type SpeakersAt, chunkSpeakers, radioMix, speakerMix } from "./radio-speakers";
 import { RADIO_STATIONS, type RadioNote, type RadioStationId, type StationLoop, buildStationLoop } from "./radio-stations";
 import type { SynthVoices } from "./synth-voices";
 import { PRIORITY } from "./voice-pool";
@@ -28,7 +28,8 @@ interface RadioNodes {
 export class RadioPlayer {
   private own: RadioStationId | null = null;
   private readonly loops = new Map<RadioStationId, StationLoop>();
-  private readonly speakers: readonly RadioSpeaker[];
+  /** The speakers round the listener: by default those of the chunks in the scenery's near ring round her (ADR-0115 C2). */
+  private readonly speakers: SpeakersAt;
   private heard: SpeakerMix | null = null;
   private playing: RadioStationId | null = null;
   private step = 0;
@@ -39,9 +40,9 @@ export class RadioPlayer {
 
   constructor(
     private readonly voices: SynthVoices,
-    speakers?: readonly RadioSpeaker[],
+    speakers: readonly RadioSpeaker[] | SpeakersAt = chunkSpeakers(),
   ) {
-    this.speakers = speakers ?? radioSpeakers();
+    this.speakers = typeof speakers === "function" ? speakers : () => speakers;
   }
 
   /** The player's own station (null: off). */
@@ -62,7 +63,7 @@ export class RadioPlayer {
 
   /** Listener moved: which speaker station is heard, and how loud. */
   updateListener(pose: AudioListenerPose): void {
-    this.heard = speakerMix(pose, this.speakers);
+    this.heard = speakerMix(pose, this.speakers(pose.position));
   }
 
   /** Score level for the music layers at `mood`. */
