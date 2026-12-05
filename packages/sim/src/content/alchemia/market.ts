@@ -10,7 +10,7 @@ import {
   type Vec3,
   endingFlag,
 } from "@seki/core";
-import { type ActorDef, type Rect, type StaticProp, crate, lamp } from "../builders";
+import { type ActorDef, type StaticProp, crate, lamp } from "../builders";
 import { ground, groundY } from "../lublin/terrain";
 import { lazyArray } from "../lazy";
 import { ALCHEMIA_LIFT } from "./lift";
