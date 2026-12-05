@@ -11,6 +11,8 @@ import { shapeWays, waySegments } from "../src/content/lublin/steep-ways";
 import type { LublinChunkData, LublinFlightData } from "../src/content/lublin/types";
 
 /** The chunks' terrain after the flights' ramps and the building sites' digs (ADR-0087, on a grid refined under them), before the ground is kept under the decks (`terrain.ts`). */
+// A plain copy of the lazy list (ADR-0115 B3b1): the loops below ask it about a million points.
+const FLIGHTS = [...FLIGHT_RAMPS];
 const FLIGHTS_SHAPED = new Map(MAP_CHUNKS.map((c) => [c.id, shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, RAMPS)), FLIGHT_RAMPS), DIG_PADS, FLIGHT_RAMPS)]));
 /** Then the steps under the retaining walls (T-351, `breaklines.ts`). */
 const BROKEN = new Map([...FLIGHTS_SHAPED].map(([id, g]) => [id, breakGrid(g)]));
@@ -95,7 +97,7 @@ describe("flights' ramps in the city (G-236)", () => {
       for (let x = Math.min(r.a.x, r.b.x) - 12; x <= Math.max(r.a.x, r.b.x) + 12; x += 0.5) {
         for (let z = Math.min(r.a.z, r.b.z) - 12; z <= Math.max(r.a.z, r.b.z) + 12; z += 0.5) {
           // The steps under the retaining walls shape their own ground (T-351, `breaklines.test.ts`).
-          if (FLIGHT_RAMPS.some((q) => off(x, z, q) < 2) || inBuilding(x, z) || nearBreakline(x, z)) continue;
+          if (FLIGHTS.some((q) => off(x, z, q) < 2) || inBuilding(x, z) || nearBreakline(x, z)) continue;
           checked++;
           expect(Math.abs(game(x, z) - map(x, z)), `(${x.toFixed(1)}, ${z.toFixed(1)})`).toBeLessThanOrEqual(0.05);
         }
@@ -108,7 +110,7 @@ describe("flights' ramps in the city (G-236)", () => {
     // A point of the finer grid is moved only within a band; bilinear, it moves the ground up to a cell's diagonal past it.
     const reach = (r: (typeof FLIGHT_RAMPS)[number]) => r.width / 2 + FLIGHT_CELL * Math.SQRT2 + 0.05;
     const near = (x: number, z: number) =>
-      FLIGHT_RAMPS.some((r) => {
+      FLIGHTS.some((r) => {
         const [dx, dz] = [r.b.x - r.a.x, r.b.z - r.a.z];
         const t = Math.max(0, Math.min(1, ((x - r.a.x) * dx + (z - r.a.z) * dz) / (dx * dx + dz * dz)));
         return Math.hypot(x - r.a.x - t * dx, z - r.a.z - t * dz) < reach(r);

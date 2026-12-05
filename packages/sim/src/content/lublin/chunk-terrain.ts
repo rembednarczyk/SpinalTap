@@ -1,9 +1,9 @@
 import { type TerrainGrid, terrainHeightAt } from "@seki/core";
 import type { GroundDeck } from "../../world/deck";
-import { lazy } from "../lazy";
-import { deckCorners, mapDecks, underDecks } from "./abutments";
+import { deckCorners, underDecks } from "./abutments";
+import { chunkReach } from "./chunk-reach";
 import { type SeamSource, stitchedChunk } from "./seams";
-import { flightGrid, mapHeight } from "./shape";
+import { flightGrid } from "./shape";
 import { type SteepWay, type WayRamp, shapeWays, wayRamps, waySegments } from "./steep-ways";
 import type { LublinChunkData } from "./types";
 
@@ -17,13 +17,18 @@ import type { LublinChunkData } from "./types";
  * - `underDecks` lowers the points under a deck in every grid holding them at once, so a chunk is
  *   lowered with the grids sharing such a point with it, and theirs, until none is left;
  * - the seams take the coarser neighbour's surface, in `stitchSeams`' order (`stitchedChunk`).
+ * The steep ways and the decks come by the box they may reach (ADR-0115 B3b), so a chunk reads the
+ * content of the chunks its grid depends on and of no other.
  */
 export interface ChunkTerrainInputs {
   /** The map's chunks in table order. */
   readonly chunks: readonly LublinChunkData[];
   /** A chunk's grid with the pads, ramps, flights, digs and breaklines laid (`terrain.ts`). */
   readonly laid: (c: LublinChunkData) => TerrainGrid;
-  readonly ways: readonly SteepWay[];
+  /** The steep ways that may lie in the box, in the ways' order over the whole map; all of them without a box. */
+  readonly ways: (box?: Box) => readonly SteepWay[];
+  /** The bridges' decks near the box (`mapDecks`' order): every one whose box lies within `DECK_REACH` of it, more do no harm. */
+  readonly decks: (box: Box) => readonly GroundDeck[];
   /** The ground walked at (x, z) from the terrain's height there: a bridge's deck over it. */
   readonly ground: (x: number, z: number, terrain: number) => number;
 }
@@ -50,12 +55,25 @@ const grown = (b: Box, by: number): Box => ({ minX: b.minX - by, maxX: b.maxX + 
 const WAY_REACH = 16;
 /** Slack for a grid's points off a world key by rounding (m). */
 const SLACK = 1e-6;
+/**
+ * How far from the grids the decks are read (m): `underDecks` reads the decks over a point and the
+ * edges nearer it than the deck's own (`underDeck`), the cells a deck's box reaches a cell past.
+ */
+const DECK_REACH = 48;
+/** How far a grid may lie past its chunk's bounds (m): the import's grids are the bounds, to the rounding. */
+const GRID_SLACK = 1;
+const around = (boxes: readonly Box[]): Box => ({
+  minX: Math.min(...boxes.map((b) => b.minX)),
+  maxX: Math.max(...boxes.map((b) => b.maxX)),
+  minZ: Math.min(...boxes.map((b) => b.minZ)),
+  maxZ: Math.max(...boxes.map((b) => b.maxZ)),
+});
 
 export const chunkTerrain = (inputs: ChunkTerrainInputs): ChunkTerrain => {
   const { chunks } = inputs;
   const byId = new Map(chunks.map((c) => [c.id, c]));
   const index = new Map(chunks.map((c, i) => [c.id, i]));
-  const extents = new Map(chunks.map((c) => [c.id, extentOf(c.terrain)]));
+  const reach = chunkReach(chunks);
   const chunkOf = (id: string): LublinChunkData => byId.get(id)!;
   const memo = <T>(compute: (id: string) => T): ((id: string) => T) => {
     const cache = new Map<string, T>();
@@ -64,6 +82,7 @@ export const chunkTerrain = (inputs: ChunkTerrainInputs): ChunkTerrain => {
       return cache.get(id)!;
     };
   };
+  const extent = memo((id) => extentOf(chunkOf(id).terrain));
 
   const laidOrder: string[] = [];
   const laid = memo((id) => {
@@ -76,17 +95,16 @@ export const chunkTerrain = (inputs: ChunkTerrainInputs): ChunkTerrain => {
     const c = chunks.find((k) => x >= k.bounds.minX && x <= k.bounds.maxX && z >= k.bounds.minZ && z <= k.bounds.maxZ);
     return c ? terrainHeightAt(laid(c.id), x, z) : 0;
   };
-  const wayCache = new Map<number, WayRamp[]>();
-  const wayRampOf = (k: number): WayRamp[] => {
-    if (!wayCache.has(k)) wayCache.set(k, wayRamps([inputs.ways[k]!], under, inputs.ground));
-    return wayCache.get(k)!;
+  const wayCache = new Map<SteepWay, WayRamp[]>();
+  const wayRampOf = (w: SteepWay): WayRamp[] => {
+    if (!wayCache.has(w)) wayCache.set(w, wayRamps([w], under, inputs.ground));
+    return wayCache.get(w)!;
   };
-  const wayBoxes = lazy(() =>
-    inputs.ways.map((w) => grown({ minX: Math.min(...w.line.map((p) => p.x)), maxX: Math.max(...w.line.map((p) => p.x)), minZ: Math.min(...w.line.map((p) => p.z)), maxZ: Math.max(...w.line.map((p) => p.z)) }, WAY_REACH)),
-  );
+  const wayBox = (w: SteepWay): Box =>
+    grown({ minX: Math.min(...w.line.map((p) => p.x)), maxX: Math.max(...w.line.map((p) => p.x)), minZ: Math.min(...w.line.map((p) => p.z)), maxZ: Math.max(...w.line.map((p) => p.z)) }, WAY_REACH);
   const shaped = memo((id) => {
-    const near = extents.get(id)!;
-    const ramps = wayBoxes().flatMap((b, k) => (meets(b, near) ? wayRampOf(k) : []));
+    const near = extent(id);
+    const ramps = inputs.ways(grown(near, WAY_REACH)).flatMap((w) => (meets(wayBox(w), near) ? wayRampOf(w) : []));
     return shapeWays(flightGrid(laid(id), waySegments(ramps)), ramps);
   });
 
@@ -94,10 +112,9 @@ export const chunkTerrain = (inputs: ChunkTerrainInputs): ChunkTerrain => {
   // in whichever grids hold them, and cells joined by none apart. A chunk is lowered with the cells
   // joined to its own, so with the grids holding them; the rest of those grids' cells are lowered
   // too, maybe without all theirs, but apart, so only this chunk's grid is kept.
-  const decks = lazy((): readonly GroundDeck[] => mapDecks(chunks, (x, z) => mapHeight(chunks, x, z)));
   const cellsByKey = memo((id) => {
     const out = new Map<string, string[][]>();
-    for (const cell of deckCorners(shaped(id), decks())) for (const key of cell) out.set(key, [...(out.get(key) ?? []), cell]);
+    for (const cell of deckCorners(shaped(id), inputs.decks(grown(extent(id), DECK_REACH)))) for (const key of cell) out.set(key, [...(out.get(key) ?? []), cell]);
     return out;
   });
   const decked = memo((id) => {
@@ -117,14 +134,14 @@ export const chunkTerrain = (inputs: ChunkTerrainInputs): ChunkTerrain => {
     for (let key = todo.pop(); key !== undefined; key = todo.pop()) {
       const [x, z] = key.split(",").map(Number) as [number, number];
       const at = { minX: x, maxX: x, minZ: z, maxZ: z };
-      for (const c of chunks) {
-        if (c.id === id || !meets(grown(extents.get(c.id)!, SLACK), at)) continue;
+      for (const c of reach.near(at, GRID_SLACK)) {
+        if (c.id === id || !meets(grown(extent(c.id), SLACK), at)) continue;
         group.add(c.id);
         take(cellsByKey(c.id).get(key) ?? []);
       }
     }
     const grids = new Map(chunks.filter((c) => group.has(c.id)).map((c) => [c.id, shaped(c.id)]));
-    return underDecks(chunks, grids, decks()).get(id)!;
+    return underDecks(chunks, grids, inputs.decks(grown(around([...group].map(extent)), DECK_REACH))).get(id)!;
   });
 
   const src: SeamSource = {
@@ -140,7 +157,7 @@ export const chunkTerrain = (inputs: ChunkTerrainInputs): ChunkTerrain => {
   const terrainOf = memo((id) => stitchedChunk(src, id));
   return {
     terrainOf,
-    wayRamps: () => inputs.ways.flatMap((_, k) => wayRampOf(k)),
+    wayRamps: () => inputs.ways().flatMap(wayRampOf),
     laidSoFar: () => [...laidOrder],
   };
 };

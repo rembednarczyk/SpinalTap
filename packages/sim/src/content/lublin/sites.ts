@@ -1,13 +1,11 @@
 import type { Vec3 } from "@seki/core";
-import { KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "./tables";
 import { GATE_PASSAGES, type PassageSite } from "./gate-passages";
-import { abutmentRamps, flightTopRamps } from "./abutments";
 import { LUBLIN_CONSTRUCTION_SITES, digPads } from "./construction";
-import { type GroundRect, type Pad, type Ramp, flightRamps, mapHeight, stepRamps } from "./shape";
-import { type SteepWay, steepWays } from "./steep-ways";
+import { type GroundRect, type Pad } from "./shape";
 import { FARA_PAD } from "./fara-pad";
-import type { LublinChunkData } from "./types";
-import { ALCHEMIA_PADS, ALCHEMIA_RAMPS } from "../alchemia/terraces";
+import { MAP_CHUNKS, rawHeight } from "./map-chunks";
+import { lazyArray } from "../lazy";
+import { ALCHEMIA_PADS } from "../alchemia/terraces";
 import { W3_BASIN, W3_BASIN_FLOOR, W3_CLEAR_RECTS, W3_PIER, W3_PIPES, W3_QUAY, W3_TOWER, W3_Y, W3_ZONE_RECTS } from "../tessen-w3/site";
 
 /**
@@ -18,11 +16,8 @@ import { W3_BASIN, W3_BASIN_FLOOR, W3_CLEAR_RECTS, W3_PIER, W3_PIPES, W3_QUAY, W
  * `LUBLIN_ANCHOR` (ADR-0042).
  */
 
-/** The map's chunks in table order (the generated data, before the game's shaping). */
-export const MAP_CHUNKS: readonly LublinChunkData[] = [...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS];
-
-/** Height of the map's own terrain at (x, z). */
-export const rawHeight = (x: number, z: number): number => mapHeight(MAP_CHUNKS, x, z);
+export { MAP_CHUNKS, rawHeight };
+export { FLIGHT_RAMPS, RAMPS, STEEP_WAYS } from "./terrain-items";
 
 const round = (y: number): number => Math.round(y * 100) / 100;
 
@@ -102,11 +97,11 @@ export const TRASA_PODZIEMNA = {
  * then the tenements' gateways and the covered lanes from the map (Rybna, Ku Farze), the gates'
  * own buildings left to the hand-made ones.
  */
-export const PASSAGES: readonly PassageSite[] = [
+export const PASSAGES: readonly PassageSite[] = lazyArray(() => [
   ...GATE_PASSAGES,
   { building: TRASA_PODZIEMNA.building, ...TRASA_PODZIEMNA.vestibule, height: TRASA_PODZIEMNA.hall, rise: 0.8, floor: TRASA_PODZIEMNA.door },
   ...MAP_CHUNKS.flatMap((c) => c.passages ?? []).filter((p) => !GATE_PASSAGES.some((g) => g.building === p.building)),
-];
+]);
 
 /** A box cut out of a map building's solid up to `bottom` (world y): rooms under it stay open. */
 export interface BuildingCut {
@@ -199,15 +194,3 @@ export const PADS: readonly Pad[] = [
  * ground inside its fence, so the fence, the pavements and the walls round it keep the terrain.
  */
 export const DIG_PADS: readonly Pad[] = digPads(LUBLIN_CONSTRUCTION_SITES);
-
-/**
- * Even ramps along the steps of the map (ADR-0045), then the level ground before the bridges'
- * abutments (G-349) and up the top of a flight onto one's end (G-686), then Alchemia's ramps
- * beside the food hall from T0 to T1 (ADR-0074, T-208) and its stairs from T1 down to T2 (T-219),
- * laid over the pads.
- */
-export const RAMPS: readonly Ramp[] = [...stepRamps(MAP_CHUNKS), ...abutmentRamps(MAP_CHUNKS), ...flightTopRamps(MAP_CHUNKS), ...ALCHEMIA_RAMPS];
-/** Ramps along the flights the terrain climbs against their `incline` (G-236, T-131), laid last on a finer grid (`terrain.ts`). */
-export const FLIGHT_RAMPS: readonly Ramp[] = flightRamps(MAP_CHUNKS);
-/** The stretches of the ways walked on foot too steep on the terrain (G-755), laid last at an even grade on the flights' finer grid (`terrain.ts`). */
-export const STEEP_WAYS: readonly SteepWay[] = steepWays(MAP_CHUNKS);
