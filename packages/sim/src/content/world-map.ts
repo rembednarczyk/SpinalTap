@@ -269,44 +269,103 @@ const roomDetail = (items: readonly StreetPropItem[]): SceneryItem => ({ chunk: 
  */
 export const ROOM_DETAIL_SCENERY: readonly SceneryItem[] = [roomDetail(KOI_DETAIL), roomDetail(CLINIC_DETAIL), roomDetail(TESSEN_OFFICE_DETAIL), roomDetail(TRASA_DETAIL), roomDetail(CAPSULE_DETAIL), roomDetail(W3_BASEMENT_DETAIL), roomDetail(W3_HALL_DETAIL), ...METRO_DETAIL.map(roomDetail), roomDetail(SHELTER_DETAIL), roomDetail(P2_DETAIL), roomDetail(P1_DETAIL), roomDetail(FOODHALL_DETAIL), roomDetail(P2_TUNNEL_DRESSING), roomDetail(TESSEN_OFFICE_DRESSING), roomDetail(SHOP_DRESSING), roomDetail(SHELTER_DRESSING), roomDetail(P1_DRESSING), roomDetail(W3_HALL_DRESSING), roomDetail(CAR_WASH_DETAIL), roomDetail(KOI_BACK_DETAIL), roomDetail(PLAC_LITEWSKI_DETAIL), roomDetail(PAVILION_ROOF_DETAIL), roomDetail(BRAMA_DETAIL), roomDetail(T1_DETAIL), roomDetail(T2_DETAIL), roomDetail(RYNEK_DETAIL), roomDetail(GRODZKA_DETAIL), roomDetail(DEPTAK_DETAIL), roomDetail(W3_OUTSIDE_DETAIL), roomDetail(PLAC_ZAMKOWY_DETAIL), roomDetail(DWORZEC_DETAIL), roomDetail(PO_FARZE_DETAIL), roomDetail(LUBARTOWSKA_DETAIL), ...(KATEDRALNY_DETAIL.length > 0 ? [roomDetail(KATEDRALNY_DETAIL)] : []), ...(TARG_MARKET_DETAIL.length > 0 ? [roomDetail(TARG_MARKET_DETAIL)] : []), ...(HEBI_BULB_DETAIL.length > 0 ? [roomDetail(HEBI_BULB_DETAIL)] : []), ...(DWORZEC_METRO_DETAIL.length > 0 ? [roomDetail(DWORZEC_METRO_DETAIL)] : [])];
 
+/** The views of the scenery's list (ADR-0115 A2): a chunk's in the list's order, or the whole list. */
+export interface SceneryParts {
+  /** A chunk's views in the whole list's order: what the catalog streams in with the chunk. */
+  of(chunk: string): readonly SceneryItem[];
+  /** Every view in the list's order: the whole city. */
+  all(): readonly SceneryItem[];
+}
+
+/** A part of the list made per chunk: a chunk's views on its first read, the chunks in the table's order. */
+const perChunk = (make: (c: (typeof MAP_CHUNKS)[number]) => readonly SceneryItem[]): SceneryParts => {
+  const byId = new Map(MAP_CHUNKS.map((c) => [c.id, lazy(() => make(c))] as const));
+  return { of: (chunk) => byId.get(chunk)?.() ?? [], all: () => MAP_CHUNKS.flatMap((c) => byId.get(c.id)!()) };
+};
+
+/** A part of the list made whole (the game's own scenes, the parked cars), handed out by the chunk each view names. */
+const listed = (make: () => readonly SceneryItem[]): SceneryParts => {
+  const all = lazy(make);
+  const byChunk = lazy(() => {
+    const out = new Map<string, SceneryItem[]>();
+    for (const s of all()) {
+      const views = out.get(s.chunk);
+      if (views) views.push(s);
+      else out.set(s.chunk, [s]);
+    }
+    return out;
+  });
+  return { of: (chunk) => byChunk().get(chunk) ?? [], all };
+};
+
+const AT_ORIGIN = { x: 0, y: 0, z: 0 } as const;
+
+/** A street-props view of the game's own in Alchemia's chunk. */
+const alchemiaProps = (items: readonly StreetPropItem[]): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: { kind: "street-props", items }, at: AT_ORIGIN });
+
+/**
+ * The parts of what the renderer draws of the city for good (ADR-0045), in the list's order: each chunk's
+ * terrain, surfaces, markings and buildings, the game's buildings, the furniture, the cars, the barriers and
+ * the game's scenes. A part per chunk computes only the chunks asked for (Lazy Load, PoEAA). The game's own
+ * scenes are short lists made whole; the parked cars too, until they are laid per tile (ADR-0115 point 8).
+ */
+export const sceneryParts = (): SceneryParts => {
+  const parts: readonly SceneryParts[] = [
+    // Each chunk's roofs on posts (G-063) after its buildings, drawn as buildings lifted to their soffits.
+    perChunk((c) => [...chunkScenery(c, mapBuildings(c.id)), ...canopyScenery(c)]),
+    // The game's own buildings drawn with the city: the covered footbridge over Grodzka (ADR-0048).
+    listed(() => KANAL_SCENERY.map((s): SceneryItem => ({ chunk: mapChunkOf(s.at.x, s.at.z), view: s.view, at: s.at }))),
+    // The furniture (ADR-0050), so the views above keep their scenery ids.
+    perChunk((c) => [{ chunk: c.id, view: { kind: "street-props", items: WORLD_STREET_PROPS[c.id] ?? [] }, at: AT_ORIGIN }]),
+    // The parked cars (ADR-0050), each drawn where it stands.
+    listed(() => parkedCars().map((p, i): SceneryItem => ({ chunk: p.chunk, view: parkedView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, parked: i }))),
+    // And those in the bays of Alchemia's P-1 under its car park (ADR-0074 stage 4).
+    listed(() => P1_CARS.map((p): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: p1CarView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw }))),
+    // The map's walls, fences and hedges (ADR-0077), drawn with the furniture, last so the ids above stay.
+    perChunk((c) => {
+      const items = WORLD_BARRIERS[c.id];
+      return items ? [{ chunk: c.id, view: { kind: "street-props", items }, at: AT_ORIGIN }] : [];
+    }),
+    // W-3's paving, its hall's walls and its fences (ADR-0082), after the city's, so its ids stay.
+    listed(() => W3_SCENERY.map((s): SceneryItem => ({ chunk: mapChunkOf(s.in.x, s.in.z), view: s.view, at: s.at }))),
+    // The cars on P-2's pallets (19.11, once boxes of its mesh), last so every id above stays.
+    listed(() => P2_CARS.map((p): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: p2CarView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw }))),
+    listed(() => [
+      // Alchemia's roof green (C2, 19.11): the game's trees, planters and shrubs, last so every id above stays.
+      alchemiaProps(FRONT_GREEN_PROPS),
+      // The gallery's shops (ADR-0093 O2): the game's machines, cabinets and shrubs in them and their sellers, last;
+      // with the food hall's machines and bins and P0's benches and planters by its fountain (O3).
+      alchemiaProps(ALCHEMIA_HALL_PROPS),
+      // The green roof's trees, shrubs, benches, park lamps and planters (ADR-0093 O4), last so every id above stays.
+      alchemiaProps(ALCHEMIA_ROOF_PROPS),
+      // The square before the front (C5, 19.11): the game's drinks machines, bins, bench, planters, tree and the kiosks' sellers, last.
+      alchemiaProps(FRONT_PLAZA_PROPS),
+      // The deptak's stalls' sellers and crates and the people on the front's terraces (C7, 20.11).
+      alchemiaProps(C7_PROPS),
+      // The game's machines, benches and planters in the front's arcades, its units' models and sellers, the café's and the bar's people (ADR-0093 O5), last.
+      alchemiaProps(FRONT_ROOM_MODELS),
+    ]),
+    // The rooms' detail built by Blender after their cards (ADR-0098), last so every id above stays.
+    listed(() => ROOM_DETAIL_SCENERY),
+  ];
+  return { of: (chunk) => parts.flatMap((p) => p.of(chunk)), all: () => parts.flatMap((p) => p.all()) };
+};
+
+/** The game's scenery: the catalog reads it per chunk and `WORLD_SCENERY` whole, the very same views in both. */
+const WORLD_SCENERY_PARTS = sceneryParts();
+
+/** A map chunk's views of the scenery in the order of `WORLD_SCENERY`, the very views it holds (ADR-0115 A2). */
+export const worldSceneryOf = (chunk: string): readonly SceneryItem[] => WORLD_SCENERY_PARTS.of(chunk);
+
 /**
  * What the renderer draws of the city for good (ADR-0045): the shaped terrain, the surfaces and
  * the buildings of every chunk, whether the chunk is streamed in or not. The buildings' props
  * carry `scenery`, so their entities are solids without a view. Made on first use (ADR-0114 E1b).
+ * The whole city: the game streams it per chunk (`worldSceneryOf`, ADR-0115 A2), and only who
+ * frames the whole city reads it all (the patrols' and drones' worlds, the furniture's fixed
+ * blocks, the rooms' sounds, the tools).
  */
-export const WORLD_SCENERY: readonly SceneryItem[] = lazyArray(() => [
-  // Each chunk's roofs on posts (G-063) after its buildings, drawn as buildings lifted to their soffits.
-  ...MAP_CHUNKS.flatMap((c) => [...chunkScenery(c, mapBuildings(c.id)), ...canopyScenery(c)]),
-  // The game's own buildings drawn with the city: the covered footbridge over Grodzka (ADR-0048).
-  ...KANAL_SCENERY.map((s): SceneryItem => ({ chunk: mapChunkOf(s.at.x, s.at.z), view: s.view, at: s.at })),
-  // The furniture (ADR-0050), so the views above keep their scenery ids.
-  ...MAP_CHUNKS.map((c): SceneryItem => ({ chunk: c.id, view: { kind: "street-props", items: WORLD_STREET_PROPS[c.id] ?? [] }, at: { x: 0, y: 0, z: 0 } })),
-  // The parked cars (ADR-0050), each drawn where it stands.
-  ...parkedCars().map((p, i): SceneryItem => ({ chunk: p.chunk, view: parkedView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, parked: i })),
-  // And those in the bays of Alchemia's P-1 under its car park (ADR-0074 stage 4).
-  ...P1_CARS.map((p): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: p1CarView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw })),
-  // The map's walls, fences and hedges (ADR-0077), drawn with the furniture, last so the ids above stay.
-  ...Object.entries(WORLD_BARRIERS).map(([chunk, items]): SceneryItem => ({ chunk, view: { kind: "street-props", items }, at: { x: 0, y: 0, z: 0 } })),
-  // W-3's paving, its hall's walls and its fences (ADR-0082), after the city's, so its ids stay.
-  ...W3_SCENERY.map((s): SceneryItem => ({ chunk: mapChunkOf(s.in.x, s.in.z), view: s.view, at: s.at })),
-  // The cars on P-2's pallets (19.11, once boxes of its mesh), last so every id above stays.
-  ...P2_CARS.map((p): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: p2CarView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw })),
-  // Alchemia's roof green (C2, 19.11): the game's trees, planters and shrubs, last so every id above stays.
-  { chunk: ALCHEMIA_CHUNK, view: { kind: "street-props", items: FRONT_GREEN_PROPS }, at: { x: 0, y: 0, z: 0 } },
-  // The gallery's shops (ADR-0093 O2): the game's machines, cabinets and shrubs in them and their sellers, last;
-  // with the food hall's machines and bins and P0's benches and planters by its fountain (O3).
-  { chunk: ALCHEMIA_CHUNK, view: { kind: "street-props", items: ALCHEMIA_HALL_PROPS }, at: { x: 0, y: 0, z: 0 } },
-  // The green roof's trees, shrubs, benches, park lamps and planters (ADR-0093 O4), last so every id above stays.
-  { chunk: ALCHEMIA_CHUNK, view: { kind: "street-props", items: ALCHEMIA_ROOF_PROPS }, at: { x: 0, y: 0, z: 0 } },
-  // The square before the front (C5, 19.11): the game's drinks machines, bins, bench, planters, tree and the kiosks' sellers, last.
-  { chunk: ALCHEMIA_CHUNK, view: { kind: "street-props", items: FRONT_PLAZA_PROPS }, at: { x: 0, y: 0, z: 0 } },
-  // The deptak's stalls' sellers and crates and the people on the front's terraces (C7, 20.11).
-  { chunk: ALCHEMIA_CHUNK, view: { kind: "street-props", items: C7_PROPS }, at: { x: 0, y: 0, z: 0 } },
-  // The game's machines, benches and planters in the front's arcades, its units' models and sellers, the café's and the bar's people (ADR-0093 O5), last.
-  { chunk: ALCHEMIA_CHUNK, view: { kind: "street-props", items: FRONT_ROOM_MODELS }, at: { x: 0, y: 0, z: 0 } },
-  // The rooms' detail built by Blender after their cards (ADR-0098), last so every id above stays.
-  ...ROOM_DETAIL_SCENERY,
-]);
+export const WORLD_SCENERY: readonly SceneryItem[] = lazyArray(() => WORLD_SCENERY_PARTS.all());
 
 /** Cameras and hackable devices (ADR-0029); each one names its chunk above. */
 export const WORLD_DEVICES: readonly DeviceDef[] = DEVICES;

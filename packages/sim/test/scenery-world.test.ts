@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type EntityId, type RenderPort, SCENERY_FAR_RADIUS, SCENERY_NEAR_RADIUS } from "@seki/core";
-import { RenderSync, SCENERY_ID_BASE, Simulation, WORLD_SCENERY, WORLD_SCENERY_CATALOG, isSceneryViewId } from "../src";
+import { RenderSync, SCENERY_ID_BASE, Simulation, WORLD_SCENERY, WORLD_SCENERY_CATALOG, isSceneryViewId, worldSceneryId } from "../src";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 
 /** The scenery's ids a port gets, in order. */
@@ -13,7 +13,7 @@ const spawns = (scenery: ConstructorParameters<typeof RenderSync>[1], sim: Simul
 
 describe("the game's scenery by chunk and ring (ADR-0115)", () => {
   it("holds every view of `WORLD_SCENERY` once, in its chunk and ring, with its tile's id (ADR-0115 commit 6)", () => {
-    const listed = new Map(WORLD_SCENERY.map((_, i) => [WORLD_SCENERY_CATALOG.idOf(i), i]));
+    const listed = new Map(WORLD_SCENERY.map((_, i) => [worldSceneryId(i), i]));
     const seen: number[] = [];
     for (const c of WORLD_SCENERY_CATALOG.chunks()) {
       for (const tier of ["far", "near"] as const) {
@@ -43,7 +43,7 @@ describe("the game's scenery by chunk and ring (ADR-0115)", () => {
     const rings = spawns(WORLD_SCENERY_CATALOG, sim);
     expect(rings).toEqual([...rings].sort((a, b) => a - b));
     // The list's views by their places: the same ones as the list's filtered to the rings.
-    const listed = new Map(WORLD_SCENERY.map((_, i) => [WORLD_SCENERY_CATALOG.idOf(i), i]));
+    const listed = new Map(WORLD_SCENERY.map((_, i) => [worldSceneryId(i), i]));
     expect(rings.map((id) => listed.get(id)!).sort((a, b) => a - b)).toEqual(
       today.map((id) => id - SCENERY_ID_BASE).filter((i) => {
         const s = WORLD_SCENERY[i]!;

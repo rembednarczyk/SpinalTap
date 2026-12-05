@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type DespawnReason, type EntityId, type MapTileIndex, type RenderPort, TILE_VIEW_BASE, TILE_VIEW_SPAN, type ViewDescriptor, tileOfBounds, tileSlot } from "@seki/core";
-import { SCENERY_ID_BASE, SCENERY_TIERS, type SceneryChunk, ScenerySync, WORLD_SCENERY_CATALOG, sceneryCatalog } from "../src/presentation";
+import { SCENERY_ID_BASE, SCENERY_TIERS, type SceneryChunk, ScenerySync, WORLD_SCENERY_CATALOG, sceneryCatalog, worldSceneryId } from "../src/presentation";
 import { WORLD_SCENERY } from "../src/content/world-map";
 import type { SceneryItem } from "../src/content/lublin/city";
 
@@ -140,7 +140,7 @@ describe("the game's scenery on its tiles' ids (ADR-0115 commit 6)", () => {
     for (const c of WORLD_SCENERY_CATALOG.chunks()) for (const t of SCENERY_TIERS) used.set(c.tile!, (used.get(c.tile!) ?? 0) + WORLD_SCENERY_CATALOG.itemsOf(c.id, t).length);
     expect(used.size).toBe(index.tiles.length);
     for (const [slot, n] of used) expect(n, `slot ${slot}`).toBeLessThan(TILE_VIEW_SPAN / 2);
-    const ids = WORLD_SCENERY.map((_, i) => WORLD_SCENERY_CATALOG.idOf(i));
+    const ids = WORLD_SCENERY.map((_, i) => worldSceneryId(i));
     expect(ids.every((id) => id !== null && id >= TILE_VIEW_BASE)).toBe(true);
     expect(new Set(ids).size).toBe(WORLD_SCENERY.length);
   });
