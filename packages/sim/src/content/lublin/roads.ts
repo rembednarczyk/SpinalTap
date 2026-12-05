@@ -146,6 +146,8 @@ interface Group {
 
 /** A chunk's pieces of the streets that carry traffic, in its streets' order. */
 const ownPieces = perChunk(piecesOf);
+/** A chunk's pieces of the streets that carry traffic, what the chains are joined from: the scan checks each lies on one (`chain-piece-uncovered`). */
+export const trafficPiecesOf = (c: LublinChunkData): readonly { readonly name: string; readonly use: StreetUse; readonly pts: readonly Pt[] }[] => ownPieces(c);
 
 /** The pieces of the chunks (in the table's order) grouped by key, in the order of each key's first piece; only those named `name` when given. */
 const groupsOf = (chunks: readonly (readonly [LublinChunkData, number])[], name?: string): Group[] => {
