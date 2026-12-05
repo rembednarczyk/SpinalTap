@@ -1,4 +1,5 @@
-import { BARRIER_THICKNESS, type GroundPoint, LAMP_HOSTS, LOW_WALL, STANDING_LAMPS, SpatialHash, type StreetPropItem } from "@seki/core";
+import { BARRIER_THICKNESS, type BarrierKind, type GroundPoint, LAMP_HOSTS, LOW_WALL, STANDING_LAMPS, SpatialHash, type StreetPropItem } from "@seki/core";
+import { FARA_RUIN_IDS } from "./lublin/fara-pad";
 import { distanceToPiece } from "./lublin/furniture";
 import { MAP_CHUNKS } from "./lublin/map-chunks";
 import { lazy } from "./lazy";
@@ -24,12 +25,20 @@ interface HostSegment {
 /** How far off its foot a lamp's footprint reaches at the most (m): a candelabrum's pedestal; the grid's query is grown by it. */
 const LAMP_REACH = 0.5;
 
+/**
+ * Is a wall of the map one a lamp stands on: a wall or a retaining wall up to `LOW_WALL` high, not a monument's? The
+ * parish church's foundations (`FARA_RUIN_IDS`) are no host, nor the city walls (no `LAMP_HOSTS` kind): in Lublin the
+ * lamps stand beside the relics (the curator's review of #1408), and the relic gives way to a lamp as any wall does.
+ */
+export const lampHostWall = (w: { readonly id: string; readonly kind: BarrierKind; readonly height: number }): boolean =>
+  LAMP_HOSTS.has(w.kind) && w.height <= LOW_WALL && !FARA_RUIN_IDS.includes(w.id);
+
 /** The map's low walls' segments in 16 m cells (`SpatialHash`), made on the first lamp asked about. */
 const hosts = lazy(() => {
   const grid = new SpatialHash<HostSegment>(16);
   for (const c of MAP_CHUNKS) {
     for (const w of c.barriers ?? []) {
-      if (!LAMP_HOSTS.has(w.kind) || w.height > LOW_WALL) continue;
+      if (!lampHostWall(w)) continue;
       const half = BARRIER_THICKNESS[w.kind] / 2;
       for (let i = 2; i + 1 < w.line.length; i += 2) {
         const a = { x: w.line[i - 2] as number, z: w.line[i - 1] as number };

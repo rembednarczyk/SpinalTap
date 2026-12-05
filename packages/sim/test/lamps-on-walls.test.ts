@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BARRIER_THICKNESS, LAMP_HOSTS, LAMP_PIER, LOW_WALL, STANDING_LAMPS, type StreetPropItem, barrierLayout, lampMount as coreLampMount, lampPier, lampPierHalf, pierTop, segmentDistance, withLampMount } from "@seki/core";
-import { lampHost } from "../src/content/lamp-hosts";
+import { lampHost, lampHostWall } from "../src/content/lamp-hosts";
+import { FARA_RUIN_IDS } from "../src/content/lublin/fara-pad";
 import { STREET_PROPS_ON_WALLS } from "../src/content/lamps-on-walls";
 import { LUBLIN_STREET_PROPS } from "../src/content/lublin";
 import { LAMP_PIER_SOLID, furniturePrisms, lampMount } from "../src/content/lublin/furniture";
@@ -141,5 +142,25 @@ describe("lamps on the low walls' crowns (G-1122)", () => {
     // The solid's pier is the drawing's.
     expect([LAMP_PIER_SOLID.top, LAMP_PIER_SOLID.step]).toEqual([LAMP_PIER.top, LAMP_PIER.step]);
     expect(LAMP_PIER_SOLID.half).toEqual([lampPierHalf("wall"), lampPierHalf("retaining-wall")]);
+  });
+
+  it("stands no lamp on a monument's wall: the parish church's foundations and the city walls are no host, however low (the curator's review of #1408)", () => {
+    // A probe: a pastoral on the middle of every segment of the foundations' lines and of the city walls' lines.
+    const monuments = MAP_CHUNKS.flatMap((c) => c.barriers ?? []).filter((b) => b.kind === "city-wall" || FARA_RUIN_IDS.includes(b.id));
+    expect(monuments.filter((b) => FARA_RUIN_IDS.includes(b.id) && b.height <= LOW_WALL).length).toBeGreaterThan(0);
+    let probes = 0;
+    for (const b of monuments) {
+      expect(lampHostWall(b), b.id).toBe(false);
+      for (let i = 2; i + 1 < b.line.length; i += 2) {
+        const [x, z] = [(b.line[i - 2]! + b.line[i]!) / 2, (b.line[i - 1]! + b.line[i + 1]!) / 2];
+        expect(lampHost({ prop: "lamp-pastoral", x, y: 0, z, yaw: 0, variant: 1 }), `${b.id} (${x}; ${z})`).toBeNull();
+        probes++;
+      }
+    }
+    expect(probes).toBeGreaterThan(0);
+    // A low city wall too, were the map to hold one; a garden wall of the same height is a host.
+    expect(lampHostWall({ id: "w0", kind: "city-wall", height: 1 })).toBe(false);
+    expect(lampHostWall({ id: "w0", kind: "wall", height: 1 })).toBe(true);
+    expect(LAMP_HOSTS.has("city-wall")).toBe(false);
   });
 });

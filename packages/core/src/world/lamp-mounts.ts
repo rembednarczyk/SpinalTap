@@ -17,8 +17,12 @@ import type { StreetPropKind } from "./city-geo";
  * the mounting height over the lit surface, not over the pole's foot).
  */
 
-/** The masonry a lamp stands on: walls, retaining walls and the city walls up to `LOW_WALL` high. */
-export const LAMP_HOSTS: ReadonlySet<BarrierKind> = new Set(["wall", "retaining-wall", "city-wall"]);
+/**
+ * The masonry a lamp stands on: walls and retaining walls up to `LOW_WALL` high. Not the city walls,
+ * however low, nor a ruin's foundations (the sim's `lampHostWall`): in Lublin the lamps stand beside
+ * the relics, never on them (the curator's review of #1408).
+ */
+export const LAMP_HOSTS: ReadonlySet<BarrierKind> = new Set(["wall", "retaining-wall"]);
 
 /**
  * The highest wall a lamp stands on (m): a balustrade's or a parapet's height (1.1 m by the
