@@ -231,9 +231,10 @@ describe("zone armor", () => {
   });
 
   it("a hit wears the pieces that cover the zone", () => {
+    // The starting jacket (i1) covers the arms, the cargo pants (i2) do not.
     const inv = wearGarments(kit.inventory, kit.equipment, "arm");
-    expect(findItem(inv, "i2")?.condition).toBe(100 - WEAR_PER_HIT);
-    expect(findItem(inv, "i3")?.condition).toBe(100);
+    expect(findItem(inv, "i1")?.condition).toBe(100 - WEAR_PER_HIT);
+    expect(findItem(inv, "i2")?.condition).toBe(100);
     expect(wearGarments(kit.inventory, kit.equipment, "head")).toBe(kit.inventory);
   });
 

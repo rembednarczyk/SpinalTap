@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_EQUIPMENT, type InventoryState, addInstance, addStack, bagCells, compareItems, starterKit, usedCells } from "../src";
+import { EMPTY_EQUIPMENT, type InventoryState, addInstance, addStack, bagCells, compareItems, usedCells } from "../src";
+import { KIT, armedKit } from "./armed-kit";
 
-const kit = () => starterKit();
+const kit = () => armedKit();
 
-/** Starter kit plus loose pieces from loot. */
+/** The kit with Kaito's pistol plus loose pieces from loot (i4 to i8). */
 const withLoot = () => {
   const { inventory, equipment } = kit();
   let inv: InventoryState = inventory;
@@ -57,7 +58,7 @@ describe("compareItems", () => {
   it("weighs a revolver against the pistol in hand: more damage, slower reload", () => {
     const { inv, eq } = withLoot();
     const c = compareItems(inv, eq, { uid: "i5" })!;
-    expect(c.against).toBe("i1");
+    expect(c.against).toBe(KIT.pistol);
     const byKey = Object.fromEntries(c.lines.map((l) => [l.key, l]));
     expect(byKey.damage).toMatchObject({ value: 48, current: 22, trend: "better" });
     expect(byKey.reload).toMatchObject({ value: 2.4, current: 1.4, trend: "worse" });
@@ -67,7 +68,7 @@ describe("compareItems", () => {
 
   it("shows the equipped piece on its own, and melee without magazine or spread", () => {
     const { inv, eq } = withLoot();
-    const pistol = compareItems(inv, eq, { uid: "i1" })!;
+    const pistol = compareItems(inv, eq, { uid: KIT.pistol })!;
     expect(pistol).toMatchObject({ slot: "secondary", against: null, equipped: true });
     expect(pistol.lines.every((l) => l.current === null)).toBe(true);
     const baton = compareItems(inv, eq, { uid: "i8" })!;
@@ -77,7 +78,7 @@ describe("compareItems", () => {
   it("compares garments zone by zone, counting a zone only one of them covers as 0", () => {
     const { inv, eq } = withLoot();
     const c = compareItems(inv, eq, { uid: "i6" })!;
-    expect(c.against).toBe("i2");
+    expect(c.against).toBe(KIT.jacket);
     expect(c.lines).toEqual([
       { key: "armor-torso", value: 5, current: 1, trend: "better" },
       { key: "speed", value: -0.2, current: 0, trend: "worse" },
@@ -87,7 +88,7 @@ describe("compareItems", () => {
 
   it("reads condition, and treats a garment without one as new", () => {
     const { inv, eq } = withLoot();
-    const worn: InventoryState = { ...inv, items: inv.items.map((i) => (i.uid === "i6" ? { ...i, condition: 0 } : i.uid === "i2" ? { uid: i.uid, def: i.def, rarity: i.rarity } : i)) };
+    const worn: InventoryState = { ...inv, items: inv.items.map((i) => (i.uid === "i6" ? { ...i, condition: 0 } : i.uid === KIT.jacket ? { uid: i.uid, def: i.def, rarity: i.rarity } : i)) };
     const c = compareItems(worn, eq, { uid: "i6" })!;
     expect(c.lines[0]).toMatchObject({ key: "armor-torso", value: 2.5, current: 1, trend: "better" });
     // Same jacket against itself: no trend.

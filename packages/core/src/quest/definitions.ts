@@ -17,6 +17,12 @@ import { type QuestCondition, type QuestDefinition, type QuestLog, progressFlag 
 
 export const M0_TARGET_TAG = "hebi_courier";
 
+/** Raised when Kaito hands over the Unity-9 with the first job (not for a save that had it from the old start). */
+export const KAITO_PISTOL_FLAG = "kaito_pistol";
+
+/** What Kaito keeps back from the first job's pay for the pistol ("It goes on your tab"): his price, under the catalog's 400. */
+export const KAITO_PISTOL_PRICE = 300;
+
 export const QUEST_FIRST_CONTRACT: QuestDefinition = {
   id: "m0_first_contract",
   xp: 600,
@@ -29,7 +35,8 @@ export const QUEST_FIRST_CONTRACT: QuestDefinition = {
       objective: "quest.m0_first_contract.find_fixer",
       target: { actor: "fixer" },
       completeWhen: { type: "flag", flag: "met_fixer" },
-      rewards: [],
+      // The first weapon comes with the first job (decision of 5.12), loaded, with a box of rounds.
+      rewards: [{ type: "weapon", weapon: "unity9", loaded: 12, ammo: 48, flag: KAITO_PISTOL_FLAG }],
     },
     {
       id: "eliminate_courier",
@@ -45,7 +52,12 @@ export const QUEST_FIRST_CONTRACT: QuestDefinition = {
       target: { actor: "fixer" },
       completeWhen: { type: "flag", flag: "reported_back" },
       rewards: [
-        { type: "eddies", amount: 500 },
+        {
+          type: "eddies",
+          amount: 500,
+          debrief: true,
+          deductions: [{ label: "item.unity9.name", amount: KAITO_PISTOL_PRICE, when: { type: "flag", flag: KAITO_PISTOL_FLAG } }],
+        },
         { type: "reputation", faction: "fixers", delta: 10 },
       ],
     },

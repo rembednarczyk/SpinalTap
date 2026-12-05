@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { ENEMY_TYPES, appearanceOf, appearanceOfEnemy, sameAppearance, starterKit } from "../src";
+import { armedKit } from "./armed-kit";
 
 describe("appearance", () => {
-  it("describes the starting kit: Unity-9 at the hip, jacket and pants", () => {
+  it("describes the starting kit: jacket and pants, no weapon until Kaito's pistol at the hip", () => {
     const { inventory, equipment } = starterKit();
     const look = appearanceOf(inventory, equipment);
-    expect(look.weapons).toEqual({ primary: null, secondary: "pistol", melee: null, active: "secondary" });
+    expect(look.weapons).toEqual({ primary: null, secondary: null, melee: null, active: "secondary" });
+    const armed = armedKit();
+    expect(appearanceOf(armed.inventory, armed.equipment).weapons).toEqual({ primary: null, secondary: "pistol", melee: null, active: "secondary" });
     expect(look.garments.torso).toEqual({ tint: "jacket-seki" });
     expect(look.garments.legs).toEqual({ tint: "cargo" });
     expect(look.garments.head).toBeUndefined();

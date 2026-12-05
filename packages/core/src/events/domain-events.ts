@@ -48,6 +48,11 @@ export interface DomainEvents {
   CameraModeChanged: { mode: CameraMode };
   QuestAdvanced: { questId: string; stepId: string; objective: string };
   QuestCompleted: { questId: string; title: string };
+  /**
+   * The summary card of a quest step's pay (ADR-0108, the first pistol): the rate after the fixers'
+   * standing, the lines the giver kept back (catalog keys) and what was paid. Sent before QuestCompleted.
+   */
+  QuestDebrief: { questId: string; title: string; rate: number; deductions: readonly { label: string; amount: number }[]; paid: number };
   /** `source` "loot": picked up from a bag; "sale": paid by a trader (no payment toast for either). */
   EddiesChanged: { balance: number; delta: number; source?: "loot" | "sale" };
   ReputationChanged: { faction: FactionId; value: number; delta: number };

@@ -32,18 +32,18 @@ import {
   shopItemDescription,
   shopItemName,
   shopTerms,
-  starterKit,
   stockEntry,
   stockListPrice,
   stockName,
   stowImplant,
   upgradeBackpack,
 } from "../src";
+import { KIT, armedKit } from "./armed-kit";
 
 const NEUTRAL = shopTerms(0);
 const HOSTILE = shopTerms(-80);
 
-const state = (patch: Partial<TradeState> = {}): TradeState => ({ wallet: { eddies: 5000 }, ...starterKit(), ...patch });
+const state = (patch: Partial<TradeState> = {}): TradeState => ({ wallet: { eddies: 5000 }, ...armedKit(), ...patch });
 
 /** The starter kit plus one more piece in the bag. */
 const withItem = (def: Parameters<typeof addInstance>[2], rarity: Parameters<typeof addInstance>[3] = "common", patch = {}) => {
@@ -125,12 +125,12 @@ describe("selling", () => {
 
   it("refuses what is worn, unknown, unwanted or worthless; a hostile customer gets half", () => {
     const s = state();
-    expect(sell(s, "oyaji", { uid: "i1" }, 1, NEUTRAL)).toEqual({ ok: false, reason: "in-use" });
+    expect(sell(s, "oyaji", { uid: KIT.pistol }, 1, NEUTRAL)).toEqual({ ok: false, reason: "in-use" });
     expect(sell(s, "oyaji", { uid: "i99" }, 1, NEUTRAL)).toEqual({ ok: false, reason: "not-found" });
     expect(sell(s, "oyaji", { stack: "scrap" }, 1, NEUTRAL)).toEqual({ ok: false, reason: "not-found" });
     expect(sell(s, "oyaji", { stack: "medkit" }, 0, NEUTRAL)).toEqual({ ok: false, reason: "not-found" });
     expect(sell(s, "clinic", { stack: "medkit" }, 1, NEUTRAL)).toEqual({ ok: false, reason: "not-bought-here" });
-    expect(sell(s, "clinic", { uid: "i2" }, 1, NEUTRAL)).toEqual({ ok: false, reason: "not-bought-here" });
+    expect(sell(s, "clinic", { uid: KIT.jacket }, 1, NEUTRAL)).toEqual({ ok: false, reason: "not-bought-here" });
     expect(sell(s, "oyaji", { stack: "medkit" }, 1, HOSTILE)).toMatchObject({ ok: true, qty: 1, price: Math.floor(sellPrice({ def: "medkit" }) / 2) });
     const optics = withItem("hitomi_optics_mk1");
     expect(sell(optics.s, "clinic", { uid: optics.uid }, 1, NEUTRAL)).toEqual({ ok: false, reason: "worthless" });
@@ -164,27 +164,27 @@ describe("repairs (plan §6)", () => {
 
   it("mends a worn garment and spends the parts", () => {
     const s = state();
-    const worn = { ...s.inventory, items: s.inventory.items.map((i) => (i.uid === "i2" ? { ...i, condition: 0 } : i)) };
+    const worn = { ...s.inventory, items: s.inventory.items.map((i) => (i.uid === KIT.jacket ? { ...i, condition: 0 } : i)) };
     const inv = addStack(worn, s.equipment, "weapon_parts", 3).inventory;
-    const r = repair({ eddies: 100 }, inv, "i2", 1, NEUTRAL);
+    const r = repair({ eddies: 100 }, inv, KIT.jacket, 1, NEUTRAL);
     expect(r).toMatchObject({ ok: true, price: 20, parts: 1, wallet: { eddies: 80 } });
     if (r.ok) {
-      expect(findItem(r.inventory, "i2")?.condition).toBe(100);
+      expect(findItem(r.inventory, KIT.jacket)?.condition).toBe(100);
       expect(r.inventory.stacks.weapon_parts).toBe(2);
     }
-    const free = repair({ eddies: 0 }, inv, "i2", 3, NEUTRAL);
+    const free = repair({ eddies: 0 }, inv, KIT.jacket, 3, NEUTRAL);
     expect(free).toMatchObject({ ok: true, price: 0, parts: 2, wallet: { eddies: 0 } });
   });
 
   it("refuses intact or unknown pieces, weapons, short wallets and hostile customers", () => {
     const s = state();
-    expect(repair({ eddies: 100 }, s.inventory, "i2", 0, NEUTRAL)).toEqual({ ok: false, reason: "not-damaged" });
-    expect(repair({ eddies: 100 }, s.inventory, "i1", 0, NEUTRAL)).toEqual({ ok: false, reason: "not-damaged" });
+    expect(repair({ eddies: 100 }, s.inventory, KIT.jacket, 0, NEUTRAL)).toEqual({ ok: false, reason: "not-damaged" });
+    expect(repair({ eddies: 100 }, s.inventory, KIT.pistol, 0, NEUTRAL)).toEqual({ ok: false, reason: "not-damaged" });
     expect(repair({ eddies: 100 }, s.inventory, "i42", 0, NEUTRAL)).toEqual({ ok: false, reason: "not-found" });
-    const worn = { ...s.inventory, items: s.inventory.items.map((i) => (i.uid === "i2" ? { ...i, condition: 0 } : i)) };
-    expect(repair({ eddies: 10 }, worn, "i2")).toEqual({ ok: false, reason: "insufficient-funds" });
-    expect(repair({ eddies: 100 }, worn, "i2", 0, HOSTILE)).toEqual({ ok: false, reason: "refused" });
-    expect(repair({ eddies: 100 }, worn, "i2", 0, shopTerms(-30))).toMatchObject({ ok: true });
+    const worn = { ...s.inventory, items: s.inventory.items.map((i) => (i.uid === KIT.jacket ? { ...i, condition: 0 } : i)) };
+    expect(repair({ eddies: 10 }, worn, KIT.jacket)).toEqual({ ok: false, reason: "insufficient-funds" });
+    expect(repair({ eddies: 100 }, worn, KIT.jacket, 0, HOSTILE)).toEqual({ ok: false, reason: "refused" });
+    expect(repair({ eddies: 100 }, worn, KIT.jacket, 0, shopTerms(-30))).toMatchObject({ ok: true });
   });
 });
 
@@ -305,7 +305,7 @@ describe("implants from the bag (E11)", () => {
   it("refuses unknown pieces, non-implants, doubles, short wallets and hostile customers", () => {
     const { s, uid } = withItem("steady_grip");
     expect(installCyberwareItem({ eddies: 999 }, character(), s.inventory, s.equipment, "i77")).toEqual({ ok: false, reason: "not-found" });
-    expect(installCyberwareItem({ eddies: 999 }, character(), s.inventory, s.equipment, "i2")).toEqual({ ok: false, reason: "not-sold-here" });
+    expect(installCyberwareItem({ eddies: 999 }, character(), s.inventory, s.equipment, KIT.jacket)).toEqual({ ok: false, reason: "not-sold-here" });
     expect(installCyberwareItem({ eddies: 999 }, character({ arms: "steady_grip" }), s.inventory, s.equipment, uid)).toEqual({ ok: false, reason: "already-installed" });
     expect(installCyberwareItem({ eddies: 10 }, character(), s.inventory, s.equipment, uid)).toEqual({ ok: false, reason: "insufficient-funds" });
     expect(installCyberwareItem({ eddies: 999 }, character(), s.inventory, s.equipment, uid, HOSTILE)).toEqual({ ok: false, reason: "refused" });

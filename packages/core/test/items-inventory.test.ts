@@ -17,6 +17,7 @@ import {
   equip,
   findItem,
   freeCells,
+  grantWeapon,
   isAmmoId,
   isConsumableId,
   isGarmentId,
@@ -40,6 +41,7 @@ import {
   usedCells,
   removeKeyItem,
 } from "../src";
+import { KIT, armedKit } from "./armed-kit";
 
 const eq = EMPTY_EQUIPMENT;
 
@@ -107,16 +109,43 @@ describe("catalog guards", () => {
 });
 
 describe("starter kit", () => {
-  it("is Unity-9 loaded, a jacket, cargo pants, one medkit and 48 rounds of 9 mm", () => {
+  it("is a jacket, cargo pants and one medkit, with no weapon and no rounds (the pistol comes from Kaito)", () => {
     const kit = starterKit();
-    expect(kit.inventory.items.map((i) => i.def)).toEqual(["unity9", "seki_jacket", "cargo_pants"]);
-    expect(findItem(kit.inventory, "i1")).toMatchObject({ loaded: 12, rarity: "common", mods: {} });
-    expect(findItem(kit.inventory, "i2")?.condition).toBe(100);
-    expect(kit.equipment).toMatchObject({ secondary: "i1", torso: "i2", legs: "i3", primary: null, active: "secondary" });
-    expect(kit.ammo).toEqual({ "9mm": 48 });
-    expect(kit.inventory.nextUid).toBe(4);
+    expect(kit.inventory.items.map((i) => i.def)).toEqual(["seki_jacket", "cargo_pants"]);
+    expect(findItem(kit.inventory, "i1")?.condition).toBe(100);
+    expect(kit.equipment).toMatchObject({ secondary: null, primary: null, melee: null, torso: "i1", legs: "i2", active: "secondary" });
+    expect(kit.ammo).toEqual({});
+    expect(kit.inventory.stacks).toEqual({ medkit: 1 });
+    expect(kit.inventory.nextUid).toBe(3);
     // Everything is worn, so only the medkit takes a cell.
     expect(usedCells(kit.inventory, kit.equipment)).toBe(1);
+  });
+
+  it("hands over Kaito's pistol loaded into the empty secondary slot, with a box of rounds", () => {
+    const g = grantWeapon(starterKit(), "unity9", 12, 48);
+    expect(g.item).toMatchObject({ uid: "i3", def: "unity9", rarity: "common", level: 1, loaded: 12, mods: {} });
+    expect(g.slot).toBe("secondary");
+    expect(g.equipment).toMatchObject({ secondary: "i3", torso: "i1", legs: "i2", active: "secondary" });
+    expect(g.ammo).toEqual({ "9mm": 48 });
+    expect(g.ammoAdded).toBe(48);
+    expect(usedCells(g.inventory, g.equipment)).toBe(1);
+    // The magazine holds no more than its size.
+    expect(grantWeapon(starterKit(), "unity9", 99, 0).item?.loaded).toBe(12);
+  });
+
+  it("gives only the rounds to a player who owns the model already, and bags the piece when its slot is taken", () => {
+    const armed = armedKit();
+    const again = grantWeapon(armed, "unity9", 12, 48);
+    expect(again.item).toBeNull();
+    expect(again.inventory).toBe(armed.inventory);
+    expect(again.equipment).toBe(armed.equipment);
+    expect(again.ammo).toEqual({ "9mm": 96 });
+    const other = grantWeapon(armed, "oni44", 6, 0);
+    expect(other).toMatchObject({ slot: null, item: { def: "oni44", loaded: 6 } });
+    expect(other.equipment.secondary).toBe(KIT.pistol);
+    expect(isPlaced(other.inventory, other.equipment, other.item?.uid ?? "")).toBe(false);
+    const full = filled(BASE_CAPACITY - 1, armed.inventory, armed.equipment);
+    expect(grantWeapon({ ...armed, inventory: full }, "oni44", 6, 0).item).toBeNull();
   });
 
   it("creates fresh pieces by kind", () => {
@@ -173,7 +202,7 @@ describe("instances", () => {
   });
 
   it("removes loose pieces only", () => {
-    const kit = starterKit();
+    const kit = armedKit();
     expect(removeInstance(kit.inventory, kit.equipment, "i1")).toEqual({ ok: false, reason: "in-use" });
     expect(removeInstance(kit.inventory, kit.equipment, "i99")).toEqual({ ok: false, reason: "not-found" });
     const added = addInstance(kit.inventory, kit.equipment, "baton", "common");
@@ -200,10 +229,10 @@ describe("instances", () => {
   });
 
   it("updates one piece by uid", () => {
-    const kit = starterKit();
-    const inv = updateItem(kit.inventory, "i1", (i) => ({ ...i, loaded: 3 }));
-    expect(findItem(inv, "i1")?.loaded).toBe(3);
-    expect(findItem(inv, "i2")).toBe(findItem(kit.inventory, "i2"));
+    const kit = armedKit();
+    const inv = updateItem(kit.inventory, KIT.pistol, (i) => ({ ...i, loaded: 3 }));
+    expect(findItem(inv, KIT.pistol)?.loaded).toBe(3);
+    expect(findItem(inv, KIT.jacket)).toBe(findItem(kit.inventory, KIT.jacket));
   });
 });
 
@@ -238,7 +267,7 @@ describe("equip and unequip", () => {
     inv = added.inventory;
     expect(freeCells(inv, kit.equipment)).toBe(0);
     const r = equip(inv, kit.equipment, added.item.uid, "torso");
-    expect(r.ok && r.replaced).toBe("i2");
+    expect(r.ok && r.replaced).toBe("i1");
     expect(r.ok && freeCells(inv, r.equipment)).toBe(0);
   });
 
@@ -253,9 +282,9 @@ describe("equip and unequip", () => {
   });
 
   it("unequips into a free cell and keeps the active slot", () => {
-    const kit = starterKit();
+    const kit = armedKit();
     const r = unequip(kit.inventory, kit.equipment, "secondary");
-    expect(r).toEqual({ ok: true, uid: "i1", equipment: { ...kit.equipment, secondary: null } });
+    expect(r).toEqual({ ok: true, uid: KIT.pistol, equipment: { ...kit.equipment, secondary: null } });
     expect(r.ok && r.equipment.active).toBe("secondary");
     expect(unequip(kit.inventory, kit.equipment, "primary")).toEqual({ ok: false, reason: "empty-slot" });
     const full = filled(BASE_CAPACITY - 1, kit.inventory, kit.equipment);

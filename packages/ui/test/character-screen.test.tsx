@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { type InventoryState, addInstance, addStack, installMod, starterKit } from "@seki/core";
+import { type InventoryState, addInstance, addStack, installMod } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type CharacterStatsVm, GameUi, type UiIntents, type UiState, createUiStore, patchUi } from "../src";
+import { armedKit } from "../../core/test/armed-kit";
 
 /** Every intent is a spy. */
 const intents = (): UiIntents & Record<string, ReturnType<typeof vi.fn>> => {
@@ -12,9 +13,9 @@ const intents = (): UiIntents & Record<string, ReturnType<typeof vi.fn>> => {
 
 const STATS: CharacterStatsVm = { hp: 86, maxHp: 100, armor: { head: 2, torso: 3, arm: 3, leg: 3 }, critChance: 0.08, critMultiplier: 1.8, spread: 1.1, moveSpeed: 4.2 };
 
-/** Starter kit (Unity-9, jacket, cargo, a medkit) plus loot: uncommon SMG i4, rare revolver i5, holo sight i6, scrap. */
+/** Kit with Kaito's pistol (`armedKit`: jacket, cargo, a medkit, Unity-9) plus loot: uncommon SMG i4, rare revolver i5, holo sight i6, scrap. */
 const bag = () => {
-  const { inventory, equipment, ammo } = starterKit();
+  const { inventory, equipment, ammo } = armedKit();
   let inv: InventoryState = inventory;
   for (const [def, rarity] of [
     ["hebi_smg", "uncommon"],
