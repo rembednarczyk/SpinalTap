@@ -2671,6 +2671,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: app (gps)
 - Test przyjęcia: test sesji: marsz 40 m w stronę celu bez drogi pieszo liczy zalew najwyżej raz na zmianę strony; pomiar klatki przed i po
 
+### G-1118 Kabura nie wraca po wczytaniu zapisu
+- Ważność: S3 · Zasięg: wczytanie zapisu z bronią w kaburze
+- Opis: Znalezisko przy starcie bez broni (feat/start-bez-broni): renderer nie synchronizuje stanu kabury (broń schowana albo dobyta) po wczytaniu zapisu; widok może pokazać inny stan niż domena do pierwszej zmiany.
+- Status: nowe
+- Pakiet właściciela: engine, app
+- Test przyjęcia: test sesji z fałszywym RenderPort: zapis z bronią w kaburze, wczytanie, widok dostaje stan kabury
+
+### G-1119 Pasażerowie metra bez broni w pozie z dobytą bronią
+- Ważność: S3 · Zasięg: każdy przejazd metrem
+- Opis: Znalezisko przy starcie bez broni (feat/start-bez-broni): postacie w wagonie (metro-ride.ts, wygląd NO_WEAPONS) stoją w pozie trzymania broni bez broni w dłoni. Do zrobienia razem z obsadą generatora scen metra albo osobno.
+- Status: nowe
+- Pakiet właściciela: engine
+- Test przyjęcia: zrzut wagonu: pasażer bez broni w pozie bez broni
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
