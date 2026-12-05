@@ -19,11 +19,11 @@ import { ModelLibrary } from "../src/renderer/model-library";
 const look = (secondary: "pistol" | null): AppearanceDescriptor => ({ weapons: { primary: null, secondary, melee: null, active: "secondary" }, garments: {}, implants: [] });
 const standing: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
 
-const setup = () => {
+const setup = (target: { id: number | null } = { id: 1 }) => {
   const scene = new Scene(new NullEngine({ renderWidth: 640, renderHeight: 360, textureSize: 256, deterministicLockstep: false, lockstepMaxSteps: 1 }));
   const materials = new ToonMaterials(scene);
   const camera = new CameraRig(scene, materials, () => false);
-  const kit = new CharacterKit({ scene, materials, shadow: { addCaster: () => {} } as unknown as MoonShadow, camera, cameraTarget: () => 1, library: new ModelLibrary(scene, materials) });
+  const kit = new CharacterKit({ scene, materials, shadow: { addCaster: () => {} } as unknown as MoonShadow, camera, cameraTarget: () => target.id, library: new ModelLibrary(scene, materials) });
   const rig = buildHeroine(scene, materials, "hero");
   const settle = () => {
     for (let t = 0; t < 1; t += 0.05) {
@@ -56,5 +56,18 @@ describe("an empty hand (decision of 5.12)", () => {
     settle();
     expect(rig.emptyHand).toBe(false);
     expect(rig.drawn).toBe(1);
+  });
+
+  it("keeps the arm down when her look comes before the camera takes her (a new game, a load)", () => {
+    // The session dresses the player before it attaches the camera: no target yet at `arm`.
+    const target: { id: number | null } = { id: null };
+    const { kit, rig, settle, viewShown } = setup(target);
+    kit.arm(1, rig, "hero", look(null));
+    target.id = 1;
+    kit.holdInView(1);
+    settle();
+    expect(viewShown()).toBe(false);
+    expect(rig.emptyHand).toBe(true);
+    expect(rig.drawn).toBe(0);
   });
 });
