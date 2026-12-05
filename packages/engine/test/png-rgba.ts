@@ -1,6 +1,3 @@
-// @ts-expect-error The engine is typed for the browser; the tests run in Node.
-import { inflateSync } from "node:zlib";
-
 /** A decoded image: RGBA bytes a texel, rows top to bottom. */
 export interface Rgba {
   readonly width: number;
@@ -16,9 +13,10 @@ const paeth = (a: number, b: number, c: number): number => {
 
 /**
  * A PNG of the bakes' skins (PIL's: 8 bits, RGBA or RGB, no interlace) decoded without a library (the PNG
- * specification's filters, W3C 2003, §9), for the tests that read a skin's texels (`skin-probes.ts`).
+ * specification's filters, W3C 2003, §9), for the tests that read a skin's texels (`skin-probes.ts`). `inflate` is
+ * Node's `inflateSync` (the engine is typed for the browser, so its tests pass it in).
  */
-export const decodePng = (png: Uint8Array): Rgba => {
+export const decodePng = (png: Uint8Array, inflate: (bytes: Uint8Array) => Uint8Array): Rgba => {
   const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
   const width = view.getUint32(16);
   const height = view.getUint32(20);
@@ -33,7 +31,7 @@ export const decodePng = (png: Uint8Array): Rgba => {
   }
   const joined = new Uint8Array(idat.reduce((n, c) => n + c.length, 0));
   idat.reduce((at, c) => (joined.set(c, at), at + c.length), 0);
-  const raw = (inflateSync as (b: Uint8Array) => Uint8Array)(joined);
+  const raw = inflate(joined);
   const bpp = colour === 6 ? 4 : 3;
   const stride = width * bpp;
   const rows = new Uint8Array(height * stride);

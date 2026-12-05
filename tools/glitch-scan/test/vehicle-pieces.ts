@@ -1,10 +1,14 @@
 import { readFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import { VEHICLE_MODELS, VEHICLE_SIZE, type VehicleModel, bodySpec, driverSeat, hoverSpec, isDrivable } from "../../../packages/core/src";
 import { parseCityKit } from "../../../packages/engine/src/renderer/city-kit-data";
 import { type CityProps, kitUvs, mergeCityProps, parseCityProps } from "../../../packages/engine/src/renderer/city-props";
 import { type VehicleProps, type VehicleTemplate, closeUpTemplate, paintOf, vehicleTemplates } from "../../../packages/engine/src/renderer/vehicle-models";
 import { VEHICLE_VARIANTS, type VehicleVariant, pickVariant } from "../../../packages/engine/src/renderer/vehicle-variants";
 import type { ParkedCar } from "../../../packages/sim/src/content/parked-cars";
+import { FACTION_COLORS, TESSEN_LIGHTS } from "../../../packages/engine/src/renderer/faction-colors";
+import { decodePng } from "../../../packages/engine/test/png-rgba";
+import { sourceRemnants } from "../../../packages/engine/test/skin-probes";
 import { glbExtras, openRays, seatFaults, windowHits } from "../../../packages/engine/test/vehicle-probes";
 
 /**
@@ -113,7 +117,36 @@ export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () =
     /** A vehicle hanging over the road or sunk into it. */
     "vehicle-floating": check("vehicle-floating"),
     ...closeUps,
+    /** A skin keeping its source's colour amid its paint, lit and untinted (#1378: the Merc's yellow round its star). */
+    "vehicle-skin-remnant": () => skinRemnants(kit, look),
   };
+};
+
+/** The colours of the bakes' own decals (a Porsche's stripe in Hebi's green, Tessen's lights): not remnants. */
+const OWN_DECALS: readonly string[] = [...Object.values(FACTION_COLORS).filter((c): c is string => c !== undefined), ...TESSEN_LIGHTS];
+
+/**
+ * The skins of the looks, near and close up, as the renderer finds them (a look's model's `skin` in its file): each
+ * once, by name (`skin <name>`), with the count of its source's colour left amid its paint (`sourceRemnants`).
+ */
+const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps): Finding[] => {
+  const skins = new Map<string, CityProps>();
+  const add = (data: CityProps, key: string) => {
+    const skin = data.models.get(key)?.skin;
+    if (skin && data.skins?.has(skin) && !skins.has(skin)) skins.set(skin, data);
+  };
+  for (const model of LOOKED) {
+    for (const variant of VEHICLE_VARIANTS[model]) {
+      const pair = vehicleTemplates(kit, model, 0, { props: look, variant });
+      add(look.data, variant.key);
+      if (pair?.closeUp) add(parseCityProps(file(`vehicles/${pair.closeUp}.glb`)), pair.closeUp);
+      else add(look.data, `${variant.key}-hi`);
+    }
+  }
+  return [...skins].flatMap(([skin, data]) => {
+    const { count, at } = sourceRemnants(decodePng(data.skins!.get(skin)!.color, inflateSync), OWN_DECALS);
+    return count > 0 ? [{ at: `skin ${skin}`, what: `${count} texels of the source's colour amid the paint, the first at ${at!.join(",")}` }] : [];
+  });
 };
 
 /** Where she sits in a look's close-up: the simulation's seat, its height a hover's file's (`seat`, ADR-0116). */

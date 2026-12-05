@@ -76,8 +76,15 @@ DROP = [(430, 95, 580, 140), (800, 690, 840, 795)]
 SOURCE_MID_X = 0.0187
 HEADLAMPS = ((0.18, -0.09, 0.5), (0.36, 0.02, 0.75))
 TAILLAMPS = ((0.15, -0.05, -1.0), (0.36, 0.08, -0.75))
-# The brand's stars drawn in the skin, painted over with what is round them: (u, v, radius) texels.
-STARS = [(310, 122, 13), (331, 892, 13), (812, 842, 22)]
+# The brand's stars drawn in the skin, painted over with what is round them: (u, v, radius) texels (the bonnet's, the
+# boot lid's, its ring some 20 texels across round (312, 897), and the third's).
+STARS = [(310, 122, 13), (312, 897, 13), (812, 842, 22)]
+# The paint's pale highlights (the boot lid's under its star, the cream along the panels' edges, pink by the rust):
+# the source's yellow washed out to a cream, warm, its saturation between these (`is_paint`'s 0.35 its top), bright,
+# joined to the paint
+# (grown from it texel by texel, `reach` steps at most); the skin's paint too (not the parts', so the versions'
+# triangles stay as they are).
+PALE = {'saturation': (0.08, 0.35), 'value': 0.5, 'reach': 64}
 
 # The parts' roles in the palette's versions (`city_kit_palette.SWATCHES`); a pod's dark texels its `tyre`.
 ROLES = {'paint': 'paint', 'mirror': 'paint', 'glass': 'glass-dark', 'headlamp': 'headlight', 'taillamp': 'taillight', 'grille': 'metal',

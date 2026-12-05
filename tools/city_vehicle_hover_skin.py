@@ -113,12 +113,34 @@ def _lamp_glow(tex):
     return glow
 
 
+def _grow(seed, allowed, steps):
+    """Seeded region growing (Adams and Bischof, 1994): `seed` spread a texel a step (its 8 neighbours) into the
+    texels `allowed`, `steps` times at most."""
+    out = seed.copy()
+    n, m = seed.shape
+    for _ in range(steps):
+        padded = np.pad(out, 1)
+        grown = out.copy()
+        for dy in range(3):
+            for dx in range(3):
+                grown |= padded[dy:dy + n, dx:dx + m]
+        grown &= allowed | seed
+        if (grown == out).all():
+            break
+        out = grown
+    return out
+
+
 def _paint_mask(base):
-    """The paint's texels: the source's yellow (`is_paint`) but in the lamps' regions (their amber)."""
-    from city_vehicle_hover import _in, is_paint
+    """The paint's texels: the source's yellow (`is_paint`) and its pale highlights (`PALE`, grown from it), but in
+    the lamps' regions (their amber). A highlight left out stays the source's cream, lit and untinted amid the navy (#1378)."""
+    from city_vehicle_hover import _in, hsv, is_paint
     yy, xx = np.mgrid[0:base.shape[0], 0:base.shape[1]]
     uv = np.stack([xx, yy], -1)
-    out = is_paint(base)
+    h, s, v = hsv(base)
+    warm = (h < 70) | (h > 330)
+    pale = warm & (s > T.PALE['saturation'][0]) & (s <= T.PALE['saturation'][1]) & (v > T.PALE['value'])
+    out = _grow(is_paint(base), pale, T.PALE['reach'])
     for name, box in T.REGIONS:
         if name in ('headlamp', 'taillamp', 'lamps', 'stud'):
             out &= ~_in(box, uv)

@@ -1,5 +1,7 @@
 // @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
 import { readFileSync } from "node:fs";
+// @ts-expect-error The engine is typed for the browser; the test inflates the skins in Node.
+import { inflateSync } from "node:zlib";
 import { TESSEN_HOVER, VEHICLE_MODELS, VEHICLE_SIZE } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { hexRgb, parseCityKit } from "../src/renderer/city-kit-data";
@@ -30,6 +32,7 @@ const near = parseCityProps(bytesOf("vehicles/veh-tessen.glb"));
 const hiBytes = bytesOf("vehicles/veh-tessen-hi.glb");
 const hi = parseCityProps(hiBytes);
 const TESSEN = VEHICLE_VARIANTS["tessen-hover"][0]!;
+const inflate = inflateSync as (bytes: Uint8Array) => Uint8Array;
 
 /** The box of a template's vertices `first`.. `first + count` (all by default). */
 const box = (t: VehicleTemplate, first = 0, count = t.vertexCount) => {
@@ -108,9 +111,9 @@ describe("Tessen's patrol car (ADR-0116 stage 2)", () => {
     // The files keep the light's headroom as the other cars' do: the close-up's skin's body grey as the Porsche's
     // (`city_vehicle_skin.BODY`, 0.6), the near versions' paint swatch the palette's own.
     const porsche = parseCityProps(bytesOf("vehicles/veh-porsche-hi.glb")).skins!.get("veh-porsche")!;
-    const grey = paintGrey(decodePng(hi.skins!.get("veh-tessen")!.color));
+    const grey = paintGrey(decodePng(hi.skins!.get("veh-tessen")!.color, inflate));
     expect(grey).toBeCloseTo(0.6, 1);
-    expect(Math.abs(grey - paintGrey(decodePng(porsche.color)))).toBeLessThan(0.05);
+    expect(Math.abs(grey - paintGrey(decodePng(porsche.color, inflate)))).toBeLessThan(0.05);
     const look = { data: near, uvs: kitUvs(near, kit) };
     for (const paint of [0, 3]) {
       const t = vehicleTemplates(kit, "tessen-hover", paint, { props: look, variant: TESSEN })!;
