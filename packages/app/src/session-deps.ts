@@ -1,4 +1,4 @@
-import type { AudioPort, PersistencePort, RenderPort, WeatherId } from "@seki/core";
+import type { AudioPort, ClockPort, PersistencePort, RenderPort, WeatherId } from "@seki/core";
 import type { StorySources } from "@seki/narrative";
 import type { CrowdDensity, TrafficDensity } from "@seki/sim";
 import type { UiStore } from "@seki/ui";
@@ -51,4 +51,9 @@ export interface GameSessionDeps {
    * Headless tests shorten it rather than step five minutes of the city.
    */
   readonly autosaveIntervalTicks?: number;
+  /**
+   * The wall clock work spread over frames reads its slice by (the GPS route's search, ADR-0115 B3);
+   * without it such work ends in the frame it starts, as a test stepping the session wants.
+   */
+  readonly workClock?: ClockPort;
 }

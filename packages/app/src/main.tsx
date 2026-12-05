@@ -154,6 +154,8 @@ const session = new GameSession({
   // The sky follows the run's seed and clock (ADR-0112); ?weather=clear|overcast|drizzle|rain|storm|fog|smog holds one.
   ...(weatherParam ? { weather: weatherParam } : {}),
   hints: { seen: loadHintsSeen(storage), save: (seen) => saveHintsSeen(storage, seen) },
+  // The GPS route's search in a slice of each frame (ADR-0115 B3); the reference frame finds it at once, the same in every run.
+  ...(reference ? {} : { workClock: browserClock }),
   settings: {
     applied: { ...settings, quality },
     save: (next) => saveSettings(storage, next),

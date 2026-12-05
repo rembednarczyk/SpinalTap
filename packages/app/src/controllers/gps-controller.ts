@@ -1,3 +1,4 @@
+import type { ClockPort } from "@seki/core";
 import { type MapIntents, type MapMarkerVm, type MapRouteVm, type MapWaypointVm, type UiStore, patchUi } from "@seki/ui";
 import { ARRIVED, type GpsGoal, createGpsTracker } from "../gps/gps-tracker";
 
@@ -40,9 +41,15 @@ export const gpsGoal = (waypoint: Point | null, markers: readonly MapMarkerVm[],
 
 export class GpsController implements MapIntents {
   private waypoint: MapWaypointVm | null = null;
-  private readonly track = createGpsTracker();
+  private readonly track: ReturnType<typeof createGpsTracker>;
 
-  constructor(private readonly ui: UiStore) {}
+  /** `clock` spreads the route's search over frames (ADR-0115 B3); without it a search ends in its frame. */
+  constructor(
+    private readonly ui: UiStore,
+    clock: ClockPort | null = null,
+  ) {
+    this.track = createGpsTracker(undefined, clock);
+  }
 
   setWaypoint(x: number, z: number): void {
     this.waypoint = { x: tenth(x), z: tenth(z) };

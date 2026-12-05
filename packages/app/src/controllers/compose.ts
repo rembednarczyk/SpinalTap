@@ -183,7 +183,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const hack = new HackController({ sim, ui, audio, focus, inControl: s.inControl });
   const character: CharacterMenuController = new CharacterMenuController({ sim, ui, focus, preview: deps.preview, canOpen: free, syncHud: () => hud.sync() });
   const phone = new PhoneController({ ui, audio, focus, canOpen: () => free() && !character.isOpen && !hack.breachOpen, readThread: (from) => wave1.readThread(from) });
-  const gps = new GpsController(ui);
+  const gps = new GpsController(ui, deps.workClock ?? null);
   const hud: HudSync = new HudSync({
     sim,
     gps,
