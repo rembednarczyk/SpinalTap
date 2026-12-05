@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { type BarrierKind, type StreetPropItem, barrierVariant } from "../../../packages/core/src";
+import { lampsInLowWalls } from "./lamp-walls";
+
+/**
+ * The glitch scan's check `lamp-in-low-wall` (G-1122) on a wall along x from -4 to 4 m: a lamp
+ * 0.2 m off its line where the wall gives way round it (the castle steps' candelabra before the
+ * fix), the same lamp on the ground by an unbroken wall, a lamp on the crown, and the cases it
+ * leaves alone: a fence, a wall of 1.5 m, a lamp 2 m off, a wall lantern, a wall cut away for
+ * metres either side.
+ */
+const lamp = (prop: StreetPropItem["prop"], x: number, y: number, z: number): StreetPropItem => ({ prop, x, y, z, yaw: 0, variant: 0 });
+const piece = (kind: BarrierKind, from: number, to: number, height = 1): StreetPropItem => ({
+  prop: "barrier",
+  x: (from + to) / 2,
+  y: 0,
+  z: 0,
+  yaw: Math.PI / 2,
+  variant: barrierVariant({ kind, length: to - from, height, rise: 0, material: "plain" }),
+});
+const wall = (kind: BarrierKind, height = 1) => ({ kind, height, line: [-4, 4].map((x) => ({ x, z: 0 })) });
+
+describe("lamp-in-low-wall (G-1122)", () => {
+  it("finds the low wall broken at a lamp on its line, and a lamp standing in it, not one on its crown", () => {
+    const broken = lampsInLowWalls([lamp("lamp-candelabra", 0, 0, 0.2)], [wall("wall")], [piece("wall", -4, -0.8), piece("wall", 0.8, 4)]);
+    expect(broken.map((f) => f.at)).toEqual(["0.0,0.2"]);
+    expect(broken[0]!.what).toContain("broken");
+    const inside = lampsInLowWalls([lamp("lamp-pastoral", 0, 0, 0.2)], [wall("retaining-wall")], [piece("retaining-wall", -4, 4)]);
+    expect(inside.map((f) => f.what)).toEqual(["lamp-pastoral: its foot -1.00 m off the low wall's crown"]);
+    expect(lampsInLowWalls([lamp("lamp-pastoral", 0, 1, 0)], [wall("wall")], [piece("wall", -4, 0.1), piece("wall", 0.1, 4)])).toEqual([]);
+  });
+
+  it("leaves a fence, a high wall, a lamp off the line, a wall lantern and a wall cut away for metres alone", () => {
+    const gap = [piece("wall", -4, -0.8), piece("wall", 0.8, 4)];
+    expect(lampsInLowWalls([lamp("lamp-road", 0, 0, 0.2)], [wall("fence", 1.6)], [piece("fence", -4, -0.8, 1.6), piece("fence", 0.8, 4, 1.6)])).toEqual([]);
+    expect(lampsInLowWalls([lamp("lamp-park", 0, 0, 0.2)], [wall("wall", 1.5)], [piece("wall", -4, -0.8, 1.5), piece("wall", 0.8, 4, 1.5)])).toEqual([]);
+    expect(lampsInLowWalls([lamp("lamp-park", 0, 0, 2)], [wall("wall")], gap)).toEqual([]);
+    expect(lampsInLowWalls([lamp("lamp-wall-lantern", 0, 0, 0.2)], [wall("wall")], gap)).toEqual([]);
+    expect(lampsInLowWalls([lamp("lamp-park", 0, 0, 0.2)], [wall("wall")], [piece("wall", -4, -2.5), piece("wall", 2.5, 4)])).toEqual([]);
+  });
+});
