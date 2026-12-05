@@ -42,6 +42,7 @@ Stałe decyzje użytkownika o sposobie pracy zespołu agentów i o produkcie. Cz
 
 ## Produkt
 
+- **Generator scen w metrze (5.12):** propozycja użytkownika „napisać generator scen podczas przejazdu w metro, póki co jest dosyć generycznie” (dziś 10 stałych scenek `metro_ride_<n>` losowanych bez związku z trasą, porą i stanem gry; głośnik zapowiada stację spoza trasy; pasażerowie stali dla trasy i niezwiązani z mówiącymi). Wzorzec: dialog dobierany regułami do faktów o świecie (Ruskin, Valve, GDC 2012, „AI-driven Dynamic Dialog through Fuzzy Pattern Matching”), scenki jako storylety (Short, quality-based narrative). Odpowiedzi: (1) „Teksty + obsada”: scenki dobierane do trasy, pory, pogody, aktu, reputacji i czynów gracza, zapowiedzi prawdziwych przystanków trasy, pasażerowie w wagonie to ci, którzy mówią (archetypy z czynnościami); bez wyborów gracza. Odrzucone: same teksty; zdarzenia z wyborem (kanar, Hebi, kieszonkowiec). (2) „Długość bez zmian”: 7–11 s, generator dopasowuje scenę do długości. Odrzucone: dłuższy przejazd, pomijanie. (3) Kolejka agenta ogólnego: po G-1116, przed etapem 3 ADR-0116.
 - **Warstwa 2077 na zabytkach Starego Miasta (25.11):** decyzja użytkownika po Wieży Trynitarskiej („podobał mi się ten cyberpunkowy szlif, możesz iść w tę estetykę”). Na historycznej bryle stoi technika 2077, a nie neon:
   - cienkie cyjanowe linie tam, gdzie budynek ma przyrząd albo tarczę: żebra hełmów od strony placu, obwódki zegarów, aureola tarczy we frontonie;
   - czerwone światła przeszkodowe na szczytach, czyli maszty i latarnie hełmów;
