@@ -67,4 +67,11 @@ describe("the player's cars in the save (v51 to v52, ADR-0097)", () => {
     expect(errorOf([{ ...CAR, damage: 1.5 }])).toBe("car damage");
     expect(errorOf([{ ...CAR, damage: -0.1 }])).toBe("car damage");
   });
+
+  it("keeps a Datsun on its own body (4.12, ADR-0058): a value more of the model, no field, the version as it was", () => {
+    const cars = [{ ...CAR, model: "datsun" as const }].map((c) => JSON.parse(JSON.stringify(c)) as CarSnapshot);
+    expect(errorOf(cars)).toBeNull();
+    expect(decodeSave("slot", encodeSave(snapshot({ cars }))).cars?.[0]?.model).toBe("datsun");
+    expect(errorOf([{ ...CAR, model: "tessen-hover" }])).toBe("car model");
+  });
 });
