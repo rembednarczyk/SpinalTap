@@ -1,6 +1,0 @@
-# lamp-plinth-overhang: grid 1 m (x,z rounded); a count after the place is how many findings hold it
-podzamcze-1-0 775,191
-podzamcze-1-0 791,202
-podzamcze-1-0 796,237
-podzamcze-1-0 792,248
-stare-miasto-1-1 709,74

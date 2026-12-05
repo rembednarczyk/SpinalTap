@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type GroundSurface, LAMP_PLINTH, type StreetPropItem, VEHICLE_SIZE, pointInPairRingEvenOdd, siteCabinStacked, terrainHeightAt, segmentDistance } from "../../../packages/core/src";
+import { type GroundSurface, type StreetPropItem, VEHICLE_SIZE, pointInPairRingEvenOdd, siteCabinStacked, terrainHeightAt, segmentDistance } from "../../../packages/core/src";
 import { lampWallLantern } from "../../../packages/engine/src/renderer/mapcity/prop-lamps";
 import { facadeFrame } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { planFarBuilding } from "../../../packages/engine/src/renderer/mapcity/facade-plan";
@@ -2822,13 +2822,14 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     inBuilding: (x, z) => (inBuilding(x, z) ? nearestWall(x, z).d : 0),
     crowdLanes: CROWD_LANES.map((l) => [...l.points, l.points[0]!].map(([x, z]) => ({ x, z }))),
     // A lamp on a wall's crown (its foot within 2 cm of the crown drawn at its point, G-1122) stands on it, not in its way, where the
-    // wall's top under it runs inside its plinth: from the plinth's foot sunk 0.12 m into the cap (`prop-lamp-mount.ts`) to its top.
+    // wall's top under it runs inside the solid it stands on, the wall's pier from the ground to over the crown (its first prism).
     inFurniture: (x, z, wall) =>
       inFootprint(x, z, 0) ||
       drawnFurniture().some(x, z, x, z, (f) => {
         if (distanceToPiece(f, x, z) > 0) return false;
         const top = crownAt(wall, x, z);
-        return !(onCrown(f) && top >= f.y - 0.12 && top <= f.y + LAMP_PLINTH);
+        const [pier] = furniturePrisms(f);
+        return !(onCrown(f) && pier !== undefined && top - f.y >= pier.bottom && top - f.y <= pier.top);
       }),
     spots: [...CROWD_SPOTS.map((s) => s.at), ...ACTIVITY_SPOTS.map((s) => s.at)],
   }),

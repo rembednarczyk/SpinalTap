@@ -1,4 +1,4 @@
-import { BARRIER_THICKNESS, LAMP_HOSTS, type StreetPropItem, barrierLayout, lampMount, withLampMount } from "@seki/core";
+import { BARRIER_THICKNESS, LAMP_HOSTS, type StreetPropItem, barrierLayout, lampMount, lampPierHalf, pierTop, withLampMount } from "@seki/core";
 import { lampHost } from "./lamp-hosts";
 import { lazyRecord } from "./lazy";
 import { MAP_CHUNKS } from "./lublin/sites";
@@ -9,8 +9,8 @@ import { WORLD_BARRIERS } from "./world-barriers";
 /**
  * The lamps on the low walls' crowns (G-1122, `lamp-mounts.ts` in core): a lamp the map sets on a
  * low wall's line (`lamp-hosts.ts`) moved onto the wall's axis and up onto the crown of the piece
- * drawn there, the wall's height over the ground in its variant, so the renderer stands it on a
- * plinth with its post that much shorter. Where the game cut the wall there for another reason (a
+ * drawn there, the wall's height over the ground in its variant, so the renderer stands it on the
+ * wall's pier with its post that much shorter. Where the game cut the wall there for another reason (a
  * route along it, a door's way), the lamp stays where the map set it, on the ground.
  *
  * A layer over `WORLD_STREET_PROPS`, not in it: the walls are laid round the furniture
@@ -19,38 +19,65 @@ import { WORLD_BARRIERS } from "./world-barriers";
  */
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
+const round3 = (v: number): number => Math.round(v * 1000) / 1000;
 
 /** A point this far past a piece's end still stands on it (m): the pieces of a line meet end to end. */
 const END = 0.02;
 
-/** The crown of a low wall's piece drawn at (x, z): its top there, along its rise; null where no low wall's piece stands. */
-export const crownAt = (pieces: readonly StreetPropItem[], x: number, z: number): number | null => {
+/** The low wall's piece drawn at (x, z) and its crown there (its top, along its rise); null where no low wall's piece stands. */
+export const crownAt = (pieces: readonly StreetPropItem[], x: number, z: number): { readonly crown: number; readonly piece: StreetPropItem } | null => {
   for (const p of pieces) {
     const b = barrierLayout(p.variant);
     if (p.prop !== "barrier" || !LAMP_HOSTS.has(b.kind)) continue;
     const [dx, dz] = [x - p.x, z - p.z];
     const along = dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw);
     const across = dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw);
-    if (Math.abs(along) <= b.length / 2 + END && Math.abs(across) <= BARRIER_THICKNESS[b.kind] / 2) return p.y + b.height + (b.rise * along) / (b.length || 1);
+    if (Math.abs(along) <= b.length / 2 + END && Math.abs(across) <= BARRIER_THICKNESS[b.kind] / 2) return { crown: p.y + b.height + (b.rise * along) / (b.length || 1), piece: p };
   }
   return null;
 };
 
-/** A lamp on the crown of the wall it stands on, where the wall is drawn there; any other piece as it is. */
+/** A yaw turned to the nearest of the four square to a wall's `wall`: a pier stands square in its wall. */
+const squareTo = (yaw: number, wall: number): number => wall + Math.round((yaw - wall) / (Math.PI / 2)) * (Math.PI / 2);
+
+/** Samples a pier's length along its wall for the crowns under it. */
+const PIER_SAMPLES = 8;
+
+/** The highest crown of the low walls' pieces drawn along a pier of half side `half` at (x, z) on a wall running along `yaw`. */
+const highestCrown = (pieces: readonly StreetPropItem[], x: number, z: number, yaw: number, half: number): number => {
+  let top = -Infinity;
+  for (let k = 0; k <= PIER_SAMPLES; k++) {
+    const s = half * ((2 * k) / PIER_SAMPLES - 1);
+    const [px, pz] = [x + Math.sin(yaw) * s, z + Math.cos(yaw) * s];
+    for (const p of pieces) top = Math.max(top, crownAt([p], px, pz)?.crown ?? -Infinity);
+  }
+  return top;
+};
+
+/**
+ * A lamp on the crown of the wall it stands on, where the wall is drawn there, square to it, on the axis to the
+ * millimetre (its pier a few centimetres out of both faces); its variant holds the wall's kind and material and the
+ * pier's top over the highest crown under it (`lampPier`, `pierTop`: a step where two stretches meet); any other piece
+ * as it is.
+ */
 const onWall = (item: StreetPropItem): StreetPropItem => {
   const at = lampHost(item);
   if (!at) return item;
-  const [x, z] = [round2(at.x), round2(at.z)];
+  const [x, z] = [round3(at.x), round3(at.z)];
   const pieces = streetChunksNear({ minX: x, maxX: x, minZ: z, maxZ: z }, 0.5).flatMap((id) => WORLD_BARRIERS[id] ?? []);
-  const crown = crownAt(pieces, x, z);
-  if (crown === null) return item;
-  return { ...item, x, z, y: round2(crown), variant: withLampMount(item.variant, crown - groundY(x, z)) };
+  const host = crownAt(pieces, x, z);
+  if (host === null) return item;
+  const { kind, material } = barrierLayout(host.piece.variant);
+  const y = round2(host.crown);
+  const top = pierTop(highestCrown(pieces, x, z, host.piece.yaw, lampPierHalf(kind)) - y);
+  const variant = withLampMount(item.variant, host.crown - groundY(x, z), { host: kind, material, top });
+  return { ...item, x, z, y, yaw: squareTo(item.yaw, host.piece.yaw), variant };
 };
 
-/** A lamp's hanging basket (on its foot's point, `props-streets.ts`) goes with it: to its new foot, as high over the ground as its arm stays. */
+/** A lamp's hanging basket (on its foot's point, `props-streets.ts`) goes with it: to its new foot, as high over the ground as its arm stays, turned with it. */
 const withLamp = (basket: StreetPropItem, moved: ReadonlyMap<StreetPropItem, StreetPropItem>): StreetPropItem => {
   for (const [from, to] of moved) {
-    if (Math.abs(from.x - basket.x) < 0.01 && Math.abs(from.z - basket.z) < 0.01) return { ...basket, x: to.x, z: to.z, y: round2(to.y - lampMount(to.variant)) };
+    if (Math.abs(from.x - basket.x) < 0.01 && Math.abs(from.z - basket.z) < 0.01) return { ...basket, x: to.x, z: to.z, y: round2(to.y - lampMount(to.variant)), yaw: basket.yaw + to.yaw - from.yaw };
   }
   return basket;
 };

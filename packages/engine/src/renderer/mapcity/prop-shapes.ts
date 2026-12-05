@@ -1,4 +1,4 @@
-import { CLUTTER_SHAPES, ROOM_DETAIL_SHAPES, STANDING_LAMPS, type StreetPropKind, TREE_KIND, TREE_SPECIES, lampMount, treeScale, treeSpecies, treeSpread } from "@seki/core";
+import { CLUTTER_SHAPES, LAMP_SEEDS, ROOM_DETAIL_SHAPES, STANDING_LAMPS, type StreetPropKind, TREE_KIND, TREE_SPECIES, lampMount, treeScale, treeSpecies, treeSpread } from "@seki/core";
 import type { RenderQuality } from "../../npr/quality";
 
 /**
@@ -40,14 +40,15 @@ export const MONUMENT_SHAPE = { obelisk: 0, figure: 1, koziolek: 2, abstract: 3,
 export const TREE_SHAPE = TREE_KIND;
 
 /**
- * A piece's model: a tree's species, a standing lamp's crown of the low wall it stands on in
- * decimetres (0 on the ground; G-1122, `lampMount`), else one of its kind's `PROP_SHAPES`.
+ * A piece's model: a tree's species, a standing lamp's wall it stands on (its variant over the seed:
+ * the crown in decimetres, the wall's kind and material, 0 on the ground; G-1122, `lampMount`,
+ * `lampPier`), else one of its kind's `PROP_SHAPES`.
  */
 export const shapeOf = (kind: StreetPropKind, variant: number): number =>
-  kind === "tree" ? treeSpecies(variant) : STANDING_LAMPS.has(kind) ? Math.round(lampMount(variant) * 10) : variant % (PROP_SHAPES[kind] ?? 1);
+  kind === "tree" ? treeSpecies(variant) : STANDING_LAMPS.has(kind) ? Math.floor(variant / LAMP_SEEDS) : variant % (PROP_SHAPES[kind] ?? 1);
 
 /** How high over the ground a piece of this shape stands on a wall's crown (m): a standing lamp's, 0 for the rest. */
-export const shapeMount = (kind: StreetPropKind, shape: number): number => (STANDING_LAMPS.has(kind) ? shape / 10 : 0);
+export const shapeMount = (kind: StreetPropKind, shape: number): number => (STANDING_LAMPS.has(kind) ? lampMount(shape * LAMP_SEEDS) : 0);
 
 /**
  * Street trees in two styles, mixed (the user's decision of 20.11): the leafy tree of comic realism

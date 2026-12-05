@@ -1,11 +1,11 @@
-import type { BarrierKind } from "./barriers";
+import { BARRIER_MATERIALS, BARRIER_THICKNESS, type BarrierKind, type BarrierMaterial } from "./barriers";
 import type { StreetPropKind } from "./city-geo";
 
 /**
  * A street lamp on a low wall's crown (G-1122, the user's decision of 5.12): where a lamp of the
  * map falls on the line of a low wall (a flight's balustrade, a retaining wall, a garden wall), the
- * wall runs on unbroken and the lamp stands on its crown, on a plinth, its post shorter by the
- * wall's height, so its light hangs as high over the pavement as a lamp's on the ground. As by
+ * wall runs on unbroken and the lamp stands on its crown, on the balustrade's pier, its post shorter
+ * by the wall's height, so its light hangs as high over the pavement as a lamp's on the ground. As by
  * the castle's steps in Lublin, where the lanterns stand on the balustrade's piers.
  *
  * Pattern: "attach to host" of the level editors' placement (a prop snapped onto the surface or the
@@ -32,27 +32,61 @@ export const LOW_WALL = 1.2;
 export const STANDING_LAMPS: ReadonlySet<StreetPropKind> = new Set(["lamp-pastoral", "lamp-candelabra", "lamp-modern-pole", "lamp-road", "lamp-park"]);
 
 /**
- * The plinth a lamp stands on on a crown: its height over the crown (m), as a balustrade's pier
- * stands over its rail, and the half side of its cap per kind (m), its lamp's foot and a margin
- * round it, at least a retaining wall's cap. The drawing (`prop-lamp-mount.ts`) and the solid
- * (`lublin/furniture.ts`) take the same plinth.
+ * The pier a lamp stands on on a crown, as a balustrade's pier under its lantern: the wall itself
+ * widened from the ground up, `face` out of each of its faces, its cap `cap` thick and `capFace`
+ * out of the faces (m), the lamp's post straight out of the cap, its own pedestal left off (one
+ * base, not two). In the wall's material. Its top stands `top` over the crown at the lamp's foot,
+ * higher where the wall's crown under it climbs (a slope, a step where two stretches meet): `clear`
+ * over the highest crown under it, in `step`s, as a pier rises over the rails either side of it.
+ * The drawing (`prop-lamp-mount.ts`) and the solid (`lublin/furniture.ts`) take the same pier.
  */
-export const LAMP_PLINTH = 0.3;
-export const LAMP_PLINTH_HALF: Readonly<Record<string, number>> = {
-  "lamp-pastoral": 0.32,
-  "lamp-candelabra": 0.39,
-  "lamp-modern-pole": 0.28,
-  "lamp-road": 0.28,
-  "lamp-park": 0.28,
-};
+export const LAMP_PIER = { top: 0.2, clear: 0.1, step: 0.05, cap: 0.05, face: 0.04, capFace: 0.05 } as const;
 
-/** A lamp's variant is its 16-bit seed; bits 16-19 hold the crown it stands on, in decimetres over the ground at its foot (0 on the ground). */
-const MOUNT_BIT = 65536;
+/** The half side of a lamp's pier on a wall of `host` kind (m): its cap's, the widest of it. */
+export const lampPierHalf = (host: BarrierKind): number => BARRIER_THICKNESS[host] / 2 + LAMP_PIER.capFace;
+
+/**
+ * A lamp's variant is its 16-bit seed; bits 16-19 hold the crown it stands on, in decimetres over
+ * the ground at its foot (0 on the ground), bit 20 the wall's kind (`PIER_HOSTS`), bits 21-23 its
+ * material (`BARRIER_MATERIALS`), which its pier is built of, bits 24-26 how many `LAMP_PIER.step`s
+ * its pier's top stands over `LAMP_PIER.top`.
+ */
+export const LAMP_SEEDS = 65536;
+const MOUNT_BIT = LAMP_SEEDS;
 const MOUNT_STEPS = 15;
+const PIER_HOSTS: readonly BarrierKind[] = ["wall", "retaining-wall"];
+const HOST_BIT = 16 * MOUNT_BIT;
+const MATERIAL_BIT = 2 * HOST_BIT;
+const TOP_BIT = 8 * MATERIAL_BIT;
+const TOP_STEPS = 7;
 
 /** How high over the ground at its point a lamp's foot stands on a wall's crown (m), 0 on the ground. */
 export const lampMount = (variant: number): number => (Math.floor(variant / MOUNT_BIT) % (MOUNT_STEPS + 1)) / 10;
 
-/** A lamp's variant on a crown `height` metres over the ground at its point, rounded to the decimetre. */
-export const withLampMount = (variant: number, height: number): number =>
-  (variant % MOUNT_BIT) + MOUNT_BIT * Math.max(0, Math.min(MOUNT_STEPS, Math.round(height * 10)));
+/** The pier of a lamp on a crown: the wall it is part of (its kind and material) and its top over the lamp's foot (m). */
+export interface LampPier {
+  readonly host: BarrierKind;
+  readonly material: BarrierMaterial;
+  readonly top: number;
+}
+
+/** The pier a lamp on a crown stands on, as its variant holds it. */
+export const lampPier = (variant: number): LampPier => ({
+  host: PIER_HOSTS[Math.floor(variant / HOST_BIT) % 2]!,
+  material: BARRIER_MATERIALS[Math.floor(variant / MATERIAL_BIT) % 8] ?? "plain",
+  top: Math.round((LAMP_PIER.top + LAMP_PIER.step * (Math.floor(variant / TOP_BIT) % (TOP_STEPS + 1))) * 100) / 100,
+});
+
+/** A pier's top over the lamp's foot (m) clearing the highest crown under it, `highest` metres over the foot: in whole steps, at most 0.55 m. */
+export const pierTop = (highest: number): number => {
+  const steps = Math.ceil((highest + LAMP_PIER.clear - LAMP_PIER.top) / LAMP_PIER.step - 1e-6);
+  return Math.round((LAMP_PIER.top + LAMP_PIER.step * Math.max(0, Math.min(TOP_STEPS, steps))) * 100) / 100;
+};
+
+/** A lamp's variant on a crown `height` metres over the ground at its point, rounded to the decimetre, on its `pier`. */
+export const withLampMount = (variant: number, height: number, pier: LampPier = { host: "wall", material: "plain", top: LAMP_PIER.top }): number =>
+  (variant % MOUNT_BIT) +
+  MOUNT_BIT * Math.max(0, Math.min(MOUNT_STEPS, Math.round(height * 10))) +
+  HOST_BIT * Math.max(0, PIER_HOSTS.indexOf(pier.host)) +
+  MATERIAL_BIT * Math.max(0, BARRIER_MATERIALS.indexOf(pier.material)) +
+  TOP_BIT * Math.max(0, Math.min(TOP_STEPS, Math.round((pier.top - LAMP_PIER.top) / LAMP_PIER.step)));

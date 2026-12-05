@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { BARRIER_THICKNESS, LAMP_HOSTS, LAMP_PLINTH, LAMP_PLINTH_HALF, LOW_WALL, STANDING_LAMPS, type StreetPropItem, barrierLayout, lampMount as coreLampMount, segmentDistance, withLampMount } from "@seki/core";
+import { BARRIER_THICKNESS, LAMP_HOSTS, LAMP_PIER, LOW_WALL, STANDING_LAMPS, type StreetPropItem, barrierLayout, lampMount as coreLampMount, lampPier, lampPierHalf, pierTop, segmentDistance, withLampMount } from "@seki/core";
 import { lampHost } from "../src/content/lamp-hosts";
 import { STREET_PROPS_ON_WALLS } from "../src/content/lamps-on-walls";
 import { LUBLIN_STREET_PROPS } from "../src/content/lublin";
-import { LAMP_PLINTH_SOLID, furniturePrisms, lampMount } from "../src/content/lublin/furniture";
+import { LAMP_PIER_SOLID, furniturePrisms, lampMount } from "../src/content/lublin/furniture";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { groundY } from "../src/content/lublin/terrain";
 import { WORLD_BARRIERS } from "../src/content/world-barriers";
@@ -44,22 +44,37 @@ const offLine = (p: { x: number; z: number }, line: readonly { x: number; z: num
 
 /**
  * A lamp on its crown: its foot on the drawn crown within 2 cm, the wall drawn `reach` either side
- * of it (its plinth's half, or more where the wall runs on), its post short by the crown's height.
+ * of it (its pier's half, or more where the wall runs on), its post short by the crown's height.
+ * Its solid is the wall's pier (the curator's review of #1408): square to the wall, from the ground
+ * up to `LAMP_PIER.top` over the crown, out of the wall's faces by at most 5 cm, of the wall's kind
+ * and material as drawn; and the lamp's shaft out of it, no pedestal of its own.
  */
-const expectOnCrown = (chunk: string, l: StreetPropItem, reach = LAMP_PLINTH_HALF[l.prop]!): void => {
+const expectOnCrown = (chunk: string, l: StreetPropItem, reach?: number): void => {
   const at = `${l.prop} (${l.x}; ${l.z})`;
   const here = piecesAt(chunk, l.x, l.z);
   expect(here.length, `${at}: a low wall's piece under it`).toBeGreaterThan(0);
   expect(Math.abs(l.y - here[0]!.crown), `${at}: its foot on the crown`).toBeLessThanOrEqual(0.02);
   const p = here[0]!.item;
-  for (const s of [-reach, reach]) expect(piecesAt(chunk, l.x + Math.sin(p.yaw) * s, l.z + Math.cos(p.yaw) * s).length, `${at}: the wall ${s} m along`).toBeGreaterThan(0);
+  const wall = barrierLayout(p.variant);
+  const r = reach ?? lampPierHalf(wall.kind);
+  for (const s of [-r, r]) expect(piecesAt(chunk, l.x + Math.sin(p.yaw) * s, l.z + Math.cos(p.yaw) * s).length, `${at}: the wall ${s} m along`).toBeGreaterThan(0);
   expect(Math.abs(lampMount(l.variant) - (l.y - groundY(l.x, l.z)))).toBeLessThanOrEqual(0.06);
-  // The solid: the drawn plinth (core's, `prop-lamp-mount.ts`) and the post on it, as much shorter as the wall is high.
+  const { top, ...of } = lampPier(l.variant);
+  expect(of, `${at}: its pier of the wall`).toEqual({ host: wall.kind, material: wall.material });
+  // The wall's crown along the pier stays under its cap (a slope, a step where two stretches meet).
+  const half = lampPierHalf(wall.kind);
+  const crowns = [-1, -0.5, 0, 0.5, 1].flatMap((k) => piecesAt(chunk, l.x + Math.sin(p.yaw) * half * k, l.z + Math.cos(p.yaw) * half * k).map((c) => c.crown));
+  expect(Math.max(...crowns) - l.y, `${at}: the crown under its pier's cap`).toBeLessThanOrEqual(top - LAMP_PIER.cap);
+  const turn = (((l.yaw - p.yaw) / (Math.PI / 2)) % 1 + 1) % 1;
+  expect(Math.min(turn, 1 - turn), `${at}: square to the wall`).toBeLessThan(1e-9);
   const standing = furniturePrisms({ ...l, variant: l.variant % 65536 });
-  const [plinth, post] = furniturePrisms(l);
+  const [pier, post] = furniturePrisms(l);
   expect(standing).toHaveLength(1);
-  expect(plinth!.top).toBeCloseTo(LAMP_PLINTH, 6);
-  expect(Math.max(...plinth!.points.map((q) => Math.hypot(q.x, q.z)))).toBeCloseTo(LAMP_PLINTH_HALF[l.prop]! * Math.SQRT2, 6);
+  expect([pier!.bottom, pier!.top]).toEqual([expect.closeTo(-lampMount(l.variant) - 0.3, 6), expect.closeTo(top, 6)]);
+  // The pier's corners across the wall: out of its faces by the cap's few centimetres.
+  const across = Math.max(...pier!.points.map((q) => Math.abs(q.x * Math.cos(p.yaw) - q.z * Math.sin(p.yaw))));
+  expect(across - BARRIER_THICKNESS[wall.kind] / 2, `${at}: the pier past the wall's face`).toBeLessThanOrEqual(0.05 + 1e-6);
+  expect(Math.max(...post!.points.map((q) => Math.hypot(q.x, q.z))), `${at}: a shaft, no pedestal on the pier`).toBeLessThan(BARRIER_THICKNESS[wall.kind] / 2);
   expect(post!.top).toBeCloseTo(standing[0]!.top - lampMount(l.variant), 6);
 };
 
@@ -106,19 +121,25 @@ describe("lamps on the low walls' crowns (G-1122)", () => {
     expect(mounted).toBeGreaterThanOrEqual(CASTLE_STEPS.length);
   });
 
-  it("keeps a lamp's crown in bits 16-19 of its variant, the seed below, and reads it in the furniture as in the core", () => {
+  it("keeps a lamp's crown in bits 16-19 of its variant and its wall's kind and material over them, the seed below, and reads them in the furniture as in the core", () => {
     for (const seed of [0, 1, 38343, 65535]) {
       for (const h of [0, 0.5, 1, LOW_WALL]) {
-        const v = withLampMount(seed, h);
-        expect(v % 65536).toBe(seed);
-        expect(coreLampMount(v)).toBeCloseTo(h, 6);
-        expect(lampMount(v)).toBe(coreLampMount(v));
+        for (const pier of [{ host: "wall", material: "plain", top: 0.2 }, { host: "retaining-wall", material: "metal", top: 0.55 }, { host: "wall", material: "brick", top: 0.35 }] as const) {
+          const v = withLampMount(seed, h, pier);
+          expect(v % 65536).toBe(seed);
+          expect(coreLampMount(v)).toBeCloseTo(h, 6);
+          expect(lampMount(v)).toBe(coreLampMount(v));
+          expect(lampPier(v)).toEqual(pier);
+          const [solid] = furniturePrisms({ prop: "lamp-park", x: 0, y: 0, z: 0, yaw: 0, variant: v });
+          if (h > 0) expect([Math.max(...solid!.points.map((q) => Math.abs(q.x))), solid!.top]).toEqual([expect.closeTo(lampPierHalf(pier.host), 6), expect.closeTo(pier.top, 6)]);
+        }
       }
     }
     expect(coreLampMount(withLampMount(7, 9))).toBe(1.5);
-    // The solid's plinth is the drawing's.
-    expect(LAMP_PLINTH_SOLID.top).toBe(LAMP_PLINTH);
-    expect(LAMP_PLINTH_SOLID.half).toEqual(LAMP_PLINTH_HALF);
-    expect(Object.keys(LAMP_PLINTH_HALF).sort()).toEqual([...STANDING_LAMPS].sort());
+    // The pier clears the highest crown under it by 0.1 m, in steps of 5 cm, at least 0.2 m over the foot, at most 0.55 m.
+    expect([-0.2, 0, 0.1, 0.11, 0.24, 2].map(pierTop)).toEqual([0.2, 0.2, 0.2, 0.25, 0.35, 0.55]);
+    // The solid's pier is the drawing's.
+    expect([LAMP_PIER_SOLID.top, LAMP_PIER_SOLID.step]).toEqual([LAMP_PIER.top, LAMP_PIER.step]);
+    expect(LAMP_PIER_SOLID.half).toEqual([lampPierHalf("wall"), lampPierHalf("retaining-wall")]);
   });
 });
