@@ -37,8 +37,11 @@ export interface CityBuild {
 /**
  * The reach of the start's city behind the loading screen (ADR-0115 B1): the scenery's near ring,
  * the ground's farthest level of detail plus a margin. It holds all a first frame shows: the
- * camera draws to 320 m (to some 500 m in the corners of its far plane), the ground, water, signs
- * and detail of a cell to 650 m at most; beyond it only the cells' far blocks, past the far plane.
+ * camera draws to 320 m straight ahead; the corners of its far plane reach across the ground to
+ * some 500 m on foot at the widest field of view in the options (100°, 16:9), 537 m sprinting and
+ * 593 m in the car at its full widening (`WIDEN` 0.22). The ground, water, signs and detail of a
+ * cell go to 650 m at most; beyond it only the cells' far blocks. The margin is 107 m at worst,
+ * some 11 m for a ground that juts 96 m out of its cell (the most on the map, #1376's check).
  */
 export const START_REACH = SCENERY_NEAR_RADIUS;
 

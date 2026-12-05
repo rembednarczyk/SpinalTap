@@ -69,6 +69,24 @@ interface Slot {
 const report = (message: string): void => (globalThis as { console?: { error(m: string): void } }).console?.error(message);
 
 /**
+ * Gives a tile's chunk's views of a ring their ids from the tile's local number `from` on, and
+ * keeps only those within the tile's span (told once a tile, at the first view cut: the slots
+ * after it in the tile start past the span). Returns the local number after the slot's views.
+ */
+const numberSlot = (tile: number, from: number, chunk: string, tier: SceneryTier, s: { readonly items: SceneryItem[]; readonly ids: number[] }): number => {
+  const n = s.items.length;
+  const kept = Math.max(0, Math.min(n, TILE_VIEW_SPAN - from));
+  if (kept < n && from <= TILE_VIEW_SPAN) {
+    const t = tileOfSlot(tile);
+    report(`scenery: map tile ${t.col}_${t.row} holds ${TILE_VIEW_SPAN} views; from view ${kept} of chunk ${chunk} (${tier}) on, the rest stay out (ADR-0115)`);
+  }
+  s.items.length = kept;
+  s.ids.length = 0;
+  for (let i = 0; i < kept; i++) s.ids.push(tileViewId(tile, from + i)!);
+  return from + n;
+};
+
+/**
  * The ids of the views of the chunks filed in map tiles (ADR-0115 point 3, Hi/Lo with the "hi" from
  * the tile): `TILE_VIEW_BASE + slot × TILE_VIEW_SPAN + local`, the local number running over the
  * tile's chunks in the table's order, in each the far ring's views before the near one's, each in the
@@ -81,18 +99,8 @@ const tileIds = (chunks: readonly SceneryChunk[], slot: (chunk: string, tier: Sc
     if (c.tile === undefined) continue;
     for (const tier of SCENERY_TIERS) {
       const s = slot(c.id, tier);
-      const from = local.get(c.tile) ?? 0;
-      local.set(c.tile, from + s.items.length);
-      const kept = Math.max(0, Math.min(s.items.length, TILE_VIEW_SPAN - from));
-      // Told at the first view cut, once a tile: the slots after it in the tile start past the span.
-      if (kept < s.items.length && from <= TILE_VIEW_SPAN) {
-        const t = tileOfSlot(c.tile);
-        report(`scenery: map tile ${t.col}_${t.row} holds ${TILE_VIEW_SPAN} views; from view ${kept} of chunk ${c.id} (${tier}) on, the rest stay out (ADR-0115)`);
-      }
-      s.items.length = kept;
-      s.at.length = kept;
-      s.ids.length = 0;
-      for (let i = 0; i < kept; i++) s.ids.push(tileViewId(c.tile, from + i)!);
+      local.set(c.tile, numberSlot(c.tile, local.get(c.tile) ?? 0, c.id, tier, s));
+      s.at.length = s.items.length;
     }
   }
 };
@@ -127,5 +135,75 @@ export const sceneryCatalog = (items: readonly SceneryItem[], chunks?: () => rea
     itemsOf: (chunk, tier) => slot(chunk, tier)?.items ?? [],
     viewId: (chunk, tier, i) => slot(chunk, tier)!.ids[i]!,
     idOf: (i) => build().ids[i] ?? null,
+  };
+};
+
+/** A chunk of the catalog per chunk: its tile and its place among the tile's chunks, in the table's order. */
+interface Filed {
+  readonly tile: number;
+  readonly at: number;
+}
+
+/** How far a tile's chunks are counted: the next chunk to count and the tile's next local number. */
+interface Counted {
+  next: number;
+  local: number;
+}
+
+/**
+ * The catalog over views made per chunk (ADR-0115 A2): a chunk's views (`viewsOf`, in the list's
+ * order, each naming the chunk) are read at the first question about the chunk, with those of the
+ * chunks before it in its map tile, as a tile's local numbers run over its chunks in the table's order
+ * (commit 6). The rest of the city is not read. Whatever order the chunks are asked in, the views and
+ * ids are those of `sceneryCatalog` over the list the chunks' views make. Every chunk must lie in a
+ * tile: one off the tiles numbers its views by their place in the whole list.
+ * Pattern: Lazy Load (PoEAA) per cell, as World Partition reads a cell when a source comes near
+ * (Unreal); a counted tile stays, as the stream catalog's chunks do (ADR-0115 commit 8 A).
+ */
+export const chunkedSceneryCatalog = (chunks: () => readonly SceneryChunk[], viewsOf: (chunk: string) => readonly SceneryItem[]): SceneryCatalog => {
+  let table: { readonly list: readonly SceneryChunk[]; readonly by: ReadonlyMap<string, Filed>; readonly tiles: ReadonlyMap<number, string[]> } | null = null;
+  const index = () => {
+    if (table) return table;
+    const list = chunks();
+    const by = new Map<string, Filed>();
+    const tiles = new Map<number, string[]>();
+    for (const c of list) {
+      if (c.tile === undefined) throw new Error(`scenery: chunk ${c.id} lies off the map's tiles; its views take their ids from the whole list (sceneryCatalog)`);
+      const inTile = tiles.get(c.tile) ?? [];
+      by.set(c.id, { tile: c.tile, at: inTile.length });
+      tiles.set(c.tile, [...inTile, c.id]);
+    }
+    return (table = { list, by, tiles });
+  };
+  const slots = new Map<string, { readonly items: SceneryItem[]; readonly ids: number[] }>();
+  const counted = new Map<number, Counted>();
+  /** Counts the chunks of a tile up to `at`: each one's views by ring, numbered on from the one before. */
+  const count = (tile: number, at: number) => {
+    const done = counted.get(tile) ?? { next: 0, local: 0 };
+    counted.set(tile, done);
+    const order = index().tiles.get(tile)!;
+    while (done.next <= at) {
+      const chunk = order[done.next]!;
+      const views = viewsOf(chunk);
+      const stray = views.find((v) => v.chunk !== chunk);
+      if (stray) throw new Error(`scenery: a view of chunk ${chunk} names chunk ${stray.chunk}`);
+      for (const tier of SCENERY_TIERS) {
+        const s = { items: views.filter((v) => tierOf(v) === tier), ids: [] as number[] };
+        done.local = numberSlot(tile, done.local, chunk, tier, s);
+        slots.set(`${chunk}|${tier}`, s);
+      }
+      done.next++;
+    }
+  };
+  const slot = (chunk: string, tier: SceneryTier) => {
+    const f = index().by.get(chunk);
+    if (!f) return undefined;
+    if (!slots.has(`${chunk}|${tier}`)) count(f.tile, f.at);
+    return slots.get(`${chunk}|${tier}`);
+  };
+  return {
+    chunks: () => index().list,
+    itemsOf: (chunk, tier) => slot(chunk, tier)?.items ?? [],
+    viewId: (chunk, tier, i) => slot(chunk, tier)!.ids[i]!,
   };
 };
