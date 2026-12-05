@@ -24,7 +24,7 @@ export interface StreetPropsDeps {
   readonly quality: RenderQuality;
   /** Milliseconds for the bake's share of a frame (tests); `performance.now` by default. */
   readonly now?: () => number;
-  /** Which blocks hold furniture before a view, for its barriers (#1349); the city's scenery by default. */
+  /** Which blocks hold furniture for a view, for its barriers (#1349); the city's scenery by default. */
   readonly furniture?: FixedFurniture;
 }
 
@@ -98,7 +98,7 @@ export class StreetProps {
     for (const w of toWorld(items, at)) {
       const p = isPoleLamp(w) ? { ...w, pole: true } : w;
       // The map's barriers (ADR-0077) go with the furniture's blocks. The scenery comes in rings, in the
-      // order the player travels (ADR-0115), so which blocks hold furniture is the city table's, fixed:
+      // order the player travels (ADR-0115), so which blocks hold furniture is the city's, read per chunk:
       // a piece lands in the same block whichever way the player came (#1349).
       const k = p.prop === "barrier" ? barrierBlock(p.x, p.z, PROP_BLOCK, (key) => this.furnished(key, id, items)) : cellKey(p.x, p.z, PROP_BLOCK);
       const list = byBlock.get(k);
@@ -251,9 +251,9 @@ export class StreetProps {
     return out;
   }
 
-  /** Does the block at `key` hold furniture, not barriers alone, for view `id`: by the city's table, else by the blocks held? */
+  /** Does the block at `key` hold furniture, not barriers alone, for view `id`: by the city's scenery, else by the blocks held? */
   private furnished(key: string, id: EntityId, items: readonly StreetPropItem[]): boolean {
-    const fixed = (this.deps.furniture ?? WORLD_FURNITURE).before(key, id, items);
+    const fixed = (this.deps.furniture ?? WORLD_FURNITURE).furnished(key, id, items);
     if (fixed !== null) return fixed;
     const b = this.blocks.get(key);
     if (!b) return false;
