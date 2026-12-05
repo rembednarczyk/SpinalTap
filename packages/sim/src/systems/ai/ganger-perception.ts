@@ -206,7 +206,7 @@ export const tolerates = (ctx: SimContext, g: Ganger, hunted: boolean): boolean 
  */
 const watchesOnly = (ctx: SimContext, g: Ganger, stance: FactionStance, heat: DomainState["heat"]): boolean => {
   const hunted = heat.level > 0 && heat.faction === (g.faction ?? "hebi");
-  return (stance === "friendly" && !hunted) || tolerates(ctx, g, hunted) || sparesUnarmed(ctx.state.domain, g, hunted, ctx.world.with("player").first?.id);
+  return (stance === "friendly" && !hunted) || tolerates(ctx, g, hunted) || sparesUnarmed(ctx.state.domain, g, hunted);
 };
 
 /** Whether `g` lets the player be: it only watches her, or she wears its faction's disguise (ADR-0033). */
