@@ -34,7 +34,6 @@ import { FarCity } from "./far-city";
 import { MapCitySlot } from "./map-city-slot";
 import type { SiteTexts } from "./mapcity/construction/site-signs";
 import { isMapView } from "./mapcity/map-city";
-import { frameSlice } from "./mapcity/frame-slice";
 import { frameFocus } from "./frame-focus";
 import { MetroRide, type MetroRideView, type RideCast } from "./metro-ride";
 import { type VehicleViews, streetVehicles } from "./vehicle-views";
@@ -304,7 +303,7 @@ export class BabylonRenderer implements RenderPort {
     if (options.cityKit) this.cityKit.load(options.cityKit, options.cityProps ?? null);
     const { materials, shadow } = this;
     const gbuffer = this.lineArt?.geometryBuffer ?? null;
-    this.loading = new RendererLoading({ stage, materials, shadow, characters: this.characters, gbuffer, cityKit: () => Promise.all([this.cityKit.ready, this.materials.detail.ready]), cityWaiting: () => this.map.current?.waiting ?? 0 });
+    this.loading = new RendererLoading({ stage, materials, shadow, characters: this.characters, gbuffer, cityKit: () => Promise.all([this.cityKit.ready, this.materials.detail.ready]), cityWaiting: () => this.map.current?.waitingInReach ?? 0 });
     const { characters, activities, props, crowd, vehicles, drones, cityKit, map, metro, fx, wet } = this;
     this.stats = new RendererStats({ characters, activities, props, crowd, vehicles, drones, cityKit, map, metro, fx, wet, shadow: this.shadow });
   }
@@ -441,9 +440,9 @@ export class BabylonRenderer implements RenderPort {
     }
     const city = this.map.current;
     // The cells come in a slice of the frame nearest the player first (ADR-0115 commit 5); behind the
-    // loading screen, in a game stepped by hand and in the reference frame all at once.
-    const slice = this.loading.whole || this.stage.options.reference ? Infinity : frameSlice(dt * 1000);
-    if (city?.flush(slice, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place)) this.wet?.invalidate();
+    // loading screen those round the start at once (B1); in a game stepped by hand and in the reference frame all at once.
+    const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000);
+    if (city?.flush(build.slice, build.from, build.reach)) this.wet?.invalidate();
     this.metro.update(dt);
     this.characters.update(dt, this.stage.options.reference);
     this.crowd.update(dt, this.stage.options.reference);
