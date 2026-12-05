@@ -33,13 +33,27 @@ const MAX_RING = 40;
 /** A chunk's walls in its table's place: up to this many a chunk, so a wall's rank is the whole map's order. */
 const WALLS_PER_CHUNK = 1 << 20;
 
+/** A building's outline as the walls take it: its map id and its points in the world. */
+export interface BuildingOutline {
+  readonly id: string;
+  readonly pts: readonly GroundPoint[];
+}
+
 /** The outlines of a chunk's buildings that stay (not cleared for a set piece), in its order. */
-const outlinesOf = (c: LublinChunkData): GroundPoint[][] =>
+const outlinesOf = (c: LublinChunkData): BuildingOutline[] =>
   c.buildings.filter((b) => !clearedBuilding(b)).map((b) => {
     const pts: GroundPoint[] = [];
     for (let i = 0; i + 1 < b.outline.length; i += 2) pts.push({ x: b.outline[i]! + b.x, z: b.outline[i + 1]! + b.z });
-    return pts;
+    return { id: b.id, pts };
   });
+
+/**
+ * How far past its chunk's bounds a point of a building's outline lies (m). The walls bring a chunk in for the cells
+ * within `BUILDING_OVERHANG` of its bounds, so a building reaching further would be missing from a query there: an
+ * import that makes one fails here, naming it, and not with walls missing in the game (ADR-0115 B3b3b).
+ */
+const overhangOf = (c: LublinChunkData, pts: readonly GroundPoint[]): number =>
+  Math.max(...pts.map((p) => Math.max(0, c.bounds.minX - p.x, p.x - c.bounds.maxX, c.bounds.minZ - p.z, p.z - c.bounds.maxZ)));
 
 /** The cells a list of points' box touches. */
 const cellsOf = (pts: readonly GroundPoint[], each: (k: number) => void): void => {
@@ -67,7 +81,7 @@ export interface BuildingWalls {
  * The walls of `chunks` (in `reach`'s table), each chunk's taken in the first time a query looks
  * in a cell its buildings could reach, with `outlines` of a chunk the buildings that stay.
  */
-export const buildingWalls = (chunks: readonly LublinChunkData[], reach: ChunkReach, outlines: (c: LublinChunkData) => readonly (readonly GroundPoint[])[] = outlinesOf): BuildingWalls => {
+export const buildingWalls = (chunks: readonly LublinChunkData[], reach: ChunkReach, outlines: (c: LublinChunkData) => readonly BuildingOutline[] = outlinesOf): BuildingWalls => {
   const walls: Wall[] = [];
   /** Each wall's place in the pass over the whole map: its chunk's place in the table, then its own in the chunk. */
   const ranks: number[] = [];
@@ -81,7 +95,9 @@ export const buildingWalls = (chunks: readonly LublinChunkData[], reach: ChunkRe
     loaded.add(c);
     let local = 0;
     const base = reach.order(c) * WALLS_PER_CHUNK;
-    for (const pts of outlines(c)) {
+    for (const { id, pts } of outlines(c)) {
+      const over = overhangOf(c, pts);
+      if (over > BUILDING_OVERHANG) throw new Error(`chunk ${c.id}: building ${id} reaches ${over.toFixed(1)} m past its bounds, past BUILDING_OVERHANG (${BUILDING_OVERHANG} m)`);
       const xs = pts.map((p) => p.x);
       const zs = pts.map((p) => p.z);
       outlineGrid.insert(pts, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
@@ -175,51 +191,71 @@ export const nearestWall = (x: number, z: number, facing = false): { readonly p:
 /** The point a place of `spotNear`, `againstWall` or `ground` was asked for (ADR-0115 B3b3); any other point is its own. */
 export const spotAnchor = (p: GroundPoint): GroundPoint => pointAnchor(p);
 
-/** `spotNear` at once: what its lazy point computes. */
-const spotNow = (x: number, z: number, clearance: number): Vec3 => {
-  let px = x;
-  let pz = z;
-  for (let round = 0; round < 8; round++) {
-    const w = nearestWall(px, pz);
-    const inside = inBuilding(px, pz);
-    if (!inside && w.d >= clearance) break;
-    // Out through the nearest wall, then the clearance beyond it.
-    px = w.p.x + w.nx * (clearance + 0.05);
-    pz = w.p.z + w.nz * (clearance + 0.05);
-  }
-  return { x: Math.round(px * 100) / 100, y: groundY(px, pz), z: Math.round(pz * 100) / 100 };
-};
-
-/**
- * A point near (x, z) at least `clearance` metres from every wall and outside the buildings, on the ground. Computed
- * on its first read (`lazyPoint`, ADR-0115 B3b3b): placing a character reads no building and no terrain, its key's
- * chunk is the point asked for (`spotAnchor`).
- */
-export const spotNear = (x: number, z: number, clearance = 0.6): Vec3 => lazyPoint({ x, z }, () => spotNow(x, z, clearance));
-
 /** A place against a wall: the point in front of it and the yaw facing away from it. */
 export interface WallPlace {
   readonly at: Vec3;
   readonly yaw: number;
 }
 
+/** The content's places by a city's walls and ground (`placesOn`). */
+export interface Places {
+  /** A point near (x, z) at least `clearance` metres from every wall and outside the buildings, on the ground. */
+  spotNear(x: number, z: number, clearance?: number): Vec3;
+  /**
+   * A point `off` metres in front of the wall nearest to (x, z) (its outside, the side the point is on; from inside a
+   * building, first out of it), and the yaw facing away from the wall.
+   */
+  againstWall(x: number, z: number, off?: number): WallPlace;
+}
+
+/**
+ * The places by `walls` on `ground`, each computed on its first read (ADR-0115 B3b3b): a place is a lazy point
+ * (`lazyPoint`, Virtual Proxy) whose anchor is the point asked for, and a wall's yaw is read with it. Placing a
+ * character reads no building and no terrain, and its key's chunk is the point asked for (`spotAnchor`).
+ */
+export const placesOn = (walls: Pick<BuildingWalls, "inBuilding" | "nearestWall">, ground: (x: number, z: number) => number): Places => {
+  const spotNow = (x: number, z: number, clearance: number): Vec3 => {
+    let px = x;
+    let pz = z;
+    for (let round = 0; round < 8; round++) {
+      const w = walls.nearestWall(px, pz);
+      const inside = walls.inBuilding(px, pz);
+      if (!inside && w.d >= clearance) break;
+      // Out through the nearest wall, then the clearance beyond it.
+      px = w.p.x + w.nx * (clearance + 0.05);
+      pz = w.p.z + w.nz * (clearance + 0.05);
+    }
+    return { x: Math.round(px * 100) / 100, y: ground(px, pz), z: Math.round(pz * 100) / 100 };
+  };
+  const againstWall = (x: number, z: number, off = 0.5): WallPlace => {
+    const place = lazy(() => {
+      const from = walls.inBuilding(x, z) ? spotNow(x, z, 0.6) : { x, z };
+      const w = walls.nearestWall(from.x, from.z, true);
+      const px = Math.round((w.p.x + w.nx * off) * 100) / 100;
+      const pz = Math.round((w.p.z + w.nz * off) * 100) / 100;
+      return { x: px, z: pz, yaw: Math.atan2(w.nx, w.nz) };
+    });
+    return {
+      at: lazyPoint({ x, z }, () => {
+        const p = place();
+        return { x: p.x, y: ground(p.x, p.z), z: p.z };
+      }),
+      get yaw() {
+        return place().yaw;
+      },
+    };
+  };
+  return { spotNear: (x, z, clearance = 0.6) => lazyPoint({ x, z }, () => spotNow(x, z, clearance)), againstWall };
+};
+
+const PLACES = placesOn(WALLS, groundY);
+
+/** A point near (x, z) at least `clearance` metres from every wall and outside the buildings, on the ground; read on first use (`placesOn`). */
+export const spotNear = (x: number, z: number, clearance = 0.6): Vec3 => PLACES.spotNear(x, z, clearance);
+
 /**
  * A point `off` metres in front of the wall nearest to (x, z) (its outside, the side the point is on; from inside a
- * building, first out of it), and the yaw facing away from the wall. Both computed on the first read of either
- * (ADR-0115 B3b3b), as `spotNear`; the point's anchor is (x, z).
+ * building, first out of it), and the yaw facing away from the wall; both read on first use of either (`placesOn`).
  */
-export const againstWall = (x: number, z: number, off = 0.5): WallPlace => {
-  const place = lazy(() => {
-    const from = inBuilding(x, z) ? spotNow(x, z, 0.6) : { x, z };
-    const w = nearestWall(from.x, from.z, true);
-    const px = Math.round((w.p.x + w.nx * off) * 100) / 100;
-    const pz = Math.round((w.p.z + w.nz * off) * 100) / 100;
-    return { at: { x: px, y: groundY(px, pz), z: pz }, yaw: Math.atan2(w.nx, w.nz) };
-  });
-  return {
-    at: lazyPoint({ x, z }, () => place().at),
-    get yaw() {
-      return place().yaw;
-    },
-  };
-};
+export const againstWall = (x: number, z: number, off = 0.5): WallPlace => PLACES.againstWall(x, z, off);
+
