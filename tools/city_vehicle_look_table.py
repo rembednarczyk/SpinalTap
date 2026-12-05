@@ -106,9 +106,11 @@ PORSCHE_ACCENTS = {
     'roles': {'led': 'neon-cyan', 'plate': 'win-white', 'livery': 'wall'},
 }
 
-# The 240K GT's cabin (the Skyline C110 hardtop, "Kenmeri") on its fitted sedan body, measured on the body 1.37 m
-# high: the source's door skin inside at 0.675 m, its belt at 0.91 m, its sills' top 0.29 m, the windscreen's foot
-# (0.81 m, 0.92 m), the roof's outside 1.33-1.36 m, the rear window's foot (-1.8 m, 1.04 m). A deeper dashboard than
+# The 240K GT's cabin (the Skyline C110 hardtop, "Kenmeri") on its fitted body, measured on the sedan's (1.82 x 4.5 m,
+# 1.37 m high) and carried to its own (`datsun`, 1.63 x 4.46 m, the user's decision of 4.12) by the fit's scales, 1.63 /
+# 1.82 across and 4.46 / 4.5 along, the heights as they were (`height`): the source's door skin inside at 0.675 m (0.605
+# on its own body), its belt at 0.91 m, its sills' top 0.29 m, the windscreen's foot (0.81 m, 0.92 m), the roof's
+# outside 1.33-1.36 m, the rear window's foot (-1.8 m, 1.04 m). A deeper dashboard than
 # the 930's under the longer bonnet, the speedometer and the tachometer before the driver and two small gauges toward
 # the middle (`dials`: dx from the driver, radius, segments), a bench at the back. The floor 0.17 m (under her hips by
 # 0.16 m; the source's own at 0.2 m would leave her 0.13 m), the source's headliner and pillars' trims kept, the
@@ -116,12 +118,13 @@ PORSCHE_ACCENTS = {
 # further back, past the frame's chrome; its foot 6 cm lower along the same line, behind the dash's top, where the
 # frame's chrome showed under it).
 DATSUN_CABIN = {
-    'floor': 0.17, 'side': 0.66, 'belt': 0.9, 'sill': 0.29, 'door': (-0.44, 0.7), 'toe': 0.72, 'firewall': 0.98,
-    'rear_seat': -0.72, 'parcel': (-1.4, 0.97), 'dash': [(0.8, 0.895), (0.55, 0.895), (0.48, 0.885), (0.465, 0.875), (0.47, 0.62), (0.64, 0.57), (0.98, 0.57)],
+    'floor': 0.17, 'side': 0.591, 'belt': 0.9, 'sill': 0.29, 'door': (-0.436, 0.694), 'toe': 0.714, 'firewall': 0.971,
+    'rear_seat': -0.714, 'parcel': (-1.388, 0.97),
+    'dash': [(0.793, 0.895), (0.545, 0.895), (0.476, 0.885), (0.461, 0.875), (0.466, 0.62), (0.634, 0.57), (0.971, 0.57)],
     'gauges': 0.815, 'dials': [(-0.29, 0.036, 8), (-0.2, 0.036, 8), (-0.075, 0.062, 10), (0.075, 0.062, 10)],
-    'gear': 0.2, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.22, 'recline': 35,
-    'roof_z': [-1.1, -0.8, -0.4, 0.0, 0.3], 'roof_y': [1.291, 1.349, 1.363, 1.356, 1.327], 'headliner': False,
-    'pillar': ((0.74, 0.87, 0.617), (0.599, 1.24, 0.235), (0.715, 0.87, 0.713), (0.563, 1.24, 0.322)),
+    'gear': 0.198, 'wheel': (0.74, 0.307, 0.19, 25), 'cushion': 0.22, 'recline': 35,
+    'roof_z': [-1.09, -0.793, -0.396, 0.0, 0.297], 'roof_y': [1.291, 1.349, 1.363, 1.356, 1.327], 'headliner': False,
+    'pillar': ((0.663, 0.87, 0.612), (0.536, 1.24, 0.233), (0.64, 0.87, 0.707), (0.504, 1.24, 0.319)),
 }
 
 LOOKS = [
@@ -181,10 +184,12 @@ LOOKS = [
         'side': 0.55,
     }),
     # Karol Miklas's 1972 Datsun 240K GT (CC BY-SA 4.0, the user's pack of 4.12), a Skyline C110 hardtop with the
-    # GT-R's riveted over-fenders, racing rims and rear louvres, on the sedan's body (4.5 m; the real car 4.46 m long,
-    # 1.375 m high): its height in proportion to its length, 1.37 m. Not on the hatchback's 4.1 m: as high, it would
-    # be 9 % short. Its source has no textures: every cell flat but the drawn ones and its own wheel's face.
-    ('veh-datsun', 'sedan', DATSUN, {
+    # GT-R's riveted over-fenders, racing rims and rear louvres, on a body of its own (`datsun`, the real car's 4.46 x
+    # 1.63 m, the user's decision of 4.12; on the sedan's it was 1.82 m wide, 12 % over): its whole width, the fender
+    # mirrors', 1.63 m as its collision's, its height as on the sedan's (1.362 m in proportion to 4.5 m; the real car
+    # 1.375 m), so that the cabin's heights stay. Its source has no textures: every cell flat but the drawn ones and
+    # its own wheel's face.
+    ('veh-datsun', 'datsun', DATSUN, {
         'roles': {'paint': 'paint', 'black_paint': 'trim', 'black_matte': 'dark', 'chrome': 'metal', 'glass': 'glass-dark',
                   'headlights': 'lamp', 'red_glass': 'taillight', 'orange_glass': 'fabric-amber', 'license': 'trim-light', 'lining': 'dark'},
         'drop': ('Plane.035__0', 'coat', 'stickers'),
@@ -195,19 +200,20 @@ LOOKS = [
         'axles': True,
         'hub': True,
         'rim': 'source',
-        'seat': (0.382, 0.33, -0.292),
+        'height': 1.362,
+        'seat': (0.342, 0.33, -0.29),
         'cabin': DATSUN_CABIN,
         # The source's floor, door cards, kick panels and rear quarters' trims (black, under the belt), and its floor
         # pan under the whole car (its tunnel stood through the built floor; from the street it is not seen).
-        'cabin_drop': [('black_matte', (-0.76, 0.15, -1.2), (0.76, 0.95, 1.06)), ('black_matte', (-0.8, 0.1, -2.3), (0.8, 0.4, 2.3))],
+        'cabin_drop': [('black_matte', (-0.681, 0.15, -1.189), (0.681, 0.95, 1.051)), ('black_matte', (-0.716, 0.1, -2.28), (0.716, 0.4, 2.28))],
         # Its headliner with the pillars' trims, the parcel shelf and the rear window's frame and louvres' struts.
-        'split': {'lining': ('black_matte', (-0.78, 0.85, -1.82), (0.78, 1.36, 0.36))},
+        'split': {'lining': ('black_matte', (-0.699, 0.85, -1.804), (0.699, 1.36, 0.357))},
         # The four round headlamps, the outer tail lamps and the inner reversing lamps with their red middles
         # (`city_vehicle_lamps`: centre, radius, lens cell, role; the driver's side, mirrored; the outer tail lamps'
         # chrome cups, 24 cm square, go with them).
-        'lamps': [((0.48, 0.62, 2.105), 0.068, 'lamp', 'headlight'), ((0.64, 0.62, 2.105), 0.068, 'lamp', 'headlight'),
-                  ((0.64, 0.7, -2.205), 0.07, 'red_glass', 'taillight', {'reach': 0.18}),
-                  ((0.4, 0.7, -2.2), 0.07, 'lamp-housing', 'trim-light', {'centre': (0.03, 'red_glass', 'taillight')})],
+        'lamps': [((0.43, 0.62, 2.086), 0.068, 'lamp', 'headlight'), ((0.573, 0.62, 2.086), 0.068, 'lamp', 'headlight'),
+                  ((0.573, 0.7, -2.185), 0.07, 'red_glass', 'taillight', {'reach': 0.18}),
+                  ((0.358, 0.7, -2.18), 0.07, 'lamp-housing', 'trim-light', {'centre': (0.03, 'red_glass', 'taillight')})],
         'flat': {'license': (0.78, 0.8, 0.82), 'red_glass': (0.85, 0.08, 0.06), 'lamp': (1.0, 0.96, 0.85),
                  'lamp-housing': (0.55, 0.57, 0.6), 'lamp-tail': (0.85, 0.08, 0.06)},
         'glow_at': {'red_glass': 0.0, 'lamp': 0.0, 'lamp-tail': 0.0},
@@ -250,9 +256,9 @@ LOOKS = [
         'lite_height': 2.0,
         # The door's panel below the belt (its front edge behind the front arch, its rear on the hardtop's quarter
         # window's line) and its frameless window up to the roof's rail, under the A-pillar (convex parts).
-        'door': [[(-0.43, 0.25), (0.72, 0.25), (0.72, 0.91), (-0.475, 0.91)],
-                 [(-0.475, 0.91), (0.72, 0.91), (0.745, 0.95), (0.4, 1.255), (-0.475, 1.255)]],
+        'door': [[(-0.426, 0.25), (0.714, 0.25), (0.714, 0.91), (-0.471, 0.91)],
+                 [(-0.471, 0.91), (0.714, 0.91), (0.738, 0.95), (0.396, 1.255), (-0.471, 1.255)]],
         'door_cut': ('chrome', 'black_matte'),
-        'side': 0.55,
+        'side': 0.493,
     }),
 ]

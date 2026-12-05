@@ -12,7 +12,7 @@ import { openRays, pillarSlivers, seatFaults, windowHits } from "./vehicle-probe
  * the same measure: `city/vehicles/<look>.glb` (near, phone, far on the props' palette, fitted to its body) and
  * `<look>-hi.glb` (some 12 thousand triangles on its own skin of 2048 texels, four wheels on the ground, the driver's door, the
  * seat's room where the simulation seats her, a closed cabin, the door lined so its window is clear). Lionsharp
- * Studios' Porsche 911 930 Turbo on the hatchback's body, Karol Miklas's Datsun 240K GT on the sedan's.
+ * Studios' Porsche 911 930 Turbo on the hatchback's body, Karol Miklas's Datsun 240K GT on its own (`datsun`, 4.12).
  */
 
 const bytesOf = (name: string): ArrayBuffer => {
@@ -31,6 +31,8 @@ interface Look {
   /** The bodies that wear it (`VEHICLE_VARIANTS`): its close-up stretched to each, the driver seated in each. */
   readonly bodies: readonly VehicleModel[];
   readonly credit: string;
+  /** The real car's width (m): its own body's within 3 %, and every body that wears it (the Datsun on the sedan's was 12 % over). */
+  readonly realWidth: number;
   /** Its height: the real car's (m), within a few centimetres. */
   readonly height: readonly [number, number];
   /**
@@ -55,10 +57,11 @@ interface Look {
 
 const LOOKS: readonly Look[] = [
   // The 930: 1.31 m high on 4.29 m (stretched up from 1.21 m in proportion), wheelbase 2.27 m; its phone's 1.277 m.
-  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", height: [1.1, Number.POSITIVE_INFINITY], liteHeight: 1.1, wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000, lampCell: [0, 512, 256, 256], litFrom: 0.34 },
-  // The 240K GT (Skyline C110 hardtop): 1.375 m high on 4.46 m, wheelbase 2.61 m (2.63 m on the 4.5 m body); its
-  // phone's 1.362 m, its roof's crown kept (`lite_height`; 1.284 m before, 8 cm lower).
-  { key: "veh-datsun", name: "Datsun 240K GT", body: "sedan", bodies: ["sedan"], credit: "sketchfab-datsun-240k-gt", height: [1.33, 1.4], liteHeight: 1.33, wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000, lampCell: [576, 256, 64, 64], litFrom: 0.4 },
+  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", realWidth: 1.775, height: [1.1, Number.POSITIVE_INFINITY], liteHeight: 1.1, wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000, lampCell: [0, 512, 256, 256], litFrom: 0.34 },
+  // The 240K GT (Skyline C110 hardtop): 1.63 m wide and 1.375 m high on 4.46 m, wheelbase 2.61 m, on its own body
+  // (4.12; on the sedan's 1.82 x 4.5 m before, 2.63 m between its axles); its phone's 1.36 m, its roof's crown kept
+  // (`lite_height`; 1.284 m before, 8 cm lower).
+  { key: "veh-datsun", name: "Datsun 240K GT", body: "datsun", bodies: ["datsun"], credit: "sketchfab-datsun-240k-gt", realWidth: 1.63, height: [1.33, 1.4], liteHeight: 1.33, wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000, lampCell: [576, 256, 64, 64], litFrom: 0.4 },
 ];
 
 describe.each(LOOKS)("the $name's files (4.12)", (look) => {
@@ -91,6 +94,25 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
     for (const b of [nearBytes, hiBytes]) {
       const json = new TextDecoder().decode(new Uint8Array(b, 20, new DataView(b, 12, 4).getUint32(0, true)));
       expect(json).toContain(`"credit":"${look.credit}"`);
+    }
+  });
+
+  // The user's decision of 4.12: the Datsun 240K GT was 1.82 m wide on the sedan's body, the real car 1.63 m. Its
+  // files are as wide as its own body, the engine stretches none of its versions across (`propsVehicle`: the body's
+  // width over the model's), and what she bumps into is where its widest point shows.
+  it("is as wide as its body on every version, unstretched by the engine, its body as wide as the real car", () => {
+    expect(Math.abs(VEHICLE_SIZE[look.body].width / look.realWidth - 1)).toBeLessThan(0.03);
+    const models = [look.key, `${look.key}-lite`, `${look.key}-far`].map((k) => near.models.get(k)!);
+    for (const m of [...models, hiFile.models.get(hiKey)!]) {
+      expect(VEHICLE_SIZE[look.body].width / m.size.x, m.key).toBeCloseTo(1, 2);
+      expect(VEHICLE_SIZE[look.body].length / m.size.z, m.key).toBeCloseTo(1, 2);
+    }
+    for (const body of look.bodies) {
+      expect(Math.abs(VEHICLE_SIZE[body].width / look.realWidth - 1), body).toBeLessThan(0.03);
+      const t = template(body);
+      let wide = 0;
+      for (let i = 0; i < t.positions.length; i += 3) wide = Math.max(wide, Math.abs(t.positions[i]!));
+      expect(wide * 2, body).toBeCloseTo(vehicleSpec(body).half.x * 2, 2);
     }
   });
 

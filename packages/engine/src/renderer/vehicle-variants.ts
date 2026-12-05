@@ -52,15 +52,14 @@ const CYBER: readonly VehicleVariant[] = [{ key: "veh-cyber", weight: 1 }];
 /**
  * The cars of the user's Drive pack (4.12, "option 3": each look with its close-up in a file of its own,
  * `city/vehicles/<key>.glb`) beside the sports car, on the bodies they fit: Lionsharp Studios' Porsche
- * 911 930 Turbo on the sedan's and the hatchback's, Karol Miklas's Datsun 240K GT (4.46 m long) on the
- * sedan's alone (4.5 m; on the hatchback's 4.1 m it would be 9 % short at its height). Without its file a
- * look is not picked.
+ * 911 930 Turbo on the sedan's and the hatchback's, Karol Miklas's Datsun 240K GT on a body of its own
+ * (`datsun`, the real car's 4.46 x 1.63 m: on the sedan's it was 1.82 m wide; the user's decision of 4.12),
+ * which a third of the drawn sedans get (`bodyOf` in core). Without its file a look is not picked.
  */
 const CARS: readonly VehicleVariant[] = [...CYBER, { key: "veh-porsche", weight: 1, livery: PORSCHE_LIVERY }];
-const SEDANS: readonly VehicleVariant[] = [...CARS, { key: "veh-datsun", weight: 1 }];
 
 export const VEHICLE_VARIANTS: Readonly<Record<VehicleModel, readonly VehicleVariant[]>> = {
-  sedan: SEDANS,
+  sedan: CARS,
   hatchback: CARS,
   // A taxi in the city's amber.
   taxi: [{ key: "veh-cyber", weight: 1, paint: 4 }],
@@ -68,6 +67,8 @@ export const VEHICLE_VARIANTS: Readonly<Record<VehicleModel, readonly VehicleVar
   delivery: CYBER,
   // Yo.Ri's РоАЗ-5236 in MPK Lublin's livery (4.12); without the file the procedural one.
   trolleybus: [{ key: "veh-trolleybus", weight: 1 }],
+  // Only its own look: before its file the kit's sedan in its size (`KIT_CARS`).
+  datsun: [{ key: "veh-datsun", weight: 1 }],
   // Tessen's patrol car (ADR-0116): Karol Miklas's Merc Hovercar in Tessen's navy (stage 2); only this body wears it,
   // and nothing puts the body on the road before stage 3.
   "tessen-hover": [{ key: "veh-tessen", weight: 1, livery: TESSEN_LIVERY }],

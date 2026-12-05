@@ -34,9 +34,10 @@ export interface VehicleTemplate {
   readonly beacon?: TemplateBeacon;
 }
 
-/** The kit's model behind each car. */
+/** The kit's model behind each car (a look's own body the kit's car nearest it, till the look's file is in). */
 export const KIT_CARS: Readonly<Partial<Record<VehicleModel, string>>> = {
   sedan: "car-sedan",
+  datsun: "car-sedan",
   hatchback: "car-hatchback",
   taxi: "car-taxi",
   van: "car-van",

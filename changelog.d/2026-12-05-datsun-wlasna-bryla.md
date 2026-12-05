@@ -1,0 +1,1 @@
+Datsun 240K GT ma własną bryłę o wymiarach prawdziwego auta (4,46 × 1,63 m zamiast 4,5 × 1,82 m sedana): wygląd i kolizje tej samej szerokości, trzecia część sedanów w ruchu i na parkingach to Datsuny (ADR-0058).

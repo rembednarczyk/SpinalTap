@@ -13,7 +13,7 @@ import { FakeRender, teleport } from "./story-helpers";
  * A car keeps its look through her taking it (4.12, "option 3": each look its own close-up with its seat,
  * door and wheels), headless: the renderer is handed the vehicle's body and seed (`model`, `tint`) as the
  * street's car, as her car once she has taken it, and as the car she left; the look the renderer picks from
- * them is the look's every time (the Porsche 930's on a sedan or a hatchback, the Datsun 240K GT's on a sedan),
+ * them is the look's every time (the Porsche 930's on a sedan or a hatchback, the Datsun 240K GT's on its own body),
  * and its close-up file has its own skin, wheels and door. A look of the vehicles' props file was the only one
  * before (`veh-cyber-hi`): no seed picked the Porsche.
  */
@@ -32,7 +32,7 @@ const fileOf = (name: string): ArrayBuffer => {
 const kit = parseCityKit(fileOf("city-kit.glb"));
 const LOOKS = [
   { key: "veh-porsche", name: "Porsche", models: ["sedan", "hatchback"] },
-  { key: "veh-datsun", name: "Datsun", models: ["sedan"] },
+  { key: "veh-datsun", name: "Datsun", models: ["datsun"] },
 ] as const;
 const props = LOOKS.reduce(
   (p, l) => mergeCityProps(p, parseCityProps(fileOf(`vehicles/${l.key}.glb`))),

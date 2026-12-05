@@ -1,4 +1,4 @@
-import { VEHICLE_SIZE, type VehicleModel } from "@seki/core";
+import { VEHICLE_SIZE, type VehicleModel, bodiesOf } from "@seki/core";
 import { CAR_MODELS, TRAFFIC_ROUTES } from "../content/traffic";
 import { pointOn } from "../content/traffic-lane";
 
@@ -25,7 +25,7 @@ const modelsOf = (route: number): readonly VehicleModel[] => {
   const r = TRAFFIC_ROUTES[route]!;
   if (r.use === "trolley") return ["trolleybus"];
   if (r.use === "deliveries") return ["van", "delivery"];
-  return (r.models ?? CAR_MODELS).map(([m]) => m);
+  return (r.models ?? CAR_MODELS).flatMap(([m]) => bodiesOf(m));
 };
 
 /** Half the widest and of the longest vehicle of a route, and a margin; as long as the way it covers to the samples beside it too. */

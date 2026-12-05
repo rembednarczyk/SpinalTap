@@ -1,4 +1,4 @@
-import type { Vec3 } from "@seki/core";
+import { type Vec3, seedHash } from "@seki/core";
 import { DRESS_FLAG, type MeshSink, hexColor } from "./mesh-sink";
 import { type CityKitData, type GeometrySink, type KitModel, type KitSkin, hexRgb, parseCityKit, swatchUv } from "./city-kit-data";
 
@@ -55,13 +55,8 @@ export const mergeCityProps = (a: CityProps, b: CityProps): CityProps => {
   return { models, swatches: a.swatches, grid: a.grid, byStyle, ...(skins.size > 0 ? { skins } : {}) };
 };
 
-/** A well-mixed hash of a seed and a salt (the same position always picks the same model). */
-export const propHash = (seed: number, salt = 0): number => {
-  let h = Math.imul((seed ^ Math.imul(salt + 1, 0x9e3779b1)) >>> 0, 0x85ebca6b) >>> 0;
-  h ^= h >>> 13;
-  h = Math.imul(h, 0xc2b2ae35) >>> 0;
-  return (h ^ (h >>> 16)) >>> 0;
-};
+/** A well-mixed hash of a seed and a salt (the same position always picks the same model): core's `seedHash`, which the simulation's bodies go by too. */
+export const propHash = seedHash;
 
 /** Seed of a world point (decimetres), for props placed where procedural decor stood. */
 export const pointSeed = (p: Vec3): number => (Math.imul(Math.round(p.x * 10), 73856093) ^ Math.imul(Math.round(p.y * 10), 83492791) ^ Math.imul(Math.round(p.z * 10), 19349663)) >>> 0;

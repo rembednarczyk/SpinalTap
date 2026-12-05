@@ -43,19 +43,22 @@ const seedsOf = (look: string, n: number): number[] => {
 };
 
 describe("the looks' close-ups in files of their own (4.12)", () => {
-  it("picks the Porsche on the sedan and the hatchback and the Datsun on the sedan once their files are in, the sports car on the others", () => {
-    expect(VEHICLE_VARIANTS.sedan.map((v) => v.key)).toEqual(["veh-cyber", "veh-porsche", "veh-datsun"]);
+  it("picks the Porsche on the sedan and the hatchback and the Datsun on its own body once their files are in, the sports car on the others", () => {
+    expect(VEHICLE_VARIANTS.sedan.map((v) => v.key)).toEqual(["veh-cyber", "veh-porsche"]);
+    expect(VEHICLE_VARIANTS.datsun.map((v) => v.key)).toEqual(["veh-datsun"]);
     expect(VEHICLE_VARIANTS.hatchback.map((v) => v.key)).toEqual(["veh-cyber", "veh-porsche"]);
     const withoutIt = (k: string) => kit.models.has(k) || vehicleProps.models.has(k);
     for (let i = 0; i < 50; i++) expect(pickVariant("sedan", i, withoutIt)?.key).toBe("veh-cyber");
-    // With the Datsun's file in: a third of the sedans wear it, no hatchback does (4.1 m against its 4.46 m).
+    // With the Datsun's file in: its own body wears it, and no other (a third of the drawn sedans get that body, 4.12);
+    // before it the kit's sedan in its size.
     const datsun = mergeCityProps(props, parseCityProps(bytesOf("vehicles/veh-datsun.glb")));
     const withIt = (k: string) => kit.models.has(k) || datsun.models.has(k);
-    const sedans = Array.from({ length: 300 }, (_, i) => pickVariant("sedan", i, withIt)?.key);
-    expect(sedans.filter((k) => k === "veh-datsun").length).toBeGreaterThan(70);
-    for (let i = 0; i < 300; i++) expect(pickVariant("hatchback", i, withIt)?.key).not.toBe("veh-datsun");
-    const sedan = vehicleTemplates(kit, "sedan", 0, { props: { data: datsun, uvs: [] }, variant: { key: "veh-datsun", weight: 1 } });
-    expect(sedan?.closeUp).toBe("veh-datsun-hi");
+    for (let i = 0; i < 300; i++) expect(pickVariant("datsun", i, withIt)?.key).toBe("veh-datsun");
+    for (let i = 0; i < 300; i++) for (const m of ["sedan", "hatchback"] as const) expect(pickVariant(m, i, withIt)?.key).not.toBe("veh-datsun");
+    expect(pickVariant("datsun", 3, withoutIt)).toBeNull();
+    expect(vehicleTemplates(kit, "datsun", 0, { props: null, variant: null })).not.toBeNull();
+    const own = vehicleTemplates(kit, "datsun", 0, { props: { data: datsun, uvs: [] }, variant: { key: "veh-datsun", weight: 1 } });
+    expect(own?.closeUp).toBe("veh-datsun-hi");
     const pair = vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: [] }, variant: { key: "veh-porsche", weight: 1 } });
     // Its close-up is not at hand: the name of its file instead.
     expect(pair?.high).toBeUndefined();

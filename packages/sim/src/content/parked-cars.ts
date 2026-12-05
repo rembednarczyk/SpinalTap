@@ -1,4 +1,4 @@
-import { type GroundSurface, SpatialHash, VEHICLE_SIZE, type VehicleModel, type ViewDescriptor, pointInPairRingEvenOdd } from "@seki/core";
+import { type GroundSurface, SpatialHash, VEHICLE_SIZE, type VehicleModel, type ViewDescriptor, bodyOf, pointInPairRingEvenOdd } from "@seki/core";
 import type { StaticProp } from "./builders";
 import { aisleBays, moduleAisles } from "./aisle-bays";
 import { BAY_STEP, type BayLayout, bayDepth, bayLayouts, bayReach, bayYaw, stripCut, stripDepth } from "./kerb-bays";
@@ -285,7 +285,8 @@ const kerbCars = (): ParkedCar[] => {
         const p = pointAt(kerb, s);
         if (hash(p.x, p.z, 1) / 0x100000000 >= KERB_TAKEN) continue;
         const yaw = turned ? Math.atan2(-p.tx, -p.tz) : Math.atan2(p.tx, p.tz);
-        const model = modelAt(p.x, p.z);
+        // Drawn by place, its body by its seed: a third of the sedans are Datsuns (`bodyOf`, 4.12).
+        const model = bodyOf(modelAt(p.x, p.z), hash(p.x, p.z, 2));
         // The kerb line is the street's median one; where the carriageway is locally narrower the car edges in.
         const at = (a: number, d: number) => ({ x: p.x + p.tx * a + p.tz * d, z: p.z + p.tz * a - p.tx * d });
         const car = (q: { x: number; z: number }): ParkedCar => ({ chunk: chunkOf(q.x, q.z), x: Math.round(q.x * 100) / 100, y: 0, z: Math.round(q.z * 100) / 100, yaw: Math.round(yaw * 1000) / 1000, model, tint: hash(p.x, p.z, 2) });
@@ -343,8 +344,10 @@ const stripCars = (park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout
     if (!cut) continue;
     const at = across((cut.from + cut.to) / 2);
     if (hash(at.x, at.z, 1) / 0x100000000 >= SQUARE_TAKEN) continue;
-    const models = PARKED_MODELS.filter((m) => bayDepth(layout, m, cut) !== null);
-    const first = models.includes(modelAt(at.x, at.z)) ? modelAt(at.x, at.z) : models[hash(at.x, at.z, 3) % models.length];
+    const tint = hash(at.x, at.z, 2);
+    const models = PARKED_MODELS.map((m) => bodyOf(m, tint)).filter((m) => bayDepth(layout, m, cut) !== null);
+    const drawn = bodyOf(modelAt(at.x, at.z), tint);
+    const first = models.includes(drawn) ? drawn : models[hash(at.x, at.z, 3) % models.length];
     if (!first) continue;
     const yaw = bayYaw(layout, p, side, turned);
     const tried = [first, ...[...new Set(models)].filter((m) => bayReach(layout, m) < bayReach(layout, first)).sort((a, b) => bayReach(layout, b) - bayReach(layout, a))];
@@ -354,7 +357,7 @@ const stripCars = (park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout
         const q = across(depth + d);
         const x = Math.round((q.x + p.tx * a) * 100) / 100;
         const z = Math.round((q.z + p.tz * a) * 100) / 100;
-        return { chunk: chunkOf(x, z), x, y: 0, z, yaw, model, tint: hash(at.x, at.z, 2) };
+        return { chunk: chunkOf(x, z), x, y: 0, z, yaw, model, tint };
       };
       return (layout === "parallel" ? KERB_SLIDE : ACROSS_SLIDE)
         .flatMap((a) => BAY_NUDGE.map((d) => car(a, d)))
@@ -419,7 +422,7 @@ const squareCars = (): ParkedCar[] => {
       const surfaces = surfacesAt(x, z);
       if (!surfaces.includes("cobble") && !surfaces.includes("square")) continue;
       if (nearRing(x, z) || hash(x, z, 4) / 0x100000000 >= SQUARE_TAKEN) continue;
-      const model = modelAt(x, z);
+      const model = bodyOf(modelAt(x, z), hash(x, z, 5));
       if (model === "delivery" || !fits(x, z, yaw, model)) continue;
       out.push({ chunk: chunkOf(x, z), x, y: 0, z: Math.round(z * 100) / 100, yaw, model, tint: hash(x, z, 5) });
     }
@@ -476,7 +479,7 @@ const inBay = (b: { x: number; z: number; yaw: number }, model: VehicleModel): {
 const aisleCars = (): ParkedCar[] =>
   aisleBays(SURFACE_PARKS).flatMap((b) => {
     if (hash(b.x, b.z, 6) / 0x100000000 >= SQUARE_TAKEN) return [];
-    const model = bayModelAt(b.x, b.z);
+    const model = bodyOf(bayModelAt(b.x, b.z), hash(b.x, b.z, 7));
     const at = inBay(b, model);
     if (!at) return [];
     return [{ chunk: chunkOf(at.x, at.z), x: at.x, y: 0, z: at.z, yaw: b.yaw, model, tint: hash(b.x, b.z, 7) }];

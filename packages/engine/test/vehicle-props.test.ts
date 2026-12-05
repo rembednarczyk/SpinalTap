@@ -163,9 +163,9 @@ describe("vehicle looks (ADR-0058 stage 4)", () => {
     expect(neon.length).toBeGreaterThan(0);
     expect(Math.min(...neon)).toBeGreaterThan(2.62);
     expect(Math.max(...neon) - Math.min(...neon)).toBeLessThan(0.025);
-    // Every vehicle but the trolleybus wears the sports car (19.11), the sedans and hatchbacks the Porsche 930 too, the
-    // sedans the Datsun 240K GT as well (4.12); the taxis are amber whatever their seed.
-    const cars: Partial<Record<string, string[]>> = { sedan: ["veh-cyber", "veh-porsche", "veh-datsun"], hatchback: ["veh-cyber", "veh-porsche"] };
+    // Every vehicle but the trolleybus wears the sports car (19.11), the sedans and hatchbacks the Porsche 930 too; the
+    // Datsun 240K GT has its own body (4.12; a third of the sedans before); the taxis are amber whatever their seed.
+    const cars: Partial<Record<string, string[]>> = { sedan: ["veh-cyber", "veh-porsche"], hatchback: ["veh-cyber", "veh-porsche"], datsun: ["veh-datsun"] };
     for (const model of VEHICLE_MODELS) if (model !== "trolleybus") expect(VEHICLE_VARIANTS[model].map((v) => v.key)).toEqual(cars[model] ?? ["veh-cyber"]);
     expect(VEHICLE_VARIANTS.taxi[0]!.paint).toBe(4);
   });

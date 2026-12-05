@@ -26,12 +26,15 @@ interface Shot {
   readonly target: { x: number; y: number; z: number };
 }
 
-/** The camera's places round a vehicle at `x` (front +z): three quarters front and back, the side, far, and a car's cabin. */
-const shotsAt = (name: string, x: number, length: number, car: boolean, rise = 0): Shot[] => {
+/**
+ * The camera's places round a vehicle at `x` (front +z): three quarters front and back, the side, straight ahead, from
+ * above with its neighbours (the Datsun's own body beside a sedan's, 4.12), far, and a car's cabin.
+ */
+const shotsAt = (name: string, x: number, [width, length]: readonly [number, number], car: boolean, rise = 0): Shot[] => {
   const half = length / 2;
   const look = { x, y: 1.4, z: 0 };
   // The driver's seat as the simulation's (`driverSeat`): 0.42 of the half width to the left, 6.5 % of the length back.
-  const seat = { x: x - 0.42 * 0.9, z: -0.065 * length };
+  const seat = { x: x - 0.42 * (width / 2), z: -0.065 * length };
   const cabin: Shot[] = car
     ? [
         { name: `${name}-wnetrze`, position: { x: seat.x, y: rise + 1.0, z: seat.z }, target: { x: seat.x, y: rise + 0.85, z: seat.z + 3 } },
@@ -46,6 +49,10 @@ const shotsAt = (name: string, x: number, length: number, car: boolean, rise = 0
     // The camera low, a pedestrian's knee (#1378): the road under a hover's body, and its boot lid from behind.
     { name: `${name}-bok-nisko`, position: { x: x - 3 - length * 0.9, y: 0.45, z: 0 }, target: { x, y: 0.7, z: 0 } },
     { name: `${name}-tyl-nisko`, position: { x: x - 1.2, y: 0.6, z: -half - 3 }, target: { x, y: 0.9, z: -half * 0.3 } },
+    // Straight from the front at its height, and from above: its width against its neighbours'.
+    { name: `${name}-przod-wprost`, position: { x, y: 1.0, z: half + 6 }, target: { x, y: 0.7, z: 0 } },
+    // Over the middle between it and the body listed before it (`GAP`), from a little behind: the two side by side.
+    { name: `${name}-gora`, position: { x: x - GAP / 2, y: 15, z: -5 }, target: { x: x - GAP / 2, y: 0, z: 0 } },
     // Past the near versions' 90 m (`VEHICLE_LOD` high): the far one.
     { name: `${name}-daleko`, position: { x: x - 80, y: 8, z: 80 }, target: look },
   ];
@@ -53,7 +60,8 @@ const shotsAt = (name: string, x: number, length: number, car: boolean, rise = 0
 
 test("shots of the vehicles' looks", async ({ page }) => {
   test.skip(!process.env.SHOTS, "SHOTS not set");
-  test.setTimeout(120_000 + bodies.length * 160_000);
+  // Some 10 s a shot under SwiftShader: 20 a body (10 places, by day and by night; 16 before the straight front and the top, 4.12).
+  test.setTimeout(120_000 + bodies.length * 200_000);
   const out = process.env.SHOTS!;
   mkdirSync(out, { recursive: true });
   const width = bodies.length * GAP + 2 * EDGE;
@@ -78,7 +86,17 @@ test("shots of the vehicles' looks", async ({ page }) => {
   // load and the vehicles to take their looks, the camera among them.
   await page.evaluate(() => (window as unknown as { __lublin: Api }).__lublin.camera({ x: 0, y: 2, z: 8 }, { x: 0, y: 1, z: 0 }));
   await page.waitForTimeout(8_000);
-  const lengths: Record<string, number> = { sedan: 4.5, hatchback: 4.1, taxi: 4.6, van: 5, delivery: 5.8, trolleybus: 12, "tessen-hover": 4.6 };
+  // The bodies' width and length (`VEHICLE_SIZE`).
+  const sizes: Record<string, readonly [number, number]> = {
+    sedan: [1.82, 4.5],
+    hatchback: [1.75, 4.1],
+    taxi: [1.82, 4.6],
+    van: [1.95, 5],
+    delivery: [2.05, 5.8],
+    trolleybus: [2.55, 12],
+    datsun: [1.63, 4.46],
+    "tessen-hover": [2.24, 4.6],
+  };
   // Tessen's patrol car's cabin over its pods (ADR-0116): her hips 1.01 m up at its hover, a car's 0.33 m.
   const rises: Record<string, number> = { "tessen-hover": 0.68 };
   for (const [hour, tag] of [
@@ -86,7 +104,7 @@ test("shots of the vehicles' looks", async ({ page }) => {
     [23, "noc"],
   ] as const) {
     for (const [i, [name, model]] of bodies.entries()) {
-      for (const s of shotsAt(name, i * GAP, lengths[model] ?? 5, model !== "trolleybus", rises[model] ?? 0)) {
+      for (const s of shotsAt(name, i * GAP, sizes[model] ?? [1.9, 5], model !== "trolleybus", rises[model] ?? 0)) {
         await page.evaluate(
           ([h, p, t]) => {
             const api = (window as unknown as { __lublin: Api }).__lublin;

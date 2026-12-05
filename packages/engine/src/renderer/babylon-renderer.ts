@@ -454,7 +454,9 @@ export class BabylonRenderer implements RenderPort {
     this.characters.update(dt, this.stage.options.reference);
     this.crowd.update(dt, this.stage.options.reference);
     this.vehicles.update(dt);
-    this.drones.update(dt, this.stage.options.reference, build.slice);
+    // The drones fly on the frames' clock; in a game stepped by hand (tests that `freeze` and `step`) they hold their time as
+    // in the reference still, so the steps decide what is in view, not the seconds a frame takes under SwiftShader (ADR-0046).
+    this.drones.update(dt, this.stage.options.reference || this.loading.stepped, build.slice);
     this.capsule.update();
     this.alchemia.update();
     this.alchemia.parking.update(dt, this.stage.options.reference);
