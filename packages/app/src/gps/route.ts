@@ -106,7 +106,9 @@ export const nearestOpen = (grid: WalkGrid, x: number, z: number): number => {
         if (Math.max(Math.abs(dr), Math.abs(dc)) !== ring) continue;
         const c = c0 + dc;
         const r = r0 + dr;
-        if (c < 0 || r < 0 || c >= grid.w || r >= grid.h || grid.cost[r * grid.w + c] === BLOCKED) continue;
+        if (c < 0 || r < 0 || c >= grid.w || r >= grid.h) continue;
+        grid.need?.(c, r);
+        if (grid.cost[r * grid.w + c] === BLOCKED) continue;
         const d = dc * dc + dr * dr;
         if (d < bestD) {
           bestD = d;
@@ -131,7 +133,7 @@ const shut = (k: number): boolean => k === BLOCKED || k >= SQUEEZE;
 /** The cheapest cell path from `start` to `goal` (both walkable), or null when there is none. */
 export const searchCells = (grid: WalkGrid, start: number, goal: number): number[] | null => {
   const s = scratchFor(grid);
-  const { w, h, cost } = grid;
+  const { w, h, cost, need } = grid;
   const open = new Heap();
   s.seen[start] = s.stamp;
   s.g[start] = 0;
@@ -148,6 +150,8 @@ export const searchCells = (grid: WalkGrid, start: number, goal: number): number
     }
     const cc = cur % w;
     const cr = (cur - cc) / w;
+    // A grid painted by page (ADR-0115 B2): every cell a step from this one, the diagonal's sides too.
+    need?.(cc, cr);
     const g0 = s.g[cur] as number;
     for (let d = 0; d < 8; d++) {
       const nc = cc + (DX[d] as number);
@@ -180,6 +184,7 @@ export const searchCells = (grid: WalkGrid, start: number, goal: number): number
 const clearLine = (grid: WalkGrid, a: number, b: number, limit: number, at: ReadonlyMap<number, number>, lo: number, hi: number): boolean => {
   const w = grid.w;
   const ok = (c: number, r: number) => {
+    grid.need?.(c, r);
     const i = r * w + c;
     const k = grid.cost[i] as number;
     if (k === BLOCKED) return false;

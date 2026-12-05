@@ -1,5 +1,5 @@
 import type { GroundSurface } from "@seki/core";
-import { DISTRICTS, type DistrictId, INTERIORS, type InteriorRoom, MAP_CHUNKS, METRO_PLATFORMS, WORLD_CHUNKS, WORLD_METRO, clearedBuilding, ground } from "@seki/sim";
+import { DISTRICTS, type DistrictId, INTERIORS, type InteriorRoom, MAP_CHUNKS, METRO_PLATFORMS, WORLD_CHUNKS, WORLD_METRO, clearedBuilding, gamePropsOf, ground } from "@seki/sim";
 import type { LublinChunkData, LublinStreetData } from "@seki/sim/lublin";
 import type { MapAreaKind, MapAreaVm, MapLabelVm, MapPlaceVm, MapPolygon, MapRectVm, MapVm } from "@seki/ui";
 import { buildDistrictMap, sidewalkProps } from "./minimap";
@@ -183,9 +183,14 @@ const unionRect = (rects: readonly MapRectVm[]): MapRectVm => {
   return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2, w: maxX - minX, d: maxZ - minZ };
 };
 
-/** The map of the whole city: Lublin's chunks, the game's content on them, and the names. */
+/**
+ * The map of the whole city: Lublin's chunks, the game's content on them, and the names. The game's
+ * layer (decks, links, water) comes from the chunks' own props of the game (`gamePropsOf`), not from
+ * their `props` (ADR-0115 B2): the map's buildings among those are drawn by their outlines and give
+ * the layer nothing, and making their solids for every chunk at the session's start read the whole city.
+ */
 export const buildCityMap = (chunks: readonly LublinChunkData[] = MAP_CHUNKS): MapVm => {
-  const game = buildDistrictMap([...WORLD_CHUNKS.flatMap((c) => c.props), ...sidewalkProps()], (x, z) => ground(x, z).y);
+  const game = buildDistrictMap([...WORLD_CHUNKS.flatMap((c) => gamePropsOf(c.id)), ...sidewalkProps()], (x, z) => ground(x, z).y);
   const plates = chunks.map(chunkRect);
   const places = districtPlaces(chunks);
   const streets = streetLabels(chunks);

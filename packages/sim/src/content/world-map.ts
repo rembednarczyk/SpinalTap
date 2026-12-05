@@ -190,6 +190,26 @@ const W3_OWN: ReadonlySet<StaticProp> = new Set(W3_PROPS);
 const MAP_BUILDINGS: ReadonlyMap<string, () => readonly StaticProp[]> = new Map(MAP_CHUNKS.map((c) => [c.id, lazy(() => chunkBuildings(c, ROOM_CUTS, PASSAGES, BUILDING_CUTS))]));
 const mapBuildings = (id: string): readonly StaticProp[] => MAP_BUILDINGS.get(id)?.() ?? [];
 
+/** The game's own props of each map chunk, in `GAME_PROPS`' order, grouped in one pass on first use (no chunk's content). */
+const MAP_GAME_PROPS = lazy(() => {
+  const out = new Map<string, StaticProp[]>();
+  for (const p of GAME_PROPS) {
+    if (W3_OWN.has(p) || KOI_BACK_SET.has(p)) continue;
+    const id = mapChunkOf(p.center.x, p.center.z);
+    const own = out.get(id);
+    if (own) own.push(p);
+    else out.set(id, [p]);
+  }
+  return out;
+});
+
+/**
+ * A chunk's props of the game's own (ADR-0115 B2): its `props` without the map's buildings, made
+ * without them and without anything else of the chunk's content. The map's game layer (the city
+ * map's decks, links and water) needs no more: a building of the map is drawn by its outline.
+ */
+export const gamePropsOf = (id: string): readonly StaticProp[] => (id === W3_CHUNK ? W3_PROPS : id === TRASA_PODZIEMNA_CHUNK ? TRASA_PODZIEMNA_PROPS : (MAP_GAME_PROPS().get(id) ?? []));
+
 /** The solids of a map chunk's street, in the order their ids are reserved in (`STREET_ID_BASE`). */
 const streetOf = (c: (typeof MAP_CHUNKS)[number]): StaticProp[] => [
   ...furnitureProps(WORLD_STREET_PROPS[c.id] ?? []),
@@ -228,7 +248,7 @@ export const WORLD_CHUNKS: readonly ChunkDef[] = [
   ...MAP_CHUNKS.map((c): ChunkDef => {
     const terrain = SHAPED_TERRAIN.get(c.id);
     // A ghost (PoEAA Lazy Load, ADR-0114 E1b): id, bounds and characters at once, the solids on first read.
-    const props = lazy(() => [...mapBuildings(c.id), ...GAME_PROPS.filter((p) => !W3_OWN.has(p) && !KOI_BACK_SET.has(p) && mapChunkOf(p.center.x, p.center.z) === c.id)]);
+    const props = lazy(() => [...mapBuildings(c.id), ...gamePropsOf(c.id)]);
     const street = lazy(() => streetOf(c));
     const tile = tileOfBounds(c.bounds);
     return {

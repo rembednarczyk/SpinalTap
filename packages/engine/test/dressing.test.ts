@@ -163,9 +163,19 @@ describe("WorldDressing", () => {
       const counted = table.map((c) => ({ ...c, get props() { reads.add(c.id); return c.props; } }));
       const dressing = new WorldDressing(scene, materials, "bare", {}, counted);
       expect(reads.size).toBe(0);
-      const first = table.find((c) => c.props.length > 0)!;
-      expect(dressing.chunkOf(first.props[0]!.center)).toBe(owner.get(key(first.props[0]!.center)));
-      expect([...reads].every((id) => distanceToRect(first.props[0]!.center.x, first.props[0]!.center.z, table.find((c) => c.id === id)!.bounds) <= PLACED_IN)).toBe(true);
+      // The first prop of the table's first chunk and the last of its last (every chunk before it a candidate on the
+      // way, #1383's check), each asked of a dressing that has read nothing: only the chunks round the point are read.
+      const first = table.find((c) => c.props.length > 0)!.props[0]!.center;
+      const last = [...table].reverse().find((c) => c.props.length > 0)!.props.at(-1)!.center;
+      for (const [at, asked] of [
+        [first, dressing],
+        [last, new WorldDressing(scene, materials, "bare", {}, counted)],
+      ] as const) {
+        reads.clear();
+        expect(asked.chunkOf(at)).toBe(owner.get(key(at)));
+        expect(reads.size).toBeGreaterThan(0);
+        expect([...reads].filter((id) => distanceToRect(at.x, at.z, table.find((c) => c.id === id)!.bounds) > PLACED_IN)).toEqual([]);
+      }
       for (const c of shuffled(table, 5)) for (const p of c.props) expect(dressing.chunkOf(p.center)).toBe(owner.get(key(p.center)));
     }
   });

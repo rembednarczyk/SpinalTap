@@ -491,7 +491,7 @@ Czytelnicy `props` wszystkich chunków w engine (dług C1: zastępniki, znaki, w
 | | main | C2 |
 |---|---|---|
 | najdłuższy krok | 18–39 ms | 4,7–7,9 ms |
-| kroków ponad 8 ms na scenę | 3–15 | 0 |
+| kroków ponad 8 ms na scenę | 3–15 | 0 (przy niskim obciążeniu; weryfikator przy load 4–6: 0–5, prawie wszystkie to pauzy GC, kroków samej pracy ponad 8 ms 0–2, najdłuższy ok. 12 ms) |
 | p99 | 3,4–16,7 ms | 1,5–2,6 ms |
 | kroków na scenę | 520–584 | 1337–1825 |
 | razem na scenę | 196–535 ms | 223–397 ms |
@@ -515,7 +515,7 @@ Najdłuższy pozostały krok to rama fasady jednego budynku (`facadeFrame`, 4–
 | | main | C2 |
 |---|---|---|
 | konstrukcja `Signage` w przeglądarce | 59–81 ms (pierwszy czytelnik brył) | 21–27 ms (atlas i materiał; żadnych `props`) |
-| pierwszy odczyt brył Lublina w przeglądarce | konstrukcja renderera, 23 chunki, 28–47 ms | pierwsza aktualizacja słuchacza radia na ekranie tytułowym: 16 chunków pierścienia bliskiego, 36–86 ms w jednej klatce; reszta (7 chunków) w `city-map` przy `setup` |
+| pierwszy odczyt brył Lublina w przeglądarce | konstrukcja renderera, 23 chunki, 28–47 ms | pierwsza aktualizacja słuchacza radia w konstruktorze `SoundscapeClock` (`new SynthAudio` na poziomie modułu `main.tsx`, przed pierwszą klatką): 16 chunków pierścienia bliskiego, 36–86 ms w długim zadaniu rozruchu; reszta (7 chunków) w `city-map` przy `setup` (po B2 w synchronizacji scenerii) |
 | `Signage.show` | – | 20 chunków w 2–3 ms na ekranie tytułowym, 0 ms po nowej grze (części pamiętane), 3–7 chunków w 0–4 ms po skoku na Nabrzeże |
 | konstrukcja renderera w node (NullEngine, zimne `props`) | 121–142 ms, czyta 25 chunków | 74–88 ms, czyta 0 chunków |
 | ekran ładowania | 11 211, 12 315, 13 687, 13 901 ms | 11 840, 12 048, 12 804, 13 561 ms (zmiana w parach −12…+6%, mediana +0,8%: bez zmiany) |
@@ -533,11 +533,96 @@ Na dzisiejszej mapie zysk w przeglądarce jest zerowy: pierścień bliski na sta
 - Lazy Load (Fowler, PoEAA): części chunków liczone przy pierwszym użyciu i pamiętane, jak chunki katalogu (A2).
 
 **Ryzyka i dług dla B2.**
-- **Klatka radia.** Pierwsza aktualizacja słuchacza liczy głośniki pierścienia bliskiego w jednej klatce ekranu tytułowego (36–86 ms przy zimnych bryłach; na main ten koszt był w konstruktorze renderera, przed pierwszą klatką). Po wejściu nowych chunków w grze to samo dla nich. Jeśli klatka okaże się widoczna: liczyć głośniki w budżecie klatki albo rozgrzać je za ekranem ładowania.
+- **Koszt radia przy rozruchu.** Pierwsza aktualizacja słuchacza (`radio.updateListener(DEFAULT_POSE)`) liczy głośniki pierścienia bliskiego w konstruktorze `SoundscapeClock`, czyli w `new SynthAudio(...)` na poziomie modułu `main.tsx`, synchronicznie przed pierwszą klatką (36–86 ms przy zimnych bryłach; na main ten koszt był w konstruktorze renderera, też przed pierwszą klatką). To część długiego zadania rozruchu, nie klatka ekranu tytułowego (poprawka po weryfikacji #1383). Po wejściu nowych chunków w grze głośniki nowych chunków liczą się w klatce aktualizacji słuchacza. Jeśli ta klatka okaże się widoczna: liczyć głośniki w budżecie klatki albo rozgrzać je za ekranem ładowania.
 - **Siatka znaków składana od nowa** przy każdej zmianie pierścienia dalekiego (dziś 0–4 ms, bo Lublin nie ma znaków z bloków). Przy wielu chunkach z blokami gry: siatka per chunk albo budżet.
 - **Sąsiedzi znaków** sięgają 100 m poza pierścień daleki (`SIGN_REACH`); test pilnuje, że nie dalej.
+- **Znaki po B2** (uwaga weryfikatora #1383). Do B2 `city-map` liczył przy `setup` `props` wszystkich chunków, więc `Signage.show` w grze dostawał bryły gotowe. Po B2 bryły chunka liczą się przy pierwszym odczycie także w klatce `Signage.show`. Chunki pierścienia dalekiego liczy przed nim synchronizacja scenerii (te same leniwe bryły budynków `mapBuildings`, chunk w obu pierścieniach naraz, A2), więc `Signage.show` dolicza w klatce tylko sąsiadów w `SIGN_REACH` spoza pierścienia: 0 na starcie i przy Rynku, 1 albo 2 chunki Nabrzeża przy wschodniej krawędzi Podzamcza (node: zimne `props` chunka 0,1–3,4 ms, chunka Nabrzeża 0,1 ms). Budżetu klatki to nie wymaga: to mniej niż wejście samego chunka do scenerii w tej samej klatce. Przy całym Lublinie (B3) sąsiedzi spoza pierścienia mogą być gęsto zabudowani; wtedy liczyć ich bryły w budżecie klatki albo brać kontekst znaków tylko z chunków już trzymanych.
 - **Daleki plan miasta**, gdy włączony (poza grą): jedno wywołanie rysowania więcej na zastępniki.
-- **Dług B2:** `city-map` przy `setup` czyta `props` wszystkich chunków (1–13 ms przy gotowych bryłach, a 7 chunków spoza pierścienia bliskiego liczy na zimno), `walk-grid` przy nowej grze ulicę i pokoje wszystkich chunków (53–66 ms). Dopóki zostają, rozruch czyta całe miasto i zysk C2 widać tylko w engine. Do tego `worldSceneryId` dla narzędzi i auta per kafel (punkt 8), jak po C1.
+- **Dług B2:** `city-map` przy `setup` czyta `props` wszystkich chunków (1–13 ms przy gotowych bryłach, a 7 chunków spoza pierścienia bliskiego liczy na zimno), `walk-grid` przy nowej grze ulicę i pokoje wszystkich chunków (53–66 ms). Dopóki zostają, rozruch czyta całe miasto i zysk C2 widać tylko w engine. Do tego `worldSceneryId` dla narzędzi i auta per kafel (punkt 8), jak po C1. Zrobione w B2 (niżej).
+
+#### Wykonanie (B2, 5.12)
+Mapa miasta i siatka marszu GPS nie czytają już brył, ulicy ani pokoi wszystkich chunków. Kod: `gamePropsOf` w `content/world-map.ts` (sim), `city-map.ts`, `gps/walk-grid.ts` (stałe, rasteryzacja w oknie komórek), `gps/walk-paint.ts` (warstwy), `gps/walk-pages.ts` (strony, `cityWalkGrid`, `buildWalkGrid`).
+
+**Kto czytał całe miasto (main 6df1172b).** Sonda w node: sesja aplikacji z fałszywym portem, odczyty `props`, `street` i `rooms` chunków tabeli.
+- `buildCityMap` w konstruktorze `GameSession` (`setup`) czytał `props` wszystkich 23 chunków mapy, czyli liczył bryły budynków mapy całego miasta. W przeglądarce kosztowało to 1–13 ms przy gotowych bryłach (C2), a 7 chunków spoza pierścienia bliskiego liczyło się tu na zimno. Sam `buildCityMap` przy gotowych bryłach trwa 6 ms.
+- `cityWalkGrid` przy pierwszej trasie GPS, czyli w `newGame` (cel pierwszego kroku zadania), czytał `props`, `street` i `rooms` wszystkich 25 chunków: meble, bariery i auta zaparkowane całego miasta. Malowanie całej siatki (1450 × 530 komórek po 2 m) trwa 130–210 ms przy gotowej treści, a z liczeniem treści na zimno ok. 1,75 s (node). W przeglądarce B1 zmierzył 176 ms, a C2 53–64 ms.
+- Bez nich `setup` czyta treść tylko chunka startu (`Simulation.create`). Nowa gra też tylko jego, bo sceneria bierze bryły przez katalog per chunk (A2).
+
+**Czego gracz potrzebuje z całego miasta.**
+- Minimapa i karta mapy pokazują całe miasto od startu (`MapVm` wysłany raz). Warstwa gry mapy (`buildDistrictMap`: bloki, pomosty, schody, windy, woda) bierze tylko widoki `block` i `water`. Budynki mapy to widoki `building` (Arkady: `street-props` bez elementów), a mapa rysuje je z obrysów danych mapy (`cityBuildings`). Z brył mapa nie bierze więc nic.
+- Trasa GPS prowadzi do celu w dowolnym miejscu miasta, także poza pierścieniami: znacznik gracza z karty mapy, postać kroku zadania, obszar zlecenia. Do doków nie ma drogi pieszo (rzeka; metro, ADR-0106 etap 2). Wyszukiwanie zalewa wtedy całą stronę rzeki ze startem, do limitu `MAX_EXPANDED`.
+
+**Jak działa.**
+- **Mapa.** `gamePropsOf(chunk)` daje rekwizyty gry chunka: jedno przejście po `GAME_PROPS` (lista modułu, bez treści chunków), pogrupowane chunkiem mapy. W-3 i Trasa Podziemna dają swoje. `props` chunka to teraz budynki mapy i ta lista, te same obiekty w tej samej kolejności. `buildCityMap` bierze `gamePropsOf` zamiast `props`. Mapa nie potrzebuje leniwej funkcji „całe miasto”: dane mapy (obrysy, nawierzchnie, nazwy) to tablice importu, a rekwizyty gry są w module.
+- **Siatka marszu stronami.** Rozmiar siatki wynika z samych granic chunków. Strona ma 64 × 64 komórek (128 m, jak komórka miasta mapy). `WalkGrid.need(c, r)` maluje stronę komórki, a gdy komórka leży na brzegu strony, także strony sąsiednie, czyli każdą komórkę o krok od niej. A* woła `need` raz na rozwiniętą komórkę, a `nearestOpen` i `clearLine` dla każdej czytanej.
+- **Malowanie strony.** Warstwy idą w kolejności dawnego malowania całości: płyty chunków, nawierzchnie, bariery i bramy w nich, ulice i ścieżki, budynki, bryły gry, wykopy, na końcu przejścia pod budynkami. Strona bierze je z chunków, których granice poszerzone o `PAINT_REACH` (64 m) sięgają strony, i pisze tylko w swoich komórkach. Każda komórka dostaje więc te same zapisy w tej samej kolejności co przy malowaniu całości, w każdej kolejności stron. Części brył chunka (`propEntity`, grunt pod częścią) liczą się raz, przy pierwszej stronie, która ich potrzebuje, i zostają w pamięci. `buildWalkGrid` maluje całość tym samym kodem (testy).
+- **Zasięg.** Nawierzchnie, ulice, ścieżki i bariery leżą w granicach swojego chunka (0 m). Przejście pod budynkiem sięga 22 m poza chunk, budynek na szwie 35,6 m, wejście metra 15 m. Test pilnuje, żeby zasięg z promieniem ciała i komórką mieścił się w 64 m.
+
+**Wynik dla gracza bez zmian.** Sonda main 6df1172b i gałęzi, node:
+- skrót całej siatki równy (wszystkie strony pomalowane na gałęzi);
+- 155 tras identycznych co do punktu: od startu do wszystkich postaci z interakcją, miejsc zleceń, stacji metra, dziedzińca zamku, Podzamcza, rogów mapy, Nabrzeża i 16 losowych punktów, oraz trzy trasy spoza startu. 35 z nich nie ma drogi pieszo (Nabrzeże i wyspy) na main i na gałęzi;
+- warstwa gry mapy w sesji równa warstwie z `props` całego miasta.
+
+Nowa gra z pierwszą trasą maluje 2 strony i czyta bryły 6 chunków pierścienia bliskiego (main: 25 chunków). Trasy z testów: do Ume 2 strony i 6 chunków, do miejsca zlecenia 3 i 6, do dziedzińca zamku 28 i 17, do dalekiego rogu Podzamcza 42 i 20, do rogu południowo-zachodniego 14 i 8, do doków (bez drogi) 66 stron i 22 chunki. Wszystkich stron jest 207.
+
+**Testy** (każdy przypadek poniżej 1 s; plik `walk-pages` z malowaniem całości na zimno ok. 2,5 s):
+- `walk-pages.test.ts` (10): strony w trzech kolejnościach równe siatce malowanej w całości; dane mapy i bryły każdego chunka w `PAINT_REACH`; trasy do pięciu celów równe trasom po całości, z odczytami brył tylko chunków wokół malowanych stron i z limitem stron; żadna komórka nie jest czytana przed pomalowaniem swojej strony (pośrednik na tablicy kosztów); przejścia pod budynkami otwarte (malowane na końcu); brak drogi do doków jak po całości;
+- `city-reads-session.test.ts` (3): `setup` czyta treść tylko chunka startu, nowa gra z pierwszą trasą tylko chunki pierścienia bliskiego; warstwa gry mapy równa warstwie z `props` całego miasta; trasy do znaczników w dalekim rogu Podzamcza, w rogu mapy i na dziedzińcu zamku równe trackerowi nad siatką malowaną w całości, a do doków brak trasy;
+- `game-props-of.test.ts` (sim, 2): lista to koniec `props` każdego chunka, przed nią tylko budynki mapy, żaden nie jest blokiem ani wodą, każdy rekwizyt w jednym chunku; `gamePropsOf` nie czyta treści chunków;
+- `gps-route.test.ts` czyta komórki siatki miasta przez `costOf` (maluje stronę).
+
+Z `city-map.ts` z main pada test odczytów sesji (`setup` czyta 23 chunki zamiast 1); nowe moduły siatki nie istnieją na main.
+
+**Sondy mutacyjne:** 15, z czego 14 czerwonych:
+- mapa z `props` wszystkich chunków (jak main);
+- siatka malująca wszystkie strony przy pierwszym pytaniu;
+- `need` bez stron sąsiednich na brzegu strony;
+- `PAINT_REACH` 0;
+- bryły ze wszystkich chunków bez filtra strony;
+- `fillPolygon` bez przycięcia wierszy do okna;
+- `tracePolyline` bez przycięcia do okna (jak `cellAt` main);
+- A* bez `need`, `nearestOpen` bez `need`;
+- budynki filtrowane bez marginesu;
+- przejścia przed budynkami zamiast na końcu;
+- `gamePropsOf` z rekwizytami W-3 także w chunku mapy;
+- `gamePropsOf` z `props` chunka;
+- `WorldDressing.chunkOf` bez sprawdzenia granic (r3 weryfikatora #1383, nowy przypadek w `dressing.test.ts`).
+
+Zielona: `clearLine` bez `need`. Linie między narożnikami trasy leżą na stronach, które wyszukiwanie już pomalowało, we wszystkich 155 trasach sondy. `need` zostaje jako zabezpieczenie, bo tego nie gwarantuje nic poza danymi.
+
+**Pomiar.** Main 6df1172b i gałąź. Node: `pnpm bench:ab`, pary przeplatane, każdy przebieg w osobnym procesie, sesja aplikacji z fałszywym portem. Przeglądarka: SwiftShader, `?models=off`, sonda startu jak w B1, C1 i C2, oba buildy z instrumentacją (linie `B2T`: `buildCityMap` i każde wyszukiwanie GPS ponad 1 ms), 5 par przeplatanych.
+
+| | main | B2 |
+|---|---|---|
+| `setup` (node, 6 par, load 2,8–3,1) | 1303 ms | 1339 ms (+3,0%, pary −3,0…+8,1%: bez zmiany) |
+| heap po `setup` | 227–231 MB | 224–228 MB |
+| nowa gra z pierwszą trasą (node, 6 par, load 2,4–3,4) | 807 ms | 643 ms (−23,3%, połowa par −28,7…−14,4%) |
+| heap po nowej grze | 286–297 MB | 254–266 MB |
+| dwie trasy do dalekich znaczników po nowej grze: róg Podzamcza i róg SW (node, 6 par, load 2,8–3,2) | 82 ms | 278 ms (+240%) |
+| pierwsza trasa GPS w przeglądarce (ekran tytułowy, 2,7–3,6 s po starcie strony, w jednej klatce) | 154–188 ms (5 przebiegów) | 55–76 ms (5 przebiegów) |
+| `buildCityMap` w przeglądarce (`setup`) | 12,6–18,8 ms | 10,6–14,9 ms |
+| rozruch strony (`waitForGame`) | 25,6–32,3 s | 26,1–29,6 s (bez mierzalnej zmiany) |
+| ekran ładowania, pary 2–4 (load 1,2–6,4) | 11 132, 13 580 i 12 313 ms | 11 859, 13 283 i 12 261 ms (+6,5%, −2,2% i −0,4%; rozrzut samego main 10 987–13 580 ms) |
+| etap `city`, pary 2–4 | 8248, 10 092 i 9404 ms | 9017, 10 006 i 9160 ms |
+
+- Pary 1 i 5 gałęzi szły przy load 15,8 i 13,9 (cudzy proces); ich ekran ładowania (14 272 i 13 371 ms) i etap `city` (10 496 i 10 029 ms) pomijam. Ekran ładowania nie czyta siatki ani mapy (pierwsza trasa i mapa są przed nim), więc różnica w parach to rozrzut, jak w C1 i C2.
+- Koszt malowania przeszedł z nowej gry na pierwszą trasę w nowy rejon. Pierwsza trasa do rogu Podzamcza maluje 40 stron: 238 ms, ta sama trasa drugi raz 33 ms (node). Główny koszt to części brył chunków (`propEntity`, grunt pod częścią), liczone raz na chunk; na main ten sam koszt szedł w malowaniu całości przy nowej grze (130–210 ms). Razem nowa gra i obie dalekie trasy: 889 ms na main, 921 ms na gałęzi.
+- Wyszukiwanie po stronach jest tak samo szybkie jak po całości: trasa do doków (zalew strony rzeki) 60–64 ms, do zamku 18–26 ms na obu siatkach pomalowanych w całości.
+
+**Wzorce.**
+- Lazy Load (Fowler, PoEAA) i stronicowanie na żądanie (demand paging, pamięć wirtualna): strona siatki maluje się przy pierwszym odczycie komórki, jak strona pamięci przy pierwszym dostępie. Różnica: „brak strony” zgłasza czytelnik przed odczytem (`need`), bo tablica kosztów nie ma pułapki dostępu.
+- Spatial Partition (Nystrom, „Game Programming Patterns”): strony stałej wielkości nad siatką i chunki jako źródło danych strony. Różnica: wybór chunków strony to pętla po 25 chunkach z porównaniem granic, nie indeks; przy całym Lublinie do indeksu, jak w `ScenerySync`.
+- Unreal World Partition: komórki liczone, gdy źródło strumieniowania się zbliża. Różnica: źródłem jest wyszukiwanie trasy, nie gracz, a policzona strona zostaje w pamięci.
+- Nawigacja hierarchiczna (HPA*, Botea, Müller i Schaeffer 2004) rozważona i odrzucona w B2. Graf abstrakcyjny klastrów (wejścia na brzegach, odległości wewnątrz klastra) wymaga przy budowie przeszukania każdego klastra, więc czytałby całe miasto przy pierwszej trasie, chyba że liczy się go z góry przy imporcie. Daje też trasy prawie najkrótsze, nie te same, więc linia na minimapie by się zmieniła. Graf ulic OSM jako warstwa zgrubna też odpada: trasa pieszo idzie chodnikami, placami i przejściami, których graf ulic nie ma. Strona równa chunkowi odpada, bo chunki mają różne rozmiary, a siatka ma komórki poza chunkami.
+
+**Dług dla B3.**
+- Mapa bierze dane mapy całego miasta (`MAP_CHUNKS`: nawierzchnie, obrysy, nazwy; 6 ms przy `setup`). Gdy kafli spoza `MAP_TILE_DRAW_RADIUS` nie będzie w pamięci, mapa potrzebuje osobnego lekkiego indeksu per kafel (warstwa mapy w tablicach generowanych). Minimapa może wtedy rysować kafle wokół gracza, a karta brać indeks.
+- Strona siatki czyta dane mapy chunków, które jej sięgają. Przy B3 strona poza promieniem kafli musi wczytać kafel (strona jako źródło ładowania) albo trasa idzie zgrubnie do granicy wczytanych kafli.
+- Tablica kosztów obejmuje cały prostokąt miasta (768 500 B), a bufory A* mają tę samą liczbę komórek (12 MB). Na cały Lublin (ok. 150 razy więcej) potrzebne strony rzadkie i bufory per strona albo HPA* nad stronami, policzone przy imporcie.
+- Cel bez drogi pieszo (doki) zalewa całą stronę rzeki: 66 stron i bryły 22 chunków przy jednej trasie. Etykiety spójnych obszarów policzone przy imporcie odcięłyby to od razu.
+- **Klatka pierwszej trasy w nowy rejon.** Trasa liczy się w jednej klatce, jak na main, ale pierwsza trasa w niepomalowany rejon maluje w niej strony: do rogu Podzamcza 40 stron, ok. 200 ms ponad samo wyszukiwanie (node). Na main ta praca szła raz przy pierwszej trasie (ekran tytułowy, 158–171 ms w przeglądarce), a wyszukiwanie dalekiej trasy też trwało w klatce 60–80 ms. Dziś zdarza się to przy znaczniku z karty mapy albo celu kroku zadania daleko od gracza. Następny krok: wyszukiwanie i malowanie stron w budżecie klatki (Time Slicing, jak `LanePlanner` w C1), z poprzednią trasą do końca nowej, albo strony pierścienia bliskiego malowane w tle po ekranie ładowania.
+- `PAINT_REACH` (64 m) pilnuje test na całym mieście. Przy całym Lublinie większe budynki na szwach mogą go przekroczyć; test to pokaże.
+- `gamePropsOf` grupuje `GAME_PROPS` całego miasta (lista gry w module), a przy B3 potrzebna jest lista per kafel.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
