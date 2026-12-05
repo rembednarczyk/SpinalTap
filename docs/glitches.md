@@ -1503,6 +1503,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
   - G-133 (S4) Pojazdy na stromych ulicach bez pochylenia: dolny koniec odstaje od bruku — 8 pojazdów odstaje ponad 0,2 m, najgorzej dostawczak (544.7, 167.7) o 0,44 m
   - G-524 (S4) Złoty hash nie obejmuje ruchu aut — `determinism.test.ts` liczy hash z `snapshot` (zapis), a pojazdów w zapisie nie ma
 - Pakiet właściciela: packages/sim (traffic), tools/osm-import (drogi)
+- 5.12 (przegląd kuratora #1406): przyczyna G-024 to reguła useOf dla dzielnicy kanal, która obejmuje prostokąt chunków, a nie mury (wiersz T z tego przeglądu). Poza końcami z G-024 auta zawracają też na Królewskiej (460,0; −154,7), Kowalskiej (669,2; 160,0), Furmańskiej (625,6; 160,0) i Podwalu (751,4; 160,0). Poprawka jako reguła dla całego miasta: useOf z OLD_TOWN_RING zamiast district
 
 ### G-724 Klasa: luki kontroli i testów skanu
 - Status: zgłoszone, klasa (12.11, porządki rejestru: 8 wpisów scalonych, pełne opisy w archiwum)
