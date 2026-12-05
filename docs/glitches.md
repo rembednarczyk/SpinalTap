@@ -2653,8 +2653,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1115 Drony renderera liczą czas z zegara klatek, nie z zegara gry
 - Ważność: S4 · Zasięg: drony i patrole w powietrzu (engine), testy e2e z freeze i step
 - Opis: Drony liczą czas z czasu klatek (time += dt), także w grze zamrożonej przez freeze + step. W ok. 19 s testu dron przelatuje 200–270 m, więc to, czy wleci w kadr, zależy od szybkości maszyny (CI #1382: graphics-toggles back 62 vs on 60, siatka drones 0 → 1). Obejście w #1382: w grze krokowanej ręcznie drony trzymają czas jak w kadrze wzorcowym (reference || loading.stepped). Docelowo czas dronów (i innych animacji renderera liczonych z czasu klatki) z zegara gry, tak żeby pauza i spowolnienie gry działały też na nie. Do sprawdzenia: które jeszcze animacje engine biorą dt klatki zamiast czasu gry.
-- Status: zgłoszone
+- Status: częściowo naprawione w #1382 (drony stoją w grze krokowanej); zostaje czas z zegara gry; wcześniej: zgłoszone
 - Pakiet właściciela: engine
+- 5.12, #1382 (b7d0edc7) i weryfikacja r2: drony stoją, gdy `loop.paused` (kadr wzorcowy, `freeze` w e2e), gracz tej flagi nie ma. Błąd ±2 wywołań w graphics-toggles był na main w 5 z 33 pierwszych podejść E2E (1), schowany przez retry. Zostaje: czas dronów w chwili `freeze` zależy od ładowania; metro, tłum, auta, W-3 i parking Alchemii nadal liczą czas z klatki w grze krokowanej (możliwy ten sam błąd w budżetach innych scen).
 
 ### G-1116 Podsumowanie zlecenia dopiero po wyjściu z rozmowy, po nowym zleceniu
 - Ważność: S3 · Zasięg: każda wypłata zlecenia z tablicy u Kaito, Hany i Genzō
