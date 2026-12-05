@@ -5,7 +5,8 @@ import { type LublinTables, lublinTables, setLublinTables } from "../src/content
 import type { LublinBuildingData, LublinChunkData } from "../src/content/lublin/types";
 import { BUILDING_OVERHANG, MAP_CHUNKS, MAP_REACH } from "../src/content/lublin/map-chunks";
 import { chunkReach } from "../src/content/lublin/chunk-reach";
-import { buildingWalls, spotAnchor, spotNear } from "../src/content/lublin/places";
+import { type BuildingOutline, buildingWalls, spotAnchor, spotNear } from "../src/content/lublin/places";
+import { isListedLandmark } from "../../../tools/osm-import/src/landmark-ids";
 import { clearedBuilding } from "../src/content/cleared-buildings";
 import { landmarkRing, nearLandmarks } from "../src/content/lublin/vertical";
 import { landmarksNear, landmarksNearIn } from "../src/content/lublin";
@@ -46,11 +47,26 @@ const lattice = (step: number, margin: number): GroundPoint[] =>
   });
 
 /** The places the curator named (#1403): Brama Krakowska, Plac Zamkowy, the Bystrzyca's quay; and a chunk's corners. */
+/**
+ * The listed landmarks with a building of the map within `LANDMARK_CLEAR` (whose superstructure keeps off them), by map
+ * id: the Archikatedra's nave and chancel (T-349) and its turret, the Dominicans and St Stanisław's, Brama Krakowska
+ * and its parts, Wieża Trynitarska, Brama Grodzka, St Paweł's and Teatr Osterwy.
+ */
+const LANDMARKS_WITH_NEIGHBOURS: readonly string[] = [
+  ...["T-349/katedra-korpus", "T-349/katedra-prezbiterium-pn", "r2366732", "r7224409", "w232362876", "w617597407", "w617763434"],
+  ...["w617878341", "w66286338", "w66286341", "w66286371", "w66330578", "w67508958"],
+];
+
 const PLACES: readonly GroundPoint[] = [
   { x: 457, z: -95.6 },
   { x: 730, z: 170 },
   { x: 2450, z: 400 },
   { x: 559.6, z: -83.5 },
+  // Plac po Farze's hologram and Brama Krakowska's other mouth (k1412).
+  { x: 676, z: 42.3 },
+  { x: 487, z: -87.2 },
+  // Where the facing wall lies further than the nearest one (k1412: the reach by the nearest alone met a ghost there).
+  ...[[757, 40], [759.8, 40], [1010, 160.2], [1010, 163], [720.2, 500]].map(([x, z]) => ({ x: x!, z: z! })),
   ...MAP_CHUNKS.flatMap((c) => [{ x: c.bounds.minX + 0.3, z: c.bounds.minZ + 0.3 }, { x: (c.bounds.minX + c.bounds.maxX) / 2, z: (c.bounds.minZ + c.bounds.maxZ) / 2 }]),
 ];
 
@@ -58,14 +74,20 @@ const PLACES: readonly GroundPoint[] = [
 const WHOLE_BY_CHUNK = new Map(
   MAP_CHUNKS.map((c) => [
     c,
-    c.buildings.filter((b) => !clearedBuilding(b)).map((b) => {
+    c.buildings.filter((b) => !clearedBuilding(b)).map((b): BuildingOutline => {
       const pts: GroundPoint[] = [];
       for (let i = 0; i + 1 < b.outline.length; i += 2) pts.push({ x: b.outline[i]! + b.x, z: b.outline[i + 1]! + b.z });
-      return pts;
+      return { id: b.id, pts };
     }),
   ]),
 );
-const WHOLE = MAP_CHUNKS.flatMap((c) => WHOLE_BY_CHUNK.get(c)!);
+const WHOLE = MAP_CHUNKS.flatMap((c) => WHOLE_BY_CHUNK.get(c)!.map((o) => o.pts));
+/**
+ * How far from a point a query reads chunks (k1412): the nearest wall's distance, the facing one's for `againstWall`
+ * (`facing`, a party wall seen from its other side does not count), two cells and a building's overhang.
+ */
+const readReach = (walls: ReturnType<typeof wallsOf>, x: number, z: number): number =>
+  Math.max(walls.nearestWall(x, z).d, walls.nearestWall(x, z, true).d) + 2 * CELL + BUILDING_OVERHANG;
 const scanNearest = (x: number, z: number, facing: boolean) => {
   let best = { x, z, d: Infinity };
   for (const pts of WHOLE) {
@@ -144,12 +166,14 @@ describe("places by map tile (ADR-0115 B3b3)", () => {
     expect(over.filter((p) => all.inBuilding(p.x, p.z)).length).toBeGreaterThan(5);
   });
 
-  it("reads only the chunks within the nearest wall's distance and two cells and a building's overhang of the point", () => {
+  it("reads only the chunks within the nearest wall's distance (the facing wall's too) and two cells and a building's overhang of the point", () => {
     for (const { x, z } of PLACES) {
       const walls = wallsOf(MAP_CHUNKS);
-      const w = walls.nearestWall(x, z);
+      const reach = readReach(wallsOf(MAP_CHUNKS), x, z);
+      walls.nearestWall(x, z);
+      walls.nearestWall(x, z, true);
       const far = Math.max(...walls.loaded().map((c) => gapTo(c.bounds, x, z)));
-      expect(far, `${x}, ${z}`).toBeLessThanOrEqual(w.d + 2 * CELL + BUILDING_OVERHANG);
+      expect(far, `${x}, ${z}`).toBeLessThanOrEqual(reach);
       expect(walls.loaded().length).toBeLessThan(MAP_CHUNKS.length);
       const inside = wallsOf(MAP_CHUNKS);
       inside.inBuilding(x, z);
@@ -166,23 +190,30 @@ describe("places by map tile (ADR-0115 B3b3)", () => {
     const b = { id: "b-0-0", district: "kanal", bounds: { minX: 100, maxX: 200, minZ: 0, maxZ: 100 }, buildings: [building("w3", 170, 180, 40, 60), building("w4", 133, 150, 70, 90)] };
     const chunks = [a, b] as unknown as LublinChunkData[];
     const ring = (o: readonly number[]): GroundPoint[] => [0, 2, 4, 6].map((i) => ({ x: o[i]!, z: o[i + 1]! }));
-    const walls = buildingWalls(chunks, chunkReach(chunks), (c) => c.buildings.map((k) => ring(k.outline)));
+    const outlines = (c: LublinChunkData): BuildingOutline[] => c.buildings.map((k) => ({ id: k.id, pts: ring(k.outline) }));
+    const walls = buildingWalls(chunks, chunkReach(chunks), outlines);
     expect(walls.inBuilding(130, 50)).toBe(true);
     expect(walls.loaded().map((c) => c.id)).toEqual(["a-0-0", "b-0-0"]);
-    expect(buildingWalls(chunks, chunkReach(chunks), (c) => c.buildings.map((k) => ring(k.outline))).nearestWall(150, 50).d).toBeCloseTo(15, 9);
+    expect(buildingWalls(chunks, chunkReach(chunks), outlines).nearestWall(150, 50).d).toBeCloseTo(15, 9);
     expect(landmarksNearIn(chunkReach(chunks))(b.buildings[1]!)).toEqual([{ outline: [90, 70, 130, 70, 130, 90, 90, 90], top: 10 }]);
     // Chunk c (from x = 210) lists a building 38 m west of it, in the cell east of one asked before: that cell comes in on its own.
     const c = { id: "c-0-0", district: "kanal", bounds: { minX: 210, maxX: 300, minZ: 0, maxZ: 100 }, buildings: [building("w5", 172, 220, 20, 35)] };
     const three = [a, b, c] as unknown as LublinChunkData[];
-    const after = buildingWalls(three, chunkReach(three), (k) => k.buildings.map((h) => ring(h.outline)));
+    const after = buildingWalls(three, chunkReach(three), outlines);
     expect([after.inBuilding(150, 30), after.inBuilding(174, 30)]).toEqual([false, true]);
+    // Chunk d lists a building 45 m past its bounds, past BUILDING_OVERHANG: bringing it in fails, naming it (v1412).
+    const d = { id: "d-0-0", district: "kanal", bounds: { minX: 0, maxX: 100, minZ: 200, maxZ: 300 }, buildings: [building("w6", 60, 145, 240, 260)] };
+    const four = [...three, d] as unknown as LublinChunkData[];
+    expect(() => buildingWalls(four, chunkReach(four), outlines).inBuilding(50, 250)).toThrow("chunk d-0-0: building w6 reaches 45.0 m past its bounds");
+    // The map's own outlines go through the same test (none reaches past it, the first test).
+    expect(() => buildingWalls(four, chunkReach(four)).inBuilding(50, 250)).toThrow("chunk d-0-0: building w6 reaches 45.0 m past its bounds");
   });
 
   it("gives the whole city's walls with only the chunks in reach in memory, and fails naming a missing one", () => {
     for (const { x, z } of PLACES) {
       const city = wallsOf(MAP_CHUNKS);
       const want = [city.nearestWall(x, z), city.nearestWall(x, z, true), city.inBuilding(x, z)];
-      const reach = new Set(MAP_CHUNKS.filter((c) => gapTo(c.bounds, x, z) <= (want[0] as { d: number }).d + 2 * CELL + BUILDING_OVERHANG).map((c) => c.id));
+      const reach = new Set(MAP_CHUNKS.filter((c) => gapTo(c.bounds, x, z) <= readReach(city, x, z)).map((c) => c.id));
       const part = wallsOf(partOf(reach));
       expect([part.nearestWall(x, z), part.nearestWall(x, z, true), part.inBuilding(x, z)]).toEqual(want);
     }
@@ -197,8 +228,8 @@ describe("places by map tile (ADR-0115 B3b3)", () => {
     const buildings = MAP_CHUNKS.flatMap((c) => c.buildings);
     const city = nearLandmarks(buildings);
     for (const b of buildings) expect(landmarksNear(b), b.id).toEqual(city.get(b.id));
-    // Brama Krakowska, Wieża Trynitarska, the Archikatedra, the Trybunał, the castle, its keep and chapel, Brama Grodzka, the Dominicans.
-    const named = ["r7224409", "w66286371", "w66286341", "w66264159", "w48500136", "w450180469", "w66258167", "w232362876", "r2366732"];
+    // The import's and the scan's list of landmarks (`LANDMARK_BUILDINGS`, k1412), a split piece by its whole's id.
+    const named = buildings.filter((b) => isListedLandmark(b.id)).map((b) => b.id);
     const box = (b: LublinBuildingData): Bounds => {
       const xs = b.outline.filter((_, i) => i % 2 === 0).map((v) => v + b.x);
       const zs = b.outline.filter((_, i) => i % 2 === 1).map((v) => v + b.z);
@@ -211,14 +242,19 @@ describe("places by map tile (ADR-0115 B3b3)", () => {
       return beside.map((b) => ({ id, b }));
     });
     // The Trybunał alone on the Rynek and the castle, its keep and chapel on their hill have no building within LANDMARK_CLEAR.
-    expect([...new Set(cases.map((c) => c.id))]).toEqual(["r7224409", "w66286371", "w66286341", "w232362876", "r2366732"]);
+    expect([...new Set(cases.map((c) => c.id))].sort()).toEqual(LANDMARKS_WITH_NEIGHBOURS);
+    // One graph of modules for the buildings with the same chunks round them.
+    const byReach = new Map<string, LublinBuildingData[]>();
     for (const { b } of cases) {
       const own = box(b);
-      const reach = new Set(MAP_CHUNKS.filter((c) => c.bounds.minX <= own.maxX + 45 && c.bounds.maxX >= own.minX - 45 && c.bounds.minZ <= own.maxZ + 45 && c.bounds.maxZ >= own.minZ - 45).map((c) => c.id));
-      setLublinTables({ ...CITY, chunks: partOf(reach) } as LublinTables);
+      const reach = MAP_CHUNKS.filter((c) => c.bounds.minX <= own.maxX + 45 && c.bounds.maxX >= own.minX - 45 && c.bounds.minZ <= own.maxZ + 45 && c.bounds.maxZ >= own.minZ - 45).map((c) => c.id);
+      byReach.set(reach.join(), [...(byReach.get(reach.join()) ?? []), b]);
+    }
+    for (const [reach, beside] of byReach) {
+      setLublinTables({ ...CITY, chunks: partOf(new Set(reach.split(","))) } as LublinTables);
       vi.resetModules();
       const part = await import("../src/content/lublin");
-      expect(part.landmarksNear(b), b.id).toEqual(city.get(b.id));
+      for (const b of beside) expect(part.landmarksNear(b), b.id).toEqual(city.get(b.id));
     }
   });
 

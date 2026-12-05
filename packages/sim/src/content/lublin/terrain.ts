@@ -1,6 +1,6 @@
 import { type BlockStyle, type TerrainGrid, type Vec3, terrainHeightAt } from "@seki/core";
 import type { StaticProp } from "../builders";
-import { lazyArray, lazyMap } from "../lazy";
+import { lazyArray, lazyHeight, lazyMap } from "../lazy";
 import { breakGrid } from "./breaklines";
 import { chunkTerrain } from "./chunk-terrain";
 import { FLIGHT_CELL, type GroundRect, type Pad, type Ramp, flightGrid, refineGrid, shapeGrid } from "./shape";
@@ -79,8 +79,8 @@ export const groundY = (x: number, z: number): number => {
   return 0;
 };
 
-/** A point on the ground at (x, z), `up` metres above it. */
-export const ground = (x: number, z: number, up = 0): Vec3 => ({ x, y: groundY(x, z) + up, z });
+/** A point on the ground at (x, z), `up` metres above it, its height read on first use (`lazyHeight`, ADR-0115 B3b3b). */
+export const ground = (x: number, z: number, up = 0): Vec3 => lazyHeight(x, z, () => groundY(x, z) + up);
 
 /**
  * Height of the surface the renderer draws at (x, z): the ground and the lift of the paving laid

@@ -23,7 +23,7 @@ const ANYWHERE: GroundRect = { minX: -Infinity, maxX: Infinity, minZ: -Infinity,
  * crates; not awnings or decks). The ground under a block is read only for a building whose box it meets (ADR-0115
  * B3b3): a building elsewhere in the city reads no terrain of the set pieces' chunks.
  */
-type SetPieceBlock = GroundRect & { readonly onGround: () => boolean };
+export type SetPieceBlock = GroundRect & { readonly onGround: () => boolean };
 const SET_PIECE_BLOCKS = lazy((): readonly SetPieceBlock[] =>
   [...W3_PROPS, ...CAR_WASH_PROPS].flatMap((p: StaticProp) => {
     if (p.view.kind !== "block" || !p.solid) return [];
@@ -42,11 +42,14 @@ type PlacedOutline = Pick<LublinBuildingData, "outline" | "x" | "z">;
  * piece. A building only overlapping the edge of a square stays: its centre alone decided
  * before, and a building centred just outside stood through the walls (G-008).
  */
-export const clearedBuilding = (b: PlacedOutline): boolean => {
+export const clearedBuilding = (b: PlacedOutline): boolean => clearedBy(SET_PIECE_BLOCKS(), CLEARED_BUILDINGS, b);
+
+/** `clearedBuilding` with the set pieces' blocks and squares given (a test's own, laid by hand). */
+export const clearedBy = (blocks: readonly SetPieceBlock[], squares: readonly GroundRect[], b: PlacedOutline): boolean => {
   // A rectangle off the outline's box overlaps none of it: only those meeting it are clipped (ADR-0114 E1b).
   const box = outlineBox(b);
-  if (SET_PIECE_BLOCKS().some((r) => meets(r, box) && r.onGround() && rectOverlap(r, b.outline, b.x, b.z) > 0.01)) return true;
-  const over = CLEARED_BUILDINGS.reduce((s, r) => (meets(r, box) ? s + rectOverlap(r, b.outline, b.x, b.z) : s), 0);
+  if (blocks.some((r) => meets(r, box) && r.onGround() && rectOverlap(r, b.outline, b.x, b.z) > 0.01)) return true;
+  const over = squares.reduce((s, r) => (meets(r, box) ? s + rectOverlap(r, b.outline, b.x, b.z) : s), 0);
   return over > 0 && over > OVER_SET_PIECE * rectOverlap(ANYWHERE, b.outline, b.x, b.z);
 };
 

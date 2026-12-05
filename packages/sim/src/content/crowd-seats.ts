@@ -8,6 +8,7 @@ import { groundY } from "./lublin/terrain";
 import { MAP_CHUNKS } from "./lublin/sites";
 // Not from `world-map`: its chunks lay the map's barriers clear of the crowd (ADR-0077), whose seats these are.
 import { GAME_ACTORS, WORLD_STREET_PROPS } from "./street-props";
+import { lazy, lazyArray } from "./lazy";
 
 /**
  * The residents' places at the street furniture (ADR-0050): sitting on the benches and in the
@@ -36,7 +37,7 @@ const hashOf = (x: number, z: number): number => {
 };
 
 /** The game's characters, each in the chunk of the map nearest it (`world-map`), on the ground. */
-const named = GAME_ACTORS.map((a) => a.spawn.position).filter((p) => Math.abs(p.y - groundY(p.x, p.z)) < 1);
+const named = lazy(() => GAME_ACTORS.map((a) => a.spawn.position).filter((p) => Math.abs(p.y - groundY(p.x, p.z)) < 1));
 
 const spotFits = (s: SeatSpot, bounds: { minX: number; maxX: number; minZ: number; maxZ: number }): boolean =>
   s.x >= bounds.minX &&
@@ -47,7 +48,7 @@ const spotFits = (s: SeatSpot, bounds: { minX: number; maxX: number; minZ: numbe
   nearestWall(s.x, s.z).d >= WALL_CLEARANCE &&
   bodyClearance(s.x, s.z) >= BODY_CLEARANCE &&
   !ACTIVITY_SPOTS.some((a) => Math.hypot(a.at.x - s.x, a.at.z - s.z) < OTHERS_CLEARANCE) &&
-  !named.some((p) => Math.hypot(p.x - s.x, p.z - s.z) < OTHERS_CLEARANCE);
+  !named().some((p) => Math.hypot(p.x - s.x, p.z - s.z) < OTHERS_CLEARANCE);
 
 const chunkSpots = (chunk: string, bounds: { minX: number; maxX: number; minZ: number; maxZ: number }, items: readonly StreetPropItem[]): CrowdSpot[] => {
   const groups = items
@@ -67,5 +68,8 @@ const chunkSpots = (chunk: string, bounds: { minX: number; maxX: number; minZ: n
   );
 };
 
-/** The furniture's crowd spots of every chunk, in the chunk table's order. */
-export const SEAT_SPOTS: readonly CrowdSpot[] = MAP_CHUNKS.flatMap((c) => chunkSpots(c.id, c.bounds, WORLD_STREET_PROPS[c.id] ?? []));
+/**
+ * The furniture's crowd spots of every chunk, in the chunk table's order. On first use (ADR-0115 B3b3b): they read
+ * the walls, the terrain, the furniture of every chunk and the places of the named characters.
+ */
+export const SEAT_SPOTS: readonly CrowdSpot[] = lazyArray(() => MAP_CHUNKS.flatMap((c) => chunkSpots(c.id, c.bounds, WORLD_STREET_PROPS[c.id] ?? [])));
