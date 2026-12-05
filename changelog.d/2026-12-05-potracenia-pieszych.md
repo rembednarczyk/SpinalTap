@@ -1,0 +1,1 @@
+Potrącenia pieszych z fizyką: rzut zależny od prędkości i przodu auta, śmierć z krzywej ryzyka zamiast progu, przejechanie leżącego z podskokiem auta, potrącani także przechodnie tła i uzbrojeni wrogowie (ADR-0118 etap 1).
