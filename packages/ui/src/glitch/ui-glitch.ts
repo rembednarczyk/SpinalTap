@@ -20,8 +20,8 @@ import "./ui-glitch.css";
 /** What a click glitches: the overlay's controls. */
 export const GLITCH_TARGETS = 'button, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"], a[href]';
 
-/** What glitches as it comes up: the menu screens, the dialogs and sheets over the game, the job's card, a conversation. */
-export const GLITCH_WINDOWS = '.screen, [role="dialog"], [role="alertdialog"], .debrief, .dialogue';
+/** What glitches as it comes up: the menu screens, the settings (a view of the title and pause screens), the dialogs and sheets over the game, the job's card, a conversation. */
+export const GLITCH_WINDOWS = '.screen, .settings, [role="dialog"], [role="alertdialog"], .debrief, .dialogue';
 
 /** A click's burst, ms (decision 5.12: a short flash of about 150-250 ms). */
 export const HIT_MS = 180;
