@@ -1,6 +1,6 @@
 import type { ClockPort } from "@seki/core";
 import { type MapIntents, type MapMarkerVm, type MapRouteVm, type MapWaypointVm, type UiStore, patchUi } from "@seki/ui";
-import { ARRIVED, type GpsGoal, createGpsTracker } from "../gps/gps-tracker";
+import { ARRIVED, type GpsGoal, type GpsTracker, createGpsTracker } from "../gps/gps-tracker";
 
 /**
  * The GPS (ADR-0106): the player's own waypoint from the map tab, and the route to it or, without
@@ -41,7 +41,7 @@ export const gpsGoal = (waypoint: Point | null, markers: readonly MapMarkerVm[],
 
 export class GpsController implements MapIntents {
   private waypoint: MapWaypointVm | null = null;
-  private readonly track: ReturnType<typeof createGpsTracker>;
+  private readonly track: GpsTracker;
 
   /** `clock` spreads the route's search over frames (ADR-0115 B3); without it a search ends in its frame. */
   constructor(
@@ -61,9 +61,10 @@ export class GpsController implements MapIntents {
     patchUi(this.ui, { mapWaypoint: null });
   }
 
-  /** A new game or a load: no waypoint carries over. */
+  /** A new game or a load: no waypoint, route or search under way carries over. */
   reset(): void {
     this.clearWaypoint();
+    this.track.reset();
   }
 
   /**

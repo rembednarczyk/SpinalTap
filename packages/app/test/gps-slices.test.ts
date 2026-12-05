@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ClockPort } from "@seki/core";
 import { PLAYER_SPAWN } from "@seki/sim";
-import type { MapRouteVm } from "@seki/ui";
+import { type MapMarkerVm, type MapRouteVm, createUiStore } from "@seki/ui";
+import { GpsController } from "../src/controllers/gps-controller";
 import { type GpsGoal, createGpsTracker } from "../src/gps/gps-tracker";
 import { findRoute, pullStraight, routeSteps } from "../src/gps/route";
 import { BLOCKED, WALK, type WalkGrid } from "../src/gps/walk-grid";
@@ -88,6 +89,53 @@ describe("the GPS route's search in slices (ADR-0115 B3)", () => {
     expect(shown.length).toBeGreaterThan(10);
     expect(shown.slice(0, -1).every((r) => r === first)).toBe(true);
     expect(shown.at(-1)?.points.slice(2)).toEqual(findRoute(whole, START, FAR)?.points.slice(2));
+  });
+
+  it("shows no route found from far off while it searches from where the player was moved to", () => {
+    // A teleport: the quest's route from the start stays a straight line across the city until the new one ends.
+    const g = pagedWalkGrid();
+    const track = createGpsTracker(() => g, tickingClock());
+    const near: GpsGoal = { ...NEAR, to: "quest" };
+    let first: MapRouteVm | null = null;
+    for (let frame = 0; !first && frame < 500; frame++) first = track(START, near);
+    expect(first).not.toBeNull();
+    const shown: (MapRouteVm | null)[] = [];
+    while (!shown.at(-1) && shown.length < 5000) shown.push(track(FAR, near));
+    expect(shown.length).toBeGreaterThan(1);
+    expect(shown.slice(0, -1).every((r) => r === null)).toBe(true);
+    expect(shown.at(-1)?.points.slice(2)).toEqual(findRoute(whole, FAR, NEAR)?.points.slice(2));
+  });
+
+  it("forgets the route and the search under way on a new game or a load", () => {
+    const g = pagedWalkGrid();
+    const track = createGpsTracker(() => g, tickingClock());
+    const near: GpsGoal = { ...NEAR, to: "quest" };
+    let first: MapRouteVm | null = null;
+    for (let frame = 0; !first && frame < 500; frame++) first = track(START, near);
+    // A far search under way, the quest's route on screen meanwhile.
+    expect(track(START, { ...FAR, to: "waypoint" })).toBe(first);
+    track.reset();
+    // Where the player stands is still on the old route, but it was the other game's.
+    const target: GpsGoal = { x: NEAR.x + 20, z: NEAR.z, to: "target" };
+    const shown: (MapRouteVm | null)[] = [];
+    while (!shown.at(-1) && shown.length < 5000) shown.push(track(START, target));
+    expect(shown.slice(0, -1).every((r) => r === null)).toBe(true);
+    expect(shown.at(-1)?.to).toBe("target");
+  });
+
+  it("drops the route on a new game or a load in the session's GPS too", () => {
+    const gps = new GpsController(createUiStore(), tickingClock());
+    const quest: MapMarkerVm[] = [{ id: "q", kind: "quest", x: NEAR.x, z: NEAR.z }];
+    let first: MapRouteVm | null = null;
+    for (let frame = 0; !first && frame < 500; frame++) first = gps.frame(START, quest, true).mapRoute;
+    expect(first?.to).toBe("quest");
+    gps.reset();
+    // The loaded game's target is far off: its route takes frames, and the other game's quest route is not shown meanwhile.
+    const target: MapMarkerVm[] = [{ id: "t", kind: "target", x: FAR.x, z: FAR.z }];
+    const shown: (MapRouteVm | null)[] = [];
+    while (!shown.at(-1) && shown.length < 5000) shown.push(gps.frame(START, target, true).mapRoute);
+    expect(shown.length).toBeGreaterThan(1);
+    expect(shown.at(-1)?.to).toBe("target");
   });
 
   it("takes a step a frame however slow the frames are", () => {

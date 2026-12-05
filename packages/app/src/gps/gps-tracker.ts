@@ -13,7 +13,9 @@ import { cityWalkGrid } from "./walk-pages";
  * Method of Nystrom's "Game Programming Patterns", as the engine's `LanePlanner` plans the drones'
  * ways), and the route shown before stays until the new one is found: the first route into a part
  * of the city the grid has not painted yet paints its pages over frames, not in one that stalls.
- * Without a clock (tests, tools) a search ends in the frame it starts.
+ * It stays only while the player keeps to it: one moved off it (a teleport) sees no route until the
+ * new one, not a straight line across the city to the old one. `reset` (a new game, a load) forgets
+ * the route and the search under way. Without a clock (tests, tools) a search ends in the frame it starts.
  */
 
 export interface GpsGoal {
@@ -75,16 +77,22 @@ const remaining = (route: GpsRoute, p: Point, to: MapRouteGoal): MapRouteVm => {
 
 const sameRoute = (a: MapRouteVm | null, b: MapRouteVm): boolean => a !== null && a.to === b.to && a.length === b.length && a.points.length === b.points.length && a.points.every((v, i) => v === b.points[i]);
 
-/** A search under way: its steps and the goal it leads to. */
+/** A search under way: its steps, where it starts and the goal it leads to. */
 interface Job {
   readonly steps: RouteSteps<GpsRoute | null>;
+  readonly from: Point;
   readonly to: MapRouteGoal;
 }
 
+/** The route for the player and goal of a frame; `reset` forgets the route and the search under way. */
+export type GpsTracker = ((player: Point | null, goal: GpsGoal | null) => MapRouteVm | null) & { readonly reset: () => void };
+
 /** A tracker over `grid` (Lublin's, built on the first route, by default), its searches in slices of `clock`'s frames when given one. */
-export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: ClockPort | null = null) => {
+export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: ClockPort | null = null): GpsTracker => {
   let route: GpsRoute | null = null;
   let routeTo: MapRouteGoal | null = null;
+  /** Where the shown route was searched from: inside a building it starts at the nearest open cell, metres off. */
+  let routeFrom: Point | null = null;
   let goalKey: string | null = null;
   let searchedFrom: Point | null = null;
   let shown: MapRouteVm | null = null;
@@ -94,11 +102,23 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
     job?.steps.return(null);
     job = null;
   };
+  const reset = () => {
+    drop();
+    route = null;
+    routeTo = null;
+    routeFrom = null;
+    goalKey = null;
+    searchedFrom = null;
+    shown = null;
+    lastFrame = null;
+  };
   const search = (from: Point, goal: GpsGoal) => {
     drop();
-    job = { steps: routeSteps(grid(), from, goal), to: goal.to };
     searchedFrom = { x: from.x, z: from.z };
+    job = { steps: routeSteps(grid(), from, goal), from: searchedFrom, to: goal.to };
   };
+  /** The player keeps to the route: on it, or still where it was searched from. */
+  const keepsTo = (r: GpsRoute, from: Point, p: Point) => nearestSegment(r.points, p).dist <= OFF_ROUTE || Math.hypot(p.x - from.x, p.z - from.z) <= OFF_ROUTE;
   /** Runs the search under way for this frame's slice (to its end without a clock); the route once it ends. */
   const advance = () => {
     const now = clock?.now() ?? 0;
@@ -111,20 +131,16 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
       if (s.done) {
         route = s.value;
         routeTo = job.to;
+        routeFrom = job.from;
         job = null;
         return;
       }
       if (clock && clock.now() >= until) return;
     }
   };
-  return (player: Point | null, goal: GpsGoal | null): MapRouteVm | null => {
+  const track = (player: Point | null, goal: GpsGoal | null): MapRouteVm | null => {
     if (!player || !goal || Math.hypot(goal.x - player.x, goal.z - player.z) < ARRIVED) {
-      drop();
-      route = null;
-      routeTo = null;
-      goalKey = null;
-      shown = null;
-      lastFrame = null;
+      reset();
       return null;
     }
     const key = `${goal.to}:${snap(goal.x, GOAL_SNAP)}:${snap(goal.z, GOAL_SNAP)}`;
@@ -136,8 +152,8 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
       search(player, goal);
     }
     advance();
-    // Until a new search ends the route found before stays, to the goal it was found for.
-    if (!route || !routeTo) {
+    // Until a new search ends the route found before stays, to the goal it was found for, while the player keeps to it.
+    if (!route || !routeTo || !routeFrom || (job && !keepsTo(route, routeFrom, player))) {
       shown = null;
       return null;
     }
@@ -145,4 +161,5 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
     if (!sameRoute(shown, next)) shown = next;
     return shown;
   };
+  return Object.assign(track, { reset });
 };
