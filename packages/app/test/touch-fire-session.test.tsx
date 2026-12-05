@@ -9,6 +9,7 @@ import { sanitizeSettings } from "../src/settings";
 import { buttonModesFor } from "../src/controls";
 import { feedTouchFire } from "../src/touch-fire";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
+import { giveKaitoPistol } from "./story-helpers";
 
 /**
  * The touch fire button that aims (ADR-0072 etap 1), through the real on-screen controls, the
@@ -23,6 +24,7 @@ const start = (settings: Partial<SettingsVm> = {}) => {
   const game = mountGame({ seed: 7, touch: true, pad: input.virtualPad });
   fireEvent.click(screen.getByRole("button", { name: "New Game" }));
   fireEvent.click(screen.getByRole("button", { name: "Start" }));
+  run(() => giveKaitoPistol(game.session));
   game.step(2);
   run(() => patchUi(game.ui, { settings: { ...game.ui.getState().settings, ...settings } }));
   return game;

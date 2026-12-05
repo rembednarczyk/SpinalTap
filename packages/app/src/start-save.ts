@@ -7,6 +7,7 @@ import {
   type SaveSnapshot,
   WEAPON_CATALOG,
   addInstance,
+  grantWeapon,
   hasItemLevel,
   setAlias,
   xpForLevel,
@@ -18,8 +19,9 @@ import { GENZO_SPOT, ground, playerStatsOf } from "@seki/sim";
  * A new game's state taken further on: what the slice needs and nothing the content does not have.
  * - Level 12 with its XP; the 11 attribute and 11 perk points of the levels left to spend, as a
  *   save raised to a level has them (`enemy-level-session`): the build is the player's.
- * - The new game's kit at her level (loot lies at the player's level ± 2, ADR-0059): Unity-9, the
- *   jacket and the cargo pants at level 12, and Tessen's AR-5 of the armoury's chest (common, the
+ * - The new game's kit at her level (loot lies at the player's level ± 2, ADR-0059): the jacket and
+ *   the cargo pants, and Kaito's Unity-9 with its 48 rounds (M0's first meeting hands it over since
+ *   the decision of 5.12; a new game has no weapon) at level 12, and Tessen's AR-5 of the armoury's chest (common, the
  *   tier of Oyaji's stock and the chest's) at level 12 in the primary slot, loaded and in hand.
  * - Four magazines of 5.56 in reserve (the chest's 90 rounded to whole magazines) and three medkits.
  * - The alias Kaito gives her in M0, the rest of the story as a new game: Genzō offers W-3 at once
@@ -43,8 +45,9 @@ const atSliceLevel = (item: ItemInstance): ItemInstance => (hasItemLevel(item.de
 /** The domain of a new game raised to the slice: the level, the kit and the AR-5 in hand. */
 export const w3SliceDomain = (domain: DomainState): DomainState => {
   const levels = W3_SLICE_LEVEL - MIN_LEVEL;
-  const kit = { ...domain.inventory, items: domain.inventory.items.map(atSliceLevel), stacks: { ...domain.inventory.stacks, medkit: W3_SLICE_KIT.medkits } };
-  const rifle = addInstance(kit, domain.equipment, "tessen_ar5", { rarity: "common", level: W3_SLICE_LEVEL }, { loaded: WEAPON_CATALOG.tessen_ar5.magazine });
+  const pistol = grantWeapon(domain, "unity9", WEAPON_CATALOG.unity9.magazine, 4 * WEAPON_CATALOG.unity9.magazine);
+  const kit = { ...pistol.inventory, items: pistol.inventory.items.map(atSliceLevel), stacks: { ...pistol.inventory.stacks, medkit: W3_SLICE_KIT.medkits } };
+  const rifle = addInstance(kit, pistol.equipment, "tessen_ar5", { rarity: "common", level: W3_SLICE_LEVEL }, { loaded: WEAPON_CATALOG.tessen_ar5.magazine });
   // A new game's bag holds three pieces of its 24 cells.
   if (!rifle.ok) throw new Error("the slice's AR-5 does not fit the bag");
   return {
@@ -57,8 +60,8 @@ export const w3SliceDomain = (domain: DomainState): DomainState => {
       unspent: { attribute: levels * ATTRIBUTE_POINTS_PER_LEVEL, perk: levels * PERK_POINTS_PER_LEVEL },
     },
     inventory: rifle.inventory,
-    equipment: { ...domain.equipment, primary: rifle.item.uid, active: "primary" },
-    ammo: { ...domain.ammo, "556": W3_SLICE_KIT.rifleRounds },
+    equipment: { ...pistol.equipment, primary: rifle.item.uid, active: "primary" },
+    ammo: { ...pistol.ammo, "556": W3_SLICE_KIT.rifleRounds },
   };
 };
 

@@ -11,8 +11,12 @@ import {
   MEMORY_CATALOG,
   type ProgressEvent,
   QUEST_DEFINITIONS,
+  type PayDeduction,
   type ReputationCause,
   type RewardItem,
+  type WeaponId,
+  grantWeapon,
+  questPay,
   changeReputation,
   contractFailedFlag,
   contractKind,
@@ -93,6 +97,36 @@ export const grantItems = (ctx: SimContext, items: readonly RewardItem[]): void 
     ctx.state.domain = { ...d, inventory: r.inventory };
     ctx.bus.emit("ItemAdded", { ref: { stack: item }, defId: item, qty: r.added, source: "quest" });
   }
+};
+
+/**
+ * A weapon handed over by a quest (ADR-0108, the first pistol): into its empty slot or the bag,
+ * with its rounds (`grantWeapon`). The piece is reported as any reward's (`ItemAdded`), equipped as
+ * by a command (`ItemEquipped`), and `flag` goes up only when it was handed over.
+ */
+export const grantQuestWeapon = (ctx: SimContext, weapon: WeaponId, loaded: number, rounds: number, flag?: string): void => {
+  const d = ctx.state.domain;
+  const r = grantWeapon(d, weapon, loaded, rounds);
+  ctx.state.domain = { ...d, inventory: r.inventory, equipment: r.equipment, ammo: r.ammo };
+  if (!r.item) return;
+  ctx.bus.emit("ItemAdded", { ref: { uid: r.item.uid }, defId: r.item.def, qty: 1, source: "quest" });
+  if (r.slot) ctx.bus.emit("ItemEquipped", { uid: r.item.uid, slot: r.slot, replaced: null });
+  if (flag) raiseFlag(ctx, flag);
+};
+
+/**
+ * A quest step's pay with its summary card (ADR-0108): the rate after the fixers' standing, less
+ * what the giver keeps back, into the wallet, then `QuestDebrief` for the card.
+ */
+export const payQuest = (ctx: SimContext, questId: string, title: string, amount: number, deductions: readonly PayDeduction[]): void => {
+  const d = ctx.state.domain;
+  const pay = questPay(amount, deductions, d.reputation.fixers, d.flags);
+  const r = credit(d.wallet, pay.paid);
+  if (r.ok && pay.paid > 0) {
+    ctx.state.domain = { ...d, wallet: r.wallet };
+    ctx.bus.emit("EddiesChanged", { balance: r.wallet.eddies, delta: pay.paid });
+  }
+  ctx.bus.emit("QuestDebrief", { questId, title, ...pay });
 };
 
 /** Puts a container into the domain (the loot system spawns its bag) and reports it. */

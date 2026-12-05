@@ -3,7 +3,7 @@ import { type DomainEvents, SECONDS_PER_HOUR, type Vec3 } from "@seki/core";
 import { JUMP_SPEED, Simulation, type Entity, aabbFromCenter, gangerEntity, ground } from "../src";
 import { withCarry } from "../src/world/bodies";
 import { BALCONY_TOP, MARKET_PLACE, OLD_MARKET_CHUNK, market } from "./fixtures/old-market";
-import { STREET_START, collect, input, run, teleportPlayer } from "./helpers";
+import { STREET_START, collect, input, run, teleportPlayer, armedSim } from "./helpers";
 import { CROUCH, patrol, quietStreet, stallholder, takeDown, ticks, victim, walkAway } from "./takedown-scenes";
 
 /**
@@ -42,7 +42,7 @@ const shoulder = (sim: Simulation): Entity => {
 describe("a body on her shoulder rules out (ADR-0065)", () => {
   it("the fire escape ladder: she walks into it and stays on the ground", () => {
     const climbs = (carry: boolean): number => {
-      const sim = Simulation.create({ seed: 1, chunks: [OLD_MARKET_CHUNK] });
+      const sim = armedSim({ seed: 1, chunks: [OLD_MARKET_CHUNK] });
       const start = market(73.2, 0, 65.6);
       teleportPlayer(sim, start, Math.PI);
       run(sim, 2);
@@ -67,7 +67,7 @@ describe("a body on her shoulder rules out (ADR-0065)", () => {
 
   it("a pull-up onto a ledge: in the air against a wall she slides down instead of catching it", () => {
     const mantles = (carry: boolean): number => {
-      const sim = Simulation.create({ seed: 1 });
+      const sim = armedSim({ seed: 1 });
       const o = STREET_START;
       const c = { x: o.x, y: o.y + 1.1, z: o.z + 1.7 };
       sim.world.add({ id: 90001, position: c, prevPosition: c, yaw: 0, prevYaw: 0, pitch: 0, solid: aabbFromCenter(c, { x: 3, y: 2.2, z: 2 }) });
@@ -91,7 +91,7 @@ describe("a body on her shoulder rules out (ADR-0065)", () => {
 
   it("a street scene: the poet does not stop her while she carries a body", () => {
     const evening = (): Simulation => {
-      const snap = Simulation.create({ seed: 6 }).snapshot(null, "t", "");
+      const snap = armedSim({ seed: 6 }).snapshot(null, "t", "");
       const sim = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, flags: ["met_fixer"], clock: { seconds: 21 * SECONDS_PER_HOUR } } });
       run(sim, 1);
       return sim;
@@ -195,7 +195,7 @@ describe("hidden and found, whatever the geometry and whoever came first (ADR-00
   });
 
   it("the weapon slots in the character menu: no drawing or holstering through the equipment (G-164)", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     teleportPlayer(sim, STREET_START, 0);
     run(sim, 2);
     for (const g of [...sim.world.with("ai")]) sim.world.remove(g);

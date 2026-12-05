@@ -66,6 +66,8 @@ test.describe("M0 smoke", () => {
     await expect(dialogue).toContainText("walking corpse");
     await dialogue.getByRole("button", { name: /Who are you/ }).click();
     await dialogue.getByRole("button", { name: /Fine\. Seki Senshi/ }).click();
+    // Kaito hands over his pistol (decision of 5.12): either answer ends the meeting.
+    await dialogue.getByRole("button", { name: /I'll take it\./ }).click();
     await dialogue.getByRole("button", { name: /End conversation/ }).click();
     await expect(dialogue).toBeHidden();
     await step(page, 2);

@@ -3,6 +3,7 @@ import {
   type AudioPort,
   type CameraMode,
   type DespawnReason,
+  type DomainState,
   EMPTY_INPUT,
   type EntityId,
   type EffectDescriptor,
@@ -13,6 +14,7 @@ import {
   type LightningStrike,
   type Weather,
   contractTag,
+  grantWeapon,
   progressFlag,
 } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
@@ -69,6 +71,23 @@ export const setup = (store = new MemorySaveStore(), sound: AudioPort = audio, s
 };
 
 export type Ui = ReturnType<typeof createUiStore>;
+
+/**
+ * Kaito's Unity-9 in her hand, drawn, with 12 in the magazine and 48 rounds, handed over as the
+ * first meeting does it (`grantWeapon`) but without the meeting: a new game has no weapon until
+ * then (decision of 5.12). The game is reloaded from its own snapshot, so the pistol is in hand at
+ * once, as the old start had it.
+ */
+export const giveKaitoPistol = (s: GameSession): void => {
+  const snap = s.saves.snapshot();
+  s.restore({ ...snap, domain: withKaitoPistol(snap.domain) }, false);
+};
+
+/** A domain with Kaito's Unity-9 in its slot, 12 loaded and 48 rounds, as `giveKaitoPistol` hands it over. */
+export const withKaitoPistol = (d: DomainState): DomainState => {
+  const g = grantWeapon(d, "unity9", 12, 48);
+  return { ...d, inventory: g.inventory, equipment: g.equipment, ammo: g.ammo };
+};
 
 export const steps = (s: GameSession, n: number, input: InputFrame = EMPTY_INPUT) => {
   for (let i = 0; i < n; i++) s.step(input);

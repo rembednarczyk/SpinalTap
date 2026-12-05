@@ -1,19 +1,21 @@
 import { EMPTY_INPUT, degToRad } from "@seki/core";
 import { AimAssist } from "@seki/engine";
-import { type Entity, Simulation, chestOf, eyeOf, gangerEntity, ground } from "@seki/sim";
+import { type Entity, type Simulation, chestOf, eyeOf, gangerEntity, ground } from "@seki/sim";
 import { DEFAULT_SETTINGS } from "@seki/ui";
 import { describe, expect, it } from "vitest";
 import { aimTargetAlong, aimTargetsFor, feedAimAssist } from "../src/aim-assist-feed";
 import { SETTINGS_KEY, loadSettings, sanitizeSettings } from "../src/settings";
+import { armedSim } from "../../sim/test/helpers";
 
 /*
  * The simulation's targets as the engine's assist sees them (ADR-0072, stage 3): angles along the
  * aim axis, and in TPP only what the shoulder the shots start from sees. Plac Litewski, facing
- * north; nothing steps after the setup.
+ * north, with Kaito's pistol in hand (`armedSim`: a new game has no weapon since 5.12); nothing
+ * steps after the setup.
  */
 
 const square = (seed = 7, tpp = false): Simulation => {
-  const sim = Simulation.create({ seed });
+  const sim = armedSim({ seed });
   for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
   if (tpp) sim.step({ ...EMPTY_INPUT, toggleCamera: true });
   const p = sim.player()!;

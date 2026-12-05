@@ -23,7 +23,7 @@ import {
   stateHash,
 } from "../src";
 import type { Entity } from "../src";
-import { byKey, input, run, teleportPlayer } from "./helpers";
+import { byKey, input, run, teleportPlayer, armedSim } from "./helpers";
 
 const at = (x: number, z: number) => ({ x, y: 0, z });
 /** Hideo's stool at the SAKE bar on the Rynek. */
@@ -81,7 +81,7 @@ describe("activity plans (ADR-0040)", () => {
 
 describe("activities from the daily plan", () => {
   it("Hideo drinks at SAKE in the evening, stops when a shot sends him running and goes back to it", () => {
-    const sim = Simulation.create({ seed: 5 });
+    const sim = armedSim({ seed: 5 });
     skipTo(sim, hm(22));
     // On the Rynek, a few steps from the SAKE bar (ADR-0045).
     teleportPlayer(sim, spotNear(SAKE.x + 3, SAKE.z + 3), 0);
@@ -104,7 +104,7 @@ describe("activities from the daily plan", () => {
   });
 
   it("a guard on a post stands watch; an alerted one does not", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     const clock = sim.clock;
     const guard = { id: 1, position: at(0, 0), prevPosition: at(0, 0), yaw: 0, prevYaw: 0, pitch: 0, enemy: { type: "tessen_guard" }, ai: { home: at(0, 0), aggroRange: 18, attackRange: 20, alerted: false, watch: { yaw: 0, phase: 0 } } } as Entity;
     expect(activityOf(guard, clock)).toBe("guard");
@@ -166,7 +166,7 @@ describe("routines of the background passers-by (ADR-0040)", () => {
   });
 
   it("come in with their chunk, at most the cap of them, and walk on to the next spot of the routine", () => {
-    const sim = Simulation.create({ seed: 9 });
+    const sim = armedSim({ seed: 9 });
     expect(passersby(sim)).toHaveLength(0);
     sim.step();
     const here = passersby(sim, DEPTAK);
@@ -189,7 +189,7 @@ describe("routines of the background passers-by (ADR-0040)", () => {
   });
 
   it("are left out of the save and come back on their routine after a load, without changing the run", () => {
-    const sim = Simulation.create({ seed: 21 });
+    const sim = armedSim({ seed: 21 });
     run(sim, 30 * SIM_HZ, input({ moveZ: 1 }));
     const snap = roundTrip(sim.snapshot(null, "t", ""));
     expect(snap.entities.every((e) => !e.key.startsWith("passer"))).toBe(true);
@@ -206,7 +206,7 @@ describe("routines of the background passers-by (ADR-0040)", () => {
   });
 
   it("run from a shot like anyone, but never phone it in, and go back to their routine", () => {
-    const sim = Simulation.create({ seed: 9 });
+    const sim = armedSim({ seed: 9 });
     sim.step();
     const p = passersby(sim, DEPTAK)[0]!;
     // On the deptak the car wash crew would hear the shot and Ume would phone it in, and the

@@ -1,7 +1,7 @@
 import type { Health } from "../combat/combat-rules";
 import { AMMO_CATALOG, GARMENT_CATALOG, STACKABLE_CATALOG, type StackableDefinition, WEAPON_CATALOG, isGarmentId, isWeaponId } from "./catalog";
 import { type ItemGrade, MIN_ITEM_LEVEL, clampItemLevel, hasItemLevel } from "./grade";
-import type { AmmoId, ConsumableId, EquipSlot, InstanceDefId, ModSlot, Rarity, StackableId, TraitId, WeaponSlot } from "./types";
+import type { AmmoId, ConsumableId, EquipSlot, InstanceDefId, ModSlot, Rarity, StackableId, TraitId, WeaponId, WeaponSlot } from "./types";
 
 /** One piece with state of its own. Where it is (bag, slot, weapon) is said by `Equipment` and `mods`. */
 export interface ItemInstance {
@@ -72,17 +72,20 @@ export const newInstance = (uid: string, def: InstanceDefId, grade: Rarity | Ite
   return { uid, def, ...g };
 };
 
-/** What a new game starts with: Unity-9 loaded, jacket, cargo pants, a medkit and 48 rounds. */
+/**
+ * What a new game starts with: jacket, cargo pants and a medkit. No weapon: Kaito hands over the
+ * first pistol with the first job (quest reward of `find_fixer`, decision of 5.12).
+ */
 export const starterKit = (): { inventory: InventoryState; equipment: Equipment; ammo: AmmoPouch } => ({
   inventory: {
     stacks: { medkit: 1 },
-    items: [{ ...newInstance("i1", "unity9", "common"), loaded: 12 }, newInstance("i2", "seki_jacket", "common"), newInstance("i3", "cargo_pants", "common")],
+    items: [newInstance("i1", "seki_jacket", "common"), newInstance("i2", "cargo_pants", "common")],
     keyItems: [],
     capacity: BASE_CAPACITY,
-    nextUid: 4,
+    nextUid: 3,
   },
-  equipment: { ...EMPTY_EQUIPMENT, secondary: "i1", torso: "i2", legs: "i3" },
-  ammo: { "9mm": 48 },
+  equipment: { ...EMPTY_EQUIPMENT, torso: "i1", legs: "i2" },
+  ammo: {},
 });
 
 export const findItem = (inv: InventoryState, uid: string): ItemInstance | undefined => inv.items.find((i) => i.uid === uid);
@@ -243,3 +246,41 @@ export const addAmmo = (pouch: AmmoPouch, id: AmmoId, qty: number): { ammo: Ammo
 
 /** Sets the count of one ammo type (reloads); never below zero. */
 export const setAmmo = (pouch: AmmoPouch, id: AmmoId, qty: number): AmmoPouch => ({ ...pouch, [id]: Math.max(0, qty) });
+
+/** Does the player own a piece of `def` anywhere: in the bag, equipped or mounted. */
+export const ownsInstance = (inv: InventoryState, def: InstanceDefId): boolean => inv.items.some((i) => i.def === def);
+
+export interface WeaponGrant {
+  readonly inventory: InventoryState;
+  readonly equipment: Equipment;
+  readonly ammo: AmmoPouch;
+  /** The piece handed over; null when the player owns one of the model already or it did not fit. */
+  readonly item: ItemInstance | null;
+  /** The slot it went into; null when it went to the bag (or was not handed over). */
+  readonly slot: WeaponSlot | null;
+  /** Rounds that went into the pouch. */
+  readonly ammoAdded: number;
+}
+
+/**
+ * A weapon handed over by the story (ADR-0108, the first pistol): a common level-1 piece with
+ * `loaded` rounds in the magazine (up to its size), into its own slot when that is empty and to
+ * the bag otherwise (none when the bag is full), plus `rounds` of its ammo into the pouch. A
+ * player who owns a piece of the model already (a save from before the pistol came with the job)
+ * gets only the rounds.
+ */
+export const grantWeapon = (pockets: { inventory: InventoryState; equipment: Equipment; ammo: AmmoPouch }, def: WeaponId, loaded: number, rounds: number): WeaponGrant => {
+  const w = WEAPON_CATALOG[def];
+  const { inventory: inv, equipment: eq } = pockets;
+  const pouch = w.ammo ? addAmmo(pockets.ammo, w.ammo, rounds) : { ammo: pockets.ammo, added: 0 };
+  const none = { inventory: inv, equipment: eq, ammo: pouch.ammo, item: null, slot: null, ammoAdded: pouch.added };
+  if (ownsInstance(inv, def)) return none;
+  const patch = { loaded: Math.max(0, Math.min(Math.floor(loaded), w.magazine)) };
+  if (eq[w.slot] === null) {
+    const item = { ...newInstance(`i${inv.nextUid}`, def, "common"), ...patch };
+    const inventory = { ...inv, items: [...inv.items, item], nextUid: inv.nextUid + 1 };
+    return { inventory, equipment: { ...eq, [w.slot]: item.uid }, ammo: pouch.ammo, item, slot: w.slot, ammoAdded: pouch.added };
+  }
+  const r = addInstance(inv, eq, def, "common", patch);
+  return r.ok ? { ...none, inventory: r.inventory, item: r.item } : none;
+};

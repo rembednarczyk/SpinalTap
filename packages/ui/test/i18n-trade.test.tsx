@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { type InventoryState, addInstance, addStack, createReputation, starterKit } from "@seki/core";
+import { type InventoryState, addInstance, addStack, createReputation } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type CharacterStatsVm, DEFAULT_SETTINGS, GameUi, type TradeItemVm, type UiIntents, type UiState, type UiStore, createUiStore, patchUi } from "../src";
+import { armedKit } from "../../core/test/armed-kit";
 
 /**
  * Inventory, shops, bags and the character sheet in both languages (ADR-0056, stage 2a):
@@ -18,7 +19,7 @@ const STATS: CharacterStatsVm = { hp: 86, maxHp: 100, armor: { head: 2, torso: 3
 
 /** Starter kit plus an uncommon SMG, a rare revolver and scrap. */
 const bag = () => {
-  const { inventory, equipment, ammo } = starterKit();
+  const { inventory, equipment, ammo } = armedKit();
   let inv: InventoryState = inventory;
   for (const [def, rarity] of [
     ["hebi_smg", "uncommon"],

@@ -72,14 +72,21 @@ const aimIn = async (page: Page): Promise<void> => {
   expect(aim).toBe(1);
 };
 
-/** A rifle in the primary slot and a baton in the melee one, besides the starting pistol; a DMR and a sword in the bag. */
+/**
+ * Kaito's Unity-9 in the secondary slot (a new game has no weapon until the first job, decision
+ * of 5.12), a rifle in the primary slot and a baton in the melee one; a DMR and a sword in the bag.
+ */
 const arm = (page: Page) =>
   page.evaluate(() => {
     const s = window.__seki!;
-    const { inventory: inv, equipment } = s.session.saves.snapshot().domain;
+    const { inventory: inv, equipment, ammo } = s.session.saves.snapshot().domain;
     const weapon = (uid: string, def: string, loaded: number) => ({ uid, def, rarity: "common", level: 1, loaded, mods: {} });
-    const items = [...inv.items, weapon("i90", "tessen_ar5", 30), weapon("i91", "baton", 0), weapon("i92", "shirasaya", 0), weapon("i93", "kagero_dmr", 6)];
-    s.jump({ inventory: { ...inv, items: items as unknown as typeof inv.items, nextUid: 94 }, equipment: { ...equipment, primary: "i90", melee: "i91" } });
+    const items = [...inv.items, weapon("i89", "unity9", 12), weapon("i90", "tessen_ar5", 30), weapon("i91", "baton", 0), weapon("i92", "shirasaya", 0), weapon("i93", "kagero_dmr", 6)];
+    s.jump({
+      inventory: { ...inv, items: items as unknown as typeof inv.items, nextUid: 94 },
+      equipment: { ...equipment, secondary: "i89", primary: "i90", melee: "i91" },
+      ammo: { ...ammo, "9mm": 48 },
+    });
   });
 
 /** Another weapon of the bag in a slot, as the inventory does it (the DMR as the primary, the sword as the melee one). */

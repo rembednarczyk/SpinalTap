@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, type SaveSnapshot, hm } from "@seki/core";
 import { type CrowdDensity, Simulation, ground, stateHash } from "../src";
-import { collect, input, teleportPlayer } from "./helpers";
+import { collect, input, teleportPlayer, armedSim } from "./helpers";
 
 /**
  * The crowd (ADR-0041) and the traffic (ADR-0050) are never saved, so they change no outcome:
@@ -24,7 +24,7 @@ const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s
 
 /** A morning on the deptak (8:00, the traffic on its timetable), the player off the carriageway. */
 const deptak = (crowd: CrowdDensity): Simulation => {
-  const sim = Simulation.create({ seed: 1234, crowd });
+  const sim = armedSim({ seed: 1234, crowd });
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
   sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
   sim.step();

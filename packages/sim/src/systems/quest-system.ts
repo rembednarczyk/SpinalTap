@@ -1,12 +1,13 @@
 import { QUEST_DEFINITIONS, type QuestDefinition, type QuestReward, evaluateQuests, stepObjective } from "@seki/core";
 import type { SimContext, System } from "../world/context";
-import { adjustReputation, grantEddies, grantItems, grantMemory } from "../world/domain-ops";
+import { adjustReputation, grantEddies, grantItems, grantMemory, grantQuestWeapon, payQuest } from "../world/domain-ops";
 import { grantXp } from "../world/progression-ops";
 
-const applyReward = (ctx: SimContext, reward: QuestReward): void => {
+const applyReward = (ctx: SimContext, quest: QuestDefinition | undefined, reward: QuestReward): void => {
   switch (reward.type) {
     case "eddies":
-      grantEddies(ctx, reward.amount);
+      if (reward.debrief || reward.deductions) payQuest(ctx, quest?.id ?? "", quest?.title ?? "", reward.amount, reward.deductions ?? []);
+      else grantEddies(ctx, reward.amount);
       break;
     case "reputation":
       adjustReputation(ctx, reward.faction, reward.delta);
@@ -16,6 +17,9 @@ const applyReward = (ctx: SimContext, reward: QuestReward): void => {
       break;
     case "items":
       grantItems(ctx, reward.items);
+      break;
+    case "weapon":
+      grantQuestWeapon(ctx, reward.weapon, reward.loaded, reward.ammo, reward.flag);
       break;
   }
 };
@@ -34,7 +38,8 @@ export const questSystemOf = (definitions: readonly QuestDefinition[]): System =
     if (transitions.length === 0) return;
     ctx.state.domain = { ...ctx.state.domain, quests: log };
     for (const t of transitions) {
-      for (const r of t.rewards) applyReward(ctx, r);
+      const quest = definitions.find((q) => q.id === t.questId);
+      for (const r of t.rewards) applyReward(ctx, quest, r);
       if (t.xp > 0) grantXp(ctx, t.xp, "quest");
       if (t.type !== "completed") ctx.bus.emit("QuestAdvanced", { questId: t.questId, stepId: t.step.id, objective: stepObjective(t.step, ctx.state.domain.flags) });
       else ctx.bus.emit("QuestCompleted", { questId: t.questId, title: t.title });

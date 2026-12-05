@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type CyberwareLoadout, type DomainState, type ItemInstance, type PerkId, SECOND_HEART_COOLDOWN, WEAPON_CATALOG, addStack } from "@seki/core";
 import { DASH_COOLDOWN, SIM_DT, Simulation, cyberCapacityOf, freshPerks, gangerEntity, playerStatsOf, type Entity } from "../src";
-import { collect, input, run, streetSim } from "./helpers";
+import { collect, input, run, streetSim, armedSim } from "./helpers";
 import { patchDomain, withPerks } from "./perk-scenes";
 
 /*
@@ -91,7 +91,7 @@ describe("Might", () => {
 describe("Reflex", () => {
   it("Quick Reload: the player's reload takes 30% less at two ranks", () => {
     const reload = (bought: boolean) => {
-      const sim = withPerks(Simulation.create({ seed: 5 }), { reflex_quick_reload: 2 }, bought);
+      const sim = withPerks(armedSim({ seed: 5 }), { reflex_quick_reload: 2 }, bought);
       const started = collect<{ duration: number }>(sim, "ReloadStarted");
       run(sim, ticks(1.3), input({ fire: true }));
       sim.step(input({ reload: true }));

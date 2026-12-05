@@ -3,6 +3,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { eyeHeightAt } from "@seki/sim";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
+import { giveKaitoPistol } from "./story-helpers";
 
 /**
  * Crouch, aim down sights and the baton on the real HUD (formerly e2e/combat-posture.spec.ts
@@ -14,6 +15,7 @@ const start = (seed = 7) => {
   const game = mountGame({ seed });
   fireEvent.click(screen.getByRole("button", { name: "New Game" }));
   fireEvent.click(screen.getByRole("button", { name: "Start" }));
+  run(() => giveKaitoPistol(game.session));
   game.step(2);
   return game;
 };

@@ -3,7 +3,7 @@ import { type Contract, W3_VIRUS_ITEM, contractAlarmFlag, lockerKey } from "@sek
 import { GENZO_SPOT, SIM_HZ, W3_LAYOUT, W3_LOCKER_14, W3_MANAGER_WINDOW, W3_NAV, W3_PATROL_MANAGER, W3_SMOKER, W3_TECHNICIANS, W3_Y, routeLapSeconds, routePose } from "@seki/sim";
 import { translate } from "@seki/ui";
 import { contentText } from "../src/content-text";
-import { allText, frame, setup, steps, teleport } from "./story-helpers";
+import { allText, frame, giveKaitoPistol, setup, steps, teleport } from "./story-helpers";
 import type { GameSession } from "../src/game-session";
 
 /**
@@ -18,6 +18,8 @@ type Ui = ReturnType<typeof setup>["ui"];
 const start = () => {
   const s = setup();
   s.session.newGame();
+  // Kaito's pistol in hand, as a new game had it before the decision of 5.12.
+  giveKaitoPistol(s.session);
   steps(s.session, 2);
   return s;
 };

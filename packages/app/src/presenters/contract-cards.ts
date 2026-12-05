@@ -1,9 +1,9 @@
 import type { Contract } from "@seki/core";
 import { patchUi } from "@seki/ui";
-import { bonusVm, debriefVm } from "../contract-hud";
+import { bonusVm, debriefVm, questDebriefVm } from "../contract-hud";
 import type { HudPart, HudPartContext, HudPatch } from "./hud-part";
 
-/** Contract cards (ADR-0028): the condition bonus while a contract runs, the debrief after it. */
+/** Contract cards (ADR-0028): the condition bonus while a contract runs, the debrief after it (and after a story job paid with a card). */
 export class ContractCards implements HudPart {
   readonly offs: readonly (() => void)[];
   private lastContract: Contract | null = null;
@@ -21,6 +21,8 @@ export class ContractCards implements HudPart {
         const contract = this.lastContract?.id === e.contractId ? this.lastContract : null;
         patchUi(ui, { debrief: debriefVm(e, contract, ui.getState().settings.locale) });
       }),
+      // A story job paid with its card (the first job, less Kaito's pistol; ADR-0108).
+      bus.on("QuestDebrief", (e) => patchUi(ui, { debrief: questDebriefVm(e, ui.getState().settings.locale) })),
     ];
   }
 

@@ -19,13 +19,13 @@ import {
   ammoIcon,
   createReputation,
   itemIcon,
-  starterKit,
 } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CREDITS, GameUi, type UiIntents, type UiState, type UiStore, type WeaponStripVm, createUiStore, patchUi } from "../src";
 import { GAME_ICON_SOURCES } from "../src/icons/game-icon-paths";
 import { ICON_PATHS } from "../src/icons/icon-paths";
 import { ICON_BACKGROUNDS, RARITY_INK, SELECT_INK } from "../src/icons/rarity-ink";
+import { KIT, armedKit } from "../../core/test/armed-kit";
 
 /** Item icons in the bag, the slots, the pouch, on the counter and in the HUD (ADR-0073, stages 1 and 2). */
 
@@ -50,7 +50,7 @@ const intents = (): UiIntents => {
 
 /** The starter kit plus one piece of every instance kind (weapons in turn through the rarities) and one stack of each. */
 const fullBag = () => {
-  const { inventory, equipment, ammo } = starterKit();
+  const { inventory, equipment, ammo } = armedKit();
   let inv: InventoryState = { ...inventory, capacity: 80 };
   const add = (def: InstanceDefId, rarity: Rarity) => {
     const r = addInstance(inv, equipment, def, rarity);
@@ -231,9 +231,9 @@ describe("the bag", () => {
 });
 
 describe("the equipment slots", () => {
-  /** The starter kit's pieces, equipped, in rarities whose frames would otherwise be lost (G-410). */
-  const TIERS: Readonly<Record<string, Rarity>> = { i1: "epic", i2: "rare", i3: "legendary" };
-  const SLOTS = { i1: "slot-secondary", i2: "slot-torso", i3: "slot-legs" } as const;
+  /** The armed kit's pieces, equipped, in rarities whose frames would otherwise be lost (G-410). */
+  const TIERS: Readonly<Record<string, Rarity>> = { [KIT.pistol]: "epic", [KIT.jacket]: "rare", [KIT.pants]: "legendary" };
+  const SLOTS = { [KIT.pistol]: "slot-secondary", [KIT.jacket]: "slot-torso", [KIT.pants]: "slot-legs" } as const;
   const mountTiers = () => {
     const bag = fullBag();
     const items = bag.inventory.items.map((i) => (TIERS[i.uid] ? { ...i, rarity: TIERS[i.uid]! } : i));

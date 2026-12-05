@@ -29,6 +29,10 @@ export class CharacterKit {
   /** Weapons and garment add-ons per character, from `setAppearance`. */
   readonly loadouts: Loadouts;
   private readonly held = new Map<EntityId, WeaponLook | null>();
+  /** The rig armed per character, so the one the camera takes can be told its hand is empty. */
+  private readonly rigs = new Map<EntityId, CharacterRig>();
+  /** Whom the FPP view follows (`holdInView`). */
+  private viewed: EntityId | null = null;
   private readonly view: ViewWeapon;
   /** Seki's own forearms and hands in the FPP view, from her model file. */
   readonly hands: FppHands;
@@ -49,12 +53,25 @@ export class CharacterKit {
   /** The character is gone: its weapon in hand is forgotten (its loadout goes with the rig). */
   forget(id: EntityId): void {
     this.held.delete(id);
+    this.rigs.delete(id);
+    if (this.viewed === id) this.viewed = null;
   }
 
   /** The FPP viewmodel takes the weapon in the hand of `id` (the character the camera follows). */
   holdInView(id: EntityId): void {
     const look = this.heldOf(id);
-    this.deps.camera.setHeldWeapon(look);
+    // An armed character with nothing in the active slot holds nothing up in the view either,
+    // and does not raise the arm in TPP: Seki's hand can be empty (the prologue: the first pistol
+    // comes from Kaito, 5.12). Whoever the camera left keeps their pose as before.
+    const empty = this.held.has(id) && look === null;
+    if (this.viewed !== null && this.viewed !== id) {
+      const left = this.rigs.get(this.viewed);
+      if (left) left.emptyHand = false;
+    }
+    this.viewed = id;
+    const rig = this.rigs.get(id);
+    if (rig) rig.emptyHand = empty;
+    this.deps.camera.setHeldWeapon(look, empty);
     this.view.show(look);
   }
 
@@ -81,6 +98,11 @@ export class CharacterKit {
     // A baton or blade in hand swings and guards instead of aiming (ADR-0019).
     rig.melee = w.active === "melee" && w.melee !== null;
     this.held.set(id, w[w.active]);
+    this.rigs.set(id, rig);
+    // Only the character the camera follows has an empty hand (`holdInView`, also when the camera
+    // takes her after this, as a new game and a load do); the others keep their pose as before
+    // (metro riders with an empty loadout among them).
+    rig.emptyHand = false;
     if (id === this.deps.cameraTarget()) this.holdInView(id);
     this.loadouts.set(rig, appearance, name);
   }

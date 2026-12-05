@@ -1,6 +1,7 @@
 import type { FactionId } from "../reputation/reputation";
 import type { MemoryId } from "../character/memories";
-import type { StackableId } from "../items/types";
+import type { StackableId, WeaponId } from "../items/types";
+import { contractPayout } from "../economy/wallet";
 import { type Flags, hasFlag } from "../state/flags";
 
 /**
@@ -19,11 +20,27 @@ export interface RewardItem {
 }
 
 /**
+ * What the giver keeps back from a step's pay (ADR-0108, the first pistol): a catalog key of the
+ * line on the card and the amount, kept only while `when` holds as the step ends.
+ */
+export interface PayDeduction {
+  readonly label: string;
+  readonly amount: number;
+  readonly when?: QuestCondition;
+}
+
+/**
  * A step's reward. With `when` it is paid only if that condition holds as the step ends: a step
  * that ends in several ways (`any`) pays each way its own (ADR-0108, "Wierni hologramu").
+ * - `eddies`: the rate (scaled by the fixers' standing, as a contract's), less its `deductions`;
+ *   `debrief` shows the pay on the summary card, as a contract's.
+ * - `weapon`: a piece handed over with `loaded` rounds in and `ammo` rounds for the pouch, into
+ *   its empty slot (`grantWeapon`); `flag` goes up when the piece is handed over, not when the
+ *   player owned one of the model already.
  */
 export type QuestReward = (
-  | { readonly type: "eddies"; readonly amount: number }
+  | { readonly type: "eddies"; readonly amount: number; readonly deductions?: readonly PayDeduction[]; readonly debrief?: true }
+  | { readonly type: "weapon"; readonly weapon: WeaponId; readonly loaded: number; readonly ammo: number; readonly flag?: string }
   | { readonly type: "reputation"; readonly faction: FactionId; readonly delta: number }
   | { readonly type: "memory"; readonly memoryId: MemoryId }
   | { readonly type: "items"; readonly items: readonly RewardItem[] }
@@ -201,4 +218,18 @@ export const activeMainStep = (
     if (step) return { quest, step };
   }
   return null;
+};
+
+/** A step's pay as the card shows it: the rate after the fixers' standing, the lines kept back and what is paid. */
+export interface QuestPay {
+  readonly rate: number;
+  readonly deductions: readonly { readonly label: string; readonly amount: number }[];
+  readonly paid: number;
+}
+
+/** The pay of an `eddies` reward: the rate scaled by the fixers' standing, less the deductions whose `when` holds (never below 0). */
+export const questPay = (amount: number, deductions: readonly PayDeduction[], fixerReputation: number, flags: Flags): QuestPay => {
+  const rate = contractPayout(amount, fixerReputation);
+  const kept = deductions.filter((d) => !d.when || evaluateCondition(d.when, flags)).map((d) => ({ label: d.label, amount: d.amount }));
+  return { rate, deductions: kept, paid: Math.max(0, rate - kept.reduce((sum, d) => sum + d.amount, 0)) };
 };

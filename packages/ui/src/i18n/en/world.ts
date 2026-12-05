@@ -318,6 +318,7 @@ export const enWorld = {
   "debrief.bonusKept": "Bonus condition kept",
   "debrief.bonusLost": "Bonus condition lost",
   "debrief.next": "Continue",
+  "debrief.deduction": "Deducted: {item}",
   "touch.rotate": "Turn your phone sideways",
   "weapon.slot.primary": "Primary",
   "weapon.slot.secondary": "Secondary",

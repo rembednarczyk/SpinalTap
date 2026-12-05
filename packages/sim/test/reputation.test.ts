@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CYBERWARE_CATALOG, STACKABLE_CATALOG, type ReputationState, priceWithTerms, shopTerms } from "@seki/core";
 import { FLEE_DEAD_ZONE, FLEE_RADIUS, GANGER_SPAWNS, HOSTILE_AGGRO_MULTIPLIER, Simulation, effectiveAggroRange, ground, stateHash } from "../src";
-import { byKey, collect, input, passerbyOnDeptak, run, teleportPlayer } from "./helpers";
+import { byKey, collect, input, passerbyOnDeptak, run, teleportPlayer, armedSim } from "./helpers";
 
 /** A fresh game whose standings are patched in, built the way a load would build it. */
 const simWith = (reputation: Partial<ReputationState>, seed = 3): Simulation => {
-  const snap = Simulation.create({ seed }).snapshot(null, "test", "");
+  const snap = armedSim({ seed }).snapshot(null, "test", "");
   return Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, reputation: { ...snap.domain.reputation, ...reputation }, wallet: { eddies: 5000 } } });
 };
 
@@ -36,7 +36,7 @@ const intoAlley = (sim: Simulation) => {
 
 describe("reputation from deeds", () => {
   it("killing a ganger costs standing with Hebi and earns some with the street (ADR-0070)", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     const changes = collect(sim, "ReputationChanged");
     byKey(sim, "guard")!.health = { current: 0, max: 80 };
     sim.step();

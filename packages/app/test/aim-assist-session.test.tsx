@@ -10,6 +10,7 @@ import { feedLookTuning, viewLook } from "../src/look-tuning";
 import { buttonModesFor } from "../src/controls";
 import { feedTouchFire } from "../src/touch-fire";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
+import { giveKaitoPistol } from "./story-helpers";
 
 /**
  * The aim assist on touch (ADR-0072, stage 3), through the real on-screen controls, the engine's
@@ -38,6 +39,7 @@ const start = (settings: Partial<SettingsVm> = {}, seed = SEED) => {
   const game = mountGame({ seed, touch: true, pad: input.virtualPad });
   fireEvent.click(screen.getByRole("button", { name: "New Game" }));
   fireEvent.click(screen.getByRole("button", { name: "Start" }));
+  run(() => giveKaitoPistol(game.session));
   game.step(2);
   run(() => patchUi(game.ui, { settings: { ...game.ui.getState().settings, ...settings } }));
   return game;

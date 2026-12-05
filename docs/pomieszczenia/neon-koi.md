@@ -55,7 +55,7 @@ Seki przechodzi z kliniki na drugą stronę deptaka i wchodzi pod różowym neon
 - Pod oknem na zewnątrz, przy (328; −91), od 1:00 do 6:00 śpi na chodniku salaryman (`enc_s7_salaryman`).
 
 ### Przebieg
-1. M0 `find_fixer`: Kaito nogą odsuwa stołek, nadaje imię (Seki Senshi), mówi o długu za łatanie i daje pierwsze zlecenie: kurier Hebi za myjnią. „Potem wróć tutaj, do Neon Koi. Będę przy ladzie” (flaga `met_fixer`). Barman w tym kroku mówi, że Kaito „całą noc czekał u Moriego”.
+1. M0 `find_fixer`: Kaito nogą odsuwa stołek, nadaje imię (Seki Senshi), mówi o długu za łatanie i daje pierwsze zlecenie: kurier Hebi za myjnią. Spod lady wyjmuje pistolet Unity-9 zawinięty w barową ścierkę (taśma na rękojeści, kreski wydrapane na zamku) i dopisuje go do długu. „Potem wróć tutaj, do Neon Koi. Będę przy ladzie” (flaga `met_fixer`). Barman w tym kroku mówi, że Kaito „całą noc czekał u Moriego”.
 2. `report_back`: „Słyszałem strzały. I ciszę po nich”. Przelew 500, fixerzy +10, Hebi −15 i ostrzeżenie: „Ktoś już pytał o kobietę z wraku”. Bywalec po `reported_back`: „To ty zdjęłaś tego kuriera spod myjni?”.
 3. Zlecenia Kaito (`contract_offer`, `contract_menu`): likwidacja, kurs z chłodzonymi modułami dla Hany, rada o Morim i Hanie. Wypłata przy ladzie (`contract_payday`). Akt I `echo_contract`: przy wypłacie Kaito widzi, że Seki „odpłynęła”.
 4. Akt II `kaito_job` (`fixer.ren_job`): Kaito siada z Seki, puszcza nagranie głosu Rena i daje zlecenie Kagami na Rena. Decyzja: odmowa (fixerzy −3) albo przyjęcie (fixerzy +3). Retrospekcja `recall_last_call` kończy się w tym samym miejscu: „Stoisz przy barze Neon Koi. Kaito patrzy na ciebie i czeka, aż wrócisz”.

@@ -5,6 +5,7 @@ import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { SIM_DT, ground } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { GameSession } from "../src/game-session";
+import { giveKaitoPistol } from "./story-helpers";
 
 class FakeRender implements RenderPort {
   effects: EffectDescriptor[] = [];
@@ -35,6 +36,8 @@ const setup = () => {
   const persistence = new SavePersistence(new MemorySaveStore());
   const session = new GameSession({ render, audio, persistence, ui, story: STORY_SOURCE, seed: () => 77, now: () => new Date(2026, 9, 27, 22, 0) });
   session.newGame();
+  // Kaito's pistol in hand, as a new game had it before the decision of 5.12.
+  giveKaitoPistol(session);
   return { session, ui, render, audio, persistence };
 };
 
@@ -46,7 +49,7 @@ const steps = (s: GameSession, n: number, input: InputFrame = EMPTY_INPUT) => {
 };
 
 describe("HUD weapon strip from the game", () => {
-  it("shows the starter pistol with 12 of 48 and follows shots and the reload", () => {
+  it("shows Kaito's pistol with 12 of 48 and follows shots and the reload", () => {
     const { session, ui, render } = setup();
     session.render(0);
     const first = ui.getState().weapons;

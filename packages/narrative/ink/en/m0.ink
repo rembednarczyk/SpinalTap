@@ -66,7 +66,18 @@ KAITO: The medics said you fought those seat belts like they owed you money. Sek
     KAITO: Sure. Until then, you're Seki.
 - KAITO: I paid for your patch-up, so you owe me. And you've got zero prospects. I've got work.
 KAITO: A Hebi courier's holed up in the yard behind the car wash, past Plac Łokietka, off Lubartowska. He's carrying something that belongs to my clients.
-KAITO: Take him out. He's got protection, so don't treat it like a stroll. Then come back here, to the Neon Koi. I'll be at the bar.
+KAITO: Take him out. He's got protection, so don't treat it like a stroll.
+Kaito reaches under the counter and sets a pistol in front of you, wrapped in a bar rag. Tape on the grip, a row of tally marks scratched into the slide.
+KAITO: Unity-9. Nothing pretty, but it doesn't jam. I can't say that about most people in this bar.
+KAITO: The last owner owed me too. He paid up. Don't ask with what.
+KAITO: It goes on your tab. Full mag, plus a box of rounds. I count the bullets too.
+* [I'll take it. #tone:main]
+    SEKI: I'll take it. It sits in my hand like it remembers me.
+    KAITO: Maybe it does. Everything in this city belonged to someone once.
+* [On my tab? Really? #tone:main]
+    SEKI: On my tab? The gun I'm supposed to pay you back with?
+    KAITO: Welcome to Lublin. Even bullets here work on interest.
+- KAITO: Then come back here, to the Neon Koi. I'll be at the bar.
 ~ set_flag("met_fixer")
 -> END
 
@@ -92,6 +103,9 @@ KAITO: Something came back to you, didn't it? I can see it in your eyes.
 - ~ change_rep("hebi", -15)
 ~ set_flag("reported_back")
 KAITO: Transfer's gone through. Come back tomorrow, there'll be more.
+{ has_flag("kaito_pistol"):
+    KAITO: Minus the gun. I told you I count.
+}
 KAITO: One more thing, Seki. Someone's already been asking about the woman from the wreck. I'm not the only one interested in you.
 -> END
 

@@ -308,10 +308,11 @@ describe("inventory migration (v7 to v8, ADR-0015)", () => {
     expect(loaded.domain.equipment).toEqual({ primary: null, secondary: "i1", melee: null, head: null, torso: "i2", legs: "i3", active: "secondary" });
     expect(loaded.domain.ammo).toEqual({ "9mm": 48 });
     expect(loaded.domain.loot).toEqual({ containers: [], dropSeq: 0 });
-    // The new game starts with the same kit, so old and new saves play alike.
+    // The kit a new game had then. A new game since the decision of 5.12 starts without the pistol
+    // (Kaito hands it over at the first meeting); an old save keeps the one it had and gets no second.
     const fresh = createDomainState();
-    expect(loaded.domain.equipment).toEqual(fresh.equipment);
-    expect(loaded.domain.inventory.items).toEqual(fresh.inventory.items);
+    expect(fresh.equipment.secondary).toBeNull();
+    expect(fresh.inventory.items.map((i) => i.def)).toEqual(["seki_jacket", "cargo_pants"]);
   });
 
   it("upgrades a v7 save with the day clock, keeping the clock, and an empty medkit counter", () => {
@@ -408,9 +409,9 @@ describe("inventory migration (v7 to v8, ADR-0015)", () => {
     };
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const loaded = decodeSave("broken", wrap(broken));
-    expect(loaded.domain.inventory.items.map((i) => i.uid)).toEqual(["i1", "i2", "i3", "i5", "i7"]);
+    expect(loaded.domain.inventory.items.map((i) => i.uid)).toEqual(["i1", "i2", "i5", "i7"]);
     expect(loaded.domain.inventory.items.find((i) => i.uid === "i5")?.mods).toEqual({ sight: "i7" });
-    expect(loaded.domain.equipment).toMatchObject({ primary: null, head: null, secondary: "i1" });
+    expect(loaded.domain.equipment).toMatchObject({ primary: null, head: null, torso: "i1" });
     expect(loaded.domain.loot.containers[0]?.lines).toEqual([{ kind: "eddies", qty: 3 }]);
     expect(warn).toHaveBeenCalledTimes(3);
     warn.mockRestore();

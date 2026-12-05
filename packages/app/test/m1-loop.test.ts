@@ -12,7 +12,7 @@ import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { CONTRACT_SITE_SPAWNS, ground } from "@seki/sim";
-import { nearKaito } from "./story-helpers";
+import { nearKaito, withKaitoPistol } from "./story-helpers";
 import { GameSession } from "../src/game-session";
 
 /** What the debrief card pays on top of the reward (ADR-0029); subscribe right before the payment. */
@@ -43,12 +43,12 @@ const setup = async () => {
   const persistence = new SavePersistence(new MemorySaveStore());
   const session = new GameSession({ render, audio, persistence, ui, story: STORY_SOURCE, seed: () => 99, now: () => new Date(2026, 9, 27) });
   session.newGame();
-  // Start from the end of M0: the first contract is done and paid.
+  // Start from the end of M0: the first contract is done and paid, Kaito's pistol in hand.
   const snap = session.saves.snapshot();
   await persistence.save("m0-done", {
     ...snap,
     domain: {
-      ...snap.domain,
+      ...withKaitoPistol(snap.domain),
       character: { ...snap.domain.character, alias: "Seki Senshi", memories: ["combat_reflex"] },
       quests: { m0_first_contract: { status: "completed" } },
       flags: ["dead:courier", "dead:guard", "killed:hebi_courier", "met_fixer", "reported_back"],

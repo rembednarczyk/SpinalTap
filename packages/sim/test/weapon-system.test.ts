@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { type DomainState, type ItemInstance, findItem } from "@seki/core";
 import { SIM_DT, Simulation } from "../src/simulation";
-import { byKey, collect, input, run } from "./helpers";
+import { byKey, collect, input, run, armedSim } from "./helpers";
 
 const ticks = (seconds: number) => Math.ceil(seconds / SIM_DT);
 
 /** A fresh simulation whose domain is `patch` applied over a new game (loaded through a snapshot). */
 const simWith = (patch: (d: DomainState) => DomainState, seed = 5): Simulation => {
-  const base = Simulation.create({ seed });
+  const base = armedSim({ seed });
   const snap = base.snapshot(null, "t", "");
   return Simulation.fromSnapshot({ ...snap, domain: patch(snap.domain) });
 };
@@ -23,7 +23,7 @@ const loaded = (sim: Simulation, uid = "i1") => findItem(sim.domain.inventory, u
 
 describe("magazine and reload (plan E4)", () => {
   it("fires 12 shots, reloads for 1.4 s on the empty trigger and the reserve shrinks", () => {
-    const sim = Simulation.create({ seed: 5 });
+    const sim = armedSim({ seed: 5 });
     const shots = collect<{ shooterId: number }>(sim, "ShotFired");
     const started = collect<{ duration: number }>(sim, "ReloadStarted");
     const finished = collect<{ loaded: number }>(sim, "ReloadFinished");
@@ -39,7 +39,7 @@ describe("magazine and reload (plan E4)", () => {
   });
 
   it("R tops up a half-empty magazine and the old rounds go back to the pouch", () => {
-    const sim = Simulation.create({ seed: 5 });
+    const sim = armedSim({ seed: 5 });
     run(sim, ticks(1.3), input({ fire: true }));
     const left = loaded(sim)!;
     expect(left).toBeLessThan(12);
@@ -50,7 +50,7 @@ describe("magazine and reload (plan E4)", () => {
   });
 
   it("does nothing on R with a full magazine or an empty pouch", () => {
-    const sim = Simulation.create({ seed: 5 });
+    const sim = armedSim({ seed: 5 });
     const started = collect(sim, "ReloadStarted");
     sim.step(input({ reload: true }));
     expect(started).toHaveLength(0);
@@ -135,14 +135,14 @@ describe("weapon slots (plan E4)", () => {
     sim.step(input({ weaponCycle: -1 }));
     expect(sim.domain.equipment.active).toBe("primary");
     // Only one weapon: nothing to cycle to.
-    const lone = Simulation.create({ seed: 5 });
+    const lone = armedSim({ seed: 5 });
     const switched = collect(lone, "WeaponSwitched");
     lone.step(input({ weaponCycle: 1 }));
     expect(switched).toHaveLength(0);
   });
 
   it("ignores an empty slot and draws a holstered weapon when its own slot is chosen", () => {
-    const sim = Simulation.create({ seed: 5 });
+    const sim = armedSim({ seed: 5 });
     const switched = collect(sim, "WeaponSwitched");
     sim.step(input({ weaponSlot: 3 }));
     expect(switched).toHaveLength(0);
@@ -171,7 +171,7 @@ describe("weapon slots (plan E4)", () => {
   });
 
   it("with the active slot emptied the player has nothing to shoot", () => {
-    const sim = Simulation.create({ seed: 5 });
+    const sim = armedSim({ seed: 5 });
     const shots = collect(sim, "ShotFired");
     sim.enqueue({ type: "unequip-item", slot: "secondary" });
     sim.step();
@@ -219,7 +219,7 @@ describe("shotgun: per-round reload", () => {
 
 describe("NPC magazines", () => {
   it("a ganger reloads for 2 s when the magazine runs dry, then has 30 rounds again", () => {
-    const sim = Simulation.create({ seed: 5 });
+    const sim = armedSim({ seed: 5 });
     const guard = byKey(sim, "guard")!;
     const started = collect<{ entityId: number; duration: number }>(sim, "ReloadStarted");
     expect(guard.combatant!.loaded).toBe(30);
@@ -231,7 +231,7 @@ describe("NPC magazines", () => {
   });
 
   it("NPC magazines are saved (G-185): a loaded game gives them the rounds they had, a full one saves nothing", () => {
-    const sim = Simulation.create({ seed: 5 });
+    const sim = armedSim({ seed: 5 });
     expect(sim.snapshot(null, "x", "").entities.find((e) => e.key === "guard")).not.toHaveProperty("gun");
     byKey(sim, "guard")!.combatant!.loaded = 3;
     const restored = Simulation.fromSnapshot(sim.snapshot(null, "x", ""));
@@ -239,7 +239,7 @@ describe("NPC magazines", () => {
   });
 
   it("a saved magazine fuller than the NPC's own weapon holds loads as a full one (G-185)", () => {
-    const sim = Simulation.create({ seed: 5 });
+    const sim = armedSim({ seed: 5 });
     const snap = sim.snapshot(null, "x", "");
     const entities = snap.entities.map((e) => (e.key === "guard" ? { ...e, gun: { loaded: 99, reloading: 0, drawing: 0, bloom: 0 } } : e));
     const restored = Simulation.fromSnapshot({ ...snap, entities });
@@ -355,7 +355,7 @@ describe("inventory commands", () => {
 
 describe("weapon state in saves", () => {
   it("keeps the rounds in the magazine and the pouch, and a reload in progress goes on (G-883)", () => {
-    const sim = Simulation.create({ seed: 5 });
+    const sim = armedSim({ seed: 5 });
     run(sim, ticks(1), input({ fire: true }));
     sim.step(input({ reload: true }));
     expect(sim.player()!.combatant!.reloading).toBeGreaterThan(0);

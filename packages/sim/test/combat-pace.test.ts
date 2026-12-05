@@ -5,7 +5,7 @@ import { enemyScalingOf } from "../src/world/enemy-grade";
 import { toughen } from "../src/world/factory";
 import { aimOrigin, chestOf, eyeOf, lineOfSight } from "../src/world/hitscan";
 import { EAST_YARD, setProfile } from "./difficulty-scenes";
-import { STREET_START, input, teleportPlayer } from "./helpers";
+import { STREET_START, input, teleportPlayer, armedSim } from "./helpers";
 
 /*
  * The pace of a fight with one enemy (ADR-0089, stage 1): how long a bot of the player takes to
@@ -130,7 +130,7 @@ const alive = (e: Entity): boolean => (e.health?.current ?? 0) > 0;
 
 /** A new game of `seed` with the player at `level`, her kit of that level, as a load builds it. */
 const gameAt = (seed: number, level: number): Simulation => {
-  const sim = Simulation.create({ seed });
+  const sim = armedSim({ seed });
   if (level === INITIAL_PROGRESSION.level) return sim;
   const snap = sim.snapshot(null, "t", "");
   const items = snap.domain.inventory.items.map((i) => (i.level === undefined ? i : { ...i, level }));

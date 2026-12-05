@@ -148,6 +148,35 @@ describe("contract debrief", () => {
     expect(i.dismissDebrief).toHaveBeenCalled();
   });
 
+  it("shows a story job's pay with the lines kept back on the minus, and no rank, badges or time", () => {
+    const story: ContractDebriefVm = { contractId: "m0_first_contract", title: "First Contract", fixer: null, badges: [], rank: null, reward: 525, bonus: 0, styleBonus: 0, seconds: null, deductions: [{ label: "item.unity9.name", amount: 300 }] };
+    const { store } = mount({ debrief: story });
+    const card = screen.getByTestId("debrief");
+    expect(screen.queryByTestId("debrief-rank")).toBeNull();
+    expect(card.querySelector(".debrief__badges")).toBeNull();
+    expect(card.textContent).not.toContain("Condition bonus");
+    expect(card.textContent).not.toContain("Time");
+    expect(card.textContent).toContain("525 €$");
+    const line = screen.getByTestId("debrief-deduction");
+    expect(line.textContent).toBe("Deducted: Unity-9−300 €$");
+    expect(screen.getByTestId("debrief-total").textContent).toBe("225 €$");
+    act(() => store.setState({ settings: { ...store.getState().settings, locale: "pl" } }));
+    expect(screen.getByTestId("debrief-deduction").textContent).toBe("Potrącenie: Unity-9−300 €$");
+    // A contract's card lists what was kept back too.
+    act(() => patchUi(store, { debrief: { ...debrief, deductions: [{ label: "item.unity9.name", amount: 300 }] } }));
+    expect(screen.getByTestId("debrief-total").textContent).toBe("1350 €$");
+  });
+
+  it("totals what was paid, never below zero, when the lines kept back outgrow the rate", () => {
+    // Fixers' standing at -100 before the report: a rate of 263 less the pistol's 300 pays nothing.
+    const poor: ContractDebriefVm = { contractId: "m0_first_contract", title: "First Contract", fixer: null, badges: [], rank: null, reward: 263, bonus: 0, styleBonus: 0, seconds: null, deductions: [{ label: "item.unity9.name", amount: 300 }] };
+    const { store } = mount({ debrief: { ...poor, paid: 0 } });
+    expect(screen.getByTestId("debrief-total").textContent).toBe("0 €$");
+    // A card without the giver's figure counts it itself, with the same floor.
+    act(() => patchUi(store, { debrief: poor }));
+    expect(screen.getByTestId("debrief-total").textContent).toBe("0 €$");
+  });
+
   it("formats seconds as minutes", () => {
     expect(formatSeconds(0)).toBe("0:00");
     expect(formatSeconds(65.4)).toBe("1:05");

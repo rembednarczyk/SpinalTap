@@ -15,21 +15,26 @@ export const activeWeaponItem = (domain: DomainState, slot: WeaponSlot = domain.
 /**
  * Refreshes the player's combatant from the domain. A different weapon showing up in hand
  * (a command equipped it into the active slot) is drawn and cancels a reload; the first sync
- * after spawning or loading only arms the player.
+ * after spawning or loading only arms the player. A weapon that comes into an empty hand (the
+ * first pistol from Kaito, a weapon equipped into an empty active slot) goes into the holster:
+ * nothing was drawn to hold it. Returns true then, so the caller can report the holstering.
  */
-export const syncPlayerWeapon = (domain: DomainState, c: Combatant): void => {
+export const syncPlayerWeapon = (domain: DomainState, c: Combatant): boolean => {
   const slot = domain.equipment.active;
   const item = activeWeaponItem(domain, slot);
   const uid = item?.uid ?? null;
   const stats = weaponStatsOf(domain.inventory, uid);
+  const intoEmptyHand = c.uid === null && uid !== null && !c.holstered;
   if (c.uid !== undefined && c.uid !== uid) {
     c.reloading = 0;
+    if (intoEmptyHand) c.holstered = true;
     c.drawing = stats && !c.holstered ? stats.drawTime : 0;
   }
   c.uid = uid;
   c.slot = slot;
   c.weapon = stats?.id ?? null;
   c.stats = stats;
+  return intoEmptyHand;
 };
 
 /** Rounds in the magazine: the player's from the weapon instance, an NPC's from the combatant. */

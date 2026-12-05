@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { ContractBadge, Locale } from "@seki/core";
 import { formatNumber, useLocale } from "../i18n/number";
 import { useT, useText } from "../i18n/use-t";
+import type { ContractDebriefVm } from "../store/ui-store";
 import { useContractIntents, useUi } from "../use-ui";
 
 /** Icon (24 px SVG path) of each badge; the name and the meaning are `badge.<id>` and `badge.<id>.hint` (ADR-0056). */
@@ -32,6 +33,60 @@ export const formatSeconds = (s: number): string => {
 const CARD_SECONDS = 15;
 
 /**
+ * What the card says was paid: what the giver reports as paid, or the rate and the bonuses less
+ * what was kept back, never below zero (lines kept back larger than the rate pay nothing, ADR-0108).
+ */
+export const debriefTotal = (d: ContractDebriefVm): number =>
+  d.paid ?? Math.max(0, d.reward + d.bonus + d.styleBonus - (d.deductions ?? []).reduce((sum, x) => sum + x.amount, 0));
+
+/**
+ * The pay lines: the rate, then a contract's condition and style bonuses and its time, then
+ * each line the giver kept back (an item's name and the amount, on the minus). A story job's
+ * card (no rank) has only the rate and the lines kept back.
+ */
+const DebriefPay = ({ debrief }: { debrief: ContractDebriefVm }) => {
+  const t = useT();
+  const tx = useText();
+  const locale = useLocale();
+  const contract = debrief.rank !== null;
+  return (
+    <dl className="debrief__pay">
+      <div>
+        <dt>{t("debrief.rate")}</dt>
+        <dd>{money(locale, debrief.reward)}</dd>
+      </div>
+      {contract && (
+        <>
+          <div>
+            <dt>{t("debrief.bonus")}</dt>
+            <dd>{debrief.bonus > 0 ? `+${money(locale, debrief.bonus)}` : "—"}</dd>
+          </div>
+          <div>
+            <dt>
+              {t("debrief.styleBonus")}
+              {debrief.fixer ? ` (${debrief.fixer})` : ""}
+            </dt>
+            <dd>{debrief.styleBonus > 0 ? `+${money(locale, debrief.styleBonus)}` : "—"}</dd>
+          </div>
+        </>
+      )}
+      {(debrief.deductions ?? []).map((d) => (
+        <div key={d.label} className="debrief__deduction" data-testid="debrief-deduction">
+          <dt>{t("debrief.deduction", { item: tx(d.label) })}</dt>
+          <dd>−{money(locale, d.amount)}</dd>
+        </div>
+      ))}
+      {debrief.seconds !== null && (
+        <div>
+          <dt>{t("debrief.time")}</dt>
+          <dd>{formatSeconds(debrief.seconds)}</dd>
+        </div>
+      )}
+    </dl>
+  );
+};
+
+/**
  * End-of-contract card (ADR-0028): rank, the badges earned (with the fixer's style marked),
  * the pay split into the rate, the condition bonus and the style bonus, and the time. Waits
  * until the conversation that paid it is over; Enter, the button or 15 s close it.
@@ -58,7 +113,7 @@ export const DebriefCard = () => {
   }, [shown, intents]);
 
   if (!shown) return null;
-  const total = debrief.reward + debrief.bonus + debrief.styleBonus;
+  const total = debriefTotal(debrief);
   return (
     <section className="debrief" data-testid="debrief" aria-label={t("debrief.label")}>
       <header className="debrief__head">
@@ -69,10 +124,12 @@ export const DebriefCard = () => {
           </div>
           <div className="debrief__title">{debrief.title}</div>
         </div>
-        <div className={`debrief__rank debrief__rank--${debrief.rank}`} data-testid="debrief-rank" aria-label={t("debrief.rank", { rank: debrief.rank })}>
-          {debrief.rank}
-          <span className="debrief__rank-text">{t(`rank.${debrief.rank}`)}</span>
-        </div>
+        {debrief.rank && (
+          <div className={`debrief__rank debrief__rank--${debrief.rank}`} data-testid="debrief-rank" aria-label={t("debrief.rank", { rank: debrief.rank })}>
+            {debrief.rank}
+            <span className="debrief__rank-text">{t(`rank.${debrief.rank}`)}</span>
+          </div>
+        )}
       </header>
       <div className="debrief__body">
         {debrief.variation && (
@@ -81,42 +138,24 @@ export const DebriefCard = () => {
             {debrief.variation.twist && <b className="debrief__twist"> · {debrief.variation.twist}</b>}
           </p>
         )}
-        <ul className="debrief__badges">
-          {debrief.badges.map((b) => (
-            <li
-              key={b.id}
-              className={`debrief__badge${b.earned ? " debrief__badge--earned" : ""}${b.style ? " debrief__badge--style" : ""}`}
-              data-testid={`badge-${b.id}`}
-              title={t(`badge.${b.id}.hint`)}
-            >
-              <BadgeIcon badge={b.id} />
-              <span className="debrief__badge-label">{t(`badge.${b.id}`)}</span>
-              <span className="debrief__badge-state">{b.earned ? "✓" : "✗"}</span>
-              {b.style && <span className="debrief__badge-style">{t("debrief.style")}</span>}
-            </li>
-          ))}
-        </ul>
-        <dl className="debrief__pay">
-          <div>
-            <dt>{t("debrief.rate")}</dt>
-            <dd>{money(locale, debrief.reward)}</dd>
-          </div>
-          <div>
-            <dt>{t("debrief.bonus")}</dt>
-            <dd>{debrief.bonus > 0 ? `+${money(locale, debrief.bonus)}` : "—"}</dd>
-          </div>
-          <div>
-            <dt>
-              {t("debrief.styleBonus")}
-              {debrief.fixer ? ` (${debrief.fixer})` : ""}
-            </dt>
-            <dd>{debrief.styleBonus > 0 ? `+${money(locale, debrief.styleBonus)}` : "—"}</dd>
-          </div>
-          <div>
-            <dt>{t("debrief.time")}</dt>
-            <dd>{formatSeconds(debrief.seconds)}</dd>
-          </div>
-        </dl>
+        {debrief.badges.length > 0 && (
+          <ul className="debrief__badges">
+            {debrief.badges.map((b) => (
+              <li
+                key={b.id}
+                className={`debrief__badge${b.earned ? " debrief__badge--earned" : ""}${b.style ? " debrief__badge--style" : ""}`}
+                data-testid={`badge-${b.id}`}
+                title={t(`badge.${b.id}.hint`)}
+              >
+                <BadgeIcon badge={b.id} />
+                <span className="debrief__badge-label">{t(`badge.${b.id}`)}</span>
+                <span className="debrief__badge-state">{b.earned ? "✓" : "✗"}</span>
+                {b.style && <span className="debrief__badge-style">{t("debrief.style")}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        <DebriefPay debrief={debrief} />
       </div>
       <dl className="debrief__pay debrief__sum">
         <div className="debrief__total">

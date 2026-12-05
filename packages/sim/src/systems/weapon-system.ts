@@ -52,9 +52,10 @@ const tick = (ctx: SimContext, e: Armed, dt: number): void => {
   }
 };
 
-/** Puts the weapon away or starts drawing it. Holstering cancels a reload. */
+/** Puts the weapon away or starts drawing it. Holstering cancels a reload. An empty hand has nothing to draw or put away. */
 const toggleHolster = (ctx: SimContext, p: Armed): void => {
   const c = p.combatant;
+  if (!c.stats) return;
   c.holstered = !c.holstered;
   c.drawing = c.holstered || !c.stats ? 0 : c.stats.drawTime;
   cancelReload(p);
@@ -135,7 +136,8 @@ export const weaponSystem: System = {
   run(ctx) {
     const enemyDt = ctx.dt * worldTimeScale(ctx);
     for (const e of inCreationOrder(ctx.world.with("combatant"))) {
-      if (e.player) syncPlayerWeapon(ctx.state.domain, e.combatant);
+      // A weapon that came into an empty hand is holstered, and the renderer hears of it.
+      if (e.player && syncPlayerWeapon(ctx.state.domain, e.combatant)) ctx.bus.emit("WeaponToggled", { entityId: e.id, drawn: false });
       tick(ctx, e, e.player ? ctx.dt : enemyDt);
       if (e.player) handlePlayer(ctx, e);
       else if (e.combatant.reloading === 0 && loadedOf(ctx, e) === 0) startReload(ctx, e);

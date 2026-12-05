@@ -6,6 +6,7 @@ import { SIM_DT } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { bindEventPresenter } from "../src/event-presenter";
 import { GameSession } from "../src/game-session";
+import { giveKaitoPistol } from "./story-helpers";
 
 const PLAYER = 1;
 const NPC = 7;
@@ -72,6 +73,7 @@ describe("aim down sights in the HUD (ADR-0019)", () => {
       now: () => new Date(2026, 9, 27, 21, 0),
     });
     session.newGame();
+    giveKaitoPistol(session);
     session.step(EMPTY_INPUT);
     session.render(0);
     const hip = ui.getState().aimSpread;

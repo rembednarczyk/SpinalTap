@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SABOTAGE_LOUD, type Vec3, type W3StationId, contractTag } from "@seki/core";
 import { GENZO_SPOT, SIM_DT, SIM_HZ, TAKEDOWN_TIME, W3_STATION_SPOTS, W3_VIRUS_TERMINAL, W3_Y, gangerEntity } from "@seki/sim";
-import { frame, setup, shootDown, steps, teleport } from "./story-helpers";
+import { frame, giveKaitoPistol, setup, shootDown, steps, teleport } from "./story-helpers";
 import type { GameSession } from "../src/game-session";
 
 /**
@@ -24,6 +24,8 @@ const DOOR = /^(Keypad door: locked|Drzwi na kod: zamknięte)$/;
 const start = () => {
   const s = setup();
   s.session.newGame();
+  // Kaito's pistol in hand, as a new game had it before the decision of 5.12.
+  giveKaitoPistol(s.session);
   steps(s.session, 2);
   return s;
 };

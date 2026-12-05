@@ -10,7 +10,7 @@ import {
   contractKind,
 } from "@seki/core";
 import { variationOf } from "@seki/narrative";
-import { type ContractBonusVm, type ContractDebriefVm, type ContractVariationVm, translate } from "@seki/ui";
+import { type ContractBonusVm, type ContractDebriefVm, type ContractVariationVm, translate, translateText } from "@seki/ui";
 
 /**
  * The debrief card from `ContractDebrief` and the contract it closes (from the preceding
@@ -33,6 +33,24 @@ export const debriefVm = (e: DomainEvents["ContractDebrief"], contract: Contract
     ...variationField(e.variation ?? variationOf(contract), locale),
   };
 };
+
+/**
+ * The summary card of a story job's pay (`QuestDebrief`, ADR-0108): the quest's title, the rate,
+ * the lines kept back (catalog keys, translated by the card) and no rank, badges or time.
+ */
+export const questDebriefVm = (e: DomainEvents["QuestDebrief"], locale: Locale = "en"): ContractDebriefVm => ({
+  contractId: e.questId,
+  title: translateText(locale, e.title),
+  fixer: null,
+  badges: [],
+  rank: null,
+  reward: e.rate,
+  bonus: 0,
+  styleBonus: 0,
+  seconds: null,
+  deductions: e.deductions,
+  paid: e.paid,
+});
 
 /**
  * The debrief card's tags for a variation (ADR-0032); the contract's own `variation` is read

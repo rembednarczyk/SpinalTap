@@ -1,4 +1,5 @@
 import { DIFFICULTY_PRESETS, type DifficultyProfile, type DomainState, type InputFrame, type Vec3 } from "@seki/core";
+import { withOldStartKit } from "./old-start-kit";
 import { type ChunkDef, type ReplayFrame, Simulation, building, crate, lamp, placeAt, placeProps, placeRect, v } from "../../src";
 import { residentEntity, residentId, type ResidentPlan } from "../../src/world/crowd";
 import { input, teleportPlayer } from "../helpers";
@@ -92,19 +93,23 @@ export const addResidents = (sim: Simulation): void => {
 };
 
 /**
- * On top of the starter kit (the pistol in the secondary slot): a Hebi SMG in the primary slot, in
- * hand, and a baton (ADR-0019) in the melee slot, with 9 mm to reload from.
+ * On top of the old start's kit (`withOldStartKit`: the pistol a new game had before the decision
+ * of 5.12, now Kaito's): a Hebi SMG in the primary slot, in hand, and a baton (ADR-0019) in the
+ * melee slot, with 9 mm to reload from.
  */
-const withKit = (d: DomainState): DomainState => ({
-  ...d,
-  inventory: {
-    ...d.inventory,
-    items: [...d.inventory.items, { uid: "i8", def: "hebi_smg", rarity: "common", loaded: 30 }, { uid: "i9", def: "baton", rarity: "common" }],
-    nextUid: d.inventory.nextUid + 2,
-  },
-  equipment: { ...d.equipment, primary: "i8", melee: "i9", active: "primary" },
-  ammo: { ...d.ammo, "9mm": 120 },
-});
+const withKit = (start: DomainState): DomainState => {
+  const d = withOldStartKit(start);
+  return {
+    ...d,
+    inventory: {
+      ...d.inventory,
+      items: [...d.inventory.items, { uid: "i8", def: "hebi_smg", rarity: "common", loaded: 30 }, { uid: "i9", def: "baton", rarity: "common" }],
+      nextUid: d.inventory.nextUid + 2,
+    },
+    equipment: { ...d.equipment, primary: "i8", melee: "i9", active: "primary" },
+    ammo: { ...d.ammo, "9mm": 120 },
+  };
+};
 
 /**
  * The floor's difficulty: "normal" but for the damage the player takes, so she lives through the

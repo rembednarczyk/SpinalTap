@@ -2,6 +2,9 @@ import { type Contract, EMPTY_INPUT, type InputFrame, VEHICLE_SIZE, type Vec3, c
 import { type Entity, type LaneWalk, STALL_KEEPERS, Simulation, type SimulationOptions, ground, laneGeom, laneTarget, nearestArc, realSeconds } from "../src";
 import { CROWD_LANES } from "../src/content/crowd";
 import { PARKED_CARS } from "../src/content/parked-cars";
+import { syncPlayerWeapon } from "../src/world/player-weapon";
+import { withOldStartKit } from "./fixtures/old-start-kit";
+import { patchDomain } from "./perk-scenes";
 
 export const input = (partial: Partial<InputFrame> = {}): InputFrame => ({ ...EMPTY_INPUT, ...partial });
 
@@ -63,9 +66,29 @@ export const sedanBeside = (): { index: number; stand: Vec3 } => {
  */
 export const ALLEY_START: Vec3 = ground(400, -97);
 
-/** A new game with the player on the deptak by Plac Łokietka, before the first step. */
+/**
+ * Kaito's pistol in her hand, drawn, as a new game started before the decision of 5.12 (now the
+ * reward of `find_fixer`): the old start's kit (`withOldStartKit`: Unity-9 i1 loaded with 12, the
+ * jacket i2, the pants i3, 48 rounds of 9 mm). A fresh game only, before its first step.
+ */
+export const arm = (sim: Simulation): Simulation => {
+  patchDomain(sim, withOldStartKit);
+  // In hand from the start, not put into the holster as a weapon coming into an empty hand is.
+  const c = sim.player()?.combatant;
+  if (c) {
+    c.uid = undefined;
+    c.holstered = false;
+    syncPlayerWeapon(sim.domain, c);
+  }
+  return sim;
+};
+
+/** A new game with Kaito's pistol in hand (`arm`), as a new game started before the decision of 5.12. */
+export const armedSim = (options: SimulationOptions): Simulation => arm(Simulation.create(options));
+
+/** A new game with the player on the deptak by Plac Łokietka, before the first step, with Kaito's pistol (`arm`). */
 export const alleySim = (options: SimulationOptions): Simulation => {
-  const sim = Simulation.create(options);
+  const sim = arm(Simulation.create(options));
   teleportPlayer(sim, ALLEY_START);
   return sim;
 };
@@ -73,9 +96,9 @@ export const alleySim = (options: SimulationOptions): Simulation => {
 /** Plac Litewski's north end: far from the deptak's chunks, which stream out there. */
 export const AWAY: Vec3 = ground(60, 40);
 
-/** A new game with the player moved out onto the street, before the first step. */
+/** A new game with the player moved out onto the street, before the first step, with Kaito's pistol (`arm`). */
 export const streetSim = (options: SimulationOptions): Simulation => {
-  const sim = Simulation.create(options);
+  const sim = arm(Simulation.create(options));
   teleportPlayer(sim, STREET_START);
   return sim;
 };

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Vec3 } from "@seki/core";
 import { type Entity, ALCHEMIA_LIFT, ALCHEMIA_LIFT_NE, CAPSULE_INTERIOR_ROOM, INTERIORS, Simulation, TPP_SHOULDER_OFFSET, aimOrigin, eyeOf, shotOrigin, ground, hitscan, lineOfSight, rayGeometry } from "../src";
 import { BODY } from "../src/world/factory";
-import { byKey, collect, input, run, teleportPlayer } from "./helpers";
+import { byKey, collect, input, run, teleportPlayer, armedSim } from "./helpers";
 
 type Hit = { targetId: number };
 
@@ -13,7 +13,7 @@ type Hit = { targetId: number };
  * far west on the one over the right.
  */
 const besideGuard = (aside: number) => {
-  let sim = Simulation.create({ seed: 11 });
+  let sim = armedSim({ seed: 11 });
   sim = Simulation.fromSnapshot({ ...sim.snapshot(null, "t", ""), domain: { ...sim.domain, preferences: { ...sim.domain.preferences, cameraMode: "TPP" } } });
   const guard = byKey(sim, "guard")!;
   for (const g of [...sim.world.with("ai")]) if (g !== guard) sim.world.remove(g);
@@ -66,7 +66,7 @@ const crouchedAt = (x: number, y: number, z: number, yaw: number): Entity =>
 describe("TPP shots by a wall on the shoulder's side (G-275)", () => {
   it("from the capsule's front wall, crouched and aimed, do not reach a guard in the street", () => {
     for (const crouch of [true, false]) {
-      let sim = Simulation.create({ seed: 11 });
+      let sim = armedSim({ seed: 11 });
       sim = Simulation.fromSnapshot({ ...sim.snapshot(null, "t", ""), domain: { ...sim.domain, preferences: { ...sim.domain.preferences, cameraMode: "TPP" } } });
       const room = CAPSULE_INTERIOR_ROOM;
       // Facing east along the front (south) wall, the right shoulder against it.
@@ -93,7 +93,7 @@ describe("TPP shots by a wall on the shoulder's side (G-275)", () => {
     let shopLeaks = 0;
     let places = 0;
     // One game for every room (a new one a room cost a second each on CI once each of Alchemia's shops was a room, 22.11).
-    const sim = Simulation.create({ seed: 11 });
+    const sim = armedSim({ seed: 11 });
     for (const def of INTERIORS) {
       for (const r of def.rooms) {
         teleportPlayer(sim, { x: (r.minX + r.maxX) / 2, y: r.bottom, z: (r.minZ + r.maxZ) / 2 }, 0, 0);
@@ -146,7 +146,7 @@ describe("TPP shots by a wall on the shoulder's side (G-275)", () => {
   });
 
   it("by Alchemia's lifts, in the shaft or out by it at any level, crouched and aimed, never start past the shaft's walls or gates (G-939)", () => {
-    const sim = Simulation.create({ seed: 11 });
+    const sim = armedSim({ seed: 11 });
     const dirs = [{ x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -1 }];
     const inSolid = (p: Vec3) => dirs.every((d) => (rayGeometry(sim.world, p, d, 0.05) ?? 1) < 1e-4);
     // Where a body stands: nothing within its radius round its knees or its chest.

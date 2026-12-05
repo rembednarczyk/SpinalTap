@@ -5,6 +5,7 @@ import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { CLINIC_WAKE_SPOT, SIM_HZ, ground, TESSEN_SQUAD_BACK_PREFIX, TESSEN_SQUAD_LATE_SECONDS, gangerEntity, tessenSquadBackFlag } from "@seki/sim";
 import { createUiStore, translateText } from "@seki/ui";
 import { GameSession } from "../src/game-session";
+import { giveKaitoPistol } from "./story-helpers";
 
 /** Waiting, headless: the window from play and from the pause menu, the `wait` command, and where it is refused. */
 
@@ -24,6 +25,8 @@ const setup = () => {
   const ui = createUiStore();
   const session = new GameSession({ render, audio: silent, persistence: new SavePersistence(new MemorySaveStore()), ui, story: STORY_SOURCE, seed: () => 2024, now: () => new Date(2026, 10, 1, 20, 0), scenery: false });
   session.newGame();
+  // Kaito's pistol in hand, as a new game had it before the decision of 5.12.
+  giveKaitoPistol(session);
   return { session, ui };
 };
 

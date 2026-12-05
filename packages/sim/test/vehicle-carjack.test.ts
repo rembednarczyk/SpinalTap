@@ -7,7 +7,7 @@ import { lanePose } from "../src/world/traffic";
 import { onTheWay } from "../src/world/vehicle/car-act";
 import { firesFromCar } from "../src/world/vehicle/drive-by";
 import { RUN_OVER_HARM, runOverDamage } from "../src/world/vehicle/world-car";
-import { teleportPlayer } from "./helpers";
+import { teleportPlayer, armedSim } from "./helpers";
 
 /**
  * Taking a car from the street's traffic (ADR-0097 §3): she stands in a car's way, it stops, the
@@ -21,7 +21,7 @@ const press = (over: Partial<InputFrame>): InputFrame => ({ ...EMPTY_INPUT, ...o
 
 /** Rush hour on Aleja Tysiąclecia with her standing 6 m ahead of a driving car, in its lane. */
 const inTheWay = (): { sim: Simulation; car: Car } => {
-  const sim = Simulation.create({ seed: 3, crowd: "off", traffic: "high" });
+  const sim = armedSim({ seed: 3, crowd: "off", traffic: "high" });
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
   sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
   sim.step();

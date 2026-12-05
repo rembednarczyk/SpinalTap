@@ -73,3 +73,20 @@ export const teleportTo = (page: Page, p: { x: number; y: number; z: number }, y
 export const walk = (page: Page, route: readonly (readonly [number, number])[]) => page.evaluate((r) => window.__seki!.walk(r), route);
 
 export const freeze = (page: Page) => page.evaluate(() => window.__seki!.setPaused(true));
+
+/**
+ * Kaito's Unity-9 in her hand, drawn, with 12 in the magazine and 48 rounds: a new game has no
+ * weapon until the first job (decision of 5.12), so a spec that aims or fires from the start
+ * jumps into a game that has the pistol, as the first meeting hands it over.
+ */
+export const giveKaitoPistol = (page: Page) =>
+  page.evaluate(() => {
+    const s = window.__seki!;
+    const { inventory: inv, equipment, ammo } = s.session.saves.snapshot().domain;
+    const pistol = { uid: `i${inv.nextUid}`, def: "unity9", rarity: "common", level: 1, loaded: 12, mods: {} };
+    s.jump({
+      inventory: { ...inv, items: [...inv.items, pistol] as unknown as typeof inv.items, nextUid: inv.nextUid + 1 },
+      equipment: { ...equipment, secondary: pistol.uid, active: "secondary" },
+      ammo: { ...ammo, "9mm": 48 },
+    });
+  });

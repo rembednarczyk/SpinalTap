@@ -2,6 +2,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
+import { giveKaitoPistol } from "./story-helpers";
 
 /**
  * The character menu on the real UI (formerly e2e/character-menu.spec.ts, ADR-0046): loot an
@@ -44,6 +45,7 @@ const scenario = async (phone: boolean) => {
   const g = mountGame({ seed: SEED, touch: phone });
   fireEvent.click(screen.getByRole("button", { name: "New Game" }));
   fireEvent.click(screen.getByRole("button", { name: "Start" }));
+  run(() => giveKaitoPistol(g.session));
   g.step(1);
   const smg = lootTheGuard(g);
   const { preview, session } = g;

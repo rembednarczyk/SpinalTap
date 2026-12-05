@@ -2,6 +2,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { mountGame, run, unmountGame } from "./game-ui";
+import { giveKaitoPistol } from "./story-helpers";
 
 /** The weapon strip and the loot bag on the real UI (formerly e2e/inventory.spec.ts, ADR-0046). */
 const start = () => {
@@ -16,7 +17,11 @@ afterEach(unmountGame);
 
 describe("weapon strip and loot in the game", () => {
   it("the weapon strip counts rounds down and the pistol reloads on R", () => {
-    const { step } = start();
+    const { session, step } = start();
+    // A new game has no weapon (decision of 5.12): "unarmed", no "0 / 0", until Kaito hands one over.
+    expect(screen.getByTestId("weapon-ammo").textContent).toBe("unarmed");
+    run(() => giveKaitoPistol(session));
+    step(1);
     const ammo = () => screen.getByTestId("weapon-ammo").textContent ?? "";
     expect(ammo()).toContain("12 / 48");
     expect(screen.getByTestId("weapon-strip").textContent).toContain("Unity-9");

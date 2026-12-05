@@ -3,7 +3,7 @@ import { type ActThreeEndingId, type ActTwoEndingId, type DomainState, KAGAMI_GU
 import { MemorySaveStore } from "@seki/persistence";
 import { ARCHIVIST_SPOT, KUROSAWA_CASTLE_SPOT, REN_SPOT } from "@seki/sim";
 import type { GameSession } from "../src/game-session";
-import { type Ui, allText, finishDialogue, objective, setup, shootDown, steps, talkTo, teleport } from "./story-helpers";
+import { type Ui, allText, finishDialogue, objective, setup, shootDown, steps, talkTo, teleport, withKaitoPistol } from "./story-helpers";
 
 /**
  * Act III acceptance (ADR-0095): from the end of act II, after each of its endings, through the
@@ -60,14 +60,14 @@ const afterActTwo = (act2: ActTwoEndingId): Partial<DomainState> => ({
   ].sort(),
 });
 
-/** A new game jumped to the end of act II (as the debug API's `jump`), its opening of act III played. */
+/** A new game jumped to the end of act II (as the debug API's `jump`) with Kaito's pistol, its opening of act III played. */
 const startActThree = (act2: ActTwoEndingId) => {
   const { session, ui } = setup(store);
   session.newGame();
   steps(session, 2);
   const snap = session.saves.snapshot();
   const reputation = { ...snap.domain.reputation, kagami: act2 === "kagami" ? 20 : -20 };
-  session.restore({ ...snap, domain: { ...snap.domain, ...afterActTwo(act2), reputation } }, false);
+  session.restore({ ...snap, domain: { ...withKaitoPistol(snap.domain), ...afterActTwo(act2), reputation } }, false);
   for (let i = 0; i < 30 && !ui.getState().dialogue; i++) steps(session, 1);
   return { session, ui };
 };

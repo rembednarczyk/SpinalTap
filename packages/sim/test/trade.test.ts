@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { type DomainState, type GameCommand, addInstance, addStack, findItem } from "@seki/core";
 import { SCHEDULES, Simulation, shopOpen } from "../src";
-import { byKey, collect, input, teleportPlayer } from "./helpers";
+import { byKey, collect, input, teleportPlayer, armedSim } from "./helpers";
 
 /** A fresh game (21:00, the stall still open) with the domain patched the way a load would build it. */
 const simWith = (patch: (d: DomainState) => Partial<DomainState> = () => ({})): Simulation => {
-  const snap = Simulation.create({ seed: 5 }).snapshot(null, "test", "");
+  const snap = armedSim({ seed: 5 }).snapshot(null, "test", "");
   const domain = { ...snap.domain, wallet: { eddies: 3000 } };
   return Simulation.fromSnapshot({ ...snap, domain: { ...domain, ...patch(domain) } });
 };
@@ -27,7 +27,7 @@ const STALL = SCHEDULES.oyaji!.stops[0]!.path.at(-1)!;
 
 describe("Oyaji's stall (E10)", () => {
   it("opens as a shop by day, with Oyaji's ink knot behind it", () => {
-    const sim = Simulation.create({ seed: 5 });
+    const sim = armedSim({ seed: 5 });
     const started = collect(sim, "InteractionStarted");
     teleportPlayer(sim, { x: STALL.x, y: STALL.y, z: STALL.z - 1.4 });
     sim.step();
@@ -141,7 +141,7 @@ describe("Oyaji's stall (E10)", () => {
     const twin = simWith((d) => ({ inventory: withStack(d, "scrap", 3) }));
     twin.step();
     expect(sim.rngState).toBe(twin.rngState);
-    expect(before).toBe(Simulation.create({ seed: 5 }).rngState);
+    expect(before).toBe(armedSim({ seed: 5 }).rngState);
   });
 });
 
