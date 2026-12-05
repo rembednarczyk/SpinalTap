@@ -1,4 +1,4 @@
-import { LUBLIN_CHUNKS, type LublinBuildingData } from "@seki/sim/lublin";
+import { LUBLIN_CHUNKS, type LublinBuildingData, type LublinChunkData } from "@seki/sim/lublin";
 
 /**
  * A landmark of the game's own map drawn into the skyline as a silhouette, for an eye too far off
@@ -10,9 +10,16 @@ export interface SkylineLandmark {
   readonly parts: readonly { readonly x: number; readonly z: number; readonly w: number; readonly d: number; readonly y0: number; readonly y1: number; readonly octagon?: true }[];
 }
 
-const mapBuilding = (id: string): LublinBuildingData => {
-  const b = LUBLIN_CHUNKS.flatMap((c) => c.buildings).find((q) => q.id === id);
-  if (!b) throw new Error(`skyline landmark: no building ${id} in the map`);
+/**
+ * A building of the map by its id, looked for in the chunks under a point of it (ADR-0115 C2: not in every chunk's
+ * buildings, which the whole of Lublin would read at the start for three buildings).
+ */
+export const mapBuilding = (id: string, at: { readonly x: number; readonly z: number }, chunks: readonly LublinChunkData[] = LUBLIN_CHUNKS): LublinBuildingData => {
+  const b = chunks
+    .filter((c) => at.x >= c.bounds.minX && at.x <= c.bounds.maxX && at.z >= c.bounds.minZ && at.z <= c.bounds.maxZ)
+    .flatMap((c) => c.buildings)
+    .find((q) => q.id === id);
+  if (!b) throw new Error(`skyline landmark: no building ${id} in the map's chunks under (${at.x}, ${at.z})`);
   return b;
 };
 
@@ -27,10 +34,11 @@ const CASTLE_ROOF_DROP = 1;
  * with it. The audit before W-3 (docs/plany/tessen-w3-audyt.md) keeps the Old Town's towers out:
  * from the Nabrzeże the real buildings 8-12 m tall in 340-430 m hide them.
  */
-const castleGroup = (building: (id: string) => LublinBuildingData): readonly SkylineLandmark[] => {
-  const castle = building("w48500136");
-  const keep = building("w450180469");
-  const chapel = building("w66258167");
+const castleGroup = (building: (id: string, at: { readonly x: number; readonly z: number }) => LublinBuildingData): readonly SkylineLandmark[] => {
+  // Each looked for under a point of its plan drawn below.
+  const castle = building("w48500136", { x: 892, z: 203.5 });
+  const keep = building("w450180469", { x: 893.1, z: 214.6 });
+  const chapel = building("w66258167", { x: 941.2, z: 215.5 });
   const wing = { y0: castle.y, y1: castle.y + castle.height + (castle.roof ?? 0) - CASTLE_ROOF_DROP };
   const walls = chapel.y + chapel.height;
   return [
@@ -53,4 +61,4 @@ const castleGroup = (building: (id: string) => LublinBuildingData): readonly Sky
   ];
 };
 
-export const SKYLINE_LANDMARKS: readonly SkylineLandmark[] = castleGroup(mapBuilding);
+export const SKYLINE_LANDMARKS: readonly SkylineLandmark[] = castleGroup((id, at) => mapBuilding(id, at));
