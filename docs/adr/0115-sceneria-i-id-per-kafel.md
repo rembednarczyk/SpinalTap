@@ -437,7 +437,7 @@ Ekran ładowania i pierwsza klatka gry nie czytały nic z tej listy: wszystko dz
 | sesja aplikacji: `setup`, nowa gra, pierwsza klatka (6 par, load 2,1–3,3; fałszywy port, bez engine) | mediana 5128 ms | 5010 ms (−3,8% w parach, połowa par −8,3…+0,4%: kontrola, bez zmiany) |
 | heap sesji aplikacji | 230,8–230,9 MB | 230,4 MB |
 
-Kroki planu w node (597 kroków na starcie, razem 543 ms na zimno i 392 ms na ciepło): najdłuższy na ciepło 16 ms (początek świata patroli i na końcu liny słupów z `PatrolAir`), na zimno 65 ms (jednorazowe leniwe liczenie przy pierwszym planie). Budżetu 8 ms nie dotrzymuje pojedynczy krok, jak komórka w `MapCity.flush`; następny krok to liny i `PatrolAir` w kawałkach. Ekran ładowania nie planuje tras drugi raz (pamięć planu), a różnica +1–4% mieści się w rozrzucie main; node nie pokazuje spowolnienia synchronizacji z meblami. Rozruch strony (`waitForGame`) bez mierzalnej zmiany mimo braku listy: mediany 28,1 s na main i 28,7 s na gałęzi przy rozrzucie 25–31 s.
+Kroki planu w node (597 kroków na starcie, razem 543 ms na zimno i 392 ms na ciepło): najdłuższy na ciepło 16 ms (początek świata patroli i na końcu liny słupów z `PatrolAir`; to plan startu: przy zmianie pierścienia bliskiego weryfikator zmierzył 17–36 ms, a pomiar C2 na main 18–39 ms, podział niżej w „Wykonanie (C2)”), na zimno 65 ms (jednorazowe leniwe liczenie przy pierwszym planie). Budżetu 8 ms nie dotrzymuje pojedynczy krok, jak komórka w `MapCity.flush`; następny krok to liny i `PatrolAir` w kawałkach. Ekran ładowania nie planuje tras drugi raz (pamięć planu), a różnica +1–4% mieści się w rozrzucie main; node nie pokazuje spowolnienia synchronizacji z meblami. Rozruch strony (`waitForGame`) bez mierzalnej zmiany mimo braku listy: mediany 28,1 s na main i 28,7 s na gałęzi przy rozrzucie 25–31 s.
 
 **Wzorce.**
 - Unreal World Partition: komórki wokół źródła strumieniowania z limitem czasu na klatkę. Różnica: trasy nie są dzielone na komórki, bo trasa biegnie ulicą przez kilka chunków; zadanie planuje więc od nowa trasy wszystkich trzymanych chunków, a części per chunk (budynki i nawierzchnie dronów) pamięta.
@@ -455,6 +455,89 @@ Kroki planu w node (597 kroków na starcie, razem 543 ms na zimno i 392 ms na ci
 - B2: `city-map` przy `setup` i `walk-grid` przy nowej grze czytają bryły i ulicę wszystkich chunków.
 - `worldSceneryId` zostaje dla narzędzi i skanu; engine w grze go nie czyta.
 - Auta per kafel (punkt 8).
+
+#### Wykonanie (C2, 5.12)
+Czytelnicy `props` wszystkich chunków w engine (dług C1: zastępniki, znaki, wystrój, głośniki radia) i budynki zamku na panoramie czytają chunki w pierścieniach albo pod punktem, a kroki planu tras mieszczą się w budżecie 8 ms. Kod:
+- `renderer/held-table.ts`: `heldTable(table, held, tier)` daje chunki tabeli gry (`WORLD_CHUNKS`) w pierścieniu, który trzyma miasto mapy (`HeldScenery`), gdy zmienia się `version`; chunk spoza kafli (hala W-3, Trasa Podziemna) idzie z chunkiem katalogu pod swoim środkiem;
+- `renderer/signage-plan.ts` i `signage.ts`: `chunkSignage` (część chunka z kontekstem w `SIGN_REACH`) i `Signage.show(ids)`;
+- `renderer/far-city.ts`: `standInsOf` i `FarCity.setRing(ids)`, piąta siatka `far-stand-ins`;
+- `renderer/dressing.ts`: `chunkOf` wśród chunków wokół punktu (`PLACED_IN`);
+- `audio/radio-speakers.ts`: `chunkSpeakers` z pierścienia bliskiego wokół słuchacza; `audio/near-ring.ts` wspólny z emiterami pokoi;
+- `renderer/mapcity/skyline-landmarks.ts`: `mapBuilding(id, at)` w chunkach pod punktem;
+- `renderer/drones/*`: kroki planu tras w kawałkach.
+
+**Kto czytał całe miasto (main 225377d3).** Tabela gry ma 25 chunków i 1515 rekwizytów; `props` są leniwe (E1b), więc pierwszy czytelnik płaci za bryły Lublina.
+
+| czytelnik | kiedy (przeglądarka) | przeglądarka | node |
+|---|---|---|---|
+| `Signage` (`planSignage`) | konstrukcja renderera, 1,3–1,6 s po starcie strony; pierwszy czytelnik | 59–81 ms (z tego 28–47 ms leniwe bryły 23 chunków) | konstrukcja renderera 121–142 ms, z tego `props` na zimno 35–56 ms, plan 1,5–2,6 ms |
+| `WorldDressing` (mapa miejsce → chunk) | ta sama konstrukcja | 2–6 ms | 0,8–1 ms |
+| `RadioPlayer` (`radioSpeakers`) | konstrukcja `SynthAudio`, ok. 1,4 s | 1 ms | 0,5 ms |
+| `FarCity` (`planFarCity`, zastępniki 16 chunków z miejscem) | w grze nic: `farCity: false`, tabela pusta | 5 ms (pusta) | 52–57 ms na całej tabeli, prawie wszystko pierścienie wież z granic |
+| `skyline-landmarks` (budynki zamku po id) | import modułu | poniżej 1 ms | 0,2 ms |
+| `city-map` (B2) | `setup` sesji, ok. 2,2 s | 1–3 ms (`props` już policzone) | – |
+| `walk-grid` (B2) | nowa gra przy rozruchu, ok. 3,2 s | 53–64 ms (ulica i pokoje wszystkich chunków) | – |
+
+**Jak działa.**
+- **Znaki ulic.** Część chunka liczona przy pierwszym pytaniu i pamiętana. Kontekst to chunki w `SIGN_REACH` = 2 · `BLOCK_REACH` + 10 = 100 m od granic chunka: front jest otwarty, gdy żaden blok nie stoi w 10 m, znak trzyma 1,5 m od neonu (najwyżej 4 m szerokości), a blok sięga najwyżej 45 m od środka (test na każdym bloku), który leży w granicach swojego chunka (test na każdym rekwizycie). Budynek wpisany na szwie w dwa chunki podpisuje pierwszy z nich w tabeli, jak w planie całości. `Signage.show(ids)` składa siatkę z części chunków pokazanych w kolejności tabeli, gdy się zmieniają; renderer podaje mu pierścień daleki w każdej klatce, w której zmienia się `HeldScenery.version`.
+- **Zastępniki dalekiego miasta.** Plan świata (wypełniacze i pierścienie wież) liczy się z samych granic tabeli jak dotąd; zastępniki chunków z miejscem rysuje osobna siatka tylko dla chunków pierścienia dalekiego, część chunka pamiętana. Kosztuje to jedno wywołanie rysowania więcej, gdy pierścień ma zastępnik; w grze FarCity jest wyłączone.
+- **Wystrój.** Chunk rekwizytu to pierwszy chunk tabeli, który kładzie rekwizyt w tym miejscu. Pytane są tylko chunki, których granice poszerzone o 5 cm obejmują punkt; zbiór miejsc chunka liczy się przy pierwszym pytaniu.
+- **Radio.** Głośniki chunków pierścienia bliskiego wokół słuchacza (histereza 700/764 m) i głośniki scen. Głośnik słychać najdalej 24 m, daleko wewnątrz pierścienia, więc stacja jest ta sama co z całego miasta.
+- **Zamek na panoramie.** Trzy budynki szukane w chunkach pod punktami ich planu.
+- **Całe miasto celowo:** `planSignage`, `signageParts`, `radioSpeakers` i `planFarCity` na całej tabeli zostają dla testów i narzędzi (porównanie z całością); gra ich nie woła.
+
+**Kroki planu tras (dług C1).** Weryfikator C1 zmierzył kroki `LanePlanner` 17–36 ms przy zmianie pierścienia bliskiego. Podzielone: zapytania tras i patroli (kubełki dróg, domów, pięter, punktów) co 512 wpisów, sklejanie osi co 2048 par (para odrzucana od razu, gdy żaden koniec nie leży bliżej niż `JOIN`), próbki co 8 punktów, `new PatrolAir` (8–14 ms) jako kroki kubełków pryzm i słupów, grunty i bruk patroli po 128 widoków, meble co 64 elementy, przerwa przed każdym przęsłem budynku. Plan ten sam (skrót tras w czterech miejscach równy main). Pomiar w node (pięć scen: B {1011, −17}, C {616, −44}, start, B i C po zapomnieniu planu; 3 pary przeplatane, load 2,5–5,4):
+
+| | main | C2 |
+|---|---|---|
+| najdłuższy krok | 18–39 ms | 4,7–7,9 ms |
+| kroków ponad 8 ms na scenę | 3–15 | 0 |
+| p99 | 3,4–16,7 ms | 1,5–2,6 ms |
+| kroków na scenę | 520–584 | 1337–1825 |
+| razem na scenę | 196–535 ms | 223–397 ms |
+
+Najdłuższy pozostały krok to rama fasady jednego budynku (`facadeFrame`, 4–14 ms przy obciążonej maszynie), której nie da się podzielić bez przebudowy `mapcity`; w pomiarze przy niskim obciążeniu mieści się w 8 ms.
+
+**Równość i testy** (każdy plik poniżej 5 s lokalnie):
+- `signage-chunks.test.ts` (4): rynek z podłogi testowej pocięty na 3 × 3 chunki (dwie kopie 400 m od siebie, rekwizyty w 5 m od szwu w obu chunkach, `fixtures/split-market.ts`): części równe częściom planu całości w trzech kolejnościach pytań; siatka przy wejściu, wyjściu i ponownym wejściu równa przycięciu planu całości;
+- `far-city.test.ts`: zastępniki pierścienia równe dawnym z całej tabeli przyciętym, trzy kolejności, sześć pierścieni; jedna siatka zastępników przy wejściu, wyjściu i ponownym wejściu;
+- `dressing.test.ts`: `chunkOf` każdego rekwizytu miasta i pociętego rynku równe dawnej mapie; konstruktor nie czyta `props`;
+- `radio-chunks.test.ts` (2): mieszanka z pierścienia równa mieszance z całego miasta w siatce co 60 m i 22 m od każdego głośnika, marszem i skokami; odczyty tylko w promieniu pierścienia; powrót z Nabrzeża daje te same głośniki;
+- `scenery-reads.test.ts` (2): `heldTable` z chunkami spoza kafli; renderer z tabelą liczącą odczyty nie czyta `props` przy konstrukcji, po starcie i po skoku na Nabrzeże tylko chunki w `SIGN_REACH` od pierścienia dalekiego (z halą W-3);
+- `skyline-landmarks.test.ts`, `plan-steps.test.ts` (kroki i sklejanie osi równe dawnemu na pięciu ziarnach).
+
+**Sondy mutacyjne:** 18, wszystkie czerwone: znaki z kontekstem tylko własnego chunka, bez budynków wcześniejszych chunków, siatka bez zdejmowania chunków, które wyszły; zastępniki bez filtra pierścienia, `setRing` bez usunięcia starej siatki; wystrój bez sprawdzenia miejsca, odczyt całej tabeli w konstruktorze; głośniki ze wszystkich chunków, bez głośników scen, pierścień tylko z chunka pod słuchaczem; renderer bez podania pierścienia, `heldTable` bez chunków spoza kafli, odczyt całej tabeli przy konstrukcji; zamek ze wszystkich chunków; sklejanie osi z dwiema parami końców, `eachSteps` bez przerw; m11 i m12 weryfikatora C1 (`MapCitySlot.despawn` bez zwolnienia `HeldScenery`, `DroneViews` bez planera) w nowym teście okablowania przez cały renderer (`lane-wiring.test.ts`).
+
+**Przebieg i wygląd.** Symulacja się nie zmienia: złoty hash podłogi, test dwóch równych przebiegów Lublina i `hashes:check` zgodne, skróty dwunastu struktur E1b (`skala-e2t-digest`) równe main, skan glitchy bez zmian (`scan:diff` 225377d3 → gałąź: 4801 → 4801). Migawka `npr-perf` bez zmiany, cały `npr-perf.spec.ts` zielony (14/14: budżety, P-2, telefon). Znaki w Lublinie mają 0 wierzchołków, a daleki plan miasta jest w grze wyłączony, więc obraz się nie zmienia. Zrzuty panoramy na starcie i na Nabrzeżu, z ziemi i z 45 m, w czterech kierunkach, różnią się od main tylko ruchem postaci: najwyżej 3911 z 921 600 pikseli różni się o ponad 40/255, w kadrze z przechodniem.
+
+**Pomiar.** Main 225377d3 i gałąź, oba buildy z instrumentacją (linie `C2T`). Przeglądarka: SwiftShader, sonda startu jak w B1 i C1, 4 pary przeplatane, load 1,4–5,3. Node: osobny proces na przebieg, 3 pary przeplatane, load 0,4–1,2.
+
+| | main | C2 |
+|---|---|---|
+| konstrukcja `Signage` w przeglądarce | 59–81 ms (pierwszy czytelnik brył) | 21–27 ms (atlas i materiał; żadnych `props`) |
+| pierwszy odczyt brył Lublina w przeglądarce | konstrukcja renderera, 23 chunki, 28–47 ms | pierwsza aktualizacja słuchacza radia na ekranie tytułowym: 16 chunków pierścienia bliskiego, 36–86 ms w jednej klatce; reszta (7 chunków) w `city-map` przy `setup` |
+| `Signage.show` | – | 20 chunków w 2–3 ms na ekranie tytułowym, 0 ms po nowej grze (części pamiętane), 3–7 chunków w 0–4 ms po skoku na Nabrzeże |
+| konstrukcja renderera w node (NullEngine, zimne `props`) | 121–142 ms, czyta 25 chunków | 74–88 ms, czyta 0 chunków |
+| ekran ładowania | 11 211, 12 315, 13 687, 13 901 ms | 11 840, 12 048, 12 804, 13 561 ms (zmiana w parach −12…+6%, mediana +0,8%: bez zmiany) |
+| etap `city` | 8345–10 449 ms | 8779–9696 ms |
+| rozruch strony (`waitForGame`) | 28,5–33,3 s | 28,2–40,3 s (40,3 s przy load 4,6; bez mierzalnej zmiany) |
+| `pnpm bench:ab` (node, renderer i pierwsza synchronizacja na START) | 2122 ms (mediana z 8 par, load 1,9–2,9); konstrukcja 120–159 ms, czyta 25 chunków | 1923 ms, −10,6% w parach (połowa par −13,8…−1,6%); konstrukcja 73–80 ms, po synchronizacji czyta 7 chunków |
+
+Na dzisiejszej mapie zysk w przeglądarce jest zerowy: pierścień bliski na starcie trzyma 16 z 23 chunków mapy, a `city-map` (B2) i tak czyta `props` wszystkich chunków przy `setup`, więc koszt leniwych brył przeszedł z konstrukcji renderera na radio i `city-map`. Engine nie czyta już jednak niczego spoza pierścieni, więc przy większym Lublinie jego koszt rośnie z pierścieniami, nie z miastem.
+
+**Wzorce.**
+- Unreal World Partition i HLOD: części per chunk wokół źródła strumieniowania. Różnice: zastępnik (HLOD) rysuje się tylko w pierścieniu dalekim, nie dla każdej komórki świata, a dalej stoją pierścienie wież z granic tabeli; znaki nie mają uproszczonej wersji, bo są tanie.
+- LOD (Luebke i in., „Level of Detail for 3D Graphics”): dwa poziomy, chunk w mieście mapy albo zastępnik i pierścienie. Różnica: wybór poziomu dziedziczy pierścienie `ScenerySync`, nie liczy błędu ekranowego.
+- Spatial Partition (Nystrom, „Game Programming Patterns”): sąsiedzi chunka dla znaków, chunki wokół punktu dla wystroju, pierścień wokół słuchacza dla radia. Różnica: pętla po 25 chunkach z porównaniem granic, nie indeks; przy całym Lublinie do indeksu jak w `ScenerySync`.
+- Update Method z podziałem czasu (Nystrom): kroki planu tras. Różnica jak w C1: generator, stary wynik do końca nowego.
+- Lazy Load (Fowler, PoEAA): części chunków liczone przy pierwszym użyciu i pamiętane, jak chunki katalogu (A2).
+
+**Ryzyka i dług dla B2.**
+- **Klatka radia.** Pierwsza aktualizacja słuchacza liczy głośniki pierścienia bliskiego w jednej klatce ekranu tytułowego (36–86 ms przy zimnych bryłach; na main ten koszt był w konstruktorze renderera, przed pierwszą klatką). Po wejściu nowych chunków w grze to samo dla nich. Jeśli klatka okaże się widoczna: liczyć głośniki w budżecie klatki albo rozgrzać je za ekranem ładowania.
+- **Siatka znaków składana od nowa** przy każdej zmianie pierścienia dalekiego (dziś 0–4 ms, bo Lublin nie ma znaków z bloków). Przy wielu chunkach z blokami gry: siatka per chunk albo budżet.
+- **Sąsiedzi znaków** sięgają 100 m poza pierścień daleki (`SIGN_REACH`); test pilnuje, że nie dalej.
+- **Daleki plan miasta**, gdy włączony (poza grą): jedno wywołanie rysowania więcej na zastępniki.
+- **Dług B2:** `city-map` przy `setup` czyta `props` wszystkich chunków (1–13 ms przy gotowych bryłach, a 7 chunków spoza pierścienia bliskiego liczy na zimno), `walk-grid` przy nowej grze ulicę i pokoje wszystkich chunków (53–66 ms). Dopóki zostają, rozruch czyta całe miasto i zysk C2 widać tylko w engine. Do tego `worldSceneryId` dla narzędzi i auta per kafel (punkt 8), jak po C1.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
