@@ -58,7 +58,8 @@ export const createCrowdSystem = (): System => {
             live.delete(id);
             r = undefined;
           }
-          if (!loaded) continue;
+          // Struck by a car (ADR-0118): a full character since, never made again this session.
+          if (!loaded || ctx.session.runDown.has(id)) continue;
           const wanted = i < count;
           if (wanted && !r) {
             if (!fresh && !look) continue;

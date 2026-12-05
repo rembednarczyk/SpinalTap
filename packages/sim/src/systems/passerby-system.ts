@@ -27,7 +27,8 @@ export const createPasserbySystem = (): System => {
             live.delete(id);
             e = undefined;
           }
-          if (!resident) return;
+          // Struck by a car (ADR-0118): a full character since, never made again this session.
+          if (!resident || ctx.session.runDown.has(id)) return;
           const stop = passerbyStop(ctx.seed, chunk, index, ids.length, clock);
           if (!stop) return;
           if (!e) {
