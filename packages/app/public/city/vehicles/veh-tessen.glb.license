@@ -1,0 +1,12 @@
+SPDX-FileCopyrightText: Karol Miklas (https://sketchfab.com/karolmiklas)
+SPDX-License-Identifier: CC-BY-SA-4.0
+
+veh-tessen.glb is a changed version of "(FREE) Merc Hovercar" by Karol Miklas
+(https://sketchfab.com/3d-models/free-merc-hovercar-oFfjKlslHqXgtKdKqEtpffmSv6h),
+licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+
+Changed for Seki Senshi: Tessen's patrol car on repulsors, fitted to the game's body (4.6 m), its pods' undersides
+on the physics' hover; simplified to 2.5 thousand triangles (near), 0.34 thousand (phone) and 0.12 thousand (far)
+and recoloured on the city kit's palette in Tessen's navy; number plates and the brand's stars left out; red LED
+strips along the sills and a light bar on the roof (red and cyan) added. This file is shared under the same
+licence, CC BY-SA 4.0. The other models of the game are not part of this work.

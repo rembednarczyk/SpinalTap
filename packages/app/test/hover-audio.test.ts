@@ -1,0 +1,28 @@
+import { TESSEN_HOVER } from "@seki/core";
+import type { CarState, Simulation } from "@seki/sim";
+import { describe, expect, it } from "vitest";
+import { hoversHeard } from "../src/presenters/hover-audio";
+
+/** A world of the cars given, as the presenter reads it (`world.with("car").entities`). */
+const worldOf = (cars: Partial<CarState>[]): Pick<Simulation, "world"> =>
+  ({ world: { with: () => ({ entities: cars.map((car, id) => ({ id, car })) }) } }) as unknown as Pick<Simulation, "world">;
+
+const hover = (x: number, throttle: number, brake: number, repulsors: (number | null)[]): Partial<CarState> => ({
+  model: "tessen-hover",
+  pos: { x, y: 1.05, z: 0 },
+  controls: { throttle, brake, steer: 0, handbrake: false } as CarState["controls"],
+  hover: { repulsors, airBrake: 0, water: false, hard: 0 },
+});
+
+describe("the hovers heard round her (ADR-0116 stage 2)", () => {
+  it("reads each car on repulsors in earshot: where it is, its thrust and its pods' load", () => {
+    const span = TESSEN_HOVER.repulsors.hover - TESSEN_HOVER.repulsors.floor;
+    const sedan: Partial<CarState> = { model: "sedan", pos: { x: 2, y: 0, z: 0 }, controls: { throttle: 1, brake: 0, steer: 0, handbrake: false } as CarState["controls"] };
+    const heard = hoversHeard(worldOf([hover(3, 0.5, 0, [0, span / 2, span, null]), sedan, hover(80, 1, 0, [0, 0, 0, 0]), hover(-4, -0.8, 0.2, [0, 0, 0, 0])]), { x: 0, y: 0, z: 0 });
+    expect(heard).toHaveLength(2);
+    expect(heard[0]).toEqual({ position: { x: 3, y: 1.05, z: 0 }, thrust: 0.5, load: 0.375 });
+    // Backing: the thrust either way.
+    expect(heard[1]!.thrust).toBeCloseTo(0.8, 6);
+    expect(heard[1]!.load).toBe(0);
+  });
+});

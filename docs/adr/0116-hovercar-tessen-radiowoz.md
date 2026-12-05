@@ -306,3 +306,58 @@ Wyniki testów (`hover-physics`, `hover-lublin`, `hover-world`, `core/test/hover
 **Bystrzyca (pytanie 7):** `driveHeightAt` nad rzeką to teren NMT z podniesieniem nawierzchni wody (3 cm), czyli lustro wody tak, jak je rysujemy (rzeka położona na terenie): przy W-3 −30,57 m wobec `W3_WATER_Y` −30,6 m, a nie dno. Radiowóz wisi 0,6 m nad lustrem z siłą boczną × 0,6, a na moście nad rzeką jest na pomoście (`waterAt` fałsz). Wyjątek: basen W-3 to blok wody (`kind: "water"` na −30,6 m) nad dnem wykopanym do −31,6 m, więc tam `driveHeightAt` daje dno (−31,56 m), gondole wisiałyby ok. 0,36 m pod lustrem, a `waterAt` nie widzi wody. Basen leży za ogrodzeniem W-3; zgłoszenie dla etapu 3 i NPC.
 
 Czego etap 1 nie sprawdził: czasu kroku na telefonie, kolizji radiowozu z prawdziwymi bryłami Lublina (kolizje są wspólne z autem i sprawdzone na ścianie testowej), wysokości dachu wobec stropów (P-1 ma 2,7 m, rampa 2,2 m, radiowóz 1,88 m; kolizji ze stropem nie ma ani auto, ani radiowóz), zachowania z wejściem z dotyku i pada.
+
+## Wykonanie (etap 2, 5.12)
+Wygląd, zbliżenie i buczenie radiowozu (`tools`, `engine`, `app`), bez zmian w `core`, `sim` i zapisie. Żaden radiowóz nie wyjeżdża jeszcze na ulicę, więc gracz widzi tylko nowy wpis na ekranie „Autorzy”.
+
+Wzorce:
+- **dyskretny LOD z budżetem trójkątów na poziom** (Luebke i in., „Level of Detail for 3D Graphics”, 2002), jak Porsche i Datsun. Różnica: telefon nie jest samą kwadryką (stawała na ok. 430 trójkątach przy otwartym, poszatkowanym nadwoziu źródła). Najpierw odpadają drobne części, potem gondole i lampy idą osobno, a reszta jest grupowana (`simplifySloppy`) i zwijana kwadryką do budżetu;
+- **Type Object** (Nystrom, „Game Programming Patterns”): `VEHICLE_VARIANTS["tessen-hover"]` z jednym wyglądem `veh-tessen` i lakierem w `livery.paint`. Nie ma nowej klasy pojazdu w rendererze. Bryły nie ma w `VEHICLE_MODELS`, więc nie trafi do losowania aut cywilnych;
+- **flota Flyweight** (ADR-0050): radiowóz jest kolejnym szablonem wspólnej siatki ruchu. Miganie belki to zakresy wierzchołków składane do punktu w `placeTemplate`, więc nie dodaje wywołania rysowania.
+
+Wynik:
+- **Wypiek** `tools/city_vehicle_hover.py` (z `_lods`, `_skin`, `_table`; `city_kit.py --hover` albo `--looks`):
+  - Merc Hovercar wpasowany jedną skalą w 2,24 × 4,6 × 1,88 m, spody gondoli na zawisie 0,6 m;
+  - stopy gondoli w zbliżeniu 0,5–1,6 cm od punktów repulsorów `TESSEN_HOVER`;
+  - wypiek deterministyczny (dwa przebiegi, te same bajty), pliki Porsche i Datsuna bez zmian.
+- **Trójkąty** (radiowóz wobec Porsche i Datsuna):
+  - blisko 2498 (2461 i 2083);
+  - telefon 337 (349 i 347);
+  - daleko 120 (122 i 100);
+  - zbliżenie 11 096 (11,7 i 11,8 tys.).
+
+  Pliki: `veh-tessen.glb` 189 KB, `veh-tessen-hi.glb` 2,5 MB (skóra 2048 powiększona Lanczosem ze źródłowej 1024, większej nie ma).
+- **Barwy** z `faction-colors.ts`:
+  - lakier `#2f4a6b` w konwencji aut ulicy: kolor widziany, jak `PAINTS`, a pliki trzymają zapas na światło i kontur (szarość karoserii 0,6 w skórze zbliżenia, jak `city_vehicle_skin.BODY` Porsche i Datsuna, i próbka `paint` palety `#c8ccd4` w wersjach bliskich). Pierwsza wersja wyliczała tint tak, żeby albedo wyszło dokładnie `#2f4a6b`, i oświetlony bok wychodził 1,3–1,7 raza jaśniejszy od granatowego auta obok (#1378);
+  - gwiazdy marki zamalowane, a wyblakłe refleksy żółtego lakieru dołączone do lakieru rozrostem obszaru od lakieru (seeded region growing, Adams i Bischof 1994) z maską ograniczającą (`PALE` w `city_vehicle_hover_table.py`). Bez tego na klapie zostawała gwiazda i krem źródła, oświetlony wprost i niebarwiony (#1378). Różnice wobec wzorca:
+    - ziarnem jest cały lakier źródła (`is_paint`), a nie punkty ziarna; kryterium dołączenia to stała klasa barwy (jasny, ciepły albo szary, nasycenie do 0,35), a nie odległość od średniej obszaru;
+    - maska dopuszcza tylko małe wyspy tej klasy (poniżej 200 tekseli źródła, sąsiedztwo 8), czyli refleksy i paski przy krawędziach paneli. Białe części źródła są tak samo blade, ale to duże wyspy: progi (ok. 3100 tekseli) i narożniki przedniego zderzaka (ok. 800) zostają białe;
+    - region przedniego zderzaka (`keep`, ten sam prostokąt co w `REGIONS`) jest z rozrostu wyłączony w całości, bo biała warga i obwódki jego wlotów rozpadają się na wyspy różnej wielkości, po lewej i prawej stronie inaczej;
+    - pierwsza poprawka (1c5832c7) rozrastała lakier bez maski. Zjadła wtedy połowę wargi, narożniki i progi: warga była w połowie granatowa, z prostym cięciem i białymi plamkami (białych tekseli w lakierze 940, przed nią 1). Z maską warga, narożniki i progi są jak w źródle, a klapa zostaje bez gwiazdy i kremu;
+  - pilnują tego dwa testy:
+    - rodzaj `vehicle-skin-remnant` skanu glitchy liczy jasne teksele oświetlone wprost (krem, żółć, biel, szarość), których otoczenie jest w co najmniej 70% lakierem. Plamka albo pasek wśród lakieru ma 0,7 i więcej, a brzeg i narożnik białej części 0,5–0,65. Wynik: skóra sprzed poprawek 169 tekseli, 1c5832c7 215, obecna 0, a Porsche, Datsun i cyber też 0;
+    - `vehicle-hover-look` sprawdza udział białych tekseli w wardze, narożnikach i progach i ich symetrię lewa-prawa;
+  - LED-y progów, napis TESSEN (zbliżenie), belka czerwona po stronie kierowcy i cyjanowa po drugiej, szczyt 1,88 m;
+  - świecące pierścienie gondoli;
+  - bez nowego materiału.
+- **Kołysanie i belka** (`vehicle-hover-fx.ts`, tylko renderer, złote hashe bez zmian): ±3 cm co 1,6 s z fazą z id; połowy belki na zmianę po 0,45 s; z daleka belka świeci stale.
+- **Fotel i drzwi:** kabina z narzędzia, drzwi kierowcy (skrzydło mewy) wycięte po linii, fotel w `extras.seat` pliku zbliżenia (biodra 1,01 m nad gruntem w zawisie, x −0,47, z −0,299 jak `driverSeat`).
+- **Buczenie:** `hover-hum-loop.ogg` z Kenney Sci-fi Sounds (`spaceEngineLow_001`, CC0), pętla 4,6 s, 27 KB. Ton od ciągu, głośność od ugięcia gondoli, dźwięk przestrzenny (`emitterMix`, ADR-0111), jeden głos dla najbliższego radiowozu (`HoverHum`, `hoversHeard`).
+- **Skan `vehicle-pieces`** obejmuje `tessen-hover` we wszystkich wersjach i w `-hi`: najniższy punkt mierzony od zawisu, fotel z pliku. Radiowóz jest czysty, a pełny skan bez nowych miejsc w bazie.
+- **Budżety:** wywołania rysowania i aktywne siatki `phone-low` i P-2 bez zmian, bo nic nie wystawia bryły. Radiowóz w ruchu nie doda wywołań (wspólna siatka floty), a zbliżenie doda jedno, gdy jest pokazane, jak każdy wygląd (ADR-0097).
+
+Odstępstwa od §7:
+- **Kurz i bryzgi odłożone.** Osobny system cząstek to nowe wywołanie rysowania i nowa aktywna siatka przy radiowozie najbliżej gracza. Etap 2 nie wystawia radiowozu, więc nie da się zmierzyć ich kosztu w budżetach. Wracają z etapem 3 (przejęcie), z pomiarem `phone-low` i P-2.
+- **Cień.** Auta floty nie rzucają cienia księżyca (`VehicleViews`, jak budynki zestawu), więc radiowóz też nie. Zawis pokazuje widoczna szczelina 0,6 m pod nadwoziem i świecące gondole. Plama cienia pod gondolami to osobna siatka i idzie razem z kurzem.
+- **Wersja daleka** nie ma łat LED na progach (120 trójkątów), a telefon ma małą szczelinę w przednim nadkolu, widoczną tylko z bliska.
+
+Dla etapu 3 (bez zmian w `sim` na tym etapie):
+- `DRIVER_HIPS` symulacji daje biodra auta 0,33 m, pod podłogą kabiny radiowozu (0,8 m); radiowóz potrzebuje 1,01 m z `extras.seat`;
+- pusty radiowóz rysuje się poprawnie: gondole 0,23 m nad gruntem, na zawisie jałowym. Przesunięcie `restOf` o 0,37 m wobec zawisu z kierowcą dotyczy tylko podłogi i fotela w `sim` (`world-car.ts`, `car-act.ts`);
+- `hover-audio.ts` liczy obciążenie gondoli od zawisu z kierowcą, więc pusty radiowóz na 0,23 m ma ugięcie 0,77 i buczy prawie najgłośniej. Dla pustego trzeba liczyć od zawisu jałowego;
+- górna krawędź szyby jest tylko 3–6° nad okiem kierowcy (oko 1,68 m, dach od środka 1,73 m przy z 0,2), co jest ryzykiem dla widoku z kabiny;
+- `EngineSound` nie ma pól radiowozu; buczenie jest osobnym głosem, więc etap 3 ustala, co w radiowozie gracza gra dźwięk silnika auta (rpm 0, bieg 0);
+- radiowozu nie ma w `VEHICLE_MODELS` ani w zapisie v55;
+- kurz, bryzgi i plama cienia z pomiarem budżetów.
+
+Czego etap 2 nie sprawdził: wyglądu na prawdziwym telefonie (tylko `VEHICLE_QUALITY=low` pod SwiftShaderem), buczenia na słuch w grze (testy na fałszywym `AudioContext`), radiowozu w ruchu w mieście (żaden nie jeździ).

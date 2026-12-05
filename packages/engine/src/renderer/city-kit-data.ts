@@ -37,6 +37,8 @@ export interface KitModel {
   readonly doorLined?: boolean;
   /** A vehicle look's close-up in a file of its own, loaded when needed (`city/vehicles/<closeUp>.glb`, 4.12). */
   readonly closeUp?: string;
+  /** A hover's light bar's lamps (ADR-0116): [first vertex, vertex count] of its red and its cyan half, flashed in turn. */
+  readonly beacon?: { readonly red: readonly [number, number]; readonly cyan: readonly [number, number] };
 }
 
 /** A model's own texture (`KitModel.skin`): PNG bytes in the kit's alpha code (ADR-0022), and what of it glows. */
@@ -153,6 +155,7 @@ export const parseCityKit = (bytes: ArrayBuffer): CityKitData => {
       ...(typeof ex.closeUp === "string" ? { closeUp: ex.closeUp } : {}),
       ...wheelsOf(ex.wheels),
       ...doorOf(ex.door),
+      ...beaconOf(ex.beacon),
     });
   }
   const skins = readSkins(json, bin);
@@ -171,6 +174,14 @@ const doorOf = (raw: unknown): { door?: readonly [number, number]; doorLined?: b
   const d = obj(raw);
   const count = num(d.count);
   return count > 0 ? { door: [num(d.first), count], ...(d.lined === true ? { doorLined: true } : {}) } : {};
+};
+
+/** A hover's light bar's lamps from its extras ({red: {first, count}, cyan: {first, count}}), or nothing. */
+const beaconOf = (raw: unknown): { beacon?: NonNullable<KitModel["beacon"]> } => {
+  if (raw === undefined) return {};
+  const lamp = (l: unknown): readonly [number, number] => [num(obj(l).first), num(obj(l).count)];
+  const [red, cyan] = [lamp(obj(raw).red), lamp(obj(raw).cyan)];
+  return red[1] > 0 && cyan[1] > 0 ? { beacon: { red, cyan } } : {};
 };
 
 /** The file's skins: its images named `skin:<name>`, each with its `skin-glow:<name>` when there is one. */

@@ -45,6 +45,8 @@ const VEHICLES = ["city/vehicle-props.glb"] as const;
 /** The looks with files of their own (4.12): near, phone and far, and the close-up loaded when needed. */
 const PORSCHE = ["city/vehicles/veh-porsche.glb", "city/vehicles/veh-porsche-hi.glb"] as const;
 const DATSUN = ["city/vehicles/veh-datsun.glb", "city/vehicles/veh-datsun-hi.glb"] as const;
+/** Tessen's patrol car on repulsors (ADR-0116 stage 2). */
+const TESSEN = ["city/vehicles/veh-tessen.glb", "city/vehicles/veh-tessen-hi.glb"] as const;
 const DRONES = ["city/drone-props.glb"] as const;
 const CROWD = ["city/crowd-props.glb"] as const;
 const ROOMS = ["city/room-props.glb"] as const;
@@ -109,6 +111,8 @@ export const CREDITS: readonly Credit[] = [
   // CC BY-SA 4.0 (the user's Drive pack of 4.12, ADR-0063 "change of 4.12"): the Datsun 240K GT on the sedans, files of its own
   // (the changed model under the same licence, its notice beside each file: `<file>.license`).
   { id: "sketchfab-datsun-240k-gt", section: "street", title: "(FREE) 1972 Datsun 240k GT", author: "Karol Miklas", authorUrl: "https://sketchfab.com/karolmiklas", url: "https://sketchfab.com/3d-models/free-1972-datsun-240k-gt-b2303a552b444e5b8637fdf5169b41cb", license: "CC-BY-SA-4.0", files: DATSUN, changed: true },
+  // CC BY-SA 4.0 (the same pack, ADR-0116 stage 2): the Merc Hovercar as Tessen's patrol car on repulsors, files of its own.
+  { id: "sketchfab-merc-hovercar", section: "street", title: "(FREE) Merc Hovercar", author: "Karol Miklas", authorUrl: "https://sketchfab.com/karolmiklas", url: "https://sketchfab.com/3d-models/free-merc-hovercar-oFfjKlslHqXgtKdKqEtpffmSv6h", license: "CC-BY-SA-4.0", files: TESSEN, changed: true },
   // CC0 (ADR-0058 stage 4): SUV, pickup and garbage truck, also in vehicle-props.glb (with the far and phone versions of the city kit cars, Car Kit 3.1).
   { id: "kenney-car-kit-2", section: "street", title: "Car Kit 2.0", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://opengameart.org/content/car-kit", license: "CC0-1.0", files: VEHICLES, changed: true },
   // CC-BY 4.0 (ADR-0058 stage 7, E4 of the second pack): the drones over the street canyons, drone-props.glb.
@@ -136,7 +140,7 @@ export const CREDITS: readonly Credit[] = [
   // Sounds (packages/app/public/audio/README.md).
   { id: "kenney-impact-sounds", section: "audio", title: "Impact Sounds 1.0", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://kenney.nl/assets/impact-sounds", license: "CC0-1.0", files: [...ogg("hit-punch", 0, 1, 2), ...ogg("crit-punch", 0, 1, 2), ...ogg("hurt-soft", 0, 1, 2), ...ogg("kill-plate", 0), ...ogg("kill-metal", 0), ...ogg("step-concrete", 0, 1, 2, 3, 4), ...ogg("weapon-switch", 0, 1), ...ogg("loot-pickup", 0, 1), ...ogg("sell-tin", 0, 1), ...ogg("repair-hammer", 0, 1), ...ogg("car-glass", 0, 1)], changed: false },
   { id: "kenney-interface-sounds", section: "audio", title: "Interface Sounds", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://kenney.nl/assets/interface-sounds", license: "CC0-1.0", files: [...ogg("ui-select", 1, 2), ...ogg("ui-confirm", 1), ...ogg("ui-purchase", 2), ...ogg("ui-save-click", 1), ...ogg("ui-error", 4, 5), ...ogg("glitch", 1, 2, 3, 4)], changed: false },
-  { id: "kenney-sci-fi-sounds", section: "audio", title: "Sci-fi Sounds", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://kenney.nl/assets/sci-fi-sounds", license: "CC0-1.0", files: [...ogg("clinic-heal", 0, 1), "audio/cyber-overdrive.ogg", ...ogg("blast-crunch", 3, 4)], changed: true },
+  { id: "kenney-sci-fi-sounds", section: "audio", title: "Sci-fi Sounds", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://kenney.nl/assets/sci-fi-sounds", license: "CC0-1.0", files: [...ogg("clinic-heal", 0, 1), "audio/cyber-overdrive.ogg", ...ogg("blast-crunch", 3, 4), "audio/hover-hum-loop.ogg"], changed: true },
   { id: "free-firearm-sound-library", section: "audio", title: "The Free Firearm Sound Library", author: "Ben Jaszczak et al. (freefirearmsfx.com)", url: "https://opengameart.org/content/the-free-firearm-sound-library", license: "CC0-1.0", files: ["audio/gun-pistol-ppq-near.ogg", "audio/gun-pistol-1911-near.ogg", "audio/gun-smg-m45-near.ogg", "audio/gun-pistol-ppq-mid.ogg", "audio/gun-smg-m45-mid.ogg", "audio/gun-revolver-642-near.ogg", "audio/gun-smg-ppsh-near.ogg", "audio/gun-shotgun-nova-near.ogg", "audio/gun-shotgun-model12-near.ogg", "audio/gun-rifle-ar15-near.ogg", "audio/gun-rifle-ak47-near.ogg", "audio/gun-shotgun-nova-mid.ogg", "audio/gun-rifle-ar15-mid.ogg", "audio/gun-rifle-sks-mid.ogg"], changed: true },
   // CC BY 3.0 (ADR-0063, ADR-0073 stage 2): the icons of implants and consumables, redrawn into icons/game-icon-paths.ts.
   { id: "game-icons-lorc", section: "icons", title: gameIcons("Lorc"), author: "Lorc", authorUrl: "http://lorcblog.blogspot.com", url: "https://game-icons.net", license: "CC-BY-3.0", files: [], changed: true },

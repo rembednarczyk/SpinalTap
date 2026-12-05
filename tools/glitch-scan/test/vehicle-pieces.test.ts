@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { VEHICLE_SIZE, driverSeat, vehicleSpec } from "../../../packages/core/src";
 import type { VehicleTemplate } from "../../../packages/engine/src/renderer/vehicle-models";
+import { sourceRemnants } from "../../../packages/engine/test/skin-probes";
 import { windowHits } from "../../../packages/engine/test/vehicle-probes";
 import { vehicleFaults } from "./vehicle-pieces";
 
@@ -44,10 +45,40 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     expect(windowHits(slab(-1), seat)).toEqual([]);
   });
 
+  it("measures a hover's lowest point from its hover, not from the road (ADR-0116)", () => {
+    const t = VEHICLE_SIZE["tessen-hover"];
+    const at = (y: number) => box(-t.width / 2, y, -t.length / 2, t.width / 2, t.height, t.length / 2);
+    expect(vehicleFaults("tessen-hover", "hi", at(0.6))).toEqual({});
+    expect(vehicleFaults("tessen-hover", "near", at(0))).toHaveProperty("vehicle-floating");
+    expect(vehicleFaults("tessen-hover", "far", at(0.7))).toHaveProperty("vehicle-floating");
+  });
+
   it("finds a look short of its body, and one off the road", () => {
     expect(vehicleFaults("sedan", "near", box(-w / 2, 0, -l / 2 + 0.4, w / 2, h, l / 2))).toHaveProperty("vehicle-short-of-body");
     expect(vehicleFaults("sedan", "near", box(-w / 3, 0, -l / 2, w / 3, h, l / 2))).toHaveProperty("vehicle-short-of-body");
     expect(vehicleFaults("sedan", "near", box(-w / 2, 0.2, -l / 2, w / 2, h, l / 2))).toHaveProperty("vehicle-floating");
     expect(vehicleFaults("sedan", "near", box(-w / 2, -0.1, -l / 2, w / 2, h, l / 2))).toHaveProperty("vehicle-floating");
+  });
+
+  it("finds a skin's source colour or white left lit amid its paint, not its own decals, lamps, lines or white parts (#1378)", () => {
+    // A tinted grey field of 64 texels with a speck of 2 x 2 in the middle (or a lit quarter, `part`), in the kit's
+    // alpha code (ADR-0022).
+    const skin = (rgb: [number, number, number], alpha: number, part = false) => {
+      const data = new Uint8Array(64 * 64 * 4);
+      for (let i = 0; i < 64 * 64; i++) data.set([153, 153, 153, 128], 4 * i);
+      const [lo, hi] = part ? [32, 64] : [30, 32];
+      for (let y = lo; y < hi; y++) for (let x = lo; x < hi; x++) data.set([...rgb, alpha], 4 * (y * 64 + x));
+      return { width: 64, height: 64, data };
+    };
+    const own = ["#4fa85c"];
+    // The Merc's cream yellow, lit as it is, and a white speck: remnants.
+    expect(sourceRemnants(skin([247, 232, 171], 255), own)).toEqual({ count: 4, at: [30, 30] });
+    expect(sourceRemnants(skin([235, 235, 230], 255), own).count).toBe(4);
+    // Its own stripe's green, a lamp self-lit, a dark panel line: none.
+    expect(sourceRemnants(skin([79, 168, 92], 255), own).count).toBe(0);
+    expect(sourceRemnants(skin([247, 232, 171], 0), own).count).toBe(0);
+    expect(sourceRemnants(skin([90, 40, 20], 255), own).count).toBe(0);
+    // A white part the source keeps lit (a bumper's lip): its edges and its corner amid the paint are not specks.
+    expect(sourceRemnants(skin([235, 235, 230], 255, true), own).count).toBe(0);
   });
 });

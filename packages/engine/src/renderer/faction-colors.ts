@@ -9,3 +9,10 @@ export const FACTION_COLORS: Readonly<Partial<Record<FactionId, string>>> = {
   hebi: "#4fa85c",
   tessen: "#2f4a6b",
 };
+
+/**
+ * Tessen's lights (ADR-0116 §7): the red of its "TESSEN" neon on W-3 and the cyan of its office screens. Its patrol
+ * car's LED sills and light bar wear them (`tools/city_vehicle_hover_table.py` reads them from here), the bar's halves
+ * flashing in turn (`vehicle-hover-fx.ts`).
+ */
+export const TESSEN_LIGHTS: readonly [string, string] = ["#ff3030", "#45e8ff"];

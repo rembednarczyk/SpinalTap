@@ -4,6 +4,7 @@ import type { RenderQuality } from "../npr/quality";
 import type { CityKit } from "./city-kit";
 import { type VehicleTemplates, paintOf, vehicleTemplates } from "./vehicle-models";
 import { pickVariant } from "./vehicle-variants";
+import { hoverFx } from "./vehicle-hover-fx";
 import type { CarAt } from "./alchemia/parking-traffic";
 import { foldVertices, placeTemplate } from "./vehicle-closeups";
 import { CloseUpPools, type LookMember } from "./vehicle-closeup-pools";
@@ -130,6 +131,8 @@ export class Fleet {
   /** Positions of the vehicles drawn now, x y z each: what the view test looks at. */
   private readonly drawn: number[] = [];
   private kitSeen: CityKit | null = null;
+  /** Seconds of `update`'s `dt`: a hover's bob and its bar's flashing (`vehicle-hover-fx.ts`). */
+  private clock = 0;
   private propsSeen: CityKit["loadedProps"] = null;
 
   constructor(
@@ -222,6 +225,7 @@ export class Fleet {
       this.dirty = true;
     }
     if (this.dirty) this.rebuild(kit);
+    this.clock += dt;
     this.draw(kit, eye);
     this.closeUps.tick(dt);
     this.looks.tick(dt, this.closeUps.looks);
@@ -249,7 +253,7 @@ export class Fleet {
     let any = false;
     let wrote = this.releaseHigh(this.closest(kit, eye));
     this.drawn.length = 0;
-    for (const m of this.members.values()) {
+    for (const [id, m] of this.members) {
       const pair = m.pair;
       if (!pair) continue;
       const p = m.transform.position;
@@ -267,11 +271,14 @@ export class Fleet {
       if (m.shown === "none") continue;
       any = true;
       this.drawn.push(p.x, p.y, p.z);
-      if (changed || !m.view.parked) {
+      // A hover bobs and flashes its bar (`vehicle-hover-fx.ts`): written every frame, parked or not.
+      const hover = pair.near.beacon !== undefined;
+      if (changed || !m.view.parked || hover) {
         wrote = true;
-        if (m.shown === "high" && high) this.closeUps.place(m, high, m.transform);
-        else if (m.shown === "near") placeTemplate(pair.near, this.positions, this.normals, m.offset, m.transform);
-        else if (m.shown === "far") placeTemplate(pair.far, this.positions, this.normals, m.offset + pair.near.vertexCount, m.transform);
+        const { tr, dark } = hoverFx(id, m.transform, hover, this.clock);
+        if (m.shown === "high" && high) this.closeUps.place(m, high, tr, dark);
+        else if (m.shown === "near") placeTemplate(pair.near, this.positions, this.normals, m.offset, tr, dark);
+        else if (m.shown === "far") placeTemplate(pair.far, this.positions, this.normals, m.offset + pair.near.vertexCount, tr);
       }
       this.min.set(Math.min(this.min.x, p.x - PAD), Math.min(this.min.y, p.y - 1), Math.min(this.min.z, p.z - PAD));
       this.max.set(Math.max(this.max.x, p.x + PAD), Math.max(this.max.y, p.y + 7), Math.max(this.max.z, p.z + PAD));

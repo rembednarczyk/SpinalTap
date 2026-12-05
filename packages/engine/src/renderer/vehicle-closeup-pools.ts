@@ -1,5 +1,6 @@
 import type { Transform } from "@seki/core";
 import type { GlowLayer, Plane, Scene, ShaderMaterial, Vector3 } from "../babylon";
+import type { BeaconLamp } from "./vehicle-hover-fx";
 import type { VehicleTemplate } from "./vehicle-models";
 import { CloseUpPool, type PoolMember } from "./vehicle-closeups";
 
@@ -102,10 +103,10 @@ export class CloseUpPools<M extends LookMember> {
     m.slot = -1;
   }
 
-  /** Writes the close-up `high` of `m` where its transform puts it. */
-  place(m: M, high: VehicleTemplate, tr: Transform): void {
+  /** Writes the close-up `high` of `m` where its transform puts it, its light bar's `dark` lamp folded (a hover's). */
+  place(m: M, high: VehicleTemplate, tr: Transform, dark: BeaconLamp | null = null): void {
     const p = m.pool === null ? undefined : this.pools.get(m.pool);
-    if (p && m.slot >= 0) p.pool.place(m.slot, high, tr);
+    if (p && m.slot >= 0) p.pool.place(m.slot, high, tr, dark);
   }
 
   /** The vehicles wearing a close-up now. */

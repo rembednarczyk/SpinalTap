@@ -565,7 +565,7 @@
       "files": [
         { "path": "free_merc_hovercar.glb", "url": "https://drive.usercontent.google.com/download?id=1qrDxH26vTN2HHcfnvB5fGFqTU8x6McrI&export=download&confirm=t", "sha256": "8b13da2ecd37b9ca4ab7863ab99c245a277432d67c4187af6ab48a670bd0f533" }
       ],
-      "used": []
+      "used": ["veh-tessen"]
     },
     {
       "id": "sketchfab-standard-bus-stop",

@@ -23,6 +23,7 @@ Usage (each source an unpacked kit; the zips are listed in the README next to th
   python3 -I tools/city_kit.py --doors DIR --out DIR
   python3 -I tools/city_kit.py --vehicles DIR --out DIR
   python3 -I tools/city_kit.py --looks DIR --out packages/app/public/city/vehicles
+  python3 -I tools/city_kit.py --hover DIR --out packages/app/public/city/vehicles
   python3 -I tools/city_kit.py --drones DIR --out DIR
   python3 -I tools/city_kit.py --crowd DIR --out DIR
   python3 -I tools/city_kit.py --room DIR --out DIR
@@ -37,7 +38,8 @@ The fourth bakes market-props.glb, the market's furniture of ADR-0058 stage 3 (t
 The fifth bakes door-props.glb, the leaves of the doors on the facades of ADR-0058 stage 9 (tools/city_doors.py).
 The sixth bakes vehicle-props.glb, the vehicles of ADR-0058 stage 4 and the far and phone versions of the kit's
 cars (tools/city_vehicles.py); `--looks` the looks with files of their own, city/vehicles/<key>.glb and
-<key>-hi.glb, near versions on the palette and a close-up on its own skin (tools/city_vehicle_looks.py, 4.12).
+<key>-hi.glb, near versions on the palette and a close-up on its own skin (tools/city_vehicle_looks.py, 4.12),
+and Tessen's patrol car on repulsors with them (tools/city_vehicle_hover.py, ADR-0116); `--hover` that one alone.
 The seventh bakes drone-props.glb, the drones over the street canyons of ADR-0058 stage 7 (tools/city_drones.py).
 The eighth bakes crowd-props.glb, the still crowd of ADR-0058 stage 8 (tools/city_crowd.py).
 The ninth bakes room-props.glb, the capsule room of ADR-0063 stage 3 (tools/city_room.py).
@@ -262,7 +264,7 @@ def build_kit(dirs, out_dir):
 def main():
     ap = argparse.ArgumentParser()
     kit_args = ('commercial', 'cars', 'roads', 'neontown')
-    for k in kit_args + ('props', 'quaternius', 'ccby', 'street', 'market', 'doors', 'vehicles', 'looks', 'drones', 'crowd', 'room', 'extras'):
+    for k in kit_args + ('props', 'quaternius', 'ccby', 'street', 'market', 'doors', 'vehicles', 'looks', 'hover', 'drones', 'crowd', 'room', 'extras'):
         ap.add_argument('--' + k)
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
@@ -272,7 +274,7 @@ def main():
         ap.error('the city kit needs all of --commercial --cars --roads --neontown')
     if any(props) and not all(props):
         ap.error('the props need all of --props --quaternius --ccby')
-    if not any(kit) and not any(props) and not args.street and not args.market and not args.doors and not args.vehicles and not args.looks and not args.drones and not args.crowd and not args.room and not args.extras:
+    if not any(kit) and not any(props) and not args.street and not args.market and not args.doors and not args.vehicles and not args.looks and not args.hover and not args.drones and not args.crowd and not args.room and not args.extras:
         ap.error('nothing to build')
     os.makedirs(args.out, exist_ok=True)
     if all(kit):
@@ -295,6 +297,9 @@ def main():
     if args.looks:
         from city_vehicle_looks import build_looks
         build_looks(args.looks, args.out)
+    if args.looks or args.hover:
+        from city_vehicle_hover import build_hover
+        build_hover(args.looks or args.hover, args.out)
     if args.drones:
         from city_drones import build_drones
         build_drones(args.drones, args.out)

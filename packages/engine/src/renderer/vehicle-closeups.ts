@@ -1,6 +1,7 @@
 import type { Transform } from "@seki/core";
 import { type GlowLayer, type Mesh, MeshClass, type Plane, type Scene, type ShaderMaterial, type Vector3, VertexBuffer } from "../babylon";
 import { rampPitch } from "./alchemia/parking-traffic";
+import type { BeaconLamp } from "./vehicle-hover-fx";
 import type { VehicleTemplate } from "./vehicle-models";
 import { poseWheels } from "./vehicle-wheels";
 import { poseDoor } from "./vehicle-door";
@@ -8,12 +9,13 @@ import { poseDoor } from "./vehicle-door";
 /**
  * Writes a template turned by the yaw and moved to the transform into `positions` and `normals` at
  * vertex `offset`; on Alchemia's ramp down to P-1 its nose tipped to the ramp's grade first
- * (`rampPitch`), a car with physics (ADR-0097) by its own tilt, its wheels turned on it.
+ * (`rampPitch`), a car with physics (ADR-0097) by its own tilt, its wheels turned on it; `dark` the light bar's
+ * lamp folded into a point (a hover's, `vehicle-hover-fx.ts`).
  */
 /** Scratch for a template with its wheels posed (`poseWheels`), written and read within one `placeTemplate`. */
 const posed = { positions: new Float32Array(0), normals: new Float32Array(0) };
 
-export const placeTemplate = (t: VehicleTemplate, positions: Float32Array, normals: Float32Array, offset: number, tr: Transform): void => {
+export const placeTemplate = (t: VehicleTemplate, positions: Float32Array, normals: Float32Array, offset: number, tr: Transform, dark: BeaconLamp | null = null): void => {
   const c = Math.cos(tr.yaw);
   const s = Math.sin(tr.yaw);
   // A car with physics brings its own tilt: its nose up is the negative of its pitch.
@@ -48,6 +50,11 @@ export const placeTemplate = (t: VehicleTemplate, positions: Float32Array, norma
     normals[o] = nx * c + nz * s;
     normals[o + 1] = ny;
     normals[o + 2] = -nx * s + nz * c;
+  }
+  if (dark && t.beacon) {
+    const [first, count] = t.beacon[dark];
+    const at = (offset + first) * 3;
+    foldVertices(positions, offset + first, count, { x: positions[at] ?? 0, y: positions[at + 1] ?? 0, z: positions[at + 2] ?? 0 });
   }
 };
 
@@ -163,8 +170,8 @@ export class CloseUpPool<M extends PoolMember> {
   }
 
   /** Writes the close-up `high` of the holder of `slot` where its transform puts it. */
-  place(slot: number, high: VehicleTemplate, tr: Transform): void {
-    placeTemplate(high, this.positions, this.normals, slot * this.verts, tr);
+  place(slot: number, high: VehicleTemplate, tr: Transform, dark: BeaconLamp | null = null): void {
+    placeTemplate(high, this.positions, this.normals, slot * this.verts, tr, dark);
     this.wrote = true;
   }
 

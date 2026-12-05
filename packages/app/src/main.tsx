@@ -12,6 +12,7 @@ import { browserClock } from "./browser-clock";
 import { type DebugApi, createDebugApi } from "./debug-api";
 import { GameSession } from "./game-session";
 import { CarAudio } from "./presenters/car-audio";
+import { hoversHeard } from "./presenters/hover-audio";
 import { buttonModesFor, keymapFor } from "./controls";
 import { pushToastTimed } from "./controllers/shared";
 import { bindAudioMix } from "./controllers/audio-mix";
@@ -84,7 +85,7 @@ const cityOn = params.get("city") !== "off";
 const renderer = new BabylonRenderer(stage, {
   cityKit: cityOn ? new URL("city/city-kit.glb", document.baseURI).href : null,
   // Facade props (ADR-0058), the CC-BY street furniture (ADR-0063), the vehicles (ADR-0058 stage 4), the drones (stage 7), the still crowd (stage 8), and the capsule room (ADR-0063 stage 3), after the kit; ?city=off leaves them out too.
-  cityProps: cityOn ? ["city/city-props.glb", "city/street-props.glb", "city/market-props.glb", "city/door-props.glb", "city/vehicle-props.glb", "city/vehicles/veh-porsche.glb", "city/vehicles/veh-datsun.glb", "city/drone-props.glb", "city/crowd-props.glb", "city/room-props.glb", "city/extra-props.glb", "city/room-detail-props.glb", "city/room-detail-doki-props.glb", "city/room-detail-stare-props.glb", "city/room-detail-w3-props.glb", "city/room-detail-metro-props.glb", "city/room-detail-alchemia-props.glb", "city/room-detail-galeria-props.glb", "city/room-detail-kits-props.glb", "city/room-detail-myjnia-props.glb", "city/room-detail-sceny-props.glb", "city/room-detail-krakowskie-props.glb", "city/room-detail-brama-props.glb", "city/room-detail-t1-props.glb", "city/room-detail-t2-props.glb", "city/room-detail-rynek-props.glb", "city/room-detail-grodzka-props.glb", "city/room-detail-deptak-props.glb", "city/room-detail-w3-out-props.glb", "city/room-detail-trasa-props.glb", "city/room-detail-klinika-props.glb", "city/room-detail-zamkowy-props.glb", "city/room-detail-dworzec-props.glb", "city/room-detail-fara-props.glb", "city/room-detail-katedralny-props.glb", "city/room-detail-targ-props.glb"].map((f) => new URL(f, document.baseURI).href) : null,
+  cityProps: cityOn ? ["city/city-props.glb", "city/street-props.glb", "city/market-props.glb", "city/door-props.glb", "city/vehicle-props.glb", "city/vehicles/veh-porsche.glb", "city/vehicles/veh-datsun.glb", "city/vehicles/veh-tessen.glb", "city/drone-props.glb", "city/crowd-props.glb", "city/room-props.glb", "city/extra-props.glb", "city/room-detail-props.glb", "city/room-detail-doki-props.glb", "city/room-detail-stare-props.glb", "city/room-detail-w3-props.glb", "city/room-detail-metro-props.glb", "city/room-detail-alchemia-props.glb", "city/room-detail-galeria-props.glb", "city/room-detail-kits-props.glb", "city/room-detail-myjnia-props.glb", "city/room-detail-sceny-props.glb", "city/room-detail-krakowskie-props.glb", "city/room-detail-brama-props.glb", "city/room-detail-t1-props.glb", "city/room-detail-t2-props.glb", "city/room-detail-rynek-props.glb", "city/room-detail-grodzka-props.glb", "city/room-detail-deptak-props.glb", "city/room-detail-w3-out-props.glb", "city/room-detail-trasa-props.glb", "city/room-detail-klinika-props.glb", "city/room-detail-zamkowy-props.glb", "city/room-detail-dworzec-props.glb", "city/room-detail-fara-props.glb", "city/room-detail-katedralny-props.glb", "city/room-detail-targ-props.glb"].map((f) => new URL(f, document.baseURI).href) : null,
   // The looks' close-ups in files of their own, loaded when a car of that look comes near (4.12).
   vehicleCloseUps: cityOn ? new URL("city/vehicles/", document.baseURI).href : null,
   farCity: false,
@@ -247,6 +248,8 @@ const loop = new FixedStepLoop(browserClock, {
     const player = renderer.cameraTargetTransform;
     // Her footfalls in the picture lead the footsteps' sound (user notes of 18.11).
     if (player) audio.setListener({ position: player.position, yaw: player.yaw, speed: player.speed, footfalls: renderer.footfalls.take() });
+    // The repulsors' hum of the cars on them round her, each from where it is (ADR-0116, ADR-0111).
+    if (player) audio.hover.set({ position: player.position, yaw: player.yaw, speed: player.speed }, hoversHeard(session.sim, player.position));
     // The car she drives (ADR-0097): its doors, its engine's start and stop, its revs.
     carAudio.frame(session.sim, stage.engine.getDeltaTime() / 1000);
     // The driven car's telemetry, a developer's mode (ADR-0097 §3), with the frame drawn.

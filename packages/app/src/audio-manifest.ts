@@ -151,6 +151,8 @@ const SOUNDS = {
     scrape: { url: "car-scrape-loop.ogg", gain: car(0.55) },
     sparks: { url: "car-sparks-loop.ogg", gain: car(0.3) },
   },
+  // The repulsors' hum of Tessen's patrol cars (ADR-0116): Kenney's Sci-fi Sounds (CC0), a spaceship engine's low drone.
+  hoverHum: { url: "hover-hum-loop.ogg", gain: car(0.45) },
 } as const satisfies AudioSampleManifest;
 
 const resolveSet = (set: SampleSet, base: string): SampleSet => ({ ...set, urls: set.urls.map((u) => new URL(u, base).href) });
@@ -171,6 +173,7 @@ export const audioSampleManifest = (base: string): AudioSampleManifest => {
       scrape: { ...SOUNDS.carLoops.scrape, url: new URL(SOUNDS.carLoops.scrape.url, base).href },
       sparks: { ...SOUNDS.carLoops.sparks, url: new URL(SOUNDS.carLoops.sparks.url, base).href },
     },
+    hoverHum: { ...SOUNDS.hoverHum, url: new URL(SOUNDS.hoverHum.url, base).href },
   };
 };
 
@@ -181,4 +184,5 @@ export const audioFiles = (): string[] => [
   SOUNDS.rain.url,
   SOUNDS.engine.url,
   ...Object.values(SOUNDS.carLoops).map((l) => l.url),
+  SOUNDS.hoverHum.url,
 ];

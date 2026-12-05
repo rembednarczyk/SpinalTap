@@ -38,6 +38,15 @@ export const tintTo = (want: string, swatch: string): string => {
  */
 const PORSCHE_LIVERY: Readonly<Record<string, string>> = { wall: tintTo(FACTION_COLORS.hebi ?? "#b4bac4", "#b4bac4") };
 
+/**
+ * Tessen's patrol car's paint (ADR-0116 §7): Tessen's navy as a street car's paint (`PAINTS`), the colour as seen. As
+ * on theirs, its files keep the light's headroom: the palette's swatch `paint` (#c8ccd4) of the near versions and its
+ * close-up skin's body grey (0.6, `tools/city_vehicle_skin.py` `BODY`) times its shading (`city_vehicle_hover_table.py`),
+ * so it shows as dark as a navy civilian car beside it (the verifier of #1378: as the colour itself, 1.3-1.7 times
+ * lighter).
+ */
+const TESSEN_LIVERY: Readonly<Record<string, string>> = { paint: FACTION_COLORS.tessen ?? "#c8ccd4" };
+
 /** The user's sports car (Cyberpunk car, 4d_Bob), near at some 4 thousand triangles: every vehicle of the street wears it but the trolleybus (decision of 19.11). */
 const CYBER: readonly VehicleVariant[] = [{ key: "veh-cyber", weight: 1 }];
 /**
@@ -59,8 +68,9 @@ export const VEHICLE_VARIANTS: Readonly<Record<VehicleModel, readonly VehicleVar
   delivery: CYBER,
   // Yo.Ri's РоАЗ-5236 in MPK Lublin's livery (4.12); without the file the procedural one.
   trolleybus: [{ key: "veh-trolleybus", weight: 1 }],
-  // Tessen's patrol car (ADR-0116): no look yet; its `veh-tessen` comes in stage 2, and nothing puts it on the road before.
-  "tessen-hover": [],
+  // Tessen's patrol car (ADR-0116): Karol Miklas's Merc Hovercar in Tessen's navy (stage 2); only this body wears it,
+  // and nothing puts the body on the road before stage 3.
+  "tessen-hover": [{ key: "veh-tessen", weight: 1, livery: TESSEN_LIVERY }],
 };
 
 /**

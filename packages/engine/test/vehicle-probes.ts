@@ -59,22 +59,37 @@ export const seesFace = (t: VehicleTemplate, o: readonly number[], d: readonly n
 const f2 = (y: number | undefined) => (y === undefined ? "none" : y.toFixed(2));
 
 /**
+ * How far her hips sit over a car's (`driverSeat`'s 0.33 m): the heights below are a car's on its wheels, each this
+ * much higher in a car whose cabin stands higher (Tessen's patrol car on repulsors, its floor 0.8 m over the road
+ * at its hover, ADR-0116). 0 in every car on wheels, whose checks stay as they were.
+ */
+const CAR_HIPS = 0.33;
+
+/** A node's extras straight from a GLB's JSON chunk (the engine's parser keeps only what it draws with). */
+export const glbExtras = (bytes: ArrayBuffer, name: string): Record<string, unknown> => {
+  const view = new DataView(bytes);
+  const json = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 20, view.getUint32(12, true)))) as { nodes: { name?: string; extras?: Record<string, unknown> }[] };
+  return json.nodes.find((n) => n.name === name)?.extras ?? {};
+};
+const rise = (seat: SeatAt): number => seat.y - CAR_HIPS;
+
+/**
  * What is wrong where the simulation seats her: measured at her hips and round them (a hand's breadth each way),
  * the floor 0.15 m under her at least and off the road, the seat's cushion under her (8 cm under her hips at
- * most), nothing over it up to 0.85 m; the roof over her head from 1.05 m up. Empty when nothing.
+ * most), nothing over it up to 0.85 m; the roof over her head from 1.05 m up (in a car, `rise` higher in a taller one). Empty when nothing.
  */
 export const seatFaults = (t: VehicleTemplate, seat: SeatAt): string[] => {
   const out: string[] = [];
   for (const [dx, dz] of [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.15], [0, -0.15]] as const) {
     const ys = surfacesAt(t, seat.x + dx, seat.z + dz);
-    if (!(ys[0]! < seat.y - 0.15 && ys[0]! > 0.05)) out.push(`floor at ${dx},${dz}: ${f2(ys[0])}`);
-    const over = ys.filter((y) => y > seat.y - 0.08 && y < 0.85);
+    if (!(ys[0]! < seat.y - 0.15 && ys[0]! > rise(seat) + 0.05)) out.push(`floor at ${dx},${dz}: ${f2(ys[0])}`);
+    const over = ys.filter((y) => y > seat.y - 0.08 && y < rise(seat) + 0.85);
     if (over.length) out.push(`room at ${dx},${dz}: ${over.map(f2).join(" ")}`);
   }
-  if (!surfacesAt(t, seat.x, seat.z).some((y) => y > 0.15 && y <= seat.y - 0.08)) out.push("no cushion");
+  if (!surfacesAt(t, seat.x, seat.z).some((y) => y > rise(seat) + 0.15 && y <= seat.y - 0.08)) out.push("no cushion");
   for (const dz of [0.05, -0.1]) {
-    const roof = surfacesAt(t, seat.x, seat.z + dz).find((y) => y > 0.85);
-    if (!(roof! > 1.05)) out.push(`roof at ${dz}: ${f2(roof)}`);
+    const roof = surfacesAt(t, seat.x, seat.z + dz).find((y) => y > rise(seat) + 0.85);
+    if (!(roof! > rise(seat) + 1.05)) out.push(`roof at ${dz}: ${f2(roof)}`);
   }
   return out;
 };
@@ -84,7 +99,7 @@ export const seatFaults = (t: VehicleTemplate, seat: SeatAt): string[] => {
  * from it, the road seen through the floor or the sky through the roof. Empty when the cabin is closed.
  */
 export const openRays = (t: VehicleTemplate, seat: SeatAt): string[] => {
-  const eye = [seat.x, 0.95, seat.z - 0.3] as const;
+  const eye = [seat.x, rise(seat) + 0.95, seat.z - 0.3] as const;
   const open: string[] = [];
   for (let az = 0; az < 360; az += 30) {
     for (const el of [-25, -45, -70, 80]) {
@@ -101,7 +116,7 @@ export const openRays = (t: VehicleTemplate, seat: SeatAt): string[] => {
  * black slab). Empty when the window is clear.
  */
 export const windowHits = (t: VehicleTemplate, seat: SeatAt): string[] => {
-  const eye = [seat.x, 0.95, seat.z] as const;
+  const eye = [seat.x, rise(seat) + 0.95, seat.z] as const;
   return ([[0.15, 0.6], [0.2, 1.0], [0.1, 1.4]] as const)
     .filter(([dy, dz]) => {
       const l = Math.hypot(1, dy, dz);
@@ -157,7 +172,7 @@ const meets = (F: Float64Array, o: readonly number[], d: readonly number[]): boo
  */
 export const pillarSlivers = (t: VehicleTemplate, seat: SeatAt): string[] => {
   const F = faceTable(t);
-  const eye = [seat.x, 1.0, seat.z] as const;
+  const eye = [seat.x, rise(seat) + 1.0, seat.z] as const;
   const out: string[] = [];
   for (const el of [5, 10, 15]) {
     const e = (el * Math.PI) / 180;
