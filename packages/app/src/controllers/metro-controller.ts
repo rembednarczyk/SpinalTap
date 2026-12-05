@@ -172,8 +172,10 @@ export class MetroController implements MetroIntents {
 
   /** Into the car with `elapsed` of its `seconds` gone. */
   private board(from: MetroStationId, to: MetroStationId, seconds: number, elapsed: number): void {
-    this.ride = { from, to, seconds: Math.max(0.1, seconds), elapsed, lines: this.deps.scenes.script(from, to, seconds).lines };
-    this.deps.render?.setMetroRide?.({ from, to, seconds: Math.max(0.1, seconds - elapsed) });
+    const script = this.deps.scenes.script(from, to, seconds);
+    this.ride = { from, to, seconds: Math.max(0.1, seconds), elapsed, lines: script.lines };
+    // The car seats the scene's people and the extras of the hour (ADR-0117 §6).
+    this.deps.render?.setMetroRide?.({ from, to, seconds: Math.max(0.1, seconds - elapsed), cast: script.cast });
     // Down in the tunnel the street's rain, thunder and traffic stay above (G-1048).
     this.deps.audio.setMetroRide?.(true);
     patchUi(this.deps.ui, { prompt: null });

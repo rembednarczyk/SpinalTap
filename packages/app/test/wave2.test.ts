@@ -158,7 +158,7 @@ describe("MetroController without a session", () => {
     const toasts: string[] = [];
     const bus = new EventBus<DomainEvents>();
     const cues: AudioCue[] = [];
-    new MetroController({ bus, sim: fakeSim().sim, ui: createUiStore(), audio: fakeAudio(cues), focus: fakeFocus().focus, canOpen: () => true, guarded: () => false, scenes: { script: () => ({ knot: null, lines: [] }), forget() {} }, toast: (_t, text) => toasts.push(text) });
+    new MetroController({ bus, sim: fakeSim().sim, ui: createUiStore(), audio: fakeAudio(cues), focus: fakeFocus().focus, canOpen: () => true, guarded: () => false, scenes: { script: () => ({ knot: null, lines: [], cast: [] }), forget() {} }, toast: (_t, text) => toasts.push(text) });
     bus.emit("MetroRefused", { reason: "watched", to: "doki" });
     expect(toasts).toEqual([GUARDED]);
     expect(cues).toEqual(["denied"]);

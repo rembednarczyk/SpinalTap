@@ -34,11 +34,11 @@ describe("metro riders (G-1119)", () => {
     });
     const ride = new MetroRide({ scene, materials, shadow: new MoonShadow(scene, NIGHT_RIG, 28, 256), camera, cast: rideCastOf(characters, activities) });
     // The riders of every trip: the corpo rides each time, the ganger on most.
-    expect(RIDERS.slice(0, 2).some((r) => r.preset === "corpo")).toBe(true);
+    expect(RIDERS.slice(0, 2).some((r) => r.view.kind === "enemy" && r.view.preset === "corpo")).toBe(true);
     const presets = new Set<string>();
     for (const [from, to] of METRO_STATION_IDS.flatMap((a) => METRO_STATION_IDS.filter((b) => b !== a).map((b) => [a, b] as const))) {
       ride.set({ from, to, seconds: 9 });
-      ridersFor(from, to).forEach((r) => presets.add(r.preset));
+      ridersFor(from, to).forEach((r) => presets.add(r.view.kind === "heroine" ? "heroine" : r.view.preset));
       for (let i = 0; i < 40; i++) characters.update(1 / 30);
       const ids = Array.from({ length: ride.riderCount }, (_, i) => -9000 - i);
       for (const id of ids) {
@@ -51,5 +51,15 @@ describe("metro riders (G-1119)", () => {
       ride.set(null);
     }
     expect([...presets]).toEqual(expect.arrayContaining(["ganger", "corpo"]));
+    // A ride's cast (ADR-0117 §6): a Hebi ganger in every way of riding.
+    const ways = ["sit", "phone", "idle", "sleep"] as const;
+    const places = ["bench", "aisle", "door", "bench_far"] as const;
+    ride.set({ from: "kanal", to: "doki", seconds: 9, cast: ways.map((activity, i) => ({ archetype: "ganger", activity, place: places[i]!, look: i })) });
+    for (let i = 0; i < 40; i++) characters.update(1 / 30);
+    expect(ride.riderCount).toBe(4);
+    for (let i = 0; i < 4; i++) {
+      const rig = characters.rigOf(-9000 - i)!;
+      expect(rig.aiming && rig.drawn > 0.5, `ganger ${ways[i]}`).toBe(false);
+    }
   });
 });

@@ -105,10 +105,47 @@ export type RadioStationId = "drift" | "yoru" | "tessen";
 
 export const RADIO_STATION_IDS: readonly RadioStationId[] = ["drift", "yoru", "tessen"];
 
+/**
+ * Who rides in the metro car (ADR-0117 §6): the archetypes the speakers of a scene and the extras
+ * are cast as. The renderer draws each with one of the game's character models; the women are the
+ * mother, the old woman, the student and the night worker, the child is either.
+ */
+export const METRO_ARCHETYPES = ["mother", "child", "docker", "ganger", "corpo", "granny", "student", "busker", "preacher", "night_worker", "commuter"] as const;
+export type MetroArchetype = (typeof METRO_ARCHETYPES)[number];
+
+/** What a rider does on the way (ADR-0040): sits, stands (by the door), on the phone, asleep; the busker plays, the preacher talks. */
+export type MetroRiderActivity = Extract<ActivityId, "sit" | "idle" | "phone" | "sleep" | "talk" | "perform_music">;
+
+/** Activities on a bench; the others stand. */
+export const METRO_SEATED_ACTIVITIES: readonly MetroRiderActivity[] = ["sit", "sleep"];
+
+/**
+ * The places of the car a rider takes, all in view of the seat the player rides on: four on the
+ * bench opposite (nearest the middle of the view first), three standing (by the far door, in the aisle).
+ */
+export const METRO_CAR_PLACES = ["bench", "bench_far", "bench_near", "bench_end", "door", "aisle", "aisle_far"] as const;
+export type MetroCarPlace = (typeof METRO_CAR_PLACES)[number];
+export const METRO_BENCH_PLACES: readonly MetroCarPlace[] = ["bench", "bench_far", "bench_near", "bench_end"];
+export const METRO_STANDING_PLACES: readonly MetroCarPlace[] = ["door", "aisle", "aisle_far"];
+
+/** One rider of the car: who, doing what, where; `look` seeds which model of the archetype. */
+export interface MetroRider {
+  readonly archetype: MetroArchetype;
+  readonly activity: MetroRiderActivity;
+  readonly place: MetroCarPlace;
+  readonly look: number;
+}
+
 /** A metro ride on screen: the renderer shows the car while the destination streams in. */
 export interface MetroRideView {
   readonly from: MetroStationId;
   readonly to: MetroStationId;
   /** Length of the ride in seconds. */
   readonly seconds: number;
+  /**
+   * The riders of the car (ADR-0117 §6): the speakers of the ride's scene and the extras of the hour,
+   * each in a place of its own. Without it (a renderer's own test, an app before the cast) the
+   * renderer seats its stock riders of the trip.
+   */
+  readonly cast?: readonly MetroRider[];
 }

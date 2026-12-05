@@ -1,5 +1,6 @@
 import type { ActivityId } from "@seki/core";
 import { SIGN_COLORS, prng } from "./city-kit-data";
+import type { CharacterDescriptor } from "./model-cast";
 import { DRESS_FLAG, MeshSink, type Rgba, type Vec, hexColor } from "./mesh-sink";
 
 /**
@@ -241,21 +242,24 @@ export const carSway = (time: number, calm = false): { dx: number; dy: number; r
   };
 };
 
-/** Fellow riders: where they stand or sit and which preset they wear. */
+/** Fellow riders: where they stand or sit and whom they look like. */
 export interface Rider {
-  readonly preset: "civilian" | "fixer" | "ripperdoc" | "ganger" | "corpo";
+  readonly view: CharacterDescriptor;
   readonly at: Vec;
   readonly yaw: number;
   /** What the rider does on the way (ADR-0040). */
   readonly activity?: ActivityId;
 }
 
-/** Up to four riders, always in view of the seat: by the far door, on the bench opposite, in the aisle. */
+/**
+ * The stock riders, for a ride without a cast (ADR-0117 §6: a renderer's own test, an older app): up to
+ * four, by the far door, on the bench opposite, in the aisle. The umbrella stays home underground.
+ */
 export const RIDERS: readonly Rider[] = [
-  { preset: "civilian", at: { x: 0.95, y: 0, z: 4.5 }, yaw: -Math.PI / 2, activity: "sit" },
-  { preset: "corpo", at: { x: 0.35, y: 0, z: 2.6 }, yaw: Math.PI * 0.9, activity: "phone" },
-  { preset: "ganger", at: { x: -0.3, y: 0, z: 5.4 }, yaw: Math.PI, activity: "idle" },
-  { preset: "fixer", at: { x: 0.9, y: 0, z: -4.6 }, yaw: -Math.PI / 2, activity: "sleep" },
+  { view: { kind: "npc", preset: "civilian", umbrella: false }, at: { x: 0.95, y: 0, z: 4.5 }, yaw: -Math.PI / 2, activity: "sit" },
+  { view: { kind: "enemy", preset: "corpo" }, at: { x: 0.35, y: 0, z: 2.6 }, yaw: Math.PI * 0.9, activity: "phone" },
+  { view: { kind: "enemy", preset: "ganger" }, at: { x: -0.3, y: 0, z: 5.4 }, yaw: Math.PI, activity: "idle" },
+  { view: { kind: "npc", preset: "fixer" }, at: { x: 0.9, y: 0, z: -4.6 }, yaw: -Math.PI / 2, activity: "sleep" },
 ];
 
 /** How many riders a ride gets: two to four, picked from the trip so it stays the same each time. */

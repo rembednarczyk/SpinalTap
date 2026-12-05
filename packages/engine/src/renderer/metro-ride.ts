@@ -8,6 +8,7 @@ import type { CharacterActivities } from "./character-activities";
 import type { CharacterDescriptor, CharacterViews } from "./character-views";
 import { setWeaponDrawn } from "./characters";
 import { sinkToMesh } from "./dressing";
+import { castRiders } from "./metro-cast";
 import { LAYERS, type LayerKind, RIDER_EYE, RIDER_LOOK, type Rider, TRAIN_SPEED, carSway, parallaxOffset, planCar, planLayer, ridersFor } from "./metro-plan";
 
 /**
@@ -32,9 +33,6 @@ export const CAR_ORIGIN = { x: 0, y: 0, z: -2600 } as const;
 const RIDER_ID_BASE = -9000;
 
 const NO_WEAPONS: AppearanceDescriptor = { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: {}, implants: [] };
-
-const viewOf = (r: Rider): CharacterDescriptor =>
-  r.preset === "ganger" || r.preset === "corpo" ? { kind: "enemy", preset: r.preset } : { kind: "npc", preset: r.preset };
 
 /** The characters a ride borrows: spawned like any other, gone when the ride ends. */
 export interface RideCast {
@@ -121,7 +119,8 @@ export class MetroRide {
     this.time = 0;
     this.build();
     this.show(true);
-    this.spawnRiders(ridersFor(ride.from, ride.to));
+    // The scene's people and the extras of the hour (ADR-0117 §6); the stock riders of the trip without them.
+    this.spawnRiders(ride.cast ? castRiders(ride.cast) : ridersFor(ride.from, ride.to));
     const { materials } = this.deps;
     for (const [i, z] of [-3.5, 3.5].entries()) materials.addLight(`metro-${i}`, { position: at({ x: 0, y: 2.15, z }), color: "#dceaff", range: 7.5, intensity: 1.15 });
   }
@@ -182,7 +181,7 @@ export class MetroRide {
     const { cast } = this.deps;
     riders.forEach((r, i) => {
       const id = RIDER_ID_BASE - i;
-      cast.spawn(id, viewOf(r), { position: at(r.at), yaw: r.yaw, pitch: 0, speed: 0 });
+      cast.spawn(id, r.view, { position: at(r.at), yaw: r.yaw, pitch: 0, speed: 0 });
       // Nobody rides with a gun out: the armed presets get an empty loadout and a holstered hand (G-1119),
       // or they would hold the empty hand out at low ready over the bench or the phone.
       cast.setAppearance(id, NO_WEAPONS);

@@ -55,7 +55,7 @@ describe("the ride on screen", () => {
 
   it("shows each line from its own time in the script, not an even share of the ride", () => {
     const at = (text: string, t: number): TimedLine => ({ speaker: "S", text, at: t });
-    const { bus, metro, caption } = car({ knot: null, lines: [at("first", 0), at("second", 0.5), at("third", 6)] });
+    const { bus, metro, caption } = car({ knot: null, lines: [at("first", 0), at("second", 0.5), at("third", 6)], cast: [] });
     bus.emit("MetroDeparted", { from: "kanal", to: "targ", seconds: 7 });
     expect(caption()).toBe("first");
     const seen: [number, string | null][] = [];
@@ -69,7 +69,7 @@ describe("the ride on screen", () => {
   // ADR-0117 §5: the same game, the same moment and the same memory give the same scene, so a new game
   // or a load starts with an empty memory, as after a reload of the page, and a ride loaded in the car too.
   it("forgets the last scenes on a new game or a load, before the script of a ride loaded in the car", () => {
-    const { bus, metro, sim, calls } = car({ knot: null, lines: [] });
+    const { bus, metro, sim, calls } = car({ knot: null, lines: [], cast: [] });
     bus.emit("MetroDeparted", { from: "kanal", to: "targ", seconds: 7 });
     bus.emit("MetroArrived", { station: "targ" });
     metro.reset();
