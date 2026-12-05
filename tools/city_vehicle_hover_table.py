@@ -7,6 +7,8 @@ driver's side +x, the game's left) where they place the bake's own.
 import os
 import re
 
+from city_vehicle_skin import BODY
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -98,9 +100,10 @@ HI = {'paint': 3400, 'mirror': 260, 'glass': 260, 'headlamp': 260, 'taillamp': 1
 
 # Tessen's colours (ADR-0116 §7, question 8): the paint and the lights from the engine's faction palette.
 PAINT = faction_colour('tessen')
-# The skin's paint texels: the palette's `paint` swatch (#c8ccd4) times the panels' shading, so the engine's tint
-# (`tintTo`, the same for the near versions' swatch) gives Tessen's navy on both.
-PAINT_GREY = (0xc8 / 255, 0xcc / 255, 0xd4 / 255)
+# The skin's paint texels: the body's grey of the street's cars' skins (`city_vehicle_skin.BODY`, 0.6) times the
+# panels' shading. The engine tints it with the paint as seen (Tessen's navy, as a civilian car's `PAINTS`), the near
+# versions' palette swatch `paint` (#c8ccd4) too: the light's and the outline's headroom the other cars have.
+PAINT_GREY = (BODY, BODY, BODY)
 
 # The light bar on the roof: across (m), along, its least height over the roof's crown, the gap between its halves;
 # red on the driver's side (+x, the game's left), cyan on the other. Its top no higher than the body's roof

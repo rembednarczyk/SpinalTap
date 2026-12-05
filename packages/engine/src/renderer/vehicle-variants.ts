@@ -39,10 +39,13 @@ export const tintTo = (want: string, swatch: string): string => {
 const PORSCHE_LIVERY: Readonly<Record<string, string>> = { wall: tintTo(FACTION_COLORS.hebi ?? "#b4bac4", "#b4bac4") };
 
 /**
- * Tessen's patrol car's paint (ADR-0116 §7): its files' paint (the swatch `paint`, #c8ccd4, and its close-up's skin's
- * tinted grey, the same, `tools/city_vehicle_hover_table.py`) in Tessen's navy.
+ * Tessen's patrol car's paint (ADR-0116 §7): Tessen's navy as a street car's paint (`PAINTS`), the colour as seen. As
+ * on theirs, its files keep the light's headroom: the palette's swatch `paint` (#c8ccd4) of the near versions and its
+ * close-up skin's body grey (0.6, `tools/city_vehicle_skin.py` `BODY`) times its shading (`city_vehicle_hover_table.py`),
+ * so it shows as dark as a navy civilian car beside it (the verifier of #1378: as the colour itself, 1.3-1.7 times
+ * lighter).
  */
-const TESSEN_LIVERY: Readonly<Record<string, string>> = { paint: tintTo(FACTION_COLORS.tessen ?? "#c8ccd4", "#c8ccd4") };
+const TESSEN_LIVERY: Readonly<Record<string, string>> = { paint: FACTION_COLORS.tessen ?? "#c8ccd4" };
 
 /** The user's sports car (Cyberpunk car, 4d_Bob), near at some 4 thousand triangles: every vehicle of the street wears it but the trolleybus (decision of 19.11). */
 const CYBER: readonly VehicleVariant[] = [{ key: "veh-cyber", weight: 1 }];

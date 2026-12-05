@@ -9,6 +9,8 @@ import { placeTemplate } from "../src/renderer/vehicle-closeups";
 import { BEACON_PERIOD, HOVER_BOB, bobOf, darkLamp, hoverFx } from "../src/renderer/vehicle-hover-fx";
 import { type VehicleTemplate, closeUpTemplate, vehicleTemplates } from "../src/renderer/vehicle-models";
 import { VEHICLE_VARIANTS, pickVariant } from "../src/renderer/vehicle-variants";
+import { decodePng } from "./png-rgba";
+import { paintGrey } from "./skin-probes";
 import { glbExtras } from "./vehicle-probes";
 
 /**
@@ -99,23 +101,30 @@ describe("Tessen's patrol car (ADR-0116 stage 2)", () => {
     });
   });
 
-  it("wears Tessen's navy in every version and in the close-up, whatever the seed's paint", () => {
-    const navy = hexRgb(FACTION_COLORS.tessen!);
+  it("wears Tessen's navy as the street's cars wear their paint, in every version and in the close-up", () => {
+    // The paint as seen, as a civilian's `PAINTS`: not a tint worked out to give the navy's albedo, which the light
+    // and the outline brighten 1.3-1.7 times (the verifier of #1378).
+    expect(TESSEN.livery?.paint).toBe(FACTION_COLORS.tessen);
+    // The files keep the light's headroom as the other cars' do: the close-up's skin's body grey as the Porsche's
+    // (`city_vehicle_skin.BODY`, 0.6), the near versions' paint swatch the palette's own.
+    const porsche = parseCityProps(bytesOf("vehicles/veh-porsche-hi.glb")).skins!.get("veh-porsche")!;
+    const grey = paintGrey(decodePng(hi.skins!.get("veh-tessen")!.color));
+    expect(grey).toBeCloseTo(0.6, 1);
+    expect(Math.abs(grey - paintGrey(decodePng(porsche.color)))).toBeLessThan(0.05);
     const look = { data: near, uvs: kitUvs(near, kit) };
     for (const paint of [0, 3]) {
       const t = vehicleTemplates(kit, "tessen-hover", paint, { props: look, variant: TESSEN })!;
       const c = closeUpTemplate(kit, hi, "veh-tessen-hi", "tessen-hover", paint, TESSEN.livery)!;
-      // The palette's paint swatch (#c8ccd4) and the skin's tinted grey (the same) times the vertex colour: the navy.
-      const tint = hexRgb(TESSEN.livery!.paint!);
-      const shown = [0xc8, 0xcc, 0xd4].map((s, k) => (s / 255) * tint[k]!);
-      shown.forEach((v, k) => expect(Math.abs(v - navy[k]!), `channel ${k}`).toBeLessThan(2 / 255));
+      const tint = hexRgb(FACTION_COLORS.tessen!);
       const same = (a: Float32Array, at: number) => [0, 1, 2].every((k) => Math.abs(a[at + k]! - tint[k]!) < 1e-6);
       expect(same(c.colors, 0)).toBe(true);
       const m = near.models.get("veh-tessen")!;
       let painted = 0;
       for (let v = 0; v < m.uvs.length / 2; v++) {
-        if (near.swatches[swatchAt(near, m.uvs[2 * v]!, m.uvs[2 * v + 1]!)]?.name !== "paint") continue;
+        const swatch = near.swatches[swatchAt(near, m.uvs[2 * v]!, m.uvs[2 * v + 1]!)];
+        if (swatch?.name !== "paint") continue;
         painted++;
+        expect(swatch.color.toLowerCase()).toBe("#c8ccd4");
         expect(same(t.near.colors, 4 * v), `vertex ${v}`).toBe(true);
       }
       expect(painted).toBeGreaterThan(100);
