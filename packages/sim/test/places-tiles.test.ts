@@ -46,7 +46,6 @@ const lattice = (step: number, margin: number): GroundPoint[] =>
     return out;
   });
 
-/** The places the curator named (#1403): Brama Krakowska, Plac Zamkowy, the Bystrzyca's quay; and a chunk's corners. */
 /**
  * The listed landmarks with a building of the map within `LANDMARK_CLEAR` (whose superstructure keeps off them), by map
  * id: the Archikatedra's nave and chancel (T-349) and its turret, the Dominicans and St Stanisław's, Brama Krakowska
@@ -57,6 +56,7 @@ const LANDMARKS_WITH_NEIGHBOURS: readonly string[] = [
   ...["w617878341", "w66286338", "w66286341", "w66286371", "w66330578", "w67508958"],
 ];
 
+/** The places the curator named (#1403): Brama Krakowska, Plac Zamkowy, the Bystrzyca's quay; and a chunk's corners. */
 const PLACES: readonly GroundPoint[] = [
   { x: 457, z: -95.6 },
   { x: 730, z: 170 },
@@ -67,6 +67,9 @@ const PLACES: readonly GroundPoint[] = [
   { x: 487, z: -87.2 },
   // Where the facing wall lies further than the nearest one (k1412: the reach by the nearest alone met a ghost there).
   ...[[757, 40], [759.8, 40], [1010, 160.2], [1010, 163], [720.2, 500]].map(([x, z]) => ({ x: x!, z: z! })),
+  // The decks' ends the curator named (k1403, k1415): Mełgiewska's bridge, Zamkowa's viaduct, the footbridge.
+  ...[[2456.5, 296.6], [2408.5, 280], [2446.2, 246], [2420.1, 319.7], [2430.4, 272.9], [2402.9, 265.4]].map(([x, z]) => ({ x: x!, z: z! })),
+  ...[[727.7, 157.5], [732.2, 151.7], [763.6, 182.7], [732.9, 160.4], [737.9, 157.9], [1073.8, 161.6]].map(([x, z]) => ({ x: x!, z: z! })),
   ...MAP_CHUNKS.flatMap((c) => [{ x: c.bounds.minX + 0.3, z: c.bounds.minZ + 0.3 }, { x: (c.bounds.minX + c.bounds.maxX) / 2, z: (c.bounds.minZ + c.bounds.maxZ) / 2 }]),
 ];
 
