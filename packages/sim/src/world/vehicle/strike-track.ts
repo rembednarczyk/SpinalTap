@@ -1,0 +1,254 @@
+import type { StrikeHit, StrikeKind, StrikeTrackPoint, Vec3 } from "@seki/core";
+import { PEDESTRIAN, type StrikeFront } from "./strike-front";
+
+/*
+ * The track of a struck pedestrian's centre (ADR-0118), planned whole at the contact: carried by
+ * the car (onto the bonnet and the windscreen, or the roof), the flight under gravity, the landing
+ * with the friction's impulse and the slide to a stop (Searle 1983/1993), the city's walls stopping
+ * it on the way. Fixed steps of 1/240 s, no clock and no shared randomness: the draws come from the
+ * strike's own stream.
+ */
+
+const G = 9.81;
+const DT = 1 / 240;
+/** The track's points every this long (s); the phases' starts and the rest are points too. */
+const SAMPLE = 1 / 30;
+/** The lying body's centre over the road, and its radius against the walls (m). */
+export const LYING = 0.15;
+export const BODY_R = 0.25;
+/** A wall gives back this share of the speed into it. */
+const WALL_BOUNCE = 0.1;
+/** A wall met slower than this (m/s) is a touch, not a blow (sliding along it). */
+const WALL_FELT = 0.5;
+/** Below this speed (m/s) the slide has stopped. */
+const STOPPED = 0.05;
+/** The longest a throw lasts (s): a safety net for a body caught in a corner. */
+const LONGEST = 8;
+/** Sliding friction of a body on the road (Searle; Wood 1988): drawn in this span. */
+export const MU = { from: 0.5, to: 0.7 } as const;
+
+/** The world the body flies through: the floor under a point (from a height down) and a wall's push out of a circle. */
+export interface StrikeWorld {
+  floor(x: number, z: number, from: number): number;
+  /** The push (x, z) out of the solids for a circle of radius `r` at (x, z) spanning heights `low`..`high`, or null clear. */
+  wall(x: number, z: number, r: number, low: number, high: number): { x: number; z: number } | null;
+}
+
+export interface StrikeStart {
+  readonly kind: StrikeKind;
+  /** The closing speed (m/s). */
+  readonly speed: number;
+  /** The pedestrian's feet at the contact. */
+  readonly at: Vec3;
+  /** The way the car pushes them (unit, on the ground), and the car's own velocity on the ground. */
+  readonly push: { readonly x: number; readonly z: number };
+  readonly carVel: { readonly x: number; readonly z: number };
+  /** Away from the car's middle across the push (unit), for the fender vault. */
+  readonly out: { readonly x: number; readonly z: number };
+  readonly front: StrikeFront;
+  readonly carMass: number;
+  /** Uniform draws in [0, 1) from the strike's stream. */
+  readonly draw: () => number;
+}
+
+export interface StrikePlan {
+  readonly kind: StrikeKind;
+  readonly track: StrikeTrackPoint[];
+  readonly hits: StrikeHit[];
+  /** When it leaves the car, lands and comes to rest (s from the contact). */
+  readonly launchT: number;
+  readonly landT: number;
+  readonly rest: { readonly at: Vec3; readonly yaw: number; readonly t: number };
+  /** Where and how fast it left the car (the projection speed, Searle's v). */
+  readonly launch: { readonly at: Vec3; readonly vel: Vec3 };
+  readonly mu: number;
+  /** The fastest it went into a wall (m/s, 0 none). */
+  readonly wall: number;
+  readonly spin: number;
+  /** Its momentum's share along the push the car lost (m/s of the pedestrian along it). */
+  readonly taken: number;
+}
+
+const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
+/** A point or a velocity stepped in place. */
+type Mut = { x: number; y: number; z: number };
+const v3 = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
+
+/** How the throw of each class starts: the carried time, the blows on the car, the launch's height and velocity. */
+interface Launch {
+  readonly carry: number;
+  readonly height: number;
+  /** Ground speed along the push, across it (out), and up (m/s). */
+  readonly along: number;
+  readonly side: number;
+  readonly up: number;
+  readonly parts: readonly { readonly k: number; readonly part: StrikeHit["part"]; readonly y: number }[];
+  readonly spin: number;
+}
+
+const launchOf = (s: StrikeStart): Launch => {
+  const v = s.speed;
+  const f = s.front;
+  const momentum = s.carMass / (s.carMass + PEDESTRIAN.mass);
+  switch (s.kind) {
+    case "wrap": {
+      // Projection efficiency 0.75-0.9 and a launch of 5-15° (Wood 1988; Searle's angles of a wrap).
+      const along = v * lerp(0.75, 0.9, s.draw());
+      const up = along * Math.tan(((5 + 10 * s.draw()) * Math.PI) / 180);
+      const parts = [
+        { k: 0, part: "bumper" as const, y: Math.min(0.5, f.edge) },
+        { k: 0.35, part: "bonnet" as const, y: f.edge + 0.05 },
+        { k: 1, part: "windscreen" as const, y: f.screen + 0.2 },
+      ];
+      return { carry: Math.min(0.3, Math.max(0.08, 1.6 / v)), height: f.screen + 0.25, along, side: 0, up, parts, spin: 0 };
+    }
+    case "roof": {
+      const parts = [
+        { k: 0, part: "bumper" as const, y: Math.min(0.5, f.edge) },
+        { k: 0.25, part: "bonnet" as const, y: f.edge + 0.05 },
+        { k: 0.6, part: "windscreen" as const, y: f.screen + 0.2 },
+        { k: 1, part: "roof" as const, y: f.roof + 0.1 },
+      ];
+      const carry = Math.min(0.35, Math.max(0.1, (f.bonnet + 1) / v));
+      return { carry, height: f.roof + 0.35, along: v * lerp(0.3, 0.4, s.draw()), side: 0, up: v * lerp(0.18, 0.25, s.draw()), parts, spin: -4 };
+    }
+    case "somersault": {
+      const parts = [
+        { k: 0, part: "bumper" as const, y: Math.min(0.5, f.edge) },
+        { k: 1, part: "bonnet" as const, y: f.edge + 0.05 },
+      ];
+      return { carry: Math.min(0.15, Math.max(0.06, 1.2 / v)), height: f.edge + 0.4, along: v * lerp(0.6, 0.7, s.draw()), side: 0, up: v * lerp(0.25, 0.32, s.draw()), parts, spin: 0 };
+    }
+    case "fender":
+      return { carry: 0, height: PEDESTRIAN.com, along: v * 0.5 * momentum, side: v * lerp(0.25, 0.35, s.draw()), up: v * 0.1, parts: [{ k: 0, part: "wing", y: Math.min(0.6, f.edge) }], spin: 0 };
+    case "forward":
+      // A high front: the pedestrian takes the car's speed (the momentum's share, a plastic contact) at the centre's height.
+      return { carry: 0, height: PEDESTRIAN.com, along: v * momentum, side: 0, up: 0, parts: [{ k: 0, part: "bumper", y: Math.min(PEDESTRIAN.com, f.edge) }], spin: 0 };
+  }
+};
+
+/** Plans the throw (pure but for `world` and `draw`; ADR-0118). */
+export const planStrike = (s: StrikeStart, world: StrikeWorld): StrikePlan => {
+  const l = launchOf(s);
+  const track: StrikeTrackPoint[] = [];
+  const hits: StrikeHit[] = [];
+  const push = v3(s.push.x, 0, s.push.z);
+  const startY = s.at.y + PEDESTRIAN.com;
+  const lift = v3(s.at.x + s.carVel.x * l.carry, s.at.y + l.height, s.at.z + s.carVel.z * l.carry);
+  // Carried by the car: its velocity on the ground, rising from the centre's height to the launch's.
+  for (let t = 0; t < l.carry; t += SAMPLE) {
+    const k = t / l.carry;
+    track.push({ t, at: v3(s.at.x + s.carVel.x * t, lerp(startY, lift.y, k), s.at.z + s.carVel.z * t) });
+  }
+  for (const p of l.parts) {
+    const t = l.carry * p.k;
+    hits.push({ t, part: p.part, at: v3(s.at.x + s.carVel.x * t, s.at.y + p.y, s.at.z + s.carVel.z * t), dir: push, speed: s.speed });
+  }
+  const vel = { x: push.x * l.along + s.out.x * l.side, y: l.up, z: push.z * l.along + s.out.z * l.side };
+  const launch = { at: l.carry > 0 ? lift : v3(s.at.x, startY, s.at.z), vel: { ...vel } };
+  const mu = lerp(MU.from, MU.to, s.draw());
+  const fly = flyAndSlide(launch.at, vel, l.carry, mu, world, track, hits);
+  const yaw = Math.atan2(fly.dir.x, fly.dir.z) + (s.draw() - 0.5) * 1.2;
+  const flight = fly.landT - l.carry;
+  return {
+    kind: s.kind,
+    track,
+    hits,
+    launchT: l.carry,
+    landT: fly.landT,
+    rest: { at: fly.at, yaw, t: fly.restT },
+    launch,
+    mu,
+    wall: fly.wall,
+    spin: s.kind === "somersault" && flight > 0 ? (2 * Math.PI) / flight : l.spin,
+    taken: l.along,
+  };
+};
+
+interface Flown {
+  readonly at: Vec3;
+  readonly landT: number;
+  readonly restT: number;
+  readonly wall: number;
+  /** The way it last moved on the ground (unit), for the lying body's heading. */
+  readonly dir: { readonly x: number; readonly z: number };
+}
+
+/** The flight from `at` with `vel` at time `t0`, the landing and the slide; writes the track and the blows. */
+const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeWorld, track: StrikeTrackPoint[], hits: StrikeHit[]): Flown => {
+  const p: Mut = { ...at };
+  const v: Mut = { ...vel };
+  let t = t0;
+  let next = t0;
+  let landT = -1;
+  let wall = 0;
+  let dir = { x: v.x, z: v.z };
+  while (t < LONGEST) {
+    if (t >= next - 1e-9) {
+      track.push({ t, at: { ...p } });
+      next = t + SAMPLE;
+    }
+    const flying = landT < 0;
+    if (flying) v.y -= G * DT;
+    else {
+      // The slide: Coulomb friction against the way it goes, to a stop.
+      const speed = Math.hypot(v.x, v.z);
+      if (speed < STOPPED) break;
+      const k = Math.max(0, speed - mu * G * DT) / speed;
+      v.x *= k;
+      v.z *= k;
+    }
+    p.x += v.x * DT;
+    p.y += v.y * DT;
+    p.z += v.z * DT;
+    t += DT;
+    const into = hitWall(p, v, world);
+    if (into > WALL_FELT) {
+      hits.push({ t, part: "wall", at: { ...p }, dir: unitXZ(-v.x, -v.z), speed: into });
+      wall = Math.max(wall, into);
+    }
+    const floor = world.floor(p.x, p.z, p.y + 0.5);
+    if (flying && p.y <= floor + LYING) {
+      // The landing (Searle): the fall's speed lost, and with it the friction's impulse off the speed along the road.
+      const fall = -v.y;
+      hits.push({ t, part: "ground", at: { x: p.x, y: floor, z: p.z }, dir: { x: 0, y: 1, z: 0 }, speed: Math.max(0, fall) });
+      const speed = Math.hypot(v.x, v.z);
+      const k = speed > 0 ? Math.max(0, speed - mu * Math.max(0, fall)) / speed : 0;
+      v.x *= k;
+      v.z *= k;
+      v.y = 0;
+      landT = t;
+      track.push({ t, at: { x: p.x, y: floor + LYING, z: p.z } });
+      next = t + SAMPLE;
+    }
+    if (landT >= 0) p.y = floor + LYING;
+    if (Math.hypot(v.x, v.z) > 0.2) dir = { x: v.x, z: v.z };
+  }
+  if (landT < 0) landT = t;
+  const restAt = { ...p };
+  const last = track[track.length - 1];
+  if (!last || last.t < t) track.push({ t, at: restAt });
+  const d = Math.hypot(dir.x, dir.z) || 1;
+  return { at: restAt, landT, restT: t, wall, dir: { x: dir.x / d, z: dir.z / d } };
+};
+
+const unitXZ = (x: number, z: number): Vec3 => {
+  const d = Math.hypot(x, z) || 1;
+  return { x: x / d, y: 0, z: z / d };
+};
+
+/** Out of the walls: moves `p` out, takes the velocity into the wall away (a little bounce); the speed it had into it. */
+const hitWall = (p: Mut, v: Mut, world: StrikeWorld): number => {
+  const out = world.wall(p.x, p.z, BODY_R, p.y - LYING, p.y + 0.3);
+  if (!out) return 0;
+  const len = Math.hypot(out.x, out.z);
+  if (len < 1e-9) return 0;
+  p.x += out.x;
+  p.z += out.z;
+  const n = { x: out.x / len, z: out.z / len };
+  const into = -(v.x * n.x + v.z * n.z);
+  if (into <= 0) return 0;
+  v.x += n.x * into * (1 + WALL_BOUNCE);
+  v.z += n.z * into * (1 + WALL_BOUNCE);
+  return into;
+};
