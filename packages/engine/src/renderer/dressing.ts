@@ -28,6 +28,12 @@ export const sinkToMesh = (scene: Scene, name: string, sink: MeshSink, uv2 = fal
 
 const placeKey = (p: Vec3): string => `${p.x.toFixed(2)}:${p.y.toFixed(2)}:${p.z.toFixed(2)}`;
 
+/**
+ * How far past its bounds a point may lie and still be a placement of the chunk (m): a chunk places its props within its
+ * bounds, and a point of the same placement key lies within 0.01 m of one.
+ */
+export const PLACED_IN = 0.05;
+
 /** Whether skinned buildings are drawn by the city kit, bare (no kit), or not known yet. */
 export type KitState = "pending" | "kit" | "bare";
 
@@ -66,16 +72,25 @@ export class WorldDressing {
     private readonly chunks: readonly ChunkDef[] = WORLD_CHUNKS,
   ) {
     this.kit = kit;
-    for (const c of chunks) for (const p of c.props) if (!this.owner.has(placeKey(p.center))) this.owner.set(placeKey(p.center), c.id);
   }
 
-  /** Chunk of each prop placement in the table: chunk bounds overlap, so position alone is not enough. */
-  private readonly owner = new Map<string, string>();
+  /** The prop placements of each chunk asked about so far (ADR-0115 C2: read when a block at a point of it comes in, not the whole table at once). */
+  private readonly placements = new Map<string, ReadonlySet<string>>();
 
-  /** Chunk a prop at this point belongs to: by its placement, else the chunk it lies in, else the nearest. */
+  /**
+   * Chunk a prop at this point belongs to: by its placement (the first chunk in the table that places a prop there: chunk
+   * bounds overlap, so position alone is not enough), else the chunk it lies in, else the nearest. A chunk places its
+   * props within its bounds (`PLACED_IN`, a test checks every chunk), so only the chunks round the point are read.
+   */
   chunkOf(p: Vec3): string {
-    const owned = this.owner.get(placeKey(p));
-    if (owned !== undefined) return owned;
+    const key = placeKey(p);
+    for (const c of this.chunks) {
+      const b = c.bounds;
+      if (p.x < b.minX - PLACED_IN || p.x > b.maxX + PLACED_IN || p.z < b.minZ - PLACED_IN || p.z > b.maxZ + PLACED_IN) continue;
+      let placed = this.placements.get(c.id);
+      if (!placed) this.placements.set(c.id, (placed = new Set(c.props.map((q) => placeKey(q.center)))));
+      if (placed.has(key)) return c.id;
+    }
     const inside = chunkAt(p.x, p.z, this.chunks);
     if (inside) return inside.id;
     let best = "";
