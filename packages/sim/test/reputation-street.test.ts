@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Contract, type DomainEvents, type ReputationState, WITNESS_CALL_SECONDS, contractTag, freshTally } from "@seki/core";
 import { CONTRACT_SITE_SPAWNS, Simulation, gangerEntity, type Entity } from "../src";
-import { collect, run, teleportPlayer } from "./helpers";
+import { collect, metKaito, run, teleportPlayer } from "./helpers";
 import { CROUCH, camera, offset, patrol, quietStreet, stallholder, takeDown, ticks } from "./takedown-scenes";
 
 /**
@@ -306,7 +306,8 @@ describe("witnesses of every kind: each assault costs, the murder only the rest 
 describe("the street's balance of a job (ADR-0070)", () => {
   /** Kaito's job, the player at its site (as `m1.test.ts` does it). */
   const atTheJob = () => {
-    const sim = Simulation.create({ seed: 9 });
+    // Kaito's jobs come after his first word (`met_fixer`): the crew fights her as in the game (G-1120).
+    const sim = metKaito(Simulation.create({ seed: 9 }));
     sim.enqueue({ type: "accept-contract" });
     sim.step();
     const c = sim.domain.contracts.active!;

@@ -36,7 +36,7 @@ import {
   w3,
   HANA_SPOT,
 } from "../src";
-import { byKey, byOyaji, collect, input, run, standInFront, teleportPlayer, debriefExtras, untilCrew } from "./helpers";
+import { byKey, byOyaji, collect, input, metKaito, run, standInFront, teleportPlayer, debriefExtras, untilCrew } from "./helpers";
 
 /**
  * Sector W-3 on the docks' ground (ADR-0082): `at` is a point of W-3 (world x and z, y over its
@@ -420,7 +420,8 @@ describe("sniper AI", () => {
 describe("no sniper outside the docks", () => {
   it("market and Krakowskie jobs never bring Tessen", () => {
     for (const kind of ["eliminate", "retrieve", "protect"] as const) {
-      const sim = Simulation.create({ seed: 4 });
+      // Jobs come after Kaito's first word (`met_fixer`): the crew fights her as in the game (G-1120).
+      const sim = metKaito(Simulation.create({ seed: 4 }));
       teleportPlayer(sim, { ...HANA_SPOT, x: HANA_SPOT.x - 1.5 }, 0);
       sim.step();
       const c = accept(sim, kind);

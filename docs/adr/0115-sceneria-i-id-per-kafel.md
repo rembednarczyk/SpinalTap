@@ -703,7 +703,7 @@ Rozważone i odrzucone: zaokrąglenie obrysów warstwy do 0,1 m (−12% po gzip,
 #### Wykonanie (B3b1, 5.12)
 B3b nie mieści się w jednym PR-ze. Każda grupa czytelników ma inny zasięg zależności i inny dowód równości z main. Podział:
 - **B3b1 (ten PR, sim):** teren i nawierzchnie, czyli rampy, pomosty, schody, strome drogi, szwy i `surfacesAt`, per chunk i leniwie, z zasięgiem zależności pod testem;
-- **B3b2 (sim, treść ulicy):** `ROAD_CHAINS` (`roads.ts`), auta zaparkowane per kafel (decyzja użytkownika (b), osobny PR treści), `parked-room`, `traffic-parking`, `crowd-kerb-parks`, `crowd-barriers`, `fara-holo-plan`, `remembrance`, `district-targ` i `LUBLIN_STREET_PROPS` (`props.ts`);
+- **B3b2 (sim, treść ulicy):** `ROAD_CHAINS` (`roads.ts`), auta zaparkowane per kafel (decyzja użytkownika (b), osobny PR treści), `parked-room`, `traffic-parking`, `crowd-kerb-parks`, `crowd-barriers`, `fara-holo-plan`, `remembrance`, `district-targ` i `LUBLIN_STREET_PROPS` (`props.ts`); podział na B3b2a i B3b2b w „Wykonanie (B3b2a)” niżej;
 - **B3b3 (sim, miejsca i klucze):** miejsca postaci per kafel (`places.ts`) i klucze bez treści kafli, `landmarksNear` per kafel, `GAME_PROPS` per kafel oraz sceny, które przy imporcie stawiają się na terenie (`groundY`/`surfaceY` na najwyższym poziomie modułu): `alchemia/arkady`, `alchemia/plaza`, `car-wash-detail`, `tessen-w3/quay`, `metro`, `brama-detail`, `plac-zamkowy-detail`, `crowd-seats` i inne.
 
 **Pomiar przed zmianą (main 2c92f4b0, node, sonda z getterami na polach treści chunków, ze stosem i profilem CPU i sterty przypisanym do modułu czytającego, 3 przebiegi bez getterów).** Import `@seki/sim` trwa 2684–2706 ms ściany, z czego ok. 1,58 s to transformacja i runner vitest, a sterta po GC rośnie o 82,4 MB. `Simulation.create` Lublina: 2200–2388 ms, +11,5 MB.
@@ -797,6 +797,107 @@ Cały test −1,4% (połowa par −7,7…+1,3%), czyli w szumie. B3b1 nie zmniej
 - B3c (uwagi weryfikatora #1403): pamięci podręczne `CELLS` (`surfaces.ts`), `AROUND` (`decks.ts`) i `perChunk` rosną bez unieważniania, więc przy kaflach zwalnianych i ładowanych na nowo trzymałyby stare dane; rejestr B3c musi je czyścić razem z kaflem. Jawny błąd działa tylko dla chunka-ducha w tablicy (id, dzielnica, granice); chunk wycięty z tablicy daje cicho `groundY` = 0, więc rejestr nie usuwa chunków z tablicy, tylko zostawia duchy.
 - Test zasięgu 720 m sprawdza 3 chunki (wszystkie 23 to ok. 8 s); nowe dzielnice wymagają sprawdzenia zasięgu dla swoich chunków przy imporcie.
 
+#### Wykonanie (B3b2a, 5.12)
+B3b2 nie mieści się w jednym PR-ze, więc jest podzielone na dwie części:
+- **B3b2a (ten PR, sim):** łańcuchy ulic, nowa kontrola skanu, parkingi i pasy przy krawężniku, drogi serwisowe i chodniki, kamienie pamięci, auta zaparkowane leniwie bez zmiany treści;
+- **B3b2b (sim):** `crowd-barriers`, `fara-holo-plan`, `district-targ` i `LUBLIN_STREET_PROPS` (`props.ts`), plan niżej;
+- **auta per kafel:** zgodnie z decyzją użytkownika (b) z 4.12 (`docs/decyzje.md`) osobny PR treści na końcu etapu, plan niżej.
+
+**Łańcuchy ulic: zasięg to cała ulica.** Łańcuch bierze liczbę pasów z większości swojej długości i łączy kawałki ulicy przez szwy chunków. Na mapie z 5.12 41 ze 143 łańcuchów przecina granicę kafla, w tym 28 dla aut. 40 łańcuchów aut leży na ulicy o różnej liczbie pasów, np. Tysiąclecia 3/4, Solidarności 3/5 i Lubartowska 1/2/3. Łańcuch policzony z części ulicy miałby więc inne pasy albo kończyłby się ślepo na szwie, a ruch zawracałby tam (`deadEndsOf`).
+
+Rozwiązanie: `streetChainsOf(chunks, layer)` w `roads.ts` liczy łańcuchy ulica po ulicy. Łańcuchy ulicy o danej nazwie powstają z kawałków chunków, w których warstwa `map` kafli wymienia tę nazwę. Warstwę `map` gra trzyma dla całego miasta (B3a), więc indeks nazw nie czyta treści chunków. Wynik jest taki sam jak przebieg po całej mapie:
+- grupy według tego samego klucza (nazwa, użycie, Stare Miasto, kierunek);
+- `kind` i `district` z pierwszego kawałka grupy;
+- miejsce łańcucha w `ROAD_CHAINS` liczone z pierwszego kawałka jego grupy (chunk, kawałek, numer łańcucha w grupie).
+
+Funkcje:
+- `ROAD_CHAINS` to leniwa tablica złożona z łańcuchów wszystkich ulic;
+- `chainsOf(c)` i `chainsNear(box, reach)` dają łańcuchy w porządku `ROAD_CHAINS`;
+- `wholeMapChains()` to dawny przebieg naraz, odniesienie dla testów;
+- `foot-zones.ts` bierze segmenty komórki 20 m z łańcuchów w pobliżu (`SEGMENT_REACH` 10 m: najszersza jezdnia 7,75 m i brzeg 0,3 m) zamiast siatki całego miasta. Kolejność segmentów jest jak na main, bo pierwszy segment przy punkcie poza jezdnią rozstrzyga o jego użyciu.
+
+Pomiar zasięgu (każdy chunk liczony sam, z getterami na treści): chunk czyta od 3 do 12 chunków, średnio 6,4. Najdalszy czytany chunk leży 654 m od granic chunka (Lubartowska w Krakowskim Przedmieściu i na Podzamczu). Chunk liczy się w 0,3–4,6 ms, a całe miasto ulica po ulicy w 2,9 ms.
+
+Rozważone i odrzucone: dane pasów liczone przy imporcie do kafla. Pasy z importu nie wystarczą, bo łańcuch to także punkty, końce i kierunek z kawałków całej ulicy. Dałoby się to policzyć przy imporcie, gdyby warstwa `map` miała ulice z polami ruchu (`kind`, `oneway`, `lanes`, `half`, `noVehicles`, `carFree`). Ulice wszystkich chunków to dziś 48 KB tekstu (0,95 km²), czyli ok. 7,5 MB na cały Lublin. Wtedy łańcuchy liczyłyby się z warstwy trzymanej dla całego miasta i nie czytałyby treści żadnego chunka. To jednak zmiana importu i plików kafli, więc odkładam ją do B3c, jeśli zasięg całej ulicy (Kraśnicka i Witosa mają po kilka kilometrów) okaże się za drogi dla promienia ładowania.
+
+**Kontrola skanu `chain-seam-end`** (`tools/glitch-scan/test/chain-seam-end.ts`). Szuka końca łańcucha aut najwyżej 1 m od krawędzi chunka, za którą leży chunk innego kafla (`tileOfChunk`), gdy łańcuch tej samej nazwy i użycia ciągnie się od tego końca w tamtym kaflu. Wynik:
+- na main i na gałęzi 0 miejsc, bez pliku bazy;
+- łańcuchy złożone z kawałków każdego kafla osobno dają 58 takich końców na 20 ulicach (test `chain-seam-end.test.ts`).
+
+**Parkingi, pasy przy krawężniku, drogi serwisowe, kamienie pamięci.**
+- `lublin/car-parks.ts`, `listedOnce` w `chunk-reach.ts`. Import wpisuje parking w całości do każdego chunka, który jego obrys przecina. Przebieg po całej mapie brał każdy parking raz, z pierwszego wpisu (`new Map(... [p.id, p])`). `own(c)` daje parkingi, dla których `c` jest pierwszym chunkiem w tabeli z ich wpisem: wcześniejszych wpisów szuka wśród chunków, które dotykają pudełka parkingu, bo chunk z wpisem zawsze go dotyka (test). `near(box, r)` zbiera `own` z chunków w `r` plus najdłuższy bok parkingu (`CAR_PARK_SIDE` 256 m, przy krawężniku `KERB_PARK_SIDE` 150 m; na mapie z 5.12 254,3 i 148,7 m, test), w porządku całej mapy. `place(t)` to miejsce w tym porządku.
+- `crowd-kerb-parks.ts`: pasy przy krawężniku w komórkach 32 m. Odsuwanie punktu (`pushOff`) zmienia punkt po każdym pasie, więc kolejność się liczy. Pętla bierze kolejny pas w porządku całej mapy, który jest przy punkcie w miejscu, gdzie punkt jest w danym kroku. Pas spoza komórki punktu nie jest przy nim, więc wynik jest ten sam co przy pętli po wszystkich pasach.
+- `traffic-parking.ts`: pasy przy osi ulicy z `KERB_PARKS_LISTED.near` (minimum, więc kolejność się nie liczy).
+- `kept-ways.ts` (wydzielone z `parked-room.ts`): drogi serwisowe i chodniki w komórkach 32 m. Każda leży w granicach swojego chunka (test), a zasięg to `KEPT_WAY_REACH` 6 m i pół przekątnej najdłuższego pojazdu.
+- `remembrance.ts`: `REMEMBRANCE_PLACES` jest leniwe, `remembrancePlacesNear(box, reach)` bierze kamienie z chunków w pobliżu. Engine (`map-building.ts`) nadal czyta całą listę (sonda engine w B3c).
+- `parked-cars.ts`: stałe najwyższego poziomu (zebry, ulice aut, przystanki, parkingi, odcinki wielopasmowe, pierścień placu, `SURFACE_PARKS`) liczą się przy pierwszym aucie, a nie przy imporcie. Treść i kolejność aut są bez zmian.
+
+**Wynik równy main.** Skróty `ROAD_CHAINS`, `TRAFFIC_ROUTES`, `PARKED_CARS` (i etapów `parkedStages`), `SURFACE_PARKS`, `CROWD_LANES`, `CROWD_CHUNKS`, `WORLD_BARRIERS`, `WORLD_STREET_PROPS`, `WORLD_SCENERY`, `WORLD_CHUNKS`, `REMEMBRANCE_PLACES`, sceny targu, `FARA_FOUNDATIONS` i `LUBLIN_STREET_PROPS` są bit w bit równe main. To samo dotyczy zapytań punktowych `footGroundAt`, `onKerbPark`, `clearOfKeptWays` i `clearOfFurniture` na siatce 2,3 m przez każdy chunk z brzegami (185 266 punktów), `parkingShift` każdego łańcucha oraz `offKerbParks` i `offBarriers` pętli każdego chunka.
+
+**Co czyta import (sonda z getterami, main a752ddd7 → B3b2a).** `parked-cars`, `parked-room`, `traffic-parking`, `crowd-kerb-parks` i `remembrance` nie czytają już treści przy imporcie. Ulice wszystkich 23 chunków i parkingi 20 chunków czyta teraz przy imporcie `traffic.ts`, bo `TRAFFIC_LANES` i trasy ruchu (skrzyżowania, zawracanie, strony jezdni) to jedna sieć całego miasta, liczona na najwyższym poziomie modułu i przez `traffic-system` przy imporcie. Dalej czytają: `crowd-barriers`, `fara-holo-plan`, `district-targ`, `props` (B3b2b), `places` (B3b3) i teren pod scenami (B3b3).
+
+**Testy** (każdy plik poniżej 2 s lokalnie):
+- `road-tiles.test.ts` (6):
+  - `ROAD_CHAINS` równe przebiegowi naraz;
+  - łańcuchy każdego z 23 chunków przy rejestrze, w którym są tylko chunki jego ulic, a reszta to duchy, równe całemu miastu;
+  - brak chunka ulicy daje błąd z nazwą;
+  - `chainsNear` znajduje każdy łańcuch z punktem w zasięgu, w porządku całej mapy;
+  - niezmiennik: kawałki ulic w granicach chunka, ulice z nazwą, najszersza jezdnia w `SEGMENT_REACH`;
+  - `footGroundAt` równe odniesieniu z siatką całego miasta, także w punktach przy segmentach obu użyć (tam kolejność się liczy).
+- `street-content-tiles.test.ts` (6):
+  - parkingi raz, w porządku całej mapy, i `near` równe filtrowi całości;
+  - wyrocznia list całej mapy: `onKerbPark`, `offKerbParks` i `clearOfKeptWays` z komórek równe tym samym funkcjom nad listą całej mapy w jej porządku (`…Among`), na siatce 4,1 m przez każdy chunk z brzegami i przy rogach pasów do ich zasięgu, oraz `parkingShift` każdego łańcucha;
+  - niezmienniki zasięgów;
+  - import tych modułów czyta tylko chunki pod miejscami gry;
+  - w czterech chunkach (Peowiaków, Radziwiłłowska, Podzamcze, Nabrzeże), przy rejestrze z chunkami tylko w zasięgu, `onKerbPark`, `clearOfKeptWays`, `offKerbParks` obrysów pasów, `remembrancePlacesNear` i `parkingShift` są równe całemu miastu;
+  - brak sąsiada daje błąd z nazwą.
+- `chain-seam-end.test.ts` (2): przypadki ułożone ręcznie i łańcuchy cięte na kaflach.
+
+**Sondy mutacyjne** (jedna zmiana w źródle, testy powyżej; zielona sonda porównana ze skrótami main):
+- czerwone: zasięg ulicy tylko z pierwszego chunka nazwy, łańcuchy chunka w porządku nazw zamiast mapy, łańcuchy chunka cięte na jego granicach, `SEGMENT_REACH` 0, komórka segmentów w odwrotnej kolejności, `listedOnce` bez szukania wcześniejszego wpisu, bez nawisu i z `KERB_PARK_SIDE` 0, komórka pasów bez zasięgu i w odwrotnej kolejności, drogi bez zasięgu nadwozia i z zasięgiem −1, pasy osi ulicy bez zasięgu 8 m, chunk-duch czytany przez komórkę pasów;
+- zielone, skróty równe main: `chainsNear` bez marginesu `JOIN`, `pushOff` tylko z pasami pierwszej komórki punktu, kamienie pamięci bez zasięgu. Na mapie z 5.12 te zapasy nie zmieniają wyniku; zostają, bo wynikają z geometrii (kawałek ulicy sięga `JOIN` poza chunk, punkt odsunięty o 1 m może przejść do sąsiedniej komórki, zasięg zapytania kamieni).
+Pierwsza runda miała cztery sondy zielone przy skrótach innych niż main (komórka pasów bez zasięgu i w odwrotnej kolejności, drogi bez zasięgu nadwozia, pasy osi bez zasięgu). Wyrocznia list całej mapy (test drugi wyżej) zamyka tę lukę.
+
+**Pomiar (`pnpm bench:ab origin/main HEAD`, mediany z 6 par).** Test sesji: import `@seki/sim`, `GameSession`, nowa gra, teleport na Nabrzeże i 30 kroków.
+
+| | main a752ddd7 | B3b2a |
+|---|---|---|
+| import `@seki/sim` | 1660 ms | 1679 ms |
+| sterta po imporcie | 100 MB | 99 MB |
+| ustawienie sesji | 1296 ms | 1284 ms |
+| nowa gra | 665 ms | 669 ms |
+| sterta po nowej grze | 242 MB | 243 MB |
+| teleport i 30 kroków | 167 ms | 162 ms |
+
+Cały test −2,5% (połowa par −4,6…−1,5%), czyli w szumie. B3b2a nie zmniejsza jeszcze tego, co liczy import, bo sieć ruchu przy imporcie czyta ulice i parkingi całego miasta (dług niżej). Zysk B3b2a to zasięgi pod testem, potrzebne w B3c. 12 plików testów sim, które czytają zmienione moduły (tłum, auta, ruch, `foot-zones`, kamienie, zawis w Lublinie), 4 pary: −4,3% (połowa par −9,5…+0,1%), więc Proxy i komórki nie spowalniają gorących pętli.
+
+**Wzorce.**
+- Lazy Load (Fowler, PoEAA) i Virtual Proxy (GoF), jak w B3b1: łańcuchy ulicy, komórki i listy per chunk liczone przy pierwszym użyciu.
+- Segmentacja grafu dróg na kafle ze szwami (kafle wektorowe Mapbox Vector Tiles i OSM: linia przycięta na krawędzi kafla z buforem i sklejana przy rysowaniu). Różnica: nie sklejamy kawałków z kafla i bufora. Ulicę składamy z kawałków wszystkich chunków, w których warstwa `map` ją wymienia. Wynik nie zależy więc od tego, gdzie leżą granice kafli, a ślepy koniec na szwie wyłapuje skan (`chain-seam-end`).
+- Spatial Partition (Nystrom): komórki 20 m i 32 m nad `SpatialHash` granic chunków.
+- Indeks pomocniczy z warstwy trzymanej dla całego miasta (World Partition, dane „always loaded”): nazwy ulic per chunk z warstwy `map`.
+- Memoizacja po grafie zależności (B3b1). Zasięg każdego czytelnika to stała z testem niezmiennika: najdłuższy bok parkingu, najszersza jezdnia, droga serwisowa. Dla łańcuchów zasięg wynika z danych (chunki z nazwą ulicy), nie ze stałej.
+
+**Plan B3b2b.**
+- `crowd-barriers.ts`: siatka odcinków barier (`SegmentGrid`) per komórka z chunków w pobliżu. `shiftAt` bierze maksimum, więc kolejność się nie liczy. Potrzebny niezmiennik: bariery w granicach chunka albo zasięg nawisu.
+- `fara-holo-plan.ts`: `FARA_FOUNDATIONS` z chunków przy farze (stałe miejsce), w porządku chunków.
+- `district-targ.ts`: budynki i meble z chunków przy `BAZAR_AREA`, `RUSKA_AREA` i radiach targu (`streetPropsNear`, `MAP_REACH.near`).
+- `LUBLIN_STREET_PROPS` (`lublin/index.ts`, `props.ts`): `lazyRecord` po chunku z `decodePropTable` jednego chunka i jego kawałkami miejsc.
+
+**Plan aut per kafel (osobny PR treści, decyzja (b)).** Auta przy krawężniku są kładzione po łańcuchach całej ulicy z jednym `ParkedClash`. Per kafel:
+- każdy kafel 256 m kładzie auta wzdłuż łańcuchów swoich ulic (`chainsOf`, kawałek łańcucha w kaflu), z własnym `ParkedClash`;
+- na krawędzi kafla zostaje przerwa przy krawężniku jak przy wjeździe (`JUNCTION_CLEAR`), więc auta dwóch kafli się nie nakładają;
+- parkingi z alejkami i pasy przy krawężniku per kafel według środka parkingu albo pasa (`own` z `listedOnce` w kaflu);
+- zmiana treści, więc `scan:diff`, przegląd kuratora i ręczne sprawdzenie flag G-978 (miejsce auta, nie numer).
+
+**Dług dalej.**
+- Sieć ruchu (`TRAFFIC_LANES`, `JUNCTION_ROUTES`, `CITY_ROUTES`, `TRAFFIC_ROUTES`, `traffic-system`) liczy się przy imporcie dla całego miasta, więc import nadal czyta ulice i parkingi wszystkich chunków. Trasy mają w id numer łańcucha w `ROAD_CHAINS` (`#k:`), a skrzyżowania, zawracanie i strony jezdni łączą łańcuchy różnych ulic. Ruch per kafel to nowy krok (B3b4 albo część B3c): trasy z id z łańcucha (nazwa i miejsce pierwszego kawałka) zamiast numeru, skrzyżowania per komórka, a pojazdy tylko na trasach wczytanych kafli.
+- Zasięg łańcucha to cała ulica: na mapie z 5.12 najwyżej 654 m. Na cały Lublin to kilka kilometrów (Kraśnicka, Witosa, Andersa). Jeśli B3c tego nie udźwignie, ulice z polami ruchu trafiają do warstwy `map` (wyżej, ok. 7,5 MB tekstu na miasto).
+- Zasięg parkingów to najdłuższy bok parkingu (256 m), więc odczyt sięga dwa razy tyle od miejsca zapytania. Duże parkingi (Nabrzeże, 254 m) wydłużają zasięg całego miasta. Węższy zasięg wymagałby parkingu przyciętego do chunka przy imporcie, co zmienia dane.
+- `REMEMBRANCE_PLACES` w engine (`map-building.ts`) czyta całą listę, do sondy engine w B3c (`remembrancePlacesNear` gotowe).
+- Pamięci podręczne nowych komórek (`foot-zones`, `crowd-kerb-parks`, `kept-ways`, `STREETS` i `own` w `listedOnce`) rosną bez unieważniania, jak `CELLS` z B3b1. Rejestr B3c czyści je razem z kaflem.
+- Uwagi weryfikatora i kuratora #1406 (przed B3c): `streetChainsOf` bierze chunki ulicy tylko z warstwy `map`, więc chunk z kawałkiem ulicy bez wpisu w warstwie (albo z nieaktualnym wpisem) cicho ucina łańcuch; bezpiecznik w `of(c)` (każda nazwa ulicy z chunka `c` ma `c` w swoim zasięgu, inaczej błąd z nazwą) i wpis z id spoza listy chunków z jasnym błędem. Proponowane kontrole skanu: `chain-seam-end` także na szwach chunków (baza 0 dla aut, 5 z dostawami), `chain-piece-uncovered` (każdy kawałek ulicy z ruchem leży na łańcuchu, baza 0), `district-seam-end` (ślepe końce reguły `kanal` poza murami, baza 6, T-394), `chain-lanes-flip` (metry, na których OSM ma 1 pas, a łańcuch co najmniej 2; baza 94 m, ADR-0105 pkt 3), ważna, gdy łańcuch obejmie kilkukilometrową ulicę.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
@@ -886,7 +987,7 @@ Bramki każdego commitu:
    - Test pojemności.
    - Zapis sprzed commitu wczytuje się tak samo (punkt 4).
    - Złoty hash podłogi bez zmian; przebieg Lublina zmienia się raz, z opisem w commicie.
-8. app: etap `city` w `prepare` czeka na pierścienie wokół startu. Kafle ładowane w `MAP_TILE_DRAW_RADIUS`, z ekranem błędu i ponowieniem (ryzyko z E1a). Podział: część A, B1, A2, C1, C2, B2, B3a (warstwa `map`, trasa GPS w plasterkach), B3b (sim per kafel: B3b1 teren i nawierzchnie, B3b2 treść ulicy, B3b3 miejsca, klucze i sceny), B3c (rejestr z częścią miasta).
+8. app: etap `city` w `prepare` czeka na pierścienie wokół startu. Kafle ładowane w `MAP_TILE_DRAW_RADIUS`, z ekranem błędu i ponowieniem (ryzyko z E1a). Podział: część A, B1, A2, C1, C2, B2, B3a (warstwa `map`, trasa GPS w plasterkach), B3b (sim per kafel: B3b1 teren i nawierzchnie, B3b2 treść ulicy: B3b2a drogi, parkingi i drogi serwisowe, B3b2b bariery, fara, targ i meble; B3b3 miejsca, klucze i sceny), B3c (rejestr z częścią miasta).
 9. sim: auta per kafel według decyzji z punktu 8 (osobny PR, zmiana treści, `scan:diff`, kurator).
 
 ## Konsekwencje

@@ -1,5 +1,6 @@
 import { type Pt, polylineLength } from "./lublin/roads";
-import { MAP_CHUNKS } from "./lublin/sites";
+import { KERB_PARKS_LISTED } from "./lublin/car-parks";
+import type { LublinCarParkData } from "./lublin/types";
 import { stripCut } from "./kerb-bays";
 import { pointAt } from "./traffic-lane";
 
@@ -14,10 +15,16 @@ import { pointAt } from "./traffic-lane";
  * offset a lane; a strip outside the carriageway (a bay past the kerb) moves nothing.
  */
 
-const KERB_KINDS: ReadonlySet<string> = new Set(["street_side", "lane", "half_on_kerb"]);
-const KERB_PARKS: readonly (readonly Pt[])[] = [...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).map((p) => [p.id, p])).values()]
-  .filter((p) => KERB_KINDS.has(p.kind))
-  .map((p) => Array.from({ length: p.outline.length / 2 }, (_, i): Pt => [p.outline[2 * i]!, p.outline[2 * i + 1]!]));
+/** A kerb car park's outline as a ring, made once. */
+const RINGS = new WeakMap<LublinCarParkData, readonly Pt[]>();
+export const kerbRingOf = (p: LublinCarParkData): readonly Pt[] => {
+  let r = RINGS.get(p);
+  if (!r) {
+    r = Array.from({ length: p.outline.length / 2 }, (_, i): Pt => [p.outline[2 * i]!, p.outline[2 * i + 1]!]);
+    RINGS.set(p, r);
+  }
+  return r;
+};
 
 /** A strip is the street's own when it lies within this of its axis (m), as `bayCars` reaches. */
 const REACH = 8;
@@ -41,17 +48,26 @@ const innerEdge = (axis: readonly Pt[], side: 1 | -1, rings: readonly (readonly 
 
 /**
  * How far right of the axis the one lane of a street runs (m, negative to the left), given its
- * carriageway's reach right and left: the middle of the carriageway less the strips inside it,
- * held where a car keeps off both kerbs. Zero for a street without such a strip.
+ * carriageway's reach right and left and the kerb strips to look at (`rings`, in the whole map's
+ * order): the middle of the carriageway less the strips inside it, held where a car keeps off both
+ * kerbs. Zero for a street without such a strip.
  */
-export const parkingShift = (axis: readonly Pt[], right: number, left: number): number => {
+export const shiftAmong = (axis: readonly Pt[], right: number, left: number, all: readonly (readonly Pt[])[]): number => {
   const xs = axis.map((p) => p[0]);
   const zs = axis.map((p) => p[1]);
   const [minX, maxX, minZ, maxZ] = [Math.min(...xs) - REACH, Math.max(...xs) + REACH, Math.min(...zs) - REACH, Math.max(...zs) + REACH];
-  const rings = KERB_PARKS.filter((r) => r.some(([x, z]) => x >= minX && x <= maxX && z >= minZ && z <= maxZ));
+  const rings = all.filter((r) => r.some(([x, z]) => x >= minX && x <= maxX && z >= minZ && z <= maxZ));
   if (rings.length === 0) return 0;
   const r = Math.min(right, innerEdge(axis, 1, rings));
   const l = Math.min(left, innerEdge(axis, -1, rings));
   if (r === right && l === left) return 0;
   return Math.max(-Math.max(0, left - LANE_HALF), Math.min(Math.max(0, right - LANE_HALF), (r - l) / 2));
+};
+
+/** `shiftAmong` the kerb strips of the chunks near the axis (ADR-0115 B3b2), in the order of the pass over the whole map. */
+export const parkingShift = (axis: readonly Pt[], right: number, left: number): number => {
+  const xs = axis.map((p) => p[0]);
+  const zs = axis.map((p) => p[1]);
+  const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+  return shiftAmong(axis, right, left, KERB_PARKS_LISTED.near(box, REACH).map(kerbRingOf));
 };

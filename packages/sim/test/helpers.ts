@@ -83,6 +83,16 @@ export const arm = (sim: Simulation): Simulation => {
   return sim;
 };
 
+/**
+ * Past Kaito's first word (`met_fixer`, set by the next step): Hebi off their own ground fight her
+ * armed or not, as they did before G-1120 for a test that takes one of them for an enemy of an
+ * unarmed new game. The quest step it ends hands over the pistol, as in a game played through.
+ */
+export const metKaito = (sim: Simulation): Simulation => {
+  sim.enqueue({ type: "set-flag", flag: "met_fixer" });
+  return sim;
+};
+
 /** A new game with Kaito's pistol in hand (`arm`), as a new game started before the decision of 5.12. */
 export const armedSim = (options: SimulationOptions): Simulation => arm(Simulation.create(options));
 

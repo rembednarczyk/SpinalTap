@@ -94,6 +94,8 @@ import { siteBuildingsOf, siteChecks, siteGroundOf } from "./site-pieces";
 import { crossingGlow, crossingKerb, crossingOffPath, crossingOverhang, crossingShortOfAsphalt, crossingSkew } from "./crossing-shape";
 import { kerbFillFlicker } from "./kerb-fill-flicker";
 import { kerbJag } from "./kerb-jag";
+import { chainSeamEnds } from "./chain-seam-end";
+import { tileOfChunk } from "../../osm-import/src/tile-files.ts";
 import { kerbStripBare } from "./kerb-strip-bare";
 import { markingSteps } from "./marking-step";
 import { busStopOnFill, cityFillWorld, kerbFillWideEstimated } from "./kerb-fill";
@@ -804,6 +806,11 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
         );
       });
     }),
+  /**
+   * A car street ending within 1 m of a tile's inner seam while a chain of its name goes on across it
+   * (`chain-seam-end.ts`, ADR-0115 B3b2): a street cut where the map's tiles meet, its traffic turning round there.
+   */
+  "chain-seam-end": () => chainSeamEnds(ROAD_CHAINS, MAP_CHUNKS, (c) => tileOfChunk(c.bounds)),
   /** A lane through a building's solid (a delivery van too), its passages aside, on the world's 1 m grid (`world-samples.ts`). */
   "lane-in-building": () => TRAFFIC_ROUTES.flatMap((r) => lanePieces(r.points, 1).filter((p) => inBuilding(p.x, p.z) && !inPassage(p.x, p.z)).map((p) => ({ at: near(p.x, p.z), what: r.id }))),
   /**

@@ -1503,6 +1503,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
   - G-133 (S4) Pojazdy na stromych ulicach bez pochylenia: dolny koniec odstaje od bruku — 8 pojazdów odstaje ponad 0,2 m, najgorzej dostawczak (544.7, 167.7) o 0,44 m
   - G-524 (S4) Złoty hash nie obejmuje ruchu aut — `determinism.test.ts` liczy hash z `snapshot` (zapis), a pojazdów w zapisie nie ma
 - Pakiet właściciela: packages/sim (traffic), tools/osm-import (drogi)
+- 5.12 (przegląd kuratora #1406): przyczyna G-024 to reguła useOf dla dzielnicy kanal, która obejmuje prostokąt chunków, a nie mury (wiersz T z tego przeglądu). Poza końcami z G-024 auta zawracają też na Królewskiej (460,0; −154,7), Kowalskiej (669,2; 160,0), Furmańskiej (625,6; 160,0) i Podwalu (751,4; 160,0). Poprawka jako reguła dla całego miasta: useOf z OLD_TOWN_RING zamiast district
 
 ### G-724 Klasa: luki kontroli i testów skanu
 - Status: zgłoszone, klasa (12.11, porządki rejestru: 8 wpisów scalonych, pełne opisy w archiwum)
@@ -2678,14 +2679,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowe
 - Pakiet właściciela: engine
 - Test przyjęcia: zrzut wagonu: pasażer bez broni w pozie bez broni
-
-### G-1120 Hebi poza trasą atakują nieuzbrojoną Seki przed rozmową z Kaito
-- Ważność: S3 · Zasięg: nowa gra po #1393 (start bez broni), przed met_fixer, tylko gdy gracz sam podejdzie
-- Opis: Pomiar agenta pistoletu (ziarno 77): kurier i ochroniarz m0 (DISTRICT_M0_ACTORS, podwórko za myjnią, 84 m na NE od kliniki) mają agresję 17 m, z 8 m strzelają (16 pkt w 4 s), 3 m przez 10 s to ok. 52 HP. hebi-lookout przy Alchemii (ok. 185 m) tak samo (42 pkt z 6 m w 10 s). Członkowie terytoriów Hebi tolerują nową Seki. Trasa z kliniki do Neon Koi (35 m na S) ich nie mija. Warianty: (a) obecność pary po met_fixer (ADR-0023), ok. 50 plików testów, bo testy używają pary jako wroga od startu; (b) reguła AI: Hebi spoza terytorium nie zaczyna walki z nieuzbrojoną Seki przed met_fixer; (c) zostawić.
-- Status: przyjęte do naprawy: wariant (b) reguła AI (decyzja użytkownika 5.12); kolejka slotu ogólnego po G-1116; wcześniej: do decyzji użytkownika
-- Pakiet właściciela: sim (ai, content)
-- Test przyjęcia: test sesji: nowa gra, Seki bez broni podchodzi na 3 m do kuriera m0 przed met_fixer i nie traci HP; po met_fixer walka jak dziś
-- 5.12, decyzja użytkownika „Reguła w AI”: Hebi spoza swojego terytorium nie zaczynają walki z nieuzbrojoną Seki przed met_fixer (najwyżej ostrzegają); obejmuje parę m0 i hebi-lookout przy Alchemii. Odrzucone: obecność pary po met_fixer, zostawić. Osobny PR w packages/sim/src/systems/ai po scaleniu #1393.
 
 ### G-1121 beforeAll e2e z nową grą przekracza 90 s na wolnym runnerze CI
 - Ważność: S4 (test, nie gra); priorytet niski, bo powtórka przechodzi, ale czerwony shard kosztuje cykl · Zasięg: e2e startujące nową grę w beforeAll: smoke.spec.ts:148 (#1393, run na 03301a2d, powtórka 217 ms), npr-perf.spec.ts:95 (runy 47520950476 i 47490235675)

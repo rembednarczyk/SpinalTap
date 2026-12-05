@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Contract, type Vec3, contractAlarmFlag, contractItemKey, takenFlag } from "@seki/core";
 import { ALCHEMIA_CHUNK, CONTRACT_ITEM_SPOTS, HANA_SPOT, P1, P2, SHELTER, SHELTER_HATCH, Simulation, gangerEntity, ground } from "../src";
-import { input, teleportPlayer } from "./helpers";
+import { input, metKaito, teleportPlayer } from "./helpers";
 
 /**
  * Hebi's stash in the shelter under T2 (ADR-0074 stage 5d2): Hana's retrieval taken without the
@@ -14,7 +14,8 @@ const HATCH_Z = (SHELTER_HATCH.minZ + SHELTER_HATCH.maxZ) / 2;
 const CRATE = CONTRACT_ITEM_SPOTS.hebi_stash!;
 
 const retrieval = (): { sim: Simulation; c: Contract } => {
-  const sim = Simulation.create({ seed: 4 });
+  // Hana's jobs come after Kaito's first word (`met_fixer`): the crew and the lookout raise the alarm as in the game (G-1120).
+  const sim = metKaito(Simulation.create({ seed: 4 }));
   teleportPlayer(sim, ground(HANA_SPOT.x - 1.5, HANA_SPOT.z), Math.PI / 2);
   sim.step();
   sim.enqueue({ type: "accept-contract", kind: "retrieve" });
