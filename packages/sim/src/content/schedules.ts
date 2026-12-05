@@ -4,7 +4,7 @@ import { currentStopIndex, planFor } from "../world/schedule";
 import type { ActorSpawn } from "./builders";
 import { UME_CORNER, UME_HOME } from "./district-m0";
 import { GRODZKA_WALK, KANAL_SPOTS } from "./district-kanal";
-import { KANAL_PATROL_SCHEDULES } from "./kanal-patrols";
+import { KANAL_PATROL_KEYS, KANAL_PATROL_SCHEDULES } from "./kanal-patrols";
 import { P2, atUnit } from "./alchemia";
 import { FUMIKO_DOWN, FUMIKO_OUT, FUMIKO_UP, OYAJI_NIGHT } from "./alchemia/keeper-walks";
 import { FUMIKO_WINDOW_YAW } from "./alchemia/fumiko-p0";
@@ -12,6 +12,7 @@ import { spotNear } from "./lublin/places";
 import { ground } from "./lublin/terrain";
 import { WORLD_CHUNKS } from "./world-map";
 import { FAITHFUL_SCHEDULES } from "./faithful-hologram";
+import { lazyRecord } from "./lazy";
 
 /**
  * Daily plans of the characters placed by content (plan §6, "Spawn / schedule"), keyed by the
@@ -207,17 +208,23 @@ const sachiko = (): ScheduleDef => {
   return { speed: CIVILIAN_WALK, stops: [{ label: "kiosk", at: 0, path: [kiosk.position], yaw: kiosk.yaw }] };
 };
 
-export const SCHEDULES: Readonly<Record<string, ScheduleDef>> = {
-  ume: ume(),
-  oyaji: oyaji(),
-  "hebi-lookout": hebiLookout(),
-  hideo: hideo(),
-  mei: mei(),
-  fumiko: fumiko(),
-  kenta: hallKeeper("kenta"),
-  goro: hallKeeper("goro"),
-  sachiko: sachiko(),
-  ...KANAL_PATROL_SCHEDULES,
-  // The side job "Wierni hologramu" on Plac po Farze (ADR-0108).
-  ...FAITHFUL_SCHEDULES,
+const OWN_PLANS: Readonly<Record<string, () => ScheduleDef>> = {
+  ume,
+  oyaji,
+  "hebi-lookout": hebiLookout,
+  hideo,
+  mei,
+  fumiko,
+  kenta: () => hallKeeper("kenta"),
+  goro: () => hallKeeper("goro"),
+  sachiko,
 };
+
+/**
+ * The plans by key: the characters' own, the Rynek's patrols' and those of the side job "Wierni hologramu" on Plac
+ * po Farze (ADR-0108), in that order. Each made on first read (ADR-0115 B3b3b): a plan starts at its character's
+ * place, which reads the walls and the terrain.
+ */
+export const SCHEDULES: Readonly<Record<string, ScheduleDef>> = lazyRecord([...new Set([...Object.keys(OWN_PLANS), ...KANAL_PATROL_KEYS, ...Object.keys(FAITHFUL_SCHEDULES)])], (key) =>
+  key in FAITHFUL_SCHEDULES ? FAITHFUL_SCHEDULES[key] : KANAL_PATROL_KEYS.includes(key) ? KANAL_PATROL_SCHEDULES[key] : OWN_PLANS[key]?.(),
+);

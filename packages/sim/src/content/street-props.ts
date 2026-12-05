@@ -17,7 +17,7 @@ import { groundY } from "./lublin/terrain";
 import { LUBLIN_STREET_PROPS } from "./lublin";
 import { anchors, bollardChains, chainSegments, distanceToPiece, dropChains, furnitureRadius } from "./lublin/furniture";
 import { DRINKER_SITES, drinkerWay } from "./contract-plans";
-import { lazy, lazyRecord } from "./lazy";
+import { lazy, lazyArray, lazyRecord } from "./lazy";
 
 /**
  * What stands on the game's streets besides the game's own content (ADR-0050): the map's
@@ -27,8 +27,8 @@ import { lazy, lazyRecord } from "./lazy";
 
 const distanceToRect = (x: number, z: number, r: Rect): number => Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
 
-/** What the game adds to the map, in the order its entity ids are reserved. */
-export const GAME_PROPS: readonly StaticProp[] = [...DISTRICT_M0_PROPS, ...KANAL_PROPS, ...ALCHEMIA_MARKET_PROPS, ...W3_PROPS];
+/** What the game adds to the map, in the order its entity ids are reserved; on first use (ADR-0115 B3b3b), as its parts read the map. */
+export const GAME_PROPS: readonly StaticProp[] = lazyArray(() => [...DISTRICT_M0_PROPS, ...KANAL_PROPS, ...ALCHEMIA_MARKET_PROPS, ...W3_PROPS]);
 // The gangs' groups (ADR-0091 stage 4) last, so the ids of the actors before them stay; Alchemia's sellers (ADR-0101) after them.
 // The side jobs' people (ADR-0108) before the sellers, who stay last (none of them shares a chunk with the sellers).
 export const GAME_ACTORS: readonly ActorDef[] = [

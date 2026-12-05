@@ -4,6 +4,7 @@ import type { ActorDef } from "./builders";
 import { BRAMOWA_POST } from "./brama-detail";
 import { againstWall } from "./lublin/places";
 import { ground } from "./lublin/terrain";
+import { lazyRecord } from "./lazy";
 
 /**
  * Hebi on patrol in Stare Miasto (ADR-0048), their own ground: four gangers walk the Rynek
@@ -97,13 +98,25 @@ const POSTS = {
   rynek: againstWall(543, -60),
 } as const;
 
-const ganger = (key: string, at: Vec3, yaw: number): ActorDef => ({ kind: "ganger", spawn: { key, position: at, yaw, tag: null }, territory: "rynek" });
+/** A patrol at its post, facing as the post does: the walls read on first use of the place or the yaw (ADR-0115 B3b3b). */
+const ganger = (key: string, post: { readonly at: Vec3; readonly yaw: number }): ActorDef => ({
+  kind: "ganger",
+  spawn: {
+    key,
+    position: post.at,
+    get yaw() {
+      return post.yaw;
+    },
+    tag: null,
+  },
+  territory: "rynek",
+});
 
 export const KANAL_PATROL_ACTORS: readonly ActorDef[] = [
-  ganger("hebi-rynek", ground(...(RYNEK_LOOP[0] as [number, number])), Math.PI / 2),
-  ganger("hebi-grodzka", POSTS.grodzka.at, POSTS.grodzka.yaw),
-  ganger("hebi-bramowa", POSTS.bramowa.at, POSTS.bramowa.yaw),
-  ganger("hebi-rynek-noc", POSTS.rynek.at, POSTS.rynek.yaw),
+  ganger("hebi-rynek", { at: ground(...(RYNEK_LOOP[0] as [number, number])), yaw: Math.PI / 2 }),
+  ganger("hebi-grodzka", POSTS.grodzka),
+  ganger("hebi-bramowa", POSTS.bramowa),
+  ganger("hebi-rynek-noc", POSTS.rynek),
 ];
 
 /** Real seconds in `minutes` of the game. */
@@ -132,9 +145,15 @@ const dayAndNight = (corner: { readonly at: Vec3; readonly yaw: number }, route:
   };
 };
 
-export const KANAL_PATROL_SCHEDULES: Readonly<Record<string, ScheduleDef>> = {
-  "hebi-rynek": allDay(RYNEK_LOOP),
-  "hebi-grodzka": dayAndNight(POSTS.grodzka, GRODZKA_PATROL),
-  "hebi-bramowa": dayAndNight(POSTS.bramowa, BRAMOWA_PATROL),
-  "hebi-rynek-noc": dayAndNight(POSTS.rynek, RYNEK_LOOP_BACK),
+const PATROL_PLANS: Readonly<Record<string, () => ScheduleDef>> = {
+  "hebi-rynek": () => allDay(RYNEK_LOOP),
+  "hebi-grodzka": () => dayAndNight(POSTS.grodzka, GRODZKA_PATROL),
+  "hebi-bramowa": () => dayAndNight(POSTS.bramowa, BRAMOWA_PATROL),
+  "hebi-rynek-noc": () => dayAndNight(POSTS.rynek, RYNEK_LOOP_BACK),
 };
+
+/** The patrols' keys, known without their plans. */
+export const KANAL_PATROL_KEYS: readonly string[] = Object.keys(PATROL_PLANS);
+
+/** The patrols' plans by key, each made on first read (ADR-0115 B3b3b): a post's lead-in reads the walls. */
+export const KANAL_PATROL_SCHEDULES: Readonly<Record<string, ScheduleDef>> = lazyRecord(KANAL_PATROL_KEYS, (key) => PATROL_PLANS[key]?.());

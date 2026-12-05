@@ -42,16 +42,30 @@ const RING = 1.4;
 
 const memberKey = (t: TerritoryId, i: number): string => `hebi-${t}-${i + 1}`;
 
+/** A member's place on the ring, facing in: both read the walls on first use (`spotNear`, ADR-0115 B3b3b). */
 const memberAt = (g: Group, i: number): { readonly at: Vec3; readonly yaw: number } => {
   const a = (i / g.members) * 2 * Math.PI;
   const at = spotNear(g.core.x + Math.sin(a) * RING, g.core.z + Math.cos(a) * RING);
-  return { at, yaw: Math.atan2(g.core.x - at.x, g.core.z - at.z) };
+  return {
+    at,
+    get yaw() {
+      return Math.atan2(g.core.x - at.x, g.core.z - at.z);
+    },
+  };
 };
 
 export const TERRITORY_ACTORS: readonly ActorDef[] = TERRITORY_GROUPS.flatMap((g) =>
   Array.from({ length: g.members }, (_, i): ActorDef => {
-    const { at, yaw } = memberAt(g, i);
-    return { kind: "ganger", spawn: { key: memberKey(g.territory, i), position: at, yaw, tag: null }, territory: g.territory, ...(g.when ? { when: g.when } : {}) };
+    const m = memberAt(g, i);
+    const spawn = {
+      key: memberKey(g.territory, i),
+      position: m.at,
+      get yaw() {
+        return m.yaw;
+      },
+      tag: null,
+    };
+    return { kind: "ganger", spawn, territory: g.territory, ...(g.when ? { when: g.when } : {}) };
   }),
 );
 

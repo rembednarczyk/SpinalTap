@@ -6,6 +6,7 @@ import { GATE_STASH, HIDEO_DOORWAY } from "./brama-detail";
 import { againstWall, spotNear } from "./lublin/places";
 import { TRASA_PODZIEMNA } from "./lublin/sites";
 import { ground, groundY } from "./lublin/terrain";
+import { lazyArray } from "./lazy";
 
 /**
  * Stare Miasto (district `kanal`, ADR-0045): Hebi's ground from Brama Krakowska over the Rynek
@@ -98,7 +99,8 @@ export const GRODZKA_WALK: readonly Vec3[] = [
   [722, 147],
 ].map(([x, z]) => ground(x as number, z as number));
 
-export const KANAL_PROPS: readonly StaticProp[] = [
+/** The district's neons, lamps and crates, on first use (ADR-0115 B3b3b): the neons hang on the walls, the crates stand on the ground. */
+export const KANAL_PROPS: readonly StaticProp[] = lazyArray(() => [
   // SAKE on the Rynek's south-west row, on the Wieniawski house (Rynek 17, w66286362, by WIEJSKI RAJ),
   // 3 m clear of its memorial plaques and over 20 m off the
   // stumbling stones of the Nisenbaums by PUB PERON, where no neon hangs (ADR-0074 §6, G-943).
@@ -117,12 +119,21 @@ export const KANAL_PROPS: readonly StaticProp[] = [
   // By the Hebi post on Grodzka: a body fits in (ADR-0065).
   { ...crate(0, 0, 1.2, 0.9, 1.0), center: { ...ground(655.5, 76.5), y: groundY(655.5, 76.5) + 0.45 }, hide: "container" },
   { ...crate(0, 0, 0.9, 0.8, 0.9), center: { ...ground(663, 71.5), y: groundY(663, 71.5) + 0.4 } },
-];
+]);
+
+/** A character's spawn at `position`, facing away from `wall`: the wall read on first use of the yaw (ADR-0115 B3b3b). */
+const facingWall = (key: string, position: Vec3, wall: { readonly yaw: number }): ActorDef["spawn"] => ({
+  key,
+  position,
+  get yaw() {
+    return wall.yaw;
+  },
+});
 
 export const KANAL_ACTORS: readonly ActorDef[] = [
   {
     kind: "npc",
-    spawn: { key: "hideo", position: KANAL_SPOTS.hideoSake, yaw: againstWall(559.6, -83.5).yaw },
+    spawn: facingWall("hideo", KANAL_SPOTS.hideoSake, againstWall(559.6, -83.5)),
     preset: "civilian",
     faction: "civilians",
     bystander: true,
@@ -130,7 +141,7 @@ export const KANAL_ACTORS: readonly ActorDef[] = [
   },
   {
     kind: "npc",
-    spawn: { key: "tetsu", position: KANAL_SPOTS.tetsu, yaw: againstWall(571.5, -31).yaw },
+    spawn: facingWall("tetsu", KANAL_SPOTS.tetsu, againstWall(571.5, -31)),
     preset: "civilian",
     faction: "civilians",
     bystander: true,
@@ -138,7 +149,7 @@ export const KANAL_ACTORS: readonly ActorDef[] = [
   },
   {
     kind: "npc",
-    spawn: { key: "mei", position: KANAL_SPOTS.meiKaraoke, yaw: againstWall(556, -38.5).yaw },
+    spawn: facingWall("mei", KANAL_SPOTS.meiKaraoke, againstWall(556, -38.5)),
     preset: "civilian",
     faction: "civilians",
     bystander: true,

@@ -90,9 +90,11 @@ const loopAround = (line: readonly Pt[], half: number): Pt[] => {
 };
 
 /** The game's own solid blocks on the streets (the wreck, the van, crates, the metro pavilions): routes keep off them too. */
-export const CROWD_BLOCKS: readonly { minX: number; maxX: number; minZ: number; maxZ: number }[] = [...DISTRICT_M0_PROPS, ...KANAL_PROPS]
-  .flatMap((p) => (p.solid && p.view.kind === "block" ? [{ minX: p.center.x - p.view.size.x / 2, maxX: p.center.x + p.view.size.x / 2, minZ: p.center.z - p.view.size.z / 2, maxZ: p.center.z + p.view.size.z / 2 }] : []))
-  .concat(METRO_FOOTPRINTS);
+export const CROWD_BLOCKS: readonly { minX: number; maxX: number; minZ: number; maxZ: number }[] = lazyArray(() =>
+  [...DISTRICT_M0_PROPS, ...KANAL_PROPS]
+    .flatMap((p) => (p.solid && p.view.kind === "block" ? [{ minX: p.center.x - p.view.size.x / 2, maxX: p.center.x + p.view.size.x / 2, minZ: p.center.z - p.view.size.z / 2, maxZ: p.center.z + p.view.size.z / 2 }] : []))
+    .concat(METRO_FOOTPRINTS),
+);
 
 /** Clearance a route keeps from the game's blocks (the walkers' own offset and a body included). */
 export const BLOCK_CLEARANCE = 0.9;
@@ -392,9 +394,10 @@ const inDocks = (x: number, z: number): Vec3 => w3(x, 0, z);
 /**
  * Where residents stand: at the shop fronts of the deptak and the Rynek (out of the walkers'
  * way), at the Neon Koi counter, in the market and on the quay. Clear of the passers-by's spots
- * and the named characters.
+ * and the named characters. On first use (ADR-0115 B3b3b): the stands by the walls and the
+ * furniture's seats read the map's buildings, terrain and furniture.
  */
-export const CROWD_SPOTS: readonly CrowdSpot[] = [
+export const CROWD_SPOTS: readonly CrowdSpot[] = lazyArray(() => [
   wallSpot(300, -73, ["smoke", "phone"]),
   wallSpot(333, -77, ["phone", "lean"]),
   wallSpot(291, -95, ["talk"]),
@@ -440,7 +443,7 @@ export const CROWD_SPOTS: readonly CrowdSpot[] = [
   ...FRONT_CROWD,
   // And at the yatai at the deptak's south end (22.11), last.
   ...DEPTAK_NIGHT_CROWD,
-];
+]);
 
 /**
  * How full a district is by the hour (0..1 of the chunk's share of the cap): Shinsekai lives at
