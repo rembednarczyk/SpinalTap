@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { freeze, gameState, step, teleport, newGame, waitForGame, waitForPlay } from "./helpers";
+import { freeze, gameState, giveKaitoPistol, step, teleport, newGame, waitForGame, waitForPlay } from "./helpers";
 
 /*
  * The smoke of play out of `smoke.spec.ts` (26.11, the user's decision to split the heaviest files): the real
@@ -23,6 +23,8 @@ test("real input: the right mouse button aims and Space jumps in the running loo
   await newGame(page);
   await waitForPlay(page);
   await expect(page.getByTestId("hud")).toBeVisible();
+  // Aiming needs a weapon in hand: the pistol a new game gets from Kaito (decision of 5.12).
+  await giveKaitoPistol(page);
   // A light spot of Podzamcze (about 1.2 million triangles drawn): the real loop keeps ticking even on a slow
   // SwiftShader runner. The deptak before the clinic (321.4, -80) was light once; with the city's props it draws over
   // 5 million now and a frame there took seconds (22.11, `graphics-toggles.spec.ts` the same).

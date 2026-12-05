@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { type Page, expect, test } from "@playwright/test";
-import { gameState, place, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
+import { gameState, giveKaitoPistol, place, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
 
 // Landscape phone: coarse pointer, touch events, notch insets ignored.
 test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
@@ -82,6 +82,8 @@ test("phone: the fire button aims, or a tap on aim holds the sights", async ({ p
   await waitForGame(page);
   await newGame(page, "tap");
   await waitForPlay(page);
+  // Aiming needs a weapon in hand: the pistol a new game gets from Kaito (decision of 5.12).
+  await giveKaitoPistol(page);
   const cdp = await page.context().newCDPSession(page);
   const finger = (type: "touchStart" | "touchEnd", at: { x: number; y: number }) =>
     cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: at.x, y: at.y, id: 2 }] });
