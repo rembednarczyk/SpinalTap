@@ -88,16 +88,17 @@ const promote = (ctx: SimContext, b: Entity): void => {
  * or harm past the health left; the death itself is `kill`'s, where and when the body rests.
  */
 export const blow = (ctx: SimContext, b: Entity, p: number, u: number, by: EntityId, driver: Entity | undefined, dir: Vec3): boolean => {
-  if (!b.health || b.health.current <= 0) return false;
-  const harm = Math.max(1, Math.round(b.health.max * harmShare(p)));
-  const fatal = u < p || harm >= b.health.current;
-  const amount = Math.min(harm, b.health.current - 1);
+  if (b.health && b.health.current <= 0) return false;
   if (driver) {
-    // As a blow of hers (ADR-0029): an assault on anyone not fighting her, its death a murder.
+    // As a blow of hers (ADR-0029): an assault on anyone not fighting her (one without health too, as before), its death a murder.
     noteViolence(ctx, b, isEngaged(b), b.position, b.unconscious ? b.id : undefined);
     b.lastHitBy = driver.id;
   }
   if (b.ai && !b.unconscious) b.ai.alerted = true;
+  if (!b.health) return false;
+  const harm = Math.max(1, Math.round(b.health.max * harmShare(p)));
+  const fatal = u < p || harm >= b.health.current;
+  const amount = Math.min(harm, b.health.current - 1);
   if (amount > 0) {
     b.health = applyDamage(b.health, amount);
     ctx.bus.emit("DamageDealt", { sourceId: by, targetId: b.id, amount, critical: false, zone: "torso", at: { ...b.position }, dir });

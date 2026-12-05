@@ -10,7 +10,7 @@ import { type CarState, forwardSpeed, newCar } from "../src/world/vehicle/state"
 import { phaseOf, trackAt } from "../src/world/vehicle/strike-run";
 import { LYING } from "../src/world/vehicle/strike-track";
 import { PEDESTRIAN } from "../src/world/vehicle/strike-front";
-import { armedSim, teleportPlayer } from "./helpers";
+import { armedSim, passerbyOnDeptak, teleportPlayer } from "./helpers";
 
 /*
  * A car with physics against people on foot, in a session without a renderer (ADR-0118, ADR-0046):
@@ -232,5 +232,19 @@ describe("a car striking someone on foot (ADR-0118)", () => {
       return JSON.stringify({ hit: hits[0], plan: run.plan, fatal: run.fatal, up: run.up, health: w.health, car: car.car.vel });
     };
     expect(once()).toBe(once());
+  });
+
+  it("never makes a struck passer-by again this session, while an untouched one comes back with its chunk's routine", () => {
+    const sim = armedSim({ seed: 3, crowd: "off", traffic: "off" });
+    const struck = passerbyOnDeptak(sim);
+    const other = [...sim.world].filter((e) => e.passerby && e.id !== struck.id && !e.passerby.lane).sort((a, b) => a.id - b.id)[0]!;
+    // Struck by a car (`strike.ts` keeps its id): gone from the world, its system must not make it again.
+    sim.session.runDown.add(struck.id);
+    sim.world.remove(struck);
+    sim.world.remove(other);
+    for (let i = 0; i < 3; i++) sim.step();
+    const ids = new Set([...sim.world].map((e) => e.id));
+    expect(ids.has(struck.id)).toBe(false);
+    expect(ids.has(other.id)).toBe(true);
   });
 });
