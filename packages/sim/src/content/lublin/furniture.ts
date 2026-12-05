@@ -136,17 +136,24 @@ export const CLUTTER_SOLIDS: readonly ({ readonly hx: number; readonly hz: numbe
   { hx: 1.38, hz: 0.3, top: 1.1 },
 ];
 
+/**
+ * How high a lamp's foot stands on a low wall's crown, as `lampMount` of `@seki/core` (G-1122):
+ * bits 16-19 of its variant in decimetres. Its own copy, as `treeScale`'s.
+ */
+export const lampMount = (variant: number): number => (Math.floor(variant / 65536) % 16) / 10;
+
 /** The parts of each solid kind, by shape. Heights are above the foot. */
 const PARTS: Partial<Record<StreetPropKind, (shape: number, variant: number) => readonly Part[]>> = {
   // Shape 0 the long ława of the squares (no back), 1 the bench with a back.
   bench: (s) => (s === 0 ? [box(0, 0, 1.1, 0.27, 0.55)] : [box(0, -0.03, 0.9, 0.3, 1.0)]),
   bollard: () => [post(BOLLARD.radius, BOLLARD.height)],
   "waste-bin": () => [post(0.28, 0.95)],
-  "lamp-pastoral": () => [post(0.2, 4)],
-  "lamp-candelabra": () => [box(0, 0, 0.32, 0.32, 3.4)],
-  "lamp-modern-pole": () => [box(0, 0, 0.17, 0.17, 7.5)],
-  "lamp-road": () => [box(0, 0, 0.19, 0.19, 8)],
-  "lamp-park": () => [post(0.12, 3.5)],
+  // A lamp on a low wall's crown is as much shorter as the wall is high (G-1122, `lampMount`).
+  "lamp-pastoral": (_s, v) => [post(0.2, 4 - lampMount(v))],
+  "lamp-candelabra": (_s, v) => [box(0, 0, 0.32, 0.32, 3.4 - lampMount(v))],
+  "lamp-modern-pole": (_s, v) => [box(0, 0, 0.17, 0.17, 7.5 - lampMount(v))],
+  "lamp-road": (_s, v) => [box(0, 0, 0.19, 0.19, 8 - lampMount(v))],
+  "lamp-park": (_s, v) => [post(0.12, 3.5 - lampMount(v))],
   tree: (_s, variant) => [post(treeGirth(variant), 3)],
   kiosk: () => [box(0, 0, 1.3, 1.0, 2.7)],
   // The glass back and side, the ad screen and the bench; open at the front.

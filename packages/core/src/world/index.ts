@@ -10,6 +10,7 @@ export * from "./doors";
 export * from "./figures";
 export * from "./trees";
 export * from "./barriers";
+export * from "./lamp-mounts";
 export * from "./sites";
 export * from "./clutter";
 export * from "./room-detail";

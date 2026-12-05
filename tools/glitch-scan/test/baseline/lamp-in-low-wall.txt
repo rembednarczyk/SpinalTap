@@ -1,6 +1,0 @@
-# lamp-in-low-wall: grid 1 m (x,z rounded); a count after the place is how many findings hold it
-podzamcze-1-0 775,190
-podzamcze-1-0 792,201
-podzamcze-1-0 796,237
-podzamcze-1-0 792,249
-stare-miasto-1-1 709,74

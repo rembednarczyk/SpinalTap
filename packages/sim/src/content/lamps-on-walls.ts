@@ -1,0 +1,74 @@
+import { BARRIER_THICKNESS, LAMP_HOSTS, type StreetPropItem, barrierLayout, lampMount, withLampMount } from "@seki/core";
+import { lampHost } from "./lamp-hosts";
+import { lazyRecord } from "./lazy";
+import { MAP_CHUNKS } from "./lublin/sites";
+import { groundY } from "./lublin/terrain";
+import { WORLD_STREET_PROPS, streetChunksNear } from "./street-props";
+import { WORLD_BARRIERS } from "./world-barriers";
+
+/**
+ * The lamps on the low walls' crowns (G-1122, `lamp-mounts.ts` in core): a lamp the map sets on a
+ * low wall's line (`lamp-hosts.ts`) moved onto the wall's axis and up onto the crown of the piece
+ * drawn there, the wall's height over the ground in its variant, so the renderer stands it on a
+ * plinth with its post that much shorter. Where the game cut the wall there for another reason (a
+ * route along it, a door's way), the lamp stays where the map set it, on the ground.
+ *
+ * A layer over `WORLD_STREET_PROPS`, not in it: the walls are laid round the furniture
+ * (`barrier-room.ts`), so the furniture they read stands where the map set it, and the lamps read
+ * the walls after. The solids and the views of the game take this layer.
+ */
+
+const round2 = (v: number): number => Math.round(v * 100) / 100;
+
+/** A point this far past a piece's end still stands on it (m): the pieces of a line meet end to end. */
+const END = 0.02;
+
+/** The crown of a low wall's piece drawn at (x, z): its top there, along its rise; null where no low wall's piece stands. */
+export const crownAt = (pieces: readonly StreetPropItem[], x: number, z: number): number | null => {
+  for (const p of pieces) {
+    const b = barrierLayout(p.variant);
+    if (p.prop !== "barrier" || !LAMP_HOSTS.has(b.kind)) continue;
+    const [dx, dz] = [x - p.x, z - p.z];
+    const along = dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw);
+    const across = dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw);
+    if (Math.abs(along) <= b.length / 2 + END && Math.abs(across) <= BARRIER_THICKNESS[b.kind] / 2) return p.y + b.height + (b.rise * along) / (b.length || 1);
+  }
+  return null;
+};
+
+/** A lamp on the crown of the wall it stands on, where the wall is drawn there; any other piece as it is. */
+const onWall = (item: StreetPropItem): StreetPropItem => {
+  const at = lampHost(item);
+  if (!at) return item;
+  const [x, z] = [round2(at.x), round2(at.z)];
+  const pieces = streetChunksNear({ minX: x, maxX: x, minZ: z, maxZ: z }, 0.5).flatMap((id) => WORLD_BARRIERS[id] ?? []);
+  const crown = crownAt(pieces, x, z);
+  if (crown === null) return item;
+  return { ...item, x, z, y: round2(crown), variant: withLampMount(item.variant, crown - groundY(x, z)) };
+};
+
+/** A lamp's hanging basket (on its foot's point, `props-streets.ts`) goes with it: to its new foot, as high over the ground as its arm stays. */
+const withLamp = (basket: StreetPropItem, moved: ReadonlyMap<StreetPropItem, StreetPropItem>): StreetPropItem => {
+  for (const [from, to] of moved) {
+    if (Math.abs(from.x - basket.x) < 0.01 && Math.abs(from.z - basket.z) < 0.01) return { ...basket, x: to.x, z: to.z, y: round2(to.y - lampMount(to.variant)) };
+  }
+  return basket;
+};
+
+/** A chunk's furniture with its lamps on the low walls' crowns. */
+export const chunkPropsOnWalls = (id: string): readonly StreetPropItem[] => {
+  const items = WORLD_STREET_PROPS[id] ?? [];
+  if (!items.some((i) => lampHost(i) !== null)) return items;
+  const moved = new Map<StreetPropItem, StreetPropItem>();
+  for (const i of items) {
+    const on = onWall(i);
+    if (on !== i) moved.set(i, on);
+  }
+  return items.map((i) => moved.get(i) ?? (i.prop === "hanging-basket" ? withLamp(i, moved) : i));
+};
+
+/** The game's street furniture per chunk as drawn and solid: `WORLD_STREET_PROPS` with the lamps on the low walls' crowns (G-1122). */
+export const STREET_PROPS_ON_WALLS: Readonly<Record<string, readonly StreetPropItem[]>> = lazyRecord(
+  MAP_CHUNKS.map((c) => c.id),
+  chunkPropsOnWalls,
+);

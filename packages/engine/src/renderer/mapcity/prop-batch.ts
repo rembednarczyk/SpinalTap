@@ -2,7 +2,7 @@ import { DECAL_KINDS, SITE_KINDS, type StreetPropItem, type StreetPropKind, TREE
 import { type BollardChain, bollardChains } from "@seki/sim";
 import type { MeshSink } from "../mesh-sink";
 import type { PropLight } from "./prop-lamps";
-import { type CellBand, scaleOf, shapeOf, showsNear, spreadOf, treeStyleAt } from "./prop-shapes";
+import { type CellBand, scaleOf, shapeMount, shapeOf, showsNear, spreadOf, treeStyleAt } from "./prop-shapes";
 import { vertex } from "./sink-ops";
 
 /**
@@ -177,9 +177,11 @@ export const planHalo = (sink: MeshSink, at: P3, color: string, size: number, po
  * ground under lamps that light the pavement.
  */
 export const planHalos = (sink: MeshSink, p: WorldProp, lights: readonly PropLight[]): void => {
+  // A lamp on a low wall's crown pools its light on the pavement under it, not on the crown (G-1122).
+  const ground = p.y - shapeMount(p.prop, p.shape);
   for (const l of lights) {
     const at = placePoint(p, l.at);
-    planHalo(sink, at, l.color, l.size * p.scale, l.pool ? { y: p.y + 0.24, size: poolSize(at.y - p.y) } : null);
+    planHalo(sink, at, l.color, l.size * p.scale, l.pool ? { y: ground + 0.24, size: poolSize(at.y - ground) } : null);
   }
 };
 
