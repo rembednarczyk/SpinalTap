@@ -1,5 +1,7 @@
-import { BARRIER_OPENINGS, SpatialHash, segmentDistance, segmentParam } from "@seki/core";
-import { MAP_CHUNKS } from "./lublin/sites";
+import { BARRIER_OPENINGS, type GroundPoint, SpatialHash, segmentDistance, segmentParam } from "@seki/core";
+import { type Box, boxesMeet, perChunk } from "./lublin/chunk-reach";
+import { MAP_REACH } from "./lublin/map-chunks";
+import type { LublinChunkData } from "./lublin/types";
 import { SegmentGrid, sineOf } from "./segment-grid";
 import { BODY_RADIUS, WALKER_SIDE } from "./walker-size";
 
@@ -24,26 +26,70 @@ const INSIDE_REACH = 1.25;
  */
 const ALONG_SINE = 0.71;
 
-const solid = new SegmentGrid();
-for (const c of MAP_CHUNKS) {
+/** A barrier counts for a point whose box comes within this of the segment's (m). */
+export const BARRIER_REACH = INSIDE_REACH + ALONG_ROOM;
+
+/** Calls `visit` with every solid barrier segment whose box comes within `BARRIER_REACH` of (x, z), and maybe a few more, in any order. */
+export type BarriersNear = (x: number, z: number, visit: (a: GroundPoint, b: GroundPoint) => void) => void;
+
+type Segment = { readonly a: GroundPoint; readonly b: GroundPoint; readonly box: Box };
+
+/** A chunk's solid barriers as segments: its lines, which the import clips to it (tested). */
+export const solidSegmentsOf = (c: LublinChunkData): Segment[] => {
+  const out: Segment[] = [];
   for (const b of c.barriers ?? []) {
     if (BARRIER_OPENINGS.has(b.kind)) continue;
     for (let i = 2; i + 1 < b.line.length; i += 2) {
       const a = { x: b.line[i - 2] as number, z: b.line[i - 1] as number };
       const q = { x: b.line[i] as number, z: b.line[i + 1] as number };
-      solid.add(a, q);
+      out.push({ a, b: q, box: { minX: Math.min(a.x, q.x), maxX: Math.max(a.x, q.x), minZ: Math.min(a.z, q.z), maxZ: Math.max(a.z, q.z) } });
     }
   }
-}
+  return out;
+};
+
+/** The whole map's barriers in one grid, as before the cells (ADR-0115 B3b2b): what the cells are tested against. */
+export const barriersAmong = (chunks: readonly LublinChunkData[]): BarriersNear => {
+  const grid = new SegmentGrid();
+  for (const c of chunks) for (const s of solidSegmentsOf(c)) grid.add(s.a, s.b);
+  return (x, z, visit) => grid.eachNear(x, z, visit);
+};
+
+/** Side of the cells the barriers are gathered in (m). */
+export const BARRIER_CELL = 16;
+/** Slack for a barrier's line off its chunk's bounds by rounding (m). */
+const CLIP_SLACK = 0.01;
+const solidOf = perChunk(solidSegmentsOf);
+const cells = new Map<number, readonly Segment[]>();
+
+/**
+ * The barriers near a point from the cell holding it (ADR-0115 B3b2b): the segments of the chunks
+ * within `BARRIER_REACH` of the cell whose boxes come that close to it, in the chunks' order. Every
+ * point lies in a cell, so every segment within reach of the point is among them, and `shiftAt`
+ * takes the most of what they ask, so their order does not count. Pattern: Spatial Partition over
+ * the chunks' bounds, as the kerb strips' and the ways' cells.
+ */
+export const barriersNear: BarriersNear = (x, z, visit) => {
+  const [i, j] = [Math.floor(x / BARRIER_CELL), Math.floor(z / BARRIER_CELL)];
+  // Up to 524 km each way of the origin.
+  const key = (i + 32768) * 65536 + (j + 32768);
+  let found = cells.get(key);
+  if (!found) {
+    const box = { minX: i * BARRIER_CELL, maxX: (i + 1) * BARRIER_CELL, minZ: j * BARRIER_CELL, maxZ: (j + 1) * BARRIER_CELL };
+    found = MAP_REACH.near(box, BARRIER_REACH + CLIP_SLACK).flatMap((c) => solidOf(c).filter((s) => boxesMeet(s.box, box, BARRIER_REACH)));
+    cells.set(key, found);
+  }
+  for (const s of found) visit(s.a, s.b);
+};
 
 /**
  * How far to move (x, z) along the loop's inward normal (nx, nz) so that every barrier along the
  * loop within reach lies `ALONG_ROOM` behind it; 0 when none needs it.
  */
-const shiftAt = (x: number, z: number, nx: number, nz: number): number => {
+const shiftAt = (x: number, z: number, nx: number, nz: number, near: BarriersNear): number => {
   let need = 0;
-  const reach = INSIDE_REACH + ALONG_ROOM;
-  solid.eachNear(x, z, (a, b) => {
+  const reach = BARRIER_REACH;
+  near(x, z, (a, b) => {
     if (x < Math.min(a.x, b.x) - reach || x > Math.max(a.x, b.x) + reach || z < Math.min(a.z, b.z) - reach || z > Math.max(a.z, b.z) + reach) return;
     // The loop runs at right angles to its normal.
     if (Math.abs(sineOf({ x: -nz, z: nx }, { x: b.x - a.x, z: b.z - a.z })) >= ALONG_SINE) return;
@@ -70,7 +116,7 @@ const resample = (loop: readonly Pt[]): Pt[] => {
 };
 
 /** Each point of a loop moved in off the barriers along it, its normal from its neighbours; `ccw` for a counter-clockwise loop. */
-const pushIn = (pts: readonly Pt[], ccw: boolean): Pt[] =>
+const pushIn = (pts: readonly Pt[], ccw: boolean, near: BarriersNear): Pt[] =>
   pts.map(([x, z], i) => {
     const [px, pz] = pts[(i + pts.length - 1) % pts.length] as Pt;
     const [qx, qz] = pts[(i + 1) % pts.length] as Pt;
@@ -78,7 +124,7 @@ const pushIn = (pts: readonly Pt[], ccw: boolean): Pt[] =>
     // Left of the way round (+X east, +Z north) is (-dz, dx): the inside of a counter-clockwise loop.
     const nx = ((ccw ? -1 : 1) * (qz - pz)) / len;
     const nz = ((ccw ? 1 : -1) * (qx - px)) / len;
-    const k = shiftAt(x, z, nx, nz);
+    const k = shiftAt(x, z, nx, nz, near);
     return [Math.round((x + nx * k) * 100) / 100, Math.round((z + nz * k) * 100) / 100] as const;
   });
 
@@ -163,21 +209,21 @@ const unloop = (loop: readonly Pt[], moved: readonly boolean[]): Pt[] => {
  * sample moved in, then smoothed once and moved again, so the walk bends in where a wall begins
  * instead of stepping; the loop as it was where no sample needs it.
  */
-export const offBarriers = (loop: readonly Pt[]): Pt[] => {
+export const offBarriers = (loop: readonly Pt[], near: BarriersNear = barriersNear): Pt[] => {
   const dense = resample(loop);
   const area = dense.reduce((s, p, i) => {
     const q = dense[(i + 1) % dense.length] as Pt;
     return s + p[0] * q[1] - q[0] * p[1];
   }, 0);
   const ccw = area > 0;
-  const once = pushIn(dense, ccw);
+  const once = pushIn(dense, ccw, near);
   if (!once.some((p, i) => Math.hypot(p[0] - (dense[i] as Pt)[0], p[1] - (dense[i] as Pt)[1]) > 0.01)) return [...loop];
   const smooth = once.map((p, i) => {
     const a = once[(i + once.length - 1) % once.length] as Pt;
     const b = once[(i + 1) % once.length] as Pt;
     return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4] as const;
   });
-  const twice = pushIn(smooth, ccw);
+  const twice = pushIn(smooth, ccw, near);
   return unloop(
     twice,
     twice.map((p, i) => Math.hypot(p[0] - (dense[i] as Pt)[0], p[1] - (dense[i] as Pt)[1]) > 0.01),
