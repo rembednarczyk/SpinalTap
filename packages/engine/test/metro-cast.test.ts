@@ -1,14 +1,16 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { CAST_KEYS, METRO_ARCHETYPES, METRO_BENCH_PLACES, METRO_CAR_PLACES, type MetroRider } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { Scene } from "../src/babylon";
+import { Scene, Vector3 } from "../src/babylon";
 import { CameraRig } from "../src/camera/camera-rig";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { METRO_PLACES, RIDER_LOOKS, castRiders } from "../src/renderer/metro-cast";
-import { CAR, CAR_BAYS, RIDER_EYE, RIDER_LOOK } from "../src/renderer/metro-plan";
-import { MetroRide, type RideCast } from "../src/renderer/metro-ride";
+import { BENCH_TOP, CAR, CAR_BAYS, RIDER_EYE, RIDER_LOOK } from "../src/renderer/metro-plan";
+import { CAR_ORIGIN, MetroRide, type RideCast, rideCastOf } from "../src/renderer/metro-ride";
+import { CharacterActivities } from "../src/renderer/character-activities";
+import { CharacterViews } from "../src/renderer/character-views";
 import { readModelFile } from "./game-models";
 
 /** The car stages a ride's cast (ADR-0117 §6): each place in view of the seat, each archetype a model of the game. */
@@ -74,6 +76,46 @@ describe("metro cast looks", () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(riders[0]!.view).toEqual({ kind: "npc", preset: "civilian", umbrella: false, cast: "koi-regular-2" });
     expect(riders[4]!.view).toEqual({ kind: "enemy", preset: "ganger", look: 41 });
+  });
+});
+
+describe("riders on the bench", () => {
+  it("sit on its cushion, not sunk into it nor over it, whatever their height; the standing stay on the floor", () => {
+    const scene = new Scene(new NullEngine());
+    const materials = new ToonMaterials(scene);
+    const camera = new CameraRig(scene, materials, () => false);
+    const cam = new Vector3(0, 1.6, -4);
+    const activities = new CharacterActivities(scene, materials, () => cam);
+    const characters = new CharacterViews({
+      scene,
+      materials,
+      shadow: { addCaster: () => undefined } as unknown as MoonShadow,
+      camera,
+      cameraTarget: () => null,
+      lift: () => 0,
+      pose: (id, rig, speed, dt, retarget, clock) => activities.apply(id, rig, speed, dt, retarget, clock),
+    });
+    const ride = new MetroRide({ scene, materials, shadow: new MoonShadow(scene, NIGHT_RIG, 28, 256), camera, cast: rideCastOf(characters, activities) });
+    const frame = () => {
+      ride.update(1 / 30);
+      camera.update(null, 1 / 30);
+      characters.update(1 / 30);
+    };
+    const cast: MetroRider[] = [
+      { archetype: "granny", activity: "sit", place: "bench", look: 0 },
+      { archetype: "docker", activity: "sleep", place: "bench_far", look: 0 },
+      { archetype: "ganger", activity: "sit", place: "bench_near", look: 3 },
+      { archetype: "corpo", activity: "phone", place: "aisle", look: 0 },
+    ];
+    ride.set({ from: "kanal", to: "doki", seconds: 9, cast });
+    for (let i = 0; i < 40; i++) frame();
+    cast.forEach((r, i) => {
+      const rig = characters.rigOf(-9000 - i)!;
+      // Where the pose puts the seat under the hips (the stool's height in `ActivityProps.update`), over the car's floor.
+      const seat = rig.root.position.y - CAR_ORIGIN.y + rig.legL.position.y + rig.body.position.y - 0.1;
+      if (r.activity === "phone") expect(rig.root.position.y, r.archetype).toBeCloseTo(CAR_ORIGIN.y, 5);
+      else expect(Math.abs(seat - BENCH_TOP), `${r.archetype} ${r.activity}: seat ${seat.toFixed(3)} root ${rig.root.position.y.toFixed(3)} leg ${rig.legL.position.y.toFixed(3)} body ${rig.body.position.y.toFixed(3)}`).toBeLessThan(0.02);
+    });
   });
 });
 

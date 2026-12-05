@@ -249,7 +249,12 @@ export interface Rider {
   readonly yaw: number;
   /** What the rider does on the way (ADR-0040). */
   readonly activity?: ActivityId;
+  /** Sits on the bench: the rider is raised till its seated hips rest on the cushion (`BENCH_TOP`). */
+  readonly bench?: boolean;
 }
+
+/** The top of the benches' cushion (`planBenches`: 0.1 high round y 0.47). */
+export const BENCH_TOP = 0.52;
 
 /**
  * The stock riders, for a ride without a cast (ADR-0117 §6: a renderer's own test, an older app): up to

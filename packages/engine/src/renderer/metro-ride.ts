@@ -4,12 +4,14 @@ import type { Mesh, Scene } from "../babylon";
 import type { CameraRig } from "../camera/camera-rig";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
+import { activityJoints, isSeated } from "./activity-poses";
+import { plantedOffset } from "./activity-rig";
 import type { CharacterActivities } from "./character-activities";
 import type { CharacterDescriptor, CharacterViews } from "./character-views";
-import { setWeaponDrawn } from "./characters";
+import { type CharacterRig, setWeaponDrawn } from "./characters";
 import { sinkToMesh } from "./dressing";
 import { castRiders } from "./metro-cast";
-import { LAYERS, type LayerKind, RIDER_EYE, RIDER_LOOK, type Rider, TRAIN_SPEED, carSway, parallaxOffset, planCar, planLayer, ridersFor } from "./metro-plan";
+import { BENCH_TOP, LAYERS, type LayerKind, RIDER_EYE, RIDER_LOOK, type Rider, TRAIN_SPEED, carSway, parallaxOffset, planCar, planLayer, ridersFor } from "./metro-plan";
 
 /**
  * A metro ride on screen (ADR-0036), proposed for `RenderPort.setMetroRide?(ride | null)`. The
@@ -42,8 +44,13 @@ export interface RideCast {
   holster(id: EntityId): void;
   /** What a rider does on the way (ADR-0040): sits on the bench, looks at a phone. */
   setActivity?(id: EntityId, activity: ActivityId | null): void;
+  /** Raises a seated rider till it sits on a seat with its top at `top` (the bench), not on a stool of its own height. */
+  seat?(id: EntityId, activity: ActivityId, top: number): void;
   despawn(id: EntityId, fall: boolean): void;
 }
+
+/** How high a rig sits, as high as its stool in the street (`ActivityProps.update`): the seated pose's hips less the thigh. */
+export const seatHeightOf = (rig: CharacterRig, activity: ActivityId): number => rig.legL.position.y + plantedOffset(rig, activityJoints(activity, 0)).y - 0.1;
 
 /** The metro's riders are characters like any other, with their activities (ADR-0040). */
 export const rideCastOf = (characters: CharacterViews, activities: CharacterActivities): RideCast => ({
@@ -57,6 +64,11 @@ export const rideCastOf = (characters: CharacterViews, activities: CharacterActi
     rig.drawn = 0;
   },
   setActivity: (id, activity) => activities.set(id, activity, { seat: "scene" }),
+  seat: (id, activity, top) => {
+    const rig = characters.rigOf(id);
+    const t = characters.transformOf(id);
+    if (rig && t) characters.move(id, { ...t, position: { ...t.position, y: t.position.y + top - seatHeightOf(rig, activity) } });
+  },
   despawn: (id, fall) => {
     activities.forget(id);
     characters.despawn(id, fall);
@@ -187,6 +199,8 @@ export class MetroRide {
       cast.setAppearance(id, NO_WEAPONS);
       cast.holster(id);
       if (r.activity) cast.setActivity?.(id, r.activity);
+      // The pose sits on a stool of the rider's own height; the bench is as high as it is.
+      if (r.bench && r.activity && isSeated(r.activity)) cast.seat?.(id, r.activity, BENCH_TOP);
       this.riders.push(id);
     });
   }

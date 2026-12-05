@@ -1,4 +1,4 @@
-import type { CastKey, MetroArchetype, MetroCarPlace, MetroRider } from "@seki/core";
+import { type CastKey, METRO_BENCH_PLACES, type MetroArchetype, type MetroCarPlace, type MetroRider } from "@seki/core";
 import type { Vec } from "./mesh-sink";
 import type { Rider } from "./metro-plan";
 import type { CharacterDescriptor } from "./model-cast";
@@ -57,5 +57,8 @@ export const riderView = (r: MetroRider, worn: Set<CastKey>): CharacterDescripto
 /** The cast of a ride as riders of the car, each in its place. */
 export const castRiders = (cast: readonly MetroRider[]): Rider[] => {
   const worn = new Set<CastKey>();
-  return cast.map((r) => ({ view: riderView(r, worn), at: METRO_PLACES[r.place].at, yaw: METRO_PLACES[r.place].yaw, activity: r.activity }));
+  return cast.map((r) => {
+    const { at, yaw } = METRO_PLACES[r.place];
+    return { view: riderView(r, worn), at, yaw, activity: r.activity, bench: METRO_BENCH_PLACES.includes(r.place) };
+  });
 };
