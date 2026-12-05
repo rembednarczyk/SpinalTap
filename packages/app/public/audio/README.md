@@ -92,6 +92,7 @@ Poziomy broni (21.11): wzmocnienia strzałów i dźwięków obsługi broni liczy
 | `car-wind-loop.ogg` | Yin_Yang_Jake007 „Car Driving (Wind)” (1–9 s, pętla) | wiatr przy dużej prędkości |
 | `car-scrape-loop.ogg` | Pól „S023_Metal_Rail_Scrape_Mono” (0,1–3,7 s, pętla) | otarcie karoserii o ścianę |
 | `car-sparks-loop.ogg` | shelbyshark „Angle Grinder On Metal (2)” (6–12 s, pętla) | iskry i zgrzyt blachy przy szybkim otarciu |
+| `hover-hum-loop.ogg` | Sci-fi Sounds, `spaceEngineLow_001.ogg` (cały, 5 s, mono; ostatnie 0,4 s przenikają liniowo w początek, pętla 4,6 s; Vorbis q4; paczka z mirroru OGA https://opengameart.org/content/sci-fi-sounds, `sci-fi_sounds.zip`, License.txt: CC0, pobrana 5.12) | buczenie repulsorów radiowozu Tessenu (`HoverHum`, ADR-0116): wysokość od ciągu, głośność od obciążenia gondoli, dźwięk przestrzenny ze źródła |
 | `car-glass-000.ogg`, `car-glass-001.ogg` | Impact Sounds, `impactGlass_heavy_001.ogg`, `_004.ogg` (bez zmian) | `car-glass` (wybita szyba przy włamaniu do zaparkowanego auta) |
 | `blast-crunch-003.ogg`, `blast-crunch-004.ogg` | Sci-fi Sounds, `explosionCrunch_003.ogg`, `explosionCrunch_004.ogg` (bez zmian; paczka pobrana 17.11 z mirroru OGA https://opengameart.org/content/sci-fi-sounds, `sci-fi_sounds.zip`, License.txt: CC0) | `explosion` (wybuch ładunków W-3, z syntezą niskiego huku) |
 | `shotgun-rack-000.ogg` | Shotgun Reload Sound Effects, `Rack.mp3` (od 0,60 s do 1,06 s, mono, normalizacja do -14 LUFS, wyciszenie ostatnich 0,06 s): czółenko w tył i w przód | `shotgun-pump` (przeładowanie po ostatnim naboju) |

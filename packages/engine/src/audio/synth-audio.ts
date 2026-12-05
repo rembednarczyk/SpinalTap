@@ -4,6 +4,7 @@ import { type AudioProbe, audioProbe } from "./audio-probe";
 import { applyBus } from "./audio-graph";
 import { AudioContextHost } from "./audio-context-host";
 import { EngineLoop } from "./engine-loop";
+import { HoverHum } from "./hover-hum";
 import { DialogueLines, type SpeechState, type VoiceUrl } from "./dialogue-lines";
 import { LayeredMusic } from "./layered-music";
 import { MixState } from "./mixer";
@@ -78,6 +79,8 @@ export class SynthAudio implements AudioPort, AudioScenePort {
   private readonly lines: DialogueLines;
   /** The engine of the car she drives (ADR-0097): `set` every frame, null with no car. */
   readonly engine: EngineLoop;
+  /** The repulsors' hum of the cars on them round her (ADR-0116): `set` every frame, none silent. */
+  readonly hover: HoverHum;
   /** The voiced line speaking now and the duck under it (debug, tests). */
   readonly speech: SpeechState;
   /**
@@ -106,6 +109,7 @@ export class SynthAudio implements AudioPort, AudioScenePort {
     this.lines = new DialogueLines(new SampleBank(opts.fetchBytes), opts.voiceUrl, this.mix);
     this.speech = this.lines;
     this.engine = new EngineLoop(this.sampleBank, this.samples.engine, () => this.host.graph, this.samples.carLoops);
+    this.hover = new HoverHum(this.sampleBank, this.samples.hoverHum, () => this.host.graph);
     this.probe = audioProbe({ host: this.host, voices: this.voices, ambient: this.ambient, music: this.music, radio: this.radio, w3: this.w3, rooms: this.rooms });
   }
   /** The sky over the city (ADR-0112): the street's rain plays as hard as it falls; a strike's thunder comes after its delay. */
@@ -177,6 +181,7 @@ export class SynthAudio implements AudioPort, AudioScenePort {
     this.music.stop(g, now);
     this.radio.stop(now);
     this.engine.stop(now);
+    this.hover.stop(now);
     this.lines.stop(now);
     if (g) this.lines.applyDuck(g, now);
   }
@@ -245,5 +250,6 @@ export class SynthAudio implements AudioPort, AudioScenePort {
     this.clock.tick(g);
     // Its recording decoded after she got in: the engine starts on the next step.
     this.engine.apply(g, g.ctx.currentTime);
+    this.hover.apply(g, g.ctx.currentTime);
   }
 }

@@ -53,6 +53,8 @@ export interface AudioSampleManifest {
   readonly engine?: EngineLoopSpec;
   /** The car's other loops (22.11): roll, wind, squeal, scrape, sparks. */
   readonly carLoops?: CarLoopsSpec;
+  /** The repulsors' hum of the cars on them (ADR-0116): one loop, pitched with the thrust (`HoverHum`). */
+  readonly hoverHum?: EngineLoopSpec;
 }
 
 /** Every URL a manifest references, without duplicates. */
@@ -63,6 +65,7 @@ export const manifestUrls = (m: AudioSampleManifest): string[] => {
   if (m.rain) out.add(m.rain.url);
   if (m.engine) out.add(m.engine.url);
   for (const l of Object.values(m.carLoops ?? {})) out.add(l.url);
+  if (m.hoverHum) out.add(m.hoverHum.url);
   return [...out];
 };
 

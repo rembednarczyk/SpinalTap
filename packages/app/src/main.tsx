@@ -12,6 +12,7 @@ import { browserClock } from "./browser-clock";
 import { type DebugApi, createDebugApi } from "./debug-api";
 import { GameSession } from "./game-session";
 import { CarAudio } from "./presenters/car-audio";
+import { hoversHeard } from "./presenters/hover-audio";
 import { buttonModesFor, keymapFor } from "./controls";
 import { pushToastTimed } from "./controllers/shared";
 import { bindAudioMix } from "./controllers/audio-mix";
@@ -247,6 +248,8 @@ const loop = new FixedStepLoop(browserClock, {
     const player = renderer.cameraTargetTransform;
     // Her footfalls in the picture lead the footsteps' sound (user notes of 18.11).
     if (player) audio.setListener({ position: player.position, yaw: player.yaw, speed: player.speed, footfalls: renderer.footfalls.take() });
+    // The repulsors' hum of the cars on them round her, each from where it is (ADR-0116, ADR-0111).
+    if (player) audio.hover.set({ position: player.position, yaw: player.yaw, speed: player.speed }, hoversHeard(session.sim, player.position));
     // The car she drives (ADR-0097): its doors, its engine's start and stop, its revs.
     carAudio.frame(session.sim, stage.engine.getDeltaTime() / 1000);
     // The driven car's telemetry, a developer's mode (ADR-0097 §3), with the frame drawn.
