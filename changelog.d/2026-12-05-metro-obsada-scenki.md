@@ -1,0 +1,1 @@
+W wagonie metra siedzą ci, którzy mówią w scence, i statyści pory (nocą pusto, rano tłok), bez broni w dłoni; 38 scenek do trasy, pory, pogody, aktu, reputacji i czynów gracza (ADR-0117 etap 2, G-1119).
