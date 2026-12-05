@@ -2656,6 +2656,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
+### G-1116 Podsumowanie zlecenia dopiero po wyjściu z rozmowy, po nowym zleceniu
+- Ważność: S3 · Zasięg: każda wypłata zlecenia z tablicy u Kaito, Hany i Genzō
+- Opis: DebriefCard (packages/ui/src/hud/contract-card.tsx) pokazuje się tylko poza rozmową (shown = debrief !== null && !talking), a ink po complete_contract() w contract_payday (m0.ink, także m4-doki.ink, m4-targ.ink) przechodzi do contract_offer i menu. Gracz może wziąć następne zlecenie, zanim zobaczy podsumowanie poprzedniego. Oczekiwane (zgłoszenie użytkownika 5.12): karta w chwili wypłaty, nad rozmową, rozmowa czeka do zamknięcia karty.
+- Status: w naprawie (gałąź fix/podsumowanie-w-rozmowie, po pistolecie od Kaito)
+- Pakiet właściciela: ui, app
+- Test przyjęcia: test komponentu i test sesji: karta widoczna w trakcie rozmowy zaraz po complete_contract, wybory zablokowane do jej zamknięcia
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
