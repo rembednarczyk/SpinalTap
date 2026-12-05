@@ -15,6 +15,7 @@ import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { GENZO_SPOT, SIM_HZ, W3_ITEM_SPOTS, W3_TERMINAL_SPOTS, ground } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { GameSession } from "../src/game-session";
+import { closeCard } from "./story-helpers";
 
 /** What the debrief card pays on top of the reward (ADR-0029); subscribe right before the payment. */
 const extraPay = (session: GameSession): (() => number) => {
@@ -96,6 +97,7 @@ const close = (s: GameSession) => {
 /** In front of Genzō; arriving streams the docks in during the same step. */
 const talkToGenzo = (s: GameSession) => {
   teleport(s, GENZO_SPOT.x + 0.3, GENZO_SPOT.z - 1.8, 0);
+  closeCard(s);
   steps(s, 1, frame({ interact: true }));
 };
 
@@ -151,6 +153,9 @@ describe("M4 acceptance: the docks", () => {
     expect(text(ui)).toContain(`${hack.reward} eddies`);
     steps(session, 1);
     expect(eddies()).toBe(before + hack.reward + extra());
+    // The card comes up at the pay, over the talk, which waits till it is closed (G-1116).
+    expect(ui.getState().debrief).not.toBeNull();
+    closeCard(session);
 
     // Straight on: the office.
     choose(session, ui, "Co trzeba wynieść z biura Tessen?");

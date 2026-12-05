@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { ContractBadge, Locale } from "@seki/core";
 import { formatNumber, useLocale } from "../i18n/number";
 import { useT, useText } from "../i18n/use-t";
+import type { ContractIntents } from "../intents";
 import type { ContractDebriefVm } from "../store/ui-store";
 import { useContractIntents, useUi } from "../use-ui";
 
@@ -86,35 +87,55 @@ const DebriefPay = ({ debrief }: { debrief: ContractDebriefVm }) => {
   );
 };
 
+/** Keys that close the card over a conversation: the wheel's confirm, and a pad's confirm (Enter) and back (Escape). */
+const MODAL_CLOSE_KEYS = new Set(["Enter", "NumpadEnter", "Space", "Escape"]);
+
+/**
+ * The card's keys and its timer. Over a conversation it is the top layer of a modal stack
+ * (G-1116): it hears its keys first (capture) and stops them there, so neither the wheel nor the
+ * pause takes the same press, and it waits for the player. Out of one, Enter or 15 s close it.
+ */
+const useDebriefClose = (shown: boolean, modal: boolean, intents: ContractIntents) => {
+  useEffect(() => {
+    if (!shown) return;
+    const timer = modal ? undefined : setTimeout(() => intents.dismissDebrief(), CARD_SECONDS * 1000);
+    const onKey = (e: KeyboardEvent) => {
+      if (!modal) {
+        if (e.code === "Enter" || e.code === "NumpadEnter") intents.dismissDebrief();
+        return;
+      }
+      if (!MODAL_CLOSE_KEYS.has(e.code)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      // A key held down since the pick that paid would close the card before it is read.
+      if (!e.repeat) intents.dismissDebrief();
+    };
+    window.addEventListener("keydown", onKey, modal);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("keydown", onKey, modal);
+    };
+  }, [shown, modal, intents]);
+};
+
 /**
  * End-of-contract card (ADR-0028): rank, the badges earned (with the fixer's style marked),
- * the pay split into the rate, the condition bonus and the style bonus, and the time. Waits
- * until the conversation that paid it is over; Enter, the button or 15 s close it.
+ * the pay split into the rate, the condition bonus and the style bonus, and the time. Comes up
+ * the moment the job is paid; in the conversation that paid it, over the wheel, which waits till
+ * the card is closed (G-1116). The button or Enter close it, over a talk also Space and Escape.
  */
 export const DebriefCard = () => {
   const debrief = useUi((s) => s.debrief);
-  const talking = useUi((s) => s.dialogue !== null);
+  const modal = useUi((s) => s.dialogue !== null);
   const intents = useContractIntents();
-  const shown = debrief !== null && !talking;
+  const shown = debrief !== null;
   const t = useT();
   const locale = useLocale();
-
-  useEffect(() => {
-    if (!shown) return;
-    const t = setTimeout(() => intents.dismissDebrief(), CARD_SECONDS * 1000);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code === "Enter" || e.code === "NumpadEnter") intents.dismissDebrief();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [shown, intents]);
+  useDebriefClose(shown, modal, intents);
 
   if (!shown) return null;
   const total = debriefTotal(debrief);
-  return (
+  const card = (
     <section className="debrief" data-testid="debrief" aria-label={t("debrief.label")}>
       <header className="debrief__head">
         <div>
@@ -167,6 +188,13 @@ export const DebriefCard = () => {
         {t("debrief.next")} <kbd>Enter</kbd>
       </button>
     </section>
+  );
+  return modal ? (
+    <div className="debrief-modal" data-testid="debrief-modal">
+      {card}
+    </div>
+  ) : (
+    card
   );
 };
 

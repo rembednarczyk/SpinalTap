@@ -138,10 +138,13 @@ describe("contract debrief", () => {
     expect(i.dismissDebrief).toHaveBeenCalled();
   });
 
-  it("waits for the conversation to end and closes itself after a while", () => {
+  it("shows over the conversation that paid it and waits there; out of one it closes itself after a while", () => {
     vi.useFakeTimers();
     const { store, i } = mount({ debrief: { ...debrief, bonus: 0, styleBonus: 0, fixer: null, rank: "C" }, dialogue: { lines: [], choices: [], ended: true } });
-    expect(screen.queryByTestId("debrief")).toBeNull();
+    // G-1116: the card comes up at the pay, in the talk, and does not close itself there.
+    expect(screen.getByTestId("debrief").textContent).toContain("—");
+    act(() => vi.advanceTimersByTime(16000));
+    expect(i.dismissDebrief).not.toHaveBeenCalled();
     act(() => patchUi(store, { dialogue: null }));
     expect(screen.getByTestId("debrief").textContent).toContain("—");
     act(() => vi.advanceTimersByTime(16000));
