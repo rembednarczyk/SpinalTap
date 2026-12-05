@@ -1,0 +1,1 @@
+W wagonie metra głośnik zapowiada tylko przystanki trasy, a scenka pasażerów pasuje do trasy, godziny, pogody i czynów gracza (plotka o dziewczynie z wraku dopiero po kurierze Hebi, ostatni pociąg tylko późną nocą) i nie wraca w kolejnych przejazdach; linie zostają na ekranie tak długo, żeby zdążyć je przeczytać (ADR-0117 etap 1).

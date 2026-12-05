@@ -10,6 +10,7 @@ import type { GameSessionDeps } from "../session-deps";
 import { Wave1Hud } from "../wave1-hud";
 import { Wave2Hud } from "../wave2-hud";
 import { MetroController } from "./metro-controller";
+import { MetroScenes } from "./metro-scenes";
 import { RadioController } from "./radio-controller";
 import { CharacterMenuController } from "./character-menu-controller";
 import { DialogueController } from "./dialogue-controller";
@@ -93,7 +94,7 @@ export interface Controllers {
 }
 
 /** The metro and the radio: their ink pools come from one knot renderer shared with the phone. */
-const createTravel = (deps: GameSessionDeps, s: SessionHooks, lines: KnotLines, focus: Focus, settings: SettingsController, wave1: Wave1Hud, canOpen: () => boolean) => {
+const createTravel = (deps: GameSessionDeps, s: SessionHooks, lines: KnotLines, focus: Focus, settings: SettingsController, wave1: Wave1Hud, weather: WeatherController, canOpen: () => boolean) => {
   const { ui, audio, render } = deps;
   const domain = () => s.sim().domain;
   const metro = new MetroController({
@@ -106,7 +107,7 @@ const createTravel = (deps: GameSessionDeps, s: SessionHooks, lines: KnotLines, 
     canOpen,
     // The kiosk's own rule (ADR-0034): a running contract, active or cleared, with heat on.
     guarded: () => wave1.heatLevel > 0 && s.sim().domain.contracts.active !== null,
-    rideLines: createKnotPool(lines, "metro_ride_", domain),
+    scenes: new MetroScenes({ lines, sim: s.sim, weather: () => weather.now().id }),
     toast: (title, text) => pushToastTimed(ui, "system", title, text),
   });
   const pools = new Map<RadioStationId, KnotPool>();
@@ -178,7 +179,9 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const settings = new SettingsController(ui, deps.settings);
   const graphics = new GraphicsEffectsController(ui, settings, render);
   const siteTexts = new SiteTextsController(ui, render);
-  const travel = createTravel(deps, s, lines, focus, settings, wave1, () => free());
+  const held = deps.weather ? typicalWeather(deps.weather) : null;
+  const weather = new WeatherController({ sim, render, audio, forced: () => held });
+  const travel = createTravel(deps, s, lines, focus, settings, wave1, weather, () => free());
   metro = travel.metro;
   const hack = new HackController({ sim, ui, audio, focus, inControl: s.inControl });
   const character: CharacterMenuController = new CharacterMenuController({ sim, ui, focus, preview: deps.preview, canOpen: free, syncHud: () => hud.sync() });
@@ -230,7 +233,5 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const facts = () => ({ fighting: hud.inCombat, airborne: airborne() });
   const canOpenWait = () => free() && !character.isOpen && !hack.breachOpen && !phone.isOpen;
   const wait: WaitController = new WaitController({ sim, ui, audio, focus, screen: s.screen, setScreen: s.setScreen, canOpen: canOpenWait, facts, syncHud: () => hud.frame() });
-  const held = deps.weather ? typicalWeather(deps.weather) : null;
-  const weather = new WeatherController({ sim, render, audio, forced: () => held });
   return { focus, hints, dialogue, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, weather, ...travel };
 };
