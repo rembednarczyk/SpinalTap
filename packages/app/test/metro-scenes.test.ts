@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type DomainState, type Locale, METRO_SCENE_MEMORY, METRO_STATION_IDS, type MetroStationId, type WeatherId, createDomainState, killedFlag, M0_TARGET_TAG, metroRideSeconds, metroRoute, readSeconds } from "@seki/core";
+import { type DomainState, type Locale, METRO_SCENE_MEMORY, METRO_STATION_IDS, type MetroStationId, type WeatherId, WEATHER_IDS, createDomainState, killedFlag, M0_TARGET_TAG, metroRideSeconds, metroRoute, readSeconds } from "@seki/core";
 import { METRO_SCENES, STORY_SOURCES } from "@seki/narrative";
 import type { Simulation } from "@seki/sim";
 import { MetroScenes } from "../src/controllers/metro-scenes";
@@ -94,10 +94,22 @@ describe("metro scene choice", () => {
     expect(picks({ seed: 11 })).not.toEqual(picks({ seed: 12 }));
   });
 
-  it("does not bring a scene back within the memory while another one matches", () => {
-    const { ride } = generator({ hour: 0, flags: [killedFlag(M0_TARGET_TAG)], weather: "rain" });
-    const seen = Array.from({ length: 24 }, () => ride("shinsekai", "doki").knot ?? "");
-    for (let i = 0; i < seen.length; i++) expect(seen.slice(Math.max(0, i - METRO_SCENE_MEMORY), i), `ride ${i}`).not.toContain(seen[i]);
+  // Every pair both ways has more scenes than the memory at any hour and sky with no flag set, so
+  // a ride in a row never brings back one of the last (the shortest rides had one or two, PR #1411).
+  it.each(["en", "pl"] as const)("does not bring a scene back within the memory, rides in a row on every pair both ways, any hour and sky, in %s", (locale) => {
+    for (const hour of [0, 6, 13, 19]) {
+      for (const weather of WEATHER_IDS) {
+        for (const [from, to] of PAIRS) {
+          const { ride } = generator({ locale, hour, weather });
+          const seen = Array.from({ length: METRO_SCENE_MEMORY + 3 }, () => ride(from, to).knot);
+          for (let i = 0; i < seen.length; i++) {
+            const at = `${from}>${to} ${hour}:00 ${weather} ride ${i}: ${seen.join(",")}`;
+            expect(seen[i], at).not.toBeNull();
+            expect(seen.slice(Math.max(0, i - METRO_SCENE_MEMORY), i), at).not.toContain(seen[i]);
+          }
+        }
+      }
+    }
   });
 
   it.each(["en", "pl"] as const)("shows every line long enough to read and ends with the arrival, every pair, in %s", (locale) => {
