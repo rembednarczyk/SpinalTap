@@ -106,7 +106,7 @@ export const TESSEN_HOVER: HoverSpec = {
   yaw: { rate: 1.5, share: 0.85, gain: 6, accel: 4.5, damping: 3, speed: 12, still: 0.35, air: 0.4 },
   trim: { stiffness: 9, damping: 6 },
   bankArm: 0.45,
-  airBrake: { drag: 3, rearGrip: 0.4, assisted: 0.7, rate: 6, hold: { accel: 4, damping: 8, below: 1 } },
+  airBrake: { drag: 3, rearGrip: 0.4, assisted: 0.7, rate: 6, hold: { accel: 4, damping: 12, below: 4 } },
 };
 
 /** The bodies on repulsors and their specs; every other drives on wheels. */
