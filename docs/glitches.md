@@ -2657,14 +2657,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - 5.12, #1382 (b7d0edc7) i weryfikacja r2: drony stoją, gdy `loop.paused` (kadr wzorcowy, `freeze` w e2e), gracz tej flagi nie ma. Błąd ±2 wywołań w graphics-toggles był na main w 5 z 33 pierwszych podejść E2E (1), schowany przez retry. Zostaje: czas dronów w chwili `freeze` zależy od ładowania; metro, tłum, auta, W-3 i parking Alchemii nadal liczą czas z klatki w grze krokowanej (możliwy ten sam błąd w budżetach innych scen).
 
-### G-1116 Podsumowanie zlecenia dopiero po wyjściu z rozmowy, po nowym zleceniu
-- Ważność: S3 · Zasięg: każda wypłata zlecenia z tablicy u Kaito, Hany i Genzō
-- Opis: DebriefCard (packages/ui/src/hud/contract-card.tsx) pokazuje się tylko poza rozmową (shown = debrief !== null && !talking), a ink po complete_contract() w contract_payday (m0.ink, także m4-doki.ink, m4-targ.ink) przechodzi do contract_offer i menu. Gracz może wziąć następne zlecenie, zanim zobaczy podsumowanie poprzedniego. Oczekiwane (zgłoszenie użytkownika 5.12): karta w chwili wypłaty, nad rozmową, rozmowa czeka do zamknięcia karty.
-- Status: w PR (gałąź fix/podsumowanie-w-rozmowie); wcześniej: w naprawie (gałąź fix/podsumowanie-w-rozmowie, po pistolecie od Kaito)
-- Pakiet właściciela: ui, app
-- Test przyjęcia: test komponentu i test sesji: karta widoczna w trakcie rozmowy zaraz po complete_contract, wybory zablokowane do jej zamknięcia
-- 5.12: karta w chwili wypłaty nad rozmową (warstwa modalna), wybory i pożegnanie zablokowane do zamknięcia (UI + DialogueController), w rozmowie bez zamknięcia po 15 s; ink bez zmian. Poza rozmową pad nie zamyka karty (feedPadMenu przy inControl nie wysyła Enter), zachowanie sprzed zmiany.
-
 ### G-1117 Cel bez drogi pieszo szukany od nowa co 4 m marszu, zalew strony rzeki 46–71 ms w klatce
 - Ważność: S3 · Zasięg: trasy GPS do celów bez drogi pieszo (doki, cele za rzeką); tak samo na main
 - Opis: Weryfikacja #1387 (B2): trasa do celu, do którego nie ma drogi pieszo, jest liczona od nowa co 4 m marszu gracza, a każde szukanie zalewa całą osiągalną część siatki (przy rzece 46–71 ms w jednej klatce, node, load 12–16; pierwsza taka trasa po B2 maluje 66 stron, 291–349 ms). Na telefonie 2–4 razy dłużej. Kandydat: pamięć wyniku null dla celu do zmiany komórki startu albo zalewu, Time Slicing jak LanePlanner (dług B3).
