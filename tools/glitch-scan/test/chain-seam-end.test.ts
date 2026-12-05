@@ -34,4 +34,11 @@ describe("car streets ending blind on a tile's seam (chain-seam-end)", () => {
     // 28 car chains cross a tile's edge on the map of 5.12 (the curator's count): each cut leaves two ends on a seam.
     expect(chainSeamEnds(byTile, MAP_CHUNKS, (c) => tileOfChunk(c.bounds)).length).toBeGreaterThanOrEqual(28);
   });
+
+  it("finds on the chunks' seams (K1, ADR-0115 B3b3) none of the whole map's car chains, and those joined chunk by chunk alone", () => {
+    expect(chainSeamEnds(ROAD_CHAINS, MAP_CHUNKS, (c) => c.id)).toEqual([]);
+    const byChunk = MAP_CHUNKS.flatMap((c) => wholeMapChains([c]));
+    // More than the tiles' seams: the chunks inside a tile meet too.
+    expect(chainSeamEnds(byChunk, MAP_CHUNKS, (c) => c.id).length).toBeGreaterThan(chainSeamEnds(byChunk, MAP_CHUNKS, (c) => tileOfChunk(c.bounds)).length);
+  });
 });

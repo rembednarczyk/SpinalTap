@@ -1,12 +1,21 @@
 import { type GroundPoint, SpatialHash, type Vec3, pointInRingEvenOdd } from "@seki/core";
 import { clearedBuilding } from "../cleared-buildings";
-import { MAP_CHUNKS } from "./sites";
+import type { ChunkReach } from "./chunk-reach";
+import { BUILDING_OVERHANG, MAP_CHUNKS, MAP_REACH } from "./map-chunks";
 import { groundY } from "./terrain";
+import type { LublinChunkData } from "./types";
 
 /**
  * Finding places by the map's buildings (ADR-0045), for the content that stands on the streets
  * of Lublin: a point pushed clear of the walls, a point against the nearest wall facing away
- * from it. Pure functions of the map data, evaluated once when the content tables are built.
+ * from it. Pure functions of the map data.
+ *
+ * The walls come in chunk by chunk (ADR-0115 B3b3): a query reads the buildings of the chunks
+ * whose bounds, grown by `BUILDING_OVERHANG`, meet the grid cells it looks in, and of no other.
+ * Pattern: Lazy Load (Fowler, PoEAA) over a Spatial Partition (Nystrom, "Game Programming
+ * Patterns"), as Unreal's World Partition loads a cell's actors when a query reaches it. Unlike
+ * it, a cell counts as in only once every chunk that could list a wall in it is, so the walls a
+ * query meets are those of the whole map, and the answers are the pass over the whole map's.
  */
 
 interface Wall {
@@ -14,108 +23,166 @@ interface Wall {
   readonly b: GroundPoint;
 }
 
-/** Every outer wall of the map's buildings that stay (not cleared for a set piece), with the outlines for an inside test. */
-const OUTLINES: readonly (readonly GroundPoint[])[] = MAP_CHUNKS.flatMap((c) =>
-  c.buildings.filter((b) => !clearedBuilding(b)).map((b) => {
-    const pts: GroundPoint[] = [];
-    for (let i = 0; i + 1 < b.outline.length; i += 2) pts.push({ x: b.outline[i]! + b.x, z: b.outline[i + 1]! + b.z });
-    return pts;
-  }),
-);
-
-const WALLS: readonly Wall[] = OUTLINES.flatMap((pts) => pts.map((a, i) => ({ a, b: pts[(i + 1) % pts.length] as GroundPoint })));
-
 /** Grid cell of the indexes below (m). */
 const CELL = 16;
 const cellOf = (v: number): number => Math.floor(v / CELL);
 const key = (cx: number, cz: number): number => cx * 100003 + cz;
-
-/**
- * Indexes into `list` by the grid cells their bounds touch, in ascending order per cell. The walls'
- * own grid, not core's `SpatialHash`: the nearest-wall search walks it ring by ring of cells
- * (`ringWalls`), which a box query does not give.
- */
-const gridOf = (list: readonly (readonly GroundPoint[])[]): Map<number, number[]> => {
-  const grid = new Map<number, number[]>();
-  list.forEach((pts, i) => {
-    const xs = pts.map((p) => p.x);
-    const zs = pts.map((p) => p.z);
-    for (let cx = cellOf(Math.min(...xs)); cx <= cellOf(Math.max(...xs)); cx++) {
-      for (let cz = cellOf(Math.min(...zs)); cz <= cellOf(Math.max(...zs)); cz++) {
-        const k = key(cx, cz);
-        const cell = grid.get(k);
-        if (cell) cell.push(i);
-        else grid.set(k, [i]);
-      }
-    }
-  });
-  return grid;
-};
-
-/** The outlines in a `SpatialHash` by their bounds: a point in an outline lies in its bounds. */
-const OUTLINE_GRID = new SpatialHash<readonly GroundPoint[]>(CELL);
-for (const pts of OUTLINES) {
-  const xs = pts.map((p) => p.x);
-  const zs = pts.map((p) => p.z);
-  OUTLINE_GRID.insert(pts, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
-}
-const WALL_GRID = gridOf(WALLS.map((w) => [w.a, w.b]));
 /** Furthest ring of cells the wall search looks in before it falls back to every wall. */
 const MAX_RING = 40;
+/** A chunk's walls in its table's place: up to this many a chunk, so a wall's rank is the whole map's order. */
+const WALLS_PER_CHUNK = 1 << 20;
 
-/** Is (x, z) inside a building of the map? */
-export const inBuilding = (x: number, z: number): boolean => OUTLINE_GRID.some(x, z, x, z, (pts) => pointInRingEvenOdd(x, z, pts));
+/** The outlines of a chunk's buildings that stay (not cleared for a set piece), in its order. */
+const outlinesOf = (c: LublinChunkData): GroundPoint[][] =>
+  c.buildings.filter((b) => !clearedBuilding(b)).map((b) => {
+    const pts: GroundPoint[] = [];
+    for (let i = 0; i + 1 < b.outline.length; i += 2) pts.push({ x: b.outline[i]! + b.x, z: b.outline[i + 1]! + b.z });
+    return pts;
+  });
 
-/** The walls whose cells lie on ring `r` (Chebyshev distance in cells) round (cx, cz). */
-const ringWalls = (cx: number, cz: number, r: number, out: Set<number>): void => {
-  for (let dx = -r; dx <= r; dx++) {
-    for (let dz = -r; dz <= r; dz++) {
-      if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
-      for (const i of WALL_GRID.get(key(cx + dx, cz + dz)) ?? []) out.add(i);
-    }
+/** The cells a list of points' box touches. */
+const cellsOf = (pts: readonly GroundPoint[], each: (k: number) => void): void => {
+  const xs = pts.map((p) => p.x);
+  const zs = pts.map((p) => p.z);
+  for (let cx = cellOf(Math.min(...xs)); cx <= cellOf(Math.max(...xs)); cx++) {
+    for (let cz = cellOf(Math.min(...zs)); cz <= cellOf(Math.max(...zs)); cz++) each(key(cx, cz));
   }
 };
+
+/** The walls of a city's buildings as the content's places read them. */
+export interface BuildingWalls {
+  /** Is (x, z) inside a building? */
+  inBuilding(x: number, z: number): boolean;
+  /**
+   * The nearest wall point to (x, z), its distance and the wall's outward normal. With `facing`,
+   * only walls whose outside faces the point count (a party wall seen from its other side does not).
+   */
+  nearestWall(x: number, z: number, facing?: boolean): { readonly p: GroundPoint; readonly d: number; readonly nx: number; readonly nz: number };
+  /** The chunks whose buildings came in so far (for the tests: what a query costs). */
+  loaded(): readonly LublinChunkData[];
+}
+
+/**
+ * The walls of `chunks` (in `reach`'s table), each chunk's taken in the first time a query looks
+ * in a cell its buildings could reach, with `outlines` of a chunk the buildings that stay.
+ */
+export const buildingWalls = (chunks: readonly LublinChunkData[], reach: ChunkReach, outlines: (c: LublinChunkData) => readonly (readonly GroundPoint[])[] = outlinesOf): BuildingWalls => {
+  const walls: Wall[] = [];
+  /** Each wall's place in the pass over the whole map: its chunk's place in the table, then its own in the chunk. */
+  const ranks: number[] = [];
+  const wallGrid = new Map<number, number[]>();
+  const outlineGrid = new SpatialHash<readonly GroundPoint[]>(CELL);
+  const loaded = new Set<LublinChunkData>();
+  /** The cells every chunk that could list a wall in is in for. */
+  const ready = new Set<number>();
+  const load = (c: LublinChunkData): void => {
+    if (loaded.has(c)) return;
+    loaded.add(c);
+    let local = 0;
+    const base = reach.order(c) * WALLS_PER_CHUNK;
+    for (const pts of outlines(c)) {
+      const xs = pts.map((p) => p.x);
+      const zs = pts.map((p) => p.z);
+      outlineGrid.insert(pts, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+      pts.forEach((a, i) => {
+        const w = { a, b: pts[(i + 1) % pts.length] as GroundPoint };
+        const at = walls.length;
+        walls.push(w);
+        ranks.push(base + local++);
+        cellsOf([w.a, w.b], (k) => {
+          const cell = wallGrid.get(k);
+          if (cell) cell.push(at);
+          else wallGrid.set(k, [at]);
+        });
+      });
+    }
+  };
+  /** Brings in every chunk whose buildings could reach cell (cx, cz). */
+  const ensure = (cx: number, cz: number): void => {
+    const k = key(cx, cz);
+    if (ready.has(k)) return;
+    for (const c of reach.near({ minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL }, BUILDING_OVERHANG)) load(c);
+    ready.add(k);
+  };
+  /** The walls whose cells lie on ring `r` (Chebyshev distance in cells) round (cx, cz), those cells in first. */
+  const ringWalls = (cx: number, cz: number, r: number, out: Set<number>): void => {
+    for (let dx = -r; dx <= r; dx++) {
+      for (let dz = -r; dz <= r; dz++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+        ensure(cx + dx, cz + dz);
+        for (const i of wallGrid.get(key(cx + dx, cz + dz)) ?? []) out.add(i);
+      }
+    }
+  };
+  const inBuilding = (x: number, z: number): boolean => {
+    ensure(cellOf(x), cellOf(z));
+    return outlineGrid.some(x, z, x, z, (pts) => pointInRingEvenOdd(x, z, pts));
+  };
+  const nearestWall: BuildingWalls["nearestWall"] = (x, z, facing = false) => {
+    let best = { p: { x, z }, d: Infinity, nx: 0, nz: 1 };
+    let bestRank = Infinity;
+    const consider = (i: number): void => {
+      const w = walls[i] as Wall;
+      if (facing && (x - w.a.x) * (w.b.z - w.a.z) - (z - w.a.z) * (w.b.x - w.a.x) < 0) return;
+      const dx = w.b.x - w.a.x;
+      const dz = w.b.z - w.a.z;
+      const len2 = dx * dx + dz * dz;
+      if (len2 < 1e-9) return;
+      // The foot as `segmentParam` of core gives it (`len2` is never 0 here), written out: this loop runs for every point the content places at import, and the call cost it 10%.
+      const t = Math.max(0, Math.min(1, ((x - w.a.x) * dx + (z - w.a.z) * dz) / len2));
+      const px = w.a.x + dx * t;
+      const pz = w.a.z + dz * t;
+      const d = Math.hypot(x - px, z - pz);
+      // The first of equally near walls in the whole map's order, as a scan of every wall finds it.
+      const rank = ranks[i]!;
+      if (d < best.d || (d === best.d && rank < bestRank)) {
+        const len = Math.sqrt(len2);
+        // Counter-clockwise outlines: the outward normal is (dz, -dx).
+        best = { p: { x: px, z: pz }, d, nx: dz / len, nz: -dx / len };
+        bestRank = rank;
+      }
+    };
+    // Ring by ring outwards: once the nearest wall is no further than the inner edge of the next
+    // ring, no wall beyond can be nearer. The nearest of (distance, rank) does not hang on the order walls are met in.
+    const cx = cellOf(x);
+    const cz = cellOf(z);
+    for (let r = 0; r <= MAX_RING; r++) {
+      const ring = new Set<number>();
+      ringWalls(cx, cz, r, ring);
+      for (const i of ring) consider(i);
+      if (best.d < r * CELL) return best;
+    }
+    for (const c of chunks) load(c);
+    for (let i = 0; i < walls.length; i++) consider(i);
+    return best;
+  };
+  return { inBuilding, nearestWall, loaded: () => chunks.filter((c) => loaded.has(c)) };
+};
+
+/** The walls of the map's buildings that stay. */
+const WALLS = buildingWalls(MAP_CHUNKS, MAP_REACH);
+
+/** Is (x, z) inside a building of the map? */
+export const inBuilding = (x: number, z: number): boolean => WALLS.inBuilding(x, z);
 
 /**
  * The nearest wall point to (x, z), its distance and the wall's outward normal. With `facing`,
  * only walls whose outside faces the point count (a party wall seen from its other side does not).
  */
-export const nearestWall = (x: number, z: number, facing = false): { readonly p: GroundPoint; readonly d: number; readonly nx: number; readonly nz: number } => {
-  let best = { p: { x, z }, d: Infinity, nx: 0, nz: 1 };
-  let bestIndex = Infinity;
-  const consider = (i: number): void => {
-    const w = WALLS[i] as Wall;
-    if (facing && (x - w.a.x) * (w.b.z - w.a.z) - (z - w.a.z) * (w.b.x - w.a.x) < 0) return;
-    const dx = w.b.x - w.a.x;
-    const dz = w.b.z - w.a.z;
-    const len2 = dx * dx + dz * dz;
-    if (len2 < 1e-9) return;
-    // The foot as `segmentParam` of core gives it (`len2` is never 0 here), written out: this loop runs for every point the content places at import, and the call cost it 10%.
-    const t = Math.max(0, Math.min(1, ((x - w.a.x) * dx + (z - w.a.z) * dz) / len2));
-    const px = w.a.x + dx * t;
-    const pz = w.a.z + dz * t;
-    const d = Math.hypot(x - px, z - pz);
-    // The first of equally near walls in table order, as a scan of every wall finds it.
-    if (d < best.d || (d === best.d && i < bestIndex)) {
-      const len = Math.sqrt(len2);
-      // Counter-clockwise outlines: the outward normal is (dz, -dx).
-      best = { p: { x: px, z: pz }, d, nx: dz / len, nz: -dx / len };
-      bestIndex = i;
-    }
-  };
-  // Ring by ring outwards: once the nearest wall is no further than the inner edge of the next
-  // ring, no wall beyond can be nearer.
-  const cx = cellOf(x);
-  const cz = cellOf(z);
-  for (let r = 0; r <= MAX_RING; r++) {
-    const walls = new Set<number>();
-    ringWalls(cx, cz, r, walls);
-    for (const i of [...walls].sort((a, b) => a - b)) consider(i);
-    if (best.d < r * CELL) return best;
-  }
-  for (let i = 0; i < WALLS.length; i++) consider(i);
-  return best;
+export const nearestWall = (x: number, z: number, facing = false): { readonly p: GroundPoint; readonly d: number; readonly nx: number; readonly nz: number } => WALLS.nearestWall(x, z, facing);
+
+/**
+ * The point each place below was asked for, before the walls moved it (ADR-0115 B3b3): what a
+ * keyed character's chunk is told by (`spotAnchor`), so its key needs no building of the map.
+ */
+const ANCHORS = new WeakMap<object, GroundPoint>();
+const anchored = <T extends object>(place: T, x: number, z: number): T => {
+  ANCHORS.set(place, { x, z });
+  return place;
 };
+
+/** The point a place of `spotNear` or `againstWall` was asked for; any other point is its own. */
+export const spotAnchor = (p: GroundPoint): GroundPoint => ANCHORS.get(p) ?? p;
 
 /** A point near (x, z) at least `clearance` metres from every wall and outside the buildings, on the ground. */
 export const spotNear = (x: number, z: number, clearance = 0.6): Vec3 => {
@@ -129,7 +196,7 @@ export const spotNear = (x: number, z: number, clearance = 0.6): Vec3 => {
     px = w.p.x + w.nx * (clearance + 0.05);
     pz = w.p.z + w.nz * (clearance + 0.05);
   }
-  return { x: Math.round(px * 100) / 100, y: groundY(px, pz), z: Math.round(pz * 100) / 100 };
+  return anchored({ x: Math.round(px * 100) / 100, y: groundY(px, pz), z: Math.round(pz * 100) / 100 }, x, z);
 };
 
 /**
@@ -141,5 +208,5 @@ export const againstWall = (x: number, z: number, off = 0.5): { readonly at: Vec
   const w = nearestWall(from.x, from.z, true);
   const px = Math.round((w.p.x + w.nx * off) * 100) / 100;
   const pz = Math.round((w.p.z + w.nz * off) * 100) / 100;
-  return { at: { x: px, y: groundY(px, pz), z: pz }, yaw: Math.atan2(w.nx, w.nz) };
+  return { at: anchored({ x: px, y: groundY(px, pz), z: pz }, x, z), yaw: Math.atan2(w.nx, w.nz) };
 };

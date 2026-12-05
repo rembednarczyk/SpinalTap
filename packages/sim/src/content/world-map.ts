@@ -41,6 +41,7 @@ import { CLINIC_DOOR, KOI_BACK_CUT, KOI_BACK_ROOM_PROPS, KOI_DOOR, S7_NAV } from
 import { W3_BOUNDS, W3_CHUNK, W3_CUTS, W3_NAV, W3_PROPS, W3_SCENERY, W3_VAULTS } from "./tessen-w3";
 import { type RoomCut, type SceneryItem, chunkBuildings, chunkScenery } from "./lublin/city";
 import { BUILDING_CUTS, CLINIC_SITE, KOI_SITE, MAP_CHUNKS, PASSAGES } from "./lublin/sites";
+import { spotAnchor } from "./lublin/places";
 import { CAPSULE_DOOR, CAPSULE_PROPS, CAPSULE_SITE } from "./capsule-room";
 import { ALCHEMIA_CENTRE, ALCHEMIA_CUTS, ALCHEMIA_PROPS, ALCHEMIA_VAULTS, ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, C7_PROPS, FRONT_GREEN_PROPS, FRONT_ROOM_MODELS, FRONT_PLAZA_PROPS, P1_CARS, P2_CARS, T1_DETAIL, T1_FURNITURE, T2_DETAIL, type P1Car, p1CarView, p2CarView } from "./alchemia";
 import { ALCHEMIA_NAV } from "./alchemia/nav";
@@ -144,6 +145,16 @@ const mapChunkOf = (x: number, z: number): string => {
     }
   }
   return best;
+};
+
+/**
+ * The chunk a character of the content stands in, its key's (ADR-0115 B3b3): the chunk of the point its place was
+ * asked for (`spotAnchor`), before the walls moved it, so the key needs no building of the map. On the map of 5.12
+ * no character's chunk changes by it (a test pins it), so the keys and ids of the saves stay.
+ */
+export const actorChunkOf = (a: ActorDef): string => {
+  const at = spotAnchor(a.spawn.position);
+  return mapChunkOf(at.x, at.z);
 };
 
 /**
@@ -262,7 +273,7 @@ export const WORLD_CHUNKS: readonly ChunkDef[] = [
       get props() {
         return props();
       },
-      actors: GAME_ACTORS.filter((a) => mapChunkOf(a.spawn.position.x, a.spawn.position.z) === c.id),
+      actors: GAME_ACTORS.filter((a) => actorChunkOf(a) === c.id),
       ...(terrain ? { terrain } : {}),
       ...((GROUND_DECKS.get(c.id) ?? []).length > 0 ? { decks: GROUND_DECKS.get(c.id) } : {}),
       get street() {

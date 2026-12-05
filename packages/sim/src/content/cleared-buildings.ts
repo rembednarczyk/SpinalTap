@@ -4,6 +4,7 @@ import { W3_PROPS } from "./tessen-w3";
 import { type GroundRect, rectOverlap } from "./lublin/shape";
 import { CLEARED_BUILDINGS } from "./lublin/sites";
 import { groundY } from "./lublin/terrain";
+import { lazy } from "./lazy";
 import type { LublinBuildingData } from "./lublin/types";
 
 /**
@@ -17,13 +18,20 @@ const OVER_SET_PIECE = 0.25;
 
 const ANYWHERE: GroundRect = { minX: -Infinity, maxX: Infinity, minZ: -Infinity, maxZ: Infinity };
 
-/** The footprints of the set pieces' solid blocks standing on the ground (their walls, stalls, crates; not awnings or decks). */
-const SET_PIECE_BLOCKS: readonly GroundRect[] = [...W3_PROPS, ...CAR_WASH_PROPS].flatMap((p: StaticProp) => {
-  if (p.view.kind !== "block" || !p.solid) return [];
-  const { x, y, z } = p.view.size;
-  if (p.center.y - y / 2 - groundY(p.center.x, p.center.z) > 0.5) return [];
-  return [{ minX: p.center.x - x / 2, maxX: p.center.x + x / 2, minZ: p.center.z - z / 2, maxZ: p.center.z + z / 2 }];
-});
+/**
+ * The footprints of the set pieces' solid blocks, each with whether it stands on the ground (their walls, stalls,
+ * crates; not awnings or decks). The ground under a block is read only for a building whose box it meets (ADR-0115
+ * B3b3): a building elsewhere in the city reads no terrain of the set pieces' chunks.
+ */
+type SetPieceBlock = GroundRect & { readonly onGround: () => boolean };
+const SET_PIECE_BLOCKS = lazy((): readonly SetPieceBlock[] =>
+  [...W3_PROPS, ...CAR_WASH_PROPS].flatMap((p: StaticProp) => {
+    if (p.view.kind !== "block" || !p.solid) return [];
+    const { x, y, z } = p.view.size;
+    const onGround = lazy(() => p.center.y - y / 2 - groundY(p.center.x, p.center.z) <= 0.5);
+    return [{ minX: p.center.x - x / 2, maxX: p.center.x + x / 2, minZ: p.center.z - z / 2, maxZ: p.center.z + z / 2, onGround }];
+  }),
+);
 
 /** What tells a building cleared: its outline and where it stands (the map's layer holds no more, ADR-0115 B3). */
 type PlacedOutline = Pick<LublinBuildingData, "outline" | "x" | "z">;
@@ -37,7 +45,7 @@ type PlacedOutline = Pick<LublinBuildingData, "outline" | "x" | "z">;
 export const clearedBuilding = (b: PlacedOutline): boolean => {
   // A rectangle off the outline's box overlaps none of it: only those meeting it are clipped (ADR-0114 E1b).
   const box = outlineBox(b);
-  if (SET_PIECE_BLOCKS.some((r) => meets(r, box) && rectOverlap(r, b.outline, b.x, b.z) > 0.01)) return true;
+  if (SET_PIECE_BLOCKS().some((r) => meets(r, box) && r.onGround() && rectOverlap(r, b.outline, b.x, b.z) > 0.01)) return true;
   const over = CLEARED_BUILDINGS.reduce((s, r) => (meets(r, box) ? s + rectOverlap(r, b.outline, b.x, b.z) : s), 0);
   return over > 0 && over > OVER_SET_PIECE * rectOverlap(ANYWHERE, b.outline, b.x, b.z);
 };
