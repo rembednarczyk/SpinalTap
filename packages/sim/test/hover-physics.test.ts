@@ -5,6 +5,7 @@ import type { Entity } from "../src/world/components";
 import type { SimContext } from "../src/world/context";
 import { type V3, attitude, dot, length, scale, sub, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, forwardSpeed, newCar } from "../src/world/vehicle/state";
+import { HELD } from "../src/world/vehicle/car-act";
 import { driveCar } from "../src/world/vehicle/step";
 import type { CarGround } from "../src/world/vehicle/suspension";
 import { collideSolids } from "../src/world/vehicle/world-car";
@@ -13,7 +14,9 @@ import { collideSolids } from "../src/world/vehicle/world-car";
  * Tessen's patrol car on its repulsors (ADR-0116 §3, §8), on test floors at 60 Hz without a browser:
  * the hover, the pace, the turn with the assist and without, a kerb, steps, a ramp, a drop, the air
  * brake, a wall at 150 km/h, and the same run twice. The bounds are the ADR's; the kerb's, the steps',
- * the ramp's and the drop's are the prototype's numbers as the least it must do.
+ * the ramp's and the drop's sit a little outside the prototype's numbers (kerb 0.48 m under the pods,
+ * ramp 0.55 m and 8.4°), which the car meets within a centimetre and 0.1° (ADR-0116, Wykonanie), so a
+ * step's rounding does not turn them red.
  */
 
 const DT = 1 / 60;
@@ -116,6 +119,14 @@ describe("the patrol car on its repulsors, standing (ADR-0116 §3)", () => {
     expect(Math.abs(gap(car, slope) - R.hover)).toBeLessThan(0.05);
     run(car, pedal({}), 3, slope);
     expect(car.pos.z).toBeLessThan(at.z - 1);
+  });
+
+  it("holds on a 10% slope while someone gets in or out (HELD: brake and air brake both on)", () => {
+    const car = hovering(slope);
+    run(car, pedal({ handbrake: true }), 1, slope);
+    const at = { ...car.pos };
+    run(car, HELD, 4, slope);
+    expect(Math.hypot(car.pos.x - at.x, car.pos.z - at.z)).toBeLessThan(0.05);
   });
 
   it("turns on the spot at a standstill, slowly, as no car can", () => {

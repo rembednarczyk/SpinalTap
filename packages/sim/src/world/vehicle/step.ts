@@ -127,8 +127,10 @@ const holdStill = (car: CarState): void => {
   const c = car.controls;
   // In reverse the pedals swap (`automatic`): the brake pedal drives it.
   const [throttle, brake] = car.gear < 0 ? [c.brake, c.throttle] : [c.throttle, c.brake];
-  // On repulsors the brake at a crawl backs it up: only the air brake holds it (ADR-0116 §3 pkt 8).
-  const braked = car.hover ? c.handbrake && c.throttle < 0.05 && c.brake < 0.05 : (c.handbrake || brake > 0.3) && throttle < 0.05;
+  // On repulsors the brake at a crawl backs it up, so only the air brake holds it (ADR-0116 §3 pkt 8).
+  // The brake pedal held with it (`HELD`, getting in or out) does not let go: on the air brake the
+  // brake gives no reverse thrust (`thrustForces`).
+  const braked = car.hover ? c.handbrake && c.throttle < 0.05 : (c.handbrake || brake > 0.3) && throttle < 0.05;
   if (!braked || Math.hypot(car.vel.x, car.vel.z) > HOLD.v || length(car.ang) > HOLD.w) {
     car.hold = null;
     return;
