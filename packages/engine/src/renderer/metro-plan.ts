@@ -255,6 +255,8 @@ export interface Rider {
 
 /** The top of the benches' cushion (`planBenches`: 0.1 high round y 0.47). */
 export const BENCH_TOP = 0.52;
+/** The front edge of the right bench's cushion (`planBenches`: 0.5 deep round x 1.1); its back rest starts at 1.285. */
+export const BENCH_FRONT = 0.85;
 
 /**
  * The stock riders, for a ride without a cast (ADR-0117 §6: a renderer's own test, an older app): up to

@@ -44,13 +44,21 @@ export interface RideCast {
   holster(id: EntityId): void;
   /** What a rider does on the way (ADR-0040): sits on the bench, looks at a phone. */
   setActivity?(id: EntityId, activity: ActivityId | null): void;
-  /** Raises a seated rider till it sits on a seat with its top at `top` (the bench), not on a stool of its own height. */
+  /**
+   * Puts a seated rider at the height where it sits on a seat whose top is at `top` (world y, the
+   * bench), not on a stool of its own height. Again each frame: the model dressed later has hips of its own.
+   */
   seat?(id: EntityId, activity: ActivityId, top: number): void;
   despawn(id: EntityId, fall: boolean): void;
 }
 
-/** How high a rig sits, as high as its stool in the street (`ActivityProps.update`): the seated pose's hips less the thigh. */
-export const seatHeightOf = (rig: CharacterRig, activity: ActivityId): number => rig.legL.position.y + plantedOffset(rig, activityJoints(activity, 0)).y - 0.1;
+/**
+ * How high a rig sits over the ground under its feet: the seated pose's hips less the thigh, as its stool in
+ * the street (`ActivityProps.update`). A dressed model's hips are its own (`rig.hips`, a tall man's
+ * 1.12 m, a girl's 0.87 m), not the procedural rig's 0.79 m under it.
+ */
+export const seatHeightOf = (rig: CharacterRig, activity: ActivityId): number =>
+  (rig.hips ?? rig.legL.position.y) + plantedOffset(rig, activityJoints(activity, 0)).y - 0.1;
 
 /** The metro's riders are characters like any other, with their activities (ADR-0040). */
 export const rideCastOf = (characters: CharacterViews, activities: CharacterActivities): RideCast => ({
@@ -67,7 +75,9 @@ export const rideCastOf = (characters: CharacterViews, activities: CharacterActi
   seat: (id, activity, top) => {
     const rig = characters.rigOf(id);
     const t = characters.transformOf(id);
-    if (rig && t) characters.move(id, { ...t, position: { ...t.position, y: t.position.y + top - seatHeightOf(rig, activity) } });
+    if (!rig || !t) return;
+    const y = top - seatHeightOf(rig, activity);
+    if (Math.abs(y - t.position.y) > 1e-4) characters.move(id, { ...t, position: { ...t.position, y } });
   },
   despawn: (id, fall) => {
     activities.forget(id);
@@ -96,6 +106,8 @@ export class MetroRide {
   private readonly layers = new Map<LayerKind, Mesh>();
   private ride: MetroRideView | null = null;
   private riders: EntityId[] = [];
+  /** The riders on the bench and the world height of its top under them. */
+  private seated: { id: EntityId; activity: ActivityId; top: number }[] = [];
   private time = 0;
   private calm = false;
 
@@ -145,6 +157,7 @@ export class MetroRide {
     const sway = carSway(this.time, this.calm);
     const eye = at({ x: RIDER_EYE.x + sway.dx, y: RIDER_EYE.y + sway.dy, z: RIDER_EYE.z });
     this.deps.camera.setReferenceView(eye, at(RIDER_LOOK));
+    for (const s of this.seated) this.deps.cast.seat?.(s.id, s.activity, s.top);
   }
 
   /** After the camera rig: the car's roll on top of the seated view. */
@@ -159,6 +172,7 @@ export class MetroRide {
     this.show(false);
     for (const id of this.riders) this.deps.cast.despawn(id, false);
     this.riders = [];
+    this.seated = [];
     for (const i of [0, 1]) this.deps.materials.removeLight(`metro-${i}`);
     this.deps.camera.setReferenceView(null);
   }
@@ -200,7 +214,11 @@ export class MetroRide {
       cast.holster(id);
       if (r.activity) cast.setActivity?.(id, r.activity);
       // The pose sits on a stool of the rider's own height; the bench is as high as it is.
-      if (r.bench && r.activity && isSeated(r.activity)) cast.seat?.(id, r.activity, BENCH_TOP);
+      if (r.bench && r.activity && isSeated(r.activity)) {
+        const seat = { id, activity: r.activity, top: at({ ...r.at, y: BENCH_TOP }).y };
+        cast.seat?.(seat.id, seat.activity, seat.top);
+        this.seated.push(seat);
+      }
       this.riders.push(id);
     });
   }
