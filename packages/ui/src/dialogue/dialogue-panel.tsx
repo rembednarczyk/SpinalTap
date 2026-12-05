@@ -8,9 +8,11 @@ import "./dialogue.css";
 const NO_LINES: readonly never[] = [];
 
 const Conversation = ({ dialogue }: { dialogue: DialogueVm }) => {
-  const wheel = useDialogueWheel(dialogue, useDialogueIntents());
+  // The job's card paid in this talk lies over it and has the input till it is closed (G-1116).
+  const held = useUi((s) => s.debrief !== null);
+  const wheel = useDialogueWheel(dialogue, useDialogueIntents(), held);
   return (
-    <div className="dialogue ui-layer" data-testid="dialogue">
+    <div className="dialogue ui-layer" data-testid="dialogue" inert={held}>
       <DialogueWheel slots={wheel.slots} hot={wheel.hot} onPoint={wheel.point} onPick={wheel.pick} />
       <DialogueLog history={dialogue.history ?? NO_LINES} lines={dialogue.lines} />
     </div>

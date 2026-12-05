@@ -3,10 +3,11 @@ import type { StaticProp } from "../builders";
 import { lazyArray, lazyMap } from "../lazy";
 import { breakGrid } from "./breaklines";
 import { chunkTerrain } from "./chunk-terrain";
-import { FLIGHT_CELL, type Pad, flightGrid, refineGrid, shapeGrid } from "./shape";
+import { FLIGHT_CELL, type GroundRect, type Pad, type Ramp, flightGrid, refineGrid, shapeGrid } from "./shape";
 import { bridgeDeckAt, deckGroundAt } from "./decks";
-import { DIG_PADS, FLIGHT_RAMPS, MAP_CHUNKS, PADS, RAMPS, STEEP_WAYS } from "./sites";
-import { surfaceLiftAt } from "./roads";
+import { DIG_PADS, MAP_CHUNKS, PADS } from "./sites";
+import { STEEP_WAYS, decksNear, flightRampsNear, rampsNear, waysNear } from "./terrain-items";
+import { surfaceLiftAt } from "./surfaces";
 
 const inside = (b: { minX: number; maxX: number; minZ: number; maxZ: number }, x: number, z: number): boolean => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ;
 
@@ -43,14 +44,20 @@ export const siteGrid = (g: TerrainGrid, pads: readonly Pad[] = DIG_PADS): Terra
  * refined under them (`siteGrid`). The steps under retaining walls (`breaklines.ts`, T-351) are
  * laid after them, on a grid refined to `BREAK_CELL`, with the flights between the walls.
  */
-export const laidGrid = (c: { readonly terrain: TerrainGrid }): TerrainGrid =>
-  breakGrid(shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, RAMPS)), FLIGHT_RAMPS), DIG_PADS, FLIGHT_RAMPS));
+export const laidGrid = (c: { readonly terrain: TerrainGrid; readonly bounds: GroundRect }): TerrainGrid => laidWith(c, rampsNear(c.bounds), flightRampsNear(c.bounds));
+
+/**
+ * `laidGrid` with the ramps given (`RAMPS` and `FLIGHT_RAMPS` over the whole map, the pass before
+ * ADR-0115 B3b; the chunk's own take those of the items near it, the same at every point).
+ */
+export const laidWith = (c: { readonly terrain: TerrainGrid }, ramps: readonly Ramp[], flights: readonly Ramp[]): TerrainGrid =>
+  breakGrid(shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, ramps)), flights), DIG_PADS, flights));
 
 /**
  * The terrain by chunk (ADR-0115): a chunk's grid is computed the first time it is read, from its
  * own and its neighbours', to the bit what the pass over the whole map gives (`chunk-terrain.ts`).
  */
-const TERRAIN = chunkTerrain({ chunks: MAP_CHUNKS, laid: laidGrid, ways: STEEP_WAYS, ground: deckGroundAt });
+const TERRAIN = chunkTerrain({ chunks: MAP_CHUNKS, laid: laidGrid, ways: (box) => (box ? waysNear(box) : STEEP_WAYS), decks: (box) => decksNear(box), ground: deckGroundAt });
 /** The steep ways' stretches laid (G-755), read on the ground walked there: a way on a bridge's deck is not on the bank under it. */
 export const WAY_RAMPS = lazyArray(() => TERRAIN.wayRamps());
 export const SHAPED_TERRAIN: ReadonlyMap<string, TerrainGrid> = lazyMap(

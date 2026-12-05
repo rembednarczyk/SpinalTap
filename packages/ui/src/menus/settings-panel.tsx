@@ -111,6 +111,7 @@ const Accessibility = ({ settings, set }: SectionProps) => {
       <Toggle label="settings.subtitleBackground" on={settings.subtitleBackground} onChange={(subtitleBackground) => set({ subtitleBackground })} />
       <Toggle label="settings.legibleFont" on={settings.legibleFont} onChange={(legibleFont) => set({ legibleFont })} />
       <Toggle label="settings.reduceFlashes" on={settings.reduceFlashes} onChange={(reduceFlashes) => set({ reduceFlashes })} />
+      <Toggle label="settings.uiGlitch" on={settings.uiGlitch} disabled={settings.reduceFlashes} onChange={(uiGlitch) => set({ uiGlitch })} />
       <Toggle label="settings.cameraMotion" on={settings.cameraMotion} onChange={(cameraMotion) => set({ cameraMotion })} />
       <Toggle label="settings.haptics" on={settings.haptics} onChange={(haptics) => set({ haptics })} />
       <Toggle label="settings.untimedBreach" on={settings.untimedBreach} onChange={(untimedBreach) => set({ untimedBreach })} />

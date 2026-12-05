@@ -26,9 +26,10 @@ const scrollsItself = (target: EventTarget | null): boolean => target instanceof
  * Selection on the dialogue wheel (ADR-0039): the highlighted slot and every way to move it or
  * pick it. Keys 1-9 pick a slot at once, the arrows and the mouse wheel move the highlight,
  * E, Enter and Space pick the highlighted one. The highlight starts on the top slot at every
- * new step of the conversation.
+ * new step of the conversation. While `held` (a layer over the talk has the input, G-1116) the
+ * wheel hears no key, stick or pick, and its highlight stays where it was.
  */
-export const useDialogueWheel = (dialogue: DialogueVm, intents: DialogueIntents): DialogueWheelState => {
+export const useDialogueWheel = (dialogue: DialogueVm, intents: DialogueIntents, held = false): DialogueWheelState => {
   const t = useT();
   const endText = t("dialogue.end");
   const slots = useMemo(() => wheelSlots(dialogue, endText), [dialogue, endText]);
@@ -38,18 +39,19 @@ export const useDialogueWheel = (dialogue: DialogueVm, intents: DialogueIntents)
   const pick = useCallback(
     (slot: number) => {
       const action = slots[slot]?.action;
-      if (!action) return;
+      if (!action || held) return;
       // A focused button would otherwise take the next Space or Enter as its own click.
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       if (action.kind === "close") intents.closeDialogue();
       else intents.choose(action.index);
     },
-    [slots, intents],
+    [slots, intents, held],
   );
   // Wheel travel between notches; kept across re-renders so a slow scroll still adds up.
   const travel = useRef(0);
 
   useEffect(() => {
+    if (held) return;
     const onKey = (e: KeyboardEvent) => {
       const n = Number.parseInt(e.key, 10);
       if (n >= 1 && n <= slots.length) {
@@ -84,7 +86,7 @@ export const useDialogueWheel = (dialogue: DialogueVm, intents: DialogueIntents)
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener(PAD_AIM_EVENT, onAim);
     };
-  }, [hot, slots, point, pick]);
+  }, [held, hot, slots, point, pick]);
 
   return { slots, hot, point, pick };
 };

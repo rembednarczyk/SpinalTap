@@ -23,6 +23,7 @@ import { WaitPanel } from "./wait/wait-panel";
 import { EndScreen } from "./ending/end-screen";
 import { UiScaleRoot } from "./scale/use-ui-scale";
 import { useScreenNav } from "./menus/use-screen-nav";
+import { UiGlitch } from "./glitch/ui-glitch";
 
 /**
  * Accessibility settings on the document root (ADR-0028): subtitle size as `--subs-scale` and an
@@ -100,6 +101,7 @@ export const GameUi = ({ store, intents, touch, version }: { store: UiStore; int
   return (
     <UiContext.Provider value={value}>
       <Accessibility />
+      <UiGlitch />
       <UiScaleRoot touch={!!touch} />
       <Screens touch={touch} version={version} />
       <ScreenNav />

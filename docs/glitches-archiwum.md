@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1116 Podsumowanie zlecenia dopiero po wyjściu z rozmowy, po nowym zleceniu
+- Ważność: S3 · Zasięg: każda wypłata zlecenia z tablicy u Kaito, Hany i Genzō
+- Opis: DebriefCard (packages/ui/src/hud/contract-card.tsx) pokazuje się tylko poza rozmową (shown = debrief !== null && !talking), a ink po complete_contract() w contract_payday (m0.ink, także m4-doki.ink, m4-targ.ink) przechodzi do contract_offer i menu. Gracz może wziąć następne zlecenie, zanim zobaczy podsumowanie poprzedniego. Oczekiwane (zgłoszenie użytkownika 5.12): karta w chwili wypłaty, nad rozmową, rozmowa czeka do zamknięcia karty.
+- Status: naprawione (5.12, #1398 scalony); wcześniej: w PR (gałąź fix/podsumowanie-w-rozmowie); wcześniej: w naprawie (gałąź fix/podsumowanie-w-rozmowie, po pistolecie od Kaito)
+- Pakiet właściciela: ui, app
+- Test przyjęcia: test komponentu i test sesji: karta widoczna w trakcie rozmowy zaraz po complete_contract, wybory zablokowane do jej zamknięcia
+- 5.12: karta w chwili wypłaty nad rozmową (warstwa modalna), wybory i pożegnanie zablokowane do zamknięcia (UI + DialogueController), w rozmowie bez zamknięcia po 15 s; ink bez zmian. Poza rozmową pad nie zamyka karty (feedPadMenu przy inControl nie wysyła Enter), zachowanie sprzed zmiany.
+
 ### G-1095 FIGURE_HEIGHT kamery 1,85 m po zmniejszeniu Seki do 1,68 m
 - Ważność: S4 · Zasięg: kamera TPP i kolizje kamery z sufitem
 - Opis: Weryfikator PR #1315 (3.12): camera-rig.ts:34 FIGURE_HEIGHT 1,85 m, Seki od 3.12 ma 1,68 m (skala 1,04). Kamera liczy prześwit nad postacią o 17 cm za wysoko; skutki do pomiaru (ciasne wnętrza, kadr TPP). Razem z EYE_HEIGHT w sim (osobny PR, ADR).
