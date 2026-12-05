@@ -27,15 +27,15 @@ interface Shot {
 }
 
 /** The camera's places round a vehicle at `x` (front +z): three quarters front and back, the side, far, and a car's cabin. */
-const shotsAt = (name: string, x: number, length: number, car: boolean): Shot[] => {
+const shotsAt = (name: string, x: number, length: number, car: boolean, rise = 0): Shot[] => {
   const half = length / 2;
   const look = { x, y: 1.4, z: 0 };
   // The driver's seat as the simulation's (`driverSeat`): 0.42 of the half width to the left, 6.5 % of the length back.
   const seat = { x: x - 0.42 * 0.9, z: -0.065 * length };
   const cabin: Shot[] = car
     ? [
-        { name: `${name}-wnetrze`, position: { x: seat.x, y: 1.0, z: seat.z }, target: { x: seat.x, y: 0.85, z: seat.z + 3 } },
-        { name: `${name}-wnetrze-bok`, position: { x: x + 0.4, y: 1.0, z: seat.z }, target: { x: x - 1.5, y: 0.45, z: seat.z } },
+        { name: `${name}-wnetrze`, position: { x: seat.x, y: rise + 1.0, z: seat.z }, target: { x: seat.x, y: rise + 0.85, z: seat.z + 3 } },
+        { name: `${name}-wnetrze-bok`, position: { x: x + 0.4, y: rise + 1.0, z: seat.z }, target: { x: x - 1.5, y: rise + 0.45, z: seat.z } },
       ]
     : [];
   return [
@@ -75,13 +75,15 @@ test("shots of the vehicles' looks", async ({ page }) => {
   // load and the vehicles to take their looks, the camera among them.
   await page.evaluate(() => (window as unknown as { __lublin: Api }).__lublin.camera({ x: 0, y: 2, z: 8 }, { x: 0, y: 1, z: 0 }));
   await page.waitForTimeout(8_000);
-  const lengths: Record<string, number> = { sedan: 4.5, hatchback: 4.1, taxi: 4.6, van: 5, delivery: 5.8, trolleybus: 12 };
+  const lengths: Record<string, number> = { sedan: 4.5, hatchback: 4.1, taxi: 4.6, van: 5, delivery: 5.8, trolleybus: 12, "tessen-hover": 4.6 };
+  // Tessen's patrol car's cabin over its pods (ADR-0116): her hips 1.01 m up at its hover, a car's 0.33 m.
+  const rises: Record<string, number> = { "tessen-hover": 0.68 };
   for (const [hour, tag] of [
     [13, "dzien"],
     [23, "noc"],
   ] as const) {
     for (const [i, [name, model]] of bodies.entries()) {
-      for (const s of shotsAt(name, i * GAP, lengths[model] ?? 5, model !== "trolleybus")) {
+      for (const s of shotsAt(name, i * GAP, lengths[model] ?? 5, model !== "trolleybus", rises[model] ?? 0)) {
         await page.evaluate(
           ([h, p, t]) => {
             const api = (window as unknown as { __lublin: Api }).__lublin;
