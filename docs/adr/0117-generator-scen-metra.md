@@ -72,3 +72,9 @@ Co najmniej 30 scenek w ink en i pl (polski świadomie): pora (noc, ranek), pogo
 - Bez zmiany zapisu, symulacji i złotych hashy (metro nie jest w przebiegu podłogi).
 - Nowa scenka to knot w obu plikach ink i wiersz w `METRO_SCENES`; numeracja knotów przestaje mieć znaczenie (`createKnotPool` zostaje dla radia).
 - Polski katalog ink zmieniony świadomie: zapowiedzi stacji wyszły ze scenek do `metro_stop_<id>`, za długie linie skrócone.
+
+## Wykonanie (etap 1, 5.12)
+- `core/world/metro-scene.ts`: fakty, kryteria, szczegółowość, `pickMetroScene`, `metroRoute`, `readSeconds`; `narrative/src/metro-scenes.ts`: `METRO_SCENES` i `metroStopKnot`; `app/controllers/metro-scenes.ts` (`MetroScenes`: fakty z domeny, ziarno, okno pamięci) i `app/presenters/metro-ride-lines.ts` (`planRideLines`, `lineAt`). `MetroController` bierze skrypt przejazdu zamiast puli `metro_ride_`.
+- Zapowiedzi (20 znaków/s, z „Tsugi wa … Next stop: …”): od 2,35 s (Plac Zamkowy, en) do 3,25 s (Nabrzeże Bystrzycy, pl). Na scenkę zostaje w 7 s ok. 3,75 s, w 9 s ok. 5,75 s, w 11 s ok. 7,75 s.
+- Reguły dziesięciu scenek: stacja docelowa (1 Plac Litewski, 2 Brama Krakowska, 4 Nabrzeże), trasa przez Nabrzeże (3), deszcz (7), `killed:hebi_courier` (9), godziny 23–4 (10), bez warunków (5, 6, 8). Na 7 s pasują 1, 2 i 8, reszta na 9 s i dłużej. Linie skrócone w obu językach (np. scenka 7 z ok. 260 do ok. 115 znaków).
+- Przykład (Plac Litewski → Nabrzeże, 0:00, en): 0,00 s zapowiedź Bramy Krakowskiej, 2,84 s „Mom, why is that man sleeping standing up?”, 5,10 s „He works for Tessen, sweetie. That's how they rest.”, 7,83 s zapowiedź Nabrzeża (Plac Zamkowy wypadł, bo się nie mieścił).
