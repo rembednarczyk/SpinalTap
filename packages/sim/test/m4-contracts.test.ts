@@ -9,7 +9,7 @@ import {
   takenFlag,
 } from "@seki/core";
 import { CONTRACT_ITEM_SPOTS, HANA_SPOT, OYAJI_MAX_HP, SIM_HZ, STALL_KEEPERS, Simulation, ground, stateHash } from "../src";
-import { byKey, byOyaji, collect, input, run, teleportPlayer, debriefExtras, untilCrew } from "./helpers";
+import { byKey, byOyaji, collect, input, metKaito, run, teleportPlayer, debriefExtras, untilCrew } from "./helpers";
 
 /** A point on the ground at (x, z) (the terrain of ADR-0045). */
 const at = (x: number, z: number) => ground(x, z);
@@ -133,6 +133,8 @@ describe("delivery (Kaito → Hana, against the clock)", () => {
 });
 
 describe("retrieval (Hana's crate from the Hebi stash)", () => {
+  // Hana's jobs come after Kaito's first word (`met_fixer`): the stash's crew fights her as in the game (G-1120).
+  const newGame = () => metKaito(Simulation.create({ seed: 4 }));
   const crateOf = (sim: Simulation, c: Contract) => byKey(sim, contractItemKey(c.id));
   const grab = (sim: Simulation) => {
     // In the shelter under T2 (ADR-0074 stage 5d2): east of the crate on its floor, facing it.
@@ -142,7 +144,7 @@ describe("retrieval (Hana's crate from the Hebi stash)", () => {
   };
 
   it("spawns guards and the crate; taking the crate clears the job; Hana pays", () => {
-    const sim = Simulation.create({ seed: 4 });
+    const sim = newGame();
     toMarket(sim);
     const c = accept(sim, "retrieve");
     expect(c).toMatchObject({ kind: "retrieve", siteId: "hebi_stash", status: "active" });
@@ -168,7 +170,7 @@ describe("retrieval (Hana's crate from the Hebi stash)", () => {
   });
 
   it("killing the guards alone does not clear it", () => {
-    const sim = Simulation.create({ seed: 4 });
+    const sim = newGame();
     toMarket(sim);
     const c = accept(sim, "retrieve");
     killAll(sim, c);
@@ -177,7 +179,7 @@ describe("retrieval (Hana's crate from the Hebi stash)", () => {
   });
 
   it("the crate waits in its chunk and in the save; once taken it never comes back", () => {
-    const sim = Simulation.create({ seed: 4 });
+    const sim = newGame();
     // Accepted far away: the crate is registered, not spawned.
     const c = accept(sim, "retrieve");
     expect(crateOf(sim, c)).toBeUndefined();
@@ -197,7 +199,7 @@ describe("retrieval (Hana's crate from the Hebi stash)", () => {
   });
 
   it("a save in the middle of the raid continues exactly like the original", () => {
-    const sim = Simulation.create({ seed: 4 });
+    const sim = newGame();
     toMarket(sim);
     accept(sim, "retrieve");
     run(sim, 30);

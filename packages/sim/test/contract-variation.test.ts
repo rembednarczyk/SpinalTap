@@ -4,7 +4,7 @@ import { BAR_SPOT, CONTRACT_SITE_SPAWNS, SITE_PLANS, SIM_HZ, Simulation, drinker
 import { ambushFlag, dayFlag, decoyTag } from "../src/world/contract-plan";
 import { lineOfSight } from "../src/world/hitscan";
 import { straightWalk } from "../src/systems/ai/steering";
-import { byKey, collect, run, teleportPlayer } from "./helpers";
+import { byKey, collect, metKaito, run, teleportPlayer } from "./helpers";
 
 const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
 const hash = (sim: Simulation) => stateHash(sim.snapshot(null, "t", ""));
@@ -17,6 +17,8 @@ const withJob = (job: Contract, at: Vec3, hour = 23): Simulation => {
   const player = { ...snap.entities.find((e) => e.key === "player")!, position: at };
   const entities = [...snap.entities.filter((e) => e.key !== "player"), player];
   const sim = Simulation.fromSnapshot({ ...snap, entities, domain: { ...snap.domain, clock, contracts: { active: job, completed: 2 } } });
+  // A job comes after Kaito's first word (`met_fixer`): its crew fights her as in the game (G-1120).
+  metKaito(sim);
   run(sim, 2);
   return sim;
 };

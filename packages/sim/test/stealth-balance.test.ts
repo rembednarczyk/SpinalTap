@@ -3,7 +3,7 @@ import { type EnemyTypeId, angleTo } from "@seki/core";
 import { SIM_DT, Simulation, gangerEntity, w3, type Entity } from "../src";
 import { chestOf, eyeOf, lineOfSight } from "../src/world/hitscan";
 import { giveLead } from "../src/systems/ai/ganger-perception";
-import { input, run, teleportPlayer } from "./helpers";
+import { input, metKaito, run, teleportPlayer } from "./helpers";
 import { CROUCH, DRY_DUSK, emptySquare, enemyAt, secondsToAlarm } from "./stealth-scenes";
 
 /*
@@ -19,7 +19,8 @@ const offFacing = (g: Entity, x: number, z: number): number => Math.abs(angleTo(
 
 /** W-3's pickup yard (seed 7, ADR-0082): the player south of the container facing east, a Hebi ganger behind it by the basin, looking away. */
 const containerYard = (): { sim: Simulation; g: Entity } => {
-  const sim = Simulation.create({ seed: 7 });
+  // Past met_fixer: the ganger is her enemy, not one sparing an unarmed new game (G-1120).
+  const sim = metKaito(Simulation.create({ seed: 7 }));
   const at = w3(2526.5, 0, 444.4);
   teleportPlayer(sim, at, Math.PI / 2);
   sim.step();

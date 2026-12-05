@@ -4,7 +4,7 @@ import { type Entity, SIM_HZ, Simulation, gangerEntity, stateHash } from "../src
 import { PAUSE_MIN, novice, sidestepProbes } from "../src/systems/ai/ganger-tactic";
 import { toughen } from "../src/world/factory";
 import { BYSTRZYCA_FENCE, barrierFloor, barrierSim, off, pieceAt } from "./fixtures/barrier-floor";
-import { byKey, collect, streetSim, teleportPlayer } from "./helpers";
+import { byKey, collect, metKaito, streetSim, teleportPlayer } from "./helpers";
 import { setProfile } from "./difficulty-scenes";
 
 /*
@@ -243,7 +243,8 @@ describe("a gunner's burst and sidestep in the save (ADR-0089 stage 3)", () => {
     // The player at level 8, the top of Krakowskie's band: the guard is no novice (stage 5) and steps aside.
     const fresh = Simulation.create({ seed: 11 }).snapshot(null, "t", "");
     const progression = { ...INITIAL_PROGRESSION, level: 8, xp: xpForLevel(8) };
-    const sim = Simulation.fromSnapshot({ ...fresh, domain: { ...fresh.domain, progression } });
+    // Past Kaito's first word: the courier by the guard joins the fight as he did before G-1120.
+    const sim = metKaito(Simulation.fromSnapshot({ ...fresh, domain: { ...fresh.domain, progression } }));
     const guard = byKey(sim, "guard")!;
     expect(novice(guard)).toBe(false);
     teleportPlayer(sim, { x: guard.position.x, y: guard.position.y, z: guard.position.z - 11 });
