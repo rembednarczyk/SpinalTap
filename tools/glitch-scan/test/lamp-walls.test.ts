@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type BarrierKind, type StreetPropItem, barrierVariant } from "../../../packages/core/src";
-import { lampsInLowWalls } from "./lamp-walls";
+import { lampsInLowWalls, lampsOnMonuments } from "./lamp-walls";
 
 /**
  * The glitch scan's check `lamp-in-low-wall` (G-1122) on a wall along x from -4 to 4 m: a lamp
@@ -37,5 +37,22 @@ describe("lamp-in-low-wall (G-1122)", () => {
     expect(lampsInLowWalls([lamp("lamp-park", 0, 0, 2)], [wall("wall")], gap)).toEqual([]);
     expect(lampsInLowWalls([lamp("lamp-wall-lantern", 0, 0, 0.2)], [wall("wall")], gap)).toEqual([]);
     expect(lampsInLowWalls([lamp("lamp-park", 0, 0, 0.2)], [wall("wall")], [piece("wall", -4, -2.5), piece("wall", 2.5, 4)])).toEqual([]);
+  });
+});
+
+describe("lamp-on-monument-wall (G-1122)", () => {
+  const ruins = new Set(["w-ruin"]);
+  it("finds a lamp on the crown of a low city wall and of a ruin's foundations, not of a garden wall", () => {
+    expect(lampsOnMonuments([lamp("lamp-park", 0, 1, 0)], [wall("city-wall")], [piece("city-wall", -4, 4)], ruins).map((f) => f.what)).toEqual(["lamp-park: on a monument's wall"]);
+    const ruin = { ...wall("wall", 0.5), id: "w-ruin" };
+    expect(lampsOnMonuments([lamp("lamp-pastoral", 0, 0.5, 0)], [ruin], [piece("wall", -4, 4, 0.5)], ruins).map((f) => f.at)).toEqual(["0.0,0.0"]);
+    expect(lampsOnMonuments([lamp("lamp-pastoral", 0, 0.5, 0)], [{ ...ruin, id: "w-garden" }], [piece("wall", -4, 4, 0.5)], ruins)).toEqual([]);
+  });
+
+  it("leaves a lamp beside a monument's wall, and a wall lantern on it, alone", () => {
+    const ruin = { ...wall("wall", 0.5), id: "w-ruin" };
+    expect(lampsOnMonuments([lamp("lamp-pastoral", 0, 0, 0.8)], [ruin], [piece("wall", -4, 4, 0.5)], ruins)).toEqual([]);
+    expect(lampsOnMonuments([lamp("lamp-pastoral", 0, 0, 0)], [ruin], [piece("wall", -4, 4, 0.5)], ruins)).toEqual([]);
+    expect(lampsOnMonuments([lamp("lamp-wall-lantern", 0, 2, 0)], [wall("city-wall", 2)], [piece("city-wall", -4, 4, 2)], ruins)).toEqual([]);
   });
 });

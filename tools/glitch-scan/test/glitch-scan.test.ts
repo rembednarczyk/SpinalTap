@@ -102,7 +102,10 @@ import { busStopOnFill, cityFillWorld, kerbFillWideEstimated } from "./kerb-fill
 import { canopyWithoutTree } from "./canopy-trees";
 import { stallsOnPosts } from "./canopy-posts";
 import { lampsInCrown } from "./lamp-crown";
-import { drawnCrown, drawnStreetPieces, lampsInLowWalls, mapWalls } from "./lamp-walls";
+import { drawnCrown, drawnStreetPieces, lampsInLowWalls, lampsOnMonuments, mapWalls } from "./lamp-walls";
+import { lampBaseFaults } from "./lamp-piers";
+import { propModel } from "../../../packages/engine/src/renderer/mapcity/prop-models";
+import { shapeOf } from "../../../packages/engine/src/renderer/mapcity/prop-shapes";
 import { propsSunk } from "./prop-sunk";
 import { bikeWheelsFloating } from "./bike-wheels";
 import { treesThroughDeck } from "./tree-deck-crown";
@@ -176,7 +179,7 @@ import { geoToWorld } from "../../osm-import/src/project.ts";
 import { cityVenueBoards } from "../../osm-import/src/venue-boards.ts";
 import { CROWD_LANES, CROWD_SPOTS } from "../../../packages/sim/src/content/crowd";
 import { ACTIVITY_SPOTS } from "../../../packages/sim/src/content/activity-spots";
-import { FARA_RUIN_AREA } from "../../../packages/sim/src/content/lublin/fara-pad";
+import { FARA_RUIN_AREA, FARA_RUIN_IDS } from "../../../packages/sim/src/content/lublin/fara-pad";
 import { INTERIORS, interiorAt } from "../../../packages/sim/src/content/interior-areas";
 import { CLINIC_DOOR, KOI_DOOR } from "../../../packages/sim/src/content/interiors";
 import { CAPSULE_DOOR, CAPSULE_SITE } from "../../../packages/sim/src/content/capsule-room";
@@ -2710,6 +2713,19 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "lamp-in-low-wall": () => {
     const pieces = drawnStreetPieces(WORLD_SCENERY);
     return lampsInLowWalls(pieces, mapWalls(MAP_CHUNKS), pieces);
+  },
+  /**
+   * A street lamp on a low wall's crown whose drawn base hangs over the wall's faces or stacks its own pedestal on a plinth, not a
+   * balustrade's pier (G-1122, the curator's review of #1408, `lamp-piers.ts`): the renderer's model of each lamp as drawn.
+   */
+  "lamp-plinth-overhang": () => {
+    const pieces = drawnStreetPieces(WORLD_SCENERY);
+    return lampBaseFaults(pieces, pieces, (l) => propModel(l.prop, shapeOf(l.prop, l.variant)).sink);
+  },
+  /** A street lamp on the crown of a monument's wall: the city walls, the parish church's foundations (G-1122, `lamp-walls.ts`). */
+  "lamp-on-monument-wall": () => {
+    const pieces = drawnStreetPieces(WORLD_SCENERY);
+    return lampsOnMonuments(pieces, mapWalls(MAP_CHUNKS), pieces, new Set(FARA_RUIN_IDS));
   },
   /** A tree OSM names a genus of the renderer's models (`genus`, `species`: Quercus, Populus...) drawn as another one: the oaks and the "Baobab" of Plac Litewski as limes and maples (G-423, `tree-species.ts`). */
   "tree-species-ignored": () => treesOfOtherSpecies(cityNamedTrees(), Object.values(WORLD_STREET_PROPS).flat()),

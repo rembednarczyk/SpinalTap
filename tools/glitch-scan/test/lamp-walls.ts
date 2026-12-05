@@ -20,6 +20,7 @@ type Pt = { readonly x: number; readonly z: number };
 
 /** A low wall of the map: its kind, its height, its world polyline. */
 export interface ScanWall {
+  readonly id?: string;
   readonly kind: BarrierKind;
   readonly height: number;
   readonly line: readonly Pt[];
@@ -78,6 +79,7 @@ export const drawnStreetPieces = (scenery: readonly Placed[]): StreetPropItem[] 
 
 /** A map's barrier as the chunks hold it: its line in flat x, z pairs. */
 interface ChunkWall {
+  readonly id: string;
   readonly kind: BarrierKind;
   readonly height: number;
   readonly line: readonly number[];
@@ -87,6 +89,7 @@ interface ChunkWall {
 export const mapWalls = (chunks: readonly { readonly barriers?: readonly ChunkWall[] }[]): ScanWall[] => chunks.flatMap((c) => (c.barriers ?? []).map(wallOf));
 
 const wallOf = (b: ChunkWall): ScanWall => ({
+  id: b.id,
   kind: b.kind,
   height: b.height,
   line: Array.from({ length: b.line.length >> 1 }, (_, k) => ({ x: b.line[2 * k]!, z: b.line[2 * k + 1]! })),
@@ -116,6 +119,31 @@ export const lampsInLowWalls = (lamps: readonly StreetPropItem[], walls: readonl
     if (distanceToPiece(l, q.x, q.z) < s.half && Math.abs(l.y - crown) > CROWN_TOLERANCE) {
       out.push({ at, what: `${l.prop}: its foot ${(l.y - crown).toFixed(2)} m off the low wall's crown` });
     }
+  }
+  return out;
+};
+
+/** A lamp's foot within this of a monument's crown stands on it (m). */
+const ON_MONUMENT = 0.05;
+
+/**
+ * `lamp-on-monument-wall` (G-1122, the curator's review of #1408): a standing lamp on the crown of a
+ * monument's wall, the city walls or a ruin's foundations (`ruins`, the ids of their lines), however
+ * low. In Lublin the lamps stand beside the relics of the walls and of the parish church, never on
+ * them. Read from the map's lines and the drawn pieces and lamps.
+ */
+export const lampsOnMonuments = (lamps: readonly StreetPropItem[], walls: readonly ScanWall[], pieces: readonly StreetPropItem[], ruins: ReadonlySet<string>): Finding[] => {
+  const lines = walls.filter((w) => w.kind === "city-wall" || (w.id !== undefined && ruins.has(w.id))).flatMap((w) => w.line.slice(1).map((b, k) => ({ a: w.line[k]!, b })));
+  const onLine = (p: StreetPropItem) => lines.some(({ a, b }) => segmentDistance(p.x, p.z, a.x, a.z, b.x, b.z) < 0.05);
+  const monument = pieces.filter((p) => p.prop === "barrier" && (barrierLayout(p.variant).kind === "city-wall" || onLine(p)));
+  const out: Finding[] = [];
+  for (const l of lamps) {
+    if (!STANDING.has(l.prop)) continue;
+    const crown = drawnCrown(
+      monument.filter((p) => Math.abs(p.x - l.x) < 8 && Math.abs(p.z - l.z) < 8),
+      l,
+    );
+    if (crown !== null && Math.abs(l.y - crown) <= ON_MONUMENT) out.push({ at: `${l.x.toFixed(1)},${l.z.toFixed(1)}`, what: `${l.prop}: on a monument's wall` });
   }
   return out;
 };
