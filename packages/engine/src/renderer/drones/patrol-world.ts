@@ -14,7 +14,7 @@ import { propModel } from "../mapcity/prop-models";
 import { PROP_BLOCK } from "../mapcity/prop-shapes";
 import { POLE_REACH, isPoleLamp, poleCables, polePairs } from "../mapcity/utility-poles";
 import { DRONE_SURFACES, streetAxes, worldRing } from "./drone-world";
-import { type AirPost, type AirPrism, PatrolAir, boxRing, runPosts } from "./patrol-air";
+import { type AirPost, type AirPrism, boxRing, patrolAirSteps, runPosts } from "./patrol-air";
 import { drawnPavingOf } from "./patrol-paving";
 import { type Steps, drain } from "./plan-steps";
 import type { PatrolWorld } from "./patrol-lanes";
@@ -56,7 +56,9 @@ type IdOf = (i: number) => EntityId | null;
 /** A list's own ids, its place over `SCENERY_ID_BASE` (a test's list, a scene of its own). */
 const LISTED: IdOf = (i) => SCENERY_ID_BASE + i;
 /** Views read a step while the buildings are put in. */
-const STEP_VIEWS = 256;
+const STEP_VIEWS = 128;
+/** Pieces of furniture of one view read a step (each with its model's envelope and its solid's). */
+const ITEMS_A_STEP = 64;
 
 /** A piece's reach round its foot and its top over it (m): its model's and its solid's. */
 const envelopes = new Map<string, { r: number; top: number }>();
@@ -106,7 +108,10 @@ function* furniturePosts(items: readonly Item[], near: (x: number, z: number) =>
   for (const { view, at } of items) {
     if (view.kind !== "street-props") continue;
     yield;
-    for (const item of view.items) {
+    for (let k = 0; k < view.items.length; k++) {
+      // A view of a big room's detail is hundreds of pieces: `ITEMS_A_STEP` of them a step.
+      if (k > 0 && k % ITEMS_A_STEP === 0) yield;
+      const item = view.items[k] as StreetPropItem;
       // The still crowd stands under the patrols and the decals are flat on the walls and the paving.
       // The map's walls and fences (ADR-0077) stand lower still than the furniture the patrols clear.
       if (item.prop === "figure" || item.prop === "barrier" || DECAL_KINDS.has(item.prop)) continue;
@@ -171,6 +176,8 @@ function* buildingAir(items: readonly Item[], near: (x: number, z: number) => bo
       continue;
     }
     for (const s of findSpans(f, entries.acrossAt)) {
+      // A span a step, its cables' points and what hangs from it (ADR-0115 C2: a building's spans at once took up to 13 ms).
+      yield;
       for (const c of spanCables(s, false, surfaceAt)) posts.push(...runPosts((t) => cablePoint(c, t), Math.hypot(c.b.x - c.a.x, c.b.z - c.a.z), CABLE_R, c.lanterns ? LANTERN_DROP : 0));
       const across = { x: (s.b.x - s.a.x) / s.width, z: (s.b.z - s.a.z) / s.width };
       const mid = { x: (s.a.x + s.b.x) / 2, z: (s.a.z + s.b.z) / 2 };
@@ -211,7 +218,10 @@ export function* patrolWorldSteps(
   const roads: P2[][] = [];
   const squares = new BinIndex();
   const squareRings: P2[][] = [];
-  for (const { view, at } of items) {
+  for (let i = 0; i < items.length; i++) {
+    // The grounds of every view held: `STEP_VIEWS` views a step (ADR-0115 C2: 13-27 ms at once).
+    if (i % STEP_VIEWS === STEP_VIEWS - 1) yield;
+    const { view, at } = items[i] as Item;
     if (view.kind !== "ground" || !DRONE_SURFACES.has(view.surface)) continue;
     const ring = worldRing(view.outline, at);
     if (ring.length < 3) continue;
@@ -223,7 +233,7 @@ export function* patrolWorldSteps(
   const near = nearAxes(axes);
   const built = yield* buildingAir(items, near, surfaceAt, idOf);
   const posts = yield* furniturePosts(items, near);
-  const air = new PatrolAir(built.prisms, [...built.posts, ...posts]);
+  const air = yield* patrolAirSteps(built.prisms, [...built.posts, ...posts]);
   return { axes, roads, air, groundAt, quietAt, surfaceAt, squareAt };
 }
 

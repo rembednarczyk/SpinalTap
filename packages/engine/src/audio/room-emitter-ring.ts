@@ -1,5 +1,6 @@
-import { SCENERY_NEAR_RADIUS, SCENERY_NEAR_UNLOAD_RADIUS, type Vec3 } from "@seki/core";
+import type { Vec3 } from "@seki/core";
 import { type SceneryCatalog, WORLD_SCENERY_CATALOG } from "@seki/sim";
+import { nearRing } from "./near-ring";
 import { type RoomEmitter, roomEmittersOf } from "./room-sound-map";
 
 /** The rooms' emitters round a place (the listener's): the same array while the chunks round it stay the same. */
@@ -15,18 +16,12 @@ export type EmittersAt = (at: Vec3) => readonly RoomEmitter[];
  */
 export const chunkEmitters = (catalog: SceneryCatalog = WORLD_SCENERY_CATALOG): EmittersAt => {
   const byChunk = new Map<string, readonly RoomEmitter[]>();
-  let inRing: ReadonlySet<string> = new Set();
+  const ring = nearRing();
   let emitters: readonly RoomEmitter[] = [];
   return (at) => {
     const chunks = catalog.chunks();
-    const want = new Set<string>();
-    for (const c of chunks) {
-      const b = c.bounds;
-      const d = Math.hypot(Math.max(b.minX - at.x, 0, at.x - b.maxX), Math.max(b.minZ - at.z, 0, at.z - b.maxZ));
-      if (d <= (inRing.has(c.id) ? SCENERY_NEAR_UNLOAD_RADIUS : SCENERY_NEAR_RADIUS)) want.add(c.id);
-    }
-    if (want.size === inRing.size && [...want].every((c) => inRing.has(c))) return emitters;
-    inRing = want;
+    const want = ring(at, chunks);
+    if (!want) return emitters;
     // In the table's order, whatever order the chunks came in.
     emitters = chunks.flatMap((c) => {
       if (!want.has(c.id)) return [];

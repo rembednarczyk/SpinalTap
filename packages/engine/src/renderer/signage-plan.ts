@@ -85,47 +85,115 @@ const blockOf = (p: ChunkDef["props"][number]): DressBlock | null => {
   return { center: p.center, size: v.size, material: v.material, ...(v.skin ? { skin: v.skin } : {}), ...(v.rungs ? { rungs: v.rungs } : {}), ...(v.slope ? { slope: v.slope } : {}) };
 };
 
+/** A block's half diagonal at most (m): a test checks every block of the chunk table. */
+export const BLOCK_REACH = 45;
+
 /**
- * Plans the signage of every chunk from the chunk table: deterministic per building, nothing
- * placed by hand, so a district the content adds gets its signs too.
+ * How far past a chunk's bounds its signs look (m): a front is open when no block stands within 10 m of it, a sign keeps
+ * 1.5 m clear of the content's neon (4 m across at most), and a block and a neon reach `BLOCK_REACH` from their centres,
+ * which lie within their chunks' bounds (a test checks every prop).
  */
-export const planSignage = (chunks: readonly ChunkDef[] = WORLD_CHUNKS, ground: SignGround = groundY): MeshSink => {
-  const sink = new MeshSink();
+export const SIGN_REACH = 2 * BLOCK_REACH + 10;
+
+/** What a chunk's signs read round it: the blocks that may close a front, the neon to keep clear of, the buildings signed before. */
+interface SignContext {
+  readonly world: readonly DressBlock[];
+  readonly clear: (p: Vec3, pad: number) => boolean;
+  readonly seen: Set<string>;
+}
+
+/** Chunk tables overlap at the seams: a building listed twice is signed once, by the place of its centre. */
+const buildingKey = (b: DressBlock): string => `${b.center.x.toFixed(1)}:${b.center.z.toFixed(1)}`;
+
+const contextOf = (chunks: readonly ChunkDef[], seen: Set<string>): SignContext => {
   const world = chunks.flatMap((c) => c.props.map(blockOf).filter((b): b is DressBlock => b !== null));
   const keepout: Keepout[] = chunks.flatMap((c) => c.props.flatMap((p) => (p.view.kind === "neon" ? [{ center: p.center, size: p.view.size }] : [])));
   const clear = (p: Vec3, pad: number) =>
     !keepout.some((s) => Math.abs(s.center.x - p.x) < s.size.x / 2 + pad && Math.abs(s.center.y - p.y) < s.size.y / 2 + pad && Math.abs(s.center.z - p.z) < s.size.z / 2 + pad);
-  const seen = new Set<string>();
-  for (const chunk of chunks) {
-    const buildings: { b: DressBlock; f: Face }[] = [];
-    for (const prop of chunk.props) {
-      const b = blockOf(prop);
-      if (!b || !isBuilding(b)) continue;
-      // Chunk tables overlap at the seams; a building listed twice is signed once.
-      const key = `${b.center.x.toFixed(1)}:${b.center.z.toFixed(1)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const side = b.skin?.front ?? SIDES.find((s) => faceOpen(b, s, world, 10)) ?? null;
-      if (!side || !faceOpen(b, side, world, 2.5)) continue;
-      const f = faceOf(b, side);
-      buildings.push({ b, f });
-      signBuilding(sink, b, f, clear, ground);
-    }
-    // Holo-ads on the tallest fronts of the chunk.
-    const tall = buildings.filter(({ b }) => b.size.y >= 11 && b.center.y - b.size.y / 2 - ground(b.center.x, b.center.z) < 1).sort((p, q) => q.b.size.y - p.b.size.y || p.b.center.x - q.b.center.x || p.b.center.z - q.b.center.z);
-    tall.slice(0, HOLO_PER_CHUNK).forEach(({ b, f }, i) => {
-      const rand = prng(seedOf(b.center) ^ 0x4010);
-      const w = Math.min(6.5, f.width * (0.45 + rand() * 0.2));
-      const h = Math.min(b.size.y * 0.4, w * (1.1 + rand() * 0.5));
-      const y = Math.min(b.size.y - h / 2 - 0.8, Math.max(6.5 + h / 2, b.size.y * 0.62));
-      const u = (rand() - 0.5) * Math.max(0, f.width - w - 1);
-      const at = f.at(u, y, 1.4);
-      if (!clear(at, 1.5)) return;
-      const color = SIGN_COLORS[(i * 2 + Math.floor(rand() * SIGN_COLORS.length)) % SIGN_COLORS.length] ?? "#00e5ff";
-      flatQuad(sink, f, u, y, 1.4, w, h, tint(color, 1), [rand(), SIGNAGE_KIND.holo]);
-    });
+  return { world, clear, seen };
+};
+
+/** One chunk's signs and holo-ads into the sink. */
+const signChunk = (sink: MeshSink, chunk: ChunkDef, ctx: SignContext, ground: SignGround): void => {
+  const { world, clear, seen } = ctx;
+  const buildings: { b: DressBlock; f: Face }[] = [];
+  for (const prop of chunk.props) {
+    const b = blockOf(prop);
+    if (!b || !isBuilding(b)) continue;
+    const key = buildingKey(b);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const side = b.skin?.front ?? SIDES.find((s) => faceOpen(b, s, world, 10)) ?? null;
+    if (!side || !faceOpen(b, side, world, 2.5)) continue;
+    const f = faceOf(b, side);
+    buildings.push({ b, f });
+    signBuilding(sink, b, f, clear, ground);
   }
+  // Holo-ads on the tallest fronts of the chunk.
+  const tall = buildings.filter(({ b }) => b.size.y >= 11 && b.center.y - b.size.y / 2 - ground(b.center.x, b.center.z) < 1).sort((p, q) => q.b.size.y - p.b.size.y || p.b.center.x - q.b.center.x || p.b.center.z - q.b.center.z);
+  tall.slice(0, HOLO_PER_CHUNK).forEach(({ b, f }, i) => {
+    const rand = prng(seedOf(b.center) ^ 0x4010);
+    const w = Math.min(6.5, f.width * (0.45 + rand() * 0.2));
+    const h = Math.min(b.size.y * 0.4, w * (1.1 + rand() * 0.5));
+    const y = Math.min(b.size.y - h / 2 - 0.8, Math.max(6.5 + h / 2, b.size.y * 0.62));
+    const u = (rand() - 0.5) * Math.max(0, f.width - w - 1);
+    const at = f.at(u, y, 1.4);
+    if (!clear(at, 1.5)) return;
+    const color = SIGN_COLORS[(i * 2 + Math.floor(rand() * SIGN_COLORS.length)) % SIGN_COLORS.length] ?? "#00e5ff";
+    flatQuad(sink, f, u, y, 1.4, w, h, tint(color, 1), [rand(), SIGNAGE_KIND.holo]);
+  });
+};
+
+/**
+ * Plans the signage of every chunk of the table at once: deterministic per building, nothing placed by hand, so a
+ * district the content adds gets its signs too. The whole city, for the tests and the tools: the game signs the chunks
+ * of its far ring (`chunkSignage`), each the same as here.
+ */
+export const planSignage = (chunks: readonly ChunkDef[] = WORLD_CHUNKS, ground: SignGround = groundY): MeshSink => {
+  const sink = new MeshSink();
+  const ctx = contextOf(chunks, new Set());
+  for (const chunk of chunks) signChunk(sink, chunk, ctx, ground);
   return sink;
+};
+
+/** `planSignage` chunk by chunk: each chunk's part of the whole city's signs, by id (the tests' measure of `chunkSignage`). */
+export const signageParts = (chunks: readonly ChunkDef[] = WORLD_CHUNKS, ground: SignGround = groundY): ReadonlyMap<string, MeshSink> => {
+  const ctx = contextOf(chunks, new Set());
+  return new Map(
+    chunks.map((c) => {
+      const sink = new MeshSink();
+      signChunk(sink, c, ctx, ground);
+      return [c.id, sink] as const;
+    }),
+  );
+};
+
+const gapOf = (a: ChunkDef["bounds"], b: ChunkDef["bounds"]): number => Math.hypot(Math.max(a.minX - b.maxX, 0, b.minX - a.maxX), Math.max(a.minZ - b.maxZ, 0, b.minZ - a.maxZ));
+
+/**
+ * The signage per chunk (ADR-0115 C2): a chunk's part, planned when first asked for and kept, reads the chunk and those
+ * within `SIGN_REACH` of it, and takes the buildings the chunks before it in the table sign (the seams' doubles), so it
+ * is the chunk's part of `planSignage` whatever else is asked, and in whatever order.
+ * Pattern: Spatial Partition (Nystrom, "Game Programming Patterns"), a chunk's neighbours by their bounds; Lazy Load
+ * (Fowler, PoEAA). Unlike World Partition's HLOD the part is no simpler stand-in: the signs are cheap, drawn as they are.
+ */
+export const chunkSignage = (chunks: readonly ChunkDef[] = WORLD_CHUNKS, ground: SignGround = groundY): ((id: string) => MeshSink) => {
+  const parts = new Map<string, MeshSink>();
+  return (id) => {
+    const known = parts.get(id);
+    if (known) return known;
+    const sink = new MeshSink();
+    const at = chunks.findIndex((c) => c.id === id);
+    const chunk = chunks[at];
+    if (chunk) {
+      const near = chunks.filter((c) => gapOf(c.bounds, chunk.bounds) <= SIGN_REACH);
+      const before = near.filter((c) => chunks.indexOf(c) < at);
+      const seen = new Set(before.flatMap((c) => c.props.map(blockOf).flatMap((b) => (b && isBuilding(b) ? [buildingKey(b)] : []))));
+      signChunk(sink, chunk, contextOf(near, seen), ground);
+    }
+    parts.set(id, sink);
+    return sink;
+  };
 };
 
 /** Corner blades and a shop board on one building front, with their reflections. */

@@ -1,5 +1,6 @@
 import type { AudioListenerPose, MusicMood, Vec3 } from "@seki/core";
 import { type ChunkDef, SCENE_RADIOS, type SceneRadio, WORLD_CHUNKS } from "@seki/sim";
+import { nearRing } from "./near-ring";
 import type { RadioStationId } from "./radio-stations";
 import { emitterMix } from "./spatial";
 
@@ -47,19 +48,53 @@ export const sceneSpeakers = (radios: readonly SceneRadio[] = SCENE_RADIOS): Rad
     return station ? [{ position: r.at, station, label: r.label }] : [];
   });
 
-/** Speakers of every chunk (or the ones given), one per venue sign, and the scenes' own (`sceneSpeakers`). */
-export const radioSpeakers = (chunks: readonly ChunkDef[] = WORLD_CHUNKS, radios: readonly SceneRadio[] = SCENE_RADIOS): RadioSpeaker[] => [
-  ...chunks.flatMap((c) =>
-    c.props.flatMap((p) => {
-      if (p.view.kind !== "neon" || !p.view.label) return [];
-      const station = VENUE_STATIONS[p.view.label];
-      // Under the sign, over the door (the signs hang a metre or two above the speakers).
-      const y = Math.max(p.center.y - p.view.size.y / 2 - SPEAKER_DROP, p.center.y - SPEAKER_HEIGHT);
-      return station ? [{ position: { x: p.center.x, y, z: p.center.z }, station, label: p.view.label }] : [];
-    }),
-  ),
-  ...sceneSpeakers(radios),
-];
+/** A chunk's speakers, one per venue sign of its own. */
+const speakersOf = (chunk: ChunkDef): RadioSpeaker[] =>
+  chunk.props.flatMap((p) => {
+    if (p.view.kind !== "neon" || !p.view.label) return [];
+    const station = VENUE_STATIONS[p.view.label];
+    // Under the sign, over the door (the signs hang a metre or two above the speakers).
+    const y = Math.max(p.center.y - p.view.size.y / 2 - SPEAKER_DROP, p.center.y - SPEAKER_HEIGHT);
+    return station ? [{ position: { x: p.center.x, y, z: p.center.z }, station, label: p.view.label }] : [];
+  });
+
+/**
+ * Speakers of every chunk (or the ones given), one per venue sign, and the scenes' own (`sceneSpeakers`): the whole
+ * city, read at once, for the tests and the tools; the game hears those round the listener (`chunkSpeakers`).
+ */
+export const radioSpeakers = (chunks: readonly ChunkDef[] = WORLD_CHUNKS, radios: readonly SceneRadio[] = SCENE_RADIOS): RadioSpeaker[] => [...chunks.flatMap(speakersOf), ...sceneSpeakers(radios)];
+
+/** The speakers round a place (the listener's): the same array while the chunks round it stay the same. */
+export type SpeakersAt = (at: Vec3) => readonly RadioSpeaker[];
+
+/**
+ * The speakers per chunk (ADR-0115 C2): those of the chunks in the scenery's near ring round the listener, with its
+ * hysteresis, each chunk's found once from its signs, in the table's order, and the scenes' own (a short list of the
+ * map's venues, not per chunk). A speaker is heard within `SPEAKER_MAX` (24 m), far inside the ring (700 m), so the
+ * station heard is the one of the whole city; the rest of the city's chunks are not read.
+ * Pattern: Spatial Partition (Nystrom) over the chunks, the listener as the streaming source (World Partition).
+ */
+export const chunkSpeakers = (chunks: readonly ChunkDef[] = WORLD_CHUNKS, radios: readonly SceneRadio[] = SCENE_RADIOS): SpeakersAt => {
+  const byChunk = new Map<string, readonly RadioSpeaker[]>();
+  const ring = nearRing();
+  let scenes: readonly RadioSpeaker[] | null = null;
+  let speakers: readonly RadioSpeaker[] = [];
+  return (at) => {
+    const want = ring(at, chunks);
+    if (!want) return speakers;
+    scenes ??= sceneSpeakers(radios);
+    speakers = [
+      ...chunks.flatMap((c) => {
+        if (!want.has(c.id)) return [];
+        let mine = byChunk.get(c.id);
+        if (!mine) byChunk.set(c.id, (mine = speakersOf(c)));
+        return mine;
+      }),
+      ...scenes,
+    ];
+    return speakers;
+  };
+};
 
 /** Distance at which a speaker is loudest, and beyond which it is silent (a small speaker in a doorway). */
 export const SPEAKER_REF = 3;

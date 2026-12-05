@@ -103,7 +103,11 @@ describe("signage (ADR-0030)", () => {
   it("stays small: one mesh for the whole city", () => {
     expect(plan.vertexCount).toBeLessThan(6000);
     const scene = new Scene(new NullEngine());
-    const signage = new Signage(scene, [...WORLD_CHUNKS, OLD_MARKET_CHUNK], RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene));
+    const table = [...WORLD_CHUNKS, OLD_MARKET_CHUNK];
+    const signage = new Signage(scene, table, RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene));
+    // Signs only the chunks shown (ADR-0115 C2: those of the far ring).
+    expect(signage.mesh).toBeNull();
+    signage.show(table.map((c) => c.id));
     expect(signage.mesh).not.toBeNull();
     expect(scene.meshes.filter((m) => m.material === signage.material)).toHaveLength(1);
     signage.setDaylight(NIGHT_RIG, 0.5);

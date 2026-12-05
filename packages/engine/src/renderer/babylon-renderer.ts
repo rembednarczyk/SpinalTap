@@ -30,6 +30,7 @@ import { W3View, W3_KEEP } from "./tessen-w3/w3-view";
 import { builtRoofOver } from "./built-roofs";
 import { WorldDressing } from "./dressing";
 import { FarCity } from "./far-city";
+import { heldTable } from "./held-table";
 import { MapCitySlot } from "./map-city-slot";
 import type { SiteTexts } from "./mapcity/construction/site-signs";
 import { isMapView } from "./mapcity/map-city";
@@ -126,6 +127,8 @@ export class BabylonRenderer implements RenderPort {
   readonly farCity: FarCity;
   /** Signs, holo-ads and their street reflections, one draw call (ADR-0030). */
   readonly signage: Signage;
+  /** The chunks of the table in the far ring the map city holds, once they changed (ADR-0115 C2): the signage's and the stand-ins'. */
+  private readonly farRing: () => readonly string[] | null;
   /**
    * The simulation's ray through every solid (street furniture too), set by the app: the walls a
    * lying body is laid clear of (G-458). The camera's occluder looks past the furniture.
@@ -232,6 +235,7 @@ export class BabylonRenderer implements RenderPort {
     this.farCity = new FarCity(scene, NIGHT_RIG, options.farCity === false ? [] : world);
     if (options.farCity === false) for (const m of this.farCity.meshes) m.setEnabled(false);
     this.signage = new Signage(scene, world);
+    this.farRing = heldTable(world, this.map.held, "far");
     // Without a kit the dressing goes in with the first chunk; with one, once it is known whether it loaded.
     this.dressing = new WorldDressing(scene, this.materials, options.cityKit ? "pending" : "bare", { built: (m) => this.shadow.addStaticCaster(m) }, world);
     this.cityKit = new CityKitLoader({
@@ -430,6 +434,13 @@ export class BabylonRenderer implements RenderPort {
     this.fx.beginFrame(dt);
     this.cityKit.flush();
     this.props.flush();
+    // The signs and the stand-ins of the chunks in the far ring, as the scenery's views come and go (ADR-0115 C2).
+    const ring = this.farRing();
+    if (ring) {
+      this.signage.show(ring);
+      this.farCity.setRing(ring);
+      this.wet?.invalidate();
+    }
     if (this.dressing.flush()) {
       this.farCity.setResident(this.dressing.residentChunks());
       this.wet?.invalidate();

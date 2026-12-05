@@ -4,7 +4,8 @@ import { type BaseTexture, Constants, DynamicTexture, type Mesh, type Scene, Sha
 import type { LightingRig } from "../npr/lighting";
 import { STREET_FIELD_GLSL, WATER_GLSL } from "../npr/water-mask";
 import { sinkToMesh } from "./dressing";
-import { ATLAS_BLADES, SIGNAGE_BLADES, SIGNAGE_BOARDS, planSignage } from "./signage-plan";
+import { MeshSink } from "./mesh-sink";
+import { ATLAS_BLADES, SIGNAGE_BLADES, SIGNAGE_BOARDS, chunkSignage } from "./signage-plan";
 import { prng } from "./city-kit-data";
 
 const VERTEX = /* glsl */ `
@@ -182,15 +183,24 @@ const drawnAtlas = (scene: Scene): DynamicTexture => {
   return tex;
 };
 
-/** One mesh, one material: every sign, holo-ad and street reflection of the city (ADR-0030). */
+/**
+ * One mesh, one material: every sign, holo-ad and street reflection of the chunks in the far ring (ADR-0030; ADR-0115 C2:
+ * of the chunks shown, `show`, each chunk's part planned once and kept, the mesh put together again when they change).
+ */
 export class Signage {
-  readonly mesh: Mesh | null;
+  private shown: Mesh | null = null;
+  private shownKey: string | null = null;
+  private readonly part: (id: string) => MeshSink;
   readonly material: ShaderMaterial;
   private readonly atlas: BaseTexture;
   private time = 0;
 
   /** `atlas` replaces the drawn one (tests without a canvas). */
-  constructor(scene: Scene, chunks: readonly ChunkDef[] = WORLD_CHUNKS, atlas?: BaseTexture) {
+  constructor(
+    private readonly scene: Scene,
+    private readonly chunks: readonly ChunkDef[] = WORLD_CHUNKS,
+    atlas?: BaseTexture,
+  ) {
     this.atlas = atlas ?? drawnAtlas(scene);
     const m = new ShaderMaterial("signage", scene, { vertexSource: VERTEX, fragmentSource: FRAGMENT }, {
       attributes: ["position", "normal", "color", "uv", "uv2"],
@@ -205,13 +215,30 @@ export class Signage {
     m.setFloat("intensity", 1);
     m.setFloat("reduce", 0);
     this.material = m;
-    const sink = planSignage(chunks);
-    this.mesh = sink.empty ? null : sinkToMesh(scene, "signage", sink, true);
-    if (this.mesh) {
-      this.mesh.material = m;
-      // Spans the whole city: never worth a culling test.
-      this.mesh.alwaysSelectAsActiveMesh = true;
-    }
+    this.part = chunkSignage(chunks);
+  }
+
+  /** The mesh of the chunks shown, null with none or no sign among them. */
+  get mesh(): Mesh | null {
+    return this.shown;
+  }
+
+  /** Signs the chunks given (ids of the table), in the table's order; the same chunks again change nothing. */
+  show(ids: readonly string[]): void {
+    const want = new Set(ids);
+    const chunks = this.chunks.filter((c) => want.has(c.id));
+    const key = chunks.map((c) => c.id).join(" ");
+    if (key === this.shownKey) return;
+    this.shownKey = key;
+    this.shown?.dispose(false, false);
+    this.shown = null;
+    const sink = new MeshSink();
+    for (const c of chunks) sink.append(this.part(c.id));
+    if (sink.empty) return;
+    this.shown = sinkToMesh(this.scene, "signage", sink, true);
+    this.shown.material = this.material;
+    // Spans the chunks of the far ring: never worth a culling test.
+    this.shown.alwaysSelectAsActiveMesh = true;
   }
 
   setDaylight(rig: LightingRig, daylight: number): void {
@@ -232,7 +259,7 @@ export class Signage {
 
   /** Compiles the shader before the first frame that needs it. */
   warmUp(done?: () => void): void {
-    if (!this.mesh) return;
-    this.material.forceCompilation(this.mesh, () => done?.());
+    if (!this.shown) return;
+    this.material.forceCompilation(this.shown, () => done?.());
   }
 }

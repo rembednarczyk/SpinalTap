@@ -15,7 +15,7 @@ const cellOf = (x: number, z: number): number => pairKey(Math.floor(x / CELL), M
 /** At most this many corners' ground heights are kept. */
 const CORNERS_KEPT = 50_000;
 /** Views read a step. */
-const STEP_VIEWS = 256;
+const STEP_VIEWS = 128;
 
 /**
  * A ring's triangles (`triangulate`, three corners each) by the cells their boxes touch. Not core's

@@ -1,14 +1,15 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { ViewDescriptor } from "@seki/core";
-import { type StaticProp, WORLD_CHUNKS, groundY } from "@seki/sim";
+import { type StaticProp, WORLD_CHUNKS, distanceToRect, groundY } from "@seki/sim";
 import { MARKET_PLACE, OLD_MARKET_CHUNK } from "../../sim/test/fixtures/old-market";
 import { describe, expect, it } from "vitest";
 import { Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { WorldDressing } from "../src/renderer/dressing";
+import { PLACED_IN, WorldDressing } from "../src/renderer/dressing";
 import { type DressBlock, isBuilding, isRoadDeck, isWalkedRoof, planDressing } from "../src/renderer/dressing-plan";
 import { DRESS_FLAG, MeshSink } from "../src/renderer/mesh-sink";
 import { blockPreset } from "../src/renderer/props";
+import { shuffled, splitMarket } from "./fixtures/split-market";
 
 type BlockView = Extract<ViewDescriptor, { kind: "block" }>;
 const isBlock = (p: StaticProp): p is StaticProp & { view: BlockView } => p.view.kind === "block";
@@ -147,6 +148,26 @@ describe("WorldDressing", () => {
     expect(dressing.meshes).toHaveLength(0);
     expect(mesh.isDisposed()).toBe(true);
     expect(dressing.residentChunks().size).toBe(0);
+  });
+
+  it("finds a prop's chunk by its placement as the whole table did, reading only the chunks round it (ADR-0115 C2)", () => {
+    // Every prop of the city, and of the old market cut in nine with the props near a seam in both its chunks.
+    for (const table of [WORLD_CHUNKS, splitMarket(3, 2)]) {
+      const owner = new Map<string, string>();
+      const key = (p: { x: number; y: number; z: number }) => `${p.x.toFixed(2)}:${p.y.toFixed(2)}:${p.z.toFixed(2)}`;
+      for (const c of table) for (const p of c.props) if (!owner.has(key(p.center))) owner.set(key(p.center), c.id);
+      // A chunk places its props within its bounds, which the search round a point counts on.
+      const out = table.flatMap((c) => c.props.filter((p) => distanceToRect(p.center.x, p.center.z, c.bounds) > PLACED_IN).map((p) => `${c.id} ${key(p.center)}`));
+      expect(out).toEqual([]);
+      const reads = new Set<string>();
+      const counted = table.map((c) => ({ ...c, get props() { reads.add(c.id); return c.props; } }));
+      const dressing = new WorldDressing(scene, materials, "bare", {}, counted);
+      expect(reads.size).toBe(0);
+      const first = table.find((c) => c.props.length > 0)!;
+      expect(dressing.chunkOf(first.props[0]!.center)).toBe(owner.get(key(first.props[0]!.center)));
+      expect([...reads].every((id) => distanceToRect(first.props[0]!.center.x, first.props[0]!.center.z, table.find((c) => c.id === id)!.bounds) <= PLACED_IN)).toBe(true);
+      for (const c of shuffled(table, 5)) for (const p of c.props) expect(dressing.chunkOf(p.center)).toBe(owner.get(key(p.center)));
+    }
   });
 
   it("bakes vertex flags the dressing material reads", () => {
