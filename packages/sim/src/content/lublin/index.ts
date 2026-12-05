@@ -6,7 +6,7 @@ import { decodePropRow, propsViewOf } from "./props";
 import { LUBLIN_PROP_TABLE } from "./prop-table";
 import type { FlatPoints, LublinBuildingData, LublinChunkData, LublinGroundData, LublinMarkingData } from "./types";
 import { LANDMARK_CLEAR, type NearLandmark, isLandmark, landmarkRing, landmarksWithin, verticalOf } from "./vertical";
-import { boxOfPairs, perChunk } from "./chunk-reach";
+import { type ChunkReach, boxOfPairs, perChunk } from "./chunk-reach";
 import { BUILDING_OVERHANG, MAP_REACH } from "./map-chunks";
 
 export type * from "./types";
@@ -41,21 +41,25 @@ export const toPoints = (flat: FlatPoints): GroundPoint[] => {
   return out;
 };
 
-/** A chunk's landmarks, made the first time a building near it asks (ADR-0115 B3b3). */
-const chunkLandmarks = perChunk((c) => c.buildings.filter(isLandmark).map(landmarkRing));
-
 /**
  * The landmarks near a building its superstructure keeps off (G-050), in the city's order, as
- * `nearLandmarks` of every building gives them: from the chunks whose bounds lie within
+ * `nearLandmarks` of every building gives them: from the chunks of `reach` whose bounds lie within
  * `LANDMARK_CLEAR` and a building's overhang of its outline (ADR-0115 B3b3), so a building reads
- * the landmarks of the chunks round it and of no other.
+ * the landmarks of the chunks round it and of no other. A chunk's landmarks are made the first time
+ * a building near it asks.
  */
-export const landmarksNear = (b: LublinBuildingData): readonly NearLandmark[] | undefined => {
-  if (isLandmark(b)) return undefined;
-  const box = boxOfPairs(b.outline);
-  const at = { minX: box.minX + b.x, maxX: box.maxX + b.x, minZ: box.minZ + b.z, maxZ: box.maxZ + b.z };
-  return landmarksWithin(b, MAP_REACH.near(at, LANDMARK_CLEAR + BUILDING_OVERHANG).flatMap(chunkLandmarks));
+export const landmarksNearIn = (reach: ChunkReach): ((b: LublinBuildingData) => readonly NearLandmark[] | undefined) => {
+  const chunkLandmarks = perChunk((c) => c.buildings.filter(isLandmark).map(landmarkRing));
+  return (b) => {
+    if (isLandmark(b)) return undefined;
+    const box = boxOfPairs(b.outline);
+    const at = { minX: box.minX + b.x, maxX: box.maxX + b.x, minZ: box.minZ + b.z, maxZ: box.maxZ + b.z };
+    return landmarksWithin(b, reach.near(at, LANDMARK_CLEAR + BUILDING_OVERHANG).flatMap(chunkLandmarks));
+  };
 };
+
+/** The landmarks near a building of the map (`landmarksNearIn` over the map's chunks). */
+export const landmarksNear = landmarksNearIn(MAP_REACH);
 
 /**
  * The `building` view of a building, positioned at (x, y, z); given its district, with Lublin

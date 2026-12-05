@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type GroundPoint, pointInRingEvenOdd } from "@seki/core";
+import { type GroundPoint, type Vec3, pointInRingEvenOdd } from "@seki/core";
+import type { ActorDef } from "../src/content/builders";
 import { type LublinTables, lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import type { LublinBuildingData, LublinChunkData } from "../src/content/lublin/types";
 import { BUILDING_OVERHANG, MAP_CHUNKS, MAP_REACH } from "../src/content/lublin/map-chunks";
 import { chunkReach } from "../src/content/lublin/chunk-reach";
-import { buildingWalls, spotAnchor } from "../src/content/lublin/places";
+import { buildingWalls, spotAnchor, spotNear } from "../src/content/lublin/places";
 import { clearedBuilding } from "../src/content/cleared-buildings";
 import { landmarkRing, nearLandmarks } from "../src/content/lublin/vertical";
-import { landmarksNear } from "../src/content/lublin";
+import { landmarksNear, landmarksNearIn } from "../src/content/lublin";
 import { GAME_ACTORS } from "../src/content/street-props";
 import { WORLD_CHUNKS, actorChunkOf } from "../src/content/world-map";
 
@@ -54,13 +55,17 @@ const PLACES: readonly GroundPoint[] = [
 ];
 
 /** Every wall of the map's buildings that stay, in the whole map's order: the scan the grid search stands for. */
-const WHOLE = MAP_CHUNKS.flatMap((c) =>
-  c.buildings.filter((b) => !clearedBuilding(b)).map((b) => {
-    const pts: GroundPoint[] = [];
-    for (let i = 0; i + 1 < b.outline.length; i += 2) pts.push({ x: b.outline[i]! + b.x, z: b.outline[i + 1]! + b.z });
-    return pts;
-  }),
+const WHOLE_BY_CHUNK = new Map(
+  MAP_CHUNKS.map((c) => [
+    c,
+    c.buildings.filter((b) => !clearedBuilding(b)).map((b) => {
+      const pts: GroundPoint[] = [];
+      for (let i = 0; i + 1 < b.outline.length; i += 2) pts.push({ x: b.outline[i]! + b.x, z: b.outline[i + 1]! + b.z });
+      return pts;
+    }),
+  ]),
 );
+const WHOLE = MAP_CHUNKS.flatMap((c) => WHOLE_BY_CHUNK.get(c)!);
 const scanNearest = (x: number, z: number, facing: boolean) => {
   let best = { x, z, d: Infinity };
   for (const pts of WHOLE) {
@@ -118,6 +123,27 @@ describe("places by map tile (ADR-0115 B3b3)", () => {
     }
   });
 
+  it("gives the whole map's answer to a first question, each asked of walls with nothing in yet, off the map too", () => {
+    // The outlines of a chunk made once, for the many fresh walls below.
+    const fresh = () => buildingWalls(MAP_CHUNKS, MAP_REACH, (c) => WHOLE_BY_CHUNK.get(c)!);
+    const all = buildingWalls(MAP_CHUNKS, { near: () => MAP_CHUNKS, order: (c) => MAP_REACH.order(c) });
+    // The overhanging buildings' corners off their chunks, nudged in: a point the chunk under it lists no wall of.
+    const over = MAP_CHUNKS.flatMap((c) =>
+      c.buildings.flatMap((b) => {
+        const pts: GroundPoint[] = [];
+        for (let i = 0; i + 1 < b.outline.length; i += 2) pts.push({ x: b.outline[i]! + b.x, z: b.outline[i + 1]! + b.z });
+        const [cx, cz] = [pts.reduce((s, p) => s + p.x, 0) / pts.length, pts.reduce((s, p) => s + p.z, 0) / pts.length];
+        return pts.filter((p) => gapTo(c.bounds, p.x, p.z) > 10).map((p) => ({ x: p.x + Math.sign(cx - p.x) * 0.3, z: p.z + Math.sign(cz - p.z) * 0.3 }));
+      }),
+    );
+    expect(over.length).toBeGreaterThan(10);
+    for (const { x, z } of [...PLACES, ...over, ...lattice(37.3, 11), { x: -2500, z: -2500 }, { x: 4000, z: 1500 }]) {
+      expect(fresh().inBuilding(x, z), `${x}, ${z}`).toBe(all.inBuilding(x, z));
+      expect(fresh().nearestWall(x, z), `${x}, ${z}`).toEqual(all.nearestWall(x, z));
+    }
+    expect(over.filter((p) => all.inBuilding(p.x, p.z)).length).toBeGreaterThan(5);
+  });
+
   it("reads only the chunks within the nearest wall's distance and two cells and a building's overhang of the point", () => {
     for (const { x, z } of PLACES) {
       const walls = wallsOf(MAP_CHUNKS);
@@ -127,8 +153,29 @@ describe("places by map tile (ADR-0115 B3b3)", () => {
       expect(walls.loaded().length).toBeLessThan(MAP_CHUNKS.length);
       const inside = wallsOf(MAP_CHUNKS);
       inside.inBuilding(x, z);
+      expect(inside.loaded().length).toBeGreaterThan(0);
       expect(Math.max(...inside.loaded().map((c) => gapTo(c.bounds, x, z)))).toBeLessThanOrEqual(CELL + BUILDING_OVERHANG);
     }
+  });
+
+  it("brings in a chunk whose building overhangs into another's cells, and leaves a landmark's overhang in reach (cases laid by hand)", () => {
+    // Chunk a lists a building reaching 35 m into chunk b, and a landmark 30 m; chunk b a house 3 m off that landmark.
+    const building = (id: string, minX: number, maxX: number, minZ: number, maxZ: number, use = "residential") =>
+      ({ id, x: 0, y: 0, z: 0, height: 10, use, outline: [minX, minZ, maxX, minZ, maxX, maxZ, minX, maxZ] }) as unknown as LublinBuildingData;
+    const a = { id: "a-0-0", district: "kanal", bounds: { minX: 0, maxX: 100, minZ: 0, maxZ: 100 }, buildings: [building("w1", 60, 135, 40, 60), building("w2", 90, 130, 70, 90, "church")] };
+    const b = { id: "b-0-0", district: "kanal", bounds: { minX: 100, maxX: 200, minZ: 0, maxZ: 100 }, buildings: [building("w3", 170, 180, 40, 60), building("w4", 133, 150, 70, 90)] };
+    const chunks = [a, b] as unknown as LublinChunkData[];
+    const ring = (o: readonly number[]): GroundPoint[] => [0, 2, 4, 6].map((i) => ({ x: o[i]!, z: o[i + 1]! }));
+    const walls = buildingWalls(chunks, chunkReach(chunks), (c) => c.buildings.map((k) => ring(k.outline)));
+    expect(walls.inBuilding(130, 50)).toBe(true);
+    expect(walls.loaded().map((c) => c.id)).toEqual(["a-0-0", "b-0-0"]);
+    expect(buildingWalls(chunks, chunkReach(chunks), (c) => c.buildings.map((k) => ring(k.outline))).nearestWall(150, 50).d).toBeCloseTo(15, 9);
+    expect(landmarksNearIn(chunkReach(chunks))(b.buildings[1]!)).toEqual([{ outline: [90, 70, 130, 70, 130, 90, 90, 90], top: 10 }]);
+    // Chunk c (from x = 210) lists a building 38 m west of it, in the cell east of one asked before: that cell comes in on its own.
+    const c = { id: "c-0-0", district: "kanal", bounds: { minX: 210, maxX: 300, minZ: 0, maxZ: 100 }, buildings: [building("w5", 172, 220, 20, 35)] };
+    const three = [a, b, c] as unknown as LublinChunkData[];
+    const after = buildingWalls(three, chunkReach(three), (k) => k.buildings.map((h) => ring(h.outline)));
+    expect([after.inBuilding(150, 30), after.inBuilding(174, 30)]).toEqual([false, true]);
   });
 
   it("gives the whole city's walls with only the chunks in reach in memory, and fails naming a missing one", () => {
@@ -185,6 +232,13 @@ describe("places by map tile (ADR-0115 B3b3)", () => {
       }
       return best;
     };
+    // A point in krakowskie-0-0 its spot leaves for krakowskie-1-0: the character's chunk is the one asked for.
+    const moved = spotNear(19.5, -240);
+    expect([chunkOfPoint(19.5, -240), chunkOfPoint(moved.x, moved.z)]).toEqual(["krakowskie-0-0", "krakowskie-1-0"]);
+    const standing = (position: Vec3) => ({ ...GAME_ACTORS[0]!, spawn: { ...GAME_ACTORS[0]!.spawn, position } }) as ActorDef;
+    expect(actorChunkOf(standing(moved))).toBe("krakowskie-0-0");
+    // A copy of the place keeps no anchor: its chunk is the place's.
+    expect(actorChunkOf(standing({ ...moved }))).toBe("krakowskie-1-0");
     const anchored = GAME_ACTORS.filter((a) => spotAnchor(a.spawn.position) !== a.spawn.position);
     expect(anchored.length).toBeGreaterThanOrEqual(20);
     for (const a of GAME_ACTORS) expect(actorChunkOf(a), a.spawn.key).toBe(chunkOfPoint(a.spawn.position.x, a.spawn.position.z));
