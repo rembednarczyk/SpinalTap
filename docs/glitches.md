@@ -2644,6 +2644,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim (world/vehicle: step, car-act)
 
+### G-1114 Radiowóz Tessenu w zbliżeniu -hi: refleksy szyb, kropki na progach i jaśniejsze tło napisu
+- Ważność: S4 · Zasięg: radiowóz Tessenu (veh-tessen-hi), zbliżenie przy wsiadaniu, z bliska
+- Opis: Po #1378 (weryfikacja r3, scratchpad v1378r3): (1) przednia i tylna szyba mają oliwkowo-żółte refleksy źródła i poszarpane granatowe łaty przy dolnej krawędzi (widać z góry i z tyłu); (2) granatowe kropki na przednich końcówkach białych progów przy nadkolu; (3) tło napisu TESSEN to płaska szarość bez cieniowania drzwi, z bliska jaśniejszy prostokąt pod literami; (4) kremowy pasek 2–5 tekseli na styku bieli z lakierem (antyaliasing źródła). Do tego ślepa plamka skanu vehicle-skin-remnant przy progu 70% otoczenia: nie widzi okrągłej jasnej plamy od promienia 5 tekseli (ok. 3 cm) ani pasa szerszego niż 3 teksele; metryka po wyspach łapie wszystko, ale fałszywie chromowane piasty cyber. Do zrobienia razem z etapem 3 ADR-0116 albo osobno w tools.
+- Status: zgłoszone
+- Pakiet właściciela: tools, engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
