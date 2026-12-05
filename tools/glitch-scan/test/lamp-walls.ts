@@ -52,7 +52,7 @@ const local = (p: StreetPropItem, q: Pt): { along: number; across: number } => {
 };
 
 /** The top of a low wall's piece drawn at q (its cap, along its rise), or null where none stands. */
-const drawnCrown = (pieces: readonly StreetPropItem[], q: Pt): number | null => {
+export const drawnCrown = (pieces: readonly StreetPropItem[], q: Pt): number | null => {
   for (const p of pieces) {
     const b = barrierLayout(p.variant);
     const { along, across } = local(p, q);

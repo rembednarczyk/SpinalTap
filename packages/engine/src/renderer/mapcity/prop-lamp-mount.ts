@@ -1,3 +1,4 @@
+import { LAMP_PLINTH, LAMP_PLINTH_HALF } from "@seki/core";
 import { MeshSink } from "../mesh-sink";
 import { block, paint, v3 } from "./prop-kit";
 import type { PropLight, PropModel } from "./prop-lamps";
@@ -12,12 +13,10 @@ import type { PropLight, PropModel } from "./prop-lamps";
  * shorter as both. The ink is drawn from the same mesh, so the outline and the body agree.
  */
 
-/** The plinth's height over the crown (m), as a balustrade's pier stands over its rail; its foot sinks `PLINTH_SINK` into the wall's cap. */
-export const PLINTH = 0.3;
+/** The plinth's height over the crown (m, core's, as the solid's); its foot sinks `PLINTH_SINK` into the wall's cap. */
+export const PLINTH = LAMP_PLINTH;
 const PLINTH_SINK = 0.12;
-/** The plinth's margin round the lamp's foot (m), its least side (a retaining wall's cap is 0.46 m wide), and its cap's margin over it. */
-const PLINTH_MARGIN = 0.05;
-const PLINTH_SIDE = 0.5;
+/** The plinth's cap stands this far over its body (m); the cap is the core's `LAMP_PLINTH_HALF`, the solid's footprint. */
 const CAP_MARGIN = 0.03;
 /** The plain walls' concrete (`barrier-models.ts`): the pier is the wall's. */
 const CONCRETE = paint("#8e8d88");
@@ -32,16 +31,17 @@ export const LAMP_CUTS = {
   "lamp-park": { cut: 2.0, foot: 0.24 },
 } as const;
 
-/** A lamp's model on a crown `wall` metres over the ground (0: the model as it is), telescoped at `cut` over a plinth round its `foot`. */
-export const onWall = (model: PropModel, wall: number, spec: { readonly cut: number; readonly foot: number }): PropModel => {
+/** A lamp's model on a crown `wall` metres over the ground (0: the model as it is), telescoped at its `cut` over its plinth. */
+export const onWall = (model: PropModel, wall: number, kind: keyof typeof LAMP_CUTS): PropModel => {
   if (wall <= 0) return model;
   const sink = new MeshSink();
-  const side = Math.max(PLINTH_SIDE, spec.foot + 2 * PLINTH_MARGIN);
-  block(sink, 0, -PLINTH_SINK, 0, side, PLINTH_SINK + PLINTH - 0.05, side, CONCRETE);
-  block(sink, 0, PLINTH - 0.05, 0, side + 2 * CAP_MARGIN, 0.05, side + 2 * CAP_MARGIN, CONCRETE_DARK);
+  const cap = 2 * LAMP_PLINTH_HALF[kind]!;
+  block(sink, 0, -PLINTH_SINK, 0, cap - 2 * CAP_MARGIN, PLINTH_SINK + PLINTH - 0.05, cap - 2 * CAP_MARGIN, CONCRETE);
+  block(sink, 0, PLINTH - 0.05, 0, cap, 0.05, cap, CONCRETE_DARK);
   const base = sink.vertexCount;
   sink.append(model.sink);
-  const lift = (y: number): number => (y < spec.cut ? y + PLINTH : y - wall);
+  const { cut } = LAMP_CUTS[kind];
+  const lift = (y: number): number => (y < cut ? y + PLINTH : y - wall);
   for (let i = base; i < sink.vertexCount; i++) sink.positions[i * 3 + 1] = lift(sink.positions[i * 3 + 1]!);
   const lights = model.lights.map((l): PropLight => ({ ...l, at: v3(l.at.x, lift(l.at.y), l.at.z) }));
   return { sink, lights };

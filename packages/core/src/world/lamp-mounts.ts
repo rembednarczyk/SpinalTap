@@ -31,6 +31,21 @@ export const LOW_WALL = 1.2;
 /** The lamps standing on their own post; a wall lantern hangs on a facade. */
 export const STANDING_LAMPS: ReadonlySet<StreetPropKind> = new Set(["lamp-pastoral", "lamp-candelabra", "lamp-modern-pole", "lamp-road", "lamp-park"]);
 
+/**
+ * The plinth a lamp stands on on a crown: its height over the crown (m), as a balustrade's pier
+ * stands over its rail, and the half side of its cap per kind (m), its lamp's foot and a margin
+ * round it, at least a retaining wall's cap. The drawing (`prop-lamp-mount.ts`) and the solid
+ * (`lublin/furniture.ts`) take the same plinth.
+ */
+export const LAMP_PLINTH = 0.3;
+export const LAMP_PLINTH_HALF: Readonly<Record<string, number>> = {
+  "lamp-pastoral": 0.32,
+  "lamp-candelabra": 0.39,
+  "lamp-modern-pole": 0.28,
+  "lamp-road": 0.28,
+  "lamp-park": 0.28,
+};
+
 /** A lamp's variant is its 16-bit seed; bits 16-19 hold the crown it stands on, in decimetres over the ground at its foot (0 on the ground). */
 const MOUNT_BIT = 65536;
 const MOUNT_STEPS = 15;

@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type GroundSurface, type StreetPropItem, VEHICLE_SIZE, pointInPairRingEvenOdd, siteCabinStacked, terrainHeightAt, segmentDistance } from "../../../packages/core/src";
+import { type GroundSurface, LAMP_PLINTH, type StreetPropItem, VEHICLE_SIZE, pointInPairRingEvenOdd, siteCabinStacked, terrainHeightAt, segmentDistance } from "../../../packages/core/src";
 import { lampWallLantern } from "../../../packages/engine/src/renderer/mapcity/prop-lamps";
 import { facadeFrame } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { planFarBuilding } from "../../../packages/engine/src/renderer/mapcity/facade-plan";
@@ -100,7 +100,7 @@ import { busStopOnFill, cityFillWorld, kerbFillWideEstimated } from "./kerb-fill
 import { canopyWithoutTree } from "./canopy-trees";
 import { stallsOnPosts } from "./canopy-posts";
 import { lampsInCrown } from "./lamp-crown";
-import { drawnStreetPieces, lampsInLowWalls, mapWalls } from "./lamp-walls";
+import { drawnCrown, drawnStreetPieces, lampsInLowWalls, mapWalls } from "./lamp-walls";
 import { propsSunk } from "./prop-sunk";
 import { bikeWheelsFloating } from "./bike-wheels";
 import { treesThroughDeck } from "./tree-deck-crown";
@@ -698,6 +698,22 @@ const drawnFurniture = (() => {
       if (r > 0) memo.insert(i, i.x - r, i.z - r, i.x + r, i.z + r);
     }
     return memo;
+  };
+})();
+
+/** Does a piece of furniture stand on a barrier's crown drawn at its foot, within 2 cm (a lamp on a low wall, G-1122)? Once a piece. */
+const onCrown = (() => {
+  const memo = new WeakMap<StreetPropItem, boolean>();
+  let pieces: readonly StreetPropItem[] | null = null;
+  return (f: StreetPropItem): boolean => {
+    let on = memo.get(f);
+    if (on === undefined) {
+      pieces ??= Object.values(WORLD_BARRIERS).flat().filter((p) => p.prop === "barrier");
+      const crown = drawnCrown(pieces.filter((p) => Math.abs(p.x - f.x) < 8 && Math.abs(p.z - f.z) < 8), f);
+      on = crown !== null && Math.abs(crown - f.y) <= 0.02;
+      memo.set(f, on);
+    }
+    return on;
   };
 })();
 
@@ -2782,9 +2798,15 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     onSteps: (x, z) => surfacesAt(x, z).includes("steps"),
     inBuilding: (x, z) => (inBuilding(x, z) ? nearestWall(x, z).d : 0),
     crowdLanes: CROWD_LANES.map((l) => [...l.points, l.points[0]!].map(([x, z]) => ({ x, z }))),
-    // A lamp on the wall's crown (its foot within 2 cm of the crown at its point, G-1122) stands on it, not in its way.
+    // A lamp on a wall's crown (its foot within 2 cm of the crown drawn at its point, G-1122) stands on it, not in its way, where the
+    // wall's top under it runs inside its plinth: from the plinth's foot sunk 0.12 m into the cap (`prop-lamp-mount.ts`) to its top.
     inFurniture: (x, z, wall) =>
-      inFootprint(x, z, 0) || drawnFurniture().some(x, z, x, z, (f) => distanceToPiece(f, x, z) <= 0 && Math.abs(f.y - crownAt(wall, f.x, f.z)) > 0.02),
+      inFootprint(x, z, 0) ||
+      drawnFurniture().some(x, z, x, z, (f) => {
+        if (distanceToPiece(f, x, z) > 0) return false;
+        const top = crownAt(wall, x, z);
+        return !(onCrown(f) && top >= f.y - 0.12 && top <= f.y + LAMP_PLINTH);
+      }),
     spots: [...CROWD_SPOTS.map((s) => s.at), ...ACTIVITY_SPOTS.map((s) => s.at)],
   }),
   // How much of the map's barriers the game keeps, and the ruins' low walls (`barrier-cover.ts`); the parish church's

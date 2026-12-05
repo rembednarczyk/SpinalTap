@@ -13,7 +13,7 @@ import { clutterStandIn } from "./clutter-stand-in";
 import { foodStall, marketGoods } from "./prop-market";
 import { glow, paint, v3 } from "./prop-kit";
 import { type PropLight, type PropModel, floodlight, lampCandelabra, lampModernPole, lampPark, lampPastoral, lampRoad, lampWallLantern } from "./prop-lamps";
-import { LAMP_CUTS, onWall } from "./prop-lamp-mount";
+import { onWall } from "./prop-lamp-mount";
 import { MONUMENT_SHAPE, PROP_SHAPES, shapeMount } from "./prop-shapes";
 import { GOAT_PHONE, koziolek } from "./koziolek";
 import { aFrameSign, advertisingColumn, bench, bikeStation, bollard, bollardChain, bollardChainLow, bollardLow, cctv, flagpole, graniteBlock, manhole, streetCabinet, streetPlate, trafficSignal, trolleyPole, wasteBin } from "./prop-street";
@@ -25,12 +25,12 @@ const plain = (sink: MeshSink): PropModel => ({ sink, lights: [] });
 /** The detailed model of every kind and shape (ADR-0047), in its own frame: front +z, foot at the origin. */
 const MODELS: Readonly<Record<StreetPropKind, (shape: number) => PropModel>> = {
   // A standing lamp's shape is the crown of the low wall it stands on, in decimetres (G-1122): 0 on the ground.
-  "lamp-pastoral": (s) => onWall(lampPastoral(), shapeMount("lamp-pastoral", s), LAMP_CUTS["lamp-pastoral"]),
+  "lamp-pastoral": (s) => onWall(lampPastoral(), shapeMount("lamp-pastoral", s), "lamp-pastoral"),
   "lamp-wall-lantern": (s) => lampWallLantern(s),
-  "lamp-candelabra": (s) => onWall(lampCandelabra(), shapeMount("lamp-candelabra", s), LAMP_CUTS["lamp-candelabra"]),
-  "lamp-modern-pole": (s) => onWall(lampModernPole(), shapeMount("lamp-modern-pole", s), LAMP_CUTS["lamp-modern-pole"]),
-  "lamp-road": (s) => onWall(lampRoad(), shapeMount("lamp-road", s), LAMP_CUTS["lamp-road"]),
-  "lamp-park": (s) => onWall(lampPark(), shapeMount("lamp-park", s), LAMP_CUTS["lamp-park"]),
+  "lamp-candelabra": (s) => onWall(lampCandelabra(), shapeMount("lamp-candelabra", s), "lamp-candelabra"),
+  "lamp-modern-pole": (s) => onWall(lampModernPole(), shapeMount("lamp-modern-pole", s), "lamp-modern-pole"),
+  "lamp-road": (s) => onWall(lampRoad(), shapeMount("lamp-road", s), "lamp-road"),
+  "lamp-park": (s) => onWall(lampPark(), shapeMount("lamp-park", s), "lamp-park"),
   floodlight: () => floodlight(),
   bench: (s) => plain(bench(s)),
   bollard: () => plain(bollard()),

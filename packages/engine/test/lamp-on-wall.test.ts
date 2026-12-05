@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STANDING_LAMPS, type StreetPropKind, withLampMount } from "@seki/core";
+import { LAMP_PLINTH, LAMP_PLINTH_HALF, STANDING_LAMPS, type StreetPropKind, withLampMount } from "@seki/core";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { planHalos, toWorld } from "../src/renderer/mapcity/prop-batch";
 import { PLINTH } from "../src/renderer/mapcity/prop-lamp-mount";
@@ -42,7 +42,21 @@ describe("a lamp on a low wall's crown (G-1122)", () => {
         expect(propModel(kind, shape)).toBe(crown);
       }
     }
-    expect(PLINTH).toBeGreaterThan(0);
+    expect(PLINTH).toBe(LAMP_PLINTH);
+  });
+
+  it("draws the plinth as wide as the solid's (core's `LAMP_PLINTH_HALF`), round the lamp's foot", () => {
+    for (const kind of STANDING_LAMPS) {
+      const p = propModel(kind, 10).sink.positions;
+      let [plinth, foot] = [0, 0];
+      for (let i = 0; i < p.length; i += 3) {
+        const side = Math.max(Math.abs(p[i]!), Math.abs(p[i + 2]!));
+        if (p[i + 1]! < PLINTH + 1e-6) plinth = Math.max(plinth, side);
+        else if (p[i + 1]! < PLINTH + 0.05) foot = Math.max(foot, side);
+      }
+      expect(plinth, kind).toBeCloseTo(LAMP_PLINTH_HALF[kind]!, 6);
+      expect(foot, kind).toBeLessThan(plinth);
+    }
   });
 
   it("pools a lamp's light on the pavement under the wall, not on its crown", () => {

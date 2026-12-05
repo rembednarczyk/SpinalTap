@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { BARRIER_THICKNESS, LAMP_HOSTS, LOW_WALL, STANDING_LAMPS, type StreetPropItem, barrierLayout, lampMount as coreLampMount, segmentDistance, withLampMount } from "@seki/core";
+import { BARRIER_THICKNESS, LAMP_HOSTS, LAMP_PLINTH, LAMP_PLINTH_HALF, LOW_WALL, STANDING_LAMPS, type StreetPropItem, barrierLayout, lampMount as coreLampMount, segmentDistance, withLampMount } from "@seki/core";
 import { lampHost } from "../src/content/lamp-hosts";
 import { STREET_PROPS_ON_WALLS } from "../src/content/lamps-on-walls";
 import { LUBLIN_STREET_PROPS } from "../src/content/lublin";
-import { furniturePrisms, lampMount } from "../src/content/lublin/furniture";
+import { LAMP_PLINTH_SOLID, furniturePrisms, lampMount } from "../src/content/lublin/furniture";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { groundY } from "../src/content/lublin/terrain";
 import { WORLD_BARRIERS } from "../src/content/world-barriers";
@@ -18,8 +18,6 @@ import { WORLD_STREET_PROPS } from "../src/content/street-props";
  */
 
 const STEPS_CHUNK = "podzamcze-1-0";
-/** Half the widest plinth's side (m, a candelabrum's: 0.62 m foot and its margins, `prop-lamp-mount.ts`). */
-const PLINTH_HALF = 0.36;
 const CASTLE_STEPS = [
   { x: 792, z: 248.5, wall: "w231832095" },
   { x: 796.4, z: 237.2, wall: "w231832094" },
@@ -48,7 +46,7 @@ const offLine = (p: { x: number; z: number }, line: readonly { x: number; z: num
  * A lamp on its crown: its foot on the drawn crown within 2 cm, the wall drawn `reach` either side
  * of it (its plinth's half, or more where the wall runs on), its post short by the crown's height.
  */
-const expectOnCrown = (chunk: string, l: StreetPropItem, reach = PLINTH_HALF): void => {
+const expectOnCrown = (chunk: string, l: StreetPropItem, reach = LAMP_PLINTH_HALF[l.prop]!): void => {
   const at = `${l.prop} (${l.x}; ${l.z})`;
   const here = piecesAt(chunk, l.x, l.z);
   expect(here.length, `${at}: a low wall's piece under it`).toBeGreaterThan(0);
@@ -56,8 +54,13 @@ const expectOnCrown = (chunk: string, l: StreetPropItem, reach = PLINTH_HALF): v
   const p = here[0]!.item;
   for (const s of [-reach, reach]) expect(piecesAt(chunk, l.x + Math.sin(p.yaw) * s, l.z + Math.cos(p.yaw) * s).length, `${at}: the wall ${s} m along`).toBeGreaterThan(0);
   expect(Math.abs(lampMount(l.variant) - (l.y - groundY(l.x, l.z)))).toBeLessThanOrEqual(0.06);
-  const standing = furniturePrisms({ ...l, variant: l.variant % 65536 })[0]!;
-  expect(furniturePrisms(l)[0]!.top).toBeCloseTo(standing.top - lampMount(l.variant), 6);
+  // The solid: the drawn plinth (core's, `prop-lamp-mount.ts`) and the post on it, as much shorter as the wall is high.
+  const standing = furniturePrisms({ ...l, variant: l.variant % 65536 });
+  const [plinth, post] = furniturePrisms(l);
+  expect(standing).toHaveLength(1);
+  expect(plinth!.top).toBeCloseTo(LAMP_PLINTH, 6);
+  expect(Math.max(...plinth!.points.map((q) => Math.hypot(q.x, q.z)))).toBeCloseTo(LAMP_PLINTH_HALF[l.prop]! * Math.SQRT2, 6);
+  expect(post!.top).toBeCloseTo(standing[0]!.top - lampMount(l.variant), 6);
 };
 
 describe("lamps on the low walls' crowns (G-1122)", () => {
@@ -113,5 +116,9 @@ describe("lamps on the low walls' crowns (G-1122)", () => {
       }
     }
     expect(coreLampMount(withLampMount(7, 9))).toBe(1.5);
+    // The solid's plinth is the drawing's.
+    expect(LAMP_PLINTH_SOLID.top).toBe(LAMP_PLINTH);
+    expect(LAMP_PLINTH_SOLID.half).toEqual(LAMP_PLINTH_HALF);
+    expect(Object.keys(LAMP_PLINTH_HALF).sort()).toEqual([...STANDING_LAMPS].sort());
   });
 });
