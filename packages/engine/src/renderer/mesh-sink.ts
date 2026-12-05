@@ -53,6 +53,23 @@ export class MeshSink {
     return this.indices.length === 0;
   }
 
+  /** Another sink's vertices and faces after this one's (the parts of a plan put together, ADR-0115 C2). */
+  append(other: MeshSink): void {
+    const base = this.vertexCount;
+    // Item by item: a spread of a long array would overflow the call's arguments.
+    for (const [to, from] of [
+      [this.positions, other.positions],
+      [this.normals, other.normals],
+      [this.colors, other.colors],
+      [this.uvs, other.uvs],
+      [this.uvs2, other.uvs2],
+      [this.uvs3, other.uvs3],
+    ] as const) {
+      for (const v of from) to.push(v);
+    }
+    for (const i of other.indices) this.indices.push(base + i);
+  }
+
   /**
    * A quad from four corners in order around it, facing `n`; the winding is fixed up from the
    * normal (Babylon's front faces wind clockwise seen from the front).

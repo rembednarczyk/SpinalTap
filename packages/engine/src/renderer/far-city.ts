@@ -10,7 +10,8 @@ import { MeshSink, type Rgba, type Vec } from "./mesh-sink";
 /**
  * The city beyond the streets you can walk (ADR-0027, W10 and C2): low-detail stand-ins for
  * chunks that are streamed out, rings of towers around the whole map, megabuildings on the
- * horizon and holo-ads on them. Four meshes in all, none of them in the moon shadow.
+ * horizon and holo-ads on them. Four meshes, and a fifth of the stand-ins of the chunks in the
+ * scenery's far ring (ADR-0115 C2), none of them in the moon shadow.
  *
  * Encoding (far shader): colour rgb = tint, colour a = fog scale; uv2.x = seed (+2 = no
  * windows), uv2.y = chunk slot (0 = always drawn, k + 1 = drawn while chunk k is streamed out).
@@ -25,7 +26,7 @@ export interface Rect {
 }
 
 export interface FarCityPlan {
-  /** World-fixed: chunk stand-ins, filler blocks and the tower rings. */
+  /** World-fixed: filler blocks and the tower rings, from the chunks' bounds alone (the stand-ins: `standInsOf`). */
   readonly world: MeshSink;
   /** Lights on the rings: ads, neon strips, beacons. */
   readonly worldLights: MeshSink;
@@ -144,9 +145,44 @@ const addTower = (geo: MeshSink, lights: MeshSink, t: Tower, rand: () => number,
   }
 };
 
+/** A chunk's stand-in in its slot `k`: its bulk as plain blocks, windows on buildings (drawn while the chunk is streamed out). */
+const standInOf = (chunk: ChunkDef, k: number): MeshSink => {
+  const sink = new MeshSink();
+  for (const p of chunk.props) {
+    const v = p.view;
+    if (v.kind !== "block" || !p.solid || v.rungs || v.slope) continue;
+    if (v.size.y < 2.5 || Math.min(v.size.x, v.size.z) < 0.3) continue;
+    const building = isBuilding(v);
+    const tint: Rgba = v.material === "glass" ? [0.62, 0.7, 0.86, 0.85] : v.material === "metal" ? [0.6, 0.62, 0.68, 0.85] : [0.7, 0.7, 0.74, 0.85];
+    sink.box(p.center, v.size.x, v.size.y, v.size.z, tint, { uv2: [building ? (k * 0.137) % 1 : 2.5, k + 1], bottom: false });
+  }
+  return sink;
+};
+
+/**
+ * The stand-ins per chunk (ADR-0115 C2): those of the chunks with a slot (the first `FAR_CHUNK_SLOTS` of the table) in
+ * the ring given, in their slots' order, each chunk's planned when first asked for and kept; the chunks beyond the ring
+ * are not read, the rings of towers stand for them. Pattern: World Partition's HLOD (Unreal), a simpler stand-in per
+ * cell; unlike it the stand-in is drawn only round the source (the far ring), not for every cell of the world.
+ */
+export const standInsOf = (chunks: readonly ChunkDef[] = WORLD_CHUNKS): ((ring: ReadonlySet<string>) => MeshSink) => {
+  const parts = new Map<string, MeshSink>();
+  return (ring) => {
+    const sink = new MeshSink();
+    chunks.slice(0, FAR_CHUNK_SLOTS).forEach((c, k) => {
+      if (!ring.has(c.id)) return;
+      let part = parts.get(c.id);
+      if (!part) parts.set(c.id, (part = standInOf(c, k)));
+      sink.append(part);
+    });
+    return sink;
+  };
+};
+
 /**
  * Plans the far city around the chunks of the map: deterministic (fixed seeds), from the chunk
- * table only, so a district the content adds gets its stand-in and the rings move outwards.
+ * table's bounds only, so a district the content adds moves the rings outwards; its stand-in comes
+ * with the far ring (`standInsOf`).
  */
 export const planFarCity = (chunks: readonly ChunkDef[] = WORLD_CHUNKS): FarCityPlan => {
   const world = new MeshSink();
@@ -157,20 +193,6 @@ export const planFarCity = (chunks: readonly ChunkDef[] = WORLD_CHUNKS): FarCity
   const B = unionBounds(chunks);
   const cx = (B.minX + B.maxX) / 2;
   const cz = (B.minZ + B.maxZ) / 2;
-
-  // 1. Stand-ins for streamed-out chunks: their bulk as plain blocks, windows on buildings.
-  ids.forEach((_, k) => {
-    const chunk = chunks[k];
-    if (!chunk) return;
-    for (const p of chunk.props) {
-      const v = p.view;
-      if (v.kind !== "block" || !p.solid || v.rungs || v.slope) continue;
-      if (v.size.y < 2.5 || Math.min(v.size.x, v.size.z) < 0.3) continue;
-      const building = isBuilding(v);
-      const tint: Rgba = v.material === "glass" ? [0.62, 0.7, 0.86, 0.85] : v.material === "metal" ? [0.6, 0.62, 0.68, 0.85] : [0.7, 0.7, 0.74, 0.85];
-      world.box(p.center, v.size.x, v.size.y, v.size.z, tint, { uv2: [building ? (k * 0.137) % 1 : 2.5, k + 1], bottom: false });
-    }
-  });
 
   const rand = prng(0x0c17e);
   // 2. Filler blocks inside the map's bounds where no chunk is (between districts).
@@ -420,26 +442,35 @@ const NIGHT_SILHOUETTE = "#131b29";
 const DAY_SILHOUETTE = "#4a5562";
 
 /**
- * Draws the far city plan: the world-fixed stand-ins and rings, the megabuildings that follow
- * the camera across the horizon, and their lights. Chunks in view hide their stand-ins.
+ * Draws the far city plan: the world-fixed rings, the stand-ins of the chunks in the far ring, the
+ * megabuildings that follow the camera across the horizon, and their lights. Chunks in view hide
+ * their stand-ins.
  */
 export class FarCity {
   /** Chunk ids in slot order; the plan itself is dropped once its meshes are built. */
   private readonly chunkIds: readonly string[];
   readonly meshes: Mesh[] = [];
   private readonly far: ShaderMaterial[] = [];
+  /** The stand-ins of the chunks in the far ring (`setRing`), their mesh made again when the ring changes. */
+  private readonly standIns: (ring: ReadonlySet<string>) => MeshSink;
+  private standInMesh: Mesh | null = null;
+  private ringKey = "";
   private readonly lights: ShaderMaterial[] = [];
   private horizonMeshes: Mesh[] = [];
   private hiddenKey = "";
   private time = 0;
+  /** The light set last, for the stand-ins' material made later. */
+  private light: { readonly rig: LightingRig; readonly daylight: number };
 
   constructor(
     private readonly scene: Scene,
     rig: LightingRig,
     chunks: readonly ChunkDef[] = WORLD_CHUNKS,
   ) {
+    this.light = { rig, daylight: 0 };
     const plan = planFarCity(chunks);
     this.chunkIds = plan.chunks;
+    this.standIns = standInsOf(chunks);
     const world = this.solid("far-world", plan.world);
     const horizon = this.solid("far-horizon", plan.horizon);
     const worldLights = this.glow("far-world-lights", plan.worldLights);
@@ -448,6 +479,28 @@ export class FarCity {
     for (const m of [world, horizon, worldLights, horizonLights]) if (m) this.meshes.push(m);
     this.setDaylight(rig, 0);
     this.setResident(new Set());
+  }
+
+  /** The chunks in the scenery's far ring (ids of the table): their stand-ins are drawn, the others' not read. */
+  setRing(ids: readonly string[]): void {
+    const ring = new Set(ids.filter((id) => this.chunkIds.includes(id)));
+    const key = this.chunkIds.filter((id) => ring.has(id)).join(" ");
+    if (key === this.ringKey) return;
+    this.ringKey = key;
+    const old = this.standInMesh;
+    if (old) {
+      this.meshes.splice(this.meshes.indexOf(old), 1);
+      this.far.splice(this.far.indexOf(old.material as ShaderMaterial), 1);
+      old.dispose(false, true);
+    }
+    this.standInMesh = ring.size > 0 ? this.solid("far-stand-ins", this.standIns(ring)) : null;
+    if (!this.standInMesh) return;
+    this.meshes.push(this.standInMesh);
+    // The new material takes the light, the haze and the chunks hidden.
+    this.setDaylight(this.light.rig, this.light.daylight);
+    const hidden = this.hiddenKey;
+    this.hiddenKey = "";
+    this.setResident(new Set(this.chunkIds.filter((_, i) => hidden[i] === "1")));
   }
 
   /** Chunks drawn by the street itself: their stand-ins hide. */
@@ -464,6 +517,7 @@ export class FarCity {
 
   /** Night 0 .. day 1 (ADR-0017): silhouettes pale, windows and ads dim. */
   setDaylight(rig: LightingRig, daylight: number): void {
+    this.light = { rig, daylight };
     const t = Math.max(0, Math.min(1, daylight));
     for (const m of this.far) {
       m.setColor3("silhouette", Color3.FromHexString(mixHex(NIGHT_SILHOUETTE, DAY_SILHOUETTE, t)));
