@@ -66,7 +66,18 @@ KAITO: Ratownicy mówili, że w tym wraku walczyłaś z pasami jak z wrogiem. Se
     KAITO: Jasne. Do tego czasu jesteś Seki.
 - KAITO: Zapłaciłem za twoje łatanie, więc masz dług. U mnie. I zero perspektyw. Ja mam robotę.
 KAITO: Kurier gangu Hebi siedzi w podwórku za myjnią, za Placem Łokietka, od strony Lubartowskiej. Nosi coś, co należy do moich klientów.
-KAITO: Zdejmij go. Ma ochronę, więc nie idź tam na spacer. Potem wróć tutaj, do Neon Koi. Będę przy ladzie.
+KAITO: Zdejmij go. Ma ochronę, więc nie idź tam na spacer.
+Kaito sięga pod ladę i kładzie przed tobą pistolet zawinięty w barową ścierkę. Rękojeść oklejona taśmą, na zamku ktoś wydrapał rząd kresek.
+KAITO: Unity-9. Nic pięknego, ale się nie zacina. Tego nie powiem o większości ludzi w tym barze.
+KAITO: Poprzedni właściciel też był mi winien. Spłacił. Nie pytaj czym.
+KAITO: Dopisuję do długu. Magazynek pełny, do tego pudełko naboi. Kule też liczę.
+* [Biorę. #tone:main]
+    SEKI: Biorę. Leży w dłoni, jakby pamiętała moją rękę.
+    KAITO: Może pamięta. W tym mieście wszystko kiedyś do kogoś należało.
+* [Do długu? Serio? #tone:main]
+    SEKI: Do długu? Pistolet, którym mam ten dług spłacić?
+    KAITO: Witaj w Lublinie. Tu nawet kula pracuje na procent.
+- KAITO: Potem wróć tutaj, do Neon Koi. Będę przy ladzie.
 ~ set_flag("met_fixer")
 -> END
 
@@ -92,6 +103,9 @@ KAITO: Coś ci się przypomniało, prawda? Widzę po oczach.
 - ~ change_rep("hebi", -15)
 ~ set_flag("reported_back")
 KAITO: Przelew poszedł. Wróć jutro, będzie więcej.
+{ has_flag("kaito_pistol"):
+    KAITO: Minus pistolet. Mówiłem, że liczę.
+}
 KAITO: I jeszcze jedno, Seki. Ktoś już pytał o kobietę z wraku. Nie tylko ja się tobą interesuję.
 -> END
 

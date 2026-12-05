@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { type DomainState, type GameCommand, M0_TARGET_TAG, createDomainState, killedFlag } from "@seki/core";
-import { InkCompileError, NarrativeRuntime, STORY_SOURCE, compileInk } from "../src";
+import { type DomainState, type GameCommand, KAITO_PISTOL_FLAG, M0_TARGET_TAG, createDomainState, killedFlag } from "@seki/core";
+import { InkCompileError, NarrativeRuntime, STORY_SOURCE, STORY_SOURCES, compileInk } from "../src";
 
-const setup = () => {
+/** The Polish story by default; a language asked for plays both sources (ADR-0056). */
+const setup = (locale?: "pl" | "en") => {
   const commands: GameCommand[] = [];
-  const runtime = new NarrativeRuntime(STORY_SOURCE, (c) => commands.push(c));
+  const runtime = locale ? new NarrativeRuntime(STORY_SOURCES, (c) => commands.push(c), { locale }) : new NarrativeRuntime(STORY_SOURCE, (c) => commands.push(c));
   return { runtime, commands };
 };
 
@@ -37,6 +38,11 @@ describe("fixer conversation", () => {
 
     view = runtime.choose(0);
     expect(view.lines[0]).toEqual({ speaker: "Seki Senshi", text: "Niech będzie. Na razie." });
+    // Kaito hands over the pistol with the job (decision of 5.12), then sends her back to the bar.
+    expect(view.lines.some((l) => l.speaker === "Kaito" && l.text.startsWith("Unity-9."))).toBe(true);
+    expect(view.ended).toBe(false);
+    view = runtime.choose(0);
+    expect(view.lines[0]).toEqual({ speaker: "Seki Senshi", text: "Biorę. Leży w dłoni, jakby pamiętała moją rękę." });
     expect(view.ended).toBe(true);
     expect(commands).toEqual([
       { type: "set-alias", alias: "Seki Senshi" },
@@ -90,7 +96,26 @@ describe("fixer conversation", () => {
     runtime.start("fixer", createDomainState());
     runtime.choose(1);
     runtime.choose(1);
+    runtime.choose(1);
     expect(commands.map((c) => c.type)).toEqual(["set-alias", "set-flag"]);
+  });
+
+  it.each(["pl", "en"] as const)("either answer to Kaito's pistol ends the first meeting with met_fixer (%s)", (language) => {
+    const texts: string[][] = [];
+    for (const answer of [0, 1]) {
+      const { runtime, commands } = setup(language);
+      runtime.start("fixer", createDomainState());
+      runtime.choose(0);
+      let view = runtime.choose(0);
+      expect(view.choices).toHaveLength(2);
+      view = runtime.choose(answer);
+      expect(view.ended).toBe(true);
+      expect(commands.at(-1)).toEqual({ type: "set-flag", flag: "met_fixer" });
+      texts.push(view.lines.map((l) => l.text));
+    }
+    // The two answers differ, and both end on the way back to the bar.
+    expect(texts[0]?.[0]).not.toBe(texts[1]?.[0]);
+    for (const t of texts) expect(t.at(-1)).toBe(language === "pl" ? "Potem wróć tutaj, do Neon Koi. Będę przy ladzie." : "Then come back here, to the Neon Koi. I'll be at the bar.");
   });
 
   it("while the contract is open, Kaito sends her to the alley", () => {
@@ -111,6 +136,19 @@ describe("fixer conversation", () => {
       { type: "change-reputation", faction: "hebi", delta: -15 },
       { type: "set-flag", flag: "reported_back" },
     ]);
+  });
+
+  it("at payday Kaito minds the pistol he took off the pay, only when he gave it", () => {
+    for (const language of ["pl", "en"] as const) {
+      const said = (flags: string[]): string[] => {
+        const { runtime } = setup(language);
+        runtime.start("fixer", atStep(2, { flags }));
+        return runtime.choose(1).lines.map((l) => l.text);
+      };
+      const minus = language === "pl" ? "Minus pistolet. Mówiłem, że liczę." : "Minus the gun. I told you I count.";
+      expect(said(["met_fixer", killedFlag(M0_TARGET_TAG), KAITO_PISTOL_FLAG])).toContain(minus);
+      expect(said(["met_fixer", killedFlag(M0_TARGET_TAG)])).not.toContain(minus);
+    }
   });
 
   it("after the quest, Kaito uses the alias when offering more work", () => {
