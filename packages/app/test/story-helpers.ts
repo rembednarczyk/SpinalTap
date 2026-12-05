@@ -138,8 +138,15 @@ export const TELEPORT: Approach = {
   },
 };
 
+/**
+ * Enter on a job's card still up from the last pay, as a player closes it before the next talk:
+ * over a talk the card holds it till it is closed (G-1116). A no-op without a card.
+ */
+export const closeCard = (s: GameSession) => s.intents.dismissDebrief();
+
 export const talkToKaito = (s: GameSession, go: Approach = TELEPORT) => {
   go.to(s, "fixer", () => nearKaito(s));
+  closeCard(s);
   steps(s, 1, frame({ interact: true }));
 };
 
@@ -155,6 +162,7 @@ export const talkTo = (s: GameSession, key: string, go: Approach = TELEPORT) => 
     const at = placeOf(s, key);
     return [at.x - 1.5, at.z, Math.PI / 2, at.y];
   });
+  closeCard(s);
   steps(s, 1, frame({ interact: true }));
 };
 
@@ -164,6 +172,7 @@ export const openClinic = (s: GameSession, ui: Ui, go: Approach = TELEPORT) => {
     const at = placeOf(s, "mori");
     return [at.x + 1.5, at.z, -Math.PI / 2, at.y];
   });
+  closeCard(s);
   steps(s, 1, frame({ interact: true }));
   expect(ui.getState().shopOpen).toBe(true);
 };
@@ -255,6 +264,9 @@ export const playContractFragment = (s: GameSession, ui: Ui, render: FakeRender,
   expect(s.sim.domain.flags).toContain(progressFlag("contract_completed", "echo_contract"));
   expect(s.sim.domain.character.memories).toContain("courier_case");
   expect(render.effects).toContain("memory-glitch");
+  // The card comes up at the pay, over the talk, which waits till it is closed (G-1116).
+  expect(ui.getState().debrief).not.toBeNull();
+  closeCard(s);
   s.intents.choose(2); // "Nie dziś."
   s.intents.closeDialogue();
   steps(s, 1);

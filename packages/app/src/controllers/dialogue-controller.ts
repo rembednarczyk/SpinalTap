@@ -57,8 +57,16 @@ export class DialogueController implements DialogueIntents {
     this.deps.focus.panel();
   }
 
+  /**
+   * The job's card paid in this talk lies over it (G-1116): the talk waits, no pick and no
+   * goodbye go through till the player has closed the card.
+   */
+  private get held(): boolean {
+    return this.deps.ui.getState().debrief !== null;
+  }
+
   choose(index: number): void {
-    if (!this.dialogueOpen) return;
+    if (!this.dialogueOpen || this.held) return;
     this.deps.audio.play("ui-select");
     this.followLanguage();
     const view = this.speak(this.deps.narrative.choose(index));
@@ -76,7 +84,7 @@ export class DialogueController implements DialogueIntents {
   }
 
   closeDialogue(): void {
-    if (!this.dialogueOpen) return;
+    if (!this.dialogueOpen || this.held) return;
     this.closeSilently();
     this.deps.sim().enqueue({ type: "end-dialogue" });
     this.deps.focus.settle();

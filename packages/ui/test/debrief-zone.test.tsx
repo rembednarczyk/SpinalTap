@@ -25,15 +25,17 @@ afterEach(cleanup);
  * measured in `e2e/ui-scale.spec.ts`.
  */
 describe("the contract card's zone (G-846)", () => {
-  it("narrows the messages to their newest line while the card is up, not while it waits for a talk", () => {
+  it("narrows the messages to their newest line while the card is up; over a talk they keep the talk's line", () => {
     const { store, container } = mount();
     act(() => {
       pushToast(store, { kind: "system", title: textRef("newGame.place"), text: textRef("newGame.intro") });
     });
     const column = () => container.querySelector(".toasts")!.classList;
     expect(column().contains("toasts--brief")).toBe(false);
+    // G-1116: the card comes up over the talk that paid it; the messages stay in the talk's top line.
     act(() => patchUi(store, { debrief, dialogue }));
-    expect(screen.queryByTestId("debrief")).toBeNull();
+    expect(screen.getByTestId("debrief")).toBeTruthy();
+    expect(column().contains("toasts--talk")).toBe(true);
     expect(column().contains("toasts--brief")).toBe(false);
     act(() => patchUi(store, { dialogue: null }));
     expect(screen.getByTestId("debrief")).toBeTruthy();
