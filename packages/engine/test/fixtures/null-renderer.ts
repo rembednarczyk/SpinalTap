@@ -18,8 +18,8 @@ const context: unknown = new Proxy(function () {}, {
 const canvas = (width: number, height: number) => ({ width, height, getContext: () => context });
 
 export const nullRenderer = (options: RendererOptions = {}, stageOptions: Partial<StageOptions> = {}): BabylonRenderer => {
-  const g = globalThis as { OffscreenCanvas?: unknown };
-  g.OffscreenCanvas ??= function (width: number, height: number) {
+  // Set each time: another file in the shared worker may have left a canvas whose context lacks what the renderer calls.
+  (globalThis as { OffscreenCanvas?: unknown }).OffscreenCanvas = function (width: number, height: number) {
     return canvas(width, height);
   };
   const engine = new NullEngine();
