@@ -700,6 +700,101 @@ Rozważone i odrzucone: zaokrąglenie obrysów warstwy do 0,1 m (−12% po gzip,
 - Mapa przy części kafli (przegląd kuratora #1391, uwaga 1): warstwa gry na mapie (pokłady, łączniki i woda z `gamePropsOf`, wysokości z `ground()`) i `landmarksNear` nie pochodzą z warstwy `map`. Test sesji B3c: mapa przy wczytanych tylko kaflach wokół startu na Nabrzeżu równa mapie całego miasta (pokłady wiaduktu Zamkowej, mosty nad Bystrzycą, woda basenu doków), liczba bazowa 0 różnic.
 - LOD mapy całego Lublina (kurator, uwaga 2): uproszczone obrysy w dalszych skalach zmieniają geometrię mapy, więc każde uproszczenie przechodzi przegląd kuratora i dostaje wiersz T (rodzaj geometria, mapa) z progiem przesunięcia obrysu względem OSM (np. Hausdorff najwyżej 1 m w skali karty).
 
+#### Wykonanie (B3b1, 5.12)
+B3b nie mieści się w jednym PR-ze. Każda grupa czytelników ma inny zasięg zależności i inny dowód równości z main. Podział:
+- **B3b1 (ten PR, sim):** teren i nawierzchnie, czyli rampy, pomosty, schody, strome drogi, szwy i `surfacesAt`, per chunk i leniwie, z zasięgiem zależności pod testem;
+- **B3b2 (sim, treść ulicy):** `ROAD_CHAINS` (`roads.ts`), auta zaparkowane per kafel (decyzja użytkownika (b), osobny PR treści), `parked-room`, `traffic-parking`, `crowd-kerb-parks`, `crowd-barriers`, `fara-holo-plan`, `remembrance`, `district-targ` i `LUBLIN_STREET_PROPS` (`props.ts`);
+- **B3b3 (sim, miejsca i klucze):** miejsca postaci per kafel (`places.ts`) i klucze bez treści kafli, `landmarksNear` per kafel, `GAME_PROPS` per kafel oraz sceny, które przy imporcie stawiają się na terenie (`groundY`/`surfaceY` na najwyższym poziomie modułu): `alchemia/arkady`, `alchemia/plaza`, `car-wash-detail`, `tessen-w3/quay`, `metro`, `brama-detail`, `plac-zamkowy-detail`, `crowd-seats` i inne.
+
+**Pomiar przed zmianą (main 2c92f4b0, node, sonda z getterami na polach treści chunków, ze stosem i profilem CPU i sterty przypisanym do modułu czytającego, 3 przebiegi bez getterów).** Import `@seki/sim` trwa 2684–2706 ms ściany, z czego ok. 1,58 s to transformacja i runner vitest, a sterta po GC rośnie o 82,4 MB. `Simulation.create` Lublina: 2200–2388 ms, +11,5 MB.
+
+| Moduł | Co czyta przy imporcie | Zasięg zależności | CPU / sterta przy imporcie |
+|---|---|---|---|
+| `abutments.ts` | nawierzchnie z pomostami, schody (23 chunki) | pomosty w 64 m, schody na końcach | 145 ms / 1,4–1,6 MB |
+| `shape.ts` | ulice, schody, teren (23) | rampy do 32 m od chunka | 125 ms / 1,17 MB |
+| `terrain.ts`, `chunk-terrain.ts`, `seams.ts` | teren (23, budowa `WORLD_CHUNKS`) | szwy: sąsiad sąsiada | 85 + 8 + 8 ms / 1,05 MB (szwy) |
+| `decks.ts` | nawierzchnie, schody (23) | schody przy mostach | 20 ms / mało |
+| `steep-ways.ts`, `sites.ts` | strome drogi, przejścia (13) | w granicach chunka | 19 ms / mało |
+| `roads.ts` | nawierzchnie, ulice (23) | nawierzchnie: punkt; `ROAD_CHAINS`: bez granicy (odcinki łączone po nazwie przez całe miasto) | 50 ms / 11 MB |
+| `places.ts` | budynki (23) | mury w 3 m od stałych miejsc | 55 ms / 2,4 MB |
+| `district-targ.ts` | budynki (23, trzy razy) | stałe miejsca | 8 ms / mało |
+| `parked-cars.ts` | parkingi, przystanki, nawierzchnie, ulice wielopasmowe (23) | porządek globalny | 14 ms / mało |
+| `parked-room.ts`, `traffic-parking.ts`, `crowd-kerb-parks.ts` | drogi serwisowe i piesze, parkingi (22–23) | chunk i sąsiedzi | 3–5 ms / 0,5 MB |
+| `crowd-barriers.ts`, `fara-holo-plan.ts` | bariery (23) | chunk; fara stałe miejsce | 1 + 7 ms / 0,8 MB |
+| `remembrance.ts` | POI (23) | 0 | mało |
+| `props.ts` | tablica mebli (23, przez `lublin/index.ts`) | 0 | 1 ms / 1,8 MB |
+| `lublin/index.ts` (`landmarksNear`) | budynki 23 chunków przy `Simulation.create` | 3 m od punktu | mało |
+
+Do tego import wymusza teren wszystkich chunków, bo sceny wołają `groundY` na najwyższym poziomie modułu (lista w B3b3). Pliki pomiaru: sonda `zz-b3b-probe.test.ts` poza commitem, wyniki w raporcie agenta.
+
+**Rozwiązanie B3b1.**
+- `chunk-reach.ts`: `chunkReach` (`SpatialHash` z core na granicach chunków, `near(box, reach)` w kolejności tablicy), `perChunk` (pamięć wyniku per chunk) i `firstListing`. Rzecz, którą import wpisuje do kilku chunków (schody przez granicę), należy do pierwszego w tablicy, który ją wpisuje. Dzięki temu kolejność i usuwanie powtórzeń są takie jak w przebiegu po całej mapie.
+- `terrain-items.ts`: rampy schodów, końców mostów (G-349), szczytów schodów (G-686), rampy biegów (G-236) i strome drogi (G-755) per chunk. `rampsNear`, `flightRampsNear`, `waysNear` i `decksNear` biorą je z chunków w zasięgu w porządku list całej mapy. `RAMPS`, `FLIGHT_RAMPS` i `STEEP_WAYS` całej mapy zostają jako leniwe tablice dla czytelników całości (narzędzia, testy).
+- `terrain.ts`: siatka chunka kształtowana rampami z sąsiedztwa (`laidGrid`), `laidWith` to dawny przebieg po całej mapie do testów. `chunk-terrain.ts` bierze strome drogi i pomosty po prostokącie; grupa komórek pod pomostami szuka chunków przez indeks.
+- `decks.ts`: pomosty mostów (`BRIDGE_DECKS`, `GROUND_DECKS`) jako leniwe mapy per chunk, schody podwieszone per chunk. `bridgeDeckAt`, `deckGroundAt`, `flightTopAt` i `flightDeckAt` czytają komórkę 32 m z pomostami, których prostokąt sięga komórki (z marginesem 2 m), w porządku list całej mapy.
+- `surfaces.ts` (wydzielone z `roads.ts`): nawierzchnie per chunk i komórka 32 m z chunków, których granice jej dotykają. `roads.ts` przekazuje je dalej, a `ROAD_CHAINS` zostaje globalne (B3b2).
+- `map-chunks.ts`: `MAP_CHUNKS`, indeks i `rawHeight` bez cyklu importów z `sites.ts`.
+
+**Zasięg terenu (`TERRAIN_RANGE`).** Sonda: każdy chunk liczony sam w świeżym grafie modułów, z getterami na treści wszystkich chunków. Teren chunka Nabrzeża czyta tylko 4 chunki Nabrzeża. Chunk Starego Miasta czyta do 19 chunków, a najdalszy leży 693 m od jego granic (`stare-miasto-0-0` i `podzamcze-2-2`). Przyczyna: szwy (`stitchedChunk`) porównują oczka siatek sąsiadów sąsiada, oczko zależy od kształtowania (`flightGrid`, `siteGrid`, `breakGrid`, rampy stromych dróg), a ono od rzeczy w `ITEM_REACH` i pomostów w `CONTEXT`. `TERRAIN_RANGE` = 720 m. Import modułu terenu czyta 4 chunki pod miejscami gry (`krakowskie-2-0`, `krakowskie-2-1`, `stare-miasto-0-0`, `stare-miasto-0-1`: tarasy Alchemii, myjnia, pokoje, Trasa Podziemna). Węższy zasięg wymagałby oczka siatki liczonego bez kształtowania (dług niżej).
+
+**Wynik równy main.** Skróty 24 struktur (`SHAPED_TERRAIN`, `RAMPS`, `FLIGHT_RAMPS`, `STEEP_WAYS`, `WAY_RAMPS`, `PASSAGES`, `PADS`, `BRIDGE_DECKS`, `GROUND_DECKS`, `ROAD_CHAINS`, kawałki mostów, `WORLD_CHUNKS`, `WORLD_SCENERY`, `WORLD_BARRIERS`, auta, tłum, fara i inne) i zapytań punktowych (`groundY`, `surfaceY`, `bridgeDeckAt`, `deckGroundAt`, `flightTopAt`, `flightDeckAt`, `surfacesAt`, `onRoad`, `waterSurfaceAt` na siatce 2,3 m przez każdy chunk z brzegami, 741 340 wartości) są bit w bit równe main. Sonda tych skrótów na gałęzi trwa 5,7 s, na main 111,8 s: zapytania o pomosty czytają komórkę zamiast list całej mapy.
+
+**Klucze postaci (punkt 3 briefu).** 112 postaci z kluczem, z tego 29 stawianych przez `spotNear`/`againstWall` (odsunięcie od muru). Chunk klucza z położenia przed odsunięciem zmieniłby się dla 0 z nich (największe przesunięcie 6,93 m). Klucz z położenia przed odsunięciem jest więc bezpieczny dla B3b3 i nie wymaga `SAVE_SCHEMA_VERSION`. W B3b1 klucze bez zmian.
+
+**Testy.**
+- `terrain-tiles.test.ts` (6 testów, razem ok. 1,1 s), przypadki z terenem każdy w osobnym grafie modułów nad podanym rejestrem:
+  - import czyta tylko chunki miejsc gry; teren chunków sięgających najdalej (`stare-miasto-0-0`, `podzamcze-2-2`) i chunka Nabrzeża czyta tylko chunki w `TERRAIN_RANGE`;
+  - z kaflami Nabrzeża i miejsc gry w pamięci (reszta miasta jako chunki-duchy, które rzucają błąd z nazwą chunka przy odczycie treści) teren, `groundY` i `surfaceY` Nabrzeża są równe całemu miastu;
+  - brak sąsiada daje błąd „chunk …: its tile is not loaded” zamiast innego wyniku;
+  - `near` daje chunki w kolejności tablicy, a bieg schodów wpisany w dwa chunki należy raz do pierwszego (2 z 54 biegów);
+  - niezmiennik danych, na którym stoją zasięgi: biegi schodów sięgają najwyżej `LISTED_OVERHANG` (6 m; dziś 4 m) poza chunk, który je wpisuje; strome drogi (3) i nawierzchnie leżą w granicach chunka, a siatka terenu to granice chunka. Nowa dzielnica, która to łamie, pada tu, a nie terenem innym niż main;
+  - zapytania o pomosty z komórki 32 m (`bridgeDeckAt`, `deckGroundAt` nad terenem −50 i 50 m) są równe zapytaniom po listach całej mapy, po obu stronach każdej krawędzi komórki, którą przecina prostokąt pomostu poszerzony o 3 m.
+
+  Trzy pierwsze padają na main: import czyta 19 chunków spoza miejsc, a teren czyta brakujące `passages`.
+- `chunk-terrain.test.ts`: odniesienie to przebieg po całej mapie (`laidWith(c, RAMPS, FLIGHT_RAMPS)`), a teren per chunk dostaje strome drogi i pomosty z sąsiedztwa.
+
+**Sondy mutacyjne:** 21, z czego 11 czerwonych. Każdą sprawdzał zestaw `chunk-terrain`, `terrain-tiles`, `deck-side`, `deck-step`, `abutments`, `bridges`, `ground-readers`, `traffic-surface` i `player-car-under-deck`, a zieloną dodatkowo skróty przeciw main.
+- Czerwone:
+  - rampy tylko z własnego chunka (`ITEM_REACH` −1);
+  - pomosty tylko z własnego chunka (`CONTEXT` −7);
+  - schody bez sprawdzenia wcześniejszego chunka (`firstListing` bez zasięgu);
+  - rampy końców mostów nie według wysokości;
+  - strome drogi tylko z pierwszego chunka;
+  - grupa komórek pod pomostami bez luzu siatki;
+  - komórka pomostów bez marginesu (`CELL_MARGIN` −1, przed testem pomostów zielona);
+  - schody podwieszone bez sąsiedztwa (`FLIGHT_REACH` −1);
+  - komórka nawierzchni z jednego chunka;
+  - `near` w odwrotnej kolejności (przed testem kolejności zielona);
+  - teren czytający wszystkie chunki.
+- Zielone, wszystkie ze skrótami równymi main, więc na dzisiejszej mapie równoważne:
+  - `ITEM_REACH` 0, `CONTEXT` 0 i `FLIGHT_REACH` 0: sąsiad stykający się granicą zostaje w zasięgu, a dalej żadna rzecz nie sięga;
+  - `DECK_REACH` i `WAY_REACH` w `chunk-terrain.ts` (0 i −1): `decksNear` i `waysNear` dokładają własny zasięg;
+  - strome drogi bez `firstListing`: żadna z 3 nie jest w dwóch chunkach;
+  - nawierzchnie komórki w odwrotnej kolejności chunków i `SLACK` −1: obszary dwóch chunków stykają się tylko na linii granicy.
+
+  Stałe zasięgów to górne granice. Pilnuje ich niezmiennik danych i test zasięgu, nie test równości.
+
+**Pomiar (`pnpm bench:ab origin/main HEAD`).** Ustawienia: main f7068638, 6 par przeplatanych, load 3,5–4,7, każdy przebieg w osobnym procesie. Test sesji aplikacji z fałszywym portem: import `@seki/sim`, tworzenie sesji, nowa gra, teleport na Nabrzeże i 30 kroków. Mediany main → B3b1:
+- import 2070 → 2008 ms, sterta po imporcie 101 → 101,5 MB;
+- tworzenie sesji 1648 → 1720 ms;
+- nowa gra 781 → 791 ms, sterta po nowej grze 239 → 234,5 MB;
+- teleport 227 → 223 ms;
+- sterta na końcu 256,5 → 249 MB (bez wymuszonego GC).
+
+Cały test −1,4% (połowa par −7,7…+1,3%), czyli w szumie. B3b1 nie zmniejsza jeszcze tego, co liczy import, bo sceny z `groundY` przy imporcie wymuszają teren chunków pod sobą (B3b3), a reszta czytelników to B3b2. Zysk B3b1 to zasięg zależności terenu pod testem, potrzebny w B3c, oraz zapytania o pomosty z komórki: sonda skrótów zapytań punktowych trwa 5,7 s zamiast 111,8 s.
+
+**Wzorce.**
+- Lazy Load (Fowler, PoEAA) i Virtual Proxy (GoF): siatka, rampy i pomosty liczone przy pierwszym odczycie chunka (`lazyMap`, `perChunk`). Różnica: wynik jest bit w bit taki jak przy przebiegu po całości, bo każda lista ma ten sam porządek co lista całej mapy.
+- Spatial Partition (Nystrom, „Game Programming Patterns”): `SpatialHash` granic chunków i komórki 32 m dla pomostów i nawierzchni.
+- Memoizacja po grafie zależności (Make, Bazel): wynik chunka zależy od treści chunków w zasięgu, a zasięg każdego kroku jest stałą z komentarzem, którą test sprawdza na danych. Różnica: graf nie jest jawny, wynika z funkcji `…Near`. Zbiór faktycznych wejść mierzy test z getterami, bez deklaracji wejść jak w Bazelu.
+- Unreal World Partition: kafel w pamięci i zasięg ładowania wokół źródła. Różnica: tu zasięg danych wynika z zależności obliczeń (720 m dla terenu), a nie z odległości rysowania.
+
+**Dług dalej.**
+- B3b2 i B3b3 (lista wyżej). Do tego czasu import `@seki/sim` nadal czyta budynki, ulice, parkingi, bariery, POI i meble wszystkich chunków, a sceny z `groundY` przy imporcie wymuszają teren chunków pod nimi.
+- `TERRAIN_RANGE` 720 m to prawie trzy chunki. Przyczyną są szwy, które porównują oczka siatek sąsiadów sąsiada. Węższy zasięg: oczko siatki po kształtowaniu liczone z samych prostokątów rzeczy (bez ramp i pomostów), z testem równości z `SHAPED_TERRAIN.get(id).cell`. Do B3c, jeśli 720 m okaże się za dużo dla promienia ładowania.
+- Stałe zasięgów (`ITEM_REACH`, `CONTEXT`) to górne granice. Sondy z zerowym marginesem przechodzą, bo na dzisiejszej mapie żadna rzecz nie sięga dalej niż do sąsiedniego chunka. Ich poprawność dla nowych dzielnic pilnuje test niezmiennika danych i test zasięgu (1), a nie test równości.
+- B3c: rejestr z częścią miasta ładuje kafle w `TERRAIN_RANGE` wokół każdego chunka, którego teren jest potrzebny (pierścień sceny), a chunk-duch daje błąd z nazwą zamiast innego terenu.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
@@ -789,7 +884,7 @@ Bramki każdego commitu:
    - Test pojemności.
    - Zapis sprzed commitu wczytuje się tak samo (punkt 4).
    - Złoty hash podłogi bez zmian; przebieg Lublina zmienia się raz, z opisem w commicie.
-8. app: etap `city` w `prepare` czeka na pierścienie wokół startu. Kafle ładowane w `MAP_TILE_DRAW_RADIUS`, z ekranem błędu i ponowieniem (ryzyko z E1a). Podział: część A, B1, A2, C1, C2, B2, B3a (warstwa `map`, trasa GPS w plasterkach), B3b (sim per kafel), B3c (rejestr z częścią miasta).
+8. app: etap `city` w `prepare` czeka na pierścienie wokół startu. Kafle ładowane w `MAP_TILE_DRAW_RADIUS`, z ekranem błędu i ponowieniem (ryzyko z E1a). Podział: część A, B1, A2, C1, C2, B2, B3a (warstwa `map`, trasa GPS w plasterkach), B3b (sim per kafel: B3b1 teren i nawierzchnie, B3b2 treść ulicy, B3b3 miejsca, klucze i sceny), B3c (rejestr z częścią miasta).
 9. sim: auta per kafel według decyzji z punktu 8 (osobny PR, zmiana treści, `scan:diff`, kurator).
 
 ## Konsekwencje
