@@ -7,6 +7,7 @@ import { type CarActState, type CarArrival, HELD, JACK_WAIT, beforeClip, doorTar
 import { approachPath, doorFacing, exitSpot, stepApproach } from "../world/vehicle/door-approach";
 import { DRIVER_ID_BASE, ejectDriver, pullDriver, stepEjectedDrivers } from "../world/vehicle/ejected-driver";
 import { stepStruckBodies } from "../world/vehicle/struck";
+import { bumpyGround, lyingNear, runOverLying } from "../world/vehicle/run-over";
 import { driveCar, wake } from "../world/vehicle/step";
 import { FootZoneWatch } from "../world/vehicle/foot-zones";
 import { takeHit } from "../world/vehicle/damage";
@@ -328,11 +329,14 @@ export const createVehicleSystem = (): System => {
         const mine = e.id === ctx.session.driving;
         // Her assists while she drives it; a car left standing keeps all of them.
         e.car.assist = mine ? ctx.session.drivingAssist : "full";
-        driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : null, ground, ctx.dt);
+        // The lying on the road are bumps under its wheels (ADR-0118).
+        const lying = lyingNear(ctx, e.car);
+        driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : null, bumpyGround(ground, lying), ctx.dt);
         catchFallen(ctx, e.car);
         const wall = collideSolids(ctx, e.car);
         const traffic = collideTraffic(ctx, e.car, e.id);
         collideBodies(ctx, e.car, e.id);
+        runOverLying(ctx, e.car, e.id, lying);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
         const speed = Math.max(wall, traffic.speed, e.car.hover?.hard ?? 0);
         if (speed > TAP_SPEED) {

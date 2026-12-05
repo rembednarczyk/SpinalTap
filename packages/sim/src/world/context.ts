@@ -78,6 +78,11 @@ export interface SessionState {
    * (user's notes of 21.11 and 22.11: out of the car the camera is the one she had). Null on foot. Transient, not saved.
    */
   onFoot: { readonly mode: CameraMode; readonly pitch: number } | null;
+  /**
+   * Background figures (passers-by, the crowd) a car hit (ADR-0118): full characters since, their
+   * systems never make them again this session. Not saved: the background is not, a load brings them back.
+   */
+  runDown: Set<EntityId>;
 }
 
 /**
@@ -215,6 +220,7 @@ export const freshSession = (): SessionState => ({
   carAct: null,
   drivingAssist: "full",
   onFoot: null,
+  runDown: new Set(),
 });
 
 /** Mutable holder for the immutable domain state, plus a dirty marker for quest evaluation. */

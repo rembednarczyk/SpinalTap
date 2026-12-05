@@ -1,4 +1,4 @@
-import { type DrivingAssist, type VehicleModel, type VehicleSpec, hoverRest, hoverSpec, vehicleSpec } from "@seki/core";
+import { type DrivingAssist, type EntityId, type VehicleModel, type VehicleSpec, hoverRest, hoverSpec, vehicleSpec } from "@seki/core";
 import { restHeight } from "./body";
 import { type Quat, type V3, fromYaw, toWorld, v3 } from "./frame";
 import { type HoverState, newHoverState } from "./hover-state";
@@ -85,6 +85,11 @@ export interface CarState {
   stood: { pos: V3; q: Quat } | null;
   /** The repulsors of a car on them (`hover.ts`); absent on wheels. */
   hover?: HoverState;
+  /**
+   * The lying bodies its wheels are on now, by id: a bit a wheel (`run-over.ts`, ADR-0118), each striking
+   * once a pass. Not saved: a loaded car is on nobody.
+   */
+  under?: Map<EntityId, number>;
 }
 
 const wheel = (): WheelState => ({ omega: 0, compression: 0, alpha: 0, load: 0, contact: null, normal: v3(0, 1, 0), slipRatio: 0, slipAngle: 0, fx: 0, fy: 0, eased: null, rolled: 0 });

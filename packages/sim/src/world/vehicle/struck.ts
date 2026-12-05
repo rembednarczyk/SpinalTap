@@ -5,10 +5,12 @@ import type { Struck } from "./thrown-types";
 export type { Struck } from "./thrown-types";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
+import { stepStrikeRun } from "./strike-run";
 
 /*
  * Someone thrown onto the road (ADR-0097, the user's clip “Hit By Car” of 21.11): a taken car's
- * driver after being pulled out, or a pedestrian a car runs into. Thrown from the blow on, down a
+ * driver after being pulled out (a pedestrian a car strikes follows its planned throw instead,
+ * `strike-run.ts`, ADR-0118). Thrown from the blow on, down a
  * moment, back on the feet (the hard landing's crouch to standing), then left to whatever moves
  * them (their own AI, or the driver's run). Held in place meanwhile: whatever else moved them in
  * the step is undone.
@@ -73,7 +75,11 @@ export const stepStruck = (world: World<Entity>, e: Entity, dt: number): boolean
   return false;
 };
 
-/** Everyone thrown down on by a step (the ejected drivers go their own way, `ejected-driver.ts`). */
+/** Everyone thrown down on by a step: a car's on their planned throw (ADR-0118); the ejected drivers go their own way, `ejected-driver.ts`. */
 export const stepStruckBodies = (ctx: SimContext): void => {
-  for (const e of [...ctx.world.with("struck").entities].sort((a, b) => a.id - b.id)) if (!e.ejected) stepStruck(ctx.world, e, ctx.dt);
+  for (const e of [...ctx.world.with("struck").entities].sort((a, b) => a.id - b.id)) {
+    if (e.ejected) continue;
+    if (e.struck.run) stepStrikeRun(ctx, ctx.world, e, e.struck, e.struck.run, ctx.dt);
+    else stepStruck(ctx.world, e, ctx.dt);
+  }
 };
