@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type Locale, METRO_STATION_IDS, type MetroStationId, createDomainState, readSeconds } from "@seki/core";
-import { INK_EN, INK_PL, METRO_SCENES, NarrativeRuntime, STORY_SOURCES, metroStopKnot } from "../src";
+import { type Locale, METRO_BENCH_PLACES, METRO_SEATED_ACTIVITIES, METRO_STANDING_PLACES, METRO_STATION_IDS, type MetroArchetype, type MetroStationId, createDomainState, readSeconds } from "@seki/core";
+import { INK_EN, INK_PL, METRO_SCENES, NarrativeRuntime, SPEAKERS, STORY_SOURCES, metroStopKnot } from "../src";
 
 /** The metro car's scenes and calls (ADR-0117): every rule plays in both languages and fits its ride. */
 
@@ -18,6 +18,15 @@ const play = (knot: string, locale: Locale) => {
 };
 const seconds = (lines: readonly { text: string }[]): number => lines.reduce((s, l) => s + readSeconds(l.text), 0);
 const knotsOf = (source: string): string[] => [...source.matchAll(/^===\s*(\w+)\s*===/gm)].map((m) => m[1] ?? "");
+/** The speaker codes of a knot's lines in an ink source (`PASAZER: …`). */
+const speakersOf = (source: string, knot: string): string[] => {
+  const body = source.split(/^===\s*/m).find((part) => part.startsWith(`${knot} `) || part.startsWith(`${knot}=`)) ?? "";
+  return [...body.matchAll(/^([A-Z]+):/gm)].map((m) => m[1] ?? "");
+};
+/** The car's voices that are no one in it. */
+const VOICES = ["GLOSNIK", "REKLAMA"];
+const MEN: readonly MetroArchetype[] = ["docker", "ganger", "corpo", "busker", "preacher", "commuter"];
+const WOMEN: readonly MetroArchetype[] = ["mother", "granny", "student", "night_worker"];
 
 describe("metro calls", () => {
   it.each(LOCALES)("calls each station by its own name only, in %s", (locale) => {
@@ -46,6 +55,32 @@ describe("metro scenes", () => {
       expect(view.lines.length, knot).toBeGreaterThanOrEqual(1);
       expect(view.lines.length, knot).toBeLessThanOrEqual(4);
       for (const line of view.lines.filter((l) => l.speaker === SPEAKER)) for (const name of Object.values(NAMES)) expect(line.text, knot).not.toContain(name);
+    }
+  });
+
+  it("has at least thirty scenes (ADR-0117 §7)", () => {
+    expect(METRO_SCENES.length).toBeGreaterThanOrEqual(30);
+  });
+
+  it.each(LOCALES)("casts every speaker of a scene and lets every speaking role speak, in %s (ADR-0117 §6)", (locale) => {
+    const source = locale === "pl" ? INK_PL.metro : (INK_EN.metro ?? "");
+    for (const rule of METRO_SCENES) {
+      const said = new Set(speakersOf(source, rule.knot).filter((code) => !VOICES.includes(code)));
+      const cast = (rule.cast ?? []).flatMap((r) => (r.speaker === undefined ? [] : [r.speaker]));
+      expect([...said].sort(), rule.knot).toEqual([...new Set(cast)].sort());
+      for (const code of cast) expect(SPEAKERS[code], `${rule.knot}: ${code}`).toHaveProperty("key");
+    }
+  });
+
+  it("casts a man on the train as a man and a woman as a woman, and never more people than the car has places", () => {
+    for (const rule of METRO_SCENES) {
+      const cast = rule.cast ?? [];
+      for (const r of cast) {
+        if (r.speaker === "PASAZER") expect(MEN, `${rule.knot}: ${r.archetype}`).toContain(r.archetype);
+        if (r.speaker === "PASAZERKA") expect(WOMEN, `${rule.knot}: ${r.archetype}`).toContain(r.archetype);
+      }
+      expect(cast.filter((r) => METRO_SEATED_ACTIVITIES.includes(r.activity)).length, rule.knot).toBeLessThanOrEqual(METRO_BENCH_PLACES.length);
+      expect(cast.filter((r) => !METRO_SEATED_ACTIVITIES.includes(r.activity)).length, rule.knot).toBeLessThanOrEqual(METRO_STANDING_PLACES.length);
     }
   });
 

@@ -88,7 +88,7 @@ export interface MetroSceneRule {
 }
 
 /** Scenes kept out after they played (ADR-0117 §3; 4 in stage 1, 6 since stage 2 with over 30 scenes). */
-export const METRO_SCENE_MEMORY = 4;
+export const METRO_SCENE_MEMORY = 6;
 
 /** Subtitle reading speed (Netflix Timed Text Style Guide, adult English: up to 20 characters a second). */
 export const METRO_READ_CPS = 20;

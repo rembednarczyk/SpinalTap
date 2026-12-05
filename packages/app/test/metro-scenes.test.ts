@@ -1,8 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { type DomainState, type Locale, METRO_SCENE_MEMORY, METRO_STATION_IDS, type MetroSceneRule, type MetroStationId, type WeatherId, WEATHER_IDS, createDomainState, killedFlag, M0_TARGET_TAG, metroRideSeconds, metroRoute, readSeconds } from "@seki/core";
+import {
+  type DomainState,
+  EMPTY_STORY,
+  type FactionId,
+  type Locale,
+  METRO_SCENE_MEMORY,
+  METRO_STATION_IDS,
+  type MetroSceneRule,
+  type MetroStationId,
+  type WeatherId,
+  WEATHER_IDS,
+  createDomainState,
+  killedFlag,
+  M0_TARGET_TAG,
+  metroRideSeconds,
+  metroRoute,
+  readSeconds,
+  sceneMatches,
+} from "@seki/core";
 import { METRO_SCENES, STORY_SOURCES } from "@seki/narrative";
 import type { Simulation } from "@seki/sim";
-import { MetroScenes } from "../src/controllers/metro-scenes";
+import { MetroScenes, metroRideFacts } from "../src/controllers/metro-scenes";
 import { METRO_STATION_NAMES } from "../src/metro";
 import { createKnotLines } from "../src/phone";
 import type { TimedLine } from "../src/presenters/metro-ride-lines";
@@ -16,6 +34,8 @@ const lines = { en: createKnotLines(STORY_SOURCES, () => "en"), pl: createKnotLi
 interface Setup {
   readonly hour?: number;
   readonly flags?: readonly string[];
+  /** The rest of the domain: the story's acts, the standing, the heat. */
+  readonly domain?: Partial<DomainState>;
   readonly weather?: WeatherId;
   readonly locale?: Locale;
   readonly seed?: number;
@@ -23,7 +43,7 @@ interface Setup {
 }
 
 const generator = (o: Setup = {}) => {
-  const domain: DomainState = { ...createDomainState(), clock: { seconds: (o.hour ?? 13) * 3600 }, flags: o.flags ?? [] };
+  const domain: DomainState = { ...createDomainState(), ...o.domain, clock: { seconds: (o.hour ?? 13) * 3600 }, flags: o.flags ?? [] };
   const sim = { domain, tick: 0, seed: o.seed ?? 7 } as unknown as Simulation & { tick: number };
   const scenes = new MetroScenes({ lines: lines[o.locale ?? "en"], sim: () => sim, weather: () => o.weather ?? "clear", rules: o.rules });
   /** The next ride, a minute of ticks after the last. */
@@ -83,8 +103,40 @@ describe("metro scene rules", () => {
     expect(picks({ weather: "rain" })).toContain("metro_ride_7");
   });
 
+  // Stage 2 (ADR-0117 §7): the scenes of the hour, the sky and her deeds play only with them, each under its own.
+  const rep = (patch: Partial<Record<FactionId, number>>): Setup => ({ domain: { reputation: { ...createDomainState().reputation, ...patch } } });
+  const ended = (act2: boolean): Setup => ({ domain: { story: { ...EMPTY_STORY, ending: "seki", act2Ending: act2 ? "street" : null } } });
+  const DEEDS: readonly (readonly [string, Setup])[] = [
+    ["metro_ride_19", { hour: 23 }],
+    ["metro_ride_20", { hour: 2 }],
+    ["metro_ride_21", { hour: 7 }],
+    ["metro_ride_22", { hour: 8 }],
+    ["metro_ride_23", { weather: "storm" }],
+    ["metro_ride_24", { weather: "smog" }],
+    ["metro_ride_25", { flags: [killedFlag(M0_TARGET_TAG)] }],
+    ["metro_ride_26", ended(false)],
+    ["metro_ride_27", ended(true)],
+    ["metro_ride_28", rep({ civilians: 30 })],
+    ["metro_ride_29", rep({ civilians: -30 })],
+    ["metro_ride_30", rep({ hebi: 60 })],
+    ["metro_ride_31", { domain: { heat: { ...createDomainState().heat, level: 1 } } }],
+    ["metro_ride_32", rep({ kagami: 30 })],
+  ];
+
+  it.each(DEEDS)("plays %s only under its hour, sky or deed", (knot, setup) => {
+    expect(picks({ hour: 13 }), "at 13:00, clear, no flag, neutral").not.toContain(knot);
+    expect(picks(setup)).toContain(knot);
+  });
+
   it("plays every scene under some ride", () => {
-    const all = new Set([...picks({ hour: 0, flags: [killedFlag(M0_TARGET_TAG)], weather: "rain" }), ...picks({}), ...picks({ seed: 3 })]);
+    const setups: Setup[] = [{ hour: 0, flags: [killedFlag(M0_TARGET_TAG)], weather: "rain" }, {}, { seed: 3 }, ...DEEDS.map(([, s]) => s)];
+    // The scenes for any ride give way to the ones of its route (the most specific wins, Ruskin) and play
+    // once those are in the memory: rides in a row on one pair.
+    const inARow = PAIRS.flatMap(([from, to]) => {
+      const { ride } = generator();
+      return Array.from({ length: 16 }, () => ride(from, to).knot ?? "");
+    });
+    const all = new Set([...setups.flatMap((s) => picks(s)), ...inARow]);
     expect(METRO_SCENES.map((r) => r.knot).filter((k) => !all.has(k))).toEqual([]);
   });
 });
@@ -93,6 +145,23 @@ describe("metro scene choice", () => {
   it("gives the same scenes for the same seed, other ones for another", () => {
     expect(picks({ seed: 11 })).toEqual(picks({ seed: 11 }));
     expect(picks({ seed: 11 })).not.toEqual(picks({ seed: 12 }));
+  });
+
+  // ADR-0117 stage 2: a memory of six, and at least eight scenes to choose from wherever and whenever she rides.
+  it("has at least eight scenes to choose from on every pair both ways, at every hour and in every sky, with no flag set", () => {
+    const few: string[] = [];
+    for (const [from, to] of PAIRS) {
+      for (let hour = 0; hour < 24; hour++) {
+        for (const weather of WEATHER_IDS) {
+          const domain: DomainState = { ...createDomainState(), clock: { seconds: hour * 3600 } };
+          const facts = metroRideFacts(domain, from, to, metroRideSeconds(from, to), weather);
+          const n = METRO_SCENES.filter((r) => r.minRide <= facts.seconds && sceneMatches(r.when, facts)).length;
+          if (n < METRO_SCENE_MEMORY + 2) few.push(`${from}>${to} ${hour}:00 ${weather}: ${n}`);
+        }
+      }
+    }
+    expect(METRO_SCENE_MEMORY).toBe(6);
+    expect(few).toEqual([]);
   });
 
   // Every pair both ways has more scenes than the memory at any hour and sky with no flag set, so
