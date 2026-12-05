@@ -5,7 +5,10 @@ import { BLOCKED, CELL, CROWDED, SQUEEZE, WALK, type WalkGrid, cellAt } from "./
  * neighbours with the octile distance as its heuristic (Amit Patel, "Amit's A* Pages"), no corner
  * cut between two blocked cells, then the cell path pulled straight wherever a line of sight over
  * cells no dearer than the path's own allows ("Toward More Realistic Pathfinding", Pinter 2001).
- * Pure and synchronous: the presenter asks again only when the goal moves or the player strays.
+ * Pure; the presenter asks again only when the goal moves or the player strays. The search runs as
+ * steps (`routeSteps`) the tracker spreads over frames, pausing after each page of the grid it
+ * paints and every `EXPAND_SLICE` cells (ADR-0115 B3; Time Slicing, the Update Method of Nystrom's
+ * "Game Programming Patterns"); `findRoute` runs them at once.
  */
 
 /** A route: world points from the player to the goal, flat `[x0, z0, x1, z1, …]`, and its length. */
@@ -18,6 +21,25 @@ export interface GpsRoute {
 const SNAP_REACH = 20;
 /** Explored cells after which the search gives up (an unreachable goal floods its whole side). */
 const MAX_EXPANDED = 600_000;
+
+/** Cells expanded, and lines of sight tried, between two pauses of a search run as steps. */
+const EXPAND_SLICE = 2048;
+const LINE_SLICE = 64;
+
+/** A search run as steps: each `yield` is a pause where it may wait for the next frame; the result at the end. */
+export type RouteSteps<T> = Generator<void, T, void>;
+
+/** Runs steps to their end at once. */
+export const finish = <T>(steps: RouteSteps<T>): T => {
+  for (;;) {
+    const s = steps.next();
+    if (s.done) return s.value;
+  }
+};
+
+const NONE = () => 0;
+/** The grid's count of pages painted, for the pause after a page (none for a grid painted whole). */
+const pagesOf = (grid: WalkGrid): (() => number) => grid.paints ?? NONE;
 
 const SQRT2 = Math.SQRT2;
 const DX = [1, -1, 0, 0, 1, 1, -1, -1] as const;
@@ -94,8 +116,9 @@ class Heap {
   }
 }
 
-/** The walkable cell nearest to `cell` within `SNAP_REACH`, ring by ring; −1 if none. */
-export const nearestOpen = (grid: WalkGrid, x: number, z: number): number => {
+/** The walkable cell nearest to (x, z) within `SNAP_REACH`, ring by ring; −1 if none. Pauses after a page painted. */
+function* nearestOpenSteps(grid: WalkGrid, x: number, z: number): RouteSteps<number> {
+  const pages = pagesOf(grid);
   const c0 = Math.floor((x - grid.minX) / CELL);
   const r0 = Math.floor((z - grid.minZ) / CELL);
   let best = -1;
@@ -107,7 +130,9 @@ export const nearestOpen = (grid: WalkGrid, x: number, z: number): number => {
         const c = c0 + dc;
         const r = r0 + dr;
         if (c < 0 || r < 0 || c >= grid.w || r >= grid.h) continue;
+        const painted = pages();
         grid.need?.(c, r);
+        if (pages() !== painted) yield;
         if (grid.cost[r * grid.w + c] === BLOCKED) continue;
         const d = dc * dc + dr * dr;
         if (d < bestD) {
@@ -118,7 +143,10 @@ export const nearestOpen = (grid: WalkGrid, x: number, z: number): number => {
     }
   }
   return best;
-};
+}
+
+/** The walkable cell nearest to (x, z) within `SNAP_REACH`, ring by ring; −1 if none. */
+export const nearestOpen = (grid: WalkGrid, x: number, z: number): number => finish(nearestOpenSteps(grid, x, z));
 
 /** Octile distance between two cells, in cells, at the cheapest cost. */
 const octile = (grid: WalkGrid, a: number, b: number): number => {
@@ -130,49 +158,66 @@ const octile = (grid: WalkGrid, a: number, b: number): number => {
 /** A side a diagonal step does not pass: blocked, or a small solid's middle. */
 const shut = (k: number): boolean => k === BLOCKED || k >= SQUEEZE;
 
-/** The cheapest cell path from `start` to `goal` (both walkable), or null when there is none. */
-export const searchCells = (grid: WalkGrid, start: number, goal: number): number[] | null => {
-  const s = scratchFor(grid);
+/**
+ * The cheapest cell path from `start` to `goal` (both walkable), or null when there is none, pausing
+ * after a page painted and every `EXPAND_SLICE` cells. A search that finds its buffers taken by
+ * another meanwhile (a search at once on the same grid) starts again: the pages painted stay.
+ */
+function* searchSteps(grid: WalkGrid, start: number, goal: number): RouteSteps<number[] | null> {
   const { w, h, cost, need } = grid;
-  const open = new Heap();
-  s.seen[start] = s.stamp;
-  s.g[start] = 0;
-  s.from[start] = -1;
-  open.push(start, octile(grid, start, goal));
-  for (let expanded = 0; open.size > 0 && expanded < MAX_EXPANDED; expanded++) {
-    const cur = open.pop();
-    if (s.closed[cur] === s.stamp) continue;
-    s.closed[cur] = s.stamp;
-    if (cur === goal) {
-      const path: number[] = [];
-      for (let c = goal; c >= 0; c = s.from[c] as number) path.push(c);
-      return path.reverse();
+  const pages = pagesOf(grid);
+  for (;;) {
+    const s = scratchFor(grid);
+    const mine = s.stamp;
+    const open = new Heap();
+    s.seen[start] = s.stamp;
+    s.g[start] = 0;
+    s.from[start] = -1;
+    open.push(start, octile(grid, start, goal));
+    let taken = false;
+    for (let expanded = 0; open.size > 0 && expanded < MAX_EXPANDED && !taken; expanded++) {
+      const cur = open.pop();
+      if (s.closed[cur] === s.stamp) continue;
+      s.closed[cur] = s.stamp;
+      if (cur === goal) {
+        const path: number[] = [];
+        for (let c = goal; c >= 0; c = s.from[c] as number) path.push(c);
+        return path.reverse();
+      }
+      const cc = cur % w;
+      const cr = (cur - cc) / w;
+      // A grid painted by page (ADR-0115 B2): every cell a step from this one, the diagonal's sides too.
+      const painted = pages();
+      need?.(cc, cr);
+      const g0 = s.g[cur] as number;
+      for (let d = 0; d < 8; d++) {
+        const nc = cc + (DX[d] as number);
+        const nr = cr + (DZ[d] as number);
+        if (nc < 0 || nr < 0 || nc >= w || nr >= h) continue;
+        const n = nr * w + nc;
+        const k = cost[n] as number;
+        if (k === BLOCKED || s.closed[n] === s.stamp) continue;
+        // Diagonally only past two open sides: no squeezing between the corners of two buildings, or of two planters.
+        if (d >= 4 && (shut(cost[cr * w + nc] as number) || shut(cost[nr * w + cc] as number))) continue;
+        const step = (d >= 4 ? SQRT2 : 1) * ((k + (cost[cur] as number)) / 2);
+        const g1 = g0 + step;
+        if (s.seen[n] === s.stamp && (s.g[n] as number) <= g1) continue;
+        s.seen[n] = s.stamp;
+        s.g[n] = g1;
+        s.from[n] = cur;
+        open.push(n, g1 + octile(grid, n, goal));
+      }
+      if (pages() !== painted || expanded % EXPAND_SLICE === EXPAND_SLICE - 1) {
+        yield;
+        taken = scratch !== s || s.stamp !== mine;
+      }
     }
-    const cc = cur % w;
-    const cr = (cur - cc) / w;
-    // A grid painted by page (ADR-0115 B2): every cell a step from this one, the diagonal's sides too.
-    need?.(cc, cr);
-    const g0 = s.g[cur] as number;
-    for (let d = 0; d < 8; d++) {
-      const nc = cc + (DX[d] as number);
-      const nr = cr + (DZ[d] as number);
-      if (nc < 0 || nr < 0 || nc >= w || nr >= h) continue;
-      const n = nr * w + nc;
-      const k = cost[n] as number;
-      if (k === BLOCKED || s.closed[n] === s.stamp) continue;
-      // Diagonally only past two open sides: no squeezing between the corners of two buildings, or of two planters.
-      if (d >= 4 && (shut(cost[cr * w + nc] as number) || shut(cost[nr * w + cc] as number))) continue;
-      const step = (d >= 4 ? SQRT2 : 1) * ((k + (cost[cur] as number)) / 2);
-      const g1 = g0 + step;
-      if (s.seen[n] === s.stamp && (s.g[n] as number) <= g1) continue;
-      s.seen[n] = s.stamp;
-      s.g[n] = g1;
-      s.from[n] = cur;
-      open.push(n, g1 + octile(grid, n, goal));
-    }
+    if (!taken) return null;
   }
-  return null;
-};
+}
+
+/** The cheapest cell path from `start` to `goal` (both walkable), or null when there is none. */
+export const searchCells = (grid: WalkGrid, start: number, goal: number): number[] | null => finish(searchSteps(grid, start, goal));
 
 /**
  * Does a straight line between two cells' centres cross only open cells no dearer than `limit`,
@@ -226,10 +271,12 @@ const clearLine = (grid: WalkGrid, a: number, b: number, limit: number, at: Read
  * Keeps the corners of a cell path a straight line cannot skip. A line between two corners keeps
  * to cells no dearer than the dearest ground of the path between them, and goes by a small solid
  * (`CROWDED`) only through the cells by it that the path itself went through: the path starting
- * by a bench does not let the line run over the next one.
+ * by a bench does not let the line run over the next one. Pauses after a page painted (a line may
+ * cross a page the search never needed) and every `LINE_SLICE` lines.
  */
-export const pullStraight = (grid: WalkGrid, path: readonly number[]): number[] => {
+function* pullSteps(grid: WalkGrid, path: readonly number[]): RouteSteps<number[]> {
   if (path.length <= 2) return [...path];
+  const pages = pagesOf(grid);
   const ground = (cell: number) => {
     const k = grid.cost[cell] as number;
     return k >= CROWDED ? WALK : k;
@@ -238,13 +285,17 @@ export const pullStraight = (grid: WalkGrid, path: readonly number[]): number[] 
   const at = new Map<number, number>();
   path.forEach((c, n) => (grid.cost[c] as number) >= CROWDED && at.set(c, n));
   const out = [path[0] as number];
+  let lines = 0;
   let i = 0;
   while (i < path.length - 1) {
     let j = i + 1;
     let limit = Math.max(ground(path[i] as number), ground(path[j] as number));
     for (let k = j + 1; k < path.length; k++) {
       const top = Math.max(limit, ground(path[k] as number));
-      if (!clearLine(grid, path[i] as number, path[k] as number, top, at, i, k)) break;
+      const painted = pages();
+      const clear = clearLine(grid, path[i] as number, path[k] as number, top, at, i, k);
+      if (pages() !== painted || ++lines % LINE_SLICE === 0) yield;
+      if (!clear) break;
       j = k;
       limit = top;
     }
@@ -252,24 +303,27 @@ export const pullStraight = (grid: WalkGrid, path: readonly number[]): number[] 
     i = j;
   }
   return out;
-};
+}
+
+/** The corners of a cell path a straight line cannot skip (`pullSteps`), at once. */
+export const pullStraight = (grid: WalkGrid, path: readonly number[]): number[] => finish(pullSteps(grid, path));
 
 const centreX = (grid: WalkGrid, cell: number) => grid.minX + ((cell % grid.w) + 0.5) * CELL;
 const centreZ = (grid: WalkGrid, cell: number) => grid.minZ + (Math.floor(cell / grid.w) + 0.5) * CELL;
 const tenth = (v: number) => Math.round(v * 10) / 10;
 
 /**
- * The walking route from `from` to `to` (world x, z) on `grid`, or null when either end has no
- * walkable cell near it or no way joins them. Each end that stands on an open cell is kept as it
+ * The walking route from `from` to `to` (world x, z) on `grid` as steps, or null when either end has
+ * no walkable cell near it or no way joins them. Each end that stands on an open cell is kept as it
  * is; one in a building (a target indoors) ends at the nearest open cell outside.
  */
-export const findRoute = (grid: WalkGrid, from: { x: number; z: number }, to: { x: number; z: number }): GpsRoute | null => {
-  const start = nearestOpen(grid, from.x, from.z);
-  const goal = nearestOpen(grid, to.x, to.z);
+export function* routeSteps(grid: WalkGrid, from: { x: number; z: number }, to: { x: number; z: number }): RouteSteps<GpsRoute | null> {
+  const start = yield* nearestOpenSteps(grid, from.x, from.z);
+  const goal = yield* nearestOpenSteps(grid, to.x, to.z);
   if (start < 0 || goal < 0) return null;
-  const cells = searchCells(grid, start, goal);
+  const cells = yield* searchSteps(grid, start, goal);
   if (!cells) return null;
-  const corners = pullStraight(grid, cells);
+  const corners = yield* pullSteps(grid, cells);
   const pts: number[] = [];
   const startOpen = cellAt(grid, from.x, from.z) === start;
   const goalOpen = cellAt(grid, to.x, to.z) === goal;
@@ -282,4 +336,7 @@ export const findRoute = (grid: WalkGrid, from: { x: number; z: number }, to: { 
   let length = 0;
   for (let k = 2; k + 1 < pts.length; k += 2) length += Math.hypot((pts[k] as number) - (pts[k - 2] as number), (pts[k + 1] as number) - (pts[k - 1] as number));
   return { points: pts, length: Math.round(length) };
-};
+}
+
+/** The walking route from `from` to `to` on `grid` at once (`routeSteps`), or null. */
+export const findRoute = (grid: WalkGrid, from: { x: number; z: number }, to: { x: number; z: number }): GpsRoute | null => finish(routeSteps(grid, from, to));

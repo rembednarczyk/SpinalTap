@@ -5,8 +5,9 @@
  * chunk belongs to the tile under its centre, so a tile's chunks may reach past its square, and
  * what is near is read off the chunks' bounds in the index, not off the grid.
  *
- * A tile has a file per layer, as World Partition's data layers: the chunks (`pnpm osm:build`) and
- * their street furniture (`pnpm osm:props`), each written by its own generator. The port moves a
+ * A tile has a file per layer, as World Partition's data layers: the chunks and their cut for the
+ * city map (`pnpm osm:build`) and their street furniture (`pnpm osm:props`), each written by its
+ * own generator. The port moves a
  * layer's JSON; its content (the chunks' shape) is the simulation's, checked against
  * `MAP_TILE_FORMAT`. Two flavours over the same files: the game's asynchronous one (fetch), the
  * tests' and tools' synchronous one (the disk).
@@ -38,8 +39,12 @@ export const SCENERY_FAR_UNLOAD_RADIUS = SCENERY_FAR_RADIUS + MAP_TILE_SIZE / 4;
 export const SCENERY_NEAR_RADIUS = 700;
 export const SCENERY_NEAR_UNLOAD_RADIUS = SCENERY_NEAR_RADIUS + MAP_TILE_SIZE / 4;
 
-/** The layers of a tile, a file each: the chunks, then the street furniture laid over them. */
-export const MAP_TILE_LAYERS = ["chunks", "props"] as const;
+/**
+ * The layers of a tile, a file each: the chunks, then the street furniture laid over them, and the
+ * chunks cut down to what the city map draws and names (ADR-0115 B3), the light index the game
+ * holds of every tile while the rest is there only round the player.
+ */
+export const MAP_TILE_LAYERS = ["chunks", "props", "map"] as const;
 export type MapTileLayer = (typeof MAP_TILE_LAYERS)[number];
 
 /** A tile's id: its column and row on the grid, `"<col>_<row>"` (e.g. `"-1_0"`). */

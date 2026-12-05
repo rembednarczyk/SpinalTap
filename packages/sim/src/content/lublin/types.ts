@@ -286,6 +286,26 @@ export interface LublinChunkData {
   readonly squares?: readonly { readonly name: string; readonly x: number; readonly z: number; readonly alt?: string }[];
 }
 
+/** A building as the map's layer holds it: where it stands, its outline, its use and names. */
+export type LublinMapBuildingData = Pick<LublinBuildingData, "x" | "z" | "outline" | "use" | "name" | "heritage" | "venues">;
+
+/**
+ * A chunk as the map tiles' `map` layer holds it (ADR-0115 B3): what the city map draws and names
+ * (the minimap, the map tab), its surfaces, buildings, named streets and squares, without the rest
+ * of its content. The game holds this layer of every tile, the rest only round the player; it is
+ * the chunk's own data cut down (`mapChunkOf`), so the map is the one the whole chunks give.
+ */
+export interface LublinMapChunkData {
+  readonly id: string;
+  readonly district: LublinChunkData["district"];
+  readonly bounds: LublinChunkData["bounds"];
+  readonly ground: readonly Pick<LublinGroundData, "surface" | "outline">[];
+  readonly buildings: readonly LublinMapBuildingData[];
+  /** The streets with a name: the map labels no other. */
+  readonly streets: readonly Pick<LublinStreetData, "name" | "line">[];
+  readonly squares?: LublinChunkData["squares"];
+}
+
 /**
  * Street furniture of the chunks (ADR-0047), as `pnpm osm:props` writes it: per chunk id, per
  * `StreetPropKind`, flat rows of x, y, z (world metres, y from the chunk's terrain), yaw

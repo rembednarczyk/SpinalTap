@@ -31,8 +31,8 @@ const LUBLIN = "packages/sim/src/content/lublin";
 export const MAP_TILES = "packages/app/public/map";
 const tileFiles = (layer: string): string[] =>
   existsSync(join(REPO, MAP_TILES)) ? readdirSync(join(REPO, MAP_TILES)).filter((f) => f.endsWith(`.${layer}.json`)).sort().map((f) => `${MAP_TILES}/${f}`) : [];
-/** The tiles' chunks and the index, as `pnpm osm:build` writes them (the index again after `pnpm osm:props`). */
-export const DISTRICT_TABLES = [...tileFiles("chunks"), `${MAP_TILES}/index.json`];
+/** The tiles' chunks, their cut for the city map (ADR-0115 B3) and the index, as `pnpm osm:build` writes them (the index again after `pnpm osm:props`). */
+export const DISTRICT_TABLES = [...tileFiles("chunks"), ...tileFiles("map"), `${MAP_TILES}/index.json`];
 /** The tiles' furniture, as `pnpm osm:props` writes it. */
 export const PROPS_TABLES = tileFiles("props");
 /** The building sites' table (ADR-0087), written with the furniture's. */

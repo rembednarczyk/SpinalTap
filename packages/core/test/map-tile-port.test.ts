@@ -14,7 +14,7 @@ import {
   mapTilesWithin,
 } from "../src";
 
-const FILES = { chunks: { sha256: "a", bytes: 1 }, props: { sha256: "b", bytes: 2 } };
+const FILES = { chunks: { sha256: "a", bytes: 1 }, props: { sha256: "b", bytes: 2 }, map: { sha256: "c", bytes: 3 } };
 
 /** Two tiles: one chunk west of the origin, two chunks east of it (one reaching into the next square). */
 const INDEX: MapTileIndex = {
@@ -61,7 +61,7 @@ describe("MapTilePort (ADR-0114 E0)", () => {
   });
 
   it("has the game's port and the tests' port over the same files, a layer each", async () => {
-    expect(MAP_TILE_LAYERS).toEqual(["chunks", "props"]);
+    expect(MAP_TILE_LAYERS).toEqual(["chunks", "props", "map"]);
     const files = new Map<string, unknown>([["0_0/props", { format: MAP_TILE_FORMAT }]]);
     const sync: MapTileSyncPort = { index: () => INDEX, load: (id, layer) => files.get(`${id}/${layer}`) };
     const game: MapTilePort = { index: async () => sync.index(), load: async (id, layer) => sync.load(id, layer) };

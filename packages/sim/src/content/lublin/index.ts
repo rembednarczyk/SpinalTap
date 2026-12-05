@@ -10,6 +10,9 @@ export type * from "./types";
 export { RISE_STOREY, isLandmark, nearLandmarks, verticalOf } from "./vertical";
 export { COLUMN_TOP, PORTICOES, type Portico, porticoOf } from "./porticoes";
 export { CANOPY_POST, canopyPosts } from "./canopies";
+/** The map tiles' `map` layer (ADR-0115 B3): the city map's light index of every chunk. */
+export { LUBLIN_MAP_CHUNKS } from "./map-table";
+export { mapChunkOf } from "./map-layer";
 /** The building sites (ADR-0087): the renderer reads the crane's beacon, the board's keys and the drone's way from them (stage 2). */
 export { LUBLIN_CONSTRUCTION_SITES, sitePieces } from "./construction";
 

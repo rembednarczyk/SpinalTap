@@ -1,6 +1,6 @@
 import type { GroundSurface } from "@seki/core";
-import { DISTRICTS, type DistrictId, INTERIORS, type InteriorRoom, MAP_CHUNKS, METRO_PLATFORMS, WORLD_CHUNKS, WORLD_METRO, clearedBuilding, gamePropsOf, ground } from "@seki/sim";
-import type { LublinChunkData, LublinStreetData } from "@seki/sim/lublin";
+import { DISTRICTS, type DistrictId, INTERIORS, type InteriorRoom, METRO_PLATFORMS, WORLD_CHUNKS, WORLD_METRO, clearedBuilding, gamePropsOf, ground } from "@seki/sim";
+import { LUBLIN_MAP_CHUNKS, type LublinMapChunkData } from "@seki/sim/lublin";
 import type { MapAreaKind, MapAreaVm, MapLabelVm, MapPlaceVm, MapPolygon, MapRectVm, MapVm } from "@seki/ui";
 import { buildDistrictMap, sidewalkProps } from "./minimap";
 import { metroLayerVm } from "./presenters/metro-map";
@@ -41,10 +41,10 @@ export const readableAngle = (a: number): number => {
   return Math.round(out * 1000) / 1000;
 };
 
-export const cityAreas = (chunks: readonly LublinChunkData[]): MapAreaVm[] => chunks.flatMap((c) => c.ground.map((g) => ({ kind: AREA[g.surface], points: g.outline })));
+export const cityAreas = (chunks: readonly LublinMapChunkData[]): MapAreaVm[] => chunks.flatMap((c) => c.ground.map((g) => ({ kind: AREA[g.surface], points: g.outline })));
 
 /** Outlines of the buildings that stand (the set pieces cleared some, ADR-0045), in world metres. */
-export const cityBuildings = (chunks: readonly LublinChunkData[]): MapPolygon[] =>
+export const cityBuildings = (chunks: readonly LublinMapChunkData[]): MapPolygon[] =>
   chunks.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)).map((b) => b.outline.map((v, i) => round(v + (i % 2 === 0 ? b.x : b.z)))));
 
 /** How far a run may turn from its first segment and stay one run (rad, about 20°): a gentle arc is one run. */
@@ -79,7 +79,7 @@ const runOf = (line: readonly number[], from: number, to: number, length: number
  * gentle curve, as maps set them). A street of short segments bending more (a roundabout) gets its
  * name over the middle of its points, level, when it is long enough as a whole.
  */
-const longestRun = (s: LublinStreetData): Run | null => {
+const longestRun = (s: LublinMapChunkData["streets"][number]): Run | null => {
   const line = s.line;
   const n = line.length / 2;
   if (n < 2) return null;
@@ -102,7 +102,7 @@ const longestRun = (s: LublinStreetData): Run | null => {
   return { x, z, angle: 0, length: total };
 };
 
-export const streetLabels = (chunks: readonly LublinChunkData[]): MapLabelVm[] => {
+export const streetLabels = (chunks: readonly LublinMapChunkData[]): MapLabelVm[] => {
   const out: MapLabelVm[] = [];
   for (const c of chunks) {
     for (const s of c.streets) {
@@ -117,11 +117,11 @@ export const streetLabels = (chunks: readonly LublinChunkData[]): MapLabelVm[] =
 
 /** Landmarks: the historic, civic and church buildings the map names (Zamek, Brama Krakowska, Trybunał). */
 const LANDMARK_USES: ReadonlySet<string> = new Set(["historic", "civic", "church"]);
-const landmarkLabels = (chunks: readonly LublinChunkData[]): MapLabelVm[] =>
+const landmarkLabels = (chunks: readonly LublinMapChunkData[]): MapLabelVm[] =>
   chunks.flatMap((c) => c.buildings.filter((b) => b.name && LANDMARK_USES.has(b.use)).map((b) => ({ kind: "landmark" as const, text: b.name ?? "", x: b.x, z: b.z, angle: 0 })));
 
 /** The listed houses named in OSM (G-1013): a house's use, a register's `heritage`, its own name (Klasztor Kapucynów, Archiwum Państwowe). */
-const heritageLabels = (chunks: readonly LublinChunkData[]): MapLabelVm[] =>
+const heritageLabels = (chunks: readonly LublinMapChunkData[]): MapLabelVm[] =>
   chunks.flatMap((c) => c.buildings.filter((b) => b.name && b.heritage).map((b) => ({ kind: "heritage" as const, text: b.name ?? "", x: b.x, z: b.z, angle: 0 })));
 
 /** How near a street's label of the same name makes a square's own label a repeat (m): Plac Łokietka's frontage is a street of that name. */
@@ -132,7 +132,7 @@ const SQUARE_GAP = 150;
  * over the point inside it the import gives, as a landmark's, unless a street of its name or of its
  * `alt_name` is labelled by it already (Plac Litewski, the Rynek).
  */
-export const squareLabels = (chunks: readonly LublinChunkData[], streets: readonly MapLabelVm[]): MapLabelVm[] =>
+export const squareLabels = (chunks: readonly LublinMapChunkData[], streets: readonly MapLabelVm[]): MapLabelVm[] =>
   chunks.flatMap((c) =>
     (c.squares ?? [])
       .filter((s) => !streets.some((l) => (l.text === s.name || l.text === s.alt) && Math.hypot(l.x - s.x, l.z - s.z) < SQUARE_GAP))
@@ -140,7 +140,7 @@ export const squareLabels = (chunks: readonly LublinChunkData[], streets: readon
   );
 
 /** The venues of the map's buildings that stand (ADR-0064 stage 4) with their 2077 names, kinds and neon (ADR-0100). */
-export const venueLabels = (chunks: readonly LublinChunkData[]): MapLabelVm[] =>
+export const venueLabels = (chunks: readonly LublinMapChunkData[]): MapLabelVm[] =>
   chunks.flatMap((c) =>
     c.buildings
       .filter((b) => !clearedBuilding(b))
@@ -162,7 +162,7 @@ export const interiorLabels = (): MapLabelVm[] =>
   });
 
 /** Each district's name over the middle of its chunks. */
-export const districtPlaces = (chunks: readonly LublinChunkData[]): MapPlaceVm[] =>
+export const districtPlaces = (chunks: readonly LublinMapChunkData[]): MapPlaceVm[] =>
   (Object.keys(DISTRICTS) as DistrictId[]).flatMap((d) => {
     const own = chunks.filter((c) => c.district === d);
     if (own.length === 0) return [];
@@ -173,7 +173,7 @@ export const districtPlaces = (chunks: readonly LublinChunkData[]): MapPlaceVm[]
     return [{ name: DISTRICTS[d].name, x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 }];
   });
 
-const chunkRect = (c: LublinChunkData): MapRectVm => ({ x: (c.bounds.minX + c.bounds.maxX) / 2, z: (c.bounds.minZ + c.bounds.maxZ) / 2, w: c.bounds.maxX - c.bounds.minX, d: c.bounds.maxZ - c.bounds.minZ });
+const chunkRect = (c: LublinMapChunkData): MapRectVm => ({ x: (c.bounds.minX + c.bounds.maxX) / 2, z: (c.bounds.minZ + c.bounds.maxZ) / 2, w: c.bounds.maxX - c.bounds.minX, d: c.bounds.maxZ - c.bounds.minZ });
 
 const unionRect = (rects: readonly MapRectVm[]): MapRectVm => {
   const minX = Math.min(...rects.map((r) => r.x - r.w / 2));
@@ -188,8 +188,11 @@ const unionRect = (rects: readonly MapRectVm[]): MapRectVm => {
  * layer (decks, links, water) comes from the chunks' own props of the game (`gamePropsOf`), not from
  * their `props` (ADR-0115 B2): the map's buildings among those are drawn by their outlines and give
  * the layer nothing, and making their solids for every chunk at the session's start read the whole city.
+ * The surfaces, buildings and names come from the map tiles' `map` layer (ADR-0115 B3), which the
+ * game holds of every tile, not from the chunks' content, which it holds only round the player; the
+ * chunks themselves give the same map (a superset of the layer's fields).
  */
-export const buildCityMap = (chunks: readonly LublinChunkData[] = MAP_CHUNKS): MapVm => {
+export const buildCityMap = (chunks: readonly LublinMapChunkData[] = LUBLIN_MAP_CHUNKS): MapVm => {
   const game = buildDistrictMap([...WORLD_CHUNKS.flatMap((c) => gamePropsOf(c.id)), ...sidewalkProps()], (x, z) => ground(x, z).y);
   const plates = chunks.map(chunkRect);
   const places = districtPlaces(chunks);

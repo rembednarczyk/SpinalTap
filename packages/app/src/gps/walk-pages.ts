@@ -40,6 +40,7 @@ export const buildWalkGrid = (source: WalkSource = CITY): WalkGrid => {
 /** A walking grid painted by page; `painted` tells which pages are, by number (row by row of pages). */
 export interface PagedWalkGrid extends WalkGrid {
   readonly need: (c: number, r: number) => void;
+  readonly paints: () => number;
   painted(): number[];
 }
 
@@ -50,9 +51,11 @@ export const pagedWalkGrid = (source: WalkSource = CITY): PagedWalkGrid => {
   const across = Math.ceil(g.w / PAGE);
   const down = Math.ceil(g.h / PAGE);
   const done = new Uint8Array(across * down);
+  let count = 0;
   const paintPage = (pc: number, pr: number): void => {
     if (pc < 0 || pr < 0 || pc >= across || pr >= down || done[pr * across + pc] === 1) return;
     done[pr * across + pc] = 1;
+    count++;
     painter.paint(g, { c0: pc * PAGE, c1: Math.min(g.w, (pc + 1) * PAGE) - 1, r0: pr * PAGE, r1: Math.min(g.h, (pr + 1) * PAGE) - 1 });
   };
   // The cell's page, and at its edge the pages a step from it: a search asks once a cell it expands, not once a neighbour.
@@ -65,7 +68,7 @@ export const pagedWalkGrid = (source: WalkSource = CITY): PagedWalkGrid => {
     if (ec > 0 && ec < PAGE - 1 && er > 0 && er < PAGE - 1) return;
     for (let dr = er === 0 ? -1 : 0; dr <= (er === PAGE - 1 ? 1 : 0); dr++) for (let dc = ec === 0 ? -1 : 0; dc <= (ec === PAGE - 1 ? 1 : 0); dc++) paintPage(pc + dc, pr + dr);
   };
-  return { ...g, need, painted: () => [...done.keys()].filter((p) => done[p] === 1) };
+  return { ...g, need, paints: () => count, painted: () => [...done.keys()].filter((p) => done[p] === 1) };
 };
 
 let city: PagedWalkGrid | null = null;

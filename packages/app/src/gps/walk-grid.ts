@@ -46,6 +46,8 @@ export interface WalkGrid {
    * read, for a grid painted by page on first use (ADR-0115 B2). A grid painted whole has none.
    */
   readonly need?: (c: number, r: number) => void;
+  /** Pages painted so far, for a search run as steps that pauses after each (ADR-0115 B3). A grid painted whole has none. */
+  readonly paints?: () => number;
 }
 
 /** The walker's radius (sim `content/walker-size.ts`): how far from a solid the middle of a body stays (m). */

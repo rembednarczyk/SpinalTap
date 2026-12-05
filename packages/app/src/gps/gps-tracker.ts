@@ -1,5 +1,6 @@
+import type { ClockPort } from "@seki/core";
 import type { MapRouteGoal, MapRouteVm } from "@seki/ui";
-import { type GpsRoute, findRoute } from "./route";
+import { type GpsRoute, type RouteSteps, routeSteps } from "./route";
 import type { WalkGrid } from "./walk-grid";
 import { cityWalkGrid } from "./walk-pages";
 
@@ -7,6 +8,14 @@ import { cityWalkGrid } from "./walk-pages";
  * The GPS route as the HUD shows it (ADR-0106): searched again only when the goal moves or the
  * player strays off it, as car navigation re-routes, and cut each frame to what is left from the
  * player on. Returns the previous object while nothing visible changed, so the store stays quiet.
+ *
+ * With a clock the search runs in a slice of each frame (ADR-0115 B3: Time Slicing, the Update
+ * Method of Nystrom's "Game Programming Patterns", as the engine's `LanePlanner` plans the drones'
+ * ways), and the route shown before stays until the new one is found: the first route into a part
+ * of the city the grid has not painted yet paints its pages over frames, not in one that stalls.
+ * It stays only while the player keeps to it: one moved off it (a teleport) sees no route until the
+ * new one, not a straight line across the city to the old one. `reset` (a new game, a load) forgets
+ * the route and the search under way. Without a clock (tests, tools) a search ends in the frame it starts.
  */
 
 export interface GpsGoal {
@@ -30,6 +39,15 @@ export const OFF_ROUTE = 6;
 const RESEARCH_AFTER = 4;
 /** The player's end of the shown route moves in steps of this (m). */
 const PLAYER_SNAP = 1;
+
+/** The search's slice of a frame (ms), or this share of a slow one (a weak phone's), at most 12.5 ms. */
+const SLICE_MS = 4;
+const SLICE_SHARE = 0.05;
+/** A gap longer than this is no frame but a pause (a tab in the background, a breakpoint): the usual slice after it (ms). */
+const GAP_MS = 250;
+
+/** The search's slice of a frame `frameMs` long; it always takes a step a frame, so a slow one still gets on. */
+export const gpsSlice = (frameMs: number): number => (frameMs > GAP_MS ? SLICE_MS : Math.max(SLICE_MS, SLICE_SHARE * frameMs));
 
 const snap = (v: number, step: number) => Math.round(v / step) * step;
 
@@ -60,21 +78,70 @@ const remaining = (route: GpsRoute, p: Point, to: MapRouteGoal): MapRouteVm => {
 
 const sameRoute = (a: MapRouteVm | null, b: MapRouteVm): boolean => a !== null && a.to === b.to && a.length === b.length && a.points.length === b.points.length && a.points.every((v, i) => v === b.points[i]);
 
-/** A tracker over `grid` (Lublin's, built on the first route, by default). */
-export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid) => {
+/** A search under way: its steps, where it starts and the goal it leads to. */
+interface Job {
+  readonly steps: RouteSteps<GpsRoute | null>;
+  readonly from: Point;
+  readonly to: MapRouteGoal;
+}
+
+/** The route for the player and goal of a frame; `reset` forgets the route and the search under way. */
+export type GpsTracker = ((player: Point | null, goal: GpsGoal | null) => MapRouteVm | null) & { readonly reset: () => void };
+
+/** A tracker over `grid` (Lublin's, built on the first route, by default), its searches in slices of `clock`'s frames when given one. */
+export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: ClockPort | null = null): GpsTracker => {
   let route: GpsRoute | null = null;
+  let routeTo: MapRouteGoal | null = null;
+  /** Where the shown route was searched from: inside a building it starts at the nearest open cell, metres off. */
+  let routeFrom: Point | null = null;
   let goalKey: string | null = null;
   let searchedFrom: Point | null = null;
   let shown: MapRouteVm | null = null;
-  const search = (from: Point, goal: GpsGoal) => {
-    route = findRoute(grid(), from, goal);
-    searchedFrom = { x: from.x, z: from.z };
+  let job: Job | null = null;
+  let lastFrame: number | null = null;
+  const drop = () => {
+    job?.steps.return(null);
+    job = null;
   };
-  return (player: Point | null, goal: GpsGoal | null): MapRouteVm | null => {
+  const reset = () => {
+    drop();
+    route = null;
+    routeTo = null;
+    routeFrom = null;
+    goalKey = null;
+    searchedFrom = null;
+    shown = null;
+    lastFrame = null;
+  };
+  const search = (from: Point, goal: GpsGoal) => {
+    drop();
+    searchedFrom = { x: from.x, z: from.z };
+    job = { steps: routeSteps(grid(), from, goal), from: searchedFrom, to: goal.to };
+  };
+  /** The player keeps to the route: on it, or still where it was searched from. */
+  const keepsTo = (r: GpsRoute, from: Point, p: Point) => nearestSegment(r.points, p).dist <= OFF_ROUTE || Math.hypot(p.x - from.x, p.z - from.z) <= OFF_ROUTE;
+  /** Runs the search under way for this frame's slice (to its end without a clock); the route once it ends. */
+  const advance = () => {
+    const now = clock?.now() ?? 0;
+    const frame = lastFrame === null ? 0 : now - lastFrame;
+    lastFrame = now;
+    if (!job) return;
+    const until = clock ? now + gpsSlice(frame) : Infinity;
+    for (;;) {
+      const s = job.steps.next();
+      if (s.done) {
+        route = s.value;
+        routeTo = job.to;
+        routeFrom = job.from;
+        job = null;
+        return;
+      }
+      if (clock && clock.now() >= until) return;
+    }
+  };
+  const track = (player: Point | null, goal: GpsGoal | null): MapRouteVm | null => {
     if (!player || !goal || Math.hypot(goal.x - player.x, goal.z - player.z) < ARRIVED) {
-      route = null;
-      goalKey = null;
-      shown = null;
+      reset();
       return null;
     }
     const key = `${goal.to}:${snap(goal.x, GOAL_SNAP)}:${snap(goal.z, GOAL_SNAP)}`;
@@ -82,15 +149,18 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid) => {
     if (key !== goalKey) {
       goalKey = key;
       search(player, goal);
-    } else if (walked >= RESEARCH_AFTER && (!route || nearestSegment(route.points, player).dist > OFF_ROUTE)) {
+    } else if (!job && walked >= RESEARCH_AFTER && (!route || nearestSegment(route.points, player).dist > OFF_ROUTE)) {
       search(player, goal);
     }
-    if (!route) {
+    advance();
+    // Until a new search ends the route found before stays, to the goal it was found for, while the player keeps to it.
+    if (!route || !routeTo || !routeFrom || (job && !keepsTo(route, routeFrom, player))) {
       shown = null;
       return null;
     }
-    const next = remaining(route, player, goal.to);
+    const next = remaining(route, player, routeTo);
     if (!sameRoute(shown, next)) shown = next;
     return shown;
   };
+  return Object.assign(track, { reset });
 };

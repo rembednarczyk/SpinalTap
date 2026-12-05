@@ -1,4 +1,4 @@
-import type { LublinChunkData, LublinPropTable } from "./types";
+import type { LublinChunkData, LublinMapChunkData, LublinPropTable } from "./types";
 
 /**
  * The city's tables once its map tiles are in (ADR-0114 E1a): installed before the city's modules
@@ -12,6 +12,11 @@ export interface LublinTables {
   readonly chunks: readonly LublinChunkData[];
   /** The street furniture per chunk, keyed in the same order. */
   readonly props: LublinPropTable;
+  /**
+   * The chunks as the tiles' `map` layer holds them, in the same order (ADR-0115 B3); a tool's or a
+   * test's own city may leave it out and have it cut from its chunks (`map-table.ts`).
+   */
+  readonly map?: readonly LublinMapChunkData[];
 }
 
 const SLOT = Symbol.for("seki.lublin-tables");
