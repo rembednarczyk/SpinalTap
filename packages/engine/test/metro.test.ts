@@ -102,6 +102,7 @@ describe("MetroRide", () => {
     const cast: RideCast = {
       spawn: (id, view) => spawned.set(id, view.kind === "heroine" ? "heroine" : view.preset),
       setAppearance: () => undefined,
+      holster: () => undefined,
       despawn: (id) => spawned.delete(id),
     };
     return { scene, materials, camera, spawned, ride: new MetroRide({ scene, materials, shadow, camera, cast }) };

@@ -4,7 +4,9 @@ import type { Mesh, Scene } from "../babylon";
 import type { CameraRig } from "../camera/camera-rig";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
-import type { CharacterDescriptor } from "./character-views";
+import type { CharacterActivities } from "./character-activities";
+import type { CharacterDescriptor, CharacterViews } from "./character-views";
+import { setWeaponDrawn } from "./characters";
 import { sinkToMesh } from "./dressing";
 import { LAYERS, type LayerKind, RIDER_EYE, RIDER_LOOK, type Rider, TRAIN_SPEED, carSway, parallaxOffset, planCar, planLayer, ridersFor } from "./metro-plan";
 
@@ -38,10 +40,30 @@ const viewOf = (r: Rider): CharacterDescriptor =>
 export interface RideCast {
   spawn(id: EntityId, view: CharacterDescriptor, t: Transform): void;
   setAppearance(id: EntityId, appearance: AppearanceDescriptor): void;
+  /** The weapon at once in the holster, so the rig of an armed preset rides with its hands free (G-1119). */
+  holster(id: EntityId): void;
   /** What a rider does on the way (ADR-0040): sits on the bench, looks at a phone. */
   setActivity?(id: EntityId, activity: ActivityId | null): void;
   despawn(id: EntityId, fall: boolean): void;
 }
+
+/** The metro's riders are characters like any other, with their activities (ADR-0040). */
+export const rideCastOf = (characters: CharacterViews, activities: CharacterActivities): RideCast => ({
+  spawn: (id, view, t) => characters.spawn(id, view, t),
+  setAppearance: (id, look) => characters.setAppearance(id, look),
+  holster: (id) => {
+    const rig = characters.rigOf(id);
+    if (!rig) return;
+    // At once, not eased over DRAW_SECONDS: nobody holsters a gun on the bench as the car starts.
+    setWeaponDrawn(rig, false);
+    rig.drawn = 0;
+  },
+  setActivity: (id, activity) => activities.set(id, activity, { seat: "scene" }),
+  despawn: (id, fall) => {
+    activities.forget(id);
+    characters.despawn(id, fall);
+  },
+});
 
 export interface MetroRideDeps {
   readonly scene: Scene;
@@ -161,8 +183,10 @@ export class MetroRide {
     riders.forEach((r, i) => {
       const id = RIDER_ID_BASE - i;
       cast.spawn(id, viewOf(r), { position: at(r.at), yaw: r.yaw, pitch: 0, speed: 0 });
-      // Nobody rides with a gun out: the armed presets get an empty loadout.
+      // Nobody rides with a gun out: the armed presets get an empty loadout and a holstered hand (G-1119),
+      // or they would hold the empty hand out at low ready over the bench or the phone.
       cast.setAppearance(id, NO_WEAPONS);
+      cast.holster(id);
       if (r.activity) cast.setActivity?.(id, r.activity);
       this.riders.push(id);
     });

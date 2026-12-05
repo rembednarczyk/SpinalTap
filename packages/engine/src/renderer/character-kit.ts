@@ -101,7 +101,7 @@ export class CharacterKit {
     this.rigs.set(id, rig);
     // Only the character the camera follows has an empty hand (`holdInView`, also when the camera
     // takes her after this, as a new game and a load do); the others keep their pose as before
-    // (metro riders with an empty loadout among them).
+    // (the metro's riders are holstered by their ride, G-1119).
     rig.emptyHand = false;
     if (id === this.deps.cameraTarget()) this.holdInView(id);
     this.loadouts.set(rig, appearance, name);
