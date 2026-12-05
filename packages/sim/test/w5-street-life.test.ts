@@ -21,7 +21,7 @@ import {
   spotNear,
   yataiOpen,
 } from "../src";
-import { AWAY, byKey, collect, input, run, teleportPlayer } from "./helpers";
+import { AWAY, byKey, collect, input, run, teleportPlayer, armedSim } from "./helpers";
 
 /**
  * ADR-0026: the people, stashes and the job that bring the Old Town, the market stalls and
@@ -81,7 +81,7 @@ const skipTo = (sim: Simulation, minute: number) => {
 };
 
 const withEddies = (eddies: number): Simulation => {
-  const snap = Simulation.create({ seed: 3 }).snapshot(null, "t", "");
+  const snap = armedSim({ seed: 3 }).snapshot(null, "t", "");
   // No medical kit in the bag, so quick use has nothing to take.
   return Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, wallet: { eddies }, inventory: { ...snap.domain.inventory, stacks: {} } } });
 };
@@ -137,7 +137,7 @@ describe("new places stand clear of every walk (ADR-0026)", () => {
 
 describe("daily plans on the street (ADR-0026)", () => {
   it("Hideo walks down Grodzka under the footbridge to the bus stop in the morning", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     skipTo(sim, hm(7, 29));
     teleportPlayer(sim, spotNear(KANAL_SPOTS.hideoHome.x + 3, KANAL_SPOTS.hideoHome.z));
     // She follows him as a passer-by, the weapon put away: a drawn one in the Rynek's territory
@@ -164,11 +164,11 @@ describe("daily plans on the street (ADR-0026)", () => {
   }, 60_000);
 
   it("Mei sings under KARAOKE at night and waits by the bend by day", () => {
-    const night = Simulation.create({ seed: 1 });
+    const night = armedSim({ seed: 1 });
     teleportPlayer(night, spotNear(KANAL_SPOTS.meiKaraoke.x - 3, KANAL_SPOTS.meiKaraoke.z - 3));
     night.step();
     expect(byKey(night, "mei")!.position).toMatchObject({ x: KANAL_SPOTS.meiKaraoke.x, z: KANAL_SPOTS.meiKaraoke.z });
-    const day = Simulation.create({ seed: 1 });
+    const day = armedSim({ seed: 1 });
     skipTo(day, hm(12));
     teleportPlayer(day, spotNear(KANAL_SPOTS.meiKaraoke.x - 3, KANAL_SPOTS.meiKaraoke.z - 3));
     day.step();
@@ -235,7 +235,7 @@ describe("Fumiko's ramen stall (ADR-0026)", () => {
 
 describe("stashes in the dead ends (ADR-0026)", () => {
   it("are placed once Seki comes near, and searching one empties it for good", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     const keys = () => sim.domain.loot.containers.map((c) => c.key);
     expect(keys()).toEqual([]);
     const stash = WORLD_STASHES.find((s) => s.key === "stash:kanal-alley")!;

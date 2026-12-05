@@ -73,7 +73,10 @@ describe("determinism on the test floor", () => {
     // down the safety map, not on the probes; with `fleeDescent` off the run hashes to f9fc92ae, the golden of before.
     // The NPC baton of 3.12 (the user's decision "A", ADR-0019): `floor-brawler` swings for 15, not
     // the player's 30; with the baton's `npc` profile out the run hashes to 319fc2dc, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"c1cf8709"`);
+    // Kaito's pistol of 5.12 (ADR-0108): the floor's `met_fixer` ends `find_fixer`, whose reward is now
+    // Unity-9 and a box of 48 rounds; the floor's kit has the old start's pistol, so only the rounds
+    // come (120 + 48 of 9 mm). With the old `find_fixer` (no reward) the run hashes to c1cf8709, the golden of before.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"c5a73c8e"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {

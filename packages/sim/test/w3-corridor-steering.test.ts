@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type Contract, contractAlarmFlag, contractTag } from "@seki/core";
-import { EYE_HEIGHT, type Entity, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, lineOfSight, w3 } from "../src";
+import { EYE_HEIGHT, type Entity, SIM_HZ, type Simulation, W3_CORE_BLIND_SPOT, lineOfSight, w3 } from "../src";
 import { nearBuilds, steeringWork } from "../src/systems/ai/steering";
-import { input, teleportPlayer } from "./helpers";
+import { input, teleportPlayer, armedSim } from "./helpers";
 
 /**
  * The steering's work in W-3's corridor S fight (G-928): the charges' alarm, the waves coming in
@@ -50,7 +50,7 @@ const UNITS_A_STEP = 1_150;
 
 describe("the steering in W-3's corridor S fight (G-928)", () => {
   it("costs little a step while the technicians run from the shots down the aisle: no fields of the near window for them", () => {
-    const sim = Simulation.create({ seed: 3 });
+    const sim = armedSim({ seed: 3 });
     const c = accept(sim);
     teleportPlayer(sim, w3(2555, 0, 402), Math.PI);
     sim.step();

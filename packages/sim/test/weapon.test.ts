@@ -1,13 +1,13 @@
 import { DRAW_TIME } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { SIM_DT, Simulation } from "../src/simulation";
-import { collect, input, run } from "./helpers";
+import { SIM_DT, type Simulation } from "../src/simulation";
+import { collect, input, run, armedSim } from "./helpers";
 
 const shotsBy = (sim: Simulation) => collect<{ shooterId: number }>(sim, "ShotFired");
 
 describe("holstering and drawing the weapon", () => {
   it("holstered, the trigger draws the weapon first and shoots only once it is out", () => {
-    const sim = Simulation.create({ seed: 3 });
+    const sim = armedSim({ seed: 3 });
     const toggles = collect<{ drawn: boolean }>(sim, "WeaponToggled");
     const shots = shotsBy(sim);
     sim.step(input({ toggleWeapon: true }));
@@ -24,7 +24,7 @@ describe("holstering and drawing the weapon", () => {
   });
 
   it("toggling twice puts the weapon away and brings it back", () => {
-    const sim = Simulation.create({ seed: 3 });
+    const sim = armedSim({ seed: 3 });
     const toggles = collect<{ drawn: boolean }>(sim, "WeaponToggled");
     sim.step(input({ toggleWeapon: true }));
     sim.step(input({ toggleWeapon: true }));
@@ -33,7 +33,7 @@ describe("holstering and drawing the weapon", () => {
   });
 
   it("ignores the toggle during dialogue", () => {
-    const sim = Simulation.create({ seed: 3 });
+    const sim = armedSim({ seed: 3 });
     const toggles = collect<{ drawn: boolean }>(sim, "WeaponToggled");
     sim.session.dialogueActive = true;
     sim.step(input({ toggleWeapon: true }));

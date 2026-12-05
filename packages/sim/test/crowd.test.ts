@@ -43,7 +43,7 @@ import { furnitureClearance } from "../src/content/crowd";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { streetSegments } from "../src/content/traffic-ramp";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
-import { byKey, input, run, teleportPlayer } from "./helpers";
+import { byKey, input, run, teleportPlayer, armedSim } from "./helpers";
 
 const at = (x: number, z: number) => ({ x, y: 0, z });
 /** The deptak between the clinic and Neon Koi (ADR-0045), and the chunk it lies in. */
@@ -265,10 +265,10 @@ describe("how many and who (ADR-0041)", () => {
 
 describe("the crowd in the simulation", () => {
   it("is not there without a crowd density, and is there with one: residents of the night on the deptak", () => {
-    const none = Simulation.create({ seed: 4 });
+    const none = armedSim({ seed: 4 });
     run(none, 2);
     expect(residents(none)).toHaveLength(0);
-    const sim = Simulation.create({ seed: 4, crowd: "high" });
+    const sim = armedSim({ seed: 4, crowd: "high" });
     run(sim, 2);
     const here = residents(sim, S7);
     expect(here).toHaveLength(crowdCount(S7, CROWD_CAP.high, sim.clock));
@@ -278,13 +278,13 @@ describe("the crowd in the simulation", () => {
       expect(r.key).toBeUndefined();
       expect(r.health).toBeUndefined();
     }
-    const low = Simulation.create({ seed: 4, crowd: "low" });
+    const low = armedSim({ seed: 4, crowd: "low" });
     run(low, 2);
     expect(residents(low, S7).length).toBeLessThanOrEqual(CROWD_CAP.low);
   });
 
   it("walkers go round their route on their own side, standers stand at their spot doing something", () => {
-    const sim = Simulation.create({ seed: 6, crowd: "high" });
+    const sim = armedSim({ seed: 6, crowd: "high" });
     teleportPlayer(sim, DEPTAK, 0);
     run(sim, 2);
     const walkers = residents(sim, S7).filter((r) => r.passerby?.lane);
@@ -315,7 +315,7 @@ describe("the crowd in the simulation", () => {
   });
 
   it("a shot sends them running; calm again, they walk back to the route and carry on", () => {
-    const sim = Simulation.create({ seed: 8, crowd: "high" });
+    const sim = armedSim({ seed: 8, crowd: "high" });
     teleportPlayer(sim, DEPTAK, Math.PI / 2);
     run(sim, 2);
     const reacted: DomainEvents["CrowdReacted"][] = [];
@@ -341,7 +341,7 @@ describe("the crowd in the simulation", () => {
   }, 30_000);
 
   it("thins out by the hour, and nobody leaves or comes where the player is looking", () => {
-    const sim = Simulation.create({ seed: 2, crowd: "high" });
+    const sim = armedSim({ seed: 2, crowd: "high" });
     skipTo(sim, hm(15));
     teleportPlayer(sim, w3(2588, 0, 425), Math.PI);
     run(sim, 5);
@@ -360,8 +360,8 @@ describe("the crowd in the simulation", () => {
     const frames = (sim: Simulation) => {
       for (let i = 0; i < 20 * SIM_HZ; i++) sim.step(input({ moveZ: 1, lookYaw: i % 200 < 100 ? 0.003 : -0.003, fire: i % 90 === 0 }));
     };
-    const plain = Simulation.create({ seed: 31 });
-    const busy = Simulation.create({ seed: 31, crowd: "high" });
+    const plain = armedSim({ seed: 31 });
+    const busy = armedSim({ seed: 31, crowd: "high" });
     teleportPlayer(plain, DEPTAK);
     teleportPlayer(busy, DEPTAK);
     frames(plain);
@@ -378,7 +378,7 @@ describe("the crowd in the simulation", () => {
   });
 
   it("residents by the Neon Koi door never open it", () => {
-    const sim = Simulation.create({ seed: 3, crowd: "high" });
+    const sim = armedSim({ seed: 3, crowd: "high" });
     teleportPlayer(sim, DEPTAK, 0);
     run(sim, 2);
     const r = residents(sim, S7).find((e) => e.passerby?.lane)!;

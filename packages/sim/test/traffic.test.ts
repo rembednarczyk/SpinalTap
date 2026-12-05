@@ -10,7 +10,7 @@ import { inBuilding } from "../src/content/lublin/places";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { lanePose, timetable, vehicleCount, vehiclePlan } from "../src/world/traffic";
 import { idParts } from "./fixtures/id-parts";
-import { input, run, teleportPlayer } from "./helpers";
+import { input, run, teleportPlayer, armedSim } from "./helpers";
 
 /** Aleja Tysiąclecia by the market, where both carriageways and the trolleybus line run. */
 const TYSIACLECIA = ground(820, 352);
@@ -43,7 +43,7 @@ const nearTurn = (r: TrafficRoute): readonly [number, number] | undefined =>
 
 /** The morning's full traffic round `at`, with the crowd high unless `crowd` says otherwise (the traffic stays high). */
 const busySim = (seed = 3, at = TYSIACLECIA, hour = 8, crowd: "off" | "high" = "high") => {
-  const sim = Simulation.create({ seed, crowd, traffic: "high" });
+  const sim = armedSim({ seed, crowd, traffic: "high" });
   skipTo(sim, hm(hour));
   teleportPlayer(sim, at, Math.PI / 2);
   run(sim, 2);
@@ -490,7 +490,7 @@ describe("the traffic in the simulation (ADR-0050)", () => {
   });
 
   it("parked cars are solids of their chunk", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     teleportPlayer(sim, ground(740, 240));
     run(sim, 2);
     const { street } = idParts();

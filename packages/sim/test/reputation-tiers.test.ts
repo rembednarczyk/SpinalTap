@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { type DomainEvents, type ReputationState } from "@seki/core";
 import { CIVILIAN_WALK_SPEED, FLEE_DEAD_ZONE, SCHEDULES, Simulation, YIELD_RADIUS } from "../src";
 import { beforeKeeper } from "../src/content/alchemia/units";
-import { byKey, collect, input, offFacingPlayer, passerbyOnDeptak, run, teleportPlayer, watchStandOff } from "./helpers";
+import { byKey, collect, input, offFacingPlayer, passerbyOnDeptak, run, teleportPlayer, watchStandOff, armedSim } from "./helpers";
 
 /** A fresh game (21:00, Oyaji's stall still open) whose standings are patched in, the way a load would. */
 const simWith = (reputation: Partial<ReputationState>, seed = 5): Simulation => {
-  const snap = Simulation.create({ seed }).snapshot(null, "test", "");
+  const snap = armedSim({ seed }).snapshot(null, "test", "");
   return Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, reputation: { ...snap.domain.reputation, ...reputation }, wallet: { eddies: 5000 } } });
 };
 

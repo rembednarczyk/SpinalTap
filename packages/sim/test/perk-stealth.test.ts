@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, type PerkId, contractTag, findItem, updateItem } from "@seki/core";
 import { GENZO_SPOT, SIM_HZ, Simulation, TAKEDOWN_TIME, w3, gangerEntity, ground, type Entity, EYE_HEIGHT } from "../src";
-import { byKey, collect, input, run, streetSim, teleportPlayer } from "./helpers";
+import { byKey, collect, input, run, streetSim, teleportPlayer, armedSim } from "./helpers";
 import { DRY_DUSK, emptySquare, enemyAt } from "./stealth-scenes";
 import { CROUCH, quietStreet, takeDown, ticks, victim } from "./takedown-scenes";
 import { tough } from "./difficulty-scenes";
@@ -76,7 +76,7 @@ describe("Net", () => {
 
   it("Ghost Signal: a camera's spot meter fills 30% slower at two ranks", () => {
     const spot = (bought: boolean) => {
-      const sim = withPerks(Simulation.create({ seed: 8 }), { net_ghost_signal: 2 }, bought);
+      const sim = withPerks(armedSim({ seed: 8 }), { net_ghost_signal: 2 }, bought);
       teleportPlayer(sim, ground(GENZO_SPOT.x + 0.4, GENZO_SPOT.z - 2), 0);
       sim.step();
       tough(sim);

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { SIM_HZ, Simulation, gangerEntity, giveLead, ground, stateHash } from "../src";
+import { SIM_HZ, gangerEntity, giveLead, ground, stateHash } from "../src";
 import { FLEE_MAP_WINDOW, FLEE_WINDOW, type Field, memoOf, nearBuilds, wideBuilds } from "../src/systems/ai/nav-field";
 import type { Raster } from "../src/systems/ai/nav-raster";
 import { type Made, type NavShare, shapesKey, shareNav, through } from "../src/systems/ai/nav-share";
 import type { Collider } from "../src/world/solids";
-import { input, run, teleportPlayer } from "./helpers";
+import { input, run, teleportPlayer, armedSim } from "./helpers";
 
 /**
  * The steering's rasters and fields shared by the worlds of a process (ADR-0083 step 3,
@@ -37,7 +37,7 @@ type Builds = ReturnType<typeof nearBuilds>;
  * building south of her plans its way round it (in the near window).
  */
 const panic = (): { hashes: string[]; near: Builds; wide: Builds; flee: Builds; map: Builds } => {
-  const sim = Simulation.create({ seed: 8, crowd: "low" });
+  const sim = armedSim({ seed: 8, crowd: "low" });
   teleportPlayer(sim, ground(300, -84), Math.PI / 2);
   run(sim, 2);
   const g = gangerEntity(9301, { key: "nav-share-lead", position: ground(297, -88), yaw: Math.PI }, null, 200, "krakowskie-2-0");

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ABILITY_CATALOG, BUFF_CATALOG, type DomainState, STACKABLE_CATALOG, SHARD_CYBER_CAPACITY, progressionFromXp, xpForLevel } from "@seki/core";
 import { SIM_DT, Simulation } from "../src";
-import { collect, input, run } from "./helpers";
+import { collect, input, run, armedSim } from "./helpers";
 
 const ticks = (seconds: number) => Math.ceil(seconds / SIM_DT - 1e-9);
 
 /** A new game with `patch` applied to the domain, loaded through a snapshot; the street's AI removed. */
 const simWith = (patch: (d: DomainState) => DomainState = (d) => d): Simulation => {
-  const base = Simulation.create({ seed: 31 });
+  const base = armedSim({ seed: 31 });
   const snap = base.snapshot(null, "t", "");
   const sim = Simulation.fromSnapshot({ ...snap, domain: patch(snap.domain) });
   for (const g of [...sim.world.with("ai")]) sim.world.remove(g);

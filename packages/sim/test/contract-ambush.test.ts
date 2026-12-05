@@ -3,7 +3,7 @@ import { type Contract, type ContractVariation, type DomainEvents, type Vec3, co
 import { CONTRACT_ITEM_SPOTS, HANA_SPOT, SHELTER, SHELTER_HATCH, SITE_PLANS, Simulation, ground } from "../src";
 import { ambushFlag } from "../src/world/contract-plan";
 import { chestOf, clearSight } from "../src/world/hitscan";
-import { byKey, collect, input, teleportPlayer } from "./helpers";
+import { byKey, collect, input, teleportPlayer, armedSim } from "./helpers";
 import { patchDomain } from "./perk-scenes";
 
 /**
@@ -18,7 +18,7 @@ const CRATE = CONTRACT_ITEM_SPOTS.hebi_stash!;
 
 /** Hana's retrieval with `variation`, accepted at her cart and loaded again with it (the streamer lays out its plan). */
 const retrieval = (variation: ContractVariation): { sim: Simulation; c: Contract } => {
-  const first = Simulation.create({ seed: 4 });
+  const first = armedSim({ seed: 4 });
   teleportPlayer(first, ground(HANA_SPOT.x - 1.5, HANA_SPOT.z), Math.PI / 2);
   first.step();
   first.enqueue({ type: "accept-contract", kind: "retrieve" });
@@ -225,7 +225,7 @@ describe("the ambush and a shot near it, by the storey (G-1024)", () => {
  */
 describe("a shot down a sloping street (G-1024)", () => {
   it("wakes the gang of Ruska's market 1.9 m down the street, a block between", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     const at = ground(829.9, 539.8);
     teleportPlayer(sim, at);
     sim.step();
@@ -241,7 +241,7 @@ describe("a shot down a sloping street (G-1024)", () => {
   });
 
   it("wakes them as well when she shoots in a jump, her feet up off the street (G-1024's third review)", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     const at = ground(829.9, 539.8);
     teleportPlayer(sim, at);
     sim.step();

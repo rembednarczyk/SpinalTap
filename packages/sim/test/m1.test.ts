@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ABILITY_CATALOG, CONTRACT_SITE_SPAWNS_COUNT_GUARD, contractTag, type Contract } from "./m1-helpers";
 import { CONTRACT_SITE_SPAWNS, GANGER_SPEED, GANGER_MAX_HP, Simulation, ground, groundY, stateHash } from "../src";
-import { byKey, collect, input, run, teleportPlayer, debriefExtras } from "./helpers";
+import { byKey, collect, input, run, teleportPlayer, debriefExtras, armedSim } from "./helpers";
 
 /** A copy of the simulation with a patched domain, built the way a load would build it. */
 const withDomain = (sim: Simulation, patch: (d: Simulation["domain"]) => Simulation["domain"]): Simulation => {
@@ -33,7 +33,7 @@ const killAll = (sim: Simulation, c: Contract) => {
 
 describe("fixer contracts", () => {
   it("accepting spawns tagged targets at the contract site", () => {
-    const sim = Simulation.create({ seed: 9 });
+    const sim = armedSim({ seed: 9 });
     const accepted = collect(sim, "ContractAccepted");
     const c = acceptContract(sim);
     expect(accepted).toHaveLength(1);
@@ -44,7 +44,7 @@ describe("fixer contracts", () => {
   });
 
   it("ignores a second accept while a contract is running", () => {
-    const sim = Simulation.create({ seed: 9 });
+    const sim = armedSim({ seed: 9 });
     const c = acceptContract(sim);
     sim.enqueue({ type: "accept-contract" });
     sim.step();
@@ -52,7 +52,7 @@ describe("fixer contracts", () => {
   });
 
   it("clears when every target is down, then pays out once on completion", () => {
-    const sim = Simulation.create({ seed: 9 });
+    const sim = armedSim({ seed: 9 });
     const cleared = collect(sim, "ContractCleared");
     const completed = collect<{ reward: number }>(sim, "ContractCompleted");
     const c = acceptContract(sim);
@@ -77,7 +77,7 @@ describe("fixer contracts", () => {
   });
 
   it("a load in the middle of a contract restores only the surviving targets", () => {
-    const sim = Simulation.create({ seed: 9 });
+    const sim = armedSim({ seed: 9 });
     const c = acceptContract(sim);
     const [first] = contractTargets(sim, c);
     first!.health = { current: 0, max: 80 };
@@ -88,7 +88,7 @@ describe("fixer contracts", () => {
   });
 
   it("save/load with deaths and spawns continues exactly like the original", () => {
-    const sim = Simulation.create({ seed: 77 });
+    const sim = armedSim({ seed: 77 });
     const c = acceptContract(sim);
     // Kill the M0 guard and one contract target so miniplex reorders its buckets.
     byKey(sim, "guard")!.health = { current: 0, max: 80 };
@@ -108,7 +108,7 @@ describe("fixer contracts", () => {
 
 describe("ripperdoc", () => {
   it("installs cyberware for eddies and reports failures", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     const failed = collect<{ reason: string }>(sim, "PurchaseFailed");
     const installed = collect(sim, "CyberwareInstalled");
     sim.enqueue({ type: "buy-cyberware", cyberwareId: "kairos_overclock" });
@@ -127,7 +127,7 @@ describe("ripperdoc", () => {
   });
 
   it("opens as a shop interaction", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     const started = collect<{ kind: string; dialogueId: string }>(sim, "InteractionStarted");
     const mori = byKey(sim, "mori")!;
     teleportPlayer(sim, { x: mori.position.x + 1.5, y: mori.position.y, z: mori.position.z });
@@ -138,7 +138,7 @@ describe("ripperdoc", () => {
 
 describe("medkits", () => {
   it("heal a hurt player and are consumed; a healthy player keeps them", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     const used = collect<{ healed: number }>(sim, "ItemUsed");
     sim.step(input({ useItem: true }));
     expect(sim.domain.inventory.stacks.medkit).toBe(1);
@@ -158,14 +158,14 @@ describe("reflex overdrive", () => {
     withDomain(sim, (d) => ({ ...d, character: { ...d.character, cyberware: { ...d.character.cyberware, nervous: "kairos_overclock" } } }));
 
   it("does nothing without the implant", () => {
-    const sim = Simulation.create({ seed: 1 });
+    const sim = armedSim({ seed: 1 });
     const on = collect(sim, "AbilityActivated");
     sim.step(input({ ability: true }));
     expect(on).toHaveLength(0);
   });
 
   it("slows gangers while active, ends on time and respects the cooldown", () => {
-    const sim = withKairos(Simulation.create({ seed: 1 }));
+    const sim = withKairos(armedSim({ seed: 1 }));
     const on = collect(sim, "AbilityActivated");
     const off = collect(sim, "AbilityEnded");
     const guard = byKey(sim, "guard")!;
@@ -191,7 +191,7 @@ describe("reflex overdrive", () => {
 describe("headshots", () => {
   it("deal more damage than body shots", () => {
     const damage = (pitch: number) => {
-      const sim = Simulation.create({ seed: 5 });
+      const sim = armedSim({ seed: 5 });
       const all = collect<{ amount: number; zone: string; critical: boolean; sourceId: number }>(sim, "DamageDealt");
       const hits = () => all.filter((h) => h.sourceId === sim.player()!.id);
       const guard = byKey(sim, "guard")!;

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { BASE_STATS, type DomainState, findItem } from "@seki/core";
 import { Simulation, playerStatsOf } from "../src";
-import { byKey, collect, input, run, teleportPlayer } from "./helpers";
+import { byKey, collect, input, run, teleportPlayer, armedSim } from "./helpers";
 
 type Hit = { sourceId: number; targetId: number; amount: number; critical: boolean; zone: string };
 
 /** The guard alone in the alley, the player `distance` m south of it facing it. */
 const facingGuard = (distance: number, pitch = 0, patch?: (d: DomainState) => DomainState) => {
-  let sim = Simulation.create({ seed: 11 });
+  let sim = armedSim({ seed: 11 });
   if (patch) sim = Simulation.fromSnapshot({ ...sim.snapshot(null, "t", ""), domain: patch(sim.domain) });
   const guard = byKey(sim, "guard")!;
   for (const g of [...sim.world.with("ai")]) if (g !== guard) sim.world.remove(g);
