@@ -1,5 +1,6 @@
 import { BARRIER_OPENINGS, BARRIER_THICKNESS, type GroundPoint, type StreetPropItem, barrierLayout, barrierMaterial, barrierVariant } from "@seki/core";
 import { barrierBlocked, pointsOf } from "./barrier-room";
+import { lampHostWall } from "./lamp-hosts";
 import { barrierPieces } from "./lublin/barriers";
 import { FARA_FOUNDATION_TOP, FARA_RUIN_IDS } from "./lublin/fara-pad";
 import { MAP_CHUNKS } from "./lublin/sites";
@@ -26,8 +27,8 @@ type Pt = GroundPoint;
 const STEP = 0.25;
 const MIN_RUN = 0.6;
 
-/** The stretches of a polyline the game leaves clear of: tested every `STEP` metres, runs shorter than `MIN_RUN` dropped. */
-const clearRuns = (line: readonly Pt[], half: number, stepEdge = false): Pt[][] => {
+/** The stretches of a polyline the game leaves clear of: tested every `STEP` metres, runs shorter than `MIN_RUN` dropped; a low wall's (`host`) runs on under its lamps. */
+const clearRuns = (line: readonly Pt[], half: number, stepEdge = false, host = false): Pt[][] => {
   const out: Pt[][] = [];
   let run: Pt[] = [];
   const close = () => {
@@ -45,7 +46,8 @@ const clearRuns = (line: readonly Pt[], half: number, stepEdge = false): Pt[][] 
       // A corner is tested along both its sides: a route may cross the one and run along the other.
       const c = k === n ? line[i + 2] : undefined;
       const edge = stepEdge && nearBreakline(p.x, p.z);
-      if (barrierBlocked(p.x, p.z, half, { x: b.x - a.x, z: b.z - a.z }, edge) || (c !== undefined && barrierBlocked(p.x, p.z, half, { x: c.x - b.x, z: c.z - b.z }, edge))) close();
+      const blocked = (d: Pt) => barrierBlocked(p.x, p.z, half, d, edge, host);
+      if (blocked({ x: b.x - a.x, z: b.z - a.z }) || (c !== undefined && blocked({ x: c.x - b.x, z: c.z - b.z }))) close();
       else run.push(p);
     }
   }
@@ -99,7 +101,8 @@ const piecesOf = (b: LublinBarrierData): StreetPropItem[] => {
   if (BARRIER_OPENINGS.has(b.kind)) return line.every((p) => clearOfGame(p.x, p.z, 0.2)) ? barrierPieces(b.kind, b.height, line, groundY, material) : [];
   // A retaining wall on a terrace's breakline (T-351) stands along its flight and from its lower side.
   const edge = BREAKLINE_IDS.has(b.id);
-  const pieces = clearRuns(line, BARRIER_THICKNESS[b.kind] / 2, edge).flatMap((run) => barrierPieces(b.kind, b.height, run, groundY, material, (x, z) => edge && nearBreakline(x, z)));
+  const host = lampHostWall(b);
+  const pieces = clearRuns(line, BARRIER_THICKNESS[b.kind] / 2, edge, host).flatMap((run) => barrierPieces(b.kind, b.height, run, groundY, material, (x, z) => edge && nearBreakline(x, z)));
   return FARA_RUIN_IDS.includes(b.id) ? pieces.map((p) => levelTop(p, FARA_FOUNDATION_TOP)) : pieces.map(asKerb(b.id));
 };
 

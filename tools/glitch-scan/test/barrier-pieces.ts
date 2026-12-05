@@ -33,8 +33,11 @@ export interface BarrierWorld {
   readonly inBuilding: (x: number, z: number) => number;
   /** The crowd's lanes as closed lines (walkers keep 0.28 m to a side, a body 0.3 m round). */
   readonly crowdLanes: readonly (readonly Pt[])[];
-  /** Inside a piece of furniture at (x, z): a solid one's footprint, a café's garden, a planter, shrubs. */
-  readonly inFurniture: (x: number, z: number) => boolean;
+  /**
+   * Inside a piece of furniture at (x, z) of the barrier's piece `wall`: a solid one's footprint, a café's garden, a planter,
+   * shrubs; not one standing on the wall's crown (a lamp on a low wall, G-1122, `crownAt`).
+   */
+  readonly inFurniture: (x: number, z: number, wall: StreetPropItem) => boolean;
   /** The residents' places: seats, wall spots, activities. */
   readonly spots: readonly Pt[];
 }
@@ -94,11 +97,18 @@ const segmentsNear = (lines: readonly (readonly Pt[])[], r: number): ((p: Pt, ac
   };
 };
 
-/** The first sample of a piece where `bad` holds (given the piece's direction), as a finding. */
-const findOn = (pieces: readonly StreetPropItem[], what: string, bad: (p: Pt, dir: Pt) => boolean): Finding[] =>
+/** The top of a barrier's piece over (x, z) of its line: its cap, along its rise. */
+export const crownAt = (piece: StreetPropItem, x: number, z: number): number => {
+  const b = barrierLayout(piece.variant);
+  const along = (x - piece.x) * Math.sin(piece.yaw) + (z - piece.z) * Math.cos(piece.yaw);
+  return piece.y + b.height + (b.rise * along) / (b.length || 1);
+};
+
+/** The first sample of a piece where `bad` holds (given the piece's direction and the piece), as a finding. */
+const findOn = (pieces: readonly StreetPropItem[], what: string, bad: (p: Pt, dir: Pt, piece: StreetPropItem) => boolean): Finding[] =>
   pieces.flatMap((i) => {
     const dir = { x: Math.sin(i.yaw), z: Math.cos(i.yaw) };
-    const hit = samplesOf(i).find((p) => bad(p, dir));
+    const hit = samplesOf(i).find((p) => bad(p, dir, i));
     return hit ? [{ at: near(hit.x, hit.z), what: `${barrierLayout(i.variant).kind} ${what}` }] : [];
   });
 
@@ -131,7 +141,7 @@ export const barrierChecks = (items: readonly StreetPropItem[], w: BarrierWorld)
      */
     "barrier-on-crowd-lane": () => findOn(solid, "on a crowd's lane", (p, dir) => byWalker(p, dir) || onWalkerLine(p)),
     /** A barrier through a piece of furniture: a solid one, a café's garden, a planter, shrubs (G-612). */
-    "barrier-in-furniture": () => findOn(solid, "through furniture", (p) => w.inFurniture(p.x, p.z)),
+    "barrier-in-furniture": () => findOn(solid, "through furniture", (p, _dir, wall) => w.inFurniture(p.x, p.z, wall)),
     /** A barrier on a resident's place: a seat, a wall spot, an activity, within a body and a step before its face (G-612). */
     "barrier-on-seat": () => findOn(solid, "on a resident's place", (p) => w.spots.some((s) => Math.abs(s.x - p.x) < 1 && Math.abs(s.z - p.z) < 1 && Math.hypot(s.x - p.x, s.z - p.z) < SEAT)),
   };

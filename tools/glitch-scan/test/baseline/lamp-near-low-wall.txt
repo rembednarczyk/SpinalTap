@@ -1,0 +1,3 @@
+# lamp-near-low-wall: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+podzamcze-1-0 763,191
+podzamcze-1-0 780,201

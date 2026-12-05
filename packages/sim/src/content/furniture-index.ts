@@ -103,6 +103,10 @@ export const furnitureNear = (x: number, z: number): FurniturePiece[] => near("m
 /** Distance from (x, z) to the nearest solid footprint of the map's furniture (0 inside; Infinity with none within 16 m). */
 export const furnitureClearance = (x: number, z: number): number => clearance(furnitureNear(x, z), x, z);
 
+/** `furnitureClearance` without the pieces `skip` picks: a low wall's lamps, which stand on it (G-1122). */
+export const furnitureClearanceWithout = (x: number, z: number, skip: (item: StreetPropItem) => boolean): number =>
+  clearance(furnitureNear(x, z).filter((f) => !skip(f.item)), x, z);
+
 /** Every solid a body meets round (x, z), the body-only ones too (G-1036): what the crowd walks round. */
 export const bodyNear = (x: number, z: number): FurniturePiece[] => near("body", x, z);
 

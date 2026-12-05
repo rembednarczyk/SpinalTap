@@ -28,8 +28,8 @@ const WOOD = paint("#6d4527");
 const ARM = paint("#c8322b");
 const ARM_WHITE = paint("#e6e3dc");
 
-/** A wall's face by the map's `material`. */
-const wallColour = (b: BarrierLayout): [Rgba, Rgba] => {
+/** A wall's face and coping by the map's `material` (a lamp's pier on it too, `prop-lamp-mount.ts`). */
+export const wallColour = (b: Pick<BarrierLayout, "kind" | "material">): [Rgba, Rgba] => {
   if (b.material === "brick" || (b.kind === "city-wall" && b.material === "plain")) return [BRICK, BRICK_DARK];
   if (b.material === "stone") return [STONE, CONCRETE_DARK];
   return [CONCRETE, CONCRETE_DARK];

@@ -1,5 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { type StreetPropItem, type StreetPropKind, barrierVariant } from "@seki/core";
+import { STANDING_LAMPS, type StreetPropItem, type StreetPropKind, barrierVariant } from "@seki/core";
 import { BOLLARD, chainDir, chainVariant } from "@seki/sim";
 import { LUBLIN_CHUNKS, LUBLIN_STREET_PROPS } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
@@ -28,7 +28,8 @@ describe("street furniture models (ADR-0047)", () => {
         expect(valid(a.sink), `${kind}:${s}`).toBe(true);
         expect(a.sink.positions).toEqual(b.sink.positions);
         expect(a.sink.colors).toEqual(b.sink.colors);
-        expect(propModel(kind, s + (PROP_SHAPES[kind] ?? 1) * 5)).toBe(propModel(kind, s));
+        // A standing lamp's shape past its own is the crown of a low wall it stands on (G-1122, `lamp-on-wall.test.ts`), not a count that wraps.
+        if (!STANDING_LAMPS.has(kind)) expect(propModel(kind, s + (PROP_SHAPES[kind] ?? 1) * 5)).toBe(propModel(kind, s));
       }
     }
     // Variants pick shapes: the three tree species differ.
