@@ -1,28 +1,10 @@
-import {
-  type DriveInput,
-  type DrivingAssist,
-  TESSEN_HOVER,
-  hoverRest,
-} from "@seki/core";
+import { type DriveInput, type DrivingAssist, TESSEN_HOVER, hoverRest } from "@seki/core";
 import { World } from "miniplex";
 import { describe, expect, it } from "vitest";
 import type { Entity } from "../src/world/components";
 import type { SimContext } from "../src/world/context";
-import {
-  type V3,
-  attitude,
-  dot,
-  length,
-  scale,
-  sub,
-  toWorld,
-  v3,
-} from "../src/world/vehicle/frame";
-import {
-  type CarState,
-  forwardSpeed,
-  newCar,
-} from "../src/world/vehicle/state";
+import { type V3, attitude, dot, length, scale, sub, toWorld, v3 } from "../src/world/vehicle/frame";
+import { type CarState, forwardSpeed, newCar } from "../src/world/vehicle/state";
 import { HELD } from "../src/world/vehicle/car-act";
 import { driveCar } from "../src/world/vehicle/step";
 import type { CarGround } from "../src/world/vehicle/suspension";
@@ -48,8 +30,7 @@ const slope: CarGround = { heightAt: (_x, z) => 0.1 * z };
 const kerb: CarGround = { heightAt: (_x, z) => (z > 20 ? 0.15 : 0) };
 /** A flight of 12 steps 0.17 m high and 0.30 m deep from z 10. */
 const stairs: CarGround = {
-  heightAt: (_x, z) =>
-    z < 10 ? 0 : Math.min(12, Math.floor((z - 10) / 0.3) + 1) * 0.17,
+  heightAt: (_x, z) => (z < 10 ? 0 : Math.min(12, Math.floor((z - 10) / 0.3) + 1) * 0.17),
 };
 /** A ramp of 12% from z 10 up 3 m. */
 const ramp: CarGround = {
@@ -65,21 +46,12 @@ const pedal = (over: Partial<DriveInput>): DriveInput => ({
   ...over,
 });
 
-const hovering = (
-  g: CarGround = flat,
-  assist: DrivingAssist = "full",
-): CarState => {
+const hovering = (g: CarGround = flat, assist: DrivingAssist = "full"): CarState => {
   const car = newCar("tessen-hover", 0, g.heightAt(0, 0), 0, 0);
   car.assist = assist;
   return car;
 };
-const run = (
-  car: CarState,
-  input: DriveInput | null,
-  seconds: number,
-  g: CarGround = flat,
-  until?: (c: CarState) => boolean,
-): number => {
+const run = (car: CarState, input: DriveInput | null, seconds: number, g: CarGround = flat, until?: (c: CarState) => boolean): number => {
   let t = 0;
   for (; t < seconds; t += DT) {
     driveCar(car, input, g, DT);
@@ -88,23 +60,13 @@ const run = (
   return t;
 };
 /** A pod's underside over the ground under the car (m). */
-const gap = (car: CarState, g: CarGround = flat): number =>
-  car.pos.y - POD - g.heightAt(car.pos.x, car.pos.z);
+const gap = (car: CarState, g: CarGround = flat): number => car.pos.y - POD - g.heightAt(car.pos.x, car.pos.z);
 const kmh = (car: CarState): number => forwardSpeed(car) * 3.6;
-const slip = (car: CarState): number =>
-  Math.abs(
-    Math.atan2(
-      dot(car.vel, toWorld(car.q, v3(1, 0, 0))),
-      dot(car.vel, toWorld(car.q, v3(0, 0, 1))),
-    ),
-  );
+const slip = (car: CarState): number => Math.abs(Math.atan2(dot(car.vel, toWorld(car.q, v3(1, 0, 0))), dot(car.vel, toWorld(car.q, v3(0, 0, 1)))));
 const DEG = 180 / Math.PI;
 
 /** Full stick into a bend from `speed` (m/s) for 4 s: the most lateral acceleration (g), slip (°) and the roll (°, signed) past the entry. */
-const bend = (
-  assist: DrivingAssist,
-  speed: number,
-): { g: number; slip: number; roll: number; yaw: number } => {
+const bend = (assist: DrivingAssist, speed: number): { g: number; slip: number; roll: number; yaw: number } => {
   const car = hovering(flat, assist);
   car.vel = v3(0, 0, speed);
   let prev: V3 = car.vel;
@@ -113,10 +75,7 @@ const bend = (
     driveCar(car, pedal({ throttle: 0.3, steer: 1 }), flat, DT);
     const a = scale(sub(car.vel, prev), 1 / DT);
     prev = car.vel;
-    const across = sub(
-      a,
-      scale(car.vel, dot(a, car.vel) / Math.max(1e-6, dot(car.vel, car.vel))),
-    );
+    const across = sub(a, scale(car.vel, dot(a, car.vel) / Math.max(1e-6, dot(car.vel, car.vel))));
     if (i > 30) most.g = Math.max(most.g, length(across) / G);
     most.slip = Math.max(most.slip, slip(car) * DEG);
     const roll = attitude(car.q).roll * DEG;
@@ -188,31 +147,29 @@ describe("the patrol car on its repulsors, standing (ADR-0116 §3)", () => {
     expect(car.pos.z).toBeLessThan(at.z - 1);
   });
 
-  it("left empty or held (HELD) on a slope of 10-20% and knocked down it at 0.3-5 m/s, stops short and stays", () => {
-    for (const grade of [0.1, 0.15, 0.2])
-      for (const push of [0.3, 1, 3, 5])
-        for (const input of [null, HELD]) {
-          const g: CarGround = { heightAt: (_x, z) => grade * z };
-          const car = hovering(g);
-          run(car, input, 2, g);
-          const from = { ...car.pos };
-          car.asleep = false;
-          car.vel = v3(0, -grade * push, -push);
-          run(car, input, 5, g);
-          const stopped = { ...car.pos };
-          // A wheel's brake from 5 m/s against 20% would take some 6 m; at 1 m/s half a metre.
-          expect(
-            Math.hypot(stopped.x - from.x, stopped.z - from.z),
-          ).toBeLessThan(push <= 1 ? 0.5 : 8);
-          run(car, input, 7, g);
-          expect(
-            Math.hypot(car.pos.x - stopped.x, car.pos.z - stopped.z),
-          ).toBeLessThan(0.02);
-        }
+  it("left empty or held (HELD) on a slope of 5-30% and knocked down, across or up it at 0.3-8 m/s, stops short and stays", () => {
+    const ways = [v3(0, 0, -1), v3(1, 0, 0), v3(0, 0, 1)];
+    for (const grade of [0.05, 0.1, 0.2, 0.3])
+      for (const push of [0.3, 1, 3, 5, 8])
+        for (const way of ways)
+          for (const input of [null, HELD]) {
+            const g: CarGround = { heightAt: (_x, z) => grade * z };
+            const car = hovering(g);
+            run(car, input, 2, g);
+            const from = { ...car.pos };
+            car.asleep = false;
+            car.vel = v3(way.x * push, grade * way.z * push, way.z * push);
+            run(car, input, 8, g);
+            const stopped = { ...car.pos };
+            // A locked wheel's brake (4 m/s²) less a slope of 30% (2.8 m/s²) from 8 m/s: some 27 m; from 1 m/s half a metre.
+            expect(Math.hypot(stopped.x - from.x, stopped.z - from.z)).toBeLessThan(push <= 1 ? 0.5 : 30);
+            run(car, input, 7, g);
+            expect(Math.hypot(car.pos.x - stopped.x, car.pos.z - stopped.z)).toBeLessThan(0.02);
+          }
   });
 
-  it("set down on a 15% or 20% slope settles where it was put and stays: on the air brake, or empty while sinking to its idle hover", () => {
-    for (const grade of [0.15, 0.2])
+  it("set down on a 15%, 20% or 30% slope settles where it was put and stays: on the air brake, or empty while sinking to its idle hover", () => {
+    for (const grade of [0.15, 0.2, 0.3])
       for (const [input, within] of [
         [pedal({ handbrake: true }), 0.05],
         [null, 0.15],
@@ -223,9 +180,7 @@ describe("the patrol car on its repulsors, standing (ADR-0116 §3)", () => {
         expect(Math.hypot(car.pos.x, car.pos.z)).toBeLessThan(within);
         const settled = { ...car.pos };
         run(car, input, 6, g);
-        expect(
-          Math.hypot(car.pos.x - settled.x, car.pos.z - settled.z),
-        ).toBeLessThan(0.01);
+        expect(Math.hypot(car.pos.x - settled.x, car.pos.z - settled.z)).toBeLessThan(0.01);
       }
   });
 
