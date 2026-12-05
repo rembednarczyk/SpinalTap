@@ -161,6 +161,8 @@ export const sanitizeSettings = (raw: unknown, defaults: SettingsVm = DEFAULT_SE
     subtitleBackground: bool(r.subtitleBackground, defaults.subtitleBackground),
     legibleFont: bool(r.legibleFont, defaults.legibleFont),
     reduceFlashes: bool(r.reduceFlashes, defaults.reduceFlashes),
+    // A new field (decision 5.12), so SETTINGS_REV stays; old entries get the glitch on.
+    uiGlitch: bool(r.uiGlitch, defaults.uiGlitch),
     haptics: bool(r.haptics, defaults.haptics),
     cameraMotion: bool(r.cameraMotion, defaults.cameraMotion),
     untimedBreach: bool(r.untimedBreach, defaults.untimedBreach),
