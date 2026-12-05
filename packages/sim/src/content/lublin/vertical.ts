@@ -80,7 +80,7 @@ const footprint = (outline: readonly number[]): { area: number; short: number } 
  */
 export const LANDMARK_CLEAR = 5;
 
-type Ring = { readonly pts: readonly (readonly [number, number])[]; readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number };
+export type Ring = { readonly pts: readonly (readonly [number, number])[]; readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number };
 
 const ringOf = (b: LublinBuildingData): Ring => {
   const pts: [number, number][] = [];
@@ -119,17 +119,36 @@ export interface NearLandmark {
  * district the landmark is in; the renderer keeps the tiers off them instead.
  */
 export const nearLandmarks = (buildings: readonly LublinBuildingData[]): ReadonlyMap<string, readonly NearLandmark[]> => {
-  const landmarks = buildings.filter(isLandmark).map((b) => {
-    const ring = ringOf(b);
-    return { ring, near: { outline: ring.pts.flat(), top: b.y + b.height + (b.roof ?? 0) } };
-  });
-  const out = new Map<string, NearLandmark[]>();
+  const landmarks = buildings.filter(isLandmark).map(landmarkRing);
+  const out = new Map<string, readonly NearLandmark[]>();
   for (const b of buildings) {
-    if (isLandmark(b)) continue;
-    const ring = ringOf(b);
-    for (const l of landmarks) if (within(ring, l.ring)) out.set(b.id, [...(out.get(b.id) ?? []), l.near]);
+    const near = landmarksWithin(b, landmarks);
+    if (near) out.set(b.id, near);
   }
   return out;
+};
+
+/** A landmark as a building near it meets it: its outline's ring, and what the building is told of it. */
+export interface LandmarkRing {
+  readonly ring: Ring;
+  readonly near: NearLandmark;
+}
+
+/** A landmark of the map (`isLandmark`) as the buildings near it meet it. */
+export const landmarkRing = (b: LublinBuildingData): LandmarkRing => {
+  const ring = ringOf(b);
+  return { ring, near: { outline: ring.pts.flat(), top: b.y + b.height + (b.roof ?? 0) } };
+};
+
+/**
+ * The landmarks of `landmarks` under `LANDMARK_CLEAR` from a building's outline, in their order;
+ * undefined for a landmark itself or a building with none near it.
+ */
+export const landmarksWithin = (b: LublinBuildingData, landmarks: readonly LandmarkRing[]): readonly NearLandmark[] | undefined => {
+  if (isLandmark(b)) return undefined;
+  const ring = ringOf(b);
+  const near = landmarks.filter((l) => within(ring, l.ring)).map((l) => l.near);
+  return near.length > 0 ? near : undefined;
 };
 
 /** Storeys of superstructure of a building (0 for none). */

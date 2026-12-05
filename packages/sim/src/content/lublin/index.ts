@@ -5,7 +5,9 @@ import { LUBLIN_CONSTRUCTION_SITES, sitePiecesByChunk } from "./construction";
 import { decodePropRow, propsViewOf } from "./props";
 import { LUBLIN_PROP_TABLE } from "./prop-table";
 import type { FlatPoints, LublinBuildingData, LublinChunkData, LublinGroundData, LublinMarkingData } from "./types";
-import { type NearLandmark, nearLandmarks, verticalOf } from "./vertical";
+import { LANDMARK_CLEAR, type NearLandmark, isLandmark, landmarkRing, landmarksWithin, verticalOf } from "./vertical";
+import { boxOfPairs, perChunk } from "./chunk-reach";
+import { BUILDING_OVERHANG, MAP_REACH } from "./map-chunks";
 
 export type * from "./types";
 export { RISE_STOREY, isLandmark, nearLandmarks, verticalOf } from "./vertical";
@@ -39,9 +41,21 @@ export const toPoints = (flat: FlatPoints): GroundPoint[] => {
   return out;
 };
 
-let landmarks: ReadonlyMap<string, readonly NearLandmark[]> | undefined;
-/** The landmarks near a building its superstructure keeps off (G-050), worked out once for the city. */
-const landmarksNear = (b: LublinBuildingData): readonly NearLandmark[] | undefined => (landmarks ??= nearLandmarks(LUBLIN_CHUNKS.flatMap((c) => c.buildings))).get(b.id);
+/** A chunk's landmarks, made the first time a building near it asks (ADR-0115 B3b3). */
+const chunkLandmarks = perChunk((c) => c.buildings.filter(isLandmark).map(landmarkRing));
+
+/**
+ * The landmarks near a building its superstructure keeps off (G-050), in the city's order, as
+ * `nearLandmarks` of every building gives them: from the chunks whose bounds lie within
+ * `LANDMARK_CLEAR` and a building's overhang of its outline (ADR-0115 B3b3), so a building reads
+ * the landmarks of the chunks round it and of no other.
+ */
+export const landmarksNear = (b: LublinBuildingData): readonly NearLandmark[] | undefined => {
+  if (isLandmark(b)) return undefined;
+  const box = boxOfPairs(b.outline);
+  const at = { minX: box.minX + b.x, maxX: box.maxX + b.x, minZ: box.minZ + b.z, maxZ: box.maxZ + b.z };
+  return landmarksWithin(b, MAP_REACH.near(at, LANDMARK_CLEAR + BUILDING_OVERHANG).flatMap(chunkLandmarks));
+};
 
 /**
  * The `building` view of a building, positioned at (x, y, z); given its district, with Lublin
