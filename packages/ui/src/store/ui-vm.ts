@@ -403,6 +403,8 @@ export interface SettingsVm {
   readonly legibleFont: boolean;
   /** No aberration, glitch or blinking; the engine reads it too. */
   readonly reduceFlashes: boolean;
+  /** A short glitch on a click and on a window opening, PodRcr's malfunction in small (decision 5.12); off under `reduceFlashes`. */
+  readonly uiGlitch: boolean;
   /** The phone buzzes in a fight (shots, hits, kills, hard landings). */
   readonly haptics: boolean;
   /** Walking bob, hit shake and sprint widening of the camera; the engine reads it. */
@@ -471,6 +473,7 @@ export const DEFAULT_SETTINGS: SettingsVm = {
   subtitleBackground: false,
   legibleFont: false,
   reduceFlashes: false,
+  uiGlitch: true,
   haptics: true,
   cameraMotion: true,
   untimedBreach: false,

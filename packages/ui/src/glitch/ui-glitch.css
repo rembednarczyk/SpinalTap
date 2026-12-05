@@ -1,0 +1,27 @@
+/* A band of interference over a window coming up (ui-glitch.ts, PodRcr's `malf-band` in small): thin lines
+   that jump down the window in steps and are gone in OPEN_MS. Under reduced motion the script adds none. */
+.ui-glitch-band {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ui-glitch-band::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 8px;
+  background: repeating-linear-gradient(0deg, rgba(40, 220, 255, 0.28) 0 1px, transparent 1px 3px);
+  animation: ui-glitch-band 240ms steps(1) forwards;
+}
+
+@keyframes ui-glitch-band {
+  0% { translate: 0 12%; }
+  25% { translate: -6px 58%; }
+  50% { translate: 0 31%; opacity: 0.6; }
+  75% { translate: 4px 77%; opacity: 1; }
+  100% { translate: 0 100%; opacity: 0; }
+}
