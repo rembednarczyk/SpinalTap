@@ -12,7 +12,7 @@ import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { CONTRACT_ITEM_SPOTS, HANA_SPOT, STALL_KEEPERS, clinicPoint, ground } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
-import { nearKaito, withKaitoPistol } from "./story-helpers";
+import { closeCard, nearKaito, withKaitoPistol } from "./story-helpers";
 import { GameSession } from "../src/game-session";
 
 /** In front of Hana by her cart on Alchemia's square (ADR-0063). */
@@ -95,12 +95,14 @@ const close = (s: GameSession) => {
 
 const talkToKaito = (s: GameSession) => {
   teleport(s, ...nearKaito(s));
+  closeCard(s);
   steps(s, 1, frame({ interact: true }));
 };
 
 /** Hana's cart is on the market; arriving there streams it in during the same step. */
 const talkToHana = (s: GameSession) => {
   teleport(s, HANA.x, HANA.z, Math.PI / 2);
+  closeCard(s);
   steps(s, 1, frame({ interact: true }));
 };
 

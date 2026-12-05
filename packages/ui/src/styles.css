@@ -1432,6 +1432,9 @@ kbd {
      dropped its centring on a desktop for the slide's 240 ms. */
   animation: toast-fade 240ms ease-out;
 }
+/* Over the conversation that paid it the card is modal (G-1116): a veil over the whole layer takes
+   the clicks and taps meant for the wheel under it, which waits till the card is closed. */
+.debrief-modal { position: absolute; inset: 0; pointer-events: auto; background: rgba(4, 6, 10, 0.45); }
 .debrief__head { grid-area: head; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .debrief__eyebrow { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ok); }
 .debrief__title { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }

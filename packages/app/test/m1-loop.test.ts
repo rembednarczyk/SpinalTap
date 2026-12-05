@@ -132,6 +132,9 @@ describe("M1 acceptance: contract → eddies → cyberware → stronger in comba
     steps(session, 1);
     expect(session.sim.domain.wallet.eddies).toBe(before + contract.reward + extra());
     expect(session.sim.domain.contracts.completed).toBe(1);
+    // The card comes up at the pay, over the talk, which waits till it is closed (G-1116).
+    expect(ui.getState().debrief).not.toBeNull();
+    session.intents.dismissDebrief();
     session.intents.choose(2);
     session.intents.closeDialogue();
     steps(session, 1);
