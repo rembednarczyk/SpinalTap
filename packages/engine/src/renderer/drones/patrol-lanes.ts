@@ -2,13 +2,14 @@ import { BinIndex } from "../mapcity/map-index";
 import { type Box2, type P2, boundsOf, pointInRing } from "../mapcity/polygon";
 import { type DroneLane, STEP, joinAxes, resample } from "./drone-lanes";
 import type { PatrolAir } from "./patrol-air";
+import { type Steps, drain } from "./plan-steps";
 import { PATROL_ALTITUDE, PATROL_BOB, PATROL_CEILING, PATROL_POP, PATROL_REACH, PATROL_SIZE, type PatrolLane } from "./patrol-flight";
 
 /**
  * The low patrols' lanes over the pedestrian streets (ADR-0058 stage 7b), from rules on the map's
  * data, no list of places: a lane follows the axis of a pedestrian street or a living street (OSM
  * `highway`) a few metres over its paving, where the air is clear. Pure: the renderer plans from the
- * whole scenery once, the glitch scan from the same scenery.
+ * chunks it holds, again as they come and go (ADR-0115 C1), the glitch scan from the whole scenery.
  *
  * The rules, per sample every `STEP` metres along a joined axis, and metre by metre to the next:
  * - over the street's surfaces `ROOM` metres either side of the axis;
@@ -103,7 +104,10 @@ interface Sample {
 }
 
 /** The lanes of the city, in the order of the joined axes; `canyon`, the canyon drones' lanes (ADR-0058 stage 7) the columns keep under. */
-export const planPatrolLanes = (world: PatrolWorld, canyon: readonly DroneLane[] = []): PatrolLane[] => {
+export const planPatrolLanes = (world: PatrolWorld, canyon: readonly DroneLane[] = []): PatrolLane[] => drain(patrolLaneSteps(world, canyon));
+
+/** The lanes of the city in steps, one joined axis a step (ADR-0115 C1: planned again in a slice of the frames). */
+export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[] = []): Steps<PatrolLane[]> {
   const q = queries(world, canyon);
   const taken = new BinIndex();
   let takenId = 0;
@@ -127,9 +131,10 @@ export const planPatrolLanes = (world: PatrolWorld, canyon: readonly DroneLane[]
       lanes.push(lane);
       for (const p of lane.points) taken.add(takenId++, around(p, 0));
     }
+    yield;
   }
   return lanes;
-};
+}
 
 /** Runs of samples clear in the band, cut to their first and last with a clear column, at least `MIN_LANE` long. */
 const runsOf = (samples: readonly Sample[]): Sample[][] => {

@@ -1,6 +1,7 @@
 import { segmentParam } from "@seki/core";
 import { BinIndex } from "../mapcity/map-index";
 import { type Box2, type P2, boundsOf, pointInRing } from "../mapcity/polygon";
+import { type Steps, drain } from "./plan-steps";
 
 /**
  * The drones' lanes over the street canyons (ADR-0058 stage 7), from rules on the map's data, no
@@ -200,7 +201,10 @@ const queries = (world: DroneWorld) => {
 };
 
 /** The lanes of the city, in the order of the joined axes. */
-export const planDroneLanes = (world: DroneWorld): DroneLane[] => {
+export const planDroneLanes = (world: DroneWorld): DroneLane[] => drain(droneLaneSteps(world));
+
+/** The lanes of the city in steps, one joined axis a step (ADR-0115 C1: planned again in a slice of the frames). */
+export function* droneLaneSteps(world: DroneWorld): Steps<DroneLane[]> {
   const q = queries(world);
   const taken = new BinIndex();
   let takenId = 0;
@@ -230,9 +234,10 @@ export const planDroneLanes = (world: DroneWorld): DroneLane[] => {
       lanes.push(lane);
       for (const p of lane.points) taken.add(takenId++, around(p, 0));
     }
+    yield;
   }
   return lanes;
-};
+}
 
 /** Runs of good samples, `TRIM` short of their ends, at least `MIN_LANE` long. */
 const runsOf = (samples: readonly Sample[]): Sample[][] => {

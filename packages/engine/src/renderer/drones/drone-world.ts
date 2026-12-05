@@ -1,13 +1,13 @@
 import type { GroundPoint, GroundSurface, Vec3, ViewDescriptor } from "@seki/core";
-import { WORLD_SCENERY, groundY } from "@seki/sim";
-import { LUBLIN_CHUNKS, type LublinChunkData } from "@seki/sim/lublin";
+import type { LublinChunkData } from "@seki/sim/lublin";
 import { landmarkAt } from "../mapcity/landmarks";
 import { type P2, cleanRing } from "../mapcity/polygon";
 import type { DroneBuilding, DroneWorld } from "./drone-lanes";
 
 /**
  * What the drones' lanes are planned from (ADR-0058 stage 7), out of the map's views: the same
- * for the renderer (`cityDroneWorld`) and the glitch scan (from the scenery). Pure but for the memo.
+ * for the renderer (the chunks it holds, `LanePlanner`, ADR-0115 C1) and the glitch scan (the whole
+ * scenery). Pure.
  */
 
 type BuildingView = Extract<ViewDescriptor, { kind: "building" }>;
@@ -42,8 +42,21 @@ export const droneBuilding = (view: BuildingView, at: Vec3, ring: readonly P2[])
   landmark: view.use === "church" || landmarkAt(at.x, at.z, view.outline.length) !== null,
 });
 
+/** What views give the drones' world: the buildings and the street's surfaces, in their order. */
+export interface DroneParts {
+  readonly buildings: readonly DroneBuilding[];
+  readonly roads: readonly (readonly P2[])[];
+}
+
 /** The world of the lanes from views and where they stand (buildings, the street's surfaces) and the streets' axes. */
-export const droneWorldOf = (items: Iterable<{ readonly view: ViewDescriptor; readonly at: Vec3 }>, axes: readonly (readonly P2[])[], groundAt: (x: number, z: number) => number | null): DroneWorld => {
+export const droneWorldOf = (items: Iterable<{ readonly view: ViewDescriptor; readonly at: Vec3 }>, axes: readonly (readonly P2[])[], groundAt: (x: number, z: number) => number | null): DroneWorld => ({
+  axes,
+  ...droneParts(items),
+  groundAt,
+});
+
+/** The buildings and the street's surfaces of views (a chunk's, ADR-0115 C1: the planner keeps them per chunk). */
+export const droneParts = (items: Iterable<{ readonly view: ViewDescriptor; readonly at: Vec3 }>): DroneParts => {
   const buildings: DroneBuilding[] = [];
   const roads: P2[][] = [];
   for (const { view, at } of items) {
@@ -55,14 +68,5 @@ export const droneWorldOf = (items: Iterable<{ readonly view: ViewDescriptor; re
       if (ring.length >= 3) roads.push(ring);
     }
   }
-  return { axes, roads, buildings, groundAt };
+  return { roads, buildings };
 };
-
-let city: DroneWorld | null = null;
-
-/**
- * Lublin as the drones see it, once: the scenery the simulation hands the renderer (all of it, not
- * just the chunks streamed in), the streets' axes and the terrain. The lanes are planned from it
- * once for the whole city, the same world the glitch scan flies them through.
- */
-export const cityDroneWorld = (): DroneWorld => (city ??= droneWorldOf(WORLD_SCENERY, streetAxes(LUBLIN_CHUNKS), groundY));

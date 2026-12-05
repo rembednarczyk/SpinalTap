@@ -16,15 +16,17 @@ import { POLE_REACH, isPoleLamp, poleCables, polePairs } from "../mapcity/utilit
 import { DRONE_SURFACES, streetAxes, worldRing } from "./drone-world";
 import { type AirPost, type AirPrism, PatrolAir, boxRing, runPosts } from "./patrol-air";
 import { drawnPavingOf } from "./patrol-paving";
+import { type Steps, drain } from "./plan-steps";
 import type { PatrolWorld } from "./patrol-lanes";
 
 /**
  * What the low patrols' lanes are planned from (ADR-0058 stage 7b), out of the map's views: the
  * pedestrian streets' axes, their surfaces, the ground and the air over them (`PatrolAir`). The
  * buildings are framed as the map city frames them, under the ids the simulation hands the scenery
- * over with (`worldSceneryId`, from the map's tiles since ADR-0115 commit 6): a span over a street is
- * drawn from the building with the lower id, so the spans and their cables, curtains, billboards and
- * footbridges are the ones drawn. Pure but for the memo.
+ * over with (the map's tiles' since ADR-0115 commit 6, `viewId` of the catalog's chunk): a span over a
+ * street is drawn from the building with the lower id, so the spans and their cables, curtains, billboards
+ * and footbridges are the ones drawn. Pure but for the memo of the whole city, which only the glitch scan
+ * reads: the game plans from the chunks it holds (`LanePlanner`, ADR-0115 C1).
  */
 
 /** The streets the low patrols follow, by OSM `highway`: the pedestrian streets of the Old Town, the deptak and the squares. */
@@ -53,6 +55,8 @@ type Item = { readonly view: ViewDescriptor; readonly at: Vec3 };
 type IdOf = (i: number) => EntityId | null;
 /** A list's own ids, its place over `SCENERY_ID_BASE` (a test's list, a scene of its own). */
 const LISTED: IdOf = (i) => SCENERY_ID_BASE + i;
+/** Views read a step while the buildings are put in. */
+const STEP_VIEWS = 256;
 
 /** A piece's reach round its foot and its top over it (m): its model's and its solid's. */
 const envelopes = new Map<string, { r: number; top: number }>();
@@ -96,11 +100,12 @@ const nearAxes = (axes: readonly (readonly P2[])[]): ((x: number, z: number) => 
  * The street furniture near the axes as posts, and every pole with the cables between them (as the
  * city strings each block's poles, so a pair is the one drawn even where one pole stands far off).
  */
-const furniturePosts = (items: readonly Item[], near: (x: number, z: number) => boolean): AirPost[] => {
+function* furniturePosts(items: readonly Item[], near: (x: number, z: number) => boolean): Steps<AirPost[]> {
   const posts: AirPost[] = [];
   const poles = new Map<string, WorldProp[]>();
   for (const { view, at } of items) {
     if (view.kind !== "street-props") continue;
+    yield;
     for (const item of view.items) {
       // The still crowd stands under the patrols and the decals are flat on the walls and the paving.
       // The map's walls and fences (ADR-0077) stand lower still than the furniture the patrols clear.
@@ -125,7 +130,7 @@ const furniturePosts = (items: readonly Item[], near: (x: number, z: number) => 
     }
   }
   return posts;
-};
+}
 
 /** A piece's solid of the simulation round its foot (its CC-BY model is fitted into it). */
 const solidEnvelope = (item: StreetPropItem): { r: number; top: number } => {
@@ -139,23 +144,27 @@ const solidEnvelope = (item: StreetPropItem): { r: number; top: number } => {
 };
 
 /** The buildings' solids and what hangs over the streets between them near the given axes. */
-const buildingAir = (items: readonly Item[], near: (x: number, z: number) => boolean, surfaceAt: (x: number, z: number) => number, idOf: IdOf): { prisms: AirPrism[]; posts: AirPost[] } => {
+function* buildingAir(items: readonly Item[], near: (x: number, z: number) => boolean, surfaceAt: (x: number, z: number) => number, idOf: IdOf): Steps<{ prisms: AirPrism[]; posts: AirPost[] }> {
   const entries = new MapEntries();
   const prisms: AirPrism[] = [];
   const posts: AirPost[] = [];
-  items.forEach(({ view, at }, i) => {
+  for (let i = 0; i < items.length; i++) {
+    if (i % STEP_VIEWS === STEP_VIEWS - 1) yield;
+    const { view, at } = items[i] as Item;
     const id = idOf(i);
-    if (view.kind !== "building" || id === null) return;
+    if (view.kind !== "building" || id === null) continue;
     const ring = cleanRing(view.outline.map((p) => ({ x: p.x + at.x, z: p.z + at.z })));
-    if (ring.length < 3) return;
+    if (ring.length < 3) continue;
     entries.addBuilding(id, { ring, view, at, base: at.y, bounds: boundsOf(ring), cell: "", landmark: landmarkAt(at.x, at.z, view.outline.length) });
     const top = at.y + view.height + Math.max(0, view.vertical?.rise ?? 0) + Math.max(0, view.roof ?? 0) + (view.vertical ? MAST : 0);
     prisms.push({ ring, bottom: at.y + (view.soffit ?? 0), top, pad: FACADE_ROOM });
-  });
+  }
   // In the list's order: a building's spans hang on the ids (the lower one draws), not on the order it is framed in.
   for (const [id, e] of entries.buildings) {
     const b = e.bounds;
     if (![b.minX, b.maxX].some((x) => [b.minZ, b.maxZ].some((z) => near(x, z)))) continue;
+    // A building framed a step: its facade and the spans from it.
+    yield;
     const f = withLandmark(facadeFrame(entries.building(id, e), entries.neighbourAt, entries.neighboursNear, entries.mapEdgeAt), e.landmark);
     if (isLandmarkFrame(f)) {
       for (const r of cableRuns(f)) posts.push(...runPosts((t) => cablePoint(r, t), Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z), CABLE_R, 0));
@@ -178,7 +187,7 @@ const buildingAir = (items: readonly Item[], near: (x: number, z: number) => boo
     }
   }
   return { prisms, posts };
-};
+}
 
 /** The low patrols' world from views and where they stand, and the pedestrian streets' axes. */
 export const patrolWorldOf = (
@@ -188,7 +197,17 @@ export const patrolWorldOf = (
   quietAt: (x: number, z: number) => boolean,
   surfaceAt: (x: number, z: number) => number,
   idOf: IdOf = LISTED,
-): PatrolWorld => {
+): PatrolWorld => drain(patrolWorldSteps(items, axes, groundAt, quietAt, surfaceAt, idOf));
+
+/** The low patrols' world in steps (ADR-0115 C1): a building framed or a view of furniture a step. */
+export function* patrolWorldSteps(
+  items: readonly Item[],
+  axes: readonly (readonly P2[])[],
+  groundAt: (x: number, z: number) => number | null,
+  quietAt: (x: number, z: number) => boolean,
+  surfaceAt: (x: number, z: number) => number,
+  idOf: IdOf = LISTED,
+): Steps<PatrolWorld> {
   const roads: P2[][] = [];
   const squares = new BinIndex();
   const squareRings: P2[][] = [];
@@ -200,11 +219,13 @@ export const patrolWorldOf = (
     if (view.surface === "square") squares.add(squareRings.push(ring) - 1, boundsOf(ring));
   }
   const squareAt = (x: number, z: number) => [...squares.at(x, z)].some((i) => pointInRing({ x, z }, squareRings[i] as P2[]));
+  yield;
   const near = nearAxes(axes);
-  const built = buildingAir(items, near, surfaceAt, idOf);
-  const air = new PatrolAir(built.prisms, [...built.posts, ...furniturePosts(items, near)]);
+  const built = yield* buildingAir(items, near, surfaceAt, idOf);
+  const posts = yield* furniturePosts(items, near);
+  const air = new PatrolAir(built.prisms, [...built.posts, ...posts]);
   return { axes, roads, air, groundAt, quietAt, surfaceAt, squareAt };
-};
+}
 
 /** The Old Town keeps its calm (ADR-0058): the patrols come down over it now and then. */
 export const quietAt = (x: number, z: number): boolean => chunkAt(x, z)?.district === "kanal";
@@ -212,8 +233,10 @@ export const quietAt = (x: number, z: number): boolean => chunkAt(x, z)?.distric
 let city: PatrolWorld | null = null;
 
 /**
- * Lublin as the low patrols see it, once: the whole scenery, the pedestrian streets' axes, the
- * terrain and the paving as the map city drapes it (G-293), the searchlight's pool laid on that.
+ * The whole of Lublin as the low patrols see it, once: the whole scenery, the pedestrian streets' axes,
+ * the terrain and the paving as the map city drapes it (G-293), the searchlight's pool laid on that.
+ * For the glitch scan, which flies the patrols over the whole city on purpose; the game plans from the
+ * chunks in its rings (`LanePlanner`, ADR-0115 C1) and never reads this.
  */
 export const cityPatrolWorld = (): PatrolWorld =>
   (city ??= patrolWorldOf(WORLD_SCENERY, streetAxes(LUBLIN_CHUNKS, PATROL_STREETS), groundY, quietAt, drawnPavingOf(WORLD_SCENERY, groundY, surfaceY), worldSceneryId));

@@ -6,6 +6,7 @@ import type { CityProps } from "../city-props";
 import { type Drone, type DroneKind, DRONE_KINDS, type DronePose, droneFleet, dronePose } from "./drone-flight";
 import { type DroneLane, type DroneWorld, planDroneLanes } from "./drone-lanes";
 import { type DroneTemplate, droneTemplates } from "./drone-models";
+import type { LanePlan } from "./lane-planner";
 import { PATROL_LOD, type Patrol, patrolFade, type PatrolLane, type PatrolPose, patrolFleet, patrolPose } from "./patrol-flight";
 
 export { PATROL_LOD };
@@ -36,9 +37,14 @@ export interface DroneViewsDeps {
   readonly props: () => CityProps | null;
   /**
    * The city the lanes are planned from, null without map data. Planned once per world: a new
-   * world (another object) plans again.
+   * world (another object) plans again. Unused with `lanes`.
    */
-  readonly world: () => DroneWorld | null;
+  readonly world?: () => DroneWorld | null;
+  /**
+   * The lanes planned in slices of the frames from the chunks the renderer holds (ADR-0115 C1, `LanePlanner`):
+   * the worlds and lanes of its last plan, null while none; it plans on in `update`'s slice.
+   */
+  readonly lanes?: { run(slice: number): void; readonly plan: LanePlan | null };
   readonly eye: () => { readonly x: number; readonly y: number; readonly z: number };
   /**
    * The nearest patrol's searchlight as a light of the scene (null puts it out): the toon materials' point light over its
@@ -84,7 +90,8 @@ const PAD = 4;
  * of them in one shared mesh on the city kit's material, moved on the CPU each frame, so one draw
  * call per pass however many fly (the only new draw calls of ADR-0058). The mesh holds a few slots
  * per kind, near and far; each frame the nearest drones take them and the rest are not drawn. The
- * lanes are planned once for the whole city, not per streamed chunk. No moon shadow, no outline and
+ * lanes are planned from the chunks the renderer holds, again as they come and go (`LanePlanner`,
+ * ADR-0115 C1); a drone on a lane that stays flies on where it was. No moon shadow, no outline and
  * no glow layer (ADR-0058: one draw call, two with the G-buffer): the lights are bright in the
  * kit's own emissive colour. The low patrols over the pedestrian streets (stage 7b) take slots of
  * their own in the same mesh, their searchlight stretched to the paving: no draw call more.
@@ -148,9 +155,10 @@ export class DroneViews {
     return this.fleet.map((d) => ({ kind: d.kind, pose: dronePose(d, this.time) }));
   }
 
-  /** Call once per frame before rendering; `frozen` holds the time (the reference still). */
-  update(dt: number, frozen: boolean): void {
+  /** Call once per frame before rendering; `frozen` holds the time (the reference still); `slice` ms for planning (endless: at once). */
+  update(dt: number, frozen: boolean, slice = Infinity): void {
     if (DRONE_LOD[this.deps.quality].nearSlots === 0) return;
+    this.deps.lanes?.run(slice);
     this.plan();
     const kit = this.deps.kit();
     if (!kit) return;
@@ -166,18 +174,19 @@ export class DroneViews {
 
   /** Plans the lanes of a world not planned yet, the canyon drones' and the low patrols'; without one, none fly. */
   private plan(): void {
-    const world = this.deps.world();
+    const ready = this.deps.lanes ? this.deps.lanes.plan : undefined;
+    const world = ready === undefined ? (this.deps.world?.() ?? null) : (ready?.drones ?? null);
     if (world !== this.planned) {
       this.planned = world;
-      this.lanes = world ? (this.deps.plan ?? planDroneLanes)(world) : [];
+      this.lanes = !world ? [] : ready ? ready.droneLanes : (this.deps.plan ?? planDroneLanes)(world);
       this.fleet = droneFleet(world ? [...this.lanes, ...(this.deps.siteLanes?.() ?? [])] : [], this.deps.quality);
     }
-    const patrolWorld = this.deps.patrolWorld?.() ?? null;
+    const patrolWorld = ready === undefined ? (this.deps.patrolWorld?.() ?? null) : (ready?.patrols ?? null);
     // The low patrols keep under the canyon drones: planned again with them.
     if (patrolWorld !== this.patrolsPlanned || this.lanes !== this.patrolsUnder) {
       this.patrolsPlanned = patrolWorld;
       this.patrolsUnder = this.lanes;
-      this.patrolLanes = patrolWorld ? (this.deps.patrolPlan ?? planPatrolLanes)(patrolWorld, this.lanes) : [];
+      this.patrolLanes = !patrolWorld ? [] : ready ? ready.patrolLanes : (this.deps.patrolPlan ?? planPatrolLanes)(patrolWorld, this.lanes);
       this.patrols = patrolFleet(this.patrolLanes, this.deps.quality);
     }
   }
