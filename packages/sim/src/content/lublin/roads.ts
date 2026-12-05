@@ -1,4 +1,3 @@
-import { type GroundSurface, SURFACE_LIFT, SpatialHash, pointInPairRingEvenOdd } from "@seki/core";
 import { MAP_CHUNKS } from "./sites";
 import type { LublinChunkData } from "./types";
 
@@ -147,51 +146,4 @@ export const ROAD_CHAINS: readonly RoadChain[] = (() => {
   return out;
 })();
 
-// ---------------------------------------------------------------- surfaces
-
-interface Area {
-  readonly surface: GroundSurface;
-  /** Laid on a bridge's deck (ADR-0053). */
-  readonly deck: boolean;
-  readonly pts: readonly Pt[];
-  readonly minX: number;
-  readonly maxX: number;
-  readonly minZ: number;
-  readonly maxZ: number;
-}
-
-const AREAS: readonly Area[] = MAP_CHUNKS.flatMap((c) =>
-  c.ground.map((g) => {
-    const pts: Pt[] = [];
-    for (let i = 0; i + 1 < g.outline.length; i += 2) pts.push([g.outline[i] as number, g.outline[i + 1] as number]);
-    const xs = pts.map((p) => p[0]);
-    const zs = pts.map((p) => p[1]);
-    return { surface: g.surface, deck: g.deck !== undefined, pts, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
-  }),
-);
-
-/** The areas in a 32 m `SpatialHash` by their boxes: `at` gives those whose box holds a point, in draw order. */
-const areaGrid = new SpatialHash<Area>(32);
-for (const a of AREAS) areaGrid.insert(a, a.minX, a.minZ, a.maxX, a.maxZ);
-
-const areasAt = (x: number, z: number): Area[] =>
-  areaGrid.at(x, z).filter((a) => pointInPairRingEvenOdd(x, z, a.pts));
-
-/** The surfaces of the map under (x, z), in draw order. */
-export const surfacesAt = (x: number, z: number): GroundSurface[] => areasAt(x, z).map((a) => a.surface);
-
-/**
- * How far the renderer lifts the surface drawn at (x, z) above the ground there: the highest
- * `SURFACE_LIFT` of the pieces under it, those on a bridge's deck when the ground is the deck.
- */
-export const surfaceLiftAt = (x: number, z: number, onDeck: boolean): number =>
-  areasAt(x, z).reduce((lift, a) => (a.deck === onDeck ? Math.max(lift, SURFACE_LIFT[a.surface]) : lift), 0);
-
-/** Is there the map's water at (x, z) on the ground (not a bridge's deck)? */
-export const waterSurfaceAt = (x: number, z: number): boolean => areasAt(x, z).some((a) => a.surface === "water" && !a.deck);
-
-/** The surfaces of a carriageway: its asphalt, and a zebra on it, a piece of its own since the ground is a partition (ADR-0078 step 3). */
-export const CARRIAGEWAY: ReadonlySet<GroundSurface> = new Set<GroundSurface>(["road", "crossing"]);
-
-/** Is (x, z) on a carriageway of the map? */
-export const onRoad = (x: number, z: number): boolean => surfacesAt(x, z).some((s) => CARRIAGEWAY.has(s));
+export { CARRIAGEWAY, onRoad, surfaceLiftAt, surfacesAt, waterSurfaceAt } from "./surfaces";

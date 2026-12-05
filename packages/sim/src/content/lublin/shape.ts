@@ -1,5 +1,5 @@
 import { type GroundPoint, type TerrainGrid, terrainHeightAt } from "@seki/core";
-import type { LublinChunkData } from "./types";
+import type { LublinChunkData, LublinFlightData } from "./types";
 
 /**
  * Shaping the map's terrain for the game (ADR-0045): pads flattened under the hand-made set
@@ -231,7 +231,7 @@ export const mapHeight = (chunks: readonly LublinChunkData[], x: number, z: numb
  * so a path down a scarp walks at an even grade. The unnamed flights are left to the terrain,
  * which follows the NMT along them (roads audit 31.10, G-087).
  */
-export const stepRamps = (chunks: readonly LublinChunkData[], width = 3, blend = 1.5): Ramp[] => {
+export const stepRamps = (chunks: readonly LublinChunkData[], width = 3, blend = 1.5, height = (x: number, z: number) => mapHeight(chunks, x, z)): Ramp[] => {
   const out: Ramp[] = [];
   for (const c of chunks) {
     for (const s of c.streets) {
@@ -239,7 +239,7 @@ export const stepRamps = (chunks: readonly LublinChunkData[], width = 3, blend =
       for (let i = 0; i + 3 < s.line.length; i += 2) {
         const a = { x: s.line[i]!, z: s.line[i + 1]! };
         const b = { x: s.line[i + 2]!, z: s.line[i + 3]! };
-        out.push({ a, b, ya: mapHeight(chunks, a.x, a.z), yb: mapHeight(chunks, b.x, b.z), width, blend });
+        out.push({ a, b, ya: height(a.x, a.z), yb: height(b.x, b.z), width, blend });
       }
     }
   }
@@ -267,34 +267,36 @@ export const FLIGHT_CELL = 2.5;
  * `FLIGHT_CELL` (`flightGrid`). The others are left to the terrain, which climbs them the right way.
  */
 export const flightRamps = (chunks: readonly LublinChunkData[], width = 3, blend = 0): Ramp[] => {
-  const out: Ramp[] = [];
   const seen = new Set<string>();
-  for (const c of chunks) {
-    for (const f of c.flights ?? []) {
-      if (seen.has(f.id)) continue;
-      seen.add(f.id);
-      const pts: GroundPoint[] = [];
-      for (let i = 0; i + 1 < f.line.length; i += 2) pts.push({ x: f.line[i]!, z: f.line[i + 1]! });
-      const foot = pts[0];
-      const top = pts[pts.length - 1];
-      if (!foot || !top || pts.length < 2) continue;
-      const yFoot = mapHeight(chunks, foot.x, foot.z);
-      const fall = yFoot - mapHeight(chunks, top.x, top.z);
-      if (fall <= TOP_UNDER_FOOT) continue;
-      const rise = f.steps !== undefined ? f.steps * STEP_RISE : fall;
-      const along = [0];
-      for (let i = 1; i < pts.length; i++) along.push(along[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z));
-      const length = along[along.length - 1]! || 1;
-      // The landing a cell on past the top, level with it: else the grid's points just beyond
-      // (in the portal the steps lead into) pull the top back down towards the interpolated NMT.
-      // First, so the flight's own grade wins where the two overlap at the top.
-      const last = pts[pts.length - 2]!;
-      const d = Math.hypot(top.x - last.x, top.z - last.z) || 1;
-      const on = { x: top.x + ((top.x - last.x) / d) * FLIGHT_CELL, z: top.z + ((top.z - last.z) / d) * FLIGHT_CELL };
-      out.push({ a: top, b: on, ya: yFoot + rise, yb: yFoot + rise, width, blend });
-      for (let i = 0; i + 1 < pts.length; i++) {
-        out.push({ a: pts[i]!, b: pts[i + 1]!, ya: yFoot + (rise * along[i]!) / length, yb: yFoot + (rise * along[i + 1]!) / length, width, blend });
-      }
+  const flights = chunks.flatMap((c) => c.flights ?? []).filter((f) => !seen.has(f.id) && seen.add(f.id));
+  return flightRampsOf(flights, (x, z) => mapHeight(chunks, x, z), width, blend);
+};
+
+/** `flightRamps` of the flights given, each once already, with the map's terrain `height` (ADR-0115 B3b: a chunk's own flights). */
+export const flightRampsOf = (flights: readonly LublinFlightData[], height: (x: number, z: number) => number, width = 3, blend = 0): Ramp[] => {
+  const out: Ramp[] = [];
+  for (const f of flights) {
+    const pts: GroundPoint[] = [];
+    for (let i = 0; i + 1 < f.line.length; i += 2) pts.push({ x: f.line[i]!, z: f.line[i + 1]! });
+    const foot = pts[0];
+    const top = pts[pts.length - 1];
+    if (!foot || !top || pts.length < 2) continue;
+    const yFoot = height(foot.x, foot.z);
+    const fall = yFoot - height(top.x, top.z);
+    if (fall <= TOP_UNDER_FOOT) continue;
+    const rise = f.steps !== undefined ? f.steps * STEP_RISE : fall;
+    const along = [0];
+    for (let i = 1; i < pts.length; i++) along.push(along[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z));
+    const length = along[along.length - 1]! || 1;
+    // The landing a cell on past the top, level with it: else the grid's points just beyond
+    // (in the portal the steps lead into) pull the top back down towards the interpolated NMT.
+    // First, so the flight's own grade wins where the two overlap at the top.
+    const last = pts[pts.length - 2]!;
+    const d = Math.hypot(top.x - last.x, top.z - last.z) || 1;
+    const on = { x: top.x + ((top.x - last.x) / d) * FLIGHT_CELL, z: top.z + ((top.z - last.z) / d) * FLIGHT_CELL };
+    out.push({ a: top, b: on, ya: yFoot + rise, yb: yFoot + rise, width, blend });
+    for (let i = 0; i + 1 < pts.length; i++) {
+      out.push({ a: pts[i]!, b: pts[i + 1]!, ya: yFoot + (rise * along[i]!) / length, yb: yFoot + (rise * along[i + 1]!) / length, width, blend });
     }
   }
   return out;

@@ -5,18 +5,19 @@ import { chunkTerrain } from "../src/content/lublin/chunk-terrain";
 import { deckGroundAt } from "../src/content/lublin/decks";
 import { type SeamSource, stitchSeams, stitchedChunk } from "../src/content/lublin/seams";
 import { flightGrid } from "../src/content/lublin/shape";
-import { MAP_CHUNKS, STEEP_WAYS } from "../src/content/lublin/sites";
+import { FLIGHT_RAMPS, MAP_CHUNKS, RAMPS, STEEP_WAYS } from "../src/content/lublin/sites";
 import { shapeWays, wayRamps, waySegments } from "../src/content/lublin/steep-ways";
-import { laidGrid } from "../src/content/lublin/terrain";
+import { laidGrid, laidWith } from "../src/content/lublin/terrain";
+import { decksNear, waysNear } from "../src/content/lublin/terrain-items";
 
 /**
  * The terrain by chunk (ADR-0115): each chunk computed alone, from its neighbours, is to the bit
  * the grid of the pass over the whole map, in any order the chunks are asked for.
  */
 
-/** The pass over the whole map, as `terrain.ts` laid it before ADR-0115. */
+/** The pass over the whole map, as `terrain.ts` laid it before ADR-0115: every grid with the whole map's ramps. */
 const whole = (): Map<string, TerrainGrid> => {
-  const laid = new Map(MAP_CHUNKS.map((c) => [c.id, laidGrid(c)]));
+  const laid = new Map(MAP_CHUNKS.map((c) => [c.id, laidWith(c, RAMPS, FLIGHT_RAMPS)]));
   const height = (x: number, z: number) => {
     const c = MAP_CHUNKS.find((k) => x >= k.bounds.minX && x <= k.bounds.maxX && z >= k.bounds.minZ && z <= k.bounds.maxZ);
     return c ? terrainHeightAt(laid.get(c.id)!, x, z) : 0;
@@ -26,7 +27,7 @@ const whole = (): Map<string, TerrainGrid> => {
   return stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, shaped));
 };
 const WHOLE = whole();
-const fresh = () => chunkTerrain({ chunks: MAP_CHUNKS, laid: laidGrid, ways: STEEP_WAYS, ground: deckGroundAt });
+const fresh = () => chunkTerrain({ chunks: MAP_CHUNKS, laid: laidGrid, ways: (box) => (box ? waysNear(box) : STEEP_WAYS), decks: (box) => decksNear(box), ground: deckGroundAt });
 const IDS = MAP_CHUNKS.map((c) => c.id);
 
 describe("the terrain by chunk (ADR-0115)", () => {

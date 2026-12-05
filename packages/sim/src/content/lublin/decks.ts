@@ -1,13 +1,19 @@
 import type { GroundPoint } from "@seki/core";
 import { minusConvex } from "../../world/convex-clip";
 import { DECK_DEPTH, type GroundDeck, deckAt, groundOver, makeDeck } from "../../world/deck";
-import { MAP_CHUNKS, rawHeight } from "./sites";
-import type { FlatPoints } from "./types";
+import { lazyMap } from "../lazy";
+import { type Box, perChunk } from "./chunk-reach";
+import { MAP_CHUNKS, MAP_REACH, rawHeight } from "./map-chunks";
+import { LISTED_OVERHANG, ownFlights } from "./terrain-items";
+import type { FlatPoints, LublinChunkData } from "./types";
 
 /** The bridges' pieces of each chunk as the map has them, before the niches of the flights down beside them. */
-const MAP_DECKS: ReadonlyMap<string, readonly GroundDeck[]> = new Map(
-  MAP_CHUNKS.map((c) => [c.id, c.ground.flatMap((g) => (g.deck ? [makeDeck(g.outline, g.deck, rawHeight)] : []))]),
-);
+const mapDecksOf = perChunk((c): readonly GroundDeck[] => c.ground.flatMap((g) => (g.deck ? [makeDeck(g.outline, g.deck, rawHeight)] : [])));
+/**
+ * How far past its chunk a flight's band and margin reach (m): the flight, listed in the chunks it
+ * reaches, then the band's half and the import's rounding, with a margin.
+ */
+const FLIGHT_REACH = LISTED_OVERHANG + 3;
 const touches = (a: GroundDeck["box"], b: GroundDeck["box"]): boolean => a.minX <= b.maxX && b.minX <= a.maxX && a.minZ <= b.maxZ && b.minZ <= a.maxZ;
 
 /** Half the band of a flight of steps the import lays (m). */
@@ -118,15 +124,18 @@ const bendLanding = (p: GroundPoint, y: number, below: BendEnd, above: BendEnd):
  * runs on the deck stay on it. Not a ramp of the terrain: on its 2.5 m grid a band 3 m wide
  * standing 3 m over the ground beside it comes out up to 1.6 m low (bilinear, G-236 round 2).
  */
-const [FLIGHT_DECKS, NICHES, TOPS] = ((): [GroundDeck[], GroundPoint[][], GroundDeck[]] => {
-  const bridges = [...MAP_DECKS.values()].flat();
-  const seen = new Set<string>();
+interface FlightParts {
+  readonly decks: readonly GroundDeck[];
+  readonly niches: readonly GroundPoint[][];
+  readonly tops: readonly GroundDeck[];
+}
+/** Per chunk (ADR-0115 B3b): the flights it lists first, over the bridges by them; over the whole map in the table's order. */
+const flightParts = perChunk((c: LublinChunkData): FlightParts => {
+  const bridges = MAP_REACH.near(c.bounds, FLIGHT_REACH).flatMap(mapDecksOf);
   const out: GroundDeck[] = [];
   const niches: GroundPoint[][] = [];
   const tops: GroundDeck[] = [];
-  for (const f of MAP_CHUNKS.flatMap((c) => c.flights ?? [])) {
-    if (seen.has(f.id)) continue;
-    seen.add(f.id);
+  for (const f of ownFlights(c)) {
     const pts: GroundPoint[] = [];
     for (let i = 0; i + 1 < f.line.length; i += 2) pts.push({ x: f.line[i]!, z: f.line[i + 1]! });
     let k = pts.length;
@@ -155,8 +164,10 @@ const [FLIGHT_DECKS, NICHES, TOPS] = ((): [GroundDeck[], GroundPoint[][], Ground
       yA = yB;
     });
   }
-  return [out, niches, tops];
-})();
+  return { decks: out, niches, tops };
+});
+/** The parts of the flights listed in the chunks near a box, in the table's order. */
+const flightsNear = (box: Box): readonly FlightParts[] => MAP_REACH.near(box, FLIGHT_REACH).map(flightParts);
 
 
 
@@ -172,7 +183,7 @@ export const bridgePieces = (outline: FlatPoints): GroundPoint[][] => {
   for (let i = 0; i + 1 < outline.length; i += 2) ring.push({ x: outline[i]!, z: outline[i + 1]! });
   const box = boxOf(ring);
   let pieces = [ring];
-  for (const n of NICHES) if (touches(boxOf(n), box)) pieces = pieces.flatMap((p) => minusConvex(p, n));
+  for (const n of flightsNear(box).flatMap((f) => f.niches)) if (touches(boxOf(n), box)) pieces = pieces.flatMap((p) => minusConvex(p, n));
   return pieces;
 };
 
@@ -181,31 +192,59 @@ export const bridgePieces = (outline: FlatPoints): GroundPoint[][] => {
  * on a bridge, level from abutment to abutment at the terrain's height there, over the valley,
  * without the niches of the flights down beside it (`bridgePieces`, G-274): drawn and walked alike.
  */
-export const BRIDGE_DECKS: ReadonlyMap<string, readonly GroundDeck[]> = new Map(
-  MAP_CHUNKS.map((c) => [
-    c.id,
-    c.ground.flatMap((g) => {
-      if (!g.deck) return [];
-      const d = makeDeck(g.outline, g.deck, rawHeight);
-      const pieces = bridgePieces(g.outline);
-      return pieces.length === 1 && pieces[0]!.length === d.ring.length ? [d] : pieces.map((ring) => ({ ...d, ring, box: boxOf(ring) }));
-    }),
-  ]),
-);
+const bridgeDecksOf = (c: LublinChunkData): readonly GroundDeck[] =>
+  c.ground.flatMap((g) => {
+    if (!g.deck) return [];
+    const d = makeDeck(g.outline, g.deck, rawHeight);
+    const pieces = bridgePieces(g.outline);
+    return pieces.length === 1 && pieces[0]!.length === d.ring.length ? [d] : pieces.map((ring) => ({ ...d, ring, box: boxOf(ring) }));
+  });
+const IDS = MAP_CHUNKS.map((c) => c.id);
+const chunkOf = (id: string): LublinChunkData => MAP_CHUNKS.find((c) => c.id === id)!;
+export const BRIDGE_DECKS: ReadonlyMap<string, readonly GroundDeck[]> = lazyMap(IDS, (id) => bridgeDecksOf(chunkOf(id)));
 
 /** The ground's decks of the map by chunk: its bridges' pieces and the flights hung off them that reach into it (G-255). */
-export const GROUND_DECKS: ReadonlyMap<string, readonly GroundDeck[]> = new Map(
-  MAP_CHUNKS.map((c) => [c.id, [...(BRIDGE_DECKS.get(c.id) ?? []), ...FLIGHT_DECKS.filter((f) => touches(f.box, c.bounds))]]),
-);
+export const GROUND_DECKS: ReadonlyMap<string, readonly GroundDeck[]> = lazyMap(IDS, (id) => {
+  const c = chunkOf(id);
+  return [...BRIDGE_DECKS.get(id)!, ...flightsNear(c.bounds).flatMap((f) => f.decks.filter((d) => touches(d.box, c.bounds)))];
+});
 
-const ALL_DECKS: readonly GroundDeck[] = [...BRIDGE_DECKS.values()].flat();
-const ALL_GROUND: readonly GroundDeck[] = [...ALL_DECKS, ...FLIGHT_DECKS];
+/** The decks round a cell of the map (ADR-0115 B3b): those whose boxes reach it, in the order of the whole map's lists. */
+interface Around {
+  /** The bridges' pieces (the whole map's in table order, `BRIDGE_DECKS`). */
+  readonly bridges: readonly GroundDeck[];
+  /** The flights hung off them, over the whole map in the table's order. */
+  readonly flights: readonly GroundDeck[];
+  /** The bridges', then the flights': the ground's. */
+  readonly ground: readonly GroundDeck[];
+  readonly tops: readonly GroundDeck[];
+}
+/** Side of a cell of the decks' lookup (m). */
+const CELL = 32;
+/** How far past a cell a deck's box still counts (m): a flight's box a metre off a point leaves no room under a deck (`deck.ts`, `BY_FLIGHT`). */
+const CELL_MARGIN = 2;
+const AROUND = new Map<number, Around>();
+const aroundAt = (x: number, z: number): Around => {
+  const [cx, cz] = [Math.floor(x / CELL), Math.floor(z / CELL)];
+  const key = (cx + 32768) * 65536 + (cz + 32768);
+  let found = AROUND.get(key);
+  if (!found) {
+    const box = { minX: cx * CELL - CELL_MARGIN, maxX: (cx + 1) * CELL + CELL_MARGIN, minZ: cz * CELL - CELL_MARGIN, maxZ: (cz + 1) * CELL + CELL_MARGIN };
+    const meets = (d: GroundDeck) => touches(d.box, box);
+    const bridges = MAP_REACH.near(box, 0).flatMap((c) => BRIDGE_DECKS.get(c.id)!.filter(meets));
+    const near = flightsNear(box);
+    const flights = near.flatMap((f) => f.decks.filter(meets));
+    found = { bridges, flights, ground: [...bridges, ...flights], tops: near.flatMap((f) => f.tops.filter(meets)) };
+    AROUND.set(key, found);
+  }
+  return found;
+};
 
 /** The highest bridge deck over (x, z), or null off the bridges. */
-export const bridgeDeckAt = (x: number, z: number): number | null => deckAt(ALL_DECKS, x, z);
+export const bridgeDeckAt = (x: number, z: number): number | null => deckAt(aroundAt(x, z).bridges, x, z);
 
 /** The ground at (x, z) over the terrain at `terrain` there: a bridge's deck, or a flight hung off one (G-255), or the terrain. */
-export const deckGroundAt = (x: number, z: number, terrain: number): number => groundOver(ALL_GROUND, x, z, terrain);
+export const deckGroundAt = (x: number, z: number, terrain: number): number => groundOver(aroundAt(x, z).ground, x, z, terrain);
 
 /**
  * The bridge's deck under (x, z) where a run of a flight hung off it (G-255) stays on the deck,
@@ -213,12 +252,16 @@ export const deckGroundAt = (x: number, z: number, terrain: number): number => g
  * sidewalk, while the terrain 2-3 m under the deck there would leave it room for a way under the
  * bridge (G-062), and its steps were laid down there (G-330).
  */
-export const flightTopAt = (x: number, z: number): GroundDeck | null =>
-  TOPS.some((t) => deckAt([t], x, z) !== null) ? (ALL_DECKS.find((d) => deckAt([d], x, z) !== null) ?? null) : null;
+export const flightTopAt = (x: number, z: number): GroundDeck | null => {
+  const around = aroundAt(x, z);
+  return around.tops.some((t) => deckAt([t], x, z) !== null) ? (around.bridges.find((d) => deckAt([d], x, z) !== null) ?? null) : null;
+};
 
 /** Is (x, z) in the deck's box? A deck is ground only over its outline, which the box holds: the cheap test first. */
 const inBox = (d: GroundDeck, x: number, z: number): boolean => x >= d.box.minX && x <= d.box.maxX && z >= d.box.minZ && z <= d.box.maxZ;
 
 /** The flight hung off a bridge (G-255) whose band holds (x, z) off the bridges' decks (G-274), or null. */
-export const flightDeckAt = (x: number, z: number): GroundDeck | null =>
-  deckAt(ALL_DECKS, x, z) === null ? (FLIGHT_DECKS.find((f) => inBox(f, x, z) && deckAt([f], x, z) !== null) ?? null) : null;
+export const flightDeckAt = (x: number, z: number): GroundDeck | null => {
+  const around = aroundAt(x, z);
+  return deckAt(around.bridges, x, z) === null ? (around.flights.find((f) => inBox(f, x, z) && deckAt([f], x, z) !== null) ?? null) : null;
+};
