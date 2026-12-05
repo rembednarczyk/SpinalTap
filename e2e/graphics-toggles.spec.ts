@@ -19,11 +19,11 @@ const openSettings = async (page: Page, how: "click" | "tap") => {
 
 const effect = (page: Page, name: "Contact shade" | "Bloom", value: "On" | "Off") => page.getByRole("radiogroup", { name }).getByRole("radio", { name: value });
 
-/** The draw calls of a frame after the game resumed with the switches as they are. */
-const drawCalls = async (page: Page) => {
+/** A frame after the game resumed with the switches as they are: its draw calls and its active meshes by name. */
+const resumedSample = async (page: Page) => {
   await page.evaluate(() => window.__seki!.session.resume());
   await step(page, 2);
-  return (await sampleNow(page)).drawCalls;
+  return sampleNow(page);
 };
 
 test("desktop: contact shade and bloom switch off and on at once, without a reload", async ({ page }) => {
@@ -44,7 +44,8 @@ test("desktop: contact shade and bloom switch off and on at once, without a relo
   // Stand still first: the moon shadow keeps its statics after a few frames without moving (#553),
   // so a frame taken while walking draws them again and counts 13 calls more than any later one.
   await step(page, 6);
-  const on = (await sampleNow(page)).drawCalls;
+  const first = await sampleNow(page);
+  const on = first.drawCalls;
 
   await openSettings(page, "click");
   await expect(effect(page, "Contact shade", "On")).toHaveAttribute("aria-checked", "true");
@@ -53,24 +54,29 @@ test("desktop: contact shade and bloom switch off and on at once, without a relo
   await effect(page, "Contact shade", "Off").click();
   await expect(effect(page, "Contact shade", "Off")).toHaveAttribute("aria-checked", "true");
   await expect(page.getByTestId("settings-reload")).toHaveCount(0);
-  const noShade = await drawCalls(page);
+  const noShade = (await resumedSample(page)).drawCalls;
 
   await openSettings(page, "click");
   await effect(page, "Bloom", "Off").click();
   await expect(effect(page, "Bloom", "Off")).toHaveAttribute("aria-checked", "true");
   await shot(page, "desktop-settings-off.png");
-  const neither = await drawCalls(page);
+  const neither = (await resumedSample(page)).drawCalls;
 
   await openSettings(page, "click");
   await effect(page, "Contact shade", "On").click();
   await effect(page, "Bloom", "On").click();
-  const back = await drawCalls(page);
+  const last = await resumedSample(page);
+  const back = last.drawCalls;
   const calls = `on ${on}, no contact shade ${noShade}, neither ${neither}, back on ${back}`;
   test.info().annotations.push({ type: "draw calls", description: calls });
   console.log(`graphics toggles, draw calls: ${calls}`);
   // The contact shade's two passes and the bloom's own leave the chain; both come back.
   expect(noShade).toBeLessThanOrEqual(on - 2);
   expect(neither).toBeLessThan(noShade);
+  // The same meshes in the first frame and the last: the switches change the passes, not what is in view. The drones
+  // hold their time in a game stepped by hand; on the frames' clock one flew into the last frame on a runner (CI of
+  // #1382: "drones" 0 -> 1, 60 -> 62 calls), which the calls alone did not name.
+  expect(last.byName).toEqual(first.byName);
   expect(back).toBe(on);
 
   // The render resolution: half the share, half the canvas's drawing buffer, at once.
