@@ -324,7 +324,8 @@ Z plikami z main pada 9 z 9 (8 w pliku, który nie ma nowych funkcji, i pierwszy
 |---|---|---|
 | pierwsza synchronizacja scenerii na starcie, na zimno (osobny proces, 4 pary, load 2,6–2,8) | 446–536 ms | 406–445 ms |
 | pamięć zajęta przez tę synchronizację | 14,7 MB | 12,6 MB |
-| widoki podane portowi na starcie | 7619 | 7619 |
+| wywołania `spawn` portu na starcie (sceneria i byty) | 7619 | 7619 |
+| w tym widoki scenerii | 7543 | 7543 |
 | sesja aplikacji: `setup`, nowa gra i pierwsza klatka (8 par, load 4,4–5,4) | mediana 5970 ms | 5823 ms (−3,7% w parach, połowa par −5,8…+3,7%) |
 | heap po nowej grze w sesji aplikacji | 232,5–232,6 MB | 230,2 MB |
 | `Simulation.create` Lublina bez aplikacji (6 par, load 4,1–4,8) | 884–1088 ms | 835–1045 ms (bez zmiany: tworzenie symulacji nie czyta scenerii) |
