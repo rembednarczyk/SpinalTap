@@ -102,7 +102,7 @@ import { busStopOnFill, cityFillWorld, kerbFillWideEstimated } from "./kerb-fill
 import { canopyWithoutTree } from "./canopy-trees";
 import { stallsOnPosts } from "./canopy-posts";
 import { lampsInCrown } from "./lamp-crown";
-import { drawnCrown, drawnStreetPieces, lampsInLowWalls, lampsOnMonuments, mapWalls } from "./lamp-walls";
+import { drawnCrown, drawnStreetPieces, lampsBesideLowWalls, lampsInLowWalls, lampsOnMonuments, mapWalls } from "./lamp-walls";
 import { lampBaseFaults } from "./lamp-piers";
 import { propModel } from "../../../packages/engine/src/renderer/mapcity/prop-models";
 import { shapeOf } from "../../../packages/engine/src/renderer/mapcity/prop-shapes";
@@ -2722,6 +2722,8 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     const pieces = drawnStreetPieces(WORLD_SCENERY);
     return lampBaseFaults(pieces, pieces, (l) => propModel(l.prop, shapeOf(l.prop, l.variant)).sink);
   },
+  /** A street lamp just out of the reach of the rule that stands it on a low wall's crown, within 1 m of its axis: by the wall (G-1122, `lamp-walls.ts`). */
+  "lamp-near-low-wall": () => lampsBesideLowWalls(drawnStreetPieces(WORLD_SCENERY), mapWalls(MAP_CHUNKS)),
   /** A street lamp on the crown of a monument's wall: the city walls, the parish church's foundations (G-1122, `lamp-walls.ts`). */
   "lamp-on-monument-wall": () => {
     const pieces = drawnStreetPieces(WORLD_SCENERY);

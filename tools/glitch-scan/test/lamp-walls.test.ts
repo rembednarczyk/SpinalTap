@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type BarrierKind, type StreetPropItem, barrierVariant } from "../../../packages/core/src";
-import { lampsInLowWalls, lampsOnMonuments } from "./lamp-walls";
+import { lampsBesideLowWalls, lampsInLowWalls, lampsOnMonuments } from "./lamp-walls";
 
 /**
  * The glitch scan's check `lamp-in-low-wall` (G-1122) on a wall along x from -4 to 4 m: a lamp
@@ -37,6 +37,18 @@ describe("lamp-in-low-wall (G-1122)", () => {
     expect(lampsInLowWalls([lamp("lamp-park", 0, 0, 2)], [wall("wall")], gap)).toEqual([]);
     expect(lampsInLowWalls([lamp("lamp-wall-lantern", 0, 0, 0.2)], [wall("wall")], gap)).toEqual([]);
     expect(lampsInLowWalls([lamp("lamp-park", 0, 0, 0.2)], [wall("wall")], [piece("wall", -4, -2.5), piece("wall", 2.5, 4)])).toEqual([]);
+  });
+});
+
+describe("lamp-near-low-wall (G-1122)", () => {
+  it("finds a lamp just out of the rule's reach by a low wall, not one in reach, far off, by a fence or a high wall", () => {
+    // A pastoral's post is 0.2 m in radius: out of reach past 0.25 + 0.15 + 0.2 = 0.6 m off the axis.
+    expect(lampsBesideLowWalls([lamp("lamp-pastoral", 0, 0, 0.65)], [wall("wall")]).map((f) => f.what)).toEqual(["lamp-pastoral: 0.65 m off a low wall's axis, by it, not on it"]);
+    expect(lampsBesideLowWalls([lamp("lamp-pastoral", 0, 0, 0.5)], [wall("wall")])).toEqual([]);
+    expect(lampsBesideLowWalls([lamp("lamp-pastoral", 0, 0, 1.2)], [wall("wall")])).toEqual([]);
+    expect(lampsBesideLowWalls([lamp("lamp-pastoral", 0, 0, 0.65)], [wall("fence", 1.6)])).toEqual([]);
+    expect(lampsBesideLowWalls([lamp("lamp-pastoral", 0, 0, 0.65)], [wall("wall", 2)])).toEqual([]);
+    expect(lampsBesideLowWalls([lamp("lamp-wall-lantern", 0, 0, 0.65)], [wall("wall")])).toEqual([]);
   });
 });
 

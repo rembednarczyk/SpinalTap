@@ -123,6 +123,36 @@ export const lampsInLowWalls = (lamps: readonly StreetPropItem[], walls: readonl
   return out;
 };
 
+/** A lamp's foot nearer a low wall's axis than this, out of the rule's reach, stands by it (m). */
+const BESIDE = 1.0;
+
+/**
+ * `lamp-near-low-wall` (G-1122, the curator's review of #1408, his note 2): a standing lamp just out
+ * of the reach of the rule that stands a lamp on a low wall's crown (its footprint farther than
+ * `ROOM` from the wall's face), its foot within `BESIDE` of the wall's axis: by the wall, not on it,
+ * a row along one wall split between the crown and the pavement by a few centimetres (the dyke of
+ * Zamkowa). Whether such a row stands on the walls or by them waits for a photo; till then the base
+ * holds its places. Read from the map's lines and the drawn lamps.
+ */
+export const lampsBesideLowWalls = (lamps: readonly StreetPropItem[], walls: readonly ScanWall[]): Finding[] => {
+  const segs = walls
+    .filter((w) => HOSTS.has(w.kind) && w.height <= LOW)
+    .flatMap((w) => w.line.slice(1).map((b, k) => ({ a: w.line[k]!, b, half: BARRIER_THICKNESS[w.kind] / 2 })));
+  const out: Finding[] = [];
+  for (const l of lamps) {
+    if (!STANDING.has(l.prop)) continue;
+    const near = segs.filter((s) => segmentDistance(l.x, l.z, s.a.x, s.a.z, s.b.x, s.b.z) < BESIDE);
+    const inReach = (s: (typeof near)[number]): boolean => {
+      const q = nearestOn(s.a, s.b, l);
+      return distanceToPiece(l, q.x, q.z) < ROOM + s.half;
+    };
+    if (near.length === 0 || near.some(inReach)) continue;
+    const d = Math.min(...near.map((s) => segmentDistance(l.x, l.z, s.a.x, s.a.z, s.b.x, s.b.z)));
+    out.push({ at: `${l.x.toFixed(1)},${l.z.toFixed(1)}`, what: `${l.prop}: ${d.toFixed(2)} m off a low wall's axis, by it, not on it` });
+  }
+  return out;
+};
+
 /** A lamp's foot within this of a monument's crown stands on it (m). */
 const ON_MONUMENT = 0.05;
 
