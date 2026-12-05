@@ -121,6 +121,38 @@ describe("the patrol car on its repulsors, standing (ADR-0116 §3)", () => {
     expect(car.pos.z).toBeLessThan(at.z - 1);
   });
 
+  it("left empty on a slope and pushed down it stops within half a metre and stays (10%, 15%; 0.3 and 1 m/s)", () => {
+    for (const grade of [0.1, 0.15])
+      for (const push of [0.3, 1]) {
+        const g: CarGround = { heightAt: (_x, z) => grade * z };
+        const car = hovering(g);
+        run(car, null, 2, g);
+        const from = { ...car.pos };
+        car.asleep = false;
+        car.vel = v3(0, -grade * push, -push);
+        run(car, null, 3, g);
+        const stopped = { ...car.pos };
+        expect(Math.hypot(stopped.x - from.x, stopped.z - from.z)).toBeLessThan(0.5);
+        run(car, null, 7, g);
+        expect(Math.hypot(car.pos.x - stopped.x, car.pos.z - stopped.z)).toBeLessThan(0.02);
+      }
+  });
+
+  it("set down on a 15% slope settles where it was put and stays: on the air brake, or empty while sinking to its idle hover", () => {
+    const g: CarGround = { heightAt: (_x, z) => 0.15 * z };
+    for (const [input, within] of [
+      [pedal({ handbrake: true }), 0.05],
+      [null, 0.15],
+    ] as const) {
+      const car = hovering(g);
+      run(car, input, 4, g);
+      expect(Math.hypot(car.pos.x, car.pos.z)).toBeLessThan(within);
+      const settled = { ...car.pos };
+      run(car, input, 6, g);
+      expect(Math.hypot(car.pos.x - settled.x, car.pos.z - settled.z)).toBeLessThan(0.01);
+    }
+  });
+
   it("holds on a 10% slope while someone gets in or out (HELD: brake and air brake both on)", () => {
     const car = hovering(slope);
     run(car, pedal({ handbrake: true }), 1, slope);

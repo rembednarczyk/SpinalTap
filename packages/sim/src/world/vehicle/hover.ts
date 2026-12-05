@@ -102,7 +102,7 @@ const hardStop = (car: CarState, hover: HoverState, spec: HoverSpec, lowest: num
  * driver holding the car still); the damage weakens the thrust as a car's engine. Drag `½ρ·Cd·A·v²`
  * and linear drag against the velocity, times the air brake's.
  */
-const thrustForces = (car: CarState, hover: HoverState, spec: HoverSpec, push: Push): void => {
+const thrustForces = (car: CarState, hover: HoverState, spec: HoverSpec, near: number, push: Push): void => {
   const c = car.controls;
   const t = spec.thrust;
   const fwd = toWorld(car.q, FORWARD);
@@ -115,6 +115,23 @@ const thrustForces = (car: CarState, hover: HoverState, spec: HoverSpec, push: P
   const v = length(car.vel);
   const brake = 1 + (spec.airBrake.drag - 1) * hover.airBrake;
   push(car.pos, scale(car.vel, -(0.5 * AIR * spec.drag.area * v + spec.drag.linear * spec.mass) * brake));
+  holdForce(car, hover, spec, near, push);
+};
+
+/**
+ * The air brake at a crawl near the ground (ADR-0116 §3 pkt 8): drag alone is weaker than a slope's
+ * pull, so a pushed or set-down car would slide on past the parking anchor's catch (`holdStill`). It
+ * brakes the slide along the ground in proportion to the speed, up to `hold.accel`, as a wheel's brake;
+ * none past twice `hold.below`, so it does not touch a handbrake turn.
+ */
+const holdForce = (car: CarState, hover: HoverState, spec: HoverSpec, near: number, push: Push): void => {
+  const h = spec.airBrake.hold;
+  const flat = v3(car.vel.x, 0, car.vel.z);
+  const speed = length(flat);
+  const fade = Math.min(1, Math.max(0, 2 - speed / h.below));
+  if (hover.airBrake <= 0 || near <= 0 || fade <= 0 || speed <= 0) return;
+  const a = Math.min(h.accel, h.damping * speed) * hover.airBrake * near * fade;
+  push(car.pos, scale(flat, (-a * spec.mass) / speed));
 };
 
 /**
@@ -169,7 +186,7 @@ export const hoverSubstep = (car: CarState, hover: HoverState, spec: HoverSpec, 
   hardStop(car, hover, spec, lowest);
   const r = spec.repulsors;
   const near = lowest === Infinity ? 0 : Math.min(1, Math.max(0, 1 - (lowest - r.hover) / r.reach));
-  thrustForces(car, hover, spec, push);
+  thrustForces(car, hover, spec, near, push);
   sideForces(car, hover, spec, near, push);
   torque = add(add(torque, yawTorque(car, spec, lowest === Infinity)), trimTorque(car, spec, out));
   integrateBody(car, spec, f, torque, dt);

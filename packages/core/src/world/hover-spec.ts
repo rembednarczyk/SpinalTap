@@ -61,9 +61,18 @@ export interface HoverSpec extends BodySpec {
   readonly bankArm: number;
   /**
    * The air brake (the handbrake): the drag times `drag`, the rear's side force times `rearGrip` (with the
-   * driving assist's help, `assisted`), deployed at `rate` of its travel a second.
+   * driving assist's help, `assisted`), deployed at `rate` of its travel a second. Near the ground and
+   * slower than `hold.below` (m/s, fading out by twice that) it also brakes the slide along the ground
+   * to a stop, as a wheel's brake: `hold.damping` (1/s) times the speed, at most `hold.accel` (m/s²),
+   * more than a steep street's pull, so the parking anchor catches it on a slope.
    */
-  readonly airBrake: { readonly drag: number; readonly rearGrip: number; readonly assisted: number; readonly rate: number };
+  readonly airBrake: {
+    readonly drag: number;
+    readonly rearGrip: number;
+    readonly assisted: number;
+    readonly rate: number;
+    readonly hold: { readonly accel: number; readonly damping: number; readonly below: number };
+  };
 }
 
 /**
@@ -97,7 +106,7 @@ export const TESSEN_HOVER: HoverSpec = {
   yaw: { rate: 1.5, share: 0.85, gain: 6, accel: 4.5, damping: 3, speed: 12, still: 0.35, air: 0.4 },
   trim: { stiffness: 9, damping: 6 },
   bankArm: 0.45,
-  airBrake: { drag: 3, rearGrip: 0.4, assisted: 0.7, rate: 6 },
+  airBrake: { drag: 3, rearGrip: 0.4, assisted: 0.7, rate: 6, hold: { accel: 4, damping: 8, below: 1 } },
 };
 
 /** The bodies on repulsors and their specs; every other drives on wheels. */
