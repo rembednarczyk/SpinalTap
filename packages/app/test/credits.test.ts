@@ -64,6 +64,7 @@ describe("credits (ADR-0063)", () => {
       "sketchfab-fire-escape-doors",
       "sketchfab-futuristic-compact-room",
       "sketchfab-megacity-cluster",
+      "sketchfab-merc-hovercar",
       "sketchfab-mini-atm",
       "sketchfab-paper-lantern-chochin",
       "sketchfab-porsche-911-930-turbo",
