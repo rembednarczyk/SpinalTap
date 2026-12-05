@@ -2,8 +2,8 @@
 swatch palette like the other props files (the engine loads it after them and merges them, `mergeCityProps`).
 
 The sim's vehicles keep their bodies (`VEHICLE_SIZE` in packages/core/src/ports/types.ts, `SIZE` here; a test
-holds the two together): a vehicle model is a look the renderer picks for a body, fitted to it, never a new
-body. Near models, one per look, style `veh-<body>`:
+holds the two together): a vehicle model is a look the renderer picks for a body, fitted to it; a new body only
+for a look whose real car fits none of them (`datsun`, ADR-0058, 4.12). Near models, one per look, style `veh-<body>`:
 - `veh-cyber`: 4d_Bob's Cyberpunk car (CC-BY 4.0, E5 of the user's second pack), a hatchback's body;
 - `veh-dirty`: 3D Error 404's Dirty car (CC-BY 4.0, E5), an old saloon, a sedan's body;
 - `veh-suv`, `veh-pickup`: Kenney Car Kit's SUV and pickup (CC0), a van's body;
@@ -46,7 +46,7 @@ KIT = os.path.join(HERE, '..', 'packages', 'app', 'public', 'city', 'city-kit.gl
 SIZE = {
     'sedan': (1.82, 1.45, 4.5), 'hatchback': (1.75, 1.4, 4.1), 'taxi': (1.82, 1.6, 4.6),
     'van': (1.95, 1.95, 5.0), 'delivery': (2.05, 2.45, 5.8), 'trolleybus': (2.55, 3.4, 12.0),
-    'tessen-hover': (2.24, 1.88, 4.6),
+    'datsun': (1.63, 1.375, 4.46), 'tessen-hover': (2.24, 1.88, 4.6),
 }
 # The trolleybus's body up to its roof; the roof's gear and the booms above are the engine's.
 TROLLEY_BODY = 3.05
