@@ -94,7 +94,8 @@ export const metroRoute = (from: MetroStationId, to: MetroStationId): MetroStati
   return out;
 };
 
-export const metroDirection = (from: MetroStationId, to: MetroStationId): MetroDirection => (METRO_STATION_IDS.indexOf(to) > METRO_STATION_IDS.indexOf(from) ? "east" : "west");
+export const metroDirection = (from: MetroStationId, to: MetroStationId): MetroDirection =>
+  METRO_STATION_IDS.indexOf(to) > METRO_STATION_IDS.indexOf(from) ? "east" : "west";
 
 const inHours = ([a, b]: readonly [number, number], hour: number): boolean => (a <= b ? hour >= a && hour < b : hour >= a || hour < b);
 
@@ -136,7 +137,12 @@ export const sceneSpecificity = (when: MetroSceneWhen): number => {
  * (the last scenes, oldest first), then the most specific, a tie broken by `seed`. When every
  * match is recent, the one used longest ago. Null when nothing matches.
  */
-export const pickMetroScene = (rules: readonly MetroSceneRule[], facts: MetroRideFacts, seed: number, recent: readonly string[] = []): MetroSceneRule | null => {
+export const pickMetroScene = (
+  rules: readonly MetroSceneRule[],
+  facts: MetroRideFacts,
+  seed: number,
+  recent: readonly string[] = [],
+): MetroSceneRule | null => {
   const matches = rules.filter((r) => r.minRide <= facts.seconds && sceneMatches(r.when, facts));
   if (matches.length === 0) return null;
   const fresh = matches.filter((r) => !recent.includes(r.knot));

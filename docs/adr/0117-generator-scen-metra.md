@@ -33,7 +33,7 @@ Użytkownik (5.12): „napisać generator scen podczas przejazdu w metro, póki 
 - akt (1–3, po flagach zakończeń aktów) i flagi domeny (w tym `killed:<tag>`, `act1_ending`, `metro_pass`);
 - stopnie reputacji każdej frakcji (`ReputationTier`), poziom heat, rodzaj zlecenia w toku albo `null`, liczba ukończonych zleceń, przepustka metra.
 
-App liczy fakty z `DomainState` (`app/src/metro-scenes.ts`); ink i UI nie znają `sim`. `core` trzyma typy, kryteria i wybór (czyste funkcje), `narrative` tabelę reguł, `app` liczenie faktów, rozkład linii w czasie i pamięć użytych.
+App liczy fakty z `DomainState` (`app/src/controllers/metro-scenes.ts`); ink i UI nie znają `sim`. `core` trzyma typy, kryteria i wybór (czyste funkcje), `narrative` tabelę reguł, `app` liczenie faktów, rozkład linii w czasie i pamięć użytych.
 
 ### 2. Reguły (`MetroSceneRule`)
 Reguła ma knot, `minRide` i kryteria `when` (wszystkie opcjonalne, każde obecne to jedno kryterium szczegółowości): `to`, `from`, `via` (którykolwiek z przystanków trasy łącznie z `from`), `direction`, `phase`, `hours` (przedział godzin z przejściem przez północ), `weather`, `act`, `flags` (każda ustawiona; każda flaga liczy się osobno), `without` (żadna ustawiona), `rep` (stopnie per frakcja; każda frakcja osobno), `heat` (`min`, `max`), `contract` (`true`, `false` albo lista rodzajów), `minContracts`, `pass`. Szczegółowość to liczba kryteriów, jak u Ruskina.

@@ -48,7 +48,8 @@ describe("the ride on screen", () => {
       },
       forget: () => void calls.push("forget"),
     };
-    const metro = new MetroController({ bus, sim: () => sim as unknown as Simulation, ui, audio, focus: { panel() {}, settle() {} }, canOpen: () => true, guarded: () => false, scenes });
+    const focus = { panel() {}, settle() {} };
+    const metro = new MetroController({ bus, sim: () => sim as unknown as Simulation, ui, audio, focus, canOpen: () => true, guarded: () => false, scenes });
     return { bus, metro, sim, calls, caption: () => ui.getState().metroRide?.caption?.text ?? null };
   };
 
