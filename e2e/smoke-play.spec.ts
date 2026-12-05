@@ -93,6 +93,8 @@ test("touch layout keeps the weapon strip off the pad and the minimap", async ({
   await newGame(page);
   await waitForPlay(page);
   await freeze(page);
+  // The strip with a weapon in its slot and the Reload button: the pistol a new game gets from Kaito (decision of 5.12).
+  await giveKaitoPistol(page);
   await step(page, 1);
   const strip = await page.getByTestId("weapon-strip").boundingBox();
   expect(strip).not.toBeNull();

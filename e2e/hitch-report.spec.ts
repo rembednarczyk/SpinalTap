@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { type Page, test } from "@playwright/test";
-import { gameState, newGame, teleport, waitForGame, waitForPlay } from "./helpers";
+import { gameState, giveKaitoPistol, newGame, teleport, waitForGame, waitForPlay } from "./helpers";
 
 /**
  * A report, not a check (ADR-0046: frame time under SwiftShader measures the runner): what loads
@@ -124,6 +124,8 @@ test("hitch report: what loads after the game is on screen", async ({ page }) =>
   await newGame(page);
   await mark(page, "newGame");
   const loadMs = await waitForPlay(page);
+  // The pistol to draw, aim and fire with: a new game gets it from Kaito (decision of 5.12).
+  await giveKaitoPistol(page);
   await mark(page, "playing");
   const districts: [number, string][] = [];
   await page.mouse.move(640, 360);
