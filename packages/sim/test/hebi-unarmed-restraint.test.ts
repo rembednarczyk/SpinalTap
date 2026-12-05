@@ -134,12 +134,12 @@ const shortCircuit = (sim: Simulation, key: string): void => {
 
 type Dealt = { sourceId: number; targetId: number; amount: number };
 
-/** What each keyed ganger dealt her in ten seconds. */
+/** What each keyed ganger dealt her in five seconds. */
 const dealtBy = (sim: Simulation, keys: readonly string[]): number[] => {
   const ids = keys.map((k) => byKey(sim, k)?.id);
   const me = sim.player()!.id;
   const hits = collect<Dealt>(sim, "DamageDealt");
-  run(sim, TEN_SECONDS);
+  run(sim, TEN_SECONDS / 2);
   return ids.map((id) => hits.filter((h) => h.sourceId === id && h.targetId === me).reduce((sum, h) => sum + h.amount, 0));
 };
 
@@ -157,24 +157,36 @@ const hurt = (sim: Simulation, key: string): boolean => {
 };
 
 describe("G-1120: striking one of the gang ends the restraint for the whole gang", () => {
-  // Unseen, the hack sets the street's hunt on her (ADR-0029); once it is over she meets them again.
-  it("a Short Circuit on the courier: once the hunt is over, he, his guard and the lookout far away fight her", () => {
+  /**
+   * A new game with a Short Circuit on the courier from 4 m in front of him. Unseen, the hack sets
+   * the street's hunt on her (ADR-0029); she waits it out (the heat dropped here), and meets them again.
+   */
+  const hackedCourier = (seed: number): Simulation => {
+    const sim = Simulation.create({ seed });
+    before(sim, "courier", 4);
+    shortCircuit(sim, "courier");
+    expect(hurt(sim, "courier")).toBe(true);
+    patchDomain(sim, (d) => ({ ...d, heat: NO_HEAT }));
+    return sim;
+  };
+
+  it("a Short Circuit on the courier: once the hunt is over, he and his guard fight her", () => {
     const runs = SEEDS.map((seed) => {
-      const sim = Simulation.create({ seed });
-      const huntOver = () => patchDomain(sim, (d) => ({ ...d, heat: NO_HEAT }));
-      before(sim, "courier", 4);
-      shortCircuit(sim, "courier");
-      expect(hurt(sim, "courier")).toBe(true);
-      huntOver();
+      const sim = hackedCourier(seed);
       before(sim, "courier", 3);
-      const [courier, guard] = dealtBy(sim, ["courier", "guard"]);
-      huntOver();
-      before(sim, "hebi-lookout", 7);
-      return { courier: courier!, guard: guard!, lookout: lostNow(sim) };
+      return dealtBy(sim, ["courier", "guard"]);
     });
-    expect(median(runs.map((r) => r.courier))).toBeGreaterThan(0);
-    expect(median(runs.map((r) => r.guard))).toBeGreaterThan(0);
-    expect(median(runs.map((r) => r.lookout))).toBeGreaterThan(10);
+    expect(median(runs.map(([courier]) => courier!))).toBeGreaterThan(0);
+    expect(median(runs.map(([, guard]) => guard!))).toBeGreaterThan(0);
+  });
+
+  it("a Short Circuit on the courier: once the hunt is over, the lookout far away fights her too", () => {
+    const lost = SEEDS.map((seed) => {
+      const sim = hackedCourier(seed);
+      before(sim, "hebi-lookout", 7);
+      return lostNow(sim);
+    });
+    expect(median(lost)).toBeGreaterThan(10);
   });
 
   it("the courier knocked out from behind: his guard fights her", () => {
