@@ -1,0 +1,137 @@
+import { type DriveInput, TESSEN_HOVER, hoverRest, terrainHeightAt } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { P1, P1_RAMP, p1DriveFloor } from "../src/content/alchemia/parking";
+import { W3_WATER_Y } from "../src/content/tessen-w3/site";
+import { TRAFFIC_LANES, pointAt } from "../src/content/traffic";
+import { WORLD_CHUNKS, WORLD_METRO } from "../src/content/world-map";
+import type { SimContext } from "../src/world/context";
+import { driveHeightAt } from "../src/world/drive-surface";
+import { GroundField } from "../src/world/ground";
+import { attitude } from "../src/world/vehicle/frame";
+import { type CarState, newCar } from "../src/world/vehicle/state";
+import { driveCar } from "../src/world/vehicle/step";
+import type { CarGround } from "../src/world/vehicle/suspension";
+import { worldGround } from "../src/world/vehicle/world-car";
+
+/*
+ * Tessen's patrol car on Lublin's ground (ADR-0116 stage 1): the carriageway's heights the car and the
+ * street's traffic drive on (`driveHeightAt`, the paving's lift, the set pieces' floors), the
+ * Bystrzyca under it, and what its step asks of that ground against the car's. The ADR's gate: a step
+ * of the repulsors costs no more than a step of the wheels in the real city. The questions of the
+ * ground are the step's cost there (some 100-170 µs a car's step, 50-70 µs the patrol car's, 4.12),
+ * so the test counts them: deterministic, where a time would be the machine's.
+ */
+
+const DT = 1 / 60;
+/** The city's ground as the streaming makes it: the chunks, their dug ground (the ramp to P-1) and the metro's shafts and vaults. */
+const ENTRANCES = WORLD_METRO.flatMap((s) => s.entrances.filter((e) => WORLD_CHUNKS.some((c) => c.id === e.chunk)));
+const FIELD = new GroundField(
+  WORLD_CHUNKS,
+  [...ENTRANCES.map((e) => e.cut), ...WORLD_CHUNKS.flatMap((c) => c.cuts ?? [])],
+  [...ENTRANCES.flatMap((e) => e.platform?.vaults ?? []), ...WORLD_CHUNKS.flatMap((c) => c.vaults ?? [])],
+);
+/** The world's car ground (`worldGround`): the map's carriageway and its water. */
+const GROUND = worldGround({ streamer: { ground: FIELD } } as unknown as SimContext);
+const POD = hoverRest(TESSEN_HOVER) - TESSEN_HOVER.repulsors.hover;
+/** The city's longest lane (Krakowskie Przedmieście, some 535 m). */
+const LANE = [...TRAFFIC_LANES].sort((a, b) => b.length - a.length)[0]!;
+
+/** The ground, counting its questions. */
+const counted = (): { ground: CarGround; asked: () => number } => {
+  let n = 0;
+  return {
+    ground: {
+      heightAt: (x, z, from) => {
+        n++;
+        return GROUND.heightAt(x, z, from);
+      },
+      waterAt: (x, z, from) => {
+        n++;
+        return GROUND.waterAt!(x, z, from);
+      },
+    },
+    asked: () => n,
+  };
+};
+
+/** The stick toward (x, z): a positive steer turns left, the heading falls. */
+const toward = (c: CarState, x: number, z: number): number => {
+  let d = Math.atan2(x - c.pos.x, z - c.pos.z) - attitude(c.q).yaw;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  return Math.max(-1, Math.min(1, -2 * d));
+};
+
+/** `model` down the lane at some 45 km/h for `steps`: its state, the ground's questions, the most it strayed from its hover (m) and its hardest stop. */
+const downTheLane = (model: "sedan" | "tessen-hover", steps: number) => {
+  const p0 = pointAt(LANE.points, 0);
+  const p1 = pointAt(LANE.points, 10);
+  const car = newCar(model, p0.x, driveHeightAt(FIELD, p0.x, p0.z), p0.z, Math.atan2(p1.x - p0.x, p1.z - p0.z));
+  const { ground, asked } = counted();
+  let s = 0;
+  let stray = 0;
+  let hard = 0;
+  for (let i = 0; i < steps; i++) {
+    const v = Math.hypot(car.vel.x, car.vel.z);
+    const to = pointAt(LANE.points, s + 12);
+    const input: DriveInput = { throttle: v < 12 ? 0.6 : 0, brake: v > 14 ? 0.3 : 0, steer: toward(car, to.x, to.z), handbrake: false };
+    driveCar(car, input, ground, DT);
+    s += v * DT;
+    if (!car.hover || i < 60) continue;
+    stray = Math.max(stray, Math.abs(car.pos.y - POD - driveHeightAt(FIELD, car.pos.x, car.pos.z) - TESSEN_HOVER.repulsors.hover));
+    hard = Math.max(hard, car.hover.hard);
+  }
+  return { car, asked: asked() / steps, along: s, stray, hard };
+};
+
+describe("the patrol car on Lublin's ground (ADR-0116 stage 1)", () => {
+  it("asks the city's ground less a step than the car does, down Krakowskie Przedmieście at its hover", () => {
+    const hover = downTheLane("tessen-hover", 600);
+    const car = downTheLane("sedan", 600);
+    // Four rays of five heights a substep and the water once a step, against the car's rays and normals.
+    expect(hover.asked).toBeCloseTo(81, 6);
+    expect(car.asked).toBeGreaterThan(140);
+    expect(hover.asked).toBeLessThanOrEqual(car.asked);
+    expect(hover.along).toBeGreaterThan(90);
+    expect(hover.stray).toBeLessThan(0.15);
+    expect(hover.hard).toBe(0);
+  });
+
+  it("is the same twice, bit for bit, on the city's ground", () => {
+    expect(JSON.stringify(downTheLane("tessen-hover", 300).car)).toBe(JSON.stringify(downTheLane("tessen-hover", 300).car));
+  });
+
+  it("hovers over the Bystrzyca's surface as drawn (the river laid on the terrain), knowing it is over water, and over the bridge's deck on it", () => {
+    // In the river by W-3 (ADR-0082): the floor is the terrain, the water's surface, with the paving's
+    // lift of water (3 cm), at W-3's water within 10 cm, not a bed under it.
+    const [x, z] = [2460, 436];
+    const grid = FIELD.gridAt(x, z)!;
+    const floor = driveHeightAt(FIELD, x, z);
+    expect(floor).toBeCloseTo(terrainHeightAt(grid, x, z) + 0.03, 6);
+    expect(Math.abs(floor - W3_WATER_Y)).toBeLessThan(0.1);
+    expect(GROUND.waterAt!(x, z, floor + 1)).toBe(true);
+    const car = newCar("tessen-hover", x, floor, z, 0);
+    for (let i = 0; i < 120; i++) driveCar(car, { throttle: 0, brake: 0, steer: 0, handbrake: true }, GROUND, DT);
+    expect(car.hover!.water).toBe(true);
+    expect(Math.abs(car.pos.y - POD - floor - TESSEN_HOVER.repulsors.hover)).toBeLessThan(0.03);
+    // On the bridge over it (its deck some 4 m over the water) it is on the deck, not over water.
+    const deck = driveHeightAt(FIELD, 2454, 424);
+    expect(deck).toBeGreaterThan(floor + 3);
+    expect(GROUND.waterAt!(2454, 424, deck + 1)).toBe(false);
+  });
+
+  it("drives down the ramp to Alchemia's P-1 onto its floor, never under the ramp's surface (G-1016's floors)", () => {
+    const car = newCar("tessen-hover", 416, driveHeightAt(FIELD, 416, -14), -14, 0);
+    let sink = -Infinity;
+    for (let i = 0; i < 60 * 12; i++) {
+      const v = car.vel.z;
+      const stop = car.pos.z >= P1_RAMP.foot - 2;
+      driveCar(car, { throttle: stop || v > 6 ? 0 : 0.5, brake: stop && v > 0.5 ? 1 : 0, steer: toward(car, 416, car.pos.z + 10), handbrake: stop && v <= 0.5 }, GROUND, DT);
+      const under = p1DriveFloor(car.pos.x, car.pos.z);
+      if (under !== null) sink = Math.max(sink, under - (car.pos.y - POD));
+    }
+    // Its pods never under the ramp's surface; it stands at its hover over P-1's floor.
+    expect(sink).toBeLessThan(0);
+    expect(car.pos.z).toBeGreaterThan(P1_RAMP.foot - 2);
+    expect(Math.abs(car.pos.y - POD - P1.floor - TESSEN_HOVER.repulsors.hover)).toBeLessThan(0.05);
+  });
+});

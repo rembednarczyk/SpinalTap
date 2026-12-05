@@ -187,6 +187,9 @@ export const surfacesAt = (x: number, z: number): GroundSurface[] => areasAt(x, 
 export const surfaceLiftAt = (x: number, z: number, onDeck: boolean): number =>
   areasAt(x, z).reduce((lift, a) => (a.deck === onDeck ? Math.max(lift, SURFACE_LIFT[a.surface]) : lift), 0);
 
+/** Is there the map's water at (x, z) on the ground (not a bridge's deck)? */
+export const waterSurfaceAt = (x: number, z: number): boolean => areasAt(x, z).some((a) => a.surface === "water" && !a.deck);
+
 /** The surfaces of a carriageway: its asphalt, and a zebra on it, a piece of its own since the ground is a partition (ADR-0078 step 3). */
 export const CARRIAGEWAY: ReadonlySet<GroundSurface> = new Set<GroundSurface>(["road", "crossing"]);
 

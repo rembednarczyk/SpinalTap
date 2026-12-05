@@ -1,12 +1,13 @@
-import { type CarWheelPose, type EntityId, applyDamage, vehicleSpec } from "@seki/core";
+import { type CarWheelPose, type EntityId, applyDamage, bodySpec, vehicleSpec } from "@seki/core";
 import { offend } from "../street";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
-import { driveHeightAt, lowestDriveHeightAt, ownFloorAt } from "../drive-surface";
+import { driveHeightAt, lowestDriveHeightAt, overWater, ownFloorAt } from "../drive-surface";
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, pushCircleOut } from "../solids";
 import { type V3, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
-import { type CarState, restHeight } from "./state";
+import { restOf, roofOf } from "./body";
+import type { CarState } from "./state";
 import { strike } from "./struck";
 import { steerAngles } from "./tyre";
 import type { CarGround } from "./suspension";
@@ -18,6 +19,7 @@ import type { CarGround } from "./suspension";
  */
 export const worldGround = (ctx: SimContext): CarGround => ({
   heightAt: (x, z, from) => driveHeightAt(ctx.streamer.ground, x, z, from),
+  waterAt: (x, z, from) => overWater(ctx.streamer.ground, x, z, from),
 });
 
 /** A car's floor this far under the lowest floor where it is has fallen under the map (m). */
@@ -30,9 +32,11 @@ const UNDER = 3;
  */
 export const catchFallen = (ctx: SimContext, car: CarState): boolean => {
   const g = ctx.streamer.ground;
-  const rest = restHeight(vehicleSpec(car.model));
+  const rest = restOf(car.model);
   if (car.pos.y - rest > lowestDriveHeightAt(g, car.pos.x, car.pos.z) - UNDER) {
-    if (car.wheels.every((w) => w.contact !== null)) car.stood = { pos: { ...car.pos }, q: { ...car.q } };
+    // On all four wheels, or all four repulsors over the ground within their reach.
+    const stands = car.hover ? car.hover.repulsors.every((r) => r !== null) : car.wheels.every((w) => w.contact !== null);
+    if (stands) car.stood = { pos: { ...car.pos }, q: { ...car.q } };
     return false;
   }
   const back = car.stood ?? { pos: v3(car.pos.x, driveHeightAt(g, car.pos.x, car.pos.z) + rest, car.pos.z), q: fromYaw(attitude(car.q).yaw) };
@@ -47,7 +51,7 @@ export const catchFallen = (ctx: SimContext, car: CarState): boolean => {
 
 /** Circles along the body (its half width each) standing in for its box against the solids. */
 const bodyCircles = (car: CarState): { at: V3; r: number }[] => {
-  const s = vehicleSpec(car.model);
+  const s = bodySpec(car.model);
   const r = s.half.x;
   const n = Math.max(2, Math.ceil((s.half.z * 2) / (r * 1.6)));
   return Array.from({ length: n }, (_, k) => {
@@ -79,9 +83,9 @@ const carriageway = (col: Collider, x: number, z: number): boolean => {
  * wall taken out (a little bounce kept). Returns the speed lost into the walls (m/s).
  */
 export const collideSolids = (ctx: SimContext, car: CarState): number => {
-  const spec = vehicleSpec(car.model);
-  const floor = car.pos.y - restHeight(spec);
-  const roof = floor + spec.half.y * 2 + 0.3;
+  // On repulsors the field under the body counts as the body down to the road (ADR-0116 §3 pkt 10).
+  const floor = car.pos.y - restOf(car.model);
+  const roof = floor + roofOf(car.model) + 0.3;
   const index = solidIndexOf(ctx.world);
   let push = v3(0, 0, 0);
   for (const c of bodyCircles(car)) {
@@ -147,8 +151,7 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
 /** The entity's transform from the car: on the ground under it (the renderer's models stand there), its heading and tilt. */
 export const placeEntity = (e: Entity, car: CarState): void => {
   const a = attitude(car.q);
-  const spec = vehicleSpec(car.model);
-  e.position = { x: car.pos.x, y: car.pos.y - restHeight(spec), z: car.pos.z };
+  e.position = { x: car.pos.x, y: car.pos.y - restOf(car.model), z: car.pos.z };
   e.yaw = a.yaw;
   e.pitch = a.pitch;
   e.velocity = { x: car.vel.x, y: car.vel.y, z: car.vel.z };
@@ -202,7 +205,7 @@ const hurtByCar = (ctx: SimContext, b: Entity, speed: number, self: EntityId): b
  * (`struck.ts`). Someone already down is not hit again.
  */
 export const collideBodies = (ctx: SimContext, car: CarState, self: EntityId): void => {
-  const half = vehicleSpec(car.model).half;
+  const half = bodySpec(car.model).half;
   const f = toWorld(car.q, v3(0, 0, 1));
   const speed = Math.hypot(car.vel.x, car.vel.z);
   for (const b of ctx.world.with("body")) {

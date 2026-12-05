@@ -16,6 +16,7 @@ export * from "./room-detail";
 export * from "./room-kits";
 export * from "./step-norm";
 export * from "./vehicle-spec";
+export * from "./hover-spec";
 export * from "./weather";
 export * from "./lightning";
 export * from "./tile-ids";

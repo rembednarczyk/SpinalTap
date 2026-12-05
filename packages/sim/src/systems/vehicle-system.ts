@@ -1,4 +1,4 @@
-import { type EntityId, type Vec3, type VehicleModel, isDrivable, vehicleSpec } from "@seki/core";
+import { type EntityId, type Vec3, type VehicleModel, bodySpec, isDrivable } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { type V3, attitude, toWorld, v3 } from "../world/vehicle/frame";
@@ -119,7 +119,7 @@ export const ownCarToEnter = (ctx: SimContext, player: Entity): Car | null => {
   let best: { e: Car; d: number } | null = null;
   for (const e of ctx.world.with("car").entities as Car[]) {
     if (e.id === ctx.session.driving || Math.abs(forwardSpeed(e.car)) > ENTER_SPEED) continue;
-    const half = vehicleSpec(e.car.model).half;
+    const half = bodySpec(e.car.model).half;
     const yaw = attitude(e.car.q).yaw;
     const dx = player.position.x - e.position.x;
     const dz = player.position.z - e.position.z;
@@ -205,7 +205,7 @@ const roomFor = (ctx: SimContext, x: number, y: number, z: number, self: EntityI
 
 /** The side she can get out on: the driver's (left) when there is room for her, else the right; null with both shut. */
 const exitSide = (ctx: SimContext, car: Car): { readonly left: boolean; readonly at: V3 } | null => {
-  const half = vehicleSpec(car.car.model).half;
+  const half = bodySpec(car.car.model).half;
   for (const s of [-1, 1]) {
     const at = toWorld(car.car.q, v3(s * (half.x + STEP_OUT), 0, STEP_ALONG));
     if (roomFor(ctx, car.position.x + at.x, car.position.y, car.position.z + at.z, car.id)) return { left: s < 0, at };
@@ -333,15 +333,16 @@ export const createVehicleSystem = (): System => {
         const wall = collideSolids(ctx, e.car);
         const traffic = collideTraffic(ctx, e.car, e.id);
         collideBodies(ctx, e.car, e.id);
-        const speed = Math.max(wall, traffic.speed);
+        // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
+        const speed = Math.max(wall, traffic.speed, e.car.hover?.hard ?? 0);
         if (speed > TAP_SPEED) {
-          const energy = 0.5 * vehicleSpec(e.car.model).mass * speed * speed;
+          const energy = 0.5 * bodySpec(e.car.model).mass * speed * speed;
           ctx.bus.emit("VehicleHit", { vehicleId: e.id, other: traffic.speed >= wall ? traffic.other : null, energy, at: { ...e.position } });
         }
         if (speed > HIT_SPEED) {
           wake(e.car);
           // The body takes the hit (ADR-0097 §5): past a wreck's worth the engine dies.
-          if (takeHit(e.car, 0.5 * vehicleSpec(e.car.model).mass * speed * speed)) ctx.bus.emit("VehicleWrecked", { vehicleId: e.id, at: { ...e.position } });
+          if (takeHit(e.car, 0.5 * bodySpec(e.car.model).mass * speed * speed)) ctx.bus.emit("VehicleWrecked", { vehicleId: e.id, at: { ...e.position } });
         }
         placeEntity(e, e.car);
         if (mine && ctx.session.carAct && toTheDoor(ctx, player, e, ctx.session.carAct)) {

@@ -1,6 +1,7 @@
-import { type DriveInput, type EntityId, type Vec3, driverSeat, vehicleSpec } from "@seki/core";
+import { type DriveInput, type EntityId, type Vec3, bodySpec, driverSeat } from "@seki/core";
 import { add, toWorld, v3 } from "./frame";
-import { type CarState, restHeight } from "./state";
+import { restOf } from "./body";
+import type { CarState } from "./state";
 
 /*
  * Getting into and out of the car with the user's clips (ADR-0097, Mixamo clips of 21.11). The
@@ -74,9 +75,8 @@ export const HELD: DriveInput = { throttle: 0, brake: 1, steer: 0, handbrake: tr
 
 /** The driver's hips in the world, carried with the body's tilt (`driverSeat` over the ground under the car). */
 export const seatInWorld = (car: CarState): Vec3 => {
-  const spec = vehicleSpec(car.model);
-  const s = driverSeat(spec);
-  const p = add(car.pos, toWorld(car.q, v3(s.x, s.y - restHeight(spec), s.z)));
+  const s = driverSeat(bodySpec(car.model));
+  const p = add(car.pos, toWorld(car.q, v3(s.x, s.y - restOf(car.model), s.z)));
   return { x: p.x, y: p.y, z: p.z };
 };
 

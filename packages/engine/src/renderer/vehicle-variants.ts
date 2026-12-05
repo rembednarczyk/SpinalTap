@@ -59,6 +59,8 @@ export const VEHICLE_VARIANTS: Readonly<Record<VehicleModel, readonly VehicleVar
   delivery: CYBER,
   // Yo.Ri's РоАЗ-5236 in MPK Lublin's livery (4.12); without the file the procedural one.
   trolleybus: [{ key: "veh-trolleybus", weight: 1 }],
+  // Tessen's patrol car (ADR-0116): no look yet; its `veh-tessen` comes in stage 2, and nothing puts it on the road before.
+  "tessen-hover": [],
 };
 
 /**

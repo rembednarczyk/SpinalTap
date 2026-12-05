@@ -1,14 +1,14 @@
-import { type DriveInput, type InputFrame, type VehicleSpec, vehicleSpec } from "@seki/core";
-import { type V3, add, cross, length, scale, sub, toBody, toWorld, integrate, v3 } from "./frame";
+import { type DriveInput, type InputFrame, type VehicleSpec, hoverSpec, vehicleSpec } from "@seki/core";
+import { AIR, GRAVITY, integrateBody } from "./body";
+import { type V3, add, cross, length, scale, sub, toWorld, v3 } from "./frame";
 import { automatic, wheelTorques } from "./drivetrain";
+import { stepHover } from "./hover";
 import { type CarState, forwardSpeed, mountOf } from "./state";
 import { type CarGround, suspensionForces } from "./suspension";
 import { tyreForces } from "./tyre";
 
 /** Substeps of a 60 Hz step: 240 Hz (ADR-0097 §2, pkt 2 of the pattern). */
 export const SUBSTEPS = 4;
-const GRAVITY = 9.81;
-const AIR = 1.2;
 
 /** How fast the keyboard's controls follow the keys (1/s): steer in and back, throttle and brake on and off. */
 const EASE = { steerIn: 2.6, steerBack: 4.5, pedalOn: 4, pedalOff: 8 } as const;
@@ -49,13 +49,6 @@ export const easeControls = (car: CarState, input: InputFrame | DriveInput | nul
   c.handbrake = f.jump === true;
 };
 
-/** The body's inertia (diagonal, its own frame) from its box: m/3·(b² + c²) of the half extents. */
-const inertia = (spec: VehicleSpec): V3 => {
-  const { x, y, z } = spec.half;
-  const m = spec.mass / 3;
-  return v3(m * (y * y + z * z), m * (x * x + z * z), m * (x * x + y * y));
-};
-
 /** Aerodynamic drag against the velocity and downforce at the axles (ADR-0097 §2.5). */
 const aeroForces = (car: CarState, spec: VehicleSpec): { at: V3; force: V3 }[] => {
   const v = length(car.vel);
@@ -85,15 +78,7 @@ export const substep = (car: CarState, spec: VehicleSpec, ground: CarGround, gri
     f = add(f, p.force);
     torque = add(torque, cross(sub(p.at, car.pos), p.force));
   }
-  car.vel = add(car.vel, scale(f, dt / spec.mass));
-  const I = inertia(spec);
-  const wb = toBody(car.q, car.ang);
-  const tb = toBody(car.q, torque);
-  const gyro = cross(wb, v3(I.x * wb.x, I.y * wb.y, I.z * wb.z));
-  const wb2 = v3(wb.x + ((tb.x - gyro.x) / I.x) * dt, wb.y + ((tb.y - gyro.y) / I.y) * dt, wb.z + ((tb.z - gyro.z) / I.z) * dt);
-  car.ang = toWorld(car.q, wb2);
-  car.pos = add(car.pos, scale(car.vel, dt));
-  car.q = integrate(car.q, car.ang, dt);
+  integrateBody(car, spec, f, torque, dt);
   return { shifted: pedals.shifted };
 };
 
@@ -101,17 +86,22 @@ export const substep = (car: CarState, spec: VehicleSpec, ground: CarGround, gri
 const STILL = { v: 0.05, w: 0.05, seconds: 1 } as const;
 
 /**
- * A 60 Hz step of a car: the controls eased once, four substeps. A car nobody drives settles and
- * falls asleep after a second still; it wakes when driven or pushed (`wake`).
+ * A 60 Hz step of a car: the controls eased once, four substeps (on repulsors `stepHover`, ADR-0116;
+ * nobody at the stick, it sinks to its idle hover). A car nobody drives settles and falls asleep after
+ * a second still; it wakes when driven or pushed (`wake`).
  */
 export const driveCar = (car: CarState, input: InputFrame | DriveInput | null, ground: CarGround, dt: number, grip = 1): { shifted: boolean } => {
   if (car.asleep && !input) return { shifted: false };
   car.asleep = false;
   easeControls(car, input, dt);
-  const spec = vehicleSpec(car.model);
-  const h = dt / SUBSTEPS;
   let shifted = false;
-  for (let k = 0; k < SUBSTEPS; k++) shifted = substep(car, spec, ground, grip, h).shifted || shifted;
+  const hover = hoverSpec(car.model);
+  if (hover && car.hover) stepHover(car, car.hover, hover, ground, input !== null, dt, SUBSTEPS);
+  else {
+    const spec = vehicleSpec(car.model);
+    const h = dt / SUBSTEPS;
+    for (let k = 0; k < SUBSTEPS; k++) shifted = substep(car, spec, ground, grip, h).shifted || shifted;
+  }
   holdStill(car);
   const idle = !input && length(car.vel) < STILL.v && length(car.ang) < STILL.w;
   car.still = idle ? car.still + dt : 0;
@@ -137,7 +127,10 @@ const holdStill = (car: CarState): void => {
   const c = car.controls;
   // In reverse the pedals swap (`automatic`): the brake pedal drives it.
   const [throttle, brake] = car.gear < 0 ? [c.brake, c.throttle] : [c.throttle, c.brake];
-  const braked = (c.handbrake || brake > 0.3) && throttle < 0.05;
+  // On repulsors the brake at a crawl backs it up, so only the air brake holds it (ADR-0116 §3 pkt 8).
+  // The brake pedal held with it (`HELD`, getting in or out) does not let go: on the air brake the
+  // brake gives no reverse thrust (`thrustForces`).
+  const braked = car.hover ? c.handbrake && c.throttle < 0.05 : (c.handbrake || brake > 0.3) && throttle < 0.05;
   if (!braked || Math.hypot(car.vel.x, car.vel.z) > HOLD.v || length(car.ang) > HOLD.w) {
     car.hold = null;
     return;

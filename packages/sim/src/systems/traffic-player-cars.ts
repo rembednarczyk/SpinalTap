@@ -1,4 +1,4 @@
-import { vehicleSpec } from "@seki/core";
+import { bodySpec } from "@seki/core";
 import type { SimContext } from "../world/context";
 
 /**
@@ -25,7 +25,7 @@ export const roomBeforePlayerCars = (
     const dz = c.position.z - pose.z;
     const fwd = dx * pose.tx + dz * pose.tz;
     if (fwd <= 0 || fwd > reach + 6) continue;
-    const h = vehicleSpec(c.car.model).half;
+    const h = bodySpec(c.car.model).half;
     const along = Math.abs(Math.sin(c.yaw) * pose.tx + Math.cos(c.yaw) * pose.tz);
     const across = Math.sqrt(Math.max(0, 1 - along * along));
     // The car's half extent along the lane and across it.
