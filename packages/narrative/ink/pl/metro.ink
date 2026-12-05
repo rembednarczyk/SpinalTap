@@ -49,8 +49,8 @@ PASAZERKA: Kask dają. O głowę dbaj sam.
 -> END
 
 === metro_ride_7 ===
-Nad drzwiami prognoza: deszcz, deszcz, kwaśny deszcz.
-PASAZER: Czterdzieści lat, ani razu słońca nad Trynitarską. Ale wierzę.
+Na ekranie prognoza: deszcz, deszcz, kwaśny deszcz.
+PASAZER: Czterdzieści lat bez słońca nad Wieżą Trynitarską. Ale wierzę.
 -> END
 
 === metro_ride_8 ===
