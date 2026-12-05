@@ -3,44 +3,20 @@ import { furnitureNear } from "./furniture-index";
 import { stripCut } from "./kerb-bays";
 import { distanceToPiece } from "./lublin/furniture";
 import type { Pt } from "./lublin/roads";
-import { MAP_CHUNKS } from "./lublin/sites";
-import { footprint, inside, pairSegmentDistance, segmentsGap } from "./parked-geometry";
-import { pointAt, projectOn } from "./traffic";
+import { footprint, inside, pairSegmentDistance } from "./parked-geometry";
+import { pointAt, projectOn } from "./traffic-lane";
 
 /**
- * The room a parked car's body keeps from the street furniture, the service roads and the
- * footways of the map. A car in a kerb car park (its `strip`, the outline the map draws) keeps
+ * The room a parked car's body keeps from the street furniture of the map (its service roads and
+ * footways: `kept-ways.ts`). A car in a kerb car park (its `strip`, the outline the map draws) keeps
  * from a piece of furniture beyond the strip's kerb only the room the kerb leaves it (G-189): in
  * Lublin the parking meter stands just past the kerb of the strip (Radziwiłłowska, T-104), and
- * the full room would keep a car's nose a metre off the kerb, out of its bay. A footway keeps
- * its whole room: no car's body reaches its mapped width.
+ * the full room would keep a car's nose a metre off the kerb, out of its bay.
  */
+export { clearOfKeptWays } from "./kept-ways";
 
-/**
- * Room a parked car's body leaves the axis of an unnamed service road (a driveway, a yard's lane,
- * G-140): its half width and this gap (m). No lane of the game runs there, so nothing else keeps
- * the car off its mouth at the kerb.
- */
-const SERVICE_GAP = 0.5;
-/**
- * Least room a parked car's body leaves the axis of a footway or a path mapped on its own (m), or
- * its half width when wider (G-143). It is drawn over the asphalt where it meets a street, and the
- * paving check takes it for the carriageway.
- */
-const FOOT_CLEAR = 1.25;
 /** Room a parked car's side keeps from a piece of furniture beyond half its width (m). */
 const FURNITURE_GAP = 0.3;
-
-const wayRoom = (w: { readonly line: readonly number[] }, reach: number) => {
-  const pts = Array.from({ length: w.line.length / 2 }, (_, i): Pt => [w.line[2 * i]!, w.line[2 * i + 1]!]);
-  const xs = pts.map((p) => p[0]);
-  const zs = pts.map((p) => p[1]);
-  return { pts, reach, minX: Math.min(...xs) - reach, maxX: Math.max(...xs) + reach, minZ: Math.min(...zs) - reach, maxZ: Math.max(...zs) + reach };
-};
-const KEPT_WAYS = [
-  ...MAP_CHUNKS.flatMap((c) => c.serviceWays ?? []).map((w) => wayRoom(w, w.width / 2 + SERVICE_GAP)),
-  ...MAP_CHUNKS.flatMap((c) => c.footWays ?? []).map((w) => wayRoom(w, Math.max(FOOT_CLEAR, w.width / 2))),
-];
 
 const edges = (poly: readonly Pt[]): [Pt, Pt][] => poly.map((a, i) => [a, poly[(i + 1) % poly.length]!]);
 const ringDistance = (q: Pt, ring: readonly Pt[]): number => Math.min(...edges(ring).map(([a, b]) => pairSegmentDistance(q[0], q[1], a, b)));
@@ -64,21 +40,6 @@ const roomBeyond = (q: Pt, strip: KerbStrip | undefined): number => {
   const p = pointAt(strip.axis, on.s);
   const cut = stripCut(strip.ring, (d) => ({ x: p.x + p.tz * strip.side * d, z: p.z - p.tx * strip.side * d }), on.d);
   return cut && cut.to < on.d ? ringDistance(q, strip.ring) : Infinity;
-};
-
-/** Does a car's footprint at (x, z), facing yaw, keep its room off every service road's and footway's axis (its whole mapped width, G-189)? */
-export const clearOfKeptWays = (x: number, z: number, yaw: number, model: VehicleModel): boolean => {
-  const corners = footprint(x, z, yaw, model, 0);
-  const body = edges(corners);
-  const r = Math.hypot(VEHICLE_SIZE[model].width, VEHICLE_SIZE[model].length) / 2;
-  return KEPT_WAYS.every(
-    (w) =>
-      x + r < w.minX ||
-      x - r > w.maxX ||
-      z + r < w.minZ ||
-      z - r > w.maxZ ||
-      (!w.pts.some((p) => inside(p, corners)) && w.pts.every((p, i) => i === 0 || body.every(([c, d]) => segmentsGap(w.pts[i - 1]!, p, c, d) >= w.reach))),
-  );
 };
 
 /**

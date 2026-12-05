@@ -1,5 +1,5 @@
 import type { Vec3 } from "@seki/core";
-import { ROAD_CHAINS, surfacesAt } from "../../content/lublin/roads";
+import { chainsNear, surfacesAt } from "../../content/lublin/roads";
 import { offend } from "../street";
 import type { SimContext } from "../context";
 
@@ -28,31 +28,44 @@ interface Segment {
   readonly cars: boolean;
 }
 
-let grid: Map<string, Segment[]> | null = null;
+/**
+ * How far a segment's room reaches past its axis at most (m): the widest carriageway's half and the
+ * edge (7.75 m and 0.3 m on the map of 5.12, tested), so a cell finds its segments among the chains
+ * within this of it (ADR-0115 B3b2).
+ */
+export const SEGMENT_REACH = 10;
+
+const CELLS = new Map<string, readonly Segment[]>();
 const key = (cx: number, cz: number): string => `${cx},${cz}`;
 
-/** The streets' carriageways in cells of `CELL` m, built once. */
-const segments = (): Map<string, Segment[]> => {
-  if (grid) return grid;
-  grid = new Map();
-  for (const c of ROAD_CHAINS) {
+/**
+ * The streets' carriageways meeting a cell of `CELL` m, made when the cell is first asked for from
+ * the chains near it (ADR-0115 B3b2), in the order of a pass over all of them (`ROAD_CHAINS`', then
+ * each chain's): the first segment near a point tells its use, as the grid over the whole map did.
+ */
+const segmentsAt = (x: number, z: number): readonly Segment[] => {
+  const [cx, cz] = [Math.floor(x / CELL), Math.floor(z / CELL)];
+  const k = key(cx, cz);
+  let found = CELLS.get(k);
+  if (found) return found;
+  const list: Segment[] = [];
+  for (const c of chainsNear({ minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL }, SEGMENT_REACH)) {
     for (let i = 0; i + 1 < c.points.length; i++) {
       const [a, b] = [c.points[i]!, c.points[i + 1]!];
       const ends = [c.half[i]!, c.half[i + 1]!].map(([l, r]) => Math.max(l, r));
       const reach = (ends[0]! + ends[1]!) / 2 || DEFAULT_REACH;
-      const s: Segment = { ax: a[0], az: a[1], bx: b[0], bz: b[1], reach, cars: c.use === "cars" };
       const pad = reach + EDGE;
-      for (let cx = Math.floor((Math.min(a[0], b[0]) - pad) / CELL); cx <= Math.floor((Math.max(a[0], b[0]) + pad) / CELL); cx++) {
-        for (let cz = Math.floor((Math.min(a[1], b[1]) - pad) / CELL); cz <= Math.floor((Math.max(a[1], b[1]) + pad) / CELL); cz++) {
-          const k = key(cx, cz);
-          const list = grid.get(k) ?? [];
-          list.push(s);
-          grid.set(k, list);
-        }
-      }
+      const meets =
+        Math.floor((Math.min(a[0], b[0]) - pad) / CELL) <= cx &&
+        cx <= Math.floor((Math.max(a[0], b[0]) + pad) / CELL) &&
+        Math.floor((Math.min(a[1], b[1]) - pad) / CELL) <= cz &&
+        cz <= Math.floor((Math.max(a[1], b[1]) + pad) / CELL);
+      if (meets) list.push({ ax: a[0], az: a[1], bx: b[0], bz: b[1], reach, cars: c.use === "cars" });
     }
   }
-  return grid;
+  found = list;
+  CELLS.set(k, found);
+  return found;
 };
 
 const distance = (s: Segment, x: number, z: number): number => {
@@ -68,7 +81,7 @@ export const footGroundAt = (x: number, z: number): boolean => {
   if (surfaces.some((s) => CARRIAGEWAY.has(s))) {
     // A carriageway: a car street's is for cars; a deliveries-only street's (the deptaki) is for feet.
     let feet = false;
-    for (const s of segments().get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? []) {
+    for (const s of segmentsAt(x, z)) {
       if (distance(s, x, z) > s.reach + EDGE) continue;
       if (s.cars) return false;
       feet = true;
@@ -77,7 +90,7 @@ export const footGroundAt = (x: number, z: number): boolean => {
   }
   if (surfaces.some((s) => FOOT_SURFACES.has(s))) return true;
   // Paving off any carriageway (a square, the Old Town's cobbles): for feet on a deliveries street.
-  for (const s of segments().get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? []) {
+  for (const s of segmentsAt(x, z)) {
     if (distance(s, x, z) <= s.reach + EDGE) return !s.cars;
   }
   return false;
