@@ -2632,6 +2632,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim (content/lublin/roads, worldGround)
 
+### G-1112 Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
+- Ważność: S3 · Zasięg: auta na kołach na zboczach od ok. 20% (rampy, strome ulice), po potrąceniu
+- Opis: Sonda weryfikatora #1373 (fizyka aut z ADR-0097, test na podłodze testowej): sedan zaparkowany (bez kierowcy) na zboczu 20% pchnięty tyłem w dół z 3 m/s po ok. 19 s ma NaN w pozycji, prędkość kątowa rośnie do 1e252, auto spada pod grunt. Na zboczu 25% już od 0,3 m/s. Tak samo na main c181616c, więc nie z PR #1373. Do ustalenia, ile takich zboczy jest w Lublinie (rampy parkingów, Zamkowa) i czy potrącenie przez ruch to wywołuje. Sondy: scratchpad sesji v1373r4-out/.
+- Status: zgłoszone
+- Pakiet właściciela: sim (world/vehicle: step, suspension)
+
+### G-1113 Auto pod HELD pchnięte tyłem w dół zbocza jedzie wstecz na hamulcu do 20 m/s
+- Ważność: S4 · Zasięg: wsiadanie i wysiadanie z auta na zboczu, gdy coś je potrąci
+- Opis: Sonda weryfikatora #1373: sedan pod HELD (brake 1, ręczny) pchnięty tyłem w dół zbocza rozpędza się wstecz do ok. 20 m/s, bo przy biegu wstecznym pedały się zamieniają (automatic) i hamulec działa jak gaz wstecz. Istniejące zachowanie, także na main. Radiowóz zawisu (ADR-0116) trzyma się pod HELD od #1373.
+- Status: zgłoszone
+- Pakiet właściciela: sim (world/vehicle: step, car-act)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
