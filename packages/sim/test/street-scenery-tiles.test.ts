@@ -3,7 +3,7 @@ import { type LublinTables, lublinTables, setLublinTables } from "../src/content
 import type { LublinChunkData, LublinPropTable } from "../src/content/lublin/types";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
 import { LUBLIN_MAP_CHUNKS } from "../src/content/lublin/map-table";
-import { BARRIER_CELL, BARRIER_REACH, barriersAmong, offBarriers, solidSegmentsOf } from "../src/content/crowd-barriers";
+import { BARRIER_CELL, BARRIER_REACH, barriersAmong, barriersNear, offBarriers, solidSegmentsOf } from "../src/content/crowd-barriers";
 import { FARA_FOUNDATIONS, FARA_RUINS_BOX } from "../src/content/fara-holo-plan";
 import { FARA_RUIN_IDS } from "../src/content/lublin/fara-pad";
 import { LUBLIN_CHUNKS, LUBLIN_STREET_PROPS } from "../src/content/lublin";
@@ -191,6 +191,65 @@ describe("the street's scenery by map tile (ADR-0115 B3b2b)", () => {
     const fara = new Set(CITY.chunks.filter((k) => gap(k.bounds, FARA_RUINS_BOX) === 0).map((k) => k.id));
     expect([...fara]).toEqual(["stare-miasto-1-1"]);
     expect((await fresh(partOf(fara))).fara.FARA_FOUNDATIONS).toEqual(FARA_FOUNDATIONS);
+  });
+
+  it("gives a point every barrier within reach, as the grid over the whole map does", () => {
+    // The cells' contract (`BarriersNear`): every segment whose box comes within `BARRIER_REACH` of the point, at a cell's edges too.
+    const whole = barriersAmong(MAP_CHUNKS);
+    const within = (near: typeof whole, x: number, z: number) => {
+      const out: string[] = [];
+      near(x, z, (a, b) => {
+        if (Math.max(Math.min(a.x, b.x) - x, x - Math.max(a.x, b.x), Math.min(a.z, b.z) - z, z - Math.max(a.z, b.z)) <= BARRIER_REACH) out.push(`${a.x},${a.z},${b.x},${b.z}`);
+      });
+      return [...new Set(out)].sort();
+    };
+    let seen = 0;
+    for (const c of MAP_CHUNKS) {
+      for (const { a, b } of solidSegmentsOf(c)) {
+        for (const [x, z] of [[a.x, a.z], [b.x, b.z]]) {
+          for (const d of [-2.2, -1.6, 1.6, 2.2]) {
+            for (const [px, pz] of [[x! + d, z!], [x!, z! + d]] as const) {
+              const want = within(whole, px, pz);
+              seen += want.length;
+              const got = within(barriersNear, px, pz);
+              if (got.join() !== want.join()) expect(got, `${px},${pz}`).toEqual(want);
+            }
+          }
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(5000);
+  });
+
+  it("finds a barrier across a gap between chunks, and the foundations in the table's order (cases made by hand)", async () => {
+    // Chunks 2 m apart: a wall just inside the east one, 2 m from a point in a cell that does not meet it.
+    const chunk = (id: string, minX: number, maxX: number, barriers: LublinChunkData["barriers"]) => ({ id, district: "kanal", bounds: { minX, maxX, minZ: 0, maxZ: 100 }, barriers }) as unknown as LublinChunkData;
+    const wall = (id: string, line: number[]) => ({ id, kind: "wall" as const, height: 2, line });
+    const gapCity = [chunk("stare-miasto-0-0", 0, 95, []), chunk("stare-miasto-1-0", 97, 200, [wall("w1", [97.5, 10, 97.5, 60])])];
+    const hand = await fresh({ chunks: gapCity, props: {}, map: [] });
+    const visited = (x: number, z: number) => {
+      const out: number[] = [];
+      hand.barriers.barriersNear(x, z, (a) => out.push(a.x));
+      return out;
+    };
+    expect(visited(95.5, 30)).toEqual([97.5]);
+    // The foundations split over two chunks of the table: the first chunk's runs first, each chunk's whole.
+    const [nave, pier] = FARA_RUIN_IDS as [string, string];
+    const faraCity = [chunk("stare-miasto-0-0", 600, 670, [wall(nave, [660, 30, 670, 30, 670, 50])]), chunk("stare-miasto-1-0", 670, 760, [wall(pier, [672, 40, 673, 40]), wall(nave, [670, 30, 690, 30])])];
+    const fara = await fresh({ chunks: faraCity, props: {}, map: [] });
+    expect(fara.fara.FARA_FOUNDATIONS).toEqual([
+      [[660, 30], [670, 30], [670, 50]],
+      [[672, 40], [673, 40]],
+      [[670, 30], [690, 30]],
+    ]);
+  });
+
+  it("takes the first venue in the city's order of two at the same distance (a layer made by hand)", () => {
+    const layerChunk = (id: string, minX: number, x: number) =>
+      ({ id, district: "targ", bounds: { minX, maxX: minX + 10, minZ: 0, maxZ: 10 }, ground: [], streets: [], buildings: [{ x, z: 5, outline: [], use: "retail", venues: [{ x: 0, z: 0, kind: "fast-food", name: id, color: "#fff" }] }] }) as unknown as (typeof LUBLIN_MAP_CHUNKS)[number];
+    const layer = [layerChunk("podzamcze-0-0", 0, 9), layerChunk("podzamcze-1-0", 10, 11)];
+    expect(venueNear(layer, "fast-food", 10, 5)?.label).toBe("podzamcze-0-0");
+    expect(venueNear([...layer].reverse(), "fast-food", 10, 5)?.label).toBe("podzamcze-1-0");
   });
 
   it("fails out loud where a chunk it needs is not loaded", async () => {
