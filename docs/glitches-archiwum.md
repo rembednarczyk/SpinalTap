@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1120 Hebi poza trasą atakują nieuzbrojoną Seki przed rozmową z Kaito
+- Ważność: S3 · Zasięg: nowa gra po #1393 (start bez broni), przed met_fixer, tylko gdy gracz sam podejdzie
+- Opis: Pomiar agenta pistoletu (ziarno 77): kurier i ochroniarz m0 (DISTRICT_M0_ACTORS, podwórko za myjnią, 84 m na NE od kliniki) mają agresję 17 m, z 8 m strzelają (16 pkt w 4 s), 3 m przez 10 s to ok. 52 HP. hebi-lookout przy Alchemii (ok. 185 m) tak samo (42 pkt z 6 m w 10 s). Członkowie terytoriów Hebi tolerują nową Seki. Trasa z kliniki do Neon Koi (35 m na S) ich nie mija. Warianty: (a) obecność pary po met_fixer (ADR-0023), ok. 50 plików testów, bo testy używają pary jako wroga od startu; (b) reguła AI: Hebi spoza terytorium nie zaczyna walki z nieuzbrojoną Seki przed met_fixer; (c) zostawić.
+- Status: naprawione (5.12, 1402 scalony); wcześniej: w PR #1402; wcześniej: w naprawie: reguła AI na gałęzi fix/hebi-wobec-nieuzbrojonej (Hebi spoza terytorium oszczędzają Seki bez broni palnej przed met_fixer, do pierwszego ciosu); wcześniej: przyjęte do naprawy: wariant (b) reguła AI (decyzja użytkownika 5.12); kolejka slotu ogólnego po G-1116; wcześniej: do decyzji użytkownika
+- Pakiet właściciela: sim (ai, content)
+- Test przyjęcia: test sesji: nowa gra, Seki bez broni podchodzi na 3 m do kuriera m0 przed met_fixer i nie traci HP; po met_fixer walka jak dziś
+- 5.12, decyzja użytkownika „Reguła w AI”: Hebi spoza swojego terytorium nie zaczynają walki z nieuzbrojoną Seki przed met_fixer (najwyżej ostrzegają); obejmuje parę m0 i hebi-lookout przy Alchemii. Odrzucone: obecność pary po met_fixer, zostawić. Osobny PR w packages/sim/src/systems/ai po scaleniu #1393.
+
 ### G-1116 Podsumowanie zlecenia dopiero po wyjściu z rozmowy, po nowym zleceniu
 - Ważność: S3 · Zasięg: każda wypłata zlecenia z tablicy u Kaito, Hany i Genzō
 - Opis: DebriefCard (packages/ui/src/hud/contract-card.tsx) pokazuje się tylko poza rozmową (shown = debrief !== null && !talking), a ink po complete_contract() w contract_payday (m0.ink, także m4-doki.ink, m4-targ.ink) przechodzi do contract_offer i menu. Gracz może wziąć następne zlecenie, zanim zobaczy podsumowanie poprzedniego. Oczekiwane (zgłoszenie użytkownika 5.12): karta w chwili wypłaty, nad rozmową, rozmowa czeka do zamknięcia karty.
