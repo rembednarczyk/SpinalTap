@@ -1,6 +1,6 @@
 /**
- * `pnpm osm:build`: generates the map tiles' chunks (`packages/app/public/map/<tile>.chunks.json`
- * and the index, ADR-0114 E1a) from the raw data in `data/` (offline) and prints the control
+ * `pnpm osm:build`: generates the map tiles' chunks (`packages/app/public/map/<tile>.chunks.json`,
+ * their cut for the city map `<tile>.map.json` (ADR-0115 B3) and the index, ADR-0114 E1a) from the raw data in `data/` (offline) and prints the control
  * numbers; `--stats=<file>` also writes the carriageway widths' sources (m of street side) and the
  * barriers as JSON (`pnpm map:refresh`), `--no-write` leaves the tiles as they are (the numbers of
  * the data before a refresh), and `--check` compares them with what it would write
@@ -13,7 +13,7 @@ import { generate } from "./generate.ts";
 import { loadInputs } from "./load.ts";
 import { reportLine } from "./street-section.ts";
 import { endCheck } from "./table-write.ts";
-import { INDEX_FILE, MAP_DIR, dropOtherTiles, emitChunkLayer, emitPropsLayer, indexText, layerFile, textOf, tilesOf, writeTileFile } from "./tile-files.ts";
+import { INDEX_FILE, MAP_DIR, dropOtherTiles, emitChunkLayer, emitMapLayer, emitPropsLayer, indexText, layerFile, textOf, tilesOf, writeTileFile } from "./tile-files.ts";
 
 const inputs = loadInputs();
 const { chunks, stats, venues, widths } = generate(inputs.osm, inputs.src, undefined, undefined, inputs.lod1, inputs.lod2, inputs.covers);
@@ -25,6 +25,8 @@ let total = 0;
 for (const t of tiles) {
   const text = emitChunkLayer(t.id, t.chunks);
   if (write) writeTileFile(layerFile(t.id, "chunks"), text);
+  // The chunks cut for the city map (ADR-0115 B3): the light index the game holds of every tile.
+  if (write) writeTileFile(layerFile(t.id, "map"), emitMapLayer(t.id, t.chunks));
   // A new tile has no furniture until `pnpm osm:props` lays it: an empty layer keeps the map whole.
   if (write && textOf(layerFile(t.id, "props")) === undefined) writeTileFile(layerFile(t.id, "props"), emitPropsLayer(t.id, {}));
   total += Buffer.byteLength(text);
@@ -34,6 +36,7 @@ if (write) {
   const ids = new Set(tiles.map((t) => t.id));
   dropOtherTiles("chunks", ids);
   dropOtherTiles("props", ids);
+  dropOtherTiles("map", ids);
   writeTileFile(INDEX_FILE, indexText(tiles.map((t) => t.entry)));
 }
 endCheck("pnpm osm:build");

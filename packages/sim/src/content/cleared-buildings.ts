@@ -25,13 +25,16 @@ const SET_PIECE_BLOCKS: readonly GroundRect[] = [...W3_PROPS, ...CAR_WASH_PROPS]
   return [{ minX: p.center.x - x / 2, maxX: p.center.x + x / 2, minZ: p.center.z - z / 2, maxZ: p.center.z + z / 2 }];
 });
 
+/** What tells a building cleared: its outline and where it stands (the map's layer holds no more, ADR-0115 B3). */
+type PlacedOutline = Pick<LublinBuildingData, "outline" | "x" | "z">;
+
 /**
  * Is a building of the map taken away for a set piece? When its outline reaches into one of the
  * set piece's blocks (it would stand through a wall), or a quarter of it stands over the set
  * piece. A building only overlapping the edge of a square stays: its centre alone decided
  * before, and a building centred just outside stood through the walls (G-008).
  */
-export const clearedBuilding = (b: LublinBuildingData): boolean => {
+export const clearedBuilding = (b: PlacedOutline): boolean => {
   // A rectangle off the outline's box overlaps none of it: only those meeting it are clipped (ADR-0114 E1b).
   const box = outlineBox(b);
   if (SET_PIECE_BLOCKS.some((r) => meets(r, box) && rectOverlap(r, b.outline, b.x, b.z) > 0.01)) return true;
@@ -40,7 +43,7 @@ export const clearedBuilding = (b: LublinBuildingData): boolean => {
 };
 
 /** The box of a building's outline, its points placed as `rectOverlap` places them. */
-const outlineBox = (b: LublinBuildingData): GroundRect => {
+const outlineBox = (b: PlacedOutline): GroundRect => {
   let [minX, maxX, minZ, maxZ] = [Infinity, -Infinity, Infinity, -Infinity];
   for (let i = 0; i + 1 < b.outline.length; i += 2) {
     const [x, z] = [b.outline[i]! + b.x, b.outline[i + 1]! + b.z];

@@ -1,6 +1,7 @@
 /**
  * The map's tiles on disk (ADR-0114 E1a): `packages/app/public/map`, a file per tile and layer
- * (`<id>.chunks.json` by `pnpm osm:build`, `<id>.props.json` by `pnpm osm:props`) and the index
+ * (`<id>.chunks.json` and its cut for the city map `<id>.map.json` by `pnpm osm:build`, ADR-0115 B3;
+ * `<id>.props.json` by `pnpm osm:props`) and the index
  * (`index.json`). JSON in the line format git merges as text (decision of 16.11, `emit.ts`): every
  * element of a list one line, the terrain's heights one grid row per line, a piece of furniture
  * one line. Native node only (no `@seki/*` import), as the generators and the tests' processes of
@@ -9,8 +10,9 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
-import { MAP_TILE_FORMAT, MAP_TILE_SIZE, type MapTileEntry, type MapTileIndex, type MapTileLayer, type MapTileSyncPort, mapTileAt, mapTileId } from "../../../packages/core/src/ports/map-tile-port.ts";
-import type { LublinChunkData, LublinPropTable } from "../../../packages/sim/src/content/lublin/types.ts";
+import { MAP_TILE_FORMAT, MAP_TILE_LAYERS, MAP_TILE_SIZE, type MapTileEntry, type MapTileIndex, type MapTileLayer, type MapTileSyncPort, mapTileAt, mapTileId } from "../../../packages/core/src/ports/map-tile-port.ts";
+import { mapChunkOf } from "../../../packages/sim/src/content/lublin/map-layer.ts";
+import type { LublinChunkData, LublinMapChunkData, LublinPropTable } from "../../../packages/sim/src/content/lublin/types.ts";
 import { REPO } from "./paths.ts";
 import { CHECK, staleTables, writeTable } from "./table-write.ts";
 
@@ -70,6 +72,15 @@ const head = (id: string, layer: MapTileLayer): string => `{"format":${MAP_TILE_
 /** The `chunks` layer of a tile. */
 export const emitChunkLayer = (id: string, chunks: readonly LublinChunkData[]): string => `${head(id, "chunks")}"chunks":${lines(chunks.map(chunkJson))}}\n`;
 
+/** A chunk of the map's layer as JSON text, one element of a list per line, as `chunkJson`. */
+const mapChunkJson = (c: LublinMapChunkData): string =>
+  `{${Object.entries(c)
+    .map(([k, v]) => `${JSON.stringify(k)}:${Array.isArray(v) ? lines(v.map((e) => JSON.stringify(e))) : JSON.stringify(v)}`)
+    .join(",\n")}}`;
+
+/** The `map` layer of a tile (ADR-0115 B3): its chunks cut to what the city map draws and names (`mapChunkOf`). */
+export const emitMapLayer = (id: string, chunks: readonly LublinChunkData[]): string => `${head(id, "map")}"chunks":${lines(chunks.map((c) => mapChunkJson(mapChunkOf(c))))}}\n`;
+
 /** Numbers per piece of furniture in a row: x, y, z, yaw, variant (`props-emit.ts`). */
 const STRIDE = 5;
 
@@ -126,7 +137,7 @@ const fileOf = (file: string): MapTileEntry["layers"]["chunks"] => {
 
 /** The index of the tiles, their layers' digests from the files as this run leaves them. */
 export const indexText = (tiles: readonly Omit<MapTileEntry, "layers">[], dir = MAP_DIR): string => {
-  const entries = tiles.map((t) => JSON.stringify({ ...t, layers: { chunks: fileOf(layerFile(t.id, "chunks", dir)), props: fileOf(layerFile(t.id, "props", dir)) } }));
+  const entries = tiles.map((t) => JSON.stringify({ ...t, layers: Object.fromEntries(MAP_TILE_LAYERS.map((l) => [l, fileOf(layerFile(t.id, l, dir))])) }));
   return `{"format":${MAP_TILE_FORMAT},"tileSize":${MAP_TILE_SIZE},\n"tiles":${lines(entries)}}\n`;
 };
 
@@ -163,20 +174,26 @@ export const readLayer = (id: string, layer: MapTileLayer, dir = MAP_DIR): Recor
   return json;
 };
 
-/** The whole city from the tiles: the chunks in the city's order, the furniture keyed in the same order (none without `withProps`). */
-export const readCity = (dir = MAP_DIR, withProps = true): { readonly chunks: LublinChunkData[]; readonly props: LublinPropTable } => {
+/**
+ * The whole city from the tiles: the chunks in the city's order, the furniture keyed in the same
+ * order (none without `withProps`) and the map's layer in the same order (ADR-0115 B3; none when a
+ * tile has no file of it yet, before `pnpm osm:build` wrote it).
+ */
+export const readCity = (dir = MAP_DIR, withProps = true): { readonly chunks: LublinChunkData[]; readonly props: LublinPropTable; readonly map?: LublinMapChunkData[] } => {
   const index = readIndex(dir);
-  const placed: { chunk: LublinChunkData; order: number }[] = [];
+  const placed: { chunk: LublinChunkData; map: LublinMapChunkData | undefined; order: number }[] = [];
   const props: Record<string, LublinPropTable[string]> = {};
   for (const t of index.tiles) {
     const chunks = readLayer(t.id, "chunks", dir).chunks as LublinChunkData[];
-    chunks.forEach((chunk, i) => placed.push({ chunk, order: t.chunks[i]!.order }));
+    const map = textOf(layerFile(t.id, "map", dir)) === undefined ? undefined : (readLayer(t.id, "map", dir).chunks as LublinMapChunkData[]);
+    chunks.forEach((chunk, i) => placed.push({ chunk, map: map?.[i], order: t.chunks[i]!.order }));
     if (withProps) Object.assign(props, readLayer(t.id, "props", dir).props as LublinPropTable);
   }
   placed.sort((a, b) => a.order - b.order);
   const ordered: Record<string, LublinPropTable[string]> = {};
   for (const { chunk } of placed) if (props[chunk.id]) ordered[chunk.id] = props[chunk.id]!;
-  return { chunks: placed.map((p) => p.chunk), props: ordered };
+  const map = placed.map((p) => p.map);
+  return { chunks: placed.map((p) => p.chunk), props: ordered, ...(map.every((m) => m !== undefined) ? { map } : {}) };
 };
 
 /** `MapTileSyncPort` over the disk: the tests' and tools' side of the port the game fetches through. */

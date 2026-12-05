@@ -41,6 +41,7 @@ describe("the tests near a change (test:related)", () => {
     expect(standInsOf("packages/app/public/map/2_1.chunks.json")).toEqual(["packages/sim/src/content/lublin/tables.ts", "tools/osm-import/src/tile-tables.ts"]);
     expect(standInsOf("packages/app/public/map/index.json")).toEqual(["packages/sim/src/content/lublin/tables.ts", "tools/osm-import/src/tile-tables.ts"]);
     expect(standInsOf("packages/app/public/map/2_1.props.json")).toEqual(["packages/sim/src/content/lublin/prop-table.ts", "tools/osm-import/src/tile-tables.ts"]);
+    expect(standInsOf("packages/app/public/map/2_1.map.json")).toEqual(["packages/sim/src/content/lublin/map-table.ts", "tools/osm-import/src/tile-tables.ts"]);
     expect(standInsOf("packages/app/public/models/manifest.json")).toEqual(["packages/app/public/models/manifest.json"]);
   });
 });

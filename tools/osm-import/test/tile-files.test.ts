@@ -3,8 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { MAP_TILE_FORMAT, MAP_TILE_SIZE, type MapTileIndex } from "../../../packages/core/src/ports/map-tile-port.ts";
+import { mapChunkOf } from "../../../packages/sim/src/content/lublin/map-layer.ts";
 import type { LublinPropTable } from "../../../packages/sim/src/content/lublin/types.ts";
-import { dropOtherTiles, emitChunkLayer, emitPropsLayer, indexText, layerFile, readCity, readLayer, tileOfChunk, tilesOf } from "../src/tile-files.ts";
+import { dropOtherTiles, emitChunkLayer, emitMapLayer, emitPropsLayer, indexText, layerFile, readCity, readLayer, tileOfChunk, tilesOf } from "../src/tile-files.ts";
 
 /**
  * The map's tiles on disk (ADR-0114 E1a): what `pnpm osm:build` and `pnpm osm:props` write and
@@ -27,6 +28,7 @@ const written = () => {
   for (const t of tiles) {
     writeFileSync(layerFile(t.id, "chunks", dir), emitChunkLayer(t.id, t.chunks));
     writeFileSync(layerFile(t.id, "props", dir), emitPropsLayer(t.id, Object.fromEntries(t.chunks.filter((c) => props[c.id]).map((c) => [c.id, props[c.id]!]))));
+    writeFileSync(layerFile(t.id, "map", dir), emitMapLayer(t.id, t.chunks));
   }
   writeFileSync(join(dir, "index.json"), indexText(tiles.map((t) => t.entry), dir));
   return { dir, chunks, props, tiles };
@@ -76,5 +78,14 @@ describe("the map's tiles on disk (ADR-0114 E1a)", () => {
     const id = tiles[0]!.id;
     writeFileSync(layerFile(id, "props", dir), JSON.stringify({ format: MAP_TILE_FORMAT + 1, props: {} }));
     expect(() => readLayer(id, "props", dir)).toThrow(`map/${id}.props.json: map tile format ${MAP_TILE_FORMAT + 1}`);
+  });
+
+  it("holds in every committed tile's map layer its chunks cut for the city map, and reads it back in the city's order (ADR-0115 B3)", () => {
+    for (const t of tilesOf(CITY.chunks)) expect(readFileSync(layerFile(t.id, "map"), "utf8"), t.id).toBe(emitMapLayer(t.id, t.chunks));
+    expect(JSON.stringify(CITY.map)).toBe(JSON.stringify(CITY.chunks.map(mapChunkOf)));
+    const { dir, chunks } = written();
+    expect(JSON.stringify(readCity(dir).map)).toBe(JSON.stringify(chunks.map(mapChunkOf)));
+    rmSync(layerFile(tilesOf(chunks)[0]!.id, "map", dir));
+    expect(readCity(dir).map).toBeUndefined();
   });
 });

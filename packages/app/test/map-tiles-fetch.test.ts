@@ -10,7 +10,7 @@ const INDEX: MapTileIndex = {
     {
       id: "1_0",
       chunks: [{ id: "a-0-0", bounds: { minX: 260, maxX: 400, minZ: 0, maxZ: 100 }, order: 0 }],
-      layers: { chunks: { sha256: "c".repeat(64), bytes: 1 }, props: { sha256: "0123456789abcdef".repeat(4), bytes: 1 } },
+      layers: { chunks: { sha256: "c".repeat(64), bytes: 1 }, props: { sha256: "0123456789abcdef".repeat(4), bytes: 1 }, map: { sha256: "d".repeat(64), bytes: 1 } },
     },
   ],
 };
@@ -46,13 +46,14 @@ describe("the game's map tile port (ADR-0114 E1a)", () => {
       "map/index.json": INDEX,
       "map/1_0.chunks.json": { format: MAP_TILE_FORMAT, chunks: [chunk] },
       "map/1_0.props.json": { format: MAP_TILE_FORMAT, props: { "a-0-0": { bench: [1, 0, 2, 0, 0] } } },
+      "map/1_0.map.json": { format: MAP_TILE_FORMAT, chunks: [{ id: "a-0-0", district: "targ", bounds: chunk.bounds, ground: [], buildings: [], streets: [] }] },
     });
     const slot = Symbol.for("seki.lublin-tables");
     const holder = globalThis as { [slot]?: unknown };
     const before = holder[slot];
     try {
       await installMapTilesAsync(fetchTilePort("map/", get));
-      expect(holder[slot]).toEqual({ chunks: [chunk], props: { "a-0-0": { bench: [1, 0, 2, 0, 0] } } });
+      expect(holder[slot]).toEqual({ chunks: [chunk], props: { "a-0-0": { bench: [1, 0, 2, 0, 0] } }, map: [{ id: "a-0-0", district: "targ", bounds: chunk.bounds, ground: [], buildings: [], streets: [] }] });
     } finally {
       holder[slot] = before;
     }
