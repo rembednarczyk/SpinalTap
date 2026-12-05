@@ -22,7 +22,13 @@ interface HostSegment {
   readonly half: number;
 }
 
-/** How far off its foot a lamp's footprint reaches at the most (m): a candelabrum's pedestal; the grid's query is grown by it. */
+/**
+ * How far off its foot a lamp's footprint reaches at the most (m): a candelabrum's pedestal (its solid's corner, 0.45 m); the
+ * grid's query is grown by it. So a lamp moves onto the wall's axis by at most `FURNITURE_ROOM`, the wall's half and its
+ * footprint's reach that way: a park lamp 0.52 m, a pastoral 0.6 m, a modern pole 0.64 m, a road lamp 0.67 m, a candelabrum
+ * 0.85 m (on a retaining wall 0.05 m more). The city's five moved 0.17-0.57 m (5.12), none a node of OSM: all from the plan's
+ * and the furniture's rules (T-115, T-232), so the move takes none off its mapped place.
+ */
 const LAMP_REACH = 0.5;
 
 /**
