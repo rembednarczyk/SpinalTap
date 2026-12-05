@@ -43,6 +43,9 @@ const shotsAt = (name: string, x: number, length: number, car: boolean, rise = 0
     { name: `${name}-przod`, position: { x: x + 4 + half * 0.4, y: 1.7, z: half + 4 }, target: { x, y: 1.2, z: half * 0.3 } },
     { name: `${name}-tyl`, position: { x: x - 4 - half * 0.4, y: 1.7, z: -half - 4 }, target: { x, y: 1.2, z: -half * 0.3 } },
     { name: `${name}-bok`, position: { x: x - 3 - length * 0.9, y: 1.6, z: 0 }, target: look },
+    // The camera low, a pedestrian's knee (#1378): the road under a hover's body, and its boot lid from behind.
+    { name: `${name}-bok-nisko`, position: { x: x - 3 - length * 0.9, y: 0.45, z: 0 }, target: { x, y: 0.7, z: 0 } },
+    { name: `${name}-tyl-nisko`, position: { x: x - 1.2, y: 0.6, z: -half - 3 }, target: { x, y: 0.9, z: -half * 0.3 } },
     // Past the near versions' 90 m (`VEHICLE_LOD` high): the far one.
     { name: `${name}-daleko`, position: { x: x - 80, y: 8, z: 80 }, target: look },
   ];
