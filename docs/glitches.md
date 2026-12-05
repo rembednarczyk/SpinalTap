@@ -2690,7 +2690,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1122 Latarnia na linii murku przerywa murek zamiast stać na nim krótsza (schody pod zamkiem)
 - Ważność: S3 · Zasięg: każda latarnia z OSM albo reguł, która wypada na linii niskiego murku (balustrady schodów, murki oporowe, ogrodzenia murowane); zgłoszony przykład: schody pod Zamkiem Lubelskim
 - Opis: Zgłoszenie użytkownika 5.12 ze zdjęciem schodów pod zamkiem: gdy latarnia stoi na drodze murku, w grze latarnia ma pierwszeństwo (murek ustępuje albo latarnia stoi w nim). W prawdziwym Lublinie w takim miejscu latarnia jest krótsza i stoi na murku (cokół na balustradzie schodów, słup niższy niż latarni na chodniku). Reguła użytkownika: jeśli latarnia wypada na murku, murek idzie ciągle, a latarnia staje na jego koronie w krótszej wersji (wysokość słupa pomniejszona o wysokość murku albo osobny wariant „na murku”, z cokołem). Do ustalenia przy naprawie: gdzie dziś rozstrzyga się spotkanie latarni i murku (tools/osm-import props-gen i barriers, treść lublin, engine mapcity), próg „niski murek” (np. do ok. 1,2 m) i co z murem wyższym (latarnia obok, nie na).
-- Status: przyjęte do naprawy (decyzja użytkownika 5.12); kolejka slotu ogólnego po G-1120
+- Status: w PR #1408 (fix/latarnia-na-murku); wcześniej: przyjęte do naprawy (decyzja użytkownika 5.12); kolejka slotu ogólnego po G-1120
 - Pakiet właściciela: tools/osm-import (props), engine mapcity (model latarni), przegląd topography-curator
 - Test przyjęcia: test importu: latarnia na linii niskiego murku stoi na jego koronie, murek bez przerwy, słup krótszy o wysokość murku; skan glitchy: nowa kontrola „latarnia w murku” z bazą, która tylko spada; zrzut schodów pod zamkiem przed i po
 

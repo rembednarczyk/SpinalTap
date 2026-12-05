@@ -55,11 +55,13 @@ import { basinRimProps } from "./lublin/basins";
 import { barrierProps } from "./lublin/barriers";
 import { canopyScenery, chunkCanopies } from "./lublin/canopies";
 import { WORLD_BARRIERS } from "./world-barriers";
-import { GAME_ACTORS, GAME_PROPS, WORLD_STREET_PROPS } from "./street-props";
+import { STREET_PROPS_ON_WALLS } from "./lamps-on-walls";
+import { GAME_ACTORS, GAME_PROPS } from "./street-props";
 import { parkedCars, parkedProp, parkedView } from "./parked-cars";
 import { lazy, lazyArray } from "./lazy";
 
 export { WORLD_STREET_PROPS } from "./street-props";
+export { STREET_PROPS_ON_WALLS } from "./lamps-on-walls";
 export { WORLD_BARRIERS } from "./world-barriers";
 
 /** The districts of Lublin 2077 (ADR-0042); the ids are the game's from before the move. */
@@ -212,7 +214,7 @@ export const gamePropsOf = (id: string): readonly StaticProp[] => (id === W3_CHU
 
 /** The solids of a map chunk's street, in the order their ids are reserved in (`STREET_ID_BASE`). */
 const streetOf = (c: (typeof MAP_CHUNKS)[number]): StaticProp[] => [
-  ...furnitureProps(WORLD_STREET_PROPS[c.id] ?? []),
+  ...furnitureProps(STREET_PROPS_ON_WALLS[c.id] ?? []),
   ...basinRimProps(c),
   ...parkedCars().filter((p) => p.chunk === c.id).map(parkedProp),
   // The cars in the bays of Alchemia's P-1 (ADR-0074 stage 4), after the street's, so their ids stay.
@@ -348,7 +350,7 @@ export const sceneryParts = (): SceneryParts => {
     // The game's own buildings drawn with the city: the covered footbridge over Grodzka (ADR-0048).
     listed(() => KANAL_SCENERY.map((s): SceneryItem => ({ chunk: mapChunkOf(s.at.x, s.at.z), view: s.view, at: s.at }))),
     // The furniture (ADR-0050), so the views above keep their scenery ids.
-    perChunk((c) => [{ chunk: c.id, view: { kind: "street-props", items: WORLD_STREET_PROPS[c.id] ?? [] }, at: AT_ORIGIN }]),
+    perChunk((c) => [{ chunk: c.id, view: { kind: "street-props", items: STREET_PROPS_ON_WALLS[c.id] ?? [] }, at: AT_ORIGIN }]),
     // The parked cars (ADR-0050), each drawn where it stands.
     listed(() => parkedCars().map((p, i): SceneryItem => ({ chunk: p.chunk, view: parkedView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, parked: i }))),
     // And those in the bays of Alchemia's P-1 under its car park (ADR-0074 stage 4).
