@@ -491,7 +491,7 @@ Czytelnicy `props` wszystkich chunków w engine (dług C1: zastępniki, znaki, w
 | | main | C2 |
 |---|---|---|
 | najdłuższy krok | 18–39 ms | 4,7–7,9 ms |
-| kroków ponad 8 ms na scenę | 3–15 | 0 |
+| kroków ponad 8 ms na scenę | 3–15 | 0 (przy niskim obciążeniu; weryfikator przy load 4–6: 0–5, prawie wszystkie to pauzy GC, kroków samej pracy ponad 8 ms 0–2, najdłuższy ok. 12 ms) |
 | p99 | 3,4–16,7 ms | 1,5–2,6 ms |
 | kroków na scenę | 520–584 | 1337–1825 |
 | razem na scenę | 196–535 ms | 223–397 ms |
@@ -515,7 +515,7 @@ Najdłuższy pozostały krok to rama fasady jednego budynku (`facadeFrame`, 4–
 | | main | C2 |
 |---|---|---|
 | konstrukcja `Signage` w przeglądarce | 59–81 ms (pierwszy czytelnik brył) | 21–27 ms (atlas i materiał; żadnych `props`) |
-| pierwszy odczyt brył Lublina w przeglądarce | konstrukcja renderera, 23 chunki, 28–47 ms | pierwsza aktualizacja słuchacza radia na ekranie tytułowym: 16 chunków pierścienia bliskiego, 36–86 ms w jednej klatce; reszta (7 chunków) w `city-map` przy `setup` |
+| pierwszy odczyt brył Lublina w przeglądarce | konstrukcja renderera, 23 chunki, 28–47 ms | pierwsza aktualizacja słuchacza radia w konstruktorze `SoundscapeClock` (`new SynthAudio` na poziomie modułu `main.tsx`, przed pierwszą klatką): 16 chunków pierścienia bliskiego, 36–86 ms w długim zadaniu rozruchu; reszta (7 chunków) w `city-map` przy `setup` (po B2 w synchronizacji scenerii) |
 | `Signage.show` | – | 20 chunków w 2–3 ms na ekranie tytułowym, 0 ms po nowej grze (części pamiętane), 3–7 chunków w 0–4 ms po skoku na Nabrzeże |
 | konstrukcja renderera w node (NullEngine, zimne `props`) | 121–142 ms, czyta 25 chunków | 74–88 ms, czyta 0 chunków |
 | ekran ładowania | 11 211, 12 315, 13 687, 13 901 ms | 11 840, 12 048, 12 804, 13 561 ms (zmiana w parach −12…+6%, mediana +0,8%: bez zmiany) |
@@ -533,9 +533,10 @@ Na dzisiejszej mapie zysk w przeglądarce jest zerowy: pierścień bliski na sta
 - Lazy Load (Fowler, PoEAA): części chunków liczone przy pierwszym użyciu i pamiętane, jak chunki katalogu (A2).
 
 **Ryzyka i dług dla B2.**
-- **Klatka radia.** Pierwsza aktualizacja słuchacza liczy głośniki pierścienia bliskiego w jednej klatce ekranu tytułowego (36–86 ms przy zimnych bryłach; na main ten koszt był w konstruktorze renderera, przed pierwszą klatką). Po wejściu nowych chunków w grze to samo dla nich. Jeśli klatka okaże się widoczna: liczyć głośniki w budżecie klatki albo rozgrzać je za ekranem ładowania.
+- **Koszt radia przy rozruchu.** Pierwsza aktualizacja słuchacza (`radio.updateListener(DEFAULT_POSE)`) liczy głośniki pierścienia bliskiego w konstruktorze `SoundscapeClock`, czyli w `new SynthAudio(...)` na poziomie modułu `main.tsx`, synchronicznie przed pierwszą klatką (36–86 ms przy zimnych bryłach; na main ten koszt był w konstruktorze renderera, też przed pierwszą klatką). To część długiego zadania rozruchu, nie klatka ekranu tytułowego (poprawka po weryfikacji #1383). Po wejściu nowych chunków w grze głośniki nowych chunków liczą się w klatce aktualizacji słuchacza. Jeśli ta klatka okaże się widoczna: liczyć głośniki w budżecie klatki albo rozgrzać je za ekranem ładowania.
 - **Siatka znaków składana od nowa** przy każdej zmianie pierścienia dalekiego (dziś 0–4 ms, bo Lublin nie ma znaków z bloków). Przy wielu chunkach z blokami gry: siatka per chunk albo budżet.
 - **Sąsiedzi znaków** sięgają 100 m poza pierścień daleki (`SIGN_REACH`); test pilnuje, że nie dalej.
+- **Znaki po B2** (uwaga weryfikatora #1383). Do B2 `city-map` liczył przy `setup` `props` wszystkich chunków, więc `Signage.show` w grze dostawał bryły gotowe. Po B2 bryły chunka liczą się przy pierwszym odczycie także w klatce `Signage.show`. Chunki pierścienia dalekiego liczy przed nim synchronizacja scenerii (te same leniwe bryły budynków `mapBuildings`, chunk w obu pierścieniach naraz, A2), więc `Signage.show` dolicza w klatce tylko sąsiadów w `SIGN_REACH` spoza pierścienia: 0 na starcie i przy Rynku, 1 albo 2 chunki Nabrzeża przy wschodniej krawędzi Podzamcza (node: zimne `props` chunka 0,1–3,4 ms, chunka Nabrzeża 0,1 ms). Budżetu klatki to nie wymaga: to mniej niż wejście samego chunka do scenerii w tej samej klatce. Przy całym Lublinie (B3) sąsiedzi spoza pierścienia mogą być gęsto zabudowani; wtedy liczyć ich bryły w budżecie klatki albo brać kontekst znaków tylko z chunków już trzymanych.
 - **Daleki plan miasta**, gdy włączony (poza grą): jedno wywołanie rysowania więcej na zastępniki.
 - **Dług B2:** `city-map` przy `setup` czyta `props` wszystkich chunków (1–13 ms przy gotowych bryłach, a 7 chunków spoza pierścienia bliskiego liczy na zimno), `walk-grid` przy nowej grze ulicę i pokoje wszystkich chunków (53–66 ms). Dopóki zostają, rozruch czyta całe miasto i zysk C2 widać tylko w engine. Do tego `worldSceneryId` dla narzędzi i auta per kafel (punkt 8), jak po C1.
 
