@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1122 Latarnia na linii murku przerywa murek zamiast stać na nim krótsza (schody pod zamkiem)
+- Ważność: S3 · Zasięg: każda latarnia z OSM albo reguł, która wypada na linii niskiego murku (balustrady schodów, murki oporowe, ogrodzenia murowane); zgłoszony przykład: schody pod Zamkiem Lubelskim
+- Opis: Zgłoszenie użytkownika 5.12 ze zdjęciem schodów pod zamkiem: gdy latarnia stoi na drodze murku, w grze latarnia ma pierwszeństwo (murek ustępuje albo latarnia stoi w nim). W prawdziwym Lublinie w takim miejscu latarnia jest krótsza i stoi na murku (cokół na balustradzie schodów, słup niższy niż latarni na chodniku). Reguła użytkownika: jeśli latarnia wypada na murku, murek idzie ciągle, a latarnia staje na jego koronie w krótszej wersji (wysokość słupa pomniejszona o wysokość murku albo osobny wariant „na murku”, z cokołem). Do ustalenia przy naprawie: gdzie dziś rozstrzyga się spotkanie latarni i murku (tools/osm-import props-gen i barriers, treść lublin, engine mapcity), próg „niski murek” (np. do ok. 1,2 m) i co z murem wyższym (latarnia obok, nie na).
+- Status: naprawione (5.12, 1408 scalony); wcześniej: w PR #1408 (fix/latarnia-na-murku); wcześniej: przyjęte do naprawy (decyzja użytkownika 5.12); kolejka slotu ogólnego po G-1120
+- Pakiet właściciela: tools/osm-import (props), engine mapcity (model latarni), przegląd topography-curator
+- Test przyjęcia: test importu: latarnia na linii niskiego murku stoi na jego koronie, murek bez przerwy, słup krótszy o wysokość murku; skan glitchy: nowa kontrola „latarnia w murku” z bazą, która tylko spada; zrzut schodów pod zamkiem przed i po
+- (runda 2, #1408) Podstawa latarni na murku to filar balustrady w materiale murku od ziemi (0,04 m poza lico, czapa 0,05 m, wierzch 0,2 m nad koroną i 0,1 m nad najwyższą koroną pod filarem), latarnia bez własnego postumentu; mury miejskie i fundamenty Fary poza regułą. Skan: lamp-plinth-overhang 5 -> 0, lamp-on-monument-wall 0, lamp-near-low-wall baza 2 (grobla Zamkowej, T-232).
+
 ### G-1120 Hebi poza trasą atakują nieuzbrojoną Seki przed rozmową z Kaito
 - Ważność: S3 · Zasięg: nowa gra po #1393 (start bez broni), przed met_fixer, tylko gdy gracz sam podejdzie
 - Opis: Pomiar agenta pistoletu (ziarno 77): kurier i ochroniarz m0 (DISTRICT_M0_ACTORS, podwórko za myjnią, 84 m na NE od kliniki) mają agresję 17 m, z 8 m strzelają (16 pkt w 4 s), 3 m przez 10 s to ok. 52 HP. hebi-lookout przy Alchemii (ok. 185 m) tak samo (42 pkt z 6 m w 10 s). Członkowie terytoriów Hebi tolerują nową Seki. Trasa z kliniki do Neon Koi (35 m na S) ich nie mija. Warianty: (a) obecność pary po met_fixer (ADR-0023), ok. 50 plików testów, bo testy używają pary jako wroga od startu; (b) reguła AI: Hebi spoza terytorium nie zaczyna walki z nieuzbrojoną Seki przed met_fixer; (c) zostawić.

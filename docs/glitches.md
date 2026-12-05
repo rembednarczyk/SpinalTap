@@ -2687,12 +2687,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: e2e (QA), możliwa przyczyna w app (rozruch nowej gry)
 - Test przyjęcia: ślad rozruchu nowej gry z wolnego runnera z rozbiciem na fazy; po poprawce kilka przebiegów shardu bez przekroczenia, limit bez zmian
 
-### G-1122 Latarnia na linii murku przerywa murek zamiast stać na nim krótsza (schody pod zamkiem)
-- Ważność: S3 · Zasięg: każda latarnia z OSM albo reguł, która wypada na linii niskiego murku (balustrady schodów, murki oporowe, ogrodzenia murowane); zgłoszony przykład: schody pod Zamkiem Lubelskim
-- Opis: Zgłoszenie użytkownika 5.12 ze zdjęciem schodów pod zamkiem: gdy latarnia stoi na drodze murku, w grze latarnia ma pierwszeństwo (murek ustępuje albo latarnia stoi w nim). W prawdziwym Lublinie w takim miejscu latarnia jest krótsza i stoi na murku (cokół na balustradzie schodów, słup niższy niż latarni na chodniku). Reguła użytkownika: jeśli latarnia wypada na murku, murek idzie ciągle, a latarnia staje na jego koronie w krótszej wersji (wysokość słupa pomniejszona o wysokość murku albo osobny wariant „na murku”, z cokołem). Do ustalenia przy naprawie: gdzie dziś rozstrzyga się spotkanie latarni i murku (tools/osm-import props-gen i barriers, treść lublin, engine mapcity), próg „niski murek” (np. do ok. 1,2 m) i co z murem wyższym (latarnia obok, nie na).
-- Status: w PR #1408 (fix/latarnia-na-murku); wcześniej: przyjęte do naprawy (decyzja użytkownika 5.12); kolejka slotu ogólnego po G-1120
-- Pakiet właściciela: tools/osm-import (props), engine mapcity (model latarni), przegląd topography-curator
-- Test przyjęcia: test importu: latarnia na linii niskiego murku stoi na jego koronie, murek bez przerwy, słup krótszy o wysokość murku; skan glitchy: nowa kontrola „latarnia w murku” z bazą, która tylko spada; zrzut schodów pod zamkiem przed i po
+### G-1123 Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
+- Ważność: S4 · Zasięg: packages/sim/test/barriers.test.ts:97; dziś bez skutku w grze
+- Opis: Test barier wyznacza murek-nosiciel latarni własnym warunkiem zamiast lampHostWall, więc nie wyłącza FARA_RUIN_IDS. Dla fundamentów Fary test jest łagodniejszy niż kod: reguła obejmująca zabytek nie zostałaby wykryta tym testem (łapie ją lamp-on-monument-wall w skanie). Znalezisko weryfikatora #1408.
+- Status: zgłoszone (5.12, weryfikacja #1408)
+- Pakiet właściciela: sim (test)
+- Test przyjęcia: test używa lampHostWall; sonda: reguła bez wyłączenia Fary daje czerwony test barier
+
+### G-1124 Latarnia drogowa na niskim murku stanęłaby jako pełny słup na koronie, bez filara
+- Ważność: S4 · Zasięg: 0 przypadków w mieście (utility-poles); przyszłe boczne ulice Podzamcza
+- Opis: Reguła G-1122 rysuje filar balustrady tylko dla latarni parkowych, pastorałów i kandelabrów. Latarnia drogowa (utility-poles) przypisana do niskiego murku zostałaby narysowana jako słup pełnej wysokości na koronie, bez filara i bez skrócenia. Dziś żadna nie wypada na murku. Znalezisko weryfikatora #1408.
+- Status: zgłoszone (5.12, weryfikacja #1408)
+- Pakiet właściciela: engine mapcity (prop-lamp-mount.ts), sim lublin/furniture.ts
+- Test przyjęcia: latarnia drogowa na niskim murku stoi na filarze krótsza o wysokość murku albo reguła ją pomija i murek się tnie; kontrola skanu dla rodzajów spoza listy
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
