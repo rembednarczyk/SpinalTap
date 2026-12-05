@@ -28,10 +28,10 @@ const wayRoom = (w: { readonly line: readonly number[] }, reach: number) => {
   const zs = pts.map((p) => p[1]);
   return { pts, reach, minX: Math.min(...xs) - reach, maxX: Math.max(...xs) + reach, minZ: Math.min(...zs) - reach, maxZ: Math.max(...zs) + reach };
 };
-type WayRoom = ReturnType<typeof wayRoom>;
+export type WayRoom = ReturnType<typeof wayRoom>;
 
 /** A chunk's service roads and footways with their room, made once: they lie in its bounds (tested). */
-const keptWaysOf = perChunk((c): readonly WayRoom[] => [
+export const keptWaysOf = perChunk((c): readonly WayRoom[] => [
   ...(c.serviceWays ?? []).map((w) => wayRoom(w, w.width / 2 + SERVICE_GAP)),
   ...(c.footWays ?? []).map((w) => wayRoom(w, Math.max(FOOT_CLEAR, w.width / 2))),
 ]);
@@ -61,12 +61,12 @@ const keptWaysAt = (x: number, z: number): readonly WayRoom[] => {
 
 const edges = (poly: readonly Pt[]): [Pt, Pt][] => poly.map((a, i) => [a, poly[(i + 1) % poly.length]!]);
 
-/** Does a car's footprint at (x, z), facing yaw, keep its room off every service road's and footway's axis (its whole mapped width, G-189)? */
-export const clearOfKeptWays = (x: number, z: number, yaw: number, model: VehicleModel): boolean => {
+/** Does a car's footprint at (x, z), facing yaw, keep its room off the axis of every one of the ways (its whole mapped width, G-189)? */
+export const clearOfWaysAmong = (x: number, z: number, yaw: number, model: VehicleModel, ways: readonly WayRoom[]): boolean => {
   const corners = footprint(x, z, yaw, model, 0);
   const body = edges(corners);
   const r = Math.hypot(VEHICLE_SIZE[model].width, VEHICLE_SIZE[model].length) / 2;
-  return keptWaysAt(x, z).every(
+  return ways.every(
     (w) =>
       x + r < w.minX ||
       x - r > w.maxX ||
@@ -75,3 +75,6 @@ export const clearOfKeptWays = (x: number, z: number, yaw: number, model: Vehicl
       (!w.pts.some((p) => inside(p, corners)) && w.pts.every((p, i) => i === 0 || body.every(([c, d]) => segmentsGap(w.pts[i - 1]!, p, c, d) >= w.reach))),
   );
 };
+
+/** Does a car's footprint at (x, z), facing yaw, keep its room off every service road's and footway's axis near it? */
+export const clearOfKeptWays = (x: number, z: number, yaw: number, model: VehicleModel): boolean => clearOfWaysAmong(x, z, yaw, model, keptWaysAt(x, z));

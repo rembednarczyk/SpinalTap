@@ -20,7 +20,7 @@ const KERB_PARK_REACH = 1;
 /** A loop's point this much nearer the outline than `KERB_PARK_REACH` is on the strip (m): what pushing it out leaves of rounding. */
 const SLACK = 0.1;
 
-interface Strip {
+export interface Strip {
   /** Its place in the pass over the whole map. */
   readonly place: number;
   readonly ring: readonly Pt[];
@@ -32,7 +32,7 @@ interface Strip {
 
 /** A strip's outline and its box grown by the loop's reach and a metre, made once. */
 const STRIPS = new WeakMap<LublinCarParkData, Strip>();
-const stripOf = (p: LublinCarParkData): Strip => {
+export const stripOf = (p: LublinCarParkData): Strip => {
   let s = STRIPS.get(p);
   if (!s) {
     const ring = Array.from({ length: p.outline.length / 2 }, (_, i): Pt => [p.outline[2 * i]!, p.outline[2 * i + 1]!]);
@@ -85,9 +85,33 @@ const nearestOnRing = (x: number, z: number, ring: readonly Pt[]) => {
 
 const near = (s: Strip, x: number, z: number) => x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ;
 
+/** Is (x, z) in one of the strips, or nearer its outline than a loop is drawn? */
+export const onKerbParkAmong = (x: number, z: number, strips: readonly Strip[]): boolean =>
+  strips.some((s) => near(s, x, z) && (pointInPairRingEvenOdd(x, z, s.ring) || nearestOnRing(x, z, s.ring).d < KERB_PARK_REACH - SLACK));
+
 /** Is (x, z) in a kerb car park, or nearer its outline than a loop is drawn? */
-export const onKerbPark = (x: number, z: number): boolean =>
-  stripsAt(x, z).some((s) => near(s, x, z) && (pointInPairRingEvenOdd(x, z, s.ring) || nearestOnRing(x, z, s.ring).d < KERB_PARK_REACH - SLACK));
+export const onKerbPark = (x: number, z: number): boolean => onKerbParkAmong(x, z, stripsAt(x, z));
+
+/** A point pushed off by one strip, if it is in it or too near; null if not. */
+const pushedBy = (x: number, z: number, s: Strip): Pt | null => {
+  const inside = pointInPairRingEvenOdd(x, z, s.ring);
+  const q = nearestOnRing(x, z, s.ring);
+  if (!inside && q.d >= KERB_PARK_REACH) return null;
+  // Outside, straight away from its nearest point (round a corner too); inside, out across the nearest stretch, on the side of its normal off the ring.
+  const [nx, nz] =
+    !inside && q.d > 1e-3 ? [(x - q.x) / q.d, (z - q.z) / q.d] : pointInPairRingEvenOdd(q.x - q.tz * 0.05, q.z + q.tx * 0.05, s.ring) ? [q.tz, -q.tx] : [-q.tz, q.tx];
+  return [q.x + nx * KERB_PARK_REACH, q.z + nz * KERB_PARK_REACH];
+};
+
+/** A point pushed out of every one of the strips (in their order) it is in or too near: the pass over a whole list. */
+export const pushOffAmong = (p: Pt, strips: readonly Strip[]): Pt => {
+  let [x, z] = p;
+  for (const s of strips) {
+    if (!near(s, x, z)) continue;
+    [x, z] = pushedBy(x, z, s) ?? [x, z];
+  }
+  return [Math.round(x * 100) / 100, Math.round(z * 100) / 100];
+};
 
 /**
  * A point pushed out of every kerb car park it is in or too near, straight away from the nearest
@@ -100,14 +124,7 @@ const pushOff = (p: Pt): Pt => {
     const s = stripsAt(x, z).find((t) => t.place > last && near(t, x, z));
     if (!s) break;
     last = s.place;
-    const inside = pointInPairRingEvenOdd(x, z, s.ring);
-    const q = nearestOnRing(x, z, s.ring);
-    if (!inside && q.d >= KERB_PARK_REACH) continue;
-    // Outside, straight away from its nearest point (round a corner too); inside, out across the nearest stretch, on the side of its normal off the ring.
-    const [nx, nz] =
-      !inside && q.d > 1e-3 ? [(x - q.x) / q.d, (z - q.z) / q.d] : pointInPairRingEvenOdd(q.x - q.tz * 0.05, q.z + q.tx * 0.05, s.ring) ? [q.tz, -q.tx] : [-q.tz, q.tx];
-    x = q.x + nx * KERB_PARK_REACH;
-    z = q.z + nz * KERB_PARK_REACH;
+    [x, z] = pushedBy(x, z, s) ?? [x, z];
   }
   return [Math.round(x * 100) / 100, Math.round(z * 100) / 100];
 };
@@ -129,9 +146,9 @@ const resample = (loop: readonly Pt[], step: number): Pt[] => {
  * `KERB_PARK_REACH`, twice, as samples pushed round a strip's corner spread apart and the chord
  * between two cuts the corner; the loop as it was where no sample needs it.
  */
-export const offKerbParks = (loop: readonly Pt[]): Pt[] => {
+export const offKerbParks = (loop: readonly Pt[], push: (p: Pt) => Pt = pushOff): Pt[] => {
   const dense = resample(loop, 0.5);
-  const once = dense.map(pushOff);
+  const once = dense.map((p) => push(p));
   if (!once.some((p, i) => Math.hypot(p[0] - dense[i]![0], p[1] - dense[i]![1]) > 0.01)) return [...loop];
-  return resample(once, 0.5).map(pushOff);
+  return resample(once, 0.5).map((p) => push(p));
 };
