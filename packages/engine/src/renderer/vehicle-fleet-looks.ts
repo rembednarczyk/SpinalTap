@@ -4,6 +4,7 @@ import type { CityKit } from "./city-kit";
 import type { CloseUpFiles } from "./vehicle-closeup-files";
 import { CLOSE_UP_IDLE } from "./vehicle-closeup-pools";
 import { type VehicleTemplate, type VehicleTemplates, closeUpTemplate } from "./vehicle-models";
+import { VEHICLE_VARIANTS } from "./vehicle-variants";
 
 /** How much nearer another look must come than the one worn before its close-ups take the places (m). */
 export const LOOK_MARGIN = 2;
@@ -71,7 +72,9 @@ export class FleetLooks {
     this.fileOf.set(pair.look, { name: pair.closeUp, asked: this.clock });
     if (!file) return null;
     const key = `${m.view.model}:${pair.look}:${pair.paint}`;
-    if (!this.highs.has(key)) this.highs.set(key, closeUpTemplate(kit.data, file, pair.closeUp, m.view.model, pair.paint));
+    // Its look's livery's paint (Tessen's navy, ADR-0116) over the seed's.
+    const livery = VEHICLE_VARIANTS[m.view.model].find((v) => v.key === pair.look)?.livery;
+    if (!this.highs.has(key)) this.highs.set(key, closeUpTemplate(kit.data, file, pair.closeUp, m.view.model, pair.paint, livery));
     return this.highs.get(key) ?? null;
   }
 

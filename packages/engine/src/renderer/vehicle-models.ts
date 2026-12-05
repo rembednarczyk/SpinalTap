@@ -4,6 +4,7 @@ import { type CityProps, kitUvs, swatchAt } from "./city-props";
 import { TROLLEY_LIVERY, type VehicleVariant } from "./vehicle-variants";
 import { type WheelPart, wheelParts } from "./vehicle-wheels";
 import { type DoorPart, doorPart } from "./vehicle-door";
+import type { TemplateBeacon } from "./vehicle-hover-fx";
 import { solidDoor } from "./vehicle-door-shell";
 
 /**
@@ -29,6 +30,8 @@ export interface VehicleTemplate {
   readonly wheels?: readonly WheelPart[];
   /** Its driver's door the engine opens (a close-up's, `KitModel.door`, 21.11). */
   readonly door?: DoorPart;
+  /** Its light bar's lamps the engine flashes in turn (a hover's, `KitModel.beacon`, ADR-0116). */
+  readonly beacon?: TemplateBeacon;
 }
 
 /** The kit's model behind each car. */
@@ -60,13 +63,14 @@ const rest = (sink: GeometrySink, skin?: string): Omit<VehicleTemplate, "positio
 });
 
 /** A template from the sink; a close-up's wheels (vertex ranges) become its parts (`vehicle-wheels.ts`). */
-const toTemplate = (sink: GeometrySink, skin?: string, wheels?: readonly (readonly [number, number])[], door?: readonly [number, number]): VehicleTemplate => {
+const toTemplate = (sink: GeometrySink, skin?: string, wheels?: readonly (readonly [number, number])[], door?: readonly [number, number], beacon?: TemplateBeacon): VehicleTemplate => {
   const positions = Float32Array.from(sink.positions);
   return {
     positions,
     ...rest(sink, skin),
     ...(wheels ? { wheels: wheelParts(positions, wheels) } : {}),
     ...(door ? { door: doorPart(positions, door) } : {}),
+    ...(beacon ? { beacon } : {}),
   };
 };
 
@@ -129,7 +133,7 @@ const propsVehicle = (props: VehicleProps, m: KitModel, model: VehicleModel, col
     // a lined door has its own (4.12: the copy of its window showed as a black slab from the seat).
     const door = m.door && (m.doorLined ? m.door : solidDoor(sink, m.door));
     extra?.(sink);
-    return toTemplate(sink, m.skin, m.wheels, door);
+    return toTemplate(sink, m.skin, m.wheels, door, m.beacon);
   }
   for (let v = 0; v * 2 < m.uvs.length; v++) {
     const s = swatchAt(props.data, m.uvs[v * 2] ?? 0, m.uvs[v * 2 + 1] ?? 0);
@@ -140,7 +144,7 @@ const propsVehicle = (props: VehicleProps, m: KitModel, model: VehicleModel, col
     sink.colors.splice(v * 4, 3, r, g, b);
   }
   extra?.(sink);
-  return toTemplate(sink);
+  return toTemplate(sink, undefined, undefined, undefined, m.beacon);
 };
 
 /** A car of the kit stretched to its real size, its paint in the vertex colour. */
@@ -258,12 +262,12 @@ export const vehicleTemplates = (
 
 /**
  * The close-up of a look from its own file (`city/vehicles/<look>-hi.glb`, loaded when needed, 4.12),
- * fitted to the body in a paint (an index into PAINTS), as `vehicleTemplates` fits one of the props;
- * null when the file lacks it.
+ * fitted to the body in a paint (an index into PAINTS, or its look's `livery.paint`: Tessen's navy), as
+ * `vehicleTemplates` fits one of the props; null when the file lacks it.
  */
-export const closeUpTemplate = (data: CityKitData, file: CityProps, name: string, model: VehicleModel, paint: number): VehicleTemplate | null => {
+export const closeUpTemplate = (data: CityKitData, file: CityProps, name: string, model: VehicleModel, paint: number, livery?: VehicleVariant["livery"]): VehicleTemplate | null => {
   const m = file.models.get(name);
   if (!m) return null;
-  const color = PAINTS[paint] ?? PAINTS[0];
+  const color = livery?.paint ?? PAINTS[paint] ?? PAINTS[0];
   return propsVehicle({ data: file, uvs: kitUvs(file, data) }, m, model, () => color);
 };

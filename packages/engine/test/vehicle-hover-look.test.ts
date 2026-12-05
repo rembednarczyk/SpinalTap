@@ -1,0 +1,164 @@
+// @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
+import { readFileSync } from "node:fs";
+import { TESSEN_HOVER, VEHICLE_MODELS, VEHICLE_SIZE } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { hexRgb, parseCityKit } from "../src/renderer/city-kit-data";
+import { kitUvs, parseCityProps, swatchAt } from "../src/renderer/city-props";
+import { FACTION_COLORS } from "../src/renderer/faction-colors";
+import { placeTemplate } from "../src/renderer/vehicle-closeups";
+import { BEACON_PERIOD, HOVER_BOB, bobOf, darkLamp, hoverFx } from "../src/renderer/vehicle-hover-fx";
+import { type VehicleTemplate, closeUpTemplate, vehicleTemplates } from "../src/renderer/vehicle-models";
+import { VEHICLE_VARIANTS, pickVariant } from "../src/renderer/vehicle-variants";
+import { glbExtras } from "./vehicle-probes";
+
+/**
+ * Tessen's patrol car on repulsors (ADR-0116 stage 2): Karol Miklas's Merc Hovercar baked as `veh-tessen`
+ * (`tools/city_vehicle_hover.py`), its pods where the physics' repulsors push (`TESSEN_HOVER`: the drawing and the
+ * body of one shape), its versions within their budgets and the body's box, Tessen's navy and lights, the bar's
+ * halves flashing in turn and the car bobbing, all the renderer's. Positions as a template's: front +z, x as the
+ * core's (to the driver's right), y up from the ground under the hovering car.
+ */
+
+const bytesOf = (name: string): ArrayBuffer => {
+  const b = (readFileSync as (url: URL) => Uint8Array)(new URL(`../../app/public/city/${name}`, import.meta.url));
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+};
+const kit = parseCityKit(bytesOf("city-kit.glb"));
+const near = parseCityProps(bytesOf("vehicles/veh-tessen.glb"));
+const hiBytes = bytesOf("vehicles/veh-tessen-hi.glb");
+const hi = parseCityProps(hiBytes);
+const TESSEN = VEHICLE_VARIANTS["tessen-hover"][0]!;
+
+/** The box of a template's vertices `first`.. `first + count` (all by default). */
+const box = (t: VehicleTemplate, first = 0, count = t.vertexCount) => {
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (let v = first; v < first + count; v++) {
+    for (let k = 0; k < 3; k++) {
+      lo[k] = Math.min(lo[k]!, t.positions[3 * v + k]!);
+      hi[k] = Math.max(hi[k]!, t.positions[3 * v + k]!);
+    }
+  }
+  return { lo, hi };
+};
+
+const tris = (key: string): number => (near.models.get(key) ?? hi.models.get(key))!.indices.length / 3;
+
+describe("Tessen's patrol car (ADR-0116 stage 2)", () => {
+  it("is the patrol car's look alone: no civilian body wears it", () => {
+    expect(VEHICLE_VARIANTS["tessen-hover"].map((v) => v.key)).toEqual(["veh-tessen"]);
+    for (const model of VEHICLE_MODELS) expect(VEHICLE_VARIANTS[model].some((v) => v.key === "veh-tessen"), model).toBe(false);
+    expect(pickVariant("tessen-hover", 7, (k) => near.models.has(k))?.key).toBe("veh-tessen");
+  });
+
+  it("has its near, phone and far versions and its close-up within their budgets", () => {
+    expect(tris("veh-tessen")).toBeLessThanOrEqual(2500);
+    expect(tris("veh-tessen-lite")).toBeLessThanOrEqual(350);
+    expect(tris("veh-tessen-far")).toBeLessThanOrEqual(150);
+    expect(tris("veh-tessen-hi")).toBeLessThanOrEqual(12000);
+    expect(near.models.get("veh-tessen")!.closeUp).toBe("veh-tessen-hi");
+    expect(hi.models.get("veh-tessen-hi")!.skin).toBe("veh-tessen");
+    expect(hi.skins?.has("veh-tessen")).toBe(true);
+  });
+
+  it("fits every version in the body's box, its pods' undersides on the hover", () => {
+    const size = VEHICLE_SIZE["tessen-hover"];
+    const look = { data: near, uvs: kitUvs(near, kit) };
+    for (const lite of [false, true]) {
+      const t = vehicleTemplates(kit, "tessen-hover", 0, { props: look, variant: TESSEN, lite })!;
+      for (const v of [t.near, t.far]) {
+        const { lo, hi: top } = box(v);
+        expect(top[0]! - lo[0]!).toBeCloseTo(size.width, 1);
+        expect(top[2]! - lo[2]!).toBeCloseTo(size.length, 1);
+        // Its roof (and the bar's top) no higher than the body's, its lowest the pods' undersides.
+        expect(top[1]!).toBeLessThanOrEqual(size.height + 0.005);
+        expect(lo[1]!).toBeCloseTo(TESSEN_HOVER.repulsors.hover, 1);
+      }
+    }
+  });
+
+  it("draws its pods where the physics' repulsors push (TESSEN_HOVER)", () => {
+    const t = closeUpTemplate(kit, hi, "veh-tessen-hi", "tessen-hover", 0, TESSEN.livery)!;
+    const pods = glbExtras(hiBytes, "veh-tessen-hi").pods as { first: number; count: number }[];
+    expect(pods).toHaveLength(4);
+    pods.forEach((p, i) => {
+      const spec = TESSEN_HOVER.repulsors.pods[i]!;
+      const { lo } = box(t, p.first, p.count);
+      // The pod's foot: its vertices within 10 cm of its lowest (its rings lean out above it).
+      const foot = { lo: [Infinity, 0, Infinity], hi: [-Infinity, 0, -Infinity] };
+      for (let v = p.first; v < p.first + p.count; v++) {
+        if (t.positions[3 * v + 1]! > lo[1]! + 0.1) continue;
+        for (const k of [0, 2]) {
+          foot.lo[k] = Math.min(foot.lo[k]!, t.positions[3 * v + k]!);
+          foot.hi[k] = Math.max(foot.hi[k]!, t.positions[3 * v + k]!);
+        }
+      }
+      expect(Math.abs((foot.lo[0]! + foot.hi[0]!) / 2 - spec.x), `pod ${i} across`).toBeLessThan(0.03);
+      expect(Math.abs((foot.lo[2]! + foot.hi[2]!) / 2 - spec.z), `pod ${i} along`).toBeLessThan(0.03);
+      expect(Math.abs(lo[1]! - TESSEN_HOVER.repulsors.hover), `pod ${i} underside`).toBeLessThan(0.015);
+    });
+  });
+
+  it("wears Tessen's navy in every version and in the close-up, whatever the seed's paint", () => {
+    const navy = hexRgb(FACTION_COLORS.tessen!);
+    const look = { data: near, uvs: kitUvs(near, kit) };
+    for (const paint of [0, 3]) {
+      const t = vehicleTemplates(kit, "tessen-hover", paint, { props: look, variant: TESSEN })!;
+      const c = closeUpTemplate(kit, hi, "veh-tessen-hi", "tessen-hover", paint, TESSEN.livery)!;
+      // The palette's paint swatch (#c8ccd4) and the skin's tinted grey (the same) times the vertex colour: the navy.
+      const tint = hexRgb(TESSEN.livery!.paint!);
+      const shown = [0xc8, 0xcc, 0xd4].map((s, k) => (s / 255) * tint[k]!);
+      shown.forEach((v, k) => expect(Math.abs(v - navy[k]!), `channel ${k}`).toBeLessThan(2 / 255));
+      const same = (a: Float32Array, at: number) => [0, 1, 2].every((k) => Math.abs(a[at + k]! - tint[k]!) < 1e-6);
+      expect(same(c.colors, 0)).toBe(true);
+      const m = near.models.get("veh-tessen")!;
+      let painted = 0;
+      for (let v = 0; v < m.uvs.length / 2; v++) {
+        if (near.swatches[swatchAt(near, m.uvs[2 * v]!, m.uvs[2 * v + 1]!)]?.name !== "paint") continue;
+        painted++;
+        expect(same(t.near.colors, 4 * v), `vertex ${v}`).toBe(true);
+      }
+      expect(painted).toBeGreaterThan(100);
+    }
+  });
+
+  it("flashes its bar's halves in turn near and close up, its far version's bar shining whole", () => {
+    const look = { data: near, uvs: kitUvs(near, kit) };
+    const t = vehicleTemplates(kit, "tessen-hover", 0, { props: look, variant: TESSEN })!;
+    const c = closeUpTemplate(kit, hi, "veh-tessen-hi", "tessen-hover", 0, TESSEN.livery)!;
+    expect(t.far.beacon).toBeUndefined();
+    for (const v of [t.near, c]) {
+      const b = v.beacon!;
+      expect(b.red[1]).toBeGreaterThan(0);
+      expect(b.cyan[0]).toBe(b.red[0] + b.red[1]);
+      const pos = new Float32Array(v.positions.length);
+      const nor = new Float32Array(v.positions.length);
+      const tr = { position: { x: 10, y: 0, z: -4 }, yaw: 0.3, pitch: 0, speed: 0 };
+      // The red half lit, the cyan one folded into a point, then the other way round.
+      expect(darkLamp(0)).toBe("cyan");
+      expect(darkLamp(BEACON_PERIOD * 0.75)).toBe("red");
+      for (const dark of ["cyan", "red"] as const) {
+        placeTemplate(v, pos, nor, 0, tr, dark);
+        const span = (lamp: "red" | "cyan") => {
+          const [first, count] = b[lamp];
+          const xs = Array.from({ length: count }, (_, i) => pos[3 * (first + i)]!);
+          return Math.max(...xs) - Math.min(...xs);
+        };
+        expect(span(dark)).toBe(0);
+        expect(span(dark === "red" ? "cyan" : "red")).toBeGreaterThan(0.2);
+      }
+    }
+  });
+
+  it("bobs ±3 cm in a phase of its own, the simulation's transform untouched", () => {
+    const tr = { position: { x: 1, y: 2, z: 3 }, yaw: 0, pitch: 0, speed: 0 };
+    const ys = Array.from({ length: 64 }, (_, i) => hoverFx(17, tr, true, i * 0.05).tr.position.y - 2);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(HOVER_BOB + 1e-9);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(HOVER_BOB);
+    // A row of them out of step: their bobs at one moment spread over most of the swing.
+    const row = Array.from({ length: 8 }, (_, id) => bobOf(id + 1, 0));
+    expect(Math.max(...row) - Math.min(...row)).toBeGreaterThan(HOVER_BOB);
+    expect(tr.position.y).toBe(2);
+    expect(hoverFx(17, tr, false, 1)).toEqual({ tr, dark: null });
+  });
+});

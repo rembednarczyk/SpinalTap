@@ -26,7 +26,7 @@ const kit = parseCityKit(file("city-kit.glb"));
 const vehicleBytes = file("vehicle-props.glb");
 const vehicles = parseCityProps(vehicleBytes);
 /** The looks with files of their own (4.12, `city/vehicles/<look>.glb`), loaded with the props. */
-const looks = mergeCityProps(parseCityProps(file("vehicles/veh-porsche.glb")), parseCityProps(file("vehicles/veh-datsun.glb")));
+const looks = mergeCityProps(mergeCityProps(parseCityProps(file("vehicles/veh-porsche.glb")), parseCityProps(file("vehicles/veh-datsun.glb"))), parseCityProps(file("vehicles/veh-tessen.glb")));
 const props = mergeCityProps(mergeCityProps(parseCityProps(file("city-props.glb")), vehicles), looks);
 /** A look's models in its file: the props file's, or the look's own. */
 const fileOf = (key: string) => (looks.models.has(key) ? looks : vehicles);
@@ -94,6 +94,7 @@ describe("vehicle-props.glb (ADR-0058 stage 4)", () => {
     expect(used.find((u) => u.k === "veh-trolleybus")!.id).toBe("sketchfab-city-bus-5236");
     expect(used.find((u) => u.k === "veh-porsche")!.id).toBe("sketchfab-porsche-911-930-turbo");
     expect(used.find((u) => u.k === "veh-datsun")!.id).toBe("sketchfab-datsun-240k-gt");
+    expect(used.find((u) => u.k === "veh-tessen")!.id).toBe("sketchfab-merc-hovercar");
   });
 });
 
