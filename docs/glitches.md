@@ -2694,6 +2694,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: test sesji: nowa gra, Seki bez broni podchodzi na 3 m do kuriera m0 przed met_fixer i nie traci HP; po met_fixer walka jak dziś
 - 5.12, decyzja użytkownika „Reguła w AI”: Hebi spoza swojego terytorium nie zaczynają walki z nieuzbrojoną Seki przed met_fixer (najwyżej ostrzegają); obejmuje parę m0 i hebi-lookout przy Alchemii. Odrzucone: obecność pary po met_fixer, zostawić. Osobny PR w packages/sim/src/systems/ai po scaleniu #1393.
 
+### G-1121 beforeAll e2e z nową grą przekracza 90 s na wolnym runnerze CI
+- Ważność: S4 (test, nie gra); priorytet niski, bo powtórka przechodzi, ale czerwony shard kosztuje cykl · Zasięg: e2e startujące nową grę w beforeAll: smoke.spec.ts:148 (#1393, run na 03301a2d, powtórka 217 ms), npr-perf.spec.ts:95 (runy 47520950476 i 47490235675)
+- Opis: Weryfikacja r2 #1393: start strony i nowa gra w beforeAll czasem nie mieszczą się w 90 s na runnerze CI, przed jakimkolwiek krokiem testu; w powtórce ten sam test przechodzi. Ten sam wzór w innych PR-ach, niezwiązany z ich zmianą. Do ustalenia: co trwa długo przy rozruchu nowej gry na wolnym runnerze (ślad Playwright, długie zadania), bez podnoszenia limitu (ADR-0046). Pokrewne: G-132.
+- Status: zgłoszone (weryfikator #1393, 5.12)
+- Pakiet właściciela: e2e (QA), możliwa przyczyna w app (rozruch nowej gry)
+- Test przyjęcia: ślad rozruchu nowej gry z wolnego runnera z rozbiciem na fazy; po poprawce kilka przebiegów shardu bez przekroczenia, limit bez zmian
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
