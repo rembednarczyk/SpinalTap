@@ -1,8 +1,8 @@
 import { BinIndex } from "../mapcity/map-index";
 import { type Box2, type P2, boundsOf, pointInRing } from "../mapcity/polygon";
-import { type DroneLane, STEP, joinAxes, resample } from "./drone-lanes";
+import { type DroneLane, SAMPLES_A_STEP, STEP, joinSteps, resample } from "./drone-lanes";
 import type { PatrolAir } from "./patrol-air";
-import { type Steps, drain } from "./plan-steps";
+import { type Steps, drain, eachSteps } from "./plan-steps";
 import { PATROL_ALTITUDE, PATROL_BOB, PATROL_CEILING, PATROL_POP, PATROL_REACH, PATROL_SIZE, type PatrolLane } from "./patrol-flight";
 
 /**
@@ -54,16 +54,19 @@ const CANYON_ROOM = 8;
 
 const around = (p: P2, r: number): Box2 => ({ minX: p.x - r, maxX: p.x + r, minZ: p.z - r, maxZ: p.z + r });
 
-/** The queries of a plan: the street's surfaces by their 32 m bins, the band and the column. */
-const queries = (world: PatrolWorld, canyon: readonly DroneLane[]) => {
+/** Boxes put in their bins a step at a time. */
+const BOXES_A_STEP = 512;
+
+/** The queries of a plan: the street's surfaces by their 32 m bins, the band and the column; the bins made in steps. */
+function* querySteps(world: PatrolWorld, canyon: readonly DroneLane[]) {
   const floors: { p: P2; level: number }[] = canyon.flatMap((l) => l.points.map((p, i) => ({ p, level: l.levels[i] as number })));
   const floorIndex = new BinIndex();
-  floors.forEach((f, i) => floorIndex.add(i, around(f.p, 0)));
+  yield* eachSteps(floors, BOXES_A_STEP, (f, i) => floorIndex.add(i, around(f.p, 0)));
   /** The lowest foot of a canyon drone flying near `p`: its lane's level (the advertisers fly on it, ADR-0058 stage 7). */
   const canyonFloor = (p: P2): number => Math.min(Infinity, ...[...floorIndex.within(around(p, CANYON_ROOM))].map((i) => (floors[i] as { level: number }).level));
   const roads = world.roads.map((ring) => ({ ring }));
   const index = new BinIndex();
-  roads.forEach((r, i) => index.add(i, boundsOf(r.ring)));
+  yield* eachSteps(roads, BOXES_A_STEP, (r, i) => index.add(i, boundsOf(r.ring)));
   const onRoad = (p: P2): boolean => [...index.at(p.x, p.z)].some((i) => pointInRing(p, (roads[i] as { ring: readonly P2[] }).ring));
   const band = (p: P2, top: number): boolean => {
     const ground = world.surfaceAt(p.x, p.z);
@@ -94,7 +97,7 @@ const queries = (world: PatrolWorld, canyon: readonly DroneLane[]) => {
       return band(p, ceiling - ground + PATROL_SIZE.height) ? { roof, ceiling } : null;
     },
   };
-};
+}
 
 interface Sample {
   readonly p: P2;
@@ -106,16 +109,20 @@ interface Sample {
 /** The lanes of the city, in the order of the joined axes; `canyon`, the canyon drones' lanes (ADR-0058 stage 7) the columns keep under. */
 export const planPatrolLanes = (world: PatrolWorld, canyon: readonly DroneLane[] = []): PatrolLane[] => drain(patrolLaneSteps(world, canyon));
 
-/** The lanes of the city in steps, one joined axis a step (ADR-0115 C1: planned again in a slice of the frames). */
+/**
+ * The lanes of the city in steps (ADR-0115 C1: planned again in a slice of the frames): the queries' bins, then the
+ * joined axes, `SAMPLES_A_STEP` samples of one a step (C2: a long street's at once took 12-14 ms).
+ */
 export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[] = []): Steps<PatrolLane[]> {
-  const q = queries(world, canyon);
+  const q = yield* querySteps(world, canyon);
   const taken = new BinIndex();
   let takenId = 0;
   const lanes: PatrolLane[] = [];
-  for (const line of joinAxes(world.axes)) {
+  for (const line of yield* joinSteps(world.axes)) {
     const pts = resample(line);
     if ((pts.length - 1) * STEP < MIN_LANE) continue;
-    const samples: Sample[] = pts.map((p, i) => {
+    const samples: Sample[] = [];
+    yield* eachSteps(pts, SAMPLES_A_STEP, (p, i) => {
       const a = pts[Math.max(0, i - 1)] as P2;
       const b = pts[Math.min(pts.length - 1, i + 1)] as P2;
       const d = Math.hypot(b.x - a.x, b.z - a.z) || 1;
@@ -124,7 +131,7 @@ export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[
       const free = world.groundAt(p.x, p.z) !== null && [...taken.within(around(p, SEPARATION))].length === 0;
       // The last sample has no step on: only itself.
       const band = free && q.band(p, i + 1 < pts.length ? b : p, nx, nz);
-      return { p, band, column: band ? q.column(p) : null };
+      samples.push({ p, band, column: band ? q.column(p) : null });
     });
     for (const run of runsOf(samples)) {
       const lane = laneOf(run, world);

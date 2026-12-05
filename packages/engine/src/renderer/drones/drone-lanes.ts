@@ -1,7 +1,7 @@
 import { segmentParam } from "@seki/core";
 import { BinIndex } from "../mapcity/map-index";
 import { type Box2, type P2, boundsOf, pointInRing } from "../mapcity/polygon";
-import { type Steps, drain } from "./plan-steps";
+import { type Steps, drain, eachSteps } from "./plan-steps";
 
 /**
  * The drones' lanes over the street canyons (ADR-0058 stage 7), from rules on the map's data, no
@@ -78,7 +78,13 @@ const dist = (a: P2, b: P2): number => Math.hypot(a.x - b.x, a.z - b.z);
  * and the two carry on straight enough, turning a piece round as needed. Deterministic: pieces in
  * the given order, the first match wins.
  */
-export const joinAxes = (axes: readonly (readonly P2[])[]): P2[][] => {
+export const joinAxes = (axes: readonly (readonly P2[])[]): P2[][] => drain(joinSteps(axes));
+
+/** Pairs of pieces tried a step (ADR-0115 C2: the far ring's axes at once took 6-7 ms warm, 40 ms cold, and grow with the square of them). */
+const PAIRS_A_STEP = 2048;
+
+/** `joinAxes` in steps: `PAIRS_A_STEP` pairs tried a step. */
+export function* joinSteps(axes: readonly (readonly P2[])[]): Steps<P2[][]> {
   const lines = axes.filter((l) => l.length >= 2).map((l) => [...l]);
   const heading = (a: P2, b: P2): P2 => {
     const d = dist(a, b) || 1;
@@ -91,10 +97,21 @@ export const joinAxes = (axes: readonly (readonly P2[])[]): P2[][] => {
     const v = heading(b[0] as P2, b[1] as P2);
     return u.x * v.x + u.z * v.z >= JOIN_COS ? [...a, ...b.slice(1)] : null;
   };
+  const meet = (a: readonly P2[], b: readonly P2[]): boolean => {
+    const a0 = a[0] as P2;
+    const a1 = a[a.length - 1] as P2;
+    const b0 = b[0] as P2;
+    const b1 = b[b.length - 1] as P2;
+    return dist(a1, b0) < JOIN || dist(b1, a0) < JOIN || dist(a1, b1) < JOIN || dist(b0, a0) < JOIN;
+  };
+  let tried = 0;
   for (let i = 0; i < lines.length; i++) {
     for (let j = i + 1; j < lines.length; j++) {
+      if (++tried % PAIRS_A_STEP === 0) yield;
       const a = lines[i] as P2[];
       const b = lines[j] as P2[];
+      // Each of the four joins needs two ends within `JOIN`: most pairs meet at none, and are let go before any copy.
+      if (!meet(a, b)) continue;
       const joined = join(a, b) ?? join(b, a) ?? join(a, [...b].reverse()) ?? join([...b].reverse(), a);
       if (!joined) continue;
       lines[i] = joined;
@@ -104,7 +121,7 @@ export const joinAxes = (axes: readonly (readonly P2[])[]): P2[][] => {
     }
   }
   return lines;
-};
+}
 
 /** Points every `STEP` metres along a line, its last one included when it is over half a step on. */
 export const resample = (line: readonly P2[]): P2[] => {
@@ -137,11 +154,16 @@ const toRing = (p: P2, ring: readonly P2[]): number => {
   return best;
 };
 
-const indexOf = (rings: readonly { readonly ring: readonly P2[] }[]): BinIndex => {
+/** Rings' boxes put in their bins a step at a time. */
+const RINGS_A_STEP = 512;
+/** An axis's samples taken a step at a time: a long street's are over 10 ms of a frame at once. */
+export const SAMPLES_A_STEP = 8;
+
+function* indexSteps(rings: readonly { readonly ring: readonly P2[] }[]): Steps<BinIndex> {
   const index = new BinIndex();
-  rings.forEach((r, i) => index.add(i, boundsOf(r.ring)));
+  yield* eachSteps(rings, RINGS_A_STEP, (r, i) => index.add(i, boundsOf(r.ring)));
   return index;
-};
+}
 
 const around = (p: P2, r: number): Box2 => ({ minX: p.x - r, maxX: p.x + r, minZ: p.z - r, maxZ: p.z + r });
 
@@ -151,14 +173,14 @@ interface Sample {
   readonly level: number;
 }
 
-/** The queries a plan asks of the world: street surfaces, houses and landmarks by their 32 m bins. */
-const queries = (world: DroneWorld) => {
+/** The queries a plan asks of the world: street surfaces, houses and landmarks by their 32 m bins, the bins made in steps. */
+function* querySteps(world: DroneWorld) {
   const roads = world.roads.map((ring) => ({ ring }));
-  const roadIndex = indexOf(roads);
+  const roadIndex = yield* indexSteps(roads);
   const houses = world.buildings;
-  const houseIndex = indexOf(houses);
+  const houseIndex = yield* indexSteps(houses);
   const landmarks = houses.filter((h) => h.landmark);
-  const landmarkIndex = indexOf(landmarks);
+  const landmarkIndex = yield* indexSteps(landmarks);
   const onRoad = (p: P2): boolean => [...roadIndex.at(p.x, p.z)].some((i) => pointInRing(p, (roads[i] as { ring: readonly P2[] }).ring));
   const houseAt = (p: P2): DroneBuilding | null => {
     for (const i of houseIndex.at(p.x, p.z)) if (pointInRing(p, (houses[i] as DroneBuilding).ring)) return houses[i] as DroneBuilding;
@@ -198,21 +220,25 @@ const queries = (world: DroneWorld) => {
       return true;
     },
   };
-};
+}
 
 /** The lanes of the city, in the order of the joined axes. */
 export const planDroneLanes = (world: DroneWorld): DroneLane[] => drain(droneLaneSteps(world));
 
-/** The lanes of the city in steps, one joined axis a step (ADR-0115 C1: planned again in a slice of the frames). */
+/**
+ * The lanes of the city in steps (ADR-0115 C1: planned again in a slice of the frames): the queries' bins, then the
+ * joined axes, `SAMPLES_A_STEP` samples of one a step (C2: a long street's at once took 12-14 ms).
+ */
 export function* droneLaneSteps(world: DroneWorld): Steps<DroneLane[]> {
-  const q = queries(world);
+  const q = yield* querySteps(world);
   const taken = new BinIndex();
   let takenId = 0;
   const lanes: DroneLane[] = [];
-  for (const line of joinAxes(world.axes)) {
+  for (const line of yield* joinSteps(world.axes)) {
     const pts = resample(line);
     if ((pts.length - 1) * STEP < MIN_LANE) continue;
-    const samples: Sample[] = pts.map((p, i) => {
+    const samples: Sample[] = [];
+    yield* eachSteps(pts, SAMPLES_A_STEP, (p, i) => {
       const a = pts[Math.max(0, i - 1)] as P2;
       const b = pts[Math.min(pts.length - 1, i + 1)] as P2;
       const d = dist(a, b) || 1;
@@ -227,7 +253,7 @@ export function* droneLaneSteps(world: DroneWorld): Steps<DroneLane[]> {
       const clear = !q.byLandmark(p) && [...taken.within(around(p, SEPARATION))].length === 0;
       const level = Math.max((ground ?? 0) + MIN_AGL, roof + ROOF_CLEAR);
       const ok = ground !== null && (left !== null || right !== null) && clear && level <= ground + MAX_AGL && q.streetBand(p, next, nx, nz);
-      return { p, ok, level };
+      samples.push({ p, ok, level });
     });
     for (const run of runsOf(samples)) {
       const lane = laneOf(run);

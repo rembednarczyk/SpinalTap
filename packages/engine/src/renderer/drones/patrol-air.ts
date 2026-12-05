@@ -1,6 +1,7 @@
 import { segmentParam } from "@seki/core";
 import { BinIndex } from "../mapcity/map-index";
 import { type Box2, type P2, boundsOf, pointInRing } from "../mapcity/polygon";
+import { type Steps, drain, eachSteps } from "./plan-steps";
 
 /**
  * The air over the pedestrian streets as the low patrols see it (ADR-0058 stage 7b): what stands
@@ -47,17 +48,40 @@ const around = (p: P2, r: number): Box2 => ({ minX: p.x - r, maxX: p.x + r, minZ
 /** The widest pad of a prism and the widest post, for the bins searched round a point (m). */
 const REACH = 6;
 
+/** Prisms and posts put in their bins a step at a time (ADR-0115 C2: the city's tens of thousands of cable points at once took 8-14 ms). */
+const BINNED_A_STEP = 512;
+
+interface AirBins {
+  readonly prisms: BinIndex;
+  readonly posts: BinIndex;
+}
+
+function* binSteps(prisms: readonly AirPrism[], posts: readonly AirPost[]): Steps<AirBins> {
+  const bins = { prisms: new BinIndex(), posts: new BinIndex() };
+  yield* eachSteps(prisms, BINNED_A_STEP, (p, i) => bins.prisms.add(i, boundsOf(p.ring)));
+  yield* eachSteps(posts, BINNED_A_STEP, (p, i) => bins.posts.add(i, around(p, p.r)));
+  return bins;
+}
+
+/** The air with its bins made in steps: the same air as `new PatrolAir`. */
+export function* patrolAirSteps(prisms: readonly AirPrism[], posts: readonly AirPost[]): Steps<PatrolAir> {
+  return new PatrolAir(prisms, posts, yield* binSteps(prisms, posts));
+}
+
 /** The prisms and posts of the air, by their 32 m bins. */
 export class PatrolAir {
-  private readonly prismIndex = new BinIndex();
-  private readonly postIndex = new BinIndex();
+  private readonly prismIndex: BinIndex;
+  private readonly postIndex: BinIndex;
 
+  /** `bins`: those made in steps (`patrolAirSteps`), else made now. */
   constructor(
     readonly prisms: readonly AirPrism[],
     readonly posts: readonly AirPost[],
+    bins?: AirBins,
   ) {
-    prisms.forEach((p, i) => this.prismIndex.add(i, boundsOf(p.ring)));
-    posts.forEach((p, i) => this.postIndex.add(i, around(p, p.r)));
+    const made = bins ?? drain(binSteps(prisms, posts));
+    this.prismIndex = made.prisms;
+    this.postIndex = made.posts;
   }
 
   /** The highest top of what stands within `r` of (x, z), -Infinity for nothing. */
