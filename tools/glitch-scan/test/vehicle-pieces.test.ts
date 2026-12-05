@@ -60,21 +60,25 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     expect(vehicleFaults("sedan", "near", box(-w / 2, -0.1, -l / 2, w / 2, h, l / 2))).toHaveProperty("vehicle-floating");
   });
 
-  it("finds a skin's source colour left lit amid its paint, not its own decals, lamps or greys (#1378)", () => {
-    // A tinted grey field of 64 texels with a speck of 2 x 2 in the middle, in the kit's alpha code (ADR-0022).
-    const skin = (rgb: [number, number, number], alpha: number) => {
+  it("finds a skin's source colour or white left lit amid its paint, not its own decals, lamps, lines or white parts (#1378)", () => {
+    // A tinted grey field of 64 texels with a speck of 2 x 2 in the middle (or a lit quarter, `part`), in the kit's
+    // alpha code (ADR-0022).
+    const skin = (rgb: [number, number, number], alpha: number, part = false) => {
       const data = new Uint8Array(64 * 64 * 4);
       for (let i = 0; i < 64 * 64; i++) data.set([153, 153, 153, 128], 4 * i);
-      for (let y = 30; y < 32; y++) for (let x = 30; x < 32; x++) data.set([...rgb, alpha], 4 * (y * 64 + x));
+      const [lo, hi] = part ? [32, 64] : [30, 32];
+      for (let y = lo; y < hi; y++) for (let x = lo; x < hi; x++) data.set([...rgb, alpha], 4 * (y * 64 + x));
       return { width: 64, height: 64, data };
     };
     const own = ["#4fa85c"];
-    // The Merc's cream yellow, lit as it is: a remnant.
+    // The Merc's cream yellow, lit as it is, and a white speck: remnants.
     expect(sourceRemnants(skin([247, 232, 171], 255), own)).toEqual({ count: 4, at: [30, 30] });
-    // Its own stripe's green, a lamp self-lit, a chrome's white, a dark panel line: none.
+    expect(sourceRemnants(skin([235, 235, 230], 255), own).count).toBe(4);
+    // Its own stripe's green, a lamp self-lit, a dark panel line: none.
     expect(sourceRemnants(skin([79, 168, 92], 255), own).count).toBe(0);
     expect(sourceRemnants(skin([247, 232, 171], 0), own).count).toBe(0);
-    expect(sourceRemnants(skin([235, 235, 230], 255), own).count).toBe(0);
     expect(sourceRemnants(skin([90, 40, 20], 255), own).count).toBe(0);
+    // A white part the source keeps lit (a bumper's lip): its edges and its corner amid the paint are not specks.
+    expect(sourceRemnants(skin([235, 235, 230], 255, true), own).count).toBe(0);
   });
 });

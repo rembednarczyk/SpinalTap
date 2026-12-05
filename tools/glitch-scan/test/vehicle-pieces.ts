@@ -117,7 +117,10 @@ export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () =
     /** A vehicle hanging over the road or sunk into it. */
     "vehicle-floating": check("vehicle-floating"),
     ...closeUps,
-    /** A skin keeping its source's colour amid its paint, lit and untinted (#1378: the Merc's yellow round its star). */
+    /**
+     * A skin keeping its source's colour or white amid its paint, lit and untinted (#1378: the Merc's yellow round its
+     * star, the white specks of its bumper's lip half grown into by the paint).
+     */
     "vehicle-skin-remnant": () => skinRemnants(kit, look),
   };
 };
@@ -145,7 +148,7 @@ const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps):
   }
   return [...skins].flatMap(([skin, data]) => {
     const { count, at } = sourceRemnants(decodePng(data.skins!.get(skin)!.color, inflateSync), OWN_DECALS);
-    return count > 0 ? [{ at: `skin ${skin}`, what: `${count} texels of the source's colour amid the paint, the first at ${at!.join(",")}` }] : [];
+    return count > 0 ? [{ at: `skin ${skin}`, what: `${count} texels of the source's colour or white amid the paint, the first at ${at!.join(",")}` }] : [];
   });
 };
 

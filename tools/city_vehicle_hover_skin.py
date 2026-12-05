@@ -131,16 +131,44 @@ def _grow(seed, allowed, steps):
     return out
 
 
+def _islands(mask):
+    """The size of each texel's island in `mask` (8-connected; 0 off it), by breadth-first flood fill."""
+    from collections import deque
+    size = np.zeros(mask.shape, np.int64)
+    seen = ~mask
+    n, m = mask.shape
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if seen[y0, x0]:
+            continue
+        seen[y0, x0] = True
+        island, queue = [(y0, x0)], deque([(y0, x0)])
+        while queue:
+            y, x = queue.popleft()
+            for yy in range(max(0, y - 1), min(n, y + 2)):
+                for xx in range(max(0, x - 1), min(m, x + 2)):
+                    if not seen[yy, xx]:
+                        seen[yy, xx] = True
+                        island.append((yy, xx))
+                        queue.append((yy, xx))
+        ys, xs = zip(*island)
+        size[ys, xs] = len(island)
+    return size
+
+
 def _paint_mask(base):
-    """The paint's texels: the source's yellow (`is_paint`) and its pale highlights (`PALE`, grown from it), but in
-    the lamps' regions (their amber). A highlight left out stays the source's cream, lit and untinted amid the navy (#1378)."""
+    """The paint's texels: the source's yellow (`is_paint`) and its pale highlights (`PALE`: small islands of a cream
+    or a white grown from it, seeded region growing with a mask: none in `keep`), but in the lamps' regions (their
+    amber). A highlight left out stays the source's cream, lit and untinted amid the navy; a white part grown into
+    goes navy in part, cut ragged (#1378: the front bumper's lip, its corners and the sills)."""
     from city_vehicle_hover import _in, hsv, is_paint
     yy, xx = np.mgrid[0:base.shape[0], 0:base.shape[1]]
     uv = np.stack([xx, yy], -1)
     h, s, v = hsv(base)
-    warm = (h < 70) | (h > 330)
-    pale = warm & (s > T.PALE['saturation'][0]) & (s <= T.PALE['saturation'][1]) & (v > T.PALE['value'])
-    out = _grow(is_paint(base), pale, T.PALE['reach'])
+    pale = ((h < 70) | (h > 330) | (s <= T.PALE['grey'])) & (s <= T.PALE['saturation']) & (v > T.PALE['value'])
+    small = pale & (_islands(pale) < T.PALE['island'])
+    for box in T.PALE['keep']:
+        small &= ~_in(box, uv)
+    out = _grow(is_paint(base), small, T.PALE['reach'])
     for name, box in T.REGIONS:
         if name in ('headlamp', 'taillamp', 'lamps', 'stud'):
             out &= ~_in(box, uv)
@@ -199,4 +227,8 @@ if __name__ == '__main__':
     for i, (x, y, w, h) in enumerate(boxes):
         for (a, b, c, d) in boxes[i + 1:]:
             assert x + w <= a or a + c <= x or y + h <= b or b + d <= y, (x, y, a, b)
+    # Islands: a diagonal pair is one (8-connected), a lone texel apart another.
+    spots = np.zeros((5, 5), bool)
+    spots[0, 0] = spots[1, 1] = spots[4, 4] = True
+    assert _islands(spots)[1, 1] == 2 and _islands(spots)[4, 4] == 1 and _islands(spots)[2, 2] == 0
     print('ok')

@@ -25,12 +25,15 @@ export const paintGrey = (skin: Rgba): number => {
 
 /** The kit's alpha code for a texel lit as it is (ADR-0022): neither tinted nor self-lit. */
 const LIT = 255;
-/** A remnant's neighbourhood (texels on a side of 2048, as many in proportion on a smaller skin) and its tinted share. */
+/**
+ * A remnant's neighbourhood (texels on a side of 2048, as many in proportion on a smaller skin) and its tinted share: a
+ * speck or a thin strip amid the paint lies at 0.7 or more, the edge or the corner of a white part the source keeps lit
+ * (the Merc's bumper's lip, its sills) at 0.5-0.65 (#1378).
+ */
 const AROUND = 6;
-const AMID = 0.5;
-/** A remnant's colour: bright and coloured (the source's paint, a cream or a yellow), not a grey, a white or a black. */
+const AMID = 0.7;
+/** A remnant's brightness: a cream, a yellow, a white or a light grey, not a dark panel line or rust. */
 const BRIGHT = 0.6;
-const COLOURED = 0.15;
 /** How near a colour of the bake's own decals (a faction's, `faction-colors.ts`) a texel is taken for one of them. */
 const OWN = 0.12;
 
@@ -39,9 +42,9 @@ const rgbOf = (hex: string): [number, number, number] => [1, 3, 5].map((k) => pa
 
 /**
  * Where a skin keeps its source's colour amid its paint (#1378: the Merc Hovercar's yellow round the boot lid's star,
- * lit and untinted amid Tessen's navy): texels lit as they are (not tinted, not self-lit), bright and coloured, at
- * least half of whose neighbourhood is tinted, but for the colours of the bake's own decals (`own`, e.g. a Porsche's
- * stripe in Hebi's green). Their count and the first's texel.
+ * lit and untinted amid Tessen's navy; the white specks a paint grown into the bumper's white lip left): texels lit as
+ * they are (not tinted, not self-lit), bright, of any hue, most of whose neighbourhood is tinted, but for the colours
+ * of the bake's own decals (`own`, e.g. a Porsche's stripe in Hebi's green). Their count and the first's texel.
  */
 export const sourceRemnants = (skin: Rgba, own: readonly string[]): { readonly count: number; readonly at: readonly [number, number] | null } => {
   const { width: w, height: h, data } = skin;
@@ -68,7 +71,7 @@ export const sourceRemnants = (skin: Rgba, own: readonly string[]): { readonly c
       if (data[i + 3] !== LIT) continue;
       const c = [data[i]! / 255, data[i + 1]! / 255, data[i + 2]! / 255];
       const v = Math.max(...c);
-      if (v <= BRIGHT || (v - Math.min(...c)) / v < COLOURED) continue;
+      if (v <= BRIGHT) continue;
       if (decals.some((d) => d.every((k, j) => Math.abs(k - c[j]!) < OWN))) continue;
       if (tintedAround(x, y) < AMID) continue;
       count++;

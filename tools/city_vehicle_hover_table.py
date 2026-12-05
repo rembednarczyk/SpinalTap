@@ -79,12 +79,14 @@ TAILLAMPS = ((0.15, -0.05, -1.0), (0.36, 0.08, -0.75))
 # The brand's stars drawn in the skin, painted over with what is round them: (u, v, radius) texels (the bonnet's, the
 # boot lid's, its ring some 20 texels across round (312, 897), and the third's).
 STARS = [(310, 122, 13), (312, 897, 13), (812, 842, 22)]
-# The paint's pale highlights (the boot lid's under its star, the cream along the panels' edges, pink by the rust):
-# the source's yellow washed out to a cream, warm, its saturation between these (`is_paint`'s 0.35 its top), bright,
-# joined to the paint
-# (grown from it texel by texel, `reach` steps at most); the skin's paint too (not the parts', so the versions'
-# triangles stay as they are).
-PALE = {'saturation': (0.08, 0.35), 'value': 0.5, 'reach': 64}
+# The paint's pale highlights (the boot lid's round and under its star, the cream along the panels' edges): the
+# source's yellow washed out to a cream or a white, bright, warm or grey, its saturation under `is_paint`'s 0.35, in
+# islands of fewer than `island` texels (8-connected), joined to the paint (grown from it texel by texel, `reach`
+# steps at most) but in the boxes `keep` (texels); the skin's paint too (not the parts', so the versions' triangles
+# stay as they are). The source's white parts stay its white (#1378): the sills (some 3100 texels) and the front
+# bumper's corners (800) as larger islands; its lip and the rims of its vents, in islands of every size, in `keep`
+# (the front bumper's region of `REGIONS`).
+PALE = {'saturation': 0.35, 'grey': 0.08, 'value': 0.5, 'island': 200, 'reach': 64, 'keep': [(165, 10, 465, 112)]}
 
 # The parts' roles in the palette's versions (`city_kit_palette.SWATCHES`); a pod's dark texels its `tyre`.
 ROLES = {'paint': 'paint', 'mirror': 'paint', 'glass': 'glass-dark', 'headlamp': 'headlight', 'taillamp': 'taillight', 'grille': 'metal',

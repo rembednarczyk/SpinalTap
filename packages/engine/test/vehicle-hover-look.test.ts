@@ -134,6 +134,33 @@ describe("Tessen's patrol car (ADR-0116 stage 2)", () => {
     }
   });
 
+  it("keeps the source's white parts whole in its close-up's skin: the front bumper's lip, its corners, the sills", () => {
+    // Each part's box in the skin's texels (2048; the source's 1024 twice) and its mirror's: the share of its texels
+    // lit as they are and bright (the white the source paints them). The paint grown into one of them (#1378) left
+    // the lip's right half 0.13 to its left's 0.33, the corners 0.03-0.04 and the sills none.
+    const skin = decodePng(hi.skins!.get("veh-tessen")!.color, inflate);
+    const lit = ([x0, y0, x1, y1]: readonly number[]) => {
+      let n = 0;
+      for (let y = y0!; y < y1!; y++) {
+        for (let x = x0!; x < x1!; x++) {
+          const i = 4 * (y * skin.width + x);
+          if (skin.data[i + 3] === 255 && Math.max(skin.data[i]!, skin.data[i + 1]!, skin.data[i + 2]!) > 0.6 * 255) n++;
+        }
+      }
+      return n / ((x1! - x0!) * (y1! - y0!));
+    };
+    const parts = [
+      { name: "lip", least: 0.3, boxes: [[340, 36, 630, 110], [630, 36, 920, 110]] },
+      { name: "corner", least: 0.6, boxes: [[60, 320, 112, 404], [1130, 320, 1180, 404]] },
+      { name: "sill", least: 0.6, boxes: [[60, 750, 92, 1242], [1150, 696, 1182, 1234]] },
+    ];
+    for (const { name, least, boxes } of parts) {
+      const [a, b] = boxes.map(lit) as [number, number];
+      expect(Math.min(a, b), name).toBeGreaterThan(least);
+      expect(Math.abs(a - b), `${name}: its mirror's`).toBeLessThan(0.06);
+    }
+  });
+
   it("flashes its bar's halves in turn near and close up, its far version's bar shining whole", () => {
     const look = { data: near, uvs: kitUvs(near, kit) };
     const t = vehicleTemplates(kit, "tessen-hover", 0, { props: look, variant: TESSEN })!;
