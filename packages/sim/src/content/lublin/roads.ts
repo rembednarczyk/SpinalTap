@@ -1,5 +1,8 @@
-import { MAP_CHUNKS } from "./sites";
-import type { LublinChunkData } from "./types";
+import { lazy, lazyArray } from "../lazy";
+import { type Box, chunkReach, perChunk } from "./chunk-reach";
+import { MAP_CHUNKS } from "./map-chunks";
+import { LUBLIN_MAP_CHUNKS } from "./map-table";
+import type { LublinChunkData, LublinMapChunkData } from "./types";
 
 /**
  * The map's streets as whole ways for the traffic (ADR-0050): the clipped OSM pieces of each
@@ -130,20 +133,136 @@ const joinPieces = (pieces: readonly Piece[]): { pts: Pt[]; half: Reach[]; lanes
   return lines.map((l) => ({ pts: l.pts, half: l.half, lanes: most(l.by) }));
 };
 
-/** Every street of the map that carries traffic, as whole polylines, longest first within a name. */
-export const ROAD_CHAINS: readonly RoadChain[] = (() => {
-  const groups = new Map<string, { name: string; kind: string; use: StreetUse; district: LublinChunkData["district"]; oneway: boolean; pieces: Piece[] }>();
-  for (const c of MAP_CHUNKS) {
-    for (const p of piecesOf(c)) {
+/** A street's pieces of one key as the pass over the map meets them, and where its first piece is listed (`[chunk, piece]`). */
+interface Group {
+  readonly name: string;
+  readonly kind: string;
+  readonly use: StreetUse;
+  readonly district: LublinChunkData["district"];
+  readonly oneway: boolean;
+  readonly at: readonly [number, number];
+  readonly pieces: Piece[];
+}
+
+/** A chunk's pieces of the streets that carry traffic, in its streets' order. */
+const ownPieces = perChunk(piecesOf);
+
+/** The pieces of the chunks (in the table's order) grouped by key, in the order of each key's first piece; only those named `name` when given. */
+const groupsOf = (chunks: readonly (readonly [LublinChunkData, number])[], name?: string): Group[] => {
+  const groups = new Map<string, Group>();
+  for (const [c, ci] of chunks) {
+    ownPieces(c).forEach((p, pi) => {
+      if (name !== undefined && p.name !== name) return;
       const piece = { pts: p.pts, half: p.half, directed: p.directed, lanes: p.lanes };
       const g = groups.get(p.key);
       if (g) g.pieces.push(piece);
-      else groups.set(p.key, { name: p.name, kind: p.kind, use: p.use, district: c.district, oneway: p.oneway, pieces: [piece] });
-    }
+      else groups.set(p.key, { name: p.name, kind: p.kind, use: p.use, district: c.district, oneway: p.oneway, at: [ci, pi], pieces: [piece] });
+    });
   }
-  const out: RoadChain[] = [];
-  for (const g of groups.values()) for (const { pts, half, lanes } of joinPieces(g.pieces)) out.push({ name: g.name, kind: g.kind, use: g.use, district: g.district, points: pts, half, oneway: g.oneway, lanes });
-  return out;
-})();
+  return [...groups.values()];
+};
+
+/** A chain and its place in the whole map's list: its key's first piece, then its place among its key's chains. */
+interface Placed {
+  readonly chain: RoadChain;
+  readonly at: readonly [number, number, number];
+}
+
+const chainsOfGroups = (groups: readonly Group[]): Placed[] =>
+  groups.flatMap((g) =>
+    joinPieces(g.pieces).map(({ pts, half, lanes }, n) => ({
+      chain: { name: g.name, kind: g.kind, use: g.use, district: g.district, points: pts, half, oneway: g.oneway, lanes },
+      at: [g.at[0], g.at[1], n] as const,
+    })),
+  );
+
+const byPlace = (a: Placed, b: Placed): number => a.at[0] - b.at[0] || a.at[1] - b.at[1] || a.at[2] - b.at[2];
+
+/** The streets of a city of chunks, street by street (ADR-0115 B3b2). */
+export interface StreetChains {
+  /** Every chain, in the order of their first pieces (the table's, then each chunk's). */
+  all(): RoadChain[];
+  /** The chains of the streets a chunk lists, whole, in that order: the same objects for every chunk. */
+  of(c: LublinChunkData): readonly RoadChain[];
+  /** The chains of the streets listed by the chunks whose bounds come within `reach` of the box, in that order. */
+  near(box: Box, reach: number): RoadChain[];
+  /** The chunks a street named `name` is made of, in the table's order: the content its chains read. */
+  reach(name: string): readonly LublinChunkData[];
+}
+
+/**
+ * The streets of `chunks` (the table, in its order), street by street, each made when first asked
+ * for from the chunks listing its name in the tiles' `map` layer (`layer`, which the game holds
+ * for the whole city, ADR-0115 B3a): the whole street, so a chain takes the lanes of most of its
+ * length and joins across every seam, and a city with only some tiles in memory gives the points,
+ * ends, lanes and way of the whole map's, or fails out loud. The layer names no street without a
+ * name, so such a street reads every chunk (none today, tested).
+ *
+ * A chain's points lie in the bounds of chunks listing its street, or within `JOIN` of them where
+ * two pieces join, so `near` with a box and a reach finds every chain with a point that close.
+ */
+export const streetChainsOf = (chunks: readonly LublinChunkData[], layer: readonly LublinMapChunkData[]): StreetChains => {
+  const order = new Map(chunks.map((c, i) => [c.id, i]));
+  const named = lazy(() => {
+    const out = new Map<string, number[]>();
+    for (const m of layer) {
+      const at = order.get(m.id)!;
+      for (const s of m.streets) {
+        const list = out.get(s.name) ?? [];
+        if (!list.includes(at)) list.push(at);
+        out.set(s.name, list);
+      }
+    }
+    for (const list of out.values()) list.sort((a, b) => a - b);
+    return out;
+  });
+  const reachOf = (name: string): readonly (readonly [LublinChunkData, number])[] =>
+    (name ? (named().get(name) ?? []) : chunks.map((_, i) => i)).map((i) => [chunks[i]!, i] as const);
+  const streets = new Map<string, readonly Placed[]>();
+  const street = (name: string): readonly Placed[] => {
+    let found = streets.get(name);
+    if (!found) {
+      found = chainsOfGroups(groupsOf(reachOf(name), name));
+      streets.set(name, found);
+    }
+    return found;
+  };
+  const ofChunks = (cs: readonly LublinChunkData[]): RoadChain[] =>
+    [...new Set(cs.flatMap((c) => ownPieces(c).map((p) => p.name)))]
+      .flatMap(street)
+      .sort(byPlace)
+      .map((p) => p.chain);
+  const own = new Map<LublinChunkData, readonly RoadChain[]>();
+  const index = chunkReach(chunks);
+  return {
+    all: () => ofChunks(chunks),
+    of: (c) => {
+      if (!own.has(c)) own.set(c, ofChunks([c]));
+      return own.get(c)!;
+    },
+    near: (box, reach) => ofChunks(index.near(box, reach + JOIN)),
+    reach: (name) => reachOf(name).map(([c]) => c),
+  };
+};
+
+/**
+ * The pass over the whole map at once, as before the chains per street (ADR-0115 B3b2): the chains
+ * of all the streets of `chunks` in the order of their first pieces. What `ROAD_CHAINS` and the
+ * chains per chunk are tested against.
+ */
+export const wholeMapChains = (chunks: readonly LublinChunkData[] = MAP_CHUNKS): RoadChain[] =>
+  chainsOfGroups(groupsOf(chunks.map((c, i) => [c, i] as const))).map((p) => p.chain);
+
+/** The map's streets, street by street. */
+export const STREET_CHAINS: StreetChains = streetChainsOf(MAP_CHUNKS, LUBLIN_MAP_CHUNKS);
+
+/** Every street of the map that carries traffic, as whole polylines, in the order of their first pieces; computed on first use. */
+export const ROAD_CHAINS: readonly RoadChain[] = lazyArray(() => STREET_CHAINS.all());
+
+/** The chains of the streets a chunk lists, whole, in `ROAD_CHAINS`' order. */
+export const chainsOf = (c: LublinChunkData): readonly RoadChain[] => STREET_CHAINS.of(c);
+
+/** The chains with a point within `reach` of the box (and maybe a few more), in `ROAD_CHAINS`' order. */
+export const chainsNear = (box: Box, reach: number): RoadChain[] => STREET_CHAINS.near(box, reach);
 
 export { CARRIAGEWAY, onRoad, surfaceLiftAt, surfacesAt, waterSurfaceAt } from "./surfaces";
