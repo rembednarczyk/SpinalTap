@@ -83,3 +83,13 @@ export const RAMPS: readonly Ramp[] = lazyArray(() => [...MAP_CHUNKS.flatMap(ste
 export const FLIGHT_RAMPS: readonly Ramp[] = lazyArray(() => MAP_CHUNKS.flatMap(flightRamps));
 /** The stretches of the ways walked on foot too steep on the terrain (G-755), laid last at an even grade on the flights' finer grid (`terrain.ts`). */
 export const STEEP_WAYS: readonly SteepWay[] = lazyArray(() => MAP_CHUNKS.flatMap(ways));
+
+/**
+ * How far from a chunk's bounds lie the chunks whose content its shaped terrain reads (m), the
+ * map's tiles a chunk needs in memory (ADR-0115 B3b). The seams read the cells of the neighbours'
+ * neighbours (`seams.ts`), a cell the grid shaped by the items within `ITEM_REACH`, their ramps the
+ * decks within `CONTEXT` and the listings within twice `LISTED_OVERHANG`: on the map of 5.12 the
+ * farthest is 693 m (two chunks across and the items' reach), with a margin. `terrain-tiles.test.ts`
+ * checks it on the chunks reaching farthest.
+ */
+export const TERRAIN_RANGE = 720;
