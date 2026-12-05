@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
-import { VEHICLE_MODELS, VEHICLE_SIZE, type VehicleModel, driverSeat, isDrivable, vehicleSpec } from "../../../packages/core/src";
+import { VEHICLE_MODELS, VEHICLE_SIZE, type VehicleModel, bodySpec, driverSeat, hoverSpec, isDrivable } from "../../../packages/core/src";
 import { parseCityKit } from "../../../packages/engine/src/renderer/city-kit-data";
 import { type CityProps, kitUvs, mergeCityProps, parseCityProps } from "../../../packages/engine/src/renderer/city-props";
 import { type VehicleProps, type VehicleTemplate, closeUpTemplate, paintOf, vehicleTemplates } from "../../../packages/engine/src/renderer/vehicle-models";
 import { VEHICLE_VARIANTS, type VehicleVariant, pickVariant } from "../../../packages/engine/src/renderer/vehicle-variants";
 import type { ParkedCar } from "../../../packages/sim/src/content/parked-cars";
-import { openRays, seatFaults, windowHits } from "../../../packages/engine/test/vehicle-probes";
+import { glbExtras, openRays, seatFaults, windowHits } from "../../../packages/engine/test/vehicle-probes";
 
 /**
  * The street's vehicles of ADR-0058 stage 4 as the renderer draws them, against the bodies the
@@ -17,7 +17,9 @@ import { openRays, seatFaults, windowHits } from "../../../packages/engine/test/
  * fallbacks before it loads (the kit's cars with the boxes far away, the procedural trolleybus)
  * are not looks. And every look's close-up (`-hi`, in the props or a file of its own, 4.12) on every
  * body it fits, once: against its body as the others, and on the bodies she drives from its seat
- * (`vehicle-probes.ts`: her seat's room, the cabin closed round her, her window clear).
+ * (`vehicle-probes.ts`: her seat's room, the cabin closed round her, her window clear). Tessen's patrol car on
+ * repulsors too (ADR-0116, `LOOKED`), though no body of the city wears it yet: its lowest the pods' undersides at
+ * its hover, her seat its file's (`seat`: the simulation's is a car's until stage 3).
  */
 
 type Finding = { readonly at: string; readonly what: string };
@@ -29,8 +31,10 @@ const OUT_TROLLEY = 0.04;
 /** The share of its body's length and width a look must cover. */
 const COVER_LENGTH = 0.97;
 const COVER_WIDTH = 0.9;
-/** How far its lowest point may stand off the road (m). */
+/** How far its lowest point may stand off the road (m), a hover's off its hover. */
 const OFF_ROAD = 0.05;
+/** The bodies whose looks the scan checks: the city's and the patrol car (ADR-0116 stage 2). */
+const LOOKED: readonly VehicleModel[] = [...VEHICLE_MODELS, "tessen-hover"];
 
 const extent = (t: VehicleTemplate) => {
   const min = [Infinity, Infinity, Infinity];
@@ -58,7 +62,8 @@ export const vehicleFaults = (model: VehicleModel, lod: VehicleLod, t: VehicleTe
   if (max[2] - min[2] < length * COVER_LENGTH || max[0] - min[0] < width * COVER_WIDTH) {
     out["vehicle-short-of-body"] = `${lod} ${(max[0] - min[0]).toFixed(2)} x ${(max[2] - min[2]).toFixed(2)} for ${width} x ${length}`;
   }
-  if (min[1] > OFF_ROAD || min[1] < -0.01) out["vehicle-floating"] = `${lod} lowest at ${min[1].toFixed(2)} m`;
+  const ground = hoverSpec(model)?.repulsors.hover ?? 0;
+  if (min[1] > ground + OFF_ROAD || min[1] < ground - 0.01) out["vehicle-floating"] = `${lod} lowest at ${min[1].toFixed(2)} m`;
   return out;
 };
 
@@ -72,7 +77,7 @@ export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () =
   let memo: Map<string, Partial<Record<string, string>>> | null = null;
   const kit = parseCityKit(file("city-kit.glb"));
   // The looks with files of their own (4.12) come with the props, as in the game.
-  const props = ["veh-porsche", "veh-datsun"].reduce((p, k) => mergeCityProps(p, parseCityProps(file(`vehicles/${k}.glb`))), parseCityProps(file("vehicle-props.glb")));
+  const props = ["veh-porsche", "veh-datsun", "veh-tessen"].reduce((p, k) => mergeCityProps(p, parseCityProps(file(`vehicles/${k}.glb`))), parseCityProps(file("vehicle-props.glb")));
   const look = { data: props, uvs: kitUvs(props, kit) };
   const has = (k: string) => kit.models.has(k) || props.models.has(k);
   const keyOf = (model: VehicleModel, v: VehicleVariant | null) => `${model}:${v?.key ?? "procedural"}`;
@@ -81,7 +86,7 @@ export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () =
   const faults = (): Map<string, Partial<Record<string, string>>> => {
     if (memo) return memo;
     memo = new Map();
-    for (const model of VEHICLE_MODELS) {
+    for (const model of LOOKED) {
       for (const variant of VEHICLE_VARIANTS[model]) {
         const pair = vehicleTemplates(kit, model, 0, { props: look, variant });
         const lite = vehicleTemplates(kit, model, 0, { props: look, variant, lite: true });
@@ -111,6 +116,14 @@ export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () =
   };
 };
 
+/** Where she sits in a look's close-up: the simulation's seat, its height a hover's file's (`seat`, ADR-0116). */
+const seatIn = (model: VehicleModel, name: string): { readonly x: number; readonly y: number; readonly z: number } => {
+  const seat = driverSeat(bodySpec(model));
+  if (!hoverSpec(model)) return seat;
+  const hips = (glbExtras(file(`vehicles/${name}.glb`), name).seat as number[] | undefined)?.[1];
+  return { ...seat, y: hips ?? seat.y };
+};
+
 type CloseUpKind = "vehicle-closeup-off-body" | "vehicle-closeup-short-of-body" | "vehicle-closeup-floating" | "vehicle-closeup-seat" | "vehicle-closeup-cabin-open" | "vehicle-closeup-window";
 
 /**
@@ -125,12 +138,12 @@ const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps)
   const faults = (): Map<string, Partial<Record<CloseUpKind, string>>> => {
     if (memo) return memo;
     memo = new Map();
-    for (const model of VEHICLE_MODELS) {
+    for (const model of LOOKED) {
       for (const variant of VEHICLE_VARIANTS[model]) {
         const pair = vehicleTemplates(kit, model, 0, { props: look, variant });
         const name = pair?.closeUp ?? `${variant.key}-hi`;
         if (pair?.closeUp && !files.has(name)) files.set(name, parseCityProps(file(`vehicles/${name}.glb`)));
-        const t = pair?.high ?? (pair?.closeUp ? closeUpTemplate(kit, files.get(name)!, name, model, 0) : null);
+        const t = pair?.high ?? (pair?.closeUp ? closeUpTemplate(kit, files.get(name)!, name, model, 0, variant.livery) : null);
         if (!t) continue;
         const box = vehicleFaults(model, "hi", t);
         const f: Partial<Record<CloseUpKind, string>> = {
@@ -139,7 +152,7 @@ const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps)
           ...(box["vehicle-floating"] ? { "vehicle-closeup-floating": box["vehicle-floating"] } : {}),
         };
         if (isDrivable(model)) {
-          const seat = driverSeat(vehicleSpec(model));
+          const seat = seatIn(model, name);
           const [room, open, window] = [seatFaults(t, seat), openRays(t, seat), windowHits(t, seat)];
           if (room.length) f["vehicle-closeup-seat"] = room.join("; ");
           if (open.length) f["vehicle-closeup-cabin-open"] = `${open.length} rays out (az/el): ${open.join(" ")}`;

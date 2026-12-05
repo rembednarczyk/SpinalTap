@@ -44,6 +44,14 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     expect(windowHits(slab(-1), seat)).toEqual([]);
   });
 
+  it("measures a hover's lowest point from its hover, not from the road (ADR-0116)", () => {
+    const t = VEHICLE_SIZE["tessen-hover"];
+    const at = (y: number) => box(-t.width / 2, y, -t.length / 2, t.width / 2, t.height, t.length / 2);
+    expect(vehicleFaults("tessen-hover", "hi", at(0.6))).toEqual({});
+    expect(vehicleFaults("tessen-hover", "near", at(0))).toHaveProperty("vehicle-floating");
+    expect(vehicleFaults("tessen-hover", "far", at(0.7))).toHaveProperty("vehicle-floating");
+  });
+
   it("finds a look short of its body, and one off the road", () => {
     expect(vehicleFaults("sedan", "near", box(-w / 2, 0, -l / 2 + 0.4, w / 2, h, l / 2))).toHaveProperty("vehicle-short-of-body");
     expect(vehicleFaults("sedan", "near", box(-w / 3, 0, -l / 2, w / 3, h, l / 2))).toHaveProperty("vehicle-short-of-body");
