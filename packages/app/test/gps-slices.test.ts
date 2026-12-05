@@ -3,7 +3,7 @@ import type { ClockPort } from "@seki/core";
 import { PLAYER_SPAWN } from "@seki/sim";
 import { type MapMarkerVm, type MapRouteVm, createUiStore } from "@seki/ui";
 import { GpsController } from "../src/controllers/gps-controller";
-import { type GpsGoal, createGpsTracker } from "../src/gps/gps-tracker";
+import { type GpsGoal, createGpsTracker, gpsSlice } from "../src/gps/gps-tracker";
 import { findRoute, pullStraight, routeSteps } from "../src/gps/route";
 import { BLOCKED, WALK, type WalkGrid } from "../src/gps/walk-grid";
 import { buildWalkGrid, pagedWalkGrid } from "../src/gps/walk-pages";
@@ -136,6 +136,12 @@ describe("the GPS route's search in slices (ADR-0115 B3)", () => {
     while (!shown.at(-1) && shown.length < 5000) shown.push(gps.frame(START, target, true).mapRoute);
     expect(shown.length).toBeGreaterThan(1);
     expect(shown.at(-1)?.to).toBe("target");
+  });
+
+  it("takes a share of a slow frame, but only the usual slice after a long gap (a tab back from the background)", () => {
+    expect(gpsSlice(16)).toBe(4);
+    expect(gpsSlice(200)).toBe(10);
+    expect(gpsSlice(5000)).toBe(4);
   });
 
   it("takes a step a frame however slow the frames are", () => {

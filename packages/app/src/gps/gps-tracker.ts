@@ -40,13 +40,14 @@ const RESEARCH_AFTER = 4;
 /** The player's end of the shown route moves in steps of this (m). */
 const PLAYER_SNAP = 1;
 
-/** The search's slice of a frame (ms), or this share of a slow one (a software renderer's second-long frames) up to `SLICE_MAX_MS`. */
+/** The search's slice of a frame (ms), or this share of a slow one (a weak phone's), at most 12.5 ms. */
 const SLICE_MS = 4;
 const SLICE_SHARE = 0.05;
-const SLICE_MAX_MS = 100;
+/** A gap longer than this is no frame but a pause (a tab in the background, a breakpoint): the usual slice after it (ms). */
+const GAP_MS = 250;
 
 /** The search's slice of a frame `frameMs` long; it always takes a step a frame, so a slow one still gets on. */
-export const gpsSlice = (frameMs: number): number => Math.min(SLICE_MAX_MS, Math.max(SLICE_MS, SLICE_SHARE * frameMs));
+export const gpsSlice = (frameMs: number): number => (frameMs > GAP_MS ? SLICE_MS : Math.max(SLICE_MS, SLICE_SHARE * frameMs));
 
 const snap = (v: number, step: number) => Math.round(v / step) * step;
 
