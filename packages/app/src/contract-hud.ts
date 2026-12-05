@@ -49,6 +49,7 @@ export const questDebriefVm = (e: DomainEvents["QuestDebrief"], locale: Locale =
   styleBonus: 0,
   seconds: null,
   deductions: e.deductions,
+  paid: e.paid,
 });
 
 /**

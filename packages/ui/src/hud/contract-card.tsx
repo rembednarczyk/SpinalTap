@@ -32,9 +32,12 @@ export const formatSeconds = (s: number): string => {
 /** Seconds the card stays up when nobody closes it. */
 const CARD_SECONDS = 15;
 
-/** What the card says was paid: the rate and the bonuses, less what the giver kept back. */
+/**
+ * What the card says was paid: what the giver reports as paid, or the rate and the bonuses less
+ * what was kept back, never below zero (lines kept back larger than the rate pay nothing, ADR-0108).
+ */
 export const debriefTotal = (d: ContractDebriefVm): number =>
-  d.reward + d.bonus + d.styleBonus - (d.deductions ?? []).reduce((sum, x) => sum + x.amount, 0);
+  d.paid ?? Math.max(0, d.reward + d.bonus + d.styleBonus - (d.deductions ?? []).reduce((sum, x) => sum + x.amount, 0));
 
 /**
  * The pay lines: the rate, then a contract's condition and style bonuses and its time, then

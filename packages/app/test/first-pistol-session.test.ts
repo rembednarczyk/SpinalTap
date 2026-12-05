@@ -103,7 +103,7 @@ describe("the first pistol comes from Kaito (decision of 5.12)", () => {
     expect(card.rate).toBe(525);
     expect(card.paid).toBe(card.rate - KAITO_PISTOL_PRICE);
     expect(session.sim.domain.wallet.eddies - before).toBe(card.paid);
-    expect(ui.getState().debrief).toMatchObject({ rank: null, reward: 525, deductions: [{ label: "item.unity9.name", amount: 300 }], seconds: null });
+    expect(ui.getState().debrief).toMatchObject({ rank: null, reward: 525, deductions: [{ label: "item.unity9.name", amount: 300 }], seconds: null, paid: 225 });
   });
 
   it("gives a save from before the change (pistol from the start, no meeting yet) no second gun and no charge", async () => {

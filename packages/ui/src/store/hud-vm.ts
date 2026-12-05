@@ -82,6 +82,8 @@ export interface ContractDebriefVm {
   readonly seconds: number | null;
   /** What the giver kept back (the first pistol), each a catalog key and the amount; the total is net of them. */
   readonly deductions?: readonly DebriefDeductionVm[];
+  /** What reached the wallet when the giver says so (a story job's pay never goes below zero); the card's total. */
+  readonly paid?: number;
   /** The contract's variation when the simulation reports one (ADR-0032). */
   readonly variation?: ContractVariationVm;
 }
