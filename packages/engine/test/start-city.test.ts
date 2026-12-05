@@ -1,5 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { type PrepareStage, type RenderPort, SCENERY_NEAR_RADIUS } from "@seki/core";
+import { type PrepareStage, type RenderPort, SCENERY_NEAR_RADIUS, type Vec3, type ViewDescriptor } from "@seki/core";
 import { ScenerySync, WORLD_SCENERY_CATALOG, groundY } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { FreeCamera, RawTexture, Scene, Vector3 } from "../src/babylon";
@@ -8,7 +8,7 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import type { CharacterViews } from "../src/renderer/character-views";
 import type { Cell } from "../src/renderer/mapcity/map-cells";
 import { MapCity, type MapView } from "../src/renderer/mapcity/map-city";
-import { type P2, distanceToBox } from "../src/renderer/mapcity/polygon";
+import { type P2, centroid, distanceToBox } from "../src/renderer/mapcity/polygon";
 import { RendererLoading, START_REACH, cityBuild } from "../src/renderer/renderer-loading";
 import type { Stage } from "../src/renderer/stage";
 
@@ -17,7 +17,8 @@ import type { Stage } from "../src/renderer/stage";
  * (the scenery's near ring) and the city stage ends with them; the cells beyond come in the game's
  * frames, a slice each, nearest first. A load far from the start waits for the cells round the
  * save's place. The renderer's loading part is the real one over a NullEngine scene; the city gets
- * the buildings of the scenery's rings (the ground would only make it slow).
+ * the buildings of the scenery's rings (the ground of the whole city would only make it slow), and
+ * where its picture is compared the water and the ground by the start and by the reach's edge.
  */
 
 const START = { x: 319.6, z: -64.9 };
@@ -27,7 +28,23 @@ const START = { x: 319.6, z: -64.9 };
  */
 const SAVED = { x: 1020, z: 685 };
 
-const world = () => {
+/** What a world's map city takes of the scenery: a view and where it stands. */
+type Keep = (view: ViewDescriptor, at: Vec3) => boolean;
+const buildings: Keep = (view) => view.kind === "building";
+/**
+ * The buildings, every water and the ground whose middle lies by the start or by the edge of its
+ * reach (`START_REACH` ± 150 m), where cells in reach meet cells left for the game (#1376's check).
+ * The ground of the whole city would make the test some 4 s slower.
+ */
+const groundAndWater: Keep = (view, at) => {
+  if (view.kind !== "ground") return view.kind === "building";
+  if (view.surface === "water" || view.surface === "basin") return true;
+  const c = centroid(view.outline.map((p) => ({ x: p.x + at.x, z: p.z + at.z })));
+  const d = Math.hypot(c.x - START.x, c.z - START.z);
+  return d < 100 || Math.abs(d - START_REACH) < 150;
+};
+
+const world = (keep: Keep = buildings) => {
   const scene = new Scene(new NullEngine());
   const materials = new ToonMaterials(scene);
   // Each look at the clock takes 10 ms: a slice of the frame (8 ms) builds one cell.
@@ -35,7 +52,7 @@ const world = () => {
   const city = new MapCity({ scene, materials, shadow: null, quality: "high", signAtlas: RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene), now: () => (clock += 10) });
   const port = {
     spawn: (id, view, t) => {
-      if (view.kind === "building") city.spawn(id, view as MapView, t.position);
+      if (keep(view, t.position)) city.spawn(id, view as MapView, t.position);
     },
     despawn: (id) => city.despawn(id),
   } as Partial<RenderPort> as RenderPort;
@@ -117,15 +134,19 @@ describe("the start's city behind the loading screen (ADR-0115 B1)", () => {
     w.scene.dispose();
   });
 
-  it("ends the city stage with the cells round the start as a flush of everything builds them", async () => {
-    const w = world();
+  it("ends the city stage with the cells round the start as a flush of everything builds them, their ground and water too", async () => {
+    const w = world(groundAndWater);
     await w.prepare(START);
-    const whole = world();
+    const whole = world(groundAndWater);
     for (let f = 0; f < 3; f++) whole.frame(START, true);
     expect(whole.due()).toHaveLength(0);
     const round = (c: Cell) => w.inReach(c, START);
     const shown = w.picture(round);
     expect(shown.size).toBeGreaterThan(20);
+    // What is compared holds ground in cells by the reach's edge, next to cells left for the game, and water.
+    const kept = [...w.cells.values()].filter(round);
+    expect(kept.filter((c) => c.ground !== null && distanceToBox(START.x, START.z, c.bounds) > START_REACH - 150).length).toBeGreaterThan(5);
+    expect(kept.filter((c) => c.water !== null).length).toBeGreaterThan(0);
     expect(shown).toEqual(whole.picture(round));
     w.scene.dispose();
     whole.scene.dispose();
