@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { type AudioListenerPose, ROOM_DETAIL_SHAPES } from "@seki/core";
-import { BRIDGE_DOWNPIPE, INTERIORS, PAVILION_CENTRE, PAVILION_LADDER, REN_SPOT, T1_CART, T1_EXTRACT, TETSU_TABLE, interiorAt } from "@seki/sim";
-import { ROOM_SOUNDS, ROOM_SOUND_NEAR, THROUGH_WALL, roomEmitters, roomMix } from "../src/audio/room-sound-map";
+import { type AudioListenerPose, ROOM_DETAIL_SHAPES, SCENERY_NEAR_RADIUS, SCENERY_NEAR_UNLOAD_RADIUS } from "@seki/core";
+import { BRIDGE_DOWNPIPE, INTERIORS, PAVILION_CENTRE, PAVILION_LADDER, REN_SPOT, T1_CART, T1_EXTRACT, TETSU_TABLE, WORLD_SCENERY, WORLD_SCENERY_CATALOG, interiorAt, tierOf } from "@seki/sim";
+import { ROOM_SOUNDS, ROOM_SOUND_NEAR, THROUGH_WALL, roomEmittersOf, roomMix } from "../src/audio/room-sound-map";
 import { SynthAudio } from "../src/audio/synth-audio";
+import { chunkEmitters } from "../src/audio/room-emitter-ring";
 import { FakeAudioContext, type FakeNode, ManualTimer } from "./fixtures/fake-audio-context";
 
 /*
@@ -10,7 +11,7 @@ import { FakeAudioContext, type FakeNode, ManualTimer } from "./fixtures/fake-au
  * an emitter in its room, heard whole there and dull through the walls, and the loops exist only near one.
  */
 
-const EMITTERS = roomEmitters();
+const EMITTERS = roomEmittersOf(WORLD_SCENERY);
 const pose = (x: number, y: number, z: number): AudioListenerPose => ({ position: { x, y, z }, yaw: 0, speed: 0 });
 const aquarium = EMITTERS.find((e) => e.sound === "pump" && e.room === "neon-koi");
 /** Neon Koi's floor: the listener's position is her feet. */
@@ -171,5 +172,51 @@ describe("the rooms' soundscape in the synth", () => {
     expect(audio.probe.positional.rooms.active).toBe(true);
     audio.stopAll();
     expect(audio.probe.positional.rooms.active).toBe(false);
+  });
+});
+
+describe("the rooms' emitters per chunk (ADR-0115 C1)", () => {
+  const near = (at: { x: number; z: number }) =>
+    new Set(
+      WORLD_SCENERY_CATALOG.chunks()
+        .filter((c) => Math.hypot(Math.max(c.bounds.minX - at.x, 0, at.x - c.bounds.maxX), Math.max(c.bounds.minZ - at.z, 0, at.z - c.bounds.maxZ)) <= SCENERY_NEAR_RADIUS)
+        .map((c) => c.id),
+    );
+  /** The whole city's emitters cut to the chunks in the near ring round a place. */
+  const cut = (at: { x: number; z: number }) => roomEmittersOf(WORLD_SCENERY.filter((s) => tierOf(s) === "near" && near(at).has(s.chunk)));
+  const key = (e: { position: { x: number; y: number; z: number }; sound: string }) => `${e.sound}@${e.position.x},${e.position.y},${e.position.z}`;
+  const START = { x: 319.6, y: 0, z: -64.9 };
+  const NABRZEZE = { x: 2690, y: 0, z: 100 };
+
+  it("hears round her the emitters of the chunks in the near ring, the same however she came, and the whole city's mix", () => {
+    const ring = chunkEmitters();
+    const fresh = ring(START);
+    expect(fresh.map(key).sort()).toEqual(cut(START).map(key).sort());
+    // Not the whole city's: the Nabrzeże's are 1.8 km off, out of the ring.
+    expect(fresh.length).toBeLessThan(EMITTERS.length);
+    expect(ring(START)).toBe(fresh);
+    expect(ring(NABRZEZE).map(key).sort()).toEqual(cut(NABRZEZE).map(key).sort());
+    const back = ring(START);
+    expect(back).toEqual(fresh);
+    // By every emitter heard there the mix is the whole city's.
+    for (const e of fresh) {
+      const p = pose(e.position.x + 1, e.position.y, e.position.z + 1);
+      const whole = roomMix(p, EMITTERS);
+      const mine = roomMix(p, back);
+      expect(mine.room).toBe(whole.room);
+      expect(mine.nearest).toBeCloseTo(whole.nearest, 9);
+      for (const s of ROOM_SOUNDS) expect(mine.layers[s].gain, `${s} by ${key(e)}`).toBeCloseTo(whole.layers[s].gain, 9);
+    }
+  });
+
+  it("keeps a chunk in the ring past its radius till the unload radius (hysteresis)", () => {
+    const ring = chunkEmitters();
+    const c = WORLD_SCENERY_CATALOG.chunks().find((x) => x.id === "stare-miasto-0-0")!;
+    const at = (d: number) => ({ x: c.bounds.maxX + d, y: 0, z: (c.bounds.minZ + c.bounds.maxZ) / 2 });
+    const has = (list: readonly { position: { x: number; z: number } }[]) => list.some((e) => e.position.x >= c.bounds.minX && e.position.x <= c.bounds.maxX && e.position.z >= c.bounds.minZ && e.position.z <= c.bounds.maxZ);
+    expect(has(ring(at(SCENERY_NEAR_RADIUS + 1)))).toBe(false);
+    expect(has(ring(at(SCENERY_NEAR_RADIUS - 1)))).toBe(true);
+    expect(has(ring(at(SCENERY_NEAR_UNLOAD_RADIUS - 1)))).toBe(true);
+    expect(has(ring(at(SCENERY_NEAR_UNLOAD_RADIUS + 1)))).toBe(false);
   });
 });

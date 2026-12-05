@@ -1,10 +1,12 @@
+import type { EntityId, Vec3 } from "@seki/core";
 import type { Scene, Vector3 } from "../babylon";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { RenderQuality } from "../npr/quality";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CityProps } from "./city-props";
 import { groundLift } from "./ground-lift";
-import { MapCity } from "./mapcity/map-city";
+import { MapCity, type MapView } from "./mapcity/map-city";
+import { HeldScenery } from "./scenery-held";
 import { sightBlocked } from "./mapcity/sight";
 import { SiteTexts } from "./mapcity/construction/site-signs";
 import { FaraHoloState } from "./mapcity/fara-holo-signs";
@@ -31,6 +33,8 @@ export class MapCitySlot {
   readonly siteTexts = new SiteTexts();
   /** The fara's hologram on or off (ADR-0108), kept for a city made later. */
   readonly faraHolo = new FaraHoloState();
+  /** The chunks of the game's scenery whose views the map city holds (ADR-0115 C1): what the drones' lanes are planned from. */
+  readonly held = new HeldScenery();
 
   constructor(private readonly deps: MapCitySlotDeps) {}
 
@@ -50,6 +54,20 @@ export class MapCitySlot {
       if (props) this.city.setProps(props);
     }
     return this.city;
+  }
+
+  /** A map view comes in (made with the city if it is the first), its chunk held. */
+  spawn(id: EntityId, view: MapView, at: Vec3): void {
+    this.get().spawn(id, view, at);
+    this.held.spawn(id);
+  }
+
+  /** A view goes out of the map city; false when it is not the city's. */
+  despawn(id: EntityId): boolean {
+    if (!this.city?.has(id)) return false;
+    this.city.despawn(id);
+    this.held.despawn(id);
+    return true;
   }
 
   /** Feet lift on the map's surfaces (ADR-0045), or on the old street's sidewalks without map data. */

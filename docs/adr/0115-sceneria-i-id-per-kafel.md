@@ -324,7 +324,8 @@ Z plikami z main pada 9 z 9 (8 w pliku, który nie ma nowych funkcji, i pierwszy
 |---|---|---|
 | pierwsza synchronizacja scenerii na starcie, na zimno (osobny proces, 4 pary, load 2,6–2,8) | 446–536 ms | 406–445 ms |
 | pamięć zajęta przez tę synchronizację | 14,7 MB | 12,6 MB |
-| widoki podane portowi na starcie | 7619 | 7619 |
+| wywołania `spawn` portu na starcie (sceneria i byty) | 7619 | 7619 |
+| w tym widoki scenerii | 7543 | 7543 |
 | sesja aplikacji: `setup`, nowa gra i pierwsza klatka (8 par, load 4,4–5,4) | mediana 5970 ms | 5823 ms (−3,7% w parach, połowa par −5,8…+3,7%) |
 | heap po nowej grze w sesji aplikacji | 232,5–232,6 MB | 230,2 MB |
 | `Simulation.create` Lublina bez aplikacji (6 par, load 4,1–4,8) | 884–1088 ms | 835–1045 ms (bez zmiany: tworzenie symulacji nie czyta scenerii) |
@@ -384,6 +385,76 @@ Zrobione: budżet przebudowy komórek z §2, indeks gruntów w `touch`, `despawn
   - `room-sound-map` jako emitery per chunk z pierścienia bliskiego;
   - `far-city` jako zastępniki tylko w pierścieniu dalekim;
   - `skyline.ts` nie czyta widoków, tylko `MEGA_SITES` i tablicę układu. `skyline-landmarks` szuka budynków zamku po id w `LUBLIN_CHUNKS` wszystkich chunków; przy całym Lublinie wystarczy chunk pod punktem.
+
+#### Wykonanie (C1, 5.12)
+Czterej czytelnicy całego `WORLD_SCENERY` w engine z punktu 5 czytają chunki w pierścieniach. Kod:
+- `renderer/scenery-held.ts`: `sceneryIndex` (id widoku → chunk, pierścień i numer, z zakresów `viewId` kafla) i `HeldScenery` (chunki × pierścienie, które trzyma miasto mapy; `MapCitySlot.spawn` i `despawn`);
+- `renderer/drones/lane-planner.ts` i `plan-steps.ts`: trasy dronów i patroli jako zadanie w krokach;
+- `renderer/mapcity/fixed-furniture.ts`: `chunkedFurniture`;
+- `audio/room-emitter-ring.ts`: `chunkEmitters`, a `room-sound-map.ts` ma czyste `roomEmittersOf(views)`.
+
+**Kto czytał całe miasto (main 3151d853).**
+
+| czytelnik | kiedy (przeglądarka, load 1,2) | przeglądarka | node, z gotową listą |
+|---|---|---|---|
+| `RoomScape` (`roomEmitters`) | przy rozruchu, 1,9 s po starcie strony; buduje całą listę | 833 ms lista + 4 ms emitery | lista na zimno 1422 ms, emitery 6 ms |
+| `WORLD_FURNITURE` (tablica w kolejności, `worldSceneryId`) | pierwsza bariera, 2,3 s | 7 ms | 8 ms (`worldSceneryId` 2 ms) |
+| `cityDroneWorld` + plan dronów | pierwsza klatka ekranu tytułowego z miastem mapy, ok. 8,0 s, w jednej klatce | 20 + 35 ms | 52 + 67 ms |
+| `cityPatrolWorld` + plan patroli | ta sama klatka | 185 + 37 ms | 303 + 92 ms (z nawierzchnią 50 ms) |
+
+Ekran ładowania i pierwsza klatka gry nie czytały nic z tej listy: wszystko działo się przy rozruchu i w jednej klatce tytułu (ok. 280 ms).
+
+**Jak działa.**
+- **Trasy.** `LanePlanner` planuje z chunków, które trzyma renderer: drony kanionu nad chunkami pierścienia dalekiego (budynki, nawierzchnie, osie ulic), patrole nad ulicami pieszymi pierścienia bliskiego, wśród budynków dalekiego i mebli bliskiego. Id budynków z `viewId` katalogu zamiast `worldSceneryId`. Gdy chunk × pierścień wchodzi albo wychodzi, plan liczy się od nowa jako generator z `yield` co 256 widoków, po każdym budynku z ramą i po każdej osi, w plasterku klatki `frameSlice` (`RendererLoading.cityBuild().slice`: nieskończony za ekranem ładowania, w klatce referencyjnej i w grze krokowanej). Do końca stary plan lata dalej, co najmniej jeden krok na klatkę. Kanion zostaje, gdy zmienia się tylko pierścień bliski. Ostatni plan jest pamiętany po zbiorze chunków: nowa gra czyści renderer i pierwsza synchronizacja trzyma te same chunki, więc planu nie liczy się drugi raz za ekranem ładowania.
+- **Meble barier.** Blok ma meble, gdy którykolwiek widok miasta kładzie tam kawałek inny niż bariera; pytane są tylko chunki, których granice poszerzone o `PIECE_REACH` (256 m) dotykają bloku. Do C1 obowiązywało „widok przed nim w całej liście”. Dla wszystkich 3473 barier miasta obie reguły dają ten sam blok (sonda), a nowa nie potrzebuje kolejności całej listy. Najdalszy kawałek leży 196 m za swoim chunkiem (detal pokoju w `podzamcze-1-1`); test pilnuje, żeby był w `PIECE_REACH`.
+- **Emitery pokoi.** Emitery chunków pierścienia bliskiego wokół słuchacza, z histerezą pierścienia, każdy chunk liczony raz, w kolejności tabeli. Pokój słychać najdalej 16 m, a dźwięki pokoi buduje się w 18 m od niego, daleko wewnątrz pierścienia (najdalszy emiter 4,3 m za chunkiem), więc mieszanka jest ta sama co z całego miasta.
+- **Całe miasto celowo.** `cityPatrolWorld` zostaje dla skanu glitchy (`drone-pieces`, `pool-paving`, `scan-makers`), który sprawdza wszystkie trasy miasta naraz. `cityDroneWorld` i `roomEmitters` usunięte.
+
+**Równość.** Na starcie pierścień daleki ma 19 chunków (bez czterech chunków Nabrzeża), a bliski 16. Plan z nich jest równy planowi z całego miasta: 33 trasy dronów i 11 patroli, bo chunki Nabrzeża nie mają osi patroli ani dronów w zasięgu. Kolejność widoków (po id, po chunku) nie zmienia tras. Skróty dwunastu struktur E1b (sonda `skala-e2t-digest`): main i gałąź identyczne.
+
+**Testy** (każdy plik poniżej 5 s lokalnie):
+- `lane-planner.test.ts` (5): start równy całemu miastu przyciętemu do pierścieni i całemu miastu; START → Nabrzeże → START z dwoma wejściami na synchronizację i plasterkiem 1 ms: plan równy przycięciu na Nabrzeżu i startowi po powrocie; plasterki z fałszywym zegarem (stary plan lata, ponad 10 klatek, drony zostają przy zmianie samego pierścienia bliskiego, wynik równy planowi naraz); pusty zbiór; pamięć planu po nowej grze;
+- `scenery-per-chunk.test.ts` (2): we własnym grafie modułów synchronizacja na START, bariery, trasy i emitery nie budują `WORLD_SCENERY` (`lazyFilled` false); katalog liczący odczyty: engine czyta dokładnie te chunki co synchronizacja, bez Nabrzeża;
+- `barrier-blocks-fixed.test.ts` (4) i `room-audio.test.ts` (nowy blok): meble i emitery z pierścieni równe całemu miastu na START, Nabrzeżu i po powrocie; histereza; widok spoza katalogu zostaje przy blokach trzymanych.
+
+**Sondy mutacyjne:** 12, wszystkie czerwone: meble bez sprawdzenia tożsamości widoku, tylko z własnego chunka, z barierami jako meblami, ze wszystkich chunków; emitery bez histerezy i ze wszystkich chunków; plan bez przeplanowania, kanion mimo zmiany pierścienia dalekiego, osie patroli z pierścienia dalekiego, bez pamięci planu, bez widoków dalekich, całe zadanie w jednej klatce mimo plasterka.
+
+**Przebieg i wygląd.** Symulacja się nie zmienia: złoty hash podłogi, test dwóch równych przebiegów Lublina i `hashes:check` zgodne, skan glitchy bez zmian (`scan:diff`: 4801 → 4801). Trasy na starcie są te same co na main, więc migawki `npr-perf` nie puszczałem (patrol i dron w kadrze leciałyby po tych samych trasach).
+
+**Pomiar** (origin/main 3151d853 i gałąź; przeglądarka: SwiftShader, sonda startu jak w B1, 3 pary przeplatane, para 1 gałęzi przy load 20 przez cudzy proces, więc mediany z par 2 i 3 osobno; node: `pnpm bench:ab`, pary przeplatane, każdy przebieg w osobnym procesie):
+
+| | main | C1 |
+|---|---|---|
+| lista całego miasta przy rozruchu strony | 833 ms (1,9 s po starcie) | nie powstaje (`lazyFilled` false po planie tras) |
+| trasy dronów i patroli w przeglądarce | 277 ms w jednej klatce tytułu | 267 ms w 3 klatkach tytułu, najdłuższa 200 ms (plasterek 111 ms, jeden krok go przekracza) |
+| emitery pokoi w przeglądarce | 4 ms przy rozruchu, z całej listy | 3 ms po nowej grze, przed ekranem ładowania: 16 chunków, 55 emiterów (całe miasto 66) |
+| ekran ładowania, pary 2 i 3 (load 1,3–2,3) | 10 932 i 10 970 ms | 11 080 i 11 423 ms (+1,4% i +4,1%; rozrzut samego main 10 932–11 649 ms) |
+| etap `city`, pary 2 i 3 | 8090 i 8188 ms | 8337 i 8577 ms |
+| etap `shaders`, pary 2 i 3 | 2840 i 2780 ms | 2741 i 2841 ms |
+| najdłuższa klatka w 6 s po ekranie ładowania (3 pary) | 1817–2017 ms | 1900–2267 ms |
+| czytelnicy engine po pierwszej synchronizacji na START (node, 8 par, load 3,4–6,0) | mediana 842 ms (synchronizacja z meblami 1533 ms) | 748 ms (1404 ms); cały test −5,8% w parach, połowa par −9,5…−0,8% |
+| heap po czytelnikach engine (node) | 211,2 MB | 205,5 MB |
+| sesja aplikacji: `setup`, nowa gra, pierwsza klatka (6 par, load 2,1–3,3; fałszywy port, bez engine) | mediana 5128 ms | 5010 ms (−3,8% w parach, połowa par −8,3…+0,4%: kontrola, bez zmiany) |
+| heap sesji aplikacji | 230,8–230,9 MB | 230,4 MB |
+
+Kroki planu w node (597 kroków na starcie, razem 543 ms na zimno i 392 ms na ciepło): najdłuższy na ciepło 16 ms (początek świata patroli i na końcu liny słupów z `PatrolAir`), na zimno 65 ms (jednorazowe leniwe liczenie przy pierwszym planie). Budżetu 8 ms nie dotrzymuje pojedynczy krok, jak komórka w `MapCity.flush`; następny krok to liny i `PatrolAir` w kawałkach. Ekran ładowania nie planuje tras drugi raz (pamięć planu), a różnica +1–4% mieści się w rozrzucie main; node nie pokazuje spowolnienia synchronizacji z meblami. Rozruch strony (`waitForGame`) bez mierzalnej zmiany mimo braku listy: mediany 28,1 s na main i 28,7 s na gałęzi przy rozrzucie 25–31 s.
+
+**Wzorce.**
+- Unreal World Partition: komórki wokół źródła strumieniowania z limitem czasu na klatkę. Różnica: trasy nie są dzielone na komórki, bo trasa biegnie ulicą przez kilka chunków; zadanie planuje więc od nowa trasy wszystkich trzymanych chunków, a części per chunk (budynki i nawierzchnie dronów) pamięta.
+- Spatial Partition (Nystrom, „Game Programming Patterns”): chunki jako podział przestrzeni dla mebli i emiterów. Różnica: zapytanie o blok to pętla po 23 chunkach z porównaniem granic, nie indeks; przy całym Lublinie do indeksu (jak w `ScenerySync`).
+- Update Method z podziałem czasu (Nystrom): zadanie w krokach, jak `MapCity.flush` i `StreetProps`. Różnica: kroki są generatorem, a nie kolejką komórek, i stary wynik zostaje do końca nowego (podwójne buforowanie wyniku).
+- Lazy Load (Fowler, PoEAA): mapa ulic Lublina dla osi tras i części chunków liczone przy pierwszym użyciu. Różnica: policzone części zostają w pamięci, jak chunki katalogu (A2).
+
+**Ryzyka.**
+- Flota patroli bierze 10 najdłuższych tras z planu. Na starcie plan to całe miasto, więc flota jest ta sama; w innym miejscu najdłuższe trasy wśród trzymanych chunków mogą wybrać inną ulicę niż main (dziś poza startem patroli nie widać: na Nabrzeżu nie ma osi).
+- Podgląd `lublin-preview` daje widokom własne id spoza kafli, więc `HeldScenery` ich nie trzyma i nad podglądem nie latają drony ani patrole (na main latały nad całym miastem).
+- Przy przejściu pierścienia dalekiego plan dronów liczy się kilka klatek; drony na trasach, które zostają, lecą dalej, nowe trasy dostają drony po skończeniu planu.
+
+**Dług dla C2 i B2.**
+- C2: `far-city`, `signage-plan`, `dressing`, `radio-speakers` czytają `props` wszystkich chunków.
+- B2: `city-map` przy `setup` i `walk-grid` przy nowej grze czytają bryły i ulicę wszystkich chunków.
+- `worldSceneryId` zostaje dla narzędzi i skanu; engine w grze go nie czyta.
+- Auta per kafel (punkt 8).
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.

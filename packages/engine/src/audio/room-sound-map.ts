@@ -1,5 +1,5 @@
-import { type AudioListenerPose, ROOM_DETAIL_SHAPES, type RoomSound, type Vec3 } from "@seki/core";
-import { INTERIORS, WORLD_SCENERY, interiorAt } from "@seki/sim";
+import { type AudioListenerPose, ROOM_DETAIL_SHAPES, type RoomSound, type Vec3, type ViewDescriptor } from "@seki/core";
+import { INTERIORS, interiorAt } from "@seki/sim";
 import { type Emitter, type EmitterMix, emitterMix } from "./spatial";
 
 /**
@@ -59,12 +59,12 @@ const roomOf = (p: Vec3): string | null => {
 };
 
 /**
- * Every placed room-detail model with a sound, its interior found once, and the jets of the squares' fountains, the
- * street's (Plac Litewski's card: the fountain as an emitter, §17).
+ * Every placed room-detail model with a sound among the views given, its interior found once, and the jets of the
+ * squares' fountains, the street's (Plac Litewski's card: the fountain as an emitter, §17).
  */
-export const roomEmitters = (): RoomEmitter[] => {
+export const roomEmittersOf = (views: Iterable<{ readonly view: ViewDescriptor; readonly at: Vec3 }>): RoomEmitter[] => {
   const out: RoomEmitter[] = [];
-  for (const s of WORLD_SCENERY) {
+  for (const s of views) {
     if (s.view.kind !== "street-props") continue;
     for (const item of s.view.items) {
       if (item.prop === "fountain-jets") {

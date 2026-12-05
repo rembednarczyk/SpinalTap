@@ -21,9 +21,8 @@ import { type CharacterDescriptor, CharacterViews } from "./character-views";
 import { CityKitLoader } from "./city-kit-loader";
 import { CrowdViews } from "./crowd-views";
 import { DroneViews } from "./drones/drone-views";
-import { cityDroneWorld } from "./drones/drone-world";
 import { siteDroneLanes } from "./mapcity/construction/site-drones";
-import { cityPatrolWorld } from "./drones/patrol-world";
+import { LanePlanner } from "./drones/lane-planner";
 import { CapsuleRoomView } from "./rooms/capsule-room-view";
 import { RoomsInterior } from "./rooms/room-interior";
 import { AlchemiaView } from "./alchemia/alchemia-view";
@@ -258,10 +257,8 @@ export class BabylonRenderer implements RenderPort {
     this.drones = new DroneViews({
       scene,
       kit: () => this.cityKit.kit, props: () => this.cityKit.props,
-      // Lublin's lanes once the map city draws (no drones over the old test streets).
-      world: () => (this.map.current ? cityDroneWorld() : null),
-      // And the low patrols' over the pedestrian streets (ADR-0058 stage 7b).
-      patrolWorld: () => (this.map.current ? cityPatrolWorld() : null),
+      // Lublin's lanes and the low patrols' (ADR-0058 stage 7b) over the chunks the map city holds (ADR-0115 C1).
+      lanes: new LanePlanner({ held: this.map.held }),
       // And the building sites' delivery drones, gate to dig (ADR-0087 stage 2).
       siteLanes: siteDroneLanes,
       eye: () => eye,
@@ -325,7 +322,7 @@ export class BabylonRenderer implements RenderPort {
   spawn(id: EntityId, view: ViewDescriptor, t: Transform): void {
     if (this.characters.has(id) || this.props.has(id) || this.crowd.has(id) || this.vehicles.has(id) || this.map.current?.has(id)) this.despawn(id);
     if (isMapView(view)) {
-      this.map.get().spawn(id, view, t.position);
+      this.map.spawn(id, view, t.position);
       if (view.kind === "terrain") this.props.settleGround();
     } else if (isCharacter(view)) this.characters.spawn(id, view, t);
     else if (view.kind === "crowd") this.crowd.spawn(id, view, t);
@@ -342,9 +339,8 @@ export class BabylonRenderer implements RenderPort {
     // out clears them at once.
     // Held things leave first: they may sit in the hand of a model that goes back to its pool.
     this.activities.forget(id);
-    const city = this.map.current;
-    if (city?.has(id)) city.despawn(id);
-    else if (this.characters.has(id)) this.characters.despawn(id, !this.resetting && reason === "removed" && id !== this.cameraTarget);
+    if (this.map.despawn(id)) return;
+    if (this.characters.has(id)) this.characters.despawn(id, !this.resetting && reason === "removed" && id !== this.cameraTarget);
     else if (this.crowd.has(id)) this.crowd.despawn(id);
     else if (this.vehicles.has(id)) this.vehicles.despawn(id);
     else this.props.despawn(id);
@@ -447,7 +443,7 @@ export class BabylonRenderer implements RenderPort {
     this.characters.update(dt, this.stage.options.reference);
     this.crowd.update(dt, this.stage.options.reference);
     this.vehicles.update(dt);
-    this.drones.update(dt, this.stage.options.reference);
+    this.drones.update(dt, this.stage.options.reference, build.slice);
     this.capsule.update();
     this.alchemia.update();
     this.alchemia.parking.update(dt, this.stage.options.reference);

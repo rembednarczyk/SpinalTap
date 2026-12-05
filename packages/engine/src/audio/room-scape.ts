@@ -1,7 +1,8 @@
 import type { AudioListenerPose, RoomSound } from "@seki/core";
 import type { Graph } from "./audio-graph";
 import { type Kit, type Strip, kit } from "./loop-kit";
-import { ROOM_SOUNDS, ROOM_SOUND_FAR, ROOM_SOUND_NEAR, type RoomEmitter, type RoomMix, roomEmitters, roomMix } from "./room-sound-map";
+import { type EmittersAt, chunkEmitters } from "./room-emitter-ring";
+import { ROOM_SOUNDS, ROOM_SOUND_FAR, ROOM_SOUND_NEAR, type RoomEmitter, type RoomMix, roomMix } from "./room-sound-map";
 import { DEFAULT_POSE } from "./spatial";
 import type { SynthVoices } from "./synth-voices";
 import { PRIORITY } from "./voice-pool";
@@ -87,17 +88,19 @@ const BUILD: Readonly<Record<RoomSound, ((k: Kit, s: Strip) => void) | null>> = 
 export class RoomScape {
   private nodes: Nodes | null = null;
   private pose: AudioListenerPose = DEFAULT_POSE;
-  private readonly emitters: readonly RoomEmitter[];
+  /** The emitters round the listener: by default those of the chunks in the scenery's near ring round her (ADR-0115 C1). */
+  private readonly emitters: EmittersAt;
   private last: RoomMix;
   private nextDrip = 0;
 
   constructor(
     private readonly voices: SynthVoices,
     private readonly rnd: () => number,
-    emitters: readonly RoomEmitter[] = roomEmitters(),
+    emitters: readonly RoomEmitter[] | EmittersAt = chunkEmitters(),
   ) {
-    this.emitters = emitters;
-    this.last = roomMix(DEFAULT_POSE, emitters);
+    this.emitters = typeof emitters === "function" ? emitters : () => emitters;
+    // Nothing is read before the first pose: the city round the default pose is none of hers.
+    this.last = roomMix(DEFAULT_POSE, typeof emitters === "function" ? [] : emitters);
   }
 
   /** True while the rooms' loops exist. */
@@ -113,7 +116,7 @@ export class RoomScape {
   /** New listener pose: the mix follows, and the loops' levels with it once they are built. */
   update(pose: AudioListenerPose, now: number): void {
     this.pose = pose;
-    this.last = roomMix(pose, this.emitters, this.last.room);
+    this.last = roomMix(pose, this.emitters(pose.position), this.last.room);
     if (this.nodes) this.apply(this.nodes, now);
   }
 

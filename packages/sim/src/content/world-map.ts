@@ -283,8 +283,16 @@ const perChunk = (make: (c: (typeof MAP_CHUNKS)[number]) => readonly SceneryItem
   return { of: (chunk) => byId.get(chunk)?.() ?? [], all: () => MAP_CHUNKS.flatMap((c) => byId.get(c.id)!()) };
 };
 
-/** A part of the list made whole (the game's own scenes, the parked cars), handed out by the chunk each view names. */
-const listed = (make: () => readonly SceneryItem[]): SceneryParts => {
+/** A stray view is told on the console (no port for it: the scenery is presentation), as the tiles' overflow is. */
+const report = (message: string): void => (globalThis as { console?: { error(m: string): void } }).console?.error(message);
+
+/**
+ * A part of the list made whole (the game's own scenes, the parked cars), handed out by the chunk each view names.
+ * A view naming a chunk that is not one of `chunks` never comes in: once the catalog read the whole list and threw
+ * on it (ADR-0115 commit 4), per chunk no chunk asks for it. It is told once a part, at the first hand-out, on the
+ * console; the game goes on as it would without it (ADR-0115 C1, #1377).
+ */
+export const listedScenery = (make: () => readonly SceneryItem[], chunks: () => readonly { readonly id: string }[] = () => MAP_CHUNKS): SceneryParts => {
   const all = lazy(make);
   const byChunk = lazy(() => {
     const out = new Map<string, SceneryItem[]>();
@@ -293,10 +301,14 @@ const listed = (make: () => readonly SceneryItem[]): SceneryParts => {
       if (views) views.push(s);
       else out.set(s.chunk, [s]);
     }
+    const known = new Set(chunks().map((c) => c.id));
+    const stray = [...out].filter(([c]) => !known.has(c));
+    if (stray.length > 0) report(`scenery: ${stray.map(([c, v]) => `${v.length} view(s) name chunk ${c}`).join(", ")}, which the map's chunks lack; they never come in (ADR-0115)`);
     return out;
   });
   return { of: (chunk) => byChunk().get(chunk) ?? [], all };
 };
+const listed = (make: () => readonly SceneryItem[]): SceneryParts => listedScenery(make);
 
 const AT_ORIGIN = { x: 0, y: 0, z: 0 } as const;
 

@@ -3,6 +3,7 @@ import { drapeHeightAt } from "../mapcity/ground-plan";
 import { BinIndex } from "../mapcity/map-index";
 import { type P2, boundsOf, triangulate } from "../mapcity/polygon";
 import { worldRing } from "./drone-world";
+import { type Steps, drain } from "./plan-steps";
 
 type Item = { readonly view: ViewDescriptor; readonly at: Vec3 };
 
@@ -13,6 +14,8 @@ const pairKey = (i: number, k: number): number => (i + 1e7) * 4e7 + (k + 1e7);
 const cellOf = (x: number, z: number): number => pairKey(Math.floor(x / CELL), Math.floor(z / CELL));
 /** At most this many corners' ground heights are kept. */
 const CORNERS_KEPT = 50_000;
+/** Views read a step. */
+const STEP_VIEWS = 256;
 
 /**
  * A ring's triangles (`triangulate`, three corners each) by the cells their boxes touch. Not core's
@@ -44,7 +47,11 @@ const trianglesByCell = (ring: readonly P2[]): Map<number, number[]> => {
  * the point and the lift (`surfaceY`): in a hollow of the terrain the drawn paving runs a few
  * centimetres over that, and the low patrol's pool laid on it sank into the paving, its middle dark.
  */
-export const drawnPavingOf = (items: readonly Item[], groundAt: (x: number, z: number) => number, off: (x: number, z: number) => number): ((x: number, z: number) => number) => {
+export const drawnPavingOf = (items: readonly Item[], groundAt: (x: number, z: number) => number, off: (x: number, z: number) => number): ((x: number, z: number) => number) =>
+  drain(drawnPavingSteps(items, groundAt, off));
+
+/** The drawn paving in steps, `STEP_VIEWS` views a step (ADR-0115 C1: made again in a slice of the frames). */
+export function* drawnPavingSteps(items: readonly Item[], groundAt: (x: number, z: number) => number, off: (x: number, z: number) => number): Steps<(x: number, z: number) => number> {
   const pieces: { readonly ring: P2[]; readonly lift: number; cells: Map<number, number[]> | null }[] = [];
   const index = new BinIndex();
   // The ground under the drape's corners, read once: a pool laid again a step on reads the same ones.
@@ -58,7 +65,9 @@ export const drawnPavingOf = (items: readonly Item[], groundAt: (x: number, z: n
     }
     return y;
   };
-  for (const { view, at } of items) {
+  for (let k = 0; k < items.length; k++) {
+    if (k % STEP_VIEWS === STEP_VIEWS - 1) yield;
+    const { view, at } = items[k] as Item;
     if (view.kind !== "ground") continue;
     const ring = worldRing(view.outline, at);
     if (ring.length >= 3) index.add(pieces.push({ ring, lift: SURFACE_LIFT[view.surface], cells: null }) - 1, boundsOf(ring));
@@ -76,4 +85,4 @@ export const drawnPavingOf = (items: readonly Item[], groundAt: (x: number, z: n
     }
     return top ?? off(x, z);
   };
-};
+}

@@ -1,15 +1,16 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { type EntityId, type RenderPort, type StreetPropItem, barrierVariant } from "@seki/core";
-import { ScenerySync, WORLD_SCENERY, WORLD_SCENERY_CATALOG, worldSceneryId } from "@seki/sim";
+import { type EntityId, type RenderPort, type StreetPropItem, type ViewDescriptor, barrierVariant, tileOfBounds, tileSlot } from "@seki/core";
+import { MAP_CHUNKS, ScenerySync, type SceneryChunk, type SceneryItem, WORLD_SCENERY, WORLD_SCENERY_CATALOG, chunkedSceneryCatalog, sceneryCatalog, worldSceneryId, worldSceneryOf } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { fixedFurniture } from "../src/renderer/mapcity/fixed-furniture";
+import { PIECE_REACH, chunkedFurniture } from "../src/renderer/mapcity/fixed-furniture";
 import { StreetProps, type StreetPropsDeps } from "../src/renderer/mapcity/street-props";
+import { sceneryIndex } from "../src/renderer/scenery-held";
 
 /**
  * Which block a map barrier joins does not hang on the way the player came (#1349): the scenery
- * comes in rings by chunks (ADR-0115), the blocks with furniture are the city table's.
+ * comes in rings by chunks (ADR-0115), the blocks with furniture are the city's, read per chunk (ADR-0115 C1).
  */
 
 const scene = new Scene(new NullEngine());
@@ -40,48 +41,75 @@ const portOf = (props: StreetProps): RenderPort =>
     despawn: (id) => props.despawn(id),
   }) as Partial<RenderPort> as RenderPort;
 
+/** A chunk filed in the tile under its centre, as `pnpm osm:build` files it. */
+const tiled = (id: string, minX: number, maxX: number, minZ: number, maxZ: number): SceneryChunk => {
+  const bounds = { minX, maxX, minZ, maxZ };
+  return { id, bounds, tile: tileSlot(tileOfBounds(bounds).col, tileOfBounds(bounds).row) };
+};
+const viewOf = (chunk: string, items: readonly StreetPropItem[]): SceneryItem => ({ chunk, view: { kind: "street-props", items } as ViewDescriptor, at: ORIGIN });
+
 describe("the map barriers' blocks (#1349)", () => {
   it("puts a barrier in the same block whether the furniture's view came before it, after it or not at all", () => {
-    const table = fixedFurniture(() => [
-      { id: 1, items: bench, at: ORIGIN },
-      { id: 2, items: barriers, at: ORIGIN },
-    ]);
+    // The bench's view after the barriers' in the list: the block holds furniture all the same (ADR-0115 C1).
+    const T = tiled("T", 0, 500, -500, 0);
+    const catalog = sceneryCatalog([viewOf("T", barriers), viewOf("T", bench)], () => [T]);
+    const id = (i: number) => catalog.viewId("T", "near", i);
+    const table = chunkedFurniture(sceneryIndex(catalog));
     const before = make(table);
-    before.spawn(1, bench, ORIGIN);
-    before.spawn(2, barriers, ORIGIN);
+    before.spawn(id(1), bench, ORIGIN);
+    before.spawn(id(0), barriers, ORIGIN);
     const after = make(table);
-    after.spawn(2, barriers, ORIGIN);
-    after.spawn(1, bench, ORIGIN);
+    after.spawn(id(0), barriers, ORIGIN);
+    after.spawn(id(1), bench, ORIGIN);
     const alone = make(table);
-    alone.spawn(2, barriers, ORIGIN);
+    alone.spawn(id(0), barriers, ORIGIN);
     for (const p of [before, after, alone]) expect([...barrierBlocks(p).values()]).toEqual(["1:-1"]);
-    // A view the table does not hold (another scene's, a test's) keeps the blocks held: alone, its own.
+    // A view the catalog does not hold (another scene's, a test's) keeps the blocks held: alone, its own.
     const other = make(table);
-    other.spawn(2, [...barriers], ORIGIN);
+    other.spawn(id(0), [...barriers], ORIGIN);
     expect([...barrierBlocks(other).values()]).toEqual(["1:-2"]);
+    const offTiles = make(table);
+    offTiles.spawn(2, barriers, ORIGIN);
+    expect([...barrierBlocks(offTiles).values()]).toEqual(["1:-2"]);
   });
 
-  it("reads 'before' in the table's order, not the ids': a tile's ids may run against it (ADR-0115 commit 6)", () => {
-    // The bench's view first in the table under the higher id (a later tile's), the barriers' second.
-    const table = fixedFurniture(() => [
-      { id: 9, items: bench, at: ORIGIN },
-      { id: 2, items: barriers, at: ORIGIN },
-    ]);
-    const alone = make(table);
-    alone.spawn(2, barriers, ORIGIN);
-    expect([...barrierBlocks(alone).values()]).toEqual(["1:-1"]);
-    // The other way round in the table, the barriers come first: their own block, whatever the ids.
-    const first = make(fixedFurniture(() => [
-      { id: 2, items: barriers, at: ORIGIN },
-      { id: 9, items: bench, at: ORIGIN },
-    ]));
-    first.spawn(9, bench, ORIGIN);
-    first.spawn(2, barriers, ORIGIN);
-    expect([...barrierBlocks(first).values()]).toEqual(["1:-2"]);
+  it("asks only the chunks whose pieces may reach the blocks round a barrier, each once", () => {
+    // The bench's chunk next to the barriers', a third past the blocks round them and the pieces' reach.
+    const A = tiled("A", 250, 350, -300, -230);
+    const B = tiled("B", 250, 350, -150, -50);
+    const off = 2 * 256 + PIECE_REACH + 300;
+    const C = tiled("C", 250, 350, -300 - off, -230 - off);
+    const views = [viewOf("A", barriers), viewOf("B", bench), viewOf("C", [{ ...bench[0]!, z: -260 - off }])];
+    const read: string[] = [];
+    const catalog = chunkedSceneryCatalog(() => [A, B, C], (c) => (read.push(c), views.filter((s) => s.chunk === c)));
+    const p = make(chunkedFurniture(sceneryIndex(catalog)));
+    p.spawn(catalog.viewId("A", "near", 0), barriers, ORIGIN);
+    expect([...barrierBlocks(p).values()]).toEqual(["1:-1"]);
+    expect(read).toContain("B");
+    expect(read).not.toContain("C");
+    expect(new Set(read).size).toBe(read.length);
+  });
+
+  it("holds every piece of the city's furniture within its chunk's reach", () => {
+    let worst = 0;
+    for (const c of MAP_CHUNKS) {
+      const b = c.bounds;
+      for (const s of worldSceneryOf(c.id)) {
+        if (s.view.kind !== "street-props") continue;
+        for (const i of s.view.items) {
+          const [x, z] = [i.x + s.at.x, i.z + s.at.z];
+          if (i.prop !== "barrier") worst = Math.max(worst, Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ)));
+        }
+      }
+    }
+    // A room's detail lies furthest out (some 200 m): it goes in the chunk of its first piece.
+    expect(worst).toBeGreaterThan(100);
+    expect(worst).toBeLessThan(PIECE_REACH);
   });
 
   it("gives every barrier of Lublin the block the whole city in its order gives it, after the metro to Nabrzeże and back", () => {
-    const whole = make();
+    // The whole city in its order with the blocks it holds, as the port took it before the rings (#1349).
+    const whole = make({ furnished: () => null });
     WORLD_SCENERY.forEach((s, i) => {
       // Under the ids the game gives them (its map tiles', ADR-0115 commit 6), in the city's order.
       if (s.view.kind === "street-props") whole.spawn(worldSceneryId(i)!, s.view.items, s.at);
