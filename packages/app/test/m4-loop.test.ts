@@ -12,7 +12,7 @@ import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { CONTRACT_ITEM_SPOTS, HANA_SPOT, STALL_KEEPERS, clinicPoint, ground } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
-import { nearKaito } from "./story-helpers";
+import { nearKaito, withKaitoPistol } from "./story-helpers";
 import { GameSession } from "../src/game-session";
 
 /** In front of Hana by her cart on Alchemia's square (ADR-0063). */
@@ -53,7 +53,8 @@ const setup = async () => {
   await persistence.save("start", {
     ...snap,
     domain: {
-      ...snap.domain,
+      // After M0: Kaito's pistol in hand.
+      ...withKaitoPistol(snap.domain),
       character: { ...snap.domain.character, alias: "Seki Senshi", memories: ["combat_reflex"] },
       quests: { m0_first_contract: { status: "completed" } },
       flags: ["dead:courier", "dead:guard", "killed:hebi_courier", "met_fixer", "reported_back"],

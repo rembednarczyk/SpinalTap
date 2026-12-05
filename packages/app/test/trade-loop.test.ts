@@ -5,6 +5,7 @@ import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { beforeKeeper, ground } from "@seki/sim";
 import { GameSession } from "../src/game-session";
+import { giveKaitoPistol } from "./story-helpers";
 
 /** In the food hall a few metres before Oyaji's counter (ADR-0074; on P3 since ADR-0093 O3), on its floor. */
 const STALLS = beforeKeeper("oyaji", 2.4);
@@ -39,6 +40,8 @@ const setup = () => {
   const persistence = new SavePersistence(new MemorySaveStore());
   const session = new GameSession({ render, audio, persistence, ui, story: STORY_SOURCE, seed: () => 77, now: () => new Date(2026, 9, 27, 21, 0) });
   session.newGame();
+  // Kaito's pistol in hand, as a new game had it before the decision of 5.12.
+  giveKaitoPistol(session);
   return { session, ui, audio, persistence };
 };
 

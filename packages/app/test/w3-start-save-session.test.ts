@@ -6,7 +6,7 @@ import { MemorySaveStore, SavePersistence, decodeSave } from "@seki/persistence"
 import { EYE_HEIGHT, type Entity, GENZO_SPOT, IdAllocator, SIM_HZ, W3_Y, lineOfSight, playerStatsOf, stateHash } from "@seki/sim";
 import { DEFAULT_SETTINGS, W3_SLICE_SLOT, createUiStore, translateText } from "@seki/ui";
 import { GameSession } from "../src/game-session";
-import { FakeRender, frame, setup, steps, teleport } from "./story-helpers";
+import { FakeRender, frame, setup, steps, teleport, withKaitoPistol } from "./story-helpers";
 
 /**
  * W-3's start save (ADR-0082, user decision 15.11; G-909), headless: the new game's setup writes
@@ -39,13 +39,13 @@ const slice = async (seed?: number) => {
   return s;
 };
 
-/** The playtest's game (G-909): a new game raised to level 6 with its kit (the Unity-9), loaded from a slot, by Genzō. */
+/** The playtest's game (G-909): a new game raised to level 6 with Kaito's Unity-9 (`withKaitoPistol`), loaded from a slot, by Genzō. */
 const levelSix = async (seed?: number) => {
   // The game behind the title is a new game of the same seed: raised and loaded without a second one.
   const s = setup(undefined, undefined, seed);
   const snap = s.session.saves.snapshot();
   const progression = { ...INITIAL_PROGRESSION, xp: xpForLevel(6), level: 6, unspent: { attribute: 5, perk: 5 } };
-  await new SavePersistence(s.store).save("slot-1", { ...snap, domain: { ...snap.domain, progression } });
+  await new SavePersistence(s.store).save("slot-1", { ...snap, domain: { ...withKaitoPistol(snap.domain), progression } });
   expect(await s.session.saves.loadAsync("slot-1")).toBe(true);
   steps(s.session, 1);
   const p = s.session.sim.player()!;

@@ -4,7 +4,7 @@ import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { CROUCH_TIME, SIM_DT, type Entity, ground } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
-import { nearKaito } from "./story-helpers";
+import { giveKaitoPistol, nearKaito } from "./story-helpers";
 import { GameSession, RECALL_CALM_TICKS } from "../src/game-session";
 
 const render: RenderPort = {
@@ -41,6 +41,7 @@ const setup = () => {
     onFocusChange: (wants) => focus.push(wants),
   });
   session.newGame();
+  giveKaitoPistol(session);
   return { session, ui, audio, focus };
 };
 

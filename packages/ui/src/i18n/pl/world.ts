@@ -316,6 +316,7 @@ export const plWorld = {
   "debrief.bonusKept": "Warunek bonusowy utrzymany",
   "debrief.bonusLost": "Warunek bonusowy stracony",
   "debrief.next": "Dalej",
+  "debrief.deduction": "Potrącenie: {item}",
   "touch.rotate": "Obróć telefon poziomo",
   "weapon.slot.primary": "Główna",
   "weapon.slot.secondary": "Boczna",

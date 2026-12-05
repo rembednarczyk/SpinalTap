@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type CyberwareLoadout, type DomainState, progressionFromXp, xpForLevel } from "@seki/core";
 import { cyberCapacityOf, playerStatsOf } from "@seki/sim";
 import type { GameSession } from "../src/game-session";
-import { setup, steps } from "./story-helpers";
+import { setup, steps, withKaitoPistol } from "./story-helpers";
 
 /*
  * The character's stats panel follows what changes the stats (ADR-0059, stage 3c): a capacity
@@ -21,7 +21,7 @@ const OVER: CyberwareLoadout = { optics: "hitomi_optics_mk1", nervous: "synapse_
 const game = (patch: (d: DomainState) => DomainState) => {
   const env = setup();
   env.session.newGame();
-  patchDomain(env.session, (d) => patch({ ...d, character: { ...d.character, cyberware: OVER } }));
+  patchDomain(env.session, (d) => patch({ ...withKaitoPistol(d), character: { ...d.character, cyberware: OVER } }));
   steps(env.session, 1);
   return env;
 };

@@ -15,7 +15,7 @@ export interface HintsHost {
 const HURT = 0.5;
 
 /** Events the hint tracker follows. */
-const HINT_EVENTS = ["InteractionFocusChanged", "InteractionStarted", "ContractAccepted", "ShotFired", "LootDropped", "LootTaken", "WeaponSwitched", "QuestAdvanced", "HeatChanged", "DisguiseChanged", "AwarenessChanged", "TakedownStarted", "ScanFocusChanged", "ItemUsed", "AbilityActivated", "LevelUp"] as const;
+const HINT_EVENTS = ["InteractionFocusChanged", "InteractionStarted", "ContractAccepted", "ItemAdded", "ShotFired", "LootDropped", "LootTaken", "WeaponSwitched", "QuestAdvanced", "HeatChanged", "DisguiseChanged", "AwarenessChanged", "TakedownStarted", "ScanFocusChanged", "ItemUsed", "AbilityActivated", "LevelUp"] as const;
 
 export interface HintSyncDeps {
   readonly bus: EventBus<DomainEvents>;
@@ -62,6 +62,7 @@ export class HintSync {
       crouched: player?.posture?.crouched ?? false,
       hurt: hp !== undefined && hp.current > 0 && hp.current <= hp.max * HURT && (domain.inventory.stacks.medkit ?? 0) > 0,
       hasAbility: loadoutAbility(workingCyberware(domain)) !== null,
+      armed: (player?.combatant?.stats ?? null) !== null,
     });
     const settings = this.deps.ui.getState().settings;
     const hint = settings.hints && inControl ? this.hints.active : null;

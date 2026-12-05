@@ -126,7 +126,9 @@ describe("M0 vertical slice: input → sim → narrative → domain → save →
     expect(session.sim.domain.quests.m0_first_contract).toEqual({ status: "completed" });
     // Finishing the first contract opens act I of the main thread.
     expect(session.sim.domain.quests.m3_echo).toEqual({ status: "active", stepIndex: 0 });
-    expect(session.sim.domain.wallet.eddies).toBeGreaterThan(600);
+    // The pay less Kaito's pistol (decision of 5.12): the summary card shows the rate and the deduction.
+    expect(session.sim.domain.wallet.eddies).toBeGreaterThan(300);
+    expect(ui.getState().debrief?.deductions).toEqual([{ label: "item.unity9.name", amount: 300 }]);
     // -15 from the payday conversation, -4 for the courier (ADR-0011).
     expect(session.sim.domain.reputation.hebi).toBe(-19);
 

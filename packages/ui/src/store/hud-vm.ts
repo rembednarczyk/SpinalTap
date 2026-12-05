@@ -62,17 +62,26 @@ export interface DebriefBadgeVm {
   readonly style: boolean;
 }
 
+export interface DebriefDeductionVm {
+  /** Catalog key of the line (ADR-0056), e.g. an item's name. */
+  readonly label: string;
+  readonly amount: number;
+}
+
 export interface ContractDebriefVm {
   readonly contractId: string;
   readonly title: string;
   /** The fixer who paid, e.g. "Kaito". */
   readonly fixer: string | null;
   readonly badges: readonly DebriefBadgeVm[];
-  readonly rank: ContractRank;
+  /** Null on a story job's card (a quest step's pay, ADR-0108): no rank, badges, bonuses or time. */
+  readonly rank: ContractRank | null;
   readonly reward: number;
   readonly bonus: number;
   readonly styleBonus: number;
-  readonly seconds: number;
+  readonly seconds: number | null;
+  /** What the giver kept back (the first pistol), each a catalog key and the amount; the total is net of them. */
+  readonly deductions?: readonly DebriefDeductionVm[];
   /** The contract's variation when the simulation reports one (ADR-0032). */
   readonly variation?: ContractVariationVm;
 }

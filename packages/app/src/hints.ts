@@ -1,4 +1,4 @@
-import type { DomainEvents, EntityId } from "@seki/core";
+import { type DomainEvents, type EntityId, isWeaponId } from "@seki/core";
 
 /** Keys a hint shows: control actions (resolved through the player's bindings) or fixed codes. */
 export interface HintDef {
@@ -49,6 +49,8 @@ export interface HintTick {
   readonly hurt?: boolean;
   /** The fitted cyberware gives an ability to trigger. */
   readonly hasAbility?: boolean;
+  /** A weapon is in the active slot. Absent counts as armed (a tracker fed without it, in tests). */
+  readonly armed?: boolean;
 }
 
 /** Seconds crouched with an enemy wary that count as having learnt to sneak. */
@@ -106,6 +108,10 @@ export class HintTracker {
         return;
       case "ContractAccepted":
         this.want("fight");
+        return;
+      // The first weapon (Kaito's pistol) is the moment to learn to shoot it.
+      case "ItemAdded":
+        if (isWeaponId((e as DomainEvents["ItemAdded"]).defId)) this.want("fight");
         return;
       case "ShotFired":
         if ((e as DomainEvents["ShotFired"]).shooterId === player && ++this.shots >= 2) this.done("fight");
@@ -177,7 +183,9 @@ export class HintTracker {
       if (this.current.shown >= HINTS[this.current.id].seconds) this.done(this.current.id);
     }
     if (!this.current && t.inControl) {
-      const next = this.queue.shift();
+      // Shooting is taught only with a weapon in hand to shoot (the prologue has none, decision of 5.12).
+      const i = this.queue.findIndex((id) => id !== "fight" || t.armed !== false);
+      const next = i < 0 ? undefined : this.queue.splice(i, 1)[0];
       if (next) this.current = { id: next, shown: 0 };
     }
     return (this.current?.id ?? null) !== before;

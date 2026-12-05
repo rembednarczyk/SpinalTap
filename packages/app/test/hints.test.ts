@@ -112,6 +112,35 @@ describe("first-run hints", () => {
     expect(seen.has("inventory")).toBe(true);
   });
 
+  it("teaches shooting when Kaito's pistol arrives, and never with an empty hand (decision of 5.12)", () => {
+    const seen = new Set<string>(["move", "sprint"]);
+    const t = new HintTracker(seen, () => {}, () => 1);
+    const tick = (armed: boolean) => t.tick({ dt: 1 / 60, inControl: true, moved: 0, sprinting: false, characterOpen: false, armed });
+    t.start();
+    // Something else that wants the lesson (a job) while she has nothing to shoot with: it waits.
+    t.onEvent("ContractAccepted", { contractId: "c", giver: "fixer" } as never);
+    for (let i = 0; i < 120; i++) tick(false);
+    expect(t.active).toBeNull();
+    // Other lessons do not wait behind it.
+    t.onEvent("QuestAdvanced", { questId: "m0_first_contract", stepId: "eliminate_courier", objective: "" });
+    tick(false);
+    expect(t.active?.id).toBe("journal");
+    t.onEvent("LevelUp", { level: 2 } as never);
+    for (let i = 0; i < 60 * 9; i++) tick(false);
+    expect(t.active?.id).toBe("levelUp");
+    for (let i = 0; i < 60 * 13; i++) tick(false);
+    expect(t.active).toBeNull();
+    // The pistol from Kaito: the lesson comes up.
+    t.onEvent("ItemAdded", { ref: { uid: "i3" }, defId: "unity9", qty: 1, source: "quest" });
+    tick(true);
+    expect(t.active?.id).toBe("fight");
+    // A medkit is no weapon.
+    const other = new HintTracker(new Set(["move", "sprint"]), () => {}, () => 1);
+    other.onEvent("ItemAdded", { ref: { stack: "medkit" }, defId: "medkit", qty: 1, source: "quest" });
+    other.tick({ dt: 1 / 60, inControl: true, moved: 0, sprinting: false, characterOpen: false, armed: true });
+    expect(other.active).toBeNull();
+  });
+
   it("explains heat when it first rises and disguises when one is put on, with no keys", () => {
     const seen = new Set<string>(["move", "sprint"]);
     const t = new HintTracker(seen, () => {}, () => 1);

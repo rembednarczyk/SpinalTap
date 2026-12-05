@@ -86,7 +86,7 @@ export const plDomain = {
   "trait.lightweight.desc": "Szybkość chodu +0,1 m/s.",
   // Weapons.
   "item.unity9.name": "Unity-9",
-  "item.unity9.desc": "Pistolet, z którym się obudziłaś. Celny i przewidywalny.",
+  "item.unity9.desc": "Tani, pospolity i uparty: nie zacina się. Celny i przewidywalny.",
   "item.oni44.name": "Oni .44",
   "item.oni44.desc": "Rewolwer. Sześć strzałów, każdy jak uderzenie młotem.",
   "item.hebi_smg.name": "Hebi SMG",

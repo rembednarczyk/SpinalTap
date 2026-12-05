@@ -89,7 +89,7 @@ export const enDomain = {
   "trait.lightweight.desc": "Walking speed +0.1 m/s.",
   // Weapons.
   "item.unity9.name": "Unity-9",
-  "item.unity9.desc": "The pistol you woke up with. Accurate and predictable.",
+  "item.unity9.desc": "Cheap, common and stubborn: it doesn't jam. Accurate and predictable.",
   "item.oni44.name": "Oni .44",
   "item.oni44.desc": "A revolver. Six shots, each one like a hammer blow.",
   "item.hebi_smg.name": "Hebi SMG",

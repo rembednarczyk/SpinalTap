@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { KAGAMI_AMBUSH_FLAG, KAGAMI_JOB_FLAG } from "@seki/core";
 import { KUROSAWA_SPOT } from "@seki/sim";
-import { setup, shootDown, steps, teleport } from "./story-helpers";
+import { giveKaitoPistol, setup, shootDown, steps, teleport } from "./story-helpers";
 import type { GameSession } from "../src/game-session";
 
 /**
@@ -15,6 +15,7 @@ const idOf = (s: GameSession, key: string) => [...s.sim.world].find((e) => e.key
 const start = () => {
   const ctx = setup();
   ctx.session.newGame();
+  giveKaitoPistol(ctx.session);
   steps(ctx.session, 1);
   return { ...ctx, despawns: ctx.render.despawns };
 };
