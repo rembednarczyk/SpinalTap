@@ -112,6 +112,8 @@ describe("the start's city behind the loading screen (ADR-0115 B1)", () => {
     for (const c of atCityEnd) expect(w.inReach(c, START)).toBe(false);
     expect(afterPrep.map((c) => c.bounds)).toEqual(atCityEnd.map((c) => c.bounds));
     for (const c of afterPrep) expect(c.far).toBeNull();
+    // Their frames change nothing: the wet probe is not drawn again for them (each of its renders is six faces).
+    expect(w.city.flush(Infinity, START, START_REACH)).toBe(false);
     w.scene.dispose();
   });
 

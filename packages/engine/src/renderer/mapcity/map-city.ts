@@ -260,9 +260,10 @@ export class MapCity {
       this.queue.all(due);
       return changed;
     }
-    if (from && Number.isFinite(reach)) this.queue.within(due, from, reach);
+    // Behind the loading screen a frame with only the cells beyond the reach due builds nothing.
+    if (from && Number.isFinite(reach)) return this.queue.within(due, from, reach) || changed;
     // Before the first update no names are chosen yet and there is no player to start from: everything at once.
-    else if (Number.isFinite(slice) && from && this.names.focused) this.queue.nearest(due, from, slice);
+    if (Number.isFinite(slice) && from && this.names.focused) this.queue.nearest(due, from, slice);
     else this.queue.all(due);
     return true;
   }

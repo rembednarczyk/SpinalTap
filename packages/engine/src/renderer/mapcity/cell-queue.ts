@@ -41,16 +41,18 @@ export class CellQueue {
   /**
    * Behind the loading screen (ADR-0115 B1): every cell due within `reach` of `focus` at once, as
    * `all` does, and none beyond. Those wait for the game's slices (`nearest`), with their meshes and
-   * without the rows of the names atlas for names they may no longer take, as in `nearest`.
+   * without the rows of the names atlas for names they may no longer take, as in `nearest`. Whether
+   * any mesh changed: a frame with only cells beyond due changes nothing (the wet probe stays).
    */
-  within(due: readonly DueCell[], focus: P2, reach: number): void {
+  within(due: readonly DueCell[], focus: P2, reach: number): boolean {
     const near: DueCell[] = [];
     const beyond: DueCell[] = [];
     for (const d of due) (distanceToBox(focus.x, focus.z, d[1].bounds) <= reach ? near : beyond).push(d);
-    this.letGoOfNames(beyond);
+    const released = this.letGoOfNames(beyond);
     this.all(near);
     this.pending = beyond.length;
     this.later = beyond.length;
+    return released || near.length > 0;
   }
 
   /**
@@ -77,14 +79,17 @@ export class CellQueue {
     this.later = 0;
   }
 
-  /** Cells that may wait give back the rows they hold for names they may no longer take, with their signs till they build (#1349). */
-  private letGoOfNames(due: readonly DueCell[]): void {
+  /** Cells that may wait give back the rows they hold for names they may no longer take, with their signs till they build (#1349); whether any did. */
+  private letGoOfNames(due: readonly DueCell[]): boolean {
     const { builder, names } = this.deps;
+    let released = false;
     for (const [, cell] of due) {
       if (!builder.releaseNames(cell, (n) => !names.allows(n))) continue;
       cell.signs?.dispose(false, false);
       cell.signs = null;
+      released = true;
     }
+    return released;
   }
 
   /** A cell to build again lets go of its meshes; one left with nothing goes. */
