@@ -2,7 +2,8 @@ import { type GroundPoint, SpatialHash, type StreetPropItem, VEHICLE_SIZE, doorL
 import { ACTIVITY_SPOTS } from "./activity-spots";
 import { CAPSULE_DOOR } from "./capsule-room";
 import { CROWD_SPOTS, crowdLanes } from "./crowd";
-import { furnitureClearance } from "./furniture-index";
+import { furnitureClearance, furnitureClearanceWithout } from "./furniture-index";
+import { FURNITURE_ROOM, lampHost } from "./lamp-hosts";
 import { S7_DOORS } from "./interiors";
 import { bridgeDeckAt, flightDeckAt } from "./lublin/decks";
 import { surfacesAt } from "./lublin/roads";
@@ -47,8 +48,6 @@ const DOOR_SIDE = 0.6;
  * their lines. One running along it stays on its edge (G-607): the import moved it there.
  */
 const FLIGHT_ROOM = 1.9;
-/** A barrier keeps this far from a solid piece of furniture (m); from a parked car `CAR_PARK_ROOM`. */
-const FURNITURE_ROOM = 0.25;
 /** A barrier keeps this far from a parked car's body (m). */
 export const CAR_PARK_ROOM = 0.35;
 
@@ -248,13 +247,18 @@ const spotGrid = lazy(() => {
 export const bySpot = (x: number, z: number, half: number): boolean =>
   spotGrid().some(x - SPOT_REACH, z - SPOT_REACH, x + SPOT_REACH, z + SPOT_REACH, (s) => byResidentSpot(s, x, z, half));
 
+/** Is a piece of furniture within `FURNITURE_ROOM` of a barrier's faces; for a low wall (`host`) one of the lamps standing on it aside (G-1122)? */
+const byFurniture = (x: number, z: number, half: number, host: boolean): boolean =>
+  furnitureClearance(x, z) < FURNITURE_ROOM + half && (!host || furnitureClearanceWithout(x, z, (i) => lampHost(i) !== null) < FURNITURE_ROOM + half);
+
 /**
  * Does the game need a barrier `half` metres thick either side of its line (x, z), running along
  * `dir`, out of the way: its line in a building, its faces in a door's way, by a lane, a crossing
  * flight, steps, a deck, furniture or a resident's place? A wall at a terrace's edge
  * (`stepEdge`, `breaklines.ts`, T-351) stands along the flight it flanks: steps and flights do not cut it.
+ * A low wall (`host`, `lamp-hosts.ts`) runs on under the lamps standing on its crown (G-1122).
  */
-export const barrierBlocked = (x: number, z: number, half = 0, dir?: GroundPoint, stepEdge = false): boolean =>
+export const barrierBlocked = (x: number, z: number, half = 0, dir?: GroundPoint, stepEdge = false, host = false): boolean =>
   inBuilding(x, z) ||
   !clearOfGame(x, z, 0.3 + half) ||
   inDoorWay(x, z, half) ||
@@ -264,7 +268,7 @@ export const barrierBlocked = (x: number, z: number, half = 0, dir?: GroundPoint
   (!stepEdge && grids().flights.near(x, z, FLIGHT_ROOM + half, dir)) ||
   byDeck(x, z) ||
   (!stepEdge && onStepsOrZebra(x, z, half)) ||
-  furnitureClearance(x, z) < FURNITURE_ROOM + half ||
+  byFurniture(x, z, half, host) ||
   inFootprint(x, z, half + 0.05) ||
   bySpot(x, z, half) ||
   byParkedCar(x, z, half);

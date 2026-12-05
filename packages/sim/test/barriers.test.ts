@@ -1,6 +1,6 @@
 import { nearBreakline } from "../src/content/lublin/breaklines";
 import { describe, expect, it } from "vitest";
-import { BARRIER_PIECE, BARRIER_THICKNESS, type StreetPropItem, barrierLayout } from "@seki/core";
+import { BARRIER_PIECE, BARRIER_THICKNESS, LAMP_HOSTS, LOW_WALL, type StreetPropItem, barrierLayout } from "@seki/core";
 import { Simulation, W3_BARRIERS, WORLD_BARRIERS, WORLD_CHUNKS, WORLD_SCENERY, ground, groundY } from "../src";
 import { RETAINED_FACE, barrierPieces, barrierPrism, distanceToBarrier } from "../src/content/lublin/barriers";
 import { barrierBlocked } from "../src/content/world-barriers";
@@ -93,7 +93,9 @@ describe("the map's barriers in the game (ADR-0077 point 4)", () => {
         const dir = { x: Math.sin(item.yaw), z: Math.cos(item.yaw) };
         // A retaining wall at a terrace's edge stands along its flight (T-351).
         const edge = b.kind === "retaining-wall" && nearBreakline(p.x, p.z);
-        const clear = [0, 0.05, -0.05].some((a) => !barrierBlocked(p.x + Math.cos(item.yaw) * a, p.z - Math.sin(item.yaw) * a, half, dir, edge));
+        // A low wall runs on under the lamps on its crown (G-1122).
+        const host = LAMP_HOSTS.has(b.kind) && b.height <= LOW_WALL;
+        const clear = [0, 0.05, -0.05].some((a) => !barrierBlocked(p.x + Math.cos(item.yaw) * a, p.z - Math.sin(item.yaw) * a, half, dir, edge, host));
         expect(clear, `${b.kind} at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`).toBe(true);
       }
     }

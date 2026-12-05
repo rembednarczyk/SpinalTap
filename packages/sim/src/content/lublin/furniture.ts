@@ -12,13 +12,14 @@ import type { StaticProp } from "../builders";
  * on facades) have none.
  */
 
-/** A box in the piece's frame: centre (x, z), half extents, height. */
+/** A box in the piece's frame: centre (x, z), half extents, height; its bottom `SINK` under the foot, or `bottom` (a lamp's pier, from the ground). */
 interface Box {
   readonly x: number;
   readonly z: number;
   readonly hx: number;
   readonly hz: number;
   readonly top: number;
+  readonly bottom?: number;
 }
 
 /** A round post in the piece's frame: centre, radius, height (an octagon). */
@@ -136,17 +137,44 @@ export const CLUTTER_SOLIDS: readonly ({ readonly hx: number; readonly hz: numbe
   { hx: 1.38, hz: 0.3, top: 1.1 },
 ];
 
+/**
+ * How high a lamp's foot stands on a low wall's crown, as `lampMount` of `@seki/core` (G-1122):
+ * bits 16-19 of its variant in decimetres. Its own copy, as `treeScale`'s.
+ */
+export const lampMount = (variant: number): number => (Math.floor(variant / 65536) % 16) / 10;
+
+/**
+ * The pier of a lamp on a crown, as core's `LAMP_PIER`, `lampPierHalf` and `lampPier` (the drawing's): its top over the
+ * crown, `step`s higher by bits 24-26 of the lamp's variant, and its cap's half side on a wall and on a retaining wall, by
+ * bit 20. Its own copy too.
+ */
+export const LAMP_PIER_SOLID = { top: 0.2, step: 0.05, half: [0.2, 0.25] } as const;
+
+/** A lamp's pier's top over its foot (m), as core's `lampPier(variant).top`. */
+export const lampPierTop = (variant: number): number => Math.round((LAMP_PIER_SOLID.top + LAMP_PIER_SOLID.step * (Math.floor(variant / 16777216) % 8)) * 100) / 100;
+
+/**
+ * A lamp's parts: the lamp's own (`whole`) on the ground; on a crown the wall's pier from the ground up and the lamp's
+ * shaft (`shaft` in radius) out of it, as much shorter as the wall is high (G-1122), its pedestal left off as drawn.
+ */
+const lampParts = (variant: number, whole: Part, shaft: number): readonly Part[] => {
+  const mount = lampMount(variant);
+  if (mount <= 0) return [whole];
+  const h = LAMP_PIER_SOLID.half[Math.floor(variant / 1048576) % 2]!;
+  return [{ ...box(0, 0, h, h, lampPierTop(variant)), bottom: -mount - SINK }, post(shaft, whole.top - mount)];
+};
+
 /** The parts of each solid kind, by shape. Heights are above the foot. */
 const PARTS: Partial<Record<StreetPropKind, (shape: number, variant: number) => readonly Part[]>> = {
   // Shape 0 the long ława of the squares (no back), 1 the bench with a back.
   bench: (s) => (s === 0 ? [box(0, 0, 1.1, 0.27, 0.55)] : [box(0, -0.03, 0.9, 0.3, 1.0)]),
   bollard: () => [post(BOLLARD.radius, BOLLARD.height)],
   "waste-bin": () => [post(0.28, 0.95)],
-  "lamp-pastoral": () => [post(0.2, 4)],
-  "lamp-candelabra": () => [box(0, 0, 0.32, 0.32, 3.4)],
-  "lamp-modern-pole": () => [box(0, 0, 0.17, 0.17, 7.5)],
-  "lamp-road": () => [box(0, 0, 0.19, 0.19, 8)],
-  "lamp-park": () => [post(0.12, 3.5)],
+  "lamp-pastoral": (_s, v) => lampParts(v, post(0.2, 4), 0.1),
+  "lamp-candelabra": (_s, v) => lampParts(v, box(0, 0, 0.32, 0.32, 3.4), 0.14),
+  "lamp-modern-pole": (_s, v) => lampParts(v, box(0, 0, 0.17, 0.17, 7.5), 0.1),
+  "lamp-road": (_s, v) => lampParts(v, box(0, 0, 0.19, 0.19, 8), 0.12),
+  "lamp-park": (_s, v) => lampParts(v, post(0.12, 3.5), 0.06),
   tree: (_s, variant) => [post(treeGirth(variant), 3)],
   kiosk: () => [box(0, 0, 1.3, 1.0, 2.7)],
   // The glass back and side, the ad screen and the bench; open at the front.
@@ -229,7 +257,7 @@ const prismOf = (yaw: number, part: Part): PrismDef => {
       corners.push(turnLocal(yaw, part.x + sx * part.hx, part.z + sz * part.hz));
     }
   }
-  return { points: corners, bottom: -SINK, top: part.top };
+  return { points: corners, bottom: "r" in part ? -SINK : (part.bottom ?? -SINK), top: part.top };
 };
 
 /** The prisms of one piece, relative to its foot; none for a kind without a solid. */

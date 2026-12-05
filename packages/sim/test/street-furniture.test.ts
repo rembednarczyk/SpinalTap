@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SITE_CABIN, type StreetPropItem, figureLayout, isSitting, seatAt, siteCabinStacked } from "@seki/core";
+import { SITE_CABIN, STANDING_LAMPS, type StreetPropItem, figureLayout, isSitting, lampMount, seatAt, siteCabinStacked } from "@seki/core";
 import { CROWD_SPOTS, ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, FRONT_GREEN_PROPS, FRONT_PLAZA_PROPS, C7_PROPS, FRONT_ROOM_MODELS, Simulation, WORLD_CHUNKS, WORLD_SCENERY, WORLD_STREET_PROPS, ground, groundY, rayGeometry, residentOf, surfaceY, ROOM_DETAIL_SCENERY } from "../src";
 import { SOLID_FURNITURE, distanceToPiece, furniturePrisms, turnLocal } from "../src/content/lublin/furniture";
 import { seatGroups } from "../src/content/lublin/seats";
@@ -32,7 +32,15 @@ describe("street furniture in the game (ADR-0050)", () => {
       // A door on a facade (ADR-0058 stage 9) keeps its foot on the paving the import measured (the glitch scan's `door-floating`).
       // A still figure (stage 8): one standing on the paving at its feet, a sitter on its seat's piece.
       // A building site's stacked container (ADR-0087) on the one under it.
-      for (const i of v.view.items) if (i.prop !== "door" && i.prop !== "figure") expect(i.y - (i.prop === "site-cabin" && siteCabinStacked(i.variant) ? SITE_CABIN.height : 0)).toBeCloseTo(groundY(i.x, i.z), 1);
+      // A lamp on a low wall's crown (G-1122, `lamps-on-walls.test.ts`) stands the wall's height over the ground, kept in decimetres in its
+      // variant, so it and its hanging basket (as high as its arm) are that rounding off the ground.
+      const mounted = new Set(v.view.items.filter((l) => STANDING_LAMPS.has(l.prop) && lampMount(l.variant) > 0).map((l) => `${l.x},${l.z}`));
+      for (const i of v.view.items) {
+        if (i.prop === "door" || i.prop === "figure") continue;
+        const base = i.y - (STANDING_LAMPS.has(i.prop) ? lampMount(i.variant) : 0) - (i.prop === "site-cabin" && siteCabinStacked(i.variant) ? SITE_CABIN.height : 0);
+        if (mounted.has(`${i.x},${i.z}`)) expect(Math.abs(base - groundY(i.x, i.z))).toBeLessThanOrEqual(0.055);
+        else expect(base).toBeCloseTo(groundY(i.x, i.z), 1);
+      }
     }
     const all = Object.values(WORLD_STREET_PROPS).flat();
     const figures = all.filter((i) => i.prop === "figure");
