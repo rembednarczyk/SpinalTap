@@ -3,6 +3,7 @@ import { type DoorDef, type StaticProp, crate, ladderParts, neon, placeProps, st
 import { doorParts } from "../doors";
 import { DOOR_TOP } from "../interiors";
 import { groundY } from "../lublin/terrain";
+import { lazyArray } from "../lazy";
 import { W3_BRIDGE_Z } from "./hall";
 import type { PrismDef } from "../../world/prism";
 import { box, railing, rectRing, slabTop } from "./parts";
@@ -196,5 +197,5 @@ const pipeline = (): StaticProp[] => {
   ];
 };
 
-/** The tower and the pipeline, in the world. */
-export const W3_TOWER_PROPS: readonly StaticProp[] = [...office(), ...body(), ...platformRails(), ...bridge(), ...towerStair(), ...pipeline(), ...doorParts(W3_OFFICE_DOOR)];
+/** The tower and the pipeline, in the world; the pipeline's feet stand on the terrain, so computed on first use (ADR-0115 B3b3b2a). */
+export const W3_TOWER_PROPS: readonly StaticProp[] = lazyArray(() => [...office(), ...body(), ...platformRails(), ...bridge(), ...towerStair(), ...pipeline(), ...doorParts(W3_OFFICE_DOOR)]);

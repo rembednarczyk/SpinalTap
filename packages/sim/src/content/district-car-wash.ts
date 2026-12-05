@@ -4,6 +4,7 @@ import { CAR_WASH_DETAIL } from "./car-wash-detail";
 import { furnitureProps } from "./lublin/furniture";
 import { CAR_WASH_PLACE } from "./lublin/sites";
 import { onPaving } from "./lublin/terrain";
+import { lazyArray } from "./lazy";
 
 /**
  * MYJNIA 24H (ADR-0026) in a yard behind Plac Łokietka: the machine room, a canopy on two posts over the
@@ -66,9 +67,10 @@ const asStreetSolid = (p: StaticProp): StaticProp => {
 
 /**
  * The car wash in the world. Apart from the rest of Krakowskie Przedmieście, which finds its
- * places by the map's buildings: the buildings cleared for the car wash depend on these.
+ * places by the map's buildings: the buildings cleared for the car wash depend on these. Computed on first use (ADR-0115
+ * B3b3b2a): they stand on the terrain, and `cleared-buildings.ts` brings them into every module that places people.
  */
-export const CAR_WASH_PROPS: readonly StaticProp[] = onPaving(placeProps(CAR_WASH_PLACE, carWash()));
+export const CAR_WASH_PROPS: readonly StaticProp[] = lazyArray(() => onPaving(placeProps(CAR_WASH_PLACE, carWash())));
 
 /**
  * The solids of the scene's detail (`car-wash-detail.ts`): its models' blocks, the yard's container, barriers and lamp
@@ -76,4 +78,4 @@ export const CAR_WASH_PROPS: readonly StaticProp[] = onPaving(placeProps(CAR_WAS
  * `STREET_ID_BASE` and not the allocator (`stream-catalog.ts`), last in it: adding them moves no id of the content
  * (three blocks among the content's props moved every later id, W-3's people's too, and with them fights far off).
  */
-export const CAR_WASH_SOLIDS: readonly StaticProp[] = [...onPaving(placeProps(CAR_WASH_PLACE, modelSolids())).map(asStreetSolid), ...furnitureProps(CAR_WASH_DETAIL)];
+export const CAR_WASH_SOLIDS: readonly StaticProp[] = lazyArray(() => [...onPaving(placeProps(CAR_WASH_PLACE, modelSolids())).map(asStreetSolid), ...furnitureProps(CAR_WASH_DETAIL)]);

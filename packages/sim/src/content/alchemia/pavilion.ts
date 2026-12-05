@@ -3,6 +3,7 @@ import type { LadderDef } from "../../world/components";
 import type { PrismDef } from "../../world/prism";
 import { type Rect, type StaticProp, ladderParts } from "../builders";
 import { groundY } from "../lublin/terrain";
+import { lazy, lazyArray } from "../lazy";
 import { EAST } from "./plan";
 
 /**
@@ -70,12 +71,16 @@ export const PAVILION_OUTLINE: readonly GroundPoint[] = [
 /** The ladder (ADR-0021): its foot 0.4 m off the annex's west face, in the middle of it, the climber facing east. */
 const LADDER_Z = (PAVILION_ANNEX.minZ + PAVILION_ANNEX.maxZ) / 2;
 const LADDER_FOOT: GroundPoint = { x: PAVILION_ANNEX.minX - 0.4, z: LADDER_Z };
+/** Its foot on the terrain, read on first use (ADR-0115 B3b3b2a): the market's readers import this module. */
+const LADDER_BOTTOM = lazy(() => groundY(LADDER_FOOT.x, LADDER_FOOT.z));
 export const PAVILION_LADDER: LadderDef = {
   key: "alchemia-pavilion",
   x: LADDER_FOOT.x,
   z: LADDER_FOOT.z,
   yaw: EAST,
-  bottom: groundY(LADDER_FOOT.x, LADDER_FOOT.z),
+  get bottom() {
+    return LADDER_BOTTOM();
+  },
   top: ALCHEMIA_PAVILION.roof,
   exit: { x: PAVILION_ANNEX.minX + 0.7, y: ALCHEMIA_PAVILION.roof, z: LADDER_Z },
 };
@@ -176,6 +181,6 @@ const PAVILION_SOLID: StaticProp = {
 
 /**
  * The pavilion in the world: its solid, then the ladder (its rails drawn with the pavilion by the
- * engine, so no entity of its own is drawn: `scenery`) and its two grab points.
+ * engine, so no entity of its own is drawn: `scenery`) and its two grab points. On first use, as the ladder's foot.
  */
-export const PAVILION_PROPS: readonly StaticProp[] = [PAVILION_SOLID, ...ladderParts(PAVILION_LADDER).map((p): StaticProp => (p.mechanism?.kind === "ladder" ? { ...p, scenery: true } : p))];
+export const PAVILION_PROPS: readonly StaticProp[] = lazyArray(() => [PAVILION_SOLID, ...ladderParts(PAVILION_LADDER).map((p): StaticProp => (p.mechanism?.kind === "ladder" ? { ...p, scenery: true } : p))]);

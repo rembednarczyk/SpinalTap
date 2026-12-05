@@ -4,6 +4,9 @@ import type { DoorDef, Rect } from "../builders";
 import { P2, P2_CORRIDOR, P2_SHELTER_GATE } from "./p2";
 import { T2 } from "./plaza";
 import { type Piece, box, piece } from "./plan";
+import { SHELTER } from "./shelter-room";
+
+export { SHELTER } from "./shelter-room";
 
 /**
  * The air-raid shelter under T2 (ADR-0074 §4 and §5, stage 5d1): the archaeologists' find under the
@@ -16,20 +19,16 @@ import { type Piece, box, piece } from "./plan";
  * stage 5d2; its north-west corner is kept for it.
  */
 
-/** Its walls' thickness. */
-const W = 0.2;
-/** The room's floor, ceiling (its underside) and its slab's top. */
-const F = -12.2;
-const C = F + 2.3;
-const SLAB = C + 0.3;
+/** Its walls' thickness; the room's floor, ceiling (its underside) and its slab's top (`shelter-room.ts`). */
+const W = SHELTER.wall;
+const F = SHELTER.floor;
+const C = SHELTER.ceiling;
+const SLAB = SHELTER.slab;
 const BASE = F - 0.3;
 /** P-2's floor and its corridor's ceiling's slab, where the gate's flight starts. */
 const F2 = P2.floor;
 const SLAB2 = P2.slab;
 const C2 = P2.ceiling;
-
-/** The room (outer faces), its floor, ceiling and its slab's top. */
-export const SHELTER = { minX: 420.4, maxX: 435.0, minZ: 84.0, maxZ: 97.0, wall: W, floor: F, ceiling: C, slab: SLAB } as const;
 
 /** One step of either flight: its rise (3 m in 17) and goings. */
 export const SHELTER_RISERS = 17;

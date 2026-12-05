@@ -5,6 +5,9 @@ import type { Rect, StaticProp } from "../builders";
 import { groundY } from "../lublin/terrain";
 import { ARKADY } from "./arkady";
 import { type Box, HALL, type Piece, box, piece } from "./plan";
+import { P1, P1_CAR_LIFT, P1_HALL_DOOR, P1_STAIR_DOWN } from "./parking-plan";
+
+export { P1, P1_CAR_LIFT, P1_HALL_DOOR, P1_STAIR_DOWN } from "./parking-plan";
 
 /**
  * The upper level of Alchemia's car park, P-1 (ADR-0074 §1 and §4, stage 4), under T0 south of
@@ -22,8 +25,6 @@ import { type Box, HALL, type Piece, box, piece } from "./plan";
  * the wall. The walls keep 2 m off metro B's shaft and hall.
  */
 
-/** P-1: its outline (outer faces), walls, floor and ceiling (its underside), the ceiling's slab. */
-export const P1 = { minX: 394, maxX: 422, minZ: 2, maxZ: HALL.minZ, wall: 0.3, floor: HALL.floor, ceiling: HALL.floor + 2.7, slab: 0.3 } as const;
 const F = P1.floor;
 const C = P1.ceiling;
 const W = P1.wall;
@@ -100,21 +101,12 @@ export const P1_STAIR_HEAD_Z = P1_STAIR.maxZ - (P1_STAIR.risers - 1) * P1_STAIR.
  */
 export const P1_STAIR_LINK: Rect = { minX: P1_RAMP.maxX + W, maxX: P1_STAIR.maxX - P1_STAIR.wall, minZ: P1_STAIR.maxZ, maxZ: P1_RAMP.foot };
 
-/** The door in the food hall's back wall onto P-1, by Sachiko's kiosk, at the foot of the hall's stairs. */
-export const P1_HALL_DOOR = { x0: 410.5, x1: 412.2, top: 2.3 } as const;
-
 /** The two hand-over cabins on the apron's west, their doors east to it: in (south) and out (north). */
 export const P1_CABINS: readonly Rect[] = [
   { minX: 398, maxX: 404, minZ: 25.0, maxZ: 28.2 },
   { minX: 398, maxX: 404, minZ: 28.4, maxZ: 31.6 },
 ];
 const CABIN_WALL = 0.2;
-/**
- * The car lift's shaft (ADR-0074 stage 5e) in the north cabin, down through P-1's deck to the north
- * end of P-2's lane, where the robots take the cars: inside the cabin's walls, north of the racks'
- * last uprights and beams and past the robots' runs, short of P-2's north wall.
- */
-export const P1_CAR_LIFT: Rect = { minX: 399.2, maxX: 403.6, minZ: 30.0, maxZ: 31.35 };
 const CABIN_ROOF = 2.5;
 
 /** The bays: two rows of 2.5 m either side of the deck's aisle, from z 3.5, nose to the walls. */
@@ -222,14 +214,6 @@ const rampPieces = (): Piece[] => {
  * two together), up to P-1's ceiling.
  */
 export const P1_METRO_OPENING = { minZ: 26.8, maxZ: 29.2 } as const;
-
-/**
- * The hole in the apron's floor over the stairs down to P-2 (ADR-0074 §4, stage 5a, `p2.ts`): along
- * the hall's back wall from its door and the lift east, clear of the cars' turns at the ramp's foot
- * and of the walk from the passage from metro B's hall to the apron. North of it, under the hall's
- * back wall, a strip of floor 0.6 m wide over the wall between the flight and P-2's corridor.
- */
-export const P1_STAIR_DOWN = { minX: 414.4, maxX: 418.6, minZ: 29.8, maxZ: P1.maxZ - 0.6 } as const;
 
 /** The deck's, the apron's and the stair core's strip's floor and ceiling, P-1's outer walls. */
 const shellPieces = (): Piece[] => {

@@ -7,6 +7,7 @@ import { W3_EDGE_BARRIERS, W3_EDGE_PROPS } from "./quay";
 import { W3_PUBLIC_ACTORS, W3_PUBLIC_PROPS, W3_YARD_PROPS, W3_ZONE_ACTORS } from "./public";
 import { W3_TOWER_PROPS } from "./tower-pipes";
 import { W3_Y, W3_ZONE } from "./site";
+import { lazyArray } from "../lazy";
 
 export * from "./site";
 export { W3_NAV } from "./nav";
@@ -36,9 +37,10 @@ export { W3_UNSEEN_WALLS } from "./quay";
 
 /**
  * W-3's props in the world (ADR-0082 stage 1): the hall's shell, the tower and the pipeline, the
- * edges, the public strip; last, the culvert's mouth to crawl in at (G-907), so the others' ids stay.
+ * edges, the public strip; last, the culvert's mouth to crawl in at (G-907), so the others' ids stay. On first use, as
+ * the parts on the terrain (ADR-0115 B3b3b2a).
  */
-export const W3_PROPS: readonly StaticProp[] = [...W3_HALL_PROPS, ...W3_TOWER_PROPS, ...W3_EDGE_PROPS, ...W3_YARD_PROPS, ...W3_PUBLIC_PROPS, W3_CULVERT_ENTRY];
+export const W3_PROPS: readonly StaticProp[] = lazyArray(() => [...W3_HALL_PROPS, ...W3_TOWER_PROPS, ...W3_EDGE_PROPS, ...W3_YARD_PROPS, ...W3_PUBLIC_PROPS, W3_CULVERT_ENTRY]);
 /** A plain block of W-3's inside, in the world: drawn by the renderer, not by its entity (ADR-0082 §4). */
 export interface W3Block {
   readonly center: Vec3;
@@ -63,7 +65,7 @@ export { W3_CRANE_BRIDGE, W3_PALLETS } from "./hall-inside";
 export const W3_ACTORS: readonly ActorDef[] = [...W3_PUBLIC_ACTORS, ...W3_ZONE_ACTORS];
 
 /** The barriers W-3 lays (its fence, railings, the retaining wall, row S's roof fence), drawn with the furniture. */
-export const W3_BARRIERS: readonly StreetPropItem[] = [...W3_EDGE_BARRIERS, ...W3_HALL_BARRIERS];
+export const W3_BARRIERS: readonly StreetPropItem[] = lazyArray(() => [...W3_EDGE_BARRIERS, ...W3_HALL_BARRIERS]);
 
 /** The x where Nabrzeże's chunks meet (`nabrzeze-0-1` | `nabrzeze-1-1`): a ground piece is draped on one chunk's terrain. */
 const CHUNK_SEAM = 2500;
@@ -96,7 +98,7 @@ const ORIGIN: Vec3 = { x: 0, y: 0, z: 0 };
  * The zone's yards paved (asphalt over the riverside wood's lawn, which reaches far past the
  * fence and stays), one piece per chunk; the hall's shell; the barriers, one view per chunk.
  */
-export const W3_SCENERY: readonly W3SceneryItem[] = [
+export const W3_SCENERY: readonly W3SceneryItem[] = lazyArray(() => [
   ...[true, false].map((west): W3SceneryItem => {
     const outline = clipX(W3_ZONE, CHUNK_SEAM, west);
     return { view: { kind: "ground", surface: "road", outline }, at: ORIGIN, in: { x: CHUNK_SEAM + (west ? -10 : 10), z: 420 } };
@@ -106,4 +108,4 @@ export const W3_SCENERY: readonly W3SceneryItem[] = [
     const items = W3_BARRIERS.filter((i) => (i.x < CHUNK_SEAM) === west);
     return { view: { kind: "street-props", items }, at: ORIGIN, in: { x: CHUNK_SEAM + (west ? -10 : 10), z: 420 } };
   }),
-];
+]);

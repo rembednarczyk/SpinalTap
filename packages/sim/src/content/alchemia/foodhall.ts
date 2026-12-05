@@ -1,6 +1,6 @@
 import type { GroundCut } from "../../world/ground";
 import type { Rect } from "../builders";
-import { P1_HALL_DOOR } from "./parking";
+import { P1_HALL_DOOR } from "./parking-plan";
 import { ATRIUM, NE_CORE, NE_LIFT_SHAFT, stairwell } from "./mall-plan";
 import { HALL, HALL_INNER, type Piece, SINK, box, piece } from "./plan";
 
