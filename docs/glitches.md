@@ -2670,6 +2670,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowe (do B3 albo osobno)
 - Pakiet właściciela: app (gps)
 - Test przyjęcia: test sesji: marsz 40 m w stronę celu bez drogi pieszo liczy zalew najwyżej raz na zmianę strony; pomiar klatki przed i po
+- 5.12, B3a (#1391): wyszukiwanie w plasterkach klatki rozkłada zalew (doki: najdłuższy krok 9–62 ms zamiast 46–71 ms), ale liczy go nadal od nowa co 4 m marszu. Naprawa planowana w B3c przez etykiety spójnych obszarów liczone przy imporcie (ADR-0115 „Wykonanie (B3a)”).
 
 ### G-1118 Kabura nie wraca po wczytaniu zapisu
 - Ważność: S3 · Zasięg: wczytanie zapisu z bronią w kaburze
