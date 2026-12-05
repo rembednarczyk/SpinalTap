@@ -146,6 +146,8 @@ interface Group {
 
 /** A chunk's pieces of the streets that carry traffic, in its streets' order. */
 const ownPieces = perChunk(piecesOf);
+/** A chunk's pieces of the streets that carry traffic, what the chains are joined from: the scan checks each lies on one (`chain-piece-uncovered`). */
+export const trafficPiecesOf = (c: LublinChunkData): readonly { readonly name: string; readonly use: StreetUse; readonly pts: readonly Pt[] }[] => ownPieces(c);
 
 /** The pieces of the chunks (in the table's order) grouped by key, in the order of each key's first piece; only those named `name` when given. */
 const groupsOf = (chunks: readonly (readonly [LublinChunkData, number])[], name?: string): Group[] => {
@@ -206,7 +208,8 @@ export const streetChainsOf = (chunks: readonly LublinChunkData[], layer: readon
   const named = lazy(() => {
     const out = new Map<string, number[]>();
     for (const m of layer) {
-      const at = order.get(m.id)!;
+      const at = order.get(m.id);
+      if (at === undefined) throw new Error(`map layer: chunk ${m.id} names streets, but the city's table has no such chunk`);
       for (const s of m.streets) {
         const list = out.get(s.name) ?? [];
         if (!list.includes(at)) list.push(at);
@@ -227,8 +230,17 @@ export const streetChainsOf = (chunks: readonly LublinChunkData[], layer: readon
     }
     return found;
   };
+  /**
+   * The names of a chunk's streets, each checked to have the chunk in its reach: a piece the layer does not name in its
+   * chunk (an entry missing or out of date) would leave the street's chains cut short without a word (the reviews of #1406).
+   */
+  const namesOf = (c: LublinChunkData): string[] =>
+    ownPieces(c).map((p) => {
+      if (p.name && !(named().get(p.name) ?? []).includes(order.get(c.id)!)) throw new Error(`street ${p.name}: chunk ${c.id} has a piece of it, but the map layer does not name it there`);
+      return p.name;
+    });
   const ofChunks = (cs: readonly LublinChunkData[]): RoadChain[] =>
-    [...new Set(cs.flatMap((c) => ownPieces(c).map((p) => p.name)))]
+    [...new Set(cs.flatMap(namesOf))]
       .flatMap(street)
       .sort(byPlace)
       .map((p) => p.chain);

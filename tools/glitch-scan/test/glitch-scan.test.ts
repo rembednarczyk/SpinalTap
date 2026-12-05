@@ -95,6 +95,7 @@ import { crossingGlow, crossingKerb, crossingOffPath, crossingOverhang, crossing
 import { kerbFillFlicker } from "./kerb-fill-flicker";
 import { kerbJag } from "./kerb-jag";
 import { chainSeamEnds } from "./chain-seam-end";
+import { uncoveredPieces } from "./chain-piece-uncovered";
 import { tileOfChunk } from "../../osm-import/src/tile-files.ts";
 import { kerbStripBare } from "./kerb-strip-bare";
 import { markingSteps } from "./marking-step";
@@ -186,7 +187,7 @@ import { LUBLIN_CONSTRUCTION_SITES } from "../../../packages/sim/src/content/lub
 import { inBuilding, nearestWall } from "../../../packages/sim/src/content/lublin/places";
 import { crossesWalk, walkBox } from "../../osm-import/src/props-rows.ts";
 import { SpatialHash } from "../../../packages/core/src/math/spatial-hash.ts";
-import { ROAD_CHAINS, type RoadChain, polylineLength, surfaceLiftAt, surfacesAt } from "../../../packages/sim/src/content/lublin/roads";
+import { ROAD_CHAINS, type RoadChain, polylineLength, surfaceLiftAt, surfacesAt, trafficPiecesOf } from "../../../packages/sim/src/content/lublin/roads";
 import { clearedBuilding } from "../../../packages/sim/src/content/cleared-buildings";
 import { CLEARED, CLEARED_BUILDINGS, FLIGHT_RAMPS, GATE_PASSAGES, MAP_CHUNKS, PADS, PASSAGES, ROOM_SITES, ROOM_STOREY, rawHeight } from "../../../packages/sim/src/content/lublin/sites";
 import { W3_BARRIERS, W3_UNSEEN_WALLS } from "../../../packages/sim/src/content/tessen-w3";
@@ -780,6 +781,11 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
    * (`chain-seam-end.ts`, ADR-0115 B3b2): a street cut where the map's tiles meet, its traffic turning round there.
    */
   "chain-seam-end": () => chainSeamEnds(ROAD_CHAINS, MAP_CHUNKS, (c) => tileOfChunk(c.bounds)),
+  /**
+   * A piece of a street with traffic no chain of its name and use runs along (`chain-piece-uncovered.ts`, ADR-0115 B3b2b):
+   * a chunk the tiles' `map` layer leaves out of its street's reach, the street cut short and its traffic never there.
+   */
+  "chain-piece-uncovered": () => uncoveredPieces(ROAD_CHAINS, MAP_CHUNKS.map((c) => ({ id: c.id, pieces: trafficPiecesOf(c) }))),
   /** A lane through a building's solid (a delivery van too), its passages aside, on the world's 1 m grid (`world-samples.ts`). */
   "lane-in-building": () => TRAFFIC_ROUTES.flatMap((r) => lanePieces(r.points, 1).filter((p) => inBuilding(p.x, p.z) && !inPassage(p.x, p.z)).map((p) => ({ at: near(p.x, p.z), what: r.id }))),
   /**

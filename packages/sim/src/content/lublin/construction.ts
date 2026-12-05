@@ -26,6 +26,20 @@ export const sitePieces = (sites: readonly LublinConstructionSiteData[]): Street
     }),
   );
 
+/**
+ * The sites' pieces by the chunk holding each (half-open bounds, the first in the table), in table
+ * order, the chunks in the order of their first pieces; a piece in no chunk is left out. The
+ * chunks' bounds only, never their content (ADR-0115 B3b2b).
+ */
+export const sitePiecesByChunk = (chunks: readonly Pick<LublinChunkData, "id" | "bounds">[], sites: readonly LublinConstructionSiteData[]): Map<string, StreetPropItem[]> => {
+  const out = new Map<string, StreetPropItem[]>();
+  for (const p of sitePieces(sites)) {
+    const c = chunks.find((k) => p.x >= k.bounds.minX && p.x < k.bounds.maxX && p.z >= k.bounds.minZ && p.z < k.bounds.maxZ);
+    if (c) out.set(c.id, [...(out.get(c.id) ?? []), p]);
+  }
+  return out;
+};
+
 /** The chunk-wise street furniture with the sites' pieces added to the chunk holding each (half-open bounds); a piece in no chunk is left out. */
 export const withSitePieces = (
   props: Readonly<Record<string, StreetPropItem[]>>,
@@ -33,10 +47,7 @@ export const withSitePieces = (
   sites: readonly LublinConstructionSiteData[],
 ): Record<string, StreetPropItem[]> => {
   const out: Record<string, StreetPropItem[]> = { ...props };
-  for (const p of sitePieces(sites)) {
-    const c = chunks.find((k) => p.x >= k.bounds.minX && p.x < k.bounds.maxX && p.z >= k.bounds.minZ && p.z < k.bounds.maxZ);
-    if (c) out[c.id] = [...(out[c.id] ?? []), p];
-  }
+  for (const [id, pieces] of sitePiecesByChunk(chunks, sites)) out[id] = [...(out[id] ?? []), ...pieces];
   return out;
 };
 

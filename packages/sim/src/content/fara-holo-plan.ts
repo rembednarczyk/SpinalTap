@@ -1,5 +1,6 @@
-import { LUBLIN_CHUNKS } from "./lublin";
+import { lazyArray } from "./lazy";
 import { FARA_RUIN_IDS } from "./lublin/fara-pad";
+import { MAP_REACH } from "./lublin/map-chunks";
 
 /*
  * The plan of the parish church's hologram V2 (the user's request of 24.11: after the lithograph of the 1840s and the
@@ -15,10 +16,22 @@ import { FARA_RUIN_IDS } from "./lublin/fara-pad";
 
 export type PlanPoint = readonly [number, number];
 
-/** The foundations' masonry on the map, by its ids (`FARA_RUIN_IDS`, `barriers.ts`): closed runs of its faces. */
-export const FARA_FOUNDATIONS: readonly (readonly PlanPoint[])[] = LUBLIN_CHUNKS.flatMap((c) => c.barriers ?? [])
-  .filter((b) => FARA_RUIN_IDS.includes(b.id))
-  .map((b) => Array.from({ length: b.line.length / 2 }, (_, k): PlanPoint => [b.line[2 * k]!, b.line[2 * k + 1]!]));
+/**
+ * Where the foundations' masonry lies on the map (m): every run of it within the box (tested). The import clips a
+ * barrier's line to each chunk listing it, so a chunk listing a run meets the box.
+ */
+export const FARA_RUINS_BOX = { minX: 655, maxX: 698, minZ: 21, maxZ: 62 } as const;
+
+/**
+ * The foundations' masonry on the map, by its ids (`FARA_RUIN_IDS`, `barriers.ts`): closed runs of its faces, from the
+ * chunks meeting `FARA_RUINS_BOX` in the table's order, read the first time the hologram is made (ADR-0115 B3b2b).
+ */
+export const FARA_FOUNDATIONS: readonly (readonly PlanPoint[])[] = lazyArray(() =>
+  MAP_REACH.near(FARA_RUINS_BOX, 0)
+    .flatMap((c) => c.barriers ?? [])
+    .filter((b) => FARA_RUIN_IDS.includes(b.id))
+    .map((b) => Array.from({ length: b.line.length / 2 }, (_, k): PlanPoint => [b.line[2 * k]!, b.line[2 * k + 1]!])),
+);
 
 /**
  * Heights over the foundations' top (m): the nave's walls and ridge, the chancel's, the tower's walls (two storeys over

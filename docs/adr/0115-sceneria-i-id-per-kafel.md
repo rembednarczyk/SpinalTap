@@ -896,7 +896,74 @@ Cały test −2,5% (połowa par −4,6…−1,5%), czyli w szumie. B3b2a nie zmn
 - Zasięg parkingów to najdłuższy bok parkingu (256 m), więc odczyt sięga dwa razy tyle od miejsca zapytania. Duże parkingi (Nabrzeże, 254 m) wydłużają zasięg całego miasta. Węższy zasięg wymagałby parkingu przyciętego do chunka przy imporcie, co zmienia dane.
 - `REMEMBRANCE_PLACES` w engine (`map-building.ts`) czyta całą listę, do sondy engine w B3c (`remembrancePlacesNear` gotowe).
 - Pamięci podręczne nowych komórek (`foot-zones`, `crowd-kerb-parks`, `kept-ways`, `STREETS` i `own` w `listedOnce`) rosną bez unieważniania, jak `CELLS` z B3b1. Rejestr B3c czyści je razem z kaflem.
-- Uwagi weryfikatora i kuratora #1406 (przed B3c): `streetChainsOf` bierze chunki ulicy tylko z warstwy `map`, więc chunk z kawałkiem ulicy bez wpisu w warstwie (albo z nieaktualnym wpisem) cicho ucina łańcuch; bezpiecznik w `of(c)` (każda nazwa ulicy z chunka `c` ma `c` w swoim zasięgu, inaczej błąd z nazwą) i wpis z id spoza listy chunków z jasnym błędem. Proponowane kontrole skanu: `chain-seam-end` także na szwach chunków (baza 0 dla aut, 5 z dostawami), `chain-piece-uncovered` (każdy kawałek ulicy z ruchem leży na łańcuchu, baza 0), `district-seam-end` (ślepe końce reguły `kanal` poza murami, baza 6, T-394), `chain-lanes-flip` (metry, na których OSM ma 1 pas, a łańcuch co najmniej 2; baza 94 m, ADR-0105 pkt 3), ważna, gdy łańcuch obejmie kilkukilometrową ulicę.
+- Uwagi weryfikatora i kuratora #1406 (przed B3c): `streetChainsOf` bierze chunki ulicy tylko z warstwy `map`, więc chunk z kawałkiem ulicy bez wpisu w warstwie (albo z nieaktualnym wpisem) cicho ucina łańcuch; bezpiecznik w `of(c)` (każda nazwa ulicy z chunka `c` ma `c` w swoim zasięgu, inaczej błąd z nazwą) i wpis z id spoza listy chunków z jasnym błędem. Proponowane kontrole skanu: `chain-seam-end` także na szwach chunków (baza 0 dla aut, 5 z dostawami), `chain-piece-uncovered` (każdy kawałek ulicy z ruchem leży na łańcuchu, baza 0), `district-seam-end` (ślepe końce reguły `kanal` poza murami, baza 6, T-394), `chain-lanes-flip` (metry, na których OSM ma 1 pas, a łańcuch co najmniej 2; baza 94 m, ADR-0105 pkt 3), ważna, gdy łańcuch obejmie kilkukilometrową ulicę. Bezpiecznik i `chain-piece-uncovered` zrobione w B3b2b.
+
+#### Wykonanie (B3b2b, 5.12)
+Zakres: `crowd-barriers`, `fara-holo-plan` (z czytelnikami w `fara-holo.ts`), `district-targ` i `LUBLIN_STREET_PROPS` (`lublin/index.ts`, `props.ts`, `construction.ts`). Do tego bezpiecznik łańcuchów ulic i kontrola skanu `chain-piece-uncovered` z uwag #1406. Auta per kafel (osobny PR treści) i B3b3 nie wchodzą.
+
+**Zasięgi zależności i koszt przy imporcie (main 9360c0ac, sonda z getterami na treści chunków i tabeli mebli, profil CPU i sterty przypisany do modułu czytającego).**
+- `crowd-barriers`: siatka odcinków barier (`SegmentGrid`) wszystkich 23 chunków, 1193 odcinki, 7,5 ms i 1,0 MB. Import przycina linię bariery do chunka, który ją wpisuje (0 m poza granicami; 89 barier leży w kilku chunkach jako kawałki). Punkt pętli czyta odcinki, których pudełko leży w `BARRIER_REACH` = `INSIDE_REACH` + `ALONG_ROOM` = 2,25 m, a przesunięcie to maksimum, więc kolejność się nie liczy.
+- `fara-holo-plan`: bariery 23 chunków, 12,7 ms i 0,44 MB. 9 przebiegów fundamentów leży w jednym chunku (`stare-miasto-1-1`), w pudełku 657,6–695,7 × 23,7–60 m. `FARA_OPENINGS` i `FARA_HOLO_OUTLINES` w `fara-holo.ts` liczyły je przy imporcie, a kawałki ruin (`ruinPieces`) przeglądały bariery wszystkich chunków.
+- `district-targ`: budynki 23 chunków trzy razy (radia), 29,4 ms i 1,7 MB. Lokal leży najwyżej 32,3 m poza granicami chunka, który wpisuje jego budynek, a budynek jest wpisany do jednego chunka. Stragany targów czytają meble przez `streetPropsNear` (Bazar: 4 chunki Podzamcza, Targ na Ruskiej: 4, z dwoma pierścieniami `chunkStreetProps`).
+- `LUBLIN_STREET_PROPS`: dekodowanie tabeli mebli wszystkich 23 chunków, 7,6 ms i 1,9 MB. Wiersz chunka zależy tylko od siebie i od kawałków budów w jego granicach (127 kawałków w 3 chunkach Krakowskiego), czyli zasięg 0.
+
+**Rozwiązanie.**
+- `crowd-barriers.ts`: odcinki barier w komórkach 16 m (`BARRIER_CELL`), liczone przy pierwszym punkcie w komórce z chunków w `BARRIER_REACH` od komórki (`MAP_REACH.near`) i z odcinków, których pudełko leży tak blisko. Każdy punkt leży w swojej komórce, więc komórka ma każdy odcinek w zasięgu punktu. `offBarriers(loop, near)` przyjmuje źródło barier; `barriersAmong(chunks)` to dawna siatka całej mapy, odniesienie dla testów.
+- `fara-holo-plan.ts`: `FARA_FOUNDATIONS` to `lazyArray` z chunków przy `FARA_RUINS_BOX` (655–698 × 21–62 m) w kolejności tabeli. `fara-holo.ts`: `FARA_OPENINGS` i `FARA_HOLO_OUTLINES` leniwe jak `FARA_HOLO_FACETS`, `ruinPieces` z chunków przy placu (`MAP_REACH.near`) zamiast przeglądu wszystkich.
+- `district-targ.ts`: `venueNear(layer, kind, x, z)` szuka lokalu w warstwie `map` kafli, którą gra trzyma dla całego miasta (B3a) i która ma lokale budynków. Radia nie czytają więc treści żadnego chunka, a warstwę tylko w `VENUE_OVERHANG` (40 m) od punktu. Różnica wobec planu z B3b2a (`MAP_REACH.near` po treści): radio z treści wymagałoby kafla Podzamcza przy imporcie, a `SCENE_RADIOS` czyta engine przy starcie. Stragany już szły przez `streetPropsNear`.
+- `lublin/index.ts`: `LUBLIN_STREET_PROPS` to `lazyRecord`. Wiersz chunka dekoduje `decodePropRow` przy pierwszym pytaniu, a kawałki budów przypisuje `sitePiecesByChunk` z samych granic chunków. Klucze to klucze tabeli, potem chunki tylko z kawałkami budów, jak przy dekodowaniu całości (`withSitePieces` zostaje dla testów).
+
+**Bezpiecznik łańcuchów ulic (uwagi weryfikatora i kuratora #1406).** `streetChainsOf` sprawdza przy każdym zbiorze chunków (`of`, `near`, `all`), że każda nazwa ulicy z kawałków chunka ma ten chunk w swoim zasięgu z warstwy `map`. Inaczej rzuca błąd „street X: chunk Y has a piece of it, but the map layer does not name it there”. Wpis warstwy z id spoza tabeli daje „map layer: chunk … names streets, but the city's table has no such chunk” zamiast „reading 'streets'”. Test z usuniętym wpisem ulicy w warstwie (dwa chunki) pada bez bezpiecznika: sonda R1 i R2 niżej.
+
+**Kontrola skanu `chain-piece-uncovered`** (`tools/glitch-scan/test/chain-piece-uncovered.ts`, propozycja K2 kuratora #1406). Każdy punkt kawałka ulicy z ruchem (`trafficPiecesOf`: końce i środki odcinków) leży najwyżej 5 cm od łańcucha tej samej nazwy i użycia. Na main i na gałęzi 0 miejsc, bez pliku bazy. Łańcuchy całej mapy bez jednego chunka dają znaleziska tylko w nim (test). To druga linia za bezpiecznikiem: łapie ubytek, który ominąłby `streetChainsOf`. Kontrole K1, K3 i K4 zostają w długu.
+
+**Co czyta import (sonda z getterami, main 9360c0ac → B3b2b).** `crowd-barriers`, `fara-holo-plan` i `district-targ` nie czytają treści przy imporcie. Bariery czyta dopiero tłum przy `Simulation.create` (12 chunków pod pętlami placów i uliczek). Tabelę mebli czytają przy imporcie sceny przez `streetPropsNear` z dwoma pierścieniami: `plac-zamkowy-detail` 15 chunków, `crowd-seats` 4, `activity-spots` 2 i `katedralny-detail` 2. Razem to wciąż 23 chunki, ale już po miejscach scen (B3b3), nie przez dekodowanie całej tabeli. Import `@seki/sim` czyta dalej treść wszystkich chunków przez `places` (B3b3), sieć ruchu (`traffic.ts`, dług B3b2a) i teren pod scenami (B3b3).
+
+**Wynik równy main.** Skróty są bit w bit równe main 9360c0ac w dwóch kolejnościach pierwszych zapytań (zwykłej i z Farą oraz meblami chunków od końca tabeli na początku):
+- listy: `ROAD_CHAINS`, `TRAFFIC_ROUTES`, `PARKED_CARS`, `CROWD_LANES`, `CROWD_CHUNKS`, `WORLD_BARRIERS`, `WORLD_STREET_PROPS`, `WORLD_SCENERY`, `ROOM_DETAIL_SCENERY`, `GAME_PROPS`, `WORLD_CHUNKS`, `REMEMBRANCE_PLACES`;
+- sceny: `TARG_MARKET_DETAIL`, `HEBI_BULBS`, `SCENE_LAMP_GROUPS`, `TARG_RADIOS`, `SCENE_RADIOS`, stragany i lampy targów, girlandy i neony (`MARKET_FESTOONS`, `MARKET_NEON_EDGES`), `FARA_FOUNDATIONS`, `FARA_OPENINGS`, `FARA_HOLO_FACETS`, `FARA_HOLO_INNER`, `FARA_HOLO_OUTLINES`;
+- `LUBLIN_STREET_PROPS` (wpisy i kolejność kluczy) i `streetPropsView` każdego chunka;
+- `offBarriers` 25 936 pętli: pierścienie w czterech odległościach od granic każdego chunka w obie strony i małe pętle co 6,3 m przez każdy chunk z brzegami.
+
+Złoty hash bez zmian, `hashes:check` i `tables:check` zielone, `pnpm scan:diff origin/main report`: 4801 → 4801, żaden klucz nie przybył ani nie ubył.
+
+**Testy** (`street-scenery-tiles.test.ts`, 10 testów, razem ok. 1,4 s, najdłuższy 0,7 s; `road-tiles.test.ts` +1; `chain-piece-uncovered.test.ts` 2):
+- niezmienniki zasięgów: linie barier w granicach chunka, przebiegi fundamentów w `FARA_RUINS_BOX`, lokale w `VENUE_OVERHANG`;
+- wyrocznia siatki całej mapy: `offBarriers` z komórek równe `offBarriers` nad `barriersAmong(MAP_CHUNKS)` dla pętli przez każdy chunk i pasów wzdłuż każdego odcinka bariery (ponad 1000 pętli przesuniętych), a kontrakt `barriersNear` (zbiór odcinków w zasięgu) przy końcach każdego odcinka;
+- meble chunka równe dekodowaniu całej tabeli z kawałkami budów, w trzech kolejnościach pierwszych pytań, każda w osobnym grafie modułów;
+- `venueNear` w warstwie `map` równe dawnemu przeglądowi treści wszystkich chunków przy każdym lokalu miasta i trzech punktach obok;
+- import modułów nie czyta treści chunków ani tabeli mebli poza chunkami miejsc gry;
+- w czterech chunkach (Fara, targi, Nabrzeże, Krakowskie) przy rejestrze z chunkami tylko w zasięgu barier (16 + 2,25 m) pętle i meble są równe całemu miastu, a fundamenty z samym `stare-miasto-1-1`;
+- brak sąsiada daje błąd z nazwą chunka (bariery, meble, fundamenty);
+- przypadki ułożone ręcznie: chunki 2 m od siebie z murem za szczeliną komórki, fundamenty w dwóch chunkach tabeli, dwa lokale w równej odległości.
+
+**Sondy mutacyjne** (jedna zmiana w źródle, testy powyżej z `crowd-barriers`, `fara-holo`, `lublin-props`, `construction-sites`, `district-targ`; zielona sonda porównana ze skrótami main): 19, z czego 18 czerwonych.
+- Czerwone: komórka barier bez zasięgu chunków (dopiero po teście ręcznym ze szczeliną), odcinki tylko przecinające komórkę, połowa zasięgu (dopiero po teście kontraktu), tylko chunk pod punktem, komórka czytająca chunki 300 m dalej; Fara w odwrotnej kolejności i ze zwężonym pudełkiem (dopiero po teście z dwoma chunkami), Fara z całego miasta; meble bez kawałków budów, z kawałkami przed własnymi, z kluczami budów na początku, z rodzajami w odwrotnej kolejności, z dekodowaniem całej tabeli przy pierwszym pytaniu; lokale bez nawisu, w odwrotnej kolejności warstwy i z ostatnim przy remisie (dwie ostatnie dopiero po teście ręcznym); łańcuchy bez bezpiecznika i bez sprawdzenia wpisu spoza tabeli.
+- Zielona: komórka barier z chunkami w odwrotnej kolejności. Przesunięcie to maksimum po odcinkach, więc kolejność nie zmienia wyniku z założenia; skróty równe main.
+
+W pierwszej rundzie 6 sond było zielonych przy skrótach równych main (na dzisiejszych danych żadna bariera nie stoi tuż za szczeliną komórki, fundamenty leżą w jednym chunku, a lokale nie mają remisów). Pilnują ich teraz przypadki ułożone ręcznie i kontrakt komórek.
+
+**Pomiar (`pnpm bench:ab origin/main HEAD`, 6 par przeplatanych, load 1,4–1,9).** Test sesji: import `@seki/sim`, `GameSession`, nowa gra, teleport na Nabrzeże i 30 kroków. Mediany (main bez pierwszego, zimnego przebiegu):
+- import `@seki/sim` 1497 → 1437 ms, sterta po imporcie 99 → 100 MB;
+- ustawienie sesji 1157 → 1166 ms;
+- nowa gra 579 → 607 ms, sterta po nowej grze 237 → 238 MB;
+- teleport i 30 kroków 147 → 151 ms, sterta na końcu 252 → 251 MB.
+
+Cały test +0,3% (połowa par −3,2…+2,5%), czyli w szumie. 12 plików testów sim, które czytają zmienione moduły (tłum, bariery, Fara, targ, girlandy, meble, budowy), 4 pary: pierwsza z zimną pamięcią main, w trzech pozostałych −4,5%, +4,9% i −4,3%, więc komórki barier i `lazyRecord` mebli nie spowalniają gorących pętli. Paczka `settings.js` 3357,06 → 3358,14 kB (gzip 1035,35 → 1035,58 kB). Import nie maleje wyraźnie, bo dekodowanie mebli przeszło do scen (`plac-zamkowy-detail` i inne), które i tak czytają wszystkie chunki przez dwa pierścienie, a reszta kosztu importu to `places`, sieć ruchu i teren pod scenami. Zysk B3b2b to zasięgi pod testem i moduły, które nie czytają treści przy imporcie, potrzebne w B3c.
+
+**Wzorce.**
+- Lazy Load (Fowler, PoEAA) i Virtual Proxy (GoF), jak w B3b1 i B3b2a: komórki barier, fundamenty, wiersze mebli liczone przy pierwszym użyciu.
+- Spatial Partition (Nystrom): komórki 16 m nad `SpatialHash` granic chunków. Różnica wobec komórek pasów i dróg z B3b2a: wynik to maksimum, więc w komórce nie trzeba porządku całej mapy.
+- Indeks pomocniczy z warstwy trzymanej dla całego miasta (World Partition, dane „always loaded”), jak nazwy ulic w B3b2a: lokale budynków z warstwy `map` dla radiów targu.
+- Memoizacja po grafie zależności: zasięg każdego czytelnika to stała z testem niezmiennika (`BARRIER_REACH`, `FARA_RUINS_BOX`, `VENUE_OVERHANG`).
+- Fail-fast (Shore, „Fail Fast”, IEEE Software 2004) w bezpieczniku łańcuchów: niespójna warstwa `map` kończy się błędem z nazwą ulicy i chunka zamiast cicho uciętego łańcucha.
+
+**Dług dalej.**
+- Auta per kafel (osobny PR treści, decyzja (b), plan w B3b2a).
+- B3b3: `places` (budynki wszystkich chunków przy imporcie), sceny z `groundY` przy imporcie oraz sceny, które czytają meble przez dwa pierścienie (`plac-zamkowy-detail` 15 chunków, `crowd-seats`, `activity-spots`, `katedralny-detail`). `district-targ` czyta dalej `places` (`nearestWall`, `inBuilding`) dla żarówek Hebi i teren pod radiami i lampami. Moduł w całości nie zaimportuje się z częścią miasta, dopóki B3b3 nie przeniesie `places`.
+- B3c: komórki barier (`cells` w `crowd-barriers.ts`), `perChunk` odcinków i wiersze `LUBLIN_STREET_PROPS` rosną bez unieważniania. Rejestr B3c czyści je razem z kaflem. `LUBLIN_STREET_PROPS` wylicza wszystkie wiersze przy wypisaniu kluczy (`Object.keys`, `Object.entries`), jak każdy `lazyRecord`.
+- Kontrole skanu K1 (`chain-seam-end` na szwach chunków), K3 (`district-seam-end`, T-394) i K4 (`chain-lanes-flip`) z przeglądu #1406.
+- Sieć ruchu przy imporcie (dług B3b2a).
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.

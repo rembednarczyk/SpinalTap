@@ -2,7 +2,7 @@ import { FARA_FOUNDATION_TOP } from "./lublin/fara-pad";
 import { groundY } from "./lublin/terrain";
 import { distanceToBarrier } from "./lublin/barriers";
 import { WORLD_BARRIERS } from "./world-barriers";
-import { MAP_CHUNKS } from "./lublin/sites";
+import { MAP_REACH } from "./lublin/map-chunks";
 import { lazy, lazyArray } from "./lazy";
 import {
   FARA_AXIS,
@@ -64,10 +64,13 @@ const nearRuin = (flat: readonly number[]): boolean => {
 };
 /**
  * The foundations' walls in the game (`world-barriers.ts`): cut where a route crosses (Archidiakońska over the south-west chapel's face).
- * Only the chunks with a barrier near the square lay theirs (ADR-0114 E1b), in the map's order.
+ * Only the chunks with a barrier near the square lay theirs (ADR-0114 E1b), in the map's order; the import clips a
+ * barrier's line to its chunk, so such a chunk meets the square grown by the line's pad (ADR-0115 B3b2b).
  */
+const RUIN_SQUARE = { minX: FARA_HOLO.x - RUIN_REACH, maxX: FARA_HOLO.x + RUIN_REACH, minZ: FARA_HOLO.z - RUIN_REACH, maxZ: FARA_HOLO.z + RUIN_REACH };
 const ruinPieces = lazy(() =>
-  MAP_CHUNKS.filter((c) => (c.barriers ?? []).some((b) => nearRuin(b.line)))
+  MAP_REACH.near(RUIN_SQUARE, RUIN_LINE_PAD)
+    .filter((c) => (c.barriers ?? []).some((b) => nearRuin(b.line)))
     .flatMap((c) => WORLD_BARRIERS[c.id] ?? [])
     .filter((p) => p.x > FARA_HOLO.x - RUIN_REACH && p.x < FARA_HOLO.x + RUIN_REACH && p.z > FARA_HOLO.z - RUIN_REACH && p.z < FARA_HOLO.z + RUIN_REACH),
 );
@@ -300,7 +303,7 @@ export const FARA_DOORS: readonly FaraOpening[] = [
 ];
 
 /** The windows (`windows`) and the doors, each a pane of its own on its wall. */
-export const FARA_OPENINGS: readonly FaraOpening[] = [...windows(), ...FARA_DOORS];
+export const FARA_OPENINGS: readonly FaraOpening[] = lazyArray(() => [...windows(), ...FARA_DOORS]);
 
 /**
  * The hologram's shell: the masonry's outer faces, the walls over the lean-tos, the roofs, the tower and its helmet, the openings.
@@ -329,10 +332,10 @@ export const FARA_HOLO_INNER: readonly HoloFacet[] = lazyArray(() => [...masonry
  * The openings' outlines, closed runs of points: the renderer draws them as thin tubes of light (the frame a pane's own
  * edge draws is a few centimetres on a window's pane), so the windows and the doors read on the walls' panes.
  */
-export const FARA_HOLO_OUTLINES: readonly (readonly HoloPoint[])[] = [
+export const FARA_HOLO_OUTLINES: readonly (readonly HoloPoint[])[] = lazyArray(() => [
   ...FARA_OPENINGS.flatMap((o) => {
     const s = openingShape(o);
     return [s.outline, ...s.more];
   }),
   ...FARA_DETAIL_LINES,
-];
+]);

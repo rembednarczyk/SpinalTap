@@ -2,7 +2,8 @@ import { type StreetPropItem, roomDetailShape } from "@seki/core";
 import { METRO_HALL_LAMPS } from "./metro-hall-lamps";
 import { KATEDRALNY_LAMPS } from "./katedralny-lights";
 import type { SceneLamp, SceneLampGroup, SceneRadio } from "./scene-lamp";
-import { LUBLIN_CHUNKS } from "./lublin";
+import { LUBLIN_MAP_CHUNKS, type LublinMapChunkData } from "./lublin";
+import { boxesMeet } from "./lublin/chunk-reach";
 import { turnLocal } from "./lublin/furniture";
 import { inBuilding, nearestWall } from "./lublin/places";
 import { onRoad } from "./lublin/roads";
@@ -183,17 +184,38 @@ const TARG_RADIO_AT: readonly { readonly x: number; readonly z: number }[] = [
 ];
 /** How far from its point a venue is still the one meant (m). */
 const RADIO_REACH = 3;
+/** How far a venue lies past the bounds of the chunk listing its building, at most (m; 32.3 on the map of 5.12, tested). */
+export const VENUE_OVERHANG = 40;
 
-export const TARG_RADIOS: readonly SceneRadio[] = TARG_RADIO_AT.flatMap((want, i) => {
-  let best: { x: number; z: number; kind: string; label: string; d: number } | null = null;
-  for (const c of LUBLIN_CHUNKS)
+/** A venue of a kind: where it is and what it is called. */
+export interface VenueAt {
+  readonly x: number;
+  readonly z: number;
+  readonly kind: string;
+  readonly label: string;
+}
+
+/**
+ * The venue of `kind` nearest (x, z) within `RADIO_REACH`, the first in the city's order at the same distance; null
+ * when none. Looked for in the tiles' `map` layer (ADR-0115 B3b2b): the game holds it for the whole city and it keeps
+ * the buildings' venues, so no chunk's content is read, and only the chunks within the venues' overhang of the point.
+ */
+export const venueNear = (layer: readonly LublinMapChunkData[], kind: string, x: number, z: number): VenueAt | null => {
+  let best: (VenueAt & { d: number }) | null = null;
+  const at = { minX: x, maxX: x, minZ: z, maxZ: z };
+  for (const c of layer.filter((m) => boxesMeet(m.bounds, at, RADIO_REACH + VENUE_OVERHANG)))
     for (const b of c.buildings)
       for (const v of b.venues ?? []) {
-        if (v.kind !== "fast-food") continue;
-        const [x, z] = [b.x + v.x, b.z + v.z];
-        const d = Math.hypot(x - want.x, z - want.z);
-        if (d < RADIO_REACH && (!best || d < best.d)) best = { x, z, kind: v.kind, label: v.name, d };
+        if (v.kind !== kind) continue;
+        const [vx, vz] = [b.x + v.x, b.z + v.z];
+        const d = Math.hypot(vx - x, vz - z);
+        if (d < RADIO_REACH && (!best || d < best.d)) best = { x: vx, z: vz, kind: v.kind, label: v.name, d };
       }
+  return best && { x: best.x, z: best.z, kind: best.kind, label: best.label };
+};
+
+export const TARG_RADIOS: readonly SceneRadio[] = TARG_RADIO_AT.flatMap((want, i) => {
+  const best = venueNear(LUBLIN_MAP_CHUNKS, "fast-food", want.x, want.z);
   return best ? [{ key: `targ-radio-${i}`, at: { x: best.x, y: groundY(best.x, best.z) + RADIO_HEIGHT, z: best.z }, kind: best.kind, label: best.label }] : [];
 });
 
