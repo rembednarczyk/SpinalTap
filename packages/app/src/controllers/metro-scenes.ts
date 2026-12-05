@@ -89,4 +89,9 @@ export class MetroScenes {
     const scene = rule ? (this.deps.lines(rule.knot, domain) ?? []) : [];
     return { knot: rule?.knot ?? null, lines: planRideLines(calls, scene, seconds) };
   }
+
+  /** A new game or a load starts with no scene in memory, as after a reload of the page (§5). */
+  forget(): void {
+    this.recent = [];
+  }
 }

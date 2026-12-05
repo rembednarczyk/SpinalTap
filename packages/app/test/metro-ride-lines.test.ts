@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AudioPort, type DomainEvents, EventBus, METRO_READ_CPS, createDomainState } from "@seki/core";
+import { type AudioPort, type DomainEvents, type DomainState, EventBus, METRO_READ_CPS, createDomainState } from "@seki/core";
 import type { Simulation } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { MetroController } from "../src/controllers/metro-controller";
@@ -38,11 +38,18 @@ describe("the ride on screen", () => {
   const car = (script: RideScript) => {
     const bus = new EventBus<DomainEvents>();
     const ui = createUiStore({ screen: "playing" });
-    const sim = { domain: createDomainState(), tick: 0, seed: 1 } as unknown as Simulation;
+    const sim = { domain: createDomainState(), tick: 0, seed: 1 } as { domain: DomainState; tick: number; seed: number };
     const audio = { play() {}, stopAll() {} } as unknown as AudioPort;
-    const scenes = { script: () => script };
-    const metro = new MetroController({ bus, sim: () => sim, ui, audio, focus: { panel() {}, settle() {} }, canOpen: () => true, guarded: () => false, scenes });
-    return { bus, metro, caption: () => ui.getState().metroRide?.caption?.text ?? null };
+    const calls: string[] = [];
+    const scenes = {
+      script: () => {
+        calls.push("script");
+        return script;
+      },
+      forget: () => void calls.push("forget"),
+    };
+    const metro = new MetroController({ bus, sim: () => sim as unknown as Simulation, ui, audio, focus: { panel() {}, settle() {} }, canOpen: () => true, guarded: () => false, scenes });
+    return { bus, metro, sim, calls, caption: () => ui.getState().metroRide?.caption?.text ?? null };
   };
 
   it("shows each line from its own time in the script, not an even share of the ride", () => {
@@ -56,5 +63,18 @@ describe("the ride on screen", () => {
       seen.push([t, caption()]);
     }
     expect(seen).toEqual([[0.4, "first"], [0.6, "second"], [5.9, "second"], [6.1, "third"]]);
+  });
+
+  // ADR-0117 §5: the same game, the same moment and the same memory give the same scene, so a new game
+  // or a load starts with an empty memory, as after a reload of the page, and a ride loaded in the car too.
+  it("forgets the last scenes on a new game or a load, before the script of a ride loaded in the car", () => {
+    const { bus, metro, sim, calls } = car({ knot: null, lines: [] });
+    bus.emit("MetroDeparted", { from: "kanal", to: "targ", seconds: 7 });
+    bus.emit("MetroArrived", { station: "targ" });
+    metro.reset();
+    expect(calls).toEqual(["script", "forget"]);
+    sim.domain = { ...sim.domain, metro: { ride: { from: "targ", to: "doki", arriveTick: 300 } } };
+    metro.reset();
+    expect(calls).toEqual(["script", "forget", "forget", "script"]);
   });
 });

@@ -31,7 +31,7 @@ const generator = (o: Setup = {}) => {
     sim.tick += 3600;
     return scenes.script(from, to, metroRideSeconds(from, to));
   };
-  return { ride };
+  return { ride, scenes, sim };
 };
 
 /** The knots the generator picks over every pair of stations and a few rounds. */
@@ -111,6 +111,16 @@ describe("metro scene choice", () => {
         }
       }
     }
+  });
+
+  it("forgets the last scenes when told (a new game or a load): the same rides give the same scenes as a fresh generator", () => {
+    const fresh = generator();
+    const used = generator();
+    for (let i = 0; i < 3; i++) used.ride("kanal", "targ");
+    used.scenes.forget();
+    used.sim.tick = 0;
+    const rides = (g: ReturnType<typeof generator>) => Array.from({ length: 6 }, () => g.ride("kanal", "targ").knot);
+    expect(rides(used)).toEqual(rides(fresh));
   });
 
   it.each(["en", "pl"] as const)("plays the whole scene on every ride, every pair, the calls on the way giving way first, in %s", (locale) => {

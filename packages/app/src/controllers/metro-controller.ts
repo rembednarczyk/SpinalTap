@@ -22,7 +22,7 @@ export interface MetroControllerDeps {
   /** A hot contract: the platform is watched and takes nobody (ADR-0032). */
   readonly guarded: () => boolean;
   /** The ride's calls and scene in time (ADR-0117); no lines leave the ride quiet. */
-  readonly scenes: Pick<MetroScenes, "script">;
+  readonly scenes: Pick<MetroScenes, "script" | "forget">;
   /** A system toast (a refused ticket). */
   readonly toast?: (title: string, text: string) => void;
 }
@@ -127,9 +127,11 @@ export class MetroController implements MetroIntents {
    * A new game or a load: the old game's ride ends, and a game saved in the car rides on (ADR-0034).
    * The renderer's `clear` has dropped its car, so it gets the ride back with the seconds left: the
    * cells and the signs stream round the destination platform, not round the camera (ADR-0115).
+   * The memory of the last scenes goes with the old game (ADR-0117 §5).
    */
   reset(): void {
     this.closeSilently();
+    this.deps.scenes.forget();
     const was = this.ride !== null;
     this.ride = null;
     this.lastRide = null;
