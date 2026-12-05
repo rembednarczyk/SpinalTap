@@ -1,6 +1,7 @@
 import type { MapRouteGoal, MapRouteVm } from "@seki/ui";
 import { type GpsRoute, findRoute } from "./route";
-import { type WalkGrid, cityWalkGrid } from "./walk-grid";
+import type { WalkGrid } from "./walk-grid";
+import { cityWalkGrid } from "./walk-pages";
 
 /**
  * The GPS route as the HUD shows it (ADR-0106): searched again only when the goal moves or the

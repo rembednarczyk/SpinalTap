@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { type PointXZ, pointInRingEvenOdd } from "@seki/core";
 import { PAVILION_ANNEX, PAVILION_CORNERS, PAVILION_OUTLINE, STEP_HEIGHT, WORLD_CHUNKS, ground, propEntity } from "@seki/sim";
 import { findRoute, pullStraight, searchCells } from "../src/gps/route";
-import { BLOCKED, BODY_RADIUS, CELL, OPEN, WALK, type WalkGrid, cellAt, cityWalkGrid } from "../src/gps/walk-grid";
+import { BLOCKED, BODY_RADIUS, CELL, OPEN, WALK, type WalkGrid, cellAt, costOf } from "../src/gps/walk-grid";
+import { cityWalkGrid } from "../src/gps/walk-pages";
 
 /*
  * The GPS route (ADR-0106 stage 1): A* on the walking grid of Lublin's map data. A small grid by
@@ -25,7 +26,7 @@ const walkable = (g: WalkGrid, pts: readonly number[]): boolean => {
     const n = Math.ceil(Math.hypot(bx - ax, bz - az) * 10);
     for (let s = 0; s <= n; s++) {
       const i = cellAt(g, ax + ((bx - ax) * s) / n, az + ((bz - az) * s) / n);
-      if (i < 0 || g.cost[i] === BLOCKED) return false;
+      if (i < 0 || costOf(g, i) === BLOCKED) return false;
     }
   }
   return true;
@@ -169,8 +170,8 @@ describe("GPS routes in Lublin", () => {
 
   it("blocks the buildings and the river, opens the deptak", () => {
     // Krakowskie Przedmieście's deptak, Zamek's walls (w48500136 runs past (843, 233)), the Bystrzyca by W-3.
-    expect(g.cost[cellAt(g, 100, -56)]).toBe(WALK);
-    expect(g.cost[cellAt(g, 843.5, 260)]).toBe(BLOCKED);
+    expect(costOf(g, cellAt(g, 100, -56))).toBe(WALK);
+    expect(costOf(g, cellAt(g, 843.5, 260))).toBe(BLOCKED);
   });
 
   it("walks the deptak to babcia Ume's spot almost straight (G-035's target)", () => {
@@ -189,8 +190,8 @@ describe("GPS routes in Lublin", () => {
 
   it("blocks Alchemia's glass pavilion, a solid among the chunk's rooms, and leads round it (G-1071)", () => {
     const [a, b, c] = PAVILION_CORNERS;
-    expect(g.cost[cellAt(g, (a.x + b.x + c.x) / 3, (a.z + b.z + c.z) / 3)]).toBe(BLOCKED);
-    expect(g.cost[cellAt(g, (PAVILION_ANNEX.minX + PAVILION_ANNEX.maxX) / 2, (PAVILION_ANNEX.minZ + PAVILION_ANNEX.maxZ) / 2)]).toBe(BLOCKED);
+    expect(costOf(g, cellAt(g, (a.x + b.x + c.x) / 3, (a.z + b.z + c.z) / 3))).toBe(BLOCKED);
+    expect(costOf(g, cellAt(g, (PAVILION_ANNEX.minX + PAVILION_ANNEX.maxX) / 2, (PAVILION_ANNEX.minZ + PAVILION_ANNEX.maxZ) / 2))).toBe(BLOCKED);
     // T1's way to the contract under the Kanałowa footbridge (seed 2) went from Bajkowskiego straight through its annex.
     const route = findRoute(g, { x: 418, z: -12 }, { x: 467, z: 35 });
     expect(route).not.toBeNull();
@@ -199,7 +200,7 @@ describe("GPS routes in Lublin", () => {
 
   it("blocks the ground the game digs out and leads round P-1's ramp trench and stair house by Alchemia (G-1072)", () => {
     const cuts = WORLD_CHUNKS.flatMap((c) => c.cuts ?? []).map((c) => c.bounds);
-    for (const b of cuts) expect(g.cost[cellAt(g, (b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2)], JSON.stringify(b)).toBe(BLOCKED);
+    for (const b of cuts) expect(costOf(g, cellAt(g, (b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2)), JSON.stringify(b)).toBe(BLOCKED);
     // T1's way back from the contract under the Kanałowa footbridge (seed 2) to Kaito went through the stair house's walls.
     const route = findRoute(g, { x: 467, z: 35 }, { x: 317, z: -99.75 });
     expect(route).not.toBeNull();
