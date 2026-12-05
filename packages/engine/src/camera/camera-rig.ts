@@ -180,9 +180,11 @@ export class CameraRig {
 
   /**
    * The weapon in the player's hand: a melee look shows the baton or blade in the viewmodel
-   * instead of the gun; anything else shows the gun.
+   * instead of the gun; anything else shows the gun. `empty`: the hand holds nothing (Seki
+   * before Kaito's pistol), so the viewmodel stays out of view as if holstered.
    */
-  setHeldWeapon(look: WeaponLook | null): void {
+  setHeldWeapon(look: WeaponLook | null, empty = false): void {
+    this.emptyHand = empty;
     const melee = look === "baton" || look === "blade";
     this.meleeView.held = melee;
     this.look = look;
@@ -254,6 +256,8 @@ export class CameraRig {
   }
 
   private weaponDrawn = true;
+  /** Nothing in the hand (`setHeldWeapon`): the viewmodel stays out of view. */
+  private emptyHand = false;
   /** 0 holstered (viewmodel out of view) .. 1 drawn; eased towards `weaponDrawn`. */
   private draw = 1;
 
@@ -372,7 +376,7 @@ export class CameraRig {
     const fpp = this.blend < 0.35;
     // On a ladder (and pulling up onto a ledge) both hands hold on: the weapon drops out of view
     // (ADR-0021); so it does with a body on the shoulder or in a takedown grab (G-459).
-    const held = this.weaponDrawn && target.climb === undefined && !this.handsBusy && target.grab === undefined ? 1 : 0;
+    const held = this.weaponDrawn && !this.emptyHand && target.climb === undefined && !this.handsBusy && target.grab === undefined ? 1 : 0;
     this.draw += Math.sign(held - this.draw) * Math.min(Math.abs(held - this.draw), dt / 0.35);
     tickReload(this.reload, dt);
     // Down and rolled in; loading rounds, it stays there and nudges in with each shell.

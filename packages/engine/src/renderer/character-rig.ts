@@ -49,6 +49,8 @@ export interface CharacterRig {
   drawTarget: boolean;
   /** Both hands taken (a takedown grab, a body on the shoulder; G-459): the weapon stays holstered. */
   handsBusy: boolean;
+  /** Seki with no weapon in the active slot (the prologue, before Kaito's pistol): nothing to draw, the arm hangs free. */
+  emptyHand?: boolean;
   /** 0 low ready (muzzle down, arm loose) .. 1 aimed; raised by a shot, lowered after `aimHold`. */
   aim: number;
   aimHold: number;

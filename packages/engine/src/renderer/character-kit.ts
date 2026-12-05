@@ -54,7 +54,8 @@ export class CharacterKit {
   /** The FPP viewmodel takes the weapon in the hand of `id` (the character the camera follows). */
   holdInView(id: EntityId): void {
     const look = this.heldOf(id);
-    this.deps.camera.setHeldWeapon(look);
+    // An armed character with nothing in the active slot holds nothing up in the view either.
+    this.deps.camera.setHeldWeapon(look, this.held.has(id) && look === null);
     this.view.show(look);
   }
 
@@ -81,7 +82,11 @@ export class CharacterKit {
     // A baton or blade in hand swings and guards instead of aiming (ADR-0019).
     rig.melee = w.active === "melee" && w.melee !== null;
     this.held.set(id, w[w.active]);
-    if (id === this.deps.cameraTarget()) this.holdInView(id);
+    // Seki's hand can be empty (the prologue: the first pistol comes from Kaito, 5.12); other
+    // characters keep their pose as before (metro riders with an empty loadout among them).
+    const own = id === this.deps.cameraTarget();
+    rig.emptyHand = own && w[w.active] === null;
+    if (own) this.holdInView(id);
     this.loadouts.set(rig, appearance, name);
   }
 }
