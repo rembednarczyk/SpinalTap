@@ -1,52 +1,94 @@
-// Seki Senshi, ADR-0032: lines heard in the metro car during a ride, `metro_ride_<n>`.
-// Extras, ads from the speaker and station calls in Japanese and Polish (stations per ADR-0042). No choices: the ride
-// scene picks one and shows it as subtitles while the destination district streams in.
+// Seki Senshi, ADR-0032 and ADR-0117: what is heard in the metro car during a ride.
+// `metro_stop_<station>`: the speaker's call of a stop, in Japanese and the player's language (stations per ADR-0042);
+// a ride calls only its own stops. `metro_ride_<n>`: the scenes, storylets the rules of `src/metro-scenes.ts` pick by
+// the ride's facts (route, hour, weather, act, flags). A scene names no station: the calls do. No choices.
+
+=== metro_stop_shinsekai ===
+GLOSNIK: Tsugi wa Plac Litewski. Next stop: Plac Litewski.
+-> END
+
+=== metro_stop_kanal ===
+GLOSNIK: Tsugi wa Brama Krakowska. Next stop: Brama Krakowska.
+-> END
+
+=== metro_stop_targ ===
+GLOSNIK: Tsugi wa Plac Zamkowy. Next stop: Plac Zamkowy.
+-> END
+
+=== metro_stop_doki ===
+GLOSNIK: Tsugi wa Nabrzeże Bystrzycy. Next stop: Nabrzeże Bystrzycy.
+-> END
 
 === metro_ride_1 ===
-GLOSNIK: Tsugi wa Plac Litewski, Plac Litewski desu. Next stop: Plac Litewski, Krakowskie Przedmieście. Doors open on the left.
-PASAZER: Krakowskie. I'm telling you, there's a bar by the promenade where nobody asks your name. Because nobody knows it.
+PASAZER: There's a bar off Krakowskie where nobody asks your name. Nobody knows it.
 -> END
 
 === metro_ride_2 ===
-GLOSNIK: Tsugi wa Brama Krakowska desu. Next stop: Brama Krakowska, Stare Miasto. Exit A for Plac Łokietka, exit B for Alchemia. Please mind the gap between the car and the platform.
-PASAZERKA: The gap between the car and the platform has been the same for ten years. They should list it as a monument.
+GLOSNIK: Please mind the gap.
+PASAZERKA: Same gap for ten years. A proper monument.
 -> END
 
 === metro_ride_3 ===
-GLOSNIK: Tsugi wa Plac Zamkowy desu. Next stop: Plac Zamkowy, Podzamcze. Exit B for the Dworzec Autobusowy bus station and night lines.
 DZIECKO: Mom, why is that man sleeping standing up?
-PASAZERKA: Because he works for Tessen, sweetie. That's how they rest.
+PASAZERKA: He works for Tessen, sweetie. That's how they rest.
 -> END
 
 === metro_ride_4 ===
-GLOSNIK: Tsugi wa Nabrzeże Bystrzycy desu. Next stop: Nabrzeże Bystrzycy, Tessen zone. Passengers without a Tessen pass are asked to remain in the car.
-PASAZER: You can get off without a pass. You just have to explain to security afterwards why you got off.
+GLOSNIK: No Tessen pass? Please stay in the car.
+PASAZER: You can get off. Then you explain it to security.
 -> END
 
 === metro_ride_5 ===
-REKLAMA: Forget your bad days! Kagami Biotech, memories made to measure. First edition free, the rest by subscription.
-PASAZER: First one's free. My dealer used to say the same.
+REKLAMA: Forget bad days! Kagami Biotech, memories made to measure. First one free.
+PASAZER: First one free. My dealer said that too.
 -> END
 
 === metro_ride_6 ===
-REKLAMA: Tessen Kōgyō. We build the riverside, we build the future, we build you. Now recruiting dockers. Helmet provided.
-PASAZERKA: The helmet's provided. The head you have to look after yourself.
+REKLAMA: Tessen Kōgyō: we build the riverside, we build you. Hiring dockers, helmet provided.
+PASAZERKA: Helmet's provided. The head's on you.
 -> END
 
 === metro_ride_7 ===
-The car sways on a curve. Someone sleeps against the window, someone eats a cebularz out of foil. On the screen over the doors, the forecast: rain, rain, acid rain.
-PASAZER: Forty years I've ridden this line and not once seen the sun over the Wieża Trynitarska. But I believe it's there.
+Over the doors, the forecast: rain, rain, acid rain.
+PASAZER: Forty years, never the sun over the Trynitarska. But I believe.
 -> END
 
 === metro_ride_8 ===
-GLOSNIK: Ojamashimasu. We apologize for the delay. A cat was found on the tracks. The cat is safe. The train will depart once the cat agrees.
+GLOSNIK: Ojamashimasu. A cat on the tracks. We move when the cat agrees.
 -> END
 
 === metro_ride_9 ===
-PASAZERKA: Did you hear? Supposedly on Krakowskie there's a girl from a wreck who cleared the Hebi out from behind the car wash all by herself.
-PASAZER: Rumors. On Krakowskie somebody takes out somebody every day. They only sing about some of them.
+PASAZERKA: Heard? A girl from a wreck cleared out the Hebi behind the car wash.
+PASAZER: Rumors. They only sing about some of them.
 -> END
 
 === metro_ride_10 ===
-GLOSNIK: Kono densha wa, saishū densha desu. This is the last train tonight. Please do not leave luggage, memories or implants on board.
+GLOSNIK: Kono densha wa saishū densha desu. Last train tonight. Leave no luggage, memories or implants.
+-> END
+
+=== metro_ride_11 ===
+GLOSNIK: Please do not hack the doors.
+PASAZER: No need. They open if you kick them.
+-> END
+
+=== metro_ride_12 ===
+A granny with a live hen in a net bag dozes under an ad for chrome eyes.
+-> END
+
+=== metro_ride_13 ===
+REKLAMA: Kagami Credit: a loan against your kidney in five minutes!
+PASAZERKA: And the other one?
+-> END
+
+=== metro_ride_14 ===
+DZIECKO: Mom, that man has a snake on his neck!
+PASAZERKA: Don't point. The Hebi hate that.
+-> END
+
+=== metro_ride_15 ===
+PASAZERKA: The castle market sells everything. Even tomatoes grown in soil.
+-> END
+
+=== metro_ride_16 ===
+PASAZER: Fish in the Bystrzyca have three eyes. Tessen calls it an upgrade.
 -> END

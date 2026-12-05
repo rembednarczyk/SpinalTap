@@ -1,8 +1,9 @@
 import { type AudioPort, type DomainEvents, type EventBus, METRO_PASS_FLAG, type MetroRide, type MetroStationId, type RenderPort, hasFlag, isMetroStationId, metroRideSeconds } from "@seki/core";
 import { SIM_HZ } from "@seki/sim";
-import { type MetroIntents, type MetroRideVm, type PhoneLineVm, type UiStore, patchUi, translate } from "@seki/ui";
+import { type MetroIntents, type MetroRideVm, type UiStore, patchUi, translate } from "@seki/ui";
 import { METRO_STATION_NAMES, metroFare, metroLine, metroMapVm, metroRefusalText } from "../metro";
-import type { KnotPool } from "../phone";
+import { type TimedLine, lineAt } from "../presenters/metro-ride-lines";
+import type { MetroScenes } from "./metro-scenes";
 import type { Focus, SimRef } from "./shared";
 
 /** Ride progress reaches the store in steps of 1/50. */
@@ -20,8 +21,8 @@ export interface MetroControllerDeps {
   readonly canOpen: () => boolean;
   /** A hot contract: the platform is watched and takes nobody (ADR-0032). */
   readonly guarded: () => boolean;
-  /** Ink lines for the ride, `metro_ride_<n>`; an empty pool leaves the ride quiet. */
-  readonly rideLines: KnotPool;
+  /** The ride's calls and scene in time (ADR-0117); no lines leave the ride quiet. */
+  readonly scenes: Pick<MetroScenes, "script" | "forget">;
   /** A system toast (a refused ticket). */
   readonly toast?: (title: string, text: string) => void;
 }
@@ -39,13 +40,13 @@ interface Ride {
   readonly to: MetroStationId;
   readonly seconds: number;
   elapsed: number;
-  readonly lines: readonly PhoneLineVm[];
+  readonly lines: readonly TimedLine[];
 }
 
 /**
  * The metro (ADR-0035, ADR-0071): the line map at the ticket kiosk, where a destination is chosen
  * first (the route and its preview show) and the ticket bought second, which sends `travel-metro`; and the
- * ride screen between `MetroDeparted` and `MetroArrived` with the ride's ink lines as subtitles.
+ * ride screen between `MetroDeparted` and `MetroArrived` with the ride's calls and scene as subtitles.
  * The simulation charges the fare and streams the destination; the engine draws the car, which this
  * controller hands it on the departure and on a load in the car, and takes back on the arrival.
  */
@@ -126,9 +127,11 @@ export class MetroController implements MetroIntents {
    * A new game or a load: the old game's ride ends, and a game saved in the car rides on (ADR-0034).
    * The renderer's `clear` has dropped its car, so it gets the ride back with the seconds left: the
    * cells and the signs stream round the destination platform, not round the camera (ADR-0115).
+   * The memory of the last scenes goes with the old game (ADR-0117 §5).
    */
   reset(): void {
     this.closeSilently();
+    this.deps.scenes.forget();
     const was = this.ride !== null;
     this.ride = null;
     this.lastRide = null;
@@ -169,7 +172,7 @@ export class MetroController implements MetroIntents {
 
   /** Into the car with `elapsed` of its `seconds` gone. */
   private board(from: MetroStationId, to: MetroStationId, seconds: number, elapsed: number): void {
-    this.ride = { from, to, seconds: Math.max(0.1, seconds), elapsed, lines: this.deps.rideLines.next() ?? [] };
+    this.ride = { from, to, seconds: Math.max(0.1, seconds), elapsed, lines: this.deps.scenes.script(from, to, seconds).lines };
     this.deps.render?.setMetroRide?.({ from, to, seconds: Math.max(0.1, seconds - elapsed) });
     // Down in the tunnel the street's rain, thunder and traffic stay above (G-1048).
     this.deps.audio.setMetroRide?.(true);
@@ -191,8 +194,8 @@ export class MetroController implements MetroIntents {
     const ride = this.ride;
     if (!ride) return;
     const progress = Math.min(1, Math.round(ride.elapsed / ride.seconds / PROGRESS_STEP) * PROGRESS_STEP);
-    // The lines spread over the ride, one at a time.
-    const line = ride.lines.length > 0 ? ride.lines[Math.min(ride.lines.length - 1, Math.floor((ride.elapsed / ride.seconds) * ride.lines.length))] : undefined;
+    // One line at a time, each up as long as it takes to read (ADR-0117 §4).
+    const line = lineAt(ride.lines, ride.elapsed);
     const caption = line ? { speaker: line.speaker, text: line.text } : null;
     const prev = this.lastRide;
     if (prev && prev.progress === progress && prev.caption?.text === caption?.text) return;
