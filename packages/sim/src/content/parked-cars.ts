@@ -100,7 +100,8 @@ const parkable = (x: number, z: number): boolean => surfacesAt(x, z).some((s) =>
  */
 const ZEBRA_AHEAD = 10;
 const ZEBRA_GAP = 1;
-const ZEBRAS = MAP_CHUNKS.flatMap((c) =>
+const ZEBRAS = lazy(() =>
+  MAP_CHUNKS.flatMap((c) =>
   c.ground
     .filter((g) => g.surface === "crossing")
     .map((g) => {
@@ -109,6 +110,7 @@ const ZEBRAS = MAP_CHUNKS.flatMap((c) =>
       const zs = pts.map((p) => p[1]);
       return { pts, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
     }),
+  ),
 );
 
 /**
@@ -127,15 +129,15 @@ const clearOfZebras = (x: number, z: number, yaw: number, model: VehicleModel): 
   const ahead = length / 2 + Math.max(0, ZEBRA_AHEAD - reach);
   const front: Pt = [x + fx * ahead, z + fz * ahead];
   const r = reach + ahead;
-  return ZEBRAS.every(
+  return ZEBRAS().every(
     ({ pts, minX, maxX, minZ, maxZ }) =>
       x < minX - r || x > maxX + r || z < minZ - r || z > maxZ + r || pts.every((p, i) => segmentsGap(back, front, pts[(i + 1) % pts.length]!, p) >= reach),
   );
 };
 
-const CAR_STREETS = ROAD_CHAINS.filter((c) => c.use === "cars");
+const CAR_STREETS = lazy(() => ROAD_CHAINS.filter((c) => c.use === "cars"));
 /** Each car road's carriageway reach right and left of its axis (m), read once off its width (ADR-0080). */
-const CARRIAGEWAY = new Map(CAR_STREETS.map((c) => [c, [roadHalfWidth(c, 1), roadHalfWidth(c, -1)] as const]));
+const CARRIAGEWAY = lazy(() => new Map(CAR_STREETS().map((c) => [c, [roadHalfWidth(c, 1), roadHalfWidth(c, -1)] as const])));
 
 /**
  * Is a car of half width `hw` at (x, z) off the carriageway of every car road but its own? A
@@ -144,10 +146,10 @@ const CARRIAGEWAY = new Map(CAR_STREETS.map((c) => [c, [roadHalfWidth(c, 1), roa
  * falls on its lanes, which a short piece of road without a lane of its own does not guard.
  */
 const offOtherRoads = (x: number, z: number, hw: number, own: RoadChain): boolean =>
-  CAR_STREETS.every((c) => {
+  CAR_STREETS().every((c) => {
     if (c === own) return true;
     const q = projectOn(c.points, x, z);
-    const [right, left] = CARRIAGEWAY.get(c)!;
+    const [right, left] = CARRIAGEWAY().get(c)!;
     return q.d >= (q.side >= 0 ? right : left) + hw;
   });
 
@@ -161,19 +163,21 @@ const STOP_CLEAR = 15;
 const STOP_ACROSS = 7;
 /** A post is by the nearest car road within this (m); one farther off stands by none of them. */
 const STOP_STREET = 20;
-const BUS_STOPS = MAP_CHUNKS.flatMap((c) => Array.from({ length: (c.busStops ?? []).length / 2 }, (_, i): Pt => [c.busStops![2 * i]!, c.busStops![2 * i + 1]!]))
+const BUS_STOPS = lazy(() =>
+  MAP_CHUNKS.flatMap((c) => Array.from({ length: (c.busStops ?? []).length / 2 }, (_, i): Pt => [c.busStops![2 * i]!, c.busStops![2 * i + 1]!]))
   .filter((p, i, all) => all.findIndex((q) => q[0] === p[0] && q[1] === p[1]) === i)
   .flatMap(([x, z]) => {
-    const by = CAR_STREETS.map((c) => ({ c, q: projectOn(c.points, x, z) })).sort((a, b) => a.q.d - b.q.d)[0];
-    if (!by || by.q.d >= STOP_STREET) return [];
-    const t = pointAt(by.c.points, by.q.s);
-    return [{ x, z, street: by.c, side: Math.sign(by.q.side), tx: t.tx, tz: t.tz }];
-  });
+      const by = CAR_STREETS().map((c) => ({ c, q: projectOn(c.points, x, z) })).sort((a, b) => a.q.d - b.q.d)[0];
+      if (!by || by.q.d >= STOP_STREET) return [];
+      const t = pointAt(by.c.points, by.q.s);
+      return [{ x, z, street: by.c, side: Math.sign(by.q.side), tx: t.tx, tz: t.tz }];
+    }),
+);
 
 /** Does a car at (x, z) keep out of every bus stop's banned stretch (`STOP_CLEAR`)? */
 const clearOfStops = (x: number, z: number, model: VehicleModel): boolean => {
   const reach = STOP_CLEAR + VEHICLE_SIZE[model].length / 2;
-  return BUS_STOPS.every(
+  return BUS_STOPS().every(
     (p) =>
       Math.hypot(x - p.x, z - p.z) > reach + STOP_ACROSS ||
       Math.abs((x - p.x) * p.tx + (z - p.z) * p.tz) >= reach ||
@@ -183,15 +187,17 @@ const clearOfStops = (x: number, z: number, model: VehicleModel): boolean => {
 };
 
 /** The car parks of the map data, each once (one reaching over a chunk's edge is in both chunks). */
-const CAR_PARKS = [...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).map((p) => [p.id, p])).values()].map((p) => ({
+const CAR_PARKS = lazy(() =>
+  [...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).map((p) => [p.id, p])).values()].map((p) => ({
   kind: p.kind,
   orientation: p.orientation,
-  ring: Array.from({ length: p.outline.length / 2 }, (_, i): Pt => [p.outline[2 * i]!, p.outline[2 * i + 1]!]),
-}));
+    ring: Array.from({ length: p.outline.length / 2 }, (_, i): Pt => [p.outline[2 * i]!, p.outline[2 * i + 1]!]),
+  })),
+);
 /** Car parks along a street's kerb: a strip beside the carriageway, a parking lane, half on the pavement. */
-const KERB_PARKS = CAR_PARKS.filter((p) => p.kind === "street_side" || p.kind === "lane" || p.kind === "half_on_kerb");
+const KERB_PARKS = lazy(() => CAR_PARKS().filter((p) => p.kind === "street_side" || p.kind === "lane" || p.kind === "half_on_kerb"));
 /** Is (x, z) in a kerb car park? Its bays are `bayCars`', set out as the map draws them, not along the street's median kerb line. */
-const inKerbPark = (x: number, z: number): boolean => KERB_PARKS.some((p) => pointInPairRingEvenOdd(x, z, p.ring));
+const inKerbPark = (x: number, z: number): boolean => KERB_PARKS().some((p) => pointInPairRingEvenOdd(x, z, p.ring));
 
 /**
  * A street of two lanes or more a way has no room at its kerb: a car parked there stands on the
@@ -199,20 +205,22 @@ const inKerbPark = (x: number, z: number): boolean => KERB_PARKS.some((p) => poi
  * is by such a kerb when an axis of one runs within this of it (m) and within 20° of its facing.
  */
 const MULTI_LANE_REACH = 12;
-const MULTI_LANE_SEGMENTS = MAP_CHUNKS.flatMap((c) => c.multiLaneWays ?? []).flatMap((w) =>
+const MULTI_LANE_SEGMENTS = lazy(() =>
+  MAP_CHUNKS.flatMap((c) => c.multiLaneWays ?? []).flatMap((w) =>
   Array.from({ length: w.line.length / 2 - 1 }, (_, i) => {
     const a: Pt = [w.line[2 * i]!, w.line[2 * i + 1]!];
     const b: Pt = [w.line[2 * i + 2]!, w.line[2 * i + 3]!];
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     return { a, b, tx: (b[0] - a[0]) / (len || 1), tz: (b[1] - a[1]) / (len || 1) };
   }),
+  ),
 );
 
 /** Is a car at (x, z), facing yaw, off every multi-lane street's kerb, or in a car park the map draws there? */
 const offMultiLaneKerbs = (x: number, z: number, yaw: number): boolean =>
-  MULTI_LANE_SEGMENTS.every(
+  MULTI_LANE_SEGMENTS().every(
     (s) => Math.abs(s.tx * Math.sin(yaw) + s.tz * Math.cos(yaw)) < Math.cos((20 * Math.PI) / 180) || pairSegmentDistance(x, z, s.a, s.b) >= MULTI_LANE_REACH,
-  ) || CAR_PARKS.some((p) => pointInPairRingEvenOdd(x, z, p.ring));
+  ) || CAR_PARKS().some((p) => pointInPairRingEvenOdd(x, z, p.ring));
 
 /**
  * The lanes cars drive (not the deliveries') by their segments' boxes in 16 m cells (`SpatialHash`),
@@ -313,7 +321,7 @@ const BAY_NUDGE = [0, -0.2, -0.4] as const;
 /** Shifts along the kerb tried for a bay across it: under half its step, so the next bay keeps its own. */
 const ACROSS_SLIDE = [0, -0.6, 0.6] as const;
 
-type KerbPark = (typeof KERB_PARKS)[number];
+type KerbPark = ReturnType<typeof KERB_PARKS>[number];
 
 /**
  * Are both ends of a car across the kerb at (x, z), facing yaw, clear of the lanes cars drive?
@@ -388,8 +396,8 @@ const stripCars = (park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout
 const bayCars = (): ParkedCar[] => {
   const out: ParkedCar[] = [];
   const laid = new ParkedClash();
-  for (const park of KERB_PARKS) {
-    for (const c of CAR_STREETS) {
+  for (const park of KERB_PARKS()) {
+    for (const c of CAR_STREETS()) {
       if (!park.ring.some(([x, z]) => projectOn(c.points, x, z).d < BAY_REACH)) continue;
       for (const side of [1, -1] as const) {
         const depth = stripDepth(park.ring, c.points, side, BAY_REACH);
@@ -408,9 +416,9 @@ const BAY_WIDTH = 2.7;
 const ROW_STEP = [6, 12] as const;
 
 /** The square's own street (its ring) stays a free way round the bays. */
-const RING = ROAD_CHAINS.filter((c) => c.name === "Plac Zamkowy");
+const RING = lazy(() => ROAD_CHAINS.filter((c) => c.name === "Plac Zamkowy"));
 const nearRing = (x: number, z: number): boolean =>
-  RING.some((c) => c.points.some((p, i) => i > 0 && pairSegmentDistance(x, z, c.points[i - 1]!, p) < 4.5));
+  RING().some((c) => c.points.some((p, i) => i > 0 && pairSegmentDistance(x, z, c.points[i - 1]!, p) < 4.5));
 
 const squareCars = (): ParkedCar[] => {
   const out: ParkedCar[] = [];
@@ -443,10 +451,14 @@ const laidHere = (outline: readonly number[]): boolean => {
 };
 
 /** The surface car parks with the aisles their bays line: the map's, else laid from the outline. The glitch scan reads them too. */
-export const SURFACE_PARKS = [...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).filter((p) => p.kind === "surface").map((p) => [p.id, p])).values()]
+const surfaceParks = lazy(() =>
+  [...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).filter((p) => p.kind === "surface").map((p) => [p.id, p])).values()]
   // The map's aisles, else the modules the park's outline holds (`moduleAisles`, the backlog's item of 25.11, part 2).
   .map((p) => ({ id: p.id, outline: p.outline, aisles: (p.aisles?.length ?? 0) > 0 ? (p.aisles ?? []) : laidHere(p.outline) ? moduleAisles(p.outline) : [] }))
-  .filter((p) => p.aisles.length > 0);
+    .filter((p) => p.aisles.length > 0),
+);
+/** `surfaceParks()` as an array, computed on first use. */
+export const SURFACE_PARKS: readonly ReturnType<typeof surfaceParks>[number][] = lazyArray(surfaceParks);
 /**
  * The models a car park's bay takes: no delivery truck, 5.8 m long against a 5 m bay. It drew the
  * street's model and stood empty when that was a truck: 97 of the 645 bays of the city's 19 car
@@ -477,7 +489,7 @@ const inBay = (b: { x: number; z: number; yaw: number }, model: VehicleModel): {
 };
 
 const aisleCars = (): ParkedCar[] =>
-  aisleBays(SURFACE_PARKS).flatMap((b) => {
+  aisleBays(surfaceParks()).flatMap((b) => {
     if (hash(b.x, b.z, 6) / 0x100000000 >= SQUARE_TAKEN) return [];
     const model = bodyOf(bayModelAt(b.x, b.z), hash(b.x, b.z, 7));
     const at = inBay(b, model);

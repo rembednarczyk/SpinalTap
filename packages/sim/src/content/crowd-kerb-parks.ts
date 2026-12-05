@@ -1,5 +1,6 @@
 import { pointInPairRingEvenOdd } from "@seki/core";
-import { MAP_CHUNKS } from "./lublin/sites";
+import { KERB_PARKS_LISTED } from "./lublin/car-parks";
+import type { LublinCarParkData } from "./lublin/types";
 
 /**
  * The crowd off the kerbs' parking strips (`amenity=parking`, `parking=lane|street_side`, G-177).
@@ -19,15 +20,53 @@ const KERB_PARK_REACH = 1;
 /** A loop's point this much nearer the outline than `KERB_PARK_REACH` is on the strip (m): what pushing it out leaves of rounding. */
 const SLACK = 0.1;
 
-const KERB_STRIPS = [...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).map((p) => [p.id, p])).values()]
-  .filter((p) => p.kind === "lane" || p.kind === "street_side")
-  .map((p) => {
+interface Strip {
+  /** Its place in the pass over the whole map. */
+  readonly place: number;
+  readonly ring: readonly Pt[];
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minZ: number;
+  readonly maxZ: number;
+}
+
+/** A strip's outline and its box grown by the loop's reach and a metre, made once. */
+const STRIPS = new WeakMap<LublinCarParkData, Strip>();
+const stripOf = (p: LublinCarParkData): Strip => {
+  let s = STRIPS.get(p);
+  if (!s) {
     const ring = Array.from({ length: p.outline.length / 2 }, (_, i): Pt => [p.outline[2 * i]!, p.outline[2 * i + 1]!]);
     const xs = ring.map((q) => q[0]);
     const zs = ring.map((q) => q[1]);
     const m = KERB_PARK_REACH + 1;
-    return { ring, minX: Math.min(...xs) - m, maxX: Math.max(...xs) + m, minZ: Math.min(...zs) - m, maxZ: Math.max(...zs) + m };
-  });
+    s = { place: KERB_PARKS_LISTED.place(p), ring, minX: Math.min(...xs) - m, maxX: Math.max(...xs) + m, minZ: Math.min(...zs) - m, maxZ: Math.max(...zs) + m };
+    STRIPS.set(p, s);
+  }
+  return s;
+};
+
+/** Side of a cell of the strips' lookup (m). */
+const CELL = 32;
+/**
+ * The kerb strips (`lane`, `street_side`) whose grown boxes meet a cell, in the order of the pass
+ * over the whole map, made when the cell is first asked for from the chunks near it (ADR-0115 B3b2):
+ * a point pushed off several strips is pushed in that order.
+ */
+const CELLS = new Map<number, readonly Strip[]>();
+const stripsAt = (x: number, z: number): readonly Strip[] => {
+  const [cx, cz] = [Math.floor(x / CELL), Math.floor(z / CELL)];
+  const key = (cx + 32768) * 65536 + (cz + 32768);
+  let found = CELLS.get(key);
+  if (!found) {
+    const cell = { minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL };
+    found = KERB_PARKS_LISTED.near(cell, KERB_PARK_REACH + 1)
+      .filter((p) => p.kind === "lane" || p.kind === "street_side")
+      .map(stripOf)
+      .filter((s) => s.minX <= cell.maxX && s.maxX >= cell.minX && s.minZ <= cell.maxZ && s.maxZ >= cell.minZ);
+    CELLS.set(key, found);
+  }
+  return found;
+};
 
 /** The point of a ring's outline nearest (x, z), how far it is, and the outline's way there. */
 const nearestOnRing = (x: number, z: number, ring: readonly Pt[]) => {
@@ -44,17 +83,23 @@ const nearestOnRing = (x: number, z: number, ring: readonly Pt[]) => {
   return best;
 };
 
-const near = (s: (typeof KERB_STRIPS)[number], x: number, z: number) => x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ;
+const near = (s: Strip, x: number, z: number) => x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ;
 
 /** Is (x, z) in a kerb car park, or nearer its outline than a loop is drawn? */
 export const onKerbPark = (x: number, z: number): boolean =>
-  KERB_STRIPS.some((s) => near(s, x, z) && (pointInPairRingEvenOdd(x, z, s.ring) || nearestOnRing(x, z, s.ring).d < KERB_PARK_REACH - SLACK));
+  stripsAt(x, z).some((s) => near(s, x, z) && (pointInPairRingEvenOdd(x, z, s.ring) || nearestOnRing(x, z, s.ring).d < KERB_PARK_REACH - SLACK));
 
-/** A point pushed out of every kerb car park it is in or too near, straight away from the nearest stretch of its outline. */
+/**
+ * A point pushed out of every kerb car park it is in or too near, straight away from the nearest
+ * stretch of its outline: the strips in the pass's order, each looked at where the point is when
+ * its turn comes. A strip not in the cell of that point is not near it.
+ */
 const pushOff = (p: Pt): Pt => {
   let [x, z] = p;
-  for (const s of KERB_STRIPS) {
-    if (!near(s, x, z)) continue;
+  for (let last = -1; ; ) {
+    const s = stripsAt(x, z).find((t) => t.place > last && near(t, x, z));
+    if (!s) break;
+    last = s.place;
     const inside = pointInPairRingEvenOdd(x, z, s.ring);
     const q = nearestOnRing(x, z, s.ring);
     if (!inside && q.d >= KERB_PARK_REACH) continue;
