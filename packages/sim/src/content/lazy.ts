@@ -1,3 +1,5 @@
+import type { GroundPoint, Vec3 } from "@seki/core";
+
 /**
  * Content computed on first use, not when its module loads (ADR-0114 E1b). Pattern: Lazy Load
  * (Fowler, PoEAA) as a virtual proxy (GoF Proxy): the export keeps its name and type, its readers
@@ -123,3 +125,60 @@ class LazyMap<V> implements ReadonlyMap<string, V> {
     this.full().forEach((value, key) => callback(value, key, this));
   }
 }
+
+/** Where a `lazyPoint` keeps what it was asked for and, once read, its value: a symbol, so no listing of the point shows it. */
+const POINT = Symbol("lazy-point");
+interface PointState {
+  readonly anchor: GroundPoint;
+  compute: (() => Vec3) | undefined;
+  value: Vec3 | undefined;
+}
+type Held = Vec3 & { readonly [POINT]: PointState };
+
+const valueOf = (s: PointState): Vec3 => {
+  if (s.value === undefined) {
+    s.value = s.compute!();
+    s.compute = undefined;
+  }
+  return s.value;
+};
+
+/** A coordinate as a getter every lazy point shares: one function, so the lazy points of a kind have one hidden class in V8. */
+const coord = (k: keyof Vec3): PropertyDescriptor => ({
+  enumerable: true,
+  get(this: Held) {
+    return valueOf(this[POINT])[k];
+  },
+});
+const X = coord("x");
+const Y = coord("y");
+const Z = coord("z");
+
+const holding = (p: object, anchor: GroundPoint, compute: () => Vec3): Vec3 => {
+  Object.defineProperty(p, POINT, { value: { anchor: { x: anchor.x, z: anchor.z }, compute, value: undefined } satisfies PointState });
+  return p as Vec3;
+};
+
+/**
+ * A point of the content computed on its first read (ADR-0115 B3b3b): a place by the walls, whose `x`, `y` and `z`
+ * read the map's buildings and terrain only when someone looks, with the point it was asked for (`pointAnchor`)
+ * known at once. Pattern: Virtual Proxy (GoF) for Lazy Load (Fowler, PoEAA). Unlike a `Proxy` it is a plain object
+ * with own enumerable getters, the same for every such point (one hidden class): a spread (`{ ...p }`),
+ * `JSON.stringify`, `Object.keys` and a test's `toEqual` read the coordinates as of the plain point it stands for,
+ * and a copy is that plain point, without the anchor. The content is a pure function of the map's tiles, so when
+ * it is read does not change it.
+ */
+export const lazyPoint = (anchor: GroundPoint, compute: () => Vec3): Vec3 => holding(Object.defineProperties({}, { x: X, y: Y, z: Z }), anchor, compute);
+
+/** A point at (x, z) whose height is computed on its first read (as `lazyPoint`): reading its `x` and `z` computes nothing. */
+export const lazyHeight = (x: number, z: number, height: () => number): Vec3 =>
+  holding(Object.defineProperties({}, { x: { value: x, enumerable: true }, y: Y, z: { value: z, enumerable: true } }), { x, z }, () => ({ x, y: height(), z }));
+
+/** The point a lazy point was asked for; any other point is its own. Reads nothing of the map. */
+export const pointAnchor = (p: GroundPoint): GroundPoint => (p as Partial<Held>)[POINT]?.anchor ?? p;
+
+/** Has the point been read yet (a lazy point that was not is the only one that has not)? */
+export const pointRead = (p: GroundPoint): boolean => {
+  const s = (p as Partial<Held>)[POINT];
+  return s === undefined || s.value !== undefined;
+};

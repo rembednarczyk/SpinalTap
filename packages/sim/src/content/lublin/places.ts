@@ -1,5 +1,6 @@
 import { type GroundPoint, SpatialHash, type Vec3, pointInRingEvenOdd } from "@seki/core";
 import { clearedBuilding } from "../cleared-buildings";
+import { lazy, lazyPoint, pointAnchor } from "../lazy";
 import type { ChunkReach } from "./chunk-reach";
 import { BUILDING_OVERHANG, MAP_CHUNKS, MAP_REACH } from "./map-chunks";
 import { groundY } from "./terrain";
@@ -171,21 +172,11 @@ export const inBuilding = (x: number, z: number): boolean => WALLS.inBuilding(x,
  */
 export const nearestWall = (x: number, z: number, facing = false): { readonly p: GroundPoint; readonly d: number; readonly nx: number; readonly nz: number } => WALLS.nearestWall(x, z, facing);
 
-/**
- * The point each place below was asked for, before the walls moved it (ADR-0115 B3b3): what a
- * keyed character's chunk is told by (`spotAnchor`), so its key needs no building of the map.
- */
-const ANCHORS = new WeakMap<object, GroundPoint>();
-const anchored = <T extends object>(place: T, x: number, z: number): T => {
-  ANCHORS.set(place, { x, z });
-  return place;
-};
+/** The point a place of `spotNear`, `againstWall` or `ground` was asked for (ADR-0115 B3b3); any other point is its own. */
+export const spotAnchor = (p: GroundPoint): GroundPoint => pointAnchor(p);
 
-/** The point a place of `spotNear` or `againstWall` was asked for; any other point is its own. */
-export const spotAnchor = (p: GroundPoint): GroundPoint => ANCHORS.get(p) ?? p;
-
-/** A point near (x, z) at least `clearance` metres from every wall and outside the buildings, on the ground. */
-export const spotNear = (x: number, z: number, clearance = 0.6): Vec3 => {
+/** `spotNear` at once: what its lazy point computes. */
+const spotNow = (x: number, z: number, clearance: number): Vec3 => {
   let px = x;
   let pz = z;
   for (let round = 0; round < 8; round++) {
@@ -196,17 +187,39 @@ export const spotNear = (x: number, z: number, clearance = 0.6): Vec3 => {
     px = w.p.x + w.nx * (clearance + 0.05);
     pz = w.p.z + w.nz * (clearance + 0.05);
   }
-  return anchored({ x: Math.round(px * 100) / 100, y: groundY(px, pz), z: Math.round(pz * 100) / 100 }, x, z);
+  return { x: Math.round(px * 100) / 100, y: groundY(px, pz), z: Math.round(pz * 100) / 100 };
 };
 
 /**
- * A point `off` metres in front of the wall nearest to (x, z) (its outside, the side the point is
- * on; from inside a building, first out of it), and the yaw facing away from the wall.
+ * A point near (x, z) at least `clearance` metres from every wall and outside the buildings, on the ground. Computed
+ * on its first read (`lazyPoint`, ADR-0115 B3b3b): placing a character reads no building and no terrain, its key's
+ * chunk is the point asked for (`spotAnchor`).
  */
-export const againstWall = (x: number, z: number, off = 0.5): { readonly at: Vec3; readonly yaw: number } => {
-  const from = inBuilding(x, z) ? spotNear(x, z) : { x, z };
-  const w = nearestWall(from.x, from.z, true);
-  const px = Math.round((w.p.x + w.nx * off) * 100) / 100;
-  const pz = Math.round((w.p.z + w.nz * off) * 100) / 100;
-  return { at: anchored({ x: px, y: groundY(px, pz), z: pz }, x, z), yaw: Math.atan2(w.nx, w.nz) };
+export const spotNear = (x: number, z: number, clearance = 0.6): Vec3 => lazyPoint({ x, z }, () => spotNow(x, z, clearance));
+
+/** A place against a wall: the point in front of it and the yaw facing away from it. */
+export interface WallPlace {
+  readonly at: Vec3;
+  readonly yaw: number;
+}
+
+/**
+ * A point `off` metres in front of the wall nearest to (x, z) (its outside, the side the point is on; from inside a
+ * building, first out of it), and the yaw facing away from the wall. Both computed on the first read of either
+ * (ADR-0115 B3b3b), as `spotNear`; the point's anchor is (x, z).
+ */
+export const againstWall = (x: number, z: number, off = 0.5): WallPlace => {
+  const place = lazy(() => {
+    const from = inBuilding(x, z) ? spotNow(x, z, 0.6) : { x, z };
+    const w = nearestWall(from.x, from.z, true);
+    const px = Math.round((w.p.x + w.nx * off) * 100) / 100;
+    const pz = Math.round((w.p.z + w.nz * off) * 100) / 100;
+    return { at: { x: px, y: groundY(px, pz), z: pz }, yaw: Math.atan2(w.nx, w.nz) };
+  });
+  return {
+    at: lazyPoint({ x, z }, () => place().at),
+    get yaw() {
+      return place().yaw;
+    },
+  };
 };
