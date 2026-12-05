@@ -794,6 +794,8 @@ Cały test −1,4% (połowa par −7,7…+1,3%), czyli w szumie. B3b1 nie zmniej
 - `TERRAIN_RANGE` 720 m to prawie trzy chunki. Przyczyną są szwy, które porównują oczka siatek sąsiadów sąsiada. Węższy zasięg: oczko siatki po kształtowaniu liczone z samych prostokątów rzeczy (bez ramp i pomostów), z testem równości z `SHAPED_TERRAIN.get(id).cell`. Do B3c, jeśli 720 m okaże się za dużo dla promienia ładowania.
 - Stałe zasięgów (`ITEM_REACH`, `CONTEXT`) to górne granice. Sondy z zerowym marginesem przechodzą, bo na dzisiejszej mapie żadna rzecz nie sięga dalej niż do sąsiedniego chunka. Ich poprawność dla nowych dzielnic pilnuje test niezmiennika danych i test zasięgu (1), a nie test równości.
 - B3c: rejestr z częścią miasta ładuje kafle w `TERRAIN_RANGE` wokół każdego chunka, którego teren jest potrzebny (pierścień sceny), a chunk-duch daje błąd z nazwą zamiast innego terenu.
+- B3c (uwagi weryfikatora #1403): pamięci podręczne `CELLS` (`surfaces.ts`), `AROUND` (`decks.ts`) i `perChunk` rosną bez unieważniania, więc przy kaflach zwalnianych i ładowanych na nowo trzymałyby stare dane; rejestr B3c musi je czyścić razem z kaflem. Jawny błąd działa tylko dla chunka-ducha w tablicy (id, dzielnica, granice); chunk wycięty z tablicy daje cicho `groundY` = 0, więc rejestr nie usuwa chunków z tablicy, tylko zostawia duchy.
+- Test zasięgu 720 m sprawdza 3 chunki (wszystkie 23 to ok. 8 s); nowe dzielnice wymagają sprawdzenia zasięgu dla swoich chunków przy imporcie.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
