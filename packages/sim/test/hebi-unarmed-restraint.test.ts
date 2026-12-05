@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { type ItemInstance, createDomainState, newInstance } from "@seki/core";
-import { Simulation, ground } from "../src";
+import { type ItemInstance, NO_HEAT, QUICKHACKS, changeReputation, createDomainState, newInstance, quickhacksFor } from "@seki/core";
+import { EYE_HEIGHT, SIM_HZ, Simulation, ground } from "../src";
 import { carriesGun } from "../src/systems/ai/ganger-restraint";
 import { syncPlayerWeapon } from "../src/world/player-weapon";
-import { arm, byKey, input, run, teleportPlayer } from "./helpers";
+import { arm, byKey, collect, input, run, teleportPlayer } from "./helpers";
 import { patchDomain } from "./perk-scenes";
+import { takeDown } from "./takedown-scenes";
 
 /**
  * G-1120 (decision of 5.12, „Reguła w AI”): a new game starts unarmed, and Hebi off their own
@@ -109,6 +110,99 @@ describe("G-1120: striking first ends the restraint", () => {
     });
     expect(median(runs.map((r) => r.spared))).toBe(0);
     expect(median(runs.map((r) => r.fought))).toBeGreaterThan(10);
+  });
+});
+
+/** Hebi's standing just hostile (ADR-0070): three of them killed, at -4 each. */
+const hostileHebi: Prep = (sim) => patchDomain(sim, (d) => ({ ...d, reputation: changeReputation(d.reputation, "hebi", -12) }));
+
+describe("G-1120: a gang that holds her an enemy does not spare her", () => {
+  it("with Hebi's standing hostile the courier fights her at 3 m", () => {
+    expect(lostOver("courier", hostileHebi)).toBeGreaterThan(10);
+  });
+});
+
+/** Short Circuit (a person's 4th quickhack) on the keyed ganger in front of her, held until the upload lands. */
+const shortCircuit = (sim: Simulation, key: string): void => {
+  const me = sim.player()!;
+  const g = byKey(sim, key)!;
+  me.pitch = Math.atan2(me.position.y + EYE_HEIGHT - (g.position.y + 1.25), Math.hypot(g.position.x - me.position.x, g.position.z - me.position.z));
+  expect(quickhacksFor("person")[3]).toBe("short_circuit");
+  sim.step(input({ scan: true, quickhack: 4, lookPitch: 0 }));
+  run(sim, Math.ceil(QUICKHACKS.short_circuit.upload * SIM_HZ) + 2, input({ scan: true, lookPitch: 0 }));
+};
+
+type Dealt = { sourceId: number; targetId: number; amount: number };
+
+/** What each keyed ganger dealt her in ten seconds. */
+const dealtBy = (sim: Simulation, keys: readonly string[]): number[] => {
+  const ids = keys.map((k) => byKey(sim, k)?.id);
+  const me = sim.player()!.id;
+  const hits = collect<Dealt>(sim, "DamageDealt");
+  run(sim, TEN_SECONDS);
+  return ids.map((id) => hits.filter((h) => h.sourceId === id && h.targetId === me).reduce((sum, h) => sum + h.amount, 0));
+};
+
+/** HP she lost in ten seconds from now. */
+const lostNow = (sim: Simulation): number => {
+  const start = sim.player()!.health!.current;
+  run(sim, TEN_SECONDS);
+  return start - sim.player()!.health!.current;
+};
+
+/** Whether the keyed one took a blow. */
+const hurt = (sim: Simulation, key: string): boolean => {
+  const h = byKey(sim, key)!.health!;
+  return h.current < h.max;
+};
+
+describe("G-1120: striking one of the gang ends the restraint for the whole gang", () => {
+  // Unseen, the hack sets the street's hunt on her (ADR-0029); once it is over she meets them again.
+  it("a Short Circuit on the courier: once the hunt is over, he, his guard and the lookout far away fight her", () => {
+    const runs = SEEDS.map((seed) => {
+      const sim = Simulation.create({ seed });
+      const huntOver = () => patchDomain(sim, (d) => ({ ...d, heat: NO_HEAT }));
+      before(sim, "courier", 4);
+      shortCircuit(sim, "courier");
+      expect(hurt(sim, "courier")).toBe(true);
+      huntOver();
+      before(sim, "courier", 3);
+      const [courier, guard] = dealtBy(sim, ["courier", "guard"]);
+      huntOver();
+      before(sim, "hebi-lookout", 7);
+      return { courier: courier!, guard: guard!, lookout: lostNow(sim) };
+    });
+    expect(median(runs.map((r) => r.courier))).toBeGreaterThan(0);
+    expect(median(runs.map((r) => r.guard))).toBeGreaterThan(0);
+    expect(median(runs.map((r) => r.lookout))).toBeGreaterThan(10);
+  });
+
+  it("the courier knocked out from behind: his guard fights her", () => {
+    const lost = SEEDS.map((seed) => {
+      const sim = Simulation.create({ seed });
+      before(sim, "courier", -1.1);
+      sim.player()!.yaw = byKey(sim, "courier")!.yaw;
+      takeDown(sim);
+      expect(byKey(sim, "courier")!.unconscious).toBe(true);
+      before(sim, "guard", 3);
+      return lostNow(sim);
+    });
+    expect(median(lost)).toBeGreaterThan(10);
+  });
+
+  it("struck before a save, the gang fights her after the load: the lookout far from the blow too", () => {
+    const lost = SEEDS.map((seed) => {
+      const sim = Simulation.create({ seed });
+      withBaton(sim);
+      before(sim, "courier", 1.5);
+      run(sim, 30, input({ fire: true }));
+      expect(hurt(sim, "courier")).toBe(true);
+      const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))));
+      // 7 m: the loaded game's clock turned him a little, and 6 m in front of him would be the hatch's edge.
+      before(loaded, "hebi-lookout", 7);
+      return lostNow(loaded);
+    });
+    expect(median(lost)).toBeGreaterThan(10);
   });
 });
 
