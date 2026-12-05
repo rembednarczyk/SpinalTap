@@ -65,3 +65,30 @@ PASAZER: Plotki. Tylko o niektórych się śpiewa.
 === metro_ride_10 ===
 GLOSNIK: Kono densha wa saishū densha desu. Ostatni pociąg tej nocy. Nie zostawiajcie bagażu, wspomnień ani implantów.
 -> END
+
+=== metro_ride_11 ===
+GLOSNIK: Prosimy nie hakować drzwi.
+PASAZER: Nie trzeba. Otwierają się z kopa.
+-> END
+
+=== metro_ride_12 ===
+Babcia z żywą kurą w siatce drzemie pod reklamą chromowanych oczu.
+-> END
+
+=== metro_ride_13 ===
+REKLAMA: Kagami Kredyt: pożyczka pod zastaw nerki w pięć minut!
+PASAZERKA: A pod drugą?
+-> END
+
+=== metro_ride_14 ===
+DZIECKO: Mamo, ten pan ma węża na szyi!
+PASAZERKA: Nie pokazuj palcem. Hebi tego nie lubią.
+-> END
+
+=== metro_ride_15 ===
+PASAZERKA: Na targu pod Zamkiem kupisz wszystko. Nawet pomidora z ziemi.
+-> END
+
+=== metro_ride_16 ===
+PASAZER: W Bystrzycy ryby mają po trzy oczy. Tessen mówi: ulepszenie.
+-> END

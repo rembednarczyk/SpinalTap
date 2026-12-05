@@ -28,4 +28,17 @@ export const METRO_SCENES: readonly MetroSceneRule[] = [
   { knot: "metro_ride_9", minRide: 9, when: { flags: [killedFlag(M0_TARGET_TAG)] } },
   // The last train runs late at night.
   { knot: "metro_ride_10", minRide: 9, when: { hours: [23, 4] } },
+  // The short ones (PR #1411): every ride, the shortest too, has more scenes than the memory keeps out
+  // at any hour and sky (`app/test/metro-scenes.test.ts`). The doors that open with a kick.
+  { knot: "metro_ride_11", minRide: 7, when: {} },
+  // A granny with a hen under an ad for chrome eyes.
+  { knot: "metro_ride_12", minRide: 7, when: {} },
+  // Kagami's loan against a kidney.
+  { knot: "metro_ride_13", minRide: 7, when: {} },
+  // A Hebi snake on a neck, and a child who points.
+  { knot: "metro_ride_14", minRide: 7, when: {} },
+  // The market under the castle, on the way to it.
+  { knot: "metro_ride_15", minRide: 7, when: { to: ["targ"] } },
+  // The river's three-eyed fish, on the way to the Tessen riverside.
+  { knot: "metro_ride_16", minRide: 7, when: { to: ["doki"] } },
 ];

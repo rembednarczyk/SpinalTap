@@ -21,7 +21,7 @@ import { ShopController } from "../src/controllers/shop-controller";
 import { debriefVm } from "../src/contract-hud";
 import { metroFare, metroMapVm, stationOfDistrict } from "../src/metro";
 import { MAP_ZOOM_DASH, MAP_ZOOM_RUN, TARGET_AREA_RADIUS, createMinimapTracker } from "../src/minimap";
-import { createKnotLines, createKnotPool, createKnotRenderer } from "../src/phone";
+import { KNOT_POOL_LIMIT, createKnotLines, createKnotPool, createKnotRenderer } from "../src/phone";
 import { sanitizeSettings } from "../src/settings";
 import { Wave2Hud } from "../src/wave2-hud";
 
@@ -47,8 +47,9 @@ const GUARDED = "Security is watching the platform. Lose the pursuit before you 
 
 describe("knot pools (ADR-0035)", () => {
   it("finds the numbered knots of the story and skips a missing pool", () => {
+    // The car has more numbered scenes than a pool takes (rules pick them since ADR-0117): the pool stops at its cap.
     const ride = createKnotPool(lines, "metro_ride_", domain);
-    expect(ride.size).toBe(10);
+    expect(ride.size).toBe(KNOT_POOL_LIMIT);
     expect(ride.next()?.length).toBeGreaterThan(0);
     const none = createKnotPool(lines, "no_such_knot_", domain);
     expect(none.size).toBe(0);

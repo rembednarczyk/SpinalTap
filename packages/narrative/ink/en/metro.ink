@@ -65,3 +65,30 @@ PASAZER: Rumors. They only sing about some of them.
 === metro_ride_10 ===
 GLOSNIK: Kono densha wa saishū densha desu. Last train tonight. Leave no luggage, memories or implants.
 -> END
+
+=== metro_ride_11 ===
+GLOSNIK: Please do not hack the doors.
+PASAZER: No need. They open if you kick them.
+-> END
+
+=== metro_ride_12 ===
+A granny with a live hen in a net bag dozes under an ad for chrome eyes.
+-> END
+
+=== metro_ride_13 ===
+REKLAMA: Kagami Credit: a loan against your kidney in five minutes!
+PASAZERKA: And the other one?
+-> END
+
+=== metro_ride_14 ===
+DZIECKO: Mom, that man has a snake on his neck!
+PASAZERKA: Don't point. The Hebi hate that.
+-> END
+
+=== metro_ride_15 ===
+PASAZERKA: The castle market sells everything. Even tomatoes grown in soil.
+-> END
+
+=== metro_ride_16 ===
+PASAZER: Fish in the Bystrzyca have three eyes. Tessen calls it an upgrade.
+-> END
