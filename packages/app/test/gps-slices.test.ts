@@ -3,7 +3,8 @@ import type { ClockPort } from "@seki/core";
 import { PLAYER_SPAWN } from "@seki/sim";
 import type { MapRouteVm } from "@seki/ui";
 import { type GpsGoal, createGpsTracker } from "../src/gps/gps-tracker";
-import { findRoute, routeSteps } from "../src/gps/route";
+import { findRoute, pullStraight, routeSteps } from "../src/gps/route";
+import { BLOCKED, WALK, type WalkGrid } from "../src/gps/walk-grid";
 import { buildWalkGrid, pagedWalkGrid } from "../src/gps/walk-pages";
 
 /*
@@ -21,6 +22,21 @@ const NEAR = { x: 328, z: -77 };
 const tickingClock = (ms = 1): ClockPort => {
   let t = 0;
   return { now: () => (t += ms) };
+};
+
+/** A walking grid of `pages` × `pages` pages of `size` cells, each page open when first needed, blocked before. */
+const toyPages = (size: number, pages: number): WalkGrid & { painted: Set<number> } => {
+  const w = size * pages;
+  const cost = new Uint8Array(w * w);
+  const painted = new Set<number>();
+  const need = (c: number, r: number) => {
+    const p = Math.floor(r / size) * pages + Math.floor(c / size);
+    if (painted.has(p)) return;
+    painted.add(p);
+    const [c0, r0] = [(p % pages) * size, Math.floor(p / pages) * size];
+    for (let rr = r0; rr < r0 + size; rr++) for (let cc = c0; cc < c0 + size; cc++) cost[rr * w + cc] = WALK;
+  };
+  return { minX: 0, minZ: 0, w, h: w, cost, need, paints: () => painted.size, painted };
 };
 
 describe("the GPS route's search in slices (ADR-0115 B3)", () => {
@@ -87,5 +103,19 @@ describe("the GPS route's search in slices (ADR-0115 B3)", () => {
   it("without a clock, finds a route in the frame it is asked for", () => {
     const track = createGpsTracker(() => pagedWalkGrid());
     expect(track(START, { ...FAR, to: "waypoint" })?.to).toBe("waypoint");
+  });
+
+  it("paints the page a straight line between two corners crosses, though the search never needed it", () => {
+    // Four pages of 8 cells. The path runs along column 1, then row 9, round the page of rows 0–7 and
+    // columns 8–15, which the search never enters; the line from its first cell to its last crosses it.
+    const g = toyPages(8, 2);
+    const path: number[] = [];
+    for (let r = 1; r <= 9; r++) path.push(r * 16 + 1);
+    for (let c = 2; c <= 14; c++) path.push(9 * 16 + c);
+    for (const i of path) g.need?.(i % 16, Math.floor(i / 16));
+    expect(g.painted.has(1)).toBe(false);
+    expect(g.cost[5 * 16 + 9]).toBe(BLOCKED);
+    expect(pullStraight(g, path)).toEqual([path[0], path.at(-1)]);
+    expect(g.painted.has(1)).toBe(true);
   });
 });
