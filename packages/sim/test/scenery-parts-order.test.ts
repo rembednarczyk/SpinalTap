@@ -4,7 +4,7 @@ import { MAP_CHUNKS, ROOM_DETAIL_SCENERY, listedScenery, worldSceneryOf } from "
 import { ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, C7_PROPS, FRONT_GREEN_PROPS, FRONT_PLAZA_PROPS, FRONT_ROOM_MODELS, P1_CARS, P2_CARS } from "../src/content/alchemia";
 import { KANAL_SCENERY } from "../src/content/district-kanal";
 import type { SceneryItem } from "../src/content/lublin/city";
-import { WORLD_STREET_PROPS } from "../src/content/street-props";
+import { STREET_PROPS_ON_WALLS } from "../src/content/lamps-on-walls";
 import { W3_SCENERY } from "../src/content/tessen-w3";
 import { WORLD_BARRIERS } from "../src/content/world-barriers";
 
@@ -37,7 +37,8 @@ const sourceOf = (s: SceneryItem): Source => {
   if (v.kind === "street-props") {
     if (v.items === WORLD_BARRIERS[s.chunk]) return "barriers";
     if (ALCHEMIA_LISTS.has(v.items)) return "alchemia";
-    if (v.items === WORLD_STREET_PROPS[s.chunk] || v.items.length === 0) return "furniture";
+    // The furniture as drawn: the map's, with its lamps on the low walls' crowns (G-1122).
+    if (v.items === STREET_PROPS_ON_WALLS[s.chunk] || v.items.length === 0) return "furniture";
     throw new Error(`a street-props view of chunk ${s.chunk} from no known source`);
   }
   return "chunk";

@@ -136,17 +136,33 @@ export const CLUTTER_SOLIDS: readonly ({ readonly hx: number; readonly hz: numbe
   { hx: 1.38, hz: 0.3, top: 1.1 },
 ];
 
+/**
+ * How high a lamp's foot stands on a low wall's crown, as `lampMount` of `@seki/core` (G-1122):
+ * bits 16-19 of its variant in decimetres. Its own copy, as `treeScale`'s.
+ */
+export const lampMount = (variant: number): number => (Math.floor(variant / 65536) % 16) / 10;
+
+/** The plinth of a lamp on a crown, as core's `LAMP_PLINTH` and `LAMP_PLINTH_HALF` (the drawing's): its height and half side. Its own copy too. */
+export const LAMP_PLINTH_SOLID = { top: 0.3, half: { "lamp-pastoral": 0.32, "lamp-candelabra": 0.39, "lamp-modern-pole": 0.28, "lamp-road": 0.28, "lamp-park": 0.28 } } as const;
+
+/** A lamp's parts, on its plinth where it stands on a crown, its post as much shorter as the wall is high (G-1122). */
+const lampParts = (kind: keyof typeof LAMP_PLINTH_SOLID.half, variant: number, part: (top: number) => Part): readonly Part[] => {
+  const mount = lampMount(variant);
+  const h = LAMP_PLINTH_SOLID.half[kind];
+  return mount > 0 ? [box(0, 0, h, h, LAMP_PLINTH_SOLID.top), part(-mount)] : [part(0)];
+};
+
 /** The parts of each solid kind, by shape. Heights are above the foot. */
 const PARTS: Partial<Record<StreetPropKind, (shape: number, variant: number) => readonly Part[]>> = {
   // Shape 0 the long ława of the squares (no back), 1 the bench with a back.
   bench: (s) => (s === 0 ? [box(0, 0, 1.1, 0.27, 0.55)] : [box(0, -0.03, 0.9, 0.3, 1.0)]),
   bollard: () => [post(BOLLARD.radius, BOLLARD.height)],
   "waste-bin": () => [post(0.28, 0.95)],
-  "lamp-pastoral": () => [post(0.2, 4)],
-  "lamp-candelabra": () => [box(0, 0, 0.32, 0.32, 3.4)],
-  "lamp-modern-pole": () => [box(0, 0, 0.17, 0.17, 7.5)],
-  "lamp-road": () => [box(0, 0, 0.19, 0.19, 8)],
-  "lamp-park": () => [post(0.12, 3.5)],
+  "lamp-pastoral": (_s, v) => lampParts("lamp-pastoral", v, (d) => post(0.2, 4 + d)),
+  "lamp-candelabra": (_s, v) => lampParts("lamp-candelabra", v, (d) => box(0, 0, 0.32, 0.32, 3.4 + d)),
+  "lamp-modern-pole": (_s, v) => lampParts("lamp-modern-pole", v, (d) => box(0, 0, 0.17, 0.17, 7.5 + d)),
+  "lamp-road": (_s, v) => lampParts("lamp-road", v, (d) => box(0, 0, 0.19, 0.19, 8 + d)),
+  "lamp-park": (_s, v) => lampParts("lamp-park", v, (d) => post(0.12, 3.5 + d)),
   tree: (_s, variant) => [post(treeGirth(variant), 3)],
   kiosk: () => [box(0, 0, 1.3, 1.0, 2.7)],
   // The glass back and side, the ad screen and the bench; open at the front.

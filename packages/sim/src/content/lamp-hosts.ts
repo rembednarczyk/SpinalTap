@@ -1,0 +1,74 @@
+import { BARRIER_THICKNESS, type GroundPoint, LAMP_HOSTS, LOW_WALL, STANDING_LAMPS, SpatialHash, type StreetPropItem } from "@seki/core";
+import { distanceToPiece } from "./lublin/furniture";
+import { MAP_CHUNKS } from "./lublin/map-chunks";
+import { lazy } from "./lazy";
+
+/**
+ * Which low wall of the map a street lamp stands on (G-1122, `lamp-mounts.ts` in core): the wall
+ * whose face its foot comes within `FURNITURE_ROOM` of, where the wall used to give way to it.
+ * Read from the map's barrier lines alone, before the game cuts them, so the barriers that give
+ * way to the furniture (`barrier-room.ts`) and the lamps lifted onto their crowns
+ * (`lamps-on-walls.ts`) ask the same question without either waiting for the other.
+ */
+
+/** A barrier keeps this far from a solid piece of furniture (m); a lamp nearer a low wall's face stands on the wall instead. */
+export const FURNITURE_ROOM = 0.25;
+
+/** A stretch of a low wall's line. */
+interface HostSegment {
+  readonly a: GroundPoint;
+  readonly b: GroundPoint;
+  readonly half: number;
+}
+
+/** How far off its foot a lamp's footprint reaches at the most (m): a candelabrum's pedestal; the grid's query is grown by it. */
+const LAMP_REACH = 0.5;
+
+/** The map's low walls' segments in 16 m cells (`SpatialHash`), made on the first lamp asked about. */
+const hosts = lazy(() => {
+  const grid = new SpatialHash<HostSegment>(16);
+  for (const c of MAP_CHUNKS) {
+    for (const w of c.barriers ?? []) {
+      if (!LAMP_HOSTS.has(w.kind) || w.height > LOW_WALL) continue;
+      const half = BARRIER_THICKNESS[w.kind] / 2;
+      for (let i = 2; i + 1 < w.line.length; i += 2) {
+        const a = { x: w.line[i - 2] as number, z: w.line[i - 1] as number };
+        const b = { x: w.line[i] as number, z: w.line[i + 1] as number };
+        grid.insert({ a, b, half }, Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z));
+      }
+    }
+  }
+  return grid;
+});
+
+/** The point of segment a-b nearest (x, z). */
+const nearestOn = (s: HostSegment, x: number, z: number): GroundPoint => {
+  const [dx, dz] = [s.b.x - s.a.x, s.b.z - s.a.z];
+  const t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (z - s.a.z) * dz) / (dx * dx + dz * dz || 1)));
+  return { x: s.a.x + dx * t, z: s.a.z + dz * t };
+};
+
+const known = new WeakMap<StreetPropItem, GroundPoint | null>();
+
+/**
+ * The point of the low wall's axis a standing lamp stands on: the nearest of the walls whose
+ * axis there its footprint comes within `FURNITURE_ROOM` and the wall's half thickness of; null
+ * for any other piece. The same test as the wall giving way to the furniture, so no low wall gives
+ * way to a lamp any more.
+ */
+export const lampHost = (item: StreetPropItem): GroundPoint | null => {
+  if (!STANDING_LAMPS.has(item.prop)) return null;
+  const seen = known.get(item);
+  if (seen !== undefined) return seen;
+  let best: { p: GroundPoint; d: number } | null = null;
+  const r = FURNITURE_ROOM + LAMP_REACH + 0.5;
+  hosts().some(item.x - r, item.z - r, item.x + r, item.z + r, (s) => {
+    const p = nearestOn(s, item.x, item.z);
+    const d = Math.hypot(p.x - item.x, p.z - item.z);
+    if (distanceToPiece(item, p.x, p.z) < FURNITURE_ROOM + s.half && (best === null || d < best.d)) best = { p, d };
+    return false;
+  });
+  const found = (best as { p: GroundPoint } | null)?.p ?? null;
+  known.set(item, found);
+  return found;
+};

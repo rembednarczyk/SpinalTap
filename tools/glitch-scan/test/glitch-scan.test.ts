@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type GroundSurface, type StreetPropItem, VEHICLE_SIZE, pointInPairRingEvenOdd, siteCabinStacked, terrainHeightAt, segmentDistance } from "../../../packages/core/src";
+import { type GroundSurface, LAMP_PLINTH, type StreetPropItem, VEHICLE_SIZE, pointInPairRingEvenOdd, siteCabinStacked, terrainHeightAt, segmentDistance } from "../../../packages/core/src";
 import { lampWallLantern } from "../../../packages/engine/src/renderer/mapcity/prop-lamps";
 import { facadeFrame } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { planFarBuilding } from "../../../packages/engine/src/renderer/mapcity/facade-plan";
@@ -47,7 +47,7 @@ import { doorsFacingUnderground } from "./door-streets";
 import { marketChecks } from "./market-pieces";
 import { vehicleChecks } from "./vehicle-pieces";
 import { figureChecks } from "./figure-pieces";
-import { type ScanDoor, barrierChecks, facadeDoor } from "./barrier-pieces";
+import { type ScanDoor, barrierChecks, crownAt, facadeDoor } from "./barrier-pieces";
 import { barrierCoverChecks } from "./barrier-cover";
 import { inFootprint } from "../../../packages/sim/src/content/barrier-room";
 import { alchemiaHidesLandmarks, frontFootprint, keptInGame, mallFootprint, mallHeight, osmBuildingsKept, padsUnregistered } from "./alchemia-checks";
@@ -102,6 +102,7 @@ import { busStopOnFill, cityFillWorld, kerbFillWideEstimated } from "./kerb-fill
 import { canopyWithoutTree } from "./canopy-trees";
 import { stallsOnPosts } from "./canopy-posts";
 import { lampsInCrown } from "./lamp-crown";
+import { drawnCrown, drawnStreetPieces, lampsInLowWalls, mapWalls } from "./lamp-walls";
 import { propsSunk } from "./prop-sunk";
 import { bikeWheelsFloating } from "./bike-wheels";
 import { treesThroughDeck } from "./tree-deck-crown";
@@ -196,7 +197,7 @@ import { ALCHEMIA_RAMPS } from "../../../packages/sim/src/content/alchemia/terra
 import { mapHeight } from "../../../packages/sim/src/content/lublin/shape";
 import { groundY, surfaceY, w3Grid } from "../../../packages/sim/src/content/lublin/terrain";
 import { BRIDGE_DECKS, bridgeDeckAt } from "../../../packages/sim/src/content/lublin/decks";
-import { WORLD_CHUNKS, WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
+import { STREET_PROPS_ON_WALLS, WORLD_CHUNKS, WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
 import { worldSceneryId } from "../../../packages/sim/src/presentation/world-scenery";
 import { DECK_DEPTH, DECK_HEADROOM, type GroundDeck, deckAt, deckHeight, makeDeck } from "../../../packages/sim/src/world/deck";
 import { GroundField } from "../../../packages/sim/src/world/ground";
@@ -686,6 +687,36 @@ const SIDEWALKS = (() => {
 const PATROL_LANES = (() => {
   let memo: readonly PatrolLane[] | null = null;
   return () => (memo ??= cityPatrolLanes());
+})();
+
+/** The map's solid furniture as drawn (a lamp on a low wall's crown where it stands, G-1122), by 16 m cell, once. */
+const drawnFurniture = (() => {
+  let memo: SpatialHash<StreetPropItem> | null = null;
+  return () => {
+    if (memo) return memo;
+    memo = new SpatialHash<StreetPropItem>(16);
+    for (const i of Object.values(STREET_PROPS_ON_WALLS).flat()) {
+      const r = furnitureRadius(i);
+      if (r > 0) memo.insert(i, i.x - r, i.z - r, i.x + r, i.z + r);
+    }
+    return memo;
+  };
+})();
+
+/** Does a piece of furniture stand on a barrier's crown drawn at its foot, within 2 cm (a lamp on a low wall, G-1122)? Once a piece. */
+const onCrown = (() => {
+  const memo = new WeakMap<StreetPropItem, boolean>();
+  let pieces: readonly StreetPropItem[] | null = null;
+  return (f: StreetPropItem): boolean => {
+    let on = memo.get(f);
+    if (on === undefined) {
+      pieces ??= Object.values(WORLD_BARRIERS).flat().filter((p) => p.prop === "barrier");
+      const crown = drawnCrown(pieces.filter((p) => Math.abs(p.x - f.x) < 8 && Math.abs(p.z - f.z) < 8), f);
+      on = crown !== null && Math.abs(crown - f.y) <= 0.02;
+      memo.set(f, on);
+    }
+    return on;
+  };
 })();
 
 /** The paving as the renderer drapes it over the terrain (`pool-paving.ts`), once. */
@@ -2675,6 +2706,11 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "bike-wheel-floating": () => bikeWheelsFloating(Object.values(WORLD_STREET_PROPS).flat(), scanProps(), groundY),
   /** A street lamp whose lantern hangs inside a tree's drawn crown: the light in the leaves (G-267, `lamp-crown.ts`). */
   "lamp-in-crown": () => lampsInCrown(Object.values(WORLD_STREET_PROPS).flat()),
+  /** A street lamp on a low wall's line, as the game draws both, that breaks the wall or stands in it, not on its crown (G-1122, `lamp-walls.ts`). */
+  "lamp-in-low-wall": () => {
+    const pieces = drawnStreetPieces(WORLD_SCENERY);
+    return lampsInLowWalls(pieces, mapWalls(MAP_CHUNKS), pieces);
+  },
   /** A tree OSM names a genus of the renderer's models (`genus`, `species`: Quercus, Populus...) drawn as another one: the oaks and the "Baobab" of Plac Litewski as limes and maples (G-423, `tree-species.ts`). */
   "tree-species-ignored": () => treesOfOtherSpecies(cityNamedTrees(), Object.values(WORLD_STREET_PROPS).flat()),
   // The building sites' pieces of ADR-0087 against the ground the game draws (`site-pieces.ts`): on a carriageway or pavement, through a wall, a gate with no way in.
@@ -2769,7 +2805,15 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     onSteps: (x, z) => surfacesAt(x, z).includes("steps"),
     inBuilding: (x, z) => (inBuilding(x, z) ? nearestWall(x, z).d : 0),
     crowdLanes: CROWD_LANES.map((l) => [...l.points, l.points[0]!].map(([x, z]) => ({ x, z }))),
-    inFurniture: (x, z) => inFootprint(x, z, 0) || furnitureNear(x, z).some((f) => distanceToPiece(f.item, x, z) <= 0),
+    // A lamp on a wall's crown (its foot within 2 cm of the crown drawn at its point, G-1122) stands on it, not in its way, where the
+    // wall's top under it runs inside its plinth: from the plinth's foot sunk 0.12 m into the cap (`prop-lamp-mount.ts`) to its top.
+    inFurniture: (x, z, wall) =>
+      inFootprint(x, z, 0) ||
+      drawnFurniture().some(x, z, x, z, (f) => {
+        if (distanceToPiece(f, x, z) > 0) return false;
+        const top = crownAt(wall, x, z);
+        return !(onCrown(f) && top >= f.y - 0.12 && top <= f.y + LAMP_PLINTH);
+      }),
     spots: [...CROWD_SPOTS.map((s) => s.at), ...ACTIVITY_SPOTS.map((s) => s.at)],
   }),
   // How much of the map's barriers the game keeps, and the ruins' low walls (`barrier-cover.ts`); the parish church's

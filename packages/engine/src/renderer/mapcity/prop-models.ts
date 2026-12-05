@@ -1,4 +1,4 @@
-import { type StreetPropKind, TREE_SPECIES, barrierVariant, siteCraneVariant, siteFenceVariant, siteScaffoldVariant, grateVariant, graffitiVariant, plateVariant, stickerVariant } from "@seki/core";
+import { STANDING_LAMPS, type StreetPropKind, TREE_SPECIES, barrierVariant, siteCraneVariant, siteFenceVariant, siteScaffoldVariant, grateVariant, graffitiVariant, plateVariant, stickerVariant } from "@seki/core";
 import type { RenderQuality } from "../../npr/quality";
 import { MeshSink } from "../mesh-sink";
 import { decalModel } from "./decal-models";
@@ -13,7 +13,8 @@ import { clutterStandIn } from "./clutter-stand-in";
 import { foodStall, marketGoods } from "./prop-market";
 import { glow, paint, v3 } from "./prop-kit";
 import { type PropLight, type PropModel, floodlight, lampCandelabra, lampModernPole, lampPark, lampPastoral, lampRoad, lampWallLantern } from "./prop-lamps";
-import { MONUMENT_SHAPE, PROP_SHAPES } from "./prop-shapes";
+import { onWall } from "./prop-lamp-mount";
+import { MONUMENT_SHAPE, PROP_SHAPES, shapeMount } from "./prop-shapes";
 import { GOAT_PHONE, koziolek } from "./koziolek";
 import { aFrameSign, advertisingColumn, bench, bikeStation, bollard, bollardChain, bollardChainLow, bollardLow, cctv, flagpole, graniteBlock, manhole, streetCabinet, streetPlate, trafficSignal, trolleyPole, wasteBin } from "./prop-street";
 
@@ -23,12 +24,13 @@ const plain = (sink: MeshSink): PropModel => ({ sink, lights: [] });
 
 /** The detailed model of every kind and shape (ADR-0047), in its own frame: front +z, foot at the origin. */
 const MODELS: Readonly<Record<StreetPropKind, (shape: number) => PropModel>> = {
-  "lamp-pastoral": () => lampPastoral(),
+  // A standing lamp's shape is the crown of the low wall it stands on, in decimetres (G-1122): 0 on the ground.
+  "lamp-pastoral": (s) => onWall(lampPastoral(), shapeMount("lamp-pastoral", s), "lamp-pastoral"),
   "lamp-wall-lantern": (s) => lampWallLantern(s),
-  "lamp-candelabra": () => lampCandelabra(),
-  "lamp-modern-pole": () => lampModernPole(),
-  "lamp-road": () => lampRoad(),
-  "lamp-park": () => lampPark(),
+  "lamp-candelabra": (s) => onWall(lampCandelabra(), shapeMount("lamp-candelabra", s), "lamp-candelabra"),
+  "lamp-modern-pole": (s) => onWall(lampModernPole(), shapeMount("lamp-modern-pole", s), "lamp-modern-pole"),
+  "lamp-road": (s) => onWall(lampRoad(), shapeMount("lamp-road", s), "lamp-road"),
+  "lamp-park": (s) => onWall(lampPark(), shapeMount("lamp-park", s), "lamp-park"),
   floodlight: () => floodlight(),
   bench: (s) => plain(bench(s)),
   bollard: () => plain(bollard()),
@@ -95,12 +97,15 @@ export const PROP_KINDS = Object.keys(MODELS) as StreetPropKind[];
 
 const cache = new Map<string, PropModel>();
 
+/** A kind's shape as its model reads it: a standing lamp's whole (its wall's crown, `shapeOf`), else one of its `PROP_SHAPES`. */
+const modelShape = (kind: StreetPropKind, shape: number): number => (STANDING_LAMPS.has(kind) ? shape : shape % (PROP_SHAPES[kind] ?? 1));
+
 /** Builds a kind's shape afresh (tests: the same shape gives the same geometry). */
-export const buildPropModel = (kind: StreetPropKind, shape: number): PropModel => MODELS[kind](shape % (PROP_SHAPES[kind] ?? 1));
+export const buildPropModel = (kind: StreetPropKind, shape: number): PropModel => MODELS[kind](modelShape(kind, shape));
 
 /** The detailed model of a kind's shape; built once, the same for the same shape. */
 export const propModel = (kind: StreetPropKind, shape: number): PropModel => {
-  const s = shape % (PROP_SHAPES[kind] ?? 1);
+  const s = modelShape(kind, shape);
   const key = `${kind}:${s}`;
   let m = cache.get(key);
   if (!m) {
