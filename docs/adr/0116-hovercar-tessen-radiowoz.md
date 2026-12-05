@@ -326,9 +326,10 @@ Wynik:
   - daleko 120 (122 i 100);
   - zbliżenie 11 096 (11,7 i 11,8 tys.).
 
-  Pliki: `veh-tessen.glb` 189 KB, `veh-tessen-hi.glb` 3,0 MB (skóra 2048 powiększona Lanczosem ze źródłowej 1024, większej nie ma).
+  Pliki: `veh-tessen.glb` 189 KB, `veh-tessen-hi.glb` 2,5 MB (skóra 2048 powiększona Lanczosem ze źródłowej 1024, większej nie ma).
 - **Barwy** z `faction-colors.ts`:
-  - lakier `#2f4a6b` jako szarość `#c8ccd4` barwiona przez grę;
+  - lakier `#2f4a6b` w konwencji aut ulicy: kolor widziany, jak `PAINTS`, a pliki trzymają zapas na światło i kontur (szarość karoserii 0,6 w skórze zbliżenia, jak `city_vehicle_skin.BODY` Porsche i Datsuna, i próbka `paint` palety `#c8ccd4` w wersjach bliskich). Pierwsza wersja wyliczała tint tak, żeby albedo wyszło dokładnie `#2f4a6b`, i oświetlony bok wychodził 1,3–1,7 raza jaśniejszy od granatowego auta obok (#1378);
+  - gwiazdy marki zamalowane, a wyblakłe refleksy żółtego lakieru (nasycenie 0,08–0,35) dołączone do lakieru rozrostem obszaru od lakieru (seeded region growing, Adams i Bischof 1994). Bez tego na klapie zostawała gwiazda i krem źródła, oświetlony wprost i niebarwiony (#1378). Pilnuje tego rodzaj `vehicle-skin-remnant` skanu glitchy;
   - LED-y progów, napis TESSEN (zbliżenie), belka czerwona po stronie kierowcy i cyjanowa po drugiej, szczyt 1,88 m;
   - świecące pierścienie gondoli;
   - bez nowego materiału.
@@ -345,7 +346,9 @@ Odstępstwa od §7:
 
 Dla etapu 3 (bez zmian w `sim` na tym etapie):
 - `DRIVER_HIPS` symulacji daje biodra auta 0,33 m, pod podłogą kabiny radiowozu (0,8 m); radiowóz potrzebuje 1,01 m z `extras.seat`;
-- pusta encja radiowozu stoi 0,37 m poniżej zawisu z kierowcą (`restOf`);
+- pusty radiowóz rysuje się poprawnie: gondole 0,23 m nad gruntem, na zawisie jałowym. Przesunięcie `restOf` o 0,37 m wobec zawisu z kierowcą dotyczy tylko podłogi i fotela w `sim` (`world-car.ts`, `car-act.ts`);
+- `hover-audio.ts` liczy obciążenie gondoli od zawisu z kierowcą, więc pusty radiowóz na 0,23 m ma ugięcie 0,77 i buczy prawie najgłośniej. Dla pustego trzeba liczyć od zawisu jałowego;
+- górna krawędź szyby jest tylko 3–6° nad okiem kierowcy (oko 1,68 m, dach od środka 1,73 m przy z 0,2), co jest ryzykiem dla widoku z kabiny;
 - `EngineSound` nie ma pól radiowozu; buczenie jest osobnym głosem, więc etap 3 ustala, co w radiowozie gracza gra dźwięk silnika auta (rpm 0, bieg 0);
 - radiowozu nie ma w `VEHICLE_MODELS` ani w zapisie v55;
 - kurz, bryzgi i plama cienia z pomiarem budżetów.
