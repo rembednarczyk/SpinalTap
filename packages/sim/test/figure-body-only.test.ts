@@ -4,7 +4,7 @@ import { type ChunkDef, Simulation, gangerEntity, NPC_EYE_HEIGHT } from "../src"
 import { furnitureProps } from "../src/content/lublin/furniture";
 import { WORLD_STREET_PROPS } from "../src/content/street-props";
 import { chestOf, clearShot, clearSight, eyeOf, hitscan, lineOfSight, rayGeometry } from "../src/world/hitscan";
-import { collect, input, run, teleportPlayer } from "./helpers";
+import { collect, input, metKaito, run, teleportPlayer } from "./helpers";
 
 /**
  * A standing still figure of the map (G-1035, the user's choice of 3.12) stops a body only: the
@@ -20,7 +20,8 @@ const BEHIND: Vec3 = { x: 0, y: 0, z: 0.6 };
 const BEFORE: Vec3 = { x: 0, y: 0, z: -7 };
 
 const floorSim = (seed = 5): Simulation => {
-  const sim = Simulation.create({ seed, chunks: FLOOR });
+  // Past met_fixer: the ganger is her enemy, not one sparing an unarmed new game (G-1120).
+  const sim = metKaito(Simulation.create({ seed, chunks: FLOOR }));
   teleportPlayer(sim, BEHIND, Math.PI);
   run(sim, 2);
   return sim;

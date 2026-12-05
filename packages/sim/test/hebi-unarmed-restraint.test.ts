@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { ItemInstance } from "@seki/core";
+import { type ItemInstance, createDomainState, newInstance } from "@seki/core";
 import { Simulation, ground } from "../src";
+import { carriesGun } from "../src/systems/ai/ganger-restraint";
 import { syncPlayerWeapon } from "../src/world/player-weapon";
 import { arm, byKey, input, run, teleportPlayer } from "./helpers";
 import { patchDomain } from "./perk-scenes";
@@ -65,6 +66,10 @@ describe("G-1120: Hebi off their ground spare the unarmed Seki before she meets 
     expect(lostOver("courier", metFixer)).toBeGreaterThan(10);
   });
 
+  it("after met_fixer the lookout fights her as before", () => {
+    expect(lostOver("hebi-lookout", metFixer, 6)).toBeGreaterThan(10);
+  });
+
   it("with a gun on her the courier fights her as before, even holstered", () => {
     expect(
       lostOver("courier", (sim) => {
@@ -104,5 +109,15 @@ describe("G-1120: striking first ends the restraint", () => {
     });
     expect(median(runs.map((r) => r.spared))).toBe(0);
     expect(median(runs.map((r) => r.fought))).toBeGreaterThan(10);
+  });
+});
+
+describe("G-1120: unarmed is no gun on her", () => {
+  it("a gun in the bag counts, a baton does not", () => {
+    const d = createDomainState();
+    const bag = (def: "unity9" | "baton") => ({ ...d, inventory: { ...d.inventory, items: [...d.inventory.items, newInstance("i9", def, "common")] } });
+    expect(carriesGun(d)).toBe(false);
+    expect(carriesGun(bag("unity9"))).toBe(true);
+    expect(carriesGun(bag("baton"))).toBe(false);
   });
 });

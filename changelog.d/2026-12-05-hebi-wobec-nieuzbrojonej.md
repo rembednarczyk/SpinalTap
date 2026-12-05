@@ -1,0 +1,1 @@
+Hebi spoza swojego terytorium nie zaczynają walki z nieuzbrojoną Seki przed rozmową z Kaito, tylko ją obserwują; po rozmowie, z bronią palną albo gdy Seki zaatakuje pierwsza, walczą jak dotąd (G-1120).

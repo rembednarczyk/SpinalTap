@@ -8,6 +8,7 @@ import { coveredFrom } from "../../world/disguise";
 import { disguisedSight } from "./disguise-sight";
 import { weatherSightShare } from "./weather-sight";
 import { detectionPaceOf } from "../../world/progression-ops";
+import { sparesUnarmed } from "./ganger-restraint";
 
 /*
  * What a ganger knows (ADR-0024, ADR-0029): sight of the player and of a victim, a guard's
@@ -199,12 +200,13 @@ export const tolerates = (ctx: SimContext, g: Ganger, hunted: boolean): boolean 
 };
 
 /**
- * Whether `g` would only watch the player, not go for her: friendly, or a tolerant patrol. The
- * district's security hunting her (ADR-0029) goes for her whatever the stance.
+ * Whether `g` would only watch the player, not go for her: friendly, a tolerant patrol, or one of
+ * a gang that spares her unarmed before the story lets it fight her (G-1120). The district's
+ * security hunting her (ADR-0029) goes for her whatever the stance.
  */
 const watchesOnly = (ctx: SimContext, g: Ganger, stance: FactionStance, heat: DomainState["heat"]): boolean => {
   const hunted = heat.level > 0 && heat.faction === (g.faction ?? "hebi");
-  return (stance === "friendly" && !hunted) || tolerates(ctx, g, hunted);
+  return (stance === "friendly" && !hunted) || tolerates(ctx, g, hunted) || sparesUnarmed(ctx.state.domain, g, hunted, ctx.world.with("player").first?.id);
 };
 
 /** Whether `g` lets the player be: it only watches her, or she wears its faction's disguise (ADR-0033). */
