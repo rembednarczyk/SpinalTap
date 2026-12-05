@@ -2663,6 +2663,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: ui, app
 - Test przyjęcia: test komponentu i test sesji: karta widoczna w trakcie rozmowy zaraz po complete_contract, wybory zablokowane do jej zamknięcia
 
+### G-1117 Cel bez drogi pieszo szukany od nowa co 4 m marszu, zalew strony rzeki 46–71 ms w klatce
+- Ważność: S3 · Zasięg: trasy GPS do celów bez drogi pieszo (doki, cele za rzeką); tak samo na main
+- Opis: Weryfikacja #1387 (B2): trasa do celu, do którego nie ma drogi pieszo, jest liczona od nowa co 4 m marszu gracza, a każde szukanie zalewa całą osiągalną część siatki (przy rzece 46–71 ms w jednej klatce, node, load 12–16; pierwsza taka trasa po B2 maluje 66 stron, 291–349 ms). Na telefonie 2–4 razy dłużej. Kandydat: pamięć wyniku null dla celu do zmiany komórki startu albo zalewu, Time Slicing jak LanePlanner (dług B3).
+- Status: nowe (do B3 albo osobno)
+- Pakiet właściciela: app (gps)
+- Test przyjęcia: test sesji: marsz 40 m w stronę celu bez drogi pieszo liczy zalew najwyżej raz na zmianę strony; pomiar klatki przed i po
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
