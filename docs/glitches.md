@@ -2626,6 +2626,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: otwarte
 - Pakiet właściciela: tools (city_qem, wypiek aut)
 
+### G-1111 Basen W-3: grunt jazdy to dno (-31,56 m), nie lustro wody (-30,6 m)
+- Ważność: S4 · Zasięg: basen W-3 przy Nabrzeżu; pojazdy zawisu (ADR-0116, od etapu 3)
+- Opis: W basenie W-3 woda to blok na -30,6 m nad wykopanym dnem -31,6 m. driveHeightAt zwraca dno (-31,56 m), a waterAt zwraca fałsz, więc radiowóz zawisu (ADR-0116) zanurzyłby tam gondole w wodzie i nie dostałby tarcia jak nad wodą. Nad Bystrzycą jest dobrze: driveHeightAt daje lustro wody (-30,57 do -30,67 m) i waterAt prawdę. Dziś nic w grze nie jeździ zawisem, więc gracz tego nie widzi; ważne od etapu 3 (przejęcie radiowozu) i dla patroli NPC. Znalezione przy ADR-0116 etap 1 (#1373), potwierdzone przez weryfikatora.
+- Status: zgłoszone
+- Pakiet właściciela: sim (content/lublin/roads, worldGround)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
