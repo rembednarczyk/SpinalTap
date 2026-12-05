@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Contract, type ContractVariation, type DomainState, type HookContractKind, createDomainState } from "@seki/core";
-import { NarrativeRuntime, STORY_SOURCE, describeVariation, variationKeys, variationOf } from "../src";
+import { METRO_SCENES, NarrativeRuntime, STORY_SOURCE, describeVariation, variationKeys, variationOf } from "../src";
 
 /** Wave 2 texts (ADR-0032): hooks, metro, radio and the fixers' word on a contract's variation. */
 
@@ -49,10 +49,11 @@ describe("observation hooks", () => {
 });
 
 describe("metro rides", () => {
-  it("has six to ten lines for the car, none with choices", () => {
+  // Rules pick the car's scenes since ADR-0117, not a numbered pool, so the pool's cap bounds them no more: one rule each.
+  it("has at least six scenes for the car, each with its rule, none with choices", () => {
     const rides = knotsLike(/^metro_ride_\d+$/);
     expect(rides.length).toBeGreaterThanOrEqual(6);
-    expect(rides.length).toBeLessThanOrEqual(10);
+    expect(rides.length).toBe(METRO_SCENES.length);
     for (const knot of rides) expectOneShot(knot);
   });
 });

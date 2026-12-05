@@ -15,19 +15,20 @@ import {
 import { type UiState, createUiStore, patchUi } from "@seki/ui";
 import { mapFocus } from "../src/controllers/hud-sync";
 import { MetroController } from "../src/controllers/metro-controller";
+import { MetroScenes } from "../src/controllers/metro-scenes";
 import { RadioController } from "../src/controllers/radio-controller";
 import { ShopController } from "../src/controllers/shop-controller";
 import { debriefVm } from "../src/contract-hud";
 import { metroFare, metroMapVm, stationOfDistrict } from "../src/metro";
 import { MAP_ZOOM_DASH, MAP_ZOOM_RUN, TARGET_AREA_RADIUS, createMinimapTracker } from "../src/minimap";
-import { createKnotLines, createKnotPool, createKnotRenderer } from "../src/phone";
+import { KNOT_POOL_LIMIT, createKnotLines, createKnotPool, createKnotRenderer } from "../src/phone";
 import { sanitizeSettings } from "../src/settings";
 import { Wave2Hud } from "../src/wave2-hud";
 
 const fakeSim = (eddies = 500, flags: readonly string[] = []) => {
   const commands: GameCommand[] = [];
   const domain = { ...createDomainState(), wallet: { eddies }, flags };
-  const sim = { domain, tick: 0, district: "kanal", enqueue: (c: GameCommand) => commands.push(c) } as unknown as Simulation;
+  const sim = { domain, tick: 0, seed: 1, district: "kanal", enqueue: (c: GameCommand) => commands.push(c) } as unknown as Simulation;
   return { sim: () => sim, commands, raw: sim };
 };
 
@@ -46,8 +47,9 @@ const GUARDED = "Security is watching the platform. Lose the pursuit before you 
 
 describe("knot pools (ADR-0035)", () => {
   it("finds the numbered knots of the story and skips a missing pool", () => {
+    // The car has more numbered scenes than a pool takes (rules pick them since ADR-0117): the pool stops at its cap.
     const ride = createKnotPool(lines, "metro_ride_", domain);
-    expect(ride.size).toBe(10);
+    expect(ride.size).toBe(KNOT_POOL_LIMIT);
     expect(ride.next()?.length).toBeGreaterThan(0);
     const none = createKnotPool(lines, "no_such_knot_", domain);
     expect(none.size).toBe(0);
@@ -96,7 +98,7 @@ describe("MetroController without a session", () => {
     const cues: AudioCue[] = [];
     const { focus, calls } = fakeFocus();
     const rides: boolean[] = [];
-    const metro = new MetroController({ bus, sim, ui, audio: fakeAudio(cues, rides), focus, canOpen: () => true, guarded: () => opts.guarded ?? false, rideLines: createKnotPool(lines, "metro_ride_", domain) });
+    const metro = new MetroController({ bus, sim, ui, audio: fakeAudio(cues, rides), focus, canOpen: () => true, guarded: () => opts.guarded ?? false, scenes: new MetroScenes({ lines, sim, weather: () => "clear" }) });
     return { bus, ui, metro, commands, cues, calls, rides };
   };
 
@@ -156,7 +158,7 @@ describe("MetroController without a session", () => {
     const toasts: string[] = [];
     const bus = new EventBus<DomainEvents>();
     const cues: AudioCue[] = [];
-    new MetroController({ bus, sim: fakeSim().sim, ui: createUiStore(), audio: fakeAudio(cues), focus: fakeFocus().focus, canOpen: () => true, guarded: () => false, rideLines: createKnotPool(lines, "metro_ride_", domain), toast: (_t, text) => toasts.push(text) });
+    new MetroController({ bus, sim: fakeSim().sim, ui: createUiStore(), audio: fakeAudio(cues), focus: fakeFocus().focus, canOpen: () => true, guarded: () => false, scenes: { script: () => ({ knot: null, lines: [] }), forget() {} }, toast: (_t, text) => toasts.push(text) });
     bus.emit("MetroRefused", { reason: "watched", to: "doki" });
     expect(toasts).toEqual([GUARDED]);
     expect(cues).toEqual(["denied"]);

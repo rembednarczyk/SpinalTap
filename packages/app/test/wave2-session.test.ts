@@ -46,12 +46,18 @@ describe("wave 2 in the session", () => {
       if (ui.getState().metroRide) rode = true;
     }
     expect(rode).toBe(true);
+    const captions = new Set<string>();
     for (let i = 0; i < 60 * 12 && ui.getState().metroRide; i++) {
+      captions.add(ui.getState().metroRide?.caption?.text ?? "");
       session.step(EMPTY_INPUT);
       session.render(0);
     }
     expect(ui.getState().metroRide).toBeNull();
     expect(session.sim.player()).toBeDefined();
+    // The loudspeaker calls the one stop of the ride, and no station off it (ADR-0117).
+    const text = [...captions].join("\n");
+    expect(text).toContain("Tsugi wa Brama Krakowska");
+    for (const other of METRO_STATIONS.filter((s) => s.id !== "kanal")) expect(text).not.toContain(other.name);
   });
 
   it("plays a street encounter through the dialogue panel, once at a time", () => {

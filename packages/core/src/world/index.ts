@@ -22,3 +22,4 @@ export * from "./vehicle-bodies";
 export * from "./weather";
 export * from "./lightning";
 export * from "./tile-ids";
+export * from "./metro-scene";
