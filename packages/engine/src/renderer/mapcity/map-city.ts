@@ -296,12 +296,7 @@ export class MapCity {
   /** The box round a closed hall the eye is in (ADR-0082 §3.8), null outside. */
   private keep: Box2 | null = null;
 
-  /** Every cell near the eye has its detailed buildings (they are built a few per frame). */
-  get settled(): boolean {
-    return this.waiting === 0;
-  }
-
-  /** Cells, near cells and street props still to build after the last update. */
+  /** Cells, near cells and street props still to build after the last update; none: the city is settled. */
   get waiting(): number {
     return this.queue.pending + this.waitingNear + (this.furniture.current?.waiting ?? 0);
   }

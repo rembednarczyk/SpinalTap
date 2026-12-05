@@ -89,7 +89,7 @@ export class RendererStats {
    */
   get citySettled(): boolean {
     const { map, wet, metro, shadow } = this.deps;
-    return (map.current?.settled ?? true) && !(wet?.pending && !metro.active) && shadow.settled;
+    return (map.current?.waiting ?? 0) === 0 && !(wet?.pending && !metro.active) && shadow.settled;
   }
 
   /** Renders of the wet-asphalt probe so far, null without one. */
