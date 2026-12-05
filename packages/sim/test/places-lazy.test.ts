@@ -4,7 +4,7 @@ import type { ActorDef } from "../src/content/builders";
 import type { ChunkDef } from "../src/content/world-map";
 import { actorChunkOf } from "../src/content/world-map";
 import { type SetPieceBlock, clearedBy } from "../src/content/cleared-buildings";
-import { lazyHeight, lazyPoint, pointAnchor, pointRead } from "../src/content/lazy";
+import { lazyArray, lazyHeight, lazyPoint, pointAnchor, pointRead } from "../src/content/lazy";
 import { buildingWalls, placesOn, spotNear } from "../src/content/lublin/places";
 import { chunkReach } from "../src/content/lublin/chunk-reach";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
@@ -51,6 +51,18 @@ describe("the content's places read on first use (ADR-0115 B3b3b)", () => {
     expect(pointRead({ x: 0, y: 0, z: 0 } as Vec3)).toBe(true);
   });
 
+  it("computes a lazy array again after its computation failed, instead of finding it empty (ADR-0115 B3b3b2a)", () => {
+    // A chunk whose tile is not loaded yet fails the first use; once it is in, the next use is the array.
+    let loaded = false;
+    const items = lazyArray(() => {
+      if (!loaded) throw new Error("chunk x: its tile is not loaded");
+      return [1, 2, 3];
+    });
+    expect(() => items.length).toThrow("its tile is not loaded");
+    loaded = true;
+    expect([...items]).toEqual([1, 2, 3]);
+  });
+
   it("places by the walls and on the ground without reading the map; a read reads it, naming a chunk not loaded", () => {
     const chunks = MAP_CHUNKS.map(ghost);
     const walls = buildingWalls(chunks, chunkReach(chunks));
@@ -89,7 +101,10 @@ describe("the content's places read on first use (ADR-0115 B3b3b)", () => {
   it("loads the content without reading the places of the encounters' rewards, Kaito's job under the footbridge and Hideo's bus stop", async () => {
     vi.resetModules();
     await import("../src");
-    const { pointRead: read } = await import("../src/content/lazy");
+    const { lazyFilled, pointRead: read } = await import("../src/content/lazy");
+    // Nor the crowd's spots by the walls (v1415: computed at once they read 34 places more, 98 instead of 64).
+    const { CROWD_SPOTS } = await import("../src/content/crowd");
+    expect(lazyFilled(CROWD_SPOTS)).toBe(false);
     const { MICRO_SPOTS } = await import("../src/content/encounter-rewards");
     const { KANAL_CONTRACT_SITE_SPAWNS } = await import("../src/content/district-kanal");
     const { HIDEO_BUS_STOP } = await import("../src/content/schedules");
