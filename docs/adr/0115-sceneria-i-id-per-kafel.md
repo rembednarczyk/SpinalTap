@@ -280,6 +280,75 @@ Czas: najdłuższy test 2,4 s (z budową katalogu scenerii), reszta poniżej 1,7
 - Po zmianie etap `city` to w ok. połowie przebudowa komórek w zasięgu, a w drugiej połowie szczegół bliskich komórek (2 na klatkę) i meble bliskich bloków. Następne kroki według listy z części A: A2, C, B2, B3.
 - Nowa gra nadal czyści renderer (`RenderSync.reset`, `clear`) i buduje od zera komórki, które ekran tytułowy zbudował już przy rozruchu: 5,6–5,8 s całego miasta w pierwszej klatce tytułu, przed nazwami (`all`). To osobna sprawa, poza B1.
 
+#### Wykonanie (A2, 5.12)
+`WORLD_SCENERY_CATALOG.itemsOf(chunk)` liczy widoki chunka przy pierwszym pytaniu o niego i nie buduje całej listy. Kod: `content/world-map.ts` (`sceneryParts`, `worldSceneryOf`), `presentation/scenery-catalog.ts` (`chunkedSceneryCatalog`, `numberSlot`), `presentation/world-scenery.ts`.
+
+**Kto czytał całe `WORLD_SCENERY` (main 2596cc25, node, jeden proces, load 1,6).**
+- sim: `WORLD_SCENERY_CATALOG` przy pierwszym pytaniu, czyli w pierwszej synchronizacji `RenderSync` po nowej grze. Na zimno 1,28–1,32 s, bo buduje całą listę: teren, grunt, budynki, meble, bariery i auta wszystkich chunków. Sam przegląd gotowej listy to 8 ms.
+- engine, z gotową listą:
+  - `patrol-world` 306–311 ms;
+  - `drone-world` 31–32 ms;
+  - `fixed-furniture` (tablica `WORLD_FURNITURE`) 5 ms;
+  - `room-sound-map` (`roomEmitters`) 3 ms.
+- engine, `props` wszystkich chunków zamiast `WORLD_SCENERY`: `far-city` 51–56 ms, `signage-plan` 2 ms, `radio-speakers` i pętla `dressing` poniżej 1 ms (bryły są już policzone; w przeglądarce B1 zmierzył `signage-plan` 70 ms).
+- `worldSceneryId` (id pozycji całej listy dla engine i skanu): 2–3 ms.
+- narzędzia: `venue-boards`, `door-walls` i `decal-walls` (osm-import), `rooms/measures` i `rooms/inventory`, skan glitchy (14 plików testów); testy: 33 pliki sim i 7 engine.
+
+**Jak działa.**
+- `WORLD_SCENERY` składa się z części w kolejności dawnej listy (`sceneryParts`). Część per chunk (teren, grunt, znaki i budynki z wiatami; meble; bariery) liczy chunk przy pierwszym odczycie. Krótkie listy gry (kładka, W-3, auta P-1 i P-2, sceny Alchemii, detal pokoi) i auta zaparkowane liczą się w całości i są rozdane po chunkach, które ich widoki nazywają. Auta zostają globalne, bo ich kolejność jest globalna, do kroku z autami per kafel (punkt 8).
+- `worldSceneryOf(chunk)` daje widoki chunka w kolejności listy. To te same obiekty co w `WORLD_SCENERY`, bo tablica mebli `fixed-furniture` porównuje widok po tożsamości `items`.
+- `chunkedSceneryCatalog` liczy chunk razem z chunkami przed nim w jego kaflu, bo lokalne id kafla biegną po kolei przez jego chunki (commit 6). Numerowanie slotu (`numberSlot`) jest wspólne z katalogiem listy, z tym samym cięciem przepełnienia i jednym błędem na kafel. Chunk spoza kafli to błąd: jego widoki biorą id z miejsca w całej liście, więc zostaje dla nich katalog listy (`sceneryCatalog`, testy).
+- `worldSceneryId(i)` bierze id z katalogu per chunk po tożsamości widoku. Liczy całe miasto i zostaje dla czytelników w engine i narzędzi (dług dla C niżej).
+- Chunk liczy się w całości, oba pierścienie naraz, bo id pierścienia dalekiego następnego chunka w kaflu zależą od liczby widoków bliskiego. Start Lublina czyta więc 19 z 23 chunków: wszystkie poza czterema chunkami Nabrzeża, które leżą 1,8 km od startu, poza oboma pierścieniami.
+
+**Dowód równości.** Skróty dwunastu struktur z E1b (sonda `skala-e2t-digest`), w tym `WORLD_SCENERY`, `WORLD_STREET_PROPS`, `WORLD_BARRIERS` i `PARKED_CARS`: main i gałąź identyczne.
+
+**Testy** (`scenery-chunked.test.ts`, 8 przypadków, razem ok. 3,4 s, najdłuższy 1,6 s):
+- katalog gry we własnym grafie modułów liczy oba pierścienie chunka bez całej listy (`lazyFilled(WORLD_SCENERY)` przed i po);
+- sztuczny katalog czytający chunki: pytanie o chunk czyta tylko początek jego kafla, raz, i nic z innego kafla;
+- równość z katalogiem całej listy w trzech kolejnościach pytań (tabela, odwrotna, przeplatana): sztuczny i całe miasto, id i tożsamość widoków; `worldSceneryId(i)` równe `idOf(i)` katalogu listy dla każdego widoku;
+- przepełnienie kafla: te same cięcia i jeden błąd w każdej kolejności;
+- odmowa chunka spoza kafli i widoku z cudzym chunkiem;
+- części liczone od nowa, chunki od końca, dają te same widoki;
+- start Lublina czyta tylko chunki w pierścieniach i początki ich kafli.
+
+Z plikami z main pada 9 z 9 (8 w pliku, który nie ma nowych funkcji, i pierwszy przypadek osobno, tylko z API main, na asercji: katalog main buduje całą listę). `scenery-world` i `scenery-tile-ids` biorą `worldSceneryId` zamiast `idOf` katalogu.
+
+**Sondy mutacyjne:** 10, wszystkie czerwone: chunk bez początku kafla, katalog gry nad całą listą (jak na main), oba pierścienie w każdym slocie, błąd przepełnienia w każdym slocie, bez odmowy chunka spoza kafli, bez odmowy cudzego widoku, części per chunk liczone przy każdym odczycie (nowe obiekty), listy gry nierozdane po chunkach, id całej listy tylko z pierścienia dalekiego, numerowanie od zera w każdym chunku. Zmiana kolejności części zmienia `WORLD_SCENERY` i widoki chunka tak samo, więc testy jej nie widzą; pilnuje jej skrót `WORLD_SCENERY` z sondy E1b.
+
+**Przebieg Lublina bez zmian.** Symulacja nie czyta scenerii. Sonda przebiegów z commitu 7 z dopisanymi id bytów (trzy ziarna nowej gry z tłumem i ruchem po 600 krokach, alarm W-3 po 120 i 600 krokach, Podzamcze nocą po 900): pliki main i gałęzi identyczne (`stateHash` co 30 kroków, pozycje postaci, stan losowania i id wszystkich bytów świata). Złoty hash podłogi i test dwóch równych przebiegów Lublina zielone, `hashes:check` zgodny.
+
+**Pomiar** (origin/main 2596cc25 i gałąź, node, pary przeplatane: sesja aplikacji i `Simulation.create` przez `pnpm bench:ab`, pierwsza synchronizacja przez podmianę plików sim, każdy przebieg w osobnym procesie):
+
+| | main | A2 |
+|---|---|---|
+| pierwsza synchronizacja scenerii na starcie, na zimno (osobny proces, 4 pary, load 2,6–2,8) | 446–536 ms | 406–445 ms |
+| pamięć zajęta przez tę synchronizację | 14,7 MB | 12,6 MB |
+| widoki podane portowi na starcie | 7619 | 7619 |
+| sesja aplikacji: `setup`, nowa gra i pierwsza klatka (8 par, load 4,4–5,4) | mediana 5970 ms | 5823 ms (−3,7% w parach, połowa par −5,8…+3,7%) |
+| heap po nowej grze w sesji aplikacji | 232,5–232,6 MB | 230,2 MB |
+| `Simulation.create` Lublina bez aplikacji (6 par, load 4,1–4,8) | 884–1088 ms | 835–1045 ms (bez zmiany: tworzenie symulacji nie czyta scenerii) |
+| całe miasto przez katalog, na zimno (sonda czytelników, po jednym przebiegu) | 1284–1320 ms (cała lista) | 1375 ms (23 chunki) |
+
+**Gdzie zysk się kończy.** W sesji aplikacji zysk to tylko widoki Nabrzeża (teren, grunt, znaki) i sama lista, bo `walk-grid` przy nowej grze i `city-map` przy `setup` liczą bryły i ulicę wszystkich chunków (krok B2), a z nimi bariery i auta. W przeglądarce zysku nie ma, dopóki engine czyta całe `WORLD_SCENERY` (krok C). Całe miasto liczone przez katalog kosztuje tyle co cała lista (1,3–1,4 s), a potem lista złożona z tych samych części jest gotowa w 1 ms; `worldSceneryId` dla wszystkich widoków 7–9 ms zamiast 2–3 ms (mapa po tożsamości).
+
+**Wzorce.**
+- Lazy Load i Virtual Proxy (Fowler, PoEAA): `WORLD_SCENERY` zostaje proxy całej listy, a katalog bierze części per chunk. Różnica: proxy i części dzielą te same obiekty, bo renderer rozpoznaje widok po tożsamości. Proxy nie jest więc osobną kopią, tylko złożeniem części w kolejności listy.
+- Spatial Partition (Nystrom, „Game Programming Patterns”): podział po chunkach ADR-0014, a id po kaflach. Różnica: nie ma zapytania przestrzennego w katalogu; wybór chunków w pierścieniach to dalej pętla po wszystkich chunkach w `ScenerySync` (przy całym Lublinie do indeksu, uwaga z commitu 4).
+- Unreal World Partition: komórka liczy się, gdy źródło strumieniowania się zbliża, a auta zaparkowane i krótkie listy gry są jak aktorzy ładowani zawsze („non-spatially loaded”). Różnice: jednostką liczenia jest początek kafla do chunka (jak w 8A), a policzony chunk zostaje w pamięci (powód jak w 8A: treść i tak trzymają leniwe wartości `WORLD_CHUNKS`).
+
+**Dług dla C (engine) i dalej.**
+- Całe `WORLD_SCENERY` czytają: `patrol-world` (z `worldSceneryId`) i `drone-world`, `fixed-furniture` (tablica `WORLD_FURNITURE` z `worldSceneryId`), `room-sound-map` (`roomEmitters`). `worldSceneryId` liczy przy tym katalog wszystkich chunków.
+- `props` wszystkich chunków czytają `far-city`, `signage-plan`, `dressing` i `radio-speakers`.
+- Narzędzia (`venue-boards`, `door-walls`, `decal-walls`, `rooms`) i skan glitchy czytają całe miasto celowo; zostają przy `WORLD_SCENERY`.
+- Auta zaparkowane liczą się dla całego miasta przy pierwszym chunku (punkt 8, krok z autami per kafel).
+- W aplikacji `city-map` i `walk-grid` (B2) dalej czytają bryły i ulicę wszystkich chunków.
+
+**Przy okazji (uwagi weryfikatora #1376, osobny commit):**
+- komentarz `START_REACH` podaje zasięg rogów płaszczyzny dalekiej w poziomie: ok. 500 m pieszo przy FOV 100, 537 m w sprincie i 593 m w aucie z pełnym poszerzeniem. Zapas do 700 m to 107 m, a przy gruncie wystającym 96 m poza komórkę ok. 11 m;
+- `cell-queue-within.test.ts`: `CellQueue.within` oddaje wiersze atlasu nazw komórek odłożonych dla gry (mutacja M11 z weryfikacji, dotąd zielona, teraz czerwona);
+- test 2 w `start-city.test.ts` buduje też całą wodę i grunt przy starcie i przy krawędzi zasięgu (700 m ± 150 m) i sprawdza, że porównanie je obejmuje. Czas testu 3,2 s.
+
 ### 4. Zapis
 `SAVE_SCHEMA_VERSION` (54) się nie zmienia i nie ma migracji: zapis nie trzyma id bytów ani widoków (patrz Kontekst). Zapis sprzed zmiany wczytuje te same postacie po kluczach, te same drzwi i te same zabrane auta po miejscach. Test: zapis z gałęzi sprzed commitu 7 wczytany po nim daje ten sam `snapshot()` bez pól id. ADR-0114 zakładał migrację; po sprawdzeniu nie jest potrzebna.
 
