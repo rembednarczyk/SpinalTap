@@ -505,6 +505,7 @@ Wynik:
 - Dojazd 70 m po Grafie w pełnym ruchu (ziarna 3, 5, 9): przez całą drogę auto z fizyką, bez uderzenia od 5000 J, postój najwyżej 6 m od miejsca, mediana dojazdu ok. 4–5 s. Próby na drodze 300 m: dojazd 12–48 s, 1,1–2,2 m od miejsca, po `FORESEE` najwyżej muśnięcie 976 J.
 - Pełny cykl stanów do oddania ruchowi. W `engage` radiowóz stoi w miejscu (przesunięcie < 5 cm w 2 s). Ten sam przebieg co do bitu przy tym samym ziarnie.
 - 2 km od gracza (ruch „off”) jednostka dojeżdża bez ciała, a gdy gracz podejdzie tyłem, stoi tam jako auto, najwyżej 6 m od miejsca.
+- Koszt kroku bez wezwania (`bench:ab` baza wobec gałęzi, Grafa, ziarno 3, 1200 kroków, 6 par przy load 7–8): ruch „high” −7,7% (5268 → 5196 ms), „off” −4,9% (2251 → 2019 ms), czyli szum. Przy pierwszym wezwaniu dochodzi jednorazowo budowa grafu.
 - Złote hashe bez zmian: podłoga testowa nie ma tablicy przestępstw ani pasów, a bez wezwania system kończy pracę od razu (`calls` i `units` puste).
 
 Odstępstwa (do 5b, 5c albo zgłoszone):
