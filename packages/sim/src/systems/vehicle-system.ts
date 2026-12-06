@@ -57,11 +57,11 @@ type Car = Entity & { car: CarState };
 /** The ground under a car now (where she walks to its door and steps out): on repulsors not its model's origin, which sinks with an idle hover. */
 const floorOf = (car: Car): number => driveModeOf(car.car).groundUnder(car.car);
 
-/** The street car she can take: drivable, within reach of its side, slow enough; the nearest. */
+/** The street car she can take: drivable, not a patrol of Tessen (its crew is in it, ADR-0116 question 5), within reach of its side, slow enough; the nearest. */
 export const carToTake = (ctx: SimContext, player: Entity): (Entity & { vehicle: NonNullable<Entity["vehicle"]> }) | null => {
   let best: { e: Entity & { vehicle: NonNullable<Entity["vehicle"]> }; d: number } | null = null;
   for (const v of ctx.world.with("vehicle")) {
-    if (v.view?.kind !== "vehicle" || !isDrivable(v.view.model) || v.vehicle.v > ENTER_SPEED) continue;
+    if (v.view?.kind !== "vehicle" || !isDrivable(v.view.model) || v.vehicle.patrol || v.vehicle.v > ENTER_SPEED) continue;
     const dx = player.position.x - v.position.x;
     const dz = player.position.z - v.position.z;
     const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];

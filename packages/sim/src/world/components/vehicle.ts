@@ -22,4 +22,21 @@ export interface VehicleState {
   horn: number;
   /** Frightened by a shot: stopping dead or speeding away, for `left` seconds. */
   panic: { readonly kind: "stop" | "flee"; left: number } | null;
+  /** One of Tessen's patrol cars on its beat (ADR-0116 stage 4): its own timetable and what its crew sees. */
+  patrol?: PatrolWatch;
+}
+
+/** What a patrol's crew sees of the player and does about it (ADR-0116 §5 point 2). Never saved, as the traffic. */
+export interface PatrolWatch {
+  /** Its beat (`patrolBeats`), which names its timetable and its id. */
+  readonly unit: number;
+  /** The crew's suspicion, as a guard's (ADR-0069): 0..1, full when they believe their eyes. */
+  seen: number;
+  /** They see her this step (the suspicion full, or at once while Tessen hunts her). */
+  sees: boolean;
+  /** Seconds left of keeping behind her (Tessen wary), and before it does so again. */
+  follow: number;
+  rest: number;
+  /** The most it drives this step while it keeps behind her (m/s; Infinity: its timetable's). */
+  cap: number;
 }

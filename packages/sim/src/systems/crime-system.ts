@@ -29,6 +29,7 @@ import type { Entity, WitnessCall } from "../world/components";
 import type { Offence, SimContext, StreetDisturbance, System } from "../world/context";
 import { reinforcementEntity } from "../world/reinforcements";
 import { locatedCar } from "../world/vehicle/police-car";
+import { patrolSighted } from "../world/police-patrol";
 import { enemyScalingIn } from "../world/enemy-scaling";
 import { chestOf, clearSight, eyeOf } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
@@ -108,7 +109,7 @@ const patrolSees = (ctx: SimContext, g: Entity, player: Entity): boolean => {
   return enemySees(g, player, distance, true, sight);
 };
 
-const setHeat = (ctx: SimContext, heat: HeatState, force = false): void => {
+export const setHeat = (ctx: SimContext, heat: HeatState, force = false): void => {
   const before = ctx.state.domain.heat;
   if (heat === before && !force) return;
   ctx.state.domain = { ...ctx.state.domain, heat };
@@ -365,6 +366,8 @@ export const staffPass = (ctx: SimContext, faction: FactionId): boolean => {
 const hunterContact = (ctx: SimContext, faction: FactionId, player: Entity): boolean => {
   if (coveredFrom(ctx, faction)) return false;
   for (const g of ctx.world.with("ai")) if (g.faction === faction && g.ai.sees) return true;
+  // Tessen's patrol cars are its eyes on the street (ADR-0116 stage 4).
+  if (faction === "tessen" && patrolSighted(ctx.world)) return true;
   for (const cam of ctx.world.with("device")) if (cam.device.faction === faction && cameraSees(ctx, cam, player)) return true;
   return false;
 };
