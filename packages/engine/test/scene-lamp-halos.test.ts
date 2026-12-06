@@ -48,7 +48,7 @@ describe("the scenes' lights' glow from afar", () => {
     expect(halo).toBeDefined();
     // Every glowing light in the markets' blocks: their festoons, and the bulbs and pavilions standing among them.
     const blocks = new Set(TARG_MARKET_DETAIL.map((i) => cellKey(i.x, i.z, PROP_BLOCK)));
-    const glowing = planSceneHalos(new MeshSink(), (x, z) => blocks.has(cellKey(x, z, PROP_BLOCK)));
+    const glowing = planSceneHalos(new MeshSink(), (block) => blocks.has(block));
     expect(glowing.length).toBeGreaterThan(RUSKA_LAMPS.lamps.length + BAZAR_LAMPS.lamps.length);
     expect(halo!.getTotalVertices()).toBe(8 * glowing.length);
   });
