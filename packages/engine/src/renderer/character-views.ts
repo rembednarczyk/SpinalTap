@@ -2,7 +2,7 @@ import { poseBodyFromClips } from "./clips/body-pose";
 import { type FootfallCount, footfallsOf } from "./footfalls";
 import { poseLegsFromClips } from "./clips/leg-pose";
 import type { AbstractMesh, Scene, Vector3 } from "../babylon";
-import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
+import type { AppearanceDescriptor, CarPose, EntityId, Transform } from "@seki/core";
 import type { CameraRig } from "../camera/camera-rig";
 import { fadeFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
@@ -98,6 +98,10 @@ export interface ModelLoading {
   /** The loaded files' own meshes (characters' and weapons'), whose effects their instances share. */
   meshes(): AbstractMesh[];
 }
+
+/** The old clip's pose of one lying on the road after a car's throw (ADR-0118: sliding to its rest or down), or null. */
+const lyingAfterThrow = (t: Transform): CarPose | null =>
+  t.car?.act === "thrown" && (t.struck?.phase === "slide" || t.struck?.phase === "down") ? t.car : null;
 
 /** The followed character has a body on her shoulder. */
 const carrying = (views: ReadonlyMap<EntityId, CharacterView>, followed: EntityId): boolean => {
@@ -228,7 +232,10 @@ export class CharacterViews implements FxActors {
     this.kit.forget(id);
     // A pooled model must not come back faded on someone else.
     fadeFigure(v.rig.root, 0);
-    if (fall && !v.transform.unconscious) {
+    const lying = lyingAfterThrow(v.transform);
+    if (fall && lying) {
+      this.deaths.lie(v.rig, lying);
+    } else if (fall && !v.transform.unconscious) {
       this.deaths.fall(v.rig);
     } else {
       disposeRig(v.rig, this.kit, this.models);

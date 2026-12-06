@@ -1,5 +1,4 @@
-import { type CarWheelPose, type EntityId, applyDamage, bodySpec, vehicleSpec } from "@seki/core";
-import { offend } from "../street";
+import { type CarWheelPose, type EntityId, bodySpec, vehicleSpec } from "@seki/core";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
 import { driveHeightAt, lowestDriveHeightAt, overWater, ownFloorAt } from "../drive-surface";
@@ -8,7 +7,10 @@ import { type Collider, closestXZ, colliderTop, pushCircleOut } from "../solids"
 import { type V3, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
 import { restOf, roofOf } from "./body";
 import type { CarState } from "./state";
-import { strike } from "./struck";
+import { isLying } from "./run-over";
+import { type Contact, RUN_OVER, strikeBody } from "./strike";
+import { phaseOf } from "./strike-run";
+import type { Struck } from "./thrown-types";
 import { steerAngles } from "./tyre";
 import type { CarGround } from "./suspension";
 
@@ -174,61 +176,44 @@ export const carWheels = (car: CarState): CarWheelPose[] => {
   return car.wheels.map((w, i) => ({ rolled: w.rolled, steer: steer[i] ?? 0, lift: w.compression - sag }));
 };
 
-/** Speed over which a car shoving someone aside runs them over (m/s): a crime, and the event for the sound and the HUD. */
-const RUN_OVER = 4;
-/**
- * The harm of being run over (ADR-0097 §5, "obrażenia pieszych"): this many points for each m/s over
- * `RUN_OVER`. At 30 km/h some 60, at 40 km/h near 100, at 50 km/h past any passer-by's health.
- */
-export const RUN_OVER_HARM = 14;
+/** A car's struck getting up from its throw (ADR-0118): on its feet for the car's body again. */
+const rising = (s: Struck): boolean => s.run !== undefined && phaseOf(s.run) === "getup";
 
-/** The damage of being run over at `speed` (m/s), in whole points (pure; tests). */
-export const runOverDamage = (speed: number): number => Math.max(0, Math.round(RUN_OVER_HARM * (speed - RUN_OVER)));
-
-/** Damage from the car to `b` at `speed`, the player's at the wheel of `self`; true when it killed. */
-const hurtByCar = (ctx: SimContext, b: Entity, speed: number, self: EntityId): boolean => {
-  const amount = runOverDamage(speed);
-  if (!b.health || amount <= 0 || b.health.current <= 0) return false;
-  b.health = applyDamage(b.health, amount);
-  const driver = self === ctx.session.driving ? ctx.world.with("player").first : undefined;
-  if (driver) b.lastHitBy = driver.id;
-  if (b.ai && !b.unconscious) b.ai.alerted = true;
-  ctx.bus.emit("DamageDealt", { sourceId: driver?.id ?? self, targetId: b.id, amount, critical: false, zone: "torso", at: { ...b.position } });
-  return b.health.current <= 0;
+/** Out of the car's body: the push's way across its side, or along its front or rear. */
+const contactOf = (car: CarState, b: Entity, f: V3, half: { x: number; z: number }): (Contact & { depth: number }) | null => {
+  const r = b.body!.radius;
+  const dx = b.position.x - car.pos.x;
+  const dz = b.position.z - car.pos.z;
+  const fwd = dx * f.x + dz * f.z;
+  const lat = dx * f.z - dz * f.x;
+  const inFwd = half.z + r - Math.abs(fwd);
+  const inLat = half.x + r - Math.abs(lat);
+  if (inFwd <= 0 || inLat <= 0 || Math.abs(b.position.y - (car.pos.y - 0.5)) > 2) return null;
+  const side = { x: f.z * Math.sign(lat || 1), z: -f.x * Math.sign(lat || 1) };
+  const along = { x: f.x * Math.sign(fwd || 1), z: f.z * Math.sign(fwd || 1) };
+  const push = inLat < inFwd ? side : along;
+  // The closing speed: the car's into them along the push, less their own away from it.
+  const bv = b.velocity ?? { x: 0, y: 0, z: 0 };
+  const speed = (car.vel.x - bv.x) * push.x + (car.vel.z - bv.z) * push.z;
+  return { side: inLat < inFwd ? "side" : fwd >= 0 ? "front" : "rear", across: lat / half.x, push, out: side, speed, depth: Math.min(inLat, inFwd) };
 };
 
 /**
- * People on foot against the car (ADR-0097 §2.7): nobody stands in its body, the background
- * passers-by neither; each is pushed out of its footprint the shorter way. Someone hit faster than
- * `RUN_OVER` is run over (an assault in the crime's rules, ADR-0029/0091) and, unless armed and
- * hostile (they take the push and fight on), thrown onto the road with the user's clip and gets up
- * (`struck.ts`). Someone already down is not hit again.
+ * People on foot against the car (ADR-0097 §2.7, ADR-0118): nobody stands in its body, each pushed
+ * out of its footprint the shorter way. Someone it closes on faster than `RUN_OVER` is struck
+ * (`strike.ts`): thrown on a planned track, hurt or killed by the risk's roll, an assault of hers
+ * when she drives; a background passer-by too, a full character from then on. Someone in the air
+ * or lying on the road is left to the wheels (`run-over.ts`), never the body's blow every step;
+ * someone getting up from a throw is struck anew (its throw is planned again from where it rises).
  */
 export const collideBodies = (ctx: SimContext, car: CarState, self: EntityId): void => {
   const half = bodySpec(car.model).half;
   const f = toWorld(car.q, v3(0, 0, 1));
-  const speed = Math.hypot(car.vel.x, car.vel.z);
   for (const b of ctx.world.with("body")) {
-    if (b.player || b.struck) continue;
-    const r = b.body.radius;
-    const dx = b.position.x - car.pos.x;
-    const dz = b.position.z - car.pos.z;
-    const fwd = dx * f.x + dz * f.z;
-    const lat = dx * f.z - dz * f.x;
-    const inFwd = half.z + r - Math.abs(fwd);
-    const inLat = half.x + r - Math.abs(lat);
-    if (inFwd <= 0 || inLat <= 0 || Math.abs(b.position.y - (car.pos.y - 0.5)) > 2) continue;
-    b.position =
-      inLat < inFwd
-        ? { x: b.position.x + f.z * Math.sign(lat || 1) * inLat, y: b.position.y, z: b.position.z - f.x * Math.sign(lat || 1) * inLat }
-        : { x: b.position.x + f.x * Math.sign(fwd || 1) * inFwd, y: b.position.y, z: b.position.z + f.z * Math.sign(fwd || 1) * inFwd };
-    // A background passer-by (ADR-0040) steps out of the way: no crime, it never changes the saved state.
-    if (speed > RUN_OVER && !b.passerby) {
-      ctx.bus.emit("VehicleRanOver", { vehicleId: self, victim: b.id, speed });
-      offend(ctx, "assault", b.position, undefined, b.id);
-      // Hurt as by any blow, the driver's doing: killed, the death system makes it a murder if it was one.
-      const killed = hurtByCar(ctx, b, speed, self);
-      if (!b.enemy && !killed) strike(ctx.world, b, { x: car.vel.x / speed, z: car.vel.z / speed });
-    }
+    if (b.player || (b.struck && !rising(b.struck)) || isLying(b)) continue;
+    const c = contactOf(car, b, f, half);
+    if (!c) continue;
+    b.position = { x: b.position.x + c.push.x * c.depth, y: b.position.y, z: b.position.z + c.push.z * c.depth };
+    if (c.speed > RUN_OVER) strikeBody(ctx, car, self, b, c);
   }
 };

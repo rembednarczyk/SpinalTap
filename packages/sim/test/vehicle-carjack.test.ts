@@ -6,7 +6,7 @@ import { EXIT_CAR_PROMPT, TAKE_CAR_PROMPT } from "../src/systems/vehicle-system"
 import { lanePose } from "../src/world/traffic";
 import { onTheWay } from "../src/world/vehicle/car-act";
 import { firesFromCar } from "../src/world/vehicle/drive-by";
-import { RUN_OVER_HARM, runOverDamage } from "../src/world/vehicle/world-car";
+import { deathRisk, harmShare } from "../src/world/vehicle/strike-risk";
 import { teleportPlayer, armedSim } from "./helpers";
 
 /**
@@ -345,7 +345,7 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     expect(driver()).toBeUndefined();
   });
 
-  it("throws someone it runs into onto the road, holds them there, and they get up where they fell", () => {
+  it("throws someone it runs into along the planned track (ADR-0118), the old clip laid along it, and they get up where it ends", () => {
     const { sim, mine } = takenAndStopped();
     const car = mine();
     const [fx, fz] = [Math.sin(car.yaw), Math.cos(car.yaw)];
@@ -357,24 +357,21 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     for (let i = 0; i < 300 && !walker.struck; i++) sim.step(press({ moveZ: 1 }));
     expect(walker.struck).toBeDefined();
     expect(ranOver).toHaveLength(1);
+    const hit = { ...walker.position };
+    const rest = walker.struck!.run!.plan.rest.at;
     sim.step();
     expect(walker.carPose?.act).toBe("thrown");
-    const down = { ...walker.position };
-    // Pinned while down, whatever the step does.
-    for (let i = 0; i < 60; i++) sim.step();
-    expect(Math.hypot(walker.position.x - down.x, walker.position.z - down.z)).toBeLessThan(1e-9);
     const acts = new Set<string>();
-    for (let i = 0; i < 60 * 6 && walker.struck; i++) {
+    for (let i = 0; i < 60 * 8 && walker.struck; i++) {
       sim.step();
       acts.add(walker.carPose?.act ?? "up");
     }
     expect(walker.struck).toBeUndefined();
     expect(walker.carPose).toBeUndefined();
     expect([...acts]).toContain("getup");
-    // Up where the throw left them: some 1.6 m on from where they were hit.
-    const moved = Math.hypot(walker.position.x - down.x, walker.position.z - down.z);
-    expect(moved).toBeGreaterThan(1.2);
-    expect(moved).toBeLessThan(2.2);
+    // Up where the track ends, metres on from where they were hit (the old clip carried them 1.6 m whatever the speed).
+    expect(Math.hypot(walker.position.x - rest.x, walker.position.z - rest.z)).toBeLessThan(1e-9);
+    expect(Math.hypot(walker.position.x - hit.x, walker.position.z - hit.z)).toBeGreaterThan(2.5);
   });
 
   it("offers to get out while the car is slow (the phone's Use button), not at speed nor while getting in or out", () => {
@@ -490,9 +487,7 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     expect([...loaded.world].find((e) => e.id === loaded.session.driving)!.car!.damage).toBeCloseTo(mine().car!.damage, 9);
   });
 
-  it("hurts someone it runs over by the speed: slow, they are thrown and hurt; fast, killed by her (ADR-0097 §5)", () => {
-    expect(runOverDamage(4)).toBe(0);
-    expect(runOverDamage(8)).toBe(4 * RUN_OVER_HARM);
+  it("hurts someone it strikes by the risk at the speed (ADR-0118): slow, a little; fast, much, and the blow is hers", () => {
     const runInto = (ahead: number) => {
       const { sim, mine } = takenAndStopped();
       const car = mine();
@@ -511,15 +506,18 @@ describe("taking a car from the traffic (ADR-0097)", () => {
       for (let i = 0; i < 400 && hits.length === 0; i++) sim.step(press({ moveZ: 1 }));
       return { walker, hits, harm, player: playerOf(sim) };
     };
+    // The harm of a blow whose risk of death is Tefft's at its speed (a wall after the flight adds to it).
+    const least = (speed: number) => Math.round(100 * harmShare(deathRisk(speed * 3.6)));
     const slow = runInto(9);
     expect(slow.hits).toHaveLength(1);
-    expect(slow.harm[0]).toBe(runOverDamage(slow.hits[0]!.speed));
+    expect(slow.harm[0]).toBeGreaterThanOrEqual(least(slow.hits[0]!.speed));
     expect(slow.walker.health!.current).toBeGreaterThan(0);
     expect(slow.walker.health!.current).toBeLessThan(100);
-    expect(slow.walker.struck).toBeDefined();
+    expect(slow.walker.struck?.run).toBeDefined();
     const fast = runInto(45);
     expect(fast.hits[0]!.speed).toBeGreaterThan(12);
-    expect(fast.walker.health!.current).toBeLessThanOrEqual(0);
+    expect(fast.harm[0]).toBeGreaterThanOrEqual(least(fast.hits[0]!.speed));
+    expect(fast.harm[0]).toBeGreaterThan(slow.harm[0]!);
     expect(fast.walker.lastHitBy).toBe(fast.player.id);
   });
 });

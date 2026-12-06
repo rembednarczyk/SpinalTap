@@ -1,5 +1,6 @@
 import type { Vec3 } from "../math/vec3";
 import type { CameraMode, EntityId } from "../ports/types";
+import type { StrikeKind } from "../ports/struck";
 import type { HitZone } from "../combat/combat-rules";
 import type { FactionId } from "../reputation/reputation";
 import type { CyberwareId, CyberwareSlot } from "../cyberware/cyberware";
@@ -23,7 +24,8 @@ export interface DomainEvents {
   /** Weapon holstered (drawn: false) or being drawn (ready after DRAW_TIME). */
   WeaponToggled: { entityId: EntityId; drawn: boolean };
   /** `zone` is the body part the shot landed on (ADR-0016). */
-  DamageDealt: { sourceId: EntityId; targetId: EntityId; amount: number; critical: boolean; zone: HitZone; at: Vec3 };
+  /** `dir`: the way the blow pushed the target (unit, ADR-0075 §4, ADR-0118), where the source knows it: a car's. */
+  DamageDealt: { sourceId: EntityId; targetId: EntityId; amount: number; critical: boolean; zone: HitZone; at: Vec3; dir?: Vec3 };
   /** `killerId`: whoever dealt the last blow, when known (ADR-0028: kill markers, debrief). */
   EntityKilled: { entityId: EntityId; tag: string | null; killerId?: EntityId };
   PlayerDied: { entityId: EntityId };
@@ -274,8 +276,10 @@ export interface DomainEvents {
   VehicleHit: { vehicleId: EntityId; other: EntityId | null; energy: number; at: Vec3 };
   /** The player's car taken past a wreck's worth of hits (ADR-0097 §5): its engine dies. */
   VehicleWrecked: { vehicleId: EntityId; at: Vec3 };
-  /** The player's car ran into someone on foot. */
-  VehicleRanOver: { vehicleId: EntityId; victim: EntityId; speed: number };
+  /** A car with physics ran into someone on foot (ADR-0118): the throw's kind, the speed of the contact (m/s) and where. */
+  VehicleRanOver: { vehicleId: EntityId; victim: EntityId; speed: number; kind: StrikeKind; at: Vec3 };
+  /** A car's wheel went over someone lying on the road (ADR-0118): struck, knocked out or dead; once a wheel and a pass. */
+  VehicleRanOverBody: { vehicleId: EntityId; body: EntityId; wheel: number; speed: number; at: Vec3 };
   GearChanged: { vehicleId: EntityId; gear: number };
   /**
    * `finder` (an NPC or a camera) noticed `body`, someone knocked out (ADR-0065): an NPC walks

@@ -147,9 +147,11 @@ const animateDeath = (rig: CharacterRig, dying: number): void => {
   rig.armL.rotation.z = 0.9 * ease;
   rig.armR.rotation.z = -0.9 * ease;
   rig.armR.rotation.x = -0.4 * (1 - ease) - 0.2 * ease;
-  const sink = Math.max(0, dying - DEATH_FALL - DEATH_LINGER);
-  rig.root.position.y = rig.deathGround + deathLift(dying) - sink * 0.5;
+  rig.root.position.y = rig.deathGround + deathLift(dying) - deathSink(dying);
 };
+
+/** How far a body lying dead has sunk out of view `dying` seconds after its death (m): from the end of the fall and the linger on. */
+export const deathSink = (dying: number): number => Math.max(0, dying - DEATH_FALL - DEATH_LINGER) * 0.5;
 
 /** How far the procedural fall lifts the root so the tipped body lies on the ground, not in it (m); the death clips take it off (ADR-0090). */
 export const deathLift = (dying: number): number => {

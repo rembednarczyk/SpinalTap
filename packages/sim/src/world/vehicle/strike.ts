@@ -1,0 +1,165 @@
+import { type EntityId, type Vec3, applyDamage, bodySpec } from "@seki/core";
+import { deriveRandom } from "../../rng/derive-random";
+import type { Entity } from "../components";
+import type { SimContext } from "../context";
+import { driveHeightAt } from "../drive-surface";
+import { solidIndexOf } from "../solid-index";
+import { pushCircleOut } from "../solids";
+import { isEngaged, noteViolence } from "../street";
+import { takeHit } from "./damage";
+import type { CarState } from "./state";
+import { PEDESTRIAN, type StrikeSide, frontOf, strikeKind } from "./strike-front";
+import { deathRisk, either, harmShare, wallRisk } from "./strike-risk";
+import { type StrikeWorld, planStrike } from "./strike-track";
+
+/*
+ * A car with physics against someone on foot (ADR-0118): the contact's class and track
+ * (`strike-front.ts`, `strike-track.ts`), the exchange of momentum with the car, the blow's harm
+ * and the risk of death from the strike's own stream (`strike-risk.ts`), the crime as for any
+ * blow of hers. The figure then follows the track (`struck.ts`) and dies, or gets up, where it rests.
+ */
+
+/** Faster than this into someone (m/s) a car strikes them; slower it only pushes them aside. */
+export const RUN_OVER = 4;
+/** A background figure a car hits gets this health (a resident's, as the content's civilians). */
+const BACKGROUND_HP = 100;
+/** Lying after the rest before getting up: from `from` at `RUN_OVER`, `per` more a m/s over it, at most `most` (s). */
+const DOWN = { from: 0.8, per: 0.08, most: 4 } as const;
+/** The car's controls that count as braking at the contact (the somersault against the roof vault). */
+const BRAKING = 0.3;
+
+/** The player when she is at the wheel of `self`: the blows are hers. */
+export const driverOf = (ctx: SimContext, self: EntityId): Entity | undefined => (self === ctx.session.driving ? ctx.world.with("player").first : undefined);
+
+/** The world a throw flies through: the floor the cars drive on, the city's solids from the road up. */
+export const strikeWorld = (ctx: SimContext): StrikeWorld => {
+  const index = solidIndexOf(ctx.world);
+  return {
+    floor: (x, z, from) => driveHeightAt(ctx.streamer.ground, x, z, from),
+    wall: (x, z, r, low, high) => {
+      let px = 0;
+      let pz = 0;
+      for (const c of index.collidersNear(x - r, z - r, x + r, z + r)) {
+        if (c.box.max.y <= low + 0.1 || c.box.min.y >= high) continue;
+        const out = pushCircleOut(c, x + px, z + pz, r);
+        px = out.x - x;
+        pz = out.z - z;
+      }
+      return Math.hypot(px, pz) > 1e-6 ? { x: px, z: pz } : null;
+    },
+  };
+};
+
+/** A contact of the car's body with someone: where on the car, the push's way, out from the car's middle, and the closing speed. */
+export interface Contact {
+  readonly side: StrikeSide;
+  /** Across the front, -1 at its left corner .. 1 at its right. */
+  readonly across: number;
+  readonly push: { readonly x: number; readonly z: number };
+  readonly out: { readonly x: number; readonly z: number };
+  readonly speed: number;
+}
+
+/** A blow's own stream (ADR-0118): the seed, the figure, the step and what struck it; the impact's roll is its first draw, so the plan's draws never shift it. */
+const stream = (seed: number, id: EntityId, tick: number, what: string): (() => number) => {
+  const rng = deriveRandom(seed, `strike:${id}:${tick}:${what}`);
+  return () => rng.next();
+};
+const streamOf = (ctx: SimContext, b: Entity, what: string): (() => number) => stream(ctx.seed, b.id, ctx.tick, what);
+
+/** The impact's roll against the risk of death (pure; the thousand seeds' test). */
+export const impactRoll = (seed: number, id: EntityId, tick: number): number => stream(seed, id, tick, "impact")();
+
+/**
+ * A background figure struck (ADR-0118, decision 2 of 5.12): a full character from now, with health,
+ * a victim and a witness as any; its system will not make it again this session. A resident of the
+ * crowd is drawn from now as a passer-by is (ADR-0040), a civilian of its look: the crowd's puppet
+ * knows no throw, no lying and no fall (verifier of #1427).
+ */
+const promote = (ctx: SimContext, b: Entity): void => {
+  if (!b.passerby) return;
+  ctx.world.removeComponent(b, "passerby");
+  if (b.view?.kind === "crowd") b.view = { kind: "npc", preset: "civilian", look: b.view.look, umbrella: b.view.umbrella };
+  if (!b.health) ctx.world.addComponent(b, "health", { current: BACKGROUND_HP, max: BACKGROUND_HP });
+  delete b.activity;
+  ctx.session.runDown.add(b.id);
+};
+
+/**
+ * A blow of risk `p` (drawn `u`) on `b`: the survivor's harm now, the usual way (`applyDamage`,
+ * `lastHitBy`, `DamageDealt` with `dir`), her assault when she drives. True when it kills: the roll,
+ * or harm past the health left; the death itself is `kill`'s, where and when the body rests.
+ */
+export const blow = (ctx: SimContext, b: Entity, p: number, u: number, by: EntityId, driver: Entity | undefined, dir: Vec3): boolean => {
+  if (b.health && b.health.current <= 0) return false;
+  if (driver) {
+    // As a blow of hers (ADR-0029): an assault on anyone not fighting her (one without health too, as before), its death a murder.
+    noteViolence(ctx, b, isEngaged(b), b.position, b.unconscious ? b.id : undefined);
+    b.lastHitBy = driver.id;
+  }
+  if (b.ai && !b.unconscious) b.ai.alerted = true;
+  if (!b.health) return false;
+  const harm = Math.max(1, Math.round(b.health.max * harmShare(p)));
+  const fatal = u < p || harm >= b.health.current;
+  const amount = Math.min(harm, b.health.current - 1);
+  if (amount > 0) {
+    b.health = applyDamage(b.health, amount);
+    ctx.bus.emit("DamageDealt", { sourceId: by, targetId: b.id, amount, critical: false, zone: "torso", at: { ...b.position }, dir });
+  }
+  return fatal;
+};
+
+/** The death of a blow, dealt now: the rest of the health, so the death system takes it (a murder if it was one). */
+export const kill = (ctx: SimContext, b: Entity, by: EntityId, driver: Entity | undefined, dir: Vec3): void => {
+  if (!b.health || b.health.current <= 0) return;
+  const amount = b.health.current;
+  if (driver) b.lastHitBy = driver.id;
+  b.health = applyDamage(b.health, amount);
+  ctx.bus.emit("DamageDealt", { sourceId: by, targetId: b.id, amount, critical: true, zone: "torso", at: { ...b.position }, dir });
+};
+
+/**
+ * Strikes `b` (ADR-0118): its throw planned, the car's momentum and body paying for it, the impact's
+ * blow and the wall's, the event for the sound and the HUD, and the figure handed to its track.
+ */
+export const strikeBody = (ctx: SimContext, car: CarState, self: EntityId, b: Entity, c: Contact): void => {
+  promote(ctx, b);
+  const spec = bodySpec(car.model);
+  const draw = streamOf(ctx, b, "impact");
+  const roll = draw();
+  const front = frontOf(car.model);
+  const braking = car.controls.brake > BRAKING || car.controls.handbrake;
+  const kind = strikeKind({ speed: c.speed, front, side: c.side, across: c.across, braking });
+  const at = { ...b.position };
+  const plan = planStrike({ kind, speed: c.speed, at, push: c.push, carVel: { x: car.vel.x, z: car.vel.z }, out: c.out, front, carMass: spec.mass, draw }, strikeWorld(ctx));
+  // The momentum the pedestrian takes along the push is the car's (a plastic contact), and its body takes the blow's energy.
+  const loss = (PEDESTRIAN.mass * plan.taken) / spec.mass;
+  car.vel = { x: car.vel.x - c.push.x * loss, y: car.vel.y, z: car.vel.z - c.push.z * loss };
+  const reduced = (PEDESTRIAN.mass * spec.mass) / (PEDESTRIAN.mass + spec.mass);
+  takeHit(car, 0.5 * reduced * c.speed * c.speed);
+  const driver = driverOf(ctx, self);
+  const by = driver?.id ?? self;
+  const dir = { x: c.push.x, y: 0, z: c.push.z };
+  ctx.bus.emit("VehicleRanOver", { vehicleId: self, victim: b.id, speed: c.speed, kind, at });
+  // The impact's risk (Tefft) and a wall's after the flight, independent; one harm of the two.
+  const risk = plan.wall > 0 ? either(deathRisk(c.speed * 3.6), wallRisk(plan.wall)) : deathRisk(c.speed * 3.6);
+  const fatal = blow(ctx, b, risk, roll, by, driver, dir);
+  const down = Math.min(DOWN.most, DOWN.from + DOWN.per * Math.max(0, c.speed - RUN_OVER));
+  const away = Math.hypot(plan.rest.at.x - at.x, plan.rest.at.z - at.z) > 0.1 ? { x: plan.rest.at.x - at.x, z: plan.rest.at.z - at.z } : c.push;
+  // The old clip's figure (the renderer's fallback) faces a quarter turn left of the way it flies.
+  const yaw = Math.atan2(away.x, away.z) - Math.PI / 2;
+  const run = { plan, t: 0, fatal, dealt: false, up: fatal ? null : plan.rest.t + down, hits: [...plan.hits], by, speed: c.speed, ...(driver ? { driver: driver.id } : {}) };
+  if (b.struck) ctx.world.removeComponent(b, "struck");
+  ctx.world.addComponent(b, "struck", { phase: "thrown", t: 0, yaw, spot: { ...at }, run });
+  b.velocity = { x: 0, y: 0, z: 0 };
+};
+
+/** The driver of a run when it is still the player (her kill), from the run's record. */
+export const runDriver = (ctx: SimContext, driver: EntityId | undefined): Entity | undefined => {
+  if (driver === undefined) return undefined;
+  const p = ctx.world.with("player").first;
+  return p?.id === driver ? p : undefined;
+};
+
+/** The draws of a later blow on `b` (a wheel's), from its own stream. */
+export const laterDraw = (ctx: SimContext, b: Entity, what: string): number => streamOf(ctx, b, what)();

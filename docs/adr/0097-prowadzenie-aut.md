@@ -217,6 +217,7 @@ Havok ma sens po stronie renderera dla rzeczy, które nie wpływają na rozgrywk
 - Wysokość oczu w symulacji (`EYE_HEIGHT` 1,62 m) zostaje. Przy 1,68 m oczy modelu są na 1,51 m, więc kamera w widoku z oczu jest ok. 11 cm wyżej niż oczy postaci. Zmiana oczu w symulacji wpływa na strzał, wzrok SI i złoty hash, więc idzie osobno. Zrobione w sekcji „Oczy Seki” niżej.
 
 ## Potrąceni piesi (21.11, klip użytkownika „Hit By Car”)
+- Zastąpione 5.12 przez ADR-0118 (klasa toru, rzut po planowanym torze, ryzyko śmierci z ziarna, przejechanie leżącego, przechodnie tła). Klip zostaje zapasem w rendererze do ragdolla etapu 2. Niżej stan z 21.11.
 - Pieszy uderzony autem szybciej niż 4 m/s (napaść, zdarzenie `VehicleRanOver`, jak dotąd) zostaje rzucony na jezdnię wzdłuż kierunku jazdy auta. Leży 0,8 s, wstaje w miejscu, gdzie upadł (ok. 1,6 m dalej), i wraca do własnej SI (zwykle ucieka przed przestępstwem). Wspólny moduł `struck.ts` prowadzi ten sam ciąg dla kierowcy wyrzuconego z przejętego auta.
 - Do kogo to nie dotyczy:
   - uzbrojonych wrogów (`enemy`): dostają tylko pchnięcie i walczą dalej, bo SI strzelca nie umie przerwać ataku leżąc;

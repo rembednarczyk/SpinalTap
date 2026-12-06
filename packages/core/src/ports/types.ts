@@ -4,6 +4,7 @@ import type { VenueKind } from "../world/venues";
 import type { GarmentLook, GarmentSlot, Rarity, WeaponLook, WeaponSlot } from "../items/types";
 import type { W3StationId } from "../contracts/sabotage-loud";
 import type { CastKey } from "./cast";
+import type { StruckPose } from "./struck";
 
 export type EntityId = number;
 
@@ -64,6 +65,11 @@ export interface Transform {
    * world) and the car heading `yaw`; absent, the figure stands where its transform is.
    */
   readonly car?: CarPose;
+  /**
+   * Hit by a car (ADR-0118): the throw's kind and phase, the track of the body's centre, the blows
+   * and the rest, for a ragdoll that follows them. `car` keeps the old clip meanwhile (`thrown`, `getup`).
+   */
+  readonly struck?: StruckPose;
   /**
    * A car's tilt on its springs (ADR-0097 §2a): pitch with the nose down positive, roll with the
    * body over to its right side positive. Absent: level (the street's traffic).

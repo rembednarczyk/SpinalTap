@@ -1,4 +1,5 @@
-import type { Vec3 } from "@seki/core";
+import type { EntityId, StrikeHit, Vec3 } from "@seki/core";
+import type { StrikePlan } from "./strike-track";
 
 /*
  * The state of someone a car throws down and of a taken car's driver (ADR-0097), kept apart from
@@ -14,6 +15,29 @@ export interface Struck {
   readonly yaw: number;
   /** Where it was hit, then where it lies. */
   spot: Vec3;
+  /** Hit by a car with physics (ADR-0118): the planned throw the figure follows; absent, the old clip's throw (a taken car's driver). */
+  run?: StrikeRun;
+}
+
+/** A pedestrian's throw by a car (ADR-0118, `strike.ts`): the plan, the time from the contact and the outcome. */
+export interface StrikeRun {
+  readonly plan: StrikePlan;
+  /** Seconds from the contact. */
+  t: number;
+  /** The roll (or the harm) killed: it dies where it comes to rest and stays down. */
+  fatal: boolean;
+  /** The death dealt at the rest already. */
+  dealt: boolean;
+  /** When it starts to get up (s from the contact); null while it stays down. */
+  up: number | null;
+  /** The plan's blows and the wheels' since. */
+  readonly hits: StrikeHit[];
+  /** Whom the blows count to (the driver, or the car with nobody at the wheel). */
+  readonly by: EntityId;
+  /** The driver when it is the player (her assault and her kill), else undefined. */
+  readonly driver?: EntityId;
+  /** The contact's speed (m/s). */
+  readonly speed: number;
 }
 
 /** A driver out of a taken car, the clip time of its phase and the car it came from (`ejected-driver.ts`). */
