@@ -228,13 +228,11 @@ export class CharacterViews implements FxActors {
     this.views.set(id, { rig, transform: t, model, name, scan: scanClassOfView(view), lift });
     applyTransform(rig, t, lift);
     const shoulder = carriedShoulder(id, t, this.deps.cameraTarget(), this.views);
-    // Made dead (a load, a chunk back, ADR-0119 E0): lying in the death pose at once, unless carried.
-    if (t.dead && shoulder === null) this.deaths.still(rig);
-    else {
-      settleKnockout(rig, !!t.unconscious, shoulder);
-      const lay = layBody(rig, 0, t, shoulder !== null, this.deps.wall, true);
-      if (lay) placeLaid(rig, t, lift, lay);
-    }
+    // Made dead too (a load, a chunk back): today only the corpses of a grab or of one shot knocked
+    // out, lying in the knockout's pose turned off the walls as in play (ADR-0119 §4, G-458).
+    settleKnockout(rig, !!t.unconscious, shoulder);
+    const lay = layBody(rig, 0, t, shoulder !== null, this.deps.wall, true);
+    if (lay) placeLaid(rig, t, lift, lay);
     this.models.dress(rig, model, name);
   }
 

@@ -1,6 +1,6 @@
 import { deathSink } from "./character-animation";
 import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
-import { deathClipEnd, deathPosed, poseDeathFromClip } from "./clips/death-clips";
+import { deathPosed, poseDeathFromClip } from "./clips/death-clips";
 
 /**
  * Seconds at most a kept body lies on its ragdoll before it holds the pose though the ragdoll has
@@ -16,7 +16,8 @@ const RAGDOLL_HOLD = 8;
  *
  * A body the simulation keeps (`Transform.dead`, ADR-0119 E0) stays in its view: the fall or the
  * ragdoll plays to its end and the rig then holds that last pose, unanimated, for as long as the
- * view is there (hold last frame); nothing sinks and nothing is disposed here.
+ * view is there (hold last frame); nothing sinks and nothing is disposed here. A view made dead
+ * (a load, a chunk back) is not one of these: it lies in the knockout's pose off the walls (G-458).
  */
 export class CharacterDeaths {
   private readonly dying: CharacterRig[] = [];
@@ -55,15 +56,7 @@ export class CharacterDeaths {
     this.kept.set(rig, false);
   }
 
-  /** A view made dead (a load, a chunk back): it lies in the death clip's last pose at once, no fall. */
-  still(rig: CharacterRig): void {
-    startDeath(rig);
-    rig.dying = deathClipEnd(rig);
-    this.play(rig, 0, false);
-    this.kept.set(rig, true);
-  }
-
-  /** The rig is a body this part poses (falling or still) while its view stays. */
+  /** The rig is a body this part poses (falling or held) while its view stays. */
   holds(rig: CharacterRig): boolean {
     return this.kept.has(rig);
   }
