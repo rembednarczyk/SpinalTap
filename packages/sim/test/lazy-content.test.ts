@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { CROWD_CHUNKS, CROWD_LANES, MAP_CHUNKS, PARKED_CARS, WORLD_BARRIERS, WORLD_CHUNKS, WORLD_SCENERY } from "../src";
-import { lazy, lazyArray, lazyRecord } from "../src/content/lazy";
+import { lazy, lazyArray, lazyListedRecord, lazyRecord } from "../src/content/lazy";
 import { chunkBarriers } from "../src/content/world-barriers";
 
 /**
@@ -30,6 +30,24 @@ describe("lazy content (ADR-0114 E1b)", () => {
     expect(JSON.stringify(record)).toBe('{"b":"B","c":"C"}');
     expect(asked).toEqual(["c", "a", "b"]);
     expect(() => Object.assign(record, { d: "D" })).toThrow();
+  });
+
+  it("lists a record's keys only when it is listed, a key read alone asked whether it is one (ADR-0115 B3c2)", () => {
+    let listings = 0;
+    const asked: string[] = [];
+    const keys = ["b", "a", "c"];
+    const record = lazyListedRecord(
+      () => (listings++, keys),
+      (k) => keys.includes(k),
+      (k) => (asked.push(k), k === "a" ? undefined : k.toUpperCase()),
+    );
+    expect(record.c).toBe("C");
+    expect(record.x).toBeUndefined();
+    expect("a" in record).toBe(false);
+    expect([listings, asked]).toEqual([0, ["c", "a"]]);
+    expect(Object.keys(record)).toEqual(["b", "c"]);
+    expect(JSON.stringify(record)).toBe('{"b":"B","c":"C"}');
+    expect([listings, asked]).toEqual([1, ["c", "a", "b"]]);
   });
 
   it("gives an array computed on its first use, an array to every reader", () => {
