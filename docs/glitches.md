@@ -2784,23 +2784,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: engine
 
-### G-1141 Radiowóz nad basenem W-3 wisi pod lustrem wody (dno zamiast lustra w driveHeightAt)
-- Ważność: S3 · Zasięg: basen W-3, Nabrzeże
-- Opis: driveHeightAt nad blokiem wody basenu W-3 daje dno wykopu (-31,56 m), a nie lustro (-30,6 m); gondole radiowozu wisiałyby ok. 0,36 m pod lustrem, waterAt nie widzi wody (ADR-0116, notatka etapu 1). Od etapu 3 gracz może prowadzić radiowóz.
-- Status: nowy
-- Pakiet właściciela: sim
-
 ### G-1142 Ruch uliczny staje za autem gracza zostawionym na pasie, nie wymija go
 - Ważność: S3 · Zasięg: całe miasto, auta gracza
 - Opis: Ruch traktuje każdą encję car jako przeszkodę (roomBeforePlayerCars) i jej nie wymija; aside działa tylko wobec ciała gracza. Auto gracza zostawione na pasie zatrzymuje kolumnę na stałe. Znalezione przy ADR-0116 etap 3 (syrena odłożona z tego powodu).
 - Status: nowy
 - Pakiet właściciela: sim
-
-### G-1143 Brak kontroli skanu: auto z fizyką postawione przez treść na pasie drogi
-- Ważność: S4 · Zasięg: skan glitchy, całe miasto
-- Opis: Propozycja kuratora k1440: rodzaj static-car-on-lane w tools/glitch-scan; obrys auta z fizyką postawionego na stałe przez treść gry nachodzi na pas drogi dla aut z OSM (także bez nazwy; pas = oś ± lanes × 3,25/2 albo szerokość BDOT10k), wyjątki: parkingi z mapy i drogi parking:*. Dziś 0 miejsc (radiowóz przeniesiony na parking w #1440), na łącznicy w40052407 był 1.
-- Status: nowy
-- Pakiet właściciela: tools
 
 ### G-1144 Auto ruchu po RESYNC ląduje na oczach gracza
 - Ważność: S3 · Zasięg: każdy pas ruchu; po follow także radiowozy Tessenu (ADR-0116 etap 4, PR #1444)
@@ -2849,6 +2837,42 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Upadek z klipu ADR-0090 i poza zwłok trzymana od ADR-0119 E0 (#1461) nie sprawdzają ścian: głowa leży do ok. 1,2 m od bytu i może wejść w ścianę. G-458 (layBody) obraca tylko ciało ogłuszonego.
 - Status: zgłoszone
 - Pakiet właściciela: engine
+
+### G-1153 Stopy suną po ziemi w upadku z klipu śmierci po skróceniu bioder (DEATH_CARRY)
+- Ważność: S3 · Zasięg: każdy upadek z klipu Death i Death From The Back (strzał w stojącego NPC), całe miasto
+- Opis: Od ADR-0119 E0 (#1461) poseDeathFromClip skraca poziome niesienie bioder do DEATH_CARRY 0,5 m (współczynnik 0,45 i 0,44), a nogi zostają względem bioder, więc stopy przesuwają się po ziemi do ok. 0,6 m w trakcie upadku. Poprawka: trzymać stopy na miejscu (IK nóg w klipie śmierci) i skracać tylko tułów, albo przesunąć byt w symulacji (ADR-0119, Poza E0). Znalezione przy weryfikacji v1461b.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1154 NPC chodzą i siedzą na ławkach z ręką podniesioną do twarzy
+- Ważność: S3 · Zasięg: całe miasto, tłum na telefonie (zrzut użytkownika 6.12: deptak przy klinice, Plac Litewski)
+- Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/reka-w-gorze-deptak-6-12.jpg): postacie tłumu idą i siedzą na ławkach z jedną ręką podniesioną przy twarzy, jakby trzymały telefon albo papierosa, także gdy nie wykonują czynności. Podobne do G-731 (archiwum, #711: proceduralne pozy lean, phone i smoke na modelach VRM zastąpione klipami Mixamo), więc możliwa regresja albo poza czynności (phone, smoke) nakładana na chód i siad na ławce. Do ustalenia: które czynności i modele, czy ręka zostaje po końcu czynności. Test przyjęcia: test renderera, że postać w chodzie i w siadzie na ławce bez czynności nie ma dłoni nad barkiem ani przy twarzy (na modelach z manifestu), zrzut tłumu przed i po.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1155 Diody drona wiszą obok modelu jako kwadraty i nie błyskają
+- Ważność: S3 · Zasięg: drony w całym mieście (zrzut użytkownika 6.12: Krakowskie Przedmieście, dron z czerwonym pancerzem)
+- Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/dron-diody-6-12.jpg): światła drona (zielone i czerwone diody) są osobnymi kwadratami odsuniętymi od bryły, a nie częścią modelu, i świecą stale. Oczekiwane: diody wkomponowane w model (w ramiona i obudowę silników, kadłub), światła pozycyjne błyskają (lotnictwo: stałe czerwone i zielone na burtach plus białe lub czerwone błyski antykolizyjne). Dziś drone-lenses.ts wycina światła modelu i rysuje je jako soczewki, a błyska tylko pasek patrolu; światła na wentylatorach są stałe. Do sprawdzenia: przesunięcie soczewek względem bryły (skala, LOD blisko i daleko, model tools/city_drones.py). Test przyjęcia: każda soczewka leży na powierzchni swojej części modelu (odległość od siatki poniżej kilku cm), światła antykolizyjne błyskają (test fazy w czasie), zrzut drona blisko i z ulicy przed i po.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1156 Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
+- Ważność: S4 · Zasięg: Podzamcze, (1065,5; 449,3), jedno auto
+- Opis: kerbCars stawia auto (p264) przy krawężniku Ruskiej w228683887/w173071058 tam, gdzie odchodzi bezimienna łącznica w216655518 (lanes=1, prawoskręt); środek auta 0,28 m od jej osi. Łącznica nie ma w grze pasa ani ruchu (T-047), więc dziś nie blokuje; po poprawce T-047 tak. Przyczyna: kerbCars pomija drogi spoza ROAD_CHAINS (bezimienne *_link). Proponowana kontrola skanu parked-car-on-lane (k1469, przegląd #1469): baza 7 aut, w tym p264; wariant tylko łącznice i drogi z lanes: 1 auto. Uwagi k1469 do static-car-on-lane na później: przejazdy przez budynek (tunnel=building_passage) liczyć jak drogę otwartą; auto pod mostem daje fałszywy alarm (2 mosty); przy lanes i width brać width jak import.
+- Status: nowy
+- Pakiet właściciela: sim
+
+### G-1157 Ujście basenu W-3: woda OSM i teren ok. 0,6 m pod lustrem basenu, uskok tafli na x 2508
+- Ważność: S4 · Zasięg: basen W-3, ujście x 2506..2508, z 468..480
+- Opis: Woda OSM w ujściu leży na terenie 0..0,57 m pod lustrem basenu (W3_WATER_Y -30,6): x 2507,5 z 470 teren -31,20, jazda -31,17, x 2508 tafla -30,60; x 2507 z 471..477 jazda -31,00..-31,17. Na rysunku uskok wody, w jeździe uskok 0,57 m na krawędzi bloku (od G-1141, #1470). Rzeka na zachód (x 2500..2505) leży -30,5..-30,2, więc w ujściu jest rynna. Przy okazji (v1470, niesprawdzone w grze): potrącony, który wpadnie do basenu, ląduje i wstaje na tafli, bo feetUnder w strike-run.ts zostawia taflę, gdy dno jest ponad 0,3 m niżej.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1158 Auto na kołach wjeżdżające w stromy brzeg basenu W-3 przenika pod teren
+- Ważność: S3 · Zasięg: basen W-3, brzeg północny z 478..480; każdy stok terenu ponad 0,5 m na długości koła
+- Opis: Sedan jadący na północ z basenu (x 2550, z 466..470, gaz 0,6..1) wjeżdża w brzeg (teren -31,06 -> -28,9 na 2 m) i spada pod mapę: na main y -67..-90 przy podłodze -29, z G-1141 y -42..-64. groundHit (suspension.ts) odrzuca trafienie, gdy grunt jest ponad 0,5 m nad mocowaniem koła (t < -0,5), więc koła tracą kontakt; ratuje dopiero catchFallen. Na main i z poprawką G-1141 (znalezione przy weryfikacji v1470).
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

@@ -227,7 +227,8 @@ jobs:
           line="Pull request: unit tests related to ${#files[@]} changed or read file(s), no coverage (ADR-0046, job What changed lists them); main and the nightly run run every test."
           echo "$line"; echo "$line" >> "$GITHUB_STEP_SUMMARY"
           pnpm exec vitest related --run --passWithNoTests "${reporters[@]}" "${files[@]}"
-      # Only a passing shard: a red run is no reference. On main the times are the reference for
+      # Only a passing shard: a red shard's times are no reference (a run red elsewhere, by the time
+      # gate, coverage or e2e, still is: reference.ts). On main the times are the reference for
       # the pull requests that follow, so they stay longer than the copy of a pull request.
       - uses: actions/upload-artifact@v4
         with:
@@ -277,13 +278,13 @@ jobs:
           path: reports/coverage
 
   # Time gate of the unit tests (ADR-0046, ADR-0083 step 2): a test over half of its time limit,
-  # or more than 30% (and 1 s) slower than the median of the last green runs of main, fails the
+  # or more than 30% (and 1 s) slower than the median of the last runs of main, fails the
   # pull request that slows it (exceptions only by tools/test-time/src/exceptions.ts, with their
   # reasons); a test file more than 50% and 2 s slower than the last run of main gets a warning.
   # Its own small job after the shards, beside the checks, so it adds nothing to the critical path:
   # no pnpm install, Node runs the tool's TypeScript directly.
   # A light pull request compares only the tests it ran (gate.ts takes the tests of the head, the sum
-  # of main is over the same files); the reference is only green push runs of main, which are full.
+  # of main is over the same files); the reference is only runs of main (push, nightly), which are full.
   test-time:
     name: Unit test time
     needs: [changes, unit]
@@ -305,31 +306,19 @@ jobs:
           pattern: unit-times-*
           path: ${{ runner.temp }}/times/head
           merge-multiple: true
-      # The newest green push runs of main that have the times (a docs-only run has none), up to
-      # five (REFERENCE_RUNS in tools/test-time/src/gate.ts), each in its own directory, newest
-      # first: the gate takes the median over them. Reading artifacts of other runs needs only the
-      # run's own token with actions: read.
-      - name: Download the times of the last green runs of main
+      # The newest runs of main that have the times, up to five (REFERENCE_RUNS in
+      # tools/test-time/src/gate.ts), each in its own directory, newest first: the gate takes the
+      # median over them. Any run of main's code (a push or the nightly run) among the last 100,
+      # green or red: only a passing shard uploads its times, and a run red by this gate, coverage
+      # or e2e still timed main's code (tools/test-time/src/reference.ts; ADR-0083, 6.12: green
+      # runs alone left a red main with no reference). A docs-only run has none. Reading
+      # artifacts of other runs needs only the run's own token with actions: read.
+      - name: Download the times of the last runs of main
         id: main
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/times/main"
-          gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event push --status success --limit 30 \
-            --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha[0:7])"' > "$RUNNER_TEMP/main-runs"
-          n=0
-          while read -r id sha; do
-            [ "$id" = "$GITHUB_RUN_ID" ] && continue
-            if gh run download "$id" --repo "$GITHUB_REPOSITORY" --pattern 'unit-times-*' --dir "$RUNNER_TEMP/times/main/$((n + 1))" < /dev/null; then
-              n=$((n + 1))
-              [ "$n" = 1 ] && echo "reference=main $sha, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id" >> "$GITHUB_OUTPUT"
-              [ "$n" = 5 ] && break
-            else
-              rm -rf "$RUNNER_TEMP/times/main/$((n + 1))"
-            fi
-          done < "$RUNNER_TEMP/main-runs"
-          echo "$n green run(s) of main with unit test times among the last 30."
+        run: node tools/test-time/src/reference.ts "$RUNNER_TEMP/times/main" --skip "$GITHUB_RUN_ID"
       - name: Compare with main
         env:
           REFERENCE: ${{ steps.main.outputs.reference }}

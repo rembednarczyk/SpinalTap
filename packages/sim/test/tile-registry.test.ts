@@ -1,11 +1,9 @@
-import { readFileSync } from "node:fs";
 import { types } from "node:util";
-import { describe, expect, it, vi } from "vitest";
-import { MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, type MapTileIndex, type MapTileLayer, type MapTilePort, mapTileReach, mapTilesWithin } from "@seki/core";
-import type * as Places from "../src/content/lublin/places";
-import { nearestWall } from "../src/content/lublin/places";
+import { describe, expect, it } from "vitest";
+import { MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, type MapTileLayer, type MapTilePort, mapTileReach, mapTilesWithin } from "@seki/core";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { type MapTileContent, MapTileRegistry, enterMapTiles, openMapTiles } from "../src/content/lublin/tiles";
+import { enterMapTiles, openMapTiles } from "../src/content/lublin/tiles";
+import { INDEX, NABRZEZE, NOT_LOADED, QUAY, START, content, load, round, text } from "./fixtures/tile-registry";
 
 /**
  * The registry of the map tiles held in memory (ADR-0115 B3c1): the `map` layer of every tile, the content of the
@@ -15,23 +13,7 @@ import { type MapTileContent, MapTileRegistry, enterMapTiles, openMapTiles } fro
  * let go only past `MAP_TILE_DRAW_UNLOAD_RADIUS`.
  */
 
-const MAP = new URL("../../app/public/map/", import.meta.url);
-const read = (name: string): unknown => JSON.parse(readFileSync(new URL(name, MAP), "utf8"));
-const INDEX = read("index.json") as MapTileIndex;
-const load = (id: string, layer: MapTileLayer): unknown => read(`${id}.${layer}.json`);
-const content = (id: string): MapTileContent => ({ chunks: load(id, "chunks"), props: load(id, "props") });
 const CITY = lublinTables();
-const text = (t: unknown) => JSON.stringify(t);
-
-const START = { x: 319.6, z: -64.9 };
-const NABRZEZE = { x: 2450, z: 180 };
-/** East of the quay: its tiles nearest first are not the index's order. */
-const QUAY = { x: 2800, z: 400 };
-const NOT_LOADED = /^chunk nabrzeze-\d-\d: its tile is not loaded, /;
-
-/** The registry with the tiles round `at` in. */
-const round = (at: { x: number; z: number }): MapTileRegistry =>
-  new MapTileRegistry(INDEX, (id) => load(id, "map"), new Map(mapTilesWithin(INDEX, at.x, at.z, MAP_TILE_DRAW_RADIUS).map((id) => [id, content(id)])));
 
 /** A server over the disk answering later requests first, counting the requests, failing those `fail` says. */
 const server = (fail: (id: string, layer: MapTileLayer) => boolean = () => false) => {
@@ -170,20 +152,13 @@ describe("the map tiles' registry (ADR-0115 B3c1)", () => {
     expect(() => registry.ask("99_99")).toThrow("map tile 99_99: not in the index");
   });
 
-  it("loads the walls' places over its ghosts round the start, a wall asked for an error naming a quay chunk till its tiles come in", async () => {
-    const registry = round(START);
-    try {
-      setLublinTables(registry.tables);
-      vi.resetModules();
-      const places = (await import("../src/content/lublin/places")) as typeof Places;
-      // Hideo's sake on Stare Miasto, in a tile held, and Genzō's container on the quay, out. Either asks the cleared
-      // buildings, W-3's tower among them, on the quay's terrain (a whole-city reader left to B3c).
-      for (const [x, z] of [[559.6, -83.5], [2491, 386]] as const) expect(() => places.nearestWall(x, z), `${x},${z}`).toThrow(NOT_LOADED);
-      for (const id of registry.toEnter(QUAY.x, QUAY.z)) registry.enter(id, content(id));
-      for (const [x, z] of [[559.6, -83.5], [2491, 386]] as const) expect(places.nearestWall(x, z), `${x},${z}`).toEqual(nearestWall(x, z));
-    } finally {
-      setLublinTables(CITY);
-      vi.resetModules();
+  it("fills every chunk of a tile with several as it comes in (v1453)", () => {
+    const registry = round(NABRZEZE);
+    const many = INDEX.tiles.filter((t) => t.chunks.length > 1 && !registry.has(t.id));
+    expect(many.length).toBeGreaterThan(0);
+    for (const t of many) {
+      registry.enter(t.id, content(t.id));
+      for (const { id } of t.chunks) expect(text(registry.tables.chunks.find((c) => c.id === id)), id).toBe(text(CITY.chunks.find((c) => c.id === id)));
     }
   });
 

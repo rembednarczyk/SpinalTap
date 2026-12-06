@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { EMPTY_INPUT, type InputFrame, REN_TRAIL_FLAG, SAVE_SCHEMA_VERSION } from "@seki/core";
 import { PAVILION_STASHES, PAVILION_WAKE, REBUILT_STASHES, checksum } from "@seki/persistence";
 import { ALCHEMIA_PAVILION, PAVILION_LADDER, REN_SPOT, TARG_ROOF_STASH, chunkAt, groundY } from "@seki/sim";
-import { frame, setup, steps, teleport } from "./story-helpers";
+import { buildCity, CITY_BUILD_MS, frame, setup, steps, teleport } from "./story-helpers";
 import type { GameSession } from "../src/game-session";
 
 /**
@@ -36,6 +36,9 @@ const climbOnto = (session: GameSession): void => {
   expect(me.climb?.ladder).toBe(l.key);
   for (let i = 0; i < 600 && (me.climb || me.mantle); i++) steps(session, 1, frame({ moveZ: 1 }));
 };
+
+// The city's first build is the file's fixture, not its first test's (ADR-0083, bramka czasu 6.12).
+beforeAll(buildCity, CITY_BUILD_MS);
 
 describe("the pavilion on Alchemia's corner (ADR-0074 stage 3)", () => {
   it("is climbed by its ladder from the car park, and Ren waits on its roof with the Hebi bag, and talks", () => {

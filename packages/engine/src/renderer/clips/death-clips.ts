@@ -14,9 +14,18 @@ import { poseArm } from "./pose-lay";
  * (“Death From The Back”), in the head on its back and over to the side (“Death From Front
  * Headshot”). The way comes from the last hit before the death (`noteHit`, the flinch's `at`
  * and `head`); none, the front. The clip lays the whole body (the torso turned about the hips,
- * the hips carried as in the clip), the root stays upright; the procedural fall still sets where
- * the root lies and its sinking out of view at the end.
+ * the hips carried as in the clip, along the ground at most `DEATH_CARRY`), the root stays upright;
+ * the procedural fall still sets where the root lies and its sinking out of view at the end.
  */
+
+/**
+ * The farthest the clip carries the hips along the ground (m). The clips' own carry ends 1.11 m
+ * (“Death”) and 1.14 m (“Death From The Back”) from where the figure stood, 0.38 m in the head:
+ * a body the simulation keeps (ADR-0119 §4) must lie with its hips within 0.6 m of its entity, so
+ * that picking it up and finding it go with the picture. Longer carries are shortened to this, the
+ * whole way through the fall (the figure goes down a little more in place).
+ */
+export const DEATH_CARRY = 0.5;
 
 interface Hit {
   readonly at: Vec3;
@@ -42,6 +51,21 @@ export const deathClipOf = (rig: CharacterRig): BodyClip => {
 
 const chosen = new WeakMap<CharacterRig, BodyClip>();
 
+/** How far `clip` carries the hips along the ground at its end, in leg lengths. */
+const endCarry = (clip: BodyClip): number => {
+  const k = (clip.frames - 1) * 3;
+  return Math.hypot(clip.hips[k]!, clip.hips[k + 2]!);
+};
+
+/** The share of the clip's carry along the ground kept: all of it up to `DEATH_CARRY`. */
+export const deathCarryShare = (clip: BodyClip): number => Math.min(1, DEATH_CARRY / (endCarry(clip) * RIG_LEG));
+
+/** Seconds from the death to the last frame of the rig's death clip (shorter than the linger: nothing has sunk yet). */
+export const deathClipEnd = (rig: CharacterRig): number => (chosen.get(rig) ?? deathClipOf(rig)).cycle;
+
+/** The death clip has played to its last frame: the body lies still in it (ADR-0119 E0 holds it there). */
+export const deathPosed = (rig: CharacterRig): boolean => rig.dying !== null && rig.dying >= deathClipEnd(rig);
+
 /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
 export const poseDeathFromClip = (rig: CharacterRig): void => {
   if (rig.dying === null) return;
@@ -51,6 +75,7 @@ export const poseDeathFromClip = (rig: CharacterRig): void => {
     chosen.set(rig, clip);
   }
   const f = sampleBody(clip, rig.dying, false);
+  const share = deathCarryShare(clip);
   // The root stays upright: the clip turns the body down instead of the procedural tip of the root,
   // and lies on the ground without the lift that tip needed.
   rig.root.rotation.x = 0;
@@ -59,7 +84,8 @@ export const poseDeathFromClip = (rig: CharacterRig): void => {
   const hip = new Vector3(0, rig.legL.position.y, 0);
   b.rotation.copyFrom(f.chest.toEulerAngles());
   // About the hips, carried as far as the clip carries them.
-  b.position.copyFrom(hip.subtract(hip.applyRotationQuaternion(f.chest)).add(f.hips.scale(RIG_LEG)));
+  const carry = new Vector3(f.hips.x * share, f.hips.y, f.hips.z * share).scale(RIG_LEG);
+  b.position.copyFrom(hip.subtract(hip.applyRotationQuaternion(f.chest)).add(carry));
   rig.head.rotation.copyFrom(f.head.toEulerAngles());
   const unlean = Quaternion.Inverse(f.chest);
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);
