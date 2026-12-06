@@ -122,6 +122,23 @@ describe("Tessen's patrol cars on calls (ADR-0116 stage 5a)", () => {
     expect(median(runs.map((r) => r.arrived))).toBeLessThan(20);
   });
 
+  it("gives way to the traffic crossing its way: no hit through the junctions west of Grafa (seed 9)", () => {
+    // Grafa's patrol where its timetable has it at 10:00, the call 260 m along its beat: its way runs round
+    // through two junctions (some 320 m), where the traffic's cars come across it.
+    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 9 }, undefined, "off", "high");
+    standAt(sim, 275, 6);
+    sim.step();
+    let worst = 0;
+    sim.bus.on("VehicleHit", (e) => {
+      if (e.vehicleId === patrolId(GRAFA.unit)) worst = Math.max(worst, e.energy);
+    });
+    const p = lanePose(ROUTE, 260, 5);
+    callPolice(sim.session.police, ground(p.x, p.z, 0));
+    for (let i = 0; i < 10 * 60; i++) sim.step();
+    expect(sim.session.police.units[0]?.stage).toBe("respond");
+    expect(worst).toBeLessThan(DAMAGE);
+  });
+
   it("secures the place, gets back in, drives back to its beat and is the traffic's again", () => {
     const sim = game(3);
     const r = answer(sim, 90, "released", 60, 3);
