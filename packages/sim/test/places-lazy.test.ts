@@ -63,6 +63,16 @@ describe("the content's places read on first use (ADR-0115 B3b3b)", () => {
     expect([...items]).toEqual([1, 2, 3]);
   });
 
+  it("fails a lazy array read from within its own computation, instead of reading it empty or half made (ADR-0115 B3b3b2b)", () => {
+    let self = false;
+    const items: readonly number[] = lazyArray(() => [1, self ? items.length : 2, 3]);
+    self = true;
+    expect(() => items[0]).toThrow("read while it was being computed");
+    // The cycle gone, the next use computes it whole.
+    self = false;
+    expect([...items]).toEqual([1, 2, 3]);
+  });
+
   it("places by the walls and on the ground without reading the map; a read reads it, naming a chunk not loaded", () => {
     const chunks = MAP_CHUNKS.map(ghost);
     const walls = buildingWalls(chunks, chunkReach(chunks));

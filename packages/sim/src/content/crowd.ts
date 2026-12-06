@@ -20,7 +20,7 @@ import { ROOF_CROWD } from "./alchemia/roof-garden";
 import { PLAZA_CROWD } from "./alchemia/front-plaza-cafe";
 import { DEPTAK_CROWD } from "./alchemia/deptak-stalls";
 import { DEPTAK_NIGHT_CROWD } from "./alchemia/deptak-night";
-import { FRONT_CROWD } from "./alchemia";
+import { FRONT_CROWD } from "./alchemia/front-crowd";
 import { lazy, lazyArray, lazyRecord } from "./lazy";
 
 /** The chunks of Lublin that hold the market (in Alchemia, ADR-0063) and the docks (ADR-0045). */
@@ -162,9 +162,10 @@ const MIN_RUN = 25;
 const CAR_LANE_REACH = 2.6;
 /**
  * The traffic's lane segments in a 16 m `SpatialHash`, each by its box widened by `CAR_LANE_REACH`,
- * for the carriageway test: a point outside that box lies further than the reach from the line.
+ * for the carriageway test: a point outside that box lies further than the reach from the line. Made on first use
+ * (ADR-0115 B3b3b2b), as the traffic's net it reads.
  */
-const carSegments = (() => {
+const carSegments = lazy(() => {
   const grid = new SpatialHash<readonly [number, number, number, number]>(16);
   for (const r of TRAFFIC_ROUTES) {
     if (r.use === "deliveries") continue;
@@ -174,11 +175,11 @@ const carSegments = (() => {
     }
   }
   return grid;
-})();
+});
 
 /** Is (x, z) on a carriageway the traffic drives (within `CAR_LANE_REACH` of a lane's line)? */
 const onCarLane = (x: number, z: number): boolean =>
-  carSegments.some(x, z, x, z, ([ax, az, bx, bz]) => segmentDistance(x, z, ax, az, bx, bz) < CAR_LANE_REACH);
+  carSegments().some(x, z, x, z, ([ax, az, bx, bz]) => segmentDistance(x, z, ax, az, bx, bz) < CAR_LANE_REACH);
 
 /** A square's or an alley's walker stays off the walls, the blocks, the carriageways and the kerbs' parking strips. */
 const clearAt = (x: number, z: number): boolean => !inBuilding(x, z) && nearestWall(x, z).d >= LANE_CLEARANCE && !nearBlock(x, z) && !onCarLane(x, z) && !onKerbPark(x, z);

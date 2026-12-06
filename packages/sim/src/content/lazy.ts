@@ -48,27 +48,34 @@ export const lazyRecord = <T>(keys: readonly string[], compute: (key: string) =>
   });
 };
 
+/** Where a `lazyArray` is: not computed, being computed, computed. */
+const EMPTY = 0;
+const COMPUTING = 1;
+const DONE = 2;
+
 /**
  * A read-only array computed on its first use (an index, `length`, iteration, any method): the
  * proxy of a real array, so `Array.isArray` holds and every array method works on it. A computation
  * that fails (a chunk whose tile is not loaded, ADR-0115 B3b3b2a) leaves it uncomputed, so the next
- * use computes it again instead of finding it empty.
+ * use computes it again instead of finding it empty. A use from within its own computation (a cycle
+ * of the content) fails at once, instead of reading it empty or half made (ADR-0115 B3b3b2b, v1419).
  */
 export const lazyArray = <T>(compute: () => readonly T[]): readonly T[] => {
   const items: T[] = [];
-  let filled = false;
+  let state = EMPTY;
   const fill = (): T[] => {
-    if (!filled) {
-      filled = true;
-      try {
-        for (const item of compute()) items.push(item);
-      } catch (e) {
-        filled = false;
-        items.length = 0;
-        throw e;
-      }
-      FILLED.add(proxy);
+    if (state === DONE) return items;
+    if (state === COMPUTING) throw new Error("a lazy array was read while it was being computed: its computation reads itself");
+    state = COMPUTING;
+    try {
+      for (const item of compute()) items.push(item);
+    } catch (e) {
+      state = EMPTY;
+      items.length = 0;
+      throw e;
     }
+    state = DONE;
+    FILLED.add(proxy);
     return items;
   };
   const proxy: readonly T[] = new Proxy(items, {

@@ -3,6 +3,7 @@ import type { GroundCut } from "../world/ground";
 import type { Rect } from "./builders";
 import { type EndDoorway, type Pavilion, type PavilionSpot, pavilion, pavilionChunk } from "./metro-pavilion";
 import { type PlatformDef, type PlatformSpan, platform } from "./metro-platform";
+import { lazy, lazyArray } from "./lazy";
 
 export { HALL_DEPTH, PAVILION, STAIRS } from "./metro-pavilion";
 
@@ -90,8 +91,10 @@ const SPAN: PlatformSpan = { w0: -13, w1: 13 };
 /**
  * The entrances of ADR-0071 variant A with the places of the topography curator's review (5.11),
  * moved where the drawn map asks for it (stage 2): each one's long side, its opening and why.
+ * Built on first use (ADR-0115 B3b3b2b): a pavilion stands on the terrain, so the modules importing
+ * the stations (the crowd's, the traffic's) load over the tiles not yet in memory.
  */
-export const METRO_STATIONS: readonly MetroStationDef[] = [
+const stations = lazy((): readonly MetroStationDef[] => [
   // Plac Litewski: the square's east part, on the lawn south of the UMCS weather station (w633015047): the long side
   // east-west, so the station's garden keeps 1.5 m; the opening east, to the crossing of the square's paths.
   station("shinsekai", "Plac Litewski", "shinsekai-7", { x: 74, z: 16.9 }, [entrance("A", "Plac Litewski", { x: 74, z: 16.9, along: "x", opens: 1 }, SPAN)]),
@@ -114,22 +117,24 @@ export const METRO_STATIONS: readonly MetroStationDef[] = [
   // 2.8 m between that wall and the warehouse), open east to the yard's gate. The wall stands 0.2 m off its north
   // side (z 390.0): the eaves stop short of it there (T-160).
   station("doki", "Nabrzeże Bystrzycy", "doki", { x: 2527, z: 388 }, [entrance("A", "Nabrzeże", { x: 2527, z: 388, along: "x", opens: 1 }, SPAN)]),
-];
+]);
+export const METRO_STATIONS: readonly MetroStationDef[] = lazyArray(stations);
 
 export const metroStation = (id: MetroStationId): MetroStationDef => {
-  const s = METRO_STATIONS.find((m) => m.id === id);
+  const s = stations().find((m) => m.id === id);
   if (!s) throw new Error(`no metro station ${id}`);
   return s;
 };
 
 /** Every entrance with its station. */
-export const METRO_ENTRANCES: readonly (MetroEntranceDef & { readonly station: MetroStationId })[] = METRO_STATIONS.flatMap((s) => s.entrances.map((e) => ({ ...e, station: s.id })));
+const entrances = lazy(() => stations().flatMap((s) => s.entrances.map((e) => ({ ...e, station: s.id }))));
+export const METRO_ENTRANCES: readonly (MetroEntranceDef & { readonly station: MetroStationId })[] = lazyArray(entrances);
 
 /** The pavilions' outlines: crowd routes, traffic and the map's furniture keep off them. */
-export const METRO_FOOTPRINTS: readonly Rect[] = METRO_ENTRANCES.map((e) => e.outline);
+export const METRO_FOOTPRINTS: readonly Rect[] = lazyArray(() => entrances().map((e) => e.outline));
 
 /** The ground dug out under the pavilions' stairs and halls (`GroundField`, and the renderer's terrain and paving). */
-export const METRO_CUTS: readonly GroundCut[] = METRO_ENTRANCES.map((e) => e.cut);
+export const METRO_CUTS: readonly GroundCut[] = lazyArray(() => entrances().map((e) => e.cut));
 
 /** How far under the street at the opening the feet are down the stairs before the pavilion's roof and walls hold the street off (m). */
 const UNDER_STREET = 0.5;
@@ -139,11 +144,11 @@ const UNDER_STREET = 0.5;
  * street's rain and traffic dull there as in a room; the platform below is an interior already)?
  */
 export const metroHallAt = (p: Vec3): boolean =>
-  METRO_ENTRANCES.some((e) => p.x > e.outline.minX && p.x < e.outline.maxX && p.z > e.outline.minZ && p.z < e.outline.maxZ && p.y < e.street - UNDER_STREET && p.y > e.floor - 1);
+  entrances().some((e) => p.x > e.outline.minX && p.x < e.outline.maxX && p.z > e.outline.minZ && p.z < e.outline.maxZ && p.y < e.street - UNDER_STREET && p.y > e.floor - 1);
 
 /** The entrances with a platform (ADR-0071 stage 4), each with its station. */
-export const METRO_PLATFORMS: readonly (MetroEntranceDef & { readonly station: MetroStationId; readonly platform: PlatformDef })[] = METRO_ENTRANCES.flatMap((e) =>
-  e.platform ? [{ ...e, platform: e.platform }] : [],
+export const METRO_PLATFORMS: readonly (MetroEntranceDef & { readonly station: MetroStationId; readonly platform: PlatformDef })[] = lazyArray(() =>
+  entrances().flatMap((e) => (e.platform ? [{ ...e, platform: e.platform }] : [])),
 );
 
 /** The station whose ticket machine is within reach of `p` (and on its level), or null. */

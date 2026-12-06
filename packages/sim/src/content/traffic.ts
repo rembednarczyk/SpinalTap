@@ -13,6 +13,7 @@ import { laneDrops } from "./traffic-drops";
 import { ownSideSpans } from "./traffic-sides";
 import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reach";
 import { parkingShift } from "./traffic-parking";
+import { lazy, lazyArray } from "./lazy";
 
 export { type RouteUse, type TrafficRoute, TURN_SPEED, pointAt, projectOn } from "./traffic-lane";
 export { type Street, roadHalfWidth, turnedRound } from "./traffic-reach";
@@ -222,10 +223,13 @@ const underBuilding = (p: (typeof PASSAGES)[number]): readonly [number, number] 
   return under.length > 0 ? [under[0]!, under[under.length - 1]!] : null;
 };
 
-const VAULTS = PASSAGES.flatMap((p) => {
-  const span = underBuilding(p);
-  return span ? [{ p, span }] : [];
-});
+/** The passages under buildings with the stretch of their axis there, on first use (ADR-0115 B3b3b2b: it reads the walls). */
+const VAULTS = lazy(() =>
+  PASSAGES.flatMap((p) => {
+    const span = underBuilding(p);
+    return span ? [{ p, span }] : [];
+  }),
+);
 
 /**
  * A van's line through the passages under buildings: its points from a metre before a passage's
@@ -235,7 +239,7 @@ const VAULTS = PASSAGES.flatMap((p) => {
  */
 const onPassageAxes = (pts: readonly Pt[]): Pt[] =>
   pts.map(([x, z]) => {
-    for (const { p, span } of VAULTS) {
+    for (const { p, span } of VAULTS()) {
       const len = Math.hypot(p.to.x - p.from.x, p.to.z - p.from.z);
       const [ux, uz] = [(p.to.x - p.from.x) / len, (p.to.z - p.from.z) / len];
       const s = (x - p.from.x) * ux + (z - p.from.z) * uz;
@@ -292,11 +296,13 @@ const VEHICLE_HEADROOM = 3;
  * The game's solid blocks standing on the roads (a crate, a cart; the metro pavilions' footprints),
  * grown by `BLOCK_REACH`: lanes stop short of them.
  */
-const ROAD_BLOCKS: readonly { minX: number; maxX: number; minZ: number; maxZ: number }[] = GAME_PROPS.flatMap((p) =>
-  p.solid && p.view.kind === "block" && p.center.y - p.view.size.y / 2 < groundY(p.center.x, p.center.z) + VEHICLE_HEADROOM
-    ? [{ minX: p.center.x - p.view.size.x / 2 - BLOCK_REACH, maxX: p.center.x + p.view.size.x / 2 + BLOCK_REACH, minZ: p.center.z - p.view.size.z / 2 - BLOCK_REACH, maxZ: p.center.z + p.view.size.z / 2 + BLOCK_REACH }]
-    : [],
-).concat(METRO_FOOTPRINTS.map((r) => ({ minX: r.minX - BLOCK_REACH, maxX: r.maxX + BLOCK_REACH, minZ: r.minZ - BLOCK_REACH, maxZ: r.maxZ + BLOCK_REACH })));
+const ROAD_BLOCKS: readonly { minX: number; maxX: number; minZ: number; maxZ: number }[] = lazyArray(() =>
+  GAME_PROPS.flatMap((p) =>
+    p.solid && p.view.kind === "block" && p.center.y - p.view.size.y / 2 < groundY(p.center.x, p.center.z) + VEHICLE_HEADROOM
+      ? [{ minX: p.center.x - p.view.size.x / 2 - BLOCK_REACH, maxX: p.center.x + p.view.size.x / 2 + BLOCK_REACH, minZ: p.center.z - p.view.size.z / 2 - BLOCK_REACH, maxZ: p.center.z + p.view.size.z / 2 + BLOCK_REACH }]
+      : [],
+  ).concat(METRO_FOOTPRINTS.map((r) => ({ minX: r.minX - BLOCK_REACH, maxX: r.maxX + BLOCK_REACH, minZ: r.minZ - BLOCK_REACH, maxZ: r.maxZ + BLOCK_REACH }))),
+);
 
 /** Arc lengths along a lane where it runs into one of the game's blocks, every half metre. */
 const blockedAlong = (r: TrafficRoute): number[] => {
@@ -460,23 +466,31 @@ const onOwnSides = (pieces: readonly Piece[]): Piece[] => {
   });
 };
 
-/** Every lane of the city's traffic, in a stable order (the chains' order, then lane by lane), clear of the game's blocks, on the map. */
-export const TRAFFIC_LANES: readonly TrafficRoute[] = turnRound(onOwnSides(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, k, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap))));
+/**
+ * Every lane of the city's traffic, in a stable order (the chains' order, then lane by lane), clear of the game's blocks, on the map.
+ * The net is made on its first use (ADR-0115 B3b3b2b): it reads the walls, the terrain and the furniture of every chunk, so a
+ * module importing it (the crowd's) loads over the tiles not yet in memory. The simulation's traffic reads it when the
+ * systems load (`traffic-system.ts`), so importing `@seki/sim` still makes it there (ADR-0115 B3b2a).
+ */
+const lanes = lazy(() => turnRound(onOwnSides(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, k, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap)))));
+export const TRAFFIC_LANES: readonly TrafficRoute[] = lazyArray(lanes);
 
 /** The lanes joined at the junctions (ADR-0055): each lane on one route. */
-export const JUNCTION_ROUTES: readonly TrafficRoute[] = joinAtJunctions(TRAFFIC_LANES);
+const junctionRoutes = lazy(() => joinAtJunctions(lanes()));
+export const JUNCTION_ROUTES: readonly TrafficRoute[] = lazyArray(junctionRoutes);
 
 /**
  * The city's routes: the junctions' routes, Bajkowskiego's turned south at the deptak's mouth with the ring past it
  * (T-324, `traffic-deptak.ts`), and the lanes ending at a junction beside a lane going on changed onto it (G-989, `traffic-drops.ts`).
  */
-export const CITY_ROUTES: readonly TrafficRoute[] = laneDrops(deptakMouthRoutes(JUNCTION_ROUTES, TRAFFIC_LANES));
+const cityRoutes = lazy(() => laneDrops(deptakMouthRoutes(junctionRoutes(), lanes())));
+export const CITY_ROUTES: readonly TrafficRoute[] = lazyArray(cityRoutes);
 
 /**
  * The routes the vehicles drive: the city's, then the two in and out of Alchemia's P-1 off Bajkowskiego (ADR-0074 §4,
  * G-491); the ones ending where the deptak's ring starts linked on into it (G-1008).
  */
-export const TRAFFIC_ROUTES: readonly TrafficRoute[] = ontoRings([...CITY_ROUTES, ...alchemiaRampRoutes(CITY_ROUTES)]);
+export const TRAFFIC_ROUTES: readonly TrafficRoute[] = lazyArray(() => ontoRings([...cityRoutes(), ...alchemiaRampRoutes(cityRoutes())]));
 
 /** How busy the roads are by the hour (0..1 of full traffic): the rush hours, a quiet night. */
 export const TRAFFIC_BY_HOUR: readonly number[] = [

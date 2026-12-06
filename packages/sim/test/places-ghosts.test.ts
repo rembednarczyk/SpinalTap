@@ -64,17 +64,12 @@ afterEach(() => {
 
 /**
  * The modules that place people (ADR-0115 B3b3b1): the walls' places, the territories' groups, Rynek's patrols, the
- * encounters' rewards, the contracts' hooks and plans, Stare Miasto, the devices.
+ * encounters' rewards, the contracts' hooks and plans, Stare Miasto, the devices; and since B3b3b2b the schedules and
+ * the crowd, with the metro's pavilions, Alchemia's square and P-1, the activity spots and the traffic's net they import.
  */
-const MODULES = ["lublin/places", "territory-groups", "kanal-patrols", "encounter-rewards", "contract-hooks", "district-kanal", "devices", "contract-plans"];
-/**
- * Those whose import still reads a ghost, by the scene that does (ADR-0115, plan B3b3b2b): the schedules and the crowd
- * import the metro's pavilions, the world map's scenes and the traffic's net (B3b2a), which stand on the terrain when
- * they load. Take one off when its import reads no ghost.
- */
-const STILL_READING: readonly string[] = ["schedules", "crowd"];
+const MODULES = ["lublin/places", "territory-groups", "kanal-patrols", "encounter-rewards", "contract-hooks", "district-kanal", "devices", "contract-plans", "schedules", "crowd"];
 
-describe("the modules that place people over the tiles not yet in memory (ADR-0115 B3b3b2a)", () => {
+describe("the modules that place people over the tiles not yet in memory (ADR-0115 B3b3b2a, B3b3b2b)", () => {
   for (const path of MODULES) {
     it(`loads ${path} over ghosts, reads its places as the whole city once their tiles come in, and names a chunk read before`, async () => {
       const city = valuesOf((await import(/* @vite-ignore */ `../src/content/${path}`)) as Record<string, unknown>);
@@ -110,9 +105,5 @@ describe("the modules that place people over the tiles not yet in memory (ADR-01
       expect(walls.nearestWall(x, z), `${x},${z}`).toEqual(nearestWall(x, z));
       expect(walls.nearestWall(x, z, true), `${x},${z} facing`).toEqual(nearestWall(x, z, true));
     }
-  });
-
-  it("still finds a ghost read when the schedules and the crowd load, named", async () => {
-    for (const path of STILL_READING) await expect(fresh(path, tiles(new Set())), path).rejects.toThrow(/^chunk [a-z-]+-\d-\d: its tile is not loaded/);
   });
 });

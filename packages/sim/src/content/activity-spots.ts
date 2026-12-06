@@ -8,6 +8,7 @@ import { w3 } from "./tessen-w3/site";
 import { seatGroups } from "./lublin/seats";
 import { groundY } from "./lublin/terrain";
 import { GAME_STREET, type StreetSource } from "./street-props";
+import { lazyArray } from "./lazy";
 
 /**
  * Activity spots (smart spots) of the districts (ADR-0040): a bench to sit on, a wall to lean
@@ -108,7 +109,7 @@ const SOUTH = Math.PI;
  * Krakowskie Przedmieście: the shop fronts of the deptak round the clinic and Neon Koi, kept
  * off Kaito's counter, the doors and Ume; the benches of Plac Litewski.
  */
-const KRAKOWSKIE: readonly ActivitySpot[] = [
+const krakowskie = (): readonly ActivitySpot[] => [
   wallSpot("s7-koi-wall", "wall", 309, -93),
   // Neon Koi's doorway shell stands a little proud of the facade.
   wallSpot("s7-tower-wall", "wall", 323, -93, undefined, 0.85),
@@ -129,7 +130,7 @@ const KRAKOWSKIE: readonly ActivitySpot[] = [
 ];
 
 /** Stare Miasto: the Rynek round the Trybunał, the corner of Grodzka. */
-const KANAL: readonly ActivitySpot[] = [
+const kanal = (): readonly ActivitySpot[] => [
   wallSpot("kanal-sake-bar", "bar", 541, -68),
   wallSpot("kanal-karaoke-bar", "bar", 560, -36),
   wallSpot("kanal-south-wall", "wall", 600, -95),
@@ -153,7 +154,7 @@ const stool = (id: string, across: number): ActivitySpot => {
  * the hall's front of glass to lean on either side of its way in. The units inside have their
  * still crowd (`alchemia/crowd.ts`): passers-by keep to T1.
  */
-const TARG: readonly ActivitySpot[] = [
+const targ = (): readonly ActivitySpot[] => [
   stool("targ-yatai-bar", -1.6),
   stool("targ-yatai-bar-2", 0),
   onT1("targ-front-wall", "wall", 410, HALL.maxZ + 0.55, NORTH),
@@ -163,14 +164,18 @@ const TARG: readonly ActivitySpot[] = [
 ];
 
 /** W-3: the vending machine by the tower's office door, the hall's west wall by the quay, the basin's railing, row N's east wall. */
-const DOKI: readonly ActivitySpot[] = [
+const doki = (): readonly ActivitySpot[] => [
   docksSpot("doki-vending", "vending", 2497.4, 440, WEST),
   docksSpot("doki-quay-wall", "wall", 2499.45, 427, WEST, STANDING),
   docksSpot("doki-fence-wall", "wall", 2560, 451.3, SOUTH, STANDING),
   docksSpot("doki-row-wall", "wall", 2572.55, 436, EAST, STANDING),
 ];
 
-export const ACTIVITY_SPOTS: readonly ActivitySpot[] = [...KRAKOWSKIE, ...KANAL, ...TARG, ...DOKI];
+/**
+ * Every district's spots, made on first use (ADR-0115 B3b3b2b): they stand on the terrain, by the walls and on the
+ * map's benches, so the modules importing them (the crowd's seats, the passers-by) load over the tiles not yet in memory.
+ */
+export const ACTIVITY_SPOTS: readonly ActivitySpot[] = lazyArray(() => [...krakowskie(), ...kanal(), ...targ(), ...doki()]);
 
 /** Most background passers-by a chunk ever holds (ADR-0040's budget). */
 export const MAX_PASSERSBY_PER_CHUNK = 3;
