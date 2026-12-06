@@ -1,5 +1,5 @@
 import type { BuildingPassage, EntityId, Vec3, ViewDescriptor } from "@seki/core";
-import { MEMORIAL_CLEAR, REMEMBRANCE_PLACES, type RemembrancePlace } from "@seki/sim";
+import { MEMORIAL_CLEAR, type RemembrancePlace, remembrancePlacesNear } from "@seki/sim";
 import { SPAN_MAX } from "./canyon-plan";
 import type { MapBuilding, WorldPassage } from "./facade-frame";
 import { type MappedCanopy, bellTowersAt, canopyAt, towerAt, wallAt } from "./landmarks/match";
@@ -31,12 +31,14 @@ const carriesPart = (e: BuildingSource, around: Iterable<BuildingSource>): boole
 
 /**
  * The places of remembrance its signs may reach (ADR-0074 §6, G-943): the signs on its walls, and
- * the billboards and curtains over the street, which hang up to `SPAN_MAX` off them.
+ * the billboards and curtains over the street, which hang up to `SPAN_MAX` off them. Of the given
+ * places, or of the city's from the chunks near it alone (`remembrancePlacesNear`, ADR-0115 B3c3):
+ * the same places in the same order as of `REMEMBRANCE_PLACES`, without reading the whole city.
  */
-export const remembranceNear = (ring: readonly P2[], places: readonly RemembrancePlace[] = REMEMBRANCE_PLACES): RemembrancePlace[] => {
+export const remembranceNear = (ring: readonly P2[], places?: readonly RemembrancePlace[]): RemembrancePlace[] => {
   const b = boundsOf(ring);
   const reach = MEMORIAL_CLEAR + SPAN_MAX;
-  return places.filter((r) => Math.hypot(Math.max(r.x0 - b.maxX, 0, b.minX - r.x1), Math.max(r.z0 - b.maxZ, 0, b.minZ - r.z1)) < reach);
+  return (places ?? remembrancePlacesNear(b, reach)).filter((r) => Math.hypot(Math.max(r.x0 - b.maxX, 0, b.minX - r.x1), Math.max(r.z0 - b.maxZ, 0, b.minZ - r.z1)) < reach);
 };
 
 /**

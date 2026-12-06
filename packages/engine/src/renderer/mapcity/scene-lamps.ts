@@ -18,11 +18,21 @@ export const SCENE_LAMP_REACH = LIGHT_REGISTER_REACH;
 /** The eye moves this far before the lights are picked again (m): small, so the slots' edge stays among them. */
 const REPICK = 0.05;
 
-/** A group and how far its lamps lie from its centre at most. */
+/**
+ * How far a scene's light lies from its group's centre at most (m; the markets' festoons the farthest, tested): a group
+ * whose centre lies farther than this and `SCENE_LAMP_REACH` from the eye has no light within reach, so its lights are
+ * not read (ADR-0115 B3c3: a scene's lights on the terrain are worked out once the eye comes near, with its tiles).
+ */
+export const SCENE_LAMP_SPREAD = 80;
+
+/** A group and how far its lamps lie from its centre at most, once its lights were read. */
 interface Spread {
   readonly group: SceneLampGroup;
-  readonly radius: number;
+  radius: number | null;
 }
+
+/** How far a group's lamps lie from its centre at most: its lights read. */
+const radiusOf = (s: Spread): number => (s.radius ??= Math.max(0, ...s.group.lamps.map((l) => Math.hypot(l.at.x - s.group.centre.x, l.at.z - s.group.centre.z))));
 
 /**
  * The scenes' lights on the map (`SCENE_LAMP_GROUPS`, ADR-0102 point 5): while the city is out (not in a closed hall,
@@ -40,8 +50,10 @@ export class SceneLamps {
   constructor(
     private readonly materials: Pick<ToonMaterials, "addLight" | "removeLight">,
     groups: readonly SceneLampGroup[] = SCENE_LAMP_GROUPS,
+    /** How far a light lies off its group's centre at most (tests: `Infinity` reads every group's lights, as before B3c3). */
+    private readonly spread = SCENE_LAMP_SPREAD,
   ) {
-    this.spreads = groups.map((group) => ({ group, radius: Math.max(0, ...group.lamps.map((l) => Math.hypot(l.at.x - group.centre.x, l.at.z - group.centre.z))) }));
+    this.spreads = groups.map((group) => ({ group, radius: null }));
   }
 
   /**
@@ -59,8 +71,11 @@ export class SceneLamps {
     if (this.picked && Math.hypot(eye.x - this.picked.x, eye.z - this.picked.z) < REPICK && Math.hypot(fx - this.picked.y, fz - this.picked.w) < REPICK) return;
     this.picked = { x: eye.x, z: eye.z, y: fx, w: fz };
     const near: { l: SceneLamp; w: number }[] = [];
-    for (const { group, radius } of this.spreads) {
-      if (Math.hypot(eye.x - group.centre.x, eye.z - group.centre.z) - radius >= SCENE_LAMP_REACH) continue;
+    for (const s of this.spreads) {
+      const { group } = s;
+      const d = Math.hypot(eye.x - group.centre.x, eye.z - group.centre.z);
+      // Past the farthest any group's lights reach first, unread; then by the group's own lights, as before.
+      if (d - this.spread >= SCENE_LAMP_REACH || d - radiusOf(s) >= SCENE_LAMP_REACH) continue;
       for (const l of group.lamps) {
         if (Math.hypot(eye.x - l.at.x, eye.z - l.at.z) >= SCENE_LAMP_REACH) continue;
         const w = lightImportance({ ...l, position: l.at }, Math.hypot(fx - l.at.x, fz - l.at.z));
@@ -88,7 +103,7 @@ export class SceneLamps {
 
   /** The groups with a light registered now (tests, debug). */
   get groupsOn(): readonly string[] {
-    return this.spreads.filter((s) => s.group.lamps.some((l) => this.lit.has(l.key))).map((s) => s.group.id);
+    return this.spreads.filter((s) => s.radius !== null && s.group.lamps.some((l) => this.lit.has(l.key))).map((s) => s.group.id);
   }
 
   /** The keys of the lights registered now (tests, debug). */

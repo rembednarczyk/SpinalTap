@@ -1,9 +1,10 @@
 import { segmentParam } from "@seki/core";
-import { MAP_CHUNKS, chunkAt, inBuilding } from "@seki/sim";
+import { chunkAt, inBuilding } from "@seki/sim";
 import type { KitModel } from "../city-kit-data";
 import { type CityProps, type PropXform, addPropToSink, facing, transformProp } from "../city-props";
 import { MeshSink, type Vec, hexColor } from "../mesh-sink";
 import { cable } from "./canyon-plan";
+import { AT_SLACK, chunksNear, perMapChunk } from "./map-reach";
 import { type WorldProp, placePoint } from "./prop-batch";
 import { glow, paint, v3 } from "./prop-kit";
 import type { PropLight } from "./prop-lamps";
@@ -43,21 +44,15 @@ interface Segment {
   readonly kind: string;
 }
 
-let segments: readonly Segment[] | null = null;
-
-/** The street segments of the poles' districts (worked out once). */
-const streetSegments = (): readonly Segment[] => {
-  if (segments) return segments;
+/** A chunk's street segments in the poles' districts (worked out once a chunk, ADR-0115 B3c3); none elsewhere, unread. */
+const chunkSegments = perMapChunk((c): readonly Segment[] => {
+  if (!POLE_DISTRICTS.has(c.district)) return [];
   const out: Segment[] = [];
-  for (const c of MAP_CHUNKS) {
-    if (!POLE_DISTRICTS.has(c.district)) continue;
-    for (const s of c.streets) {
-      for (let i = 0; i + 3 < s.line.length; i += 2) out.push({ ax: s.line[i] ?? 0, az: s.line[i + 1] ?? 0, bx: s.line[i + 2] ?? 0, bz: s.line[i + 3] ?? 0, kind: s.kind });
-    }
+  for (const s of c.streets) {
+    for (let i = 0; i + 3 < s.line.length; i += 2) out.push({ ax: s.line[i] ?? 0, az: s.line[i + 1] ?? 0, bx: s.line[i + 2] ?? 0, bz: s.line[i + 3] ?? 0, kind: s.kind });
   }
-  segments = out;
   return out;
-};
+});
 
 const toSegment = (x: number, z: number, s: Segment): number => {
   const dx = s.bx - s.ax;
@@ -66,15 +61,21 @@ const toSegment = (x: number, z: number, s: Segment): number => {
   return Math.hypot(x - s.ax - dx * t, z - s.az - dz * t);
 };
 
-/** The OSM kind of the street nearest to (x, z) within `STREET_REACH` (in the poles' districts), or null. */
+/**
+ * The OSM kind of the street nearest to (x, z) within `STREET_REACH` (in the poles' districts), or null: of the chunks
+ * within that reach and `AT_SLACK` (a street's points lie in the bounds of the chunk listing it, tested), in the
+ * table's order, so the first nearest of the whole map's segments, as one list of them gave it.
+ */
 export const streetKindAt = (x: number, z: number): string | null => {
   let best = STREET_REACH;
   let kind: string | null = null;
-  for (const s of streetSegments()) {
-    const d = toSegment(x, z, s);
-    if (d < best) {
-      best = d;
-      kind = s.kind;
+  for (const c of chunksNear(x, z, STREET_REACH + AT_SLACK)) {
+    for (const s of chunkSegments(c)) {
+      const d = toSegment(x, z, s);
+      if (d < best) {
+        best = d;
+        kind = s.kind;
+      }
     }
   }
   return kind;

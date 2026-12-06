@@ -5,13 +5,11 @@ import type { ToonMaterials } from "../../npr/toon-material";
 import { sinkToMesh } from "../dressing";
 import { MeshSink } from "../mesh-sink";
 import { LampStreakFeed, type StreakLamp } from "./lamp-streak-feed";
-import { cellKey } from "./map-index";
 import { planHalos, poolLights } from "./prop-batch";
 import { type PropBlock, sortedPieces } from "./prop-block";
 import { PropHaloMaterial } from "./prop-halo";
 import { propModel } from "./prop-models";
 import type { PropPoles } from "./prop-poles";
-import { PROP_BLOCK } from "./prop-shapes";
 import { planSceneHalos } from "./scene-lamp-halos";
 import { poleLights } from "./utility-poles";
 
@@ -82,7 +80,7 @@ export class LampHalos {
         for (const l of poolLights(p, lights)) lamps.push({ ...l, seed: lamps.length % 97 });
       }
     }
-    planSceneHalos(sink, (x, z) => (blocks.get(cellKey(x, z, PROP_BLOCK))?.pieces.size ?? 0) > 0);
+    planSceneHalos(sink, (key) => (blocks.get(key)?.pieces.size ?? 0) > 0);
     this.streaks.setLamps(lamps);
     if (sink.empty) return;
     this.haloMesh = sinkToMesh(this.scene, "props-halo", sink, true);

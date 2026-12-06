@@ -1,6 +1,10 @@
 import { SCENE_LAMP_GROUPS, type SceneLamp, type SceneLampGroup, groundY } from "@seki/sim";
 import type { MeshSink } from "../mesh-sink";
+import { cellKey, cellsOf } from "./map-index";
+import type { Box2 } from "./polygon";
 import { planHalo, poolSize } from "./prop-batch";
+import { PROP_BLOCK } from "./prop-shapes";
+import { SCENE_LAMP_SPREAD } from "./scene-lamps";
 
 /** A scene's light's glow from afar: its sprite's size and whether it pools on the ground, and how wide (m, half a side). */
 export interface SceneGlow {
@@ -37,15 +41,21 @@ export const sceneLampGlow = (key: string): SceneGlow | null => GLOWS.find(([pre
  * The scenes' lights shown from afar as the street lamps are (ADR-0047): a sprite at the bulb and a pool on the ground
  * under it, in the halos' one additive mesh, at night only. Near the eye the toon shader lights round them too
  * (`SceneLamps`); far off, where it has no slot for them, the market still glows (the user's 4.12: no light that seems
- * to switch on only as the player comes near). Only the lights where `here` says their furniture stands.
+ * to switch on only as the player comes near). Only the lights in the blocks of furniture (`PROP_BLOCK` cells) `held`
+ * says stand; a group none of whose blocks within `SCENE_LAMP_SPREAD` of its centre stands is skipped with its lights
+ * unread (ADR-0115 B3c3: a scene off the furniture held round the player is not worked out).
  */
-export const planSceneHalos = (sink: MeshSink, here: (x: number, z: number) => boolean, groups: readonly SceneLampGroup[] = SCENE_LAMP_GROUPS): SceneLamp[] => {
+export const planSceneHalos = (sink: MeshSink, held: (block: string) => boolean, groups: readonly SceneLampGroup[] = SCENE_LAMP_GROUPS): SceneLamp[] => {
   const planned: SceneLamp[] = [];
-  for (const l of groups.flatMap((g) => g.lamps)) {
-    const glow = sceneLampGlow(l.key);
-    if (!glow || !here(l.at.x, l.at.z)) continue;
-    planHalo(sink, l.at, l.color, glow.size, glow.pool === null ? null : { y: groundY(l.at.x, l.at.z) + 0.24, size: glow.pool });
-    planned.push(l);
+  for (const g of groups) {
+    const spread: Box2 = { minX: g.centre.x - SCENE_LAMP_SPREAD, maxX: g.centre.x + SCENE_LAMP_SPREAD, minZ: g.centre.z - SCENE_LAMP_SPREAD, maxZ: g.centre.z + SCENE_LAMP_SPREAD };
+    if (!cellsOf(spread, PROP_BLOCK).some(held)) continue;
+    for (const l of g.lamps) {
+      const glow = sceneLampGlow(l.key);
+      if (!glow || !held(cellKey(l.at.x, l.at.z, PROP_BLOCK))) continue;
+      planHalo(sink, l.at, l.color, glow.size, glow.pool === null ? null : { y: groundY(l.at.x, l.at.z) + 0.24, size: glow.pool });
+      planned.push(l);
+    }
   }
   return planned;
 };
