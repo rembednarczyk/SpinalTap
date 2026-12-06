@@ -2499,6 +2499,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: saved-cars.ts:51 zapisuje z aktu wsiadania tylko rodzaj i czas klipu. Po wczytaniu Seki od razu siedzi w aucie, bez dojścia i bez czekania przy drzwiach (weryfikator PR #1312, 3.12). Czas czekania ginął już wcześniej.
 - Status: nowy
 - Pakiet właściciela: sim (world/vehicle)
+- 6.12 weryfikator #1440: dotyczy też radiowozu Tessenu; zapis w 1. kroku aktu wsiadania, po wczytaniu przebieg inny od kroku 0 (auto z ulicy tak samo, dx 7,7 m po 300 krokach).
 
 ### G-1088 Seki przechodzi przez własne auto z fizyką
 - Ważność: S3 · Zasięg: auta gracza zostawione w mieście
@@ -2781,6 +2782,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: builtRoofOver kosztuje ok. 2,2 ms na klatkę przy 2100 kroplach (sonda w Node), z czego hallRoofOver ok. 0,77 ms; tak już na main 4ce11a0b (v1436 r2). Kandydat na indeks przestrzenny dachów
 - Status: nowy
 - Pakiet właściciela: engine
+
+### G-1141 Radiowóz nad basenem W-3 wisi pod lustrem wody (dno zamiast lustra w driveHeightAt)
+- Ważność: S3 · Zasięg: basen W-3, Nabrzeże
+- Opis: driveHeightAt nad blokiem wody basenu W-3 daje dno wykopu (-31,56 m), a nie lustro (-30,6 m); gondole radiowozu wisiałyby ok. 0,36 m pod lustrem, waterAt nie widzi wody (ADR-0116, notatka etapu 1). Od etapu 3 gracz może prowadzić radiowóz.
+- Status: nowy
+- Pakiet właściciela: sim
+
+### G-1142 Ruch uliczny staje za autem gracza zostawionym na pasie, nie wymija go
+- Ważność: S3 · Zasięg: całe miasto, auta gracza
+- Opis: Ruch traktuje każdą encję car jako przeszkodę (roomBeforePlayerCars) i jej nie wymija; aside działa tylko wobec ciała gracza. Auto gracza zostawione na pasie zatrzymuje kolumnę na stałe. Znalezione przy ADR-0116 etap 3 (syrena odłożona z tego powodu).
+- Status: nowy
+- Pakiet właściciela: sim
+
+### G-1143 Brak kontroli skanu: auto z fizyką postawione przez treść na pasie drogi
+- Ważność: S4 · Zasięg: skan glitchy, całe miasto
+- Opis: Propozycja kuratora k1440: rodzaj static-car-on-lane w tools/glitch-scan; obrys auta z fizyką postawionego na stałe przez treść gry nachodzi na pas drogi dla aut z OSM (także bez nazwy; pas = oś ± lanes × 3,25/2 albo szerokość BDOT10k), wyjątki: parkingi z mapy i drogi parking:*. Dziś 0 miejsc (radiowóz przeniesiony na parking w #1440), na łącznicy w40052407 był 1.
+- Status: nowy
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
