@@ -148,18 +148,23 @@ describe("a car striking someone on foot (ADR-0118)", () => {
     const over = record(sim, "VehicleRanOverBody");
     const struck = record(sim, "VehicleRanOver");
     const harm = record(sim, "DamageDealt");
-    roll(car, 6);
-    const floor = car.car.pos.y;
-    let lift = 0;
-    for (let i = 0; i < 200 && over.length < 4; i++) {
-      sim.step();
-      lift = Math.max(lift, car.car.pos.y - floor);
-    }
-    for (let i = 0; i < 60; i++) sim.step();
+    // The car's centre over the ground under it, highest over the pass, with the body and on the same road without it.
+    const highest = (c: Car, s: Simulation): number => {
+      roll(c, 6);
+      let top = -Infinity;
+      for (let i = 0; i < 180; i++) {
+        s.step();
+        top = Math.max(top, c.car.pos.y - ground(c.car.pos.x, c.car.pos.z).y);
+      }
+      return top;
+    };
+    const lift = highest(car, sim);
+    const bare = atTheWheel(6);
+    const lift0 = highest(bare.car, bare.sim);
     expect(struck).toHaveLength(0);
     expect(over.map((o) => o.wheel).sort()).toEqual([0, 1, 2, 3]);
-    expect(lift).toBeGreaterThan(0.03);
-    expect(lift).toBeLessThan(0.3);
+    expect(lift - lift0).toBeGreaterThan(0.03);
+    expect(lift - lift0).toBeLessThan(0.3);
     expect(harm.filter((h) => h.targetId === body.id).length).toBeLessThanOrEqual(4);
     // Where it lay: the car's body did not shove it.
     expect(Math.hypot(body.position.x - at.x, body.position.z - at.z)).toBeLessThan(1e-9);

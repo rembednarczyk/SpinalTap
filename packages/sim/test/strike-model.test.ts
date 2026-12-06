@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { deriveRandom } from "../src/rng/derive-random";
 import { frontOf, strikeKind } from "../src/world/vehicle/strike-front";
 import { impactRoll } from "../src/world/vehicle/strike";
-import { TEFFT, deathRisk, either, wallRisk } from "../src/world/vehicle/strike-risk";
+import { deathRisk, either, wallRisk } from "../src/world/vehicle/strike-risk";
 import { BODY_R, LYING, MU, type StrikeStart, type StrikeWorld, planStrike } from "../src/world/vehicle/strike-track";
 
 /*
@@ -13,6 +13,14 @@ import { BODY_R, LYING, MU, type StrikeStart, type StrikeWorld, planStrike } fro
 const G = 9.81;
 const flat: StrikeWorld = { floor: () => 0, wall: () => null };
 const kmh = (k: number): number => k / 3.6;
+/** Tefft (2011, AAA Foundation): the published risk of death by the impact speed (km/h), written out here, not read from the code. */
+const PUBLISHED = [
+  [37, 0.1],
+  [51, 0.25],
+  [68, 0.5],
+  [80, 0.75],
+  [93, 0.9],
+] as const;
 
 const start = (over: Partial<StrikeStart> & { seed: number }): StrikeStart => {
   const rng = deriveRandom(over.seed, "strike-model");
@@ -138,7 +146,7 @@ describe("the throw (Searle 1983/1993, Wood 1988)", () => {
 
 describe("the risk of death (Tefft 2011), drawn from the seed", () => {
   it("follows Tefft's points and rises with the speed", () => {
-    for (const [k, p] of TEFFT) expect(deathRisk(k)).toBeCloseTo(p, 9);
+    for (const [k, p] of PUBLISHED) expect(deathRisk(k)).toBeCloseTo(p, 9);
     expect(deathRisk(20)).toBeLessThan(deathRisk(30));
     expect(deathRisk(30)).toBeLessThan(0.1);
     expect(deathRisk(110)).toBeGreaterThan(0.9);
@@ -148,7 +156,7 @@ describe("the risk of death (Tefft 2011), drawn from the seed", () => {
   });
 
   it("kills the curve's share of a thousand seeds at 37, 51, 68 and 93 km/h, and the same seed the same way twice", () => {
-    for (const [k, p] of TEFFT.filter(([k]) => k !== 80)) {
+    for (const [k, p] of PUBLISHED.filter(([k]) => k !== 80)) {
       const risk = deathRisk(k);
       let killed = 0;
       for (let seed = 1; seed <= 1000; seed++) if (impactRoll(seed, 4_990_300, 1234) < risk) killed++;
