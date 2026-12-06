@@ -2713,6 +2713,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Rendering / NPR (packages/engine/src/npr), QA (e2e)
 - Test przyjęcia: e2e/npr-perf.spec.ts: migawka z kałużą zmienia się po cofnięciu wetReflection do kwantyzacji per kanał
 
+### G-1130 Auto podskakuje, gdy pod jego kołem pojawi się ciało
+- Ważność: S3 · Zasięg: stojące albo wolne auto, na którym koło trafia na nagle położone ciało (potrącenia ADR-0118, odłożone ciało)
+- Opis: Znalezisko autora rundy 2 potrąceń (#1427, 6.12): garb ciała ok. 0,2 m pojawia się pod oponą stojącego auta naraz, zawieszenie szarpie autem (obrót do 1,1 rad/s, koło 0,4–0,5 m/s przy przesunięciu 3 cm). Po #1427 koło nie zadaje już ciosu w takiej sytuacji, ale samo auto dalej podskakuje. Kierunek: garb narastający przez kilka kroków albo pominięcie ciała, które pojawiło się już pod kołem.
+- Status: zgłoszone (6.12, autor #1427)
+- Pakiet właściciela: packages/sim (run-over.ts, world-car.ts, hover/zawieszenie)
+- Test przyjęcia: test sim: ciało położone pod kołem stojącego auta nie daje obrotu nadwozia ponad 0,1 rad/s; pada na main
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
