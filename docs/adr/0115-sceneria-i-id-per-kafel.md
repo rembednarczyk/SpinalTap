@@ -1277,6 +1277,80 @@ Dowód jak tu: sonda wywołań przy imporcie `@seki/sim` pokazuje tylko sieć ru
 - Sieć ruchu dla systemów: fasada `traffic.ts` liczy całą sieć przy imporcie systemów. Gdy rejestr B3c będzie podawał sieć per kafel, systemy dostaną zwykłe tablice z rejestru zamiast eksportu fasady; dziś systemów nie ruszam (tor potrąceń). Nowy czytelnik sieci w gorącej pętli bierze fasadę albo zwykłą tablicę z `lazy`, nie `lazyArray`: pułapka `Proxy` na każdy odczyt kosztowała kilka procent kroku.
 - Trzy poziomy Alchemii są liczbami planu. Przy imporcie nowego NMT pod Alchemią pada `alchemia-levels.test.ts` i liczby trzeba poprawić razem z nim.
 
+#### Wykonanie (B3b3b2c, 6.12)
+**Pomiar przed zmianą (main 629cde8f, ta sama sonda wywołań co w B3b3b2b).** Import całego `@seki/sim`: 33 619 wywołań z 32 instrukcji najwyższego poziomu (import z hakami 10,5 s). Poza siecią ruchu (7522) i grafem Alchemii (indeks 8611, `metro-door` 143, `t1-dress`, `t2-dress`, nawigacja) wymuszały je sceny mapy świata: `plac-zamkowy-detail` 8960 (meble przez `streetPropsNear` i `gameClearance`), `katedralny-detail` 3058, `metro-detail` 2321, `kanal-underground` 1394, `district-targ` 763, `room-dressing-rooms` 162, `capsule-room` 90, `world-map` 56, `metro-nav` 24 i reszta detali placów (po kilka do kilkunastu), a poza mapą świata girlandy (`plac-zamkowy-festoons` 266, `market-festoons` 120) i `ck-stage` 15.
+
+**Podział.** Mapa świata ze swoimi scenami to 26 plików treści, więc według briefu krok dzieli się na dwa PR-y:
+- **B3b3b2c (ten PR, sim):** mapa świata i sceny, które wczytuje: detale placów, światła i radia scen, wnętrza, nawigacja metra i świata, pola chunków `terrain`, `decks` i `rooms`, pomieszczenia urządzone generatorem.
+- **B3b3b2d (sim):** indeks Alchemii z grafem nawigacji, `metro-door`, `t1-dress` i `t2-dress`, girlandy, `ck-stage` i indeks treści (plan niżej).
+
+**Rozwiązanie.**
+- Sceny przy pierwszej potrzebie (Lazy Load jako Virtual Proxy): detale Placu Zamkowego, Placu Katedralnego, Rynku, Grodzkiej, deptaku, Lubartowskiej, Placu po Farze, Placu Litewskiego, Dworca, targu i hali metra, kramy i żarówki Hebi, radia scen, `ROOM_DETAIL_SCENERY`, pokoje Trasy Podziemnej i pięć pomieszczeń urządzonych generatorem jako `lazyArray` (39 list). Pojedyncze miejsca przy ścianie (stół Tetsu, ławka Nobu, kiosk Lubartowskiej, lampa metra na Placu Zamkowym) jako `lazyFields`: zwykły obiekt z enumerowalnymi getterami nad jednym `lazy`, jak `lazyPoint`. Pomnik i Głaz Katowski Placu Katedralnego oraz pawilon B Dworca jako funkcje `katedralnyMonument()`, `glazKatowski()` i `dworzecMetro()`.
+- Grupy świateł scen (`lampGroup`): `id`, `centre` i `near` od razu, `lamps` jako getter nad `lazy`, więc `SCENE_LAMP_GROUPS` daje rendererowi zwykłe obiekty ze zwykłą tablicą świateł. Graf nawigacji metra i świata (`lazyNav`): enumerowalne gettery `nodes` i `edges` nad jednym grafem; streamer i wyszukiwanie poziomów biorą zwykły graf `worldNav()`.
+- Pola chunków mapy świata: `terrain`, `decks` i `rooms` jako gettery nad `lazy` (undefined, gdy chunk ich nie ma), obok `props` i `street` z B3b. `GroundField` kopiuje granice, teren i pomosty każdego chunka raz, do rekordów jednego kształtu, więc zapytanie o wysokość nie czyta gettera.
+- Wnętrza: `interiors()` daje zwykłą tablicę zwykłych pokoi (kopia pokoi Trasy Podziemnej), a `INTERIORS` to ta sama lista jako `lazyArray` dla czytelników jednorazowych. `interiors()` ma własną pamięć modułu zamiast `lazy`: wywołanie przez domknięcie `lazy`, wspólne dla całej treści, kosztowało `interiorAt` jedną trzecią więcej (niżej).
+- Podłoga pokoju kapsułowego (`CAPSULE_SITE.floor`, 1,22) jako liczba planu, jak poziomy Alchemii w B3b3b2b: czytają ją przy imporcie engine i kilka modułów sim. `capsuleFloorOfGround()` liczy ją z terenu, a `capsule-floor.test.ts` trzyma obie równe co do bitu.
+- `parked-cars` i `barrier-room` biorą trasy z `traffic-net.ts` (`trafficRoutes()`), nie z fasady. Fasadę czytają w grafie mapy świata już tylko systemy i indeks treści (B3b3b2d).
+
+**Czytelnicy (lekcja B3b3b2b).** Każdy przerobiony eksport sprawdzony u wszystkich czytelników w sim, engine, app i skanie:
+- gorący: `interiorAt` (sim co krok, engine co klatkę w dźwięku i widokach wnętrz) i `interiorFloorAt` (minimapa) czytają `interiors()`; `SceneLamps.update` czyta `lamps` grup przy każdym ruchu oka; `GroundField` czyta kopię chunków; wyszukiwanie poziomów i trasy przez piętra czytają `streamer.nav` (zwykły `worldNav()`);
+- jednorazowy (przy starcie albo budowie chunka): engine filtruje `INTERIORS` na poziomie modułu (W-3, Alchemia, podziemia, światła pokoi, dźwięk pokoi), `ROOM_DETAIL_SCENERY` (meble stałe), `SCENE_LAMP_GROUPS` (konstruktor `SceneLamps`, plan poświat), `SCENE_RADIOS` (głośniki), app `INTERIORS` (autozapis na zdarzenie, plan miasta), skan (`SCENE_LAMP_GROUPS`, `CAPSULE_SITE`), testy.
+
+**Co czyta import po zmianie (ta sama sonda).**
+- Sama mapa świata (`world-map`): 11 708 wywołań z 11 instrukcji zamiast 33 218 z 29 na main, import z hakami 2,0 s zamiast 5,3 s. Wszystkie z grafu Alchemii (indeks 8611, `metro-door` 3059, który wymusza wszystkie perony metra, nawigacja, `t1-dress`, `t2-dress`) i 5 wywołań `rawHeight` listy terenu chunków miejsc gry, jak w B3b3b2a.
+- Import całego `@seki/sim`: 29 611 wywołań z 15 instrukcji zamiast 33 619 z 32 (z hakami 4,0 s zamiast 5,6 s w tej samej serii): girlandy Placu Zamkowego 9504 (budują teraz jako pierwsze indeks rzeczy ulicy, który wcześniej budował `plac-zamkowy-detail`), graf Alchemii 11 708, fasada sieci ruchu 7523 (przez indeks treści i systemy), girlandy targu 860, `ck-stage` 16. To lista B3b3b2d.
+- Graf Alchemii czyta 20 z 23 chunków, w których stoją jej części i perony, więc mapa świata nad samymi duchami czeka na B3b3b2d (zapadka niżej).
+
+**Wynik równy main.** Sonda skrótów (`zz-b3b3b2c-digest`, poza commitem) jak w B3b3b2b, a do tego każdy eksport poza funkcjami z 18 modułów scen tego PR-u, pomnik, głaz i pawilon B, `interiors()`, `WORLD_NAV` i `worldNav()`, `ROOM_DETAIL_SCENERY`, skrytki oraz pola chunków (`tile`, `district`, `bounds`, `rooms`, `decks`, suma wysokości terenu, `cuts`, `vaults`, klucze postaci). Skróty są równe main 629cde8f w czterech kolejnościach pierwszych odczytów (886–985 kluczy): (a) z tabeli, (b) od leniwych scen tego PR-u w odwrotnej kolejności, (c) od pól chunków, wnętrz i nawigacji czytanych od końca, (d) najpierw symulacja z ziarnem 7 i 120 kroków, potem treść. Różnią się tylko nazwy trzech eksportów zamienionych na funkcje. Nowa gra `35503130`, 200 kroków `27118b66`, zapis `befe1c4fa2e9a2a3`, w (d) `1f670c4a` i `a2614cb101ac49c6`, jak w B3b3b2b.
+
+Pozostałe kontrole:
+- złoty hash bez zmian, `hashes:check` i `tables:check` (50 tabel) zielone;
+- skan zielony (344 testy), `pnpm scan:diff origin/main report`: suma 4803 → 4803, żaden klucz nie przybył ani nie ubył;
+- `SAVE_SCHEMA_VERSION` bez zmian (zapis bajt w bajt ten sam), migracja niepotrzebna;
+- testy sim, core i persistence (493 pliki, 3773 testy) oraz engine i app (448 plików, 3064 testy) zielone, `tools/code-health` i `tools/i18n-scan` zielone. Treść nie przeszła między plikami, więc wyjątki `i18n-scan` i baza skanu bez zmian.
+
+**Testy.**
+- `places-ghosts.test.ts`: mapa świata i 18 modułów jej scen wczytują się nad chunkami-duchami, gdy graf Alchemii jest już w pamięci, po wczytaniu kafli dają wartości miasta, a czytane wcześniej rzucają błąd z nazwą chunka. Zapadka: `world-map` i indeks treści bez grafu Alchemii dalej czytają duchy; gdy B3b3b2d je odblokuje, test pada i trzeba je przenieść do listy modułów nad duchami.
+- `world-map-lazy.test.ts`: import mapy świata i jej scen nie pyta mapy (wysokość, nawierzchnia, ściany, budynki, rzeczy ulicy, `rawHeight`, teren chunka) i nie liczy żadnej z 39 list; pierwszy odczyt pyta. Graf Alchemii i tabela miejsc wczytane przed pomiarem.
+- `lazy-hot-readers.test.ts`: `interiorAt`, `interiorFloorAt` i pętla świateł scen nie przechodzą przez pułapkę `lazyArray`, streamer ma zwykły graf, `GroundField` czyta teren i pomosty chunka raz, nie przy każdej wysokości.
+- `capsule-floor.test.ts`: podłoga pokoju kapsułowego równa gruntowi co do bitu.
+- Liczniki w dwóch ostatnich testach stoją za resetem rejestru i `vi.doMock` (wzorzec G-881): we wspólnym workerze treść z wcześniejszego pliku omijała podniesiony `vi.mock` i licznik pułapek był pusty. Pierwsza runda sond mutacyjnych to pokazała.
+
+**Sondy mutacyjne** (jedna zmiana w źródle; testy `places-ghosts`, `world-map-lazy`, `lazy-hot-readers`, `capsule-floor` w jednym workerze): 77, z nich 73 czerwone.
+- Każda leniwa wartość tego PR-u liczona od razu (64 miejsca, w tym starsze `props`, `street` i sceneria chunków w mapie świata): czerwone 60. Zielone cztery, wszystkie stoją na tym, co graf Alchemii liczy przy swoim imporcie (wejścia metra, kawałki P-1), więc w teście z grafem Alchemii wczytanym przed pomiarem nie pytają mapy: pawilon i lampa metra na Placu Zamkowym, pawilon B Dworca i zajęte miejsca P-1. Złapie je ten sam test po B3b3b2d.
+- `lampGroup` i `lazyFields` liczone od razu, pamięć `interiors()` wypełniona przy imporcie: czerwone.
+- Gorący czytelnik z powrotem na `Proxy`: `interiorAt` i `interiorFloorAt` na `INTERIORS`, pokoje Trasy Podziemnej bez kopii, światła hali metra jako `lazyArray`, streamer na `WORLD_NAV`, `GroundField` bez kopii chunków: czerwone (`lazy-hot-readers`).
+- Podłoga pokoju kapsułowego z terenu przy imporcie (czerwony `world-map-lazy`) albo o 1 cm inna (czerwony `capsule-floor`).
+- `parked-cars` albo `barrier-room` na fasadzie `traffic.ts`: czerwone (`places-ghosts`).
+
+**Czas i pamięć** (`pnpm bench:ab origin/main HEAD`, A = main 629cde8f, pary przemiennie):
+- sonda gorących czytelników, ciepło, µs na wywołanie (mediany 6 par po poprawce wnętrz): `interiorAt` 0,40 i 0,43 (dwa przebiegi gałęzi z 6 po 0,57–0,68, przebiegi main 0,397–0,404; ten sam rozrzut ma wariant ze stałą tablicą), `interiorFloorAt` 0,88 i 0,92, `GroundField.heightAt` 0,164 i 0,160, wyszukiwanie poziomów 22,0 i 22,4. Przed poprawką `interiorAt` przez `lazy` miał 0,62–0,73 wobec 0,39–0,51 na main (4 pary);
+- `SceneLamps.update` przy każdym ruchu oka (engine, 40 000 ruchów): +0,2% (6 par, load 1,1–1,2, połowa par −3,1…+1,8%), 7,87 i 7,95 µs; kopia świateł i środka grupy w `SceneLamps` nic nie zmieniała, więc engine zostaje bez zmian;
+- kroki miasta (900 kroków, ziarno 3, tłum „high”, po rozgrzewce): +1,6% (8 par, load 1,4–7,5, połowa par −2,1…+6,2%);
+- plik `determinism.test.ts` (dwa przebiegi Lublina): −1,3% (6 par, load 3,6–4,5, połowa par −2,9…+0,2%);
+- sesja bez renderera (import `@seki/sim`, `GameSession`, nowa gra, teleport na Nabrzeże i 30 kroków): +3,2% (6 par, load 3,4–4,4, połowa par −5,3…+4,4%). Mediany main i gałęzi: import 1644 i 1583 ms, `setup` 1322 i 1375 ms, nowa gra 683 i 689 ms, teleport i 30 kroków 167 i 175 ms; sterta po imporcie 93 i 92 MB, po nowej grze 247 i 245 MB, na końcu 256 i 259 MB;
+- testy scen, wnętrz, metra, gruntu i nawigacji (sim, app, engine, 15 plików): +1,9% (4 pary, load 3,2–3,6, połowa par −19,3…+2,2%).
+
+Start i pamięć prawie się nie zmieniają: import `@seki/sim` dalej liczy graf Alchemii, girlandy z indeksem rzeczy ulicy i sieć ruchu (B3b3b2d), a sesja czyta potem i tak całe miasto przy `Simulation.create`. Zysk tego kroku widać na imporcie samej mapy świata (wyżej).
+
+**Wzorce.**
+- Lazy Load (Fowler, PoEAA) jako Virtual Proxy (GoF): jak w B3b3b2b, a do tego `lazyFields` (rekord znanych pól nad jednym liczeniem) i `lazyNav`. Różnica: tablica, którą czyta gorąca pętla, nie jest `Proxy`, tylko zwykłą tablicą z funkcji z pamięcią (`interiors()`, `worldNav()`, `lamps` grupy, kopia chunków w `GroundField`). `INTERIORS` i `WORLD_NAV` to ta sama treść dla czytelników jednorazowych.
+- Spatial Partition (Nystrom) i Unreal World Partition: chunk mapy świata jest deskryptorem (id, granice, postacie z kotwicami) z treścią na pierwsze pytanie, jak `FWorldPartitionActorDesc`; test duchów odpowiada wczytywaniu komórek.
+- Memoizacja z grafem zależności: każda wartość liczy się raz, a kolejność pierwszych odczytów nie zmienia wyniku (cztery kolejności w sondzie skrótów). Różnica wobec zwykłej memoizacji: `interiors()` ma własną zmienną modułu zamiast wspólnego `lazy`, bo wywołanie wspólnego domknięcia w pętli co klatkę kosztowało (pomiar wyżej).
+- Stała wypieczona z testem zgodności (baked data): podłoga pokoju kapsułowego, jak poziomy Alchemii.
+
+**Plan B3b3b2d (sim).** Po nim import `@seki/sim` liczy tylko sieć ruchu przez fasadę dla systemów:
+- indeks Alchemii (`alchemia/index`: kawałki budynków z terenem, `front-plaza`, `terrace-steps`, `square`, `entrance`, `p2`, `front-shell`, `deptak-night`, `pavilion`), `alchemia/metro-door` (wymusza wszystkie perony metra przez `metro-platform` i `metro-pavilion`), `t1-dress`, `t2-dress` oraz graf nawigacji (`alchemia/nav`, `parking-nav`, `mall-nav`, `p2-nav`, `shelter-nav`, `front-nav`). Czytelnicy w mapie świata: `ALCHEMIA_PROPS` i `ALCHEMIA_CUTS`/`ALCHEMIA_VAULTS` (pola chunka), `ALCHEMIA_NAV` i `METRO_DOOR_LINK` (`worldNav`), `P1_CARS`, `T1_DETAIL`, `T2_DETAIL`, rzeczy frontu i parkingu w scenerii; w engine `P1_RAMP_GRADE` i rzeczy Alchemii przy starcie;
+- girlandy Placu Zamkowego i targu (`plac-zamkowy-festoons`, `market-festoons`), które budują indeks rzeczy ulicy (`streetPropsNear`);
+- `ck-stage` przez `world/passersby`;
+- indeks treści (`content/index.ts`): reeksport fasady sieci ruchu (`TRAFFIC_ROUTES` z `./traffic`) liczy sieć przy imporcie indeksu; czytelnicy indeksu poza systemami przechodzą na `traffic-net.ts` albo fasada zostaje tylko dla systemów;
+- po nim `world-map` i indeks treści przechodzą z zapadki do listy modułów nad duchami, a z testu `world-map-lazy` znika wczytywanie grafu Alchemii przed pomiarem. Cztery leniwe wartości, których sondy mutacyjne dziś nie łapią (pawilon i lampa metra na Placu Zamkowym, pawilon B Dworca, zajęte miejsca P-1), zaczną wtedy padać w tym teście.
+
+**Dług B3c (dopisany w B3b3b2c).**
+- Engine czyta sceny przy starcie (`ROOM_DETAIL_SCENERY`, `SCENE_LAMP_GROUPS`, `SCENE_RADIOS`, `INTERIORS` na poziomie modułu), więc w grze liczą się dalej przed pierwszą klatką. Rejestr B3c poda je per kafel.
+- Wspólne domknięcie `lazy` kosztuje w gorącej pętli (`interiorAt`: 0,60 wobec 0,40 µs na wywołanie). Gorący czytelnik dostaje funkcję z własną pamięcią albo kopię, jak `interiors()` i `GroundField`. `metroEntrances()` i `metroPlatforms()` z B3b3b2b to dalej `lazy`: do sprawdzenia tą samą sondą.
+- Podłoga pokoju kapsułowego jest liczbą planu. Przy imporcie nowego NMT pod Jezuicką 14 pada `capsule-floor.test.ts` i liczbę trzeba poprawić razem z nim.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
@@ -1366,7 +1440,7 @@ Bramki każdego commitu:
    - Test pojemności.
    - Zapis sprzed commitu wczytuje się tak samo (punkt 4).
    - Złoty hash podłogi bez zmian; przebieg Lublina zmienia się raz, z opisem w commicie.
-8. app: etap `city` w `prepare` czeka na pierścienie wokół startu. Kafle ładowane w `MAP_TILE_DRAW_RADIUS`, z ekranem błędu i ponowieniem (ryzyko z E1a). Podział: część A, B1, A2, C1, C2, B2, B3a (warstwa `map`, trasa GPS w plasterkach), B3b (sim per kafel: B3b1 teren i nawierzchnie, B3b2 treść ulicy: B3b2a drogi, parkingi i drogi serwisowe, B3b2b bariery, fara, targ i meble; B3b3 miejsca, klucze i sceny: B3b3a mury, zabytki i klucze, B3b3b leniwe miejsca i sceny: B3b3b1 miejsca i treść postaci, B3b3b2 sceny: B3b3b2a sceny w grafie modułów miejsc, B3b3b2b plany dnia i tłum z siecią ruchu, metrem i placem Alchemii, B3b3b2c sceny mapy świata i indeks Alchemii), B3c (rejestr z częścią miasta).
+8. app: etap `city` w `prepare` czeka na pierścienie wokół startu. Kafle ładowane w `MAP_TILE_DRAW_RADIUS`, z ekranem błędu i ponowieniem (ryzyko z E1a). Podział: część A, B1, A2, C1, C2, B2, B3a (warstwa `map`, trasa GPS w plasterkach), B3b (sim per kafel: B3b1 teren i nawierzchnie, B3b2 treść ulicy: B3b2a drogi, parkingi i drogi serwisowe, B3b2b bariery, fara, targ i meble; B3b3 miejsca, klucze i sceny: B3b3a mury, zabytki i klucze, B3b3b leniwe miejsca i sceny: B3b3b1 miejsca i treść postaci, B3b3b2 sceny: B3b3b2a sceny w grafie modułów miejsc, B3b3b2b plany dnia i tłum z siecią ruchu, metrem i placem Alchemii, B3b3b2c sceny mapy świata, B3b3b2d indeks Alchemii, girlandy i indeks treści), B3c (rejestr z częścią miasta).
 9. sim: auta per kafel według decyzji z punktu 8 (osobny PR, zmiana treści, `scan:diff`, kurator).
 
 ## Konsekwencje
