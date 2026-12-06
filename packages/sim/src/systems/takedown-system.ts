@@ -183,6 +183,7 @@ const kill = (ctx: SimContext, target: Target, player: Entity, fought: boolean):
   target.health = { current: 0, max: target.health.max };
   target.lastHitBy = player.id;
   target.lastHitStyle = "stealth";
+  target.lastHitCause = "takedown";
   ctx.bus.emit("DamageDealt", { sourceId: player.id, targetId: target.id, amount, critical: false, zone: "torso", at: chestOf(target) });
 };
 

@@ -99,6 +99,7 @@ export const blow = (ctx: SimContext, b: Entity, p: number, u: number, by: Entit
   }
   if (b.ai && !b.unconscious) b.ai.alerted = true;
   if (!b.health) return false;
+  b.lastHitCause = "struck";
   const harm = Math.max(1, Math.round(b.health.max * harmShare(p)));
   const fatal = u < p || harm >= b.health.current;
   const amount = Math.min(harm, b.health.current - 1);
@@ -114,6 +115,7 @@ export const kill = (ctx: SimContext, b: Entity, by: EntityId, driver: Entity | 
   if (!b.health || b.health.current <= 0) return;
   const amount = b.health.current;
   if (driver) b.lastHitBy = driver.id;
+  b.lastHitCause = "struck";
   b.health = applyDamage(b.health, amount);
   ctx.bus.emit("DamageDealt", { sourceId: by, targetId: b.id, amount, critical: true, zone: "torso", at: { ...b.position }, dir });
 };
