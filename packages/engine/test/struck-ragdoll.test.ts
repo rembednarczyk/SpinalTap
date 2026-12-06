@@ -165,6 +165,23 @@ describe("free after the rest", () => {
   });
 });
 
+describe("lying on a slope", () => {
+  it("stands on a camber of 1 in 8 (Coulomb's friction): no creeping down it", () => {
+    const plan = planThrow({ speed: 12 });
+    const slope = (x: number): number => 0.125 * x;
+    let at: { x: number; z: number } | null = null;
+    let most = 0;
+    const rd = run(plan, worldOf(8, undefined, slope), 1 / 60, plan.rest.t + 4, (r, t) => {
+      if (t < plan.rest.t + 0.3) return;
+      const m = hipsMid(r.p);
+      at ??= { x: m.x, z: m.z };
+      most = Math.max(most, Math.hypot(m.x - at.x, m.z - at.z));
+    });
+    expect(rd.mode).toBe("asleep");
+    expect(most).toBeLessThan(0.03);
+  });
+});
+
 describe("getting up (`up`)", () => {
   it("eases from the ragdoll's pose into the get-up clip: no joint jumps", () => {
     const plan = planThrow({ speed: 12 });
