@@ -1,4 +1,5 @@
 import type { TrafficDensity } from "../content/traffic";
+import { type PoliceDispatch, freshDispatch } from "./police-unit";
 import type { BoardCrime } from "./street-crime-types";
 import type { CameraMode, CrimeKind, DifficultyProfile, DisturbanceKind, DrivingAssist, DomainEvents, DomainState, EntityId, EventBus, HeatLevel, InputFrame, MicroEventKind, Vec3 } from "@seki/core";
 import type { World } from "miniplex";
@@ -83,6 +84,8 @@ export interface SessionState {
    * systems never make them again this session. Not saved: the background is not, a load brings them back.
    */
   runDown: Set<EntityId>;
+  /** Calls to Tessen and its patrol cars on them (ADR-0116 stage 5a). Transient, not saved: a load puts every patrol back on its beat. */
+  police: PoliceDispatch;
 }
 
 /**
@@ -223,6 +226,7 @@ export const freshSession = (): SessionState => ({
   drivingAssist: "full",
   onFoot: null,
   runDown: new Set(),
+  police: freshDispatch(),
 });
 
 /** Mutable holder for the immutable domain state, plus a dirty marker for quest evaluation. */
