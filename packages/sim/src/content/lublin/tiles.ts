@@ -1,32 +1,18 @@
-import { MAP_TILE_LAYERS, type MapTileIndex, type MapTileLayer, type MapTilePort, type MapTileSyncPort, checkMapTileFormat } from "@seki/core";
+import { type MapTileId, type MapTileIndex, type MapTileLayer, type MapTilePort, type MapTileSyncPort, MAP_TILE_DRAW_RADIUS, mapTilesWithin } from "@seki/core";
+import { type MapTileContent, MapTileRegistry } from "./tile-registry";
 import { type LublinTables, setLublinTables } from "./tile-slot";
-import type { LublinChunkData, LublinMapChunkData, LublinPropTable } from "./types";
+
+export { type MapTileContent, MapTileRegistry } from "./tile-registry";
 
 /**
  * The city's tables from its map tiles (ADR-0114 E1a), through `MapTilePort`: the index, then
  * every tile's layers. The chunks come in the city's order whatever order the tiles arrive in
  * (each chunk's `order` in the index), and the furniture is keyed in it; the map's layer
- * (ADR-0115 B3) in the same order.
+ * (ADR-0115 B3) in the same order. The registry over every tile (ADR-0115 B3c), plain tables.
  */
 export const tablesFromTiles = (index: MapTileIndex, layer: (id: string, layer: MapTileLayer) => unknown): LublinTables => {
-  checkMapTileFormat(index.format, "map/index.json");
-  const placed: { chunk: LublinChunkData; map: LublinMapChunkData; order: number }[] = [];
-  const props: Record<string, LublinPropTable[string]> = {};
-  for (const t of index.tiles) {
-    const [chunks, furniture, map] = MAP_TILE_LAYERS.map((l) => {
-      const json = layer(t.id, l) as { format?: unknown };
-      checkMapTileFormat(json.format, `map/${t.id}.${l}.json`);
-      return json;
-    }) as [{ chunks: LublinChunkData[] }, { props: LublinPropTable }, { chunks: LublinMapChunkData[] }];
-    if (chunks.chunks.length !== t.chunks.length) throw new Error(`map/${t.id}.chunks.json: ${chunks.chunks.length} chunks, the index lists ${t.chunks.length}`);
-    if (map.chunks.length !== t.chunks.length) throw new Error(`map/${t.id}.map.json: ${map.chunks.length} chunks, the index lists ${t.chunks.length}`);
-    chunks.chunks.forEach((chunk, i) => placed.push({ chunk, map: map.chunks[i]!, order: t.chunks[i]!.order }));
-    Object.assign(props, furniture.props);
-  }
-  placed.sort((a, b) => a.order - b.order);
-  const ordered: Record<string, LublinPropTable[string]> = {};
-  for (const { chunk } of placed) if (props[chunk.id]) ordered[chunk.id] = props[chunk.id]!;
-  return { chunks: placed.map((p) => p.chunk), props: ordered, map: placed.map((p) => p.map) };
+  const content = new Map(index.tiles.map((t) => [t.id, { chunks: layer(t.id, "chunks"), props: layer(t.id, "props") }]));
+  return new MapTileRegistry(index, (id) => layer(id, "map"), content).tables;
 };
 
 /** Installs the city from the disk (tests, tools), before its modules load. */
@@ -35,13 +21,55 @@ export const installMapTiles = (port: MapTileSyncPort): void => {
   setLublinTables(tablesFromTiles(index, (id, layer) => port.load(id, layer)));
 };
 
+/** A tile's content layers from the port, both at once. */
+const contentOf = async (port: MapTilePort, id: MapTileId): Promise<MapTileContent> => {
+  const [chunks, props] = await Promise.all([port.load(id, "chunks"), port.load(id, "props")]);
+  return { chunks, props };
+};
+
+/**
+ * Opens the registry from the server (ADR-0115 B3c) and installs its tables: the index, the `map` layer
+ * of every tile, and the content of the tiles within `MAP_TILE_DRAW_RADIUS` of `at`, or of every tile
+ * without it, all fetched at once. Rejects when any of them cannot be had.
+ */
+export const openMapTiles = async (port: MapTilePort, at?: { readonly x: number; readonly z: number }): Promise<MapTileRegistry> => {
+  const index = await port.index();
+  const first = at ? mapTilesWithin(index, at.x, at.z, MAP_TILE_DRAW_RADIUS) : index.tiles.map((t) => t.id);
+  const [maps, content] = await Promise.all([
+    Promise.all(index.tiles.map(async (t) => [t.id, await port.load(t.id, "map")] as const)),
+    Promise.all(first.map(async (id) => [id, await contentOf(port, id)] as const)),
+  ]);
+  const map = new Map(maps);
+  const registry = new MapTileRegistry(index, (id) => map.get(id), new Map(content));
+  setLublinTables(registry.tables);
+  return registry;
+};
+
+/**
+ * Brings the tiles in through the port, each once both its layers arrived, whatever order they come in.
+ * A tile in or on its way is not fetched again. One that cannot be had stays out and is named again by
+ * `toEnter` (Retry, Nygard, "Release It!": the caller asks again); the rest come in, and the promise
+ * rejects after all settled, naming the tiles that failed.
+ */
+export const enterMapTiles = async (registry: MapTileRegistry, port: MapTilePort, ids: readonly MapTileId[]): Promise<void> => {
+  const asked = ids.filter((id) => registry.ask(id));
+  const results = await Promise.allSettled(
+    asked.map(async (id) => {
+      try {
+        registry.enter(id, await contentOf(port, id));
+      } catch (e) {
+        registry.failed(id);
+        throw new Error(`map tile ${id}: ${(e as Error).message}`, { cause: e });
+      }
+    }),
+  );
+  const errors = results.flatMap((r) => (r.status === "rejected" ? [(r.reason as Error).message] : []));
+  if (errors.length) throw new Error(`map tiles not loaded: ${errors.join("; ")}`);
+};
+
 /**
  * Installs the city from the server (the game's `boot.ts`), every tile at once, before the game's
- * modules load: E1a keeps the whole city in memory as before; loading round the player is E1c.
+ * modules load: the import of the simulation still reads every tile (the traffic's net, ADR-0115 B3c),
+ * so the registry starts with the whole city in.
  */
-export const installMapTilesAsync = async (port: MapTilePort): Promise<void> => {
-  const index = await port.index();
-  const loaded = new Map<string, unknown>();
-  await Promise.all(index.tiles.flatMap((t) => MAP_TILE_LAYERS.map(async (l) => loaded.set(`${t.id}/${l}`, await port.load(t.id, l)))));
-  setLublinTables(tablesFromTiles(index, (id, layer) => loaded.get(`${id}/${layer}`)));
-};
+export const installMapTilesAsync = async (port: MapTilePort): Promise<MapTileRegistry> => openMapTiles(port);

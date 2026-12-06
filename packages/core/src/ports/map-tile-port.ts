@@ -40,6 +40,14 @@ export const SCENERY_NEAR_RADIUS = 700;
 export const SCENERY_NEAR_UNLOAD_RADIUS = SCENERY_NEAR_RADIUS + MAP_TILE_SIZE / 4;
 
 /**
+ * Tiles with a chunk this near the player are held for drawing (ADR-0115 point 1, B3c): every chunk
+ * the scenery's far ring still holds, to its unload radius, has its tile's content in memory. Kept
+ * until past `MAP_TILE_DRAW_UNLOAD_RADIUS`, a quarter tile further, as the rings are.
+ */
+export const MAP_TILE_DRAW_RADIUS = SCENERY_FAR_UNLOAD_RADIUS;
+export const MAP_TILE_DRAW_UNLOAD_RADIUS = MAP_TILE_DRAW_RADIUS + MAP_TILE_SIZE / 4;
+
+/**
  * The layers of a tile, a file each: the chunks, then the street furniture laid over them, and the
  * chunks cut down to what the city map draws and names (ADR-0115 B3), the light index the game
  * holds of every tile while the rest is there only round the player.
@@ -116,6 +124,17 @@ const reach = (b: MapTileBounds, x: number, z: number): number => Math.hypot(Mat
  */
 export const mapTilesWithin = (index: MapTileIndex, x: number, z: number, radius: number): MapTileId[] =>
   index.tiles.filter((t) => t.chunks.some((c) => reach(c.bounds, x, z) <= radius)).map((t) => t.id);
+
+/** Distance from (x, z) to a tile's nearest chunk (0 inside one). */
+export const mapTileReach = (tile: MapTileEntry, x: number, z: number): number => Math.min(...tile.chunks.map((c) => reach(c.bounds, x, z)));
+
+/**
+ * The tiles to hold round (x, z), given those held now (ADR-0115 B3c), in index order: a tile comes in
+ * once a chunk of it is within `radius`, and a held one stays until none is within `keep`, so a player
+ * on the line does not load and drop it by turns (hysteresis, as the streamer's and the scenery's rings).
+ */
+export const mapTilesHeld = (index: MapTileIndex, x: number, z: number, held: ReadonlySet<MapTileId>, radius = MAP_TILE_DRAW_RADIUS, keep = MAP_TILE_DRAW_UNLOAD_RADIUS): MapTileId[] =>
+  index.tiles.filter((t) => mapTileReach(t, x, z) <= (held.has(t.id) ? keep : radius)).map((t) => t.id);
 
 /** A file of another format is an error: the reader names both versions. */
 export const checkMapTileFormat = (format: unknown, what: string): void => {
