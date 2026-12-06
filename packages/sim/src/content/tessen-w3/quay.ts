@@ -5,6 +5,7 @@ import { lazyArray } from "../lazy";
 import { barrierLine, barrierSolids, box, slabTop, unseenWall } from "./parts";
 import {
   W3_BASIN,
+  W3_BASIN_WATER,
   W3_FENCE,
   W3_FENCE_S0,
   W3_FENCE_SW,
@@ -12,7 +13,6 @@ import {
   W3_PIER,
   W3_QUAY_WALL,
   W3_VEHICLE_GATE,
-  W3_WATER_Y,
   W3_WICKET,
   W3_Y,
 } from "./site";
@@ -186,7 +186,7 @@ const quayAndPier = (): StaticProp[] => {
     // ends, over the terrain's last cell sloping into it (to the grid's columns at x 2507.5, 2592.5).
     box(W3_BASIN.minX - 0.5, W3_BASIN.maxX + 0.5, foot(2550, BASIN_WALL), 0, BASIN_WALL - 0.25, W3_BASIN.minZ, "concrete"),
     slabTop(W3_BASIN.minX - 0.5, W3_BASIN.maxX + 0.5, 450, BASIN_WALL - 0.25, 0, 0.3, "concrete"),
-    water(W3_BASIN.minX, W3_BASIN.maxX, W3_BASIN.minZ, W3_BASIN.maxZ + 1.5, W3_WATER_Y),
+    water(W3_BASIN_WATER.minX, W3_BASIN_WATER.maxX, W3_BASIN_WATER.minZ, W3_BASIN_WATER.maxZ, W3_BASIN_WATER.y),
   ];
 };
 

@@ -5,7 +5,7 @@ import { W3_WATER_Y } from "../src/content/tessen-w3/site";
 import { TRAFFIC_LANES, pointAt } from "../src/content/traffic";
 import { WORLD_CHUNKS, WORLD_METRO } from "../src/content/world-map";
 import type { SimContext } from "../src/world/context";
-import { driveHeightAt } from "../src/world/drive-surface";
+import { driveHeightAt, roadHeightAt } from "../src/world/drive-surface";
 import { GroundField } from "../src/world/ground";
 import { attitude } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
@@ -117,6 +117,33 @@ describe("the patrol car on Lublin's ground (ADR-0116 stage 1)", () => {
     const deck = driveHeightAt(FIELD, 2454, 424);
     expect(deck).toBeGreaterThan(floor + 3);
     expect(GROUND.waterAt!(2454, 424, deck + 1)).toBe(false);
+  });
+
+  it("drives on a set piece's water block where it is over the ground, knowing it is over water: not on the floor dug under it (G-1141)", () => {
+    // Every water block of the world's set pieces (W-3's basin over its floor dug to -31.6 m), on a 1 m grid.
+    const blocks = WORLD_CHUNKS.flatMap((c) => c.props).filter((p) => p.view.kind === "water");
+    expect(blocks.length).toBeGreaterThan(0);
+    let wet = 0;
+    for (const p of blocks) {
+      const size = p.view.kind === "water" ? p.view.size : { x: 0, z: 0 };
+      for (let x = p.center.x - size.x / 2; x <= p.center.x + size.x / 2; x += 1) {
+        for (let z = p.center.z - size.z / 2; z <= p.center.z + size.z / 2; z += 1) {
+          const ground = roadHeightAt(FIELD, x, z);
+          const floor = driveHeightAt(FIELD, x, z);
+          // Where the bank stands over the water, the bank; where the ground is under it, its surface.
+          expect(floor, `${x},${z}`).toBeCloseTo(Math.max(ground, p.center.y), 6);
+          if (ground >= p.center.y) continue;
+          expect(GROUND.waterAt!(x, z, floor + 1), `${x},${z}`).toBe(true);
+          wet++;
+        }
+      }
+    }
+    expect(wet).toBeGreaterThan(1500);
+    // The patrol car in the basin's middle hovers over its surface, its pods never under it.
+    const car = newCar("tessen-hover", 2550, W3_WATER_Y, 466, 0);
+    for (let i = 0; i < 120; i++) driveCar(car, { throttle: 0, brake: 0, steer: 0, handbrake: true }, GROUND, DT);
+    expect(car.hover!.water).toBe(true);
+    expect(Math.abs(car.pos.y - POD - W3_WATER_Y - TESSEN_HOVER.repulsors.hover)).toBeLessThan(0.03);
   });
 
   it("drives down the ramp to Alchemia's P-1 onto its floor, never under the ramp's surface (G-1016's floors)", () => {

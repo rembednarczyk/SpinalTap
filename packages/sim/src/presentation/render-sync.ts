@@ -133,6 +133,8 @@ export class RenderSync {
         ...(e.mantle ? { climb: 1.5 } : {}),
         // Knocked out by a takedown (ADR-0065): the renderer's knockout poses (G-449).
         ...(e.unconscious ? { unconscious: true } : {}),
+        // A body left lying dead (ADR-0119 E0): the renderer holds its death pose while it is here.
+        ...(e.downed?.dead ? { dead: true as const } : {}),
         // Hurt (ADR-0090 point 14): the renderer's injured walk and stance, from the health left.
         ...hurtOf(e),
         // In a takedown's grab (ADR-0075 stage 2): the renderer's grab clips.

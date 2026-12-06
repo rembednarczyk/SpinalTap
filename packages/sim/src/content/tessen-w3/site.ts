@@ -105,6 +105,11 @@ export const W3_TRESTLES: readonly number[] = [2444, 2465, 2484];
 /** The basin dug off the river (P9): its mouth along the north-west corner, where it meets the river. */
 export const W3_BASIN: W3Rect = { minX: 2508, maxX: 2592, minZ: 452, maxZ: 478 };
 export const W3_BASIN_MOUTH: W3Rect = { minX: 2506, maxX: 2534, minZ: 464, maxZ: 480 };
+/**
+ * The basin's open water: its surface at the river's over the dug floor, 1.5 m on past its north edge into
+ * the river. One rectangle for the water drawn (`quay.ts`) and the surface vehicles drive over (G-1141).
+ */
+export const W3_BASIN_WATER: W3Rect & { readonly y: number } = { ...W3_BASIN, maxZ: W3_BASIN.maxZ + 1.5, y: W3_WATER_Y };
 /** The pickup yard along the basin and the east yard (parking, the gatehouse). */
 export const W3_PICKUP: W3Rect = { minX: 2500, maxX: 2606, minZ: 440, maxZ: 452 };
 export const W3_EAST_YARD: W3Rect = { minX: 2572, maxX: 2606, minZ: 392, maxZ: 440 };
