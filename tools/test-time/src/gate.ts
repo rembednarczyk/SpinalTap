@@ -1,7 +1,7 @@
 /**
  * The time gate of single tests (ADR-0083 step 2): a pull request fails when one of its tests takes
- * more than half of its time limit, or more than 30% longer than the median of the last green runs
- * of main. The slowdown fails in the pull request that brings it, with room left, before any test
+ * more than half of its time limit, or more than 30% longer than the median of the last runs of main
+ * with times (`reference.ts`). The slowdown fails in the pull request that brings it, with room left, before any test
  * runs into its limit in the next, innocent one (`props.test` on 15.11). Exceptions only by the
  * explicit list (`exceptions.ts`), each with its reason. The limits hold at main's pace: a slow
  * runner's times are divided by its shard's pace, at most 1.5 (2.12, `LIMIT_PACE_MAX`). Pure
@@ -41,7 +41,7 @@ export const GROWTH = 0.3;
  */
 export const GROWTH_FLOOR_MS = 1000;
 
-/** How many green runs of main the median is taken over, at most (`ci.yml` downloads them). */
+/** How many runs of main the median is taken over, at most (`reference.ts` downloads them). */
 export const REFERENCE_RUNS = 5;
 
 /**
@@ -215,7 +215,7 @@ export const errors = (g: Gate): string[] =>
 export const gateSummary = (g: Gate): string => {
   const lines = ["## Single tests (ADR-0083)", ""];
   lines.push(
-    `A new test fails over ${LIMIT_SHARE * 100}% of its limit, any test over ${HARD_SHARE * 100}%, at main's pace: its time over its shard's pace, at most ${LIMIT_PACE_MAX} (limit scales ${g.scales.map((p) => p.toFixed(2)).join(", ")}); a test over ${GROWTH * 100}% and ${s(GROWTH_FLOOR_MS)} s slower than the median of main scaled by the pace of the shard that ran it is reported, not failed (paces ${g.paces.map((p) => p.toFixed(2)).join(", ")}; ${g.runs} green run${g.runs === 1 ? "" : "s"} of main with test times, ${g.compared} tests compared).`,
+    `A new test fails over ${LIMIT_SHARE * 100}% of its limit, any test over ${HARD_SHARE * 100}%, at main's pace: its time over its shard's pace, at most ${LIMIT_PACE_MAX} (limit scales ${g.scales.map((p) => p.toFixed(2)).join(", ")}); a test over ${GROWTH * 100}% and ${s(GROWTH_FLOOR_MS)} s slower than the median of main scaled by the pace of the shard that ran it is reported, not failed (paces ${g.paces.map((p) => p.toFixed(2)).join(", ")}; ${g.runs} run${g.runs === 1 ? "" : "s"} of main with test times, ${g.compared} tests compared).`,
     "",
   );
   const row = (b: Breach, reason = "") => `| ${b.test} | ${b.kind} | ${what(b)} |${reason ? ` ${reason} |` : ""}`;
