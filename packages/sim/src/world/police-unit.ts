@@ -1,5 +1,7 @@
-import type { DriveInput, EntityId, Vec3 } from "@seki/core";
-import type { LanePath } from "./police-lanes";
+import type { DriveInput, Vec3 } from "@seki/core";
+import type { PoliceCall, PoliceUnit } from "./components/police";
+
+export type { PoliceCall, PoliceStage, PoliceUnit } from "./components/police";
 
 /*
  * A patrol car of Tessen's on a call (ADR-0116 §4, stage 5a). Pattern: State (GoF; Nystrom, "Game
@@ -12,37 +14,8 @@ import type { LanePath } from "./police-lanes";
  * puts every patrol back on its beat.
  */
 
-/** The stages of a unit on a call, in their order. */
-export type PoliceStage = "respond" | "arrive" | "dismount" | "engage" | "remount" | "return";
-
-/** A call to Tessen (ADR-0116 §4): where, what for (a crime of the board foiled: the place to secure) and for how long (s). */
-export interface PoliceCall {
-  readonly at: Vec3;
-  readonly kind: "secure";
-  readonly seconds: number;
-}
-
 /** How long a unit secures the place of a crime foiled (s): "some 60 s" (ADR-0116 §4). */
 export const SECURE_SECONDS = 60;
-
-/** A unit on a call: its beat, the call, its stage and its way. Unsaved (stage 5a). */
-export interface PoliceUnit {
-  /** The beat it left (`patrolBeats`), its id the patrol's (`patrolId`). */
-  readonly unit: number;
-  readonly id: EntityId;
-  readonly call: PoliceCall;
-  stage: PoliceStage;
-  /** The way it drives now (to the call, or back to its beat), and how far along it it is (m). */
-  path: LanePath;
-  along: number;
-  /** Seconds left of a timed stage; seconds it has not got on while driving. */
-  left: number;
-  stuck: number;
-  /** Seconds it keeps off the physics after it gave up stuck (it drives on unseen meanwhile). */
-  ghost: number;
-  /** Its driver's controls this step (the car's physics reads them, `vehicle-system`). */
-  input: DriveInput;
-}
 
 /** The calls not yet answered and the units on theirs. Transient, not saved (stage 5a). */
 export interface PoliceDispatch {

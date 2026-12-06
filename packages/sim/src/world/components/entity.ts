@@ -1,5 +1,4 @@
 import type { ActivityId, CarPose, EnemyTypeId, EntityId, FactionId, Health, LevelBand, Slope, StyleKind, Vec3, VehicleModel, ViewDescriptor } from "@seki/core";
-import type { PoliceUnit } from "../police-unit";
 import type { CarState } from "../vehicle/state";
 import type { EjectedDriver } from "../vehicle/thrown-types";
 import type { Struck } from "../vehicle/thrown-types";
@@ -12,6 +11,7 @@ import type { Device, HackEffects } from "./devices";
 import type { DoorLeaf, Elevator, ElevatorGate, Interactable, LadderDef, Shuttle } from "./interaction";
 import type { Climbing, JumpState, Mantle } from "./movement";
 import type { PerkState } from "./perks";
+import type { PoliceUnit } from "./police";
 import type { Scheduled } from "./schedule";
 import type { VehicleState } from "./vehicle";
 

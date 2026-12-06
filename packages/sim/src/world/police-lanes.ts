@@ -3,6 +3,9 @@ import { TRAFFIC_ROUTES, type TrafficRoute, pointAt, projectOn } from "../conten
 import { slice } from "../content/traffic-lane";
 import { bezier, onCarriageway, tightest } from "../content/traffic-junctions";
 import { lazy } from "../content/lazy";
+import type { LanePath } from "./components/police";
+
+export type { LanePath } from "./components/police";
 
 /*
  * The graph of the car lanes Tessen's patrol cars drive on a call (ADR-0116 §4, stage 5a). The traffic's
@@ -196,17 +199,6 @@ export const nearestLanePoint = (x: number, z: number): (LanePoint & { readonly 
   }
   return best;
 };
-
-/** The way along the graph: its line, its length (m) and the speed of its route at each of its points (m/s). */
-export interface LanePath {
-  readonly points: readonly Pt[];
-  readonly speeds: readonly number[];
-  /** The arc length at each point (m). */
-  readonly cum: readonly number[];
-  readonly length: number;
-  /** Seconds to drive it at its routes' speeds, links at a turn's. */
-  readonly cost: number;
-}
 
 /** A binary min-heap of node ids by their `f`, the lower id first on a tie (a deterministic order). */
 class Open {
