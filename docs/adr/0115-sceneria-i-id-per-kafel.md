@@ -996,7 +996,7 @@ Pliki pomiaru: sonda `zz-b3b3-probe.test.ts` poza commitem, wyniki w raporcie ag
 - niezmiennik: obrys budynku najwyżej `BUILDING_OVERHANG` poza chunkiem, który go wpisuje, a każdy budynek w jednym chunku;
 - mury wczytywane chunk po chunku równe siatce wypełnionej od razu (`nearestWall` w obie strony i `inBuilding` na siatce 6,1 m przez każdy chunk z brzegiem) i przeglądowi wszystkich murów (siatka 41,3 m i punkty daleko poza mapą);
 - pierwsze pytanie do świeżych murów (nic jeszcze nie wczytano) równe całemu miastu: w narożnikach budynków wystających ponad 10 m poza swój chunk, na siatce 37,3 m, w miejscach z przeglądu kuratora i poza mapą;
-- zasięg: zapytanie czyta tylko chunki w odległości najbliższego muru + 2 komórki + `BUILDING_OVERHANG` od punktu, a `inBuilding` w komórce + `BUILDING_OVERHANG`;
+- zasięg: zapytanie czyta tylko chunki w odległości najbliższego muru + 2 komórki + `BUILDING_OVERHANG` od punktu, a `inBuilding` w komórce + `BUILDING_OVERHANG`; dla `againstWall` (`nearestWall` z `facing`) odległość to `max(d, d_facing)`, bo mur zwrócony do punktu bywa dalej niż najbliższy (dopisek k1415, test od B3b3b1);
 - przy rejestrze z chunkami tylko w tym zasięgu (reszta to duchy) wynik w miejscach z przeglądu kuratora (Brama Krakowska, Plac Zamkowy, nabrzeże Bystrzycy) i w rogach oraz środkach chunków jest równy całemu miastu; nabrzeże z samymi chunkami Nabrzeża też, a brak chunka pod punktem daje błąd z jego nazwą;
 - przypadki ułożone ręcznie: budynek wystający 35 m do komórek sąsiedniego chunka, budynek wystający 38 m do komórki na wschód od komórki pytanej wcześniej i zabytek wystający 30 m, przy którym stoi budynek sąsiedniego chunka (`landmarksNearIn` nad własnymi chunkami);
 - `landmarksNear` każdego budynku równe `nearLandmarks` całego miasta, a budynki przy zabytkach z listy kuratora (Brama Krakowska, Wieża Trynitarska, Archikatedra, Brama Grodzka, Dominikanie) znajdują je w osobnym grafie modułów z rejestrem, w którym są tylko chunki w 45 m od budynku. Trybunał, Zamek, Donżon i Kaplica nie mają budynku w `LANDMARK_CLEAR`;
@@ -1069,7 +1069,7 @@ B3b3b też nie mieści się w jednym PR-ze. Powód jest w grafie importów: każ
 
 **Sondy mutacyjne** (jedna zmiana w źródle; testy `places-lazy` i `places-tiles`): 16, z czego 11 czerwonych.
 - Czerwone: miejsce liczone od razu; kotwica zapomniana (chunk postaci z miejsca); kąt muru czytający teren; wartość liczona przy każdym odczycie; `x` punktu na ziemi przez getter; brak kontroli nawisu i kontrola z połową nawisu (budynek `w232362886` 23,7 m poza `stare-miasto-0-0`); klocek nad ziemią usuwa budynek (C1); jedna nagroda spotkania i jedno miejsce zlecenia pod kładką liczone od razu; kotwica miejsca przy murze przesunięta. Do tego zmiana w teście: zasięg odczytu murów z samego `d` daje 2 czerwone testy (punkt (757; 40) czyta chunk 80 m dalej niż `d + 2 komórki + nawis`, a przy duchach odczyt `stare-miasto-1-0`).
-- Zielone: funkcja liczenia trzymana po policzeniu (tylko pamięć); `SCHEDULES`, plany patroli, kąty grup terytoriów i `CROWD_SPOTS` liczone od razu. Na dzisiejszym grafie importów miejsca, które one czytają, i tak czytają przy imporcie sceny B3b3b2 (`plac-zamkowy-detail` przez meble ulicy i `gameClearance` czyta miejsca wszystkich postaci, a sieć ruchu przez `stopsAlong` meble i siedziska tłumu), więc ich lenistwo nie jest dziś widoczne. Złapie je test chunków-duchów z B3b3b2. Wartości są te same (czysta funkcja kafli).
+- Zielone: funkcja liczenia trzymana po policzeniu (tylko pamięć); `SCHEDULES`, plany patroli, kąty grup terytoriów i `CROWD_SPOTS` liczone od razu. Na dzisiejszym grafie importów miejsca, które one czytają, i tak czytają przy imporcie sceny B3b3b2 (`plac-zamkowy-detail` przez meble ulicy i `gameClearance` czyta miejsca wszystkich postaci, a sieć ruchu przez `stopsAlong` meble i siedziska tłumu), więc ich lenistwo nie jest dziś widoczne. Złapie je test chunków-duchów z B3b3b2. Wartości są te same (czysta funkcja kafli). Poprawka (v1415): `CROWD_SPOTS` nie pasuje do tego zdania. Liczone od razu czytają przy imporcie 98 punktów leniwych zamiast 64, więc ich lenistwo było widoczne, tylko test go nie sprawdzał. Od B3b3b2a sprawdza je `places-lazy`: tablica nie jest policzona po imporcie, a po odczycie jest.
 
 **Czas i pamięć (`pnpm bench:ab origin/main HEAD`, pary przeplatane, mediany bez zimnego przebiegu).**
 - Test sesji (import, start, nowa gra, teleport; 6 par, obciążenie 1,2–2,0): całość −1,3%; import 1571 → 1528 ms, sterta po imporcie 101 → 94 MB, start 1181 → 1236 ms, nowa gra 678 → 656 ms, sterta po nowej grze 240 → 242 MB, teleport 163 → 152 ms, sterta na końcu 248 → 257 MB. Zysk importu jest mały, bo czas importu biorą sceny B3b3b2 (sceny Alchemii, `car-wash-detail`, `tessen-w3/quay`, `brama-detail`, `plac-zamkowy-detail`) i sieć ruchu.
@@ -1091,6 +1091,108 @@ B3b3b też nie mieści się w jednym PR-ze. Powód jest w grafie importów: każ
 - Punkty testowe rejestru B3c z y miejsc `spotNear` i `againstWall` (nie tylko murów): końce pomostów Mełgiewskiej (2456,5; 296,6), (2408,5; 280), (2446,2; 246), (2420,1; 319,7), (2430,4; 272,9) i (2402,9; 265,4) oraz wiaduktu Zamkowej (727,7; 157,5), (732,2; 151,7), (763,6; 182,7), (732,9; 160,4), (737,9; 157,9), gdzie cichy brak sąsiada zmienia wysokość do 3,1 m i 1,47 m (k1403); kładka (1073,8; 161,6), Fara (676; 42,3), wylot Bramy Krakowskiej (487; −87,2). Baza: 0 różnic, przy duchu błąd.
 - `nearestWall` daleko od budynków ok. 1,5 raza wolniejsze niż na main (v1412): `ensure` na każdej komórce pierścienia. Do B3c: pamięć pustych komórek albo `ensure` raz na pierścień.
 - Punkt leniwy pamięta wartość bez unieważniania: przy kaflu zwolnionym i wczytanym na nowo wartość zostaje (czysta funkcja kafli, więc ta sama), ale trzyma pamięć. Rejestr B3c może zostawić punkty, bo treść i tak zostaje w pamięci (jak szablony katalogu, commit 8).
+
+#### Wykonanie (B3b3b2a, 5.12)
+B3b3b2 dzieli się na dwa PR-y według grafu importów:
+- **B3b3b2a (ten PR, sim):** sceny, które moduły miejsc z B3b3b1 wciągają importami. Po nim osiem z dziesięciu modułów miejsc wczytuje się nad samymi chunkami miejsc gry z B3b1.
+- **B3b3b2b (sim):** reszta sceny z terenem, meblami i murami przy imporcie (plan niżej). Dwa pozostałe moduły miejsc, `schedules` i `crowd`, czekają na nią, bo wciągają metro.
+
+**Pomiar przed zmianą (main ccacac90, node).** Pomiar był dwojaki:
+- sonda chunków-duchów: każdy moduł miejsc wczytany we własnym grafie z rejestrem, w którym treść ma tylko cztery chunki miejsc gry z B3b1 (`krakowskie-2-0`, `krakowskie-2-1`, `stare-miasto-0-0`, `stare-miasto-0-1`), a reszta to duchy;
+- sonda wywołań: hak w `groundY`, `rawHeight`, `surfaceY`, `onPaving` i murach, przypisany do modułu, którego najwyższy poziom wywołanie wymusza.
+
+Wszystkie dziesięć modułów pada nad duchami. Ścieżki:
+- `lublin/places`, `territory-groups`, `encounter-rewards` i `contract-hooks` padają przez `cleared-buildings` → `district-car-wash` → `car-wash-detail`;
+- `kanal-patrols` i `district-kanal` przez `brama-detail`;
+- `devices` przez scenę W-3 (`tessen-w3/quay`, `parts`, `tower-pipes`, `public`, `outside-dress`) oraz przez `alchemia/market` → `lift` → `foodhall` → `parking` (rampa P-1 na terenie), `p2` i `pavilion`;
+- `contract-plans` przez `district-m0` → `koi-back` i Alchemię;
+- `schedules` i `crowd` przez metro (`metro.ts` → `metro-platform` → `metro-pavilion`), dalej przez sceny mapy świata i sieć ruchu.
+
+Odczyty terenu przy imporcie samego modułu miejsc, dawniej i teraz:
+
+| moduł | wywołania terenu na main | import na main | wywołania po zmianie | import po zmianie |
+|---|---|---|---|---|
+| `lublin/places` | 446 | 681 ms | 5 | 396 ms |
+| `territory-groups` | 446 | 749 ms | 5 | 343 ms |
+| `kanal-patrols` | 505 | 783 ms | 5 | 366 ms |
+| `encounter-rewards` | 446 | 729 ms | 5 | 303 ms |
+| `contract-hooks` | 446 | 717 ms | 5 | 302 ms |
+| `district-kanal` | 505 | 776 ms | 5 | 371 ms |
+| `devices` | 814 | 621 ms | 5 | 288 ms |
+| `contract-plans` | 967 | 830 ms | 5 | 408 ms |
+
+Po zmianie zostaje tylko 5 odczytów `rawHeight` z własnej listy terenu przy jego imporcie, w chunkach miejsc gry. Czasy to import samego modułu w świeżym grafie z całym miastem (sonda wywołań, jeden przebieg na moduł, każdy w osobnym procesie). Obejmują transformację, więc to raport, a nie bramka.
+
+Teren musi być leniwy cały, nie tylko poza chunkami miejsc. Każde `groundY` przy imporcie, także w chunku miejsc gry, kształtuje teren chunka. Kształtowanie czyta sąsiadów w `TERRAIN_RANGE` (720 m), więc jedno wywołanie wciąga do 15 chunków (`brama-detail`).
+
+**Rozwiązanie.**
+- Sceny jako `lazyArray` (pierwsze użycie: indeks, `length`, iteracja, metoda):
+  - myjnia: `CAR_WASH_DETAIL`, `CAR_WASH_PROPS`, `CAR_WASH_SOLIDS`;
+  - Brama Krakowska: `BRAMA_SOLIDS`, `BRAMA_DETAIL`, a `BOOTH_STEAM` przez `ground`;
+  - W-3: `W3_EDGE_BARRIERS`, `W3_EDGE_PROPS`, `W3_TOWER_PROPS`, `W3_PUBLIC_PROPS`, `W3_OUTSIDE_DETAIL` i składające je `W3_PROPS`, `W3_BARRIERS`, `W3_SCENERY`;
+  - Alchemia: `P2_CUTTING_PIECES`, `PAVILION_PROPS`, `ALCHEMIA_MARKET_PROPS`;
+  - `DISTRICT_M0_PROPS`, `KOI_BACK_DETAIL`, `KOI_BACK_PROPS`.
+- Punkty z wysokością jako `lazyHeight` (`x` i `z` od razu, `y` przy pierwszym odczycie):
+  - w M0 grupy (`group`), punkty przy grupach (`on`), środek wraku (`WRECK_BODY.center`) i `WRECK_FOOT`;
+  - na podwórku Koi `KOI_KITCHEN_VENT`, a `KEG` bez terenu (`across`).
+- Stopa drabiny pawilonu: `lazy` z getterem `bottom` w `PAVILION_LADDER`.
+- Dwa cięcia grafu przez moduł-liść z samymi liczbami (Extract Module: wspólne stałe wyjęte do modułu bez importów treści, czyli Interface Segregation na poziomie modułów):
+  - `alchemia/shelter-room.ts`: prostokąt schronu, `HEBI_STASH_ZONE`, `inShelter`. Urządzenia i targ biorą je stąd, a `shelter.ts` eksportuje je dalej;
+  - `alchemia/parking-plan.ts`: obrys P-1 i jego otwory (`P1`, `P1_HALL_DOOR`, `P1_CAR_LIFT`, `P1_STAIR_DOWN`). Biorą je stąd `foodhall`, `p2` i `parking`, więc hala gastronomiczna i P-2 nie importują rampy P-1, która stoi na terenie.
+  - Eksporty starych modułów zostają (reeksport), więc engine i app czytają je jak dawniej.
+
+**Błędy na ścieżce błędu (znalezione testem chunków-duchów, poprawione w osobnym commicie).** Pierwszy odczyt przed wczytaniem kafla kończy się błędem z nazwą chunka. Dwa stany częściowe sprawiały jednak, że następny odczyt po wczytaniu dawał inny wynik:
+- `lazyArray` oznaczała tablicę jako policzoną przed liczeniem. Po błędzie zostawała pusta albo z połową elementów. Teraz błąd cofa stan, a następne użycie liczy od nowa.
+- `buildingWalls.load` dodawał chunk do wczytanych przed odczytem jego budynków. Po błędzie chunk był „wczytany” bez murów, a mur przy sake Hideo wychodził 44 m dalej zamiast 1,99 m. Teraz obrysy czyta się przed oznaczeniem.
+
+To ta sama klasa błędu, którą rejestr B3c musi wykluczyć we wszystkich pamięciach podręcznych: wpis „gotowe” dopiero po udanym liczeniu (dług niżej).
+
+**Wynik równy main.** Sonda skrótów (`zz-b3b3b2a-digest`, poza commitem) sprawdza:
+- JSON wszystkich eksportów treści `@seki/sim`;
+- postacie z kluczem, miejscem, kątem i chunkiem;
+- `GAME_PROPS`, `SEAT_SPOTS` i bryły wszystkich chunków;
+- skróty symulacji: nowa gra, 200 kroków i zapis.
+
+Skróty są równe main ccacac90 w trzech kolejnościach pierwszych odczytów: (a) z tabeli, (b) od leniwych scen tego PR-u w odwrotnej kolejności, (c) od modułów miejsc. Plik skrótów gałęzi i main jest bajt w bajt ten sam, z nową grą `35503130`, 200 krokami `27118b66` i zapisem `befe1c4fa2e9a2a3`. Pozostałe kontrole:
+- złoty hash bez zmian, a `hashes:check` i `tables:check` zielone;
+- `pnpm scan:diff origin/main report`: suma 4803 → 4803, żaden klucz nie przybył ani nie ubył;
+- `SAVE_SCHEMA_VERSION` bez zmian (zapis jest bajt w bajt ten sam), migracja niepotrzebna.
+
+**Testy** (`places-ghosts.test.ts`, 10 testów, razem ok. 5,7 s, każdy poniżej 0,7 s; do tego `places-lazy.test.ts` +2 i `places-tiles.test.ts`):
+- Każdy z ośmiu modułów miejsc (`lublin/places`, `territory-groups`, `kanal-patrols`, `encounter-rewards`, `contract-hooks`, `district-kanal`, `devices`, `contract-plans`) wczytuje się we własnym grafie nad rejestrem, w którym są tylko chunki miejsc gry z B3b1. Duchy chunków i ich meble rzucają błąd z nazwą chunka przy każdym polu poza id, dzielnicą i granicami.
+- Po wczytaniu kafli wartości modułu (wszystkie eksporty poza funkcjami, w JSON) są równe wartościom z grafu całego miasta.
+- W drugim świeżym grafie odczyt przed wczytaniem kafli rzuca błąd `chunk <id>: its tile is not loaded`. Po wczytaniu ten sam graf daje wynik miasta. Ta część złapała oba błędy na ścieżce błędu.
+- Wszystkie 8 testów modułów pada na źródłach main (sonda chunków-duchów wyżej).
+- Mury pytane przed wczytaniem kafli rzucają błąd z nazwą chunka. Po wczytaniu `nearestWall` z `facing` i bez niego jest równe miastu w czterech miejscach: sake Hideo, skrzynki Tetsu, kontener Genzō i przystanek Hideo.
+- `schedules` i `crowd` dalej padają nad duchami z błędem z nazwą chunka (zapadka: test pada, gdy B3b3b2b je odblokuje, a lista tego nie odnotuje).
+- `places-lazy`: tablica leniwa liczy się od nowa po nieudanym liczeniu. Po imporcie `@seki/sim` `lazyFilled(CROWD_SPOTS)` jest fałszem (v1415).
+- `places-tiles`: komentarz nad `PLACES` przywrócony. Doszły końce pomostów Mełgiewskiej (6 punktów), wiaduktu Zamkowej (5) i kładki (1073,8; 161,6) (k1415).
+
+**Sondy mutacyjne** (jedna zmiana w źródle; testy `places-ghosts`, `places-lazy`, `places-tiles`; zielona sonda porównana ze skrótami main): 27, z czego 26 czerwonych.
+- Czerwone, każda scena liczona od razu: `CAR_WASH_DETAIL`, `CAR_WASH_PROPS`, `CAR_WASH_SOLIDS`, W-3 (bariery i bryły nabrzeża, wieża, pas publiczny, detal z zewnątrz, `W3_PROPS`, `W3_SCENERY`). Każda z nich daje po 8 czerwonych testów modułów. `BRAMA_SOLIDS` i `BRAMA_DETAIL` dają po 3 (`kanal-patrols`, `district-kanal`, `contract-plans`). Przekop P-2, stopa drabiny, bryły pawilonu, rzeczy targu, grupa M0, punkt przy grupie, `DISTRICT_M0_PROPS`, wylot kuchni Koi, detal i bryły podwórka Koi dają po 1 (`contract-plans`).
+- Czerwone też: hala gastronomiczna znowu przez `parking` (cięcie grafu P-1), `lazyArray` bez cofnięcia stanu po błędzie i mury z chunkiem oznaczonym przed odczytem budynków (poprawki na ścieżce błędu).
+- `CROWD_SPOTS` liczone od razu w pierwszej rundzie było zielone. `lazyFilled` zwykłej tablicy też daje fałsz, więc sprawdzenie z v1415 nie odróżniało tablicy leniwej od zwykłej. Test czyta teraz tablicę na końcu i sprawdza, że dopiero wtedy jest policzona. Po tej poprawce mutacja jest czerwona.
+- Zielona: urządzenia biorą schron znowu przez `alchemia/market`. Skróty są równe main. Rzeczy targu są już leniwe, a `lift` i `foodhall` nie liczą niczego na terenie przy imporcie, więc ten import nie czyta duchów. Cięcie przez `shelter-room.ts` tylko zmniejsza graf `devices` (bez targu, windy, hali i P-1), a zabezpiecza przed następną sceną dodaną do tej ścieżki. Testu grafu modułów nie dodaję.
+
+**Czas i pamięć (`pnpm bench:ab origin/main HEAD`, pary przeplatane, mediany bez zimnego przebiegu).**
+- Test sesji (import `@seki/sim`, `GameSession`, nowa gra, teleport na Nabrzeże i 30 kroków; 6 par, obciążenie 2,4–7,4 na maszynie dzielonej z drugim agentem): całość −2,8% (połowa par −3,7…−2,0%). Import 1802 → 1793 ms, sterta po imporcie 92 → 92 MB. Ustawienie sesji 1525 → 1439 ms, nowa gra 759 → 707 ms, sterta po nowej grze 241 → 244 MB. Teleport i 30 kroków 187 → 180 ms, sterta na końcu 252 → 257 MB. Import `@seki/sim` się nie skraca, bo całe miasto czytają dalej sceny B3b3b2b i sieć ruchu. Zysk tego kroku widać na imporcie samego modułu miejsc (tabela wyżej).
+- 15 plików testów scen tego PR-u (sim: Brama, myjnia, Koi, P-2, pawilon, targ, schron, W-3, `game-props-ground`, grupy terytoriów, `places-lazy`, `places-tiles`; app: P-2 i targ), 4 pary, obciążenie 3,6–5,9. Pierwsza para to zimna pamięć main. W trzech pozostałych −14,3%, +6,9% i −0,5%, więc wynik jest w szumie.
+- Rozmiar paczki po zmianie: `settings` 3365,33 kB (gzip 1039,00 kB), `main` 957,20 kB, `assets` razem 8,39 MB. Main nie budowałem do porównania, bo zmiana dodaje tylko opakowania `lazyArray` i dwa małe moduły z liczbami.
+
+**Wzorce.**
+- Lazy Load (Fowler, PoEAA) jako Virtual Proxy (GoF): `lazyArray` stoi w miejscu tablicy sceny, `lazyHeight` w miejscu punktu. Różnica wobec B3b3b1: tu leniwe są całe sceny, a nie tylko miejsca postaci. Czytają je dopiero ich użytkownicy: `Simulation.create` (bryły i bariery), engine przy starcie i sceny B3b3b2b, które dziś jeszcze liczą się przy imporcie.
+- Spatial Partition (Nystrom, „Game Programming Patterns”) i Unreal World Partition: chunk jest komórką, a test chunków-duchów odpowiada wczytywaniu komórek w World Partition. Duch zna tylko swój deskryptor (id, dzielnica, granice), jak `FWorldPartitionActorDesc`. Różnica: Unreal wczytuje komórki asynchronicznie z pakietu, a u nas treść czyta kafle synchronicznie przy pierwszym użyciu. Brak kafla to błąd z jego nazwą, nie puste miejsce.
+- Memoizacja z grafem zależności (B3b1): wartość sceny liczy się raz, z terenu w zasięgu jej punktów. Błąd w trakcie liczenia nie zostawia wpisu (poprawka wyżej), tak jak memo bez cache'owania wyjątków.
+- Cięcie grafu: Extract Module (wspólne stałe do modułu-liścia), czyli Interface Segregation na poziomie modułów. Moduł miejsc zależy od liczb schronu i obrysu P-1, a nie od scen, które z nich budują bryły. Commit `feat(sim)` nazywa to błędnie odwróceniem zależności (Dependency Inversion). Abstrakcji tu nie ma, są tylko liczby wyjęte do liścia.
+
+**Plan B3b3b2b.**
+- `schedules` i `crowd`: metro (`metro.ts`, `metro-platform`, `metro-pavilion`: wysokości peronów i pawilonów przy imporcie), potem sceny mapy świata, które wciągają (`alchemia/index`, `front-plaza`, `terrace-steps`, `street-props`) i sieć ruchu (`traffic`, `traffic-junctions`, dług B3b2a). Metrem zajmuje się dziś tor drugiego agenta (generator scen w wagonie, `metro-scene.ts` w core), więc zmianę `metro.ts` w sim trzeba z nim zgrać.
+- Sceny z meblami i murami: `plac-zamkowy-detail`, `activity-spots`, `katedralny-detail`, `kanal-underground`, girlandy Placu Zamkowego i targu, `district-targ`, `rynek-detail`, `grodzka-detail`, `deptak-detail`, `lubartowska-detail`; z terenem `alchemia/arkady`, `alchemia/plaza`, `front-plaza`, `alchemia/index`.
+- Dowód jak tu: `schedules` i `crowd` przechodzą do listy modułów w `places-ghosts` (zapadka wymusza przeniesienie), skróty równe main, a sonda wywołań przy imporcie `@seki/sim` pokazuje tylko sieć ruchu.
+
+**Dług B3c (dopisany w B3b3b2a).**
+- Stany częściowe na ścieżce błędu: przegląd pozostałych pamięci (`lazy`, `lazyRecord`, `lazyMap`, `terrainOf`, `wallGrid` i `ready`, `perChunk` zabytków, `streetChainsOf`), czy każda oznacza wpis jako gotowy dopiero po udanym liczeniu. Dwa przypadki poprawione tutaj. Reszta nie miała jeszcze testu z błędem w trakcie, a rejestr B3c będzie go wywoływał przy każdym kaflu, który nie przyszedł.
+- Zapas nawisu: budynek `w67499325` w `krakowskie-1-0` wystaje 35,6 m poza swój chunk przy `BUILDING_OVERHANG` 40 m, czyli 4,4 m zapasu (k1415). Kontrola w `load` rzuca błąd, gdy obrys przekroczy nawis. Przy imporcie nowych dzielnic patrzeć na ten zapas: przekroczenie wymaga podniesienia nawisu (więcej chunków w zasięgu każdego zapytania) albo podziału obrysu, nie wyjątku.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.

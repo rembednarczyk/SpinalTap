@@ -2,6 +2,7 @@ import { CLUTTER, type StreetPropItem, type Vec3, roomDetailShape } from "@seki/
 import { type StaticProp, crate, skin, v } from "./builders";
 import { KOI_BACK_DOOR, koiPoint } from "./interiors";
 import { groundY, surfaceY } from "./lublin/terrain";
+import { lazyArray, lazyHeight } from "./lazy";
 
 /*
  * The yard behind Neon Koi after its card (`docs/lokacje/koi-podworko.md`, ADR-0102 point 5, the user's order of 23.11):
@@ -12,7 +13,8 @@ import { groundY, surfaceY } from "./lublin/terrain";
  *
  * World coordinates on the map's walls round the yard (OSM w66330644, the bar's tenement; w66330640 west of it; the
  * annex south-east): every thing stands where its rule puts it, a wall's thing on that wall facing out of it, the rest
- * on the ground under it. No randomness: the mix and the turns are fixed here. Pure data.
+ * on the ground under it. No randomness: the mix and the turns are fixed here. Pure data. What stands on the ground is
+ * computed on first use (ADR-0115 B3b3b2a): the contracts' plans import the district, and their import reads no terrain.
  */
 
 /** A wall of the map's outlines round the yard, from `a` to `b`, its outside on the left of the way from `a` to `b` (seen from above, +x east, +z north). */
@@ -81,28 +83,37 @@ const BIN = { x: 295.5, z: -108.55 };
 const BANK = { x: 291.9, z: -113.25, yaw: 0.35 };
 const SCOOTER = { x: 300.9, z: -114.6, yaw: Math.PI / 2 };
 
-/** A point of a thing's own frame (x across, z out of its front) in the world, `up` over the ground under the thing. */
-const local = (at: { x: number; z: number; yaw: number }, x: number, z: number, up = 0): Vec3 => {
+/** A point of a thing's own frame (x across, z out of its front) in the world, on the map. */
+const across = (at: { x: number; z: number; yaw: number }, x: number, z: number): { x: number; z: number } => {
   const c = Math.cos(at.yaw);
   const s = Math.sin(at.yaw);
-  return { x: at.x + x * c + z * s, y: groundY(at.x, at.z) + up, z: at.z - x * s + z * c };
+  return { x: at.x + x * c + z * s, z: at.z - x * s + z * c };
 };
 
-/** The steam of the kitchen's extract: in front of its fan's grille (`STEAM_VENTS`). */
-export const KOI_KITCHEN_VENT: Vec3 = local(EXTRACT, 0, 0.5, 2.6);
+/** A point of a thing's own frame in the world, `up` over the ground under the thing. */
+const local = (at: { x: number; z: number; yaw: number }, x: number, z: number, up = 0): Vec3 => {
+  const p = across(at, x, z);
+  return { x: p.x, y: groundY(at.x, at.z) + up, z: p.z };
+};
+
+/** The steam of the kitchen's extract: in front of its fan's grille (`STEAM_VENTS`); its height read on first use. */
+export const KOI_KITCHEN_VENT: Vec3 = (() => {
+  const p = across(EXTRACT, 0, 0.5);
+  return lazyHeight(p.x, p.z, () => groundY(EXTRACT.x, EXTRACT.z) + 2.6);
+})();
 
 /** A lamp's light in its fitting (`neon`: a small lit face and its point light), facing `facing`. */
 const light = (at: Vec3, size: Vec3, color: string, facing: "x-" | "z-"): StaticProp => ({ center: at, view: { kind: "neon", size, color, facing }, solid: false });
 
 /** The keg by the empties: its middle in their frame. */
-const KEG = local(CRATES, 0.85, 0.05);
+const KEG = across(CRATES, 0.85, 0.05);
 
 /**
  * The yard's models (`tools/blender/rooms/koi_back.py`) and the odds and ends of ADR-0096 in clusters (§14) where
  * somebody does something: the cook's smoke by the door, the bags and cartons by the bin, the bottles by the bank; the
  * bulb of the back room's corridor and the exit sign over its door.
  */
-export const KOI_BACK_DETAIL: readonly StreetPropItem[] = [
+export const KOI_BACK_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   detail("rd-kb-canopy", DOOR, 0, KOI_BACK_DOOR.at.y),
   detail("rd-kb-extract", EXTRACT),
   detail("rd-kb-smoke", SMOKE),
@@ -127,7 +138,7 @@ export const KOI_BACK_DETAIL: readonly StreetPropItem[] = [
   // before the back door, facing the bar (§4: green for the ways out).
   { prop: "room-detail", ...koiPoint(19.6, 2.8, -4.1), yaw: 0, variant: roomDetailShape("rd-w3b-bulb") },
   { prop: "room-detail", ...koiPoint(22.2, 2.45, -4.1), yaw: 0, variant: roomDetailShape("rd-w3h-exit") },
-];
+]);
 
 /**
  * The yard's solids and lights, after every other prop of the district (`DISTRICT_M0_PROPS`): the bin for paper with
@@ -135,7 +146,7 @@ export const KOI_BACK_DETAIL: readonly StreetPropItem[] = [
  * their fittings: the bulkhead over the back door (warm: the way in from the bar, the stash by the bin), the lantern in
  * the gap from the deptak (warm: the way in), the annex's batten (cold: the way out south-east).
  */
-export const KOI_BACK_PROPS: readonly StaticProp[] = [
+export const KOI_BACK_PROPS: readonly StaticProp[] = lazyArray(() => [
   { ...standing(crate(BIN.x, BIN.z, 2.2, 1.3, 1.2, skin("dumpster", "z-"))), hide: "dumpster" },
   drawnBlock(CRATES.x, CRATES.z, 1.2, 1.16, 0.6),
   drawnRound(KEG.x, KEG.z, 0.21, 0.66),
@@ -144,4 +155,4 @@ export const KOI_BACK_PROPS: readonly StaticProp[] = [
   light({ ...local(DOOR, 0, 0.075), y: KOI_BACK_DOOR.at.y + 2.55 }, v(0.18, 0.12, 0.02), "#ffc35a", "z-"),
   light(local(LANTERN, 0, 0.495, 2.95), v(0.02, 0.3, 0.16), "#ffb45e", "x-"),
   light(local(BATTEN, 0, 0.085, 2.6), v(0.02, 0.09, 1.2), "#cfe4ff", "x-"),
-];
+]);

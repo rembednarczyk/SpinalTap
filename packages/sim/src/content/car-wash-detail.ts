@@ -1,6 +1,7 @@
 import { CLUTTER, type StreetPropItem, roomDetailShape } from "@seki/core";
 import { CAR_WASH_PLACE } from "./lublin/sites";
 import { groundY } from "./lublin/terrain";
+import { lazyArray } from "./lazy";
 
 /*
  * The scene of MYJNIA 24H and the yard behind it after its card (`docs/lokacje/myjnia-podworko.md`, ADR-0102 point 5):
@@ -52,7 +53,8 @@ export const BAY_DRAIN = { x: 8.7, z: 30.5 } as const;
 /** The courier's spot (old frame): on the pad's level ground under the red lamp (G-754's pad ends at old z 39). */
 export const COURIER_SPOT = { x: 1, z: 38.4 } as const;
 
-export const CAR_WASH_DETAIL: readonly StreetPropItem[] = [
+/** Computed on first use (ADR-0115 B3b3b2a): each piece stands on the terrain, which the import of the places' modules does not read. */
+export const CAR_WASH_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   // The wash: the gantry where its legs' solids stand, the bay's floor from its drain, the machine room's yard wall,
   // the chemistry against its west wall in the bay, the payment post at the way in, the canopy's tubes.
   model("rd-cw-gantry", 12.5, 30.5, 0),
@@ -80,4 +82,4 @@ export const CAR_WASH_DETAIL: readonly StreetPropItem[] = [
   odd(CLUTTER.litter[0], 4.9, 37.1, 2.6),
   // The short barrier from the long one's north end to the footway along Bajkowskiego (last, so the pieces above keep their place).
   odd(CLUTTER.railings[0][0], YARD_EAST.x, YARD_EAST.end, Math.PI / 2),
-];
+]);
