@@ -70,6 +70,22 @@ export const setup = (store = new MemorySaveStore(), sound: AudioPort = audio, s
   return { session, ui, render, store };
 };
 
+/**
+ * The city's first build as the file's fixture, not its first test's work (ADR-0046, ADR-0083 6.12):
+ * a new game reads the content the city computes at its first need (ADR-0115: scenes, indexes, ways),
+ * and a file of this project keeps it for its later games. Built in `beforeAll`, under its own hook
+ * limit, it leaves the first test only its own work: on CI under coverage the first test of
+ * `alchemia-ramp-pass` took 9-19 s against 2-7 s of the rest (5 runs of main, 5.12). Pattern: a
+ * fixture of the module's scope (pytest's `scope="module"`), as `tools/city-cache/src/warm-city.ts`
+ * is one of the session's for the shared project. `beforeAll(buildCity, CITY_BUILD_MS)`.
+ */
+export const buildCity = (): void => {
+  setup().session.newGame();
+};
+
+/** The hook's own limit for `buildCity`: the first build is about 2 s here, up to ten times that on a busy CI shard under coverage. */
+export const CITY_BUILD_MS = 60_000;
+
 export type Ui = ReturnType<typeof createUiStore>;
 
 /**

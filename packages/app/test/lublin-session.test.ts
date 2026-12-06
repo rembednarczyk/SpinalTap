@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { EMPTY_INPUT } from "@seki/core";
 import { GENZO_SPOT, HANA_SPOT, METRO_STATIONS } from "@seki/sim";
 import type { GameSession } from "../src/game-session";
-import { type Ui, frame, setup, steps, teleport } from "./story-helpers";
+import { buildCity, CITY_BUILD_MS, frame, setup, steps, teleport, type Ui } from "./story-helpers";
 
 /**
  * Lublin through the whole session (ADR-0045), without a renderer (ADR-0046): what the e2e
@@ -35,6 +35,9 @@ const sprintTo = (s: GameSession, x: number, z: number): number => {
 };
 
 const toasts = (ui: Ui) => ui.getState().toasts.map((t) => t.title);
+
+// The city's first build is the file's fixture, not its first test's (ADR-0083, bramka czasu 6.12).
+beforeAll(buildCity, CITY_BUILD_MS);
 
 describe("Lublin in the session (ADR-0045)", () => {
   it("walks from Krakowskie through the Old Town's gates into the market; a save there loads back there", async () => {
