@@ -107,3 +107,54 @@ describe("the modules that place people over the tiles not yet in memory (ADR-01
     }
   });
 });
+
+/**
+ * The world's map and the scenes it draws (ADR-0115 B3b3b2c): with Alchemia's graph in memory, its scenes, lamps,
+ * interiors, level graph and the chunks' terrain, decks and rooms load over ghosts and read as the city's once the tiles
+ * come in. Alchemia's graph (its pieces stand on the terrain, its metro door on every platform) loads first: its own step
+ * is B3b3b2d's.
+ */
+const ALCHEMIA = ["alchemia", "alchemia/nav", "alchemia/metro-door"];
+const SCENES = ["world-map", "plac-zamkowy-detail", "katedralny-detail", "katedralny-lights", "dworzec-detail", "metro-detail", "metro-nav", "metro-hall-lamps", "capsule-room", "kanal-underground", "interior-areas", "district-targ", "po-farze-detail", "rynek-detail", "grodzka-detail", "deptak-detail", "lubartowska-detail", "plac-litewski-detail", "room-dressing-rooms"];
+
+/** The world map's own values read whole: the rooms' detail, the level graph, the stashes and the chunks' terrain (its heights' sum), decks and rooms. */
+const mapValues = (m: Record<string, unknown>): string => {
+  const chunks = m.WORLD_CHUNKS as readonly { id: string; terrain?: { heights: readonly number[] }; decks?: unknown; rooms?: unknown }[];
+  const sum = (g: { heights: readonly number[] } | undefined): number | null => (g ? g.heights.reduce((a, h) => a + h, 0) : null);
+  return JSON.stringify([m.ROOM_DETAIL_SCENERY, m.WORLD_NAV, (m.worldNav as () => unknown)(), m.WORLD_STASHES, chunks.map((c) => [c.id, sum(c.terrain), c.decks ?? null, c.rooms ?? null])]);
+};
+const scenesValues = (ms: readonly Record<string, unknown>[]): string[] => ms.map((m, i) => (i === 0 ? mapValues(m) : valuesOf(m)));
+
+/** The scenes in a graph of their own over ghosts (`loaded` empty), Alchemia's graph loaded first with every tile in. */
+const scenesOverGhosts = async (loaded: Set<string>): Promise<Record<string, unknown>[]> => {
+  setLublinTables(tiles(loaded));
+  vi.resetModules();
+  for (const c of CITY.chunks) loaded.add(c.id);
+  for (const path of ALCHEMIA) await import(/* @vite-ignore */ `../src/content/${path}`);
+  loaded.clear();
+  const out: Record<string, unknown>[] = [];
+  for (const path of SCENES) out.push((await import(/* @vite-ignore */ `../src/content/${path}`)) as Record<string, unknown>);
+  return out;
+};
+
+describe("the world's map and its scenes over the tiles not yet in memory (ADR-0115 B3b3b2c)", () => {
+  it("loads them over ghosts with Alchemia's graph in, reads them as the city's once the tiles come in, and names a chunk read before", async () => {
+    const city: Record<string, unknown>[] = [];
+    for (const path of SCENES) city.push((await import(/* @vite-ignore */ `../src/content/${path}`)) as Record<string, unknown>);
+    const want = scenesValues(city);
+    const loaded = new Set<string>();
+    const early = await scenesOverGhosts(loaded);
+    expect(() => mapValues(early[0]!)).toThrow(/^chunk [a-z-]+-\d-\d: its tile is not loaded/);
+    for (const c of CITY.chunks) loaded.add(c.id);
+    const got = scenesValues(early);
+    for (const [i, path] of SCENES.entries()) expect(got[i] === want[i], path).toBe(true);
+  });
+
+  // A ratchet (B3b3b2d): the world's map, and the content's index with it, still read the ghosts when Alchemia's graph
+  // loads over them. Once they load over ghosts this goes red: move them to MODULES above and drop it.
+  for (const path of ["world-map", "index"]) {
+    it(`still reads a ghost loading ${path} with Alchemia's graph over ghosts (B3b3b2d)`, async () => {
+      await expect(fresh(path, tiles(new Set()))).rejects.toThrow(/^chunk [a-z-]+-\d-\d: its tile is not loaded/);
+    });
+  }
+});
