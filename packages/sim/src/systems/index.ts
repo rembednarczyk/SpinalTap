@@ -38,6 +38,7 @@ import { createPasserbySystem } from "./passerby-system";
 import { createCrowdSystem } from "./crowd-system";
 import { activitySystem } from "./activity-system";
 import { createTrafficSystem } from "./traffic-system";
+import { patrolWatchSystem } from "./police-patrol-system";
 import { createVehicleSystem } from "./vehicle-system";
 import { takedownSystem } from "./takedown-system";
 import { carrySystem } from "./carry-system";
@@ -120,6 +121,8 @@ export { GRAB_TIME, TAKEDOWN_BACK_CONE, TAKEDOWN_REACH, TAKEDOWN_TIME, takedownC
  * ADR-0041: the residents right after the passers-by, for the same reason.
  * ADR-0050: the traffic right after the movement (it drives itself, sees where everyone ended up
  * and pushes the player out of a vehicle), before the activities.
+ * ADR-0116: the patrols' watch right after the traffic (it sees where this step drove them),
+ * before the crime system (a patrol seeing her is the hunt's contact in the same step).
  * ADR-0061: the interiors last, after everything that moves the player (movement, traffic,
  * knockback), so an event follows where the step left her.
  * ADR-0065: the takedowns after combat (a hit on the player this step breaks the hold), before
@@ -155,6 +158,7 @@ export const createSystems = (): readonly System[] => [
   movementSystem,
   createVehicleSystem(),
   createTrafficSystem(),
+  patrolWatchSystem,
   activitySystem,
   weaponSystem,
   meleeSystem,

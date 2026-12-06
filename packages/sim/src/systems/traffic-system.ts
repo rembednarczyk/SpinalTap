@@ -4,10 +4,11 @@ import { ownWayRoom } from "../content/traffic-ramp";
 import { pointsAlong } from "../content/traffic-lane";
 import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
 import { roomBeforePlayerCars } from "./traffic-player-cars";
-import type { Entity, VehicleState } from "../world/components";
+import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
-import { VEHICLE_IDS_PER_ROUTE, halfSize, lanePose, timetable, vehicleCount, vehicleId, vehiclePlan } from "../world/traffic";
+import { VEHICLE_IDS_PER_ROUTE, type VehiclePlan, halfSize, lanePose, timetable, vehicleCount, vehicleId, vehiclePlan } from "../world/traffic";
+import { following, freshWatch, patrolBeats, patrolId, patrolPlan, planOf } from "../world/police-patrol";
 import { worldTimeScale } from "./ability-system";
 import { inPlayerView } from "./crime-system";
 
@@ -89,14 +90,14 @@ const roadY = (ctx: SimContext, lane: TrafficRoute, x: number, z: number): numbe
   // On a set piece's own carriageway (Alchemia's ramp and P-1), its floor.
   (lane.ownWay ? ownFloorAt(x, z) : null) ?? roadHeightAt(ctx.streamer.ground, x, z);
 
-/** A vehicle on its lane at arc length `s`, at the clock's time: unkeyed, unsaved, bodiless (it drives itself). */
-const vehicleEntity = (ctx: SimContext, route: number, index: number, s: number): Vehicle => {
-  const plan = vehiclePlan(ctx.seed, route, index);
+/** A vehicle of `plan` on its lane at arc length `s`, at the clock's time: unkeyed, unsaved, bodiless (it drives itself); a patrol with its watch. */
+const vehicleEntity = (ctx: SimContext, plan: VehiclePlan, id: EntityId, s: number, patrol?: PatrolWatch): Vehicle => {
+  const { route, index } = plan;
   const lane = TRAFFIC_ROUTES[route]!;
   const pose = lanePose(lane, s);
   const at = { x: pose.x, y: roadY(ctx, lane, pose.x, pose.z), z: pose.z };
   return {
-    id: vehicleId(route, index),
+    id,
     position: at,
     prevPosition: at,
     yaw: pose.yaw,
@@ -104,7 +105,7 @@ const vehicleEntity = (ctx: SimContext, route: number, index: number, s: number)
     pitch: 0,
     view: { kind: "vehicle", model: plan.model, tint: plan.tint },
     velocity: { x: pose.tx * plan.speed, y: 0, z: pose.tz * plan.speed },
-    vehicle: { route, index, guest: false, half: halfSize(plan.model), s, v: plan.speed, aside: 0, blocked: 0, horn: 0, panic: null },
+    vehicle: { route, index, guest: false, half: halfSize(plan.model), s, v: plan.speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: patrol ?? null },
   };
 };
 
@@ -455,27 +456,38 @@ const comeAndGo = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity
   const focus = player?.position;
   const day = ctx.state.domain.clock;
   for (const v of [...live.values()]) {
-    const count = vehicleCount(ctx.seed, v.vehicle.route, ctx.traffic, day);
     const far = !focus || flat(v.position, focus) > radius * 1.1;
-    if (far || (v.vehicle.index >= count && !watched(ctx, player, v.position, radius))) remove(ctx, live, v);
+    // A patrol keeps its beat at every hour (ADR-0116 stage 4); a lane's vehicle past the hour's count goes.
+    const spare = !v.vehicle.patrol && v.vehicle.index >= vehicleCount(ctx.seed, v.vehicle.route, ctx.traffic, day);
+    if (far || (spare && !watched(ctx, player, v.position, radius))) remove(ctx, live, v);
   }
-  if (!focus || radius <= 0) return;
-  TRAFFIC_ROUTES.forEach((lane, route) => {
-    if (boxDistance(route, focus.x, focus.z) > radius) return;
+  if (!player || radius <= 0) return;
+  const come = (plan: VehiclePlan, id: EntityId, patrol?: PatrolWatch): void => {
+    if (!live.has(id)) admit(ctx, live, player, radius, fresh, plan, id, timetable(plan, clock).s, patrol);
+  };
+  TRAFFIC_ROUTES.forEach((_, route) => {
+    if (boxDistance(route, player.position.x, player.position.z) > radius) return;
     const count = Math.min(VEHICLE_IDS_PER_ROUTE, vehicleCount(ctx.seed, route, ctx.traffic, day));
-    for (let i = 0; i < count; i++) {
-      if (live.has(vehicleId(route, i))) continue;
-      const s = timetable(vehiclePlan(ctx.seed, route, i), clock).s;
-      const pose = lanePose(lane, s);
-      if (flat(pose, focus) > radius) continue;
-      if (!fresh && watched(ctx, player, { x: pose.x, y: focus.y, z: pose.z }, radius)) continue;
-      if (crowded(live, route, s, lane)) continue;
-      const v = vehicleEntity(ctx, route, i, s);
-      if (tooLateFor(live, v) || !clearOfBodies(ctx, pose, v.vehicle.half, v.vehicle.v)) continue;
-      live.set(v.id, ctx.world.add(v) as Vehicle);
-      ctx.streamer.streamedOut.delete(v.id);
-    }
+    for (let i = 0; i < count; i++) come(vehiclePlan(ctx.seed, route, i), vehicleId(route, i));
   });
+  for (const { unit } of patrolBeats()) come(patrolPlan(ctx.seed, unit), patrolId(unit), freshWatch(unit));
+};
+
+/**
+ * Brings a vehicle of `plan` in at arc length `s` of its lane (spawn-point validation): within the
+ * radius, out of the player's sight, where its lane has room and no body stands in its way.
+ */
+const admit = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity, radius: number, fresh: boolean, plan: VehiclePlan, id: EntityId, s: number, patrol?: PatrolWatch): void => {
+  const focus = player.position;
+  const lane = TRAFFIC_ROUTES[plan.route]!;
+  const pose = lanePose(lane, s);
+  if (flat(pose, focus) > radius) return;
+  if (!fresh && watched(ctx, player, { x: pose.x, y: focus.y, z: pose.z }, radius)) return;
+  if (crowded(live, plan.route, s, lane)) return;
+  const v = vehicleEntity(ctx, plan, id, s, patrol);
+  if (tooLateFor(live, v) || !clearOfBodies(ctx, pose, v.vehicle.half, v.vehicle.v)) return;
+  live.set(v.id, ctx.world.add(v) as Vehicle);
+  ctx.streamer.streamedOut.delete(v.id);
 };
 
 /**
@@ -577,11 +589,11 @@ const roundWithin = (room: readonly [number, number], away: number, other: numbe
 const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player: Entity | null, shots: readonly Vec3[], time: TrafficTime): void => {
   const st = v.vehicle;
   const lane = TRAFFIC_ROUTES[st.route]!;
-  const plan = vehiclePlan(ctx.seed, st.route, st.index);
+  const plan = planOf(ctx.seed, st);
   const dt = time.dt;
   const tt = timetable(plan, time.clock);
-  // A guest has no timetable on the lane it drives on as one (G-1008): it keeps the lane's pace.
-  let lag = st.guest ? 0 : tt.s - st.s;
+  // A guest has no timetable on the lane it drives on as one (G-1008): it keeps the lane's pace; nor a patrol keeping behind the player.
+  let lag = st.guest || following(st) ? 0 : tt.s - st.s;
   if (lag > lane.length / 2) lag -= lane.length;
   if (lag < -lane.length / 2) lag += lane.length;
   // Far off its timetable (the clock skipped ahead, a long hold-up): back on it where nobody sees.
@@ -599,7 +611,8 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   const chase = time.slowed ? Math.min(0, lag) : lag;
   let want = st.guest ? plan.speed : Math.max(0, Math.min(plan.speed * HURRY, tt.v + GAIN * chase));
   if (turning()) want = Math.min(want, TURN_SPEED);
-  if (!st.panic && shots.some((p) => flat(p, v.position) < PANIC_RADIUS)) {
+  // A patrol's crew does not take fright at a shot (its call comes in stage 5 of ADR-0116).
+  if (!st.panic && !st.patrol && shots.some((p) => flat(p, v.position) < PANIC_RADIUS)) {
     const kind = coin(v.id, ctx.tick) ? "stop" : "flee";
     st.panic = { kind, left: PANIC_SECONDS[kind] };
   }
@@ -608,6 +621,8 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
     st.panic.left -= dt;
     if (st.panic.left <= 0) st.panic = null;
   }
+  // A patrol keeping behind the player drives no faster than its watch lets it (`patrolWatchSystem`).
+  if (st.patrol) want = Math.min(want, st.patrol.cap);
   const pose = lanePose(lane, st.s, st.aside);
   const ahead = lookAhead(ctx, v, live, pose);
   st.horn = Math.max(0, st.horn - dt);
