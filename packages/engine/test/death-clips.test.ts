@@ -5,7 +5,7 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterDeaths } from "../src/renderer/character-deaths";
 import { type CharacterRig, buildHeroine } from "../src/renderer/characters";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
-import { deathClipOf, noteHit } from "../src/renderer/clips/death-clips";
+import { DEATH_CARRY, deathClipOf, noteHit } from "../src/renderer/clips/death-clips";
 
 /*
  * Deaths from Mixamo clips (ADR-0090): hit from the front a figure falls on its back, from behind
@@ -52,5 +52,17 @@ describe("deaths from the clips (ADR-0090)", () => {
     // Facing +Z: on its back the head lies behind (-Z), on its face ahead (+Z).
     expect(headAt(front).z).toBeLessThan(-0.8);
     expect(headAt(back).z).toBeGreaterThan(0.8);
+  });
+
+  it("carries the hips along the ground at most DEATH_CARRY (ADR-0119 §4: a kept body's hips within 0.6 m of its entity)", () => {
+    // Unshortened, “Death” ends 1.11 m from where the figure stood and “Death From The Back” 1.14 m.
+    const at = [new Vector3(0, 1.2, 0.3), new Vector3(0, 1.2, -0.3), new Vector3(0, 1.6, 0.2)];
+    for (const [i, hit] of at.entries()) {
+      const r = fallen(`carry-${i}`, hit, i === 2, 3.2);
+      r.root.computeWorldMatrix(true);
+      // The hips' middle: the body turns about it (`poseDeathFromClip`).
+      const hips = Vector3.TransformCoordinates(new Vector3(0, r.legL.position.y, 0), r.body.computeWorldMatrix(true));
+      expect(Math.hypot(hips.x, hips.z), `hit ${i}`).toBeLessThanOrEqual(DEATH_CARRY + 1e-4);
+    }
   });
 });

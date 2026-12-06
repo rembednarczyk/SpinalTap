@@ -1,25 +1,39 @@
 import { deathSink } from "./character-animation";
 import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
-import { poseDeathFromClip } from "./clips/death-clips";
+import { deathPosed, poseDeathFromClip } from "./clips/death-clips";
 
 /**
- * Characters playing their death fall after the simulation removed them, a part behind
- * `CharacterViews`. A rig whose fall ended, or every one on `clear`, goes to `dispose`.
- * One killed on a car's throw (ADR-0118) has no fall: its ragdoll (`hold`, stage 2) runs on to
- * its rest and lies there, then sinks as the others do.
+ * Seconds at most a kept body lies on its ragdoll before it holds the pose though the ragdoll has
+ * not gone to sleep (frozen over the budget, ADR-0075 §4): the throw is over by then.
+ */
+const RAGDOLL_HOLD = 8;
+
+/**
+ * Characters playing their death fall, a part behind `CharacterViews`. After the simulation
+ * removed one, a rig whose fall ended, or every one on `clear`, goes to `dispose`. One killed on a
+ * car's throw (ADR-0118) has no fall: its ragdoll (`hold`, stage 2) runs on to its rest and lies
+ * there, then sinks as the others do.
+ *
+ * A body the simulation keeps (`Transform.dead`, ADR-0119 E0) stays in its view: the fall or the
+ * ragdoll plays to its end and the rig then holds that last pose, unanimated, for as long as the
+ * view is there (hold last frame); nothing sinks and nothing is disposed here. A view made dead
+ * (a load, a chunk back) is not one of these: it lies in the knockout's pose off the walls (G-458).
  */
 export class CharacterDeaths {
   private readonly dying: CharacterRig[] = [];
   /** The dead on a throw, lying on their ragdolls. */
   private readonly lying = new WeakSet<CharacterRig>();
+  /** Bodies kept in their views, and whether each lies still in its last pose yet. */
+  private readonly kept = new Map<CharacterRig, boolean>();
 
-  /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none). */
+  /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none); `asleep`: its ragdoll lies still. */
   constructor(
     private readonly dispose: (rig: CharacterRig) => void,
     private readonly hold: (rig: CharacterRig, dt: number) => boolean = () => false,
+    private readonly asleep: (rig: CharacterRig) => boolean = () => true,
   ) {}
 
-  /** The rigs still falling, oldest first. */
+  /** The rigs still falling after their removal, oldest first. */
   get rigs(): readonly CharacterRig[] {
     return this.dying;
   }
@@ -35,19 +49,37 @@ export class CharacterDeaths {
     this.fall(rig);
   }
 
-  /** Plays the falls; the finished ones go. */
+  /** Dead and kept in its view (ADR-0119 E0): it falls, or lies on its ragdoll when `ragdoll`, then holds the pose. */
+  keep(rig: CharacterRig, ragdoll: boolean): void {
+    if (ragdoll) this.lying.add(rig);
+    startDeath(rig);
+    this.kept.set(rig, false);
+  }
+
+  /** The rig is a body this part poses (falling or held) while its view stays. */
+  holds(rig: CharacterRig): boolean {
+    return this.kept.has(rig);
+  }
+
+  /** The kept rig goes back to its view's own animation (carried off, or the view gone); false when it was not kept. */
+  release(rig: CharacterRig): boolean {
+    if (!this.kept.delete(rig)) return false;
+    this.lying.delete(rig);
+    rig.dying = null;
+    return true;
+  }
+
+  /** Plays the falls; the finished ones of the removed go, the kept ones come to rest. */
   update(dt: number): void {
+    for (const [rig, still] of this.kept) {
+      if (still) continue;
+      const ragdoll = this.play(rig, dt, false);
+      if (ragdoll ? this.asleep(rig) || (rig.dying ?? 0) > RAGDOLL_HOLD : deathPosed(rig)) this.kept.set(rig, true);
+    }
     for (let i = this.dying.length - 1; i >= 0; i--) {
       const rig = this.dying[i];
       if (!rig) continue;
-      if (this.lying.has(rig) && this.hold(rig, dt)) {
-        rig.dying = (rig.dying ?? 0) + dt;
-        rig.root.position.y -= deathSink(rig.dying);
-      } else {
-        animateRig(rig, 0, dt);
-        // The death clip of the way the last hit came (ADR-0090).
-        poseDeathFromClip(rig);
-      }
+      this.play(rig, dt, true);
       if (deathFinished(rig)) {
         this.dispose(rig);
         this.dying.splice(i, 1);
@@ -55,8 +87,20 @@ export class CharacterDeaths {
     }
   }
 
-  /** Every falling rig goes at once. */
+  /** Every falling rig of the removed goes at once. */
   clear(): void {
     for (const rig of this.dying.splice(0)) this.dispose(rig);
+  }
+
+  /** One frame of the death: on the ragdoll (true) or the clip of the way the last hit came (ADR-0090); `sink` past the linger. */
+  private play(rig: CharacterRig, dt: number, sink: boolean): boolean {
+    if (this.lying.has(rig) && this.hold(rig, dt)) {
+      rig.dying = (rig.dying ?? 0) + dt;
+      if (sink) rig.root.position.y -= deathSink(rig.dying);
+      return true;
+    }
+    animateRig(rig, 0, dt);
+    poseDeathFromClip(rig);
+    return false;
   }
 }
