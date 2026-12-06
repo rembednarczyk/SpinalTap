@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1147 Ruch off wyłącza patrole Tessenu i reakcję na widok gracza
+- Ważność: S4 · Zasięg: ustawienie gęstości ruchu off (TRAFFIC_RANGE.off radius 0), po PR #1444
+- Opis: Patrole jadą tylko w zasięgu ruchu; przy off nie ma ich wcale, więc heat od widoku patrolu (ADR-0116 §5 pkt 2) zależy od ustawienia wydajności. Do decyzji w ADR (v1444).
+- Status: naprawione (6.12, #1457 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 6.12, decyzja użytkownika („Tak, mają jeździć”, docs/decyzje.md): patrole jeżdżą także przy ruchu off; poprawka po scaleniu #1444, osobny PR.
+- 6.12, poprawka (fix/g1147-patrole-ruch-off): ruch prowadzi patrol w stałym promieniu PATROL_RADIUS 260 m przy każdej gęstości (AI LOD z osobnym zasięgiem dla aktorów fabularnych, ADR-0116 dopisek do etapu 4); test sim/test/police-patrol (ziarna 3, 5, 9) pada bez poprawki: przy off 0 m jazdy i brak heat, z nią jazda pasem i heat 1 po tylu krokach co przy pełnym ruchu.
+
 ### G-1129 Wysiadanie z auta przesuwa kamerę całkiem na bok
 - Ważność: S2 · Zasięg: każde wysiadanie Seki z auta (ADR-0097), kamera TPP po wyjściu
 - Opis: Zgłoszenie użytkownika 6.12: wysiadanie z samochodu wciąż psuje kamerę, przesuwa ją całkiem na bok. Wcześniej #906 (kamera wraca do tej sprzed wsiadania) i #869; od tego czasu doszło płynne wysiadanie (drzwi, animacja wyjścia) i zbliżenia na wygląd (#1347). Do ustalenia: odtworzenie w teście sesji (wysiadanie, pozycja i kierunek kamery względem Seki po wyjściu), czy przyczyną jest kąt kamery zapamiętany przy wsiadaniu, przejście kamery pościgu (car-chase.ts) w TPP, czy pozycja Seki przy drzwiach.
