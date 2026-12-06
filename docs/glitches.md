@@ -2819,6 +2819,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1147 Ruch off wyłącza patrole Tessenu i reakcję na widok gracza
+- Ważność: S4 · Zasięg: ustawienie gęstości ruchu off (TRAFFIC_RANGE.off radius 0), po PR #1444
+- Opis: Patrole jadą tylko w zasięgu ruchu; przy off nie ma ich wcale, więc heat od widoku patrolu (ADR-0116 §5 pkt 2) zależy od ustawienia wydajności. Do decyzji w ADR (v1444).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
