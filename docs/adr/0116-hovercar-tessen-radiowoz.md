@@ -395,7 +395,7 @@ Wynik:
 
   Pierwsze miejsce, (2584,9; 308,2), odrzucił przegląd kuratora #1440. Wypadało na środku jedynego pasa bezimiennej łącznicy w40052407 (BDOT10k: droga wewnętrzna 6,2 m), a nie przy krawężniku Turystycznej. Po poprawce T-047 zrobiłby tam trwały korek.
 
-  W grze parking nie ma alejek (w OSM wyjazd prowadzi przez parking Leclerca). Radiowóz wyjeżdża więc tyłem ze stanowiska i dalej przez krawężnik i trawnik na jezdnię Turystycznej, co sprawdza test sesji.
+  Asfalt alejki w1561106063 i pętli w1561106064 wokół baru jest w grze, ale bez danych alejek, a ich połączenie z drogami Leclerca leży za wschodnią krawędzią mapy (x 2700). Radiowóz wyjeżdża więc tyłem na alejkę i dalej przez trawnik w826241765 (trawa także w OSM) na jezdnię Turystycznej, co sprawdza test sesji (przegląd kuratora k1440 r2). Na etap 5: graf pasów i A\* nie mają tu alejki, więc powrót radiowozu prowadzonego przez AI na to miejsce wymaga wiersza T o celowym przejeździe przez trawnik albo innego stanowiska.
 - **Obecność:** radiowóz jest w świecie, gdy jego chunk jest wczytany i nie ma flagi `police-car-taken:turystyczna`. Ma stały id 3 979 000, spoza zakresu aut gracza, więc nie trafia do zapisu, a po wczytaniu stoi na nowo. Stoi na zawisie jałowym i po osiadaniu zasypia.
 - **Przejęcie** (`takePolice` w `vehicle-system`):
   - warunki: radiowóz pusty, wolniej niż 6 m/s, gracz najwyżej 2,4 m od jego boku;

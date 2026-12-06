@@ -30,8 +30,10 @@ export const POLICE_CAR_TAKEN_FLAG = "police-car-taken:turystyczna";
  * Where it stands: in a bay of McDonald's car park, across the park's strip along the building's
  * north-west wall, its nose to the wall (its middle 4.6 m off it, the nose 2.3 m), its whole footprint
  * in the park's outline; level ground (0.13 m over 5 m), no solid within 0.5 m. 114 m from W-3's vehicle
- * gate, 43 m from Turystyczna's lanes: the game has no aisles of the park (in OSM its way out runs
- * through Leclerc's), so she drives out over its kerb and the verge.
+ * gate, 43 m from Turystyczna's lanes. The tarmac of its aisle (w1561106063) and of the loop round the
+ * bar (w1561106064) is in the game, but not as aisle data, and their link to Leclerc's roads lies past
+ * the map's east edge (x 2700): she backs out onto the aisle and drives on over the verge (w826241765,
+ * grass in OSM too) onto Turystyczna (k1440 r2).
  */
 export const POLICE_CAR_PLACE = { x: 2680.5, z: 321.0, yaw: 2.52 } as const;
 
