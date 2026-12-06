@@ -1,4 +1,4 @@
-import type { NavEdge, NavGraph, NavNode } from "../builders";
+import { type NavEdge, type NavGraph, type NavNode, lazyNav } from "../builders";
 import { groundY } from "../lublin/terrain";
 import { P2, P2_SHELTER_GATE } from "./p2";
 import { T2 } from "./plaza";
@@ -17,7 +17,7 @@ const STAIR_X = (SHELTER_GATE_STAIR.minX + SHELTER_GATE_STAIR.maxX) / 2;
 const HATCH_Z = (SHELTER_HATCH.minZ + SHELTER_HATCH.maxZ) / 2;
 const OUT_X = SHELTER_HATCH.maxX + 1.2;
 
-const NODES: readonly NavNode[] = [
+const nodes = (): readonly NavNode[] => [
   // In P-2's corridor before the gate; on the landing behind it; at the flight's foot in the passage.
   { id: "alchemia-shelter-gate", at: { x: SHELTER_GATE_STAIR.minX - 1.8, y: P2.floor, z: GATE_Z } },
   { id: "alchemia-shelter-landing", at: { x: STAIR_X, y: P2.floor, z: GATE_Z } },
@@ -45,4 +45,5 @@ const EDGES: readonly NavEdge[] = [
   ...chain("hatch-head", "hatch"),
 ];
 
-export const SHELTER_NAV: NavGraph = { nodes: NODES, edges: EDGES };
+/** The shelter's graph; made on first use (ADR-0115 B3b3b2d): its node by the hatch stands on the terrain. */
+export const SHELTER_NAV: NavGraph = lazyNav(() => ({ nodes: nodes(), edges: EDGES }));

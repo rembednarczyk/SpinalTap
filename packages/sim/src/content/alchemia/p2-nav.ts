@@ -1,4 +1,4 @@
-import type { NavEdge, NavGraph, NavNode } from "../builders";
+import { type NavEdge, type NavGraph, type NavNode, lazyNav } from "../builders";
 import { groundY } from "../lublin/terrain";
 import { P1 } from "./parking";
 import { P2, P2_ANNEX, P2_CORRIDOR, P2_CUTTING, P2_STAIR } from "./p2";
@@ -17,7 +17,7 @@ const STAIR_Z = (P2_STAIR.minZ + P2_STAIR.maxZ) / 2;
 const FOOT_X = (P2_STAIR.maxX + P2_ANNEX.maxX - P2.wall) / 2;
 const AXIS_X = (P2_CORRIDOR.minX + P2_CORRIDOR.maxX) / 2;
 
-const NODES: readonly NavNode[] = [
+const nodes = (): readonly NavNode[] => [
   // On P-1's apron at the flight's head (by the hall's door); at its foot in the annex.
   { id: "alchemia-p2-stair-head", at: { x: P2_STAIR.minX - 1, y: P1.floor, z: STAIR_Z } },
   { id: "alchemia-p2-stair-foot", at: { x: FOOT_X, y: F, z: STAIR_Z } },
@@ -40,4 +40,5 @@ const EDGES: readonly NavEdge[] = [
   ...chain("stair-foot", "corridor", "corridor-end", "cutting", "mouth"),
 ];
 
-export const P2_NAV: NavGraph = { nodes: NODES, edges: EDGES };
+/** P-2's graph; made on first use (ADR-0115 B3b3b2d): its node at the cutting's mouth stands on the terrain. */
+export const P2_NAV: NavGraph = lazyNav(() => ({ nodes: nodes(), edges: EDGES }));
