@@ -2824,6 +2824,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Patrole jadą tylko w zasięgu ruchu; przy off nie ma ich wcale, więc heat od widoku patrolu (ADR-0116 §5 pkt 2) zależy od ustawienia wydajności. Do decyzji w ADR (v1444).
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- 6.12, decyzja użytkownika („Tak, mają jeździć”, docs/decyzje.md): patrole jeżdżą także przy ruchu off; poprawka po scaleniu #1444, osobny PR.
 
 ### G-1148 lazy-hot-readers nie łapie Proxy w tablicach sceny CK
 - Ważność: S4 · Zasięg: test packages/sim/test/lazy-hot-readers (po #1448)
