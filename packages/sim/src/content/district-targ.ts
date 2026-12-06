@@ -1,7 +1,7 @@
 import { type StreetPropItem, roomDetailShape } from "@seki/core";
 import { METRO_HALL_LAMPS } from "./metro-hall-lamps";
 import { KATEDRALNY_LAMPS } from "./katedralny-lights";
-import type { SceneLamp, SceneLampGroup, SceneRadio } from "./scene-lamp";
+import { type SceneLamp, type SceneLampGroup, type SceneRadio, lampGroup } from "./scene-lamp";
 import { LUBLIN_MAP_CHUNKS, type LublinMapChunkData } from "./lublin";
 import { boxesMeet } from "./lublin/chunk-reach";
 import { turnLocal } from "./lublin/furniture";
@@ -13,6 +13,7 @@ import { PLAC_ZAMKOWY_AREA, PLAC_ZAMKOWY_METRO, PLAC_ZAMKOWY_STALLS } from "./pl
 import { PO_FARZE_LAMPS } from "./po-farze-detail";
 import { streetPropsNear } from "./street-props";
 import { TERRITORY_GROUPS } from "./territory-groups";
+import { lazy, lazyArray } from "./lazy";
 
 /*
  * Podzamcze's first lights of the game (`docs/lokacje/dzielnica-targ.md`, „Dług sceny” point 1; `docs/zasady-lokacji.md`
@@ -52,12 +53,12 @@ const metroLight = (key: string, at: { readonly x: number; readonly z: number },
 const metroLamp = (): SceneLamp => metroLight("targ-pz-metro", PLAC_ZAMKOWY_METRO.at, PLAC_ZAMKOWY_METRO.yaw);
 
 /** Plac Zamkowy: one light in each stall's festoon and the pavilion's green lamp, on within 85 m of the market's middle (its 23 stalls over 130 m). */
-export const PLAC_ZAMKOWY_LAMPS: SceneLampGroup = {
-  id: "targ-plac-zamkowy",
-  centre: { x: (PLAC_ZAMKOWY_AREA.minX + PLAC_ZAMKOWY_AREA.maxX) / 2, z: (PLAC_ZAMKOWY_AREA.minZ + PLAC_ZAMKOWY_AREA.maxZ) / 2 },
-  near: 85,
-  lamps: [...PLAC_ZAMKOWY_STALLS.map((s, i) => festoonOf(s, `targ-pz-festoon-${i}`)), metroLamp()],
-};
+export const PLAC_ZAMKOWY_LAMPS: SceneLampGroup = lampGroup(
+  "targ-plac-zamkowy",
+  { x: (PLAC_ZAMKOWY_AREA.minX + PLAC_ZAMKOWY_AREA.maxX) / 2, z: (PLAC_ZAMKOWY_AREA.minZ + PLAC_ZAMKOWY_AREA.maxZ) / 2 },
+  85,
+  () => [...PLAC_ZAMKOWY_STALLS.map((s, i) => festoonOf(s, `targ-pz-festoon-${i}`)), metroLamp()],
+);
 
 type Area = { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number };
 
@@ -70,29 +71,28 @@ export const RUSKA_AREA: Area = { minX: 700, maxX: 845, minZ: 518, maxZ: 598 };
 const stallsIn = (area: Area): StreetPropItem[] =>
   streetPropsNear(area).filter((i) => i.prop === "market-stall" && i.x > area.minX && i.x < area.maxX && i.z > area.minZ && i.z < area.maxZ);
 
-export const BAZAR_STALLS: readonly StreetPropItem[] = stallsIn(BAZAR_AREA);
-export const RUSKA_STALLS: readonly StreetPropItem[] = stallsIn(RUSKA_AREA);
+/** The stalls of the two food markets, the map's furniture: found on their first read (ADR-0115 B3b3b2c), as the scene's lights and models. */
+export const BAZAR_STALLS: readonly StreetPropItem[] = lazyArray(() => stallsIn(BAZAR_AREA));
+export const RUSKA_STALLS: readonly StreetPropItem[] = lazyArray(() => stallsIn(RUSKA_AREA));
 
 /**
  * The festoon of warm bulbs over each stall of the two food markets (Blender's `rd-targ-festoon`,
  * `tools/blender/rooms/dzielnica_targ.py`), drawn only: the stall's solid is the import's.
  */
-export const TARG_MARKET_DETAIL: readonly StreetPropItem[] = [...BAZAR_STALLS, ...RUSKA_STALLS].map((s) => ({
-  prop: "room-detail",
-  x: s.x,
-  y: s.y,
-  z: s.z,
-  yaw: s.yaw,
-  variant: roomDetailShape("rd-targ-festoon"),
-}));
+export const TARG_MARKET_DETAIL: readonly StreetPropItem[] = lazyArray(() =>
+  [...BAZAR_STALLS, ...RUSKA_STALLS].map((s) => ({
+    prop: "room-detail",
+    x: s.x,
+    y: s.y,
+    z: s.z,
+    yaw: s.yaw,
+    variant: roomDetailShape("rd-targ-festoon"),
+  })),
+);
 
 /** A market's lights, one in each stall's festoon, on within `near` of its area's middle. */
-const marketLamps = (id: string, area: Area, stalls: readonly StreetPropItem[], near: number): SceneLampGroup => ({
-  id,
-  centre: { x: (area.minX + area.maxX) / 2, z: (area.minZ + area.maxZ) / 2 },
-  near,
-  lamps: stalls.map((s, i) => festoonOf(s, `${id}-festoon-${i}`)),
-});
+const marketLamps = (id: string, area: Area, stalls: readonly StreetPropItem[], near: number): SceneLampGroup =>
+  lampGroup(id, { x: (area.minX + area.maxX) / 2, z: (area.minZ + area.maxZ) / 2 }, near, () => stalls.map((s, i) => festoonOf(s, `${id}-festoon-${i}`)));
 
 /** The Bazaar: a light in each stall's festoon, on within 70 m of its middle. */
 export const BAZAR_LAMPS: SceneLampGroup = marketLamps("targ-bazar", BAZAR_AREA, BAZAR_STALLS, 70);
@@ -124,7 +124,10 @@ export interface HebiBulb {
  * towards the nearest wall or the first eighth round from it off the carriageway and out of the houses, its arm back
  * over the ring.
  */
-export const HEBI_BULBS: readonly HebiBulb[] = TERRITORY_GROUPS.filter((g) => (PODZAMCZE_GROUPS as readonly string[]).includes(g.territory)).map((g) => {
+export const HEBI_BULBS: readonly HebiBulb[] = lazyArray(() => TERRITORY_GROUPS.filter((g) => (PODZAMCZE_GROUPS as readonly string[]).includes(g.territory)).map(hebiBulb));
+
+/** A group's bulb (`HEBI_BULBS`), by the map's walls and roads round it. */
+function hebiBulb(g: (typeof TERRITORY_GROUPS)[number]): HebiBulb {
   const w = nearestWall(g.core.x, g.core.z);
   if (w.d < WALL_REACH) return { territory: g.territory, kind: "wall", at: w.p, yaw: Math.atan2(w.nx, w.nz) };
   // Towards the wall first, then round by eighths: the first spot off the carriageway and out of the houses.
@@ -134,40 +137,64 @@ export const HEBI_BULBS: readonly HebiBulb[] = TERRITORY_GROUPS.filter((g) => (P
   const p = free ?? { a: toward, x: g.core.x + Math.sin(toward) * POLE_OUT, z: g.core.z + Math.cos(toward) * POLE_OUT };
   // Its arm back over the ring.
   return { territory: g.territory, kind: "pole", at: { x: p.x, z: p.z }, yaw: p.a + Math.PI };
-});
+}
 
-export const HEBI_BULB_DETAIL: readonly StreetPropItem[] = HEBI_BULBS.map((b) => ({
-  prop: "room-detail",
-  x: b.at.x,
-  y: groundY(b.at.x, b.at.z),
-  z: b.at.z,
-  yaw: b.yaw,
-  variant: roomDetailShape(b.kind === "wall" ? "rd-targ-bulb-wall" : "rd-targ-bulb-pole"),
-}));
+export const HEBI_BULB_DETAIL: readonly StreetPropItem[] = lazyArray(() =>
+  HEBI_BULBS.map((b) => ({
+    prop: "room-detail",
+    x: b.at.x,
+    y: groundY(b.at.x, b.at.z),
+    z: b.at.z,
+    yaw: b.yaw,
+    variant: roomDetailShape(b.kind === "wall" ? "rd-targ-bulb-wall" : "rd-targ-bulb-pole"),
+  })),
+);
 
 /** Each bulb's light in its fitting, on within 40 m of it. */
-export const HEBI_LAMPS: readonly SceneLampGroup[] = HEBI_BULBS.map((b) => {
-  const d = turnLocal(b.yaw, 0, BULB[b.kind].z);
-  const at = { x: b.at.x + d.x, y: groundY(b.at.x, b.at.z) + BULB[b.kind].y, z: b.at.z + d.z };
-  return { id: `targ-hebi-${b.territory}`, centre: b.at, near: 40, lamps: [{ key: `targ-hebi-${b.territory}`, at, ...BULB_LIGHT }] };
+export const HEBI_LAMPS: readonly SceneLampGroup[] = lazyArray(() =>
+  HEBI_BULBS.map((b) => {
+    const d = turnLocal(b.yaw, 0, BULB[b.kind].z);
+    const at = { x: b.at.x + d.x, y: groundY(b.at.x, b.at.z) + BULB[b.kind].y, z: b.at.z + d.z };
+    return { id: `targ-hebi-${b.territory}`, centre: b.at, near: 40, lamps: [{ key: `targ-hebi-${b.territory}`, at, ...BULB_LIGHT }] };
+  }),
+);
+
+/**
+ * Over the metro pavilion B's opening by the Dworzec Autobusowy (entrance B of Targ, ADR-0071; its outline opens to the
+ * south, -z), on its front, facing out of it: the green lamp as at Plac Zamkowy's (`rd-pz-metro-lamp`). Null without the
+ * pavilion. Found on the first call (ADR-0115 B3b3b2c): the pavilion stands on the terrain.
+ */
+export const dworzecMetro = lazy((): { readonly at: { readonly x: number; readonly z: number }; readonly yaw: number } | null => {
+  const b = METRO_STATIONS.flatMap((s) => s.entrances).find((e) => e.name === "Dworzec Autobusowy")?.outline;
+  return b ? { at: { x: (b.minX + b.maxX) / 2, z: b.minZ - 0.02 }, yaw: Math.PI } : null;
 });
 
-/** The metro pavilion B by the Dworzec Autobusowy (entrance B of Targ, ADR-0071): its outline; it opens to the south (-z). */
-const PAVILION_B = METRO_STATIONS.flatMap((s) => s.entrances).find((e) => e.name === "Dworzec Autobusowy")?.outline;
-/** Over the pavilion B's opening, on its front, facing out of it: the green lamp as at Plac Zamkowy's (`rd-pz-metro-lamp`). */
-export const DWORZEC_METRO = PAVILION_B ? ({ at: { x: (PAVILION_B.minX + PAVILION_B.maxX) / 2, z: PAVILION_B.minZ - 0.02 }, yaw: Math.PI } as const) : null;
-
-export const DWORZEC_METRO_DETAIL: readonly StreetPropItem[] = DWORZEC_METRO
-  ? [{ prop: "room-detail", x: DWORZEC_METRO.at.x, y: groundY(DWORZEC_METRO.at.x, DWORZEC_METRO.at.z), z: DWORZEC_METRO.at.z, yaw: DWORZEC_METRO.yaw, variant: roomDetailShape("rd-pz-metro-lamp") }]
-  : [];
+export const DWORZEC_METRO_DETAIL: readonly StreetPropItem[] = lazyArray(() => {
+  const m = dworzecMetro();
+  return m ? [{ prop: "room-detail", x: m.at.x, y: groundY(m.at.x, m.at.z), z: m.at.z, yaw: m.yaw, variant: roomDetailShape("rd-pz-metro-lamp") }] : [];
+});
 
 /** The way down at the pavilion B marked green, on within 40 m of it. */
-export const DWORZEC_METRO_LAMPS: readonly SceneLampGroup[] = DWORZEC_METRO
-  ? [{ id: "targ-dworzec-metro", centre: DWORZEC_METRO.at, near: 40, lamps: [metroLight("targ-dworzec-metro", DWORZEC_METRO.at, DWORZEC_METRO.yaw)] }]
-  : [];
+export const DWORZEC_METRO_LAMPS: readonly SceneLampGroup[] = lazyArray(() => {
+  const m = dworzecMetro();
+  return m ? [{ id: "targ-dworzec-metro", centre: m.at, near: 40, lamps: [metroLight("targ-dworzec-metro", m.at, m.yaw)] }] : [];
+});
 
-/** Every scene's lights the renderer turns on near their place. */
-export const SCENE_LAMP_GROUPS: readonly SceneLampGroup[] = [PLAC_ZAMKOWY_LAMPS, BAZAR_LAMPS, RUSKA_LAMPS, ...HEBI_LAMPS, ...DWORZEC_METRO_LAMPS, PO_FARZE_LAMPS, KATEDRALNY_LAMPS, ...METRO_HALL_LAMPS];
+/**
+ * Every scene's lights the renderer turns on near their place. The list is made on its first read (ADR-0115 B3b3b2c), its
+ * groups are plain objects (a group of a place on the terrain with its `lamps` a getter over a plain array): the renderer
+ * reads the list once and the groups' lights each time the eye moves on.
+ */
+export const SCENE_LAMP_GROUPS: readonly SceneLampGroup[] = lazyArray(() => [
+  PLAC_ZAMKOWY_LAMPS,
+  BAZAR_LAMPS,
+  RUSKA_LAMPS,
+  ...HEBI_LAMPS,
+  ...DWORZEC_METRO_LAMPS,
+  PO_FARZE_LAMPS,
+  KATEDRALNY_LAMPS,
+  ...METRO_HALL_LAMPS,
+]);
 
 /** A speaker over a venue's door stands this high over the street (m): under its sign, as the neons' (`radio-speakers.ts`). */
 const RADIO_HEIGHT = 2.4;
@@ -214,11 +241,13 @@ export const venueNear = (layer: readonly LublinMapChunkData[], kind: string, x:
   return best && { x: best.x, z: best.z, kind: best.kind, label: best.label };
 };
 
-export const TARG_RADIOS: readonly SceneRadio[] = TARG_RADIO_AT.flatMap((want, i) => {
-  const best = venueNear(LUBLIN_MAP_CHUNKS, "fast-food", want.x, want.z);
-  return best ? [{ key: `targ-radio-${i}`, at: { x: best.x, y: groundY(best.x, best.z) + RADIO_HEIGHT, z: best.z }, kind: best.kind, label: best.label }] : [];
-});
+export const TARG_RADIOS: readonly SceneRadio[] = lazyArray(() =>
+  TARG_RADIO_AT.flatMap((want, i) => {
+    const best = venueNear(LUBLIN_MAP_CHUNKS, "fast-food", want.x, want.z);
+    return best ? [{ key: `targ-radio-${i}`, at: { x: best.x, y: groundY(best.x, best.z) + RADIO_HEIGHT, z: best.z }, kind: best.kind, label: best.label }] : [];
+  }),
+);
 
-/** Every scene's speakers the engine's radio plays near their place. */
-export const SCENE_RADIOS: readonly SceneRadio[] = [...TARG_RADIOS];
+/** Every scene's speakers the engine's radio plays near their place, made on the first read (the engine's speakers read it once). */
+export const SCENE_RADIOS: readonly SceneRadio[] = lazyArray(() => [...TARG_RADIOS]);
 

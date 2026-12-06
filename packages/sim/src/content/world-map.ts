@@ -29,7 +29,7 @@ import { SHOP_DRESSING } from "./room-dressing-shops";
 import { P1_DETAIL } from "./alchemia/p1-detail";
 import { FOODHALL_DETAIL } from "./alchemia/foodhall-detail";
 import { type TerrainGrid, type StreetPropItem, tileOfBounds, tileSlot } from "@seki/core";
-import { type ActorDef, type NavGraph, type Rect, type StaticProp, mergeNav } from "./builders";
+import { type ActorDef, type NavGraph, type Rect, type StaticProp, lazyNav, mergeNav } from "./builders";
 import { S7_STASHES } from "./district-m0";
 import { KANAL_ALLEY_STASH, KANAL_SCENERY } from "./district-kanal";
 import { type RoofStash, TARG_OVERPASS_STASH, TARG_ROOF_STASH } from "./alchemia/market";
@@ -185,19 +185,19 @@ const BRAMA_CHUNK = mapChunkOf(GATE_DUMPSTER.x, GATE_DUMPSTER.z);
  * whose ids come from `ROOM_ID_BASE` and not the allocator (`stream-catalog.ts`). Among the content's props they moved
  * every later id, W-3's people's too, and with them fights far off (as the car wash's solids did, #956).
  */
-const KOI_BACK_OWN: readonly StaticProp[] = [...KOI_BACK_ROOM_PROPS, ...KOI_BACK_PROPS];
-const KOI_BACK_SET: ReadonlySet<StaticProp> = new Set(KOI_BACK_OWN);
+const KOI_BACK_OWN = lazy((): readonly StaticProp[] => [...KOI_BACK_ROOM_PROPS, ...KOI_BACK_PROPS]);
+const KOI_BACK_SET = lazy((): ReadonlySet<StaticProp> => new Set(KOI_BACK_OWN()));
 
 /** The game's own solids in a chunk of the map, after its data (`ChunkDef.rooms`); Neon Koi's back last, so the ids before it stay. */
 const roomsOf = (id: string): readonly StaticProp[] => [
   ...(id === CAPSULE_CHUNK ? CAPSULE_PROPS : []),
   ...(id === ALCHEMIA_CHUNK ? ALCHEMIA_PROPS : []),
-  ...KOI_BACK_OWN.filter((p) => mapChunkOf(p.center.x, p.center.z) === id),
+  ...KOI_BACK_OWN().filter((p) => mapChunkOf(p.center.x, p.center.z) === id),
   ...(id === BRAMA_CHUNK ? BRAMA_SOLIDS : []),
 ];
 
 /** W-3's props stream in its own chunk (ADR-0082), not by the map's chunk under each. */
-const W3_OWN: ReadonlySet<StaticProp> = new Set(W3_PROPS);
+const W3_OWN = lazy((): ReadonlySet<StaticProp> => new Set(W3_PROPS));
 
 /** A map chunk's buildings as solids, made on first use (ADR-0114 E1b). */
 const MAP_BUILDINGS: ReadonlyMap<string, () => readonly StaticProp[]> = new Map(MAP_CHUNKS.map((c) => [c.id, lazy(() => chunkBuildings(c, ROOM_CUTS, PASSAGES, BUILDING_CUTS))]));
@@ -207,7 +207,7 @@ const mapBuildings = (id: string): readonly StaticProp[] => MAP_BUILDINGS.get(id
 const MAP_GAME_PROPS = lazy(() => {
   const out = new Map<string, StaticProp[]>();
   for (const p of GAME_PROPS) {
-    if (W3_OWN.has(p) || KOI_BACK_SET.has(p)) continue;
+    if (W3_OWN().has(p) || KOI_BACK_SET().has(p)) continue;
     const id = mapChunkOf(p.center.x, p.center.z);
     const own = out.get(id);
     if (own) own.push(p);
@@ -259,10 +259,20 @@ const streetOf = (c: (typeof MAP_CHUNKS)[number]): StaticProp[] => [
  */
 export const WORLD_CHUNKS: readonly ChunkDef[] = [
   ...MAP_CHUNKS.map((c): ChunkDef => {
-    const terrain = SHAPED_TERRAIN.get(c.id);
-    // A ghost (PoEAA Lazy Load, ADR-0114 E1b): id, bounds and characters at once, the solids on first read.
+    // A ghost (PoEAA Lazy Load, ADR-0114 E1b): id, bounds and characters at once, the solids on first read; the
+    // terrain, decks and rooms too (ADR-0115 B3b3b2c), each undefined where the chunk has none. The ground of the
+    // simulation copies them once (`GroundField`), so its lookups read no getter.
     const props = lazy(() => [...mapBuildings(c.id), ...gamePropsOf(c.id)]);
     const street = lazy(() => streetOf(c));
+    const terrain = lazy(() => SHAPED_TERRAIN.get(c.id));
+    const decks = lazy(() => {
+      const own = GROUND_DECKS.get(c.id) ?? [];
+      return own.length > 0 ? own : undefined;
+    });
+    const rooms = lazy(() => {
+      const own = roomsOf(c.id);
+      return own.length > 0 ? own : undefined;
+    });
     const tile = tileOfBounds(c.bounds);
     return {
       id: c.id,
@@ -274,12 +284,18 @@ export const WORLD_CHUNKS: readonly ChunkDef[] = [
         return props();
       },
       actors: GAME_ACTORS.filter((a) => actorChunkOf(a) === c.id),
-      ...(terrain ? { terrain } : {}),
-      ...((GROUND_DECKS.get(c.id) ?? []).length > 0 ? { decks: GROUND_DECKS.get(c.id) } : {}),
+      get terrain() {
+        return terrain();
+      },
+      get decks() {
+        return decks();
+      },
       get street() {
         return street();
       },
-      ...(roomsOf(c.id).length > 0 ? { rooms: roomsOf(c.id) } : {}),
+      get rooms() {
+        return rooms();
+      },
       ...(c.id === ALCHEMIA_CHUNK ? { cuts: ALCHEMIA_CUTS, vaults: ALCHEMIA_VAULTS } : {}),
     };
   }),
@@ -300,7 +316,7 @@ const roomDetail = (items: readonly StreetPropItem[]): SceneryItem => ({ chunk: 
  * came: the scenery's last views, so every id before them stays (a new room goes last). The scenes of the
  * locations' cards (ADR-0102) go the same way: Plac Litewski's wreck and its night.
  */
-export const ROOM_DETAIL_SCENERY: readonly SceneryItem[] = [roomDetail(KOI_DETAIL), roomDetail(CLINIC_DETAIL), roomDetail(TESSEN_OFFICE_DETAIL), roomDetail(TRASA_DETAIL), roomDetail(CAPSULE_DETAIL), roomDetail(W3_BASEMENT_DETAIL), roomDetail(W3_HALL_DETAIL), ...METRO_DETAIL.map(roomDetail), roomDetail(SHELTER_DETAIL), roomDetail(P2_DETAIL), roomDetail(P1_DETAIL), roomDetail(FOODHALL_DETAIL), roomDetail(P2_TUNNEL_DRESSING), roomDetail(TESSEN_OFFICE_DRESSING), roomDetail(SHOP_DRESSING), roomDetail(SHELTER_DRESSING), roomDetail(P1_DRESSING), roomDetail(W3_HALL_DRESSING), roomDetail(CAR_WASH_DETAIL), roomDetail(KOI_BACK_DETAIL), roomDetail(PLAC_LITEWSKI_DETAIL), roomDetail(PAVILION_ROOF_DETAIL), roomDetail(BRAMA_DETAIL), roomDetail(T1_DETAIL), roomDetail(T2_DETAIL), roomDetail(RYNEK_DETAIL), roomDetail(GRODZKA_DETAIL), roomDetail(DEPTAK_DETAIL), roomDetail(W3_OUTSIDE_DETAIL), roomDetail(PLAC_ZAMKOWY_DETAIL), roomDetail(DWORZEC_DETAIL), roomDetail(PO_FARZE_DETAIL), roomDetail(LUBARTOWSKA_DETAIL), ...(KATEDRALNY_DETAIL.length > 0 ? [roomDetail(KATEDRALNY_DETAIL)] : []), ...(TARG_MARKET_DETAIL.length > 0 ? [roomDetail(TARG_MARKET_DETAIL)] : []), ...(HEBI_BULB_DETAIL.length > 0 ? [roomDetail(HEBI_BULB_DETAIL)] : []), ...(DWORZEC_METRO_DETAIL.length > 0 ? [roomDetail(DWORZEC_METRO_DETAIL)] : [])];
+export const ROOM_DETAIL_SCENERY: readonly SceneryItem[] = lazyArray(() => [roomDetail(KOI_DETAIL), roomDetail(CLINIC_DETAIL), roomDetail(TESSEN_OFFICE_DETAIL), roomDetail(TRASA_DETAIL), roomDetail(CAPSULE_DETAIL), roomDetail(W3_BASEMENT_DETAIL), roomDetail(W3_HALL_DETAIL), ...METRO_DETAIL.map(roomDetail), roomDetail(SHELTER_DETAIL), roomDetail(P2_DETAIL), roomDetail(P1_DETAIL), roomDetail(FOODHALL_DETAIL), roomDetail(P2_TUNNEL_DRESSING), roomDetail(TESSEN_OFFICE_DRESSING), roomDetail(SHOP_DRESSING), roomDetail(SHELTER_DRESSING), roomDetail(P1_DRESSING), roomDetail(W3_HALL_DRESSING), roomDetail(CAR_WASH_DETAIL), roomDetail(KOI_BACK_DETAIL), roomDetail(PLAC_LITEWSKI_DETAIL), roomDetail(PAVILION_ROOF_DETAIL), roomDetail(BRAMA_DETAIL), roomDetail(T1_DETAIL), roomDetail(T2_DETAIL), roomDetail(RYNEK_DETAIL), roomDetail(GRODZKA_DETAIL), roomDetail(DEPTAK_DETAIL), roomDetail(W3_OUTSIDE_DETAIL), roomDetail(PLAC_ZAMKOWY_DETAIL), roomDetail(DWORZEC_DETAIL), roomDetail(PO_FARZE_DETAIL), roomDetail(LUBARTOWSKA_DETAIL), ...(KATEDRALNY_DETAIL.length > 0 ? [roomDetail(KATEDRALNY_DETAIL)] : []), ...(TARG_MARKET_DETAIL.length > 0 ? [roomDetail(TARG_MARKET_DETAIL)] : []), ...(HEBI_BULB_DETAIL.length > 0 ? [roomDetail(HEBI_BULB_DETAIL)] : []), ...(DWORZEC_METRO_DETAIL.length > 0 ? [roomDetail(DWORZEC_METRO_DETAIL)] : [])]);
 
 /** The views of the scenery's list (ADR-0115 A2): a chunk's in the list's order, or the whole list. */
 export interface SceneryParts {
@@ -422,9 +438,13 @@ export const WORLD_METRO: readonly MetroStationDef[] = METRO_STATIONS;
  * Level graph of the whole city (ADR-0021): W-3's tower, roof and pipe walk (ADR-0082),
  * the interiors of Krakowskie Przedmieście (ADR-0038), the metro's stairs (ADR-0071) and
  * Alchemia's food hall under its terrace (ADR-0074). The streets themselves are one level
- * on the terrain.
+ * on the terrain. Made on the first call (ADR-0115 B3b3b2c): the metro's nodes stand on the
+ * terrain. A plain graph, for the streamer and the level search, which walk it each step.
  */
-export const WORLD_NAV: NavGraph = mergeNav(W3_NAV, S7_NAV, METRO_NAV, ALCHEMIA_NAV, METRO_DOOR_LINK);
+export const worldNav = lazy((): NavGraph => mergeNav(W3_NAV, S7_NAV, METRO_NAV, ALCHEMIA_NAV, METRO_DOOR_LINK));
+
+/** The city's level graph (`worldNav`) for the readers that look once: its nodes and edges made on their first read. */
+export const WORLD_NAV: NavGraph = lazyNav(worldNav);
 
 /** Stashes placed once when the player first comes near: on roofs (ADR-0021), in alleys and dead ends (ADR-0026). */
 export const WORLD_STASHES: readonly RoofStash[] = [TARG_ROOF_STASH, ...S7_STASHES, KANAL_ALLEY_STASH, TARG_OVERPASS_STASH, TRASA_PODZIEMNA_STASH];

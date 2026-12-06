@@ -310,6 +310,17 @@ export interface NavGraph {
 export const mergeNav = (...graphs: readonly NavGraph[]): NavGraph => ({ nodes: graphs.flatMap((g) => g.nodes), edges: graphs.flatMap((g) => g.edges) });
 
 /**
+ * A graph whose nodes stand on the map's terrain, made on the first read of its nodes or edges (ADR-0115 B3b3b2c; Lazy
+ * Load as `lazyFields`): own enumerable getters over one computation, so `mergeNav` and a test's `toEqual` read it as
+ * the graph it stands for and its arrays are plain ones (the level search walks them, no `Proxy` trap a node).
+ */
+export const lazyNav = (compute: () => NavGraph): NavGraph => {
+  let graph: NavGraph | undefined;
+  const made = (): NavGraph => (graph ??= compute());
+  return Object.defineProperties({} as NavGraph, { nodes: { enumerable: true, get: () => made().nodes }, edges: { enumerable: true, get: () => made().edges } });
+};
+
+/**
  * A hand-made set piece moved into the city (ADR-0045): content drawn around its own origin,
  * shifted by `d` (the district's place in Lublin, `d.y` the level of its flattened ground).
  */

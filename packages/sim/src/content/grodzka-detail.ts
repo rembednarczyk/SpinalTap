@@ -4,6 +4,7 @@ import { furnitureProps, turnLocal } from "./lublin/furniture";
 import { GATE_PASSAGES } from "./lublin/gate-passages";
 import { againstWall } from "./lublin/places";
 import { groundY } from "./lublin/terrain";
+import { lazyArray } from "./lazy";
 
 /*
  * Grodzka under the covered footbridge after its card (`docs/lokacje/grodzka-kladka.md`, ADR-0102 point 5). Pattern:
@@ -49,11 +50,17 @@ const lantern = (t: number, side: 1 | -1): StreetPropItem => {
   return piece("lamp-wall-lantern", p.x, p.z, Math.atan2(-NORTH.x * side, -NORTH.z * side), 0, -GRODZKA_LANTERN_DROP);
 };
 
-/** The Lantern of Memory and the bus stop's sign, the game's furniture with their solids. */
-export const GRODZKA_FURNITURE: readonly StreetPropItem[] = [piece("lamp-pastoral", MEMORY_LANTERN.x, MEMORY_LANTERN.z, 0, 0), piece("bus-stop", TESSEN_STOP.at.x, TESSEN_STOP.at.z, TESSEN_STOP.yaw, 0)];
+/**
+ * The Lantern of Memory and the bus stop's sign, the game's furniture with their solids. The scene stands on the map's
+ * terrain and by its walls, so it is made on its first read (ADR-0115 B3b3b2c).
+ */
+export const GRODZKA_FURNITURE: readonly StreetPropItem[] = lazyArray(() => [
+  piece("lamp-pastoral", MEMORY_LANTERN.x, MEMORY_LANTERN.z, 0, 0),
+  piece("bus-stop", TESSEN_STOP.at.x, TESSEN_STOP.at.z, TESSEN_STOP.yaw, 0),
+]);
 
 /** The traders' table's solid (1.56 x 0.5 m, 0.67 m high): one stops at it (§7). */
-const TABLE_SOLID: StaticProp = (() => {
+const tableSolid = (): StaticProp => {
   const turn = (x: number, z: number) => turnLocal(CHIPS_TABLE.yaw, x, z);
   return {
     center: { x: CHIPS_TABLE.at.x, y: CHIPS_TABLE.at.y, z: CHIPS_TABLE.at.z },
@@ -63,16 +70,16 @@ const TABLE_SOLID: StaticProp = (() => {
     scenery: true,
     seeThrough: true,
   };
-})();
+};
 
 /** Grodzka's scene's solids for the street's ids of their chunks: the table, the lantern's post and the sign's. */
-export const GRODZKA_SOLIDS: readonly StaticProp[] = [TABLE_SOLID, ...furnitureProps(GRODZKA_FURNITURE)];
+export const GRODZKA_SOLIDS: readonly StaticProp[] = lazyArray(() => [tableSolid(), ...furnitureProps(GRODZKA_FURNITURE)]);
 
 /** The scene's models (`tools/blender/rooms/grodzka.py`), lanterns and furniture, in the order of the card. */
-export const GRODZKA_DETAIL: readonly StreetPropItem[] = [
+export const GRODZKA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   model("rd-gr-chips", CHIPS_TABLE.at.x, CHIPS_TABLE.at.z, CHIPS_TABLE.yaw),
   model("rd-gr-litter", GRODZKA_RING.x, GRODZKA_RING.z, 0),
   model("rd-gr-downpipe", BRIDGE_DOWNPIPE.at.x, BRIDGE_DOWNPIPE.at.z, BRIDGE_DOWNPIPE.yaw),
   ...GRODZKA_GATE_LANTERNS.map((l) => lantern(l.t, l.side)),
   ...GRODZKA_FURNITURE,
-];
+]);

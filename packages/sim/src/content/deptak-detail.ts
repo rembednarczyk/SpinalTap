@@ -4,6 +4,7 @@ import { KOI_DOOR } from "./interiors";
 import { furnitureProps, turnLocal } from "./lublin/furniture";
 import { againstWall } from "./lublin/places";
 import { groundY } from "./lublin/terrain";
+import { lazyArray, lazyFields } from "./lazy";
 
 /*
  * The deptak of Krakowskie Przedmieście in M0 after its card (`docs/lokacje/deptak-krakowskie.md`, ADR-0102 point 5).
@@ -27,8 +28,12 @@ export const KOI_LANTERN = front(KOI_DOOR.at.x, KOI_DOOR.at.z + 0.5);
 /** Nobu's place on the bench before PACHINKO (`enc_s7_pachinko`) and the bench's middle behind it, facing the deptak. */
 export const NOBU_SEAT = { x: 306, z: -77 } as const;
 const PACHINKO_FRONT = front(306, -77);
-/** A bench's seat is 0.67 m in front of its middle (`seats.ts`). */
-export const NOBU_BENCH = { x: NOBU_SEAT.x - Math.sin(PACHINKO_FRONT.yaw) * 0.67, z: NOBU_SEAT.z - Math.cos(PACHINKO_FRONT.yaw) * 0.67, yaw: PACHINKO_FRONT.yaw } as const;
+/** A bench's seat is 0.67 m in front of its middle (`seats.ts`). By the map's wall, so found on its first read (ADR-0115 B3b3b2c). */
+export const NOBU_BENCH: { readonly x: number; readonly z: number; readonly yaw: number } = lazyFields(["x", "z", "yaw"], () => ({
+  x: NOBU_SEAT.x - Math.sin(PACHINKO_FRONT.yaw) * 0.67,
+  z: NOBU_SEAT.z - Math.cos(PACHINKO_FRONT.yaw) * 0.67,
+  yaw: PACHINKO_FRONT.yaw,
+}));
 /** RAMEN's front under its neon, and the gate Ume sleeps in (329.2, -73.4). */
 export const RAMEN_FRONT = front(314, -72.75);
 export const UME_GATE = front(329.2, -73.4);
@@ -43,29 +48,29 @@ const model = (key: string, w: { readonly at: { readonly x: number; readonly z: 
 });
 
 /** The lantern over Koi's door (hung 1 m lower than on a house's front, over the door) and Nobu's bench. */
-export const DEPTAK_FURNITURE: readonly StreetPropItem[] = [
+export const DEPTAK_FURNITURE: readonly StreetPropItem[] = lazyArray(() => [
   { prop: "lamp-wall-lantern", x: KOI_LANTERN.at.x, y: groundY(KOI_LANTERN.at.x, KOI_LANTERN.at.z) - 1, z: KOI_LANTERN.at.z, yaw: KOI_LANTERN.yaw, variant: 0 },
   { prop: "bench", x: NOBU_BENCH.x, y: groundY(NOBU_BENCH.x, NOBU_BENCH.z), z: NOBU_BENCH.z, yaw: NOBU_BENCH.yaw, variant: 1 },
-];
+]);
 
 /** The counter's solid (1.8 x 0.35 m off the front, 1.08 m high). */
-const COUNTER_SOLID: StaticProp = {
+const counterSolid = (): StaticProp => ({
   center: { x: KOI_COUNTER.at.x, y: groundY(KOI_COUNTER.at.x, KOI_COUNTER.at.z), z: KOI_COUNTER.at.z },
   view: { kind: "street-props", items: [] },
   solid: true,
   prisms: [{ points: [turnLocal(KOI_COUNTER.yaw, -0.9, 0), turnLocal(KOI_COUNTER.yaw, 0.9, 0), turnLocal(KOI_COUNTER.yaw, 0.9, 0.35), turnLocal(KOI_COUNTER.yaw, -0.9, 0.35)], bottom: 0, top: 1.08 }],
   scenery: true,
   seeThrough: true,
-};
+});
 
 /** The deptak scene's solids for the street's ids of its chunk: the counter, the bench, the lantern's bracket. */
-export const DEPTAK_SOLIDS: readonly StaticProp[] = [COUNTER_SOLID, ...furnitureProps(DEPTAK_FURNITURE)];
+export const DEPTAK_SOLIDS: readonly StaticProp[] = lazyArray(() => [counterSolid(), ...furnitureProps(DEPTAK_FURNITURE)]);
 
 /** The deptak's models (`tools/blender/rooms/deptak.py`) and furniture, in the order of the card. */
-export const DEPTAK_DETAIL: readonly StreetPropItem[] = [
+export const DEPTAK_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   model("rd-dp-bar", KOI_COUNTER),
   model("rd-dp-koi-door", front(KOI_DOOR.at.x - 2.4, KOI_DOOR.at.z + 0.5)),
   model("rd-dp-ramen", RAMEN_FRONT),
   model("rd-dp-ume", UME_GATE),
   ...DEPTAK_FURNITURE,
-];
+]);

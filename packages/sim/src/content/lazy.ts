@@ -48,6 +48,19 @@ export const lazyRecord = <T>(keys: readonly string[], compute: (key: string) =>
   });
 };
 
+/**
+ * A record of known keys whose values come from one computation, made on the first read of any of them (ADR-0115
+ * B3b3b2c): a scene's fitting by a wall (its place and the wall's yaw), a lamp group's lights. As `lazyPoint`, a plain
+ * object with own enumerable getters, so a spread, `JSON.stringify` and a test's `toEqual` read it as the record it
+ * stands for. For a record read once (a scene's build); a reader in a hot loop takes the computed record itself.
+ */
+export const lazyFields = <T extends object>(keys: readonly (keyof T & string)[], compute: () => T): T => {
+  const value = lazy(compute);
+  const fields: PropertyDescriptorMap = {};
+  for (const k of keys) fields[k] = { enumerable: true, get: () => value()[k] };
+  return Object.defineProperties({}, fields) as T;
+};
+
 /** Where a `lazyArray` is: not computed, being computed, computed. */
 const EMPTY = 0;
 const COMPUTING = 1;

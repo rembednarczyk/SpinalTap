@@ -3,6 +3,7 @@ import { METRO_PLATFORMS } from "./metro";
 import { inwardYaw, spotFrame } from "./metro-pavilion";
 import { FLIGHT, PLATFORM, type PlatformDef } from "./metro-platform";
 import { type DressTaken, type RoomLayout, dressRoom } from "./room-dressing";
+import { lazyArray } from "./lazy";
 
 /*
  * The metro's platforms' detail after their cards (`docs/pomieszczenia/metro-*.md`, ADR-0098): the models Blender builds
@@ -84,8 +85,13 @@ export const platformLayout = (p: PlatformDef, id: string, hand: readonly Street
   };
 };
 
-/** Each platform's detail, in the order of `METRO_PLATFORMS`: placed by hand, then dressed by its kit (ADR-0099). */
-export const METRO_DETAIL: readonly (readonly StreetPropItem[])[] = METRO_PLATFORMS.map((e, i) => {
-  const hand = detail(e.platform, i);
-  return [...hand, ...dressRoom(platformLayout(e.platform, `metro-${e.station}`, hand))];
-});
+/**
+ * Each platform's detail, in the order of `METRO_PLATFORMS`: placed by hand, then dressed by its kit (ADR-0099). Made on
+ * its first read (ADR-0115 B3b3b2c), as the platforms it stands on.
+ */
+export const METRO_DETAIL: readonly (readonly StreetPropItem[])[] = lazyArray(() =>
+  METRO_PLATFORMS.map((e, i) => {
+    const hand = detail(e.platform, i);
+    return [...hand, ...dressRoom(platformLayout(e.platform, `metro-${e.station}`, hand))];
+  }),
+);
