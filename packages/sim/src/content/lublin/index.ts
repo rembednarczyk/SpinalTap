@@ -1,6 +1,6 @@
 import type { GroundPoint, StreetPropItem, TerrainOpenSides, ViewDescriptor } from "@seki/core";
 import { KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "./tables";
-import { lazyRecord } from "../lazy";
+import { lazyListedRecord } from "../lazy";
 import { LUBLIN_CONSTRUCTION_SITES, sitePiecesByChunk } from "./construction";
 import { decodePropRow, propsViewOf } from "./props";
 import { LUBLIN_PROP_TABLE } from "./prop-table";
@@ -124,14 +124,20 @@ const SITE_PIECES = sitePiecesByChunk(LUBLIN_CHUNKS, LUBLIN_CONSTRUCTION_SITES);
  * metres with `y` from the chunk's terrain, and the building sites' pieces after a chunk's own.
  * A chunk's row of the table is decoded the first time its furniture is asked for (ADR-0115
  * B3b2b), so a chunk nobody asks about is never read; the keys are the table's, then the chunks
- * only a site's pieces stand in, as the whole table's decoding gave them.
+ * only a site's pieces stand in, as the whole table's decoding gave them, listed only when the record is
+ * (B3c2): reading a chunk's furniture reads the table's row of that chunk alone.
  */
-export const LUBLIN_STREET_PROPS: Readonly<Record<string, readonly StreetPropItem[]>> = lazyRecord([...new Set([...Object.keys(LUBLIN_PROP_TABLE), ...SITE_PIECES.keys()])], (id) => {
-  const row = LUBLIN_PROP_TABLE[id];
-  const own = row ? decodePropRow(row) : undefined;
-  const site = SITE_PIECES.get(id);
-  return site ? [...(own ?? []), ...site] : own;
-});
+export const LUBLIN_STREET_PROPS: Readonly<Record<string, readonly StreetPropItem[]>> = lazyListedRecord(
+  () => [...new Set([...Object.keys(LUBLIN_PROP_TABLE), ...SITE_PIECES.keys()])],
+  // A chunk's own key, never the table's listing: the keys of a table some of whose tiles are out are an error (ADR-0115 B3c2).
+  (id) => Object.hasOwn(LUBLIN_PROP_TABLE, id) || SITE_PIECES.has(id),
+  (id) => {
+    const row = LUBLIN_PROP_TABLE[id];
+    const own = row ? decodePropRow(row) : undefined;
+    const site = SITE_PIECES.get(id);
+    return site ? [...(own ?? []), ...site] : own;
+  },
+);
 
 /** The `street-props` view of a chunk, positioned at the world origin; empty for an unknown chunk. */
 export const streetPropsView = (chunkId: string): ViewDescriptor => propsViewOf(LUBLIN_STREET_PROPS[chunkId] ?? []);

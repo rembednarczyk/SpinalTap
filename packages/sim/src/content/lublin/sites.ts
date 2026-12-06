@@ -136,6 +136,8 @@ const W3_PIPE_CORRIDOR: GroundRect = { minX: W3_PIPES.minX - 2, maxX: W3_PIPES.m
  * its trees and the lamp by the lit path stay (P12).
  */
 export const CLEARED_BUILDINGS: readonly GroundRect[] = [...W3_CLEAR_RECTS, W3_QUAY, W3_TOWER, W3_PIER, W3_BASIN, W3_PIPE_CORRIDOR, W3_STRIP_BUILDING, CAR_WASH_AREA];
+/** W-3's own rectangles of `CLEARED_BUILDINGS`: its site, whose box holds its blocks (`cleared-buildings.ts`, ADR-0115 B3c2). */
+export const W3_CLEARED: readonly GroundRect[] = CLEARED_BUILDINGS.filter((r) => r !== CAR_WASH_AREA);
 
 /**
  * The quay's pad down to the grid's row at z 417.5 under the bridge (review round 2,

@@ -28,16 +28,32 @@ export const lazy = <T>(compute: () => T): (() => T) => {
  */
 export const lazyRecord = <T>(keys: readonly string[], compute: (key: string) => T | undefined): Readonly<Record<string, T>> => {
   const known = new Set(keys);
+  return lazyListedRecord(
+    () => keys,
+    (key) => known.has(key),
+    compute,
+  );
+};
+
+/**
+ * A `lazyRecord` whose keys are listed only when the record is (ADR-0115 B3c2): a key read alone asks `owns`
+ * whether it is one, so reading one chunk's value reads nothing of the others, not even which of them have one.
+ * `owns` must answer as `keys` lists, `keys` is called once, on the first listing.
+ */
+export const lazyListedRecord = <T>(keys: () => readonly string[], owns: (key: string) => boolean, compute: (key: string) => T | undefined): Readonly<Record<string, T>> => {
   const cache = new Map<string, T | undefined>();
+  const listed = lazy(keys);
   const valueOf = (key: string | symbol): T | undefined => {
-    if (typeof key !== "string" || !known.has(key)) return undefined;
-    if (!cache.has(key)) cache.set(key, compute(key));
+    if (typeof key !== "string") return undefined;
+    if (cache.has(key)) return cache.get(key);
+    if (!owns(key)) return undefined;
+    cache.set(key, compute(key));
     return cache.get(key);
   };
   return new Proxy<Record<string, T>>(Object.create(null) as Record<string, T>, {
     get: (_, key) => valueOf(key),
     has: (_, key) => valueOf(key) !== undefined,
-    ownKeys: () => keys.filter((k) => valueOf(k) !== undefined),
+    ownKeys: () => listed().filter((k) => valueOf(k) !== undefined),
     getOwnPropertyDescriptor: (_, key) => {
       const value = valueOf(key);
       return value === undefined ? undefined : { value, writable: false, enumerable: true, configurable: true };
