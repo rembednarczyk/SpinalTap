@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1119 Pasażerowie metra bez broni w pozie z dobytą bronią
+- Ważność: S3 · Zasięg: każdy przejazd metrem
+- Opis: Znalezisko przy starcie bez broni (feat/start-bez-broni): postacie w wagonie (metro-ride.ts, wygląd NO_WEAPONS) stoją w pozie trzymania broni bez broni w dłoni. Do zrobienia razem z obsadą generatora scen metra albo osobno.
+- Status: naprawione (6.12, 1416 scalony); wcześniej: w PR (feat/metro-etap2); wcześniej: nowe
+- Pakiet właściciela: engine
+- Test przyjęcia: zrzut wagonu: pasażer bez broni w pozie bez broni
+
 ### G-1126 Czerwone kałuże deszczu wyglądają jak krew
 - Ważność: S2 · Zasięg: kałuże i stojąca woda na ulicach w deszczu (ADR-0084, ADR-0112), zwłaszcza nocą przy czerwonych neonach
 - Opis: Zgłoszenie użytkownika 5.12: kałuże deszczu mają czerwony kolor i wyglądają jak plamy krwi, co myli z walką i ranami. Odcień dzielnicy wetTint jest prawie biały (district-palette.ts, mnożnik 0,2 albedo w toon-shader.ts:372), więc czerwień idzie najpewniej z odbicia sondy mokrego asfaltu (neony i szyldy, toon-shader.ts:410-436) albo z innego źródła (krew z walki ADR-0075, znaczniki). Do ustalenia zrzutem i pomiarem koloru: która składowa daje czerwień, w jakich dzielnicach i porach. Kierunek: woda pokazuje odbicie z jasnym brzegiem i połyskiem, nasycenie odbicia ograniczone w ciemnej plamie, kolor kałuży nie wchodzi w odcienie krwi (hue i jasność), krew zostaje rozpoznawalna (inny kształt i matowa)
