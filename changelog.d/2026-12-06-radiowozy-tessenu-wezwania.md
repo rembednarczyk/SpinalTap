@@ -1,0 +1,1 @@
+Radiowozy Tessenu przyjeżdżają na miejsce udaremnionego przestępstwa: najbliższy patrol jedzie przez skrzyżowania, staje przy krawężniku, zabezpiecza miejsce przez ok. minutę i wraca na swoją trasę (ADR-0116 etap 5a).
