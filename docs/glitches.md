@@ -2847,7 +2847,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1154 NPC chodzą i siedzą na ławkach z ręką podniesioną do twarzy
 - Ważność: S3 · Zasięg: całe miasto, tłum na telefonie (zrzut użytkownika 6.12: deptak przy klinice, Plac Litewski)
 - Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/reka-w-gorze-deptak-6-12.jpg): postacie tłumu idą i siedzą na ławkach z jedną ręką podniesioną przy twarzy, jakby trzymały telefon albo papierosa, także gdy nie wykonują czynności. Podobne do G-731 (archiwum, #711: proceduralne pozy lean, phone i smoke na modelach VRM zastąpione klipami Mixamo), więc możliwa regresja albo poza czynności (phone, smoke) nakładana na chód i siad na ławce. Do ustalenia: które czynności i modele, czy ręka zostaje po końcu czynności. Test przyjęcia: test renderera, że postać w chodzie i w siadzie na ławce bez czynności nie ma dłoni nad barkiem ani przy twarzy (na modelach z manifestu), zrzut tłumu przed i po.
-- Status: w PR #1478; wcześniej: zgłoszone
+- Status: w PR #1478; wcześniej: w naprawie, zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1155 Diody drona wiszą obok modelu jako kwadraty i nie błyskają
