@@ -24,8 +24,12 @@ export const hoversHeard = (sim: Pick<Simulation, "world">, at: Vec3): HoverHear
     const spec = hoverSpec(car.model);
     if (!car.hover || !spec) continue;
     if (Math.hypot(car.pos.x - at.x, car.pos.z - at.z) > EARSHOT) continue;
-    const span = Math.max(1e-3, spec.repulsors.hover - spec.repulsors.floor);
-    const pressed = car.hover.repulsors.map((r) => Math.min(1, Math.max(0, r ?? 0) / span));
+    // Pressed from the hover it holds: with nobody at the stick its idle hover, 0.37 m lower (stage 3:
+    // measured from the hover, a parked car's pods read 0.77 pressed and it hummed all but loudest).
+    const { hover, idle, floor } = spec.repulsors;
+    const held = car.hover.manned ? hover : idle;
+    const span = Math.max(1e-3, held - floor);
+    const pressed = car.hover.repulsors.map((r) => (r === null ? 0 : Math.min(1, Math.max(0, r - (hover - held)) / span)));
     const load = pressed.length > 0 ? pressed.reduce((a, b) => a + b, 0) / pressed.length : 0;
     const thrust = Math.max(Math.abs(car.controls.throttle), car.controls.brake);
     out.push({ position: { x: car.pos.x, y: car.pos.y, z: car.pos.z }, thrust: Math.min(1, thrust), load });

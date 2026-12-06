@@ -7,11 +7,11 @@ import { hoversHeard } from "../src/presenters/hover-audio";
 const worldOf = (cars: Partial<CarState>[]): Pick<Simulation, "world"> =>
   ({ world: { with: () => ({ entities: cars.map((car, id) => ({ id, car })) }) } }) as unknown as Pick<Simulation, "world">;
 
-const hover = (x: number, throttle: number, brake: number, repulsors: (number | null)[]): Partial<CarState> => ({
+const hover = (x: number, throttle: number, brake: number, repulsors: (number | null)[], manned = true): Partial<CarState> => ({
   model: "tessen-hover",
   pos: { x, y: 1.05, z: 0 },
   controls: { throttle, brake, steer: 0, handbrake: false } as CarState["controls"],
-  hover: { repulsors, airBrake: 0, water: false, hard: 0 },
+  hover: { repulsors, airBrake: 0, water: false, hard: 0, manned },
 });
 
 describe("the hovers heard round her (ADR-0116 stage 2)", () => {
@@ -24,5 +24,14 @@ describe("the hovers heard round her (ADR-0116 stage 2)", () => {
     // Backing: the thrust either way.
     expect(heard[1]!.thrust).toBeCloseTo(0.8, 6);
     expect(heard[1]!.load).toBe(0);
+  });
+
+  it("hears a car nobody drives from its idle hover: settled there its pods carry no load, pressed below it they do (stage 3)", () => {
+    const { hover: h, idle, floor } = TESSEN_HOVER.repulsors;
+    // Its pods' compressions are measured from the hover: settled at the idle hover each reads hover - idle (0.37 m).
+    const settled = hoversHeard(worldOf([hover(3, 0, 0, [h - idle, h - idle, h - idle, h - idle], false)]), { x: 0, y: 0, z: 0 });
+    expect(settled[0]!.load).toBeCloseTo(0, 6);
+    const pressed = hoversHeard(worldOf([hover(3, 0, 0, [h - floor, h - floor, h - idle, h - idle], false)]), { x: 0, y: 0, z: 0 });
+    expect(pressed[0]!.load).toBeCloseTo(0.5, 6);
   });
 });
