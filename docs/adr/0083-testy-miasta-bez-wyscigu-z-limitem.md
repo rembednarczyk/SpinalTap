@@ -61,6 +61,26 @@ Bez listy wyjątków padałyby dalej tylko testy, które ją mają z powodu wła
 
 3.12 przegląd wyjątków na 20 przebiegach main zdjął 6 wpisów (P-1 Alchemii, dwa z trzech `model-release`, determinizm, `prism-perf`, pościg do hali Alchemii): maksimum w tempie maina najwyżej 2/3 limitu przy bazie pięciu i trzech przebiegów. `model-donors`, `model-kurosawa` i „lets go of kurosawa.vrm” tę regułę łamią i zostają; wynik i reguła w ADR-0046, „Dług: testy ponad połową limitu…”.
 
+### Odniesienie z każdego przebiegu main z czasami (6.12, gałąź fix/bramka-czasu-leniwe-miasto)
+Bramka na main 8e40ed0d (#1446) padła na 8 testach ponad 75% limitu: „0 green runs of main with test times”, skale 1,00. Przyczyna była w wyborze odniesienia, nie w testach:
+- `ci.yml` brał tylko zielone przebiegi push wśród ostatnich 30. Scalenie samej dokumentacji jest zielone bez czasów, a każde scalenie kodu od 65924e61 (5.12 11:09) było czerwone, choć jego zdane shardy wysłały czasy. Po 37 scaleniach dokumentacji ostatni zielony przebieg kodu wypadł z okna, a odniesienie malało 5 → 2 → 1 → 0 przebiegów (a87d70c2, 31b79425, 836fb28d).
+- Poniżej 3 przebiegów (`MIN_GROWTH_RUNS`) znika też tempo shardu, więc limity szły bez skali. Shardy 8e40ed0d miały tempo 1,26 i 1,31 wobec maina.
+- Pętla: czerwona bramka trzymała main na czerwono, a czerwony main odbierał bramce odniesienie.
+
+**Reguła** (`tools/test-time/src/reference.ts`, wspólna dla `ci.yml` i `pnpm test-time:refresh`): odniesieniem jest każdy zakończony przebieg kodu main (push i nocny) z artefaktami `unit-times-*`, także czerwony. Czasy wysyła tylko zdany shard, więc czerwony test nie daje czasu. Przebieg czerwony od samej bramki, od pokrycia albo od e2e zmierzył jednak kod main. Okno to 100 przebiegów (jedna strona API, ok. półtora dnia scaleń z dokumentacją). Test `reference.test.ts` odtwarza 100 przebiegów sprzed 8e40ed0d: stara reguła daje 0 przebiegów, nowa 5.
+
+Odtworzenie bramki na artefaktach (`compare.ts` lokalnie):
+- 8e40ed0d z nowym odniesieniem (13fcc62, 843234e, e02fc64, 836fb28, 4ce11a0): skale 1,36 / 1,00 / 1,00 / 1,24, 1 przekroczenie zamiast 8 (`alchemia-market` 15,4 s w tempie maina, 77%);
+- ce488e09 (#1448): 0 przekroczeń.
+
+Siedem z ośmiu testów mieści się w 75% w tempie maina. Lokalnie ed762fd7 (przed #1442) i 4ee73c56 różnią się na nich o najwyżej 0,6 s, poza `police-car-session` (#1446: 5,3 → 2,8 s). Hipoteza, że #1442 i #1448 przeniosły budowę miasta z importu do ciała testów, tych ośmiu nie tłumaczy.
+
+**Oprawa miasta dla testów nad leniwym miastem.** Treść liczona przy pierwszej potrzebie (ADR-0115) obciąża pierwszy test pliku, który jej potrzebuje, a nie import. Czas importu nie liczy się do limitu testu, a ciało testu tak. Na CI pod pokryciem pierwszy test `alchemia-ramp-pass` trwał 9,1–18,5 s, a pozostałe 2,2–7,2 s (5 przebiegów main z 4–5.12). Wzorzec to oprawa o zasięgu pliku, jak `scope="module"` w pytest. Odpowiada `globalSetup` `warm-city.ts` (zasięg sesji projektu shared) i `beforeAll` w `police-car-session` (#1446):
+- w app `beforeAll(buildCity, CITY_BUILD_MS)` z `packages/app/test/story-helpers.ts`: nowa gra przed testami, z własnym limitem haka 60 s;
+- w sim przejazd miejsca testu w `beforeAll`, np. `drive(1, x, z, undefined, 10)`. Pliki z `vi.resetModules` budują miasto zawsze od nowa, a w projekcie shared oprawa jest tania, gdy miasto zbudował wcześniejszy plik robotnika.
+
+Oprawa nie zastępuje skrócenia pracy samego testu. Stosujemy ją tylko tam, gdzie pierwszy test pliku trwa wyraźnie dłużej od reszty. Zastosowano ją w `alchemia-market`, `alchemia-ramp-pass` i `traffic-bodies-beside`. Lokalnie, w 3 przeplatanych przebiegach, pierwszy test skrócił się z 6,0–6,5 do 4,3–4,5 s, z 3,5–4,7 do 2,2–2,6 s i z 4,2–4,4 do 3,0–3,2 s.
+
 ## Konsekwencje
 - Krok 1 i 2 to ok. dzień pracy jednego agenta, bez zmian gry, zapisu i hashy; kroki 3 i 4 po pomiarze kroków 1–2.
 - Tablice: nagłówek z odciskiem zmieniał jeden wiersz `*.generated.ts` (odwołane 16.11, patrz wyżej); `pnpm merge:main` przelicza je po każdym scaleniu.

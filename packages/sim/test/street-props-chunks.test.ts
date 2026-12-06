@@ -121,8 +121,17 @@ describe("the readers of the street furniture by 16 m cell (ADR-0115)", () => {
 
   it("finds the furniture of the 3 x 3 cells round a point, cell by cell in the whole city's order", () => {
     const cell = (v: number) => Math.floor(v / 16);
+    // The whole city's pieces by cell, once and in its order: the expected side is then a lookup per
+    // cell, not a pass over the city per cell (that pass took 3 to 21 s on CI, 6.12).
+    const byCell = new Map<string, (typeof all)[number][]>();
+    for (const i of all) {
+      const key = `${cell(i.x)},${cell(i.z)}`;
+      const list = byCell.get(key);
+      if (list) list.push(i);
+      else byCell.set(key, [i]);
+    }
     const round = (x: number, z: number, solid: (i: (typeof all)[number]) => boolean) =>
-      [-1, 0, 1].flatMap((dx) => [-1, 0, 1].flatMap((dz) => all.filter((i) => cell(i.x) === cell(x) + dx && cell(i.z) === cell(z) + dz && solid(i))));
+      [-1, 0, 1].flatMap((dx) => [-1, 0, 1].flatMap((dz) => (byCell.get(`${cell(x) + dx},${cell(z) + dz}`) ?? []).filter(solid)));
     for (const [x, z] of points) {
       expect(furnitureNear(x, z).map((p) => p.item)).toEqual(round(x, z, (i) => furnitureRadius(i) > 0));
       expect(bodyNear(x, z).map((p) => p.item)).toEqual(round(x, z, (i) => solidRadius(i) > 0));

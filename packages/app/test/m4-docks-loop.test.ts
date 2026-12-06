@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import {
   type AudioPort,
   type CameraMode,
@@ -15,7 +15,7 @@ import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { GENZO_SPOT, SIM_HZ, W3_ITEM_SPOTS, W3_TERMINAL_SPOTS, ground } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { GameSession } from "../src/game-session";
-import { closeCard } from "./story-helpers";
+import { buildCity, CITY_BUILD_MS, closeCard } from "./story-helpers";
 
 /** What the debrief card pays on top of the reward (ADR-0029); subscribe right before the payment. */
 const extraPay = (session: GameSession): (() => number) => {
@@ -107,6 +107,9 @@ const downTheWave = (s: GameSession) => {
   for (const e of s.sim.world) if (e.tag === tag && e.health) e.health = { current: 0, max: e.health.max };
   steps(s, 1);
 };
+
+// The city's first build is the file's fixture, not its first test's (ADR-0083, bramka czasu 6.12).
+beforeAll(buildCity, CITY_BUILD_MS);
 
 describe("M4 acceptance: the docks", () => {
   it("Genzō's hack through the dialogue, the HUD and a save in the middle; then an infiltration", async () => {
