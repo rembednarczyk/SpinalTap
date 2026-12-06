@@ -3,6 +3,7 @@ import type { CrowdSpot } from "../crowd-spot";
 import { groundY } from "../lublin/terrain";
 import { PAVILION_CORNERS } from "./pavilion";
 import { type Piece, box, piece } from "./plan";
+import { lazyArray } from "../lazy";
 
 /*
  * The deptak's south end by Bajkowskiego at night (user's notes of 22.11: "the climate of neo-Tokyo
@@ -181,22 +182,25 @@ const streetPieces = (): Piece[] => {
   ];
 };
 
-/** The cart's power: a cable off the tenement's wall to its roof's east edge, sagging (the engine draws it as the strings). */
-export const DEPTAK_NIGHT_CABLES: readonly LanternString[] = [
+/**
+ * The cart's power: a cable off the tenement's wall to its roof's east edge, sagging (the engine draws it as the strings).
+ * This, the cook and the crowd at the cart are made on first use (ADR-0115 B3b3b2b): they stand on the terrain.
+ */
+export const DEPTAK_NIGHT_CABLES: readonly LanternString[] = lazyArray(() => [
   {
     a: { x: cm(YATAI.x1 + 0.15), y: cm(floor(450, -6) + YATAI.roof + 0.06), z: -5.2 },
     b: { x: cm(tenementWest(-5.2) - 0.05), y: 3.1, z: -5.2 },
     sag: 0.25,
   },
-];
+]);
 
 /** Every drawn piece of the deptak's south end at night, the lanterns first. */
 export const deptakNightPieces = (): Piece[] => [...DEPTAK_NIGHT_STRINGS.flatMap(stringLanterns), ...cartPieces(), ...streetPieces()];
 
 /** The cook behind the cart, facing over it to the west: one of the game's still figures (ADR-0058). */
-export const DEPTAK_NIGHT_PROPS: readonly StreetPropItem[] = [
+export const DEPTAK_NIGHT_PROPS: readonly StreetPropItem[] = lazyArray(() => [
   { prop: "figure", x: 451.05, y: floor(451.05, -6.1), z: -6.1, yaw: -Math.PI / 2, variant: figureVariant({ pose: "stand", body: "a", seat: 0, look: 41 }) },
-];
+]);
 
 const spot = (x: number, z: number, yaw: number, does: readonly [ActivityId, ...ActivityId[]], group: string): CrowdSpot => ({
   chunk: CHUNK,
@@ -207,7 +211,7 @@ const spot = (x: number, z: number, yaw: number, does: readonly [ActivityId, ...
 });
 
 /** Two of the crowd at the cart (ADR-0060): one eating at its counter's north end, one drinking by its south corner. */
-export const DEPTAK_NIGHT_CROWD: readonly CrowdSpot[] = [
+export const DEPTAK_NIGHT_CROWD: readonly CrowdSpot[] = lazyArray(() => [
   spot(448.6, -5.25, Math.PI / 2, ["eat", "drink"], "deptak-yatai-0"),
   spot(448.3, -7.25, Math.PI / 3, ["drink", "smoke"], "deptak-yatai-1"),
-];
+]);

@@ -5,12 +5,13 @@ import type { ActorSpawn } from "./builders";
 import { UME_CORNER, UME_HOME } from "./district-m0";
 import { GRODZKA_WALK, KANAL_SPOTS } from "./district-kanal";
 import { KANAL_PATROL_KEYS, KANAL_PATROL_SCHEDULES } from "./kanal-patrols";
-import { P2, atUnit } from "./alchemia";
+import { P2 } from "./alchemia/p2";
+import { atUnit } from "./alchemia/units";
 import { FUMIKO_DOWN, FUMIKO_OUT, FUMIKO_UP, OYAJI_NIGHT } from "./alchemia/keeper-walks";
 import { FUMIKO_WINDOW_YAW } from "./alchemia/fumiko-p0";
 import { spotNear } from "./lublin/places";
 import { ground } from "./lublin/terrain";
-import { WORLD_CHUNKS } from "./world-map";
+import { GAME_ACTORS } from "./street-props";
 import { FAITHFUL_SCHEDULES } from "./faithful-hologram";
 import { lazyRecord } from "./lazy";
 
@@ -21,11 +22,14 @@ import { lazyRecord } from "./lazy";
  * Paths are straight lines between waypoints, laid out clear of the district's solids.
  */
 
+/**
+ * The spawn of the content's character `key`. From the game's characters (`GAME_ACTORS`), which the world's chunks
+ * share out (`WORLD_CHUNKS`), and not from the chunks: the keys are unique, so it is the same spawn, and the
+ * schedules need not import the world map with every scene of it (ADR-0115 B3b3b2b).
+ */
 const spawnOf = (key: string): ActorSpawn => {
-  for (const chunk of WORLD_CHUNKS) {
-    const def = chunk.actors.find((a) => a.spawn.key === key);
-    if (def) return def.spawn;
-  }
+  const def = GAME_ACTORS.find((a) => a.spawn.key === key);
+  if (def) return def.spawn;
   throw new Error(`schedule for unknown actor "${key}"`);
 };
 

@@ -1,4 +1,4 @@
-import { METRO_PLATFORMS } from "@seki/sim";
+import { METRO_PLATFORMS, metroPlatforms } from "@seki/sim";
 import type { Mesh, Scene, ShaderMaterial } from "../../babylon";
 import type { MoonShadow } from "../../npr/moon-shadow";
 import type { ToonMaterials } from "../../npr/toon-material";
@@ -137,6 +137,9 @@ export class PlatformViews {
   }
 }
 
-/** Whether a platform's ceiling is over (x, y, z): its rooms under the street, where no rain falls (as G-331). */
-export const platformRoofOver = (x: number, y: number, z: number, entrances: readonly PlatformEntrance[] = METRO_PLATFORMS): boolean =>
+/**
+ * Whether a platform's ceiling is over (x, y, z): its rooms under the street, where no rain falls (as G-331). Asked per
+ * drop and frame, so it reads the plain array, not `METRO_PLATFORMS`' Proxy (ADR-0115 B3b3b2b).
+ */
+export const platformRoofOver = (x: number, y: number, z: number, entrances: readonly PlatformEntrance[] = metroPlatforms()): boolean =>
   entrances.some((e) => y < e.street - 0.2 && e.platform.vaults.some((v) => x >= v.bounds.minX && x <= v.bounds.maxX && z >= v.bounds.minZ && z <= v.bounds.maxZ));

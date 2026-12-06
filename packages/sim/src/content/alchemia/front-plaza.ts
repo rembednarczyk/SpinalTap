@@ -4,6 +4,7 @@ import { groundY, surfaceY } from "../lublin/terrain";
 import { ARCADE_FRONT, ARCADE_WALK } from "./arcade-front";
 import { P1, P1_RAMP } from "./parking";
 import { type Box, type Piece, box, outlined, piece } from "./plan";
+import { lazyArray } from "../lazy";
 
 /*
  * The square before Alchemia's front on Bajkowskiego (C5 of the board 1:1, decisions of 19.11): the
@@ -59,8 +60,15 @@ const passagePaving = (): number => {
   return g;
 };
 
-/** The podium's top: one rise more than the passage's steps over the passage's paving. */
-export const PLAZA_TOP = cm(passagePaving() + (PASSAGE_STEPS + 1) * PLAZA_RISER);
+/** The podium's top from the ground: one rise more than the passage's steps over the passage's paving. */
+export const plazaTopOfGround = (): number => cm(passagePaving() + (PASSAGE_STEPS + 1) * PLAZA_RISER);
+
+/**
+ * The podium's top (`plazaTopOfGround`) as a number of the plan, which a test holds equal to the ground's
+ * (`alchemia-levels.test.ts`): read at the import of a dozen modules, it would read the terrain there, and with it the
+ * chunks 720 m round Alchemia (ADR-0115 B3b3b2b). A change of the map's terrain under the passage fails that test.
+ */
+export const PLAZA_TOP = -0.64;
 
 /** The ground (or the paving, `at`) under a box's footprint, lowest and highest, sampled every half metre. */
 const groundRange = (x0: number, x1: number, z0: number, z1: number, at: (x: number, z: number) => number = groundY): { low: number; high: number } => {
@@ -128,9 +136,9 @@ const partOf = (r: Rect, alongX: boolean, a: number, b: number): Rect => (alongX
  * The steps the ground leaves: each band where its top comes out of the paving (the ground falls west,
  * so the south flight's steps run out to the east, as steps along a sloping street do; looked at every
  * 10 cm, so a step ends where the ground comes up to it), in parts along its length, each solid from
- * under the ground to its top.
+ * under the ground to its top. Made on first use (ADR-0115 B3b3b2b): it reads the terrain.
  */
-export const PLAZA_STEPS: readonly (StepBand & { readonly box: Box })[] = bands().flatMap((b) => {
+export const PLAZA_STEPS: readonly (StepBand & { readonly box: Box })[] = lazyArray(() => bands().flatMap((b) => {
   const r = b.rect;
   const alongX = b.down === "s" || b.down === "n";
   const len = alongX ? r.maxX - r.minX : r.maxZ - r.minZ;
@@ -158,7 +166,7 @@ export const PLAZA_STEPS: readonly (StepBand & { readonly box: Box })[] = bands(
     i = j;
   }
   return out;
-});
+}));
 
 /** What the podium and its stairs cover, in plan (the map's furniture keeps clear of it). */
 export const PLAZA_FLOOR: Rect = {

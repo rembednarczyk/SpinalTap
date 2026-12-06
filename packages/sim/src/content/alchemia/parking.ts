@@ -6,6 +6,7 @@ import { groundY } from "../lublin/terrain";
 import { ARKADY } from "./arkady";
 import { type Box, HALL, type Piece, box, piece } from "./plan";
 import { P1, P1_CAR_LIFT, P1_HALL_DOOR, P1_STAIR_DOWN } from "./parking-plan";
+import { lazyArray } from "../lazy";
 
 export { P1, P1_CAR_LIFT, P1_HALL_DOOR, P1_STAIR_DOWN } from "./parking-plan";
 
@@ -43,11 +44,15 @@ export const P1_RAMP = {
   walk: 416.5,
   top: -8.8,
   foot: 24.5,
-  yTop: Math.round(groundY(414, -8.8) * 100) / 100,
+  /** The square's ground at the ramp's top (`p1RampTopOfGround`), a number of the plan held equal to it by a test (as `P1_STAIR.top`). */
+  yTop: -0.94,
   covered: 11,
   /** Headroom over the ramp under its stepped ceiling. */
   headroom: 2.2,
 } as const;
+
+/** The square's ground at the ramp's top: what `P1_RAMP.yTop` is (`alchemia-levels.test.ts`). */
+export const p1RampTopOfGround = (): number => Math.round(groundY(414, -8.8) * 100) / 100;
 
 /** The ramp's surface at z (clamped to its ends). */
 export const p1RampY = (z: number): number => {
@@ -88,7 +93,13 @@ export const P1_RAMP_GRADE = (P1_RAMP.yTop - F) / (P1_RAMP.foot - P1_RAMP.top);
  * from Bajkowskiego to the gallery's main doors: whoever walked that way in went down to P-1. Now
  * its house stands against the west face of L1's east wing, beside the way, its door still south.
  */
-const STAIR_TOP = Math.round(groundY(426, 11.6) * 100) / 100;
+export const p1StairTopOfGround = (): number => Math.round(groundY(426, 11.6) * 100) / 100;
+/**
+ * The car park's ground at the stair house (`p1StairTopOfGround`) as a number of the plan, which a test holds equal to it
+ * (`alchemia-levels.test.ts`): read at import by the front's storeys, its green and its nav, it would read the terrain, and
+ * with it the chunks 720 m round Alchemia (ADR-0115 B3b3b2b). A change of the map's terrain there fails that test.
+ */
+const STAIR_TOP = -1.19;
 export const P1_STAIR = { minX: 424.3, maxX: 427.7, minZ: 12.4, maxZ: 22.6, wall: 0.2, risers: 29, going: 0.28, top: STAIR_TOP, house: 2.6, door: { x0: 425.3, x1: 426.7, top: 2.3 } } as const;
 export const P1_STAIR_RISE = (P1_STAIR.top - F) / P1_STAIR.risers;
 /** The south end of the flight's last tread: the landing's north edge. */
@@ -309,8 +320,11 @@ const fittingPieces = (): Piece[] => {
   return out;
 };
 
-/** Every drawn piece of P-1 (inside: drawn near only), and those of the ramp's trench and the stair house (outside). */
-export const P1_PIECES: readonly Piece[] = [...shellPieces(), ...rampPieces(), ...stairPieces(), ...fittingPieces()];
+/**
+ * Every drawn piece of P-1 (inside: drawn near only), and those of the ramp's trench and the stair house (outside).
+ * Made on first use (ADR-0115 B3b3b2b): the trench reads the terrain.
+ */
+export const P1_PIECES: readonly Piece[] = lazyArray(() => [...shellPieces(), ...rampPieces(), ...stairPieces(), ...fittingPieces()]);
 
 /** The ramp's solid in pieces this long: each one's box no higher than its own top, under the car park's ground. */
 const WEDGE = 2;

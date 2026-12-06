@@ -3,6 +3,7 @@ import type { CrowdSpot } from "../crowd-spot";
 import { LUBLIN_STREET_PROPS } from "../lublin";
 import { groundY } from "../lublin/terrain";
 import { type Piece, box, piece } from "./plan";
+import { lazyArray } from "../lazy";
 
 /*
  * The stalls of the deptak on Lubartowska (ADR-0074 T-324, C7 of the board 1:1, 20.11) dressed as
@@ -147,10 +148,11 @@ const customer = (p: StreetPropItem, x: number, z: number, does: readonly [Activ
 /**
  * The deptak's still crowd (ADR-0060): a customer at each kiosk's window (a ticket, a paper, a phone
  * to mend) and one at each vegetable stall. The flower stall and the food cart have the map's still
- * figures queueing (`props-figures.ts`), so none of the crowd's there.
+ * figures queueing (`props-figures.ts`), so none of the crowd's there. Made on first use (ADR-0115 B3b3b2b): they
+ * stand on the terrain.
  */
-export const DEPTAK_CROWD: readonly CrowdSpot[] = [
+export const DEPTAK_CROWD: readonly CrowdSpot[] = lazyArray(() => [
   ...DEPTAK_KIOSKS.map((k, i) => customer(k, i === 1 ? -0.3 : 0.3, 1.65, i === 2 ? ["phone", "talk"] : ["talk"], `deptak-kiosk-${i}`)),
   // The second's on its south side: the drinks machines stand by its north one.
   ...DEPTAK_STALLS.slice(1).map((p, i) => customer(p, i === 0 ? -0.45 : 0.45, 1.3, i === 0 ? ["talk"] : ["phone", "talk"], `deptak-stall-${i + 1}`)),
-];
+]);

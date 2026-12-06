@@ -27,13 +27,12 @@ import { frontPieces } from "./front";
 import { frontDressPieces } from "./front-dress";
 import { frontGreenPieces } from "./front-green";
 import { entrancePieces } from "./entrance";
-import { FRONT_SHOP_BUILDS, SHOP_BUILDS, SHOP_PIECES, SHOP_PROPS, modelBoxes, shopCustomers } from "./shops";
+import { FRONT_SHOP_BUILDS, SHOP_BUILDS, SHOP_PIECES, SHOP_PROPS, modelBoxes } from "./shops";
 import { frontShellInsidePieces, frontShellPieces } from "./front-shell";
-import { FRONT_ROOM_CROWD, FRONT_ROOM_PROPS, FRONT_ROOM_SIGNS, type VenueSign, frontRoomPieces } from "./front-rooms";
-import { L3_CROWD, L3_PROPS, L3_SIGNS, l3Pieces } from "./front-l3";
+import { FRONT_ROOM_PROPS, FRONT_ROOM_SIGNS, type VenueSign, frontRoomPieces } from "./front-rooms";
+import { L3_PROPS, L3_SIGNS, l3Pieces } from "./front-l3";
 import { drawnOnly } from "./front-fit";
 import { FRONT_GREEN_PROPS, FRONT_PLANTER_SOLIDS } from "./front-green";
-import type { CrowdSpot } from "../crowd-spot";
 import { FOODHALL_PROPS, seatingPieces } from "./foodhall-seating";
 import { kitchenPieces } from "./foodhall-kitchens";
 import { fumikoWindowPieces } from "./fumiko-p0";
@@ -311,7 +310,7 @@ export const FRONT_ROOM_SOLID_PROPS: readonly StaticProp[] = tiledSolidProps(
 export const FRONT_O5_PROPS: readonly StaticProp[] = [...FRONT_STOREY_PROPS, ...FRONT_SHOP_SOLID_PROPS, ...FRONT_ROOM_SOLID_PROPS];
 
 /** The front's still crowd (O5): its units' customers, the arcades' and the café's people, L3's. */
-export const FRONT_CROWD: readonly CrowdSpot[] = [...shopCustomers(FRONT_SHOP_BUILDS), ...FRONT_ROOM_CROWD, ...L3_CROWD];
+export { FRONT_CROWD } from "./front-crowd";
 
 /** The neon names of the front's café, bar and grill (O5), drawn by the engine's letters. */
 export const FRONT_VENUE_SIGNS: readonly VenueSign[] = [...FRONT_ROOM_SIGNS, ...L3_SIGNS];

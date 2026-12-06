@@ -5,6 +5,7 @@ import { groundY } from "../lublin/terrain";
 import { type Box, type Piece, box, outlined, piece } from "./plan";
 import { FOUNTAIN_CENTRE, FOUNTAIN_RADIUS, PLAZA_TOP, PODIUM } from "./front-plaza";
 import { modelBoxes } from "./shops";
+import { lazy, lazyArray } from "../lazy";
 
 /*
  * What stands on the square before the front (C5 of the board 1:1, 19.11), `front-plaza.ts` for the
@@ -249,9 +250,9 @@ const seller = (k: PlazaKiosk, look: number): StreetPropItem => {
  * The game's models on the square: two drinks machines against the ramp's parapet facing the
  * podium, bins by the kiosks and the tables, a bench at the green slope's foot, planters by the
  * arcade's piers and one with a tree between the kiosks, the street cabinet, the kiosks' sellers and
- * a planter on the stairs' kiosk's roof (the board's).
+ * a planter on the stairs' kiosk's roof (the board's). Made on first use (ADR-0115 B3b3b2b): they stand on the terrain.
  */
-export const FRONT_PLAZA_PROPS: readonly StreetPropItem[] = [
+export const FRONT_PLAZA_PROPS: readonly StreetPropItem[] = lazyArray(() => [
   item("vending-machine", 409.25, -4.3, -Math.PI / 2, 0),
   item("vending-machine", 409.25, -3.2, -Math.PI / 2, 1),
   item("waste-bin", 409.3, -5.4, -Math.PI / 2, 1),
@@ -266,16 +267,16 @@ export const FRONT_PLAZA_PROPS: readonly StreetPropItem[] = [
   item("street-cabinet", CABINET.x, CABINET.z, -Math.PI / 2, 0),
   ...PLAZA_KIOSKS.map((k, i) => seller(k, 3 + i * 5)),
   item("planter", 388.3, -6.1, 0, 4, kioskBase(PLAZA_KIOSKS[0]!).y + KIOSK.roof + 0.14),
-];
+]);
 
 /** The models on the square's floor (not the sellers, inside the kiosks, nor the planter on the stairs' kiosk's roof). */
-const ON_FLOOR = FRONT_PLAZA_PROPS.filter((p) => p.prop !== "figure" && p.y < floorAt(p.x, p.z) + 1);
+const onFloor = lazy(() => FRONT_PLAZA_PROPS.filter((p) => p.prop !== "figure" && p.y < floorAt(p.x, p.z) + 1));
 
 /**
  * The square's solids: the drawn ones of the kiosks and café, the tables' and chairs' footprints, the game's models'
  * boxes, its planters' with them (their body's 1.2 m square since G-1037, the trees' trunks standing in them).
  */
-export const plazaCafeSolids = (): Piece[] => [...CAFE_TABLES.flatMap(tableSolids), ...modelBoxes(ON_FLOOR)];
+export const plazaCafeSolids = (): Piece[] => [...CAFE_TABLES.flatMap(tableSolids), ...modelBoxes(onFloor())];
 
 const spot = (at: Vec3, yaw: number, does: readonly [ActivityId, ...ActivityId[]], group?: string): CrowdSpot => (group ? { chunk: CHUNK, at, yaw, does, group } : { chunk: CHUNK, at, yaw, does });
 
@@ -287,9 +288,10 @@ const rimSitter = (a: number, does: readonly [ActivityId, ...ActivityId[]]): Cro
 
 /**
  * The square's still crowd (ADR-0060): customers queueing at the kiosks' counters, sitters on the
- * café's chairs facing their tables and on the fountain's rim, one at the drinks machines.
+ * café's chairs facing their tables and on the fountain's rim, one at the drinks machines. Made on first use
+ * (ADR-0115 B3b3b2b): they stand on the terrain.
  */
-export const PLAZA_CROWD: readonly CrowdSpot[] = [
+export const PLAZA_CROWD: readonly CrowdSpot[] = lazyArray(() => [
   ...PLAZA_KIOSKS.flatMap((k) => {
     const s = kioskSpots(k);
     return s.customers.map((c, i) => spot(c, s.yaw + Math.PI, i === 0 ? ["talk"] : ["phone", "eat"], `plaza-kiosk-${k.id}`));
@@ -303,7 +305,7 @@ export const PLAZA_CROWD: readonly CrowdSpot[] = [
   ),
   rimSitter(Math.atan2(-0.53, -0.85), ["sit", "phone"]),
   spot({ x: 408.3, y: PLAZA_TOP, z: -3.75 }, Math.PI / 2, ["phone"]),
-];
+]);
 
 /** What of the square's furniture stands in plan: the kiosks, the tables with their chairs (the map's furniture keeps clear of them). */
 export const PLAZA_FOOTPRINTS: readonly Rect[] = [
