@@ -21,7 +21,7 @@ const at = (id: number, route: number, s: number, v: number, model: VehicleModel
     id,
     position: { x: p.x, y: 0, z: p.z },
     yaw: p.yaw,
-    vehicle: { route, index: 0, half: halfSize(model), s, v, aside: 0, blocked: 0, horn: 0, panic: null },
+    vehicle: { route, index: 0, half: halfSize(model), s, v, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null },
   } as V;
 };
 

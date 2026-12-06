@@ -22,8 +22,11 @@ export interface VehicleState {
   horn: number;
   /** Frightened by a shot: stopping dead or speeding away, for `left` seconds. */
   panic: { readonly kind: "stop" | "flee"; left: number } | null;
-  /** One of Tessen's patrol cars on its beat (ADR-0116 stage 4): its own timetable and what its crew sees. */
-  patrol?: PatrolWatch;
+  /**
+   * One of Tessen's patrol cars on its beat (ADR-0116 stage 4): its own timetable and what its crew sees; null for
+   * the lane's vehicles. Always set, so every vehicle's state has one shape (the traffic's look ahead reads them all).
+   */
+  patrol: PatrolWatch | null;
 }
 
 /** What a patrol's crew sees of the player and does about it (ADR-0116 §5 point 2). Never saved, as the traffic. */
