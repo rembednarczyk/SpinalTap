@@ -2720,6 +2720,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (run-over.ts, world-car.ts, hover/zawieszenie)
 - Test przyjęcia: test sim: ciało położone pod kołem stojącego auta nie daje obrotu nadwozia ponad 0,1 rad/s; pada na main
 
+### G-1131 Nadwozie przenika wstającego po potrąceniu
+- Ważność: S4 · Zasięg: auto pełznące poniżej 4 m/s na pieszego, który wstaje po potrąceniu (ADR-0118)
+- Opis: Weryfikator rundy 2 potrąceń (#1427, 6.12): wstawanie trwa 1,1 s, a nadwozie potrąca wstającego od nowa dopiero powyżej 4 m/s; poniżej tej prędkości auto może przez to wstawanie zachodzić na postać. Świadoma luka opisana w ADR-0118 („Runda 2 po weryfikacji”).
+- Status: zgłoszone (6.12, weryfikator #1427)
+- Pakiet właściciela: packages/sim (world-car.ts, strike.ts)
+- Test przyjęcia: test sim: auto 2 m/s na wstającego nie wchodzi nadwoziem w jego koło kolizji; pada na main
+
+### G-1132 Potrącony z tłumu zmienia wygląd w chwili uderzenia
+- Ważność: S4 · Zasięg: każde potrącenie mieszkańca tłumu (ADR-0118, ADR-0101)
+- Opis: Weryfikator rundy 2 potrąceń (#1427, 6.12): potrącony mieszkaniec tłumu zamienia się z kukły tłumu w cywila npc o tym samym look, ale model jest z innej puli, więc w chwili uderzenia postać wygląda inaczej. Ten sam mechanizm co zastępcy z ADR-0101.
+- Status: zgłoszone (6.12, weryfikator #1427)
+- Pakiet właściciela: packages/sim (strike.ts, stand-in.ts), packages/engine (model-cast)
+- Test przyjęcia: test: wygląd kukły tłumu i cywila po podmianie wskazują ten sam plik modelu; pada na main
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
