@@ -2713,6 +2713,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (6.12, weryfikator #1416)
 - Pakiet właściciela: packages/engine (renderer/metro-plan.ts ridersFor)
 
+### G-1126 Czerwone kałuże deszczu wyglądają jak krew
+- Ważność: S2 · Zasięg: kałuże i stojąca woda na ulicach w deszczu (ADR-0084, ADR-0112), zwłaszcza nocą przy czerwonych neonach
+- Opis: Zgłoszenie użytkownika 5.12: kałuże deszczu mają czerwony kolor i wyglądają jak plamy krwi, co myli z walką i ranami. Odcień dzielnicy wetTint jest prawie biały (district-palette.ts, mnożnik 0,2 albedo w toon-shader.ts:372), więc czerwień idzie najpewniej z odbicia sondy mokrego asfaltu (neony i szyldy, toon-shader.ts:410-436) albo z innego źródła (krew z walki ADR-0075, znaczniki). Do ustalenia zrzutem i pomiarem koloru: która składowa daje czerwień, w jakich dzielnicach i porach. Kierunek: woda pokazuje odbicie z jasnym brzegiem i połyskiem, nasycenie odbicia ograniczone w ciemnej plamie, kolor kałuży nie wchodzi w odcienie krwi (hue i jasność), krew zostaje rozpoznawalna (inny kształt i matowa)
+- Status: zgłoszone (5.12, użytkownik)
+- Pakiet właściciela: packages/engine (npr/toon-shader.ts, npr/water-mask.ts, npr/toon-wet-ground.ts)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
