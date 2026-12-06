@@ -113,6 +113,9 @@ describe("the content's places read on first use (ADR-0115 B3b3b)", () => {
     expect(places.filter((p) => read(p))).toEqual([]);
     // The same places as on the first read of a fresh graph: the walls' and the ground's answer does not hang on when.
     expect(spotNear(730, 155)).toEqual({ ...HIDEO_BUS_STOP });
+    // And the crowd's spots were a lazy array not yet computed, not a plain one (which `lazyFilled` never names).
+    expect(CROWD_SPOTS.length).toBeGreaterThan(0);
+    expect(lazyFilled(CROWD_SPOTS)).toBe(true);
   });
 
   it("keeps a building standing under a set piece's block off the ground, cleared under one on it (a case laid by hand)", () => {
