@@ -2801,6 +2801,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: tools
 
+### G-1144 Auto ruchu po RESYNC ląduje na oczach gracza
+- Ważność: S3 · Zasięg: każdy pas ruchu; po follow także radiowozy Tessenu (ADR-0116 etap 4, PR #1444)
+- Opis: drive() w traffic-system sprawdza watched() tylko dla obecnej pozycji auta, nie dla miejsca lądowania lanePose(lane, tt.s); auto daleko za rozkładem przeskakuje w miejsce widoczne dla gracza (pop-in).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1145 Auto sąsiedniego pasa długo trzyma patrol poza ulicą i blokuje RESYNC
+- Ważność: S4 · Zasięg: Turystyczna (ziarno 7: wjazd po 16 s; RESYNC zablokowany ok. 30 s), PR #1444
+- Opis: admit() odrzuca patrol przez tooLateFor/crowded przy aucie równoległego pasa, a freeFor blokuje powrót na rozkład; patrol znika z ulicy na kilkanaście sekund.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1146 Radiowóz hover szerszy niż zasięg pasa przy furgonetkach
+- Ważność: S4 · Zasięg: pasy z wąską jezdnią na trasach patroli (niesprawdzone), PR #1444
+- Opis: halfSize tessen-hover daje szerokość 2,24 m wobec ok. 2,2 m furgonetki, dla której liczono zasięg pasa; możliwe wejście nadwozia na krawężnik. Do zmierzenia.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
