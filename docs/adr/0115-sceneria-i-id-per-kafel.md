@@ -1589,6 +1589,92 @@ Po B3c2b pole `props` chunka startu wczyta się nad rejestrem; `street` czeka je
 - Teren sceny jest z planu, a nie z bloków. Scena dopisana do `SET_PIECES` musi mieć teren obejmujący jej bloki; pilnuje tego test, który pada z nazwą bloku poza terenem.
 - `LUBLIN_STREET_PROPS` liczy klucze raz, przy pierwszym wyliczeniu. Gdy kafle będą zwalniane (B3c8), lista kluczy i pamięć wierszy muszą się czyścić z kaflem (lista B3c8 już ją wymienia).
 
+#### Wykonanie (B3c2b, 6.12)
+**Pomiar przed zmianą (main fb09f615, sonda szpiega z B3c2).** Pole `props` chunków startu czytało nabrzeże dwiema drogami: `PASSAGES` (przejścia wszystkich chunków) w budynkach chunka i `GAME_PROPS` w podziale rzeczy gry po chunkach (`MAP_GAME_PROPS`), które liczyło W-3 na terenie, nawierzchniach, schodach i ulicach nabrzeża. Pole `street` czytało je dodatkowo przez `gameClearance` (bloki W-3, przejścia) i siatkę schodów w `barrier-room`, a przy zmianie wyszedł jeszcze jeden czytelnik: `METRO_FOOTPRINTS` budował wszystkie pawilony metra, także stację na nabrzeżu, na terenie pod nimi, choć odstęp mebli potrzebuje tylko obrysów.
+
+**Rozwiązanie.**
+- Przejścia per chunk (`lublin/sites.ts`): ręczne (`HAND_PASSAGES`: dwie bramy i przedsionek Trasy Podziemnej) osobno, mapowe per chunk (`mapPassagesOf`), bo import zapisuje przejście w chunku jego budynku (test). Budynki chunka w mapie świata biorą ręczne i swoje (`chunkPassages`). `inPassage` i drogi wolne w `nearGame` (`street-props`) biorą ręczne zawsze, a mapowe z chunków w zasięgu `PASSAGE_OVERHANG` (równy `BUILDING_OVERHANG`, 40 m; korytarz przejścia, czyli linia z połową szerokości i 0,3 m, sięga dziś najwyżej 23,9 m poza granice swojego chunka, test). `PASSAGES` całego miasta zostaje, w tej samej kolejności, dla sieci ruchu (B3c5) i testów.
+- Rzeczy gry per scena (`game-scenes.ts`): `GAME_SCENES` to M0, kanał, targ Alchemii i W-3, każda z terenem, czyli prostokątem, w którym leży środek każdej jej rzeczy i obrys każdego bloku (test pada z nazwą sceny i rzeczy). `GAME_PROPS` to sceny po kolei, jak dotąd. Mapa świata dzieli rzeczy sceny po chunkach przy pierwszym chunku, którego granice spotykają jej teren (środek rzeczy leży w granicach jej chunka, test), a W-3 i tył Neon Koi zostają poza podziałem jak dotąd. `nearGame` trzyma bloki każdej sceny we własnej siatce i pyta ją tylko, gdy teren sceny jest bliżej niż zasięg: blok bliżej leży w terenie, więc teren też jest bliżej.
+- Pawilony metra (`metro.ts`, `metro-pavilion.ts`): miejsca wejść są stałą (`SPOTS`), a `METRO_FOOTPRINTS` to obrysy z samych miejsc (`pavilionOutline`), zwykła tablica bez terenu. `pavilion` buduje obrys tą samą funkcją (test równości z `METRO_ENTRANCES` już był).
+- Schody (`barrier-room.ts`): siatka odcinków per chunk (`flightsOf`: rampy schodów, które chunk wymienia pierwszy, i linie wszystkich jego schodów), a `nearFlight` pyta chunki w zasięgu `LISTED_OVERHANG` (6 m; linie sięgają dziś 4 m poza granice, rampy 0 m, test).
+- Lista chunków na komórkę (`chunksNearPoint` w `chunk-reach.ts`): przejścia i schody pytają o chunki przy każdej próbce bariery (co 0,25 m) i każdym meblu, więc lista chunków komórki 16 m jest liczona raz, z zapasem `pad` (przejścia 4 m, schody 8 m, czyli komórka `SegmentGrid`). Lista komórki ma więcej chunków niż punkt, nigdy mniej, a każdy odcinek i tak przechodzi własny test odległości; zasięg ponad `pad` pyta `MAP_REACH` wprost.
+- Uwagi z przeglądów B3c2: `W3_CLEARED` jest teraz własną listą W-3, a `CLEARED_BUILDINGS` to ona i myjnia (k1463: prostokąt innej sceny nie wpadnie do terenu W-3), `W3_SET_PIECE` z niej. Zapas zapytania gospodarza latarni (v1463) ma test graniczny: dla każdego rodzaju latarni, rodzaju niskiego muru i ośmiu obrotów mur 5 mm przed najdalszym miejscem, gdzie test gospodarza jeszcze trzyma, jest znaleziony, a 5 mm za nim nie. Najdalej sięga kandelabr na murze oporowym (0,90 m), a zapytanie 1,25 m, więc zapas to 0,35 m: zwężenie o 0,36 m daje czerwony test, o 0,32 m nie.
+
+**Czytelnicy.**
+
+| eksport | czytelnicy | rodzaj odczytu | zmiana |
+|---|---|---|---|
+| `PASSAGES` | sieć ruchu (`traffic-net`), testy, skan | raz | ręczne, potem mapowe per chunk; ta sama kolejność |
+| `HAND_PASSAGES`, `mapPassagesOf`, `chunkPassages`, `PASSAGE_OVERHANG` | mapa świata (budynki chunka), `street-props` (`inPassage`, drogi wolne), testy | raz na chunk | nowe |
+| `GAME_PROPS` | sieć ruchu, testy | raz | ze scen, ta sama kolejność |
+| `GAME_SCENES`, `rectsMeet` | mapa świata (rzeczy gry chunka), `street-props` (`nearGame`) | raz na scenę i chunk; w `nearGame` cztery prostokąty na punkt | nowe |
+| `nearGame`, `clearOfGame` | meble ulicy, bariery, auta, testy | na punkt, przy liczeniu treści chunka | bloki per scena, przejścia per chunk |
+| `gameClearance` | testy (pełny skan) | raz | tylko pełne listy dla testów; `nearGame` ma własne siatki |
+| `METRO_FOOTPRINTS` | `street-props`, tłum, skan | raz | z miejsc wejść, zwykła tablica |
+| `pavilionOutline` | `metro`, `pavilion` | raz na wejście | nowe |
+| `nearFlight` | `barrierBlocked`, testy | na próbkę bariery | nowe, siatka per chunk |
+| `chunkFlightRamps` | `terrain-items`, `barrier-room` | raz na chunk | eksport (była wewnętrzna) |
+| `chunksNearPoint` | `street-props`, `barrier-room` | na punkt, lista komórki raz | nowe |
+| `gameScenesGroupedSoFar` | testy | raz | nowe, jak `clearSoFar` mebli |
+| `W3_CLEARED`, `W3_SET_PIECE` | `cleared-buildings`, `game-scenes`, testy | raz | własna lista W-3 |
+
+Gorący czytelnik to `nearGame` i `barrierBlocked` przy liczeniu treści chunka (meble, bariery, auta), nie krok symulacji. Nowy kod nie dodaje `Proxy` ani `lazyArray` na ścieżce punktu: listy komórek, siatki per chunk i per scena to zwykłe `Map` i `SpatialHash`, a `METRO_FOOTPRINTS` przestało być `Proxy`.
+
+**Co czyta pole po zmianie** (sonda szpiega, chunki startu `krakowskie-2-0`, `krakowskie-1-1`, `stare-miasto-0-0`, potem `@seki/sim`, `Simulation.create` i 30 kroków):
+- importy mapy świata, indeksu treści i streamera: zero odczytów chunków nabrzeża (jak po B3c2);
+- pole `props`: zero odczytów (przed zmianą przejścia i W-3);
+- pole `street`: 106 różnych odczytów, wszystkie od aut (`parked-cars` w `streetOf`): 74 przez sieć ruchu (`traffic-net`, `traffic-parking`, `traffic-junctions`, B3c5), 32 auta same (`parked-cars`, `kept-ways`, B3c4). Bariery, meble i odstępy od gry poza tym nie czytają nabrzeża;
+- `rooms` i `terrain`: nic.
+
+**Wynik równy main.** Sonda skrótów (`zz-b3c2b-digest`, poza commitem, jak w B3c2): JSON wszystkich eksportów treści, pola `props`, `street` i `rooms` każdego chunka mapy świata, `gamePropsOf` każdego chunka, `GAME_PROPS`, `gameClearance`, `clearOfGame` i `nearGame` na siatce co 4 m całego miasta (trzy zasięgi), `barrierBlocked` na siatce co 3 m (bez kierunku, z kierunkiem, z murem gospodarza), `WORLD_STREET_PROPS`, `WORLD_BARRIERS` oraz skróty symulacji (nowa gra, 200 kroków, zapis). Trzy kolejności pierwszych odczytów: (a) z tabeli, (b) najpierw pola `props` od ostatniego chunka i odstępy od wschodu, (c) najpierw symulacja z ziarnem 7 i 120 kroków. Wszystkie skróty równe main fb09f615 (782 klucze na main, 784 na gałęzi: nowe eksporty `HAND_PASSAGES` i `PASSAGE_OVERHANG`). Nowa gra `b7d0e2c1`, 200 kroków `94deb58d`, zapis `984e56d9bdfb5327`.
+
+Pozostałe kontrole:
+- złoty hash bez zmian, `hashes:check` (trzy pliki skrótów) i `tables:check` (50 tablic) zgodne;
+- skan zielony (`tools/glitch-scan`: 116 plików, 816 testów), `pnpm scan:diff origin/main report`: 4803 i 4803, żaden klucz nie przybył ani nie ubył;
+- `SAVE_SCHEMA_VERSION` bez zmian (zapis ten sam), migracja niepotrzebna;
+- testy sim, core i persistence (501 plików, 3826 testów) zielone w pierwszym przebiegu; engine i app (449 plików, 3072 testy) zielone poza dwoma testami `barrier-models`, które padają w tym samym wątku po `metro-roof-plain` (jego `vi.mock("@seki/sim")` zostaje w `pavilion-bake` wczytanym pod mockiem); to samo na plikach sim z main przy wymuszonej kolejności, osobno oba zielone, a poprzedni pełny przebieg tej gałęzi był zielony (450 plików);
+- paczka: `settings` 3407,38 → 3408,83 kB (gzip 1054,33 → 1054,75 kB; odniesienie z buildu B3c2, main bez zmian w kodzie od niego), `index` 7,04 kB i `main` 967,59 kB bez zmian.
+
+**Czas i pamięć** (`pnpm bench:ab`, pary przemiennie, A = main fb09f615):
+- treść całego miasta (pola `props` i `street` wszystkich chunków mapy świata: meble, bariery, auta i odstępy od gry, czyli gorące ścieżki `nearGame`, `inPassage` i schodów): −5,1% (6 par, load 5,3–53,1, wszystkie pary ponad progiem obciążenia; połowa par −18,7…+2,8%), mediany 4992 i 4620 ms;
+- sesja bez renderera (import `@seki/sim`, `GameSession`, nowa gra, teleport na nabrzeże): −20,9% (6 par, load 7,5–21,8, wszystkie ponad progiem; połowa par −26,8…−8,4%). Mediany przed i po: import 3400 i 2190 ms, `setup` 2688 i 2712 ms, nowa gra 2312 i 1928 ms, teleport 479 i 352 ms; sterta po imporcie 89,5 i 92 MB, po nowej grze 231 i 229 MB, na końcu 249 i 252 MB. Zmiana nie dotyka importu, a A biegnie w świeżym checkoucie `bench:ab`, więc różnicy w imporcie nie przypisuję zmianie: przy tym obciążeniu to rozrzut par.
+
+Kroku miasta w parach nie mierzyłem: zmienieni czytelnicy liczą się przy liczeniu treści chunka, nie w kroku symulacji (złoty hash i skróty kroków bez zmian).
+
+**Testy.**
+- `tile-registry-scenes.test.ts` (7 testów, najdłuższy ok. 1,5 s, plik ok. 4,5 s):
+  - pola `props` chunków startu, obu bram z Trasą Podziemną i Alchemii nad rejestrem wokół startu równe miastu co do tekstu; chunk nabrzeża błąd z nazwą, a po wejściu jego kafli tekst miasta;
+  - `clearOfGame` (dwa zasięgi) i `nearFlight` przy każdym meblu tych chunków i przy każdym przejściu chunków poza nabrzeżem (tuż w korytarzu i tuż za nim) nad rejestrem równe miastu; punkt przy wieży W-3 błąd z nazwą, a po wejściu kafli wynik miasta;
+  - niezmienniki: rzeczy każdej sceny w jej terenie (środki i obrysy bloków), środek każdej rzeczy w granicach chunka, przejście w chunku swojego budynku, korytarze przejść w `PASSAGE_OVERHANG`, linie i rampy schodów w `LISTED_OVERHANG`, budynek każdego ręcznego przejścia w jednym chunku;
+  - chunk Podzamcza z dala od scen nie grupuje rzeczy żadnej sceny, chunk startu tylko M0 (`gameScenesGroupedSoFar`, jak `clearSoFar` mebli);
+  - `clearOfGame` przy każdym przejściu miasta (tuż w korytarzu i tuż za nim, dwa zasięgi) równy skanowi wszystkich przejść;
+  - `chunksNearPoint` na chunkach z ręki: lista komórki zawiera każdy chunk zapytania punktu, a ponad zapasem jest jego zapytaniem;
+  - `nearFlight` przy każdym odcinku schodów (tuż w zasięgu i tuż za nim, z obu stron, na końcach i w środku) równy skanowi wszystkich odcinków (dawna jedna siatka).
+- `tile-registry-readers.test.ts`: test graniczny zapasu latarni (wyżej, 14 ms); pomocnicze `overRegistry` i `enterQuay` przeszły do `test/fixtures/tile-registry.ts`.
+- `content-culling-near.test.ts` (bez zmian): `nearGame` równy pełnemu skanowi list `gameClearance`, które teraz powstają ze scen i przejść osobno od siatek.
+
+**Sondy mutacyjne** (jedna zmiana w źródle; testy `tile-registry-scenes`, `tile-registry-readers`, `content-culling-near`, `game-props-of`, `metro-entrances`, `map-passages`):
+21 mutacji, 19 czerwonych (`b3c2b/tools/mutate.py`, w scratchpadzie).
+- Przejścia: budynki chunka nad wszystkimi przejściami (jak main), przejścia mapy bez filtra bram, przejścia chunka bez ręcznych, `nearGame` bez przejść mapy, `inPassage` tylko z ręcznymi, zasięg przejść 0: czerwone.
+- Sceny: rzeczy każdej sceny grupowane dla każdego chunka, W-3 grupowane po chunkach mapy, teren M0 ucięty od zachodu, teren kanału ucięty od północy, `nearGame` ze wszystkimi scenami, `nearGame` bez bloków scen: czerwone.
+- Lista chunków komórki bez zapasu `pad`: czerwona (test z chunkami z ręki).
+- Schody: siatka bez ramp, bez linii: czerwone. Zasięg schodów 0: zielony, bo dzisiejsze linie sięgają 4 m poza chunk, a lista komórki ma zapas 8 m (komórka `SegmentGrid`), więc przy zasięgu zapytania do 2,3 m chunk i tak jest na liście; stałą `LISTED_OVERHANG` pilnuje test niezmienników (linie i rampy w jej zasięgu).
+- Metro: obrysy bez pawilonu nabrzeża, obrysy z budowanych stacji (jak main, czyta teren nabrzeża): czerwone.
+- Zapas zapytania gospodarza latarni zwężony o 0,6 m i o 0,36 m: czerwone; o 0,32 m: zielony, zgodnie z zapasem 0,35 m.
+- W pierwszej rundzie zielone były też `inPassage` tylko z ręcznymi przejściami, lista komórki bez zapasu i grupowanie wszystkich scen: testy równości przy meblach porównywały kod z tym samym kodem. Dopisałem skan wszystkich przejść, test listy komórki z chunkami z ręki i `gameScenesGroupedSoFar` (commit 2f93e0b7); wszystkie trzy są teraz czerwone.
+
+**Wzorce i różnice.**
+- Spatial Partition (Nystrom, „Game Programming Patterns”) z fazą szeroką po prostokątach otaczających: teren sceny jak w B3c2. Różnica: tereny M0, kanału i targu nie wynikają z planu, bo te sceny go nie mają; są stałą wypieczoną z ich rzeczy, a test pilnuje, że rzecz nie wyjdzie poza teren (jak stałe z B3b3b2b).
+- Spatial Partition per chunk z zasięgiem wystawania (overhang, jak `BUILDING_OVERHANG` w murach i `LISTED_OVERHANG` w terenie): rzecz zapisana w jednym chunku, a leżąca do zasięgu poza jego granicami, jest szukana w chunkach w promieniu zapytania powiększonym o ten zasięg. W Unreal World Partition aktor większy niż komórka trafia do komórki wyższego poziomu siatki; u nas komórka jest jedna, a zasięg zapytania rośnie o stałą pilnowaną testem.
+- Tablica sąsiedztwa komórek (cell-to-neighbours lookup, jak listy sąsiadów w siatkach kolizji): lista chunków komórki 16 m liczona raz zamiast zapytania przy każdym punkcie. Różnica: lista jest nadzbiorem z zapasem `pad`, nie dokładnym sąsiedztwem, a dokładność daje test odległości każdego odcinka.
+- Lazy Load (Fowler, PoEAA): siatki per scena i per chunk powstają przy pierwszym zapytaniu w ich zasięgu. Proxy (GoF) zostaje tylko w duchach rejestru (B3c1); nowy kod nie dodaje `Proxy` na ścieżce punktu (lekcja z sieci ruchu: +4,7% na krok).
+- Streaming świata kafelkami: po B3c2b pole `props` chunka startu wczytuje się bez kafli nabrzeża, a `street` czeka na B3c4 i B3c5.
+
+**Dług B3c (dopisany w B3c2b).**
+- Tereny scen M0, kanału i targu są wypieczone. Scena przesunięta poza teren łapie test z nazwą rzeczy, nie gra; nowa scena gry musi trafić do `GAME_SCENES` z terenem.
+- Pamięci podręczne per komórka (`chunksNearPoint`), per chunk (`mapPassagesOf`, `passageWays`, `flightsOf`) i per scena trzeba czyścić z kaflem (B3c8).
+- `PASSAGES` i `GAME_PROPS` całego miasta czyta nadal sieć ruchu (`traffic-net`, B3c5). `METRO_ENTRANCES` i `METRO_CUTS` budują wszystkie pawilony na terenie przy pierwszym użyciu (tłum, ruch, grunt symulacji); odstęp mebli już ich nie potrzebuje, ale reszta czytelników zostaje do sprawdzenia sondą przy B3c3 i B3c6.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
