@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAP_TILE_DRAW_RADIUS,
+  MAP_TILE_DRAW_UNLOAD_RADIUS,
   MAP_TILE_FORMAT,
   MAP_TILE_LAYERS,
   MAP_TILE_LOAD_RADIUS,
   MAP_TILE_SIZE,
   MAP_TILE_UNLOAD_RADIUS,
+  SCENERY_FAR_UNLOAD_RADIUS,
   type MapTileIndex,
   type MapTilePort,
   type MapTileSyncPort,
   checkMapTileFormat,
   mapTileAt,
   mapTileId,
+  mapTileReach,
+  mapTilesHeld,
   mapTilesWithin,
 } from "../src";
 
@@ -53,6 +58,31 @@ describe("MapTilePort (ADR-0114 E0)", () => {
     // In the next square east, only the chunk reaching into it holds its tile.
     expect(mapTilesWithin(INDEX, 300, 100, 0)).toEqual(["0_0"]);
     expect(mapTilesWithin(INDEX, 500, 500, 100)).toEqual([]);
+  });
+
+  it("holds for drawing every tile of a chunk the scenery's far ring holds, and lets it go a quarter tile further (ADR-0115 B3c)", () => {
+    expect(MAP_TILE_DRAW_RADIUS).toBe(SCENERY_FAR_UNLOAD_RADIUS);
+    expect(MAP_TILE_DRAW_RADIUS).toBe(1564);
+    expect(MAP_TILE_DRAW_UNLOAD_RADIUS).toBe(MAP_TILE_DRAW_RADIUS + 64);
+  });
+
+  it("takes a tile in within the radius and keeps a held one until past the unload radius", () => {
+    const none = new Set<string>();
+    // 40 m west of the western chunk: in with a 50 m radius, not with 30 m.
+    expect(mapTileReach(INDEX.tiles[0]!, -240, 100)).toBe(40);
+    expect(mapTilesHeld(INDEX, -240, 100, none, 50, 70)).toEqual(["-1_0"]);
+    expect(mapTilesHeld(INDEX, -240, 100, none, 30, 70)).toEqual([]);
+    // Held, it stays between the two radii and goes past the second.
+    expect(mapTilesHeld(INDEX, -240, 100, new Set(["-1_0"]), 30, 70)).toEqual(["-1_0"]);
+    expect(mapTilesHeld(INDEX, -300, 100, new Set(["-1_0"]), 30, 70)).toEqual([]);
+    // A tile's nearest chunk counts: the eastern tile's second chunk reaches 360 m.
+    expect(mapTileReach(INDEX.tiles[1]!, 400, 100)).toBe(40);
+    expect(mapTilesHeld(INDEX, 400, 100, new Set(["-1_0", "0_0"]), 30, 50)).toEqual(["0_0"]);
+    // The game's radii by default.
+    expect(mapTilesHeld(INDEX, -200 - MAP_TILE_DRAW_RADIUS, 100, none)).toEqual(["-1_0"]);
+    expect(mapTilesHeld(INDEX, -201 - MAP_TILE_DRAW_RADIUS, 100, none)).toEqual([]);
+    expect(mapTilesHeld(INDEX, -200 - MAP_TILE_DRAW_UNLOAD_RADIUS, 100, new Set(["-1_0"]))).toEqual(["-1_0"]);
+    expect(mapTilesHeld(INDEX, -201 - MAP_TILE_DRAW_UNLOAD_RADIUS, 100, new Set(["-1_0"]))).toEqual([]);
   });
 
   it("refuses a format it does not read, naming both versions", () => {
