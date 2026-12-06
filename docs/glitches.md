@@ -2850,6 +2850,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
+### G-1153 Stopy suną po ziemi w upadku z klipu śmierci po skróceniu bioder (DEATH_CARRY)
+- Ważność: S3 · Zasięg: każdy upadek z klipu Death i Death From The Back (strzał w stojącego NPC), całe miasto
+- Opis: Od ADR-0119 E0 (#1461) poseDeathFromClip skraca poziome niesienie bioder do DEATH_CARRY 0,5 m (współczynnik 0,45 i 0,44), a nogi zostają względem bioder, więc stopy przesuwają się po ziemi do ok. 0,6 m w trakcie upadku. Poprawka: trzymać stopy na miejscu (IK nóg w klipie śmierci) i skracać tylko tułów, albo przesunąć byt w symulacji (ADR-0119, Poza E0). Znalezione przy weryfikacji v1461b.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
