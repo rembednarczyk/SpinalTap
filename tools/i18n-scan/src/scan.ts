@@ -78,7 +78,7 @@ const isSkippedFile = (name: string): boolean => /\.generated\.ts$/.test(name) |
  */
 export const EXCEPTIONS: readonly (readonly [path: string, why: string])[] = [
   ["packages/sim/src/content/lublin/index.ts", "The Lublin districts of the map built from OpenStreetMap, by name."],
-  ["packages/sim/src/content/traffic.ts", "Street names of the trolleybus network, matched against the OSM road names."],
+  ["packages/sim/src/content/traffic-net.ts", "Street names of the trolleybus network, matched against the OSM road names (moved from traffic.ts with the network, ADR-0115 B3b3b2b)."],
   ["packages/sim/src/content/world-map.ts", "The districts' names (Krakowskie Przedmieście, Nabrzeże Bystrzycy)."],
   ["packages/sim/src/content/metro.ts", "Metro station names, named after the districts they stand in."],
   ["packages/engine/src/renderer/mapcity/skyline.ts", "Names of the Lublin districts the far towers stand in (Czechów, al. Kraśnicka)."],
