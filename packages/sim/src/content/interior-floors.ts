@@ -1,5 +1,5 @@
 import type { Vec3 } from "@seki/core";
-import { INTERIORS, type InteriorDef, type InteriorRoom, type InteriorStoreys, inInteriorRoom } from "./interior-areas";
+import { type InteriorDef, type InteriorRoom, type InteriorStoreys, inInteriorRoom, interiors } from "./interior-areas";
 
 /**
  * The storey of an interior the player stands on (ADR-0100), for the minimap's floor plan, as the
@@ -22,7 +22,7 @@ const SAME_FLOOR = 0.5;
 /** Feet this far under a floor still stand on it (`interiorAt`'s slab and step). */
 const FEET_SLACK = 0.3;
 
-const byId = (id: string): InteriorDef | undefined => INTERIORS.find((i) => i.id === id);
+const byId = (id: string): InteriorDef | undefined => interiors().find((i) => i.id === id);
 
 /** The interior the storeys and the plan belong to: the gallery for one of its shops. */
 const rootOf = (i: InteriorDef): InteriorDef => (i.within ? (byId(i.within) ?? i) : i);
@@ -54,7 +54,7 @@ export const interiorFloorAt = (p: Vec3, interiorId: string | null): InteriorFlo
   const interior = interiorId === null ? undefined : byId(interiorId);
   if (!interior) return null;
   const root = rootOf(interior);
-  const family = [root, ...INTERIORS.filter((i) => i.within === root.id)];
+  const family = [root, ...interiors().filter((i) => i.within === root.id)];
   const floor = floorUnder(interior.rooms, p);
   const storeys = root.storeys;
   const storey = storeys ? nearestStorey(storeys, floor) : null;

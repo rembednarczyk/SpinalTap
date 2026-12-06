@@ -34,7 +34,7 @@ export interface GroundCut {
 /** A cut as a chunk of its own: a level grid at its floor over its bounds. */
 const cutChunk = (c: GroundCut): GroundChunk => {
   const cell = Math.max(c.bounds.maxX - c.bounds.minX, c.bounds.maxZ - c.bounds.minZ, 2);
-  return { bounds: c.bounds, terrain: { originX: c.bounds.minX, originZ: c.bounds.minZ, cell, cols: 2, rows: 2, heights: [c.floor, c.floor, c.floor, c.floor] } };
+  return { bounds: c.bounds, terrain: { originX: c.bounds.minX, originZ: c.bounds.minZ, cell, cols: 2, rows: 2, heights: [c.floor, c.floor, c.floor, c.floor] }, decks: undefined };
 };
 
 /** The step a character walks up without noticing (the movement's `STEP_HEIGHT`): a seam beside a flight no higher is no bank (G-255). */
@@ -113,7 +113,10 @@ export class GroundField {
   constructor(world: readonly GroundChunk[], cuts: readonly GroundCut[] = [], vaults: readonly GroundVault[] = []) {
     this.made = { chunks: world, cuts, vaults };
     this.vaults = new VaultIndex(vaults);
-    const chunks = cuts.length > 0 ? [...cuts.map(cutChunk), ...world] : world;
+    // Each chunk's bounds, terrain and decks read once, as plain records of one shape: the city's chunks give their
+    // terrain and decks on first read (getters, ADR-0115 B3b3b2c), and a height is looked up many times a step.
+    const plain = world.map((c): GroundChunk => ({ bounds: c.bounds, terrain: c.terrain, decks: c.decks }));
+    const chunks = cuts.length > 0 ? [...cuts.map(cutChunk), ...plain] : plain;
     this.chunks = chunks;
     this.cuts = cuts.length;
     const grids = chunks.flatMap((c) => (c.terrain ? [c.terrain] : []));

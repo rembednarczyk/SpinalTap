@@ -3,6 +3,7 @@ import { type BlockMaterial, type StaticProp, neon, stairs, v } from "./builders
 import type { RoofStash } from "./alchemia/market";
 import { inBuilding } from "./lublin/places";
 import { TRASA_PODZIEMNA as T } from "./lublin/sites";
+import { lazyArray } from "./lazy";
 
 /**
  * Trasa Podziemna, the cellars under the Rynek (ADR-0048), in a small first version: the real
@@ -118,20 +119,20 @@ const facadeAt = (z: number): number => {
  * stick out onto the Rynek, so a narrow one holds the doorway, as wide as a body walking in.
  */
 const DOORWAY = 0.5;
-const VESTIBULE_X0 = Math.max(...[VZ0, VZ1].map(facadeAt));
 
 /**
  * The rooms of the cellars as an interior (ADR-0061), inside the shell's walls: the vestibule
  * from the Trybunał's facade to the head of the stairs, the stair hall down to the landing, and
- * the low cellars under it.
+ * the low cellars under it. Made on their first read (ADR-0115 B3b3b2c): the facade is the map's.
  */
-export const TRASA_PODZIEMNA_ROOMS = [
-  { minX: facadeAt(T.vestibule.from.z), maxX: HX0, minZ: T.vestibule.from.z - DOORWAY, maxZ: T.vestibule.from.z + DOORWAY, bottom: D, top: H },
-  { minX: VESTIBULE_X0, maxX: HX0, minZ: VZ0, maxZ: VZ1, bottom: D, top: H },
-  { minX: HX0, maxX: HX1, minZ: HZ0, maxZ: HZ1, bottom: F, top: H },
-  // Up to the hall's south wall, so the way down from the landing never leaves the interior.
-  { minX: LOCH_X0, maxX: HX1, minZ: WEST_Z0, maxZ: HZ0, bottom: F, top: C },
-];
+export const TRASA_PODZIEMNA_ROOMS: readonly { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number; readonly bottom: number; readonly top: number }[] =
+  lazyArray(() => [
+    { minX: facadeAt(T.vestibule.from.z), maxX: HX0, minZ: T.vestibule.from.z - DOORWAY, maxZ: T.vestibule.from.z + DOORWAY, bottom: D, top: H },
+    { minX: Math.max(...[VZ0, VZ1].map(facadeAt)), maxX: HX0, minZ: VZ0, maxZ: VZ1, bottom: D, top: H },
+    { minX: HX0, maxX: HX1, minZ: HZ0, maxZ: HZ1, bottom: F, top: H },
+    // Up to the hall's south wall, so the way down from the landing never leaves the interior.
+    { minX: LOCH_X0, maxX: HX1, minZ: WEST_Z0, maxZ: HZ0, bottom: F, top: C },
+  ]);
 
 /** Where the loch is, for tests and the debug camera: the middle of its floor. */
 export const LOCH_SPOT: Vec3 = { x: 579, y: F, z: -60.3 };

@@ -152,11 +152,11 @@ const UNDER_STREET = 0.5;
 export const metroHallAt = (p: Vec3): boolean =>
   entrances().some((e) => p.x > e.outline.minX && p.x < e.outline.maxX && p.z > e.outline.minZ && p.z < e.outline.maxZ && p.y < e.street - UNDER_STREET && p.y > e.floor - 1);
 
-/** The entrances with a platform (ADR-0071 stage 4), each with its station. */
 /** The entrances with a platform as a plain array, for readers in a hot loop (as `metroEntrances`). */
 export const metroPlatforms = lazy((): readonly (MetroEntranceDef & { readonly station: MetroStationId; readonly platform: PlatformDef })[] =>
   entrances().flatMap((e) => (e.platform ? [{ ...e, platform: e.platform }] : [])),
 );
+/** The entrances with a platform (ADR-0071 stage 4), each with its station. */
 export const METRO_PLATFORMS: readonly (MetroEntranceDef & { readonly station: MetroStationId; readonly platform: PlatformDef })[] = lazyArray(metroPlatforms);
 
 /** The station whose ticket machine is within reach of `p` (and on its level), or null. */

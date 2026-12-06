@@ -12,6 +12,7 @@ import { W3_PALLETS } from "./tessen-w3/hall-inside";
 import { AIRLOCK_N_DOOR, AIRLOCK_S_DOOR, AISLE, ARM_BASE, ARMS_X, BELT_L1, BELT_L2, BELT_X, CHAMBER_GATE_W, DOOR_W, HALL_DOORS, STAIR_N_DOOR, TRACK_LADDER } from "./tessen-w3/layout";
 import { W3_ASSEMBLY } from "./tessen-w3/site";
 import { W3_Y } from "./tessen-w3/site";
+import { lazy, lazyArray } from "./lazy";
 
 /*
  * The rooms the dressing generator of ADR-0099 dresses besides the metro's platforms (`metro-detail.ts`): each a
@@ -141,6 +142,13 @@ const wall = (ax: number, az: number, bx: number, bz: number, ix: number, iz: nu
 const P1_FITTINGS = new Set(["charger", "column", "machine"]);
 const APRON_Z = P1_RAMP.foot;
 
+const p1Taken = lazy((): DressTaken[] => [
+  ...cars,
+  ...P1_CABINS,
+  ...P1_PIECES.filter((p) => P1_FITTINGS.has(p.kind)).map((p) => ({ minX: p.box.x0, maxX: p.box.x1, minZ: p.box.z0, maxZ: p.box.z1 })),
+  ...handTaken(P1_DETAIL.filter((p) => p.y < P1.floor + 2), DECK),
+]);
+
 export const P1_LAYOUT: RoomLayout = {
   id: "alchemia-parking",
   kind: "car-park",
@@ -175,12 +183,10 @@ export const P1_LAYOUT: RoomLayout = {
     { minX: P1_STAIR_LINK.minX, maxX: DECK.maxX, minZ: APRON_Z, maxZ: P1_METRO_OPENING.minZ },
     P1_STAIR_DOWN,
   ],
-  taken: [
-    ...cars,
-    ...P1_CABINS,
-    ...P1_PIECES.filter((p) => P1_FITTINGS.has(p.kind)).map((p) => ({ minX: p.box.x0, maxX: p.box.x1, minZ: p.box.z0, maxZ: p.box.z1 })),
-    ...handTaken(P1_DETAIL.filter((p) => p.y < P1.floor + 2), DECK),
-  ],
+  // The fittings among P-1's pieces, whose ramp lies on the terrain: taken on the first read (ADR-0115 B3b3b2c).
+  get taken() {
+    return p1Taken();
+  },
 };
 
 /**
@@ -233,8 +239,9 @@ export const W3_HALL_LAYOUT: RoomLayout = {
   ],
 };
 
-export const P2_TUNNEL_DRESSING: readonly StreetPropItem[] = dressRoom(P2_TUNNEL_LAYOUT);
-export const TESSEN_OFFICE_DRESSING: readonly StreetPropItem[] = dressRoom(TESSEN_OFFICE_LAYOUT);
-export const SHELTER_DRESSING: readonly StreetPropItem[] = dressRoom(SHELTER_LAYOUT);
-export const P1_DRESSING: readonly StreetPropItem[] = dressRoom(P1_LAYOUT);
-export const W3_HALL_DRESSING: readonly StreetPropItem[] = dressRoom(W3_HALL_LAYOUT);
+/** The rooms dressed by the generator (ADR-0099), each on its first read (ADR-0115 B3b3b2c): drawn only, by the world's map. */
+export const P2_TUNNEL_DRESSING: readonly StreetPropItem[] = lazyArray(() => dressRoom(P2_TUNNEL_LAYOUT));
+export const TESSEN_OFFICE_DRESSING: readonly StreetPropItem[] = lazyArray(() => dressRoom(TESSEN_OFFICE_LAYOUT));
+export const SHELTER_DRESSING: readonly StreetPropItem[] = lazyArray(() => dressRoom(SHELTER_LAYOUT));
+export const P1_DRESSING: readonly StreetPropItem[] = lazyArray(() => dressRoom(P1_LAYOUT));
+export const W3_HALL_DRESSING: readonly StreetPropItem[] = lazyArray(() => dressRoom(W3_HALL_LAYOUT));

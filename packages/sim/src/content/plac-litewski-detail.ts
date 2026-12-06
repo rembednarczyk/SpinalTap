@@ -1,6 +1,7 @@
 import { type StreetPropItem, roomDetailShape } from "@seki/core";
 import { WRECK_FOOT } from "./district-m0";
 import { surfaceY } from "./lublin/terrain";
+import { lazyArray } from "./lazy";
 
 /*
  * Plac Litewski's scene after its card (`docs/lokacje/plac-litewski.md`, ADR-0102): what happened here the night Seki
@@ -26,7 +27,8 @@ const SKID: readonly (readonly [number, number, number])[] = [
   [150.9, -54.3, 0.95],
 ];
 
-export const PLAC_LITEWSKI_DETAIL: readonly StreetPropItem[] = [
+/** On the square's paving, so placed on its first read (ADR-0115 B3b3b2c). */
+export const PLAC_LITEWSKI_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   // The wreck on its roof in its solid (`WRECK_BODY` of `district-m0.ts`), its driver's door open to the east.
   item("rd-lit-wreck", WRECK_FOOT.x, WRECK_FOOT.z, 0, WRECK_FOOT.y),
   item("rd-lit-bent-lamp", LAMP.x, LAMP.z),
@@ -47,4 +49,4 @@ export const PLAC_LITEWSKI_DETAIL: readonly StreetPropItem[] = [
   item("rd-c-bottles", 115.2, -39.6, 1.1),
   // Under Shiro's lamp: the sheets of his poems and his cup.
   item("rd-lit-poems", 97.9, -22.0, 0.2),
-];
+]);

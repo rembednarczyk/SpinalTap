@@ -13,7 +13,7 @@ import { GAME_STREET, type StreetSource, WORLD_STREET_PROPS, clearOfGame, street
 import { inBuilding } from "./lublin/places";
 import { BODY_RADIUS, WALKER_SIDE } from "./walker-size";
 import { SegmentGrid } from "./segment-grid";
-import { TRAFFIC_ROUTES } from "./traffic";
+import { trafficRoutes } from "./traffic-net";
 import { lazy } from "./lazy";
 
 /**
@@ -75,7 +75,7 @@ const grids = lazy(() => {
     }
   }
   const cars = new SegmentGrid();
-  for (const r of TRAFFIC_ROUTES) {
+  for (const r of trafficRoutes()) {
     r.points.slice(1).forEach((p, k) => {
       const a = r.points[k] as readonly [number, number];
       cars.add({ x: a[0], z: a[1] }, { x: p[0], z: p[1] });

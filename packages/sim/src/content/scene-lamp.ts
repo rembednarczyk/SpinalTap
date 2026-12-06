@@ -1,4 +1,5 @@
 import type { Vec3 } from "@seki/core";
+import { lazy } from "./lazy";
 
 /*
  * The lights of the scenes (ADR-0102 point 5): lights in a fitting a scene's model draws, turned on by the renderer near
@@ -22,6 +23,15 @@ export interface SceneLampGroup {
   readonly near: number;
   readonly lamps: readonly SceneLamp[];
 }
+
+/**
+ * A group whose lights are placed on the map's terrain or by its walls, made on their first read (ADR-0115 B3b3b2c): its
+ * id, centre and reach at once, its `lamps` an own enumerable getter over one computation, so the group stays the one
+ * object `SCENE_LAMP_GROUPS` holds and its lamps a plain array (the renderer reads them each time the eye moves on, no
+ * `Proxy` trap a light).
+ */
+export const lampGroup = (id: string, centre: SceneLampGroup["centre"], near: number, lamps: () => readonly SceneLamp[]): SceneLampGroup =>
+  Object.defineProperty({ id, centre, near }, "lamps", { enumerable: true, get: lazy(lamps) }) as SceneLampGroup;
 
 /**
  * A speaker of a scene (ADR-0036's diegetic radio, ADR-0102 point 5): in the door of a venue of the map whose sign the

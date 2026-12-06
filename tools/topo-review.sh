@@ -37,6 +37,9 @@ map_re='^(tools/osm-import/|packages/app/public/map/|tools/orto/|tools/gugik/|da
 # The game's scenes on the map whose files name neither a scene nor a site (k1419): the rooms' and places' detail, Neon
 # Koi's yard, W-3, Alchemia, the metro's pavilions, the furniture and the festoons, the traffic's and the crowd's lanes.
 map_re="$map_re|^packages/sim/src/content/(.*-detail|koi-back|tessen-w3/|alchemia/|metro|activity-spots|street-props|.*festoons|ck-stage|capsule-room|kanal-underground|lamps-on-walls|lamp-hosts|world-map|remembrance|fara-holo|traffic|crowd)"
+# The ground's own pieces the map's import and scenes shape (B3b3b2c): cleared lots, pavements, bays, kept ways, parking,
+# the castle's hill and the interiors' areas.
+map_re="$map_re|^packages/sim/src/content/(cleared-buildings|sidewalks|kerb-bays|aisle-bays|kept-ways|parked-|castle-|interior-areas)"
 git diff --name-only "$base"...HEAD > "$out/changed-all.txt"
 grep -E "$map_re" "$out/changed-all.txt" > "$out/changed-map.txt" || true
 if [ -s "$out/changed-map.txt" ]; then
