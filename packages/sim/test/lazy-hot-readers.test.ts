@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import type { TerrainGrid } from "@seki/core";
 import { GroundField, type GroundChunk } from "../src/world/ground";
 import type * as Lazy from "../src/content/lazy";
@@ -8,10 +8,12 @@ import type * as Lazy from "../src/content/lazy";
  * Proxy, and a read through its trap each step or frame costs. Each such reader takes the plain value once made: the
  * interiors (`interiors()`, each step and frame), the scenes' lamps (each move of the eye), the streamer's level graph
  * (`worldNav()`, the level search) and the ground's chunks (a height many times a step). Every read through a
- * `lazyArray`'s trap is counted here; a hot reader makes none once warm.
+ * `lazyArray`'s trap is counted here; a hot reader makes none once warm. A shared worker may hold the content from an
+ * earlier file with the real `lazyArray` (G-881): the registry is reset and the content imported after the stand-in.
  */
-const traps = vi.hoisted(() => ({ n: 0 }));
-vi.mock("../src/content/lazy", async (importOriginal) => {
+const traps = { n: 0 };
+vi.resetModules();
+vi.doMock("../src/content/lazy", async (importOriginal) => {
   const m = await importOriginal<typeof Lazy>();
   const counted = <T>(make: () => readonly T[]): readonly T[] =>
     new Proxy(m.lazyArray(make), {
@@ -21,6 +23,10 @@ vi.mock("../src/content/lazy", async (importOriginal) => {
       },
     });
   return { ...m, lazyArray: counted };
+});
+afterAll(() => {
+  vi.doUnmock("../src/content/lazy");
+  vi.resetModules();
 });
 
 describe("the hot readers of the content made on first use (ADR-0115 B3b3b2c)", () => {

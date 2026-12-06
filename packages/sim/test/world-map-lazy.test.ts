@@ -1,13 +1,17 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 /*
  * The world's map and the scenes it draws load without asking the map (ADR-0115 B3b3b2c): no height, paving, wall,
  * building or street prop is looked up when they load, only on the first read of what they place. Alchemia's graph and
  * the sites' table load first: Alchemia's own step is B3b3b2d's, the sites are the game's places (B3b1). Each query of
  * the map is counted while the scenes load; the chunks' content read as ghosts is `places-ghosts.test.ts`'s.
+ *
+ * A shared worker (`isolate: false`) may hold the content from an earlier file, bound to the real map, and a hoisted
+ * `vi.mock` does not reach it (G-881): the registry is reset and the content imported after the counting stand-ins,
+ * and reset again after the file.
  */
-const asked = vi.hoisted(() => ({ on: false, what: new Map<string, number>() }));
-const counted = vi.hoisted(() => <M extends Record<string, unknown>>(m: M, names: readonly string[]): M => {
+const asked = { on: false, what: new Map<string, number>() };
+const counted = <M extends Record<string, unknown>>(m: M, names: readonly string[]): M => {
   const out: Record<string, unknown> = { ...m };
   for (const n of names) {
     const f = m[n] as (...a: unknown[]) => unknown;
@@ -17,9 +21,9 @@ const counted = vi.hoisted(() => <M extends Record<string, unknown>>(m: M, names
     };
   }
   return out as M;
-});
+};
 /** The chunks' shaped terrain, each chunk's grid counted when it is asked for (`SHAPED_TERRAIN.get`). */
-const terrainCounted = vi.hoisted(() => <M extends { SHAPED_TERRAIN: ReadonlyMap<string, unknown> }>(m: M): M => {
+const terrainCounted = <M extends { SHAPED_TERRAIN: ReadonlyMap<string, unknown> }>(m: M): M => {
   const shaped = m.SHAPED_TERRAIN;
   const get = (id: string): unknown => {
     if (asked.on) asked.what.set("SHAPED_TERRAIN.get", (asked.what.get("SHAPED_TERRAIN.get") ?? 0) + 1);
@@ -33,11 +37,19 @@ const terrainCounted = vi.hoisted(() => <M extends { SHAPED_TERRAIN: ReadonlyMap
     },
   });
   return { ...m, SHAPED_TERRAIN };
+};
+vi.resetModules();
+vi.doMock("../src/content/lublin/terrain", async (orig) => terrainCounted(counted(await orig(), ["groundY", "surfaceY", "onPaving", "restingY"])));
+vi.doMock("../src/content/lublin/places", async (orig) => counted(await orig(), ["nearestWall", "inBuilding"]));
+vi.doMock("../src/content/street-props", async (orig) => counted(await orig(), ["streetPropsNear"]));
+vi.doMock("../src/content/lublin/map-chunks", async (orig) => counted(await orig(), ["rawHeight"]));
+afterAll(() => {
+  vi.doUnmock("../src/content/lublin/terrain");
+  vi.doUnmock("../src/content/lublin/places");
+  vi.doUnmock("../src/content/street-props");
+  vi.doUnmock("../src/content/lublin/map-chunks");
+  vi.resetModules();
 });
-vi.mock("../src/content/lublin/terrain", async (orig) => terrainCounted(counted(await orig(), ["groundY", "surfaceY", "onPaving", "restingY"])));
-vi.mock("../src/content/lublin/places", async (orig) => counted(await orig(), ["nearestWall", "inBuilding"]));
-vi.mock("../src/content/street-props", async (orig) => counted(await orig(), ["streetPropsNear"]));
-vi.mock("../src/content/lublin/map-chunks", async (orig) => counted(await orig(), ["rawHeight"]));
 
 const FIRST = ["lublin/sites", "alchemia", "alchemia/nav", "alchemia/metro-door"];
 const SCENES = ["world-map", "plac-zamkowy-detail", "katedralny-detail", "katedralny-lights", "dworzec-detail", "metro-detail", "metro-nav", "metro-hall-lamps", "capsule-room", "kanal-underground", "interior-areas", "interior-floors", "district-targ", "po-farze-detail", "rynek-detail", "grodzka-detail", "deptak-detail", "lubartowska-detail", "plac-litewski-detail", "room-dressing-rooms"];
