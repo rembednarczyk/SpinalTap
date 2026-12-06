@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1141 Radiowóz nad basenem W-3 wisi pod lustrem wody (dno zamiast lustra w driveHeightAt)
+- Ważność: S3 · Zasięg: basen W-3, Nabrzeże
+- Opis: driveHeightAt nad blokiem wody basenu W-3 daje dno wykopu (-31,56 m), a nie lustro (-30,6 m); gondole radiowozu wisiałyby ok. 0,36 m pod lustrem, waterAt nie widzi wody (ADR-0116, notatka etapu 1). Od etapu 3 gracz może prowadzić radiowóz.
+- Status: naprawione (6.12, #1470 scalony); wcześniej: w naprawie; wcześniej: nowy
+- Pakiet właściciela: sim
+
 ### G-1143 Brak kontroli skanu: auto z fizyką postawione przez treść na pasie drogi
 - Ważność: S4 · Zasięg: skan glitchy, całe miasto
 - Opis: Propozycja kuratora k1440: rodzaj static-car-on-lane w tools/glitch-scan; obrys auta z fizyką postawionego na stałe przez treść gry nachodzi na pas drogi dla aut z OSM (także bez nazwy; pas = oś ± lanes × 3,25/2 albo szerokość BDOT10k), wyjątki: parkingi z mapy i drogi parking:*. Dziś 0 miejsc (radiowóz przeniesiony na parking w #1440), na łącznicy w40052407 był 1.
