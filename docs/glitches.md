@@ -2928,6 +2928,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1169 Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
+- Ważność: S3 · Zasięg: każde zwłoki po wczytaniu zapisu albo powrocie chunka
+- Opis: Widok z transformacją dead przy spawnie gra pozę obezwładnienia zamiast pozy śmierci (uwaga z E0, ADR-0119). Znalezisko E1.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1170 Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
+- Ważność: S4 · Zasięg: zabici przy ścianie, barierce, krawędzi
+- Opis: E1 ADR-0119: bagPastBody kładzie torbę 0,8 m za ciałem (od strony Seki w chwili śmierci) bez sprawdzenia kolizji, jak G-918; E3 przenosi łup na ciało.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
