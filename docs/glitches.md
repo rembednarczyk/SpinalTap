@@ -2704,8 +2704,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1126 Czerwone kałuże deszczu wyglądają jak krew
 - Ważność: S2 · Zasięg: kałuże i stojąca woda na ulicach w deszczu (ADR-0084, ADR-0112), zwłaszcza nocą przy czerwonych neonach
 - Opis: Zgłoszenie użytkownika 5.12: kałuże deszczu mają czerwony kolor i wyglądają jak plamy krwi, co myli z walką i ranami. Odcień dzielnicy wetTint jest prawie biały (district-palette.ts, mnożnik 0,2 albedo w toon-shader.ts:372), więc czerwień idzie najpewniej z odbicia sondy mokrego asfaltu (neony i szyldy, toon-shader.ts:410-436) albo z innego źródła (krew z walki ADR-0075, znaczniki). Do ustalenia zrzutem i pomiarem koloru: która składowa daje czerwień, w jakich dzielnicach i porach. Kierunek: woda pokazuje odbicie z jasnym brzegiem i połyskiem, nasycenie odbicia ograniczone w ciemnej plamie, kolor kałuży nie wchodzi w odcienie krwi (hue i jasność), krew zostaje rozpoznawalna (inny kształt i matowa)
-- Status: zgłoszone (5.12, użytkownik)
+- Status: w PR (fix/g1126-kaluze); wcześniej: zgłoszone (5.12, użytkownik)
 - Pakiet właściciela: packages/engine (npr/toon-shader.ts, npr/water-mask.ts, npr/toon-wet-ground.ts)
+- 5.12, orkiestrator: przyczyna potwierdzona zrzutami (High czerwone, Low i High bez odbicia sondy czarne): odbicie sondy cięte o 0,18 i kwantyzowane w 6 stopniach osobno na każdym kanale zamieniało ciepłą poświatę nieba (0,40; 0,25; 0,20) w czystą czerwień (1/6; 0; 0). Poprawka: próg i stopnie na jasności (max kanałów), barwa jako proporcja kanałów, słabe odbicie szare (npr/wet-reflection.ts)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

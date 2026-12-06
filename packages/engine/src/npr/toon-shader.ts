@@ -3,6 +3,7 @@ import { DETAIL_GLSL } from "./detail-layers";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
 import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
+import { WET_REFLECTION_GLSL } from "./wet-reflection";
 
 /** Number of point lights the toon shader evaluates per fragment. */
 export const MAX_POINT_LIGHTS = 8;
@@ -186,7 +187,7 @@ float gridLine(float x, float period, float w) {
   return 1.0 - step(w, d);
 }
 ${DETAIL_GLSL}${KIT_DETAIL_GLSL}${FACADE_GLSL}${GROUND_GLSL}
-${WATER_GLSL}
+${WATER_GLSL}${WET_REFLECTION_GLSL}
 #ifdef WATER_MASK
 ${SETT_JOINT_GLSL}
 ${LAMP_STREAK_GLSL}
@@ -425,13 +426,12 @@ void main(void) {
   if (wetK > 0.4 && n.y > 0.6 && envStrength > 0.0) {
     vec3 r = reflect(-v, n);
     r.y = abs(r.y);
-    // Only what glows: the sky's haze is cut away, neon and signs stay, in flat steps.
-    vec3 env = max(textureCube(envSampler, r).rgb - vec3(0.18), vec3(0.0));
+    // Only what glows, in flat steps of brightness; a dim reflection is grey, not the haze's red (G-1126).
+    vec3 env = wetReflection(textureCube(envSampler, r).rgb);
 #ifdef WATER_MASK
     // The merely wet street mirrors no probe: its lights without parallax were stray dots of neon.
     env *= step(0.25, standing);
 #endif
-    env = floor(env * 6.0 + 0.3) / 6.0;
     float graze = 0.25 + 0.75 * pow(1.0 - max(dot(n, v), 0.0), 3.0);
     spec += env * envStrength * puddle * graze * wetK;
   }
