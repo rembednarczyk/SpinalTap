@@ -2874,6 +2874,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1159 Trasy patroli Śródmieścia bez połączenia w grafie pasów
+- Ważność: S4 · Zasięg: Staszica i pętla Bajkowskiego (shinsekai-7): A* nie znajduje drogi między nimi ani z Nabrzeża
+- Opis: Sieć ulic dla aut leży w kilku osobnych obszarach (ADR-0050). Wezwanie w Śródmieściu obsłuży tylko patrol tej samej części sieci albo jednostka z startsToward; patrol z drugiej trasy nie dojedzie. Pomiar laneRoute od połowy jednej trasy do 0,9 drugiej: Staszica i Bajkowskiego dojeżdżają tylko do siebie samych; Podzamcze między sobą 1174 i 1932 m; Nabrzeże 322 i 330 m; między dzielnicami brak drogi (scratchpad hover-etap5/reach.out).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1160 Radiowóz na wezwaniu blokuje pas na wąskiej ulicy
+- Ważność: S4 · Zasięg: ulice, na których pullOver nie mieści prawego boku radiowozu na jezdni
+- Opis: W stanie engage radiowóz stoi ok. 60 s; gdy zjazd do krawężnika nie mieści się na jezdni, stoi na pasie, a ruch za nim czeka (nie wymija jak gracza). ADR-0116 etap 5a.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1161 Przycięcie przy pierwszym wezwaniu Tessenu: budowa grafu pasów
+- Ważność: S4 · Zasięg: pierwsze wezwanie w sesji
+- Opis: laneGraph() budowany leniwie w kroku symulacji: 0,65-1,6 s na maszynie testowej. Do rozważenia budowa w tle przy starcie albo podział na kroki. ADR-0116 etap 5a.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
