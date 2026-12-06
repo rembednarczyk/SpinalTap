@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { type DomainEvents, type EntityId, EventBus } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
@@ -6,7 +6,7 @@ import { SIM_HZ } from "@seki/sim";
 import { type Toast, createUiStore, dismissToast, patchUi } from "@seki/ui";
 import { bindEventPresenter } from "../src/event-presenter";
 import { GameSession } from "../src/game-session";
-import { FakeRender, frame, steps } from "./story-helpers";
+import { buildCity, CITY_BUILD_MS, FakeRender, frame, steps } from "./story-helpers";
 
 /** As many toasts as the store keeps on screen at once. */
 const VISIBLE = 4;
@@ -79,6 +79,9 @@ const watchToasts = (ui: ReturnType<typeof createUiStore>) => {
 afterEach(() => {
   vi.useRealTimers();
 });
+
+// The city's first build is the file's fixture, not its first test's (ADR-0083, bramka czasu 6.12).
+beforeAll(buildCity, CITY_BUILD_MS);
 
 describe("a feared player in a crowd (G-281)", () => {
   it("gets one toast for the crowd running off, not one per passer-by and step", async () => {

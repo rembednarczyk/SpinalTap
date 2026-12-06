@@ -1,17 +1,17 @@
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { shards } from "./artifacts.ts";
+import { downloadReference } from "./reference.ts";
 import { type SplitTimes, SPLIT_TIMES_PATH, splitByHash, splitByTime } from "./split.ts";
 import { type Times, mergeTimes } from "./times.ts";
 
 /**
  * Refresh of the committed times of the unit shards' split (ADR-0109):
  * `pnpm test-time:refresh [--runs 5] [--dir <download dir>] [--from <dir>] [--repo owner/name]`.
- * Downloads the `unit-times-*` artifacts of the newest green push runs of main (as job Unit test
- * time in `ci.yml`, with `gh`), writes the median time of every file to
+ * Downloads the `unit-times-*` artifacts of the newest runs of main that have them (as job Unit
+ * test time in `ci.yml`, `reference.ts`, with `gh`), writes the median time of every file to
  * `tools/test-time/data/file-times.json`, and prints each run's shards split by Vitest's hash and by
  * these times. `--from` reads runs downloaded before (`<n>-<run id>-<sha>` directories) instead.
  */
@@ -57,24 +57,10 @@ const arg = (name: string): string | undefined => {
   return i >= 0 ? process.argv[i + 1] : undefined;
 };
 
-const gh = (args: readonly string[]): string => execFileSync("gh", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-
 const download = (repo: string, dir: string, count: number): void => {
-  const list = JSON.parse(
-    gh(["run", "list", "--repo", repo, "--workflow", "ci.yml", "--branch", "main", "--event", "push", "--status", "success", "--limit", "30", "--json", "databaseId,headSha"]),
-  ) as { databaseId: number; headSha: string }[];
-  let n = 0;
-  for (const run of list) {
-    const to = join(dir, `${n + 1}-${run.databaseId}-${run.headSha.slice(0, 7)}`);
-    try {
-      gh(["run", "download", String(run.databaseId), "--repo", repo, "--pattern", "unit-times-*", "--dir", to]);
-      n++;
-      console.log(`run ${run.databaseId} (main ${run.headSha.slice(0, 7)}): unit times downloaded`);
-    } catch {
-      // A run of docs alone, or one that ran nothing again: no unit times.
-    }
-    if (n === count) break;
-  }
+  // The same runs as the time gate's reference (`reference.ts`): any run of main with unit times.
+  for (const run of downloadReference(repo, count, (r, n) => join(dir, `${n}-${r.id}-${r.sha.slice(0, 7)}`)))
+    console.log(`run ${run.id} (main ${run.sha.slice(0, 7)}, ${run.conclusion}): unit times downloaded`);
 };
 
 const readRuns = (dir: string): Run[] =>

@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { type EntityId, type ReputationState } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { FLEE_RADIUS, SCHEDULES, SIM_HZ, YIELD_RADIUS } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { GameSession } from "../src/game-session";
-import { FakeRender, frame, steps } from "./story-helpers";
+import { buildCity, CITY_BUILD_MS, FakeRender, frame, steps } from "./story-helpers";
 
 /** A running session whose standings were patched through a save, like a real reload. */
 const sessionWith = async (reputation: Partial<ReputationState>, eddies?: number) => {
@@ -37,6 +37,9 @@ const placePlayer = (session: GameSession, at: { x: number; y: number; z: number
 };
 
 const flat = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+
+// The city's first build is the file's fixture, not its first test's (ADR-0083, bramka czasu 6.12).
+beforeAll(buildCity, CITY_BUILD_MS);
 
 describe("a wary street in play (ADR-0070)", () => {
   it("passers-by make way for Seki without running and without a toast", async () => {

@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { EMPTY_INPUT, type InputFrame, type Vec3 } from "@seki/core";
 import { ALCHEMIA_T2, P2, SHELTER, SHELTER_GATE_STAIR, SHELTER_HATCH, SHELTER_STAIR_FOOT, groundY } from "@seki/sim";
-import { setup, steps, teleport } from "./story-helpers";
+import { buildCity, CITY_BUILD_MS, setup, steps, teleport } from "./story-helpers";
 import type { GameSession } from "../src/game-session";
 
 /**
@@ -46,6 +46,9 @@ const WAY = [
   { x: STAIR_X, z: GATE_Z },
   { x: 418.4, z: GATE_Z },
 ] as const;
+
+// The city's first build is the file's fixture, not its first test's (ADR-0083, bramka czasu 6.12).
+beforeAll(buildCity, CITY_BUILD_MS);
 
 describe("the shelter under T2 (ADR-0074 stages 5d1, 5d2)", () => {
   it("takes her down the hatch from T2 into the shelter, across it and up the gate's flight, where the Hebi's locked gate holds her", () => {
