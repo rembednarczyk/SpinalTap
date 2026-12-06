@@ -2868,6 +2868,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: sim
 
+### G-1157 Ujście basenu W-3: woda OSM i teren ok. 0,6 m pod lustrem basenu, uskok tafli na x 2508
+- Ważność: S4 · Zasięg: basen W-3, ujście x 2506..2508, z 468..480
+- Opis: Woda OSM w ujściu leży na terenie 0..0,57 m pod lustrem basenu (W3_WATER_Y -30,6): x 2507,5 z 470 teren -31,20, jazda -31,17, x 2508 tafla -30,60; x 2507 z 471..477 jazda -31,00..-31,17. Na rysunku uskok wody, w jeździe uskok 0,57 m na krawędzi bloku (od G-1141, #1470). Rzeka na zachód (x 2500..2505) leży -30,5..-30,2, więc w ujściu jest rynna. Przy okazji (v1470, niesprawdzone w grze): potrącony, który wpadnie do basenu, ląduje i wstaje na tafli, bo feetUnder w strike-run.ts zostawia taflę, gdy dno jest ponad 0,3 m niżej.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1158 Auto na kołach wjeżdżające w stromy brzeg basenu W-3 przenika pod teren
+- Ważność: S3 · Zasięg: basen W-3, brzeg północny z 478..480; każdy stok terenu ponad 0,5 m na długości koła
+- Opis: Sedan jadący na północ z basenu (x 2550, z 466..470, gaz 0,6..1) wjeżdża w brzeg (teren -31,06 -> -28,9 na 2 m) i spada pod mapę: na main y -67..-90 przy podłodze -29, z G-1141 y -42..-64. groundHit (suspension.ts) odrzuca trafienie, gdy grunt jest ponad 0,5 m nad mocowaniem koła (t < -0,5), więc koła tracą kontakt; ratuje dopiero catchFallen. Na main i z poprawką G-1141 (znalezione przy weryfikacji v1470).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
