@@ -1,1 +1,1 @@
-Każda śmierć postaci (strzał, cios, quickhack, upadek, wybuch, potrącenie) zostawia zwłoki, które można nieść i schować, a ochrona znajduje je jak ciało z obezwładnienia; naraz leży najwyżej 12 zwłok (ADR-0119 E1).
+Każda śmierć postaci (strzał, cios, quickhack, upadek, wybuch, potrącenie) zostawia zwłoki, które można nieść i schować, a ochrona znajduje je jak ciało z obezwładnienia; torba zabitego wroga leży tuż za ciałem; naraz leży najwyżej 12 zwłok (ADR-0119 E1).
