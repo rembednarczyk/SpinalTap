@@ -173,6 +173,7 @@ Po przyjęciu ten punkt trafia jako dopisek do ADR-0029, a etap 8 ADR-0091 dosta
 
 ### 6. Przejęcie radiowozu
 - **Kiedy:** pusty radiowóz, czyli załoga wysiadła albo zginęła, a radiowóz stoi wolniej niż 6 m/s w zasięgu 2,4 m. Podpowiedź `prompt.car.takePolice` („Take the patrol car” / „Przejmij radiowóz”). Bez wybijania szyby: radiowóz jest otwarty, a drzwi kierowcy otwierają się w górę jak w aucie sportowym (ADR-0097, drzwi nożycowe), więc klipy wsiadania zostają. Radiowozu z załogą w środku nie da się przejąć: załoga wysiada i walczy (pytanie 5).
+- **Miejsce (etap 3):** najbliższy parking z OSM przy W-3, czyli McDonald's przy Turystycznej 1A (w1561106061). Do bramy pojazdów W-3 nie prowadzi żadna droga, ani w OSM, ani w grze. Radiowóz stojący na stałe na jezdni zablokowałby pas, bo ruch nie wymija aut z fizyką.
 - **Kara:**
   - zawsze −5 u Tessen w chwili przejęcia, bo radiowóz ma lokalizator;
   - świadkowie zgłaszają `theft` (heat 1) zwykłą drogą ADR-0029;
@@ -230,7 +231,7 @@ Po przyjęciu ten punkt trafia jako dopisek do ADR-0029, a etap 8 ADR-0091 dosta
 Kolejność z briefu zmieniona w jednym miejscu: przejęcie idzie przed patrol. Gracz może wtedy jeździć radiowozem i stroić fizykę, zanim AI zacznie na niej polegać. Przejęcie potrzebuje tylko stojącego radiowozu.
 1. **Kontrakty i fizyka zawisu** (`core`, `sim`): `VehicleModel` `tessen-hover`, `BodySpec` i `HoverSpec`, komponent napędu, `hover.ts`, testy z §8 na podłodze testowej, pomiar kosztu na podłodze Lublina. Bramka: testy, złote hashe bez zmian, koszt kroku zawisu nie wyższy od auta.
 2. **Wygląd i zbliżenie** (`tools`, `engine`): wypiek Merc do `veh-tessen` z LOD-ami i `-hi`, barwy, poświata, kołysanie, fotel i drzwi, źródło w README i „Autorach”, buczenie repulsorów. Bramka: migawka obejrzana, budżety telefonu bez zmian, skan `vehicle-pieces` z kontrolą zbliżeń (luka z backlogu przy PR B).
-3. **Przejęcie z karą i zapis v55** (`sim`, `app`, `ui`): jeden pusty radiowóz w stałym miejscu przed biurem Tessenu na Nabrzeżu (przegląd `topography-curator`), kara, lokalizator, HUD, wejścia, migracja z testem. Bramka: test sesji przejęcia i jazdy, zapis w trakcie jazdy, test migracji.
+3. **Przejęcie z karą i zapis v55** (`sim`, `app`, `ui`): jeden pusty radiowóz w stałym miejscu na najbliższym parkingu z OSM przy W-3 (McDonald's, Turystyczna 1A, w1561106061; do bramy pojazdów W-3 nie prowadzi żadna droga, przegląd `topography-curator`), kara, lokalizator, HUD, wejścia, migracja z testem. Bramka: test sesji przejęcia i jazdy, zapis w trakcie jazdy, test migracji.
 4. **Patrol kinematyczny** (`sim`): trasy patroli, rozkład, ruch widzi radiowóz, reguła „Tessen wrogo” przy wzroku patrolu. Bez zmiany zapisu.
 5. **Wezwania** (`sim`): graf pasów i A\*, kierowca AI przez `DriveInput`, stany od `respond` do `return`, załoga, syrena i ustępowanie ruchu, zapis v56. Bramka: zapis w trakcie dojazdu daje ten sam przebieg.
 6. **Pościg** (`sim`, `core`, dopisek ADR-0029): `securityAt` według pytania 3, poziomy, pursuit, zderzenia brył z PodRcr, PIT, blokada, szukanie z kręgiem na minimapie, pościg W-3 radiowozem, balans z medianą ziaren.
@@ -383,11 +384,18 @@ Wzorce:
   Różnica wobec Memento: migawka nie zapisuje `manned`. Przy wczytaniu wynika ono z `driving`, bo radiowóz wczytany w trakcie jazdy jest prowadzony, a każdy inny stoi pusty.
 
 Wynik:
-- **Miejsce:** prawy krawężnik wschodniej jezdni Turystycznej (12,4 m szerokości), punkt (2584,9; 308,2), yaw 1,47, chunk `nabrzeze-1-1`:
-  - 3,2 m od linii najbliższego pasa ruchu, więcej niż pół szerokości radiowozu (1,12 m), pół mijającego auta (ok. 0,9 m) i zapas;
-  - 84 m na południe od bramy wjazdowej W-3, ok. 100 m od metra A i 161 m od drzwi biura w wieży W-3.
+- **Miejsce:** najbliższy parking z OSM przy W-3, czyli McDonald's przy Turystycznej 1A (w1561106061, w grze `carParks` kafla 10_1). Punkt (2680,5; 321,0), yaw 2,52, chunk `nabrzeze-1-1`:
+  - stanowisko w poprzek pasa parkingu wzdłuż północno-zachodniej ściany baru, przodem do ściany: środek 4,6 m od niej, nos 2,3 m;
+  - cały obrys radiowozu leży w obrysie parkingu;
+  - grunt płaski (0,13 m na 5 m);
+  - w promieniu 0,5 m od obrysu nie ma żadnej bryły i żadnego zaparkowanego auta;
+  - 114 m od bramy pojazdów W-3, 43 m od pasów Turystycznej.
 
-  Biuro leży za ogrodzeniem i szlabanem 1,1 m, więc radiowóz postawiony w środku strefy byłby uwięziony. Na zachodniej jezdni pas ruchu jest 0,8 m od krawężnika, więc stojący tam radiowóz blokowałby ruch, bo ruch nie wymija aut z fizyką. Przegląd `topography-curator` zleca orkiestrator.
+  Powód: do bramy pojazdów W-3 nie prowadzi żadna droga, ani w OSM, ani w grze. Biuro leży za ogrodzeniem i szlabanem 1,1 m, więc radiowóz w strefie byłby uwięziony. Radiowóz stojący na stałe na jezdni blokuje pas, bo ruch nie wymija aut z fizyką.
+
+  Pierwsze miejsce, (2584,9; 308,2), odrzucił przegląd kuratora #1440. Wypadało na środku jedynego pasa bezimiennej łącznicy w40052407 (BDOT10k: droga wewnętrzna 6,2 m), a nie przy krawężniku Turystycznej. Po poprawce T-047 zrobiłby tam trwały korek.
+
+  W grze parking nie ma alejek (w OSM wyjazd prowadzi przez parking Leclerca). Radiowóz wyjeżdża więc tyłem ze stanowiska i dalej przez krawężnik i trawnik na jezdnię Turystycznej, co sprawdza test sesji.
 - **Obecność:** radiowóz jest w świecie, gdy jego chunk jest wczytany i nie ma flagi `police-car-taken:turystyczna`. Ma stały id 3 979 000, spoza zakresu aut gracza, więc nie trafia do zapisu, a po wczytaniu stoi na nowo. Stoi na zawisie jałowym i po osiadaniu zasypia.
 - **Przejęcie** (`takePolice` w `vehicle-system`):
   - warunki: radiowóz pusty, wolniej niż 6 m/s, gracz najwyżej 2,4 m od jego boku;
@@ -416,15 +424,15 @@ Odstępstwa:
   - `alchemia-p2` (216, 80) jest pod ziemią w Alchemii;
   - `w3-zewnatrz` (188, 82, wykorzystany do końca) wczytuje tylko `nabrzeze-0-1` i `nabrzeze-w3`, bez chunka radiowozu.
 
-  Pomiar w tych scenach dałby zero i nie pokazałby kosztu. Koszt z etapu 2: system cząstek to co najmniej jedno wywołanie i jedna aktywna siatka, plama cienia to druga siatka. Najpierw scena budżetu z radiowozem w kadrze (np. Turystyczna przy nim), potem efekty z pomiarem.
+  Pomiar w tych scenach dałby zero i nie pokazałby kosztu. Koszt z etapu 2: system cząstek to co najmniej jedno wywołanie i jedna aktywna siatka, plama cienia to druga siatka. Najpierw scena budżetu z radiowozem w kadrze (np. parking przy McDonald's), potem efekty z pomiarem. Scena `w3-hala` wczytuje chunk radiowozu (radiowóz ok. 130 m od kamery, za ścianami hali), a lokalny pomiar `npr-perf` mieści się w budżecie.
 - **Każdy patrol Tessenu, który widzi przejęcie, liczy się jako załoga.** Załóg jeszcze nie ma (etapy 4–6), a sztuczny strażnik Tessenu w teście pokazuje regułę. Na Nabrzeżu ochroną jest Tessen (`securityAt`).
 - **Tylko jeden radiowóz w świecie.** Stoi w stałym miejscu, bez patroli i załogi. Radiowozu z załogą nie da się przejąć (pytanie 5), ale takiego jeszcze nie ma.
 
 Testy:
 - `sim/test/hover-stage3`: biodra, grunt pod pustym, auto bez stanu zawisu, deska, hamulec przy 0,5, ręczny wobec sedana;
-- `sim/test/police-car`: miejsce wobec pasów, sen, wyładowanie chunka, kara, flaga, droga do drzwi po jezdni, strażnik Tessenu i heat 2;
+- `sim/test/police-car`: stanowisko w obrysie parkingu, z dala od pasów, brył i zaparkowanych aut, płaski grunt, sen, wyładowanie chunka, kara, flaga, droga do drzwi po gruncie, strażnik Tessenu i heat 2;
 - `persistence/test/police-car-save`: migracja v54 → v55, kodek i walidacja;
-- `app/test/police-car-session`: podpowiedź, kara, lokalizator przez 30 s i potem szukanie, HUD „H”, brak silnika auta, zapis i wczytanie w trakcie jazdy z tym samym przebiegiem bit w bit;
+- `app/test/police-car-session`: podpowiedź, kara, lokalizator przez 30 s i potem szukanie, HUD „H”, brak silnika auta, wyjazd z parkingu na jezdnię Turystycznej bez zakleszczenia, zapis i wczytanie w trakcie jazdy z tym samym przebiegiem bit w bit;
 - `app/test/hover-audio`: pusty radiowóz.
 
 Każdy test pada bez swojej poprawki. Złoty hash podłogi testowej zmienił się z c5a73c8e na 3e2e2aaf tylko przez numer wersji zapisu.
@@ -433,4 +441,4 @@ Czego etap 3 nie sprawdził:
 - wsiadania na 1,01 m w przeglądarce: klip i kabina pod tę wysokość fotela mogą wymagać pracy w rendererze;
 - telefonu;
 - buczenia na słuch;
-- przeglądu miejsca przez kuratora topografii.
+- zrzutu z gry na parkingu i porównania z ortofoto (kurator #1440 przejrzał miejsce na danych OSM, BDOT10k i kaflu).
