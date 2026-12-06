@@ -149,7 +149,7 @@ STARUSZKA: To ona, ta z wraku. Porządna dziewczyna, mówi dzień dobry.
 -> END
 
 === metro_ride_29 ===
-Kobieta przyciąga do siebie dziecko i przesiada się dwa miejsca dalej.
+Kobieta przyciąga do siebie dziecko i nie patrzy w twoją stronę.
 -> END
 
 === metro_ride_30 ===
@@ -172,7 +172,7 @@ DOKER: Dwanaście godzin na dźwigach, a Tessen potrąca za przerwę na kawę.
 === metro_ride_34 ===
 DOKER: Widzisz te dźwigi? Dziadek je stawiał. Teraz są Tessen.
 DZIECKO: A co jest pana?
-DOKER: Tylko kask, młody.
+DOKER: Tylko kask, dzieciaku.
 -> END
 
 === metro_ride_35 ===

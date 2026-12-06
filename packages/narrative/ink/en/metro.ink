@@ -50,7 +50,7 @@ PASAZERKA: Helmet's provided. The head's on you.
 
 === metro_ride_7 ===
 Over the doors, the forecast: rain, rain, acid rain.
-PASAZER: Forty years, no sun over the Wieża Trynitarska. But I believe.
+PASAZER: Forty years, no sun over Trynitarska Tower. But I believe.
 -> END
 
 === metro_ride_8 ===
@@ -149,7 +149,7 @@ STARUSZKA: That's her, from the wreck. A good girl, says good morning.
 -> END
 
 === metro_ride_29 ===
-A woman pulls her child closer and moves two seats away from you.
+A woman pulls her child closer and won't look at you.
 -> END
 
 === metro_ride_30 ===

@@ -2707,6 +2707,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (5.12, feature-builder metro etap 2)
 - Pakiet właściciela: packages/engine (activity-rig.ts, activity-props.ts)
 
+### G-1127 Zapasowi pasażerowie metra bez ławki pod sobą
+- Ważność: S4 · Zasięg: wagon metra bez obsady scenki (ridersFor, zapas ADR-0117 §6)
+- Opis: Przegląd #1416: zapasowi pasażerowie ridersFor stoją i siedzą poza ławkami: cywil siedzi w drzwiach, fixer śpi na z −4,6, obaj bez ławki pod sobą; fixer to model roli fixera (kaito.vrm), nie anonimowy wariant tła. Gra pokazuje ich tylko, gdy przejazd nie ma obsady (np. stary zapis)
+- Status: zgłoszone (6.12, weryfikator #1416)
+- Pakiet właściciela: packages/engine (renderer/metro-plan.ts ridersFor)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
