@@ -6,7 +6,7 @@ import { type OsmData, type Tags } from "./osm.ts";
 import { geoToWorld } from "./project.ts";
 
 /** A car park on the ground: not under it, not a multi-storey's or a roof's deck. */
-const groundCarPark = (t: Tags): boolean =>
+export const groundCarPark = (t: Tags): boolean =>
   t.amenity === "parking" && t.parking !== "underground" && t.parking !== "multi-storey" && t.parking !== "rooftop" && Number(t.layer ?? 0) >= 0 && t.building === undefined;
 
 /**

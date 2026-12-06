@@ -111,6 +111,16 @@ const carrying = (views: ReadonlyMap<EntityId, CharacterView>, followed: EntityI
   return false;
 };
 
+/**
+ * Dead now and kept in the simulation (ADR-0119 E0, `Transform.dead`), the view standing a moment
+ * ago (`was`): the fall of the death clips, or on a car's throw the ragdoll to its rest (ADR-0118),
+ * then the pose held. Down already (shot while knocked out, killed in a grab): the knockout's way.
+ */
+const dieInView = (rig: CharacterRig, was: Transform, deaths: CharacterDeaths, ragdolls: Ragdolls): void => {
+  if (was.unconscious || was.grab !== undefined || inGrab(rig) || rig.knockout > 0) return;
+  deaths.keep(rig, ragdolls.keep(rig, was));
+};
+
 /** The root of a body lying turned away from a wall (G-458) or held in a grab (ADR-0075), over the simulation's place. */
 const placeBody = (v: CharacterView, dt: number, carried: boolean, holder: CharacterRig | null, wall: WallProbe | undefined): void => {
   const t = v.transform;
@@ -144,6 +154,7 @@ export class CharacterViews implements FxActors {
       disposeRig(rig, this.kit, this.models);
     },
     (rig, dt) => this.ragdolls.hold(rig, dt),
+    (rig) => this.ragdolls.modeOf(rig) !== "live",
   );
   /** The character the followed one holds in a takedown grab, kept while her clip eases out. */
   private held: EntityId | null = null;
@@ -217,6 +228,8 @@ export class CharacterViews implements FxActors {
     this.views.set(id, { rig, transform: t, model, name, scan: scanClassOfView(view), lift });
     applyTransform(rig, t, lift);
     const shoulder = carriedShoulder(id, t, this.deps.cameraTarget(), this.views);
+    // Made dead too (a load, a chunk back): today only the corpses of a grab or of one shot knocked
+    // out, lying in the knockout's pose turned off the walls as in play (ADR-0119 §4, G-458).
     settleKnockout(rig, !!t.unconscious, shoulder);
     const lay = layBody(rig, 0, t, shoulder !== null, this.deps.wall, true);
     if (lay) placeLaid(rig, t, lift, lay);
@@ -227,14 +240,19 @@ export class CharacterViews implements FxActors {
   move(id: EntityId, t: Transform): boolean {
     const v = this.views.get(id);
     if (!v) return false;
+    const was = v.transform;
     v.transform = t;
+    // A body the deaths hold lies where its fall or its ragdoll put it.
+    if (this.deaths.holds(v.rig)) return true;
     applyTransform(v.rig, t, v.lift);
+    if (t.dead && !was.dead) dieInView(v.rig, was, this.deaths, this.ragdolls);
     return true;
   }
 
   /**
    * `fall` plays the death fall first; otherwise the character goes at once (reset, streaming, the
-   * player). A knocked-out body is down already and goes at once too (into a hiding place, ADR-0065).
+   * player). A knocked-out body is down already and goes at once too (into a hiding place, ADR-0065),
+   * and so does a dead one the simulation kept (ADR-0119 E0).
    */
   despawn(id: EntityId, fall: boolean): void {
     const v = this.views.get(id);
@@ -243,10 +261,11 @@ export class CharacterViews implements FxActors {
     this.kit.forget(id);
     // A pooled model must not come back faded on someone else.
     fadeFigure(v.rig.root, 0);
+    this.deaths.release(v.rig);
     // Dead on a car's throw: it lies on its ragdoll where the track ends (ADR-0118), no fall.
     if (fall && this.ragdolls.keep(v.rig, v.transform)) {
       this.deaths.lie(v.rig);
-    } else if (fall && !v.transform.unconscious) {
+    } else if (fall && !v.transform.unconscious && !v.transform.dead) {
       this.ragdolls.drop(v.rig);
       this.deaths.fall(v.rig);
     } else {
@@ -279,14 +298,22 @@ export class CharacterViews implements FxActors {
       // Far characters are switched off and skip their animation (ADR-0040).
       const t = v.transform;
       const shoulder = carriedShoulder(id, t, followed, this.views);
+      // A dead body picked up (ADR-0119 E0): off its held pose, onto the shoulder from lying.
+      if (shoulder !== null && this.deaths.release(v.rig)) {
+        settleKnockout(v.rig, true, null);
+        applyTransform(v.rig, t, v.lift);
+      }
+      const kept = this.deaths.holds(v.rig);
       if (id !== followed) {
         const near = withinDrawDistance(v.rig.root.position, eye);
         // A carried body is hidden with its carrier in first person.
         const shown = near && (shoulder === null || followed === null || this.views.get(followed)?.rig.root.isEnabled(false) !== false);
         if (v.rig.root.isEnabled(false) !== shown) v.rig.root.setEnabled(shown);
-        if (!near) settleKnockout(v.rig, !!t.unconscious, null);
+        if (!near && !kept) settleKnockout(v.rig, !!t.unconscious, null);
         if (!shown) continue;
       }
+      // Dead and held (ADR-0119 E0): the deaths pose it below.
+      if (kept) continue;
       // On a sidewalk the figure stands on its top (ADR-0041); the kerb is a short step.
       const lift = easeLift(v.lift, (this.deps.lift ?? groundLift)(t.position.x, t.position.y, t.position.z), dt);
       if (lift !== v.lift) {
