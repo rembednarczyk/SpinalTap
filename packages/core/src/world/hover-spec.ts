@@ -86,6 +86,8 @@ export const TESSEN_HOVER: HoverSpec = {
   mass: 1600,
   half: { x: 1.12, y: 0.64, z: 2.3 },
   comHeight: 0.45,
+  // Its close-up's seat (`extras.seat` of `veh-tessen-hi`, ADR-0116 stage 2): the hips 1.01 m over the ground at the hover.
+  hips: 1.01,
   repulsors: {
     pods: [
       { x: -0.77, y: -0.45, z: 1.36 },
@@ -124,3 +126,6 @@ export const bodySpec = (model: VehicleModel): BodySpec => HOVER_SPECS[model] ??
 
 /** The centre of mass over the ground of a body on repulsors at its hover (m): the pods' underside at `hover`. */
 export const hoverRest = (spec: HoverSpec): number => spec.repulsors.hover - (spec.repulsors.pods[0]?.y ?? 0);
+
+/** The centre of mass over the ground of a body on repulsors nobody drives (m): the pods' underside at `idle`. */
+export const hoverIdleRest = (spec: HoverSpec): number => spec.repulsors.idle - (spec.repulsors.pods[0]?.y ?? 0);
