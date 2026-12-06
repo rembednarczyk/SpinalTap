@@ -58,6 +58,7 @@ describe("corpses in the save (ADR-0119 E1)", () => {
   it("a corpse asleep with its chunk is saved with its death and comes back with it, in the loaded game too", () => {
     const sim = scene();
     const guard = deathOf(sim, (e) => e.key === "guard");
+    expect(guard).toMatchObject({ cause: "shot", byPlayer: true });
     teleportPlayer(sim, AWAY);
     run(sim, 3);
     expect(byKey(sim, "guard")).toBeUndefined();

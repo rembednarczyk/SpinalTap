@@ -312,8 +312,9 @@ describe("W-3's sabotage (ADR-0082 stage 3)", () => {
     run(sim, 2);
     // Pushed out by the cap on corpses as `capCorpses` does it: out of the world, his `dead:` flag kept.
     sim.world.remove(byKey(sim, `${c.id}-smoker`)!);
-    teleportPlayer(sim, { ...W3_SMOKER.at, x: W3_SMOKER.at.x - 30 }, Math.PI / 2);
-    run(sim, 10 * SIM_HZ);
+    // Past his hours at once (the clock moved on, as `at` does in the test of his hours).
+    setDomain(sim, (d) => ({ ...d, clock: { seconds: Math.floor(d.clock.seconds / 86400) * 86400 + 23.1 * 3600 } }));
+    run(sim, 2);
     expect(sim.domain.clock.seconds % 86400).toBeGreaterThan(23 * 3600);
     expect(sim.domain.flags).toContain(smokeFlag(c.id));
     expect(byKey(sim, `${c.id}-smoker`)).toBeUndefined();
