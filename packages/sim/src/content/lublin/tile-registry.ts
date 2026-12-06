@@ -1,0 +1,190 @@
+import { type MapTileEntry, type MapTileId, type MapTileIndex, type MapTileLayer, MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, checkMapTileFormat, mapTileReach, mapTilesHeld } from "@seki/core";
+import type { LublinTables } from "./tile-slot";
+import type { LublinChunkData, LublinMapChunkData, LublinPropTable } from "./types";
+
+/**
+ * The registry of Lublin's map tiles held in memory (ADR-0115 B3c): the `map` layer of every tile, the
+ * light index the game holds of the whole city, and the content (`chunks`, `props`) of the tiles
+ * round the player. The tables it gives (`tables`) list every chunk of the index in the city's order;
+ * a chunk whose tile is not in is a ghost (Fowler, PoEAA, Lazy Load): its id, district and bounds
+ * from the `map` layer, any other read an error naming it, never another value. A tile coming in
+ * fills its ghosts, so a module that took them before reads the city's chunk after.
+ *
+ * Which tiles to hold round a point is `mapTilesHeld` (core), with hysteresis; the tiles to bring in
+ * come nearest first, ties in the index's order. B3c1 brings tiles in and does not drop them: the
+ * tiles to let go are named (`toLeave`), and dropping them, with the caches built over them, is a
+ * later step of B3c. Patterns: Unreal World Partition's streaming round a source over a grid's
+ * always-loaded data layer, level streaming with hysteresis (Nystrom, "Game Programming Patterns",
+ * Spatial Partition), and the PoEAA ghost.
+ */
+
+const INDEX_KEYS = new Set(["id", "district", "bounds"]);
+
+/** A tile's content layers as the port gives them, before they are checked. */
+export interface MapTileContent {
+  readonly chunks: unknown;
+  readonly props: unknown;
+}
+
+const notLoaded = (id: string, what: string): Error => new Error(`chunk ${id}: its tile is not loaded, ${what} read`);
+
+/** A layer's JSON checked against the format and the chunks its index lists. */
+const layerOf = <T>(t: MapTileEntry, layer: MapTileLayer, json: unknown): T => {
+  checkMapTileFormat((json as { format?: unknown } | undefined)?.format, `map/${t.id}.${layer}.json`);
+  if (layer === "props") return json as T;
+  const chunks = (json as { chunks: readonly { id: string }[] }).chunks;
+  if (chunks.length !== t.chunks.length) throw new Error(`map/${t.id}.${layer}.json: ${chunks.length} chunks, the index lists ${t.chunks.length}`);
+  return json as T;
+};
+
+/** A chunk of a tile not in: the index's part of it at once, the rest once `filled` says so. */
+const ghostChunk = (index: LublinMapChunkData, isIn: () => boolean): { chunk: LublinChunkData; fill: (c: LublinChunkData) => void } => {
+  const target: Record<string, unknown> = { id: index.id, district: index.district, bounds: index.bounds };
+  const guard = (key: string | symbol, what: string): void => {
+    if (typeof key === "string" && !INDEX_KEYS.has(key) && !isIn()) throw notLoaded(index.id, what);
+  };
+  const chunk = new Proxy(target, {
+    get: (t, key, r) => (guard(key, String(key)), Reflect.get(t, key, r)),
+    has: (t, key) => (guard(key, String(key)), Reflect.has(t, key)),
+    ownKeys: (t) => (guard("keys", "its keys"), Reflect.ownKeys(t)),
+  }) as unknown as LublinChunkData;
+  return { chunk, fill: (c) => void Object.assign(target, c) };
+};
+
+export class MapTileRegistry {
+  /** The city's tables over the tiles: ghosts for the chunks of tiles not in. */
+  readonly tables: LublinTables;
+  private readonly entries: ReadonlyMap<MapTileId, MapTileEntry>;
+  private readonly held = new Set<MapTileId>();
+  private readonly asked = new Set<MapTileId>();
+  private readonly ghosts = new Map<string, (c: LublinChunkData) => void>();
+  private readonly furniture: Record<string, LublinPropTable[string]> = {};
+  /** Chunk ids in the city's order, and each one's tile. */
+  private readonly order: readonly { readonly id: string; readonly tile: MapTileId }[];
+
+  /**
+   * The registry over `index`, the `map` layer of every tile (`map`), and the content of the tiles
+   * in from the start (`content`). With every tile's content given, the tables are plain objects, the
+   * ones the whole city always gave.
+   */
+  constructor(
+    readonly index: MapTileIndex,
+    map: (id: MapTileId) => unknown,
+    content: ReadonlyMap<MapTileId, MapTileContent>,
+  ) {
+    checkMapTileFormat(index.format, "map/index.json");
+    this.entries = new Map(index.tiles.map((t) => [t.id, t]));
+    const placed: { tile: MapTileId; map: LublinMapChunkData; chunk: LublinChunkData | undefined; order: number }[] = [];
+    for (const t of index.tiles) {
+      const own = content.get(t.id);
+      const chunks = own ? this.read(t, own) : undefined;
+      if (own) this.held.add(t.id);
+      layerOf<{ chunks: LublinMapChunkData[] }>(t, "map", map(t.id)).chunks.forEach((m, i) => placed.push({ tile: t.id, map: m, chunk: chunks?.[i], order: t.chunks[i]!.order }));
+    }
+    placed.sort((a, b) => a.order - b.order);
+    this.order = placed.map((p) => ({ id: p.map.id, tile: p.tile }));
+    const chunks = placed.map((p) => {
+      if (p.chunk) return p.chunk;
+      const ghost = ghostChunk(p.map, () => this.held.has(p.tile));
+      this.ghosts.set(p.map.id, ghost.fill);
+      return ghost.chunk;
+    });
+    const whole = this.held.size === index.tiles.length;
+    this.tables = { chunks, props: whole ? this.cityProps() : this.propsOverTiles(), map: placed.map((p) => p.map) };
+  }
+
+  /** Whether the tile's content is in. */
+  has(id: MapTileId): boolean {
+    return this.held.has(id);
+  }
+
+  /** The tiles whose content is in, in the index's order. */
+  tilesIn(): MapTileId[] {
+    return this.index.tiles.filter((t) => this.held.has(t.id)).map((t) => t.id);
+  }
+
+  /** The tiles to bring in round (x, z): wanted, neither in nor on their way; nearest first, ties in the index's order. */
+  toEnter(x: number, z: number): MapTileId[] {
+    const near = (id: MapTileId): number => mapTileReach(this.entries.get(id)!, x, z);
+    const wanted = mapTilesHeld(this.index, x, z, this.held, MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS);
+    return wanted.filter((id) => !this.held.has(id) && !this.asked.has(id)).sort((a, b) => near(a) - near(b));
+  }
+
+  /** The tiles in that (x, z) no longer holds, past the unload radius: named, not dropped yet (B3c1). */
+  toLeave(x: number, z: number): MapTileId[] {
+    const kept = new Set(mapTilesHeld(this.index, x, z, this.held, MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS));
+    return this.tilesIn().filter((id) => !kept.has(id));
+  }
+
+  /** Marks the tile as on its way; false when it is in or already asked for, so it is fetched once. */
+  ask(id: MapTileId): boolean {
+    if (!this.entries.has(id)) throw new Error(`map tile ${id}: not in the index`);
+    if (this.held.has(id) || this.asked.has(id)) return false;
+    this.asked.add(id);
+    return true;
+  }
+
+  /** A tile asked for that did not come: it stays out, and the next `toEnter` names it again. */
+  failed(id: MapTileId): void {
+    this.asked.delete(id);
+  }
+
+  /**
+   * Puts the tile's content in: its ghosts read the chunks from now on. Checked first, so content
+   * that does not match the index throws and leaves the tile out, as a failed fetch does.
+   */
+  enter(id: MapTileId, content: MapTileContent): void {
+    const t = this.entries.get(id);
+    if (!t) throw new Error(`map tile ${id}: not in the index`);
+    if (this.held.has(id)) return;
+    let chunks: LublinChunkData[];
+    try {
+      chunks = this.read(t, content);
+    } finally {
+      this.asked.delete(id);
+    }
+    for (const c of chunks) this.ghosts.get(c.id)?.(c);
+    this.held.add(id);
+  }
+
+  /** The tile's chunks and furniture, checked, the furniture kept. */
+  private read(t: MapTileEntry, content: MapTileContent): LublinChunkData[] {
+    const chunks = layerOf<{ chunks: LublinChunkData[] }>(t, "chunks", content.chunks).chunks;
+    const props = layerOf<{ props: LublinPropTable }>(t, "props", content.props).props;
+    chunks.forEach((c, i) => {
+      if (c.id !== t.chunks[i]!.id) throw new Error(`map/${t.id}.chunks.json: chunk ${i} is ${c.id}, the index lists ${t.chunks[i]!.id}`);
+    });
+    Object.assign(this.furniture, props);
+    return chunks;
+  }
+
+  /** The furniture of the whole city, a plain record keyed in the city's order. */
+  private cityProps(): LublinPropTable {
+    const out: Record<string, LublinPropTable[string]> = {};
+    for (const { id } of this.order) if (this.furniture[id]) out[id] = this.furniture[id];
+    return out;
+  }
+
+  /**
+   * The furniture over tiles some of which are out: a chunk's row once its tile is in; a row of a chunk
+   * out, or the table's keys while any tile is out, an error naming the chunk.
+   */
+  private propsOverTiles(): LublinPropTable {
+    const tileOf = new Map(this.order.map((o) => [o.id, o.tile]));
+    const guard = (key: string | symbol): void => {
+      const tile = typeof key === "string" ? tileOf.get(key) : undefined;
+      if (tile !== undefined && !this.held.has(tile)) throw notLoaded(key as string, "props");
+    };
+    const keys = (): string[] => {
+      const out = this.order.find((o) => !this.held.has(o.tile));
+      if (out) throw notLoaded(out.id, "the props' keys");
+      return this.order.map((o) => o.id).filter((id) => this.furniture[id]);
+    };
+    return new Proxy(this.furniture, {
+      get: (t, key, r) => (guard(key), Reflect.get(t, key, r)),
+      has: (t, key) => (guard(key), Reflect.has(t, key)),
+      ownKeys: () => keys(),
+      getOwnPropertyDescriptor: (t, key) => (guard(key), Reflect.getOwnPropertyDescriptor(t, key)),
+    });
+  }
+}

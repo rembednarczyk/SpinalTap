@@ -3,9 +3,9 @@ import type { CarState, Simulation } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { hoversHeard } from "../src/presenters/hover-audio";
 
-/** A world of the cars given, as the presenter reads it (`world.with("car").entities`). */
-const worldOf = (cars: Partial<CarState>[]): Pick<Simulation, "world"> =>
-  ({ world: { with: () => ({ entities: cars.map((car, id) => ({ id, car })) }) } }) as unknown as Pick<Simulation, "world">;
+/** A world of the cars given, and of the traffic's vehicles, as the presenter reads it (`world.with(...).entities`). */
+const worldOf = (cars: Partial<CarState>[], vehicles: object[] = []): Pick<Simulation, "world"> =>
+  ({ world: { with: (c: string) => ({ entities: c === "car" ? cars.map((car, id) => ({ id, car })) : vehicles }) } }) as unknown as Pick<Simulation, "world">;
 
 const hover = (x: number, throttle: number, brake: number, repulsors: (number | null)[], manned = true): Partial<CarState> => ({
   model: "tessen-hover",
@@ -33,5 +33,15 @@ describe("the hovers heard round her (ADR-0116 stage 2)", () => {
     expect(settled[0]!.load).toBeCloseTo(0, 6);
     const pressed = hoversHeard(worldOf([hover(3, 0, 0, [h - floor, h - floor, h - idle, h - idle], false)]), { x: 0, y: 0, z: 0 });
     expect(pressed[0]!.load).toBeCloseTo(0.5, 6);
+  });
+
+  it("hears Tessen's patrols on their beats as hovers holding their cushion, their pace their thrust; none of the other traffic (stage 4)", () => {
+    const patrol = (x: number, v: number) => ({ id: 3_978_000, position: { x, y: -26, z: 0 }, vehicle: { v, patrol: { unit: 0 } } });
+    const taxi = { id: 3_000_001, position: { x: 1, y: 0, z: 0 }, vehicle: { v: 10 } };
+    const heard = hoversHeard(worldOf([], [patrol(5, 12), taxi, patrol(70, 12), patrol(-8, 45)]), { x: 0, y: 0, z: 0 });
+    expect(heard).toEqual([
+      { position: { x: 5, y: -26, z: 0 }, thrust: 0.4, load: 0 },
+      { position: { x: -8, y: -26, z: 0 }, thrust: 1, load: 0 },
+    ]);
   });
 });

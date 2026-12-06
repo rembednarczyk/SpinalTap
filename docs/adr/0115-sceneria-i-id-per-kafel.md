@@ -1422,6 +1422,94 @@ Start i pamięć sesji się nie zmieniają: import `@seki/sim` liczy dalej sieć
 - 15 grup kawałków Alchemii, które nie pytają mapy, jest leniwych tylko dla czasu importu; test duchów ich nie pilnuje (sondy mutacyjne wyżej).
 - `metroEntrances()` i `metroPlatforms()` zostają `lazy` (sonda wyżej); gdyby deszcz zaczął pytać o dachy w innej pętli, sondę trzeba powtórzyć.
 
+#### Plan B3c (6.12)
+B3c (rejestr z częścią miasta) nie mieści się w jednym PR-ze. Przed podziałem zmierzyłem, co przy starcie czyta treść kafli spoza `MAP_TILE_DRAW_RADIUS` wokół startu.
+
+**Pomiar (main 1a600a9c).** Start (319,6; −64,9): w promieniu 1564 m leży 12 z 16 kafli, poza nim cztery kafle Nabrzeża (`9_0`, `10_0`, `9_1`, `10_1`). Dwie sondy, obie poza commitem.
+- **Sonda getterów** (jak w B3a): gettery na polach treści chunków kafli spoza promienia i na wierszach tablicy mebli, ze stosem wywołań. Przebieg: import `@seki/sim`, `setup` sesji z fałszywym portem, nowa gra, teleport na Nabrzeże, zapis, powrót, wczytanie; osobno renderer na `NullEngine` z scenerią zsynchronizowaną wokół startu i 5 klatkami.
+  - Import `@seki/sim`: tylko fasada sieci ruchu (`traffic-system` → `traffic.ts` → `traffic-net`). Czyta ulice, parkingi (`traffic-parking`), nawierzchnie (`traffic-junctions`), a przez indeks rzeczy ulicy (`street-props`) budynki, nawierzchnie i wiersze mebli. Indeks rzeczy ulicy woła `district-kanal` → `cleared-buildings` → `tessen-w3` (`tower-pipes`, `quay`), które czytają teren, nawierzchnie i ulice Nabrzeża.
+  - `setup` (`Simulation.create`): `streaming` → `actor-spawner` → `stream-catalog` → `world-map`. Stamtąd `parked-cars` (przystanki, parkingi, nawierzchnie, ulice wielopasmowe; przez `kept-ways` ścieżki i drogi serwisowe: porządek aut jest globalny, punkt 8) i `lamps-on-walls` → `lamp-hosts` (bariery wszystkich chunków).
+  - Nowa gra, teleport, zapis i wczytanie: nic więcej spoza kafli wokół punktu.
+  - Engine przy starcie: `landmarks/match` (budynki i wiaty wszystkich chunków, z `map-city` i `map-building`), `remembrance` przez `map-building` (`REMEMBRANCE_PLACES`, POI), `utility-poles` (ulice z `MAP_CHUNKS`). Strona sim synchronizacji scenerii czyta te same `parked-cars` i `lamp-hosts`.
+  - Czego getter nie widzi: odczytu pola, którego chunk nie ma (getter jest tylko na istniejących polach), i wyliczenia kluczy. `steps-osm` czyta `stepRuns` wszystkich chunków przy pierwszym pasie schodów; chunki Nabrzeża tego pola nie mają, więc sonda go nie pokazuje, ale nad duchami padnie. `skyline-layout-gen` to generator poza grą (wynik jest w `skyline-layout-data.ts`).
+- **Sonda duchów** (rejestr z tego kroku wokół startu, cztery kafle jako duchy; każdy moduł we własnym grafie):
+  - pierwszy błąd każdego importu od `content/lublin` w górę to klucze `LUBLIN_STREET_PROPS`: `Object.keys(LUBLIN_PROP_TABLE)` w `lublin/index.ts` wylicza meble całego miasta przy imporcie;
+  - z kluczami podanymi z zewnątrz wczytują się `content/lublin`, mapa świata, indeks treści i `world/streaming`; `simulation` i `@seki/sim` padają na sieci ruchu (`traffic-net`, ulice);
+  - zapytanie o mur (`nearestWall`) w dowolnym miejscu, także na Starym Mieście, czyta Nabrzeże: `cleared-buildings` liczy wieżę W-3 na terenie nabrzeża.
+
+**Podkroki.** Każdy do ok. 25 plików, w kolejności zależności. „Równy main” znaczy: złoty hash, `hashes:check`, `tables:check`, skan bez nowych miejsc i zapis bez zmian.
+
+| Krok | Obszar | Zakres | Wynik dla gracza | Zależy od |
+|---|---|---|---|---|
+| B3c1 | core, sim | `MAP_TILE_DRAW_RADIUS` i promień zwalniania w core, `mapTilesHeld` (histereza), rejestr kafli z duchami (`MapTileRegistry`), `openMapTiles` i `enterMapTiles` (wejście kafli, ponowienie po błędzie), rozruch przez rejestr z całym miastem | równy main | — |
+| B3c2 | sim | czytelnicy całego miasta poza ruchem: klucze `LUBLIN_STREET_PROPS` bez tablicy mebli, `cleared-buildings` per kafel (W-3 dopiero z kaflem nabrzeża), `lamp-hosts` per chunk; test: import mapy świata, indeksu treści, streamera i zapytanie o mur nad rejestrem wokół startu bez odczytu duchów | równy main | B3c1 |
+| B3c3 | engine | `landmarks/match`, `remembrance` (`remembrancePlacesNear` gotowe), `utility-poles`, `steps-osm` per chunk z pierścieni; sceny czytane przy starcie (`ROOM_DETAIL_SCENERY`, `SCENE_LAMP_GROUPS`, `SCENE_RADIOS`, listy Alchemii) przez kafle pod nimi; test renderera nad rejestrem wokół startu | równy main, migawka NPR bez zmian | B3c1 |
+| B3c4 | sim (treść) | auta per kafel (punkt 8, decyzja użytkownika 4.12 (b)) | `PARKED_CARS` zmienia się raz, `scan:diff`, przegląd kuratora | B3c1 |
+| B3c5 | sim (systemy) | sieć ruchu per kafel: trasy z id z łańcucha zamiast numeru, skrzyżowania per komórka, pojazdy tylko na trasach wczytanych kafli; systemy dostają zwykłe tablice z rejestru. Albo ulice z polami ruchu w warstwie `map` (ok. 7,5 MB tekstu na Lublin, wyżej): do decyzji przy tym kroku. Jeśli przekroczy 25 plików, dzieli się na sieć i systemy | równy main przy całym mieście; Lublin bez złotej liczby, test dwóch równych przebiegów | B3c1, scalenie #1444 i etapu 5 hovercarów (tor agenta ogólnego) |
+| B3c6 | app, core, ui | start z częścią miasta: rozruch pobiera warstwę `map` wszystkich kafli i treść kafli wokół startu; etap `tiles` w `prepare(at)` (ADR-0057) przed `city`; wejście kafli w grze z `toEnter` co klatkę; ekran błędu z ponowieniem przy starcie (w `boot`, przed `main`) i w etapie `tiles`; test mapy przy części kafli (uwaga kuratora #1391) | zmiana: ekran błędu zamiast pustej strony, etap kafli na ekranie ładowania; reszta równa main | B3c2–B3c5 |
+| B3c7 | app (gps), narzędzia | strona siatki GPS jako źródło ładowania (krok wyszukiwania czeka na kafel); etykiety spójnych obszarów stron liczone przy imporcie (connected component labeling), zamykają G-1117; plasterek trackera raz na klatkę (uwaga 3 weryfikacji #1391) i test sesji z zegarem | trasy jak na main, bez zalewu co 4 m | B3c6 (źródło ładowania); etykiety mogą wejść wcześniej osobno |
+| B3c8 | sim, engine, app | zwalnianie kafli za `MAP_TILE_DRAW_UNLOAD_RADIUS` (`toLeave`): pamięci podręczne czyszczone z kaflem (`CELLS`, `AROUND`, `perChunk`, komórki barier, siatka murów, `foot-zones`, `crowd-kerb-parks`, `kept-ways`, `STREETS`, `LUBLIN_STREET_PROPS`), przegląd „gotowe dopiero po udanym liczeniu”, duchy zostają w tablicy; pomiar pamięci | równy main, mniej pamięci z dala od części miasta | B3c6 |
+
+Na dzisiejszej mapie (0,95 km²) start i Nabrzeże mają w promieniu 12 i 6 z 16 kafli, więc zysk B3c6 i B3c8 przy dzisiejszym mieście jest mały; przychodzi z kolejnymi dzielnicami (ADR-0114 E5).
+
+#### Wykonanie (B3c1, 6.12)
+**Wybór.** Z trzech kandydatów briefu: (a) ekran błędu z ponowieniem przy starcie i etap kafli w ekranie ładowania, (b) etykiety spójnych obszarów stron GPS, (c) `MAP_TILE_DRAW_RADIUS` i rejestr z histerezą bez zwalniania. Wybrałem (c), bo na nim stoją pozostałe kroki:
+- B3c2 i B3c3 sprawdzają moduły nad częścią miasta. Dziś robią to duchy z testu (`places-ghosts`), od tego kroku rejestr gry (przykład: test murów niżej);
+- B3c6 i B3c8 to rejestr wpięty w grę: `toEnter` co klatkę, `enterMapTiles` w etapie `tiles`, `toLeave` przy zwalnianiu;
+- ekran błędu (a) przy starcie ma sens dopiero, gdy rozruch pobiera część miasta (B3c6). Ponawia wtedy `enterMapTiles`, które już zostawia kafel bez treści po błędzie i podaje go znowu w `toEnter`. Zrobiony dziś obsłużyłby tylko pobranie całego miasta, które B3c6 zastępuje;
+- etykiety (b) są potrzebne dopiero, gdy strona GPS jest źródłem ładowania (B3c7), a liczone przy imporcie zmieniają pliki kafli (przegląd kuratora). G-1117 zostaje do B3c7.
+
+Żaden z kandydatów nie dotyka systemów ruchu.
+
+**Rozwiązanie.**
+- Core (`map-tile-port.ts`): `MAP_TILE_DRAW_RADIUS = SCENERY_FAR_UNLOAD_RADIUS` (1564 m: każdy chunk, który daleki pierścień scenerii jeszcze trzyma, ma treść kafla w pamięci) i `MAP_TILE_DRAW_UNLOAD_RADIUS` (+64 m, ćwierć kafla, jak pierścienie). `mapTileReach` (odległość do najbliższego chunka kafla) i `mapTilesHeld(index, x, z, held)`: kafel wchodzi, gdy któryś jego chunk jest w promieniu, a trzymany zostaje, dopóki któryś jest w promieniu zwalniania.
+- Sim, `content/lublin/tile-registry.ts` (`MapTileRegistry`):
+  - trzyma warstwę `map` wszystkich kafli i treść (`chunks`, `props`) kafli wczytanych;
+  - jego tablice (`tables`) mają każdy chunk indeksu w kolejności miasta. Chunk kafla bez treści to duch: id, dzielnica i granice z warstwy `map`, a każdy inny odczyt (pole, `in`, klucze) to błąd z nazwą chunka, ten sam tekst co w testach duchów B3b. Wiersz mebli chunka bez kafla i klucze tablicy mebli, dopóki jakiś kafel jest poza pamięcią, też dają błąd z nazwą;
+  - wejście kafla (`enter`) najpierw sprawdza treść (format, liczba i id chunków jak w indeksie), potem wypełnia duchy. Moduł, który wziął ducha wcześniej, czyta odtąd chunk miasta, a tożsamość obiektu się nie zmienia;
+  - `toEnter(x, z)`: kafle chciane, ani wczytane, ani w drodze, od najbliższego, przy remisie w kolejności indeksu. `toLeave(x, z)`: wczytane poza promieniem zwalniania, tylko nazwane, bo zwalnianie to B3c8. `ask` i `failed` pilnują, żeby kafel w drodze nie szedł drugi raz, a kafel po błędzie wrócił do `toEnter`;
+  - gdy przy budowie są wszystkie kafle, tablice to zwykłe obiekty (bez `Proxy`), te same co dotąd.
+- `tiles.ts`: `openMapTiles(port, at?)` pobiera indeks, warstwę `map` wszystkich kafli i treść kafli w promieniu od `at` (bez `at` wszystkich), wszystko naraz, i instaluje tablice rejestru. `enterMapTiles(registry, port, ids)` pobiera obie warstwy kafla i wkłada go, gdy przyjdą, w dowolnej kolejności odpowiedzi; po wszystkich rzuca błąd z nazwami kafli, które się nie udały (te zostają poza pamięcią). `tablesFromTiles` i `installMapTilesAsync` (rozruch) idą przez rejestr z całym miastem; `boot.ts` się nie zmienia.
+
+**Czytelnicy.**
+
+| eksport | czytelnicy | rodzaj odczytu | zmiana |
+|---|---|---|---|
+| `installMapTilesAsync` | `boot.ts`, test `map-tiles` | raz przy rozruchu | przez rejestr z całym miastem, zwraca rejestr (rozruch go nie bierze) |
+| `tablesFromTiles` | testy `map-tiles` | raz | przez rejestr, wynik ten sam (test równości tekstu) |
+| `lublinTables()` w grze | `tables.ts`, `prop-table.ts`, `map-table.ts` przy imporcie | raz | te same zwykłe obiekty, bez `Proxy` (test) |
+| `MapTileRegistry`, `openMapTiles`, `enterMapTiles` | testy (w grze od B3c6) | — | nowe |
+| `MAP_TILE_DRAW_RADIUS`, `MAP_TILE_DRAW_UNLOAD_RADIUS`, `mapTileReach`, `mapTilesHeld` | rejestr, testy | raz na zapytanie | nowe |
+
+Gorących czytelników nie ma: w grze rejestr ma wszystkie kafle, więc tablice nie mają duchów. Duch to `Proxy` z pułapką na każdy odczyt. Gdy w B3c6 gra zacznie z częścią miasta, czytelnik w gorącej pętli nie może czytać pól ducha co klatkę (lekcja B3b3b2b): dług niżej.
+
+**Wynik równy main.** Rozruch daje te same tablice (test tekstu i brak `Proxy`), więc symulacja, sceneria i zapis się nie zmieniają:
+- złoty hash podłogi bez zmian, `pnpm hashes:check` (trzy pliki skrótów) i `pnpm tables:check` (50 tablic) zgodne;
+- skan glitchy zielony (344 testy, 60 s), `pnpm scan:diff origin/main report`: 4803 i 4803, żaden klucz nie przybył ani nie ubył;
+- testy core, sim i persistence (3795 testów; jedyny czerwony plik to kopia robocza `determinism.hashes-check`, którą `hashes:check` uruchomiony równolegle zdążył usunąć) oraz engine i app (449 plików, 3068 testów) w pierwszym przebiegu;
+- koszt: tablice 16 kafli z JSON w pamięci 0,014 ms na main i 0,017 ms przez rejestr (mediany 400 przemiennych przebiegów); fragment rozruchu (`index`) 4,40 → 7,04 kB (gzip 2,14 → 3,15 kB), `settings` bez zmian (3403,64 kB);
+- `smoke.spec.ts` bez M0: rozruch przez rejestr działa (gra startuje, kamera FPP/TPP zielona), a test kliniki przekracza 90 s tak samo na buildzie z plikami main (load 6–16; pierwszy przebieg to G-1121).
+
+**Testy** (`tile-registry.test.ts`, 7 testów, każdy poniżej 0,5 s; `map-tile-port.test.ts` w core, 2 nowe):
+- rejestr wokół startu: 12 kafli z treścią miasta, 4 kafle nabrzeża jako duchy z indeksem; odczyt pola, `in`, kluczy, wiersza mebli i kluczy tablicy mebli rzuca błąd z nazwą chunka;
+- wejście kafli w dwóch kolejnościach: tablice równe miastu co do tekstu, te same obiekty chunków, klucze mebli w kolejności miasta;
+- marsz start → Nabrzeże → start co ok. 50 m: `toEnter` i `toLeave` w każdym kroku dokładnie według dwóch promieni, kolejność od najbliższego, a w marszu są kafle trzymane między promieniami;
+- serwer odpowiadający w odwrotnej kolejności: otwarcie wokół startu, `toEnter` na wschód od nabrzeża w kolejności innej niż indeks, dwa wywołania naraz pobierają każdą warstwę raz, kafel z błędem HTTP zostaje poza pamięcią i wraca w `toEnter`, a ponowienie go wczytuje;
+- treść niezgodna z indeksem (inny id, mniej chunków, inny format mebli) zostawia kafel poza pamięcią;
+- mury nad duchami rejestru: `places` wczytuje się wokół startu, zapytanie o mur (także na Starym Mieście) daje błąd z nazwą chunka nabrzeża, a po wejściu kafli nabrzeża wynik miasta (dowód czytelnika całego miasta, B3c2);
+- otwarcie bez punktu: zwykłe tablice równe zainstalowanym.
+
+**Wzorce i różnice.**
+- Unreal World Partition: źródło strumieniowania i warstwa danych „always loaded” (warstwa `map`). Różnica: komórką jest kafel z chunkami wybieranymi po granicach, nie komórka siatki, a źródło jest jedno.
+- Level streaming z histerezą (Nystrom, „Game Programming Patterns”, Spatial Partition; ADR-0014): dwa promienie. Różnica: B3c1 wkłada kafle, nie zwalnia ich.
+- Ghost (Fowler, PoEAA, Lazy Load) jako Virtual Proxy (GoF). Różnica: duch sam się nie ładuje, bo odczyt jest synchroniczny, a pobranie nie; rzuca błąd z nazwą, a ładowanie zleca właściciel źródła (`toEnter`, `enterMapTiles`).
+- Retry (Nygard, „Release It!”): kafel po błędzie zostaje poza pamięcią i jest podawany znowu, a nieudane pobranie nie blokuje pozostałych. Bez wycofywania z czasem (backoff) i bez ekranu: to B3c6.
+
+**Dług B3c (dopisany w B3c1).**
+- Duchy to `Proxy`: koszt pułapki na każdy odczyt pola. Przed B3c6 trzeba sprawdzić gorących czytelników pól chunków (np. sondą jak w B3b3b2d) albo wypełniać tablicę zwykłymi obiektami tam, gdzie moduł nie zachował ducha.
+- Rejestr pyta o promień tylko po granicach chunków z indeksu. Treść liczona z sąsiadów (`TERRAIN_RANGE` 720 m, szwy, meble w dwóch pierścieniach) potrzebuje kafli dalej niż chunk, który ją pokazuje; zasięg ładowania pod zależności to B3c6.
+- Getter sondy nie widzi odczytu pola nieobecnego w chunku ani wyliczenia kluczy. Lista czytelników w planie łączy go więc z sondą duchów; przy każdym kroku B3c obie sondy trzeba powtórzyć.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
@@ -1511,7 +1599,7 @@ Bramki każdego commitu:
    - Test pojemności.
    - Zapis sprzed commitu wczytuje się tak samo (punkt 4).
    - Złoty hash podłogi bez zmian; przebieg Lublina zmienia się raz, z opisem w commicie.
-8. app: etap `city` w `prepare` czeka na pierścienie wokół startu. Kafle ładowane w `MAP_TILE_DRAW_RADIUS`, z ekranem błędu i ponowieniem (ryzyko z E1a). Podział: część A, B1, A2, C1, C2, B2, B3a (warstwa `map`, trasa GPS w plasterkach), B3b (sim per kafel: B3b1 teren i nawierzchnie, B3b2 treść ulicy: B3b2a drogi, parkingi i drogi serwisowe, B3b2b bariery, fara, targ i meble; B3b3 miejsca, klucze i sceny: B3b3a mury, zabytki i klucze, B3b3b leniwe miejsca i sceny: B3b3b1 miejsca i treść postaci, B3b3b2 sceny: B3b3b2a sceny w grafie modułów miejsc, B3b3b2b plany dnia i tłum z siecią ruchu, metrem i placem Alchemii, B3b3b2c sceny mapy świata, B3b3b2d indeks Alchemii, girlandy i indeks treści), B3c (rejestr z częścią miasta).
+8. app: etap `city` w `prepare` czeka na pierścienie wokół startu. Kafle ładowane w `MAP_TILE_DRAW_RADIUS`, z ekranem błędu i ponowieniem (ryzyko z E1a). Podział: część A, B1, A2, C1, C2, B2, B3a (warstwa `map`, trasa GPS w plasterkach), B3b (sim per kafel: B3b1 teren i nawierzchnie, B3b2 treść ulicy: B3b2a drogi, parkingi i drogi serwisowe, B3b2b bariery, fara, targ i meble; B3b3 miejsca, klucze i sceny: B3b3a mury, zabytki i klucze, B3b3b leniwe miejsca i sceny: B3b3b1 miejsca i treść postaci, B3b3b2 sceny: B3b3b2a sceny w grafie modułów miejsc, B3b3b2b plany dnia i tłum z siecią ruchu, metrem i placem Alchemii, B3b3b2c sceny mapy świata, B3b3b2d indeks Alchemii, girlandy i indeks treści), B3c (rejestr z częścią miasta: B3c1 rejestr z duchami i histerezą, dalej B3c2–B3c8 według „Plan B3c”).
 9. sim: auta per kafel według decyzji z punktu 8 (osobny PR, zmiana treści, `scan:diff`, kurator).
 
 ## Konsekwencje

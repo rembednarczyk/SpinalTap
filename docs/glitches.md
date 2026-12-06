@@ -2666,6 +2666,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: app (gps)
 - Test przyjęcia: test sesji: marsz 40 m w stronę celu bez drogi pieszo liczy zalew najwyżej raz na zmianę strony; pomiar klatki przed i po
 - 5.12, B3a (#1391): wyszukiwanie w plasterkach klatki rozkłada zalew (doki: najdłuższy krok 9–62 ms zamiast 46–71 ms), ale liczy go nadal od nowa co 4 m marszu. Naprawa planowana w B3c przez etykiety spójnych obszarów liczone przy imporcie (ADR-0115 „Wykonanie (B3a)”).
+- 6.12, B3c1 (#1453): naprawa (etykiety spójnych obszarów stron GPS) zaplanowana w B3c7, razem ze stroną jako źródłem ładowania (ADR-0115 „Plan B3c”).
 
 ### G-1118 Kabura nie wraca po wczytaniu zapisu
 - Ważność: S3 · Zasięg: wczytanie zapisu z bronią w kaburze
@@ -2819,13 +2820,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1147 Ruch off wyłącza patrole Tessenu i reakcję na widok gracza
-- Ważność: S4 · Zasięg: ustawienie gęstości ruchu off (TRAFFIC_RANGE.off radius 0), po PR #1444
-- Opis: Patrole jadą tylko w zasięgu ruchu; przy off nie ma ich wcale, więc heat od widoku patrolu (ADR-0116 §5 pkt 2) zależy od ustawienia wydajności. Do decyzji w ADR (v1444).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- 6.12, decyzja użytkownika („Tak, mają jeździć”, docs/decyzje.md): patrole jeżdżą także przy ruchu off; poprawka po scaleniu #1444, osobny PR.
-
 ### G-1148 lazy-hot-readers nie łapie Proxy w tablicach sceny CK
 - Ważność: S4 · Zasięg: test packages/sim/test/lazy-hot-readers (po #1448)
 - Opis: Test sprawdza w miejscach sceny tylko gettery rekordów; STAGE_AUDIENCE albo CINEMA_CROWD jako lazyArray w makeRoles (stageStop czyta show.audience[i] co krok) przechodzi zielono (v1448, mutacja M2b). Dziś na main to zwykła tablica, luka strażnika.
@@ -2837,6 +2831,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola getterów nie widzi Proxy lazyRecord (deskryptory wartości); dziś żaden gorący rekord tak nie powstaje, ale strażnik by go nie złapał (v1448).
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1150 enterMapTiles: równoległe wywołanie kończy się sukcesem przed wejściem kafli i nie widzi błędu
+- Ważność: S4 · Zasięg: rejestr kafli przy częściowym starcie (B3c6)
+- Opis: Drugie wywołanie z kaflami w drodze filtruje je przez ask() i od razu się spełnia; wołający po await może czytać ducha (v1453). Przed B3c6 wspólna obietnica na kafel albo sprawdzenie has().
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1151 ci-scope nie puszcza smoke e2e przy zmianie ścieżki rozruchu w sim (@seki/sim/map-tiles)
+- Ważność: S4 · Zasięg: CI, PR zmieniające packages/sim/src/content/lublin/tiles.ts
+- Opis: PR #1453 zmienia funkcję wołaną przez boot.ts, a ci-scope ocenia: no e2e, nothing a browser draws changed. Rozruch sprawdza tylko lokalny smoke autora (v1453).
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
