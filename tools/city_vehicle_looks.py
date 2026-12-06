@@ -317,7 +317,8 @@ def _cabin_parts(opts, door):
     n = np.cross(door[:, 1] - door[:, 0], door[:, 2] - door[:, 0])
     frame = door[(door.mean(1)[:, 1] > opts['cabin']['belt']) & (n[:, 0] > 0)]
     out = []
-    for T, C, U in cabin(opts['cabin'], opts['seat'], door, frame):
+    # The card, its edges and the opening's seal along the door's own line (its outline's panel, 6.12).
+    for T, C, U in cabin({**opts['cabin'], 'line': opts['door'][0]}, opts['seat'], door, frame):
         uv = np.zeros(U.shape)
         for name in set(C.tolist()):
             uv[C == name] = cell_uv(U[C == name], opts['cells'][name][0])
@@ -365,7 +366,8 @@ def _close_up(key, HP, HN, HUV, HM, wheels, opts, credit):
     built cabin, then the four wheels in the simulation's order, then the door with its card, as `skin_model`
     parts; and its node extras."""
     glass = np.array([opts['roles'][m] == 'glass-dark' for m in HM])
-    V2, src, door = cut_door(np.concatenate([HP, HN, HUV], -1), glass, None, opts['door'], opts['side'], np.isin(HM, opts['door_cut']))
+    # The source's door a part of its own: each piece whole (`own`, 6.12: no strip of the wing sliced off with it).
+    V2, src, door = cut_door(np.concatenate([HP, HN, HUV], -1), glass, None, opts['door'], opts['side'], None, HM)
     V2, kept = _aperture_seal(V2, HM[src], opts)
     V2, src, door = V2[kept], src[kept], door[kept]
     WP, WN, WUV = wheels

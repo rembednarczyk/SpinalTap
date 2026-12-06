@@ -13,6 +13,17 @@ metres, front +z, ground y = 0, the driver's side +x (the engine mirrors the fil
 file's +x is the game's left, where the simulation seats her). The close-up keeps the door a range of vertices
 of its own after the wheels; the engine turns it up about a hinge at its front (`vehicle-door.ts`).
 
+A source car whose door is a part of its own (the 930's and the 240K's, the user's decision of 6.12: the door cut out
+along the car's real line, as the first car's): its line is that part's edge, and no piece is sliced. With the
+triangles' materials given (`own`), every piece of a material (its connected triangles) goes whole: to the door when
+it lies wholly on the driver's side (`side`, less 10 cm, as a small piece of the first car's) and most of its side
+view there lies within the outline (`SHARE`), else to the body. The door's skin, its shut faces, its glass, its frame,
+its handle and its mirror go with the door; the wings, the sills' trims, the pillars and the windscreen stay with the
+body, the body's own large piece always. The outline is the hull of the source's own door's pieces in the side view
+(`city_vehicle_look_table`), so a piece lying a few millimetres over it (a sill's trim under the door's foot, the
+door's hem past it in the side view, where a slice took a strip of the wing with the door) stays whole on its side:
+no strip of the body's paint comes away with the door, and none of the door's panel stays in its opening.
+
 Usage: from city_vehicles (the `skin` close-ups); `python3 -I tools/city_vehicle_doors.py` runs the self-test.
 """
 import os, sys
@@ -21,13 +32,15 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from city_vehicle_wheels import _pieces  # noqa: E402
 
-# The door of 4d_Bob's car (veh-cyber) seen from its side, (z, y) counter-clockwise: the sill's front, up its
+# The door of 4d_Bob's car (veh-koziol) seen from its side, (z, y) counter-clockwise: the sill's front, up its
 # front edge to the belt, up the A-pillar, along the roof edge, down the B-pillar. The model is symmetric.
 OUTLINE = [(0.5, 0.21), (0.6, 0.68), (0.2, 0.99), (-0.42, 0.99), (-0.45, 0.21)]
 # Triangles whose centre lies past this (x, m) are of the driver's side skin (the cabin's side lies within 0.53 .. 0.75).
 SIDE = 0.5
 # A triangle thinner than this (m²) left by a cut is dropped.
 SLIVER = 1e-8
+# A source's own door (`own`): a piece goes whole to the door from this share of its side view within the outline.
+SHARE = 0.5
 
 
 def _edges(outline=OUTLINE):
@@ -107,15 +120,52 @@ def _inside(v, outline):
     return any(all(_side(v, a, b) >= 0 for a, b in _edges(part)) for part in _parts(outline))
 
 
-def cut_door(V, glass, keep=None, outline=OUTLINE, side=SIDE, cut=None):
+def _side_area(t):
+    """A triangle's area in the side view (z, y)."""
+    return 0.5 * abs((t[1, 2] - t[0, 2]) * (t[2, 1] - t[0, 1]) - (t[2, 2] - t[0, 2]) * (t[1, 1] - t[0, 1]))
+
+
+def share_inside(T, outline=OUTLINE):
+    """The share of triangles T [n, 3, A]'s side view within the outline (exact, by `split`)."""
+    total = inside = 0.0
+    for t in T:
+        a = _side_area(t)
+        if a <= 0:
+            continue
+        total += a
+        inside += sum(_side_area(q) for q in split(t, outline)[0])
+    return inside / total if total > 0 else 0.0
+
+
+def own_pieces(P, own, side, keep=None):
+    """A source's own door (`cut_door`'s `own`): its pieces by material (`own` [T], each its connected triangles of P
+    [T, 3, 3]) on the driver's side, wholly past `side` less 10 cm, the body's largest piece and the `keep` ones out."""
+    free = np.ones(len(P), bool) if keep is None else ~keep
+    groups = [idx[g] for m in sorted(set(own.tolist())) for idx in [np.flatnonzero((own == m) & free)] if len(idx) for g in _pieces(P[idx])]
+    body = max(groups, key=len)
+    return [g for g in groups if g is not body and P[g][..., 0].min() > side - 0.1]
+
+
+def _own(V, own, keep, outline, side):
+    """Per triangle: the door's (its piece's side view mostly within the outline, `own_pieces`), else the body's."""
+    door = np.zeros(len(V), bool)
+    for g in own_pieces(V[..., :3], own, side, keep):
+        door[g] = share_inside(V[g], outline) >= SHARE
+    return door
+
+
+def cut_door(V, glass, keep=None, outline=OUTLINE, side=SIDE, cut=None, own=None):
     """The driver's door cut out of triangles V [T, 3, A] (x, y, z first, then any attributes to interpolate).
 
     `glass` [T] bools of the glass roles; `keep` [T] bools of triangles never cut (the wheels); `outline` and
     `side` the door's of the car (4d_Bob's by default; each look of `city_vehicle_looks` has its own, its outline
-    in convex parts); `cut` [T] bools of more triangles sliced along the outline (a look's door frame). Returns
+    in convex parts); `cut` [T] bools of more triangles sliced along the outline (a look's door frame); `own` [T] the
+    triangles' materials of a source whose door is a part of its own (its pieces whole, `_own`; `cut` unused). Returns
     (V2, src, door): the new triangles, the index in V each came from (its role), and a bool [T2] of the door's."""
     P = V[..., :3]
     c = P.mean(1)
+    if own is not None:
+        return V, np.arange(len(V)), _own(V, np.asarray(own), keep, outline, side)
     pieces = _pieces(P)
     body = max(pieces, key=len)
     whole = np.zeros(len(V), bool)
@@ -188,6 +238,23 @@ def _self_test():
     want = 2.0 * 0.5 + (1.5 + 1.1) / 2 * 0.4
     assert abs(area(V3[door3 & (src3 < len(P) - 1)]) - want) < 1e-6, area(V3[door3])
     assert abs(area(V3[door3 & (src3 == len(P) - 1)]) - 0.03) < 1e-6
+    # A source with a door of its own (`own`): its panel a piece of the paint 5 mm off the wing's, the outline its
+    # hull 4 mm out; the wing's edge 2 mm inside the outline, the sill's trim's top 3 mm over its foot, a windscreen
+    # across the car with its side edge in it. Each piece whole on its side, none sliced: the door its panel and glass.
+    sq = lambda z0, z1, y0, y1, x=0.8: [((x, y0, z0), (x, y1, z0), (x, y1, z1)), ((x, y0, z0), (x, y1, z1), (x, y0, z1))]
+    panel, wing = sq(-0.4, 0.6, 0.3, 0.86), sq(0.605, 1.2, 0.3, 0.86)
+    trim = sq(-0.8, 0.9, 0.2, 0.299, 0.82)
+    window = sq(-0.4, 0.4, 0.88, 1.15, 0.7)
+    screen = [((-0.6, 0.9, 0.7), (0.62, 0.9, 0.7), (0.62, 1.2, 0.45))]
+    body = [((0.8, 0.0, -2.0), (0.8, 0.29, -2.0), (0.8, 0.29, 2.0)), ((0.8, 0.0, -2.0), (0.8, 0.29, 2.0), (0.8, 0.0, 2.0)),
+            ((-0.8, 0.0, -2.0), (-0.8, 0.29, 2.0), (-0.8, 0.29, -2.0)), ((0.8, 0.0, 2.0), (0.8, 0.29, 2.0), (-0.8, 0.29, 2.0))]
+    T = np.array(panel + wing + trim + window + screen + body, float)
+    mats = np.array(['paint'] * 4 + ['trim'] * 2 + ['glass'] * 3 + ['paint'] * 4)
+    hull = [[(-0.404, 0.296), (0.604, 0.296), (0.604, 0.864), (-0.404, 0.864)], [(-0.404, 0.876), (0.404, 0.876), (0.404, 1.154), (-0.404, 1.154)]]
+    V4 = np.concatenate([T, T[..., 1:3] * 0.1], -1)
+    V5, src5, door5 = cut_door(V4, mats == 'glass', None, hull, 0.5, None, mats)
+    assert len(V5) == len(V4) and (src5 == np.arange(len(V4))).all(), 'no piece sliced'
+    assert door5.tolist() == [True] * 2 + [False] * 4 + [True] * 2 + [False] * 5, door5.tolist()
     print('ok', int(door.sum()), 'door triangles')
 
 
