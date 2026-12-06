@@ -23,6 +23,7 @@ const Row = ({ row }: { row: CreditRow }) => (
     {" · "}
     <Out href={row.licenseUrl}>{row.license}</Out>
     {row.changed ? ` · ${row.changed}` : ""}
+    {row.usedAs ? ` · ${row.usedAs}` : ""}
   </li>
 );
 

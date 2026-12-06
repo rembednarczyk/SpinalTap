@@ -83,4 +83,16 @@ describe("credits", () => {
     expect(street.querySelector("h4")!.textContent).toBe("Rekwizyty ulic");
     expect(street.querySelector('[data-credit="sketchfab-robotic-animal"]')!.textContent).toBe("Robotic Animal autor: igor.tesV · CC BY 4.0 · zmienione na potrzeby gry");
   });
+
+  // The user's decision of 6.12: the first car is the Kozioł GT, its name the same in both languages, its description translated.
+  it("names the sports car the Kozioł GT in both languages, its description in the player's", () => {
+    const row = (locale: "en" | "pl") => {
+      cleanup();
+      mount({ screen: "title", settings: { ...DEFAULT_SETTINGS, locale } });
+      fireEvent.click(screen.getByRole("button", { name: locale === "en" ? "Credits" : "Autorzy" }));
+      return screen.getByTestId("credits").querySelector('[data-credit="sketchfab-cyberpunk-car"]')!.textContent;
+    };
+    expect(row("en")).toBe("Cyberpunk car by 4d_Bob · CC BY 4.0 · changed for the game · in the game: Kozioł GT, the street's sports coupe");
+    expect(row("pl")).toBe("Cyberpunk car autor: 4d_Bob · CC BY 4.0 · zmienione na potrzeby gry · w grze: Kozioł GT, sportowe coupé ulic");
+  });
 });
