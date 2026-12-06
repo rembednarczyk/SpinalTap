@@ -2847,7 +2847,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1154 NPC chodzą i siedzą na ławkach z ręką podniesioną do twarzy
 - Ważność: S3 · Zasięg: całe miasto, tłum na telefonie (zrzut użytkownika 6.12: deptak przy klinice, Plac Litewski)
 - Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/reka-w-gorze-deptak-6-12.jpg): postacie tłumu idą i siedzą na ławkach z jedną ręką podniesioną przy twarzy, jakby trzymały telefon albo papierosa, także gdy nie wykonują czynności. Podobne do G-731 (archiwum, #711: proceduralne pozy lean, phone i smoke na modelach VRM zastąpione klipami Mixamo), więc możliwa regresja albo poza czynności (phone, smoke) nakładana na chód i siad na ławce. Do ustalenia: które czynności i modele, czy ręka zostaje po końcu czynności. Test przyjęcia: test renderera, że postać w chodzie i w siadzie na ławce bez czynności nie ma dłoni nad barkiem ani przy twarzy (na modelach z manifestu), zrzut tłumu przed i po.
-- Status: zgłoszone
+- Status: w PR #1478; wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1155 Diody drona wiszą obok modelu jako kwadraty i nie błyskają
@@ -2891,6 +2891,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: laneGraph() budowany leniwie w kroku symulacji: 0,65-1,6 s na maszynie testowej. Do rozważenia budowa w tle przy starcie albo podział na kroki. ADR-0116 etap 5a.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1162 Siedzący NPC na ławce i w trawie na stołku-skrzynce
+- Ważność: S3 · Zasięg: siedzący przechodnie na zewnątrz: ławki (np. Krakowskie, Plac Litewski), punkt (62, -31) w trawie
+- Opis: Pod postacią siedzącą na ławce widać stołek-skrzynkę, a przy (62, -31) postać siedzi na samym stołku w trawie. Przyczyna wg G-1154: renderer dokłada rekwizyt z propsOf("sit"), a seat: "scene" ustawia się tylko w metrze. Zrzut użytkownika z G-1154 i zrzuty scratchpad g1154-shots (lawka-118, lawka-62).
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
