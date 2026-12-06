@@ -1,6 +1,6 @@
 import { CITY_DISTRICT_IDS, type CityDistrictId, type EntityId, type GameClock } from "@seki/core";
 import { ROAD_CHAINS } from "../content/lublin/roads";
-import { TRAFFIC_ROUTES, type TrafficRoute, pointAt } from "../content/traffic";
+import { TRAFFIC_RANGE, TRAFFIC_ROUTES, type TrafficRoute, pointAt } from "../content/traffic";
 import { lazy } from "../content/lazy";
 import type { World } from "miniplex";
 import type { Entity, VehicleState } from "./components";
@@ -10,13 +10,20 @@ import { VEHICLE_IDS_PER_ROUTE, type VehiclePlan, lanePose, timetable, vehiclePl
  * Tessen's patrol cars on their beats (ADR-0116 §4, stage 4). Pattern: a waypoint patrol (Millington,
  * "AI for Games", patrol paths) whose waypoints are a lane of the traffic (`TRAFFIC_ROUTES`), driven on a
  * deterministic schedule as the traffic's own (`vehiclePlan`, ADR-0050): where a patrol is, is a pure
- * function of the seed and the clock, never saved, at any hour. Round the player, within the traffic's
- * reach, the traffic drives it as one of its vehicles (kinematic on its lane, the vehicle ahead, the
- * crossings and the player in its way); everywhere else it is just its timetable (`patrolAt`).
+ * function of the seed and the clock, never saved, at any hour. Round the player, within `PATROL_RADIUS`,
+ * the traffic drives it as one of its vehicles (kinematic on its lane, the vehicle ahead, the crossings
+ * and the player in its way); everywhere else it is just its timetable (`patrolAt`).
  */
 
 /** The patrols' ids: above every lane's block of the traffic's (3 000 000 + 32 a route), below Tessen's parked car (3 979 000). */
 export const PATROL_ID_BASE = 3_978_000;
+/**
+ * How far from the player the traffic drives a patrol (m), whatever the traffic's density (G-1147,
+ * decision of 6.12): the density is a setting of the graphics and thins the street's cars, while a
+ * patrol is the game's, its crew's sight costs heat (ADR-0116 §5 point 2). The full traffic's reach, the
+ * ring of full physics of ADR-0116 §4.
+ */
+export const PATROL_RADIUS = TRAFFIC_RANGE.high.radius;
 /** Beats in each district with car lanes. */
 export const PATROLS_PER_DISTRICT = 2;
 /** A lane whose end lies this close to its start is driven round and round (a turn round at a dead end, a ring) (m). */

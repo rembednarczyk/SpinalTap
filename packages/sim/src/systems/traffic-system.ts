@@ -8,7 +8,7 @@ import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
 import { VEHICLE_IDS_PER_ROUTE, type VehiclePlan, halfSize, lanePose, timetable, vehicleCount, vehicleId, vehiclePlan } from "../world/traffic";
-import { following, freshWatch, patrolBeats, patrolId, patrolPlan, planOf } from "../world/police-patrol";
+import { PATROL_RADIUS, following, freshWatch, patrolBeats, patrolId, patrolPlan, planOf } from "../world/police-patrol";
 import { worldTimeScale } from "./ability-system";
 import { inPlayerView } from "./crime-system";
 
@@ -379,7 +379,8 @@ const pushOut = (who: Entity, v: Vehicle, driving = false): void => {
 
 /**
  * The street's traffic (ADR-0050): keeps the vehicles of the lanes round the player at the
- * number the hour and the density ask for, drives each along its lane towards where its
+ * number the hour and the density ask for (Tessen's patrols at every density, G-1147), drives
+ * each along its lane towards where its
  * timetable says it should be, stops it before anyone in its way and behind the vehicle ahead,
  * sounds the horn at the player and goes round them, and frightens it with a shot. Vehicles
  * come and go out of the player's sight; they are never saved and use no shared randomness.
@@ -395,7 +396,6 @@ export const createTrafficSystem = (): System => {
     name: "traffic",
     run(ctx) {
       const range = TRAFFIC_RANGE[ctx.traffic];
-      if (range.radius <= 0 && live.size === 0) return;
       if (ctx.bus !== bus) {
         bus = ctx.bus;
         bus.on("Disturbance", (d) => {
@@ -437,6 +437,9 @@ const trafficStep = (behind: number, dt: number, scale: number): { behind: numbe
   return { behind: behind - gain, dt: dt + gain, slowed: false };
 };
 
+/** How far from the player a vehicle drives (m): a patrol at every density of the traffic (G-1147), a lane's as far as the density's. */
+const radiusOf = (ctx: SimContext, st: Pick<VehicleState, "patrol">): number => (st.patrol ? PATROL_RADIUS : TRAFFIC_RANGE[ctx.traffic].radius);
+
 /** Would the player see a vehicle come or go at `p`? */
 const watched = (ctx: SimContext, player: Entity | null, p: Vec3, radius: number): boolean =>
   player !== null && flat(p, player.position) < radius * SEEN_SHARE && inPlayerView(ctx, player, p);
@@ -456,17 +459,17 @@ const comeAndGo = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity
   const focus = player?.position;
   const day = ctx.state.domain.clock;
   for (const v of [...live.values()]) {
-    const far = !focus || flat(v.position, focus) > radius * 1.1;
+    const far = !focus || flat(v.position, focus) > radiusOf(ctx, v.vehicle) * 1.1;
     // A patrol keeps its beat at every hour (ADR-0116 stage 4); a lane's vehicle past the hour's count goes.
     const spare = !v.vehicle.patrol && v.vehicle.index >= vehicleCount(ctx.seed, v.vehicle.route, ctx.traffic, day);
     if (far || (spare && !watched(ctx, player, v.position, radius))) remove(ctx, live, v);
   }
-  if (!player || radius <= 0) return;
+  if (!player) return;
   const come = (plan: VehiclePlan, id: EntityId, patrol?: PatrolWatch): void => {
-    if (!live.has(id)) admit(ctx, live, player, radius, fresh, plan, id, timetable(plan, clock).s, patrol);
+    if (!live.has(id)) admit(ctx, live, player, patrol ? PATROL_RADIUS : radius, fresh, plan, id, timetable(plan, clock).s, patrol);
   };
   TRAFFIC_ROUTES.forEach((_, route) => {
-    if (boxDistance(route, player.position.x, player.position.z) > radius) return;
+    if (radius <= 0 || boxDistance(route, player.position.x, player.position.z) > radius) return;
     const count = Math.min(VEHICLE_IDS_PER_ROUTE, vehicleCount(ctx.seed, route, ctx.traffic, day));
     for (let i = 0; i < count; i++) come(vehiclePlan(ctx.seed, route, i), vehicleId(route, i));
   });
@@ -600,7 +603,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   const turning = () => lane.turns?.some(([a, b]) => st.s > a - TURN_BRAKE && st.s < b) === true;
   // Not onto another vehicle: a queue held up ahead (a junction) would stack its vehicles in one place; nor round a body (G-951).
   const back = !st.guest && Math.abs(lag) > RESYNC ? lanePose(lane, tt.s) : null;
-  if (back && !watched(ctx, player, v.position, TRAFFIC_RANGE[ctx.traffic].radius) && freeFor(live, v, back) && clearOfBodies(ctx, back, st.half, Math.min(st.v, tt.v))) {
+  if (back && !watched(ctx, player, v.position, radiusOf(ctx, st)) && freeFor(live, v, back) && clearOfBodies(ctx, back, st.half, Math.min(st.v, tt.v))) {
     st.s = tt.s;
     lag = 0;
     // It lands at the speed of where it lands: braking from its old speed would take it through a turn round fast.
@@ -657,12 +660,12 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   // A ring's end is its start: on round it (the pocket south of the deptak, T-324); a guest leaves it there unseen (G-1008).
   if (lane.ring && st.s >= lane.length) {
     st.s -= lane.length;
-    if (st.guest && !watched(ctx, player, v.position, TRAFFIC_RANGE[ctx.traffic].radius)) return remove(ctx, live, v);
+    if (st.guest && !watched(ctx, player, v.position, radiusOf(ctx, st))) return remove(ctx, live, v);
   }
   if (st.s >= lane.length) {
     // The end of the lane: gone out of sight, round to its start again (held while the player watches).
     const end = lanePose(lane, lane.length);
-    if (!watched(ctx, player, { x: end.x, y: v.position.y, z: end.z }, TRAFFIC_RANGE[ctx.traffic].radius)) {
+    if (!watched(ctx, player, { x: end.x, y: v.position.y, z: end.z }, radiusOf(ctx, st))) {
       remove(ctx, live, v);
       return;
     }

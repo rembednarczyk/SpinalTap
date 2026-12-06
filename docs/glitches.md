@@ -2822,9 +2822,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1147 Ruch off wyłącza patrole Tessenu i reakcję na widok gracza
 - Ważność: S4 · Zasięg: ustawienie gęstości ruchu off (TRAFFIC_RANGE.off radius 0), po PR #1444
 - Opis: Patrole jadą tylko w zasięgu ruchu; przy off nie ma ich wcale, więc heat od widoku patrolu (ADR-0116 §5 pkt 2) zależy od ustawienia wydajności. Do decyzji w ADR (v1444).
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - 6.12, decyzja użytkownika („Tak, mają jeździć”, docs/decyzje.md): patrole jeżdżą także przy ruchu off; poprawka po scaleniu #1444, osobny PR.
+- 6.12, poprawka (fix/g1147-patrole-ruch-off): ruch prowadzi patrol w stałym promieniu PATROL_RADIUS 260 m przy każdej gęstości (AI LOD z osobnym zasięgiem dla aktorów fabularnych, ADR-0116 dopisek do etapu 4); test sim/test/police-patrol (ziarna 3, 5, 9) pada bez poprawki: przy off 0 m jazdy i brak heat, z nią jazda pasem i heat 1 po tylu krokach co przy pełnym ruchu.
 
 ### G-1148 lazy-hot-readers nie łapie Proxy w tablicach sceny CK
 - Ważność: S4 · Zasięg: test packages/sim/test/lazy-hot-readers (po #1448)

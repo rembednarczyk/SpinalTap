@@ -1,7 +1,7 @@
 import { type DomainEvents, GAME_SECONDS_PER_REAL_SECOND, hm } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
-import { TRAFFIC_ROUTES, pointAt, projectOn } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, type TrafficDensity, pointAt, projectOn } from "../src/content/traffic";
 import type { SimContext } from "../src/world/context";
 import { PATROL_ID_BASE, patrolAt, patrolBeats, patrolId, patrolPlan } from "../src/world/police-patrol";
 import { contentSlotOf } from "../src/world/tile-entity-ids";
@@ -34,10 +34,11 @@ const skipTo = (sim: Simulation, minute: number): void => {
 };
 
 /**
- * A game of `seed` with Tessen's standing at `tessen`, saved and loaded with the full traffic, past `hour`
- * (8:00) at the first minute its patrol `unit` (Turystyczna's) is mid-lane (a game minute is a second of the timetables).
+ * A game of `seed` with Tessen's standing at `tessen`, saved and loaded with the traffic of `density` (the full
+ * by default), past `hour` (8:00) at the first minute its patrol `unit` (Turystyczna's) is mid-lane (a game
+ * minute is a second of the timetables).
  */
-const game = (tessen: number, seed = SEED, unit = TURYSTYCZNA, room = 250, hour = 8): Simulation => {
+const game = (tessen: number, seed = SEED, unit = TURYSTYCZNA, room = 250, hour = 8, density: TrafficDensity = "high"): Simulation => {
   const sim = Simulation.create({ seed, crowd: "off", traffic: "off" });
   skipTo(sim, hm(hour));
   const length = TRAFFIC_ROUTES[patrolPlan(seed, unit).route]!.length;
@@ -46,7 +47,7 @@ const game = (tessen: number, seed = SEED, unit = TURYSTYCZNA, room = 250, hour 
   if (k > 0) sim.enqueue({ type: "wait", minutes: k });
   sim.step();
   const snap = sim.snapshot(null, "test", "");
-  return Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, reputation: { ...snap.domain.reputation, tessen } } }, undefined, "off", "high");
+  return Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, reputation: { ...snap.domain.reputation, tessen } } }, undefined, "off", density);
 };
 
 const patrol = (sim: Simulation, unit: number): Vehicle | undefined => [...sim.world].find((e): e is Vehicle => e.id === patrolId(unit) && e.vehicle !== undefined);
@@ -71,6 +72,7 @@ const before = (sim: Simulation, unit: number, ahead: number, turn = 0): Vehicle
   standOn(sim, at.route, p.vehicle.s + ahead, turn);
   return p;
 };
+const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 const vehicles = (sim: Simulation): Vehicle[] => [...sim.world].filter((e): e is Vehicle => e.vehicle !== undefined);
 
 describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
@@ -249,7 +251,47 @@ describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
       expect(queued, `seed ${seed}`).toBeGreaterThan(0);
       return least;
     });
-    const median = [...gaps].sort((a, b) => a - b)[1]!;
-    expect(median).toBeGreaterThanOrEqual(1.5);
+    expect(median(gaps)).toBeGreaterThanOrEqual(1.5);
+  });
+
+  /** Seeds whose Turystyczna patrol comes onto the street within a few seconds (the test of the gap above). */
+  const SEEDS = [3, 5, 9];
+
+  it("drives its beat with the traffic off: it comes onto the street and on along its lane (G-1147, median of three seeds)", () => {
+    // The density of the traffic is a setting of the graphics; Tessen's patrols are the game's (decision of 6.12).
+    const driven = SEEDS.map((seed) => {
+      const sim = game(0, seed, TURYSTYCZNA, 250, 8, "off");
+      const at = patrolAt(seed, TURYSTYCZNA, sim.clock);
+      standOn(sim, at.route, at.s + 60, 0);
+      for (let i = 0; i < 900 && !patrol(sim, TURYSTYCZNA); i++) sim.step();
+      const p = patrol(sim, TURYSTYCZNA);
+      if (!p) return 0;
+      const from = { ...p.position };
+      run(sim, 60);
+      // Still on the street, a second further along its lane: the lane's pace, 0.88 to 1 of the street's 11-12 m/s.
+      return patrol(sim, TURYSTYCZNA) === p ? Math.hypot(p.position.x - from.x, p.position.z - from.z) : 0;
+    });
+    expect(median(driven), `driven ${driven.join(", ")} m`).toBeGreaterThan(0.5 * patrolPlan(SEED, TURYSTYCZNA).speed);
+  });
+
+  it("its crew sees her with the traffic off as with the full traffic: heat 1 with Tessen hostile (G-1147, median of three seeds)", () => {
+    // Steps till the heat, she 30 m before the patrol, her back to it; none within 6 s counts as never.
+    const until = (seed: number, density: TrafficDensity): number => {
+      const sim = game(-60, seed, TURYSTYCZNA, 250, 8, density);
+      const at = patrolAt(seed, TURYSTYCZNA, sim.clock);
+      standOn(sim, at.route, at.s + 60, 0);
+      for (let i = 0; i < 900 && !patrol(sim, TURYSTYCZNA); i++) sim.step();
+      const p = patrol(sim, TURYSTYCZNA);
+      if (!p) return Infinity;
+      standOn(sim, at.route, p.vehicle.s + 30, 0);
+      for (let i = 0; i < 360; i++) {
+        sim.step();
+        if (sim.domain.heat.level > 0) return sim.domain.heat.faction === "tessen" ? i : Infinity;
+      }
+      return Infinity;
+    };
+    const [off, full] = [SEEDS.map((seed) => until(seed, "off")), SEEDS.map((seed) => until(seed, "high"))];
+    expect(median(full), `full traffic ${full.join(", ")}`).toBeLessThan(360);
+    expect(median(off), `off ${off.join(", ")}`).toBeLessThan(360);
   });
 });
