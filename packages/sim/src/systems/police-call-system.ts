@@ -33,8 +33,8 @@ const NEAR_UNIT = 400;
 const COME_IN = { least: 120, most: 260, best: 200 } as const;
 /** It has arrived within this much of its way's end (m), slower than this (m/s). */
 const ARRIVED = { gap: 4, speed: 1.5 } as const;
-/** The timed stages (s): stopping, the crew getting out, securing a crime's place (§4: some 60 s), getting back in. */
-const STAGE_SECONDS: Readonly<Partial<Record<PoliceStage, number>>> = { arrive: 1, dismount: 2, engage: 60, remount: 2 };
+/** The timed stages (s): stopping, the crew getting out, getting back in; the call's own (securing a crime's place, §4: some 60 s) in between. */
+const STAGE_SECONDS: Readonly<Partial<Record<PoliceStage, number>>> = { arrive: 1, dismount: 2, remount: 2 };
 /** Driving, it has not got on for this long (s): it gives up the physics where nobody sees it and drives on unseen this long (s). */
 const STUCK_AFTER = 6;
 const GHOST = 5;
@@ -53,12 +53,6 @@ const lanePoint = (at: LanePoint): Flat => pointAt(TRAFFIC_ROUTES[at.route]!.poi
 /** Would the player see a unit come or go at `p`? */
 const watched = (ctx: SimContext, player: Entity | null, p: Flat): boolean =>
   player !== null && flat(p, player.position) < PATROL_RADIUS * SEEN_SHARE && inPlayerView(ctx, player, { x: p.x, y: player.position.y, z: p.z });
-
-/** Is the ground under `p` in memory (a chunk loaded): the physics needs it. */
-const loaded = (ctx: SimContext, p: Flat): boolean => {
-  const chunk = ctx.streamer.chunkIdAt({ x: p.x, y: 0, z: p.z });
-  return chunk !== "" && ctx.streamer.isLoaded(chunk);
-};
 
 /** Where the patrol of beat `unit` is: on the street as the traffic drives it, else where its timetable puts it. */
 const patrolPoint = (ctx: SimContext, unit: number): { at: LanePoint; live: Entity | null } => {
@@ -205,7 +199,7 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
     return;
   }
   u.stage = order[order.indexOf(u.stage) + 1]!;
-  u.left = STAGE_SECONDS[u.stage] ?? 0;
+  u.left = u.stage === "engage" ? u.call.seconds : (STAGE_SECONDS[u.stage] ?? 0);
 };
 
 /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
@@ -231,7 +225,8 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   const was = carOf(ctx, u.id);
   const here: Flat = was ? was.car.pos : poseOn(u.path, u.along);
   u.ghost = Math.max(0, u.ghost - dt);
-  const near = player !== null && flat(here, player.position) <= PATROL_RADIUS && loaded(ctx, here);
+  // The ground is the map's everywhere (as under the traffic's cars); the solids are the loaded chunks', round her: the lanes keep clear of the buildings.
+  const near = player !== null && flat(here, player.position) <= PATROL_RADIUS;
   const driving = u.stage === "respond" || u.stage === "return";
   if (was && !near && !watched(ctx, player, here)) disembody(ctx, was);
   else if (!was && near && u.ghost <= 0 && !watched(ctx, player, here)) embody(ctx, u, driving ? speedOn(u.path, u.along) : 0);

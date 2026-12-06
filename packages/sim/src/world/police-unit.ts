@@ -15,11 +15,15 @@ import type { LanePath } from "./police-lanes";
 /** The stages of a unit on a call, in their order. */
 export type PoliceStage = "respond" | "arrive" | "dismount" | "engage" | "remount" | "return";
 
-/** A call to Tessen (ADR-0116 §4): where, and what for (a crime of the board foiled: the place to secure). */
+/** A call to Tessen (ADR-0116 §4): where, what for (a crime of the board foiled: the place to secure) and for how long (s). */
 export interface PoliceCall {
   readonly at: Vec3;
   readonly kind: "secure";
+  readonly seconds: number;
 }
+
+/** How long a unit secures the place of a crime foiled (s): "some 60 s" (ADR-0116 §4). */
+export const SECURE_SECONDS = 60;
 
 /** A unit on a call: its beat, the call, its stage and its way. Unsaved (stage 5a). */
 export interface PoliceUnit {
@@ -55,8 +59,8 @@ export const MAX_UNITS = 3;
 export const PARKED_INPUT: DriveInput = { throttle: 0, brake: 1, steer: 0, handbrake: true };
 
 /** Calls Tessen to `at` (a crime foiled: it comes to secure the place). */
-export const callPolice = (dispatch: PoliceDispatch, at: Vec3): void => {
-  dispatch.calls.push({ at: { x: at.x, y: at.y, z: at.z }, kind: "secure" });
+export const callPolice = (dispatch: PoliceDispatch, at: Vec3, seconds = SECURE_SECONDS): void => {
+  dispatch.calls.push({ at: { x: at.x, y: at.y, z: at.z }, kind: "secure", seconds });
 };
 
 /** Is the patrol of beat `unit` out on a call (off its beat: the traffic does not bring it on)? */
