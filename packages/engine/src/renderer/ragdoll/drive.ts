@@ -103,13 +103,35 @@ const layAt = (rd: Ragdoll, world: RagdollWorld): void => {
   }
 };
 
-export const ragdollOf = (rig: CharacterRig, s: StruckPose, yaw: number, world: RagdollWorld): Ragdoll => {
+/**
+ * A new ragdoll for `s`: laid as the plan has the body now, or in `pose` (particles where the rig
+ * was shown, `particlesOfRig`) moved whole to put the hips on the track, at rest.
+ */
+export const ragdollOf = (rig: CharacterRig, s: StruckPose, yaw: number, world: RagdollWorld, pose?: Float64Array): Ragdoll => {
   const build = buildOf(rig);
   const rd: Ragdoll = { p: bodyParticles(), links: linksOf(build), build, struck: s, yaw, goal: s.t, t: s.t, mode: "live", quiet: 0, free: 0, applied: new Set(), walls: [], probe: null };
   // Blows before the picture began are spent: the body starts as the plan has it now.
   s.hits.forEach((h, i) => h.t < s.t - STEP && rd.applied.add(i));
   layAt(rd, world);
+  if (pose && pose.every(Number.isFinite) && rd.t < s.rest.t) {
+    const at = trackAt(s.track, rd.t);
+    rd.p.pos.set(pose);
+    const m = hipsMid(rd.p);
+    for (let i = 0; i < PARTICLES; i++) shift(rd.p, i, at.x - m.x, at.y - m.y, at.z - m.z, false);
+    rd.p.prev.set(rd.p.pos);
+  }
   return rd;
+};
+
+/**
+ * The same throw: the simulation sends a new pose every step with the plan's own track and rest. A
+ * car hitting the body again (while it gets up) makes a new plan from its start.
+ */
+export const samePlan = (a: StruckPose, b: StruckPose): boolean => {
+  if (a.track === b.track) return true;
+  const p = a.track[0];
+  const q = b.track[0];
+  return a.rest.t === b.rest.t && a.track.length === b.track.length && !!p && !!q && p.t === q.t && p.at.x === q.at.x && p.at.y === q.at.y && p.at.z === q.at.z;
 };
 
 /** The end of the car's blows: the body leaves the car then (its launch). */

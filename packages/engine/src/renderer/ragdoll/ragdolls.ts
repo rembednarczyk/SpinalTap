@@ -1,15 +1,19 @@
 import type { Transform } from "@seki/core";
 import type { WallProbe } from "../body-lay";
 import type { CharacterRig } from "../character-rig";
-import { type Ragdoll, type RagdollMode, type RagdollWorld, advance, leadOf, ragdollOf } from "./drive";
+import { type Ragdoll, type RagdollMode, type RagdollWorld, advance, leadOf, ragdollOf, samePlan } from "./drive";
+import { particlesOfRig } from "./from-rig";
 import { type RigPose, capturePose, easeFrom, lyingWay, poseRig, yawAboutHips } from "./pose-rig";
+import { PARTICLES } from "./skeleton";
 
 /*
  * The ragdolls of the struck (ADR-0118 stage 2), a part behind `CharacterViews` (and so behind
  * `BabylonRenderer`'s facade): one per rig while the simulation has it on a throw, and on after its
  * death until it sinks. At most `bodies` run at once (ADR-0075 §4: 3 on phones, 6 on computers);
  * one more freezes the oldest running in its pose. Asleep ones do not count. Getting up, the rig
- * eases from the ragdoll's last pose into the get-up clip's over `GETUP_EASE`.
+ * eases from the ragdoll's last pose into the get-up clip's over `GETUP_EASE`. Struck again (the
+ * simulation lets a car hit one getting up, with a new plan from its start) the ragdoll begins anew
+ * from the pose the rig was shown in.
  */
 
 export interface RagdollBudget {
@@ -40,6 +44,8 @@ interface Entry {
   from: RigPose | null;
   since: number;
   turn: number;
+  /** Getting up: the particles where the rig was shown last (`particlesOfRig`), to start from if struck again. */
+  shown: Float64Array | null;
 }
 
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -80,16 +86,18 @@ export class Ragdolls {
    */
   follow(rig: CharacterRig, t: Transform, dt: number): void {
     const s = t.struck;
-    const e = this.bodies.get(rig);
+    const old = this.bodies.get(rig);
     if (!s) {
-      if (e) this.bodies.delete(rig);
+      if (old) this.bodies.delete(rig);
       return;
     }
+    // One from an earlier throw (struck again) is not this throw's: a new one starts from its pose.
+    const e = old && samePlan(old.rd.struck, s) ? old : undefined;
     if (gettingUp(t)) {
       if (e) this.easeUp(rig, e, dt);
       return;
     }
-    const entry = e ?? this.start(rig, t);
+    const entry = e ?? this.start(rig, t, old);
     entry.rd.yaw = t.yaw;
     // A new one is where the plan has it now: its time runs from the next frame.
     advance(entry.rd, this.world, e ? dt : 0, s);
@@ -100,7 +108,8 @@ export class Ragdolls {
   /** `rig` removed by the simulation while on its throw (dead): its ragdoll stays to lie on (made now if it had none). False when it is not on a throw. */
   keep(rig: CharacterRig, t: Transform): boolean {
     if (!t.struck || gettingUp(t)) return false;
-    if (!this.bodies.has(rig)) this.start(rig, t);
+    const e = this.bodies.get(rig);
+    if (!e || !samePlan(e.rd.struck, t.struck)) this.start(rig, t, e);
     return true;
   }
 
@@ -118,8 +127,11 @@ export class Ragdolls {
     this.bodies.delete(rig);
   }
 
-  private start(rig: CharacterRig, t: Transform): Entry {
-    const entry: Entry = { rd: ragdollOf(rig, t.struck!, t.yaw, this.world), from: null, since: 0, turn: 0 };
+  /** A ragdoll for `rig`'s throw now, the newest; struck again, it starts where `was` (the earlier throw's) was shown. */
+  private start(rig: CharacterRig, t: Transform, was?: Entry): Entry {
+    const pose = was ? (was.shown ?? was.rd.p.pos) : undefined;
+    const entry: Entry = { rd: ragdollOf(rig, t.struck!, t.yaw, this.world, pose), from: null, since: 0, turn: 0, shown: null };
+    this.bodies.delete(rig);
     this.bodies.set(rig, entry);
     return entry;
   }
@@ -154,5 +166,6 @@ export class Ragdolls {
     yawAboutHips(rig, e.turn * (1 - smooth(Math.min(1, e.since / GETUP_TURN))));
     const k = e.since / GETUP_EASE;
     if (k < 1) easeFrom(rig, e.from, smooth(k));
+    particlesOfRig(rig, e.rd.build, (e.shown ??= new Float64Array(PARTICLES * 3)));
   }
 }
