@@ -194,7 +194,7 @@ describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
     expect(p.vehicle.patrol).toMatchObject({ follow: 0, cap: Infinity });
   });
 
-  it("Tessen neutral: a patrol seeing her does nothing", () => {
+  it("Tessen neutral: a patrol seeing her does nothing, and its crew takes no fright at a shot", () => {
     const sim = game(0);
     const p = before(sim, TURYSTYCZNA, 30);
     let capped = 0;
@@ -205,6 +205,10 @@ describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
     expect(capped).toBe(0);
     expect(p.vehicle.patrol?.seen).toBe(0);
     expect(sim.domain.heat.level).toBe(0);
+    // A shot 10 m off: a car of the street stops dead or speeds off (ADR-0050), the patrol drives on.
+    sim.bus.emit("Disturbance", { kind: "gunshot", at: { ...p.position, x: p.position.x + 10 }, radius: 60, sourceId: 1 });
+    sim.step();
+    expect(p.vehicle.panic).toBeNull();
   });
 
   it("the traffic keeps its gap behind a patrol keeping behind her, and nobody takes a patrol car (median of three seeds)", () => {
