@@ -40,6 +40,17 @@ export const gangerAt = (sim: Simulation, id: number, at: Vec3, hp = 1, type: "h
 /** The body lying under `id`, if any. */
 export const corpse = (sim: Simulation, id: EntityId) => sim.world.with("downed").entities.find((e) => e.id === id);
 
+/**
+ * Where she stands to search a dead enemy's bag (`loot:<key>`): 1 m past it, away from its corpse,
+ * which lies nearer her side (ADR-0119 E1, the bag past the body as she saw it die).
+ */
+export const pastBag = (sim: Simulation, key: string): Vec3 => {
+  const bag = sim.domain.loot.containers.find((c) => c.key === `loot:${key}`)!.position;
+  const body = sim.world.with("downed").entities.find((e) => e.key === key)!.position;
+  const d = Math.hypot(bag.x - body.x, bag.z - body.z) || 1;
+  return { x: bag.x + (bag.x - body.x) / d, y: bag.y, z: bag.z + (bag.z - body.z) / d };
+};
+
 /** Every corpse in the world (dead bodies, carried and hidden too). */
 export const corpses = (sim: Simulation) => sim.world.with("downed").entities.filter((e) => e.downed.dead);
 

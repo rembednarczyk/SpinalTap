@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { LOOT_LIFETIME_SECONDS, LOOT_TABLES, MAX_LOOT_CONTAINERS, type DomainState, type LootLine, rollLoot } from "@seki/core";
 import { type ReplayFrame, SIM_HZ, Simulation, deriveRandom, runReplay, stateHash } from "../src";
 import { ALLEY_START, AWAY, alleySim, byKey, collect, input, run, teleportPlayer, streetSim } from "./helpers";
+import { pastBag } from "./corpse-scenes";
+import { bagPastBody } from "../src/world/bodies";
 
 const bags = (sim: Simulation) => [...sim.world.with("lootBag")];
 /** Bags dropped in play: everything but the stashes placed as Seki walks the city (ADR-0026). */
@@ -33,7 +35,8 @@ describe("loot from enemies (plan E6)", () => {
     const container = sim.domain.loot.containers[0]!;
     expect(container.key).toBe("loot:guard");
     expect(container.lines).toEqual(rollLoot(LOOT_TABLES.hebi_common, deriveRandom(21, "loot:guard")));
-    expect(container.position).toEqual({ x: guard.position.x, y: guard.position.y, z: guard.position.z });
+    // Past its corpse as she saw it die, not under it (ADR-0119 E1, as a knocked out one's, G-918).
+    expect(container.position).toEqual(bagPastBody(guard.position, byKey(sim, "guard")!.downed!.playerAt));
     expect(container.chunk).toBe("krakowskie-2-0");
     expect(container.expiresAtTick).toBe(sim.tick - 1 + LOOT_LIFETIME_SECONDS * SIM_HZ);
     expect(dropped).toEqual([expect.objectContaining({ containerKey: "loot:guard" })]);
@@ -57,7 +60,7 @@ describe("loot from enemies (plan E6)", () => {
   });
 
   it("the player searches the bag and takes everything", () => {
-    const { sim, guard } = quietAlley();
+    const { sim } = quietAlley();
     kill(sim, "guard");
     const lines = sim.domain.loot.containers[0]!.lines;
     const eddies = lines.find((l) => l.kind === "eddies")!.qty;
@@ -65,10 +68,8 @@ describe("loot from enemies (plan E6)", () => {
     const started = collect<{ kind: string; dialogueId: string }>(sim, "InteractionStarted");
     const taken = collect<{ containerKey: string; left: number }>(sim, "LootTaken");
     const money = collect<{ delta: number; source?: string }>(sim, "EddiesChanged");
-    // The guard's corpse lies on its bag (ADR-0119 E1) and a tie goes to the body: out of the way
-    // first, as the cap on corpses takes one, so the key opens the bag (E3 puts the loot on the body).
-    sim.world.remove(byKey(sim, "guard")!);
-    teleportPlayer(sim, { x: guard.position.x, y: guard.position.y, z: guard.position.z - 1 });
+    // Past the bag: the guard's corpse lies by it, nearer her side (ADR-0119 E1).
+    teleportPlayer(sim, pastBag(sim, "guard"));
     sim.step(input({ interact: true }));
     expect(started).toEqual([expect.objectContaining({ kind: "loot", dialogueId: "loot:guard" })]);
     expect(sim.session.dialogueActive).toBe(true);
