@@ -2796,12 +2796,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: sim
 
-### G-1143 Brak kontroli skanu: auto z fizyką postawione przez treść na pasie drogi
-- Ważność: S4 · Zasięg: skan glitchy, całe miasto
-- Opis: Propozycja kuratora k1440: rodzaj static-car-on-lane w tools/glitch-scan; obrys auta z fizyką postawionego na stałe przez treść gry nachodzi na pas drogi dla aut z OSM (także bez nazwy; pas = oś ± lanes × 3,25/2 albo szerokość BDOT10k), wyjątki: parkingi z mapy i drogi parking:*. Dziś 0 miejsc (radiowóz przeniesiony na parking w #1440), na łącznicy w40052407 był 1.
-- Status: w naprawie; wcześniej: nowy
-- Pakiet właściciela: tools
-
 ### G-1144 Auto ruchu po RESYNC ląduje na oczach gracza
 - Ważność: S3 · Zasięg: każdy pas ruchu; po follow także radiowozy Tessenu (ADR-0116 etap 4, PR #1444)
 - Opis: drive() w traffic-system sprawdza watched() tylko dla obecnej pozycji auta, nie dla miejsca lądowania lanePose(lane, tt.s); auto daleko za rozkładem przeskakuje w miejsce widoczne dla gracza (pop-in).
