@@ -2847,13 +2847,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1154 NPC chodzą i siedzą na ławkach z ręką podniesioną do twarzy
 - Ważność: S3 · Zasięg: całe miasto, tłum na telefonie (zrzut użytkownika 6.12: deptak przy klinice, Plac Litewski)
 - Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/reka-w-gorze-deptak-6-12.jpg): postacie tłumu idą i siedzą na ławkach z jedną ręką podniesioną przy twarzy, jakby trzymały telefon albo papierosa, także gdy nie wykonują czynności. Podobne do G-731 (archiwum, #711: proceduralne pozy lean, phone i smoke na modelach VRM zastąpione klipami Mixamo), więc możliwa regresja albo poza czynności (phone, smoke) nakładana na chód i siad na ławce. Do ustalenia: które czynności i modele, czy ręka zostaje po końcu czynności. Test przyjęcia: test renderera, że postać w chodzie i w siadzie na ławce bez czynności nie ma dłoni nad barkiem ani przy twarzy (na modelach z manifestu), zrzut tłumu przed i po.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR #1478; wcześniej: w naprawie, zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1155 Diody drona wiszą obok modelu jako kwadraty i nie błyskają
 - Ważność: S3 · Zasięg: drony w całym mieście (zrzut użytkownika 6.12: Krakowskie Przedmieście, dron z czerwonym pancerzem)
 - Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/dron-diody-6-12.jpg): światła drona (zielone i czerwone diody) są osobnymi kwadratami odsuniętymi od bryły, a nie częścią modelu, i świecą stale. Oczekiwane: diody wkomponowane w model (w ramiona i obudowę silników, kadłub), światła pozycyjne błyskają (lotnictwo: stałe czerwone i zielone na burtach plus białe lub czerwone błyski antykolizyjne). Dziś drone-lenses.ts wycina światła modelu i rysuje je jako soczewki, a błyska tylko pasek patrolu; światła na wentylatorach są stałe. Do sprawdzenia: przesunięcie soczewek względem bryły (skala, LOD blisko i daleko, model tools/city_drones.py). Test przyjęcia: każda soczewka leży na powierzchni swojej części modelu (odległość od siatki poniżej kilku cm), światła antykolizyjne błyskają (test fazy w czasie), zrzut drona blisko i z ulicy przed i po.
-- Status: zgłoszone
+- Status: w PR #1480; wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1156 Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
@@ -2873,6 +2873,48 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sedan jadący na północ z basenu (x 2550, z 466..470, gaz 0,6..1) wjeżdża w brzeg (teren -31,06 -> -28,9 na 2 m) i spada pod mapę: na main y -67..-90 przy podłodze -29, z G-1141 y -42..-64. groundHit (suspension.ts) odrzuca trafienie, gdy grunt jest ponad 0,5 m nad mocowaniem koła (t < -0,5), więc koła tracą kontakt; ratuje dopiero catchFallen. Na main i z poprawką G-1141 (znalezione przy weryfikacji v1470).
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1159 Trasy patroli Śródmieścia bez połączenia w grafie pasów
+- Ważność: S4 · Zasięg: Staszica i pętla Bajkowskiego (shinsekai-7): A* nie znajduje drogi między nimi ani z Nabrzeża
+- Opis: Sieć ulic dla aut leży w kilku osobnych obszarach (ADR-0050). Wezwanie w Śródmieściu obsłuży tylko patrol tej samej części sieci albo jednostka z startsToward; patrol z drugiej trasy nie dojedzie. Pomiar laneRoute od połowy jednej trasy do 0,9 drugiej: Staszica i Bajkowskiego dojeżdżają tylko do siebie samych; Podzamcze między sobą 1174 i 1932 m; Nabrzeże 322 i 330 m; między dzielnicami brak drogi (scratchpad hover-etap5/reach.out).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1160 Radiowóz na wezwaniu blokuje pas na wąskiej ulicy
+- Ważność: S4 · Zasięg: ulice, na których pullOver nie mieści prawego boku radiowozu na jezdni
+- Opis: W stanie engage radiowóz stoi ok. 60 s; gdy zjazd do krawężnika nie mieści się na jezdni, stoi na pasie, a ruch za nim czeka (nie wymija jak gracza). ADR-0116 etap 5a.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1161 Przycięcie przy pierwszym wezwaniu Tessenu: budowa grafu pasów
+- Ważność: S4 · Zasięg: pierwsze wezwanie w sesji
+- Opis: laneGraph() budowany leniwie w kroku symulacji: 0,65-1,6 s na maszynie testowej. Do rozważenia budowa w tle przy starcie albo podział na kroki. ADR-0116 etap 5a.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1162 Siedzący NPC na ławce i w trawie na stołku-skrzynce
+- Ważność: S3 · Zasięg: siedzący przechodnie na zewnątrz: ławki (np. Krakowskie, Plac Litewski), punkt (62, -31) w trawie
+- Opis: Pod postacią siedzącą na ławce widać stołek-skrzynkę, a przy (62, -31) postać siedzi na samym stołku w trawie. Przyczyna wg G-1154: renderer dokłada rekwizyt z propsOf("sit"), a seat: "scene" ustawia się tylko w metrze. Zrzut użytkownika z G-1154 i zrzuty scratchpad g1154-shots (lawka-118, lawka-62).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1163 Wieszak paczki drona kuriera nie sięga kadłuba
+- Ważność: S4 · Zasięg: drony kurierskie (delivery), wszystkie LOD
+- Opis: Wieszak paczki kończy się 12-24 cm pod kadłubem, paczka wisi w powietrzu bez połączenia. Znalezisko przy naprawie G-1155 (PR #1480), tools/city_drones.py.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1164 Radiowóz zablokowany przez gracza na pasie znika w pierwszej klatce, gdy spojrzy w bok
+- Ważność: S4 · Zasięg: gracz albo ciało na pasie przed radiowozem na wezwaniu, gracz patrzy dłużej niż 6 s, potem odwraca kamerę
+- Opis: police-call-system.ts:233-236: licznik stuck rośnie podczas patrzenia, przy pierwszym kroku bez wzroku jednostka traci ciało i przez 5 s przejeżdża przez miejsce gracza; po powrocie wzroku pusty pas 6 m przed nią, auto wraca 40 m za nią. Ruch w tej sytuacji objeżdża gracza (PASS_AFTER). Propozycja: 1-2 s bez wzroku przed trybem bez ciała albo objazd jak w ruchu. Sonda weryfikatora v1477b (ziarna 3, 5, 9). PR #1477.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1165 barrier-models pada po metro-roof-plain w tym samym wątku vitest
+- Ważność: S4 · Zasięg: testy engine, wspólny wątek vitest bez izolacji (pnpm test:rerun engine app)
+- Opis: metro-roof-plain.test.ts mockuje @seki/sim; w tym samym wątku platform-view, platform-plan i pavilion-bake wczytują się pod mockiem i zostają w pamięci modułów, więc barrier-models.test.ts uruchomiony po nim pada na METRO_ENTRANCES read in the rain's roof check. Odtworzone wymuszoną kolejnością na gałęzi B3c2b i na plikach sim z main fb09f615; osobno oba pliki zielone. Wynik zależy od rozkładu plików na wątki. Test: packages/engine/test/metro-roof-plain.test.ts.
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

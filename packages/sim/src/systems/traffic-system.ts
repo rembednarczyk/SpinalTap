@@ -9,6 +9,7 @@ import type { SimContext, System } from "../world/context";
 import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
 import { VEHICLE_IDS_PER_ROUTE, type VehiclePlan, halfSize, lanePose, timetable, vehicleCount, vehicleId, vehiclePlan } from "../world/traffic";
 import { PATROL_RADIUS, following, freshWatch, patrolBeats, patrolId, patrolPlan, planOf } from "../world/police-patrol";
+import { onCall } from "../world/police-unit";
 import { worldTimeScale } from "./ability-system";
 import { inPlayerView } from "./crime-system";
 
@@ -473,7 +474,8 @@ const comeAndGo = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity
     const count = Math.min(VEHICLE_IDS_PER_ROUTE, vehicleCount(ctx.seed, route, ctx.traffic, day));
     for (let i = 0; i < count; i++) come(vehiclePlan(ctx.seed, route, i), vehicleId(route, i));
   });
-  for (const { unit } of patrolBeats()) come(patrolPlan(ctx.seed, unit), patrolId(unit), freshWatch(unit));
+  // A patrol out on a call (ADR-0116 stage 5a) is off its beat till it is back.
+  for (const { unit } of patrolBeats()) if (!onCall(ctx.session.police, unit)) come(patrolPlan(ctx.seed, unit), patrolId(unit), freshWatch(unit));
 };
 
 /**

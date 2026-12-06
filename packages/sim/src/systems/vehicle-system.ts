@@ -360,7 +360,8 @@ export const createVehicleSystem = (): System => {
         runLocator(e.car, ctx.dt);
         // The lying on the road are bumps under its wheels (ADR-0118).
         const lying = lyingNear(ctx, e.car);
-        driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : null, bumpyGround(ground, lying), ctx.dt);
+        // A patrol car on a call is driven by its driver's controls (ADR-0116 stage 5a); one left standing by nobody.
+        driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : (e.police?.input ?? null), bumpyGround(ground, lying), ctx.dt);
         catchFallen(ctx, e.car);
         const wall = collideSolids(ctx, e.car);
         const traffic = collideTraffic(ctx, e.car, e.id);
