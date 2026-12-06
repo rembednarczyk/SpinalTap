@@ -2868,6 +2868,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
+### G-1156 Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
+- Ważność: S4 · Zasięg: Podzamcze, (1065,5; 449,3), jedno auto
+- Opis: kerbCars stawia auto (p264) przy krawężniku Ruskiej w228683887/w173071058 tam, gdzie odchodzi bezimienna łącznica w216655518 (lanes=1, prawoskręt); środek auta 0,28 m od jej osi. Łącznica nie ma w grze pasa ani ruchu (T-047), więc dziś nie blokuje; po poprawce T-047 tak. Przyczyna: kerbCars pomija drogi spoza ROAD_CHAINS (bezimienne *_link). Proponowana kontrola skanu parked-car-on-lane (k1469, przegląd #1469): baza 7 aut, w tym p264; wariant tylko łącznice i drogi z lanes: 1 auto. Uwagi k1469 do static-car-on-lane na później: przejazdy przez budynek (tunnel=building_passage) liczyć jak drogę otwartą; auto pod mostem daje fałszywy alarm (2 mosty); przy lanes i width brać width jak import.
+- Status: nowy
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
