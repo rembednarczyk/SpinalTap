@@ -448,6 +448,9 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   52: (old) => ({ ...old, version: 53 }),
   // v53 -> v54 (ADR-0108 stage 1): the daily plan in force, optional: an older save's characters take the flags' plan.
   53: (old) => ({ ...old, version: 54 }),
+  // v54 -> v55 (ADR-0116 stage 3): Tessen's patrol car among her cars, its repulsors, air brake and
+  // locator optional. An older save has none: only the version changes.
+  54: (old) => ({ ...old, version: 55 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */
