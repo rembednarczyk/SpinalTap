@@ -1,7 +1,8 @@
 import { CLUTTER, type StreetPropItem, type Vec3, roomDetailShape } from "@seki/core";
 import type { StaticProp } from "./builders";
 import { GATE_PASSAGES } from "./lublin/gate-passages";
-import { groundY } from "./lublin/terrain";
+import { ground, groundY } from "./lublin/terrain";
+import { lazyArray } from "./lazy";
 
 /*
  * The scene of Brama Krakowska after its card (`docs/lokacje/brama-krakowska.md`, ADR-0102 point 5): what the gate, its
@@ -18,6 +19,9 @@ import { groundY } from "./lublin/terrain";
  *   bin bags and a carton (§14's cluster).
  * - The zapiekanki booth's side (gas, bread, trays, a bin over its rim; `simmer`) and the litter where people eat.
  * - On Bramowa: Hideo's doorway (mat, blanket, mug), the gully grate old Sabu fishes through.
+ *
+ * What stands on the terrain is computed on first use (ADR-0115 B3b3b2a): the patrols and Stare Miasto's people read the
+ * scene's points (`BRAMOWA_POST`, `HIDEO_DOORWAY`, `GATE_STASH`), and their import reads no terrain.
  */
 
 const GATE = GATE_PASSAGES[0]!;
@@ -50,7 +54,7 @@ export const GATE_STASH = { x: 464.7, z: -98.3 } as const;
  * The dumpster's solid, a body fits in (ADR-0065), drawn by its model (`rd-bk-dumpster`, `scenery`). In the rooms' pool of
  * ids of its chunk (`ChunkDef.rooms`), so no id of the city's content moves for it.
  */
-export const BRAMA_SOLIDS: readonly StaticProp[] = [
+export const BRAMA_SOLIDS: readonly StaticProp[] = lazyArray(() => [
   {
     center: { x: GATE_DUMPSTER.x, y: groundY(GATE_DUMPSTER.x, GATE_DUMPSTER.z) + GATE_DUMPSTER.h / 2, z: GATE_DUMPSTER.z },
     view: { kind: "block", size: { x: GATE_DUMPSTER.w, y: GATE_DUMPSTER.h, z: GATE_DUMPSTER.d }, material: "metal" },
@@ -58,7 +62,7 @@ export const BRAMA_SOLIDS: readonly StaticProp[] = [
     scenery: true,
     hide: "dumpster",
   },
-];
+]);
 
 /** The Hebi post on Bramowa by day: 6.5 m out of the passage's east mouth, by the south house's wall, watching the mouth. */
 export const BRAMOWA_POST: { readonly at: { readonly x: number; readonly z: number }; readonly yaw: number } = (() => {
@@ -77,7 +81,7 @@ const atBooth = (x: number, z: number): { x: number; z: number } => ({
 /** Where the steam of the booth's hot plate rises: over its counter's front, under the roof's edge. */
 export const BOOTH_STEAM: Vec3 = (() => {
   const p = atBooth(0.3, 0.85);
-  return { x: p.x, y: groundY(p.x, p.z) + 1.25, z: p.z };
+  return ground(p.x, p.z, 1.25);
 })();
 
 /** Hideo's doorway on Bramowa: a hand off the wall's foot (w232362886, at (489.53, -76.05)) and its normal into the street. */
@@ -105,7 +109,7 @@ const booth = atBooth(1.6, -0.2);
 /** The neon's transformer on the annex's west front north of the passage (the wall from (460.5, -90.2) to (461.6, -92.5)). */
 const NEON_BOX = { x: 460.96, z: -91.39, yaw: Math.atan2(-0.902, -0.431) } as const;
 
-export const BRAMA_DETAIL: readonly StreetPropItem[] = [
+export const BRAMA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   // The vault: the scanner in its middle, the lanterns either side of it.
   model("rd-bk-scanner", scanner.x, scanner.z, PASSAGE_YAW),
   ...VAULT_LANTERNS.map((l) => lantern(l.t, l.side)),
@@ -128,4 +132,4 @@ export const BRAMA_DETAIL: readonly StreetPropItem[] = [
   model("rd-bk-doorway", HIDEO_DOORWAY.x, HIDEO_DOORWAY.z, Math.atan2(HIDEO_DOORWAY.nx, HIDEO_DOORWAY.nz)),
   // Its bars across the gutter, along the house's front (the wall from w232362893 runs (0.845, 0.535)).
   model("rd-bk-grate", SABU_GRATE.x, SABU_GRATE.z, -Math.atan2(0.535, 0.845)),
-];
+]);

@@ -1,6 +1,7 @@
 import type { GroundPoint, StreetPropItem } from "@seki/core";
 import { type StaticProp, crate, placeProps, skin, water } from "../builders";
 import { groundY } from "../lublin/terrain";
+import { lazyArray } from "../lazy";
 import { barrierLine, barrierSolids, box, slabTop, unseenWall } from "./parts";
 import {
   W3_BASIN,
@@ -160,8 +161,8 @@ export const W3_UNSEEN_WALLS: readonly StaticProp[] = [
 
 const railings = (): StreetPropItem[] => WATER_EDGES.flatMap((line) => barrierLine("fence", RAILING, line, () => W3_Y));
 
-/** The barriers of W-3's edges, drawn with the furniture. */
-export const W3_EDGE_BARRIERS: readonly StreetPropItem[] = [...fences(), ...railings()];
+/** The barriers of W-3's edges, drawn with the furniture; on the terrain, so computed on first use (ADR-0115 B3b3b2a). */
+export const W3_EDGE_BARRIERS: readonly StreetPropItem[] = lazyArray(() => [...fences(), ...railings()]);
 
 /** How deep a solid's foot goes into the ground under it (m). */
 const SINK = 0.25;
@@ -189,9 +190,5 @@ const quayAndPier = (): StaticProp[] => {
   ];
 };
 
-/** W-3's edges as solids: the quay, the pier, the drawn barriers and the unseen walls over the water. */
-export const W3_EDGE_PROPS: readonly StaticProp[] = [
-  ...quayAndPier(),
-  ...barrierSolids(W3_EDGE_BARRIERS),
-  ...W3_UNSEEN_WALLS,
-];
+/** W-3's edges as solids: the quay, the pier, the drawn barriers and the unseen walls over the water (on first use, as the barriers). */
+export const W3_EDGE_PROPS: readonly StaticProp[] = lazyArray(() => [...quayAndPier(), ...barrierSolids(W3_EDGE_BARRIERS), ...W3_UNSEEN_WALLS]);

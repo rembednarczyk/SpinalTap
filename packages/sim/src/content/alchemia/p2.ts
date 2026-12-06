@@ -2,8 +2,9 @@ import type { GroundCut } from "../../world/ground";
 import type { GroundVault } from "../../world/vault";
 import type { Rect } from "../builders";
 import { groundY } from "../lublin/terrain";
+import { lazyArray } from "../lazy";
 import { ARKADY } from "./arkady";
-import { P1, P1_CAR_LIFT, P1_STAIR_DOWN } from "./parking";
+import { P1, P1_CAR_LIFT, P1_STAIR_DOWN } from "./parking-plan";
 import { type Piece, box, piece } from "./plan";
 
 /**
@@ -216,5 +217,5 @@ export const P2_CORRIDOR_SHELL: readonly Piece[] = P2_SHELL_PIECES.filter((p) =>
 export const P2_EARTH_PIECES: readonly Piece[] = earthPieces();
 /** The flight down from P-1: drawn with P-1 (`P1_ALL_PIECES`), seen from both levels. */
 export const P2_STAIR_PIECES: readonly Piece[] = stairPieces();
-/** The portal's parapet and the cutting: Alchemia's outside, seen from T1 and T2. */
-export const P2_CUTTING_PIECES: readonly Piece[] = cuttingPieces();
+/** The portal's parapet and the cutting: Alchemia's outside, seen from T1 and T2. Its parapets follow the slope, so computed on first use (ADR-0115 B3b3b2a). */
+export const P2_CUTTING_PIECES: readonly Piece[] = lazyArray(cuttingPieces);

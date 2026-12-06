@@ -2,6 +2,7 @@ import type { Vec3 } from "@seki/core";
 import { type ActorDef, type StaticProp, building, crate, lamp, neon, skin, v } from "../builders";
 import { ground, groundY } from "../lublin/terrain";
 import { W3_Y, w3 } from "./site";
+import { lazyArray } from "../lazy";
 
 /**
  * The public strip outside W-3's fence (ADR-0082): the lawn between the two lit riverside paths
@@ -19,14 +20,15 @@ const onGround = (p: StaticProp, sink = 0.15): StaticProp => ({ ...p, center: { 
 /** Genzō, the smuggler who hands out the riverside's jobs, by his container office. */
 export const GENZO_SPOT: Vec3 = ground(2491, 386);
 
-export const W3_PUBLIC_PROPS: readonly StaticProp[] = [
+/** On the terrace's ground, so computed on first use (ADR-0115 B3b3b2a). */
+export const W3_PUBLIC_PROPS: readonly StaticProp[] = lazyArray(() => [
   // Genzō's container office KAIUN, its door to the north-west; a fire barrel, a sign, a lamp.
   onGround(building(2495.5, 384.5, 6, 2.8, 3, "metal", skin("shop", "z+", { signs: false })), 0.25),
   // Drawn as Genzō's brazier (`rd-w3-barrel`, `outside-dress.ts`).
   { ...onGround(crate(2492.6, 383.2, 0.7, 0.9, 0.7)), scenery: true },
   onGround(neon(2495.5, 2.3, 386.1, v(3.2, 0.7, 0.15), "#ffb000", "KAIUN")),
   onGround(lamp(2498.6, 387.2, SODIUM), 0),
-];
+]);
 
 export const W3_PUBLIC_ACTORS: readonly ActorDef[] = [
   {
