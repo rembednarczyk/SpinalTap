@@ -57,7 +57,11 @@ describe("a car striking someone on foot (ADR-0118)", () => {
     else {
       expect(phases.has("getup")).toBe(true);
       expect(w.struck).toBeUndefined();
-      expect(w.position).toEqual({ x: rest.x, y: rest.y - LYING, z: rest.z });
+      // Lying on the cars' floor, the paving as drawn (10 cm over the ground here), up on the ground feet stand on.
+      expect(rest.y - LYING - ground(rest.x, rest.z).y).toBeCloseTo(0.1, 3);
+      expect(w.position.x).toBe(rest.x);
+      expect(w.position.z).toBe(rest.z);
+      expect(w.position.y).toBeCloseTo(ground(rest.x, rest.z).y, 6);
       expect(w.health!.current).toBeLessThan(100);
     }
   });

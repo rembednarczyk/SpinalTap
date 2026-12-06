@@ -78,6 +78,19 @@ const lastWay = (run: StrikeRun): Vec3 => {
   return d > 1e-6 ? { x: (b.x - a.x) / d, y: 0, z: (b.z - a.z) / d } : { x: 0, y: -1, z: 0 };
 };
 
+/** The paving the picture draws over the ground feet stand on is at most this thick (m; `surfaceLiftAt`'s reach). */
+const PAVING = 0.3;
+
+/**
+ * Where feet stand at (x, z) under the cars' floor `floor` (`driveHeightAt`): the track lies on that
+ * floor, the paving as drawn (G-130), and feet stand on the ground under it, which the picture lifts
+ * by the paving again (ADR-0045). A floor of a set piece's own (Alchemia's P-1) is kept.
+ */
+const feetUnder = (ctx: SimContext, x: number, floor: number, z: number): number => {
+  const feet = ctx.streamer.ground.heightAt(x, z, floor + PAVING);
+  return Math.abs(floor - feet) <= PAVING ? feet : floor;
+};
+
 /** Plays `e`'s planned throw on by `dt`; true once it stands again (the component is gone then). */
 export const stepStrikeRun = (ctx: SimContext, world: World<Entity>, e: Entity, s: Struck, run: StrikeRun, dt: number): boolean => {
   run.t += dt;
@@ -87,7 +100,7 @@ export const stepStrikeRun = (ctx: SimContext, world: World<Entity>, e: Entity, 
   }
   if (run.up !== null && run.t >= run.up + (GETUP.to - GETUP.from)) {
     const rest = run.plan.rest.at;
-    e.position = { x: rest.x, y: rest.y - LYING, z: rest.z };
+    e.position = { x: rest.x, y: feetUnder(ctx, rest.x, rest.y - LYING, rest.z), z: rest.z };
     e.yaw = s.yaw;
     world.removeComponent(e, "struck");
     delete e.carPose;
