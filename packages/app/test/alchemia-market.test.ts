@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { EMPTY_INPUT, type InputFrame, SAVE_SCHEMA_VERSION } from "@seki/core";
 import { ALCHEMIA_WAKE, MOVED_STASHES, OLD_MARKET_WAKE, PAVILION_STASHES, checksum } from "@seki/persistence";
 import { FOODHALL, STALL_KEEPERS, TARG_OVERPASS_STASH, TARG_ROOF_STASH, beforeHatch, beforeKeeper, chunkAt, groundY, opening } from "@seki/sim";
-import { frame, setup, steps, teleport } from "./story-helpers";
+import { CITY_BUILD_MS, buildCity, frame, setup, steps, teleport } from "./story-helpers";
 import type { GameSession } from "../src/game-session";
 
 /**
@@ -84,6 +84,9 @@ const walkToKeeper = (session: GameSession, key: Keeper): void => {
 };
 
 describe("the market in Alchemia's food hall (ADR-0074 stage 1)", () => {
+  // The city's first build is the file's fixture, not the first walk's (`buildCity`).
+  beforeAll(buildCity, CITY_BUILD_MS);
+
   it("each keeper answers at his or her counter, walked to from T1; Oyaji's and Fumiko's counters trade", () => {
     const { session, ui } = setup();
     session.newGame();

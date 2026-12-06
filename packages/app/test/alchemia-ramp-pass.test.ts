@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { type AudioPort, EMPTY_INPUT } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { P1_PIECES, P1_RAMP, type Entity, p1RampY, trafficRoutes } from "@seki/sim";
-import { FakeRender, teleport } from "./story-helpers";
+import { CITY_BUILD_MS, FakeRender, buildCity, teleport } from "./story-helpers";
 import { GameSession } from "../src/game-session";
 
 /**
@@ -74,6 +74,9 @@ const inSolid = (c: Car): string[] => {
 };
 
 describe("a car of Alchemia's ramp held up by Seki on its lane", () => {
+  // The city's first build is the file's fixture, not the first case's (`buildCity`).
+  beforeAll(buildCity, CITY_BUILD_MS);
+
   // Her heading: at z 8 facing the ramp's foot she sees all its way up from the north cabin, so no car comes into being
   // there and drives up to her (none in 50 s since C7); one comes behind her back instead, as she faces up the ramp.
   // The route's index stays out of the test's name: it moves whenever the city gets lanes (the Podzamcze

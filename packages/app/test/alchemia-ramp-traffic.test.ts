@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { type AudioPort, EMPTY_INPUT } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { P1, P1_CABINS, P1_RAMP, VIEW_HALF_ANGLE, type Entity, eyeOf, lineOfSight, p1RampY, trafficRoutes } from "@seki/sim";
-import { FakeRender, teleport } from "./story-helpers";
+import { CITY_BUILD_MS, FakeRender, buildCity, teleport } from "./story-helpers";
 import { GameSession } from "../src/game-session";
 
 /**
@@ -73,6 +73,9 @@ const inSight = (session: GameSession, p: { x: number; y: number; z: number }): 
 };
 
 describe("the cars in and out of Alchemia's P-1 (ADR-0074 §4, G-491)", () => {
+  // The city's first build is the file's fixture, not the first drive's (ADR-0083, CI 6.12: 18.9 s on a shard at pace 1.26).
+  beforeAll(buildCity, CITY_BUILD_MS);
+
   it("brings one from Bajkowskiego down the ramp into the south cabin and one out of the north cabin south down Lubartowska, into no other car", () => {
     const session = start();
     const lives = new Map<number, { route: number; first: Car["vehicle"]["s"]; last: number; seen: { x: number; y: number; z: number }[] }>();

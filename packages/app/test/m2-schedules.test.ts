@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { type AudioPort, type EffectDescriptor, EMPTY_INPUT, type EntityId, type RenderPort, type ViewDescriptor } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { SCHEDULES, ground } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { GameSession } from "../src/game-session";
+import { CITY_BUILD_MS, buildCity } from "./story-helpers";
 
 class FakeRender implements RenderPort {
   readonly views = new Map<EntityId, ViewDescriptor>();
@@ -71,6 +72,9 @@ const oyajiDoor = () => {
   if (!stop) throw new Error("no oyaji schedule");
   return stop.path[stop.path.length - 1]!;
 };
+
+// The city's first build is the file's fixture, not its first test's (ADR-0083, bramka czasu 6.12).
+beforeAll(buildCity, CITY_BUILD_MS);
 
 describe("M2: day clock and schedules through the game loop", () => {
   it("the HUD clock runs a game hour per real minute of fixed steps", () => {

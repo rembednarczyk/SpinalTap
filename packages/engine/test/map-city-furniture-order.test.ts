@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { EntityId } from "@seki/core";
 import { type SceneryItem, WORLD_SCENERY_CATALOG, groundY } from "@seki/sim";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { RawTexture, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
@@ -63,44 +63,57 @@ const facades = (c: MapCity): Map<string, string> => {
   return out;
 };
 
+/** One map city through a run of entries and exits, its detailed facades at the end. */
+const facadesAfter = (run: (c: MapCity) => void): Map<string, string> => {
+  const { scene, c } = city();
+  run(c);
+  const f = facades(c);
+  scene.dispose();
+  return f;
+};
+
 describe("the map city's facades and the furniture by them, in any order (ADR-0115 point 5)", () => {
-  it("are the same after two orders of entry and after the furniture went and came back", () => {
+  // The two pictures the orders are held to, built once as the file's fixture: each order is then a
+  // test of its own (the five runs in one test took 13-17 s on CI, 6.12; ADR-0083).
+  let once = new Map<string, string>();
+  let buildingsOnly = new Map<string, string>();
+  beforeAll(() => {
+    once = facadesAfter((c) => enter(c, [...BUILT, ...FURNITURE]));
+    buildingsOnly = facadesAfter((c) => enter(c, BUILT));
+  }, 60_000);
+
+  it("are shaped by the furniture: without it the facades are others", () => {
     expect(BUILT.length).toBeGreaterThan(50);
     expect(FURNITURE.length).toBeGreaterThan(0);
-    const runs = {
-      once: (c: MapCity) => enter(c, [...BUILT, ...FURNITURE]),
-      furnitureFirst: (c: MapCity) => {
-        enter(c, FURNITURE);
-        enter(c, BUILT);
-      },
-      outAndIn: (c: MapCity) => {
-        enter(c, [...BUILT, ...FURNITURE]);
-        facades(c);
-        leave(c, FURNITURE);
-        facades(c);
-        enter(c, FURNITURE);
-      },
-      buildingsOnly: (c: MapCity) => enter(c, BUILT),
-      furnitureGone: (c: MapCity) => {
-        enter(c, [...BUILT, ...FURNITURE]);
-        facades(c);
-        leave(c, FURNITURE);
-      },
-    };
-    const got = Object.fromEntries(
-      Object.entries(runs).map(([name, run]) => {
-        const { scene, c } = city();
-        run(c);
-        const f = facades(c);
-        scene.dispose();
-        return [name, f];
-      }),
-    );
-    expect(got.once!.size).toBeGreaterThan(0);
-    // The furniture shapes the facades here: without it they are others.
-    expect(got.buildingsOnly).not.toEqual(got.once);
-    expect(got.furnitureFirst).toEqual(got.once);
-    expect(got.outAndIn).toEqual(got.once);
-    expect(got.furnitureGone).toEqual(got.buildingsOnly);
+    expect(once.size).toBeGreaterThan(0);
+    expect(buildingsOnly).not.toEqual(once);
+  });
+
+  it("are the same with the furniture entered first", () => {
+    const got = facadesAfter((c) => {
+      enter(c, FURNITURE);
+      enter(c, BUILT);
+    });
+    expect(got).toEqual(once);
+  });
+
+  it("are the same after the furniture went and came back", () => {
+    const got = facadesAfter((c) => {
+      enter(c, [...BUILT, ...FURNITURE]);
+      facades(c);
+      leave(c, FURNITURE);
+      facades(c);
+      enter(c, FURNITURE);
+    });
+    expect(got).toEqual(once);
+  });
+
+  it("are those of the buildings alone after the furniture went", () => {
+    const got = facadesAfter((c) => {
+      enter(c, [...BUILT, ...FURNITURE]);
+      facades(c);
+      leave(c, FURNITURE);
+    });
+    expect(got).toEqual(buildingsOnly);
   });
 });

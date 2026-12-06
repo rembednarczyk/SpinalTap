@@ -8,7 +8,7 @@ import { compareTimes, mergeTests, mergeTimes, summary, warnings } from "./times
  * CI step after the unit shards (ADR-0046, ADR-0083):
  * `node tools/test-time/src/compare.ts <pull request times dir> [<main runs dir>] [<reference label>]`.
  * Every `*.json` under the pull request's directory is one shard (`reporter.ts`). The main directory
- * holds one directory a green run of main, newest first by name (`1`, `2`, ...), or the shards of a
+ * holds one directory a run of main (`reference.ts`), newest first by name (`1`, `2`, ...), or the shards of a
  * single run; empty or missing, there is no reference. The files slower than the newest run get a
  * warning; a test over half its limit or slower than the median of the runs fails the step (`gate.ts`).
  */
