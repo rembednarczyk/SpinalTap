@@ -3,7 +3,7 @@ import { deriveRandom } from "../rng/derive-random";
 import type { Entity } from "../world/components";
 import type { System } from "../world/context";
 import { applyReputationCause, clearContract, dropLoot, lowerFlag, raiseFlag } from "../world/domain-ops";
-import { bagPastBody, corpseOf, freshDowned } from "../world/bodies";
+import { type Body, bagPastBody, corpseOf, freshDowned } from "../world/bodies";
 import { capCorpses } from "../world/corpses";
 import { inCreationOrder } from "../world/ordering";
 import { grantXp, noteFight } from "../world/progression-ops";
@@ -93,7 +93,7 @@ const isCharacter = (e: Entity): boolean => e.view?.kind === "enemy" || e.view?.
  * and killer. One knocked out first keeps its body as it was (found, reported); any other gets a
  * fresh one, with where she stood when it died (else where it fell) and whether it fought her.
  */
-const corpseFor = (ctx: Ctx, e: Entity, player: Entity | undefined, byPlayer: boolean): Entity => {
+const corpseFor = (ctx: Ctx, e: Entity, player: Entity | undefined, byPlayer: boolean): Body => {
   const death: CorpseDeath = { cause: e.lastHitCause ?? "unknown", tick: ctx.tick, byPlayer };
   return corpseOf(e, e.downed ?? freshDowned(player?.position ?? e.position, !wronged(e), true), death);
 };
