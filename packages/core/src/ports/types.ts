@@ -46,6 +46,13 @@ export interface Transform {
    */
   readonly unconscious?: boolean;
   /**
+   * Dead and left in the simulation as a body (ADR-0119 §4, `downed.dead`), sent with `unconscious`.
+   * Standing when it comes, the renderer plays the death fall (ADR-0090) or lays the struck's ragdoll
+   * to rest (ADR-0118), then holds the pose for as long as the entity is there; a view made dead
+   * lies at once. Only the picture reads it. Absent means alive or knocked out.
+   */
+  readonly dead?: true;
+  /**
    * How badly the character is hurt, 0..1 from its health (ADR-0090 point 14): it limps, runs
    * holding its side and stands bent with the injured clips as far as this. Absent means unhurt.
    * Only the picture reads it.
