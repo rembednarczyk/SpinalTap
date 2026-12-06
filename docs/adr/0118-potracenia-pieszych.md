@@ -65,9 +65,9 @@ Auto z własnym wyglądem (np. van) dostanie własny wiersz. Reguła wyboru (kol
 
 ### 3. Przejechanie leżącego (`run-over.ts`)
 
-- **Kto leży:** potrącony po wylądowaniu, ogłuszony i zwłoki (ADR-0065), poza niesionymi i schowanymi. Nadwozie ich nie wypycha ani nie uderza.
+- **Kto leży:** potrącony od wylądowania do początku wstawania, ogłuszony i zwłoki (ADR-0065), poza niesionymi i schowanymi. Nadwozie ich nie wypycha ani nie uderza. Wstającego nadwozie wypycha i potrąca od nowa (runda 2).
 - **Podskok:** leżący to garb w gruncie widzianym przez koła, podniesiony cosinus o wysokości 0,2 m i promieniu 0,22 m w poprzek osi ciała o długości 1,7 m. Sprężyny same podnoszą auto, bez impulsu z zewnątrz i bez wywrotki (test: 3–30 cm).
-- **Cios koła:** koło wjeżdżające na ciało (odcinek przejazdu w kroku wobec osi ciała) uderza raz na przejazd. Zjeżdża z ciała dopiero 0,3 m dalej (histereza). Pamięć jest w aucie po id ciała, bo zabity pod kołem staje się zwłokami o tym samym id.
+- **Cios koła:** koło wjeżdżające na ciało (odcinek przejazdu w kroku wchodzi w zasięg osi ciała spoza niego, z prędkością koła od 0,3 m/s) uderza raz na przejazd. Zjeżdża z ciała dopiero 0,3 m dalej (histereza). Pamięć jest w aucie po id ciała, bo zabity pod kołem staje się zwłokami o tym samym id. Stojące i śpiące auto nie uderza (runda 2).
 - **Skutek:** zdarzenie `VehicleRanOverBody`, a żywy dostaje cios ryzyka 0,2. Zabity potrącony zostaje na torze i umiera tam, gdzie się zatrzyma. Ogłuszony umiera od razu, a system śmierci zostawia zwłoki (`downed`), jak każdą śmierć ogłuszonego.
 - **Miejsce ciała:** koła nie przesuwają ciał, więc miejsce zwłok w zapisie (`BodySnapshot`) zgadza się z obrazem.
 - **Hovercar nie ma kół:** jego dno przy zawisie jest 0,41 m nad jezdnią, więc przelatuje nad leżącym. Garb lekko unosi tylko jego repulsory.
@@ -84,7 +84,7 @@ Auto z własnym wyglądem (np. van) dostanie własny wiersz. Reguła wyboru (kol
 
 ### 5. Przechodnie tła i tłum (ADR-0040, ADR-0041)
 
-- Przy uderzeniu przechodzień albo mieszkaniec tłumu traci `passerby`, dostaje 100 punktów zdrowia i staje się pełną postacią: ofiarą napaści i świadkiem (crime-system pomija tylko `passerby`). Ginie, jak każdy.
+- Przy uderzeniu przechodzień albo mieszkaniec tłumu traci `passerby`, dostaje 100 punktów zdrowia i staje się pełną postacią: ofiarą napaści i świadkiem (crime-system pomija tylko `passerby`). Ginie, jak każdy. Mieszkaniec tłumu dostaje też widok cywila (`npc`) o tym samym `look` (runda 2).
 - Jego id trafia do `session.runDown`, więc system przechodniów i system tłumu nie tworzą go znowu w tej sesji. Postać zostaje w świecie do rozładowania chunku i odchodzi z nim jak inni.
 - **Zapis bez zmiany schematu:** tło nie wchodzi do zapisu, a `runDown` jest w sesji. Po wczytaniu potrącony wraca na swoje miejsce z rutyny, tak jak dziś wraca każdy przechodzień. Przestępstwo, poszukiwanie i reputacja zapisują się jak dotąd. Dlatego `SAVE_SCHEMA_VERSION` się nie zmienia i nie wchodzimy w drogę v55 i v56 z ADR-0116.
 - **Odrzucone:** klucz i migawka dla potrąconego przechodnia, czyli nowy rodzaj bytu w zapisie tylko po to, żeby jedna osoba tła nie wróciła po wczytaniu.
@@ -138,7 +138,7 @@ Hovercar (rzut do przodu): 30 km/h 6,1 m, 50 km/h 16,1 m, 70 km/h 31,2 m. Przerz
 - Potem przejście do klipu wstawania (`up`, mieszanie pozy z ragdolla do pierwszej klatki „getup” w 0,3 s) albo leżenie (`fatal`). Zabity zostaje w obrazie po `despawn("removed")` jak dziś upadek po ciosie.
 - Budżety ADR-0075: 3 aktywne ragdolle na telefonie i 6 na komputerze, najstarszy zamarza; bez nowych siatek i wywołań rysowania. `npr-perf` jako raport.
 - `settle-body` (ADR-0075 etap 4) dotyczy tylko zwłok w symulacji (ogłuszony przejechany). Dla potrąconych symulacja zna miejsce sama.
-- Tłum rysowany hurtem (`crowd`, bez riga) zostaje przy przesunięciu figury po torze.
+- Tłum rysowany hurtem (`crowd`, bez riga) nie dostaje ragdolla: potrącony mieszkaniec jest od uderzenia rysowany jako cywil z rigiem (runda 2).
 
 ## Konsekwencje
 
@@ -160,3 +160,43 @@ Hovercar (rzut do przodu): 30 km/h 6,1 m, 50 km/h 16,1 m, 70 km/h 31,2 m. Przerz
 - `core`: `ports/struck.ts`, `Transform.struck`, `VehicleRanOver.kind/at`, `VehicleRanOverBody`, `DamageDealt.dir`.
 - `sim`: `strike-front.ts`, `strike-risk.ts`, `strike-track.ts`, `strike.ts`, `strike-run.ts`, `run-over.ts`; `collideBodies` wywołuje moduł; `incapacitated` obejmuje `struck`; `session.runDown` w systemach przechodniów i tłumu; `RenderSync` wysyła `struck`.
 - Testy: `strike-model.test.ts` (klasy, pasmo Searle'a, ściana, Tefft na 1000 ziarnach) i `vehicle-strike.test.ts` (tor i pęd, przejechanie leżącego, przechodzień tła, uzbrojony wróg, dwa równe przebiegi); `vehicle-carjack.test.ts` dostosowany.
+
+## Runda 2 po weryfikacji (#1427)
+
+Weryfikator nie przyjął etapu 1: jeden błąd symulacji, dwa błędy obrazu i dwie drobne uwagi. Zachowanie zwłok potrąconego (byt w symulacji po śmierci) zostaje bez zmian: to pytanie do użytkownika, rozstrzygnie je osobna zmiana.
+
+### 1. Cios koła tylko przy wjeździe (`run-over.ts`)
+
+- **Błąd:** stojące auto z osią leżącego pod kołem dawało cios koła w pierwszym kroku (sonda E: 8 z 8 ziaren, 3 zabitych, z nią za kierownicą napaść i morderstwo). Odcinek koła liczony z prędkości auta bez progu był punktem w zasięgu osi.
+- **Pomiar:** sam próg prędkości nie wystarcza. Garb 0,2 m, który nagle pojawia się pod oponą stojącego auta, szarpie nim (obrót do 1,1 rad/s, koło 0,4–0,5 m/s w poziomie, obrót koła do 0,57 m/s), choć koło przesuwa się o 3 cm.
+- **Reguła:** koło uderza, gdy jego odcinek w kroku wchodzi w zasięg osi ciała spoza niego, a prędkość koła (auta i obrotu nadwozia w punkcie koła) wynosi co najmniej 0,3 m/s (`ROLLING`). Auto pamięta w `under` każde ciało w zasięgu 6 m, także z kołami poza nim. Ciało zobaczone pierwszy raz pod kołem (upadło, zostało odłożone, wylądowało przy stojącym aucie) jest „na kole” bez ciosu. Tak samo koło, które wtacza się wolniej niż 0,3 m/s. Jeden cios na przejazd i histereza 0,3 m bez zmian.
+- **Wzorzec:** zdarzenie wejścia w kontakt zamiast trwania kontaktu (Box2D `BeginContact`, Unity `OnCollisionEnter` wobec `OnCollisionStay`) z progiem prędkości uderzenia (impact threshold, jak przy dźwiękach i obrażeniach od zderzeń w silnikach fizyki) i histerezą (przerzutnik Schmitta).
+  - Różnica: kontakt, który istnieje już przy pierwszym spotkaniu, nie daje zdarzenia wejścia (w Box2D da `BeginContact` w pierwszym kroku), bo ciało pojawiające się pod kołem nie jest przejechaniem.
+- **Zostaje świadomie:** koło stojące na ciele, które z niego zjeżdża, nie uderza. Koło wtaczające się wolniej niż 0,3 m/s nie uderza do końca tego kontaktu.
+
+### 2. Potrącony mieszkaniec tłumu jako pełna postać (`strike.ts`, `RenderSync`)
+
+- **Błąd:** widok zostawał `crowd`, a kukła tłumu (`crowd-views.ts`) czyta tylko pozycję, kierunek, prędkość i kucnięcie. Wyprostowana postać jechała na masce i „leżała” stojąc, a zabita znikała bez upadku.
+- **Reguła:** `promote` zmienia widok `crowd` na `npc` cywila o tym samym `look` i parasolu, jak przechodzień tła (ADR-0040). `RenderSync` pamięta widok, z którym byt powstał, dla każdego bytu (dotąd tylko dla zastępców ADR-0101). Gdy widok się zmienia, od razu podmienia obraz: `despawn("unloaded")` bez upadku i nowy `spawn`.
+- **Wzorzec:** awans agenta tłumu do pełnej postaci (crowd LOD promotion: tłum jako tanie kukły, a postać, z którą gracz wchodzi w interakcję, dostaje pełny rig, jak w ADR-0101 i w grach z tłumem rysowanym hurtem).
+  - Różnica: awans jest jednokierunkowy i na zawsze. Wygląd cywila o tym samym ziarnie `look` to model z puli postaci, więc różni się od kukły tłumu (kolory i sylwetka), tak jak przy podmianie zastępcy w ADR-0101.
+
+### 3. Zabity po potrąceniu zostaje w pozie leżenia (`CharacterDeaths.lie`)
+
+- **Błąd (potwierdzony testem widoku):** po `despawn("removed")` renderer grał upadek, a `poseDeathFromClip` brał klip śmierci od pierwszej klatki (stanie) przy korzeniu przesuniętym o bok klipu „thrown” (1,63 m). Głowa leżącego szła w górę o 1,36 m: postać wstawała i padała drugi raz obok miejsca spoczynku.
+- **Reguła:** gdy ostatni `Transform` usuniętej postaci to klip „thrown” w fazie `slide` albo `down`, rig zostaje w ostatniej pozie klipu (`poseAtCar`) w miejscu końca toru, bez klipu upadku. Po `DEATH_LINGER` zapada się jak każda śmierć (`deathSink`, te same liczby).
+- **Wzorzec:** zatrzymanie ostatniej klatki animacji (hold last frame) jako zastępstwo ragdolla. Etap 2 podmieni ją na ragdoll, który zasypia na końcu toru.
+
+### 4. Drobne
+
+- **Wstawanie (`isLying`, `collideBodies`):** potrącony leży od lądowania do początku wstawania. Wstającego koło już nie uderza, a nadwozie wypycha go i powyżej 4 m/s potrąca od nowa, z planem toru od miejsca, gdzie wstaje. Wzorca nie ma: to zawężenie fazy w maszynie stanów potrąconego. Wolniej niż 4 m/s wypchnięcie cofa się w kolejnym kroku (figura stoi na torze), więc nadwozie może zachodzić na wstającego przez ok. 1 s.
+- **Wysokość spoczynku:** tor leży na podłodze aut (`driveHeightAt`), czyli na nawierzchni, którą rysuje obraz (podniesienie G-130, na Alei Tysiąclecia 0,10 m nad `ground()`). Klip „thrown” kładzie biodra na `floor` bez podniesienia stóp, więc leżenie zgadza się z obrazem i zostaje. Po wstaniu stopy idą na grunt pod podłogą aut (`heightAt` z zasięgiem 0,3 m), bo obraz podnosi stopy o nawierzchnię drugi raz (ADR-0045). Własna podłoga sceny (P-1 Alchemii, różnica ponad 0,3 m) zostaje.
+
+### Testy rundy 2
+
+- `vehicle-run-over.test.ts`:
+  - auto stojące i śpiące z ciałem pod kołem przez 1 s: 0 zdarzeń, zdrowie 100, bez przestępstw; potem przejazd 1,5 m/s: uderza tylko tylne lewe koło;
+  - wstający nie leży, auto 6 m/s potrąca go drugi raz, bez ciosu koła;
+  - mieszkaniec tłumu: spawn `crowd`, po potrąceniu `unloaded` i spawn `npc` z tym samym `look`, w każdym kroku `struck` i klip, zabity znika z `removed`.
+- `vehicle-strike.test.ts`: spoczynek 0,10 m nad `ground()`, po wstaniu stopy na `ground()`.
+- `engine/test/character-deaths.test.ts`: zabity po rzucie: głowa i biodra przesuwają się o mniej niż 5 cm, rig znika po zapadnięciu.
