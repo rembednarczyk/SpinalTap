@@ -12,7 +12,7 @@ import { SEAT_SPOTS } from "./crowd-seats";
 import { offKerbParks, onKerbPark } from "./crowd-kerb-parks";
 import { offBarriers } from "./crowd-barriers";
 import type { CrowdSpot } from "./crowd-spot";
-import { TRAFFIC_ROUTES } from "./traffic";
+import { trafficRoutes } from "./traffic-net";
 import { streetSegments } from "./traffic-ramp";
 import { FOODHALL_CROWD, PARKING_CROWD } from "./alchemia/crowd";
 import { GALLERY_CROWD } from "./alchemia/shops";
@@ -167,7 +167,7 @@ const CAR_LANE_REACH = 2.6;
  */
 const carSegments = lazy(() => {
   const grid = new SpatialHash<readonly [number, number, number, number]>(16);
-  for (const r of TRAFFIC_ROUTES) {
+  for (const r of trafficRoutes()) {
     if (r.use === "deliveries") continue;
     // At the street's level: Alchemia's ramp routes go under the car park, off it (ADR-0074 §4).
     for (const [[ax, az], [bx, bz]] of streetSegments(r)) {
