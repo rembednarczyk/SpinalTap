@@ -2713,14 +2713,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Rendering / NPR (packages/engine/src/npr), QA (e2e)
 - Test przyjęcia: e2e/npr-perf.spec.ts: migawka z kałużą zmienia się po cofnięciu wetReflection do kwantyzacji per kanał
 
-### G-1129 Wysiadanie z auta przesuwa kamerę całkiem na bok
-- Ważność: S2 · Zasięg: każde wysiadanie Seki z auta (ADR-0097), kamera TPP po wyjściu
-- Opis: Zgłoszenie użytkownika 6.12: wysiadanie z samochodu wciąż psuje kamerę, przesuwa ją całkiem na bok. Wcześniej #906 (kamera wraca do tej sprzed wsiadania) i #869; od tego czasu doszło płynne wysiadanie (drzwi, animacja wyjścia) i zbliżenia na wygląd (#1347). Do ustalenia: odtworzenie w teście sesji (wysiadanie, pozycja i kierunek kamery względem Seki po wyjściu), czy przyczyną jest kąt kamery zapamiętany przy wsiadaniu, przejście kamery pościgu (car-chase.ts) w TPP, czy pozycja Seki przy drzwiach.
-- Status: w PR #1431 (6.12); wcześniej: w naprawie (6.12, gałąź fix/g1129-kamera-wysiadanie); wcześniej: zgłoszone (6.12, użytkownik)
-- Pakiet właściciela: packages/engine (camera/camera-rig.ts, camera/car-chase.ts), packages/app (sterowanie kamerą przy wysiadaniu)
-- Test przyjęcia: test sesji: po wysiadaniu kamera stoi za Seki w odległości TPP, bez przesunięcia w bok; pada na main
-- Przyczyna (6.12): klip wyjścia (`poseAtCar`) wynosi biodra na ciele rigu (`rig.body.position.x`) do 1,9 m za drzwi, a pieszo nic nie ustawia x ciała wprost (`body-pose.ts` dokłada tylko przyrost przesunięcia). Figura stała ok. 1,9 m w lewo od pozycji symulacji, a kamera TPP szła za pozycją symulacji: wyglądało, jakby kamera uciekła w bok. Odtworzone sondą e2e (wyjście lewymi drzwiami przez klip; wyjście prawą stroną bez klipu nie ma błędu). Wyciągnięty z auta kierowca zostawał 0,1 m obok. Test: `packages/engine/test/car-leave-pose.test.ts`.
-
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
