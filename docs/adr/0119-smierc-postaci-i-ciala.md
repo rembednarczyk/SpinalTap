@@ -158,6 +158,8 @@ Zmienia się z trzech powodów: wersja zapisu, zwłoki gangerów `floor-*` zosta
 
 ## Pytania do użytkownika
 
+Rozstrzygnięte 6.12: użytkownik przyjął wszystkie cztery propozycje („1. Nie znikają, zgodnie z propozycją; 2. Tak; 3. Ok; 4. Tak”, `docs/decyzje.md`). Etapy E2, E3 i E6 budujemy według nich.
+
 1. **Ogłuszeni a zasada 1.** Zasada mówi o „pokonanych NPC”. Dziś ogłuszony leży, dopóki ktoś go nie obudzi, i śpi z chunkiem. Propozycja: ogłuszony nie znika po 45 m, a po uśpieniu chunka wraca przytomny i spokojny na swoje miejsce, bez torby. Zabity znika według zasady.
 2. **Pula rejonu 24–32.** Propozycja: 32 na komputerze, 24 przy ustawieniu wydajności „niska” (telefon), lokalnie 10 wszędzie. Ustawienie wpływa wtedy na symulację, tak jak gęstość ruchu.
 3. **Przeszukanie i podniesienie na jednym klawiszu.** Propozycja: krótkie naciśnięcie interakcji przeszukuje, przytrzymanie przez 0,4 s podnosi; na dotyku to samo na przycisku „Użyj”. Z pamięci, bez sprawdzenia, tak działa to w Cyberpunku 2077.

@@ -2820,13 +2820,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1147 Ruch off wyłącza patrole Tessenu i reakcję na widok gracza
-- Ważność: S4 · Zasięg: ustawienie gęstości ruchu off (TRAFFIC_RANGE.off radius 0), po PR #1444
-- Opis: Patrole jadą tylko w zasięgu ruchu; przy off nie ma ich wcale, więc heat od widoku patrolu (ADR-0116 §5 pkt 2) zależy od ustawienia wydajności. Do decyzji w ADR (v1444).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- 6.12, decyzja użytkownika („Tak, mają jeździć”, docs/decyzje.md): patrole jeżdżą także przy ruchu off; poprawka po scaleniu #1444, osobny PR.
-
 ### G-1148 lazy-hot-readers nie łapie Proxy w tablicach sceny CK
 - Ważność: S4 · Zasięg: test packages/sim/test/lazy-hot-readers (po #1448)
 - Opis: Test sprawdza w miejscach sceny tylko gettery rekordów; STAGE_AUDIENCE albo CINEMA_CROWD jako lazyArray w makeRoles (stageStop czyta show.audience[i] co krok) przechodzi zielono (v1448, mutacja M2b). Dziś na main to zwykła tablica, luka strażnika.
@@ -2850,6 +2843,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: PR #1453 zmienia funkcję wołaną przez boot.ts, a ci-scope ocenia: no e2e, nothing a browser draws changed. Rozruch sprawdza tylko lokalny smoke autora (v1453).
 - Status: zgłoszone
 - Pakiet właściciela: tools
+
+### G-1152 Poza śmierci nie omija ścian
+- Ważność: S3 · Zasięg: zwłoki przy ścianie (dziś upadek po despawn i zwłoki po wczytaniu; od ADR-0119 E1 każda śmierć)
+- Opis: Upadek z klipu ADR-0090 i poza zwłok trzymana od ADR-0119 E0 (#1461) nie sprawdzają ścian: głowa leży do ok. 1,2 m od bytu i może wejść w ścianę. G-458 (layBody) obraca tylko ciało ogłuszonego.
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

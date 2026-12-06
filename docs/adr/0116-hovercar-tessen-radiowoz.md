@@ -476,3 +476,10 @@ Testy:
 - `app/test/hover-audio`: buczenie patroli.
 
 Złote hashe bez zmian: podłoga testowa nie ma pasów ruchu, a testy bez ruchu (`traffic: "off"`) nie mają patroli.
+
+### Dopisek: patrole przy ruchu „off” (G-1147, decyzja użytkownika 6.12)
+Patrol jeździł tylko w zasięgu ruchu (`TRAFFIC_RANGE[gęstość].radius`), więc przy gęstości „off” (promień 0) nie było go wcale, a heat od widoku patrolu zależał od ustawienia wydajności. Teraz ruch prowadzi patrol w stałym promieniu `PATROL_RADIUS` (260 m, zasięg pełnego ruchu, pierścień pełnej fizyki z §4) przy każdej gęstości. Gęstość ustala już tylko liczbę i zasięg zwykłych aut. Ten sam promień patrolu obowiązuje we wszystkich regułach „poza wzrokiem” (przyjście, odejście daleko, `RESYNC`, koniec pasa), więc przy „off” patrol też nie znika ani nie skacze na oczach gracza.
+
+Wzorzec: **LOD symulacji (AI LOD)** z osobnym zasięgiem dla aktorów ważnych dla rozgrywki (Brockington, „Level of Detail AI for a Large Role-Playing Game”, AI Game Programming Wisdom, 2002; Sunshine-Hill, „Alibi Generation: Fooling All the Players All the Time”, Game AI Pro, 2013). W grach z ruchem ulicznym gęstość populacji (ustawienie grafiki) zmniejsza tylko ruch tła, a jednostki misji i policja nie podlegają jej odcinaniu. Różnice: poza promieniem patrol nie ma tańszego poziomu symulacji, bo jego miejsce wynika z rozkładu (czysta funkcja ziarna i zegara), więc LOD ma dwa poziomy: pełny ruch w promieniu albo sam rozkład. Promień jest jeden i stały, bez stopni odległości.
+
+Wynik (`sim/test/police-patrol`, ziarna 3, 5 i 9): przy „off” radiowóz Turystycznej wjeżdża na ulicę i jedzie dalej pasem (przed poprawką 0 m na sekundę we wszystkich trzech ziarnach). Heat 1 przy wrogim Tessenie przychodzi po tylu samych krokach co przy pełnym ruchu (161–197 kroków, gdy patrol wjeżdża w tym samym kroku), a przed poprawką nie przychodził wcale. Testy z ruchem „off” w Lublinie mają teraz patrole w promieniu 260 m od gracza.
