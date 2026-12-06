@@ -9,6 +9,8 @@ import { restOf, roofOf } from "./body";
 import type { CarState } from "./state";
 import { isLying } from "./run-over";
 import { type Contact, RUN_OVER, strikeBody } from "./strike";
+import { phaseOf } from "./strike-run";
+import type { Struck } from "./thrown-types";
 import { steerAngles } from "./tyre";
 import type { CarGround } from "./suspension";
 
@@ -174,6 +176,9 @@ export const carWheels = (car: CarState): CarWheelPose[] => {
   return car.wheels.map((w, i) => ({ rolled: w.rolled, steer: steer[i] ?? 0, lift: w.compression - sag }));
 };
 
+/** A car's struck getting up from its throw (ADR-0118): on its feet for the car's body again. */
+const rising = (s: Struck): boolean => s.run !== undefined && phaseOf(s.run) === "getup";
+
 /** Out of the car's body: the push's way across its side, or along its front or rear. */
 const contactOf = (car: CarState, b: Entity, f: V3, half: { x: number; z: number }): (Contact & { depth: number }) | null => {
   const r = b.body!.radius;
@@ -198,13 +203,14 @@ const contactOf = (car: CarState, b: Entity, f: V3, half: { x: number; z: number
  * out of its footprint the shorter way. Someone it closes on faster than `RUN_OVER` is struck
  * (`strike.ts`): thrown on a planned track, hurt or killed by the risk's roll, an assault of hers
  * when she drives; a background passer-by too, a full character from then on. Someone in the air
- * or lying on the road is left to the wheels (`run-over.ts`), never the body's blow every step.
+ * or lying on the road is left to the wheels (`run-over.ts`), never the body's blow every step;
+ * someone getting up from a throw is struck anew (its throw is planned again from where it rises).
  */
 export const collideBodies = (ctx: SimContext, car: CarState, self: EntityId): void => {
   const half = bodySpec(car.model).half;
   const f = toWorld(car.q, v3(0, 0, 1));
   for (const b of ctx.world.with("body")) {
-    if (b.player || b.struck || isLying(b)) continue;
+    if (b.player || (b.struck && !rising(b.struck)) || isLying(b)) continue;
     const c = contactOf(car, b, f, half);
     if (!c) continue;
     b.position = { x: b.position.x + c.push.x * c.depth, y: b.position.y, z: b.position.z + c.push.z * c.depth };

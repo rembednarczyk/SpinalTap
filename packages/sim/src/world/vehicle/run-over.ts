@@ -4,6 +4,7 @@ import type { SimContext } from "../context";
 import { cross, toWorld } from "./frame";
 import { type CarState, mountOf } from "./state";
 import { blow, driverOf, kill, laterDraw } from "./strike";
+import { phaseOf } from "./strike-run";
 import { WHEEL_RISK } from "./strike-risk";
 import type { CarGround } from "./suspension";
 
@@ -36,11 +37,15 @@ export interface Lying {
   readonly y: number;
 }
 
-/** Lying on the road: a car's struck past its flight, knocked out or dead (not carried nor hidden); never the player nor a taken car's driver. */
+/**
+ * Lying on the road: a car's struck from its landing till it starts to get up (rising, the car's body
+ * strikes it anew, `collideBodies`), knocked out or dead (not carried nor hidden); never the player
+ * nor a taken car's driver.
+ */
 export const isLying = (e: Entity): boolean => {
   if (!e.body || e.player || e.ejected) return false;
   const run = e.struck?.run;
-  if (run) return run.t >= run.plan.landT;
+  if (run) return run.t >= run.plan.landT && phaseOf(run) !== "getup";
   if (e.struck) return false;
   return !!e.unconscious && !e.downed?.carried && !e.downed?.hidden;
 };
