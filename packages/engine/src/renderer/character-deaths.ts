@@ -1,21 +1,23 @@
-import type { CarPose } from "@seki/core";
 import { deathSink } from "./character-animation";
 import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
-import { poseAtCar } from "./clips/car-clips";
 import { poseDeathFromClip } from "./clips/death-clips";
 
 /**
  * Characters playing their death fall after the simulation removed them, a part behind
  * `CharacterViews`. A rig whose fall ended, or every one on `clear`, goes to `dispose`.
- * One killed lying on the road after a car's throw (ADR-0118) has no fall: it stays in the
- * throw's last pose where the track ended, then sinks as the others do.
+ * One killed on a car's throw (ADR-0118) has no fall: its ragdoll (`hold`, stage 2) runs on to
+ * its rest and lies there, then sinks as the others do.
  */
 export class CharacterDeaths {
   private readonly dying: CharacterRig[] = [];
-  /** The pose each one dead lying after a throw keeps. */
-  private readonly lying = new WeakMap<CharacterRig, CarPose>();
+  /** The dead on a throw, lying on their ragdolls. */
+  private readonly lying = new WeakSet<CharacterRig>();
 
-  constructor(private readonly dispose: (rig: CharacterRig) => void) {}
+  /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none). */
+  constructor(
+    private readonly dispose: (rig: CharacterRig) => void,
+    private readonly hold: (rig: CharacterRig, dt: number) => boolean = () => false,
+  ) {}
 
   /** The rigs still falling, oldest first. */
   get rigs(): readonly CharacterRig[] {
@@ -27,9 +29,9 @@ export class CharacterDeaths {
     this.dying.push(rig);
   }
 
-  /** Dead where it lies after a throw, in the pose `pose` (the old clip's, `Transform.car`). */
-  lie(rig: CharacterRig, pose: CarPose): void {
-    this.lying.set(rig, pose);
+  /** Dead on a throw: it lies on its ragdoll, which `hold` runs. */
+  lie(rig: CharacterRig): void {
+    this.lying.add(rig);
     this.fall(rig);
   }
 
@@ -38,10 +40,8 @@ export class CharacterDeaths {
     for (let i = this.dying.length - 1; i >= 0; i--) {
       const rig = this.dying[i];
       if (!rig) continue;
-      const lying = this.lying.get(rig);
-      if (lying) {
+      if (this.lying.has(rig) && this.hold(rig, dt)) {
         rig.dying = (rig.dying ?? 0) + dt;
-        poseAtCar(rig, lying);
         rig.root.position.y -= deathSink(rig.dying);
       } else {
         animateRig(rig, 0, dt);

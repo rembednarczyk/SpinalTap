@@ -13,7 +13,7 @@ import { LineArt } from "../npr/line-art";
 import { SpeedLines } from "../npr/speed-lines";
 import { NIGHT_RIG } from "../npr/lighting";
 import { MoonShadow } from "../npr/moon-shadow";
-import { WET_PRESETS, qualityTier } from "../npr/quality";
+import { type QualityTier, WET_PRESETS, qualityTier } from "../npr/quality";
 import { ToonMaterials } from "../npr/toon-material";
 import { Atmosphere } from "./atmosphere";
 import { CharacterActivities } from "./character-activities";
@@ -101,6 +101,21 @@ const isCharacter = (view: ViewDescriptor): view is CharacterDescriptor => view.
  */
 /** The looks' close-up files in the folder `at` (4.12): `<look>-hi.glb` by name. */
 const closeUpsIn = (at: string | null | undefined) => (at ? { url: (name: string) => new URL(`${name}.glb`, at).href } : null);
+
+/**
+ * What the quality allows the characters: model files in memory (ADR-0076 stage 4b) and the struck's
+ * ragdolls running at once (ADR-0118 stage 2), which lie on the terrain as drawn, its paving included.
+ */
+const charactersOf = (tier: QualityTier, map: MapCitySlot) => ({
+  modelFiles: tier.modelFiles,
+  ragdolls: {
+    budget: tier.ragdolls,
+    ground: (x: number, z: number): number | null => {
+      const h = map.heightAt(x, z);
+      return h === null ? null : h + map.liftAt(x, h, z);
+    },
+  },
+});
 
 export class BabylonRenderer implements RenderPort {
   readonly materials: ToonMaterials;
@@ -211,7 +226,7 @@ export class BabylonRenderer implements RenderPort {
       lift: this.map.liftAt,
       rungs: (x, y, z) => rungsNear(this.props.ladderViews(), x, y, z),
       wall: wallProbe(scene, (m) => this.props.isBlocker(m), () => this.wallRay),
-      modelFiles: tier.modelFiles,
+      ...charactersOf(tier, this.map),
     });
     const eye = this.rig.camera.position;
     this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
