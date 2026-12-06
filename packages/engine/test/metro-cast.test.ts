@@ -1,21 +1,24 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { CAST_KEYS, METRO_ARCHETYPES, METRO_BENCH_PLACES, METRO_CAR_PLACES, type MetroRider } from "@seki/core";
+import { METRO_ARCHETYPES, METRO_BENCH_PLACES, METRO_CAR_PLACES, type MetroArchetype, type MetroRider } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Scene, Vector3 } from "../src/babylon";
 import { CameraRig } from "../src/camera/camera-rig";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { METRO_PLACES, RIDER_LOOKS, castRiders } from "../src/renderer/metro-cast";
+import { METRO_PLACES, RIDER_BODIES, castRiders, riderView } from "../src/renderer/metro-cast";
+import { isBackgroundLook, modelChoiceOf, resolveModel } from "../src/renderer/model-cast";
+import type { CharacterModelManifest } from "../src/renderer/model-library";
+import { backgroundVariantOf, isAgedVariant } from "../src/renderer/model-variant";
 import { BENCH_TOP, CAR, CAR_BAYS, RIDER_EYE, RIDER_LOOK } from "../src/renderer/metro-plan";
 import { CAR_ORIGIN, MetroRide, type RideCast, rideCastOf } from "../src/renderer/metro-ride";
 import { CharacterActivities } from "../src/renderer/character-activities";
 import { CharacterViews } from "../src/renderer/character-views";
 import { readModelFile } from "./game-models";
 
-/** The car stages a ride's cast (ADR-0117 §6): each place in view of the seat, each archetype a model of the game. */
+/** The car stages a ride's cast (ADR-0117 §6): each place in view of the seat, each archetype an anonymous look of the game's models. */
 
-const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as { cast: Record<string, unknown> };
+const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest;
 /** Half the horizontal field of view at 16:9 (80°), less a margin for the figure's width. */
 const IN_VIEW = (33 * Math.PI) / 180;
 
@@ -48,33 +51,64 @@ describe("metro car places", () => {
 });
 
 describe("metro cast looks", () => {
-  it("dresses every archetype in a look of the game's models, never a lead of the story", () => {
-    const leads = ["kaito", "mori", "ume", "hana", "genzo", "ren", "kurosawa", "fumiko", "kenta", "goro", "oyaji", "sachiko"];
-    for (const [archetype, { cast }] of Object.entries(RIDER_LOOKS)) {
-      expect(cast.length, archetype).toBeGreaterThan(0);
-      for (const key of cast) {
-        expect(CAST_KEYS, `${archetype}: ${key}`).toContain(key);
-        expect(GAME.cast[key], `${archetype}: ${key} in models/manifest.json`).toBeDefined();
-        expect(leads, `${archetype}: ${key}`).not.toContain(key);
+  const archetypes = METRO_ARCHETYPES.filter((a) => a !== "ganger");
+  const WOMEN = ["mother", "granny", "student", "night_worker"];
+  const MEN = ["docker", "corpo", "busker", "preacher", "commuter"];
+
+  it("dresses every rider as an anonymous passer-by, never a character of the story (ADR-0076 decision 6)", () => {
+    expect([...Object.keys(RIDER_BODIES), "ganger"].sort()).toEqual([...METRO_ARCHETYPES].sort());
+    for (const archetype of METRO_ARCHETYPES) {
+      for (let look = 0; look < 200; look++) {
+        const view = riderView({ archetype, activity: "sit", place: "bench", look });
+        expect(view.kind === "npc" ? view.cast : undefined, `${archetype} ${look}`).toBeUndefined();
+        expect(view.kind === "npc" ? view.preset : "ganger", `${archetype} ${look}`).toMatch(/^(civilian|ganger)$/);
+        // The model the game resolves is a pool's file in a background variant, never a named one's.
+        const choice = modelChoiceOf(view);
+        const spec = resolveModel(GAME, choice);
+        expect(spec, `${archetype} ${look}`).toBeDefined();
+        expect(isBackgroundLook(spec!, choice), `${archetype} ${look}: ${spec!.url}`).toBe(true);
       }
     }
-    expect([...Object.keys(RIDER_LOOKS), "ganger"].sort()).toEqual([...METRO_ARCHETYPES].sort());
   });
 
-  it("stages each rider in its place with its activity, no two riders in the same look, the ganger from the gangs' pool", () => {
+  it("gives a woman's role a woman's file, a man's a man's, a child the children's pool", () => {
+    const files = (body: string) => new Set(GAME.pools!.civilian!.filter((p) => p.body === body).map((p) => p.url));
+    expect(files("woman").size).toBeGreaterThan(0);
+    expect(files("man").size).toBeGreaterThan(0);
+    for (const archetype of archetypes) {
+      for (let look = 0; look < 100; look++) {
+        const spec = resolveModel(GAME, modelChoiceOf(riderView({ archetype, activity: "sit", place: "bench", look })))!;
+        if (WOMEN.includes(archetype)) expect(files("woman"), `${archetype} ${look}`).toContain(spec.url);
+        if (MEN.includes(archetype)) expect(files("man"), `${archetype} ${look}`).toContain(spec.url);
+        if (archetype === "child") expect(spec.scale ?? 1, `${archetype} ${look}`).toBeLessThan(0.8);
+      }
+    }
+  });
+
+  it("makes the old woman old and the mother, the student and the child young, by the seed alone", () => {
+    const variant = (archetype: MetroArchetype, look: number): number => {
+      const view = riderView({ archetype, activity: "sit", place: "bench", look });
+      return backgroundVariantOf(view.kind === "npc" ? view.look! : 0);
+    };
+    for (let look = 0; look < 200; look++) {
+      expect(isAgedVariant(variant("granny", look)), `granny ${look}`).toBe(true);
+      for (const young of ["mother", "student", "child", "night_worker"] as const) expect(isAgedVariant(variant(young, look)), `${young} ${look}`).toBe(false);
+      expect(riderView({ archetype: "granny", activity: "sit", place: "bench", look })).toEqual(riderView({ archetype: "granny", activity: "sit", place: "bench", look }));
+    }
+  });
+
+  it("stages each rider in its place with its activity, the ganger from the gangs' pool", () => {
     const cast: MetroRider[] = [
       { archetype: "mother", activity: "sit", place: "bench", look: 0 },
       { archetype: "student", activity: "phone", place: "aisle", look: 2 },
       { archetype: "night_worker", activity: "sleep", place: "bench_far", look: 0 },
-      { archetype: "mother", activity: "idle", place: "door", look: 0 },
+      { archetype: "mother", activity: "idle", place: "door", look: 5 },
       { archetype: "ganger", activity: "idle", place: "aisle_far", look: 41 },
     ];
     const riders = castRiders(cast);
     expect(riders.map((r) => r.activity)).toEqual(["sit", "phone", "sleep", "idle", "idle"]);
     expect(riders.map((r) => r.at)).toEqual(cast.map((c) => METRO_PLACES[c.place].at));
-    const keys = riders.map((r) => (r.view.kind === "npc" ? r.view.cast : undefined)).filter((k) => k !== undefined);
-    expect(new Set(keys).size).toBe(keys.length);
-    expect(riders[0]!.view).toEqual({ kind: "npc", preset: "civilian", umbrella: false, cast: "koi-regular-2" });
+    expect(riders[0]!.view).toMatchObject({ kind: "npc", preset: "civilian", umbrella: false, body: "woman" });
     expect(riders[4]!.view).toEqual({ kind: "enemy", preset: "ganger", look: 41 });
   });
 });
@@ -135,7 +169,7 @@ describe("MetroRide with a cast", () => {
     };
     const ride = new MetroRide({ scene, materials, shadow: new MoonShadow(scene, NIGHT_RIG, 28, 256), camera, cast });
     ride.set({ from: "kanal", to: "targ", seconds: 7, cast: [{ archetype: "granny", activity: "sleep", place: "bench", look: 1 }] });
-    expect([...spawned.values()]).toEqual(["kiku"]);
+    expect([...spawned.values()]).toEqual(["civilian"]);
     expect([...acts.values()]).toEqual(["sleep"]);
     ride.set({ from: "targ", to: "kanal", seconds: 7, cast: [] });
     expect(spawned.size).toBe(0);
