@@ -1,4 +1,4 @@
-import { type NavEdge, type NavGraph, type NavNode, mergeNav } from "./builders";
+import { type NavEdge, type NavGraph, type NavNode, lazyNav, mergeNav } from "./builders";
 import { METRO_ENTRANCES, type MetroEntranceDef } from "./metro";
 import { PAVILION, STAIRS, spotFrame } from "./metro-pavilion";
 import { FLIGHT } from "./metro-platform";
@@ -59,4 +59,5 @@ const entranceNav = (e: MetroEntranceDef & { readonly station: string }): NavGra
   return { nodes, edges };
 };
 
-export const METRO_NAV: NavGraph = mergeNav(...METRO_ENTRANCES.map(entranceNav));
+/** Made on its first read (ADR-0115 B3b3b2c): the pavilions and their nodes on the street stand on the terrain. */
+export const METRO_NAV: NavGraph = lazyNav(() => mergeNav(...METRO_ENTRANCES.map(entranceNav)));

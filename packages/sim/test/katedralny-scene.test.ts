@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GLAZ_KATOWSKI, KATEDRALNY_DETAIL, KATEDRALNY_MONUMENT, WORLD_SCENERY, inBuilding } from "../src";
+import { KATEDRALNY_DETAIL, WORLD_SCENERY, glazKatowski, inBuilding, katedralnyMonument } from "../src";
 
 /*
  * Plac Katedralny after its card (`docs/lokacje/plac-katedralny.md`, ADR-0102 point 5): the candles before the
@@ -7,6 +7,7 @@ import { GLAZ_KATOWSKI, KATEDRALNY_DETAIL, KATEDRALNY_MONUMENT, WORLD_SCENERY, i
  */
 describe("Plac Katedralny's scene (ADR-0102 point 5)", () => {
   it("lays the candles before the monument and stands the terminal beside the stone, out of the houses", () => {
+    const [KATEDRALNY_MONUMENT, GLAZ_KATOWSKI] = [katedralnyMonument(), glazKatowski()];
     expect(KATEDRALNY_MONUMENT).toBeDefined();
     expect(GLAZ_KATOWSKI).toBeDefined();
     const [candles, terminal] = KATEDRALNY_DETAIL;

@@ -57,8 +57,19 @@ const floorOver = (r: GroundRect): number => {
   return Math.ceil((top + 0.02) * 100) / 100;
 };
 
+/** The floor from the map's heights under the cut (`floorOver`). */
+export const capsuleFloorOfGround = (): number => floorOver(RECT);
+
+/**
+ * The floor (`capsuleFloorOfGround`) as a number of the plan, which a test holds equal to the map's (`capsule-floor.test.ts`),
+ * as Alchemia's levels (ADR-0115 B3b3b2b): read at the import of the room's walls, door and interior and of the world's
+ * map, it would read the map's heights there, so the modules over the tiles not yet in memory could not load (B3b3b2c).
+ * A change of the map's heights under the cut fails that test, and the number is changed with it.
+ */
+const CAPSULE_FLOOR = 1.22;
+
 /** The room in the tenement, as the clinic's and the bar's (`RoomSite`); the facade faces south. */
-export const CAPSULE_SITE: RoomSite = { building: "w66286373", front: FRONT, faces: -1, rect: RECT, floor: floorOver(RECT) };
+export const CAPSULE_SITE: RoomSite = { building: "w66286373", front: FRONT, faces: -1, rect: RECT, floor: CAPSULE_FLOOR };
 
 const FLOOR = CAPSULE_SITE.floor;
 

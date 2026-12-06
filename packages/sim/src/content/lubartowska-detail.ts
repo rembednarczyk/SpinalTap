@@ -2,6 +2,7 @@ import { CLUTTER, type StreetPropItem } from "@seki/core";
 import { againstWall } from "./lublin/places";
 import { TERRITORY_GROUPS } from "./territory-groups";
 import { groundY } from "./lublin/terrain";
+import { lazy, lazyArray, lazyFields } from "./lazy";
 
 /*
  * Lubartowska at the crossing with aleja Tysiąclecia after its card (`docs/lokacje/lubartowska.md`, ADR-0102 point 5).
@@ -16,15 +17,23 @@ const GROUP = TERRITORY_GROUPS.find((g) => g.territory === "lubartowska")!;
 export const LUBARTOWSKA_RING = { x: GROUP.core.x, z: GROUP.core.z } as const;
 
 const WALL = againstWall(LUBARTOWSKA_RING.x, LUBARTOWSKA_RING.z, 0);
-const along = { x: Math.cos(WALL.yaw), z: -Math.sin(WALL.yaw) };
-/** The kiosk's middle: 3.5 m along the tenement's front from the group's foot of the wall, its back 0.05 m off it. */
-const KIOSK_WALL = againstWall(WALL.at.x + along.x * 3.5, WALL.at.z + along.z * 3.5, 1.05);
-export const LUBARTOWSKA_KIOSK = { x: KIOSK_WALL.at.x, z: KIOSK_WALL.at.z, yaw: KIOSK_WALL.yaw } as const;
+/**
+ * The kiosk's middle: 3.5 m along the tenement's front from the group's foot of the wall, its back 0.05 m off it. By the
+ * map's walls, so found on its first read (ADR-0115 B3b3b2c).
+ */
+const KIOSK_WALL = lazy(() => {
+  const along = { x: Math.cos(WALL.yaw), z: -Math.sin(WALL.yaw) };
+  return againstWall(WALL.at.x + along.x * 3.5, WALL.at.z + along.z * 3.5, 1.05);
+});
+export const LUBARTOWSKA_KIOSK: { readonly x: number; readonly z: number; readonly yaw: number } = lazyFields(["x", "z", "yaw"], () => {
+  const w = KIOSK_WALL();
+  return { x: w.at.x, z: w.at.z, yaw: w.yaw };
+});
 
 const at = (prop: StreetPropItem["prop"], x: number, z: number, yaw: number, variant: number): StreetPropItem => ({ prop, x, y: groundY(x, z), z, yaw, variant });
 
 /** The kiosk, the game's furniture with its solid. */
-export const LUBARTOWSKA_FURNITURE: readonly StreetPropItem[] = [at("kiosk", LUBARTOWSKA_KIOSK.x, LUBARTOWSKA_KIOSK.z, LUBARTOWSKA_KIOSK.yaw, 0)];
+export const LUBARTOWSKA_FURNITURE: readonly StreetPropItem[] = lazyArray(() => [at("kiosk", LUBARTOWSKA_KIOSK.x, LUBARTOWSKA_KIOSK.z, LUBARTOWSKA_KIOSK.yaw, 0)]);
 
 /** Round the group's ring (1.4 m): bottles and cups (`CLUTTER.litter`), a bag of cans, off the ring itself. */
 const LITTER: readonly [number, number, number, number][] = [
@@ -36,7 +45,7 @@ const LITTER: readonly [number, number, number, number][] = [
   [CLUTTER.bags[1]!, -2.6, -1.4, 0.5],
 ];
 
-export const LUBARTOWSKA_DETAIL: readonly StreetPropItem[] = [
+export const LUBARTOWSKA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   ...LUBARTOWSKA_FURNITURE,
   ...LITTER.map(([shape, dx, dz, yaw]) => at("clutter", LUBARTOWSKA_RING.x + dx, LUBARTOWSKA_RING.z + dz, yaw, shape)),
-];
+]);

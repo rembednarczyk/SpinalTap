@@ -4,6 +4,7 @@ import { PAVILION as PAVILION_SIZE } from "./metro-pavilion";
 import { METRO_STATIONS } from "./metro";
 import { groundY } from "./lublin/terrain";
 import { streetPropsNear } from "./street-props";
+import { lazy, lazyArray, lazyFields } from "./lazy";
 
 /*
  * Plac Zamkowy's flea market after its card (`docs/lokacje/plac-zamkowy.md`, ADR-0102 point 5). Pattern: environmental
@@ -18,18 +19,26 @@ import { streetPropsNear } from "./street-props";
  * z 177..289, the card's); till 24.11 only the northern end by the metro (6 stalls).
  */
 export const PLAC_ZAMKOWY_AREA = { minX: 690, maxX: 770, minZ: 170, maxZ: 300 } as const;
-/** The metro pavilion on the square (entrance A of Targ, ADR-0071): its outline; it opens to the north (+z). */
-const PAVILION = METRO_STATIONS.flatMap((s) => s.entrances).find((e) => e.name === "Plac Zamkowy")!.outline;
+/**
+ * The metro pavilion on the square (entrance A of Targ, ADR-0071): its outline; it opens to the north (+z). The scene is
+ * made on its first read (ADR-0115 B3b3b2c): the pavilion stands on the terrain and the stalls are the map's furniture.
+ */
+const PAVILION = lazy(() => METRO_STATIONS.flatMap((s) => s.entrances).find((e) => e.name === "Plac Zamkowy")!.outline);
 /** Over the pavilion's opening, on its front, facing out of it. */
-export const PLAC_ZAMKOWY_METRO = { at: { x: (PAVILION.minX + PAVILION.maxX) / 2, z: PAVILION.maxZ + 0.02 }, yaw: 0 } as const;
+export const PLAC_ZAMKOWY_METRO: { readonly at: { readonly x: number; readonly z: number }; readonly yaw: number } = lazyFields(["at", "yaw"], () => {
+  const p = PAVILION();
+  return { at: { x: (p.minX + p.maxX) / 2, z: p.maxZ + 0.02 }, yaw: 0 };
+});
 
 /** The market's stalls on the square, the import's (`WORLD_STREET_PROPS`), in its chunks' order. */
-export const PLAC_ZAMKOWY_STALLS: readonly StreetPropItem[] = streetPropsNear(PLAC_ZAMKOWY_AREA).filter((i) => i.prop === "market-stall" && i.x > PLAC_ZAMKOWY_AREA.minX && i.x < PLAC_ZAMKOWY_AREA.maxX && i.z > PLAC_ZAMKOWY_AREA.minZ && i.z < PLAC_ZAMKOWY_AREA.maxZ);
+export const PLAC_ZAMKOWY_STALLS: readonly StreetPropItem[] = lazyArray(() =>
+  streetPropsNear(PLAC_ZAMKOWY_AREA).filter((i) => i.prop === "market-stall" && i.x > PLAC_ZAMKOWY_AREA.minX && i.x < PLAC_ZAMKOWY_AREA.maxX && i.z > PLAC_ZAMKOWY_AREA.minZ && i.z < PLAC_ZAMKOWY_AREA.maxZ),
+);
 
-export const PLAC_ZAMKOWY_DETAIL: readonly StreetPropItem[] = [
+export const PLAC_ZAMKOWY_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   ...PLAC_ZAMKOWY_STALLS.map((s): StreetPropItem => ({ prop: "room-detail", x: s.x, y: s.y, z: s.z, yaw: s.yaw, variant: roomDetailShape("rd-pz-stall") })),
   { prop: "room-detail", x: PLAC_ZAMKOWY_METRO.at.x, y: groundY(PLAC_ZAMKOWY_METRO.at.x, PLAC_ZAMKOWY_METRO.at.z), z: PLAC_ZAMKOWY_METRO.at.z, yaw: PLAC_ZAMKOWY_METRO.yaw, variant: roomDetailShape("rd-pz-metro-lamp") },
-];
+]);
 
 /** The pavilion's roof slab over its walls (`metro-pavilion.ts`): the sign stands on it. */
 const ROOF_SLAB = 0.2;
@@ -46,4 +55,4 @@ const sign = (z: number, facing: "z+" | "z-"): StaticProp => ({
   view: { kind: "neon", size: v(2.8, 0.6, 0.15), color: "#ff3fa4", label: "TARG ZAMKOWY", facing },
   solid: false,
 });
-export const PLAC_ZAMKOWY_SIGNS: readonly StaticProp[] = [sign(PAVILION.minZ + 0.25, "z-"), sign(PAVILION.maxZ - 0.25, "z+")];
+export const PLAC_ZAMKOWY_SIGNS: readonly StaticProp[] = lazyArray(() => [sign(PAVILION().minZ + 0.25, "z-"), sign(PAVILION().maxZ - 0.25, "z+")]);

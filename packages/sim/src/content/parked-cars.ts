@@ -11,7 +11,7 @@ import { type KerbStrip, clearOfFurniture, clearOfKeptWays } from "./parked-room
 import { breaklineDistance } from "./lublin/breaklines";
 import { groundY, restingY, surfaceY } from "./lublin/terrain";
 import { clearOfGame } from "./street-props";
-import { KERB_ROOM, TRAFFIC_ROUTES, type TrafficRoute, laneOffset, offsetLine, pointAt, projectOn, roadHalfWidth, turnedRound } from "./traffic";
+import { KERB_ROOM, type TrafficRoute, laneOffset, offsetLine, pointAt, projectOn, roadHalfWidth, trafficRoutes, turnedRound } from "./traffic-net";
 import { lazy, lazyArray } from "./lazy";
 
 /**
@@ -229,7 +229,7 @@ const offMultiLaneKerbs = (x: number, z: number, yaw: number): boolean =>
  */
 const laneGrid = lazy(() => {
   const grid = new SpatialHash<TrafficRoute>(16);
-  for (const r of TRAFFIC_ROUTES) {
+  for (const r of trafficRoutes()) {
     if (r.use === "deliveries") continue;
     r.points.slice(1).forEach(([bx, bz], k) => {
       const [ax, az] = r.points[k] as Pt;

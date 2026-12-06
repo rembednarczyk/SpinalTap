@@ -15,6 +15,7 @@ import { CLINIC_SITE, KOI_SITE, TRASA_PODZIEMNA } from "./lublin/sites";
 import { W3_OFFICE } from "./tessen-w3/tower-pipes";
 import { W3_BASEMENT_ROOMS, W3_HALL_ROOMS } from "./tessen-w3/rooms";
 import { W3_Y } from "./tessen-w3/site";
+import { lazy, lazyArray } from "./lazy";
 
 /**
  * Interiors as areas (ADR-0061): where the player counts as inside a place, for the
@@ -104,8 +105,13 @@ const SHOP_INTERIORS: readonly InteriorDef[] = ALL_SHOPS.map((s) => ({
   autosave: false,
 }));
 
-/** Every interior the player can walk into. A new one is one more entry (ADR-0061); one inside another comes before it. */
-export const INTERIORS: readonly InteriorDef[] = [
+/**
+ * Every interior the player can walk into. A new one is one more entry (ADR-0061); one inside another comes before it.
+ * Made on the first call (ADR-0115 B3b3b2c): the metro's platforms stand under the terrain and Trasa Podziemna's
+ * vestibule runs to the Trybunał's facade on the map. A plain array of plain rooms, for the readers in a hot loop
+ * (`interiorAt` each step and frame); `INTERIORS` is the same list for those reading it once.
+ */
+export const interiors = lazy((): readonly InteriorDef[] => [
   { id: "clinic", name: "interior.clinic", building: CLINIC_SITE.building, rooms: [oldRoom(clinicPoint, -17, -7.3, 1.3, 7.7, CLINIC_SITE.floor)] },
   { id: "neon-koi", name: "interior.neon-koi", building: KOI_SITE.building, rooms: [oldRoom(koiPoint, 7.3, 17, -6.7, 10.7, KOI_SITE.floor), koiBackRoom()] },
   // The pass office in W-3's tower, behind the fence too (ADR-0082 §3): no autosave, as the hall and its basement.
@@ -113,7 +119,7 @@ export const INTERIORS: readonly InteriorDef[] = [
   // W-3's hall and its basement with the culvert (ADR-0082 stage 2), behind the fence: no autosave.
   { id: "w3-hall", name: "interior.w3-hall", building: null, rooms: W3_HALL_ROOMS, autosave: false },
   { id: "w3-basement", name: "interior.w3-basement", building: null, rooms: W3_BASEMENT_ROOMS, autosave: false },
-  { id: "trasa-podziemna", name: "interior.trasa-podziemna", building: TRASA_PODZIEMNA.building, rooms: TRASA_PODZIEMNA_ROOMS },
+  { id: "trasa-podziemna", name: "interior.trasa-podziemna", building: TRASA_PODZIEMNA.building, rooms: [...TRASA_PODZIEMNA_ROOMS] },
   { id: "capsule", name: "interior.capsule", building: CAPSULE_SITE.building, rooms: [CAPSULE_INTERIOR_ROOM] },
   // The metro's platforms under the streets (ADR-0071 stage 4), the second flight down to each.
   ...METRO_PLATFORMS.map((e): InteriorDef => ({ id: `metro-${e.station}`, name: `interior.metro-${e.station}`, building: null, rooms: e.platform.rooms })),
@@ -132,7 +138,10 @@ export const INTERIORS: readonly InteriorDef[] = [
   // Its shops first: each inside the gallery's rooms, found before it.
   ...SHOP_INTERIORS,
   { id: "alchemia-gallery", name: "interior.alchemia-gallery", building: null, rooms: [P0_ROOM, ...GALLERY_ROOMS.map(room), ...FRONT_ROOMS], storeys: MALL_STOREYS },
-];
+]);
+
+/** Every interior (`interiors`), for the readers that look once (the renderer's culls and lamps, the city's map). */
+export const INTERIORS: readonly InteriorDef[] = lazyArray(interiors);
 
 /** Feet this far under a room's floor still count (a floor slab, a step down the stairs). */
 const FEET_SLACK = 0.3;
@@ -145,8 +154,9 @@ export const inInteriorRoom = (r: InteriorRoom, p: Vec3, margin: number): boolea
  * `keep` metres past its walls, so standing in a doorway does not flicker in and out.
  */
 export const interiorAt = (p: Vec3, current: string | null = null, keep = 0): InteriorDef | null => {
-  const held = current === null ? undefined : INTERIORS.find((i) => i.id === current);
-  const at = INTERIORS.find((i) => i.rooms.some((r) => inInteriorRoom(r, p, 0))) ?? null;
+  const all = interiors();
+  const held = current === null ? undefined : all.find((i) => i.id === current);
+  const at = all.find((i) => i.rooms.some((r) => inInteriorRoom(r, p, 0))) ?? null;
   // A room inside the held one (a shop off the gallery) takes over at its walls; otherwise the held one holds past them.
   if (held && at?.within !== held.id && held.rooms.some((r) => inInteriorRoom(r, p, keep))) return held;
   return at;

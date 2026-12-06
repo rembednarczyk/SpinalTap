@@ -1,6 +1,6 @@
 import { type Contract, type ContractOnSite, type EntityId, type EntitySnapshot, type GameClock, MIN_LEVEL, type Vec3 } from "@seki/core";
 import type { World } from "miniplex";
-import { type ChunkDef, type DistrictId, WORLD_CHUNKS, WORLD_DEVICES, WORLD_METRO, WORLD_NAV, chunkAt, distanceToRect } from "../content/world-map";
+import { type ChunkDef, type DistrictId, WORLD_CHUNKS, WORLD_DEVICES, WORLD_METRO, chunkAt, distanceToRect, worldNav } from "../content/world-map";
 import { type NavGraph, mergeNav } from "../content/builders";
 import type { DeviceDef } from "../content/devices";
 import type { MetroStationDef } from "../content/metro";
@@ -117,7 +117,7 @@ export class WorldStreamer {
       [...here.map((e) => e.cut), ...chunks.flatMap((c) => c.cuts ?? [])],
       [...here.flatMap((e) => e.platform?.vaults ?? []), ...chunks.flatMap((c) => c.vaults ?? [])],
     );
-    this.nav = chunks === WORLD_CHUNKS ? WORLD_NAV : mergeNav(...chunks.flatMap((c) => (c.nav ? [c.nav] : [])));
+    this.nav = chunks === WORLD_CHUNKS ? worldNav() : mergeNav(...chunks.flatMap((c) => (c.nav ? [c.nav] : [])));
     this.catalog = new StreamCatalog(ids, chunks, devices, metro);
     this.passerbyIds = this.catalog.passerbyIds;
     this.entityIds = this.catalog;

@@ -1,5 +1,5 @@
 import { groundY } from "./lublin/terrain";
-import type { SceneLamp, SceneLampGroup } from "./scene-lamp";
+import { type SceneLamp, type SceneLampGroup, lampGroup } from "./scene-lamp";
 
 /*
  * Plac Katedralny by night (the 60-30-10 measure of 24.11: base 83%, light 15%, accents 1.3%, the square too dark; the
@@ -17,20 +17,18 @@ const WASH = { color: "#ffe3b8", range: 14, intensity: 1.15 } as const;
 
 const lamp = (key: string, x: number, z: number, over: number): SceneLamp => ({ key, at: { x, y: groundY(x, z) + over, z }, ...WASH });
 
-/** The washes: off the tower's north face and its south face, off the cathedral's west front (its two halves) and its south wall. */
-export const KATEDRALNY_LAMPS: SceneLampGroup = {
-  id: "kanal-plac-katedralny",
-  centre: { x: 600, z: -175 },
-  near: 80,
-  lamps: [
-    lamp("kat-wash-tower-north", 581.5, -138.6, 9),
-    lamp("kat-wash-tower-south", 591.0, -156.5, 12),
-    lamp("kat-wash-front", 599.5, -179.5, 8),
-    // The front's southern half, from the second floodlight under the portico (604.2; −194.9), T-355.
-    lamp("kat-wash-front-south", 601.5, -193.0, 8),
-    lamp("kat-wash-south-wall", 620.0, -201.0, 10),
-  ],
-};
+/**
+ * The washes: off the tower's north face and its south face, off the cathedral's west front (its two halves) and its
+ * south wall. On the terrain, so placed on their first read (ADR-0115 B3b3b2c).
+ */
+export const KATEDRALNY_LAMPS: SceneLampGroup = lampGroup("kanal-plac-katedralny", { x: 600, z: -175 }, 80, () => [
+  lamp("kat-wash-tower-north", 581.5, -138.6, 9),
+  lamp("kat-wash-tower-south", 591.0, -156.5, 12),
+  lamp("kat-wash-front", 599.5, -179.5, 8),
+  // The front's southern half, from the second floodlight under the portico (604.2; −194.9), T-355.
+  lamp("kat-wash-front-south", 601.5, -193.0, 8),
+  lamp("kat-wash-south-wall", 620.0, -201.0, 10),
+]);
 
 /** The obstruction light at the tip of the tower's spire, on its mast's top at y 58.6 (T-353): its middle, world. */
 export const KATEDRALNY_BEACON = { x: 586.4, y: 58.9, z: -147.3, color: "#ff2238" } as const;
