@@ -1248,11 +1248,11 @@ Pozostałe kontrole:
 - Poziomy Alchemii liczone z terenu przy imporcie (trzy sondy, czerwone testy modułów) albo o 1 cm inne (trzy sondy, czerwony `alchemia-levels`).
 - `lazyArray` bez błędu przy odczycie w trakcie liczenia: czerwony `places-lazy`.
 
-**Czas i pamięć** (`pnpm bench:ab origin/main HEAD`, pary przemiennie, wersja z fasadą sieci ruchu):
-- kroki miasta (900 kroków, ziarno 3, tłum „high”, po rozgrzewce): +0,0% (8 par, load 1,2–1,4, połowa par −4,7…+10,6%); wersja z siecią w `lazyArray` dawała tu +4,7%;
-- plik `determinism.test.ts` (dwa przebiegi Lublina): −2,3% (6 par, load 1,1–1,8);
-- sesja bez renderera (import `@seki/sim`, `GameSession`, nowa gra, teleport): −2,9% (4 pary, load 1,6–1,7). Mediany main i po zmianie: import 1390 i 1312 ms, `setup` 1042 i 1119 ms, nowa gra 648 i 554 ms, teleport 143 i 142 ms; sterta po imporcie 91 i 92 MB, po nowej grze 242 i 241 MB, na końcu 254 i 258 MB;
-- testy scen tego PR-u (sim i app, 14 plików, wersja przed fasadą): +2,3% (4 pary, load 2,8–6,7, rozrzut duży).
+**Czas i pamięć** (`pnpm bench:ab`, pary przemiennie, wersja z fasadą sieci ruchu). `origin/main` przesuwał się w trakcie pomiarów, więc przy każdym wierszu stoi strona A; `packages/sim` jest w niej taki sam jak w bazie gałęzi 48f379f2, chyba że napisano inaczej:
+- kroki miasta (900 kroków, ziarno 3, tłum „high”, po rozgrzewce), A = main de5ca337: +0,0% (8 par, load 1,2–1,4, połowa par −4,7…+10,6%); wersja z siecią w `lazyArray` przy tej samej treści sim po stronie A (43e9be19) dawała +4,7%;
+- plik `determinism.test.ts` (dwa przebiegi Lublina), A = de5ca337: −2,3% (6 par, load 1,1–1,8);
+- sesja bez renderera (import `@seki/sim`, `GameSession`, nowa gra, teleport), A = baza 48f379f2: −5,8% (4 pary, load 1,0–1,6). Mediany przed i po: import 1506 i 1441 ms, `setup` 1100 i 1159 ms, nowa gra 613 i 580 ms, teleport 149 i 135 ms; sterta po imporcie 93,5 i 93,5 MB, po nowej grze 241 i 239 MB, na końcu 259 i 257 MB;
+- testy scen tego PR-u (sim i app, 14 plików, wersja przed fasadą, A = be151bc5): +2,3% (4 pary, load 2,8–6,7, rozrzut duży).
 
 Start i pamięć się nie zmieniają, bo import `@seki/sim` dalej liczy całe miasto (B3b3b2c, potem B3c). Zysk tego kroku to `schedules` i `crowd` wczytywane same: 470 i 668 ms zamiast 7358 i 6861 ms.
 
