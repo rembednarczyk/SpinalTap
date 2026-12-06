@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CAST_KEYS, type CastKey } from "@seki/core";
 import { CAST_OF_SPAWN } from "@seki/sim";
-import { BACKGROUND_VARIANTS, variantOf, variantText } from "@seki/engine";
+import { BACKGROUND_VARIANTS, modelChoiceOf, resolveModel, variantOf, variantText } from "@seki/engine";
 import { parseModelManifest } from "../src/model-manifest";
 
 const BASE = "https://example.test/game/models/manifest.json";
@@ -51,7 +51,8 @@ describe("parseModelManifest", () => {
 });
 
 const read = readFileSync as (u: URL) => Uint8Array;
-const GAME = parseModelManifest(JSON.parse(new TextDecoder().decode(read(new URL("../public/models/manifest.json", import.meta.url)))), BASE);
+const RAW = JSON.parse(new TextDecoder().decode(read(new URL("../public/models/manifest.json", import.meta.url)))) as { pools: Record<string, unknown> };
+const GAME = parseModelManifest(RAW, BASE);
 
 /**
  * Named characters who share a look with another (ADR-0076): empty since stage 2, when every
@@ -117,9 +118,19 @@ describe("the game's cast (ADR-0076)", () => {
   });
 
   it("keeps a pool for every background role, in the files of the role models", () => {
-    expect(Object.keys(GAME.pools ?? {}).sort()).toEqual(["civilian", "corpo", "driver", "ganger", "vendor"]);
-    // The drivers wear only files the civilians do: short ones, for the low sports car (ADR-0097, 3.12).
+    expect(Object.keys(GAME.pools ?? {}).sort()).toEqual(["child", "civilian", "corpo", "driver", "ganger", "vendor"]);
+    // Every pool of the file reaches the game: the reader dropped `child` without a word (#1416).
+    expect(Object.keys(GAME.pools ?? {}).sort()).toEqual(Object.keys(RAW.pools).sort());
+    // The drivers and the children wear only files the civilians do (ADR-0097, 3.12; ADR-0117 §6).
     const civilians = new Set(GAME.pools!.civilian!.map((s) => s.url));
     expect(GAME.pools!.driver!.every((s) => civilians.has(s.url))).toBe(true);
+    expect(GAME.pools!.child!.every((s) => civilians.has(s.url))).toBe(true);
+  });
+
+  it("draws a child in the metro small, from the game's manifest as the game reads it (ADR-0117 §6)", () => {
+    for (let look = 0; look < 200; look++) {
+      const spec = resolveModel(GAME, modelChoiceOf({ kind: "npc", preset: "civilian", umbrella: false, look, body: "child" }));
+      expect(spec?.scale ?? 1, `look ${look}: ${spec?.url}`).toBeLessThan(0.8);
+    }
   });
 });
