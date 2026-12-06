@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { type AudioPort, type DomainState, EMPTY_INPUT, type InputFrame, NO_HEAT, POLICE_LOCATOR_SECONDS, reportCrime } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
@@ -18,10 +18,16 @@ import { FakeRender, teleport } from "./story-helpers";
 
 const audio: AudioPort = { play() {}, stopAll() {} };
 const press = (over: Partial<InputFrame>): InputFrame => ({ ...EMPTY_INPUT, ...over });
-const step = (session: GameSession, input: InputFrame = EMPTY_INPUT) => {
+/**
+ * One step of the game, drawn (the HUD and the prompts come from the frame) unless `drawn` is false:
+ * the long drives draw every tenth step, half of their time went to the frames (ADR-0046, CI 6.12).
+ */
+const step = (session: GameSession, input: InputFrame = EMPTY_INPUT, drawn = true) => {
   session.step(input);
-  session.render(1);
+  if (drawn) session.render(1);
 };
+/** Draws every tenth step of a long drive. */
+const DRAW_EVERY = 10;
 const start = () => {
   const ui = createUiStore();
   const session = new GameSession({ render: new FakeRender(), audio, persistence: new SavePersistence(new MemorySaveStore()), ui, story: STORY_SOURCE, seed: () => 3, now: () => new Date(2026, 11, 6), traffic: "off" });
@@ -75,6 +81,12 @@ const westward = (): ((session: GameSession, i: number) => InputFrame) => {
 };
 
 describe("Tessen's patrol car taken and driven (ADR-0116 stage 3)", () => {
+  // The city's first build (the first new game of a file, ca. 2 s here, up to 4x that on a busy CI shard) is the
+  // file's fixture, not the drive's: built once before the tests, each test then starts its own game on it.
+  beforeAll(() => {
+    start();
+  }, 60_000);
+
   it("offers it, takes it at -5 with Tessen, keeps Tessen in contact by its locator for 30 s, drives with an H on the dash", () => {
     const { session, ui } = start();
     besideIt(session);
@@ -96,12 +108,14 @@ describe("Tessen's patrol car taken and driven (ADR-0116 stage 3)", () => {
     // The dashboard's speed on the way: the most it showed (it slows into the street's bends).
     let fastest = 0;
     for (; since < RUNS - 2; since++) {
-      if (session.sim.session.carAct) step(session);
-      else step(session, go(session, driven++));
+      const drawn = since % DRAW_EVERY === 0;
+      if (session.sim.session.carAct) step(session, EMPTY_INPUT, drawn);
+      else step(session, go(session, driven++), drawn);
       expect(session.sim.domain.heat.searching).toBe(false);
       fastest = Math.max(fastest, ui.getState().vehicle?.kmh ?? 0);
     }
     expect(driven).toBeGreaterThan(RUNS - 300);
+    session.render(1);
     const car = carOf(session);
     expect(Math.hypot(session.sim.domain.heat.lastKnown!.x - car.position.x, session.sim.domain.heat.lastKnown!.z - car.position.z)).toBeLessThan(1);
     expect(Math.hypot(car.position.x - POLICE_CAR_PLACE.x, car.position.z - POLICE_CAR_PLACE.z)).toBeGreaterThan(40);
@@ -111,7 +125,7 @@ describe("Tessen's patrol car taken and driven (ADR-0116 stage 3)", () => {
     // No engine to hear: its drive is its repulsors' hum.
     expect(engineOf(session.sim)).toBeNull();
     // Past its 30 s the locator is off: nobody of Tessen sees her, the search begins.
-    for (; since < RUNS + 30 && !session.sim.domain.heat.searching; since++) step(session, go(session, driven++));
+    for (; since < RUNS + 30 && !session.sim.domain.heat.searching; since++) step(session, go(session, driven++), false);
     expect(session.sim.domain.heat.searching).toBe(true);
     expect(since).toBeGreaterThanOrEqual(RUNS - 2);
   }, 20_000);
