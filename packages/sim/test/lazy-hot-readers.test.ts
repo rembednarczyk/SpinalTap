@@ -72,6 +72,23 @@ describe("the hot readers of the content made on first use (ADR-0115 B3b3b2c)", 
     expect(WORLD_NAV.nodes).toEqual(nav.nodes);
   });
 
+  // B3b3b2d: a record made on first use for a reader that looks once (`lazyFields`) is a getter over `lazy`; a hot loop
+  // holds the plain record instead: the interiors' rooms (P-1's over the metro door's steps), Alchemia's vaults in the
+  // ground and the stage's places the square's passers-by take each step.
+  it("holds plain records in the interiors' rooms, Alchemia's vaults and the stage's places, no getter", async () => {
+    const { interiors } = await import("../src/content/interior-areas");
+    const { ALCHEMIA_VAULTS } = await import("../src/content/alchemia");
+    const { STAGE_CHUNK, stageStop } = await import("../src/content/ck-stage");
+    const getters = (o: object): string[] => Object.entries(Object.getOwnPropertyDescriptors(o)).flatMap(([k, d]) => (d.get ? [k] : []));
+    const rooms = interiors().flatMap((i) => i.rooms.map((r) => [i.id, r] as const));
+    const vaults = ALCHEMIA_VAULTS.map((v, i) => [`vault ${i}`, v] as const);
+    const stops = Array.from({ length: 24 * 9 }, (_, i) => stageStop(7, STAGE_CHUNK, i % 9, { seconds: Math.floor(i / 9) * 3600 })).flatMap((s, i) =>
+      s ? [[`stop ${i}`, s.spot] as const, [`stop ${i} at`, s.spot.at] as const] : [],
+    );
+    expect(stops.length).toBeGreaterThan(0);
+    expect([...rooms, ...vaults, ...stops].filter(([, r]) => getters(r).length > 0).map(([n]) => n)).toEqual([]);
+  });
+
   it("reads each chunk's terrain and decks once, not on each height", () => {
     const reads = { n: 0 };
     const grid: TerrainGrid = { originX: 0, originZ: 0, cell: 10, cols: 3, rows: 3, heights: [0, 1, 2, 1, 2, 3, 2, 3, 4] };
