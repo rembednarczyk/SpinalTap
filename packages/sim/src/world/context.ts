@@ -1,6 +1,6 @@
 import type { TrafficDensity } from "../content/traffic";
 import type { BoardCrime } from "./street-crime-types";
-import type { CameraMode, CrimeKind, DifficultyProfile, DisturbanceKind, DrivingAssist, DomainEvents, DomainState, EntityId, EventBus, InputFrame, MicroEventKind, Vec3 } from "@seki/core";
+import type { CameraMode, CrimeKind, DifficultyProfile, DisturbanceKind, DrivingAssist, DomainEvents, DomainState, EntityId, EventBus, HeatLevel, InputFrame, MicroEventKind, Vec3 } from "@seki/core";
 import type { World } from "miniplex";
 import type { CarActState } from "./vehicle/car-act";
 import type { SeededRandom } from "../rng/seeded-random";
@@ -159,6 +159,8 @@ export interface Offence {
   readonly body?: EntityId;
   /** Whom it was done to (an assault, a murder): one deed costs the street once (ADR-0070). */
   readonly victim?: EntityId;
+  /** The heat a patrol of Tessen seeing it brings at once: its patrol car taken before its crew's eyes (ADR-0116 §6). */
+  readonly seenBySecurity?: HeatLevel;
 }
 
 export interface StreetLog {

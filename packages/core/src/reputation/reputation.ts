@@ -90,7 +90,9 @@ export type ReputationCause =
    */
   | { readonly type: "crime-reported"; readonly crime: CrimeKind; readonly charged?: number }
   | { readonly type: "contract-failed"; readonly kind: ContractKind }
-  | { readonly type: "clinic-purchase"; readonly kind: "cyberware" | "item" };
+  | { readonly type: "clinic-purchase"; readonly kind: "cyberware" | "item" }
+  /** Tessen's patrol car taken (ADR-0116 §6): its locator tells Tessen at once, seen or not. */
+  | { readonly type: "police-car-taken" };
 
 export interface ReputationDelta {
   readonly faction: FactionId;
@@ -177,6 +179,12 @@ const CONTRACT_FAILED: Readonly<Record<ContractKind, readonly ReputationDelta[]>
   sabotage: [{ faction: "fixers", delta: -4 }],
 };
 
+/**
+ * What taking Tessen's patrol car costs with Tessen (ADR-0116 §6, user's decision of 4.12, question 4):
+ * always, as its locator reports it; three from nothing make Tessen wary (-15).
+ */
+export const POLICE_CAR_TAKEN_COST = -5;
+
 /** What the street adds for a clean job (ADR-0070): the quiet kinds of work only. */
 export const CLEAN_JOB_BONUS: Readonly<Partial<Record<ContractKind, number>>> = { eliminate: 2, retrieve: 2 };
 
@@ -234,5 +242,7 @@ export const reputationEffects = (cause: ReputationCause, standing: ReputationSt
       return CONTRACT_FAILED[cause.kind];
     case "clinic-purchase":
       return [{ faction: "clinic", delta: cause.kind === "cyberware" ? 4 : 1 }];
+    case "police-car-taken":
+      return [{ faction: "tessen", delta: POLICE_CAR_TAKEN_COST }];
   }
 };

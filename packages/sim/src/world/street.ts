@@ -14,7 +14,7 @@ import {
 } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity, HackEffects } from "./components";
-import type { SimContext } from "./context";
+import type { Offence, SimContext } from "./context";
 
 /**
  * The street's log of the current step (ADR-0029): noise everybody may react to and the
@@ -30,7 +30,7 @@ export const disturb = (ctx: SimContext, kind: DisturbanceKind, at: Vec3, radius
 };
 
 /** The player did something that is a crime if a civilian, a camera or a patrol sees it. */
-export const offend = (ctx: SimContext, crime: CrimeKind, at: Vec3, body?: EntityId, victim?: EntityId): void => {
+export const offend = (ctx: SimContext, crime: CrimeKind, at: Vec3, body?: EntityId, victim?: EntityId, more?: Pick<Offence, "seenBySecurity">): void => {
   const street = ctx.session.street;
   street.incidents += 1;
   street.offences.push({
@@ -39,6 +39,7 @@ export const offend = (ctx: SimContext, crime: CrimeKind, at: Vec3, body?: Entit
     incident: street.incidents,
     ...(body === undefined ? {} : { body }),
     ...(victim === undefined ? {} : { victim }),
+    ...(more?.seenBySecurity === undefined ? {} : { seenBySecurity: more.seenBySecurity }),
   });
 };
 
