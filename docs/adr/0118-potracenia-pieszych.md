@@ -200,3 +200,56 @@ Weryfikator nie przyjął etapu 1: jeden błąd symulacji, dwa błędy obrazu i 
   - mieszkaniec tłumu: spawn `crowd`, po potrąceniu `unloaded` i spawn `npc` z tym samym `look`, w każdym kroku `struck` i klip, zabity znika z `removed`.
 - `vehicle-strike.test.ts`: spoczynek 0,10 m nad `ground()`, po wstaniu stopy na `ground()`.
 - `engine/test/character-deaths.test.ts`: zabity po rzucie: głowa i biodra przesuwają się o mniej niż 5 cm, rig znika po zapadnięciu.
+
+## Wdrożenie etapu 2 (engine): ragdoll po torze
+
+Część renderera `engine/src/renderer/ragdoll/` za `CharacterViews` (fasada `BabylonRenderer`), bez nowych siatek, materiałów i wywołań rysowania: cząstki ustawiają stawy riga (korzeń, tułów, głowa, uda, kolana, ramiona, łokcie), a ubrany model idzie za nimi przez `HumanoidRetarget`. Symulacja, zapis i złote hashe bez zmian.
+
+- **Ciało (`skeleton.ts`, `verlet.ts`):** 14 cząstek (głowa, szyja między barkami, biodra, barki, łokcie, dłonie, kolana, stopy) i 27 więzów: 21 prętów (kości, tułów jako sztywne pudło z przekątnymi, głowa podparta na barkach) i 6 granic (kolano i łokieć składają się najwyżej do 0,5 rad między kośćmi, kolana i stopy co najmniej 12 cm od siebie). Długości z riga, więc wzorzec stojący spełnia każdy więz. Krok stały 1/60 s, najwyżej 8 kroków na klatkę (dłuższą klatkę przeskakuje, niosąc ciało po torze w całości), 8 przejść więzów na komputerze i 4 na telefonie.
+- **Tułów sztywny (`torso.ts`):** same pręty pozwalały barkom przeskoczyć do lustrzanego ułożenia pudła (szyja leży blisko płaszczyzny bioder i barków), czyli 10 cm przed stawami riga. Po każdym przejściu cząstki tułowia idą na wzorzec obrócony najlepiej dopasowaną rotacją wokół środka masy. Rotacja startuje z przybliżenia z osi pudła, potem z poprzedniej. Wcześniejsza wersja brała ramę wprost z czterech cząstek i pompowała energię na nierównej ziemi: ciało po spoczynku podskakiwało.
+- **Prowadzenie (`drive.ts`):**
+  - w `carried`, `flight` i `slide` środek bioder jest przypięty do `track` w czasie kroku (obie cząstki bioder przesuwane o to samo, para obraca się swobodnie);
+  - na aucie (do ostatniego ciosu części auta) górna połowa nie schodzi niżej niż 10 cm pod biodra i jedzie z nimi: to „maska”, na którą ciało się kładzie;
+  - cios z `hits` kopie najbliższą cząstkę o `dir × speed`, część auta w całości, a droga, ściana i koło ćwiartką (sam styk robią już ziemia i ściany);
+  - `spin` obraca całe ciało wokół osi bioder od wyrzutu do lądowania;
+  - od lądowania ciało obraca się na ziemi wokół bioder do `rest.yaw` (najwyżej 5 rad/s, razem z prędkościami, więc bez szarpnięcia więzów);
+  - po `rest.t` jest wolne i zasypia przy prędkościach poniżej 5 cm/s przez 0,5 s albo po 3 s. Cios koła budzi je znowu.
+- **Ziemia i ściany:**
+  - ziemia to teren NMT z nawierzchnią, tak jak rysuje go obraz (`map.heightAt + liftAt`), ale tylko do 0,3 m od drogi toru. Dalej (most, własna podłoga sceny, poza mapą) bierzemy drogę toru, jak `feetUnder` w symulacji;
+  - ściany to półprzestrzenie z 8 promieni `wallProbe` (bryły sceny i promień symulacji, te same co dla leżących z G-458) z wysokości bioder. Nowe promienie idą po przesunięciu o 0,3 m albo po 0,25 s, nie częściej niż co 0,1 s, czyli do 80 promieni na sekundę na ciało;
+  - tarcie o drogę jest Coulomba (μ 0,6), a tłumienie zabiera 15% prędkości na krok.
+- **Na rig (`pose-rig.ts`):**
+  - korzeń stoi prosto w kierunku postaci pod środkiem bioder, a tułów obraca się wokół bioder (jak w `poseAtCar`);
+  - udo i ramię wskazują od stawu do następnego, ze skrętem takim, żeby kolano zginało się w tył, a łokieć w przód;
+  - podudzie i przedramię zginają się w tej płaszczyźnie, najwyżej o π − 0,5 rad;
+  - głowa idzie wzdłuż szyi, najwyżej 1 rad od jej osi;
+  - stawy riga leżą na cząstkach z dokładnością poniżej 2 cm (test).
+- **Wstawanie (`ragdolls.ts`):** od `up` klip „getup” obraca się wokół bioder tak, żeby leżał jak ragdoll, i wraca do kierunku z symulacji w 1 s (ludzie obracają się, wstając). Poza miesza się z ostatniej pozy ragdolla w 0,3 s. Najdalszy skok stawu na klatkę przy 30 kl./s to 0,31 m, sam klip daje w tym oknie 0,34 m, a bez mieszania skok wynosi 2,05 m.
+- **Potrącony znowu przy wstawaniu:** symulacja wysyła nowy plan od początku (inny tor). Ragdoll startuje wtedy od nowa, z cząstkami tam, gdzie rig był pokazany w ostatniej klatce wstawania (`particlesOfRig`), przesuniętymi w całości na tor. Ciosy, wstawanie i zamrożenie z poprzedniego rzutu przepadają. Bez tego rig leżał w starym miejscu przez cały drugi lot, 15 m od toru, a zabity drugim potrąceniem leżał 15 m od miejsca śmierci.
+- **Zabity:** `despawn("removed")` w trakcie rzutu zostawia ragdoll (`Ragdolls.keep`). `CharacterDeaths` prowadzi go dalej do spoczynku i zapada po `DEATH_LINGER` jak dotąd. To zastępuje trzymanie ostatniej klatki klipu z rundy 2.
+- **Budżet (`QualityTier.ragdolls`):** na low 3 ciała i 4 przejścia, na medium i high 6 i 8. Śpiące się nie liczą. Ciało ponad limit zamraża najstarsze aktywne w bieżącej pozie: jeszcze prowadzone jedzie po torze w całości, a leżące stoi na ziemi.
+- **Tłum:** bez zmian. Potrącony mieszkaniec jest od rundy 2 cywilem z rigiem, więc dostaje ragdoll jak każdy.
+
+### Wzorzec i różnice
+
+- **Werlety z więzami odległości i relaksacją** (Jakobsen 2001, „Advanced Character Physics”, ragdolle Hitman: Codename 47) z granicami stawów jako najmniejszymi odległościami.
+- **Ragdoll prowadzony** (powered/kinematic ragdoll, mieszanie animacji i fizyki jak w active ragdoll i NaturalMotion Euphoria, w uproszczeniu).
+- **Dopasowanie kształtu dla tułowia** (Müller, Heidelberger, Teschner, Gross 2005) z rotacją z „A Robust Method to Extract the Rotational Part of Deformations” (Müller, Bender, Chentanez, Macklin 2016).
+- Różnice:
+  - miednicę prowadzi tor z symulacji, a nie siły ani motory stawów. Symulacja rozstrzyga tor, ciosy, miejsce spoczynku i skutek, a ragdoll tylko układa ciało wokół toru;
+  - krok renderera jest stały i deterministyczny (ten sam plan przy innych klatkach daje te same cząstki, test), ale wynik nie wraca do symulacji: zwłoki i `settle-body` zostają poza zakresem;
+  - zamiast kolizji brył mamy ziemię z NMT i ściany z promieni;
+  - zamiast pełnej fizyki działa budżet zamrażania (ADR-0075 §4);
+  - kierunek leżenia z `rest.yaw` wymusza obrót całego ciała wokół bioder, a nie wynika z dynamiki. Ciało wleczone za biodrami samo układałoby się głową do tyłu.
+
+### Testy (`engine/test/struck-ragdoll.test.ts`, NullEngine)
+
+- biodra riga na torze w `carried`, `flight` i `slide` przy klatkach 1/45 s wobec kroków symulacji 1/60 s (błąd < 5 cm, zmierzony 0);
+- stawy riga na cząstkach (< 2 cm) w locie ze `spin` i na ziemi;
+- po spoczynku ciało zasypia w ciągu 3 s na nierównej ziemi: żadna cząstka pod ziemią, energia 0, głowa w stronę `rest.yaw` (< 0,35 rad), leży (głowa < 0,35 m, biodra < 0,3 m);
+- na pochyleniu 1:8 nie pełznie (< 3 cm);
+- wstawanie bez skoku stawu (< 0,4 m na klatkę przy 30 kl./s);
+- zabity po `removed` zostaje w miejscu spoczynku (biodra < 25 cm od `rest.at`, zmierzone 1 cm), głowa nie idzie w górę, a po zapadnięciu znika;
+- budżet: 7. ciało na komputerze zamraża najstarsze, 4. na telefonie też;
+- potrącony znowu przy wstawaniu (`struck-again.test.ts`): biodra na nowym torze od pierwszej klatki (< 5 cm), zabity leży przy nowym miejscu spoczynku (< 30 cm), kończyny względem bioder nie skaczą (< 25 cm; od pozy leżącej 0,78 m), to samo dla ciała zamrożonego budżetem;
+- stabilność: dt 0,1 s i ściana w poprzek toru przy 4 i 8 przejściach. Bez NaN, pręty rozciągnięte chwilowo najwyżej o 25% przy 8 przejściach i o 50% przy 4, w spoczynku każdy więz w 5%, nic za ścianą.

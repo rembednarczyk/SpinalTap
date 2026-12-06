@@ -2,7 +2,7 @@ import { poseBodyFromClips } from "./clips/body-pose";
 import { type FootfallCount, footfallsOf } from "./footfalls";
 import { poseLegsFromClips } from "./clips/leg-pose";
 import type { AbstractMesh, Scene, Vector3 } from "../babylon";
-import type { AppearanceDescriptor, CarPose, EntityId, Transform } from "@seki/core";
+import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import type { CameraRig } from "../camera/camera-rig";
 import { fadeFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
@@ -25,6 +25,7 @@ import { leaveCar, poseAtCar } from "./clips/car-clips";
 import { carriedShoulder } from "./knockout-carry";
 import { animateKnockout, settleKnockout } from "./knockout-pose";
 import type { HumanoidRetarget } from "./model-rig";
+import { Ragdolls, type RagdollsDeps } from "./ragdoll/ragdolls";
 import { type ScanClass, scanClassOfView } from "./scan-highlight";
 import type { FxActors, ScanVisitor } from "./screen-fx";
 import type { GunKind, WeaponManifest } from "./weapon-mount";
@@ -85,6 +86,11 @@ export interface CharacterViewsDeps {
   readonly wall?: WallProbe;
   /** Character model files in memory at once (`QualityTier.modelFiles`, ADR-0076 stage 4b). */
   readonly modelFiles?: number;
+  /**
+   * The struck's ragdolls (ADR-0118 stage 2): how many run at once (`QualityTier.ragdolls`, ADR-0075
+   * §4; default a computer's) and the drawn ground they lie on; the walls are `wall`'s.
+   */
+  readonly ragdolls?: Omit<RagdollsDeps, "wall">;
 }
 
 /** What the loading screen waits for and what loads after it (ADR-0057, ADR-0076 stage 4a). */
@@ -98,10 +104,6 @@ export interface ModelLoading {
   /** The loaded files' own meshes (characters' and weapons'), whose effects their instances share. */
   meshes(): AbstractMesh[];
 }
-
-/** The old clip's pose of one lying on the road after a car's throw (ADR-0118: sliding to its rest or down), or null. */
-const lyingAfterThrow = (t: Transform): CarPose | null =>
-  t.car?.act === "thrown" && (t.struck?.phase === "slide" || t.struck?.phase === "down") ? t.car : null;
 
 /** The followed character has a body on her shoulder. */
 const carrying = (views: ReadonlyMap<EntityId, CharacterView>, followed: EntityId): boolean => {
@@ -133,8 +135,16 @@ export class CharacterViews implements FxActors {
   private readonly kit: CharacterKit;
   /** Imported models dressed over the rigs, and their pool. */
   private readonly models: CharacterModels;
-  /** Characters playing their death fall after the simulation removed them. */
-  private readonly deaths = new CharacterDeaths((rig) => disposeRig(rig, this.kit, this.models));
+  /** The struck on a car's throw, alive and dead (ADR-0118 stage 2). */
+  private readonly ragdolls: Ragdolls;
+  /** Characters playing their death fall after the simulation removed them; the dead on a throw lie on their ragdolls. */
+  private readonly deaths = new CharacterDeaths(
+    (rig) => {
+      this.ragdolls.drop(rig);
+      disposeRig(rig, this.kit, this.models);
+    },
+    (rig, dt) => this.ragdolls.hold(rig, dt),
+  );
   /** The character the followed one holds in a takedown grab, kept while her clip eases out. */
   private held: EntityId | null = null;
 
@@ -144,6 +154,7 @@ export class CharacterViews implements FxActors {
   constructor(private readonly deps: CharacterViewsDeps) {
     const library = new ModelLibrary(deps.scene, deps.materials, modelBytesOf(deps.scene.getEngine()));
     this.library = library;
+    this.ragdolls = new Ragdolls({ ...deps.ragdolls, ...(deps.wall ? { wall: deps.wall } : {}) });
     this.kit = new CharacterKit({ ...deps, library });
     this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster: (m) => deps.shadow.addCaster(m), scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
   }
@@ -232,12 +243,14 @@ export class CharacterViews implements FxActors {
     this.kit.forget(id);
     // A pooled model must not come back faded on someone else.
     fadeFigure(v.rig.root, 0);
-    const lying = lyingAfterThrow(v.transform);
-    if (fall && lying) {
-      this.deaths.lie(v.rig, lying);
+    // Dead on a car's throw: it lies on its ragdoll where the track ends (ADR-0118), no fall.
+    if (fall && this.ragdolls.keep(v.rig, v.transform)) {
+      this.deaths.lie(v.rig);
     } else if (fall && !v.transform.unconscious) {
+      this.ragdolls.drop(v.rig);
       this.deaths.fall(v.rig);
     } else {
+      this.ragdolls.drop(v.rig);
       disposeRig(v.rig, this.kit, this.models);
     }
   }
@@ -300,6 +313,8 @@ export class CharacterViews implements FxActors {
       // At a car (ADR-0097): seated at the wheel, or getting in or out, from the user's clips.
       if (t.car) poseAtCar(v.rig, t.car);
       else leaveCar(v.rig);
+      // Struck by a car (ADR-0118 stage 2): the ragdoll led by the throw's track, over the clip.
+      this.ragdolls.follow(v.rig, t, dt);
       if (id !== followed && t.grab) this.held = id;
       if (id !== followed) placeBody(v, dt, shoulder !== null, holder?.rig ?? null, this.deps.wall);
     }
