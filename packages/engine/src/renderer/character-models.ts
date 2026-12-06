@@ -85,6 +85,8 @@ export class CharacterModels {
   private readonly dressed = new Map<CharacterRig, Dressed>();
   /** The procedural build's gait of each dressed rig, given back with the model. */
   private readonly builtMasculine = new WeakMap<CharacterRig, boolean | undefined>();
+  /** The procedural build's held left arm (Ume's umbrella) of each dressed rig, given back with the model. */
+  private readonly builtLeftHold = new WeakMap<CharacterRig, CharacterRig["leftHold"]>();
   /** Rigs whose model is still loading, with its file, so a manifest arriving meanwhile does not dress them twice. */
   private readonly loading = new Map<CharacterRig, string>();
   /** Rigs whose model failed to load, until they are dressed or gone (G-807). */
@@ -213,6 +215,7 @@ export class CharacterModels {
     delete rig.hips;
     delete rig.headY;
     if (this.builtMasculine.has(rig)) rig.masculine = this.builtMasculine.get(rig);
+    if (this.builtLeftHold.has(rig)) rig.leftHold = this.builtLeftHold.get(rig) ?? null;
   }
 
   /** Follows the rigs: retargeted bones, springs and faces of the models on screen; lets go of files nobody wears. */
@@ -315,6 +318,10 @@ export class CharacterModels {
     // The model's build decides the gait (a woman on a man's file walks as a man, and the other way).
     this.builtMasculine.set(rig, rig.masculine);
     rig.masculine = retarget.masculine;
+    // The umbrella is a mesh of the rig, hidden with the rest: its hold would keep the model's
+    // empty left hand up at the face, walking and on a bench (G-1154). The arm goes free.
+    if (!this.builtLeftHold.has(rig)) this.builtLeftHold.set(rig, rig.leftHold);
+    rig.leftHold = null;
     // The gun in the model's hand and the garment add-ons on its bones.
     this.deps.loadouts.setModel(rig, { retarget, meshes: model.meshes });
   }
