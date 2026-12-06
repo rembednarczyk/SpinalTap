@@ -33,6 +33,7 @@ import { loadBollardLines, loadFurniture } from "../../osm-import/src/furniture.
 import { groundOverSteps } from "./ground-over-steps";
 import { addedGrassOffGreen, addedPavingOnGreen } from "./added-grass";
 import { addedSolidOverWay } from "./added-solid-over-way";
+import { CONTENT_CARS, cityLaneWorld, staticCarsOnLane } from "./static-car-on-lane";
 import { albedoSurfaces, orthoPavingKeys, pavingAlbedoDrift, planToGrass } from "./paving-albedo";
 import { readMedians } from "../../orto/src/albedo-medians.ts";
 import { readCover } from "../../orto/src/cover.ts";
@@ -2803,6 +2804,8 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "added-paving-on-green": () => addedPavingOnGreen(ADDED_AREAS, MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
   /** A building the curator added to the map whose ring, also off the map, takes in an OSM way open to the sky: a solid across a street or a flight (G-677, `added-solid-over-way.ts`). */
   "added-solid-over-way": () => addedSolidOverWay(ADDED_AREAS, extractFeatures(SOURCE_OSM).lines),
+  /** A car with physics the content stands for good whose footprint reaches onto a lane of an OSM road for cars, a nameless one too, off the map's car parks (G-1143, k1440, `static-car-on-lane.ts`). */
+  "static-car-on-lane": () => staticCarsOnLane(CONTENT_CARS, cityLaneWorld(SOURCE_OSM)),
   /** A paving the renderer lays whose brightness against the lawns is off the orthophoto's committed medians by over 0.25, the fountains' floor aside (G-734, `paving-albedo.ts`). */
   "paving-albedo-drift": () => {
     const medians = readMedians();
