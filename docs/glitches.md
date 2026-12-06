@@ -2853,7 +2853,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1155 Diody drona wiszą obok modelu jako kwadraty i nie błyskają
 - Ważność: S3 · Zasięg: drony w całym mieście (zrzut użytkownika 6.12: Krakowskie Przedmieście, dron z czerwonym pancerzem)
 - Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/dron-diody-6-12.jpg): światła drona (zielone i czerwone diody) są osobnymi kwadratami odsuniętymi od bryły, a nie częścią modelu, i świecą stale. Oczekiwane: diody wkomponowane w model (w ramiona i obudowę silników, kadłub), światła pozycyjne błyskają (lotnictwo: stałe czerwone i zielone na burtach plus białe lub czerwone błyski antykolizyjne). Dziś drone-lenses.ts wycina światła modelu i rysuje je jako soczewki, a błyska tylko pasek patrolu; światła na wentylatorach są stałe. Do sprawdzenia: przesunięcie soczewek względem bryły (skala, LOD blisko i daleko, model tools/city_drones.py). Test przyjęcia: każda soczewka leży na powierzchni swojej części modelu (odległość od siatki poniżej kilku cm), światła antykolizyjne błyskają (test fazy w czasie), zrzut drona blisko i z ulicy przed i po.
-- Status: zgłoszone
+- Status: w PR #1480; wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1156 Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
@@ -2895,6 +2895,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1162 Siedzący NPC na ławce i w trawie na stołku-skrzynce
 - Ważność: S3 · Zasięg: siedzący przechodnie na zewnątrz: ławki (np. Krakowskie, Plac Litewski), punkt (62, -31) w trawie
 - Opis: Pod postacią siedzącą na ławce widać stołek-skrzynkę, a przy (62, -31) postać siedzi na samym stołku w trawie. Przyczyna wg G-1154: renderer dokłada rekwizyt z propsOf("sit"), a seat: "scene" ustawia się tylko w metrze. Zrzut użytkownika z G-1154 i zrzuty scratchpad g1154-shots (lawka-118, lawka-62).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1163 Wieszak paczki drona kuriera nie sięga kadłuba
+- Ważność: S4 · Zasięg: drony kurierskie (delivery), wszystkie LOD
+- Opis: Wieszak paczki kończy się 12-24 cm pod kadłubem, paczka wisi w powietrzu bez połączenia. Znalezisko przy naprawie G-1155 (PR #1480), tools/city_drones.py.
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
