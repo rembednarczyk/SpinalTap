@@ -2839,6 +2839,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1150 enterMapTiles: równoległe wywołanie kończy się sukcesem przed wejściem kafli i nie widzi błędu
+- Ważność: S4 · Zasięg: rejestr kafli przy częściowym starcie (B3c6)
+- Opis: Drugie wywołanie z kaflami w drodze filtruje je przez ask() i od razu się spełnia; wołający po await może czytać ducha (v1453). Przed B3c6 wspólna obietnica na kafel albo sprawdzenie has().
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1151 ci-scope nie puszcza smoke e2e przy zmianie ścieżki rozruchu w sim (@seki/sim/map-tiles)
+- Ważność: S4 · Zasięg: CI, PR zmieniające packages/sim/src/content/lublin/tiles.ts
+- Opis: PR #1453 zmienia funkcję wołaną przez boot.ts, a ci-scope ocenia: no e2e, nothing a browser draws changed. Rozruch sprawdza tylko lokalny smoke autora (v1453).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
