@@ -1,0 +1,262 @@
+import { type EntityId, bodySpec } from "@seki/core";
+import { TRAFFIC_ROUTES, pointAt, projectOn } from "../content/traffic";
+import { slice } from "../content/traffic-lane";
+import type { Entity } from "../world/components";
+import type { SimContext, System } from "../world/context";
+import { driveHeightAt } from "../world/drive-surface";
+import { type LanePath, type LanePoint, lanePath, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
+import { type Obstacle, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+import { pullOver } from "../world/police-kerb";
+import { PATROL_RADIUS, patrolAt, patrolBeats, patrolId } from "../world/police-patrol";
+import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
+import { v3 } from "../world/vehicle/frame";
+import { type CarState, forwardSpeed, newCar } from "../world/vehicle/state";
+import { placeEntity } from "../world/vehicle/world-car";
+import { worldTimeScale } from "./ability-system";
+import { inPlayerView } from "./crime-system";
+
+/*
+ * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
+ * `police-unit.ts`). A call goes to the free patrol with the quickest way to it along the lane graph
+ * (A*, `police-lanes.ts`) if that way is `NEAR_UNIT` long at most; else the patrol of the nearest beat
+ * comes in from a lane 120-260 m of driving short of the call, out of the player's sight. LOD of the
+ * simulation (as the traffic's, ADR-0050, and a patrol's, G-1147): within `PATROL_RADIUS` of the player
+ * the unit is a car with physics its driver drives (`police-driver.ts`); further off, or kept off a while
+ * after it got stuck, it drives on along its way with no body, at its routes' speeds. It becomes a body
+ * and stops being one only out of her sight. Before the vehicle system, which drives the cars by their
+ * controls. No randomness: the ties go to the lower beat, route and arc length.
+ */
+
+/** A patrol answers when its way to the call is this long at most (m): else a unit comes in nearer (ADR-0116 §4). */
+const NEAR_UNIT = 400;
+/** A unit coming in starts this far of driving short of the call (m), the nearest to `COME_IN.best` it can. */
+const COME_IN = { least: 120, most: 260, best: 200 } as const;
+/** It has arrived within this much of its way's end (m), slower than this (m/s). */
+const ARRIVED = { gap: 4, speed: 1.5 } as const;
+/** The timed stages (s): stopping, the crew getting out, securing a crime's place (§4: some 60 s), getting back in. */
+const STAGE_SECONDS: Readonly<Partial<Record<PoliceStage, number>>> = { arrive: 1, dismount: 2, engage: 60, remount: 2 };
+/** Driving, it has not got on for this long (s): it gives up the physics where nobody sees it and drives on unseen this long (s). */
+const STUCK_AFTER = 6;
+const GHOST = 5;
+/** Within this share of the radius it neither comes nor goes in her sight (the traffic's `SEEN_SHARE`). */
+const SEEN_SHARE = 0.6;
+/** Back on its beat in her sight, it drives on along it this far before it leaves her view to the traffic (m). */
+const BEAT_ON = 200;
+
+type Car = Entity & { car: CarState };
+type Flat = { readonly x: number; readonly z: number };
+
+const carOf = (ctx: SimContext, id: EntityId): Car | null => (ctx.world.with("car").entities.find((e) => e.id === id) as Car | undefined) ?? null;
+const flat = (a: Flat, b: Flat): number => Math.hypot(a.x - b.x, a.z - b.z);
+const lanePoint = (at: LanePoint): Flat => pointAt(TRAFFIC_ROUTES[at.route]!.points, at.s);
+
+/** Would the player see a unit come or go at `p`? */
+const watched = (ctx: SimContext, player: Entity | null, p: Flat): boolean =>
+  player !== null && flat(p, player.position) < PATROL_RADIUS * SEEN_SHARE && inPlayerView(ctx, player, { x: p.x, y: player.position.y, z: p.z });
+
+/** Is the ground under `p` in memory (a chunk loaded): the physics needs it. */
+const loaded = (ctx: SimContext, p: Flat): boolean => {
+  const chunk = ctx.streamer.chunkIdAt({ x: p.x, y: 0, z: p.z });
+  return chunk !== "" && ctx.streamer.isLoaded(chunk);
+};
+
+/** Where the patrol of beat `unit` is: on the street as the traffic drives it, else where its timetable puts it. */
+const patrolPoint = (ctx: SimContext, unit: number): { at: LanePoint; live: Entity | null } => {
+  const live = ctx.world.with("vehicle").entities.find((e) => e.id === patrolId(unit)) ?? null;
+  if (live) return { at: { route: live.vehicle.route, s: live.vehicle.s }, live };
+  const p = patrolAt(ctx.seed, unit, ctx.state.domain.clock);
+  return { at: { route: p.route, s: p.s }, live: null };
+};
+
+type Answer = { readonly unit: number; readonly path: LanePath; readonly live: Entity | null };
+
+/** The free patrol with the quickest way to `goal` (the lower beat on a tie), if `NEAR_UNIT` long at most. */
+const nearestPatrol = (ctx: SimContext, goal: LanePoint, free: readonly number[]): Answer | null => {
+  let best: Answer | null = null;
+  for (const unit of free) {
+    const { at, live } = patrolPoint(ctx, unit);
+    const path = laneRoute(at, goal);
+    if (path && path.length <= NEAR_UNIT && (!best || path.cost < best.path.cost)) best = { unit, path, live };
+  }
+  return best;
+};
+
+/** A unit coming in from further off: the patrol of the beat nearest the call, on a lane `COME_IN` of driving short of it, out of her sight. */
+const comingIn = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal: LanePoint, free: readonly number[]): Answer | null => {
+  const starts = startsToward(goal, COME_IN.least, COME_IN.most).filter(({ at }) => !watched(ctx, player, lanePoint(at)));
+  starts.sort((a, b) => Math.abs(a.length - COME_IN.best) - Math.abs(b.length - COME_IN.best) || a.at.route - b.at.route || a.at.s - b.at.s);
+  const from = starts[0];
+  const path = from ? laneRoute(from.at, goal) : null;
+  if (!path) return null;
+  // The patrol leaves its beat unseen, or another goes.
+  const units = free.flatMap((unit) => {
+    const p = patrolPoint(ctx, unit);
+    return p.live && watched(ctx, player, p.live.position) ? [] : [{ unit, d: flat(lanePoint(p.at), call.at), live: p.live }];
+  });
+  units.sort((a, b) => a.d - b.d || a.unit - b.unit);
+  const pick = units[0];
+  if (!pick) return null;
+  if (pick.live) {
+    ctx.world.remove(pick.live);
+    ctx.streamer.streamedOut.add(pick.live.id);
+  }
+  return { unit: pick.unit, path, live: null };
+};
+
+/** The unit's car with physics at its place on its way, at `speed` along it: its body, its driver at the stick. */
+const embody = (ctx: SimContext, u: PoliceUnit, speed: number): Car => {
+  const p = poseOn(u.path, u.along);
+  const yaw = Math.atan2(p.tx, p.tz);
+  const ground = driveHeightAt(ctx.streamer.ground, p.x, p.z);
+  const car = newCar("tessen-hover", p.x, ground, p.z, yaw);
+  car.vel = v3(p.tx * speed, 0, p.tz * speed);
+  const at = { x: p.x, y: ground, z: p.z };
+  const velocity = { x: p.tx * speed, y: 0, z: p.tz * speed };
+  const e = ctx.world.add({ id: u.id, position: at, prevPosition: at, yaw, prevYaw: yaw, pitch: 0, velocity, view: { kind: "vehicle", model: "tessen-hover", tint: 0 }, car, police: u }) as Car;
+  placeEntity(e, car);
+  e.prevPosition = { ...e.position };
+  ctx.streamer.streamedOut.delete(u.id);
+  return e;
+};
+
+const disembody = (ctx: SimContext, e: Car): void => {
+  ctx.world.remove(e);
+  ctx.streamer.streamedOut.add(e.id);
+};
+
+/** Answers a call: the nearest free patrol, or one coming in; none at all with `MAX_UNITS` out or no lane near the call. */
+const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall): void => {
+  const d = ctx.session.police;
+  const near = nearestLanePoint(call.at.x, call.at.z);
+  if (d.units.length >= MAX_UNITS || !near) return;
+  const goal = { route: near.route, s: near.s };
+  const free = patrolBeats()
+    .map((b) => b.unit)
+    .filter((unit) => !onCall(d, unit));
+  const answer = nearestPatrol(ctx, goal, free) ?? comingIn(ctx, player, call, goal, free);
+  if (!answer) return;
+  const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
+  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, input: PARKED_INPUT };
+  d.units.push(u);
+  // A patrol on the street becomes the car on the call where it drives, as it drives.
+  if (answer.live?.vehicle) {
+    const v = answer.live.vehicle.v;
+    ctx.world.remove(answer.live);
+    embody(ctx, u, v);
+  }
+};
+
+/** What stands or drives on a unit's way: the traffic's vehicles, the cars with physics, the bodies on their feet. */
+const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
+  const out: Obstacle[] = [];
+  for (const v of ctx.world.with("vehicle")) {
+    const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
+    out.push({ x: v.position.x, z: v.position.z, vx: tx * v.vehicle.v, vz: tz * v.vehicle.v, w: v.vehicle.half.w, l: v.vehicle.half.l });
+  }
+  for (const c of ctx.world.with("car")) {
+    if (c.id === self) continue;
+    const half = bodySpec(c.car.model).half;
+    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z });
+  }
+  for (const b of ctx.world.with("body")) {
+    if (b.seated !== undefined) continue;
+    out.push({ x: b.position.x, z: b.position.z, vx: b.velocity?.x ?? 0, vz: b.velocity?.z ?? 0, w: b.body.radius, l: b.body.radius });
+  }
+  return out;
+};
+
+/** Done with the call: off the street out of her sight, back to the traffic on its beat's timetable (`RESYNC`). */
+const release = (ctx: SimContext, u: PoliceUnit): void => {
+  const e = carOf(ctx, u.id);
+  if (e) disembody(ctx, e);
+  const d = ctx.session.police;
+  d.units = d.units.filter((o) => o !== u);
+};
+
+/** The way back to the nearest point of its beat, from where it stands. */
+const wayBack = (u: PoliceUnit, here: Flat): LanePath | null => {
+  const route = patrolBeats()[u.unit]!.route;
+  const from = nearestLanePoint(here.x, here.z);
+  const to = projectOn(TRAFFIC_ROUTES[route]!.points, here.x, here.z);
+  return from ? laneRoute({ route: from.route, s: from.s }, { route, s: to.s }) : null;
+};
+
+/** On along its beat from where its way back ended. */
+const beatOn = (u: PoliceUnit, here: Flat): LanePath => {
+  const r = TRAFFIC_ROUTES[patrolBeats()[u.unit]!.route]!;
+  const s = projectOn(r.points, here.x, here.z).s;
+  const points = slice(r.points, s, Math.min(r.length, s + BEAT_ON));
+  return lanePath(points, points.map(() => r.speed));
+};
+
+/** The next stage after the one done. */
+const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat): void => {
+  const order: readonly PoliceStage[] = ["respond", "arrive", "dismount", "engage", "remount", "return"];
+  if (u.stage === "return") {
+    // Back on its beat: gone to the traffic out of her sight, else on along the beat once, then gone.
+    if (!watched(ctx, player, here) || u.left < 0) return release(ctx, u);
+    [u.path, u.along, u.left] = [beatOn(u, here), 0, -1];
+    return;
+  }
+  if (u.stage === "remount") {
+    const back = wayBack(u, here);
+    if (!back) return release(ctx, u);
+    [u.stage, u.path, u.along, u.left] = ["return", back, 0, 0];
+    return;
+  }
+  u.stage = order[order.indexOf(u.stage) + 1]!;
+  u.left = STAGE_SECONDS[u.stage] ?? 0;
+};
+
+/** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
+const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car | null, dt: number): boolean => {
+  if (!body) {
+    u.along = Math.min(u.path.length, u.along + speedOn(u.path, u.along) * dt);
+    return u.along >= u.path.length - ARRIVED.gap;
+  }
+  const car = body.car;
+  u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along);
+  u.input = pursue(car, u.path, u.along, speedOn(u.path, u.along), gapAhead(car, u.path, u.along, obstacles(ctx, u.id)));
+  const v = forwardSpeed(car);
+  u.stuck = Math.abs(v) < 0.5 && u.input.throttle > 0 ? u.stuck + dt : 0;
+  if (u.stuck > STUCK_AFTER && !watched(ctx, player, car.pos)) {
+    disembody(ctx, body);
+    [u.stuck, u.ghost] = [0, GHOST];
+  }
+  return u.path.length - u.along <= ARRIVED.gap && Math.abs(v) < ARRIVED.speed;
+};
+
+/** One step of a unit: its body come or gone with the player's distance (LOD), then its stage. */
+const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: number): void => {
+  const was = carOf(ctx, u.id);
+  const here: Flat = was ? was.car.pos : poseOn(u.path, u.along);
+  u.ghost = Math.max(0, u.ghost - dt);
+  const near = player !== null && flat(here, player.position) <= PATROL_RADIUS && loaded(ctx, here);
+  const driving = u.stage === "respond" || u.stage === "return";
+  if (was && !near && !watched(ctx, player, here)) disembody(ctx, was);
+  else if (!was && near && u.ghost <= 0 && !watched(ctx, player, here)) embody(ctx, u, driving ? speedOn(u.path, u.along) : 0);
+  const body = carOf(ctx, u.id);
+  if (driving) {
+    if (drive(ctx, player, u, body, dt)) next(ctx, player, u, body ? body.car.pos : poseOn(u.path, u.along));
+    return;
+  }
+  u.input = PARKED_INPUT;
+  u.left -= dt;
+  if (u.left <= 0) next(ctx, player, u, here);
+};
+
+/**
+ * The calls of the step answered, then every unit on one stepped in id order (ADR-0116 stage 5a).
+ * Nothing to do (no call, nobody out): nothing read.
+ */
+export const policeCallSystem: System = {
+  name: "police-calls",
+  run(ctx) {
+    const d = ctx.session.police;
+    if (d.calls.length === 0 && d.units.length === 0) return;
+    const player = ctx.session.gameOver ? null : (ctx.world.with("player").first ?? null);
+    for (const call of d.calls.splice(0)) dispatch(ctx, player, call);
+    const dt = ctx.dt * worldTimeScale(ctx);
+    for (const u of [...d.units].sort((a, b) => a.id - b.id)) stepUnit(ctx, player, u, dt);
+  },
+};

@@ -1,4 +1,5 @@
 import type { ActivityId, CarPose, EnemyTypeId, EntityId, FactionId, Health, LevelBand, Slope, StyleKind, Vec3, VehicleModel, ViewDescriptor } from "@seki/core";
+import type { PoliceUnit } from "../police-unit";
 import type { CarState } from "../vehicle/state";
 import type { EjectedDriver } from "../vehicle/thrown-types";
 import type { Struck } from "../vehicle/thrown-types";
@@ -174,6 +175,8 @@ export interface Entity {
   struck?: Struck;
   /** A car with its physics (ADR-0097): the player's, or one she left. Not saved. */
   car?: CarState;
+  /** A patrol car of Tessen's on a call (ADR-0116 stage 5a): its unit, whose driver sets its controls. Not saved. */
+  police?: PoliceUnit;
   /** A parked car's solid (ADR-0050) she can break into (ADR-0097): which, its body and facing. A static prop, not saved. */
   parkedCar?: ParkedCarRef;
 }

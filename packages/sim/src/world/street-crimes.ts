@@ -1,3 +1,4 @@
+import { callPolice } from "./police-unit";
 import {
   ASSIST_STANDING,
   type ContractSiteId,
@@ -188,7 +189,11 @@ export const closeCrime = (ctx: SimContext, run: MicroEventRun, outcome: "won" |
   // A deal taken down with none of the dealers alerted (§3, organized crime in CP2077).
   const eddies = run.kind === "deal" && !run.alarmed ? Math.round(pay * (1 + QUIET_DEAL_BONUS)) : pay;
   ctx.state.domain = { ...d, streetCrimes: closeStreetCrime(d.streetCrimes, run.crime.id, foiled) };
-  if (foiled) adjustReputation(ctx, "tessen", TESSEN_FOIL_STANDING);
+  if (foiled) {
+    adjustReputation(ctx, "tessen", TESSEN_FOIL_STANDING);
+    // Tessen sends a patrol car to secure the place (ADR-0116 §4, stage 5a).
+    callPolice(ctx.session.police, run.at);
+  }
   if (outcome === "won" && run.kind !== "aid" && heldBy(run.crime.district)) {
     ctx.state.domain = { ...ctx.state.domain, gangStandings: grudgeAfter(ctx.state.domain.gangStandings, "hebi", run.crime.district, "foil") };
   }
