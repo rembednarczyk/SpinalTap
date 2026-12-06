@@ -176,7 +176,7 @@ describe("Tessen's patrol car taken and driven (ADR-0116 stage 3)", () => {
     const cars = session.sim.snapshot(null, "t", "").cars!;
     expect(cars.map((c) => [c.model, c.driving, c.repulsors?.length, c.locator !== undefined])).toEqual([["tessen-hover", true, 4, true]]);
     expect(run()).toBe(first);
-    // The place stays empty: no patrol car stands there again.
-    expect([...session.sim.world].filter((e) => e.view?.kind === "vehicle" && e.view.model === "tessen-hover")).toHaveLength(1);
+    // The place stays empty: no patrol car stands there again (the patrols driving their beats are the traffic's, G-1147).
+    expect([...session.sim.world].filter((e) => e.view?.kind === "vehicle" && e.view.model === "tessen-hover" && !e.vehicle?.patrol)).toHaveLength(1);
   }, 20_000);
 });
