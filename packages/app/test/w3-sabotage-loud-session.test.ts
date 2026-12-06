@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import {
   type AudioCue,
   type DomainState,
@@ -31,7 +31,7 @@ import {
   tessenSquadBack,
 } from "@seki/sim";
 import { translateText } from "@seki/ui";
-import { frame, objective, setup, steps, teleport } from "./story-helpers";
+import { buildCity, CITY_BUILD_MS, frame, objective, setup, steps, teleport } from "./story-helpers";
 import type { GameSession } from "../src/game-session";
 import { SIREN_PERIOD } from "../src/presenters/w3-mission";
 
@@ -109,6 +109,9 @@ const setDomain = (session: GameSession, change: (d: DomainState) => DomainState
   const holder = (session.sim as unknown as Holder).holder;
   holder.domain = change(holder.domain);
 };
+
+// The city's first build is the file's fixture, not its first test's (ADR-0083, bramka czasu 6.12).
+beforeAll(buildCity, CITY_BUILD_MS);
 
 describe("W-3's sabotage, the loud way, in a session (ADR-0082 stage 3b)", () => {
   it("loud: the charges raise the alarm, three on the line, the blast out of the hall, paid the loud rate, Tessen hunts her", async () => {
