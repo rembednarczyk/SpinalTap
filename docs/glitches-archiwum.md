@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1143 Brak kontroli skanu: auto z fizyką postawione przez treść na pasie drogi
+- Ważność: S4 · Zasięg: skan glitchy, całe miasto
+- Opis: Propozycja kuratora k1440: rodzaj static-car-on-lane w tools/glitch-scan; obrys auta z fizyką postawionego na stałe przez treść gry nachodzi na pas drogi dla aut z OSM (także bez nazwy; pas = oś ± lanes × 3,25/2 albo szerokość BDOT10k), wyjątki: parkingi z mapy i drogi parking:*. Dziś 0 miejsc (radiowóz przeniesiony na parking w #1440), na łącznicy w40052407 był 1.
+- Status: naprawione (6.12, #1469 scalony); wcześniej: w naprawie; wcześniej: nowy
+- Pakiet właściciela: tools
+
 ### G-1147 Ruch off wyłącza patrole Tessenu i reakcję na widok gracza
 - Ważność: S4 · Zasięg: ustawienie gęstości ruchu off (TRAFFIC_RANGE.off radius 0), po PR #1444
 - Opis: Patrole jadą tylko w zasięgu ruchu; przy off nie ma ich wcale, więc heat od widoku patrolu (ADR-0116 §5 pkt 2) zależy od ustawienia wydajności. Do decyzji w ADR (v1444).
