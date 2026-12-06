@@ -1,7 +1,7 @@
 import { type EntityId, type Vec3, vehicleSpec } from "@seki/core";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
-import { toWorld } from "./frame";
+import { cross, toWorld } from "./frame";
 import { type CarState, mountOf } from "./state";
 import { blow, driverOf, kill, laterDraw } from "./strike";
 import { WHEEL_RISK } from "./strike-risk";
@@ -12,6 +12,8 @@ import type { CarGround } from "./suspension";
  * corpse. The body is a low bump in the ground its wheels see, so the springs lift the car over it
  * (a short jolt, no roll-over); each wheel strikes it once a pass, as it rolls onto it, never the
  * car's body every step. The car's body passes over the lying (`collideBodies` leaves them be).
+ * A standing car does not strike a body by or under its wheels (verifier of #1427): only a wheel
+ * rolling onto it does (`runOverLying`).
  */
 
 /** The lying body as a bump: its top over the road and its half thickness across (m), the tyre's half width. */
@@ -23,6 +25,8 @@ const RELEASE = 0.3;
 const HALF_LENGTH = 0.85;
 /** Bodies this far from the car's centre are looked at (m). */
 const REACH = 6;
+/** A wheel slower than this over the road (m/s) rolls onto a body without a blow: a car creeping, settling or rocking on its springs. */
+export const ROLLING = 0.3;
 
 /** Someone lying where a wheel may go over them, with their axis on the ground. */
 export interface Lying {
@@ -98,35 +102,45 @@ export const bumpyGround = (g: CarGround, lying: readonly Lying[]): CarGround =>
 /**
  * Each wheel rolling onto a lying body this step strikes it once (ADR-0118): the event, and for the
  * living a blow of `WHEEL_RISK` from its own stream; a struck figure's run takes the blow and, killed,
- * stays down. A wheel off the body may strike it again on another pass.
+ * stays down. Rolling onto it: this step's way of the wheel comes within the bump's reach of the
+ * body's axis from out of it, its tread (the car's velocity at the wheel, the turn included) at
+ * `ROLLING` or faster. A wheel on the body when the car first sees it there (it fell, was put down or
+ * landed by a standing car), or creeping onto it slower, is on it without a blow, so the jolt of
+ * the bump appearing under a standing car strikes nobody. A wheel stays on the body till it is a
+ * margin farther off than it came on; off it, it may strike it again on another pass.
  */
 export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lying: readonly Lying[]): void => {
-  if (car.wheels.length === 0 || lying.length === 0) return;
+  if (car.wheels.length === 0 || lying.length === 0) {
+    delete car.under;
+    return;
+  }
   const spec = vehicleSpec(car.model);
   const speed = Math.hypot(car.vel.x, car.vel.z);
   // By the body's id: someone killed under a wheel is a corpse of the same id after the step, and the wheel stays on it.
   const under = car.under ?? new Map<EntityId, number>();
   const seen = new Set<EntityId>();
   for (const l of lying) {
-    const was = under.get(l.e.id) ?? 0;
+    const known = under.get(l.e.id);
+    const was = known ?? 0;
     seen.add(l.e.id);
     let mask = 0;
     for (let i = 0; i < car.wheels.length; i++) {
       const m = toWorld(car.q, mountOf(spec, i));
+      const turn = cross(car.ang, m);
+      const v = { x: car.vel.x + turn.x, z: car.vel.z + turn.z };
       const now = { x: car.pos.x + m.x, z: car.pos.z + m.z };
-      const before = { x: now.x - car.vel.x * ctx.dt, z: now.z - car.vel.z * ctx.dt };
+      const before = { x: now.x - v.x * ctx.dt, z: now.z - v.z * ctx.dt };
       // On it from within the bump's reach; off it only past a margin more (hysteresis: a wheel at the body's end does not strike twice).
       const on = was & (1 << i);
       if (betweenSegments(before, now, l.a, l.b) >= BUMP.radius + TYRE_HALF + (on ? RELEASE : 0)) continue;
       mask |= 1 << i;
-      if (!on) wheelOver(ctx, self, l.e, i, speed, { x: now.x, y: l.y, z: now.z });
+      if (!on && known !== undefined && Math.hypot(v.x, v.z) >= ROLLING) wheelOver(ctx, self, l.e, i, speed, { x: now.x, y: l.y, z: now.z });
     }
-    if (mask) under.set(l.e.id, mask);
-    else under.delete(l.e.id);
+    // Every body in reach is kept, the wheels off it too: one seen first is told from one rolled onto.
+    under.set(l.e.id, mask);
   }
   for (const id of [...under.keys()]) if (!seen.has(id)) under.delete(id);
-  if (under.size > 0) car.under = under;
-  else delete car.under;
+  car.under = under;
 };
 
 const DOWN: Vec3 = { x: 0, y: -1, z: 0 };

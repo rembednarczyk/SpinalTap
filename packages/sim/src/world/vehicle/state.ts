@@ -86,8 +86,8 @@ export interface CarState {
   /** The repulsors of a car on them (`hover.ts`); absent on wheels. */
   hover?: HoverState;
   /**
-   * The lying bodies its wheels are on now, by id: a bit a wheel (`run-over.ts`, ADR-0118), each striking
-   * once a pass. Not saved: a loaded car is on nobody.
+   * The lying bodies in its reach, by id, with a bit for each wheel on one now (`run-over.ts`, ADR-0118):
+   * a wheel strikes once a pass, rolling onto one it has seen. Not saved: a loaded car is on nobody.
    */
   under?: Map<EntityId, number>;
 }
