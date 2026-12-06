@@ -45,6 +45,8 @@ Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
 
 ## Później
 
+- **[6.12, prośba użytkownika] Zderzenie uszkadza oba auta.** „Uderzenie w inny samochód powinno uszkodzić również i jego.” Dziś obrażenia (`takeHit`, ADR-0097 §5) bierze tylko auto, które w pętli `vehicle-system.ts` wykryło uderzenie: auto z ruchu (encja `vehicle`, `collideTraffic`) nie ma licznika uszkodzeń, a zaparkowane auto po uderzeniu (`collideBodies`) też nic nie traci. Do zrobienia: energię zderzenia dzielić między oba auta (np. według mas i prędkości względnej, jak impuls w zderzeniu niesprężystym), auto z ruchu z licznikiem uszkodzeń (dym, utrata mocy, wrak zatrzymuje się na pasie), zaparkowane jak każde auto gracza; zdarzenie `VehicleHit` dla obu stron. Zmiana symulacji: złoty hash, osobny PR, change-verifier. Zgrać z potrąceniami (ADR-0118, `packages/sim/src/world/vehicle`), które idą teraz w tym samym obszarze.
+
 ### Z „Następne” sprzed 1.12 (bez zmian treści, kolejność dawna)
 
 Przegląd sekcji z 30.11 (status każdej pozycji, propozycje archiwum i scaleń): `docs/plany/przeglad-backlogu-30-11.md`.
