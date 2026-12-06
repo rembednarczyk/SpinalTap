@@ -50,6 +50,7 @@ export const plContent = {
   // Obezwładnienia (ADR-0065, ADR-0075): klawisz interakcji chwyta; w chwycie ogłusza, a atak zabija.
   "prompt.takedown": "Chwyć",
   "prompt.car.take": "Przejmij auto",
+  "prompt.car.takePolice": "Przejmij radiowóz",
   "prompt.car.exit": "Wysiądź",
   "prompt.car.break": "Włam się do auta",
   "prompt.grab": "Ogłusz",

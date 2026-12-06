@@ -59,6 +59,18 @@ export const reportCrime = (heat: HeatState, crime: CrimeKind, faction: FactionI
   };
 };
 
+/**
+ * Tessen's patrol car taken (ADR-0116 §6): its crew seeing it brings the heat up to 2 at once (a
+ * witness of the street, one of Tessen's patrol that is not the crew, reports a theft: 1), and for
+ * `POLICE_LOCATOR_SECONDS` after the taking its locator keeps Tessen in contact with the car.
+ */
+export const POLICE_CREW_HEAT: HeatLevel = 2;
+export const POLICE_LOCATOR_SECONDS = 30;
+
+/** The heat at least at `level` (a report already made raised it): contact where it was, the level's search clock. */
+export const heatAtLeast = (heat: HeatState, level: HeatLevel): HeatState =>
+  heat.level >= level ? heat : { ...heat, level, searching: false, searchLeft: HEAT_SEARCH_SECONDS[level], cooldown: HEAT_REPORT_COOLDOWN };
+
 /** Someone of the hunting security sees the player: contact, the search clock starts over. */
 export const heatContact = (heat: HeatState, at: Vec3): HeatState =>
   heat.level === 0 ? heat : { ...heat, searching: false, lastKnown: at, searchLeft: HEAT_SEARCH_SECONDS[heat.level] };

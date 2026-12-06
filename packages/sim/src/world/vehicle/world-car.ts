@@ -6,6 +6,7 @@ import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, pushCircleOut } from "../solids";
 import { type V3, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
 import { restOf, roofOf } from "./body";
+import { driveModeOf } from "./drive-mode";
 import type { CarState } from "./state";
 import { isLying } from "./run-over";
 import { type Contact, RUN_OVER, strikeBody } from "./strike";
@@ -37,8 +38,7 @@ export const catchFallen = (ctx: SimContext, car: CarState): boolean => {
   const rest = restOf(car.model);
   if (car.pos.y - rest > lowestDriveHeightAt(g, car.pos.x, car.pos.z) - UNDER) {
     // On all four wheels, or all four repulsors over the ground within their reach.
-    const stands = car.hover ? car.hover.repulsors.every((r) => r !== null) : car.wheels.every((w) => w.contact !== null);
-    if (stands) car.stood = { pos: { ...car.pos }, q: { ...car.q } };
+    if (driveModeOf(car).stands(car)) car.stood = { pos: { ...car.pos }, q: { ...car.q } };
     return false;
   }
   const back = car.stood ?? { pos: v3(car.pos.x, driveHeightAt(g, car.pos.x, car.pos.z) + rest, car.pos.z), q: fromYaw(attitude(car.q).yaw) };
@@ -49,6 +49,18 @@ export const catchFallen = (ctx: SimContext, car: CarState): boolean => {
   car.hold = null;
   for (const w of car.wheels) w.omega = 0;
   return true;
+};
+
+/** How far a point on the ground is from the car's box (its footprint, 0 inside): she reaches a door within a few metres of it. */
+export const sideGap = (car: CarState, at: { readonly x: number; readonly z: number }): number => {
+  const half = bodySpec(car.model).half;
+  const yaw = attitude(car.q).yaw;
+  const dx = at.x - car.pos.x;
+  const dz = at.z - car.pos.z;
+  const [tx, tz] = [Math.sin(yaw), Math.cos(yaw)];
+  const fwd = Math.abs(dx * tx + dz * tz) - half.z;
+  const lat = Math.abs(dx * tz - dz * tx) - half.x;
+  return Math.hypot(Math.max(fwd, 0), Math.max(lat, 0));
 };
 
 /** Circles along the body (its half width each) standing in for its box against the solids. */
@@ -86,7 +98,7 @@ const carriageway = (col: Collider, x: number, z: number): boolean => {
  */
 export const collideSolids = (ctx: SimContext, car: CarState): number => {
   // On repulsors the field under the body counts as the body down to the road (ADR-0116 §3 pkt 10).
-  const floor = car.pos.y - restOf(car.model);
+  const floor = driveModeOf(car).groundUnder(car);
   const roof = floor + roofOf(car.model) + 0.3;
   const index = solidIndexOf(ctx.world);
   let push = v3(0, 0, 0);

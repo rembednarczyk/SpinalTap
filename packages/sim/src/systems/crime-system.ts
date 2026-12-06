@@ -18,6 +18,7 @@ import {
   ZONE_ACCESS,
   contractKind,
   factionStance,
+  heatAtLeast,
   heatContact,
   heatLost,
   reportCrime,
@@ -27,6 +28,7 @@ import { SECURITY_ENTRIES } from "../content/devices";
 import type { Entity, WitnessCall } from "../world/components";
 import type { Offence, SimContext, StreetDisturbance, System } from "../world/context";
 import { reinforcementEntity } from "../world/reinforcements";
+import { locatedCar } from "../world/vehicle/police-car";
 import { enemyScalingIn } from "../world/enemy-scaling";
 import { chestOf, clearSight, eyeOf } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
@@ -239,6 +241,8 @@ const witness = (ctx: SimContext, o: Offence, player: Entity): void => {
   for (const g of inCreationOrder(ctx.world.with("ai"))) {
     if (!patrolWitness(ctx, g, player, security)) continue;
     report(ctx, o.crime, "patrol", g.id, player.id, o.at, o.victim);
+    // Its patrol car taken before its crew's eyes (ADR-0116 §6): Tessen's people at once at heat 2.
+    if (o.seenBySecurity !== undefined && g.faction === "tessen") setHeat(ctx, heatAtLeast(ctx.state.domain.heat, o.seenBySecurity), true);
     bodyReported(ctx, o.crime, o.body);
     return;
   }
@@ -431,6 +435,15 @@ const runReinforcements = (ctx: SimContext, player: Entity | null, dt: number): 
 };
 
 /**
+ * Nobody of the hunters sees her: Tessen hunting her still has contact with its patrol car she took
+ * while its locator runs (ADR-0116 §6: 30 s), where the car is; else the search begins.
+ */
+const locatorContact = (ctx: SimContext, heat: HeatState): HeatState => {
+  const car = heat.faction === "tessen" ? locatedCar(ctx.world) : null;
+  return car ? heatContact(heat, car) : heatLost(heat);
+};
+
+/**
  * The street at the end of the step (ADR-0028, ADR-0029): the crowd takes the step's noise,
  * the player's crimes find their witnesses (camera and patrol at once, civilians after a call),
  * cameras watch their no-go zones, and the heat follows contact: search, drop, reinforcements.
@@ -451,7 +464,7 @@ export const createCrimeSystem = (): System => {
       runCalls(ctx, player, dt);
       runCameras(ctx, player, dt, aware);
       let heat = tickHeat(ctx.state.domain.heat, ctx.dt);
-      if (heat.level > 0 && heat.faction && player) heat = hunterContact(ctx, heat.faction, player) ? heatContact(heat, player.position) : heatLost(heat);
+      if (heat.level > 0 && heat.faction && player) heat = hunterContact(ctx, heat.faction, player) ? heatContact(heat, player.position) : locatorContact(ctx, heat);
       setHeat(ctx, heat);
       runReinforcements(ctx, player, ctx.dt);
       const cameras = new Set(ctx.world.with("device").entities.map((e) => e.id));

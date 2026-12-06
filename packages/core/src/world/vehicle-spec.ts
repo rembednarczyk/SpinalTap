@@ -29,6 +29,8 @@ export interface BodySpec {
   readonly half: { readonly x: number; readonly y: number; readonly z: number };
   /** The centre of mass over the floor of the body's box (m). */
   readonly comHeight: number;
+  /** The driver's hips over the ground under the body standing (m), where its cabin is not the street car's (`driverSeat`). */
+  readonly hips?: number;
 }
 
 /** A car on wheels: the body, and its wheels, tyres and drive (ADR-0097 §1). */
@@ -140,7 +142,7 @@ export const vehicleSpec = (model: VehicleModel): VehicleSpec => {
  */
 export const driverSeat = (spec: BodySpec): { readonly x: number; readonly y: number; readonly z: number } => ({
   x: -Math.round(spec.half.x * 0.42 * 1000) / 1000,
-  y: DRIVER_HIPS,
+  y: spec.hips ?? DRIVER_HIPS,
   z: -Math.round(spec.half.z * 2 * 0.065 * 1000) / 1000,
 });
 const DRIVER_HIPS = 0.33;

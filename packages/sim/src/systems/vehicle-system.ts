@@ -1,4 +1,4 @@
-import { type EntityId, type Vec3, type VehicleModel, bodySpec, isDrivable } from "@seki/core";
+import { type EntityId, POLICE_CREW_HEAT, POLICE_LOCATOR_SECONDS, type Vec3, type VehicleModel, bodySpec, isDrivable } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { type V3, attitude, toWorld, v3 } from "../world/vehicle/frame";
@@ -11,7 +11,9 @@ import { bumpyGround, lyingNear, runOverLying } from "../world/vehicle/run-over"
 import { driveCar, wake } from "../world/vehicle/step";
 import { FootZoneWatch } from "../world/vehicle/foot-zones";
 import { takeHit } from "../world/vehicle/damage";
-import { catchFallen, collideBodies, collideSolids, collideTraffic, placeEntity, worldGround } from "../world/vehicle/world-car";
+import { catchFallen, collideBodies, collideSolids, collideTraffic, placeEntity, sideGap, worldGround } from "../world/vehicle/world-car";
+import { driveModeOf } from "../world/vehicle/drive-mode";
+import { POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT, isPoliceCar, keepPoliceCar, policeCarToTake, runLocator } from "../world/vehicle/police-car";
 import { offend } from "../world/street";
 import { BODY } from "../world/factory";
 import { BODY_RADIUS } from "../content/walker-size";
@@ -22,7 +24,7 @@ import { PITCH_LIMIT } from "./player-control-system";
 import { PLAYER_CAR_ID_BASE, nextCarId } from "../world/vehicle/saved-cars";
 import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, parkedCarToBreak } from "../world/vehicle/break-in";
 import { parkedTakenFlag } from "../content/parked-taken";
-import { raiseFlag } from "../world/domain-ops";
+import { applyReputationCause, raiseFlag } from "../world/domain-ops";
 
 export { PLAYER_CAR_ID_BASE };
 /** Most cars she leaves standing in the world; an older one goes when she takes another. */
@@ -51,6 +53,9 @@ const TAP_SPEED = 0.8;
 const LOOK_BACK = 1.5;
 
 type Car = Entity & { car: CarState };
+
+/** The ground under a car now (where she walks to its door and steps out): on repulsors not its model's origin, which sinks with an idle hover. */
+const floorOf = (car: Car): number => driveModeOf(car.car).groundUnder(car.car);
 
 /** The street car she can take: drivable, within reach of its side, slow enough; the nearest. */
 export const carToTake = (ctx: SimContext, player: Entity): (Entity & { vehicle: NonNullable<Entity["vehicle"]> }) | null => {
@@ -91,8 +96,8 @@ export const takeCar = (ctx: SimContext, player: Entity, v: Entity & { vehicle: 
 };
 
 /** A car with physics for her in place of the street's, at the wheel: past her cars in the world (a loaded game brings them back under theirs, v52). */
-const addCar = (ctx: SimContext, model: VehicleModel, tint: number, at: Vec3, yaw: number): Car => {
-  const car = newCar(model, at.x, at.y, at.z, yaw);
+const addCar = (ctx: SimContext, model: VehicleModel, tint: number, at: Vec3, yaw: number, body?: CarState): Car => {
+  const car = body ?? newCar(model, at.x, at.y, at.z, yaw);
   const id = nextCarId(ctx.world);
   const e = ctx.world.add({ id, position: { ...at }, prevPosition: { ...at }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model, tint }, car }) as Car;
   ctx.streamer.streamedOut.delete(id);
@@ -115,19 +120,33 @@ export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car =
   return e;
 };
 
-/** A car of her own she left standing (ADR-0097): within reach of its side, slow enough; the nearest. */
+/**
+ * Takes Tessen's patrol car standing empty (ADR-0116 §6): always -5 with Tessen (its locator reports
+ * it), a theft if anyone sees it, heat 2 at once if its crew does (a patrol of Tessen, `seenBySecurity`);
+ * its place stays empty for good, and it becomes one of her cars with its body as it stood (at its
+ * idle hover), its locator running. No window to smash: it is open, the driver's door goes up.
+ */
+const takePolice = (ctx: SimContext, player: Entity, police: Car): Car => {
+  const at = { x: police.position.x, y: floorOf(police), z: police.position.z };
+  offend(ctx, "theft", at, undefined, undefined, { seenBySecurity: POLICE_CREW_HEAT });
+  applyReputationCause(ctx, { type: "police-car-taken" });
+  raiseFlag(ctx, POLICE_CAR_TAKEN_FLAG);
+  ctx.world.remove(police);
+  const e = addCar(ctx, "tessen-hover", 0, police.position, police.yaw, police.car);
+  placeEntity(e, e.car);
+  e.prevPosition = { ...e.position };
+  e.car.locator = POLICE_LOCATOR_SECONDS;
+  wake(e.car);
+  ctx.session.carAct = startAct("enter", 0, approachPath(e.car, player.position), { vehicleId: e.id, from: "parked" });
+  return e;
+};
+
+/** A car of her own she left standing (ADR-0097): within reach of its side, slow enough; the nearest. Tessen's patrol car is none of hers till she takes it. */
 export const ownCarToEnter = (ctx: SimContext, player: Entity): Car | null => {
   let best: { e: Car; d: number } | null = null;
   for (const e of ctx.world.with("car").entities as Car[]) {
-    if (e.id === ctx.session.driving || Math.abs(forwardSpeed(e.car)) > ENTER_SPEED) continue;
-    const half = bodySpec(e.car.model).half;
-    const yaw = attitude(e.car.q).yaw;
-    const dx = player.position.x - e.position.x;
-    const dz = player.position.z - e.position.z;
-    const [tx, tz] = [Math.sin(yaw), Math.cos(yaw)];
-    const fwd = Math.abs(dx * tx + dz * tz) - half.z;
-    const lat = Math.abs(dx * tz - dz * tx) - half.x;
-    const d = Math.hypot(Math.max(fwd, 0), Math.max(lat, 0));
+    if (e.id === ctx.session.driving || isPoliceCar(e) || Math.abs(forwardSpeed(e.car)) > ENTER_SPEED) continue;
+    const d = sideGap(e.car, player.position);
     if (d <= ENTER_REACH && Math.abs(player.position.y - e.position.y) < 2 && (!best || d < best.d)) best = { e, d };
   }
   return best?.e ?? null;
@@ -147,7 +166,7 @@ const getIn = (ctx: SimContext, player: Entity, car: Car): void => {
  */
 const toTheDoor = (ctx: SimContext, player: Entity, car: Car, act: CarActState): boolean => {
   if (!beforeClip(act)) return false;
-  if (act.walk && act.walk.length > 0) stepApproach(player, act.walk, car.car, ctx.dt, car.position.y);
+  if (act.walk && act.walk.length > 0) stepApproach(player, act.walk, car.car, ctx.dt, floorOf(car));
   else {
     player.velocity = { x: 0, y: 0, z: 0 };
     player.yaw = doorFacing(car.car);
@@ -209,14 +228,14 @@ const exitSide = (ctx: SimContext, car: Car): { readonly left: boolean; readonly
   const half = bodySpec(car.car.model).half;
   for (const s of [-1, 1]) {
     const at = toWorld(car.car.q, v3(s * (half.x + STEP_OUT), 0, STEP_ALONG));
-    if (roomFor(ctx, car.position.x + at.x, car.position.y, car.position.z + at.z, car.id)) return { left: s < 0, at };
+    if (roomFor(ctx, car.position.x + at.x, floorOf(car), car.position.z + at.z, car.id)) return { left: s < 0, at };
   }
   return null;
 };
 
 /** She stands beside the car at `at` (from its middle), out of it. */
 const stepOut = (ctx: SimContext, player: Entity, car: Car, at: V3): void => {
-  player.position = { x: car.position.x + at.x, y: car.position.y, z: car.position.z + at.z };
+  player.position = { x: car.position.x + at.x, y: floorOf(car), z: car.position.z + at.z };
   player.prevPosition = { ...player.position };
   player.velocity = { x: 0, y: 0, z: 0 };
   ctx.session.driving = null;
@@ -265,7 +284,7 @@ const endAct = (ctx: SimContext, player: Entity, car: Car, act: CarActState): vo
   // Out by the door where the clip left her standing (it carries her hips 1.23 m out), else beside the car.
   else if (side.left) {
     const at = exitSpot(car.car);
-    stepOut(ctx, player, car, roomFor(ctx, car.position.x + at.x, car.position.y, car.position.z + at.z, car.id) ? at : side.at);
+    stepOut(ctx, player, car, roomFor(ctx, car.position.x + at.x, floorOf(car), car.position.z + at.z, car.id) ? at : side.at);
   } else stepOut(ctx, player, car, side.at);
 };
 
@@ -288,6 +307,7 @@ export const createVehicleSystem = (): System => {
     run(ctx) {
       stepEjectedDrivers(ctx);
       stepStruckBodies(ctx);
+      keepPoliceCar(ctx);
       const player = ctx.world.with("player").first ?? null;
       if (!player || ctx.session.gameOver) return;
       const driving = ctx.session.driving !== null ? ((ctx.world.with("car").entities.find((c) => c.id === ctx.session.driving) as Car | undefined) ?? null) : null;
@@ -313,6 +333,14 @@ export const createVehicleSystem = (): System => {
             takeCar(ctx, player, v);
             look = 0;
           }
+        } else if (!driving && ctx.session.focusPrompt === TAKE_POLICE_PROMPT) {
+          const police = policeCarToTake(ctx, player);
+          if (police) {
+            retireOldest(ctx);
+            boarded(ctx, player);
+            takePolice(ctx, player, police);
+            look = 0;
+          }
         } else if (!driving && ctx.session.focusPrompt === BREAK_IN_PROMPT) {
           const parked = parkedCarToBreak(ctx, player);
           if (parked) {
@@ -329,6 +357,7 @@ export const createVehicleSystem = (): System => {
         const mine = e.id === ctx.session.driving;
         // Her assists while she drives it; a car left standing keeps all of them.
         e.car.assist = mine ? ctx.session.drivingAssist : "full";
+        runLocator(e.car, ctx.dt);
         // The lying on the road are bumps under its wheels (ADR-0118).
         const lying = lyingNear(ctx, e.car);
         driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : null, bumpyGround(ground, lying), ctx.dt);
@@ -370,7 +399,7 @@ export const createVehicleSystem = (): System => {
           const playing = ctx.session.carAct;
           if (playing && stepAct(playing, ctx.dt)) endAct(ctx, player, e, playing);
           const act = ctx.session.carAct;
-          if (player.seated !== undefined) player.carPose = { act: act ? act.kind : horn ? "horn" : "drive", t: act ? act.t : horn ? hornTime : seatTime, yaw: attitude(e.car.q).yaw, seat: seatInWorld(e.car), floor: e.position.y };
+          if (player.seated !== undefined) player.carPose = { act: act ? act.kind : horn ? "horn" : "drive", t: act ? act.t : horn ? hornTime : seatTime, yaw: attitude(e.car.q).yaw, seat: seatInWorld(e.car), floor: floorOf(e) };
         }
         // The driver's door up while she gets in or out of it, down after (the picture only).
         stepDoor(e.car, doorTarget(e.id === ctx.session.driving ? ctx.session.carAct : null), ctx.dt);
@@ -381,7 +410,7 @@ export const createVehicleSystem = (): System => {
 
 /** Keeps at most `LEFT_CARS` of her cars in the world: the one she left longest ago goes. */
 const retireOldest = (ctx: SimContext): void => {
-  const mine = ctx.world.with("car").entities.filter((c) => c.id !== ctx.session.driving).sort((a, b) => a.id - b.id);
+  const mine = ctx.world.with("car").entities.filter((c) => c.id !== ctx.session.driving && !isPoliceCar(c)).sort((a, b) => a.id - b.id);
   for (const c of mine.slice(0, Math.max(0, mine.length - LEFT_CARS + 1))) {
     ctx.world.remove(c);
     ctx.streamer.streamedOut.add(c.id);

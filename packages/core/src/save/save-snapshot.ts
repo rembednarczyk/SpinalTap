@@ -7,6 +7,8 @@ import type { DriveInput } from "../ports/input-port";
 import type { VehicleModel } from "../ports/types";
 
 /**
+ * v55: Tessen's patrol car among the player's cars (ADR-0116 stage 3): a saved car's model may be
+ * `tessen-hover`, with its repulsors, its air brake and its locator, all optional. An older save has none.
  * v54: the daily plan in force of a character with variants (ADR-0108 stage 1), optional (`plan`):
  * one waiting to change out of sight keeps waiting. An older save takes the flags' plan, as before.
  * v53: a car's damage (ADR-0097 §5), optional on each saved car (`damage`, 0..1); an older save's cars are whole.
@@ -104,7 +106,7 @@ import type { VehicleModel } from "../ports/types";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 54;
+export const SAVE_SCHEMA_VERSION = 55;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -448,6 +450,15 @@ export interface CarSnapshot {
   readonly act?: { readonly kind: "enter" | "exit"; readonly t: number };
   /** Its damage, 0 whole .. 1 a wreck (ADR-0097 §5, v53). Absent: whole. */
   readonly damage?: number;
+  /**
+   * A car on repulsors (ADR-0116 §2, v55: Tessen's patrol car, with no wheels, the engine at 0 and in
+   * neutral): each pod's compression (m, null with no ground within reach) and the air brake's
+   * deployment 0..1. Absent on wheels; a car on repulsors loaded without them hovers from its first step.
+   */
+  readonly repulsors?: readonly (number | null)[];
+  readonly airBrake?: number;
+  /** Seconds its locator still reports it to Tessen after she took it (ADR-0116 §6, v55). Absent: off. */
+  readonly locator?: number;
 }
 
 export interface SaveSnapshot {

@@ -76,7 +76,9 @@ describe("determinism on the test floor", () => {
     // Kaito's pistol of 5.12 (ADR-0108): the floor's `met_fixer` ends `find_fixer`, whose reward is now
     // Unity-9 and a box of 48 rounds; the floor's kit has the old start's pistol, so only the rounds
     // come (120 + 48 of 9 mm). With the old `find_fixer` (no reward) the run hashes to c1cf8709, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"c5a73c8e"`);
+    // v55 (ADR-0116 stage 3, Tessen's patrol car among her cars; no patrol car on the floor) changes only
+    // the version: with SAVE_SCHEMA_VERSION at 54 the run hashes to c5a73c8e, the golden of before.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"3e2e2aaf"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {

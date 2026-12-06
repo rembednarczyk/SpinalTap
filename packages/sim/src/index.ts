@@ -82,6 +82,7 @@ export { assists as carAssists, skid as carSkid } from "./world/vehicle/tyre";
 export { EXIT_CAR_PROMPT, TAKE_CAR_PROMPT, drivenCar } from "./systems/vehicle-system";
 export { SENSOR_RANGE, rearGap } from "./world/vehicle/rear-gap";
 export { BREAK_IN_PROMPT } from "./world/vehicle/break-in";
+export { POLICE_CAR_PLACE, POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT } from "./world/vehicle/police-car";
 export { carTelemetry } from "./world/vehicle/telemetry";
 export type { CarState } from "./world/vehicle/state";
 export { CARRY_PROMPT, DROP_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT } from "./world/bodies";
