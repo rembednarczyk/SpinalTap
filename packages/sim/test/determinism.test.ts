@@ -78,7 +78,9 @@ describe("determinism on the test floor", () => {
     // come (120 + 48 of 9 mm). With the old `find_fixer` (no reward) the run hashes to c1cf8709, the golden of before.
     // v55 (ADR-0116 stage 3, Tessen's patrol car among her cars; no patrol car on the floor) changes only
     // the version: with SAVE_SCHEMA_VERSION at 54 the run hashes to c5a73c8e, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"3e2e2aaf"`);
+    // v56 (ADR-0119 E1, a corpse's `death` in the save) changes the version: with SAVE_SCHEMA_VERSION
+    // at 55 the run hashes to 3e2e2aaf, the golden of before.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"952706f0"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {
