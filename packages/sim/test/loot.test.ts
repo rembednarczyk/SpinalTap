@@ -65,6 +65,9 @@ describe("loot from enemies (plan E6)", () => {
     const started = collect<{ kind: string; dialogueId: string }>(sim, "InteractionStarted");
     const taken = collect<{ containerKey: string; left: number }>(sim, "LootTaken");
     const money = collect<{ delta: number; source?: string }>(sim, "EddiesChanged");
+    // The guard's corpse lies on its bag (ADR-0119 E1) and a tie goes to the body: out of the way
+    // first, as the cap on corpses takes one, so the key opens the bag (E3 puts the loot on the body).
+    sim.world.remove(byKey(sim, "guard")!);
     teleportPlayer(sim, { x: guard.position.x, y: guard.position.y, z: guard.position.z - 1 });
     sim.step(input({ interact: true }));
     expect(started).toEqual([expect.objectContaining({ kind: "loot", dialogueId: "loot:guard" })]);
@@ -139,8 +142,8 @@ describe("loot from enemies (plan E6)", () => {
     expect(restored.domain.loot).toEqual(sim.domain.loot);
     restored.step();
     expect(bags(restored).map((b) => b.lootBag.key)).toEqual(["loot:guard"]);
-    // The guard stays dead: no second roll.
-    expect(byKey(restored, "guard")).toBeUndefined();
+    // The guard stays dead, a corpse (ADR-0119 E1): no second roll.
+    expect(byKey(restored, "guard")?.downed?.dead).toBe(true);
     expect(drops(restored)).toHaveLength(1);
   });
 

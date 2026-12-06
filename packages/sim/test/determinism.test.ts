@@ -80,7 +80,10 @@ describe("determinism on the test floor", () => {
     // the version: with SAVE_SCHEMA_VERSION at 54 the run hashes to c5a73c8e, the golden of before.
     // v56 (ADR-0119 E1, a corpse's `death` in the save) changes the version: with SAVE_SCHEMA_VERSION
     // at 55 the run hashes to 3e2e2aaf, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"952706f0"`);
+    // Every death leaves a corpse (ADR-0119 E1): the floor's gangers she kills lie on as bodies (in the
+    // save's entities with `downed`, found and fled from by the street); without the rule, at version 56,
+    // the run hashes to 952706f0, the golden of before.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"43b64f8f"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {

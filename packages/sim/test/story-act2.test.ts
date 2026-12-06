@@ -106,13 +106,13 @@ describe("act II in the simulation (ADR-0023)", () => {
     for (let i = 0; i < 10 * SIM_HZ && !cleaners.some((e) => e.ai?.alerted); i++) sim.step();
     expect(cleaners.some((e) => e.ai?.alerted)).toBe(true);
 
-    // The dead stay dead across a reload; the rest come back where they stood.
+    // The dead stay dead across a reload, its corpse lying (ADR-0119 E1); the rest come back where they stood.
     const first = cleaners[0]!;
     first.health = { current: 0, max: first.health!.max };
     run(sim, 1);
     expect(sim.domain.flags).toContain(`dead:${KAGAMI_CLEANER_KEYS[0]}`);
     const restored = Simulation.fromSnapshot(sim.snapshot(null, "x", ""));
-    expect(has(restored, KAGAMI_CLEANER_KEYS[0])).toBe(false);
+    expect([...restored.world].filter((e) => e.key === KAGAMI_CLEANER_KEYS[0]).map((e) => [!!e.health, e.downed?.dead])).toEqual([[false, true]]);
     expect(has(restored, KAGAMI_CLEANER_KEYS[1])).toBe(true);
     expect(stateHash(restored.snapshot(null, "x", ""))).toBe(stateHash(sim.snapshot(null, "x", "")));
   });

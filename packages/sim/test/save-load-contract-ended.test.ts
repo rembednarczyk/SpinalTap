@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type Contract, DIFFICULTY_PRESETS, HACK_GRACE_SECONDS, contractFailedFlag } from "@seki/core";
 import { W3_ITEM_SPOTS, W3_TERMINAL_SPOTS, GENZO_SPOT, SIM_HZ, Simulation, w3, ground } from "../src";
 import { byKey, input, run, teleportPlayer } from "./helpers";
-import { alarmed, expectSameAfterLoad, hash, peopleOf, reload, roundTrip, taken } from "./contract-save-helpers";
+import { alarmed, expectSameAfterLoad, hash, livingOf, peopleOf, reload, roundTrip, taken } from "./contract-save-helpers";
 
 /** Saving and loading after a contract has ended while its people still stand in the world (G-178). */
 
@@ -31,7 +31,8 @@ describe("save and load after a contract has ended (G-178)", () => {
     const { sim, id } = alarmed(10);
     for (const e of [...sim.world].filter((x) => x.key?.startsWith(`${id}-g`) && x.health)) e.health = { current: 0, max: e.health!.max };
     sim.step();
-    expect(peopleOf(sim, id).filter((k) => k.includes("-g"))).toEqual([]);
+    // Their corpses lie on (ADR-0119 E1): none stands, and the load brings back the same.
+    expect(livingOf(sim, id).filter((k) => k.includes("-g"))).toEqual([]);
     expectSameAfterLoad(sim, id);
   });
 
