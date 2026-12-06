@@ -2,7 +2,7 @@ import { BARRIER_THICKNESS, type BarrierKind, type GroundPoint, LAMP_HOSTS, LOW_
 import { FARA_RUIN_IDS } from "./lublin/fara-pad";
 import { distanceToPiece } from "./lublin/furniture";
 import { MAP_REACH } from "./lublin/map-chunks";
-import { perChunk } from "./lublin/chunk-reach";
+import { type ChunkReach, perChunk } from "./lublin/chunk-reach";
 import type { LublinChunkData } from "./lublin/types";
 
 /**
@@ -46,7 +46,7 @@ export const lampHostWall = (w: { readonly id: string; readonly kind: BarrierKin
  * it), so a lamp's walls are those of the chunks its query meets, and a lamp reads no other chunk's barriers.
  */
 const BARRIER_SLACK = 0.01;
-const hostsOf = perChunk((c: LublinChunkData) => {
+const hostsOf = (c: LublinChunkData): SpatialHash<HostSegment> => {
   const grid = new SpatialHash<HostSegment>(16);
   for (const w of c.barriers ?? []) {
     if (!lampHostWall(w)) continue;
@@ -58,7 +58,7 @@ const hostsOf = perChunk((c: LublinChunkData) => {
     }
   }
   return grid;
-});
+};
 
 /** The point of segment a-b nearest (x, z). */
 const nearestOn = (s: HostSegment, x: number, z: number): GroundPoint => {
@@ -67,7 +67,33 @@ const nearestOn = (s: HostSegment, x: number, z: number): GroundPoint => {
   return { x: s.a.x + dx * t, z: s.a.z + dz * t };
 };
 
-const known = new WeakMap<StreetPropItem, GroundPoint | null>();
+/**
+ * `lampHost` over the chunks of `reach` (the map's, or a test's own laid by hand), each chunk's walls gridded the first
+ * time a lamp near it asks.
+ */
+export const lampHostIn = (reach: ChunkReach): ((item: StreetPropItem) => GroundPoint | null) => {
+  const grids = perChunk(hostsOf);
+  const known = new WeakMap<StreetPropItem, GroundPoint | null>();
+  return (item) => {
+    if (!STANDING_LAMPS.has(item.prop)) return null;
+    const seen = known.get(item);
+    if (seen !== undefined) return seen;
+    let best: { p: GroundPoint; d: number } | null = null;
+    const r = FURNITURE_ROOM + LAMP_REACH + 0.5;
+    const box = { minX: item.x - r, maxX: item.x + r, minZ: item.z - r, maxZ: item.z + r };
+    for (const c of reach.near(box, BARRIER_SLACK)) {
+      grids(c).some(box.minX, box.minZ, box.maxX, box.maxZ, (s) => {
+        const p = nearestOn(s, item.x, item.z);
+        const d = Math.hypot(p.x - item.x, p.z - item.z);
+        if (distanceToPiece(item, p.x, p.z) < FURNITURE_ROOM + s.half && (best === null || d < best.d)) best = { p, d };
+        return false;
+      });
+    }
+    const found = (best as { p: GroundPoint } | null)?.p ?? null;
+    known.set(item, found);
+    return found;
+  };
+};
 
 /**
  * The point of the low wall's axis a standing lamp stands on: the nearest of the walls whose
@@ -75,22 +101,4 @@ const known = new WeakMap<StreetPropItem, GroundPoint | null>();
  * for any other piece. The same test as the wall giving way to the furniture, so no low wall gives
  * way to a lamp any more.
  */
-export const lampHost = (item: StreetPropItem): GroundPoint | null => {
-  if (!STANDING_LAMPS.has(item.prop)) return null;
-  const seen = known.get(item);
-  if (seen !== undefined) return seen;
-  let best: { p: GroundPoint; d: number } | null = null;
-  const r = FURNITURE_ROOM + LAMP_REACH + 0.5;
-  const box = { minX: item.x - r, maxX: item.x + r, minZ: item.z - r, maxZ: item.z + r };
-  for (const c of MAP_REACH.near(box, BARRIER_SLACK)) {
-    hostsOf(c).some(box.minX, box.minZ, box.maxX, box.maxZ, (s) => {
-      const p = nearestOn(s, item.x, item.z);
-      const d = Math.hypot(p.x - item.x, p.z - item.z);
-      if (distanceToPiece(item, p.x, p.z) < FURNITURE_ROOM + s.half && (best === null || d < best.d)) best = { p, d };
-      return false;
-    });
-  }
-  const found = (best as { p: GroundPoint } | null)?.p ?? null;
-  known.set(item, found);
-  return found;
-};
+export const lampHost = lampHostIn(MAP_REACH);
