@@ -15,7 +15,7 @@ import { CLINIC_SITE, KOI_SITE, TRASA_PODZIEMNA } from "./lublin/sites";
 import { W3_OFFICE } from "./tessen-w3/tower-pipes";
 import { W3_BASEMENT_ROOMS, W3_HALL_ROOMS } from "./tessen-w3/rooms";
 import { W3_Y } from "./tessen-w3/site";
-import { lazy, lazyArray } from "./lazy";
+import { lazyArray } from "./lazy";
 
 /**
  * Interiors as areas (ADR-0061): where the player counts as inside a place, for the
@@ -107,11 +107,10 @@ const SHOP_INTERIORS: readonly InteriorDef[] = ALL_SHOPS.map((s) => ({
 
 /**
  * Every interior the player can walk into. A new one is one more entry (ADR-0061); one inside another comes before it.
- * Made on the first call (ADR-0115 B3b3b2c): the metro's platforms stand under the terrain and Trasa Podziemna's
- * vestibule runs to the Trybunał's facade on the map. A plain array of plain rooms, for the readers in a hot loop
- * (`interiorAt` each step and frame); `INTERIORS` is the same list for those reading it once.
+ * Made on the first call of `interiors` (ADR-0115 B3b3b2c): the metro's platforms stand under the terrain and Trasa
+ * Podziemna's vestibule runs to the Trybunał's facade on the map.
  */
-export const interiors = lazy((): readonly InteriorDef[] => [
+const makeInteriors = (): readonly InteriorDef[] => [
   { id: "clinic", name: "interior.clinic", building: CLINIC_SITE.building, rooms: [oldRoom(clinicPoint, -17, -7.3, 1.3, 7.7, CLINIC_SITE.floor)] },
   { id: "neon-koi", name: "interior.neon-koi", building: KOI_SITE.building, rooms: [oldRoom(koiPoint, 7.3, 17, -6.7, 10.7, KOI_SITE.floor), koiBackRoom()] },
   // The pass office in W-3's tower, behind the fence too (ADR-0082 §3): no autosave, as the hall and its basement.
@@ -138,7 +137,15 @@ export const interiors = lazy((): readonly InteriorDef[] => [
   // Its shops first: each inside the gallery's rooms, found before it.
   ...SHOP_INTERIORS,
   { id: "alchemia-gallery", name: "interior.alchemia-gallery", building: null, rooms: [P0_ROOM, ...GALLERY_ROOMS.map(room), ...FRONT_ROOMS], storeys: MALL_STOREYS },
-]);
+];
+
+let made: readonly InteriorDef[] | undefined;
+/**
+ * The interiors as a plain array of plain rooms, for the readers in a hot loop (`interiorAt` each step and frame).
+ * A memo of its own rather than `lazy`: a call through `lazy`'s closure, which every lazy value of the content shares,
+ * cost `interiorAt` a third more (0.40 against 0.60 µs, ADR-0115 B3b3b2c). A call that fails leaves it unmade.
+ */
+export const interiors = (): readonly InteriorDef[] => (made ??= makeInteriors());
 
 /** Every interior (`interiors`), for the readers that look once (the renderer's culls and lamps, the city's map). */
 export const INTERIORS: readonly InteriorDef[] = lazyArray(interiors);
