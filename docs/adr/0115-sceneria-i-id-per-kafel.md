@@ -1194,6 +1194,89 @@ Skróty są równe main ccacac90 w trzech kolejnościach pierwszych odczytów: (
 - Stany częściowe na ścieżce błędu: przegląd pozostałych pamięci (`lazy`, `lazyRecord`, `lazyMap`, `terrainOf`, `wallGrid` i `ready`, `perChunk` zabytków, `streetChainsOf`), czy każda oznacza wpis jako gotowy dopiero po udanym liczeniu. Dwa przypadki poprawione tutaj. Reszta nie miała jeszcze testu z błędem w trakcie, a rejestr B3c będzie go wywoływał przy każdym kaflu, który nie przyszedł.
 - Zapas nawisu: budynek `w67499325` w `krakowskie-1-0` wystaje 35,6 m poza swój chunk przy `BUILDING_OVERHANG` 40 m, czyli 4,4 m zapasu (k1415). Kontrola w `load` rzuca błąd, gdy obrys przekroczy nawis. Przy imporcie nowych dzielnic patrzeć na ten zapas: przekroczenie wymaga podniesienia nawisu (więcej chunków w zasięgu każdego zapytania) albo podziału obrysu, nie wyjątku.
 
+#### Wykonanie (B3b3b2b, 6.12)
+Plan B3b3b2b z poprzedniej sekcji dzieli się na dwa PR-y, tak jak przewidywał brief przy zakresie ponad ok. 25 plików treści:
+- **B3b3b2b (ten PR, sim):** to, co odblokowuje `schedules` i `crowd`. Po nim wszystkie dziesięć modułów miejsc wczytuje się nad samymi chunkami miejsc gry z B3b1.
+- **B3b3b2c (sim):** reszta scen liczonych przy imporcie `@seki/sim`: sceny mapy świata, indeks Alchemii z jej grafem nawigacji, girlandy, detal metra (plan niżej).
+
+**Pomiar przed zmianą (main 48f379f2, node).** Sonda wywołań z hakami w `groundY`, `surfaceY`, `onPaving`, `restingY`, `rawHeight`, `nearestWall`, `inBuilding` i `streetPropsNear` oraz z getterami na polach chunków spoza chunków miejsc gry. Każde wywołanie jest przypisane do instrukcji najwyższego poziomu modułu, która je wymusza: ramka tuż wewnątrz najgłębszej instrukcji importu na stosie. Każdy moduł we własnym procesie, w świeżym grafie z całym miastem.
+- `schedules`: 38 069 wywołań z 34 instrukcji najwyższego poziomu, import 7358 ms. Ścieżka: `schedules` → `world-map` (całe `WORLD_CHUNKS` i każda scena mapy świata) oraz → indeks Alchemii (`P2`, `atUnit`) → `metro-door` → `metro`.
+- `crowd`: 37 111 wywołań z 19 instrukcji, import 6861 ms. Ścieżki: `crowd` → `traffic` (sieć ruchu), → `metro` (`METRO_FOOTPRINTS`), → `crowd-seats` → `activity-spots`, → `furniture-index` → `street-props` → `alchemia/front` → `front-plaza`, `front-plaza-cafe` i `parking`, oraz → indeks Alchemii (`FRONT_CROWD`) z jego grafem nawigacji i scenami T1, T2 i deptaku.
+- Import całego `@seki/sim`: 38 470 wywołań z 37 instrukcji.
+
+`schedules` importował mapę świata tylko po to, żeby w `spawnOf` znaleźć miejsce postaci po kluczu w `WORLD_CHUNKS`. Uleniwienie całej mapy świata to ok. 30 plików ponad to, czego potrzebuje `crowd`, dlatego cięcie zamiast tego (niżej), a sceny mapy świata idą do B3b3b2c.
+
+**Rozwiązanie.**
+- Sieć ruchu: liczenie przeszło do `traffic-net.ts` jako leniwe funkcje `trafficLanes`, `junctionRoutes`, `cityRoutes` i `trafficRoutes` (`lazy`, każda czyta poprzednią), bloki na jezdni (`roadBlocks`) i przejazdy pod budynkami (`VAULTS`) też jako `lazy`. `traffic.ts` jest fasadą: eksportuje wszystko z `traffic-net.ts` i trzyma `TRAFFIC_LANES`, `JUNCTION_ROUTES`, `CITY_ROUTES` i `TRAFFIC_ROUTES` policzone przy imporcie jako zwykłe tablice. Systemy i świat czytają fasadę jak dotąd (systemów nie ruszam, tor potrąceń drugiego agenta), a import `@seki/sim` liczył sieć już wcześniej (dług B3b2a). Tłum bierze `trafficRoutes()` z `traffic-net.ts`, a w nim siatka odcinków pasów (`carSegments`) jest `lazy`.
+  - Pierwsza wersja trzymała sieć jako `lazyArray` w `traffic.ts`. Pomiar kroków miasta w parach z main (900 kroków, ziarno 3, tłum „high”, 6 par) dał +4,7% (połowa par +3,2…+5,2%): system ruchu czyta `TRAFFIC_ROUTES[route]` w gorących pętlach co krok i każdy odczyt przechodzi przez pułapkę `Proxy`. Fasada z gotowymi tablicami usuwa pułapki z kroku.
+- Metro (`metro.ts`): stacje i wejścia w `lazy`, a `METRO_STATIONS`, `METRO_ENTRANCES`, `METRO_FOOTPRINTS`, `METRO_CUTS`, `METRO_PLATFORMS` jako `lazyArray`. `metroStation` i `metroHallAt` czytają zwykłe tablice z `lazy`. Pliki `metro-pavilion.ts` i `metro-platform.ts` bez zmian.
+- Miejsca aktywności (`activity-spots.ts`): listy dzielnic jako funkcje, `ACTIVITY_SPOTS` jako `lazyArray`.
+- Alchemia, tylko to, co jest w grafie `crowd` i `schedules`: schody placu (`PLAZA_STEPS`), kawałki P-1 (`P1_PIECES`), rzeczy i tłum placu (`FRONT_PLAZA_PROPS`, `PLAZA_CROWD`, a modele na posadzce w `lazy`), tłum kramów deptaku (`DEPTAK_CROWD`) oraz kabel, kucharz i tłum wózka nocą (`DEPTAK_NIGHT_CABLES`, `DEPTAK_NIGHT_PROPS`, `DEPTAK_NIGHT_CROWD`) jako `lazyArray`.
+- Trzy poziomy Alchemii brane z terenu: szczyt rampy P-1 (`P1_RAMP.yTop`, −0,94), posadzka domku klatki P-1 (`P1_STAIR.top`, −1,19) i podium placu (`PLAZA_TOP`, −0,64). To liczby czytane przy imporcie kilkunastu modułów (front, jego zieleń, nawigacja, `P1_RAMP_GRADE` czytane przez engine przy starcie), a jedna liczba nie może być leniwa bez zmiany wszystkich czytelników. Zostają liczbami planu, a funkcje `p1RampTopOfGround`, `p1StairTopOfGround` i `plazaTopOfGround` liczą je z terenu tak jak dotąd. Test `alchemia-levels.test.ts` trzyma je równe gruntowi co do bitu, więc zmiana terenu pod nimi pada w teście, a liczbę zmienia się razem z nią (jak `tables:check` trzyma tablice mapy przy danych).
+- Dwa cięcia grafu (Extract Module, jak w B3b3b2a):
+  - `alchemia/front-crowd.ts`: `FRONT_CROWD` w module-liściu. Tłum bierze go stąd, a indeks Alchemii eksportuje go dalej. Dzięki temu `crowd` nie importuje indeksu Alchemii z jego kawałkami na terenie, nawigacją, T1, T2 i `metro-door`.
+  - `schedules`: `P2` z `alchemia/p2`, `atUnit` z `alchemia/units`, a postać po kluczu z `GAME_ACTORS` (`street-props`) zamiast z `WORLD_CHUNKS`. Klucze postaci są jednoznaczne, a `WORLD_CHUNKS` tylko rozdziela `GAME_ACTORS` po chunkach (`actorChunkOf`), więc to ten sam obiekt miejsca. `schedules` nie importuje już mapy świata ani indeksu Alchemii.
+- `lazyArray` czytana w trakcie własnego liczenia rzuca błąd zamiast po cichu oddać pustą albo częściową tablicę (v1419). Stan to trzy wartości (nie policzona, w trakcie, policzona) zamiast flagi ustawianej przed liczeniem. Błąd w trakcie liczenia dalej cofa stan.
+
+**Co czyta import po zmianie (ta sama sonda).**
+- `schedules`: 5 wywołań (`rawHeight` własnej listy terenu w chunkach miejsc gry, jak w B3b3b2a), import 470 ms.
+- `crowd`: 5 wywołań, import 668 ms.
+- Import całego `@seki/sim`: 33 619 wywołań z 32 instrukcji. Z tego sieć ruchu 7522 (fasada `traffic.ts`, którą wczytuje najpierw `parked-cars` przez `barrier-room`, `world-barriers` i mapę świata, a potem systemy), a reszta to lista B3b3b2c niżej.
+
+**Wynik równy main.** Sonda skrótów (`zz-b3b3b2b-digest`, poza commitem) obejmuje:
+- JSON wszystkich eksportów treści `@seki/sim` (791–800 kluczy według kolejności);
+- sieć ruchu, metro, miejsca aktywności, plac, P-1 z `P1_RAMP_GRADE` i `P1_STAIR_RISE`, deptak i `FRONT_CROWD`;
+- plany dnia i tłum (`SCHEDULES`, `CROWD_SPOTS`, `CROWD_LANES`, `CROWD_BLOCKS`, `CROWD_CHUNKS`), postacie z kluczem, miejscem, kątem i chunkiem, `GAME_PROPS` i bryły chunków;
+- skróty symulacji: nowa gra, 200 kroków i zapis.
+
+Skróty są równe main 48f379f2 w czterech kolejnościach pierwszych odczytów: (a) z tabeli, (b) od leniwych tablic tego PR-u w odwrotnej kolejności, (c) od `schedules` i `crowd` czytanych od końca przed indeksem treści, (d) najpierw symulacja z ziarnem 7 i 120 kroków, potem treść. Nowa gra `35503130`, 200 kroków `27118b66`, zapis `befe1c4fa2e9a2a3`, w (d) `1f670c4a` i `a2614cb101ac49c6`.
+
+Pozostałe kontrole:
+- złoty hash bez zmian, `hashes:check` i `tables:check` (50 tabel) zielone;
+- skan zielony (344 testy), `pnpm scan:diff origin/main report`: suma 4803 → 4803, żaden klucz nie przybył ani nie ubył;
+- `SAVE_SCHEMA_VERSION` bez zmian (zapis jest bajt w bajt ten sam), migracja niepotrzebna;
+- testy sim, core i persistence (487 plików, 3746 testów) oraz engine i app (439 plików, 3010 testów) zielone.
+
+**Testy.**
+- `places-ghosts.test.ts`: `schedules` i `crowd` przeszły z zapadki do listy modułów nad duchami, a zapadka zniknęła. Każdy z dziesięciu modułów wczytuje się nad samymi chunkami miejsc gry, po wczytaniu kafli daje wartości miasta, a czytany wcześniej rzuca błąd z nazwą chunka. Test `crowd` trwa lokalnie ok. 3 s, pozostałe poniżej 1 s (plik razem ok. 11 s, 11 testów).
+- `places-lazy.test.ts`: `lazyArray` czytana z własnego liczenia rzuca błąd, a po usunięciu cyklu liczy się cała.
+- `alchemia-levels.test.ts`: trzy poziomy Alchemii równe gruntowi co do bitu.
+
+**Sondy mutacyjne** (jedna zmiana w źródle; testy `places-ghosts`, `places-lazy`, `alchemia-levels`): 33, wszystkie czerwone.
+- Każda tablica i `lazy` tego PR-u liczona od razu: sieć ruchu w `traffic-net.ts` (pasy, skrzyżowania, trasy miasta, trasy, bloki na jezdni, przejazdy), stacje i wejścia metra, obrysy, wykopy i perony metra, siatka pasów w tłumie, miejsca aktywności, schody placu, kawałki P-1, rzeczy, modele na posadzce i tłum placu, tłum kramów, kabel, kucharz i tłum wózka. Czerwony jest test `crowd`, a przy metrze, placu i P-1 też `schedules`.
+- Cięcia grafu cofnięte: tłum bierze trasy z fasady `traffic.ts` albo `FRONT_CROWD` z indeksu Alchemii, `schedules` bierze `atUnit` z indeksu Alchemii albo postacie z `WORLD_CHUNKS`.
+- Poziomy Alchemii liczone z terenu przy imporcie (trzy sondy, czerwone testy modułów) albo o 1 cm inne (trzy sondy, czerwony `alchemia-levels`).
+- `lazyArray` bez błędu przy odczycie w trakcie liczenia: czerwony `places-lazy`.
+
+**Czas i pamięć** (`pnpm bench:ab origin/main HEAD`, pary przemiennie, wersja z fasadą sieci ruchu):
+- kroki miasta (900 kroków, ziarno 3, tłum „high”, po rozgrzewce): +0,0% (8 par, load 1,2–1,4, połowa par −4,7…+10,6%); wersja z siecią w `lazyArray` dawała tu +4,7%;
+- plik `determinism.test.ts` (dwa przebiegi Lublina): −2,3% (6 par, load 1,1–1,8);
+- sesja bez renderera (import `@seki/sim`, `GameSession`, nowa gra, teleport): −2,9% (4 pary, load 1,6–1,7). Mediany main i po zmianie: import 1390 i 1312 ms, `setup` 1042 i 1119 ms, nowa gra 648 i 554 ms, teleport 143 i 142 ms; sterta po imporcie 91 i 92 MB, po nowej grze 242 i 241 MB, na końcu 254 i 258 MB;
+- testy scen tego PR-u (sim i app, 14 plików, wersja przed fasadą): +2,3% (4 pary, load 2,8–6,7, rozrzut duży).
+
+Start i pamięć się nie zmieniają, bo import `@seki/sim` dalej liczy całe miasto (B3b3b2c, potem B3c). Zysk tego kroku to `schedules` i `crowd` wczytywane same: 470 i 668 ms zamiast 7358 i 6861 ms.
+
+**Wzorce.**
+- Lazy Load (Fowler, PoEAA) jako Virtual Proxy (GoF): `lazyArray` stoi w miejscu stacji metra i scen Alchemii, a liczy je przy pierwszym użyciu. Sieć ruchu jest leniwa bez `Proxy` (funkcje `lazy` w `traffic-net.ts`), bo czytają ją gorące pętle systemu ruchu.
+- Facade (GoF): `traffic.ts` wystawia tę samą powierzchnię co dotąd, z siecią gotową przy imporcie dla systemów. Różnica wobec zwykłej fasady: dwa wejścia do tej samej treści, leniwe (`traffic-net.ts`) dla modułów wczytywanych nad duchami i gotowe (`traffic.ts`) dla gorących pętli.
+- Spatial Partition (Nystrom) i Unreal World Partition: test chunków-duchów odpowiada wczytywaniu komórek, a `schedules` i `crowd` są teraz deskryptorami bez treści komórek (klucze i kotwice), jak `FWorldPartitionActorDesc`.
+- Memoizacja z grafem zależności (B3b1): wartość liczy się raz. Cykl w grafie (tablica czytana w trakcie własnego liczenia) jest teraz błędem, jak w memoizacji z wykrywaniem cykli (np. komórki arkusza z błędem odwołania cyklicznego), a nie cichą wartością częściową.
+- Extract Module (Interface Segregation na poziomie modułów): `front-crowd.ts` i importy `schedules` z liści Alchemii. Mapa świata zostaje dla `schedules` źródłem rozdziału postaci po chunkach, a nie źródłem postaci.
+- Stała wypieczona z testem zgodności (baked data, jak tablice `*.generated.ts` z `tables:check`): trzy poziomy Alchemii. Różnica wobec leniwości: wartość nie zależy od kafli w chwili odczytu, a zgodność z terenem pilnuje test zamiast liczenia.
+
+**Plan B3b3b2c (sim).** Instrukcje, które przy imporcie `@seki/sim` dalej czytają treść chunków (sonda wyżej, poza siecią ruchu):
+- przez mapę świata (`world-map.ts`: `WORLD_CHUNKS` z `roomsOf` i `KOI_BACK_OWN`, `ROOM_DETAIL_SCENERY`, `WORLD_NAV`): `plac-zamkowy-detail` (8960 wywołań, meble przez `streetPropsNear` i `gameClearance`), `katedralny-detail` (3058), `metro-detail` (2321, wymusza metro), `kanal-underground` przez `trasa-detail` (1394), `district-targ` z `katedralny-lights` (763), `room-dressing-rooms` (162, wymusza `P1_PIECES`), `capsule-room` przez `capsule-detail` (90), `metro-nav` (24), `plac-litewski-detail` (20), `grodzka-detail`, `deptak-detail`, `rynek-detail`, `lubartowska-detail`, `po-farze-detail`, `dworzec-detail`;
+- indeks Alchemii (8611: kawałki budynków z terenem, `terrace-steps`, `square`, `entrance`, `p2`, `front-shell`), `alchemia/metro-door` (143), `t1-dress`, `t2-dress` oraz graf nawigacji (`alchemia/nav`, `parking-nav`, `mall-nav`, `p2-nav`, `shelter-nav`, `front-nav`);
+- przez indeks treści: girlandy Placu Zamkowego i targu (`plac-zamkowy-festoons`, `market-festoons`), a przez `world/passersby` scena `ck-stage`;
+- fasada sieci ruchu `traffic.ts` w grafie mapy świata (`parked-cars` przez `barrier-room` i `world-barriers`): te dwa moduły przechodzą na `traffic-net.ts`, a fasadę czytają wtedy już tylko systemy i świat.
+
+Dowód jak tu: sonda wywołań przy imporcie `@seki/sim` pokazuje tylko sieć ruchu (z systemów przez fasadę), a test chunków-duchów dostaje mapę świata (`world-map`) i indeks treści. Engine (`SCENE_RADIOS`, `ROOM_DETAIL_SCENERY`, `SCENE_LAMP_GROUPS`, `P1_RAMP_GRADE`, `METRO_*`) czyta je przy starcie jak dziś (dług B3c).
+
+**Dług B3c (dopisany w B3b3b2b).**
+- Uwaga v1419 o odczycie `lazyArray` w trakcie własnego liczenia: zrobiona tutaj (wyżej).
+- Sieć ruchu dla systemów: fasada `traffic.ts` liczy całą sieć przy imporcie systemów. Gdy rejestr B3c będzie podawał sieć per kafel, systemy dostaną zwykłe tablice z rejestru zamiast eksportu fasady; dziś systemów nie ruszam (tor potrąceń). Nowy czytelnik sieci w gorącej pętli bierze fasadę albo zwykłą tablicę z `lazy`, nie `lazyArray`: pułapka `Proxy` na każdy odczyt kosztowała kilka procent kroku.
+- Trzy poziomy Alchemii są liczbami planu. Przy imporcie nowego NMT pod Alchemią pada `alchemia-levels.test.ts` i liczby trzeba poprawić razem z nim.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
@@ -1283,7 +1366,7 @@ Bramki każdego commitu:
    - Test pojemności.
    - Zapis sprzed commitu wczytuje się tak samo (punkt 4).
    - Złoty hash podłogi bez zmian; przebieg Lublina zmienia się raz, z opisem w commicie.
-8. app: etap `city` w `prepare` czeka na pierścienie wokół startu. Kafle ładowane w `MAP_TILE_DRAW_RADIUS`, z ekranem błędu i ponowieniem (ryzyko z E1a). Podział: część A, B1, A2, C1, C2, B2, B3a (warstwa `map`, trasa GPS w plasterkach), B3b (sim per kafel: B3b1 teren i nawierzchnie, B3b2 treść ulicy: B3b2a drogi, parkingi i drogi serwisowe, B3b2b bariery, fara, targ i meble; B3b3 miejsca, klucze i sceny: B3b3a mury, zabytki i klucze, B3b3b leniwe miejsca i sceny: B3b3b1 miejsca i treść postaci, B3b3b2 sceny), B3c (rejestr z częścią miasta).
+8. app: etap `city` w `prepare` czeka na pierścienie wokół startu. Kafle ładowane w `MAP_TILE_DRAW_RADIUS`, z ekranem błędu i ponowieniem (ryzyko z E1a). Podział: część A, B1, A2, C1, C2, B2, B3a (warstwa `map`, trasa GPS w plasterkach), B3b (sim per kafel: B3b1 teren i nawierzchnie, B3b2 treść ulicy: B3b2a drogi, parkingi i drogi serwisowe, B3b2b bariery, fara, targ i meble; B3b3 miejsca, klucze i sceny: B3b3a mury, zabytki i klucze, B3b3b leniwe miejsca i sceny: B3b3b1 miejsca i treść postaci, B3b3b2 sceny: B3b3b2a sceny w grafie modułów miejsc, B3b3b2b plany dnia i tłum z siecią ruchu, metrem i placem Alchemii, B3b3b2c sceny mapy świata i indeks Alchemii), B3c (rejestr z częścią miasta).
 9. sim: auta per kafel według decyzji z punktu 8 (osobny PR, zmiana treści, `scan:diff`, kurator).
 
 ## Konsekwencje
