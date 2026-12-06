@@ -225,6 +225,7 @@ Część renderera `engine/src/renderer/ragdoll/` za `CharacterViews` (fasada `B
   - głowa idzie wzdłuż szyi, najwyżej 1 rad od jej osi;
   - stawy riga leżą na cząstkach z dokładnością poniżej 2 cm (test).
 - **Wstawanie (`ragdolls.ts`):** od `up` klip „getup” obraca się wokół bioder tak, żeby leżał jak ragdoll, i wraca do kierunku z symulacji w 1 s (ludzie obracają się, wstając). Poza miesza się z ostatniej pozy ragdolla w 0,3 s. Najdalszy skok stawu na klatkę przy 30 kl./s to 0,31 m, sam klip daje w tym oknie 0,34 m, a bez mieszania skok wynosi 2,05 m.
+- **Potrącony znowu przy wstawaniu:** symulacja wysyła nowy plan od początku (inny tor). Ragdoll startuje wtedy od nowa, z cząstkami tam, gdzie rig był pokazany w ostatniej klatce wstawania (`particlesOfRig`), przesuniętymi w całości na tor. Ciosy, wstawanie i zamrożenie z poprzedniego rzutu przepadają. Bez tego rig leżał w starym miejscu przez cały drugi lot, 15 m od toru, a zabity drugim potrąceniem leżał 15 m od miejsca śmierci.
 - **Zabity:** `despawn("removed")` w trakcie rzutu zostawia ragdoll (`Ragdolls.keep`). `CharacterDeaths` prowadzi go dalej do spoczynku i zapada po `DEATH_LINGER` jak dotąd. To zastępuje trzymanie ostatniej klatki klipu z rundy 2.
 - **Budżet (`QualityTier.ragdolls`):** na low 3 ciała i 4 przejścia, na medium i high 6 i 8. Śpiące się nie liczą. Ciało ponad limit zamraża najstarsze aktywne w bieżącej pozie: jeszcze prowadzone jedzie po torze w całości, a leżące stoi na ziemi.
 - **Tłum:** bez zmian. Potrącony mieszkaniec jest od rundy 2 cywilem z rigiem, więc dostaje ragdoll jak każdy.
@@ -250,4 +251,5 @@ Część renderera `engine/src/renderer/ragdoll/` za `CharacterViews` (fasada `B
 - wstawanie bez skoku stawu (< 0,4 m na klatkę przy 30 kl./s);
 - zabity po `removed` zostaje w miejscu spoczynku (biodra < 25 cm od `rest.at`, zmierzone 1 cm), głowa nie idzie w górę, a po zapadnięciu znika;
 - budżet: 7. ciało na komputerze zamraża najstarsze, 4. na telefonie też;
+- potrącony znowu przy wstawaniu (`struck-again.test.ts`): biodra na nowym torze od pierwszej klatki (< 5 cm), zabity leży przy nowym miejscu spoczynku (< 30 cm), kończyny względem bioder nie skaczą (< 25 cm; od pozy leżącej 0,78 m), to samo dla ciała zamrożonego budżetem;
 - stabilność: dt 0,1 s i ściana w poprzek toru przy 4 i 8 przejściach. Bez NaN, pręty rozciągnięte chwilowo najwyżej o 25% przy 8 przejściach i o 50% przy 4, w spoczynku każdy więz w 5%, nic za ścianą.
