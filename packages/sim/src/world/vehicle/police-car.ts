@@ -44,8 +44,8 @@ const at3 = (y = 0): Vec3 => ({ x: POLICE_CAR_PLACE.x, y, z: POLICE_CAR_PLACE.z 
 /** The patrol car standing in the world, or null. */
 export const policeCarOf = (world: World<Entity>): Car | null => (world.with("car").entities.find((e) => e.id === POLICE_CAR_ID) as Car | undefined) ?? null;
 
-/** True for the patrol car nobody took: none of her cars. */
-export const isPoliceCar = (e: { readonly id: EntityId }): boolean => e.id === POLICE_CAR_ID;
+/** True for the patrol car nobody took and one on a call (ADR-0116 stage 5a, its crew in it): none of her cars. */
+export const isPoliceCar = (e: { readonly id: EntityId; readonly police?: unknown }): boolean => e.id === POLICE_CAR_ID || e.police !== undefined;
 
 /** A fresh patrol car at its place: still, at its idle hover over the road, asleep after its first settling step. */
 const standing = (ctx: SimContext): Car => {
