@@ -60,10 +60,12 @@ describe("the drones' lights as lenses", () => {
     });
   }
 
-  it("flashes the patrol's bar, red and blue half a cycle apart, its fans' lights steady", () => {
+  it("flashes the patrol's bar, red and blue half a cycle apart, its fans' navigation lights steady", () => {
     const { near } = patrolTemplates(data, props);
-    expect(near.flashes?.map((f) => f.phase).sort()).toEqual([0, 0.5]);
-    for (const f of near.flashes ?? []) {
+    // Besides the white strobes (G-1155, `drone-lights.test.ts`): the bar's red and blue only.
+    const bar = (near.flashes ?? []).filter((f) => !onSwatch(near, f.from, "win-white"));
+    expect(bar.map((f) => f.phase).sort()).toEqual([0, 0.5]);
+    for (const f of bar) {
       const ys = Array.from({ length: f.to - f.from }, (_, k) => near.positions[(f.from + k) * 3 + 1]!);
       // On the drone's top.
       expect(Math.min(...ys)).toBeGreaterThan(0.1);
