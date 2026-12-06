@@ -41,9 +41,10 @@ const overlap = (a: V, b: V): boolean => {
  * `player`): the times two vehicles came to overlap, the times two of one route did, and the
  * vehicle-seconds stood within 60 m of it, away from the last 40 m of a lane (held at a lane's end
  * in view is ADR-0050's rule, and a lane fed through the junctions now reaches its end in view),
- * and the most one vehicle stood there (s).
+ * and the most one vehicle stood there (s). `seconds` shorter than the minute: a file's fixture
+ * (`beforeAll`) that builds the city round the junction before its first test (ADR-0083, 6.12).
  */
-export const drive = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }) => {
+export const drive = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }, seconds = 60) => {
   const sim = Simulation.create({ seed, crowd: "high" });
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
   sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
@@ -54,7 +55,7 @@ export const drive = (seed: number, x: number, z: number, player: { readonly x: 
   let stacked = 0;
   let stood = 0;
   const each = new Map<V["id"], number>();
-  for (let t = 0; t < 60 * 60; t++) {
+  for (let t = 0; t < seconds * 60; t++) {
     sim.step();
     const vs = vehicles(sim);
     const now = new Set<string>();
