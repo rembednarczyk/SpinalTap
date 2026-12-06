@@ -208,10 +208,12 @@ const mapBuildings = (id: string): readonly StaticProp[] => MAP_BUILDINGS.get(id
  * A scene's props by the map's chunk under each, grouped in one pass the first time a chunk its site meets asks (ADR-0115
  * B3c2b); W-3's stream in its own chunk (ADR-0082) and Neon Koi's back with the rooms, so neither is grouped.
  */
+const grouped: string[] = [];
 const SCENE_PROPS = GAME_SCENES.map((s) =>
   lazy(() => {
     const out = new Map<string, StaticProp[]>();
     if (s.ownChunk) return out;
+    grouped.push(s.name);
     for (const p of s.props) {
       if (KOI_BACK_SET().has(p)) continue;
       const id = mapChunkOf(p.center.x, p.center.z);
@@ -222,6 +224,8 @@ const SCENE_PROPS = GAME_SCENES.map((s) =>
     return out;
   }),
 );
+/** The scenes whose props have been grouped by chunk so far (for the tests: what a chunk's props make). */
+export const gameScenesGroupedSoFar = (): readonly string[] => [...grouped];
 const MAP_BOUNDS: ReadonlyMap<string, Rect> = new Map(MAP_CHUNKS.map((c) => [c.id, c.bounds]));
 
 /**

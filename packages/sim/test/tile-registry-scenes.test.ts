@@ -9,9 +9,12 @@ import { clearOfGame, nearGame } from "../src/content/street-props";
 import { nearFlight, pointsOf } from "../src/content/barrier-room";
 import { GAME_SCENES } from "../src/content/game-scenes";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
-import { boxOfPairs } from "../src/content/lublin/chunk-reach";
+import { boxOfPairs, chunkReach, chunksNearPoint } from "../src/content/lublin/chunk-reach";
+import type { LublinChunkData } from "../src/content/lublin/types";
+import type { PassageSite } from "../src/content/lublin/gate-passages";
+import { inBuilding } from "../src/content/lublin/places";
 import { FLIGHT_RAMPS, LISTED_OVERHANG, chunkFlightRamps } from "../src/content/lublin/terrain-items";
-import { HAND_PASSAGES, PASSAGE_OVERHANG, mapPassagesOf } from "../src/content/lublin/sites";
+import { HAND_PASSAGES, PASSAGES, PASSAGE_OVERHANG, mapPassagesOf } from "../src/content/lublin/sites";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { NOT_LOADED, enterQuay, overRegistry, text } from "./fixtures/tile-registry";
 
@@ -57,6 +60,16 @@ describe("a chunk's props and the furniture's clearance by scene and by chunk (A
     expect(() => chunkOf(wm.WORLD_CHUNKS, "nabrzeze-1-1").props).toThrow(NOT_LOADED);
     enterQuay(registry);
     expect(text(chunkOf(wm.WORLD_CHUNKS, "nabrzeze-1-1").props)).toBe(text(chunkOf(WORLD_CHUNKS, "nabrzeze-1-1").props));
+  });
+
+  it("groups a scene's props only for a chunk its site meets", async () => {
+    vi.resetModules();
+    const wm = (await import("../src/content/world-map")) as typeof WorldMap;
+    // Podzamcze's east, off every scene: nothing grouped; the start's chunk, by Krakowskie's scene alone.
+    void chunkOf(wm.WORLD_CHUNKS, "podzamcze-2-0").props;
+    expect(wm.gameScenesGroupedSoFar()).toEqual([]);
+    void chunkOf(wm.WORLD_CHUNKS, "krakowskie-2-0").props;
+    expect(wm.gameScenesGroupedSoFar()).toEqual(["M0"]);
   });
 
   it("keeps the start's furniture, passages and flights clear as the city does without the quay; W-3 once its tiles are in", async () => {
@@ -120,6 +133,55 @@ describe("a chunk's props and the furniture's clearance by scene and by chunk (A
     expect(worstFlight).toBeLessThanOrEqual(LISTED_OVERHANG);
     // The hand-made passages' buildings are the map's, each in one chunk.
     for (const p of HAND_PASSAGES) expect(MAP_CHUNKS.filter((c) => c.buildings.some((b) => b.id === p.building)).length, p.building).toBe(1);
+  });
+
+  it("keeps a thing out of every passage, the map's from the chunks round it, as the scan over every passage does", () => {
+    const into = (p: PassageSite, x: number, z: number, r: number): boolean => {
+      const len = Math.hypot(p.to.x - p.from.x, p.to.z - p.from.z);
+      const s = ((x - p.from.x) * (p.to.x - p.from.x) + (z - p.from.z) * (p.to.z - p.from.z)) / len;
+      const off = ((x - p.from.x) * (p.to.z - p.from.z) - (z - p.from.z) * (p.to.x - p.from.x)) / len;
+      return s >= 0 && s <= len && Math.abs(off) < p.width / 2 + r + 0.3;
+    };
+    let [probes, inside] = [0, 0];
+    for (const p of PASSAGES) {
+      const len = Math.hypot(p.to.x - p.from.x, p.to.z - p.from.z);
+      const [ux, uz] = [(p.to.x - p.from.x) / len, (p.to.z - p.from.z) / len];
+      for (const r of [0.3, 2.5]) {
+        const d = p.width / 2 + r + 0.3;
+        for (const t of [0.3, 0.5, 0.7]) {
+          for (const s of [0.95, 1.05]) {
+            for (const side of [1, -1]) {
+              const [x, z] = [p.from.x + ux * len * t + uz * side * s * d, p.from.z + uz * len * t - ux * side * s * d];
+              const want = !nearGame(x, z, r) && !(inBuilding(x, z) && PASSAGES.some((q) => into(q, x, z, r)));
+              expect(clearOfGame(x, z, r), `${p.building} ${x},${z} r ${r}`).toBe(want);
+              probes++;
+              if (inBuilding(x, z) && PASSAGES.some((q) => into(q, x, z, r))) inside++;
+            }
+          }
+        }
+      }
+    }
+    expect([inside > probes / 10, inside < probes]).toEqual([true, true]);
+  });
+
+  it("lists a point's chunks by its cell, never fewer than its own query (chunks laid by hand)", () => {
+    const chunks = Array.from({ length: 6 }, (_, i) => ({ id: `c${i}`, bounds: { minX: i * 10, maxX: i * 10 + 10, minZ: (i % 2) * 10, maxZ: (i % 2) * 10 + 10 } }) as unknown as LublinChunkData);
+    const reach = chunkReach(chunks);
+    const near = chunksNearPoint(reach, 3, 5);
+    let differ = 0;
+    for (let x = -12; x <= 72; x += 0.7) {
+      for (let z = -12; z <= 32; z += 0.7) {
+        for (const r of [0, 2, 5, 6.5]) {
+          const own = reach.near({ minX: x, maxX: x, minZ: z, maxZ: z }, 3 + r);
+          const got = near(x, z, r);
+          expect(own.every((c) => got.includes(c)), `${x},${z} r ${r}`).toBe(true);
+          if (r > 5) expect(got).toEqual(own);
+          if (got.length !== own.length) differ++;
+        }
+      }
+    }
+    // The cells' lists hold more than a point's query somewhere, or they are no cache.
+    expect(differ).toBeGreaterThan(0);
   });
 
   it("finds a flight near a point from the chunks round it as the scan over every flight does", () => {
