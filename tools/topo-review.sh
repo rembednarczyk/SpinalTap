@@ -34,6 +34,9 @@ mkdir -p "$out"
 heavy() { bash "$(git rev-parse --show-toplevel)/tools/heavy.sh" "$@"; }
 
 map_re='^(tools/osm-import/|packages/app/public/map/|tools/orto/|tools/gugik/|data/|packages/sim/src/content/lublin/|packages/engine/src/renderer/mapcity/|packages/sim/src/content/.*(scene|site)|packages/sim/src/content/district-|packages/sim/src/content/schedules\.ts|packages/sim/src/content/(world-barriers|barrier-room|parked-cars|katedralny-lights)\.ts|tools/glitch-scan/test/baseline/)'
+# The game's scenes on the map whose files name neither a scene nor a site (k1419): the rooms' and places' detail, Neon
+# Koi's yard, W-3, Alchemia, the metro's pavilions, the furniture and the festoons, the traffic's and the crowd's lanes.
+map_re="$map_re|^packages/sim/src/content/(.*-detail|koi-back|tessen-w3/|alchemia/|metro|activity-spots|street-props|.*festoons|ck-stage|capsule-room|kanal-underground|lamps-on-walls|lamp-hosts|world-map|remembrance|fara-holo|traffic|crowd)"
 git diff --name-only "$base"...HEAD > "$out/changed-all.txt"
 grep -E "$map_re" "$out/changed-all.txt" > "$out/changed-map.txt" || true
 if [ -s "$out/changed-map.txt" ]; then
