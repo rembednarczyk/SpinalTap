@@ -2673,13 +2673,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine, app
 - Test przyjęcia: test sesji z fałszywym RenderPort: zapis z bronią w kaburze, wczytanie, widok dostaje stan kabury
 
-### G-1119 Pasażerowie metra bez broni w pozie z dobytą bronią
-- Ważność: S3 · Zasięg: każdy przejazd metrem
-- Opis: Znalezisko przy starcie bez broni (feat/start-bez-broni): postacie w wagonie (metro-ride.ts, wygląd NO_WEAPONS) stoją w pozie trzymania broni bez broni w dłoni. Do zrobienia razem z obsadą generatora scen metra albo osobno.
-- Status: w PR (feat/metro-etap2); wcześniej: nowe
-- Pakiet właściciela: engine
-- Test przyjęcia: zrzut wagonu: pasażer bez broni w pozie bez broni
-
 ### G-1121 beforeAll e2e z nową grą przekracza 90 s na wolnym runnerze CI
 - Ważność: S4 (test, nie gra); priorytet niski, bo powtórka przechodzi, ale czerwony shard kosztuje cykl · Zasięg: e2e startujące nową grę w beforeAll: smoke.spec.ts:148 (#1393, run na 03301a2d, powtórka 217 ms), npr-perf.spec.ts:95 (runy 47520950476 i 47490235675)
 - Opis: Weryfikacja r2 #1393: start strony i nowa gra w beforeAll czasem nie mieszczą się w 90 s na runnerze CI, przed jakimkolwiek krokiem testu; w powtórce ten sam test przechodzi. Ten sam wzór w innych PR-ach, niezwiązany z ich zmianą. Do ustalenia: co trwa długo przy rozruchu nowej gry na wolnym runnerze (ślad Playwright, długie zadania), bez podnoszenia limitu (ADR-0046). Pokrewne: G-132.
