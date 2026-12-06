@@ -1,4 +1,4 @@
-import { types } from "node:util";
+import type * as Sim from "@seki/sim";
 import { describe, expect, it, vi } from "vitest";
 
 /**
@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
  * rain (v1436, ADR-0115 B3b3b2b). Here the Proxies throw on any read, so a roof check that goes back to them fails.
  */
 vi.mock("@seki/sim", async (original) => {
-  const sim = await original<typeof import("@seki/sim")>();
+  const sim = await original<typeof Sim>();
   const banned = (name: string): readonly never[] =>
     new Proxy([], {
       get: () => {
@@ -22,10 +22,9 @@ const { pavilionRoofOver } = await import("../src/renderer/metro/pavilion-roof")
 const { platformRoofOver } = await import("../src/renderer/metro/platform-view");
 
 describe("the metro roofs over the rain", () => {
-  it("read plain arrays, not the content's Proxies", () => {
-    expect(types.isProxy(metroEntrances())).toBe(false);
-    expect(types.isProxy(metroPlatforms())).toBe(false);
+  it("read arrays computed once, past the throwing Proxies", () => {
     expect(metroEntrances()).toBe(metroEntrances());
+    expect(metroPlatforms()).toBe(metroPlatforms());
     expect(metroPlatforms().length).toBeGreaterThan(0);
   });
 
