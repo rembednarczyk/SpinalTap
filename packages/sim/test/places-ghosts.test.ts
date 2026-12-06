@@ -1,0 +1,118 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { type LublinTables, lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
+import type { LublinChunkData } from "../src/content/lublin/types";
+import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
+import { chunkReach } from "../src/content/lublin/chunk-reach";
+import { buildingWalls, nearestWall } from "../src/content/lublin/places";
+
+/*
+ * The modules that place the content's people over the tiles not yet in memory (ADR-0115 B3b3b2a). A module loads with
+ * every chunk a ghost but those under the game's places (B3b1): neither it nor a scene its imports bring reads a
+ * ghost's content. Once the tiles come in (a streamer filling the ghosts, as B3c's registry), what it places reads
+ * as the whole city's; read before they come, it fails naming a chunk instead of coming out different. Each case
+ * loads the module in a module graph of its own over the tables it sets, and puts the city's back.
+ */
+
+const CITY = lublinTables();
+const INDEX = new Set(["id", "district", "bounds"]);
+/** The chunks under the game's places, which the terrain's own lists read when they load (`terrain-tiles.test.ts`). */
+const PLACES = new Set(["krakowskie-2-0", "krakowskie-2-1", "stare-miasto-0-0", "stare-miasto-0-1"]);
+const notLoaded = (id: string, what: string): Error => new Error(`chunk ${id}: its tile is not loaded, ${what} read`);
+
+/** A chunk whose tile comes in when `has` says so: till then it tells its id, district and bounds, its content an error naming it. */
+const ghost = (c: LublinChunkData, has: (id: string) => boolean): LublinChunkData =>
+  new Proxy({ id: c.id, district: c.district, bounds: c.bounds } as LublinChunkData, {
+    get: (t, key) => {
+      if (typeof key === "symbol" || INDEX.has(key)) return Reflect.get(t, key);
+      if (!has(c.id)) throw notLoaded(c.id, String(key));
+      return Reflect.get(c, key);
+    },
+    has: (t, key) => (typeof key === "symbol" || INDEX.has(key) || has(c.id) ? Reflect.has(c, key) : false),
+  });
+
+/** The city with only `loaded` and the places' chunks in memory (the rest ghosts, their furniture an error naming them too). */
+const tiles = (loaded: ReadonlySet<string>): LublinTables => {
+  const has = (id: string): boolean => PLACES.has(id) || loaded.has(id);
+  const props = new Proxy(CITY.props, {
+    get: (t, key) => {
+      if (typeof key === "string" && key in t && !has(key)) throw notLoaded(key, "props");
+      return Reflect.get(t, key);
+    },
+  });
+  return { ...CITY, chunks: CITY.chunks.map((c) => (PLACES.has(c.id) ? c : ghost(c, has))), props };
+};
+
+/** A module's values, its functions left out, in the order of its names: what it places, read whole. */
+const valuesOf = (m: Record<string, unknown>): string =>
+  JSON.stringify(
+    Object.keys(m)
+      .sort()
+      .filter((k) => typeof m[k] !== "function")
+      .map((k) => [k, m[k]]),
+  );
+
+/** The module in a graph of its own over `tables`. */
+const fresh = async (path: string, tables: LublinTables): Promise<Record<string, unknown>> => {
+  setLublinTables(tables);
+  vi.resetModules();
+  return (await import(/* @vite-ignore */ `../src/content/${path}`)) as Record<string, unknown>;
+};
+afterEach(() => {
+  setLublinTables(CITY);
+  vi.resetModules();
+});
+
+/**
+ * The modules that place people (ADR-0115 B3b3b1): the walls' places, the territories' groups, Rynek's patrols, the
+ * encounters' rewards, the contracts' hooks and plans, Stare Miasto, the devices.
+ */
+const MODULES = ["lublin/places", "territory-groups", "kanal-patrols", "encounter-rewards", "contract-hooks", "district-kanal", "devices", "contract-plans"];
+/**
+ * Those whose import still reads a ghost, by the scene that does (ADR-0115, plan B3b3b2b): the schedules and the crowd
+ * import the metro's pavilions, the world map's scenes and the traffic's net (B3b2a), which stand on the terrain when
+ * they load. Take one off when its import reads no ghost.
+ */
+const STILL_READING: readonly string[] = ["schedules", "crowd"];
+
+describe("the modules that place people over the tiles not yet in memory (ADR-0115 B3b3b2a)", () => {
+  for (const path of MODULES) {
+    it(`loads ${path} over ghosts, reads its places as the whole city once their tiles come in, and names a chunk read before`, async () => {
+      const city = valuesOf((await import(/* @vite-ignore */ `../src/content/${path}`)) as Record<string, unknown>);
+      const loaded = new Set<string>();
+      const m = await fresh(path, tiles(loaded));
+      // The tiles come in after the module loaded: its places read as the whole city's.
+      for (const c of CITY.chunks) loaded.add(c.id);
+      expect(valuesOf(m) === city, path).toBe(true);
+      if (path === "lublin/places") return;
+      // Read before the tiles come in: an error naming a chunk, not another place; once they come in, the same read is the city's.
+      const later = new Set<string>();
+      const early = await fresh(path, tiles(later));
+      expect(() => valuesOf(early)).toThrow(/^chunk [a-z-]+-\d-\d: its tile is not loaded/);
+      for (const c of CITY.chunks) later.add(c.id);
+      expect(valuesOf(early) === city, `${path} after the error`).toBe(true);
+    });
+  }
+
+  it("keeps no wall of a chunk asked for before its tile came in: once it does, the nearest wall is the city's", () => {
+    const loaded = new Set<string>();
+    const chunks = MAP_CHUNKS.map((c) => ghost(c, (id) => loaded.has(id)));
+    const walls = buildingWalls(chunks, chunkReach(chunks));
+    // Hideo's sake and Tetsu's crates on Stare Miasto, Genzō's container on the quay, Hideo's bus stop by Zamkowa.
+    const at = [
+      { x: 559.6, z: -83.5 },
+      { x: 571.5, z: -31 },
+      { x: 2491, z: 386 },
+      { x: 730, z: 155 },
+    ];
+    for (const { x, z } of at) expect(() => walls.nearestWall(x, z), `${x},${z}`).toThrow(/^chunk [a-z-]+-\d-\d: its tile is not loaded/);
+    for (const c of MAP_CHUNKS) loaded.add(c.id);
+    for (const { x, z } of at) {
+      expect(walls.nearestWall(x, z), `${x},${z}`).toEqual(nearestWall(x, z));
+      expect(walls.nearestWall(x, z, true), `${x},${z} facing`).toEqual(nearestWall(x, z, true));
+    }
+  });
+
+  it("still finds a ghost read when the schedules and the crowd load, named", async () => {
+    for (const path of STILL_READING) await expect(fresh(path, tiles(new Set())), path).rejects.toThrow(/^chunk [a-z-]+-\d-\d: its tile is not loaded/);
+  });
+});

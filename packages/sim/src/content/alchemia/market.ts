@@ -10,15 +10,16 @@ import {
   type Vec3,
   endingFlag,
 } from "@seki/core";
-import { type ActorDef, type Rect, type StaticProp, crate, lamp } from "../builders";
+import { type ActorDef, type StaticProp, crate, lamp } from "../builders";
 import { ground, groundY } from "../lublin/terrain";
+import { lazyArray } from "../lazy";
 import { ALCHEMIA_LIFT } from "./lift";
 import { ARKADY_FRAME, arkadyPoint, arkadySpanMid } from "./arkady";
 import { SOUTH, facing } from "./plan";
 import { onPavilionRoof } from "./pavilion";
 import { KEEPER_SPOTS, KEEPER_YAW, type KeeperKey } from "./units";
 import { MALL_LEVELS } from "./mall-plan";
-import { SHELTER } from "./shelter";
+import { HEBI_STASH_ZONE, SHELTER, inShelter } from "./shelter-room";
 
 /**
  * The market in Alchemia by the investor's plan (ADR-0074 §3, stage 1; once ADR-0063 stage 6):
@@ -53,11 +54,9 @@ export const byArkady = (along: number, out: number, up = 0): Vec3 => {
 /** Which way a thing on the Arkady's west face faces: out of it, to the square. */
 export const ARKADY_OUT_YAW = Math.atan2(-ARKADY_FRAME.across.x, -ARKADY_FRAME.across.z);
 
-/** The Hebi stash: the shelter's room under T2 (stage 5d2; the retrieval's no-go zone, `devices.ts`). */
-export const HEBI_STASH_ZONE: Rect = { minX: SHELTER.minX + SHELTER.wall, maxX: SHELTER.maxX - SHELTER.wall, minZ: SHELTER.minZ + SHELTER.wall, maxZ: SHELTER.maxZ - SHELTER.wall };
+/** The Hebi stash and a point on the shelter's floor (`shelter-room.ts`, numbers alone). */
+export { HEBI_STASH_ZONE, inShelter };
 
-/** A point on the shelter's floor, `up` over it. */
-export const inShelter = (x: number, z: number, up = 0): Vec3 => ({ x, y: SHELTER.floor + up, z });
 /** A box standing on the shelter's floor. */
 const onShelterFloor = (p: StaticProp): StaticProp => ({ ...p, center: { ...p.center, y: p.center.y + SHELTER.floor } });
 
@@ -79,8 +78,8 @@ const BODY_CRATE = inShelter(433.6, 88.0);
 /** The lookout's post on T2 north-east of the shelter's hatch (stage 5d2). */
 const HATCH_POST = ground(443.4, 98.6);
 
-/** Hana's cart, the Hebi stash's crates and lights: the market's own things outside the hall. */
-export const ALCHEMIA_MARKET_PROPS: readonly StaticProp[] = [
+/** Hana's cart, the Hebi stash's crates and lights: the market's own things outside the hall; on the ground, so on first use (ADR-0115 B3b3b2a). */
+export const ALCHEMIA_MARKET_PROPS: readonly StaticProp[] = lazyArray(() => [
   // Hana's handcart, just east of where she stands, drawn by its model (`rd-t1-cart`, `t1-dress.ts`).
   { ...onGround(crate(HANA_SPOT.x + 1.3, HANA_SPOT.z, 0.9, 1.0, 1.8)), scenery: true },
   lampAt(ground(HANA_SPOT.x + 1.3, HANA_SPOT.z + 1.6), "#9ad7ff"),
@@ -89,7 +88,7 @@ export const ALCHEMIA_MARKET_PROPS: readonly StaticProp[] = [
   { ...onShelterFloor(crate(BODY_CRATE.x, BODY_CRATE.z, 1.6, 1.4, 1.4)), hide: "container" },
   // The lamp over the lookout's post by the hatch on T2.
   lampAt(ground(HATCH_POST.x - 0.4, HATCH_POST.z + 1.0), "#ffcf8a"),
-];
+]);
 
 /** A stash placed once, when the player first comes near (ADR-0021). */
 export interface RoofStash {

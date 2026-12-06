@@ -92,10 +92,12 @@ export const buildingWalls = (chunks: readonly LublinChunkData[], reach: ChunkRe
   const ready = new Set<number>();
   const load = (c: LublinChunkData): void => {
     if (loaded.has(c)) return;
+    // Read before the chunk counts as in: a chunk whose tile is not loaded fails here and is asked again later (ADR-0115 B3b3b2a).
+    const outlined = outlines(c);
     loaded.add(c);
     let local = 0;
     const base = reach.order(c) * WALLS_PER_CHUNK;
-    for (const { id, pts } of outlines(c)) {
+    for (const { id, pts } of outlined) {
       const over = overhangOf(c, pts);
       if (over > BUILDING_OVERHANG) throw new Error(`chunk ${c.id}: building ${id} reaches ${over.toFixed(1)} m past its bounds, past BUILDING_OVERHANG (${BUILDING_OVERHANG} m)`);
       const xs = pts.map((p) => p.x);
