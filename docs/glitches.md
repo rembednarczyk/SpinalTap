@@ -2916,6 +2916,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: e2e (QA)
 
+### G-1167 Auto na kołach dachuje przy pełnym hamowaniu na rampie P-1 i przewrócone przenika pod rampę
+- Ważność: S3 · Zasięg: rampa P-1 (x 411..417, start z -20 przy gazie 0,8-1); każde auto na boku albo dachu
+- Opis: Przegląd 50 startów jak w player-car-p1-ramp: main 7/50, z poprawką G-1158 (runda 1) 3/50 kończy pod rampą (sink 2,9-4,6 m). Przy 17 m/s pełne hamowanie, obrót, dachowanie (roll -1,4), auto na boku przenika, bo poza kołami i podłogą nie ma kontaktu z ziemią. Rozwiązanie wg decyzji 6.12 (przewrócone auto): w PR G-1158 runda 2.
+- Status: w naprawie
+- Pakiet właściciela: sim
+
+### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
+- Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
+- Opis: newCar na groundY zamiast driveHeightAt: auto startuje pod nawierzchnią, sprężyny wyrzucają je (v.y 2 m/s, pitch 0,49 rad na main); wynik testów z takim startem zależy od podskoku. Znalezisko G-1158.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
