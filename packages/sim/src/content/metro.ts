@@ -130,6 +130,12 @@ export const metroStation = (id: MetroStationId): MetroStationDef => {
 const entrances = lazy(() => stations().flatMap((s) => s.entrances.map((e) => ({ ...e, station: s.id }))));
 export const METRO_ENTRANCES: readonly (MetroEntranceDef & { readonly station: MetroStationId })[] = lazyArray(entrances);
 
+/**
+ * The entrances as a plain array, for readers in a hot loop (the rain's roof check per drop and frame): a read through
+ * `METRO_ENTRANCES` goes through its Proxy's trap (ADR-0115 B3b3b2b, as the traffic facade).
+ */
+export const metroEntrances: () => readonly (MetroEntranceDef & { readonly station: MetroStationId })[] = entrances;
+
 /** The pavilions' outlines: crowd routes, traffic and the map's furniture keep off them. */
 export const METRO_FOOTPRINTS: readonly Rect[] = lazyArray(() => entrances().map((e) => e.outline));
 
@@ -147,9 +153,11 @@ export const metroHallAt = (p: Vec3): boolean =>
   entrances().some((e) => p.x > e.outline.minX && p.x < e.outline.maxX && p.z > e.outline.minZ && p.z < e.outline.maxZ && p.y < e.street - UNDER_STREET && p.y > e.floor - 1);
 
 /** The entrances with a platform (ADR-0071 stage 4), each with its station. */
-export const METRO_PLATFORMS: readonly (MetroEntranceDef & { readonly station: MetroStationId; readonly platform: PlatformDef })[] = lazyArray(() =>
+/** The entrances with a platform as a plain array, for readers in a hot loop (as `metroEntrances`). */
+export const metroPlatforms = lazy((): readonly (MetroEntranceDef & { readonly station: MetroStationId; readonly platform: PlatformDef })[] =>
   entrances().flatMap((e) => (e.platform ? [{ ...e, platform: e.platform }] : [])),
 );
+export const METRO_PLATFORMS: readonly (MetroEntranceDef & { readonly station: MetroStationId; readonly platform: PlatformDef })[] = lazyArray(metroPlatforms);
 
 /** The station whose ticket machine is within reach of `p` (and on its level), or null. */
 export const kioskAt = (p: Vec3, stations: readonly MetroStationDef[] = METRO_STATIONS): MetroStationDef | null =>
