@@ -1,0 +1,1 @@
+Auto na kołach wjeżdżające w stromy brzeg albo skarpę (np. brzeg basenu W-3) zatrzymuje się na niej albo na nią wjeżdża, zamiast przenikać pod teren i spadać pod mapę: nadwozie dotyka ziemi tam, gdzie koła już nie sięgają (G-1158).

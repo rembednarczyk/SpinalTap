@@ -10,6 +10,8 @@ import { type Quat, type V3, add, cross, integrate, scale, toBody, toWorld, v3 }
 export const GRAVITY = 9.81;
 /** Density of air (kg/m³). */
 export const AIR = 1.2;
+/** A solid or the ground lower than this over the car's floor is driven over (kerbs, low steps), not hit (m). */
+export const DRIVE_OVER = 0.25;
 
 /** The moving part of a body: the centre of mass, rotation, velocity and angular velocity in the world. */
 export interface MovingBody {

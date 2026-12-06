@@ -1,5 +1,6 @@
 import type { DriveInput, InputFrame, VehicleSpec } from "@seki/core";
 import { AIR, GRAVITY, integrateBody } from "./body";
+import { groundContacts } from "./body-ground";
 import { type V3, add, cross, length, scale, sub, toWorld, v3 } from "./frame";
 import { automatic, wheelTorques } from "./drivetrain";
 import { type DriveMode, driveModeOf } from "./drive-mode";
@@ -65,7 +66,8 @@ const aeroForces = (car: CarState, spec: VehicleSpec): { at: V3; force: V3 }[] =
 /**
  * One substep (ADR-0097 §2.6): suspension, drive and tyres, aero, then the rigid body by
  * semi-implicit Euler (velocities first, then the position and the rotation by the quaternion,
- * renormalized), the inertia in the body's frame with the gyroscopic term.
+ * renormalized), the inertia in the body's frame with the gyroscopic term; then the body against
+ * the ground the wheels do not climb (`groundContacts`, G-1158).
  */
 export const substep = (car: CarState, spec: VehicleSpec, ground: CarGround, grip: number, dt: number): { shifted: boolean } => {
   const pedals = automatic(car, spec, dt);
@@ -79,6 +81,7 @@ export const substep = (car: CarState, spec: VehicleSpec, ground: CarGround, gri
     torque = add(torque, cross(sub(p.at, car.pos), p.force));
   }
   integrateBody(car, spec, f, torque, dt);
+  groundContacts(car, spec, ground);
   return { shifted: pedals.shifted };
 };
 

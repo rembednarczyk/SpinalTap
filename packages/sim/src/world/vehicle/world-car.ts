@@ -5,7 +5,7 @@ import { driveHeightAt, lowestDriveHeightAt, overWater, ownFloorAt } from "../dr
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, pushCircleOut } from "../solids";
 import { type V3, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
-import { restOf, roofOf } from "./body";
+import { DRIVE_OVER, restOf, roofOf } from "./body";
 import { driveModeOf } from "./drive-mode";
 import type { CarState } from "./state";
 import { isLying } from "./run-over";
@@ -74,8 +74,6 @@ const bodyCircles = (car: CarState): { at: V3; r: number }[] => {
   });
 };
 
-/** A solid lower than this over the car's floor is driven over (kerbs, low steps), not hit (m). */
-const DRIVE_OVER = 0.25;
 /** Share of the speed into a wall it keeps bouncing back. */
 const BOUNCE = 0.15;
 
