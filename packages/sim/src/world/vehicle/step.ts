@@ -1,8 +1,8 @@
-import { type DriveInput, type InputFrame, type VehicleSpec, hoverSpec, vehicleSpec } from "@seki/core";
+import type { DriveInput, InputFrame, VehicleSpec } from "@seki/core";
 import { AIR, GRAVITY, integrateBody } from "./body";
 import { type V3, add, cross, length, scale, sub, toWorld, v3 } from "./frame";
 import { automatic, wheelTorques } from "./drivetrain";
-import { stepHover } from "./hover";
+import { type DriveMode, driveModeOf } from "./drive-mode";
 import { type CarState, forwardSpeed, mountOf } from "./state";
 import { type CarGround, suspensionForces } from "./suspension";
 import { tyreForces } from "./tyre";
@@ -94,15 +94,9 @@ export const driveCar = (car: CarState, input: InputFrame | DriveInput | null, g
   if (car.asleep && !input) return { shifted: false };
   car.asleep = false;
   easeControls(car, input, dt);
-  let shifted = false;
-  const hover = hoverSpec(car.model);
-  if (hover && car.hover) stepHover(car, car.hover, hover, ground, input !== null, dt, SUBSTEPS);
-  else {
-    const spec = vehicleSpec(car.model);
-    const h = dt / SUBSTEPS;
-    for (let k = 0; k < SUBSTEPS; k++) shifted = substep(car, spec, ground, grip, h).shifted || shifted;
-  }
-  holdStill(car);
+  const mode = driveModeOf(car);
+  const { shifted } = mode.step(car, input !== null, ground, dt, SUBSTEPS, (spec, h) => substep(car, spec, ground, grip, h).shifted);
+  holdStill(car, mode);
   const idle = !input && length(car.vel) < STILL.v && length(car.ang) < STILL.w;
   car.still = idle ? car.still + dt : 0;
   if (car.still >= STILL.seconds) {
@@ -123,15 +117,8 @@ const HOLD = { v: 0.2, w: 0.2 } as const;
  * all but stopped is held where it stopped, on the ground plane (its springs still work), until
  * the brakes let go or the throttle pulls; the tyres hold far more than a road's slope asks.
  */
-const holdStill = (car: CarState): void => {
-  const c = car.controls;
-  // In reverse the pedals swap (`automatic`): the brake pedal drives it.
-  const [throttle, brake] = car.gear < 0 ? [c.brake, c.throttle] : [c.throttle, c.brake];
-  // On repulsors the brake at a crawl backs it up, so only the air brake holds it (ADR-0116 §3 pkt 8).
-  // The brake pedal held with it (`HELD`, getting in or out) does not let go: on the air brake the
-  // brake gives no reverse thrust (`thrustForces`).
-  const braked = car.hover ? c.handbrake && c.throttle < 0.05 : (c.handbrake || brake > 0.3) && throttle < 0.05;
-  if (!braked || Math.hypot(car.vel.x, car.vel.z) > HOLD.v || length(car.ang) > HOLD.w) {
+const holdStill = (car: CarState, mode: DriveMode): void => {
+  if (!mode.braked(car) || Math.hypot(car.vel.x, car.vel.z) > HOLD.v || length(car.ang) > HOLD.w) {
     car.hold = null;
     return;
   }
@@ -152,11 +139,8 @@ export const wake = (car: CarState): void => {
 /** Speed in km/h along the heading, for the HUD. */
 export const kmh = (car: CarState): number => forwardSpeed(car) * 3.6;
 
-/** The gear for the HUD: "R", "N" or its number. */
-export const gearName = (car: CarState): string => (car.gear < 0 ? "R" : car.gear === 0 ? "N" : String(car.gear));
+/** The gear for the HUD: "R", "N" or its number; "H" on repulsors (ADR-0116 §6). */
+export const gearName = (car: CarState): string => driveModeOf(car).gear(car);
 
-/** The revs for the HUD's tachometer: 0 at idle .. 1 at the limiter. */
-export const revs = (car: CarState): number => {
-  const { idle, limiter } = vehicleSpec(car.model).engine;
-  return Math.min(1, Math.max(0, (car.rpm - idle) / (limiter - idle)));
-};
+/** The bar for the HUD's tachometer: the revs, 0 at idle .. 1 at the limiter; on repulsors the thrust, 0..1. */
+export const revs = (car: CarState): number => driveModeOf(car).gauge(car);

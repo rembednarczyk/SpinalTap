@@ -1,4 +1,4 @@
-import { type AudioCue, type EngineSound, type EntityId, vehicleSpec } from "@seki/core";
+import { type AudioCue, type EngineSound, type EntityId, propulsionOf, vehicleSpec } from "@seki/core";
 import { SENSOR_RANGE, type Simulation, carKmh, carSkid, drivenCar, rearGap } from "@seki/sim";
 
 /** Where she is with the car she drives (ADR-0097). */
@@ -50,6 +50,8 @@ export class CarAudio {
   private gear: number | null = null;
   /** Seconds to the parking sensor's next beep while she backs towards something; null with nothing behind. */
   private beep: number | null = null;
+  /** The car she sits in (or last sat in) has no engine: a car on repulsors. */
+  private engineless = false;
 
   constructor(private readonly audio: CarAudioPorts) {}
 
@@ -60,7 +62,10 @@ export class CarAudio {
     const seat: Seat = s.driving === null || (s.carAct?.walk?.length ?? 0) > 0 ? "out" : s.carAct?.kind === "enter" ? "entering" : s.carAct?.kind === "exit" ? "exiting" : "in";
     // Another car (a load, a new game) starts from outside it.
     const from = s.driving !== null && s.driving !== this.car && this.seat !== "out" ? "out" : this.seat;
-    for (const cue of CHANGES[`${from}>${seat}`]) this.audio.play(cue);
+    const car = drivenCar(sim);
+    if (car) this.engineless = propulsionOf(car.model) === "hover";
+    // A car on repulsors has no engine to stop (ADR-0116 stage 3): its doors only.
+    for (const cue of CHANGES[`${from}>${seat}`]) if (!(cue === "engine-stop" && this.engineless)) this.audio.play(cue);
     if (seat === "in" && from !== "in") this.blip = 0;
     else if (this.blip !== null) this.blip += Math.max(0, dt);
     if (this.blip !== null && (seat !== "in" || this.blip > BLIP.length)) this.blip = null;
@@ -122,8 +127,9 @@ export const SQUEAL_PACE = 20;
 
 export const engineOf = (sim: Pick<Simulation, "session" | "world">): EngineSound | null => {
   const car = drivenCar(sim);
-  // A wreck's engine is dead (ADR-0097 §5): no loop.
-  if (!car || car.damage >= 1) return null;
+  // A wreck's engine is dead (ADR-0097 §5): no loop. A car on repulsors has no engine, gears or tyres
+  // (ADR-0116 stage 3): its drive is heard as its repulsors' hum (`hoversHeard`), not as a car's engine.
+  if (!car || car.damage >= 1 || propulsionOf(car.model) === "hover") return null;
   const { idle, limiter } = vehicleSpec(car.model).engine;
   // The tyres' slide for their squeal, none at a walking pace (a slip angle at a crawl is no slide).
   const pace = Math.min(1, Math.abs(carKmh(car)) / SQUEAL_PACE);

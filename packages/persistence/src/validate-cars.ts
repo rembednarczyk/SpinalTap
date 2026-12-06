@@ -1,4 +1,4 @@
-import { VEHICLE_MODELS, isDrivable } from "@seki/core";
+import { VEHICLE_MODELS, type VehicleModel, hoverSpec, isDrivable } from "@seki/core";
 
 type Json = Record<string, unknown>;
 
@@ -11,15 +11,34 @@ const isUnit = (v: unknown): boolean => isNum(v) && v >= -1 && v <= 1;
 const findControlsError = (c: unknown): string | null =>
   isObject(c) && isNum(c.throttle) && c.throttle >= 0 && c.throttle <= 1 && isNum(c.brake) && c.brake >= 0 && c.brake <= 1 && isUnit(c.steer) && typeof c.handbrake === "boolean" ? null : "car controls";
 
+/** The bodies a saved car may have: the street's drivable ones and Tessen's patrol car on repulsors (v55, ADR-0116). */
+const SAVED_MODELS: readonly VehicleModel[] = [...VEHICLE_MODELS.filter(isDrivable), "tessen-hover"];
+
+/** A car on repulsors (v55): no wheels, one compression a pod (or null out of reach), the air brake 0..1; on wheels four wheels and neither. */
+const findDriveError = (c: Json, model: VehicleModel): string | null => {
+  const spec = hoverSpec(model);
+  if (!spec) {
+    if (!Array.isArray(c.wheels) || c.wheels.length !== 4 || !c.wheels.every((w) => isObject(w) && isNum(w.omega) && isNum(w.compression) && isNum(w.alpha))) return "car wheels";
+    return c.repulsors === undefined && c.airBrake === undefined ? null : "car repulsors";
+  }
+  if (!Array.isArray(c.wheels) || c.wheels.length !== 0) return "car wheels";
+  const pods = c.repulsors;
+  if (pods !== undefined && !(Array.isArray(pods) && pods.length === spec.repulsors.pods.length && pods.every((r) => r === null || isNum(r)))) return "car repulsors";
+  if (c.airBrake !== undefined && !(isNum(c.airBrake) && c.airBrake >= 0 && c.airBrake <= 1)) return "car repulsors";
+  return null;
+};
+
 /** One saved car (ADR-0097, v52). */
 const findCarError = (c: unknown): string | null => {
   if (!isObject(c)) return "car";
-  if (typeof c.model !== "string" || !(VEHICLE_MODELS as readonly string[]).includes(c.model) || !isDrivable(c.model as (typeof VEHICLE_MODELS)[number])) return "car model";
+  if (typeof c.model !== "string" || !(SAVED_MODELS as readonly string[]).includes(c.model)) return "car model";
   if (!Number.isInteger(c.tint) || (c.tint as number) < 0) return "car tint";
   if (!isVec(c.pos) || !isVec(c.vel) || !isVec(c.ang)) return "car motion";
   const q = c.q;
   if (!isObject(q) || !isNum(q.w) || !isNum(q.x) || !isNum(q.y) || !isNum(q.z) || Math.abs(Math.hypot(q.w, q.x, q.y, q.z) - 1) > 1e-3) return "car attitude";
-  if (!Array.isArray(c.wheels) || c.wheels.length !== 4 || !c.wheels.every((w) => isObject(w) && isNum(w.omega) && isNum(w.compression) && isNum(w.alpha))) return "car wheels";
+  const drive = findDriveError(c, c.model as VehicleModel);
+  if (drive) return drive;
+  if (c.locator !== undefined && !(isNum(c.locator) && c.locator >= 0)) return "car locator";
   if (!isNum(c.rpm) || !Number.isInteger(c.gear) || !isNum(c.shift) || !isNum(c.still) || typeof c.asleep !== "boolean") return "car drivetrain";
   const controls = findControlsError(c.controls);
   if (controls) return controls;

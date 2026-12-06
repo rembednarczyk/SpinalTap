@@ -1,6 +1,7 @@
 import { type Contract, type EntityId, contractAlarmFlag, contractItemKey, contractKind, contractTerminalKey, takenFlag } from "@seki/core";
 import { EXIT_CAR_PROMPT, TAKE_CAR_PROMPT, canGetOut, carToTake, ownCarToEnter } from "./vehicle-system";
 import { BREAK_IN_PROMPT, parkedCarToBreak } from "../world/vehicle/break-in";
+import { TAKE_POLICE_PROMPT, policeCarToTake } from "../world/vehicle/police-car";
 import { BREACH_DAEMONS } from "../world/street";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
@@ -192,10 +193,11 @@ export const interactionSystem: System = {
     const action = bodyAction(session, bestDist);
     // Nothing else in reach: a car of her own, else a street car she can take, holds the prompt (the vehicle system takes it).
     const car = !action && !best ? (ownCarToEnter(ctx, player) ?? carToTake(ctx, player)) : null;
-    // Then a parked car she can break into (ADR-0097 §3).
-    const parked = !action && !best && !car ? parkedCarToBreak(ctx, player) : null;
-    const focusId = action ? action.id : (best?.id ?? car?.id ?? parked?.id ?? null);
-    const prompt = action ? action.prompt : (best?.interactable.prompt ?? (car ? TAKE_CAR_PROMPT : parked ? BREAK_IN_PROMPT : null));
+    // Then Tessen's patrol car standing empty (ADR-0116 §6), then a parked car she can break into (ADR-0097 §3).
+    const police = !action && !best && !car ? policeCarToTake(ctx, player) : null;
+    const parked = !action && !best && !car && !police ? parkedCarToBreak(ctx, player) : null;
+    const focusId = action ? action.id : (best?.id ?? car?.id ?? police?.id ?? parked?.id ?? null);
+    const prompt = action ? action.prompt : (best?.interactable.prompt ?? (car ? TAKE_CAR_PROMPT : police ? TAKE_POLICE_PROMPT : parked ? BREAK_IN_PROMPT : null));
     if (focusId !== session.focusId || prompt !== session.focusPrompt) {
       session.focusId = focusId;
       session.focusPrompt = prompt;

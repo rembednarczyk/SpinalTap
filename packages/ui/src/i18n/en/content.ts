@@ -53,6 +53,7 @@ export const enContent = {
   // Takedowns (ADR-0065, ADR-0075): the interact key grabs; in the grab it knocks out, the attack button kills.
   "prompt.takedown": "Grab",
   "prompt.car.take": "Take the car",
+  "prompt.car.takePolice": "Take the patrol car",
   "prompt.car.exit": "Get out",
   "prompt.car.break": "Break into the car",
   "prompt.grab": "Knock out",

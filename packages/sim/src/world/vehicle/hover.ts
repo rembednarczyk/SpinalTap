@@ -130,8 +130,10 @@ const holdForce = (car: CarState, hover: HoverState, spec: HoverSpec, near: numb
   const h = spec.airBrake.hold;
   const flat = v3(car.vel.x, 0, car.vel.z);
   const speed = length(flat);
-  const turning = manned && car.controls.brake < 0.5;
-  const fade = turning ? Math.min(1, Math.max(0, 2 - speed / h.below)) : 1;
+  // Held (the brake pedal down with it) it brakes at any speed: from half the pedal to all of it the
+  // share grows with the pedal, so the keyboard's eased pedal brings it in without a jump (stage 3).
+  const held = manned ? Math.min(1, Math.max(0, 2 * car.controls.brake - 1)) : 1;
+  const fade = Math.max(held, Math.min(1, Math.max(0, 2 - speed / h.below)));
   if (hover.airBrake <= 0 || near <= 0 || fade <= 0 || speed <= 0) return;
   const a = Math.min(h.accel, h.damping * speed) * hover.airBrake * near * fade;
   push(car.pos, scale(flat, (-a * spec.mass) / speed));
@@ -201,6 +203,7 @@ export const hoverSubstep = (car: CarState, hover: HoverState, spec: HoverSpec, 
  */
 export const stepHover = (car: CarState, hover: HoverState, spec: HoverSpec, g: CarGround, manned: boolean, dt: number, substeps: number): void => {
   hover.hard = 0;
+  hover.manned = manned;
   const to = car.controls.handbrake ? 1 : 0;
   const move = spec.airBrake.rate * dt;
   hover.airBrake = Math.abs(to - hover.airBrake) <= move ? to : hover.airBrake + Math.sign(to - hover.airBrake) * move;

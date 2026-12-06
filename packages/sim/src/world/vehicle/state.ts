@@ -85,6 +85,8 @@ export interface CarState {
   stood: { pos: V3; q: Quat } | null;
   /** The repulsors of a car on them (`hover.ts`); absent on wheels. */
   hover?: HoverState;
+  /** Seconds its locator still reports it to Tessen (a patrol car she took, ADR-0116 §6, `police-car.ts`); absent off. */
+  locator?: number;
   /**
    * The lying bodies in its reach, by id, with a bit for each wheel on one now (`run-over.ts`, ADR-0118):
    * a wheel strikes once a pass, rolling onto one it has seen. Not saved: a loaded car is on nobody.

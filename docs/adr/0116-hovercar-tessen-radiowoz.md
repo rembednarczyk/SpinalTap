@@ -173,6 +173,7 @@ Po przyjęciu ten punkt trafia jako dopisek do ADR-0029, a etap 8 ADR-0091 dosta
 
 ### 6. Przejęcie radiowozu
 - **Kiedy:** pusty radiowóz, czyli załoga wysiadła albo zginęła, a radiowóz stoi wolniej niż 6 m/s w zasięgu 2,4 m. Podpowiedź `prompt.car.takePolice` („Take the patrol car” / „Przejmij radiowóz”). Bez wybijania szyby: radiowóz jest otwarty, a drzwi kierowcy otwierają się w górę jak w aucie sportowym (ADR-0097, drzwi nożycowe), więc klipy wsiadania zostają. Radiowozu z załogą w środku nie da się przejąć: załoga wysiada i walczy (pytanie 5).
+- **Miejsce (etap 3):** najbliższy parking z OSM przy W-3, czyli McDonald's przy Turystycznej 1A (w1561106061). Do bramy pojazdów W-3 nie prowadzi żadna droga, ani w OSM, ani w grze. Radiowóz stojący na stałe na jezdni zablokowałby pas, bo ruch nie wymija aut z fizyką.
 - **Kara:**
   - zawsze −5 u Tessen w chwili przejęcia, bo radiowóz ma lokalizator;
   - świadkowie zgłaszają `theft` (heat 1) zwykłą drogą ADR-0029;
@@ -230,7 +231,7 @@ Po przyjęciu ten punkt trafia jako dopisek do ADR-0029, a etap 8 ADR-0091 dosta
 Kolejność z briefu zmieniona w jednym miejscu: przejęcie idzie przed patrol. Gracz może wtedy jeździć radiowozem i stroić fizykę, zanim AI zacznie na niej polegać. Przejęcie potrzebuje tylko stojącego radiowozu.
 1. **Kontrakty i fizyka zawisu** (`core`, `sim`): `VehicleModel` `tessen-hover`, `BodySpec` i `HoverSpec`, komponent napędu, `hover.ts`, testy z §8 na podłodze testowej, pomiar kosztu na podłodze Lublina. Bramka: testy, złote hashe bez zmian, koszt kroku zawisu nie wyższy od auta.
 2. **Wygląd i zbliżenie** (`tools`, `engine`): wypiek Merc do `veh-tessen` z LOD-ami i `-hi`, barwy, poświata, kołysanie, fotel i drzwi, źródło w README i „Autorach”, buczenie repulsorów. Bramka: migawka obejrzana, budżety telefonu bez zmian, skan `vehicle-pieces` z kontrolą zbliżeń (luka z backlogu przy PR B).
-3. **Przejęcie z karą i zapis v55** (`sim`, `app`, `ui`): jeden pusty radiowóz w stałym miejscu przed biurem Tessenu na Nabrzeżu (przegląd `topography-curator`), kara, lokalizator, HUD, wejścia, migracja z testem. Bramka: test sesji przejęcia i jazdy, zapis w trakcie jazdy, test migracji.
+3. **Przejęcie z karą i zapis v55** (`sim`, `app`, `ui`): jeden pusty radiowóz w stałym miejscu na najbliższym parkingu z OSM przy W-3 (McDonald's, Turystyczna 1A, w1561106061; do bramy pojazdów W-3 nie prowadzi żadna droga, przegląd `topography-curator`), kara, lokalizator, HUD, wejścia, migracja z testem. Bramka: test sesji przejęcia i jazdy, zapis w trakcie jazdy, test migracji.
 4. **Patrol kinematyczny** (`sim`): trasy patroli, rozkład, ruch widzi radiowóz, reguła „Tessen wrogo” przy wzroku patrolu. Bez zmiany zapisu.
 5. **Wezwania** (`sim`): graf pasów i A\*, kierowca AI przez `DriveInput`, stany od `respond` do `return`, załoga, syrena i ustępowanie ruchu, zapis v56. Bramka: zapis w trakcie dojazdu daje ten sam przebieg.
 6. **Pościg** (`sim`, `core`, dopisek ADR-0029): `securityAt` według pytania 3, poziomy, pursuit, zderzenia brył z PodRcr, PIT, blokada, szukanie z kręgiem na minimapie, pościg W-3 radiowozem, balans z medianą ziaren.
@@ -361,3 +362,83 @@ Dla etapu 3 (bez zmian w `sim` na tym etapie):
 - kurz, bryzgi i plama cienia z pomiarem budżetów.
 
 Czego etap 2 nie sprawdził: wyglądu na prawdziwym telefonie (tylko `VEHICLE_QUALITY=low` pod SwiftShaderem), buczenia na słuch w grze (testy na fałszywym `AudioContext`), radiowozu w ruchu w mieście (żaden nie jeździ).
+
+## Wykonanie (etap 3, 6.12)
+Przejęcie pustego radiowozu z karą, prowadzenie i zapis v55 (`core`, `sim`, `persistence`, `app`, katalogi tekstów). Bez zmian w rendererze i kontraktach `ports`, `events`, `commands`.
+
+Wzorce:
+- **State** (GoF; Nystrom, „Game Programming Patterns”) dla trybu jazdy: `drive-mode.ts` ma dwa obiekty trybu, koła i repulsory. Auto przekazuje im wszystko, co zależy od napędu:
+  - podkroki;
+  - kotwicę postoju (`braked`);
+  - grunt pod nadwoziem (`groundUnder`);
+  - postój na czterech (`stands`);
+  - bieg i pasek na desce.
+
+  Wcześniej `step.ts` i `world-car.ts` pytały `car.hover` w kilku miejscach. Różnica wobec wzorca: auto nie zmienia trybu w trakcie życia. Tryb wynika z typu (`propulsionOf`), więc w praktyce to Strategy wybierana przez Type Object. Zmienia się tylko stan trybu (`HoverState`). Gdy go brak (auto zbudowane albo wczytane bez niego), powstaje w pierwszym kroku. Dzięki temu `driveCar` nie liczy już po cichu kołami, których radiowóz nie ma.
+- **Type Object** (Nystrom) dla wariantu pojazdu: `HoverSpec` i `BodySpec` jako dane. Biodra kierowcy (`BodySpec.hips`, 1,01 m z `extras.seat` zbliżenia) to pole bryły, a nie stała `DRIVER_HIPS`. Różnica: pole jest opcjonalne, a auta na kołach zostają przy 0,33 m, bo ich kabiny są skrojone pod tę stałą.
+- **Migracja zapisu jako łańcuch wersji** (Memento z wersjonowaniem schematu, jak `MIGRATIONS` od v1): v54 → v55 zmienia tylko numer. Starszy zapis nie ma radiowozu, a nowe pola `CarSnapshot` są opcjonalne:
+  - `repulsors`: ugięcie każdej gondoli, null poza zasięgiem;
+  - `airBrake`: stan hamulca powietrznego;
+  - `locator`: sekundy lokalizatora.
+
+  Różnica wobec Memento: migawka nie zapisuje `manned`. Przy wczytaniu wynika ono z `driving`, bo radiowóz wczytany w trakcie jazdy jest prowadzony, a każdy inny stoi pusty.
+
+Wynik:
+- **Miejsce:** najbliższy parking z OSM przy W-3, czyli McDonald's przy Turystycznej 1A (w1561106061, w grze `carParks` kafla 10_1). Punkt (2680,5; 321,0), yaw 2,52, chunk `nabrzeze-1-1`:
+  - stanowisko w poprzek pasa parkingu wzdłuż północno-zachodniej ściany baru, przodem do ściany: środek 4,6 m od niej, nos 2,3 m;
+  - cały obrys radiowozu leży w obrysie parkingu;
+  - grunt płaski (0,13 m na 5 m);
+  - w promieniu 0,5 m od obrysu nie ma żadnej bryły i żadnego zaparkowanego auta;
+  - 114 m od bramy pojazdów W-3, 43 m od pasów Turystycznej.
+
+  Powód: do bramy pojazdów W-3 nie prowadzi żadna droga, ani w OSM, ani w grze. Biuro leży za ogrodzeniem i szlabanem 1,1 m, więc radiowóz w strefie byłby uwięziony. Radiowóz stojący na stałe na jezdni blokuje pas, bo ruch nie wymija aut z fizyką.
+
+  Pierwsze miejsce, (2584,9; 308,2), odrzucił przegląd kuratora #1440. Wypadało na środku jedynego pasa bezimiennej łącznicy w40052407 (BDOT10k: droga wewnętrzna 6,2 m), a nie przy krawężniku Turystycznej. Po poprawce T-047 zrobiłby tam trwały korek.
+
+  Asfalt alejki w1561106063 i pętli w1561106064 wokół baru jest w grze, ale bez danych alejek, a ich połączenie z drogami Leclerca leży za wschodnią krawędzią mapy (x 2700). Radiowóz wyjeżdża więc tyłem na alejkę i dalej przez trawnik w826241765 (trawa także w OSM) na jezdnię Turystycznej, co sprawdza test sesji (przegląd kuratora k1440 r2). Na etap 5: graf pasów i A\* nie mają tu alejki, więc powrót radiowozu prowadzonego przez AI na to miejsce wymaga wiersza T o celowym przejeździe przez trawnik albo innego stanowiska.
+- **Obecność:** radiowóz jest w świecie, gdy jego chunk jest wczytany i nie ma flagi `police-car-taken:turystyczna`. Ma stały id 3 979 000, spoza zakresu aut gracza, więc nie trafia do zapisu, a po wczytaniu stoi na nowo. Stoi na zawisie jałowym i po osiadaniu zasypia.
+- **Przejęcie** (`takePolice` w `vehicle-system`):
+  - warunki: radiowóz pusty, wolniej niż 6 m/s, gracz najwyżej 2,4 m od jego boku;
+  - podpowiedź `prompt.car.takePolice`, w kolejności po aucie własnym i aucie z ulicy, przed zaparkowanym;
+  - klipy wsiadania aut, drzwi kierowcy w górę;
+  - `VehicleEntered.from` = `"parked"`, bez zmiany unii zdarzeń.
+- **Kara:**
+  - zawsze −5 u Tessenu, przyczyna reputacji `police-car-taken`;
+  - `theft` przez świadków zwykłą drogą ADR-0029;
+  - patrol Tessenu, który widzi przejęcie, od razu podnosi heat do 2 (`Offence.seenBySecurity`, `heatAtLeast`);
+  - przez 30 s lokalizator daje Tessenowi kontakt z pozycją radiowozu (`heatContact` w miejsce `heatLost`), potem zaczyna się szukanie.
+- **Długi etapu 2:**
+  - biodra 1,01 m;
+  - grunt pod pustym radiowozem: zawis minus średnie ugięcie gondoli, 0,000 m od jezdni zamiast 0,370 m pod nią. Używają go podejście do drzwi, wysiadanie, kolizje i `carPose.floor`. Pochodzenie modelu dla renderera bez zmian;
+  - `hover-audio` liczy ugięcie od zawisu, który radiowóz trzyma. Pusty osiadły ma 0, wcześniej 0,77;
+  - `EngineSound` w radiowozie: brak pętli silnika auta (`engineOf` = null) i brak „engine-stop” przy wysiadaniu. Jazdę słychać jako buczenie repulsorów;
+  - skok siły postojowej przy hamulcu 0,5 wygładzony, udział rośnie z pedałem od 0,5 do 1. Z 10 m/s na ręcznym po 0,4 s: hamulec 0,49 daje 7,845 m/s, a 0,51 daje 7,744 m/s. Wcześniej 0,51 dawało 6,430;
+  - mocny ręczny przy 6–10 m/s: pomiar bez poprawki, opisany niżej.
+- **Ręczny przy 6–10 m/s** (pełny skręt, bez gazu, prędkość po 1 s): radiowóz z 6/8/10 m/s ma 2,4/6,4/8,7 m/s, sedan i Datsun 1,4/2,9/4,7 m/s. Prosto do zatrzymania radiowóz z 10 m/s jedzie 35,5 m, sedan 10,4 m. Hamulec powietrzny traci więc mniej prędkości niż ręczny auta, a prowadzenie gracza nie potrzebuje poprawki. Test pilnuje tej kolejności.
+- **HUD** przez `VehicleHud` bez nowej intencji w UI: prędkość, „H” zamiast biegu, pasek ciągu (|gaz| albo hamulec) zamiast obrotomierza.
+
+Odstępstwa:
+- **Syrena odłożona.** Klakson zostaje klaksonem. Brak nagrania syreny na licencji ADR-u (decyzja 22.11: bez nagrania cisza). Do tego `aside` ruchu ulicznego reaguje tylko na ciało gracza (`roomBeforePlayerCars`), więc zjazd na bok przed radiowozem wymaga zmiany w ruchu. Wraca z etapem 5 (wezwania), razem z ustępowaniem ruchu.
+- **Kurz, bryzgi i plama cienia zostają w długu.** Żadna scena budżetów nie ma radiowozu w kadrze:
+  - `phone-low` (239 wywołań, 151 siatek, 1,4 mln trójkątów) stoi na deptaku;
+  - `alchemia-p2` (216, 80) jest pod ziemią w Alchemii;
+  - `w3-zewnatrz` (188, 82, wykorzystany do końca) wczytuje tylko `nabrzeze-0-1` i `nabrzeze-w3`, bez chunka radiowozu.
+
+  Pomiar w tych scenach dałby zero i nie pokazałby kosztu. Koszt z etapu 2: system cząstek to co najmniej jedno wywołanie i jedna aktywna siatka, plama cienia to druga siatka. Najpierw scena budżetu z radiowozem w kadrze (np. parking przy McDonald's), potem efekty z pomiarem. Scena `w3-hala` wczytuje chunk radiowozu (radiowóz ok. 130 m od kamery, za ścianami hali), a lokalny pomiar `npr-perf` mieści się w budżecie.
+- **Każdy patrol Tessenu, który widzi przejęcie, liczy się jako załoga.** Załóg jeszcze nie ma (etapy 4–6), a sztuczny strażnik Tessenu w teście pokazuje regułę. Na Nabrzeżu ochroną jest Tessen (`securityAt`).
+- **Tylko jeden radiowóz w świecie.** Stoi w stałym miejscu, bez patroli i załogi. Radiowozu z załogą nie da się przejąć (pytanie 5), ale takiego jeszcze nie ma.
+
+Testy:
+- `sim/test/hover-stage3`: biodra, grunt pod pustym, auto bez stanu zawisu, deska, hamulec przy 0,5, ręczny wobec sedana;
+- `sim/test/police-car`: stanowisko w obrysie parkingu, z dala od pasów, brył i zaparkowanych aut, płaski grunt, sen, wyładowanie chunka, kara, flaga, droga do drzwi po gruncie, strażnik Tessenu i heat 2;
+- `persistence/test/police-car-save`: migracja v54 → v55, kodek i walidacja;
+- `app/test/police-car-session`: podpowiedź, kara, lokalizator przez 30 s i potem szukanie, HUD „H”, brak silnika auta, wyjazd z parkingu na jezdnię Turystycznej bez zakleszczenia, zapis i wczytanie w trakcie jazdy z tym samym przebiegiem bit w bit;
+- `app/test/hover-audio`: pusty radiowóz.
+
+Każdy test pada bez swojej poprawki. Złoty hash podłogi testowej zmienił się z c5a73c8e na 3e2e2aaf tylko przez numer wersji zapisu.
+
+Czego etap 3 nie sprawdził:
+- wsiadania na 1,01 m w przeglądarce: klip i kabina pod tę wysokość fotela mogą wymagać pracy w rendererze;
+- telefonu;
+- buczenia na słuch;
+- zrzutu z gry na parkingu i porównania z ortofoto (kurator #1440 przejrzał miejsce na danych OSM, BDOT10k i kaflu).
