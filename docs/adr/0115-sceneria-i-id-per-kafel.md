@@ -1443,10 +1443,11 @@ B3c (rejestr z częścią miasta) nie mieści się w jednym PR-ze. Przed podzia�
 |---|---|---|---|---|
 | B3c1 | core, sim | `MAP_TILE_DRAW_RADIUS` i promień zwalniania w core, `mapTilesHeld` (histereza), rejestr kafli z duchami (`MapTileRegistry`), `openMapTiles` i `enterMapTiles` (wejście kafli, ponowienie po błędzie), rozruch przez rejestr z całym miastem | równy main | — |
 | B3c2 | sim | czytelnicy całego miasta poza ruchem: klucze `LUBLIN_STREET_PROPS` bez tablicy mebli, `cleared-buildings` per kafel (W-3 dopiero z kaflem nabrzeża), `lamp-hosts` per chunk; test: import mapy świata, indeksu treści, streamera i zapytanie o mur nad rejestrem wokół startu bez odczytu duchów | równy main | B3c1 |
+| B3c2b | sim | czytelnicy całego miasta na polach `props` i `street` chunka (sonda szpiega z B3c2): `PASSAGES` per chunk, rzeczy gry per scena po jej terenie (`MAP_GAME_PROPS`, `gameClearance`), siatka schodów `barrier-room` per chunk; test: `props` chunka startu nad rejestrem wokół startu | równy main | B3c2 |
 | B3c3 | engine | `landmarks/match`, `remembrance` (`remembrancePlacesNear` gotowe), `utility-poles`, `steps-osm` per chunk z pierścieni; sceny czytane przy starcie (`ROOM_DETAIL_SCENERY`, `SCENE_LAMP_GROUPS`, `SCENE_RADIOS`, listy Alchemii) przez kafle pod nimi; test renderera nad rejestrem wokół startu | równy main, migawka NPR bez zmian | B3c1 |
 | B3c4 | sim (treść) | auta per kafel (punkt 8, decyzja użytkownika 4.12 (b)) | `PARKED_CARS` zmienia się raz, `scan:diff`, przegląd kuratora | B3c1 |
 | B3c5 | sim (systemy) | sieć ruchu per kafel: trasy z id z łańcucha zamiast numeru, skrzyżowania per komórka, pojazdy tylko na trasach wczytanych kafli; systemy dostają zwykłe tablice z rejestru. Albo ulice z polami ruchu w warstwie `map` (ok. 7,5 MB tekstu na Lublin, wyżej): do decyzji przy tym kroku. Jeśli przekroczy 25 plików, dzieli się na sieć i systemy | równy main przy całym mieście; Lublin bez złotej liczby, test dwóch równych przebiegów | B3c1, scalenie #1444 i etapu 5 hovercarów (tor agenta ogólnego) |
-| B3c6 | app, core, ui | start z częścią miasta: rozruch pobiera warstwę `map` wszystkich kafli i treść kafli wokół startu; etap `tiles` w `prepare(at)` (ADR-0057) przed `city`; wejście kafli w grze z `toEnter` co klatkę; ekran błędu z ponowieniem przy starcie (w `boot`, przed `main`) i w etapie `tiles`; test mapy przy części kafli (uwaga kuratora #1391) | zmiana: ekran błędu zamiast pustej strony, etap kafli na ekranie ładowania; reszta równa main | B3c2–B3c5 |
+| B3c6 | app, core, ui | start z częścią miasta: rozruch pobiera warstwę `map` wszystkich kafli i treść kafli wokół startu; etap `tiles` w `prepare(at)` (ADR-0057) przed `city`; wejście kafli w grze z `toEnter` co klatkę; ekran błędu z ponowieniem przy starcie (w `boot`, przed `main`) i w etapie `tiles`; test mapy przy części kafli (uwaga kuratora #1391) | zmiana: ekran błędu zamiast pustej strony, etap kafli na ekranie ładowania; reszta równa main | B3c2–B3c5, B3c2b |
 | B3c7 | app (gps), narzędzia | strona siatki GPS jako źródło ładowania (krok wyszukiwania czeka na kafel); etykiety spójnych obszarów stron liczone przy imporcie (connected component labeling), zamykają G-1117; plasterek trackera raz na klatkę (uwaga 3 weryfikacji #1391) i test sesji z zegarem | trasy jak na main, bez zalewu co 4 m | B3c6 (źródło ładowania); etykiety mogą wejść wcześniej osobno |
 | B3c8 | sim, engine, app | zwalnianie kafli za `MAP_TILE_DRAW_UNLOAD_RADIUS` (`toLeave`): pamięci podręczne czyszczone z kaflem (`CELLS`, `AROUND`, `perChunk`, komórki barier, siatka murów, `foot-zones`, `crowd-kerb-parks`, `kept-ways`, `STREETS`, `LUBLIN_STREET_PROPS`), przegląd „gotowe dopiero po udanym liczeniu”, duchy zostają w tablicy; pomiar pamięci | równy main, mniej pamięci z dala od części miasta | B3c6 |
 
@@ -1509,6 +1510,84 @@ Gorących czytelników nie ma: w grze rejestr ma wszystkie kafle, więc tablice 
 - Duchy to `Proxy`: koszt pułapki na każdy odczyt pola. Przed B3c6 trzeba sprawdzić gorących czytelników pól chunków (np. sondą jak w B3b3b2d) albo wypełniać tablicę zwykłymi obiektami tam, gdzie moduł nie zachował ducha.
 - Rejestr pyta o promień tylko po granicach chunków z indeksu. Treść liczona z sąsiadów (`TERRAIN_RANGE` 720 m, szwy, meble w dwóch pierścieniach) potrzebuje kafli dalej niż chunk, który ją pokazuje; zasięg ładowania pod zależności to B3c6.
 - Getter sondy nie widzi odczytu pola nieobecnego w chunku ani wyliczenia kluczy. Lista czytelników w planie łączy go więc z sondą duchów; przy każdym kroku B3c obie sondy trzeba powtórzyć.
+
+#### Wykonanie (B3c2, 6.12)
+**Pomiar przed zmianą (main f3a51824, sonda duchów z B3c1, rejestr wokół startu, cztery kafle nabrzeża poza pamięcią).** Każdy import od `content/lublin` w górę (mapa świata, indeks treści, streamer, `simulation`, `@seki/sim`) padał na kluczach tablicy mebli (`Object.keys(LUBLIN_PROP_TABLE)` w `lublin/index.ts`), a zapytanie o mur w dowolnym miejscu czytało teren nabrzeża przez W-3 (test murów z B3c1).
+
+**Rozwiązanie.**
+- Klucze mebli: `lazyListedRecord` w `lazy.ts`, czyli `lazyRecord`, którego klucze liczą się dopiero przy wyliczeniu rekordu (`Object.keys`, rozwinięcie, `JSON.stringify`). Odczyt jednego klucza pyta tylko, czy klucz jest własny (`owns`). `LUBLIN_STREET_PROPS` odpowiada: wiersz własny tablicy (`Object.hasOwn`, więc nie klucz prototypu) albo chunk z kawałkami budowy. Odczyt mebli chunka czyta więc tylko wiersz tego chunka, a lista kluczy przy kaflu poza pamięcią daje błąd z nazwą chunka, jak tablica rejestru. Kolejność kluczy jest ta sama co dotąd: tablica w kolejności miasta, potem chunki z samymi kawałkami budowy. `lazyRecord` jest teraz przypadkiem szczególnym z kluczami znanymi od razu.
+- Budynki usuwane pod sceny (`cleared-buildings.ts`): każda scena (W-3, myjnia) ma teren (`site`), czyli prostokąt obejmujący kwadraty, które czyści, wzięty z planu bez treści chunków (`W3_CLEARED` z `sites.ts` i `CAR_WASH_AREA`). Bloki sceny powstają dopiero dla budynku, którego obrys sięga jej terenu. Każdy blok leży w terenie swojej sceny (test), więc budynek poza terenem nie trafi w żaden blok, a wynik `clearedBuilding` jest ten sam. W-3 na terenie nabrzeża liczy się dopiero dla budynku z kafli nabrzeża (dziś dwóch), myjni dziś nie pyta żaden budynek.
+- Gospodarze latarń (`lamp-hosts.ts`): siatka odcinków niskich murów per chunk (`perChunk`), a latarnia pyta tylko chunki, których granice sięga jej zapytanie. Import przycina linie barier do granic chunka (do 0,01 m, test w `street-scenery-tiles.test.ts`), więc żaden mur bliżej latarni nie leży w innym chunku. `lampHostIn(reach)` liczy to samo nad chunkami podanymi z zewnątrz (przypadek z ręki w teście), a `lampHost` to `lampHostIn(MAP_REACH)`.
+
+**Czytelnicy.**
+
+| eksport | czytelnicy | rodzaj odczytu | zmiana |
+|---|---|---|---|
+| `LUBLIN_STREET_PROPS` | `street-props` (`chunkStreetProps`, po kluczu), `deptak-stalls` (po kluczu), testy, skan i engine w testach (wyliczenie) | po kluczu przy liczeniu chunka; wyliczenie tylko w testach | klucze dopiero przy wyliczeniu |
+| `clearedBuilding` | `places` (mury), `city.ts` (budynki chunka), indeks treści | raz na budynek, wynik w pamięci modułów | sceny tylko dla budynków przy ich terenie |
+| `SET_PIECES`, `W3_CLEARED` | `cleared-buildings`, testy | raz | nowe |
+| `lampHost` | `barrier-room` (bariery wokół mebli), `lamps-on-walls` (latarnie na murach) | raz na latarnię (`WeakMap`) | siatka per chunk |
+| `lampHostIn` | `lamp-hosts`, test | raz | nowe |
+| `lazyListedRecord` | `lublin/index.ts`, `lazyRecord` | jak `lazyRecord` | nowe |
+
+Gorących czytelników nie ma: wszystkie trzy liczą się przy wczytaniu treści chunka, nie w kroku symulacji. Odczyt `lazyRecord` po kluczu robi tyle samo pracy co dotąd (sprawdzenie typu, pamięć podręczna, przy pierwszym odczycie `owns`).
+
+**Co czyta import i streamer po zmianie.**
+- Sonda duchów (rejestr wokół startu, każdy moduł we własnym grafie): `content/lublin` 41 ms, mapa świata 445 ms, indeks treści 143 ms, streamer 165 ms wczytują się bez odczytu duchów. `simulation` i `@seki/sim` padają tylko na sieci ruchu (`traffic-net` przez `traffic.ts`, B3c5).
+- Nowa sonda szpiega (`zz-b3c2-spy`, poza commitem): chunki nabrzeża to chunki miasta w `Proxy`, które zapisuje stos każdego odczytu pola, `in` i kluczy zamiast rzucać, a tablica mebli zapisuje odczyty wierszy nabrzeża i kluczy. Widzi więc także pola nieobecne w chunku i wyliczenia, których nie widziała sonda getterów, i daje całą listę w jednym przebiegu. Importy mapy świata, indeksu treści i streamera: zero odczytów. Pola chunków startu mapy świata (`krakowskie-2-0`, `krakowskie-1-1`, `stare-miasto-0-0`):
+  - `props`: `PASSAGES` (`sites.ts`, przejścia wszystkich chunków) przez budynki chunka w `city.ts`, oraz `GAME_PROPS` z W-3 przez `MAP_GAME_PROPS` w `world-map.ts` (rozdział rzeczy gry po chunkach liczy wszystkie sceny);
+  - `street`: poza autami (`parked-cars`, `kept-ways`, B3c4) i siecią ruchu (`traffic-net`, `traffic-parking`, `traffic-junctions`, B3c5) także `gameClearance` w `street-props` (bloki wszystkich rzeczy gry z W-3, `PASSAGES`) i siatka schodów w `barrier-room` (`grids`: `flights` wszystkich chunków, obok tłumu i aut);
+  - `rooms` i `terrain`: nic.
+
+**Wynik równy main.** Sonda skrótów (`zz-b3c2-digest`, poza commitem): JSON wszystkich eksportów treści, `LUBLIN_STREET_PROPS` (klucze i wartości), `clearedBuilding` każdego budynku mapy, gospodarz każdej z 758 latarń, `inBuilding` i `nearestWall` na siatce co 25 m całego miasta, `WORLD_STREET_PROPS`, `STREET_PROPS_ON_WALLS`, `WORLD_BARRIERS`, pola chunków mapy świata oraz skróty symulacji (nowa gra, 200 kroków, zapis). Trzy kolejności pierwszych odczytów: (a) z tabeli, (b) najpierw gospodarze latarń i budynki od końca, (c) najpierw symulacja z ziarnem 7 i 120 kroków. Wszystkie skróty równe main f3a51824 (784 klucze na main, 785 na gałęzi: nowy eksport `W3_CLEARED`). Nowa gra `b7d0e2c1`, 200 kroków `94deb58d`, zapis `984e56d9bdfb5327`, w (c) `28e12955` i `6aa3b179960b42a9`.
+
+Pozostałe kontrole:
+- złoty hash bez zmian, `hashes:check` (trzy pliki skrótów) i `tables:check` (50 tablic) zgodne;
+- skan zielony (`tools/glitch-scan`: 116 plików, 816 testów), `pnpm scan:diff origin/main report`: 4803 i 4803, żaden klucz nie przybył ani nie ubył;
+- `SAVE_SCHEMA_VERSION` bez zmian (zapis ten sam), migracja niepotrzebna;
+- testy sim, core i persistence (500 plików, 3816 testów) oraz engine i app (449 plików, 3055 testów) zielone w pierwszym przebiegu;
+- paczka: `settings` 3406,90 → 3407,38 kB (gzip 1054,06 → 1054,33 kB), `index` i `main` bez zmian (build z `packages/sim/src` main w tym samym drzewie).
+
+**Czas i pamięć** (`pnpm bench:ab`, pary przemiennie, A = main f3a51824):
+- sesja bez renderera (import `@seki/sim`, `GameSession`, nowa gra, teleport na nabrzeże): −4,3% (6 par, load 3,7–6,8, pięć par ponad progiem obciążenia, połowa par −10,5…+2,8%). Mediany przed i po: import 2087 i 1875 ms, `setup` 2049 i 1816 ms, nowa gra 961 i 1053 ms, teleport 252 i 405 ms; sterta po imporcie 90,5 i 91,5 MB, po nowej grze 298,5 i 298 MB, na końcu 253,5 i 240 MB;
+- plik `determinism.test.ts` (dwa przebiegi Lublina): −3,3% (6 par, load 3,7–5,1, połowa par −12,1…+1,8%).
+
+Zmienieni czytelnicy liczą się przy wczytaniu treści, nie w kroku symulacji, więc kroku miasta w parach nie mierzyłem. Różnice w sesji mieszczą się w rozrzucie par.
+
+**Testy.**
+- `tile-registry-readers.test.ts` (6 testów, najdłuższy 0,74 s, plik ok. 3,3 s):
+  - mapa świata, indeks treści i streamer wczytują się nad rejestrem wokół startu; meble chunka startu jak w mieście, chunka nabrzeża i lista kluczy dają błąd z nazwą chunka nabrzeża, a po wejściu jego kafli klucze są kluczami miasta; klucz prototypu nie jest kluczem;
+  - mur na Starym Mieście i przy klinice bez kafli nabrzeża jak w mieście, mur na nabrzeżu błąd, a po wejściu kafli wynik miasta (ten test w B3c1 utrwalał odczyt nabrzeża jako błąd czytelnika całego miasta);
+  - gospodarze latarń wszystkich chunków poza nabrzeżem jak w mieście, latarnia nabrzeża błąd, a po wejściu kafli wynik miasta; gospodarz każdej latarni miasta równy skanowi wszystkich barier mapy (dawna siatka całego miasta);
+  - mur w chunku obok latarni, tuż za krawędzią jej chunka, i mur dalej niż zasięg (chunki z ręki, `lampHostIn`);
+  - chunk z samymi kawałkami budowy (rejestr z całym miastem, z tablicy mebli usunięty wiersz `krakowskie-1-1`): jego meble to kawałki budowy, a klucz jest na końcu listy, jak przy dekodowaniu całej tablicy;
+  - bloki każdej sceny w jej terenie, teren W-3 tylko w chunkach nabrzeża, a myjni na Krakowskim; `clearedBuilding` każdego budynku równe sprawdzeniu wszystkich bloków.
+- `tile-registry.test.ts`: test murów przeszedł do pliku wyżej; nowy test wypełniania kafla z kilkoma chunkami (uwaga v1453): rejestr wokół nabrzeża, a każdy chunk kafli Starego Miasta i Podzamcza po wejściu równy miastu. Wspólne dane testów rejestru w `test/fixtures/tile-registry.ts`.
+- `lazy-content.test.ts`: `lazyListedRecord` nie wylicza kluczy przy odczycie jednego, pyta `owns`, a listę bierze raz.
+
+**Sondy mutacyjne** (jedna zmiana w źródle; testy `tile-registry-readers`, `tile-registry`, `lazy-content`): 14, czerwonych 13.
+- Klucze mebli wyliczane przy imporcie, `owns` bez `Object.hasOwn` (klucz prototypu), `owns` bez kawałków budowy, rekord wyliczający klucze przy odczycie jednego, rekord bez `owns`, lista kluczy liczona przy każdym wyliczeniu: czerwone.
+- Wszystkie sceny dla każdego budynku, teren W-3 bez budynku pasa, teren myjni ucięty, sceny zamienione: czerwone.
+- Gospodarze latarń przez wszystkie chunki, tylko pierwszy chunk zapytania: czerwone. Zapytanie zwężone o 0,6 m z każdej strony: zielone. Zapas zapytania (0,5 m ponad zasięg latarni) jest z main i na dzisiejszych danych żadna latarnia go nie potrzebuje; zmiana B3c2 go nie dotyka.
+- Kafel wypełnia tylko pierwszy chunk (uwaga v1453): czerwony nowy test wypełniania kafla z kilkoma chunkami.
+- W pierwszej rundzie zielone były też „tylko pierwszy chunk zapytania” i „`owns` bez kawałków budowy”: na dzisiejszych danych nie ma latarni z murem w sąsiednim chunku ani chunka bez wiersza mebli z kawałkami budowy. Dopisane przypadki z ręki (wyżej) zmieniły je na czerwone.
+
+**Wzorce i różnice.**
+- Lazy Load (Fowler, PoEAA) jako Virtual Proxy (GoF): `lazyListedRecord` stoi w miejscu rekordu mebli. Różnica wobec `lazyRecord`: w Proxy jest odroczona także lista kluczy, a przynależność klucza sprawdza funkcja (`owns`), jak `has` w indeksie bez wyliczania (w Unreal World Partition zapytanie o aktora po identyfikatorze nie wylicza komórek).
+- Spatial Partition (Nystrom, „Game Programming Patterns”) z fazą szeroką (broad phase) po prostokątach: teren sceny jest prostokątem otaczającym jej bloki (bounding volume), który zna się z planu, zanim powstaną bloki. Różnica: prostokąt nie jest liczony z bloków (to wymagałoby ich zbudowania), tylko wzięty z planu sceny i pilnowany testem, jak stała wypieczona z B3b3b2b.
+- Spatial Partition per chunk (`perChunk` nad `MAP_REACH`) dla gospodarzy latarń, jak siatki barier i nawierzchni z B3b. Różnica wobec jednej siatki całego miasta: zapytanie zbiera chunki po granicach, a w każdym pyta jego własną siatkę; wynik równy skanowi całej mapy (test).
+- Streaming świata kafelkami (Unreal World Partition): moduły wczytują się nad częścią miasta, a treść kafla czytają dopiero zapytania z jego okolicy. Różnica: kafel nie wchodzi sam przy odczycie (odczyt jest synchroniczny), tylko błąd z nazwą chunka mówi, czego brakuje (Ghost z B3c1).
+
+**Plan dalej (dopisany w B3c2).** Sonda szpiega pokazała czytelników całego miasta na polach chunka startu, których nie było w planie B3c (sonda getterów nie widzi pól nieobecnych w chunku). Krok **B3c2b** (sim, przed B3c6):
+- `PASSAGES` per chunk (przejście leży pod budynkiem chunka, zasięg jak `BUILDING_OVERHANG`): budynki chunka w `city.ts`, `inPassage` i `keepClear` w `street-props`;
+- rzeczy gry per scena: `MAP_GAME_PROPS` w mapie świata i `gameClearance` w `street-props` biorą sceny po ich terenie jak `cleared-buildings` (W-3, M0, kanał, targ Alchemii), zamiast liczyć `GAME_PROPS` całego miasta;
+- `flights` w `barrier-room` per chunk (siatka schodów).
+
+Po B3c2b pole `props` chunka startu wczyta się nad rejestrem; `street` czeka jeszcze na B3c4 (auta) i B3c5 (sieć ruchu, także tłum i auta w `barrier-room`).
+
+**Dług B3c (dopisany w B3c2).**
+- Teren sceny jest z planu, a nie z bloków. Scena dopisana do `SET_PIECES` musi mieć teren obejmujący jej bloki; pilnuje tego test, który pada z nazwą bloku poza terenem.
+- `LUBLIN_STREET_PROPS` liczy klucze raz, przy pierwszym wyliczeniu. Gdy kafle będą zwalniane (B3c8), lista kluczy i pamięć wierszy muszą się czyścić z kaflem (lista B3c8 już ją wymienia).
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
