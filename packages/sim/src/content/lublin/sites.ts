@@ -3,7 +3,9 @@ import { GATE_PASSAGES, type PassageSite } from "./gate-passages";
 import { LUBLIN_CONSTRUCTION_SITES, digPads } from "./construction";
 import { type GroundRect, type Pad } from "./shape";
 import { FARA_PAD } from "./fara-pad";
-import { MAP_CHUNKS, rawHeight } from "./map-chunks";
+import { BUILDING_OVERHANG, MAP_CHUNKS, rawHeight } from "./map-chunks";
+import { perChunk } from "./chunk-reach";
+import type { LublinChunkData } from "./types";
 import { lazyArray } from "../lazy";
 import { ALCHEMIA_PADS } from "../alchemia/terraces";
 import { W3_BASIN, W3_BASIN_FLOOR, W3_CLEAR_RECTS, W3_PIER, W3_PIPES, W3_QUAY, W3_TOWER, W3_Y, W3_ZONE_RECTS } from "../tessen-w3/site";
@@ -92,16 +94,34 @@ export const TRASA_PODZIEMNA = {
   hall: 3.65,
 } as const;
 
-/**
- * Every passage through the map's buildings: the gates and Trasa Podziemna's vestibule by hand,
- * then the tenements' gateways and the covered lanes from the map (Rybna, Ku Farze), the gates'
- * own buildings left to the hand-made ones.
- */
-export const PASSAGES: readonly PassageSite[] = lazyArray(() => [
+/** The passages made by hand: the gates and Trasa Podziemna's vestibule. */
+export const HAND_PASSAGES: readonly PassageSite[] = [
   ...GATE_PASSAGES,
   { building: TRASA_PODZIEMNA.building, ...TRASA_PODZIEMNA.vestibule, height: TRASA_PODZIEMNA.hall, rise: 0.8, floor: TRASA_PODZIEMNA.door },
-  ...MAP_CHUNKS.flatMap((c) => c.passages ?? []).filter((p) => !GATE_PASSAGES.some((g) => g.building === p.building)),
-]);
+];
+
+/**
+ * A chunk's passages from the map (ADR-0115 B3c2b): the tenements' gateways and the covered lanes (Rybna, Ku Farze)
+ * through its own buildings, as the import files a passage with its building; the gates' own buildings left to the
+ * hand-made ones.
+ */
+export const mapPassagesOf = perChunk((c: LublinChunkData): readonly PassageSite[] => (c.passages ?? []).filter((p) => !GATE_PASSAGES.some((g) => g.building === p.building)));
+
+/**
+ * How far a map passage's corridor (its line, half its width and 0.3 m either side) reaches past the bounds of its
+ * chunk, at most (m): the passage lies under its building, which reaches `BUILDING_OVERHANG` past them (23.9 m on
+ * the map of 6.12, a test pins it).
+ */
+export const PASSAGE_OVERHANG = BUILDING_OVERHANG;
+
+/** The passages a chunk's buildings may have (`chunkBuildings` takes each building's own): the hand-made, then the chunk's. */
+export const chunkPassages = (c: LublinChunkData): readonly PassageSite[] => [...HAND_PASSAGES, ...mapPassagesOf(c)];
+
+/**
+ * Every passage through the map's buildings: the hand-made, then each chunk's from the map in the table's order.
+ * The whole city's, for the readers of all of them (the traffic's net, the tests); a place reads the chunks near it.
+ */
+export const PASSAGES: readonly PassageSite[] = lazyArray(() => [...HAND_PASSAGES, ...MAP_CHUNKS.flatMap(mapPassagesOf)]);
 
 /** A box cut out of a map building's solid up to `bottom` (world y): rooms under it stay open. */
 export interface BuildingCut {
@@ -130,14 +150,18 @@ const W3_STRIP_BUILDING: GroundRect = { minX: 2586, maxX: 2606, minZ: 380, maxZ:
 /** The pipeline's corridor over the west bank and the river: no tree grows through its walk (P8). */
 const W3_PIPE_CORRIDOR: GroundRect = { minX: W3_PIPES.minX - 2, maxX: W3_PIPES.maxX, minZ: W3_PIPES.minZ - 1, maxZ: W3_PIPES.maxZ + 1 };
 /**
+ * W-3's own rectangles of `CLEARED_BUILDINGS`, each set piece's listed by itself (ADR-0115 B3c2b): its site, whose box
+ * holds its blocks and props (`cleared-buildings.ts`, `game-scenes.ts`). A rectangle of another set piece goes into
+ * its own list, not this one.
+ */
+export const W3_CLEARED: readonly GroundRect[] = [...W3_CLEAR_RECTS, W3_QUAY, W3_TOWER, W3_PIER, W3_BASIN, W3_PIPE_CORRIDOR, W3_STRIP_BUILDING];
+/**
  * Rectangles where only the map's buildings and trees give way (the surfaces stay under the car
  * wash, and under W-3's quay, pier and basin): the zone, its quay and pier, the basin, the
  * pipeline's corridor, the strip's one building, the car wash. Not the rest of the public strip:
  * its trees and the lamp by the lit path stay (P12).
  */
-export const CLEARED_BUILDINGS: readonly GroundRect[] = [...W3_CLEAR_RECTS, W3_QUAY, W3_TOWER, W3_PIER, W3_BASIN, W3_PIPE_CORRIDOR, W3_STRIP_BUILDING, CAR_WASH_AREA];
-/** W-3's own rectangles of `CLEARED_BUILDINGS`: its site, whose box holds its blocks (`cleared-buildings.ts`, ADR-0115 B3c2). */
-export const W3_CLEARED: readonly GroundRect[] = CLEARED_BUILDINGS.filter((r) => r !== CAR_WASH_AREA);
+export const CLEARED_BUILDINGS: readonly GroundRect[] = [...W3_CLEARED, CAR_WASH_AREA];
 
 /**
  * The quay's pad down to the grid's row at z 417.5 under the bridge (review round 2,
