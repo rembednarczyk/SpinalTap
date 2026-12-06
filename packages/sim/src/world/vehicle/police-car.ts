@@ -8,9 +8,11 @@ import { forwardSpeed, newCar, type CarState } from "./state";
 import { placeEntity, sideGap } from "./world-car";
 
 /*
- * Tessen's patrol car standing empty (ADR-0116 §6, stage 3): one car on repulsors at a fixed kerb of
- * Turystyczna, the street that serves Tessen's W-3 on the Nabrzeże (the nearest of its kerbs to the
- * site's vehicle gate where a car stands clear of the traffic's lanes). It is there while its chunk is
+ * Tessen's patrol car standing empty (ADR-0116 §6, stage 3): one car on repulsors in a bay of the
+ * nearest car park of the map to Tessen's W-3 on the Nabrzeże (McDonald's, Turystyczna 1A, OSM
+ * w1561106061). No road of OSM or of the game leads to W-3's vehicle gate, and a car standing for good
+ * on a carriageway blocks its lane (the curator's review of #1440: the kerb chosen first was the middle
+ * of a one-lane link road off Turystyczna, w40052407). It is there while its chunk is
  * loaded and nobody took it, as the entities of a chunk are (its state is not saved: a fresh one stands
  * there again, asleep at its idle hover). Taken, it becomes one of her cars (`takePolice` in the vehicle
  * system) and its place stays empty for good (`POLICE_CAR_TAKEN_FLAG`). Its patrols, calls and chase
@@ -25,12 +27,13 @@ export const TAKE_POLICE_PROMPT = "prompt.car.takePolice";
 export const POLICE_CAR_TAKEN_FLAG = "police-car-taken:turystyczna";
 
 /**
- * Where it stands: at the right-hand kerb of Turystyczna's eastbound carriageway (12.4 m wide, the
- * traffic's two lanes in its middle: 3.2 m between its middle and the nearest lane's line, more than a
- * passing car's half width, its own and the margin), its nose the way the street runs; 84 m south of
- * W-3's vehicle gate, 100 m from metro A, the district's way in.
+ * Where it stands: in a bay of McDonald's car park, across the park's strip along the building's
+ * north-west wall, its nose to the wall (its middle 4.6 m off it, the nose 2.3 m), its whole footprint
+ * in the park's outline; level ground (0.13 m over 5 m), no solid within 0.5 m. 114 m from W-3's vehicle
+ * gate, 43 m from Turystyczna's lanes: the game has no aisles of the park (in OSM its way out runs
+ * through Leclerc's), so she drives out over its kerb and the verge.
  */
-export const POLICE_CAR_PLACE = { x: 2584.9, z: 308.2, yaw: 1.47 } as const;
+export const POLICE_CAR_PLACE = { x: 2680.5, z: 321.0, yaw: 2.52 } as const;
 
 type Car = Entity & { car: CarState };
 

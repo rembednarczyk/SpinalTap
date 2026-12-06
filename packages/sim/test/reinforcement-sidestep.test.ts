@@ -112,7 +112,7 @@ describe("a reinforcement leans to the side of its number (G-208)", () => {
   // Re-recorded for v54 (ADR-0108 stage 1, the daily plan in force, no plan with variants here): the
   // version only; as v53 the runs hash to the goldens of before (the `v53` column).
   // Re-recorded for v55 (ADR-0116 stage 3, the patrol car among her cars, none of hers here; the patrol car standing
-  // on Turystyczna is no keyed actor and none of her cars, so not in the save): the version only; as v54 the runs hash
+  // on McDonald's car park is no keyed actor and none of her cars, so not in the save): the version only; as v54 the runs hash
   // to the goldens of before (the `v54` column).
   for (const [seed, level, golden, v54, v53, v52, v51, v50, v49, v48, v47, v40, v32, v31, v30, v28, v27] of [
     [21, 2, "6b1986ef", "0e48d826", "fd5aa4fd", "a16ae864", "1b9d73c3", "d951b733", "9cb4ea49", "ba150a0c", "88a25d09", "835bfaf4", "7468b2f7", "ab5e2038", "36ce2407", "95f99667", "ad4109ea"],
