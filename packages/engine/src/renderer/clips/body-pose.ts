@@ -34,7 +34,7 @@ interface BodyState {
   flinch: number;
   hit: number | null;
   hitAmount: number;
-  /** The hips' sideways shift laid on last frame: nothing else sets the body's x each frame. */
+  /** The hips' sideways shift laid on last frame: nothing else sets the body's x each frame (a car's clip does; `restBodyShift`). */
   shift: number;
 }
 const states = new WeakMap<CharacterRig, BodyState>();
@@ -172,6 +172,14 @@ const poseRecoil = (rig: CharacterRig, dt: number): number => {
   const x = turnAboutHips(rig, Quaternion.Slerp(Quaternion.Identity(), f.chest, k).multiply(rotationOf(rig.body)), 1, f.hips.scale(k));
   turnTowards(rig.head, Quaternion.Slerp(Quaternion.Identity(), f.head, k).multiply(rotationOf(rig.head)), 1);
   return x;
+};
+
+/**
+ * Puts the body's x back on the shift these clips laid on it, after a pose that set it outright (the car's clips,
+ * G-1129): the next frame's shift is laid on from there, over the figure's root.
+ */
+export const restBodyShift = (rig: CharacterRig): void => {
+  rig.body.position.x = states.get(rig)?.shift ?? 0;
 };
 
 /** Lays the body clips over the rig after `animateRig` and the leg clips: the idle standing, the hit reaction on a flinch, a shot's kick, the ladder. */

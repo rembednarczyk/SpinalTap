@@ -3,6 +3,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
+import { restBodyShift } from "./body-pose";
 import { headLevel, laidBack, legsToPedals, underRoof } from "./car-seat-pose";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg } from "./leg-pose";
@@ -88,8 +89,12 @@ const frameOf = (car: CarPose, act: Act): BodyFrame => {
   return k >= 1 ? f : mixFrames(sampleBody(BODY_CLIPS.carHit, BODY_CLIPS.carHit.cycle, false), f, k * k * (3 - 2 * k));
 };
 
+/** Figures the car's clips posed in their last frame. */
+const atCar = new WeakSet<CharacterRig>();
+
 /** Lays the clip of what the figure does at its car, after `animateRig`; the root goes to the car's seat. */
 export const poseAtCar = (rig: CharacterRig, car: CarPose): void => {
+  atCar.add(rig);
   const act = ACTS[car.act];
   const f = frameOf(car, act);
   // A dressed model hangs on the body with its hips its own legs' length over its feet: those go on the seat.
@@ -122,4 +127,13 @@ export const poseAtCar = (rig: CharacterRig, car: CarPose): void => {
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
   poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, 1);
   poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, 1);
+};
+
+/**
+ * Off the car (G-1129): the clip carried the hips on the rig's body, out of the door by as much as 1.9 m,
+ * and on foot nothing sets the body's x outright. They go back over the root, where the simulation and
+ * the camera over her shoulder have her. Call it each frame the figure has no car pose.
+ */
+export const leaveCar = (rig: CharacterRig): void => {
+  if (atCar.delete(rig)) restBodyShift(rig);
 };

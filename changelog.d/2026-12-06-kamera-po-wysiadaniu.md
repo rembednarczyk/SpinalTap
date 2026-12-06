@@ -1,0 +1,1 @@
+Po wyjściu z auta lewymi drzwiami Seki stoi tam, gdzie patrzy kamera: wcześniej figura zostawała prawie 2 m w bok od miejsca, za którym szła kamera, i wyglądało to, jakby kamera uciekła na bok (G-1129). Kierowca wyciągnięty z auta też staje dokładnie w swoim miejscu.
