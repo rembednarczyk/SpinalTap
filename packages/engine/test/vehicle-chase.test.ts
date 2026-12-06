@@ -41,14 +41,14 @@ const worn = async (target: Transform | null): Promise<string[]> => {
   views.update(1 / 60);
   views.spawn(2, { kind: "vehicle", model: "taxi", tint: 0 }, at(3.5, 0));
   for (let i = 0; i < 3; i++) views.update(1 / 60);
-  return ["veh-porsche", "veh-cyber"].filter((l) => scene.getMeshByName(`vehicles-hi-${l}`)?.isEnabled());
+  return ["veh-porsche", "veh-koziol"].filter((l) => scene.getMeshByName(`vehicles-hi-${l}`)?.isEnabled());
 };
 
 describe("the renderer's street vehicles chase the camera's car (4.12)", () => {
   it("keeps her car's close-up while she sits at its wheel, and the nearest look's once she is on foot", async () => {
     expect(await worn({ ...at(0, 6.2), seat: "driver" }), "at the wheel").toEqual(["veh-porsche"]);
     // On foot beside it (or with no figure followed): the taxi nearer the camera takes the places.
-    expect(await worn(at(0, 6.2)), "on foot").toEqual(["veh-cyber"]);
-    expect(await worn(null), "no figure").toEqual(["veh-cyber"]);
+    expect(await worn(at(0, 6.2)), "on foot").toEqual(["veh-koziol"]);
+    expect(await worn(null), "no figure").toEqual(["veh-koziol"]);
   });
 });

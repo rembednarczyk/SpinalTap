@@ -467,7 +467,7 @@
       "files": [
         { "path": "cyberpunk_car.glb", "url": "https://drive.usercontent.google.com/download?id=1Tyhvx7WSYQqNvuq6MAYbf1aPhMlmuJo-&export=download&confirm=t", "sha256": "16dec5200c2f5f882e3ce90ee59bdf6b2e467c863fb57aa32e861facfe7a4101" }
       ],
-      "used": ["veh-cyber"]
+      "used": ["veh-koziol"]
     },
     {
       "id": "sketchfab-city-bus-5236",

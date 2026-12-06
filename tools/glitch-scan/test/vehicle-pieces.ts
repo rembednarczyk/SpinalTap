@@ -164,7 +164,7 @@ type CloseUpKind = "vehicle-closeup-off-body" | "vehicle-closeup-short-of-body" 
 
 /**
  * The checks of the looks' close-ups (4.12): each look's `-hi` on each body it fits, at hand in the props
- * (`veh-cyber-hi`) or in a file of its own (`city/vehicles/<look>-hi.glb`), as the renderer fits it. A close-up
+ * (`veh-koziol-hi`) or in a file of its own (`city/vehicles/<look>-hi.glb`), as the renderer fits it. A close-up
  * is the same on every car of its look, so it is found once a body and look (`closeup <body>:<close-up>`), not
  * at every parked car.
  */

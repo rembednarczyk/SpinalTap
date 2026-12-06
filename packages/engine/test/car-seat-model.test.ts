@@ -39,7 +39,7 @@ const closeUp = (() => {
   };
   const kit = parseCityKit(file("city-kit.glb"));
   const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
-  return vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-cyber", weight: 1 } })!.high!;
+  return vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-koziol", weight: 1 } })!.high!;
 })();
 const surfacesAt = (x: number, z: number): number[] => {
   const [P, I] = [closeUp.positions, closeUp.indices];
