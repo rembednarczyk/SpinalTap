@@ -4,7 +4,7 @@ import { slice } from "../content/traffic-lane";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { driveHeightAt } from "../world/drive-surface";
-import { type LanePath, type LanePoint, lanePath, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
+import { type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
 import { type Obstacle, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
 import { PATROL_RADIUS, patrolAt, patrolBeats, patrolId } from "../world/police-patrol";
@@ -23,8 +23,8 @@ import { inPlayerView } from "./crime-system";
  * simulation (as the traffic's, ADR-0050, and a patrol's, G-1147): within `PATROL_RADIUS` of the player
  * the unit is a car with physics its driver drives (`police-driver.ts`); further off, or kept off a while
  * after it got stuck, it drives on along its way with no body, at its routes' speeds. It becomes a body
- * and stops being one only out of her sight. Before the vehicle system, which drives the cars by their
- * controls. No randomness: the ties go to the lower beat, route and arc length.
+ * and stops being one only out of her sight, and goes back to the traffic only out of it. Before the
+ * vehicle system, which drives the cars by their controls. No randomness: the ties go to the lower beat, route and arc length.
  */
 
 /** A patrol answers when its way to the call is this long at most (m): else a unit comes in nearer (ADR-0116 §4). */
@@ -40,8 +40,10 @@ const STUCK_AFTER = 6;
 const GHOST = 5;
 /** Within this share of the radius it neither comes nor goes in her sight (the traffic's `SEEN_SHARE`). */
 const SEEN_SHARE = 0.6;
-/** Back on its beat in her sight, it drives on along it this far before it leaves her view to the traffic (m). */
-const BEAT_ON = 200;
+/** How far from where it parked the lanes it may drive back from lie (m): its own lane, moved to the kerb by up to 2.4 m (`pullOver`), and the lanes beside it. */
+const WAY_BACK_REACH = 6;
+/** Parked with no way back in her sight, it looks again after this long (s). */
+const WAIT_UNSEEN = 1;
 
 type Car = Entity & { car: CarState };
 type Flat = { readonly x: number; readonly z: number };
@@ -167,35 +169,50 @@ const release = (ctx: SimContext, u: PoliceUnit): void => {
   d.units = d.units.filter((o) => o !== u);
 };
 
-/** The way back to the nearest point of its beat, from where it stands. */
+/**
+ * The way back to the nearest point of its beat, from where it stands: from the nearest lane beside it
+ * that runs its way and has one (the lane nearest the kerb may be another route's, with no way to its
+ * beat, PR #1477); null with none.
+ */
 const wayBack = (u: PoliceUnit, here: Flat): LanePath | null => {
   const route = patrolBeats()[u.unit]!.route;
-  const from = nearestLanePoint(here.x, here.z);
-  const to = projectOn(TRAFFIC_ROUTES[route]!.points, here.x, here.z);
-  return from ? laneRoute({ route: from.route, s: from.s }, { route, s: to.s }) : null;
+  const to = { route, s: projectOn(TRAFFIC_ROUTES[route]!.points, here.x, here.z).s };
+  const facing = poseOn(u.path, u.path.length);
+  for (const from of lanePointsNear(here.x, here.z, WAY_BACK_REACH)) {
+    const r = TRAFFIC_ROUTES[from.route]!;
+    const [a, b] = [pointAt(r.points, from.s), pointAt(r.points, Math.min(r.length, from.s + 1))];
+    if ((b.x - a.x) * facing.tx + (b.z - a.z) * facing.tz <= 0) continue;
+    const way = laneRoute({ route: from.route, s: from.s }, to);
+    if (way) return way;
+  }
+  return null;
 };
 
-/** On along its beat from where its way back ended. */
+/** On along its beat to its end from where its way back ended. */
 const beatOn = (u: PoliceUnit, here: Flat): LanePath => {
   const r = TRAFFIC_ROUTES[patrolBeats()[u.unit]!.route]!;
   const s = projectOn(r.points, here.x, here.z).s;
-  const points = slice(r.points, s, Math.min(r.length, s + BEAT_ON));
+  const points = slice(r.points, s, r.length);
   return lanePath(points, points.map(() => r.speed));
 };
 
 /** The next stage after the one done. */
 const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat): void => {
   const order: readonly PoliceStage[] = ["respond", "arrive", "dismount", "engage", "remount", "return"];
+  // It never goes in her sight (the traffic's `SEEN_SHARE`): it goes as soon as she looks away (`stepUnit`).
   if (u.stage === "return") {
-    // Back on its beat: gone to the traffic out of her sight, else on along the beat once, then gone.
-    if (!watched(ctx, player, here) || u.left < 0) return release(ctx, u);
-    [u.path, u.along, u.left] = [beatOn(u, here), 0, -1];
+    if (!watched(ctx, player, here)) return release(ctx, u);
+    // Back on its beat in her sight: on along it (`left` < 0), to its end at most, where it stands.
+    const on = beatOn(u, here);
+    if (on.length > 2 * ARRIVED.gap) [u.path, u.along] = [on, 0];
+    u.left = -1;
     return;
   }
   if (u.stage === "remount") {
     const back = wayBack(u, here);
-    if (!back) return release(ctx, u);
-    [u.stage, u.path, u.along, u.left] = ["return", back, 0, 0];
+    if (back) [u.stage, u.path, u.along, u.left] = ["return", back, 0, 0];
+    else if (watched(ctx, player, here)) u.left = WAIT_UNSEEN;
+    else release(ctx, u);
     return;
   }
   u.stage = order[order.indexOf(u.stage) + 1]!;
@@ -224,6 +241,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car 
 const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: number): void => {
   const was = carOf(ctx, u.id);
   const here: Flat = was ? was.car.pos : poseOn(u.path, u.along);
+  if (u.stage === "return" && u.left < 0 && !watched(ctx, player, here)) return release(ctx, u);
   u.ghost = Math.max(0, u.ghost - dt);
   // The ground is the map's everywhere (as under the traffic's cars); the solids are the loaded chunks', round her: the lanes keep clear of the buildings.
   const near = player !== null && flat(here, player.position) <= PATROL_RADIUS;

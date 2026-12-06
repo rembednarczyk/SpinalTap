@@ -200,6 +200,16 @@ export const nearestLanePoint = (x: number, z: number): (LanePoint & { readonly 
   return best;
 };
 
+/** The points of the graph's routes within `within` m of (x, z), the nearest first (the lower route on a tie). */
+export const lanePointsNear = (x: number, z: number, within: number): (LanePoint & { readonly d: number })[] => {
+  const out: (LanePoint & { d: number })[] = [];
+  for (const i of laneGraph().routes) {
+    const q = projectOn(TRAFFIC_ROUTES[i]!.points, x, z);
+    if (q.d <= within) out.push({ route: i, s: q.s, d: q.d });
+  }
+  return out.sort((a, b) => a.d - b.d || a.route - b.route);
+};
+
 /** A binary min-heap of node ids by their `f`, the lower id first on a tie (a deterministic order). */
 class Open {
   private readonly items: number[] = [];

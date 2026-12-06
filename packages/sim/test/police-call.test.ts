@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, type TrafficDensity } from "../src/content/traffic";
 import type { MicroEventRun, SimContext } from "../src/world/context";
-import { patrolAt, patrolBeats, patrolId } from "../src/world/police-patrol";
+import { PATROL_RADIUS, patrolAt, patrolBeats, patrolId } from "../src/world/police-patrol";
 import { type PoliceStage, callPolice, onCall } from "../src/world/police-unit";
 import { closeCrime } from "../src/world/street-crimes";
 import { lanePose } from "../src/world/traffic";
+import { inPlayerView } from "../src/systems/crime-system";
 import { ownCarToEnter } from "../src/systems/vehicle-system";
 import { teleportPlayer } from "./helpers";
 
@@ -146,6 +147,50 @@ describe("Tessen's patrol cars on calls (ADR-0116 stage 5a)", () => {
     expect(sim.session.police.units).toHaveLength(0);
     expect(onCall(sim.session.police, GRAFA.unit)).toBe(false);
     expect(unitCar(sim)).toBeUndefined();
+  });
+
+  it("never goes in her sight: she watches it secure the place and go back to its beat (seeds 3 and 5)", () => {
+    // Her 15 m past the place, 8 m off the lane, her eyes on the car all the time. Where it parks, the
+    // lane nearest it may be another route's with no way to its beat (seed 3 at 60 m, seed 5 at 120 m);
+    // back on its beat it drives on in her sight: it goes only out of it, or when she looks away.
+    const wrong: string[] = [];
+    for (const [seed, ahead] of [
+      [3, 60],
+      [5, 120],
+    ] as const) {
+      const sim = game(seed, "off");
+      const patrol = patrolOnStreet(sim);
+      const s = patrol.vehicle!.s;
+      const p = lanePose(ROUTE, s + ahead, 5);
+      const her = lanePose(ROUTE, s + ahead + 15, 8);
+      const at = ground(her.x, her.z, 0.05);
+      const face = (e: Entity, away = 0): void => teleportPlayer(sim, at, Math.atan2(e.position.x - at.x, e.position.z - at.z) + away);
+      teleportPlayer(sim, at, her.yaw + Math.PI);
+      callPolice(sim.session.police, ground(p.x, p.z, 0), 3);
+      const seen = (e: Entity): boolean => {
+        const near = Math.hypot(e.position.x - at.x, e.position.z - at.z) < PATROL_RADIUS * 0.6;
+        return near && inPlayerView(sim["context"](EMPTY_INPUT) as SimContext, sim.player()!, e.position);
+      };
+      let returned = false;
+      for (let i = 0; i < 50 * 60 && (i === 0 || sim.session.police.units.length > 0); i++) {
+        const before = unitCar(sim);
+        if (before) face(before);
+        const was = before && seen(before);
+        sim.step();
+        returned ||= sim.session.police.units[0]?.stage === "return";
+        if (was && !unitCar(sim)) {
+          wrong.push(`${seed}/${ahead}: gone in her sight at step ${i}, ${Math.round(Math.hypot(before.position.x - at.x, before.position.z - at.z))} m off, ${sim.session.police.units[0]?.stage ?? "released"}`);
+          break;
+        }
+      }
+      if (!returned) wrong.push(`${seed}/${ahead}: never on its way back`);
+      // She looks away: it goes.
+      const last = unitCar(sim);
+      if (last) face(last, Math.PI);
+      for (let i = 0; i < 60 && sim.session.police.units.length > 0; i++) sim.step();
+      if (sim.session.police.units.length > 0) wrong.push(`${seed}/${ahead}: still out when she looks away`);
+    }
+    expect(wrong).toEqual([]);
   });
 
   it("a car on a call is none of hers to get into, and stands still while it secures the place", () => {
