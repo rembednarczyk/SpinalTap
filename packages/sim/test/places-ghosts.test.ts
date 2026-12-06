@@ -109,13 +109,12 @@ describe("the modules that place people over the tiles not yet in memory (ADR-01
 });
 
 /**
- * The world's map and the scenes it draws (ADR-0115 B3b3b2c): with Alchemia's graph in memory, its scenes, lamps,
- * interiors, level graph and the chunks' terrain, decks and rooms load over ghosts and read as the city's once the tiles
- * come in. Alchemia's graph (its pieces stand on the terrain, its metro door on every platform) loads first: its own step
- * is B3b3b2d's.
+ * The world's map and the scenes it draws (ADR-0115 B3b3b2c): its scenes, lamps, interiors, level graph and the chunks'
+ * terrain, decks and rooms load over ghosts and read as the city's once the tiles come in; and since B3b3b2d Alchemia's
+ * graph (its pieces on the terrain, its metro door on every platform, its level graph, T1's and T2's scenes), the
+ * markets' festoons and the stage before Centrum Kultury.
  */
-const ALCHEMIA = ["alchemia", "alchemia/nav", "alchemia/metro-door"];
-const SCENES = ["world-map", "plac-zamkowy-detail", "katedralny-detail", "katedralny-lights", "dworzec-detail", "metro-detail", "metro-nav", "metro-hall-lamps", "capsule-room", "kanal-underground", "interior-areas", "district-targ", "po-farze-detail", "rynek-detail", "grodzka-detail", "deptak-detail", "lubartowska-detail", "plac-litewski-detail", "room-dressing-rooms"];
+const SCENES = ["world-map", "plac-zamkowy-detail", "katedralny-detail", "katedralny-lights", "dworzec-detail", "metro-detail", "metro-nav", "metro-hall-lamps", "capsule-room", "kanal-underground", "interior-areas", "district-targ", "po-farze-detail", "rynek-detail", "grodzka-detail", "deptak-detail", "lubartowska-detail", "plac-litewski-detail", "room-dressing-rooms", "alchemia", "alchemia/nav", "alchemia/metro-door", "alchemia/t1-dress", "alchemia/t2-dress", "plac-zamkowy-festoons", "market-festoons", "ck-stage"];
 
 /** The world map's own values read whole: the rooms' detail, the level graph, the stashes and the chunks' terrain (its heights' sum), decks and rooms. */
 const mapValues = (m: Record<string, unknown>): string => {
@@ -125,20 +124,17 @@ const mapValues = (m: Record<string, unknown>): string => {
 };
 const scenesValues = (ms: readonly Record<string, unknown>[]): string[] => ms.map((m, i) => (i === 0 ? mapValues(m) : valuesOf(m)));
 
-/** The scenes in a graph of their own over ghosts (`loaded` empty), Alchemia's graph loaded first with every tile in. */
+/** The scenes in a graph of their own over ghosts (`loaded` empty). */
 const scenesOverGhosts = async (loaded: Set<string>): Promise<Record<string, unknown>[]> => {
   setLublinTables(tiles(loaded));
   vi.resetModules();
-  for (const c of CITY.chunks) loaded.add(c.id);
-  for (const path of ALCHEMIA) await import(/* @vite-ignore */ `../src/content/${path}`);
-  loaded.clear();
   const out: Record<string, unknown>[] = [];
   for (const path of SCENES) out.push((await import(/* @vite-ignore */ `../src/content/${path}`)) as Record<string, unknown>);
   return out;
 };
 
-describe("the world's map and its scenes over the tiles not yet in memory (ADR-0115 B3b3b2c)", () => {
-  it("loads them over ghosts with Alchemia's graph in, reads them as the city's once the tiles come in, and names a chunk read before", async () => {
+describe("the world's map and its scenes over the tiles not yet in memory (ADR-0115 B3b3b2c, B3b3b2d)", () => {
+  it("loads them over ghosts, reads them as the city's once the tiles come in, and names a chunk read before", async () => {
     const city: Record<string, unknown>[] = [];
     for (const path of SCENES) city.push((await import(/* @vite-ignore */ `../src/content/${path}`)) as Record<string, unknown>);
     const want = scenesValues(city);
@@ -150,11 +146,16 @@ describe("the world's map and its scenes over the tiles not yet in memory (ADR-0
     for (const [i, path] of SCENES.entries()) expect(got[i] === want[i], path).toBe(true);
   });
 
-  // A ratchet (B3b3b2d): the world's map, and the content's index with it, still read the ghosts when Alchemia's graph
-  // loads over them. Once they load over ghosts this goes red: move them to MODULES above and drop it.
-  for (const path of ["world-map", "index"]) {
-    it(`still reads a ghost loading ${path} with Alchemia's graph over ghosts (B3b3b2d)`, async () => {
-      await expect(fresh(path, tiles(new Set()))).rejects.toThrow(/^chunk [a-z-]+-\d-\d: its tile is not loaded/);
-    });
-  }
+  // The content's index (B3b3b2d): it loads over ghosts, the traffic's net from `traffic-net.ts` (the systems' made one is
+  // `traffic.ts`'s). What this step made lazy reads as the city's once the tiles come in, and names a chunk read before.
+  it("loads the content's index over ghosts, and reads Alchemia, the festoons and the stage as the city's once the tiles come in", async () => {
+    const names = ["ALCHEMIA_PIECES", "ALCHEMIA_PROPS", "ALCHEMIA_VAULTS", "ALCHEMIA_NAV", "P1_ALL_PIECES", "METRO_DOOR", "MARKET_FESTOONS", "MARKET_NEON_EDGES", "STAGE_SPOTS", "CINEMA_SEAT"];
+    const pick = (m: Record<string, unknown>): string => JSON.stringify(names.map((n) => m[n]));
+    const want = pick((await import("../src/content")) as Record<string, unknown>);
+    const loaded = new Set<string>();
+    const early = await fresh("index", tiles(loaded));
+    expect(() => pick(early)).toThrow(/^chunk [a-z-]+-\d-\d: its tile is not loaded/);
+    for (const c of CITY.chunks) loaded.add(c.id);
+    expect(pick(early) === want).toBe(true);
+  });
 });

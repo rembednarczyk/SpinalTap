@@ -2,9 +2,10 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 
 /*
  * The world's map and the scenes it draws load without asking the map (ADR-0115 B3b3b2c): no height, paving, wall,
- * building or street prop is looked up when they load, only on the first read of what they place. Alchemia's graph and
- * the sites' table load first: Alchemia's own step is B3b3b2d's, the sites are the game's places (B3b1). Each query of
- * the map is counted while the scenes load; the chunks' content read as ghosts is `places-ghosts.test.ts`'s.
+ * building or street prop is looked up when they load, only on the first read of what they place; and since B3b3b2d
+ * Alchemia's graph, the markets' festoons and the stage before Centrum Kultury. The sites' table loads first: the sites
+ * are the game's places (B3b1). Each query of the map is counted while the scenes load; the chunks' content read as
+ * ghosts is `places-ghosts.test.ts`'s.
  *
  * A shared worker (`isolate: false`) may hold the content from an earlier file, bound to the real map, and a hoisted
  * `vi.mock` does not reach it (G-881): the registry is reset and the content imported after the counting stand-ins,
@@ -51,15 +52,49 @@ afterAll(() => {
   vi.resetModules();
 });
 
-const FIRST = ["lublin/sites", "alchemia", "alchemia/nav", "alchemia/metro-door"];
-const SCENES = ["world-map", "plac-zamkowy-detail", "katedralny-detail", "katedralny-lights", "dworzec-detail", "metro-detail", "metro-nav", "metro-hall-lamps", "capsule-room", "kanal-underground", "interior-areas", "interior-floors", "district-targ", "po-farze-detail", "rynek-detail", "grodzka-detail", "deptak-detail", "lubartowska-detail", "plac-litewski-detail", "room-dressing-rooms"];
+const FIRST = ["lublin/sites"];
+const SCENES = ["alchemia", "alchemia/nav", "alchemia/metro-door", "alchemia/t1-dress", "alchemia/t2-dress", "plac-zamkowy-festoons", "market-festoons", "ck-stage", "world-map", "plac-zamkowy-detail", "katedralny-detail", "katedralny-lights", "dworzec-detail", "metro-detail", "metro-nav", "metro-hall-lamps", "capsule-room", "kanal-underground", "interior-areas", "interior-floors", "district-targ", "po-farze-detail", "rynek-detail", "grodzka-detail", "deptak-detail", "lubartowska-detail", "plac-litewski-detail", "room-dressing-rooms"];
 
 /**
- * The scenes' lists made on first use (`lazyArray`), by module: none made when they load. Some stand on what Alchemia's
- * graph makes when it loads (the metro's entrances, P-1's pieces), so asking nothing of the map they could be made at once
- * unseen by the count above; `lazyFilled` sees that.
+ * The scenes' lists made on first use (`lazyArray`), by module: none made when they load. A list made of lists already
+ * made asks nothing of the map, so made at once it would be unseen by the count above; `lazyFilled` sees that.
  */
 const LISTS: Record<string, readonly string[]> = {
+  alchemia: [
+    "ALCHEMIA_ROOF_PIECES",
+    "FRONT_ROOM_PIECES",
+    "FRONT_ROOM_DRAWN",
+    "DEPTAK_NIGHT_PIECES",
+    "ALCHEMIA_TIER_PIECES",
+    "ALCHEMIA_PIECES",
+    "ALCHEMIA_ROOF_PROPS",
+    "ROOF_SOLID_PROPS",
+    "ALCHEMIA_HALL_PROPS",
+    "SHOP_SOLID_PROPS",
+    "P2_PROPS",
+    "SHELTER_PROPS",
+    "CAR_LIFT_PROPS",
+    "MALL_PROPS",
+    "FOODHALL_SOLID_PROPS",
+    "FRONT_PLAZA_SOLID_PROPS",
+    "C7_PROPS",
+    "DEPTAK_SOLID_PROPS",
+    "DEPTAK_NIGHT_SOLID_PROPS",
+    "FRONT_STOREY_PROPS",
+    "FRONT_SHOP_SOLID_PROPS",
+    "FRONT_ROOM_MODELS",
+    "FRONT_ROOM_SOLID_PROPS",
+    "FRONT_O5_PROPS",
+    "FRONT_VENUE_SIGNS",
+    "ALCHEMIA_PROPS",
+    "ALCHEMIA_VAULTS",
+  ],
+  "alchemia/metro-door": ["METRO_DOOR_PIECES", "P1_ALL_PIECES"],
+  "alchemia/t1-dress": ["T1_FURNITURE", "T1_DETAIL"],
+  "alchemia/t2-dress": ["T2_DETAIL"],
+  "plac-zamkowy-festoons": ["PLAC_ZAMKOWY_FESTOONS"],
+  "market-festoons": ["RUSKA_FESTOONS", "BAZAR_FESTOONS", "MARKET_FESTOONS", "MARKET_NEON_EDGES"],
+  "ck-stage": ["STAGE_SPOTS"],
   "world-map": ["ROOM_DETAIL_SCENERY"],
   "plac-zamkowy-detail": ["PLAC_ZAMKOWY_STALLS", "PLAC_ZAMKOWY_DETAIL", "PLAC_ZAMKOWY_SIGNS"],
   "katedralny-detail": ["KATEDRALNY_DETAIL"],
@@ -94,7 +129,11 @@ describe("the world's map and its scenes on first use (ADR-0115 B3b3b2c)", () =>
     const { ROOM_DETAIL_SCENERY, WORLD_CHUNKS, worldNav } = await import("../src/content/world-map");
     const { interiors } = await import("../src/content/interior-areas");
     const { SCENE_LAMP_GROUPS } = await import("../src/content/district-targ");
+    const { ALCHEMIA_NAV } = await import("../src/content/alchemia/nav");
+    const { METRO_DOOR } = await import("../src/content/alchemia/metro-door");
+    const { CINEMA_SEAT } = await import("../src/content/ck-stage");
     expect([ROOM_DETAIL_SCENERY.length > 0, worldNav().nodes.length > 0, interiors().length > 0, SCENE_LAMP_GROUPS.every((g) => g.lamps.length > 0)]).toEqual([true, true, true, true]);
+    expect([ALCHEMIA_NAV.nodes.length > 0, Number.isFinite(METRO_DOOR.hall), Number.isFinite(CINEMA_SEAT.at.y)]).toEqual([true, true, true]);
     expect(WORLD_CHUNKS.filter((c) => c.terrain).length).toBeGreaterThan(0);
     expect([(asked.what.get("groundY") ?? 0) > 0, (asked.what.get("SHAPED_TERRAIN.get") ?? 0) > 0]).toEqual([true, true]);
   });
