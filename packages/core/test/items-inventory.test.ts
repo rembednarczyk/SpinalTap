@@ -148,6 +148,13 @@ describe("starter kit", () => {
     expect(grantWeapon({ ...armed, inventory: full }, "oni44", 6, 0).item).toBeNull();
   });
 
+  it("hands over a weapon without ammo with an empty magazine and leaves the pouch alone", () => {
+    const kit = starterKit();
+    const g = grantWeapon(kit, "baton", 12, 48);
+    expect(g).toMatchObject({ slot: "melee", item: { def: "baton", loaded: 0 }, ammoAdded: 0 });
+    expect(g.ammo).toBe(kit.ammo);
+  });
+
   it("creates fresh pieces by kind", () => {
     expect(newInstance("i9", "hebi_smg", "rare")).toEqual({ uid: "i9", def: "hebi_smg", rarity: "rare", level: 1, loaded: 0, mods: {} });
     expect(newInstance("i9", "moto_helmet", "common")).toEqual({ uid: "i9", def: "moto_helmet", rarity: "common", level: 1, condition: 100 });
