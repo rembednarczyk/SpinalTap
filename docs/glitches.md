@@ -2787,7 +2787,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1141 Radiowóz nad basenem W-3 wisi pod lustrem wody (dno zamiast lustra w driveHeightAt)
 - Ważność: S3 · Zasięg: basen W-3, Nabrzeże
 - Opis: driveHeightAt nad blokiem wody basenu W-3 daje dno wykopu (-31,56 m), a nie lustro (-30,6 m); gondole radiowozu wisiałyby ok. 0,36 m pod lustrem, waterAt nie widzi wody (ADR-0116, notatka etapu 1). Od etapu 3 gracz może prowadzić radiowóz.
-- Status: nowy
+- Status: w naprawie; wcześniej: nowy
 - Pakiet właściciela: sim
 
 ### G-1142 Ruch uliczny staje za autem gracza zostawionym na pasie, nie wymija go
