@@ -118,7 +118,7 @@ describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
     const [sim, quiet] = [game(0), Simulation.fromSnapshot(game(0).snapshot(null, "test", ""))];
     const start = patrolAt(SEED, TURYSTYCZNA, sim.clock);
     for (const g of [sim, quiet]) standOn(g, start.route, start.s + 60, 0);
-    for (let i = 0; i < 900 && !patrol(sim, TURYSTYCZNA); i++) [sim.step(), quiet.step()];
+    for (let i = 0; i < 900 && !patrol(sim, TURYSTYCZNA); i++) for (const g of [sim, quiet]) g.step();
     const p = patrol(sim, TURYSTYCZNA)!;
     expect(p.view).toMatchObject({ kind: "vehicle", model: "tessen-hover" });
     const plan = patrolPlan(SEED, TURYSTYCZNA);
@@ -131,7 +131,7 @@ describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
     expect(JSON.stringify(save)).toBe(JSON.stringify(quiet.snapshot(null, "test", "")));
     // Loaded, it comes back where the game it was saved from has it.
     const loaded = Simulation.fromSnapshot(save, undefined, "off", "high");
-    for (let i = 0; i < 300 && !patrol(loaded, TURYSTYCZNA); i++) [sim.step(), loaded.step()];
+    for (let i = 0; i < 300 && !patrol(loaded, TURYSTYCZNA); i++) for (const g of [sim, loaded]) g.step();
     const [mine, again] = [patrol(sim, TURYSTYCZNA)!, patrol(loaded, TURYSTYCZNA)!];
     expect(again.position.x).toBeCloseTo(mine.position.x, 3);
     expect(again.position.z).toBeCloseTo(mine.position.z, 3);
