@@ -19,6 +19,8 @@ const STEP = 0.025;
 const PAST = 0.01;
 /** A cut through the side's paint: the door's paint and the body's meeting along edges this long at least (m). */
 const CUT = 0.05;
+/** The rays' grid's cell (m): some 11 thousand faces of a close-up in some 20 thousand cells, a few faces a cell. */
+const CELL = 0.06;
 
 interface Hit {
   readonly face: number;
@@ -51,26 +53,90 @@ const paintAt = (skin: Rgba, u: number, v: number): boolean => {
   return skin.data[4 * (y * skin.width + x) + 3] === TINTED;
 };
 
-/** The nearest face turned to the ray within `far` (Möller-Trumbore), faces `skip` says left out. */
-const firstHit = (F: Float64Array, skin: Rgba, o: readonly number[], d: readonly number[], far: number, skip?: (face: number) => boolean): Hit | null => {
-  const [ox, oy, oz, dx, dy, dz] = [o[0]!, o[1]!, o[2]!, d[0]!, d[1]!, d[2]!];
-  let best: { face: number; dist: number } | null = null;
+/** Where a ray (origin `o`, unit direction `d`) meets face `f` turned to it (Möller-Trumbore), else -1. */
+const meet = (F: Float64Array, f: number, o: readonly number[], d: readonly number[]): number => {
+  const [dx, dy, dz] = [d[0]!, d[1]!, d[2]!];
+  if (F[f + 9]! * dx + F[f + 10]! * dy + F[f + 11]! * dz >= 0) return -1;
+  const [e1x, e1y, e1z, e2x, e2y, e2z] = [F[f + 3]!, F[f + 4]!, F[f + 5]!, F[f + 6]!, F[f + 7]!, F[f + 8]!];
+  const [px, py, pz] = [dy * e2z - dz * e2y, dz * e2x - dx * e2z, dx * e2y - dy * e2x];
+  const det = e1x * px + e1y * py + e1z * pz;
+  if (Math.abs(det) < 1e-12) return -1;
+  const [sx, sy, sz] = [o[0]! - F[f]!, o[1]! - F[f + 1]!, o[2]! - F[f + 2]!];
+  const u = (sx * px + sy * py + sz * pz) / det;
+  if (u < 0 || u > 1) return -1;
+  const [qx, qy, qz] = [sy * e1z - sz * e1y, sz * e1x - sx * e1z, sx * e1y - sy * e1x];
+  const w = (dx * qx + dy * qy + dz * qz) / det;
+  if (w < 0 || u + w > 1) return -1;
+  return (e2x * qx + e2y * qy + e2z * qz) / det;
+};
+
+/** The faces (`faces`) in a uniform grid of `CELL` cubes, each face in every cell its box overlaps. */
+interface Grid {
+  readonly F: Float64Array;
+  readonly lo: readonly number[];
+  readonly n: readonly number[];
+  readonly cells: ReadonlyMap<number, readonly number[]>;
+}
+
+const grid = (F: Float64Array): Grid => {
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  const box = (f: number, k: number) => [F[f + k]!, F[f + k]! + F[f + 3 + k]!, F[f + k]! + F[f + 6 + k]!];
   for (let f = 0; f < F.length; f += 14) {
-    if (F[f + 9]! * dx + F[f + 10]! * dy + F[f + 11]! * dz >= 0) continue;
-    const [e1x, e1y, e1z, e2x, e2y, e2z] = [F[f + 3]!, F[f + 4]!, F[f + 5]!, F[f + 6]!, F[f + 7]!, F[f + 8]!];
-    const [px, py, pz] = [dy * e2z - dz * e2y, dz * e2x - dx * e2z, dx * e2y - dy * e2x];
-    const det = e1x * px + e1y * py + e1z * pz;
-    if (Math.abs(det) < 1e-12) continue;
-    const [sx, sy, sz] = [ox - F[f]!, oy - F[f + 1]!, oz - F[f + 2]!];
-    const u = (sx * px + sy * py + sz * pz) / det;
-    if (u < 0 || u > 1) continue;
-    const [qx, qy, qz] = [sy * e1z - sz * e1y, sz * e1x - sx * e1z, sx * e1y - sy * e1x];
-    const w = (dx * qx + dy * qy + dz * qz) / det;
-    if (w < 0 || u + w > 1) continue;
-    const dist = (e2x * qx + e2y * qy + e2z * qz) / det;
-    if (dist > 0 && dist < far && (!best || dist < best.dist) && !skip?.(f / 14)) best = { face: f / 14, dist };
+    for (let k = 0; k < 3; k++) {
+      lo[k] = Math.min(lo[k]!, ...box(f, k));
+      hi[k] = Math.max(hi[k]!, ...box(f, k));
+    }
   }
-  return best && { ...best, paint: paintAt(skin, F[best.face * 14 + 12]!, F[best.face * 14 + 13]!) };
+  const n = lo.map((l, k) => Math.max(1, Math.ceil((hi[k]! - l) / CELL)));
+  const cell = (v: number, k: number) => Math.min(n[k]! - 1, Math.max(0, Math.floor((v - lo[k]!) / CELL)));
+  const cells = new Map<number, number[]>();
+  for (let f = 0; f < F.length; f += 14) {
+    const [a, b] = [0, 1, 2].map((k) => [cell(Math.min(...box(f, k)), k), cell(Math.max(...box(f, k)), k)]).reduce<[number[], number[]]>(([l, h], [x, y]) => [[...l, x!], [...h, y!]], [[], []]);
+    for (let i = a[0]!; i <= b[0]!; i++) {
+      for (let j = a[1]!; j <= b[1]!; j++) {
+        for (let k = a[2]!; k <= b[2]!; k++) {
+          const key = (i * n[1]! + j) * n[2]! + k;
+          const list = cells.get(key);
+          if (list) list.push(f);
+          else cells.set(key, [f]);
+        }
+      }
+    }
+  }
+  return { F, lo, n, cells };
+};
+
+/**
+ * The nearest face turned to the ray within `far`, faces `skip` says left out: the grid's cells along the ray in turn
+ * (Amanatides and Woo's traversal, 1987), done at the first cell a hit lies within.
+ */
+const firstHit = (g: Grid, skin: Rgba, o: readonly number[], d: readonly number[], far: number, skip?: (face: number) => boolean): Hit | null => {
+  // The ray within the grid's box (slabs).
+  let [t0, t1] = [0, far];
+  for (let k = 0; k < 3; k++) {
+    const [a, b] = [(g.lo[k]! - o[k]!) / d[k]!, (g.lo[k]! + g.n[k]! * CELL - o[k]!) / d[k]!];
+    if (Number.isNaN(a) || Number.isNaN(b)) return null;
+    [t0, t1] = [Math.max(t0, Math.min(a, b)), Math.min(t1, Math.max(a, b))];
+  }
+  if (t0 > t1) return null;
+  const at = [0, 1, 2].map((k) => Math.min(g.n[k]! - 1, Math.max(0, Math.floor((o[k]! + d[k]! * t0 - g.lo[k]!) / CELL))));
+  const step = [0, 1, 2].map((k) => (d[k]! > 0 ? 1 : -1));
+  const next = [0, 1, 2].map((k) => (d[k] === 0 ? Infinity : (g.lo[k]! + (at[k]! + (d[k]! > 0 ? 1 : 0)) * CELL - o[k]!) / d[k]!));
+  const delta = [0, 1, 2].map((k) => (d[k] === 0 ? Infinity : CELL / Math.abs(d[k]!)));
+  let best: { face: number; dist: number } | null = null;
+  for (;;) {
+    for (const f of g.cells.get((at[0]! * g.n[1]! + at[1]!) * g.n[2]! + at[2]!) ?? []) {
+      const dist = meet(g.F, f, o, d);
+      if (dist > 0 && dist < far && (!best || dist < best.dist) && !skip?.(f / 14)) best = { face: f / 14, dist };
+    }
+    const k = next[0]! < next[1]! ? (next[0]! < next[2]! ? 0 : 2) : next[1]! < next[2]! ? 1 : 2;
+    if ((best && best.dist <= next[k]!) || next[k]! > t1) break;
+    at[k] = at[k]! + step[k]!;
+    if (at[k]! < 0 || at[k]! >= g.n[k]!) break;
+    next[k] = next[k]! + delta[k]!;
+  }
+  return best && { ...best, paint: paintAt(skin, g.F[best.face * 14 + 12]!, g.F[best.face * 14 + 13]!) };
 };
 
 const f2 = (v: number) => v.toFixed(2);
@@ -104,9 +170,9 @@ export const doorFaults = (t: VehicleTemplate, skin: Rgba, seat: SeatAt): DoorFa
   const side = door.side;
   const I = t.indices;
   const inDoor = (face: number) => I[face * 3]! >= door.first && I[face * 3]! < door.first + door.count;
-  const shut = faces(t.positions, t.normals, t);
+  const shut = grid(faces(t.positions, t.normals, t));
   const posed = poseDoor(t, door, 1, { positions: new Float32Array(0), normals: new Float32Array(0) });
-  const open = faces(posed.positions, posed.normals, t);
+  const open = grid(faces(posed.positions, posed.normals, t));
   const [lo, hi] = [
     [Infinity, Infinity],
     [-Infinity, -Infinity],
