@@ -7,7 +7,7 @@ import { PATROL_ID_BASE, patrolAt, patrolBeats, patrolId, patrolPlan } from "../
 import { contentSlotOf } from "../src/world/tile-entity-ids";
 import { PASSERBY_ID_BASE } from "../src/world/stream-catalog";
 import { POLICE_CAR_ID } from "../src/world/vehicle/police-car";
-import { VEHICLE_ID_BASE, VEHICLE_IDS_PER_ROUTE, lanePose, timetable } from "../src/world/traffic";
+import { VEHICLE_ID_BASE, VEHICLE_IDS_PER_ROUTE, lanePose, timetable, vehicleCount } from "../src/world/traffic";
 import { carToTake } from "../src/systems/vehicle-system";
 import { collect, run, teleportPlayer } from "./helpers";
 
@@ -34,12 +34,12 @@ const skipTo = (sim: Simulation, minute: number): void => {
 };
 
 /**
- * A game of `seed` with Tessen's standing at `tessen`, saved and loaded with the full traffic, past 8:00 at
- * the first minute its patrol `unit` (Turystyczna's) is mid-lane (a game minute is a second of the timetables).
+ * A game of `seed` with Tessen's standing at `tessen`, saved and loaded with the full traffic, past `hour`
+ * (8:00) at the first minute its patrol `unit` (Turystyczna's) is mid-lane (a game minute is a second of the timetables).
  */
-const game = (tessen: number, seed = SEED, unit = TURYSTYCZNA, room = 250): Simulation => {
+const game = (tessen: number, seed = SEED, unit = TURYSTYCZNA, room = 250, hour = 8): Simulation => {
   const sim = Simulation.create({ seed, crowd: "off", traffic: "off" });
-  skipTo(sim, hm(8));
+  skipTo(sim, hm(hour));
   const length = TRAFFIC_ROUTES[patrolPlan(seed, unit).route]!.length;
   const mid = (k: number) => patrolAt(seed, unit, { seconds: sim.clock.seconds + k * 60 }).s;
   const k = Array.from({ length: 60 }, (_, i) => i).find((i) => mid(i) > 40 && mid(i) < length - room)!;
@@ -192,6 +192,18 @@ describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
     for (let i = 0; i < 120 && Math.abs(tt() - p.vehicle.s) > 1; i++) sim.step();
     expect(Math.abs(tt() - p.vehicle.s)).toBeLessThan(1);
     expect(p.vehicle.patrol).toMatchObject({ follow: 0, cap: Infinity });
+  });
+
+  it("keeps its beat at night, when its lane's own vehicles have gone for the hour (3:00 on Staszica)", () => {
+    const sim = game(0, SEED, STASZICA, 150, 3);
+    // At 3:00 Staszica's lane drives none of its own: a lane's vehicle past the hour's count goes out of sight.
+    expect(vehicleCount(SEED, patrolPlan(SEED, STASZICA).route, "high", sim.clock)).toBe(0);
+    // Her back to it: out of her sight, a lane's spare vehicle would go at the next look and come back new.
+    const p = before(sim, STASZICA, 30);
+    for (let i = 0; i < 300; i++) {
+      sim.step();
+      expect(patrol(sim, STASZICA)).toBe(p);
+    }
   });
 
   it("Tessen neutral: a patrol seeing her does nothing, and its crew takes no fright at a shot", () => {
