@@ -34,7 +34,8 @@ const goTo = (s: GameSession, at: { x: number; y: number; z: number }) => {
   steps(s, 2);
 };
 
-const present = (s: GameSession, key: string) => [...s.sim.world].some((e) => e.key === key);
+// Alive in the world: one killed lies on as a corpse with its key (ADR-0119).
+const present = (s: GameSession, key: string) => [...s.sim.world].some((e) => e.key === key && !e.downed?.dead);
 
 const ACT_ONE: Readonly<Record<EndingId, readonly [number, number, number]>> = { aya: [0, 0, 0], seki: [1, 1, 1] };
 

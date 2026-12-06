@@ -122,6 +122,18 @@ export const teleport = (s: GameSession, x: number, z: number, yaw = 0, pitch = 
   p.pitch = pitch;
 };
 
+/**
+ * Where she stands to search a dead enemy's bag (`loot:<key>`): 1 m past it, away from its body.
+ * The corpse lies on (ADR-0119 E1) with the bag past it as she saw it die, so from her side the
+ * body's "Pick up" is nearer and the bag's "Search" is reached round it (as by one knocked out, G-918).
+ */
+export const pastBag = (s: GameSession, key: string): [x: number, z: number] => {
+  const bag = s.sim.domain.loot.containers.find((c) => c.key === `loot:${key}`)!.position;
+  const body = [...s.sim.world].find((e) => e.key === key && e.downed)?.position ?? { x: bag.x, z: bag.z - 1 };
+  const d = Math.hypot(bag.x - body.x, bag.z - body.z) || 1;
+  return [bag.x + (bag.x - body.x) / d, bag.z + (bag.z - body.z) / d];
+};
+
 /** Where to stand to talk to Kaito: 1.5 m north of him, facing him. He is at the Neon Koi counter (G-034). */
 export const nearKaito = (s: GameSession): [number, number, number] => {
   // Away from Shinsekai he is asleep with its chunk: the content says where he stands.
@@ -226,7 +238,7 @@ const ANGLES = [
 export const shootDown = (s: GameSession, key: string) => {
   for (let i = 0; i < 2000; i++) {
     const t = [...s.sim.world].find((e) => e.key === key);
-    if (!t) return;
+    if (!t?.health) return; // dead: its corpse lies on (ADR-0119)
     const p = s.sim.player()!;
     if (p.health) p.health = { ...p.health, current: p.health.max };
     const [dx, dz, yaw] = ANGLES[Math.floor(i / 150) % ANGLES.length]!;

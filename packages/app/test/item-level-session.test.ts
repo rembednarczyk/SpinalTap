@@ -5,6 +5,7 @@ import { MIGRATIONS, MemorySaveStore, SavePersistence } from "@seki/persistence"
 import { createUiStore } from "@seki/ui";
 import { beforeKeeper, ground } from "@seki/sim";
 import { GameSession } from "../src/game-session";
+import { pastBag } from "./story-helpers";
 
 /** In the food hall a few metres before Oyaji's counter (ADR-0074; on P3 since ADR-0093 O3), on its floor. */
 const STALLS = beforeKeeper("oyaji", 2.4);
@@ -88,7 +89,7 @@ describe("item level in play (ADR-0059, stage 4)", () => {
     const pieces = bag.lines.filter((l) => l.kind === "item" && hasItemLevel(l.item));
     expect(pieces.length).toBeGreaterThan(0);
     for (const l of pieces) expect(l.kind === "item" && l.level).toBe(12);
-    teleport(session, bag.position.x, bag.position.z - 1);
+    teleport(session, ...pastBag(session, "guard"));
     steps(session, 1, frame({ interact: true }));
     session.intents.takeLoot("all");
     steps(session, 2);
@@ -119,8 +120,8 @@ describe("item level in play (ADR-0059, stage 4)", () => {
     // migration gives; the cyberdeck's grades after stage 6: a run without a deck has none; G-625 and G-643: no chase;
     // ADR-0082 stage 1: the docks rebuilt as W-3 change nothing of a save made off them; stage 3: no sabotage running;
     // G-883: the migration to v41 changes only the version; stage 3b: no loud way, v42; G-901: no threat saved, v43;
-    // G-913: no step onto a ladder's rungs, v44; ADR-0089 stage 3: no gunner's burst, v45; stage 4: no attack token, v46; stage 5: the Normal profile's pressure 1, v47; ADR-0091 stage 2: every gang calm, v48; stage 5: the street's board of the clock with nothing done, v49; ADR-0074 stage 5d2: nobody at the stash's old ground, v50; ADR-0095: act III not started, no ending, v51; ADR-0097: no car of hers, v52; no damage, v53; ADR-0108 stage 1: no plan in force saved, the flags' one, v54; ADR-0116 stage 3: no patrol car of hers, v55).
-    const through = [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54].reduce((save, v) => MIGRATIONS[v]!(save), JSON.parse(JSON.stringify(v28)) as Record<string, unknown>);
+    // G-913: no step onto a ladder's rungs, v44; ADR-0089 stage 3: no gunner's burst, v45; stage 4: no attack token, v46; stage 5: the Normal profile's pressure 1, v47; ADR-0091 stage 2: every gang calm, v48; stage 5: the street's board of the clock with nothing done, v49; ADR-0074 stage 5d2: nobody at the stash's old ground, v50; ADR-0095: act III not started, no ending, v51; ADR-0097: no car of hers, v52; no damage, v53; ADR-0108 stage 1: no plan in force saved, the flags' one, v54; ADR-0116 stage 3: no patrol car of hers, v55; ADR-0119 E1: no corpse, v56).
+    const through = [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55].reduce((save, v) => MIGRATIONS[v]!(save), JSON.parse(JSON.stringify(v28)) as Record<string, unknown>);
     expect(JSON.stringify(through)).toBe(JSON.stringify(now));
   });
 });

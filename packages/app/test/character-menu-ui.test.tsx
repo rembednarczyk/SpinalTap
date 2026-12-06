@@ -2,7 +2,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
-import { giveKaitoPistol } from "./story-helpers";
+import { giveKaitoPistol, pastBag } from "./story-helpers";
 
 /**
  * The character menu on the real UI (formerly e2e/character-menu.spec.ts, ADR-0046): loot an
@@ -23,7 +23,7 @@ const lootTheGuard = (g: Game) => {
   g.step(2);
   const bag = g.session.sim.domain.loot.containers.find((c) => c.key === "loot:guard");
   expect(bag?.key).toBe("loot:guard");
-  run(() => g.seki.teleport(bag!.position.x, bag!.position.z - 1));
+  run(() => g.seki.teleport(...pastBag(g.session, "guard")));
   g.step(1, { interact: true });
   fireEvent.click(screen.getByTestId("loot-take-all"));
   g.step(2);
