@@ -5,6 +5,7 @@ import { inBuilding } from "./lublin/places";
 import { surfacesAt } from "./lublin/roads";
 import { type FestoonSpan, PLAC_ZAMKOWY_FESTOONS, festoonAt } from "./plac-zamkowy-festoons";
 import { PLAC_ZAMKOWY_STALLS } from "./plac-zamkowy-detail";
+import { lazyArray } from "./lazy";
 
 /*
  * Festoons across the aisles of Podzamcze's night markets (decision of the user 24.11: garlands and strips of light as
@@ -71,11 +72,12 @@ export const aisleFestoons = (stalls: readonly StreetPropItem[]): FestoonSpan[] 
   return out;
 };
 
-export const RUSKA_FESTOONS: readonly FestoonSpan[] = aisleFestoons(RUSKA_STALLS);
-export const BAZAR_FESTOONS: readonly FestoonSpan[] = aisleFestoons(BAZAR_STALLS);
+// On first use (ADR-0115 B3b3b2d): the stalls stand on the terrain, the aisles between them clear of the map's buildings.
+export const RUSKA_FESTOONS: readonly FestoonSpan[] = lazyArray(() => aisleFestoons(RUSKA_STALLS));
+export const BAZAR_FESTOONS: readonly FestoonSpan[] = lazyArray(() => aisleFestoons(BAZAR_STALLS));
 
 /** Every festoon the renderer draws: Plac Zamkowy's from its lamp posts, the night markets' across their aisles. */
-export const MARKET_FESTOONS: readonly FestoonSpan[] = [...PLAC_ZAMKOWY_FESTOONS, ...RUSKA_FESTOONS, ...BAZAR_FESTOONS];
+export const MARKET_FESTOONS: readonly FestoonSpan[] = lazyArray(() => [...PLAC_ZAMKOWY_FESTOONS, ...RUSKA_FESTOONS, ...BAZAR_FESTOONS]);
 
 /** A neon strip along a stall's canopy's front edge: its ends and its colour. */
 export interface NeonEdge {
@@ -110,4 +112,4 @@ export const neonEdges = (stalls: readonly StreetPropItem[]): NeonEdge[] =>
     ];
   });
 
-export const MARKET_NEON_EDGES: readonly NeonEdge[] = [...neonEdges(PLAC_ZAMKOWY_STALLS), ...neonEdges(RUSKA_STALLS), ...neonEdges(BAZAR_STALLS)];
+export const MARKET_NEON_EDGES: readonly NeonEdge[] = lazyArray(() => [...neonEdges(PLAC_ZAMKOWY_STALLS), ...neonEdges(RUSKA_STALLS), ...neonEdges(BAZAR_STALLS)]);

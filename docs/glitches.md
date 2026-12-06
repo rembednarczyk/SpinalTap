@@ -2819,6 +2819,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1147 Ruch off wyłącza patrole Tessenu i reakcję na widok gracza
+- Ważność: S4 · Zasięg: ustawienie gęstości ruchu off (TRAFFIC_RANGE.off radius 0), po PR #1444
+- Opis: Patrole jadą tylko w zasięgu ruchu; przy off nie ma ich wcale, więc heat od widoku patrolu (ADR-0116 §5 pkt 2) zależy od ustawienia wydajności. Do decyzji w ADR (v1444).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1148 lazy-hot-readers nie łapie Proxy w tablicach sceny CK
+- Ważność: S4 · Zasięg: test packages/sim/test/lazy-hot-readers (po #1448)
+- Opis: Test sprawdza w miejscach sceny tylko gettery rekordów; STAGE_AUDIENCE albo CINEMA_CROWD jako lazyArray w makeRoles (stageStop czyta show.audience[i] co krok) przechodzi zielono (v1448, mutacja M2b). Dziś na main to zwykła tablica, luka strażnika.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1149 lazy-hot-readers nie wykrywa rekordu lazyRecord w gorącej pętli
+- Ważność: S4 · Zasięg: test packages/sim/test/lazy-hot-readers (po #1448)
+- Opis: Kontrola getterów nie widzi Proxy lazyRecord (deskryptory wartości); dziś żaden gorący rekord tak nie powstaje, ale strażnik by go nie złapał (v1448).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

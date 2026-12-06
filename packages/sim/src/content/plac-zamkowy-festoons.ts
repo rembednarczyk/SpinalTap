@@ -1,5 +1,6 @@
 import type { StreetPropItem } from "@seki/core";
 import { METRO_ENTRANCES } from "./metro";
+import { lazy, lazyArray } from "./lazy";
 import { inBuilding } from "./lublin/places";
 import { surfacesAt } from "./lublin/roads";
 import { PLAC_ZAMKOWY_AREA, PLAC_ZAMKOWY_STALLS } from "./plac-zamkowy-detail";
@@ -62,8 +63,8 @@ const crosses = (a: P, b: P, c: P, d: P): boolean => {
   return cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0;
 };
 
-const ROOFS = METRO_ENTRANCES.map((e) => e.roof);
-const underRoof = (p: P): boolean => ROOFS.some((r) => p.x > r.minX - ROOF_CLEAR && p.x < r.maxX + ROOF_CLEAR && p.z > r.minZ - ROOF_CLEAR && p.z < r.maxZ + ROOF_CLEAR);
+const ROOFS = lazy(() => METRO_ENTRANCES.map((e) => e.roof));
+const underRoof = (p: P): boolean => ROOFS().some((r) => p.x > r.minX - ROOF_CLEAR && p.x < r.maxX + ROOF_CLEAR && p.z > r.minZ - ROOF_CLEAR && p.z < r.maxZ + ROOF_CLEAR);
 
 /** Is the ground under the cable free of buildings, the pavilion's roof and carriageways? */
 const clearUnder = (a: P, b: P): boolean => {
@@ -110,7 +111,11 @@ const plan = (): FestoonSpan[] => {
   }));
 };
 
-export const PLAC_ZAMKOWY_FESTOONS: readonly FestoonSpan[] = plan();
+/**
+ * The square's festoons, planned on first use (ADR-0115 B3b3b2d): the lamp posts and trees are the street's pieces of the
+ * square's chunks, the ground under the cables the map's buildings and roads, the pavilions' roofs the metro's entrances.
+ */
+export const PLAC_ZAMKOWY_FESTOONS: readonly FestoonSpan[] = lazyArray(plan);
 
 /** A point of a festoon `t` (0..1) along it: the line of its ends, less the parabola of its sag. */
 export const festoonAt = (s: FestoonSpan, t: number): { x: number; y: number; z: number } => ({

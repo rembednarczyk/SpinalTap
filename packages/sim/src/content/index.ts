@@ -60,7 +60,8 @@ export * from "./ck-stage";
 export * from "./actor-activities";
 export * from "./sidewalks";
 export * from "./crowd";
-export { TRAFFIC_ROUTES, type TrafficDensity, type TrafficRoute } from "./traffic";
+// The traffic's net made on first use (`traffic-net.ts`, ADR-0115 B3b3b2d): the systems take it made from `traffic.ts`.
+export { trafficRoutes, type TrafficDensity, type TrafficRoute } from "./traffic-net";
 export { PARKED_CARS } from "./parked-cars";
 export * from "./lublin/sites";
 export * from "./lublin/terrain";

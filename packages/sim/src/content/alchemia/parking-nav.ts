@@ -1,4 +1,4 @@
-import type { NavEdge, NavGraph, NavNode } from "../builders";
+import { type NavEdge, type NavGraph, type NavNode, lazyNav } from "../builders";
 import { groundY } from "../lublin/terrain";
 import { HALL } from "./plan";
 import { P1, P1_HALL_DOOR, P1_RAMP, P1_RAMP_WALK, P1_STAIR, P1_STAIR_HEAD_Z, P1_STAIR_LINK, p1RampY } from "./parking";
@@ -22,7 +22,7 @@ const STAIR_X = (P1_STAIR.minX + P1_STAIR.maxX) / 2;
 const on = (x: number, z: number): { x: number; y: number; z: number } => ({ x, y: groundY(x, z), z });
 const onRamp = (z: number): { x: number; y: number; z: number } => ({ x: P1_RAMP_WALK, y: p1RampY(z), z });
 
-const NODES: readonly NavNode[] = [
+const nodes = (): readonly NavNode[] => [
   // Down the ramp's footway from the car park.
   { id: "alchemia-p1-ramp-top", at: on(P1_RAMP_WALK, P1_RAMP.top - 1.5) },
   // The car park either side of the ramp's top: the trench's parapets stand between them and the footway.
@@ -61,4 +61,5 @@ const EDGES: readonly NavEdge[] = [
   { a: "alchemia-p1-door-in", b: "alchemia-stair-foot" },
 ];
 
-export const P1_NAV: NavGraph = { nodes: NODES, edges: EDGES };
+/** P-1's graph; made on first use (ADR-0115 B3b3b2d): its nodes outside stand on the terrain. */
+export const P1_NAV: NavGraph = lazyNav(() => ({ nodes: nodes(), edges: EDGES }));

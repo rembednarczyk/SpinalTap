@@ -1,4 +1,4 @@
-import type { NavEdge, NavGraph, NavNode, Rect } from "../builders";
+import { type NavEdge, type NavGraph, type NavNode, type Rect, lazyNav } from "../builders";
 import { groundY } from "../lublin/terrain";
 import { CORE_WALL, ESCALATORS, LANE_A, LANE_B, MAIN_WAY_X, MALL, MALL_LEVELS, STAIR_CORES, type StairCore, escalatorHead } from "./mall-plan";
 import { coreLanes, coreSpan } from "./mall-cores";
@@ -169,7 +169,7 @@ const ESCALATOR_EDGES: readonly NavEdge[] = [
 /** Inside the hall's stair house on its landing at P1, between its doors south, west and north (into the south-west core). */
 const SH = { x: (STAIR_HOUSE.north.x0 + STAIR_HOUSE.north.x1) / 2 + 0.05, z: 33.4 } as const;
 
-const DOOR_NODES: readonly NavNode[] = [
+const doorNodes = (): readonly NavNode[] => [
   node("sh-landing", SH.x, L.p1, SH.z),
   on("g1-west-out", MALL.x0 - 1.4, (STAIR_HOUSE.west.z0 + STAIR_HOUSE.west.z1) / 2),
   node("g1-east-in", MALL.x1 - 1.4, L.p1, 33.15),
@@ -197,8 +197,11 @@ const DOOR_EDGES: readonly NavEdge[] = [
   edge("g1-east-lobby", "g1-se"),
 ];
 
-/** The gallery's graph, joined to the hall's (`nav.ts`) at its stair head, its back aisle and T0's nodes. */
-export const MALL_NAV: NavGraph = {
-  nodes: [...ringNodes(), ...CORES.flatMap((c) => c.nodes), ...ESCALATOR_NODES, ...DOOR_NODES, ...P0_NODES, ...P3_NODES, ...ROOF_NODES],
+/**
+ * The gallery's graph, joined to the hall's (`nav.ts`) at its stair head, its back aisle and T0's nodes. Made on first use
+ * (ADR-0115 B3b3b2d): its nodes outside the doors stand on the terrain.
+ */
+export const MALL_NAV: NavGraph = lazyNav(() => ({
+  nodes: [...ringNodes(), ...CORES.flatMap((c) => c.nodes), ...ESCALATOR_NODES, ...doorNodes(), ...P0_NODES, ...P3_NODES, ...ROOF_NODES],
   edges: [...ringEdges(), ...CORES.flatMap((c) => c.edges), ...coreToRing(), ...ESCALATOR_EDGES, ...DOOR_EDGES, ...P0_EDGES, ...P3_EDGES, ...ROOF_EDGES],
-};
+}));
