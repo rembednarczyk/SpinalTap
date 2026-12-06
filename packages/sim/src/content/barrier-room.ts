@@ -7,7 +7,10 @@ import { FURNITURE_ROOM, lampHost } from "./lamp-hosts";
 import { S7_DOORS } from "./interiors";
 import { bridgeDeckAt, flightDeckAt } from "./lublin/decks";
 import { surfacesAt } from "./lublin/roads";
-import { FLIGHT_RAMPS, MAP_CHUNKS } from "./lublin/sites";
+import { MAP_REACH } from "./lublin/map-chunks";
+import { chunksNearPoint, perChunk } from "./lublin/chunk-reach";
+import { LISTED_OVERHANG, chunkFlightRamps } from "./lublin/terrain-items";
+import type { LublinChunkData } from "./lublin/types";
 import { type ParkedCar, parkedCars } from "./parked-cars";
 import { GAME_STREET, type StreetSource, WORLD_STREET_PROPS, clearOfGame, streetChunksNear } from "./street-props";
 import { inBuilding } from "./lublin/places";
@@ -57,7 +60,7 @@ export const pointsOf = (flat: readonly number[]): Pt[] => {
   return out;
 };
 
-/** The crowd's lanes, the flights and the car lanes as grids of segments, made on the first barrier tested (ADR-0114 E1b). */
+/** The crowd's lanes and the car lanes as grids of segments, made on the first barrier tested (ADR-0114 E1b). */
 const grids = lazy(() => {
   const crowd = new SegmentGrid();
   for (const l of crowdLanes()) {
@@ -66,14 +69,6 @@ const grids = lazy(() => {
       crowd.add({ x: p[0], z: p[1] }, { x: q[0], z: q[1] });
     });
   }
-  const flights = new SegmentGrid();
-  for (const r of FLIGHT_RAMPS) flights.add(r.a, r.b);
-  for (const c of MAP_CHUNKS) {
-    for (const f of c.flights ?? []) {
-      const line = pointsOf(f.line);
-      line.slice(1).forEach((p, k) => flights.add(line[k] as Pt, p));
-    }
-  }
   const cars = new SegmentGrid();
   for (const r of trafficRoutes()) {
     r.points.slice(1).forEach((p, k) => {
@@ -81,8 +76,28 @@ const grids = lazy(() => {
       cars.add({ x: a[0], z: a[1] }, { x: p[0], z: p[1] });
     });
   }
-  return { crowd, flights, cars };
+  return { crowd, cars };
 });
+
+/**
+ * A chunk's flights as a grid of segments (ADR-0115 B3c2b): the ramps of those it lists first and the lines of all it
+ * lists, made the first time a barrier near it is tested. Both lie within `LISTED_OVERHANG` of its bounds (a test pins
+ * it), so a barrier's flights are those of the chunks within that and its reach, and it reads no other chunk's.
+ */
+const flightsOf = perChunk((c: LublinChunkData): SegmentGrid => {
+  const grid = new SegmentGrid();
+  for (const r of chunkFlightRamps(c)) grid.add(r.a, r.b);
+  for (const f of c.flights ?? []) {
+    const line = pointsOf(f.line);
+    line.slice(1).forEach((p, k) => grid.add(line[k] as Pt, p));
+  }
+  return grid;
+});
+/** The chunks whose flights may come within a barrier's reach of a point: up to `SegmentGrid`'s cell (8 m) by its 16 m cell. */
+const flightChunks = chunksNearPoint(MAP_REACH, LISTED_OVERHANG, 8);
+
+/** Is (x, z) closer than `r` to a flight of the map (`SegmentGrid.near`); with `across`, to one crossing that direction? */
+export const nearFlight = (x: number, z: number, r: number, across?: GroundPoint): boolean => flightChunks(x, z, r).some((c) => flightsOf(c).near(x, z, r, across));
 
 /** The way in front of a door: its centre, the unit direction out of it, its half width. */
 export interface DoorWay {
@@ -265,7 +280,7 @@ export const barrierBlocked = (x: number, z: number, half = 0, dir?: GroundPoint
   grids().crowd.near(x, z, CROWD_ROOM + half, dir) ||
   grids().crowd.near(x, z, CROWD_LINE + half) ||
   grids().cars.near(x, z, CAR_ROOM + half) ||
-  (!stepEdge && grids().flights.near(x, z, FLIGHT_ROOM + half, dir)) ||
+  (!stepEdge && nearFlight(x, z, FLIGHT_ROOM + half, dir)) ||
   byDeck(x, z) ||
   (!stepEdge && onStepsOrZebra(x, z, half)) ||
   byFurniture(x, z, half, host) ||

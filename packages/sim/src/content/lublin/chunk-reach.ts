@@ -45,6 +45,32 @@ export const perChunk = <T>(compute: (c: LublinChunkData) => T): ((c: LublinChun
   };
 };
 
+/** Edge of the cells `chunksNearPoint` keeps its lists by (m). */
+const POINT_CELL = 16;
+
+/**
+ * The chunks whose bounds come within `overhang` + `r` of a point (ADR-0115 B3c2b), for the readers of items lying up
+ * to `overhang` past their chunk's bounds that ask point by point in a pass over a chunk's things (a passage, a flight).
+ * Up to `r` = `pad` the list of the point's 16 m cell, the chunks within `overhang` + `pad` of the cell, kept: more
+ * than the point's, never fewer, so the reader's own test on each item gives the same answer; past `pad` a query of
+ * its own. The cells' lists are a cache to clear with the tiles (B3c8).
+ */
+export const chunksNearPoint = (reach: ChunkReach, overhang: number, pad: number): ((x: number, z: number, r: number) => readonly LublinChunkData[]) => {
+  const cells = new Map<number, readonly LublinChunkData[]>();
+  return (x, z, r) => {
+    if (r > pad) return reach.near({ minX: x, maxX: x, minZ: z, maxZ: z }, overhang + r);
+    const [cx, cz] = [Math.floor(x / POINT_CELL), Math.floor(z / POINT_CELL)];
+    // A number, not a string: a pass asks at every sample (cells within ±32 km).
+    const k = (cx + 2048) * 4096 + (cz + 2048);
+    let known = cells.get(k);
+    if (!known) {
+      known = reach.near({ minX: cx * POINT_CELL, maxX: (cx + 1) * POINT_CELL, minZ: cz * POINT_CELL, maxZ: (cz + 1) * POINT_CELL }, overhang + pad);
+      cells.set(k, known);
+    }
+    return known;
+  };
+};
+
 /** The box of a flat list of x, z pairs. */
 export const boxOfPairs = (pts: readonly number[]): Box => {
   let [minX, maxX, minZ, maxZ] = [Infinity, -Infinity, Infinity, -Infinity];

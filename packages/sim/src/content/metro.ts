@@ -1,7 +1,7 @@
 import { METRO_STATION_IDS, type MetroStationId, type Vec3 } from "@seki/core";
 import type { GroundCut } from "../world/ground";
 import type { Rect } from "./builders";
-import { type EndDoorway, type Pavilion, type PavilionSpot, pavilion, pavilionChunk } from "./metro-pavilion";
+import { type EndDoorway, type Pavilion, type PavilionSpot, pavilion, pavilionChunk, pavilionOutline } from "./metro-pavilion";
 import { type PlatformDef, type PlatformSpan, platform } from "./metro-platform";
 import { lazy, lazyArray } from "./lazy";
 
@@ -89,6 +89,19 @@ const station = (id: MetroStationId, name: string, district: DistrictId, node: {
 const SPAN: PlatformSpan = { w0: -13, w1: 13 };
 
 /**
+ * Where the entrances stand (ADR-0071), in the order the stations list them: the spots alone, without the terrain, so
+ * the pavilions' outlines are known before their chunks are in (`METRO_FOOTPRINTS`).
+ */
+const SPOTS = {
+  litewski: { x: 74, z: 16.9, along: "x", opens: 1 },
+  lokietka: { x: 433, z: -107, along: "z", opens: 1 },
+  alchemia: { x: 428, z: 28, along: "x", opens: 1 },
+  zamkowy: { x: 721.8, z: 286, along: "z", opens: 1 },
+  dworzec: { x: 754, z: 379, along: "z", opens: -1 },
+  nabrzeze: { x: 2527, z: 388, along: "x", opens: 1 },
+} as const satisfies Readonly<Record<string, PavilionSpot>>;
+
+/**
  * The entrances of ADR-0071 variant A with the places of the topography curator's review (5.11),
  * moved where the drawn map asks for it (stage 2): each one's long side, its opening and why.
  * Built on first use (ADR-0115 B3b3b2b): a pavilion stands on the terrain, so the modules importing
@@ -97,26 +110,26 @@ const SPAN: PlatformSpan = { w0: -13, w1: 13 };
 const stations = lazy((): readonly MetroStationDef[] => [
   // Plac Litewski: the square's east part, on the lawn south of the UMCS weather station (w633015047): the long side
   // east-west, so the station's garden keeps 1.5 m; the opening east, to the crossing of the square's paths.
-  station("shinsekai", "Plac Litewski", "shinsekai-7", { x: 74, z: 16.9 }, [entrance("A", "Plac Litewski", { x: 74, z: 16.9, along: "x", opens: 1 }, SPAN)]),
+  station("shinsekai", "Plac Litewski", "shinsekai-7", { x: 74, z: 16.9 }, [entrance("A", "Plac Litewski", SPOTS.litewski, SPAN)]),
   // Brama Krakowska: the node on Lubartowska's axis between its two entrances. A on Plac Łokietka west of the
   // carriageway as drawn (Królewska is 6.5 m wide there, x 440.3–446.8), along it, open north to the deptak;
   // B on the car park before Alchemia, 3 m off the archaeological site (w1559354344), open east to Lubartowska.
   station("kanal", "Brama Krakowska", "kanal", { x: 442, z: -40 }, [
     // Its platform runs east under Królewska, off the houses west of the square (w -14 and on):
     // the track's tunnel reaches about 4.3 m past w0, so w0 -9.5 keeps it off w67498758 (G-373).
-    entrance("A", "Plac Łokietka", { x: 433, z: -107, along: "z", opens: 1 }, { w0: -9.5, w1: 16 }),
-    entrance("B", "Alchemia", { x: 428, z: 28, along: "x", opens: 1 }, undefined, { head: ALCHEMIA_DOOR_HEAD, through: true }),
+    entrance("A", "Plac Łokietka", SPOTS.lokietka, { w0: -9.5, w1: 16 }),
+    entrance("B", "Alchemia", SPOTS.alchemia, undefined, { head: ALCHEMIA_DOOR_HEAD, through: true }),
   ]),
   // Plac Zamkowy: the node on Aleja Tysiąclecia. A on the square's car park by the west houses, open north to
   // their pavement; B between the Dworzec Autobusowy and the avenue, open south to the avenue's path.
   station("targ", "Plac Zamkowy", "targ", { x: 740, z: 335 }, [
-    entrance("A", "Plac Zamkowy", { x: 721.8, z: 286, along: "z", opens: 1 }, SPAN),
-    entrance("B", "Dworzec Autobusowy", { x: 754, z: 379, along: "z", opens: -1 }),
+    entrance("A", "Plac Zamkowy", SPOTS.zamkowy, SPAN),
+    entrance("B", "Dworzec Autobusowy", SPOTS.dworzec),
   ]),
   // Nabrzeże Bystrzycy: outside the Tessen yard, its back to the yard's south wall (the old kiosk stood in the
   // 2.8 m between that wall and the warehouse), open east to the yard's gate. The wall stands 0.2 m off its north
   // side (z 390.0): the eaves stop short of it there (T-160).
-  station("doki", "Nabrzeże Bystrzycy", "doki", { x: 2527, z: 388 }, [entrance("A", "Nabrzeże", { x: 2527, z: 388, along: "x", opens: 1 }, SPAN)]),
+  station("doki", "Nabrzeże Bystrzycy", "doki", { x: 2527, z: 388 }, [entrance("A", "Nabrzeże", SPOTS.nabrzeze, SPAN)]),
 ]);
 export const METRO_STATIONS: readonly MetroStationDef[] = lazyArray(stations);
 
@@ -136,8 +149,11 @@ export const METRO_ENTRANCES: readonly (MetroEntranceDef & { readonly station: M
  */
 export const metroEntrances: () => readonly (MetroEntranceDef & { readonly station: MetroStationId })[] = entrances;
 
-/** The pavilions' outlines: crowd routes, traffic and the map's furniture keep off them. */
-export const METRO_FOOTPRINTS: readonly Rect[] = lazyArray(() => entrances().map((e) => e.outline));
+/**
+ * The pavilions' outlines: crowd routes, traffic and the map's furniture keep off them. From the spots alone (ADR-0115
+ * B3c2b), as the entrances are listed: a reader of the outlines reads no terrain under a pavilion, the quay's neither.
+ */
+export const METRO_FOOTPRINTS: readonly Rect[] = Object.values(SPOTS).map(pavilionOutline);
 
 /** The ground dug out under the pavilions' stairs and halls (`GroundField`, and the renderer's terrain and paving). */
 export const METRO_CUTS: readonly GroundCut[] = lazyArray(() => entrances().map((e) => e.cut));

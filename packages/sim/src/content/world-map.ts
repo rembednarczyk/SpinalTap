@@ -40,7 +40,7 @@ import { METRO_NAV } from "./metro-nav";
 import { CLINIC_DOOR, KOI_BACK_CUT, KOI_BACK_ROOM_PROPS, KOI_DOOR, S7_NAV } from "./interiors";
 import { W3_BOUNDS, W3_CHUNK, W3_CUTS, W3_NAV, W3_PROPS, W3_SCENERY, W3_VAULTS } from "./tessen-w3";
 import { type RoomCut, type SceneryItem, chunkBuildings, chunkScenery } from "./lublin/city";
-import { BUILDING_CUTS, CLINIC_SITE, KOI_SITE, MAP_CHUNKS, PASSAGES } from "./lublin/sites";
+import { BUILDING_CUTS, CLINIC_SITE, KOI_SITE, MAP_CHUNKS, chunkPassages } from "./lublin/sites";
 import { spotAnchor } from "./lublin/places";
 import { CAPSULE_DOOR, CAPSULE_PROPS, CAPSULE_SITE } from "./capsule-room";
 import { ALCHEMIA_CENTRE, ALCHEMIA_CUTS, ALCHEMIA_PROPS, ALCHEMIA_VAULTS, ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, C7_PROPS, FRONT_GREEN_PROPS, FRONT_ROOM_MODELS, FRONT_PLAZA_PROPS, P1_CARS, P2_CARS, T1_DETAIL, T1_FURNITURE, T2_DETAIL, type P1Car, p1CarView, p2CarView } from "./alchemia";
@@ -57,7 +57,8 @@ import { barrierProps } from "./lublin/barriers";
 import { canopyScenery, chunkCanopies } from "./lublin/canopies";
 import { WORLD_BARRIERS } from "./world-barriers";
 import { STREET_PROPS_ON_WALLS } from "./lamps-on-walls";
-import { GAME_ACTORS, GAME_PROPS } from "./street-props";
+import { GAME_ACTORS } from "./street-props";
+import { GAME_SCENES, rectsMeet } from "./game-scenes";
 import { parkedCars, parkedProp, parkedView } from "./parked-cars";
 import { lazy, lazyArray } from "./lazy";
 
@@ -196,32 +197,53 @@ const roomsOf = (id: string): readonly StaticProp[] => [
   ...(id === BRAMA_CHUNK ? BRAMA_SOLIDS : []),
 ];
 
-/** W-3's props stream in its own chunk (ADR-0082), not by the map's chunk under each. */
-const W3_OWN = lazy((): ReadonlySet<StaticProp> => new Set(W3_PROPS));
-
-/** A map chunk's buildings as solids, made on first use (ADR-0114 E1b). */
-const MAP_BUILDINGS: ReadonlyMap<string, () => readonly StaticProp[]> = new Map(MAP_CHUNKS.map((c) => [c.id, lazy(() => chunkBuildings(c, ROOM_CUTS, PASSAGES, BUILDING_CUTS))]));
+/**
+ * A map chunk's buildings as solids, made on first use (ADR-0114 E1b), with the passages through them: the hand-made
+ * and the chunk's own from the map, as the import files a passage with its building (ADR-0115 B3c2b).
+ */
+const MAP_BUILDINGS: ReadonlyMap<string, () => readonly StaticProp[]> = new Map(MAP_CHUNKS.map((c) => [c.id, lazy(() => chunkBuildings(c, ROOM_CUTS, chunkPassages(c), BUILDING_CUTS))]));
 const mapBuildings = (id: string): readonly StaticProp[] => MAP_BUILDINGS.get(id)?.() ?? [];
 
-/** The game's own props of each map chunk, in `GAME_PROPS`' order, grouped in one pass on first use (no chunk's content). */
-const MAP_GAME_PROPS = lazy(() => {
-  const out = new Map<string, StaticProp[]>();
-  for (const p of GAME_PROPS) {
-    if (W3_OWN().has(p) || KOI_BACK_SET().has(p)) continue;
-    const id = mapChunkOf(p.center.x, p.center.z);
-    const own = out.get(id);
-    if (own) own.push(p);
-    else out.set(id, [p]);
-  }
-  return out;
-});
+/**
+ * A scene's props by the map's chunk under each, grouped in one pass the first time a chunk its site meets asks (ADR-0115
+ * B3c2b); W-3's stream in its own chunk (ADR-0082) and Neon Koi's back with the rooms, so neither is grouped.
+ */
+const SCENE_PROPS = GAME_SCENES.map((s) =>
+  lazy(() => {
+    const out = new Map<string, StaticProp[]>();
+    if (s.ownChunk) return out;
+    for (const p of s.props) {
+      if (KOI_BACK_SET().has(p)) continue;
+      const id = mapChunkOf(p.center.x, p.center.z);
+      const own = out.get(id);
+      if (own) own.push(p);
+      else out.set(id, [p]);
+    }
+    return out;
+  }),
+);
+const MAP_BOUNDS: ReadonlyMap<string, Rect> = new Map(MAP_CHUNKS.map((c) => [c.id, c.bounds]));
+
+/**
+ * The game's own props of a map chunk, in `GAME_PROPS`' order (no chunk's content): the scenes whose site meets its
+ * bounds, as a prop's chunk holds its centre and the centre lies in its scene's site (tested).
+ */
+const MAP_GAME_PROPS = new Map<string, readonly StaticProp[]>();
+const mapGameProps = (id: string): readonly StaticProp[] => {
+  const known = MAP_GAME_PROPS.get(id);
+  if (known) return known;
+  const bounds = MAP_BOUNDS.get(id);
+  const own = bounds ? GAME_SCENES.flatMap((s, i) => (rectsMeet(s.site, bounds) ? (SCENE_PROPS[i]!().get(id) ?? []) : [])) : [];
+  MAP_GAME_PROPS.set(id, own);
+  return own;
+};
 
 /**
  * A chunk's props of the game's own (ADR-0115 B2): its `props` without the map's buildings, made
  * without them and without anything else of the chunk's content. The map's game layer (the city
  * map's decks, links and water) needs no more: a building of the map is drawn by its outline.
  */
-export const gamePropsOf = (id: string): readonly StaticProp[] => (id === W3_CHUNK ? W3_PROPS : id === TRASA_PODZIEMNA_CHUNK ? TRASA_PODZIEMNA_PROPS : (MAP_GAME_PROPS().get(id) ?? []));
+export const gamePropsOf = (id: string): readonly StaticProp[] => (id === W3_CHUNK ? W3_PROPS : id === TRASA_PODZIEMNA_CHUNK ? TRASA_PODZIEMNA_PROPS : mapGameProps(id));
 
 /** The solids of a map chunk's street, in the order their ids are reserved in (`STREET_ID_BASE`). */
 const streetOf = (c: (typeof MAP_CHUNKS)[number]): StaticProp[] => [
