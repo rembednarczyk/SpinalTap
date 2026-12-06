@@ -169,3 +169,31 @@ Zmienia się z trzech powodów: wersja zapisu, zwłoki gangerów `floor-*` zosta
 - Zapis zmienia schemat w E1, E3 i E4, każdy raz z migracją. Po E2 zapis trzyma najwyżej pulę zwłok i wyjątki z E5.
 - ADR-0075 §5 (polityka zwłok w rendererze) i decyzja 3 przestają obowiązywać. Renderer rysuje to, co trzyma symulacja.
 - Dotknięte obszary innych właścicieli: `systems/ai/body-watch-system.ts` (AI/NPC) w E1, `packages/ui` i `engine` w E3, treść lokali (karty pomieszczeń) w E4 i E5.
+
+## Wykonanie E0 (6.12)
+
+Gałąź `feat/smierc-e0`. Zapis, reguły symulacji i złoty hash bez zmian (stan obrazu jest poza stanem gry).
+
+- **Kontrakt:** `Transform.dead?: true` (`core/src/ports/types.ts`). `RenderSync` wysyła je z `downed.dead` obok `unconscious`. Dziś dostają je zwłoki z `corpseOf`.
+- **Renderer:** `CharacterDeaths` ma drugą listę, ciała trzymane w swoich widokach. `CharacterViews` zostaje przy 20 członach: przejście ze stania do `dead` wykrywa `move` i woła funkcję modułu `dieInView`.
+  - Widok stojący z `dead`: upadek z klipu kierunku trafienia albo ragdoll potrąconego. Ragdoll startuje z ostatniej transformacji z `struck` (`Ragdolls.keep`), bo zwłoki z `corpseOf` nie niosą `struck`. E1 musi więc wysłać do obrazu co najmniej jedną transformację potrąconego w fazie `down` przed śmiercią; dziś tak jest, bo śmierć przychodzi w chwili spoczynku.
+  - Po końcu klipu (2,8–3,0 s) albo po uśpieniu ragdolla (najwyżej 8 s) rig nie liczy animacji i nie przyjmuje transformacji. Trzyma ostatnią pozę bez zapadania, dopóki widok istnieje.
+  - Zabity w chwycie i zastrzelony ogłuszony leżą już w pozie ogłuszenia i zostają przy niej.
+  - Widok utworzony z `dead` leży od razu w ostatniej klatce klipu (bez trafienia: „Death”, na plecach).
+  - `despawn` usuwa widok z `dead` od razu.
+  - Zwłoki na miejscu gracza (niesione) wychodzą z trzymania, kładą się w pozie ogłuszenia i idą na ramię.
+- **Przesunięcie korzenia w klipach śmierci** (ryzyko z tabeli), zmierzone na NullEngine jako poziome przesunięcie środka bioder od miejsca postaci na końcu klipu:
+  - „Death”: 1,107 m, szczyt 1,132 m;
+  - „Death From The Back”: 1,137 m, szczyt 1,211 m;
+  - „Death From Front Headshot”: 0,384 m, szczyt 0,397 m.
+
+  Warunek z §4 (biodra do 0,6 m) spełnia `DEATH_CARRY` = 0,5 m. Klip skraca poziome przesunięcie bioder tym samym współczynnikiem przez cały upadek: 0,45 dla „Death” i 0,44 dla „Death From The Back”, klip w głowę bez zmian. Po zmianie końce wynoszą 0,500 m, 0,500 m i 0,384 m, a szczyty 0,511 m, 0,532 m i 0,397 m. Postać pada bardziej w miejscu, a stopy przesuwają się w trakcie upadku do ok. 0,6 m do przodu. Reguła obejmuje też dzisiejsze upadki po `despawn`, żeby E1 nie zmieniał wyglądu śmierci drugi raz.
+- **Ragdoll potrąconego** w teście (rzut z 16 m/s): biodra leżą 0,015 m od bytu w poziomie i 0,10 m nad nim, a głowa po śmierci podnosi się o 0,013 m (próg testu 0,05 m).
+- **Wzorzec:** Model-View, czyli separacja stanu symulacji i prezentacji. Pomaga w tym Component z „Game Programming Patterns” R. Nystroma: symulacja mówi, czym byt jest, a renderer wybiera obraz. Do tego zatrzymanie ostatniej klatki (hold last frame) w puli widoków. Różnice:
+  - trzymanie trwa tyle, ile byt w symulacji, nie stały czas;
+  - renderer niczego sam nie zwalnia, a o usunięciu decyduje symulacja (E2);
+  - pula nie odzyskuje rigów, bo modele i tak leżą w puli `CharacterModels`.
+- **Poza E0, do E1 i E2:**
+  - poza śmierci nie omija ścian (G-458 obraca tylko ciało ogłuszonego, `layBody`);
+  - zwłoki po wczytaniu leżą w klipie „Death” niezależnie od kierunku trafienia, bo symulacja go nie zapisuje;
+  - koszt rysowania wielu zwłok zmierzy E2 w `npr-perf`.

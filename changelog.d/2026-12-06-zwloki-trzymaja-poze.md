@@ -1,0 +1,1 @@
+Ciało, które zostaje w świecie po śmierci, leży tak, jak upadło, dopóki gra go nie usunie, zamiast znikać po kilku sekundach: upadek z klipu kierunku trafienia albo ragdoll potrąconego zostaje w ostatniej pozie, a zwłoki po wczytaniu leżą od razu w pozie śmierci. Upadek przesuwa ciało najwyżej o pół metra, więc leży tam, gdzie da się je podnieść (ADR-0119 E0).
