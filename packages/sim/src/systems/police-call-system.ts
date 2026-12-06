@@ -229,7 +229,8 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car 
   u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along);
   u.input = pursue(car, u.path, u.along, speedOn(u.path, u.along), gapAhead(car, u.path, u.along, obstacles(ctx, u.id)));
   const v = forwardSpeed(car);
-  u.stuck = Math.abs(v) < 0.5 && u.input.throttle > 0 ? u.stuck + dt : 0;
+  // Stuck: standing short of the end of its way (a thing on it it does not get by: a body lying on the lane, a car across it).
+  u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap ? u.stuck + dt : 0;
   if (u.stuck > STUCK_AFTER && !watched(ctx, player, car.pos)) {
     disembody(ctx, body);
     [u.stuck, u.ghost] = [0, GHOST];

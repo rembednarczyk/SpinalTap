@@ -193,6 +193,23 @@ describe("Tessen's patrol cars on calls (ADR-0116 stage 5a)", () => {
     expect(wrong).toEqual([]);
   });
 
+  it("does not stand for good before what lies on its lane: out of her sight it gets by (seed 3)", () => {
+    // She stands on its lane 40 m ahead of it, her back to it, as a body lying there would (ADR-0119 E0):
+    // it stops short of her with no throttle; after a while stuck, unseen, it drives on with no body.
+    const sim = game(3, "off");
+    const patrol = patrolOnStreet(sim);
+    const s = patrol.vehicle!.s;
+    const p = lanePose(ROUTE, s + 90, 5);
+    standAt(sim, s + 40, 0);
+    callPolice(sim.session.police, ground(p.x, p.z, 0), 60);
+    let stage: PoliceStage | undefined;
+    for (let i = 0; i < 30 * 60 && stage !== "arrive"; i++) {
+      sim.step();
+      stage = sim.session.police.units[0]?.stage;
+    }
+    expect(stage).toBe("arrive");
+  });
+
   it("a car on a call is none of hers to get into, and stands still while it secures the place", () => {
     const sim = game(3);
     answer(sim, 90, "engage", 40);
