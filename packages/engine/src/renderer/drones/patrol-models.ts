@@ -2,7 +2,7 @@ import type { Vec3 } from "@seki/core";
 import { type CityKitData, GeometrySink, swatchUv } from "../city-kit-data";
 import type { CityProps } from "../city-props";
 import { type DroneTemplate, boxDrone, propsDrone } from "./drone-models";
-import { type DroneFlash, withLenses } from "./drone-lenses";
+import { type Blink, type DroneFlash, withLenses } from "./drone-lenses";
 import { PATROL_SCALE } from "./patrol-flight";
 
 /**
@@ -16,7 +16,7 @@ import { PATROL_SCALE } from "./patrol-flight";
  */
 
 export interface PatrolTemplate extends DroneTemplate {
-  /** Its light bar's vertex ranges that flash (near only). */
+  /** Its lights' vertex ranges that flash: its strobes, and near its light bar. */
   readonly flashes?: readonly DroneFlash[];
   /** The first vertex of the searchlight's pool. */
   readonly beam: number;
@@ -84,10 +84,13 @@ const withBeam = (data: CityKitData, t: DroneTemplate): PatrolTemplate => {
 /** The low patrol near (the props' model when there is one) and far (its boxes), each with its searchlight's pool. */
 export const patrolTemplates = (data: CityKitData, props: CityProps | null): { readonly near: PatrolTemplate; readonly far: PatrolTemplate } => {
   const far = boxDrone(data, "patrol");
-  // Near: its lights as lenses, the bar's red and blue flashing in turn (`drone-lenses.ts`).
+  // Near: its lights as lenses, the bar's red and blue flashing in turn (`drone-lenses.ts`); near and far its strobes.
   const near = withLenses(data, (props && propsDrone(data, props, "patrol")) ?? far, PATROL_FLASH);
-  return { near: { ...withBeam(data, near), flashes: near.flashes }, far: withBeam(data, far) };
+  return { near: { ...withBeam(data, near), flashes: near.flashes }, far: { ...withBeam(data, far), flashes: far.flashes ?? [] } };
 };
 
-/** The patrol's bar: red and blue in turn, half a cycle apart. */
-export const PATROL_FLASH: Readonly<Record<string, number>> = { "neon-red": 0, "neon-blue": 0.5 };
+/** The patrol's bar, on its top: red and blue in turn, half a cycle apart, 1.6 times a second. */
+export const PATROL_FLASH: Readonly<Record<string, Blink>> = {
+  "neon-red": { phase: 0, hz: 1.6, duty: 0.5, top: true },
+  "neon-blue": { phase: 0.5, hz: 1.6, duty: 0.5, top: true },
+};

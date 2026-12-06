@@ -3,8 +3,10 @@ kit's swatch palette like the other props files (the engine loads it after them 
 
 One airframe for all three kinds: Berk Gedik's Cyberpunk Drone Concept Design (CC-BY 4.0, E4 of the user's second
 pack, docs/plany/assety-paczka-2.md): a hull between two ducted fans, front to +Z. Each kind gets its livery from
-the hull's role, navigation lights on its fans (red and green), a light under its hull in the kind's colour
-and its own gear, drawn here as boxes, style `drone-<kind>`:
+the hull's role, its lights set into the airframe (G-1155: found on it by rays, not hung beside it) after aviation's
+lights (FAA AC 20-30, EASA CS-23): steady red on the left (+X, glTF's frame facing +Z) and green on the right, on the
+fans' outer rims, a white anti-collision strobe aft of each (the engine flashes it), a light under its hull in the
+kind's colour, and its own gear, drawn here as boxes, style `drone-<kind>`:
 - `drone-patrol`: police or corporate patrol (Tessen), a silver hull with a red and blue light bar on top;
 - `drone-delivery`: a courier, an amber hull with a dark teal parcel hung under it;
 - `drone-ad`: an advertising drone, a dark hull with a screen hung under it (neon stripes on a black face, both
@@ -39,7 +41,9 @@ HULL = {'patrol': 'paint', 'delivery': 'fabric-amber', 'ad': 'dark'}
 # The light under the hull per kind: what the street sees of a drone at night.
 BELLY = {'patrol': 'neon-blue', 'delivery': 'neon-amber', 'ad': 'neon-pink'}
 
-NEAR_TRIS = 900
+# The airframe's triangles, the same for every kind, its gear and lights on top (G-1155: cut to what the gear left,
+# the ad drone's fan rims came apart).
+AIRFRAME_TRIS = 800
 MAX_TRIS = 1500
 
 
@@ -93,15 +97,15 @@ def closed_box(cx, cy, cz, w, h, d):
     return np.concatenate([box_tris(cx, cy, cz, w, h, d), np.array([[a, b, c], [a, c, e]], np.float64)])
 
 
-def gear(kind, lift, frame_h):
-    """The kind's own boxes: a light bar on the frame's top (`frame_h` over its foot), or the parcel or the screen
-    hung `lift` metres below the frame."""
+def gear(kind, lift, roof):
+    """The kind's own boxes: a light bar on the hull's roof (`roof`: its lowest and highest point under the bar), its
+    plate sunk into it, or the parcel or the screen hung `lift` metres below the frame."""
     out = []
     w, h, l = SIZE[kind]
     if kind == 'patrol':
-        top = frame_h
-        out += [(closed_box(-0.16, top + 0.04, 0, 0.3, 0.08, 0.22), 'neon-red'), (closed_box(0.16, top + 0.04, 0, 0.3, 0.08, 0.22), 'neon-blue')]
-        out += [(closed_box(0, top, 0, 0.7, 0.04, 0.3), 'dark')]
+        foot, top = roof[0] - SINK, roof[1] + SINK
+        out += [(box_tris(-0.16, top, 0, 0.3, 0.08, 0.22), 'neon-red'), (box_tris(0.16, top, 0, 0.3, 0.08, 0.22), 'neon-blue')]
+        out += [(closed_box(0, foot, 0, 0.7, top - foot, 0.3), 'dark')]
     elif kind == 'delivery':
         out += [(closed_box(0, 0, 0, 0.8, lift - 0.12, 0.8), 'dumpster'), (closed_box(0, lift - 0.12, 0, 0.12, 0.14, 0.12), 'metal')]
         out += [(closed_box(0, lift * 0.45, 0.405, 0.8, 0.08, 0.01), 'neon-amber'), (closed_box(0, lift * 0.45, -0.405, 0.8, 0.08, 0.01), 'neon-amber')]
@@ -116,22 +120,129 @@ def gear(kind, lift, frame_h):
     return out
 
 
+def ray_hit(P, o, d):
+    """How far a ray from `o` along `d` goes before it meets one of the triangles P (Moller-Trumbore), None for none."""
+    a, b, c = P[:, 0], P[:, 1], P[:, 2]
+    e1, e2 = b - a, c - a
+    h = np.cross(d, e2)
+    det = (e1 * h).sum(1)
+    ok = np.abs(det) > 1e-12
+    f = np.where(ok, 1 / np.where(ok, det, 1), 0)
+    s = o - a
+    u = f * (s * h).sum(1)
+    q = np.cross(s, e1)
+    v = f * (q * d).sum(1)
+    t = f * (e2 * q).sum(1)
+    hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0)
+    return float(t[hit].min()) if hit.any() else None
+
+
+# A light's housing sinks this far into the airframe under all its footprint, and its lens stands this far proud of it.
+SINK, PROUD = 0.01, 0.02
+# Half sizes of the lenses, (up, along) the fan's outer rim: the navigation light and the white strobe just aft of it,
+# a wingtip's pair; the belly light's (across, along) the keel. Each goes where its part is flattest.
+NAV, STROBE, BELLY_HALF = (0.022, 0.045), (0.018, 0.028), (0.035, 0.09)
+# Half the hull's roof the patrol's light bar stands on, (across, along).
+ROOF_HALF = (0.18, 0.15)
+
+
+def open_box(lo, hi, axis, side):
+    """A box from `lo` to `hi` as triangles wound out, without its face toward -`side` along `axis`: the foot a lamp
+    stands on, which tells the engine which way it looks (`drone-lenses.ts`)."""
+    out = []
+    for a in range(3):
+        u, v = [k for k in range(3) if k != a]
+        for sg in (-1, 1):
+            if a == axis and sg == -side:
+                continue
+            q = []
+            for cu, cv in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                p = np.zeros(3)
+                p[a] = hi[a] if sg > 0 else lo[a]
+                p[u] = hi[u] if cu else lo[u]
+                p[v] = hi[v] if cv else lo[v]
+                q.append(p)
+            n = np.cross(q[1] - q[0], q[2] - q[0])
+            if n[a] * sg < 0:
+                q = q[::-1]
+            out += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
+    return np.array(out, np.float64)
+
+
+def surface(P, axis, side, centre, half):
+    """Where the airframe P is along `axis`, seen from outside on `side`, at the middle and 8 points round the edge of
+    an ellipse at `centre` (the other two coordinates, in axis order) of half sizes `half`; None where a ray misses."""
+    u, v = [a for a in range(3) if a != axis]
+    out = []
+    for k in range(9):
+        r, a = (0.0, 0.0) if k == 8 else (1.0, k / 8 * 2 * np.pi)
+        o, d = np.zeros(3), np.zeros(3)
+        o[axis], o[u], o[v] = side * 10.0, centre[0] + r * half[0] * np.cos(a), centre[1] + r * half[1] * np.sin(a)
+        d[axis] = -side
+        t = ray_hit(P, o, d)
+        out.append(None if t is None else side * (10.0 - t))
+    return out
+
+
+def unevenness(P, axis, side, centre, half):
+    """How far apart in depth the airframe is under a lens's footprint (m); inf off its edge."""
+    s = surface(P, axis, side, centre, half)
+    return float('inf') if None in s else max(s) - min(s)
+
+
+def seated(P, axis, side, centre, half):
+    """A light's box on the airframe P, looking out along `axis` to `side` (+1 or -1) at `centre`, `half` its half
+    size across: its foot `SINK` under the surface all over its footprint, its lens `PROUD` over the surface's furthest
+    point out, its foot face left open."""
+    s = surface(P, axis, side, centre, half)
+    if None in s:
+        raise ValueError(f'light at {centre} off the airframe')
+    u, v = [a for a in range(3) if a != axis]
+    lo, hi = np.zeros(3), np.zeros(3)
+    ends = (min(s, key=lambda x: side * x) - side * SINK, max(s, key=lambda x: side * x) + side * PROUD)
+    lo[axis], hi[axis] = min(ends), max(ends)
+    lo[u], hi[u] = centre[0] - half[0], centre[0] + half[0]
+    lo[v], hi[v] = centre[1] - half[1], centre[1] + half[1]
+    return open_box(lo, hi, axis, side)
+
+
+def rim(P, side, z):
+    """The height (Y) where the fan's outer rim on `side` stands furthest out at `z`: the middle of its outermost band."""
+    ys = np.arange(P[:, :, 1].min(), P[:, :, 1].max(), 0.005)
+    xs = np.array([(10.0 - t) if t is not None else -1 for t in (ray_hit(P, np.array([side * 10.0, y, z]), np.array([-side, 0.0, 0.0])) for y in ys)])
+    return float(ys[xs > xs.max() - 0.005].mean())
+
+
+def lights(P, belly):
+    """The airframe's own lights set into it, (triangles, role): on each fan's outer rim, where it is flattest, its
+    navigation light (red on the left, +X) and the white strobe just aft of it, and under the hull, where the keel is
+    flattest, the light in the kind's colour `belly`."""
+    out = []
+    gap = NAV[1] + STROBE[1] + 0.01
+    for side, role in ((1, 'neon-red'), (-1, 'neon-green')):
+        def pair(z):
+            return [((rim(P, side, at), at), half) for at, half in ((z, NAV), (z - gap, STROBE))]
+
+        z = min(np.arange(-0.3, 0.05, 0.01), key=lambda z: max(unevenness(P, 0, side, c, h) for c, h in pair(z)))
+        out += [(seated(P, 0, side, c, h), r) for (c, h), r in zip(pair(z), (role, 'win-white'))]
+    z = min(np.arange(0.2, 0.46, 0.01), key=lambda z: unevenness(P, 1, -1, (0.0, z), BELLY_HALF))
+    return out + [(seated(P, 1, -1, (0.0, z), BELLY_HALF), belly)]
+
+
 def drone(kind, P0, roles0):
-    """The kind's model: the airframe in its livery over its gear, (triangles, roles)."""
-    P = fit_frame(P0, FRAME[kind])
+    """The kind's model: the airframe in its livery over its gear, its lights set into it, (triangles, roles)."""
+    # Narrower by the navigation lights standing out of the rims: the drone keeps its width.
+    P = fit_frame(P0, FRAME[kind] - 2 * (PROUD + SINK))
     roles = [HULL[kind] if r == 'hull' else r for r in roles0]
     w, h, l = SIZE[kind]
     frame_h = float(P.reshape(-1, 3)[:, 1].max())
     lift = 0.0 if kind == 'patrol' else h - frame_h
     P = P + np.array([0, lift, 0])
-    half = FRAME[kind] / 2
-    # Navigation lights on the fans' outer rims (red port, green starboard) and the belly light.
-    parts = gear(kind, lift, frame_h) + [
-        (closed_box(-half + 0.12, lift + frame_h * 0.35, 0, 0.22, 0.12, 0.22), 'neon-red'),
-        (closed_box(half - 0.12, lift + frame_h * 0.35, 0, 0.22, 0.12, 0.22), 'neon-green'),
-        (closed_box(0, lift + 0.02, 0, 0.35, 0.05, 0.8), BELLY[kind]),
-    ]
-    P, roles = drop_specks(*simplify(P, roles, NEAR_TRIS - sum(len(t) for t, _ in parts)))
+    P, roles = drop_specks(*simplify(P, roles, AIRFRAME_TRIS))
+    # The roof under the light bar, as rays from above find it over the hull's width (G-1155: the bar stood on the
+    # airframe's highest point, a fan's rim, 5 to 10 cm over the hull).
+    roof = [y for y in surface(P, 1, 1, (0.0, 0.0), ROOF_HALF) if y is not None]
+    parts = gear(kind, lift, (min(roof), max(roof))) + lights(P, BELLY[kind])
     P = np.concatenate([P] + [t for t, _ in parts])
     roles = list(roles) + [r for t, r in parts for _ in range(len(t))]
     return P, roles
