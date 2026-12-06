@@ -1,4 +1,5 @@
-import { type NavEdge, type NavGraph, type NavNode, mergeNav } from "../builders";
+import { type NavEdge, type NavGraph, type NavNode, lazyNav, mergeNav } from "../builders";
+import { lazy } from "../lazy";
 import { P1_NAV } from "./parking-nav";
 import { METRO_DOOR_NAV } from "./metro-door";
 import { P2_NAV } from "./p2-nav";
@@ -34,7 +35,7 @@ const mid = (id: Parameters<typeof opening>[0]): number => {
 
 const on = (x: number, z: number): { x: number; y: number; z: number } => ({ x, y: groundY(x, z), z });
 
-const NODES: readonly NavNode[] = [
+const nodes = (): readonly NavNode[] => [
   // T1, along the front.
   { id: "alchemia-t1-west", at: on(WEST_RAMP.b.x, OUT) },
   { id: "alchemia-t1-fumiko", at: on(mid("fumiko-door"), OUT) },
@@ -79,6 +80,11 @@ const EDGES: readonly NavEdge[] = [
 /**
  * The food hall's graph, P-1's under the car park (stage 4, `parking-nav.ts`), the passage from metro B
  * (stage 10), P-2 (stage 5a, `p2-nav.ts`), the shelter (5d1), the gallery over the hall (ADR-0093 O1,
- * `mall-nav.ts`) and the front's storeys joined to it (O5, `front-nav.ts`).
+ * `mall-nav.ts`) and the front's storeys joined to it (O5, `front-nav.ts`). Made on the first call (ADR-0115
+ * B3b3b2d): the terraces' nodes stand on the terrain, the passage's on metro B's hall. A plain graph, for the
+ * city's (`worldNav`).
  */
-export const ALCHEMIA_NAV: NavGraph = mergeNav({ nodes: NODES, edges: EDGES }, P1_NAV, METRO_DOOR_NAV, P2_NAV, SHELTER_NAV, MALL_NAV, FRONT_NAV);
+export const alchemiaNav = lazy((): NavGraph => mergeNav({ nodes: nodes(), edges: EDGES }, P1_NAV, METRO_DOOR_NAV, P2_NAV, SHELTER_NAV, MALL_NAV, FRONT_NAV));
+
+/** Alchemia's graph (`alchemiaNav`) for the readers that look once: its nodes and edges made on their first read. */
+export const ALCHEMIA_NAV: NavGraph = lazyNav(alchemiaNav);

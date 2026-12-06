@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_INPUT, type Vec3 } from "@seki/core";
 import {
   METRO_DOOR,
-  METRO_DOOR_FOOT,
+  metroDoorFoot,
   METRO_DOOR_PIECES,
-  METRO_DOOR_TOP,
+  metroDoorTop,
   METRO_ENTRANCES,
   P1,
   P1_METRO_OPENING,
@@ -53,11 +53,11 @@ describe("the door from metro B's hall down to P-1 (ADR-0074 stage 10)", () => {
 
   it("keeps the risers in the stride, 2 m of headroom over every step and the slab under the terrain", () => {
     expect((METRO_DOOR.hall - METRO_DOOR.floor) / METRO_DOOR.risers).toBeLessThan(0.18);
-    for (let x = METRO_DOOR_FOOT + 0.01; x < METRO_DOOR.inner; x += 0.07) {
+    for (let x = metroDoorFoot() + 0.01; x < METRO_DOOR.inner; x += 0.07) {
       const over = x >= METRO_DOOR.wall ? METRO_DOOR.ceiling : P1.ceiling;
       expect(over - metroDoorStepY(x), `x ${x.toFixed(2)}`).toBeGreaterThan(2);
     }
-    expect(METRO_DOOR_TOP - METRO_DOOR.ceiling).toBeGreaterThan(0.2);
+    expect(metroDoorTop() - METRO_DOOR.ceiling).toBeGreaterThan(0.2);
     for (const p of METRO_DOOR_PIECES) expect(p.box.y1).toBeLessThan(Math.min(groundY(p.box.x0, p.box.z0), groundY(p.box.x1, p.box.z1)));
   });
 

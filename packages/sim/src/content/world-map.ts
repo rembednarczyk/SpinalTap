@@ -44,7 +44,7 @@ import { BUILDING_CUTS, CLINIC_SITE, KOI_SITE, MAP_CHUNKS, PASSAGES } from "./lu
 import { spotAnchor } from "./lublin/places";
 import { CAPSULE_DOOR, CAPSULE_PROPS, CAPSULE_SITE } from "./capsule-room";
 import { ALCHEMIA_CENTRE, ALCHEMIA_CUTS, ALCHEMIA_PROPS, ALCHEMIA_VAULTS, ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, C7_PROPS, FRONT_GREEN_PROPS, FRONT_ROOM_MODELS, FRONT_PLAZA_PROPS, P1_CARS, P2_CARS, T1_DETAIL, T1_FURNITURE, T2_DETAIL, type P1Car, p1CarView, p2CarView } from "./alchemia";
-import { ALCHEMIA_NAV } from "./alchemia/nav";
+import { alchemiaNav } from "./alchemia/nav";
 import { METRO_DOOR_LINK } from "./alchemia/metro-door";
 import type { GroundCut } from "../world/ground";
 import type { GroundVault } from "../world/vault";
@@ -441,7 +441,7 @@ export const WORLD_METRO: readonly MetroStationDef[] = METRO_STATIONS;
  * on the terrain. Made on the first call (ADR-0115 B3b3b2c): the metro's nodes stand on the
  * terrain. A plain graph, for the streamer and the level search, which walk it each step.
  */
-export const worldNav = lazy((): NavGraph => mergeNav(W3_NAV, S7_NAV, METRO_NAV, ALCHEMIA_NAV, METRO_DOOR_LINK));
+export const worldNav = lazy((): NavGraph => mergeNav(W3_NAV, S7_NAV, METRO_NAV, alchemiaNav(), METRO_DOOR_LINK));
 
 /** The city's level graph (`worldNav`) for the readers that look once: its nodes and edges made on their first read. */
 export const WORLD_NAV: NavGraph = lazyNav(worldNav);

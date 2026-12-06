@@ -3,7 +3,7 @@ import { type AudioPort, EMPTY_INPUT } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
-import { P1_PIECES, P1_RAMP, TRAFFIC_ROUTES, type Entity, p1RampY } from "@seki/sim";
+import { P1_PIECES, P1_RAMP, type Entity, p1RampY, trafficRoutes } from "@seki/sim";
 import { FakeRender, teleport } from "./story-helpers";
 import { GameSession } from "../src/game-session";
 
@@ -14,8 +14,8 @@ import { GameSession } from "../src/game-session";
  */
 
 const audio: AudioPort = { play() {}, stopAll() {} };
-const IN = TRAFFIC_ROUTES.length - 2;
-const OUT = TRAFFIC_ROUTES.length - 1;
+const IN = trafficRoutes().length - 2;
+const OUT = trafficRoutes().length - 1;
 const AXIS = (P1_RAMP.minX + P1_RAMP.walk) / 2;
 const DOWN = AXIS + 1.6;
 const UP = AXIS - 1.6;
@@ -88,7 +88,7 @@ describe("a car of Alchemia's ramp held up by Seki on its lane", () => {
   ] as const)("on the %s lane, at x %f, z %f: round her within the walls or waits, then on", (_lane, x, z, yaw, route) => {
     const session = start();
     teleport(session, x, z, yaw, 0, p1RampY(z));
-    const r = TRAFFIC_ROUTES[route]!;
+    const r = trafficRoutes()[route]!;
     const sHer = arcAt(r.points, x, z);
     const walls: string[] = [];
     /**

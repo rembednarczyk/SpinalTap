@@ -1351,6 +1351,77 @@ Start i pamięć prawie się nie zmieniają: import `@seki/sim` dalej liczy graf
 - Wspólne domknięcie `lazy` kosztuje w gorącej pętli (`interiorAt`: 0,60 wobec 0,40 µs na wywołanie). Gorący czytelnik dostaje funkcję z własną pamięcią albo kopię, jak `interiors()` i `GroundField`. `metroEntrances()` i `metroPlatforms()` z B3b3b2b to dalej `lazy`: do sprawdzenia tą samą sondą.
 - Podłoga pokoju kapsułowego jest liczbą planu. Przy imporcie nowego NMT pod Jezuicką 14 pada `capsule-floor.test.ts` i liczbę trzeba poprawić razem z nim.
 
+
+#### Wykonanie (B3b3b2d, 6.12)
+**Pomiar przed zmianą (main 13fcc623, ta sama sonda wywołań co w B3b3b2b i B3b3b2c).**
+- Import całego `@seki/sim`: 29 611 wywołań z 15 instrukcji najwyższego poziomu, dokładnie lista planu: graf Alchemii 11 703 (indeks 8611, `metro-door` 3059, `t1-dress` 9, `nav` 9, grafy poziomów 11, `t2-dress` 4), girlandy Placu Zamkowego 9504, fasada sieci ruchu 7523, girlandy targu 860, `ck-stage` 16 i 5 bazowych `rawHeight` listy terenu chunków miejsc gry.
+- Sama mapa świata: 11 708 wywołań z 11 instrukcji (graf Alchemii i 5 bazowych), indeks treści: 29 611 z 15.
+
+**Zakres.** 16 plików treści (dziesięć Alchemii: indeks, `metro-door`, `nav` z pięcioma grafami poziomów, `t1-dress`, `t2-dress`; girlandy Placu Zamkowego i targu, `ck-stage`, `interior-areas`, `world-map`, indeks treści), więc jeden PR.
+
+**Rozwiązanie.**
+- Indeks Alchemii: grupy kawałków (skorupa hali, lokale, front, plac przed frontem, deptak, jego noc, dach i reszta) w `lazy`, a 27 eksportowanych list (kawałki, bryły, modele, szyldy, `ALCHEMIA_VAULTS`) jako `lazyArray`. Każda grupa liczy się raz, więc listy, które dzielą kawałek, dzielą ten sam obiekt (zbiory kawałków w engine). Wykopy `ALCHEMIA_CUTS` zostają stałe, bo nie czytają terenu (poziomy P-1 to liczby planu z B3b3b2b).
+- Przejście z hali metra B do P-1 (`metro-door`): wejście B, wymiary przejścia (`metroDoor()`) i strop (`metroDoorTop()`) w `lazy`. Liczby `METRO_DOOR_FOOT` i `METRO_DOOR_TOP` oraz rekordy `METRO_DOOR_VAULT` i `METRO_DOOR_ROOM` stały się funkcjami `metroDoorFoot()`, `metroDoorTop()`, `metroDoorVault()` i `metroDoorRoom()`, bo liczby nie da się uleniwić bez zmiany czytelników (czytały je tylko ten moduł, wnętrza i testy). `METRO_DOOR` to `lazyFields` dla czytelników jednorazowych (testy). Kawałki przejścia i `P1_ALL_PIECES` jako `lazyArray`, grafy `METRO_DOOR_NAV` i `METRO_DOOR_LINK` jako `lazyNav`.
+- Graf nawigacji Alchemii: grafy poziomów (P-1, galeria, P-2, schron, front) jako `lazyNav` z węzłami w funkcji, `alchemiaNav()` jako zwykły graf (`lazy`), z którego `worldNav()` składa graf miasta; `ALCHEMIA_NAV` to `lazyNav(alchemiaNav)` dla testów.
+- `t1-dress` i `t2-dress` (`T1_FURNITURE`, `T1_DETAIL`, `T2_DETAIL`), girlandy Placu Zamkowego (z dachami pawilonów metra w `lazy`), girlandy targu i krawędzie neonów jako `lazyArray`. Indeks rzeczy ulicy (`streetPropsNear`) budują teraz pierwsze zapytania, nie import.
+- Scena przed CK: role i miejsca w funkcji `makeRoles()` z własną pamięcią modułu (`roles()`, jak `interiors()`), bo `stageStop` woła tłum na placu co krok. `CINEMA_SEAT` to `lazyFields` (czyta go zdarzenie siadania), `STAGE_SPOTS` to `lazyArray` (testy).
+- Indeks treści: fasada zostaje tylko dla systemów. Indeks eksportuje `trafficRoutes` z `traffic-net.ts` zamiast `TRAFFIC_ROUTES` z fasady; jedyni czytelnicy tras przez `@seki/sim` spoza systemów to dwa testy app, które biorą je teraz przez `trafficRoutes()`. Systemy, `world/traffic.ts` i testy sim czytają `traffic.ts` jak dotąd. Druga możliwość (przenieść czytelników indeksu na `traffic-net.ts`, a fasadę zostawić w indeksie) zostawiłaby liczenie sieci w każdym imporcie indeksu treści.
+- Mapa świata: `worldNav()` bierze `alchemiaNav()`, a chunk Alchemii trzyma `ALCHEMIA_VAULTS` (`lazyArray`) bez odczytu przy imporcie; streamer kopiuje sklepienia do zwykłej tablicy, jak dotąd.
+- Wnętrza: pokój P-1 nad schodami przejścia to zwykły rekord z `metroDoorRoom()` w `makeInteriors`, więc `interiorAt` nie czyta gettera.
+
+**Czytelnicy (lekcja B3b3b2b).** Każdy przerobiony eksport sprawdzony u wszystkich czytelników w sim, engine, app i narzędziach:
+- gorący: `interiorAt` co krok i klatkę (pokój P-1 z `metroDoorRoom()`, zwykły rekord), grunt symulacji (`VaultIndex` nad kopią sklepień ze streamera, w niej `metroDoorVault()`), wyszukiwanie poziomów na `streamer.nav` (zwykły `worldNav()` z `alchemiaNav()`), tłum na placu przed CK (`stageStop` przez `roles()`). Test `lazy-hot-readers` pilnuje, że pokoje wnętrz, sklepienia Alchemii i miejsca sceny nie mają getterów;
+- jednorazowy: engine czyta listy Alchemii przy budowie i w zbiorach na poziomie modułu (`ALCHEMIA_PIECES`, `ALCHEMIA_TIER_PIECES`, `ALCHEMIA_ROOF_PIECES`, `DEPTAK_NIGHT_PIECES`, `FRONT_VENUE_SIGNS`, `P1_ALL_PIECES` jako domyślne argumenty budowy), `ALCHEMIA_CUTS` przy imporcie `cell-builder` (stała), girlandy i neony przy planie komórki (`festoon-signs`); sim: mapa świata (bryły i sklepienia chunka, sceneria, `worldNav`), `CINEMA_SEAT` przy siadaniu; narzędzia: skan glitchy, `tools/rooms`, `tools/osm-import` w testach.
+
+**Co czyta import po zmianie (ta sama sonda).**
+- Mapa świata: 5 wywołań z 1 instrukcji (bazowe `rawHeight` przez `car-wash-detail`), import z hakami 0,6 s zamiast 2,0 s.
+- Indeks treści: 5 wywołań z 1 instrukcji (bazowe, przez `brama-detail`), z hakami 0,7 s zamiast 3,8 s.
+- Cały `@seki/sim`: 20 257 wywołań z 2 instrukcji zamiast 29 611 z 15: fasada sieci ruchu 20 252 (przez `traffic-system`, indeks systemów, `simulation` i `replay`) i 5 bazowych. Fasada liczy teraz sama to, co wcześniej liczyły przed nią girlandy i Alchemia (indeks rzeczy ulicy 12 221 wywołań, perony metra 1976), dlatego przy niej jest więcej wywołań niż 7523 w B3b3b2c.
+
+**Wynik równy main.** Sonda skrótów (`zz-b3b3b2d-digest`, poza commitem) jak w B3b3b2c, a do tego każdy eksport poza funkcjami z indeksu Alchemii, `nav`, `metro-door`, `t1-dress`, `t2-dress`, girland i `ck-stage`, cztery wartości przejścia z funkcji, `alchemiaNav()` i trasy fasady. Skróty są równe main 13fcc623 w czterech kolejnościach pierwszych odczytów (1291–1812 kluczy). Różnią się tylko nazwy czterech eksportów przejścia zamienionych na funkcje (ich wartości są równe) i `TRAFFIC_ROUTES`, którego indeks treści już nie eksportuje (trasy fasady równe). Nowa gra `b7d0e2c1`, 200 kroków `94deb58d`, zapis `984e56d9bdfb5327`, w (d) `28e12955` i `6aa3b179960b42a9`.
+
+Pozostałe kontrole:
+- złoty hash podłogi testowej bez zmian, `pnpm hashes:check` (trzy pliki skrótów) i `pnpm tables:check` (50 tablic) zielone;
+- skan glitchy zielony (344 testy), `pnpm scan:diff origin/main report`: suma 4803 i 4803, żaden klucz nie przybył ani nie ubył;
+- `typecheck`, `lint` (kod 0), `depcheck`, `vitest run tools/code-health tools/i18n-scan`, testy sim, core i persistence (496 plików, 3786 testów) oraz engine i app (449 plików, 3068 testów) w pierwszym przebiegu bez powtórek, testy narzędzi czytające Alchemię (`tools/glitch-scan`, `tools/osm-import`, `tools/rooms`, 12 plików), `pnpm build` i `pnpm e2e e2e/smoke.spec.ts` bez M0 (3 testy, load 2,6 na starcie i 20 na końcu przy SwiftShaderze).
+
+**Testy.**
+- `places-ghosts.test.ts`: sceny mapy świata razem z grafem Alchemii, `t1-dress`, `t2-dress`, girlandami i `ck-stage` wczytują się nad duchami bez wcześniejszego wczytania Alchemii, po wczytaniu kafli dają wartości miasta, a czytane wcześniej rzucają błąd z nazwą chunka (ok. 1 s). Zapadkę `world-map` i `index` zastąpił test indeksu treści nad duchami: to, co ten krok uleniwił, po wczytaniu kafli daje wartości miasta, a wcześniej błąd z nazwą chunka (ok. 0,7 s).
+- `world-map-lazy.test.ts`: przed pomiarem wczytuje się już tylko tabela miejsc; import Alchemii, jej grafu, T1, T2, girland i sceny nie pyta mapy, a 38 nowych list `lazyArray` nie liczy się przy imporcie.
+- `lazy-hot-readers.test.ts`: pokoje wnętrz, sklepienia Alchemii i miejsca sceny przed CK to zwykłe rekordy bez getterów.
+
+**Sondy mutacyjne** (jedna zmiana w źródle; testy `places-ghosts`, `world-map-lazy`, `lazy-hot-readers` w jednym workerze): 107, z nich 92 czerwone.
+- Każda leniwa wartość tego PR-u liczona od razu: czerwone wszystkie eksporty i wszystkie grupy czytające teren. Zielonych 15: grupy kawałków indeksu Alchemii, które nie pytają mapy (siedzenia, kuchnie, okno Fumiko, landmark, dach, skorupa hali, lokale, dwie windy, plac T2, bryła, świetlik i wnętrze galerii, lokale frontu, kramy deptaku). Liczone przy imporcie nie czytają duchów, tylko kosztują czas importu; dlatego są leniwe, a test duchów ich nie widzi.
+- Cztery wartości zielone w B3b3b2c (pawilon i lampa metra na Placu Zamkowym, pawilon B Dworca, zajęte miejsca P-1) są teraz czerwone.
+- Pamięć ról sceny wypełniona przy imporcie, dachy pawilonów w girlandach liczone od razu, odczyt `METRO_DOOR` przy imporcie wnętrz, fasada sieci ruchu z powrotem w indeksie treści: czerwone.
+- Gorący czytelnik na getterach: pokój P-1 jako `lazyFields`, sklepienie przejścia jako `lazyFields`, miejsca sceny z `lazyHeight`: czerwone (`lazy-hot-readers`).
+
+**Dług B3c: `metroEntrances()` i `metroPlatforms()`.** Sonda kosztu (deszcz: `pavilionRoofOver` i `platformRoofOver` na kroplę, dźwięk: `metroHallAt` na klatkę; 2 mln wywołań po rozgrzewce, 6 par przemiennie, ten sam worktree z `metro.ts` przez `lazy` i z własną pamięcią, load 2,4–2,5): dachy 0,125 i 0,127 µs, hala 0,056 i 0,055 µs (mediany). Koszt nie jest taki jak w `interiorAt`, więc obie zostają `lazy`.
+
+**Czas i pamięć** (`pnpm bench:ab origin/main HEAD`, A = main f109af21, w `packages` taki sam jak baza gałęzi 13fcc623, pary przemiennie):
+- sonda gorących czytelników, ciepło, µs na wywołanie (mediany 6 par, main i gałąź): `interiorAt` 0,464 i 0,446, `interiorFloorAt` 0,966 i 0,931, `GroundField.heightAt` 0,174 i 0,176, wyszukiwanie poziomów 27,8 i 24,5 (rozrzut 21–47), `stageStop` tłumu na placu przed CK 0,345 i 0,358 (gałąź wyżej w 5 parach z 6 o 0,005–0,03 µs: `roles()` zamiast stałych modułu; przy kilkunastu przechodniach na placu to setne części µs na krok). Czas całego testu sondy rośnie o 48% (522 i 767 ms), bo kawałki Alchemii, wnętrza, graf miasta i role sceny liczą się teraz w ciele testu przy pierwszym odczycie, a nie przy imporcie pliku, którego `bench:ab` nie mierzy;
+- kroki miasta (900 kroków, ziarno 3, tłum „high”, po rozgrzewce): −5,6% (8 par, load 3,5–4,2, połowa par −9,4…−1,6%);
+- plik `determinism.test.ts` (dwa przebiegi Lublina): −0,8% (6 par, load 2,5–4,6, połowa par −9,3…+2,4%; pierwsza para z zimnym main 101,9 s);
+- sesja bez renderera (import `@seki/sim`, `GameSession`, nowa gra, teleport na Nabrzeże i 30 kroków): +1,6% (6 par, load 1,7–2,5, połowa par −0,8…+4,2%). Mediany main i gałęzi: import 1450 i 1387 ms, `setup` 1258 i 1269 ms, nowa gra 669 i 699 ms, teleport i 30 kroków 173 i 156 ms; sterta po imporcie 91 i 94 MB, po nowej grze 298 i 246 MB, na końcu 248 i 262 MB (sterta z GC w trakcie, rozrzut między parami większy niż różnica);
+- testy Alchemii, sceny CK, kina, girland, wnętrz i streamera (sim, app, engine, 15 plików): −4,5% (4 pary, load 2,1–4,0, połowa par −24,4…−2,4%; pierwsza para z zimnym main).
+
+Start i pamięć sesji się nie zmieniają: import `@seki/sim` liczy dalej sieć ruchu przez fasadę dla systemów (a w niej indeks rzeczy ulicy i perony metra), a sesja i tak czyta całe miasto przy `Simulation.create`. Zysk tego kroku to import samej mapy świata i indeksu treści (wyżej: 0,6 i 0,7 s zamiast 2,0 i 3,8 s z hakami sondy).
+
+**Wzorce.**
+- Lazy Load (Fowler, PoEAA) jako Virtual Proxy (GoF): jak w B3b3b2c. Różnica: tam, gdzie liczbę czytał ktoś poza modułem (`METRO_DOOR_FOOT`, `METRO_DOOR_TOP`), eksport jest funkcją, a nie liczbą planu jak poziomy Alchemii, bo czytelników jest kilku i żaden nie czyta jej przy imporcie.
+- Memoizacja z grafem zależności: grupy kawałków Alchemii jako węzły `lazy`, listy jako ich złożenia; kolejność pierwszych odczytów nie zmienia wyniku (cztery kolejności w sondzie skrótów). Pamięć ról sceny jest własną zmienną modułu, jak `interiors()`.
+- Facade (GoF) z B3b3b2b: po tym kroku fasadę `traffic.ts` importują tylko systemy, `world/traffic.ts` i testy sim, a indeks treści daje leniwe wejście (`trafficRoutes`).
+- Spatial Partition (Nystrom) i Unreal World Partition: mapa świata i indeks treści wczytują się nad samymi chunkami miejsc gry, jak deskryptory komórek (`FWorldPartitionActorDesc`).
+
+**Plan dalszy (B3c).** Import `@seki/sim` liczy po tym kroku tylko sieć ruchu przez fasadę dla systemów (20 252 wywołań, razem z indeksem rzeczy ulicy i peronami metra, które czyta). Dalej:
+- rejestr B3c poda sieć ruchu per kafel, a systemy dostaną zwykłe tablice z rejestru zamiast eksportu fasady (tor potrąceń drugiego agenta, dlatego systemów nie ruszam);
+- engine czyta sceny i listy Alchemii przy starcie (moduły z `new Set(...)` na poziomie modułu, domyślne argumenty budowy), więc w grze liczą się dalej przed pierwszą klatką: rejestr poda je per kafel;
+- `Simulation.create` czyta całe miasto (streamer, grunt, sklepienia), więc start sesji się nie zmienia, dopóki pierścienie nie obejmą części miasta.
+
+**Dług B3c (dopisany w B3b3b2d).**
+- 15 grup kawałków Alchemii, które nie pytają mapy, jest leniwych tylko dla czasu importu; test duchów ich nie pilnuje (sondy mutacyjne wyżej).
+- `metroEntrances()` i `metroPlatforms()` zostają `lazy` (sonda wyżej); gdyby deszcz zaczął pytać o dachy w innej pętli, sondę trzeba powtórzyć.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.

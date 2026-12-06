@@ -1,4 +1,4 @@
-import type { NavEdge, NavGraph, NavNode, Rect } from "../builders";
+import { type NavEdge, type NavGraph, type NavNode, type Rect, lazyNav } from "../builders";
 import { groundY } from "../lublin/terrain";
 import { EAST_WING } from "./front";
 import { FRONT_FLOORS, GALLERY_FRONT_DOOR, L1E_DOOR, L3_DOORS, L3_ROOF_WAY } from "./front-levels";
@@ -31,7 +31,7 @@ const L1E_Z = (L1E_DOOR.z0 + L1E_DOOR.z1) / 2;
 const SOUTH_X = (L3_DOORS.south.x0 + L3_DOORS.south.x1) / 2;
 const EAST3_Z = (L3_DOORS.east.z0 + L3_DOORS.east.z1) / 2;
 
-const NODES: readonly NavNode[] = [
+const nodes = (): readonly NavNode[] => [
   // L1's west wing: on the square's podium before the arches, in line with its arcade's door (NIGHT SILK's beside it): its
   // arcade in sight through the door.
   node("f1-podium", 401.3, PLAZA_TOP, PODIUM.maxZ - 4.6),
@@ -71,5 +71,8 @@ const EDGES: readonly NavEdge[] = [
   edge("gr-pergola-s", "fr-l3-way"),
 ];
 
-/** The front's graph, joined to the gallery's (`mall-nav.ts`) and the hall's (`nav.ts`) at T0's and the floors' nodes. */
-export const FRONT_NAV: NavGraph = { nodes: NODES, edges: EDGES };
+/**
+ * The front's graph, joined to the gallery's (`mall-nav.ts`) and the hall's (`nav.ts`) at T0's and the floors' nodes. Made on
+ * first use (ADR-0115 B3b3b2d): its nodes outside stand on the terrain.
+ */
+export const FRONT_NAV: NavGraph = lazyNav(() => ({ nodes: nodes(), edges: EDGES }));

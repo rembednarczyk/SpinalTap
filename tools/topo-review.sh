@@ -40,6 +40,8 @@ map_re="$map_re|^packages/sim/src/content/(.*-detail|koi-back|tessen-w3/|alchemi
 # The ground's own pieces the map's import and scenes shape (B3b3b2c): cleared lots, pavements, bays, kept ways, parking,
 # the castle's hill and the interiors' areas.
 map_re="$map_re|^packages/sim/src/content/(cleared-buildings|sidewalks|kerb-bays|aisle-bays|kept-ways|parked-|castle-|interior-areas)"
+# The simulation's ground and its streamed level graph, the interiors' floors and the rooms dressed by the generator (k1442).
+map_re="$map_re|^packages/sim/src/world/(ground|streaming)\.ts|^packages/sim/src/content/(interior-floors|room-dressing-)"
 git diff --name-only "$base"...HEAD > "$out/changed-all.txt"
 grep -E "$map_re" "$out/changed-all.txt" > "$out/changed-map.txt" || true
 if [ -s "$out/changed-map.txt" ]; then

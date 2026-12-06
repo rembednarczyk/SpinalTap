@@ -5,7 +5,7 @@ import { CAPSULE_INTERIOR_ROOM, CAPSULE_SITE } from "./capsule-room";
 import { METRO_PLATFORMS } from "./metro";
 import { P0_ROOM } from "./alchemia/foodhall";
 import { P1, P1_ROOMS } from "./alchemia/parking";
-import { METRO_DOOR_ROOM } from "./alchemia/metro-door";
+import { metroDoorRoom } from "./alchemia/metro-door";
 import { P2, P2_STORE_ROOMS, P2_TUNNEL_ROOMS } from "./alchemia/p2";
 import { ALL_SHOPS, shopCeiling, shopFloor } from "./alchemia/shops-plan";
 import { SHELTER_ROOMS } from "./alchemia/shelter";
@@ -125,7 +125,7 @@ const makeInteriors = (): readonly InteriorDef[] => [
   // Alchemia's food hall (ADR-0074 stage 1, under its terrace; on the gallery's P3 since ADR-0093 O3): a building of the game's own.
   { id: "alchemia-foodhall", name: "interior.alchemia-foodhall", building: null, rooms: FOODHALL_ROOMS.map(room), storeys: MALL_STOREYS },
   // Its car park's upper level P-1 under T0 (stage 4): the deck, the apron and the stair core's foot.
-  { id: "alchemia-parking", name: "interior.alchemia-parking", building: null, rooms: [...P1_ROOMS, METRO_DOOR_ROOM], storeys: { first: -1, floors: [P1.floor] } },
+  { id: "alchemia-parking", name: "interior.alchemia-parking", building: null, rooms: [...P1_ROOMS, metroDoorRoom()], storeys: { first: -1, floors: [P1.floor] } },
   // Its lower level P-2 under P-1 (stage 5a): the automated store, the corridor north to its portal, the flight down.
   { id: "alchemia-p2", name: "interior.alchemia-p2", building: null, rooms: P2_STORE_ROOMS, storeys: { first: -2, floors: [P2.floor] } },
   // Its tunnel north to the portal onto T2, apart from the store since 22.11 (§12: each room an interior).
