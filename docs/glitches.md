@@ -2734,6 +2734,54 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (strike.ts, stand-in.ts), packages/engine (model-cast)
 - Test przyjęcia: test: wygląd kukły tłumu i cywila po podmianie wskazują ten sam plik modelu; pada na main
 
+### G-1133 Nieaktualny komentarz o ragdollu etapu 2 w core i sim
+- Ważność: S4 · Zasięg: kod, bez wpływu na grę
+- Opis: packages/core/src/ports/struck.ts i packages/sim strike-run.ts mówią o trzymaniu klatki do ragdolla etapu 2; po etapie 2 (#1437) to nieaktualne
+- Status: nowy
+- Pakiet właściciela: core,sim
+
+### G-1134 Kierunek leżenia po potrąceniu sprzeczny z wleczeniem
+- Ważność: S4 · Zasięg: potrącenia pieszych
+- Opis: rest.yaw z symulacji kładzie głowę wzdłuż ruchu, a ciało ciągnięte za biodra układa się głową do tyłu; ragdoll (#1437) obraca ciało wokół bioder do rest.yaw, więc ślizg wygląda głową naprzód
+- Status: nowy
+- Pakiet właściciela: sim,engine
+
+### G-1135 Ragdoll potrąconego zamrożony ponad budżet zostaje w pół siedzącej pozie
+- Ważność: S4 · Zasięg: potrącenia, telefon przy 4 i więcej ciałach
+- Opis: Ragdolls.keepBudget zamraża na stałe; ciało zamrożone na masce leży z głową 0,33 m nad jezdnią (żywe 0,08 m) do wstania albo zniknięcia (v1437)
+- Status: nowy
+- Pakiet właściciela: engine
+
+### G-1136 Koszt promieni ścian ragdolla niezmierzony w scenie
+- Ważność: S4 · Zasięg: wydajność przy wielu potrąceniach
+- Opis: drive.ts probeWalls: ok. 68 promieni na sekundę na ciało, do ok. 400 przy 6 ciałach; koszt pick w prawdziwej scenie niezmierzony (v1437)
+- Status: nowy
+- Pakiet właściciela: engine
+
+### G-1137 Ragdoll potrąconego: stopy, dłonie i głowa riga do 0,55 m od cząstek przy obrocie w locie
+- Ważność: S4 · Zasięg: potrącenia z obrotem w locie
+- Opis: poseRig (ragdoll/pose-rig.ts) zgina kolano i łokieć tylko w ich płaszczyźnie z obcięciem do zakresu stawu i gubi skręt, więc końce kończyn odchodzą od cząstek do 0,55 m przy spin; test stawów sprawdza tylko węzły riga (v1437 r2)
+- Status: nowy
+- Pakiet właściciela: engine
+
+### G-1138 Ragdoll postaci poza zasięgiem rysowania nie znika i liczy się do budżetu
+- Ważność: S4 · Zasięg: potrącenia poza kadrem
+- Opis: CharacterViews.update pomija Ragdolls.follow dla niewidocznych (if (!shown) continue), więc wpis nie znika po końcu rzutu, liczy się do budżetu i może zamrozić widoczne ciała; kolejne potrącenie poza zasięgiem startuje ze starej pokazanej pozy (v1437 r2)
+- Status: nowy
+- Pakiet właściciela: engine
+
+### G-1139 Aktor kurosawa-zamkowa trzy razy w GAME_ACTORS w tym samym punkcie
+- Ważność: S4 · Zasięg: dane postaci, Zamek
+- Opis: Klucz kurosawa-zamkowa występuje 3 razy w GAME_ACTORS w punkcie (738,165); komentarz w schedules.ts zakłada unikalne klucze (v1436)
+- Status: nowy
+- Pakiet właściciela: sim
+
+### G-1140 Deszcz: sprawdzenie dachów hal ok. 0,77 ms na klatkę
+- Ważność: S4 · Zasięg: wydajność w deszczu
+- Opis: builtRoofOver kosztuje ok. 2,2 ms na klatkę przy 2100 kroplach (sonda w Node), z czego hallRoofOver ok. 0,77 ms; tak już na main 4ce11a0b (v1436 r2). Kandydat na indeks przestrzenny dachów
+- Status: nowy
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
