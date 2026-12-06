@@ -46,8 +46,10 @@ const setPiece = (squares: readonly GroundRect[], props: () => readonly StaticPr
   site: { minX: Math.min(...squares.map((r) => r.minX)), maxX: Math.max(...squares.map((r) => r.maxX)), minZ: Math.min(...squares.map((r) => r.minZ)), maxZ: Math.max(...squares.map((r) => r.maxZ)) },
   blocks: lazy(() => blocksOf(props())),
 });
-/** W-3 (ADR-0082) and the car wash, in the order their blocks were always tested. */
-export const SET_PIECES: readonly SetPiece[] = [setPiece(W3_CLEARED, () => W3_PROPS), setPiece([CAR_WASH_AREA], () => CAR_WASH_PROPS)];
+/** W-3 (ADR-0082): its site is the box of its own cleared rectangles, which holds its props too (`game-scenes.ts`). */
+export const W3_SET_PIECE: SetPiece = setPiece(W3_CLEARED, () => W3_PROPS);
+/** W-3 and the car wash, in the order their blocks were always tested. */
+export const SET_PIECES: readonly SetPiece[] = [W3_SET_PIECE, setPiece([CAR_WASH_AREA], () => CAR_WASH_PROPS)];
 
 /** What tells a building cleared: its outline and where it stands (the map's layer holds no more, ADR-0115 B3). */
 type PlacedOutline = Pick<LublinBuildingData, "outline" | "x" | "z">;

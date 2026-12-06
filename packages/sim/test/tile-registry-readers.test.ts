@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BARRIER_THICKNESS, type GroundPoint, STANDING_LAMPS, type StreetPropItem, segmentDistance } from "@seki/core";
+import { BARRIER_THICKNESS, type GroundPoint, LAMP_HOSTS, STANDING_LAMPS, type StreetPropItem, segmentDistance } from "@seki/core";
 import type * as Lublin from "../src/content/lublin";
 import type * as LampHosts from "../src/content/lamp-hosts";
 import type * as Places from "../src/content/lublin/places";
@@ -14,7 +14,7 @@ import { MAP_CHUNKS, MAP_REACH } from "../src/content/lublin/map-chunks";
 import { CLEARED_BUILDINGS } from "../src/content/lublin/sites";
 import { SET_PIECES, clearedBuilding, clearedBy } from "../src/content/cleared-buildings";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { INDEX, NOT_LOADED, QUAY, START, content, load, round } from "./fixtures/tile-registry";
+import { INDEX, NOT_LOADED, content, enterQuay, load, overRegistry } from "./fixtures/tile-registry";
 import { MapTileRegistry } from "../src/content/lublin/tiles";
 
 /**
@@ -26,16 +26,6 @@ import { MapTileRegistry } from "../src/content/lublin/tiles";
 
 const CITY = lublinTables();
 
-/** The registry round the start in the tile slot, and modules loaded over it from now on. */
-const overRegistry = (): MapTileRegistry => {
-  const registry = round(START);
-  setLublinTables(registry.tables);
-  vi.resetModules();
-  return registry;
-};
-const enterQuay = (registry: MapTileRegistry): void => {
-  for (const id of registry.toEnter(QUAY.x, QUAY.z)) registry.enter(id, content(id));
-};
 
 /** A lamp's low wall by a scan over every chunk's barriers (the grid over the whole map before B3c2), the nearest first in the map's order. */
 const hostByScan = (item: StreetPropItem): GroundPoint | null => {
@@ -114,6 +104,37 @@ describe("the whole city's readers over the map tiles' registry (ADR-0115 B3c2)"
     const wall = { id: "w1", kind: "wall" as const, height: 0.8, line: [10, 0, 10, 10] };
     expect(lampHostIn(chunkReach([chunk("a", 0, []), chunk("b", 10, [wall])]))(lamp)).toEqual({ x: 10, z: 5 });
     expect(lampHostIn(chunkReach([chunk("a", 0, []), chunk("b", 10.6, [{ ...wall, line: [10.6, 0, 10.6, 10] }])]))(lamp)).toBeNull();
+  });
+
+  it("finds a lamp's wall as far off as the host test reaches, for every kind of lamp, wall and turn (the query's margin, v1463)", () => {
+    const kinds = [...STANDING_LAMPS].map((k) => Object.values(LUBLIN_STREET_PROPS).flat().find((i) => i.prop === k)!);
+    expect(kinds.every(Boolean)).toBe(true);
+    let farthest = 0;
+    for (const kind of kinds) {
+      for (const wallKind of [...LAMP_HOSTS]) {
+        const half = BARRIER_THICKNESS[wallKind] / 2;
+        for (let k = 0; k < 8; k++) {
+          const lamp = { ...kind, x: 5, z: 5, yaw: (k * Math.PI) / 8 };
+          // The farthest the host test holds, by halving: the footprint within `FURNITURE_ROOM` and the wall's half of its axis.
+          let [lo, hi] = [0, 3];
+          for (let n = 0; n < 40; n++) {
+            const mid = (lo + hi) / 2;
+            if (distanceToPiece(lamp, 5 + mid, 5) < FURNITURE_ROOM + half) lo = mid;
+            else hi = mid;
+          }
+          farthest = Math.max(farthest, lo);
+          const host = (d: number) => {
+            const wall = { id: "w1", kind: wallKind, height: 0.8, line: [5 + d, 0, 5 + d, 10] };
+            const chunk = { id: "a", district: "kanal", bounds: { minX: 0, maxX: 10, minZ: 0, maxZ: 10 }, barriers: [wall] } as unknown as LublinChunkData;
+            return lampHostIn(chunkReach([chunk]))(lamp);
+          };
+          expect(host(lo - 0.005), `${lamp.prop} ${wallKind} ${k}`).toEqual({ x: 5 + lo - 0.005, z: 5 });
+          expect(host(lo + 0.005), `${lamp.prop} ${wallKind} ${k}`).toBeNull();
+        }
+      }
+    }
+    // A candelabrum's corner on a retaining wall: 0.45 m, `FURNITURE_ROOM` and the wall's half.
+    expect(farthest).toBeGreaterThan(0.9);
   });
 
   it("lists a chunk with a building site's pieces alone after the table's rows, as the whole table's decoding did", async () => {

@@ -147,6 +147,9 @@ export const pavilionStreet = (spot: PavilionSpot): number => {
   return Math.round(groundY(at.x, at.z) * 100) / 100;
 };
 
+/** A pavilion's outline from its spot alone (no terrain): what `pavilion` builds it on. */
+export const pavilionOutline = (spot: PavilionSpot): Rect => spotFrame(spot).rect(0, PAVILION.length, -PAVILION.width / 2, PAVILION.width / 2);
+
 export const pavilion = (spot: PavilionSpot, doorway: EndDoorway | null = null): Pavilion => {
   const { along, opens } = spot;
   const { point, rect } = spotFrame(spot);
@@ -199,7 +202,7 @@ export const pavilion = (spot: PavilionSpot, doorway: EndDoorway | null = null):
   const arrive = point(foot + 0.6, -0.2);
   const door = point(-1, 0);
   return {
-    outline: rect(0, L, -half, half),
+    outline: pavilionOutline(spot),
     roof,
     threshold: threshold ? { bounds: threshold.bounds, top: threshold.top } : null,
     cut: { bounds: rect(0, hallEnd, -inner, inner), floor: floor - 1 },
