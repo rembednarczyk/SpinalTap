@@ -72,11 +72,14 @@ export const impactRoll = (seed: number, id: EntityId, tick: number): number => 
 
 /**
  * A background figure struck (ADR-0118, decision 2 of 5.12): a full character from now, with health,
- * a victim and a witness as any; its system will not make it again this session.
+ * a victim and a witness as any; its system will not make it again this session. A resident of the
+ * crowd is drawn from now as a passer-by is (ADR-0040), a civilian of its look: the crowd's puppet
+ * knows no throw, no lying and no fall (verifier of #1427).
  */
 const promote = (ctx: SimContext, b: Entity): void => {
   if (!b.passerby) return;
   ctx.world.removeComponent(b, "passerby");
+  if (b.view?.kind === "crowd") b.view = { kind: "npc", preset: "civilian", look: b.view.look, umbrella: b.view.umbrella };
   if (!b.health) ctx.world.addComponent(b, "health", { current: BACKGROUND_HP, max: BACKGROUND_HP });
   delete b.activity;
   ctx.session.runDown.add(b.id);

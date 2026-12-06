@@ -146,7 +146,7 @@ export class RenderSync {
       };
       const view = this.standIns.pick(e, player);
       if (this.spawned.has(e.id) && this.standIns.changed(e.id, view)) {
-        // Near or far now (ADR-0101): the other picture, at once (no fall), with its activity again.
+        // Near or far now (ADR-0101), or a struck resident of the crowd a full character (ADR-0118): the other picture, at once (no fall), with its activity again.
         this.port.despawn(e.id, "unloaded");
         this.spawned.delete(e.id);
         this.activities.delete(e.id);

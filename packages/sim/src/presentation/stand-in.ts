@@ -22,7 +22,7 @@ const FAR_Y = 2.5;
 export class StandIns {
   /** Stand-ins drawn as full characters now. */
   private readonly near = new Set<EntityId>();
-  /** The view each stand-in was spawned with last. */
+  /** The view each entity was spawned with last: a stand-in's near or far, or one made another (a struck resident of the crowd, ADR-0118). */
   private readonly sent = new Map<EntityId, ViewDescriptor>();
 
   /** The view `e` is drawn with now, by the player's distance (`at`, null without a player: far). */
@@ -42,9 +42,9 @@ export class StandIns {
     return last !== undefined && last !== view;
   }
 
-  /** `id` was spawned with `view` (only a stand-in's is kept). */
+  /** `id` was spawned with `view`. */
   spawned(e: Entity, view: ViewDescriptor): void {
-    if (e.standIn) this.sent.set(e.id, view);
+    this.sent.set(e.id, view);
   }
 
   forget(id: EntityId): void {

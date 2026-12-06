@@ -1,11 +1,12 @@
 import { vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
+import { RenderSync } from "../src";
 import { freshDowned } from "../src/world/bodies";
 import { toWorld } from "../src/world/vehicle/frame";
 import { isLying } from "../src/world/vehicle/run-over";
 import { mountOf, newCar } from "../src/world/vehicle/state";
 import { phaseOf } from "../src/world/vehicle/strike-run";
-import { atTheWheel, crimes, press, record, roll, untilStrike, walker } from "./strike-helpers";
+import { atTheWheel, crimes, port, press, record, roll, untilStrike, walker } from "./strike-helpers";
 
 /*
  * Round 2 of ADR-0118 after the verifier of #1427: a wheel strikes only rolling onto the lying (a
@@ -63,5 +64,47 @@ describe("the wheels over the lying, round 2 (ADR-0118)", () => {
       return;
     }
     throw new Error("everyone of three killed at 25 km/h");
+  });
+});
+
+describe("a struck resident of the crowd (ADR-0118, ADR-0041)", () => {
+  it("is drawn as a full character from the blow on: its throw, its lying, and killed, its fall", () => {
+    for (const seed of [1, 2, 3]) {
+      const { sim, car, ahead } = atTheWheel(seed);
+      const at = ahead(14);
+      const w = walker(sim, at, {
+        health: undefined,
+        view: { kind: "crowd", look: 77, umbrella: true },
+        faction: "civilians",
+        civilian: { home: at },
+        passerby: { chunk: "test", index: 0, goal: at, yaw: 0, activity: "talk", waypoint: null, repath: 0 },
+      });
+      delete w.health;
+      const id = w.id;
+      const { p, transforms, told } = port();
+      const sync = new RenderSync(p);
+      sync.sync(sim.world, 1);
+      expect(told.get(w.id)).toEqual([{ spawn: { kind: "crowd", look: 77, umbrella: true } }]);
+      const hits = record(sim, "VehicleRanOver");
+      roll(car, 100 / 3.6);
+      untilStrike(sim, car, hits);
+      sync.sync(sim.world, 1);
+      // At once the other picture: the crowd's puppet goes (no fall), a civilian of the same look comes.
+      expect(told.get(w.id)).toEqual([{ spawn: { kind: "crowd", look: 77, umbrella: true } }, { despawn: "unloaded" }, { spawn: { kind: "npc", preset: "civilian", look: 77, umbrella: true } }]);
+      for (let i = 0; i < 60 * 6 && sim.world.has(w); i++) {
+        sim.step(press({ moveZ: -1 }));
+        sync.sync(sim.world, 1);
+        if (!w.struck) break;
+        // The throw's plan for the ragdoll, the old clip laid along it meanwhile (`poseAtCar`, not the crowd's puppet).
+        const t = transforms.get(w.id)!;
+        expect(t.struck?.kind).toBe(hits[0]!.kind);
+        expect(t.car?.act).toBe(t.struck?.phase === "getup" ? "getup" : "thrown");
+      }
+      if (sim.world.has(w)) continue;
+      // Killed: removed, so the full character's death fall plays.
+      expect(told.get(id)!.slice(2)).toEqual([{ spawn: { kind: "npc", preset: "civilian", look: 77, umbrella: true } }, { despawn: "removed" }]);
+      return;
+    }
+    throw new Error("nobody of three killed at 100 km/h");
   });
 });
