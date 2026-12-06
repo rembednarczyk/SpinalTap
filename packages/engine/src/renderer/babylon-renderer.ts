@@ -35,7 +35,7 @@ import { MapCitySlot } from "./map-city-slot";
 import type { SiteTexts } from "./mapcity/construction/site-signs";
 import { isMapView } from "./mapcity/map-city";
 import { frameFocus } from "./frame-focus";
-import { MetroRide, type MetroRideView, type RideCast } from "./metro-ride";
+import { MetroRide, type MetroRideView, rideCastOf } from "./metro-ride";
 import { type VehicleViews, streetVehicles } from "./vehicle-views";
 import { rungsNear } from "./ladder-hands";
 import { PropViews } from "./prop-views";
@@ -92,17 +92,6 @@ export type ScreenEffects = Pick<ScreenFx, "gameplayFx" | "setScanning" | "setSc
 const CROWD_DRAW_DISTANCE = { high: 90, medium: 70, low: 40 } as const;
 
 const isCharacter = (view: ViewDescriptor): view is CharacterDescriptor => view.kind === "heroine" || view.kind === "npc" || view.kind === "enemy";
-
-/** The metro's riders are characters like any other, with their activities (ADR-0040). */
-const rideCast = (characters: CharacterViews, activities: CharacterActivities): RideCast => ({
-  spawn: (id, view, t) => characters.spawn(id, view, t),
-  setAppearance: (id, look) => characters.setAppearance(id, look),
-  setActivity: (id, activity) => activities.set(id, activity, { seat: "scene" }),
-  despawn: (id, fall) => {
-    activities.forget(id);
-    characters.despawn(id, fall);
-  },
-});
 
 /**
  * RenderPort over Babylon.js (ADR-0031): a facade that owns the camera and the frame, and hands
@@ -300,7 +289,7 @@ export class BabylonRenderer implements RenderPort {
     });
     this.grading = this.fx.grading;
     this.effects = this.fx;
-    this.metro = new MetroRide({ scene, materials: this.materials, shadow: this.shadow, camera: this.rig, cast: rideCast(this.characters, this.activities) });
+    this.metro = new MetroRide({ scene, materials: this.materials, shadow: this.shadow, camera: this.rig, cast: rideCastOf(this.characters, this.activities) });
     if (options.cityKit) this.cityKit.load(options.cityKit, options.cityProps ?? null);
     const { materials, shadow } = this;
     const gbuffer = this.lineArt?.geometryBuffer ?? null;

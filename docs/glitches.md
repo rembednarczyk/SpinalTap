@@ -2676,7 +2676,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1119 Pasażerowie metra bez broni w pozie z dobytą bronią
 - Ważność: S3 · Zasięg: każdy przejazd metrem
 - Opis: Znalezisko przy starcie bez broni (feat/start-bez-broni): postacie w wagonie (metro-ride.ts, wygląd NO_WEAPONS) stoją w pozie trzymania broni bez broni w dłoni. Do zrobienia razem z obsadą generatora scen metra albo osobno.
-- Status: nowe
+- Status: w PR (feat/metro-etap2); wcześniej: nowe
 - Pakiet właściciela: engine
 - Test przyjęcia: zrzut wagonu: pasażer bez broni w pozie bez broni
 
@@ -2700,6 +2700,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (5.12, weryfikacja #1408)
 - Pakiet właściciela: engine mapcity (prop-lamp-mount.ts), sim lublin/furniture.ts
 - Test przyjęcia: latarnia drogowa na niskim murku stoi na filarze krótsza o wysokość murku albo reguła ją pomija i murek się tnie; kontrola skanu dla rodzajów spoza listy
+
+### G-1125 Wysoki model postaci siedzi nad stołkiem, stopy w powietrzu
+- Ważność: S3 · Zasięg: NPC w modelach z biodrami wyżej niż rig (np. tomo 1,12 m) w czynnościach sit i sleep na stołku
+- Opis: plantedOffset i stołek ActivityProps liczą z nóg rigu (0,79 m), a nie z rig.hips modelu: tomo siedzi ok. 0,33 m nad stołkiem, stopy ok. 0,17 m nad ziemią (pomiar NullEngine, feat/metro-etap2); metro liczy już z rig.hips (metro-ride.ts seatHeightOf)
+- Status: zgłoszone (5.12, feature-builder metro etap 2)
+- Pakiet właściciela: packages/engine (activity-rig.ts, activity-props.ts)
+
+### G-1127 Zapasowi pasażerowie metra bez ławki pod sobą
+- Ważność: S4 · Zasięg: wagon metra bez obsady scenki (ridersFor, zapas ADR-0117 §6)
+- Opis: Przegląd #1416: zapasowi pasażerowie ridersFor stoją i siedzą poza ławkami: cywil siedzi w drzwiach, fixer śpi na z −4,6, obaj bez ławki pod sobą; fixer to model roli fixera (kaito.vrm), nie anonimowy wariant tła. Gra pokazuje ich tylko, gdy przejazd nie ma obsady (np. stary zapis)
+- Status: zgłoszone (6.12, weryfikator #1416)
+- Pakiet właściciela: packages/engine (renderer/metro-plan.ts ridersFor)
 
 ### G-1128 Migawka NPR nie widzi odbicia sondy w kałużach
 - Ważność: S4 · Zasięg: test migawki NPR (e2e/npr-perf.spec.ts), każda zmiana odbicia mokrej ulicy

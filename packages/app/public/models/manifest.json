@@ -41,10 +41,11 @@
     "nao": { "url": "mori.vrm", "scale": 0.76, "variant": 103, "dress": { "hair": "#00e5ff", "top": "#14161a", "accessories": [{ "id": "bag", "color": "#2a2f3a" }, "glasses"] } }
   },
   "pools": {
-    "civilian": [{ "url": "civilian.vrm", "scale": 0.97, "weight": 2 }, { "url": "mori.vrm", "scale": 0.98 }, { "url": "ganger.vrm", "scale": 1.04, "weight": 2 }, { "url": "kaito.vrm", "scale": 1.01 }],
+    "civilian": [{ "url": "civilian.vrm", "scale": 0.97, "weight": 2, "body": "woman" }, { "url": "mori.vrm", "scale": 0.98, "body": "woman" }, { "url": "ganger.vrm", "scale": 1.04, "weight": 2, "body": "man" }, { "url": "kaito.vrm", "scale": 1.01, "body": "man" }],
     "vendor": [{ "url": "civilian.vrm", "scale": 0.97, "weight": 2 }, { "url": "mori.vrm", "scale": 0.98 }, { "url": "ganger.vrm", "scale": 1.04, "weight": 2 }, { "url": "kaito.vrm", "scale": 1.01 }],
     "ganger": [{ "url": "ganger.vrm", "scale": 1.07, "weight": 2 }, { "url": "kaito.vrm", "scale": 1.03 }],
     "corpo": [{ "url": "ganger.vrm", "scale": 1.07 }],
-    "driver": [{ "url": "civilian.vrm", "scale": 0.97 }]
+    "driver": [{ "url": "civilian.vrm", "scale": 0.97 }],
+    "child": [{ "url": "mori.vrm", "scale": 0.75 }, { "url": "civilian.vrm", "scale": 0.74 }]
   }
 }

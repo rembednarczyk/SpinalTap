@@ -127,6 +127,8 @@ export type ViewDescriptor =
    * pick the model, `preset` stays the role and the fallback look. `driver`: a street car's
    * driver, drawn from the drivers' pool, short enough for the low sports car every street car wears
    * (ADR-0097, user's decision of 3.12: as in a Countach, the tall do not fit under its roof).
+   * `body`: a background character's build when the role asks for one, a woman's or a man's file
+   * of the pool, or the children's pool (the metro's anonymous riders, ADR-0117 §6).
    */
   | {
       readonly kind: "npc";
@@ -135,6 +137,7 @@ export type ViewDescriptor =
       readonly cast?: CastKey;
       readonly look?: number;
       readonly driver?: true;
+      readonly body?: "woman" | "man" | "child";
     }
   /**
    * A resident of the city (ADR-0041): one of the crowd on the sidewalks, drawn in bulk and

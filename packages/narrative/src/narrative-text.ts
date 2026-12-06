@@ -64,6 +64,13 @@ export const SPEAKERS: Readonly<Record<string, Named | Keyed>> = {
   PASAZERKA: { key: "speaker.pasazerka" },
   DZIECKO: { key: "speaker.dziecko" },
   REKLAMA: { key: "speaker.reklama" },
+  // The metro car's people by what they are (ADR-0117 §6, stage 2).
+  DOKER: { key: "speaker.doker" },
+  STARUSZKA: { key: "speaker.staruszka" },
+  STUDENT: { key: "speaker.student" },
+  GANGER: { key: "speaker.ganger" },
+  KORPO: { key: "speaker.korpo" },
+  KAZNODZIEJA: { key: "speaker.kaznodzieja" },
   KASS: { name: "DJ Kass" },
   YUKI: { key: "speaker.yuki" },
   LEKTORKA: { name: "Tessen Info" },

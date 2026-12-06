@@ -184,6 +184,9 @@ export const backgroundLookOf = (id: number, pool: string | undefined, armed: bo
   return armed ? { ...look, accessories: look.accessories.filter((a) => a.id !== "bag") } : look;
 };
 
+/** The background variant is one of the older ones (grey hair, a bent back): a role may ask for one or refuse it (ADR-0117 §6). */
+export const isAgedVariant = (id: number): boolean => seededAge(id) !== null;
+
 /** The background variant a look seed asks for, 1..BACKGROUND_VARIANTS (independent of the pool's file draw). */
 export const backgroundVariantOf = (look: number): number => 1 + (mix(look ^ 0x1f83d9ab) % BACKGROUND_VARIANTS);
 

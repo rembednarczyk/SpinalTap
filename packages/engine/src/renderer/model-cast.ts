@@ -15,6 +15,8 @@ export interface ModelChoice {
   readonly cast?: CastKey;
   readonly pool?: ModelPoolRole;
   readonly look?: number;
+  /** A woman's or a man's file of the pool (ADR-0117 §6). */
+  readonly body?: "woman" | "man";
 }
 
 const fallbackOf = (view: CharacterDescriptor): CharacterModelKey => {
@@ -29,8 +31,15 @@ const fallbackOf = (view: CharacterDescriptor): CharacterModelKey => {
 };
 
 /** Background roles by the view: the fixer and the ripperdoc are characters of their own, not a pool. */
-const poolOf = (view: CharacterDescriptor): ModelPoolRole | undefined =>
-  view.kind === "enemy" ? view.preset : view.kind === "npc" && view.preset === "civilian" ? (view.driver ? "driver" : "civilian") : undefined;
+const poolOf = (view: CharacterDescriptor): ModelPoolRole | undefined => {
+  if (view.kind === "enemy") return view.preset;
+  if (view.kind !== "npc" || view.preset !== "civilian") return undefined;
+  return view.driver ? "driver" : view.body === "child" ? "child" : "civilian";
+};
+
+/** The build a background character asks of its pool's files: a woman's or a man's; a child's is its own pool. */
+const bodyOf = (view: CharacterDescriptor): "woman" | "man" | undefined =>
+  view.kind === "npc" && (view.body === "woman" || view.body === "man") ? view.body : undefined;
 
 export const modelChoiceOf = (view: CharacterDescriptor): ModelChoice => {
   const fallback = fallbackOf(view);
@@ -41,6 +50,7 @@ export const modelChoiceOf = (view: CharacterDescriptor): ModelChoice => {
     ...(view.cast !== undefined ? { cast: view.cast } : {}),
     ...(pool !== undefined ? { pool } : {}),
     ...(view.look !== undefined ? { look: view.look } : {}),
+    ...(bodyOf(view) !== undefined ? { body: bodyOf(view) } : {}),
   };
 };
 
@@ -72,9 +82,13 @@ export const pickFromPool = (pool: readonly PooledModelSpec[], look: number): Po
 export const resolveModel = (manifest: CharacterModelManifest, choice: ModelChoice): CharacterModelSpec | undefined => {
   const named = choice.cast !== undefined ? manifest.cast?.[choice.cast] : undefined;
   if (named) return named;
-  const pool = choice.pool !== undefined ? (manifest.pools?.[choice.pool] ?? (choice.pool === "driver" ? manifest.pools?.civilian : undefined)) : undefined;
+  const own = choice.pool !== undefined ? manifest.pools?.[choice.pool] : undefined;
+  // The drivers and the children fall back on the passers-by's pool while the manifest has none of their own.
+  const pool = own ?? (choice.pool === "driver" || choice.pool === "child" ? manifest.pools?.civilian : undefined);
   if (pool && choice.look !== undefined) {
-    const drawn = pickFromPool(pool, choice.look);
+    // A role asking for a woman or a man draws among those files alone, while the pool marks any.
+    const fit = choice.body !== undefined ? pool.filter((p) => p.body === choice.body) : [];
+    const drawn = pickFromPool(fit.length > 0 ? fit : pool, choice.look);
     if (drawn) return drawn;
   }
   return manifest[choice.fallback];

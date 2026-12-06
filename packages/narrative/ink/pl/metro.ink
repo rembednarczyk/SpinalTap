@@ -58,7 +58,7 @@ GLOSNIK: Ojamashimasu. Na torach kot. Ruszymy, gdy kot się zgodzi.
 -> END
 
 === metro_ride_9 ===
-PASAZERKA: Słyszałaś? Dziewczyna z wraku sama wybiła Hebi spod myjni.
+PASAZERKA: Słyszałeś? Dziewczyna z wraku sama wybiła Hebi spod myjni.
 PASAZER: Plotki. Tylko o niektórych się śpiewa.
 -> END
 
@@ -91,4 +91,103 @@ PASAZERKA: Na targu pod Zamkiem kupisz wszystko. Nawet pomidora z ziemi.
 
 === metro_ride_16 ===
 PASAZER: W Bystrzycy ryby mają po trzy oczy. Tessen mówi: ulepszenie.
+-> END
+
+=== metro_ride_17 ===
+REKLAMA: Tessen: bezpieczny port, bezpieczny ty.
+DOKER: A ja haruję po dwanaście godzin.
+-> END
+
+=== metro_ride_18 ===
+Ktoś namalował węża na reklamie Kagami. Wąż jest lepiej narysowany.
+-> END
+
+=== metro_ride_19 ===
+Nocna pielęgniarka śpi oparta o szybę, identyfikator jeszcze świeci.
+PASAZER: Niech śpi. Kiedyś mnie zszywała.
+-> END
+
+=== metro_ride_20 ===
+GANGER: Nocny wagon jest nasz. Po północy nikt nie sprawdza biletów.
+-> END
+
+=== metro_ride_21 ===
+GLOSNIK: Prosimy przesunąć się w głąb wagonu.
+PASAZERKA: W jaki głąb? Na dach?
+-> END
+
+=== metro_ride_22 ===
+KORPO: Tak, jadę. Nie, nie spałem. Kagami nie śpi.
+STARUSZKA: Kagami nie, ale ty się kiedyś wyśpisz, synku.
+-> END
+
+=== metro_ride_23 ===
+Z dziury w dachu kapie deszcz do kubka, który ktoś podstawił.
+-> END
+
+=== metro_ride_24 ===
+STARUSZKA: Za moich czasów smog był za darmo. Teraz Kagami sprzedaje filtry.
+STUDENT: W abonamencie, babciu. Co miesiąc.
+-> END
+
+=== metro_ride_25 ===
+GANGER: Kto załatwił naszego kuriera pod myjnią, tego wąż zapamięta.
+-> END
+
+=== metro_ride_26 ===
+PASAZER: Mówią, że Kagami trzyma wspomnienia całego miasta na chipach.
+PASAZERKA: Moje też? Nie pamiętam.
+-> END
+
+=== metro_ride_27 ===
+STARUSZKA: Od tej afery z archiwum Kagami śnią mi się cudze wesela.
+PASAZER: Ma pani szczęście. Mnie cudze podatki.
+-> END
+
+=== metro_ride_28 ===
+STARUSZKA: To ona, ta z wraku. Porządna dziewczyna, mówi dzień dobry.
+-> END
+
+=== metro_ride_29 ===
+Kobieta przyciąga do siebie dziecko i nie patrzy w twoją stronę.
+-> END
+
+=== metro_ride_30 ===
+GANGER: Szacun, siostra. W tym wagonie nikt cię nie ruszy.
+-> END
+
+=== metro_ride_31 ===
+GLOSNIK: Ochrona prosi o zgłaszanie podejrzanych osób.
+PASAZER: Czyli całego wagonu.
+-> END
+
+=== metro_ride_32 ===
+KORPO: Kagami dziękuje za lojalność. Pani wspomnienia są u nas bezpieczne.
+-> END
+
+=== metro_ride_33 ===
+DOKER: Dwanaście godzin na dźwigach, a Tessen potrąca za przerwę na kawę.
+-> END
+
+=== metro_ride_34 ===
+DOKER: Widzisz te dźwigi? Dziadek je stawiał. Teraz są Tessen.
+DZIECKO: A co jest pana?
+DOKER: Tylko kask, dzieciaku.
+-> END
+
+=== metro_ride_35 ===
+STARUSZKA: Na targu pod Zamkiem żywa kura kosztuje więcej niż nerka.
+-> END
+
+=== metro_ride_36 ===
+Grajek gra starą lubelską piosenkę na gitarze z trzema strunami.
+PASAZERKA: Babcia to śpiewała. Jeszcze przed implantami.
+-> END
+
+=== metro_ride_37 ===
+KAZNODZIEJA: Stare Miasto stoi siedemset lat. Nawróćcie się, przetrwa was.
+-> END
+
+=== metro_ride_38 ===
+PASAZERKA: Fontanna leje teraz neonem. Kagami płaci za wodę, my za Kagami.
 -> END

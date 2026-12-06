@@ -55,13 +55,16 @@ export interface CharacterModelSpec {
  * Background roles with a pool of models (ADR-0076). "driver": the street cars' drivers, a civilian's
  * files short enough for the low sports car's roof (ADR-0097, 3.12); without it the civilians'.
  */
-export type ModelPoolRole = "civilian" | "vendor" | "ganger" | "corpo" | "driver";
+export const MODEL_POOL_ROLES = ["civilian", "vendor", "ganger", "corpo", "driver", "child"] as const;
 
-export const MODEL_POOL_ROLES: readonly ModelPoolRole[] = ["civilian", "vendor", "ganger", "corpo", "driver"];
+/** The roles come from the list, so the manifest's reader cannot drop a role the type knows (#1416). */
+export type ModelPoolRole = (typeof MODEL_POOL_ROLES)[number];
 
 /** One file of a background pool, drawn as often as its weight says (default 1). */
 export interface PooledModelSpec extends CharacterModelSpec {
   readonly weight?: number;
+  /** A woman's or a man's file, for a role that asks for one (ADR-0117 §6); none fits either. */
+  readonly body?: "woman" | "man";
 }
 
 /**

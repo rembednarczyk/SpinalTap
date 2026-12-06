@@ -2,7 +2,7 @@ import type { ContractKind } from "../contracts/kinds";
 import { seedHash } from "../math/seed-hash";
 import type { FactionId, ReputationTier } from "../reputation/reputation";
 import type { DayPhase } from "../time/game-clock";
-import { METRO_STATION_IDS, type MetroStationId } from "./wave2";
+import { METRO_STATION_IDS, type MetroArchetype, type MetroRiderActivity, type MetroStationId } from "./wave2";
 import type { WeatherId } from "./weather";
 
 /**
@@ -66,15 +66,29 @@ export interface MetroSceneWhen {
 /** The shortest ride a scene fits: 7, 9 or 11 seconds (one, two or three stops). */
 export type MetroRideLength = 7 | 9 | 11;
 
+/**
+ * A role of a scene (ADR-0117 §6): who in the car says the lines of a speaker code of the knot, or a
+ * silent one its narration points at (the man asleep on his feet, the snake on a neck). The cast of a
+ * storylet (Emily Short): the scene asks for people, the car seats them.
+ */
+export interface MetroSceneRole {
+  /** The ink speaker code of the role's lines (`PASAZERKA`); none for a silent one. */
+  readonly speaker?: string;
+  readonly archetype: MetroArchetype;
+  readonly activity: MetroRiderActivity;
+}
+
 export interface MetroSceneRule {
   /** The ink knot of the scene, in both languages. */
   readonly knot: string;
   readonly minRide: MetroRideLength;
   readonly when: MetroSceneWhen;
+  /** The people of the scene; the loudspeaker and the ads are no one. None: the extras alone. */
+  readonly cast?: readonly MetroSceneRole[];
 }
 
-/** Scenes kept out after they played (ADR-0117 §3). */
-export const METRO_SCENE_MEMORY = 4;
+/** Scenes kept out after they played (ADR-0117 §3; 4 in stage 1, 6 since stage 2 with over 30 scenes). */
+export const METRO_SCENE_MEMORY = 6;
 
 /** Subtitle reading speed (Netflix Timed Text Style Guide, adult English: up to 20 characters a second). */
 export const METRO_READ_CPS = 20;

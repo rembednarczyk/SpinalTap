@@ -43,7 +43,10 @@ describe("a game loaded in the metro car", () => {
     session.step(EMPTY_INPUT);
     // The departure hands the ride to the renderer.
     expect(session.sim.domain.metro.ride).toMatchObject({ from: "shinsekai", to: "kanal" });
-    expect(render.rides.at(-1)).toEqual({ from: "shinsekai", to: "kanal", seconds: RIDE });
+    expect(render.rides.at(-1)).toMatchObject({ from: "shinsekai", to: "kanal", seconds: RIDE });
+    // With the riders of the car (ADR-0117 §6). The first ride of a game: a load in the car seats the same ones (same seed, empty memory).
+    const cast = render.rides.at(-1)!.cast;
+    expect(cast).toBeDefined();
 
     // Two seconds into the ride, saved and loaded.
     for (let i = 0; i < 2 * SIM_HZ; i++) session.step(EMPTY_INPUT);
@@ -57,6 +60,7 @@ describe("a game loaded in the metro car", () => {
     const back = render.rides.at(-1);
     expect(back).toMatchObject({ from: "shinsekai", to: "kanal" });
     expect(back!.seconds).toBeCloseTo(RIDE - 2, 1);
+    expect(back!.cast).toEqual(cast);
     // The ride screen and the car's sound, as after a departure; no save in the car.
     expect(ui.getState().metroRide).toMatchObject({ fromName: METRO_STATION_NAMES.shinsekai, toName: METRO_STATION_NAMES.kanal });
     expect(ui.getState().metroRide!.progress).toBeCloseTo(2 / RIDE, 1);
