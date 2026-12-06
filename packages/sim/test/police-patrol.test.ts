@@ -1,0 +1,255 @@
+import { type DomainEvents, GAME_SECONDS_PER_REAL_SECOND, hm } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { Simulation, ground, type Entity } from "../src";
+import { TRAFFIC_ROUTES, pointAt, projectOn } from "../src/content/traffic";
+import type { SimContext } from "../src/world/context";
+import { PATROL_ID_BASE, patrolAt, patrolBeats, patrolId, patrolPlan } from "../src/world/police-patrol";
+import { contentSlotOf } from "../src/world/tile-entity-ids";
+import { PASSERBY_ID_BASE } from "../src/world/stream-catalog";
+import { POLICE_CAR_ID } from "../src/world/vehicle/police-car";
+import { VEHICLE_ID_BASE, VEHICLE_IDS_PER_ROUTE, lanePose, timetable, vehicleCount } from "../src/world/traffic";
+import { carToTake } from "../src/systems/vehicle-system";
+import { collect, run, teleportPlayer } from "./helpers";
+
+/*
+ * Tessen's patrol cars on their beats (ADR-0116 stage 4), in Lublin: two beats in each district with car
+ * lanes, off the Rynek and the deptak; their ids clear of the traffic's and the tiles'; where a patrol is,
+ * is its timetable, a pure function of the seed and the clock, so a load puts it back where it was and the
+ * save holds nothing of it; the traffic keeps its gap behind a patrol; its crew seeing her costs heat 1
+ * with Tessen hostile, makes it keep behind her some 10 s with Tessen wary, and does nothing otherwise.
+ */
+
+type Vehicle = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
+
+const SEED = 3;
+const TURYSTYCZNA = patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Turystyczna")!.unit;
+/** Staszica's beat: a residential street turned round at its dead end, one lane each way. */
+const STASZICA = patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Stanisława Staszica")!.unit;
+
+const skipTo = (sim: Simulation, minute: number): void => {
+  const now = Math.floor((sim.clock.seconds % 86400) / 60);
+  const minutes = (minute - now + 1440) % 1440;
+  if (minutes > 0) sim.enqueue({ type: "wait", minutes });
+  sim.step();
+};
+
+/**
+ * A game of `seed` with Tessen's standing at `tessen`, saved and loaded with the full traffic, past `hour`
+ * (8:00) at the first minute its patrol `unit` (Turystyczna's) is mid-lane (a game minute is a second of the timetables).
+ */
+const game = (tessen: number, seed = SEED, unit = TURYSTYCZNA, room = 250, hour = 8): Simulation => {
+  const sim = Simulation.create({ seed, crowd: "off", traffic: "off" });
+  skipTo(sim, hm(hour));
+  const length = TRAFFIC_ROUTES[patrolPlan(seed, unit).route]!.length;
+  const mid = (k: number) => patrolAt(seed, unit, { seconds: sim.clock.seconds + k * 60 }).s;
+  const k = Array.from({ length: 60 }, (_, i) => i).find((i) => mid(i) > 40 && mid(i) < length - room)!;
+  if (k > 0) sim.enqueue({ type: "wait", minutes: k });
+  sim.step();
+  const snap = sim.snapshot(null, "test", "");
+  return Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, reputation: { ...snap.domain.reputation, tessen } } }, undefined, "off", "high");
+};
+
+const patrol = (sim: Simulation, unit: number): Vehicle | undefined => [...sim.world].find((e): e is Vehicle => e.id === patrolId(unit) && e.vehicle !== undefined);
+
+/** She stands on a lane `s` m along it, facing `turn` off its way. */
+const standOn = (sim: Simulation, route: number, s: number, turn: number): void => {
+  const p = lanePose(TRAFFIC_ROUTES[route]!, s);
+  teleportPlayer(sim, ground(p.x, p.z, 0.05), p.yaw + turn);
+};
+
+/**
+ * She waits for patrol `unit` 60 m ahead of where its timetable puts it, her back to it (a vehicle comes
+ * onto the street only out of her sight, and where its lane has room: on Turystyczna's two lanes a car of
+ * the lane beside can keep it off for some seconds), then stands `ahead` m before it on its lane, facing
+ * `turn` off the lane's way (0: along it, her back to it).
+ */
+const before = (sim: Simulation, unit: number, ahead: number, turn = 0): Vehicle => {
+  const at = patrolAt(sim.seed, unit, sim.clock);
+  standOn(sim, at.route, at.s + 60, 0);
+  for (let i = 0; i < 900 && !patrol(sim, unit); i++) sim.step();
+  const p = patrol(sim, unit)!;
+  standOn(sim, at.route, p.vehicle.s + ahead, turn);
+  return p;
+};
+const vehicles = (sim: Simulation): Vehicle[] => [...sim.world].filter((e): e is Vehicle => e.vehicle !== undefined);
+
+describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
+  it("two beats in each district with car lanes, on two streets, none in the Old Town; off the Rynek and the pedestrian streets", () => {
+    const beats = patrolBeats();
+    const by = (d: string) => beats.filter((b) => b.district === d).map((b) => TRAFFIC_ROUTES[b.route]!.street);
+    expect(by("shinsekai-7")).toHaveLength(2);
+    expect(by("targ")).toHaveLength(2);
+    expect(by("doki")).toHaveLength(2);
+    expect(by("kanal")).toEqual([]);
+    for (const d of ["shinsekai-7", "targ", "doki"]) expect(new Set(by(d)).size).toBe(2);
+    const deliveries = TRAFFIC_ROUTES.filter((r) => r.use === "deliveries");
+    for (const b of beats) {
+      const r = TRAFFIC_ROUTES[b.route]!;
+      expect(r.use, r.id).toBe("cars");
+      expect(r.ownWay ?? r.then, r.id).toBeUndefined();
+      expect(r.length).toBeGreaterThanOrEqual(150);
+      // The Rynek and the deptak by the clinic (the car lanes' own test), and no stretch down a pedestrian street:
+      // within 3 m of a delivery van's lane for no longer than a crossing.
+      expect(projectOn(r.points, 575, -65).d, r.id).toBeGreaterThan(100);
+      expect(projectOn(r.points, 321, -80).d, r.id).toBeGreaterThan(100);
+      let along = 0;
+      for (let s = 0; s <= r.length; s += 1) {
+        const p = pointAt(r.points, s);
+        along = deliveries.some((d) => projectOn(d.points, p.x, p.z).d < 3) ? along + 1 : 0;
+        expect(along, `${r.id} at ${s}`).toBeLessThanOrEqual(8);
+      }
+    }
+  });
+
+  it("their ids lie in their own range: above every lane's of the traffic, below Tessen's parked car and the passers-by, off the tiles' slots", () => {
+    const ids = patrolBeats().map((b) => patrolId(b.unit));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(id).toBeGreaterThanOrEqual(PATROL_ID_BASE);
+      expect(id).toBeGreaterThan(VEHICLE_ID_BASE + TRAFFIC_ROUTES.length * VEHICLE_IDS_PER_ROUTE);
+      expect(id).toBeLessThan(POLICE_CAR_ID);
+      expect(id).toBeLessThan(PASSERBY_ID_BASE);
+      expect(contentSlotOf(id)).toBeNull();
+    }
+  });
+
+  it("where a patrol is, is its timetable: the same after a load, and the save holds nothing of it", () => {
+    // The game, and the same game with no traffic at all, step by step alike.
+    const [sim, quiet] = [game(0), Simulation.fromSnapshot(game(0).snapshot(null, "test", ""))];
+    const start = patrolAt(SEED, TURYSTYCZNA, sim.clock);
+    for (const g of [sim, quiet]) standOn(g, start.route, start.s + 60, 0);
+    for (let i = 0; i < 900 && !patrol(sim, TURYSTYCZNA); i++) for (const g of [sim, quiet]) g.step();
+    const p = patrol(sim, TURYSTYCZNA)!;
+    expect(p.view).toMatchObject({ kind: "vehicle", model: "tessen-hover" });
+    const plan = patrolPlan(SEED, TURYSTYCZNA);
+    // On it, but for the step it drove since it came: the traffic's own (11 m/s, 0.19 m a step).
+    expect(Math.abs(p.vehicle.s - timetable(plan, sim.clock).s)).toBeLessThan(0.25);
+    for (const g of [sim, quiet]) standOn(g, start.route, p.vehicle.s + 70, 0);
+    for (const g of [sim, quiet]) run(g, 30);
+    // It saves the same bytes: nothing of the patrol (nor of the traffic) is in the save.
+    const save = sim.snapshot(null, "test", "");
+    expect(JSON.stringify(save)).toBe(JSON.stringify(quiet.snapshot(null, "test", "")));
+    // Loaded, it comes back where the game it was saved from has it.
+    const loaded = Simulation.fromSnapshot(save, undefined, "off", "high");
+    for (let i = 0; i < 300 && !patrol(loaded, TURYSTYCZNA); i++) for (const g of [sim, loaded]) g.step();
+    const [mine, again] = [patrol(sim, TURYSTYCZNA)!, patrol(loaded, TURYSTYCZNA)!];
+    expect(again.position.x).toBeCloseTo(mine.position.x, 3);
+    expect(again.position.z).toBeCloseTo(mine.position.z, 3);
+    // Away from her it is its timetable: the pure function of the seed and the clock.
+    const at = patrolAt(SEED, TURYSTYCZNA, loaded.clock);
+    expect(Math.abs(again.vehicle.s - at.s)).toBeLessThan(0.25);
+    const later = patrolAt(SEED, TURYSTYCZNA, { seconds: loaded.clock.seconds + 10 * GAME_SECONDS_PER_REAL_SECOND });
+    expect(later.s).toBeCloseTo((at.s + plan.speed * 10) % TRAFFIC_ROUTES[plan.route]!.length, 6);
+  });
+
+  it("Tessen hostile, a patrol seeing her: heat 1 with Tessen hunting, no crime", () => {
+    const sim = game(-60);
+    const heat = collect<DomainEvents["HeatChanged"]>(sim, "HeatChanged");
+    const crimes = collect<DomainEvents["CrimeReported"]>(sim, "CrimeReported");
+    before(sim, TURYSTYCZNA, 30);
+    for (let i = 0; i < 360 && sim.domain.heat.level === 0; i++) sim.step();
+    expect(sim.domain.heat).toMatchObject({ level: 1, faction: "tessen", searching: false });
+    expect(heat).toHaveLength(1);
+    expect(heat[0]).toMatchObject({ level: 1, previous: 0, faction: "tessen" });
+    expect(crimes).toEqual([]);
+    // Still in its sight, the hunt keeps its contact: no search, no other change of the heat.
+    run(sim, 60);
+    expect(sim.domain.heat).toMatchObject({ level: 1, searching: false });
+    expect(heat).toHaveLength(1);
+  });
+
+  it("Tessen hostile, her behind the patrol out of its sight: nothing", () => {
+    const sim = game(-60);
+    const p = before(sim, TURYSTYCZNA, -12, Math.PI);
+    run(sim, 300);
+    expect(sim.domain.heat.level).toBe(0);
+    expect(p.vehicle.patrol?.seen).toBe(0);
+  });
+
+  it("Tessen wary: the patrol slows down and keeps behind her some 10 s with no heat, then drives on, back on its timetable out of sight", () => {
+    // On a street of one lane each way: on Turystyczna's two lanes a car of the lane beside drives level with
+    // where its timetable has it, and it lands there (RESYNC) only once that one has gone on (the traffic's own rule).
+    const sim = game(-30, SEED, STASZICA, 150);
+    const p = before(sim, STASZICA, 30);
+    const tt = () => timetable(patrolPlan(SEED, STASZICA), sim.clock).s;
+    const her = projectOn(TRAFFIC_ROUTES[p.vehicle.route]!.points, sim.player()!.position.x, sim.player()!.position.z).s;
+    let steps = 0;
+    let lag = 0;
+    for (let i = 0; i < 1200; i++) {
+      sim.step();
+      const w = p.vehicle.patrol!;
+      if (w.follow <= 0 && steps > 0) break;
+      if (w.follow <= 0) continue;
+      // Following, she looks aside: at its end she sees neither it nor where its timetable has it.
+      if (steps++ === 0) teleportPlayer(sim, sim.player()!.position, sim.player()!.yaw + Math.PI / 2);
+      lag = tt() - p.vehicle.s;
+      // It keeps behind her (her standing on its way): it never goes round her as it would after 2.5 s.
+      expect(her - p.vehicle.s).toBeGreaterThan(p.vehicle.half.l);
+    }
+    expect(steps / 60).toBeCloseTo(10, 0);
+    expect(sim.domain.heat.level).toBe(0);
+    expect(lag).toBeGreaterThan(40);
+    for (let i = 0; i < 120 && Math.abs(tt() - p.vehicle.s) > 1; i++) sim.step();
+    expect(Math.abs(tt() - p.vehicle.s)).toBeLessThan(1);
+    expect(p.vehicle.patrol).toMatchObject({ follow: 0, cap: Infinity });
+  });
+
+  it("keeps its beat at night, when its lane's own vehicles have gone for the hour (3:00 on Staszica)", () => {
+    const sim = game(0, SEED, STASZICA, 150, 3);
+    // At 3:00 Staszica's lane drives none of its own: a lane's vehicle past the hour's count goes out of sight.
+    expect(vehicleCount(SEED, patrolPlan(SEED, STASZICA).route, "high", sim.clock)).toBe(0);
+    // Her back to it: out of her sight, a lane's spare vehicle would go at the next look and come back new.
+    const p = before(sim, STASZICA, 30);
+    for (let i = 0; i < 300; i++) {
+      sim.step();
+      expect(patrol(sim, STASZICA)).toBe(p);
+    }
+  });
+
+  it("Tessen neutral: a patrol seeing her does nothing, and its crew takes no fright at a shot", () => {
+    const sim = game(0);
+    const p = before(sim, TURYSTYCZNA, 30);
+    let capped = 0;
+    for (let i = 0; i < 360; i++) {
+      sim.step();
+      if (p.vehicle.patrol!.cap < Infinity) capped++;
+    }
+    expect(capped).toBe(0);
+    expect(p.vehicle.patrol?.seen).toBe(0);
+    expect(sim.domain.heat.level).toBe(0);
+    // A shot 10 m off: a car of the street stops dead or speeds off (ADR-0050), the patrol drives on.
+    sim.bus.emit("Disturbance", { kind: "gunshot", at: { ...p.position, x: p.position.x + 10 }, radius: 60, sourceId: 1 });
+    sim.step();
+    expect(p.vehicle.panic).toBeNull();
+  });
+
+  it("the traffic keeps its gap behind a patrol keeping behind her, and nobody takes a patrol car (median of three seeds)", () => {
+    // Seeds whose patrol comes onto the street within a few seconds (with 7 a car of the lane beside keeps it off for 16 s).
+    const gaps = [3, 5, 9].map((seed) => {
+      const sim = game(-30, seed);
+      const p = before(sim, TURYSTYCZNA, 30);
+      let least = Infinity;
+      let queued = 0;
+      // Six seconds of its keeping behind her: the car behind it comes up and queues within three.
+      for (let i = 0, kept = 0; i < 900 && kept < 360; i++) {
+        sim.step();
+        if (!(p.vehicle.patrol!.follow > 0)) continue;
+        kept++;
+        for (const v of vehicles(sim)) {
+          if (v === p || v.vehicle.route !== p.vehicle.route || v.vehicle.s > p.vehicle.s || p.vehicle.s - v.vehicle.s > 40) continue;
+          least = Math.min(least, p.vehicle.s - v.vehicle.s - p.vehicle.half.l - v.vehicle.half.l);
+          if (v.vehicle.v < 0.1) queued++;
+        }
+        // Standing, its crew in it: she by its side takes no car of it.
+        if (p.vehicle.v > 0.1) continue;
+        const [tx, tz] = [Math.sin(p.yaw), Math.cos(p.yaw)];
+        const side = { ...p.position, x: p.position.x + tz * (p.vehicle.half.w + 0.5), z: p.position.z - tx * (p.vehicle.half.w + 0.5) };
+        expect(carToTake({ world: sim.world } as SimContext, { ...sim.player()!, position: side })).not.toBe(p);
+      }
+      expect(queued, `seed ${seed}`).toBeGreaterThan(0);
+      return least;
+    });
+    const median = [...gaps].sort((a, b) => a - b)[1]!;
+    expect(median).toBeGreaterThanOrEqual(1.5);
+  });
+});
