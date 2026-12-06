@@ -5,7 +5,7 @@ import { chestOf, clearShot, eyeOf } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { isEngaged, noteViolence } from "../world/street";
 import { playerHeld } from "../world/takedown";
-import { freshDowned } from "../world/bodies";
+import { bagPastBody, freshDowned } from "../world/bodies";
 import { awarenessOf } from "./ai/ganger-perception";
 import { seenCommitting } from "./crime-system";
 import { fillMagazine } from "../world/player-weapon";
@@ -136,9 +136,6 @@ const breakFree = (target: Target, player: Entity): void => {
   target.ai.lastKnown = { ...player.position };
 };
 
-/** How far past the body (away from her) the bag of one knocked out lies (G-918). */
-const BAG_PAST_BODY = 0.8;
-
 /**
  * Knocked out: down until an NPC finds it and wakes it (the body watch), knowing where the player
  * stood. Its mind is wiped: it no longer counts as fighting (the RAM, the activities, the
@@ -153,11 +150,7 @@ const knockOut = (ctx: SimContext, target: Target, player: Entity, fought: boole
   // knocking out is worth as much as killing, without the kill's experience.
   // Past the body as she sees it, so the body's own key (another takedown, carrying, hiding) stays nearer.
   if (target.enemy && target.key) {
-    const dx = target.position.x - player.position.x;
-    const dz = target.position.z - player.position.z;
-    const d = Math.hypot(dx, dz) || 1;
-    const at = { x: target.position.x + (dx / d) * BAG_PAST_BODY, y: target.position.y, z: target.position.z + (dz / d) * BAG_PAST_BODY };
-    dropEnemyLoot(ctx, target, true, at);
+    dropEnemyLoot(ctx, target, true, bagPastBody(target.position, player.position));
     raiseFlag(ctx, lootedFlag(target.key));
   }
   hold(target);

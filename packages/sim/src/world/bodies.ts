@@ -16,6 +16,22 @@ export const NO_ROOM_PROMPT = "prompt.body.no-room";
 
 export type Body = Entity & { downed: DownedBody };
 
+/** How far past a body (away from where she stood) its bag lies (G-918, ADR-0119 E1). */
+export const BAG_PAST_BODY = 0.8;
+
+/**
+ * Where an enemy's bag lies by its body: past it as she sees it from `from`, so from her side the
+ * body's own key (a takedown, carrying, hiding) stays nearer and the bag is reached round it; under
+ * it when she stood on it. Knocked out (G-918) and, until stage E3 puts the loot on the body, dead
+ * (ADR-0119 E1): a bag under the body would lose every tie to it.
+ */
+export const bagPastBody = (body: Entity["position"], from: DownedBody["playerAt"]): Entity["position"] => {
+  const dx = body.x - from.x;
+  const dz = body.z - from.z;
+  const d = Math.hypot(dx, dz) || 1;
+  return { x: body.x + (dx / d) * BAG_PAST_BODY, y: body.y, z: body.z + (dz / d) * BAG_PAST_BODY };
+};
+
 /** A fresh body's state: nobody has seen it, it lies where it fell; a corpse's with its death (ADR-0119). */
 export const freshDowned = (playerAt: DownedBody["playerAt"], fought: boolean, dead = false, death?: CorpseDeath): DownedBody => ({
   playerAt: { ...playerAt },

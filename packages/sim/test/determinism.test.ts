@@ -82,8 +82,9 @@ describe("determinism on the test floor", () => {
     // at 55 the run hashes to 3e2e2aaf, the golden of before.
     // Every death leaves a corpse (ADR-0119 E1): the floor's gangers she kills lie on as bodies (in the
     // save's entities with `downed`, found and fled from by the street); without the rule, at version 56,
-    // the run hashes to 952706f0, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"43b64f8f"`);
+    // the run hashes to 952706f0, the golden of before. Their bags lie past their bodies as she saw
+    // them die (the rule of one knocked out, G-918), not under them: with the bags under, 43b64f8f.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"5666f917"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {

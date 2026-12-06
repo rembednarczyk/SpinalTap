@@ -3,7 +3,7 @@ import { deriveRandom } from "../rng/derive-random";
 import type { Entity } from "../world/components";
 import type { System } from "../world/context";
 import { applyReputationCause, clearContract, dropLoot, lowerFlag, raiseFlag } from "../world/domain-ops";
-import { corpseOf, freshDowned } from "../world/bodies";
+import { bagPastBody, corpseOf, freshDowned } from "../world/bodies";
 import { capCorpses } from "../world/corpses";
 import { inCreationOrder } from "../world/ordering";
 import { grantXp, noteFight } from "../world/progression-ops";
@@ -135,7 +135,8 @@ export const deathSystem: System = {
       if (e.faction && (e.lastHitBy === undefined || e.lastHitBy === playerId)) applyReputationCause(ctx, { type: "member-killed", faction: e.faction, how: killContext(ctx, e) });
       // A fight of her style (ADR-0059): what dealt the last blow, unless hacked or knocked out first.
       if (byPlayer && e.enemy && e.lastHitStyle) noteFight(ctx, e, e.lastHitStyle);
-      dropEnemyLoot(ctx, e, byPlayer);
+      // Its bag past its body as she saw it die, not under it (ADR-0119 E1, as a knocked out one's, G-918).
+      dropEnemyLoot(ctx, e, byPlayer, corpse ? bagPastBody(e.position, corpse.downed.playerAt) : e.position);
       // An enemy the player took down (ADR-0059), by its level against hers.
       if (byPlayer && e.enemy) {
         const level = ctx.state.domain.progression.level;
