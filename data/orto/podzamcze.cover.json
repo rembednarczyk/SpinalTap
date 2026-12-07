@@ -21,151 +21,163 @@
       "cell": "podzamcze-0-0",
       "flight": "2025-04",
       "service": "HighResolution",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-0-0",
       "flight": "2024-06",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-0-0",
       "flight": "2023-09",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-1-0",
       "flight": "2025-04",
       "service": "HighResolution",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-1-0",
       "flight": "2024-06",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-1-0",
       "flight": "2023-09",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-2-0",
       "flight": "2025-04",
       "service": "HighResolution",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-2-0",
       "flight": "2024-06",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-2-0",
       "flight": "2023-09",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-0-1",
       "flight": "2025-04",
       "service": "HighResolution",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-0-1",
       "flight": "2024-06",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-0-1",
       "flight": "2023-09",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-1-1",
       "flight": "2025-04",
       "service": "HighResolution",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-1-1",
       "flight": "2024-06",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-1-1",
       "flight": "2023-09",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-2-1",
       "flight": "2025-04",
       "service": "HighResolution",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-2-1",
       "flight": "2024-06",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-2-1",
       "flight": "2023-09",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-11"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-0-2",
       "flight": "2025-04",
       "service": "HighResolution",
-      "fetched": "2026-11-23"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-0-2",
       "flight": "2024-06",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-23"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-0-2",
       "flight": "2023-09",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-23"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-1-2",
       "flight": "2025-04",
       "service": "HighResolution",
-      "fetched": "2026-11-23"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-1-2",
       "flight": "2024-06",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-23"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-1-2",
       "flight": "2023-09",
       "service": "StandardResolutionTime",
-      "fetched": "2026-11-23"
+      "fetched": "2026-11-30"
     },
     {
       "cell": "podzamcze-2-2",
       "flight": "2025-04",
       "service": "HighResolution",
-      "fetched": "2026-11-23"
+      "fetched": "2026-11-30"
+    },
+    {
+      "cell": "podzamcze-2-2",
+      "flight": "2024-06",
+      "service": "StandardResolutionTime",
+      "fetched": "2026-11-30"
+    },
+    {
+      "cell": "podzamcze-2-2",
+      "flight": "2023-09",
+      "service": "StandardResolutionTime",
+      "fetched": "2026-11-30"
     }
   ],
   "thresholds": {

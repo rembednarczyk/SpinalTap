@@ -1,5 +1,6 @@
 {"header":{"source":"api.openstreetmap.org/api/0.6/nodes","license":"ODbL 1.0, © OpenStreetMap contributors","of":"the placed trees (the plan's and the extract's furniture) with a genus, species or taxon","row":["id","genus","species","taxon","leaf_type"]},
 "trees":[
+["n12248972460","Tilia","Tilia cordata","","broadleaved"],
 ["n12248972492","Rhamnus","Rhamnus cathartica","","broadleaved"],
 ["n1929177005","Populus","Populus alba","","broadleaved"],
 ["n4934090623","Quercus","Quercus robur","","broadleaved"],
