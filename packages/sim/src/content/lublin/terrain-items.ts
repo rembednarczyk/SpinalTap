@@ -54,7 +54,8 @@ export const decksNear = (box: Box, reach = CONTEXT): readonly GroundDeck[] => M
 const steps = perChunk((c) => stepRamps([c], 3, 1.5, rawHeight));
 const abutments = perChunk((c) => deckEndRamps(ownDecks(c), decksNear(c.bounds), flightSegments(MAP_REACH.near(c.bounds, CONTEXT)), rawHeight));
 const flightTops = perChunk((c) => flightTopRampsOf(ownFlights(c), decksNear(c.bounds), rawHeight));
-const flightRamps = perChunk((c) => flightRampsOf(ownFlights(c), rawHeight));
+/** A chunk's flights' ramps (`FLIGHT_RAMPS` in the table's order), of the flights it lists first: within `LISTED_OVERHANG` of its bounds. */
+export const chunkFlightRamps = perChunk((c) => flightRampsOf(ownFlights(c), rawHeight));
 const ways = perChunk((c): readonly SteepWay[] => steepWays([c]).filter((w) => firstListing(MAP_REACH, c, 2 * LISTED_OVERHANG, (k) => k !== c && (k.steepWays ?? []).some((o) => o.id === w.id))));
 
 const byHeight = (ramps: readonly Ramp[]): Ramp[] => [...ramps].sort((p, q) => p.ya - q.ya);
@@ -68,7 +69,7 @@ export const rampsNear = (box: Box): Ramp[] => {
   return [...near.flatMap(steps), ...byHeight(near.flatMap(abutments)), ...near.flatMap(flightTops), ...ALCHEMIA_RAMPS];
 };
 /** The flights' ramps that may reach a box, in the order of `FLIGHT_RAMPS`. */
-export const flightRampsNear = (box: Box): Ramp[] => MAP_REACH.near(box, ITEM_REACH).flatMap(flightRamps);
+export const flightRampsNear = (box: Box): Ramp[] => MAP_REACH.near(box, ITEM_REACH).flatMap(chunkFlightRamps);
 /** The steep ways that may lie in a box, in the order of `STEEP_WAYS`. */
 export const waysNear = (box: Box): readonly SteepWay[] => MAP_REACH.near(box, LISTED_OVERHANG).flatMap(ways);
 
@@ -80,7 +81,7 @@ export const waysNear = (box: Box): readonly SteepWay[] => MAP_REACH.near(box, L
  */
 export const RAMPS: readonly Ramp[] = lazyArray(() => [...MAP_CHUNKS.flatMap(steps), ...byHeight(MAP_CHUNKS.flatMap(abutments)), ...MAP_CHUNKS.flatMap(flightTops), ...ALCHEMIA_RAMPS]);
 /** Ramps along the flights the terrain climbs against their `incline` (G-236, T-131), laid last on a finer grid (`terrain.ts`). */
-export const FLIGHT_RAMPS: readonly Ramp[] = lazyArray(() => MAP_CHUNKS.flatMap(flightRamps));
+export const FLIGHT_RAMPS: readonly Ramp[] = lazyArray(() => MAP_CHUNKS.flatMap(chunkFlightRamps));
 /** The stretches of the ways walked on foot too steep on the terrain (G-755), laid last at an even grade on the flights' finer grid (`terrain.ts`). */
 export const STEEP_WAYS: readonly SteepWay[] = lazyArray(() => MAP_CHUNKS.flatMap(ways));
 

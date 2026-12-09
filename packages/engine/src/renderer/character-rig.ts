@@ -71,8 +71,8 @@ export interface CharacterRig {
   staggerTotal: number;
   /** Arms hang slightly away from the body (radians around Z). */
   readonly armSpread: number;
-  /** Left arm held in a fixed pose (shoulder X, elbow X), e.g. holding an umbrella. */
-  readonly leftHold: readonly [number, number] | null;
+  /** Left arm held in a fixed pose (shoulder X, elbow X), e.g. holding an umbrella; null under an imported model, which does not show the umbrella. */
+  leftHold: readonly [number, number] | null;
   phase: number;
   /** Forward stoop of the body at rest (radians around X), e.g. an old woman's bent back. */
   stoop: number;
