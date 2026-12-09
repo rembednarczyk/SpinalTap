@@ -2971,7 +2971,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ### G-1176 Światła drona tylko w dół: z dachów niewidoczne
 - Ważność: S4 · Zasięg: drony patrolu i reklamowe nad ulicą (47-56 m), widok z dachu albo wyżej niż dron
-- Opis: Weryfikacja #1480 (k1480c): po G-1155 wszystkie lampy drona patrzą w dół, brak górnego beacona (lotnictwo ma górny i dolny), więc gracz wyżej niż dron nie widzi świateł pozycyjnych. Do decyzji użytkownika: dodać górny beacon. Poboczne: wybór stopy dla pasków reklamy pozwala przesunąć pasek wzdłuż ekranu bez czerwonego testu (sprzed G-1155)
+- Opis: Weryfikacja #1480 (k1480c): po G-1155 wszystkie lampy drona patrzą w dół, brak górnego beacona (lotnictwo ma górny i dolny), więc gracz wyżej niż dron nie widzi świateł pozycyjnych. Decyzja użytkownika 9.12: dodać górny beacon (docs/decyzje.md). Poboczne: wybór stopy dla pasków reklamy pozwala przesunąć pasek wzdłuż ekranu bez czerwonego testu (sprzed G-1155)
 - Status: zgłoszone
 - Pakiet właściciela: engine (drones), tools/city_drones.py
 - Test przyjęcia: drone-lights.test.ts: dron ma co najmniej jedno światło widoczne z góry (soczewka patrzy w górę)
