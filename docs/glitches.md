@@ -2844,12 +2844,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1155 Diody drona wiszą obok modelu jako kwadraty i nie błyskają
-- Ważność: S3 · Zasięg: drony w całym mieście (zrzut użytkownika 6.12: Krakowskie Przedmieście, dron z czerwonym pancerzem)
-- Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/dron-diody-6-12.jpg): światła drona (zielone i czerwone diody) są osobnymi kwadratami odsuniętymi od bryły, a nie częścią modelu, i świecą stale. Oczekiwane: diody wkomponowane w model (w ramiona i obudowę silników, kadłub), światła pozycyjne błyskają (lotnictwo: stałe czerwone i zielone na burtach plus białe lub czerwone błyski antykolizyjne). Dziś drone-lenses.ts wycina światła modelu i rysuje je jako soczewki, a błyska tylko pasek patrolu; światła na wentylatorach są stałe. Do sprawdzenia: przesunięcie soczewek względem bryły (skala, LOD blisko i daleko, model tools/city_drones.py). Test przyjęcia: każda soczewka leży na powierzchni swojej części modelu (odległość od siatki poniżej kilku cm), światła antykolizyjne błyskają (test fazy w czasie), zrzut drona blisko i z ulicy przed i po.
-- Status: w PR #1480; wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-1156 Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
 - Ważność: S4 · Zasięg: Podzamcze, (1065,5; 449,3), jedno auto
 - Opis: kerbCars stawia auto (p264) przy krawężniku Ruskiej w228683887/w173071058 tam, gdzie odchodzi bezimienna łącznica w216655518 (lanes=1, prawoskręt); środek auta 0,28 m od jej osi. Łącznica nie ma w grze pasa ani ruchu (T-047), więc dziś nie blokuje; po poprawce T-047 tak. Przyczyna: kerbCars pomija drogi spoza ROAD_CHAINS (bezimienne *_link). Proponowana kontrola skanu parked-car-on-lane (k1469, przegląd #1469): baza 7 aut, w tym p264; wariant tylko łącznice i drogi z lanes: 1 auto. Uwagi k1469 do static-car-on-lane na później: przejazdy przez budynek (tunnel=building_passage) liczyć jak drogę otwartą; auto pod mostem daje fałszywy alarm (2 mosty); przy lanes i width brać width jak import.
@@ -2974,6 +2968,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (city_vehicle_hover), packages/app/public/city/vehicles
 - Test przyjęcia: skan vehicle-closeup-door bez klucza veh-tessen-hi
+
+### G-1176 Światła drona tylko w dół: z dachów niewidoczne
+- Ważność: S4 · Zasięg: drony patrolu i reklamowe nad ulicą (47-56 m), widok z dachu albo wyżej niż dron
+- Opis: Weryfikacja #1480 (k1480c): po G-1155 wszystkie lampy drona patrzą w dół, brak górnego beacona (lotnictwo ma górny i dolny), więc gracz wyżej niż dron nie widzi świateł pozycyjnych. Do decyzji użytkownika: dodać górny beacon. Poboczne: wybór stopy dla pasków reklamy pozwala przesunąć pasek wzdłuż ekranu bez czerwonego testu (sprzed G-1155)
+- Status: zgłoszone
+- Pakiet właściciela: engine (drones), tools/city_drones.py
+- Test przyjęcia: drone-lights.test.ts: dron ma co najmniej jedno światło widoczne z góry (soczewka patrzy w górę)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
