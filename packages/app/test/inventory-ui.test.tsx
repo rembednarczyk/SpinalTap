@@ -2,7 +2,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { mountGame, run, unmountGame } from "./game-ui";
-import { giveKaitoPistol } from "./story-helpers";
+import { giveKaitoPistol, pastBag } from "./story-helpers";
 
 /** The weapon strip and the loot bag on the real UI (formerly e2e/inventory.spec.ts, ADR-0046). */
 const start = () => {
@@ -44,7 +44,8 @@ describe("weapon strip and loot in the game", () => {
     const bag = session.sim.domain.loot.containers.find((c) => c.key === "loot:guard");
     expect(bag?.key).toBe("loot:guard");
     const before = seki.state().eddies;
-    run(() => seki.teleport(bag!.position.x, bag!.position.z - 1));
+    // Past the bag: its corpse lies by it, nearer her side (ADR-0119 E1).
+    run(() => seki.teleport(...pastBag(session, "guard")));
     step(1);
     expect(screen.getByTestId("prompt").textContent).toContain("Search");
     step(1, { interact: true });

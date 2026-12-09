@@ -257,6 +257,7 @@ const shortCircuit = (ctx: SimContext, player: Entity, target: Entity): void => 
     target.health = applyDamage(target.health, damage);
     target.lastHitBy = player.id;
     target.lastHitStyle = "quickhack";
+    target.lastHitCause = "hack";
     const ai = target.ai;
     if (ai && !ai.alerted) {
       // Hurt by something it cannot see: it looks around where it stands (seeing the player alerts it).

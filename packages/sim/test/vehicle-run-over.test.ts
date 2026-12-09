@@ -94,15 +94,18 @@ describe("a struck resident of the crowd (ADR-0118, ADR-0041)", () => {
       for (let i = 0; i < 60 * 6 && sim.world.has(w); i++) {
         sim.step(press({ moveZ: -1 }));
         sync.sync(sim.world, 1);
-        if (!w.struck) break;
+        // Killed, it leaves the world: its corpse lies on under its id (ADR-0119 E1).
+        if (!w.struck || !sim.world.has(w)) break;
         // The throw's plan for the ragdoll, the old clip laid along it meanwhile (`poseAtCar`, not the crowd's puppet).
         const t = transforms.get(w.id)!;
         expect(t.struck?.kind).toBe(hits[0]!.kind);
         expect(t.car?.act).toBe(t.struck?.phase === "getup" ? "getup" : "thrown");
       }
       if (sim.world.has(w)) continue;
-      // Killed: removed, so the full character's death fall plays.
-      expect(told.get(id)!.slice(2)).toEqual([{ spawn: { kind: "npc", preset: "civilian", look: 77, umbrella: true } }, { despawn: "removed" }]);
+      // Killed: its corpse stays a full character told dead (ADR-0119 E1), so its fall plays in its view (E0), no despawn.
+      expect(told.get(id)!.slice(2)).toEqual([{ spawn: { kind: "npc", preset: "civilian", look: 77, umbrella: true } }]);
+      expect(transforms.get(id)?.dead).toBe(true);
+      expect(sim.world.with("downed").entities.find((e) => e.id === id)?.downed.death?.cause).toBe("struck");
       return;
     }
     throw new Error("nobody of three killed at 100 km/h");

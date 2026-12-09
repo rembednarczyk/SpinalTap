@@ -2844,12 +2844,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1154 NPC chodzą i siedzą na ławkach z ręką podniesioną do twarzy
-- Ważność: S3 · Zasięg: całe miasto, tłum na telefonie (zrzut użytkownika 6.12: deptak przy klinice, Plac Litewski)
-- Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/reka-w-gorze-deptak-6-12.jpg): postacie tłumu idą i siedzą na ławkach z jedną ręką podniesioną przy twarzy, jakby trzymały telefon albo papierosa, także gdy nie wykonują czynności. Podobne do G-731 (archiwum, #711: proceduralne pozy lean, phone i smoke na modelach VRM zastąpione klipami Mixamo), więc możliwa regresja albo poza czynności (phone, smoke) nakładana na chód i siad na ławce. Do ustalenia: które czynności i modele, czy ręka zostaje po końcu czynności. Test przyjęcia: test renderera, że postać w chodzie i w siadzie na ławce bez czynności nie ma dłoni nad barkiem ani przy twarzy (na modelach z manifestu), zrzut tłumu przed i po.
-- Status: w PR #1478; wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-1155 Diody drona wiszą obok modelu jako kwadraty i nie błyskają
 - Ważność: S3 · Zasięg: drony w całym mieście (zrzut użytkownika 6.12: Krakowskie Przedmieście, dron z czerwonym pancerzem)
 - Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/dron-diody-6-12.jpg): światła drona (zielone i czerwone diody) są osobnymi kwadratami odsuniętymi od bryły, a nie częścią modelu, i świecą stale. Oczekiwane: diody wkomponowane w model (w ramiona i obudowę silników, kadłub), światła pozycyjne błyskają (lotnictwo: stałe czerwone i zielone na burtach plus białe lub czerwone błyski antykolizyjne). Dziś drone-lenses.ts wycina światła modelu i rysuje je jako soczewki, a błyska tylko pasek patrolu; światła na wentylatorach są stałe. Do sprawdzenia: przesunięcie soczewek względem bryły (skala, LOD blisko i daleko, model tools/city_drones.py). Test przyjęcia: każda soczewka leży na powierzchni swojej części modelu (odległość od siatki poniżej kilku cm), światła antykolizyjne błyskają (test fazy w czasie), zrzut drona blisko i z ulicy przed i po.
@@ -2915,6 +2909,50 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: metro-roof-plain.test.ts mockuje @seki/sim; w tym samym wątku platform-view, platform-plan i pavilion-bake wczytują się pod mockiem i zostają w pamięci modułów, więc barrier-models.test.ts uruchomiony po nim pada na METRO_ENTRANCES read in the rain's roof check. Odtworzone wymuszoną kolejnością na gałęzi B3c2b i na plikach sim z main fb09f615; osobno oba pliki zielone. Wynik zależy od rozkładu plików na wątki. Test: packages/engine/test/metro-roof-plain.test.ts.
 - Status: zgłoszone
 - Pakiet właściciela: engine
+
+### G-1166 E2E na krawędzi limitu 90 s: start TPP w npr-perf i touch layout w smoke-play
+- Ważność: S4 · Zasięg: CI E2E, wolniejsze runnery (tempo ok. 1,45)
+- Opis: Na main 2603a383 smoke-play „touch layout keeps the weapon strip off the pad and the minimap” trwa 1,2 min przy limicie 90 s. Na #1478 (693112c3, runner ok. 1,45× wolniejszy: fpp-hands 5,1 min wobec 3,5) padł na boundingBox po 90 s, a beforeAll grupy „the city in TPP” (startTpp ?seed=3&models=off, waitForPlay 90 s) przekroczył 90 s; oba przeszły w ponowieniu, ponowienia wypchnęły shard 1 ponad limit joba 25 min. Lokalnie pod obciążeniem ok. 18 ten sam beforeAll nie doszedł do pomiaru (raport G-1155). Do ustalenia przyczyna czasu startu (ślad), bez podnoszenia limitów (ADR-0046).
+- Status: zgłoszone
+- Pakiet właściciela: e2e (QA)
+
+### G-1167 Auto na kołach dachuje przy pełnym hamowaniu na rampie P-1 i przewrócone przenika pod rampę
+- Ważność: S3 · Zasięg: rampa P-1 (x 411..417, start z -20 przy gazie 0,8-1); każde auto na boku albo dachu
+- Opis: Przegląd 50 startów jak w player-car-p1-ramp: main 7/50, z poprawką G-1158 (runda 1) 3/50 kończy pod rampą (sink 2,9-4,6 m). Przy 17 m/s pełne hamowanie, obrót, dachowanie (roll -1,4), auto na boku przenika, bo poza kołami i podłogą nie ma kontaktu z ziemią. Rozwiązanie wg decyzji 6.12 (przewrócone auto): w PR G-1158 runda 2.
+- Status: w naprawie
+- Pakiet właściciela: sim
+
+### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
+- Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
+- Opis: newCar na groundY zamiast driveHeightAt: auto startuje pod nawierzchnią, sprężyny wyrzucają je (v.y 2 m/s, pitch 0,49 rad na main); wynik testów z takim startem zależy od podskoku. Znalezisko G-1158.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1169 Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
+- Ważność: S3 · Zasięg: każde zwłoki po wczytaniu zapisu albo powrocie chunka
+- Opis: Widok z transformacją dead przy spawnie gra pozę obezwładnienia zamiast pozy śmierci (uwaga z E0, ADR-0119). Znalezisko E1.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1170 Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
+- Ważność: S4 · Zasięg: zabici przy ścianie, barierce, krawędzi
+- Opis: E1 ADR-0119: bagPastBody kładzie torbę 0,8 m za ciałem (od strony Seki w chwili śmierci) bez sprawdzenia kolizji, jak G-918; E3 przenosi łup na ciało.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1171 Sortowanie w sim przez localeCompare zależy od ustawień regionalnych
+- Ważność: S4 · Zasięg: packages/sim: corpses.ts:57 (capCorpses), simulation.ts:302, streaming.ts:175
+- Opis: Weryfikacja #1490 (k1490): sim sortuje klucze przez String.prototype.localeCompare, którego wynik zależy od ICU i ustawień regionalnych środowiska. Dziś klucze są ASCII i wynik jest stały w jednym buildzie Node, ale reguła determinizmu sim wymaga porównania niezależnego od środowiska (proste < na kodach znaków). W capCorpses dotyczy tylko remisu dwóch uśpionych zwłok bez id w jednym ticku
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test sim: sortowanie kluczy z literami spoza ASCII daje ten sam porządek przy różnych locale (porównanie kodów znaków)
+
+### G-1172 Wybuch bez sprawcy w sabotage-loud zostawia stare lastHitBy
+- Ważność: S3 · Zasięg: packages/sim sabotage-loud; zwłoki od cudzego ładunku
+- Opis: Weryfikacja #1490 (k1490): ładunek bez sprawcy nie czyści lastHitBy celu, więc gdy Seki trafiła wcześniej ten cel, zwłoki po wybuchu dostają byPlayer=true. Zachowanie sprzed E1, ale od E1 byPlayer decyduje też o zgłoszeniu zwłok (body-watch) i heat
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test sim: cel trafiony przez Seki, potem zabity cudzym ładunkiem bez sprawcy, ma zwłoki z byPlayer=false
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

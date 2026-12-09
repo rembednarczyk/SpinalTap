@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { contractFailedFlag } from "@seki/core";
 import { GENZO_SPOT, Simulation, w3, ground } from "../src";
 import { run, teleportPlayer } from "./helpers";
-import { alarmed, expectSameAfterLoad, hash, peopleOf, reload } from "./contract-save-helpers";
+import { alarmed, expectSameAfterLoad, hash, livingOf, peopleOf, reload } from "./contract-save-helpers";
 
 /** Saving and loading after a new job was taken while the people of the last one still stand about (G-178). */
 
@@ -80,7 +80,8 @@ describe("save and load after a job was replaced while its people still stand ab
     const { sim, id } = replaced(10);
     for (const e of [...sim.world].filter((x) => x.key?.startsWith(`${id}-`) && x.health)) e.health = { current: 0, max: e.health!.max };
     sim.step();
-    expect(peopleOf(sim, id).filter((k) => k.includes("-g"))).toEqual([]);
+    // Their corpses lie on (ADR-0119 E1): none stands, and the load brings back the same.
+    expect(livingOf(sim, id).filter((k) => k.includes("-g"))).toEqual([]);
     expectSameAfterLoad(sim, id);
   });
 
