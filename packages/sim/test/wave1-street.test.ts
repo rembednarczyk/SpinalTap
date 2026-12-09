@@ -191,7 +191,8 @@ describe("witnesses, the call and the heat (ADR-0028, ADR-0029)", () => {
     expect(calls).toHaveLength(1);
     sim.world.addComponent(ume, "health", { current: 0, max: 50 });
     run(sim, (WITNESS_CALL_SECONDS + 1) * SIM_HZ);
-    expect(byKey(sim, "ume")).toBeUndefined();
+    // Her corpse lies (ADR-0119 E1): nobody on the phone.
+    expect(byKey(sim, "ume")?.downed?.dead).toBe(true);
     expect(reports).toHaveLength(0);
     expect(sim.domain.heat).toEqual(NO_HEAT);
   });

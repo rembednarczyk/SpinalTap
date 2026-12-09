@@ -6,6 +6,7 @@ import { ambushFlag, dayFlag, offPostFlag, onWayFlag, smokeFlag } from "../world
 import { crewArrives } from "../world/crew-arrival";
 import { lowerFlag, raiseFlag } from "../world/domain-ops";
 import { contractSmokerKey } from "../world/quiet-way-templates";
+import { deadFlag } from "./death-system";
 
 /** A `night_only` target is out from 20:00 to 05:00 (the night of the day clock). */
 export const NIGHT_FROM = 20 * 60;
@@ -24,11 +25,12 @@ const crewAlerted = (ctx: SimContext, c: Contract): boolean => {
 /**
  * W-3's smoker lies knocked out or dead in the world (a body of a takedown, ADR-0065). A corpse
  * keeps his key and `unconscious` but has no health (`corpseOf`), so the bodies are looked for by
- * `unconscious`, not among the living.
+ * `unconscious`, not among the living. Dead, he stays down by his flag too: his corpse may leave
+ * the world past the cap on corpses (ADR-0119 E1).
  */
 const smokerDown = (ctx: SimContext, c: Contract): boolean => {
   const key = contractSmokerKey(c.id);
-  return ctx.world.with("unconscious").entities.some((e) => e.key === key);
+  return hasFlag(ctx.state.domain.flags, deadFlag(key)) || ctx.world.with("unconscious").entities.some((e) => e.key === key);
 };
 
 const followClock = (ctx: SimContext, c: Contract): void => {

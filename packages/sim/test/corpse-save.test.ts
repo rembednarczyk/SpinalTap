@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+import type { SaveSnapshot } from "@seki/core";
+import { Simulation, stateHash, type Entity } from "../src";
+import { reinforcementEntity } from "../src/world/reinforcements";
+import { enemyScalingOf } from "../src/world/enemy-grade";
+import { ALLEY_START, AWAY, alleySim, byKey, run, teleportPlayer } from "./helpers";
+import { besideHer } from "./corpse-scenes";
+
+/*
+ * Corpses in the save (ADR-0119 E1, v56): a keyed one lying and one asleep with its chunk, and a
+ * reinforcement's, each with its death; the loaded game is the saved one. A mugger's (stray) body
+ * keeps its death too: `save-load-micro-body.test.ts`.
+ */
+
+const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
+const save = (sim: Simulation) => roundTrip(sim.snapshot(null, "t", ""));
+const hash = (sim: Simulation) => stateHash(sim.snapshot(null, "t", ""));
+
+const killBy = (sim: Simulation, g: Entity, by: number, cause: "shot" | "melee"): void => {
+  g.lastHitBy = by;
+  g.lastHitCause = cause;
+  g.health = { current: 0, max: g.health!.max };
+  sim.step();
+};
+
+/** The alley's guard shot dead by her; and a reinforcement struck down by someone else beside her. */
+const scene = (): Simulation => {
+  const sim = alleySim({ seed: 21 });
+  sim.step();
+  killBy(sim, byKey(sim, "guard")!, sim.player()!.id, "shot");
+  const r = sim.world.add(reinforcementEntity(4600, 1, sim.tick, "hebi_ganger", besideHer(sim, 2, 2), enemyScalingOf(sim.domain)));
+  sim.session.watch.sent = 1;
+  killBy(sim, r, 9_999_999, "melee");
+  return sim;
+};
+
+const deathOf = (sim: Simulation, find: (e: Entity) => boolean) => sim.world.with("downed").entities.find(find)?.downed.death;
+
+describe("corpses in the save (ADR-0119 E1)", () => {
+  it("a keyed corpse and a reinforcement's lie after a load with their deaths, and the game goes on the same", () => {
+    const sim = scene();
+    const guard = deathOf(sim, (e) => e.key === "guard");
+    const reinforcement = deathOf(sim, (e) => !!e.security);
+    expect(guard).toEqual({ cause: "shot", tick: expect.any(Number), byPlayer: true });
+    expect(reinforcement).toEqual({ cause: "melee", tick: guard!.tick + 1, byPlayer: false });
+    const s = save(sim);
+    expect(s.entities.find((e) => e.key === "guard")?.downed?.death).toEqual(guard);
+    expect(s.reinforcements?.people.map((p) => p.state.downed?.death)).toEqual([reinforcement]);
+    const loaded = Simulation.fromSnapshot(s);
+    expect(deathOf(loaded, (e) => e.key === "guard")).toEqual(guard);
+    expect(deathOf(loaded, (e) => !!e.security)).toEqual(reinforcement);
+    expect(hash(loaded)).toBe(hash(sim));
+    run(sim, 30);
+    run(loaded, 30);
+    expect(hash(loaded)).toBe(hash(sim));
+  });
+
+  it("a corpse asleep with its chunk is saved with its death and comes back with it, in the loaded game too", () => {
+    const sim = scene();
+    const guard = deathOf(sim, (e) => e.key === "guard");
+    expect(guard).toMatchObject({ cause: "shot", byPlayer: true });
+    teleportPlayer(sim, AWAY);
+    run(sim, 3);
+    expect(byKey(sim, "guard")).toBeUndefined();
+    const s = save(sim);
+    expect(s.entities.find((e) => e.key === "guard")?.downed?.death).toEqual(guard);
+    const loaded = Simulation.fromSnapshot(s);
+    expect(hash(loaded)).toBe(hash(sim));
+    for (const g of [sim, loaded]) {
+      teleportPlayer(g, ALLEY_START);
+      run(g, 3);
+      expect(deathOf(g, (e) => e.key === "guard")).toEqual(guard);
+    }
+    expect(hash(loaded)).toBe(hash(sim));
+  });
+});

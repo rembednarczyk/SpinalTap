@@ -28,6 +28,13 @@ const lyingAt = (b: Entity): Vec3 => ({ x: b.position.x, y: b.position.y + LYING
 /** A civilian's body: the street takes fright, the security is not called (ADR-0065). */
 const civilianBody = (b: Entity): boolean => !!b.civilian || b.faction === "civilians";
 
+/**
+ * A corpse she did not make (ADR-0119 E1: killed by an NPC, a fall, a charge of nobody's): the
+ * street takes fright at it, nobody calls it in or looks for her. Without `death` (a takedown's
+ * of before) it is hers.
+ */
+const notHers = (b: Body): boolean => b.downed.death?.byPlayer === false;
+
 /** Free to see a body and walk over to it: awake, not fighting, not on another errand. */
 const freeToLook = (ctx: SimContext, g: Entity): boolean =>
   !!g.ai && !g.ai.alerted && !g.ai.victim && !g.downed && !incapacitated(ctx, g) && (g.health?.current ?? 1) > 0;
@@ -60,7 +67,7 @@ const found = (ctx: SimContext, b: Body, finder: Entity, channel: "patrol" | "ca
     b.downed.found = true;
     disturb(ctx, "body", b.position, BODY_NOISE, b.id);
   }
-  if (!channel || b.downed.reported || civilianBody(b)) return;
+  if (!channel || b.downed.reported || civilianBody(b) || notHers(b)) return;
   b.downed.reported = true;
   const at = searchFrom(ctx, b);
   // Taken down in a fight it was no crime (ADR-0029): the security comes to look, no report, no heat.
@@ -149,13 +156,14 @@ const wake = (ctx: SimContext, b: Body, finder: Entity): void => {
 /**
  * At the side of a dead body (stage 3): nothing to wake. The finder starts the search from the
  * player's last known position and leaves the body to the next one, who has not looked at it
- * yet (a patrol of the security still reports it after a passer-by); a civilian walks on.
+ * yet (a patrol of the security still reports it after a passer-by); a civilian walks on. At a
+ * corpse she did not make (ADR-0119) it looks for nobody.
  */
 const lookedAt = (ctx: SimContext, b: Body, finder: Entity): void => {
   b.downed.finder = null;
   b.downed.wake = 0;
   b.downed.lookedBy = [...b.downed.lookedBy, finder.id];
-  giveLead(finder, searchFrom(ctx, b));
+  if (!notHers(b)) giveLead(finder, searchFrom(ctx, b));
 };
 
 /** The finder walks to the body (back to it after any other lead) and wakes it after `WAKE_TIME`. */
@@ -183,7 +191,8 @@ const tend = (ctx: SimContext, b: Body, finder: Entity, dt: number): void => {
  * sees one reports it; a civilian that sees one runs and the street around takes fright (next
  * step), as at a death. A civilian's body brings no heat, nor does one taken down in a fight
  * (the security only comes to look). A dead body (stage 3) is reported as a murder and woken by
- * nobody: its finder looks at it and starts the search. A body carried or hidden is seen by
+ * nobody: its finder looks at it and starts the search. Every death leaves one (ADR-0119 E1); a
+ * corpse she did not make (`death.byPlayer` false) only scares the street, with no call or search. A body carried or hidden is seen by
  * nobody. After the crime system, so a witness's report of the takedown comes first. No
  * randomness: everything in creation order.
  */

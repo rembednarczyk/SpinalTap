@@ -103,7 +103,8 @@ describe("M0 vertical slice: input → sim → narrative → domain → save →
     expect(ui.getState().objective).toContain("Hebi courier");
 
     // 2. Fight in the alley until the courier is down.
-    const courier = () => [...session.sim.world].find((e) => e.key === "courier");
+    // Alive: killed, its corpse lies on with its key (ADR-0119).
+    const courier = () => [...session.sim.world].find((e) => e.key === "courier" && !!e.health);
     for (let i = 0; i < 900 && courier(); i++) {
       const c = courier()!;
       // TPP: shots leave from the shoulder line, 0.55 m to the right of the eye.

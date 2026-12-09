@@ -13,6 +13,13 @@ export const peopleOf = (sim: Simulation, id: string): string[] =>
     .map((e) => e.key ?? "")
     .filter((k) => k.startsWith(`${id}-`))
     .sort();
+/** The job's people still alive: the killed lie on as corpses (ADR-0119 E1), keyed as they were. */
+export const livingOf = (sim: Simulation, id: string): string[] =>
+  [...sim.world]
+    .filter((e) => !e.downed?.dead)
+    .map((e) => e.key ?? "")
+    .filter((k) => k.startsWith(`${id}-`))
+    .sort();
 
 /** With `completed` jobs done, standing at `at` for half a second, the job of `kind` taken one step ago. */
 export const taken = (

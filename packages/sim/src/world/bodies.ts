@@ -1,4 +1,4 @@
-import type { BodySnapshot, EntityId, InputFrame } from "@seki/core";
+import type { BodySnapshot, CorpseDeath, EntityId, InputFrame } from "@seki/core";
 import type { World } from "miniplex";
 import type { DownedBody, Entity } from "./components";
 
@@ -16,8 +16,24 @@ export const NO_ROOM_PROMPT = "prompt.body.no-room";
 
 export type Body = Entity & { downed: DownedBody };
 
-/** A fresh body's state: nobody has seen it, it lies where it fell. */
-export const freshDowned = (playerAt: DownedBody["playerAt"], fought: boolean, dead = false): DownedBody => ({
+/** How far past a body (away from where she stood) its bag lies (G-918, ADR-0119 E1). */
+export const BAG_PAST_BODY = 0.8;
+
+/**
+ * Where an enemy's bag lies by its body: past it as she sees it from `from`, so from her side the
+ * body's own key (a takedown, carrying, hiding) stays nearer and the bag is reached round it; under
+ * it when she stood on it. Knocked out (G-918) and, until stage E3 puts the loot on the body, dead
+ * (ADR-0119 E1): a bag under the body would lose every tie to it.
+ */
+export const bagPastBody = (body: Entity["position"], from: DownedBody["playerAt"]): Entity["position"] => {
+  const dx = body.x - from.x;
+  const dz = body.z - from.z;
+  const d = Math.hypot(dx, dz) || 1;
+  return { x: body.x + (dx / d) * BAG_PAST_BODY, y: body.y, z: body.z + (dz / d) * BAG_PAST_BODY };
+};
+
+/** A fresh body's state: nobody has seen it, it lies where it fell; a corpse's with its death (ADR-0119). */
+export const freshDowned = (playerAt: DownedBody["playerAt"], fought: boolean, dead = false, death?: CorpseDeath): DownedBody => ({
   playerAt: { ...playerAt },
   fought,
   found: false,
@@ -25,6 +41,7 @@ export const freshDowned = (playerAt: DownedBody["playerAt"], fought: boolean, d
   finder: null,
   wake: 0,
   dead,
+  ...(dead && death ? { death: { ...death } } : {}),
   lookedBy: [],
   carried: false,
   hidden: false,
@@ -55,16 +72,17 @@ export const bodySnapshotOf = (d: DownedBody): BodySnapshot => ({
   dead: d.dead,
   carried: d.carried,
   hidden: d.hidden,
+  ...(d.dead && d.death ? { death: { ...d.death } } : {}),
 });
 
 /**
- * What is left of someone killed in a takedown, or shot dead while knocked out: the same id,
- * key, chunk, look and place, with nothing alive about it (no health, no mind, no weapon), so no
- * system takes it for a character. It keeps a still velocity: the presentation follows it when
+ * What is left of someone killed (ADR-0119: of every death, its `death` with it; ADR-0065: of a
+ * takedown, or shot dead while knocked out): the same id, key, chunk, look and place, with nothing
+ * alive about it (no health, no mind, no weapon), so no system takes it for a character. It keeps a still velocity: the presentation follows it when
  * it is carried. One of the heat's reinforcements stays which of them it was: unkeyed, it is saved
  * by that (G-193).
  */
-export const corpseOf = (e: Entity, downed: DownedBody): Body => {
+export const corpseOf = (e: Entity, downed: DownedBody, death?: CorpseDeath): Body => {
   const c: Body = {
     id: e.id,
     position: { ...e.position },
@@ -77,6 +95,8 @@ export const corpseOf = (e: Entity, downed: DownedBody): Body => {
     // The report of a knock-out is the assault's (G-334): the corpse waits for its murder's own.
     downed: { ...downed, dead: true, reported: downed.dead && downed.reported, lookedBy: [], finder: null, wake: 0 },
   };
+  const d = death ?? downed.death;
+  if (d) c.downed = { ...c.downed, death: { ...d } };
   if (e.key) c.key = e.key;
   if (e.chunk) c.chunk = e.chunk;
   if (e.view) c.view = e.view;
@@ -94,7 +114,7 @@ export const corpseOf = (e: Entity, downed: DownedBody): Body => {
  */
 export const restoreDowned = (world: World<Entity>, e: Entity, s: BodySnapshot): void => {
   if (!e.unconscious) world.addComponent(e, "unconscious", true);
-  const downed: DownedBody = { ...freshDowned(s.playerAt, s.fought, s.dead), found: s.found, reported: s.reported, carried: s.carried, hidden: s.hidden };
+  const downed: DownedBody = { ...freshDowned(s.playerAt, s.fought, s.dead, s.death), found: s.found, reported: s.reported, carried: s.carried, hidden: s.hidden };
   if (e.downed) world.removeComponent(e, "downed");
   world.addComponent(e, "downed", downed);
   const b = e as Body;

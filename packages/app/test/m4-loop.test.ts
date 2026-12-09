@@ -116,7 +116,7 @@ const toasts = (ui: Ui) => ui.getState().toasts.map((t) => `${t.title}: ${t.text
 const shootDown = (s: GameSession, key: string) => {
   for (let i = 0; i < 2000; i++) {
     const t = [...s.sim.world].find((e) => e.key === key);
-    if (!t) return;
+    if (!t?.health) return; // dead: its corpse lies on (ADR-0119)
     const p = s.sim.player()!;
     if (p.health) p.health = { ...p.health, current: p.health.max };
     teleport(s, t.position.x, t.position.z - 4, 0, 0.1, t.position.y);
