@@ -2961,6 +2961,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - Test przyjęcia: test vehicle-look-models: drzwi z panelem na nadwoziu (stary veh-datsun-hi) padają na warunku pokrycia panelu, bez pasków
 
+### G-1174 Drzwi Kozła GT (veh-koziol-hi): pasek nadwozia i szczeliny w otworze
+- Ważność: S3 · Zasięg: Kozioł GT na 5 bryłach (klucze ? closeup <bryła>:veh-koziol-hi w bazie skanu vehicle-closeup-door: sedan, hatchback, taxi, van, delivery), drzwi otwarte i widok z fotela
+- Opis: Sonda doorFaults (#1491): pasek lakieru nadwozia na drzwiach wzdłuż 0,6-0,8 m cięcia (y ok. 1-1,4 m), 510-1500 promieni przez otwór na ulicę i na lakier boczka; zbliżenie z vehicle-props.glb nie ma kabiny po linii drzwi (źródła nie ma w kontenerze, jak G-1104)
+- Status: zgłoszone
+- Pakiet właściciela: tools (city_vehicles, city_vehicle_doors), packages/app/public/city
+- Test przyjęcia: skan vehicle-closeup-door bez kluczy veh-koziol-hi
+
+### G-1175 Drzwi nożycowe hovera Tessenu: paski i promienie przy dachu
+- Ważność: S4 · Zasięg: veh-tessen-hi, drzwi otwarte (klucz ? closeup tessen-hover:veh-tessen-hi w bazie skanu vehicle-closeup-door)
+- Opis: Sonda doorFaults (#1491): paski 3 i 16 cm2 przy cięciu drzwi, 22 promienie przez otwór i 47 na boczek przy y 1,45-1,50 m; do potwierdzenia zrzutem, bo hover ma inną kabinę
+- Status: zgłoszone
+- Pakiet właściciela: tools (city_vehicle_hover), packages/app/public/city/vehicles
+- Test przyjęcia: skan vehicle-closeup-door bez klucza veh-tessen-hi
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
