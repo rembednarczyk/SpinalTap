@@ -1,7 +1,7 @@
 import type { GroundVault } from "../../world/vault";
 import { type NavGraph, type Rect, lazyNav } from "../builders";
 import { groundY } from "../lublin/terrain";
-import { ALCHEMIA_DOOR_HEAD, METRO_ENTRANCES } from "../metro";
+import { ALCHEMIA_DOOR_HEAD, metroEntrance } from "../metro";
 import { lazy, lazyArray, lazyFields } from "../lazy";
 import { P1, P1_PIECES } from "./parking";
 import { P2_STAIR_PIECES } from "./p2";
@@ -16,14 +16,13 @@ import { type Piece, box, piece } from "./plan";
  * Like a metro platform's passage it is a room in the ground (a `GroundVault`): the terrain over it
  * stays whole and nothing of it shows from the car park.
  *
- * Made on first use (ADR-0115 B3b3b2d): entrance B's hall stands on the terrain, and so does every platform the metro's
- * entrances make. `METRO_DOOR` for the readers that look once; the plain values from the functions (`metroDoor`,
+ * Made on first use (ADR-0115 B3b3b2d): entrance B's hall stands on the terrain; only entrance B is built for it (B3c3b). `METRO_DOOR` for the readers that look once; the plain values from the functions (`metroDoor`,
  * `metroDoorRoom`, `metroDoorVault`) for whoever keeps them (an interior's room, a vault of the ground).
  */
 
 const entranceB = lazy(() => {
-  const e = METRO_ENTRANCES.find((m) => m.station === "kanal" && m.label === "B");
-  if (!e || e.spot.along !== "x" || e.spot.opens !== 1 || !e.endDoor) throw new Error("metro B by Alchemia: no doorway facing P-1");
+  const e = metroEntrance("kanal", "B");
+  if (e.spot.along !== "x" || e.spot.opens !== 1 || !e.endDoor) throw new Error("metro B by Alchemia: no doorway facing P-1");
   return e;
 });
 

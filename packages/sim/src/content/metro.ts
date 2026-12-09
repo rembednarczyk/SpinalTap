@@ -2,7 +2,7 @@ import { METRO_STATION_IDS, type MetroStationId, type Vec3 } from "@seki/core";
 import type { GroundCut } from "../world/ground";
 import type { Rect } from "./builders";
 import { type EndDoorway, type Pavilion, type PavilionSpot, pavilion, pavilionChunk, pavilionOutline } from "./metro-pavilion";
-import { type PlatformDef, type PlatformSpan, platform } from "./metro-platform";
+import { type PlatformDef, type PlatformSpan, platform, platformArea } from "./metro-platform";
 import { lazy, lazyArray } from "./lazy";
 
 export { HALL_DEPTH, PAVILION, STAIRS } from "./metro-pavilion";
@@ -101,36 +101,145 @@ const SPOTS = {
   nabrzeze: { x: 2527, z: 388, along: "x", opens: 1 },
 } as const satisfies Readonly<Record<string, PavilionSpot>>;
 
+/** An entrance as its station lists it, before it is built: what makes it, all of it known without the terrain. */
+interface EntrancePlan {
+  readonly label: "A" | "B";
+  readonly name: string;
+  readonly spot: PavilionSpot;
+  /** Where its platform runs across the flight; none for an entrance B, which keeps its machine in the hall. */
+  readonly span?: PlatformSpan;
+  readonly door?: EndDoorway;
+}
+
+interface StationPlan {
+  readonly id: MetroStationId;
+  readonly name: string;
+  readonly district: DistrictId;
+  readonly node: { readonly x: number; readonly z: number };
+  readonly entrances: readonly [EntrancePlan, ...EntrancePlan[]];
+}
+
 /**
  * The entrances of ADR-0071 variant A with the places of the topography curator's review (5.11),
  * moved where the drawn map asks for it (stage 2): each one's long side, its opening and why.
- * Built on first use (ADR-0115 B3b3b2b): a pavilion stands on the terrain, so the modules importing
- * the stations (the crowd's, the traffic's) load over the tiles not yet in memory.
  */
-const stations = lazy((): readonly MetroStationDef[] => [
+const PLAN: readonly StationPlan[] = [
   // Plac Litewski: the square's east part, on the lawn south of the UMCS weather station (w633015047): the long side
   // east-west, so the station's garden keeps 1.5 m; the opening east, to the crossing of the square's paths.
-  station("shinsekai", "Plac Litewski", "shinsekai-7", { x: 74, z: 16.9 }, [entrance("A", "Plac Litewski", SPOTS.litewski, SPAN)]),
+  { id: "shinsekai", name: "Plac Litewski", district: "shinsekai-7", node: { x: 74, z: 16.9 }, entrances: [{ label: "A", name: "Plac Litewski", spot: SPOTS.litewski, span: SPAN }] },
   // Brama Krakowska: the node on Lubartowska's axis between its two entrances. A on Plac Łokietka west of the
   // carriageway as drawn (Królewska is 6.5 m wide there, x 440.3–446.8), along it, open north to the deptak;
   // B on the car park before Alchemia, 3 m off the archaeological site (w1559354344), open east to Lubartowska.
-  station("kanal", "Brama Krakowska", "kanal", { x: 442, z: -40 }, [
-    // Its platform runs east under Królewska, off the houses west of the square (w -14 and on):
-    // the track's tunnel reaches about 4.3 m past w0, so w0 -9.5 keeps it off w67498758 (G-373).
-    entrance("A", "Plac Łokietka", SPOTS.lokietka, { w0: -9.5, w1: 16 }),
-    entrance("B", "Alchemia", SPOTS.alchemia, undefined, { head: ALCHEMIA_DOOR_HEAD, through: true }),
-  ]),
+  {
+    id: "kanal",
+    name: "Brama Krakowska",
+    district: "kanal",
+    node: { x: 442, z: -40 },
+    entrances: [
+      // Its platform runs east under Królewska, off the houses west of the square (w -14 and on):
+      // the track's tunnel reaches about 4.3 m past w0, so w0 -9.5 keeps it off w67498758 (G-373).
+      { label: "A", name: "Plac Łokietka", spot: SPOTS.lokietka, span: { w0: -9.5, w1: 16 } },
+      { label: "B", name: "Alchemia", spot: SPOTS.alchemia, door: { head: ALCHEMIA_DOOR_HEAD, through: true } },
+    ],
+  },
   // Plac Zamkowy: the node on Aleja Tysiąclecia. A on the square's car park by the west houses, open north to
   // their pavement; B between the Dworzec Autobusowy and the avenue, open south to the avenue's path.
-  station("targ", "Plac Zamkowy", "targ", { x: 740, z: 335 }, [
-    entrance("A", "Plac Zamkowy", SPOTS.zamkowy, SPAN),
-    entrance("B", "Dworzec Autobusowy", SPOTS.dworzec),
-  ]),
+  {
+    id: "targ",
+    name: "Plac Zamkowy",
+    district: "targ",
+    node: { x: 740, z: 335 },
+    entrances: [
+      { label: "A", name: "Plac Zamkowy", spot: SPOTS.zamkowy, span: SPAN },
+      { label: "B", name: "Dworzec Autobusowy", spot: SPOTS.dworzec },
+    ],
+  },
   // Nabrzeże Bystrzycy: outside the Tessen yard, its back to the yard's south wall (the old kiosk stood in the
   // 2.8 m between that wall and the warehouse), open east to the yard's gate. The wall stands 0.2 m off its north
   // side (z 390.0): the eaves stop short of it there (T-160).
-  station("doki", "Nabrzeże Bystrzycy", "doki", { x: 2527, z: 388 }, [entrance("A", "Nabrzeże", SPOTS.nabrzeze, SPAN)]),
-]);
+  { id: "doki", name: "Nabrzeże Bystrzycy", district: "doki", node: { x: 2527, z: 388 }, entrances: [{ label: "A", name: "Nabrzeże", spot: SPOTS.nabrzeze, span: SPAN }] },
+];
+
+/** An entrance with its station, as `METRO_ENTRANCES` lists it. */
+export type MetroEntrance = MetroEntranceDef & { readonly station: MetroStationId };
+/** An entrance with its platform (ADR-0071 stage 4), as `METRO_PLATFORMS` lists it. */
+export type MetroPlatformEntrance = MetroEntrance & { readonly platform: PlatformDef };
+
+/**
+ * Each entrance as the stations list it, known without the terrain (ADR-0115 B3c3b): its station, label, name, spot,
+ * pavilion's outline (`pavilionOutline`, as `pavilion` draws it) and its platform's floor. A reader of one
+ * entrance's place (a scene's lamp at its opening, a pavilion's light near the eye) reads no other entrance's terrain.
+ */
+export interface MetroEntranceSite {
+  readonly station: MetroStationId;
+  readonly label: "A" | "B";
+  readonly name: string;
+  readonly spot: PavilionSpot;
+  readonly outline: Rect;
+  /** The platform's floor on the map (`platformArea`), or null for an entrance without one. */
+  readonly platform: Rect | null;
+}
+export const METRO_ENTRANCE_SITES: readonly MetroEntranceSite[] = PLAN.flatMap((s) =>
+  s.entrances.map((e) => ({ station: s.id, label: e.label, name: e.name, spot: e.spot, outline: pavilionOutline(e.spot), platform: e.span ? platformArea(e.spot, e.span) : null })),
+);
+
+/**
+ * Each entrance built on its first use, alone (Lazy Load, ADR-0115 B3c3b; built with all the stations at once since
+ * B3b3b2b): a pavilion stands on the terrain and its platform under it, so building one reads the terrain under that
+ * one only. The stations, the entrances and the platforms below are made of these very objects.
+ */
+const PLANNED: readonly EntrancePlan[] = PLAN.flatMap((s) => s.entrances);
+const BUILT: readonly (() => MetroEntranceDef)[] = PLANNED.map((e) => lazy(() => entrance(e.label, e.name, e.spot, e.span, e.door ?? null)));
+const WITH_STATION: readonly (() => MetroEntrance)[] = METRO_ENTRANCE_SITES.map((site, i) => lazy((): MetroEntrance => ({ ...BUILT[i]!(), station: site.station })));
+/** The indices of the entrances with a platform, in the stations' order. */
+const PLATFORM_AT: readonly number[] = METRO_ENTRANCE_SITES.flatMap((e, i) => (e.platform ? [i] : []));
+const PLATFORM_BUILT: readonly (() => MetroPlatformEntrance)[] = PLATFORM_AT.map((i) =>
+  lazy((): MetroPlatformEntrance => {
+    const e = WITH_STATION[i]!();
+    if (!e.platform) throw new Error(`metro entrance ${e.station} ${e.label} has no platform`);
+    return { ...e, platform: e.platform };
+  }),
+);
+
+/** The entrance `label` of `station`, built alone on the first call (ADR-0115 B3c3b). */
+export const metroEntrance = (station: MetroStationId, label: "A" | "B"): MetroEntrance => {
+  const i = METRO_ENTRANCE_SITES.findIndex((e) => e.station === station && e.label === label);
+  if (i < 0) throw new Error(`no metro entrance ${station} ${label}`);
+  return WITH_STATION[i]!();
+};
+
+/** The entrance of `METRO_ENTRANCE_SITES[i]`, built alone on the first call (ADR-0115 B3c3b). */
+export const metroEntranceAt = (i: number): MetroEntrance => {
+  const e = WITH_STATION[i];
+  if (!e) throw new Error(`no metro entrance ${i}`);
+  return e();
+};
+
+/** The number of platforms, known without building them: `METRO_PLATFORMS`' length. */
+export const METRO_PLATFORM_COUNT = PLATFORM_AT.length;
+
+/** The `k`-th entrance with a platform in `METRO_PLATFORMS`' order, built alone on the first call (ADR-0115 B3c3b). */
+export const metroPlatformAt = (k: number): MetroPlatformEntrance => {
+  const p = PLATFORM_BUILT[k];
+  if (!p) throw new Error(`no metro platform ${k}`);
+  return p();
+};
+
+/** The `k`-th platform's entrance site, known without the terrain (as `metroPlatformAt`). */
+export const metroPlatformSite = (k: number): MetroEntranceSite => {
+  const i = PLATFORM_AT[k];
+  if (i === undefined) throw new Error(`no metro platform ${k}`);
+  return METRO_ENTRANCE_SITES[i]!;
+};
+
+/** The stations, made on first use (ADR-0115 B3b3b2b) of their entrances built one by one. */
+const stations = lazy((): readonly MetroStationDef[] => {
+  let next = 0;
+  return PLAN.map((s) => {
+    const [first, ...rest] = s.entrances.map(() => BUILT[next++]!());
+    return station(s.id, s.name, s.district, s.node, [first!, ...rest]);
+  });
+});
 export const METRO_STATIONS: readonly MetroStationDef[] = lazyArray(stations);
 
 export const metroStation = (id: MetroStationId): MetroStationDef => {
@@ -140,20 +249,20 @@ export const metroStation = (id: MetroStationId): MetroStationDef => {
 };
 
 /** Every entrance with its station. */
-const entrances = lazy(() => stations().flatMap((s) => s.entrances.map((e) => ({ ...e, station: s.id }))));
-export const METRO_ENTRANCES: readonly (MetroEntranceDef & { readonly station: MetroStationId })[] = lazyArray(entrances);
+const entrances = lazy((): readonly MetroEntrance[] => WITH_STATION.map((e) => e()));
+export const METRO_ENTRANCES: readonly MetroEntrance[] = lazyArray(entrances);
 
 /**
  * The entrances as a plain array, for readers in a hot loop (the rain's roof check per drop and frame): a read through
  * `METRO_ENTRANCES` goes through its Proxy's trap (ADR-0115 B3b3b2b, as the traffic facade).
  */
-export const metroEntrances: () => readonly (MetroEntranceDef & { readonly station: MetroStationId })[] = entrances;
+export const metroEntrances: () => readonly MetroEntrance[] = entrances;
 
 /**
  * The pavilions' outlines: crowd routes, traffic and the map's furniture keep off them. From the spots alone (ADR-0115
  * B3c2b), as the entrances are listed: a reader of the outlines reads no terrain under a pavilion, the quay's neither.
  */
-export const METRO_FOOTPRINTS: readonly Rect[] = Object.values(SPOTS).map(pavilionOutline);
+export const METRO_FOOTPRINTS: readonly Rect[] = METRO_ENTRANCE_SITES.map((e) => e.outline);
 
 /** The ground dug out under the pavilions' stairs and halls (`GroundField`, and the renderer's terrain and paving). */
 export const METRO_CUTS: readonly GroundCut[] = lazyArray(() => entrances().map((e) => e.cut));
@@ -169,11 +278,9 @@ export const metroHallAt = (p: Vec3): boolean =>
   entrances().some((e) => p.x > e.outline.minX && p.x < e.outline.maxX && p.z > e.outline.minZ && p.z < e.outline.maxZ && p.y < e.street - UNDER_STREET && p.y > e.floor - 1);
 
 /** The entrances with a platform as a plain array, for readers in a hot loop (as `metroEntrances`). */
-export const metroPlatforms = lazy((): readonly (MetroEntranceDef & { readonly station: MetroStationId; readonly platform: PlatformDef })[] =>
-  entrances().flatMap((e) => (e.platform ? [{ ...e, platform: e.platform }] : [])),
-);
+export const metroPlatforms = lazy((): readonly MetroPlatformEntrance[] => PLATFORM_BUILT.map((p) => p()));
 /** The entrances with a platform (ADR-0071 stage 4), each with its station. */
-export const METRO_PLATFORMS: readonly (MetroEntranceDef & { readonly station: MetroStationId; readonly platform: PlatformDef })[] = lazyArray(metroPlatforms);
+export const METRO_PLATFORMS: readonly MetroPlatformEntrance[] = lazyArray(metroPlatforms);
 
 /** The station whose ticket machine is within reach of `p` (and on its level), or null. */
 export const kioskAt = (p: Vec3, stations: readonly MetroStationDef[] = METRO_STATIONS): MetroStationDef | null =>

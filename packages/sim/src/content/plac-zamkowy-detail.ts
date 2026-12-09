@@ -1,7 +1,7 @@
 import { type StreetPropItem, roomDetailShape } from "@seki/core";
 import { type StaticProp, v } from "./builders";
 import { PAVILION as PAVILION_SIZE } from "./metro-pavilion";
-import { METRO_STATIONS } from "./metro";
+import { METRO_ENTRANCE_SITES } from "./metro";
 import { groundY } from "./lublin/terrain";
 import { streetPropsNear } from "./street-props";
 import { lazy, lazyArray, lazyFields } from "./lazy";
@@ -20,10 +20,11 @@ import { lazy, lazyArray, lazyFields } from "./lazy";
  */
 export const PLAC_ZAMKOWY_AREA = { minX: 690, maxX: 770, minZ: 170, maxZ: 300 } as const;
 /**
- * The metro pavilion on the square (entrance A of Targ, ADR-0071): its outline; it opens to the north (+z). The scene is
- * made on its first read (ADR-0115 B3b3b2c): the pavilion stands on the terrain and the stalls are the map's furniture.
+ * The metro pavilion on the square (entrance A of Targ, ADR-0071): its outline; it opens to the north (+z). From its spot
+ * alone (ADR-0115 B3c3b): no pavilion is built for it, the quay's neither; the scene is made on its first read
+ * (B3b3b2c), as the stalls are the map's furniture.
  */
-const PAVILION = lazy(() => METRO_STATIONS.flatMap((s) => s.entrances).find((e) => e.name === "Plac Zamkowy")!.outline);
+const PAVILION = lazy(() => METRO_ENTRANCE_SITES.find((e) => e.name === "Plac Zamkowy")!.outline);
 /** Over the pavilion's opening, on its front, facing out of it. */
 export const PLAC_ZAMKOWY_METRO: { readonly at: { readonly x: number; readonly z: number }; readonly yaw: number } = lazyFields(["at", "yaw"], () => {
   const p = PAVILION();

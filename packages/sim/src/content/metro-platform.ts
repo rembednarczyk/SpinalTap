@@ -1,6 +1,6 @@
 import type { Vec3 } from "@seki/core";
 import type { GroundVault } from "../world/vault";
-import { type BlockMaterial, type StaticProp, v } from "./builders";
+import { type BlockMaterial, type Rect, type StaticProp, v } from "./builders";
 /** A room of the interior (the shape of `InteriorRoom`, ADR-0061; kept here, as interior-areas.ts reads this table). */
 export interface PlatformRoom {
   readonly minX: number;
@@ -137,6 +137,15 @@ const linesOf = (): PlatformLines => {
   const back = stepsTop + FLIGHT.steps * FLIGHT.tread;
   const edge = back + PLATFORM.depth;
   return { hallEnd, wallEnd, stepsTop, back, edge, track: edge + PLATFORM.track };
+};
+
+/**
+ * The platform's floor on the map, from the back wall to the edge and end to end: from the spot and span alone, without
+ * the terrain (ADR-0115 B3c3b), so the platform's detail is known to stand there before it is made.
+ */
+export const platformArea = (spot: PavilionSpot, span: PlatformSpan): Rect => {
+  const u = linesOf();
+  return spotFrame(spot).rect(u.back, u.edge, span.w0, span.w1);
 };
 
 /** The passage's ceiling in pieces stepping down with the stairs, under `top`. */
