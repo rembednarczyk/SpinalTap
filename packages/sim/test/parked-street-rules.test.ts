@@ -112,6 +112,40 @@ describe("the rules of the road a parked car keeps, per chunk (ADR-0115 B3c4)", 
     for (const [rule, n] of Object.entries(counts)) expect(n, rule).toBeGreaterThan(20);
   });
 
+  it("answers as the passes over the whole map did round every bus stop and at the edge of every carriageway", () => {
+    // Round each post, along its street and across it: the stops listed in a chunk past its bounds (STOP_OVERHANG), each by its nearest street.
+    const byStops = whole.stops.flatMap((p) =>
+      [-20, -16, -12, -8, -4, 0, 4, 8, 12, 16, 20].flatMap((a) => [-6, -3, -1, 1, 3, 6].map((d) => ({ x: p.x + p.tx * a + p.tz * d, z: p.z + p.tz * a - p.tx * d }))),
+    );
+    let turned = 0;
+    for (const q of byStops) {
+      for (const model of ["sedan", "van"] as const) {
+        const want = stopsClear(q.x, q.z, model);
+        expect(clearOfStops(q.x, q.z, model), `${q.x},${q.z} ${model}`).toBe(want);
+        if (!want) turned++;
+      }
+    }
+    expect(whole.stops.length).toBeGreaterThan(10);
+    expect(turned).toBeGreaterThan(byStops.length / 2);
+    // Just inside each car road's carriageway reach, both sides, the car by no road of its own (a footway's chain as its own).
+    const none = ROAD_CHAINS.find((c) => c.use !== "cars")!;
+    let within = 0;
+    for (const own of CARS) {
+      const len = own.points.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - own.points[i]![0], p[1] - own.points[i]![1]), 0);
+      const [right, left] = HALF.get(own)!;
+      for (let s = 3; s < len; s += 11) {
+        const p = pointAt(own.points, s);
+        for (const d of [right + 0.7, -(left + 0.7)]) {
+          const [x, z] = [p.x + p.tz * d, p.z - p.tx * d];
+          const want = otherRoadsClear(x, z, 1, none);
+          expect(offOtherRoads(x, z, 1, none), `${x},${z}`).toBe(want);
+          if (!want) within++;
+        }
+      }
+    }
+    expect(within).toBeGreaterThan(200);
+  });
+
   it("finds a point's chunk by the chunks' bounds, the first of the table holding it", () => {
     for (const c of MAP_CHUNKS) {
       for (const [x, z] of [
