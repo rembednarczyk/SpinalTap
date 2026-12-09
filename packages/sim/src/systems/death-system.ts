@@ -1,9 +1,10 @@
-import { ENEMY_TYPES, type KillContext, LOOT_TABLES, type LootGrade, SECOND_HEART_COOLDOWN, contractKind, hasFlag, killXp, killedFlag, rollLootFor, secondHeartShare } from "@seki/core";
+import { type CorpseDeath, ENEMY_TYPES, type KillContext, LOOT_TABLES, type LootGrade, SECOND_HEART_COOLDOWN, contractKind, hasFlag, killXp, killedFlag, rollLootFor, secondHeartShare } from "@seki/core";
 import { deriveRandom } from "../rng/derive-random";
 import type { Entity } from "../world/components";
 import type { System } from "../world/context";
 import { applyReputationCause, clearContract, dropLoot, lowerFlag, raiseFlag } from "../world/domain-ops";
-import { corpseOf } from "../world/bodies";
+import { type Body, bagPastBody, corpseOf, freshDowned } from "../world/bodies";
+import { capCorpses } from "../world/corpses";
 import { inCreationOrder } from "../world/ordering";
 import { grantXp, noteFight } from "../world/progression-ops";
 import { disturb, isContractTarget, noteTally, offend } from "../world/street";
@@ -84,18 +85,33 @@ const secondHeart = (ctx: Ctx, player: Entity): boolean => {
   return true;
 };
 
+/** A character of the street (ADR-0119 §1: one drawn as an enemy or an NPC), not a prop with health. */
+const isCharacter = (e: Entity): boolean => e.view?.kind === "enemy" || e.view?.kind === "npc";
+
 /**
- * Removes killed NPCs (recording it in flags and, when the player did it, in their faction's
- * standing; an enemy leaves its bag whoever killed it) and ends the run when the player flatlines.
- * A body (`downed`: killed in a takedown, or while knocked out) is left lying as a corpse with
- * the same id (ADR-0065).
+ * What is left of `e` (ADR-0119 E1): the corpse of every character's death, with its cause, tick
+ * and killer. One knocked out first keeps its body as it was (found, reported); any other gets a
+ * fresh one, with where she stood when it died (else where it fell) and whether it fought her.
+ */
+const corpseFor = (ctx: Ctx, e: Entity, player: Entity | undefined, byPlayer: boolean): Body => {
+  const death: CorpseDeath = { cause: e.lastHitCause ?? "unknown", tick: ctx.tick, byPlayer };
+  return corpseOf(e, e.downed ?? freshDowned(player?.position ?? e.position, !wronged(e), true), death);
+};
+
+/**
+ * Turns killed NPCs into corpses (recording it in flags and, when the player did it, in their
+ * faction's standing; an enemy leaves its bag whoever killed it) and ends the run when the player
+ * flatlines. Every character's death leaves its body lying with the same id (ADR-0119 E1; before
+ * it only a takedown's or one killed while knocked out, ADR-0065), at most `CORPSE_CAP_INTERIM`.
  */
 export const deathSystem: System = {
   name: "death",
   run(ctx) {
     const dead: Entity[] = [];
     for (const e of inCreationOrder(ctx.world.with("health"))) if (e.health.current <= 0) dead.push(e);
-    const playerId = ctx.world.with("player").first?.id;
+    const player = ctx.world.with("player").first;
+    const playerId = player?.id;
+    let lying = false;
     for (const e of dead) {
       if (e.player) {
         if (!ctx.session.gameOver && secondHeart(ctx, e)) continue;
@@ -107,9 +123,11 @@ export const deathSystem: System = {
       }
       if (e.key) raiseFlag(ctx, deadFlag(e.key));
       const byPlayer = playerId !== undefined && e.lastHitBy === playerId;
-      // Killing someone who was not fighting is a murder once someone sees it (ADR-0029). A body
+      // A character's body stays (ADR-0119), and so one knocked out first (ADR-0065).
+      const corpse = e.downed || isCharacter(e) ? corpseFor(ctx, e, player, byPlayer) : null;
+      // Killing someone who was not fighting is a murder once someone sees it (ADR-0029). The body
       // left lying (below) is that murder's: once reported, it brings no second report.
-      if (byPlayer && wronged(e)) offend(ctx, "murder", e.position, e.downed ? e.id : undefined, e.id);
+      if (byPlayer && wronged(e)) offend(ctx, "murder", e.position, corpse ? e.id : undefined, e.id);
       if (byPlayer && !isContractTarget(ctx, e)) noteTally(ctx, (t) => ({ ...t, extraKills: t.extraKills + 1 }));
       disturb(ctx, "body", e.position, BODY_NOISE, e.id);
       if (e.tag) raiseFlag(ctx, killedFlag(e.tag));
@@ -117,17 +135,22 @@ export const deathSystem: System = {
       if (e.faction && (e.lastHitBy === undefined || e.lastHitBy === playerId)) applyReputationCause(ctx, { type: "member-killed", faction: e.faction, how: killContext(ctx, e) });
       // A fight of her style (ADR-0059): what dealt the last blow, unless hacked or knocked out first.
       if (byPlayer && e.enemy && e.lastHitStyle) noteFight(ctx, e, e.lastHitStyle);
-      dropEnemyLoot(ctx, e, byPlayer);
+      // Its bag past its body as she saw it die, not under it (ADR-0119 E1, as a knocked out one's, G-918).
+      dropEnemyLoot(ctx, e, byPlayer, corpse ? bagPastBody(e.position, corpse.downed.playerAt) : e.position);
       // An enemy the player took down (ADR-0059), by its level against hers.
       if (byPlayer && e.enemy) {
-        const player = ctx.state.domain.progression.level;
-        grantXp(ctx, killXp(e.enemy.type, e.enemy.level ?? player, player), "kill");
+        const level = ctx.state.domain.progression.level;
+        grantXp(ctx, killXp(e.enemy.type, e.enemy.level ?? level, level), "kill");
       }
       ctx.bus.emit("EntityKilled", { entityId: e.id, tag: e.tag ?? null, ...(e.lastHitBy === undefined ? {} : { killerId: e.lastHitBy }) });
       ctx.world.remove(e);
-      // Killed in a takedown, or while knocked out (ADR-0065): its body stays to be found, carried, hidden.
-      if (e.downed) ctx.world.add(corpseOf(e, e.downed));
+      // Its body stays to be found, carried, hidden (ADR-0065, ADR-0119).
+      if (corpse) {
+        ctx.world.add(corpse);
+        lying = true;
+      }
     }
+    if (lying) capCorpses(ctx);
     if (dead.length > 0) checkContractCleared(ctx);
   },
 };

@@ -2916,6 +2916,44 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: e2e (QA)
 
+### G-1167 Auto na kołach dachuje przy pełnym hamowaniu na rampie P-1 i przewrócone przenika pod rampę
+- Ważność: S3 · Zasięg: rampa P-1 (x 411..417, start z -20 przy gazie 0,8-1); każde auto na boku albo dachu
+- Opis: Przegląd 50 startów jak w player-car-p1-ramp: main 7/50, z poprawką G-1158 (runda 1) 3/50 kończy pod rampą (sink 2,9-4,6 m). Przy 17 m/s pełne hamowanie, obrót, dachowanie (roll -1,4), auto na boku przenika, bo poza kołami i podłogą nie ma kontaktu z ziemią. Rozwiązanie wg decyzji 6.12 (przewrócone auto): w PR G-1158 runda 2.
+- Status: w naprawie
+- Pakiet właściciela: sim
+
+### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
+- Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
+- Opis: newCar na groundY zamiast driveHeightAt: auto startuje pod nawierzchnią, sprężyny wyrzucają je (v.y 2 m/s, pitch 0,49 rad na main); wynik testów z takim startem zależy od podskoku. Znalezisko G-1158.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1169 Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
+- Ważność: S3 · Zasięg: każde zwłoki po wczytaniu zapisu albo powrocie chunka
+- Opis: Widok z transformacją dead przy spawnie gra pozę obezwładnienia zamiast pozy śmierci (uwaga z E0, ADR-0119). Znalezisko E1.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1170 Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
+- Ważność: S4 · Zasięg: zabici przy ścianie, barierce, krawędzi
+- Opis: E1 ADR-0119: bagPastBody kładzie torbę 0,8 m za ciałem (od strony Seki w chwili śmierci) bez sprawdzenia kolizji, jak G-918; E3 przenosi łup na ciało.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1171 Sortowanie w sim przez localeCompare zależy od ustawień regionalnych
+- Ważność: S4 · Zasięg: packages/sim: corpses.ts:57 (capCorpses), simulation.ts:302, streaming.ts:175
+- Opis: Weryfikacja #1490 (k1490): sim sortuje klucze przez String.prototype.localeCompare, którego wynik zależy od ICU i ustawień regionalnych środowiska. Dziś klucze są ASCII i wynik jest stały w jednym buildzie Node, ale reguła determinizmu sim wymaga porównania niezależnego od środowiska (proste < na kodach znaków). W capCorpses dotyczy tylko remisu dwóch uśpionych zwłok bez id w jednym ticku
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test sim: sortowanie kluczy z literami spoza ASCII daje ten sam porządek przy różnych locale (porównanie kodów znaków)
+
+### G-1172 Wybuch bez sprawcy w sabotage-loud zostawia stare lastHitBy
+- Ważność: S3 · Zasięg: packages/sim sabotage-loud; zwłoki od cudzego ładunku
+- Opis: Weryfikacja #1490 (k1490): ładunek bez sprawcy nie czyści lastHitBy celu, więc gdy Seki trafiła wcześniej ten cel, zwłoki po wybuchu dostają byPlayer=true. Zachowanie sprzed E1, ale od E1 byPlayer decyduje też o zgłoszeniu zwłok (body-watch) i heat
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test sim: cel trafiony przez Seki, potem zabity cudzym ładunkiem bez sprawcy, ma zwłoki z byPlayer=false
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

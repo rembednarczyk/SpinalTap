@@ -6,8 +6,8 @@ import type { GameSession } from "../src/game-session";
 
 /**
  * G-033: a character whose presence condition stops holding leaves the scene the way a chunk
- * unload does ("unloaded"), so the renderer does not play its death fall. A kill still reads
- * as "removed".
+ * unload does ("unloaded"), so the renderer does not play its death fall. A kill leaves its
+ * body lying with its view (ADR-0119 E1; before it read as "removed"): no despawn at all.
  */
 
 const idOf = (s: GameSession, key: string) => [...s.sim.world].find((e) => e.key === key)?.id;
@@ -38,12 +38,13 @@ describe("G-033: leaving by the flags is not a death", () => {
     expect(despawns).toContainEqual([kurosawa, "unloaded"]);
   });
 
-  it("a ganger that is shot down still despawns as removed", () => {
+  it("a ganger that is shot down lies on: no despawn, unloaded or removed (ADR-0119 E1)", () => {
     const { session, despawns } = start();
     const courier = idOf(session, "courier");
     expect(courier).toBeDefined();
     shootDown(session, "courier");
     steps(session, 1);
-    expect(despawns).toContainEqual([courier, "removed"]);
+    expect(despawns.filter(([id]) => id === courier)).toEqual([]);
+    expect(session.sim.world.with("downed").entities.find((e) => e.id === courier)?.downed.dead).toBe(true);
   });
 });

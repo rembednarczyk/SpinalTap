@@ -27,7 +27,8 @@ const goTo = (s: GameSession, at: { x: number; y: number; z: number }) => {
   steps(s, 2);
 };
 
-const present = (s: GameSession, key: string) => [...s.sim.world].some((e) => e.key === key);
+// Alive in the world: one killed lies on as a corpse with its key (ADR-0119).
+const present = (s: GameSession, key: string) => [...s.sim.world].some((e) => e.key === key && !e.downed?.dead);
 
 /** The end of act II after `act2`, the "aya" ending of act I, Kaito's job taken, the rooftop together. */
 const afterActTwo = (act2: ActTwoEndingId): Partial<DomainState> => ({

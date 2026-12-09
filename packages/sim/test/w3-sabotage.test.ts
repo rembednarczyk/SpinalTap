@@ -15,6 +15,7 @@ import {
 import { SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, W3_PATROL_HALL, W3_PATROL_MANAGER, W3_SMOKER, W3_VIRUS_TERMINAL, ground, inW3Zone, routePose, stateHash, w3, EYE_HEIGHT } from "../src";
 import { giveLead } from "../src/systems/ai/ganger-perception";
 import { freshDowned } from "../src/world/bodies";
+import { smokeFlag } from "../src/world/contract-plan";
 import { byKey, collect, input, run, teleportPlayer } from "./helpers";
 
 /**
@@ -298,6 +299,25 @@ describe("W-3's sabotage (ADR-0082 stage 3)", () => {
     expect(sim.domain.clock.seconds % 86400).toBeGreaterThan(23 * 3600);
     expect(byKey(sim, `${c.id}-smoker`)).toBe(corpse);
     expect(hash(reload(sim))).toBe(hash(sim));
+  });
+
+  it("the smoker shot dead and his corpse gone past the cap (ADR-0119 E1): his break's flag stays up past 23:00", () => {
+    const sim = Simulation.create({ seed: 3 });
+    const c = accept(sim);
+    setDomain(sim, (d) => ({ ...d, clock: { seconds: (Math.floor(d.clock.seconds / 86400) + 1) * 86400 + 22.9 * 3600 } }));
+    outside(sim);
+    run(sim, 2);
+    const s = byKey(sim, `${c.id}-smoker`)!;
+    s.health = { current: 0, max: s.health!.max };
+    run(sim, 2);
+    // Pushed out by the cap on corpses as `capCorpses` does it: out of the world, his `dead:` flag kept.
+    sim.world.remove(byKey(sim, `${c.id}-smoker`)!);
+    // Past his hours at once (the clock moved on, as `at` does in the test of his hours).
+    setDomain(sim, (d) => ({ ...d, clock: { seconds: Math.floor(d.clock.seconds / 86400) * 86400 + 23.1 * 3600 } }));
+    run(sim, 2);
+    expect(sim.domain.clock.seconds % 86400).toBeGreaterThan(23 * 3600);
+    expect(sim.domain.flags).toContain(smokeFlag(c.id));
+    expect(byKey(sim, `${c.id}-smoker`)).toBeUndefined();
   });
 
   it("the shift manager seeing a body in the hall below from his window calls it in and goes back to his round (G-929)", () => {

@@ -86,6 +86,7 @@ export { POLICE_CAR_PLACE, POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT } from "./w
 export { carTelemetry } from "./world/vehicle/telemetry";
 export type { CarState } from "./world/vehicle/state";
 export { CARRY_PROMPT, DROP_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT } from "./world/bodies";
+export { CORPSE_CAP_INTERIM } from "./world/corpses";
 export {
   CIVILIAN_FLEE_SPEED,
   CIVILIAN_TREE,

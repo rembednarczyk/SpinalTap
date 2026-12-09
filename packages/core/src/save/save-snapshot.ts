@@ -5,8 +5,12 @@ import type { Contract } from "../contracts/contracts";
 import type { EnemyTypeId } from "../items/enemies";
 import type { DriveInput } from "../ports/input-port";
 import type { VehicleModel } from "../ports/types";
+import type { CorpseDeath } from "./corpse-death";
 
 /**
+ * v56: every death leaves a corpse (ADR-0119 E1): a dead body's `death`, its cause, tick and
+ * whether the player dealt it. An older save's dead bodies (all of a takedown, or shot while
+ * knocked out) get the takedown's, at tick 0 and the player's.
  * v55: Tessen's patrol car among the player's cars (ADR-0116 stage 3): a saved car's model may be
  * `tessen-hover`, with its repulsors, its air brake and its locator, all optional. An older save has none.
  * v54: the daily plan in force of a character with variants (ADR-0108 stage 1), optional (`plan`):
@@ -106,7 +110,7 @@ import type { VehicleModel } from "../ports/types";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 55;
+export const SAVE_SCHEMA_VERSION = 56;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -341,6 +345,8 @@ export interface BodySnapshot {
   readonly carried: boolean;
   /** In a hiding place: out of everybody's sight. */
   readonly hidden: boolean;
+  /** How it died (ADR-0119, v56), only on the dead. */
+  readonly death?: CorpseDeath;
 }
 
 /** An automatic door's leaf (ADR-0038): how far open (0..1) and seconds its sensor has been empty. */

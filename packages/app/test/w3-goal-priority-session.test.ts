@@ -77,7 +77,13 @@ const deadBy = (session: GameSession, id: string, s: W3StationId, shot: boolean)
   guard.position = aisle(s, 0.9);
   guard.prevPosition = guard.position;
   if (shot) shootDown(session, guard.key!);
-  else knockOut(session, id);
+  else {
+    // She sees him die from down the aisle: his bag falls past his body, towards the spot, so
+    // between the two it is nearer her than his corpse (ADR-0119 E1: the body lies on).
+    const from = aisle(s, 2.5);
+    teleport(session, from.x, from.z, 0, 0, W3_Y);
+    knockOut(session, id);
+  }
   if (shot) expect(guard.lastHitBy).toBe(session.sim.player()!.id);
   const bag = session.sim.domain.loot.containers.find((c) => c.key === `loot:${guard.key}`);
   expect(bag, "his bag").toBeDefined();
