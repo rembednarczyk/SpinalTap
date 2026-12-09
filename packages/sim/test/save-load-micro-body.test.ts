@@ -18,7 +18,12 @@ const CALM = 12 * SIM_HZ;
 const load = (sim: Simulation) => Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "t", "")));
 
 /** A mugger's body: an enemy's, of nobody keyed and none of the heat's. */
-const bodies = (sim: Simulation) => sim.world.with("downed").entities.filter((b) => !b.key && !b.security && !!b.enemy);
+const muggers = (sim: Simulation) => sim.world.with("downed").entities.filter((b) => !b.key && !b.security && !!b.enemy);
+/**
+ * The body of the mugger she took down. The second, shot dead to win, lies as a corpse too since
+ * every death leaves one (ADR-0119 E1): told apart by its death's cause, which a load keeps.
+ */
+const bodies = (sim: Simulation) => muggers(sim).filter((b) => b.downed.death?.cause !== "shot");
 
 /** The mugging by Brama Krakowska (seed 13) with its first mugger taken down from behind, the second still up. */
 const oneDown = (lethal: boolean, seed = 13) => {
@@ -44,7 +49,11 @@ const carry = (sim: Simulation): void => {
 
 /** The second mugger shot down: the mugging is won. */
 const win = (sim: Simulation, m1: number): void => {
-  for (const e of [...sim.world] as Entity[]) if (e.id === m1) e.health = { current: 0, max: 80 };
+  for (const e of [...sim.world] as Entity[]) {
+    if (e.id !== m1) continue;
+    e.health = { current: 0, max: 80 };
+    e.lastHitCause = "shot";
+  }
   sim.step(CROUCH);
   sim.step(CROUCH);
 };
@@ -92,6 +101,10 @@ describe("the body of a micro-event's mugger in the save (G-233)", () => {
     expect(back.map((b) => ({ at: b.position, dead: b.downed.dead, carried: b.downed.carried, type: b.enemy?.type }))).toEqual([
       { at: body!.position, dead: true, carried: false, type: body!.enemy?.type },
     ]);
+    // The second mugger's corpse comes back too, with its death (ADR-0119 E1: through `EntitySnapshot.downed`).
+    const deaths = (s: Simulation) => muggers(s).map((b) => [b.position, b.downed.death] as const).sort(([, a], [, b]) => (a?.cause ?? "").localeCompare(b?.cause ?? ""));
+    expect(deaths(load(sim))).toEqual(deaths(sim));
+    expect(deaths(sim).map(([, d]) => d)).toEqual([expect.objectContaining({ cause: "shot" }), expect.objectContaining({ cause: "takedown", byPlayer: true })]);
     expect(hash(load(sim))).toBe(hash(sim));
   });
 

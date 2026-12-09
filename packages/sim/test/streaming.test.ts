@@ -168,7 +168,9 @@ describe("world streaming: loading and unloading", () => {
     goTo(sim, AWAY);
     expect(sim.streamer.isLoaded(ALCHEMIA)).toBe(false);
     goTo(sim, AT_ALCHEMIA);
-    expect(hasKey(sim, "hebi-lookout")).toBe(false);
+    // Its corpse comes back with the chunk (ADR-0119 E1), nobody alive of that key.
+    expect(byKey(sim, "hebi-lookout")?.downed?.dead).toBe(true);
+    expect([...sim.world].filter((e) => e.key === "hebi-lookout" && e.health)).toEqual([]);
   });
 
   it("a contract is not cleared while its targets sleep in an unloaded chunk", () => {
@@ -281,7 +283,7 @@ describe("world streaming: presentation", () => {
     setAppearance() {}
   }
 
-  it("despawns streamed-out views as unloaded and killed ones as removed", () => {
+  it("despawns streamed-out views as unloaded; a killed one's stays, its corpse (ADR-0119 E1), and goes with its chunk", () => {
     const sim = Simulation.create({ seed: 4 });
     const port = new Port();
     const sync = new RenderSync(port);
@@ -291,12 +293,14 @@ describe("world streaming: presentation", () => {
     guard.health = { ...guard.health!, current: 0 };
     sim.step();
     sync.sync(sim.world, 0, sim.streamer.streamedOut);
-    expect(port.despawns).toEqual([[guard.id, "removed"]]);
+    expect(port.despawns).toEqual([]);
+    expect(port.views.has(guard.id)).toBe(true);
     goTo(sim, ZAMKOWY);
     goTo(sim, IN_MARKET);
     sync.sync(sim.world, 0, sim.streamer.streamedOut);
     expect(port.despawns).toContainEqual([fixer, "unloaded"]);
-    expect(port.despawns.filter(([, r]) => r === "removed")).toHaveLength(1);
+    expect(port.despawns).toContainEqual([guard.id, "unloaded"]);
+    expect(port.despawns.filter(([, r]) => r === "removed")).toHaveLength(0);
     goTo(sim, AT_ALCHEMIA);
     sync.sync(sim.world, 0, sim.streamer.streamedOut);
     expect(port.views.has(byKey(sim, "oyaji")!.id)).toBe(true);

@@ -157,6 +157,7 @@ const blast = (ctx: SimContext, at: { x: number; y: number; z: number }, by: Ent
     if (amount <= 0 || e.health.current <= 0 || !clearShot(ctx.world, from, chest)) continue;
     e.health = applyDamage(e.health, amount);
     if (by && !e.player) e.lastHitBy = by.id;
+    e.lastHitCause = "blast";
     if (e.ai && !e.unconscious) e.ai.alerted = true;
     ctx.bus.emit("DamageDealt", { sourceId: by?.id ?? e.id, targetId: e.id, amount, critical: false, zone: "torso", at: { ...chest } });
   }

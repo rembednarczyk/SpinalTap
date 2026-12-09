@@ -1,4 +1,4 @@
-import type { ActivityId, CarPose, EnemyTypeId, EntityId, FactionId, Health, LevelBand, Slope, StyleKind, Vec3, VehicleModel, ViewDescriptor } from "@seki/core";
+import type { ActivityId, CarPose, CorpseCause, EnemyTypeId, EntityId, FactionId, Health, LevelBand, Slope, StyleKind, Vec3, VehicleModel, ViewDescriptor } from "@seki/core";
 import type { CarState } from "../vehicle/state";
 import type { EjectedDriver } from "../vehicle/thrown-types";
 import type { Struck } from "../vehicle/thrown-types";
@@ -104,6 +104,11 @@ export interface Entity {
    * her hits and cleared by anyone else's. Transient, like it.
    */
   lastHitStyle?: StyleKind;
+  /**
+   * What dealt the last damage (ADR-0119 §1): a shot, a blow, a car, a fall, a blast, a hack, a
+   * takedown; the death system makes it its corpse's `death.cause`. Transient, like `lastHitBy`.
+   */
+  lastHitCause?: CorpseCause;
   /**
    * Its fight is already in her style (ADR-0059 stage 6): one enemy is one fight, whether she
    * hacks it, knocks it out again after it woke or kills it after that. Saved (`EntitySnapshot.fought`).

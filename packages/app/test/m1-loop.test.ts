@@ -92,7 +92,7 @@ const shootDown = (s: GameSession, key: string): number[] => {
   });
   for (let i = 0; i < 2000; i++) {
     const t = [...s.sim.world].find((e) => e.key === key);
-    if (!t) break;
+    if (!t?.health) break; // dead: its corpse lies on (ADR-0119)
     // Where it stands, 4 m in front of it: its chunk stays loaded (ADR-0045).
     const p = s.sim.player()!;
     p.position = { x: t.position.x, y: t.position.y, z: t.position.z - 4 };

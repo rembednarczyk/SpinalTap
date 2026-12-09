@@ -118,7 +118,8 @@ describe("simulation: combat", () => {
     expect(killed[0]?.tag).toBe(M0_TARGET_TAG);
     expect(sim.domain.flags).toContain(killedFlag(M0_TARGET_TAG));
     expect(sim.domain.flags).toContain("dead:courier");
-    expect(byKey(sim, "courier")).toBeUndefined();
+    // His corpse lies where he fell (ADR-0119 E1), shot.
+    expect(byKey(sim, "courier")?.downed?.death?.cause).toBe("shot");
     expect(memories.map((m) => m.memoryId)).toEqual(["combat_reflex"]);
     expect(currentStep(sim.domain.quests, QUEST_FIRST_CONTRACT)?.id).toBe("report_back");
   });
