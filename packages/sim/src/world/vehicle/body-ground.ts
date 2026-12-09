@@ -62,7 +62,7 @@ const AROUND: readonly V3[] = Array.from({ length: 8 }, (_, k) => v3(Math.sin((k
 const wayOut = (g: CarGround, p: V3, h: number): { n: V3; depth: number } | null => {
   const under = h - p.y;
   const open = (n: V3, d: number): boolean => g.heightAt(p.x + n.x * d, p.z + n.z * d, p.y) <= p.y;
-  for (let d = FACE.step; d <= Math.min(under, FACE.reach) + 1e-9; d += FACE.step) {
+  for (let d: number = FACE.step; d <= Math.min(under, FACE.reach) + 1e-9; d += FACE.step) {
     // Each way open within this step, its distance narrowed down (a slanting way reaches the face
     // within the same step as the straight one): the nearest is the face's normal.
     let best: { n: V3; depth: number } | null = null;
