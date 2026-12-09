@@ -40,7 +40,7 @@ import { WORLD_BARRIERS } from "./world-barriers";
 import { STREET_PROPS_ON_WALLS } from "./lamps-on-walls";
 import { GAME_ACTORS } from "./street-props";
 import { GAME_SCENES, rectsMeet } from "./game-scenes";
-import { parkedCars, parkedProp, parkedView } from "./parked-cars";
+import { parkedCars, parkedPlace, parkedProp, parkedView } from "./parked-cars";
 import { lazy, lazyArray } from "./lazy";
 
 export { WORLD_STREET_PROPS } from "./street-props";
@@ -216,7 +216,9 @@ export const gamePropsOf = (id: string): readonly StaticProp[] => (id === W3_CHU
 const streetOf = (c: (typeof MAP_CHUNKS)[number]): StaticProp[] => [
   ...furnitureProps(STREET_PROPS_ON_WALLS[c.id] ?? []),
   ...basinRimProps(c),
-  ...parkedCars().filter((p) => p.chunk === c.id).map(parkedProp),
+  ...parkedCars()
+    .filter((p) => p.chunk === c.id)
+    .map((p) => parkedProp(p, undefined, true)),
   // The cars in the bays of Alchemia's P-1 (ADR-0074 stage 4), after the street's, so their ids stay.
   ...(c.id === ALCHEMIA_CHUNK ? P1_CARS.map(p1CarProp) : []),
   // The map's walls, fences and hedges (ADR-0077) last, so the ids before them stay.
@@ -357,7 +359,7 @@ export const sceneryParts = (): SceneryParts => {
     // The furniture (ADR-0050), so the views above keep their scenery ids.
     perChunk((c) => [{ chunk: c.id, view: { kind: "street-props", items: STREET_PROPS_ON_WALLS[c.id] ?? [] }, at: AT_ORIGIN }]),
     // The parked cars (ADR-0050), each drawn where it stands.
-    listed(() => parkedCars().map((p, i): SceneryItem => ({ chunk: p.chunk, view: parkedView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, parked: i }))),
+    listed(() => parkedCars().map((p): SceneryItem => ({ chunk: p.chunk, view: parkedView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, parked: parkedPlace(p) }))),
     // And those in the bays of Alchemia's P-1 under its car park (ADR-0074 stage 4).
     chunkOwnScenery(ALCHEMIA_CHUNK, () => P1_CARS.map((p): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: p1CarView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw }))),
     // The map's walls, fences and hedges (ADR-0077), drawn with the furniture, last so the ids above stay.

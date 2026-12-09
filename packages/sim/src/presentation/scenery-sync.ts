@@ -47,12 +47,12 @@ interface Slot {
 export class ScenerySync {
   /** The chunk × ring slots in, by `chunk|tier`. */
   private readonly inRing = new Set<string>();
-  /** The views on the port; the parked cars' among them, by their place in `PARKED_CARS`. */
+  /** The views on the port; the parked cars' among them, by their place on the map (`parkedPlace`). */
   private readonly shown = new Set<EntityId>();
-  private readonly parkedShown = new Map<EntityId, number>();
+  private readonly parkedShown = new Map<EntityId, string>();
   private fresh = true;
   private flags: readonly string[] | null = null;
-  private taken: ReadonlySet<number> = new Set();
+  private taken: ReadonlySet<string> = new Set();
 
   constructor(
     private readonly port: RenderPort,

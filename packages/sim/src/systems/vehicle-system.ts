@@ -111,9 +111,9 @@ const addCar = (ctx: SimContext, model: VehicleModel, tint: number, at: Vec3, ya
  * she works at the door before the clip of getting in plays.
  */
 export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car => {
-  const { index, model, tint, yaw } = p.parkedCar;
+  const { place, model, tint, yaw } = p.parkedCar;
   offend(ctx, "theft", p.position);
-  raiseFlag(ctx, parkedTakenFlag(index));
+  raiseFlag(ctx, parkedTakenFlag(place));
   ctx.world.remove(p);
   const e = addCar(ctx, model, tint, p.position, yaw);
   ctx.session.carAct = startAct("enter", BREAK_IN_WAIT, approachPath(e.car, player.position), { vehicleId: e.id, from: "parked" });
