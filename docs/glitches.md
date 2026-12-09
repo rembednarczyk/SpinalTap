@@ -546,7 +546,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ### G-250 Pojazdy z paczki CC-BY bez przednich świateł, koła `-lite` stopione, NaN w UV przy wypieku
 - Status: zgłoszone (2.11, weryfikator ADR-0058 etap 4, PR #217)
-- Ważność: S4 · Zasięg: `veh-cyber` i `veh-dirty` nie mają roli `headlight` (nocą tylko neon i bursztyn); modele `-lite` SUV-a i śmieciarki mają po uproszczeniu stopione koła (telefon); `tools/city_vehicles.py:230` (`ear_clip`): zdegenerowany wielokąt w Bus.obj daje zerową normalną i NaN w UV (`RuntimeWarning`), wynik powtarzalny
+- Ważność: S4 · Zasięg: `veh-koziol` i `veh-dirty` nie mają roli `headlight` (nocą tylko neon i bursztyn); modele `-lite` SUV-a i śmieciarki mają po uproszczeniu stopione koła (telefon); `tools/city_vehicles.py:230` (`ear_clip`): zdegenerowany wielokąt w Bus.obj daje zerową normalną i NaN w UV (`RuntimeWarning`), wynik powtarzalny
 - Poprawka: rola `headlight` z przodu obu modeli; `-lite` z kołami jako osobnymi prostymi bryłami; pominięcie zdegenerowanych wielokątów w `ear_clip` z testem
 - Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
 
@@ -2583,13 +2583,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowe
 - Pakiet właściciela: tools/city_vehicle_livery.py, Rendering / NPR
 
-### G-1104 Czarna płyta i trójkąty w kabinie auta sportowego (veh-cyber-hi)
+### G-1104 Czarna płyta i trójkąty w kabinie auta sportowego (veh-koziol-hi)
 - Ważność: S3 · Zasięg: każde przejęte auto sportowe, widok z fotela
-- Opis: Z fotela auta sportowego przy słupku A widać dużą czarną płytę, a w oknie drzwi czarne trójkąty (zrzut cyber-wnetrze-dzien z e2e/vehicle-shots.spec.ts). Przyczyna ustalona przy Porsche (PR #1347): solidDoor kopiuje całe drzwi 6 cm do środka razem z szybą. Porsche ma już drzwi wyłożone w pliku (door.lined) i silnik pomija dla niego solidDoor; veh-cyber potrzebuje tego samego, ale jego źródła nie ma w kontenerze.
-- Status: otwarte; czeka na źródło veh-cyber
+- Opis: Z fotela auta sportowego przy słupku A widać dużą czarną płytę, a w oknie drzwi czarne trójkąty (zrzut cyber-wnetrze-dzien z e2e/vehicle-shots.spec.ts). Przyczyna ustalona przy Porsche (PR #1347): solidDoor kopiuje całe drzwi 6 cm do środka razem z szybą. Porsche ma już drzwi wyłożone w pliku (door.lined) i silnik pomija dla niego solidDoor; veh-koziol potrzebuje tego samego, ale jego źródła nie ma w kontenerze.
+- Status: otwarte; czeka na źródło veh-koziol (Kozioł GT; klucz do 9.12 veh-cyber, #1491)
 - Pakiet właściciela: engine (renderer/mapcity, pojazdy), tools (wypiek aut)
-- Test przyjęcia: packages/engine/test/vehicle-looks.test.ts: wzór testu „lines its own door” dla veh-cyber-hi
-- 4.12 (#1352): skan zbliżeń ma kontrolę vehicle-closeup-window; klucze veh-cyber-hi w bazie tools/glitch-scan/test/baseline/vehicle-closeup-window.txt. Poprawka usuwa je z bazy.
+- Test przyjęcia: packages/engine/test/vehicle-looks.test.ts: wzór testu „lines its own door” dla veh-koziol-hi
+- 4.12 (#1352): skan zbliżeń ma kontrolę vehicle-closeup-window; klucze veh-koziol-hi w bazie tools/glitch-scan/test/baseline/vehicle-closeup-window.txt. Poprawka usuwa je z bazy.
 
 ### G-1105 Końce zderzaków Porsche 930 kanciaste i jaśniejsze z boku
 - Ważność: S4 · Zasięg: Porsche 930 w ruchu i zaparkowane, widok z boku z bliska
@@ -2597,12 +2597,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: otwarte
 - Pakiet właściciela: tools (wypiek aut), packages/app/public/city/vehicles
 
-### G-1106 Zbliżenie veh-cyber-hi: kabina otwarta i podłoga za wysoko
-- Ważność: S3 · Zasięg: veh-cyber-hi na 5 bryłach (klucze ? closeup <bryła>:veh-cyber-hi w bazie skanu vehicle-closeup-cabin-open i vehicle-closeup-seat)
+### G-1106 Zbliżenie veh-koziol-hi: kabina otwarta i podłoga za wysoko
+- Ważność: S3 · Zasięg: veh-koziol-hi na 5 bryłach (klucze ? closeup <bryła>:veh-koziol-hi w bazie skanu vehicle-closeup-cabin-open i vehicle-closeup-seat)
 - Opis: skan zbliżeń z #1352: z oka 34–39 z 48 promieni wychodzi z kabiny, podłoga 0,21–0,30 m, na vanie i dostawczym brak siedziska
 - Status: zgłoszone
 - Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
-- Test przyjęcia: skan vehicle-closeup-cabin-open i vehicle-closeup-seat bez kluczy veh-cyber-hi
+- Test przyjęcia: skan vehicle-closeup-cabin-open i vehicle-closeup-seat bez kluczy veh-koziol-hi
 
 ### G-1107 Czarna łata osłony przed tylnym kołem Porsche w zbliżeniu
 - Ważność: S4 · Zasięg: veh-porsche-hi, widok z boku z bliska
@@ -2953,6 +2953,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: test sim: cel trafiony przez Seki, potem zabity cudzym ładunkiem bez sprawcy, ma zwłoki z byPlayer=false
+
+### G-1173 Sonda doorFaults nie sprawdza, czy drzwi niosą panel burty
+- Ważność: S4 · Zasięg: packages/engine/test/vehicle-door-probes.ts (doorFaults), test vehicle-look-models
+- Opis: Weryfikacja #1491 (k1491): doorFaults buduje siatkę panelu tylko z miejsc, gdzie promień trafia lakier drzwi, więc drzwi bez panelu (panel zostaje na nadwoziu, jak Datsun przed #1491) dają puste sprawdzenia opening i card; stary plik Datsuna padał tylko przez drobne paski. Pole lakieru drzwi z boku: stary Datsun 0,053 m², nowy 0,939 m². Brakuje warunku: lakier drzwi pokrywa część pola obrysu drzwi
+- Status: zgłoszone
+- Pakiet właściciela: engine
+- Test przyjęcia: test vehicle-look-models: drzwi z panelem na nadwoziu (stary veh-datsun-hi) padają na warunku pokrycia panelu, bez pasków
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
