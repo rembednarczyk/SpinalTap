@@ -8,9 +8,9 @@ import type { VehicleModel } from "../ports/types";
 import type { CorpseDeath } from "./corpse-death";
 
 /**
- * v57: an overturned car (G-1158): a saved car's seconds lying still (`overturned`) and its turn
- * back onto its wheels under way (`righting`), both optional. An older save's cars have neither:
- * one lying waits the lying out anew, as before.
+ * v57: an overturned car (G-1158): a saved car's seconds lying still (`overturned`), its turn
+ * back onto its wheels under way (`righting`) and its turns since it last stood (`rightings`), all
+ * optional. An older save's cars have none: one lying waits the lying out anew, as before.
  * v56: every death leaves a corpse (ADR-0119 E1): a dead body's `death`, its cause, tick and
  * whether the player dealt it. An older save's dead bodies (all of a takedown, or shot while
  * knocked out) get the takedown's, at tick 0 and the player's.
@@ -435,8 +435,9 @@ export interface QuatSnapshot {
 
 /**
  * An overturned car's turn back onto its wheels under way (G-1158, v57): from its attitude and the
- * height of its centre when it began (`from`, `y0`) to upright on the ground's plane under it (`to`,
- * at height `ground`, normal `n`), what of its box lay under that plane then (`sunk`, m), `t` seconds in.
+ * height of its centre when it began (`from`, `y0`) to upright on the ground's plane where its box
+ * fits (`to`, at height `ground`, normal `n`, `shift` level from where its centre began), what of its
+ * box lay under that plane then (`sunk`, m), `t` seconds in.
  */
 export interface CarRightingSnapshot {
   readonly from: QuatSnapshot;
@@ -445,6 +446,7 @@ export interface CarRightingSnapshot {
   readonly sunk: number;
   readonly ground: number;
   readonly n: Vec3;
+  readonly shift: Vec3;
   readonly t: number;
 }
 
@@ -495,6 +497,8 @@ export interface CarSnapshot {
   readonly overturned?: number;
   /** Its turn back onto its wheels under way (G-1158, v57). Absent: none. */
   readonly righting?: CarRightingSnapshot;
+  /** Its turns back onto its wheels since it last stood on them a while, and the seconds it has stood since the last (G-1158, v57). Absent: none. */
+  readonly rightings?: { readonly n: number; readonly stood: number };
 }
 
 export interface SaveSnapshot {

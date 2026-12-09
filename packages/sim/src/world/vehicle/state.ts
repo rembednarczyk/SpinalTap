@@ -34,7 +34,8 @@ export interface WheelState {
 
 /**
  * An overturned car's turn back onto its wheels (`righting.ts`): from its rotation and height when it
- * began, onto the ground's plane under it (its height `ground` and normal `n`), `t` seconds in.
+ * began, onto the ground's plane where its box fits (its height `ground` and normal `n` there, `shift`
+ * level from where its centre began), `t` seconds in.
  */
 export interface Righting {
   from: Quat;
@@ -44,6 +45,8 @@ export interface Righting {
   sunk: number;
   ground: number;
   n: V3;
+  /** The level shift (m, `y` 0) to where its box fits on one level; 0 where it lies. */
+  shift: V3;
   t: number;
 }
 
@@ -102,6 +105,11 @@ export interface CarState {
   overturned?: number;
   /** Its turn back onto its wheels under way (`righting.ts`); absent off. Saved (v57). */
   righting?: Righting;
+  /**
+   * Its turns back onto its wheels since it last stood on them a while (`righting.ts`): how many, and
+   * the seconds it has stood since the last; absent none. Saved (v57).
+   */
+  rightings?: { n: number; stood: number };
   /** The repulsors of a car on them (`hover.ts`); absent on wheels. */
   hover?: HoverState;
   /** Seconds its locator still reports it to Tessen (a patrol car she took, ADR-0116 §6, `police-car.ts`); absent off. */

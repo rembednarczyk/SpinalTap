@@ -9,12 +9,18 @@ const isUnit = (v: unknown): boolean => isNum(v) && v >= -1 && v <= 1;
 
 const isQuat = (q: unknown): boolean => isObject(q) && isNum(q.w) && isNum(q.x) && isNum(q.y) && isNum(q.z) && Math.abs(Math.hypot(q.w, q.x, q.y, q.z) - 1) <= 1e-3;
 
-/** An overturned car (G-1158, v57): its seconds lying at least 0; its turn under way between two attitudes, onto ground whose normal points up, from 0 s in. */
+/**
+ * An overturned car (G-1158, v57): its seconds lying at least 0; its turns since it last stood a whole
+ * count, the seconds since at least 0; its turn under way between two attitudes, onto ground whose
+ * normal points up, shifted level, from 0 s in.
+ */
 const findRightingError = (c: Json): string | null => {
   if (c.overturned !== undefined && !(isNum(c.overturned) && c.overturned >= 0)) return "car overturned";
+  const tries = c.rightings;
+  if (tries !== undefined && !(isObject(tries) && Number.isInteger(tries.n) && (tries.n as number) >= 0 && isNum(tries.stood) && tries.stood >= 0)) return "car rightings";
   const r = c.righting;
   if (r === undefined) return null;
-  if (!isObject(r) || !isVec(r.n) || ((r.n as Json).y as number) <= 0) return "car righting";
+  if (!isObject(r) || !isVec(r.n) || ((r.n as Json).y as number) <= 0 || !isVec(r.shift) || (r.shift as Json).y !== 0) return "car righting";
   return isQuat(r.from) && isQuat(r.to) && isNum(r.y0) && isNum(r.sunk) && r.sunk >= 0 && isNum(r.ground) && isNum(r.t) && r.t >= 0 ? null : "car righting";
 };
 

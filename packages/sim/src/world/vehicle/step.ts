@@ -4,7 +4,7 @@ import { groundContacts } from "./body-ground";
 import { type V3, add, cross, length, scale, sub, toWorld, v3 } from "./frame";
 import { automatic, wheelTorques } from "./drivetrain";
 import { type DriveMode, driveModeOf } from "./drive-mode";
-import { overturned, stepRighting, watchOverturn } from "./righting";
+import { gaveUp, overturned, stepRighting, watchOverturn } from "./righting";
 import { type CarState, forwardSpeed, mountOf } from "./state";
 import { type CarGround, suspensionForces } from "./suspension";
 import { tyreForces } from "./tyre";
@@ -92,8 +92,9 @@ const STILL = { v: 0.05, w: 0.05, seconds: 1 } as const;
 /**
  * A 60 Hz step of a car: the controls eased once, four substeps (on repulsors `stepHover`, ADR-0116;
  * nobody at the stick, it sinks to its idle hover). A car nobody drives settles and falls asleep after
- * a second still; it wakes when driven or pushed (`wake`). Overturned it never sleeps: it lies, then
- * turns back onto its wheels (`righting.ts`), the controls waiting for the turn's end.
+ * a second still; it wakes when driven or pushed (`wake`). Overturned it does not sleep: it lies, then
+ * turns back onto its wheels (`righting.ts`), the controls waiting for the turn's end; once it gave up
+ * turning (`gaveUp`) it lies and sleeps.
  */
 export const driveCar = (car: CarState, input: InputFrame | DriveInput | null, ground: CarGround, dt: number, grip = 1): { shifted: boolean } => {
   if (car.asleep && !input) return { shifted: false };
@@ -107,8 +108,10 @@ export const driveCar = (car: CarState, input: InputFrame | DriveInput | null, g
   watchOverturn(car, body, ground, dt);
   const idle = !input && length(car.vel) < STILL.v && length(car.ang) < STILL.w;
   car.still = idle ? car.still + dt : 0;
-  if (car.still >= STILL.seconds && !overturned(car)) {
+  if (car.still >= STILL.seconds && (!overturned(car) || gaveUp(car))) {
     car.asleep = true;
+    // Asleep on its wheels it stood: its turns back are forgotten (asleep, it counts no standing).
+    if (!overturned(car)) delete car.rightings;
     car.vel = v3(0, 0, 0);
     car.ang = v3(0, 0, 0);
     for (const w of car.wheels) w.omega = 0;
@@ -138,10 +141,11 @@ const holdStill = (car: CarState, mode: DriveMode): void => {
   car.vel = v3(0, car.vel.y, 0);
 };
 
-/** Wakes a sleeping car (a hit, someone getting in). */
+/** Wakes a sleeping car (a hit, someone getting in); one that gave up turning back onto its wheels tries anew. */
 export const wake = (car: CarState): void => {
   car.asleep = false;
   car.still = 0;
+  delete car.rightings;
 };
 
 /** Speed in km/h along the heading, for the HUD. */

@@ -27,7 +27,7 @@ export const nextCarId = (world: World<Entity>): EntityId => cars(world).reduce(
 const v = (p: { x: number; y: number; z: number }) => ({ x: p.x, y: p.y, z: p.z });
 const quat = (q: { w: number; x: number; y: number; z: number }) => ({ w: q.w, x: q.x, y: q.y, z: q.z });
 /** An overturned car's turn under way, saved and loaded alike (G-1158, v57): its parts copied. */
-const turnOf = (r: CarRightingSnapshot): Righting => ({ from: quat(r.from), to: quat(r.to), y0: r.y0, sunk: r.sunk, ground: r.ground, n: v(r.n), t: r.t });
+const turnOf = (r: CarRightingSnapshot): Righting => ({ from: quat(r.from), to: quat(r.to), y0: r.y0, sunk: r.sunk, ground: r.ground, n: v(r.n), shift: v(r.shift), t: r.t });
 
 /** Her cars, oldest first. */
 export const carsSnapshot = (world: World<Entity>, session: Pick<SessionState, "driving" | "carAct">): CarSnapshot[] =>
@@ -57,6 +57,7 @@ export const carsSnapshot = (world: World<Entity>, session: Pick<SessionState, "
       // Overturned (G-1158, v57): its seconds lying and its turn back under way.
       ...(c.overturned !== undefined ? { overturned: c.overturned } : {}),
       ...(c.righting ? { righting: turnOf(c.righting) } : {}),
+      ...(c.rightings ? { rightings: { ...c.rightings } } : {}),
       ...(mine ? { driving: true as const } : {}),
       ...(mine && session.carAct ? { act: { kind: session.carAct.kind, t: session.carAct.t } } : {}),
     };
@@ -94,6 +95,7 @@ const carOf = (s: CarSnapshot): CarState => {
   if (s.locator !== undefined) c.locator = s.locator;
   if (s.overturned !== undefined) c.overturned = s.overturned;
   if (s.righting) c.righting = turnOf(s.righting);
+  if (s.rightings) c.rightings = { ...s.rightings };
   return c;
 };
 

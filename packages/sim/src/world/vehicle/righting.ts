@@ -1,5 +1,5 @@
 import type { BodySpec, VehicleSpec } from "@seki/core";
-import { restHeight } from "./body";
+import { DRIVE_OVER, restHeight } from "./body";
 import { FORWARD, type Quat, UP, type V3, dot, fromYaw, length, qmul, scale, slerp, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import { type CarGround, groundNormal } from "./suspension";
@@ -12,7 +12,10 @@ import { type CarGround, groundNormal } from "./suspension";
  * interpolation eased in and out, its centre lifted just so far that no corner of its box goes under
  * the ground's plane), and every car the same, hers and the ones nobody drives: nothing jumps in the
  * picture. The solids push it off a wall after each step (`collideSolids`); `catchFallen` stays the
- * net under the map, not the way back.
+ * net under the map, not the way back. Where it turns upright (round 4) is the racing game's safe
+ * spot: the ground sampled under its whole outline, the nearest spot where its box fits on one level,
+ * reached by a level shift within the turn, not a respawn at the track's last checkpoint; past two
+ * turns that leave it lying again it gives up and lies, as the games' net against a flip loop.
  */
 
 /** Its up farther from the vertical than this (cos 60°): it lies on its side or its roof. */
@@ -29,6 +32,16 @@ export const RIGHTING = { wait: 3, turn: 1 } as const;
 const STILL = { v: 0.5, w: 0.5 } as const;
 /** Ground steeper than this (cos) under it: it turns upright to the vertical, not onto the slope. */
 const LEVEL = LEAN;
+/** How far its turn may shift it level to where its box fits on one level (m), tried in steps of `step` in eight ways. */
+const SPOT = { reach: 2.5, step: 0.5, ways: 8 } as const;
+/** Turns back it takes without standing on its wheels in between before it gives up (`gaveUp`). */
+const TRIES = 2;
+
+/** The turn's share done `t` seconds in, eased in and out (smoothstep). */
+const eased = (t: number): number => {
+  const u = t / RIGHTING.turn;
+  return u * u * (3 - 2 * u);
+};
 
 /** It lies on its side or its roof, or leans on its body with a wheel off the ground: it does not stand on its wheels. */
 export const overturned = (car: CarState): boolean => {
@@ -65,29 +78,92 @@ const clearAt = (spec: BodySpec, q: Quat, ground: number, n: V3): number => {
   return ground - low / n.y;
 };
 
-/** Counts the seconds a car on wheels lies overturned and all but still; at `RIGHTING.wait` its turn begins. */
+/** The ground's plane at (x, z) (its height and normal, upright past `LEVEL`), the ground under (x, z) read from height `from`. */
+const planeAt = (g: CarGround, x: number, z: number, from: number): { ground: number; n: V3 } => {
+  const ground = g.heightAt(x, z, from);
+  const slope = groundNormal(g, x, z, ground);
+  return { ground, n: slope.y >= LEVEL ? slope : UP };
+};
+
+/**
+ * The ground's plane at (x, z) if the ground under its whole outline upright at heading `yaw` (its
+ * corners, the middles of its sides and its centre) keeps within the step a car drives over of it:
+ * its box fits there on one level. Null over a ledge, a box half on each level.
+ */
+const fitAt = (g: CarGround, spec: BodySpec, yaw: number, x: number, z: number, from: number): { ground: number; n: V3 } | null => {
+  const plane = planeAt(g, x, z, from);
+  const { ground, n } = plane;
+  for (const i of [-1, 0, 1]) {
+    for (const k of [-1, 0, 1]) {
+      const d = toWorld(fromYaw(yaw), v3(i * spec.half.x, 0, k * spec.half.z));
+      if (Math.abs(g.heightAt(x + d.x, z + d.z, from) - (ground - (n.x * d.x + n.z * d.z) / n.y)) > DRIVE_OVER) return null;
+    }
+  }
+  return plane;
+};
+
+/**
+ * Where it turns upright (G-1158 round 4): the nearest spot to its centre, level within `SPOT.reach`,
+ * where its box fits on one level (`fitAt`), a climb counting as far as the level way; with none, the
+ * ground under its centre. The level shift its turn moves it by, and the plane there.
+ */
+const spotFor = (car: CarState, spec: BodySpec, g: CarGround, yaw: number): { ground: number; n: V3; shift: V3 } => {
+  const from = car.pos.y;
+  const here = g.heightAt(car.pos.x, car.pos.z, from);
+  let best: { ground: number; n: V3; shift: V3 } | null = null;
+  let cost = Infinity;
+  for (let r = 0; r <= SPOT.reach + 1e-9 && r < cost; r += SPOT.step) {
+    for (let k = 0; k < (r === 0 ? 1 : SPOT.ways); k++) {
+      const a = (2 * Math.PI * k) / SPOT.ways;
+      const shift = v3(r * Math.sin(a), 0, r * Math.cos(a));
+      const fit = fitAt(g, spec, yaw, car.pos.x + shift.x, car.pos.z + shift.z, from);
+      const c = fit ? r + Math.max(0, fit.ground - here) : Infinity;
+      if (fit && c < cost) [best, cost] = [{ ...fit, shift }, c];
+    }
+  }
+  return best ?? { ...planeAt(g, car.pos.x, car.pos.z, from), shift: v3(0, 0, 0) };
+};
+
+/** It turned back onto its wheels `TRIES` times without standing on them since: it lies on, and may sleep, until something moves it (`wake`). */
+export const gaveUp = (car: CarState): boolean => !car.righting && (car.rightings?.n ?? 0) >= TRIES;
+
+/**
+ * Counts the seconds a car on wheels lies overturned and all but still; at `RIGHTING.wait` its turn
+ * begins, unless it gave up (`gaveUp`). And how long it has stood since its last turn: past
+ * `RIGHTING.wait` on its wheels the turn held, its tries start anew.
+ */
 export const watchOverturn = (car: CarState, spec: VehicleSpec, g: CarGround, dt: number): void => {
-  if (car.hover || !overturned(car) || length(car.vel) > STILL.v || length(car.ang) > STILL.w) {
+  if (car.hover) return;
+  const lying = overturned(car);
+  const tries = car.rightings;
+  if (tries) tries.stood = lying ? 0 : tries.stood + dt;
+  if (tries && tries.stood >= RIGHTING.wait) delete car.rightings;
+  if (!lying || gaveUp(car) || length(car.vel) > STILL.v || length(car.ang) > STILL.w) {
     if (car.overturned !== undefined) delete car.overturned;
     return;
   }
   car.overturned = (car.overturned ?? 0) + dt;
   if (car.overturned < RIGHTING.wait) return;
   delete car.overturned;
-  const ground = g.heightAt(car.pos.x, car.pos.z, car.pos.y);
-  const slope = groundNormal(g, car.pos.x, car.pos.z, ground);
-  const n = slope.y >= LEVEL ? slope : UP;
-  const to = qmul(tiltOnto(n), fromYaw(headingOf(car.q)));
-  const sunk = Math.max(0, clearAt(spec, car.q, ground, n) - car.pos.y);
-  car.righting = { from: car.q, to, y0: car.pos.y, sunk, ground, n, t: 0 };
+  car.rightings = { n: (car.rightings?.n ?? 0) + 1, stood: 0 };
+  const yaw = headingOf(car.q);
+  const { ground, n, shift } = spotFor(car, spec, g, yaw);
+  const to = qmul(tiltOnto(n), fromYaw(yaw));
+  const sunk = Math.max(0, clearAt(spec, car.q, planeUnder(ground, n, shift, 1), n) - car.pos.y);
+  car.righting = { from: car.q, to, y0: car.pos.y, sunk, ground, n, shift, t: 0 };
 };
+
+/** The height of the plane through `ground` (normal `n`) under its centre with `k` of its level shift still to go. */
+const planeUnder = (ground: number, n: V3, shift: V3, k: number): number => ground + ((n.x * shift.x + n.z * shift.z) * k) / n.y;
 
 /**
  * A step of its turn, if one is under way (returns true then): its rotation eased from where it lay to
- * upright on the ground's plane, its centre from where it was to its rest over the ground, never lower
- * than its box needs (less what of its box lay sunk at the start, let out as it turns), still. The
- * driver's controls wait for its end. A knock in the meantime (another car's, `collideTraffic` after
- * the step: it moves again) ends the turn where it is: the body takes the blow and lies until still.
+ * upright on the ground's plane where its box fits, its centre shifted level there by the same share
+ * and from where it was to its rest over the ground, never lower than its box needs (less what of its
+ * box lay sunk at the start, let out as it turns), still. The driver's controls wait for its end. A
+ * knock in the meantime (it moves again after the step that stilled it) ends the turn where it is: the
+ * body takes the blow and lies until still. Nothing in the game knocks it yet (`collideTraffic` and
+ * `collideSolids` only push a still car aside); a car's blow on a car would.
  */
 export const stepRighting = (car: CarState, spec: VehicleSpec, dt: number): boolean => {
   const r = car.righting;
@@ -96,13 +172,14 @@ export const stepRighting = (car: CarState, spec: VehicleSpec, dt: number): bool
     delete car.righting;
     return false;
   }
+  const s0 = eased(r.t);
   r.t = Math.min(RIGHTING.turn, r.t + dt);
-  const u = r.t / RIGHTING.turn;
-  const s = u * u * (3 - 2 * u);
+  const s = eased(r.t);
   car.q = slerp(r.from, r.to, s);
   const rest = r.ground + restHeight(spec) / r.n.y;
-  const y = Math.max(r.y0 + (rest - r.y0) * s, clearAt(spec, car.q, r.ground, r.n) - r.sunk * (1 - s));
-  car.pos = v3(car.pos.x, y, car.pos.z);
+  const y = Math.max(r.y0 + (rest - r.y0) * s, clearAt(spec, car.q, planeUnder(r.ground, r.n, r.shift, 1 - s), r.n) - r.sunk * (1 - s));
+  // Shifted by the step's share of its level shift, not set: the solids' push off a wall stays.
+  car.pos = v3(car.pos.x + r.shift.x * (s - s0), y, car.pos.z + r.shift.z * (s - s0));
   car.vel = v3(0, 0, 0);
   car.ang = v3(0, 0, 0);
   car.hold = null;
