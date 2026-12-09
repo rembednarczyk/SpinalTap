@@ -45,6 +45,40 @@ const contactNormal = (g: CarGround, x: number, z: number, h: number): V3 => {
   return normalize(v3(-dx, E, -dz));
 };
 
+/** How far beside a point under the ground the open air is sought (m), and in steps of how much: a step's face nearer than the ground over it is a wall to it. */
+const FACE = { reach: 0.5, step: 0.05 } as const;
+
+/** The eight level ways out through a step's face. */
+const AROUND: readonly V3[] = Array.from({ length: 8 }, (_, k) => v3(Math.sin((k * Math.PI) / 4), 0, Math.cos((k * Math.PI) / 4)));
+
+/**
+ * The way a point under the ground (`h` over it) gets out, and how far along it (G-1158 round 5): the
+ * ground's steps are solids to the body, a point pushed out the shorter way, as a box out of a box
+ * (the separating axis's least overlap). Open air beside it nearer than the ground over it: it is in
+ * a step's face, out sideways (a car rolling against a ledge's face no longer sinks into it, nor
+ * through it under the lower floor). Else up onto the ground along its normal, while within `WALL`;
+ * deeper with no face near it is a wall's far side, no ground of the body's.
+ */
+const wayOut = (g: CarGround, p: V3, h: number): { n: V3; depth: number } | null => {
+  const under = h - p.y;
+  const open = (n: V3, d: number): boolean => g.heightAt(p.x + n.x * d, p.z + n.z * d, p.y) <= p.y;
+  for (let d = FACE.step; d <= Math.min(under, FACE.reach) + 1e-9; d += FACE.step) {
+    // Each way open within this step, its distance narrowed down (a slanting way reaches the face
+    // within the same step as the straight one): the nearest is the face's normal.
+    let best: { n: V3; depth: number } | null = null;
+    for (const n of AROUND) {
+      if (!open(n, d)) continue;
+      let [lo, hi] = [d - FACE.step, d];
+      for (let k = 0; k < 6; k++) [lo, hi] = open(n, (lo + hi) / 2) ? [lo, (lo + hi) / 2] : [(lo + hi) / 2, hi];
+      if (!best || hi < best.depth) best = { n, depth: hi };
+    }
+    if (best) return best;
+  }
+  if (under > WALL) return null;
+  const n = contactNormal(g, p.x, p.z, h);
+  return { n, depth: under * n.y };
+};
+
 /** Its up nearer the vertical than this (cos 45°): its roof cannot reach the ground, only its floor is asked. */
 const UPRIGHT = 0.7;
 
@@ -74,12 +108,14 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): 
     const r = toWorld(car.q, local);
     const p = add(car.pos, r);
     const h = g.heightAt(p.x, p.z, p.y);
-    if (h <= p.y || h - p.y > WALL) continue;
-    const n = contactNormal(g, p.x, p.z, h);
+    if (h <= p.y) continue;
+    const way = wayOut(g, p, h);
+    if (!way) continue;
+    const { n } = way;
     // How far the point moves along `dir` for a unit impulse there along it.
     const give = (dir: V3): number => 1 / spec.mass + dot(dir, cross(inv(cross(r, dir)), r));
-    // Out to the ground's plane through (x, h, z): its depth along the normal, as a pseudo-impulse.
-    const out = ((h - p.y) * n.y) / give(n);
+    // Out of the ground by its depth along the way out, as a pseudo-impulse.
+    const out = way.depth / give(n);
     car.pos = add(car.pos, scale(n, out / spec.mass));
     car.q = integrate(car.q, inv(cross(r, scale(n, out))), 1);
     const push = (j: V3): void => {
