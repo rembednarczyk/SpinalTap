@@ -5,6 +5,7 @@ import type { CityKit } from "../city-kit";
 import type { CityProps } from "../city-props";
 import { type Drone, type DroneKind, DRONE_KINDS, type DronePose, droneFleet, dronePose } from "./drone-flight";
 import { type DroneLane, type DroneWorld, planDroneLanes } from "./drone-lanes";
+import { flashLit, lampGrowth } from "./drone-lenses";
 import { type DroneTemplate, droneTemplates } from "./drone-models";
 import type { LanePlan } from "./lane-planner";
 import { PATROL_LOD, type Patrol, patrolFade, type PatrolLane, type PatrolPose, patrolFleet, patrolPose } from "./patrol-flight";
@@ -76,9 +77,6 @@ interface Slot {
   pool: { readonly x: number; readonly z: number; readonly r: number } | null;
 }
 
-/** A patrol's bar flashes this many times a second, red and blue in turn. */
-const FLASH_HZ = 1.6;
-
 /** The searchlight's key among the toon materials' point lights. */
 export const SEARCHLIGHT_KEY = "drone-searchlight";
 
@@ -93,7 +91,7 @@ const PAD = 4;
  * lanes are planned from the chunks the renderer holds, again as they come and go (`LanePlanner`,
  * ADR-0115 C1); a drone on a lane that stays flies on where it was. No moon shadow, no outline and
  * no glow layer (ADR-0058: one draw call, two with the G-buffer): the lights are bright in the
- * kit's own emissive colour. The low patrols over the pedestrian streets (stage 7b) take slots of
+ * kit's own emissive colour, and from afar they grow to stay light points (`LIGHT_POINT`). The low patrols over the pedestrian streets (stage 7b) take slots of
  * their own in the same mesh, their searchlight stretched to the paving: no draw call more.
  */
 export class DroneViews {
@@ -250,14 +248,14 @@ export class DroneViews {
   }
 
   /** The drones and the low patrols in sight now, nearest first, with the distance their near model shows within. */
-  private inSight(): { readonly kind: SlotKind; readonly p: DronePose | PatrolPose; readonly dist: number; readonly near: number }[] {
+  private inSight(): { readonly kind: SlotKind; readonly p: DronePose | PatrolPose; readonly dist: number; readonly near: number; readonly beat: number }[] {
     const lod = DRONE_LOD[this.deps.quality];
     const plod = PATROL_LOD[this.deps.quality];
     const eye = this.deps.eye();
     const dist = (p: { x: number; y: number; z: number }) => Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z);
     const drones = this.fleet.map((d) => {
       const p = dronePose(d, this.time);
-      return { kind: d.kind as SlotKind, p: p as DronePose | PatrolPose, dist: dist(p), near: lod.near, draw: lod.draw };
+      return { kind: d.kind as SlotKind, p: p as DronePose | PatrolPose, dist: dist(p), near: lod.near, draw: lod.draw, beat: d.bob };
     });
     // A patrol shrinks to nothing short of its draw distance (`patrolFade`): it never pops out of sight.
     const patrols = this.patrols.flatMap((d) => {
@@ -265,7 +263,7 @@ export class DroneViews {
       if (!pose) return [];
       const far = dist(pose);
       const p = { ...pose, scale: pose.scale * patrolFade(far, this.deps.quality) };
-      return p.scale > 0 ? [{ kind: "watch" as SlotKind, p, dist: far, near: plod.near, draw: plod.draw }] : [];
+      return p.scale > 0 ? [{ kind: "watch" as SlotKind, p, dist: far, near: plod.near, draw: plod.draw, beat: d.bob }] : [];
     });
     return [...drones, ...patrols].filter((s) => s.dist <= s.draw).sort((a, b) => a.dist - b.dist);
   }
@@ -288,7 +286,7 @@ export class DroneViews {
       if (slot.kind === "watch") this.drawnPatrols++;
       else if (slot.near) this.drawnNear++;
       else this.drawnFar++;
-      this.place(slot, s.p, s.dist);
+      this.place(slot, s.p, s.dist, s.beat);
       const low = "ground" in s.p ? Math.min(s.p.y, s.p.ground) : s.p.y;
       this.min.set(Math.min(this.min.x, s.p.x - PAD), Math.min(this.min.y, low - 1), Math.min(this.min.z, s.p.z - PAD));
       this.max.set(Math.max(this.max.x, s.p.x + PAD), Math.max(this.max.y, s.p.y + PAD), Math.max(this.max.z, s.p.z + PAD));
@@ -307,7 +305,7 @@ export class DroneViews {
   }
 
   /** Writes a slot's template turned by the yaw, scaled and moved to the pose; a patrol's pool after it (`placePool`). */
-  private place(slot: Slot, p: DronePose | PatrolPose, dist: number): void {
+  private place(slot: Slot, p: DronePose | PatrolPose, dist: number, beat: number): void {
     const c = Math.cos(p.yaw);
     const s = Math.sin(p.yaw);
     const src = slot.template.positions;
@@ -329,7 +327,8 @@ export class DroneViews {
       this.normals[o + 1] = nsrc[i + 1] as number;
       this.normals[o + 2] = -nx * s + nz * c;
     }
-    this.flash(slot);
+    this.grow(slot, p, dist, scale);
+    this.flash(slot, beat);
     if ("beam" in slot.template && "ground" in p) this.placePool(slot, slot.template, p, dist);
   }
 
@@ -367,12 +366,33 @@ export class DroneViews {
     }
   }
 
-  /** A patrol's light bar: red and blue in turn, `FLASH_HZ` times a second; an unlit lens folds into its first vertex. */
-  private flash(slot: Slot): void {
-    const flashes = "flashes" in slot.template ? slot.template.flashes : undefined;
+  /**
+   * Each lamp of a slot placed at `p` at least `LIGHT_POINT` across seen from `dist` away: grown about its foot
+   * (`lampGrowth`, by the template's size, so a patrol fading out takes its lamps with it).
+   */
+  private grow(slot: Slot, p: DronePose | PatrolPose, dist: number, scale: number): void {
+    const c = Math.cos(p.yaw);
+    const s = Math.sin(p.yaw);
+    for (const l of slot.template.lamps ?? []) {
+      const k = lampGrowth(l.size, dist);
+      if (k === 1) continue;
+      const [x, y, z] = [l.at[0] * scale, l.at[1] * scale, l.at[2] * scale];
+      const at = [p.x + x * c + z * s, p.y + y, p.z - x * s + z * c] as const;
+      for (let o = (slot.offset + l.from) * 3; o < (slot.offset + l.to) * 3; o += 3) {
+        for (let a = 0; a < 3; a++) this.positions[o + a] = at[a]! + (this.positions[o + a]! - at[a]!) * k;
+      }
+    }
+  }
+
+  /**
+   * The lights that flash (a patrol's bar, red and blue in turn; the white strobes) on the game's clock, each drone's
+   * cycle shifted by its `beat` so the strobes do not fire as one; an unlit lens folds into its first vertex.
+   */
+  private flash(slot: Slot, beat: number): void {
+    const flashes = slot.template.flashes;
     if (!flashes) return;
     for (const f of flashes) {
-      if ((this.time * FLASH_HZ + f.phase) % 1 < 0.5) continue;
+      if (flashLit(f, this.time, beat)) continue;
       const o0 = (slot.offset + f.from) * 3;
       for (let o = o0 + 3; o < (slot.offset + f.to) * 3; o += 3) {
         this.positions[o] = this.positions[o0]!;
