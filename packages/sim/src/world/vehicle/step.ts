@@ -105,7 +105,7 @@ export const driveCar = (car: CarState, input: InputFrame | DriveInput | null, g
   const mode = driveModeOf(car);
   const { shifted } = mode.step(car, input !== null, ground, dt, SUBSTEPS, (spec, h) => substep(car, spec, ground, grip, h).shifted);
   holdStill(car, mode);
-  watchOverturn(car, body, ground, dt);
+  watchOverturn(car, body, ground, dt, input !== null);
   const idle = !input && length(car.vel) < STILL.v && length(car.ang) < STILL.w;
   car.still = idle ? car.still + dt : 0;
   if (car.still >= STILL.seconds && (!overturned(car) || gaveUp(car))) {

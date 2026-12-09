@@ -32,8 +32,12 @@ export const RIGHTING = { wait: 3, turn: 1 } as const;
 const STILL = { v: 0.5, w: 0.5 } as const;
 /** Ground steeper than this (cos) under it: it turns upright to the vertical, not onto the slope. */
 const LEVEL = LEAN;
-/** How far its turn may shift it level to where its box fits on one level (m), tried in steps of `step` in eight ways. */
-const SPOT = { reach: 2.5, step: 0.5, ways: 8 } as const;
+/**
+ * How far its turn may shift it level to where its box fits on one level (m), tried in steps of `step`
+ * in eight ways; and the margin round its outline that must fit too (round 5: set down with its side a
+ * hand's breadth from a ledge's edge, it slid off it again).
+ */
+const SPOT = { reach: 2.5, step: 0.5, ways: 8, margin: 0.3 } as const;
 /** Turns back it takes without standing on its wheels in between before it gives up (`gaveUp`). */
 const TRIES = 2;
 
@@ -86,16 +90,16 @@ const planeAt = (g: CarGround, x: number, z: number, from: number): { ground: nu
 };
 
 /**
- * The ground's plane at (x, z) if the ground under its whole outline upright at heading `yaw` (its
- * corners, the middles of its sides and its centre) keeps within the step a car drives over of it:
- * its box fits there on one level. Null over a ledge, a box half on each level.
+ * The ground's plane at (x, z) if the ground under its whole outline upright at heading `yaw` and
+ * `SPOT.margin` round it (its corners, the middles of its sides and its centre) keeps within the step a
+ * car drives over of it: its box fits there on one level. Null over a ledge, a box half on each level.
  */
 const fitAt = (g: CarGround, spec: BodySpec, yaw: number, x: number, z: number, from: number): { ground: number; n: V3 } | null => {
   const plane = planeAt(g, x, z, from);
   const { ground, n } = plane;
   for (const i of [-1, 0, 1]) {
     for (const k of [-1, 0, 1]) {
-      const d = toWorld(fromYaw(yaw), v3(i * spec.half.x, 0, k * spec.half.z));
+      const d = toWorld(fromYaw(yaw), v3(i * (spec.half.x + SPOT.margin), 0, k * (spec.half.z + SPOT.margin)));
       if (Math.abs(g.heightAt(x + d.x, z + d.z, from) - (ground - (n.x * d.x + n.z * d.z) / n.y)) > DRIVE_OVER) return null;
     }
   }
@@ -104,8 +108,10 @@ const fitAt = (g: CarGround, spec: BodySpec, yaw: number, x: number, z: number, 
 
 /**
  * Where it turns upright (G-1158 round 4): the nearest spot to its centre, level within `SPOT.reach`,
- * where its box fits on one level (`fitAt`), a climb counting as far as the level way; with none, the
- * ground under its centre. The level shift its turn moves it by, and the plane there.
+ * where its box fits on one level (`fitAt`), a change of level, up or down, counting as far as the level
+ * way: it stays on the level under its centre where it can (round 5: turned down onto the lower level,
+ * its box swept through the step's face). With none, the ground under its centre. The level shift its
+ * turn moves it by, and the plane there.
  */
 const spotFor = (car: CarState, spec: BodySpec, g: CarGround, yaw: number): { ground: number; n: V3; shift: V3 } => {
   const from = car.pos.y;
@@ -117,7 +123,7 @@ const spotFor = (car: CarState, spec: BodySpec, g: CarGround, yaw: number): { gr
       const a = (2 * Math.PI * k) / SPOT.ways;
       const shift = v3(r * Math.sin(a), 0, r * Math.cos(a));
       const fit = fitAt(g, spec, yaw, car.pos.x + shift.x, car.pos.z + shift.z, from);
-      const c = fit ? r + Math.max(0, fit.ground - here) : Infinity;
+      const c = fit ? r + Math.abs(fit.ground - here) : Infinity;
       if (fit && c < cost) [best, cost] = [{ ...fit, shift }, c];
     }
   }
@@ -129,16 +135,18 @@ export const gaveUp = (car: CarState): boolean => !car.righting && (car.righting
 
 /**
  * Counts the seconds a car on wheels lies overturned and all but still; at `RIGHTING.wait` its turn
- * begins, unless it gave up (`gaveUp`). And how long it has stood since its last turn: past
- * `RIGHTING.wait` on its wheels the turn held, its tries start anew.
+ * begins, unless it gave up (`gaveUp`) with nobody at its wheel: one someone drives always turns back
+ * (round 5, the decision of 6.12: her car stands on its wheels again, she never lies in it for good).
+ * And how long it has stood since its last turn: past `RIGHTING.wait` on its wheels the turn held,
+ * its tries start anew.
  */
-export const watchOverturn = (car: CarState, spec: VehicleSpec, g: CarGround, dt: number): void => {
+export const watchOverturn = (car: CarState, spec: VehicleSpec, g: CarGround, dt: number, driven: boolean): void => {
   if (car.hover) return;
   const lying = overturned(car);
   const tries = car.rightings;
   if (tries) tries.stood = lying ? 0 : tries.stood + dt;
   if (tries && tries.stood >= RIGHTING.wait) delete car.rightings;
-  if (!lying || gaveUp(car) || length(car.vel) > STILL.v || length(car.ang) > STILL.w) {
+  if (!lying || (gaveUp(car) && !driven) || length(car.vel) > STILL.v || length(car.ang) > STILL.w) {
     if (car.overturned !== undefined) delete car.overturned;
     return;
   }

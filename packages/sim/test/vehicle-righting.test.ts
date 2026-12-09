@@ -125,31 +125,66 @@ describe("an overturned car (G-1158, the user's decision of 6.12)", () => {
   });
 
   it.each([
-    ["nose", 2, 1.0],
-    ["nose", 2, 1.3],
-    ["nose", 2, 1.6],
-    ["nose", 2.5, 1.2],
-    ["side", 2, 0.4],
-    ["side", 2, 0.6],
-  ] as const)("tipped off a ledge (%s first, %f m drop, edge %f m off): turns back at most twice in 40 s, then lies or stands asleep (G-1158 round 4)", (way, drop, edge) => {
+    ["nose", 2, 1.0, false],
+    ["nose", 2, 1.3, false],
+    ["nose", 2, 1.6, false],
+    ["nose", 2.5, 1.2, false],
+    ["side", 2, 0.4, false],
+    ["side", 2, 0.6, false],
+    ["side", 3, 0.9, true],
+    ["side", 2.5, 0.9, true],
+    ["side", 1.5, 0.7, true],
+    ["side", 1.5, 0.8, true],
+  ] as const)("tipped off a ledge (%s first, %f m drop, edge %f m off, someone at its wheel: %s): turns back at most twice in 40 s, then lies asleep or stands (G-1158 rounds 4, 5)", (way, drop, edge, held) => {
     // Standing at the edge with its nose or its side over it: it tips off and lies against the ledge,
     // its box over both levels. Turned upright on the ground under its centre alone, it stood in
-    // the upper level, tipped over again and turned again every 6 s without end.
+    // the upper level, tipped over again and turned again every 6 s without end. Turned onto a spot
+    // just wide enough, it slid off the edge again (round 5, at its wheel).
     const g: CarGround = { heightAt: (x, z) => ((way === "nose" ? z : x) > edge ? -drop : 0) };
     const car = newCar("sedan", 0, 0, 0, 0);
+    const input: DriveInput | null = held ? { throttle: 0, brake: 0, steer: 0, handbrake: false } : null;
     let turns = 0;
     let deepest = -Infinity;
     for (let i = 0, was = false; i < 60 * 40; i++) {
-      driveCar(car, null, g, DT);
+      driveCar(car, input, g, DT);
       if (car.righting && !was) turns++;
       was = car.righting !== undefined;
-      // Once turned (lying against the ledge's face, its box reaches into it: the ground's steps are
-      // no walls to it, `body-ground.ts`): the turn takes it out, and nothing puts it back.
+      // Once turned (lying against the ledge's face, its box reached into it): the turn takes it
+      // out, and nothing puts it back.
       if (turns > 0 && !car.righting) deepest = Math.max(deepest, sunk(car, g));
     }
     expect(turns).toBeLessThanOrEqual(2);
-    expect(car.asleep).toBe(true);
+    if (held) expect(toWorld(car.q, UP).y).toBeGreaterThan(0.95);
+    else expect(car.asleep).toBe(true);
     expect(deepest).toBeLessThan(KERB);
+  });
+
+  it("with someone at its wheel, it turns back however often it is thrown over again (G-1158 round 5)", () => {
+    // Two turns that left it lying, and one nobody drives gives up (below): hers never does, the
+    // user's decision of 6.12 is that her car always gets back onto its wheels.
+    const car = newCar("sedan", 0, 1.5, 0, 0);
+    car.q = rolled(Math.PI);
+    const input: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: false };
+    let turns = 0;
+    let flips = 0;
+    let upFor = 0;
+    for (let i = 0, was = false; i < 60 * 40; i++) {
+      driveCar(car, input, flat, DT);
+      if (car.righting && !was) turns++;
+      was = car.righting !== undefined;
+      upFor = toWorld(car.q, UP).y > 0.95 && !car.righting ? upFor + DT : 0;
+      // A second on its wheels, and something throws it onto its roof again: thrice.
+      if (upFor >= 1 && flips < 3) {
+        car.q = rolled(Math.PI);
+        car.pos = add(car.pos, v3(0, 1.5, 0));
+        car.asleep = false;
+        flips++;
+        upFor = 0;
+      }
+    }
+    expect(flips).toBe(3);
+    expect(turns).toBe(4);
+    expect(toWorld(car.q, UP).y).toBeGreaterThan(0.95);
   });
 
   it("gives up after two turns that left it lying: it lies on and sleeps, until something wakes it (G-1158 round 4)", () => {
