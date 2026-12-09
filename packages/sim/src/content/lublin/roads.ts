@@ -186,6 +186,8 @@ export interface StreetChains {
   all(): RoadChain[];
   /** The chains of the streets a chunk lists, whole, in that order: the same objects for every chunk. */
   of(c: LublinChunkData): readonly RoadChain[];
+  /** The chains of the streets any of the chunks lists (a map tile's, ADR-0115 B3c4), whole, each once, in that order. */
+  among(cs: readonly LublinChunkData[]): RoadChain[];
   /** The chains of the streets listed by the chunks whose bounds come within `reach` of the box, in that order. */
   near(box: Box, reach: number): RoadChain[];
   /** The chunks a street named `name` is made of, in the table's order: the content its chains read. */
@@ -252,6 +254,7 @@ export const streetChainsOf = (chunks: readonly LublinChunkData[], layer: readon
       if (!own.has(c)) own.set(c, ofChunks([c]));
       return own.get(c)!;
     },
+    among: ofChunks,
     near: (box, reach) => ofChunks(index.near(box, reach + JOIN)),
     reach: (name) => reachOf(name).map(([c]) => c),
   };
@@ -273,6 +276,9 @@ export const ROAD_CHAINS: readonly RoadChain[] = lazyArray(() => STREET_CHAINS.a
 
 /** The chains of the streets a chunk lists, whole, in `ROAD_CHAINS`' order. */
 export const chainsOf = (c: LublinChunkData): readonly RoadChain[] => STREET_CHAINS.of(c);
+
+/** The chains of the streets any of the chunks lists, whole, each once, in `ROAD_CHAINS`' order. */
+export const chainsAmong = (cs: readonly LublinChunkData[]): RoadChain[] => STREET_CHAINS.among(cs);
 
 /** The chains with a point within `reach` of the box (and maybe a few more), in `ROAD_CHAINS`' order. */
 export const chainsNear = (box: Box, reach: number): RoadChain[] => STREET_CHAINS.near(box, reach);

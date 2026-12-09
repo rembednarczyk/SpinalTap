@@ -11,7 +11,8 @@ import { MAP_REACH } from "./lublin/map-chunks";
 import { chunksNearPoint, perChunk } from "./lublin/chunk-reach";
 import { LISTED_OVERHANG, chunkFlightRamps } from "./lublin/terrain-items";
 import type { LublinChunkData } from "./lublin/types";
-import { type ParkedCar, parkedCars } from "./parked-cars";
+import { type ParkedCar, parkedCarsInLot } from "./parked-cars";
+import { LOT_QUERY_REACH, type ParkingLot, lotsNear } from "./parked-lots";
 import { GAME_STREET, type StreetSource, WORLD_STREET_PROPS, clearOfGame, streetChunksNear } from "./street-props";
 import { inBuilding } from "./lublin/places";
 import { BODY_RADIUS, WALKER_SIDE } from "./walker-size";
@@ -181,15 +182,23 @@ const byDeck = (x: number, z: number): boolean => AROUND.some(([dx, dz]) => brid
 const onStepsOrZebra = (x: number, z: number, half: number): boolean =>
   AROUND.some(([dx, dz]) => surfacesAt(x + (dx / DECK_ROOM) * (half + 0.1), z + (dz / DECK_ROOM) * (half + 0.1)).some((s) => s === "steps" || s === "crossing"));
 
-/** How far off a parked car's centre `byParkedCar` looks at it (m): past its body and room. */
-const CAR_REACH = 7;
+/** How far off a parked car's centre `byParkedCar` looks at it (m): past its body and room. The lots near a point are found as far. */
+const CAR_REACH = LOT_QUERY_REACH;
 
-/** The parked cars by their centres in 16 m cells (`SpatialHash`), on the first barrier tested: a test visits the few near it. */
-const parkedGrid = lazy(() => {
-  const grid = new SpatialHash<ParkedCar>(16);
-  for (const c of parkedCars()) grid.insertPoint(c, c.x, c.z);
+/**
+ * A lot's parked cars by their centres in 16 m cells (`SpatialHash`), on the first barrier tested near it: a test visits the
+ * few near it, in the lots near the point (`lotsNear`, ADR-0115 B3c4), so a barrier lays no tile's cars but its neighbours'.
+ */
+const PARKED_GRIDS = new Map<ParkingLot, SpatialHash<ParkedCar>>();
+const parkedGrid = (lot: ParkingLot): SpatialHash<ParkedCar> => {
+  let grid = PARKED_GRIDS.get(lot);
+  if (!grid) {
+    grid = new SpatialHash<ParkedCar>(16);
+    for (const c of parkedCarsInLot(lot)) grid.insertPoint(c, c.x, c.z);
+    PARKED_GRIDS.set(lot, grid);
+  }
   return grid;
-});
+};
 
 /** Is (x, z) by the parked car's body (`CAR_PARK_ROOM` and `half` round it)? */
 export const byCar = (c: ParkedCar, x: number, z: number, half: number): boolean => {
@@ -204,7 +213,7 @@ export const byCar = (c: ParkedCar, x: number, z: number, half: number): boolean
 
 /** Is (x, z) by a parked car's body (`CAR_PARK_ROOM` round it)? */
 export const byParkedCar = (x: number, z: number, half = 0): boolean =>
-  parkedGrid().some(x - CAR_REACH, z - CAR_REACH, x + CAR_REACH, z + CAR_REACH, (c) => byCar(c, x, z, half));
+  lotsNear(x, z).some((lot) => parkedGrid(lot).some(x - CAR_REACH, z - CAR_REACH, x + CAR_REACH, z + CAR_REACH, (c) => byCar(c, x, z, half)));
 
 /**
  * The pieces of furniture without a solid that a barrier still must not cut through (G-612): a
