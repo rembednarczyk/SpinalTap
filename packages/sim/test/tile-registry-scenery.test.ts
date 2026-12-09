@@ -6,12 +6,14 @@ import type * as Metro from "../src/content/metro";
 import type * as MetroDetail from "../src/content/metro-detail";
 import type * as Lazy from "../src/content/lazy";
 import type * as MetroDoor from "../src/content/alchemia/metro-door";
+import type * as Festoons from "../src/content/plac-zamkowy-festoons";
 import { ROOM_DETAILS, ROOM_DETAIL_PARTS, ROOM_DETAIL_SCENERY } from "../src/content/room-detail-scenery";
 import { W3_SCENERY_PARTS } from "../src/content/world-map";
 import { SCENE_LAMP_GROUPS, type SceneLampGroup } from "../src/content/district-targ";
 import { METRO_ENTRANCES, METRO_ENTRANCE_SITES, METRO_PLATFORMS, METRO_PLATFORM_COUNT, metroEntrance, metroEntranceAt, metroPlatformAt } from "../src/content/metro";
 import { W3_BOUNDS, W3_SCENERY } from "../src/content/tessen-w3";
 import { metroDoor } from "../src/content/alchemia/metro-door";
+import { PLAC_ZAMKOWY_FESTOONS } from "../src/content/plac-zamkowy-festoons";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { NOT_LOADED, enterQuay, overRegistry, text } from "./fixtures/tile-registry";
@@ -46,6 +48,7 @@ describe("the scenery by place and the scenes' lights round the start (ADR-0115 
     const targ = (await import("../src/content/district-targ")) as typeof Targ;
     const metro = (await import("../src/content/metro")) as typeof Metro;
     const door = (await import("../src/content/alchemia/metro-door")) as typeof MetroDoor;
+    const festoons = (await import("../src/content/plac-zamkowy-festoons")) as typeof Festoons;
     let views = 0;
     for (const id of HELD) {
       const own = rooms.ROOM_DETAIL_PARTS.of(id);
@@ -55,12 +58,14 @@ describe("the scenery by place and the scenes' lights round the start (ADR-0115 
     }
     // Every room but the quay's: W-3's six and the quay's platform.
     expect(views).toBe(ROOM_DETAIL_SCENERY.filter((v) => !v.chunk.startsWith("nabrzeze-")).length);
-    // The lights' list whole, each group's light but the quay's pavilion's, one pavilion built alone, Alchemia's door to P-1.
+    // The lights' list whole, each group's light but the quay's pavilion's, one pavilion built alone, Alchemia's door
+    // to P-1, the market's cables clear of the pavilions' roofs.
     expect(groupsText(targ.SCENE_LAMP_GROUPS)).toBe(groupsText(SCENE_LAMP_GROUPS));
     for (const g of targ.SCENE_LAMP_GROUPS) if (g.id !== QUAY_HALL) expect(text(g.lamps), g.id).toBe(text(lampsOf(SCENE_LAMP_GROUPS, g.id)));
     expect(() => lampsOf(targ.SCENE_LAMP_GROUPS, QUAY_HALL)).toThrow(NOT_LOADED);
     expect(text(metro.metroEntrance("targ", "B"))).toBe(text(metroEntrance("targ", "B")));
     expect(text(door.metroDoor())).toBe(text(metroDoor()));
+    expect(text(festoons.PLAC_ZAMKOWY_FESTOONS)).toBe(text(PLAC_ZAMKOWY_FESTOONS));
     expect(() => metro.metroEntrance("doki", "A")).toThrow(NOT_LOADED);
     expect(() => rooms.ROOM_DETAIL_PARTS.of("nabrzeze-1-1")).toThrow(NOT_LOADED);
     expect(() => wm.W3_SCENERY_PARTS.of("nabrzeze-1-1")).toThrow(NOT_LOADED);
@@ -94,11 +99,12 @@ describe("the scenery by place and the scenes' lights round the start (ADR-0115 
     for (const v of ROOM_DETAIL_SCENERY) if (v.view.kind === "street-props") expect(inBox(bounds.get(v.chunk)!, v.view.items[0]!), v.chunk).toBe(true);
     expect(ROOM_DETAIL_SCENERY.length).toBe(ROOM_DETAILS.filter((r) => r.items.length > 0).length);
     for (const s of W3_SCENERY) expect(inBox(W3_BOUNDS, s.in), `${s.in.x},${s.in.z}`).toBe(true);
-    // The entrances and platforms built alone are the lists' very objects, the sites' outlines the pavilions'.
+    // The entrances and platforms built alone are the lists' very objects, the sites' outlines and roofs the pavilions'.
     METRO_ENTRANCES.forEach((e, i) => {
       expect(metroEntranceAt(i)).toBe(e);
       expect(metroEntrance(e.station, e.label)).toBe(e);
       expect(METRO_ENTRANCE_SITES[i]!.outline).toEqual(e.outline);
+      expect(METRO_ENTRANCE_SITES[i]!.roof).toEqual(e.roof);
       expect(METRO_ENTRANCE_SITES[i]!.platform !== null).toBe(e.platform !== null);
     });
     expect(METRO_PLATFORMS.length).toBe(METRO_PLATFORM_COUNT);

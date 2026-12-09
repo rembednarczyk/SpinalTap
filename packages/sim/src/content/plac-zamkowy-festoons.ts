@@ -1,5 +1,5 @@
 import type { StreetPropItem } from "@seki/core";
-import { METRO_ENTRANCES } from "./metro";
+import { METRO_ENTRANCE_SITES } from "./metro";
 import { lazy, lazyArray } from "./lazy";
 import { inBuilding } from "./lublin/places";
 import { surfacesAt } from "./lublin/roads";
@@ -63,7 +63,8 @@ const crosses = (a: P, b: P, c: P, d: P): boolean => {
   return cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0;
 };
 
-const ROOFS = lazy(() => METRO_ENTRANCES.map((e) => e.roof));
+/** The pavilions' roofs from their spots (ADR-0115 B3c3b): no pavilion is built for the market's cables, the quay's neither. */
+const ROOFS = lazy(() => METRO_ENTRANCE_SITES.map((e) => e.roof));
 const underRoof = (p: P): boolean => ROOFS().some((r) => p.x > r.minX - ROOF_CLEAR && p.x < r.maxX + ROOF_CLEAR && p.z > r.minZ - ROOF_CLEAR && p.z < r.maxZ + ROOF_CLEAR);
 
 /** Is the ground under the cable free of buildings, the pavilion's roof and carriageways? */

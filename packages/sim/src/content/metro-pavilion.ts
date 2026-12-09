@@ -150,6 +150,13 @@ export const pavilionStreet = (spot: PavilionSpot): number => {
 /** A pavilion's outline from its spot alone (no terrain): what `pavilion` builds it on. */
 export const pavilionOutline = (spot: PavilionSpot): Rect => spotFrame(spot).rect(0, PAVILION.length, -PAVILION.width / 2, PAVILION.width / 2);
 
+/** A pavilion's roof with its eaves from its spot alone (no terrain, ADR-0115 B3c3b): what `pavilion` draws. */
+export const pavilionRoof = (spot: PavilionSpot): Rect => {
+  const half = PAVILION.width / 2;
+  const eaves = (side: 1 | -1): number => (spot.wall?.side === side ? Math.max(0, Math.min(EAVES, spot.wall.gap - WALL_CLEAR)) : EAVES);
+  return spotFrame(spot).rect(-EAVES, PAVILION.length + EAVES, -half - eaves(-1), half + eaves(1));
+};
+
 export const pavilion = (spot: PavilionSpot, doorway: EndDoorway | null = null): Pavilion => {
   const { along, opens } = spot;
   const { point, rect } = spotFrame(spot);
@@ -167,8 +174,7 @@ export const pavilion = (spot: PavilionSpot, doorway: EndDoorway | null = null):
   const hallEnd = L - END_WALL;
   const foot = STAIRS.landing + STAIRS.run;
   const stairs = rect(STAIRS.landing, foot, -inner, inner);
-  const eaves = (side: 1 | -1): number => (spot.wall?.side === side ? Math.max(0, Math.min(EAVES, spot.wall.gap - WALL_CLEAR)) : EAVES);
-  const roof = rect(-EAVES, L + EAVES, -half - eaves(-1), half + eaves(1));
+  const roof = pavilionRoof(spot);
   const threshold = thresholdOf(street + SILL, [-half, -inner, 0, inner, half].map((w) => point(-THRESHOLD / 2, w)), rect(-THRESHOLD, 0, -half, half));
   const props: StaticProp[] = [
     // The landing inside the opening, and the stairs rising to it: one slope, drawn as its steps.

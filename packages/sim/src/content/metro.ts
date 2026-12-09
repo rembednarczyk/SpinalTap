@@ -1,7 +1,7 @@
 import { METRO_STATION_IDS, type MetroStationId, type Vec3 } from "@seki/core";
 import type { GroundCut } from "../world/ground";
 import type { Rect } from "./builders";
-import { type EndDoorway, type Pavilion, type PavilionSpot, pavilion, pavilionChunk, pavilionOutline } from "./metro-pavilion";
+import { type EndDoorway, type Pavilion, type PavilionSpot, pavilion, pavilionChunk, pavilionOutline, pavilionRoof } from "./metro-pavilion";
 import { type PlatformDef, type PlatformSpan, platform, platformArea } from "./metro-platform";
 import { lazy, lazyArray } from "./lazy";
 
@@ -167,7 +167,7 @@ export type MetroPlatformEntrance = MetroEntrance & { readonly platform: Platfor
 
 /**
  * Each entrance as the stations list it, known without the terrain (ADR-0115 B3c3b): its station, label, name, spot,
- * pavilion's outline (`pavilionOutline`, as `pavilion` draws it) and its platform's floor. A reader of one
+ * pavilion's outline and roof (`pavilionOutline`, `pavilionRoof`, as `pavilion` draws them) and its platform's floor. A reader of one
  * entrance's place (a scene's lamp at its opening, a pavilion's light near the eye) reads no other entrance's terrain.
  */
 export interface MetroEntranceSite {
@@ -176,11 +176,12 @@ export interface MetroEntranceSite {
   readonly name: string;
   readonly spot: PavilionSpot;
   readonly outline: Rect;
+  readonly roof: Rect;
   /** The platform's floor on the map (`platformArea`), or null for an entrance without one. */
   readonly platform: Rect | null;
 }
 export const METRO_ENTRANCE_SITES: readonly MetroEntranceSite[] = PLAN.flatMap((s) =>
-  s.entrances.map((e) => ({ station: s.id, label: e.label, name: e.name, spot: e.spot, outline: pavilionOutline(e.spot), platform: e.span ? platformArea(e.spot, e.span) : null })),
+  s.entrances.map((e) => ({ station: s.id, label: e.label, name: e.name, spot: e.spot, outline: pavilionOutline(e.spot), roof: pavilionRoof(e.spot), platform: e.span ? platformArea(e.spot, e.span) : null })),
 );
 
 /**
