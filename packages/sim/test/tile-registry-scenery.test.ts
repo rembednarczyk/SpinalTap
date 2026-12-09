@@ -5,11 +5,13 @@ import type * as Targ from "../src/content/district-targ";
 import type * as Metro from "../src/content/metro";
 import type * as MetroDetail from "../src/content/metro-detail";
 import type * as Lazy from "../src/content/lazy";
+import type * as MetroDoor from "../src/content/alchemia/metro-door";
 import { ROOM_DETAILS, ROOM_DETAIL_PARTS, ROOM_DETAIL_SCENERY } from "../src/content/room-detail-scenery";
 import { W3_SCENERY_PARTS } from "../src/content/world-map";
 import { SCENE_LAMP_GROUPS, type SceneLampGroup } from "../src/content/district-targ";
 import { METRO_ENTRANCES, METRO_ENTRANCE_SITES, METRO_PLATFORMS, METRO_PLATFORM_COUNT, metroEntrance, metroEntranceAt, metroPlatformAt } from "../src/content/metro";
 import { W3_BOUNDS, W3_SCENERY } from "../src/content/tessen-w3";
+import { metroDoor } from "../src/content/alchemia/metro-door";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { NOT_LOADED, enterQuay, overRegistry, text } from "./fixtures/tile-registry";
@@ -43,6 +45,7 @@ describe("the scenery by place and the scenes' lights round the start (ADR-0115 
     const wm = (await import("../src/content/world-map")) as typeof WorldMap;
     const targ = (await import("../src/content/district-targ")) as typeof Targ;
     const metro = (await import("../src/content/metro")) as typeof Metro;
+    const door = (await import("../src/content/alchemia/metro-door")) as typeof MetroDoor;
     let views = 0;
     for (const id of HELD) {
       const own = rooms.ROOM_DETAIL_PARTS.of(id);
@@ -52,11 +55,12 @@ describe("the scenery by place and the scenes' lights round the start (ADR-0115 
     }
     // Every room but the quay's: W-3's six and the quay's platform.
     expect(views).toBe(ROOM_DETAIL_SCENERY.filter((v) => !v.chunk.startsWith("nabrzeze-")).length);
-    // The lights' list whole, each group's light but the quay's pavilion's, and one pavilion built alone.
+    // The lights' list whole, each group's light but the quay's pavilion's, one pavilion built alone, Alchemia's door to P-1.
     expect(groupsText(targ.SCENE_LAMP_GROUPS)).toBe(groupsText(SCENE_LAMP_GROUPS));
     for (const g of targ.SCENE_LAMP_GROUPS) if (g.id !== QUAY_HALL) expect(text(g.lamps), g.id).toBe(text(lampsOf(SCENE_LAMP_GROUPS, g.id)));
     expect(() => lampsOf(targ.SCENE_LAMP_GROUPS, QUAY_HALL)).toThrow(NOT_LOADED);
     expect(text(metro.metroEntrance("targ", "B"))).toBe(text(metroEntrance("targ", "B")));
+    expect(text(door.metroDoor())).toBe(text(metroDoor()));
     expect(() => metro.metroEntrance("doki", "A")).toThrow(NOT_LOADED);
     expect(() => rooms.ROOM_DETAIL_PARTS.of("nabrzeze-1-1")).toThrow(NOT_LOADED);
     expect(() => wm.W3_SCENERY_PARTS.of("nabrzeze-1-1")).toThrow(NOT_LOADED);
