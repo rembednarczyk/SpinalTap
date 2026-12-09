@@ -1675,6 +1675,117 @@ Kroku miasta w parach nie mierzyłem: zmienieni czytelnicy liczą się przy licz
 - Pamięci podręczne per komórka (`chunksNearPoint`), per chunk (`mapPassagesOf`, `passageWays`, `flightsOf`) i per scena trzeba czyścić z kaflem (B3c8).
 - `PASSAGES` i `GAME_PROPS` całego miasta czyta nadal sieć ruchu (`traffic-net`, B3c5). `METRO_ENTRANCES` i `METRO_CUTS` budują wszystkie pawilony na terenie przy pierwszym użyciu (tłum, ruch, grunt symulacji); odstęp mebli już ich nie potrzebuje, ale reszta czytelników zostaje do sprawdzenia sondą przy B3c3 i B3c6.
 
+#### Wykonanie (B3c3, 6.12)
+**Pomiar przed zmianą (main ffc4e2fe, sonda szpiega z B3c2 z rendererem).** Gettery na polach chunków nabrzeża, potem import `@seki/sim`, renderer na `NullEngine`, sceneria zsynchronizowana wokół startu (319,6; −64,9) i 4 klatki. Wynik: 146 różnych odczytów, z czego 40 z engine:
+- `landmarks/match`, 28 odczytów. Indeks przepisów, dzwonnic, wież, murów i wiat budował się z budynków i wiat wszystkich chunków: przy synchronizacji (`landmarkAt` w `map-city`) i w klatkach (`map-building`).
+- `utility-poles`, 4 odczyty: ulice wszystkich chunków dzielnic słupów przy pierwszej latarni.
+- `steps-osm`, 4 odczyty: `stepRuns` wszystkich chunków przy pierwszym pasie schodów.
+- `remembrance`, 4 odczyty: `REMEMBRANCE_PLACES` (POI wszystkich chunków) przez `map-building`.
+
+Pozostałe 106 to sim: auta (`parked-cars`, `kept-ways`, B3c4) i sieć ruchu przy imporcie z terenem nabrzeża, który liczy dla niej W-3 (B3c5). Przy punkcie na nabrzeżu ci sami czytelnicy engine czytali chunki startu (sonda: 120 odczytów z engine).
+
+**Sceny czytane przy starcie** (każda lista we własnym grafie modułów, gettery jak wyżej):
+- `SCENE_RADIOS`, `KANAL_SCENERY`, auta P1 i P2 oraz listy Alchemii (`FRONT_GREEN_PROPS`, `ALCHEMIA_HALL_PROPS`, `ALCHEMIA_ROOF_PROPS`, `FRONT_PLAZA_PROPS`, `C7_PROPS`, `FRONT_ROOM_MODELS`) nie czytają nic spoza kafli startu.
+- `SCENE_LAMP_GROUPS` (16 grup, 236 świateł) i `ROOM_DETAIL_SCENERY` czytają teren nabrzeża przez `METRO_STATIONS`, które buduje wszystkie stacje na terenie, także stację na nabrzeżu (`metro.ts`, `district-targ.ts`, `metro-detail`). Zachodzi to już przy tworzeniu listy.
+- `W3_SCENERY` czyta katalog scenerii sim w całości (`listedScenery` w `world-map.ts`).
+
+To są poprawki w sim (niżej propozycja B3c3b). Ten krok robi stronę engine: renderer nie czyta świateł grupy sceny, której nie widzi.
+
+**Rozwiązanie (engine).**
+- `mapcity/map-reach.ts` daje engine chunki w pobliżu miejsca, z granic samych chunków (`MAP_REACH` z `@seki/sim/lublin`, wyeksportowany razem z `BUILDING_OVERHANG`; poza eksportem sim się nie zmienia):
+  - `chunksNear` i `chunksNearBox`: chunki w pobliżu punktu albo prostokąta;
+  - `perMapChunk`: wynik liczony raz na chunk;
+  - `keyedAt`: wpis pod kluczem z chunków w `AT_SLACK` (1 m) od punktu, ostatni wygrywa, jak w mapie całego miasta.
+- `landmarks/match`:
+  - indeks per chunk z budynków z przepisem tego chunka;
+  - kontekst (budynki nad, kotwice i sąsiedzi przepisu) z chunków w `LANDMARK_CONTEXT` = `BUILDING_OVERHANG` + 30 m;
+  - chunk bez budynku z przepisem ma pusty indeks i nie czyta sąsiadów.
+- `map-building`: `remembranceNear` bierze miejsca pamięci z `remembrancePlacesNear` (gotowe z B3c2).
+- `utility-poles`:
+  - odcinki ulic per chunk, tylko w dzielnicach słupów;
+  - `streetKindAt` pyta chunki w `STREET_REACH` + `AT_SLACK`, w kolejności tabeli z ostrym `<`, więc wygrywa pierwszy najbliższy jak w jednej liście.
+- `steps-osm`:
+  - biegi schodów per chunk;
+  - pas pyta chunki w `RUN_REACH` (pierwiastek z 8² + 0,5²) + `AT_SLACK`;
+  - biegi bez powtórzeń, ułożone według miejsca w porządku całej mapy (`placeOf`: pierwszy chunk, który je wymienia, i pozycja w nim), więc przy dwóch równie bliskich biegach pas bierze ten co na main.
+- `SceneLamps`: światła grupy czytane dopiero, gdy oko jest bliżej niż `SCENE_LAMP_SPREAD` (80 m; test pilnuje, że żadne światło nie leży dalej od środka swojej grupy, a mutacja do 10 m jest czerwona) + `SCENE_LAMP_REACH` od jej środka; promień grupy liczony leniwie.
+- `planSceneHalos(sink, held)`: grupa bez wczytanego bloku mebli (`PROP_BLOCK`) w prostokącie rozrzutu wokół środka jest pomijana bez czytania świateł; w pozostałych światło dostaje poświatę jak dotąd, gdy blok pod nim jest wczytany. Jeden predykat bloku zamiast punktu, żeby test odczytów łapał oba warunki.
+
+**Czytelnicy.**
+
+| eksport | czytelnicy | rodzaj odczytu | zmiana |
+|---|---|---|---|
+| `landmarkAt`, `bellTowersAt`, `towerAt`, `wallAt`, `canopyAt` | `map-city`, `map-building`, drony (`drone-world`, `patrol-world`) | na budynek przy budowie komórki albo widoku | indeks per chunk, kontekst w `LANDMARK_CONTEXT`, klucz z chunków w `AT_SLACK` |
+| `landmarkIndex` | `match`, testy | raz na chunk z przepisem | nowe (jest też indeksem całego miasta w testach) |
+| `remembranceNear` | `map-building` | na budynek i plac | `remembrancePlacesNear` |
+| `streetKindAt`, `isPoleLamp` | meble ulicy (`street-props`), drony (`patrol-world`) | na latarnię drogową | odcinki per chunk |
+| `osmStepCount` | `cell-ground` | na pas schodów | biegi per chunk, porządek całej mapy |
+| `SceneLamps.update` | `map-city` | na klatkę (ponowny wybór co 5 cm) | grupy daleko bez czytania świateł |
+| `planSceneHalos` | `lamp-halos` | przy przebudowie poświat | grupy bez wczytanego bloku pominięte |
+| `chunksNear`, `chunksNearBox`, `perMapChunk`, `keyedAt`, `AT_SLACK` | czytelnicy wyżej | na zapytanie | nowe |
+| `MAP_REACH`, `BUILDING_OVERHANG`, `Box`, `ChunkReach` | `map-reach`, `match` | raz | eksport z `@seki/sim/lublin` |
+
+Pamięci per chunk to zwykłe `Map` po obiekcie chunka; nowy kod nie dodaje `Proxy`.
+
+**Co czyta start po zmianie** (ta sama sonda, gałąź cb925623):
+- start: 106 różnych odczytów zamiast 146, z engine 0 zamiast 40, w klatkach 0. Zostały import `@seki/sim` (sieć ruchu z terenem W-3, B3c5) i synchronizacja (auta, `parked-cars` i `kept-ways`, B3c4);
+- punkt na nabrzeżu (kafle startu jako duchy): 432 zamiast 552, z engine 0 zamiast 120.
+
+**Wynik równy main.** Sonda skrótów (`zz-b3c3-digest`, poza commitem) liczy skróty wyników zmienionych czytelników:
+- `landmarkAt`, `bellTowersAt`, `towerAt` i `wallAt` każdego budynku i `canopyAt` każdej wiaty;
+- `remembranceNear` każdego budynku;
+- `isPoleLamp` każdej latarni drogowej;
+- `streetKindAt` na siatce co 5 m w chunkach dzielnic słupów z marginesem 20 m;
+- `osmStepCount` każdego pasa schodów;
+- `SceneLamps` z oczami co 7 m przez każdą grupę (zapalone światła i grupy);
+- poświaty scen przy blokach mebli całego miasta;
+- siatki renderera po synchronizacji startu i 4 klatkach (nazwa, wierzchołki, włączenie).
+
+Trzy kolejności pierwszych odczytów, każda we własnym grafie modułów: (a) z tabeli, (b) od ostatniego chunka i ostatniego budynku, (c) najpierw renderer, potem czytelnicy od końca. Wszystkie 9 skrótów w każdej kolejności równe main ffc4e2fe (czytelnicy main w tym samym drzewie, poświaty przez dawny predykat punktu). Skrót renderera liczony po klatkach aż do 5 klatek bez zmiany siatek: po 4 klatkach liczba wierzchołków szyldów (`map-signs`) zależała od budżetu czasu kolejki komórek, także na main.
+
+Migawka NPR i budżety lokalnie (`pnpm e2e e2e/npr-perf.spec.ts`, bez aktualizacji migawki): migawka klatki odniesienia zgodna, budżety wywołań rysowania i aktywnych siatek sceny odniesienia i scen telefonu (hala W-3, deptak) w normie. Grupa „the city in TPP” pada lokalnie w `beforeAll` (nowa gra ponad 90 s, G-1121) tak samo na drzewie z czytelnikami main (przy load 1,4), więc budżety scen miasta sprawdza CI.
+
+**Testy.**
+- `renderer-tiles.test.ts` (ok. 8,5 s przy obciążeniu 11: import `@seki/sim` i renderera w świeżym grafie modułów 4,3 s, synchronizacja 2,4 s, klatka 1,6 s; pełny katalog startu dawał 26 s): rejestr wokół startu z czterema kaflami nabrzeża jako duchami. Renderer, sceneria dwóch chunków pierścieni startu (Stare Miasto 0-0 i Podzamcze 1-0, które mają każdy rodzaj czytanych danych: przepisy, wieże, schody, kamienie pamięci, słupy, wiaty) i pierwsza klatka nie czytają ducha. Ci sami czytelnicy zapytani o miejsce na nabrzeżu padają z błędem rejestru.
+  - Duchy są przełączane (`test/fixtures/tile-ghosts.ts`): otwarte czytają miasto, zamknięte oddają ducha rejestru i zapisują odczyt. Zamknięte są tylko na czas wywołań renderera, bo import `@seki/sim` i synchronizacja czytają całe miasto przez auta i sieć ruchu (B3c4, B3c5).
+  - Pełny start z całym katalogiem sprawdza sonda wyżej. Test trzyma dwa chunki, żeby klatka była krótka.
+- `map-reach-readers.test.ts` (9 testów):
+  - niezmienniki danych, na których stoją zasięgi:
+    - pozycje budynków i wiat w granicach chunka, bez powtórzonych kluczy;
+    - punkty ulic przycięte do chunka;
+    - bieg schodów taki sam w każdym chunku, który go wymienia, jego punkty w granicach takiego chunka, a chunk spotyka prostokąt biegu;
+    - POI w granicach chunka;
+  - czytelnicy per chunk równi czytelnikom całego miasta (`landmarkIndex(LUBLIN_CHUNKS)` i dawne algorytmy w `test/fixtures/whole-city-readers.ts`):
+    - przepisy, dzwonnice, wieże, mury i wiaty każdego budynku; kontekst ma znaczenie (chunk sam daje inny wynik), a wszystko, co przepis może wziąć, leży w `LANDMARK_CONTEXT` od granic jego chunka;
+    - rodzaj ulicy na siatce 9 m i w punktach 24,9 i 25,1 m od ulic;
+    - liczba stopni każdego pasa miasta i pasów syntetycznych, a biegi przy pasie (`runsNear`) w porządku całej mapy;
+    - miejsca pamięci przy budynkach i placach na granicy zasięgu ±0,1 m;
+  - `SCENE_LAMP_SPREAD` obejmuje najdalsze światło każdej grupy;
+  - leniwe `SceneLamps` równe czytającym wszystko (`Infinity`), z odczytami tylko grup w pobliżu;
+  - poświaty: odczyty tylko grup, których prostokąt spotyka wczytany blok, i ten sam plan; bez bloków nic.
+
+**Sondy mutacyjne** (`b3c3/tools/mutate.py`, w scratchpadzie; testy `map-reach-readers`, `renderer-tiles`, `scene-lamps`, `scene-lamp-halos`, `landmarks`, `remembrance-signs`): 17 mutacji, 16 czerwonych.
+- Każdy z pięciu zmienionych czytelników w wersji z main (`match`, `map-building`, `utility-poles`, `steps-osm`, `scene-lamps`): czerwone, test renderera nad kaflami pada z nazwą pola chunka nabrzeża (`buildings`, `pois`, `streets`, `stepRuns`) albo test świateł scen.
+- Poświaty bez sprawdzenia bloków grupy, `AT_SLACK` 0, przepisy chunka bez chunków wokół, ulice i biegi tylko w `AT_SLACK`, `SCENE_LAMP_SPREAD` 10, miejsca pamięci 5 m za blisko, ulice wszystkich dzielnic, światła wszystkich grup czytane: czerwone.
+- `LANDMARK_CONTEXT` 0 i biegi bez porządku całej mapy były w pierwszej rundzie zielone: każdy kontekst przepisu leży dziś w chunku stykającym się z chunkiem przepisu, a żaden pas nie ma dwóch równie bliskich biegów. Dopisałem niezmiennik (wszystko, co przepis może wziąć, leży w `LANDMARK_CONTEXT` od granic jego chunka, a część poza nimi) i test porządku `runsNear` (commit cb925623); obie są teraz czerwone.
+- Zielona: `keyedAt` bierze wpis pierwszego chunka zamiast ostatniego. Klucze budynków i wiat są w mieście jedyne (test niezmienników), więc na dzisiejszych danych to mutacja równoważna; reguła „ostatni wygrywa” zostaje dla zgodności z mapą całego miasta.
+
+**Czas i pamięć.**
+- Start renderera (`pnpm bench:ab`, A = main ffc4e2fe, import `@seki/sim` i renderera, sceneria startu zsynchronizowana, 4 klatki, `farCity`): dwa przebiegi, 4 i 8 par, load 0,9–13,3. Bez pierwszej, zimnej pary A (106–108 s, pamięć podręczna transformacji) i pary ze skokiem obciążenia zmiany par to −10,8…+8,8%, mediana ok. −1%: różnica w szumie. Mediany faz A i B: import 2402 i 2234 ms, renderer 140 i 133 ms, synchronizacja 1631 i 1627 ms, 4 klatki 6387 i 6611 ms (kolejka komórek ma budżet czasu na klatkę, więc czas klatek mierzy budżet, nie szybkość). Sterta na końcu bez wymuszonego GC: 937 i 1036 MB, przy rozrzucie A 914–1082 MB.
+- Sami czytelnicy (sonda skrótów, dwa przebiegi): `streetKindAt` na siatce 5 m dzielnic słupów 1154–1196 → 171–176 ms, bo zapytanie przegląda odcinki chunków w zasięgu, a nie wszystkie; `isPoleLamp` każdej latarni 20–22 → 7 ms; pozostali bez zmian (do 12 ms).
+- Paczka (`pnpm build`, drzewo z czytelnikami main jako odniesienie): `settings` 3424,37 → 3425,36 kB (gzip 1061,62 → 1061,92 kB), `index` 7,04 kB i `main` 967,59 kB bez zmian.
+
+**Wzorce i różnice.**
+- Spatial Partition (Nystrom, „Game Programming Patterns”) z zasięgiem wystawania, jak `BUILDING_OVERHANG` w murach i `PASSAGE_OVERHANG` w B3c2b. Rzecz zapisana w jednym chunku jest szukana w chunkach w promieniu zapytania powiększonym o zasięg. Różnica: dane engine (pozycje budynków, punkty ulic, biegi, POI) leżą dziś w granicach swojego chunka (test), więc zasięg to tylko zapas `AT_SLACK` 1 m na zaokrąglenie granic. Kontekst przepisu (sąsiedzi do 30 m, budynki nad wystające do 40 m) idzie przez `LANDMARK_CONTEXT`.
+- Lazy Load (Fowler, PoEAA): indeks przepisów, odcinki ulic i biegi powstają per chunk przy pierwszym zapytaniu w jego pobliżu, a światła sceny przy pierwszym podejściu oka.
+- Pierścienie strumieniowania (Unreal World Partition, streaming po komórkach): renderer czyta dane chunków, o których widoki pyta go pierścień, i ich sąsiadów w zasięgu. Różnica: nie ma tu osobnego źródła strumieniowania. Zakres wyznacza miejsce zapytania, a nie pierścień, więc kafel spoza pierścienia, ale w zasięgu zapytania, też jest czytany. Rejestr wokół startu go ma, bo `MAP_TILE_DRAW_RADIUS` (1564 m) jest dużo większy od zasięgów (do 70 m).
+- Zachowanie wyniku całego miasta: porządek po tabeli chunków (`MAP_REACH.order`), ostatni klucz wygrywa w `keyedAt`, pierwszy najbliższy w `streetKindAt`, `placeOf` w schodach. Bez tego wynik zależałby od kolejności pierwszych odczytów (sonda trzech kolejności).
+
+**Dług B3c (dopisany w B3c3).**
+- Pamięci per chunk w engine (`perMapChunk`: przepisy, odcinki ulic, biegi; `places` w `steps-osm`) trzeba czyścić z kaflem (B3c8).
+- **B3c3b (propozycja, sim):** `METRO_STATIONS` per stacja z miejsc `SPOTS` (jak `METRO_FOOTPRINTS` w B3c2b), żeby lista grup świateł i `ROOM_DETAIL_SCENERY` nie budowały stacji nabrzeża przy imporcie. `ROOM_DETAIL_SCENERY` i `W3_SCENERY` per scena ze znanym chunkiem albo terenem (jak `GAME_SCENES`), a katalog bez `listed()` całej listy.
+- Uwaga kuratora z B3c2b (test obrysu każdej rzeczy sceny albo komentarz w `GameScene.site`): sceny sim nie są tu ruszane, zostaje na B3c3b.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
