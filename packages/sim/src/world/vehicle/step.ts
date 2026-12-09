@@ -1,9 +1,10 @@
-import type { DriveInput, InputFrame, VehicleSpec } from "@seki/core";
+import { type DriveInput, type InputFrame, type VehicleSpec, vehicleSpec } from "@seki/core";
 import { AIR, GRAVITY, integrateBody } from "./body";
 import { groundContacts } from "./body-ground";
 import { type V3, add, cross, length, scale, sub, toWorld, v3 } from "./frame";
 import { automatic, wheelTorques } from "./drivetrain";
 import { type DriveMode, driveModeOf } from "./drive-mode";
+import { overturned, stepRighting, watchOverturn } from "./righting";
 import { type CarState, forwardSpeed, mountOf } from "./state";
 import { type CarGround, suspensionForces } from "./suspension";
 import { tyreForces } from "./tyre";
@@ -91,18 +92,22 @@ const STILL = { v: 0.05, w: 0.05, seconds: 1 } as const;
 /**
  * A 60 Hz step of a car: the controls eased once, four substeps (on repulsors `stepHover`, ADR-0116;
  * nobody at the stick, it sinks to its idle hover). A car nobody drives settles and falls asleep after
- * a second still; it wakes when driven or pushed (`wake`).
+ * a second still; it wakes when driven or pushed (`wake`). Overturned it never sleeps: it lies, then
+ * turns back onto its wheels (`righting.ts`), the controls waiting for the turn's end.
  */
 export const driveCar = (car: CarState, input: InputFrame | DriveInput | null, ground: CarGround, dt: number, grip = 1): { shifted: boolean } => {
   if (car.asleep && !input) return { shifted: false };
   car.asleep = false;
   easeControls(car, input, dt);
+  const body = vehicleSpec(car.model);
+  if (stepRighting(car, body, dt)) return { shifted: false };
   const mode = driveModeOf(car);
   const { shifted } = mode.step(car, input !== null, ground, dt, SUBSTEPS, (spec, h) => substep(car, spec, ground, grip, h).shifted);
   holdStill(car, mode);
+  watchOverturn(car, body, ground, dt);
   const idle = !input && length(car.vel) < STILL.v && length(car.ang) < STILL.w;
   car.still = idle ? car.still + dt : 0;
-  if (car.still >= STILL.seconds) {
+  if (car.still >= STILL.seconds && !overturned(car)) {
     car.asleep = true;
     car.vel = v3(0, 0, 0);
     car.ang = v3(0, 0, 0);

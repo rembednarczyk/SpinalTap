@@ -1,0 +1,106 @@
+import { type DriveInput, vehicleSpec } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { type Quat, UP, add, fromYaw, qmul, toWorld, v3 } from "../src/world/vehicle/frame";
+import { RIGHTING } from "../src/world/vehicle/righting";
+import { type CarState, newCar } from "../src/world/vehicle/state";
+import { driveCar } from "../src/world/vehicle/step";
+import type { CarGround } from "../src/world/vehicle/suspension";
+
+/*
+ * An overturned car (G-1158 round 2, the user's decision of 6.12): it lies on its side or its roof,
+ * nothing of it under the ground, and after some 3 s all but still it turns back onto its wheels in
+ * some 1 s, smoothly: no step moves it or turns it farther than a smooth turn does. Hers (someone at
+ * the wheel) and one nobody drives alike.
+ */
+
+const DT = 1 / 60;
+const SPEC = vehicleSpec("sedan");
+const flat: CarGround = { heightAt: () => 0 };
+/** A slope as Alchemia's ramp to P-1 (some 18%, 10°), rising towards +z. */
+const ramp: CarGround = { heightAt: (_x, z) => 0.18 * z };
+/** The most the floor of its box may dip under the ground: the step a car drives over (`vehicle-bank.test.ts`). */
+const KERB = 0.3;
+
+/** A turn of `angle` about the body's own forward axis (a roll). */
+const rolled = (angle: number): Quat => ({ w: Math.cos(angle / 2), x: 0, y: 0, z: Math.sin(angle / 2) });
+
+/** The deepest corner of its whole box under the ground (m, negative clear of it). */
+const sunk = (car: CarState, g: CarGround): number => {
+  let deepest = -Infinity;
+  for (const y of [-SPEC.comHeight, 2 * SPEC.half.y - SPEC.comHeight]) {
+    for (const x of [-SPEC.half.x, SPEC.half.x]) {
+      for (const z of [-SPEC.half.z, SPEC.half.z]) {
+        const p = add(car.pos, toWorld(car.q, v3(x, y, z)));
+        deepest = Math.max(deepest, g.heightAt(p.x, p.z) - p.y);
+      }
+    }
+  }
+  return deepest;
+};
+
+/** The angle between two rotations (rad). */
+const turned = (a: Quat, b: Quat): number => 2 * Math.acos(Math.min(1, Math.abs(a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z)));
+
+/**
+ * A sedan dropped from 1.5 m on `g` rolled over by `roll`, heading `yaw`, then `seconds` stepped with
+ * `input`: the deepest its box went under the ground, when its turn back began and when it stood
+ * upright again (s), the most a step moved or turned it while it turned back, and its end.
+ */
+const lieAndRise = (g: CarGround, roll: number, yaw: number, input: DriveInput | null, seconds = 8) => {
+  const car = newCar("sedan", 0, g.heightAt(0, 0) + 1.5, 0, yaw);
+  car.q = qmul(fromYaw(yaw), rolled(roll));
+  let deepest = -Infinity;
+  let upright = Infinity;
+  let began = Infinity;
+  let move = 0;
+  let turn = 0;
+  for (let t = 0; t < seconds; t += DT) {
+    const [pos, q, righting] = [{ ...car.pos }, { ...car.q }, car.righting !== undefined];
+    driveCar(car, input, g, DT);
+    deepest = Math.max(deepest, sunk(car, g));
+    if (righting || car.righting) {
+      move = Math.max(move, Math.hypot(car.pos.x - pos.x, car.pos.y - pos.y, car.pos.z - pos.z));
+      turn = Math.max(turn, turned(q, car.q));
+    }
+    if (began === Infinity && car.righting) began = t;
+    if (upright === Infinity && t > 0.5 && toWorld(car.q, UP).y > 0.95) upright = t;
+  }
+  return { deepest, upright, began, move, turn, car };
+};
+
+describe("an overturned car (G-1158, the user's decision of 6.12)", () => {
+  it.each([
+    ["on its roof on flat ground", flat, Math.PI],
+    ["on its left side on flat ground", flat, -Math.PI / 2],
+    ["on its right side on flat ground", flat, Math.PI / 2],
+    ["on its roof on a ramp", ramp, Math.PI],
+    ["on its side on a ramp", ramp, Math.PI / 2],
+  ])("lies %s, nothing under the ground, then turns smoothly back onto its wheels", (_name, g, roll) => {
+    for (const [yaw, input] of [
+      [0, null],
+      [1, { throttle: 1, brake: 0, steer: 0, handbrake: false }],
+      [2.5, null],
+    ] as const) {
+      const r = lieAndRise(g, roll, yaw, input);
+      const at = `heading ${yaw}`;
+      expect(r.deepest, at).toBeLessThan(KERB);
+      // It lies the wait out (after its fall), then stands within the turn's time.
+      expect(r.began, at).toBeGreaterThan(RIGHTING.wait);
+      expect(r.upright, at).toBeLessThan(r.began + RIGHTING.turn + 0.2);
+      // No jump: a step moves it no farther than its box's corner swings in a smooth 180° turn in a
+      // second (some 9 cm at 1.15 m), and turns it no more than that turn does (0.079 rad).
+      expect(r.move, at).toBeLessThan(0.1);
+      expect(r.turn, at).toBeLessThan(0.1);
+      // It ends on its wheels on the ground; nobody at the wheel, still.
+      expect(r.car.wheels.every((w) => w.contact !== null), at).toBe(true);
+      if (!input) expect(Math.hypot(r.car.vel.x, r.car.vel.y, r.car.vel.z), at).toBeLessThan(0.2);
+    }
+  });
+
+  it("stays upright on its wheels: a car standing never starts a turn", () => {
+    const car = newCar("sedan", 0, 0, 0, 0.3);
+    for (let i = 0; i < 60 * 5; i++) driveCar(car, null, ramp, DT);
+    expect(car.righting).toBeUndefined();
+    expect(car.overturned).toBeUndefined();
+  });
+});

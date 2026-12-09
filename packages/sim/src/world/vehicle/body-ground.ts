@@ -27,17 +27,24 @@ const SCRAPE = 0.5;
  */
 const WALL = 0.5;
 
-/** The body's points that meet the ground (its frame): the box's corners and the middle of its sides, `DRIVE_OVER` over the floor at rest. */
-const skidPoints = (spec: VehicleSpec): V3[] => {
-  const y = DRIVE_OVER - restHeight(spec);
+/** Its up nearer the vertical than this (cos 45°): its roof cannot reach the ground, only its floor is asked. */
+const UPRIGHT = 0.7;
+
+/**
+ * The body's points that meet the ground (its frame): the box's corners and the middle of its sides,
+ * on its floor `DRIVE_OVER` over the floor at rest, and on its roof, which a car on its side or its
+ * roof lies on (round 2, the user's decision of 6.12: nothing of it goes through the ground).
+ */
+const skidPoints = (spec: VehicleSpec, roof: boolean): V3[] => {
   const { x, z } = spec.half;
-  return [v3(-x, y, z), v3(x, y, z), v3(-x, y, 0), v3(x, y, 0), v3(-x, y, -z), v3(x, y, -z)];
+  const levels = roof ? [DRIVE_OVER - restHeight(spec), 2 * spec.half.y - spec.comHeight] : [DRIVE_OVER - restHeight(spec)];
+  return levels.flatMap((y) => [v3(-x, y, z), v3(x, y, z), v3(-x, y, 0), v3(x, y, 0), v3(-x, y, -z), v3(x, y, -z)]);
 };
 
 /**
- * Each point of the body under the ground (seen from it, as a wheel's mount sees it), the floor facing
- * it: the body moved and turned so the point is out on the ground's plane, then an impulse there
- * taking out its speed into the ground (no bounce) and, up to `SCRAPE` of that, its slide along it.
+ * Each point of the body under the ground (seen from it, as a wheel's mount sees it): the body moved
+ * and turned so the point is out on the ground's plane, then an impulse there taking out its speed
+ * into the ground (no bounce) and, up to `SCRAPE` of that, its slide along it.
  */
 export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): void => {
   const I = inertia(spec);
@@ -45,15 +52,12 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): 
     const b = toBody(car.q, w);
     return toWorld(car.q, v3(b.x / I.x, b.y / I.y, b.z / I.z));
   };
-  const up = toWorld(car.q, v3(0, 1, 0));
-  for (const local of skidPoints(spec)) {
+  for (const local of skidPoints(spec, toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT)) {
     const r = toWorld(car.q, local);
     const p = add(car.pos, r);
     const h = g.heightAt(p.x, p.z, p.y);
     if (h <= p.y || h - p.y > WALL) continue;
     const n = groundNormal(g, p.x, p.z, h);
-    // The floor meets the ground from its own side only: a car on its side or its roof is not held by its floor.
-    if (dot(n, up) <= 0) continue;
     // How far the point moves along `dir` for a unit impulse there along it.
     const give = (dir: V3): number => 1 / spec.mass + dot(dir, cross(inv(cross(r, dir)), r));
     // Out to the ground's plane through (x, h, z): its depth along the normal, as a pseudo-impulse.
