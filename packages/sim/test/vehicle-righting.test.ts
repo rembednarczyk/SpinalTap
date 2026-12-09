@@ -107,6 +107,23 @@ describe("an overturned car (G-1158, the user's decision of 6.12)", () => {
     expect(car.wheels.every((w) => w.contact !== null)).toBe(true);
   });
 
+  it("a knock while it turns back stops the turn: it moves with the blow, lies again and turns back once still (G-1158 round 3)", () => {
+    const car = newCar("sedan", 0, 1.5, 0, 0);
+    car.q = rolled(Math.PI);
+    let i = 0;
+    for (; i < 60 * 8 && !(car.righting && car.righting.t >= 0.4); i++) driveCar(car, null, flat, DT);
+    expect(car.righting).toBeDefined();
+    const x = car.pos.x;
+    // Another car's blow, as `collideTraffic` gives it after the step.
+    car.vel = v3(3, 0, 0);
+    driveCar(car, null, flat, DT);
+    expect(car.righting).toBeUndefined();
+    expect(car.pos.x - x).toBeGreaterThan(0.03);
+    for (let k = 0; k < 60 * 8; k++) driveCar(car, null, flat, DT);
+    expect(toWorld(car.q, UP).y).toBeGreaterThan(0.95);
+    expect(car.wheels.every((w) => w.contact !== null)).toBe(true);
+  });
+
   it("stays upright on its wheels: a car standing never starts a turn", () => {
     const car = newCar("sedan", 0, 0, 0, 0.3);
     for (let i = 0; i < 60 * 5; i++) driveCar(car, null, ramp, DT);

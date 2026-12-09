@@ -86,11 +86,16 @@ export const watchOverturn = (car: CarState, spec: VehicleSpec, g: CarGround, dt
  * A step of its turn, if one is under way (returns true then): its rotation eased from where it lay to
  * upright on the ground's plane, its centre from where it was to its rest over the ground, never lower
  * than its box needs (less what of its box lay sunk at the start, let out as it turns), still. The
- * driver's controls wait for its end.
+ * driver's controls wait for its end. A knock in the meantime (another car's, `collideTraffic` after
+ * the step: it moves again) ends the turn where it is: the body takes the blow and lies until still.
  */
 export const stepRighting = (car: CarState, spec: VehicleSpec, dt: number): boolean => {
   const r = car.righting;
   if (!r) return false;
+  if (length(car.vel) > STILL.v || length(car.ang) > STILL.w) {
+    delete car.righting;
+    return false;
+  }
   r.t = Math.min(RIGHTING.turn, r.t + dt);
   const u = r.t / RIGHTING.turn;
   const s = u * u * (3 - 2 * u);
