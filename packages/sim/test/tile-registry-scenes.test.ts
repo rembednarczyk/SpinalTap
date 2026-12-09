@@ -15,6 +15,7 @@ import type { PassageSite } from "../src/content/lublin/gate-passages";
 import { inBuilding } from "../src/content/lublin/places";
 import { FLIGHT_RAMPS, LISTED_OVERHANG, chunkFlightRamps } from "../src/content/lublin/terrain-items";
 import { HAND_PASSAGES, PASSAGES, PASSAGE_OVERHANG, mapPassagesOf } from "../src/content/lublin/sites";
+import { W3_BOUNDS } from "../src/content/tessen-w3/site";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { NOT_LOADED, enterQuay, overRegistry, text } from "./fixtures/tile-registry";
 
@@ -103,8 +104,9 @@ describe("a chunk's props and the furniture's clearance by scene and by chunk (A
     expect(sp.nearGame(W3_SPOT.x, W3_SPOT.z, 0.3)).toBe(nearGame(W3_SPOT.x, W3_SPOT.z, 0.3));
   });
 
-  it("holds each scene's props in its site, each passage under its chunk's building and its flights by its bounds", () => {
+  it("holds each scene's props in its site (a prop drawn only in its chunk), each passage under its chunk's building and its flights by its bounds", () => {
     const inBox = (b: Box, x0: number, x1: number, z0: number, z1: number) => x0 >= b.minX && x1 <= b.maxX && z0 >= b.minZ && z1 <= b.maxZ;
+    let drawn = 0;
     for (const s of GAME_SCENES) {
       for (const p of s.props) {
         const at = `${s.name} ${p.center.x},${p.center.z}`;
@@ -114,9 +116,18 @@ describe("a chunk's props and the furniture's clearance by scene and by chunk (A
           expect(inBox(s.site, p.center.x - hx, p.center.x + hx, p.center.z - hz, p.center.z + hz), at).toBe(true);
         }
         // A prop's chunk holds its centre (`mapChunkOf`): the chunk meets the site.
-        expect(MAP_CHUNKS.some((c) => inBox(c.bounds, p.center.x, p.center.x, p.center.z, p.center.z)), at).toBe(true);
+        const chunk = MAP_CHUNKS.find((c) => inBox(c.bounds, p.center.x, p.center.x, p.center.z, p.center.z));
+        expect(chunk, at).toBeDefined();
+        // A prop drawn only, with a size (W-3's basin water): past the site maybe, but in the bounds of the chunk it streams in.
+        if (p.view.kind !== "block" && "size" in p.view) {
+          const [hx, hz] = [p.view.size.x / 2, p.view.size.z / 2];
+          const own = s.ownChunk ? W3_BOUNDS : chunk!.bounds;
+          expect(inBox(own, p.center.x - hx, p.center.x + hx, p.center.z - hz, p.center.z + hz), at).toBe(true);
+          drawn++;
+        }
       }
     }
+    expect(drawn).toBeGreaterThan(0);
     let [passages, worstPassage, worstFlight] = [0, 0, 0];
     for (const c of MAP_CHUNKS) {
       for (const p of c.passages ?? []) {

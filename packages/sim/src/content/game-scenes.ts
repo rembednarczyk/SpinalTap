@@ -16,6 +16,12 @@ import { W3_SET_PIECE } from "./cleared-buildings";
  */
 export interface GameScene {
   readonly name: string;
+  /**
+   * What the site's readers need, and no more: each prop's centre (it picks the prop's chunk) and each block's footprint
+   * (the furniture's clearance, `nearGame`). A prop drawn only, with a size and no block (W-3's basin water, 1.5 m past
+   * the rectangles it clears), may reach past it, within the bounds of the chunk it streams in (the scene's own, else its
+   * centre's; tested): no reader of the site takes its footprint, and the renderer draws it whole with its chunk.
+   */
   readonly site: Rect;
   readonly props: readonly StaticProp[];
   /** Its props stream in a chunk of their own (W-3, ADR-0082), not in the map's chunks under them. */
