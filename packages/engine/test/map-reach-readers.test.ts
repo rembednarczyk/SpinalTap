@@ -2,16 +2,17 @@ import { MEMORIAL_CLEAR, REMEMBRANCE_PLACES, SCENE_LAMP_GROUPS, type SceneLamp, 
 import { CANOPY_POST, LUBLIN_CHUNKS, type LublinBuildingData, MAP_REACH, canopyPosts } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
 import { BELL_TOWERS } from "../src/renderer/mapcity/landmarks/bell-towers";
-import { bellTowersAt, canopyAt, landmarkAt, landmarkIndex, towerAt, wallAt } from "../src/renderer/mapcity/landmarks/match";
+import { LANDMARK_CONTEXT, bellTowersAt, canopyAt, landmarkAt, landmarkIndex, towerAt, wallAt } from "../src/renderer/mapcity/landmarks/match";
+import { RECIPE_BY_OSM } from "../src/renderer/mapcity/landmarks/recipes";
 import { SPAN_MAX } from "../src/renderer/mapcity/canyon-plan";
 import { remembranceNear } from "../src/renderer/mapcity/map-building";
 import { cellKey, cellsOf } from "../src/renderer/mapcity/map-index";
 import { AT_SLACK } from "../src/renderer/mapcity/map-reach";
-import { type P2, distanceToBox } from "../src/renderer/mapcity/polygon";
+import { type P2, distanceToBox, pointInRing } from "../src/renderer/mapcity/polygon";
 import { PROP_BLOCK } from "../src/renderer/mapcity/prop-shapes";
 import { planSceneHalos, sceneLampGlow } from "../src/renderer/mapcity/scene-lamp-halos";
 import { SCENE_LAMP_REACH, SCENE_LAMP_SPREAD, SceneLamps } from "../src/renderer/mapcity/scene-lamps";
-import { osmStepCount } from "../src/renderer/mapcity/steps-osm";
+import { osmStepCount, runsNear } from "../src/renderer/mapcity/steps-osm";
 import { streetKindAt } from "../src/renderer/mapcity/utility-poles";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { osmStepCountWhole, streetKindAtWhole } from "./fixtures/whole-city-readers";
@@ -101,6 +102,23 @@ describe("the renderer's readers of the map data per chunk (ADR-0115 B3c3)", () 
     // Each chunk by itself: a part by a chunk's edge loses a neighbour of the next chunk, so the context is read.
     const alone = new Map(LUBLIN_CHUNKS.flatMap((c) => [...landmarkIndex([c])]));
     expect([...whole].some(([k, p]) => JSON.stringify(p) !== JSON.stringify(alone.get(k)))).toBe(true);
+    // What a part may take (a building within 30 m of it or standing in its outline, a cable's tenement) lies within
+    // `LANDMARK_CONTEXT` of its chunk, so the chunks round it hold it; and some lies past its chunk's bounds.
+    let past = 0;
+    for (const c of LUBLIN_CHUNKS)
+      for (const b of c.buildings) {
+        const part = RECIPE_BY_OSM.get(b.id);
+        if (!part) continue;
+        const ring = ringOf(b);
+        const cables = new Set(part.part.tier.cables ?? []);
+        for (const o of BUILDINGS) {
+          if (o === b || !(Math.hypot(o.x - b.x, o.z - b.z) < 30 || pointInRing({ x: o.x, z: o.z }, ring) || cables.has(o.id))) continue;
+          const d = distanceToBox(o.x, o.z, c.bounds);
+          expect(d, `${b.id} ${o.id}`).toBeLessThanOrEqual(LANDMARK_CONTEXT - AT_SLACK);
+          if (d > 0) past++;
+        }
+      }
+    expect(past).toBeGreaterThan(0);
   });
 
   it("finds the street by a lamp as the whole city's streets do, at the edge of its reach too", () => {
@@ -143,6 +161,17 @@ describe("the renderer's readers of the map data per chunk (ADR-0115 B3c3)", () 
     }
     expect(counted).toBeGreaterThan(rings.length / 4);
     expect(counted).toBeLessThan(rings.length);
+    // The runs near a place in the whole map's order (its first listing chunk's, then its own there), so of two as near
+    // a band the one the whole map's list kept first.
+    const order = [...new Set(LUBLIN_CHUNKS.flatMap((c) => (c.stepRuns ?? []).map((s) => s.id)))];
+    let several = 0;
+    for (const r of rings) {
+      const [x, z] = [(r[0]!.x + r[2]!.x) / 2, (r[0]!.z + r[2]!.z) / 2];
+      const ids = runsNear(x, z).map((run) => run.id);
+      expect(ids).toEqual(order.filter((id) => ids.includes(id)));
+      if (ids.length > 1) several++;
+    }
+    expect(several).toBeGreaterThan(0);
   });
 
   it("keeps the signs off the places of remembrance near a building as the whole city's places do", () => {

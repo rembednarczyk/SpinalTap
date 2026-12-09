@@ -47,8 +47,8 @@ const placeOf = (run: CountedRun): number => {
   return at;
 };
 
-/** The counted runs a band's middle at (x, z) may take, each once, in the whole map's order: of the chunks near it alone. */
-const runsNear = (x: number, z: number): CountedRun[] => {
+/** The counted runs a band's middle at (x, z) may take, each once, in the whole map's order: of the chunks near it alone (exported for tests). */
+export const runsNear = (x: number, z: number): CountedRun[] => {
   const byId = new Map<string, CountedRun>();
   for (const c of chunksNear(x, z, RUN_REACH + AT_SLACK)) for (const r of chunkRuns(c)) if (!byId.has(r.id)) byId.set(r.id, r);
   return [...byId.values()].sort((p, q) => placeOf(p) - placeOf(q));
