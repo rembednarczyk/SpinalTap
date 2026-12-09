@@ -1832,6 +1832,51 @@ Migawka NPR i budżety lokalnie (`pnpm e2e e2e/npr-perf.spec.ts`, bez aktualizac
 - Leniwe wejścia, perony, pokoje i część W-3 trzeba czyścić z kaflem (B3c8).
 - `KANAL` i zaparkowane auta idą nadal przez `listedScenery` (auta: B3c4).
 
+#### Wykonanie (B3c4, 9.12)
+**Pomiar przed zmianą (main c00aa351).** Sonda szpiega z B3c2b na polu `street` chunka startu: 106 różnych odczytów nabrzeża, z tego 32 od samych aut (`parked-cars`, `kept-ways`) i 74 przez sieć ruchu (B3c5). Auta kładło się raz dla całego miasta: `kerbCars` szło po łańcuchach wszystkich ulic, `bayCars`, `aisleCars` i `squareCars` po wszystkich parkingach, a przepisy drogowe (zebry, przystanki, jezdnie wielopasmowe, inne jezdnie) miały siatki całego miasta. Identyfikatorem auta był indeks w `PARKED_CARS`, więc każdy czytelnik (scenery-sync, flaga zajętego auta, katalog strumieniowania) potrzebował całej listy.
+
+**Rozwiązanie (decyzja użytkownika 4.12 (b), punkt 8).**
+- Auto znane po miejscu (`parkedPlace`: `x.toFixed(1),z.toFixed(1)`), tak jak flaga G-978 od dawna. Flaga zajętego auta to `parked-taken:<miejsce>`; stare flagi z indeksem (`parked-taken:<n>`) czyta `takenParked` przez całą listę `PARKED_CARS`, więc zapis się nie zmienia i `SAVE_SCHEMA_VERSION` zostaje.
+- Przepisy drogowe per chunk (`parked-street-rules.ts`): zebry, przystanki z ich ulicą, krawężniki wielopasmowe i jezdnie innych ulic dla punktu z chunków w zasięgu (`chunksNearPoint`, `perChunk`), zasięgi z danych z zapasem i testem (`CARRIAGEWAY_REACH` 10 m przy największej połowie jezdni 7,75 m, `STOP_OVERHANG` 30 m przy 24,8 m). Wynik równy main dla każdego auta (krok osobnym commitem, test równości z odniesieniem całego miasta w sondach co 11 m).
+- Działka per kafel (`parked-lots.ts`): kafel mapy (`tileOfBounds`, `tileSlot` z core) jest działką aut. Każda działka kładzie swoje auta sama: krawężniki ulic przez jej chunki (`chainsAmong`), zatoki parkingów przy krawężniku i alejki parkingów jej chunków, ring Placu Zamkowego tylko w działce, która go spotyka. Nakładanie sprawdzane jest w działce, a ciało auta (obrys z zapasem `EDGE_ROOM` 0,2 m) musi leżeć w działce, więc dwa auta po obu stronach krawędzi się nie stykają i nie zależą od siebie (przerwa na krawędzi jak przy wjeździe).
+- Leniwe działki: `parkedCarsOf(chunk)` liczy działkę chunka przy pierwszym pytaniu; `world-map` (`streetOf` i sceneria) pyta per chunk zamiast przez `listed`. `PARKED_CARS` to złożenie działek w kolejności kafli (dla zapisu starych flag, skanu i testów).
+- Bariery tłumu przy autach (`barrier-room`): siatka aut per działka i zapytanie tylko działek w 7 m od punktu (`lotsNear`).
+
+**Czytelnicy po zmianie.**
+| Czytelnik | Przed | Po |
+|---|---|---|
+| auta chunka w `streetOf` i scenerii | `PARKED_CARS` całego miasta | działka kafla chunka |
+| zebry, przystanki, wielopasmowe, inne jezdnie | siatki całego miasta | chunki w zasięgu punktu |
+| krawężniki | łańcuchy wszystkich ulic | łańcuchy ulic chunków działki |
+| zatoki i alejki parkingów | wszystkie parkingi | parkingi chunków działki |
+| bariery tłumu przy autach | siatka wszystkich aut | siatki działek w 7 m |
+| flaga zajętego auta, widok auta, katalog | indeks w `PARKED_CARS` | miejsce auta |
+
+**Zmiana `PARKED_CARS` (jednorazowa, decyzja 4.12 (b)).** 302 auta przed i po, żadne nie zniknęło ani nie przybyło. Przesunęło się jedno: taksówka w chunku nabrzeze-0-1 z (2302,64; 415,05) na (2303,66; 415,04), 1,02 m na wschód, bo jej obrys z zapasem wychodził 2 cm za zachodnią krawędź chunka x = 2300, czyli zewnętrzną krawędź mapy. Kolejność aut w każdym chunku i widoki aut poza nabrzeze-0-1 bez zmian; kolejność całej listy idzie teraz kaflami.
+
+**Równość z main.** Złoty hash bez zmian (jego podłoga testowa nie ma aut, G-1177), `hashes:check` zielony, `scan:diff` bez przybyłych i ubyłych kluczy (suma 4809 → 4809), `SAVE_SCHEMA_VERSION` bez zmian (56). Położenie aut całego miasta naraz: ok. 0,9 s na main, ok. 1,1 s działkami (pojedyncze pomiary w sondzie, obciążona maszyna); start kładzie tylko działki swoich kafli.
+
+**Co czyta start po zmianie.** Sonda szpiega z B3c2b (`b3c4/tools/spy.sh`, odczyty duchów nabrzeża przy starcie, main c00aa351 i gałąź w tym samym drzewie): pole `street` chunka startu 106 → 78 różnych odczytów, z tego auta same 32 → 0, a zostały wyłącznie odczyty przez sieć ruchu (B3c5). Start z rendererem: 106 → 78, synchronizacja 28 → 0, import `@seki/sim` 78 → 78 (sieć ruchu z terenem W-3). Test nad rejestrem (`tile-registry-parked`) pada na main, bo auta chunka startu czytają tam chunki nabrzeża.
+
+**Testy.**
+- `tile-registry-parked.test.ts` (4 testy): nad rejestrem wokół startu auta każdego chunka kafli startu równe miastu, chunk nabrzeża błąd ducha, po wejściu jego kafli równe miastu; bariery tłumu przy autach nad rejestrem równe miastu, a w całym mieście równe przejściu po wszystkich autach; każdy chunk w działce swojego kafla, ciało każdego auta w działce, auta chunka stoją w nim, działki w zasięgu zapytania barier; dwa auta nosem do nosa po obu stronach krawędzi kafla się nie nakładają.
+- `parked-street-rules.test.ts` (4 testy): zasięgi z zapasem nad danymi, przepisy per chunk równe odniesieniu całego miasta wzdłuż i w poprzek ulic, wokół każdego słupka przystanku i na skraju każdej jezdni, `chunkOf` równe przeszukaniu `MAP_CHUNKS`.
+- `parked-taken`, `scenery-rings`, `vehicle-break-in`: miejsce zamiast indeksu, stara flaga z indeksem i miejsce, którego już nie ma.
+
+**Sondy mutacyjne** (`b3c4/tools/mutate.py` w scratchpadzie): 17 mutacji, 12 czerwonych: jedna działka na całe miasto, krawężniki po wszystkich ulicach, bez zapasu od krawędzi, auta chunka jako wszystkie auta działki, bariery bez zasięgu działek i tylko z pierwszej działki, zebry i wielopasmowe tylko z chunka punktu, ulica przystanku najdalsza, stara flaga z indeksem bez auta, widok auta bez miejsca, parkingi działki tylko z jej pierwszego chunka. Pięć zielonych jest równoważnych na dzisiejszej mapie: ciało auta krawężnika w działce (żadne nie wychodzi; łapie je niezmiennik „ciało każdego auta w działce”), zatoka krawężnika tylko z działki (ciało i tak musi leżeć w działce), przystanki bez zapasu `STOP_OVERHANG` (każdy słupek wystający poza chunk jest wpisany też w chunku, w którym stoi, poza dwoma za krawędzią mapy), inne jezdnie szukane w 2 m (ulica jest wpisana w każdym chunku, który przecina), ulice parkingów przy krawężniku w 1 m (parking leży przy swojej ulicy). Trzy pierwsze przeżycia (auta chunka, bariery bez zasięgu, przepisy przy przystankach) dały testy wprost: auto chunka stoi w nim, działka chunka jest wśród działek punktów w `LOT_QUERY_REACH` od jego granic, sondy wokół każdego słupka i na skraju każdej jezdni.
+
+**Wzorce i różnice.**
+- Spatial Partition (Nystrom, „Game Programming Patterns”) z kaflem 256 m jako komórką: auta i ich przepisy pytane są tylko w komórce i jej sąsiedztwie. Różnica: komórka nie jest tylko indeksem, zmienia też wynik (auto w działce sprawdza nakładanie tylko z autami działki), stąd jednorazowa zmiana treści.
+- World Partition (Unreal) z aktorem przypisanym do jednej komórki siatki: auto należy do działki, w której leży całe. Różnica: aktor wystający poza komórkę trafia w Unrealu do siatki wyższego poziomu, a u nas auta po prostu tam nie ma (przerwa przy krawężniku jak przy wjeździe), bo auto nie jest ważniejsze niż spójność krawędzi.
+- Lazy Load (Fowler, PoEAA) per działka: działka powstaje przy pierwszym chunku, który pyta. Różnica: `PARKED_CARS` zostaje jako złożenie działek dla starych flag zapisu, skanu i testów.
+
+**Dług B3c (dopisany w B3c4).**
+- Stare flagi z indeksem czytają całą listę `PARKED_CARS`; migracja zapisu na miejsca przed B3c6 (wtedy podbicie `SAVE_SCHEMA_VERSION`).
+- Łańcuch ulicy (`STREET_CHAINS`) jest całą ulicą po nazwie, więc krawężnik działki czyta chunki tej ulicy w innych kaflach (przy obecnej mapie najdalej sąsiednie kafle). Parking leżący w dwóch kaflach kładzie auta w każdej działce osobno, każda w swojej części.
+- Działki, auta chunka, siatki barier i komórki przepisów trzeba czyścić z kaflem (B3c8).
+- Sieć ruchu (`trafficRoutes`, `byLane`) i pasy tłumu w `barrier-room` zostają globalne (B3c5).
+- Bariery tłumu przy krawędzi kafla budują działkę sąsiedniego kafla (w 7 m).
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
@@ -1889,6 +1934,7 @@ Migawka NPR i budżety lokalnie (`pnpm e2e e2e/npr-perf.spec.ts`, bez aktualizac
   - (b) jednorazowa zmiana treści: auta kładzione per kafel, nakładanie sprawdzane w kaflu, a na krawędzi kafla przerwa przy krawężniku jak przy wjeździe (`JUNCTION_CLEAR`). Zmienia `PARKED_CARS` raz; flagi po miejscu (G-978) zostają ważne dla aut, które zostały.
 - Rekomendacja: (b) w osobnym PR-ze, z `pnpm scan:diff`, przeglądem `topography-curator` i decyzją użytkownika.
 - Decyzja użytkownika 4.12: (b), auta per kafel (`docs/decyzje.md`).
+- Wykonanie: B3c4 (9.12, §5): działka aut to kafel mapy, ciało auta w działce z zapasem 0,2 m od krawędzi; `PARKED_CARS` zmieniło jedno auto (taksówka nabrzeża przesunięta o 1,02 m), zapis bez zmian (auto po miejscu).
 
 ### 9. Wzorce i różnice
 - **Unreal World Partition** (komórki siatki ładowane wokół źródeł strumieniowania, HLOD dla dali). U nas:
