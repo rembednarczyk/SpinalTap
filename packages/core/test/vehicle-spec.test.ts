@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { CYBER_SPEC, VEHICLE_MODELS, VEHICLE_SIZE, engineTorque, isDrivable, magic, vehicleSpec } from "../src";
+import { KOZIOL_SPEC, VEHICLE_MODELS, VEHICLE_SIZE, engineTorque, isDrivable, magic, vehicleSpec } from "../src";
 
 /** The drivable car's data (ADR-0097 §1): magnitudes a real light sports coupe has. */
 describe("the sports car's spec (ADR-0097)", () => {
-  const s = CYBER_SPEC;
+  const s = KOZIOL_SPEC;
   const g = 9.81;
 
   it("springs at 1.3-2 Hz under a quarter of the car, dampers at a fifth to a half of critical", () => {

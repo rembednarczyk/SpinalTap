@@ -9,6 +9,7 @@ import type { ParkedCar } from "../../../packages/sim/src/content/parked-cars";
 import { FACTION_COLORS, TESSEN_LIGHTS } from "../../../packages/engine/src/renderer/faction-colors";
 import { decodePng } from "../../../packages/engine/test/png-rgba";
 import { sourceRemnants } from "../../../packages/engine/test/skin-probes";
+import { doorFaults } from "../../../packages/engine/test/vehicle-door-probes";
 import { glbExtras, openRays, seatFaults, windowHits } from "../../../packages/engine/test/vehicle-probes";
 
 /**
@@ -160,17 +161,23 @@ const seatIn = (model: VehicleModel, name: string): { readonly x: number; readon
   return { ...seat, y: hips ?? seat.y };
 };
 
-type CloseUpKind = "vehicle-closeup-off-body" | "vehicle-closeup-short-of-body" | "vehicle-closeup-floating" | "vehicle-closeup-seat" | "vehicle-closeup-cabin-open" | "vehicle-closeup-window";
+type CloseUpKind = "vehicle-closeup-off-body" | "vehicle-closeup-short-of-body" | "vehicle-closeup-floating" | "vehicle-closeup-seat" | "vehicle-closeup-cabin-open" | "vehicle-closeup-window" | "vehicle-closeup-door";
 
 /**
  * The checks of the looks' close-ups (4.12): each look's `-hi` on each body it fits, at hand in the props
- * (`veh-cyber-hi`) or in a file of its own (`city/vehicles/<look>-hi.glb`), as the renderer fits it. A close-up
+ * (`veh-koziol-hi`) or in a file of its own (`city/vehicles/<look>-hi.glb`), as the renderer fits it. A close-up
  * is the same on every car of its look, so it is found once a body and look (`closeup <body>:<close-up>`), not
  * at every parked car.
  */
 const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps): Record<CloseUpKind, () => Finding[]> => {
   let memo: Map<string, Partial<Record<CloseUpKind, string>>> | null = null;
   const files = new Map<string, CityProps>();
+  const skins = new Map<string, ReturnType<typeof decodePng>>();
+  /** A close-up's skin's texels, decoded once a skin. */
+  const skinOf = (data: CityProps, key: string) => {
+    if (!skins.has(key)) skins.set(key, decodePng(data.skins!.get(key)!.color, inflateSync));
+    return skins.get(key)!;
+  };
   const faults = (): Map<string, Partial<Record<CloseUpKind, string>>> => {
     if (memo) return memo;
     memo = new Map();
@@ -193,6 +200,13 @@ const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps)
           if (room.length) f["vehicle-closeup-seat"] = room.join("; ");
           if (open.length) f["vehicle-closeup-cabin-open"] = `${open.length} rays out (az/el): ${open.join(" ")}`;
           if (window.length) f["vehicle-closeup-window"] = `the driver's window hidden from her seat (dy/dz): ${window.join(" ")}`;
+          const data = pair?.high ? look.data : files.get(name);
+          if (t.door && t.skin && data?.skins?.has(t.skin)) {
+            const d = doorFaults(t, skinOf(data, t.skin), seat);
+            const rays = [d.opening, d.card].flatMap((l, i) => (l.length ? [`${l.length} ${i ? "card" : "opening"} rays on paint or street, the first ${l[0]}`] : []));
+            const what = [...d.strips, ...rays, ...d.shape];
+            if (what.length) f["vehicle-closeup-door"] = what.join("; ");
+          }
         }
         memo.set(`${model}:${name}`, f);
       }
@@ -213,5 +227,10 @@ const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps)
     "vehicle-closeup-cabin-open": check("vehicle-closeup-cabin-open"),
     /** Her own window hidden from her seat by a face of the door (G-1104: the engine's copy of its glass, a black slab). */
     "vehicle-closeup-window": check("vehicle-closeup-window"),
+    /**
+     * Her door cut off the car's line (the user's decision of 6.12): a strip of the body's paint on it or of its own
+     * left on the body, paint or street through its opening or on its card from her seat, its outline off the side's.
+     */
+    "vehicle-closeup-door": check("vehicle-closeup-door"),
   };
 };

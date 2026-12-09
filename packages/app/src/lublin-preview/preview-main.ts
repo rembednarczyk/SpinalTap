@@ -26,6 +26,8 @@ const savedLocale = (): Locale => {
 interface Placed {
   readonly position: Vec3;
   readonly view: ViewDescriptor;
+  /** A car's driver's door, 0 shut .. 1 up (`Transform.door`): the door's cut seen open (shots of 6.12). */
+  readonly door?: number;
 }
 
 interface Fixture {
@@ -135,9 +137,9 @@ const start = async (): Promise<void> => {
   setHour(hour);
 
   const data = params.get("data");
-  const fixture = data ? ((await (await fetch(data)).json()) as Fixture) : gallery ? galleryViews() : lublinViews(params.get("props") !== "0");
+  const fixture: Fixture = data ? ((await (await fetch(data)).json()) as Fixture) : gallery ? galleryViews() : lublinViews(params.get("props") !== "0");
   let id: EntityId = 1;
-  for (const v of fixture.views) renderer.spawn(id++, v.view, { position: v.position, yaw: 0, pitch: 0, speed: 0 });
+  for (const v of fixture.views) renderer.spawn(id++, v.view, { position: v.position, yaw: 0, pitch: 0, speed: 0, ...(v.door === undefined ? {} : { door: v.door }) });
 
   const lift = (p: Vec3): Vec3 => ({ x: p.x, y: p.y + (renderer.mapHeightAt(p.x, p.z) ?? 0), z: p.z });
   const api: LublinPreviewApi = {

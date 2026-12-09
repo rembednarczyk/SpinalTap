@@ -44,11 +44,11 @@ const seedsOf = (look: string, n: number): number[] => {
 
 describe("the looks' close-ups in files of their own (4.12)", () => {
   it("picks the Porsche on the sedan and the hatchback and the Datsun on its own body once their files are in, the sports car on the others", () => {
-    expect(VEHICLE_VARIANTS.sedan.map((v) => v.key)).toEqual(["veh-cyber", "veh-porsche"]);
+    expect(VEHICLE_VARIANTS.sedan.map((v) => v.key)).toEqual(["veh-koziol", "veh-porsche"]);
     expect(VEHICLE_VARIANTS.datsun.map((v) => v.key)).toEqual(["veh-datsun"]);
-    expect(VEHICLE_VARIANTS.hatchback.map((v) => v.key)).toEqual(["veh-cyber", "veh-porsche"]);
+    expect(VEHICLE_VARIANTS.hatchback.map((v) => v.key)).toEqual(["veh-koziol", "veh-porsche"]);
     const withoutIt = (k: string) => kit.models.has(k) || vehicleProps.models.has(k);
-    for (let i = 0; i < 50; i++) expect(pickVariant("sedan", i, withoutIt)?.key).toBe("veh-cyber");
+    for (let i = 0; i < 50; i++) expect(pickVariant("sedan", i, withoutIt)?.key).toBe("veh-koziol");
     // With the Datsun's file in: its own body wears it, and no other (a third of the drawn sedans get that body, 4.12);
     // before it the kit's sedan in its size.
     const datsun = mergeCityProps(props, parseCityProps(bytesOf("vehicles/veh-datsun.glb")));
@@ -108,27 +108,27 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
   it("wears each look's close-up in its own pool on its own skin, the nearest's look only (one pool drawn), the file's loaded when the first of the look comes near", async () => {
     const { scene: s, city } = scene();
     const views = new VehicleViews({ scene: s, kit: () => city, glow: null, eye: () => ({ x: 0, z: 0 }), quality: "high", closeUps });
-    const [p, c] = [seedsOf("veh-porsche", 8), seedsOf("veh-cyber", 8)];
+    const [p, c] = [seedsOf("veh-porsche", 8), seedsOf("veh-koziol", 8)];
     // Sixteen parked sedans, the looks in turn, 2 m apart from 4 m off the eye.
     for (let i = 0; i < 16; i++) views.spawn(i + 1, { kind: "vehicle", model: "sedan", tint: (i % 2 ? c : p)[i >> 1]!, parked: true }, at(0, 4 + i * 2));
     views.update();
     // The nearest (a Porsche) waits in its near version while its file comes: the sports cars wear theirs, all eight.
-    expect(views.stats.closeUpLooks).toEqual(["veh-cyber"]);
+    expect(views.stats.closeUpLooks).toEqual(["veh-koziol"]);
     expect(views.stats.high).toBe(8);
     expect(views.closeUpFiles!.loaded).toEqual([]);
     await views.closeUpFiles!.settled();
     views.update();
     // Its file in, the nearest's look takes the places: the eight Porsches, the sports cars back in their near
     // versions. One pool drawn, one draw call more than the fleet's (the car park P-2's budget, PR #1347).
-    expect(views.stats.closeUpLooks).toEqual(["veh-cyber", "veh-porsche"]);
+    expect(views.stats.closeUpLooks).toEqual(["veh-koziol", "veh-porsche"]);
     expect(views.stats.high).toBe(8);
     expect(views.stats.meshes).toBe(2);
-    expect(s.getMeshByName("parked-hi-veh-cyber")!.isEnabled()).toBe(false);
+    expect(s.getMeshByName("parked-hi-veh-koziol")!.isEnabled()).toBe(false);
     // Each pool on its look's skin.
-    const [mp, mc] = [views.closeUpMaterial("veh-porsche", false)!, views.closeUpMaterial("veh-cyber", false)!];
+    const [mp, mc] = [views.closeUpMaterial("veh-porsche", false)!, views.closeUpMaterial("veh-koziol", false)!];
     expect(mp).not.toBe(mc);
     expect(s.getMeshByName("parked-hi-veh-porsche")!.material).toBe(mp);
-    expect(s.getMeshByName("parked-hi-veh-cyber")!.material).toBe(city.skinMaterial("veh-cyber"));
+    expect(s.getMeshByName("parked-hi-veh-koziol")!.material).toBe(city.skinMaterial("veh-koziol"));
     expect(views.stats.closeUpBytes).toBeGreaterThan(0);
   });
 
@@ -190,7 +190,7 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
     views.spawn(2, { kind: "vehicle", model: "taxi", tint: 0 }, at(3.5, 0));
     for (let i = 0; i < 3; i++) views.update(1 / 60);
     expect(s.getMeshByName("vehicles-hi-veh-porsche")?.isEnabled(), "her Porsche keeps its close-up").toBe(true);
-    expect(s.getMeshByName("vehicles-hi-veh-cyber")?.isEnabled() ?? false, "one pool drawn").toBe(false);
+    expect(s.getMeshByName("vehicles-hi-veh-koziol")?.isEnabled() ?? false, "one pool drawn").toBe(false);
     expect(views.stats).toMatchObject({ high: 1, meshes: 2 });
   });
 
@@ -201,11 +201,11 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
     const { scene: s, city } = scene();
     const views = new VehicleViews({ scene: s, kit: () => city, glow: null, eye: () => ({ x: 0, z: 0 }), quality: "high", closeUps: { ...closeUps, fetch }, chase: () => chase });
     views.spawn(1, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-porsche", 1)[0]! }, { ...at(0, 0), ...porsche });
-    views.spawn(2, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-cyber", 1)[0]! }, { ...at(0, 0), ...sports });
+    views.spawn(2, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-koziol", 1)[0]! }, { ...at(0, 0), ...sports });
     views.update(1 / 60);
     await views.closeUpFiles!.settled();
     for (let i = 0; i < 3; i++) views.update(1 / 60);
-    return { s, views, worn: ["veh-porsche", "veh-cyber"].filter((l) => s.getMeshByName(`vehicles-hi-${l}`)?.isEnabled()) };
+    return { s, views, worn: ["veh-porsche", "veh-koziol"].filter((l) => s.getMeshByName(`vehicles-hi-${l}`)?.isEnabled()) };
   };
 
   it("gives the close-up to the car the camera chases, not to another of hers nearer the camera", async () => {
@@ -228,7 +228,7 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
     const { s, views } = await twoCars(null, at(0, 3), at(0, 6), offline);
     views.spawn(3, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-porsche", 2)[1]! }, at(0, 4));
     for (let i = 0; i < 3; i++) views.update(1 / 60);
-    expect(s.getMeshByName("vehicles-hi-veh-cyber")?.isEnabled(), "the sports car 6 m off, behind two Porsches 3 and 4 m off").toBe(true);
+    expect(s.getMeshByName("vehicles-hi-veh-koziol")?.isEnabled(), "the sports car 6 m off, behind two Porsches 3 and 4 m off").toBe(true);
     expect(views.stats.high).toBe(1);
   });
 
@@ -238,11 +238,11 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
     const views = new VehicleViews({ scene: s, kit: () => city, glow: null, eye: () => eye, quality: "high", closeUps });
     // A Porsche and a sports car parked 4 m apart across the eye's way.
     views.spawn(1, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-porsche", 1)[0]!, parked: true }, at(-2, 4));
-    views.spawn(2, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-cyber", 1)[0]!, parked: true }, at(2, 4));
+    views.spawn(2, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-koziol", 1)[0]!, parked: true }, at(2, 4));
     views.update(1 / 60);
     await views.closeUpFiles!.settled();
     views.update(1 / 60);
-    const worn = () => ["veh-porsche", "veh-cyber"].filter((l) => s.getMeshByName(`parked-hi-${l}`)?.isEnabled());
+    const worn = () => ["veh-porsche", "veh-koziol"].filter((l) => s.getMeshByName(`parked-hi-${l}`)?.isEnabled());
     expect(worn()).toEqual(["veh-porsche"]);
     // Stepping to and fro across the middle: the sports car nearer, but by less than the margin; the Porsche's stay.
     for (const x of [0, 0.5, -0.5, 0.8, 0]) {
@@ -253,10 +253,10 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
     // Well over to the sports car's side: its close-up takes the places, and keeps them back past the middle.
     eye = { x: 3, z: 0 };
     views.update(1 / 60);
-    expect(worn()).toEqual(["veh-cyber"]);
+    expect(worn()).toEqual(["veh-koziol"]);
     eye = { x: -0.5, z: 0 };
     views.update(1 / 60);
-    expect(worn()).toEqual(["veh-cyber"]);
+    expect(worn()).toEqual(["veh-koziol"]);
   });
 
   it("wears the same look on parked cars whatever order their files came in (as a start with them all in)", async () => {
@@ -270,11 +270,11 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
         await views.closeUpFiles!.settled();
       }
       views.spawn(1, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-porsche", 1)[0]!, parked: true }, at(-1, 4));
-      views.spawn(2, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-cyber", 1)[0]!, parked: true }, at(2, 4));
+      views.spawn(2, { kind: "vehicle", model: "sedan", tint: seedsOf("veh-koziol", 1)[0]!, parked: true }, at(2, 4));
       views.update(1 / 60);
       await views.closeUpFiles!.settled();
       views.update(1 / 60);
-      return ["veh-porsche", "veh-cyber"].filter((l) => s.getMeshByName(`parked-hi-${l}`)?.isEnabled());
+      return ["veh-porsche", "veh-koziol"].filter((l) => s.getMeshByName(`parked-hi-${l}`)?.isEnabled());
     };
     expect(Math.hypot(2, 4) - Math.hypot(-1, 4)).toBeLessThan(LOOK_MARGIN);
     const atStart = await worn(true);

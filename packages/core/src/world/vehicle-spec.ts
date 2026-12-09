@@ -6,7 +6,7 @@ import { VEHICLE_SIZE, type VehicleModel } from "../ports/types";
  * simulation): y up, z forward, x to the driver's right; positive steer turns left (ADR-0097 §2a).
  *
  * The numbers follow a light rear-driven sports coupe (about 1350 kg, 280 kW), the street's car
- * (`veh-cyber`, decision of 19.11), and published magnitudes for such a car: Pacejka's "magic
+ * (the Kozioł GT, `veh-koziol`, decisions of 19.11 and 6.12), and published magnitudes for such a car: Pacejka's "magic
  * formula" coefficients of a road tyre (B ≈ 10–12, C ≈ 1.9 laterally, 1.65 longitudinally, E ≈ 0.97 laterally and 0.2 longitudinally, peaks at some 9° and 12%),
  * a springs' natural frequency of 1.5-1.8 Hz, dampers at a quarter to a third of critical.
  */
@@ -71,8 +71,8 @@ export interface VehicleSpec extends BodySpec {
   readonly steer: { readonly max: number; readonly ackermann: number };
 }
 
-/** The street's sports car (`veh-cyber`). */
-export const CYBER_SPEC: VehicleSpec = {
+/** The street's sports car, the Kozioł GT (`veh-koziol`). */
+export const KOZIOL_SPEC: VehicleSpec = {
   mass: 1350,
   half: { x: 0.91, y: 0.6, z: 2.25 },
   comHeight: 0.48,
@@ -123,7 +123,7 @@ export const isDrivable = (model: VehicleModel): boolean => model !== "trolleybu
 export const vehicleSpec = (model: VehicleModel): VehicleSpec => {
   const size = VEHICLE_SIZE[model];
   return {
-    ...CYBER_SPEC,
+    ...KOZIOL_SPEC,
     half: { x: size.width / 2, y: Math.min(size.height, 1.5) / 2 - 0.05, z: size.length / 2 },
     wheelbase: Math.round(size.length * 0.59 * 100) / 100,
     track: Math.round((size.width - 0.24) * 100) / 100,

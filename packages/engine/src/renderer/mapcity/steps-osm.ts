@@ -1,8 +1,10 @@
-import { LUBLIN_CHUNKS } from "@seki/sim/lublin";
+import { type LublinChunkData, MAP_REACH } from "@seki/sim/lublin";
+import { AT_SLACK, chunksNear, chunksNearBox, perMapChunk } from "./map-reach";
 import { type P2, orientedBox } from "./polygon";
 
 /** A run of a steps way the map counts the steps of (`step_count`, G-840). */
 interface CountedRun {
+  readonly id: string;
   readonly a: P2;
   readonly b: P2;
   readonly steps: number;
@@ -10,18 +12,46 @@ interface CountedRun {
 
 /** How far a band's middle may lie off its run's axis (m): the castle stairs are 10 m wide, cut into strips (T-113). */
 const OFF = 8;
+/** How far past a run's ends along it a band's middle may lie (m). */
+const PAST_END = 0.5;
 /** A band's long side turned no further than this from its run (cosine) runs along it. */
 const ALONG = 0.95;
+/** How far from a run a band's middle that takes it lies at most (m): off its axis, past its ends. */
+const RUN_REACH = Math.hypot(OFF, PAST_END);
 
-let runs: readonly CountedRun[] | null = null;
-/** The counted runs of the city, each once (a run reaches into several chunks). */
-const countedRuns = (): readonly CountedRun[] => {
-  if (runs) return runs;
-  const byId = new Map<string, CountedRun>();
-  for (const c of LUBLIN_CHUNKS) {
-    for (const s of c.stepRuns ?? []) byId.set(s.id, { a: { x: s.run[0]!, z: s.run[1]! }, b: { x: s.run[2]!, z: s.run[3]! }, steps: s.steps });
+/**
+ * A chunk's counted runs (ADR-0115 B3c3). The import lists a run, whole, in every chunk it reaches into: each point of
+ * a run lies in the bounds of a chunk listing it, and each chunk listing it meets its box (tested).
+ */
+const chunkRuns = perMapChunk((c: LublinChunkData): readonly CountedRun[] =>
+  (c.stepRuns ?? []).map((s) => ({ id: s.id, a: { x: s.run[0]!, z: s.run[1]! }, b: { x: s.run[2]!, z: s.run[3]! }, steps: s.steps })),
+);
+
+const places = new Map<string, number>();
+/**
+ * A run's place in the whole map's order of runs, each once (its first listing chunk's in the table, then its own
+ * there): the order a pass over every chunk kept them in, so two runs as near a band take the one it took.
+ */
+const placeOf = (run: CountedRun): number => {
+  let at = places.get(run.id);
+  if (at === undefined) {
+    at = Infinity;
+    const box = { minX: Math.min(run.a.x, run.b.x), maxX: Math.max(run.a.x, run.b.x), minZ: Math.min(run.a.z, run.b.z), maxZ: Math.max(run.a.z, run.b.z) };
+    for (const k of chunksNearBox(box, AT_SLACK)) {
+      const i = chunkRuns(k).findIndex((r) => r.id === run.id);
+      // Up to 65 536 runs a chunk.
+      if (i >= 0) at = Math.min(at, MAP_REACH.order(k) * 65536 + i);
+    }
+    places.set(run.id, at);
   }
-  return (runs = [...byId.values()]);
+  return at;
+};
+
+/** The counted runs a band's middle at (x, z) may take, each once, in the whole map's order: of the chunks near it alone (exported for tests). */
+export const runsNear = (x: number, z: number): CountedRun[] => {
+  const byId = new Map<string, CountedRun>();
+  for (const c of chunksNear(x, z, RUN_REACH + AT_SLACK)) for (const r of chunkRuns(c)) if (!byId.has(r.id)) byId.set(r.id, r);
+  return [...byId.values()].sort((p, q) => placeOf(p) - placeOf(q));
 };
 
 /**
@@ -33,14 +63,14 @@ export const osmStepCount = (ring: readonly P2[]): number | undefined => {
   if (ring.length < 3) return undefined;
   const box = orientedBox(ring);
   let best: { run: CountedRun; off: number; len: number } | null = null;
-  for (const run of countedRuns()) {
+  for (const run of runsNear(box.cx, box.cz)) {
     const len = Math.hypot(run.b.x - run.a.x, run.b.z - run.a.z);
     if (len < 1e-6) continue;
     const [ux, uz] = [(run.b.x - run.a.x) / len, (run.b.z - run.a.z) / len];
     if (Math.abs(ux * box.ux + uz * box.uz) < ALONG) continue;
     const s = (box.cx - run.a.x) * ux + (box.cz - run.a.z) * uz;
     const off = Math.abs((box.cz - run.a.z) * ux - (box.cx - run.a.x) * uz);
-    if (s < -0.5 || s > len + 0.5 || off > OFF || (best && off >= best.off)) continue;
+    if (s < -PAST_END || s > len + PAST_END || off > OFF || (best && off >= best.off)) continue;
     best = { run, off, len };
   }
   if (!best) return undefined;

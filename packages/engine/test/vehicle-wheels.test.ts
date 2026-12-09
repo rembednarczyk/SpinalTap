@@ -70,7 +70,7 @@ describe("a close-up's wheels (ADR-0097 §3)", () => {
     };
     const kit = parseCityKit(file("city-kit.glb"));
     const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
-    const high = vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-cyber", weight: 1 } })?.high;
+    const high = vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-koziol", weight: 1 } })?.high;
     const wheels = high?.wheels ?? [];
     expect(wheels.map((w) => w.index).sort()).toEqual([0, 1, 2, 3]);
     for (const w of wheels) {

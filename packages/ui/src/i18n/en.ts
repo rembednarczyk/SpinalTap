@@ -38,6 +38,11 @@ export const en = {
   "credits.section.app": "App icon",
   "credits.by": "by {author}",
   "credits.changed": "changed for the game",
+  "credits.usedAs": "in the game: {name}, {desc}",
+  // The sports car's name (the user's decision of 6.12, for the goat of Lublin's arms): a proper name, the same in
+  // both languages, its diacritic kept as in Škoda or Citroën; only the description is translated.
+  "vehicle.koziolGt.name": "Kozioł GT",
+  "vehicle.koziolGt.desc": "the street's sports coupe",
   "credits.license.own": "the game's own work",
   "credits.license.vroidNc": "VRoid Hub, author's terms: non-commercial use",
   "menu.back": "Back",

@@ -15,7 +15,7 @@ import { FakeRender, teleport } from "./story-helpers";
  * street's car, as her car once she has taken it, and as the car she left; the look the renderer picks from
  * them is the look's every time (the Porsche 930's on a sedan or a hatchback, the Datsun 240K GT's on its own body),
  * and its close-up file has its own skin, wheels and door. A look of the vehicles' props file was the only one
- * before (`veh-cyber-hi`): no seed picked the Porsche.
+ * before (`veh-koziol-hi`): no seed picked the Porsche.
  */
 
 const audio: AudioPort = { play() {}, stopAll() {} };

@@ -1,4 +1,5 @@
 import { GAME_ICON_SOURCES, type GameIconAuthor } from "../icons/game-icon-paths";
+import type { MessageKey } from "../i18n/en";
 import type { CreditLicense } from "./licenses";
 
 /**
@@ -31,6 +32,11 @@ export interface Credit {
   readonly files: readonly string[];
   /** Changed for the game (CC-BY asks to say so): simplified, recoloured, trimmed. */
   readonly changed: boolean;
+  /**
+   * What it is in the game, where the game named it (the user's decision of 6.12: the sports car is the Kozioł GT): its
+   * name, the same in both languages (a proper name, ADR-0056), and its description, translated.
+   */
+  readonly usedAs?: { readonly name: MessageKey; readonly desc: MessageKey };
 }
 
 /** The order of the sections on the screen. */
@@ -101,7 +107,7 @@ export const CREDITS: readonly Credit[] = [
   { id: "sketchfab-psx-garage-doors", section: "street", title: "Low-Poly PSX Style Garage Doors Pack", author: "vanillao03", authorUrl: "https://sketchfab.com/vanillao03", url: "https://sketchfab.com/3d-models/low-poly-psx-style-garage-doors-pack-6cd3bb88d27e44ac96f080e533d7015a", license: "CC-BY-4.0", files: DOORS, changed: true },
   { id: "sketchfab-cyberpunk-scifi-door-3", section: "street", title: "Cyberpunk Sci-fi Door 3 - Free", author: "Jesus Fernandez Garcia", authorUrl: "https://sketchfab.com/jamyzgenius", url: "https://sketchfab.com/3d-models/cyberpunk-sci-fi-door-3-free-df980eee6f0f42aaa52d70b668001b4d", license: "CC-BY-4.0", files: DOORS, changed: true },
   // CC-BY 4.0 (ADR-0058 stage 4, E5 of the second pack): the street's cars, vehicle-props.glb.
-  { id: "sketchfab-cyberpunk-car", section: "street", title: "Cyberpunk car", author: "4d_Bob", authorUrl: "https://sketchfab.com/3d_Bob", url: "https://sketchfab.com/3d-models/cyberpunk-car-b4301ff99d214d16a7a43708a5866bf0", license: "CC-BY-4.0", files: VEHICLES, changed: true },
+  { id: "sketchfab-cyberpunk-car", section: "street", title: "Cyberpunk car", author: "4d_Bob", authorUrl: "https://sketchfab.com/3d_Bob", url: "https://sketchfab.com/3d-models/cyberpunk-car-b4301ff99d214d16a7a43708a5866bf0", license: "CC-BY-4.0", files: VEHICLES, changed: true, usedAs: { name: "vehicle.koziolGt.name", desc: "vehicle.koziolGt.desc" } },
   // Also the wreck on its roof on Plac Litewski (`rd-lit-wreck`, room-detail-krakowskie-props.glb, ADR-0102).
   { id: "sketchfab-dirty-car", section: "street", title: "Dirty car", author: "3D Error 404", authorUrl: "https://sketchfab.com/3DError404", url: "https://sketchfab.com/3d-models/dirty-car-da77a8c75ddd4d7a8391912ba35735b8", license: "CC-BY-4.0", files: [...VEHICLES, "city/room-detail-krakowskie-props.glb"], changed: true },
   // CC-BY 4.0 (ADR-0063, the user's pack of 4.12): Lublin's trolleybus in MPK Lublin's livery, vehicle-props.glb.

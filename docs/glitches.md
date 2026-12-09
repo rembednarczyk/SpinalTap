@@ -546,7 +546,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ### G-250 Pojazdy z paczki CC-BY bez przednich świateł, koła `-lite` stopione, NaN w UV przy wypieku
 - Status: zgłoszone (2.11, weryfikator ADR-0058 etap 4, PR #217)
-- Ważność: S4 · Zasięg: `veh-cyber` i `veh-dirty` nie mają roli `headlight` (nocą tylko neon i bursztyn); modele `-lite` SUV-a i śmieciarki mają po uproszczeniu stopione koła (telefon); `tools/city_vehicles.py:230` (`ear_clip`): zdegenerowany wielokąt w Bus.obj daje zerową normalną i NaN w UV (`RuntimeWarning`), wynik powtarzalny
+- Ważność: S4 · Zasięg: `veh-koziol` i `veh-dirty` nie mają roli `headlight` (nocą tylko neon i bursztyn); modele `-lite` SUV-a i śmieciarki mają po uproszczeniu stopione koła (telefon); `tools/city_vehicles.py:230` (`ear_clip`): zdegenerowany wielokąt w Bus.obj daje zerową normalną i NaN w UV (`RuntimeWarning`), wynik powtarzalny
 - Poprawka: rola `headlight` z przodu obu modeli; `-lite` z kołami jako osobnymi prostymi bryłami; pominięcie zdegenerowanych wielokątów w `ear_clip` z testem
 - Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
 
@@ -2583,13 +2583,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowe
 - Pakiet właściciela: tools/city_vehicle_livery.py, Rendering / NPR
 
-### G-1104 Czarna płyta i trójkąty w kabinie auta sportowego (veh-cyber-hi)
+### G-1104 Czarna płyta i trójkąty w kabinie auta sportowego (veh-koziol-hi)
 - Ważność: S3 · Zasięg: każde przejęte auto sportowe, widok z fotela
-- Opis: Z fotela auta sportowego przy słupku A widać dużą czarną płytę, a w oknie drzwi czarne trójkąty (zrzut cyber-wnetrze-dzien z e2e/vehicle-shots.spec.ts). Przyczyna ustalona przy Porsche (PR #1347): solidDoor kopiuje całe drzwi 6 cm do środka razem z szybą. Porsche ma już drzwi wyłożone w pliku (door.lined) i silnik pomija dla niego solidDoor; veh-cyber potrzebuje tego samego, ale jego źródła nie ma w kontenerze.
-- Status: otwarte; czeka na źródło veh-cyber
+- Opis: Z fotela auta sportowego przy słupku A widać dużą czarną płytę, a w oknie drzwi czarne trójkąty (zrzut cyber-wnetrze-dzien z e2e/vehicle-shots.spec.ts). Przyczyna ustalona przy Porsche (PR #1347): solidDoor kopiuje całe drzwi 6 cm do środka razem z szybą. Porsche ma już drzwi wyłożone w pliku (door.lined) i silnik pomija dla niego solidDoor; veh-koziol potrzebuje tego samego, ale jego źródła nie ma w kontenerze.
+- Status: otwarte; czeka na źródło veh-koziol (Kozioł GT; klucz do 9.12 veh-cyber, #1491)
 - Pakiet właściciela: engine (renderer/mapcity, pojazdy), tools (wypiek aut)
-- Test przyjęcia: packages/engine/test/vehicle-looks.test.ts: wzór testu „lines its own door” dla veh-cyber-hi
-- 4.12 (#1352): skan zbliżeń ma kontrolę vehicle-closeup-window; klucze veh-cyber-hi w bazie tools/glitch-scan/test/baseline/vehicle-closeup-window.txt. Poprawka usuwa je z bazy.
+- Test przyjęcia: packages/engine/test/vehicle-looks.test.ts: wzór testu „lines its own door” dla veh-koziol-hi
+- 4.12 (#1352): skan zbliżeń ma kontrolę vehicle-closeup-window; klucze veh-koziol-hi w bazie tools/glitch-scan/test/baseline/vehicle-closeup-window.txt. Poprawka usuwa je z bazy.
 
 ### G-1105 Końce zderzaków Porsche 930 kanciaste i jaśniejsze z boku
 - Ważność: S4 · Zasięg: Porsche 930 w ruchu i zaparkowane, widok z boku z bliska
@@ -2597,12 +2597,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: otwarte
 - Pakiet właściciela: tools (wypiek aut), packages/app/public/city/vehicles
 
-### G-1106 Zbliżenie veh-cyber-hi: kabina otwarta i podłoga za wysoko
-- Ważność: S3 · Zasięg: veh-cyber-hi na 5 bryłach (klucze ? closeup <bryła>:veh-cyber-hi w bazie skanu vehicle-closeup-cabin-open i vehicle-closeup-seat)
+### G-1106 Zbliżenie veh-koziol-hi: kabina otwarta i podłoga za wysoko
+- Ważność: S3 · Zasięg: veh-koziol-hi na 5 bryłach (klucze ? closeup <bryła>:veh-koziol-hi w bazie skanu vehicle-closeup-cabin-open i vehicle-closeup-seat)
 - Opis: skan zbliżeń z #1352: z oka 34–39 z 48 promieni wychodzi z kabiny, podłoga 0,21–0,30 m, na vanie i dostawczym brak siedziska
 - Status: zgłoszone
 - Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
-- Test przyjęcia: skan vehicle-closeup-cabin-open i vehicle-closeup-seat bez kluczy veh-cyber-hi
+- Test przyjęcia: skan vehicle-closeup-cabin-open i vehicle-closeup-seat bez kluczy veh-koziol-hi
 
 ### G-1107 Czarna łata osłony przed tylnym kołem Porsche w zbliżeniu
 - Ważność: S4 · Zasięg: veh-porsche-hi, widok z boku z bliska
@@ -2844,12 +2844,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1155 Diody drona wiszą obok modelu jako kwadraty i nie błyskają
-- Ważność: S3 · Zasięg: drony w całym mieście (zrzut użytkownika 6.12: Krakowskie Przedmieście, dron z czerwonym pancerzem)
-- Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/dron-diody-6-12.jpg): światła drona (zielone i czerwone diody) są osobnymi kwadratami odsuniętymi od bryły, a nie częścią modelu, i świecą stale. Oczekiwane: diody wkomponowane w model (w ramiona i obudowę silników, kadłub), światła pozycyjne błyskają (lotnictwo: stałe czerwone i zielone na burtach plus białe lub czerwone błyski antykolizyjne). Dziś drone-lenses.ts wycina światła modelu i rysuje je jako soczewki, a błyska tylko pasek patrolu; światła na wentylatorach są stałe. Do sprawdzenia: przesunięcie soczewek względem bryły (skala, LOD blisko i daleko, model tools/city_drones.py). Test przyjęcia: każda soczewka leży na powierzchni swojej części modelu (odległość od siatki poniżej kilku cm), światła antykolizyjne błyskają (test fazy w czasie), zrzut drona blisko i z ulicy przed i po.
-- Status: w PR #1480; wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-1156 Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
 - Ważność: S4 · Zasięg: Podzamcze, (1065,5; 449,3), jedno auto
 - Opis: kerbCars stawia auto (p264) przy krawężniku Ruskiej w228683887/w173071058 tam, gdzie odchodzi bezimienna łącznica w216655518 (lanes=1, prawoskręt); środek auta 0,28 m od jej osi. Łącznica nie ma w grze pasa ani ruchu (T-047), więc dziś nie blokuje; po poprawce T-047 tak. Przyczyna: kerbCars pomija drogi spoza ROAD_CHAINS (bezimienne *_link). Proponowana kontrola skanu parked-car-on-lane (k1469, przegląd #1469): baza 7 aut, w tym p264; wariant tylko łącznice i drogi z lanes: 1 auto. Uwagi k1469 do static-car-on-lane na później: przejazdy przez budynek (tunnel=building_passage) liczyć jak drogę otwartą; auto pod mostem daje fałszywy alarm (2 mosty); przy lanes i width brać width jak import.
@@ -2939,6 +2933,48 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: E1 ADR-0119: bagPastBody kładzie torbę 0,8 m za ciałem (od strony Seki w chwili śmierci) bez sprawdzenia kolizji, jak G-918; E3 przenosi łup na ciało.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1171 Sortowanie w sim przez localeCompare zależy od ustawień regionalnych
+- Ważność: S4 · Zasięg: packages/sim: corpses.ts:57 (capCorpses), simulation.ts:302, streaming.ts:175
+- Opis: Weryfikacja #1490 (k1490): sim sortuje klucze przez String.prototype.localeCompare, którego wynik zależy od ICU i ustawień regionalnych środowiska. Dziś klucze są ASCII i wynik jest stały w jednym buildzie Node, ale reguła determinizmu sim wymaga porównania niezależnego od środowiska (proste < na kodach znaków). W capCorpses dotyczy tylko remisu dwóch uśpionych zwłok bez id w jednym ticku
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test sim: sortowanie kluczy z literami spoza ASCII daje ten sam porządek przy różnych locale (porównanie kodów znaków)
+
+### G-1172 Wybuch bez sprawcy w sabotage-loud zostawia stare lastHitBy
+- Ważność: S3 · Zasięg: packages/sim sabotage-loud; zwłoki od cudzego ładunku
+- Opis: Weryfikacja #1490 (k1490): ładunek bez sprawcy nie czyści lastHitBy celu, więc gdy Seki trafiła wcześniej ten cel, zwłoki po wybuchu dostają byPlayer=true. Zachowanie sprzed E1, ale od E1 byPlayer decyduje też o zgłoszeniu zwłok (body-watch) i heat
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test sim: cel trafiony przez Seki, potem zabity cudzym ładunkiem bez sprawcy, ma zwłoki z byPlayer=false
+
+### G-1173 Sonda doorFaults nie sprawdza, czy drzwi niosą panel burty
+- Ważność: S4 · Zasięg: packages/engine/test/vehicle-door-probes.ts (doorFaults), test vehicle-look-models
+- Opis: Weryfikacja #1491 (k1491): doorFaults buduje siatkę panelu tylko z miejsc, gdzie promień trafia lakier drzwi, więc drzwi bez panelu (panel zostaje na nadwoziu, jak Datsun przed #1491) dają puste sprawdzenia opening i card; stary plik Datsuna padał tylko przez drobne paski. Pole lakieru drzwi z boku: stary Datsun 0,053 m², nowy 0,939 m². Brakuje warunku: lakier drzwi pokrywa część pola obrysu drzwi
+- Status: zgłoszone
+- Pakiet właściciela: engine
+- Test przyjęcia: test vehicle-look-models: drzwi z panelem na nadwoziu (stary veh-datsun-hi) padają na warunku pokrycia panelu, bez pasków
+
+### G-1174 Drzwi Kozła GT (veh-koziol-hi): pasek nadwozia i szczeliny w otworze
+- Ważność: S3 · Zasięg: Kozioł GT na 5 bryłach (klucze ? closeup <bryła>:veh-koziol-hi w bazie skanu vehicle-closeup-door: sedan, hatchback, taxi, van, delivery), drzwi otwarte i widok z fotela
+- Opis: Sonda doorFaults (#1491): pasek lakieru nadwozia na drzwiach wzdłuż 0,6-0,8 m cięcia (y ok. 1-1,4 m), 510-1500 promieni przez otwór na ulicę i na lakier boczka; zbliżenie z vehicle-props.glb nie ma kabiny po linii drzwi (źródła nie ma w kontenerze, jak G-1104)
+- Status: zgłoszone
+- Pakiet właściciela: tools (city_vehicles, city_vehicle_doors), packages/app/public/city
+- Test przyjęcia: skan vehicle-closeup-door bez kluczy veh-koziol-hi
+
+### G-1175 Drzwi nożycowe hovera Tessenu: paski i promienie przy dachu
+- Ważność: S4 · Zasięg: veh-tessen-hi, drzwi otwarte (klucz ? closeup tessen-hover:veh-tessen-hi w bazie skanu vehicle-closeup-door)
+- Opis: Sonda doorFaults (#1491): paski 3 i 16 cm2 przy cięciu drzwi, 22 promienie przez otwór i 47 na boczek przy y 1,45-1,50 m; do potwierdzenia zrzutem, bo hover ma inną kabinę
+- Status: zgłoszone
+- Pakiet właściciela: tools (city_vehicle_hover), packages/app/public/city/vehicles
+- Test przyjęcia: skan vehicle-closeup-door bez klucza veh-tessen-hi
+
+### G-1176 Światła drona tylko w dół: z dachów niewidoczne
+- Ważność: S4 · Zasięg: drony patrolu i reklamowe nad ulicą (47-56 m), widok z dachu albo wyżej niż dron
+- Opis: Weryfikacja #1480 (k1480c): po G-1155 wszystkie lampy drona patrzą w dół, brak górnego beacona (lotnictwo ma górny i dolny), więc gracz wyżej niż dron nie widzi świateł pozycyjnych. Do decyzji użytkownika: dodać górny beacon. Poboczne: wybór stopy dla pasków reklamy pozwala przesunąć pasek wzdłuż ekranu bez czerwonego testu (sprzed G-1155)
+- Status: zgłoszone
+- Pakiet właściciela: engine (drones), tools/city_drones.py
+- Test przyjęcia: drone-lights.test.ts: dron ma co najmniej jedno światło widoczne z góry (soczewka patrzy w górę)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
