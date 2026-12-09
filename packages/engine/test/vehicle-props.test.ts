@@ -73,7 +73,7 @@ describe("vehicle-props.glb (ADR-0058 stage 4)", () => {
     // player's car is in plain view (21.11); the file grows with it (845 to 1450 KiB).
     expect(vehicleBytes.byteLength).toBeLessThan(1600 * 1024);
     expect(vehicles.swatches).toEqual(props.swatches);
-    expect(triangleCount(vehicles.models.get("veh-cyber-hi")!)).toBeGreaterThan(11000);
+    expect(triangleCount(vehicles.models.get("veh-koziol-hi")!)).toBeGreaterThan(11000);
     for (const m of vehicles.models.values()) {
       const cap = m.key.endsWith("-far") ? 200 : m.key.endsWith("-lite") ? 350 : m.key.endsWith("-hi") ? 12000 : 2500;
       expect(triangleCount(m), m.key).toBeLessThanOrEqual(cap);
@@ -90,7 +90,7 @@ describe("vehicle-props.glb (ADR-0058 stage 4)", () => {
     }).sources;
     const used = sources.flatMap((s) => (s.used ?? []).filter((k) => k.startsWith("veh-")).map((k) => ({ id: s.id, k })));
     expect(used.map((u) => u.k).sort()).toEqual([...vehicles.models.keys(), ...looks.models.keys()].filter((k) => k.startsWith("veh-") && !/-(lite|far|hi)$/.test(k)).sort());
-    expect(used.find((u) => u.k === "veh-cyber")!.id).toBe("sketchfab-cyberpunk-car");
+    expect(used.find((u) => u.k === "veh-koziol")!.id).toBe("sketchfab-cyberpunk-car");
     expect(used.find((u) => u.k === "veh-trolleybus")!.id).toBe("sketchfab-city-bus-5236");
     expect(used.find((u) => u.k === "veh-porsche")!.id).toBe("sketchfab-porsche-911-930-turbo");
     expect(used.find((u) => u.k === "veh-datsun")!.id).toBe("sketchfab-datsun-240k-gt");
@@ -165,8 +165,8 @@ describe("vehicle looks (ADR-0058 stage 4)", () => {
     expect(Math.max(...neon) - Math.min(...neon)).toBeLessThan(0.025);
     // Every vehicle but the trolleybus wears the sports car (19.11), the sedans and hatchbacks the Porsche 930 too; the
     // Datsun 240K GT has its own body (4.12; a third of the sedans before); the taxis are amber whatever their seed.
-    const cars: Partial<Record<string, string[]>> = { sedan: ["veh-cyber", "veh-porsche"], hatchback: ["veh-cyber", "veh-porsche"], datsun: ["veh-datsun"] };
-    for (const model of VEHICLE_MODELS) if (model !== "trolleybus") expect(VEHICLE_VARIANTS[model].map((v) => v.key)).toEqual(cars[model] ?? ["veh-cyber"]);
+    const cars: Partial<Record<string, string[]>> = { sedan: ["veh-koziol", "veh-porsche"], hatchback: ["veh-koziol", "veh-porsche"], datsun: ["veh-datsun"] };
+    for (const model of VEHICLE_MODELS) if (model !== "trolleybus") expect(VEHICLE_VARIANTS[model].map((v) => v.key)).toEqual(cars[model] ?? ["veh-koziol"]);
     expect(VEHICLE_VARIANTS.taxi[0]!.paint).toBe(4);
   });
 });
@@ -197,10 +197,10 @@ describe("vehicle views with the vehicles' file (ADR-0058 stage 4)", () => {
   });
 
   it("draws the close-up whole on its own skin, the original's texture in the kit's code, its paint on every vertex (user's notes of 21.11)", () => {
-    const hi = vehicles.models.get("veh-cyber-hi")!;
-    expect(hi.skin).toBe("veh-cyber");
-    expect(vehicles.skins?.get("veh-cyber")?.color.length).toBeGreaterThan(100_000);
-    expect(vehicles.skins?.get("veh-cyber")?.glow).not.toBeNull();
+    const hi = vehicles.models.get("veh-koziol-hi")!;
+    expect(hi.skin).toBe("veh-koziol");
+    expect(vehicles.skins?.get("veh-koziol")?.color.length).toBeGreaterThan(100_000);
+    expect(vehicles.skins?.get("veh-koziol")?.glow).not.toBeNull();
     // Its UVs spread over its texture, at 16 bits: not the palette's swatch corners.
     expect(new Set(Array.from(hi.uvs, (u) => Math.round(u * 1000))).size).toBeGreaterThan(500);
     const scene = new Scene(new NullEngine());
@@ -210,9 +210,9 @@ describe("vehicle views with the vehicles' file (ADR-0058 stage 4)", () => {
     for (let i = 0; i < 4; i++) views.spawn(i + 1, { kind: "vehicle", model: "sedan", tint: 7 + i, parked: true }, at(0, 5 + i * 3));
     views.update();
     expect(views.stats.high).toBeGreaterThan(0);
-    const closeUps = scene.getMeshByName("parked-hi-veh-cyber")!;
+    const closeUps = scene.getMeshByName("parked-hi-veh-koziol")!;
     expect(closeUps.isEnabled()).toBe(true);
-    expect(closeUps.material).toBe(city.skinMaterial("veh-cyber"));
+    expect(closeUps.material).toBe(city.skinMaterial("veh-koziol"));
     expect(closeUps.material).not.toBe(city.material);
   });
 

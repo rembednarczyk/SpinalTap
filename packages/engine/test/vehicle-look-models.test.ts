@@ -1,10 +1,14 @@
 // @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
 import { readFileSync } from "node:fs";
+// @ts-expect-error The engine is typed for the browser.
+import { inflateSync } from "node:zlib";
 import { VEHICLE_SIZE, type VehicleModel, driverSeat, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { parseCityKit } from "../src/renderer/city-kit-data";
 import { parseCityProps, triangleCount } from "../src/renderer/city-props";
 import { closeUpTemplate } from "../src/renderer/vehicle-models";
+import { decodePng } from "./png-rgba";
+import { doorFaults } from "./vehicle-door-probes";
 import { openRays, pillarSlivers, seatFaults, windowHits } from "./vehicle-probes";
 
 /**
@@ -160,6 +164,14 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
   // frame's lining in the windscreen's corner, with slits of street between them and the pillar.
   it("shows its A-pillar whole from the driver's eye on each body that wears it: no loose sliver, no slit of street in it", () => {
     for (const body of look.bodies) expect(pillarSlivers(template(body), seatIn(body)), body).toEqual([]);
+  });
+
+  // The user's decision of 6.12: the 930's door had strips of its wing, sill and quarter cut into it along a box
+  // (three, along some 1 m of cut), the 240K's door's front stayed on the body, and the 930's card stood 16-20 cm out
+  // of its door's leaning rear edge. The door is the source's own door's pieces (`city_vehicle_doors`, own mode).
+  it("cuts its driver's door along the car's own line on each body that wears it: no strip of the body on it, its opening and its card clear of paint and street, its outline the side's", () => {
+    const skin = decodePng(hiFile.skins!.get(look.key)!.color, inflateSync);
+    for (const body of look.bodies) expect(doorFaults(template(body), skin, seatIn(body)), body).toEqual({ strips: [], opening: [], card: [], shape: [] });
   });
 
   // The verifier's review of #1361: the 930's fog lamps' chrome reflectors (some 10 triangles a side, 0.23-0.31 m up)

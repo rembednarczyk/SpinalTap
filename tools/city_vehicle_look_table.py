@@ -37,9 +37,10 @@ DATSUN = ('sketchfab-datsun-240k-gt', 'free_1972_datsun_240k_gt.glb')
 #   cabin: the built cabin's sizes on the fitted body (`city_vehicle_cabin`); cabin_drop: (material, lo, hi) or a
 #   list of them: the source's own cabin pieces wholly in that box (fitted frame) left out, the built one in their place
 #   cells: material or drawn part -> (x, y, w, h) texels of the skin, code, gain; budget: material -> triangles
-#   door: the driver's door seen from its side in the fitted frame, convex parts of (z, y) counter-clockwise;
-#   door_cut: materials sliced along it besides the body and the glass (its window frame); side: x past which the
-#   driver's side's skin lies (the file's +x, the game's left)
+#   door: the driver's door seen from its side in the fitted frame, convex parts of (z, y) counter-clockwise: the hull
+#   of the source's own door's pieces (its panel, its glass, its mirror), each piece going whole to the door or the
+#   body (`city_vehicle_doors` `own`, 6.12); side: x past which the driver's side's skin lies (the file's +x, the
+#   game's left)
 # Options of a source with no textures (the Datsun's, flat colours only), and of its wheels:
 #   coat: None: the body's cell flat (`city_vehicle_atlas.BODY`); flat: cell -> its flat colour over
 #   `city_vehicle_looks.FLAT`; glow_at: cell -> the texel value from which it shines, over `GLOW_AT`
@@ -176,11 +177,16 @@ LOOKS = [
         # down to 3 x 3 cm kept (the door's handle, the wipers' arms).
         'hi': {'budget': {'paint': 4000, 'black': 500, '930_plastics': 2400, '930_chromes': 800, 'glass': 350, '930_lights': 800, 'plate': 40,
                           '930_lights_refraction': 200}, 'speck': 1e-3, 'cabin': {**PORSCHE_CABIN, 'detail': 2}},
-        # The door's panel below the belt, its window under the A-pillar and the mirror at its corner (convex parts).
-        'door': [[(-0.47, 0.287), (0.70, 0.287), (0.70, 0.866), (-0.47, 0.866)],
-                 [(-0.47, 0.866), (0.44, 0.866), (0.18, 1.213), (-0.47, 1.213)],
-                 [(0.40, 0.866), (0.56, 0.866), (0.56, 0.964), (0.40, 0.964)]],
-        'door_cut': ('930_plastics', '930_chromes'),
+        # The source's own door (6.12): its panel (its rear edge leaning forward, its lower corner round), its glass
+        # under the A-pillar and its mirror, each the side view's hull of the source's pieces 4 mm out (convex parts).
+        # At first a box 3 cm past the panel's front and its foot and 20 cm past its rear lower corner: slices of the
+        # wing, the sill and the rear quarter came away with it (`city_vehicle_doors` `own`).
+        'door': [[(-0.455, 0.802), (-0.436, 0.712), (-0.412, 0.631), (-0.379, 0.532), (-0.326, 0.401), (-0.304, 0.366), (-0.248, 0.317),
+                  (-0.219, 0.309), (0.663, 0.29), (0.674, 0.435), (0.677, 0.673), (0.66, 0.79), (0.646, 0.808), (0.612, 0.831), (0.428, 0.865),
+                  (-0.454, 0.863), (-0.458, 0.849)],
+                 [(-0.529, 1.146), (-0.428, 0.847), (0.417, 0.849), (0.187, 1.118), (0.125, 1.183), (0.114, 1.188), (0.039, 1.193), (-0.181, 1.189),
+                  (-0.327, 1.178)],
+                 [(0.395, 0.931), (0.405, 0.84), (0.44, 0.79), (0.519, 0.789), (0.518, 0.842), (0.499, 0.939), (0.483, 0.949), (0.43, 0.945)]],
         'side': 0.55,
     }),
     # Karol Miklas's 1972 Datsun 240K GT (CC BY-SA 4.0, the user's pack of 4.12), a Skyline C110 hardtop with the
@@ -254,11 +260,14 @@ LOOKS = [
         # Its phone's version simplified with the corners' height weighing in (`city_vehicle_looks._lite`): its roof's
         # crown kept, 1.362 m against the near version's 1.365 (else 1.284, verifier of PR #1352).
         'lite_height': 2.0,
-        # The door's panel below the belt (its front edge behind the front arch, its rear on the hardtop's quarter
-        # window's line) and its frameless window up to the roof's rail, under the A-pillar (convex parts).
-        'door': [[(-0.426, 0.25), (0.714, 0.25), (0.714, 0.91), (-0.471, 0.91)],
-                 [(-0.471, 0.91), (0.714, 0.91), (0.738, 0.95), (0.396, 1.255), (-0.471, 1.255)]],
-        'door_cut': ('chrome', 'black_matte'),
+        # The source's own door (6.12): its panel with its shut faces (its front edge round over the arch, its rear on
+        # the hardtop's quarter window's line) and its frameless glass under the A-pillar, each the side view's hull of
+        # the source's pieces 4 mm out (convex parts). At first its panel's front was 4 cm short of the door's (its
+        # front strip stayed in the opening) and its window's front 8 cm into the windscreen's side.
+        'door': [[(-0.487, 0.705), (-0.477, 0.576), (-0.455, 0.429), (-0.426, 0.278), (-0.419, 0.258), (-0.411, 0.253), (0.734, 0.253),
+                  (0.75, 0.31), (0.757, 0.41), (0.757, 0.591), (0.754, 0.651), (0.739, 0.803), (0.725, 0.86), (0.71, 0.87), (0.628, 0.877),
+                  (-0.462, 0.926), (-0.478, 0.889), (-0.488, 0.805)],
+                 [(-0.463, 0.924), (0.6, 0.881), (0.6, 0.892), (0.523, 0.975), (0.372, 1.124), (0.235, 1.245), (-0.091, 1.254), (-0.464, 1.252)]],
         'side': 0.493,
     }),
 ]

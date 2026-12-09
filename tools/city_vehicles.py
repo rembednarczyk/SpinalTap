@@ -4,7 +4,7 @@ swatch palette like the other props files (the engine loads it after them and me
 The sim's vehicles keep their bodies (`VEHICLE_SIZE` in packages/core/src/ports/types.ts, `SIZE` here; a test
 holds the two together): a vehicle model is a look the renderer picks for a body, fitted to it; a new body only
 for a look whose real car fits none of them (`datsun`, ADR-0058, 4.12). Near models, one per look, style `veh-<body>`:
-- `veh-cyber`: 4d_Bob's Cyberpunk car (CC-BY 4.0, E5 of the user's second pack), a hatchback's body;
+- `veh-koziol`: the Kozioł GT (the user's decision of 6.12), 4d_Bob's Cyberpunk car (CC-BY 4.0, E5 of the user's second pack), a hatchback's body;
 - `veh-dirty`: 3D Error 404's Dirty car (CC-BY 4.0, E5), an old saloon, a sedan's body;
 - `veh-suv`, `veh-pickup`: Kenney Car Kit's SUV and pickup (CC0), a van's body;
 - `veh-garbage`: Kenney Car Kit's garbage truck (CC0), a delivery's body;
@@ -71,7 +71,7 @@ DIRTY_BANDS = [(0.12, 'tyre'), (0.3, 'trim'), (0.45, 'metal'), (9, 'paint')]
 #   skin: its close-up `-hi` whole on its own UVs and texture (`city_vehicle_skin`, user's notes of 21.11)
 VEHICLES = [
     # Every vehicle of the street but the trolleybus wears it (decision of the user of 19.11), the nearest few in its close-up `-hi`: the whole of 4d_Bob's car, 11.4 thousand triangles (the user's decision of 21.11: the car is in plain view, the full 12 thousand).
-    ('veh-cyber', 'hatchback', CYBER, 180, {'proportional': True, 'bands': CYBER_BANDS, 'glass': (0.6, 0.85, (-0.3, 0.3)), 'high': 12000, 'settle': True, 'skin': True}),
+    ('veh-koziol', 'hatchback', CYBER, 180, {'proportional': True, 'bands': CYBER_BANDS, 'glass': (0.6, 0.85, (-0.3, 0.3)), 'high': 12000, 'settle': True, 'skin': True}),
     ('veh-dirty', 'sedan', DIRTY, 0, {'proportional': True, 'bands': DIRTY_BANDS, 'materials': {'large_car_glass_mat': 'glass-dark', 'large_car_wheels_mat': 'tyre'}}),
     ('veh-suv', 'van', (KENNEY, 'x/Models/GLB format/suv.glb'), 0, {'kenney': True}),
     ('veh-pickup', 'van', (KENNEY, 'x/Models/GLB format/truck.glb'), 0, {'kenney': True}),

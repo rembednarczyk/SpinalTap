@@ -53,7 +53,7 @@ describe("a close-up's driver's door (scissor door, 21.11)", () => {
     };
     const kit = parseCityKit(file("city-kit.glb"));
     const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
-    const high = vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-cyber", weight: 1 } })?.high;
+    const high = vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-koziol", weight: 1 } })?.high;
     const door = high?.door;
     expect(door).toBeDefined();
     // The driver's side is the front left wheel's (the simulation's wheel 0).
@@ -91,7 +91,7 @@ const closeUp = () => {
   };
   const kit = parseCityKit(file("city-kit.glb"));
   const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
-  return vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-cyber", weight: 1 } })!.high!;
+  return vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-koziol", weight: 1 } })!.high!;
 };
 
 describe("the door solid from inside (3.12: open, it showed only a thin line)", () => {

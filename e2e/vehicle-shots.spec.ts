@@ -4,7 +4,7 @@ import { test } from "@playwright/test";
 
 /**
  * Shots of the street's vehicles on their own (ADR-0058, ADR-0063 change of 4.12): the bodies of
- * `VEHICLE_SHOTS` (JSON list of [name, model, tint]) parked side by side on a flat square of the map
+ * `VEHICLE_SHOTS` (JSON list of [name, model, tint, door?], the door 0 shut .. 1 up, 6.12) parked side by side on a flat square of the map
  * preview (`?lublin-preview&kit`, the game's props files), each close up (three quarters front and
  * back) and from afar, by day and by night, and a car's cabin from inside its close-up (the driver's
  * eye ahead, and across from the passenger's seat to the driver's: the seat's room, 4.12). The PNGs go to
@@ -12,7 +12,7 @@ import { test } from "@playwright/test";
  * renderer's (`pickVariant`).
  */
 const listed = process.env.VEHICLE_SHOTS ?? '[["trolleybus","trolleybus",7]]';
-const bodies = JSON.parse(listed) as [string, string, number][];
+const bodies = JSON.parse(listed) as [string, string, number, number?][];
 /** `VEHICLE_QUALITY=low`: the Low quality's versions (`-lite` near, no close-ups), as on a phone set to it. */
 const quality = process.env.VEHICLE_QUALITY ? `&quality=${encodeURIComponent(process.env.VEHICLE_QUALITY)}` : "";
 
@@ -46,6 +46,10 @@ const shotsAt = (name: string, x: number, [width, length]: readonly [number, num
     { name: `${name}-przod`, position: { x: x + 4 + half * 0.4, y: 1.7, z: half + 4 }, target: { x, y: 1.2, z: half * 0.3 } },
     { name: `${name}-tyl`, position: { x: x - 4 - half * 0.4, y: 1.7, z: -half - 4 }, target: { x, y: 1.2, z: -half * 0.3 } },
     { name: `${name}-bok`, position: { x: x - 3 - length * 0.9, y: 1.6, z: 0 }, target: look },
+    // The passenger's side (+x), and the driver's door close by from ahead of it (her side, -x): its edges on the
+    // body's lines, shut or up (6.12).
+    { name: `${name}-bok-prawy`, position: { x: x + 3 + length * 0.9, y: 1.6, z: 0 }, target: look },
+    ...(car ? [{ name: `${name}-drzwi`, position: { x: x - 2.6, y: 1.5, z: seat.z + 2.4 }, target: { x: x - 0.6, y: 0.75, z: seat.z } }] : []),
     // The camera low, a pedestrian's knee (#1378): the road under a hover's body, and its boot lid from behind.
     { name: `${name}-bok-nisko`, position: { x: x - 3 - length * 0.9, y: 0.45, z: 0 }, target: { x, y: 0.7, z: 0 } },
     { name: `${name}-tyl-nisko`, position: { x: x - 1.2, y: 0.6, z: -half - 3 }, target: { x, y: 0.9, z: -half * 0.3 } },
@@ -60,8 +64,9 @@ const shotsAt = (name: string, x: number, [width, length]: readonly [number, num
 
 test("shots of the vehicles' looks", async ({ page }) => {
   test.skip(!process.env.SHOTS, "SHOTS not set");
-  // Some 10 s a shot under SwiftShader: 20 a body (10 places, by day and by night; 16 before the straight front and the top, 4.12).
-  test.setTimeout(120_000 + bodies.length * 200_000);
+  // Some 10 s a shot under SwiftShader: 24 a body (12 places, by day and by night; 20 before the passenger's side and
+  // the door, 6.12; 16 before the straight front and the top, 4.12).
+  test.setTimeout(120_000 + bodies.length * 240_000);
   const out = process.env.SHOTS!;
   mkdirSync(out, { recursive: true });
   const width = bodies.length * GAP + 2 * EDGE;
@@ -76,7 +81,8 @@ test("shots of the vehicles' looks", async ({ page }) => {
   const views = [
     { position: { x: 0, y: 0, z: 0 }, view: { kind: "terrain", grid: { originX: -EDGE, originZ: -EDGE, cell: 10, cols, rows, heights: new Array<number>(cols * rows).fill(0) } } },
     { position: { x: 0, y: 0, z: 0 }, view: { kind: "ground", surface: "square", outline } },
-    ...bodies.map(([, model, tint], i) => ({ position: { x: i * GAP, y: 0, z: 0 }, view: { kind: "vehicle", model, tint, parked: true } })),
+    // A car's driver's door as listed (`Transform.door`): its cut and its opening seen up (6.12).
+    ...bodies.map(([, model, tint, door], i) => ({ position: { x: i * GAP, y: 0, z: 0 }, view: { kind: "vehicle", model, tint, parked: true }, ...(door === undefined ? {} : { door }) })),
   ];
   const data = `data:application/json,${encodeURIComponent(JSON.stringify({ attribution: "vehicle shots", views }))}`;
   await page.goto(`/?lublin-preview&kit&clean&fog=0.05${quality}&data=${encodeURIComponent(data)}`);

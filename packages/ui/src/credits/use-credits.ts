@@ -16,6 +16,8 @@ export interface CreditRow {
   readonly licenseUrl: string | null;
   /** "changed for the game", or null. */
   readonly changed: string | null;
+  /** "in the game: Kozioł GT, ..." where the game named it, or null. */
+  readonly usedAs: string | null;
 }
 
 export interface CreditGroup {
@@ -55,6 +57,7 @@ export const useCredits = (credits: readonly Credit[] = CREDITS): readonly Credi
               license: "key" in license ? t(license.key) : license.name,
               licenseUrl: c.licenseUrl ?? license.url ?? null,
               changed: c.changed ? t("credits.changed") : null,
+              usedAs: c.usedAs ? t("credits.usedAs", { name: t(c.usedAs.name), desc: t(c.usedAs.desc) }) : null,
             };
           }),
       })).filter((g) => g.rows.length > 0),

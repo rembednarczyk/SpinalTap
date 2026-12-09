@@ -19,7 +19,12 @@ game's cockpit kit), its sizes the car's; no template mesh.
 
 Usage: from city_vehicle_looks; `python3 -I tools/city_vehicle_cabin.py` runs the self-test.
 """
+import os
+import sys
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import city_vehicle_door_lining as lining  # noqa: E402
 
 # The 930's five round instruments in a row, the tachometer in the middle the largest: (across from the driver,
 # radius, segments round).
@@ -115,7 +120,10 @@ def _shell(m, c):
         # The tunnel's side, the sill's inside and top, the kick panel ahead of the door.
         m.quad(_v(x0, F, zr), _v(x0, F, zt + 0.1), _v(s * 0.065, tun_h, zt + 0.05), _v(s * 0.065, tun_h, zr), (s, 0.4, 0), 'carpet')
         m.quad(_v(x1, F, zr), _v(x1, F, c['door'][1]), _v(x1, c['sill'], c['door'][1]), _v(x1, c['sill'], zr), (-s, 0, 0), 'black')
-        m.quad(_v(x1, c['sill'], c['door'][0]), _v(x1, c['sill'], c['door'][1]), _v(s * (side + 0.06), c['sill'], c['door'][1]), _v(s * (side + 0.06), c['sill'], c['door'][0]), (0, 1, 0), 'black')
+        # The sill's top (the driver's door along its own line: its opening's seal, `city_vehicle_door_lining`).
+        own = s > 0 and c.get('line') is not None
+        if not own:
+            m.quad(_v(x1, c['sill'], c['door'][0]), _v(x1, c['sill'], c['door'][1]), _v(s * (side + 0.06), c['sill'], c['door'][1]), _v(s * (side + 0.06), c['sill'], c['door'][0]), (0, 1, 0), 'black')
         m.quad(_v(x1, F, c['door'][1]), _v(x1, F, zf + 0.04), _v(x1, c['dash'][-1][1], zf + 0.04), _v(x1, c['dash'][-1][1], c['door'][1]), (-s, 0, 0), 'black')
         # The rear quarter's trim behind the door, up to the side window, and its sill.
         q, zq = side - 0.04, c['parcel'][0]
@@ -123,7 +131,8 @@ def _shell(m, c):
         m.quad(_v(s * q, belt, c['door'][0]), _v(s * q, belt, zq), _v(s * (side + 0.06), belt, zq), _v(s * (side + 0.06), belt, c['door'][0]), (0, 1, 0), 'black')
         m.quad(_v(x1, F, zr), _v(x1, F, c['door'][0]), _v(s * q, F, c['door'][0]), _v(s * q, F, zr), (0, 1, 0), 'carpet')
         # The door's jamb on the B-pillar, from the trim out past the card (no slit to the street between them).
-        m.quad(_v(s * q, F, c['door'][0]), _v(s * (side + 0.06), F, c['door'][0]), _v(s * (side + 0.06), belt, c['door'][0]), _v(s * q, belt, c['door'][0]), (0, 0, 1), 'leather')
+        if not own:
+            m.quad(_v(s * q, F, c['door'][0]), _v(s * (side + 0.06), F, c['door'][0]), _v(s * (side + 0.06), belt, c['door'][0]), _v(s * q, belt, c['door'][0]), (0, 0, 1), 'leather')
     m.quad(_v(-0.065, tun_h, zr), _v(0.065, tun_h, zr), _v(0.065, tun_h, zt + 0.05), _v(-0.065, tun_h, zt + 0.05), (0, 1, 0), 'carpet')
     m.quad(_v(-side, F + 0.28, zf), _v(side, F + 0.28, zf), _v(side, c['dash'][-1][1], zf), _v(-side, c['dash'][-1][1], zf), (0, 0, -1), 'black')
     # The rear seats: the riser, the cushions (two hollows), the backs laid back to the parcel shelf under the window.
@@ -366,11 +375,19 @@ def _door_card(c, s, door=None, frame=None):
     m = Parts()
     side, (z0, z1), F = c['side'] + 0.005, c['door'], c['sill']
     x, belt = s * side, c['belt'] - 0.01
-    m.quad(_v(x, F, z0), _v(x, F, z1), _v(x, belt, z1), _v(x, belt, z0), (-s, 0, 0), 'leather', ((0, 1), (1, 1), (1, 0), (0, 0)))
-    _door_edges(m, c, s, _skin_x(c, door), frame is not None)
+    # The driver's door along its own line (6.12, `city_vehicle_door_lining`): the card that line 6 mm in, its edges
+    # along it out to the skin, its armrest, pocket and pull within it; else the cabin's box.
+    line = lining.card(c) if s > 0 and c.get('line') is not None else None
+    within = (lambda y0, y1, run: lining.fit(line, y0, y1, *run)) if line is not None else (lambda y0, y1, run: run)
+    if line is None:
+        m.quad(_v(x, F, z0), _v(x, F, z1), _v(x, belt, z1), _v(x, belt, z0), (-s, 0, 0), 'leather', ((0, 1), (1, 1), (1, 0), (0, 0)))
+        _door_edges(m, c, s, _skin_x(c, door), frame is not None)
+    else:
+        lining.plane(m, line, side, s, (-s, 0, 0), 'leather', ((z0, z1), (F, belt)))
+        lining.rim(m, line, s, side, _skin_x(c, door), True, lambda n: 'black' if n[1] > 0.7 else 'leather')
     if frame is not None:
         _frame_inside(m, frame, s)
-    ya, xa, za = (F + 0.22, F + 0.27), s * (side - 0.06), (z0 + 0.15, z0 + 0.62)
+    ya, xa, za = (F + 0.22, F + 0.27), s * (side - 0.06), within(F + 0.22, F + 0.27, (z0 + 0.15, z0 + 0.62))
     box = [(_v(x, ya[1], za[0]), _v(x, ya[1], za[1]), _v(xa, ya[1], za[1]), _v(xa, ya[1], za[0]), (0, 1, 0)),
            (_v(xa, ya[1], za[0]), _v(xa, ya[1], za[1]), _v(xa, ya[0], za[1]), _v(xa, ya[0], za[0]), (-s, 0, 0)),
            (_v(xa, ya[0], za[0]), _v(xa, ya[0], za[1]), _v(x, ya[0], za[1]), _v(x, ya[0], za[0]), (0, -1, 0)),
@@ -379,8 +396,9 @@ def _door_card(c, s, door=None, frame=None):
     for a, b, cc, d, want in box:
         m.quad(a, b, cc, d, want, 'leather')
     xp = s * (side - 0.035)
-    m.quad(_v(x, F + 0.03, z0 + 0.1), _v(x, F + 0.03, z1 - 0.15), _v(xp, F + 0.13, z1 - 0.15), _v(xp, F + 0.13, z0 + 0.1), (-s, 0.5, 0), 'black')
-    zp = z1 - 0.22
+    zk = within(F + 0.03, F + 0.13, (z0 + 0.1, z1 - 0.15))
+    m.quad(_v(x, F + 0.03, zk[0]), _v(x, F + 0.03, zk[1]), _v(xp, F + 0.13, zk[1]), _v(xp, F + 0.13, zk[0]), (-s, 0.5, 0), 'black')
+    zp = within(F + 0.36, F + 0.39, (z1 - 0.22, z1 - 0.13))[0]
     m.quad(_v(x - s * 0.004, F + 0.36, zp), _v(x - s * 0.004, F + 0.36, zp + 0.09), _v(x - s * 0.004, F + 0.39, zp + 0.09), _v(x - s * 0.004, F + 0.39, zp), (-s, 0, 0), 'plate')
     return m
 
@@ -404,6 +422,8 @@ def cabin(c, seat, door=None, frame=None):
     m.extend(seats)
     m.extend(seats.mirrored())
     m.extend(_door_card(c, -1, door))
+    if c.get('line') is not None:
+        lining.opening(m, c, _skin_x(c, door))
     _visors(m, c)
     _pillar_trims(m, c)
     return m.arrays(), _door_card(c, 1, door, frame).arrays()
@@ -441,9 +461,6 @@ if __name__ == '__main__':
     # The navigation screen (4.12), the 930's as its look has it: clear of every gauge (at first its bezel cut the
     # rightmost one's drum, verifier of #1366), its face to the cabin, its bezel round it, nothing else moved; a screen
     # over a gauge stops the bake.
-    import os
-    import sys
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from city_vehicle_look_table import PORSCHE_CABIN
     nav = PORSCHE_CABIN['nav']
     assert nav_clearance({**EXAMPLE, 'nav': nav}, (0.3675, 0.33, -0.2665)) >= NAV_GAP, nav_clearance({**EXAMPLE, 'nav': nav}, (0.3675, 0.33, -0.2665))

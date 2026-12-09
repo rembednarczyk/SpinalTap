@@ -47,8 +47,11 @@ const PORSCHE_LIVERY: Readonly<Record<string, string>> = { wall: tintTo(FACTION_
  */
 const TESSEN_LIVERY: Readonly<Record<string, string>> = { paint: FACTION_COLORS.tessen ?? "#c8ccd4" };
 
-/** The user's sports car (Cyberpunk car, 4d_Bob), near at some 4 thousand triangles: every vehicle of the street wears it but the trolleybus (decision of 19.11). */
-const CYBER: readonly VehicleVariant[] = [{ key: "veh-cyber", weight: 1 }];
+/**
+ * The Kozioł GT, the user's sports car (4d_Bob's Cyberpunk car; named for the goat of Lublin's arms, the user's decision
+ * of 6.12), near at some 4 thousand triangles: every vehicle of the street wears it but the trolleybus (decision of 19.11).
+ */
+const KOZIOL: readonly VehicleVariant[] = [{ key: "veh-koziol", weight: 1 }];
 /**
  * The cars of the user's Drive pack (4.12, "option 3": each look with its close-up in a file of its own,
  * `city/vehicles/<key>.glb`) beside the sports car, on the bodies they fit: Lionsharp Studios' Porsche
@@ -56,15 +59,15 @@ const CYBER: readonly VehicleVariant[] = [{ key: "veh-cyber", weight: 1 }];
  * (`datsun`, the real car's 4.46 x 1.63 m: on the sedan's it was 1.82 m wide; the user's decision of 4.12),
  * which a third of the drawn sedans get (`bodyOf` in core). Without its file a look is not picked.
  */
-const CARS: readonly VehicleVariant[] = [...CYBER, { key: "veh-porsche", weight: 1, livery: PORSCHE_LIVERY }];
+const CARS: readonly VehicleVariant[] = [...KOZIOL, { key: "veh-porsche", weight: 1, livery: PORSCHE_LIVERY }];
 
 export const VEHICLE_VARIANTS: Readonly<Record<VehicleModel, readonly VehicleVariant[]>> = {
   sedan: CARS,
   hatchback: CARS,
   // A taxi in the city's amber.
-  taxi: [{ key: "veh-cyber", weight: 1, paint: 4 }],
-  van: CYBER,
-  delivery: CYBER,
+  taxi: [{ key: "veh-koziol", weight: 1, paint: 4 }],
+  van: KOZIOL,
+  delivery: KOZIOL,
   // Yo.Ri's РоАЗ-5236 in MPK Lublin's livery (4.12); without the file the procedural one.
   trolleybus: [{ key: "veh-trolleybus", weight: 1 }],
   // Only its own look: before its file the kit's sedan in its size (`KIT_CARS`).

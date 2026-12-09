@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CYBER_SPEC, TESSEN_HOVER, VEHICLE_MODELS, VEHICLE_SIZE, bodySpec, hoverRest, hoverSpec, propulsionOf, vehicleSpec } from "../src";
+import { KOZIOL_SPEC, TESSEN_HOVER, VEHICLE_MODELS, VEHICLE_SIZE, bodySpec, hoverRest, hoverSpec, propulsionOf, vehicleSpec } from "../src";
 
 /** Tessen's patrol car as data (ADR-0116 §1-2): its body the drawing's, its repulsors the ADR's numbers. */
 describe("the patrol car's spec (ADR-0116)", () => {
@@ -37,7 +37,7 @@ describe("the patrol car's spec (ADR-0116)", () => {
     const c = (2 * r.damping * Math.sqrt(k * 4 * s.mass)) / 4;
     expect(k / 1000).toBeCloseTo(22.7, 1);
     expect(c / 1000).toBeCloseTo(3.6, 1);
-    expect(k).toBeLessThan(CYBER_SPEC.suspension.spring[0]);
+    expect(k).toBeLessThan(KOZIOL_SPEC.suspension.spring[0]);
     expect(r.idle).toBeLessThan(r.hover);
     expect(r.floor).toBeLessThan(r.idle);
   });
