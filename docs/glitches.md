@@ -2681,6 +2681,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (weryfikator #1393, 5.12)
 - Pakiet właściciela: e2e (QA), możliwa przyczyna w app (rozruch nowej gry)
 - Test przyjęcia: ślad rozruchu nowej gry z wolnego runnera z rozbiciem na fazy; po poprawce kilka przebiegów shardu bez przekroczenia, limit bez zmian
+- 9.12: odtworzone lokalnie poza CI. Grupa „the city in TPP” w npr-perf przekracza 90 s w `beforeAll` na main ffc4e2fe przy obciążeniu maszyny 1,4 (raport B3c3, #1494), a także u autorów #1480 przy obciążeniu 6–10. W CI te same grupy przechodzą (#1480, #1494). Wolny rozruch nie wymaga więc przeciążonej maszyny, więc do śladu rozruchu wystarczy przebieg lokalny.
 
 ### G-1123 Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
 - Ważność: S4 · Zasięg: packages/sim/test/barriers.test.ts:97; dziś bez skutku w grze
