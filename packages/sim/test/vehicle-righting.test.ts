@@ -159,6 +159,35 @@ describe("an overturned car (G-1158, the user's decision of 6.12)", () => {
     expect(deepest).toBeLessThan(KERB);
   });
 
+  it.each([
+    ["van", 60, 2.25, 0.9, 1],
+    ["van", 60, 2.25, 0.65, 1],
+    ["van", 90, 2.25, 0.15, 0],
+    ["sedan", 60, 1.75, 0.15, 0],
+    ["datsun", 60, 1.75, 0.4, 0],
+    ["hatchback", 60, 1.75, 0.9, 0],
+  ] as const)("a %s at its wheel tipped off a ledge %f° askew (%f m drop, edge %f m off, throttle %f): turns back at most twice in 120 s, stands, never under the floor (G-1158 round 6)", (model, angle, drop, edge, throttle) => {
+    // Its outline with the margin round it fitted on no level within reach: it turned where it lay,
+    // its box half in the step's face, and lay again some 4 s later, without end (the net that ends
+    // a loop is off for a car someone drives); or the face threw it under the lower floor. Or, set
+    // down well clear of the edge, the slip its tyres carried from the fall drove it back over it.
+    const a = (angle * Math.PI) / 180;
+    const g: CarGround = { heightAt: (x, z) => (x * Math.cos(a) + z * Math.sin(a) > edge ? -drop : 0) };
+    const car = newCar(model, 0, 0, 0, 0);
+    const input: DriveInput = { throttle, brake: 0, steer: 0, handbrake: false };
+    let turns = 0;
+    let lowest = Infinity;
+    for (let i = 0, was = false; i < 60 * 120; i++) {
+      driveCar(car, input, g, DT);
+      if (car.righting && !was) turns++;
+      was = car.righting !== undefined;
+      lowest = Math.min(lowest, car.pos.y);
+    }
+    expect(turns).toBeLessThanOrEqual(2);
+    expect(toWorld(car.q, UP).y).toBeGreaterThan(0.95);
+    expect(lowest).toBeGreaterThan(-drop);
+  });
+
   it("with someone at its wheel, it turns back however often it is thrown over again (G-1158 round 5)", () => {
     // Two turns that left it lying, and one nobody drives gives up (below): hers never does, the
     // user's decision of 6.12 is that her car always gets back onto its wheels.

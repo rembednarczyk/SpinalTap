@@ -14,8 +14,10 @@ import { type CarGround, groundNormal } from "./suspension";
  * picture. The solids push it off a wall after each step (`collideSolids`); `catchFallen` stays the
  * net under the map, not the way back. Where it turns upright (round 4) is the racing game's safe
  * spot: the ground sampled under its whole outline, the nearest spot where its box fits on one level,
- * reached by a level shift within the turn, not a respawn at the track's last checkpoint; past two
- * turns that leave it lying again it gives up and lies, as the games' net against a flip loop.
+ * reached by a level shift within the turn, not a respawn at the track's last checkpoint, and sought
+ * with its constraints relaxed in turn (round 6, constraint relaxation: a spawn finder's margin let
+ * down, then its radius widened, until a spot fits); past two turns that leave it lying again it gives
+ * up and lies, as the games' net against a flip loop, unless someone drives it.
  */
 
 /** Its up farther from the vertical than this (cos 60°): it lies on its side or its roof. */
@@ -32,12 +34,22 @@ export const RIGHTING = { wait: 3, turn: 1 } as const;
 const STILL = { v: 0.5, w: 0.5 } as const;
 /** Ground steeper than this (cos) under it: it turns upright to the vertical, not onto the slope. */
 const LEVEL = LEAN;
+/** Its turn's level shift to where its box fits on one level, tried in steps of `step` m in eight ways. */
+const SPOT = { step: 0.5, ways: 8 } as const;
 /**
- * How far its turn may shift it level to where its box fits on one level (m), tried in steps of `step`
- * in eight ways; and the margin round its outline that must fit too (round 5: set down with its side a
- * hand's breadth from a ledge's edge, it slid off it again).
+ * The search for that spot, its constraints relaxed in turn until one fits (`spotFor`): first within
+ * `reach` m with a `margin` round its outline (round 5: set down with its side a hand's breadth from a
+ * ledge's edge, it slid off it again), the margin let down to none, then farther (round 6: a van's
+ * outline with the margin fitted on no level within 2.5 m of a ledge askew to it; turned where it lay,
+ * its box half in the step's face, it lay again and turned again without end).
  */
-const SPOT = { reach: 2.5, step: 0.5, ways: 8, margin: 0.3 } as const;
+const SEARCH = [
+  { reach: 2.5, margin: 0.3 },
+  { reach: 2.5, margin: 0.15 },
+  { reach: 2.5, margin: 0 },
+  { reach: 5, margin: 0.3 },
+  { reach: 5, margin: 0 },
+] as const;
 /** Turns back it takes without standing on its wheels in between before it gives up (`gaveUp`). */
 const TRIES = 2;
 
@@ -91,15 +103,16 @@ const planeAt = (g: CarGround, x: number, z: number, from: number): { ground: nu
 
 /**
  * The ground's plane at (x, z) if the ground under its whole outline upright at heading `yaw` and
- * `SPOT.margin` round it (its corners, the middles of its sides and its centre) keeps within the step a
- * car drives over of it: its box fits there on one level. Null over a ledge, a box half on each level.
+ * `margin` round it (its corners, the middles of its sides and its centre) keeps within the step a car
+ * drives over of it: its box fits there on one level. Null over a ledge, a box half on each level.
  */
-const fitAt = (g: CarGround, spec: BodySpec, yaw: number, x: number, z: number, from: number): { ground: number; n: V3 } | null => {
+const fitAt = (g: CarGround, spec: BodySpec, yaw: number, at: V3, from: number, margin: number): { ground: number; n: V3 } | null => {
+  const { x, z } = at;
   const plane = planeAt(g, x, z, from);
   const { ground, n } = plane;
   for (const i of [-1, 0, 1]) {
     for (const k of [-1, 0, 1]) {
-      const d = toWorld(fromYaw(yaw), v3(i * (spec.half.x + SPOT.margin), 0, k * (spec.half.z + SPOT.margin)));
+      const d = toWorld(fromYaw(yaw), v3(i * (spec.half.x + margin), 0, k * (spec.half.z + margin)));
       if (Math.abs(g.heightAt(x + d.x, z + d.z, from) - (ground - (n.x * d.x + n.z * d.z) / n.y)) > DRIVE_OVER) return null;
     }
   }
@@ -107,27 +120,31 @@ const fitAt = (g: CarGround, spec: BodySpec, yaw: number, x: number, z: number, 
 };
 
 /**
- * Where it turns upright (G-1158 round 4): the nearest spot to its centre, level within `SPOT.reach`,
- * where its box fits on one level (`fitAt`), a change of level, up or down, counting as far as the level
- * way: it stays on the level under its centre where it can (round 5: turned down onto the lower level,
- * its box swept through the step's face). With none, the ground under its centre. The level shift its
- * turn moves it by, and the plane there.
+ * Where it turns upright (G-1158 round 4): the nearest spot to its centre, level within the search's
+ * reach, where its box fits on one level with the search's margin (`fitAt`), a change of level, up or
+ * down, counting as far as the level way: it stays on the level under its centre where it can (round 5:
+ * turned down onto the lower level, its box swept through the step's face). The search relaxed in turn
+ * (`SEARCH`) until a spot fits; with none, the ground under its centre. The level shift its turn moves
+ * it by, and the plane there.
  */
 const spotFor = (car: CarState, spec: BodySpec, g: CarGround, yaw: number): { ground: number; n: V3; shift: V3 } => {
   const from = car.pos.y;
   const here = g.heightAt(car.pos.x, car.pos.z, from);
-  let best: { ground: number; n: V3; shift: V3 } | null = null;
-  let cost = Infinity;
-  for (let r = 0; r <= SPOT.reach + 1e-9 && r < cost; r += SPOT.step) {
-    for (let k = 0; k < (r === 0 ? 1 : SPOT.ways); k++) {
-      const a = (2 * Math.PI * k) / SPOT.ways;
-      const shift = v3(r * Math.sin(a), 0, r * Math.cos(a));
-      const fit = fitAt(g, spec, yaw, car.pos.x + shift.x, car.pos.z + shift.z, from);
-      const c = fit ? r + Math.abs(fit.ground - here) : Infinity;
-      if (fit && c < cost) [best, cost] = [{ ...fit, shift }, c];
+  for (const { reach, margin } of SEARCH) {
+    let best: { ground: number; n: V3; shift: V3 } | null = null;
+    let cost = Infinity;
+    for (let r = 0; r <= reach + 1e-9 && r < cost; r += SPOT.step) {
+      for (let k = 0; k < (r === 0 ? 1 : SPOT.ways); k++) {
+        const a = (2 * Math.PI * k) / SPOT.ways;
+        const shift = v3(r * Math.sin(a), 0, r * Math.cos(a));
+        const fit = fitAt(g, spec, yaw, v3(car.pos.x + shift.x, 0, car.pos.z + shift.z), from, margin);
+        const c = fit ? r + Math.abs(fit.ground - here) : Infinity;
+        if (fit && c < cost) [best, cost] = [{ ...fit, shift }, c];
+      }
     }
+    if (best) return best;
   }
-  return best ?? { ...planeAt(g, car.pos.x, car.pos.z, from), shift: v3(0, 0, 0) };
+  return { ...planeAt(g, car.pos.x, car.pos.z, from), shift: v3(0, 0, 0) };
 };
 
 /** It turned back onto its wheels `TRIES` times without standing on them since: it lies on, and may sleep, until something moves it (`wake`). */
@@ -191,7 +208,9 @@ export const stepRighting = (car: CarState, spec: VehicleSpec, dt: number): bool
   car.vel = v3(0, 0, 0);
   car.ang = v3(0, 0, 0);
   car.hold = null;
-  for (const w of car.wheels) w.omega = 0;
+  // Its tyres set down with no slip of before (round 6: a slip angle carried from the fall pushed it,
+  // still and with no throttle, ever faster off the ledge it was set down by).
+  for (const w of car.wheels) [w.omega, w.alpha] = [0, 0];
   if (r.t >= RIGHTING.turn) {
     delete car.righting;
     car.still = 0;
