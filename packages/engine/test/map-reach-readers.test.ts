@@ -55,6 +55,11 @@ describe("the renderer's readers of the map data per chunk (ADR-0115 B3c3)", () 
     }
     // A view's position is the data's rounded to 0.1 m.
     expect(worst).toBeLessThanOrEqual(AT_SLACK - 0.05);
+    // A view's key (its position to 0.1 m and its corners) is one building's, one roof's on posts, in the whole city:
+    // `keyedAt` takes the last of the chunks within `AT_SLACK` and the whole city's map the last of all, the same only so.
+    const repeated = (keys: readonly string[]) => keys.length - new Set(keys).size;
+    expect(repeated(BUILDINGS.map(key))).toBe(0);
+    expect(repeated(LUBLIN_CHUNKS.flatMap((c) => c.canopies ?? []).map(key))).toBe(0);
     // A run of steps: the same in each chunk listing it, each point in one of them, each of them meeting its box.
     const runs = new Map<string, { run: readonly number[]; chunks: (typeof LUBLIN_CHUNKS)[number][] }>();
     for (const c of LUBLIN_CHUNKS)

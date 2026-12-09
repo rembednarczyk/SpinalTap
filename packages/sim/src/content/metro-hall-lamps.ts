@@ -1,5 +1,5 @@
-import { METRO_ENTRANCES } from "./metro";
-import type { SceneLampGroup } from "./scene-lamp";
+import { METRO_ENTRANCE_SITES, metroEntranceAt } from "./metro";
+import { type SceneLampGroup, lampGroup } from "./scene-lamp";
 import { lazyArray } from "./lazy";
 
 /*
@@ -15,10 +15,15 @@ const UNDER_ROOF = 2.7;
 /** The strips' cool white. */
 const HALL_LIGHT = { color: "#e8f4ff", range: 6, intensity: 0.85 } as const;
 
+/**
+ * A group a pavilion, its id and centre from the pavilion's spot (ADR-0115 B3c3b): the list reads no terrain, and a
+ * group's light, over the street at the opening, builds that one pavilion on its first read (`lampGroup`).
+ */
 export const METRO_HALL_LAMPS: readonly SceneLampGroup[] = lazyArray(() =>
-  METRO_ENTRANCES.map((e) => {
+  METRO_ENTRANCE_SITES.map((e, i) => {
+    const key = `metro-hall-${e.station}-${e.label}`;
     const x = (e.outline.minX + e.outline.maxX) / 2;
     const z = (e.outline.minZ + e.outline.maxZ) / 2;
-    return { id: `metro-hall-${e.station}-${e.label}`, centre: { x, z }, near: 40, lamps: [{ key: `metro-hall-${e.station}-${e.label}`, at: { x, y: e.street + UNDER_ROOF, z }, ...HALL_LIGHT }] };
+    return lampGroup(key, { x, z }, 40, () => [{ key, at: { x, y: metroEntranceAt(i).street + UNDER_ROOF, z }, ...HALL_LIGHT }]);
   }),
 );

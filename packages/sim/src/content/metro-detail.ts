@@ -1,5 +1,5 @@
 import { type StreetPropItem, roomDetailShape } from "@seki/core";
-import { METRO_PLATFORMS } from "./metro";
+import { METRO_PLATFORM_COUNT, metroPlatformAt } from "./metro";
 import { inwardYaw, spotFrame } from "./metro-pavilion";
 import { FLIGHT, PLATFORM, type PlatformDef } from "./metro-platform";
 import { type DressTaken, type RoomLayout, dressRoom } from "./room-dressing";
@@ -86,12 +86,22 @@ export const platformLayout = (p: PlatformDef, id: string, hand: readonly Street
 };
 
 /**
- * Each platform's detail, in the order of `METRO_PLATFORMS`: placed by hand, then dressed by its kit (ADR-0099). Made on
- * its first read (ADR-0115 B3b3b2c), as the platforms it stands on.
+ * Each platform's detail, in the order of `METRO_PLATFORMS`: placed by hand, then dressed by its kit (ADR-0099). Each
+ * made on its first read, alone (ADR-0115 B3c3b; all of them at once since B3b3b2c): it stands on its platform, which
+ * stands on the terrain under its pavilion, so one platform's detail builds that platform only, not the quay's.
  */
-export const METRO_DETAIL: readonly (readonly StreetPropItem[])[] = lazyArray(() =>
-  METRO_PLATFORMS.map((e, i) => {
+const PLATFORM_DETAIL: readonly (readonly StreetPropItem[])[] = Array.from({ length: METRO_PLATFORM_COUNT }, (_, i) =>
+  lazyArray(() => {
+    const e = metroPlatformAt(i);
     const hand = detail(e.platform, i);
     return [...hand, ...dressRoom(platformLayout(e.platform, `metro-${e.station}`, hand))];
   }),
 );
+export const METRO_DETAIL: readonly (readonly StreetPropItem[])[] = lazyArray(() => PLATFORM_DETAIL);
+
+/** The `i`-th platform's detail, the very list `METRO_DETAIL` holds, without making the others. */
+export const metroDetailAt = (i: number): readonly StreetPropItem[] => {
+  const d = PLATFORM_DETAIL[i];
+  if (!d) throw new Error(`no metro platform ${i}`);
+  return d;
+};
