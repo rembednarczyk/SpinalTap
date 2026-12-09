@@ -68,4 +68,19 @@ describe("a car on wheels against a steep bank (G-1158)", () => {
     expect(car.pos.y).toBeGreaterThan(1.6);
     expect(deepest).toBeLessThan(KERB);
   });
+
+  it.each([0.2, 0.3])("tipped off a 3 m step side first (edge %f m off), lies on the floor at its foot, not through it (G-1158 round 4)", (edge) => {
+    // Its side over the edge: it rolls off and lands at the step's foot, within a slope's reach of its
+    // edge. Read across the step, the floor there sloped 80°: pushed sideways, not up, it fell through.
+    const g: CarGround = { heightAt: (x) => (x > edge ? -3 : 0) };
+    const car = newCar("sedan", 0, 0, 0, 0);
+    let lowest = Infinity;
+    // Its centre (lying against the step's face, a corner of its box may reach into the face: the
+    // ground's steps are no walls to it, a finding of its own).
+    for (let i = 0; i < 60 * 20; i++) {
+      driveCar(car, null, g, DT);
+      lowest = Math.min(lowest, car.pos.y);
+    }
+    expect(lowest).toBeGreaterThan(-3);
+  });
 });

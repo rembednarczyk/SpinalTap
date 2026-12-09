@@ -1,8 +1,8 @@
 import type { VehicleSpec } from "@seki/core";
 import { DRIVE_OVER, inertia, restHeight } from "./body";
-import { type V3, add, cross, dot, integrate, length, scale, sub, toBody, toWorld, v3 } from "./frame";
+import { type V3, add, cross, dot, integrate, length, normalize, scale, sub, toBody, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
-import { type CarGround, groundNormal } from "./suspension";
+import type { CarGround } from "./suspension";
 
 /*
  * The body against the ground (G-1158). The wheels' rays (`suspension.ts`) carry the car up what they
@@ -26,6 +26,24 @@ const SCRAPE = 0.5;
  * round P-1 or a trench, its wall a solid, `collideSolids`): as for the wheels' rays (`groundHit`).
  */
 const WALL = 0.5;
+
+/** How far either side of a point its ground's slope is read (m), as `groundNormal`'s. */
+const E = 0.25;
+
+/** Of two one-sided slopes the gentler (minmod): on a slope both alike, at a step the side the point is on. */
+const minmod = (a: number, b: number): number => (a * b <= 0 ? 0 : Math.abs(a) < Math.abs(b) ? a : b);
+
+/**
+ * The ground's normal under a point (`h` its height there) from one-sided differences, the gentler of
+ * each pair (G-1158 round 4). The central difference (`groundNormal`) straddles a step within `E` of
+ * its edge and reads a 2 m step as a slope of 76°: the push out of the floor at its foot went sideways,
+ * the point sank past `WALL` and the car fell through the lower floor.
+ */
+const contactNormal = (g: CarGround, x: number, z: number, h: number): V3 => {
+  const dx = minmod(h - g.heightAt(x - E, z, h), g.heightAt(x + E, z, h) - h);
+  const dz = minmod(h - g.heightAt(x, z - E, h), g.heightAt(x, z + E, h) - h);
+  return normalize(v3(-dx, E, -dz));
+};
 
 /** Its up nearer the vertical than this (cos 45°): its roof cannot reach the ground, only its floor is asked. */
 const UPRIGHT = 0.7;
@@ -57,7 +75,7 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): 
     const p = add(car.pos, r);
     const h = g.heightAt(p.x, p.z, p.y);
     if (h <= p.y || h - p.y > WALL) continue;
-    const n = groundNormal(g, p.x, p.z, h);
+    const n = contactNormal(g, p.x, p.z, h);
     // How far the point moves along `dir` for a unit impulse there along it.
     const give = (dir: V3): number => 1 / spec.mass + dot(dir, cross(inv(cross(r, dir)), r));
     // Out to the ground's plane through (x, h, z): its depth along the normal, as a pseudo-impulse.
