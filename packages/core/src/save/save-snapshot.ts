@@ -8,6 +8,9 @@ import type { VehicleModel } from "../ports/types";
 import type { CorpseDeath } from "./corpse-death";
 
 /**
+ * v57: an overturned car (G-1158): a saved car's seconds lying still (`overturned`) and its turn
+ * back onto its wheels under way (`righting`), both optional. An older save's cars have neither:
+ * one lying waits the lying out anew, as before.
  * v56: every death leaves a corpse (ADR-0119 E1): a dead body's `death`, its cause, tick and
  * whether the player dealt it. An older save's dead bodies (all of a takedown, or shot while
  * knocked out) get the takedown's, at tick 0 and the player's.
@@ -110,7 +113,7 @@ import type { CorpseDeath } from "./corpse-death";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 56;
+export const SAVE_SCHEMA_VERSION = 57;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -422,6 +425,29 @@ export interface ThreatSnapshot {
   readonly source?: string;
 }
 
+/** A rotation as a unit quaternion. */
+export interface QuatSnapshot {
+  readonly w: number;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/**
+ * An overturned car's turn back onto its wheels under way (G-1158, v57): from its attitude and the
+ * height of its centre when it began (`from`, `y0`) to upright on the ground's plane under it (`to`,
+ * at height `ground`, normal `n`), what of its box lay under that plane then (`sunk`, m), `t` seconds in.
+ */
+export interface CarRightingSnapshot {
+  readonly from: QuatSnapshot;
+  readonly to: QuatSnapshot;
+  readonly y0: number;
+  readonly sunk: number;
+  readonly ground: number;
+  readonly n: Vec3;
+  readonly t: number;
+}
+
 /** A wheel of a saved car: its spin (rad/s), its spring's compression (m) and its tyre's slip angle (rad, lagging). */
 export interface CarWheelSnapshot {
   readonly omega: number;
@@ -438,7 +464,7 @@ export interface CarSnapshot {
   readonly model: VehicleModel;
   readonly tint: number;
   readonly pos: Vec3;
-  readonly q: { readonly w: number; readonly x: number; readonly y: number; readonly z: number };
+  readonly q: QuatSnapshot;
   readonly vel: Vec3;
   readonly ang: Vec3;
   readonly wheels: readonly CarWheelSnapshot[];
@@ -465,6 +491,10 @@ export interface CarSnapshot {
   readonly airBrake?: number;
   /** Seconds its locator still reports it to Tessen after she took it (ADR-0116 §6, v55). Absent: off. */
   readonly locator?: number;
+  /** Seconds it has lain overturned and all but still (G-1158, v57). Absent: not lying. */
+  readonly overturned?: number;
+  /** Its turn back onto its wheels under way (G-1158, v57). Absent: none. */
+  readonly righting?: CarRightingSnapshot;
 }
 
 export interface SaveSnapshot {
