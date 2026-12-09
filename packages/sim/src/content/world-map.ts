@@ -1,33 +1,12 @@
-import { CAR_WASH_DETAIL } from "./car-wash-detail";
-import { BRAMA_DETAIL, BRAMA_SOLIDS, GATE_DUMPSTER } from "./brama-detail";
+import { BRAMA_SOLIDS, GATE_DUMPSTER } from "./brama-detail";
 import { CAR_WASH_SOLIDS } from "./district-car-wash";
-import { CLINIC_DETAIL } from "./clinic-detail";
-import { KOI_DETAIL } from "./koi-detail";
-import { KOI_BACK_DETAIL, KOI_BACK_PROPS } from "./koi-back";
-import { TRASA_DETAIL } from "./trasa-detail";
-import { CAPSULE_DETAIL } from "./capsule-detail";
-import { TESSEN_OFFICE_DETAIL } from "./tessen-w3/office-detail";
-import { W3_BASEMENT_DETAIL } from "./tessen-w3/basement-detail";
-import { W3_HALL_DETAIL } from "./tessen-w3/hall-detail";
-import { W3_OUTSIDE_DETAIL } from "./tessen-w3/outside-dress";
-import { METRO_DETAIL } from "./metro-detail";
-import { SHELTER_DETAIL } from "./alchemia/shelter-detail";
-import { PAVILION_ROOF_DETAIL } from "./alchemia/pavilion-roof-dress";
-import { P2_DETAIL } from "./alchemia/p2-detail";
-import { P1_DRESSING, P2_TUNNEL_DRESSING, SHELTER_DRESSING, TESSEN_OFFICE_DRESSING, W3_HALL_DRESSING } from "./room-dressing-rooms";
-import { PLAC_LITEWSKI_DETAIL } from "./plac-litewski-detail";
-import { RYNEK_DETAIL, RYNEK_FURNITURE } from "./rynek-detail";
-import { GRODZKA_DETAIL, GRODZKA_SOLIDS } from "./grodzka-detail";
-import { DEPTAK_DETAIL, DEPTAK_SOLIDS } from "./deptak-detail";
-import { PLAC_ZAMKOWY_DETAIL, PLAC_ZAMKOWY_SIGNS } from "./plac-zamkowy-detail";
-import { DWORZEC_DETAIL } from "./dworzec-detail";
-import { FARA_BENCHES, PO_FARZE_DETAIL } from "./po-farze-detail";
-import { LUBARTOWSKA_DETAIL, LUBARTOWSKA_FURNITURE } from "./lubartowska-detail";
-import { KATEDRALNY_DETAIL } from "./katedralny-detail";
-import { DWORZEC_METRO_DETAIL, HEBI_BULB_DETAIL, TARG_MARKET_DETAIL } from "./district-targ";
-import { SHOP_DRESSING } from "./room-dressing-shops";
-import { P1_DETAIL } from "./alchemia/p1-detail";
-import { FOODHALL_DETAIL } from "./alchemia/foodhall-detail";
+import { KOI_BACK_PROPS } from "./koi-back";
+import { RYNEK_FURNITURE } from "./rynek-detail";
+import { GRODZKA_SOLIDS } from "./grodzka-detail";
+import { DEPTAK_SOLIDS } from "./deptak-detail";
+import { PLAC_ZAMKOWY_SIGNS } from "./plac-zamkowy-detail";
+import { FARA_BENCHES } from "./po-farze-detail";
+import { LUBARTOWSKA_FURNITURE } from "./lubartowska-detail";
 import { type TerrainGrid, type StreetPropItem, tileOfBounds, tileSlot } from "@seki/core";
 import { type ActorDef, type NavGraph, type Rect, type StaticProp, lazyNav, mergeNav } from "./builders";
 import { S7_STASHES } from "./district-m0";
@@ -39,11 +18,13 @@ import { METRO_STATIONS, type MetroStationDef } from "./metro";
 import { METRO_NAV } from "./metro-nav";
 import { CLINIC_DOOR, KOI_BACK_CUT, KOI_BACK_ROOM_PROPS, KOI_DOOR, S7_NAV } from "./interiors";
 import { W3_BOUNDS, W3_CHUNK, W3_CUTS, W3_NAV, W3_PROPS, W3_SCENERY, W3_VAULTS } from "./tessen-w3";
+import { ROOM_DETAIL_PARTS } from "./room-detail-scenery";
+import { MAP_BOUNDS, type SceneryParts, chunkOwnScenery, distanceToRect, joinedScenery, mapChunkOf, sitedScenery } from "./scenery-sites";
 import { type RoomCut, type SceneryItem, chunkBuildings, chunkScenery } from "./lublin/city";
 import { BUILDING_CUTS, CLINIC_SITE, KOI_SITE, MAP_CHUNKS, chunkPassages } from "./lublin/sites";
 import { spotAnchor } from "./lublin/places";
 import { CAPSULE_DOOR, CAPSULE_PROPS, CAPSULE_SITE } from "./capsule-room";
-import { ALCHEMIA_CENTRE, ALCHEMIA_CUTS, ALCHEMIA_PROPS, ALCHEMIA_VAULTS, ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, C7_PROPS, FRONT_GREEN_PROPS, FRONT_ROOM_MODELS, FRONT_PLAZA_PROPS, P1_CARS, P2_CARS, T1_DETAIL, T1_FURNITURE, T2_DETAIL, type P1Car, p1CarView, p2CarView } from "./alchemia";
+import { ALCHEMIA_CENTRE, ALCHEMIA_CUTS, ALCHEMIA_PROPS, ALCHEMIA_VAULTS, ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, C7_PROPS, FRONT_GREEN_PROPS, FRONT_ROOM_MODELS, FRONT_PLAZA_PROPS, P1_CARS, P2_CARS, T1_FURNITURE, type P1Car, p1CarView, p2CarView } from "./alchemia";
 import { alchemiaNav } from "./alchemia/nav";
 import { METRO_DOOR_LINK } from "./alchemia/metro-door";
 import type { GroundCut } from "../world/ground";
@@ -65,6 +46,8 @@ import { lazy, lazyArray } from "./lazy";
 export { WORLD_STREET_PROPS } from "./street-props";
 export { STREET_PROPS_ON_WALLS } from "./lamps-on-walls";
 export { WORLD_BARRIERS } from "./world-barriers";
+export { ROOM_DETAIL_SCENERY } from "./room-detail-scenery";
+export { distanceToRect, type SceneryParts } from "./scenery-sites";
 
 /** The districts of Lublin 2077 (ADR-0042); the ids are the game's from before the move. */
 export const DISTRICTS = {
@@ -128,25 +111,6 @@ export interface ChunkDef {
    */
   readonly vaults?: readonly GroundVault[];
 }
-
-/** Horizontal distance from a point to a rectangle; 0 inside. */
-export const distanceToRect = (x: number, z: number, r: Rect): number =>
-  Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
-
-/** The map chunk a piece of content belongs to: the first holding its point, or the nearest. */
-const mapChunkOf = (x: number, z: number): string => {
-  let best = MAP_CHUNKS[0]?.id ?? "";
-  let bestD = Infinity;
-  for (const c of MAP_CHUNKS) {
-    const d = distanceToRect(x, z, c.bounds);
-    if (d === 0) return c.id;
-    if (d < bestD) {
-      bestD = d;
-      best = c.id;
-    }
-  }
-  return best;
-};
 
 /**
  * The chunk a character of the content stands in, its key's (ADR-0115 B3b3): the chunk of the point its place was
@@ -226,7 +190,6 @@ const SCENE_PROPS = GAME_SCENES.map((s) =>
 );
 /** The scenes whose props have been grouped by chunk so far (for the tests: what a chunk's props make). */
 export const gameScenesGroupedSoFar = (): readonly string[] => [...grouped];
-const MAP_BOUNDS: ReadonlyMap<string, Rect> = new Map(MAP_CHUNKS.map((c) => [c.id, c.bounds]));
 
 /**
  * The game's own props of a map chunk, in `GAME_PROPS`' order (no chunk's content): the scenes whose site meets its
@@ -334,24 +297,6 @@ export const WORLD_CHUNKS: readonly ChunkDef[] = [
   { id: TRASA_PODZIEMNA_CHUNK, district: "kanal", bounds: TRASA_PODZIEMNA_BOUNDS, props: TRASA_PODZIEMNA_PROPS, actors: [] },
 ];
 
-/** A room's detail (ADR-0098) as a view of the scenery, in the chunk of its first piece. */
-const roomDetail = (items: readonly StreetPropItem[]): SceneryItem => ({ chunk: mapChunkOf(items[0]!.x, items[0]!.z), view: { kind: "street-props", items }, at: { x: 0, y: 0, z: 0 } });
-
-/**
- * The rooms' detail built by Blender after their cards (ADR-0098), one view a room in the order the rooms
- * came: the scenery's last views, so every id before them stays (a new room goes last). The scenes of the
- * locations' cards (ADR-0102) go the same way: Plac Litewski's wreck and its night.
- */
-export const ROOM_DETAIL_SCENERY: readonly SceneryItem[] = lazyArray(() => [roomDetail(KOI_DETAIL), roomDetail(CLINIC_DETAIL), roomDetail(TESSEN_OFFICE_DETAIL), roomDetail(TRASA_DETAIL), roomDetail(CAPSULE_DETAIL), roomDetail(W3_BASEMENT_DETAIL), roomDetail(W3_HALL_DETAIL), ...METRO_DETAIL.map(roomDetail), roomDetail(SHELTER_DETAIL), roomDetail(P2_DETAIL), roomDetail(P1_DETAIL), roomDetail(FOODHALL_DETAIL), roomDetail(P2_TUNNEL_DRESSING), roomDetail(TESSEN_OFFICE_DRESSING), roomDetail(SHOP_DRESSING), roomDetail(SHELTER_DRESSING), roomDetail(P1_DRESSING), roomDetail(W3_HALL_DRESSING), roomDetail(CAR_WASH_DETAIL), roomDetail(KOI_BACK_DETAIL), roomDetail(PLAC_LITEWSKI_DETAIL), roomDetail(PAVILION_ROOF_DETAIL), roomDetail(BRAMA_DETAIL), roomDetail(T1_DETAIL), roomDetail(T2_DETAIL), roomDetail(RYNEK_DETAIL), roomDetail(GRODZKA_DETAIL), roomDetail(DEPTAK_DETAIL), roomDetail(W3_OUTSIDE_DETAIL), roomDetail(PLAC_ZAMKOWY_DETAIL), roomDetail(DWORZEC_DETAIL), roomDetail(PO_FARZE_DETAIL), roomDetail(LUBARTOWSKA_DETAIL), ...(KATEDRALNY_DETAIL.length > 0 ? [roomDetail(KATEDRALNY_DETAIL)] : []), ...(TARG_MARKET_DETAIL.length > 0 ? [roomDetail(TARG_MARKET_DETAIL)] : []), ...(HEBI_BULB_DETAIL.length > 0 ? [roomDetail(HEBI_BULB_DETAIL)] : []), ...(DWORZEC_METRO_DETAIL.length > 0 ? [roomDetail(DWORZEC_METRO_DETAIL)] : [])]);
-
-/** The views of the scenery's list (ADR-0115 A2): a chunk's in the list's order, or the whole list. */
-export interface SceneryParts {
-  /** A chunk's views in the whole list's order: what the catalog streams in with the chunk. */
-  of(chunk: string): readonly SceneryItem[];
-  /** Every view in the list's order: the whole city. */
-  all(): readonly SceneryItem[];
-}
-
 /** A part of the list made per chunk: a chunk's views on its first read, the chunks in the table's order. */
 const perChunk = (make: (c: (typeof MAP_CHUNKS)[number]) => readonly SceneryItem[]): SceneryParts => {
   const byId = new Map(MAP_CHUNKS.map((c) => [c.id, lazy(() => make(c))] as const));
@@ -391,10 +336,17 @@ const AT_ORIGIN = { x: 0, y: 0, z: 0 } as const;
 const alchemiaProps = (items: readonly StreetPropItem[]): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: { kind: "street-props", items }, at: AT_ORIGIN });
 
 /**
+ * W-3's paving, its hall's walls and its fences (ADR-0082) by chunk: made the first time a chunk of W-3's bounds asks
+ * (ADR-0115 B3c3b), as each piece's point lies in them (tested), so the start's chunks read none of the quay's terrain.
+ */
+export const W3_SCENERY_PARTS: SceneryParts = sitedScenery(W3_BOUNDS, () => W3_SCENERY.map((s): SceneryItem => ({ chunk: mapChunkOf(s.in.x, s.in.z), view: s.view, at: s.at })));
+
+/**
  * The parts of what the renderer draws of the city for good (ADR-0045), in the list's order: each chunk's
  * terrain, surfaces, markings and buildings, the game's buildings, the furniture, the cars, the barriers and
  * the game's scenes. A part per chunk computes only the chunks asked for (Lazy Load, PoEAA). The game's own
- * scenes are short lists made whole; the parked cars too, until they are laid per tile (ADR-0115 point 8).
+ * scenes are short lists made whole for a chunk of their place (W-3's bounds, Alchemia's chunk, a room's site, ADR-0115
+ * B3c3b); the footbridge and the parked cars whole at the first ask, the cars until they are laid per tile (point 8).
  */
 export const sceneryParts = (): SceneryParts => {
   const parts: readonly SceneryParts[] = [
@@ -407,17 +359,17 @@ export const sceneryParts = (): SceneryParts => {
     // The parked cars (ADR-0050), each drawn where it stands.
     listed(() => parkedCars().map((p, i): SceneryItem => ({ chunk: p.chunk, view: parkedView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, parked: i }))),
     // And those in the bays of Alchemia's P-1 under its car park (ADR-0074 stage 4).
-    listed(() => P1_CARS.map((p): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: p1CarView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw }))),
+    chunkOwnScenery(ALCHEMIA_CHUNK, () => P1_CARS.map((p): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: p1CarView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw }))),
     // The map's walls, fences and hedges (ADR-0077), drawn with the furniture, last so the ids above stay.
     perChunk((c) => {
       const items = WORLD_BARRIERS[c.id];
       return items ? [{ chunk: c.id, view: { kind: "street-props", items }, at: AT_ORIGIN }] : [];
     }),
     // W-3's paving, its hall's walls and its fences (ADR-0082), after the city's, so its ids stay.
-    listed(() => W3_SCENERY.map((s): SceneryItem => ({ chunk: mapChunkOf(s.in.x, s.in.z), view: s.view, at: s.at }))),
+    W3_SCENERY_PARTS,
     // The cars on P-2's pallets (19.11, once boxes of its mesh), last so every id above stays.
-    listed(() => P2_CARS.map((p): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: p2CarView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw }))),
-    listed(() => [
+    chunkOwnScenery(ALCHEMIA_CHUNK, () => P2_CARS.map((p): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: p2CarView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw }))),
+    chunkOwnScenery(ALCHEMIA_CHUNK, () => [
       // Alchemia's roof green (C2, 19.11): the game's trees, planters and shrubs, last so every id above stays.
       alchemiaProps(FRONT_GREEN_PROPS),
       // The gallery's shops (ADR-0093 O2): the game's machines, cabinets and shrubs in them and their sellers, last;
@@ -432,10 +384,11 @@ export const sceneryParts = (): SceneryParts => {
       // The game's machines, benches and planters in the front's arcades, its units' models and sellers, the café's and the bar's people (ADR-0093 O5), last.
       alchemiaProps(FRONT_ROOM_MODELS),
     ]),
-    // The rooms' detail built by Blender after their cards (ADR-0098), last so every id above stays.
-    listed(() => ROOM_DETAIL_SCENERY),
+    // The rooms' detail built by Blender after their cards (ADR-0098), last so every id above stays; each room's made for
+    // a chunk its site meets (ADR-0115 B3c3b).
+    ROOM_DETAIL_PARTS,
   ];
-  return { of: (chunk) => parts.flatMap((p) => p.of(chunk)), all: () => parts.flatMap((p) => p.all()) };
+  return joinedScenery(parts);
 };
 
 /** The game's scenery: the catalog reads it per chunk and `WORLD_SCENERY` whole, the very same views in both. */
