@@ -5,7 +5,8 @@ import { BAY_STEP, type BayLayout, bayDepth, bayLayouts, bayReach, bayYaw, strip
 import { inBuilding, nearestWall } from "./lublin/places";
 import { type Pt, ROAD_CHAINS, type RoadChain, polylineLength, surfacesAt } from "./lublin/roads";
 import { MAP_CHUNKS } from "./lublin/sites";
-import { footprint, pairSegmentDistance, segmentsGap } from "./parked-geometry";
+import { footprint, pairSegmentDistance } from "./parked-geometry";
+import { chunkOf, clearOfStops, clearOfZebras, inKerbPark, offMultiLaneKerbs, offOtherRoads } from "./parked-street-rules";
 import { ParkedClash } from "./parked-clash";
 import { type KerbStrip, clearOfFurniture, clearOfKeptWays } from "./parked-room";
 import { breaklineDistance } from "./lublin/breaklines";
@@ -58,9 +59,6 @@ const KERB_SLIDE = [0, -1.5, 1.5, -2.5, 2.5, -3.5, 3.5] as const;
 const KERB_TAKEN = 0.62;
 const SQUARE_TAKEN = 0.8;
 
-const chunkOf = (x: number, z: number): string =>
-  MAP_CHUNKS.find((c) => x >= c.bounds.minX && x <= c.bounds.maxX && z >= c.bounds.minZ && z <= c.bounds.maxZ)?.id ?? "";
-
 /** Points under a car's body at (x, z), facing yaw: its corners, the middles of its sides and its centre. */
 const underBody = (x: number, z: number, yaw: number, model: VehicleModel): { x: number; z: number }[] => {
   const { width, length } = VEHICLE_SIZE[model];
@@ -93,99 +91,7 @@ const clearOfBreaklines = (x: number, z: number, yaw: number, model: VehicleMode
 const PARKABLE: ReadonlySet<GroundSurface> = new Set<GroundSurface>(["road", "cobble", "square"]);
 const parkable = (x: number, z: number): boolean => surfacesAt(x, z).some((s) => PARKABLE.has(s));
 
-/**
- * Room a parked car leaves a zebra (m). The Polish code (art. 49 ust. 1 pkt 2 PoRD) bans parking
- * on a crossing and less than 10 m before it, so the free stretch runs ahead of the car's front
- * (its facing is the lane's way); behind it and to its sides the body only keeps a gap.
- */
-const ZEBRA_AHEAD = 10;
-const ZEBRA_GAP = 1;
-const ZEBRAS = lazy(() =>
-  MAP_CHUNKS.flatMap((c) =>
-  c.ground
-    .filter((g) => g.surface === "crossing")
-    .map((g) => {
-      const pts = Array.from({ length: g.outline.length / 2 }, (_, i): Pt => [g.outline[2 * i]!, g.outline[2 * i + 1]!]);
-      const xs = pts.map((p) => p[0]);
-      const zs = pts.map((p) => p[1]);
-      return { pts, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
-    }),
-  ),
-);
-
-/**
- * Does a car at (x, z), facing yaw, keep off every zebra and out of the 10 m before one? Its body
- * is taken as its axis grown by half its width and the gap (a capsule round the footprint, so no
- * corner slips onto a zebra), the axis drawn on ahead of the front by the banned stretch.
- */
-const clearOfZebras = (x: number, z: number, yaw: number, model: VehicleModel): boolean => {
-  if (surfacesAt(x, z).includes("crossing")) return false;
-  const { width, length } = VEHICLE_SIZE[model];
-  const fx = Math.sin(yaw);
-  const fz = Math.cos(yaw);
-  const back: Pt = [x - (fx * length) / 2, z - (fz * length) / 2];
-  const reach = width / 2 + ZEBRA_GAP;
-  // The capsule's round tip reaches `reach` past the axis' end: the stretch ahead of the front is then just ZEBRA_AHEAD.
-  const ahead = length / 2 + Math.max(0, ZEBRA_AHEAD - reach);
-  const front: Pt = [x + fx * ahead, z + fz * ahead];
-  const r = reach + ahead;
-  return ZEBRAS().every(
-    ({ pts, minX, maxX, minZ, maxZ }) =>
-      x < minX - r || x > maxX + r || z < minZ - r || z > maxZ + r || pts.every((p, i) => segmentsGap(back, front, pts[(i + 1) % pts.length]!, p) >= reach),
-  );
-};
-
 const CAR_STREETS = lazy(() => ROAD_CHAINS.filter((c) => c.use === "cars"));
-/** Each car road's carriageway reach right and left of its axis (m), read once off its width (ADR-0080). */
-const CARRIAGEWAY = lazy(() => new Map(CAR_STREETS().map((c) => [c, [roadHalfWidth(c, 1), roadHalfWidth(c, -1)] as const])));
-
-/**
- * Is a car of half width `hw` at (x, z) off the carriageway of every car road but its own? A
- * street's kerb line is set from how far paving reaches beside it, and beside a street that runs
- * alongside another one (a loop by an avenue) that paving is the other road's: the kerb then
- * falls on its lanes, which a short piece of road without a lane of its own does not guard.
- */
-const offOtherRoads = (x: number, z: number, hw: number, own: RoadChain): boolean =>
-  CAR_STREETS().every((c) => {
-    if (c === own) return true;
-    const q = projectOn(c.points, x, z);
-    const [right, left] = CARRIAGEWAY().get(c)!;
-    return q.d >= (q.side >= 0 ? right : left) + hw;
-  });
-
-/**
- * Room a parked car leaves a bus stop (m). The Polish code (art. 49 ust. 1 pkt 9 PoRD) bans
- * stopping less than 15 m from the stop's post, before or after it, on the post's side of its
- * street: within `STOP_ACROSS` of the post across the street (as far as that kerb's cars stand)
- * the car's body keeps that far along it (G-156).
- */
-const STOP_CLEAR = 15;
-const STOP_ACROSS = 7;
-/** A post is by the nearest car road within this (m); one farther off stands by none of them. */
-const STOP_STREET = 20;
-const BUS_STOPS = lazy(() =>
-  MAP_CHUNKS.flatMap((c) => Array.from({ length: (c.busStops ?? []).length / 2 }, (_, i): Pt => [c.busStops![2 * i]!, c.busStops![2 * i + 1]!]))
-  .filter((p, i, all) => all.findIndex((q) => q[0] === p[0] && q[1] === p[1]) === i)
-  .flatMap(([x, z]) => {
-      const by = CAR_STREETS().map((c) => ({ c, q: projectOn(c.points, x, z) })).sort((a, b) => a.q.d - b.q.d)[0];
-      if (!by || by.q.d >= STOP_STREET) return [];
-      const t = pointAt(by.c.points, by.q.s);
-      return [{ x, z, street: by.c, side: Math.sign(by.q.side), tx: t.tx, tz: t.tz }];
-    }),
-);
-
-/** Does a car at (x, z) keep out of every bus stop's banned stretch (`STOP_CLEAR`)? */
-const clearOfStops = (x: number, z: number, model: VehicleModel): boolean => {
-  const reach = STOP_CLEAR + VEHICLE_SIZE[model].length / 2;
-  return BUS_STOPS().every(
-    (p) =>
-      Math.hypot(x - p.x, z - p.z) > reach + STOP_ACROSS ||
-      Math.abs((x - p.x) * p.tx + (z - p.z) * p.tz) >= reach ||
-      Math.abs((x - p.x) * p.tz - (z - p.z) * p.tx) >= STOP_ACROSS ||
-      Math.sign(projectOn(p.street.points, x, z).side) !== p.side,
-  );
-};
-
 /** The car parks of the map data, each once (one reaching over a chunk's edge is in both chunks). */
 const CAR_PARKS = lazy(() =>
   [...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).map((p) => [p.id, p])).values()].map((p) => ({
@@ -196,32 +102,6 @@ const CAR_PARKS = lazy(() =>
 );
 /** Car parks along a street's kerb: a strip beside the carriageway, a parking lane, half on the pavement. */
 const KERB_PARKS = lazy(() => CAR_PARKS().filter((p) => p.kind === "street_side" || p.kind === "lane" || p.kind === "half_on_kerb"));
-/** Is (x, z) in a kerb car park? Its bays are `bayCars`', set out as the map draws them, not along the street's median kerb line. */
-const inKerbPark = (x: number, z: number): boolean => KERB_PARKS().some((p) => pointInPairRingEvenOdd(x, z, p.ring));
-
-/**
- * A street of two lanes or more a way has no room at its kerb: a car parked there stands on the
- * outer lane (G-155). The game drives one lane a way, so nothing else keeps a car off it. A car
- * is by such a kerb when an axis of one runs within this of it (m) and within 20° of its facing.
- */
-const MULTI_LANE_REACH = 12;
-const MULTI_LANE_SEGMENTS = lazy(() =>
-  MAP_CHUNKS.flatMap((c) => c.multiLaneWays ?? []).flatMap((w) =>
-  Array.from({ length: w.line.length / 2 - 1 }, (_, i) => {
-    const a: Pt = [w.line[2 * i]!, w.line[2 * i + 1]!];
-    const b: Pt = [w.line[2 * i + 2]!, w.line[2 * i + 3]!];
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    return { a, b, tx: (b[0] - a[0]) / (len || 1), tz: (b[1] - a[1]) / (len || 1) };
-  }),
-  ),
-);
-
-/** Is a car at (x, z), facing yaw, off every multi-lane street's kerb, or in a car park the map draws there? */
-const offMultiLaneKerbs = (x: number, z: number, yaw: number): boolean =>
-  MULTI_LANE_SEGMENTS().every(
-    (s) => Math.abs(s.tx * Math.sin(yaw) + s.tz * Math.cos(yaw)) < Math.cos((20 * Math.PI) / 180) || pairSegmentDistance(x, z, s.a, s.b) >= MULTI_LANE_REACH,
-  ) || CAR_PARKS().some((p) => pointInPairRingEvenOdd(x, z, p.ring));
-
 /**
  * The lanes cars drive (not the deliveries') by their segments' boxes in 16 m cells (`SpatialHash`),
  * on the first car laid: a lane nearer than `reach` to a car has a segment whose box meets the
