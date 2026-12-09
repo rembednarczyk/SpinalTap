@@ -5,7 +5,7 @@ import type { CityKit } from "../city-kit";
 import type { CityProps } from "../city-props";
 import { type Drone, type DroneKind, DRONE_KINDS, type DronePose, droneFleet, dronePose } from "./drone-flight";
 import { type DroneLane, type DroneWorld, planDroneLanes } from "./drone-lanes";
-import { flashLit } from "./drone-lenses";
+import { flashLit, lampGrowth } from "./drone-lenses";
 import { type DroneTemplate, droneTemplates } from "./drone-models";
 import type { LanePlan } from "./lane-planner";
 import { PATROL_LOD, type Patrol, patrolFade, type PatrolLane, type PatrolPose, patrolFleet, patrolPose } from "./patrol-flight";
@@ -91,7 +91,7 @@ const PAD = 4;
  * lanes are planned from the chunks the renderer holds, again as they come and go (`LanePlanner`,
  * ADR-0115 C1); a drone on a lane that stays flies on where it was. No moon shadow, no outline and
  * no glow layer (ADR-0058: one draw call, two with the G-buffer): the lights are bright in the
- * kit's own emissive colour. The low patrols over the pedestrian streets (stage 7b) take slots of
+ * kit's own emissive colour, and from afar they grow to stay light points (`LIGHT_POINT`). The low patrols over the pedestrian streets (stage 7b) take slots of
  * their own in the same mesh, their searchlight stretched to the paving: no draw call more.
  */
 export class DroneViews {
@@ -327,6 +327,7 @@ export class DroneViews {
       this.normals[o + 1] = nsrc[i + 1] as number;
       this.normals[o + 2] = -nx * s + nz * c;
     }
+    this.grow(slot, p, dist, scale);
     this.flash(slot, beat);
     if ("beam" in slot.template && "ground" in p) this.placePool(slot, slot.template, p, dist);
   }
@@ -362,6 +363,24 @@ export class DroneViews {
       this.positions[o] = this.poolScratch[k] as number;
       this.positions[o + 1] = this.poolScratch[k + 1] as number;
       this.positions[o + 2] = this.poolScratch[k + 2] as number;
+    }
+  }
+
+  /**
+   * Each lamp of a slot placed at `p` at least `LIGHT_POINT` across seen from `dist` away: grown about its foot
+   * (`lampGrowth`, by the template's size, so a patrol fading out takes its lamps with it).
+   */
+  private grow(slot: Slot, p: DronePose | PatrolPose, dist: number, scale: number): void {
+    const c = Math.cos(p.yaw);
+    const s = Math.sin(p.yaw);
+    for (const l of slot.template.lamps ?? []) {
+      const k = lampGrowth(l.size, dist);
+      if (k === 1) continue;
+      const [x, y, z] = [l.at[0] * scale, l.at[1] * scale, l.at[2] * scale];
+      const at = [p.x + x * c + z * s, p.y + y, p.z - x * s + z * c] as const;
+      for (let o = (slot.offset + l.from) * 3; o < (slot.offset + l.to) * 3; o += 3) {
+        for (let a = 0; a < 3; a++) this.positions[o + a] = at[a]! + (this.positions[o + a]! - at[a]!) * k;
+      }
     }
   }
 

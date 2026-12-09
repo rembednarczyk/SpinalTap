@@ -2,7 +2,7 @@ import type { Vec3 } from "@seki/core";
 import { type CityKitData, GeometrySink, swatchUv } from "../city-kit-data";
 import type { CityProps } from "../city-props";
 import { type DroneTemplate, boxDrone, propsDrone } from "./drone-models";
-import { type Blink, type DroneFlash, withLenses } from "./drone-lenses";
+import { type Blink, type DroneFlash, type DroneLamp, withLenses } from "./drone-lenses";
 import { PATROL_SCALE } from "./patrol-flight";
 
 /**
@@ -86,7 +86,12 @@ export const patrolTemplates = (data: CityKitData, props: CityProps | null): { r
   const far = boxDrone(data, "patrol");
   // Near: its lights as lenses, the bar's red and blue flashing in turn (`drone-lenses.ts`); near and far its strobes.
   const near = withLenses(data, (props && propsDrone(data, props, "patrol")) ?? far, PATROL_FLASH);
-  return { near: { ...withBeam(data, near), flashes: near.flashes }, far: { ...withBeam(data, far), flashes: far.flashes ?? [] } };
+  // The lamps shrink with the drone (`withBeam`).
+  const small = (lamps: readonly DroneLamp[] = []) => lamps.map((l) => ({ ...l, at: l.at.map((x) => x * PATROL_SCALE) as [number, number, number], size: l.size * PATROL_SCALE }));
+  return {
+    near: { ...withBeam(data, near), flashes: near.flashes, lamps: small(near.lamps) },
+    far: { ...withBeam(data, far), flashes: far.flashes ?? [], lamps: small(far.lamps) },
+  };
 };
 
 /** The patrol's bar, on its top: red and blue in turn, half a cycle apart, 1.6 times a second. */

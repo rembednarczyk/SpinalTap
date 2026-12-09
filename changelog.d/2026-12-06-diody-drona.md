@@ -1,1 +1,1 @@
-Światła dronów są częścią bryły: czerwone na lewym i zielone na prawym obrysie wentylatora, pod kadłubem i belka patrolu na dachu, zamiast osobnych brył obok drona; za każdym światłem pozycyjnym błyska biały stroboskop antykolizyjny, raz na sekundę (G-1155).
+Światła dronów są częścią bryły i widać je z ulicy: czerwone i zielone pod lewym i prawym wentylatorem, duże światło pod kadłubem i belka patrolu na dachu, zamiast osobnych brył obok drona; przy każdym świetle pozycyjnym i pod kadłubem raz na sekundę błyska biały stroboskop antykolizyjny (G-1155).

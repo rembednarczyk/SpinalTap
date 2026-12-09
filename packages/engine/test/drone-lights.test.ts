@@ -33,6 +33,14 @@ const LIGHTS = ["neon-red", "neon-blue", "neon-green", "neon-amber", "neon-pink"
 /** A light's foot no further from the airframe than this (m), and this much room out from its lens (m). */
 const FOOT = 0.03;
 const CLEAR = 0.1;
+/**
+ * What glows of a light, across (m): every lens 8 cm or more (at 30 m over the street a few pixels, G-1155 round 2: a
+ * strobe's dome of 2 cm in its 5 cm lamp was less than one), the belly light, what the street sees of a drone, 15 cm.
+ */
+const GLOW = 0.08;
+const BELLY = 0.15;
+/** A light this many times longer than wide is a strip, read by its length. */
+const STRIP = 3;
 
 interface T {
   readonly positions: Float32Array;
@@ -86,14 +94,16 @@ const rayHit = (o: V, d: V, a: V, b: V, c: V): number => {
 
 interface Light {
   readonly swatch: string;
+  /** The lamp's vertices (its lens and the housing round it), and those that glow. */
   readonly verts: readonly number[];
+  readonly lit: readonly number[];
   readonly min: V;
   readonly max: V;
 }
 
 /**
- * The template's lights (its triangles on a light's swatch, one light per run of triangles sharing corners) and the
- * airframe's triangles: those among the model's own `own` vertices.
+ * The template's lights (its triangles on a light's swatch, one light per run of triangles sharing corners, with the
+ * housing that shares corners with them) and the airframe's triangles: those among the model's own `own` vertices.
  */
 const split = (t: T, own = Infinity): { lights: Light[]; frame: [V, V, V][] } => {
   const p = (v: number): V => [t.positions[v * 3]!, t.positions[v * 3 + 1]!, t.positions[v * 3 + 2]!];
@@ -103,43 +113,46 @@ const split = (t: T, own = Infinity): { lights: Light[]; frame: [V, V, V][] } =>
   const frame: [V, V, V][] = [];
   const parent = new Map<string, string>();
   const find = (k: string): string => (parent.get(k) === k ? k : find(parent.get(k)!));
-  const tris: { key: string; tri: number[]; s: string }[] = [];
+  const tris: { key: string; tri: number[]; s: string | null }[] = [];
   for (let i = 0; i < t.indices.length; i += 3) {
     const tri = [t.indices[i]!, t.indices[i + 1]!, t.indices[i + 2]!];
     if (tri.some((v) => v >= end)) continue;
     const s = swatchOf(tri[0]!);
-    if (!s) {
-      // The airframe is the model's own: a lens's housing (past its vertices) goes where the lens goes, it holds nothing up.
-      if (tri.every((v) => v < own)) frame.push([p(tri[0]!), p(tri[1]!), p(tri[2]!)]);
+    // The airframe is the model's own: a lens's housing (past its vertices) is the lamp's, it holds nothing up.
+    if (!s && tri.every((v) => v < own)) {
+      frame.push([p(tri[0]!), p(tri[1]!), p(tri[2]!)]);
       continue;
     }
-    const keys = tri.map((v) => `${s}:${p(v).map((x) => Math.round(x * 1e4)).join(",")}`);
+    const keys = tri.map((v) => p(v).map((x) => Math.round(x * 1e4)).join(","));
     for (const k of keys) if (!parent.has(k)) parent.set(k, k);
     for (const k of keys.slice(1)) parent.set(find(k), find(keys[0]!));
     tris.push({ key: keys[0]!, tri, s });
   }
-  const groups = new Map<string, { s: string; verts: Set<number> }>();
+  const groups = new Map<string, { s: string | null; verts: Set<number>; lit: Set<number> }>();
   for (const { key, tri, s } of tris) {
-    const g = groups.get(find(key)) ?? { s, verts: new Set<number>() };
+    const g = groups.get(find(key)) ?? { s: null, verts: new Set<number>(), lit: new Set<number>() };
+    g.s = g.s ?? s;
     for (const v of tri) g.verts.add(v);
+    if (s) for (const v of tri) g.lit.add(v);
     groups.set(find(key), g);
   }
-  const lights = [...groups.values()].map(({ s, verts }) => {
+  const lights = [...groups.values()].flatMap(({ s, verts, lit }) => {
     const vs = [...verts];
     const min = [0, 1, 2].map((a) => Math.min(...vs.map((v) => t.positions[v * 3 + a]!))) as unknown as V;
     const max = [0, 1, 2].map((a) => Math.max(...vs.map((v) => t.positions[v * 3 + a]!))) as unknown as V;
-    return { swatch: s, verts: vs, min, max };
+    return s ? [{ swatch: s, verts: vs, lit: [...lit], min, max }] : [];
   });
   return { lights, frame };
 };
 
 /**
- * How far a light's foot is from the airframe, the room out from its other end, and whether it shows: some ray out of
+ * How far a light's foot is off the airframe, the room out from its other end, and whether it shows: some ray out of
  * that end (straight out or 45 degrees off it) leaves the airframe, not a light buried in a box. Its foot: of the six
  * ends of its box, those that are a face (three points apart or more: a box's face, a lens's ring, not a dome's
- * crown), the one whose middle is nearest the airframe; out is from there to the opposite end.
+ * crown), the one whose middle is nearest the airframe; out is from there to the opposite end. `glow`: how wide what
+ * glows of it is across `out`, the narrower way.
  */
-const seat = (t: T, l: Light, frame: readonly [V, V, V][]): { foot: number; room: number; shows: boolean } => {
+const seat = (t: T, l: Light, frame: readonly [V, V, V][]): { foot: number; room: number; shows: boolean; out: V; glow: number } => {
   const p = (v: number): V => [t.positions[v * 3]!, t.positions[v * 3 + 1]!, t.positions[v * 3 + 2]!];
   const near = (q: V) => Math.min(...frame.map(([a, b, c]) => toTriangle(q, a, b, c)));
   const ends = [0, 1, 2].flatMap((axis) =>
@@ -147,7 +160,7 @@ const seat = (t: T, l: Light, frame: readonly [V, V, V][]): { foot: number; room
       const pts = l.verts.filter((v) => Math.abs(p(v)[axis]! - end) < 2e-4).map(p);
       const apart = new Set(pts.map((q) => q.map((x) => Math.round(x * 1e4)).join(","))).size;
       const mid = pts.reduce<V>((a, q) => [a[0] + q[0] / pts.length, a[1] + q[1] / pts.length, a[2] + q[2] / pts.length], [0, 0, 0]);
-      return { axis, k, pts, middle: apart >= 3 ? near(mid) : Infinity, worst: Math.max(...pts.map(near)) };
+      return { axis, k, pts, middle: apart >= 3 ? near(mid) : Infinity };
     }),
   );
   // The face whose middle is nearest the airframe: a strip through a screen stands on the screen, not on its ends.
@@ -159,12 +172,22 @@ const seat = (t: T, l: Light, frame: readonly [V, V, V][]): { foot: number; room
   const centre = top.pts.reduce<V>((a, q) => [a[0] + q[0] / n, a[1] + q[1] / n, a[2] + q[2] / n], [0, 0, 0]);
   const hit = (d: V) => Math.min(...frame.map(([a, b, c]) => rayHit(centre, d, a, b, c)));
   const room = hit(out);
+  // A point of the foot is on the airframe when near it, or sunk: the surface between it and the lens (a lamp's flat
+  // foot under a curved keel); a foot in the air has nothing between.
+  const depth = l.max[foot.axis]! - l.min[foot.axis]!;
+  const sunk = (q: V) => Math.min(...frame.map(([a, b, c]) => rayHit(q, out, a, b, c))) < depth;
+  const worst = Math.max(...foot.pts.map((q) => (sunk(q) ? 0 : near(q))));
   const off = [1, 2].flatMap((s) => [1, -1].map((sg): V => {
     const d = [...out] as [number, number, number];
     d[(foot.axis + s) % 3] = sg;
     return [d[0] / Math.SQRT2, d[1] / Math.SQRT2, d[2] / Math.SQRT2];
   }));
-  return { foot: foot.worst, room, shows: [out, ...off].some((d) => hit(d) === Infinity) };
+  const across = [1, 2].map((s) => {
+    const a = (foot.axis + s) % 3;
+    const xs = l.lit.map((v) => t.positions[v * 3 + a]!);
+    return Math.max(...xs) - Math.min(...xs);
+  });
+  return { foot: worst, room, shows: [out, ...off].some((d) => hit(d) === Infinity), out, glow: Math.min(...across) };
 };
 
 /** Each kind near (from the props and without them) and far, the low patrol's near and far, with the model's own vertices (the rest are lenses). */
@@ -197,6 +220,20 @@ describe("a drone's lights in its body (G-1155)", () => {
         expect(room, `${where}: airframe over the lens`).toBeGreaterThan(CLEAR * k);
         expect(shows, `${where}: buried in the airframe`).toBe(true);
       }
+    });
+
+    it(`lights the ${name} large enough to read from the street: every lens 8 cm, the belly light 15 cm, a strobe under it`, () => {
+      const { lights, frame } = split(t, own);
+      const k = name.startsWith("low patrol") ? 0.6 : 1;
+      const seats = lights.map((l) => ({ l, ...seat(t, l, frame) }));
+      for (const { l, glow } of seats) {
+        const where = `${l.swatch} at ${l.min.map((x, a) => ((x + l.max[a]!) / 2).toFixed(2)).join(",")}`;
+        // To a millimetre: the courier's stripes are 8 cm tall.
+        expect(glow, where).toBeGreaterThan((GLOW - 1e-3) * k);
+      }
+      const down = seats.filter(({ out }) => out[1] === -1);
+      expect(Math.max(...down.filter(({ l }) => l.swatch !== "win-white").map(({ glow }) => glow)), "the belly light").toBeGreaterThan(BELLY * k);
+      expect(down.filter(({ l }) => l.swatch === "win-white").length, "a strobe under the hull").toBeGreaterThanOrEqual(1);
     });
 
     it(`puts the ${name}'s navigation lights red on the left (-x) and green on the right, steady, and flashes its white strobes`, () => {
@@ -247,19 +284,47 @@ describe("the drones' strobes on the game's clock (G-1155)", () => {
   });
 
   /** The drone views over one lane, the eye beside it; `folded()` counts the vertices folded onto the one before (unlit). */
-  const views = () => {
+  const views = (eye = { x: 100, y: 2, z: 30 }) => {
     const scene = new Scene(new NullEngine());
     const kit = new CityKit(scene, new ToonMaterials(scene), null, data, { labels: false });
     const world: DroneWorld = { axes: [], roads: [], buildings: [], groundAt: () => 0 };
-    const v = new DroneViews({ scene, kit: () => kit, props: () => props, world: () => world, eye: () => ({ x: 100, y: 2, z: 30 }), quality: "high", plan: () => [LANE] });
+    const v = new DroneViews({ scene, kit: () => kit, props: () => props, world: () => world, eye: () => eye, quality: "high", plan: () => [LANE] });
+    const mesh = () => scene.meshes.find((m) => m.name === "drones")!;
     const folded = (): number => {
-      const pos = scene.meshes.find((m) => m.name === "drones")!.getVerticesData(VertexBuffer.PositionKind)!;
+      const pos = mesh().getVerticesData(VertexBuffer.PositionKind)!;
       let n = 0;
       for (let i = 3; i < pos.length; i += 3) if (pos[i] === pos[i - 3] && pos[i + 1] === pos[i - 2] && pos[i + 2] === pos[i - 1]) n++;
       return n;
     };
-    return { v, folded };
+    /** The drawn mesh as a template: what `split` reads. */
+    const drawn = (): T => {
+      const m = mesh();
+      const positions = Float32Array.from(m.getVerticesData(VertexBuffer.PositionKind)!);
+      return { positions, uvs: Float32Array.from(m.getVerticesData(VertexBuffer.UVKind)!), indices: Uint32Array.from(m.getIndices()!), vertexCount: positions.length / 3 };
+    };
+    return { v, folded, drawn };
   };
+
+  it("keeps every lamp a light point seen from the street, 4 milliradians across or more out to 65 m", () => {
+    // The eye on the ground 30 m under the lane, 25 m off it: the drones 39 m away and more.
+    const eye = { x: 100, y: 0, z: 25 };
+    const { v, drawn } = views(eye);
+    for (let f = 0; f < 10; f++) v.update(1 / 30, false);
+    const t = drawn();
+    let seen = 0;
+    for (const l of split(t).lights) {
+      const xs = [0, 1, 2].map((a) => l.lit.map((k) => t.positions[k * 3 + a]!));
+      const [, mid, high] = xs.map((x) => Math.max(...x) - Math.min(...x)).sort((a, b) => a - b);
+      // Unlit (folded to a point) or a strip (read by its length): not a lamp to see.
+      if (high! < 1e-6 || high! > STRIP * mid!) continue;
+      const at = xs.map((x) => x.reduce((a, b) => a + b, 0) / x.length);
+      const dist = Math.hypot(at[0]! - eye.x, at[1]! - eye.y, at[2]! - eye.z);
+      if (dist > 65) continue;
+      seen++;
+      expect(mid! / dist, `${l.swatch} ${dist.toFixed(0)} m away`).toBeGreaterThanOrEqual(0.004);
+    }
+    expect(seen, "lamps in sight").toBeGreaterThanOrEqual(5);
+  });
 
   it("turns the canyon drones' strobes on and off as the game's time runs, held in the reference still, the same on every run", () => {
     const runs = [views(), views()].map(({ v, folded }) => {

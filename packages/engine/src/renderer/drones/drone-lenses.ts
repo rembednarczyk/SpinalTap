@@ -23,7 +23,29 @@ export interface DroneTemplate {
   readonly vertexCount: number;
   /** The lights that flash (their vertex ranges), none when absent. */
   readonly flashes?: readonly DroneFlash[];
+  /** The lamps that stay light points from afar (`LIGHT_POINT`), none when absent. */
+  readonly lamps?: readonly DroneLamp[];
 }
+
+/** A lamp's glowing part: a range of the template's vertices, the point on its foot it grows from, how wide it is (m). */
+export interface DroneLamp {
+  readonly from: number;
+  readonly to: number;
+  readonly at: readonly [number, number, number];
+  readonly size: number;
+}
+
+/**
+ * The narrowest a lamp is seen (radians, some 8 px of a 1400 px wide view, 4 of a phone's): further than its size
+ * allows, the views grow it about its foot, as a flight simulator's light points stay visible at range (G-1155: a
+ * drone's lamps at 50 m over the street were a pixel or two, nothing).
+ */
+export const LIGHT_POINT = 0.008;
+/** No lamp grows past this (m), a sixth of a drone: further still it shrinks with the drone. */
+const LIGHT_POINT_MAX = 0.6;
+
+/** How much a lamp of `size` (m) grows at `dist` (m) to stay a light point. */
+export const lampGrowth = (size: number, dist: number): number => Math.max(1, Math.min(dist * LIGHT_POINT, LIGHT_POINT_MAX) / size);
 
 /** How a light flashes: `hz` times a second, lit for `duty` of each cycle from `phase` in it. */
 export interface Blink {
@@ -42,6 +64,7 @@ export interface DroneFlash extends Blink {
 
 export interface LensedTemplate extends DroneTemplate {
   readonly flashes: readonly DroneFlash[];
+  readonly lamps: readonly DroneLamp[];
 }
 
 /** The anti-collision strobes' swatch: the cold white of the lit windows. */
@@ -60,9 +83,15 @@ const LIGHTS: ReadonlySet<string> = new Set(["neon-red", "neon-blue", "neon-gree
 /** Segments round a lens and its rings up (a dome of a few steps reads round at a drone's size). */
 const SEG = 12;
 const RINGS = 3;
-/** The housing's ring: this much wider than the lens (on the old light's footprint), this tall, on the kit's dark trim. */
-const RIM = 0.015;
-const RIM_H = 0.012;
+/**
+ * The housing's ring round the lens, on the kit's dark trim: this much of the lamp's smaller half size wide, at least
+ * this tall. Its dome: as tall as `LENS_DOME` of that half size, on the ring's top (G-1155, round 2: a fixed 1.5 cm ring
+ * left a strobe's dome a fifth of its lamp, and a dome from the foot up stood mostly inside the airframe).
+ */
+const RIM = 0.15;
+const RIM_H = 0.004;
+/** Shared with the lamps' makers (`boxDrone`, tools/city_drones.py `DOME`): they stand out by the dome's height. */
+export const LENS_DOME = 0.4;
 /** A light this many times longer than wide is a strip, not a lamp. */
 const STRIP = 3;
 
@@ -146,16 +175,20 @@ interface Out {
 }
 
 /**
- * A light's lens: the housing ring on its foot (its side toward the airframe along `axis`), the dome out to its other
- * side, over its footprint less the ring. Returns where its dome starts (what flashes: the housing stays).
+ * A light's lens: the housing ring from its foot (its side toward the airframe along `axis`) up to the dome, the dome
+ * on top out to its other side, over its footprint less the ring. Returns its dome as a lamp (what flashes and grows
+ * from afar: the housing stays).
  */
-const addLens = (o: Out, l: Light, axis: number, out: number, uv: readonly [number, number], trim: readonly [number, number]): number => {
+const addLens = (o: Out, l: Light, axis: number, out: number, uv: readonly [number, number], trim: readonly [number, number]): DroneLamp => {
   const [ua, va] = [(axis + 1) % 3, (axis + 2) % 3];
   const c = [0, 1, 2].map((a) => (l.min[a]! + l.max[a]!) / 2);
-  const ru = Math.max((l.max[ua]! - l.min[ua]!) / 2 - RIM, 0.01);
-  const rv = Math.max((l.max[va]! - l.min[va]!) / 2 - RIM, 0.01);
+  const [hu, hv] = [(l.max[ua]! - l.min[ua]!) / 2, (l.max[va]! - l.min[va]!) / 2];
+  const rim = RIM * Math.min(hu, hv);
+  const [ru, rv] = [hu - rim, hv - rim];
   // No taller than the light it replaces: the ring and the dome within its box, so the drone keeps its size.
-  const h = Math.max(l.max[axis]! - l.min[axis]! - RIM_H, 0.01);
+  const depth = l.max[axis]! - l.min[axis]!;
+  const h = Math.min(LENS_DOME * Math.min(hu, hv), depth - RIM_H);
+  const ringH = depth - h;
   const foot = out > 0 ? l.min[axis]! : l.max[axis]!;
   /** A vertex at `w` out from the foot and (u, v) across, its normal (nw out, nu, nv across). */
   const vert = (w: number, u: number, v: number, nw: number, nu: number, nv: number, t: readonly [number, number]): number => {
@@ -183,16 +216,23 @@ const addLens = (o: Out, l: Light, axis: number, out: number, uv: readonly [numb
     if (n[0]! * N(0) + n[1]! * N(1) + n[2]! * N(2) > 0) o.ind.push(a, d, b);
     else o.ind.push(a, b, d);
   };
-  // The housing: a dark ring a little wider than the lens, as tall as a bezel.
+  // The housing: a dark ring a little wider than the lens, from the foot up to the dome.
   for (let k = 0; k < SEG; k++) {
     const [a0, a1] = [(k / SEG) * 2 * Math.PI, ((k + 1) / SEG) * 2 * Math.PI];
     const [c0, s0, c1, s1] = [Math.cos(a0), Math.sin(a0), Math.cos(a1), Math.sin(a1)];
-    const p0 = vert(0, (ru + RIM) * c0, (rv + RIM) * s0, 0, c0, s0, trim);
-    const p1 = vert(0, (ru + RIM) * c1, (rv + RIM) * s1, 0, c1, s1, trim);
-    const p2 = vert(RIM_H, (ru + RIM) * c1, (rv + RIM) * s1, 0, c1, s1, trim);
-    const p3 = vert(RIM_H, (ru + RIM) * c0, (rv + RIM) * s0, 0, c0, s0, trim);
+    const p0 = vert(0, hu * c0, hv * s0, 0, c0, s0, trim);
+    const p1 = vert(0, hu * c1, hv * s1, 0, c1, s1, trim);
+    const p2 = vert(ringH, hu * c1, hv * s1, 0, c1, s1, trim);
+    const p3 = vert(ringH, hu * c0, hv * s0, 0, c0, s0, trim);
     tri(p0, p1, p2);
     tri(p0, p2, p3);
+    // Its top, the bezel between the ring and the lens.
+    const q0 = vert(ringH, hu * c0, hv * s0, 1, 0, 0, trim);
+    const q1 = vert(ringH, hu * c1, hv * s1, 1, 0, 0, trim);
+    const q2 = vert(ringH, ru * c1, rv * s1, 1, 0, 0, trim);
+    const q3 = vert(ringH, ru * c0, rv * s0, 1, 0, 0, trim);
+    tri(q0, q1, q2);
+    tri(q0, q2, q3);
   }
   // The lens: rings of a dome (a quarter circle in profile), from the ring's top to its crown.
   const dome = o.pos.length / 3;
@@ -200,7 +240,7 @@ const addLens = (o: Out, l: Light, axis: number, out: number, uv: readonly [numb
   for (let r = 0; r <= RINGS; r++) {
     const a = (r / RINGS) * (Math.PI / 2);
     const [k, up] = [Math.cos(a), Math.sin(a)];
-    rings.push(Array.from({ length: SEG }, (_, s) => (s / SEG) * 2 * Math.PI).map((b) => vert(RIM_H + h * up, ru * k * Math.cos(b), rv * k * Math.sin(b), up, k * Math.cos(b), k * Math.sin(b), uv)));
+    rings.push(Array.from({ length: SEG }, (_, s) => (s / SEG) * 2 * Math.PI).map((b) => vert(ringH + h * up, ru * k * Math.cos(b), rv * k * Math.sin(b), up, k * Math.cos(b), k * Math.sin(b), uv)));
   }
   for (let r = 0; r < RINGS; r++) {
     for (let s = 0; s < SEG; s++) {
@@ -210,7 +250,9 @@ const addLens = (o: Out, l: Light, axis: number, out: number, uv: readonly [numb
       tri(b, d, c2);
     }
   }
-  return dome;
+  const at = [c[0]!, c[1]!, c[2]!] as [number, number, number];
+  at[axis] = foot + out * ringH;
+  return { from: dome, to: o.pos.length / 3, at, size: 2 * Math.min(ru, rv) };
 };
 
 /**
@@ -228,6 +270,7 @@ export const withLenses = (data: CityKitData, t: DroneTemplate, flash: Readonly<
     hi = Math.max(hi, t.positions[i]!);
   }
   const flashes: DroneFlash[] = [];
+  const lamps: DroneLamp[] = [];
   for (const l of lights) {
     const c: V = [(l.min[0] + l.max[0]) / 2, (l.min[1] + l.max[1]) / 2, (l.min[2] + l.max[2]) / 2];
     // A closed box: a strip when long and thin, else a lamp looking along its thinnest side away from the middle.
@@ -242,10 +285,11 @@ export const withLenses = (data: CityKitData, t: DroneTemplate, flash: Readonly<
       }
       foot = { axis, out: c[axis]! >= (axis === 1 ? (lo + hi) / 2 : 0) ? 1 : -1 };
     }
-    const dome = addLens(o, l, foot.axis, foot.out, swatchUv(data, l.swatch), trim);
+    const lamp = addLens(o, l, foot.axis, foot.out, swatchUv(data, l.swatch), trim);
+    lamps.push(lamp);
     const blink = l.swatch === STROBE_SWATCH ? STROBE : flash[l.swatch];
     const onTop = c[1] > lo + 0.7 * (hi - lo);
-    if (blink && (!blink.top || onTop)) flashes.push({ ...blink, from: dome, to: o.pos.length / 3 });
+    if (blink && (!blink.top || onTop)) flashes.push({ ...blink, from: lamp.from, to: lamp.to });
   }
   return {
     positions: Float32Array.from(o.pos),
@@ -255,5 +299,6 @@ export const withLenses = (data: CityKitData, t: DroneTemplate, flash: Readonly<
     indices: Uint32Array.from(o.ind),
     vertexCount: o.pos.length / 3,
     flashes,
+    lamps,
   };
 };

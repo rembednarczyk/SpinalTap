@@ -4,9 +4,10 @@ kit's swatch palette like the other props files (the engine loads it after them 
 One airframe for all three kinds: Berk Gedik's Cyberpunk Drone Concept Design (CC-BY 4.0, E4 of the user's second
 pack, docs/plany/assety-paczka-2.md): a hull between two ducted fans, front to +Z. Each kind gets its livery from
 the hull's role, its lights set into the airframe (G-1155: found on it by rays, not hung beside it) after aviation's
-lights (FAA AC 20-30, EASA CS-23): steady red on the left (+X, glTF's frame facing +Z) and green on the right, on the
-fans' outer rims, a white anti-collision strobe aft of each (the engine flashes it), a light under its hull in the
-kind's colour, and its own gear, drawn here as boxes, style `drone-<kind>`:
+lights (FAA AC 20-30, EASA CS-23): steady red on the left (+X, glTF's frame facing +Z) and green on the right, under
+the fans' rims at their outer edge, a white anti-collision strobe aft of each (the engine flashes it), a light under
+its hull in the kind's colour and a white strobe aft of it, all looking down to the street, and its own gear, drawn
+here as boxes, style `drone-<kind>`:
 - `drone-patrol`: police or corporate patrol (Tessen), a silver hull with a red and blue light bar on top;
 - `drone-delivery`: a courier, an amber hull with a dark teal parcel hung under it;
 - `drone-ad`: an advertising drone, a dark hull with a screen hung under it (neon stripes on a black face, both
@@ -137,11 +138,17 @@ def ray_hit(P, o, d):
     return float(t[hit].min()) if hit.any() else None
 
 
-# A light's housing sinks this far into the airframe under all its footprint, and its lens stands this far proud of it.
-SINK, PROUD = 0.01, 0.02
-# Half sizes of the lenses, (up, along) the fan's outer rim: the navigation light and the white strobe just aft of it,
-# a wingtip's pair; the belly light's (across, along) the keel. Each goes where its part is flattest.
-NAV, STROBE, BELLY_HALF = (0.022, 0.045), (0.018, 0.028), (0.035, 0.09)
+# A light's housing sinks this far into the airframe under all its footprint.
+SINK = 0.01
+# The lens's dome is as tall as this much of the lamp's smaller half size (`LENS_DOME`, drone-lenses.ts).
+DOME = 0.4
+# Half sizes of the lamps, all looking down to the street, (across, along): under each fan's rim at its outer edge the
+# navigation light and the white strobe just aft of it, a wingtip's pair; under the keel the belly light and the
+# strobe aft of it. A dome 8 cm across or more: at 30 m over the street a few pixels, not one (G-1155, round 2: lamps
+# of 4 to 7 cm read as nothing; the rim's outer face is a ridge, a lamp that size on it a pod).
+NAV, STROBE, BELLY_HALF, BELLY_STROBE = (0.05, 0.08), (0.05, 0.05), (0.12, 0.2), (0.08, 0.08)
+# How uneven the rim may be under a lamp (m): flatter, it reads as set in.
+FLAT = 0.03
 # Half the hull's roof the patrol's light bar stands on, (across, along).
 ROOF_HALF = (0.18, 0.15)
 
@@ -190,49 +197,56 @@ def unevenness(P, axis, side, centre, half):
     return float('inf') if None in s else max(s) - min(s)
 
 
+def proud(half):
+    """How far a lamp of half sizes `half` stands out of the surface's furthest point: its dome's height and a bezel of
+    `SINK`, so all its lens is out of the airframe."""
+    return SINK + DOME * min(half)
+
+
 def seated(P, axis, side, centre, half):
     """A light's box on the airframe P, looking out along `axis` to `side` (+1 or -1) at `centre`, `half` its half
-    size across: its foot `SINK` under the surface all over its footprint, its lens `PROUD` over the surface's furthest
+    size across: its foot `SINK` under the surface all over its footprint, its top `proud` over the surface's furthest
     point out, its foot face left open."""
     s = surface(P, axis, side, centre, half)
     if None in s:
         raise ValueError(f'light at {centre} off the airframe')
     u, v = [a for a in range(3) if a != axis]
     lo, hi = np.zeros(3), np.zeros(3)
-    ends = (min(s, key=lambda x: side * x) - side * SINK, max(s, key=lambda x: side * x) + side * PROUD)
+    ends = (min(s, key=lambda x: side * x) - side * SINK, max(s, key=lambda x: side * x) + side * proud(half))
     lo[axis], hi[axis] = min(ends), max(ends)
     lo[u], hi[u] = centre[0] - half[0], centre[0] + half[0]
     lo[v], hi[v] = centre[1] - half[1], centre[1] + half[1]
     return open_box(lo, hi, axis, side)
 
 
-def rim(P, side, z):
-    """The height (Y) where the fan's outer rim on `side` stands furthest out at `z`: the middle of its outermost band."""
-    ys = np.arange(P[:, :, 1].min(), P[:, :, 1].max(), 0.005)
-    xs = np.array([(10.0 - t) if t is not None else -1 for t in (ray_hit(P, np.array([side * 10.0, y, z]), np.array([-side, 0.0, 0.0])) for y in ys)])
-    return float(ys[xs > xs.max() - 0.005].mean())
+def under_rim(P, side):
+    """Under the fan's rim on `side` (+1: +X) the navigation light and the strobe aft of it, (centre (x, z), half): as
+    far out as the rim is `FLAT` under both, there the flattest."""
+    gap = NAV[1] + STROBE[1] + 0.01
+    edge = float((side * P[:, :, 0]).max())
+    for x in np.arange(edge - NAV[0] - 0.01, edge - 0.4, -0.01):
+        u, z = min((max(unevenness(P, 1, -1, (side * x, z), NAV), unevenness(P, 1, -1, (side * x, z - gap), STROBE)), z) for z in np.arange(-0.3, 0.2, 0.01))
+        if u <= FLAT:
+            return [((side * x, z), NAV), ((side * x, z - gap), STROBE)]
+    raise ValueError(f'no flat rim on {side}')
 
 
 def lights(P, belly):
-    """The airframe's own lights set into it, (triangles, role): on each fan's outer rim, where it is flattest, its
-    navigation light (red on the left, +X) and the white strobe just aft of it, and under the hull, where the keel is
-    flattest, the light in the kind's colour `belly`."""
+    """The airframe's own lights set into it, all looking down, (triangles, role): under each fan's rim at its outer
+    edge its navigation light (red on the left, +X) and the white strobe just aft of it, and under the hull, where the
+    keel is flattest, the light in the kind's colour `belly` and aft of it a white strobe (aviation's lower beacon)."""
     out = []
-    gap = NAV[1] + STROBE[1] + 0.01
     for side, role in ((1, 'neon-red'), (-1, 'neon-green')):
-        def pair(z):
-            return [((rim(P, side, at), at), half) for at, half in ((z, NAV), (z - gap, STROBE))]
-
-        z = min(np.arange(-0.3, 0.05, 0.01), key=lambda z: max(unevenness(P, 0, side, c, h) for c, h in pair(z)))
-        out += [(seated(P, 0, side, c, h), r) for (c, h), r in zip(pair(z), (role, 'win-white'))]
-    z = min(np.arange(0.2, 0.46, 0.01), key=lambda z: unevenness(P, 1, -1, (0.0, z), BELLY_HALF))
-    return out + [(seated(P, 1, -1, (0.0, z), BELLY_HALF), belly)]
+        out += [(seated(P, 1, -1, c, h), r) for (c, h), r in zip(under_rim(P, side), (role, 'win-white'))]
+    for (lo, hi), half, role in (((0.2, 0.46), BELLY_HALF, belly), ((-0.45, -0.1), BELLY_STROBE, 'win-white')):
+        z = min(np.arange(lo, hi, 0.01), key=lambda z: unevenness(P, 1, -1, (0.0, z), half))
+        out += [(seated(P, 1, -1, (0.0, z), half), role)]
+    return out
 
 
 def drone(kind, P0, roles0):
     """The kind's model: the airframe in its livery over its gear, its lights set into it, (triangles, roles)."""
-    # Narrower by the navigation lights standing out of the rims: the drone keeps its width.
-    P = fit_frame(P0, FRAME[kind] - 2 * (PROUD + SINK))
+    P = fit_frame(P0, FRAME[kind])
     roles = [HULL[kind] if r == 'hull' else r for r in roles0]
     w, h, l = SIZE[kind]
     frame_h = float(P.reshape(-1, 3)[:, 1].max())
