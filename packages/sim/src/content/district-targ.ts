@@ -8,7 +8,7 @@ import { turnLocal } from "./lublin/furniture";
 import { inBuilding, nearestWall } from "./lublin/places";
 import { onRoad } from "./lublin/roads";
 import { groundY } from "./lublin/terrain";
-import { METRO_STATIONS } from "./metro";
+import { METRO_ENTRANCE_SITES } from "./metro";
 import { PLAC_ZAMKOWY_AREA, PLAC_ZAMKOWY_METRO, PLAC_ZAMKOWY_STALLS } from "./plac-zamkowy-detail";
 import { PO_FARZE_LAMPS } from "./po-farze-detail";
 import { streetPropsNear } from "./street-props";
@@ -162,10 +162,10 @@ export const HEBI_LAMPS: readonly SceneLampGroup[] = lazyArray(() =>
 /**
  * Over the metro pavilion B's opening by the Dworzec Autobusowy (entrance B of Targ, ADR-0071; its outline opens to the
  * south, -z), on its front, facing out of it: the green lamp as at Plac Zamkowy's (`rd-pz-metro-lamp`). Null without the
- * pavilion. Found on the first call (ADR-0115 B3b3b2c): the pavilion stands on the terrain.
+ * pavilion. From the pavilion's spot alone (ADR-0115 B3c3b): no pavilion is built for it, the quay's neither.
  */
 export const dworzecMetro = lazy((): { readonly at: { readonly x: number; readonly z: number }; readonly yaw: number } | null => {
-  const b = METRO_STATIONS.flatMap((s) => s.entrances).find((e) => e.name === "Dworzec Autobusowy")?.outline;
+  const b = METRO_ENTRANCE_SITES.find((e) => e.name === "Dworzec Autobusowy")?.outline;
   return b ? { at: { x: (b.minX + b.maxX) / 2, z: b.minZ - 0.02 }, yaw: Math.PI } : null;
 });
 
@@ -174,10 +174,10 @@ export const DWORZEC_METRO_DETAIL: readonly StreetPropItem[] = lazyArray(() => {
   return m ? [{ prop: "room-detail", x: m.at.x, y: groundY(m.at.x, m.at.z), z: m.at.z, yaw: m.yaw, variant: roomDetailShape("rd-pz-metro-lamp") }] : [];
 });
 
-/** The way down at the pavilion B marked green, on within 40 m of it. */
+/** The way down at the pavilion B marked green, on within 40 m of it; its light on the terrain made on its first read (ADR-0115 B3c3b). */
 export const DWORZEC_METRO_LAMPS: readonly SceneLampGroup[] = lazyArray(() => {
   const m = dworzecMetro();
-  return m ? [{ id: "targ-dworzec-metro", centre: m.at, near: 40, lamps: [metroLight("targ-dworzec-metro", m.at, m.yaw)] }] : [];
+  return m ? [lampGroup("targ-dworzec-metro", m.at, 40, () => [metroLight("targ-dworzec-metro", m.at, m.yaw)])] : [];
 });
 
 /**
