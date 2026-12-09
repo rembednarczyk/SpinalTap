@@ -1,17 +1,22 @@
 import { FIGURE_HOSTS, FIGURE_REACH, SITE_CABIN, SpatialHash, type StreetPropItem, figureLayout, siteCabinStacked, isSitting, seatAt, segmentDistance } from "@seki/core";
 import { TERRITORY_ACTORS } from "./territory-groups";
 import type { ActorDef, Rect, StaticProp } from "./builders";
-import { DISTRICT_M0_ACTORS, DISTRICT_M0_PROPS } from "./district-m0";
-import { KANAL_ACTORS, KANAL_PROPS } from "./district-kanal";
-import { ALCHEMIA_MARKET_ACTORS, ALCHEMIA_MARKET_PROPS } from "./alchemia/market";
+import { DISTRICT_M0_ACTORS } from "./district-m0";
+import { KANAL_ACTORS } from "./district-kanal";
+import { ALCHEMIA_MARKET_ACTORS } from "./alchemia/market";
+import { GAME_SCENES } from "./game-scenes";
 import { SELLER_ACTORS } from "./alchemia/sellers";
 import { CASTLE_ACT3_ACTORS } from "./castle-act3";
 import { FAITHFUL_ACTORS } from "./faithful-hologram";
 import { FRONT_FOOTPRINTS, L2_SLABS } from "./alchemia/front";
 import { ARCADE_FRONT } from "./alchemia/arcade-front";
-import { W3_ACTORS, W3_PROPS } from "./tessen-w3";
+import { W3_ACTORS } from "./tessen-w3";
 import { METRO_FOOTPRINTS } from "./metro";
-import { CLEARED_BUILDINGS, MAP_CHUNKS, PASSAGES } from "./lublin/sites";
+import { CLEARED_BUILDINGS, HAND_PASSAGES, MAP_CHUNKS, PASSAGES, PASSAGE_OVERHANG, mapPassagesOf } from "./lublin/sites";
+import type { PassageSite } from "./lublin/gate-passages";
+import { MAP_REACH } from "./lublin/map-chunks";
+import { chunksNearPoint, perChunk } from "./lublin/chunk-reach";
+import type { LublinChunkData } from "./lublin/types";
 import { inBuilding } from "./lublin/places";
 import { groundY } from "./lublin/terrain";
 import { LUBLIN_STREET_PROPS } from "./lublin";
@@ -28,7 +33,7 @@ import { lazy, lazyArray, lazyRecord } from "./lazy";
 const distanceToRect = (x: number, z: number, r: Rect): number => Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
 
 /** What the game adds to the map, in the order its entity ids are reserved; on first use (ADR-0115 B3b3b), as its parts read the map. */
-export const GAME_PROPS: readonly StaticProp[] = lazyArray(() => [...DISTRICT_M0_PROPS, ...KANAL_PROPS, ...ALCHEMIA_MARKET_PROPS, ...W3_PROPS]);
+export const GAME_PROPS: readonly StaticProp[] = lazyArray(() => GAME_SCENES.flatMap((s) => s.props));
 // The gangs' groups (ADR-0091 stage 4) last, so the ids of the actors before them stay; Alchemia's sellers (ADR-0101) after them.
 // The side jobs' people (ADR-0108) before the sellers, who stay last (none of them shares a chunk with the sellers).
 export const GAME_ACTORS: readonly ActorDef[] = [
@@ -48,12 +53,15 @@ const FURNITURE_CLEARANCE = 1.2;
 /** A block whose top lies more than this under the ground is buried (W-3's culvert under the terrace): it clears nothing on the surface. */
 const BURIED = 0.3;
 
-const gameBlocks = (): readonly Rect[] =>
-  GAME_PROPS.flatMap((p) =>
+/** A scene's blocks on the surface, by their footprints (in its site, `game-scenes.ts`). */
+const blocksOf = (props: readonly StaticProp[]): Rect[] =>
+  props.flatMap((p) =>
     p.view.kind === "block" && p.center.y + p.view.size.y / 2 >= groundY(p.center.x, p.center.z) - BURIED
       ? [{ minX: p.center.x - p.view.size.x / 2, maxX: p.center.x + p.view.size.x / 2, minZ: p.center.z - p.view.size.z / 2, maxZ: p.center.z + p.view.size.z / 2 }]
       : [],
-  ).concat(METRO_FOOTPRINTS, FRONT_FOOTPRINTS);
+  );
+/** The footprints kept clear that stand on no scene's props: the metro's pavilions and Alchemia's front, known from the plan alone. */
+const planBlocks = (): readonly Rect[] => [...METRO_FOOTPRINTS, ...FRONT_FOOTPRINTS];
 
 type Pt = { readonly x: number; readonly z: number };
 
@@ -76,17 +84,35 @@ const CASTLE_WALK: readonly Pt[] = [
   { x: 741, z: 327 },
 ];
 
-/** Ways the content walks in straight lines (the night drinker's to the bar, the gates' passages): no furniture on them. */
-const keepClear = (): readonly (readonly [Pt, Pt])[] => [
-  ...DRINKER_SITES.flatMap((site) => {
+type Way = readonly [Pt, Pt];
+/** A passage's line as a way kept clear. */
+const passageWay = (p: PassageSite): Way => [p.from, p.to];
+/** The night drinker's ways to the bar, from the plan. */
+const drinkerWays = (): Way[] =>
+  DRINKER_SITES.flatMap((site) => {
     const way = drinkerWay(site) ?? [];
     return way.slice(1).map((p, k) => [way[k] as Pt, p] as const);
-  }),
-  ...PASSAGES.map((p) => [p.from, p.to] as const),
-  // The way from the deptak across Plac Łokietka into Brama Krakowska.
-  ...GATE_WALK.slice(1).map((p, k) => [GATE_WALK[k] as Pt, p] as const),
-  ...CASTLE_WALK.slice(1).map((p, k) => [CASTLE_WALK[k] as Pt, p] as const),
-];
+  });
+/** The walks by hand: from the deptak across Plac Łokietka into Brama Krakowska, from Brama Grodzka to aleja Tysiąclecia. */
+const handWalks = (): Way[] => [...GATE_WALK.slice(1).map((p, k) => [GATE_WALK[k] as Pt, p] as const), ...CASTLE_WALK.slice(1).map((p, k) => [CASTLE_WALK[k] as Pt, p] as const)];
+
+/** Ways the content walks in straight lines (the night drinker's to the bar, the gates' passages): no furniture on them. The whole city's, for the tests. */
+const keepClear = (): readonly Way[] => [...drinkerWays(), ...PASSAGES.map(passageWay), ...handWalks()];
+
+/**
+ * The chunks whose map passages may come within `r` of a point (ADR-0115 B3c2b): a passage's corridor lies within
+ * `PASSAGE_OVERHANG` of its chunk's bounds (tested), so a place reads the passages of the chunks round it alone.
+ */
+const passageChunks = chunksNearPoint(MAP_REACH, PASSAGE_OVERHANG, 4);
+
+/** Does a thing of radius `r` at (x, z) reach into the passage `p`: within half its width (and 0.3 m) of its axis, between its ends? */
+const intoPassage = (p: PassageSite, x: number, z: number, r: number): boolean => {
+  const len = Math.hypot(p.to.x - p.from.x, p.to.z - p.from.z);
+  const [ux, uz] = [(p.to.x - p.from.x) / len, (p.to.z - p.from.z) / len];
+  const s = (x - p.from.x) * ux + (z - p.from.z) * uz;
+  const off = (x - p.from.x) * uz - (z - p.from.z) * ux;
+  return s >= 0 && s <= len && Math.abs(off) < p.width / 2 + r + 0.3;
+};
 
 /**
  * Does a thing of radius `r` at (x, z), under a building, reach into a passage through it: within
@@ -94,42 +120,43 @@ const keepClear = (): readonly (readonly [Pt, Pt])[] => [
  * passage's axis (Brama Grodzka, G-136), so the wall lanterns under the vault go by the passage.
  */
 const inPassage = (x: number, z: number, r: number): boolean =>
-  inBuilding(x, z) &&
-  PASSAGES.some((p) => {
-    const len = Math.hypot(p.to.x - p.from.x, p.to.z - p.from.z);
-    const [ux, uz] = [(p.to.x - p.from.x) / len, (p.to.z - p.from.z) / len];
-    const s = (x - p.from.x) * ux + (z - p.from.z) * uz;
-    const off = (x - p.from.x) * uz - (z - p.from.z) * ux;
-    return s >= 0 && s <= len && Math.abs(off) < p.width / 2 + r + 0.3;
-  });
+  inBuilding(x, z) && (HAND_PASSAGES.some((p) => intoPassage(p, x, z, r)) || passageChunks(x, z, r).some((c) => mapPassagesOf(c).some((p) => intoPassage(p, x, z, r))));
 
 /** Edge of a cell of `clearGrids` (m). */
 const CLEAR_CELL = 16;
 
+const rectGrid = (list: readonly Rect[]): SpatialHash<Rect> => {
+  const grid = new SpatialHash<Rect>(CLEAR_CELL);
+  for (const r of list) grid.insert(r, r.minX, r.minZ, r.maxX, r.maxZ);
+  return grid;
+};
+const wayGrid = (list: readonly Way[]): SpatialHash<Way> => {
+  const grid = new SpatialHash<Way>(CLEAR_CELL);
+  for (const w of list) grid.insert(w, Math.min(w[0].x, w[1].x), Math.min(w[0].z, w[1].z), Math.max(w[0].x, w[1].x), Math.max(w[0].z, w[1].z));
+  return grid;
+};
+
 /**
- * What `clearOfGame` keeps clear of, by their boxes in 16 m cells: the Spatial Partition of "Game
- * Programming Patterns" (`SpatialHash`), built on first use (Lazy Load, ADR-0114 E1b). A thing
- * nearer than `d` to a box lies in its box grown by `d`, so the query of the square `d` round the
- * point visits every one the scan over all of them would find: the same answer from the few near it.
+ * What `clearOfGame` keeps clear of that the plan knows without the map's chunks, by their boxes in 16 m cells: the
+ * Spatial Partition of "Game Programming Patterns" (`SpatialHash`), built on first use (Lazy Load, ADR-0114 E1b). A
+ * thing nearer than `d` to a box lies in its box grown by `d`, so the query of the square `d` round the point visits
+ * every one the scan over all of them would find: the same answer from the few near it. The scenes' blocks and the
+ * map's passages are kept by scene and by chunk (ADR-0115 B3c2b): `sceneBlocks`, `passageChunks`.
  */
 const clearGrids = lazy(() => {
-  const parts = gameClearance();
-  const rects = (list: readonly Rect[]) => {
-    const grid = new SpatialHash<Rect>(CLEAR_CELL);
-    for (const r of list) grid.insert(r, r.minX, r.minZ, r.maxX, r.maxZ);
-    return grid;
-  };
   const actors = new SpatialHash<Pt>(CLEAR_CELL);
-  for (const a of parts.actors) actors.insertPoint(a, a.x, a.z);
-  const ways = new SpatialHash<readonly [Pt, Pt]>(CLEAR_CELL);
-  for (const w of parts.ways) ways.insert(w, Math.min(w[0].x, w[1].x), Math.min(w[0].z, w[1].z), Math.max(w[0].x, w[1].x), Math.max(w[0].z, w[1].z));
-  return { cleared: rects(parts.cleared), blocks: rects(parts.blocks), actors, ways };
+  for (const a of GAME_ACTORS) actors.insertPoint(a.spawn.position, a.spawn.position.x, a.spawn.position.z);
+  return { cleared: rectGrid(CLEARED_BUILDINGS), blocks: rectGrid(planBlocks()), actors, ways: wayGrid([...drinkerWays(), ...HAND_PASSAGES.map(passageWay), ...handWalks()]) };
 });
+/** A scene's blocks in a grid, made the first time a thing near its site asks (its props on their terrain). */
+const sceneBlocks = GAME_SCENES.map((s) => lazy(() => rectGrid(blocksOf(s.props))));
+/** A chunk's map passages' lines in a grid, made the first time a thing near it asks. */
+const passageWays = perChunk((c: LublinChunkData) => wayGrid(mapPassagesOf(c).map(passageWay)));
 
-/** What `nearGame` keeps clear of, as lists: the source of its grids, and the full scan the tests hold them to. */
+/** What `nearGame` keeps clear of, as lists over the whole city: the full scan the tests hold its grids to. */
 export const gameClearance = lazy(() => ({
   cleared: CLEARED_BUILDINGS as readonly Rect[],
-  blocks: gameBlocks(),
+  blocks: [...GAME_SCENES.flatMap((s) => blocksOf(s.props)), ...planBlocks()] as readonly Rect[],
   actors: GAME_ACTORS.map((a): Pt => a.spawn.position),
   ways: keepClear(),
 }));
@@ -148,11 +175,15 @@ const nearRect = (grid: SpatialHash<Rect>, x: number, z: number, d: number): boo
 export const nearGame = (x: number, z: number, r: number, pad = 0): boolean => {
   const { cleared, blocks, actors, ways } = clearGrids();
   const { cleared: off, near, way } = gameReach(r, pad);
+  const onWay = ([a, b]: Way): boolean => segmentDistance(x, z, a.x, a.z, b.x, b.z) < way;
   return (
     nearRect(cleared, x, z, off) ||
     nearRect(blocks, x, z, near) ||
+    // A block nearer than `near` lies in its scene's site, so the site is nearer too.
+    GAME_SCENES.some((s, i) => distanceToRect(x, z, s.site) < near && nearRect(sceneBlocks[i]!(), x, z, near)) ||
     actors.some(x - near, z - near, x + near, z + near, (a) => Math.hypot(a.x - x, a.z - z) < near) ||
-    ways.some(x - way, z - way, x + way, z + way, ([a, b]) => segmentDistance(x, z, a.x, a.z, b.x, b.z) < way)
+    ways.some(x - way, z - way, x + way, z + way, onWay) ||
+    passageChunks(x, z, way).some((c) => passageWays(c).some(x - way, z - way, x + way, z + way, onWay))
   );
 };
 

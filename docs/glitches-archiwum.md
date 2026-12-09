@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1154 NPC chodzą i siedzą na ławkach z ręką podniesioną do twarzy
+- Ważność: S3 · Zasięg: całe miasto, tłum na telefonie (zrzut użytkownika 6.12: deptak przy klinice, Plac Litewski)
+- Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/reka-w-gorze-deptak-6-12.jpg): postacie tłumu idą i siedzą na ławkach z jedną ręką podniesioną przy twarzy, jakby trzymały telefon albo papierosa, także gdy nie wykonują czynności. Podobne do G-731 (archiwum, #711: proceduralne pozy lean, phone i smoke na modelach VRM zastąpione klipami Mixamo), więc możliwa regresja albo poza czynności (phone, smoke) nakładana na chód i siad na ławce. Do ustalenia: które czynności i modele, czy ręka zostaje po końcu czynności. Test przyjęcia: test renderera, że postać w chodzie i w siadzie na ławce bez czynności nie ma dłoni nad barkiem ani przy twarzy (na modelach z manifestu), zrzut tłumu przed i po.
+- Status: naprawione (6.12, #1478 scalony); wcześniej: w PR #1478; wcześniej: w naprawie, zgłoszone
+- Pakiet właściciela: engine
+
 ### G-1141 Radiowóz nad basenem W-3 wisi pod lustrem wody (dno zamiast lustra w driveHeightAt)
 - Ważność: S3 · Zasięg: basen W-3, Nabrzeże
 - Opis: driveHeightAt nad blokiem wody basenu W-3 daje dno wykopu (-31,56 m), a nie lustro (-30,6 m); gondole radiowozu wisiałyby ok. 0,36 m pod lustrem, waterAt nie widzi wody (ADR-0116, notatka etapu 1). Od etapu 3 gracz może prowadzić radiowóz.

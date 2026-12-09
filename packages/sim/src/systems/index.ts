@@ -40,6 +40,7 @@ import { activitySystem } from "./activity-system";
 import { createTrafficSystem } from "./traffic-system";
 import { patrolWatchSystem } from "./police-patrol-system";
 import { createVehicleSystem } from "./vehicle-system";
+import { policeCallSystem } from "./police-call-system";
 import { takedownSystem } from "./takedown-system";
 import { carrySystem } from "./carry-system";
 import { difficultySystem } from "../world/difficulty";
@@ -156,6 +157,8 @@ export const createSystems = (): readonly System[] => [
   doorSystem,
   shuttleSystem,
   movementSystem,
+  // Its drivers set the controls of Tessen's cars on calls before the vehicle system drives them (ADR-0116 stage 5a).
+  policeCallSystem,
   createVehicleSystem(),
   createTrafficSystem(),
   patrolWatchSystem,
