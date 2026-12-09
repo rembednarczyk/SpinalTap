@@ -2940,6 +2940,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1171 Sortowanie w sim przez localeCompare zależy od ustawień regionalnych
+- Ważność: S4 · Zasięg: packages/sim: corpses.ts:57 (capCorpses), simulation.ts:302, streaming.ts:175
+- Opis: Weryfikacja #1490 (k1490): sim sortuje klucze przez String.prototype.localeCompare, którego wynik zależy od ICU i ustawień regionalnych środowiska. Dziś klucze są ASCII i wynik jest stały w jednym buildzie Node, ale reguła determinizmu sim wymaga porównania niezależnego od środowiska (proste < na kodach znaków). W capCorpses dotyczy tylko remisu dwóch uśpionych zwłok bez id w jednym ticku
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test sim: sortowanie kluczy z literami spoza ASCII daje ten sam porządek przy różnych locale (porównanie kodów znaków)
+
+### G-1172 Wybuch bez sprawcy w sabotage-loud zostawia stare lastHitBy
+- Ważność: S3 · Zasięg: packages/sim sabotage-loud; zwłoki od cudzego ładunku
+- Opis: Weryfikacja #1490 (k1490): ładunek bez sprawcy nie czyści lastHitBy celu, więc gdy Seki trafiła wcześniej ten cel, zwłoki po wybuchu dostają byPlayer=true. Zachowanie sprzed E1, ale od E1 byPlayer decyduje też o zgłoszeniu zwłok (body-watch) i heat
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test sim: cel trafiony przez Seki, potem zabity cudzym ładunkiem bez sprawcy, ma zwłoki z byPlayer=false
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
