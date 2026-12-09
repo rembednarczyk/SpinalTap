@@ -1751,10 +1751,10 @@ Migawka NPR i budżety lokalnie (`pnpm e2e e2e/npr-perf.spec.ts`, bez aktualizac
   - Pełny start z całym katalogiem sprawdza sonda wyżej. Test trzyma dwa chunki, żeby klatka była krótka.
 - `map-reach-readers.test.ts` (9 testów):
   - niezmienniki danych, na których stoją zasięgi:
-    - pozycje budynków i wiat w granicach chunka, bez powtórzonych kluczy;
+    - pozycje budynków i wiat w granicach chunka; klucze (pozycja do 0,1 m i liczba narożników) bez powtórzeń, asercja z bazą 0 od B3c3b (wcześniej tylko w sondzie kuratora);
     - punkty ulic przycięte do chunka;
     - bieg schodów taki sam w każdym chunku, który go wymienia, jego punkty w granicach takiego chunka, a chunk spotyka prostokąt biegu;
-    - POI w granicach chunka;
+    - POI w granicach chunka sprawdza nie ten plik, tylko test sim `street-content-tiles.test.ts` (najwyżej 0,01 m; poprawka zdania w B3c3b);
   - czytelnicy per chunk równi czytelnikom całego miasta (`landmarkIndex(LUBLIN_CHUNKS)` i dawne algorytmy w `test/fixtures/whole-city-readers.ts`):
     - przepisy, dzwonnice, wieże, mury i wiaty każdego budynku; kontekst ma znaczenie (chunk sam daje inny wynik), a wszystko, co przepis może wziąć, leży w `LANDMARK_CONTEXT` od granic jego chunka;
     - rodzaj ulicy na siatce 9 m i w punktach 24,9 i 25,1 m od ulic;
@@ -1768,7 +1768,7 @@ Migawka NPR i budżety lokalnie (`pnpm e2e e2e/npr-perf.spec.ts`, bez aktualizac
 - Każdy z pięciu zmienionych czytelników w wersji z main (`match`, `map-building`, `utility-poles`, `steps-osm`, `scene-lamps`): czerwone, test renderera nad kaflami pada z nazwą pola chunka nabrzeża (`buildings`, `pois`, `streets`, `stepRuns`) albo test świateł scen.
 - Poświaty bez sprawdzenia bloków grupy, `AT_SLACK` 0, przepisy chunka bez chunków wokół, ulice i biegi tylko w `AT_SLACK`, `SCENE_LAMP_SPREAD` 10, miejsca pamięci 5 m za blisko, ulice wszystkich dzielnic, światła wszystkich grup czytane: czerwone.
 - `LANDMARK_CONTEXT` 0 i biegi bez porządku całej mapy były w pierwszej rundzie zielone: każdy kontekst przepisu leży dziś w chunku stykającym się z chunkiem przepisu, a żaden pas nie ma dwóch równie bliskich biegów. Dopisałem niezmiennik (wszystko, co przepis może wziąć, leży w `LANDMARK_CONTEXT` od granic jego chunka, a część poza nimi) i test porządku `runsNear` (commit cb925623); obie są teraz czerwone.
-- Zielona: `keyedAt` bierze wpis pierwszego chunka zamiast ostatniego. Klucze budynków i wiat są w mieście jedyne (test niezmienników), więc na dzisiejszych danych to mutacja równoważna; reguła „ostatni wygrywa” zostaje dla zgodności z mapą całego miasta.
+- Zielona: `keyedAt` bierze wpis pierwszego chunka zamiast ostatniego. Klucze budynków i wiat są w mieście jedyne (asercja w teście niezmienników dopisana w B3c3b), więc na dzisiejszych danych to mutacja równoważna; reguła „ostatni wygrywa” zostaje dla zgodności z mapą całego miasta.
 
 **Czas i pamięć.**
 - Start renderera (`pnpm bench:ab`, A = main ffc4e2fe, import `@seki/sim` i renderera, sceneria startu zsynchronizowana, 4 klatki, `farCity`): dwa przebiegi, 4 i 8 par, load 0,9–13,3. Bez pierwszej, zimnej pary A (106–108 s, pamięć podręczna transformacji) i pary ze skokiem obciążenia zmiany par to −10,8…+8,8%, mediana ok. −1%: różnica w szumie. Mediany faz A i B: import 2402 i 2234 ms, renderer 140 i 133 ms, synchronizacja 1631 i 1627 ms, 4 klatki 6387 i 6611 ms (kolejka komórek ma budżet czasu na klatkę, więc czas klatek mierzy budżet, nie szybkość). Sterta na końcu bez wymuszonego GC: 937 i 1036 MB, przy rozrzucie A 914–1082 MB.
@@ -1785,6 +1785,52 @@ Migawka NPR i budżety lokalnie (`pnpm e2e e2e/npr-perf.spec.ts`, bez aktualizac
 - Pamięci per chunk w engine (`perMapChunk`: przepisy, odcinki ulic, biegi; `places` w `steps-osm`) trzeba czyścić z kaflem (B3c8).
 - **B3c3b (propozycja, sim):** `METRO_STATIONS` per stacja z miejsc `SPOTS` (jak `METRO_FOOTPRINTS` w B3c2b), żeby lista grup świateł i `ROOM_DETAIL_SCENERY` nie budowały stacji nabrzeża przy imporcie. `ROOM_DETAIL_SCENERY` i `W3_SCENERY` per scena ze znanym chunkiem albo terenem (jak `GAME_SCENES`), a katalog bez `listed()` całej listy.
 - Uwaga kuratora z B3c2b (test obrysu każdej rzeczy sceny albo komentarz w `GameScene.site`): sceny sim nie są tu ruszane, zostaje na B3c3b.
+
+#### Wykonanie (B3c3b, 9.12)
+**Pomiar przed zmianą (main 64c40065, sonda startu w sim: każda lista w świeżym grafie modułów, zaparkowane auta podmienione, gettery na polach chunków nabrzeża).** Lista grup świateł scen (`SCENE_LAMP_GROUPS`, sama lista bez świateł) czytała nabrzeże 25 razy, tak samo światła w 300 m od startu: grupy hal metra i Dworca brały środki i wysokość ulicy z `METRO_STATIONS`, a ta lista budowała wszystkie wejścia na terenie pod nimi, także stację na nabrzeżu. Katalog scenerii kafli startu bez aut i barier czytał nabrzeże 22 razy (`W3_SCENERY` czytana w całości przez `listed()`, za nią `ROOM_DETAIL_SCENERY` z pokojami W-3 i peronami metra), a z barierami 47 razy (bariery przez `clearRuns` i siatkę sieci ruchu). Sonda szpiega z rendererem z B3c3: start 106 odczytów, wejście na nabrzeże 432.
+
+**Rozwiązanie.**
+- Wejścia metra pojedynczo (`metro.ts`). Plan stacji (`PLAN`: etykieta, nazwa, miejsce, rozpiętość peronu, drzwi) jest stałą bez terenu. Z planu powstają miejsca wejść (`METRO_ENTRANCE_SITES`: obrys pawilonu, dach z okapem, prostokąt peronu), liczone z samego miejsca (`pavilionOutline`, nowe `pavilionRoof` i `platformArea`), bez wysokości ulicy. Każde wejście i każdy peron ma własny leniwy budowniczy (`metroEntrance(station, label)`, `metroEntranceAt(i)`, `metroPlatformAt(k)`), a `METRO_STATIONS`, `METRO_ENTRANCES` i `metroPlatforms()` składają się z tych samych obiektów w tej samej kolejności (test tożsamości).
+- Czytelnicy przy imporcie biorą miejsce zamiast stacji: grupy świateł hal (`metro-hall-lamps.ts`) i Dworca (`district-targ.ts`) mają środek z obrysu i światła liczone dopiero przy czytaniu (`lampGroup`), obrys Dworca do targu, pawilon Placu Zamkowego (`plac-zamkowy-detail.ts`) i dachy pod festonami (`plac-zamkowy-festoons.ts`) z miejsc, drzwi Alchemii z jednego wejścia (`metroEntrance("kanal", "B")`), detal peronu per peron (`metroDetailAt(i)`).
+- Sceneria per teren (`scenery-sites.ts`, `room-detail-scenery.ts`). Część katalogu ma teren (prostokąt, w którym leży każda jej rzecz) i powstaje dopiero, gdy pyta chunk, którego granice ten teren spotykają (`sitedScenery`); widoki dostaje tylko chunk, do którego należą. Pokoje (`ROOM_DETAILS`, ta sama kolejność co dawna lista) mają teren każdy: obrys pokoju z ręki z zapasem 1 m na ścianę, teren W-3, teren Trasy Podziemnej, prostokąt peronu, teren Alchemii, Placu Zamkowego i targów, a kilka małych scen stały prostokąt wypieczony z ich rzeczy. `W3_SCENERY` ma teren W-3 (`W3_SCENERY_PARTS`), listy Alchemii i aut P-1/P-2 są części chunka Alchemii (`chunkOwnScenery`). `joinedScenery` łączy części w kolejności katalogu, a `all()` liczy się leniwie, więc `ROOM_DETAIL_SCENERY` i `WORLD_SCENERY` są tymi samymi listami co dotąd.
+- Uwaga kuratora z B3c2b (`GameScene.site`): wybrałem komentarz z testem. Czytelnicy terenu sceny (`gameClearance`, podział rzeczy po chunkach) potrzebują tylko środków rzeczy i obrysów bloków, a jedyna rzecz tylko do widoku z wymiarem, która wychodzi poza teren (woda basenu W-3, 1,5 m), leży w granicach chunka, z którym idzie do strumieniowania. Pełny obrys w terenie wymusiłby poszerzenie terenu W-3 i zmianę grupowania bez zysku dla gry. Test (`tile-registry-scenes`) sprawdza każdą rzecz z wymiarem poza blokami: leży w terenie W-3 albo w granicach chunka swojego środka.
+- Dług testów z B3c3: asercja jedynych kluczy budynków i wiat (pozycja do 0,1 m i liczba narożników, baza 0) w `map-reach-readers.test.ts`; zdanie o POI poprawione wyżej (sprawdza je test sim `street-content-tiles`).
+
+**Czytelnicy po zmianie.**
+| Czytelnik | Przed | Po |
+|---|---|---|
+| lista grup świateł scen (hale, Dworzec) | `METRO_STATIONS`, wszystkie wejścia na terenie | miejsca z planu, światło grupy przy czytaniu |
+| `ROOM_DETAIL_SCENERY` w katalogu | cała lista przy pierwszym chunku | pokój przy pierwszym chunku w jego terenie |
+| detal peronów | `METRO_DETAIL` wszystkich peronów | peron przy chunku w jego prostokącie |
+| `W3_SCENERY` w katalogu | cała przez `listed()` | przy chunku spotykającym teren W-3 |
+| pawilon Placu Zamkowego, festony, obrys Dworca | `METRO_STATIONS` | `METRO_ENTRANCE_SITES` |
+| drzwi Alchemii do P-1 | `METRO_ENTRANCES` | jedno wejście |
+
+**Co czyta start po zmianie.** Sonda startu w sim: lista grup świateł 25 → 0 odczytów nabrzeża, światła w 300 m 25 → 0, katalog kafli startu bez aut i barier 22 → 0, z barierami 47 → 47 (wszystkie przez `clearRuns`, siatkę sieci ruchu i W-3 widziane przez nią: B3c5). Sonda szpiega z rendererem: start 106 → 106, nabrzeże 432 → 432. Te 106 to dziś wyłącznie sieć ruchu, zaparkowane auta i teren liczony przez nie jako pierwsze (B3c4, B3c5); zmienieni czytelnicy czytali teren, który ruch i auta wczytują wcześniej do pamięci podręcznej, więc w tej sondzie ich nie widać. Dlatego dowodem tej zmiany jest sonda w sim i test nad rejestrem, nie liczba 106.
+
+**Równość z main.** Skróty eksportów `@seki/sim` w trzech kolejnościach importu (main i gałąź w tym samym drzewie): wszystkie równe, przybyły trzy eksporty (`METRO_ENTRANCE_SITES`, `METRO_PLATFORM_COUNT`, `W3_SCENERY_PARTS`). Nowa gra, 200 kroków i zapis (9f4d86da, de383678, db5e8bb39579b2c3) równe main w każdej kolejności, tak samo `sceneryOf` każdego chunka, `WORLD_SCENERY` i `SCENE_LAMP_GROUPS`. Złoty hash bez zmian, `hashes:check` zielony, `scan:diff` bez przybyłych i ubyłych.
+
+**Testy.**
+- `tile-registry-scenery.test.ts` (3 testy):
+  - nad rejestrem wokół startu części pokoi i W-3 chunków startu równe miastu, lista grup świateł równa miastu, światła grup równe miastu poza halą nabrzeża (błąd z nazwą), `metroEntrance("targ", "B")` równe miastu, a wejście nabrzeża błąd; drzwi P-1 i festony Placu Zamkowego równe miastu; części chunka nabrzeża błąd, po wejściu jego kafli równe miastu;
+  - leniwość: po pytaniu chunka startu zbudowane są tylko pokoje, których teren spotyka ten chunk, a z peronów tylko ten pod nim;
+  - niezmienniki: rzeczy każdego pokoju w jego terenie, widok każdego pokoju w chunku jego pierwszej rzeczy, punkty W-3 w terenie W-3, wejścia i perony budowane pojedynczo to te same obiekty co na listach, obrys i dach z miejsca równe zbudowanym.
+- `tile-registry-scenes.test.ts`: rzecz tylko do widoku z wymiarem w terenie W-3 albo w chunku swojego środka.
+- `map-reach-readers.test.ts`: klucze budynków i wiat jedyne.
+
+**Sondy mutacyjne** (jedna zmiana w źródle; `b3c3b/tools/mutate.py` w scratchpadzie): 18 mutacji, 18 czerwonych. Światła hal liczone od razu, obrys Dworca i pawilon Placu Zamkowego ze stacji, festony z dachów wejść, detal wszystkich peronów naraz, wejście budowane ze wszystkimi stacjami, drzwi Alchemii ze wszystkich wejść, pokoje bez terenu, teren Alchemii ucięty, teren pokoju W-3 krótszy o 30 m, część z terenem dla każdego chunka, W-3 bez terenu, widoki części bez filtra chunka, części Alchemii dla każdego chunka, przesunięty obrys miejsca wejścia, części łączone od końca, test kluczy z zaokrągleniem do 10 m, rzecz z wymiarem sprawdzana terenem zamiast chunka.
+
+**Wzorce i różnice.**
+- Spatial Partition (Nystrom, „Game Programming Patterns”) z fazą szeroką po prostokątach otaczających, jak tereny scen w B3c2b: część katalogu jest pytana tylko przez chunk, którego granice spotykają jej teren. Różnica: teren nie służy tu do zapytań o punkt, tylko do decyzji, czy w ogóle budować część; część raz zbudowana trzyma całą listę, a widoki dzieli filtr chunka.
+- Lazy Load (Fowler, PoEAA) per wejście, per peron i per pokój: obiekt powstaje przy pierwszym czytelniku, który go potrzebuje. Różnica: listy całego miasta zostają i składają się z tych samych leniwych obiektów, żeby czytelnicy spoza tego kroku (nawigacja metra, tłum, renderer pawilonów) dostali to samo.
+- Pierścienie strumieniowania jak w Unreal World Partition: o tym, co powstaje, decyduje zbiór chunków w pierścieniach startu. Różnica: u nas część o terenie większym niż chunk (W-3, targi) budowana jest w całości przy pierwszym chunku, który jej dotyka, zamiast trafić do komórki wyższego poziomu siatki; rozbicie jej na chunki nie zmieniłoby odczytów nabrzeża przy starcie.
+
+**Dług B3c (dopisany w B3c3b).**
+- Grupy świateł Hebi w `SCENE_LAMP_GROUPS` biorą środek ze ścian Podzamcza, czyli z treści; środek z planu (jak w halach) do decyzji, bo dziś zależy od kształtu wnętrza.
+- Wszystkie wejścia metra budują nadal: `kioskAt`, grunt symulacji przy strumieniowaniu, `METRO_NAV`, `METRO_CUTS`, `INTERIORS`, `metroHallAt`, renderer pawilonów (`pavilionsIn`, `planPavilionSigns`, `platformRoofOver`) i app (`METRO_STATION_NAMES`, mapa metra). Do sprawdzenia sondą przy B3c6.
+- Tereny kilku małych scen pokoi są wypieczone (jak w B3c2b); pokój przesunięty poza teren łapie test z nazwą.
+- Leniwe wejścia, perony, pokoje i część W-3 trzeba czyścić z kaflem (B3c8).
+- `KANAL` i zaparkowane auta idą nadal przez `listedScenery` (auta: B3c4).
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
