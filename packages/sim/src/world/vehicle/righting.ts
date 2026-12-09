@@ -17,15 +17,24 @@ import { type CarGround, groundNormal } from "./suspension";
 
 /** Its up farther from the vertical than this (cos 60°): it lies on its side or its roof. */
 const TILT = 0.5;
+/**
+ * Its up farther from the vertical than this (cos 37°, the steepest ground it turns upright onto,
+ * `LEVEL`) with a wheel off the ground: it leans on two wheels and the edge of its body, not on its
+ * wheels (G-1158 round 3). On a kerb with a wheel in the air it stands nearly level, past this.
+ */
+const LEAN = 0.8;
 /** Seconds it lies overturned and all but still before it turns, and the seconds the turn takes. */
 export const RIGHTING = { wait: 3, turn: 1 } as const;
 /** All but still: slower than this (m/s) and turning slower than this (rad/s). */
 const STILL = { v: 0.5, w: 0.5 } as const;
 /** Ground steeper than this (cos) under it: it turns upright to the vertical, not onto the slope. */
-const LEVEL = 0.8;
+const LEVEL = LEAN;
 
-/** It lies on its side or its roof. */
-export const overturned = (car: CarState): boolean => toWorld(car.q, UP).y < TILT;
+/** It lies on its side or its roof, or leans on its body with a wheel off the ground: it does not stand on its wheels. */
+export const overturned = (car: CarState): boolean => {
+  const up = toWorld(car.q, UP).y;
+  return up < TILT || (up < LEAN && car.wheels.some((w) => w.contact === null));
+};
 
 /** Its heading: where its front points, or on its nose or its tail where its roof does. */
 const headingOf = (q: Quat): number => {

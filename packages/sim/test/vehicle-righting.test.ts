@@ -97,6 +97,16 @@ describe("an overturned car (G-1158, the user's decision of 6.12)", () => {
     }
   });
 
+  it.each([55, 60, -55, -60])("does not fall asleep leaning on two wheels and its body (rolled %i°): it turns back onto its wheels (G-1158 round 3)", (deg) => {
+    // Let down just over the ground so tilted, it comes to rest on its two low wheels and the edge of
+    // its body, up some 46° to 54° from the vertical: still, and not on its wheels.
+    const car = newCar("sedan", 0, 0.2, 0, 0);
+    car.q = rolled((deg * Math.PI) / 180);
+    for (let i = 0; i < 60 * 8; i++) driveCar(car, null, flat, DT);
+    expect(toWorld(car.q, UP).y).toBeGreaterThan(0.95);
+    expect(car.wheels.every((w) => w.contact !== null)).toBe(true);
+  });
+
   it("stays upright on its wheels: a car standing never starts a turn", () => {
     const car = newCar("sedan", 0, 0, 0, 0.3);
     for (let i = 0; i < 60 * 5; i++) driveCar(car, null, ramp, DT);
