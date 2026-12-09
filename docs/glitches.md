@@ -2681,6 +2681,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (weryfikator #1393, 5.12)
 - Pakiet właściciela: e2e (QA), możliwa przyczyna w app (rozruch nowej gry)
 - Test przyjęcia: ślad rozruchu nowej gry z wolnego runnera z rozbiciem na fazy; po poprawce kilka przebiegów shardu bez przekroczenia, limit bez zmian
+- 9.12: odtworzone lokalnie poza CI. Grupa „the city in TPP” w npr-perf przekracza 90 s w `beforeAll` na main ffc4e2fe przy obciążeniu maszyny 1,4 (raport B3c3, #1494), a także u autorów #1480 przy obciążeniu 6–10. W CI te same grupy przechodzą (#1480, #1494). Wolny rozruch nie wymaga więc przeciążonej maszyny, więc do śladu rozruchu wystarczy przebieg lokalny.
 
 ### G-1123 Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
 - Ważność: S4 · Zasięg: packages/sim/test/barriers.test.ts:97; dziś bez skutku w grze
@@ -2971,10 +2972,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ### G-1176 Światła drona tylko w dół: z dachów niewidoczne
 - Ważność: S4 · Zasięg: drony patrolu i reklamowe nad ulicą (47-56 m), widok z dachu albo wyżej niż dron
-- Opis: Weryfikacja #1480 (k1480c): po G-1155 wszystkie lampy drona patrzą w dół, brak górnego beacona (lotnictwo ma górny i dolny), więc gracz wyżej niż dron nie widzi świateł pozycyjnych. Do decyzji użytkownika: dodać górny beacon. Poboczne: wybór stopy dla pasków reklamy pozwala przesunąć pasek wzdłuż ekranu bez czerwonego testu (sprzed G-1155)
+- Opis: Weryfikacja #1480 (k1480c): po G-1155 wszystkie lampy drona patrzą w dół, brak górnego beacona (lotnictwo ma górny i dolny), więc gracz wyżej niż dron nie widzi świateł pozycyjnych. Decyzja użytkownika 9.12: dodać górny beacon (docs/decyzje.md). Poboczne: wybór stopy dla pasków reklamy pozwala przesunąć pasek wzdłuż ekranu bez czerwonego testu (sprzed G-1155)
 - Status: zgłoszone
 - Pakiet właściciela: engine (drones), tools/city_drones.py
 - Test przyjęcia: drone-lights.test.ts: dron ma co najmniej jedno światło widoczne z góry (soczewka patrzy w górę)
+
+### G-1177 Złoty hash determinizmu nie pilnuje fizyki aut
+- Ważność: S4 · Zasięg: packages/sim/test/determinism.test.ts (podłoga testowa)
+- Opis: Weryfikacja #1492 (v1492): podłoga testowa złotego hasha nie ma żadnego auta (komentarze v52, v53, v55), więc zmiany reguł jazdy, kontaktu nadwozia i obracania aut (G-1158) nie zmieniają hasha. Fizykę aut pilnują tylko testy jednostkowe i test dwóch równych przebiegów Lublina. Do rozważenia: jedno auto z kierowcą AI i jedno zaparkowane na podłodze testowej (zmieni złoty hash raz, ręcznie)
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: determinism.test.ts: podłoga z autem; zmiana reguły jazdy zmienia złoty hash
+
+### G-1178 Kryty odcinek rampy P-1: punkt auta wyżej niż 2,7 m widzi taras nad stropem
+- Ważność: S4 · Zasięg: Podzamcze, rampa parkingu P-1, kryty odcinek (ok. x 414, z 12-14)
+- Opis: Weryfikacja #1492 (v1492): zapytanie o wysokość gruntu od ok. 2,7 m nad rampą widzi taras nad stropem, więc auto postawione na nosie albo z pochyleniem 60° pod stropem ląduje na tarasie. Przewrotka na bok sięga ok. 2,2 m, więc w zwykłym przebiegu nie zachodzi; przewrotki przez przód nie odtworzono. W samym P-1 taras jest niewidoczny do 3,5 m
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test sim: auto z punktem skrzyni 3 m nad krytą rampą P-1 zostaje pod stropem
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
