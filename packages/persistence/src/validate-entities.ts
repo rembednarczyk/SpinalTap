@@ -1,4 +1,4 @@
-import { ENEMY_TYPES, type EnemyTypeId, MOST_AVOIDED, MOST_PLAN_STEPS, MOST_STRIDE, MOST_UNSTICK_STEPS, npcBurst, npcWeapon } from "@seki/core";
+import { CORPSE_CAUSES, ENEMY_TYPES, type EnemyTypeId, MOST_AVOIDED, MOST_PLAN_STEPS, MOST_STRIDE, MOST_UNSTICK_STEPS, npcBurst, npcWeapon } from "@seki/core";
 import { findMotionError } from "./validate-motion";
 
 type Json = Record<string, unknown>;
@@ -66,8 +66,13 @@ const isWalk = (v: unknown, tick: number): boolean =>
 
 const BODY_FLAGS = ["fought", "found", "reported", "dead", "carried", "hidden"] as const;
 
-/** A body of ADR-0065: where the player stood, and its flags. */
-const isBody = (v: unknown): boolean => isObject(v) && isVec(v.playerAt) && BODY_FLAGS.every((k) => typeof v[k] === "boolean");
+/** A corpse's death (ADR-0119, v56): a known cause, a tick not after the save's, and whether it was hers. */
+const isDeath = (v: unknown, tick: number): boolean =>
+  isObject(v) && CORPSE_CAUSES.includes(v.cause as never) && isTick(v.tick) && (v.tick as number) <= tick && typeof v.byPlayer === "boolean";
+
+/** A body of ADR-0065: where the player stood, and its flags; only a dead one with a death (ADR-0119). */
+const isBody = (v: unknown, tick: number): boolean =>
+  isObject(v) && isVec(v.playerAt) && BODY_FLAGS.every((k) => typeof v[k] === "boolean") && (v.death === undefined || (v.dead === true && isDeath(v.death, tick)));
 
 /** The saved state of one entity: keyed, or one of the heat's reinforcements (G-179). */
 export const findEntityError = (e: unknown, tick: number): string | null => {
@@ -78,7 +83,7 @@ export const findEntityError = (e: unknown, tick: number): string | null => {
   if ((e.lastKnown !== undefined && !isVec(e.lastKnown)) || (e.search !== undefined && !isNum(e.search)) || (e.lost !== undefined && !isNum(e.lost))) {
     return `entity ${e.key} search`;
   }
-  if (e.downed !== undefined && !isBody(e.downed)) return `entity ${e.key} downed`;
+  if (e.downed !== undefined && !isBody(e.downed, tick)) return `entity ${e.key} downed`;
   if (e.fought !== undefined && e.fought !== true) return `entity ${e.key} fought`;
   // G-174: a guard not sure yet, between nothing seen (not saved) and sure.
   if (e.suspicion !== undefined && !(isNum(e.suspicion) && e.suspicion > 0 && e.suspicion <= 1)) return `entity ${e.key} suspicion`;

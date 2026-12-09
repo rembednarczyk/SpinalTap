@@ -1,4 +1,4 @@
-import type { CityDistrictId, CrimeKind, CrowdState, EntityId, TerritoryId, Vec3 } from "@seki/core";
+import type { CityDistrictId, CorpseDeath, CrimeKind, CrowdState, EntityId, TerritoryId, Vec3 } from "@seki/core";
 import type { CharacterBody } from "./body";
 
 /**
@@ -21,6 +21,8 @@ export interface DownedBody {
   wake: number;
   /** Killed, not knocked out: nobody wakes it, the finder only looks and starts the search. */
   dead: boolean;
+  /** How, when and by whom it was killed (ADR-0119 §1), only on the dead. Saved. */
+  readonly death?: CorpseDeath;
   /**
    * Who has looked at it dead already (an NPC walks over only once): the others still may, so a
    * passer-by does not keep the security from finding it. Not saved.

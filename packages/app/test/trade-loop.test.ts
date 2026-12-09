@@ -63,7 +63,7 @@ const teleport = (s: GameSession, x: number, z: number, yaw = 0, pitch = 0, y?: 
 const shootGuard = (s: GameSession) => {
   for (let i = 0; i < 3000; i++) {
     const guard = [...s.sim.world].find((e) => e.key === "guard");
-    if (!guard) return;
+    if (!guard?.health) return; // dead: its corpse lies on (ADR-0119)
     guard.position = ground(300, -79);
     guard.prevPosition = guard.position;
     teleport(s, 300, -83, 0, 0.08);
@@ -92,7 +92,7 @@ describe("trade loop: loot, Oyaji's stall, a mod, the clinic (E10, E11)", () => 
     expect(await session.saves.loadAsync("slot-1")).toBe(true);
 
     const bag = session.sim.domain.loot.containers.find((c) => c.key === "loot:guard")!;
-    teleport(session, bag.position.x, bag.position.z - 1);
+    teleport(session, bag.position.x, bag.position.z + 1); // past the bag: its body lies on her side (ADR-0119 E1)
     steps(session, 1);
     steps(session, 1, frame({ interact: true }));
     expect(ui.getState().loot?.lines).toHaveLength(BAG.length);

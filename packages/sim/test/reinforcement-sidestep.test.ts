@@ -114,9 +114,11 @@ describe("a reinforcement leans to the side of its number (G-208)", () => {
   // Re-recorded for v55 (ADR-0116 stage 3, the patrol car among her cars, none of hers here; the patrol car standing
   // on McDonald's car park is no keyed actor and none of her cars, so not in the save): the version only; as v54 the runs hash
   // to the goldens of before (the `v54` column).
-  for (const [seed, level, golden, v54, v53, v52, v51, v50, v49, v48, v47, v40, v32, v31, v30, v28, v27] of [
-    [21, 2, "6b1986ef", "0e48d826", "fd5aa4fd", "a16ae864", "1b9d73c3", "d951b733", "9cb4ea49", "ba150a0c", "88a25d09", "835bfaf4", "7468b2f7", "ab5e2038", "36ce2407", "95f99667", "ad4109ea"],
-    [5, 3, "55e626e9", "96586eb8", "a95dccd3", "9537dc5a", "60ef0575", "61d19601", "1bb0caa3", "89aa1ca8", "0c853b33", "249a5deb", "325d6166", "bd6b6727", "882c27c4", "977df00c", "56e611f7"],
+  // Re-recorded for v56 (ADR-0119 E1, a corpse's death on its body; nobody dies in these runs): the
+  // version only; as v55 the runs hash to the goldens of before (the `v55` column).
+  for (const [seed, level, golden, v55, v54, v53, v52, v51, v50, v49, v48, v47, v40, v32, v31, v30, v28, v27] of [
+    [21, 2, "65e24340", "6b1986ef", "0e48d826", "fd5aa4fd", "a16ae864", "1b9d73c3", "d951b733", "9cb4ea49", "ba150a0c", "88a25d09", "835bfaf4", "7468b2f7", "ab5e2038", "36ce2407", "95f99667", "ad4109ea"],
+    [5, 3, "1a94116e", "55e626e9", "96586eb8", "a95dccd3", "9537dc5a", "60ef0575", "61d19601", "1bb0caa3", "89aa1ca8", "0c853b33", "249a5deb", "325d6166", "bd6b6727", "882c27c4", "977df00c", "56e611f7"],
   ] as const) {
     it(`seed ${seed}, ${level} stars, the player on the platform of W-3's tower`, () => {
       const sim = onTheRoof(seed, level);
@@ -136,14 +138,15 @@ describe("a reinforcement leans to the side of its number (G-208)", () => {
         expect({ n: e.security.n, side: first.get(e.id) }).toEqual({ n: e.security.n, side: e.security.n % 2 === 0 ? 1 : -1 });
       }
       // The run with the rule (seed 21: by the ids it parts otherwise some 510 steps in).
-      const v55 = sim.snapshot(null, "t", "");
-      expect(stateHash(v55)).toBe(golden);
-      expect(stateHash({ ...v55, version: 54 } as unknown as SaveSnapshot)).toBe(v54);
-      expect(stateHash({ ...v55, version: 53 } as unknown as SaveSnapshot)).toBe(v53);
-      expect(stateHash({ ...v55, version: 52 } as unknown as SaveSnapshot)).toBe(v52);
-      expect(stateHash({ ...v55, version: 51 } as unknown as SaveSnapshot)).toBe(v51);
-      const { act3Ending: _a3, ...story50 } = v55.domain.story;
-      const now = { ...v55, domain: { ...v55.domain, story: story50 } } as unknown as SaveSnapshot;
+      const v56 = sim.snapshot(null, "t", "");
+      expect(stateHash(v56)).toBe(golden);
+      expect(stateHash({ ...v56, version: 55 } as unknown as SaveSnapshot)).toBe(v55);
+      expect(stateHash({ ...v56, version: 54 } as unknown as SaveSnapshot)).toBe(v54);
+      expect(stateHash({ ...v56, version: 53 } as unknown as SaveSnapshot)).toBe(v53);
+      expect(stateHash({ ...v56, version: 52 } as unknown as SaveSnapshot)).toBe(v52);
+      expect(stateHash({ ...v56, version: 51 } as unknown as SaveSnapshot)).toBe(v51);
+      const { act3Ending: _a3, ...story50 } = v56.domain.story;
+      const now = { ...v56, domain: { ...v56.domain, story: story50 } } as unknown as SaveSnapshot;
       const snap = beforeV41(now);
       expect(stateHash({ ...now, version: 50 } as unknown as SaveSnapshot)).toBe(v50);
       expect(stateHash({ ...now, version: 49 } as unknown as SaveSnapshot)).toBe(v49);
