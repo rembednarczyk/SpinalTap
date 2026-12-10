@@ -16,9 +16,13 @@ export interface TilePieces {
   readonly pieces: readonly { readonly route: number; readonly points: readonly Pt[] }[];
 }
 
-/** The traffic's net as the game reads it: the routes in the city's order (ghosts for those short of a tile), and the pieces near a point. */
+/** The traffic's net as the game reads it: the routes in the city's order (ghosts for those short of a tile), what a patrol's beat takes of them, and the pieces near a point. */
 export interface TrafficNet {
   readonly routes: readonly TrafficRoute[];
+  /** Each route's district, a patrol's beat (ADR-0115 B3c5c4): the table's, never the streets of the chunks in. */
+  readonly districts: readonly (string | null)[];
+  /** Whether each route comes back to where it starts (a ring, a turn round at a dead end): the table's, never its points. */
+  readonly loops: readonly boolean[];
   /**
    * The tiles whose pieces may come within `r` of (x, z), every one of them in: a route's segment that near lies in one
    * of them. A tile that near and not in is an error naming it, never fewer pieces.

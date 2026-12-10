@@ -3,6 +3,7 @@ import { type TilePieces, type TrafficNet, type TrafficSource, trafficSource } f
 import { lazy } from "./lazy";
 import type { TrafficRoute } from "./traffic-lane";
 import { trafficRoutes } from "./traffic-net";
+import { routeDistrict, routeLoops } from "./traffic-rows";
 
 /**
  * The traffic's net the game reads (ADR-0115 B3c5c2): the routes and their pieces from the map tiles, through the slot
@@ -15,7 +16,7 @@ import { trafficRoutes } from "./traffic-net";
 /** The net made from the whole city, as one piece a route. */
 const wholeNet = (routes: readonly TrafficRoute[]): TrafficNet => {
   const all: readonly TilePieces[] = [{ id: "", pieces: routes.map((r, route) => ({ route, points: r.points })) }];
-  return { routes, tilesNear: () => all };
+  return { routes, districts: routes.map(routeDistrict), loops: routes.map(routeLoops), tilesNear: () => all };
 };
 
 const own = lazy(() => wholeNet(trafficRoutes()));

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { MAP_TRAFFIC_ROUTES_FILE } from "@seki/core";
 import { trafficRoutes } from "../src/content/traffic-net";
-import { routeDistrict } from "../src/world/police-patrol";
+import { routeDistrict } from "../src/content/traffic-rows";
 import { TrafficLayers } from "../src/content/lublin/traffic-layers";
 import type { TrafficTile } from "../src/content/lublin/traffic-pieces";
 import { INDEX, load, read } from "./fixtures/tile-registry";

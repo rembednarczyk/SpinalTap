@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { type AudioCue, type DomainState, type EffectDescriptor, SABOTAGE, W3_VIRUS_FLAG, W3_VIRUS_ITEM, contractAlarmFlag, contractObjective, contractSecondsLeft, contractTag } from "@seki/core";
 import { GENZO_SPOT, SIM_HZ, W3_CORE_BLIND_SPOT, W3_VIRUS_TERMINAL, stateHash } from "@seki/sim";
 import { translateText } from "@seki/ui";
-import { frame, setup, steps, teleport } from "./story-helpers";
+import { CITY_BUILD_MS, buildCity, frame, setup, steps, teleport } from "./story-helpers";
 import type { GameSession } from "../src/game-session";
 
 /**
@@ -69,6 +69,9 @@ const setDomain = (session: GameSession, change: (d: DomainState) => DomainState
 };
 
 describe("W-3's sabotage in a session (ADR-0082 stage 3)", () => {
+  // The city is built once for the file, not in the first test's time (ADR-0083, as #1451).
+  beforeAll(buildCity, CITY_BUILD_MS);
+
   it("quiet: the virus in by the core, the screens and the way out unseen paid by phone, Tessen as it was", () => {
     const { session, ui: u, effects, cues } = start();
     const tessen = session.sim.domain.reputation.tessen;

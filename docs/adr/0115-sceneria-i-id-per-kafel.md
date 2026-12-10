@@ -2315,6 +2315,61 @@ Bramka pojedynczych testów nie zgłasza żadnego.
 - Sylwetka zamku (W7) należy do B3c6.
 - Migracja zapisu v58.
 
+#### Wykonanie (B3c5c4, 10.12)
+Krok c4 w zakresie z polecenia użytkownika 10.12: warunki kuratora W3 i W1 dla ruchu policji i rewirów nad częścią kafli, uwagi U1 i U2 z kb3c5c3 oraz kształt węzłów i krawędzi z v1556. Wezwanie i A* po grafie z kafli zostają na krok systemów ruchu (niżej). Wynik gry jest równy main: złoty hash, `hashes:check`, test dwóch równych przebiegów Lublina, `tables:check` (67 tablic), orto 0 i skan 4809 → 4809 bez zmian. Zapis jest nietknięty.
+
+**W3: domknięcie po krawędziach grafu policji.** Graf policji łączy trasy na dwa sposoby: przez `then` (koniec trasy w jej następczynię) i przez łuki skrzyżowań (`police-lanes.ts`, `linksBetween`). Domknięcie W4 brało tylko `then`, a pierścień zna tylko indeks i tabelę, bez warstw. Dlatego do wiersza tabeli tras doszło pole `links`: trasy, w które prowadzi krawędź z węzła tej trasy (łuk albo `then`), rosnąco, bez pola przy braku. Piecze je `osm:props` z grafu gry (`linksOf` w `traffic-layer.ts`), a `bakedDiffers` sprawdza je z grafem, więc `tables:check` łapie rozjazd. `TrafficRing.wanted` bierze kafle każdej trasy jezdnej w zasięgu i jej łańcucha `then` (W4), a do tego kafle tras z ich `links`, o jedną krawędź dalej.
+
+Odrzuciłem dwa warianty:
+- Domknięcie z samej tabeli po pudełkach tras (każda trasa, której pudełko leży w `END_REACH` od pudełka trasy jezdnej, bo tylko takie pary `laneGraph` łączy). Działa bez zmiany pieczenia, ale na siatce W4 przy samym domknięciu dokłada 539 wejść kafli zamiast 167 i rośnie z długością tras (trasa 1,5 km ma pudełko na pół dzielnicy).
+- Domknięcie przechodnie po łukach. Graf jest spójny, więc wciągnęłoby całe miasto.
+
+Test „turns off every route within the traffic's range only into whole ones…” (`traffic-layers.test.ts`) sprawdza tę samą siatkę co W4 (środki kafli i co ćwierć kafla, samo domknięcie i z pierścieniem treści). Dla każdego węzła trasy w zasięgu i jej łańcucha `then`, każda krawędź z niego kończy się w trzymanym kaflu, na trasie jezdnej (ponad 10 000 krawędzi między trasami). Warunek z briefu „kończy się w trzymanym kaflu” był spełniony już na main (0 naruszeń), bo węzeł docelowy leży przy skrzyżowaniu, blisko trasy w zasięgu. Test sprawdza więc mocniejszy warunek, czyli całą trasę docelową, bo wóz na wezwaniu jedzie potem po jej punktach. Na kodzie main samo domknięcie zostawia 409 krawędzi do tras-duchów (846 punktów), a z pierścieniem treści 0. Gra nie woła `wanted` (wczytuje całe miasto), więc wynik gry się nie zmienia. Druga część testu zmienia tabelę tak, że trasa po `then` skręca w trasę na kaflu spoza pierścienia, i jej kafle wchodzą.
+
+**W1: rewiry z tabeli.** `patrolBeats` bierze dzielnicę i pętlę trasy z tabeli: `TRAFFIC_DISTRICTS` i `TRAFFIC_LOOPS` z `content/traffic.ts`, czyli `districts` i `loops` sieci w slocie. Czytnik bierze je z wiersza (`district`, nowe pole `loop`), a sieć własna narzędzia liczy je z miasta. Wcześniej dzielnica szła z `ROAD_CHAINS`, a pętla z punktów trasy. Nad pierścieniem QUAY pierwsza rzucała błąd ducha chunka `krakowskie-0-0`, a druga błąd ducha trasy. `routeDistrict` i `routeLoops` przeszły do `content/traffic-rows.ts` i służą tylko pieczeniu (`traffic-bake.ts`) i sieci `own`. Pętla jest pieczona jako flaga, a nie jako końce trasy, bo `routeLoops` liczy `pointAt` końca trasy (nie zawsze ostatni punkt co do bitu), a flaga z tego samego kodu jest równa z konstrukcji. Tabela ma 9 tras z `loop`.
+
+**`patrolAt`.** Patrol z dala od gracza to teraz `patrolOn`: trasa i miara z rozkładu (`timetable`), czyli tylko pola tabeli (długość, prędkość, użycie; trasy rewirów to auta, więc bez przystanków). `police-call-system` (`patrolPoint`) woła `patrolOn`. `patrolAt` dokłada do tego pozę z punktów trasy, więc działa tylko na trasie jezdnej, a na duchu rzuca błąd z nazwą trasy. W grze zostaje dla testów i pozy przy graczu.
+
+Test „keeps the city's beats over the tiles round the quay…” (`police-over-tiles.test.ts`) ładuje moduły gry od nowa nad rejestrem i pierścieniem ruchu QUAY. Sprawdza, że:
+- `TRAFFIC_DISTRICTS` i `TRAFFIC_LOOPS` są równe dzielnicom i pętlom liczonym z całego miasta;
+- rewiry są równe main (6 rewirów, większość na trasach-duchach);
+- `patrolOn` dla 3 ziaren i 3 godzin daje trasę i miarę równą `patrolAt` main;
+- `patrolAt` na duchu rzuca błąd.
+
+**U1.** Syntetyczny indeks z kaflami, których pudełko kawałków leży 4,9 m i 5,1 m od chunka kafla treści. Pierwszy wchodzi do pierścienia, drugi nie. Mutacje `reach = 0`, `reach = LANE_READ_REACH` i `reach` szerszy o 0,2 m są czerwone.
+
+**U2.** W części testu W4 ze zmienioną tabelą trasa `far` ma własne `then` do trzeciej trasy, z kaflem spoza pierścienia po jednym skoku. Test sam sprawdza ten warunek wstępny. Mutacja „domknięcie o jeden skok” jest czerwona.
+
+**Kształt węzłów i krawędzi (v1556).** Id węzła, jego trasa i oba końce krawędzi to liczby całkowite ≥ 0 (`isId` w `shapeOf`). Warstwa z węzłem −1, 0,5, trasą 2,5 albo −3 albo z krawędzią z −1 lub do 1,5 rzuca błąd z nazwą pliku i nie zostawia nic.
+
+**`crowd.ts`** (499 z 500 linii) nie był zmieniany, więc go nie dzieliłem.
+
+**Sondy mutacyjne** (`b3c5c4/mutate.py` w scratchpadzie, każda osobno, plik przywrócony z HEAD). Czerwonych jest 19 z 19:
+- W3: pierścień z main, `wanted` bez `links`, `links` pominięte dla tras po `then`;
+- U1: trzy zmiany `reach` (0, bez `ASK_OVERHANG`, +0,2 m);
+- U2: jeden skok `then`;
+- W1: dzielnica z `ROAD_CHAINS`, pętla z punktów, `patrolOn` czytający pozę, `police-patrol.ts` z main, pętle czytnika wszystkie `false`;
+- kształt: `isNode` i `isEdge` dowolne liczby, `isId` bez warunku ≥ 0;
+- pieczenie: bez `links`, bez `loop`, `bakedDiffers` bez kontroli `links` i bez kontroli pętli.
+
+Dwie sondy były najpierw zielone: `links` pominięte dla tras po `then` (dzisiejsza trasa 106 skręca tylko w kafle już trzymane) i pętle wszystkie `false` (dzisiejsze rewiry wybierają te same trasy po samej długości). Testy dostały wtedy zmienioną tabelę i porównanie pętli z miastem.
+
+**Pomiary** (mapa 0,95 km², 16 kafli, 109 tras):
+- tabela tras ma 26 617 → 28 159 B tekstu (gzip 6017 → 6439 B): 69 tras z `links` (248 wpisów, najwięcej 13) i 9 z `loop`. Na Lublin (×155) to ok. +240 KB tekstu tabeli trzymanej stale;
+- pierścień na siatce W4 (846 punktów, sonda `probe-w3`): z pierścieniem treści 0 zmian, przy samym domknięciu +167 kafli łącznie we wszystkich punktach;
+- czas testów (lokalnie, przy drugim przebiegu testów na maszynie): W3 51–101 ms, U1 1 ms, W1 0,12 s (plik ok. 1,5 s z importem i siecią miasta), kształt 63–110 ms.
+
+**Wzorce i różnice.**
+- World Partition (UE5), dane zawsze wczytane i pierścień warstwy: topologia przejść między trasami (`links`) jest w tabeli trzymanej stale, a łuki i węzły zostają w kaflach. Różnica: nie trzymamy stale całego grafu (węzłów i kosztów), tylko listę sąsiednich tras, bo do wyboru kafli to wystarcza. Pełna topologia z warunku W3 k1528 przyjdzie z A* po grafie z kafli.
+- Domknięcie grafu w zasięgu (osiągalność): po `then` przechodnie, po łukach o jedną krawędź. Różnica wobec pełnego domknięcia przechodniego: łuki tworzą spójny graf całego miasta, więc zatrzymujemy się na krawędzi, którą wóz może wziąć z trasy w zasięgu.
+- Virtual Proxy i duch (PoEAA, Lazy Load): rewiry i `patrolOn` czytają z ducha tylko pola tabeli, a poza nimi duch rzuca błąd.
+- Liniowe odniesienie (ISO 19148): patrol z dala od gracza to trasa i miara, bez punktu, jak pojazd poza pierścieniem w planie c3.
+
+**Czego B3c5c4 nie robi (krok systemów ruchu nad częścią kafli).**
+- `laneGraph` liczy graf z punktów `TRAFFIC_ROUTES`, a `laneRoute`, `nearestLanePoint`, `lanePointsNear`, `startsToward`, `comingIn` (`lanePoint`), `wayBack` i `beatOn` czytają punkty tras. Nad częścią kafli to głośne błędy ducha. Do zrobienia: graf z kafli (`reader.nodes`, `reader.out`) albo pełna topologia w tabeli, a A* z celem poza pamięcią z dowodem równości (uwaga c4 z planu).
+- `traffic-system` (pojazdy na duchach, `then` w ducha, `boxes` przy imporcie) i ciała pojazdów.
+- Migracja zapisu v58 i sylwetka zamku (W7, B3c6).
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.

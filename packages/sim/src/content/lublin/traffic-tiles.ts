@@ -64,8 +64,10 @@ const isPiece = (v: unknown): boolean => {
   return typeof p === "object" && p !== null && typeof p.route === "string" && isNum(p.from) && isNum(p.to) && Number.isInteger(p.at) &&
     Array.isArray(p.points) && p.points.every(isPt) && Array.isArray(p.stops) && p.stops.every(isNum) && isRanges(p.turns) && isRanges(p.arcs);
 };
-const isNode = (v: unknown): boolean => Array.isArray(v) && v.length === 5 && v.every(isNum);
-const isEdge = (v: unknown): boolean => Array.isArray(v) && v.length === 5 && v.slice(0, 4).every(isNum) && (v[4] === null || (Array.isArray(v[4]) && v[4].every(isPt)));
+/** An index of the city's (a node's id, a route's): a whole number, 0 or more (v1556). */
+const isId = (v: unknown): boolean => Number.isInteger(v) && (v as number) >= 0;
+const isNode = (v: unknown): boolean => Array.isArray(v) && v.length === 5 && isId(v[0]) && isId(v[1]) && v.slice(2).every(isNum);
+const isEdge = (v: unknown): boolean => Array.isArray(v) && v.length === 5 && isId(v[0]) && isId(v[1]) && v.slice(2, 4).every(isNum) && (v[4] === null || (Array.isArray(v[4]) && v[4].every(isPt)));
 const SHAPES = [["pieces", isPiece], ["nodes", isNode], ["edges", isEdge]] as const;
 
 /**
