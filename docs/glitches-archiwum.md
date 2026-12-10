@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1185 Potrącony wpadający do basenu W-3 ląduje, ślizga się i wstaje na tafli
+- Ważność: S4 · Zasięg: basen W-3 (x 2505..2595, z 452..480), każdy potrącony wyrzucony nad taflę
+- Opis: strikeWorld.floor (strike.ts) to driveHeightAt, który nad basenem daje lustro -30,6 (G-1141), więc tor rzutu ląduje i ślizga się po wodzie z tarciem jezdni; feetUnder (strike-run.ts) zostawia podłogę, gdy grunt jest ponad 0,3 m niżej, więc pieszy wstaje na tafli 1 m nad dnem -31,6. Sonda (G-1157): pieszy z (2503, 460) potrącony na wschód 40 km/h, ziarna 1..3, spoczynek x 2513,5..2515,5, stoi na -30,60. Po #1509 pas ok. 1–1,5 × 23 m przy x 2507..2508 doszedł (v1509). Decyzja użytkownika 10.12: ciało tonie (floor bez otwartej wody: rzut opada na dno, żywy wstaje po pas w wodzie); wariant z pływaniem po tafli odrzucony.
+- Status: naprawione (10.12, #1537 scalony); wcześniej: w PR #1537 (podłoga rzutu sinkHeightAt bez otwartej wody, ciało tonie do dna -31,56, żywy wstaje po pas; test strike-water.test.ts); wcześniej: potwierdzone (decyzja użytkownika 10.12: tonie); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
 - Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
 - Opis: newCar na groundY zamiast driveHeightAt: auto startuje pod nawierzchnią, sprężyny wyrzucają je (v.y 2 m/s, pitch 0,49 rad na main); wynik testów z takim startem zależy od podskoku. Znalezisko G-1158.
