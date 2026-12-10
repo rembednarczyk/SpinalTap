@@ -41,6 +41,8 @@ export default tseslint.config(
       "packages/sim/src/content/district-*.ts",
       // Generated from map data by tools/osm-import (ADR-0042).
       "packages/sim/src/content/lublin/*.generated.ts",
+      // The city map's game layer baked from the scenes (`pnpm map:bake`, ADR-0115 B3c5c3a).
+      "packages/app/src/*.generated.ts",
       "packages/core/src/items/catalog.ts",
       "packages/engine/src/renderer/city-kit-data.ts",
     ],

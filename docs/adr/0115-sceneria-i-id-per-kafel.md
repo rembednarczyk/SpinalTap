@@ -2136,6 +2136,56 @@ B3c5c zmienia systemy symulacji (ruch, ciała, policja), więc dzieli się na kr
 - Rewiry i `routeDistrict` czytają `ROAD_CHAINS` (krok c4).
 - Mapa miasta (`buildCityMap`) czyta jeszcze `ground` czterech chunków: pomosty pod grupami sceny Krakowskiego (`krakowskie-1-0`, wysokość `DISTRICT_M0_PROPS` przez `groundY`), nawierzchnie pod autami myjni (`krakowskie-2-0` i `krakowskie-2-1`, `onPaving` i `surfaceLiftAt`) i pomosty, które czyta sama mapa przez `groundAt`, odróżniając pomost od bloku (`stare-miasto-1-0`, `city-map.ts`). Na main zasłaniała to sieć liczona przy imporcie, która wcześniej wypełniła leniwe wysokości. `city-map-layer.test.ts` dopuszcza dokładnie te cztery odczyty i je nazywa. Sam przenos pomostów do warstwy `map` nie wystarczy: przed c3 warstwa gry mapy jest pieczona albo chunki scen są w pierścieniu treści (warunek kuratora W5a).
 
+#### Wykonanie (B3c5c3a, 10.12)
+Krok przed c3, warunek kuratora W5a (kb3c5c2 §5 i §6): warstwa gry mapy miasta nie czyta treści chunków. Symulacja, zapis, kafle i tablice mapy się nie zmieniają.
+
+**Wybór: wariant A, tablica pieczona.** Wariant B (chunki scen przypięte do pierścienia treści) odrzuciłem z trzech powodów:
+- Warstwa gry mapy to tylko propsy scen (`GAME_SCENES`, W-3, Trasa Podziemna): 338 bloków, 56 pomostów, 12 linków i 1 woda z 8 chunków, 22 KB tekstu. Rośnie ze scenami, a nie z mapą. Jedna tablica wystarcza na cały Lublin i nie trzeba jej dzielić na kafle.
+- B trzymałby stale treść kafli pod scenami (dziś Krakowskie i Stare Miasto), a każda nowa scena dokładałaby kafel na zawsze. Pierścień treści przestałby wtedy zależeć tylko od położenia gracza.
+- Pieczenie nie wymaga przenoszenia logiki do importu. Klasyfikacja (`buildDistrictMap`) jest w app, a sceny w sim, więc tablicę piecze test app nad całym miastem w trybie zapisu (jak `rooms:write`), a nie `osm:props`, który app nie zna. Dlatego tablica nie jest pod `tables:check`, tylko pod testem równości pieczenia.
+
+**Rozwiązanie.**
+- `packages/app/src/city-map-game.generated.ts`: wynik `buildDistrictMap` nad propsami scen i chodnikami (`bounds`, `blocks`, `streets`, `decks`, `links`, `water`), w kolejności propsów. Prostokąt zapisany jest jako `[x, z, w, d]`, a link jako `[rodzaj, x, z]`. Liczby mają najkrótszy zapis, który odczytuje się co do bitu, z `-0` zachowanym. Kształt tablicy opisuje `city-map-game-table.ts`.
+- `city-map-game.ts`, `cityMapGame()`: odczyt tablicy (Repository), przy każdym wywołaniu nowe obiekty. Pole, którego tablica nie ma, zostaje nieobecne, jak w `buildDistrictMap`.
+- `buildCityMap` bierze warstwę gry z tablicy. Nie importuje już `gamePropsOf`, `ground`, `WORLD_CHUNKS`, `buildDistrictMap` ani `sidewalkProps`.
+- `pnpm map:bake` (`CITY_MAP_BAKE=write vitest run packages/app/test/city-map-game.test.ts`) pisze tablicę od nowa. Robi to też `merge:main` po `osm:build` i `osm:props`, bo pieczenie czyta tablice mapy.
+- Obliczenie, które pieczenie zapisuje (kod `buildCityMap` z main), i zapis tablicy są w `packages/app/test/fixtures/city-map-game.ts`.
+- ESLint traktuje `packages/app/src/*.generated.ts` jak inne tablice danych, czyli bez limitu linii.
+
+**Testy (W5a).**
+- `city-map-game.test.ts` „is the table the game's scenes give…”: tekst tablicy na dysku jest równy tekstowi z wyniku liczonego z treści całego miasta, a `cityMapGame()` daje ten wynik przez `toEqual` (liczby przez `Object.is`). Zmiana scen bez tablicy albo tablicy bez scen daje czerwony test z poleceniem `pnpm map:bake`.
+- „makes the whole city's map over the tiles round the quay…”: rejestr wokół nabrzeża (`NABRZEZE` z `sim/test/fixtures/tile-registry.ts`, czyli `QUAY` z `tile-ghosts.ts` w engine). Kafle czterech chunków pod scenami (`krakowskie-1-0`, `krakowskie-2-0`, `krakowskie-2-1`, `stare-miasto-1-0`) są poza pamięcią. Moduły `city-map` i sim są ładowane od nowa, a `buildCityMap` przy zamkniętych duchach daje mapę głęboko równą mapie z treści całego miasta. Lista odczytów zamkniętych duchów (treść i meble) ma być pusta.
+  - Duchy są otwarte w czasie ładowania modułów, jak w `tile-ghosts.ts`, bo import sim czyta jeszcze teren Krakowskiego (uwagi niżej).
+  - Lista odczytów łapie też czytelnika, który złapie błąd ducha, i ducha, który odpowiada.
+- `city-map-layer.test.ts`: lista dozwolonych odczytów treści jest pusta. Komentarz wymienia cztery dawne odczyty (pomosty i nawierzchnie).
+- Czas: oba pliki razem 2–3,3 s z importem. Najdłuższy test (rejestr wokół nabrzeża z ponownym ładowaniem modułów) trwa 0,4 s, a w pełnym przebiegu app cały plik 0,7 s.
+
+**Sondy mutacyjne** (`b3c5c3a/mutate.py` w scratchpadzie, każda sama, pliki przywrócone): czerwone są
+- mapa liczona z treści (kod main): duch rzuca „not loaded”, a lista odczytów ma 4 klucze;
+- kod main z duchem zwracającym `[]` zamiast błędu (W5a): czerwona lista odczytów;
+- jedna liczba tablicy zmieniona bez kodu;
+- grupa `WRECK` M0 przesunięta o 0,5 m bez tablicy;
+- próg pomostu `RAISED` 2 → 3 m;
+- odczyt tablicy gubiący wodę;
+- odczyt tablicy z linkami bez rodzaju.
+
+Znalezisko: przy kodzie main i duchu `[]` samo `toEqual` mapy jest **zielone**, a czerwona jest tylko lista odczytów. Prostokąty mapy nie mają wysokości, a klasyfikacja pomost/blok jest względna: wysokość rekwizytu i `groundAt` czytają ten sam brakujący grunt i przesuwają się razem. Na dzisiejszych danych ciche zastępstwo nie przestawia więc klasyfikacji, choć mogłoby przy rekwizycie stojącym na innym gruncie niż ten pod jego środkiem. Dlatego test pilnuje odczytów, a nie tylko wyniku. Duch `[]` przy mapie pieczonej daje zielony test, zgodnie z oczekiwaniem, bo mapa nic nie czyta.
+
+**Pomiary** (mapa 0,95 km², node, świeży graf modułów, mediana 5 przebiegów; sonda `b3c5c3a/probe/p-time.test.ts` poza commitem):
+- `buildCityMap` trwa 30 ms na main i 17 ms z tablicą;
+- tablica ma 22,2 KB tekstu i 4,5 KB po gzip, a paczka rośnie o mniej więcej tyle;
+- pamięci nie mierzyłem: tablica to 407 krotek, a warstwa gry była dotąd liczona przy starcie sesji.
+
+**Wzorce i różnice.**
+- Dane pieczone offline i czytane w grze: NavMesh bake w Unity, minimapa i HLOD World Partition w Unreal Engine 5, budowane w edytorze z poziomów. Różnica: piecze test w trybie zapisu, a nie edytor ani import. Zgodność sprawdza test równości tekstu (jak tablice mapy po 16.11 bez odcisku wejść), a nie odcisk wejść.
+- Repository (Fowler, PoEAA): mapa czyta warstwę gry przez `cityMapGame()` i nie wie, skąd ona pochodzi.
+- Ghost (PoEAA) w teście: duchy rejestru zamknięte w czasie budowy mapy, odczyty zapisywane, jak w `tile-ghosts.ts`.
+
+**Czego B3c5c3a nie robi i uwagi do c3.**
+- Import sim nad rejestrem wokół nabrzeża czyta teren chunków Krakowskiego i Starego Miasta: `LANDING_TOP` w `alchemia/arkady.ts` woła `mapHeight` przy ładowaniu modułu. Gra startująca bez tych kafli w pamięci padnie przy imporcie. Dziś to bez skutku, bo gra wczytuje całe miasto (`installMapTilesAsync`). Do B3c6 (start i strumieniowanie z dala od Krakowskiego) albo do osobnego kroku: wysokość leniwa albo pieczona.
+- Scena zmieniona bez `pnpm map:bake` daje czerwony test w PR (`vitest related` obejmuje test, bo importuje sim), a nie złą mapę.
+- W5b i W4 należą do c3, bez zmian. Uwaga weryfikatora vb3c5c2 o kształcie `nodes` i `edges` w `TrafficTiles.take` (sprawdzany przed zapisem razem z resztą) też zostaje na c3.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.

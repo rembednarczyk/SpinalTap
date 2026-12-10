@@ -1,8 +1,8 @@
 import type { GroundSurface } from "@seki/core";
-import { DISTRICTS, type DistrictId, INTERIORS, type InteriorRoom, METRO_PLATFORMS, WORLD_CHUNKS, WORLD_METRO, clearedBuilding, gamePropsOf, ground } from "@seki/sim";
+import { DISTRICTS, type DistrictId, INTERIORS, type InteriorRoom, METRO_PLATFORMS, WORLD_METRO, clearedBuilding } from "@seki/sim";
 import { LUBLIN_MAP_CHUNKS, type LublinMapChunkData } from "@seki/sim/lublin";
 import type { MapAreaKind, MapAreaVm, MapLabelVm, MapPlaceVm, MapPolygon, MapRectVm, MapVm } from "@seki/ui";
-import { buildDistrictMap, sidewalkProps } from "./minimap";
+import { cityMapGame } from "./city-map-game";
 import { metroLayerVm } from "./presenters/metro-map";
 
 /**
@@ -185,15 +185,14 @@ const unionRect = (rects: readonly MapRectVm[]): MapRectVm => {
 
 /**
  * The map of the whole city: Lublin's chunks, the game's content on them, and the names. The game's
- * layer (decks, links, water) comes from the chunks' own props of the game (`gamePropsOf`), not from
- * their `props` (ADR-0115 B2): the map's buildings among those are drawn by their outlines and give
- * the layer nothing, and making their solids for every chunk at the session's start read the whole city.
- * The surfaces, buildings and names come from the map tiles' `map` layer (ADR-0115 B3), which the
- * game holds of every tile, not from the chunks' content, which it holds only round the player; the
- * chunks themselves give the same map (a superset of the layer's fields).
+ * layer (the scenes' blocks, decks, links and water) is baked (`city-map-game.ts`, ADR-0115 B3c5c3a):
+ * the scenes' props and the ground under them read the content of the chunks they stand on, which the
+ * game holds only round the player. The surfaces, buildings and names come from the map tiles' `map`
+ * layer (ADR-0115 B3), which the game holds of every tile; the chunks themselves give the same map (a
+ * superset of the layer's fields). So the map reads no chunk's content.
  */
 export const buildCityMap = (chunks: readonly LublinMapChunkData[] = LUBLIN_MAP_CHUNKS): MapVm => {
-  const game = buildDistrictMap([...WORLD_CHUNKS.flatMap((c) => gamePropsOf(c.id)), ...sidewalkProps()], (x, z) => ground(x, z).y);
+  const game = cityMapGame();
   const plates = chunks.map(chunkRect);
   const places = districtPlaces(chunks);
   const streets = streetLabels(chunks);
