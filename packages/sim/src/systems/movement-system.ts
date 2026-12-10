@@ -127,7 +127,7 @@ const supported = (solids: readonly Collider[], field: GroundField, self: Collid
  * one only with floor or a wall about its height on one side of it (a sliver of a roof between
  * the others, a cornice against its house), not a railing or a gate with a drop on both sides.
  */
-const foothold = (solids: readonly Collider[], field: GroundField, c: Collider, x: number, z: number, top: number, hops = LEVEL_HOPS): boolean => {
+export const foothold = (solids: readonly Collider[], field: GroundField, c: Collider, x: number, z: number, top: number, hops = LEVEL_HOPS): boolean => {
   // A shrub's leaves hold no foot however wide (G-1060).
   if (c.soft) return false;
   const a = across(c);
