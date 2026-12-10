@@ -84,7 +84,7 @@ export const benchSeatNear = (street: StreetSource, x: number, z: number): { x: 
  */
 const benchSpot = (id: string, x: number, z: number, yaw: number): ActivitySpot => {
   const best = benchSeatNear(GAME_STREET, x, z);
-  return best ? spotAt(id, "bench", { x: best.x, y: groundY(best.x, best.z), z: best.z }, best.yaw) : spotAt(id, "bench", spotNear(x, z), yaw);
+  return best ? { ...spotAt(id, "bench", { x: best.x, y: groundY(best.x, best.z), z: best.z }, best.yaw), seat: "scene" } : spotAt(id, "bench", spotNear(x, z), yaw);
 };
 
 /** A spot against the facade nearest to (x, z), facing away from it. */
