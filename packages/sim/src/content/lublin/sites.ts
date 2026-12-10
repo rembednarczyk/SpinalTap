@@ -21,7 +21,20 @@ import { W3_BASIN, W3_BASIN_BLEND, W3_BASIN_FLOOR, W3_CLEAR_RECTS, W3_PIER, W3_P
 export { MAP_CHUNKS, rawHeight };
 export { FLIGHT_RAMPS, RAMPS, STEEP_WAYS } from "./terrain-items";
 
-const round = (y: number): number => Math.round(y * 100) / 100;
+/**
+ * The map's own terrain (`rawHeight`, to 1 cm) at the points the places below stand on: the car wash's yard, the
+ * rooms' doors and Trasa Podziemna's (ADR-0115 B3c5c3b, the curator's W6). Baked, not read off the chunks as the
+ * module loads: whole scenes are laid from them as their modules load (the rooms' shells, doors and spawns, the car
+ * wash's yard and pad), so a game holding only the tiles round the player starts, whichever they are. Data baked by
+ * hand, as the level data an editor bakes is read in the game: `baked-terrain.test.ts` reads each off the tiles and
+ * fails, naming the place, when an import changes one.
+ */
+export const SITE_HEIGHTS = {
+  carWash: { x: 403, z: -32, y: -0.2 },
+  clinic: { x: 321.4, z: -73.6, y: -0.5 },
+  koi: { x: 315, z: -92.9, y: -0.38 },
+  trasa: { x: 566, z: -57, y: 0.36 },
+} as const satisfies Readonly<Record<string, Vec3>>;
 
 /**
  * The car wash in the tenements' yard behind Plac Łokietka, open to the car park off
@@ -29,7 +42,7 @@ const round = (y: number): number => Math.round(y * 100) / 100;
  * before, in front of the town hall. Its north edge is the edge of the deptak's chunk, so the
  * courier and his guard load with the clinic's district, as they did on the square.
  */
-export const CAR_WASH_PLACE: Vec3 = { x: 395, y: round(rawHeight(403, -32)), z: -69 };
+export const CAR_WASH_PLACE: Vec3 = { x: 395, y: SITE_HEIGHTS.carWash.y, z: -69 };
 
 export const CAR_WASH_AREA: GroundRect = { minX: 389, maxX: 417, minZ: -44, maxZ: -20 };
 
@@ -51,24 +64,24 @@ export interface RoomSite {
 /** Height of the cut storey: the building's own floors start this far above the room's floor. */
 export const ROOM_STOREY = 4.2;
 
-const room = (building: string, front: number, faces: 1 | -1, minX: number, maxX: number, depth: number, door: { x: number; z: number }): RoomSite => ({
+const room = (building: string, front: number, faces: 1 | -1, minX: number, maxX: number, depth: number, door: Vec3): RoomSite => ({
   building,
   front,
   faces,
   rect: faces < 0 ? { minX, maxX, minZ: front, maxZ: front + depth } : { minX, maxX, minZ: front - depth, maxZ: front },
-  floor: round(rawHeight(door.x, door.z)),
+  floor: door.y,
 });
 
 /**
  * Doktor Mori's clinic, Krakowskie Przedmieście, north side (a tenement of four storeys with
  * shops, OSM way 67499277): the room x 318..325, 10 m deep behind the facade at z = -72.5.
  */
-export const CLINIC_SITE: RoomSite = room("w67499277", -72.5, -1, 318, 325, 10, { x: 321.4, z: -73.6 });
+export const CLINIC_SITE: RoomSite = room("w67499277", -72.5, -1, 318, 325, 10, SITE_HEIGHTS.clinic);
 /**
  * Neon Koi, across the deptak (OSM way 66330644): the room x 306.5..324.5, 10 m deep behind the
  * facade at z = -94.
  */
-export const KOI_SITE: RoomSite = room("w66330644", -94, 1, 306.5, 324.5, 10, { x: 315, z: -92.9 });
+export const KOI_SITE: RoomSite = room("w66330644", -94, 1, 306.5, 324.5, 10, SITE_HEIGHTS.koi);
 
 export const ROOM_SITES: readonly RoomSite[] = [CLINIC_SITE, KOI_SITE];
 
@@ -83,9 +96,9 @@ export { GATE_PASSAGES, type PassageSite };
 export const TRASA_PODZIEMNA = {
   building: "w66264159",
   /** Floor of the vestibule and the head of the stairs (the Rynek at the door). */
-  door: round(rawHeight(566, -57)),
+  door: SITE_HEIGHTS.trasa.y,
   /** Floor of the cellars. */
-  floor: round(rawHeight(566, -57)) - 3.95,
+  floor: SITE_HEIGHTS.trasa.y - 3.95,
   /** The vestibule along z = -57, from outside the facade to the head of the stairs at x = 572. */
   vestibule: { from: { x: 565.5, z: -57 }, to: { x: 572, z: -57 }, width: 2.2 },
   /** The stair hall, x 572..583 (the stairs, then a landing to 585), between the walls. */

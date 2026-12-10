@@ -36,9 +36,12 @@ const onDeptak = (p: StreetPropItem): boolean => p.x > DEPTAK_BOX.minX && p.x < 
 const furniture = (kind: StreetPropItem["prop"]): StreetPropItem[] =>
   (LUBLIN_STREET_PROPS[CHUNK] ?? []).filter((p) => p.prop === kind && onDeptak(p)).sort((a, b) => a.z - b.z);
 
-/** The market stalls (the flower stall, then the two of vegetables) and the kiosks (MPK, Ruch, the phone repair). */
-export const DEPTAK_STALLS: readonly StreetPropItem[] = furniture("market-stall");
-export const DEPTAK_KIOSKS: readonly StreetPropItem[] = furniture("kiosk");
+/**
+ * The market stalls (the flower stall, then the two of vegetables) and the kiosks (MPK, Ruch, the phone repair): read
+ * off the chunk's furniture on their first use (ADR-0115 B3c5c3b, W6), so loading the module reads no chunk's row.
+ */
+export const DEPTAK_STALLS: readonly StreetPropItem[] = lazyArray(() => furniture("market-stall"));
+export const DEPTAK_KIOSKS: readonly StreetPropItem[] = lazyArray(() => furniture("kiosk"));
 
 /**
  * A point of a piece's frame (`furniture.ts`: x across, z out of its front, the counter's side) in
@@ -135,7 +138,7 @@ const stackPieces = (): Piece[] => {
 };
 
 /** The game's models at the deptak's stalls: the sellers. */
-export const DEPTAK_PROPS: readonly StreetPropItem[] = sellers();
+export const DEPTAK_PROPS: readonly StreetPropItem[] = lazyArray(sellers);
 
 const spot = (at: Vec3, yaw: number, does: readonly [ActivityId, ...ActivityId[]], group: string): CrowdSpot => ({ chunk: CHUNK, at, yaw, does, group });
 

@@ -1,8 +1,8 @@
 import type { GroundSurface } from "@seki/core";
-import { DISTRICTS, type DistrictId, INTERIORS, type InteriorRoom, METRO_PLATFORMS, WORLD_METRO, clearedBuilding } from "@seki/sim";
+import { DISTRICTS, type DistrictId, METRO_STATION_SITES } from "@seki/sim";
 import { LUBLIN_MAP_CHUNKS, type LublinMapChunkData } from "@seki/sim/lublin";
 import type { MapAreaKind, MapAreaVm, MapLabelVm, MapPlaceVm, MapPolygon, MapRectVm, MapVm } from "@seki/ui";
-import { cityMapGame } from "./city-map-game";
+import { cityMapCleared, cityMapGame, cityMapInteriors } from "./city-map-game";
 import { metroLayerVm } from "./presenters/metro-map";
 
 /**
@@ -43,9 +43,17 @@ export const readableAngle = (a: number): number => {
 
 export const cityAreas = (chunks: readonly LublinMapChunkData[]): MapAreaVm[] => chunks.flatMap((c) => c.ground.map((g) => ({ kind: AREA[g.surface], points: g.outline })));
 
+/**
+ * The map's buildings the set pieces cleared (ADR-0045), baked with the game layer (ADR-0115 B3c5c3b): what clears one
+ * is a set piece's blocks on the terrain under them, read only round the player.
+ */
+const CLEARED = cityMapCleared();
+/** The chunk's buildings that stand. */
+const standing = (c: LublinMapChunkData) => c.buildings.filter((_, i) => !CLEARED.has(`${c.id}/${i}`));
+
 /** Outlines of the buildings that stand (the set pieces cleared some, ADR-0045), in world metres. */
 export const cityBuildings = (chunks: readonly LublinMapChunkData[]): MapPolygon[] =>
-  chunks.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)).map((b) => b.outline.map((v, i) => round(v + (i % 2 === 0 ? b.x : b.z)))));
+  chunks.flatMap((c) => standing(c).map((b) => b.outline.map((v, i) => round(v + (i % 2 === 0 ? b.x : b.z)))));
 
 /** How far a run may turn from its first segment and stay one run (rad, about 20°): a gentle arc is one run. */
 const RUN_BEND = 0.35;
@@ -142,24 +150,9 @@ export const squareLabels = (chunks: readonly LublinMapChunkData[], streets: rea
 /** The venues of the map's buildings that stand (ADR-0064 stage 4) with their 2077 names, kinds and neon (ADR-0100). */
 export const venueLabels = (chunks: readonly LublinMapChunkData[]): MapLabelVm[] =>
   chunks.flatMap((c) =>
-    c.buildings
-      .filter((b) => !clearedBuilding(b))
-      .flatMap((b) => (b.venues ?? []).map((v) => ({ kind: "venue" as const, text: v.name, x: round(b.x + v.x), z: round(b.z + v.z), angle: 0, venue: v.kind, color: v.color }))),
+    standing(c).flatMap((b) => (b.venues ?? []).map((v) => ({ kind: "venue" as const, text: v.name, x: round(b.x + v.x), z: round(b.z + v.z), angle: 0, venue: v.kind, color: v.color }))),
   );
 
-const roomArea = (r: InteriorRoom) => (r.maxX - r.minX) * (r.maxZ - r.minZ);
-/** The metro's platforms go by their stations' names already. */
-const PLATFORMS: ReadonlySet<string> = new Set(METRO_PLATFORMS.map((e) => `metro-${e.station}`));
-
-/**
- * The game's named interiors (ADR-0061) as venues (ADR-0100): the name's key over the middle of
- * the biggest room; neither a shop inside another (`within`, the gallery's) nor a metro platform.
- */
-export const interiorLabels = (): MapLabelVm[] =>
-  INTERIORS.filter((i) => !i.within && !PLATFORMS.has(i.id)).flatMap((i) => {
-    const r = i.rooms.reduce<InteriorRoom | null>((best, room) => (!best || roomArea(room) > roomArea(best) ? room : best), null);
-    return r ? [{ kind: "venue" as const, text: i.name, key: true as const, venue: "interior" as const, x: round((r.minX + r.maxX) / 2), z: round((r.minZ + r.maxZ) / 2), angle: 0 }] : [];
-  });
 
 /** Each district's name over the middle of its chunks. */
 export const districtPlaces = (chunks: readonly LublinMapChunkData[]): MapPlaceVm[] =>
@@ -200,11 +193,12 @@ export const buildCityMap = (chunks: readonly LublinMapChunkData[] = LUBLIN_MAP_
     ...places.map((p) => ({ kind: "district" as const, text: p.name, x: p.x, z: p.z, angle: 0 })),
     ...landmarkLabels(chunks),
     ...heritageLabels(chunks),
-    ...WORLD_METRO.map((s) => ({ kind: "station" as const, text: `Ⓜ ${s.name}`, x: s.node.x, z: s.node.z, angle: 0 })),
+    ...METRO_STATION_SITES.map((s) => ({ kind: "station" as const, text: `Ⓜ ${s.name}`, x: s.node.x, z: s.node.z, angle: 0 })),
     ...streets,
     ...squareLabels(chunks, streets),
     ...venueLabels(chunks),
-    ...interiorLabels(),
+    // The interiors' names baked with the game layer (B3c5c3b): their rooms stand on the terrain and by the buildings.
+    ...cityMapInteriors(),
   ];
   return {
     ...game,

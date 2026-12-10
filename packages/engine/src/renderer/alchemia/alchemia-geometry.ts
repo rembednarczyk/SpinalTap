@@ -1,5 +1,5 @@
 import type { Vec3 } from "@seki/core";
-import { ALCHEMIA_PIECES, ALCHEMIA_TIER_PIECES, ATRIUM, MALL, MALL_OVER, type AlchemiaBox, type AlchemiaPiece, type AlchemiaPieceKind, FOODHALL, FOODHALL_INNER, FRONT_OPENINGS } from "@seki/sim";
+import { ALCHEMIA_PIECES, ALCHEMIA_TIER_PIECES, ATRIUM, MALL, MALL_OVER, type AlchemiaBox, type AlchemiaPiece, type AlchemiaPieceKind, FOODHALL, FOODHALL_INNER, FRONT_OPENINGS, lazy } from "@seki/sim";
 import { type BoxFace, type CityKitData, GeometrySink, swatchUv } from "../city-kit-data";
 import { arkadyGeometry } from "./arkady-geometry";
 import { frontSignGeometry } from "./front-sign-geometry";
@@ -191,7 +191,8 @@ export interface AlchemiaSinks {
   readonly tiers: GeometrySink;
 }
 
-const TIER_SET: ReadonlySet<AlchemiaPiece> = new Set(ALCHEMIA_TIER_PIECES);
+/** Made on the first build (ADR-0115 B3c5c3b, W6): the tiers' pieces stand on the deptak's terrain. */
+const tierSet = lazy((): ReadonlySet<AlchemiaPiece> => new Set(ALCHEMIA_TIER_PIECES));
 
 /** A storey's slab: a roof piece a slab thick, big enough to be a floor (not L2's underside, nor a planter). */
 const isSlab = (p: AlchemiaPiece): boolean => p.kind === "roof" && p.box.y1 - p.box.y0 <= 0.31 && (p.box.x1 - p.box.x0) * (p.box.z1 - p.box.z0) >= 30;
@@ -225,7 +226,7 @@ const outlinedPiece = (sink: GeometrySink, data: CityKitData, p: AlchemiaPiece):
   const pts = p.outline;
   if (!pts) return false;
   const b = p.box;
-  if (TIER_SET.has(p) && ofMall(p)) mallSlab(sink, data, pts, b.y0, b.y1, "trim-light", SWATCH.led, darkEdges(pts));
+  if (tierSet().has(p) && ofMall(p)) mallSlab(sink, data, pts, b.y0, b.y1, "trim-light", SWATCH.led, darkEdges(pts));
   else if (p.kind === "pane") paneFrame(sink, data, pts, b.y0, b.y1);
   // The front's slabs (its storeys' rooms under them since ADR-0093 O5): the beam a ring, the ceiling the slab's underside.
   else if (isSlab(p)) slabOutline(sink, data, pts, b.y0, b.y1, "trim-light", SWATCH.led, undefined, true);
@@ -243,12 +244,12 @@ export const alchemiaGeometry = (data: CityKitData, pieces: readonly AlchemiaPie
   const tiers = new GeometrySink();
   const steps = new Map(pieces.filter((p) => p.kind === "step").map((p) => [`${p.box.x0.toFixed(3)}:${p.box.x1.toFixed(3)}:${p.box.z0.toFixed(3)}:${p.box.z1.toFixed(3)}`, p] as const));
   // The storeys' slabs, drawn round-cornered with their strip of light (B4); the simulation's straight strips go.
-  const slabs = pieces.filter((p) => TIER_SET.has(p) && isSlab(p)).map((p) => p.box);
+  const slabs = pieces.filter((p) => tierSet().has(p) && isSlab(p)).map((p) => p.box);
   for (const p of pieces) {
-    const sink = TIER_SET.has(p) ? tiers : p.inside ? inside : outside;
+    const sink = tierSet().has(p) ? tiers : p.inside ? inside : outside;
     const b = p.box;
-    if (TIER_SET.has(p) && p.kind === "led" && ledOfSlab(b, slabs)) continue;
-    if (TIER_SET.has(p) && ofGreenSlope(p)) continue;
+    if (tierSet().has(p) && p.kind === "led" && ledOfSlab(b, slabs)) continue;
+    if (tierSet().has(p) && ofGreenSlope(p)) continue;
     // The green roof (ADR-0093 O4): its beds, pergolas, services and the residents' garden.
     if (roofPiece(sink, data, p)) continue;
     // The deptak's south end at night (22.11): the chōchin, the yatai's wheels, body and noren, the stools.
@@ -305,7 +306,7 @@ export const alchemiaGeometry = (data: CityKitData, pieces: readonly AlchemiaPie
       continue;
     }
     // The storeys' green (C2): the board's fresh leaves, the kit's paint tinted; the house with arcades' plaster (C3).
-    const leaf = TIER_SET.has(p) && (p.kind === "green" || p.kind === "lawn");
+    const leaf = tierSet().has(p) && (p.kind === "green" || p.kind === "lawn");
     const steel = p.kind === "step" && p.inside && onEscalator(b);
     const paving = p.kind === "paving";
     const tint = leaf ? (p.kind === "lawn" ? LAWN : LEAF) : p.kind === "plaster" ? PLASTER : paving ? PAVING : undefined;

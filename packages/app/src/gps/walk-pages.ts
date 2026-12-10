@@ -1,4 +1,4 @@
-import { MAP_CHUNKS, WORLD_CHUNKS, WORLD_METRO } from "@seki/sim";
+import { MAP_CHUNKS, WORLD_CHUNKS, WORLD_METRO, lazyArray } from "@seki/sim";
 import type { LublinChunkData } from "@seki/sim/lublin";
 import { type WalkSource, walkPainter } from "./walk-paint";
 import { CELL, type WalkGrid, wholeWindow } from "./walk-grid";
@@ -16,8 +16,8 @@ import { CELL, type WalkGrid, wholeWindow } from "./walk-grid";
 /** Cells along a page's side: 128 m, a cell of the map city's (ADR-0115). */
 export const PAGE = 64;
 
-/** Lublin's map, its world's chunks and the metro's entrances. */
-const CITY: WalkSource = { map: MAP_CHUNKS, world: WORLD_CHUNKS, entrances: WORLD_METRO.flatMap((s) => s.entrances) };
+/** Lublin's map, its world's chunks and the metro's entrances, these listed on the first paint (ADR-0115 B3c5c3b, W6: built on the terrain). */
+const CITY: WalkSource = { map: MAP_CHUNKS, world: WORLD_CHUNKS, entrances: lazyArray(() => WORLD_METRO.flatMap((s) => s.entrances)) };
 
 /** An untouched grid over the chunks' bounds, `BLOCKED` everywhere. */
 const emptyGrid = (chunks: readonly LublinChunkData[]): WalkGrid => {

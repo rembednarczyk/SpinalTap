@@ -1,4 +1,4 @@
-import type { MapRectVm, MapVm } from "@seki/ui";
+import type { MapLabelVm, MapRectVm, MapVm } from "@seki/ui";
 import { CITY_MAP_GAME_TABLE } from "./city-map-game.generated";
 import type { CityMapGameTable, GameLayerRect } from "./city-map-game-table";
 
@@ -13,6 +13,17 @@ import type { CityMapGameTable, GameLayerRect } from "./city-map-game-table";
  * Pattern: data baked offline and read at run time (Unity's NavMesh bake, Unreal's World Partition
  * minimap and HLOD built from the levels in the editor), behind one function the map reads (Repository).
  */
+
+/** The game's named interiors as the map's venues (ADR-0100), from the table: the rooms they stand by are the content's (B3c5c3b). */
+export const cityMapInteriors = (t: CityMapGameTable = CITY_MAP_GAME_TABLE): MapLabelVm[] =>
+  t.interiors.map(([text, x, z]) => ({ kind: "venue", text, key: true, venue: "interior", x, z, angle: 0 }));
+
+/**
+ * The map's buildings the set pieces clear (W-3, the car wash; ADR-0045), from the table as `chunk/index`: whether one
+ * is cleared reads the set piece's blocks on the terrain under them (`clearedBuilding`), which the game holds only
+ * round the player (B3c5c3b).
+ */
+export const cityMapCleared = (t: CityMapGameTable = CITY_MAP_GAME_TABLE): ReadonlySet<string> => new Set(t.cleared.map(([chunk, i]) => `${chunk}/${i}`));
 
 /** The fields of the city map the game layer gives. */
 export type CityMapGame = Pick<MapVm, "bounds" | "blocks" | "streets" | "decks" | "links" | "water">;

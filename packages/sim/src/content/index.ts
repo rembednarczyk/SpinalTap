@@ -23,7 +23,7 @@ export * from "./metro-hall-lamps";
 export * from "./dworzec-detail";
 export * from "./po-farze-detail";
 export * from "./fara-holo";
-export { lazyFilled } from "./lazy";
+export { lazy, lazyArray, lazyFilled } from "./lazy";
 export * from "./lubartowska-detail";
 export * from "./katedralny-detail";
 export * from "./katedralny-lights";

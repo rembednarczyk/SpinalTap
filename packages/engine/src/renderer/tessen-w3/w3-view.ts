@@ -1,6 +1,6 @@
 import type { EffectDescriptor, Vec3 } from "@seki/core";
 
-import { INTERIORS } from "@seki/sim";
+import { INTERIORS, lazy } from "@seki/sim";
 import { type AbstractMesh, type Mesh, MeshClass, type Scene, VertexBuffer } from "../../babylon";
 import type { ToonMaterials } from "../../npr/toon-material";
 import type { GeometrySink } from "../city-kit-data";
@@ -28,10 +28,11 @@ const LINE_STEP = 1 / 30;
  */
 export const W3_KEEP = { minX: 2478, maxX: 2590, minZ: 388, maxZ: 456 } as const;
 
-const ROOMS = INTERIORS.filter((i) => i.id === "w3-hall" || i.id === "w3-basement").flatMap((i) => i.rooms);
+/** Read off the interiors on first use (ADR-0115 B3c5c3b, W6): making them reads the terrain under the platforms. */
+const rooms = lazy(() => INTERIORS.filter((i) => i.id === "w3-hall" || i.id === "w3-basement").flatMap((i) => i.rooms));
 
 /** Is the eye in a room of W-3's hall or basement (the interior mode, ADR-0082 §3.8)? */
-export const eyeInW3 = (e: Vec3): boolean => ROOMS.some((r) => e.x > r.minX && e.x < r.maxX && e.z > r.minZ && e.z < r.maxZ && e.y > r.bottom && e.y < r.top);
+export const eyeInW3 = (e: Vec3): boolean => rooms().some((r) => e.x > r.minX && e.x < r.maxX && e.z > r.minZ && e.z < r.maxZ && e.y > r.bottom && e.y < r.top);
 
 export interface W3ViewDeps {
   readonly scene: Scene;

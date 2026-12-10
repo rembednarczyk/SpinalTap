@@ -1,5 +1,5 @@
 import type { Vec3 } from "@seki/core";
-import { INTERIORS, METRO_PLATFORMS, W3_Y, clinicPoint, koiPoint } from "@seki/sim";
+import { INTERIORS, METRO_ENTRANCE_SITES, METRO_PLATFORMS, W3_Y, clinicPoint, koiPoint, lazyArray } from "@seki/sim";
 import type { LightClip, PointLightDef } from "../../npr/lighting";
 
 /**
@@ -70,10 +70,14 @@ const metro = (): RoomLamp[] =>
     e.platform.lamps.map((at, k, all) => (k === all.length - 1 ? lamp(`metro-${e.station}`, "passage", at, "#dceaff", 7, 0.9) : lamp(`metro-${e.station}`, `strip-${k}`, at, "#dceaff", 8.5, 1.15))),
   );
 
-export const ROOM_LAMPS: readonly RoomLamp[] = [...koi(), ...clinic(), ...office(), ...metro()];
+/**
+ * Every room's lamps, made on their first use (Lazy Load, ADR-0115 B3c5c3b, the curator's W6): their clips are the
+ * interiors' rooms and the platforms' lamps hang under the terrain, so loading the module reads no chunk.
+ */
+export const ROOM_LAMPS: readonly RoomLamp[] = lazyArray(() => [...koi(), ...clinic(), ...office(), ...metro()]);
 
-/** The rooms lit so. */
-export const LIT_ROOMS: ReadonlySet<string> = new Set(ROOM_LAMPS.map((l) => l.room));
+/** The rooms lit so: `koi`'s, `clinic`'s, `office`'s and `metro`'s, the platforms' by their sites (no terrain read). */
+export const LIT_ROOMS: ReadonlySet<string> = new Set(["neon-koi", "clinic", "tessen-office", ...METRO_ENTRANCE_SITES.filter((e) => e.platform !== null).map((e) => `metro-${e.station}`)]);
 
 /**
  * Rooms under the room's dim rig with the lamps they already have, the props' and their own views' (the Trasa

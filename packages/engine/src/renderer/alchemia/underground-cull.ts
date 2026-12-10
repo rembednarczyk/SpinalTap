@@ -1,5 +1,5 @@
 import type { EntityId } from "@seki/core";
-import { INTERIORS } from "@seki/sim";
+import { INTERIORS, lazy } from "@seki/sim";
 import type { TransformNode, Vector3 } from "../../babylon";
 
 /**
@@ -17,27 +17,29 @@ const BELOW = 0.5;
 
 type Room = (typeof INTERIORS)[number]["rooms"][number];
 
-const ROOMS: readonly Room[] = INTERIORS.filter((i) => i.id === "alchemia-p2" || i.id === "alchemia-p2-tunnel" || i.id === "alchemia-shelter").flatMap((i) => i.rooms);
-const BOUNDS = {
-  minX: Math.min(...ROOMS.map((r) => r.minX)),
-  maxX: Math.max(...ROOMS.map((r) => r.maxX)),
-  minY: Math.min(...ROOMS.map((r) => r.bottom)),
-  maxY: Math.max(...ROOMS.map((r) => r.top)),
-  minZ: Math.min(...ROOMS.map((r) => r.minZ)),
-  maxZ: Math.max(...ROOMS.map((r) => r.maxZ)),
-};
+/** Read off the interiors on first use (ADR-0115 B3c5c3b, W6): making them reads the terrain under the platforms. */
+const rooms = lazy((): readonly Room[] => INTERIORS.filter((i) => i.id === "alchemia-p2" || i.id === "alchemia-p2-tunnel" || i.id === "alchemia-shelter").flatMap((i) => i.rooms));
+const bounds = lazy(() => {
+  const all = rooms();
+  return {
+    minX: Math.min(...all.map((r) => r.minX)),
+    maxX: Math.max(...all.map((r) => r.maxX)),
+    minY: Math.min(...all.map((r) => r.bottom)),
+    maxY: Math.max(...all.map((r) => r.top)),
+    minZ: Math.min(...all.map((r) => r.minZ)),
+    maxZ: Math.max(...all.map((r) => r.maxZ)),
+  };
+});
 
 /** Is a prop centred at `p` in a room of P-2 or the shelter? */
 export const inAlchemiaUnderground = (p: { readonly x: number; readonly y: number; readonly z: number }): boolean =>
-  ROOMS.some((r) => p.x > r.minX - MARGIN && p.x < r.maxX + MARGIN && p.z > r.minZ - MARGIN && p.z < r.maxZ + MARGIN && p.y > r.bottom - BELOW && p.y < r.top);
+  rooms().some((r) => p.x > r.minX - MARGIN && p.x < r.maxX + MARGIN && p.z > r.minZ - MARGIN && p.z < r.maxZ + MARGIN && p.y > r.bottom - BELOW && p.y < r.top);
 
 /** How far the eye is from the box round those rooms (0 inside it). */
-export const alchemiaUndergroundDistance = (eye: { readonly x: number; readonly y: number; readonly z: number }): number =>
-  Math.hypot(
-    Math.max(BOUNDS.minX - eye.x, 0, eye.x - BOUNDS.maxX),
-    Math.max(BOUNDS.minY - eye.y, 0, eye.y - BOUNDS.maxY),
-    Math.max(BOUNDS.minZ - eye.z, 0, eye.z - BOUNDS.maxZ),
-  );
+export const alchemiaUndergroundDistance = (eye: { readonly x: number; readonly y: number; readonly z: number }): number => {
+  const b = bounds();
+  return Math.hypot(Math.max(b.minX - eye.x, 0, eye.x - b.maxX), Math.max(b.minY - eye.y, 0, eye.y - b.maxY), Math.max(b.minZ - eye.z, 0, eye.z - b.maxZ));
+};
 
 /** Shows and hides the buried levels' own meshes with the eye's distance. */
 export class AlchemiaUndergroundCull {
