@@ -1,4 +1,4 @@
-import { type Page, expect } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 
 export const waitForGame = async (page: Page) => {
   await page.waitForFunction(() => window.__seki?.ready === true, null, { timeout: 60_000 });
@@ -16,6 +16,32 @@ export const newGame = async (page: Page, how: "click" | "tap" = "click", timeou
 };
 
 /**
+ * New Game and its setup's Start pressed in the page as soon as the title shows them, one round
+ * trip for both (G-1166): the same buttons and handlers as `newGame`, without Playwright's checks
+ * before a click and without `waitForGame`, as a player may start before the title's backdrop has
+ * compiled. Behind the title the backdrop draws Lublin, about 2 s a frame under SwiftShader: every
+ * step of a click (the locator, visible and stable, the scroll, the press) waited for a frame, some
+ * 30 s a button, and the backdrop's shaders took another 25-40 s, which the loading screen compiles
+ * for the start anyway. For specs about the game; the title's clicks and taps stay with `newGame`.
+ */
+export const startNewGame = (page: Page) =>
+  page.evaluate(async () => {
+    // As long as `waitForGame` waits for the title, then a clear failure.
+    const end = performance.now() + 60_000;
+    const press = async (name: string) => {
+      while (performance.now() < end) {
+        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-testid="title-screen"] button');
+        const button = [...buttons].find((b) => b.textContent?.trim() === name && !b.disabled);
+        if (button) return button.click();
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      throw new Error(`no "${name}" button on the title screen`);
+    };
+    await press("New Game");
+    await press("Start");
+  });
+
+/**
  * Waits for the game on screen after New Game or a load: the loading screen (ADR-0057) ends once
  * the renderer has prepared the start. Waits for the game's state, not a clock; returns how long
  * the start took in ms, for the report.
@@ -24,6 +50,27 @@ export const waitForPlay = async (page: Page) => {
   const from = Date.now();
   await page.waitForFunction(() => window.__seki?.state().screen === "playing", null, { timeout: 90_000 });
   return Date.now() - from;
+};
+
+/**
+ * The box, the test id and the aria-label of every element the locator finds, read in one round
+ * trip (G-1166): a `boundingBox()` each waited for frames of seconds under SwiftShader, and the
+ * touch pad's buttons one by one took half a test's 90 s. Null for an element not rendered, as
+ * `boundingBox()`.
+ */
+export const boxes = (locator: Locator) =>
+  locator.evaluateAll((elements) =>
+    elements.map((e) => {
+      const r = e.getBoundingClientRect();
+      const box = e.getClientRects().length === 0 ? null : { x: r.x, y: r.y, width: r.width, height: r.height };
+      return { testId: e.getAttribute("data-testid"), label: e.getAttribute("aria-label"), box };
+    }),
+  );
+
+/** The boxes of the elements with these test ids, in one round trip (`boxes`); null for one missing or not rendered. */
+export const boxesById = async (page: Page, ids: readonly string[]) => {
+  const found = await boxes(page.locator(ids.map((id) => `[data-testid="${id}"]`).join(", ")));
+  return ids.map((id) => found.find((f) => f.testId === id)?.box ?? null);
 };
 
 export const gameState = (page: Page) => page.evaluate(() => window.__seki!.state());

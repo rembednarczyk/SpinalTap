@@ -42,6 +42,7 @@ Stałe decyzje użytkownika o sposobie pracy zespołu agentów i o produkcie. Cz
 
 ## Produkt
 
+- **Potrącony w basenie W-3 tonie (10.12, G-1185).** Odpowiedź użytkownika „Tonąć”: potrącony wyrzucony nad otwartą wodę basenu nie ląduje i nie ślizga się po tafli; rzut opada do wody (podłoga rzutu bez otwartej wody), żywy wstaje na dnie po pas w wodzie. Odrzucone: ciało leży na tafli i przy wstawaniu spada 1 m na dno. Realizacja: G-1185 w kolejce agenta kolejki.
 - **Górne światło drona (9.12).** Dron ma też światło widoczne z góry (górny beacon, jak w lotnictwie: górny i dolny), żeby gracz na dachu albo wyżej niż dron widział jego światła. Dolne światła z G-1155 zostają. Realizacja: G-1176, pierwsza pozycja w kolejce agenta kolejki.
 
 - **Przewrócone auto (6.12):** wybór użytkownika przy G-1158 („leży, potem staje na koła”): auto ma pełną bryłę kontaktu z ziemią, więc na boku i na dachu niczego nie przenika; przewrócone leży, a po ok. 3 s bez ruchu płynnie obraca się na koła (auto gracza zawsze, inne auta tak samo albo poza wzrokiem, reguła SEEN_SHARE). `catchFallen` zostaje tylko jako siatka bezpieczeństwa. Klawisz „postaw auto” to osobna pozycja (engine/input, i18n).
