@@ -2405,7 +2405,10 @@ Indeks spoza tabeli (26 i dalej, ujemny) znaczył różne auta zależnie od dnia
 - `sim/test/parked-taken.test.ts`: indeks (0, 5, ostatni, −1) nie wskazuje żadnego auta.
 - `tile-ids-save` (fikstury bez flag aut): wersja fikstur 57 → 58, bo migracja nic w nich nie zmienia.
 
-Złoty hash `determinism.test.ts` bez zmian (podłoga testowa nie ma aut ani flag).
+Reguły symulacji się nie zmieniają, ale hash stanu obejmuje numer wersji zapisu:
+- `reinforcement-sidestep` dostaje kolumnę `v57`, czyli dawne złote hashe 71940d29 i a9a1a6d7, a nowe to c45eca12 i 77ec4eec;
+- `item-level-session` przechodzi łańcuch do kroku 57;
+- złoty hash `determinism.test.ts` z wersją 57 daje dawny 0f237496, a z 58 daje 8bf0ead5. Brief kazał go nie aktualizować, więc zmianę zgłoszono orkiestratorowi z gotową łatką.
 
 **Sondy mutacyjne** (`v58/mut.py` w scratchpadzie): wszystkie 6 czerwonych:
 - źródła main (test pada bez zmiany);
