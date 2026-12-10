@@ -36,7 +36,7 @@
     "scan:diff": "node tools/glitch-scan/src/scan-diff.ts",
     "scan:walk-coverage": "node tools/glitch-scan/src/walk-coverage-cli.ts",
     "rooms:write": "ROOMS_CARDS=write vitest run tools/rooms/test/cards.test.ts",
-    "map:bake": "CITY_MAP_BAKE=write vitest run packages/app/test/city-map-game.test.ts -t \"is the table\"",
+    "map:bake": "CITY_MAP_BAKE=write vitest run packages/app/test/city-map-game.test.ts packages/app/test/metro-near.test.ts -t \"is the table\"",
     "scan:update": "GLITCH_BASELINE=update vitest run tools/glitch-scan/test/glitch-scan.test.ts",
     "shots:compare": "node tools/shots/src/compare.ts",
     "shots:palette": "node tools/shots/src/palette-cli.ts",

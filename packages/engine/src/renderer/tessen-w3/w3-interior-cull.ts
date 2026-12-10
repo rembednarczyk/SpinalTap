@@ -1,5 +1,5 @@
 import type { EntityId } from "@seki/core";
-import { INTERIORS, W3_LAYOUT, W3_ROW_N, W3_ROW_S, W3_Y } from "@seki/sim";
+import { INTERIORS, W3_LAYOUT, W3_ROW_N, W3_ROW_S, W3_Y, lazy } from "@seki/sim";
 import type { TransformNode, Vector3 } from "../../babylon";
 
 /**
@@ -20,22 +20,25 @@ const BELOW = 0.5;
 
 type Room = (typeof INTERIORS)[number]["rooms"][number];
 
-const ROOMS: readonly Room[] = INTERIORS.filter((i) => i.id === "w3-hall" || i.id === "w3-basement").flatMap((i) => i.rooms);
+/** Read off the interiors on first use (ADR-0115 B3c5c3b, W6): making them reads the terrain under the platforms. */
+const rooms = lazy((): readonly Room[] => INTERIORS.filter((i) => i.id === "w3-hall" || i.id === "w3-basement").flatMap((i) => i.rooms));
 
-/** The hall's rooms, without the basement's: the culvert's mouth lies by the river, 13 m off the bridge. */
-const HALL = INTERIORS.filter((i) => i.id === "w3-hall").flatMap((i) => i.rooms);
-const BOUNDS = {
-  minX: Math.min(...HALL.map((r) => r.minX)),
-  maxX: Math.max(...HALL.map((r) => r.maxX)),
-  minY: Math.min(...HALL.map((r) => r.bottom)),
-  maxY: Math.max(...HALL.map((r) => r.top)),
-  minZ: Math.min(...HALL.map((r) => r.minZ)),
-  maxZ: Math.max(...HALL.map((r) => r.maxZ)),
-};
+/** The box round the hall's rooms, without the basement's: the culvert's mouth lies by the river, 13 m off the bridge. */
+const bounds = lazy(() => {
+  const hall = INTERIORS.filter((i) => i.id === "w3-hall").flatMap((i) => i.rooms);
+  return {
+    minX: Math.min(...hall.map((r) => r.minX)),
+    maxX: Math.max(...hall.map((r) => r.maxX)),
+    minY: Math.min(...hall.map((r) => r.bottom)),
+    maxY: Math.max(...hall.map((r) => r.top)),
+    minZ: Math.min(...hall.map((r) => r.minZ)),
+    maxZ: Math.max(...hall.map((r) => r.maxZ)),
+  };
+});
 
 /** Is a prop centred at `p` inside a room of W-3's hall or basement? */
 export const inW3Interior = (p: { readonly x: number; readonly y: number; readonly z: number }): boolean =>
-  ROOMS.some((r) => p.x > r.minX - MARGIN && p.x < r.maxX + MARGIN && p.z > r.minZ - MARGIN && p.z < r.maxZ + MARGIN && p.y > r.bottom - BELOW && p.y < r.top);
+  rooms().some((r) => p.x > r.minX - MARGIN && p.x < r.maxX + MARGIN && p.z > r.minZ - MARGIN && p.z < r.maxZ + MARGIN && p.y > r.bottom - BELOW && p.y < r.top);
 
 /**
  * Is a baked block of the inside centred at `p` drawn with the hall (`w3InsideGeometry`): inside its outer walls, under the
@@ -56,12 +59,14 @@ export const inW3Hall = (p: { readonly x: number; readonly y: number; readonly z
 };
 
 /** How far the eye is from the box round the hall's rooms (0 inside it). */
-export const w3InteriorDistance = (eye: { readonly x: number; readonly y: number; readonly z: number }): number =>
-  Math.hypot(
-    Math.max(BOUNDS.minX - eye.x, 0, eye.x - BOUNDS.maxX),
-    Math.max(BOUNDS.minY - eye.y, 0, eye.y - BOUNDS.maxY),
-    Math.max(BOUNDS.minZ - eye.z, 0, eye.z - BOUNDS.maxZ),
+export const w3InteriorDistance = (eye: { readonly x: number; readonly y: number; readonly z: number }): number => {
+  const b = bounds();
+  return Math.hypot(
+    Math.max(b.minX - eye.x, 0, eye.x - b.maxX),
+    Math.max(b.minY - eye.y, 0, eye.y - b.maxY),
+    Math.max(b.minZ - eye.z, 0, eye.z - b.maxZ),
   );
+};
 
 /** Shows and hides the hall's own meshes with the eye's distance. */
 export class W3InteriorCull {

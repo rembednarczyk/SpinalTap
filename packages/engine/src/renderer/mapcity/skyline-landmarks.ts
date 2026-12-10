@@ -1,3 +1,4 @@
+import { lazyArray } from "@seki/sim";
 import { LUBLIN_CHUNKS, type LublinBuildingData, type LublinChunkData } from "@seki/sim/lublin";
 
 /**
@@ -61,4 +62,8 @@ const castleGroup = (building: (id: string, at: { readonly x: number; readonly z
   ];
 };
 
-export const SKYLINE_LANDMARKS: readonly SkylineLandmark[] = castleGroup((id, at) => mapBuilding(id, at));
+/**
+ * Read off the castle's chunks on first use (ADR-0115 B3c5c3b, the curator's W6): loading the module reads no chunk.
+ * The silhouette is for an eye far off, whose tiles may not hold the castle's: a later step bakes it (see ADR-0115).
+ */
+export const SKYLINE_LANDMARKS: readonly SkylineLandmark[] = lazyArray(() => castleGroup((id, at) => mapBuilding(id, at)));

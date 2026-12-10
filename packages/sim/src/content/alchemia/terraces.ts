@@ -2,6 +2,7 @@ import { KRAKOWSKIE_CHUNKS } from "../lublin/tables";
 import type { GroundRect, Pad, Ramp } from "../lublin/shape";
 import { HALL, T0, T1 } from "./plan";
 import { T2_PADS, T2_STAIRS } from "./plaza";
+import { alchemiaGrid } from "./grids";
 
 /**
  * The terraces round the food hall (ADR-0074 §1, stage 1), shaped into the game's terrain as pads
@@ -29,8 +30,8 @@ import { T2_PADS, T2_STAIRS } from "./plaza";
 export const T1_RECT: GroundRect = { minX: 412, maxX: 443, minZ: HALL.maxZ - 2, maxZ: 76 };
 const T1_WEST: GroundRect = { ...T1_RECT, minX: 408 };
 const T1_HATCH: GroundRect = { ...T1_RECT, minX: HALL.minX, maxZ: 62 };
-/** The map's grid under the hall (its chunk's). */
-const GRID = KRAKOWSKIE_CHUNKS.find((c) => c.bounds.minX <= HALL.minX && c.bounds.maxX >= HALL.maxX && c.bounds.minZ <= HALL.minZ && c.bounds.maxZ >= HALL.maxZ)!.terrain;
+/** The map's grid under the hall (its chunk's, baked: `grids.ts`). */
+const GRID = alchemiaGrid(KRAKOWSKIE_CHUNKS.find((c) => c.bounds.minX <= HALL.minX && c.bounds.maxX >= HALL.maxX && c.bounds.minZ <= HALL.minZ && c.bounds.maxZ >= HALL.maxZ)!.id);
 /**
  * The line of the grid under the back wall, or the first inside it where none runs under it (G-758,
  * the 2.5 m grid: z 32.5), levelled to the car park (T0). Not the row outside it as well: metro B's

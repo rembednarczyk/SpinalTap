@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { type EndingId, QUEST_ECHO, QUEST_MIRROR, STORY_CHOICES, type StoryChoiceId } from "@seki/core";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import {
   allText,
+  buildCity,
+  CITY_BUILD_MS,
   finishDialogue,
   objective,
   playContractFragment,
@@ -17,6 +19,10 @@ import {
 } from "./story-helpers";
 
 const CHOICES: readonly StoryChoiceId[] = ["case", "name", "crash"];
+
+// The city's first build is the file's fixture, not its first test's (ADR-0083, bramka czasu 6.12): on CI the first
+// ending took 12.9-19.3 s on main against 6.2-10.2 s of the next three (5 runs, 10.12), over 75% of the limit.
+beforeAll(buildCity, CITY_BUILD_MS);
 
 describe("M3 acceptance: act I from a new game to each ending", () => {
   it.each<[string, readonly [number, number, number], EndingId, string]>([

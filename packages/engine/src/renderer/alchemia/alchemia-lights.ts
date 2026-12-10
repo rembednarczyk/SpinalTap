@@ -1,5 +1,5 @@
 import type { Vec3 } from "@seki/core";
-import { ALCHEMIA_UNITS, ALL_GALLERY_SHOPS, EXIT_SIGNS, ATRIUM, FOODHALL_CEILING, FOODHALL_FLOOR, FRONT_ROOMS, GALLERY, INTERIORS, MALL_LEVELS, P2_STORE_PIECES, SHELTER_PIECES, galleryShopCeiling, galleryShopFloor } from "@seki/sim";
+import { ALCHEMIA_UNITS, ALL_GALLERY_SHOPS, EXIT_SIGNS, ATRIUM, FOODHALL_CEILING, FOODHALL_FLOOR, FRONT_ROOMS, GALLERY, INTERIORS, MALL_LEVELS, P2_STORE_PIECES, SHELTER_PIECES, galleryShopCeiling, galleryShopFloor, lazyArray } from "@seki/sim";
 import { type LightClip, type PointLightDef, mixHex } from "../../npr/lighting";
 import { shopWall } from "./shop-geometry";
 
@@ -192,7 +192,8 @@ const underLamps = (): AlchemiaLamp[] =>
       return [];
     });
 
-export const ALCHEMIA_LAMPS: readonly AlchemiaLamp[] = [...galleryLamps(), ...shopLamps(), ...kitchenLamps(), ...exitLamps(), ...frontLamps(), ...underLamps()];
+/** Made on their first use (ADR-0115 B3c5c3b, W6): the lamps under the hall find their rooms among the interiors, laid on the terrain. */
+export const ALCHEMIA_LAMPS: readonly AlchemiaLamp[] = lazyArray(() => [...galleryLamps(), ...shopLamps(), ...kitchenLamps(), ...exitLamps(), ...frontLamps(), ...underLamps()]);
 
 /** Distance from the eye to a lamp's room: across its clip and up or down to its storey. */
 const toRoom = (l: AlchemiaLamp, eye: Vec3): number => {
