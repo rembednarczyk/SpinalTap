@@ -1,5 +1,5 @@
 import { SURFACE_LIFT } from "@seki/core";
-import { INTERIORS, W3_INSIDE_BLOCKS, W3_LAYOUT, W3_ROW_N, W3_ROW_S, W3_Y, type W3Block } from "@seki/sim";
+import { INTERIORS, W3_INSIDE_BLOCKS, W3_LAYOUT, W3_ROW_N, W3_ROW_S, W3_Y, type W3Block, lazy } from "@seki/sim";
 import { type CityKitData, GeometrySink } from "../city-kit-data";
 import { KitPainter, W3_PAINT } from "./w3-kit";
 import { inW3Hall } from "./w3-interior-cull";
@@ -41,8 +41,9 @@ const paintOf = (b: W3Block): { swatch: string; tint?: readonly [number, number,
   return { swatch: "paint", tint: W3_PAINT.wall };
 };
 
-const HALL = INTERIORS.filter((i) => i.id === "w3-hall").flatMap((i) => i.rooms);
-const BASEMENT = INTERIORS.filter((i) => i.id === "w3-basement").flatMap((i) => i.rooms);
+/** Read off the interiors on first use (ADR-0115 B3c5c3b, W6): making them reads the terrain under the platforms. */
+const hall = lazy(() => INTERIORS.filter((i) => i.id === "w3-hall").flatMap((i) => i.rooms));
+const basement = lazy(() => INTERIORS.filter((i) => i.id === "w3-basement").flatMap((i) => i.rooms));
 
 /**
  * The factory floor over the yard's asphalt in every ground-floor room: the asphalt is drawn
@@ -50,7 +51,7 @@ const BASEMENT = INTERIORS.filter((i) => i.id === "w3-basement").flatMap((i) => 
  */
 export const FLOOR_TOP = SURFACE_LIFT.road + 0.012;
 const floors = (k: KitPainter): void => {
-  for (const r of HALL) if (Math.abs(r.bottom - W3_Y) < 0.01) k.box(r.minX, r.maxX, W3_Y + 0.02, W3_Y + FLOOR_TOP, r.minZ, r.maxZ, "paint", W3_PAINT.floor);
+  for (const r of hall()) if (Math.abs(r.bottom - W3_Y) < 0.01) k.box(r.minX, r.maxX, W3_Y + 0.02, W3_Y + FLOOR_TOP, r.minZ, r.maxZ, "paint", W3_PAINT.floor);
 };
 
 /** Yellow dashes along the aisle's edges and round the chamber's launch area. */
@@ -158,7 +159,7 @@ export const w3InsideGeometry = (data: CityKitData, blocks: readonly W3Block[] =
   floors(inside);
   stripes(inside);
   hallDress(inside);
-  for (const r of [...HALL, ...BASEMENT]) strips(inside, r);
+  for (const r of [...hall(), ...basement()]) strips(inside, r);
   warnings(inside);
   return { inside: inside.sink, outer: outer.sink };
 };

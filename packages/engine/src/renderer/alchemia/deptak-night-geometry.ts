@@ -1,5 +1,5 @@
 import type { Vec3 } from "@seki/core";
-import { type AlchemiaBox, type AlchemiaPiece, CART_CLEAR, DEPTAK_NIGHT_CABLES, DEPTAK_NIGHT_PIECES, DEPTAK_NIGHT_STRINGS, type LanternString, stringY } from "@seki/sim";
+import { type AlchemiaBox, type AlchemiaPiece, CART_CLEAR, DEPTAK_NIGHT_CABLES, DEPTAK_NIGHT_PIECES, DEPTAK_NIGHT_STRINGS, type LanternString, lazy, stringY } from "@seki/sim";
 import { type BoxFace, type CityKitData, type GeometrySink, hexRgb, swatchUv } from "../city-kit-data";
 
 /*
@@ -29,7 +29,8 @@ const INDIGO = hexRgb("#22284a");
 const PALE = hexRgb("#d8d2c0");
 const CANS: readonly Tint[] = ["#c8202a", "#d0d4da", "#2a6ad0", "#e8c020"].map(hexRgb);
 
-const NIGHT_SET: ReadonlySet<AlchemiaPiece> = new Set(DEPTAK_NIGHT_PIECES);
+/** Made on the first build (ADR-0115 B3c5c3b, W6): the night's pieces stand on the deptak's terrain. */
+const nightSet = lazy((): ReadonlySet<AlchemiaPiece> => new Set(DEPTAK_NIGHT_PIECES));
 
 const centre = (b: AlchemiaBox): Vec3 => ({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, z: (b.z0 + b.z1) / 2 });
 const boxOf = (sink: GeometrySink, data: CityKitData, b: AlchemiaBox, swatch: string, tint?: Tint, skip?: ReadonlySet<BoxFace>): void => {
@@ -164,7 +165,7 @@ const lightbox = (sink: GeometrySink, data: CityKitData, b: AlchemiaBox): void =
 
 /** One of the deptak's night pieces drawn by its kind: false for a piece of somewhere else, or one drawn as Alchemia's plain boxes. */
 export const deptakNightPiece = (sink: GeometrySink, data: CityKitData, p: AlchemiaPiece): boolean => {
-  if (!NIGHT_SET.has(p)) return false;
+  if (!nightSet().has(p)) return false;
   const b = p.box;
   if (p.kind === "lantern") chochin(sink, data, b);
   else if (p.kind === "machine") wheel(sink, data, b);

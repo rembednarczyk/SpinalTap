@@ -1,5 +1,5 @@
 import type { EntityId } from "@seki/core";
-import { ALCHEMIA_CUTS, METRO_CUTS, W3_CUTS } from "@seki/sim";
+import { ALCHEMIA_CUTS, METRO_CUTS, W3_CUTS, lazy } from "@seki/sim";
 import type { Mesh, Scene } from "../../babylon";
 import type { MoonShadow } from "../../npr/moon-shadow";
 import type { ToonMaterials } from "../../npr/toon-material";
@@ -36,7 +36,8 @@ import { WaterField } from "./water-field";
  * (ADR-0074) and in W-3's hall (ADR-0082 stage 2: its shafts down to the basement, store S's
  * levelled floor, the culvert's mouth): no terrain or paving over their stairs and floors.
  */
-const SHAFTS = [...METRO_CUTS, ...ALCHEMIA_CUTS, ...W3_CUTS].map((c) => c.bounds);
+/** Read on the first cell built (ADR-0115 B3c5c3b, W6): the pavilions' cuts are dug under the terrain. */
+const shafts = lazy(() => [...METRO_CUTS, ...ALCHEMIA_CUTS, ...W3_CUTS].map((c) => c.bounds));
 
 export interface CellBuilderDeps {
   readonly scene: Scene;
@@ -65,7 +66,7 @@ export class CellBuilder {
   terrain(id: EntityId, t: TerrainEntry): Mesh | null {
     const sink = new MeshSink();
     planTerrain(sink, t.grid, t.open);
-    cutGround(sink, SHAFTS);
+    cutGround(sink, shafts());
     return sink.empty ? null : this.mesh(`map-terrain-${id}`, sink, "mapTerrain");
   }
 
@@ -163,7 +164,7 @@ export class CellBuilder {
       planGround(ground, water, entries, id);
       field.bake(ground, entries.grounds.get(id));
     }
-    cutGround(ground, SHAFTS);
+    cutGround(ground, shafts());
     cell.ground = ground.empty ? null : this.mesh(`map-ground-${cell.key}`, ground, "mapGround");
     if (!water.empty) {
       const m = sinkToMesh(this.deps.scene, `map-water-${cell.key}`, water, false);

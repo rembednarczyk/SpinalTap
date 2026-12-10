@@ -1,4 +1,4 @@
-import { groundY } from "@seki/sim";
+import { groundY, lazyArray } from "@seki/sim";
 import type { Box2 } from "../mapcity/polygon";
 import { MAP_SIGN_KIND, signTint } from "../mapcity/sign-plan";
 import { type Uv, quadUv } from "../mapcity/sink-ops";
@@ -71,13 +71,16 @@ const over = (wall: 0 | 1, z: number, h: number): number => Math.round((footY(wa
 const CYAN = "#38dcff";
 const RED = "#ff2a3c";
 
-/** The board's signs, south to north: the lower SPOŻYWCZY blade on the bay, the PARKING board over it on the top storey, the red SPOŻYWCZY board, the ALCHEMIA blade. */
-export const DEPTAK_SIGNS: readonly DeptakSign[] = [
+/**
+ * The board's signs, south to north: the lower SPOŻYWCZY blade on the bay, the PARKING board over it on the top storey, the red SPOŻYWCZY board, the ALCHEMIA blade.
+ * Over the pavement's terrain, so made on their first use (ADR-0115 B3c5c3b, W6).
+ */
+export const DEPTAK_SIGNS: readonly DeptakSign[] = lazyArray(() => [
   { kind: "blade", text: "SPOŻYWCZY", wall: 0, z: 0.5, y0: over(0, 0.5, 2.8), y1: over(0, 0.5, 6.4), out: [0.3, 1.1], tint: CYAN },
   { kind: "board", lines: ["PARKING", "CAŁODOBOWY"], wall: 0, z: 1.5, y0: over(0, 1.5, 7.6), y1: over(0, 1.5, 9.1), out: [0.4, 3.6], tint: RED },
   { kind: "board", lines: ["SPOŻYWCZY"], wall: 1, z: 4.6, y0: over(1, 4.6, 3.3), y1: over(1, 4.6, 4.05), out: [0.35, 3.0], tint: RED },
   { kind: "blade", text: "ALCHEMIA", wall: 1, z: 8.6, y0: over(1, 8.6, 4.4), y1: over(1, 8.6, 9.9), out: [0.3, 1.25], tint: CYAN },
-];
+]);
 
 const UV: readonly [Uv, Uv, Uv, Uv] = [
   [0, 0],
