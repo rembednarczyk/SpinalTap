@@ -2,7 +2,7 @@ import { hallRoofOver } from "./alchemia/alchemia-view";
 import { p2RoofOver } from "./alchemia/p2-view";
 import { parkingRoofOver } from "./alchemia/parking-view";
 import { pavilionRoofOver } from "./metro/pavilion-roof";
-import { platformRoofOver } from "./metro/platform-view";
+import { platformRoofOver } from "./metro/platform-roof";
 
 /**
  * Whether a roof of the places built over the map is above (x, y, z), where the rain stops: the
