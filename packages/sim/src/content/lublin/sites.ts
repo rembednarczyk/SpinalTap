@@ -8,7 +8,7 @@ import { perChunk } from "./chunk-reach";
 import type { LublinChunkData } from "./types";
 import { lazyArray } from "../lazy";
 import { ALCHEMIA_PADS } from "../alchemia/terraces";
-import { W3_BASIN, W3_BASIN_FLOOR, W3_CLEAR_RECTS, W3_PIER, W3_PIPES, W3_QUAY, W3_TOWER, W3_Y, W3_ZONE_RECTS } from "../tessen-w3/site";
+import { W3_BASIN, W3_BASIN_BLEND, W3_BASIN_FLOOR, W3_CLEAR_RECTS, W3_PIER, W3_PIPES, W3_QUAY, W3_TOWER, W3_Y, W3_ZONE_RECTS } from "../tessen-w3/site";
 
 /**
  * Where the game's places stand in Lublin (ADR-0045): the hand-made set pieces moved into the
@@ -186,7 +186,7 @@ const grow = (r: GroundRect, d: number, north = d): GroundRect => ({ minX: r.min
  */
 const W3_PADS: readonly Pad[] = [
   ...[...W3_ZONE_RECTS, W3_QUAY_PAD, W3_TOWER].map((rect): Pad => ({ rect, y: W3_Y, blend: 1, row: "T-002" })),
-  { rect: W3_BASIN, y: W3_BASIN_FLOOR, blend: 1.5, row: "T-002" },
+  { rect: W3_BASIN, y: W3_BASIN_FLOOR, blend: W3_BASIN_BLEND, row: "T-002" },
   // The pickup yard level to the fence beside the basin's ends (review round 2, `pad-not-level`):
   // the basin's blend and its 2.5 m cells dipped the yard there by up to 1.6 m, past the quay wall's ends.
   ...W3_YARD_ENDS.map((rect): Pad => ({ rect, y: W3_Y, blend: 0, row: "T-002" })),
