@@ -86,7 +86,9 @@ describe("determinism on the test floor", () => {
     // them die (the rule of one knocked out, G-918), not under them: with the bags under, 43b64f8f.
     // v57 (G-1158, an overturned car's lying and turn back in the save; no car on the floor) changes
     // only the version: with SAVE_SCHEMA_VERSION at 56 the run hashes to 5666f917, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"0f237496"`);
+    // v58 (G-978, ADR-0115: a taken parked car's index flag named by its place; no parked car on the floor)
+    // changes only the version: with SAVE_SCHEMA_VERSION at 57 the run hashes to 0f237496, the golden of before.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"8bf0ead5"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {
