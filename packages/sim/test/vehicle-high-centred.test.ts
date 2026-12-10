@@ -2,7 +2,7 @@ import { type DriveInput, type VehicleModel, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { staticSag } from "../src/world/vehicle/body";
 import { toWorld, v3 } from "../src/world/vehicle/frame";
-import { type CarState, newCar } from "../src/world/vehicle/state";
+import { type CarState, mountOf, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
 import type { CarGround } from "../src/world/vehicle/suspension";
 
@@ -11,6 +11,8 @@ import type { CarGround } from "../src/world/vehicle/suspension";
  * its floor comes to rest on it, its centre of mass behind it, its rear tyres under too little of its
  * weight to pull it off (high-centred); faster, it bridges the step, its nose on the lower floor. Once
  * the edge no longer went into its floor, it stayed there for good and nobody could drive it away.
+ * With one wheel on a block (G-1201), its floor on the block's corner bears some of its weight too, but
+ * its wheels drive it off: it is not turned upright.
  */
 
 const DT = 1 / 60;
@@ -45,5 +47,48 @@ describe("a car driven nose first off a ledge (G-1198 round 2)", () => {
         }
       }
     }
+  });
+});
+
+/** The middle of three (a seed's median, CLAUDE.md: a threshold of a simulation over three seeds). */
+const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[1]!;
+
+/**
+ * A `model` with wheel `wheel` on a 0.3 m block reaching `half` m each way of it (its floor on the
+ * block's corner), 6 s with its driver at rest, then `seconds` in reverse: the turns upright it took and
+ * how far it got in reverse (m, level).
+ */
+const offTheBlock = (model: VehicleModel, wheel: number, half: number, seconds: number): { turns: number; away: number } => {
+  const w = mountOf(vehicleSpec(model), wheel);
+  const g: CarGround = { heightAt: (x, z) => (Math.abs(x - w.x) < half && Math.abs(z - w.z) < half ? 0.3 : 0) };
+  const car = newCar(model, 0, 0, 0, 0);
+  for (const wh of car.wheels) wh.compression = staticSag(vehicleSpec(model));
+  let turns = 0;
+  const step = (input: DriveInput): void => {
+    const turning = car.righting !== undefined;
+    driveCar(car, input, g, DT);
+    if (!turning && car.righting) turns++;
+  };
+  for (let i = 0; i < 60 * 6; i++) step(HELD);
+  const from = { ...car.pos };
+  for (let i = 0; i < 60 * seconds; i++) step({ ...HELD, brake: 1 });
+  return { turns, away: Math.hypot(car.pos.x - from.x, car.pos.z - from.z) };
+};
+
+describe("a car with one wheel on a 0.3 m block (G-1201)", () => {
+  // The three seeds: the wheel on the block, front left, front right and rear left.
+  const SEEDS = [0, 1, 2];
+  const told = (runs: { turns: number; away: number }[]): string => runs.map((r) => `${r.turns} turns, ${r.away.toFixed(1)} m`).join("; ");
+
+  it.each(["sedan", "hatchback", "van", "delivery"] as VehicleModel[])("a %s stands there with its driver past the turn's wait, then reverses off it, never turned upright", (model) => {
+    const runs = SEEDS.map((wheel) => offTheBlock(model, wheel, 0.5, 4));
+    expect(median(runs.map((r) => r.turns)), told(runs)).toBe(0);
+    expect(median(runs.map((r) => r.away)), told(runs)).toBeGreaterThan(3);
+  });
+
+  it("a hatchback whose floor a wider block holds in reverse is turned upright once its driver gets nowhere, and drives away", () => {
+    const runs = SEEDS.map((wheel) => offTheBlock("hatchback", wheel, 0.6, 8));
+    expect(median(runs.map((r) => r.turns)), told(runs)).toBe(1);
+    expect(median(runs.map((r) => r.away)), told(runs)).toBeGreaterThan(3);
   });
 });
