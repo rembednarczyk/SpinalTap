@@ -11,8 +11,8 @@ its hull looking up (G-1176: aviation's upper beacon, seen from the roofs over i
 boxes, style `drone-<kind>`:
 - `drone-patrol`: police or corporate patrol (Tessen), a silver hull with a red and blue light bar on top;
 - `drone-delivery`: a courier, an amber hull with a dark teal parcel hung under it on a hanger set into its keel;
-- `drone-ad`: an advertising drone, a dark hull with a screen hung under it (neon stripes on a black face, both
-  sides, no brand).
+- `drone-ad`: an advertising drone, a dark hull with a screen hung under it on two posts set into its airframe (neon
+  stripes on a black face, both sides, no brand).
 The engine draws them in one shared mesh (`engine/.../drones/drone-views.ts`), its far version of a few boxes
 procedural. Sizes: `DRONE_SIZE` of packages/engine/src/renderer/drones/drone-flight.ts as (width, height, length),
 `SIZE` here (a test holds the two together): the model is fitted into it, foot on y = 0, centred on X/Z.
@@ -99,10 +99,10 @@ def closed_box(cx, cy, cz, w, h, d):
     return np.concatenate([box_tris(cx, cy, cz, w, h, d), np.array([[a, b, c], [a, c, e]], np.float64)])
 
 
-def gear(kind, lift, roof, hook):
+def gear(kind, lift, roof, P):
     """The kind's own boxes: a light bar on the hull's roof (`roof`: its lowest and highest point under the bar), its
-    plate sunk into it, or the parcel or the screen hung `lift` metres below the frame, the parcel's hanger up to
-    `hook` (`hanger_top`)."""
+    plate sunk into it, or the parcel or the screen hung `lift` metres below the frame, the parcel's hanger and the
+    screen's posts up into the airframe P (`socket`)."""
     out = []
     w, h, l = SIZE[kind]
     if kind == 'patrol':
@@ -110,7 +110,7 @@ def gear(kind, lift, roof, hook):
         out += [(box_tris(-0.16, top, 0, 0.3, 0.08, 0.22), 'neon-red'), (box_tris(0.16, top, 0, 0.3, 0.08, 0.22), 'neon-blue')]
         out += [(closed_box(0, foot, 0, 0.7, top - foot, 0.3), 'dark')]
     elif kind == 'delivery':
-        out += [(closed_box(0, 0, 0, 0.8, lift - 0.12, 0.8), 'dumpster'), (closed_box(0, lift - 0.12, HANG_Z, 2 * HANGER, hook - lift + 0.12, 2 * HANGER), 'metal')]
+        out += [(closed_box(0, 0, 0, 0.8, lift - 0.12, 0.8), 'dumpster'), (closed_box(0, lift - 0.12, HANG_Z, 2 * HANGER, socket(P, (0.0, HANG_Z), HANGER) - lift + 0.12, 2 * HANGER), 'metal')]
         out += [(closed_box(0, lift * 0.45, 0.405, 0.8, 0.08, 0.01), 'neon-amber'), (closed_box(0, lift * 0.45, -0.405, 0.8, 0.08, 0.01), 'neon-amber')]
     else:
         face = lift - 0.3
@@ -119,7 +119,7 @@ def gear(kind, lift, roof, hook):
             y = 0.2 + k * (face - 0.4) / 4
             for side in (1, -1):
                 out += [(closed_box(0, y, side * 0.055, w * (0.85 - 0.12 * (k % 2)), (face - 0.4) / 6, 0.01), role)]
-        out += [(closed_box(sx * 0.6, face, 0, 0.08, 0.3, 0.08), 'metal') for sx in (-1, 1)]
+        out += [(closed_box(sx * POST_X, face, 0, 2 * POST, socket(P, (sx * POST_X, 0.0), POST) - face, 2 * POST), 'metal') for sx in (-1, 1)]
     return out
 
 
@@ -160,6 +160,10 @@ ROOF_HALF = (0.18, 0.15)
 # The courier's hanger: its half size across and where along (z) it meets the keel, just aft of the belly light (z 0.06
 # and on), so it covers no lens, where the V of the keel is lowest: from z -0.08 aft its sides step up 20 cm (G-1163).
 HANGER, HANG_Z = 0.04, -0.03
+# The ad drone's screen posts: their half size across and how far out (x) they meet the airframe, where its underside
+# is flat between the hull and the fan (2.76 to 2.78 m over the post; at 0.6 the post's corner was over the fan's
+# opening, G-1194).
+POST, POST_X = 0.04, 0.5
 
 
 def open_box(lo, hi, axis, side):
@@ -240,13 +244,14 @@ def under_rim(P, side):
     raise ValueError(f'no flat rim on {side}')
 
 
-def hanger_top(P):
-    """Where the parcel's hanger ends: `SINK` into the hull over the keel's highest point above its square, as rays up
-    from under it find the keel (G-1163: the hanger stopped 2 cm over the airframe's lowest point, `lift`, and the
-    keel over the parcel is 15 to 35 cm higher)."""
-    s = surface(P, 1, -1, (0.0, HANG_Z), (HANGER * np.sqrt(2),) * 2)
+def socket(P, centre, half):
+    """Where a part hung under the airframe P ends, its attachment point: `SINK` into it over its highest point above
+    the part's square of half size `half` at `centre` (x, z), as rays up from under it find it (G-1163: the parcel's
+    hanger stopped 2 cm over the airframe's lowest point, `lift`, and the keel over it is 15 to 35 cm higher; G-1194:
+    the screen's posts too, 53 cm under the airframe)."""
+    s = surface(P, 1, -1, centre, (half * np.sqrt(2),) * 2)
     if None in s:
-        raise ValueError('no keel over the parcel')
+        raise ValueError(f'no airframe over the part at {centre}')
     return max(s) + SINK
 
 
@@ -278,7 +283,7 @@ def drone(kind, P0, roles0):
     # The roof under the light bar, as rays from above find it over the hull's width (G-1155: the bar stood on the
     # airframe's highest point, a fan's rim, 5 to 10 cm over the hull).
     roof = [y for y in surface(P, 1, 1, (0.0, 0.0), ROOF_HALF) if y is not None]
-    parts = gear(kind, lift, (min(roof), max(roof)), hanger_top(P)) + lights(P, BELLY[kind])
+    parts = gear(kind, lift, (min(roof), max(roof)), P) + lights(P, BELLY[kind])
     P = np.concatenate([P] + [t for t, _ in parts])
     roles = list(roles) + [r for t, r in parts for _ in range(len(t))]
     return P, roles
