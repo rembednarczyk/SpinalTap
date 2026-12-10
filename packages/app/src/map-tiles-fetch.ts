@@ -1,18 +1,13 @@
 import { MAP_TRAFFIC_ROUTES_FILE, type MapTileIndex, type MapTilePort, checkMapTileFormat } from "@seki/core";
+import { sha256Hex } from "./sha256";
 
 /** The fetch the port uses: the browser's by default, a test's own otherwise. */
 export type Fetch = (url: string, init?: { cache?: "no-cache" }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown>; text(): Promise<string> }>;
 
-/**
- * SHA-256 of the text's UTF-8 bytes, hex, and their count. A page served over plain HTTP from another host than
- * localhost (a phone on the LAN) has no `crypto.subtle`: there the digest is not known (null) and only the size is checked.
- */
-const digestOf = async (text: string): Promise<{ sha256: string | null; bytes: number }> => {
+/** SHA-256 of the text's UTF-8 bytes, hex, and their count: on every page, `crypto.subtle` or not (`sha256.ts`). */
+const digestOf = (text: string): { sha256: string; bytes: number } => {
   const bytes = new TextEncoder().encode(text);
-  const subtle = globalThis.crypto?.subtle;
-  if (!subtle) return { sha256: null, bytes: bytes.length };
-  const hash = new Uint8Array(await subtle.digest("SHA-256", bytes));
-  return { sha256: Array.from(hash, (b) => b.toString(16).padStart(2, "0")).join(""), bytes: bytes.length };
+  return { sha256: sha256Hex(bytes), bytes: bytes.length };
 };
 
 /**
@@ -46,9 +41,9 @@ export const fetchTilePort = (base = "map/", get: Fetch = (url, init) => fetch(u
       if (!index) throw new Error(`${file}: asked for before the index`);
       const want = index.routes;
       const text = await (await answer(`${file}?v=${want.sha256.slice(0, 12)}`)).text();
-      const got = await digestOf(text);
-      if (got.bytes !== want.bytes || (got.sha256 !== null && got.sha256 !== want.sha256)) {
-        throw new Error(`${file}: ${got.bytes} B, sha256 ${got.sha256?.slice(0, 12) ?? "unknown"}; the index lists ${want.bytes} B, ${want.sha256.slice(0, 12)}`);
+      const got = digestOf(text);
+      if (got.bytes !== want.bytes || got.sha256 !== want.sha256) {
+        throw new Error(`${file}: ${got.bytes} B, sha256 ${got.sha256.slice(0, 12)}; the index lists ${want.bytes} B, ${want.sha256.slice(0, 12)}`);
       }
       return JSON.parse(text) as unknown;
     },

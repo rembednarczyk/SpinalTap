@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAP_TILE_FORMAT, MAP_TILE_SIZE, type MapTileIndex } from "@seki/core";
 import { installMapTilesAsync } from "@seki/sim/map-tiles";
 import { type Fetch, fetchTilePort } from "../src/map-tiles-fetch";
@@ -32,6 +32,10 @@ const server = (files: Record<string, unknown>) => {
   return { get, asked };
 };
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe("the game's map tile port (ADR-0114 E1a)", () => {
   it("asks for the index afresh and for each layer at an address with its digest", async () => {
     const { get, asked } = server({ "map/index.json": INDEX, "map/1_0.props.json": { format: MAP_TILE_FORMAT, props: {} } });
@@ -59,6 +63,20 @@ describe("the game's map tile port (ADR-0114 E1a)", () => {
       await stale.index();
       await expect(stale.routes()).rejects.toThrow(/^map\/traffic-routes\.json: \d+ B, sha256 [0-9a-f]{12}; the index lists \d+ B, [0-9a-f]{12}$/);
     }
+  });
+
+  it("checks the table's digest on a page without crypto.subtle too (plain HTTP from the LAN)", async () => {
+    vi.stubGlobal("crypto", undefined);
+    expect(globalThis.crypto?.subtle).toBeUndefined();
+    const port = fetchTilePort("map/", server({ "map/index.json": INDEX, "map/traffic-routes.json": ROUTES }).get);
+    await port.index();
+    expect(await port.routes()).toEqual(JSON.parse(ROUTES));
+    // Of the same size, another digest: the size alone would take it.
+    const same = ROUTES.replace('"routes":""', '"routes":"x"').replace('"lanes":""', '"lanes":"');
+    expect(Buffer.byteLength(same)).toBe(ROUTES_FILE.bytes);
+    const stale = fetchTilePort("map/", server({ "map/index.json": INDEX, "map/traffic-routes.json": same }).get);
+    await stale.index();
+    await expect(stale.routes()).rejects.toThrow(`map/traffic-routes.json: ${ROUTES_FILE.bytes} B, sha256 `);
   });
 
   it("installs a city the simulation reads, as boot.ts does before the game loads", async () => {
