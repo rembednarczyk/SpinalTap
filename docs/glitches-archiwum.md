@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1196 runOverLying zalicza najechanie leżącego bez sprawdzenia wysokości (auto na wiadukcie albo na tafli W-3 nad ciałem niżej)
+- Ważność: S4 · Zasięg: każde leżące ciało pod pomostem albo na dnie W-3
+- Opis: Z G-1185: lyingNear/runOverLying (run-over.ts) porównują tylko x,z; koło nad ciałem 1 m niżej (dno W-3) albo pod wiaduktem zalicza VehicleRanOverBody i cios. bumpyGround już pomija ciała ponad 0,5 m od podłogi koła. Z czytania kodu, niezmierzone.
+- Status: naprawione (10.12, #1546 scalony); wcześniej: naprawiony w #1546 (380aab08): runOverLying pomija koło, którego podłoga (z mocowania sprężyny) leży ponad 0,5 m od podłogi ciała, ten sam próg co bumpyGround; test run-over-level.test.ts; weryfikacja PRZYJĘTE (v1546); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-1195 Auto zsuwające się bokiem z uskoku bez podskoku wchodzi nadwoziem w uskok
 - Ważność: S3 · Zasięg: auto na kołach stojące kołami jednej strony nad uskokiem (krawędź tarasu, nabrzeże, rampa)
 - Opis: Znalezisko G-1168: vehicle-bank.test.ts (G-1158 rundy 4-5, auto zsuwające się bokiem z uskoku 3 m i 2,5 m) przechodzi tylko dzięki podskokowi ze startu newCar (sprężyny od zera, tłumik wyrzuca auto 0,46 m/s). Ze sprężynami w ugięciu statycznym nadwozie wchodzi w uskok na 0,54 m (3 m, krawędź 0,3 m) i 0,45 m (2,5 m, krawędź 0,9 m, z kierowcą), próg 0,3 m. Po naprawie newCar może startować w ugięciu statycznym (reszta G-1168).

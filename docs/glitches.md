@@ -3010,12 +3010,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1196 runOverLying zalicza najechanie leżącego bez sprawdzenia wysokości (auto na wiadukcie albo na tafli W-3 nad ciałem niżej)
-- Ważność: S4 · Zasięg: każde leżące ciało pod pomostem albo na dnie W-3
-- Opis: Z G-1185: lyingNear/runOverLying (run-over.ts) porównują tylko x,z; koło nad ciałem 1 m niżej (dno W-3) albo pod wiaduktem zalicza VehicleRanOverBody i cios. bumpyGround już pomija ciała ponad 0,5 m od podłogi koła. Z czytania kodu, niezmierzone.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1197 Ślizg potrąconego wjeżdża po stromym brzegu bez limitu wzniosu
 - Ważność: S4 · Zasięg: rzut potrąconego przy uskoku lub stromym brzegu (basen W-3, nabrzeże, krawężniki wysokie)
 - Opis: Z weryfikacji G-1185 (v1537): ślizg rzutu trzyma ciało na podłodze bez limitu wzniosu (p.y = floor + LYING w strike-track.ts ok. l. 226), więc ciało wjeżdża po brzegu basenu W-3 2,5-3 m w górę na odcinku 1,5 m. Tak było też przed G-1185. Oczekiwane: stromy wznios (ściana) zatrzymuje albo odbija ciało jak krawędź.
@@ -3029,6 +3023,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: zjazd przodem z uskoku 1,5 i 3 m: krawędź w pudle < 0,3 m, narożniki w uskoku < 0,3 m, trzy kursy osobno
+
+### G-1199 Koniec ciała leżącego wzdłuż stromego spadku nie daje garbu ani ciosu koła
+- Ważność: S4 · Zasięg: ciało leżące wzdłuż pochyłości powyżej ok. 0,6 (brzeg basenu W-3, skarpy)
+- Opis: Z weryfikacji G-1196 (v1546): bumpyGround i runOverLying porównują podłogę koła z l.y, czyli wysokością środka ciała. Na spadku 0,7 koło nie trafia od 0,85 m od środka, na spadku 1,13 (brzeg W-3) od 0,5 m. Garb i cios są spójne (24/24 przypadków sondy), ale koniec ciała jest dla auta niewidoczny. Tak było przed G-1196.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: ciało wzdłuż spadku 1,13: koło na każdym odcinku ciała daje garb i cios
+
+### G-1200 Wysokość ciała ogłuszonego na rampie P-1 może brać grunt bez brył (GroundField) zamiast nawierzchni rampy
+- Ważność: S3 · Zasięg: ciała ogłuszone ciosem albo strzałem na rampie P-1 i innych bryłach nad gruntem (podejrzenie)
+- Opis: Z weryfikacji G-1196 (v1546), niesprawdzone: GroundField.heightAt leży pod rampą P-1 o 2,6-6 m niżej niż jej powierzchnia. Rzut autem kładzie ciało dobrze (sinkHeightAt), ale nie wiadomo, czy ogłuszenie ciosem albo strzałem przelicza wysokość przez sam GroundField. Jeśli tak, ciało wpada pod rampę, a od G-1196 auto przestaje je najeżdżać. Do potwierdzenia sondą (sonda weryfikatora na żywej symulacji w Alchemii się zawiesiła).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: ciało ogłuszone ciosem i strzałem na rampie P-1 leży na nawierzchni rampy (|Δ| < 0,1 m), auto je najeżdża
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
