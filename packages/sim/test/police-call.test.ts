@@ -302,9 +302,10 @@ describe("Tessen's patrol cars on calls (ADR-0116 stage 5a)", () => {
   });
 
   it("the same game answers the same, step by step", () => {
-    const [a, b] = [game(5), game(5)];
-    // Six seconds of its drive there, arrived or not: how long the drive takes is the traffic's draw (since
-    // ADR-0115 B3c5a's route ids 23 s behind 57 cars, the test's time doubled), and both games drive alike.
+    // Seed 3 (was 5): its patrol has its body at once. Since ADR-0115 B3c5a's route ids the patrol of seed 5
+    // waits 171 steps for its body and drove 23 s behind 57 cars to the call, the test's time doubled.
+    const [a, b] = [game(3), game(3)];
+    // Six seconds of its drive there, arrived or not (how long the drive takes is the traffic's draw): both games drive alike.
     const [ra, rb] = [a, b].map((sim) => answer(sim, 90, "arrive", 6));
     expect(ra!.stages[0]).toBe("respond");
     expect(rb).toEqual(ra);
