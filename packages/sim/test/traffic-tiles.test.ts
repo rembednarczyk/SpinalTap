@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAP_TRAFFIC_ROUTES_FILE } from "@seki/core";
-import { TRAFFIC_ROUTES, chainIdsOf, pointAt } from "../src/content/traffic";
+import { chainIdsOf, pointAt, trafficRoutes } from "../src/content/traffic";
 import { pointOn } from "../src/content/traffic-lane";
 import { laneGraph } from "../src/world/police-lanes";
 import { routeDistrict } from "../src/world/police-patrol";
@@ -17,6 +17,8 @@ import { INDEX, load, overRegistry, read } from "./fixtures/tile-registry";
  * they came; its id, index and district are the table's, never made from the chunks in.
  */
 
+/** The net made from the whole city (the routes on main), never the tiles' the game reads since c2. */
+const TRAFFIC_ROUTES = trafficRoutes();
 const TABLE = read(MAP_TRAFFIC_ROUTES_FILE);
 const TILES = INDEX.tiles.map((t) => t.id);
 const LAYERS = new Map(TILES.map((id) => [id, load(id, "traffic")] as const));
@@ -155,5 +157,39 @@ describe("the traffic's net read from the map tiles (ADR-0115 B3c5c)", () => {
     expect(() => reader.enter("2_2", stray)).toThrow("map/2_2.traffic.json: route Nowhere#x:0 is not in the table of routes");
     expect(() => reader.enter("99_99", LAYERS.get("2_2"))).toThrow("map tile 99_99: not in the index");
     expect(reader.has("2_2")).toBe(false);
+  });
+
+  it("refuses a route whose last piece stops short of its end, the tiles' pieces meeting all along it", () => {
+    const none = over([]);
+    const [id, k] = TILES.map((t) => [t, layerOf(t).pieces.findIndex((p) => none.tilesOf(TRAFFIC_ROUTES.findIndex((r) => r.id === p.route)).length === 1 && p.points.length > 2)] as const).find(([, n]) => n >= 0)!;
+    const piece = layerOf(id).pieces[k]!;
+    const route = TRAFFIC_ROUTES.findIndex((r) => r.id === piece.route);
+    const short: RoutePiece = { ...piece, points: piece.points.slice(0, -1), to: piece.to - Math.hypot(piece.points.at(-1)![0] - piece.points.at(-2)![0], piece.points.at(-1)![1] - piece.points.at(-2)![1]) };
+    const layer = { ...layerOf(id), pieces: layerOf(id).pieces.map((p, n) => (n === k ? short : p)) };
+    const whole = new TrafficTiles(TABLE, TILES, new Map([[id, layerOf(id)]]));
+    expect(whole.routes[route]!.points).toEqual(TRAFFIC_ROUTES[route]!.points);
+    expect(short.to).toBeLessThan(piece.to - 0.01);
+    expect(() => new TrafficTiles(TABLE, TILES, new Map([[id, layer]]))).toThrow(`map tiles ${id}: the pieces of route ${piece.route} do not make it whole`);
+  });
+
+  it("enters a tile all or nothing: a layer cut short throws and keeps nothing, the right one then enters as if first", () => {
+    // A route over several tiles, its last piece in the tile it lists last, that tile coming in last.
+    const none = over([]);
+    const route = TRAFFIC_ROUTES.findIndex((_, i) => none.tilesOf(i).length > 1 && layerOf(none.tilesOf(i).at(-1)!).pieces.some((p) => p.route === TRAFFIC_ROUTES[i]!.id && p.points.length > 2));
+    const id = none.tilesOf(route).at(-1)!;
+    const own = layerOf(id).pieces.flatMap((p, n) => (p.route === TRAFFIC_ROUTES[route]!.id ? [n] : []));
+    const k = own.at(-1)!;
+    const piece = layerOf(id).pieces[k]!;
+    const short: RoutePiece = { ...piece, points: piece.points.slice(0, -1), to: piece.to - Math.hypot(piece.points.at(-1)![0] - piece.points.at(-2)![0], piece.points.at(-1)![1] - piece.points.at(-2)![1]) };
+    const cut = { ...layerOf(id), pieces: layerOf(id).pieces.map((p, n) => (n === k ? short : p)) };
+    const reader = over(TILES.filter((t) => t !== id));
+    const before = state(reader);
+    expect(() => reader.enter(id, cut)).toThrow(`the pieces of route ${piece.route} do not make it whole`);
+    expect(reader.has(id)).toBe(false);
+    expect(reader.whole(route)).toBe(false);
+    expect(state(reader)).toBe(before);
+    reader.enter(id, layerOf(id));
+    expect(reader.routes[route]).toEqual(TRAFFIC_ROUTES[route]);
+    expect(state(reader)).toBe(state(over(TILES)));
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, VEHICLE_SIZE, hm } from "@seki/core";
 import { Simulation, ground, runReplay, stateHash, type Entity } from "../src";
-import { TRAFFIC_LANES, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, chainIdsOf, pointAt, projectOn } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, chainIdsOf, pointAt, projectOn, trafficLanes } from "../src/content/traffic";
 import { ROAD_CHAINS, onRoad, polylineLength } from "../src/content/lublin/roads";
 import { PARKED_CARS } from "../src/content/parked-cars";
 import { furnitureClearance, furnitureNear } from "../src/content/furniture-index";
@@ -12,6 +12,8 @@ import { lanePose, timetable, vehicleCount, vehiclePlan } from "../src/world/tra
 import { planOf } from "../src/world/police-patrol";
 import { idParts } from "./fixtures/id-parts";
 import { input, run, teleportPlayer, armedSim } from "./helpers";
+// The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
+const TRAFFIC_LANES = trafficLanes();
 
 /** Aleja Tysiąclecia by the market, where both carriageways and the trolleybus line run. */
 const TYSIACLECIA = ground(820, 352);

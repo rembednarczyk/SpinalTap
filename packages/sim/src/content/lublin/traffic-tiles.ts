@@ -56,6 +56,11 @@ export interface TrafficEdge {
 
 const formatOf = (json: unknown): unknown => (json as { format?: unknown } | undefined)?.format;
 
+/** Throws unless the pieces make the route whole (`piecesMeet`), naming its tiles. */
+const mustMeet = (row: RouteRow, pieces: readonly RoutePiece[]): void => {
+  if (!piecesMeet(pieces, row.length)) throw new Error(`map tiles ${row.tiles.join(", ")}: the pieces of route ${row.id} do not make it whole`);
+};
+
 export class TrafficTiles {
   /** The routes in the city's order (the table's): whole ones plain, the rest ghosts, filled as their tiles come in. */
   readonly routes: readonly TrafficRoute[];
@@ -131,7 +136,8 @@ export class TrafficTiles {
 
   /**
    * Puts the tile's layer in: its pieces, nodes and edges, and every route it makes whole filled. Checked first, so a
-   * layer of another format, or naming a route the table has not, throws and leaves the tile out.
+   * layer of another format, naming a route the table has not, or whose pieces do not make whole a route it
+   * completes, throws and leaves the tile out: entering it again with another layer starts afresh.
    */
   enter(id: MapTileId, layer: unknown): void {
     if (this.held.has(id)) return;
@@ -156,18 +162,23 @@ export class TrafficTiles {
       if (!this.rows[i]!.tiles.includes(id)) throw new Error(`map/${id}.traffic.json: route ${p.route} does not list this tile`);
       return i;
     });
-    t.pieces.forEach((p, k) => this.pieces[at[k]!]!.push(p));
+    // All or nothing: every route the tile makes whole is checked before anything of the layer is kept, so a layer
+    // that does not make one whole throws, leaves the tile out and the same tile's layer can come in again.
+    const added = new Map<number, RoutePiece[]>();
+    t.pieces.forEach((p, k) => added.set(at[k]!, [...(added.get(at[k]!) ?? this.pieces[at[k]!]!), p]));
+    const routes = this.onTile.get(id) ?? [];
+    for (const i of routes) if (this.rows[i]!.tiles.every((x) => x === id || this.held.has(x))) mustMeet(this.rows[i]!, added.get(i) ?? this.pieces[i]!);
+    for (const [i, pieces] of added) this.pieces[i] = pieces;
     for (const [n, route, s, x, z] of t.nodes as readonly TileNode[]) this.nodes[n] = { route, s, x, z };
     for (const [from, to, cost, length, arc] of t.edges as readonly TileEdge[]) (this.out[from] ??= []).push({ to, cost, length, arc });
     this.held.add(id);
-    return this.onTile.get(id) ?? [];
+    return routes;
   }
 
   /** The route joined from its pieces, every one of which is in. */
   private join(i: number): TrafficRoute {
-    const pieces = this.pieces[i]!;
-    if (!piecesMeet(pieces)) throw new Error(`map tiles ${this.rows[i]!.tiles.join(", ")}: the pieces of route ${this.rows[i]!.id} do not make it whole`);
-    return routeOfPieces(this.rows[i]!, pieces);
+    mustMeet(this.rows[i]!, this.pieces[i]!);
+    return routeOfPieces(this.rows[i]!, this.pieces[i]!);
   }
 
   /** A route of a tile not in: the table's part of it at once, the rest once `fill` gives it. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CITY_ROUTES, JUNCTION_ROUTES, TRAFFIC_LANES, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, pointAt } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, cityRoutes, junctionRoutes, pointAt, trafficLanes } from "../src/content/traffic";
 import { deptakMouthRoutes, ontoRings } from "../src/content/traffic-deptak";
 import { laneDrops } from "../src/content/traffic-drops";
 import { alchemiaRampRoutes } from "../src/content/traffic-ramp";
@@ -7,6 +7,10 @@ import { JUNCTION_REACH, joinAtJunctions, junctionJoins } from "../src/content/t
 import { surfacesAt } from "../src/content/lublin/roads";
 import { inBuilding } from "../src/content/lublin/places";
 import { VEHICLE_IDS_PER_ROUTE } from "../src/world/traffic";
+// The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
+const CITY_ROUTES = cityRoutes();
+const JUNCTION_ROUTES = junctionRoutes();
+const TRAFFIC_LANES = trafficLanes();
 
 const end = (r: TrafficRoute) => pointAt(r.points, r.length);
 /** Lane `n` (its id's last part) of `street` that ends by (x, z): found by place, as the chains' numbers move with the map's data. */

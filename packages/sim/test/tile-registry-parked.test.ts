@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { VEHICLE_SIZE, mapTilesWithin, MAP_TILE_DRAW_RADIUS } from "@seki/core";
 import type * as ParkedCars from "../src/content/parked-cars";
 import type * as BarrierRoom from "../src/content/barrier-room";
-import type * as TrafficNet from "../src/content/traffic-net";
 import { PARKED_CARS, parkedCarsOf } from "../src/content/parked-cars";
 import { byCar, byParkedCar } from "../src/content/barrier-room";
 import { EDGE_ROOM, LOT_QUERY_REACH, PARKING_LOTS, bodyInLot, lotOfChunk, lotsNear } from "../src/content/parked-lots";
@@ -16,16 +15,11 @@ import { INDEX, NOT_LOADED, START, enterQuay, overRegistry, text } from "./fixtu
  * The parked cars per map tile (ADR-0115 B3c4): each tile's cars laid from its own chunks, clear of its edge. Over the
  * registry of the tiles round the start, the cars of every chunk there are the city's and read no chunk of the quay; a
  * quay chunk's fail with its name until its tiles are in, then they are the city's. The traffic's lanes, which `fits`
- * keeps a car off, come from outside here (the city's): the traffic network is read whole until B3c5.
+ * keeps a car off, are the map tiles' (ADR-0115 B3c5c2), every tile's `traffic` layer in from the tests' setup: no net is
+ * made from the chunks, which would read the quay's.
  */
 
 const CITY = lublinTables();
-/** The city's traffic routes, handed to the modules over the registry (the network per tile is B3c5). */
-const given = globalThis as { cityRoutes?: ReturnType<typeof TrafficNet.trafficRoutes> };
-vi.mock("../src/content/traffic-net", async (orig) => {
-  const m = await orig<typeof TrafficNet>();
-  return { ...m, trafficRoutes: () => given.cityRoutes ?? m.trafficRoutes() };
-});
 
 afterEach(() => {
   setLublinTables(CITY);
@@ -55,17 +49,12 @@ describe("the parked cars per map tile (ADR-0115 B3c4)", () => {
     const want = new Map([...START_CHUNKS, ...QUAY_CHUNKS].map((id) => [id, text(parkedCarsOf(id))]));
     expect(START_CHUNKS.filter((id) => parkedCarsOf(id).length > 0).length).toBeGreaterThan(8);
     expect(QUAY_CHUNKS.filter((id) => parkedCarsOf(id).length > 0).length).toBeGreaterThan(1);
-    given.cityRoutes = (await import("../src/content/traffic-net")).trafficRoutes();
-    try {
-      const registry = overRegistry();
-      const pc = (await import("../src/content/parked-cars")) as typeof ParkedCars;
-      for (const id of START_CHUNKS) expect(text(pc.parkedCarsOf(id)), id).toBe(want.get(id));
-      for (const id of QUAY_CHUNKS) expect(() => pc.parkedCarsOf(id), id).toThrow(NOT_LOADED);
-      enterQuay(registry);
-      for (const id of QUAY_CHUNKS) expect(text(pc.parkedCarsOf(id)), id).toBe(want.get(id));
-    } finally {
-      given.cityRoutes = undefined;
-    }
+    const registry = overRegistry();
+    const pc = (await import("../src/content/parked-cars")) as typeof ParkedCars;
+    for (const id of START_CHUNKS) expect(text(pc.parkedCarsOf(id)), id).toBe(want.get(id));
+    for (const id of QUAY_CHUNKS) expect(() => pc.parkedCarsOf(id), id).toThrow(NOT_LOADED);
+    enterQuay(registry);
+    for (const id of QUAY_CHUNKS) expect(text(pc.parkedCarsOf(id)), id).toBe(want.get(id));
   });
 
   it("keeps the barriers of the start's tiles off the parked cars as the city does, asking only the tiles near", async () => {
@@ -76,14 +65,9 @@ describe("the parked cars per map tile (ADR-0115 B3c4)", () => {
     expect(everywhere.map((p) => byParkedCar(p.x, p.z))).toEqual(everywhere.map((p) => PARKED_CARS.some((c) => byCar(c, p.x, p.z, 0))));
     expect(want.filter(Boolean).length).toBeGreaterThan(probes.length / 10);
     expect(want.filter((w) => !w).length).toBeGreaterThan(probes.length / 10);
-    given.cityRoutes = (await import("../src/content/traffic-net")).trafficRoutes();
-    try {
-      overRegistry();
-      const br = (await import("../src/content/barrier-room")) as typeof BarrierRoom;
-      expect(probes.map((p) => br.byParkedCar(p.x, p.z))).toEqual(want);
-    } finally {
-      given.cityRoutes = undefined;
-    }
+    overRegistry();
+    const br = (await import("../src/content/barrier-room")) as typeof BarrierRoom;
+    expect(probes.map((p) => br.byParkedCar(p.x, p.z))).toEqual(want);
   });
 
   it("files every chunk in the lot of its map tile, and every car's body in its lot off its edge", () => {

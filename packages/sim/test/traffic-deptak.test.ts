@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { CITY_ROUTES, JUNCTION_ROUTES, TRAFFIC_LANES, TRAFFIC_ROUTES, pointAt, projectOn } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, cityRoutes, junctionRoutes, pointAt, projectOn, trafficLanes } from "../src/content/traffic";
 import { DEPTAK_MOUTH, deptakMouthRoutes } from "../src/content/traffic-deptak";
 import { laneDrops } from "../src/content/traffic-drops";
 import { onRoad } from "../src/content/lublin/roads";
 import { hm } from "@seki/core";
 import { Simulation, ground } from "../src";
 import { teleportPlayer } from "./helpers";
+// The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
+const CITY_ROUTES = cityRoutes();
+const JUNCTION_ROUTES = junctionRoutes();
+const TRAFFIC_LANES = trafficLanes();
 
 /** The cars at the deptak's south mouth (ADR-0074, T-324): Bajkowskiego turns south, Lubartowska north turns round. */
 

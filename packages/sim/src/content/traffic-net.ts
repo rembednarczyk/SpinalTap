@@ -15,7 +15,7 @@ import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reac
 import { parkingShift } from "./traffic-parking";
 import { lazy } from "./lazy";
 
-export { type RouteUse, type TrafficRoute, TURN_SPEED, pointAt, projectOn } from "./traffic-lane";
+export { type RouteUse, type TrafficDensity, type TrafficRoute, TRAFFIC_RANGE, TURN_SPEED, pointAt, projectOn } from "./traffic-lane";
 export { type Street, roadHalfWidth, turnedRound } from "./traffic-reach";
 
 /**
@@ -26,17 +26,6 @@ export { type Street, roadHalfWidth, turnedRound } from "./traffic-reach";
  * taking it from here (the crowd's) loads over the tiles not yet in memory. `traffic.ts` holds it
  * made, for the simulation's systems, which read it in their hot loops as a plain array.
  */
-
-/** How much traffic the graphics quality allows (the crowd's density by default). */
-export type TrafficDensity = "off" | "low" | "medium" | "high";
-
-/** How far from the player vehicles drive (m), and what share of the full traffic. */
-export const TRAFFIC_RANGE: Readonly<Record<TrafficDensity, { readonly radius: number; readonly share: number }>> = {
-  off: { radius: 0, share: 0 },
-  low: { radius: 140, share: 0.45 },
-  medium: { radius: 200, share: 0.7 },
-  high: { radius: 260, share: 1 },
-};
 
 /** Cars on each road kind: speed (m/s) and the gap between them at full traffic (m). */
 const ROAD_KINDS: Readonly<Record<string, { speed: number; spacing: number }>> = {

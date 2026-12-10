@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1195 Auto zsuwające się bokiem z uskoku bez podskoku wchodzi nadwoziem w uskok
+- Ważność: S3 · Zasięg: auto na kołach stojące kołami jednej strony nad uskokiem (krawędź tarasu, nabrzeże, rampa)
+- Opis: Znalezisko G-1168: vehicle-bank.test.ts (G-1158 rundy 4-5, auto zsuwające się bokiem z uskoku 3 m i 2,5 m) przechodzi tylko dzięki podskokowi ze startu newCar (sprężyny od zera, tłumik wyrzuca auto 0,46 m/s). Ze sprężynami w ugięciu statycznym nadwozie wchodzi w uskok na 0,54 m (3 m, krawędź 0,3 m) i 0,45 m (2,5 m, krawędź 0,9 m, z kierowcą), próg 0,3 m. Po naprawie newCar może startować w ugięciu statycznym (reszta G-1168).
+- Status: naprawione (10.12, #1542 scalony); wcześniej: w naprawie (fix/g1195-auto-w-uskoku); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: vehicle-bank side-tip z newCar w ugięciu statycznym (kompresja kół = staticSag): intoStep < 0,3 m, lowest > -drop
+
 ### G-1194 Ekran drona reklamowego wisi bez połączenia z kadłubem
 - Ważność: S4 · Zasięg: drony reklamowe, wszystkie LOD
 - Opis: Słupki ekranu drona reklamowego kończą się na 2,19 m, a spód płatowca nad nimi jest na 2,72-2,74 m (przerwa ok. 53 cm, model z bliska, tools/city_drones.py gear). W boxDrone (daleko i bez pliku) ekran nie ma słupków, a do dna kadłuba brakuje ok. 39 cm. Znalezisko przy G-1163 (PR #1527); poprawka jak tam: punkt zaczepienia szukany promieniami (hanger_top). Test: jak drone-parcel.test.ts, słupki sięgają spodu kadłuba ±1 cm na każdym LOD.

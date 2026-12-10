@@ -4,7 +4,7 @@ import { P1, P1_RAMP, p1DriveFloor } from "../src/content/alchemia/parking";
 import { waterSurfaceAt } from "../src/content/lublin/roads";
 import { rawHeight } from "../src/content/lublin/sites";
 import { W3_BASIN, W3_BASIN_WATER, W3_WATER_Y } from "../src/content/tessen-w3/site";
-import { TRAFFIC_LANES, pointAt } from "../src/content/traffic";
+import { pointAt, trafficLanes } from "../src/content/traffic";
 import { WORLD_CHUNKS, WORLD_METRO } from "../src/content/world-map";
 import type { SimContext } from "../src/world/context";
 import { driveHeightAt, roadHeightAt } from "../src/world/drive-surface";
@@ -15,6 +15,8 @@ import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
 import type { CarGround } from "../src/world/vehicle/suspension";
 import { worldGround } from "../src/world/vehicle/world-car";
+// The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
+const TRAFFIC_LANES = trafficLanes();
 
 /*
  * Tessen's patrol car on Lublin's ground (ADR-0116 stage 1): the carriageway's heights the car and the

@@ -3,7 +3,7 @@ import { type AudioPort, EMPTY_INPUT } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
-import { P1, P1_CABINS, P1_RAMP, VIEW_HALF_ANGLE, type Entity, eyeOf, lineOfSight, p1RampY, trafficRoutes } from "@seki/sim";
+import { P1, P1_CABINS, P1_RAMP, VIEW_HALF_ANGLE, type Entity, eyeOf, lineOfSight, p1RampY, TRAFFIC_ROUTES } from "@seki/sim";
 import { CITY_BUILD_MS, FakeRender, buildCity, teleport } from "./story-helpers";
 import { GameSession } from "../src/game-session";
 
@@ -19,8 +19,8 @@ import { GameSession } from "../src/game-session";
  */
 
 const audio: AudioPort = { play() {}, stopAll() {} };
-const IN = trafficRoutes().length - 2;
-const OUT = trafficRoutes().length - 1;
+const IN = TRAFFIC_ROUTES.length - 2;
+const OUT = TRAFFIC_ROUTES.length - 1;
 /** Lubartowska (w40050981) south of Bajkowskiego, the cars' way since the deptak north of it (T-324). */
 const SOUTH = { x: 440.5, z: -40 };
 /** On T0 west of the ramp's trench, looking south-east to Bajkowskiego and the driveway. */
@@ -142,7 +142,7 @@ describe("the cars in and out of Alchemia's P-1 (ADR-0074 §4, G-491)", () => {
     expect(done.filter((l) => l.route === OUT).flatMap((l) => l.seen.filter((p) => p.x > 434 && p.z > -14))).toEqual([]);
     expect(went().length).toBeGreaterThan(0);
     // Two cars a route (C7): both of each drive the ramp.
-    expect([trafficRoutes()[IN]!.vehicles, trafficRoutes()[OUT]!.vehicles]).toEqual([2, 2]);
+    expect([TRAFFIC_ROUTES[IN]!.vehicles, TRAFFIC_ROUTES[OUT]!.vehicles]).toEqual([2, 2]);
     expect(rampIds.map((s) => s.size)).toEqual([2, 2]);
   });
 

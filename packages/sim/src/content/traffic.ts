@@ -1,21 +1,14 @@
-import { cityRoutes, junctionRoutes, trafficLanes, trafficRoutes } from "./traffic-net";
 import type { TrafficRoute } from "./traffic-net";
+import { trafficNet } from "./traffic-source";
 
 export * from "./traffic-net";
 
 /**
- * The street's traffic net made (ADR-0115 B3b3b2b): `traffic-net.ts` makes it on first use, and this module makes it
- * on import, as plain arrays, for the simulation's systems, which walk the routes in their hot loops every step
- * (a lazy proxy there costs a few per cent of the step). Importing `@seki/sim` makes the net here (ADR-0115 B3b2a);
- * a module meant to load over the tiles not yet in memory (the crowd's) takes the net from `traffic-net.ts`.
+ * The routes the vehicles drive (T-324, G-989): the city's, the two of Alchemia's P-1 (G-491), linked into the deptak's
+ * ring (G-1008), in the city's order, as the map tiles hold them (ADR-0115 B3c5c2): the table of routes and the
+ * tiles' `traffic` layers through the slot (`traffic-source.ts`), so importing `@seki/sim` makes no net. A route whose
+ * tiles are all in is a plain object, the one the import baked from the net made over the whole city
+ * (`traffic-net.ts`, `pnpm osm:props`); one short of a tile is a ghost until they come. The simulation's systems walk
+ * them in their hot loops as a plain array.
  */
-export const TRAFFIC_LANES: readonly TrafficRoute[] = trafficLanes();
-
-/** The lanes joined at the junctions (ADR-0055): each lane on one route. */
-export const JUNCTION_ROUTES: readonly TrafficRoute[] = junctionRoutes();
-
-/** The city's routes (T-324, G-989). */
-export const CITY_ROUTES: readonly TrafficRoute[] = cityRoutes();
-
-/** The routes the vehicles drive: the city's, the two of Alchemia's P-1 (G-491), linked into the deptak's ring (G-1008). */
-export const TRAFFIC_ROUTES: readonly TrafficRoute[] = trafficRoutes();
+export const TRAFFIC_ROUTES: readonly TrafficRoute[] = trafficNet().routes;
