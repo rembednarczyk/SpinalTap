@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1164 Radiowóz zablokowany przez gracza na pasie znika w pierwszej klatce, gdy spojrzy w bok
+- Ważność: S4 · Zasięg: gracz albo ciało na pasie przed radiowozem na wezwaniu, gracz patrzy dłużej niż 6 s, potem odwraca kamerę
+- Opis: police-call-system.ts:233-236: licznik stuck rośnie podczas patrzenia, przy pierwszym kroku bez wzroku jednostka traci ciało i przez 5 s przejeżdża przez miejsce gracza; po powrocie wzroku pusty pas 6 m przed nią, auto wraca 40 m za nią. Ruch w tej sytuacji objeżdża gracza (PASS_AFTER). Propozycja: 1-2 s bez wzroku przed trybem bez ciała albo objazd jak w ruchu. Sonda weryfikatora v1477b (ziarna 3, 5, 9). PR #1477.
+- Status: naprawione (10.12, #1511 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-1187 RESYNC ruchu skacze w stojące auto gracza
 - Ważność: S3 · Zasięg: auto gracza zostawione na pasie ruchu poza wzrokiem gracza
 - Opis: Raport B3c5a (10.12): freeFor i clearOfBodies (traffic-system.ts, drive) nie widzą bytów car: furgonetka 3001608, trasa 50, ziarno 3 (gałąź feat/mapa-kafle-b3c5): s 92,4 -> 132,5 w jednym kroku, w auto gracza; admit niesprawdzony
