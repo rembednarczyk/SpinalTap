@@ -125,7 +125,8 @@ const wheel = (): WheelState => ({ omega: 0, compression: 0, alpha: 0, load: 0, 
 
 /**
  * A car standing on its wheels at ground height `groundY` under (x, z), heading `yaw`, still; a car on
- * repulsors hovering there.
+ * repulsors hovering there. Its springs start uncompressed, so its first step takes their sag at once
+ * and bounces it: a car put down in the game stands on its floor at rest with `carOn` (`spawn.ts`, G-1168).
  */
 export const newCar = (model: VehicleModel, x: number, groundY: number, z: number, yaw: number): CarState => {
   const spec = vehicleSpec(model);

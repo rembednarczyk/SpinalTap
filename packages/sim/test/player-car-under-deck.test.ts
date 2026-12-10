@@ -7,8 +7,9 @@ import { driveHeightAt, lowestDriveHeightAt } from "../src/world/drive-surface";
 import { GroundField } from "../src/world/ground";
 import { BREAK_IN_PROMPT } from "../src/world/vehicle/break-in";
 import { attitude } from "../src/world/vehicle/frame";
-import { type CarState, newCar } from "../src/world/vehicle/state";
-import { sedanBeside, teleportPlayer } from "./helpers";
+import type { CarState } from "../src/world/vehicle/state";
+import { placeEntity } from "../src/world/vehicle/world-car";
+import { carAt, sedanBeside, teleportPlayer } from "./helpers";
 import { gridOf } from "./terrain-world";
 
 /**
@@ -57,8 +58,8 @@ const drive = (a: P, b: P, floorAt: (sim: Simulation, x: number, z: number) => n
   const yaw = Math.atan2(u.x, u.z);
   const floor = terrainAt(sim, a.x, a.z);
   teleportPlayer(sim, { x: a.x, y: floor, z: a.z }, yaw);
-  car.car = newCar("sedan", a.x, floor, a.z, yaw);
-  car.position = { x: a.x, y: floor, z: a.z };
+  car.car = carAt(sim, "sedan", a.x, a.z, yaw, floor);
+  placeEntity(car, car.car);
   let along = 0;
   let miss = 0;
   let putBack = 0;
