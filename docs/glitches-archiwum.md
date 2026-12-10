@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1162 Siedzący NPC na ławce i w trawie na stołku-skrzynce
+- Ważność: S3 · Zasięg: siedzący przechodnie na zewnątrz: ławki (np. Krakowskie, Plac Litewski), punkt (62, -31) w trawie
+- Opis: Pod postacią siedzącą na ławce widać stołek-skrzynkę, a przy (62, -31) postać siedzi na samym stołku w trawie. Przyczyna wg G-1154: renderer dokłada rekwizyt z propsOf("sit"), a seat: "scene" ustawia się tylko w metrze. Zrzut użytkownika z G-1154 i zrzuty scratchpad g1154-shots (lawka-118, lawka-62).
+- Status: naprawione (10.12, #1524 scalony); wcześniej: w PR #1524; wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-1191 Unit test time czerwony na main: loot, contract-raid, kairos-traffic, content-culling-near ponad 75% limitu
 - Ważność: S4 · Zasięg: CI, kontrola Unit test time na main i każdym PR z testami sim
 - Opis: Main 6beb3289 (#1511): loot „bag disappears after 300 s” 19,6 s, contract-raid raid_east 16,0 s, kairos-traffic „hour's number of cars” 17,0 s; #1513 71eeb835: content-culling-near byLane 16,4 s w tempie main. Żaden nie rośnie wobec mediany main (brak w raporcie wzrostów), więc to testy od dawna przy progu 75% limitu 20 s, nie skutek jednej zmiany. Do ustalenia profilem (ADR-0083), co kosztuje, albo wyjątek z uzasadnieniem w tools/test-time/src/exceptions.ts.
