@@ -33,6 +33,7 @@ ADR-0037 (punkt „Rutyny i aktywności”) dał kontrakt: `ActivityId` w `core/
   - `activity-props.ts`: papieros z żarzącym się punktem (jaśniejszym przy zaciągnięciu), telefon, puszka, miska, miotła, stołek pod siedzącym; rzeczy w prawej ręce przechodzą do dłoni modelu przez `holdInRightHand`; rysowane tylko do 16 m od kamery.
 - **Zasięg rysowania postaci** (`character-lod.ts`): postać dalej niż 60 m od kamery (po płaszczyźnie ziemi) jest wyłączona i nie liczy animacji ani retargetu; postać, za którą idzie kamera, zostaje zawsze. To zwalnia miejsce w budżecie na przechodniów: na targu ludzie Kanałowej stoją 60 do 100 m dalej w osi kadru, schowani za kioskiem, a frustum ich nie odcinał.
 - Statyści w wagonie metra (ADR-0036) siedzą, śpią i dzwonią na ławce wagonu, bez stołka.
+- Siedzisko sceny (G-1162, wzorzec smart objects z The Sims: siedzisko należy do obiektu sceny, postać tylko go używa). Miejsce, które leży na siedzisku mebla mapy (miejsce ławki przechodnia przyciągnięte do prawdziwej ławki, `ActivitySpot.seat`, oraz każde miejsce tłumu), przekazuje to dalej: `RenderSync` wysyła `RenderPort.setActivity(id, activity, { seat: "scene" })`, a `CharacterActivities` nie dokłada wtedy stołka. Bez tej opcji siedzący dostaje własny stołek (nazwane postacie w bramie, Ren na skrzynce). Opcja jest opcjonalna, więc porty bez niej działają jak wcześniej.
 - Kierunek patrzenia w aktywności daje symulacja: przystanek ma `yaw`, miejsce ma `yaw`, a dojście do celu kończy się obrotem do niego.
 
 ## Konsekwencje

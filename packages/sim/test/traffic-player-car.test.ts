@@ -4,8 +4,7 @@ import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { TAKE_CAR_PROMPT } from "../src/systems/vehicle-system";
 import { lanePose } from "../src/world/traffic";
-import { newCar } from "../src/world/vehicle/state";
-import { teleportPlayer } from "./helpers";
+import { carAt, teleportPlayer } from "./helpers";
 
 /**
  * The street's traffic against the player's car (ADR-0097, the screenshots of 21.11): a car of the
@@ -57,7 +56,7 @@ describe("the traffic and the player's car", () => {
     const lane = TRAFFIC_ROUTES[route]!;
     const at = lanePose(lane, along + 30);
     const floor = ground(at.x, at.z);
-    mine.car = newCar(mine.car!.model, at.x, floor.y, at.z, at.yaw);
+    mine.car = carAt(sim, mine.car!.model, at.x, at.z, at.yaw, floor.y);
     teleportPlayer(sim, ground(at.x + 40, at.z + 40), 0);
     const half = vehicleSpec(mine.car.model).half;
     let queued = false;

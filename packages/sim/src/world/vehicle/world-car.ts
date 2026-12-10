@@ -2,6 +2,7 @@ import { type CarWheelPose, type EntityId, bodySpec, vehicleSpec } from "@seki/c
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
 import { driveHeightAt, lowestDriveHeightAt, overWater, ownFloorAt } from "../drive-surface";
+import type { GroundField } from "../ground";
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, pushCircleOut } from "../solids";
 import { type V3, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
@@ -20,9 +21,12 @@ import type { CarGround } from "./suspension";
  * renderer draws the paving, and the set pieces' carriageways, as the street's traffic drives,
  * `drive-surface.ts`), and its body against the city's solids and the street's vehicles.
  */
-export const worldGround = (ctx: SimContext): CarGround => ({
-  heightAt: (x, z, from) => driveHeightAt(ctx.streamer.ground, x, z, from),
-  waterAt: (x, z, from) => overWater(ctx.streamer.ground, x, z, from),
+export const worldGround = (ctx: SimContext): CarGround => driveGround(ctx.streamer.ground);
+
+/** The floor vehicles drive on over the map's ground `g` (`worldGround` of a game's). */
+export const driveGround = (g: GroundField): CarGround => ({
+  heightAt: (x, z, from) => driveHeightAt(g, x, z, from),
+  waterAt: (x, z, from) => overWater(g, x, z, from),
 });
 
 /** A car's floor this far under the lowest floor where it is has fallen under the map (m). */

@@ -2,6 +2,42 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1185 Potrącony wpadający do basenu W-3 ląduje, ślizga się i wstaje na tafli
+- Ważność: S4 · Zasięg: basen W-3 (x 2505..2595, z 452..480), każdy potrącony wyrzucony nad taflę
+- Opis: strikeWorld.floor (strike.ts) to driveHeightAt, który nad basenem daje lustro -30,6 (G-1141), więc tor rzutu ląduje i ślizga się po wodzie z tarciem jezdni; feetUnder (strike-run.ts) zostawia podłogę, gdy grunt jest ponad 0,3 m niżej, więc pieszy wstaje na tafli 1 m nad dnem -31,6. Sonda (G-1157): pieszy z (2503, 460) potrącony na wschód 40 km/h, ziarna 1..3, spoczynek x 2513,5..2515,5, stoi na -30,60. Po #1509 pas ok. 1–1,5 × 23 m przy x 2507..2508 doszedł (v1509). Decyzja użytkownika 10.12: ciało tonie (floor bez otwartej wody: rzut opada na dno, żywy wstaje po pas w wodzie); wariant z pływaniem po tafli odrzucony.
+- Status: naprawione (10.12, #1537 scalony); wcześniej: w PR #1537 (podłoga rzutu sinkHeightAt bez otwartej wody, ciało tonie do dna -31,56, żywy wstaje po pas; test strike-water.test.ts); wcześniej: potwierdzone (decyzja użytkownika 10.12: tonie); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
+- Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
+- Opis: newCar na groundY zamiast driveHeightAt: auto startuje pod nawierzchnią, sprężyny wyrzucają je (v.y 2 m/s, pitch 0,49 rad na main); wynik testów z takim startem zależy od podskoku. Znalezisko G-1158.
+- Status: naprawione (10.12, #1534 scalony); wcześniej: w PR #1534 (carOn na driveHeightAt w płaszczyźnie podłogi, sprężyny w ugięciu statycznym; addCar i testy w mieście); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1163 Wieszak paczki drona kuriera nie sięga kadłuba
+- Ważność: S4 · Zasięg: drony kurierskie (delivery), wszystkie LOD
+- Opis: Wieszak paczki kończy się 12-24 cm pod kadłubem, paczka wisi w powietrzu bez połączenia. Znalezisko przy naprawie G-1155 (PR #1480), tools/city_drones.py.
+- Status: naprawione (10.12, #1527 scalony); wcześniej: w PR #1527; wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1162 Siedzący NPC na ławce i w trawie na stołku-skrzynce
+- Ważność: S3 · Zasięg: siedzący przechodnie na zewnątrz: ławki (np. Krakowskie, Plac Litewski), punkt (62, -31) w trawie
+- Opis: Pod postacią siedzącą na ławce widać stołek-skrzynkę, a przy (62, -31) postać siedzi na samym stołku w trawie. Przyczyna wg G-1154: renderer dokłada rekwizyt z propsOf("sit"), a seat: "scene" ustawia się tylko w metrze. Zrzut użytkownika z G-1154 i zrzuty scratchpad g1154-shots (lawka-118, lawka-62).
+- Status: naprawione (10.12, #1524 scalony); wcześniej: w PR #1524; wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1191 Unit test time czerwony na main: loot, contract-raid, kairos-traffic, content-culling-near ponad 75% limitu
+- Ważność: S4 · Zasięg: CI, kontrola Unit test time na main i każdym PR z testami sim
+- Opis: Main 6beb3289 (#1511): loot „bag disappears after 300 s” 19,6 s, contract-raid raid_east 16,0 s, kairos-traffic „hour's number of cars” 17,0 s; #1513 71eeb835: content-culling-near byLane 16,4 s w tempie main. Żaden nie rośnie wobec mediany main (brak w raporcie wzrostów), więc to testy od dawna przy progu 75% limitu 20 s, nie skutek jednej zmiany. Do ustalenia profilem (ADR-0083), co kosztuje, albo wyjątek z uzasadnieniem w tools/test-time/src/exceptions.ts.
+- Status: naprawione (10.12, #1526 scalony); wcześniej: w PR #1526; wcześniej: w naprawie (polecenie użytkownika 10.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1166 E2E na krawędzi limitu 90 s: start TPP w npr-perf i touch layout w smoke-play
+- Ważność: S4 · Zasięg: CI E2E, wolniejsze runnery (tempo ok. 1,45)
+- Opis: Na main 2603a383 smoke-play „touch layout keeps the weapon strip off the pad and the minimap” trwa 1,2 min przy limicie 90 s. Na #1478 (693112c3, runner ok. 1,45× wolniejszy: fpp-hands 5,1 min wobec 3,5) padł na boundingBox po 90 s, a beforeAll grupy „the city in TPP” (startTpp ?seed=3&models=off, waitForPlay 90 s) przekroczył 90 s; oba przeszły w ponowieniu, ponowienia wypchnęły shard 1 ponad limit joba 25 min. Lokalnie pod obciążeniem ok. 18 ten sam beforeAll nie doszedł do pomiaru (raport G-1155). Do ustalenia przyczyna czasu startu (ślad), bez podnoszenia limitów (ADR-0046).
+- Status: naprawione (10.12, #1519 scalony); wcześniej: w PR #1519; wcześniej: zgłoszone
+- Pakiet właściciela: e2e (QA)
+
 ### G-1164 Radiowóz zablokowany przez gracza na pasie znika w pierwszej klatce, gdy spojrzy w bok
 - Ważność: S4 · Zasięg: gracz albo ciało na pasie przed radiowozem na wezwaniu, gracz patrzy dłużej niż 6 s, potem odwraca kamerę
 - Opis: police-call-system.ts:233-236: licznik stuck rośnie podczas patrzenia, przy pierwszym kroku bez wzroku jednostka traci ciało i przez 5 s przejeżdża przez miejsce gracza; po powrocie wzroku pusty pas 6 m przed nią, auto wraca 40 m za nią. Ruch w tej sytuacji objeżdża gracza (PASS_AFTER). Propozycja: 1-2 s bez wzroku przed trybem bez ciała albo objazd jak w ruchu. Sonda weryfikatora v1477b (ziarna 3, 5, 9). PR #1477.

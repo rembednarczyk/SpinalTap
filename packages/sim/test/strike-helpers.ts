@@ -4,8 +4,8 @@ import { type Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, projectOn } from "../src/content/traffic";
 import { lanePose } from "../src/world/traffic";
 import { PLAYER_CAR_ID_BASE } from "../src/world/vehicle/saved-cars";
-import { type CarState, forwardSpeed, newCar } from "../src/world/vehicle/state";
-import { armedSim, teleportPlayer } from "./helpers";
+import { type CarState, forwardSpeed } from "../src/world/vehicle/state";
+import { armedSim, carAt, teleportPlayer } from "./helpers";
 
 /*
  * A car with physics against people on foot in a session without a renderer (ADR-0118, ADR-0046):
@@ -25,7 +25,7 @@ export const atTheWheel = (seed: number, model: VehicleModel = "sedan"): { sim: 
   const at = ground(pose.x, pose.z);
   teleportPlayer(sim, at, pose.yaw);
   sim.step();
-  const car = sim.world.add({ id: PLAYER_CAR_ID_BASE, position: { ...at }, prevPosition: { ...at }, yaw: pose.yaw, prevYaw: pose.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model, tint: 0 }, car: newCar(model, at.x, at.y, at.z, pose.yaw) }) as Car;
+  const car = sim.world.add({ id: PLAYER_CAR_ID_BASE, position: { ...at }, prevPosition: { ...at }, yaw: pose.yaw, prevYaw: pose.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model, tint: 0 }, car: carAt(sim, model, at.x, at.z, pose.yaw, at.y) }) as Car;
   sim.session.driving = car.id;
   for (let i = 0; i < 30; i++) sim.step();
   const ahead = (m: number) => ground(car.car.pos.x + Math.sin(pose.yaw) * m, car.car.pos.z + Math.cos(pose.yaw) * m);

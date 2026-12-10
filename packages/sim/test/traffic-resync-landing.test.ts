@@ -3,9 +3,9 @@ import { hm, vehicleSpec } from "@seki/core";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { lanePose, timetable, vehiclePlan } from "../src/world/traffic";
-import { newCar, type CarState } from "../src/world/vehicle/state";
+import type { CarState } from "../src/world/vehicle/state";
 import { nextCarId } from "../src/world/vehicle/saved-cars";
-import { teleportPlayer } from "./helpers";
+import { carAt, teleportPlayer } from "./helpers";
 
 /**
  * A vehicle far off its timetable jumps back onto it (RESYNC) only where it lands clear of the cars
@@ -85,7 +85,7 @@ const herBeside = (sim: Simulation, at: ReturnType<typeof lanePose>, away: boole
 /** Her car left standing along the lane at `at`. */
 const herCar = (sim: Simulation, at: ReturnType<typeof lanePose>): Car => {
   const p = ground(at.x, at.z);
-  const car = newCar("sedan", p.x, p.y, p.z, at.yaw);
+  const car = carAt(sim, "sedan", p.x, p.z, at.yaw, p.y);
   return sim.world.add({ id: nextCarId(sim.world), position: p, prevPosition: p, yaw: at.yaw, prevYaw: at.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
 };
 

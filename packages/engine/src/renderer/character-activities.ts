@@ -1,4 +1,4 @@
-import type { ActivityId, EntityId } from "@seki/core";
+import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
 import type { Mesh, Scene, TransformNode } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import { type ActivityBlend, type ActivityProp, blendJoints, blendWeight, freshBlend, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
@@ -28,13 +28,8 @@ interface Doing {
   props: HeldProp[];
   /** The activity the props were built for. */
   propsFor: ActivityId | null;
-  /** No stool: the character sits on something of the scene (the metro bench). */
-  readonly seated: boolean;
-}
-
-export interface ActivityOptions {
-  /** Sits on the scene's own seat (no stool is brought). */
-  readonly seat?: "scene";
+  /** No stool: the character sits on something of the scene (the metro bench, a bench of the map). */
+  seated: boolean;
 }
 
 /** Position of the camera, for the props' draw distance. */
@@ -65,6 +60,12 @@ export class CharacterActivities {
       if (activity === null) return;
       d = { blend: freshBlend(), props: [], propsFor: null, seated: options.seat === "scene" };
       this.doing.set(id, d);
+    }
+    // From a bench to a doorway (or back) before the last activity has blended out: the stool follows the new place.
+    const seated = options.seat === "scene";
+    if (activity !== null && seated !== d.seated) {
+      d.seated = seated;
+      this.dropProps(d);
     }
     setBlendTarget(d.blend, activity);
   }
