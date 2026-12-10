@@ -1877,6 +1877,117 @@ Migawka NPR i budżety lokalnie (`pnpm e2e e2e/npr-perf.spec.ts`, bez aktualizac
 - Sieć ruchu (`trafficRoutes`, `byLane`) i pasy tłumu w `barrier-room` zostają globalne (B3c5).
 - Bariery tłumu przy krawędzi kafla budują działkę sąsiedniego kafla (w 7 m).
 
+#### Pomiar i propozycja (B3c5, 10.12): decyzja architekta do przeglądu
+Status: **propozycja**. Wybór zmienia kontrakt (nowa warstwa kafla w `MapTileLayer`) i import, więc systemy czekają na przegląd. Kod się nie zmienia.
+
+**Pomiar (main 4f52578a, sondy poza commitem; liczby z jednego przebiegu na mapie 0,95 km²).**
+- Odczyty nabrzeża przy starcie: 78, wszystkie przez sieć ruchu (sonda szpiega z B3c4, podział według pierwszej ramki `traffic-*`):
+  - bloki gry na jezdni (`roadBlocks`: `GAME_PROPS` i teren pod W-3): 46;
+  - przystanki trolejbusów (`stopsAlong`, meble chunków przy pasie): 16;
+  - przejścia pod budynkami (`PASSAGES`, `inBuilding`): 4;
+  - łańcuchy ulic (`ROAD_CHAINS`): 4;
+  - pasy parkingowe (`parkingShift`): 4;
+  - łuki skrzyżowań na jezdni (`onCarriageway`): 4.
+- Sieć: 143 łańcuchy, 165 pasów, 106 tras po skrzyżowaniach, 109 tras ruchu.
+  - 67 ze 109 tras przecina linię siatki kafli (256 m): mediana 2 kafle, najwięcej 6.
+  - Długość: mediana 180 m, p90 609 m, najwięcej 1515 m. Ta najdłuższa to 8 łańcuchów złączonych na wprost: Biernackiego, Ruska, Lwowska, Rondo Dmowskiego, Tysiąclecia, Solidarności.
+  - Rozkład jazdy (`vehiclePlan`, `timetable`) jest jeden na trasę: miejsce pojazdu w kaflu zależy od długości, prędkości i liczby pojazdów całej trasy.
+- Czas (świeży graf modułów): łańcuchy 3 ms, pasy 534 ms (z terenem pod blokami i odczytami treści), skrzyżowania 87 ms (pary pasów), trasy 9 ms, graf pasów policji 1126 ms (pary pudełek tras i łuki).
+- Domknięcie, czyli kafle treści (trasa ±16 m) tras przy punkcie:
+  - start: 31 tras w zasięgu ruchu (260 m) leży na 8 kaflach, a 87 tras, które dotykają 12 kafli w promieniu, czyta tylko te same 12 kafli;
+  - nabrzeże: 55 tras na 9 kaflach, z tego 3 poza jego 6 kaflami (`2_0`, `2_1`, `2_2`);
+  - rewiry: dwa z sześciu (doki) leżą na kaflach nabrzeża, a `patrolAt` liczy patrol wszędzie.
+- Rozmiar (tekst i gzip; na Lublin, 147 km², ok. ×155):
+  - (i) ulice z polami ruchu w warstwie `map`: ulice treści to 48 KB, ulice warstwy `map` 27 KB, więc ok. +20 KB stale w pamięci (Lublin ok. +3 MB, ulice razem ok. 7,3 MB). Łańcuchy z niej: 43 KB, 9,6 KB gzip;
+  - (ii) liniowe odniesienie łańcucha przy kawałku (id łańcucha, `s0`, długość): 317 kawałków po 40–80 B, czyli 13–26 KB w treści kafli (Lublin 2–4 MB, wczytywane z kaflem);
+  - sieć pieczona per kafel: trasy 70 KB (22,6 KB gzip), tabela tras bez punktów 13,7 KB (2,6 KB gzip), graf pasów policji 125 KB (41 KB gzip; 563 węzły, 773 krawędzie, 285 łuków).
+
+**Co dają obie opcje.** Obie dotyczą łańcucha, czyli ulicy, a jednostką ruchu jest trasa złączona na skrzyżowaniach.
+- (i) i (ii) usuwają te same 4 odczyty łańcuchów z 78. Pozostałe 74 to wejścia pasów z treści wzdłuż całej trasy.
+- Pas potrzebuje też wielkości z całego łańcucha. Nie daje ich ani `s0`, ani oś w `map` bez treści:
+  - długość (liczba pojazdów, `MIN_ROUTE`, trolejbus od 150 m, dostawy od 80 m);
+  - kwantyle i mediana połowy jezdni (pasy jednokierunkowe, `laneOffset`);
+  - przesunięcie pasa przy pasach parkingowych (mediana po całym łańcuchu);
+  - udział bliźniaczej jezdni (`isCarriageway`, inne łańcuchy w 4–32 m);
+  - ślepe końce (`deadEnd`, wszystkie łańcuchy w 8 m).
+- Żadna z opcji sama nie daje sieci per kafel równej main.
+
+**Drogi do wyboru.**
+- **A. Sieć pieczona (rekomendacja).** Generator importu liczy całą sieć tym samym kodem co dziś (`@seki/sim/lublin`, jak `osm:props`) i zapisuje dwie rzeczy:
+  - w nowej warstwie kafla `traffic`: kawałki tras z liniowym odniesieniem na trasie (ISO 19148: id trasy, miary od i do, punkty, przystanki, zakręty i łuki w kawałku) oraz węzły i krawędzie grafu policji w kaflu;
+  - tabelę tras (id, użycie, ulica, długość, prędkość, pojazdy, `then`, `ring`, dzielnica, pudełko) w kolejności miasta, w warstwie trzymanej stale (Lublin ok. 0,4 MB gzip).
+
+  Systemy biorą `TRAFFIC_ROUTES` z tabeli, więc indeksy, id pojazdów (`vehicleId`) i rewiry są takie jak na main, a geometria przychodzi per kafel (duch z nazwą kafla poza pamięcią). Wynik jest równy main z założenia. Test: sieć pieczona równa sieci liczonej z całego miasta (`tables:check`). Koszt: kontrakt (`MapTileLayer`), zmiana importu (kurator), a każda zmiana reguł ruchu wymaga przeliczenia kafli, jak meble.
+- **B. Domknięcie w grze.** Sieć liczona przy starcie z treści kafli tras, które dotykają kafli w promieniu: dziś przy starcie te same 12 kafli, na nabrzeżu 3 więcej.
+  - Równość z main wymaga, żeby każde przejście całego miasta działało lokalnie w domknięciu z tą samą kolejnością: `isCarriageway`, `deadEnd`, zawracanie, strony jezdni, zachłanne łączenie skrzyżowań z remisem po indeksie, `untangle`, `stopsShort`, `compose`, deptak, zjazdy, rampy i pierścienie.
+  - Zalety: bez zmiany importu i kontraktu.
+  - Wady:
+    - start płaci dzisiejszą sieć (ok. 1,7 s z grafem policji);
+    - domknięcie rośnie wzdłuż arterii złączonych na wprost (na Lublin kilometry);
+    - rewiry wybiera się z tras całej dzielnicy.
+- **C. Trasy lokalne (zmiana treści).** Trasa kończy się na krawędzi kafla, rozkład jazdy jest per kawałek, a pojazd jedzie dalej jako gość (`then`, G-1008). Per kafel to proste, ale zmienia ruch, jak auta per kafel (4.12 (b)), więc wymaga decyzji użytkownika.
+
+Niezależnie od wyboru:
+- Auta przy krawężniku (B3c6) potrzebują (ii), nie (i): przy każdym kawałku ulicy w treści chunka id łańcucha, `s0`, długość łańcucha i mediana połowy jezdni z obu stron (`kerbCars` stawia zatoki od początku łańcucha i bierze `roadHalfWidth` całego łańcucha). Oś w warstwie `map` odrzucam: warstwa trzymana stale ma dziś 1,6 MB (460 KB gzip) na 0,95 km², czyli na Lublin ok. 250 MB tekstu, więc nie powinna rosnąć (dług niżej).
+- Trasy dostają stałe id łańcucha zamiast numeru `#k` w `ROAD_CHAINS`: nazwa, chunk i kawałek pierwszego kawałka grupy oraz numer łańcucha w grupie (`at` z `streetChainsOf`). Numer przesuwa się z każdą nową dzielnicą przed łańcuchem, a z nim losowania pojazdów (`traffic-lane:<id>`). Zmiana id przesuwa raz losowania ruchu Lublina (modele i fazy). Złoty hash podłogi się nie zmienia, bo podłoga nie ma aut (G-1177).
+
+**Proponowany podział.**
+- B3c5a: id łańcucha w trasach i liniowe odniesienie łańcuchów w imporcie (dla B3c6), z przeglądem kuratora.
+- B3c5b: generator i warstwa `traffic` (A) z testem równości.
+- B3c5c: systemy nad tabelą tras i geometrią per kafel. Obejmuje policję: test wezwania radiowozu równego main i kolejność niezależną od kolejności wczytania.
+
+**Wzorce.**
+- Linear Referencing (ISO 19148, OGC; M-wartości jak `ST_LineLocatePoint` w PostGIS): miejsce na trasie to id i miara, a nie współrzędne.
+- Pieczenie sieci pasów jak ZoneGraph w Unreal Engine 5 (MassTraffic w City Sample): pasy liczone w edytorze i trzymane w danych poziomu, a w grze tylko czytane. Kafle nawigacji Recast/Detour: kafel pieczony osobno, łączony przy wczytaniu.
+  - Różnica wobec A: pieczemy całą sieć naraz, więc trasy przechodzą przez krawędzie kafli bez łączenia przy wczytaniu, a tabela tras jest stała.
+  - Wariant C odpowiada Detourowi.
+- Stałe identyfikatory zamiast indeksów, jak `parkedPlace` w B3c4.
+
+**Dług (dopisany w B3c5).** Warstwa `map` trzymana dla całego miasta (B3a) rośnie z mapą: ok. 1,7 MB tekstu na km², na Lublin ok. 250 MB (71 MB gzip). Przy kolejnych dzielnicach potrzebny jest jej poziom szczegółu (LOD) albo pierścień.
+
+#### Decyzja (B3c5, 10.12)
+Orkiestrator przyjął drogę **A**: sieć pieczona przy imporcie. Drogi B i C odrzucone z powodów wyżej; C wymagałaby decyzji użytkownika, więc do niej nie wracamy.
+
+**Uzasadnienie.**
+- Jednostką ruchu jest trasa złączona na skrzyżowaniach z jednym rozkładem jazdy (dziś do 8 łańcuchów, 1515 m, 6 kafli). Wynik równy main per kafel daje więc tylko sieć policzona z całego miasta. Gra jej przy starcie nie policzy (dziś ok. 1,7 s na 0,95 km², przejścia parami), a import może: liczy całe miasto i tak.
+- Tym samym kodem co gra, więc równość z main jest z założenia, a `tables:check` pilnuje, że kafle są w zgodzie z kodem.
+- Tabela tras w kolejności miasta zostaje stała, więc indeksy tras, id pojazdów (`vehicleId`) i rewiry policji się nie zmieniają.
+
+**Wzorce.**
+- Linear Referencing (ISO 19148, OGC): kawałek trasy i kawałek ulicy znane po id i mierze.
+- Pieczenie sieci pasów (ZoneGraph w Unreal Engine 5, MassTraffic) i dane trzymane stale (World Partition, „always loaded”) dla tabeli tras.
+- Stałe identyfikatory zamiast indeksów (jak `parkedPlace` w B3c4).
+
+**Plan.**
+- **B3c5a (ten krok):** stałe id łańcucha ulicy zamiast numeru `#k` w trasach; liniowe odniesienie łańcuchów w treści chunka (id łańcucha, `s0`, długość, mediana połowy jezdni z obu stron), które czyta B3c6 (auta przy krawężniku) i B3c5b. Wykonanie niżej.
+- **B3c5b:** generator sieci w imporcie i warstwa kafla `traffic`. Zmienia kontrakt `MapTileLayer` w core (decyzja architekta) i pliki kafli, więc przechodzi przegląd kuratora. Kafel dostaje kawałki tras (id trasy, miary od i do, punkty, przystanki, zakręty i łuki w kawałku) oraz węzły i krawędzie grafu policji; tabela tras (id, użycie, ulica, długość, prędkość, pojazdy, `then`, `ring`, dzielnica, pudełko) idzie do danych trzymanych stale. Test: sieć z kafli równa sieci liczonej z całego miasta, w `tables:check`. Przejścia parami (skrzyżowania, graf policji) dostają siatkę przestrzenną, bo na całym Lublinie byłyby za wolne nawet w imporcie.
+- **B3c5c:** systemy (`traffic-system`, ciała pojazdów, policja: rewiry, `patrolAt`, wezwanie i A* po grafie) nad tabelą tras i geometrią per kafel, z duchem z nazwą kafla poza pamięcią. Testy: wezwanie radiowozu jak na main, kolejność tras i pojazdów niezależna od kolejności wczytania kafli (trzy procesy, ten sam skrót), zasięg wczytania obejmuje `byLane` sąsiada przy krawędzi kafla.
+- **Osobny punkt planu (nie w B3c5):** warstwa `map` trzymana stale (ok. 250 MB tekstu na Lublin, dług wyżej) potrzebuje poziomu szczegółu albo pierścienia przed kolejnymi dzielnicami.
+
+#### Wykonanie (B3c5a, 10.12)
+**Rozwiązanie.**
+- Łańcuchy w czystym module `lublin/road-chains.ts` (tylko importy typów, więc generator ładuje go natywnie, jak `map-layer.ts`): kawałki ulic, łączenie, grupy, łańcuchy z miejscem i z kawałkami wzdłuż siebie (`placedChains`), a także `reachAt`, `roadHalfWidth` i `turnedRound` (przeniesione z `traffic-reach.ts`, który je dalej wystawia). `roads.ts` łączy z nich łańcuchy ulica po ulicy jak dotąd; wynik bez zmian poza nowym polem `id`.
+- **Id łańcucha** (`RoadChain.id`): chunk i indeks wśród jego ulic tego kawałka łańcucha, który tabela wymienia pierwszy (`krakowskie-0-1.7`). Kawałek należy do jednego łańcucha, więc id jest jedyne (test). Nie zależy od numeru łańcucha w mieście ani od innych łańcuchów tej samej ulicy: łańcuchy reszty miasta bez chunków Krakowskiego mają te same id i linie, choć numer przesunął się przy ponad 40 z nich (test). Zależy od kolejności ulic w swoim chunku i od kolejności chunków w mieście (pierwszy kawałek w tabeli; k1513: odwrócone dzielnice zmieniają 168 z 308 id kawałków). Kierunek łańcucha dwukierunkowego, a z nim s0, reversed i strony half, też zależy od kolejności, a dopisanie chunka na tej samej ulicy zmienia length, s0 i często id łańcuchów sąsiednich chunków. Pole `kind` i `district` łańcucha pochodzą jak dotąd z pierwszego kawałka całego klucza ulicy, nie łańcucha (zostawione bez zmian, test to opisuje).
+- **Id pasów i tras**: `Nazwa#<id łańcucha>:<pas>` zamiast `Nazwa#<numer>:<pas>`; `chainIdsOf(id)` czyta id łańcuchów z id trasy (rewiry policji po dzielnicy pierwszego łańcucha, skan `car-road-hole`, testy). Kolejność tras, ich geometria i indeksy w `TRAFFIC_ROUTES` są takie jak na main.
+- **Liniowe odniesienie łańcuchów w treści chunka** (ISO 19148): `pnpm osm:build` liczy łańcuchy całego miasta tym samym kodem (`chainRefs`) i przy każdym kawałku ulicy z ruchem zapisuje `chain`: id łańcucha, `s0` (miara pierwszego punktu kawałka na łańcuchu; punkt doklejonego kawałka to punkt łańcucha, który go zastępuje, najwyżej `JOIN` dalej), długość łańcucha, `reversed` dla kawałka biegnącego wbrew łańcuchowi i medianę połowy jezdni w prawo idąc łańcuchem i idąc nim z powrotem (`half`, to, co czyta `kerbCars`). Wszystko do centymetra. Kafel wie więc, gdzie na całej ulicy leżą jego kawałki, bez treści reszty ulicy: tego potrzebuje B3c6 (zatoki od początku łańcucha) i B3c5b.
+
+**Zmiana raz dla Lublina.** Losowania ruchu są kluczowane id trasy (`traffic-lane`, `traffic-vehicle`, `traffic-count`, `traffic-delivery` w `world/traffic.ts`), więc zmieniają się raz: faza i prędkość pasa, model i kolor każdego pojazdu, liczba aut w godzinie przy ułamku i pasy dostaw; tak samo start patroli (`midGap` z faz pojazdów pasa). Trasy i rewiry są te same. Złoty hash podłogi bez zmian (podłoga nie ma aut, G-1177); test dwóch równych przebiegów Lublina zielony. Jeden test zmienił wynik: „after a load every vehicle drives on its timetable” brał rozkład pasa dla każdego pojazdu, a z nowymi fazami w zasięg jego przebiegu wjeżdża patrol rewiru Placu Zamkowego, który ma własny rozkład; test bierze teraz `planOf` (rozkład patrolu albo pasa). Testy z wpisanymi id tras (Ruska, Lubartowska, Podzamcze, Cicha, Rondo Mohyły) mają nowe id.
+
+Siedem testów scen ruchu straciło scenę (albo czas) przez nowe losowanie, nie przez regułę; każdy sprawdza to samo co dotąd:
+- `traffic-player-car` (sim): przez chwilę ziarno 2, bo z ziarnem 3 furgonetka pasa wracała na rozkład skokiem RESYNC wprost w stojące auto gracza (G-1187, odtworzenie z tego kroku). Po scaleniu poprawki G-1187 (#1514) test wrócił do ziarna 3.
+- `traffic-panic` (sim): ziarno 30 zamiast 1234; o 8:00 przy deptaku nie było żadnego auta. Ziarno 30 daje dwa auta w panice i przestraszonych mieszkańców przy obu gęstościach.
+- `bridges` (sim, G-349): ziarno 4 zamiast 3 w przejściu z Andersa na most; z ziarnem 3 patrol staje przed pieszym na jezdni (słusznie) i zatrzymuje go 2,2 m przed płytą. Test sprawdza poziomy mostu, nie ruch.
+- `datsun-bodies` (sim): mediana z ziaren 7, 11 i 42 zamiast jednego ziarna 7, progi bez zmian; ziarno 7 dawało teraz dokładnie 30 datsunów przy progu „więcej niż 30”.
+- `alchemia-ramp-traffic` (app): ziarno 7 zamiast 77; z 77 auto z P-1 czekało na Lubartowskiej tak długo, że wróciło na rozkład skokiem poza wzrokiem za punkt kontrolny na południu (reguła ruchu opisana w nagłówku testu). Ziarna 3, 7, 42, 78 i 101 przechodzą.
+- `vehicle-look-session` (app): pomocnik `getOut` hamuje auto do zatrzymania przed wyjściem; wzięte z ruchu auto ziarna 3 cofało po 4 s z prędkością 6 m/s, powyżej progu wyjścia 3 m/s.
+- `police-call` (sim), „the same game answers the same, step by step”: czas, nie wynik (bramka czasu testów w CI, #1513: 17,1 s, 85% limitu 20 s; main 4,1 s). Radiowóz ziarna 5 czekał 171 kroków na ciało i jechał do wezwania 23 s za 57 autami. Test sprawdza determinizm, więc obie gry jadą 6 s na wezwanie (dojechane albo nie) i mają równy wynik `answer`, a ziarno 3 (jak reszta pliku) daje ciało od razu. Mediana 3 przebiegów lokalnie: 9,8 s przed, 4,0 s po (main 5,0 s); bez zmiany limitu i bez wyjątku.
+
+**Zapis.** Id ani numer trasy nie trafiają do zapisu: pojazdy ruchu są bez klucza (zapis bierze tylko byty z kluczem), stan pojazdu jest ulotny (`VehicleState`), auta gracza (`CarSnapshot`) nie mają trasy, a wezwania policji żyją tylko w sesji. `SAVE_SCHEMA_VERSION` zostaje 57, migracja niepotrzebna.
+
+**Liczby.** Treść chunków (16 plików `*.chunks.json`): 2 661 445 → 2 684 844 B tekstu (+0,9%), 656 074 → 660 868 B gzip; warstwy `map` i `props` bez zmian. 308 kawałków ulic z ruchem dostało odniesienie (test: ponad 300). Bramki: typecheck, lint, depcheck, code-health, `test:related`, `test:rerun` sim/core/persistence/app (677 plików, 4723 testy, 0 czerwonych), `hashes:check` (skróty zgodne, złoty hash podłogi bez zmian), `tables:check` (50 tablic zgodnych z generatorami), skan glitchy (346 testów) i `scan:diff origin/main` (suma 4809 → 4809, żaden klucz nie przybył ani nie ubył), `build`. Sondy mutacyjne: 11 z 11 czerwonych (id łańcucha z innego kawałka albo z miejsca w kluczu, id pasa z numeru, id łańcuchów trasy czytane jako liczby, rewir bez dzielnicy; w generatorze `s0` z końca kawałka, bez `reversed`, zamienione strony `half`, odwrócony kawałek bez odwrócenia miary, `s0` zero, długość do kawałka).
+
+**Dług (dopisany w B3c5a).** Id łańcucha zależy od kolejności ulic w chunku pierwszego kawałka: ponowny import tego chunka z inną kolejnością zmienia id (i losowania) jego łańcuchów. Stabilniejsze byłoby id drogi OSM pierwszego kawałka, którego kawałki ulic dziś nie niosą.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.

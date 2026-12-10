@@ -26,8 +26,8 @@ const at = (id: number, route: number, s: number, v: number, model: VehicleModel
 };
 
 describe("bodies along their lanes (G-744)", () => {
-  const north = routeOf("Cicha#32:f");
-  const south = routeOf("Cicha#32:b");
+  const north = routeOf("Cicha#krakowskie-0-1.7:f");
+  const south = routeOf("Cicha#krakowskie-0-1.7:b");
   // Where the northbound lane bends: its first point turned over 20 degrees off its heading 10 m in (past
   // a ramp of its line onto the carriageway's middle, ADR-0104 pkt 4), not its second point.
   const bend = ((): number => {
