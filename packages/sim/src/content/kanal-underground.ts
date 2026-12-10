@@ -113,6 +113,20 @@ const facadeAt = (z: number): number => {
   while (!inBuilding(x, z) && x < HX0) x += 0.01;
   return x;
 };
+
+/**
+ * Where the vestibule's rooms start: the facade on its axis (the doorway) and the facade's furthest point across its
+ * width, from the map's outline of the Trybunał (`facadeAt`). What the table below holds; not read in the game.
+ */
+export const trasaFacadeOfMap = (): { readonly door: number; readonly vestibule: number } => ({ door: facadeAt(T.vestibule.from.z), vestibule: Math.max(...[VZ0, VZ1].map(facadeAt)) });
+
+/**
+ * The facade baked (ADR-0115 B3c6a): the interior's rooms are read by `interiorAt` anywhere in the city, so they read no
+ * chunk, as `SITE_HEIGHTS` holds the heights the rooms stand on. `baked-terrain.test.ts` reads the facade off the map's
+ * outline (`trasaFacadeOfMap`) and fails, naming it, when an import moves it. The numbers are the walk's in 0.01 m
+ * steps as it adds them up, so the rooms are those it gave to the bit.
+ */
+export const TRASA_FACADE = { door: 567.6099999999981, vestibule: 568.2299999999975 } as const;
 /**
  * The facade runs aslant across the vestibule (G-094): its doorway on the axis, the vestibule's
  * full width behind the facade further in. A box from the doorway as wide as the vestibule would
@@ -123,12 +137,12 @@ const DOORWAY = 0.5;
 /**
  * The rooms of the cellars as an interior (ADR-0061), inside the shell's walls: the vestibule
  * from the Trybunał's facade to the head of the stairs, the stair hall down to the landing, and
- * the low cellars under it. Made on their first read (ADR-0115 B3b3b2c): the facade is the map's.
+ * the low cellars under it. Made on their first read (ADR-0115 B3b3b2c), from the facade baked (B3c6a).
  */
 export const TRASA_PODZIEMNA_ROOMS: readonly { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number; readonly bottom: number; readonly top: number }[] =
   lazyArray(() => [
-    { minX: facadeAt(T.vestibule.from.z), maxX: HX0, minZ: T.vestibule.from.z - DOORWAY, maxZ: T.vestibule.from.z + DOORWAY, bottom: D, top: H },
-    { minX: Math.max(...[VZ0, VZ1].map(facadeAt)), maxX: HX0, minZ: VZ0, maxZ: VZ1, bottom: D, top: H },
+    { minX: TRASA_FACADE.door, maxX: HX0, minZ: T.vestibule.from.z - DOORWAY, maxZ: T.vestibule.from.z + DOORWAY, bottom: D, top: H },
+    { minX: TRASA_FACADE.vestibule, maxX: HX0, minZ: VZ0, maxZ: VZ1, bottom: D, top: H },
     { minX: HX0, maxX: HX1, minZ: HZ0, maxZ: HZ1, bottom: F, top: H },
     // Up to the hall's south wall, so the way down from the landing never leaves the interior.
     { minX: LOCH_X0, maxX: HX1, minZ: WEST_Z0, maxZ: HZ0, bottom: F, top: C },

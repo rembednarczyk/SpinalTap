@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALCHEMIA_GRIDS } from "../src/content/alchemia/grids";
+import { TRASA_FACADE, trasaFacadeOfMap } from "../src/content/kanal-underground";
 import { MAP_CHUNKS, SITE_HEIGHTS, rawHeight } from "../src/content/lublin/sites";
 
 /*
@@ -13,6 +14,10 @@ const cm = (y: number): number => Math.round(y * 100) / 100;
 describe("the terrain the content baked (ADR-0115 B3c5c3b)", () => {
   it("has the map's own height, to 1 cm, at each place's point", () => {
     for (const [name, p] of Object.entries(SITE_HEIGHTS)) expect(cm(rawHeight(p.x, p.z)), `SITE_HEIGHTS.${name} (lublin/sites.ts)`).toBe(p.y);
+  });
+
+  it("has the Trybunał's facade where Trasa Podziemna's vestibule meets it, as the map's outline gives it (B3c6a)", () => {
+    expect(trasaFacadeOfMap(), "TRASA_FACADE (kanal-underground.ts)").toEqual(TRASA_FACADE);
   });
 
   it("has the tiles' grid of each chunk under Alchemia's pads", () => {
