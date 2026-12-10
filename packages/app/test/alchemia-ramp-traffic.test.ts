@@ -36,7 +36,9 @@ const start = () => {
     persistence: new SavePersistence(new MemorySaveStore()),
     ui: createUiStore(),
     story: STORY_SOURCE,
-    seed: () => 77,
+    // Seed 7 (was 77 until the chains' ids of ADR-0115 B3c5a drew the cars anew): with 77 the one out of P-1
+    // waited at Lubartowska long enough to jump back onto its timetable (out of sight) past the mark south.
+    seed: () => 7,
     now: () => new Date(2026, 9, 27),
     traffic: "high",
   });

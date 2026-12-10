@@ -203,7 +203,9 @@ describe("bridges' decks (ADR-0053)", () => {
       const [street, deck] = [{ x: edge.x - u.x * 8, z: edge.z - u.z * 8 }, { x: edge.x + u.x * 8, z: edge.z + u.z * 8 }];
       expect(bridgeDeckAt(deck.x, deck.z), `${off}`).not.toBeNull();
       for (const [from, to] of [[street, deck], [deck, street]] as const) {
-        const sim = Simulation.create({ seed: 3 });
+        // Seed 4: with seed 3 a patrol drawn anew by ADR-0115 B3c5a stops on the carriageway before the walker
+        // (as it should) and holds them short of the deck; the bridge's levels are what is checked here.
+        const sim = Simulation.create({ seed: 4 });
         teleportPlayer(sim, { x: from.x, y: sim.streamer.ground.heightAt(from.x, from.z), z: from.z }, Math.atan2(to.x - from.x, to.z - from.z));
         let [step, prev] = [0, sim.player()!.position.y];
         for (let i = 0; i < 60 * 6; i++) {
