@@ -2026,6 +2026,59 @@ Siedem testów scen ruchu straciło scenę (albo czas) przez nowe losowanie, nie
 - Krawędź leży w kaflu węzła, z którego wychodzi. Wyszukiwanie wstecz (`startsToward`) potrzebuje krawędzi wchodzących z kafli sąsiadów, więc zasięg wczytania musi to objąć.
 - Kawałek ma miary trasy. `pointAt` po samym kawałku (od `from`) różni się od `pointAt` po całej trasie w ostatnich bitach. Równość z main wymaga więc liczenia od punktu `at` z sumą odcinków jak w trasie albo złożenia trasy z kawałków.
 
+#### Plan B3c5c (10.12)
+B3c5c zmienia systemy symulacji (ruch, ciała, policja), więc dzieli się na kroki, każdy osobnym PR-em z wynikiem równym main: złoty hash podłogi, `hashes:check`, test dwóch równych przebiegów Lublina, `tables:check`, skan bez nowych miejsc, zapis bez zmian.
+
+| Krok | Obszar | Zakres | Testy (z briefu i k1528) |
+|---|---|---|---|
+| c1 | sim, narzędzia | czytnik `TrafficTiles`: tabela tras trzymana stale, warstwa `traffic` kafla przy wejściu, trasa złożona z kawałków, gdy są wszystkie jej kafle, inaczej duch; jedno złożenie trasy dla importu i gry (`routeOfPieces`). Gra go jeszcze nie woła | równość całego miasta (trasy co do bitu, `pointAt` i `pointOn` na cięciach, graf); kolejność wejścia kafli (w procesie); id, indeks i dzielnica z tabeli nad częścią kafli; trasa jezdna tylko ze wszystkimi kaflami (trzy kawałki < 5 m) |
+| c2 | core (port), sim, app | wczytanie: tabela tras przez port przy otwarciu rejestru, warstwa `traffic` jako trzecia warstwa wejścia kafla; slot ruchu jak `tile-slot`; `TRAFFIC_ROUTES` z czytnika (import gry przestaje liczyć sieć); czytelnicy odcinków przy punkcie (`parked-cars` `byLane`, `crowd` `carSegments`, `barrier-room`) nad kawałkami kafli; zasięg wczytania warstwy `traffic` | zasięg obejmuje `byLane` sąsiada przy krawędzi kafla; kolejność w trzech procesach; pomiar startu |
+| c3 | sim (systemy) | `traffic-system`, `world/traffic.ts`, `traffic-bodies`, `traffic-body-stretches`: pojazdy tylko na trasach jezdnych, poza nimi duch (trasa i miara z `timetable`), `then` w trasę-ducha kończy gościa | przebieg Lublina równy main przy całym mieście; pojazdy nad częścią kafli w trzech kolejnościach z tym samym skrótem |
+| c4 | sim (policja) | rewiry z tabeli, `patrolAt` jako trasa i miara, wezwanie i A* po grafie z kafli, `startsToward` z krawędziami wchodzącymi z kafli sąsiadów | wezwanie jak `police-call.test.ts`; zasięg obejmuje krawędzie wchodzące do węzłów |
+
+**Uwagi do kolejnych kroków.**
+- c2: port. `MapTilePort` nie ma dziś metody na tabelę tras (`index.routes` ma skrót i rozmiar). Dojdzie `routes()` albo ogólne `file(name)`, w core, z decyzją architekta. Warstwa `traffic` ma też wejść do `enterMapTiles` z ponowieniem po błędzie jak treść.
+- c2: zasięg. Trasa jest jezdna dopiero ze wszystkimi kaflami z `row.tiles`. Ruch wokół gracza potrzebuje więc domknięcia: warstw `traffic` wszystkich kafli tras, których pudełko (`box` w tabeli) leży w `TRAFFIC_RANGE.high.radius` od gracza. Warstwa jest mała (dziś 26 KB na kafel, gzip 11 KB), więc pierścień warstwy `traffic` może być szerszy niż pierścień treści. Pomiar B3c5: 31 tras w zasięgu ruchu przy starcie leży na 8 kaflach.
+- c3: pudełko trasy w tabeli jest zaokrąglone na zewnątrz do centymetra, a `traffic-system` odrzuca trasy po pudełku z punktów (`boxes`). Wynik jest ten sam tylko wtedy, gdy odrzucenie po większym pudełku nie zmienia losowań ani kolejności. Dlatego c3 bierze pudełko z punktów trasy jezdnej, a pudełka z tabeli używa tylko do wyboru kafli do wczytania.
+- c4: A* (`laneRoute`) z patrolu na drugim końcu miasta do wezwania przechodzi przez kafle poza pamięcią. Ograniczenie przeszukiwania do `NEAR_UNIT` od celu może dać inną ścieżkę niż na main, gdy najtańsza ścieżka wychodzi poza ten zasięg. Do wyboru w c4: topologia grafu (węzły `[trasa, s]`, krawędzie bez łuków) w danych trzymanych stale, a łuki z kaflem (zmiana pieczenia, przegląd kuratora). Druga możliwość to dowód, że ograniczone przeszukiwanie daje tę samą odpowiedź. `comingIn` mierzy odległość patrolu do wezwania z punktu jego trasy (`lanePoint`), a rewiry wybierają pętle po końcach trasy (`loops`). Oba potrzebują geometrii tras rewirów albo pola w tabeli.
+- `routeDistrict` czyta `ROAD_CHAINS` całego miasta. W c4 rewiry biorą dzielnicę z tabeli (`districts` czytnika), a `routeDistrict` zostaje tylko pieczeniu.
+
+#### Wykonanie (B3c5c1, 10.12)
+**Rozwiązanie.**
+- `content/lublin/traffic-pieces.ts` (tylko importy typów, więc import ładuje go natywnie): kształt warstwy `traffic` i tabeli tras (przeniesiony z `traffic-layer.ts`, który go teraz eksportuje dalej) oraz `routeOfPieces`, złożenie trasy z kawałków w dowolnej kolejności. Punkty trafiają na swoje indeksy (`at`), więc punkt cięcia, wspólny dla dwóch kawałków, zostaje jednym punktem. Przystanki idą w kolejności kawałków, a zakręt i łuk dotykający cięcia trafiają do trasy raz. `netFromTiles` w imporcie woła tę samą funkcję, więc kontrola pieczenia (`bakedDiffers` w `osm:props` i w teście równości) sprawdza złożenie, którego używa gra.
+- `content/lublin/traffic-tiles.ts`, klasa `TrafficTiles`:
+  - tabela tras trzymana stale: id, indeks (`indexOf`), dzielnica (`districts`), kafle trasy (`tilesOf`);
+  - warstwa kafla wchodzi przez `enter(id, json)` w dowolnej kolejności. Format jest sprawdzany najpierw, tak samo jak kafel z indeksu i trasa z tabeli, która wymienia ten kafel, więc zła warstwa zostawia kafel poza pamięcią;
+  - trasa jest jezdna (`whole`), gdy w pamięci są wszystkie kafle z jej `row.tiles` (warunek 2 k1528). Wtedy jest złożona i sprawdzona (`piecesMeet`: pierwszy kawałek od punktu 0, każdy następny od końca poprzedniego);
+  - trasa bez wszystkich kafli to duch (PoEAA, jak chunki `MapTileRegistry`). Daje od razu to, co ma tabela (id, ulica, użycie, długość, prędkość, pojazdy, `ring`, `then`, `ownWay`, `models`). Odczyt geometrii rzuca błąd z nazwą trasy i brakujących kafli i nigdy nie zwraca kawałka. Gdy kafle wejdą, duch zostaje wypełniony, więc system, który go wziął wcześniej, czyta odtąd trasę;
+  - węzły i krawędzie grafu policji z kafli w pamięci, z dziurami dla reszty. Kolejność krawędzi węzła jest jak w grafie, bo wszystkie leżą w kaflu węzła.
+- Nic w grze go jeszcze nie woła, więc wynik gry jest równy main z założenia. Złoty hash, skróty i tablice się nie zmieniają.
+
+**Kawałek a cała trasa (uwaga z B3c5b).** Wybrałem złożenie trasy z kawałków, nie `pointAt` po kawałku. `pointAt` odejmuje długości odcinków po kolei od `s`, więc reszty po `at` odcinkach nie da się odtworzyć bez odcinków sprzed kawałka. Wynik `pointOn` (bisekcja po sumach) da się odtworzyć od `from`, ale na cięciu `s == from` należy do odcinka poprzedniego kawałka (`a + (b − a)·1` nie zawsze daje `b` co do bitu). Trasa jest jezdna tylko z wszystkimi kaflami, więc złożenie wystarcza i daje tę samą tablicę punktów. `pointAt`, `pointOn`, `projectOn` i `pointsAlong` liczą więc to samo co na main.
+
+**Testy** (`packages/sim/test/traffic-tiles.test.ts`, 6 testów, ok. 1,4 s, najdłuższy, graf, 0,9 s):
+- całe miasto: trasy złożone z kafli równe `TRAFFIC_ROUTES` przez `toEqual`, które porównuje liczby przez `Object.is`, więc co do bitu i z −0. To nowe tablice punktów, nie przekazane. `pointAt` i `pointOn` są równe main w ponad 10 000 punktów: na każdym cięciu, co 0,73 m i za końcami (test 6 briefu);
+- graf: węzły `{route, s}` i krawędzie wychodzące każdego węzła (koszt, długość, łuk) w kolejności równe `laneGraph()`, a punkt węzła leży na trasie w 0,01 m;
+- kolejność (test 2 w procesie): trzy kolejności wejścia kafli (indeks, odwrotna, przeplot), stan po połowie kafli i po wszystkich, dają ten sam kanoniczny zapis tras, dzielnic i grafu, równy czytnikowi otwartemu od razu z tymi kaflami;
+- jezdność (warunek 2 k1528, test 5): trzy kawałki krótsze niż 5 m (Plac Zamkowy > Kowalska 2,57 m w `2_0`; Lubartowska > Królewska 2,32 m w `2_-1` i 3,86 m w `1_-1`). Bez ich kafla trasa jest duchem: dane z tabeli są dostępne, a `points` i `stops` rzucają błąd z nazwą kafla. Każda trasa poza tym kaflem jest jezdna. Po wejściu kafla ten sam obiekt jest trasą równą main;
+- id z tabeli (warunek 3 k1528, test 4, semantycznie): rejestr wokół startu bez czterech kafli nabrzeża w slocie tablic i czytnik załadowany na nowo nad nim. Nad `2_2`, nad `9_0` z `10_1` i nad pięcioma pierwszymi kaflami id tras, id łańcuchów (`chainIdsOf`), dzielnice (`routeDistrict` całego miasta) i indeksy są równe main, a trasy jezdne są równe trasom main;
+- odmowa: tabela i warstwa innego formatu, trasa spoza tabeli, kafel spoza indeksu.
+
+**Sondy mutacyjne** (`b3c5c/mutate.py` w scratchpadzie, testy `traffic-tiles` i `traffic-layer`): 9 z 9 czerwonych. Wypróbowane mutacje: dzielnica z `ROAD_CHAINS` (łańcuchy wczytanych chunków), indeks trasy liczony przy odczycie `ROAD_CHAINS`, trasa jezdna przy jednym kaflu, duch oddający geometrię, duch podmieniony zamiast wypełniony, krawędzie węzła odwrotnie, kawałki w kolejności przyjścia, punkt cięcia dwa razy, zakręt na cięciu dwa razy.
+
+**Pomiary** (mapa 0,95 km², 16 kafli, 109 tras; ekstrapolacja ×155 na Lublin): pomiar jednorazowy w teście poza commitem, mediana 7 przebiegów.
+- Wejście kafla (parsowanie JSON i `enter`): od 0,02 ms (`2_-1`, 2 KB) do 0,51 ms (`3_1`, 91 KB). Całe miasto, czyli tabela i 16 warstw z tekstu ze złożeniem 109 tras, zajmuje 2,8 ms. Sieć liczona kodem gry w świeżym grafie modułów to dla porównania ok. 0,7 s, a graf policji (`laneGraph`) ok. 0,8–0,9 s.
+- Pamięć (sterta po `gc`, z szumem wątku testów): tabela sama, czyli 109 duchów, zajmuje 79 KB, a cały czytnik 0,35–1,3 MB (dwa przebiegi). Na Lublin tabela trzymana stale to ok. 12 MB sterty (przy 4 MB tekstu z B3c5b), a warstwy tylko kafli w pamięci.
+- Na Lublin wejście kafla zostaje poniżej 1 ms, bo warstwa kafla nie rośnie z mapą. Rośnie tylko tabela. Tego osobno nie mierzyłem, to szacunek: tabela to ok. 6% tekstu dzisiejszej sieci, więc jej otwarcie zajmuje dziś ok. 0,2 ms, a na Lublin ok. 30 ms.
+
+**Czego c1 nie robi.** Testu w trzech procesach nie ma: czytnik nie ma stanu modułu, a moduły z własnym stanem (systemy) wchodzą w c2 i c3. Zasięg wczytania (test 3) i wezwanie radiowozu (test 1) należą do c2 i c4. Test strażnika z B3c5b (wywołanie `chainRefs` poza `road-chains.ts`) zostaje: test 4 sprawdza teraz to samo semantycznie, nad częścią miasta.
+
+**Wzorce i różnice.**
+- Linear Referencing (ISO 19148): kawałek to id trasy i miary. Różnica: gra nie liczy punktu po mierze na samym kawałku, tylko składa trasę (uzasadnienie wyżej).
+- Pieczona sieć pasów czytana przez grę (ZoneGraph i MassTraffic w Unreal Engine 5) i dane trzymane stale (World Partition, „always loaded”) dla tabeli. Różnica wobec ZoneGraph: ZoneGraph łączy dane kafli przy wczytaniu (`ZoneGraphSubsystem` rejestruje dane każdego poziomu osobno), a u nas trasa jest jednym obiektem z jednym rozkładem jazdy. Jest jezdna dopiero ze wszystkimi kaflami, bo rozkład jazdy jest jeden na trasę.
+- Symulacja poza zasięgiem uproszczona do rozkładu (LOD symulacji, „off-screen simulation” w Mass i City Sample): pojazd na duchu to trasa i miara z rozkładu, bez punktu. W c1 jest tylko kształt ducha, a systemy dochodzą w c3.
+- Ghost (PoEAA, Lazy Load) jak chunki `MapTileRegistry`: błąd z nazwą zamiast innej wartości.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.

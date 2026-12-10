@@ -7,7 +7,7 @@ import { setLublinTables } from "../../src/content/lublin/tile-slot";
 /** The map tiles on disk and the registry over them round a point (ADR-0115 B3c), for the registry's tests. */
 
 const MAP = new URL("../../../app/public/map/", import.meta.url);
-const read = (name: string): unknown => JSON.parse(readFileSync(new URL(name, MAP), "utf8"));
+export const read = (name: string): unknown => JSON.parse(readFileSync(new URL(name, MAP), "utf8"));
 export const INDEX = read("index.json") as MapTileIndex;
 export const load = (id: string, layer: MapTileLayer): unknown => read(`${id}.${layer}.json`);
 export const content = (id: string): MapTileContent => ({ chunks: load(id, "chunks"), props: load(id, "props") });
