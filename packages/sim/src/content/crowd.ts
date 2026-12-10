@@ -12,7 +12,7 @@ import { SEAT_SPOTS } from "./crowd-seats";
 import { offKerbParks, onKerbPark } from "./crowd-kerb-parks";
 import { offBarriers } from "./crowd-barriers";
 import type { CrowdSpot } from "./crowd-spot";
-import { trafficRoutes } from "./traffic-net";
+import { perTilePieces, trafficNet } from "./traffic-source";
 import { streetSegments } from "./traffic-ramp";
 import { FOODHALL_CROWD, PARKING_CROWD } from "./alchemia/crowd";
 import { GALLERY_CROWD } from "./alchemia/shops";
@@ -161,16 +161,19 @@ const MIN_RUN = 25;
 /** How close to a car or trolleybus lane's line a walker of a square counts as on the carriageway (m). */
 const CAR_LANE_REACH = 2.6;
 /**
- * The traffic's lane segments in a 16 m `SpatialHash`, each by its box widened by `CAR_LANE_REACH`,
- * for the carriageway test: a point outside that box lies further than the reach from the line. Made on first use
- * (ADR-0115 B3b3b2b), as the traffic's net it reads.
+ * A map tile's segments of the traffic's lanes in a 16 m `SpatialHash`, each by its box widened by `CAR_LANE_REACH`,
+ * for the carriageway test: a point outside that box lies further than the reach from the line. Made the first time a
+ * walker near the tile is tested (ADR-0115 B3c5c2), from the tile's pieces of the routes, the segments the whole
+ * routes had (ADR-0115 B3b3b2b).
  */
-const carSegments = lazy(() => {
+const carSegments = perTilePieces((t) => {
+  const routes = trafficNet().routes;
   const grid = new SpatialHash<readonly [number, number, number, number]>(16);
-  for (const r of trafficRoutes()) {
+  for (const p of t.pieces) {
+    const r = routes[p.route]!;
     if (r.use === "deliveries") continue;
-    // At the street's level: Alchemia's ramp routes go under the car park, off it (ADR-0074 §4).
-    for (const [[ax, az], [bx, bz]] of streetSegments(r)) {
+    // At the street's level: Alchemia's ramp routes go under the car park, off it (ADR-0074 §4); a segment at a time.
+    for (const [[ax, az], [bx, bz]] of streetSegments({ points: p.points, ownWay: r.ownWay })) {
       grid.insert([ax, az, bx, bz], Math.min(ax, bx) - CAR_LANE_REACH, Math.min(az, bz) - CAR_LANE_REACH, Math.max(ax, bx) + CAR_LANE_REACH, Math.max(az, bz) + CAR_LANE_REACH);
     }
   }
@@ -178,8 +181,10 @@ const carSegments = lazy(() => {
 });
 
 /** Is (x, z) on a carriageway the traffic drives (within `CAR_LANE_REACH` of a lane's line)? */
-const onCarLane = (x: number, z: number): boolean =>
-  carSegments().some(x, z, x, z, ([ax, az, bx, bz]) => segmentDistance(x, z, ax, az, bx, bz) < CAR_LANE_REACH);
+export const onCarLane = (x: number, z: number): boolean =>
+  trafficNet()
+    .tilesNear(x, z, CAR_LANE_REACH)
+    .some((t) => carSegments(t).some(x, z, x, z, ([ax, az, bx, bz]) => segmentDistance(x, z, ax, az, bx, bz) < CAR_LANE_REACH));
 
 /** A square's or an alley's walker stays off the walls, the blocks, the carriageways and the kerbs' parking strips. */
 const clearAt = (x: number, z: number): boolean => !inBuilding(x, z) && nearestWall(x, z).d >= LANE_CLEARANCE && !nearBlock(x, z) && !onCarLane(x, z) && !onKerbPark(x, z);

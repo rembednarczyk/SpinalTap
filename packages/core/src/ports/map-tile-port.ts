@@ -112,17 +112,27 @@ export interface MapTileIndex {
   readonly routes: MapTileFile;
 }
 
-/** The game's port: the index and each tile's layer fetched when wanted. */
+/**
+ * The game's port: the index, the traffic's table of routes and each tile's layer fetched when wanted.
+ *
+ * The table has a method of its own, not a general `file(name)` (ADR-0115 B3c5c2, Interface Segregation): it is the
+ * one file beside the index the game holds whole, and no reader of the tiles asks for another by name. Its digest
+ * and size are the index's `routes`, and the port gives the table only when the file it got is that one: a table of
+ * another bake would give the graph's nodes in the tiles the routes' indices of another city.
+ */
 export interface MapTilePort {
   index(): Promise<MapTileIndex>;
   /** A layer of the tile, its parsed JSON; rejects when it cannot be had. */
   load(id: MapTileId, layer: MapTileLayer): Promise<unknown>;
+  /** The traffic's table of routes (`MAP_TRAFFIC_ROUTES_FILE`), its parsed JSON, asked for after `index`; rejects when it cannot be had or is not the index's `routes`. */
+  routes(): Promise<unknown>;
 }
 
 /** The same over the disk, for tests and tools, which build the world without waiting. */
 export interface MapTileSyncPort {
   index(): MapTileIndex;
   load(id: MapTileId, layer: MapTileLayer): unknown;
+  routes(): unknown;
 }
 
 /** Distance from a point to a rectangle (0 inside it). */

@@ -94,9 +94,10 @@ describe("MapTilePort (ADR-0114 E0)", () => {
   it("has the game's port and the tests' port over the same files, a layer each", async () => {
     expect(MAP_TILE_LAYERS).toEqual(["chunks", "props", "map", "traffic"]);
     const files = new Map<string, unknown>([["0_0/props", { format: MAP_TILE_FORMAT }]]);
-    const sync: MapTileSyncPort = { index: () => INDEX, load: (id, layer) => files.get(`${id}/${layer}`) };
-    const game: MapTilePort = { index: async () => sync.index(), load: async (id, layer) => sync.load(id, layer) };
+    const sync: MapTileSyncPort = { index: () => INDEX, load: (id, layer) => files.get(`${id}/${layer}`), routes: () => ({ format: MAP_TILE_FORMAT, routes: [] }) };
+    const game: MapTilePort = { index: async () => sync.index(), load: async (id, layer) => sync.load(id, layer), routes: async () => sync.routes() };
     expect(await game.index()).toBe(INDEX);
+    expect(await game.routes()).toEqual({ format: MAP_TILE_FORMAT, routes: [] });
     expect(await game.load("0_0", "props")).toEqual({ format: MAP_TILE_FORMAT });
     expect(await game.load("0_0", "chunks")).toBeUndefined();
   });

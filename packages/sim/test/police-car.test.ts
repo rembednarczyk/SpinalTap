@@ -3,13 +3,15 @@ import { describe, expect, it } from "vitest";
 import { Simulation, gangerEntity } from "../src";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
 import { PARKED_CARS } from "../src/content/parked-cars";
-import { TRAFFIC_LANES } from "../src/content/traffic";
+import { trafficLanes } from "../src/content/traffic";
 import { driveHeightAt } from "../src/world/drive-surface";
 import { solidIndexOf } from "../src/world/solid-index";
 import { pushCircleOut } from "../src/world/solids";
 import { driveModeOf } from "../src/world/vehicle/drive-mode";
 import { POLICE_CAR_ID, POLICE_CAR_PLACE, POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT, policeCarOf } from "../src/world/vehicle/police-car";
 import { teleportPlayer } from "./helpers";
+// The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
+const TRAFFIC_LANES = trafficLanes();
 
 /*
  * Tessen's patrol car standing empty on McDonald's car park off Turystyczna (ADR-0116 stage 3), in

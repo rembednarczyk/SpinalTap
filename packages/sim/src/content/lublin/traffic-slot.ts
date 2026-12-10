@@ -1,0 +1,56 @@
+import type { MapTileId, MapTileIndex } from "@seki/core";
+import type { TrafficRoute } from "../traffic-lane";
+import type { Pt } from "./road-chains";
+
+/**
+ * The traffic's net once its map tiles are in (ADR-0115 B3c5c2), the slot beside the city's tables (`tile-slot.ts`):
+ * installed before the city's modules load (the game's `boot.ts` from the server, the tests' setup and the tools from
+ * the disk), read by `traffic-source.ts` when the traffic's modules load and by the readers of the lanes near a point
+ * (the parked cars, the crowd, the barriers). Held on `globalThis`, so every module graph of a process sees the one
+ * copy. No runtime import: the tools' native node processes set it as well.
+ */
+
+/** A tile's pieces of the routes, as the readers of the lanes near a point take them: each piece's route (its index in the city's order) and points. */
+export interface TilePieces {
+  readonly id: MapTileId;
+  readonly pieces: readonly { readonly route: number; readonly points: readonly Pt[] }[];
+}
+
+/** The traffic's net as the game reads it: the routes in the city's order (ghosts for those short of a tile), and the pieces near a point. */
+export interface TrafficNet {
+  readonly routes: readonly TrafficRoute[];
+  /**
+   * The tiles whose pieces may come within `r` of (x, z), every one of them in: a route's segment that near lies in one
+   * of them. A tile that near and not in is an error naming it, never fewer pieces.
+   */
+  tilesNear(x: number, z: number, r: number): readonly TilePieces[];
+}
+
+/**
+ * Where the net comes from: the reader the game opened over the tiles round the player (`net`), the files of every
+ * tile as the disk gives them (`tiles`: tests and tools, the reader made over them on first use), or the net a tool
+ * makes itself from the city's tables in its own module graph (`own`: the import's `osm:props`, which bakes the tiles
+ * the rest read and so cannot read them).
+ */
+export type TrafficSource =
+  | { readonly net: TrafficNet }
+  | { readonly tiles: { readonly index: MapTileIndex; readonly table: unknown; readonly layers: ReadonlyMap<MapTileId, unknown> } }
+  | { readonly own: true };
+
+const SLOT = Symbol.for("seki.lublin-traffic");
+type Holder = { [SLOT]?: TrafficSource };
+
+/** Whether the net is in. */
+export const hasTrafficSource = (): boolean => (globalThis as Holder)[SLOT] !== undefined;
+
+/** Puts the net in; a second call replaces it (a test's own, a tool's). */
+export const setTrafficSource = (source: TrafficSource): void => {
+  (globalThis as Holder)[SLOT] = source;
+};
+
+/** The net's source; an error naming the fix when nothing installed it. */
+export const trafficSource = (): TrafficSource => {
+  const s = (globalThis as Holder)[SLOT];
+  if (!s) throw new Error("Lublin's traffic net is not installed (ADR-0115 B3c5c2): the game installs it in boot.ts with the map tiles, tests and tools import tools/osm-import/src/tiles-install.ts first");
+  return s;
+};

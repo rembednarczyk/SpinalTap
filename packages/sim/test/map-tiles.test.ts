@@ -6,6 +6,8 @@ import { KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUN
 import { LUBLIN_PROP_TABLE } from "../src/content/lublin/prop-table";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { installMapTiles, installMapTilesAsync, tablesFromTiles } from "../src/content/lublin/tiles";
+import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
 
 /**
  * Lublin's map tiles (ADR-0114 E1a) as the simulation gets them through `MapTilePort`: the
@@ -14,13 +16,13 @@ import { installMapTiles, installMapTilesAsync, tablesFromTiles } from "../src/c
  */
 const MAP = new URL("../../app/public/map/", import.meta.url);
 const read = (name: string): unknown => JSON.parse(readFileSync(new URL(name, MAP), "utf8"));
-const disk: MapTileSyncPort = { index: () => read("index.json") as MapTileIndex, load: (id, layer) => read(`${id}.${layer}.json`) };
+const disk: MapTileSyncPort = { index: () => read("index.json") as MapTileIndex, load: (id, layer) => read(`${id}.${layer}.json`), routes: () => read(MAP_TRAFFIC_ROUTES_FILE) };
 
 /** The same tiles, the index's tiles in `order` and each layer handed over when asked. */
 const reordered = (order: (ids: string[]) => string[]): MapTileSyncPort => {
   const index = disk.index();
   const byId = new Map(index.tiles.map((t) => [t.id, t]));
-  return { index: () => ({ ...index, tiles: order(index.tiles.map((t) => t.id)).map((id) => byId.get(id)!) }), load: disk.load };
+  return { index: () => ({ ...index, tiles: order(index.tiles.map((t) => t.id)).map((id) => byId.get(id)!) }), load: disk.load, routes: disk.routes };
 };
 
 const text = (t: unknown) => JSON.stringify(t);
@@ -47,22 +49,30 @@ describe("Lublin from its map tiles (ADR-0114 E1a)", () => {
     }
   });
 
-  it("installs the same city from the disk and, asynchronously, from a server answering in any order", async () => {
+  it("installs the same city and traffic from the disk and, asynchronously, from a server answering in any order", async () => {
     const installed = lublinTables();
+    const traffic = trafficSource();
     try {
       installMapTiles(reordered((ids) => [...ids].reverse()));
       expect(text(lublinTables())).toBe(text(installed));
+      const fromDisk = trafficSource();
+      expect("tiles" in fromDisk && fromDisk.tiles.layers.size).toBe(disk.index().tiles.length);
       // The server answers the later requests first.
       let delay = 0;
       const server: MapTilePort = {
         index: async () => disk.index(),
         load: (id, layer) => new Promise((done) => setTimeout(() => done(disk.load(id, layer)), 20 - Math.min(20, delay++))),
+        routes: async () => disk.routes(),
       };
       setLublinTables({ chunks: [], props: {} });
-      await installMapTilesAsync(server);
+      const { traffic: layers } = await installMapTilesAsync(server);
       expect(text(lublinTables())).toBe(text(installed));
+      // Every tile's traffic in: the routes whole, the ones the game drives.
+      expect(trafficSource()).toEqual({ net: layers });
+      expect(layers.routes).toEqual(TRAFFIC_ROUTES);
     } finally {
       setLublinTables(installed);
+      setTrafficSource(traffic);
     }
   });
 

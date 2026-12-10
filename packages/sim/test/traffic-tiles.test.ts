@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAP_TRAFFIC_ROUTES_FILE } from "@seki/core";
-import { TRAFFIC_ROUTES, chainIdsOf, pointAt } from "../src/content/traffic";
+import { chainIdsOf, pointAt, trafficRoutes } from "../src/content/traffic";
 import { pointOn } from "../src/content/traffic-lane";
 import { laneGraph } from "../src/world/police-lanes";
 import { routeDistrict } from "../src/world/police-patrol";
@@ -17,6 +17,8 @@ import { INDEX, load, overRegistry, read } from "./fixtures/tile-registry";
  * they came; its id, index and district are the table's, never made from the chunks in.
  */
 
+/** The net made from the whole city (the routes on main), never the tiles' the game reads since c2. */
+const TRAFFIC_ROUTES = trafficRoutes();
 const TABLE = read(MAP_TRAFFIC_ROUTES_FILE);
 const TILES = INDEX.tiles.map((t) => t.id);
 const LAYERS = new Map(TILES.map((id) => [id, load(id, "traffic")] as const));

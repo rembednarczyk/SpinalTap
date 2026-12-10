@@ -190,7 +190,7 @@ export const alchemiaRampLanes = (routes: readonly TrafficRoute[]): (readonly Pt
  * ground (down the ramp and on P-1, `p1DriveFloor`) left out, a metre at a time. The crowd keeps
  * off these (the driveway's mouth across the footway too), not off the car park over P-1.
  */
-export const streetSegments = (r: TrafficRoute): (readonly [Pt, Pt])[] => {
+export const streetSegments = (r: Pick<TrafficRoute, "points" | "ownWay">): (readonly [Pt, Pt])[] => {
   const all = r.points.slice(1).map((p, i) => [r.points[i]!, p] as const);
   if (!r.ownWay) return all;
   return all.flatMap(([a, b]) => {

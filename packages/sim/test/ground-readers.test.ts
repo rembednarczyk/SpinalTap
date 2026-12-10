@@ -3,7 +3,9 @@ import { pointInPairRingEvenOdd } from "@seki/core";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { onRoad, surfacesAt } from "../src/content/lublin/roads";
 import { PARKED_CARS } from "../src/content/parked-cars";
-import { TRAFFIC_LANES } from "../src/content/traffic";
+import { trafficLanes } from "../src/content/traffic";
+// The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
+const TRAFFIC_LANES = trafficLanes();
 
 /**
  * What the simulation reads off the map's ground pieces, pinned before the ground becomes a

@@ -16,7 +16,8 @@ import { type KerbStrip, clearOfFurniture, clearOfKeptWays } from "./parked-room
 import { breaklineDistance } from "./lublin/breaklines";
 import { groundY, restingY, surfaceY } from "./lublin/terrain";
 import { clearOfGame } from "./street-props";
-import { KERB_ROOM, type TrafficRoute, laneOffset, offsetLine, pointAt, projectOn, roadHalfWidth, trafficRoutes, turnedRound } from "./traffic-net";
+import { KERB_ROOM, laneOffset, offsetLine, pointAt, projectOn, roadHalfWidth, turnedRound } from "./traffic-net";
+import { perTilePieces, trafficNet } from "./traffic-source";
 import { lazy, lazyArray } from "./lazy";
 
 /**
@@ -110,17 +111,19 @@ const lotKerbParks = (lot: ParkingLot): readonly KerbPark[] =>
     .filter((p) => KERB_KINDS.has(p.kind))
     .map((p) => ({ orientation: p.orientation, ring: Array.from({ length: p.outline.length / 2 }, (_, i): Pt => [p.outline[2 * i]!, p.outline[2 * i + 1]!]), box: carParkBox(p) }));
 /**
- * The lanes cars drive (not the deliveries') by their segments' boxes in 16 m cells (`SpatialHash`),
- * on the first car laid: a lane nearer than `reach` to a car has a segment whose box meets the
- * square `reach` round it, so `fits` measures only those lanes, as it measured all before.
+ * A map tile's segments of the lanes cars drive (not the deliveries') by their boxes in 16 m cells (`SpatialHash`),
+ * made the first time a car near the tile is laid (ADR-0115 B3c5c2): a lane nearer than `reach` to a car has a segment
+ * whose box meets the square `reach` round it, in a tile near the car (`tilesNear`), so `fits` measures only those
+ * segments, as it measured the whole lanes before (a lane's distance is its nearest segment's, `projectOn`).
  */
-const laneGrid = lazy(() => {
-  const grid = new SpatialHash<TrafficRoute>(16);
-  for (const r of trafficRoutes()) {
-    if (r.use === "deliveries") continue;
-    r.points.slice(1).forEach(([bx, bz], k) => {
-      const [ax, az] = r.points[k] as Pt;
-      grid.insert(r, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
+const laneGrid = perTilePieces((t) => {
+  const routes = trafficNet().routes;
+  const grid = new SpatialHash<readonly Pt[]>(16);
+  for (const p of t.pieces) {
+    if (routes[p.route]!.use === "deliveries") continue;
+    p.points.slice(1).forEach((b, k) => {
+      const a = p.points[k] as Pt;
+      grid.insert([a, b], Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]));
     });
   }
   return grid;
@@ -128,7 +131,9 @@ const laneGrid = lazy(() => {
 
 /** Is (x, z) nearer than `reach` to a lane cars drive (not the deliveries')? */
 export const byLane = (x: number, z: number, reach: number): boolean =>
-  laneGrid().some(x - reach, z - reach, x + reach, z + reach, (r) => projectOn(r.points, x, z).d < reach);
+  trafficNet()
+    .tilesNear(x, z, reach)
+    .some((t) => laneGrid(t).some(x - reach, z - reach, x + reach, z + reach, (s) => projectOn(s, x, z).d < reach));
 
 /**
  * Is a car's footprint at (x, z), facing yaw, wholly on a carriageway or a square and free of

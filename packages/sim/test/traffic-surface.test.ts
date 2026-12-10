@@ -5,10 +5,12 @@ import { surfaceLiftAt } from "../src/content/lublin/roads";
 import { bridgeDeckAt } from "../src/content/lublin/decks";
 import { groundY } from "../src/content/lublin/terrain";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
-import { TRAFFIC_LANES, pointAt } from "../src/content/traffic";
+import { pointAt, trafficLanes } from "../src/content/traffic";
 import { WORLD_CHUNKS } from "../src/content/world-map";
 import { GroundField } from "../src/world/ground";
 import { run, teleportPlayer } from "./helpers";
+// The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
+const TRAFFIC_LANES = trafficLanes();
 
 /** The ground the simulation walks (ADR-0043). */
 const FIELD = new GroundField(WORLD_CHUNKS);

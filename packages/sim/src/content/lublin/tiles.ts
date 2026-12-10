@@ -1,8 +1,11 @@
 import { type MapTileId, type MapTileIndex, type MapTileLayer, type MapTilePort, type MapTileSyncPort, MAP_TILE_DRAW_RADIUS, mapTilesWithin } from "@seki/core";
 import { type MapTileContent, MapTileRegistry } from "./tile-registry";
 import { type LublinTables, setLublinTables } from "./tile-slot";
+import { TrafficLayers, TrafficRing } from "./traffic-layers";
+import { setTrafficSource } from "./traffic-slot";
 
 export { type MapTileContent, MapTileRegistry } from "./tile-registry";
+export { TrafficLayers } from "./traffic-layers";
 
 /**
  * The city's tables from its map tiles (ADR-0114 E1a), through `MapTilePort`: the index, then
@@ -15,11 +18,18 @@ export const tablesFromTiles = (index: MapTileIndex, layer: (id: string, layer: 
   return new MapTileRegistry(index, (id) => layer(id, "map"), content).tables;
 };
 
-/** Installs the city from the disk (tests, tools), before its modules load. */
+/** Installs the city and its traffic's net from the disk (tests, tools), before its modules load. */
 export const installMapTiles = (port: MapTileSyncPort): void => {
   const index = port.index();
   setLublinTables(tablesFromTiles(index, (id, layer) => port.load(id, layer)));
+  setTrafficSource({ tiles: { index, table: port.routes(), layers: new Map(index.tiles.map((t) => [t.id, port.load(t.id, "traffic")])) } });
 };
+
+/** The map's tiles held round the player: the content's registry and the traffic's layers (ADR-0115 B3c5c2). */
+export interface HeldTiles {
+  readonly registry: MapTileRegistry;
+  readonly traffic: TrafficLayers;
+}
 
 /** A tile's content layers from the port, both at once. */
 const contentOf = async (port: MapTilePort, id: MapTileId): Promise<MapTileContent> => {
@@ -27,49 +37,78 @@ const contentOf = async (port: MapTilePort, id: MapTileId): Promise<MapTileConte
   return { chunks, props };
 };
 
+/** The `traffic` layers of the tiles, each with its id. */
+const trafficOf = (port: MapTilePort, ids: readonly MapTileId[]): Promise<(readonly [MapTileId, unknown])[]> => Promise.all(ids.map(async (id) => [id, await port.load(id, "traffic")] as const));
+
 /**
- * Opens the registry from the server (ADR-0115 B3c) and installs its tables: the index, the `map` layer
- * of every tile, and the content of the tiles within `MAP_TILE_DRAW_RADIUS` of `at`, or of every tile
- * without it, all fetched at once. Rejects when any of them cannot be had.
+ * Opens the registry and the traffic's layers from the server (ADR-0115 B3c, B3c5c2) and installs their tables: the
+ * index, the table of routes, the `map` layer of every tile, the content of the tiles within `MAP_TILE_DRAW_RADIUS` of
+ * `at` and the `traffic` layer of the ring round them (`TrafficRing`), or every tile's without `at`. Rejects when any of
+ * them cannot be had.
  */
-export const openMapTiles = async (port: MapTilePort, at?: { readonly x: number; readonly z: number }): Promise<MapTileRegistry> => {
+export const openMapTiles = async (port: MapTilePort, at?: { readonly x: number; readonly z: number }): Promise<HeldTiles> => {
   const index = await port.index();
-  const first = at ? mapTilesWithin(index, at.x, at.z, MAP_TILE_DRAW_RADIUS) : index.tiles.map((t) => t.id);
-  const [maps, content] = await Promise.all([
+  const all = index.tiles.map((t) => t.id);
+  const first = at ? mapTilesWithin(index, at.x, at.z, MAP_TILE_DRAW_RADIUS) : all;
+  const [maps, content, table, everyLayer] = await Promise.all([
     Promise.all(index.tiles.map(async (t) => [t.id, await port.load(t.id, "map")] as const)),
     Promise.all(first.map(async (id) => [id, await contentOf(port, id)] as const)),
+    port.routes(),
+    at ? undefined : trafficOf(port, all),
   ]);
+  // Round a point the ring needs the table's boxes, so its layers come once the table is in.
+  const layers = everyLayer ?? (await trafficOf(port, new TrafficRing(index, table).wanted(at!.x, at!.z, first)));
   const map = new Map(maps);
   const registry = new MapTileRegistry(index, (id) => map.get(id), new Map(content));
+  const traffic = new TrafficLayers(index, table, new Map(layers));
   setLublinTables(registry.tables);
-  return registry;
+  setTrafficSource({ net: traffic });
+  return { registry, traffic };
 };
 
 /**
- * Brings the tiles in through the port, each once both its layers arrived, whatever order they come in.
- * A tile in or on its way is not fetched again. One that cannot be had stays out and is named again by
- * `toEnter` (Retry, Nygard, "Release It!": the caller asks again); the rest come in, and the promise
- * rejects after all settled, naming the tiles that failed.
+ * Brings the tiles in through the port, each once all its layers arrived, whatever order they come in: the content
+ * tiles `ids` (`MapTileRegistry.toEnter`), with their `traffic` layer when it is not in yet, and the tiles `traffic`
+ * whose `traffic` layer alone is wanted (`TrafficLayers.toEnter`). A tile or a layer in or on its way is not fetched
+ * again. One that cannot be had stays out and is named again by `toEnter` (Retry, Nygard, "Release It!": the caller
+ * asks again); the rest come in, and the promise rejects after all settled, naming the tiles that failed.
  */
-export const enterMapTiles = async (registry: MapTileRegistry, port: MapTilePort, ids: readonly MapTileId[]): Promise<void> => {
+export const enterMapTiles = async ({ registry, traffic: layers }: HeldTiles, port: MapTilePort, ids: readonly MapTileId[], traffic: readonly MapTileId[] = []): Promise<void> => {
   const asked = ids.filter((id) => registry.ask(id));
-  const results = await Promise.allSettled(
-    asked.map(async (id) => {
-      try {
-        registry.enter(id, await contentOf(port, id));
-      } catch (e) {
-        registry.failed(id);
-        throw new Error(`map tile ${id}: ${(e as Error).message}`, { cause: e });
-      }
-    }),
-  );
+  const withLayer = new Set(asked.filter((id) => layers.ask(id)));
+  const alone = traffic.filter((id) => !asked.includes(id) && layers.ask(id));
+  const named = async (id: MapTileId, bring: () => Promise<void>, fail: () => void): Promise<void> => {
+    try {
+      await bring();
+    } catch (e) {
+      fail();
+      throw new Error(`map tile ${id}: ${(e as Error).message}`, { cause: e });
+    }
+  };
+  const results = await Promise.allSettled([
+    ...asked.map((id) =>
+      named(
+        id,
+        async () => {
+          const [content, layer] = await Promise.all([contentOf(port, id), withLayer.has(id) ? port.load(id, "traffic") : undefined]);
+          if (withLayer.has(id)) layers.enter(id, layer);
+          registry.enter(id, content);
+        },
+        () => {
+          registry.failed(id);
+          if (withLayer.has(id)) layers.failed(id);
+        },
+      ),
+    ),
+    ...alone.map((id) => named(id, async () => layers.enter(id, await port.load(id, "traffic")), () => layers.failed(id))),
+  ]);
   const errors = results.flatMap((r) => (r.status === "rejected" ? [(r.reason as Error).message] : []));
   if (errors.length) throw new Error(`map tiles not loaded: ${errors.join("; ")}`);
 };
 
 /**
  * Installs the city from the server (the game's `boot.ts`), every tile at once, before the game's
- * modules load: the import of the simulation still reads every tile (the traffic's net, ADR-0115 B3c),
- * so the registry starts with the whole city in.
+ * modules load: the simulation's systems still read every route whole (ADR-0115 B3c5c, step c3), so
+ * the registry and the traffic's layers start with the whole city in.
  */
-export const installMapTilesAsync = async (port: MapTilePort): Promise<MapTileRegistry> => openMapTiles(port);
+export const installMapTilesAsync = async (port: MapTilePort): Promise<HeldTiles> => openMapTiles(port);

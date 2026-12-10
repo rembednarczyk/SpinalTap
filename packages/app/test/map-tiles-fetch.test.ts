@@ -1,7 +1,12 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { MAP_TILE_FORMAT, MAP_TILE_SIZE, type MapTileIndex } from "@seki/core";
 import { installMapTilesAsync } from "@seki/sim/map-tiles";
 import { type Fetch, fetchTilePort } from "../src/map-tiles-fetch";
+
+/** The traffic's table of routes as the server holds it (ADR-0115 B3c5c2): no route, its text's digest in the index. */
+const ROUTES = `{"format":${MAP_TILE_FORMAT},"fingerprint":{"routes":"","lanes":""},"routes":[]}\n`;
+const ROUTES_FILE = { sha256: createHash("sha256").update(ROUTES).digest("hex"), bytes: Buffer.byteLength(ROUTES) };
 
 const INDEX: MapTileIndex = {
   format: MAP_TILE_FORMAT,
@@ -13,16 +18,16 @@ const INDEX: MapTileIndex = {
       layers: { chunks: { sha256: "c".repeat(64), bytes: 1 }, props: { sha256: "0123456789abcdef".repeat(4), bytes: 1 }, map: { sha256: "d".repeat(64), bytes: 1 }, traffic: { sha256: "e".repeat(64), bytes: 1 } },
     },
   ],
-  routes: { sha256: "f".repeat(64), bytes: 1 },
+  routes: ROUTES_FILE,
 };
 
-/** A server of `files` by path (no query), recording what it was asked. */
+/** A server of `files` by path (no query), recording what it was asked; a string is served as the text it is. */
 const server = (files: Record<string, unknown>) => {
   const asked: { url: string; cache?: string }[] = [];
   const get: Fetch = async (url, init) => {
     asked.push({ url, ...(init?.cache ? { cache: init.cache } : {}) });
     const body = files[url.split("?")[0]!];
-    return { ok: body !== undefined, status: body === undefined ? 404 : 200, json: async () => body };
+    return { ok: body !== undefined, status: body === undefined ? 404 : 200, json: async () => (typeof body === "string" ? JSON.parse(body) : body), text: async () => (typeof body === "string" ? body : JSON.stringify(body)) };
   };
   return { get, asked };
 };
@@ -41,22 +46,43 @@ describe("the game's map tile port (ADR-0114 E1a)", () => {
     await expect(fetchTilePort("map/", server({ "map/index.json": { ...INDEX, format: 7 } }).get).index()).rejects.toThrow("map/index.json: map tile format 7");
   });
 
+  it("gives the table of routes at an address with its digest, only the one the index lists (ADR-0115 B3c5c2)", async () => {
+    const { get, asked } = server({ "map/index.json": INDEX, "map/traffic-routes.json": ROUTES });
+    const port = fetchTilePort("map/", get);
+    await expect(port.routes()).rejects.toThrow("map/traffic-routes.json: asked for before the index");
+    await port.index();
+    expect(await port.routes()).toEqual(JSON.parse(ROUTES));
+    expect(asked.at(-1)).toEqual({ url: `map/traffic-routes.json?v=${ROUTES_FILE.sha256.slice(0, 12)}` });
+    // Another bake's table: of another size, or of the same size and another digest.
+    for (const other of [ROUTES.replace("[]", "[ ]"), ROUTES.replace('"routes":""', '"routes":"x"').replace('"lanes":""', '"lanes":"')]) {
+      const stale = fetchTilePort("map/", server({ "map/index.json": INDEX, "map/traffic-routes.json": other }).get);
+      await stale.index();
+      await expect(stale.routes()).rejects.toThrow(/^map\/traffic-routes\.json: \d+ B, sha256 [0-9a-f]{12}; the index lists \d+ B, [0-9a-f]{12}$/);
+    }
+  });
+
   it("installs a city the simulation reads, as boot.ts does before the game loads", async () => {
     const chunk = { id: "a-0-0", district: "targ", bounds: INDEX.tiles[0]!.chunks[0]!.bounds, terrain: { originX: 260, originZ: 0, cell: 5, cols: 0, rows: 0, heights: [] } };
     const { get } = server({
       "map/index.json": INDEX,
+      "map/traffic-routes.json": ROUTES,
       "map/1_0.chunks.json": { format: MAP_TILE_FORMAT, chunks: [chunk] },
       "map/1_0.props.json": { format: MAP_TILE_FORMAT, props: { "a-0-0": { bench: [1, 0, 2, 0, 0] } } },
       "map/1_0.map.json": { format: MAP_TILE_FORMAT, chunks: [{ id: "a-0-0", district: "targ", bounds: chunk.bounds, ground: [], buildings: [], streets: [] }] },
+      "map/1_0.traffic.json": { format: MAP_TILE_FORMAT, pieces: [], nodes: [], edges: [] },
     });
     const slot = Symbol.for("seki.lublin-tables");
-    const holder = globalThis as { [slot]?: unknown };
-    const before = holder[slot];
+    const trafficSlot = Symbol.for("seki.lublin-traffic");
+    const holder = globalThis as { [slot]?: unknown; [trafficSlot]?: unknown };
+    const [before, trafficBefore] = [holder[slot], holder[trafficSlot]];
     try {
-      await installMapTilesAsync(fetchTilePort("map/", get));
+      const { traffic } = await installMapTilesAsync(fetchTilePort("map/", get));
       expect(holder[slot]).toEqual({ chunks: [chunk], props: { "a-0-0": { bench: [1, 0, 2, 0, 0] } }, map: [{ id: "a-0-0", district: "targ", bounds: chunk.bounds, ground: [], buildings: [], streets: [] }] });
+      expect(holder[trafficSlot]).toEqual({ net: traffic });
+      expect(traffic.has("1_0")).toBe(true);
     } finally {
       holder[slot] = before;
+      holder[trafficSlot] = trafficBefore;
     }
   });
 });

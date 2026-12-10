@@ -60,8 +60,9 @@ export * from "./ck-stage";
 export * from "./actor-activities";
 export * from "./sidewalks";
 export * from "./crowd";
-// The traffic's net made on first use (`traffic-net.ts`, ADR-0115 B3b3b2d): the systems take it made from `traffic.ts`.
-export { trafficRoutes, type TrafficDensity, type TrafficRoute } from "./traffic-net";
+// The traffic's routes as the map tiles hold them (ADR-0115 B3c5c2): the game makes no net.
+export { TRAFFIC_ROUTES } from "./traffic";
+export { type TrafficDensity, type TrafficRoute } from "./traffic-net";
 export { PARKED_CARS } from "./parked-cars";
 export * from "./lublin/sites";
 export * from "./lublin/terrain";

@@ -1,9 +1,10 @@
 import { types } from "node:util";
 import { describe, expect, it } from "vitest";
-import { MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, type MapTileLayer, type MapTilePort, mapTileReach, mapTilesWithin } from "@seki/core";
+import { MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, MAP_TRAFFIC_ROUTES_FILE, type MapTileLayer, type MapTilePort, mapTileReach, mapTilesWithin } from "@seki/core";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { enterMapTiles, openMapTiles } from "../src/content/lublin/tiles";
-import { INDEX, NABRZEZE, NOT_LOADED, QUAY, START, content, load, round, text } from "./fixtures/tile-registry";
+import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
+import { INDEX, NABRZEZE, NOT_LOADED, QUAY, START, content, load, read, round, text } from "./fixtures/tile-registry";
 
 /**
  * The registry of the map tiles held in memory (ADR-0115 B3c1): the `map` layer of every tile, the content of the
@@ -14,6 +15,7 @@ import { INDEX, NABRZEZE, NOT_LOADED, QUAY, START, content, load, round, text } 
  */
 
 const CITY = lublinTables();
+const TRAFFIC = trafficSource();
 
 /** A server over the disk answering later requests first, counting the requests, failing those `fail` says. */
 const server = (fail: (id: string, layer: MapTileLayer) => boolean = () => false) => {
@@ -25,6 +27,7 @@ const server = (fail: (id: string, layer: MapTileLayer) => boolean = () => false
       asked.push(`${id}.${layer}`);
       return new Promise((done, reject) => setTimeout(() => (fail(id, layer) ? reject(new Error(`map/${id}.${layer}.json: HTTP 503`)) : done(load(id, layer))), 20 - Math.min(20, delay++)));
     },
+    routes: async () => read(MAP_TRAFFIC_ROUTES_FILE),
   };
   return { port, asked };
 };
@@ -99,8 +102,10 @@ describe("the map tiles' registry (ADR-0115 B3c1)", () => {
     const failing = new Set(["9_0.chunks"]);
     const { port, asked } = server((id, layer) => failing.has(`${id}.${layer}`));
     try {
-      const registry = await openMapTiles(port, START);
+      const held = await openMapTiles(port, START);
+      const { registry } = held;
       expect(lublinTables()).toBe(registry.tables);
+      expect(trafficSource()).toEqual({ net: held.traffic });
       expect(asked.filter((a) => a.endsWith(".map")).length).toBe(INDEX.tiles.length);
       expect(registry.tilesIn()).toEqual(mapTilesWithin(INDEX, START.x, START.z, MAP_TILE_DRAW_RADIUS));
       asked.length = 0;
@@ -111,21 +116,26 @@ describe("the map tiles' registry (ADR-0115 B3c1)", () => {
       expect(reach).toEqual([...reach].sort((p, q) => p - q));
       expect(want).toEqual(["10_1", "10_0", "9_1", "9_0"]);
       // Two asks at once fetch each layer once; the failed tile stays out and is named again.
-      const both = Promise.allSettled([enterMapTiles(registry, port, want), enterMapTiles(registry, port, want)]);
+      const both = Promise.allSettled([enterMapTiles(held, port, want), enterMapTiles(held, port, want)]);
       const [first, second] = await both;
       expect(first.status).toBe("rejected");
       expect((first as PromiseRejectedResult).reason.message).toMatch(/^map tiles not loaded: map tile 9_0: map\/9_0\.chunks\.json: HTTP 503$/);
       expect(second.status).toBe("fulfilled");
-      expect(asked.length).toBe(want.length * 2);
+      // Each content layer once, and the traffic's of a tile whose layer was not in yet, with it.
+      const traffic = asked.filter((a) => a.endsWith(".traffic"));
+      expect(asked.length - traffic.length).toBe(want.length * 2);
+      expect(new Set(traffic).size).toBe(traffic.length);
       expect(registry.has("9_0")).toBe(false);
       expect(registry.toEnter(QUAY.x, QUAY.z)).toEqual(["9_0"]);
       expect(() => registry.tables.chunks.find((c) => c.id === "nabrzeze-0-0")!.terrain).toThrow(NOT_LOADED);
       failing.clear();
-      await enterMapTiles(registry, port, registry.toEnter(QUAY.x, QUAY.z));
+      await enterMapTiles(held, port, registry.toEnter(QUAY.x, QUAY.z));
       expect(registry.tilesIn()).toEqual(INDEX.tiles.map((t) => t.id));
       expect(text(lublinTables())).toBe(text(CITY));
+      expect(INDEX.tiles.every((t) => held.traffic.has(t.id))).toBe(true);
     } finally {
       setLublinTables(CITY);
+      setTrafficSource(TRAFFIC);
     }
   });
 
@@ -165,7 +175,7 @@ describe("the map tiles' registry (ADR-0115 B3c1)", () => {
   it("opens the whole city without a point: plain tables, the ones installed", async () => {
     const { port } = server();
     try {
-      const registry = await openMapTiles(port);
+      const { registry } = await openMapTiles(port);
       const { chunks, props } = registry.tables;
       expect(chunks.some((c) => types.isProxy(c))).toBe(false);
       expect(types.isProxy(props)).toBe(false);
@@ -173,6 +183,7 @@ describe("the map tiles' registry (ADR-0115 B3c1)", () => {
       expect(registry.toEnter(NABRZEZE.x, NABRZEZE.z)).toEqual([]);
     } finally {
       setLublinTables(CITY);
+      setTrafficSource(TRAFFIC);
     }
   });
 });
