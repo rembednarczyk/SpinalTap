@@ -166,6 +166,28 @@ describe("a car on wheels against a steep bank (G-1158)", () => {
     }
   });
 
+  it.each([0.4, 0.6])("driven at a %f m ridge between its wheels, narrower than it, it meets the ridge on its floor, not through it (G-1198 round 2)", (h) => {
+    // Higher than its floor over the road, the ridge has the ends of each row of its floor's points on
+    // the road either side of it: read only where the ground nears them, the rows let it through the
+    // floor and half the box (0.53 m) and the car drove on over it.
+    for (const w of [0.3, 0.8]) {
+      const g: CarGround = { heightAt: (x, z) => (Math.abs(x) <= w / 2 && z >= 5 && z <= 40 ? h : 0) };
+      const along = (x: number) => (t: number) => v3(x, h, Math.min(40, Math.max(5, t)));
+      for (const yaw of [0, 0.05]) {
+        for (const throttle of [0.3, 0.7]) {
+          const car = newCar("sedan", 0, 0, 0, yaw);
+          for (const w of car.wheels) w.compression = staticSag(vehicleSpec("sedan"));
+          let deepest = 0;
+          for (let i = 0; i < 60 * 6; i++) {
+            driveCar(car, { throttle, brake: 0, steer: 0, handbrake: false }, g, DT);
+            deepest = Math.max(deepest, edgeIn(car, along(-w / 2), car.pos.z), edgeIn(car, along(w / 2), car.pos.z));
+          }
+          expect(deepest, `width ${w}, heading ${yaw}, throttle ${throttle}`).toBeLessThan(KERB);
+        }
+      }
+    }
+  });
+
   it.each([0.3, 0.35, 0.4, 0.45, 0.5, 0.6])("driven straight at a %f m step, it climbs it or stops at it, never in it nor on its roof (G-1158 round 5)", (h) => {
     // Higher than what a car drives over (0.25 m), the step's face meets the body as a wall: at 0.45 m
     // and more, full throttle threw it on its roof onto the step, read as a slope steep enough to climb.

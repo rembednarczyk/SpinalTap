@@ -101,7 +101,7 @@ export const driveCar = (car: CarState, input: InputFrame | DriveInput | null, g
   car.asleep = false;
   easeControls(car, input, dt);
   const body = vehicleSpec(car.model);
-  if (stepRighting(car, body, dt)) return { shifted: false };
+  if (stepRighting(car, body, ground, dt)) return { shifted: false };
   const mode = driveModeOf(car);
   const { shifted } = mode.step(car, input !== null, ground, dt, SUBSTEPS, (spec, h) => substep(car, spec, ground, grip, h).shifted);
   holdStill(car, mode);
