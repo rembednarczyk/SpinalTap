@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1176 Światła drona tylko w dół: z dachów niewidoczne
+- Ważność: S4 · Zasięg: drony patrolu i reklamowe nad ulicą (47-56 m), widok z dachu albo wyżej niż dron
+- Opis: Weryfikacja #1480 (k1480c): po G-1155 wszystkie lampy drona patrzą w dół, brak górnego beacona (lotnictwo ma górny i dolny), więc gracz wyżej niż dron nie widzi świateł pozycyjnych. Decyzja użytkownika 9.12: dodać górny beacon (docs/decyzje.md). Poboczne: wybór stopy dla pasków reklamy pozwala przesunąć pasek wzdłuż ekranu bez czerwonego testu (sprzed G-1155)
+- Status: naprawione (10.12, #1506 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: engine (drones), tools/city_drones.py
+- Test przyjęcia: drone-lights.test.ts: dron ma co najmniej jedno światło widoczne z góry (soczewka patrzy w górę)
+
 ### G-1167 Auto na kołach dachuje przy pełnym hamowaniu na rampie P-1 i przewrócone przenika pod rampę
 - Ważność: S3 · Zasięg: rampa P-1 (x 411..417, start z -20 przy gazie 0,8-1); każde auto na boku albo dachu
 - Opis: Przegląd 50 startów jak w player-car-p1-ramp: main 7/50, z poprawką G-1158 (runda 1) 3/50 kończy pod rampą (sink 2,9-4,6 m). Przy 17 m/s pełne hamowanie, obrót, dachowanie (roll -1,4), auto na boku przenika, bo poza kołami i podłogą nie ma kontaktu z ziemią. Rozwiązanie wg decyzji 6.12 (przewrócone auto): w PR G-1158 runda 2.
