@@ -108,13 +108,22 @@ describe("culled near tests as the full scan (ADR-0114 E1b)", () => {
   it("byLane: the lanes cars drive, not the deliveries'", () => {
     const lanes = TRAFFIC_ROUTES.filter((r) => r.use !== "deliveries");
     const segments = lanes.flatMap((r) => r.points.slice(1).map((b, k) => [r.points[k]!, b] as const));
+    // The full scan projects only onto the lanes whose own box is within the reach (by a margin past
+    // rounding): no point of a lane is nearer than its box, so the answer is the same. Projecting
+    // onto every lane for every probe was most of the 20 s limit on CI (G-1191).
+    const boxes = lanes.map((r) => {
+      const [xs, zs] = [r.points.map((q) => q[0]), r.points.map((q) => q[1])];
+      return { points: r.points, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+    });
     let [probes, near] = [0, 0];
     for (const reach of [0.4, 1.4 + 0.9, 1.4 + 1.3]) {
       const points = sample(segments, 300)
         .flatMap(([a, b]) => roundSegment({ x: a[0], z: a[1] }, { x: b[0], z: b[1] }, reach))
         .flatMap(onCellEdges);
+      const m = reach + 1e-6;
+      const within = (b: (typeof boxes)[number], p: P): boolean => p.x > b.minX - m && p.x < b.maxX + m && p.z > b.minZ - m && p.z < b.maxZ + m;
       for (const p of points) {
-        const want = lanes.some((r) => projectOn(r.points, p.x, p.z).d < reach);
+        const want = boxes.some((b) => within(b, p) && projectOn(b.points, p.x, p.z).d < reach);
         expect(byLane(p.x, p.z, reach), `${p.x},${p.z} reach ${reach}`).toBe(want);
         probes++;
         if (want) near++;
