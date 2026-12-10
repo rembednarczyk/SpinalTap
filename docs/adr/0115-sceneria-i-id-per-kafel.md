@@ -2013,7 +2013,7 @@ Siedem testów scen ruchu straciło scenę (albo czas) przez nowe losowanie, nie
 - Tabela tras: 26,6 KB tekstu, 5,7 KB gzip, czyli na Lublin ok. 4 MB tekstu i 0,9 MB gzip trzymane stale. To dwa razy więcej niż szacunek 0,4 MB z pomiaru wyżej, bo tabela ma pełną precyzję długości, pudełko i listę kafli.
 - Liczby zapisane są z pełną precyzją (najkrótszy zapis liczby, który wraca do tego samego `double`). Tylko tak B3c5c może dać wynik równy main co do bitu. Zaokrąglenie łuków do milimetra zmniejszyłoby graf mniej więcej o połowę, ale łuk jest torem radiowozu.
 - Warstwa `map` się nie zmienia (dług ok. 250 MB nie rośnie). Indeks rośnie o jedną warstwę na kafel i pole `routes`.
-- `osm:props`: ok. 31 s. Sieć z grafem liczy się w module runnerze ok. 1,4 s, a cięcie i zapis zajmują ok. 10 ms. `tables:check`: 2 min 58 s pod obciążeniem.
+- `osm:props`: ok. 31 s, z czego pieczenie ok. 4,6 s: moduły gry z siecią tras w module runnerze 3,1 s, graf policji 1,5 s, cięcie na kafle 14 ms. `tables:check`: 2 min 58 s pod obciążeniem.
 
 **Wzorce i różnice.**
 - Linear Referencing (ISO 19148, OGC): kawałek to id trasy i miary od–do. Różnica: tniemy w punktach trasy, nie w punktach na niej, więc miary są sumami jej odcinków. Dzięki temu nie ma błędu zaokrąglenia na styku.
