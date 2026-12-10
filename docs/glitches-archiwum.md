@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1202 Szukanie miejsca obrotu na koła patrzy tylko na ziemię, auto przy stopniu obok budynku może wylądować w bryle
+- Ważność: S4 · Zasięg: auto obracane na koła albo zdejmowane z podwozia przy murku, donicy, budynku
+- Opis: Z weryfikacji G-1198 (v1549): szukanie miejsca obrotu i test drogi biorą tylko heightAt; bryły i budynki odpycha potem collideSolids w vehicle-system. Mechanizm sprzed G-1198, ale od G-1198 obrót wyzwala się w większej liczbie sytuacji (auto na podwoziu przy stopniu), z przesunięciem do 2,5-5 m. Niesprawdzone w przeglądarce.
+- Status: naprawione (10.12, #1570 scalony); wcześniej: w PR #1570: miejsce obrotu i droga do niego sprawdzane na bryłach (solidIn, te same zderzacze co collideSolids, SAT obrysu i odcinka), miejsca z bryłą jako ostatnie rozluźnienie; sonda 264: pchnięcia > 0,1 m 42 -> 21, narożniki w bryle 16 -> 5; złoty hash bez zmian; weryfikacja w toku; wcześniej: zgłoszone (do sprawdzenia w grze)
+- Pakiet właściciela: sim
+- Test przyjęcia: auto na podwoziu przy stopniu 0,3 m obok bryły: po obrocie żaden narożnik nie jest w bryle, a collideSolids nie przesuwa auta więcej niż 0,1 m
+
 ### G-1206 Ślizg potrąconego bez grawitacji na zboczu
 - Ważność: S4 · Zasięg: rzuty na zboczach do 0,5 m/m
 - Opis: Z G-1197: ślizg trzyma ciało na podłodze bez składowej ciężaru wzdłuż zbocza: pod górę nie hamuje szybciej, w dół nie przyspiesza. Było przed G-1197.
