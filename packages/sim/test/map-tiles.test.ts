@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { MAP_TILE_LAYERS, type MapTileIndex, type MapTileLayer, type MapTilePort, type MapTileSyncPort } from "@seki/core";
+import { MAP_TILE_LAYERS, MAP_TRAFFIC_ROUTES_FILE, type MapTileIndex, type MapTileLayer, type MapTilePort, type MapTileSyncPort } from "@seki/core";
 import { LUBLIN_CHUNKS, LUBLIN_MAP_CHUNKS, LUBLIN_STREET_PROPS, mapChunkOf } from "../src/content/lublin";
 import { KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "../src/content/lublin/tables";
 import { LUBLIN_PROP_TABLE } from "../src/content/lublin/prop-table";
@@ -80,5 +80,7 @@ describe("Lublin from its map tiles (ADR-0114 E1a)", () => {
     const index = disk.index();
     expect(index.tiles.length).toBeGreaterThan(10);
     for (const t of index.tiles) for (const layer of MAP_TILE_LAYERS) expect(Buffer.byteLength(readFileSync(new URL(`${t.id}.${layer}.json`, MAP), "utf8")), `${t.id}.${layer}`).toBe(t.layers[layer].bytes);
+    // And the traffic's table of routes beside it (ADR-0115 B3c5b).
+    expect(Buffer.byteLength(readFileSync(new URL(MAP_TRAFFIC_ROUTES_FILE, MAP), "utf8"))).toBe(index.routes.bytes);
   });
 });

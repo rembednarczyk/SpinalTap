@@ -10,9 +10,10 @@ const INDEX: MapTileIndex = {
     {
       id: "1_0",
       chunks: [{ id: "a-0-0", bounds: { minX: 260, maxX: 400, minZ: 0, maxZ: 100 }, order: 0 }],
-      layers: { chunks: { sha256: "c".repeat(64), bytes: 1 }, props: { sha256: "0123456789abcdef".repeat(4), bytes: 1 }, map: { sha256: "d".repeat(64), bytes: 1 } },
+      layers: { chunks: { sha256: "c".repeat(64), bytes: 1 }, props: { sha256: "0123456789abcdef".repeat(4), bytes: 1 }, map: { sha256: "d".repeat(64), bytes: 1 }, traffic: { sha256: "e".repeat(64), bytes: 1 } },
     },
   ],
+  routes: { sha256: "f".repeat(64), bytes: 1 },
 };
 
 /** A server of `files` by path (no query), recording what it was asked. */

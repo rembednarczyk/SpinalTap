@@ -5,7 +5,23 @@ import { afterAll, describe, expect, it } from "vitest";
 import { MAP_TILE_FORMAT, MAP_TILE_SIZE, type MapTileIndex } from "../../../packages/core/src/ports/map-tile-port.ts";
 import { mapChunkOf } from "../../../packages/sim/src/content/lublin/map-layer.ts";
 import type { LublinPropTable } from "../../../packages/sim/src/content/lublin/types.ts";
-import { dropOtherTiles, emitChunkLayer, emitMapLayer, emitPropsLayer, indexText, layerFile, readCity, readLayer, tileOfChunk, tilesOf } from "../src/tile-files.ts";
+import {
+  NO_ROUTES,
+  NO_TRAFFIC,
+  dropOtherTiles,
+  emitChunkLayer,
+  emitMapLayer,
+  emitPropsLayer,
+  emitRouteTable,
+  emitTrafficLayer,
+  indexText,
+  layerFile,
+  readCity,
+  readLayer,
+  routesFile,
+  tileOfChunk,
+  tilesOf,
+} from "../src/tile-files.ts";
 
 /**
  * The map's tiles on disk (ADR-0114 E1a): what `pnpm osm:build` and `pnpm osm:props` write and
@@ -29,7 +45,9 @@ const written = () => {
     writeFileSync(layerFile(t.id, "chunks", dir), emitChunkLayer(t.id, t.chunks));
     writeFileSync(layerFile(t.id, "props", dir), emitPropsLayer(t.id, Object.fromEntries(t.chunks.filter((c) => props[c.id]).map((c) => [c.id, props[c.id]!]))));
     writeFileSync(layerFile(t.id, "map", dir), emitMapLayer(t.id, t.chunks));
+    writeFileSync(layerFile(t.id, "traffic", dir), emitTrafficLayer(t.id, NO_TRAFFIC));
   }
+  writeFileSync(routesFile(dir), emitRouteTable(NO_ROUTES));
   writeFileSync(join(dir, "index.json"), indexText(tiles.map((t) => t.entry), dir));
   return { dir, chunks, props, tiles };
 };
