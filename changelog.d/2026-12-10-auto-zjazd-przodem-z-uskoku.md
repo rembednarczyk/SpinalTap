@@ -1,0 +1,1 @@
+Auto, które zjeżdża przodem z krawędzi uskoku, nie przyjmuje już krawędzi w podłogę między osiami i nie obraca się potem na koła przez ścianę uskoku: stacza się na dół albo osiada podwoziem na krawędzi i po kilku sekundach staje na kołach obok, skąd można odjechać (G-1198).
