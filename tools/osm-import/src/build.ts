@@ -7,6 +7,7 @@
  * (`pnpm tables:check`, exit 1 when they differ).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
+import { chainRefs } from "../../../packages/sim/src/content/lublin/road-chains.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import { DISTRICTS } from "./config.ts";
 import { generate } from "./generate.ts";
@@ -18,7 +19,15 @@ import { INDEX_FILE, MAP_DIR, dropOtherTiles, emitChunkLayer, emitMapLayer, emit
 const inputs = loadInputs();
 const { chunks, stats, venues, widths } = generate(inputs.osm, inputs.src, undefined, undefined, inputs.lod1, inputs.lod2, inputs.covers);
 // The city's order (ADR-0014 reserves entity ids in it): district by district, each in the generator's order.
-const tiles = tilesOf(DISTRICTS.flatMap((d) => chunks.filter((c) => c.district === d.id)) as unknown as LublinChunkData[]);
+const ordered = DISTRICTS.flatMap((d) => chunks.filter((c) => c.district === d.id)) as unknown as LublinChunkData[];
+// Each piece of a street with traffic says where along its whole street's chain it lies (linear referencing,
+// ISO 19148; ADR-0115 B3c5a): the chains joined over the whole city, as the game joins them (`road-chains.ts`).
+const refs = chainRefs(ordered);
+const referenced = ordered.map((c) => {
+  const of = refs.get(c);
+  return of ? { ...c, streets: c.streets.map((st, i) => (of.has(i) ? { ...st, chain: of.get(i)! } : st)) } : c;
+});
+const tiles = tilesOf(referenced);
 const write = !process.argv.includes("--no-write");
 if (write) mkdirSync(MAP_DIR, { recursive: true });
 let total = 0;

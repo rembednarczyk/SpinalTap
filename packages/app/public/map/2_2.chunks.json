@@ -391,13 +391,13 @@
 {"surface":"steps","outline":[544.6,773.7,544.9,779.3,541.9,779.5,541.6,773.9]}
 ],
 "streets":[
-{"name":"Sieroca","kind":"residential","line":[583.8,639.7,601.5,676.4,620.2,734.4,625.2,774,625.6,790],"half":[2.4,2,2.3,1.8,2.35,1.85,2.55,1.7,2.75,1.7],"oneway":true},
-{"name":"Mieczysława Biernackiego","kind":"tertiary","line":[605.8,616.8,609,614.3,620,604,622.7,600.9],"half":[3.45,3.5,3.5,3.5,3.5,3.5,3.5,3.5]},
-{"name":"Mieczysława Biernackiego","kind":"tertiary","line":[605.8,616.8,520,703.7],"half":[2.95,3.35,2.95,3.45]},
+{"name":"Sieroca","kind":"residential","line":[583.8,639.7,601.5,676.4,620.2,734.4,625.2,774,625.6,790],"half":[2.4,2,2.3,1.8,2.35,1.85,2.55,1.7,2.75,1.7],"oneway":true,"chain":{"id":"podzamcze-0-2.0","s0":0,"length":157.6,"half":[1.8,2.35]}},
+{"name":"Mieczysława Biernackiego","kind":"tertiary","line":[605.8,616.8,609,614.3,620,604,622.7,600.9],"half":[3.45,3.5,3.5,3.5,3.5,3.5,3.5,3.5],"chain":{"id":"podzamcze-0-1.18","s0":0,"length":72.87,"half":[3.5,3.5]}},
+{"name":"Mieczysława Biernackiego","kind":"tertiary","line":[605.8,616.8,520,703.7],"half":[2.95,3.35,2.95,3.45],"chain":{"id":"podzamcze-0-2.2","s0":0,"length":122.12,"half":[3.45,2.95]}},
 {"name":"Wysoka","kind":"service","line":[679.1,612.7,720,598.1],"half":[2.15,1.8,2,1.9]},
-{"name":"Lubartowska","kind":"tertiary","line":[691.3,645,688.6,639.6,678.5,613,670.7,591.3,666.1,580],"half":[4.35,4.35,4.35,4.35,4.35,4.35,4.35,4.3,4.4,4.3]},
-{"name":"Mieczysława Biernackiego","kind":"tertiary","line":[622.7,600.9,624.4,599.9,631.4,594.7,639.7,589.3,655,580],"half":[3.5,3.5,3.45,3.5,3.45,3.55,3.5,3.5,3.45,3.5]},
-{"name":"Lubartowska","kind":"tertiary","line":[720,719.7,691.3,645],"half":[3.3,3.05,3.3,3.15]}
+{"name":"Lubartowska","kind":"tertiary","line":[691.3,645,688.6,639.6,678.5,613,670.7,591.3,666.1,580],"half":[4.35,4.35,4.35,4.35,4.35,4.35,4.35,4.3,4.4,4.3],"chain":{"id":"podzamcze-0-1.8","s0":285.23,"length":440.81,"half":[4.35,4.35],"reversed":true}},
+{"name":"Mieczysława Biernackiego","kind":"tertiary","line":[622.7,600.9,624.4,599.9,631.4,594.7,639.7,589.3,655,580],"half":[3.5,3.5,3.45,3.5,3.45,3.55,3.5,3.5,3.45,3.5],"chain":{"id":"podzamcze-0-1.18","s0":23.24,"length":72.87,"half":[3.5,3.5]}},
+{"name":"Lubartowska","kind":"tertiary","line":[720,719.7,691.3,645],"half":[3.3,3.05,3.3,3.15],"chain":{"id":"podzamcze-0-1.8","s0":365.25,"length":440.81,"half":[4.35,4.35],"reversed":true}}
 ],
 "markings":[
 {"kind":"centre-dash","line":[605.8,616.8,609,614.3,620.3,603.8]},

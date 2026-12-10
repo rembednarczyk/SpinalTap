@@ -23,8 +23,8 @@ const RUSKA = { x: 1075.0, z: 449.6, past: 7.5 };
 const MOHYLY = { x: 1080.8, z: 449.1, past: 8 };
 
 const routeOf = (test: (id: string) => boolean): number => TRAFFIC_ROUTES.findIndex((r) => r.use === "cars" && test(r.id));
-const ruska = routeOf((id) => id.includes("Ruska#112:0>Lwowska#94:0"));
-const mohyly = routeOf((id) => id === "Rondo Metropolity Piotra Mohyły#114:0");
+const ruska = routeOf((id) => id.includes("Ruska#podzamcze-2-1.2:0>Lwowska#podzamcze-2-0.10:0"));
+const mohyly = routeOf((id) => id === "Rondo Metropolity Piotra Mohyły#podzamcze-2-1.6:0");
 
 /** Other vehicles this close to the junction are taken away (m). */
 const CLEAR = 40;

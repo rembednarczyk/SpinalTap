@@ -216,7 +216,7 @@ import { WORLD_BARRIERS } from "../../../packages/sim/src/content/world-barriers
 import { crossingBands, inCrossingBand } from "../../../packages/sim/src/content/lublin/crossing-bands";
 import { alchemiaRampLanes, streetSegments } from "../../../packages/sim/src/content/traffic-ramp";
 import { rampCarsOffLane } from "./ramp-cars";
-import { CAR_MODELS, CITY_ROUTES, MIN_ROUTE, TRAFFIC_LANES, TRAFFIC_ROUTES, type TrafficRoute, pointAt, projectOn, roadHalfWidth } from "../../../packages/sim/src/content/traffic";
+import { CAR_MODELS, CITY_ROUTES, MIN_ROUTE, TRAFFIC_LANES, TRAFFIC_ROUTES, type TrafficRoute, chainIdsOf, pointAt, projectOn, roadHalfWidth } from "../../../packages/sim/src/content/traffic";
 
 /**
  * The glitch scan (ADR-0054): the map's known kinds of glitch found over the whole city, each
@@ -609,7 +609,7 @@ const walkable = (a: Pt, b: Pt, grow: number): "ok" | "cut" | "closed" => {
 /** A way of the map under ground or under a roof: a tunnel, a cellar's corridor, a covered lane. */
 const tunnelled = (t: Readonly<Record<string, string>>) => t.tunnel === "yes" || t.covered === "yes" || Number(t.layer ?? 0) < 0;
 
-const laneChains =new Set(TRAFFIC_ROUTES.filter((r) => r.use === "cars").flatMap((r) => [...r.id.matchAll(/#(\d+):/g)].map((m) => Number(m[1]))));
+const laneChains = new Set(TRAFFIC_ROUTES.filter((r) => r.use === "cars").flatMap((r) => chainIdsOf(r.id)));
 
 /** Top of what the renderer draws at (x, z): the ground and the highest paving of its level there (a bridge's deck or the terrain). */
 const drawnAt = (x: number, z: number) => {
@@ -791,7 +791,7 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
       if (polylineLength(c.points) >= MIN_ROUTE) return [];
       const ends = [c.points[0]!, c.points[c.points.length - 1]!];
       const joins = (p: (typeof ends)[number]) =>
-        ROAD_CHAINS.some((o, k) => o !== c && laneChains.has(k) && o.kind === c.kind && o.oneway === c.oneway && [o.points[0]!, o.points[o.points.length - 1]!].some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1));
+        ROAD_CHAINS.some((o) => o !== c && laneChains.has(o.id) && o.kind === c.kind && o.oneway === c.oneway && [o.points[0]!, o.points[o.points.length - 1]!].some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1));
       return ends.every(joins) ? [{ at: near(ends[0]![0], ends[0]![1]), what: `${c.name} ${polylineLength(c.points).toFixed(1)} m` }] : [];
     }),
   /**

@@ -31,7 +31,7 @@ const CHANGE_RADIUS = 8;
 /** The code's taper for lanes `w` apart at `speed` m/s (m). */
 export const taperLength = (w: number, speed: number): number => (w * (speed * 3.6) ** 2) / 155;
 
-/** The street's lane a route ends on: its last lane's id up to the lane's number (`Ruska#113:`). */
+/** The street's lane a route ends on: its last lane's id up to the lane's number (`Ruska#podzamcze-2-1.7:`). */
 const lastLane = (r: TrafficRoute): string => {
   const last = r.id.split("+").pop()!.split(">").pop()!.split("~").pop()!;
   return last.slice(0, last.lastIndexOf(":") + 1);
