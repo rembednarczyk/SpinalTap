@@ -9,6 +9,7 @@ import { furniturePrisms, furnitureRadius } from "../src/content/lublin/furnitur
 import { inBuilding } from "../src/content/lublin/places";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { lanePose, timetable, vehicleCount, vehiclePlan } from "../src/world/traffic";
+import { planOf } from "../src/world/police-patrol";
 import { idParts } from "./fixtures/id-parts";
 import { input, run, teleportPlayer, armedSim } from "./helpers";
 
@@ -312,7 +313,8 @@ describe("the traffic in the simulation (ADR-0050)", () => {
     expect(poses(b)).toEqual(poses(c));
     expect(vehicles(b).length).toBeGreaterThan(5);
     for (const v of vehicles(b)) {
-      const tt = timetable(vehiclePlan(b.seed, v.vehicle.route, v.vehicle.index), b.clock);
+      // A patrol keeps its own timetable (ADR-0116), every other vehicle its lane's.
+      const tt = timetable(planOf(b.seed, v.vehicle), b.clock);
       // Within a few steps' drive of where the timetable puts it (unless something stopped it).
       if (v.vehicle.v > 1) expect(Math.abs(tt.s - v.vehicle.s) % TRAFFIC_ROUTES[v.vehicle.route]!.length).toBeLessThan(2);
     }
