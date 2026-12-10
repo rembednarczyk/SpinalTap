@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1205 Ciało rzucone w szczelinę przy zachodniej krawędzi rampy P-1 skacze 4 m między wykopem a krawędzią placu
+- Ważność: S3 · Zasięg: rzuty autem przy rampie P-1, x 409,4-410, z -5..2
+- Opis: Z G-1197: ciało w wykopie terenu (-5,11) między ścianą rampy a placem; hitWall wypycha je na krawędź (-1,03), a p.y = floor + LYING podnosi je o 4 m, potem wraca do wykopu, do końca rzutu. 3/3640 rzutów przemiatania przy Alchemii, było przed G-1197. Pokrewne G-1200.
+- Status: naprawione (10.12, #1574 scalony); wcześniej: w PR #1574 (fix/g1205-szczelina-p1, 210792af); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut z (414,-10) na płd.-zach. i z (404,-10) na płn.-wsch.: wysokość ciała w ślizgu nie skacze ponad 0,5 m na metr
+- Po G-1206 (#1565, v1565 runda 2): ślizg płaci za wznios, więc rzuty ze szczeliny przy P-1 (404,-10 a1 s7; 414,-10 a3 s7) nie skaczą już w ślizgu (skoki >0,5 m/m 3 -> 0), ale ciało leży na krawędzi placu (y ok. -0,9) zamiast na dnie wykopu (y -4,96 na main), czyli 4 m wyżej. Przyczyna zostaje: wypchnięcie przez ścianę rampy (hitWall) i wyskok 1,4 m w locie przy lądowaniu.
+
 ### G-1202 Szukanie miejsca obrotu na koła patrzy tylko na ziemię, auto przy stopniu obok budynku może wylądować w bryle
 - Ważność: S4 · Zasięg: auto obracane na koła albo zdejmowane z podwozia przy murku, donicy, budynku
 - Opis: Z weryfikacji G-1198 (v1549): szukanie miejsca obrotu i test drogi biorą tylko heightAt; bryły i budynki odpycha potem collideSolids w vehicle-system. Mechanizm sprzed G-1198, ale od G-1198 obrót wyzwala się w większej liczbie sytuacji (auto na podwoziu przy stopniu), z przesunięciem do 2,5-5 m. Niesprawdzone w przeglądarce.

@@ -16,6 +16,8 @@ const SAMPLE = 1 / 30;
 /** The lying body's centre over the road, and its radius against the walls (m). */
 export const LYING = 0.15;
 export const BODY_R = 0.25;
+/** The flying body's crown over its centre: a solid's underside below it meets it (m). */
+const CROWN = 0.3;
 /** A wall gives back this share of the speed into it. */
 const WALL_BOUNCE = 0.1;
 /** A wall met slower than this (m/s) is a touch, not a blow (sliding along it). */
@@ -37,11 +39,16 @@ const LONGEST = 8;
 /** Sliding friction of a body on the road (Searle; Wood 1988): drawn in this span. */
 export const MU = { from: 0.5, to: 0.7 } as const;
 
-/** The world the body flies through: the floor under a point (from a height down) and a wall's push out of a circle. */
+/** The floor under a throw's body is read from this far over its centre down: a kerb's rise within it is floor, not a wall. */
+export const FLOOR_FROM = 0.5;
+
+/** The world the body flies through: the floor under a point (from a height down, `FLOOR_FROM` over the body's centre), a wall's push out of a circle and the ceilings. */
 export interface StrikeWorld {
   floor(x: number, z: number, from: number): number;
   /** The push (x, z) out of the solids for a circle of radius `r` at (x, z) spanning heights `low`..`high`, or null clear. */
   wall(x: number, z: number, r: number, low: number, high: number): { x: number; z: number } | null;
+  /** The lowest underside of a solid over (x, z) above `low` up to `high`, or null (none: the open sky, a world without roofs). */
+  ceiling?(x: number, z: number, low: number, high: number): number | null;
 }
 
 export interface StrikeStart {
@@ -217,12 +224,17 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
     p.y += v.y * DT;
     p.z += v.z * DT;
     t += DT;
+    const roof = flying ? hitCeiling(was, p, v, world) : 0;
+    if (roof > WALL_FELT) {
+      hits.push({ t, part: "wall", at: { ...p }, dir: { x: 0, y: -1, z: 0 }, speed: roof });
+      wall = Math.max(wall, roof);
+    }
     const into = Math.max(bank, hitWall(p, v, world));
     if (into > WALL_FELT) {
       hits.push({ t, part: "wall", at: { ...p }, dir: unitXZ(-v.x, -v.z), speed: into });
       wall = Math.max(wall, into);
     }
-    const floor = world.floor(p.x, p.z, p.y + 0.5);
+    const floor = world.floor(p.x, p.z, p.y + FLOOR_FROM);
     if (flying && p.y <= floor + LYING) {
       // The landing (Searle): the fall's speed lost, and with it the friction's impulse off the speed along the road.
       const fall = -v.y;
@@ -279,13 +291,28 @@ const unitXZ = (x: number, z: number): Vec3 => {
 
 /** Out of the walls: moves `p` out, takes the velocity into the wall away (a little bounce); the speed it had into it. */
 const hitWall = (p: Mut, v: Mut, world: StrikeWorld): number => {
-  const out = world.wall(p.x, p.z, BODY_R, p.y - LYING, p.y + 0.3);
+  const out = world.wall(p.x, p.z, BODY_R, p.y - LYING, p.y + CROWN);
   if (!out) return 0;
   const len = Math.hypot(out.x, out.z);
   if (len < 1e-9) return 0;
   p.x += out.x;
   p.z += out.z;
   return bounce(v, out.x / len, out.z / len);
+};
+
+/**
+ * A slab's underside the body flies up into on the step from `was` to `p` (G-1205): it stops under it, the speed up into it
+ * taken away (a little bounce), as a wall stops it in plan; the speed it had into it. Else it flew up through the slab, and
+ * landed on it a storey higher, or fell back through it.
+ */
+const hitCeiling = (was: Mut, p: Mut, v: Mut, world: StrikeWorld): number => {
+  if (v.y <= 0 || !world.ceiling) return 0;
+  const under = world.ceiling(p.x, p.z, was.y + CROWN, p.y + CROWN);
+  if (under === null) return 0;
+  p.y = under - CROWN;
+  const into = v.y;
+  v.y = -into * WALL_BOUNCE;
+  return into;
 };
 
 /** Takes the velocity into a wall facing (nx, nz) away (a little bounce); the speed it had into it. */
@@ -308,7 +335,7 @@ const bounce = (v: Mut, nx: number, nz: number): number => {
 const hitBank = (p: Mut, v: Mut, world: StrikeWorld): number => {
   const speed = Math.hypot(v.x, v.z);
   if (speed < 1e-9) return 0;
-  const floor = (x: number, z: number): number => world.floor(x, z, p.y + 0.5);
+  const floor = (x: number, z: number): number => world.floor(x, z, p.y + FLOOR_FROM);
   const here = p.y - LYING;
   const ux = v.x / speed;
   const uz = v.z / speed;

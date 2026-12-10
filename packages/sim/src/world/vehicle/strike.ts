@@ -1,16 +1,17 @@
 import { type EntityId, type Vec3, applyDamage, bodySpec } from "@seki/core";
 import { deriveRandom } from "../../rng/derive-random";
+import { foothold } from "../../systems/movement-system";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
 import { sinkHeightAt } from "../drive-surface";
 import { solidIndexOf } from "../solid-index";
-import { pushCircleOut } from "../solids";
+import { closestXZ, colliderTop, overCollider, pushCircleOut } from "../solids";
 import { isEngaged, noteViolence } from "../street";
 import { takeHit } from "./damage";
 import type { CarState } from "./state";
 import { PEDESTRIAN, type StrikeSide, frontOf, strikeKind } from "./strike-front";
 import { deathRisk, either, harmShare, wallRisk } from "./strike-risk";
-import { type StrikeWorld, planStrike } from "./strike-track";
+import { FLOOR_FROM, LYING, type StrikeWorld, planStrike } from "./strike-track";
 
 /*
  * A car with physics against someone on foot (ADR-0118): the contact's class and track
@@ -31,21 +32,54 @@ const BRAKING = 0.3;
 /** The player when she is at the wheel of `self`: the blows are hers. */
 export const driverOf = (ctx: SimContext, self: EntityId): Entity | undefined => (self === ctx.session.driving ? ctx.world.with("player").first : undefined);
 
-/** The world a throw flies through: the floor the cars drive on but a set piece's open water, which a body sinks in (G-1185), the city's solids from the road up. */
+/** A solid's top more than this over the lying body's back is a wall to it, no more its floor (G-1205). */
+const OVER = 0.1;
+
+/**
+ * The world a throw flies through: the floor the cars drive on but a set piece's open water, which a body sinks in (G-1185),
+ * and the city's solids from the road up. A solid is a wall where its top, sloped or flat, rises more than `OVER` over the
+ * body's back there, else its floor where it holds a walker's foot (`groundAt`, `foothold`): a podium, a step, a ramp's sloped
+ * wedge, not a railing nor a parapet over drops (G-1205). A wedge's box is as high as its upper end: as a box, a body on the ramp
+ * lower down was pushed out of it sideways, the way out shortest in plan, through the ramp's parapet into the trench dug under it.
+ * A slab over the body stops its flight at its underside (`ceiling`): flown up through it, the body lay on it a storey higher.
+ */
 export const strikeWorld = (ctx: SimContext): StrikeWorld => {
   const index = solidIndexOf(ctx.world);
+  const near = { x: 0, z: 0 };
   return {
-    floor: (x, z, from) => sinkHeightAt(ctx.streamer.ground, x, z, from),
+    floor: (x, z, from) => {
+      const ground = ctx.streamer.ground;
+      let floor = sinkHeightAt(ground, x, z, from);
+      // A top within `OVER` of the body's back: one it falls onto, not a slab it flies up through.
+      const reach = from - FLOOR_FROM - LYING + OVER;
+      const solids = index.collidersNear(x, z, x, z);
+      for (const c of solids) {
+        if (!overCollider(c, x, z)) continue;
+        const top = colliderTop(c, x, z);
+        if (top > floor && top <= reach && foothold(solids, ground, c, x, z, top)) floor = top;
+      }
+      return floor;
+    },
     wall: (x, z, r, low, high) => {
       let px = 0;
       let pz = 0;
       for (const c of index.collidersNear(x - r, z - r, x + r, z + r)) {
-        if (c.box.max.y <= low + 0.1 || c.box.min.y >= high) continue;
+        if (c.box.max.y <= low + OVER || c.box.min.y >= high) continue;
+        const at = closestXZ(c, x + px, z + pz, near);
+        if (colliderTop(c, at.x, at.z) <= low + OVER) continue;
         const out = pushCircleOut(c, x + px, z + pz, r);
         px = out.x - x;
         pz = out.z - z;
       }
       return Math.hypot(px, pz) > 1e-6 ? { x: px, z: pz } : null;
+    },
+    ceiling: (x, z, low, high) => {
+      let under: number | null = null;
+      for (const c of index.collidersNear(x, z, x, z)) {
+        const y = c.box.min.y;
+        if (y > low && y <= high && (under === null || y < under) && overCollider(c, x, z)) under = y;
+      }
+      return under;
     },
   };
 };
