@@ -3027,7 +3027,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1205 Ciało rzucone w szczelinę przy zachodniej krawędzi rampy P-1 skacze 4 m między wykopem a krawędzią placu
 - Ważność: S3 · Zasięg: rzuty autem przy rampie P-1, x 409,4-410, z -5..2
 - Opis: Z G-1197: ciało w wykopie terenu (-5,11) między ścianą rampy a placem; hitWall wypycha je na krawędź (-1,03), a p.y = floor + LYING podnosi je o 4 m, potem wraca do wykopu, do końca rzutu. 3/3640 rzutów przemiatania przy Alchemii, było przed G-1197. Pokrewne G-1200.
-- Status: zgłoszone
+- Status: w PR #1574 (fix/g1205-szczelina-p1, 210792af); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut z (414,-10) na płd.-zach. i z (404,-10) na płn.-wsch.: wysokość ciała w ślizgu nie skacze ponad 0,5 m na metr
 - Po G-1206 (#1565, v1565 runda 2): ślizg płaci za wznios, więc rzuty ze szczeliny przy P-1 (404,-10 a1 s7; 414,-10 a3 s7) nie skaczą już w ślizgu (skoki >0,5 m/m 3 -> 0), ale ciało leży na krawędzi placu (y ok. -0,9) zamiast na dnie wykopu (y -4,96 na main), czyli 4 m wyżej. Przyczyna zostaje: wypchnięcie przez ścianę rampy (hitWall) i wyskok 1,4 m w locie przy lądowaniu.
@@ -3077,6 +3077,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: auto na dachu z kursem 0,1 rad w alejce szerszej o 0,1 m z każdej strony: po obrocie 0 narożników w ścianie, pchnięcia <= 0,1 m (3 modele, mediana trzech kursów)
 - Z weryfikacji #1570: ta sama rodzina, ridgeL alley 0,6 m hatchback: pchnięcie po obrocie 0,73 m (main) -> 2,05 m (po G-1202), ostatnie rozluźnienie bez wolnego miejsca.
+
+### G-1213 Ciało w locie wpada w pionową ścianę gruntu bez bryły i ląduje na jej koronie kilka metrów wyżej
+- Ważność: S3 · Zasięg: rzuty autem w wykop albo bieg schodów w dół bez bryły ściany, np. Alchemia 425,4; 22,6
+- Opis: Z G-1205: lot nie zna ścian gruntu (hitBank tylko w ślizgu); gdy podłoga przed ciałem rośnie ponad nie, lądowanie stawia je na koronie (424,10 a1 s4: skok 3,0 m). 1/2960 rzutów przemiatania przy Alchemii, identyczne na main.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut z (424,10) na płn.-wsch. 40 km/h, ziarna 4..6: wysokość po szczycie lotu nie rośnie ponad 0,5 m na metr
+
+### G-1214 Ciało rzucone autem kończy w bryle przy (347,6; -20,0) i (355,8; 43,4) w Alchemii
+- Ważność: S4 · Zasięg: 2/2960 rzutów przemiatania przy Alchemii
+- Opis: Z G-1205: spoczynek wewnątrz bryły (pryzmat 345,6-352,6 y -2,1..1,4; drugi przy 355,8; 43,4), identyczne na main; mechanizm nieustalony.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzuty 354,-20 a4 s8 i 354,40 a1 s6 sondy G-1205: spoczynek poza bryłą
+
+### G-1215 Potrącony leży na wierzchu kosza albo słupka 0,4 m obok podestu
+- Ważność: S4 · Zasięg: rzuty na podest placu Alchemii, 2/2960
+- Opis: Z G-1205: podłoga rzutu bierze wierzch bryły według foothold chodzącego, a mała bryła 0,42 m przy podeście 0,42 m niżej uchodzi za stopień; ciało 1,7 m leży na niej środkiem.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut 404,-10 a2 s5 i 404,0 a6 s6 sondy G-1205: ciało nie leży na wierzchu bryły węższej niż 0,5 m bez sąsiedniej podłogi na tej wysokości
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
