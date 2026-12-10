@@ -170,4 +170,30 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     expect(held.traffic.routes).toEqual(MAIN);
     expect(mapTilesWithin(INDEX, START.x, START.z, MAP_TILE_DRAW_RADIUS).length).toBeLessThan(INDEX.tiles.length);
   });
+
+  it("names a tile of the traffic alone again when its layer did not come, and brings it in when asked again", async () => {
+    const fail = new Set<string>();
+    const port: MapTilePort = {
+      index: async () => INDEX,
+      load: async (id, layer) => {
+        if (fail.has(`${id}.${layer}`)) throw new Error(`map/${id}.${layer}.json: HTTP 503`);
+        return load(id, layer);
+      },
+      routes: async () => TABLE,
+    };
+    const held = await openMapTiles(port, START);
+    // The routes in range of the quay, its content not asked for: their tiles' traffic alone.
+    const ring = held.registry.tilesIn();
+    const alone = held.traffic.toEnter(2800, 400, ring);
+    expect(alone.length).toBeGreaterThan(1);
+    expect(alone.some((id) => held.registry.has(id))).toBe(false);
+    fail.add(`${alone[0]}.traffic`);
+    await expect(enterMapTiles(held, port, [], alone)).rejects.toThrow(`map tiles not loaded: map tile ${alone[0]}: map/${alone[0]}.traffic.json: HTTP 503`);
+    expect(held.traffic.has(alone[0]!)).toBe(false);
+    expect(held.traffic.toEnter(2800, 400, ring)).toEqual([alone[0]]);
+    fail.clear();
+    await enterMapTiles(held, port, [], held.traffic.toEnter(2800, 400, ring));
+    expect(alone.every((id) => held.traffic.has(id))).toBe(true);
+    expect(held.traffic.toEnter(2800, 400, ring)).toEqual([]);
+  });
 });

@@ -171,4 +171,25 @@ describe("the traffic's net read from the map tiles (ADR-0115 B3c5c)", () => {
     expect(short.to).toBeLessThan(piece.to - 0.01);
     expect(() => new TrafficTiles(TABLE, TILES, new Map([[id, layer]]))).toThrow(`map tiles ${id}: the pieces of route ${piece.route} do not make it whole`);
   });
+
+  it("enters a tile all or nothing: a layer cut short throws and keeps nothing, the right one then enters as if first", () => {
+    // A route over several tiles, its last piece in the tile it lists last, that tile coming in last.
+    const none = over([]);
+    const route = TRAFFIC_ROUTES.findIndex((_, i) => none.tilesOf(i).length > 1 && layerOf(none.tilesOf(i).at(-1)!).pieces.some((p) => p.route === TRAFFIC_ROUTES[i]!.id && p.points.length > 2));
+    const id = none.tilesOf(route).at(-1)!;
+    const own = layerOf(id).pieces.flatMap((p, n) => (p.route === TRAFFIC_ROUTES[route]!.id ? [n] : []));
+    const k = own.at(-1)!;
+    const piece = layerOf(id).pieces[k]!;
+    const short: RoutePiece = { ...piece, points: piece.points.slice(0, -1), to: piece.to - Math.hypot(piece.points.at(-1)![0] - piece.points.at(-2)![0], piece.points.at(-1)![1] - piece.points.at(-2)![1]) };
+    const cut = { ...layerOf(id), pieces: layerOf(id).pieces.map((p, n) => (n === k ? short : p)) };
+    const reader = over(TILES.filter((t) => t !== id));
+    const before = state(reader);
+    expect(() => reader.enter(id, cut)).toThrow(`the pieces of route ${piece.route} do not make it whole`);
+    expect(reader.has(id)).toBe(false);
+    expect(reader.whole(route)).toBe(false);
+    expect(state(reader)).toBe(before);
+    reader.enter(id, layerOf(id));
+    expect(reader.routes[route]).toEqual(TRAFFIC_ROUTES[route]);
+    expect(state(reader)).toBe(state(over(TILES)));
+  });
 });
