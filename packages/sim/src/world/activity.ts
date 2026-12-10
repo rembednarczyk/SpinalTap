@@ -33,6 +33,12 @@ const scheduledActivity = (e: Entity, clock: GameClock): ActivityId | null => {
 };
 
 /**
+ * The seat of the scene a character's activity uses (ADR-0040): a passer-by's spot on a bench of the map.
+ * Without it a seated character is drawn on a stool of its own (the named ones in their doorways).
+ */
+export const activitySeatOf = (e: Entity): "scene" | undefined => (e.passerby && !e.passerby.lane ? e.passerby.seat : undefined);
+
+/**
  * What a character does this step (ADR-0040), or null while it walks, runs, fights or has
  * nothing to do. A pure function of the entity and the clock: the passer-by's routine, the
  * stop of a daily plan, the character's own habit, a guard's post. Talking to the player

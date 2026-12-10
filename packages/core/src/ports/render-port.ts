@@ -11,6 +11,15 @@ import type { AppearanceDescriptor, CameraMode, DespawnReason, EffectDescriptor,
 export const PREPARE_STAGES = ["models", "cityKit", "city", "shaders"] as const;
 export type PrepareStage = (typeof PREPARE_STAGES)[number];
 
+/**
+ * How a character does its activity (ADR-0040). `seat: "scene"`: it sits on a seat of the scene (a bench
+ * of the map, the metro car's bench) that its spot in the simulation belongs to, so the renderer brings
+ * no stool of its own. Without it a seated character brings its stool (a crate in a doorway, a box on a roof).
+ */
+export interface ActivityOptions {
+  readonly seat?: "scene";
+}
+
 /** One wheel of the driven car for the telemetry (ADR-0097 §3, `?telemetry=1`), in the world: the simulation's `carTelemetry`, the engine's `VehicleTelemetry` draws it. */
 export interface TelemetryWheel {
   /** Its mount on the body, where the suspension's ray starts. */
@@ -45,7 +54,7 @@ export interface RenderPort {
   /** Accessibility (ADR-0028): no chromatic aberration, glitch or flicker; slow fades only. */
   setReduceFlashes?(on: boolean): void;
   /** The character now does `activity` where it stands (ADR-0037); null returns it to walking and idling. */
-  setActivity?(entityId: EntityId, activity: ActivityId | null): void;
+  setActivity?(entityId: EntityId, activity: ActivityId | null, options?: ActivityOptions): void;
   /** The metro car on screen while the player rides (ADR-0036); null back to the city. */
   setMetroRide?(ride: MetroRideView | null): void;
   /**

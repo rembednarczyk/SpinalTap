@@ -203,6 +203,19 @@ describe("CharacterActivities", () => {
     acts.clear();
     expect(scene.meshes.length).toBe(meshes);
   });
+
+  it("the stool follows the place: from a doorway onto a bench before the last sit blends out (G-1162)", () => {
+    const acts = new CharacterActivities(scene, materials, () => ({ x: 0, y: 1.6, z: -3 }));
+    const rig = buildCivilian(scene, materials, "act-bench-move");
+    const meshes = scene.meshes.length;
+    acts.set(10, "sit");
+    for (let i = 0; i < 30; i++) acts.apply(10, rig, 0, DT, null);
+    expect(scene.meshes.length).toBe(meshes + 1);
+    acts.set(10, "sit", { seat: "scene" });
+    for (let i = 0; i < 30; i++) acts.apply(10, rig, 0, DT, null);
+    expect(scene.meshes.length).toBe(meshes);
+    acts.clear();
+  });
 });
 
 describe("character draw distance", () => {

@@ -2869,12 +2869,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1162 Siedzący NPC na ławce i w trawie na stołku-skrzynce
-- Ważność: S3 · Zasięg: siedzący przechodnie na zewnątrz: ławki (np. Krakowskie, Plac Litewski), punkt (62, -31) w trawie
-- Opis: Pod postacią siedzącą na ławce widać stołek-skrzynkę, a przy (62, -31) postać siedzi na samym stołku w trawie. Przyczyna wg G-1154: renderer dokłada rekwizyt z propsOf("sit"), a seat: "scene" ustawia się tylko w metrze. Zrzut użytkownika z G-1154 i zrzuty scratchpad g1154-shots (lawka-118, lawka-62).
-- Status: w PR #1524; wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-1163 Wieszak paczki drona kuriera nie sięga kadłuba
 - Ważność: S4 · Zasięg: drony kurierskie (delivery), wszystkie LOD
 - Opis: Wieszak paczki kończy się 12-24 cm pod kadłubem, paczka wisi w powietrzu bez połączenia. Znalezisko przy naprawie G-1155 (PR #1480), tools/city_drones.py.
@@ -2884,13 +2878,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1165 barrier-models pada po metro-roof-plain w tym samym wątku vitest
 - Ważność: S4 · Zasięg: testy engine, wspólny wątek vitest bez izolacji (pnpm test:rerun engine app)
 - Opis: metro-roof-plain.test.ts mockuje @seki/sim; w tym samym wątku platform-view, platform-plan i pavilion-bake wczytują się pod mockiem i zostają w pamięci modułów, więc barrier-models.test.ts uruchomiony po nim pada na METRO_ENTRANCES read in the rain's roof check. Odtworzone wymuszoną kolejnością na gałęzi B3c2b i na plikach sim z main fb09f615; osobno oba pliki zielone. Wynik zależy od rozkładu plików na wątki. Test: packages/engine/test/metro-roof-plain.test.ts.
-- Status: zgłoszone
+- Status: w PR #1531; wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
 - Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
 - Opis: newCar na groundY zamiast driveHeightAt: auto startuje pod nawierzchnią, sprężyny wyrzucają je (v.y 2 m/s, pitch 0,49 rad na main); wynik testów z takim startem zależy od podskoku. Znalezisko G-1158.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1169 Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
@@ -3027,12 +3021,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezisko G-1166 (#1519): profil CPU rozruchu pod SwiftShaderem, ok. 23 s z 43 s przed gotowym tytułem to (program) (kompilacje shaderów i wywołania GL), tło tytułu rysuje Lublin ok. 2 s/klatkę. Do zbadania w engine, czy to samo kosztuje na słabych telefonach (start i ekran tytułu).
 - Status: zgłoszone
 - Pakiet właściciela: engine
-
-### G-1191 Unit test time czerwony na main: loot, contract-raid, kairos-traffic, content-culling-near ponad 75% limitu
-- Ważność: S4 · Zasięg: CI, kontrola Unit test time na main i każdym PR z testami sim
-- Opis: Main 6beb3289 (#1511): loot „bag disappears after 300 s” 19,6 s, contract-raid raid_east 16,0 s, kairos-traffic „hour's number of cars” 17,0 s; #1513 71eeb835: content-culling-near byLane 16,4 s w tempie main. Żaden nie rośnie wobec mediany main (brak w raporcie wzrostów), więc to testy od dawna przy progu 75% limitu 20 s, nie skutek jednej zmiany. Do ustalenia profilem (ADR-0083), co kosztuje, albo wyjątek z uzasadnieniem w tools/test-time/src/exceptions.ts.
-- Status: w PR #1526; wcześniej: w naprawie (polecenie użytkownika 10.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
 
 ### G-1192 Gracz w kinie przed CK siedzi na stołku-skrzynce zamiast na leżaku
 - Ważność: S4 · Zasięg: kino plenerowe przed CK (ADR-0111 etap 2b2)

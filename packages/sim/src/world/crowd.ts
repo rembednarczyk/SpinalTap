@@ -185,7 +185,8 @@ export const residentEntity = (id: EntityId, seed: number, plan: ResidentPlan, c
     faction: "civilians",
     velocity: { x: 0, y: 0, z: 0 },
     civilian: { home: at },
-    passerby: { chunk: plan.chunk, index: plan.index, goal: at, yaw, activity, waypoint: null, repath: 0, ...(lane ? { lane } : {}) },
+    // A stander's spot is a piece's (a bench's seat, a café's stool): drawn as a full character after a car struck it, it sits on that, not on a stool of its own.
+    passerby: { chunk: plan.chunk, index: plan.index, goal: at, yaw, activity, waypoint: null, repath: 0, ...(lane ? { lane } : { seat: "scene" as const }) },
   };
 };
 

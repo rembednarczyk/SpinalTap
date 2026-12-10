@@ -34,6 +34,11 @@ export interface ActivitySpot {
   readonly yaw: number;
   /** Narrows the kind's activities (nothing to lean on out on the quay). */
   readonly only?: readonly [ActivityId, ...ActivityId[]];
+  /**
+   * The spot is a seat of a piece of the scene (a bench of the map): the piece offers it, the character
+   * only uses it (smart objects), so it is drawn sitting on it, not on a stool of its own (ADR-0040).
+   */
+  readonly seat?: "scene";
 }
 
 /**
@@ -50,6 +55,8 @@ export interface Passerby {
   yaw: number;
   /** What it does once there. */
   activity: ActivityId;
+  /** The spot's seat of the scene, if it sits on one (`ActivitySpot.seat`). */
+  seat?: "scene";
   /** Where it walks right now on the way (round an obstacle), and the seconds until it looks again. */
   waypoint: Vec3 | null;
   repath: number;
