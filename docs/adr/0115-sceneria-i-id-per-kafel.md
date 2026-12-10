@@ -2186,6 +2186,61 @@ Znalezisko: przy kodzie main i duchu `[]` samo `toEqual` mapy jest **zielone**, 
 - Scena zmieniona bez `pnpm map:bake` daje czerwony test w PR (`vitest related` obejmuje test, bo importuje sim), a nie złą mapę.
 - W5b i W4 należą do c3, bez zmian. Uwaga weryfikatora vb3c5c2 o kształcie `nodes` i `edges` w `TrafficTiles.take` (sprawdzany przed zapisem razem z resztą) też zostaje na c3.
 
+#### Wykonanie (B3c5c3b, 10.12)
+Krok przed c3, warunek kuratora W6 (kb3c5c3a §4): moduły gry ładują się nad samym pierścieniem gracza i nie czytają treści żadnego chunka spoza niego. Na main import `@seki/sim` czytał 5 kluczy (teren `krakowskie-2-0/2-1` i `stare-miasto-0-0/0-1`, meble `krakowskie-2-1`), a import `city-map` 115 kluczy z 23 chunków. Nad pierścieniem startu import `city-map` rzucał na `nabrzeze-0-0`, a nad pierścieniem nabrzeża import sim rzucał na `krakowskie-2-1`. Symulacja, zapis, kafle i tablice mapy się nie zmieniają.
+
+**Odczyty przy imporcie: sonda zamiast listy.** Sonda zapisująca każde miejsce wywołania (nie tylko pierwszy odczyt klucza) znalazła na main 14 miejsc. Dalsze wyszły dopiero przy duchach zamkniętych od początku, bo kryły się za wspólnymi pamięciami podręcznymi (pierwszy czytelnik budował `INTERIORS` albo stacje metra dla wszystkich następnych). Pełna lista:
+- sim: `arkady.ts` (`LANDING_TOP`, `ARKADY_PAVEMENT`), `plaza.ts` (`T2_PADS`, siatka chunka), `terraces.ts` (`T0_LINE`, siatka chunka), `sites.ts` (`CAR_WASH_PLACE`, `CLINIC_SITE`, `KOI_SITE`, `TRASA_PODZIEMNA`), `deptak-stalls.ts` (`DEPTAK_STALLS/KIOSKS`, potem `DEPTAK_PROPS`);
+- app: `presenters/metro-map.ts` (`NEAR_POINTS`, `METRO_ENTRANCES`), `metro.ts` (`METRO_STATION_NAMES`), `city-map.ts` (`PLATFORMS` z `METRO_PLATFORMS`), `gps/walk-pages.ts` (wejścia metra w `CITY`);
+- engine (z `game-session` przez `controls.ts`): `room-lights.ts`, `alchemia-lights.ts`, `alchemia-geometry.ts`, `deptak-signs.ts`, `deptak-night-geometry.ts`, `w3-interior-cull.ts`, `w3-view.ts`, `w3-inside-geometry.ts`, `underground-cull.ts`, `cell-builder.ts`, `skyline-landmarks.ts`.
+
+Po zmianie sonda nad całym miastem (sim, app, engine, persistence, narrative) widzi 0 odczytów. Nad pierścieniami startu i nabrzeża wszystkie moduły się ładują, a odczytów duchów jest 0.
+
+**Wybór per stała.** Leniwie (przy pierwszym czytelniku, z kaflem pod spodem albo z głośnym błędem ducha) albo pieczone pod testem równości:
+- `LANDING_TOP`, `ARKADY_PAVEMENT`, `ARKADY_PIECES`, `ARKADY_PAVEMENT_PROP`: **leniwie** (`lazyArray`, `lazyFields`). Ich czytelnicy (`ALCHEMIA_PROPS`, budowa Arkad w silniku, narzędzia) są już leniwi. Płyty chodnika biorą wysokość z kilkudziesięciu punktów NMT, więc tablica byłaby duża i rosłaby z każdą zmianą sceny.
+- `DEPTAK_STALLS`, `DEPTAK_KIOSKS`, `DEPTAK_PROPS`: **leniwie**. To meble jednego chunka, a czytelnicy (`DEPTAK`, `DEPTAK_CROWD`, `C7_PROPS`) są leniwi.
+- `CAR_WASH_PLACE.y`, podłogi `CLINIC_SITE` i `KOI_SITE`, `TRASA_PODZIEMNA.door/floor`: **pieczone** jako `SITE_HEIGHTS` w `lublin/sites.ts`, cztery liczby NMT co do centymetra z punktem, w którym je zmierzono. Leniwe wysokości rozlałyby się na dziesiątki stałych liczonych przy imporcie z tych liczb (skorupy pokoi, drzwi i miejsca budzenia w `interiors.ts`, scena myjni, pady w `PADS`, `HAND_PASSAGES`, `BUILDING_CUTS`). Pieczona liczba nie zależy od kafla. Test `baked-terrain.test.ts` czyta każdą z kafli (`rawHeight`) i przy zmianie importu pada z nazwą miejsca.
+- Siatka pod padami `T0_LINE` i `T2_PADS` (punkty siatki pod arkadą): **pieczona** jako `ALCHEMIA_GRIDS` w `alchemia/grids.ts` (początek i oczko siatki `krakowskie-2-1` i `stare-miasto-0-1`). Prostokąty padów muszą być znane bez kafla, bo teren każdego chunka wybiera pady po prostokątach (`shapeGrid` filtruje wszystkie `PADS`). Leniwe `PADS` czytałyby więc teren Arkad przy kształtowaniu dowolnego chunka, także na nabrzeżu. Oczko zależy od chunka (2,5 albo 5 m), więc to dane, a nie stała formatu. Ten sam test czyta siatki z kafli.
+- `NEAR_POINTS` (kiosk metra): **pieczone** w `packages/app/src/metro-near.generated.ts` (9 punktów sklepów i zleceniodawców). Kiosk pokazuje, co jest blisko dowolnej stacji, a pozycje aktorów leżą przy ścianach mapy w całym mieście. Leniwość tylko przesunęłaby odczyt całego miasta na otwarcie kiosku. Pisze je `pnpm map:bake`, a `metro-near.test.ts` sprawdza równość tekstu i kartę każdej stacji z kartą liczoną z treści.
+- `METRO_ENTRANCES` (app), stacje w `metroLayerVm`, `metroNear`, `metroMapVm` i `METRO_STATION_NAMES`: **bez odczytu**, z planu (`metroStationSite`, `METRO_STATION_SITES`, `METRO_ENTRANCE_SITES` w sim). Nazwa, dzielnica, węzeł i miejsca wejść są znane bez terenu, a stacja budowana dla samej nazwy czytała teren pod wszystkimi pawilonami.
+- Mapa miasta, nazwy wnętrz i budynki usuwane przez sceny: **pieczone** w tej samej tablicy co warstwa gry (`city-map-game.generated.ts`, pola `interiors` i `cleared`). Bez okna otwarcia `buildCityMap` czytał `INTERIORS` (perony metra pod terenem, wnętrza kanału przy budynkach) i `clearedBuilding` (bloki W-3 na terenie nabrzeża). Nad pierścieniem startu mapa rzucała więc na nabrzeżu. To ten sam wzorzec co B3c5c3a, a `pnpm map:bake` pisze obie tablice.
+- Silnik (`ROOM_LAMPS`, `ALCHEMIA_LAMPS`, `DEPTAK_SIGNS`, `SKYLINE_LANDMARKS`; zbiory `TIER_SET`, `NIGHT_SET`, pokoje W-3 i P-2, `SHAFTS` komórek, wejścia `walk-pages`): **leniwie**. To dane rysowania i ścieżek czytane przy budowie, więc odkładamy je do pierwszego użycia. `LIT_ROOMS` liczymy z miejsc peronów, bez terenu. Sim eksportuje do tego `lazy` i `lazyArray`.
+
+Zasada z k1498 jest zachowana. `lazy`, `lazyArray`, `lazyFields` i pamięć `roomLamps` zapisują wartość dopiero po udanym obliczeniu, a błąd ducha zostawia je nieobliczone. Żaden czytelnik nie łapie tego błędu.
+
+**Wzorce i różnice.**
+- Lazy Load jako Virtual Proxy (Fowler, PoEAA; GoF Proxy). Eksport zachowuje nazwę i typ, a praca rusza przy pierwszym czytelniku. Różnica: błąd ducha nie zostaje w pamięci. Wzorzec zakłada pewne źródło, a nasze bywa nieobecne, więc następny odczyt po wejściu kafla liczy od nowa.
+- Dane pieczone offline i czytane w grze (Unity NavMesh bake, minimapa i HLOD w World Partition UE5), w dwóch postaciach:
+  - tablice pisane przez test w trybie zapisu (`metro-near`, pola mapy), jak w B3c5c3a;
+  - kilka liczb pieczonych ręcznie (`SITE_HEIGHTS`, `ALCHEMIA_GRIDS`) pod testem, który czyta je z kafli. Tu różnica jest taka, że nie piszemy ich automatycznie. Zmieniają się tylko przy nowym NMT albo siatce, a wtedy test pada z nazwą miejsca.
+- Ghost (PoEAA) w testach: rejestr z duchami zamkniętymi od początku (`fixtures/ring-ghosts.ts`), każdy odczyt zapisany przed błędem.
+
+**Testy (W6).**
+- `packages/app/test/import-over-ring.test.ts`: `@seki/sim`, `city-map`, `presenters/metro-map` i `game-session` (z nim silnik) ładowane od nowa nad `round(START)` i `round(NABRZEZE)`, duchy zamknięte od początku. Wynik: zero błędów i pusta lista odczytów. Moduły są przetransformowane raz w `beforeAll`, więc test mierzy samo ładowanie (0,27 s na pierścień).
+- `city-map-game.test.ts` (W5a): moduły ładowane bez okna, `buildCityMap` nad pierścieniem nabrzeża i startu równy mapie z treści, lista odczytów pusta.
+- `baked-terrain.test.ts`: `SITE_HEIGHTS` i `ALCHEMIA_GRIDS` równe kaflom.
+- `metro-near.test.ts`: tablica równa tekstowi z treści, `metroNear` każdej stacji równe liczonemu z treści.
+- Równość z main nad całym miastem: zrzut JSON 26 wartości z kopii main i z gałęzi jest identyczny co do bajtu. Wartości: wszystkie stałe wyżej, `PADS`, `buildCityMap()`, `metroLayerVm`, `metroNear` i `metroMapVm` każdej stacji, lampy i znaki silnika. Sonda `b3c5c3b/probe/p-dump.test.ts` w scratchpadzie, poza commitem.
+
+**Sondy mutacyjne** (`b3c5c3b/mutate.py`, każda osobno, pliki przywrócone): czerwonych jest 12 z 12:
+- kod main przy imporcie (W6): `NEAR_POINTS`, `METRO_ENTRANCES` ze stacji, `CAR_WASH_PLACE.y` z `rawHeight`, `LANDING_TOP`, `DEPTAK_STALLS`, siatka T2 z `chunk.terrain`, `ROOM_LAMPS`;
+- `buildCityMap` (W5a): `INTERIORS` i `clearedBuilding`;
+- pieczenie: wysokość kliniki +1 cm, oczko `stare-miasto-0-1` 5 m i jedna liczba tablicy kiosku.
+
+`pnpm map:bake` przy zmienionych obu tablicach kończy się kodem 0 i przywraca je co do bajtu (U1 z kb3c5c3a).
+
+**Czego B3c5c3b nie robi, uwagi do c3 i B3c6.**
+- W6 dotyczy importu i startu mapy. Czytelnicy w czasie gry dalej biorą całość naraz:
+  - `INTERIORS` i `interiors()` (`interiorAt` w każdym kroku) budują perony wszystkich stacji;
+  - `METRO_STATIONS` i `kioskAt` budują wszystkie wejścia;
+  - lampy pokoi i Alchemii czytają `INTERIORS`;
+  - `SHAFTS` biorą cięcia całego miasta;
+  - sylwetka zamku (`SKYLINE_LANDMARKS`) jest dla oka daleko od zamku, czyli właśnie wtedy, gdy jego kafla nie ma.
+  
+  Przy grze trzymającej sam pierścień (B3c6) to głośne błędy ducha. Do zrobienia wtedy: wnętrza i stacje leniwe per wpis (rooms z planu) albo pieczone, sylwetka zamku pieczona.
+- Test silnika `tile-ghosts.ts` dalej otwiera duchy w czasie ładowania modułów. Po W6 może je zamknąć od początku, ale to obszar Rendering, więc zostawiamy go do decyzji właściciela.
+- W5b, W4 i kształt `nodes`/`edges` w `TrafficTiles.take` (vb3c5c2) zostają na c3 bez zmian.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
