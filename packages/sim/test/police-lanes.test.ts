@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
 import { onCarriageway } from "../src/content/traffic-junctions";
 import { laneGraph, laneRoute, nearestLanePoint, startsToward } from "../src/world/police-lanes";
+import { makeLaneGraph } from "../src/content/lane-graph-make";
 import { patrolBeats } from "../src/world/police-patrol";
 
 /*
@@ -14,7 +15,8 @@ const at = (p: { route: number; s: number }) => pointAt(TRAFFIC_ROUTES[p.route]!
 
 describe("the lane graph of Tessen's cars on calls (ADR-0116 stage 5a)", () => {
   it("links the routes where they meet, on the carriageway; every beat has ways out and in", () => {
-    const g = laneGraph();
+    const g = makeLaneGraph(TRAFFIC_ROUTES);
+    const along = (route: number) => g.nodes.flatMap((n, k) => (n.route === route ? [k] : []));
     const links = g.out.flatMap((es, n) => es.filter((e) => e.arc).map((e) => ({ from: g.nodes[n]!, to: g.nodes[e.to]!, arc: e.arc! })));
     expect(links.length).toBeGreaterThan(200);
     for (const l of links) {
@@ -26,7 +28,7 @@ describe("the lane graph of Tessen's cars on calls (ADR-0116 stage 5a)", () => {
       expect(Math.hypot(end[0] - at(l.to).x, end[1] - at(l.to).z)).toBeLessThan(1e-6);
     }
     for (const b of patrolBeats()) {
-      const ids = new Set(g.along.get(b.route)!);
+      const ids = new Set(along(b.route));
       const out = links.filter((l) => l.from.route === b.route).length;
       const into = links.filter((l) => l.to.route === b.route).length;
       expect(Math.min(out, into)).toBeGreaterThan(0);

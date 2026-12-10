@@ -62,7 +62,7 @@ beforeAll(async () => {
     if (asking) ASKED.set(`${asking.tile} ${asking.reader} ${x} ${z} ${r}`, { ...asking, x, z, r });
     return full.tilesNear(x, z, r);
   };
-  setTrafficSource({ net: { routes: full.routes, districts: full.districts, loops: full.loops, tilesNear } });
+  setTrafficSource({ net: { routes: full.routes, districts: full.districts, loops: full.loops, graph: full.graph, tilesNear } });
   vi.resetModules();
   const crowd = (await import("../src/content/crowd")) as typeof Crowd;
   const parked = (await import("../src/content/parked-cars")) as typeof Parked;
