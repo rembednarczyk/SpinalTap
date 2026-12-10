@@ -3,6 +3,7 @@ import { KRAKOWSKIE_CHUNKS, STARE_MIASTO_CHUNKS } from "../lublin/tables";
 import type { GroundRect, Pad, Ramp } from "../lublin/shape";
 import { ARKADY, ARKADY_ARCADE_SPAN, arkadyLineX, arkadyPoint } from "./arkady";
 import { type Box, type Piece, T1, box, piece } from "./plan";
+import { alchemiaGrid } from "./grids";
 
 /**
  * The lower square T2 (ADR-0074 §1, stage 2) on the floor of the hollow between Świętoduska and
@@ -48,7 +49,7 @@ export const T2_RECTS: readonly GroundRect[] = bands();
  */
 const ARCADE = { ...ARKADY_ARCADE_SPAN, c0: -0.3, c1: ARKADY.arcade, before: ARKADY_ARCADE_SPAN.a0 + ARKADY.pier } as const;
 
-/** The grid points of every cell of the map's terrain the arcade's floor touches, once each. */
+/** The grid points of every cell of the map's terrain the arcade's floor touches, once each (the grids baked, `grids.ts`). */
 const arcadePoints = (): GroundPoint[] => {
   const seen = new Map<string, GroundPoint>();
   for (let a = ARCADE.a0; a <= ARCADE.a1 + 1e-9; a += 0.25) {
@@ -56,7 +57,7 @@ const arcadePoints = (): GroundPoint[] => {
       const p = arkadyPoint(a, c);
       const chunk = CHUNKS.find((k) => p.x >= k.bounds.minX && p.x <= k.bounds.maxX && p.z >= k.bounds.minZ && p.z <= k.bounds.maxZ);
       if (!chunk) continue;
-      const g = chunk.terrain;
+      const g = alchemiaGrid(chunk.id);
       const i = Math.floor((p.x - g.originX) / g.cell);
       const j = Math.floor((p.z - g.originZ) / g.cell);
       for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {

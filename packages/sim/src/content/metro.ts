@@ -249,6 +249,33 @@ export const metroStation = (id: MetroStationId): MetroStationDef => {
   return s;
 };
 
+/**
+ * A station as the plan has it, known without the terrain (ADR-0115 B3c5c3b, the curator's W6): its name, district,
+ * node and its entrances' sites. A reader of the line on the map or of the stations' names (the map's layer, the
+ * kiosk's list, the ride's caption) builds no entrance, so it reads no terrain of any station's chunks.
+ */
+export interface MetroStationSite {
+  readonly id: MetroStationId;
+  readonly name: string;
+  readonly district: DistrictId;
+  readonly node: { readonly x: number; readonly z: number };
+  readonly entrances: readonly MetroEntranceSite[];
+}
+
+const STATION_SITES: ReadonlyMap<MetroStationId, MetroStationSite> = new Map(
+  PLAN.map((s) => [s.id, { id: s.id, name: s.name, district: s.district, node: s.node, entrances: METRO_ENTRANCE_SITES.filter((e) => e.station === s.id) }]),
+);
+
+/** The stations as the plan has them, in `METRO_STATIONS`' order. */
+export const METRO_STATION_SITES: readonly MetroStationSite[] = [...STATION_SITES.values()];
+
+/** The station `id` as the plan has it (as `metroStation`, without building its entrances). */
+export const metroStationSite = (id: MetroStationId): MetroStationSite => {
+  const s = STATION_SITES.get(id);
+  if (!s) throw new Error(`no metro station ${id}`);
+  return s;
+};
+
 /** Every entrance with its station. */
 const entrances = lazy((): readonly MetroEntrance[] => WITH_STATION.map((e) => e()));
 export const METRO_ENTRANCES: readonly MetroEntrance[] = lazyArray(entrances);

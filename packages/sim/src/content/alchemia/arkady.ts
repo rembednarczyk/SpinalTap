@@ -4,6 +4,7 @@ import { KRAKOWSKIE_CHUNKS, STARE_MIASTO_CHUNKS } from "../lublin/tables";
 import { mapHeight } from "../lublin/shape";
 import type { PrismDef } from "../../world/prism";
 import { type Box, type Piece, box, piece } from "./plan";
+import { lazyArray, lazyFields } from "../lazy";
 
 /**
  * The Arkady rebuilt (ADR-0074 §1, stage 2): the ruined outbuilding of Świętoduska 7 (OSM way
@@ -238,7 +239,8 @@ const EVEN = 0.1;
 const LANDING = 3;
 const LANDING_WEST = 2.2;
 const LANDING_ALONG = 0.5;
-const LANDING_TOP = Math.max(...[0, 1, 2, 3].flatMap((t) => [-LANDING_WEST, -1, 0, 2, 4, 5.8].map((c) => raw(arkadyPoint(-t, c)))));
+/** The landing's top: read off the map's terrain when the pavement is made (on its first use, below). */
+const landingTop = (): number => Math.max(...[0, 1, 2, 3].flatMap((t) => [-LANDING_WEST, -1, 0, 2, 4, 5.8].map((c) => raw(arkadyPoint(-t, c)))));
 
 /** The highest of the map's ground under the pavement from `a` a `CELL` along, `c0..c1` out from the wall. */
 const cellTop = (a: number, c0: number, c1: number): number => {
@@ -260,25 +262,33 @@ const stripSlabs = (s: (typeof PAVEMENT_STRIPS)[number]): Box[] => {
   return slabs.map((b) => box(b.a0, b.a1, D + s.c0, D + s.c1, b.top - 3, b.top));
 };
 
-const pavement = (): Piece[] => [
-  ...PAVEMENT_STRIPS.flatMap(stripSlabs).map((b) => piece(b, "step", false)),
-  piece(box(-LANDING, 0, 0, D, LANDING_TOP - 3, LANDING_TOP), "step", false),
-  piece(box(-LANDING, LANDING_ALONG, -LANDING_WEST, 0, LANDING_TOP - 3, LANDING_TOP), "step", false),
-];
+const pavement = (): Piece[] => {
+  const top = landingTop();
+  return [
+    ...PAVEMENT_STRIPS.flatMap(stripSlabs).map((b) => piece(b, "step", false)),
+    piece(box(-LANDING, 0, 0, D, top - 3, top), "step", false),
+    piece(box(-LANDING, LANDING_ALONG, -LANDING_WEST, 0, top - 3, top), "step", false),
+  ];
+};
 
 /** The building's pieces in its frame: its walls, arches, roof and glass. */
 export const ARKADY_BUILDING: readonly Piece[] = [...groundFloor(), ...upperFloor(), ...glazing()];
-/** The pavement and the landing round it, in its frame. */
-export const ARKADY_PAVEMENT: readonly Piece[] = pavement();
+/**
+ * The pavement and the landing round it, in its frame. Laid on the map's terrain under them, so made on their first
+ * use (ADR-0115 B3c5c3b, the curator's W6: Lazy Load, Fowler, PoEAA): loading the module reads no chunk, and a game
+ * holding only the tiles round the player starts. A use while the Arkady's chunks are out is the ghost's error, and
+ * the pieces are made again on the next use (`lazyArray`), not kept from it.
+ */
+export const ARKADY_PAVEMENT: readonly Piece[] = lazyArray(pavement);
 /**
  * The pavement and the landing as drawn: as the map's paving round them (T2's and Lubartowska's
  * `square`), `SURFACE_LIFT` over the ground bodies walk (ADR-0045). Drawn at the walked height, their
  * edges sank that far into that paving (the user's 20.11, `alchemia-off-ground`); the solids stay on
  * it, so the step off the north end onto the street stays under `STEP_HEIGHT` (G-778).
  */
-const PAVEMENT_DRAWN: readonly Piece[] = ARKADY_PAVEMENT.map((p) => ({ ...p, box: { ...p.box, y1: p.box.y1 + SURFACE_LIFT.square } }));
-/** Every drawn piece of the Arkady, in the building's frame. */
-export const ARKADY_PIECES: readonly Piece[] = [...ARKADY_BUILDING, ...PAVEMENT_DRAWN];
+const pavementDrawn = (): Piece[] => ARKADY_PAVEMENT.map((p) => ({ ...p, box: { ...p.box, y1: p.box.y1 + SURFACE_LIFT.square } }));
+/** Every drawn piece of the Arkady, in the building's frame (the pavement's on first use, as `ARKADY_PAVEMENT`). */
+export const ARKADY_PIECES: readonly Piece[] = lazyArray(() => [...ARKADY_BUILDING, ...pavementDrawn()]);
 
 /** A box of the building's frame as a prism round `c` (world). */
 const prismOf = (b: Box, c: Vec3): PrismDef => ({
@@ -307,4 +317,5 @@ const propOf = (pieces: readonly Piece[]): StaticProp => ({
  * ruin's place among its chunk's buildings (`lublin/city.ts`), and the pavement round it, Alchemia's.
  */
 export const ARKADY_PROP: StaticProp = propOf(ARKADY_BUILDING);
-export const ARKADY_PAVEMENT_PROP: StaticProp = propOf(ARKADY_PAVEMENT);
+/** The pavement's solids, made on the first read of any of the prop's fields (as `ARKADY_PAVEMENT`). */
+export const ARKADY_PAVEMENT_PROP: StaticProp = lazyFields<StaticProp>(["center", "view", "solid", "prisms", "scenery"], () => propOf(ARKADY_PAVEMENT));
