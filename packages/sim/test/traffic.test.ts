@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, VEHICLE_SIZE, hm } from "@seki/core";
 import { Simulation, ground, runReplay, stateHash, type Entity } from "../src";
-import { TRAFFIC_LANES, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, pointAt, projectOn } from "../src/content/traffic";
+import { TRAFFIC_LANES, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, chainIdsOf, pointAt, projectOn } from "../src/content/traffic";
 import { ROAD_CHAINS, onRoad, polylineLength } from "../src/content/lublin/roads";
 import { PARKED_CARS } from "../src/content/parked-cars";
 import { furnitureClearance, furnitureNear } from "../src/content/furniture-index";
@@ -9,6 +9,7 @@ import { furniturePrisms, furnitureRadius } from "../src/content/lublin/furnitur
 import { inBuilding } from "../src/content/lublin/places";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { lanePose, timetable, vehicleCount, vehiclePlan } from "../src/world/traffic";
+import { planOf } from "../src/world/police-patrol";
 import { idParts } from "./fixtures/id-parts";
 import { input, run, teleportPlayer, armedSim } from "./helpers";
 
@@ -89,7 +90,7 @@ describe("the lanes of the traffic (ADR-0050)", () => {
     const [half, room] = [0.9, 2.1];
     const over: string[] = [];
     for (const r of lanes) {
-      const axes = [...r.id.matchAll(/#(\d+):/g)].map((m) => ROAD_CHAINS[Number(m[1])]!.points);
+      const axes = chainIdsOf(r.id).map((id) => ROAD_CHAINS.find((c) => c.id === id)!.points);
       for (let s = 10; s < r.length - 10; s += 2) {
         // A turn round at a dead end sweeps across the street to its other lane.
         if (r.turns?.some(([a, b]) => s > a - 10 && s < b + 10)) continue;
@@ -312,7 +313,8 @@ describe("the traffic in the simulation (ADR-0050)", () => {
     expect(poses(b)).toEqual(poses(c));
     expect(vehicles(b).length).toBeGreaterThan(5);
     for (const v of vehicles(b)) {
-      const tt = timetable(vehiclePlan(b.seed, v.vehicle.route, v.vehicle.index), b.clock);
+      // A patrol keeps its own timetable (ADR-0116), every other vehicle its lane's.
+      const tt = timetable(planOf(b.seed, v.vehicle), b.clock);
       // Within a few steps' drive of where the timetable puts it (unless something stopped it).
       if (v.vehicle.v > 1) expect(Math.abs(tt.s - v.vehicle.s) % TRAFFIC_ROUTES[v.vehicle.route]!.length).toBeLessThan(2);
     }

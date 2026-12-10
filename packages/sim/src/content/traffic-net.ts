@@ -252,11 +252,17 @@ const onPassageAxes = (pts: readonly Pt[]): Pt[] =>
     return [x, z];
   });
 
+/**
+ * The ids of the chains a route's lanes are made of, in its id's order (`Name#<chain id>:` of each lane; ADR-0115
+ * B3c5a): a lane's id is its street's name and its chain's id (`RoadChain.id`), never the chain's index in the city.
+ */
+export const chainIdsOf = (routeId: string): string[] => [...routeId.matchAll(/#([^#:]+):/g)].map((m) => m[1]!);
+
 /** The lanes of one street: one or two per carriageway, both ways on a two-way street. */
-const lanesOf = (c: RoadChain, k: number, all: readonly RoadChain[]): TrafficRoute[] => {
+const lanesOf = (c: RoadChain, all: readonly RoadChain[]): TrafficRoute[] => {
   const len = polylineLength(c.points);
   if (len < MIN_ROUTE) return [];
-  const id = `${c.name}#${k}`;
+  const id = `${c.name}#${c.id}`;
   if (c.use === "deliveries") {
     // One van now and then on a long enough pedestrian street, down its middle.
     return len >= 80 ? [routeOf(`${id}:d`, c.name, "deliveries", onPassageAxes(c.points), DELIVERY_SPEED, 1)] : [];
@@ -470,7 +476,7 @@ const onOwnSides = (pieces: readonly Piece[]): Piece[] => {
 };
 
 /** Every lane of the city's traffic, in a stable order (the chains' order, then lane by lane), clear of the game's blocks, on the map. */
-export const trafficLanes = lazy((): readonly TrafficRoute[] => turnRound(onOwnSides(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, k, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap)))));
+export const trafficLanes = lazy((): readonly TrafficRoute[] => turnRound(onOwnSides(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap)))));
 
 /** The lanes joined at the junctions (ADR-0055): each lane on one route. */
 export const junctionRoutes = lazy((): readonly TrafficRoute[] => joinAtJunctions(trafficLanes()));

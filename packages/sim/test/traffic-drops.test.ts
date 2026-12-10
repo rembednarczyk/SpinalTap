@@ -33,7 +33,7 @@ describe("lane drops (G-989)", () => {
 
   it("Ruska at Lwowska, Lubartowska at Ruska and Podzamcze south change onto the lane beside, no tighter than 8 m", () => {
     const changed = cars.filter((r) => r.id.includes("~") && !r.id.includes("Bajkowskiego#"));
-    expect(changed.map((r) => r.id.split("~")[0]!.split("+").pop()!.split(">").pop())).toEqual(expect.arrayContaining(["Ruska#113:1", "Lubartowska#41:1", "Podzamcze#110:1"]));
+    expect(changed.map((r) => r.id.split("~")[0]!.split("+").pop()!.split(">").pop())).toEqual(expect.arrayContaining(["Ruska#podzamcze-2-1.7:1", "Lubartowska#podzamcze-0-0.0:1", "Podzamcze#podzamcze-2-1.8:1"]));
     for (const r of changed) {
       // The change: an arc of a taper's length (14 m at least) between headings nearly the same, unlike a junction's turns.
       const arc = r.arcs!.find(([a, b]) => {
