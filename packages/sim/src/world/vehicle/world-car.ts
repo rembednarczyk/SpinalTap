@@ -4,7 +4,7 @@ import type { SimContext } from "../context";
 import { driveHeightAt, lowestDriveHeightAt, overWater, ownFloorAt } from "../drive-surface";
 import type { GroundField } from "../ground";
 import { solidIndexOf } from "../solid-index";
-import { type Collider, closestXZ, colliderTop, pushCircleOut } from "../solids";
+import { type Collider, closestXZ, colliderTop, outlineOverlaps, pushCircleOut } from "../solids";
 import { type V3, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
 import { DRIVE_OVER, restOf, roofOf } from "./body";
 import { driveModeOf } from "./drive-mode";
@@ -21,7 +21,7 @@ import type { CarGround } from "./suspension";
  * renderer draws the paving, and the set pieces' carriageways, as the street's traffic drives,
  * `drive-surface.ts`), and its body against the city's solids and the street's vehicles.
  */
-export const worldGround = (ctx: SimContext): CarGround => driveGround(ctx.streamer.ground);
+export const worldGround = (ctx: SimContext): CarGround => ({ ...driveGround(ctx.streamer.ground), solidIn: (o, floor, height) => solidIn(ctx, o, floor, height) });
 
 /** The floor vehicles drive on over the map's ground `g` (`worldGround` of a game's). */
 export const driveGround = (g: GroundField): CarGround => ({
@@ -93,6 +93,25 @@ const carriageway = (col: Collider, x: number, z: number): boolean => {
   return own !== null && colliderTop(col, p.x, p.z) <= own + 0.01;
 };
 
+/** Headroom over a body's roof (m) within which a solid's underside still meets it. */
+const HEADROOM = 0.3;
+
+/** Is the collider a wall to a body on the floor at `floor`, its roof at `roof`, near (x, z): its height spans the body's, and it is no carriageway driven on? */
+const wallTo = (col: Collider, floor: number, roof: number, x: number, z: number): boolean =>
+  col.box.max.y >= floor + DRIVE_OVER && col.box.min.y <= roof && !carriageway(col, x, z);
+
+/**
+ * A wall to a body `height` tall on the floor at `floor` (`wallTo`, as `collideSolids` takes them) in the
+ * convex `outline` (G-1202): where a car turned upright may be set down, and its way there.
+ */
+const solidIn = (ctx: SimContext, outline: readonly { x: number; z: number }[], floor: number, height: number): boolean => {
+  const xs = outline.map((p) => p.x);
+  const zs = outline.map((p) => p.z);
+  const [x, z] = [xs.reduce((a, b) => a + b, 0) / xs.length, zs.reduce((a, b) => a + b, 0) / zs.length];
+  const cols = solidIndexOf(ctx.world).collidersNear(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+  return cols.some((col) => wallTo(col, floor, floor + height + HEADROOM, x, z) && outlineOverlaps(col, outline));
+};
+
 /**
  * The body against the solids (ADR-0097 §2.7): each circle pushed out of the colliders near it
  * whose height spans the body's; the car moved by the largest push, and its velocity into the
@@ -101,14 +120,14 @@ const carriageway = (col: Collider, x: number, z: number): boolean => {
 export const collideSolids = (ctx: SimContext, car: CarState): number => {
   // On repulsors the field under the body counts as the body down to the road (ADR-0116 §3 pkt 10).
   const floor = driveModeOf(car).groundUnder(car);
-  const roof = floor + roofOf(car.model) + 0.3;
+  const roof = floor + roofOf(car.model) + HEADROOM;
   const index = solidIndexOf(ctx.world);
   let push = v3(0, 0, 0);
   for (const c of bodyCircles(car)) {
     const x = car.pos.x + c.at.x;
     const z = car.pos.z + c.at.z;
     for (const col of index.collidersNear(x - c.r, z - c.r, x + c.r, z + c.r)) {
-      if (col.box.max.y < floor + DRIVE_OVER || col.box.min.y > roof || carriageway(col, x, z)) continue;
+      if (!wallTo(col, floor, roof, x, z)) continue;
       const out = pushCircleOut(col, x + push.x, z + push.z, c.r);
       const d = v3(out.x - x - push.x, 0, out.z - z - push.z);
       if (length(d) > 1e-6) push = v3(push.x + d.x, 0, push.z + d.z);
