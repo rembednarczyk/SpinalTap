@@ -1,10 +1,11 @@
 import { type EntityId, type Vec3, applyDamage, bodySpec } from "@seki/core";
 import { deriveRandom } from "../../rng/derive-random";
+import { foothold } from "../../systems/movement-system";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
 import { sinkHeightAt } from "../drive-surface";
 import { solidIndexOf } from "../solid-index";
-import { pushCircleOut } from "../solids";
+import { closestXZ, colliderTop, overCollider, pushCircleOut } from "../solids";
 import { isEngaged, noteViolence } from "../street";
 import { takeHit } from "./damage";
 import type { CarState } from "./state";
@@ -31,16 +32,35 @@ const BRAKING = 0.3;
 /** The player when she is at the wheel of `self`: the blows are hers. */
 export const driverOf = (ctx: SimContext, self: EntityId): Entity | undefined => (self === ctx.session.driving ? ctx.world.with("player").first : undefined);
 
-/** The world a throw flies through: the floor the cars drive on but a set piece's open water, which a body sinks in (G-1185), the city's solids from the road up. */
+/**
+ * The world a throw flies through: the floor the cars drive on but a set piece's open water, which a body sinks in (G-1185),
+ * and the city's solids from the road up. A solid's top under the body is its floor where it holds a walker's foot (`groundAt`,
+ * `foothold`): a podium, a step, a ramp's sloped wedge, not a railing nor a parapet over drops. A solid is a wall only where its top, sloped
+ * or flat, rises over the body there (G-1205): a wedge's box is as high as its upper end, and a body on the ramp lower down
+ * pushed out of it sideways, the way out shortest in plan, went through the ramp's parapet into the trench dug under it.
+ */
 export const strikeWorld = (ctx: SimContext): StrikeWorld => {
   const index = solidIndexOf(ctx.world);
+  const near = { x: 0, z: 0 };
   return {
-    floor: (x, z, from) => sinkHeightAt(ctx.streamer.ground, x, z, from),
+    floor: (x, z, from) => {
+      const ground = ctx.streamer.ground;
+      let floor = sinkHeightAt(ground, x, z, from);
+      const solids = index.collidersNear(x, z, x, z);
+      for (const c of solids) {
+        if (!overCollider(c, x, z)) continue;
+        const top = colliderTop(c, x, z);
+        if (top > floor && top <= from && foothold(solids, ground, c, x, z, top)) floor = top;
+      }
+      return floor;
+    },
     wall: (x, z, r, low, high) => {
       let px = 0;
       let pz = 0;
       for (const c of index.collidersNear(x - r, z - r, x + r, z + r)) {
         if (c.box.max.y <= low + 0.1 || c.box.min.y >= high) continue;
+        const at = closestXZ(c, x + px, z + pz, near);
+        if (colliderTop(c, at.x, at.z) <= low + 0.1) continue;
         const out = pushCircleOut(c, x + px, z + pz, r);
         px = out.x - x;
         pz = out.z - z;

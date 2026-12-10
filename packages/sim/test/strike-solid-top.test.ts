@@ -1,0 +1,76 @@
+import { type StrikeKind, type StrikeTrackPoint, vehicleSpec } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { Simulation, ground } from "../src";
+import { PLAZA_TOP } from "../src/content/alchemia/front-plaza";
+import { deriveRandom } from "../src/rng/derive-random";
+import type { SimContext } from "../src/world/context";
+import { sinkHeightAt } from "../src/world/drive-surface";
+import { solidIndexOf } from "../src/world/solid-index";
+import { colliderTop, overCollider } from "../src/world/solids";
+import { strikeWorld } from "../src/world/vehicle/strike";
+import { frontOf } from "../src/world/vehicle/strike-front";
+import { LYING, type StrikePlan, planStrike } from "../src/world/vehicle/strike-track";
+import { teleportPlayer } from "./helpers";
+
+/*
+ * A body thrown by the ramp down to Alchemia's P-1 (G-1205): the ramp's floor is sloped wedges, each box as high as its
+ * upper end, behind its west parapet (x 409.7..410, the trench dug under it to -5.1) lies the square's podium, a deck
+ * 0.4 m over the ground. From the ramp's top towards the parapet the body lands and lies on the ramp; from the square
+ * it lands on the podium. Never pushed through the parapet, into a solid, nor up from the trench onto the square.
+ */
+
+const SEEDS = [7, 8, 9];
+const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
+
+/** How far the centre rises after the flight's top over half a metre a metre of its way (a metre at least): a jump. */
+const jump = (plan: StrikePlan): number => {
+  const after = plan.track.filter((p) => p.t >= plan.launchT);
+  let top = 0;
+  for (let i = 0; i < after.length && after[i]!.t <= plan.landT; i++) if (after[i]!.at.y > after[top]!.at.y) top = i;
+  const down: readonly StrikeTrackPoint[] = after.slice(top);
+  let worst = 0;
+  for (let i = 0; i < down.length; i++) {
+    let way = 0;
+    for (let j = i + 1; j < down.length; j++) {
+      way += Math.hypot(down[j]!.at.x - down[j - 1]!.at.x, down[j]!.at.z - down[j - 1]!.at.z);
+      worst = Math.max(worst, down[j]!.at.y - down[i]!.at.y - 0.5 * Math.max(1, way));
+    }
+  }
+  return worst;
+};
+
+describe("a body thrown by the ramp down to Alchemia's P-1 (G-1205)", () => {
+  const sim = Simulation.create({ seed: 1, crowd: "off", traffic: "off" });
+  teleportPlayer(sim, ground(414, 10));
+  sim.step();
+  const world = strikeWorld({ streamer: sim.streamer, world: sim.world } as unknown as SimContext);
+  const index = solidIndexOf(sim.world);
+  /** The solids the lying body's centre is in: over their footprint, their top over its back. */
+  const inside = (p: { x: number; y: number; z: number }): number =>
+    index.collidersNear(p.x, p.z, p.x, p.z).filter((c) => overCollider(c, p.x, p.z, -0.05) && c.box.min.y < p.y + 0.3 && colliderTop(c, p.x, p.z) > p.y - LYING + 0.1).length;
+  const throwFrom = (x: number, z: number, dx: number, dz: number, kind: StrikeKind, kmh: number, seed: number): StrikePlan => {
+    const speed = kmh / 3.6;
+    const rng = deriveRandom(seed, "g1197s");
+    const at = { x, y: sinkHeightAt(sim.streamer.ground, x, z, Infinity), z };
+    return planStrike({ kind, speed, at, push: { x: dx, z: dz }, carVel: { x: dx * speed, z: dz * speed }, out: { x: dz, z: -dx }, front: frontOf("sedan"), carMass: vehicleSpec("sedan").mass, draw: () => rng.next() }, world);
+  };
+
+  it("lands on the ramp from its top and on the podium from the square, without a jump, never in a solid (median of seeds 7..9)", () => {
+    const cases = [
+      ["ramp", 414, -10, -Math.SQRT1_2, Math.SQRT1_2, "wrap", 40],
+      ["ramp", 414, -10, -Math.SQRT1_2, Math.SQRT1_2, "forward", 50],
+      ["podium", 404, -10, Math.SQRT1_2, Math.SQRT1_2, "somersault", 40],
+    ] as const;
+    for (const [onto, x, z, dx, dz, kind, kmh] of cases) {
+      const plans = SEEDS.map((seed) => throwFrom(x, z, dx, dz, kind, kmh, seed));
+      const rests = plans.map((p) => p.rest.at);
+      const say = `${onto} ${kind} ${kmh} km/h: ${rests.map((r) => `${r.x.toFixed(2)},${r.y.toFixed(2)},${r.z.toFixed(2)}`).join(" ")}`;
+      const jumps = plans.map(jump);
+      expect(median(jumps), `${say}; jumps ${jumps.map((j) => j.toFixed(2)).join(" ")}`).toBeLessThanOrEqual(1e-6);
+      expect(median(rests.map(inside)), say).toBe(0);
+      // On the ramp: east of its parapet, on its floor; on the podium: on its deck.
+      const lies = rests.map((r) => (onto === "ramp" ? r.x > 410 && Math.abs(r.y - LYING - sinkHeightAt(sim.streamer.ground, r.x, r.z, r.y)) < 0.01 : Math.abs(r.y - LYING - PLAZA_TOP) < 0.01));
+      expect(lies.filter(Boolean).length, say).toBeGreaterThanOrEqual(2);
+    }
+  });
+});
