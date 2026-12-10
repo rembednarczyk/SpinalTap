@@ -11,6 +11,7 @@
 import { join } from "node:path";
 import { type Plugin, runnerImport } from "vite";
 import { hasLublinTables, setLublinTables } from "../../../packages/sim/src/content/lublin/tile-slot.ts";
+import { hasTrafficSource, setTrafficSource } from "../../../packages/sim/src/content/lublin/traffic-slot.ts";
 import { readCity } from "./tile-files.ts";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
 import { REPO } from "./paths.ts";
@@ -43,6 +44,13 @@ import type { TrafficNet } from "./traffic-layer.ts";
  */
 const CITY = readCity(undefined, false);
 if (!hasLublinTables()) setLublinTables(CITY);
+/**
+ * The traffic's net made by each module runner from the city and the furniture of this run (ADR-0115 B3c5c2), as the
+ * whole city made it before the tiles held it: this run bakes the tiles' `traffic` layers, so it cannot read them (the
+ * crowd keeps off the lanes of this run's net). A test's process has the tiles' net in already, the same while
+ * `pnpm tables:check` holds.
+ */
+if (!hasTrafficSource()) setTrafficSource({ own: true });
 
 /** The simulation's module of the table the generator writes (the tiles' `props` layer): the runner gets this run's table in its place. */
 export const PROPS_OUT = join(REPO, "packages/sim/src/content/lublin/prop-table.ts");

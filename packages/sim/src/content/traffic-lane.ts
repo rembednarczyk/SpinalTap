@@ -5,6 +5,20 @@ import type { Pt } from "./lublin/roads";
 
 export type RouteUse = "cars" | "trolley" | "deliveries";
 
+/** How much traffic the graphics quality allows (the crowd's density by default). */
+export type TrafficDensity = "off" | "low" | "medium" | "high";
+
+/**
+ * How far from the player vehicles drive (m), and what share of the full traffic. Here, among the lane's light helpers,
+ * so the reader of the map tiles takes the routes whole within the farthest of them (ADR-0115 B3c5c2) without loading the net.
+ */
+export const TRAFFIC_RANGE: Readonly<Record<TrafficDensity, { readonly radius: number; readonly share: number }>> = {
+  off: { radius: 0, share: 0 },
+  low: { radius: 140, share: 0.45 },
+  medium: { radius: 200, share: 0.7 },
+  high: { radius: 260, share: 1 },
+};
+
 /** Speed through a turn: round before a block, or into another street at a junction (m/s). */
 export const TURN_SPEED = 4;
 

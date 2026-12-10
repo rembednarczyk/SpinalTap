@@ -3,7 +3,9 @@ import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
 import { JOIN, chainRefs, piecesOf, placedChains, polylineLength, roadHalfWidth, turnedRound } from "../src/content/lublin/road-chains";
 import { ROAD_CHAINS, type RoadChain } from "../src/content/lublin/roads";
 import type { LublinChunkData } from "../src/content/lublin/types";
-import { TRAFFIC_LANES, chainIdsOf, projectOn } from "../src/content/traffic";
+import { chainIdsOf, projectOn, trafficLanes } from "../src/content/traffic";
+// The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
+const TRAFFIC_LANES = trafficLanes();
 
 /*
  * The streets' chains by stable id and their pieces by linear reference (ADR-0115 B3c5a, ISO 19148): a chain is

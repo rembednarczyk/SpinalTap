@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { bodiesOf } from "@seki/core";
-import { CITY_ROUTES, TRAFFIC_LANES, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, pointAt, projectOn } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, cityRoutes, pointAt, projectOn, trafficLanes } from "../src/content/traffic";
 import { RAMP_DOWN_X, RAMP_UP_X, alchemiaRampLanes, alchemiaRampRoutes, ownWayRoom, streetSegments } from "../src/content/traffic-ramp";
 import { DEPTAK_MOUTH } from "../src/content/traffic-deptak";
 import { P1, P1_CABINS, P1_RAMP, p1DriveFloor, p1RampY } from "../src/content/alchemia/parking";
 import { onRoad, surfacesAt } from "../src/content/lublin/roads";
 import { LUBLIN_STREET_PROPS } from "../src/content/lublin";
 import { vehiclePlan } from "../src/world/traffic";
+// The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
+const CITY_ROUTES = cityRoutes();
+const TRAFFIC_LANES = trafficLanes();
 
 /** Alchemia's P-1 in the street's traffic (ADR-0074 §4, G-491, G-510). */
 

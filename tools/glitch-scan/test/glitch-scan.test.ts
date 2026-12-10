@@ -216,7 +216,10 @@ import { WORLD_BARRIERS } from "../../../packages/sim/src/content/world-barriers
 import { crossingBands, inCrossingBand } from "../../../packages/sim/src/content/lublin/crossing-bands";
 import { alchemiaRampLanes, streetSegments } from "../../../packages/sim/src/content/traffic-ramp";
 import { rampCarsOffLane } from "./ramp-cars";
-import { CAR_MODELS, CITY_ROUTES, MIN_ROUTE, TRAFFIC_LANES, TRAFFIC_ROUTES, type TrafficRoute, chainIdsOf, pointAt, projectOn, roadHalfWidth } from "../../../packages/sim/src/content/traffic";
+import { CAR_MODELS, MIN_ROUTE, TRAFFIC_ROUTES, type TrafficRoute, chainIdsOf, cityRoutes, pointAt, projectOn, roadHalfWidth, trafficLanes } from "../../../packages/sim/src/content/traffic";
+// The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
+const CITY_ROUTES = cityRoutes();
+const TRAFFIC_LANES = trafficLanes();
 
 /**
  * The glitch scan (ADR-0054): the map's known kinds of glitch found over the whole city, each

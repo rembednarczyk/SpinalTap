@@ -1,11 +1,15 @@
 /**
- * The street's traffic net as the game makes it (ADR-0115 B3c5b): the routes (`TRAFFIC_ROUTES`), the lanes they are
- * joined from (`TRAFFIC_LANES`), each route's district (a patrol's beat, `routeDistrict`) and the patrol cars' graph of
+ * The street's traffic net as the game makes it (ADR-0115 B3c5b): the routes (`trafficRoutes`), the lanes they are
+ * joined from (`trafficLanes`), each route's district (a patrol's beat, `routeDistrict`) and the patrol cars' graph of
  * the lanes (`laneGraph`). It reads the simulation's modules: Node loads it through Vite's module runner over the
  * furniture of the same run (`props-build.ts`, `bakeTraffic`; G-745), the tests directly. `traffic-layer.ts` cuts
  * what it gives into the tiles' `traffic` layer and the table of routes.
+ *
+ * The routes and lanes are made here from the whole city, never read from the tiles the game reads (ADR-0115 B3c5c2,
+ * `TRAFFIC_ROUTES`). The graph is the game's over `TRAFFIC_ROUTES`: in `pnpm osm:props` the net the runner makes
+ * itself (`own`), in a test the tiles', which the test of the bake holds equal to the routes made here.
  */
-import { TRAFFIC_LANES, TRAFFIC_ROUTES, pointAt } from "../../../packages/sim/src/content/traffic";
+import { pointAt, trafficLanes, trafficRoutes } from "../../../packages/sim/src/content/traffic-net";
 import { laneGraph } from "../../../packages/sim/src/world/police-lanes";
 import { routeDistrict } from "../../../packages/sim/src/world/police-patrol";
 import type { TrafficNet } from "./traffic-layer.ts";
@@ -13,13 +17,14 @@ import type { TrafficNet } from "./traffic-layer.ts";
 /** The whole city's net, made by the game's own code. */
 export const trafficNet = (): TrafficNet => {
   const g = laneGraph();
+  const routes = trafficRoutes();
   return {
-    routes: TRAFFIC_ROUTES,
-    lanes: TRAFFIC_LANES,
-    districts: TRAFFIC_ROUTES.map(routeDistrict),
+    routes,
+    lanes: trafficLanes(),
+    districts: routes.map(routeDistrict),
     graph: {
       nodes: g.nodes.map((n) => {
-        const p = pointAt(TRAFFIC_ROUTES[n.route]!.points, n.s);
+        const p = pointAt(routes[n.route]!.points, n.s);
         return { route: n.route, s: n.s, x: p.x, z: p.z };
       }),
       out: g.out.map((es) => es.map((e) => ({ to: e.to, cost: e.cost, length: e.length, arc: e.arc }))),

@@ -33,8 +33,8 @@ describe("the carriageway's reach beside a street's axis (ADR-0080)", () => {
   });
 
   it("moving the asphalt's edge by 5 cm moves no lane", async () => {
-    const { TRAFFIC_LANES } = await import("../src/content/traffic");
-    const before = TRAFFIC_LANES.map((r) => [r.id, r.points]);
+    const { trafficLanes } = await import("../src/content/traffic");
+    const before = trafficLanes().map((r) => [r.id, r.points]);
     vi.resetModules();
     vi.doMock("../src/content/lublin/roads", async (original) => {
       const roads = await original<typeof Roads>();
@@ -44,6 +44,6 @@ describe("the carriageway's reach beside a street's axis (ADR-0080)", () => {
     const moved = await import("../src/content/traffic");
     vi.doUnmock("../src/content/lublin/roads");
     vi.resetModules();
-    expect(moved.TRAFFIC_LANES.map((r) => [r.id, r.points])).toEqual(before);
+    expect(moved.trafficLanes().map((r) => [r.id, r.points])).toEqual(before);
   });
 });

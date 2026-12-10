@@ -221,15 +221,21 @@ export const readCity = (dir = MAP_DIR, withProps = true): { readonly chunks: Lu
   return { chunks: placed.map((p) => p.chunk), props: ordered, ...(map.every((m) => m !== undefined) ? { map } : {}) };
 };
 
-/** The traffic's net as the tiles hold it (ADR-0115 B3c5b): the table of routes and every tile's `traffic` layer, in the index's order. */
-export const readTraffic = (dir = MAP_DIR): { readonly table: RouteTable; readonly tiles: readonly (TrafficTile & { readonly id: string })[] } => {
+/** The traffic's table of routes (`traffic-routes.json`), its format checked. */
+export const readRoutes = (dir = MAP_DIR): RouteTable & { readonly format: number } => {
   const text = textOf(routesFile(dir));
   if (text === undefined) throw new Error(`${relative(REPO, routesFile(dir))}: missing; run pnpm osm:props`);
   const table = JSON.parse(text) as RouteTable & { format: number };
   if (table.format !== MAP_TILE_FORMAT) throw new Error(`map/${MAP_TRAFFIC_ROUTES_FILE}: map tile format ${table.format}, this reader reads ${MAP_TILE_FORMAT}`);
+  return table;
+};
+
+/** The traffic's net as the tiles hold it (ADR-0115 B3c5b): the table of routes and every tile's `traffic` layer, in the index's order. */
+export const readTraffic = (dir = MAP_DIR): { readonly table: RouteTable; readonly tiles: readonly (TrafficTile & { readonly id: string })[] } => {
+  const table = readRoutes(dir);
   const tiles = readIndex(dir).tiles.map((t) => ({ id: t.id, ...(readLayer(t.id, "traffic", dir) as unknown as TrafficTile) }));
   return { table, tiles };
 };
 
 /** `MapTileSyncPort` over the disk: the tests' and tools' side of the port the game fetches through. */
-export const diskTilePort = (dir = MAP_DIR): MapTileSyncPort => ({ index: () => readIndex(dir), load: (id, layer) => readLayer(id, layer, dir) });
+export const diskTilePort = (dir = MAP_DIR): MapTileSyncPort => ({ index: () => readIndex(dir), load: (id, layer) => readLayer(id, layer, dir), routes: () => readRoutes(dir) });

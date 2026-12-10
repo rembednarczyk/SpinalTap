@@ -2079,6 +2079,63 @@ B3c5c zmienia systemy symulacji (ruch, ciała, policja), więc dzieli się na kr
 - Symulacja poza zasięgiem uproszczona do rozkładu (LOD symulacji, „off-screen simulation” w Mass i City Sample): pojazd na duchu to trasa i miara z rozkładu, bez punktu. W c1 jest tylko kształt ducha, a systemy dochodzą w c3.
 - Ghost (PoEAA, Lazy Load) jak chunki `MapTileRegistry`: błąd z nazwą zamiast innej wartości.
 
+#### Wykonanie (B3c5c2, 10.12)
+**Decyzja o porcie (architekt).** `MapTilePort` i `MapTileSyncPort` dostają wąską metodę `routes()`, a nie ogólne `file(name)` (Interface Segregation, jak `load` dla warstw). Tabela tras to jedyny plik obok indeksu, który gra trzyma cały, i żaden czytelnik kafli nie pyta o inny plik po nazwie. Ogólne `file(name)` otwierałoby port na dowolne pliki katalogu mapy, bez typu i bez kontroli, który plik jest którym. Mocnego powodu przeciw nie znalazłem.
+- Port gry (`map-tiles-fetch.ts`) pobiera tabelę pod adresem ze skrótem (`?v=`, jak warstwy) i przyjmuje ją tylko wtedy, gdy rozmiar i SHA-256 tekstu są równe `index.routes`. Inna tabela dałaby węzłom grafu w kaflach indeksy tras innego miasta. Skrót liczy własny SHA-256 w czystym JS (`sha256.ts`, FIPS 180-4) na każdej stronie, bo strona otwarta po zwykłym HTTP z innego hosta niż localhost (telefon w sieci lokalnej) nie ma `crypto.subtle`, a jedna droga to jedna droga w testach. Tabela ma 26,6 kB i liczy się 0,5 ms (2,6 MB: 43 ms). Pytanie o tabelę przed indeksem to błąd.
+- Port dysku (`diskTilePort`, `readRoutes`) czyta tabelę i sprawdza format.
+
+**Rozwiązanie.**
+- **Slot ruchu** (`content/lublin/traffic-slot.ts`, jak `tile-slot.ts`: `globalThis`, bez importów w czasie działania). Trzyma źródło sieci:
+  - `net`: czytnik, który gra otworzyła (`boot.ts` przez `openMapTiles`);
+  - `tiles`: pliki wszystkich kafli z dysku (`tiles-install.ts`: testy i narzędzia), z których symulacja przy pierwszym użyciu robi czytnik;
+  - `own`: sieć narzędzia liczona przez nie samo w jego grafie modułów (`osm:props`, który piecze kafle, więc nie może ich czytać).
+- **`TrafficLayers`** (`content/lublin/traffic-layers.ts`) to czytnik `TrafficTiles` z c1, kawałki kafli w pamięci dla czytelników odcinków przy punkcie i pierścień. `TrafficTiles` ma 20 członów (granica zapadki ADR-0031), więc nic do niego nie doszło.
+- **Pierścień warstwy `traffic`** (`TrafficRing`, tylko indeks i tabela) jest szerszy niż pierścień treści:
+  - kafle z trasami, których kawałki dochodzą na `LANE_READ_REACH` (3 m) do chunka kafla treści;
+  - każdy kafel trasy, której pudełko z tabeli leży w `TRAFFIC_RANGE.high.radius` (260 m) od gracza (domknięcie). Trasa jezdna zostaje do ćwierci kafla dalej (histereza).
+
+  `TRAFFIC_RANGE` przeszło do lekkiego `traffic-lane.ts`, żeby pierścień nie ładował sieci.
+- **Pudełko kawałków kafla** to pudełko jego chunków powiększone o `PIECE_OVERHANG` (2,5 m; zmierzone najwięcej 2,03 m, test pilnuje każdego kawałka). Pudełko jest wypukłe, więc leżą w nim też odcinki kawałków.
+- **`openMapTiles`** pobiera razem z indeksem tabelę tras. Bez punktu bierze warstwy `traffic` wszystkich kafli. Z punktem bierze warstwy pierścienia wokół kafli treści, gdy przyjdzie tabela.
+- **`enterMapTiles(held, port, ids, traffic)`**: warstwa `traffic` to trzecia warstwa wejścia kafla treści, gdy jeszcze jej nie ma. Kafle samej warstwy ruchu (`TrafficLayers.toEnter`) wchodzą osobno. Każda warstwa jest pobierana raz. Kafel, którego warstwa nie przyszła, zostaje poza pamięcią z treścią i jest nazwany ponownie (Retry), jak treść. `openMapTiles` zwraca `HeldTiles` (`registry`, `traffic`).
+- **`TRAFFIC_ROUTES = trafficNet().routes`**: import gry nie liczy sieci. `TRAFFIC_LANES`, `JUNCTION_ROUTES` i `CITY_ROUTES` nie są już liczone przy imporcie; testy i pieczenie biorą je z funkcji `traffic-net.ts`. `@seki/sim` wystawia `TRAFFIC_ROUTES` zamiast `trafficRoutes`.
+- **Czytelnicy odcinków przy punkcie** (`byLane` aut zaparkowanych, `onCarLane` tłumu, `nearCarLane` barier) biorą kawałki kafli, których pudełko leży w ich zasięgu od punktu (`tilesNear`, odległość euklidesowa). Każdy kafel ma własną siatkę odcinków, liczoną przy pierwszym pytaniu w jego pobliżu (`perTilePieces`). Kafel, który jest potrzebny, a nie ma go w pamięci, daje błąd z nazwą, nigdy odpowiedzi „brak pasa”. Pytanie dalej niż `LANE_READ_REACH` też jest błędem, bo pierścień takiego zasięgu nie trzyma.
+- **Równość z main bez wyjątku.** Odległość trasy w `projectOn` to minimum po jej odcinkach liczonych tym samym wzorem, więc pytanie po odcinkach kawałków daje ten sam wynik logiczny. Odcinki z `streetSegments` (rampa P-1) dzielą się odcinek po odcinku, a `ownWay` jest w tabeli.
+- **Narzędzia.**
+  - `traffic-bake.ts` liczy trasy i pasy z całego miasta (`trafficRoutes`, `trafficLanes`). Graf liczy nad `TRAFFIC_ROUTES`: w `osm:props` to sieć własna przebiegu, w teście sieć z kafli, którą test pieczenia trzyma równą sieci liczonej.
+  - `props-build.ts` ustawia źródło `own`, jeśli nic go nie ustawiło. Tłum (`crowd-clear`) omija więc pasy sieci tego przebiegu, jak dotąd.
+  - `tables:check` jest zgodny (67 tablic), więc `osm:props` daje te same bajty.
+
+**Warunki kuratora i weryfikatora.**
+- W1 (k1528, kb3c5c1): test „gives the game the table's routes over the tiles round the start…” (`traffic-layers.test.ts`). Rejestr wokół startu ma kafle nabrzeża poza pamięcią, a czytnik ma pierścień startu. Moduł gry `content/traffic` jest ładowany na nowo nad nimi. `TRAFFIC_ROUTES` ma id i kolejność main, dzielnice z tabeli są równe `routeDistrict` main, a trasy jezdne są równe main. Każda trasa w zasięgu ruchu od startu jest jezdna, a reszta to duchy. Test aut zaparkowanych nad rejestrem wokół startu (`tile-registry-parked.test.ts`) nie podmienia już sieci (`vi.mock` usunięty): `byLane` czyta kafle. Dzielnice na ścieżce gry wejdą z rewirami w c4.
+- W2 (kb3c5c1): test „answers near any point of every tile as main…”. Dla każdego z 16 kafli czytnik ma tylko pierścień tego kafla. W ponad 50 000 punktów nad jego chunkami (siatka 4,1 m i punkty wokół kawałków sąsiadów w zasięgu czytelników) `byLane` (2,3 i 2,425 m), `onCarLane` i `nearCarLane` (1,3 i 1,5 m) są równe kodowi main nad całymi trasami. W ponad 50 punktach odpowiedź „pas” pochodzi tylko z kafla sąsiada, a czytnik bez pierścienia rzuca błąd z nazwą brakującego kafla.
+- `piecesMeet` sprawdza też, że ostatni kawałek kończy się na długości trasy z tabeli (`to === length`; dziś równe co do bitu dla 109 tras).
+- Wejście kafla do `TrafficTiles` jest całe albo żadne (poprawka po weryfikacji vb3c5c2): trasy, które kafel domyka, są sprawdzane (`piecesMeet`) przed dopisaniem czegokolwiek z warstwy. Warstwa z uciętym kawałkiem rzuca i zostawia kafel poza pamięcią, a ponowienie z poprawną warstwą daje trasę równą main. Wcześniej kafel zostawał oznaczony jako wczytany i trasa zostawała duchem na zawsze.
+- `TrafficTiles` bez nowych członów; nowe pola są w `TrafficLayers` i `TrafficRing`.
+- Duch: systemy go nie logują; czytelnicy przy punkcie czytają z ducha tylko pola tabeli (`use`, `ownWay`).
+- Kolejność w trzech procesach: `traffic-order.test.ts` uruchamia trzy procesy node (`fixtures/traffic-order-make.mjs`, moduły gry przez module runner Vite). Każdy ma połowę kafli przy ładowaniu modułów gry (trasy-duchy), pyta czytelników, a resztę wpuszcza we własnej kolejności (indeks, odwrotna, co drugi). Skrót tras, dzielnic, grafu i odpowiedzi czytelników jest jeden i równy skrótowi sieci liczonej w teście z całego miasta.
+
+**Sondy mutacyjne** (`b3c5c2/mutate.py` w scratchpadzie): 16 sond, każda sama, jej testy uruchomione, plik przywrócony. Czerwone: `TRAFFIC_ROUTES` z sieci liczonej z chunków w pamięci (W1), trasy w kolejności przyjścia kafli, kafel potrzebny i nieobecny pominięty zamiast błędu, pierścień bez nawisu kawałków, kafle przy punkcie tylko z własnego kafla, `PIECE_OVERHANG` 1 m, `byLane` z pasami dostaw, `onCarLane` bez `ownWay`, `nearCarLane` bez ostatniego odcinka kawałka, pierścień bez domknięcia tras, bez histerezy, warstwa, która nie przyszła, nienazwana ponownie, treść wpuszczona mimo braku warstwy `traffic`, port sprawdzający sam rozmiar, `piecesMeet` bez końca trasy. Jedna sonda (czytnik liczący sieć z chunków przez `require`) nie dała się zbudować w ESM i jest wyłączona; tę samą drogę łapie pierwsza. Sonda „bez domknięcia” była najpierw zielona: przy starcie domknięcie nie dodaje kafli ponad sąsiadów treści. Doszedł test domknięcia z środka każdego kafla bez kafli treści i sonda jest czerwona.
+
+**Pomiary** (mapa 0,95 km², 16 kafli, 109 tras):
+- Import `@seki/sim` w teście (node, mediana 7 przebiegów na zmianę): z siecią liczoną przy imporcie (droga main, źródło `own`) 770 ms, z siecią z kafli 143 ms. `openMapTiles` z dysku (indeks, tabela tras, wszystkie warstwy) 63 ms.
+- Pierścień warstwy `traffic` (`ring-stats.py`): start 12 kafli treści i 12 kafli ruchu, 87 ze 109 tras jezdnych, 32 trasy w zasięgu ruchu; samo domknięcie bez sąsiadów treści to 8 kafli. Nabrzeże: 6 kafli treści, 9 kafli ruchu (+2_0, 2_1, 2_2).
+- W4 zmierzone już teraz: w trzech punktach (start, nabrzeże, koniec nabrzeża) i trzech zasięgach treści żadna trasa jezdna w zasięgu nie ma `then` do ducha.
+- Pamięci sterty nie zmierzyłem wiarygodnie (bez `gc` w wątku testu wyniki skaczą o ±20 MB).
+
+**Wzorce i różnice.**
+- Ports and Adapters (Cockburn): `routes()` w porcie core, dwa adaptery (fetch, dysk). Różnica: kontrola skrótu i rozmiaru jest w adapterze gry, a nie w porcie, bo tylko sieć może dać inny plik.
+- Repository (Fowler, PoEAA) dla tabeli tras: `TrafficTiles` daje trasy po id i indeksie, a skąd przyszły, wie tylko port.
+- Streaming z pierścieniami (World Partition w Unreal Engine 5, warstwy danych w czasie działania): warstwa `traffic` ma własny, szerszy pierścień niż treść. Różnica: pierścień to nie promień, tylko domknięcie tras w zasięgu ruchu (jednostką ruchu jest cała trasa z jednym rozkładem) i sąsiedzi kafli treści w zasięgu czytelników.
+- Virtual Proxy i duch (PoEAA, Lazy Load): trasa bez wszystkich kafli to duch jak w c1. Odczyt przy punkcie bez kafla to błąd z nazwą, jak chunk-duch `MapTileRegistry`.
+- Spatial Partition (Nystrom, „Game Programming Patterns”) w dwóch poziomach: pudełka kafli i siatka odcinków w kaflu, jak `chunksNearPoint` i `perChunk` (B3c2b).
+
+**Czego c2 nie robi.**
+- Gra przy starcie dalej wczytuje całe miasto (`installMapTilesAsync`), bo systemy (`traffic-system` z `boxes` przy imporcie, ciała pojazdów, policja) czytają punkty wszystkich tras. To krok c3 i c4.
+- Strumieniowania w czasie gry (`toEnter` z pętli sesji) jeszcze nie ma. To krok B3c6.
+- Rewiry i `routeDistrict` czytają `ROAD_CHAINS` (krok c4).
+- Mapa miasta (`buildCityMap`) czyta jeszcze `ground` czterech chunków: pomosty pod grupami sceny Krakowskiego (`krakowskie-1-0`, wysokość `DISTRICT_M0_PROPS` przez `groundY`), nawierzchnie pod autami myjni (`krakowskie-2-0` i `krakowskie-2-1`, `onPaving` i `surfaceLiftAt`) i pomosty, które czyta sama mapa przez `groundAt`, odróżniając pomost od bloku (`stare-miasto-1-0`, `city-map.ts`). Na main zasłaniała to sieć liczona przy imporcie, która wcześniej wypełniła leniwe wysokości. `city-map-layer.test.ts` dopuszcza dokładnie te cztery odczyty i je nazywa. Sam przenos pomostów do warstwy `map` nie wystarczy: przed c3 warstwa gry mapy jest pieczona albo chunki scen są w pierścieniu treści (warunek kuratora W5a).
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.

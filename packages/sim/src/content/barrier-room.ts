@@ -17,7 +17,7 @@ import { GAME_STREET, type StreetSource, WORLD_STREET_PROPS, clearOfGame, street
 import { inBuilding } from "./lublin/places";
 import { BODY_RADIUS, WALKER_SIDE } from "./walker-size";
 import { SegmentGrid } from "./segment-grid";
-import { trafficRoutes } from "./traffic-net";
+import { perTilePieces, trafficNet } from "./traffic-source";
 import { lazy } from "./lazy";
 
 /**
@@ -61,8 +61,8 @@ export const pointsOf = (flat: readonly number[]): Pt[] => {
   return out;
 };
 
-/** The crowd's lanes and the car lanes as grids of segments, made on the first barrier tested (ADR-0114 E1b). */
-const grids = lazy(() => {
+/** The crowd's lanes as a grid of segments, made on the first barrier tested (ADR-0114 E1b). */
+const crowdGrid = lazy(() => {
   const crowd = new SegmentGrid();
   for (const l of crowdLanes()) {
     l.points.forEach((p, k) => {
@@ -70,15 +70,26 @@ const grids = lazy(() => {
       crowd.add({ x: p[0], z: p[1] }, { x: q[0], z: q[1] });
     });
   }
+  return crowd;
+});
+
+/** A map tile's segments of the car lanes (the deliveries' too), made the first time a barrier near it is tested (ADR-0115 B3c5c2). */
+const carGrid = perTilePieces((t) => {
   const cars = new SegmentGrid();
-  for (const r of trafficRoutes()) {
-    r.points.slice(1).forEach((p, k) => {
-      const a = r.points[k] as readonly [number, number];
+  for (const { points } of t.pieces) {
+    points.slice(1).forEach((p, k) => {
+      const a = points[k] as readonly [number, number];
       cars.add({ x: a[0], z: a[1] }, { x: p[0], z: p[1] });
     });
   }
-  return { crowd, cars };
+  return cars;
 });
+
+/** Is (x, z) closer than `r` to a car lane's line, in the tiles near it? */
+export const nearCarLane = (x: number, z: number, r: number): boolean =>
+  trafficNet()
+    .tilesNear(x, z, r)
+    .some((t) => carGrid(t).near(x, z, r));
 
 /**
  * A chunk's flights as a grid of segments (ADR-0115 B3c2b): the ramps of those it lists first and the lines of all it
@@ -286,9 +297,9 @@ export const barrierBlocked = (x: number, z: number, half = 0, dir?: GroundPoint
   inBuilding(x, z) ||
   !clearOfGame(x, z, 0.3 + half) ||
   inDoorWay(x, z, half) ||
-  grids().crowd.near(x, z, CROWD_ROOM + half, dir) ||
-  grids().crowd.near(x, z, CROWD_LINE + half) ||
-  grids().cars.near(x, z, CAR_ROOM + half) ||
+  crowdGrid().near(x, z, CROWD_ROOM + half, dir) ||
+  crowdGrid().near(x, z, CROWD_LINE + half) ||
+  nearCarLane(x, z, CAR_ROOM + half) ||
   (!stepEdge && nearFlight(x, z, FLIGHT_ROOM + half, dir)) ||
   byDeck(x, z) ||
   (!stepEdge && onStepsOrZebra(x, z, half)) ||
