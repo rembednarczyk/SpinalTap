@@ -86,7 +86,7 @@ describe("a wheel strikes the lying only on its own floor (G-1196)", () => {
     const wheels: number[] = [];
     const ctx = { dt: 1 / 60, bus: { emit: (_: string, e: { wheel: number }) => wheels.push(e.wheel) } } as unknown as SimContext;
     const e = { id: 7 as EntityId, position: { x: 0, y: bodyY, z: 0 } } as Entity;
-    const lying: Lying[] = [{ e, a: { x: -0.85, z: 0 }, b: { x: 0.85, z: 0 }, y: bodyY }];
+    const lying: Lying[] = [{ e, a: { x: -0.85, z: 0 }, b: { x: 0.85, z: 0 }, y: bodyY, ya: bodyY, yb: bodyY }];
     const ground: CarGround = { heightAt: (x, z) => h(x, z) };
     const car = newCar("sedan", 0, h(0, -5), -5, 0);
     car.vel = { x: 0, y: 0, z: 6 };
