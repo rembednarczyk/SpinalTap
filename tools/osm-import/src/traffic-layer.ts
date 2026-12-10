@@ -11,12 +11,16 @@
  *
  * Pattern: the lanes baked in the editor and only read in the game, as ZoneGraph's in Unreal Engine 5 (MassTraffic);
  * unlike it the whole net is baked at once, so a route runs over the tiles' edges with no joining when they load.
- * Native node: type imports of the simulation only (and `road-chains.ts`, pure), as `tile-files.ts`.
+ * Native node: type imports of the simulation only (and `traffic-pieces.ts`, pure: the join of a route from its
+ * pieces, the game's reader's own), as `tile-files.ts`.
  */
 import { createHash } from "node:crypto";
 import { MAP_TILE_FORMAT, MAP_TILE_SIZE, type MapTileEntry, mapTileAt, mapTileId } from "../../../packages/core/src/ports/map-tile-port.ts";
 import type { Pt } from "../../../packages/sim/src/content/lublin/road-chains.ts";
-import type { RouteUse, TrafficRoute } from "../../../packages/sim/src/content/traffic-lane.ts";
+import type { TrafficRoute } from "../../../packages/sim/src/content/traffic-lane.ts";
+import { type RoutePiece, type RouteRow, type RouteTable, type TrafficTile, routeOfPieces } from "../../../packages/sim/src/content/lublin/traffic-pieces.ts";
+
+export type { RoutePiece, RouteRow, RouteTable, TrafficTile } from "../../../packages/sim/src/content/lublin/traffic-pieces.ts";
 
 type Range = readonly [number, number];
 
@@ -43,50 +47,6 @@ export interface TrafficNet {
   /** Each route's district (`routeDistrict`: its first street's), null with none. */
   readonly districts: readonly (string | null)[];
   readonly graph: { readonly nodes: readonly NetNode[]; readonly out: readonly (readonly NetEdge[])[] };
-}
-
-/** A route in the table of routes: all of it but its geometry, which the tiles hold. */
-export interface RouteRow {
-  readonly id: string;
-  readonly use: RouteUse;
-  readonly street: string;
-  readonly length: number;
-  readonly speed: number;
-  readonly vehicles: number;
-  readonly district: string | null;
-  /** Its points' box, `[minX, minZ, maxX, maxZ]`, out to the centimetre. */
-  readonly box: readonly [number, number, number, number];
-  /** The tiles of its pieces, in their order along it. */
-  readonly tiles: readonly string[];
-  readonly ring?: true;
-  readonly then?: { readonly route: number; readonly s: number };
-  readonly ownWay?: readonly Range[];
-  readonly models?: TrafficRoute["models"];
-}
-
-/** A piece of a route in a tile: from its point `at` to the next piece's first, `from` and `to` metres along the route. */
-export interface RoutePiece {
-  readonly route: string;
-  readonly from: number;
-  readonly to: number;
-  readonly at: number;
-  readonly points: readonly Pt[];
-  readonly stops: readonly number[];
-  readonly turns?: readonly Range[];
-  readonly arcs?: readonly Range[];
-}
-
-/** A tile's `traffic` layer: its pieces of routes, the graph's nodes on them (`[id, route, s, x, z]`) and the edges out of those (`[from, to, cost, length, arc]`). */
-export interface TrafficTile {
-  readonly pieces: readonly RoutePiece[];
-  readonly nodes: readonly (readonly [number, number, number, number, number])[];
-  readonly edges: readonly (readonly [number, number, number, number, readonly Pt[] | null])[];
-}
-
-/** The table of routes, with the net's fingerprints (`netFingerprint`). */
-export interface RouteTable {
-  readonly fingerprint: { readonly routes: string; readonly lanes: string };
-  readonly routes: readonly RouteRow[];
 }
 
 type Chunk = MapTileEntry["chunks"][number];
@@ -236,35 +196,7 @@ export const bakeTraffic = (net: TrafficNet, tiles: readonly Tile[]): { table: R
 export const netFromTiles = (table: RouteTable, tiles: readonly TrafficTile[]): { routes: TrafficRoute[]; districts: (string | null)[]; graph: TrafficNet["graph"] } => {
   const byRoute = new Map<string, RoutePiece[]>();
   for (const t of tiles) for (const p of t.pieces) byRoute.set(p.route, [...(byRoute.get(p.route) ?? []), p]);
-  const once = (lists: readonly (readonly Range[] | undefined)[]): Range[] | undefined => {
-    if (lists.every((l) => l === undefined)) return undefined;
-    const out: Range[] = [];
-    for (const l of lists) for (const r of l ?? []) if (!out.some((o) => o[0] === r[0] && o[1] === r[1])) out.push(r);
-    return out;
-  };
-  const routes = table.routes.map((row): TrafficRoute => {
-    const pieces = [...(byRoute.get(row.id) ?? [])].sort((a, b) => a.from - b.from);
-    const points: Pt[] = [];
-    for (const p of pieces) p.points.forEach((pt, k) => (points[p.at + k] = pt));
-    const turns = once(pieces.map((p) => p.turns));
-    const arcs = once(pieces.map((p) => p.arcs));
-    return {
-      id: row.id,
-      street: row.street,
-      use: row.use,
-      points,
-      length: row.length,
-      speed: row.speed,
-      vehicles: row.vehicles,
-      stops: pieces.flatMap((p) => p.stops),
-      ...(turns ? { turns } : {}),
-      ...(arcs ? { arcs } : {}),
-      ...(row.ownWay ? { ownWay: row.ownWay } : {}),
-      ...(row.ring ? { ring: row.ring } : {}),
-      ...(row.then ? { then: row.then } : {}),
-      ...(row.models ? { models: row.models } : {}),
-    };
-  });
+  const routes = table.routes.map((row) => routeOfPieces(row, byRoute.get(row.id) ?? []));
   const nodes: NetNode[] = [];
   const out: NetEdge[][] = [];
   for (const t of tiles) {
