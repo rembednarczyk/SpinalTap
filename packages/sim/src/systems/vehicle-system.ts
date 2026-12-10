@@ -370,7 +370,7 @@ export const createVehicleSystem = (): System => {
         const wall = collideSolids(ctx, e.car);
         const traffic = collideTraffic(ctx, e.car, e.id);
         collideBodies(ctx, e.car, e.id);
-        runOverLying(ctx, e.car, e.id, lying);
+        runOverLying(ctx, e.car, e.id, lying, ground);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
         const speed = Math.max(wall, traffic.speed, e.car.hover?.hard ?? 0);
         if (speed > TAP_SPEED) {

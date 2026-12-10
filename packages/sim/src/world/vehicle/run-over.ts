@@ -28,6 +28,8 @@ const HALF_LENGTH = 0.85;
 const REACH = 6;
 /** A wheel slower than this over the road (m/s) rolls onto a body without a blow: a car creeping, settling or rocking on its springs. */
 export const ROLLING = 0.3;
+/** A body lying farther than this over or under a wheel's floor (m) is on another floor: a deck over or under the road, the bed under open water. */
+const LEVEL = 0.5;
 
 /** Someone lying where a wheel may go over them, with their axis on the ground. */
 export interface Lying {
@@ -86,6 +88,9 @@ const betweenSegments = (p0: Lying["a"], p1: Lying["a"], a: Lying["a"], b: Lying
   return Math.min(toSegment(p0.x, p0.z, a, b), toSegment(p1.x, p1.z, a, b), toSegment(a.x, a.z, p0, p1), toSegment(b.x, b.z, p0, p1));
 };
 
+/** Someone lying on the floor at height `floor` under a wheel, not on a floor over or under it (G-1196). */
+const onFloor = (l: Lying, floor: number): boolean => Math.abs(l.y - floor) <= LEVEL;
+
 /** The ground with the lying bodies on it as bumps (a raised cosine across each), for the wheels' springs. */
 export const bumpyGround = (g: CarGround, lying: readonly Lying[]): CarGround => {
   if (lying.length === 0) return g;
@@ -95,7 +100,7 @@ export const bumpyGround = (g: CarGround, lying: readonly Lying[]): CarGround =>
       const h = g.heightAt(x, z, from);
       let bump = 0;
       for (const l of lying) {
-        if (Math.abs(l.y - h) > 0.5) continue;
+        if (!onFloor(l, h)) continue;
         const d = toSegment(x, z, l.a, l.b);
         if (d < BUMP.radius) bump = Math.max(bump, BUMP.height * Math.cos((Math.PI * d) / (2 * BUMP.radius)) ** 2);
       }
@@ -112,9 +117,10 @@ export const bumpyGround = (g: CarGround, lying: readonly Lying[]): CarGround =>
  * `ROLLING` or faster. A wheel on the body when the car first sees it there (it fell, was put down or
  * landed by a standing car), or creeping onto it slower, is on it without a blow, so the jolt of
  * the bump appearing under a standing car strikes nobody. A wheel stays on the body till it is a
- * margin farther off than it came on; off it, it may strike it again on another pass.
+ * margin farther off than it came on; off it, it may strike it again on another pass. A wheel over
+ * a body on another floor of `ground` (G-1196) is not on it, as its springs feel no bump there.
  */
-export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lying: readonly Lying[]): void => {
+export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lying: readonly Lying[], ground: CarGround): void => {
   if (car.wheels.length === 0 || lying.length === 0) {
     delete car.under;
     return;
@@ -138,6 +144,8 @@ export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lyi
       // On it from within the bump's reach; off it only past a margin more (hysteresis: a wheel at the body's end does not strike twice).
       const on = was & (1 << i);
       if (betweenSegments(before, now, l.a, l.b) >= BUMP.radius + TYRE_HALF + (on ? RELEASE : 0)) continue;
+      // Its floor as its spring sees it from the mount: a deck over the body or open water over the bed is not the body's floor.
+      if (!onFloor(l, ground.heightAt(now.x, now.z, car.pos.y + m.y))) continue;
       mask |= 1 << i;
       if (!on && known !== undefined && Math.hypot(v.x, v.z) >= ROLLING) wheelOver(ctx, self, l.e, i, speed, { x: now.x, y: l.y, z: now.z });
     }
