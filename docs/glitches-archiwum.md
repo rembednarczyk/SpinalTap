@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1200 Wysokość ciała ogłuszonego na rampie P-1 może brać grunt bez brył (GroundField) zamiast nawierzchni rampy
+- Ważność: S3 · Zasięg: ciała ogłuszone ciosem albo strzałem na rampie P-1 i innych bryłach nad gruntem (podejrzenie)
+- Opis: Z weryfikacji G-1196 (v1546), niesprawdzone: GroundField.heightAt leży pod rampą P-1 o 2,6-6 m niżej niż jej powierzchnia. Rzut autem kładzie ciało dobrze (sinkHeightAt), ale nie wiadomo, czy ogłuszenie ciosem albo strzałem przelicza wysokość przez sam GroundField. Jeśli tak, ciało wpada pod rampę, a od G-1196 auto przestaje je najeżdżać. Do potwierdzenia sondą (sonda weryfikatora na żywej symulacji w Alchemii się zawiesiła).
+- Status: odrzucone (10.12, sonda łowcy): obalone. Cios i strzał nie ogłuszają w sim; takedown nie zmienia y (różnica z nawierzchnią rampy P-1 0,000 m, takedown-system.ts:144, :173); rzut autem ląduje na nawierzchni rampy (strike-run.ts:89 feetUnder, różnica 0,00); auto najeżdża ciało na rampie (koła 0-3, zdrowie 0), a ciało 2,5 m pod rampą nie jest najeżdżane (G-1196 działa). Poboczne, niezmierzone: crime-scenes.ts:85, street-scenes.ts:28,61 i micro-events.ts:44 stawiają ciała na heightAt bez brył; brak dowodu, że sceny trafiają na wiadukt albo rampę. Do rozważenia: przypadek rampy P-1 w run-over-level.test.ts; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: ciało ogłuszone ciosem i strzałem na rampie P-1 leży na nawierzchni rampy (|Δ| < 0,1 m), auto je najeżdża
+
 ### G-1198 Auto zjeżdżające przodem z uskoku przyjmuje krawędź w pudło między rzędami punktów nadwozia, obrót na koła przeciąga je przez uskok
 - Ważność: S3 · Zasięg: auto na kołach zjeżdżające przodem z uskoku (krawędź tarasu, nabrzeże, rampa)
 - Opis: Z G-1195: sedan w ugięciu statycznym, uskok 1,5 i 3 m, gaz 0,2-0,5 przez 1 s: krawędź uskoku w pudle 0,63-0,68 m (na main i po G-1195), bo rzędy punktów skidPoints są tylko z przodu, w środku i z tyłu (2,25 m); potem stepRighting (kinematyczny, bez kontaktów) przeciąga narożniki przez uskok na 0,14-0,57 m. Przy poprawce: skidPoints liczone raz na model (dziś 24-48 punktów w każdym podkroku), koszt gęstych punktów ok. +70 µs na auto na ziemi miasta (v1542).
