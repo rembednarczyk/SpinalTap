@@ -3022,6 +3022,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine (water), sim
 - Test przyjęcia: zrzut ujścia W-3 nocą i w dzień bez widocznego szwu i krawędzi mgły
 
+### G-1187 RESYNC ruchu skacze w stojące auto gracza
+- Ważność: S3 · Zasięg: auto gracza zostawione na pasie ruchu poza wzrokiem gracza
+- Opis: Raport B3c5a (10.12): freeFor i clearOfBodies (traffic-system.ts, drive) nie widzą bytów car: furgonetka 3001608, trasa 50, ziarno 3 (gałąź feat/mapa-kafle-b3c5): s 92,4 -> 132,5 w jednym kroku, w auto gracza; admit niesprawdzony
+- Status: w PR #1514; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto ruchu nie ląduje skokiem RESYNC w aucie gracza (traffic-player-car z ziarnem 3)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
