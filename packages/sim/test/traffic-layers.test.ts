@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MAP_TILE_DRAW_RADIUS, MAP_TILE_SIZE, MAP_TRAFFIC_ROUTES_FILE, type MapTileBounds, type MapTilePort, mapTilesWithin } from "@seki/core";
+import { MAP_TILE_DRAW_RADIUS, MAP_TILE_SIZE, MAP_TRAFFIC_ROUTES_FILE, type MapTileBounds, type MapTileIndex, type MapTilePort, mapTilesWithin } from "@seki/core";
 import type * as Traffic from "../src/content/traffic";
 import { trafficRoutes } from "../src/content/traffic-net";
 import type { Pt } from "../src/content/lublin/road-chains";
@@ -7,10 +7,10 @@ import { TRAFFIC_RANGE, type TrafficRoute } from "../src/content/traffic-lane";
 import { byLane } from "../src/content/parked-cars";
 import { onCarLane } from "../src/content/crowd";
 import { nearCarLane } from "../src/content/barrier-room";
-import { routeDistrict } from "../src/world/police-patrol";
+import { routeDistrict } from "../src/content/traffic-rows";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
-import { LANE_READ_REACH, PIECE_OVERHANG, TrafficLayers, TrafficRing } from "../src/content/lublin/traffic-layers";
+import { ASK_OVERHANG, LANE_READ_REACH, PIECE_OVERHANG, TrafficLayers, TrafficRing } from "../src/content/lublin/traffic-layers";
 import { enterMapTiles, openMapTiles } from "../src/content/lublin/tiles";
 import type { RouteRow, TrafficTile } from "../src/content/lublin/traffic-pieces";
 import { INDEX, START, load, overRegistry, read } from "./fixtures/tile-registry";
@@ -39,6 +39,18 @@ afterEach(() => {
   setTrafficSource(SOURCE);
   vi.resetModules();
 });
+
+/** How far (x, z) lies from a route's box in the table. */
+const offBox = (box: RouteRow["box"], x: number, z: number): number => Math.hypot(Math.max(box[0] - x, 0, x - box[2]), Math.max(box[1] - z, 0, z - box[3]));
+
+/** The middle of each tile and every quarter tile over the map: where the ring's closures are held to (W4, W3). */
+const gridPoints = (): [number, number][] => {
+  const all = INDEX.tiles.flatMap((t) => t.chunks.map((c) => c.bounds));
+  const [minX, maxX, minZ, maxZ] = [Math.min(...all.map((b) => b.minX)), Math.max(...all.map((b) => b.maxX)), Math.min(...all.map((b) => b.minZ)), Math.max(...all.map((b) => b.maxZ))];
+  const points: [number, number][] = INDEX.tiles.map((t) => [(Math.min(...t.chunks.map((c) => c.bounds.minX)) + Math.max(...t.chunks.map((c) => c.bounds.maxX))) / 2, (Math.min(...t.chunks.map((c) => c.bounds.minZ)) + Math.max(...t.chunks.map((c) => c.bounds.maxZ))) / 2]);
+  for (let x = Math.floor(minX / 64) * 64; x <= maxX; x += MAP_TILE_SIZE / 4) for (let z = Math.floor(minZ / 64) * 64; z <= maxZ; z += MAP_TILE_SIZE / 4) points.push([x, z]);
+  return points;
+};
 
 /** Points over a tile's chunks: a grid, and round the points of the other tiles' pieces just past its chunks, at the readers' reaches. */
 const samplesOf = (chunks: readonly { readonly bounds: MapTileBounds }[], others: readonly TrafficTile[]): Pt[] => {
@@ -144,10 +156,7 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
   it("drives on from every route within the traffic's range along a whole one: at each tile's middle and every quarter tile, the closure alone and with the content's ring (W4)", () => {
     const ring = new TrafficRing(INDEX, TABLE);
     const radius = TRAFFIC_RANGE.high.radius;
-    const all = INDEX.tiles.flatMap((t) => t.chunks.map((c) => c.bounds));
-    const [minX, maxX, minZ, maxZ] = [Math.min(...all.map((b) => b.minX)), Math.max(...all.map((b) => b.maxX)), Math.min(...all.map((b) => b.minZ)), Math.max(...all.map((b) => b.maxZ))];
-    const points: [number, number][] = INDEX.tiles.map((t) => [(Math.min(...t.chunks.map((c) => c.bounds.minX)) + Math.max(...t.chunks.map((c) => c.bounds.maxX))) / 2, (Math.min(...t.chunks.map((c) => c.bounds.minZ)) + Math.max(...t.chunks.map((c) => c.bounds.maxZ))) / 2]);
-    for (let x = Math.floor(minX / 64) * 64; x <= maxX; x += MAP_TILE_SIZE / 4) for (let z = Math.floor(minZ / 64) * 64; z <= maxZ; z += MAP_TILE_SIZE / 4) points.push([x, z]);
+    const points = gridPoints();
     const ghosts: string[] = [];
     let on = 0;
     for (const [x, z] of points)
@@ -155,8 +164,7 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
         const held = new Set(ring.wanted(x, z, content));
         const whole = (i: number) => ring.rows[i]!.tiles.every((t) => held.has(t));
         ring.rows.forEach((r, i) => {
-          const [a, b, c, d] = r.box;
-          if (Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - z, 0, z - d)) > radius) return;
+          if (offBox(r.box, x, z) > radius) return;
           if (!whole(i)) ghosts.push(`${r.id} at ${x},${z}`);
           // Every route a vehicle at the end of this one drives on into, and on from that one's end.
           const seen = new Set([i]);
@@ -170,14 +178,78 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     expect(ghosts).toEqual([]);
     expect(points.length).toBeGreaterThan(INDEX.tiles.length * 16);
     expect(on).toBeGreaterThan(100);
-    // A route running on into one far off (the table changed so): that one's tiles come in with it, every one.
+    // A route running on into one far off (the table changed so): that one's tiles come in with it, every one, and so do
+    // those of a route the far one runs on into in turn, on tiles one step of the closure leaves out (kb3c5c3 U2).
     const rows = (TABLE as { routes: RouteRow[] }).routes;
     const from = rows.findIndex((r) => r.then !== undefined);
     const far = rows.findIndex((r) => r.tiles.every((t) => t.startsWith("9_") || t.startsWith("10_")));
-    const changed = new TrafficRing(INDEX, { ...(TABLE as object), routes: rows.map((r, i) => (i === from ? { ...r, then: { route: far, s: 0 } } : r)) });
     const [x, z] = [(rows[from]!.box[0] + rows[from]!.box[2]) / 2, (rows[from]!.box[1] + rows[from]!.box[3]) / 2];
-    expect(rows[far]!.tiles.some((t) => ring.wanted(x, z, []).includes(t))).toBe(false);
-    expect(rows[far]!.tiles.every((t) => changed.wanted(x, z, []).includes(t))).toBe(true);
+    const changed = (then: ReadonlyMap<number, number>) => new TrafficRing(INDEX, { ...(TABLE as object), routes: rows.map((r, i) => (then.has(i) ? { ...r, then: { route: then.get(i)!, s: 0 } } : r)) }).wanted(x, z, []);
+    const before = new Set(ring.wanted(x, z, []));
+    const oneStep = new Set(changed(new Map([[from, far]])));
+    expect(rows[far]!.tiles.some((t) => before.has(t))).toBe(false);
+    expect(rows[far]!.tiles.every((t) => oneStep.has(t))).toBe(true);
+    const next = rows.findIndex((r, i) => i !== far && i !== from && r.tiles.some((t) => !oneStep.has(t)));
+    expect(next).toBeGreaterThanOrEqual(0);
+    const twoSteps = changed(new Map([[from, far], [far, next]]));
+    expect([...rows[far]!.tiles, ...rows[next]!.tiles].filter((t) => !twoSteps.includes(t))).toEqual([]);
+  });
+
+  it("turns off every route within the traffic's range only into whole ones: every edge of the patrol cars' graph out of a node of theirs, at each tile's middle and every quarter tile (W3)", () => {
+    const ring = new TrafficRing(INDEX, TABLE);
+    const radius = TRAFFIC_RANGE.high.radius;
+    // The graph as the tiles hold it: each node's route and tile, the edges out of it.
+    const nodes = new Map<number, { route: number; tile: string }>();
+    const out = new Map<number, number[]>();
+    for (const [id, layer] of LAYERS) {
+      for (const [n, route] of (layer as TrafficTile).nodes) nodes.set(n, { route, tile: id });
+      for (const [from, to] of (layer as TrafficTile).edges) out.set(from, [...(out.get(from) ?? []), to]);
+    }
+    const onRoute = new Map<number, number[]>();
+    for (const [n, { route }] of nodes) onRoute.set(route, [...(onRoute.get(route) ?? []), n]);
+    const ghosts: string[] = [];
+    let across = 0;
+    for (const [x, z] of gridPoints())
+      for (const content of [[], mapTilesWithin(INDEX, x, z, MAP_TILE_DRAW_RADIUS)]) {
+        const held = new Set(ring.wanted(x, z, content));
+        const whole = (i: number) => ring.rows[i]!.tiles.every((t) => held.has(t));
+        // The routes a vehicle drives round here: those in range and on along their `then` (W4).
+        const driven = new Set<number>();
+        ring.rows.forEach((r, i) => {
+          if (offBox(r.box, x, z) <= radius) for (let k: number | undefined = i; k !== undefined && !driven.has(k); k = ring.rows[k]!.then?.route) driven.add(k);
+        });
+        for (const i of driven)
+          for (const n of onRoute.get(i) ?? [])
+            for (const m of out.get(n) ?? []) {
+              const to = nodes.get(m)!;
+              if (to.route !== i) across++;
+              if (!held.has(to.tile) || !whole(to.route)) ghosts.push(`${ring.rows[i]!.id} > ${ring.rows[to.route]!.id} at ${x},${z}`);
+            }
+      }
+    expect(ghosts.length, ghosts.slice(0, 5).join("; ")).toBe(0);
+    expect(across).toBeGreaterThan(10_000);
+    // The route a vehicle drives on into (`then`) turning off into one far off (the table changed so): that one comes in too.
+    const rows = (TABLE as { routes: RouteRow[] }).routes;
+    const from = rows.findIndex((r) => r.then !== undefined);
+    const on = rows[from]!.then!.route;
+    const [x, z] = [(rows[from]!.box[0] + rows[from]!.box[2]) / 2, (rows[from]!.box[1] + rows[from]!.box[3]) / 2];
+    const before = new Set(ring.wanted(x, z, []));
+    const turn = rows.findIndex((r) => r.tiles.some((t) => !before.has(t)));
+    const changed = new TrafficRing(INDEX, { ...(TABLE as object), routes: rows.map((r, i) => (i === on ? { ...r, links: [...(r.links ?? []), turn] } : r)) }).wanted(x, z, []);
+    expect(rows[turn]!.tiles.filter((t) => !changed.includes(t))).toEqual([]);
+  });
+
+  it("brings in the tiles whose pieces come within LANE_READ_REACH and ASK_OVERHANG of a content tile's chunks: 4.9 m in, 5.1 m out (U1)", () => {
+    const reach = LANE_READ_REACH + ASK_OVERHANG;
+    // A tile's pieces lie in its chunks' box grown by PIECE_OVERHANG, so its chunk lies that much further off.
+    const tile = (id: string, minX: number) => ({ id, chunks: [{ id: `${id}-0-0`, bounds: { minX, maxX: minX + 100, minZ: 0, maxZ: 100 }, order: 0 }] });
+    const tiles = [tile("0_0", 0), tile("1_0", 100 + reach - 0.1 + PIECE_OVERHANG), tile("2_0", 100 + reach + 0.1 + PIECE_OVERHANG), tile("3_0", 400)];
+    const index = { ...INDEX, tiles } as unknown as MapTileIndex;
+    // Each listed tile's route far from every point asked at: the ring of the content alone.
+    const row = (id: string, on: string): RouteRow => ({ id, use: "cars", street: id, length: 100, speed: 8, vehicles: 1, district: null, box: [FAR, FAR, FAR + 1, FAR + 1], tiles: [on] });
+    const ring = new TrafficRing(index, { routes: ["1_0", "2_0", "3_0"].map((t) => row(`r${t}`, t)) });
+    expect(ring.wanted(0, 0, ["0_0"])).toEqual(["1_0"]);
+    expect(ring.wanted(0, 0, ["3_0"])).toEqual(["3_0"]);
   });
 
   it("brings a tile's traffic layer in with its content or alone, once, and one that failed when asked again", async () => {

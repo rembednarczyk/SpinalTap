@@ -13,7 +13,8 @@ import { TrafficTiles } from "./traffic-tiles";
  * within `LANE_READ_REACH` and `ASK_OVERHANG` of a chunk of a content tile, so the parked cars, the crowd and the
  * barriers of a chunk in read the lanes of the tile next door; and every tile of each route whose box lies within the
  * traffic's farthest range (`TRAFFIC_RANGE.high`) and of the routes it runs on into, so the routes the vehicles drive
- * round the player, and on from their ends, are whole (the closure, k1528, kb3c5c2 W4).
+ * round the player, and on from their ends, are whole (the closure, k1528, kb3c5c2 W4), as is every route the patrol
+ * cars' graph turns off one of those into (kb3c5c3 W3).
  *
  * Patterns: World Partition's streaming round a source with a data layer of its own loaded farther than the content
  * (Unreal Engine 5's runtime data layers), the PoEAA ghost for a route short of a tile, and Spatial Partition (Nystrom,
@@ -75,7 +76,9 @@ export class TrafficRing {
    * The tiles to hold round (x, z) in the index's order: the listed ones next to the content tiles `content`, and those
    * of each route whose box lies within the traffic's farthest range and of every route it runs on into (`then`, on to
    * the last), so a vehicle reaching its lane's end drives on along a whole route; a route `whole` already stays in
-   * until a quarter tile further (hysteresis, as the content's ring).
+   * until a quarter tile further (hysteresis, as the content's ring). Of each of those routes, the routes the patrol
+   * cars' graph turns off it into come in too (`links`, one edge on), so every edge out of a node of theirs ends on a
+   * whole route.
    */
   wanted(x: number, z: number, content: Iterable<MapTileId>, whole: (route: number) => boolean = () => false): MapTileId[] {
     const out = new Set<MapTileId>();
@@ -89,7 +92,8 @@ export class TrafficRing {
       // The closure of the graph within range: the route, the one it runs on into, and so on to one running into none or a known one.
       for (let k: number | undefined = i; k !== undefined && !driven.has(k); k = this.rows[k]!.then?.route) driven.add(k);
     });
-    for (const k of driven) for (const t of this.rows[k]!.tiles) out.add(t);
+    // And every route the patrol cars' graph turns off one of those into (`links`, kb3c5c3 W3): a car on a call drives on along a whole one.
+    for (const k of driven) for (const j of [k, ...(this.rows[k]!.links ?? [])]) for (const t of this.rows[j]!.tiles) out.add(t);
     return this.index.tiles.filter((t) => out.has(t.id)).map((t) => t.id);
   }
 }
@@ -98,6 +102,8 @@ export class TrafficLayers implements TrafficNet {
   readonly reader: TrafficTiles;
   readonly ring: TrafficRing;
   readonly routes: readonly TrafficRoute[];
+  readonly districts: readonly (string | null)[];
+  readonly loops: readonly boolean[];
   /** The listed tiles by the box their pieces lie in, in 256 m cells. */
   private readonly boxes = new SpatialHash<MapTileId>(MAP_TILE_SIZE);
   private readonly held = new Map<MapTileId, TilePieces>();
@@ -108,6 +114,8 @@ export class TrafficLayers implements TrafficNet {
     this.reader = new TrafficTiles(table, index.tiles.map((t) => t.id), layers);
     this.ring = new TrafficRing(index, table);
     this.routes = this.reader.routes;
+    this.districts = this.reader.districts;
+    this.loops = this.ring.rows.map((r) => r.loop === true);
     for (const [id, b] of this.ring.listed) this.boxes.insert(id, b.minX, b.minZ, b.maxX, b.maxZ);
     for (const t of index.tiles) if (this.reader.has(t.id)) this.keep(t.id, layers.get(t.id));
   }

@@ -1,6 +1,5 @@
 import { CITY_DISTRICT_IDS, type CityDistrictId, type EntityId, type GameClock } from "@seki/core";
-import { ROAD_CHAINS } from "../content/lublin/roads";
-import { TRAFFIC_RANGE, TRAFFIC_ROUTES, type TrafficRoute, chainIdsOf, pointAt } from "../content/traffic";
+import { TRAFFIC_DISTRICTS, TRAFFIC_LOOPS, TRAFFIC_RANGE, TRAFFIC_ROUTES, type TrafficRoute } from "../content/traffic";
 import { lazy } from "../content/lazy";
 import type { World } from "miniplex";
 import type { Entity, VehicleState } from "./components";
@@ -12,7 +11,7 @@ import { VEHICLE_IDS_PER_ROUTE, type VehiclePlan, lanePose, timetable, vehiclePl
  * deterministic schedule as the traffic's own (`vehiclePlan`, ADR-0050): where a patrol is, is a pure
  * function of the seed and the clock, never saved, at any hour. Round the player, within `PATROL_RADIUS`,
  * the traffic drives it as one of its vehicles (kinematic on its lane, the vehicle ahead, the crossings
- * and the player in its way); everywhere else it is just its timetable (`patrolAt`).
+ * and the player in its way); everywhere else it is just its timetable (`patrolOn`).
  */
 
 /** The patrols' ids: above every lane's block of the traffic's (3 000 000 + 32 a route), below Tessen's parked car (3 979 000). */
@@ -26,8 +25,6 @@ export const PATROL_ID_BASE = 3_978_000;
 export const PATROL_RADIUS = TRAFFIC_RANGE.high.radius;
 /** Beats in each district with car lanes. */
 export const PATROLS_PER_DISTRICT = 2;
-/** A lane whose end lies this close to its start is driven round and round (a turn round at a dead end, a ring) (m). */
-const LOOP_GAP = 15;
 /** No beat on a stub of a street (m). */
 const MIN_BEAT = 150;
 
@@ -38,24 +35,6 @@ export interface PatrolBeat {
   readonly district: CityDistrictId;
 }
 
-/** The chains by their ids (ADR-0115 B3c5a), made once. */
-const CHAINS = lazy(() => new Map(ROAD_CHAINS.map((c) => [c.id, c] as const)));
-
-/**
- * The district of a lane: its first street's (the street of its first lane joined at a junction). The import bakes it
- * into the traffic's table of routes (ADR-0115 B3c5b), so a beat's district needs no street of the city.
- */
-export const routeDistrict = (r: TrafficRoute): CityDistrictId | null => {
-  const first = chainIdsOf(r.id)[0];
-  return first === undefined ? null : (CHAINS().get(first)?.district ?? null);
-};
-
-/** Does a lane come back to where it starts: a ring, or a turn round at a dead end back to the street's mouth? */
-export const loops = (r: TrafficRoute): boolean => {
-  const [a, b] = [pointAt(r.points, 0), pointAt(r.points, r.length)];
-  return r.ring === true || Math.hypot(a.x - b.x, a.z - b.z) < LOOP_GAP;
-};
-
 /** Could a patrol keep this lane: cars' (no Rynek, no deptak: theirs are the delivery vans'), the city's own, long enough? */
 const beatable = (r: TrafficRoute): boolean => r.use === "cars" && !r.ownWay && !r.then && r.length >= MIN_BEAT;
 
@@ -63,12 +42,14 @@ const beatable = (r: TrafficRoute): boolean => r.use === "cars" && !r.ownWay && 
  * The beats (ADR-0116 §4): two in each district, on the lanes of `TRAFFIC_ROUTES` that come back to
  * where they start first, then the longest, never two on one street. The Old Town has no car lanes
  * (ADR-0050: deliveries only), so no beat; its neighbours' run along its edge. Plain data of the net,
- * made once, on first use; a plain array for the traffic's look round the player.
+ * made once, on first use; a plain array for the traffic's look round the player. Of each lane only
+ * what the table of routes holds: its row's fields, its district and whether it loops (`TRAFFIC_DISTRICTS`,
+ * `TRAFFIC_LOOPS`; ADR-0115 B3c5c4, W1), so the beats are the city's whichever tiles are in.
  */
 export const patrolBeats = lazy((): readonly PatrolBeat[] => {
   const out: PatrolBeat[] = [];
   for (const district of CITY_DISTRICT_IDS) {
-    const lanes = TRAFFIC_ROUTES.flatMap((r, i) => (beatable(r) && routeDistrict(r) === district ? [{ r, i, round: loops(r) }] : []));
+    const lanes = TRAFFIC_ROUTES.flatMap((r, i) => (beatable(r) && TRAFFIC_DISTRICTS[i] === district ? [{ r, i, round: TRAFFIC_LOOPS[i]! }] : []));
     lanes.sort((a, b) => Number(b.round) - Number(a.round) || b.r.length - a.r.length || a.i - b.i);
     const streets = new Set<string>();
     for (const { r, i } of lanes) {
@@ -115,12 +96,21 @@ export const patrolPlan = (seed: number, unit: number): VehiclePlan => {
 export const planOf = (seed: number, st: Pick<VehicleState, "route" | "index" | "patrol">): VehiclePlan =>
   st.patrol ? patrolPlan(seed, st.patrol.unit) : vehiclePlan(seed, st.route, st.index);
 
-/** Where a patrol's timetable puts it at the clock: its lane, arc length along it and pose (the kinematic patrol away from the player). */
-export const patrolAt = (seed: number, unit: number, clock: GameClock): { route: number; s: number; x: number; z: number; yaw: number } => {
+/**
+ * Where a patrol's timetable puts it at the clock, its lane and the arc length along it (the kinematic patrol away from
+ * the player): of its lane only the table's part (length, speed, use), so it reads no tile, the lane a ghost or whole
+ * (ADR-0115 B3c5c4, linear referencing as the traffic's vehicles off the ring).
+ */
+export const patrolOn = (seed: number, unit: number, clock: GameClock): { route: number; s: number } => {
   const plan = patrolPlan(seed, unit);
-  const { s } = timetable(plan, clock);
-  const p = lanePose(TRAFFIC_ROUTES[plan.route]!, s);
-  return { route: plan.route, s, x: p.x, z: p.z, yaw: p.yaw };
+  return { route: plan.route, s: timetable(plan, clock).s };
+};
+
+/** `patrolOn` with its pose on the lane: the lane's points, so only on a whole one. */
+export const patrolAt = (seed: number, unit: number, clock: GameClock): { route: number; s: number; x: number; z: number; yaw: number } => {
+  const { route, s } = patrolOn(seed, unit, clock);
+  const p = lanePose(TRAFFIC_ROUTES[route]!, s);
+  return { route, s, x: p.x, z: p.z, yaw: p.yaw };
 };
 
 /** A patrol's watch as it comes onto the street: nothing seen, nobody followed. */

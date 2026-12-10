@@ -3041,7 +3041,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1206 Ślizg potrąconego bez grawitacji na zboczu
 - Ważność: S4 · Zasięg: rzuty na zboczach do 0,5 m/m
 - Opis: Z G-1197: ślizg trzyma ciało na podłodze bez składowej ciężaru wzdłuż zbocza: pod górę nie hamuje szybciej, w dół nie przyspiesza. Było przed G-1197.
-- Status: zgłoszone
+- Status: w PR #1565: ślizg z ciężarem wzdłuż zbocza (Coulomb na równi), wznios > 1:1 na kroku to stopień; zbocze 0,3: płasko 5,45 m, w dół 12,05 m, w górę 3,94 m; złoty hash bez zmian; weryfikacja w toku; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut w dół zbocza 0,3 m/m sięga dalej niż ten sam rzut na płaskim, w górę krócej
 
@@ -3072,6 +3072,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: ta sama sonda: jeden obrót w 54/54 przypadkach, auto stoi po nim na kołach
+
+### G-1211 Po zapisie i wczytaniu w trakcie wezwania policji radiowozy po 120 krokach stoją gdzie indziej niż w grze ciągłej
+- Ważność: S3 · Zasięg: zapis i wczytanie w trakcie wezwania policji daleko od gracza
+- Opis: Z weryfikacji #1564 (v1564, sonda w scratchpadzie v1564/): 3 gry z wezwaniem policji daleko od gracza, zapis i wczytanie w trakcie wezwania, po 120 krokach pozycje radiowozów różne od gry bez zapisu (ziarna 3 i 404). Tak samo na main 7ebe7bd8, więc sprzed B3c5c4. Nie wiadomo, czy to zamierzone (np. radiowóz poza zasięgiem odtwarzany z planu); determinizm zapisu wymaga równości.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: wezwanie policji daleko od gracza, zapis i wczytanie w kroku wezwania: hash jednostek i pozycje radiowozów po 120 i 600 krokach równe grze ciągłej, ziarna 3, 404 i trzecie
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
