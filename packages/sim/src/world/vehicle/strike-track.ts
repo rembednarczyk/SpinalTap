@@ -193,6 +193,8 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
   let landT = -1;
   let wall = 0;
   let dir = { x: v.x, z: v.z };
+  /** The slope's cos² under the slide, from its last step's rise over its run (1 on the level). */
+  let cos2 = 1;
   while (t < LONGEST) {
     if (t >= next - 1e-9) {
       track.push({ t, at: { ...p } });
@@ -201,15 +203,16 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
     const flying = landT < 0;
     if (flying) v.y -= G * DT;
     else {
-      // The slide: Coulomb friction against the way it goes, to a stop.
+      // The slide: Coulomb friction against the way it goes, to a stop; on a slope cos²θ of the level's in plan (the ground presses with cos θ of the weight, the speed in plan is cos θ of the ground's).
       const speed = Math.hypot(v.x, v.z);
       if (speed < STOPPED) break;
-      const k = Math.max(0, speed - mu * G * DT) / speed;
+      const k = Math.max(0, speed - mu * G * DT * cos2) / speed;
       v.x *= k;
       v.z *= k;
     }
     // A bank too steep to slide up stops the slide as a wall does, before it climbs it (G-1197).
     const bank = flying ? 0 : hitBank(p, v, world);
+    const was = { ...p };
     p.x += v.x * DT;
     p.y += v.y * DT;
     p.z += v.z * DT;
@@ -233,6 +236,7 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
       track.push({ t, at: { x: p.x, y: floor + LYING, z: p.z } });
       next = t + SAMPLE;
     }
+    if (!flying) cos2 = slope(v, was, p, floor + LYING);
     if (landT >= 0) p.y = floor + LYING;
     if (Math.hypot(v.x, v.z) > 0.2) dir = { x: v.x, z: v.z };
   }
@@ -242,6 +246,27 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
   if (!last || last.t < t) track.push({ t, at: restAt });
   const d = Math.hypot(dir.x, dir.z) || 1;
   return { at: restAt, landT, restT: t, wall, dir: { x: dir.x / d, z: dir.z / d } };
+};
+
+/**
+ * The weight's share along the slope over a step of the slide from `a` to `b` on the floor (G-1206): the
+ * speed in plan loses g·rise·cos²θ of its square, as a block's on an incline (a = g (sin θ − μ cos θ) down
+ * it), so up a slope it stops sooner and down one it goes further, on to a stop below the friction's angle.
+ * Steeper than 1 in 1 within a step is a step, not a slope (a kerb, a drop, a wall's push onto a ledge): the
+ * bank or the fall takes it, and the friction stays the level's, else a body pushed to and fro over a ledge
+ * would slide on without it (G-1205's crevice). The slope's cos² for the next step's friction.
+ */
+const slope = (v: Mut, a: Mut, b: Mut, y: number): number => {
+  const rise = y - a.y;
+  const run = Math.hypot(b.x - a.x, b.z - a.z);
+  if (rise === 0 || Math.abs(rise) > run) return 1;
+  const cos2 = (run * run) / (run * run + rise * rise);
+  const sq = v.x * v.x + v.z * v.z;
+  if (sq === 0) return cos2;
+  const k = Math.sqrt(Math.max(0, sq - 2 * G * rise * cos2)) / Math.sqrt(sq);
+  v.x *= k;
+  v.z *= k;
+  return cos2;
 };
 
 const unitXZ = (x: number, z: number): Vec3 => {
