@@ -9,7 +9,8 @@ import { MeshSink } from "../src/renderer/mesh-sink";
 import { planCar } from "../src/renderer/metro-plan";
 import { planPlatform } from "../src/renderer/metro/platform-plan";
 import { departures, planPlatformSigns } from "../src/renderer/metro/platform-signs";
-import { PLATFORM_DRAW, PlatformViews, platformRoofOver } from "../src/renderer/metro/platform-view";
+import { platformRoofOver } from "../src/renderer/metro/platform-roof";
+import { PLATFORM_DRAW, PlatformViews } from "../src/renderer/metro/platform-view";
 
 /** ADR-0071 (ADR-0063's budget of an interior): up to 8 thousand triangles a platform, the train with it. */
 const BUDGET = 8000;
