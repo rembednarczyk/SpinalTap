@@ -3028,12 +3028,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1191 Unit test time czerwony na main: loot, contract-raid, kairos-traffic, content-culling-near ponad 75% limitu
-- Ważność: S4 · Zasięg: CI, kontrola Unit test time na main i każdym PR z testami sim
-- Opis: Main 6beb3289 (#1511): loot „bag disappears after 300 s” 19,6 s, contract-raid raid_east 16,0 s, kairos-traffic „hour's number of cars” 17,0 s; #1513 71eeb835: content-culling-near byLane 16,4 s w tempie main. Żaden nie rośnie wobec mediany main (brak w raporcie wzrostów), więc to testy od dawna przy progu 75% limitu 20 s, nie skutek jednej zmiany. Do ustalenia profilem (ADR-0083), co kosztuje, albo wyjątek z uzasadnieniem w tools/test-time/src/exceptions.ts.
-- Status: w PR #1526; wcześniej: w naprawie (polecenie użytkownika 10.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1192 Gracz w kinie przed CK siedzi na stołku-skrzynce zamiast na leżaku
 - Ważność: S4 · Zasięg: kino plenerowe przed CK (ADR-0111 etap 2b2)
 - Opis: Znalezisko G-1162 (#1524): scena kina nie ma leżaka jako siedziska sceny, więc renderer dokłada graczowi rekwizyt stołka z propsOf("sit").
