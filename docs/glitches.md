@@ -3022,12 +3022,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine (water), sim
 - Test przyjęcia: zrzut ujścia W-3 nocą i w dzień bez widocznego szwu i krawędzi mgły
 
-### G-1187 RESYNC ruchu skacze w stojące auto gracza
-- Ważność: S3 · Zasięg: auto gracza zostawione na pasie ruchu poza wzrokiem gracza
-- Opis: Raport B3c5a (10.12): freeFor i clearOfBodies (traffic-system.ts, drive) nie widzą bytów car: furgonetka 3001608, trasa 50, ziarno 3 (gałąź feat/mapa-kafle-b3c5): s 92,4 -> 132,5 w jednym kroku, w auto gracza; admit niesprawdzony
-- Status: w PR #1514; wcześniej: zgłoszone
+### G-1188 Auto ruchu stoi poza rozkładem, gdy gracz przy aucie na pasie patrzy pod prąd
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Weryfikacja #1514 (v1514): 8:00, ruch high, sedan gracza na pasie, gracz 3 m obok patrzy pod prąd; auto ruchu jedzie za rozkładem ok. 114 s z rozjazdem 758 m i nie wraca na rozkład, bo RESYNC jest blokowany wzrokiem gracza w miejscu startu. Tak samo przed G-1187. Do oceny, czy rozjazd ma limit (np. zniknięcie poza wzrokiem).
+- Status: nowy
 - Pakiet właściciela: sim
-- Test przyjęcia: auto ruchu nie ląduje skokiem RESYNC w aucie gracza (traffic-player-car z ziarnem 3)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
