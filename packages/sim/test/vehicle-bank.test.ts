@@ -56,15 +56,16 @@ const intoStep = (car: CarState, top: number, face: (p: V3) => number): number =
 };
 
 /**
- * The deepest a step's edge (along z at `edge`, on its top at 0) goes into the body's whole box (m, 0
- * outside): the shorter way out of the box of each of its points within it (G-1195). Its corners
- * (`intoStep`) stay out while the edge goes in between them, into its floor.
+ * The deepest a step's edge (its points `at(t)`, on its top at 0, `t` within the car's reach of
+ * `from`) goes into the body's whole box (m, 0 outside): the shorter way out of the box of each of
+ * its points within it (G-1195). Its corners (`intoStep`) stay out while the edge goes in between
+ * them, into its floor.
  */
-const edgeIn = (car: CarState, edge: number): number => {
+const edgeIn = (car: CarState, at: (t: number) => V3, from: number): number => {
   const s = bodySpec(car.model);
   let most = 0;
-  for (let z = car.pos.z - s.half.z - 1; z <= car.pos.z + s.half.z + 1; z += 0.1) {
-    const b = toBody(car.q, sub(v3(edge, 0, z), car.pos));
+  for (let t = from - s.half.z - 1; t <= from + s.half.z + 1; t += 0.1) {
+    const b = toBody(car.q, sub(at(t), car.pos));
     most = Math.max(most, Math.min(s.half.x - Math.abs(b.x), b.y + s.comHeight, 2 * s.half.y - s.comHeight - b.y, s.half.z - Math.abs(b.z)));
   }
   return most;
@@ -129,12 +130,39 @@ describe("a car on wheels against a steep bank (G-1158)", () => {
         driveCar(car, input, g, DT);
         lowest = Math.min(lowest, car.pos.y);
         inStep = Math.max(inStep, intoStep(car, 0, (p) => edge - p.x));
-        edgeDeep = Math.max(edgeDeep, edgeIn(car, edge));
+        edgeDeep = Math.max(edgeDeep, edgeIn(car, (t) => v3(edge, 0, t), car.pos.z));
       }
       expect(lowest, `heading ${yaw}`).toBeGreaterThan(-drop);
       // Its box's lower edge lies some 0.13 m under its floor's points (what it drives over): so far, and a little.
       expect(inStep, `heading ${yaw}`).toBeLessThan(KERB);
       expect(edgeDeep, `heading ${yaw}`).toBeLessThan(KERB);
+    }
+  });
+
+  it.each([1.5, 3])("driven nose first off a %f m step, it takes the edge on its floor, not into its box, nor turns upright through the step (G-1198)", (drop) => {
+    // Its front wheels over the edge, it tips on it: the edge went 0.68 m into its floor between its
+    // front and middle rows of points (2.25 m apart), it hung on it with its nose down, and its turn
+    // back onto its wheels (kinematic, no contacts) swept its corners through the step. Three
+    // headings, each held, at throttles from a crawl to a roll off it; a sedan and a hatchback (hung
+    // on the edge, the hatchback's turn onto the lower level swept through the face).
+    const edge = 3;
+    const g: CarGround = { heightAt: (_x, z) => (z > edge ? -drop : 0) };
+    for (const yaw of [0, 0.15, -0.3]) {
+      let edgeDeep = 0;
+      let inStep = 0;
+      for (const model of ["sedan", "hatchback"] as const) {
+        for (const throttle of [0.2, 0.3, 0.4, 0.5, 0.8]) {
+          const car = newCar(model, 0, 0, 0, yaw);
+          for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
+          for (let i = 0; i < 60 * 12; i++) {
+            driveCar(car, { throttle: i < 60 ? throttle : 0, brake: 0, steer: 0, handbrake: false }, g, DT);
+            edgeDeep = Math.max(edgeDeep, edgeIn(car, (t) => v3(t, 0, edge), car.pos.x));
+            inStep = Math.max(inStep, intoStep(car, 0, (p) => edge - p.z));
+          }
+        }
+      }
+      expect(edgeDeep, `heading ${yaw}`).toBeLessThan(KERB);
+      expect(inStep, `heading ${yaw}`).toBeLessThan(KERB);
     }
   });
 

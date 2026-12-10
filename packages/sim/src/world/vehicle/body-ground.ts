@@ -1,5 +1,5 @@
-import type { VehicleSpec } from "@seki/core";
-import { DRIVE_OVER, inertia, restHeight } from "./body";
+import type { VehicleModel, VehicleSpec } from "@seki/core";
+import { DRIVE_OVER, type MovingBody, inertia, restHeight } from "./body";
 import { type V3, add, cross, dot, integrate, length, normalize, scale, sub, toBody, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import type { CarGround } from "./suspension";
@@ -83,26 +83,130 @@ const wayOut = (g: CarGround, p: V3, h: number): { n: V3; depth: number } | null
 const UPRIGHT = 0.7;
 
 /**
- * How far apart the body's points lie across it (m), at most (G-1195). Point samples against a height
- * field miss what of the ground rises between them, so a step's edge under a car rolling off it went
- * into its floor between its two sides' points (0.6 m deep), and the car hung on it with its middle in
- * the step. Between two points `s` apart the edge reaches in `s/2` at most (rolled 45°): at 0.3 m with
- * the floor's `DRIVE_OVER` it stays within the kerb a car drives over.
+ * How far apart the body's points lie along a stretch of its level that the ground nears (m), at most
+ * (G-1195, G-1198). Point samples against a height field miss what of the ground rises between them:
+ * a step's edge went 0.6 m into the floor between its sides' points under a car rolling off it, and
+ * between its front and middle rows (2.25 m apart) under one driven nose first off it; it hung on the
+ * edge with its middle in the step. Between two points `s` apart the edge reaches in `s/2` at most
+ * (tipped 45°): at 0.3 m with the floor's `DRIVE_OVER` it stays within the kerb a car drives over.
  */
-const ACROSS = 0.3;
+const SPACING = 0.3;
 
 /**
- * The body's points that meet the ground (its frame): rows at its front, middle and back, each across
- * its width every `ACROSS` at most, on its floor `DRIVE_OVER` over the floor at rest, and on its roof,
- * which a car on its side or its roof lies on (round 2, the user's decision of 6.12: nothing of it goes
- * through the ground).
+ * How near the ground at an end of a stretch may come to the stretch's lower end (m) before the ground
+ * between its ends is sampled: more than the body moves in a substep at 20 m/s, less than its floor's
+ * `DRIVE_OVER` over level ground (a car on its wheels on a road samples its ends alone).
  */
-const skidPoints = (spec: VehicleSpec, roof: boolean): V3[] => {
-  const { x, z } = spec.half;
-  const levels = roof ? [DRIVE_OVER - restHeight(spec), 2 * spec.half.y - spec.comHeight] : [DRIVE_OVER - restHeight(spec)];
-  const n = Math.ceil((2 * x) / ACROSS);
-  const across = Array.from({ length: n + 1 }, (_, i) => -x + (2 * x * i) / n);
-  return levels.flatMap((y) => [z, 0, -z].flatMap((at) => across.map((ax) => v3(ax, y, at))));
+const NEAR = 0.1;
+
+/** A stretch of a level between two of its ends (their indices), and its points between them, `SPACING` apart at most. */
+interface Stretch {
+  readonly a: number;
+  readonly b: number;
+  readonly between: readonly V3[];
+}
+
+/** A level of the body's points (its frame): the ends of its rows at its front, middle and back, and the stretches along its sides and across its rows. */
+interface Level {
+  readonly ends: readonly V3[];
+  readonly stretches: readonly Stretch[];
+}
+
+/** The points a stretch from `a` to `b` has between its ends, `SPACING` apart at most. */
+const between = (a: V3, b: V3): V3[] => {
+  const n = Math.ceil(length(sub(b, a)) / SPACING);
+  return Array.from({ length: n - 1 }, (_, k) => add(a, scale(sub(b, a), (k + 1) / n)));
+};
+
+/** The ends' indices of a level's stretches: across its front, middle and back rows, then along its left and right sides. */
+const STRETCHES = [
+  [0, 1],
+  [2, 3],
+  [4, 5],
+  [0, 2],
+  [2, 4],
+  [1, 3],
+  [3, 5],
+] as const;
+
+/** A level at `y` of a body's half extents `x`, `z`: its rows' ends (front, middle, back; left, right) and its stretches. */
+const levelAt = (x: number, y: number, z: number): Level => {
+  const ends = [z, 0, -z].flatMap((at) => [v3(-x, y, at), v3(x, y, at)]);
+  return { ends, stretches: STRETCHES.map(([a, b]) => ({ a, b, between: between(ends[a]!, ends[b]!) })) };
+};
+
+/** A model's levels: its floor `DRIVE_OVER` over the floor at rest, and its roof (`y` the levels' heights). */
+interface Frame {
+  readonly y: readonly [number, number];
+  readonly floor: Level;
+  readonly roof: Level;
+}
+
+/**
+ * Each model's levels, made once (G-1198; the Flyweight, "Game Programming Patterns"): the body's
+ * points are its spec's, shared by every car of the model and its every substep, not made anew each.
+ */
+const FRAMES = new Map<VehicleModel, Frame>();
+
+/**
+ * The body's points that meet the ground (its frame): on its floor `DRIVE_OVER` over the floor at rest,
+ * and on its roof, which a car on its side or its roof lies on (round 2, the user's decision of 6.12:
+ * nothing of it goes through the ground).
+ */
+const frameOf = (model: VehicleModel, spec: VehicleSpec): Frame => {
+  const y = [DRIVE_OVER - restHeight(spec), 2 * spec.half.y - spec.comHeight] as const;
+  const made = FRAMES.get(model);
+  if (made && made.y[0] === y[0] && made.y[1] === y[1] && made.floor.ends[1]!.x === spec.half.x && made.floor.ends[0]!.z === spec.half.z) return made;
+  const frame = { y, floor: levelAt(spec.half.x, y[0], spec.half.z), roof: levelAt(spec.half.x, y[1], spec.half.z) };
+  FRAMES.set(model, frame);
+  return frame;
+};
+
+/** Where a body is and how it is turned. */
+type Pose = Pick<MovingBody, "pos" | "q">;
+
+/**
+ * The points of a level that may meet the ground (G-1198), and the ground under each of its ends: its
+ * ends always, the points of a stretch between them where the ground at one of its ends comes within
+ * `NEAR` of the lower end. A conservative bound's test before the fine one (Ericson, "Real-Time
+ * Collision Detection", ch. 4, a bounding volume's overlap before the exact test; as the maximum
+ * mipmaps of a height field's ray tracing, Tevs et al. 2008): the ground between the ends of a stretch rises no
+ * higher than at the higher of them (a step, a slope, a ramp's crest), the stretch's floor between
+ * them sinks no lower than at its lower end, so with no overlap of the two nothing of the ground meets
+ * it. A straight step's edge across the level goes deepest into it where it crosses its outline (a
+ * plane's height along a line is extreme at its ends), so its sides sampled finely bound it as its
+ * rows across do. Unlike sampling it all finely (G-1195's rows: 24 points a level, 8 a row), a car on
+ * a road reads the ground under its six ends alone; what a stretch misses is ground rising between
+ * its ends higher than both, in under its length (2.25 m along a sedan): a hump, which the rows, 2.25
+ * m apart, missed before too.
+ */
+const meeting = (body: Pose, level: Level, g: CarGround): { local: V3; h?: number }[] => {
+  const ends = level.ends.map((local) => {
+    const p = add(body.pos, toWorld(body.q, local));
+    return { local, y: p.y, h: g.heightAt(p.x, p.z, p.y) };
+  });
+  const points: { local: V3; h?: number }[] = ends.map(({ local, h }) => ({ local, h }));
+  for (const { a, b, between: inner } of level.stretches) {
+    const [ea, eb] = [ends[a]!, ends[b]!];
+    if (Math.max(ea.h, eb.h) > Math.min(ea.y, eb.y) - NEAR) for (const local of inner) points.push({ local });
+  }
+  return points;
+};
+
+/**
+ * The deepest a point of a body of `model` at `pose` goes under the ground (m, negative clear of it):
+ * of its floor's and its roof's, as `groundContacts` reads them (G-1198, a turn's sweep, `righting.ts`).
+ */
+export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround): number => {
+  const frame = frameOf(model, spec);
+  let deepest = -Infinity;
+  for (const level of [frame.floor, frame.roof]) {
+    for (const { local, h: read } of meeting(pose, level, g)) {
+      const p = add(pose.pos, toWorld(pose.q, local));
+      deepest = Math.max(deepest, (read ?? g.heightAt(p.x, p.z, p.y)) - p.y);
+    }
+  }
+  return deepest;
 };
 
 /**
@@ -116,13 +220,18 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): 
     const b = toBody(car.q, w);
     return toWorld(car.q, v3(b.x / I.x, b.y / I.y, b.z / I.z));
   };
-  for (const local of skidPoints(spec, toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT)) {
+  const frame = frameOf(car.model, spec);
+  const levels = toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT ? [frame.floor, frame.roof] : [frame.floor];
+  // The ground read under an end stands until a contact moves the body.
+  let moved = false;
+  for (const { local, h: read } of levels.flatMap((level) => meeting(car, level, g))) {
     const r = toWorld(car.q, local);
     const p = add(car.pos, r);
-    const h = g.heightAt(p.x, p.z, p.y);
+    const h = read !== undefined && !moved ? read : g.heightAt(p.x, p.z, p.y);
     if (h <= p.y) continue;
     const way = wayOut(g, p, h);
     if (!way) continue;
+    moved = true;
     const { n } = way;
     // How far the point moves along `dir` for a unit impulse there along it.
     const give = (dir: V3): number => 1 / spec.mass + dot(dir, cross(inv(cross(r, dir)), r));
