@@ -1,6 +1,6 @@
 import { CITY_DISTRICT_IDS, type CityDistrictId, type EntityId, type GameClock } from "@seki/core";
 import { ROAD_CHAINS } from "../content/lublin/roads";
-import { TRAFFIC_RANGE, TRAFFIC_ROUTES, type TrafficRoute, pointAt } from "../content/traffic";
+import { TRAFFIC_RANGE, TRAFFIC_ROUTES, type TrafficRoute, chainIdsOf, pointAt } from "../content/traffic";
 import { lazy } from "../content/lazy";
 import type { World } from "miniplex";
 import type { Entity, VehicleState } from "./components";
@@ -38,10 +38,13 @@ export interface PatrolBeat {
   readonly district: CityDistrictId;
 }
 
+/** The chains by their ids (ADR-0115 B3c5a), made once. */
+const CHAINS = lazy(() => new Map(ROAD_CHAINS.map((c) => [c.id, c] as const)));
+
 /** The district of a lane: its first street's (the street of its first lane joined at a junction). */
 const districtOf = (r: TrafficRoute): CityDistrictId | null => {
-  const m = /#(\d+):/.exec(r.id);
-  return m ? (ROAD_CHAINS[Number(m[1])]?.district ?? null) : null;
+  const first = chainIdsOf(r.id)[0];
+  return first === undefined ? null : (CHAINS().get(first)?.district ?? null);
 };
 
 /** Does a lane come back to where it starts: a ring, or a turn round at a dead end back to the street's mouth? */

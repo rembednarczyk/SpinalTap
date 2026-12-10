@@ -1,6 +1,6 @@
 import { Matrix } from "../babylon";
 import { FootfallCount } from "./footfalls";
-import type { ActivityId, AppearanceDescriptor, CameraMode, DespawnReason, EffectDescriptor, EntityId, LightningStrike, PrepareStage, RenderPort, Transform, Vec3, ViewDescriptor, Weather } from "@seki/core";
+import type { ActivityId, ActivityOptions, AppearanceDescriptor, CameraMode, DespawnReason, EffectDescriptor, EntityId, LightningStrike, PrepareStage, RenderPort, Transform, Vec3, ViewDescriptor, Weather } from "@seki/core";
 import { rainShare } from "@seki/core";
 import type { ChunkDef } from "@seki/sim";
 import { WORLD_CHUNKS } from "@seki/sim";
@@ -503,9 +503,9 @@ export class BabylonRenderer implements RenderPort {
     this.resetting = false;
   }
 
-  /** What the character does where it stands (ADR-0040); null returns it to walking and idling. */
-  setActivity(id: EntityId, activity: ActivityId | null): void {
-    if (this.characters.has(id)) this.activities.set(id, activity);
+  /** What the character does where it stands (ADR-0040); null returns it to walking and idling. On a seat of the scene it brings no stool. */
+  setActivity(id: EntityId, activity: ActivityId | null, options?: ActivityOptions): void {
+    if (this.characters.has(id)) this.activities.set(id, activity, options);
     else this.crowd.setActivity(id, activity);
   }
 

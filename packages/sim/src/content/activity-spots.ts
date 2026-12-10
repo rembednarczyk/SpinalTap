@@ -2,7 +2,7 @@ import type { ActivityId, Vec3 } from "@seki/core";
 import type { ActivitySpot, SpotKind } from "../world/activity-types";
 import { beforeHatch } from "./alchemia/fumiko-p0";
 import { HALL } from "./alchemia/plan";
-import { againstWall, spotNear } from "./lublin/places";
+import { againstWall } from "./lublin/places";
 import { MAP_CHUNKS } from "./lublin/sites";
 import { w3 } from "./tessen-w3/site";
 import { seatGroups } from "./lublin/seats";
@@ -79,12 +79,13 @@ export const benchSeatNear = (street: StreetSource, x: number, z: number): { x: 
 };
 
 /**
- * A bench spot on the map's nearest real bench (ADR-0050): its middle seat, facing its front,
- * or the hand-placed point when there is no bench near.
+ * A bench spot on the map's nearest real bench (ADR-0050): its middle seat, facing its front. With no bench
+ * near there is no spot, rather than a passer-by sitting down in the grass (G-1162: the map's benches of Plac
+ * Litewski are not where the first hand-placed points were).
  */
-const benchSpot = (id: string, x: number, z: number, yaw: number): ActivitySpot => {
+const benchSpot = (id: string, x: number, z: number): ActivitySpot[] => {
   const best = benchSeatNear(GAME_STREET, x, z);
-  return best ? spotAt(id, "bench", { x: best.x, y: groundY(best.x, best.z), z: best.z }, best.yaw) : spotAt(id, "bench", spotNear(x, z), yaw);
+  return best ? [{ ...spotAt(id, "bench", { x: best.x, y: groundY(best.x, best.z), z: best.z }, best.yaw), seat: "scene" }] : [];
 };
 
 /** A spot against the facade nearest to (x, z), facing away from it. */
@@ -118,15 +119,17 @@ const krakowskie = (): readonly ActivitySpot[] => [
   wallSpot("s7-ramen-bar", "bar", 316.6, -73.5),
   wallSpot("s7-pachinko-vending", "vending", 304, -72.4),
   wallSpot("s7-kusuri-vending", "vending", 300.5, -93),
-  benchSpot("pl-bench-1", 62, -31, NORTH),
-  benchSpot("pl-bench-2", 80, -33, NORTH),
-  benchSpot("pl-bench-3", 100, -37, NORTH),
-  benchSpot("pl-bench-4", 118, -41, WEST),
+  // On the square's benches: the first two by the hand-placed points of old, (62, -31) and (80, -33), lay
+  // 17 m off any bench of the map, in the grass (G-1162); now the west and the middle row's.
+  ...benchSpot("pl-bench-1", 64, -48.5),
+  ...benchSpot("pl-bench-2", 92.5, -50.6),
+  ...benchSpot("pl-bench-3", 100, -37),
+  ...benchSpot("pl-bench-4", 118, -41),
   // The square before Centrum Kultury (ADR-0111): its benches when no show is on.
-  benchSpot("ck-bench-1", -153.5, -179.9, NORTH),
-  benchSpot("ck-bench-2", -150, -170, NORTH),
-  benchSpot("ck-bench-3", -138.2, -172.8, NORTH),
-  benchSpot("ck-bench-4", -127.9, -186.2, NORTH),
+  ...benchSpot("ck-bench-1", -153.5, -179.9),
+  ...benchSpot("ck-bench-2", -150, -170),
+  ...benchSpot("ck-bench-3", -138.2, -172.8),
+  ...benchSpot("ck-bench-4", -127.9, -186.2),
 ];
 
 /** Stare Miasto: the Rynek round the Trybunał, the corner of Grodzka. */
@@ -136,7 +139,7 @@ const kanal = (): readonly ActivitySpot[] => [
   wallSpot("kanal-south-wall", "wall", 600, -95),
   wallSpot("kanal-north-wall", "wall", 530, -53),
   wallSpot("kanal-vending", "vending", 594, -17),
-  benchSpot("kanal-bench", 585, -88, WEST),
+  ...benchSpot("kanal-bench", 585, -88),
 ];
 
 /** A spot on T1, on the ground at (x, z). */

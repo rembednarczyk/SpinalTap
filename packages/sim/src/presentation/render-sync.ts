@@ -1,9 +1,10 @@
-import { type ActivityId, type AppearanceDescriptor, type CarPose, type DomainState, ENEMY_TYPES, type EntityId, type GrabPhase, type RenderPort, type Transform, WOUND_CRITICAL, WOUND_FROM, appearanceOf, appearanceOfEnemy, lerp, lerpAngle, sameAppearance } from "@seki/core";
+import { type AppearanceDescriptor, type CarPose, type DomainState, ENEMY_TYPES, type EntityId, type GrabPhase, type RenderPort, type Transform, WOUND_CRITICAL, WOUND_FROM, appearanceOf, appearanceOfEnemy, lerp, lerpAngle, sameAppearance } from "@seki/core";
 import { carTilt, carWheels } from "../world/vehicle/world-car";
 import { struckPose } from "../world/vehicle/strike-run";
 import type { World } from "miniplex";
 import type { Entity } from "../world/components";
 import type { SceneryItem } from "../content/lublin/city";
+import { activitySeatOf } from "../world/activity";
 import { StandIns } from "./stand-in";
 import { type SceneryCatalog, sceneryCatalog } from "./scenery-catalog";
 import { ScenerySync } from "./scenery-sync";
@@ -72,8 +73,8 @@ export class RenderSync {
   private cameraTarget: EntityId | null = null;
   /** Last appearance sent per entity; a new one goes out only when it differs (ADR-0015). */
   private readonly looks = new Map<EntityId, AppearanceDescriptor>();
-  /** Last activity sent per entity (ADR-0040); a change goes out once, null when it stops. */
-  private readonly activities = new Map<EntityId, ActivityId>();
+  /** Last activity sent per entity (ADR-0040) with its seat of the scene, if any; a change goes out once, null when it stops. */
+  private readonly activities = new Map<EntityId, string>();
   /** Grab phase sent last per entity (ADR-0075), so a still one gets its change too. */
   private readonly grabbed = new Map<EntityId, GrabPhase>();
   private playerLook: { inv: unknown; eq: unknown; cyber: unknown; look: AppearanceDescriptor } | null = null;
@@ -198,10 +199,13 @@ export class RenderSync {
   /** What the character does where it stands (ADR-0040), sent when it changes. */
   private syncActivity(e: Entity): void {
     const next = e.activity ?? null;
-    if ((this.activities.get(e.id) ?? null) === next) return;
-    if (next === null) this.activities.delete(e.id);
-    else this.activities.set(e.id, next);
-    this.port.setActivity?.(e.id, next);
+    const seat = next === null ? undefined : activitySeatOf(e);
+    const key = next === null ? null : seat ? `${next}@${seat}` : next;
+    if ((this.activities.get(e.id) ?? null) === key) return;
+    if (key === null) this.activities.delete(e.id);
+    else this.activities.set(e.id, key);
+    if (seat) this.port.setActivity?.(e.id, next, { seat });
+    else this.port.setActivity?.(e.id, next);
   }
 
   /** The player's look follows the equipment; an enemy's comes from its type. */

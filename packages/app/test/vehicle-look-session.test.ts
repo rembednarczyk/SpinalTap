@@ -77,8 +77,14 @@ const settle = (session: GameSession, seated: boolean) => {
   expect(session.sim.session.driving !== null).toBe(seated);
 };
 
-/** Out of the car she drives, beside it; the car stays where she left it. */
+/**
+ * Out of the car she drives, beside it; the car stays where she left it. She brakes it to a stop first: one
+ * backed up for 4 s may still roll faster than she can get out at (the street car of seed 3 since ADR-0115
+ * B3c5a drew the traffic anew: 6 m/s).
+ */
 const getOut = (session: GameSession) => {
+  const car = () => [...session.sim.world].find((e: Entity) => e.id === session.sim.session.driving)?.car;
+  for (let i = 0; i < 300 && Math.hypot(car()?.vel.x ?? 0, car()?.vel.z ?? 0) > 0.3; i++) step(session, press({ drive: { throttle: 0, brake: 1, steer: 0, handbrake: true } }));
   step(session, press({ interact: true }));
   settle(session, false);
 };

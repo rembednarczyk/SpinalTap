@@ -369,18 +369,18 @@
 {"surface":"footway","outline":[263.5,74.5,263.4,74.6,263.318,75.909,263.271,76.271,262.8,75.8,260.943,74.639,261,74.2]}
 ],
 "streets":[
-{"name":"Lubartowska","kind":"residential","line":[442,-20,442,-18.3,442.3,-15.8],"half":[3.95,3.95,3.9,3.95,3.9,4]},
-{"name":"Wacława Bajkowskiego","kind":"residential","line":[368.3,-1.7,368.7,-6.6,370.2,-10.6,373.3,-14.4,377.6,-16.8,381.3,-17.6,385,-17.7,398,-17.3,436.3,-16.5,442.3,-15.8],"half":[3,3,2.95,2.95,2.95,3,3,3,3,2.95,3.05,2.95,3,2.95,3.05,2.95,3,2.95,3,3],"oneway":true,"lanes":2},
-{"name":"Świętoduska","kind":"residential","line":[368.3,-1.7,364.2,-10.8,360.6,-20],"half":[2.95,3.05,3,3,3.05,2.95],"oneway":true},
-{"name":"Lubartowska","kind":"residential","line":[442.3,-15.8,442.9,-9.9],"half":[4.85,4.9,4.85,4.85],"oneway":true,"lanes":3,"carFree":true},
-{"name":"Zielona","kind":"living_street","line":[272.7,-20,260.9,-12.3,240,2.6],"half":[2.25,2.25,2.25,2.25,2.25,2.25],"oneway":true},
-{"name":"Olejna","kind":"living_street","line":[460,41.6,454.9,42.8],"half":[1.75,1.7,1.7,1.75],"oneway":true},
-{"name":"Świętoduska","kind":"residential","line":[438.9,160,436.9,156.2],"half":[4.9,4.85,4.9,4.85],"oneway":true,"lanes":3},
-{"name":"Lubartowska","kind":"residential","line":[442.9,-9.9,447.2,16.4,454.9,42.8],"half":[4.95,4.65,5,4.55,4.95,4.5],"oneway":true,"lanes":3,"carFree":true},
-{"name":"Świętoduska","kind":"residential","line":[436.9,156.2,435.3,153.7,420.7,126.5,396.4,78.1,392.5,68.3,369,1.2,368.3,-1.7],"half":[4.5,4.5,4.45,4.55,4.45,4.5,4.45,4.5,4.5,4.5,4.55,4.45,4.55,4.45],"oneway":true,"lanes":2},
-{"name":"Karmelicka","kind":"pedestrian","line":[293.4,121,306.3,109.5,350,96.4,389.5,81.5]},
-{"name":"Karmelicka","kind":"residential","line":[240,151.2,278,130.1,293.4,121],"half":[2.25,2.25,2.25,2.25,2.3,2.2]},
-{"name":"Lubartowska","kind":"residential","line":[454.9,42.8,460,56.3],"half":[6.35,5.65,7.05,5.4],"oneway":true,"lanes":3}
+{"name":"Lubartowska","kind":"residential","line":[442,-20,442,-18.3,442.3,-15.8],"half":[3.95,3.95,3.9,3.95,3.9,4],"chain":{"id":"krakowskie-2-0.0","s0":74.55,"length":78.76,"half":[3.95,3.95]}},
+{"name":"Wacława Bajkowskiego","kind":"residential","line":[368.3,-1.7,368.7,-6.6,370.2,-10.6,373.3,-14.4,377.6,-16.8,381.3,-17.6,385,-17.7,398,-17.3,436.3,-16.5,442.3,-15.8],"half":[3,3,2.95,2.95,2.95,3,3,3,3,2.95,3.05,2.95,3,2.95,3.05,2.95,3,2.95,3,3],"oneway":true,"lanes":2,"chain":{"id":"krakowskie-2-1.1","s0":0,"length":83.86,"half":[2.95,3]}},
+{"name":"Świętoduska","kind":"residential","line":[368.3,-1.7,364.2,-10.8,360.6,-20],"half":[2.95,3.05,3,3,3.05,2.95],"oneway":true,"chain":{"id":"krakowskie-2-0.8","s0":176.92,"length":226.11,"half":[4.5,4.45]}},
+{"name":"Lubartowska","kind":"residential","line":[442.3,-15.8,442.9,-9.9],"half":[4.85,4.9,4.85,4.85],"oneway":true,"lanes":3,"carFree":true,"chain":{"id":"krakowskie-2-1.3","s0":0,"length":60.08,"half":[4.55,5]}},
+{"name":"Zielona","kind":"living_street","line":[272.7,-20,260.9,-12.3,240,2.6],"half":[2.25,2.25,2.25,2.25,2.25,2.25],"oneway":true,"chain":{"id":"krakowskie-2-0.9","s0":84.03,"length":172.71,"half":[2.25,2.25]}},
+{"name":"Olejna","kind":"living_street","line":[460,41.6,454.9,42.8],"half":[1.75,1.7,1.7,1.75],"oneway":true,"chain":{"id":"krakowskie-2-1.5","s0":0,"length":5.24,"half":[1.75,1.75]}},
+{"name":"Świętoduska","kind":"residential","line":[438.9,160,436.9,156.2],"half":[4.9,4.85,4.9,4.85],"oneway":true,"lanes":3,"chain":{"id":"krakowskie-2-0.8","s0":0,"length":226.11,"half":[4.5,4.45]}},
+{"name":"Lubartowska","kind":"residential","line":[442.9,-9.9,447.2,16.4,454.9,42.8],"half":[4.95,4.65,5,4.55,4.95,4.5],"oneway":true,"lanes":3,"carFree":true,"chain":{"id":"krakowskie-2-1.3","s0":5.93,"length":60.08,"half":[4.55,5]}},
+{"name":"Świętoduska","kind":"residential","line":[436.9,156.2,435.3,153.7,420.7,126.5,396.4,78.1,392.5,68.3,369,1.2,368.3,-1.7],"half":[4.5,4.5,4.45,4.55,4.45,4.5,4.45,4.5,4.5,4.5,4.55,4.45,4.55,4.45],"oneway":true,"lanes":2,"chain":{"id":"krakowskie-2-0.8","s0":4.29,"length":226.11,"half":[4.5,4.45]}},
+{"name":"Karmelicka","kind":"pedestrian","line":[293.4,121,306.3,109.5,350,96.4,389.5,81.5],"chain":{"id":"krakowskie-2-1.9","s0":0,"length":105.12,"half":[0,0]}},
+{"name":"Karmelicka","kind":"residential","line":[240,151.2,278,130.1,293.4,121],"half":[2.25,2.25,2.25,2.25,2.3,2.2],"chain":{"id":"krakowskie-1-1.3","s0":17.92,"length":79.28,"half":[2.25,2.25]}},
+{"name":"Lubartowska","kind":"residential","line":[454.9,42.8,460,56.3],"half":[6.35,5.65,7.05,5.4],"oneway":true,"lanes":3,"chain":{"id":"krakowskie-2-1.11","s0":0,"length":14.43,"half":[5.65,7.05]}}
 ],
 "markings":[
 {"kind":"centre-dash","line":[442,-20,442,-19]},

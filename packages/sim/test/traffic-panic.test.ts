@@ -22,9 +22,13 @@ const SAVE_MID_RELOAD = 200;
 const hashOf = (sim: Simulation) => stateHash(sim.snapshot(null, "test", ""));
 const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
 
-/** A morning on the deptak (8:00, the traffic on its timetable), the player off the carriageway. */
+/**
+ * A morning on the deptak (8:00, the traffic on its timetable), the player off the carriageway. Seed 30
+ * (was 1234 until the chains' ids of ADR-0115 B3c5a drew the cars anew): two cars by the deptak then,
+ * and residents afraid at both densities.
+ */
 const deptak = (crowd: CrowdDensity): Simulation => {
-  const sim = armedSim({ seed: 1234, crowd });
+  const sim = armedSim({ seed: 30, crowd });
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
   sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
   sim.step();
