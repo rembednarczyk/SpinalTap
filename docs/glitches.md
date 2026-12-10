@@ -2869,34 +2869,16 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1162 Siedzący NPC na ławce i w trawie na stołku-skrzynce
-- Ważność: S3 · Zasięg: siedzący przechodnie na zewnątrz: ławki (np. Krakowskie, Plac Litewski), punkt (62, -31) w trawie
-- Opis: Pod postacią siedzącą na ławce widać stołek-skrzynkę, a przy (62, -31) postać siedzi na samym stołku w trawie. Przyczyna wg G-1154: renderer dokłada rekwizyt z propsOf("sit"), a seat: "scene" ustawia się tylko w metrze. Zrzut użytkownika z G-1154 i zrzuty scratchpad g1154-shots (lawka-118, lawka-62).
-- Status: zgłoszone
-- Pakiet właściciela: engine
-
-### G-1163 Wieszak paczki drona kuriera nie sięga kadłuba
-- Ważność: S4 · Zasięg: drony kurierskie (delivery), wszystkie LOD
-- Opis: Wieszak paczki kończy się 12-24 cm pod kadłubem, paczka wisi w powietrzu bez połączenia. Znalezisko przy naprawie G-1155 (PR #1480), tools/city_drones.py.
-- Status: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-1165 barrier-models pada po metro-roof-plain w tym samym wątku vitest
 - Ważność: S4 · Zasięg: testy engine, wspólny wątek vitest bez izolacji (pnpm test:rerun engine app)
 - Opis: metro-roof-plain.test.ts mockuje @seki/sim; w tym samym wątku platform-view, platform-plan i pavilion-bake wczytują się pod mockiem i zostają w pamięci modułów, więc barrier-models.test.ts uruchomiony po nim pada na METRO_ENTRANCES read in the rain's roof check. Odtworzone wymuszoną kolejnością na gałęzi B3c2b i na plikach sim z main fb09f615; osobno oba pliki zielone. Wynik zależy od rozkładu plików na wątki. Test: packages/engine/test/metro-roof-plain.test.ts.
-- Status: zgłoszone
+- Status: w PR #1531; wcześniej: zgłoszone
 - Pakiet właściciela: engine
-
-### G-1166 E2E na krawędzi limitu 90 s: start TPP w npr-perf i touch layout w smoke-play
-- Ważność: S4 · Zasięg: CI E2E, wolniejsze runnery (tempo ok. 1,45)
-- Opis: Na main 2603a383 smoke-play „touch layout keeps the weapon strip off the pad and the minimap” trwa 1,2 min przy limicie 90 s. Na #1478 (693112c3, runner ok. 1,45× wolniejszy: fpp-hands 5,1 min wobec 3,5) padł na boundingBox po 90 s, a beforeAll grupy „the city in TPP” (startTpp ?seed=3&models=off, waitForPlay 90 s) przekroczył 90 s; oba przeszły w ponowieniu, ponowienia wypchnęły shard 1 ponad limit joba 25 min. Lokalnie pod obciążeniem ok. 18 ten sam beforeAll nie doszedł do pomiaru (raport G-1155). Do ustalenia przyczyna czasu startu (ślad), bez podnoszenia limitów (ADR-0046).
-- Status: zgłoszone
-- Pakiet właściciela: e2e (QA)
 
 ### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
 - Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
 - Opis: newCar na groundY zamiast driveHeightAt: auto startuje pod nawierzchnią, sprężyny wyrzucają je (v.y 2 m/s, pitch 0,49 rad na main); wynik testów z takim startem zależy od podskoku. Znalezisko G-1158.
-- Status: zgłoszone
+- Status: w PR #1534 (carOn na driveHeightAt w płaszczyźnie podłogi, sprężyny w ugięciu statycznym; addCar i testy w mieście); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1169 Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
@@ -3005,8 +2987,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ### G-1185 Potrącony wpadający do basenu W-3 ląduje, ślizga się i wstaje na tafli
 - Ważność: S4 · Zasięg: basen W-3 (x 2505..2595, z 452..480), każdy potrącony wyrzucony nad taflę
-- Opis: strikeWorld.floor (strike.ts) to driveHeightAt, który nad basenem daje lustro -30,6 (G-1141), więc tor rzutu ląduje i ślizga się po wodzie z tarciem jezdni; feetUnder (strike-run.ts) zostawia podłogę, gdy grunt jest ponad 0,3 m niżej, więc pieszy wstaje na tafli 1 m nad dnem -31,6. Sonda (G-1157): pieszy z (2503, 460) potrącony na wschód 40 km/h, ziarna 1..3, spoczynek x 2513,5..2515,5, stoi na -30,60. Po #1509 pas ok. 1–1,5 × 23 m przy x 2507..2508 doszedł (v1509). Do decyzji użytkownika: ciało tonie (floor bez otwartej wody, żywy wstaje po pas w wodzie) czy pływa (feetUnder z overWater, skok 1 m przy wstawaniu).
-- Status: zgłoszone
+- Opis: strikeWorld.floor (strike.ts) to driveHeightAt, który nad basenem daje lustro -30,6 (G-1141), więc tor rzutu ląduje i ślizga się po wodzie z tarciem jezdni; feetUnder (strike-run.ts) zostawia podłogę, gdy grunt jest ponad 0,3 m niżej, więc pieszy wstaje na tafli 1 m nad dnem -31,6. Sonda (G-1157): pieszy z (2503, 460) potrącony na wschód 40 km/h, ziarna 1..3, spoczynek x 2513,5..2515,5, stoi na -30,60. Po #1509 pas ok. 1–1,5 × 23 m przy x 2507..2508 doszedł (v1509). Decyzja użytkownika 10.12: ciało tonie (floor bez otwartej wody: rzut opada na dno, żywy wstaje po pas w wodzie); wariant z pływaniem po tafli odrzucony.
+- Status: potwierdzone (decyzja użytkownika 10.12: tonie); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1186 Szew rzeki OSM z taflą basenu W-3 i ostra krawędź mgły nad lądem
@@ -3021,6 +3003,43 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikacja #1514 (v1514): 8:00, ruch high, sedan gracza na pasie, gracz 3 m obok patrzy pod prąd; auto ruchu jedzie za rozkładem ok. 114 s z rozjazdem 758 m i nie wraca na rozkład, bo RESYNC jest blokowany wzrokiem gracza w miejscu startu. Tak samo przed G-1187. Do oceny, czy rozjazd ma limit (np. zniknięcie poza wzrokiem).
 - Status: nowy
 - Pakiet właściciela: sim
+
+### G-1189 E2E: 25 wywołań newGame płaci ok. 60 s kliknięć za tłem tytułu i 30-40 s waitForGame
+- Ważność: S4 · Zasięg: CI E2E, wszystkie shardy
+- Opis: Znalezisko G-1166 (#1519): ta sama przyczyna co w G-1166 dotyczy pozostałych wywołań newGame (smoke-play real input, smoke, gpu-queue, hud-layout, wait-window i inne); przejście na startNewGame tam, gdzie tytuł nie jest przedmiotem testu, skróci shardy o minuty. giveKaitoPistol przez jump przebudowuje świat (klatka 8,8 s) w każdym specu, który go używa.
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-1190 Rozruch gry pod SwiftShaderem: pierwsze długie zadanie 13-16 s, ok. 23 s kompilacji i GL przed tytułem
+- Ważność: S4 · Zasięg: start gry, słabe GPU i telefony
+- Opis: Znalezisko G-1166 (#1519): profil CPU rozruchu pod SwiftShaderem, ok. 23 s z 43 s przed gotowym tytułem to (program) (kompilacje shaderów i wywołania GL), tło tytułu rysuje Lublin ok. 2 s/klatkę. Do zbadania w engine, czy to samo kosztuje na słabych telefonach (start i ekran tytułu).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1192 Gracz w kinie przed CK siedzi na stołku-skrzynce zamiast na leżaku
+- Ważność: S4 · Zasięg: kino plenerowe przed CK (ADR-0111 etap 2b2)
+- Opis: Znalezisko G-1162 (#1524): scena kina nie ma leżaka jako siedziska sceny, więc renderer dokłada graczowi rekwizyt stołka z propsOf("sit").
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1193 Stołek nazwanych postaci bez mebla to goły prostopadłościan
+- Ważność: S4 · Zasięg: Mei, Ren, zamknięte stragany i inne siedzące postacie bez mebla sceny
+- Opis: Znalezisko G-1162 (#1524): rekwizyt stołka to bryła zastępcza (pudło), wbrew zasadzie komiksowego realizmu (docs/zasady-lokacji.md): potrzebny model stołka albo siedzisko ze sceny.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1194 Ekran drona reklamowego wisi bez połączenia z kadłubem
+- Ważność: S4 · Zasięg: drony reklamowe, wszystkie LOD
+- Opis: Słupki ekranu drona reklamowego kończą się na 2,19 m, a spód płatowca nad nimi jest na 2,72-2,74 m (przerwa ok. 53 cm, model z bliska, tools/city_drones.py gear). W boxDrone (daleko i bez pliku) ekran nie ma słupków, a do dna kadłuba brakuje ok. 39 cm. Znalezisko przy G-1163 (PR #1527); poprawka jak tam: punkt zaczepienia szukany promieniami (hanger_top). Test: jak drone-parcel.test.ts, słupki sięgają spodu kadłuba ±1 cm na każdym LOD.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1195 Auto zsuwające się bokiem z uskoku bez podskoku wchodzi nadwoziem w uskok
+- Ważność: S3 · Zasięg: auto na kołach stojące kołami jednej strony nad uskokiem (krawędź tarasu, nabrzeże, rampa)
+- Opis: Znalezisko G-1168: vehicle-bank.test.ts (G-1158 rundy 4-5, auto zsuwające się bokiem z uskoku 3 m i 2,5 m) przechodzi tylko dzięki podskokowi ze startu newCar (sprężyny od zera, tłumik wyrzuca auto 0,46 m/s). Ze sprężynami w ugięciu statycznym nadwozie wchodzi w uskok na 0,54 m (3 m, krawędź 0,3 m) i 0,45 m (2,5 m, krawędź 0,9 m, z kierowcą), próg 0,3 m. Po naprawie newCar może startować w ugięciu statycznym (reszta G-1168).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: vehicle-bank side-tip z newCar w ugięciu statycznym (kompresja kół = staticSag): intoStep < 0,3 m, lowest > -drop
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

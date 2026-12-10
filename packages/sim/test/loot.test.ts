@@ -4,6 +4,7 @@ import { type ReplayFrame, SIM_HZ, Simulation, deriveRandom, runReplay, stateHas
 import { ALLEY_START, AWAY, alleySim, byKey, collect, input, run, teleportPlayer, streetSim } from "./helpers";
 import { pastBag } from "./corpse-scenes";
 import { bagPastBody } from "../src/world/bodies";
+import { FLOOR, FLOOR_START } from "./fixtures/determinism-floor";
 
 const bags = (sim: Simulation) => [...sim.world.with("lootBag")];
 /** Bags dropped in play: everything but the stashes placed as Seki walks the city (ADR-0026). */
@@ -16,6 +17,20 @@ const quietAlley = (seed = 21) => {
   const guard = byKey(sim, "guard")!;
   for (const g of [...sim.world.with("ai")]) if (g !== guard) sim.world.remove(g);
   return { sim, guard };
+};
+
+/**
+ * The test floor (`fixtures/determinism-floor.ts`) with its ganger alone, calm: for the bag's whole
+ * lifetime, whose 18 thousand steps of the city's alley were most of the 20 s limit on CI (G-1191).
+ * The lifetime is the loot's rule, not the alley's; a step of the floor costs a fraction of one there.
+ */
+const quietFloor = (seed = 21) => {
+  const sim = Simulation.create({ seed, chunks: FLOOR });
+  teleportPlayer(sim, FLOOR_START);
+  // The first step streams the floor in, with its Hebi.
+  sim.step();
+  for (const g of [...sim.world.with("ai")]) if (g.key !== "floor-ganger") sim.world.remove(g);
+  return sim;
 };
 
 const kill = (sim: Simulation, key: string) => {
@@ -122,15 +137,15 @@ describe("loot from enemies (plan E6)", () => {
   });
 
   it("a bag disappears after 300 s of simulation time", () => {
-    const { sim } = quietAlley();
-    kill(sim, "guard");
+    const sim = quietFloor();
+    kill(sim, "floor-ganger");
     const expired = collect<{ containerKey: string }>(sim, "LootExpired");
     const expires = sim.domain.loot.containers[0]!.expiresAtTick;
     run(sim, expires - sim.tick);
     expect(bags(sim)).toHaveLength(1);
     expect(expired).toEqual([]);
     sim.step();
-    expect(expired).toEqual([{ containerKey: "loot:guard" }]);
+    expect(expired).toEqual([{ containerKey: "loot:floor-ganger" }]);
     expect(drops(sim)).toEqual([]);
     expect(bags(sim)).toHaveLength(0);
   });
