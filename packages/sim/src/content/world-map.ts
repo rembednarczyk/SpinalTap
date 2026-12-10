@@ -40,7 +40,7 @@ import { WORLD_BARRIERS } from "./world-barriers";
 import { STREET_PROPS_ON_WALLS } from "./lamps-on-walls";
 import { GAME_ACTORS } from "./street-props";
 import { GAME_SCENES, rectsMeet } from "./game-scenes";
-import { parkedCars, parkedProp, parkedView } from "./parked-cars";
+import { parkedCarsOf, parkedPlace, parkedProp, parkedView } from "./parked-cars";
 import { lazy, lazyArray } from "./lazy";
 
 export { WORLD_STREET_PROPS } from "./street-props";
@@ -216,7 +216,7 @@ export const gamePropsOf = (id: string): readonly StaticProp[] => (id === W3_CHU
 const streetOf = (c: (typeof MAP_CHUNKS)[number]): StaticProp[] => [
   ...furnitureProps(STREET_PROPS_ON_WALLS[c.id] ?? []),
   ...basinRimProps(c),
-  ...parkedCars().filter((p) => p.chunk === c.id).map(parkedProp),
+  ...parkedCarsOf(c.id).map((p) => parkedProp(p, undefined, true)),
   // The cars in the bays of Alchemia's P-1 (ADR-0074 stage 4), after the street's, so their ids stay.
   ...(c.id === ALCHEMIA_CHUNK ? P1_CARS.map(p1CarProp) : []),
   // The map's walls, fences and hedges (ADR-0077) last, so the ids before them stay.
@@ -346,7 +346,7 @@ export const W3_SCENERY_PARTS: SceneryParts = sitedScenery(W3_BOUNDS, () => W3_S
  * terrain, surfaces, markings and buildings, the game's buildings, the furniture, the cars, the barriers and
  * the game's scenes. A part per chunk computes only the chunks asked for (Lazy Load, PoEAA). The game's own
  * scenes are short lists made whole for a chunk of their place (W-3's bounds, Alchemia's chunk, a room's site, ADR-0115
- * B3c3b); the footbridge and the parked cars whole at the first ask, the cars until they are laid per tile (point 8).
+ * B3c3b); the footbridge whole at the first ask, the parked cars per chunk with their map tile's (ADR-0115 B3c4).
  */
 export const sceneryParts = (): SceneryParts => {
   const parts: readonly SceneryParts[] = [
@@ -356,8 +356,8 @@ export const sceneryParts = (): SceneryParts => {
     listed(() => KANAL_SCENERY.map((s): SceneryItem => ({ chunk: mapChunkOf(s.at.x, s.at.z), view: s.view, at: s.at }))),
     // The furniture (ADR-0050), so the views above keep their scenery ids.
     perChunk((c) => [{ chunk: c.id, view: { kind: "street-props", items: STREET_PROPS_ON_WALLS[c.id] ?? [] }, at: AT_ORIGIN }]),
-    // The parked cars (ADR-0050), each drawn where it stands.
-    listed(() => parkedCars().map((p, i): SceneryItem => ({ chunk: p.chunk, view: parkedView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, parked: i }))),
+    // The parked cars (ADR-0050), each drawn where it stands: a chunk's, laid with its map tile's (ADR-0115 B3c4).
+    perChunk((c) => parkedCarsOf(c.id).map((p): SceneryItem => ({ chunk: p.chunk, view: parkedView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, parked: parkedPlace(p) }))),
     // And those in the bays of Alchemia's P-1 under its car park (ADR-0074 stage 4).
     chunkOwnScenery(ALCHEMIA_CHUNK, () => P1_CARS.map((p): SceneryItem => ({ chunk: ALCHEMIA_CHUNK, view: p1CarView(p), at: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw }))),
     // The map's walls, fences and hedges (ADR-0077), drawn with the furniture, last so the ids above stay.

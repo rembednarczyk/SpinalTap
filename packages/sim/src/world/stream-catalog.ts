@@ -125,7 +125,7 @@ export class StreamCatalog {
       if (place) this.keys.resolveActor(place, t);
     });
     (chunk.street ?? []).forEach((prop, i) =>
-      add(ids.street(order, chunk.id, i), (id) => ({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id), ...(prop.parked ? { parked: prop.parked.index } : {}) })),
+      add(ids.street(order, chunk.id, i), (id) => ({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id), ...(prop.parked ? { parked: prop.parked.place } : {}) })),
     );
     (chunk.rooms ?? []).forEach((prop, i) => add(ids.room(order, chunk.id, i), (id) => ({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id) })));
     // A tile's chunk: its devices and metro pieces after its own content, from its tile's range too.

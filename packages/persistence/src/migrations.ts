@@ -455,6 +455,9 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   // v55 -> v56 (ADR-0119 E1): every death leaves a corpse with its `death`; an older save's dead
   // bodies (a takedown's, one shot while knocked out) get the takedown's, the player's, at tick 0.
   55: dateCorpses,
+  // v56 -> v57 (G-1158): an overturned car's seconds lying and its turn back onto its wheels, both
+  // optional. An older save's cars have neither (none lying, none turning): only the version changes.
+  56: (old) => ({ ...old, version: 57 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */

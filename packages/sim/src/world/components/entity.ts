@@ -187,8 +187,8 @@ export interface Entity {
 }
 
 export interface ParkedCarRef {
-  /** Its place in `PARKED_CARS`. */
-  readonly index: number;
+  /** Its place on the map, as its flag names it (`parkedPlace`, G-978; ADR-0115 B3c4: no index of the whole city's list). */
+  readonly place: string;
   readonly model: VehicleModel;
   readonly tint: number;
   readonly yaw: number;

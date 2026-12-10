@@ -2857,12 +2857,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1158 Auto na kołach wjeżdżające w stromy brzeg basenu W-3 przenika pod teren
-- Ważność: S3 · Zasięg: basen W-3, brzeg północny z 478..480; każdy stok terenu ponad 0,5 m na długości koła
-- Opis: Sedan jadący na północ z basenu (x 2550, z 466..470, gaz 0,6..1) wjeżdża w brzeg (teren -31,06 -> -28,9 na 2 m) i spada pod mapę: na main y -67..-90 przy podłodze -29, z G-1141 y -42..-64. groundHit (suspension.ts) odrzuca trafienie, gdy grunt jest ponad 0,5 m nad mocowaniem koła (t < -0,5), więc koła tracą kontakt; ratuje dopiero catchFallen. Na main i z poprawką G-1141 (znalezione przy weryfikacji v1470).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1159 Trasy patroli Śródmieścia bez połączenia w grafie pasów
 - Ważność: S4 · Zasięg: Staszica i pętla Bajkowskiego (shinsekai-7): A* nie znajduje drogi między nimi ani z Nabrzeża
 - Opis: Sieć ulic dla aut leży w kilku osobnych obszarach (ADR-0050). Wezwanie w Śródmieściu obsłuży tylko patrol tej samej części sieci albo jednostka z startsToward; patrol z drugiej trasy nie dojedzie. Pomiar laneRoute od połowy jednej trasy do 0,9 drugiej: Staszica i Bajkowskiego dojeżdżają tylko do siebie samych; Podzamcze między sobą 1174 i 1932 m; Nabrzeże 322 i 330 m; między dzielnicami brak drogi (scratchpad hover-etap5/reach.out).
@@ -2910,12 +2904,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Na main 2603a383 smoke-play „touch layout keeps the weapon strip off the pad and the minimap” trwa 1,2 min przy limicie 90 s. Na #1478 (693112c3, runner ok. 1,45× wolniejszy: fpp-hands 5,1 min wobec 3,5) padł na boundingBox po 90 s, a beforeAll grupy „the city in TPP” (startTpp ?seed=3&models=off, waitForPlay 90 s) przekroczył 90 s; oba przeszły w ponowieniu, ponowienia wypchnęły shard 1 ponad limit joba 25 min. Lokalnie pod obciążeniem ok. 18 ten sam beforeAll nie doszedł do pomiaru (raport G-1155). Do ustalenia przyczyna czasu startu (ślad), bez podnoszenia limitów (ADR-0046).
 - Status: zgłoszone
 - Pakiet właściciela: e2e (QA)
-
-### G-1167 Auto na kołach dachuje przy pełnym hamowaniu na rampie P-1 i przewrócone przenika pod rampę
-- Ważność: S3 · Zasięg: rampa P-1 (x 411..417, start z -20 przy gazie 0,8-1); każde auto na boku albo dachu
-- Opis: Przegląd 50 startów jak w player-car-p1-ramp: main 7/50, z poprawką G-1158 (runda 1) 3/50 kończy pod rampą (sink 2,9-4,6 m). Przy 17 m/s pełne hamowanie, obrót, dachowanie (roll -1,4), auto na boku przenika, bo poza kołami i podłogą nie ma kontaktu z ziemią. Rozwiązanie wg decyzji 6.12 (przewrócone auto): w PR G-1158 runda 2.
-- Status: w naprawie
-- Pakiet właściciela: sim
 
 ### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
 - Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
@@ -2990,6 +2978,41 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: test sim: auto z punktem skrzyni 3 m nad krytą rampą P-1 zostaje pod stropem
+
+### G-1179 Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłogę, czasem NaN
+- Ważność: S2 · Zasięg: uskoki terenu ≥2,5 m, auto gracza z gazem 1 po upadku lub obrocie
+- Opis: Weryfikacja #1492 (v1492e, sonda E3, 1152 przypadki, 40 s, gaz 1): środek auta pod dolną podłogą w 92, NaN w 6 (np. hatchback 30°, odchylenie 0,4 rad, spadek 2,46 m, krawędź 0,08 m). Mechanizm wg autora rundy 6: auto po obrocie jedzie dolnym poziomem ok. 120 km/h i pod ok. 7° wchodzi w podnóże ściany uskoku na 0,8 m, dalej niż FACE.reach 0,5 m; koło przy ścianie dostaje poziomą normalną (groundNormal w suspension) i auto osiada 0,5–0,65 m pod podłogą. Stan sprzed rundy 6 (9765328a: NaN 203, c6ce6ec2: pod podłogą 94).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sonda uskoku z gazem 1: 0 przypadków pod dolną podłogą i 0 NaN
+
+### G-1180 Auto jadące pełnym gazem wzdłuż ściany uskoku przewraca się co ok. 50 m
+- Ważność: S3 · Zasięg: auto przy ścianie uskoku terenu, kontakt bokiem
+- Opis: Weryfikacja #1492 (v1492e, ślad datsuna 45°, spadek 2,46 m, gaz 1): kontakt boku nadwozia ze ścianą uskoku przewraca auto, które po obrocie jedzie dalej i przewraca się ponownie co ok. 50 m.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto jadące wzdłuż ściany uskoku bokiem do niej nie przewraca się
+
+### G-1181 Miejsce obrotu auta (spotFor) nie widzi brył: przesuwa przez płoty, żywopłoty i na zaparkowane auta
+- Ważność: S3 · Zasięg: przewrócone auto przy płotach, żywopłotach, parkingach; zbocza (Szkolna), Plac Zamkowy 722,284
+- Opis: Weryfikacja #1492 (v1492e, 8871 miejsc nad stopniem na pasach aut): spotFor szuka tylko poziomu terenu. Przez płoty i na auta 93 → 113 (od rundy 4), budynki 0. Zmiana poziomu >1 m 44 → 141 po zasięgu 5 m z rundy 6: 88 na zboczu Szkolnej (do 4,5 m w górę stoku, +3,5 m), Plac Zamkowy 722,284 (wąski wykop, auto w poprzek, podniesione 3,5 m na plac), Mełgiewska +2 m, Al. Unii Lubelskiej +1,2 m. Kurs auta w szukaniu stały; krokiem luzowania mógłby być kurs dopasowany do wykopu.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: spotFor omija bryły i nie zmienia poziomu o więcej niż 1 m, gdy auto spadło z mniej niż 1 m
+
+### G-1182 Auto nad uskokiem zasypia zawieszone: na brzuchu na krawędzi albo przechylone ok. 40° bokiem
+- Ważność: S3 · Zasięg: uskoki ok. 1 m, krawędź 0,3–1,2 m; van przodem przy uskoku 2,25 m
+- Opis: Raport G-1158 runda 5 i v1492d: przodem nad uskokiem 1 m (krawędź 1,2 m) auto śpi na brzuchu, koła w powietrzu, przechył ok. 25°; bokiem nad uskokiem 1 m (krawędź 0,3–0,8 m) śpi przechylone ok. 40° i nie liczy się jako przewrócone; van przodem nad uskokiem 2,25 m (krawędź 0,15 m) z pełnym gazem wisi 120 s oparty o ścianę (up 0,89). Stan sprzed rundy 5.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto nad uskokiem nie zasypia z kołami w powietrzu ani przechylone ponad próg przewrócenia
+
+### G-1183 Opona z niezerowym kątem poślizgu przy prędkości bliskiej zera rozpędza auto bez gazu
+- Ważność: S3 · Zasięg: model opony tyre.ts, każde auto
+- Opis: Raport G-1158 runda 6: wheel.alpha zostawał z upadku i auto stojące bez gazu pełzło 0,03 → 0,26 m/s w 8 s, także na płaskim; z alpha 0 stoi. Runda 6 zeruje alpha przy obrocie na koła, ale ten sam stan może powstać inną drogą (model poślizgu przy v≈0 bez relaksacji).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto na płaskim z niezerowym alpha i bez gazu stoi
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
