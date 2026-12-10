@@ -3024,14 +3024,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: auto na krawędzi z podłogą pochyloną ponad atan(SCRAPE) zsuwa się z niej w ciągu 2 s, trzy kursy
 
-### G-1205 Ciało rzucone w szczelinę przy zachodniej krawędzi rampy P-1 skacze 4 m między wykopem a krawędzią placu
-- Ważność: S3 · Zasięg: rzuty autem przy rampie P-1, x 409,4-410, z -5..2
-- Opis: Z G-1197: ciało w wykopie terenu (-5,11) między ścianą rampy a placem; hitWall wypycha je na krawędź (-1,03), a p.y = floor + LYING podnosi je o 4 m, potem wraca do wykopu, do końca rzutu. 3/3640 rzutów przemiatania przy Alchemii, było przed G-1197. Pokrewne G-1200.
-- Status: w PR #1574 (fix/g1205-szczelina-p1, 210792af); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzut z (414,-10) na płd.-zach. i z (404,-10) na płn.-wsch.: wysokość ciała w ślizgu nie skacze ponad 0,5 m na metr
-- Po G-1206 (#1565, v1565 runda 2): ślizg płaci za wznios, więc rzuty ze szczeliny przy P-1 (404,-10 a1 s7; 414,-10 a3 s7) nie skaczą już w ślizgu (skoki >0,5 m/m 3 -> 0), ale ciało leży na krawędzi placu (y ok. -0,9) zamiast na dnie wykopu (y -4,96 na main), czyli 4 m wyżej. Przyczyna zostaje: wypchnięcie przez ścianę rampy (hitWall) i wyskok 1,4 m w locie przy lądowaniu.
-
 ### G-1207 Ciało w podziemiu płycej niż ok. 1,8 m pod podłogą, którą widzą jego końce, dostaje cios koła z góry
 - Ważność: S4 · Zasięg: ciała w pomieszczeniach pod ziemią (GroundVault) z płytkim przykryciem; jedyne takie miejsce: przepust W-3 x 2495-2509, z 406-408 (przykrycie 1,6 m)
 - Opis: Z weryfikacji G-1199 (v1558): końce ciała biorą wysokość z sinkHeightAt (podłoga nad ciałem), przycięte do spadku 1,5; przy przykryciu < ok. 1,8 m auto nad ciałem trafia w jego końce, co G-1196 wcześniej blokował. Teoretyczne: w żywej sondzie auto do przepustu nie dojeżdża (bryły), 0 ciosów przed i po.
@@ -3098,6 +3090,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut 404,-10 a2 s5 i 404,0 a6 s6 sondy G-1205: ciało nie leży na wierzchu bryły węższej niż 0,5 m bez sąsiedniej podłogi na tej wysokości
+
+### G-1216 Ciało rzucone autem przelatuje w górę przez strop bez zderzenia przy pchnięciu z dużej płyty od spodu
+- Ważność: S4 · Zasięg: rzuty autem pod płytą, w którą ciało weszło od spodu (wypchnięcie z płyty); garaż P-1, parter Alchemii
+- Opis: Z v1574 (runda 1): wypchnięcie z dużej płyty, w którą ciało weszło od spodu, może przesunąć je o kilka metrów w bok. Zastane na main. Strop w locie (G-1205, #1574) zatrzymuje ciało pod płytą w locie w górę, ale wypchnięcie z bryły po wejściu od spodu zostaje.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut 100 km/h pod płytą 1. piętra Alchemii (429,25) i w garażu P-1: przesunięcie przy wypchnięciu z płyty najwyżej 0,5 m
+
+### G-1217 Potrącone ciało drga między pchnięciami dwóch sąsiednich brył przy ścianie P-1 i kończy w obrysie bryły
+- Ważność: S4 · Zasięg: rzuty przy ścianie P-1 ok. (400,65; z 40-44,5)
+- Opis: Z v1574 (runda 2): rzut 401,5,45, kierunek a5, 50 km/h, somersault: ciało drga między dwoma pchnięciami ściany (kolejne bryły wypychają je na przemian) i spoczywa na posadzce -6,17 w obrysie bryły. Drgania są w r1 G-1205 i według kodu ściany najpewniej na main. Wypychanie po kolei po bryłach bez łącznego rozwiązania (Gauss-Seidel).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut 401,5,45 a5 50 km/h somersault, ziarna 3: spoczynek poza bryłą, bez skoku pozycji ponad 0,5 m na krok
+
+### G-1218 Trafienie w strop może zostać wzięte za ścianę przez zaokrąglenie (u-0,3)+0,3 > u w hitCeiling i hitWall
+- Ważność: S4 · Zasięg: rzuty autem w górę pod stropem (teoretyczne, 0/1156 trafień w sondzie v1574)
+- Opis: Z v1574 (runda 2): hitCeiling ustawia p.y = under - CROWN, a hitWall liczy high = p.y + CROWN; przy (u-0,3)+0,3 > u (ok. 1,6% wartości na siatce 0,01) strop wypada jako ściana i ciało jest wypychane w bok do krawędzi płyty. Wprowadzone w #1574, dotąd 0 wystąpień. Poprawka: porównanie z tolerancją.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test jednostkowy hitCeiling+hitWall dla spodu płyty u z siatki 0,01 (wszystkie u w [0,10]): brak wypchnięcia w bok
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
