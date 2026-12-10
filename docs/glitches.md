@@ -2851,12 +2851,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: nowy
 - Pakiet właściciela: sim
 
-### G-1157 Ujście basenu W-3: woda OSM i teren ok. 0,6 m pod lustrem basenu, uskok tafli na x 2508
-- Ważność: S4 · Zasięg: basen W-3, ujście x 2506..2508, z 468..480
-- Opis: Woda OSM w ujściu leży na terenie 0..0,57 m pod lustrem basenu (W3_WATER_Y -30,6): x 2507,5 z 470 teren -31,20, jazda -31,17, x 2508 tafla -30,60; x 2507 z 471..477 jazda -31,00..-31,17. Na rysunku uskok wody, w jeździe uskok 0,57 m na krawędzi bloku (od G-1141, #1470). Rzeka na zachód (x 2500..2505) leży -30,5..-30,2, więc w ujściu jest rynna. Przy okazji (v1470, niesprawdzone w grze): potrącony, który wpadnie do basenu, ląduje i wstaje na tafli, bo feetUnder w strike-run.ts zostawia taflę, gdy dno jest ponad 0,3 m niżej.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1159 Trasy patroli Śródmieścia bez połączenia w grafie pasów
 - Ważność: S4 · Zasięg: Staszica i pętla Bajkowskiego (shinsekai-7): A* nie znajduje drogi między nimi ani z Nabrzeża
 - Opis: Sieć ulic dla aut leży w kilku osobnych obszarach (ADR-0050). Wezwanie w Śródmieściu obsłuży tylko patrol tej samej części sieci albo jednostka z startsToward; patrol z drugiej trasy nie dojedzie. Pomiar laneRoute od połowy jednej trasy do 0,9 drugiej: Staszica i Bajkowskiego dojeżdżają tylko do siebie samych; Podzamcze między sobą 1174 i 1932 m; Nabrzeże 322 i 330 m; między dzielnicami brak drogi (scratchpad hover-etap5/reach.out).
@@ -2958,13 +2952,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools (city_vehicle_hover), packages/app/public/city/vehicles
 - Test przyjęcia: skan vehicle-closeup-door bez klucza veh-tessen-hi
 
-### G-1176 Światła drona tylko w dół: z dachów niewidoczne
-- Ważność: S4 · Zasięg: drony patrolu i reklamowe nad ulicą (47-56 m), widok z dachu albo wyżej niż dron
-- Opis: Weryfikacja #1480 (k1480c): po G-1155 wszystkie lampy drona patrzą w dół, brak górnego beacona (lotnictwo ma górny i dolny), więc gracz wyżej niż dron nie widzi świateł pozycyjnych. Decyzja użytkownika 9.12: dodać górny beacon (docs/decyzje.md). Poboczne: wybór stopy dla pasków reklamy pozwala przesunąć pasek wzdłuż ekranu bez czerwonego testu (sprzed G-1155)
-- Status: zgłoszone
-- Pakiet właściciela: engine (drones), tools/city_drones.py
-- Test przyjęcia: drone-lights.test.ts: dron ma co najmniej jedno światło widoczne z góry (soczewka patrzy w górę)
-
 ### G-1177 Złoty hash determinizmu nie pilnuje fizyki aut
 - Ważność: S4 · Zasięg: packages/sim/test/determinism.test.ts (podłoga testowa)
 - Opis: Weryfikacja #1492 (v1492): podłoga testowa złotego hasha nie ma żadnego auta (komentarze v52, v53, v55), więc zmiany reguł jazdy, kontaktu nadwozia i obracania aut (G-1158) nie zmieniają hasha. Fizykę aut pilnują tylko testy jednostkowe i test dwóch równych przebiegów Lublina. Do rozważenia: jedno auto z kierowcą AI i jedno zaparkowane na podłodze testowej (zmieni złoty hash raz, ręcznie)
@@ -3013,6 +3000,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto na płaskim z niezerowym alpha i bez gazu stoi
+
+### G-1184 Test świateł drona przyjmuje pasek reklamy sterczący 12 cm z ekranu (wersja z pudełek)
+- Ważność: S4 · Zasięg: drony reklamowe, daleki LOD i bliski bez pliku (boxDrone)
+- Opis: Raport G-1176 (#1506): w wersji z pudełek pasek reklamy przechodzi przez ekran, więc odsunięty o 12 cm nadal go dotyka i test go przyjmuje, choć sterczy jak żebro; odsunięcia o 5 i 30 cm padają. Model z pliku łapie każdy przypadek. Naprawa wymaga reguły grubości paska w seat. Dawniej poboczne w G-1176.
+- Status: zgłoszone
+- Pakiet właściciela: engine (drones)
+- Test przyjęcia: drone-lights.test.ts: pasek odsunięty od ekranu o więcej niż 3 cm pada we wszystkich LOD
+- Uwagi z weryfikacji #1506 (v1506, 10.12): dron reklamowy ma 998 z 1000 trójkątów, więc kolejna lampa albo pasek wymaga niższego `AIRFRAME_TRIS` dla tego rodzaju (`tools/city_drones.py`); docstring `lights()` nadal mówi „all looking down”; brak nocnego zrzutu drona z ulicy po G-1176 (dorobić przy `shots:compare`).
+
+### G-1185 Potrącony wpadający do basenu W-3 ląduje, ślizga się i wstaje na tafli
+- Ważność: S4 · Zasięg: basen W-3 (x 2505..2595, z 452..480), każdy potrącony wyrzucony nad taflę
+- Opis: strikeWorld.floor (strike.ts) to driveHeightAt, który nad basenem daje lustro -30,6 (G-1141), więc tor rzutu ląduje i ślizga się po wodzie z tarciem jezdni; feetUnder (strike-run.ts) zostawia podłogę, gdy grunt jest ponad 0,3 m niżej, więc pieszy wstaje na tafli 1 m nad dnem -31,6. Sonda (G-1157): pieszy z (2503, 460) potrącony na wschód 40 km/h, ziarna 1..3, spoczynek x 2513,5..2515,5, stoi na -30,60. Po #1509 pas ok. 1–1,5 × 23 m przy x 2507..2508 doszedł (v1509). Do decyzji użytkownika: ciało tonie (floor bez otwartej wody, żywy wstaje po pas w wodzie) czy pływa (feetUnder z overWater, skok 1 m przy wstawaniu).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1186 Szew rzeki OSM z taflą basenu W-3 i ostra krawędź mgły nad lądem
+- Ważność: S4 · Zasięg: ujście W-3 x 2505..2506,5, z 467..478; mgła buildWater nad skarpą zachodnią z 452..462
+- Opis: Weryfikacja #1509 (v1509): rzeka OSM i tafla basenu mają różne nieprzezroczyste materiały w odległości 0..0,07 m, więc na kilku metrach może być szew albo migotanie (nie uskok). Mgła buildWater to płaskie prostokąty z ostrą krawędzią; najwyższa warstwa (alfa 0,05) wisi 1,4..2,2 m nad skarpą. Ocenione liczbami, bez zrzutów. Kosmetyka: w3-site.test.ts:66 ma 1,5 zamiast W3_BASIN_BLEND.
+- Status: zgłoszone
+- Pakiet właściciela: engine (water), sim
+- Test przyjęcia: zrzut ujścia W-3 nocą i w dzień bez widocznego szwu i krawędzi mgły
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

@@ -105,11 +105,26 @@ export const W3_TRESTLES: readonly number[] = [2444, 2465, 2484];
 /** The basin dug off the river (P9): its mouth along the north-west corner, where it meets the river. */
 export const W3_BASIN: W3Rect = { minX: 2508, maxX: 2592, minZ: 452, maxZ: 478 };
 export const W3_BASIN_MOUTH: W3Rect = { minX: 2506, maxX: 2534, minZ: 464, maxZ: 480 };
+/** How far past its edges the basin's dig blends into the terrain (`lublin/sites.ts`). */
+export const W3_BASIN_BLEND = 1.5;
+/** The terrain's cell under W-3: the import's grid refined to it there (`w3Grid`, `lublin/terrain.ts`). */
+const W3_CELL = 2.5;
+/** A coordinate out to the terrain's grid line at or past it, down (`-1`) or up (`1`). */
+const toGridLine = (v: number, dir: -1 | 1): number => (dir < 0 ? Math.floor(v / W3_CELL) : Math.ceil(v / W3_CELL)) * W3_CELL;
 /**
- * The basin's open water: its surface at the river's over the dug floor, 1.5 m on past its north edge into
- * the river. One rectangle for the water drawn (`quay.ts`) and the surface vehicles drive over (G-1141).
+ * The basin's open water: its surface at the river's over the dug floor. One rectangle for the water drawn
+ * (`quay.ts`) and the surface vehicles drive over (G-1141). It covers all the ground the dig lowers (G-1157):
+ * the basin with its blend out to the grid's lines past it (x 2505..2595, to the chunks' north edge at z 480),
+ * as a lake's surface lies over its banks, so the shore is where the bank rises through it and the river's
+ * mouth meets it level, with no trough of the dig left dry or under the river drawn on it. South the quay wall.
  */
-export const W3_BASIN_WATER: W3Rect & { readonly y: number } = { ...W3_BASIN, maxZ: W3_BASIN.maxZ + 1.5, y: W3_WATER_Y };
+export const W3_BASIN_WATER: W3Rect & { readonly y: number } = {
+  minX: toGridLine(W3_BASIN.minX - W3_BASIN_BLEND, -1),
+  maxX: toGridLine(W3_BASIN.maxX + W3_BASIN_BLEND, 1),
+  minZ: W3_BASIN.minZ,
+  maxZ: toGridLine(W3_BASIN.maxZ + W3_BASIN_BLEND, 1),
+  y: W3_WATER_Y,
+};
 /** The pickup yard along the basin and the east yard (parking, the gatehouse). */
 export const W3_PICKUP: W3Rect = { minX: 2500, maxX: 2606, minZ: 440, maxZ: 452 };
 export const W3_EAST_YARD: W3Rect = { minX: 2572, maxX: 2606, minZ: 392, maxZ: 440 };
