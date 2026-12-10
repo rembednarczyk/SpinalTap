@@ -2241,6 +2241,80 @@ Zasada z k1498 jest zachowana. `lazy`, `lazyArray`, `lazyFields` i pamięć `roo
 - Test silnika `tile-ghosts.ts` dalej otwiera duchy w czasie ładowania modułów. Po W6 może je zamknąć od początku, ale to obszar Rendering, więc zostawiamy go do decyzji właściciela.
 - W5b, W4 i kształt `nodes`/`edges` w `TrafficTiles.take` (vb3c5c2) zostają na c3 bez zmian.
 
+#### Wykonanie (B3c5c3, 10.12)
+Krok c3 w zakresie z polecenia użytkownika 10.12: warunki kuratora W5b i W4, kształt warstwy w `TrafficTiles.take` (vb3c5c2) i W6a. Systemy ruchu (pojazdy na duchach, `then` w ducha kończy gościa) zostają poza tym krokiem, bo gra dalej wczytuje całe miasto (`installMapTilesAsync`). Wynik gry jest równy main: złoty hash, `hashes:check`, `tables:check`, orto i skan bez zmian, zapis nietknięty.
+
+**W5b: punkty, o które gra pyta pasy.** Test `packages/sim/test/traffic-asked.test.ts` w świeżym grafie modułów (oprawa pliku `beforeAll`) układa treść całego miasta nad czytnikiem wszystkich kafli, który zapisuje każde pytanie `tilesNear` razem z właścicielem:
+- tłum chunka (`chunkCrowdLanes`, `onCarLane` w `clearRun`): kafel chunka;
+- auta zaparkowane działki (`parkedCarsInLot`, `byLane` w `fits` i `endsOffLanes`): kafel działki (działka to kafel, B3c4);
+- bariery chunka (`chunkBarriers`, `nearCarLane` w `clearRuns`): kafel chunka. Pasy tłumu całego miasta (`crowdGrid`) są ułożone przed barierami bez zapisu, a działki sąsiadów (`lotsNear`) już wcześniej, więc pytanie zagnieżdżonego obliczenia liczy się u jego właściciela.
+
+Dla każdego kafla czytnik ma potem tylko pierścień tego kafla (`wanted` bez punktu, z samym kaflem treści), a każde zapisane pytanie dostaje tę samą odpowiedź co kod main nad całymi trasami. Wynik: 59 348 pytań (tłum 12 706, auta 2 361, bariery 44 281), 0 błędów „not loaded”, 0 różnic. 2 380 odpowiedzi to „pas blisko”, w tym 26 tylko z kafla sąsiada.
+
+Zapytań poza pierścieniem nie było ani przed zmianą, ani po niej. Pierścień trzymał je jednak dzięki geometrii, a nie z konstrukcji. Dowód pierścienia z c2 zakładał punkt w chunkach kafla: pudełko chunków + `LANE_READ_REACH` 3 m. Tymczasem 14 punktów tłumu leży do 1,34 m poza chunkami swojego kafla (pętla wokół ulicy przechodzi przez krawędź chunka). Z zasięgiem 2,6 m daje to 3,94 m:
+- `krakowskie-0-0`: 4 punkty;
+- `krakowskie-1-1`: 2;
+- `krakowskie-2-0`: 2;
+- `krakowskie-2-1`: 5 (najdalej 1,34 m, (271,83; −21,34), kafel 1_0, punkt na 1_-1);
+- `stare-miasto-0-1`: 1.
+
+Odpowiedź była dobra tylko dlatego, że pudełko kawałków sąsiada (z `PIECE_OVERHANG`) zachodzi na chunki kafla. Poprawka u przyczyny, czyli w zakresie pierścienia: `ASK_OVERHANG` (2 m) dochodzi do zasięgu, w którym pierścień bierze kafle sąsiadów (`LANE_READ_REACH + ASK_OVERHANG` od chunków kafla treści). Test pilnuje, że:
+- żadne pytanie tłumu nie leży dalej niż `ASK_OVERHANG` od chunków kafla;
+- pytania barier (linie przycięte do chunka przez import) i aut (ciało w działce, `bodyInLot`) leżą w chunkach kafla (0 m).
+
+Pierścień każdego z 16 kafli i pierścień przy każdym punkcie siatki co 32 m z pierścieniem treści są bez zmian (sonda z kopią `TrafficRing` z main). Zmian poza sim i app nie trzeba.
+
+`chunkCrowdLanes(chunk)` (`content/crowd.ts`) to tłum jednego chunka z niego samego. `crowdLanes` składa z niego to samo co dotąd, w tej samej kolejności: najpierw ulice wszystkich chunków, potem place, na końcu sceny. To też kształt potrzebny w B3c6, gdzie tłum będzie liczony per chunk.
+
+**W4: `then` w zasięgu.** Domknięcie w `TrafficRing.wanted` bierze teraz także trasy, w które trasa w zasięgu przechodzi (`then`), i dalej, aż do trasy bez `then` albo już wziętej. To domknięcie grafu w zasięgu, czyli osiągalność po krawędziach `then`. Test „drives on from every route within the traffic's range along a whole one…” (`traffic-layers.test.ts`) sprawdza środki 16 kafli i siatkę co ćwierć kafla (862 punkty). W każdym punkcie liczy samo domknięcie i domknięcie z pierścieniem treści (`MAP_TILE_DRAW_RADIUS`). Każda trasa, której pudełko leży w `TRAFFIC_RANGE.high`, jest jezdna, a każda trasa po niej przez `then` też.
+
+Dziś `then` mają 3 trasy (Bajkowskiego ×2 i `alchemia-p1:out`), wszystkie do trasy 106 (Lubartowska > Królewska, kafle 1_-1 i 2_-1). Na kodzie main test pada: przy samym domknięciu trasa 106 jest duchem w 26 parach (punkt, trasa), bo kafel 2_-1 nie wchodzi. Z pierścieniem treści różnic nie ma ani przed, ani po. W grze zawsze jest pierścień treści, więc wynik gry się nie zmienia. Sonda porównująca `wanted` z main w 34 320 wywołaniach (siatka co 32 m wokół mapy, dwa rodzaje treści, trzy warianty histerezy):
+- z pierścieniem treści: 0 różnic;
+- samo domknięcie: 153 różnice, każda to dodany kafel 2_-1.
+
+Druga część testu zmienia tabelę tak, że trasa z `then` przechodzi w trasę na nabrzeżu. Wtedy kafle tamtej trasy wchodzą razem z nią, choć bez zmiany tabeli żaden z nich nie wchodzi.
+
+**`TrafficTiles.take`: kształt przed zapisem.** Funkcja modułu `shapeOf` sprawdza całą warstwę, zanim cokolwiek z niej trafi do czytnika: listę kawałków (trasa, miary, `at`, punkty, przystanki, zakręty i łuki), węzłów (5 liczb) i krawędzi (4 liczby i łuk albo `null`). Klasa `TrafficTiles` zostaje przy 20 członach. Wcześniej warstwa bez `nodes` rzucała `TypeError` po zapisie kawałków, a ponowienie z poprawną warstwą padało na zdublowanych kawałkach. Test „checks a layer's shape whole before keeping any of it…” (`traffic-tiles.test.ts`) podaje trzy uszkodzone warstwy: bez `nodes`, z ostatnią krawędzią z łukiem-napisem i z kawałkiem bez miar. Każda rzuca błąd z nazwą pliku i listy, a stan czytnika zostaje równy stanowi sprzed wejścia. Poprawna warstwa daje potem stan równy czytnikowi otwartemu od razu ze wszystkimi kaflami.
+
+**W6a.** `import-over-ring.test.ts` ładuje moduły gry także nad `round(QUAY)`: 4 kafle i 19 chunków-duchów, wśród nich zamek `podzamcze-1-0`. Test sprawdza też liczbę duchów każdego pierścienia (start 4, nabrzeże 13, QUAY 19). Sylwetka zamku liczona przy imporcie (kod sprzed #1551) jest czerwona tylko w punkcie QUAY. To zamyka lukę z weryfikacji v1551: zamek leży w pierścieniu rysowania startu i nabrzeża.
+
+**Sondy mutacyjne** (`b3c5c3/mutate.py` w scratchpadzie, każda osobno, pliki przywrócone). Czerwonych jest 11:
+- `ASK_OVERHANG` 1 m;
+- pierścień tylko z kaflem treści;
+- ten sam pierścień z kaflem pominiętym zamiast błędu (26 złych odpowiedzi);
+- pusty tłum chunka;
+- domknięcie bez `then` (kod main);
+- domknięcie o 100 m węższe;
+- `take` bez sprawdzenia kształtu;
+- kształt bez węzłów;
+- krawędź dowolnego kształtu;
+- kawałek dowolnego kształtu;
+- sylwetka zamku przy imporcie.
+
+Zielone i wyjaśnione:
+- pierścień o 2 m węższy: pudełka kawałków sąsiadów zachodzą na chunki kafla o `PIECE_OVERHANG`, więc pierścień się nie zmienia;
+- końce auta na 0,6 długości i `EDGE_ROOM` −2 m: pytania aut leżą w punktach, które `inLot` i obrys parkingu już kładą w kaflu.
+
+**Czas testów** (lokalnie, reporter CI, przy obciążeniu innym przebiegiem):
+- `traffic-asked`: plik 6,2 s, z czego oprawa ok. 4,6 s (świeży graf modułów i ułożenie treści całego miasta); testy 29 ms i 0,37 s;
+- test W4: 48 ms;
+- test kształtu: 35–58 ms;
+- punkt QUAY: 0,23 s.
+
+Bramka pojedynczych testów nie zgłasza żadnego.
+
+**Wzorce i różnice.**
+- Virtual Proxy i duch (Fowler, PoEAA, Lazy Load): trasa bez kafli i chunk poza pierścieniem odpowiadają błędem z nazwą. Test W5b zamiast uruchamiać grę nad samym pierścieniem zapisuje pytania nad całym miastem i odtwarza je nad pierścieniem właściciela (record and replay). Dzięki temu treść miasta układa się raz, a nie 16 razy w świeżych grafach.
+- Streaming z pierścieniami (World Partition w UE5): zasięg pierścienia warstwy to zasięg czytelnika i zapas pytań poza komórką (`ASK_OVERHANG`, jak `PIECE_OVERHANG` dla danych). Różnica: zapas jest zmierzony i przypięty testem na punktach, o które gra pyta, a nie przyjęty z góry.
+- Domknięcie grafu w zasięgu (osiągalność po krawędziach `then`): różnica wobec pełnego domknięcia przechodniego jest taka, że zaczynamy tylko od tras w zasięgu, a nie od każdej trasy w pamięci.
+- Walidacja przed mutacją (fail fast, J. Shore, IEEE Software 2004) i zapis „wszystko albo nic” jak atomowa transakcja: kształt i spójność warstwy są sprawdzane w całości, zanim zapiszemy jej pierwszy element. Różnica wobec transakcji: nie ma wycofania, bo przed sprawdzeniem nic nie jest zapisane.
+
+**Czego B3c5c3 nie robi.**
+- Systemy ruchu nad częścią kafli (pojazd na duchu jako trasa i miara, `then` w ducha) zostają na kolejny krok. W4 zapewnia, że w pierścieniu taki przypadek nie występuje.
+- W3 i W1 na rewirach należą do c4.
+- Sylwetka zamku (W7) należy do B3c6.
+- Migracja zapisu v58.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
