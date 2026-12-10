@@ -59,6 +59,18 @@ const tally = (counts: Record<string, number>, key: string, ok: boolean): void =
   counts[k] = (counts[k] ?? 0) + 1;
 };
 
+/** Every node, its edges out and in, every route's nodes: the city's, or an error naming what is not loaded; how many of each. */
+const readGraph = (g: LaneGraph): Record<string, number> => {
+  const read: Record<string, number> = {};
+  G.nodes.forEach((p, n) => {
+    tally(read, "node", asMain(() => ({ route: g.node(n).route, s: g.node(n).s, out: g.out(n) }), () => ({ ...p, out: G.out[n] })));
+    tally(read, "into", asMain(() => g.into(n), () => G.into[n]));
+  });
+  for (const route of G.routes) tally(read, "along", asMain(() => g.along(route), () => G.along.get(route)));
+  expect([g.routes, g.top]).toEqual([G.routes, G.top]);
+  return read;
+};
+
 /** A context as the choice of a unit reads it: no vehicle in the world, the seed, the day's clock. */
 const ctxOf = (seed: number, clock: { seconds: number }) => ({ seed, state: { domain: { clock } }, world: { with: () => ({ entities: [] }) } }) as unknown as SimContext;
 
@@ -117,14 +129,7 @@ describe("the patrol cars' graph and searches over the map tiles (ADR-0115 B3c6b
     const calls = (await import("../src/systems/police-call-system")) as Calls;
     const g: LaneGraph = lanes.laneGraph();
     expect(g).toBe(net.graph);
-    // Every node, its edges out and in, every route's nodes: the city's, or an error naming what is not loaded.
-    const read: Record<string, number> = {};
-    G.nodes.forEach((p, n) => {
-      tally(read, "node", asMain(() => ({ route: g.node(n).route, s: g.node(n).s, out: g.out(n) }), () => ({ ...p, out: G.out[n] })));
-      tally(read, "into", asMain(() => g.into(n), () => G.into[n]));
-    });
-    for (const route of G.routes) tally(read, "along", asMain(() => g.along(route), () => G.along.get(route)));
-    expect([g.routes, g.top]).toEqual([G.routes, G.top]);
+    const read = readGraph(g);
     expect(read.node).toBeGreaterThan(100);
     expect(read.nodeNamed).toBeGreaterThan(100);
     const counts = compare(lanes, calls, at, 16);
@@ -133,5 +138,8 @@ describe("the patrol cars' graph and searches over the map tiles (ADR-0115 B3c6b
     // From the beats far off, some ways cross tiles not in: an error naming one, as the graph's reads above.
     expect(counts.far + counts.farNamed).toBe(4 * patrolBeats().length);
     expect(counts.farNamed).toBeGreaterThan(0);
+    // The rest of the tiles come in: the same graph, read again, is the city's whole.
+    for (const t of INDEX.tiles) if (!net.has(t.id)) net.enter(t.id, LAYERS.get(t.id));
+    expect(readGraph(g)).toEqual({ node: G.nodes.length, into: G.nodes.length, along: G.routes.length });
   });
 });
