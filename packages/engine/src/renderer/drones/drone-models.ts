@@ -43,12 +43,15 @@ const FRAME_HEIGHT = 0.303;
 
 /** A lamp sinks this far into the face it is set in (m), as the model's (tools/city_drones.py). */
 const SINK = 0.01;
-/** The lamps' half sizes, 0 along the way they look, as the model's: under the rims the navigation lights and the strobes, under the hull its light and strobe, the top's. */
+/** The lamps' half sizes, 0 along the way they look, as the model's: under the rims the navigation lights and the strobes, under the hull its light and strobe, the top's and the beacon on it. */
 const NAV: Vec3 = { x: 0.05, y: 0, z: 0.08 };
 const STROBE_LAMP: Vec3 = { x: 0.05, y: 0, z: 0.05 };
 const BELLY: Vec3 = { x: 0.12, y: 0, z: 0.2 };
 const BELLY_STROBE: Vec3 = { x: 0.08, y: 0, z: 0.08 };
 const TOP: Vec3 = { x: 0.15, y: 0, z: 0.11 };
+const TOP_BEACON = BELLY_STROBE;
+/** The upper beacon ahead of the top's lights (G-1176), as the model's (`TOP_Z`, tools/city_drones.py). */
+const TOP_BEACON_Z = 0.3;
 /** How far a lamp stands out of its face: its lens's dome and a bezel (`city_drones.py` `proud`). */
 const proud = (half: Vec3): number => SINK + LENS_DOME * Math.min(...[half.x, half.y, half.z].filter((h) => h > 0));
 /** Where along under the fans' rims (z) the navigation lights sit, and the strobes aft of them. */
@@ -58,7 +61,8 @@ const STROBE_Z = NAV_Z - NAV.z - STROBE_LAMP.z - 0.01;
 /**
  * The far drone, and the near one without the props file: a hull between two fans, the lights on
  * top, under each fan's rim at its outer edge its navigation light (red on the left, -x, green on the right) and
- * the white strobe aft of it, the light and a strobe under the hull, the parcel or the screen under it. The
+ * the white strobe aft of it, the light and a strobe under the hull, a strobe on its top ahead of the top's lights
+ * (aviation's upper beacon, seen from over the drone, G-1176), the parcel or the screen under it. The
  * lamps stand in their faces, their foot faces open (`drone-lenses.ts` reads which way they look).
  * Some 150 triangles.
  */
@@ -92,11 +96,12 @@ export const boxDrone = (data: CityKitData, kind: DroneKind): DroneTemplate => {
     lamp({ ...edge, z: NAV_Z }, NAV, -1, sx < 0 ? "neon-red" : "neon-green");
     flashes.push(lamp({ ...edge, z: STROBE_Z }, STROBE_LAMP, -1, STROBE_SWATCH));
   }
-  // Under the hull's bottom, the strobe aft, and on its top.
+  // Under the hull's bottom, the strobe aft, and on its top, the beacon ahead.
   lamp({ x: 0, y: y0 + frame * 0.1, z: 0.3 }, BELLY, -1, look.belly);
   flashes.push(lamp({ x: 0, y: y0 + frame * 0.1, z: -0.26 }, BELLY_STROBE, -1, STROBE_SWATCH));
   lamp({ x: -0.16, y: y0 + frame * 0.8, z: 0 }, TOP, 1, look.lights[0]);
   lamp({ x: 0.16, y: y0 + frame * 0.8, z: 0 }, TOP, 1, look.lights[1]);
+  flashes.push(lamp({ x: 0, y: y0 + frame * 0.8, z: TOP_BEACON_Z }, TOP_BEACON, 1, STROBE_SWATCH));
   if (kind === "delivery") box(0, y0 * 0.45, 0, 0.4, y0 * 0.42, 0.4, "dumpster");
   if (kind === "ad") {
     const face = y0 - 0.3;
