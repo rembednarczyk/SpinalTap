@@ -2979,12 +2979,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: drone-lights.test.ts: pasek odsunięty od ekranu o więcej niż 3 cm pada we wszystkich LOD
 - Uwagi z weryfikacji #1506 (v1506, 10.12): dron reklamowy ma 998 z 1000 trójkątów, więc kolejna lampa albo pasek wymaga niższego `AIRFRAME_TRIS` dla tego rodzaju (`tools/city_drones.py`); docstring `lights()` nadal mówi „all looking down”; brak nocnego zrzutu drona z ulicy po G-1176 (dorobić przy `shots:compare`).
 
-### G-1185 Potrącony wpadający do basenu W-3 ląduje, ślizga się i wstaje na tafli
-- Ważność: S4 · Zasięg: basen W-3 (x 2505..2595, z 452..480), każdy potrącony wyrzucony nad taflę
-- Opis: strikeWorld.floor (strike.ts) to driveHeightAt, który nad basenem daje lustro -30,6 (G-1141), więc tor rzutu ląduje i ślizga się po wodzie z tarciem jezdni; feetUnder (strike-run.ts) zostawia podłogę, gdy grunt jest ponad 0,3 m niżej, więc pieszy wstaje na tafli 1 m nad dnem -31,6. Sonda (G-1157): pieszy z (2503, 460) potrącony na wschód 40 km/h, ziarna 1..3, spoczynek x 2513,5..2515,5, stoi na -30,60. Po #1509 pas ok. 1–1,5 × 23 m przy x 2507..2508 doszedł (v1509). Decyzja użytkownika 10.12: ciało tonie (floor bez otwartej wody: rzut opada na dno, żywy wstaje po pas w wodzie); wariant z pływaniem po tafli odrzucony.
-- Status: w PR #1537 (podłoga rzutu sinkHeightAt bez otwartej wody, ciało tonie do dna -31,56, żywy wstaje po pas; test strike-water.test.ts); wcześniej: potwierdzone (decyzja użytkownika 10.12: tonie); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1186 Szew rzeki OSM z taflą basenu W-3 i ostra krawędź mgły nad lądem
 - Ważność: S4 · Zasięg: ujście W-3 x 2505..2506,5, z 467..478; mgła buildWater nad skarpą zachodnią z 452..462
 - Opis: Weryfikacja #1509 (v1509): rzeka OSM i tafla basenu mają różne nieprzezroczyste materiały w odległości 0..0,07 m, więc na kilku metrach może być szew albo migotanie (nie uskok). Mgła buildWater to płaskie prostokąty z ostrą krawędzią; najwyższa warstwa (alfa 0,05) wisi 1,4..2,2 m nad skarpą. Ocenione liczbami, bez zrzutów. Kosmetyka: w3-site.test.ts:66 ma 1,5 zamiast W3_BASIN_BLEND.
@@ -3025,13 +3019,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1194 Ekran drona reklamowego wisi bez połączenia z kadłubem
 - Ważność: S4 · Zasięg: drony reklamowe, wszystkie LOD
 - Opis: Słupki ekranu drona reklamowego kończą się na 2,19 m, a spód płatowca nad nimi jest na 2,72-2,74 m (przerwa ok. 53 cm, model z bliska, tools/city_drones.py gear). W boxDrone (daleko i bez pliku) ekran nie ma słupków, a do dna kadłuba brakuje ok. 39 cm. Znalezisko przy G-1163 (PR #1527); poprawka jak tam: punkt zaczepienia szukany promieniami (hanger_top). Test: jak drone-parcel.test.ts, słupki sięgają spodu kadłuba ±1 cm na każdym LOD.
-- Status: zgłoszone
+- Status: w PR #1539 (słupki ekranu do gniazda szukanego promieniami, glb przebudowany, boxDrone ze słupkami; test drone-screen.test.ts; v1539 PRZYJĘTE); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1195 Auto zsuwające się bokiem z uskoku bez podskoku wchodzi nadwoziem w uskok
 - Ważność: S3 · Zasięg: auto na kołach stojące kołami jednej strony nad uskokiem (krawędź tarasu, nabrzeże, rampa)
 - Opis: Znalezisko G-1168: vehicle-bank.test.ts (G-1158 rundy 4-5, auto zsuwające się bokiem z uskoku 3 m i 2,5 m) przechodzi tylko dzięki podskokowi ze startu newCar (sprężyny od zera, tłumik wyrzuca auto 0,46 m/s). Ze sprężynami w ugięciu statycznym nadwozie wchodzi w uskok na 0,54 m (3 m, krawędź 0,3 m) i 0,45 m (2,5 m, krawędź 0,9 m, z kierowcą), próg 0,3 m. Po naprawie newCar może startować w ugięciu statycznym (reszta G-1168).
-- Status: zgłoszone
+- Status: w naprawie (fix/g1195-auto-w-uskoku); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: vehicle-bank side-tip z newCar w ugięciu statycznym (kompresja kół = staticSag): intoStep < 0,3 m, lowest > -drop
 
@@ -3040,6 +3034,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z G-1185: lyingNear/runOverLying (run-over.ts) porównują tylko x,z; koło nad ciałem 1 m niżej (dno W-3) albo pod wiaduktem zalicza VehicleRanOverBody i cios. bumpyGround już pomija ciała ponad 0,5 m od podłogi koła. Z czytania kodu, niezmierzone.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1197 Ślizg potrąconego wjeżdża po stromym brzegu bez limitu wzniosu
+- Ważność: S4 · Zasięg: rzut potrąconego przy uskoku lub stromym brzegu (basen W-3, nabrzeże, krawężniki wysokie)
+- Opis: Z weryfikacji G-1185 (v1537): ślizg rzutu trzyma ciało na podłodze bez limitu wzniosu (p.y = floor + LYING w strike-track.ts ok. l. 226), więc ciało wjeżdża po brzegu basenu W-3 2,5-3 m w górę na odcinku 1,5 m. Tak było też przed G-1185. Oczekiwane: stromy wznios (ściana) zatrzymuje albo odbija ciało jak krawędź.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut z dna W-3 w stronę nabrzeża: ciało nie wznosi się ponad 0,5 m na metr ślizgu
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
