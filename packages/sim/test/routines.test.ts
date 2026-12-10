@@ -23,6 +23,8 @@ import {
   stateHash,
 } from "../src";
 import type { Entity } from "../src";
+import { benchSeatNear } from "../src/content/activity-spots";
+import { GAME_STREET } from "../src/content/street-props";
 import { byKey, input, run, teleportPlayer, armedSim } from "./helpers";
 
 const at = (x: number, z: number) => ({ x, y: 0, z });
@@ -134,6 +136,15 @@ describe("activity spots", () => {
       for (const p of actors) if (Math.abs(p.y - s.at.y) < 1) expect(flat(p, s.at), s.id).toBeGreaterThan(1.5);
     }
     expect(new Set(ACTIVITY_SPOTS.map((s) => s.id)).size).toBe(ACTIVITY_SPOTS.length);
+  });
+
+  it("a bench spot is the seat of a bench of the map, none in the grass, and Plac Litewski keeps its four (G-1162)", () => {
+    const benches = ACTIVITY_SPOTS.filter((s) => s.kind === "bench");
+    expect(benches.filter((s) => s.id.startsWith("pl-bench")).length).toBe(4);
+    for (const s of benches) {
+      const seat = benchSeatNear(GAME_STREET, s.at.x, s.at.z);
+      expect(seat ? Math.hypot(seat.x - s.at.x, seat.z - s.at.z) : Infinity, s.id).toBeLessThan(0.01);
+    }
   });
 
   it("every chunk with passers-by has more spots than passers-by, and none has more than the cap", () => {
