@@ -3025,7 +3025,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1187 RESYNC ruchu skacze w stojące auto gracza
 - Ważność: S3 · Zasięg: auto gracza zostawione na pasie ruchu poza wzrokiem gracza
 - Opis: Raport B3c5a (10.12): freeFor i clearOfBodies (traffic-system.ts, drive) nie widzą bytów car: furgonetka 3001608, trasa 50, ziarno 3 (gałąź feat/mapa-kafle-b3c5): s 92,4 -> 132,5 w jednym kroku, w auto gracza; admit niesprawdzony
-- Status: zgłoszone
+- Status: w PR #1514; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto ruchu nie ląduje skokiem RESYNC w aucie gracza (traffic-player-car z ziarnem 3)
 
