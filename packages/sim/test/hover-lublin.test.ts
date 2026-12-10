@@ -1,7 +1,9 @@
-import { type DriveInput, TESSEN_HOVER, hoverRest, terrainHeightAt } from "@seki/core";
+import { type DriveInput, SURFACE_LIFT, TESSEN_HOVER, hoverRest, terrainHeightAt } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { P1, P1_RAMP, p1DriveFloor } from "../src/content/alchemia/parking";
-import { W3_WATER_Y } from "../src/content/tessen-w3/site";
+import { waterSurfaceAt } from "../src/content/lublin/roads";
+import { rawHeight } from "../src/content/lublin/sites";
+import { W3_BASIN, W3_BASIN_WATER, W3_WATER_Y } from "../src/content/tessen-w3/site";
 import { TRAFFIC_LANES, pointAt } from "../src/content/traffic";
 import { WORLD_CHUNKS, WORLD_METRO } from "../src/content/world-map";
 import type { SimContext } from "../src/world/context";
@@ -145,6 +147,34 @@ describe("the patrol car on Lublin's ground (ADR-0116 stage 1)", () => {
     for (let i = 0; i < 120; i++) driveCar(car, { throttle: 0, brake: 0, steer: 0, handbrake: true }, GROUND, DT);
     expect(car.hover!.water).toBe(true);
     expect(Math.abs(car.pos.y - POD - W3_WATER_Y - TESSEN_HOVER.repulsors.hover)).toBeLessThan(0.03);
+  });
+
+  it("lays W-3's basin water over all the ground its dig lowers under the surface, and meets the river level at the mouth (G-1157)", () => {
+    const surface = W3_BASIN_WATER.y;
+    const terrain = (x: number, z: number): number => terrainHeightAt(FIELD.gridAt(x, z)!, x, z);
+    const inBasinWater = (x: number, z: number): boolean =>
+      x >= W3_BASIN_WATER.minX && x <= W3_BASIN_WATER.maxX && z >= W3_BASIN_WATER.minZ && z <= W3_BASIN_WATER.maxZ;
+    // Round the basin out to 4 m past its edges (inside the map, z < 480): no ground the dig lowered under the surface is left dry.
+    let dug = 0;
+    for (let x = W3_BASIN.minX - 4; x <= W3_BASIN.maxX + 4; x += 0.5) {
+      for (let z = W3_BASIN.minZ; z < 480; z += 0.5) {
+        const t = terrain(x, z);
+        if (t >= surface - 0.05 || t >= rawHeight(x, z) - 0.05) continue;
+        dug++;
+        expect(driveHeightAt(FIELD, x, z), `${x},${z}`).toBeCloseTo(surface, 6);
+      }
+    }
+    expect(dug).toBeGreaterThan(9000);
+    // The mouth: the water drawn (the river laid on the terrain, the basin's surface over it) and the floor driven on
+    // never under the basin's surface, so neither steps down off its edge.
+    for (let x = 2506; x <= 2508.5; x += 0.25) {
+      for (let z = 468; z < 480; z += 0.25) {
+        const river = waterSurfaceAt(x, z) ? terrain(x, z) + SURFACE_LIFT.water : -Infinity;
+        const drawn = Math.max(river, inBasinWater(x, z) ? surface : -Infinity);
+        expect(drawn, `drawn ${x},${z}`).toBeGreaterThanOrEqual(surface - 0.05);
+        expect(driveHeightAt(FIELD, x, z), `driven ${x},${z}`).toBeGreaterThanOrEqual(surface - 0.05);
+      }
+    }
   });
 
   it("on wheels, driven out of W-3's basin into its north bank (1.7 m over 1.5 m), stops at it or climbs it, never under the map (G-1158)", () => {
