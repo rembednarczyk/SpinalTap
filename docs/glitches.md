@@ -3065,9 +3065,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1211 Po zapisie i wczytaniu w trakcie wezwania policji radiowozy po 120 krokach stoją gdzie indziej niż w grze ciągłej
 - Ważność: S3 · Zasięg: zapis i wczytanie w trakcie wezwania policji daleko od gracza
 - Opis: Z weryfikacji #1564 (v1564, sonda w scratchpadzie v1564/): 3 gry z wezwaniem policji daleko od gracza, zapis i wczytanie w trakcie wezwania, po 120 krokach pozycje radiowozów różne od gry bez zapisu (ziarna 3 i 404). Tak samo na main 7ebe7bd8, więc sprzed B3c5c4. Nie wiadomo, czy to zamierzone (np. radiowóz poza zasięgiem odtwarzany z planu); determinizm zapisu wymaga równości.
-- Status: zgłoszone
+- Status: odłożone do etapu 5b ADR-0116 (zapis session.police i załogi, wersja zapisu v59, migracja; g1211 10.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: wezwanie policji daleko od gracza, zapis i wczytanie w kroku wezwania: hash jednostek i pozycje radiowozów po 120 i 600 krokach równe grze ciągłej, ziarna 3, 404 i trzecie
+- Przyczyna (g1211, 10.12): pozycje radiowozów różnią się przez ruch uliczny poza zapisem (ADR-0050; tak samo bez wezwania, ziarna 3 i 404; stateHash równy), a jednostka w akcji ginie po wczytaniu, bo session.police nie jest zapisywane (ADR-0116, odstępstwo etapu 5a odłożone do 5b). Wstrzyknięcie session.police po wczytaniu daje 0 różnic jednostek w 600 krokach (ziarna 3, 17, 404). Część o ruchu ulicznym zamierzona; test przyjęcia zawężony do session.police i encji police po 120 i 600 krokach, bez radiowozów z rozkładu. Poboczne: zapis po teleportPlayer przed pierwszym krokiem (ziarno 17) daje inny stateHash przez 210 kroków, niezbadane.
 
 ### G-1212 Szukanie miejsca obrotu trzyma kurs auta: auto ukośnie w wąskiej alejce zostaje narożnikami w ścianach
 - Ważność: S4 · Zasięg: auto na dachu albo boku w przejściu niewiele szerszym od auta, obrócone względem ścian
