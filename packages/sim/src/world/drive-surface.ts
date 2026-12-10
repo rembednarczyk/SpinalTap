@@ -40,21 +40,32 @@ const openWaterAt = (x: number, z: number): number =>
 /** A floor up to this much over the point asked from is still under it (a kerb's step; `groundHit` takes 0.5 m). */
 const STEP = 0.5;
 
-/**
- * The floor a vehicle drives on at (x, z) seen from height `from` (a wheel's mount): of the map's
- * ground and a set piece's carriageway the highest not over `from` by more than `STEP`, so a car on
- * the terrace over P-1 drives on the terrace and one under it on P-1's floor, and one on Podwale
- * under the viaduct of Zamkowa on Podwale (G-1022). Under both, the higher.
- */
-export const driveHeightAt = (g: GroundField, x: number, z: number, from = Infinity): number => {
-  // Open water lies over the ground under it as the river lies on the terrain: a vehicle under its surface rises to it.
-  const road = Math.max(roadHeightAt(g, x, z, from + STEP), openWaterAt(x, z));
+/** `driveHeightAt` with the open water at (x, z) given: its surface, or -Infinity for none. */
+const floorOf = (g: GroundField, x: number, z: number, from: number, water: number): number => {
+  const road = Math.max(roadHeightAt(g, x, z, from + STEP), water);
   const own = ownFloorAt(x, z);
   if (own === null) return road;
   const hi = Math.max(road, own);
   const lo = Math.min(road, own);
   return hi <= from + STEP || lo > from + STEP ? hi : lo;
 };
+
+/**
+ * The floor a vehicle drives on at (x, z) seen from height `from` (a wheel's mount): of the map's
+ * ground and a set piece's carriageway the highest not over `from` by more than `STEP`, so a car on
+ * the terrace over P-1 drives on the terrace and one under it on P-1's floor, and one on Podwale
+ * under the viaduct of Zamkowa on Podwale (G-1022). Under both, the higher.
+ */
+export const driveHeightAt = (g: GroundField, x: number, z: number, from = Infinity): number =>
+  // Open water lies over the ground under it as the river lies on the terrain: a vehicle under its surface rises to it.
+  floorOf(g, x, z, from, openWaterAt(x, z));
+
+/**
+ * The floor a body thrown by a car falls to at (x, z) seen from `from` (G-1185): the cars' floor without a set
+ * piece's open water, so a body sinks through W-3's basin to the floor dug under it, as the user decided (10.12).
+ * The river and the fountains are drawn on the ground itself, with no floor under them: a body lies there as on any ground.
+ */
+export const sinkHeightAt = (g: GroundField, x: number, z: number, from = Infinity): number => floorOf(g, x, z, from, -Infinity);
 
 /**
  * Is there open water under a vehicle at (x, z) seen from height `from` (ADR-0116 §3 pkt 5): the map's

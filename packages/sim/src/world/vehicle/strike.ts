@@ -2,7 +2,7 @@ import { type EntityId, type Vec3, applyDamage, bodySpec } from "@seki/core";
 import { deriveRandom } from "../../rng/derive-random";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
-import { driveHeightAt } from "../drive-surface";
+import { sinkHeightAt } from "../drive-surface";
 import { solidIndexOf } from "../solid-index";
 import { pushCircleOut } from "../solids";
 import { isEngaged, noteViolence } from "../street";
@@ -31,11 +31,11 @@ const BRAKING = 0.3;
 /** The player when she is at the wheel of `self`: the blows are hers. */
 export const driverOf = (ctx: SimContext, self: EntityId): Entity | undefined => (self === ctx.session.driving ? ctx.world.with("player").first : undefined);
 
-/** The world a throw flies through: the floor the cars drive on, the city's solids from the road up. */
+/** The world a throw flies through: the floor the cars drive on but a set piece's open water, which a body sinks in (G-1185), the city's solids from the road up. */
 export const strikeWorld = (ctx: SimContext): StrikeWorld => {
   const index = solidIndexOf(ctx.world);
   return {
-    floor: (x, z, from) => driveHeightAt(ctx.streamer.ground, x, z, from),
+    floor: (x, z, from) => sinkHeightAt(ctx.streamer.ground, x, z, from),
     wall: (x, z, r, low, high) => {
       let px = 0;
       let pz = 0;
