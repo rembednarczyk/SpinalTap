@@ -73,4 +73,20 @@ describe("a body thrown by the ramp down to Alchemia's P-1 (G-1205)", () => {
       expect(lies.filter(Boolean).length, say).toBeGreaterThanOrEqual(2);
     }
   });
+
+  it("flown up under a slab stops at its underside and lies under it, not a storey higher (median of seeds 113..115)", () => {
+    // Under Alchemia's first floor westwards, and in the car park P-1 under the square northwards, at 100 km/h.
+    const cases = [
+      ["ground floor", 429, 25, -1, 0, "somersault"],
+      ["P-1", 429, 40, 0, -1, "roof"],
+    ] as const;
+    for (const [under, x, z, dx, dz, kind] of cases) {
+      const y0 = sinkHeightAt(sim.streamer.ground, x, z, Infinity);
+      const slab = Math.min(...index.collidersNear(x, z, x, z).filter((c) => overCollider(c, x, z) && c.box.min.y >= y0 + 1.8).map((c) => c.box.min.y));
+      const rests = [113, 114, 115].map((seed) => throwFrom(x, z, dx, dz, kind, 100, seed).rest.at);
+      const say = `${under} ${kind}, slab's underside ${slab.toFixed(2)}: ${rests.map((r) => `${r.x.toFixed(2)},${r.y.toFixed(2)},${r.z.toFixed(2)}`).join(" ")}`;
+      expect(median(rests.map((r) => r.y - LYING)), say).toBeLessThan(slab);
+      expect(median(rests.map(inside)), say).toBe(0);
+    }
+  });
 });
