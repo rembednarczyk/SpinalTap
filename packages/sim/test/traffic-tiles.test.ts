@@ -193,7 +193,7 @@ describe("the traffic's net read from the map tiles (ADR-0115 B3c5c)", () => {
     expect(state(reader)).toBe(state(over(TILES)));
   });
 
-  it("checks a layer's shape whole before keeping any of it: one without nodes or with an edge out of shape keeps no piece, the right one then enters as if first", () => {
+  it("checks a layer's shape whole before keeping any of it: one without nodes, with a node or an edge out of shape keeps no piece, the right one then enters as if first", () => {
     // A tile with pieces, nodes and edges, its routes' other tiles in, so its pieces complete routes as it comes in.
     const id = TILES.find((t) => layerOf(t).pieces.length > 0 && layerOf(t).nodes.length > 0 && layerOf(t).edges.length > 1)!;
     const reader = over(TILES.filter((t) => t !== id));
@@ -204,6 +204,13 @@ describe("the traffic's net read from the map tiles (ADR-0115 B3c5c)", () => {
       [{ ...layerOf(id), edges: [...edges.slice(0, -1), [...edges.at(-1)!.slice(0, 4), "arc"]] }, `map/${id}.traffic.json: edges ${edges.length - 1} is not of the layer's shape`],
       [{ ...layerOf(id), pieces: [...layerOf(id).pieces, { route: layerOf(id).pieces[0]!.route }] }, `map/${id}.traffic.json: pieces ${layerOf(id).pieces.length} is not of the layer's shape`],
     ];
+    // A node's id and route, an edge's ends: whole numbers, 0 or more, never a hole's place nor a negative index (v1556).
+    const nodes = layerOf(id).nodes;
+    const last = nodes.length - 1;
+    for (const [k, v] of [[0, -1], [0, 0.5], [1, 2.5], [1, -3]] as const)
+      broken.push([{ ...layerOf(id), nodes: nodes.map((n, j) => (j === last ? n.map((x, i) => (i === k ? v : x)) : n)) }, `map/${id}.traffic.json: nodes ${last} is not of the layer's shape`]);
+    for (const [k, v] of [[0, -1], [1, 1.5]] as const)
+      broken.push([{ ...layerOf(id), edges: edges.map((e, j) => (j === 0 ? e.map((x, i) => (i === k ? v : x)) : e)) }, `map/${id}.traffic.json: edges 0 is not of the layer's shape`]);
     for (const [layer, error] of broken) {
       expect(() => reader.enter(id, layer)).toThrow(error);
       expect(reader.has(id)).toBe(false);
