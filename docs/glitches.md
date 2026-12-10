@@ -3024,13 +3024,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: ciało wzdłuż spadku 1,13: koło na każdym odcinku ciała daje garb i cios
 
-### G-1200 Wysokość ciała ogłuszonego na rampie P-1 może brać grunt bez brył (GroundField) zamiast nawierzchni rampy
-- Ważność: S3 · Zasięg: ciała ogłuszone ciosem albo strzałem na rampie P-1 i innych bryłach nad gruntem (podejrzenie)
-- Opis: Z weryfikacji G-1196 (v1546), niesprawdzone: GroundField.heightAt leży pod rampą P-1 o 2,6-6 m niżej niż jej powierzchnia. Rzut autem kładzie ciało dobrze (sinkHeightAt), ale nie wiadomo, czy ogłuszenie ciosem albo strzałem przelicza wysokość przez sam GroundField. Jeśli tak, ciało wpada pod rampę, a od G-1196 auto przestaje je najeżdżać. Do potwierdzenia sondą (sonda weryfikatora na żywej symulacji w Alchemii się zawiesiła).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: ciało ogłuszone ciosem i strzałem na rampie P-1 leży na nawierzchni rampy (|Δ| < 0,1 m), auto je najeżdża
-
 ### G-1201 Obrót „unstuck” wyzwala się dla auta z jednym kołem na stopniu 0,3 m, które samo by wyjechało
 - Ważność: S4 · Zasięg: auto prawie nieruchome z jednym kołem na stopniu albo bloku 0,3 m; auto pełznące poniżej 0,5 m/s
 - Opis: Z weryfikacji G-1198 (v1549, runda 2): wykrycie utknięcia bierze nacisk kół < 0,75·m·g·up (BEARS) i prędkość < 0,5 m/s (STILL.v). Jedno koło na bloku 0,3 m daje nacisk 53-66%, więc wszystkie 4 modele dostają po 3 s obrót na koła (1-2 razy) i przesuwają się o 0,3-0,6 m, choć wstecz wyjechałyby same. Auto pełznące poniżej 0,5 m/s też dostaje obrót. Podwójny obrót wystąpił w 22/54 przypadków sondy. Kandydat: test postępu pod gazem albo nacisk tylko kół napędzanych zamiast samego nacisku.
