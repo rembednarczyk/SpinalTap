@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1206 Ślizg potrąconego bez grawitacji na zboczu
+- Ważność: S4 · Zasięg: rzuty na zboczach do 0,5 m/m
+- Opis: Z G-1197: ślizg trzyma ciało na podłodze bez składowej ciężaru wzdłuż zbocza: pod górę nie hamuje szybciej, w dół nie przyspiesza. Było przed G-1197.
+- Status: naprawione (10.12, #1565 scalony); wcześniej: w PR #1565: ślizg z ciężarem wzdłuż zbocza (Coulomb na równi), wznios > 1:1 na kroku to stopień; zbocze 0,3: płasko 5,45 m, w dół 12,05 m, w górę 3,94 m; złoty hash bez zmian; weryfikacja w toku; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut w dół zbocza 0,3 m/m sięga dalej niż ten sam rzut na płaskim, w górę krócej
+
 ### G-1201 Obrót „unstuck” wyzwala się dla auta z jednym kołem na stopniu 0,3 m, które samo by wyjechało
 - Ważność: S4 · Zasięg: auto prawie nieruchome z jednym kołem na stopniu albo bloku 0,3 m; auto pełznące poniżej 0,5 m/s
 - Opis: Z weryfikacji G-1198 (v1549, runda 2): wykrycie utknięcia bierze nacisk kół < 0,75·m·g·up (BEARS) i prędkość < 0,5 m/s (STILL.v). Jedno koło na bloku 0,3 m daje nacisk 53-66%, więc wszystkie 4 modele dostają po 3 s obrót na koła (1-2 razy) i przesuwają się o 0,3-0,6 m, choć wstecz wyjechałyby same. Auto pełznące poniżej 0,5 m/s też dostaje obrót. Podwójny obrót wystąpił w 22/54 przypadków sondy. Kandydat: test postępu pod gazem albo nacisk tylko kół napędzanych zamiast samego nacisku.
