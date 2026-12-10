@@ -2878,7 +2878,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1163 Wieszak paczki drona kuriera nie sięga kadłuba
 - Ważność: S4 · Zasięg: drony kurierskie (delivery), wszystkie LOD
 - Opis: Wieszak paczki kończy się 12-24 cm pod kadłubem, paczka wisi w powietrzu bez połączenia. Znalezisko przy naprawie G-1155 (PR #1480), tools/city_drones.py.
-- Status: zgłoszone
+- Status: w PR #1527; wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1165 barrier-models pada po metro-roof-plain w tym samym wątku vitest
@@ -3028,12 +3028,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1191 Unit test time czerwony na main: loot, contract-raid, kairos-traffic, content-culling-near ponad 75% limitu
-- Ważność: S4 · Zasięg: CI, kontrola Unit test time na main i każdym PR z testami sim
-- Opis: Main 6beb3289 (#1511): loot „bag disappears after 300 s” 19,6 s, contract-raid raid_east 16,0 s, kairos-traffic „hour's number of cars” 17,0 s; #1513 71eeb835: content-culling-near byLane 16,4 s w tempie main. Żaden nie rośnie wobec mediany main (brak w raporcie wzrostów), więc to testy od dawna przy progu 75% limitu 20 s, nie skutek jednej zmiany. Do ustalenia profilem (ADR-0083), co kosztuje, albo wyjątek z uzasadnieniem w tools/test-time/src/exceptions.ts.
-- Status: w naprawie (polecenie użytkownika 10.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1192 Gracz w kinie przed CK siedzi na stołku-skrzynce zamiast na leżaku
 - Ważność: S4 · Zasięg: kino plenerowe przed CK (ADR-0111 etap 2b2)
 - Opis: Znalezisko G-1162 (#1524): scena kina nie ma leżaka jako siedziska sceny, więc renderer dokłada graczowi rekwizyt stołka z propsOf("sit").
@@ -3043,6 +3037,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1193 Stołek nazwanych postaci bez mebla to goły prostopadłościan
 - Ważność: S4 · Zasięg: Mei, Ren, zamknięte stragany i inne siedzące postacie bez mebla sceny
 - Opis: Znalezisko G-1162 (#1524): rekwizyt stołka to bryła zastępcza (pudło), wbrew zasadzie komiksowego realizmu (docs/zasady-lokacji.md): potrzebny model stołka albo siedzisko ze sceny.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1194 Ekran drona reklamowego wisi bez połączenia z kadłubem
+- Ważność: S4 · Zasięg: drony reklamowe, wszystkie LOD
+- Opis: Słupki ekranu drona reklamowego kończą się na 2,19 m, a spód płatowca nad nimi jest na 2,72-2,74 m (przerwa ok. 53 cm, model z bliska, tools/city_drones.py gear). W boxDrone (daleko i bez pliku) ekran nie ma słupków, a do dna kadłuba brakuje ok. 39 cm. Znalezisko przy G-1163 (PR #1527); poprawka jak tam: punkt zaczepienia szukany promieniami (hanger_top). Test: jak drone-parcel.test.ts, słupki sięgają spodu kadłuba ±1 cm na każdym LOD.
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
