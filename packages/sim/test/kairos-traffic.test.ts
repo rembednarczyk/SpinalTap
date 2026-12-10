@@ -178,13 +178,15 @@ describe("the Kairos overclock and the street's traffic (G-1015)", () => {
   });
 
   it("keeps the hour's number of cars through a long hold of the scanner (the day's clock)", () => {
-    // From 06:20 (06:22 after the warm-up) 50 s of the scanner take the day into 07:12, the morning's
-    // busier hour, and would leave a clock behind it by the time lost (20 min) in the quieter one.
-    const at620 = (d: DomainState): DomainState => ({ ...d, clock: { seconds: Math.floor(d.clock.seconds / SECONDS_PER_DAY) * SECONDS_PER_DAY + 6 * SECONDS_PER_HOUR + 20 * 60 } });
+    // From 06:34 (06:36 after the warm-up) 25 s of the scanner take the day into 07:01, the morning's
+    // busier hour, and would leave a clock behind it by the time lost (10 min) in the quieter one,
+    // still there at the last count (06:59 at the hurry's 1.3). 50 s from 06:20 tested the same and
+    // took most of the 20 s limit on CI (G-1191).
+    const at634 = (d: DomainState): DomainState => ({ ...d, clock: { seconds: Math.floor(d.clock.seconds / SECONDS_PER_DAY) * SECONDS_PER_DAY + 6 * SECONDS_PER_HOUR + 34 * 60 } });
     /** The mean number of cars round the player, once a second for six seconds after the scanner. */
     const cars = (scan: boolean): number => {
-      const sim = street(false, at620);
-      run(sim, steps(50), input({ scan }));
+      const sim = street(false, at634);
+      run(sim, steps(25), input({ scan }));
       let sum = 0;
       for (let i = 0; i < 6; i++) {
         run(sim, steps(1));
