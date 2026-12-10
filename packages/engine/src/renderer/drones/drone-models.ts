@@ -54,6 +54,9 @@ const TOP_BEACON = BELLY_STROBE;
 const TOP_BEACON_Z = 0.3;
 /** How far a lamp stands out of its face: its lens's dome and a bezel (`city_drones.py` `proud`). */
 const proud = (half: Vec3): number => SINK + LENS_DOME * Math.min(...[half.x, half.y, half.z].filter((h) => h > 0));
+/** The courier's hanger, its half size across and where along (z) it meets the hull, as the model's (`HANGER`, `HANG_Z`). */
+const HANGER = 0.04;
+const HANG_Z = -0.03;
 /** Where along under the fans' rims (z) the navigation lights sit, and the strobes aft of them. */
 const NAV_Z = -0.11;
 const STROBE_Z = NAV_Z - NAV.z - STROBE_LAMP.z - 0.01;
@@ -62,7 +65,7 @@ const STROBE_Z = NAV_Z - NAV.z - STROBE_LAMP.z - 0.01;
  * The far drone, and the near one without the props file: a hull between two fans, the lights on
  * top, under each fan's rim at its outer edge its navigation light (red on the left, -x, green on the right) and
  * the white strobe aft of it, the light and a strobe under the hull, a strobe on its top ahead of the top's lights
- * (aviation's upper beacon, seen from over the drone, G-1176), the parcel or the screen under it. The
+ * (aviation's upper beacon, seen from over the drone, G-1176), the parcel on its hanger or the screen under it. The
  * lamps stand in their faces, their foot faces open (`drone-lenses.ts` reads which way they look).
  * Some 150 triangles.
  */
@@ -102,7 +105,12 @@ export const boxDrone = (data: CityKitData, kind: DroneKind): DroneTemplate => {
   lamp({ x: -0.16, y: y0 + frame * 0.8, z: 0 }, TOP, 1, look.lights[0]);
   lamp({ x: 0.16, y: y0 + frame * 0.8, z: 0 }, TOP, 1, look.lights[1]);
   flashes.push(lamp({ x: 0, y: y0 + frame * 0.8, z: TOP_BEACON_Z }, TOP_BEACON, 1, STROBE_SWATCH));
-  if (kind === "delivery") box(0, y0 * 0.45, 0, 0.4, y0 * 0.42, 0.4, "dumpster");
+  if (kind === "delivery") {
+    box(0, y0 * 0.45, 0, 0.4, y0 * 0.42, 0.4, "dumpster");
+    // G-1163: the parcel hangs from the hull, its hanger from the parcel's top up into the hull's bottom.
+    const [top, hull] = [y0 * 0.87, y0 + frame * 0.1 + SINK];
+    box(0, (top + hull) / 2, HANG_Z, HANGER, (hull - top) / 2, HANGER, "metal");
+  }
   if (kind === "ad") {
     const face = y0 - 0.3;
     box(0, face / 2, 0, width / 2, face / 2, 0.05, "sign-back");
