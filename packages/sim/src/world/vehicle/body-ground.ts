@@ -83,14 +83,26 @@ const wayOut = (g: CarGround, p: V3, h: number): { n: V3; depth: number } | null
 const UPRIGHT = 0.7;
 
 /**
- * The body's points that meet the ground (its frame): the box's corners and the middle of its sides,
- * on its floor `DRIVE_OVER` over the floor at rest, and on its roof, which a car on its side or its
- * roof lies on (round 2, the user's decision of 6.12: nothing of it goes through the ground).
+ * How far apart the body's points lie across it (m), at most (G-1195). Point samples against a height
+ * field miss what of the ground rises between them, so a step's edge under a car rolling off it went
+ * into its floor between its two sides' points (0.6 m deep), and the car hung on it with its middle in
+ * the step. Between two points `s` apart the edge reaches in `s/2` at most (rolled 45°): at 0.3 m with
+ * the floor's `DRIVE_OVER` it stays within the kerb a car drives over.
+ */
+const ACROSS = 0.3;
+
+/**
+ * The body's points that meet the ground (its frame): rows at its front, middle and back, each across
+ * its width every `ACROSS` at most, on its floor `DRIVE_OVER` over the floor at rest, and on its roof,
+ * which a car on its side or its roof lies on (round 2, the user's decision of 6.12: nothing of it goes
+ * through the ground).
  */
 const skidPoints = (spec: VehicleSpec, roof: boolean): V3[] => {
   const { x, z } = spec.half;
   const levels = roof ? [DRIVE_OVER - restHeight(spec), 2 * spec.half.y - spec.comHeight] : [DRIVE_OVER - restHeight(spec)];
-  return levels.flatMap((y) => [v3(-x, y, z), v3(x, y, z), v3(-x, y, 0), v3(x, y, 0), v3(-x, y, -z), v3(x, y, -z)]);
+  const n = Math.ceil((2 * x) / ACROSS);
+  const across = Array.from({ length: n + 1 }, (_, i) => -x + (2 * x * i) / n);
+  return levels.flatMap((y) => [z, 0, -z].flatMap((at) => across.map((ax) => v3(ax, y, at))));
 };
 
 /**
