@@ -3013,7 +3013,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1202 Szukanie miejsca obrotu na koła patrzy tylko na ziemię, auto przy stopniu obok budynku może wylądować w bryle
 - Ważność: S4 · Zasięg: auto obracane na koła albo zdejmowane z podwozia przy murku, donicy, budynku
 - Opis: Z weryfikacji G-1198 (v1549): szukanie miejsca obrotu i test drogi biorą tylko heightAt; bryły i budynki odpycha potem collideSolids w vehicle-system. Mechanizm sprzed G-1198, ale od G-1198 obrót wyzwala się w większej liczbie sytuacji (auto na podwoziu przy stopniu), z przesunięciem do 2,5-5 m. Niesprawdzone w przeglądarce.
-- Status: zgłoszone (do sprawdzenia w grze)
+- Status: w PR #1570: miejsce obrotu i droga do niego sprawdzane na bryłach (solidIn, te same zderzacze co collideSolids, SAT obrysu i odcinka), miejsca z bryłą jako ostatnie rozluźnienie; sonda 264: pchnięcia > 0,1 m 42 -> 21, narożniki w bryle 16 -> 5; złoty hash bez zmian; weryfikacja w toku; wcześniej: zgłoszone (do sprawdzenia w grze)
 - Pakiet właściciela: sim
 - Test przyjęcia: auto na podwoziu przy stopniu 0,3 m obok bryły: po obrocie żaden narożnik nie jest w bryle, a collideSolids nie przesuwa auta więcej niż 0,1 m
 
@@ -3059,6 +3059,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: blok 0,3 m pod kołem FR, gaz 0,3 przez 12 s, 4 modele, trzy ziarna: auto po jednym obrocie odjeżdża > 3 m (mediana)
+- Z G-1202: miejsce obrotu wolne od brył po drugiej stronie grzbietu 0,3 m (pod kołami jednej strony, niewidoczny dla fitsAt): auto przewraca się na bok i dostaje kolejny obrót; sonda G-1202 2/264 (grzbiet wzdłuż auta, ściana 0,6 m z boku). Też więcej obrotów w 6/264 (mniej w 10), gdy wolne miejsce zostawia grzbiet pod autem.
 
 ### G-1210 Auto obrócone na koła przy krawędzi uskoku stacza się przez nią znowu i dostaje drugi obrót
 - Ważność: S4 · Zasięg: auto zdjęte z krawędzi uskoku na ziemi pochylonej ku krawędzi, kierowca bez hamulca
@@ -3073,6 +3074,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: wezwanie policji daleko od gracza, zapis i wczytanie w kroku wezwania: hash jednostek i pozycje radiowozów po 120 i 600 krokach równe grze ciągłej, ziarna 3, 404 i trzecie
+
+### G-1212 Szukanie miejsca obrotu trzyma kurs auta: auto ukośnie w wąskiej alejce zostaje narożnikami w ścianach
+- Ważność: S4 · Zasięg: auto na dachu albo boku w przejściu niewiele szerszym od auta, obrócone względem ścian
+- Opis: Z G-1202: spotsIn sprawdza tylko kurs, z jakim auto leży. Auto na dachu obrócone o kilka stopni w alejce o 0,1 m szerszej z każdej strony nie mieści się w 5 m, więc ostatnie rozluźnienie stawia je jak main: 2 narożniki w ścianach, collideSolids pcha je tam i z powrotem (7-12 m łącznie w 20 s). Tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto na dachu z kursem 0,1 rad w alejce szerszej o 0,1 m z każdej strony: po obrocie 0 narożników w ścianie, pchnięcia <= 0,1 m (3 modele, mediana trzech kursów)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
