@@ -192,4 +192,24 @@ describe("the traffic's net read from the map tiles (ADR-0115 B3c5c)", () => {
     expect(reader.routes[route]).toEqual(TRAFFIC_ROUTES[route]);
     expect(state(reader)).toBe(state(over(TILES)));
   });
+
+  it("checks a layer's shape whole before keeping any of it: one without nodes or with an edge out of shape keeps no piece, the right one then enters as if first", () => {
+    // A tile with pieces, nodes and edges, its routes' other tiles in, so its pieces complete routes as it comes in.
+    const id = TILES.find((t) => layerOf(t).pieces.length > 0 && layerOf(t).nodes.length > 0 && layerOf(t).edges.length > 1)!;
+    const reader = over(TILES.filter((t) => t !== id));
+    const before = state(reader);
+    const edges = layerOf(id).edges;
+    const broken: [unknown, string][] = [
+      [{ ...layerOf(id), nodes: undefined }, `map/${id}.traffic.json: no list of nodes`],
+      [{ ...layerOf(id), edges: [...edges.slice(0, -1), [...edges.at(-1)!.slice(0, 4), "arc"]] }, `map/${id}.traffic.json: edges ${edges.length - 1} is not of the layer's shape`],
+      [{ ...layerOf(id), pieces: [...layerOf(id).pieces, { route: layerOf(id).pieces[0]!.route }] }, `map/${id}.traffic.json: pieces ${layerOf(id).pieces.length} is not of the layer's shape`],
+    ];
+    for (const [layer, error] of broken) {
+      expect(() => reader.enter(id, layer)).toThrow(error);
+      expect(reader.has(id)).toBe(false);
+      expect(state(reader)).toBe(before);
+    }
+    reader.enter(id, layerOf(id));
+    expect(state(reader)).toBe(state(over(TILES)));
+  });
 });
