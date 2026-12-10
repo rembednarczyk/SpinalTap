@@ -228,6 +228,15 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
       }
     expect(ghosts.length, ghosts.slice(0, 5).join("; ")).toBe(0);
     expect(across).toBeGreaterThan(10_000);
+    // The route a vehicle drives on into (`then`) turning off into one far off (the table changed so): that one comes in too.
+    const rows = (TABLE as { routes: RouteRow[] }).routes;
+    const from = rows.findIndex((r) => r.then !== undefined);
+    const on = rows[from]!.then!.route;
+    const [x, z] = [(rows[from]!.box[0] + rows[from]!.box[2]) / 2, (rows[from]!.box[1] + rows[from]!.box[3]) / 2];
+    const before = new Set(ring.wanted(x, z, []));
+    const turn = rows.findIndex((r) => r.tiles.some((t) => !before.has(t)));
+    const changed = new TrafficRing(INDEX, { ...(TABLE as object), routes: rows.map((r, i) => (i === on ? { ...r, links: [...(r.links ?? []), turn] } : r)) }).wanted(x, z, []);
+    expect(rows[turn]!.tiles.filter((t) => !changed.includes(t))).toEqual([]);
   });
 
   it("brings in the tiles whose pieces come within LANE_READ_REACH and ASK_OVERHANG of a content tile's chunks: 4.9 m in, 5.1 m out (U1)", () => {
