@@ -22,6 +22,14 @@ const WALL_BOUNCE = 0.1;
 const WALL_FELT = 0.5;
 /** Below this speed (m/s) the slide has stopped. */
 const STOPPED = 0.05;
+/**
+ * The steepest ground a slide climbs (rise a metre; G-1197), read a metre before it: a character
+ * controller's slope limit, its step offset the rise within the metre under it (a kerb, the feet's step).
+ * Steeper is a wall. A metre, not the body's width: the terrain's paving lifts make a slope of 0.4 one of
+ * 0.7 over a quarter of a metre.
+ */
+const CLIMB = 0.5;
+const AHEAD = 1;
 /** The longest a throw lasts (s): a safety net for a body caught in a corner. */
 const LONGEST = 8;
 /** Sliding friction of a body on the road (Searle; Wood 1988): drawn in this span. */
@@ -198,11 +206,13 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
       v.x *= k;
       v.z *= k;
     }
+    // A bank too steep to slide up stops the slide as a wall does, before it climbs it (G-1197).
+    const bank = flying ? 0 : hitBank(p, v, world);
     p.x += v.x * DT;
     p.y += v.y * DT;
     p.z += v.z * DT;
     t += DT;
-    const into = hitWall(p, v, world);
+    const into = Math.max(bank, hitWall(p, v, world));
     if (into > WALL_FELT) {
       hits.push({ t, part: "wall", at: { ...p }, dir: unitXZ(-v.x, -v.z), speed: into });
       wall = Math.max(wall, into);
@@ -245,10 +255,38 @@ const hitWall = (p: Mut, v: Mut, world: StrikeWorld): number => {
   if (len < 1e-9) return 0;
   p.x += out.x;
   p.z += out.z;
-  const n = { x: out.x / len, z: out.z / len };
-  const into = -(v.x * n.x + v.z * n.z);
+  return bounce(v, out.x / len, out.z / len);
+};
+
+/** Takes the velocity into a wall facing (nx, nz) away (a little bounce); the speed it had into it. */
+const bounce = (v: Mut, nx: number, nz: number): number => {
+  const into = -(v.x * nx + v.z * nz);
   if (into <= 0) return 0;
-  v.x += n.x * into * (1 + WALL_BOUNCE);
-  v.z += n.z * into * (1 + WALL_BOUNCE);
+  v.x += nx * into * (1 + WALL_BOUNCE);
+  v.z += nz * into * (1 + WALL_BOUNCE);
   return into;
+};
+
+/**
+ * A bank steeper than `CLIMB` before a body sliding on the floor at `p` (G-1197): a wall facing down its
+ * slope there (the floor's gradient across `AHEAD`, or back along the way for a sheer step). The blow is the
+ * speed into its face, the speed into it times the slope's sine: a sheer wall's whole, a bank of 1 in 2 under half.
+ * Down a drop the slide goes on as before: the floor under it is where it lies next.
+ */
+const hitBank = (p: Mut, v: Mut, world: StrikeWorld): number => {
+  const speed = Math.hypot(v.x, v.z);
+  if (speed < 1e-9) return 0;
+  const floor = (x: number, z: number): number => world.floor(x, z, p.y + 0.5);
+  const ax = p.x + (v.x / speed) * AHEAD;
+  const az = p.z + (v.z / speed) * AHEAD;
+  const rise = floor(ax, az) - (p.y - LYING);
+  if (rise <= CLIMB * AHEAD) return 0;
+  const e = AHEAD / 2;
+  const gx = floor(ax + e, az) - floor(ax - e, az);
+  const gz = floor(ax, az + e) - floor(ax, az - e);
+  const g = Math.hypot(gx, gz);
+  // Facing down the slope, against the way it goes: else (a sheer step, a saddle) straight back.
+  const down = g > 1e-9 && gx * v.x + gz * v.z > 0;
+  const into = down ? bounce(v, -gx / g, -gz / g) : bounce(v, -v.x / speed, -v.z / speed);
+  return (into * rise) / Math.hypot(rise, AHEAD);
 };
