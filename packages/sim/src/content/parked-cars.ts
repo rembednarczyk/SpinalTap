@@ -3,9 +3,14 @@ import type { StaticProp } from "./builders";
 import { aisleBays, moduleAisles } from "./aisle-bays";
 import { BAY_STEP, type BayLayout, bayDepth, bayLayouts, bayReach, bayYaw, stripCut, stripDepth } from "./kerb-bays";
 import { inBuilding, nearestWall } from "./lublin/places";
-import { type Pt, ROAD_CHAINS, type RoadChain, polylineLength, surfacesAt } from "./lublin/roads";
+import { boxesMeet } from "./lublin/chunk-reach";
+import { carParkBox } from "./lublin/car-parks";
+import { type Pt, type RoadChain, chainsAmong, chainsNear, polylineLength, surfacesAt } from "./lublin/roads";
 import { MAP_CHUNKS } from "./lublin/sites";
-import { footprint, pairSegmentDistance, segmentsGap } from "./parked-geometry";
+import type { LublinCarParkData } from "./lublin/types";
+import { footprint, pairSegmentDistance } from "./parked-geometry";
+import { type ParkingLot, PARKING_LOTS, bodyInLot, inLot, lotCarParks, lotOfChunk } from "./parked-lots";
+import { chunkOf, clearOfStops, clearOfZebras, inKerbPark, offMultiLaneKerbs, offOtherRoads } from "./parked-street-rules";
 import { ParkedClash } from "./parked-clash";
 import { type KerbStrip, clearOfFurniture, clearOfKeptWays } from "./parked-room";
 import { breaklineDistance } from "./lublin/breaklines";
@@ -18,7 +23,9 @@ import { lazy, lazyArray } from "./lazy";
  * Cars parked along the kerbs and on Plac Zamkowy (ADR-0050), which really is a car park.
  * Pure data of the map, chosen once by position hashes: the side streets' right-hand kerb where
  * the carriageway leaves room beside the lane, and rows of bays on the square's cobbles. Each
- * one is a static solid of the simulation and a piece of the scenery.
+ * one is a static solid of the simulation and a piece of the scenery. Laid per map tile (its lot,
+ * `parked-lots.ts`, ADR-0115 B3c4): a tile's cars from its own streets and car parks, clear of each
+ * other in the tile and of its edge, so they hang on no other tile's cars.
  */
 
 export interface ParkedCar {
@@ -58,9 +65,6 @@ const KERB_SLIDE = [0, -1.5, 1.5, -2.5, 2.5, -3.5, 3.5] as const;
 const KERB_TAKEN = 0.62;
 const SQUARE_TAKEN = 0.8;
 
-const chunkOf = (x: number, z: number): string =>
-  MAP_CHUNKS.find((c) => x >= c.bounds.minX && x <= c.bounds.maxX && z >= c.bounds.minZ && z <= c.bounds.maxZ)?.id ?? "";
-
 /** Points under a car's body at (x, z), facing yaw: its corners, the middles of its sides and its centre. */
 const underBody = (x: number, z: number, yaw: number, model: VehicleModel): { x: number; z: number }[] => {
   const { width, length } = VEHICLE_SIZE[model];
@@ -93,135 +97,18 @@ const clearOfBreaklines = (x: number, z: number, yaw: number, model: VehicleMode
 const PARKABLE: ReadonlySet<GroundSurface> = new Set<GroundSurface>(["road", "cobble", "square"]);
 const parkable = (x: number, z: number): boolean => surfacesAt(x, z).some((s) => PARKABLE.has(s));
 
-/**
- * Room a parked car leaves a zebra (m). The Polish code (art. 49 ust. 1 pkt 2 PoRD) bans parking
- * on a crossing and less than 10 m before it, so the free stretch runs ahead of the car's front
- * (its facing is the lane's way); behind it and to its sides the body only keeps a gap.
- */
-const ZEBRA_AHEAD = 10;
-const ZEBRA_GAP = 1;
-const ZEBRAS = lazy(() =>
-  MAP_CHUNKS.flatMap((c) =>
-  c.ground
-    .filter((g) => g.surface === "crossing")
-    .map((g) => {
-      const pts = Array.from({ length: g.outline.length / 2 }, (_, i): Pt => [g.outline[2 * i]!, g.outline[2 * i + 1]!]);
-      const xs = pts.map((p) => p[0]);
-      const zs = pts.map((p) => p[1]);
-      return { pts, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
-    }),
-  ),
-);
-
-/**
- * Does a car at (x, z), facing yaw, keep off every zebra and out of the 10 m before one? Its body
- * is taken as its axis grown by half its width and the gap (a capsule round the footprint, so no
- * corner slips onto a zebra), the axis drawn on ahead of the front by the banned stretch.
- */
-const clearOfZebras = (x: number, z: number, yaw: number, model: VehicleModel): boolean => {
-  if (surfacesAt(x, z).includes("crossing")) return false;
-  const { width, length } = VEHICLE_SIZE[model];
-  const fx = Math.sin(yaw);
-  const fz = Math.cos(yaw);
-  const back: Pt = [x - (fx * length) / 2, z - (fz * length) / 2];
-  const reach = width / 2 + ZEBRA_GAP;
-  // The capsule's round tip reaches `reach` past the axis' end: the stretch ahead of the front is then just ZEBRA_AHEAD.
-  const ahead = length / 2 + Math.max(0, ZEBRA_AHEAD - reach);
-  const front: Pt = [x + fx * ahead, z + fz * ahead];
-  const r = reach + ahead;
-  return ZEBRAS().every(
-    ({ pts, minX, maxX, minZ, maxZ }) =>
-      x < minX - r || x > maxX + r || z < minZ - r || z > maxZ + r || pts.every((p, i) => segmentsGap(back, front, pts[(i + 1) % pts.length]!, p) >= reach),
-  );
-};
-
-const CAR_STREETS = lazy(() => ROAD_CHAINS.filter((c) => c.use === "cars"));
-/** Each car road's carriageway reach right and left of its axis (m), read once off its width (ADR-0080). */
-const CARRIAGEWAY = lazy(() => new Map(CAR_STREETS().map((c) => [c, [roadHalfWidth(c, 1), roadHalfWidth(c, -1)] as const])));
-
-/**
- * Is a car of half width `hw` at (x, z) off the carriageway of every car road but its own? A
- * street's kerb line is set from how far paving reaches beside it, and beside a street that runs
- * alongside another one (a loop by an avenue) that paving is the other road's: the kerb then
- * falls on its lanes, which a short piece of road without a lane of its own does not guard.
- */
-const offOtherRoads = (x: number, z: number, hw: number, own: RoadChain): boolean =>
-  CAR_STREETS().every((c) => {
-    if (c === own) return true;
-    const q = projectOn(c.points, x, z);
-    const [right, left] = CARRIAGEWAY().get(c)!;
-    return q.d >= (q.side >= 0 ? right : left) + hw;
-  });
-
-/**
- * Room a parked car leaves a bus stop (m). The Polish code (art. 49 ust. 1 pkt 9 PoRD) bans
- * stopping less than 15 m from the stop's post, before or after it, on the post's side of its
- * street: within `STOP_ACROSS` of the post across the street (as far as that kerb's cars stand)
- * the car's body keeps that far along it (G-156).
- */
-const STOP_CLEAR = 15;
-const STOP_ACROSS = 7;
-/** A post is by the nearest car road within this (m); one farther off stands by none of them. */
-const STOP_STREET = 20;
-const BUS_STOPS = lazy(() =>
-  MAP_CHUNKS.flatMap((c) => Array.from({ length: (c.busStops ?? []).length / 2 }, (_, i): Pt => [c.busStops![2 * i]!, c.busStops![2 * i + 1]!]))
-  .filter((p, i, all) => all.findIndex((q) => q[0] === p[0] && q[1] === p[1]) === i)
-  .flatMap(([x, z]) => {
-      const by = CAR_STREETS().map((c) => ({ c, q: projectOn(c.points, x, z) })).sort((a, b) => a.q.d - b.q.d)[0];
-      if (!by || by.q.d >= STOP_STREET) return [];
-      const t = pointAt(by.c.points, by.q.s);
-      return [{ x, z, street: by.c, side: Math.sign(by.q.side), tx: t.tx, tz: t.tz }];
-    }),
-);
-
-/** Does a car at (x, z) keep out of every bus stop's banned stretch (`STOP_CLEAR`)? */
-const clearOfStops = (x: number, z: number, model: VehicleModel): boolean => {
-  const reach = STOP_CLEAR + VEHICLE_SIZE[model].length / 2;
-  return BUS_STOPS().every(
-    (p) =>
-      Math.hypot(x - p.x, z - p.z) > reach + STOP_ACROSS ||
-      Math.abs((x - p.x) * p.tx + (z - p.z) * p.tz) >= reach ||
-      Math.abs((x - p.x) * p.tz - (z - p.z) * p.tx) >= STOP_ACROSS ||
-      Math.sign(projectOn(p.street.points, x, z).side) !== p.side,
-  );
-};
-
-/** The car parks of the map data, each once (one reaching over a chunk's edge is in both chunks). */
-const CAR_PARKS = lazy(() =>
-  [...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).map((p) => [p.id, p])).values()].map((p) => ({
-  kind: p.kind,
-  orientation: p.orientation,
-    ring: Array.from({ length: p.outline.length / 2 }, (_, i): Pt => [p.outline[2 * i]!, p.outline[2 * i + 1]!]),
-  })),
-);
-/** Car parks along a street's kerb: a strip beside the carriageway, a parking lane, half on the pavement. */
-const KERB_PARKS = lazy(() => CAR_PARKS().filter((p) => p.kind === "street_side" || p.kind === "lane" || p.kind === "half_on_kerb"));
-/** Is (x, z) in a kerb car park? Its bays are `bayCars`', set out as the map draws them, not along the street's median kerb line. */
-const inKerbPark = (x: number, z: number): boolean => KERB_PARKS().some((p) => pointInPairRingEvenOdd(x, z, p.ring));
-
-/**
- * A street of two lanes or more a way has no room at its kerb: a car parked there stands on the
- * outer lane (G-155). The game drives one lane a way, so nothing else keeps a car off it. A car
- * is by such a kerb when an axis of one runs within this of it (m) and within 20° of its facing.
- */
-const MULTI_LANE_REACH = 12;
-const MULTI_LANE_SEGMENTS = lazy(() =>
-  MAP_CHUNKS.flatMap((c) => c.multiLaneWays ?? []).flatMap((w) =>
-  Array.from({ length: w.line.length / 2 - 1 }, (_, i) => {
-    const a: Pt = [w.line[2 * i]!, w.line[2 * i + 1]!];
-    const b: Pt = [w.line[2 * i + 2]!, w.line[2 * i + 3]!];
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    return { a, b, tx: (b[0] - a[0]) / (len || 1), tz: (b[1] - a[1]) / (len || 1) };
-  }),
-  ),
-);
-
-/** Is a car at (x, z), facing yaw, off every multi-lane street's kerb, or in a car park the map draws there? */
-const offMultiLaneKerbs = (x: number, z: number, yaw: number): boolean =>
-  MULTI_LANE_SEGMENTS().every(
-    (s) => Math.abs(s.tx * Math.sin(yaw) + s.tz * Math.cos(yaw)) < Math.cos((20 * Math.PI) / 180) || pairSegmentDistance(x, z, s.a, s.b) >= MULTI_LANE_REACH,
-  ) || CAR_PARKS().some((p) => pointInPairRingEvenOdd(x, z, p.ring));
-
+/** A kerb car park of a lot (a strip beside the carriageway, a parking lane, half on the pavement): its way of parking, outline and box. */
+interface KerbPark {
+  readonly orientation: string | undefined;
+  readonly ring: readonly Pt[];
+  readonly box: ReturnType<typeof carParkBox>;
+}
+const KERB_KINDS: ReadonlySet<string> = new Set(["street_side", "lane", "half_on_kerb"]);
+/** The kerb car parks a lot's chunks list, each once, in the order of its first listing among them. */
+const lotKerbParks = (lot: ParkingLot): readonly KerbPark[] =>
+  lotCarParks(lot)
+    .filter((p) => KERB_KINDS.has(p.kind))
+    .map((p) => ({ orientation: p.orientation, ring: Array.from({ length: p.outline.length / 2 }, (_, i): Pt => [p.outline[2 * i]!, p.outline[2 * i + 1]!]), box: carParkBox(p) }));
 /**
  * The lanes cars drive (not the deliveries') by their segments' boxes in 16 m cells (`SpatialHash`),
  * on the first car laid: a lane nearer than `reach` to a car has a segment whose box meets the
@@ -273,12 +160,14 @@ const modelAt = (x: number, z: number): VehicleModel => PARKED_MODELS[hash(x, z,
 
 /**
  * Cars along both kerbs of the side streets that have the room: on a two-way street each kerb is
- * the right-hand one of its way; on a one-way street both face the way it is driven.
+ * the right-hand one of its way; on a one-way street both face the way it is driven. A lot's: the
+ * streets its chunks list, walked whole (the bays at the same steps from a street's ends in every
+ * tile it crosses), the bays by its kerb's points in the lot, each car's body in it.
  */
-const kerbCars = (): ParkedCar[] => {
+const kerbCars = (lot: ParkingLot): ParkedCar[] => {
   const out: ParkedCar[] = [];
   const laid = new ParkedClash();
-  for (const c of ROAD_CHAINS) {
+  for (const c of chainsAmong(lot.chunks)) {
     if (c.use !== "cars" || (c.kind !== "residential" && c.kind !== "tertiary" && c.kind !== "unclassified")) continue;
     const len = polylineLength(c.points);
     for (const st of [c, turnedRound(c)]) {
@@ -291,7 +180,7 @@ const kerbCars = (): ParkedCar[] => {
       const kerb: Pt[] = offsetLine(pts, Math.max(half - 1.15, laneOffset(half) + 2.2));
       for (let s = JUNCTION_CLEAR; s < len - JUNCTION_CLEAR; s += KERB_BAY) {
         const p = pointAt(kerb, s);
-        if (hash(p.x, p.z, 1) / 0x100000000 >= KERB_TAKEN) continue;
+        if (!inLot(lot, p.x, p.z) || hash(p.x, p.z, 1) / 0x100000000 >= KERB_TAKEN) continue;
         const yaw = turned ? Math.atan2(-p.tx, -p.tz) : Math.atan2(p.tx, p.tz);
         // Drawn by place, its body by its seed: a third of the sedans are Datsuns (`bodyOf`, 4.12).
         const model = bodyOf(modelAt(p.x, p.z), hash(p.x, p.z, 2));
@@ -303,7 +192,7 @@ const kerbCars = (): ParkedCar[] => {
         // inside the kerb must not end up past it (ADR-0078, the carriageway's edge as the buffer lays it).
         const spot = KERB_SLIDE.flatMap((a) => KERB_NUDGE.map((d) => at(a, d))).find((q) => {
           const k0 = car(q);
-          return !inKerbPark(q.x, q.z) && fits(k0.x, k0.z, k0.yaw, model, c) && !laid.clashes(q, k0);
+          return !inKerbPark(q.x, q.z) && bodyInLot(lot, k0.x, k0.z, k0.yaw, model) && fits(k0.x, k0.z, k0.yaw, model, c) && !laid.clashes(q, k0);
         });
         if (spot === undefined) continue;
         out.push(car(spot));
@@ -320,8 +209,6 @@ const BAY_REACH = 16;
 const BAY_NUDGE = [0, -0.2, -0.4] as const;
 /** Shifts along the kerb tried for a bay across it: under half its step, so the next bay keeps its own. */
 const ACROSS_SLIDE = [0, -0.6, 0.6] as const;
-
-type KerbPark = ReturnType<typeof KERB_PARKS>[number];
 
 /**
  * Are both ends of a car across the kerb at (x, z), facing yaw, clear of the lanes cars drive?
@@ -341,7 +228,7 @@ const endsOffLanes = (x: number, z: number, yaw: number, model: VehicleModel): b
  * body in the car park. A model longer than the strip is deep gives way to a shorter one, and so
  * does one that fits nowhere in its bay (by a footway past the kerb, G-189).
  */
-const stripCars = (park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout, laid: ParkedClash): ParkedCar[] => {
+const stripCars = (lot: ParkingLot, park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout, laid: ParkedClash): ParkedCar[] => {
   const out: ParkedCar[] = [];
   const turned = !c.oneway && side < 0;
   const len = polylineLength(c.points);
@@ -351,7 +238,7 @@ const stripCars = (park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout
     const cut = stripCut(park.ring, across, BAY_REACH);
     if (!cut) continue;
     const at = across((cut.from + cut.to) / 2);
-    if (hash(at.x, at.z, 1) / 0x100000000 >= SQUARE_TAKEN) continue;
+    if (!inLot(lot, at.x, at.z) || hash(at.x, at.z, 1) / 0x100000000 >= SQUARE_TAKEN) continue;
     const tint = hash(at.x, at.z, 2);
     const models = PARKED_MODELS.map((m) => bodyOf(m, tint)).filter((m) => bayDepth(layout, m, cut) !== null);
     const drawn = bodyOf(modelAt(at.x, at.z), tint);
@@ -372,6 +259,7 @@ const stripCars = (park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout
         .find(
           (k) =>
             footprint(k.x, k.z, yaw, model, 0).every(([x, z]) => pointInPairRingEvenOdd(x, z, park.ring)) &&
+            bodyInLot(lot, k.x, k.z, yaw, model) &&
             fits(k.x, k.z, yaw, model, undefined, { ring: park.ring, axis: c.points, side }) &&
             (layout === "parallel" || endsOffLanes(k.x, k.z, yaw, model)) &&
             !laid.clashes(k, k),
@@ -390,19 +278,20 @@ const stripCars = (park: KerbPark, c: RoadChain, side: 1 | -1, layout: BayLayout
  * Cars in the car parks the map draws along a street's kerb (`parking=street_side`, `lane`,
  * `half_on_kerb`), walked along the street's axis on each side the area covers: by the kerb, as
  * full as Plac Zamkowy's, along it, aslant or across it as `bayLayouts` reads the area's
- * `orientation` and depth, the first layout any car fits in. The kerb line of `kerbCars` is the
- * street's median one and misses a strip that only widens the carriageway in places.
+ * `orientation` and depth, the first layout any car fits in the lot. The kerb line of `kerbCars` is the
+ * street's median one and misses a strip that only widens the carriageway in places. A lot's: the
+ * kerb car parks its chunks list, each with the car roads whose axis comes within `BAY_REACH` of it.
  */
-const bayCars = (): ParkedCar[] => {
+const bayCars = (lot: ParkingLot): ParkedCar[] => {
   const out: ParkedCar[] = [];
   const laid = new ParkedClash();
-  for (const park of KERB_PARKS()) {
-    for (const c of CAR_STREETS()) {
-      if (!park.ring.some(([x, z]) => projectOn(c.points, x, z).d < BAY_REACH)) continue;
+  for (const park of lotKerbParks(lot)) {
+    for (const c of chainsNear(park.box, BAY_REACH)) {
+      if (c.use !== "cars" || !park.ring.some(([x, z]) => projectOn(c.points, x, z).d < BAY_REACH)) continue;
       for (const side of [1, -1] as const) {
         const depth = stripDepth(park.ring, c.points, side, BAY_REACH);
         if (depth === 0) continue;
-        out.push(...bayLayouts(park.orientation, depth).reduce<ParkedCar[]>((got, l) => (got.length > 0 ? got : stripCars(park, c, side, l, laid)), []));
+        out.push(...bayLayouts(park.orientation, depth).reduce<ParkedCar[]>((got, l) => (got.length > 0 ? got : stripCars(lot, park, c, side, l, laid)), []));
       }
     }
   }
@@ -415,23 +304,26 @@ const PLAC_ZAMKOWY = { minX: 712, maxX: 762, minZ: 188, maxZ: 300 } as const;
 const BAY_WIDTH = 2.7;
 const ROW_STEP = [6, 12] as const;
 
-/** The square's own street (its ring) stays a free way round the bays. */
-const RING = lazy(() => ROAD_CHAINS.filter((c) => c.name === "Plac Zamkowy"));
+/** The square's own street (its ring) stays a free way round the bays: the chains named so with a point within 4.5 m of the square. */
+const RING = lazy(() => chainsNear(PLAC_ZAMKOWY, 4.5).filter((c) => c.name === "Plac Zamkowy"));
 const nearRing = (x: number, z: number): boolean =>
   RING().some((c) => c.points.some((p, i) => i > 0 && pairSegmentDistance(x, z, c.points[i - 1]!, p) < 4.5));
 
-const squareCars = (): ParkedCar[] => {
+/** The square's cars in a lot: its bays whose middle is in the lot, each car's body in it. */
+const squareCars = (lot: ParkingLot): ParkedCar[] => {
   const out: ParkedCar[] = [];
+  if (!boxesMeet(lot.box, PLAC_ZAMKOWY, 0)) return out;
   let x = PLAC_ZAMKOWY.minX + 3;
   for (let row = 0; x < PLAC_ZAMKOWY.maxX; row++) {
     // Rows face each other across an aisle: east, then west.
     const yaw = row % 2 === 0 ? Math.PI / 2 : -Math.PI / 2;
     for (let z = PLAC_ZAMKOWY.minZ + 2; z < PLAC_ZAMKOWY.maxZ; z += BAY_WIDTH) {
+      if (!inLot(lot, x, z)) continue;
       const surfaces = surfacesAt(x, z);
       if (!surfaces.includes("cobble") && !surfaces.includes("square")) continue;
       if (nearRing(x, z) || hash(x, z, 4) / 0x100000000 >= SQUARE_TAKEN) continue;
       const model = bodyOf(modelAt(x, z), hash(x, z, 5));
-      if (model === "delivery" || !fits(x, z, yaw, model)) continue;
+      if (model === "delivery" || !bodyInLot(lot, x, z, yaw, model) || !fits(x, z, yaw, model)) continue;
       out.push({ chunk: chunkOf(x, z), x, y: 0, z: Math.round(z * 100) / 100, yaw, model, tint: hash(x, z, 5) });
     }
     x += ROW_STEP[row % 2]!;
@@ -450,13 +342,15 @@ const laidHere = (outline: readonly number[]): boolean => {
   return !(cx >= PLAC_ZAMKOWY.minX && cx <= PLAC_ZAMKOWY.maxX && cz >= PLAC_ZAMKOWY.minZ && cz <= PLAC_ZAMKOWY.maxZ);
 };
 
-/** The surface car parks with the aisles their bays line: the map's, else laid from the outline. The glitch scan reads them too. */
-const surfaceParks = lazy(() =>
-  [...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).filter((p) => p.kind === "surface").map((p) => [p.id, p])).values()]
-  // The map's aisles, else the modules the park's outline holds (`moduleAisles`, the backlog's item of 25.11, part 2).
-  .map((p) => ({ id: p.id, outline: p.outline, aisles: (p.aisles?.length ?? 0) > 0 ? (p.aisles ?? []) : laidHere(p.outline) ? moduleAisles(p.outline) : [] }))
-    .filter((p) => p.aisles.length > 0),
-);
+/** Surface car parks with the aisles their bays line: the map's, else laid from the outline. */
+const withAisles = (parks: readonly LublinCarParkData[]) =>
+  parks
+    .filter((p) => p.kind === "surface")
+    // The map's aisles, else the modules the park's outline holds (`moduleAisles`, the backlog's item of 25.11, part 2).
+    .map((p) => ({ id: p.id, outline: p.outline, aisles: (p.aisles?.length ?? 0) > 0 ? (p.aisles ?? []) : laidHere(p.outline) ? moduleAisles(p.outline) : [] }))
+    .filter((p) => p.aisles.length > 0);
+/** The city's surface car parks with their aisles, each once: the glitch scan and the tests read them; the cars, a lot's own. */
+const surfaceParks = lazy(() => withAisles([...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).map((p) => [p.id, p])).values()]));
 /** `surfaceParks()` as an array, computed on first use. */
 export const SURFACE_PARKS: readonly ReturnType<typeof surfaceParks>[number][] = lazyArray(surfaceParks);
 /**
@@ -488,61 +382,102 @@ const inBay = (b: { x: number; z: number; yaw: number }, model: VehicleModel): {
   return null;
 };
 
-const aisleCars = (): ParkedCar[] =>
-  aisleBays(surfaceParks()).flatMap((b) => {
-    if (hash(b.x, b.z, 6) / 0x100000000 >= SQUARE_TAKEN) return [];
+/** A lot's cars in the aisles' bays: of the surface car parks its chunks list, the bays whose middle is in the lot, each car's body in it. */
+const aisleCars = (lot: ParkingLot): ParkedCar[] =>
+  aisleBays(withAisles(lotCarParks(lot))).flatMap((b) => {
+    if (!inLot(lot, b.x, b.z) || hash(b.x, b.z, 6) / 0x100000000 >= SQUARE_TAKEN) return [];
     const model = bodyOf(bayModelAt(b.x, b.z), hash(b.x, b.z, 7));
     const at = inBay(b, model);
-    if (!at) return [];
+    if (!at || !bodyInLot(lot, at.x, at.z, b.yaw, model)) return [];
     return [{ chunk: chunkOf(at.x, at.z), x: at.x, y: 0, z: at.z, yaw: b.yaw, model, tint: hash(b.x, b.z, 7) }];
   });
 
-/** The cars of each way of laying them, before the last pass drops those on an earlier one: the square's, the aisles', the kerbs', the kerb car parks'. */
-export const parkedStages = lazy((): readonly (readonly ParkedCar[])[] => [squareCars(), aisleCars(), kerbCars(), bayCars()]);
+/** A lot's cars of each way of laying them, before the last pass drops those on an earlier one: the square's, the aisles', the kerbs', the kerb car parks'. */
+const LOT_STAGES = new Map<ParkingLot, readonly (readonly ParkedCar[])[]>();
+const lotStages = (lot: ParkingLot): readonly (readonly ParkedCar[])[] => {
+  let known = LOT_STAGES.get(lot);
+  if (!known) {
+    known = [squareCars(lot), aisleCars(lot), kerbCars(lot), bayCars(lot)];
+    LOT_STAGES.set(lot, known);
+  }
+  return known;
+};
+
+/** The city's cars of each way of laying them, lot by lot (for the tests). */
+export const parkedStages = lazy((): readonly (readonly ParkedCar[])[] => [0, 1, 2, 3].map((i) => PARKING_LOTS().flatMap((l) => lotStages(l)[i]!)));
 
 /**
- * Every parked car of the city, on the paving drawn under its body (G-130), in a stable order;
- * the square's bays first, then the surface car parks' along their aisles, the kerbs' and the mapped kerb car parks', no two overlapping.
- * Parked on first use (ADR-0114 E1b); the content's own hot loops read the plain array.
+ * A lot's parked cars, on the paving drawn under each body (G-130), in a stable order: the square's bays first, then
+ * the surface car parks' along their aisles, the kerbs' and the mapped kerb car parks', no two overlapping. Parked on
+ * the first ask for one of its chunks (ADR-0115 B3c4); a cache to clear with the tiles (B3c8).
  */
-export const parkedCars: () => readonly ParkedCar[] = lazy(() => {
-  const kept: ParkedCar[] = [];
-  const laid = new ParkedClash();
-  for (const c of parkedStages().flat()) {
-    if (laid.clashes(c, c)) continue;
-    kept.push(c);
-    laid.add(c);
+const LOT_CARS = new Map<ParkingLot, readonly ParkedCar[]>();
+const lotCars = (lot: ParkingLot): readonly ParkedCar[] => {
+  let known = LOT_CARS.get(lot);
+  if (!known) {
+    const kept: ParkedCar[] = [];
+    const laid = new ParkedClash();
+    for (const c of lotStages(lot).flat()) {
+      if (laid.clashes(c, c)) continue;
+      kept.push(c);
+      laid.add(c);
+    }
+    known = kept.map((c) => ({ ...c, y: Math.round(restingY(underBody(c.x, c.z, c.yaw, c.model)) * 100) / 100 }));
+    LOT_CARS.set(lot, known);
   }
-  return kept.map((c) => ({ ...c, y: Math.round(restingY(underBody(c.x, c.z, c.yaw, c.model)) * 100) / 100 }));
-});
+  return known;
+};
+
+/** The parked cars of a lot (`parked-lots`), for the readers that ask near a place: the barriers' room. */
+export const parkedCarsInLot = (lot: ParkingLot): readonly ParkedCar[] => lotCars(lot);
+
+const CHUNK_CARS = new Map<string, readonly ParkedCar[]>();
+/** The parked cars standing in a chunk, in their lot's order: its lot's cars, laid on the first ask. */
+export const parkedCarsOf = (chunk: string): readonly ParkedCar[] => {
+  let known = CHUNK_CARS.get(chunk);
+  if (!known) {
+    const lot = lotOfChunk(chunk);
+    known = lot ? lotCars(lot).filter((c) => c.chunk === chunk) : [];
+    CHUNK_CARS.set(chunk, known);
+  }
+  return known;
+};
+
+/**
+ * Every parked car of the city, lot by lot in the order of the tiles' first chunks in the table. Only who reads the
+ * whole city takes it (the tests, the glitch scan, an older save's flag by index); the game reads a chunk's.
+ */
+export const parkedCars: () => readonly ParkedCar[] = lazy(() => PARKING_LOTS().flatMap(lotCars));
 /** `parkedCars()` as an array, for the readers outside the content. */
 export const PARKED_CARS: readonly ParkedCar[] = lazyArray(parkedCars);
 
-/** The view of a parked car: drawn by the scenery. */
-let indexOfCar: Map<ParkedCar, number> | null = null;
-/** A car's place in `PARKED_CARS`; undefined for one parked elsewhere (P-1's bays). */
-const parkedIndex = (c: ParkedCar): number | undefined => (indexOfCar ??= new Map(parkedCars().map((p, i) => [p, i]))).get(c);
+/**
+ * A parked car's place on the map, a decimetre's grid: what the game knows it by (its flag once she took it, G-978;
+ * its solid's and its view's `parked`), so nothing reads the whole city's list to tell a car (ADR-0115 B3c4).
+ */
+export const parkedPlace = (c: { readonly x: number; readonly z: number }): string => `${c.x.toFixed(1)},${c.z.toFixed(1)}`;
 
+/** The view of a parked car: drawn by the scenery. */
 export const parkedView = (c: ParkedCar): ViewDescriptor => ({ kind: "vehicle", model: c.model, tint: c.tint, parked: true });
 
 /**
  * A parked car as a static solid of the simulation: its footprint turned by its yaw, as tall as
  * the car, reaching down into the terrain under its lowest point so nobody slips under its low side.
+ * A car of the street's (`street`) carries its place, so she can break into it; P-1's do not.
  */
-export const parkedProp = (c: ParkedCar, floor?: number): StaticProp => {
+export const parkedProp = (c: ParkedCar, floor?: number, street = false): StaticProp => {
   const { width, length, height } = VEHICLE_SIZE[c.model];
   const fx = Math.sin(c.yaw);
   const fz = Math.cos(c.yaw);
   const corner = (a: number, b: number) => ({ x: fx * length * b + fz * width * a, z: fz * length * b - fx * width * a });
   // On a floor of its own (under the street, ADR-0074 stage 4) the terrain is not under it.
   const low = floor ?? Math.min(...underBody(c.x, c.z, c.yaw, c.model).map((p) => groundY(p.x, p.z)));
-  const index = parkedIndex(c);
   return {
     center: { x: c.x, y: c.y, z: c.z },
     view: parkedView(c),
     solid: true,
     prisms: [{ points: [corner(-0.5, -0.5), corner(0.5, -0.5), corner(0.5, 0.5), corner(-0.5, 0.5)], bottom: Math.min(-0.3, low - c.y - 0.1), top: height }],
     scenery: true,
-    ...(index !== undefined ? { parked: { index, yaw: c.yaw } } : {}),
+    ...(street ? { parked: { place: parkedPlace(c), yaw: c.yaw } } : {}),
   };
 };

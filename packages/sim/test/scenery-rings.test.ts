@@ -39,9 +39,12 @@ const CHUNKS = [
   { id: "D", bounds: box(3100, 3200) },
 ];
 const far = (chunk: string): SceneryItem => ({ chunk, view: { kind: "ground", surface: "asphalt", outline: [] } as unknown as ViewDescriptor, at: { x: 0, y: 0, z: 0 } });
-const near = (chunk: string, parked?: number): SceneryItem => ({ chunk, view: { kind: "street-props", items: [] }, at: { x: 0, y: 0, z: 0 }, ...(parked !== undefined ? { parked } : {}) });
+/** The places of the test's two parked cars, A's and B's (`parkedPlace`). */
+const CAR_0 = "50.0,50.0";
+const CAR_1 = "450.0,50.0";
+const near = (chunk: string, parked?: string): SceneryItem => ({ chunk, view: { kind: "street-props", items: [] }, at: { x: 0, y: 0, z: 0 }, ...(parked !== undefined ? { parked } : {}) });
 /** The list interleaves the chunks and the rings, as `WORLD_SCENERY` does: buildings of every chunk, then the furniture. */
-const ITEMS: readonly SceneryItem[] = [far("A"), far("B"), far("A"), far("C"), far("D"), near("A"), near("B"), near("C"), near("D"), near("A", 0), near("B", 1)];
+const ITEMS: readonly SceneryItem[] = [far("A"), far("B"), far("A"), far("C"), far("D"), near("A"), near("B"), near("C"), near("D"), near("A", CAR_0), near("B", CAR_1)];
 const catalog = () => sceneryCatalog(ITEMS, () => CHUNKS);
 const at = (x: number) => ({ x, z: 50 });
 const idsOf = (port: Recorder) => [...port.views.keys()].map((id) => id - SCENERY_ID_BASE).sort((a, b) => a - b);
@@ -121,14 +124,14 @@ describe("the scenery in two rings round the player (ADR-0115)", () => {
   it("leaves out the parked cars she took, and takes one out as she takes it, for good", () => {
     const port = new Recorder();
     const sync = new ScenerySync(port, catalog());
-    sync.sync(at(50), [parkedTakenFlag(1)]);
+    sync.sync(at(50), [parkedTakenFlag(CAR_1)]);
     expect(idsOf(port)).not.toContain(10);
     expect(idsOf(port)).toContain(9);
     port.take();
-    sync.sync(at(50), [parkedTakenFlag(1), parkedTakenFlag(0)]);
+    sync.sync(at(50), [parkedTakenFlag(CAR_1), parkedTakenFlag(CAR_0)]);
     expect(port.take()).toEqual(["-9 removed"]);
     // Out with its chunk and back: it stays out.
-    const flags = [parkedTakenFlag(1), parkedTakenFlag(0)];
+    const flags = [parkedTakenFlag(CAR_1), parkedTakenFlag(CAR_0)];
     for (let k = 0; k < 4; k++) sync.sync(at(3150), flags);
     for (let k = 0; k < 6; k++) sync.sync(at(50), flags);
     expect(idsOf(port)).toEqual([0, 1, 2, 3, 5, 6]);
@@ -138,10 +141,10 @@ describe("the scenery in two rings round the player (ADR-0115)", () => {
     const port = new Recorder();
     const sync = new ScenerySync(port, catalog());
     // B's car (10) taken before the start, A's (9) taken while shown.
-    sync.sync(at(50), [parkedTakenFlag(1)]);
-    sync.sync(at(50), [parkedTakenFlag(1), parkedTakenFlag(0)]);
+    sync.sync(at(50), [parkedTakenFlag(CAR_1)]);
+    sync.sync(at(50), [parkedTakenFlag(CAR_1), parkedTakenFlag(CAR_0)]);
     port.take();
-    sync.sync(at(3150), [parkedTakenFlag(1), parkedTakenFlag(0)]);
+    sync.sync(at(3150), [parkedTakenFlag(CAR_1), parkedTakenFlag(CAR_0)]);
     expect(port.take().filter((c) => c.startsWith("-"))).toEqual(["-5 unloaded", "-2 unloaded", "-0 unloaded", "-6 unloaded", "-1 unloaded", "-3 unloaded"]);
   });
 

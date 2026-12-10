@@ -11,8 +11,8 @@ export interface Template {
   readonly make: () => Entity;
   /** Flags that decide whether the actor is in the world at all (ADR-0023). */
   readonly when?: Presence;
-  /** A parked car's place in `PARKED_CARS` (ADR-0050): gone for good once she broke into it (ADR-0097). */
-  readonly parked?: number;
+  /** A parked car's place on the map (`parkedPlace`, ADR-0050): gone for good once she broke into it (ADR-0097). */
+  readonly parked?: string;
 }
 
 /**
