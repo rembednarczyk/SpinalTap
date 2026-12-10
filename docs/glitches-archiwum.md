@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1191 Unit test time czerwony na main: loot, contract-raid, kairos-traffic, content-culling-near ponad 75% limitu
+- Ważność: S4 · Zasięg: CI, kontrola Unit test time na main i każdym PR z testami sim
+- Opis: Main 6beb3289 (#1511): loot „bag disappears after 300 s” 19,6 s, contract-raid raid_east 16,0 s, kairos-traffic „hour's number of cars” 17,0 s; #1513 71eeb835: content-culling-near byLane 16,4 s w tempie main. Żaden nie rośnie wobec mediany main (brak w raporcie wzrostów), więc to testy od dawna przy progu 75% limitu 20 s, nie skutek jednej zmiany. Do ustalenia profilem (ADR-0083), co kosztuje, albo wyjątek z uzasadnieniem w tools/test-time/src/exceptions.ts.
+- Status: naprawione (10.12, #1526 scalony); wcześniej: w PR #1526; wcześniej: w naprawie (polecenie użytkownika 10.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-1166 E2E na krawędzi limitu 90 s: start TPP w npr-perf i touch layout w smoke-play
 - Ważność: S4 · Zasięg: CI E2E, wolniejsze runnery (tempo ok. 1,45)
 - Opis: Na main 2603a383 smoke-play „touch layout keeps the weapon strip off the pad and the minimap” trwa 1,2 min przy limicie 90 s. Na #1478 (693112c3, runner ok. 1,45× wolniejszy: fpp-hands 5,1 min wobec 3,5) padł na boundingBox po 90 s, a beforeAll grupy „the city in TPP” (startTpp ?seed=3&models=off, waitForPlay 90 s) przekroczył 90 s; oba przeszły w ponowieniu, ponowienia wypchnęły shard 1 ponad limit joba 25 min. Lokalnie pod obciążeniem ok. 18 ten sam beforeAll nie doszedł do pomiaru (raport G-1155). Do ustalenia przyczyna czasu startu (ślad), bez podnoszenia limitów (ADR-0046).
