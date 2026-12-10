@@ -3017,13 +3017,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut z dna W-3 w stronę nabrzeża: ciało nie wznosi się ponad 0,5 m na metr ślizgu
 
-### G-1198 Auto zjeżdżające przodem z uskoku przyjmuje krawędź w pudło między rzędami punktów nadwozia, obrót na koła przeciąga je przez uskok
-- Ważność: S3 · Zasięg: auto na kołach zjeżdżające przodem z uskoku (krawędź tarasu, nabrzeże, rampa)
-- Opis: Z G-1195: sedan w ugięciu statycznym, uskok 1,5 i 3 m, gaz 0,2-0,5 przez 1 s: krawędź uskoku w pudle 0,63-0,68 m (na main i po G-1195), bo rzędy punktów skidPoints są tylko z przodu, w środku i z tyłu (2,25 m); potem stepRighting (kinematyczny, bez kontaktów) przeciąga narożniki przez uskok na 0,14-0,57 m. Przy poprawce: skidPoints liczone raz na model (dziś 24-48 punktów w każdym podkroku), koszt gęstych punktów ok. +70 µs na auto na ziemi miasta (v1542).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: zjazd przodem z uskoku 1,5 i 3 m: krawędź w pudle < 0,3 m, narożniki w uskoku < 0,3 m, trzy kursy osobno
-
 ### G-1199 Koniec ciała leżącego wzdłuż stromego spadku nie daje garbu ani ciosu koła
 - Ważność: S4 · Zasięg: ciało leżące wzdłuż pochyłości powyżej ok. 0,6 (brzeg basenu W-3, skarpy)
 - Opis: Z weryfikacji G-1196 (v1546): bumpyGround i runOverLying porównują podłogę koła z l.y, czyli wysokością środka ciała. Na spadku 0,7 koło nie trafia od 0,85 m od środka, na spadku 1,13 (brzeg W-3) od 0,5 m. Garb i cios są spójne (24/24 przypadków sondy), ale koniec ciała jest dla auta niewidoczny. Tak było przed G-1196.
@@ -3037,6 +3030,34 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: ciało ogłuszone ciosem i strzałem na rampie P-1 leży na nawierzchni rampy (|Δ| < 0,1 m), auto je najeżdża
+
+### G-1201 Obrót „unstuck” wyzwala się dla auta z jednym kołem na stopniu 0,3 m, które samo by wyjechało
+- Ważność: S4 · Zasięg: auto prawie nieruchome z jednym kołem na stopniu albo bloku 0,3 m; auto pełznące poniżej 0,5 m/s
+- Opis: Z weryfikacji G-1198 (v1549, runda 2): wykrycie utknięcia bierze nacisk kół < 0,75·m·g·up (BEARS) i prędkość < 0,5 m/s (STILL.v). Jedno koło na bloku 0,3 m daje nacisk 53-66%, więc wszystkie 4 modele dostają po 3 s obrót na koła (1-2 razy) i przesuwają się o 0,3-0,6 m, choć wstecz wyjechałyby same. Auto pełznące poniżej 0,5 m/s też dostaje obrót. Podwójny obrót wystąpił w 22/54 przypadków sondy. Kandydat: test postępu pod gazem albo nacisk tylko kół napędzanych zamiast samego nacisku.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: jedno koło na stopniu 0,3 m, gaz wstecz: auto wyjeżdża bez obrotu na koła; pas 0,3 m między kołami nadal daje obrót, trzy kursy
+
+### G-1202 Szukanie miejsca obrotu na koła patrzy tylko na ziemię, auto przy stopniu obok budynku może wylądować w bryle
+- Ważność: S4 · Zasięg: auto obracane na koła albo zdejmowane z podwozia przy murku, donicy, budynku
+- Opis: Z weryfikacji G-1198 (v1549): szukanie miejsca obrotu i test drogi biorą tylko heightAt; bryły i budynki odpycha potem collideSolids w vehicle-system. Mechanizm sprzed G-1198, ale od G-1198 obrót wyzwala się w większej liczbie sytuacji (auto na podwoziu przy stopniu), z przesunięciem do 2,5-5 m. Niesprawdzone w przeglądarce.
+- Status: zgłoszone (do sprawdzenia w grze)
+- Pakiet właściciela: sim
+- Test przyjęcia: auto na podwoziu przy stopniu 0,3 m obok bryły: po obrocie żaden narożnik nie jest w bryle, a collideSolids nie przesuwa auta więcej niż 0,1 m
+
+### G-1203 Auto przewraca się przy ok. 2 m/s na krawężniku 0,3 m
+- Ważność: S4 · Zasięg: auto najeżdżające wolno krawężnik albo stopień 0,3 m (skręt na krawężnik, okrakiem)
+- Opis: Z sond G-1198 (v1542, v1549): wywrotki (minUp < 0,5) przy prędkości maks. 1,3-2,7 m/s na krawężniku 0,3 m: main 7, po G-1198 6, przesunięte między modelami (van skręt e=-0,6 i okrakiem e=0,6). Przy tej prędkości prawdziwe auto się nie wywraca. Krawężniki 0,12-0,2 m bez wywrotek. Stan sprzed G-1198.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sonda krawężnika 0,3 m, 5 modeli, prędkość do 3 m/s: brak wywrotek (minUp >= 0,5), mediana trzech ziaren
+
+### G-1204 Auto wisi na krawędzi uskoku pod kątem ok. 45 st. bez kół na ziemi: kontakt krawędzi z podłogą bierze normalną ziemi, nie ściany pudła
+- Ważność: S4 · Zasięg: auto zawieszone podwoziem na krawędzi uskoku
+- Opis: Z G-1198: hatchback z uskoku 1,5 m, gaz 0,5, kurs -0,3: auto balansuje na krawędzi z up 0,67 (ok. 48 st.), wszystkie koła w powietrzu, aż do obrotu na koła (po G-1198 nie utyka, rightings 1). Tarcie SCRAPE 0,5 nie powinno utrzymać ciała na podłodze pochylonej ponad 27 st.; normalna kontaktu krawędź-ściana (SAT) to normalna ściany pudła, a wayOut daje pion albo bok.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto na krawędzi z podłogą pochyloną ponad atan(SCRAPE) zsuwa się z niej w ciągu 2 s, trzy kursy
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
