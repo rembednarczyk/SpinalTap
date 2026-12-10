@@ -1,6 +1,7 @@
-import { type DriveInput, bodySpec } from "@seki/core";
+import { type DriveInput, bodySpec, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { type V3, add, toWorld, v3 } from "../src/world/vehicle/frame";
+import { staticSag } from "../src/world/vehicle/body";
+import { type V3, add, sub, toBody, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
 import type { CarGround } from "../src/world/vehicle/suspension";
@@ -54,6 +55,21 @@ const intoStep = (car: CarState, top: number, face: (p: V3) => number): number =
   return most;
 };
 
+/**
+ * The deepest a step's edge (along z at `edge`, on its top at 0) goes into the body's whole box (m, 0
+ * outside): the shorter way out of the box of each of its points within it (G-1195). Its corners
+ * (`intoStep`) stay out while the edge goes in between them, into its floor.
+ */
+const edgeIn = (car: CarState, edge: number): number => {
+  const s = bodySpec(car.model);
+  let most = 0;
+  for (let z = car.pos.z - s.half.z - 1; z <= car.pos.z + s.half.z + 1; z += 0.1) {
+    const b = toBody(car.q, sub(v3(edge, 0, z), car.pos));
+    most = Math.max(most, Math.min(s.half.x - Math.abs(b.x), b.y + s.comHeight, 2 * s.half.y - s.comHeight - b.y, s.half.z - Math.abs(b.z)));
+  }
+  return most;
+};
+
 /** A sedan from a standstill 6 m before the bank's foot on `throttle` for `seconds`: the deepest its body went under the ground, its end. */
 const into = (g: CarGround, throttle: number, seconds = 5): { deepest: number; car: CarState } => {
   const car = newCar("sedan", 0, 0, 4, 0);
@@ -94,23 +110,32 @@ describe("a car on wheels against a steep bank (G-1158)", () => {
     [3, 0.3, null],
     [2.5, 0.9, HELD],
     [1.5, 0.7, HELD],
-  ] as const)("tipped off a %f m step side first (edge %f m off, at its wheel: %o), lies on the floor at its foot, not through it nor in the step (G-1158 rounds 4, 5)", (drop, edge, input) => {
+  ] as const)("tipped off a %f m step side first (edge %f m off, at its wheel: %o), lies on the floor at its foot or on the edge, not through it nor in the step (G-1158 rounds 4, 5; G-1195)", (drop, edge, input) => {
     // Its side over the edge: it rolls off and lands at the step's foot. Read across the step, the
     // floor there sloped 80°: pushed sideways, not up, it fell through (round 4). Rolling back
     // against the step's face, its box went into it, deeper than a floor's reach, and through it
-    // under the lower floor (round 5, with her at the wheel): the face is a wall to it now.
-    const g: CarGround = { heightAt: (x) => (x > edge ? -drop : 0) };
-    const car = newCar("sedan", 0, 0, 0, 0);
-    let lowest = Infinity;
-    let inStep = 0;
-    for (let i = 0; i < 60 * 30; i++) {
-      driveCar(car, input, g, DT);
-      lowest = Math.min(lowest, car.pos.y);
-      inStep = Math.max(inStep, intoStep(car, 0, (p) => edge - p.x));
+    // under the lower floor (round 5, with her at the wheel): the face is a wall to it now. Its
+    // springs start at their sag, as it stands (G-1195): the bounce of springs from none threw it off
+    // the edge before its floor met it, and hid the edge going 0.6 m into its floor between its
+    // sides' points, where it hung and then turned upright through the step. Three headings, each held.
+    for (const yaw of [0, 0.15, -0.3]) {
+      const g: CarGround = { heightAt: (x) => (x > edge ? -drop : 0) };
+      const car = newCar("sedan", 0, 0, 0, yaw);
+      for (const w of car.wheels) w.compression = staticSag(vehicleSpec("sedan"));
+      let lowest = Infinity;
+      let inStep = 0;
+      let edgeDeep = 0;
+      for (let i = 0; i < 60 * 30; i++) {
+        driveCar(car, input, g, DT);
+        lowest = Math.min(lowest, car.pos.y);
+        inStep = Math.max(inStep, intoStep(car, 0, (p) => edge - p.x));
+        edgeDeep = Math.max(edgeDeep, edgeIn(car, edge));
+      }
+      expect(lowest, `heading ${yaw}`).toBeGreaterThan(-drop);
+      // Its box's lower edge lies some 0.13 m under its floor's points (what it drives over): so far, and a little.
+      expect(inStep, `heading ${yaw}`).toBeLessThan(KERB);
+      expect(edgeDeep, `heading ${yaw}`).toBeLessThan(KERB);
     }
-    expect(lowest).toBeGreaterThan(-drop);
-    // Its box's lower edge lies some 0.13 m under its floor's points (what it drives over): so far, and a little.
-    expect(inStep).toBeLessThan(KERB);
   });
 
   it.each([0.3, 0.35, 0.4, 0.45, 0.5, 0.6])("driven straight at a %f m step, it climbs it or stops at it, never in it nor on its roof (G-1158 round 5)", (h) => {

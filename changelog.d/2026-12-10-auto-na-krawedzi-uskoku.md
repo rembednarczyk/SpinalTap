@@ -1,0 +1,1 @@
+Auto, które zsuwa się bokiem z krawędzi uskoku, nie zawisa już na niej z krawędzią wbitą w podłogę i nie obraca się potem na koła przez uskok: zsuwa się na dół albo osiada podwoziem na krawędzi (G-1195).
