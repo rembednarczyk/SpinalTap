@@ -2,24 +2,37 @@
  * `pnpm osm:props`: street furniture of Lublin 2077 (ADR-0047) from
  * `docs/world/lublin-props.todo.json`, the OSM furniture it lacks (`data/osm/points/furniture.json`)
  * and the generated chunks into
- * the map tiles' `props` layer (`packages/app/public/map/<tile>.props.json`, ADR-0114 E1a; `props-build.ts`), then the control numbers;
+ * the map tiles' `props` layer (`packages/app/public/map/<tile>.props.json`, ADR-0114 E1a; `props-build.ts`), the street's
+ * traffic net over that furniture into the tiles' `traffic` layer and the table of routes (`traffic-routes.json`, ADR-0115
+ * B3c5b; `traffic-layer.ts`), then the control numbers;
  * `--check` compares the table with what it would write (`pnpm tables:check`, exit 1 when they differ).
  */
-import { buildProps } from "./props-build.ts";
+import { buildProps, trafficOver } from "./props-build.ts";
 import { figuresOffChunks } from "./props-figures.ts";
 import { SITES_OUT } from "./construction-table.ts";
 import { MAPPED, SKIPPED, SKIPPED_ART } from "./props-kinds.ts";
 import { endCheck, writeTable } from "./table-write.ts";
 import { ENTRANCE_SKIP } from "./props-gen.ts";
-import { INDEX_FILE, emitPropsLayer, indexText, layerFile, readIndex, writeTileFile } from "./tile-files.ts";
+import { INDEX_FILE, emitPropsLayer, emitRouteTable, emitTrafficLayer, indexText, layerFile, readIndex, routesFile, writeTileFile } from "./tile-files.ts";
+import { bakeTraffic, bakedDiffers } from "./traffic-layer.ts";
 
-const { text, table, sitesText, sites, byChunk, stats, crowns, decals, doors, figures, entrances, doorWalls } = await buildProps();
+const built = await buildProps();
+const { text, table, sitesText, sites, byChunk, stats, crowns, decals, doors, figures, entrances, doorWalls } = built;
 // Each tile's furniture, its chunks in the index's order (ADR-0114 E1a); then the index with the layers' digests.
 const index = readIndex();
 const placed = new Set(index.tiles.flatMap((t) => t.chunks.map((c) => c.id)));
 const stray = Object.keys(table).filter((id) => !placed.has(id));
 if (stray.length > 0) throw new Error(`osm:props: furniture of chunks no tile holds: ${stray.join(", ")}; run pnpm osm:build first`);
 for (const t of index.tiles) writeTileFile(layerFile(t.id, "props"), emitPropsLayer(t.id, Object.fromEntries(t.chunks.filter((c) => table[c.id]).map((c) => [c.id, table[c.id]!]))));
+// The street's traffic net over this furniture (ADR-0115 B3c5b), the whole city's by the game's code, cut into the tiles'
+// `traffic` layer and the table of routes. Joined back from what is written it must be the net to the bit (the curator's
+// review of #1513), or nothing is written and `pnpm tables:check` fails.
+const net = await trafficOver(built);
+const baked = bakeTraffic(net, index.tiles);
+const differs = bakedDiffers(net, baked.table, [...baked.layers.values()]);
+if (differs) throw new Error(`osm:props: the traffic baked into the tiles is not the net made from the whole city: ${differs}`);
+for (const t of index.tiles) writeTileFile(layerFile(t.id, "traffic"), emitTrafficLayer(t.id, baked.layers.get(t.id)!));
+writeTileFile(routesFile(), emitRouteTable(baked.table));
 writeTileFile(INDEX_FILE, indexText(index.tiles.map(({ id, chunks }) => ({ id, chunks }))));
 writeTable(SITES_OUT, sitesText);
 endCheck("pnpm osm:props");
@@ -28,6 +41,8 @@ console.log(
   sites.map((s) => `${s.id} ${s.set} ${s.area} m², ${s.pieces.length} pieces, ${s.gate ? (s.gate.wicket ? "wicket" : "gate") : "no gate"}, dig ${s.dig ? `${s.dig.area} m²` : "none"}, ${s.unfenced} m unfenced, crane ${s.crane ? `${s.crane.height} m, jib ${s.crane.jib} m` : "none"}, scaffold ${s.scaffold ? `${s.scaffold.length} x ${s.scaffold.height.toFixed(1)} m` : "none"}`).join("; "),
 );
 const total = Object.values(stats.perKind).reduce((a, b) => a + b, 0);
+const pieces = [...baked.layers.values()].reduce((n, l) => n + l.pieces.length, 0);
+console.log(`traffic (ADR-0115 B3c5b): ${baked.table.routes.length} routes in ${pieces} pieces over ${index.tiles.length} tiles, the patrol cars' graph ${net.graph.nodes.length} nodes and ${net.graph.out.reduce((n, es) => n + es.length, 0)} edges`);
 console.log(`props (as a table) ${(Buffer.byteLength(text) / 1024).toFixed(0)} KiB, ${total} pieces in ${byChunk.size} chunks`);
 console.log("per kind:", Object.entries(stats.perKind).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", "));
 console.log("per district:", Object.entries(stats.perDistrict).map(([k, n]) => `${k} ${n}`).join(", "));
