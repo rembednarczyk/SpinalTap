@@ -2887,12 +2887,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1166 E2E na krawędzi limitu 90 s: start TPP w npr-perf i touch layout w smoke-play
-- Ważność: S4 · Zasięg: CI E2E, wolniejsze runnery (tempo ok. 1,45)
-- Opis: Na main 2603a383 smoke-play „touch layout keeps the weapon strip off the pad and the minimap” trwa 1,2 min przy limicie 90 s. Na #1478 (693112c3, runner ok. 1,45× wolniejszy: fpp-hands 5,1 min wobec 3,5) padł na boundingBox po 90 s, a beforeAll grupy „the city in TPP” (startTpp ?seed=3&models=off, waitForPlay 90 s) przekroczył 90 s; oba przeszły w ponowieniu, ponowienia wypchnęły shard 1 ponad limit joba 25 min. Lokalnie pod obciążeniem ok. 18 ten sam beforeAll nie doszedł do pomiaru (raport G-1155). Do ustalenia przyczyna czasu startu (ślad), bez podnoszenia limitów (ADR-0046).
-- Status: w PR #1519; wcześniej: zgłoszone
-- Pakiet właściciela: e2e (QA)
-
 ### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
 - Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
 - Opis: newCar na groundY zamiast driveHeightAt: auto startuje pod nawierzchnią, sprężyny wyrzucają je (v.y 2 m/s, pitch 0,49 rad na main); wynik testów z takim startem zależy od podskoku. Znalezisko G-1158.
@@ -3033,6 +3027,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezisko G-1166 (#1519): profil CPU rozruchu pod SwiftShaderem, ok. 23 s z 43 s przed gotowym tytułem to (program) (kompilacje shaderów i wywołania GL), tło tytułu rysuje Lublin ok. 2 s/klatkę. Do zbadania w engine, czy to samo kosztuje na słabych telefonach (start i ekran tytułu).
 - Status: zgłoszone
 - Pakiet właściciela: engine
+
+### G-1191 Unit test time czerwony na main: loot, contract-raid, kairos-traffic, content-culling-near ponad 75% limitu
+- Ważność: S4 · Zasięg: CI, kontrola Unit test time na main i każdym PR z testami sim
+- Opis: Main 6beb3289 (#1511): loot „bag disappears after 300 s” 19,6 s, contract-raid raid_east 16,0 s, kairos-traffic „hour's number of cars” 17,0 s; #1513 71eeb835: content-culling-near byLane 16,4 s w tempie main. Żaden nie rośnie wobec mediany main (brak w raporcie wzrostów), więc to testy od dawna przy progu 75% limitu 20 s, nie skutek jednej zmiany. Do ustalenia profilem (ADR-0083), co kosztuje, albo wyjątek z uzasadnieniem w tools/test-time/src/exceptions.ts.
+- Status: w naprawie (polecenie użytkownika 10.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
