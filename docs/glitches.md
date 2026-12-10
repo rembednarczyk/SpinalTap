@@ -3010,13 +3010,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1197 Ślizg potrąconego wjeżdża po stromym brzegu bez limitu wzniosu
-- Ważność: S4 · Zasięg: rzut potrąconego przy uskoku lub stromym brzegu (basen W-3, nabrzeże, krawężniki wysokie)
-- Opis: Z weryfikacji G-1185 (v1537): ślizg rzutu trzyma ciało na podłodze bez limitu wzniosu (p.y = floor + LYING w strike-track.ts ok. l. 226), więc ciało wjeżdża po brzegu basenu W-3 2,5-3 m w górę na odcinku 1,5 m. Tak było też przed G-1185. Oczekiwane: stromy wznios (ściana) zatrzymuje albo odbija ciało jak krawędź.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzut z dna W-3 w stronę nabrzeża: ciało nie wznosi się ponad 0,5 m na metr ślizgu
-
 ### G-1199 Koniec ciała leżącego wzdłuż stromego spadku nie daje garbu ani ciosu koła
 - Ważność: S4 · Zasięg: ciało leżące wzdłuż pochyłości powyżej ok. 0,6 (brzeg basenu W-3, skarpy)
 - Opis: Z weryfikacji G-1196 (v1546): bumpyGround i runOverLying porównują podłogę koła z l.y, czyli wysokością środka ciała. Na spadku 0,7 koło nie trafia od 0,85 m od środka, na spadku 1,13 (brzeg W-3) od 0,5 m. Garb i cios są spójne (24/24 przypadków sondy), ale koniec ciała jest dla auta niewidoczny. Tak było przed G-1196.
@@ -3051,6 +3044,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto na krawędzi z podłogą pochyloną ponad atan(SCRAPE) zsuwa się z niej w ciągu 2 s, trzy kursy
+
+### G-1205 Ciało rzucone w szczelinę przy zachodniej krawędzi rampy P-1 skacze 4 m między wykopem a krawędzią placu
+- Ważność: S3 · Zasięg: rzuty autem przy rampie P-1, x 409,4-410, z -5..2
+- Opis: Z G-1197: ciało w wykopie terenu (-5,11) między ścianą rampy a placem; hitWall wypycha je na krawędź (-1,03), a p.y = floor + LYING podnosi je o 4 m, potem wraca do wykopu, do końca rzutu. 3/3640 rzutów przemiatania przy Alchemii, było przed G-1197. Pokrewne G-1200.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut z (414,-10) na płd.-zach. i z (404,-10) na płn.-wsch.: wysokość ciała w ślizgu nie skacze ponad 0,5 m na metr
+
+### G-1206 Ślizg potrąconego bez grawitacji na zboczu
+- Ważność: S4 · Zasięg: rzuty na zboczach do 0,5 m/m
+- Opis: Z G-1197: ślizg trzyma ciało na podłodze bez składowej ciężaru wzdłuż zbocza: pod górę nie hamuje szybciej, w dół nie przyspiesza. Było przed G-1197.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut w dół zbocza 0,3 m/m sięga dalej niż ten sam rzut na płaskim, w górę krócej
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
