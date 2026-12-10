@@ -18,7 +18,9 @@ import { patrolTemplates } from "../src/renderer/drones/patrol-models";
  * G-1155 (the user's report of 6.12): a drone's lights are part of its body, not blocks hung beside it, and its
  * anti-collision lights flash. Every light (a lens, or a strip on a screen) stands on its part of the airframe, nothing
  * of the airframe over it; the navigation lights are red on the left, green on the right and steady; the white strobes
- * flash 40 to 100 times a minute on the game's clock (aviation's convention, FAA AC 20-30, EASA CS-23).
+ * flash 40 to 100 times a minute on the game's clock (aviation's convention, FAA AC 20-30, EASA CS-23). G-1176: as an
+ * aircraft's anti-collision beacons (14 CFR 25.1401: seen above and below), a drone has a strobe on its top as well as
+ * under it, so the player on a roof, over the drone, sees it.
  */
 
 const file = (name: string): ArrayBuffer => {
@@ -234,6 +236,17 @@ describe("a drone's lights in its body (G-1155)", () => {
       const down = seats.filter(({ out }) => out[1] === -1);
       expect(Math.max(...down.filter(({ l }) => l.swatch !== "win-white").map(({ glow }) => glow)), "the belly light").toBeGreaterThan(BELLY * k);
       expect(down.filter(({ l }) => l.swatch === "win-white").length, "a strobe under the hull").toBeGreaterThanOrEqual(1);
+    });
+
+    it(`gives the ${name} a light seen from above: a white beacon on its top, its lens looking up, nothing over it, flashing (G-1176)`, () => {
+      const { lights, frame } = split(t, own);
+      const flashes = t.flashes ?? [];
+      const up = lights
+        .filter((l) => l.swatch === "win-white")
+        .map((l) => ({ l, ...seat(t, l, frame) }))
+        .filter(({ out, room }) => out[1] === 1 && room === Infinity);
+      expect(up.length, "a beacon looking up, open to the sky").toBeGreaterThanOrEqual(1);
+      for (const { l } of up) expect(l.verts.some((v) => flashes.some((f) => v >= f.from && v < f.to)), "the beacon flashes").toBe(true);
     });
 
     it(`puts the ${name}'s navigation lights red on the left (-x) and green on the right, steady, and flashes its white strobes`, () => {

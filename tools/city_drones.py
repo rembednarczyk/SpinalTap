@@ -6,8 +6,9 @@ pack, docs/plany/assety-paczka-2.md): a hull between two ducted fans, front to +
 the hull's role, its lights set into the airframe (G-1155: found on it by rays, not hung beside it) after aviation's
 lights (FAA AC 20-30, EASA CS-23): steady red on the left (+X, glTF's frame facing +Z) and green on the right, under
 the fans' rims at their outer edge, a white anti-collision strobe aft of each (the engine flashes it), a light under
-its hull in the kind's colour and a white strobe aft of it, all looking down to the street, and its own gear, drawn
-here as boxes, style `drone-<kind>`:
+its hull in the kind's colour and a white strobe aft of it, all looking down to the street, a white strobe on top of
+its hull looking up (G-1176: aviation's upper beacon, seen from the roofs over it), and its own gear, drawn here as
+boxes, style `drone-<kind>`:
 - `drone-patrol`: police or corporate patrol (Tessen), a silver hull with a red and blue light bar on top;
 - `drone-delivery`: a courier, an amber hull with a dark teal parcel hung under it;
 - `drone-ad`: an advertising drone, a dark hull with a screen hung under it (neon stripes on a black face, both
@@ -147,6 +148,10 @@ DOME = 0.4
 # strobe aft of it. A dome 8 cm across or more: at 30 m over the street a few pixels, not one (G-1155, round 2: lamps
 # of 4 to 7 cm read as nothing; the rim's outer face is a ridge, a lamp that size on it a pod).
 NAV, STROBE, BELLY_HALF, BELLY_STROBE = (0.05, 0.08), (0.05, 0.05), (0.12, 0.2), (0.08, 0.08)
+# The upper beacon on the hull's roof (G-1176), as big as the strobe under it, and how far forward (z) it may stand: ahead
+# of the patrol's light bar and its plate, where the roof is flat; there the hull is the airframe's top, so the lamp
+# stands proud of it within the kind's height.
+TOP_BEACON, TOP_Z = BELLY_STROBE, (0.25, 0.4)
 # How uneven the rim may be under a lamp (m): flatter, it reads as set in.
 FLAT = 0.03
 # Half the hull's roof the patrol's light bar stands on, (across, along).
@@ -234,13 +239,16 @@ def under_rim(P, side):
 def lights(P, belly):
     """The airframe's own lights set into it, all looking down, (triangles, role): under each fan's rim at its outer
     edge its navigation light (red on the left, +X) and the white strobe just aft of it, and under the hull, where the
-    keel is flattest, the light in the kind's colour `belly` and aft of it a white strobe (aviation's lower beacon)."""
+    keel is flattest, the light in the kind's colour `belly` and aft of it a white strobe (aviation's lower beacon), and
+on the hull's roof, where it is flattest, a white strobe looking up (the upper beacon, G-1176)."""
     out = []
     for side, role in ((1, 'neon-red'), (-1, 'neon-green')):
         out += [(seated(P, 1, -1, c, h), r) for (c, h), r in zip(under_rim(P, side), (role, 'win-white'))]
     for (lo, hi), half, role in (((0.2, 0.46), BELLY_HALF, belly), ((-0.45, -0.1), BELLY_STROBE, 'win-white')):
         z = min(np.arange(lo, hi, 0.01), key=lambda z: unevenness(P, 1, -1, (0.0, z), half))
         out += [(seated(P, 1, -1, (0.0, z), half), role)]
+    z = min(np.arange(*TOP_Z, 0.01), key=lambda z: unevenness(P, 1, 1, (0.0, z), TOP_BEACON))
+    out += [(seated(P, 1, 1, (0.0, z), TOP_BEACON), 'win-white')]
     return out
 
 
