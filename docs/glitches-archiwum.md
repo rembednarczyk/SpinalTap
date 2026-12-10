@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1167 Auto na kołach dachuje przy pełnym hamowaniu na rampie P-1 i przewrócone przenika pod rampę
+- Ważność: S3 · Zasięg: rampa P-1 (x 411..417, start z -20 przy gazie 0,8-1); każde auto na boku albo dachu
+- Opis: Przegląd 50 startów jak w player-car-p1-ramp: main 7/50, z poprawką G-1158 (runda 1) 3/50 kończy pod rampą (sink 2,9-4,6 m). Przy 17 m/s pełne hamowanie, obrót, dachowanie (roll -1,4), auto na boku przenika, bo poza kołami i podłogą nie ma kontaktu z ziemią. Rozwiązanie wg decyzji 6.12 (przewrócone auto): w PR G-1158 runda 2.
+- Status: naprawione (10.12, #1492 scalony); wcześniej: w naprawie
+- Pakiet właściciela: sim
+
+### G-1158 Auto na kołach wjeżdżające w stromy brzeg basenu W-3 przenika pod teren
+- Ważność: S3 · Zasięg: basen W-3, brzeg północny z 478..480; każdy stok terenu ponad 0,5 m na długości koła
+- Opis: Sedan jadący na północ z basenu (x 2550, z 466..470, gaz 0,6..1) wjeżdża w brzeg (teren -31,06 -> -28,9 na 2 m) i spada pod mapę: na main y -67..-90 przy podłodze -29, z G-1141 y -42..-64. groundHit (suspension.ts) odrzuca trafienie, gdy grunt jest ponad 0,5 m nad mocowaniem koła (t < -0,5), więc koła tracą kontakt; ratuje dopiero catchFallen. Na main i z poprawką G-1141 (znalezione przy weryfikacji v1470).
+- Status: naprawione (10.12, #1492 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-1155 Diody drona wiszą obok modelu jako kwadraty i nie błyskają
 - Ważność: S3 · Zasięg: drony w całym mieście (zrzut użytkownika 6.12: Krakowskie Przedmieście, dron z czerwonym pancerzem)
 - Opis: Zgłoszenie użytkownika 6.12 z telefonu (zrzut docs/img/zgloszenia/dron-diody-6-12.jpg): światła drona (zielone i czerwone diody) są osobnymi kwadratami odsuniętymi od bryły, a nie częścią modelu, i świecą stale. Oczekiwane: diody wkomponowane w model (w ramiona i obudowę silników, kadłub), światła pozycyjne błyskają (lotnictwo: stałe czerwone i zielone na burtach plus białe lub czerwone błyski antykolizyjne). Dziś drone-lenses.ts wycina światła modelu i rysuje je jako soczewki, a błyska tylko pasek patrolu; światła na wentylatorach są stałe. Do sprawdzenia: przesunięcie soczewek względem bryły (skala, LOD blisko i daleko, model tools/city_drones.py). Test przyjęcia: każda soczewka leży na powierzchni swojej części modelu (odległość od siatki poniżej kilku cm), światła antykolizyjne błyskają (test fazy w czasie), zrzut drona blisko i z ulicy przed i po.
