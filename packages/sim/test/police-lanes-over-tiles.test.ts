@@ -3,11 +3,11 @@ import { MAP_TILE_DRAW_RADIUS, MAP_TRAFFIC_ROUTES_FILE, mapTilesWithin } from "@
 import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
 import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
 import { TrafficLayers, TrafficRing } from "../src/content/lublin/traffic-layers";
-import type { LaneGraph, LanePoint } from "../src/content/lane-graph";
+import { LaneGraph, type LanePoint, offBox } from "../src/content/lane-graph";
 import * as cityLanes from "../src/world/police-lanes";
 import * as cityCalls from "../src/systems/police-call-system";
 import type { SimContext } from "../src/world/context";
-import { patrolBeats, patrolOn } from "../src/world/police-patrol";
+import { patrolBeats, patrolId, patrolOn } from "../src/world/police-patrol";
 import { type MainGraph, mainGraph, mainSearches } from "./fixtures/police-lanes-main";
 import { INDEX, NABRZEZE, QUAY, START, load, read } from "./fixtures/tile-registry";
 
@@ -72,7 +72,7 @@ const readGraph = (g: LaneGraph): Record<string, number> => {
 };
 
 /** A context as the choice of a unit reads it: no vehicle in the world, the seed, the day's clock. */
-const ctxOf = (seed: number, clock: { seconds: number }) => ({ seed, state: { domain: { clock } }, world: { with: () => ({ entities: [] }) } }) as unknown as SimContext;
+const ctxOf = (seed: number, clock: { seconds: number }, vehicles: readonly unknown[] = []) => ({ seed, state: { domain: { clock } }, world: { with: () => ({ entities: vehicles }) } }) as unknown as SimContext;
 
 /** The searches of a module graph, and main's over the whole city, between the `count` nodes nearest `at`, and at calls near it. */
 const compare = (lanes: Lanes, calls: Calls, at: { x: number; z: number }, count: number) => {
@@ -113,6 +113,51 @@ describe("the patrol cars' graph and searches over the map tiles (ADR-0115 B3c6b
     let jumps = 0;
     G.out.forEach((es, n) => es.forEach((e) => e.length === 0 && !e.arc && (jumps += Math.hypot(point(G.nodes[n]!).x - point(G.nodes[e.to]!).x, point(G.nodes[n]!).z - point(G.nodes[e.to]!).z))));
     expect(jumps).toBeLessThan(cityCalls.NEAR_JUMPS / 2);
+  });
+
+  it("passes over no patrol near enough: the one whose lane's box lies furthest from a goal it reaches within 400 m answers", () => {
+    // Of each beat's start and every node, main's way 400 m long at most (`NEAR_UNIT`) whose beat's box lies furthest off.
+    let far: { unit: number; at: LanePoint; goal: LanePoint; off: number } | null = null;
+    for (const beat of patrolBeats()) {
+      const at = { route: beat.route, s: 0 };
+      for (const goal of G.nodes) {
+        const off = offBox(cityLanes.laneGraph().box(beat.route), point(goal).x, point(goal).z);
+        if (off <= (far?.off ?? 200)) continue;
+        const way = MAIN.laneRoute(at, goal);
+        if (way && way.length <= 400) far = { unit: beat.unit, at, goal, off };
+      }
+    }
+    // Further than a filter much tighter than `NEAR_UNIT` would let through (287 m on today's map).
+    expect(far!.off).toBeGreaterThan(250);
+    const { unit, at, goal } = far!;
+    const call = { x: point(goal).x, z: point(goal).z };
+    const live = [{ id: patrolId(unit), vehicle: at }];
+    const got = cityCalls.answerCall(ctxOf(1, CLOCKS[0]!, live), null, { at: { ...call, y: 0 }, kind: "secure", seconds: 60 }, goal, [unit]);
+    expect(got && { unit: got.unit, path: got.path, live: got.live }).toEqual({ ...MAIN.answer(call, goal, [{ unit, at }]), live: live[0] });
+  });
+
+  it("over tiles in no ring (every other of the index), reads the graph as main or names what is not loaded", () => {
+    const ids = INDEX.tiles.filter((_, k) => k % 2 === 0).map((t) => t.id);
+    const net = new TrafficLayers(INDEX, TABLE, new Map(ids.map((id) => [id, LAYERS.get(id)!] as const)));
+    const read = readGraph(net.graph);
+    // Nodes in whose edges in come from a node out: the edges into them are an error, never fewer of them.
+    expect(read.into).toBeGreaterThan(0);
+    expect(read.intoNamed).toBeGreaterThan(read.nodeNamed ?? 0);
+    for (const t of INDEX.tiles) if (!net.has(t.id)) net.enter(t.id, LAYERS.get(t.id));
+    expect(readGraph(net.graph)).toEqual({ node: G.nodes.length, into: G.nodes.length, along: G.routes.length });
+  });
+
+  it("names the edges into a node from a route turning into its own, short of the tile of the edge's start", () => {
+    // Routes a (nodes 0, 1) and c (node 3) whole; route b, turning into a (`links`), short of the tile of its node 2 with an edge into 1.
+    const row = (id: string, links?: number[]) => ({ id, use: "cars" as const, speed: 10, box: [0, 0, 1, 1] as const, links });
+    const edge = (to: number) => [{ to, cost: 1, length: 10, arc: null }];
+    const nodes = [{ route: 0, s: 0 }, { route: 0, s: 10 }, undefined, { route: 2, s: 0 }];
+    const source = { nodes, out: [edge(1), [], undefined, []], rows: [row("a"), row("b", [0]), row("c")], version: 0 };
+    const g = new LaneGraph({ ...source, whole: (i: number) => i !== 1, missing: () => "its tile 9_9 is" });
+    expect(g.into(3)).toEqual([]);
+    expect(() => g.into(1)).toThrow("route b: its tile 9_9 is not loaded, the edges into node 1 read");
+    expect(g.along(0)).toEqual([0, 1]);
+    expect(() => g.along(1)).toThrow("route b: its tile 9_9 is not loaded, its nodes read");
   });
 
   it.each([
