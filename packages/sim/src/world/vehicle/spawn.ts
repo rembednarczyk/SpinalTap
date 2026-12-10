@@ -1,5 +1,5 @@
 import { type VehicleModel, hoverSpec, vehicleSpec } from "@seki/core";
-import { restHeight, staticSag } from "./body";
+import { restHeight } from "./body";
 import { type Quat, type V3, add, fromYaw, normalize, qmul, qnormalize, toWorld, v3 } from "./frame";
 import { type CarState, WHEELS, isFront, isLeft, mountOf, newCar } from "./state";
 import type { CarGround } from "./suspension";
@@ -42,8 +42,5 @@ export const carOn = (model: VehicleModel, g: CarGround, x: number, z: number, y
   const car = newCar(model, x, floor, z, yaw);
   car.q = q;
   car.pos = add(v3(x, floor, z), toWorld(q, v3(0, restHeight(spec), 0)));
-  // Its springs at the sag it rests on: from none, the first step reads the whole sag as a compression
-  // at once and the dampers throw it up (0.4 m/s even on a level floor).
-  for (const w of car.wheels) w.compression = staticSag(spec);
   return car;
 };
