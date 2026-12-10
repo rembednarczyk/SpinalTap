@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1197 Ślizg potrąconego wjeżdża po stromym brzegu bez limitu wzniosu
+- Ważność: S4 · Zasięg: rzut potrąconego przy uskoku lub stromym brzegu (basen W-3, nabrzeże, krawężniki wysokie)
+- Opis: Z weryfikacji G-1185 (v1537): ślizg rzutu trzyma ciało na podłodze bez limitu wzniosu (p.y = floor + LYING w strike-track.ts ok. l. 226), więc ciało wjeżdża po brzegu basenu W-3 2,5-3 m w górę na odcinku 1,5 m. Tak było też przed G-1185. Oczekiwane: stromy wznios (ściana) zatrzymuje albo odbija ciało jak krawędź.
+- Status: naprawione (10.12, #1554 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut z dna W-3 w stronę nabrzeża: ciało nie wznosi się ponad 0,5 m na metr ślizgu
+
 ### G-1200 Wysokość ciała ogłuszonego na rampie P-1 może brać grunt bez brył (GroundField) zamiast nawierzchni rampy
 - Ważność: S3 · Zasięg: ciała ogłuszone ciosem albo strzałem na rampie P-1 i innych bryłach nad gruntem (podejrzenie)
 - Opis: Z weryfikacji G-1196 (v1546), niesprawdzone: GroundField.heightAt leży pod rampą P-1 o 2,6-6 m niżej niż jej powierzchnia. Rzut autem kładzie ciało dobrze (sinkHeightAt), ale nie wiadomo, czy ogłuszenie ciosem albo strzałem przelicza wysokość przez sam GroundField. Jeśli tak, ciało wpada pod rampę, a od G-1196 auto przestaje je najeżdżać. Do potwierdzenia sondą (sonda weryfikatora na żywej symulacji w Alchemii się zawiesiła).
