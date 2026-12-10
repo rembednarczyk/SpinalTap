@@ -54,7 +54,7 @@ describe("the simulation's readers of the ground (ADR-0078 step 3)", () => {
         }
       }
     // Known before the partition (`KNOWN_OFF_ROAD`): four points at the asphalt's edge or just past it.
-    expect(off.filter((o) => !KNOWN_OFF_ROAD.has(o.replace(/#\d+:/g, ":"))).slice(0, 20)).toEqual([]);
+    expect(off.filter((o) => !KNOWN_OFF_ROAD.has(o.replace(/#[^#:]+:/g, ":"))).slice(0, 20)).toEqual([]);
   });
 
   it("parks every car on a carriageway, a cobbled way or a square, never on a sidewalk or a zebra", () => {
