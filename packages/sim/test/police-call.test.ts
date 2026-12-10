@@ -10,8 +10,7 @@ import { lanePose } from "../src/world/traffic";
 import { inPlayerView } from "../src/systems/crime-system";
 import { ownCarToEnter } from "../src/systems/vehicle-system";
 import { nextCarId } from "../src/world/vehicle/saved-cars";
-import { newCar } from "../src/world/vehicle/state";
-import { teleportPlayer } from "./helpers";
+import { carAt, teleportPlayer } from "./helpers";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a), in Lublin: a crime of the board foiled calls
@@ -273,7 +272,7 @@ describe("Tessen's patrol cars on calls (ADR-0116 stage 5a)", () => {
       const across = lanePose(ROUTE, s + 40, 0);
       const c = ground(across.x, across.z, 0);
       const yaw = across.yaw + Math.PI / 2;
-      sim.world.add({ id: nextCarId(sim.world), position: { ...c }, prevPosition: { ...c }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: newCar("sedan", c.x, c.y, c.z, yaw) });
+      sim.world.add({ id: nextCarId(sim.world), position: { ...c }, prevPosition: { ...c }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: carAt(sim, "sedan", c.x, c.z, yaw, c.y) });
       const her = lanePose(ROUTE, s + 50, -6);
       const at = ground(her.x, her.z, 0.05);
       teleportPlayer(sim, { ...at }, her.yaw + Math.PI);

@@ -1,8 +1,11 @@
-import { type Contract, EMPTY_INPUT, type InputFrame, VEHICLE_SIZE, type Vec3, contractTag } from "@seki/core";
+import { type Contract, EMPTY_INPUT, type InputFrame, VEHICLE_SIZE, type Vec3, type VehicleModel, contractTag } from "@seki/core";
 import { type Entity, type LaneWalk, STALL_KEEPERS, Simulation, type SimulationOptions, ground, laneGeom, laneTarget, nearestArc, realSeconds } from "../src";
 import { CROWD_LANES } from "../src/content/crowd";
 import { PARKED_CARS } from "../src/content/parked-cars";
 import { syncPlayerWeapon } from "../src/world/player-weapon";
+import { carOn } from "../src/world/vehicle/spawn";
+import type { CarState } from "../src/world/vehicle/state";
+import { driveGround } from "../src/world/vehicle/world-car";
 import { withOldStartKit } from "./fixtures/old-start-kit";
 import { patchDomain } from "./perk-scenes";
 
@@ -32,6 +35,14 @@ export const teleportPlayer = (sim: Simulation, position: Vec3, yaw = 0, pitch =
   p.yaw = yaw;
   p.pitch = pitch;
 };
+
+/**
+ * A car standing still on the game's floor at (x, z), as a car she takes is put down (`carOn`, G-1168):
+ * on the floor vehicles drive on seen from `from` (the terrain under the paving, a set piece's floor),
+ * not on the terrain, where its springs would throw it up.
+ */
+export const carAt = (sim: Simulation, model: VehicleModel, x: number, z: number, yaw: number, from = Infinity): CarState =>
+  carOn(model, driveGround(sim.streamer.ground), x, z, yaw, from);
 
 /**
  * Open ground for the tests of movement, combat and the street: the south end of Plac Litewski

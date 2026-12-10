@@ -1,5 +1,5 @@
 import { type DrivingAssist, type EntityId, type VehicleModel, type VehicleSpec, hoverRest, hoverSpec, vehicleSpec } from "@seki/core";
-import { restHeight } from "./body";
+import { restHeight, staticSag } from "./body";
 import { type Quat, type V3, fromYaw, toWorld, v3 } from "./frame";
 import { type HoverState, newHoverState } from "./hover-state";
 
@@ -121,11 +121,13 @@ export interface CarState {
   under?: Map<EntityId, number>;
 }
 
-const wheel = (): WheelState => ({ omega: 0, compression: 0, alpha: 0, load: 0, contact: null, normal: v3(0, 1, 0), slipRatio: 0, slipAngle: 0, fx: 0, fy: 0, eased: null, rolled: 0 });
+const wheel = (compression: number): WheelState => ({ omega: 0, compression, alpha: 0, load: 0, contact: null, normal: v3(0, 1, 0), slipRatio: 0, slipAngle: 0, fx: 0, fy: 0, eased: null, rolled: 0 });
 
 /**
  * A car standing on its wheels at ground height `groundY` under (x, z), heading `yaw`, still; a car on
- * repulsors hovering there.
+ * repulsors hovering there. Its springs start at their static sag, where it rests on them (G-1168): from
+ * none, the first step read the whole sag as a compression at once and the dampers threw it up.
+ * On the map's floors put it down with `carOn` (`spawn.ts`), not on the terrain under them.
  */
 export const newCar = (model: VehicleModel, x: number, groundY: number, z: number, yaw: number): CarState => {
   const spec = vehicleSpec(model);
@@ -136,7 +138,7 @@ export const newCar = (model: VehicleModel, x: number, groundY: number, z: numbe
     q: fromYaw(yaw),
     vel: v3(0, 0, 0),
     ang: v3(0, 0, 0),
-    wheels: hover ? [] : Array.from({ length: WHEELS }, wheel),
+    wheels: hover ? [] : Array.from({ length: WHEELS }, () => wheel(staticSag(spec))),
     rpm: hover ? 0 : spec.engine.idle,
     gear: hover ? 0 : 1,
     shift: 0,
