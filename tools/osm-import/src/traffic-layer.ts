@@ -6,8 +6,9 @@
  *   its points, its stops and the turns and arcs it touches; and the patrol cars' graph of the lanes (`laneGraph`), a
  *   node in the tile of the piece it lies on, an edge in its first node's.
  * - The table of routes (`traffic-routes.json`), held whole from the start as the index (World Partition's "always
- *   loaded" data): each route's id, use, street, length, speed, vehicles, `then`, `ring`, district and box, in the
- *   city's order, so a route's index, its vehicles' ids and the patrols' beats are the city's.
+ *   loaded" data): each route's id, use, street, length, speed, vehicles, `then`, `ring`, district, box, whether it
+ *   loops and the routes the graph turns off it into (`links`), in the city's order, so a route's index, its vehicles'
+ *   ids and the patrols' beats are the city's, and the ring of the layer knows the graph's routes on from each.
  *
  * Pattern: the lanes baked in the editor and only read in the game, as ZoneGraph's in Unreal Engine 5 (MassTraffic);
  * unlike it the whole net is baked at once, so a route runs over the tiles' edges with no joining when they load.
@@ -46,6 +47,8 @@ export interface TrafficNet {
   readonly lanes: readonly TrafficRoute[];
   /** Each route's district (`routeDistrict`: its first street's), null with none. */
   readonly districts: readonly (string | null)[];
+  /** Whether each route comes back to where it starts (`routeLoops`). */
+  readonly loops: readonly boolean[];
   readonly graph: { readonly nodes: readonly NetNode[]; readonly out: readonly (readonly NetEdge[])[] };
 }
 
@@ -150,6 +153,19 @@ export const routesFingerprint = (routes: readonly TrafficRoute[]): string =>
 export const netFingerprint = (net: Pick<TrafficNet, "routes" | "lanes">): RouteTable["fingerprint"] => ({ routes: routesFingerprint(net.routes), lanes: routesFingerprint(net.lanes) });
 
 /**
+ * Each route's links (`RouteRow.links`, ADR-0115 B3c5c4): the routes an edge of the graph leaves it into from one of its
+ * nodes, other than itself, ascending.
+ */
+export const linksOf = (graph: TrafficNet["graph"], routes: number): number[][] => {
+  const out = Array.from({ length: routes }, () => new Set<number>());
+  graph.out.forEach((es, from) => {
+    const a = graph.nodes[from]!.route;
+    for (const e of es) if (graph.nodes[e.to]!.route !== a) out[a]!.add(graph.nodes[e.to]!.route);
+  });
+  return out.map((s) => [...s].sort((x, y) => x - y));
+};
+
+/**
  * The net cut into the tiles (every tile of `tiles` has a layer, an empty one with no route over it) and its table of
  * routes, in the city's order.
  */
@@ -167,6 +183,7 @@ export const bakeTraffic = (net: TrafficNet, tiles: readonly Tile[]): { table: R
   });
   net.graph.nodes.forEach((n, id) => layers.get(nodeTile[id]!)!.nodes.push([id, n.route, n.s, cm(n.x), cm(n.z)]));
   net.graph.out.forEach((es, from) => es.forEach((e) => layers.get(nodeTile[from]!)!.edges.push([from, e.to, e.cost, e.length, e.arc])));
+  const links = linksOf(net.graph, net.routes.length);
   const routes = net.routes.map((r, i): RouteRow => {
     const tilesOf = cut[i]!.map((p) => p.tile).filter((t, k, a) => a.indexOf(t) === k);
     return {
@@ -179,6 +196,8 @@ export const bakeTraffic = (net: TrafficNet, tiles: readonly Tile[]): { table: R
       district: net.districts[i] ?? null,
       box: boxOf(r.points),
       tiles: tilesOf,
+      ...(links[i]!.length > 0 ? { links: links[i]! } : {}),
+      ...(net.loops[i] ? { loop: true as const } : {}),
       ...(r.ring ? { ring: r.ring } : {}),
       ...(r.then ? { then: r.then } : {}),
       ...(r.ownWay ? { ownWay: r.ownWay } : {}),
@@ -193,7 +212,7 @@ export const bakeTraffic = (net: TrafficNet, tiles: readonly Tile[]): { table: R
  * their order along it, their points laid at their indices, a turn or an arc met by two pieces once. What the test of
  * equality and the generator's own check compare with the net made from the whole city.
  */
-export const netFromTiles = (table: RouteTable, tiles: readonly TrafficTile[]): { routes: TrafficRoute[]; districts: (string | null)[]; graph: TrafficNet["graph"] } => {
+export const netFromTiles = (table: RouteTable, tiles: readonly TrafficTile[]): Omit<TrafficNet, "lanes"> => {
   const byRoute = new Map<string, RoutePiece[]>();
   for (const t of tiles) for (const p of t.pieces) byRoute.set(p.route, [...(byRoute.get(p.route) ?? []), p]);
   const routes = table.routes.map((row) => routeOfPieces(row, byRoute.get(row.id) ?? []));
@@ -204,7 +223,7 @@ export const netFromTiles = (table: RouteTable, tiles: readonly TrafficTile[]): 
     for (const [from, to, cost, length, arc] of t.edges) (out[from] ??= []).push({ to, cost, length, arc });
   }
   for (let i = 0; i < nodes.length; i++) out[i] ??= [];
-  return { routes, districts: table.routes.map((r) => r.district), graph: { nodes, out } };
+  return { routes, districts: table.routes.map((r) => r.district), loops: table.routes.map((r) => r.loop === true), graph: { nodes, out } };
 };
 
 const lines = (items: readonly string[]): string => (items.length === 0 ? "[]" : `[\n${items.join(",\n")}\n]`);
@@ -237,6 +256,8 @@ export const bakedDiffers = (net: TrafficNet, table: RouteTable, tiles: readonly
   const route = back.routes.findIndex((r, i) => canonical(r) !== canonical(net.routes[i]));
   if (route >= 0) return `route ${route} (${net.routes[route]!.id}) differs joined back from the tiles`;
   if (canonical(back.districts) !== canonical(net.districts)) return "the routes' districts differ";
+  if (canonical(back.loops) !== canonical(net.loops)) return "the routes' loops differ";
+  if (canonical(table.routes.map((r) => r.links ?? [])) !== canonical(linksOf(net.graph, net.routes.length))) return "the routes' links are not the patrol cars' graph's";
   if (canonical(back.graph.nodes.map((n) => [n.route, n.s])) !== canonical(net.graph.nodes.map((n) => [n.route, n.s]))) return "the patrol cars' graph's nodes differ joined back from the tiles";
   if (canonical(back.graph.out) !== canonical(net.graph.out)) return "the patrol cars' graph's edges differ joined back from the tiles";
   return null;

@@ -3,7 +3,7 @@ import { MAP_TRAFFIC_ROUTES_FILE } from "@seki/core";
 import { chainIdsOf, pointAt, trafficRoutes } from "../src/content/traffic";
 import { pointOn } from "../src/content/traffic-lane";
 import { laneGraph } from "../src/world/police-lanes";
-import { routeDistrict } from "../src/world/police-patrol";
+import { routeDistrict } from "../src/content/traffic-rows";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { TrafficTiles } from "../src/content/lublin/traffic-tiles";
 import type { RoutePiece, TrafficTile } from "../src/content/lublin/traffic-pieces";

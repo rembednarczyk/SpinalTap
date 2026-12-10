@@ -44,7 +44,7 @@ describe("the traffic net baked into the map tiles (ADR-0115 B3c5b)", () => {
     expect(files.sort()).toEqual(INDEX.tiles.map((t) => `${t.id}.traffic.json`).sort());
   });
 
-  it("tells a stale bake from the net: another rule of the routes, of the lanes, of the districts or of the graph", () => {
+  it("tells a stale bake from the net: another rule of the routes, of the lanes, of the districts, of the loops or of the graph", () => {
     const routes = [...NET.routes];
     routes[5] = { ...routes[5]!, vehicles: routes[5]!.vehicles + 1 };
     const lanes = NET.lanes.map((l, i) => (i === 3 ? { ...l, points: l.points.map(([x, z]) => [x + 0.02, z] as const) } : l));
@@ -54,9 +54,14 @@ describe("the traffic net baked into the map tiles (ADR-0115 B3c5b)", () => {
       { ...NET, routes },
       { ...NET, lanes },
       { ...NET, districts },
+      { ...NET, loops: NET.loops.map((l, i) => (i === 0 ? !l : l)) },
       { ...NET, graph: { ...NET.graph, out } },
     ];
     for (const net of stale) expect(bakedDiffers(net, BAKED.table, TILES)).not.toBeNull();
+    // A table whose links are not the graph's (B3c5c4, W3): the ring of the layer would bring in other routes.
+    const linked = BAKED.table.routes.findIndex((r) => (r.links?.length ?? 0) > 1);
+    const relinked = { ...BAKED.table, routes: BAKED.table.routes.map((r, i) => (i === linked ? { ...r, links: r.links!.slice(1) } : r)) };
+    expect(bakedDiffers(NET, relinked, TILES)).toBe("the routes' links are not the patrol cars' graph's");
     // The bake of a stale net is not the committed one either: `pnpm tables:check` compares the files byte for byte.
     const again = bakeTraffic({ ...NET, routes }, INDEX.tiles);
     expect(JSON.stringify(again.table.routes)).not.toBe(JSON.stringify(BAKED.table.routes));
@@ -128,7 +133,7 @@ describe("the traffic net baked into the map tiles (ADR-0115 B3c5b)", () => {
     // A node of the graph at the cut lies in the later piece, at the route's end in the last; its edges go with it.
     const nodes = [0, 300, 400].map((s) => ({ route: 0, s, x: s, z: 50 }));
     const out = [[{ to: 1, cost: 37.5, length: 300, arc: null }], [{ to: 2, cost: 12.5, length: 100, arc: null }], []];
-    const { layers } = bakeTraffic({ routes: [route], lanes: [route], districts: [null], graph: { nodes, out } }, tiles);
+    const { layers } = bakeTraffic({ routes: [route], lanes: [route], districts: [null], loops: [false], graph: { nodes, out } }, tiles);
     expect(layers.get("0_0")!.nodes.map((n) => n[0])).toEqual([0]);
     expect(layers.get("1_0")!.nodes.map((n) => n[0])).toEqual([1, 2]);
     expect(layers.get("1_0")!.edges).toEqual([[1, 2, 12.5, 100, null]]);

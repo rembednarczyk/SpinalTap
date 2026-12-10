@@ -26,6 +26,14 @@ export interface RouteRow {
   readonly box: readonly [number, number, number, number];
   /** The tiles of its pieces, in their order along it. */
   readonly tiles: readonly string[];
+  /**
+   * The routes the patrol cars' graph turns off this one into (an edge out of one of its nodes to another route's: a
+   * link at a junction, its `then`), by their indices, ascending; no field with none (ADR-0115 B3c5c4, W3). The ring
+   * of the `traffic` layer brings them in whole with it, so a car on a call never turns into a ghost.
+   */
+  readonly links?: readonly number[];
+  /** It comes back to where it starts (a ring, a turn round at a dead end: `routeLoops`), a patrol's beat first; no field when not. */
+  readonly loop?: true;
   readonly ring?: true;
   readonly then?: { readonly route: number; readonly s: number };
   readonly ownWay?: readonly Range[];

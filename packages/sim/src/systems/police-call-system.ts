@@ -7,7 +7,7 @@ import { driveHeightAt } from "../world/drive-surface";
 import { type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
 import { type Obstacle, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
-import { PATROL_RADIUS, patrolAt, patrolBeats, patrolId } from "../world/police-patrol";
+import { PATROL_RADIUS, patrolBeats, patrolId, patrolOn } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
 import { v3 } from "../world/vehicle/frame";
 import { type CarState, forwardSpeed, newCar } from "../world/vehicle/state";
@@ -64,8 +64,7 @@ const watched = (ctx: SimContext, player: Entity | null, p: Flat): boolean =>
 const patrolPoint = (ctx: SimContext, unit: number): { at: LanePoint; live: Entity | null } => {
   const live = ctx.world.with("vehicle").entities.find((e) => e.id === patrolId(unit)) ?? null;
   if (live) return { at: { route: live.vehicle.route, s: live.vehicle.s }, live };
-  const p = patrolAt(ctx.seed, unit, ctx.state.domain.clock);
-  return { at: { route: p.route, s: p.s }, live: null };
+  return { at: patrolOn(ctx.seed, unit, ctx.state.domain.clock), live: null };
 };
 
 type Answer = { readonly unit: number; readonly path: LanePath; readonly live: Entity | null };

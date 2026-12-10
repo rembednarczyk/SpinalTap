@@ -1,6 +1,6 @@
 /**
  * The street's traffic net as the game makes it (ADR-0115 B3c5b): the routes (`trafficRoutes`), the lanes they are
- * joined from (`trafficLanes`), each route's district (a patrol's beat, `routeDistrict`) and the patrol cars' graph of
+ * joined from (`trafficLanes`), each route's district and whether it loops (a patrol's beat, `routeDistrict`, `routeLoops`) and the patrol cars' graph of
  * the lanes (`laneGraph`). It reads the simulation's modules: Node loads it through Vite's module runner over the
  * furniture of the same run (`props-build.ts`, `bakeTraffic`; G-745), the tests directly. `traffic-layer.ts` cuts
  * what it gives into the tiles' `traffic` layer and the table of routes.
@@ -11,7 +11,7 @@
  */
 import { pointAt, trafficLanes, trafficRoutes } from "../../../packages/sim/src/content/traffic-net";
 import { laneGraph } from "../../../packages/sim/src/world/police-lanes";
-import { routeDistrict } from "../../../packages/sim/src/world/police-patrol";
+import { routeDistrict, routeLoops } from "../../../packages/sim/src/content/traffic-rows";
 import type { TrafficNet } from "./traffic-layer.ts";
 
 /** The whole city's net, made by the game's own code. */
@@ -22,6 +22,7 @@ export const trafficNet = (): TrafficNet => {
     routes,
     lanes: trafficLanes(),
     districts: routes.map(routeDistrict),
+    loops: routes.map(routeLoops),
     graph: {
       nodes: g.nodes.map((n) => {
         const p = pointAt(routes[n.route]!.points, n.s);
