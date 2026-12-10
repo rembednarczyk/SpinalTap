@@ -9,6 +9,8 @@ import { Simulation } from "../src";
  * after them, with no new schema version. The saves of `fixtures/saves-before-tile-ids` were made by
  * the code before that commit (W-3's job alarmed, its guards fighting on; a new game with the crowd
  * and the traffic walked to Podzamcze), and that code loaded each back to the very same snapshot.
+ * They were v57; v58 only names a taken car's index flag by its place, and they have no such flag,
+ * so the v58 migration changes nothing in them but the version, which they carry.
  */
 
 const SAVES = new URL("./fixtures/saves-before-tile-ids/", import.meta.url);

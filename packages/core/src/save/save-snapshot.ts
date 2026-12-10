@@ -8,6 +8,10 @@ import type { VehicleModel } from "../ports/types";
 import type { CorpseDeath } from "./corpse-death";
 
 /**
+ * v58: a parked car she took is named by its place in every flag (`parked-taken:<x,z>`, G-978,
+ * ADR-0115 v58): the flags of an older save that name it by its index in the list of that time
+ * (`parked-taken:<n>`, 21.11-26.11) get its place from a frozen table, and one the table does
+ * not know is dropped. The simulation reads places only.
  * v57: an overturned car (G-1158): a saved car's seconds lying still (`overturned`), its turn
  * back onto its wheels under way (`righting`) and its turns since it last stood (`rightings`), all
  * optional. An older save's cars have none: one lying waits the lying out anew, as before.
@@ -113,7 +117,7 @@ import type { CorpseDeath } from "./corpse-death";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 57;
+export const SAVE_SCHEMA_VERSION = 58;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {

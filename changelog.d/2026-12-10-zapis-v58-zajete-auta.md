@@ -1,0 +1,1 @@
+Stary zapis z autem ukradzionym z parkingu na Placu Zamkowym (21–26.11) zostawia puste jego własne stanowisko, a nie cudze; auto ukradzione wtedy gdzie indziej wraca na swoje miejsce (zapis v58, G-978).
