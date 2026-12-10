@@ -3010,13 +3010,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1195 Auto zsuwające się bokiem z uskoku bez podskoku wchodzi nadwoziem w uskok
-- Ważność: S3 · Zasięg: auto na kołach stojące kołami jednej strony nad uskokiem (krawędź tarasu, nabrzeże, rampa)
-- Opis: Znalezisko G-1168: vehicle-bank.test.ts (G-1158 rundy 4-5, auto zsuwające się bokiem z uskoku 3 m i 2,5 m) przechodzi tylko dzięki podskokowi ze startu newCar (sprężyny od zera, tłumik wyrzuca auto 0,46 m/s). Ze sprężynami w ugięciu statycznym nadwozie wchodzi w uskok na 0,54 m (3 m, krawędź 0,3 m) i 0,45 m (2,5 m, krawędź 0,9 m, z kierowcą), próg 0,3 m. Po naprawie newCar może startować w ugięciu statycznym (reszta G-1168).
-- Status: w naprawie (fix/g1195-auto-w-uskoku); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: vehicle-bank side-tip z newCar w ugięciu statycznym (kompresja kół = staticSag): intoStep < 0,3 m, lowest > -drop
-
 ### G-1196 runOverLying zalicza najechanie leżącego bez sprawdzenia wysokości (auto na wiadukcie albo na tafli W-3 nad ciałem niżej)
 - Ważność: S4 · Zasięg: każde leżące ciało pod pomostem albo na dnie W-3
 - Opis: Z G-1185: lyingNear/runOverLying (run-over.ts) porównują tylko x,z; koło nad ciałem 1 m niżej (dno W-3) albo pod wiaduktem zalicza VehicleRanOverBody i cios. bumpyGround już pomija ciała ponad 0,5 m od podłogi koła. Z czytania kodu, niezmierzone.
@@ -3029,6 +3022,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut z dna W-3 w stronę nabrzeża: ciało nie wznosi się ponad 0,5 m na metr ślizgu
+
+### G-1198 Auto zjeżdżające przodem z uskoku przyjmuje krawędź w pudło między rzędami punktów nadwozia, obrót na koła przeciąga je przez uskok
+- Ważność: S3 · Zasięg: auto na kołach zjeżdżające przodem z uskoku (krawędź tarasu, nabrzeże, rampa)
+- Opis: Z G-1195: sedan w ugięciu statycznym, uskok 1,5 i 3 m, gaz 0,2-0,5 przez 1 s: krawędź uskoku w pudle 0,63-0,68 m (na main i po G-1195), bo rzędy punktów skidPoints są tylko z przodu, w środku i z tyłu (2,25 m); potem stepRighting (kinematyczny, bez kontaktów) przeciąga narożniki przez uskok na 0,14-0,57 m. Przy poprawce: skidPoints liczone raz na model (dziś 24-48 punktów w każdym podkroku), koszt gęstych punktów ok. +70 µs na auto na ziemi miasta (v1542).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: zjazd przodem z uskoku 1,5 i 3 m: krawędź w pudle < 0,3 m, narożniki w uskoku < 0,3 m, trzy kursy osobno
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
