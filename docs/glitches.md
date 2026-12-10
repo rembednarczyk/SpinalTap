@@ -2958,13 +2958,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools (city_vehicle_hover), packages/app/public/city/vehicles
 - Test przyjęcia: skan vehicle-closeup-door bez klucza veh-tessen-hi
 
-### G-1176 Światła drona tylko w dół: z dachów niewidoczne
-- Ważność: S4 · Zasięg: drony patrolu i reklamowe nad ulicą (47-56 m), widok z dachu albo wyżej niż dron
-- Opis: Weryfikacja #1480 (k1480c): po G-1155 wszystkie lampy drona patrzą w dół, brak górnego beacona (lotnictwo ma górny i dolny), więc gracz wyżej niż dron nie widzi świateł pozycyjnych. Decyzja użytkownika 9.12: dodać górny beacon (docs/decyzje.md). Poboczne: wybór stopy dla pasków reklamy pozwala przesunąć pasek wzdłuż ekranu bez czerwonego testu (sprzed G-1155)
-- Status: zgłoszone
-- Pakiet właściciela: engine (drones), tools/city_drones.py
-- Test przyjęcia: drone-lights.test.ts: dron ma co najmniej jedno światło widoczne z góry (soczewka patrzy w górę)
-
 ### G-1177 Złoty hash determinizmu nie pilnuje fizyki aut
 - Ważność: S4 · Zasięg: packages/sim/test/determinism.test.ts (podłoga testowa)
 - Opis: Weryfikacja #1492 (v1492): podłoga testowa złotego hasha nie ma żadnego auta (komentarze v52, v53, v55), więc zmiany reguł jazdy, kontaktu nadwozia i obracania aut (G-1158) nie zmieniają hasha. Fizykę aut pilnują tylko testy jednostkowe i test dwóch równych przebiegów Lublina. Do rozważenia: jedno auto z kierowcą AI i jedno zaparkowane na podłodze testowej (zmieni złoty hash raz, ręcznie)
@@ -3020,6 +3013,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine (drones)
 - Test przyjęcia: drone-lights.test.ts: pasek odsunięty od ekranu o więcej niż 3 cm pada we wszystkich LOD
+- Uwagi z weryfikacji #1506 (v1506, 10.12): dron reklamowy ma 998 z 1000 trójkątów, więc kolejna lampa albo pasek wymaga niższego `AIRFRAME_TRIS` dla tego rodzaju (`tools/city_drones.py`); docstring `lights()` nadal mówi „all looking down”; brak nocnego zrzutu drona z ulicy po G-1176 (dorobić przy `shots:compare`).
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
