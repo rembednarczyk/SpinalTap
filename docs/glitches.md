@@ -3010,13 +3010,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1199 Koniec ciała leżącego wzdłuż stromego spadku nie daje garbu ani ciosu koła
-- Ważność: S4 · Zasięg: ciało leżące wzdłuż pochyłości powyżej ok. 0,6 (brzeg basenu W-3, skarpy)
-- Opis: Z weryfikacji G-1196 (v1546): bumpyGround i runOverLying porównują podłogę koła z l.y, czyli wysokością środka ciała. Na spadku 0,7 koło nie trafia od 0,85 m od środka, na spadku 1,13 (brzeg W-3) od 0,5 m. Garb i cios są spójne (24/24 przypadków sondy), ale koniec ciała jest dla auta niewidoczny. Tak było przed G-1196.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: ciało wzdłuż spadku 1,13: koło na każdym odcinku ciała daje garb i cios
-
 ### G-1201 Obrót „unstuck” wyzwala się dla auta z jednym kołem na stopniu 0,3 m, które samo by wyjechało
 - Ważność: S4 · Zasięg: auto prawie nieruchome z jednym kołem na stopniu albo bloku 0,3 m; auto pełznące poniżej 0,5 m/s
 - Opis: Z weryfikacji G-1198 (v1549, runda 2): wykrycie utknięcia bierze nacisk kół < 0,75·m·g·up (BEARS) i prędkość < 0,5 m/s (STILL.v). Jedno koło na bloku 0,3 m daje nacisk 53-66%, więc wszystkie 4 modele dostają po 3 s obrót na koła (1-2 razy) i przesuwają się o 0,3-0,6 m, choć wstecz wyjechałyby same. Auto pełznące poniżej 0,5 m/s też dostaje obrót. Podwójny obrót wystąpił w 22/54 przypadków sondy. Kandydat: test postępu pod gazem albo nacisk tylko kół napędzanych zamiast samego nacisku.
@@ -3058,6 +3051,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut w dół zbocza 0,3 m/m sięga dalej niż ten sam rzut na płaskim, w górę krócej
+
+### G-1207 Ciało w podziemiu płycej niż ok. 1,8 m pod podłogą, którą widzą jego końce, dostaje cios koła z góry
+- Ważność: S4 · Zasięg: ciała w pomieszczeniach pod ziemią (GroundVault) z płytkim przykryciem; jedyne takie miejsce: przepust W-3 x 2495-2509, z 406-408 (przykrycie 1,6 m)
+- Opis: Z weryfikacji G-1199 (v1558): końce ciała biorą wysokość z sinkHeightAt (podłoga nad ciałem), przycięte do spadku 1,5; przy przykryciu < ok. 1,8 m auto nad ciałem trafia w jego końce, co G-1196 wcześniej blokował. Teoretyczne: w żywej sondzie auto do przepustu nie dojeżdża (bryły), 0 ciosów przed i po.
+- Status: zgłoszone (teoretyczne)
+- Pakiet właściciela: sim
+- Test przyjęcia: ciało w przepuście W-3, auto nad nim: 0 garbów i ciosów
+
+### G-1208 Ciało leżące na bryle 0,6-1,2 m nieznanej gruntowi bierze wysokość końców z gruntu pod bryłą
+- Ważność: S4 · Zasięg: ciało na skrzyni, masce, podwyższonym parterze, wystające poza bryłę
+- Opis: Z weryfikacji G-1199 (v1558): końce ciała z sinkHeightAt widzą grunt pod bryłą, nie jej wierzch, więc auto na gruncie obok dostaje cios w końce ciała leżącego na bryle (przed G-1199 nie). Realne tylko, gdy ciało wystaje poza bryłę.
+- Status: zgłoszone (teoretyczne)
+- Pakiet właściciela: sim
+- Test przyjęcia: ciało na skrzyni 1 m wystające 0,5 m poza nią: auto obok skrzyni nie dostaje ciosu
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
