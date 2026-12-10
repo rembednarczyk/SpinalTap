@@ -2857,12 +2857,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1158 Auto na kołach wjeżdżające w stromy brzeg basenu W-3 przenika pod teren
-- Ważność: S3 · Zasięg: basen W-3, brzeg północny z 478..480; każdy stok terenu ponad 0,5 m na długości koła
-- Opis: Sedan jadący na północ z basenu (x 2550, z 466..470, gaz 0,6..1) wjeżdża w brzeg (teren -31,06 -> -28,9 na 2 m) i spada pod mapę: na main y -67..-90 przy podłodze -29, z G-1141 y -42..-64. groundHit (suspension.ts) odrzuca trafienie, gdy grunt jest ponad 0,5 m nad mocowaniem koła (t < -0,5), więc koła tracą kontakt; ratuje dopiero catchFallen. Na main i z poprawką G-1141 (znalezione przy weryfikacji v1470).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1159 Trasy patroli Śródmieścia bez połączenia w grafie pasów
 - Ważność: S4 · Zasięg: Staszica i pętla Bajkowskiego (shinsekai-7): A* nie znajduje drogi między nimi ani z Nabrzeża
 - Opis: Sieć ulic dla aut leży w kilku osobnych obszarach (ADR-0050). Wezwanie w Śródmieściu obsłuży tylko patrol tej samej części sieci albo jednostka z startsToward; patrol z drugiej trasy nie dojedzie. Pomiar laneRoute od połowy jednej trasy do 0,9 drugiej: Staszica i Bajkowskiego dojeżdżają tylko do siebie samych; Podzamcze między sobą 1174 i 1932 m; Nabrzeże 322 i 330 m; między dzielnicami brak drogi (scratchpad hover-etap5/reach.out).
@@ -2910,12 +2904,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Na main 2603a383 smoke-play „touch layout keeps the weapon strip off the pad and the minimap” trwa 1,2 min przy limicie 90 s. Na #1478 (693112c3, runner ok. 1,45× wolniejszy: fpp-hands 5,1 min wobec 3,5) padł na boundingBox po 90 s, a beforeAll grupy „the city in TPP” (startTpp ?seed=3&models=off, waitForPlay 90 s) przekroczył 90 s; oba przeszły w ponowieniu, ponowienia wypchnęły shard 1 ponad limit joba 25 min. Lokalnie pod obciążeniem ok. 18 ten sam beforeAll nie doszedł do pomiaru (raport G-1155). Do ustalenia przyczyna czasu startu (ślad), bez podnoszenia limitów (ADR-0046).
 - Status: zgłoszone
 - Pakiet właściciela: e2e (QA)
-
-### G-1167 Auto na kołach dachuje przy pełnym hamowaniu na rampie P-1 i przewrócone przenika pod rampę
-- Ważność: S3 · Zasięg: rampa P-1 (x 411..417, start z -20 przy gazie 0,8-1); każde auto na boku albo dachu
-- Opis: Przegląd 50 startów jak w player-car-p1-ramp: main 7/50, z poprawką G-1158 (runda 1) 3/50 kończy pod rampą (sink 2,9-4,6 m). Przy 17 m/s pełne hamowanie, obrót, dachowanie (roll -1,4), auto na boku przenika, bo poza kołami i podłogą nie ma kontaktu z ziemią. Rozwiązanie wg decyzji 6.12 (przewrócone auto): w PR G-1158 runda 2.
-- Status: w naprawie
-- Pakiet właściciela: sim
 
 ### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
 - Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
