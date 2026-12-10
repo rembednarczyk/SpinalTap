@@ -65,6 +65,18 @@ export const integrate = (q: Quat, w: V3, dt: number): Quat => {
   return qnormalize({ w: q.w + 0.5 * dt * d.w, x: q.x + 0.5 * dt * d.x, y: q.y + 0.5 * dt * d.y, z: q.z + 0.5 * dt * d.z });
 };
 
+/** The rotation `t` (0..1) of the way from `a` to `b`, the shorter way round at an even rate (spherical interpolation). */
+export const slerp = (a: Quat, b: Quat, t: number): Quat => {
+  let d = a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z;
+  const s = d < 0 ? -1 : 1;
+  d *= s;
+  if (d > 0.9995) return qnormalize({ w: a.w + (s * b.w - a.w) * t, x: a.x + (s * b.x - a.x) * t, y: a.y + (s * b.y - a.y) * t, z: a.z + (s * b.z - a.z) * t });
+  const th = Math.acos(d);
+  const ka = Math.sin((1 - t) * th) / Math.sin(th);
+  const kb = (s * Math.sin(t * th)) / Math.sin(th);
+  return { w: a.w * ka + b.w * kb, x: a.x * ka + b.x * kb, y: a.y * ka + b.y * kb, z: a.z * ka + b.z * kb };
+};
+
 export const FORWARD = v3(0, 0, 1);
 export const RIGHT = v3(1, 0, 0);
 export const UP = v3(0, 1, 0);

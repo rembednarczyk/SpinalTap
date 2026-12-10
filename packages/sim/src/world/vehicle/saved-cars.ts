@@ -1,9 +1,9 @@
-import type { CarSnapshot, EntityId } from "@seki/core";
+import type { CarRightingSnapshot, CarSnapshot, EntityId } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "../components";
 import type { SessionState } from "../context";
 import { startAct } from "./car-act";
-import { type CarState, newCar } from "./state";
+import { type CarState, type Righting, newCar } from "./state";
 import { placeEntity } from "./world-car";
 
 /*
@@ -25,6 +25,9 @@ const cars = (world: World<Entity>): Car[] => [...(world.with("car").entities as
 export const nextCarId = (world: World<Entity>): EntityId => cars(world).reduce((id, c) => Math.max(id, c.id + 1), PLAYER_CAR_ID_BASE);
 
 const v = (p: { x: number; y: number; z: number }) => ({ x: p.x, y: p.y, z: p.z });
+const quat = (q: { w: number; x: number; y: number; z: number }) => ({ w: q.w, x: q.x, y: q.y, z: q.z });
+/** An overturned car's turn under way, saved and loaded alike (G-1158, v57): its parts copied. */
+const turnOf = (r: CarRightingSnapshot): Righting => ({ from: quat(r.from), to: quat(r.to), y0: r.y0, sunk: r.sunk, ground: r.ground, n: v(r.n), shift: v(r.shift), t: r.t });
 
 /** Her cars, oldest first. */
 export const carsSnapshot = (world: World<Entity>, session: Pick<SessionState, "driving" | "carAct">): CarSnapshot[] =>
@@ -36,7 +39,7 @@ export const carsSnapshot = (world: World<Entity>, session: Pick<SessionState, "
       model: c.model,
       tint: look.tint,
       pos: v(c.pos),
-      q: { w: c.q.w, x: c.q.x, y: c.q.y, z: c.q.z },
+      q: quat(c.q),
       vel: v(c.vel),
       ang: v(c.ang),
       wheels: c.wheels.map((w) => ({ omega: w.omega, compression: w.compression, alpha: w.alpha })),
@@ -51,6 +54,10 @@ export const carsSnapshot = (world: World<Entity>, session: Pick<SessionState, "
       // On repulsors (v55): each pod's compression and the air brake, and the locator while it runs.
       ...(c.hover ? { repulsors: [...c.hover.repulsors], airBrake: c.hover.airBrake } : {}),
       ...(c.locator !== undefined ? { locator: c.locator } : {}),
+      // Overturned (G-1158, v57): its seconds lying and its turn back under way.
+      ...(c.overturned !== undefined ? { overturned: c.overturned } : {}),
+      ...(c.righting ? { righting: turnOf(c.righting) } : {}),
+      ...(c.rightings ? { rightings: { ...c.rightings } } : {}),
       ...(mine ? { driving: true as const } : {}),
       ...(mine && session.carAct ? { act: { kind: session.carAct.kind, t: session.carAct.t } } : {}),
     };
@@ -86,6 +93,9 @@ const carOf = (s: CarSnapshot): CarState => {
     c.hover.manned = s.driving === true;
   }
   if (s.locator !== undefined) c.locator = s.locator;
+  if (s.overturned !== undefined) c.overturned = s.overturned;
+  if (s.righting) c.righting = turnOf(s.righting);
+  if (s.rightings) c.rightings = { ...s.rightings };
   return c;
 };
 

@@ -7,6 +7,7 @@ import { WORLD_CHUNKS, WORLD_METRO } from "../src/content/world-map";
 import type { SimContext } from "../src/world/context";
 import { driveHeightAt, roadHeightAt } from "../src/world/drive-surface";
 import { GroundField } from "../src/world/ground";
+import { restOf } from "../src/world/vehicle/body";
 import { attitude } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
@@ -144,6 +145,23 @@ describe("the patrol car on Lublin's ground (ADR-0116 stage 1)", () => {
     for (let i = 0; i < 120; i++) driveCar(car, { throttle: 0, brake: 0, steer: 0, handbrake: true }, GROUND, DT);
     expect(car.hover!.water).toBe(true);
     expect(Math.abs(car.pos.y - POD - W3_WATER_Y - TESSEN_HOVER.repulsors.hover)).toBeLessThan(0.03);
+  });
+
+  it("on wheels, driven out of W-3's basin into its north bank (1.7 m over 1.5 m), stops at it or climbs it, never under the map (G-1158)", () => {
+    const rest = restOf("sedan");
+    for (const z0 of [466, 468, 470]) {
+      for (const throttle of [0.6, 0.8, 1]) {
+        const car = newCar("sedan", 2550, W3_WATER_Y, z0, 0);
+        let sunk = -Infinity;
+        for (let i = 0; i < 300; i++) {
+          driveCar(car, { throttle, brake: 0, steer: 0, handbrake: false }, GROUND, DT);
+          sunk = Math.max(sunk, driveHeightAt(FIELD, car.pos.x, car.pos.z, car.pos.y) - (car.pos.y - rest));
+        }
+        // The floor under its centre within a kerb's step of the ground: at the bank's foot or up it.
+        expect(sunk, `from z ${z0} on ${throttle}`).toBeLessThan(0.3);
+        expect(car.pos.z, `from z ${z0} on ${throttle}`).toBeGreaterThan(476);
+      }
+    }
   });
 
   it("drives down the ramp to Alchemia's P-1 onto its floor, never under the ramp's surface (G-1016's floors)", () => {
