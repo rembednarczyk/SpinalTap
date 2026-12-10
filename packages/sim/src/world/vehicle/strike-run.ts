@@ -82,7 +82,7 @@ const lastWay = (run: StrikeRun): Vec3 => {
 const PAVING = 0.3;
 
 /**
- * Where feet stand at (x, z) under the cars' floor `floor` (`driveHeightAt`): the track lies on that
+ * Where feet stand at (x, z) under the throw's floor `floor` (`sinkHeightAt`): the track lies on that
  * floor, the paving as drawn (G-130), and feet stand on the ground under it, which the picture lifts
  * by the paving again (ADR-0045). A floor of a set piece's own (Alchemia's P-1) is kept.
  */
