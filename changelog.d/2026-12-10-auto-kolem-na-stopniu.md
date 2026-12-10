@@ -1,0 +1,1 @@
+Auto z jednym kołem na stopniu 0,3 m, które może z niego zjechać, nie przestawia się już samo po kilku sekundach postoju: obraca się na koła dopiero wtedy, gdy wisi kołem w powietrzu, koła napędowe nie mogą go ściągnąć albo kierowca z gazem nie rusza go z miejsca (G-1201).

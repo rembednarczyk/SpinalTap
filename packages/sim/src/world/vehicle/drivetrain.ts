@@ -17,7 +17,8 @@ export const gearRatio = (spec: VehicleSpec, gear: number): number => {
   return (gear < 0 ? -g.reverse : g.ratios[gear - 1]!) * g.final;
 };
 
-const driven = (spec: VehicleSpec, i: number): boolean => spec.drive === "all" || (spec.drive === "rear") === !isFront(i);
+/** Whether wheel `i` is one the engine drives. */
+export const driven = (spec: VehicleSpec, i: number): boolean => spec.drive === "all" || (spec.drive === "rear") === !isFront(i);
 
 /**
  * The automatic box and the arcade's reverse (ADR-0097 §2.4): up past `up` rpm, down under
