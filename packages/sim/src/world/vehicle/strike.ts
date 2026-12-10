@@ -34,6 +34,8 @@ export const driverOf = (ctx: SimContext, self: EntityId): Entity | undefined =>
 
 /** A solid's top more than this over the lying body's back is a wall to it, no more its floor (G-1205). */
 const OVER = 0.1;
+/** A solid's underside this little under the crown is still over it (m): the crown stopped at a slab's underside rounds a hair over it (G-1218). */
+const HAIR = 1e-6;
 
 /**
  * The world a throw flies through: the floor the cars drive on but a set piece's open water, which a body sinks in (G-1185),
@@ -64,7 +66,7 @@ export const strikeWorld = (ctx: SimContext): StrikeWorld => {
       let px = 0;
       let pz = 0;
       for (const c of index.collidersNear(x - r, z - r, x + r, z + r)) {
-        if (c.box.max.y <= low + OVER || c.box.min.y >= high) continue;
+        if (c.box.max.y <= low + OVER || c.box.min.y >= high - HAIR) continue;
         const at = closestXZ(c, x + px, z + pz, near);
         if (colliderTop(c, at.x, at.z) <= low + OVER) continue;
         const out = pushCircleOut(c, x + px, z + pz, r);
