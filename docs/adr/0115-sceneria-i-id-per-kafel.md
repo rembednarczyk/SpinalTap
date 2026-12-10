@@ -1988,6 +1988,44 @@ Siedem testów scen ruchu straciło scenę (albo czas) przez nowe losowanie, nie
 
 **Dług (dopisany w B3c5a).** Id łańcucha zależy od kolejności ulic w chunku pierwszego kawałka: ponowny import tego chunka z inną kolejnością zmienia id (i losowania) jego łańcuchów. Stabilniejsze byłoby id drogi OSM pierwszego kawałka, którego kawałki ulic dziś nie niosą.
 
+#### Wykonanie (B3c5b, 10.12)
+**Rozwiązanie.** `pnpm osm:props` po meblach piecze sieć ruchu całego miasta kodem gry i zapisuje ją w dwóch częściach. Gra jeszcze ich nie czyta (B3c5c), więc wynik gry jest równy main.
+- **Pieczenie** (`tools/osm-import/src/traffic-bake.ts`): moduł ładowany przez module runner Vite nad meblami tego samego przebiegu (`trafficOver` w `props-build.ts`, jak `crowd-clear.ts`; G-745), więc sieć czyta przystanki z mebli tego przebiegu, nie z zapisanych kafli. Bierze `TRAFFIC_ROUTES`, `TRAFFIC_LANES`, dzielnicę każdej trasy (`routeDistrict` z `police-patrol.ts`, dotąd prywatne `districtOf`: dzielnica pierwszego łańcucha, jak rewiry) i graf pasów policji (`laneGraph`) z punktem każdego węzła.
+- **Warstwa kafla `traffic`** (`<kafel>.traffic.json`, `traffic-layer.ts`), linia na element:
+  - kawałki tras: id trasy, miary `from` i `to` na trasie (ISO 19148), indeks pierwszego punktu `at`, punkty, przystanki w kawałku, zakręty i łuki, które go dotykają;
+  - węzły grafu `[id, trasa, s, x, z]` (id i trasa to indeksy w mieście, `x`, `z` do centymetra) w kaflu kawałka, na którym leży węzeł; krawędzie `[od, do, koszt, długość, łuk]` w kaflu węzła, z którego wychodzą.
+- **Tabela tras** (`traffic-routes.json` obok indeksu, `MAP_TRAFFIC_ROUTES_FILE`): trasa bez geometrii (id, użycie, ulica, długość, prędkość, pojazdy, dzielnica, pudełko do centymetra na zewnątrz, kafle jej kawałków po kolei, a gdy są: `ring`, `then`, `ownWay`, `models`) w kolejności miasta, oraz odciski geometrii tras i pasów. `ownWay` i `models` są w tabeli, bo decydują o wyborze trasy (graf, rewiry), a nie o miejscu na niej.
+- **Cięcie** tylko w punktach trasy, bez punktów dodanych: odcinek należy do kafla swojego środka, a ciąg odcinków jednego kafla to kawałek. Kawałek kończy się punktem, od którego zaczyna się następny, więc miary są sumami długości odcinków jak w `polylineLength`, a złożenie kawałków daje trasę co do bitu. Kafel punktu to kafel pierwszego chunka w kolejności miasta, którego granice go zawierają; remis na krawędzi i w zakładce chunków rozstrzyga ta kolejność, niezależnie od kolejności kafli. Poza chunkami (rampa P-1) decyduje najbliższy chunk, a przy remisie wcześniejszy. Przystanek należy do kawałka, w którym leży (na cięciu do późniejszego), a zakręt i łuk dotykający cięcia są w obu kawałkach. Węzeł grafu leżący na cięciu należy do późniejszego kawałka.
+- **Kontrakt** (`map-tile-port.ts`, core): `MAP_TILE_LAYERS` ma czwartą warstwę `traffic`, a `MapTileIndex` ma pole `routes` (skrót i rozmiar tabeli tras, żeby gra pobierała ją z adresem ze skrótem jak warstwy). `MAP_TILE_FORMAT` zostaje 1: czytelnik formatu 1 pomija nieznane pola, a gra i pliki mapy wychodzą razem. `osm:build` dopisuje pustą warstwę nowemu kaflowi i pustą tabelę, gdy jej nie ma, i usuwa warstwy kafli, których już nie ma.
+
+**Warunki kuratora k1513.**
+1. Równość: `pnpm osm:props` przed zapisem składa sieć z kafli i porównuje ją z siecią z całego miasta (trasy co do bitu, odcisk, dzielnice, węzły i krawędzie; `bakedDiffers`); przy różnicy nic nie zapisuje i kończy się błędem. `tables:check` porównuje pliki bajt w bajt (67 tablic zamiast 50). Test `traffic-layer.test.ts` sprawdza, że zapisane kafle są tym pieczeniem i że sieć z nich jest siecią liczoną w teście. Mutacja reguły ruchu (`LANE_REACH` 1,1 → 1,2 m) daje czerwony `props.ts --check` (16 kafli i tabela) i czerwony test równości. T-394 i T-016 są więc zamrożone w kaflach, a ich poprawka wymaga `osm:props`.
+2. Pokrycie: kawałki każdej trasy pokrywają [0, długość] (pierwszy od 0, styk dokładny, koniec w 0,01 m), punkty kawałka to punkty trasy, środek każdego odcinka leży w chunkach jego kafla. Punkty wystają poza chunki swojego kafla najwyżej 2,03 m (Lubartowska w kaflu `2_2`; 59 ze 189 kawałków wystaje, 18 o ponad 1 m), w korytarzu ±16 m. Remisy: test na sztucznych chunkach w obu kolejnościach kafli.
+3. Odniesienia łańcuchów z treści: test liczy `chainRefs` z odwróconej kolejności chunków (ponad 50 różnic) i z chunków pierwszego kafla (różnice). Trasy w tabeli nazywają tylko łańcuchy, które ma treść. Żaden moduł gry (`packages/*/src` poza `road-chains.ts`) nie woła `chainRefs`; mutacja „gra przelicza odniesienia” jest czerwona.
+4. Węzły na pasach: punkt każdego węzła leży w 0,01 m od pasu złożonego z kafli i od `pointAt(s)`. Rewiry: dzielnica w tabeli równa dzielnicy każdego rewiru `patrolBeats`.
+5. Dopisanie chunka albo dzielnicy przepisuje odniesienia łańcuchów sąsiednich chunków (B3c5a). Przepisuje też indeksy tras, a z nimi węzły i krawędzie grafu we wszystkich kaflach, które mają ruch. Przegląd kolejnej dzielnicy (skill `nowa-siatka`) ma się więc spodziewać zmian w warstwie `traffic` i w tabeli tras wszystkich kafli i nie traktować ich jako szwu.
+
+**Sondy mutacyjne** (`b3c5b/mutate.py` w scratchpadzie): 10 z 10 czerwonych. Wypróbowane mutacje: kawałek bez punktu końcowego, węzeł na cięciu we wcześniejszym kawałku, remis na dwóch chunkach i poza chunkami do późniejszego, kafel z siatki 256 m zamiast z chunków, przystanek na cięciu w obu kawałkach, zakręt dotykający cięcia tylko w jednym, krawędzie w kaflu węzła końcowego, tabela bez dzielnic, gra wołająca `chainRefs`. Do tego mutacja reguły ruchu wyżej.
+
+**Liczby (mapa 0,95 km², 23 chunki, 16 kafli).**
+- Sieć: 109 tras w 189 kawałkach, 51 tras przechodzi przez krawędź kafla (mediana 1 kafel, najwięcej 4); graf: 563 węzły, 773 krawędzie.
+- Warstwa `traffic`: 415 KB tekstu, 172 KB gzip (kawałki 117 KB / 40 KB, graf 296 KB / 129 KB, z czego większość to punkty łuków). Wczytywana z kaflem, więc na Lublin (×155) ok. 64 MB tekstu na serwerze, a w pamięci tylko kafle wokół gracza.
+- Tabela tras: 26,6 KB tekstu, 5,7 KB gzip, czyli na Lublin ok. 4 MB tekstu i 0,9 MB gzip trzymane stale. To dwa razy więcej niż szacunek 0,4 MB z pomiaru wyżej, bo tabela ma pełną precyzję długości, pudełko i listę kafli.
+- Liczby zapisane są z pełną precyzją (najkrótszy zapis liczby, który wraca do tego samego `double`). Tylko tak B3c5c może dać wynik równy main co do bitu. Zaokrąglenie łuków do milimetra zmniejszyłoby graf mniej więcej o połowę, ale łuk jest torem radiowozu.
+- Warstwa `map` się nie zmienia (dług ok. 250 MB nie rośnie). Indeks rośnie o jedną warstwę na kafel i pole `routes`.
+- `osm:props`: ok. 31 s. Sieć z grafem liczy się w module runnerze ok. 1,4 s, a cięcie i zapis zajmują ok. 10 ms. `tables:check`: 2 min 58 s pod obciążeniem.
+
+**Wzorce i różnice.**
+- Linear Referencing (ISO 19148, OGC): kawałek to id trasy i miary od–do. Różnica: tniemy w punktach trasy, nie w punktach na niej, więc miary są sumami jej odcinków. Dzięki temu nie ma błędu zaokrąglenia na styku.
+- Pieczenie pasów jak ZoneGraph w Unreal Engine 5 (MassTraffic, City Sample): pasy liczone narzędziem, a gra je tylko czyta. Różnica: pieczemy całą sieć naraz, więc trasa przechodzi przez krawędzie kafli bez łączenia przy wczytaniu, a tabela tras jest stała. Kafle Recast/Detour piekłyby i łączyły każdy kafel osobno (droga C).
+- Dane trzymane stale (World Partition, „always loaded”): tabela tras obok indeksu, ze skrótem w indeksie, jak warstwy.
+
+**Nie zrobione w B3c5b.** Siatka przestrzenna dla przejść parami w sieci (`junctionJoins`, `untangle`, `stopsShort`, `isCarriageway`, `deadEnd`, pary pudełek w `laneGraph`) zmienia kod symulacji. Idzie więc osobnym krokiem przed kolejną dzielnicą. Dziś sieć liczy się w 1,4 s, ale część przejść jest kwadratowa (`isCarriageway` i `deadEnd` po wszystkich łańcuchach, `stopsShort` po wszystkich trasach), więc na Lublin import liczyłby ją godzinami. Test równości z odciskiem jest gotowy do sprawdzenia tego kroku (bajty kafli bez zmian).
+
+**Uwagi do B3c5c.**
+- Krawędź leży w kaflu węzła, z którego wychodzi. Wyszukiwanie wstecz (`startsToward`) potrzebuje krawędzi wchodzących z kafli sąsiadów, więc zasięg wczytania musi to objąć.
+- Kawałek ma miary trasy. `pointAt` po samym kawałku (od `from`) różni się od `pointAt` po całej trasie w ostatnich bitach. Równość z main wymaga więc liczenia od punktu `at` z sumą odcinków jak w trasie albo złożenia trasy z kawałków.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
