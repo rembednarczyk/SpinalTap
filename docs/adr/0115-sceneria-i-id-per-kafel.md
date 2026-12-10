@@ -2408,7 +2408,7 @@ Indeks spoza tabeli (26 i dalej, ujemny) znaczył różne auta zależnie od dnia
 Reguły symulacji się nie zmieniają, ale hash stanu obejmuje numer wersji zapisu:
 - `reinforcement-sidestep` dostaje kolumnę `v57`, czyli dawne złote hashe 71940d29 i a9a1a6d7, a nowe to c45eca12 i 77ec4eec;
 - `item-level-session` przechodzi łańcuch do kroku 57;
-- złoty hash `determinism.test.ts` z wersją 57 daje dawny 0f237496, a z 58 daje 8bf0ead5. Brief kazał go nie aktualizować, więc zmianę zgłoszono orkiestratorowi z gotową łatką.
+- złoty hash `determinism.test.ts` z wersją 57 daje dawny 0f237496, a z 58 daje 8bf0ead5. Autor go nie aktualizował (brief); orkiestrator sprawdził, że przy wersji 57 przechodzi dawny hash, i przyjął 8bf0ead5 osobnym commitem w PR #1569.
 
 **Sondy mutacyjne** (`v58/mut.py` w scratchpadzie): wszystkie 6 czerwonych:
 - źródła main (test pada bez zmiany);
