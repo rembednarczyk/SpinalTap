@@ -3010,13 +3010,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1202 Szukanie miejsca obrotu na koła patrzy tylko na ziemię, auto przy stopniu obok budynku może wylądować w bryle
-- Ważność: S4 · Zasięg: auto obracane na koła albo zdejmowane z podwozia przy murku, donicy, budynku
-- Opis: Z weryfikacji G-1198 (v1549): szukanie miejsca obrotu i test drogi biorą tylko heightAt; bryły i budynki odpycha potem collideSolids w vehicle-system. Mechanizm sprzed G-1198, ale od G-1198 obrót wyzwala się w większej liczbie sytuacji (auto na podwoziu przy stopniu), z przesunięciem do 2,5-5 m. Niesprawdzone w przeglądarce.
-- Status: zgłoszone (do sprawdzenia w grze)
-- Pakiet właściciela: sim
-- Test przyjęcia: auto na podwoziu przy stopniu 0,3 m obok bryły: po obrocie żaden narożnik nie jest w bryle, a collideSolids nie przesuwa auta więcej niż 0,1 m
-
 ### G-1203 Auto przewraca się przy ok. 2 m/s na krawężniku 0,3 m
 - Ważność: S4 · Zasięg: auto najeżdżające wolno krawężnik albo stopień 0,3 m (skręt na krawężnik, okrakiem)
 - Opis: Z sond G-1198 (v1542, v1549): wywrotki (minUp < 0,5) przy prędkości maks. 1,3-2,7 m/s na krawężniku 0,3 m: main 7, po G-1198 6, przesunięte między modelami (van skręt e=-0,6 i okrakiem e=0,6). Przy tej prędkości prawdziwe auto się nie wywraca. Krawężniki 0,12-0,2 m bez wywrotek. Stan sprzed G-1198.
@@ -3059,6 +3052,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: blok 0,3 m pod kołem FR, gaz 0,3 przez 12 s, 4 modele, trzy ziarna: auto po jednym obrocie odjeżdża > 3 m (mediana)
+- Z G-1202: miejsce obrotu wolne od brył po drugiej stronie grzbietu 0,3 m (pod kołami jednej strony, niewidoczny dla fitsAt): auto przewraca się na bok i dostaje kolejny obrót; sonda G-1202 2/264 (grzbiet wzdłuż auta, ściana 0,6 m z boku). Też więcej obrotów w 6/264 (mniej w 10), gdy wolne miejsce zostawia grzbiet pod autem.
+- Z weryfikacji #1570: porzucone auto (bez kierowcy) przy ścianie 0,3 m z grzbietem 0,3 m wzdłuż auta po G-1202 zostaje na boku na stałe (gaveUp po 2 obrotach), hatchback 1/16 przypadków; na main stało na kołach z narożnikiem w ścianie. Też: filtr jezdni w solidIn sprawdzany w środku obrysu, w collideSolids w środku koła (do sprawdzenia przy rampach P-1).
 
 ### G-1210 Auto obrócone na koła przy krawędzi uskoku stacza się przez nią znowu i dostaje drugi obrót
 - Ważność: S4 · Zasięg: auto zdjęte z krawędzi uskoku na ziemi pochylonej ku krawędzi, kierowca bez hamulca
@@ -3070,9 +3065,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1211 Po zapisie i wczytaniu w trakcie wezwania policji radiowozy po 120 krokach stoją gdzie indziej niż w grze ciągłej
 - Ważność: S3 · Zasięg: zapis i wczytanie w trakcie wezwania policji daleko od gracza
 - Opis: Z weryfikacji #1564 (v1564, sonda w scratchpadzie v1564/): 3 gry z wezwaniem policji daleko od gracza, zapis i wczytanie w trakcie wezwania, po 120 krokach pozycje radiowozów różne od gry bez zapisu (ziarna 3 i 404). Tak samo na main 7ebe7bd8, więc sprzed B3c5c4. Nie wiadomo, czy to zamierzone (np. radiowóz poza zasięgiem odtwarzany z planu); determinizm zapisu wymaga równości.
-- Status: zgłoszone
+- Status: odłożone do etapu 5b ADR-0116 (zapis session.police i załogi, wersja zapisu v59, migracja; g1211 10.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: wezwanie policji daleko od gracza, zapis i wczytanie w kroku wezwania: hash jednostek i pozycje radiowozów po 120 i 600 krokach równe grze ciągłej, ziarna 3, 404 i trzecie
+- Przyczyna (g1211, 10.12): pozycje radiowozów różnią się przez ruch uliczny poza zapisem (ADR-0050; tak samo bez wezwania, ziarna 3 i 404; stateHash równy), a jednostka w akcji ginie po wczytaniu, bo session.police nie jest zapisywane (ADR-0116, odstępstwo etapu 5a odłożone do 5b). Wstrzyknięcie session.police po wczytaniu daje 0 różnic jednostek w 600 krokach (ziarna 3, 17, 404). Część o ruchu ulicznym zamierzona; test przyjęcia zawężony do session.police i encji police po 120 i 600 krokach, bez radiowozów z rozkładu. Poboczne: zapis po teleportPlayer przed pierwszym krokiem (ziarno 17) daje inny stateHash przez 210 kroków, niezbadane.
+
+### G-1212 Szukanie miejsca obrotu trzyma kurs auta: auto ukośnie w wąskiej alejce zostaje narożnikami w ścianach
+- Ważność: S4 · Zasięg: auto na dachu albo boku w przejściu niewiele szerszym od auta, obrócone względem ścian
+- Opis: Z G-1202: spotsIn sprawdza tylko kurs, z jakim auto leży. Auto na dachu obrócone o kilka stopni w alejce o 0,1 m szerszej z każdej strony nie mieści się w 5 m, więc ostatnie rozluźnienie stawia je jak main: 2 narożniki w ścianach, collideSolids pcha je tam i z powrotem (7-12 m łącznie w 20 s). Tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto na dachu z kursem 0,1 rad w alejce szerszej o 0,1 m z każdej strony: po obrocie 0 narożników w ścianie, pchnięcia <= 0,1 m (3 modele, mediana trzech kursów)
+- Z weryfikacji #1570: ta sama rodzina, ridgeL alley 0,6 m hatchback: pchnięcie po obrocie 0,73 m (main) -> 2,05 m (po G-1202), ostatnie rozluźnienie bez wolnego miejsca.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
