@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, VEHICLE_SIZE, hm } from "@seki/core";
 import { Simulation, ground, runReplay, stateHash, type Entity } from "../src";
-import { TRAFFIC_LANES, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, pointAt, projectOn } from "../src/content/traffic";
+import { TRAFFIC_LANES, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, chainIdsOf, pointAt, projectOn } from "../src/content/traffic";
 import { ROAD_CHAINS, onRoad, polylineLength } from "../src/content/lublin/roads";
 import { PARKED_CARS } from "../src/content/parked-cars";
 import { furnitureClearance, furnitureNear } from "../src/content/furniture-index";
@@ -89,7 +89,7 @@ describe("the lanes of the traffic (ADR-0050)", () => {
     const [half, room] = [0.9, 2.1];
     const over: string[] = [];
     for (const r of lanes) {
-      const axes = [...r.id.matchAll(/#(\d+):/g)].map((m) => ROAD_CHAINS[Number(m[1])]!.points);
+      const axes = chainIdsOf(r.id).map((id) => ROAD_CHAINS.find((c) => c.id === id)!.points);
       for (let s = 10; s < r.length - 10; s += 2) {
         // A turn round at a dead end sweeps across the street to its other lane.
         if (r.turns?.some(([a, b]) => s > a - 10 && s < b + 10)) continue;

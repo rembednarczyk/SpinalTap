@@ -112,6 +112,21 @@ export interface LublinStreetData {
   readonly noVehicles?: true;
   /** A street the game closes to cars (a deptak of 2077, T-324): deliveries only, as a pedestrian street. */
   readonly carFree?: true;
+  /** Where along its street's chain it lies, for a street that carries traffic (`chainRefs`, ADR-0115 B3c5a). */
+  readonly chain?: LublinChainRef;
+}
+
+/**
+ * A street's piece on its chain, as `pnpm osm:build` writes it (linear referencing, ISO 19148; ADR-0115 B3c5a):
+ * the chain's id (`RoadChain.id`) and length, the measure of the piece's first point along it, whether the piece
+ * runs against it, and its median reach right of its axis walked its way and walked back (m, to the centimetre).
+ */
+export interface LublinChainRef {
+  readonly id: string;
+  readonly s0: number;
+  readonly length: number;
+  readonly reversed?: true;
+  readonly half: readonly [number, number];
 }
 
 export interface LublinMarkingData {
