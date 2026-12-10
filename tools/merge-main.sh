@@ -70,9 +70,10 @@ heavy pnpm -s osm:build >/dev/null
 heavy pnpm -s osm:props >/dev/null
 # Warstwa gry mapy miasta pieczona ze scen nad treścią chunków (ADR-0115 B3c5c3a), po tablicach, bo je czyta.
 heavy pnpm -s map:bake >/dev/null
-game_map=packages/app/src/city-map-game.generated.ts
-[ -z "$(git status --porcelain -- packages/sim/src/content/lublin packages/app/public/map "$game_map")" ] || regen=1
-git add -A packages/sim/src/content/lublin packages/app/public/map "$game_map"
+# Obie tablice z map:bake (city-map-game i metro-near, B3c5c3b): każda przepisana musi wejść do commitu.
+baked=(packages/app/src/*.generated.ts)
+[ -z "$(git status --porcelain -- packages/sim/src/content/lublin packages/app/public/map "${baked[@]}")" ] || regen=1
+git add -A packages/sim/src/content/lublin packages/app/public/map "${baked[@]}"
 
 heavy pnpm -s hashes:check
 heavy pnpm exec vitest run tools/glitch-scan/test/glitch-scan.test.ts --reporter=dot >/tmp/merge-main-scan.log 2>&1 || {
