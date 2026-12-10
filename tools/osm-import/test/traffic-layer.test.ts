@@ -89,7 +89,7 @@ describe("the traffic net baked into the map tiles (ADR-0115 B3c5b)", () => {
       expect(row.tiles, row.id).toEqual(own.map((p) => p.tile).filter((t, k, a) => a.indexOf(t) === k));
       if (own.length > 1) cut++;
     }
-    // Some routes run over the tiles' edges (67 of 109 on 0.95 km², the measure of B3c5), and the pieces of every route
+    // Some routes run over the tiles' edges (51 of 109 on 0.95 km², as baked; B3c5 counted 67 crossing the 256 m grid's lines), and the pieces of every route
     // keep within the corridor of the tiles' content a route reads (±16 m, the measure of B3c5).
     expect(cut).toBeGreaterThan(30);
     expect(off).toBeLessThanOrEqual(16);
