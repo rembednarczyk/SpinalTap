@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1201 Obrót „unstuck” wyzwala się dla auta z jednym kołem na stopniu 0,3 m, które samo by wyjechało
+- Ważność: S4 · Zasięg: auto prawie nieruchome z jednym kołem na stopniu albo bloku 0,3 m; auto pełznące poniżej 0,5 m/s
+- Opis: Z weryfikacji G-1198 (v1549, runda 2): wykrycie utknięcia bierze nacisk kół < 0,75·m·g·up (BEARS) i prędkość < 0,5 m/s (STILL.v). Jedno koło na bloku 0,3 m daje nacisk 53-66%, więc wszystkie 4 modele dostają po 3 s obrót na koła (1-2 razy) i przesuwają się o 0,3-0,6 m, choć wstecz wyjechałyby same. Auto pełznące poniżej 0,5 m/s też dostaje obrót. Podwójny obrót wystąpił w 22/54 przypadków sondy. Kandydat: test postępu pod gazem albo nacisk tylko kół napędzanych zamiast samego nacisku.
+- Status: naprawione (10.12, #1561 scalony); wcześniej: w PR #1561: utknięcie = ciało niesie ciężar i (koło w powietrzu albo przyczepność kół napędzanych < tarcie podłogi albo pedał bez postępu < 0,2 m/s); blok 0,3 m pod kołem: obrót w postoju 17/24 -> 0/24; złoty hash bez zmian; weryfikacja w toku; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: jedno koło na stopniu 0,3 m, gaz wstecz: auto wyjeżdża bez obrotu na koła; pas 0,3 m między kołami nadal daje obrót, trzy kursy
+
 ### G-1199 Koniec ciała leżącego wzdłuż stromego spadku nie daje garbu ani ciosu koła
 - Ważność: S4 · Zasięg: ciało leżące wzdłuż pochyłości powyżej ok. 0,6 (brzeg basenu W-3, skarpy)
 - Opis: Z weryfikacji G-1196 (v1546): bumpyGround i runOverLying porównują podłogę koła z l.y, czyli wysokością środka ciała. Na spadku 0,7 koło nie trafia od 0,85 m od środka, na spadku 1,13 (brzeg W-3) od 0,5 m. Garb i cios są spójne (24/24 przypadków sondy), ale koniec ciała jest dla auta niewidoczny. Tak było przed G-1196.
