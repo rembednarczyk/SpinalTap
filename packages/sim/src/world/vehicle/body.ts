@@ -45,8 +45,11 @@ export const integrateBody = (b: MovingBody, spec: BodySpec, f: V3, torque: V3, 
   b.q = integrate(b.q, b.ang, dt);
 };
 
+/** A spring's compression under a quarter of the car's weight (m): where the standing car rests on it. */
+export const staticSag = (spec: VehicleSpec): number => (spec.mass * GRAVITY) / 4 / spec.suspension.spring[0];
+
 /** The height of a car's centre of mass over flat ground with the springs at their static sag. */
-export const restHeight = (spec: VehicleSpec): number => spec.suspension.rest + spec.wheelRadius - (spec.mass * GRAVITY) / 4 / spec.suspension.spring[0];
+export const restHeight = (spec: VehicleSpec): number => spec.suspension.rest + spec.wheelRadius - staticSag(spec);
 
 /**
  * The centre of mass over the ground of a body standing (ADR-0116 §3): a car on its springs' sag, a
