@@ -114,6 +114,6 @@ export const passerbyEntity = (id: EntityId, chunk: string, index: number, stop:
     faction: "civilians",
     velocity: { x: 0, y: 0, z: 0 },
     civilian: { home: p },
-    passerby: { chunk, index, goal: p, yaw: stop.spot.yaw, activity: stop.activity, waypoint: null, repath: 0 },
+    passerby: { chunk, index, goal: p, yaw: stop.spot.yaw, activity: stop.activity, waypoint: null, repath: 0, ...(stop.spot.seat ? { seat: stop.spot.seat } : {}) },
   };
 };

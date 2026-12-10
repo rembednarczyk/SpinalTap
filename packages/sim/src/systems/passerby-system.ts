@@ -46,6 +46,8 @@ export const createPasserbySystem = (): System => {
           p.goal = stop.spot.at;
           p.yaw = stop.spot.yaw;
           p.activity = stop.activity;
+          if (stop.spot.seat) p.seat = stop.spot.seat;
+          else delete p.seat;
           p.waypoint = null;
           p.repath = 0;
         });
