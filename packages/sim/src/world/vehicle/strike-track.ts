@@ -30,6 +30,8 @@ const STOPPED = 0.05;
  */
 const CLIMB = 0.5;
 const AHEAD = 1;
+/** A bank's rise within `BODY_R` before the body that touches it: a solid's top this much over the floor is a wall (`hitWall`'s 0.1). */
+const TOUCH = 0.1;
 /** The longest a throw lasts (s): a safety net for a body caught in a corner. */
 const LONGEST = 8;
 /** Sliding friction of a body on the road (Searle; Wood 1988): drawn in this span. */
@@ -268,19 +270,25 @@ const bounce = (v: Mut, nx: number, nz: number): number => {
 };
 
 /**
- * A bank steeper than `CLIMB` before a body sliding on the floor at `p` (G-1197): a wall facing down its
- * slope there (the floor's gradient across `AHEAD`, or back along the way for a sheer step). The blow is the
- * speed into its face, the speed into it times the slope's sine: a sheer wall's whole, a bank of 1 in 2 under half.
+ * A bank steeper than `CLIMB` before a body sliding on the floor at `p` (G-1197), once the body touches it
+ * (its rise past `TOUCH` within `BODY_R`, as a solid's wall is met at `BODY_R`): a wall facing down its slope
+ * there (the floor's gradient across `AHEAD` about the touch, or back along the way for a sheer step). Till
+ * then the body slides on to it over the level floor before it. The blow is the speed into its face, the
+ * speed into it times the slope's sine: a sheer wall's whole, a bank of 1 in 2 under half.
  * Down a drop the slide goes on as before: the floor under it is where it lies next.
  */
 const hitBank = (p: Mut, v: Mut, world: StrikeWorld): number => {
   const speed = Math.hypot(v.x, v.z);
   if (speed < 1e-9) return 0;
   const floor = (x: number, z: number): number => world.floor(x, z, p.y + 0.5);
-  const ax = p.x + (v.x / speed) * AHEAD;
-  const az = p.z + (v.z / speed) * AHEAD;
-  const rise = floor(ax, az) - (p.y - LYING);
+  const here = p.y - LYING;
+  const ux = v.x / speed;
+  const uz = v.z / speed;
+  const rise = floor(p.x + ux * AHEAD, p.z + uz * AHEAD) - here;
   if (rise <= CLIMB * AHEAD) return 0;
+  const ax = p.x + ux * BODY_R;
+  const az = p.z + uz * BODY_R;
+  if (floor(ax, az) - here <= TOUCH) return 0;
   const e = AHEAD / 2;
   const gx = floor(ax + e, az) - floor(ax - e, az);
   const gz = floor(ax, az + e) - floor(ax, az - e);

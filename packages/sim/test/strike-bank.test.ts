@@ -72,3 +72,22 @@ describe("a thrown body's slide up a steep bank (G-1197)", () => {
     }
   });
 });
+
+describe("a sheer step stops the slide where the body meets it (G-1197, round 2)", () => {
+  /** A flat floor with a sheer step of 0.6 m up across the way at x = STEP_X, and no solids. */
+  const STEP_X = 8;
+  const stepped: StrikeWorld = { floor: (x) => (x >= STEP_X ? 0.6 : 0), wall: () => null };
+
+  it("at 40 km/h the body rests, and its blow is felt, within 0.3 m of the step's face (median of seeds 1..3)", () => {
+    for (const kind of ["forward", "wrap"] as const) {
+      const plans = SEEDS.map((seed) => throwFrom(stepped, 0, 0, 1, 0, 40, kind, seed));
+      const rest = plans.map((p) => STEP_X - p.rest.at.x);
+      const blow = plans.map((p) => STEP_X - (p.hits.find((h) => h.part === "wall")?.at.x ?? -Infinity));
+      const say = (xs: number[]): string => `${kind}: ${xs.map((d) => d.toFixed(2)).join(" ")}`;
+      expect(median(rest), say(rest)).toBeGreaterThan(0);
+      expect(median(rest), say(rest)).toBeLessThanOrEqual(0.3);
+      expect(median(blow), say(blow)).toBeGreaterThan(0);
+      expect(median(blow), say(blow)).toBeLessThanOrEqual(0.3);
+    }
+  });
+});
