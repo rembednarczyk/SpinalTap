@@ -2875,12 +2875,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR #1531; wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
-- Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
-- Opis: newCar na groundY zamiast driveHeightAt: auto startuje pod nawierzchnią, sprężyny wyrzucają je (v.y 2 m/s, pitch 0,49 rad na main); wynik testów z takim startem zależy od podskoku. Znalezisko G-1158.
-- Status: w PR #1534 (carOn na driveHeightAt w płaszczyźnie podłogi, sprężyny w ugięciu statycznym; addCar i testy w mieście); wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1169 Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
 - Ważność: S3 · Zasięg: każde zwłoki po wczytaniu zapisu albo powrocie chunka
 - Opis: Widok z transformacją dead przy spawnie gra pozę obezwładnienia zamiast pozy śmierci (uwaga z E0, ADR-0119). Znalezisko E1.
@@ -2988,7 +2982,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1185 Potrącony wpadający do basenu W-3 ląduje, ślizga się i wstaje na tafli
 - Ważność: S4 · Zasięg: basen W-3 (x 2505..2595, z 452..480), każdy potrącony wyrzucony nad taflę
 - Opis: strikeWorld.floor (strike.ts) to driveHeightAt, który nad basenem daje lustro -30,6 (G-1141), więc tor rzutu ląduje i ślizga się po wodzie z tarciem jezdni; feetUnder (strike-run.ts) zostawia podłogę, gdy grunt jest ponad 0,3 m niżej, więc pieszy wstaje na tafli 1 m nad dnem -31,6. Sonda (G-1157): pieszy z (2503, 460) potrącony na wschód 40 km/h, ziarna 1..3, spoczynek x 2513,5..2515,5, stoi na -30,60. Po #1509 pas ok. 1–1,5 × 23 m przy x 2507..2508 doszedł (v1509). Decyzja użytkownika 10.12: ciało tonie (floor bez otwartej wody: rzut opada na dno, żywy wstaje po pas w wodzie); wariant z pływaniem po tafli odrzucony.
-- Status: potwierdzone (decyzja użytkownika 10.12: tonie); wcześniej: zgłoszone
+- Status: w PR #1537 (podłoga rzutu sinkHeightAt bez otwartej wody, ciało tonie do dna -31,56, żywy wstaje po pas; test strike-water.test.ts); wcześniej: potwierdzone (decyzja użytkownika 10.12: tonie); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1186 Szew rzeki OSM z taflą basenu W-3 i ostra krawędź mgły nad lądem
@@ -3040,6 +3034,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: vehicle-bank side-tip z newCar w ugięciu statycznym (kompresja kół = staticSag): intoStep < 0,3 m, lowest > -drop
+
+### G-1196 runOverLying zalicza najechanie leżącego bez sprawdzenia wysokości (auto na wiadukcie albo na tafli W-3 nad ciałem niżej)
+- Ważność: S4 · Zasięg: każde leżące ciało pod pomostem albo na dnie W-3
+- Opis: Z G-1185: lyingNear/runOverLying (run-over.ts) porównują tylko x,z; koło nad ciałem 1 m niżej (dno W-3) albo pod wiaduktem zalicza VehicleRanOverBody i cios. bumpyGround już pomija ciała ponad 0,5 m od podłogi koła. Z czytania kodu, niezmierzone.
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
