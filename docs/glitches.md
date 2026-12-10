@@ -2869,12 +2869,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1165 barrier-models pada po metro-roof-plain w tym samym wątku vitest
-- Ważność: S4 · Zasięg: testy engine, wspólny wątek vitest bez izolacji (pnpm test:rerun engine app)
-- Opis: metro-roof-plain.test.ts mockuje @seki/sim; w tym samym wątku platform-view, platform-plan i pavilion-bake wczytują się pod mockiem i zostają w pamięci modułów, więc barrier-models.test.ts uruchomiony po nim pada na METRO_ENTRANCES read in the rain's roof check. Odtworzone wymuszoną kolejnością na gałęzi B3c2b i na plikach sim z main fb09f615; osobno oba pliki zielone. Wynik zależy od rozkładu plików na wątki. Test: packages/engine/test/metro-roof-plain.test.ts.
-- Status: w PR #1531; wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-1169 Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
 - Ważność: S3 · Zasięg: każde zwłoki po wczytaniu zapisu albo powrocie chunka
 - Opis: Widok z transformacją dead przy spawnie gra pozę obezwładnienia zamiast pozy śmierci (uwaga z E0, ADR-0119). Znalezisko E1.
@@ -3014,12 +3008,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: Mei, Ren, zamknięte stragany i inne siedzące postacie bez mebla sceny
 - Opis: Znalezisko G-1162 (#1524): rekwizyt stołka to bryła zastępcza (pudło), wbrew zasadzie komiksowego realizmu (docs/zasady-lokacji.md): potrzebny model stołka albo siedzisko ze sceny.
 - Status: zgłoszone
-- Pakiet właściciela: engine
-
-### G-1194 Ekran drona reklamowego wisi bez połączenia z kadłubem
-- Ważność: S4 · Zasięg: drony reklamowe, wszystkie LOD
-- Opis: Słupki ekranu drona reklamowego kończą się na 2,19 m, a spód płatowca nad nimi jest na 2,72-2,74 m (przerwa ok. 53 cm, model z bliska, tools/city_drones.py gear). W boxDrone (daleko i bez pliku) ekran nie ma słupków, a do dna kadłuba brakuje ok. 39 cm. Znalezisko przy G-1163 (PR #1527); poprawka jak tam: punkt zaczepienia szukany promieniami (hanger_top). Test: jak drone-parcel.test.ts, słupki sięgają spodu kadłuba ±1 cm na każdym LOD.
-- Status: w PR #1539 (słupki ekranu do gniazda szukanego promieniami, glb przebudowany, boxDrone ze słupkami; test drone-screen.test.ts; v1539 PRZYJĘTE); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1195 Auto zsuwające się bokiem z uskoku bez podskoku wchodzi nadwoziem w uskok
