@@ -158,4 +158,17 @@ describe("the traffic's net read from the map tiles (ADR-0115 B3c5c)", () => {
     expect(() => reader.enter("99_99", LAYERS.get("2_2"))).toThrow("map tile 99_99: not in the index");
     expect(reader.has("2_2")).toBe(false);
   });
+
+  it("refuses a route whose last piece stops short of its end, the tiles' pieces meeting all along it", () => {
+    const none = over([]);
+    const [id, k] = TILES.map((t) => [t, layerOf(t).pieces.findIndex((p) => none.tilesOf(TRAFFIC_ROUTES.findIndex((r) => r.id === p.route)).length === 1 && p.points.length > 2)] as const).find(([, n]) => n >= 0)!;
+    const piece = layerOf(id).pieces[k]!;
+    const route = TRAFFIC_ROUTES.findIndex((r) => r.id === piece.route);
+    const short: RoutePiece = { ...piece, points: piece.points.slice(0, -1), to: piece.to - Math.hypot(piece.points.at(-1)![0] - piece.points.at(-2)![0], piece.points.at(-1)![1] - piece.points.at(-2)![1]) };
+    const layer = { ...layerOf(id), pieces: layerOf(id).pieces.map((p, n) => (n === k ? short : p)) };
+    const whole = new TrafficTiles(TABLE, TILES, new Map([[id, layerOf(id)]]));
+    expect(whole.routes[route]!.points).toEqual(TRAFFIC_ROUTES[route]!.points);
+    expect(short.to).toBeLessThan(piece.to - 0.01);
+    expect(() => new TrafficTiles(TABLE, TILES, new Map([[id, layer]]))).toThrow(`map tiles ${id}: the pieces of route ${piece.route} do not make it whole`);
+  });
 });

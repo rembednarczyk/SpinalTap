@@ -102,14 +102,15 @@ export const routeOfPieces = (row: RouteRow, pieces: readonly RoutePiece[]): Tra
 
 /**
  * Whether the pieces make their route whole: in their order along it the first starts at its first point and each
- * next one at the point the one before ends on. A route whose pieces are not all given is not whole.
+ * next one at the point the one before ends on, and the last ends at its length (a route cut short past its last
+ * tile's piece is not whole either). A route whose pieces are not all given is not whole.
  */
-export const piecesMeet = (pieces: readonly RoutePiece[]): boolean => {
+export const piecesMeet = (pieces: readonly RoutePiece[], length: number): boolean => {
   const own = [...pieces].sort((a, b) => a.from - b.from);
   let next = 0;
   for (const p of own) {
     if (p.at !== next || p.points.length < 2) return false;
     next = p.at + p.points.length - 1;
   }
-  return own.length > 0;
+  return own.length > 0 && own[own.length - 1]!.to === length;
 };

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MAP_TILE_DRAW_RADIUS, MAP_TRAFFIC_ROUTES_FILE, type MapTileBounds, type MapTilePort, mapTilesWithin } from "@seki/core";
+import { MAP_TILE_DRAW_RADIUS, MAP_TILE_SIZE, MAP_TRAFFIC_ROUTES_FILE, type MapTileBounds, type MapTilePort, mapTilesWithin } from "@seki/core";
 import type * as Traffic from "../src/content/traffic";
 import { trafficRoutes } from "../src/content/traffic-net";
 import type { Pt } from "../src/content/lublin/road-chains";
@@ -117,6 +117,28 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     const ghost = TRAFFIC_ROUTES.find((_, i) => !net.reader.whole(i))!;
     expect(ghost.length).toBeGreaterThan(0);
     expect(() => ghost.points).toThrow(/^route .*: its tiles .* are not loaded, points read$/);
+  });
+
+  it("brings in every tile of each route within the traffic's range of any tile's middle, a whole one a quarter tile further", () => {
+    const ring = new TrafficRing(INDEX, TABLE);
+    const tilesOf = over([]).reader;
+    const radius = TRAFFIC_RANGE.high.radius;
+    let routes = 0;
+    for (const t of INDEX.tiles) {
+      const x = (Math.min(...t.chunks.map((c) => c.bounds.minX)) + Math.max(...t.chunks.map((c) => c.bounds.maxX))) / 2;
+      const z = (Math.min(...t.chunks.map((c) => c.bounds.minZ)) + Math.max(...t.chunks.map((c) => c.bounds.maxZ))) / 2;
+      const reach = (r: TrafficRoute) => Math.min(...r.points.map(([px, pz]) => Math.hypot(px - x, pz - z)));
+      // No content tile: the closure of the routes in range alone.
+      const ghosts = new Set(ring.wanted(x, z, []));
+      const kept = new Set(ring.wanted(x, z, [], () => true));
+      MAIN.forEach((r, i) => {
+        const d = reach(r);
+        if (d <= radius) routes++;
+        if (d <= radius) for (const id of tilesOf.tilesOf(i)) expect(ghosts.has(id), `${r.id} from ${t.id}`).toBe(true);
+        if (d <= radius + MAP_TILE_SIZE / 4) for (const id of tilesOf.tilesOf(i)) expect(kept.has(id), `${r.id} kept from ${t.id}`).toBe(true);
+      });
+    }
+    expect(routes).toBeGreaterThan(INDEX.tiles.length * 5);
   });
 
   it("brings a tile's traffic layer in with its content or alone, once, and one that failed when asked again", async () => {

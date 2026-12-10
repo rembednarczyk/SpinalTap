@@ -166,7 +166,7 @@ export class TrafficTiles {
   /** The route joined from its pieces, every one of which is in. */
   private join(i: number): TrafficRoute {
     const pieces = this.pieces[i]!;
-    if (!piecesMeet(pieces)) throw new Error(`map tiles ${this.rows[i]!.tiles.join(", ")}: the pieces of route ${this.rows[i]!.id} do not make it whole`);
+    if (!piecesMeet(pieces, this.rows[i]!.length)) throw new Error(`map tiles ${this.rows[i]!.tiles.join(", ")}: the pieces of route ${this.rows[i]!.id} do not make it whole`);
     return routeOfPieces(this.rows[i]!, pieces);
   }
 
