@@ -2370,6 +2370,60 @@ Dwie sondy były najpierw zielone: `links` pominięte dla tras po `then` (dzisie
 - `traffic-system` (pojazdy na duchach, `then` w ducha, `boxes` przy imporcie) i ciała pojazdów.
 - Migracja zapisu v58 i sylwetka zamku (W7, B3c6).
 
+#### Wykonanie (v58, 10.12)
+Dług z B3c4 (przegląd kuratora #1503): flagi `parked-taken:<n>` z indeksem czytał `takenParked` przez całą listę `PARKED_CARS`. To był ostatni czytelnik całej listy w grze. Do tego na main każda taka flaga wskazywała inne auto niż w dniu zapisu. `SAVE_SCHEMA_VERSION` 57 → 58.
+
+**Źródło tabeli.** Flagę z indeksem pisał kod od #882 (21.11 23:41) do #1058 (26.11 07:54). Przez cały ten czas wersja zapisu to v53 (v53 od #876, v54 dopiero 29.11), więc wersja nie rozstrzyga, z której listy jest indeks. Zapis nie ma też czasu zegarowego. `PARKED_CARS` zmierzona na każdej zmianie treści na main w tym okresie (sonda w kopii drzewa z `git archive`, lista miejsc `x.toFixed(1),z.toFixed(1)`) miała siedem wersji:
+- L1, #882 (21.11 23:41) → #976 (23.11 19:03), ok. 43 h: 76 aut;
+- L2, #976 → #1037 (25.11 23:40), ok. 53 h: 86 aut;
+- L3, #1037 → #1044 (26.11 04:08): 171 aut;
+- L4, #1044 → #1048 (05:41): 184 auta;
+- L5, #1048 → #1051 (07:08): 183 auta;
+- L6, #1051 → #1054 (07:37): 191 aut;
+- L7, #1054 → #1058 (07:54): 303 auta (#1058 listy nie zmienia).
+
+Pośrednie commity między pomiarami dają tę samą listę co ich końce (dodatkowe pomiary: #889, #934, #978, #992, #1006, #1017, #1032, #1038, #1043, #1046, #1042, #1049, #1050).
+
+Indeksy 0–25 wskazują w każdej z siedmiu list to samo auto: 26 aut parkingu na Placu Zamkowym (`squareCars`, ADR-0050), które szły na początku listy. Indeks 26 różni się już między L2 a L3. Dalsze indeksy w różnych listach znaczą różne auta. Na main przed v58 żaden indeks żadnej z siedmiu list nie wskazywał auta z dnia zapisu (0 z 76 … 0 z 303).
+
+**Wybór: jedna tabela, indeksy zgodne we wszystkich listach.** Tabela `V57_PARKED_PLACES` (`packages/persistence/src/parked-taken-places.ts`) to 26 miejsc dla indeksów 0–25. Odrzuciłem dwie inne możliwości:
+- jedna z list (L2 ma najdłuższy okres, L7 to dosłownie „lista sprzed #1058”, choć ważna tylko 17 minut): dla zapisów z innego okresu znowu opróżniałaby cudze stanowisko, czyli powtórzyłaby G-978 w mniejszej skali;
+- zgadywanie po modelu i kolorze auta gracza (v52 trzyma `model` i `tint`): zapis z kilkoma autami nie mówi, które z nich jest z którego stanowiska.
+
+Indeks spoza tabeli (26 i dalej, ujemny) znaczył różne auta zależnie od dnia, więc flaga znika, jak nieznany identyfikator w G-978. Skutek: auto wraca na swoje stanowisko, a gracz zachowuje auto, którym odjechał. Z 26 miejsc tabeli 23 mają dziś auto. Pozostałe 3 (733.0,238.6; 739.0,246.7; 751.0,225.1) to flagi bez auta, jak każda flaga miejsca, którego już nie ma.
+
+**Migracja (`placeParkedFlags`, krok 57 łańcucha).**
+- Flaga `parked-taken:<klucz>` z kluczem `^-?\d+$`, czyli tak, jak pisał stary kod, a także z minusem: miejsce z tabeli albo usunięcie.
+- Flaga z miejscem, inna flaga i zapis bez flag z indeksem: bez zmian, poza wersją.
+- Flagi po zamianie są posortowane i bez powtórzeń, jak w `setFlag`, bo indeks może wskazać miejsce już oflagowane.
+
+`takenParked` w sim czyta już tylko miejsca: wszystko po prefiksie to miejsce, a indeks nie wskazuje żadnego auta. Sim nie importuje ani tabeli, ani `PARKED_CARS` (`parked-taken.ts` bierze z `parked-cars` tylko `parkedPlace`).
+
+**Testy.**
+- `persistence/test/parked-taken-save.test.ts`: v57 z flagami 0, 13, 25 (miejsca wpisane w teście, nie wzięte z tabeli), 26, 302, −1 i miejscem przez `decodeSave`; powtórzone miejsce; zapis bez indeksu zmienia tylko wersję; łańcuch od v1 z flagami 2 i 40; drugie przejście nic nie zmienia; tabela ma 26 różnych miejsc na siatce `parkedPlace`.
+- `app/test/parked-taken-load-session.test.ts`: sesja przy parkingu Placu Zamkowego. Przed zapisem auta 0 i 1 stoją jako bryła i widok. Zapis v57 z `parked-taken:0` i `parked-taken:40` po `loadAsync` daje jedną flagę z miejscem, a stanowisko 0 jest puste w bryłach i w scenerii, przy czym stanowisko 1 ma swoje auto. Drugi test: gra wczytana z v57, po 30 krokach zapis v58 i wczytanie, a hash stanu równy grze ciągłej zaraz po wczytaniu i po 60 dalszych krokach.
+- `sim/test/parked-taken.test.ts`: indeks (0, 5, ostatni, −1) nie wskazuje żadnego auta.
+- `tile-ids-save` (fikstury bez flag aut): wersja fikstur 57 → 58, bo migracja nic w nich nie zmienia.
+
+Reguły symulacji się nie zmieniają, ale hash stanu obejmuje numer wersji zapisu:
+- `reinforcement-sidestep` dostaje kolumnę `v57`, czyli dawne złote hashe 71940d29 i a9a1a6d7, a nowe to c45eca12 i 77ec4eec;
+- `item-level-session` przechodzi łańcuch do kroku 57;
+- złoty hash `determinism.test.ts` z wersją 57 daje dawny 0f237496, a z 58 daje 8bf0ead5. Autor go nie aktualizował (brief); orkiestrator sprawdził, że przy wersji 57 przechodzi dawny hash, i przyjął 8bf0ead5 osobnym commitem w PR #1569.
+
+**Sondy mutacyjne** (`v58/mut.py` w scratchpadzie): wszystkie 6 czerwonych:
+- źródła main (test pada bez zmiany);
+- migracja bez zamiany (flaga zostaje);
+- tabela przesunięta o 1;
+- nieznany indeks zachowany;
+- krok 57 tylko z wersją;
+- sim czytający indeks przez `PARKED_CARS`.
+
+**Wzorce i różnice.**
+- Schema Migration / Upcasting (event sourcing: stare zdarzenie przepisane na nowy kształt przy odczycie, kod domeny zna tylko nowy). U nas łańcuch `MIGRATIONS` w persistence przepisuje cały zapis raz przy wczytaniu, a zapis po wczytaniu ma już nowy kształt. W event sourcingu upcaster działa przy każdym odczycie niezmiennego strumienia.
+- Tabela upcastera to zamrożone dane historii schematu w persistence, nie w sim (jak `V46_PRESSURES` przy v47). Upcaster zwykle przelicza pole regułą. Tu reguły nie ma, bo znaczenie indeksu zależało od dnia zapisu, a nie od jego wersji, więc tabela zawiera tylko przecięcie znaczeń. Resztę odrzucamy, nie zgadujemy (jak G-978 i nieznany identyfikator w walidacji).
+
+**Uwagi do B3c6.** Źródła gry nie czytają już `PARKED_CARS` (także przy wczytaniu zapisu). Zostaje eksport z `content/index.ts` dla skanu (`glitch-scan`) i 17 plików testów sim i app. Do warunku z k1503 („lista całego miasta nie będzie w pamięci”) brakuje tylko tego, żeby te czytelniki przeszły na działki (`parkedCarsOf`) albo budowały listę same, poza grą.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.

@@ -4,6 +4,7 @@ import { levelAlchemiaT2, moveHebiStash, raiseAlchemiaPavilion, rebuildAlchemia 
 import { digAlchemiaParking } from "./alchemia-parking";
 import { startActThree } from "./act3-story";
 import { dateCorpses } from "./corpse-death";
+import { placeParkedFlags } from "./parked-taken-places";
 import { rebuildDocksAsW3 } from "./w3-site";
 import { compensatingShards, retroactiveXp, withV28Level } from "./progression-migration";
 
@@ -458,6 +459,9 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   // v56 -> v57 (G-1158): an overturned car's seconds lying and its turn back onto its wheels, both
   // optional. An older save's cars have neither (none lying, none turning): only the version changes.
   56: (old) => ({ ...old, version: 57 }),
+  // v57 -> v58 (G-978, ADR-0115): a taken parked car's flag by its place; an index flag gets the place
+  // of a frozen table, or is dropped when the index named different cars (`parked-taken-places.ts`).
+  57: placeParkedFlags,
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */

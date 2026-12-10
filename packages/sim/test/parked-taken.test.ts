@@ -14,9 +14,11 @@ describe("the flag of a parked car she took (ADR-0097, G-978)", () => {
     expect(new Set(PARKED_CARS.map((c) => parkedTakenFlag(parkedPlace(c)))).size).toBe(PARKED_CARS.length);
   });
 
-  it("reads an older save's flag by its index, and none for a place no car stands at any more", () => {
-    expect([...takenParked(["parked-taken:5"])]).toEqual([parkedPlace(PARKED_CARS[5]!)]);
-    expect(takenParked([`parked-taken:${PARKED_CARS.length}`, "parked-taken:-1"]).size).toBe(0);
+  it("reads places only: an index flag names no car (an older save's are named by place on loading, v58)", () => {
+    const places = new Set(PARKED_CARS.map(parkedPlace));
+    for (const old of ["parked-taken:0", "parked-taken:5", `parked-taken:${PARKED_CARS.length - 1}`, "parked-taken:-1"]) {
+      expect([...takenParked([old])].filter((p) => places.has(p))).toEqual([]);
+    }
     const stale = takenParked(["parked-taken:-99999.0,-99999.0"]);
     expect(PARKED_CARS.filter((c) => stale.has(parkedPlace(c)))).toEqual([]);
   });
