@@ -10,6 +10,11 @@ export interface CarGround {
   heightAt(x: number, z: number, from?: number): number;
   /** Open water under (x, z) seen from height `from` (a river's surface, not a bridge's deck over it); a test floor has none. */
   waterAt?(x: number, z: number, from: number): boolean;
+  /**
+   * A solid the body is kept out of (`collideSolids`) in the convex `outline` (a box's footprint, or a
+   * segment) over the floor at `floor`, for a body `height` tall on it; a test floor has none.
+   */
+  solidIn?(outline: readonly { x: number; z: number }[], floor: number, height: number): boolean;
 }
 
 /** The ground's normal at (x, z), from its heights 0.25 m round (central differences), on the floor at `from`. */

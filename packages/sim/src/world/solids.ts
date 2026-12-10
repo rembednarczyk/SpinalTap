@@ -1,4 +1,4 @@
-import type { Slope, Vec3 } from "@seki/core";
+import type { GroundPoint, Slope, Vec3 } from "@seki/core";
 import { type Aabb, overFootprint, rayAabb, raySolid, resolveCircleAabb, topAt } from "./collision";
 import type { Entity } from "./components";
 import { type Prism, circleTouchesPrism, closestOnPrism, overPrism, rayPrism, resolveCirclePrism } from "./prism";
@@ -57,6 +57,35 @@ export const circleTouches = (c: Collider, x: number, z: number, radius: number,
   const dx = x - near.x;
   const dz = z - near.z;
   return dx * dx + dz * dz < radius * radius;
+};
+
+/** Does an edge of the convex polygon `a` (either winding; a segment's one) part it from `b`? Touching parts them. */
+const parted = (a: readonly GroundPoint[], b: readonly GroundPoint[]): boolean => {
+  for (let i = 0; i < a.length; i++) {
+    const p = a[i]!;
+    const q = a[(i + 1) % a.length]!;
+    const [nx, nz] = [q.z - p.z, p.x - q.x];
+    let [aMin, aMax, bMin, bMax] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const v of a) [aMin, aMax] = [Math.min(aMin, nx * v.x + nz * v.z), Math.max(aMax, nx * v.x + nz * v.z)];
+    for (const v of b) [bMin, bMax] = [Math.min(bMin, nx * v.x + nz * v.z), Math.max(bMax, nx * v.x + nz * v.z)];
+    if (aMax <= bMin || bMax <= aMin) return true;
+  }
+  return false;
+};
+
+/**
+ * Does the convex polygon `outline` (a box's footprint, or a segment) overlap the footprint (the
+ * separating axis test, Ericson, "Real-Time Collision Detection", 4.4.1)? Touching does not.
+ */
+export const outlineOverlaps = (c: Collider, outline: readonly GroundPoint[]): boolean => {
+  const b = c.box;
+  const own = c.prism?.points ?? [
+    { x: b.min.x, z: b.min.z },
+    { x: b.max.x, z: b.min.z },
+    { x: b.max.x, z: b.max.z },
+    { x: b.min.x, z: b.max.z },
+  ];
+  return !parted(outline, own) && !parted(own, outline);
 };
 
 /** Pushes a circle out of the footprint. */

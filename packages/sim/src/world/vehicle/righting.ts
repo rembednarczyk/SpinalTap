@@ -178,6 +178,28 @@ const fitsAt = (g: CarGround, spec: BodySpec, yaw: number, at: V3, from: number,
   return true;
 };
 
+/**
+ * No solid stands in its box's outline upright on `spot` (heading `yaw`, its level shift away) on the
+ * floor there, nor across the way there from its centre (on the higher of that floor and `here`, the
+ * one under it): the walls it is pushed out of after each step (`collideSolids`, G-1202; set down half
+ * in a murek, a planter or a building, it was pushed out by up to metres, or a corner of its box past
+ * the body's circles stayed in it). A spawn's overlap test before a teleport (Unity's
+ * `Physics.CheckBox`, Unreal's `EncroachingBlockingGeometry` before `TeleportTo`), on the solids' own
+ * footprints. Unlike theirs, in the plane: the box's outline from its floor and the step it drives over
+ * up to its roof, and its way a line, not its box swept (it may lie against the wall it is turned away
+ * from, and its turn lifts it over what is low). A wall gets no margin: it is no ledge to slide off.
+ */
+const clearOfSolids = (car: CarState, spec: BodySpec, g: CarGround, yaw: number, spot: { ground: number; shift: V3 }, here: number): boolean => {
+  if (!g.solidIn) return true;
+  const at = { x: car.pos.x + spot.shift.x, z: car.pos.z + spot.shift.z };
+  const outline = [v3(-1, 0, -1), v3(1, 0, -1), v3(1, 0, 1), v3(-1, 0, 1)].map((c) => {
+    const d = toWorld(fromYaw(yaw), v3(c.x * spec.half.x, 0, c.z * spec.half.z));
+    return { x: at.x + d.x, z: at.z + d.z };
+  });
+  const height = 2 * spec.half.y;
+  return !g.solidIn(outline, spot.ground, height) && !g.solidIn([car.pos, at], Math.max(spot.ground, here), height);
+};
+
 /** Its turn from where it lies at heading `yaw` onto the plane `at` (its height `ground`, normal `n`, its level shift there). */
 const turnOnto = (car: CarState, spec: BodySpec, yaw: number, at: { ground: number; n: V3; shift: V3 }): Righting => {
   const { ground, n, shift } = at;
@@ -263,10 +285,10 @@ const spotsIn = (car: CarState, spec: BodySpec, g: CarGround, yaw: number, near:
 
 /**
  * Its turn back onto its wheels, sought in its `step`th step of seeking (G-1198 round 2): to the
- * nearest spot that fits (the search relaxed in turn until one does) whose turn does not sweep its body
- * through the ground, each spot read once, in the first relaxation it fits in; past `SWEEP.reads` turns
- * read, or with none clear, to the nearest spot that fits (as before); with none, where it lies, on the
- * ground under its centre. Null while it seeks on. The reads are spread over steps (time slicing, as a
+ * nearest spot that fits (the search relaxed in turn until one does, those with a solid on the way last
+ * of all) whose turn does not sweep its body through the ground, each spot read once, in the first
+ * relaxation it fits in; past `SWEEP.reads` turns read, or with none clear, to the nearest spot that fits
+ * (as before); with none, where it lies, on the ground under its centre. Null while it seeks on. The reads are spread over steps (time slicing, as a
  * game's path search amortised over frames): `SWEEP.perStep` a step, those before this step's passed
  * over as read (none of them was clear, or it would turn already). Unlike a search whose progress is
  * kept between frames, the step alone tells where it is (the seconds it has lain, saved), so a loaded
@@ -278,13 +300,21 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
   let nearest: Spot | null = null;
   let lay: number | null = null;
   let near = -1;
-  for (const far of REACHES) {
-    const spots = spotsIn(car, spec, g, yaw, near, far);
-    near = far;
-    nearest ??= spots[0] ?? null;
+  // The spots with a solid on the way (G-1202), of every reach: read last, a car pushed off a wall after
+  // its turn rather than one left lying. Each spot's way is asked only as it comes to be read.
+  const walled: Spot[] = [];
+  const here = g.heightAt(car.pos.x, car.pos.z, car.pos.y);
+  for (const far of [...REACHES, null]) {
+    const spots = far === null ? walled : spotsIn(car, spec, g, yaw, near, far);
+    near = far ?? near;
     for (const spot of spots) {
+      if (far !== null && !clearOfSolids(car, spec, g, yaw, spot, here)) {
+        walled.push(spot);
+        continue;
+      }
+      nearest ??= spot;
       const i = read++;
-      if (i >= SWEEP.reads) return turnOnto(car, spec, yaw, nearest ?? spot);
+      if (i >= SWEEP.reads) return turnOnto(car, spec, yaw, nearest);
       if (i < first) continue;
       if (i >= first + SWEEP.perStep) return null;
       lay ??= Math.max(0, bodyUnder(car.model, spec, car, g, toWorld(car.q, UP).y < UPRIGHT));
