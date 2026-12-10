@@ -193,7 +193,7 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
   let landT = -1;
   let wall = 0;
   let dir = { x: v.x, z: v.z };
-  /** The slope's cos² under the slide, from its last step's rise over its run (1 on the level). */
+  /** The ground's cos² under the slide, from its last slope's rise over its run (1 on the level): its speed in plan is this cos θ of the speed along the floor. */
   let cos2 = 1;
   while (t < LONGEST) {
     if (t >= next - 1e-9) {
@@ -236,7 +236,7 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
       track.push({ t, at: { x: p.x, y: floor + LYING, z: p.z } });
       next = t + SAMPLE;
     }
-    if (!flying) cos2 = slope(v, was, p, floor + LYING);
+    if (!flying) cos2 = slope(v, was, p, floor + LYING, cos2);
     if (landT >= 0) p.y = floor + LYING;
     if (Math.hypot(v.x, v.z) > 0.2) dir = { x: v.x, z: v.z };
   }
@@ -249,24 +249,27 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
 };
 
 /**
- * The weight's share along the slope over a step of the slide from `a` to `b` on the floor (G-1206): the
- * speed in plan loses g·rise·cos²θ of its square, as a block's on an incline (a = g (sin θ − μ cos θ) down
- * it), so up a slope it stops sooner and down one it goes further, on to a stop below the friction's angle.
- * Steeper than 1 in 1 within a step is a step, not a slope (a kerb, a drop, a wall's push onto a ledge): the
- * bank or the fall takes it, and the friction stays the level's, else a body pushed to and fro over a ledge
- * would slide on without it (G-1205's crevice). The slope's cos² for the next step's friction.
+ * The weight's share along the floor over a step of the slide from `a` to `b` (G-1206), kept as the speed
+ * along the floor, `cos2` the ground's cos²θ under it till now: the speed along the floor loses 2g·rise of
+ * its square, as a block's on an incline (a = g (sin θ − μ cos θ) down it), and keeps it over a kink, so
+ * the speed in plan is its cos θ on the ground it goes on (a hump costs going up what it gives going down).
+ * Steeper than 1 in 1 within a step is a step, not a slope (a kerb, a drop, a wall's push onto a ledge):
+ * up one costs the same 2g·rise, down one gives nothing (the fall's speed goes into its landing), so no
+ * run of kerbs up and ramps down pumps the slide on. The ground's cos² for the next step.
  */
-const slope = (v: Mut, a: Mut, b: Mut, y: number): number => {
+const slope = (v: Mut, a: Mut, b: Mut, y: number, cos2: number): number => {
   const rise = y - a.y;
+  if (rise === 0 && cos2 === 1) return 1;
   const run = Math.hypot(b.x - a.x, b.z - a.z);
-  if (rise === 0 || Math.abs(rise) > run) return 1;
-  const cos2 = (run * run) / (run * run + rise * rise);
+  const step = Math.abs(rise) > run;
+  if (step && rise < 0) return cos2;
+  const next = step ? cos2 : (run * run) / (run * run + rise * rise);
   const sq = v.x * v.x + v.z * v.z;
-  if (sq === 0) return cos2;
-  const k = Math.sqrt(Math.max(0, sq - 2 * G * rise * cos2)) / Math.sqrt(sq);
+  if (sq === 0) return next;
+  const k = Math.sqrt((Math.max(0, sq / cos2 - 2 * G * rise) * next) / sq);
   v.x *= k;
   v.z *= k;
-  return cos2;
+  return next;
 };
 
 const unitXZ = (x: number, z: number): Vec3 => {
