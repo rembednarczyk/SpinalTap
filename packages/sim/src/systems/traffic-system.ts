@@ -3,7 +3,7 @@ import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute } from "..
 import { ownWayRoom } from "../content/traffic-ramp";
 import { pointsAlong } from "../content/traffic-lane";
 import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
-import { roomBeforePlayerCars } from "./traffic-player-cars";
+import { clearOfCars, roomBeforePlayerCars } from "./traffic-player-cars";
 import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
@@ -480,7 +480,7 @@ const comeAndGo = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity
 
 /**
  * Brings a vehicle of `plan` in at arc length `s` of its lane (spawn-point validation): within the
- * radius, out of the player's sight, where its lane has room and no body stands in its way.
+ * radius, out of the player's sight, where its lane has room and no body nor car with physics stands in its way.
  */
 const admit = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity, radius: number, fresh: boolean, plan: VehiclePlan, id: EntityId, s: number, patrol?: PatrolWatch): void => {
   const focus = player.position;
@@ -491,6 +491,7 @@ const admit = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity, ra
   if (crowded(live, plan.route, s, lane)) return;
   const v = vehicleEntity(ctx, plan, id, s, patrol);
   if (tooLateFor(live, v) || !clearOfBodies(ctx, pose, v.vehicle.half, v.vehicle.v)) return;
+  if (!clearOfCars(ctx, v.position.y, pose, v.vehicle.half, v.vehicle.v, BRAKE, STOP_GAP, SIDE_MARGIN)) return;
   live.set(v.id, ctx.world.add(v) as Vehicle);
   ctx.streamer.streamedOut.delete(v.id);
 };
@@ -579,6 +580,21 @@ const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: { x: n
   [...live.values()].every((o) => o === self || flat(o.position, at) >= o.vehicle.half.l + 9);
 
 /**
+ * May `v` jump back onto its timetable at `back`, driving there at `speed` (spawn-point validation, as
+ * `admit`)? Out of the player's sight where it leaves and where it lands, onto no other vehicle (a queue
+ * held up ahead, a junction, would stack its vehicles in one place), round no body (G-951) and in no car
+ * with physics (G-1187: it landed in her car left in its lane, and in a patrol car on a call she watched).
+ * Otherwise it drives on after its timetable and tries again on the next step.
+ */
+const mayLand = (ctx: SimContext, live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle, player: Entity | null, back: Pose, speed: number): boolean => {
+  const st = v.vehicle;
+  const radius = radiusOf(ctx, st);
+  if (watched(ctx, player, v.position, radius) || !freeFor(live, v, back) || !clearOfBodies(ctx, back, st.half, speed)) return false;
+  const y = roadY(ctx, TRAFFIC_ROUTES[st.route]!, back.x, back.z);
+  return clearOfCars(ctx, y, back, st.half, speed, BRAKE, STOP_GAP, SIDE_MARGIN) && !watched(ctx, player, { x: back.x, y, z: back.z }, radius);
+};
+
+/**
  * Where a vehicle going round the player steps within `room`: the side away from them if it fits,
  * else the other side if that does, else as far as the room lets it on the side away (it does not
  * clear them, so it waits and sounds the horn).
@@ -603,9 +619,8 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   if (lag < -lane.length / 2) lag += lane.length;
   // Far off its timetable (the clock skipped ahead, a long hold-up): back on it where nobody sees.
   const turning = () => lane.turns?.some(([a, b]) => st.s > a - TURN_BRAKE && st.s < b) === true;
-  // Not onto another vehicle: a queue held up ahead (a junction) would stack its vehicles in one place; nor round a body (G-951).
   const back = !st.guest && Math.abs(lag) > RESYNC ? lanePose(lane, tt.s) : null;
-  if (back && !watched(ctx, player, v.position, radiusOf(ctx, st)) && freeFor(live, v, back) && clearOfBodies(ctx, back, st.half, Math.min(st.v, tt.v))) {
+  if (back && mayLand(ctx, live, v, player, back, Math.min(st.v, tt.v))) {
     st.s = tt.s;
     lag = 0;
     // It lands at the speed of where it lands: braking from its old speed would take it through a turn round fast.

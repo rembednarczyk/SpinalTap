@@ -82,6 +82,13 @@ const herBeside = (sim: Simulation, at: ReturnType<typeof lanePose>, away: boole
   teleportPlayer(sim, me, Math.atan2(lx, lz));
 };
 
+/** Her car left standing along the lane at `at`. */
+const herCar = (sim: Simulation, at: ReturnType<typeof lanePose>): Car => {
+  const p = ground(at.x, at.z);
+  const car = newCar("sedan", p.x, p.y, p.z, at.yaw);
+  return sim.world.add({ id: nextCarId(sim.world), position: p, prevPosition: p, yaw: at.yaw, prevYaw: at.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
+};
+
 /** Do the vehicle's footprint and the car's overlap (separating axes on the two rectangles)? */
 const overlaps = (v: V, c: Car): boolean => {
   const h = vehicleSpec(c.car.model).half;
@@ -126,8 +133,7 @@ describe("a vehicle jumping back onto its timetable (G-1187)", () => {
       // Her car stands on its lane where its timetable takes it on the next steps; she is beside it, looking away.
       const at = behind(sim, v, 1);
       herBeside(sim, at, true);
-      const car = newCar("sedan", at.x, ground(at.x, at.z).y, at.z, at.yaw);
-      const c = sim.world.add({ id: nextCarId(sim.world), position: ground(at.x, at.z), prevPosition: ground(at.x, at.z), yaw: at.yaw, prevYaw: at.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
+      const c = herCar(sim, at);
       const seen = watch(sim, v, 120, () => overlaps(v, c));
       hits.push(seen.hits);
       jumps.push(seen.jumps);
@@ -159,11 +165,37 @@ describe("a vehicle jumping back onto its timetable (G-1187)", () => {
         jumps += watch(sim, v, 1, () => true).jumps;
       }
       seen.push(jumps);
-      // She turns away: it jumps back onto its timetable.
-      me.yaw += Math.PI;
+      // She turns away, straight off the lane: it jumps back onto its timetable.
+      me.yaw = Math.atan2(at.tz, -at.tx);
       later.push(watch(sim, v, 30, () => true).jumps);
     }
     expect(median(seen), `jumps in her sight per seed ${seen.join(", ")}`).toBe(0);
     expect(median(later), `jumps once she looked away per seed ${later.join(", ")}`).toBeGreaterThan(0);
+  });
+
+  it("does not come onto the street in her car standing on its lane either: it comes once its place is past it", () => {
+    const hits: number[] = [];
+    const came: number[] = [];
+    for (const seed of SEEDS) {
+      const sim = rush(seed);
+      const v = pick(sim);
+      sim.world.remove(v);
+      // Off the street, it comes at the next look of the traffic where its timetable is then: in her car.
+      const at = lanePose(TRAFFIC_ROUTES[v.vehicle.route]!, due(sim, v) + 1.5);
+      herBeside(sim, at, true);
+      const c = herCar(sim, at);
+      let [inCar, back] = [0, false];
+      for (let i = 0; i < 120; i++) {
+        holdOut(sim, v);
+        sim.step();
+        const on = [...sim.world].find((e): e is V => e.id === v.id && e.vehicle !== undefined);
+        if (on && overlaps(on, c)) inCar++;
+        back ||= on !== undefined;
+      }
+      hits.push(inCar);
+      came.push(back ? 1 : 0);
+    }
+    expect(median(hits), `steps in her car per seed ${hits.join(", ")}`).toBe(0);
+    expect(median(came), `came onto the street per seed ${came.join(", ")}`).toBe(1);
   });
 });
