@@ -10,9 +10,10 @@ import { TrafficTiles } from "./traffic-tiles";
  * point, and the ring of tiles to hold.
  *
  * The ring is wider than the content's (`MAP_TILE_DRAW_RADIUS`), as the layer is small: every tile whose pieces come
- * within `LANE_READ_REACH` of a chunk of a content tile, so the parked cars, the crowd and the barriers of a chunk in
- * read the lanes of the tile next door; and every tile of each route whose box lies within the traffic's farthest range
- * (`TRAFFIC_RANGE.high`), so the routes the vehicles drive round the player are whole (the closure, k1528).
+ * within `LANE_READ_REACH` and `ASK_OVERHANG` of a chunk of a content tile, so the parked cars, the crowd and the
+ * barriers of a chunk in read the lanes of the tile next door; and every tile of each route whose box lies within the
+ * traffic's farthest range (`TRAFFIC_RANGE.high`) and of the routes it runs on into, so the routes the vehicles drive
+ * round the player, and on from their ends, are whole (the closure, k1528, kb3c5c2 W4).
  *
  * Patterns: World Partition's streaming round a source with a data layer of its own loaded farther than the content
  * (Unreal Engine 5's runtime data layers), the PoEAA ghost for a route short of a tile, and Spatial Partition (Nystrom,
@@ -33,6 +34,14 @@ export const PIECE_OVERHANG = 2.5;
  */
 export const LANE_READ_REACH = 3;
 
+/**
+ * How far past its tile's chunks the game asks the lanes for a chunk's content, at most (m): a crowd's loop round a
+ * street line runs over its chunk's edge (1.34 m past the tile's on Krakowskie Przedmieście, ADR-0115 B3c5c3), while a
+ * barrier's line is clipped to its chunk and a parked car's body stands in its tile (`bodyInLot`). The ring holds the
+ * tiles within `LANE_READ_REACH` of that, and a test holds every point the game asks at to it (W5b).
+ */
+export const ASK_OVERHANG = 2;
+
 type Box = MapTileBounds;
 
 const between = (a: Box, b: Box): number => Math.hypot(Math.max(a.minX - b.maxX, 0, b.minX - a.maxX), Math.max(a.minZ - b.maxZ, 0, b.minZ - a.maxZ));
@@ -51,30 +60,36 @@ export class TrafficRing {
   readonly rows: readonly RouteRow[];
   /** The tiles some route lies on (the rest have no piece), by the box their pieces lie in. */
   readonly listed: ReadonlyMap<MapTileId, Box>;
-  /** For each tile of the index, the listed tiles whose pieces come within `LANE_READ_REACH` of its chunks. */
+  /** For each tile of the index, the listed tiles whose pieces come within `LANE_READ_REACH` and `ASK_OVERHANG` of its chunks. */
   private readonly near: ReadonlyMap<MapTileId, readonly MapTileId[]>;
 
   constructor(readonly index: MapTileIndex, table: unknown) {
     this.rows = (table as RouteTable).routes;
     const on = new Set(this.rows.flatMap((r) => r.tiles));
     this.listed = new Map(index.tiles.filter((t) => on.has(t.id)).map((t) => [t.id, reachOf(t.chunks)]));
-    this.near = new Map(index.tiles.map((t) => [t.id, [...this.listed].filter(([, box]) => t.chunks.some((c) => between(c.bounds, box) <= LANE_READ_REACH)).map(([id]) => id)]));
+    const reach = LANE_READ_REACH + ASK_OVERHANG;
+    this.near = new Map(index.tiles.map((t) => [t.id, [...this.listed].filter(([, box]) => t.chunks.some((c) => between(c.bounds, box) <= reach)).map(([id]) => id)]));
   }
 
   /**
    * The tiles to hold round (x, z) in the index's order: the listed ones next to the content tiles `content`, and those
-   * of each route whose box lies within the traffic's farthest range; a route `whole` already stays in until a quarter
-   * tile further (hysteresis, as the content's ring).
+   * of each route whose box lies within the traffic's farthest range and of every route it runs on into (`then`, on to
+   * the last), so a vehicle reaching its lane's end drives on along a whole route; a route `whole` already stays in
+   * until a quarter tile further (hysteresis, as the content's ring).
    */
   wanted(x: number, z: number, content: Iterable<MapTileId>, whole: (route: number) => boolean = () => false): MapTileId[] {
     const out = new Set<MapTileId>();
     for (const id of content) for (const n of this.near.get(id) ?? []) out.add(n);
     const radius = TRAFFIC_RANGE.high.radius;
+    const driven = new Set<number>();
     this.rows.forEach((r, i) => {
       const [minX, minZ, maxX, maxZ] = r.box;
       const d = Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minZ - z, 0, z - maxZ));
-      if (d <= (whole(i) ? radius + MAP_TILE_SIZE / 4 : radius)) for (const t of r.tiles) out.add(t);
+      if (d > (whole(i) ? radius + MAP_TILE_SIZE / 4 : radius)) return;
+      // The closure of the graph within range: the route, the one it runs on into, and so on to one running into none or a known one.
+      for (let k: number | undefined = i; k !== undefined && !driven.has(k); k = this.rows[k]!.then?.route) driven.add(k);
     });
+    for (const k of driven) for (const t of this.rows[k]!.tiles) out.add(t);
     return this.index.tiles.filter((t) => out.has(t.id)).map((t) => t.id);
   }
 }

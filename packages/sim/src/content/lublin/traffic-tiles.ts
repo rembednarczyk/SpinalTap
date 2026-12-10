@@ -1,6 +1,6 @@
 import { type MapTileId, checkMapTileFormat } from "@seki/core";
 import type { TrafficRoute } from "../traffic-lane";
-import { type RoutePiece, type RouteRow, type RouteTable, type TileEdge, type TileNode, type TrafficTile, piecesMeet, routeOfPieces } from "./traffic-pieces";
+import { type RoutePiece, type RouteRow, type RouteTable, type TileEdge, type TrafficTile, piecesMeet, routeOfPieces } from "./traffic-pieces";
 
 /**
  * The reader of the traffic's net over the map tiles (ADR-0115 B3c5c, step c1): the table of routes held whole from the
@@ -55,6 +55,33 @@ export interface TrafficEdge {
 }
 
 const formatOf = (json: unknown): unknown => (json as { format?: unknown } | undefined)?.format;
+
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const isPt = (v: unknown): boolean => Array.isArray(v) && v.length === 2 && isNum(v[0]) && isNum(v[1]);
+const isRanges = (v: unknown): boolean => v === undefined || (Array.isArray(v) && v.every(isPt));
+const isPiece = (v: unknown): boolean => {
+  const p = v as { [K in keyof RoutePiece]?: unknown } | null;
+  return typeof p === "object" && p !== null && typeof p.route === "string" && isNum(p.from) && isNum(p.to) && Number.isInteger(p.at) &&
+    Array.isArray(p.points) && p.points.every(isPt) && Array.isArray(p.stops) && p.stops.every(isNum) && isRanges(p.turns) && isRanges(p.arcs);
+};
+const isNode = (v: unknown): boolean => Array.isArray(v) && v.length === 5 && v.every(isNum);
+const isEdge = (v: unknown): boolean => Array.isArray(v) && v.length === 5 && v.slice(0, 4).every(isNum) && (v[4] === null || (Array.isArray(v[4]) && v[4].every(isPt)));
+const SHAPES = [["pieces", isPiece], ["nodes", isNode], ["edges", isEdge]] as const;
+
+/**
+ * The tile's layer, its shape checked whole before anything of it is kept (ADR-0115 B3c5c3, vb3c5c2): its pieces, the
+ * graph's nodes and edges, each a list of the layer's shape, so a layer short of one throws naming it and keeps nothing.
+ */
+const shapeOf = (id: MapTileId, layer: unknown): TrafficTile => {
+  const t = layer as { [K in keyof TrafficTile]?: unknown };
+  for (const [key, ok] of SHAPES) {
+    const list = t[key];
+    if (!Array.isArray(list)) throw new Error(`map/${id}.traffic.json: no list of ${key}`);
+    const k = list.findIndex((v) => !ok(v));
+    if (k >= 0) throw new Error(`map/${id}.traffic.json: ${key} ${k} is not of the layer's shape`);
+  }
+  return layer as TrafficTile;
+};
 
 /** Throws unless the pieces make the route whole (`piecesMeet`), naming its tiles. */
 const mustMeet = (row: RouteRow, pieces: readonly RoutePiece[]): void => {
@@ -136,7 +163,7 @@ export class TrafficTiles {
 
   /**
    * Puts the tile's layer in: its pieces, nodes and edges, and every route it makes whole filled. Checked first, so a
-   * layer of another format, naming a route the table has not, or whose pieces do not make whole a route it
+   * layer of another format or shape, naming a route the table has not, or whose pieces do not make whole a route it
    * completes, throws and leaves the tile out: entering it again with another layer starts afresh.
    */
   enter(id: MapTileId, layer: unknown): void {
@@ -155,7 +182,7 @@ export class TrafficTiles {
   private take(id: MapTileId, layer: unknown): number[] {
     if (!this.tileIds.has(id)) throw new Error(`map tile ${id}: not in the index`);
     checkMapTileFormat(formatOf(layer), `map/${id}.traffic.json`);
-    const t = layer as TrafficTile;
+    const t = shapeOf(id, layer);
     const at = t.pieces.map((p) => {
       const i = this.byId.get(p.route);
       if (i === undefined) throw new Error(`map/${id}.traffic.json: route ${p.route} is not in the table of routes`);
@@ -169,8 +196,8 @@ export class TrafficTiles {
     const routes = this.onTile.get(id) ?? [];
     for (const i of routes) if (this.rows[i]!.tiles.every((x) => x === id || this.held.has(x))) mustMeet(this.rows[i]!, added.get(i) ?? this.pieces[i]!);
     for (const [i, pieces] of added) this.pieces[i] = pieces;
-    for (const [n, route, s, x, z] of t.nodes as readonly TileNode[]) this.nodes[n] = { route, s, x, z };
-    for (const [from, to, cost, length, arc] of t.edges as readonly TileEdge[]) (this.out[from] ??= []).push({ to, cost, length, arc });
+    for (const [n, route, s, x, z] of t.nodes) this.nodes[n] = { route, s, x, z };
+    for (const [from, to, cost, length, arc] of t.edges) (this.out[from] ??= []).push({ to, cost, length, arc });
     this.held.add(id);
     return routes;
   }

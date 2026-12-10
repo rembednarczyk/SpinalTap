@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
-import { NABRZEZE, START } from "../../sim/test/fixtures/tile-registry";
+import { NABRZEZE, QUAY, START } from "../../sim/test/fixtures/tile-registry";
 import { shutRing } from "./fixtures/ring-ghosts";
 
 /*
@@ -30,12 +30,15 @@ afterEach(() => {
 
 describe("the game's modules over the tiles round the player (ADR-0115 B3c5c3b, W6)", () => {
   it.each([
-    // Off the start's tiles the quay's chunks, off the quay's the scenes' on Krakowskie and in the Old Town.
-    ["the start", START, "nabrzeze-0-0"],
-    ["the quay", NABRZEZE, "krakowskie-2-1"],
-  ])("load over the tiles round %s, reading no chunk off them", async (_, at, off) => {
+    // Off the start's tiles the quay's chunks, off the quay's the scenes' on Krakowskie and in the Old Town; east of the
+    // quay the fewest tiles in and the most chunks out, the castle's among them (the curator's W6a).
+    ["the start", START, "nabrzeze-0-0", 4],
+    ["the quay", NABRZEZE, "krakowskie-2-1", 13],
+    ["the quay's east", QUAY, "podzamcze-1-0", 19],
+  ])("load over the tiles round %s, reading no chunk off them", async (_, at, off, ghosts) => {
     const ring = shutRing(at);
     expect(ring.out.has(off), off).toBe(true);
+    expect(ring.out.size).toBe(ghosts);
     setLublinTables(ring.tables);
     vi.resetModules();
     await load();
