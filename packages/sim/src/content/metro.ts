@@ -1,7 +1,8 @@
 import { METRO_STATION_IDS, type MetroStationId, type Vec3 } from "@seki/core";
 import type { GroundCut } from "../world/ground";
 import type { Rect } from "./builders";
-import { type EndDoorway, type Pavilion, type PavilionSpot, pavilion, pavilionChunk, pavilionOutline, pavilionRoof } from "./metro-pavilion";
+import { METRO_GROUND_TABLE } from "./metro-ground.generated";
+import { type EndDoorway, type Pavilion, type PavilionGround, type PavilionSpot, pavilion, pavilionChunk, pavilionOutline, pavilionRoof } from "./metro-pavilion";
 import { type PlatformDef, type PlatformSpan, platform, platformArea } from "./metro-platform";
 import { lazy, lazyArray } from "./lazy";
 
@@ -62,14 +63,28 @@ export const KIOSK_REACH = 2.2;
 /** Headroom of the doorway in entrance B's end wall by Alchemia and of the passage beyond it to P-1 (ADR-0074 stage 10). */
 export const ALCHEMIA_DOOR_HEAD = 2.1;
 
-const entrance = (label: "A" | "B", name: string, spot: PavilionSpot, span?: PlatformSpan, door: EndDoorway | null = null): MetroEntranceDef => {
+/**
+ * The terrain under an entrance that the game reads (ADR-0115 B3c6a): its pavilion's, the street at the corners its
+ * nodes in the level graph stand on (`metro-nav.ts`) and, for an entrance with a platform, the lowest terrain over the
+ * second flight. Baked for the plan's entrances (`metro-ground.generated.ts`, written by `metro-ground.ts`), so every
+ * entrance is built without the tiles under it: the stations, the kiosk, the shafts, the platforms' interiors and the
+ * line's navigation read no chunk (World Partition's always-loaded data, as `SITE_HEIGHTS`).
+ */
+export interface EntranceGround extends PavilionGround {
+  /** The street at the level graph's corners round the pavilion, in their order (`roundPoints` in `metro-nav.ts`). */
+  readonly round: readonly number[];
+  readonly over?: number;
+}
+
+const entrance = (label: "A" | "B", name: string, spot: PavilionSpot, ground: EntranceGround, span?: PlatformSpan, door: EndDoorway | null = null): MetroEntranceDef => {
   const chunk = pavilionChunk(spot.x, spot.z);
   if (!span) {
-    const p = pavilion(spot, door);
+    const p = pavilion(spot, door, ground);
     return { label, name, spot, chunk, ...p, platform: null, endDoor: door, ticket: p.arrival, ticketYaw: p.arrivalYaw, hallSpot: p.arrival, hallYaw: p.arrivalYaw };
   }
-  const deck = platform(spot, span);
-  const p = pavilion(spot, { head: deck.doorwayHead });
+  if (ground.over === undefined) throw new Error(`metro entrance ${name} ${label}: its baked ground has no platform's terrain (pnpm map:bake)`);
+  const deck = platform(spot, span, { street: ground.street, over: ground.over });
+  const p = pavilion(spot, { head: deck.doorwayHead }, ground);
   const { machine, machineSize, machineYaw, arrival, arrivalYaw, ticket, ticketYaw } = deck;
   const hall = { hallSpot: p.arrival, hallYaw: p.arrivalYaw };
   return { label, name, spot, chunk, ...p, props: [...p.props, ...deck.props], machine, machineSize, machineYaw, arrival, arrivalYaw, platform: deck, endDoor: { head: deck.doorwayHead }, ticket, ticketYaw, ...hall };
@@ -190,7 +205,18 @@ export const METRO_ENTRANCE_SITES: readonly MetroEntranceSite[] = PLAN.flatMap((
  * one only. The stations, the entrances and the platforms below are made of these very objects.
  */
 const PLANNED: readonly EntrancePlan[] = PLAN.flatMap((s) => s.entrances);
-const BUILT: readonly (() => MetroEntranceDef)[] = PLANNED.map((e) => lazy(() => entrance(e.label, e.name, e.spot, e.span, e.door ?? null)));
+
+/** The baked key of an entrance: its station and label. */
+export const metroGroundKey = (e: { readonly station: string; readonly label: string }): string => `${e.station} ${e.label}`;
+
+/** The baked terrain under an entrance (`metro-ground.generated.ts`, ADR-0115 B3c6a). */
+export const metroGround = (e: { readonly station: string; readonly label: string }): EntranceGround => {
+  const g = METRO_GROUND_TABLE[metroGroundKey(e)];
+  if (!g) throw new Error(`metro entrance ${metroGroundKey(e)} has no baked ground: pnpm map:bake writes metro-ground.generated.ts`);
+  return g;
+};
+
+const BUILT: readonly (() => MetroEntranceDef)[] = PLANNED.map((e, i) => lazy(() => entrance(e.label, e.name, e.spot, metroGround(METRO_ENTRANCE_SITES[i]!), e.span, e.door ?? null)));
 const WITH_STATION: readonly (() => MetroEntrance)[] = METRO_ENTRANCE_SITES.map((site, i) => lazy((): MetroEntrance => ({ ...BUILT[i]!(), station: site.station })));
 /** The indices of the entrances with a platform, in the stations' order. */
 const PLATFORM_AT: readonly number[] = METRO_ENTRANCE_SITES.flatMap((e, i) => (e.platform ? [i] : []));

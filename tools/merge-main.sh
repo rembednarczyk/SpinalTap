@@ -70,8 +70,8 @@ heavy pnpm -s osm:build >/dev/null
 heavy pnpm -s osm:props >/dev/null
 # Warstwa gry mapy miasta pieczona ze scen nad treścią chunków (ADR-0115 B3c5c3a), po tablicach, bo je czyta.
 heavy pnpm -s map:bake >/dev/null
-# Obie tablice z map:bake (city-map-game i metro-near, B3c5c3b): każda przepisana musi wejść do commitu.
-baked=(packages/app/src/*.generated.ts)
+# Tablice z map:bake (city-map-game i metro-near, B3c5c3b; sylwetka zamku i teren pod wejściami metra, B3c6a): każda przepisana musi wejść do commitu.
+baked=(packages/app/src/*.generated.ts packages/engine/src/renderer/mapcity/skyline-landmarks.generated.ts packages/sim/src/content/metro-ground.generated.ts)
 [ -z "$(git status --porcelain -- packages/sim/src/content/lublin packages/app/public/map "${baked[@]}")" ] || regen=1
 git add -A packages/sim/src/content/lublin packages/app/public/map "${baked[@]}"
 
