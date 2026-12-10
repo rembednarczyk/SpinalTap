@@ -35,6 +35,8 @@ const tileFiles = (layer: string): string[] =>
 export const DISTRICT_TABLES = [...tileFiles("chunks"), ...tileFiles("map"), `${MAP_TILES}/index.json`];
 /** The tiles' furniture, as `pnpm osm:props` writes it. */
 export const PROPS_TABLES = tileFiles("props");
+/** The street's traffic net baked over the furniture (ADR-0115 B3c5b): the tiles' `traffic` layer and the table of routes, by `pnpm osm:props`. */
+export const TRAFFIC_TABLES = [...tileFiles("traffic"), `${MAP_TILES}/traffic-routes.json`];
 /** The building sites' table (ADR-0087), written with the furniture's. */
 export const SITES_TABLE = `${LUBLIN}/construction.generated.ts`;
 
@@ -49,8 +51,15 @@ export const TABLES = {
   props: {
     command: "pnpm osm:props",
     // The index too, but it reads the index for the tiles' chunks first: an input as well.
-    outputs: [...PROPS_TABLES, SITES_TABLE],
-    entries: ["tools/osm-import/src/props.ts", "tools/osm-import/src/decal-walls.ts", "tools/osm-import/src/venue-boards.ts", "tools/osm-import/src/game-doors.ts", "tools/osm-import/src/crowd-clear.ts"],
+    outputs: [...PROPS_TABLES, ...TRAFFIC_TABLES, SITES_TABLE],
+    entries: [
+      "tools/osm-import/src/props.ts",
+      "tools/osm-import/src/decal-walls.ts",
+      "tools/osm-import/src/venue-boards.ts",
+      "tools/osm-import/src/game-doors.ts",
+      "tools/osm-import/src/crowd-clear.ts",
+      "tools/osm-import/src/traffic-bake.ts",
+    ],
     // The districts' tables come in as the tiles' chunks (ADR-0114 E1a).
     data: ["data/osm", "data/terrain", "data/orto", "data/gugik", "docs/world/lublin-props.todo.json", MAP_TILES],
   },

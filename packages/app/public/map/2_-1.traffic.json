@@ -1,0 +1,14 @@
+{"format":1,"tile":"2_-1","layer":"traffic",
+"attribution":"Map data © OpenStreetMap contributors, ODbL 1.0 (a derived database under the ODbL). Terrain: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT; building heights: GUGiK LoD1 2024, roofs: GUGiK LoD2 2017, CC BY 4.0. See data/osm/ATTRIBUTION.md.",
+"pieces":[
+{"route":"Królewska#stare-miasto-0-0.0:d","from":0,"to":174.55957866680393,"at":0,"points":[[612.9,-220.1],[610,-216.6],[602.1,-211.4],[593.2,-209.6],[552.5,-208.8],[535.9,-206.8],[526,-204],[500,-192.1],[491.4,-186.5],[484.1,-181],[477.3,-174.8],[471.3,-168.8],[464.1,-160.2],[460,-154.7]],"stops":[]},
+{"route":"Rynek#stare-miasto-0-0.9:d","from":17.07955934080332,"to":102.24058435470126,"at":2,"points":[[585.3,-40],[594.3,-45.8],[609.1,-50.9],[601,-79.8],[596.3,-108.2]],"stops":[]},
+{"route":"Jezuicka#stare-miasto-0-0.5:d","from":0,"to":206.3974219980625,"at":0,"points":[[682.8,-126.1],[610,-136.8],[586.5,-138],[571.9,-135.5],[559.8,-130.2],[542.9,-121.1],[527.3,-109.4],[497.3,-79.2]],"stops":[]},
+{"route":"Szambelańska#stare-miasto-0-0.7:d","from":0,"to":49.981159391863315,"at":0,"points":[[484.1,-87],[471.8,-60.1],[468.3,-40]],"stops":[]},
+{"route":"Olejna#stare-miasto-0-0.10:d","from":0,"to":21.50767304940258,"at":0,"points":[[532.3,-55.7],[517.6,-40]],"stops":[]},
+{"route":"Podwale#stare-miasto-1-0.1:d","from":0,"to":127.86494793084682,"at":0,"points":[[612.9,-220.1],[630.1,-212.3],[676.6,-203.5],[708.8,-194.5],[735.3,-184.8]],"stops":[]},
+{"route":"Archidiakońska#stare-miasto-1-0.7:d","from":108.81597260899748,"to":126.15754116550355,"at":2,"points":[[686.2,-40],[687.4,-57.3]],"stops":[]},
+{"route":"Lubartowska#krakowskie-2-0.0:b>Królewska#krakowskie-2-0.5:b+Królewska#krakowskie-2-0.5:f>Lubartowska#krakowskie-2-0.0:f+ring","from":3.8589087872657917,"to":6.1740104417079715,"at":5,"points":[[460.2071083000355,-153.74333037145303],[460.47341408637715,-153.01904868478604],[460.442225745115,-152.2479909561758],[460.11829141848324,-151.5475437351476]],"stops":[],"turns":[[0,6.1740104417079635]],"arcs":[]}
+],
+"nodes":[],
+"edges":[]}

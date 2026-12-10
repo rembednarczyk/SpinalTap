@@ -41,8 +41,11 @@ export interface PatrolBeat {
 /** The chains by their ids (ADR-0115 B3c5a), made once. */
 const CHAINS = lazy(() => new Map(ROAD_CHAINS.map((c) => [c.id, c] as const)));
 
-/** The district of a lane: its first street's (the street of its first lane joined at a junction). */
-const districtOf = (r: TrafficRoute): CityDistrictId | null => {
+/**
+ * The district of a lane: its first street's (the street of its first lane joined at a junction). The import bakes it
+ * into the traffic's table of routes (ADR-0115 B3c5b), so a beat's district needs no street of the city.
+ */
+export const routeDistrict = (r: TrafficRoute): CityDistrictId | null => {
   const first = chainIdsOf(r.id)[0];
   return first === undefined ? null : (CHAINS().get(first)?.district ?? null);
 };
@@ -65,7 +68,7 @@ const beatable = (r: TrafficRoute): boolean => r.use === "cars" && !r.ownWay && 
 export const patrolBeats = lazy((): readonly PatrolBeat[] => {
   const out: PatrolBeat[] = [];
   for (const district of CITY_DISTRICT_IDS) {
-    const lanes = TRAFFIC_ROUTES.flatMap((r, i) => (beatable(r) && districtOf(r) === district ? [{ r, i, round: loops(r) }] : []));
+    const lanes = TRAFFIC_ROUTES.flatMap((r, i) => (beatable(r) && routeDistrict(r) === district ? [{ r, i, round: loops(r) }] : []));
     lanes.sort((a, b) => Number(b.round) - Number(a.round) || b.r.length - a.r.length || a.i - b.i);
     const streets = new Set<string>();
     for (const { r, i } of lanes) {
