@@ -107,11 +107,13 @@ describe("a body found (ADR-0065)", () => {
     takeDown(sim);
     expect(done).toEqual([{ target: c.id, lethal: false, witnessed: false }]);
     walkAway(sim);
-    // A bystander eight metres off (unless a passer-by of the square got there first).
-    const at = { ...c.position, x: c.position.x - 8 };
+    // A bystander eight metres north, with a clear view: west of the body the square's benches hide it
+    // (G-1162: the passer-by in the grass at (80, -33) that used to see it first sits on a bench now).
+    const at = { ...c.position, z: c.position.z + 8 };
     sim.world.add({ id: 4300, position: at, prevPosition: at, yaw: 0, prevYaw: 0, pitch: 0, faction: "civilians", velocity: { x: 0, y: 0, z: 0 }, civilian: { home: at } });
     sim.step(CROUCH);
     expect(found).toHaveLength(1);
+    expect(found[0]!.finder).toBe(4300);
     const finder = [...sim.world].find((e) => e.id === found[0]!.finder);
     expect(found[0]!.body).toBe(c.id);
     expect(finder?.civilian).toBeDefined();
