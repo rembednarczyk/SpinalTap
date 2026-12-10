@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { type Page, expect, test } from "@playwright/test";
-import { type Frame, freeze, gameState, perf, place, sampleNow, step, teleport, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
+import { type Frame, freeze, gameState, perf, place, sampleNow, startNewGame, step, teleport, teleportTo, waitForGame, waitForPlay } from "./helpers";
 
 const budgets = JSON.parse(readFileSync("tools/perf-budgets.json", "utf8")) as {
   scenes: Record<string, { drawCalls: number; activeMeshes: number; activeTriangles?: number }>;
@@ -47,11 +47,14 @@ function within(scene: string, sample: Awaited<ReturnType<typeof perf>>) {
   if (budget.activeTriangles !== undefined) expect(sample.activeTriangles).toBeLessThanOrEqual(budget.activeTriangles);
 }
 
-/** A new game in TPP, frozen: the simulation steps only from the test. */
+/**
+ * A new game in TPP, frozen: the simulation steps only from the test. Started as soon as the title
+ * shows, its buttons pressed in the page (G-1166): the title's backdrop compiling and Playwright's
+ * clicks behind it took about 90 s, and the scenes' start ran past the 90 s limit.
+ */
 const startTpp = async (page: Page, query: string) => {
   await page.goto(query);
-  await waitForGame(page);
-  await newGame(page);
+  await startNewGame(page);
   await waitForPlay(page);
   await freeze(page);
   await step(page, 1, { toggleCamera: true });
