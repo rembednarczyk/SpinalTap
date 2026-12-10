@@ -9,7 +9,8 @@
 #  2. konflikt tylko w plikach *.generated.ts i w kaflach mapy (packages/app/public/map, ADR-0114): bierze wersję main; konflikt w innym pliku:
 #     przerywa scalanie (git merge --abort) i wypisuje pliki; potem zawsze przelicza tablice
 #     (pnpm osm:build && pnpm osm:props): tablice nie mają już odcisku wejść (ADR-0083, 16.11),
-#     a tylko przeliczenie mówi, czy scalenie tekstowe dało to, co daje generator;
+#     a tylko przeliczenie mówi, czy scalenie tekstowe dało to, co daje generator; po nich pnpm map:bake
+#     (warstwa gry mapy miasta, ADR-0115 B3c5c3a);
 #  3. pnpm hashes:check i test skanu glitchy (tools/glitch-scan/test/glitch-scan.test.ts);
 #  4. commit scalenia z podsumowaniem; --push wypycha gałąź zwykłym git push.
 # Ciężkie kroki idą przez tools/heavy.sh: dwa miejsca zamka na maszynę (docs/agenci-zasady.md).
@@ -67,8 +68,11 @@ fi
 # przeliczenie zmieniło scalone tekstowo tablice.
 heavy pnpm -s osm:build >/dev/null
 heavy pnpm -s osm:props >/dev/null
-[ -z "$(git status --porcelain -- packages/sim/src/content/lublin packages/app/public/map)" ] || regen=1
-git add -A packages/sim/src/content/lublin packages/app/public/map
+# Warstwa gry mapy miasta pieczona ze scen nad treścią chunków (ADR-0115 B3c5c3a), po tablicach, bo je czyta.
+heavy pnpm -s map:bake >/dev/null
+game_map=packages/app/src/city-map-game.generated.ts
+[ -z "$(git status --porcelain -- packages/sim/src/content/lublin packages/app/public/map "$game_map")" ] || regen=1
+git add -A packages/sim/src/content/lublin packages/app/public/map "$game_map"
 
 heavy pnpm -s hashes:check
 heavy pnpm exec vitest run tools/glitch-scan/test/glitch-scan.test.ts --reporter=dot >/tmp/merge-main-scan.log 2>&1 || {
