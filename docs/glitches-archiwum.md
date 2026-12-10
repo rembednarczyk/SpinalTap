@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
+- Ważność: S4 · Zasięg: testy i miejsca stawiające auto newCar na terenie pod nawierzchnią (player-car-p1-ramp place)
+- Opis: newCar na groundY zamiast driveHeightAt: auto startuje pod nawierzchnią, sprężyny wyrzucają je (v.y 2 m/s, pitch 0,49 rad na main); wynik testów z takim startem zależy od podskoku. Znalezisko G-1158.
+- Status: naprawione (10.12, #1534 scalony); wcześniej: w PR #1534 (carOn na driveHeightAt w płaszczyźnie podłogi, sprężyny w ugięciu statycznym; addCar i testy w mieście); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-1163 Wieszak paczki drona kuriera nie sięga kadłuba
 - Ważność: S4 · Zasięg: drony kurierskie (delivery), wszystkie LOD
 - Opis: Wieszak paczki kończy się 12-24 cm pod kadłubem, paczka wisi w powietrzu bez połączenia. Znalezisko przy naprawie G-1155 (PR #1480), tools/city_drones.py.
