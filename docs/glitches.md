@@ -2872,7 +2872,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1162 Siedzący NPC na ławce i w trawie na stołku-skrzynce
 - Ważność: S3 · Zasięg: siedzący przechodnie na zewnątrz: ławki (np. Krakowskie, Plac Litewski), punkt (62, -31) w trawie
 - Opis: Pod postacią siedzącą na ławce widać stołek-skrzynkę, a przy (62, -31) postać siedzi na samym stołku w trawie. Przyczyna wg G-1154: renderer dokłada rekwizyt z propsOf("sit"), a seat: "scene" ustawia się tylko w metrze. Zrzut użytkownika z G-1154 i zrzuty scratchpad g1154-shots (lawka-118, lawka-62).
-- Status: zgłoszone
+- Status: w PR #1524; wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1163 Wieszak paczki drona kuriera nie sięga kadłuba
@@ -3033,6 +3033,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Main 6beb3289 (#1511): loot „bag disappears after 300 s” 19,6 s, contract-raid raid_east 16,0 s, kairos-traffic „hour's number of cars” 17,0 s; #1513 71eeb835: content-culling-near byLane 16,4 s w tempie main. Żaden nie rośnie wobec mediany main (brak w raporcie wzrostów), więc to testy od dawna przy progu 75% limitu 20 s, nie skutek jednej zmiany. Do ustalenia profilem (ADR-0083), co kosztuje, albo wyjątek z uzasadnieniem w tools/test-time/src/exceptions.ts.
 - Status: w naprawie (polecenie użytkownika 10.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1192 Gracz w kinie przed CK siedzi na stołku-skrzynce zamiast na leżaku
+- Ważność: S4 · Zasięg: kino plenerowe przed CK (ADR-0111 etap 2b2)
+- Opis: Znalezisko G-1162 (#1524): scena kina nie ma leżaka jako siedziska sceny, więc renderer dokłada graczowi rekwizyt stołka z propsOf("sit").
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1193 Stołek nazwanych postaci bez mebla to goły prostopadłościan
+- Ważność: S4 · Zasięg: Mei, Ren, zamknięte stragany i inne siedzące postacie bez mebla sceny
+- Opis: Znalezisko G-1162 (#1524): rekwizyt stołka to bryła zastępcza (pudło), wbrew zasadzie komiksowego realizmu (docs/zasady-lokacji.md): potrzebny model stołka albo siedzisko ze sceny.
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
