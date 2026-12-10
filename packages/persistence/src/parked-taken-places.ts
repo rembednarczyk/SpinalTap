@@ -6,8 +6,9 @@
  * The first 26 cars, the car park on Plac Zamkowy (ADR-0050), stood at the same index in all seven
  * lists: those indices name one car whichever list the save was made under, and only they are
  * known. Any other index named different cars in different lists, so its flag is dropped rather
- * than guessed (as G-978 drops a place no car stands at): the car comes back to its bay, and she
- * keeps the one she drove away. A flag with a place stays as it is.
+ * than guessed: the car comes back to its bay, and she keeps the one she drove away. A flag with a
+ * place stays as it is, also one where no car stands any more (G-978 keeps such a flag): it names
+ * no car, so it does nothing.
  *
  * The table is frozen data of the schema's history, here and not in the simulation: the game
  * knows places only (Schema Migration / upcasting: the old shape is rewritten on reading).
