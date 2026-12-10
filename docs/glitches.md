@@ -3014,6 +3014,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: auto na płaskim z niezerowym alpha i bez gazu stoi
 
+### G-1184 Test świateł drona przyjmuje pasek reklamy sterczący 12 cm z ekranu (wersja z pudełek)
+- Ważność: S4 · Zasięg: drony reklamowe, daleki LOD i bliski bez pliku (boxDrone)
+- Opis: Raport G-1176 (#1506): w wersji z pudełek pasek reklamy przechodzi przez ekran, więc odsunięty o 12 cm nadal go dotyka i test go przyjmuje, choć sterczy jak żebro; odsunięcia o 5 i 30 cm padają. Model z pliku łapie każdy przypadek. Naprawa wymaga reguły grubości paska w seat. Dawniej poboczne w G-1176.
+- Status: zgłoszone
+- Pakiet właściciela: engine (drones)
+- Test przyjęcia: drone-lights.test.ts: pasek odsunięty od ekranu o więcej niż 3 cm pada we wszystkich LOD
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
