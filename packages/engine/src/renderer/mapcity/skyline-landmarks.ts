@@ -1,5 +1,5 @@
-import { lazyArray } from "@seki/sim";
 import { LUBLIN_CHUNKS, type LublinBuildingData, type LublinChunkData } from "@seki/sim/lublin";
+import { SKYLINE_LANDMARKS_TABLE } from "./skyline-landmarks.generated";
 
 /**
  * A landmark of the game's own map drawn into the skyline as a silhouette, for an eye too far off
@@ -63,7 +63,16 @@ const castleGroup = (building: (id: string, at: { readonly x: number; readonly z
 };
 
 /**
- * Read off the castle's chunks on first use (ADR-0115 B3c5c3b, the curator's W6): loading the module reads no chunk.
- * The silhouette is for an eye far off, whose tiles may not hold the castle's: a later step bakes it (see ADR-0115).
+ * The castle group as the map's buildings give it (`castleGroup` over `mapBuilding`): what `pnpm map:bake` writes into
+ * `skyline-landmarks.generated.ts` and the bake's test compares with the table (ADR-0115 B3c6a). Not read in the game.
  */
-export const SKYLINE_LANDMARKS: readonly SkylineLandmark[] = lazyArray(() => castleGroup((id, at) => mapBuilding(id, at)));
+export const skylineLandmarksOf = (building: (id: string, at: { readonly x: number; readonly z: number }) => LublinBuildingData = (id, at) => mapBuilding(id, at)): readonly SkylineLandmark[] =>
+  castleGroup(building);
+
+/**
+ * The silhouette baked (ADR-0115 B3c6a, the curator's W7): it is drawn for an eye far from the castle, whose tiles need
+ * not hold the castle's chunks, so it reads no chunk (World Partition's far view from baked data, as an HLOD). The
+ * table is what `skylineLandmarksOf` gives over the whole city; an import that moves a castle building's height fails
+ * the bake's test (`skyline-landmarks.test.ts`) until `pnpm map:bake` writes the table again.
+ */
+export const SKYLINE_LANDMARKS: readonly SkylineLandmark[] = SKYLINE_LANDMARKS_TABLE;
