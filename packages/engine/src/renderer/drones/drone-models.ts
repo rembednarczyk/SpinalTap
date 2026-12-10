@@ -57,6 +57,9 @@ const proud = (half: Vec3): number => SINK + LENS_DOME * Math.min(...[half.x, ha
 /** The courier's hanger, its half size across and where along (z) it meets the hull, as the model's (`HANGER`, `HANG_Z`). */
 const HANGER = 0.04;
 const HANG_Z = -0.03;
+/** The ad drone's screen posts, their half size across and how far out (x) they meet the airframe, as the model's (`POST`, `POST_X`): under the fan's arm. */
+const POST = 0.04;
+const POST_X = 0.5;
 /** Where along under the fans' rims (z) the navigation lights sit, and the strobes aft of them. */
 const NAV_Z = -0.11;
 const STROBE_Z = NAV_Z - NAV.z - STROBE_LAMP.z - 0.01;
@@ -65,7 +68,7 @@ const STROBE_Z = NAV_Z - NAV.z - STROBE_LAMP.z - 0.01;
  * The far drone, and the near one without the props file: a hull between two fans, the lights on
  * top, under each fan's rim at its outer edge its navigation light (red on the left, -x, green on the right) and
  * the white strobe aft of it, the light and a strobe under the hull, a strobe on its top ahead of the top's lights
- * (aviation's upper beacon, seen from over the drone, G-1176), the parcel on its hanger or the screen under it. The
+ * (aviation's upper beacon, seen from over the drone, G-1176), the parcel on its hanger or the screen on its posts under it. The
  * lamps stand in their faces, their foot faces open (`drone-lenses.ts` reads which way they look).
  * Some 150 triangles.
  */
@@ -90,11 +93,12 @@ export const boxDrone = (data: CityKitData, kind: DroneKind): DroneTemplate => {
   const y0 = height - frame;
   const fan = Math.min(length / 2, span / 6);
   const rim = span / 2;
+  const arm = { y: y0 + frame * 0.45, half: 0.04 };
   box(0, y0 + frame * 0.45, 0, span * 0.1, frame * 0.35, length * 0.45, look.hull);
   const flashes: DroneFlash[] = [];
   for (const sx of [-1, 1] as const) {
     box(sx * (rim - fan), y0 + frame * 0.4, 0, fan, frame * 0.12, fan, "trim");
-    box(sx * span * 0.15, y0 + frame * 0.45, 0, span * 0.1, 0.04, 0.06, "metal");
+    box(sx * span * 0.15, arm.y, 0, span * 0.1, arm.half, 0.06, "metal");
     const edge = { x: sx * (rim - NAV.x - 0.01), y: y0 + frame * 0.28 };
     lamp({ ...edge, z: NAV_Z }, NAV, -1, sx < 0 ? "neon-red" : "neon-green");
     flashes.push(lamp({ ...edge, z: STROBE_Z }, STROBE_LAMP, -1, STROBE_SWATCH));
@@ -114,6 +118,9 @@ export const boxDrone = (data: CityKitData, kind: DroneKind): DroneTemplate => {
   if (kind === "ad") {
     const face = y0 - 0.3;
     box(0, face / 2, 0, width / 2, face / 2, 0.05, "sign-back");
+    // G-1194: the screen hangs from the airframe, its posts from its top up into the fan's arm's bottom.
+    const top = arm.y - arm.half + SINK;
+    for (const sx of [-1, 1] as const) box(sx * POST_X, (face + top) / 2, 0, POST, (top - face) / 2, POST, "metal");
     for (const [k, s] of ["neon-pink", "neon-cyan", "neon-violet"].entries()) box(0, 0.3 + (k * (face - 0.6)) / 2, 0, width * 0.42, face / 14, 0.06, s);
   }
   return toTemplate(sink, flashes, lamps);
