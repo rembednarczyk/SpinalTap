@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { freeze, gameState, giveKaitoPistol, step, teleport, newGame, waitForGame, waitForPlay } from "./helpers";
+import { boxes, boxesById, freeze, gameState, giveKaitoPistol, newGame, startNewGame, step, teleport, waitForGame, waitForPlay } from "./helpers";
 
 /*
  * The smoke of play out of `smoke.spec.ts` (26.11, the user's decision to split the heaviest files): the real
@@ -64,59 +64,58 @@ test("real input: the right mouse button aims and Space jumps in the running loo
   expect(errors).toEqual([]);
 });
 
+/*
+ * The touch layout's checks start their game as soon as the title shows (`startNewGame`) and read the
+ * boxes in the page, one round trip each (G-1166): the title's backdrop compiling, Playwright's two
+ * clicks behind it and a `boundingBox()` per pad button each waited for frames of seconds under
+ * SwiftShader, past the 90 s limit together.
+ */
 test("touch layout keeps the minimap off the pad", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto("/?seed=7&touch&models=off");
-  await waitForGame(page);
-  await newGame(page);
+  await startNewGame(page);
   await waitForPlay(page);
   await freeze(page);
   await step(page, 1);
   const map = await page.getByTestId("minimap").boundingBox();
   expect(map).not.toBeNull();
   expect(map!.width).toBeLessThan(100);
-  const pad = page.getByTestId("touch-controls").getByRole("button");
-  const count = await pad.count();
-  expect(count).toBeGreaterThan(4);
-  for (let i = 0; i < count; i++) {
-    const b = await pad.nth(i).boundingBox();
+  const pad = await boxes(page.getByTestId("touch-controls").getByRole("button"));
+  expect(pad.length).toBeGreaterThan(4);
+  for (const { label, box: b } of pad) {
     if (!b) continue;
     const overlaps = map!.x < b.x + b.width && b.x < map!.x + map!.width && map!.y < b.y + b.height && b.y < map!.y + map!.height;
-    expect(overlaps, `minimap overlaps ${await pad.nth(i).getAttribute("aria-label")}`).toBe(false);
+    expect(overlaps, `minimap overlaps ${label}`).toBe(false);
   }
 });
 
 test("touch layout keeps the weapon strip off the pad and the minimap", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto("/?seed=7&touch&models=off");
-  await waitForGame(page);
-  await newGame(page);
+  await startNewGame(page);
   await waitForPlay(page);
   await freeze(page);
   // The strip with a weapon in its slot and the Reload button: the pistol a new game gets from Kaito (decision of 5.12).
   await giveKaitoPistol(page);
   await step(page, 1);
-  const strip = await page.getByTestId("weapon-strip").boundingBox();
+  const slot = page.getByRole("button", { name: /Secondary: Unity-9/ });
+  await expect(slot).toBeVisible();
+  const [strip, map, clock] = await boxesById(page, ["weapon-strip", "minimap", "clock"]);
   expect(strip).not.toBeNull();
   const inside = strip!.x >= 0 && strip!.y >= 0 && strip!.x + strip!.width <= 844 && strip!.y + strip!.height <= 390;
   expect(inside, "weapon strip on screen").toBe(true);
   const overlap = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
     a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-  const map = await page.getByTestId("minimap").boundingBox();
   expect(overlap(strip!, map!), "weapon strip overlaps the minimap").toBe(false);
-  const clock = await page.getByTestId("clock").boundingBox();
   expect(overlap(strip!, clock!), "weapon strip overlaps the clock").toBe(false);
   expect(overlap(clock!, map!), "clock overlaps the minimap").toBe(false);
-  const pad = page.getByTestId("touch-controls").getByRole("button");
-  const count = await pad.count();
-  expect(count).toBeGreaterThan(4);
-  for (let i = 0; i < count; i++) {
-    const b = await pad.nth(i).boundingBox();
+  const pad = await boxes(page.getByTestId("touch-controls").getByRole("button"));
+  expect(pad.length).toBeGreaterThan(4);
+  for (const { label, box: b } of pad) {
     if (!b) continue;
-    expect(overlap(strip!, b), `weapon strip overlaps ${await pad.nth(i).getAttribute("aria-label")}`).toBe(false);
+    expect(overlap(strip!, b), `weapon strip overlaps ${label}`).toBe(false);
   }
   // The strip's slots are touch targets of at least 44 px.
-  const slot = await page.getByRole("button", { name: /Secondary: Unity-9/ }).boundingBox();
-  expect(slot!.height).toBeGreaterThanOrEqual(44);
+  expect((await slot.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(page.getByRole("button", { name: "Reload" })).toBeVisible();
 });
