@@ -2,6 +2,19 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1164 Radiowóz zablokowany przez gracza na pasie znika w pierwszej klatce, gdy spojrzy w bok
+- Ważność: S4 · Zasięg: gracz albo ciało na pasie przed radiowozem na wezwaniu, gracz patrzy dłużej niż 6 s, potem odwraca kamerę
+- Opis: police-call-system.ts:233-236: licznik stuck rośnie podczas patrzenia, przy pierwszym kroku bez wzroku jednostka traci ciało i przez 5 s przejeżdża przez miejsce gracza; po powrocie wzroku pusty pas 6 m przed nią, auto wraca 40 m za nią. Ruch w tej sytuacji objeżdża gracza (PASS_AFTER). Propozycja: 1-2 s bez wzroku przed trybem bez ciała albo objazd jak w ruchu. Sonda weryfikatora v1477b (ziarna 3, 5, 9). PR #1477.
+- Status: naprawione (10.12, #1511 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1187 RESYNC ruchu skacze w stojące auto gracza
+- Ważność: S3 · Zasięg: auto gracza zostawione na pasie ruchu poza wzrokiem gracza
+- Opis: Raport B3c5a (10.12): freeFor i clearOfBodies (traffic-system.ts, drive) nie widzą bytów car: furgonetka 3001608, trasa 50, ziarno 3 (gałąź feat/mapa-kafle-b3c5): s 92,4 -> 132,5 w jednym kroku, w auto gracza; admit niesprawdzony
+- Status: naprawione (10.12, #1514 scalony); wcześniej: w PR #1514; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto ruchu nie ląduje skokiem RESYNC w aucie gracza (traffic-player-car z ziarnem 3)
+
 ### G-1157 Ujście basenu W-3: woda OSM i teren ok. 0,6 m pod lustrem basenu, uskok tafli na x 2508
 - Ważność: S4 · Zasięg: basen W-3, ujście x 2506..2508, z 468..480
 - Opis: Woda OSM w ujściu leży na terenie 0..0,57 m pod lustrem basenu (W3_WATER_Y -30,6): x 2507,5 z 470 teren -31,20, jazda -31,17, x 2508 tafla -30,60; x 2507 z 471..477 jazda -31,00..-31,17. Na rysunku uskok wody, w jeździe uskok 0,57 m na krawędzi bloku (od G-1141, #1470). Rzeka na zachód (x 2500..2505) leży -30,5..-30,2, więc w ujściu jest rynna. Przy okazji (v1470, niesprawdzone w grze): potrącony, który wpadnie do basenu, ląduje i wstaje na tafli, bo feetUnder w strike-run.ts zostawia taflę, gdy dno jest ponad 0,3 m niżej.

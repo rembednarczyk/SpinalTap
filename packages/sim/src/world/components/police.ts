@@ -40,8 +40,12 @@ export interface PoliceUnit {
   /** Seconds left of a timed stage; seconds it has not got on while driving. */
   left: number;
   stuck: number;
-  /** Seconds it keeps off the physics after it gave up stuck (it drives on unseen meanwhile). */
+  /** Seconds it keeps off the physics after it gave up stuck (it drives on unseen meanwhile), and seconds out of her sight so far (it gives up the physics only after a while of them). */
   ghost: number;
+  unseen: number;
+  /** Going round a body on its way: its way's offset to the side (m) and how long a body has held it up (s), as the traffic's `aside` and `blocked`. */
+  aside: number;
+  blocked: number;
   /** Its driver's controls this step (the car's physics reads them, `vehicle-system`). */
   input: DriveInput;
 }

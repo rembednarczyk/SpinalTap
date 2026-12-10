@@ -5,7 +5,7 @@ import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { driveHeightAt } from "../world/drive-surface";
 import { type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
-import { type Obstacle, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+import { type Obstacle, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
 import { PATROL_RADIUS, patrolAt, patrolBeats, patrolId } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
@@ -23,7 +23,10 @@ import { inPlayerView } from "./crime-system";
  * simulation (as the traffic's, ADR-0050, and a patrol's, G-1147): within `PATROL_RADIUS` of the player
  * the unit is a car with physics its driver drives (`police-driver.ts`); further off, or kept off a while
  * after it got stuck, it drives on along its way with no body, at its routes' speeds. It becomes a body
- * and stops being one only out of her sight, and goes back to the traffic only out of it. Before the
+ * and stops being one only out of her sight, and goes back to the traffic only out of it. Stuck, it gives
+ * up the body only after a while out of her sight (`UNSEEN_AFTER`), a hysteresis as open worlds keep a
+ * car's physics a moment after it leaves the frame: at her first glance away it would vanish from before
+ * her (G-1164). A body on its way it goes round first, as the traffic goes round her (`goRound`). Before the
  * vehicle system, which drives the cars by their controls. No randomness: the ties go to the lower beat, route and arc length.
  */
 
@@ -35,8 +38,9 @@ const COME_IN = { least: 120, most: 260, best: 200 } as const;
 const ARRIVED = { gap: 4, speed: 1.5 } as const;
 /** The timed stages (s): stopping, the crew getting out, getting back in; the call's own (securing a crime's place, §4: some 60 s) in between. */
 const STAGE_SECONDS: Readonly<Partial<Record<PoliceStage, number>>> = { arrive: 1, dismount: 2, remount: 2 };
-/** Driving, it has not got on for this long (s): it gives up the physics where nobody sees it and drives on unseen this long (s). */
+/** Driving, it has not got on for this long (s): it gives up the physics where nobody has seen it this long (s), and drives on unseen this long (s). */
 const STUCK_AFTER = 6;
+const UNSEEN_AFTER = 1.5;
 const GHOST = 5;
 /** Within this share of the radius it neither comes nor goes in her sight (the traffic's `SEEN_SHARE`). */
 const SEEN_SHARE = 0.6;
@@ -112,6 +116,7 @@ const embody = (ctx: SimContext, u: PoliceUnit, speed: number): Car => {
   placeEntity(e, car);
   e.prevPosition = { ...e.position };
   ctx.streamer.streamedOut.delete(u.id);
+  [u.aside, u.blocked, u.unseen] = [0, 0, 0];
   return e;
 };
 
@@ -132,7 +137,7 @@ const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall): voi
   const answer = nearestPatrol(ctx, goal, free) ?? comingIn(ctx, player, call, goal, free);
   if (!answer) return;
   const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
-  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, input: PARKED_INPUT };
+  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT };
   d.units.push(u);
   // A patrol on the street becomes the car on the call where it drives, as it drives.
   if (answer.live?.vehicle) {
@@ -156,7 +161,7 @@ const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
   }
   for (const b of ctx.world.with("body")) {
     if (b.seated !== undefined) continue;
-    out.push({ x: b.position.x, z: b.position.z, vx: b.velocity?.x ?? 0, vz: b.velocity?.z ?? 0, w: b.body.radius, l: b.body.radius });
+    out.push({ x: b.position.x, z: b.position.z, vx: b.velocity?.x ?? 0, vz: b.velocity?.z ?? 0, w: b.body.radius, l: b.body.radius, pass: true });
   }
   return out;
 };
@@ -227,11 +232,14 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car 
   }
   const car = body.car;
   u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along);
-  u.input = pursue(car, u.path, u.along, speedOn(u.path, u.along), gapAhead(car, u.path, u.along, obstacles(ctx, u.id)));
+  const near = obstacles(ctx, u.id);
+  const most = goRound(u, car, u.path, u.along, near, dt);
+  u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along)), gapAhead(car, u.path, u.along, near, u.aside), u.aside);
   const v = forwardSpeed(car);
-  // Stuck: standing short of the end of its way (a thing on it it does not get by: a body lying on the lane, a car across it).
+  // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
   u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap ? u.stuck + dt : 0;
-  if (u.stuck > STUCK_AFTER && !watched(ctx, player, car.pos)) {
+  u.unseen = watched(ctx, player, car.pos) ? 0 : u.unseen + dt;
+  if (u.stuck > STUCK_AFTER && u.unseen > UNSEEN_AFTER) {
     disembody(ctx, body);
     [u.stuck, u.ghost] = [0, GHOST];
   }

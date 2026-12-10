@@ -10,7 +10,11 @@ import { type CarState, forwardSpeed } from "./vehicle/state";
  * would, and the car's physics (`hover.ts`) does the rest, its steering assist included. Differences: the
  * look-ahead grows with the speed (Coulter's is fixed), and the speed also keeps to the bends ahead
  * (the lateral grip's share) and stops at the way's end; no rays round obstacles yet (the lanes are clear
- * of the street's blocks by their making): it brakes for what stands on its way.
+ * of the street's blocks by their making): it brakes for what stands on its way. Held up by a body (hers,
+ * or one lying on the lane), it goes round it as the traffic goes round her (`PASS_AFTER` of
+ * `traffic-system.ts`): its way `aside` metres to the side away from it, until past it, then back.
+ * Differences: any body, not hers only (a crew sees what lies on the road), and its car keeps to the
+ * way off to the side by its controls, so it leaves a wider room (`PASS_ROOM`) and goes by slowly.
  */
 
 /** Comfortable braking and the sideways acceleration it takes bends at (m/s²): below the car's 9 and 8.5. */
@@ -29,7 +33,21 @@ const BRAKE_GAIN = 0.35;
 /** The car's turn rate at full stick with the assist (rad/s) and the share of it it has at a standstill, full from `FULL_AT` (m/s): `TESSEN_HOVER`'s yaw. */
 const TURN = { rate: 1.5, grip: 0.85 * 8.5, still: 0.35, fullAt: 12 } as const;
 
-/** Something standing or driving on the way: where, its velocity (m/s), its half width and half length (m). */
+/** The traffic's going round her (`traffic-system.ts`): held up this long (s), as far aside as this (m), at these rates (m/s). */
+const PASS_AFTER = 2.5;
+const MAX_ASIDE = 2.8;
+const ASIDE_RATE = 1.2;
+const BACK_RATE = 0.6;
+/** Room it leaves a body going round it (m), and how fast it goes by (m/s): a car driven by its controls cuts in a little. */
+const PASS_ROOM = 0.9;
+const PASS_SPEED = 2;
+const PASS_LOOK = 3;
+/** Held up: standing still within this much of the gap it stops short of (m). */
+const HELD_SLACK = 2;
+/** More room it stops short of a body than of a car (m): enough to turn round it from a standstill. */
+const BODY_ROOM = 2.5;
+
+/** Something standing or driving on the way: where, its velocity (m/s), its half width and half length (m); `pass`: a body, which it may go round. */
 export interface Obstacle {
   readonly x: number;
   readonly z: number;
@@ -37,6 +55,13 @@ export interface Obstacle {
   readonly vz: number;
   readonly w: number;
   readonly l: number;
+  readonly pass?: boolean;
+}
+
+/** How it goes round a body on its way: its way's offset to the side (m, right of it as the traffic's `lanePose`) and how long a body has held it up (s). */
+export interface GoingRound {
+  aside: number;
+  blocked: number;
 }
 
 /** Where a moving obstacle is read: now and where it drives in these many seconds (a car crossing the way ahead closes it before it is on it). */
@@ -59,6 +84,12 @@ export const poseOn = (path: LanePath, s: number): { x: number; z: number; tx: n
   const t = len > 1e-9 ? (at - cum[lo - 1]!) / len : 0;
   const [tx, tz] = len > 1e-9 ? [(b[0] - a[0]) / len, (b[1] - a[1]) / len] : [0, 1];
   return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, tx, tz };
+};
+
+/** The point `aside` m off the way at arc length `s` (to its right as the traffic's `lanePose`), with the way's heading. */
+const offWay = (path: LanePath, s: number, aside: number): { x: number; z: number; tx: number; tz: number } => {
+  const p = poseOn(path, s);
+  return { x: p.x + p.tz * aside, z: p.z - p.tx * aside, tx: p.tx, tz: p.tz };
 };
 
 /** The way's speed at arc length `s` (its route's, m/s). */
@@ -106,7 +137,7 @@ const bendSpeed = (path: LanePath, along: number, v: number): number => {
  * the way closes it before it is on it. One behind the car's middle is not ahead of it (a car following
  * it would otherwise stop it).
  */
-export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[]): number => {
+export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], aside = 0): number => {
   const half = bodySpec(car.model).half;
   const v = Math.max(0, forwardSpeed(car));
   const reach = half.z + 6 + (v * v) / (2 * BRAKE);
@@ -117,9 +148,9 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
     if (Math.abs(o.x - car.pos.x) > far || Math.abs(o.z - car.pos.z) > far) continue;
     if ((o.x - car.pos.x) * here.tx + (o.z - car.pos.z) * here.tz < 0) continue;
     for (let d = 0; d <= reach && d - half.z - o.l < gap; d += 1) {
-      const p = poseOn(path, along + d);
+      const p = offWay(path, along + d, aside);
       if (FORESEE.some((t) => Math.hypot(o.x + o.vx * t - p.x, o.z + o.vz * t - p.z) < half.x + o.w + SIDE_ROOM)) {
-        gap = d - half.z - o.l;
+        gap = d - half.z - o.l - (o.pass ? BODY_ROOM : 0);
         break;
       }
     }
@@ -133,11 +164,12 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
  * speed by the least of `cruise`, the bends ahead, the way's end and the gap ahead (Gipps: it stops
  * `STOP_GAP` short), by throttle and brake; the air brake on once it should stand.
  */
-export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number): DriveInput => {
+export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0): DriveInput => {
   const v = forwardSpeed(car);
   const speed = Math.abs(v);
-  const look = Math.min(LOOK.most, LOOK.least + LOOK.per * speed);
-  const target = poseOn(path, along + look);
+  // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
+  const look = aside !== 0 && cruise <= PASS_SPEED ? PASS_LOOK : Math.min(LOOK.most, LOOK.least + LOOK.per * speed);
+  const target = offWay(path, along + look, aside);
   const yaw = attitude(car.q).yaw;
   const want = Math.atan2(target.x - car.pos.x, target.z - car.pos.z);
   const alpha = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
@@ -159,4 +191,50 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
     steer,
     handbrake: stand,
   };
+};
+
+/**
+ * The side offset from its way of the nearest body in its way or beside it, from beside its middle to
+ * `reach` ahead (the traffic's `beside`); null with none. Read along the way `aside` off it.
+ */
+const bodyBy = (car: CarState, path: LanePath, along: number, aside: number, obstacles: readonly Obstacle[]): { lat: number; w: number } | null => {
+  const half = bodySpec(car.model).half;
+  const v = Math.max(0, forwardSpeed(car));
+  const reach = half.z + 6 + BODY_ROOM + (v * v) / (2 * BRAKE);
+  const here = poseOn(path, along);
+  let near: { lat: number; w: number; fwd: number } | null = null;
+  for (const o of obstacles) {
+    if (!o.pass) continue;
+    const fwd = (o.x - here.x) * here.tx + (o.z - here.z) * here.tz;
+    // Across the way where it is (the way bends).
+    const by = poseOn(path, along + Math.max(0, fwd));
+    const lat = (o.x - by.x) * by.tz - (o.z - by.z) * by.tx;
+    if (fwd < -half.z - o.l || fwd > reach || Math.abs(lat - aside) >= half.x + o.w + PASS_ROOM) continue;
+    if (!near || fwd < near.fwd) near = { lat, w: o.w, fwd };
+  }
+  return near;
+};
+
+/**
+ * One step of going round a body (the traffic's `PASS_AFTER`): held up by one `PASS_AFTER` s (standing
+ * short of it, with nothing else nearer on its way), its way steps aside away from it as far as it takes
+ * to leave `PASS_ROOM`, and stays there till past it; then back onto the way. The most it may drive
+ * meanwhile (m/s): `PASS_SPEED` going by a body, else Infinity.
+ */
+export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], dt: number): number => {
+  const gap = gapAhead(car, path, along, obstacles, st.aside);
+  const held = Math.abs(forwardSpeed(car)) < 0.5 && gap < STOP_GAP + HELD_SLACK && gap < gapAhead(car, path, along, obstacles.filter((o) => !o.pass), st.aside);
+  const by = bodyBy(car, path, along, st.aside, obstacles);
+  if (held) st.blocked += dt;
+  else if (!(st.blocked > PASS_AFTER && by !== null)) st.blocked = Math.max(0, st.blocked - dt);
+  let target = 0;
+  const passing = st.blocked > PASS_AFTER && by !== null;
+  if (passing) {
+    // Round it on the side away from it as it stands now (once aside, it keeps that side), as far as it takes.
+    const clear = bodySpec(car.model).half.x + by.w + PASS_ROOM;
+    target = Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, by.lat - st.aside >= 0 ? by.lat - clear : by.lat + clear));
+  }
+  const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
+  if (st.blocked > PASS_AFTER || by === null) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
+  return passing ? PASS_SPEED : Infinity;
 };

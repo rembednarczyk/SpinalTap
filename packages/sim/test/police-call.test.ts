@@ -9,6 +9,8 @@ import { closeCrime } from "../src/world/street-crimes";
 import { lanePose } from "../src/world/traffic";
 import { inPlayerView } from "../src/systems/crime-system";
 import { ownCarToEnter } from "../src/systems/vehicle-system";
+import { nextCarId } from "../src/world/vehicle/saved-cars";
+import { newCar } from "../src/world/vehicle/state";
 import { teleportPlayer } from "./helpers";
 
 /*
@@ -96,6 +98,29 @@ const answer = (sim: Simulation, ahead: number, until: PoliceStage | "released",
   }
   off();
   return { ...out, worst, call };
+};
+
+/**
+ * She at `at` faces the unit's car `steps` steps (her back to it in those `away` says): the most its car
+ * moves in a step she faces it (gone, or back somewhere else, is Infinity), the steps her place is inside
+ * its footprint (her radius round it) and where it was last.
+ */
+const watchIt = (sim: Simulation, at: Vec3, steps: number, away: (i: number) => boolean): { jump: number; inside: number; last: Vec3 | null } => {
+  const half = { x: 2.24 / 2 + 0.38, z: 4.6 / 2 + 0.38 };
+  let [jump, inside] = [0, 0];
+  let last: Vec3 | null = null;
+  for (let i = 0; i < steps; i++) {
+    if (last) teleportPlayer(sim, { ...at }, Math.atan2(last.x - at.x, last.z - at.z) + (away(i) ? Math.PI : 0));
+    sim.step();
+    const c = unitCar(sim);
+    if (!away(i) && last) jump = Math.max(jump, c ? Math.hypot(c.position.x - last.x, c.position.z - last.z) : Infinity);
+    if (!c) continue;
+    const [dx, dz] = [at.x - c.position.x, at.z - c.position.z];
+    const [tx, tz] = [Math.sin(c.yaw), Math.cos(c.yaw)];
+    if (Math.abs(dx * tx + dz * tz) < half.z && Math.abs(dx * tz - dz * tx) < half.x) inside++;
+    last = { ...c.position };
+  }
+  return { jump, inside, last };
 };
 
 describe("Tessen's patrol cars on calls (ADR-0116 stage 5a)", () => {
@@ -195,7 +220,7 @@ describe("Tessen's patrol cars on calls (ADR-0116 stage 5a)", () => {
 
   it("does not stand for good before what lies on its lane: out of her sight it gets by (seed 3)", () => {
     // She stands on its lane 40 m ahead of it, her back to it, as a body lying there would (ADR-0119 E0):
-    // it stops short of her with no throttle; after a while stuck, unseen, it drives on with no body.
+    // it stops short of her with no throttle, then goes round her as the traffic does (G-1164).
     const sim = game(3, "off");
     const patrol = patrolOnStreet(sim);
     const s = patrol.vehicle!.s;
@@ -208,6 +233,61 @@ describe("Tessen's patrol cars on calls (ADR-0116 stage 5a)", () => {
       stage = sim.session.police.units[0]?.stage;
     }
     expect(stage).toBe("arrive");
+  });
+
+  it("held up by her on its lane in her sight, it goes round her, and does not vanish at her first glance away (G-1164; median of seeds 3, 5, 9)", () => {
+    // She stands on its lane 40 m ahead of it and watches it 12 s (it stood more than 6 s short of her
+    // before the fix), looks away one step, then watches it 3 s more. As the traffic, it goes round her.
+    const runs = [3, 5, 9].map((seed) => {
+      const sim = game(seed, "off");
+      const s = patrolOnStreet(sim).vehicle!.s;
+      const p = lanePose(ROUTE, s + 90, 5);
+      const her = lanePose(ROUTE, s + 40, 0);
+      const at = ground(her.x, her.z, 0.05);
+      teleportPlayer(sim, { ...at }, her.yaw + Math.PI);
+      const me = sim.player()!.id;
+      let blows = 0;
+      const off = sim.bus.on("DamageDealt", (e) => {
+        if (e.sourceId === patrolId(GRAFA.unit) && e.targetId === me) blows++;
+      });
+      callPolice(sim.session.police, ground(p.x, p.z, 0), 60);
+      const seen = watchIt(sim, at, 15 * 60, (i) => i === 12 * 60);
+      off();
+      const past = seen.last ? (seen.last.x - at.x) * her.tx + (seen.last.z - at.z) * her.tz : -Infinity;
+      return { ...seen, blows, past };
+    });
+    // A car moves some 0.2 m in a step at its 11 m/s.
+    expect(median(runs.map((r) => r.jump))).toBeLessThan(1);
+    expect(median(runs.map((r) => r.inside))).toBe(0);
+    expect(median(runs.map((r) => r.blows))).toBe(0);
+    expect(median(runs.map((r) => r.past))).toBeGreaterThan(0);
+  });
+
+  it("stuck before a car across its lane, it keeps its body at her glance away and gives it up only a while out of her sight (G-1164; median of seeds 3, 5, 9)", () => {
+    // A car stands across its lane 40 m ahead; she stands past it, 6 m off the lane, and watches the unit
+    // 11 s (stuck more than 6 s), looks away one step, watches it 2 s more, then looks away for good.
+    const runs = [3, 5, 9].map((seed) => {
+      const sim = game(seed, "off");
+      const s = patrolOnStreet(sim).vehicle!.s;
+      const p = lanePose(ROUTE, s + 90, 5);
+      const across = lanePose(ROUTE, s + 40, 0);
+      const c = ground(across.x, across.z, 0);
+      const yaw = across.yaw + Math.PI / 2;
+      sim.world.add({ id: nextCarId(sim.world), position: { ...c }, prevPosition: { ...c }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: newCar("sedan", c.x, c.y, c.z, yaw) });
+      const her = lanePose(ROUTE, s + 50, -6);
+      const at = ground(her.x, her.z, 0.05);
+      teleportPlayer(sim, { ...at }, her.yaw + Math.PI);
+      callPolice(sim.session.police, ground(p.x, p.z, 0), 60);
+      const seen = watchIt(sim, at, 13 * 60, (i) => i === 11 * 60);
+      const bodied = unitCar(sim) !== undefined;
+      teleportPlayer(sim, { ...at }, her.yaw);
+      for (let i = 0; i < 2 * 60; i++) sim.step();
+      return { ...seen, bodied, gone: unitCar(sim) === undefined };
+    });
+    expect(median(runs.map((r) => r.jump))).toBeLessThan(1);
+    expect(runs.map((r) => r.bodied)).toEqual([true, true, true]);
+    // Out of her sight past `UNSEEN_AFTER` (1.5 s), it drives on with no body.
+    expect(runs.map((r) => r.gone)).toEqual([true, true, true]);
   });
 
   it("a car on a call is none of hers to get into, and stands still while it secures the place", () => {
