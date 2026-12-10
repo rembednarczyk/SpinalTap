@@ -3037,13 +3037,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut z (414,-10) na płd.-zach. i z (404,-10) na płn.-wsch.: wysokość ciała w ślizgu nie skacze ponad 0,5 m na metr
-
-### G-1206 Ślizg potrąconego bez grawitacji na zboczu
-- Ważność: S4 · Zasięg: rzuty na zboczach do 0,5 m/m
-- Opis: Z G-1197: ślizg trzyma ciało na podłodze bez składowej ciężaru wzdłuż zbocza: pod górę nie hamuje szybciej, w dół nie przyspiesza. Było przed G-1197.
-- Status: w PR #1565: ślizg z ciężarem wzdłuż zbocza (Coulomb na równi), wznios > 1:1 na kroku to stopień; zbocze 0,3: płasko 5,45 m, w dół 12,05 m, w górę 3,94 m; złoty hash bez zmian; weryfikacja w toku; wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzut w dół zbocza 0,3 m/m sięga dalej niż ten sam rzut na płaskim, w górę krócej
+- Po G-1206 (#1565, v1565 runda 2): ślizg płaci za wznios, więc rzuty ze szczeliny przy P-1 (404,-10 a1 s7; 414,-10 a3 s7) nie skaczą już w ślizgu (skoki >0,5 m/m 3 -> 0), ale ciało leży na krawędzi placu (y ok. -0,9) zamiast na dnie wykopu (y -4,96 na main), czyli 4 m wyżej. Przyczyna zostaje: wypchnięcie przez ścianę rampy (hitWall) i wyskok 1,4 m w locie przy lądowaniu.
 
 ### G-1207 Ciało w podziemiu płycej niż ok. 1,8 m pod podłogą, którą widzą jego końce, dostaje cios koła z góry
 - Ważność: S4 · Zasięg: ciała w pomieszczeniach pod ziemią (GroundVault) z płytkim przykryciem; jedyne takie miejsce: przepust W-3 x 2495-2509, z 406-408 (przykrycie 1,6 m)
