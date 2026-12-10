@@ -181,7 +181,7 @@ describe("the patrol cars' graph and searches over the map tiles (ADR-0115 B3c6b
     // Near the point, where the player is and the calls come, every search answers as main: the ring holds what they read.
     expect(counts).toMatchObject({ routes: 256, routesNamed: 0, back: 16, backNamed: 0, calls: 24, callsNamed: 0 });
     // From the beats far off, some ways cross tiles not in: an error naming one, as the graph's reads above.
-    expect(counts.far + counts.farNamed).toBe(4 * patrolBeats().length);
+    expect(counts.far! + counts.farNamed!).toBe(4 * patrolBeats().length);
     expect(counts.farNamed).toBeGreaterThan(0);
     // The rest of the tiles come in: the same graph, read again, is the city's whole.
     for (const t of INDEX.tiles) if (!net.has(t.id)) net.enter(t.id, LAYERS.get(t.id));
