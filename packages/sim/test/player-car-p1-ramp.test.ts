@@ -5,7 +5,8 @@ import { P1, P1_RAMP, p1DriveFloor, p1RampCeiling, p1RampY } from "../src/conten
 import { groundY } from "../src/content/lublin/terrain";
 import { BREAK_IN_PROMPT } from "../src/world/vehicle/break-in";
 import { type CarState, newCar } from "../src/world/vehicle/state";
-import { sedanBeside, teleportPlayer } from "./helpers";
+import { placeEntity } from "../src/world/vehicle/world-car";
+import { carAt, sedanBeside, teleportPlayer } from "./helpers";
 
 /**
  * The player's car down the ramp to Alchemia's P-1 and on its floor (G-1016, the user's report of
@@ -35,11 +36,11 @@ const atTheWheel = (): { sim: Simulation; car: Car } => {
   return { sim, car };
 };
 
-/** Her car put at (x, z) heading `yaw`, standing on `floor`. */
+/** Her car put at (x, z) heading `yaw`, standing on the floor it drives on seen from `floor` (G-1168). */
 const place = (sim: Simulation, car: Car, x: number, z: number, yaw: number, floor: number): void => {
   teleportPlayer(sim, { x, y: floor, z }, yaw);
-  car.car = newCar("sedan", x, floor, z, yaw);
-  car.position = { x, y: floor, z };
+  car.car = carAt(sim, "sedan", x, z, yaw, floor);
+  placeEntity(car, car.car);
 };
 
 /** Where she drives along the ramp (between its ends and walls): the ramp's surface; else null. */
