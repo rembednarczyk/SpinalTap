@@ -19,7 +19,7 @@ import type { CarGround } from "./suspension";
  */
 
 /** Coulomb friction of the body sliding on the ground (a bumper on asphalt or turf; Bullet's default). */
-const SCRAPE = 0.5;
+export const SCRAPE = 0.5;
 
 /**
  * Ground more than this over a point is not ground the body meets but a wall's far side (the earth

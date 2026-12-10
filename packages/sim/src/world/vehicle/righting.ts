@@ -1,8 +1,9 @@
 import { type BodySpec, type VehicleSpec, vehicleSpec } from "@seki/core";
 import { DRIVE_OVER, GRAVITY, restHeight } from "./body";
-import { UPRIGHT, bodyUnder } from "./body-ground";
+import { SCRAPE, UPRIGHT, bodyUnder } from "./body-ground";
+import { driven } from "./drivetrain";
 import { FORWARD, type Quat, UP, type V3, dot, fromYaw, length, qmul, scale, slerp, toWorld, v3 } from "./frame";
-import type { CarState, Righting } from "./state";
+import { type CarState, type Righting, isFront } from "./state";
 import { type CarGround, groundNormal } from "./suspension";
 
 /*
@@ -71,20 +72,56 @@ const eased = (t: number): number => {
  */
 const BEARS = 0.75;
 
-/** Its body, not its wheels, bears its weight: high-centred on a ledge's edge or bridging a step (G-1198 round 2). Not on repulsors. */
-const highCentred = (car: CarState, up: number): boolean =>
-  !car.hover && car.wheels.reduce((sum, w) => sum + w.load, 0) < BEARS * GRAVITY * vehicleSpec(car.model).mass * up;
+/** The weight its wheels carry (N). */
+const carried = (car: CarState): number => car.wheels.reduce((sum, w) => sum + w.load, 0);
+
+/**
+ * Its body bears its weight (its wheels carry less than `BEARS` of it) and its wheels cannot drag it off
+ * (G-1198 round 2, G-1201; not on repulsors): a wheel hangs free (its floor on a ledge's edge, or
+ * bridging a step), or the grip of its driven wheels (the tyres' peak, the rear's wider) is less than its
+ * body's scrape (`SCRAPE` of the rest; its floor on a ridge between its wheels, they carried 28% of it).
+ * With a wheel on a block whose corner bore its floor (G-1201) its wheels carried 51-64% of it, as little
+ * as a van's bridging a step, but its driven wheels' grip was some 1.5 times its floor's scrape: it
+ * drove off the block on its own.
+ */
+const highCentred = (car: CarState, up: number): boolean => {
+  const spec = vehicleSpec(car.model);
+  const weight = GRAVITY * spec.mass * up;
+  const wheels = carried(car);
+  if (car.hover || wheels >= BEARS * weight) return false;
+  if (car.wheels.some((w) => w.contact === null)) return true;
+  const t = spec.tyre;
+  const grip = car.wheels.reduce((sum, w, i) => (driven(spec, i) ? sum + w.load * t.longitudinal.d * (isFront(i) ? 1 : t.rearGrip) : sum), 0);
+  return grip < SCRAPE * (weight - wheels);
+};
+
+/** A pedal pressed past this (0..1) drives it; slower than this (m/s) under it, it gets nowhere. */
+const PRESSED = { pedal: 0.1, v: 0.2 } as const;
+
+/**
+ * Its driver presses a pedal (throttle, or the brake that reverses it) and it gets nowhere, its body
+ * bearing its weight (G-1201): its wheels' grip was more than its body's scrape (`highCentred`), but
+ * the edge of a block under its floor caught its floor as it moved.
+ */
+const pushedInVain = (car: CarState, up: number): boolean =>
+  !car.hover &&
+  Math.max(car.controls.throttle, car.controls.brake) > PRESSED.pedal &&
+  length(car.vel) < PRESSED.v &&
+  carried(car) < BEARS * GRAVITY * vehicleSpec(car.model).mass * up;
 
 /**
  * It lies on its side or its roof, or leans on its body with a wheel off the ground, or its body bears
- * its weight (`highCentred`): it does not stand on its wheels. The last is the racing game's stuck
- * check ("unstuck", the car that cannot move put back on the track); unlike its test of no progress
- * under throttle, the body's load is read, so a car nobody drives is turned off the ledge as well,
- * and it is turned to the nearest spot that fits as an overturned car is, not reset to a checkpoint.
+ * its weight and its wheels cannot drag it off (`highCentred`) or its driver gets nowhere under a pedal
+ * (`pushedInVain`): it does not stand on its wheels. The last two are the racing game's stuck check
+ * ("unstuck", the car that cannot move put back on the track, its test no progress under throttle).
+ * Unlike the games', it reads the body's load and its driven wheels' grip besides, so a car nobody
+ * drives (no throttle to read) is turned off a ledge as well; its progress is its speed all through
+ * the wait, not a distance over it (no point where the wait began to save); and it is turned to the
+ * nearest spot that fits as an overturned car is, not reset to a checkpoint.
  */
 export const overturned = (car: CarState): boolean => {
   const up = toWorld(car.q, UP).y;
-  return up < TILT || (up < LEAN && car.wheels.some((w) => w.contact === null)) || highCentred(car, up);
+  return up < TILT || (up < LEAN && car.wheels.some((w) => w.contact === null)) || highCentred(car, up) || pushedInVain(car, up);
 };
 
 /** Its heading: where its front points, or on its nose or its tail where its roof does. */

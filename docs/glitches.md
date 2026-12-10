@@ -3010,13 +3010,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1201 Obrót „unstuck” wyzwala się dla auta z jednym kołem na stopniu 0,3 m, które samo by wyjechało
-- Ważność: S4 · Zasięg: auto prawie nieruchome z jednym kołem na stopniu albo bloku 0,3 m; auto pełznące poniżej 0,5 m/s
-- Opis: Z weryfikacji G-1198 (v1549, runda 2): wykrycie utknięcia bierze nacisk kół < 0,75·m·g·up (BEARS) i prędkość < 0,5 m/s (STILL.v). Jedno koło na bloku 0,3 m daje nacisk 53-66%, więc wszystkie 4 modele dostają po 3 s obrót na koła (1-2 razy) i przesuwają się o 0,3-0,6 m, choć wstecz wyjechałyby same. Auto pełznące poniżej 0,5 m/s też dostaje obrót. Podwójny obrót wystąpił w 22/54 przypadków sondy. Kandydat: test postępu pod gazem albo nacisk tylko kół napędzanych zamiast samego nacisku.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: jedno koło na stopniu 0,3 m, gaz wstecz: auto wyjeżdża bez obrotu na koła; pas 0,3 m między kołami nadal daje obrót, trzy kursy
-
 ### G-1202 Szukanie miejsca obrotu na koła patrzy tylko na ziemię, auto przy stopniu obok budynku może wylądować w bryle
 - Ważność: S4 · Zasięg: auto obracane na koła albo zdejmowane z podwozia przy murku, donicy, budynku
 - Opis: Z weryfikacji G-1198 (v1549): szukanie miejsca obrotu i test drogi biorą tylko heightAt; bryły i budynki odpycha potem collideSolids w vehicle-system. Mechanizm sprzed G-1198, ale od G-1198 obrót wyzwala się w większej liczbie sytuacji (auto na podwoziu przy stopniu), z przesunięciem do 2,5-5 m. Niesprawdzone w przeglądarce.
@@ -3065,6 +3058,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (teoretyczne)
 - Pakiet właściciela: sim
 - Test przyjęcia: ciało na skrzyni 1 m wystające 0,5 m poza nią: auto obok skrzyni nie dostaje ciosu
+
+### G-1209 Obrót „unstuck” pod gazem stawia auto 0,5 m od bloku, na który kierowca wjeżdża znowu
+- Ważność: S4 · Zasięg: auto z kołem na bloku 0,3 m pchane gazem w przód
+- Opis: Z G-1201: auto, którego podłoga zaczepia o blok, dostaje obrót po 3 s pedału bez postępu, ale najbliższe pasujące miejsce leży 0,5 m dalej (fitsAt próbkuje 8 punktów obrysu, blok pod autem niewidoczny), więc przy wciśniętym gazie wjeżdża na blok znowu. Sonda 96 przypadków, gaz 0,3, 12 s: utknięte 19 (main 14, wszystkie 14 utykają dalej; 5 nowych wychodziło na main tylko dzięki fałszywemu obrotowi G-1201, z poprawką wyjeżdżają wstecz). Próbkowanie wnętrza obrysu 5x5 daje tylko 19 -> 17. Auto prowadzone przy stałym słabym gazie wpada w pętlę: obrót co ok. 3-4 s i powrót na blok (limit prób gaveUp nie dotyczy auta prowadzonego; v1561).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: blok 0,3 m pod kołem FR, gaz 0,3 przez 12 s, 4 modele, trzy ziarna: auto po jednym obrocie odjeżdża > 3 m (mediana)
+
+### G-1210 Auto obrócone na koła przy krawędzi uskoku stacza się przez nią znowu i dostaje drugi obrót
+- Ważność: S4 · Zasięg: auto zdjęte z krawędzi uskoku na ziemi pochylonej ku krawędzi, kierowca bez hamulca
+- Opis: Z G-1201 (sonda v1549, ziemia miasta 70,-50 z uskokiem 1,5/3 m): w 21 z 54 przypadków auto po pierwszym obrocie stoi ok. 1,9 m od krawędzi na spadku ok. 4% w jej stronę, stacza się (bez hamulca) i zawisa przodem za krawędzią, potem drugi obrót. Bez zmiany przez G-1201.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: ta sama sonda: jeden obrót w 54/54 przypadkach, auto stoi po nim na kołach
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
