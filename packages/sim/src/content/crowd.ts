@@ -12,6 +12,7 @@ import { SEAT_SPOTS } from "./crowd-seats";
 import { offKerbParks, onKerbPark } from "./crowd-kerb-parks";
 import { offBarriers } from "./crowd-barriers";
 import type { CrowdSpot } from "./crowd-spot";
+import type { LublinChunkData } from "./lublin/types";
 import { perTilePieces, trafficNet } from "./traffic-source";
 import { streetSegments } from "./traffic-ramp";
 import { FOODHALL_CROWD, PARKING_CROWD } from "./alchemia/crowd";
@@ -243,36 +244,35 @@ const polyLength = (line: readonly Pt[]): number => line.reduce((s, p, i) => (i 
  * Przedmieście and Stare Miasto, loops round its longest deptak, square and alley lines that
  * stay clear of the walls (a narrower loop where the wide one touches a wall).
  */
-const streetLanes = (): CrowdLane[] =>
-  MAP_CHUNKS.filter((c) => c.district === "shinsekai-7" || c.district === "kanal").flatMap((c) => {
-    const lines = c.streets
-      .filter((st) => st.kind === "pedestrian" || st.kind === "living_street")
-      .map((st) => {
-        const pts: Pt[] = [];
-        for (let i = 0; i + 1 < st.line.length; i += 2) pts.push([st.line[i] as number, st.line[i + 1] as number]);
-        return pts;
-      })
-      .filter((pts) => pts.length >= 2 && polyLength(pts) >= MIN_LANE_LENGTH)
-      .sort((a, b) => polyLength(b) - polyLength(a));
-    const out: CrowdLane[] = [];
-    // The deptak and the Rynek (ADR-0050): more routes, two side by side on a wide street.
-    const busy = BUSY_CHUNKS.has(c.id);
-    for (const line of lines) {
-      const used: number[] = [];
-      for (const half of LANE_HALVES) {
-        if (out.length >= (busy ? BUSY_LANES_PER_CHUNK : LANES_PER_CHUNK) || used.length >= (busy ? 2 : 1)) break;
-        if (used.some((u) => Math.abs(u - half) < 1.4)) continue;
-        const loop = weave(loopAround(line, half));
-        if (!clearLoop(loop)) continue;
-        // Where the deptak's end meets a street, its walkers turn back at the kerb.
-        const run = clearRun(loop);
-        if (!run) continue;
-        out.push({ id: `${c.id}-${out.length}`, chunk: c.id, points: run });
-        used.push(half);
-      }
+const streetLanesOf = (c: LublinChunkData): CrowdLane[] => {
+  const lines = c.streets
+    .filter((st) => st.kind === "pedestrian" || st.kind === "living_street")
+    .map((st) => {
+      const pts: Pt[] = [];
+      for (let i = 0; i + 1 < st.line.length; i += 2) pts.push([st.line[i] as number, st.line[i + 1] as number]);
+      return pts;
+    })
+    .filter((pts) => pts.length >= 2 && polyLength(pts) >= MIN_LANE_LENGTH)
+    .sort((a, b) => polyLength(b) - polyLength(a));
+  const out: CrowdLane[] = [];
+  // The deptak and the Rynek (ADR-0050): more routes, two side by side on a wide street.
+  const busy = BUSY_CHUNKS.has(c.id);
+  for (const line of lines) {
+    const used: number[] = [];
+    for (const half of LANE_HALVES) {
+      if (out.length >= (busy ? BUSY_LANES_PER_CHUNK : LANES_PER_CHUNK) || used.length >= (busy ? 2 : 1)) break;
+      if (used.some((u) => Math.abs(u - half) < 1.4)) continue;
+      const loop = weave(loopAround(line, half));
+      if (!clearLoop(loop)) continue;
+      // Where the deptak's end meets a street, its walkers turn back at the kerb.
+      const run = clearRun(loop);
+      if (!run) continue;
+      out.push({ id: `${c.id}-${out.length}`, chunk: c.id, points: run });
+      used.push(half);
     }
-    return out;
-  });
+  }
+  return out;
+};
 
 /** Squares this large (m²) get loops of their own: Plac Litewski, Plac Łokietka, the Rynek. */
 const SQUARE_AREA = 1500;
@@ -299,42 +299,41 @@ const ringArea = (ring: readonly Pt[]): number => Math.abs(ring.reduce((s, p, i)
  * lane reaches them): the square's outline drawn in towards its middle, kept only where it stays
  * clear of the walls, the furniture and the fountains' water.
  */
-const squareLanes = (): CrowdLane[] =>
-  MAP_CHUNKS.filter((c) => c.district === "shinsekai-7" || c.district === "kanal").flatMap((c) => {
-    const water = c.ground.filter((g) => g.surface === "water" || g.surface === "basin").map((g) => ringOf(g.outline));
-    const dry = (loop: readonly Pt[]) => loop.every(([x, z]) => !water.some((w) => pointInPairRingEvenOdd(x, z, w)));
-    // The squares and alleys as mapped, not as the partition cut them (`walkAreas`).
-    const squares = (c.walkAreas ?? [])
-      .filter((g) => g.surface === "square")
-      .map((g) => ringOf(g.outline))
-      .filter((r) => r.length >= 3 && ringArea(r) >= SQUARE_AREA)
-      .sort((a, b) => ringArea(b) - ringArea(a));
-    // The squares' alleys: a path's band is already a loop up one side and back down the other.
-    const alleys = (c.walkAreas ?? [])
-      .filter((g) => g.surface === "footway")
-      .map((g) => ringOf(g.outline))
-      .filter((r) => r.length >= 4 && ringArea(r) >= ALLEY_AREA)
-      .sort((a, b) => ringArea(b) - ringArea(a));
-    const out: CrowdLane[] = [];
-    for (const ring of alleys) {
+const squareLanesOf = (c: LublinChunkData): CrowdLane[] => {
+  const water = c.ground.filter((g) => g.surface === "water" || g.surface === "basin").map((g) => ringOf(g.outline));
+  const dry = (loop: readonly Pt[]) => loop.every(([x, z]) => !water.some((w) => pointInPairRingEvenOdd(x, z, w)));
+  // The squares and alleys as mapped, not as the partition cut them (`walkAreas`).
+  const squares = (c.walkAreas ?? [])
+    .filter((g) => g.surface === "square")
+    .map((g) => ringOf(g.outline))
+    .filter((r) => r.length >= 3 && ringArea(r) >= SQUARE_AREA)
+    .sort((a, b) => ringArea(b) - ringArea(a));
+  // The squares' alleys: a path's band is already a loop up one side and back down the other.
+  const alleys = (c.walkAreas ?? [])
+    .filter((g) => g.surface === "footway")
+    .map((g) => ringOf(g.outline))
+    .filter((r) => r.length >= 4 && ringArea(r) >= ALLEY_AREA)
+    .sort((a, b) => ringArea(b) - ringArea(a));
+  const out: CrowdLane[] = [];
+  for (const ring of alleys) {
+    if (out.length >= SQUARE_LANES_PER_CHUNK) break;
+    const loop = offKerbParks(offBarriers(weave(ring)));
+    // An alley that touches a wall, a block or the road somewhere is still walked where it is clear.
+    const walk = clearRun(loop);
+    if (walk && dry(walk)) out.push({ id: `${c.id}-square-${out.length}`, chunk: c.id, points: walk });
+  }
+  for (const ring of squares) {
+    const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length;
+    const cz = ring.reduce((s, p) => s + p[1], 0) / ring.length;
+    for (const k of SQUARE_INSETS) {
       if (out.length >= SQUARE_LANES_PER_CHUNK) break;
-      const loop = offKerbParks(offBarriers(weave(ring)));
-      // An alley that touches a wall, a block or the road somewhere is still walked where it is clear.
+      const loop = offKerbParks(offBarriers(weave(ring.map(([x, z]) => [cx + (x - cx) * k, cz + (z - cz) * k] as const))));
       const walk = clearRun(loop);
       if (walk && dry(walk)) out.push({ id: `${c.id}-square-${out.length}`, chunk: c.id, points: walk });
     }
-    for (const ring of squares) {
-      const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length;
-      const cz = ring.reduce((s, p) => s + p[1], 0) / ring.length;
-      for (const k of SQUARE_INSETS) {
-        if (out.length >= SQUARE_LANES_PER_CHUNK) break;
-        const loop = offKerbParks(offBarriers(weave(ring.map(([x, z]) => [cx + (x - cx) * k, cz + (z - cz) * k] as const))));
-        const walk = clearRun(loop);
-        if (walk && dry(walk)) out.push({ id: `${c.id}-square-${out.length}`, chunk: c.id, points: walk });
-      }
-    }
-    return out;
-  });
+  }
+  return out;
+};
 
 /**
  * A point `along` metres up Alchemia's west fence line (OSM way 783241007, from (406.1, 65.3)
@@ -377,8 +376,15 @@ const SET_PIECE_LANES: readonly CrowdLane[] = [
 /** What the crowd keeps clear of: every solid a body meets (G-1036). */
 export { bodyClearance as furnitureClearance };
 
+/** The chunks whose streets and squares the crowd walks: Krakowskie Przedmieście's and the Old Town's (ADR-0045). */
+const walked = (c: LublinChunkData): boolean => c.district === "shinsekai-7" || c.district === "kanal";
+/** A chunk's own lanes along its streets and across its squares, as `crowdLanes` lays them, from it alone (ADR-0115 B3c5c3, W5b). */
+export const chunkCrowdLanes = (c: LublinChunkData): readonly CrowdLane[] => (walked(c) ? [...streetLanesOf(c), ...squareLanesOf(c)] : []);
 /** The crowd's lanes, laid on first use (ADR-0114 E1b); the content's own loops read the plain array. */
-export const crowdLanes: () => readonly CrowdLane[] = lazy(() => [...streetLanes(), ...squareLanes(), ...SET_PIECE_LANES]);
+export const crowdLanes: () => readonly CrowdLane[] = lazy(() => {
+  const chunks = MAP_CHUNKS.filter(walked);
+  return [...chunks.flatMap(streetLanesOf), ...chunks.flatMap(squareLanesOf), ...SET_PIECE_LANES];
+});
 /** `crowdLanes()` as an array, for the readers outside the content. */
 export const CROWD_LANES: readonly CrowdLane[] = lazyArray(crowdLanes);
 
