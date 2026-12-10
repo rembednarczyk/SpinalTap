@@ -33,6 +33,8 @@ import { addDoors, loadEntrances } from "./props-doors.ts";
 import { buildingAddresses } from "./props-addresses.ts";
 import type * as CrowdClear from "./crowd-clear.ts";
 import { type FiguresOut, addFigures } from "./props-figures.ts";
+import type * as TrafficBake from "./traffic-bake.ts";
+import type { TrafficNet } from "./traffic-layer.ts";
 
 /**
  * The city's chunks from the tiles, in before the module runner loads any module of the city
@@ -174,3 +176,11 @@ export const buildProps = async (extra: readonly Plugin[] = []): Promise<BuiltPr
     doorWalls: { walls: doorWalls.length, boards: doorWalls.reduce((n, w) => n + w.boards.length, 0) },
   };
 };
+
+/**
+ * The street's traffic net over the furniture of this run (ADR-0115 B3c5b): the game's own code through the module
+ * runner, as the furniture's rules read it (G-745: never the committed table). The net reads the bus stops among the
+ * furniture, so it is baked after it.
+ */
+export const trafficOver = async (built: Pick<BuiltProps, "byChunk" | "sitesText">, extra: readonly Plugin[] = []): Promise<TrafficNet> =>
+  (await runWith<typeof TrafficBake>("tools/osm-import/src/traffic-bake.ts", built.byChunk, built.sitesText, extra)).trafficNet();

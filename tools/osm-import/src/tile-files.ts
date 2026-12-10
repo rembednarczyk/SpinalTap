@@ -1,7 +1,8 @@
 /**
  * The map's tiles on disk (ADR-0114 E1a): `packages/app/public/map`, a file per tile and layer
  * (`<id>.chunks.json` and its cut for the city map `<id>.map.json` by `pnpm osm:build`, ADR-0115 B3;
- * `<id>.props.json` by `pnpm osm:props`) and the index
+ * `<id>.props.json` and the traffic's net baked over it, `<id>.traffic.json` and the table of routes
+ * `traffic-routes.json` by `pnpm osm:props`, ADR-0115 B3c5b) and the index
  * (`index.json`). JSON in the line format git merges as text (decision of 16.11, `emit.ts`): every
  * element of a list one line, the terrain's heights one grid row per line, a piece of furniture
  * one line. Native node only (no `@seki/*` import), as the generators and the tests' processes of
@@ -10,15 +11,29 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
-import { MAP_TILE_FORMAT, MAP_TILE_LAYERS, MAP_TILE_SIZE, type MapTileEntry, type MapTileIndex, type MapTileLayer, type MapTileSyncPort, mapTileAt, mapTileId } from "../../../packages/core/src/ports/map-tile-port.ts";
+import {
+  MAP_TILE_FORMAT,
+  MAP_TILE_LAYERS,
+  MAP_TILE_SIZE,
+  MAP_TRAFFIC_ROUTES_FILE,
+  type MapTileEntry,
+  type MapTileIndex,
+  type MapTileLayer,
+  type MapTileSyncPort,
+  mapTileAt,
+  mapTileId,
+} from "../../../packages/core/src/ports/map-tile-port.ts";
 import { mapChunkOf } from "../../../packages/sim/src/content/lublin/map-layer.ts";
 import type { LublinChunkData, LublinMapChunkData, LublinPropTable } from "../../../packages/sim/src/content/lublin/types.ts";
 import { REPO } from "./paths.ts";
 import { CHECK, staleTables, writeTable } from "./table-write.ts";
+import { type RouteTable, type TrafficTile, routeTableText, trafficLayerJson } from "./traffic-layer.ts";
 
 /** Where the game serves the tiles from (`fetch("map/…")`) and the tests read them. */
 export const MAP_DIR = join(REPO, "packages/app/public/map");
 export const INDEX_FILE = join(MAP_DIR, "index.json");
+/** The traffic's table of routes beside the index (ADR-0115 B3c5b). */
+export const routesFile = (dir = MAP_DIR): string => join(dir, MAP_TRAFFIC_ROUTES_FILE);
 export const layerFile = (id: string, layer: MapTileLayer, dir = MAP_DIR): string => join(dir, `${id}.${layer}.json`);
 
 /** What the data is made of and under which licences (the tables' header, as a field: JSON has no comments). */
@@ -81,6 +96,16 @@ const mapChunkJson = (c: LublinMapChunkData): string =>
 /** The `map` layer of a tile (ADR-0115 B3): its chunks cut to what the city map draws and names (`mapChunkOf`). */
 export const emitMapLayer = (id: string, chunks: readonly LublinChunkData[]): string => `${head(id, "map")}"chunks":${lines(chunks.map((c) => mapChunkJson(mapChunkOf(c))))}}\n`;
 
+/** The `traffic` layer of a tile (ADR-0115 B3c5b, `traffic-layer.ts`): a piece of a route, a node, an edge a line. */
+export const emitTrafficLayer = (id: string, t: TrafficTile): string => `${head(id, "traffic")}${trafficLayerJson(t)}`;
+
+/** The traffic's table of routes as text (`traffic-routes.json`). */
+export const emitRouteTable = (table: RouteTable): string => routeTableText(table, ATTRIBUTION);
+
+/** An empty traffic layer and table: a tile, or the map, before `pnpm osm:props` bakes the net over it. */
+export const NO_TRAFFIC: TrafficTile = { pieces: [], nodes: [], edges: [] };
+export const NO_ROUTES: RouteTable = { fingerprint: { routes: "", lanes: "" }, routes: [] };
+
 /** Numbers per piece of furniture in a row: x, y, z, yaw, variant (`props-emit.ts`). */
 const STRIDE = 5;
 
@@ -129,7 +154,7 @@ export const dropOtherTiles = (layer: MapTileLayer, ids: ReadonlySet<string>, di
   }
 };
 
-const fileOf = (file: string): MapTileEntry["layers"]["chunks"] => {
+const fileOf = (file: string): MapTileIndex["routes"] => {
   const text = textOf(file);
   if (text === undefined) throw new Error(`${relative(REPO, file)}: missing; run pnpm osm:build && pnpm osm:props`);
   return { sha256: createHash("sha256").update(text).digest("hex"), bytes: Buffer.byteLength(text) };
@@ -138,7 +163,7 @@ const fileOf = (file: string): MapTileEntry["layers"]["chunks"] => {
 /** The index of the tiles, their layers' digests from the files as this run leaves them. */
 export const indexText = (tiles: readonly Omit<MapTileEntry, "layers">[], dir = MAP_DIR): string => {
   const entries = tiles.map((t) => JSON.stringify({ ...t, layers: Object.fromEntries(MAP_TILE_LAYERS.map((l) => [l, fileOf(layerFile(t.id, l, dir))])) }));
-  return `{"format":${MAP_TILE_FORMAT},"tileSize":${MAP_TILE_SIZE},\n"tiles":${lines(entries)}}\n`;
+  return `{"format":${MAP_TILE_FORMAT},"tileSize":${MAP_TILE_SIZE},\n"tiles":${lines(entries)},\n"routes":${JSON.stringify(fileOf(routesFile(dir)))}}\n`;
 };
 
 /** The tiles of the chunks in the city's order: each chunk under its centre, the tiles in the order of their first chunk. */
@@ -194,6 +219,16 @@ export const readCity = (dir = MAP_DIR, withProps = true): { readonly chunks: Lu
   for (const { chunk } of placed) if (props[chunk.id]) ordered[chunk.id] = props[chunk.id]!;
   const map = placed.map((p) => p.map);
   return { chunks: placed.map((p) => p.chunk), props: ordered, ...(map.every((m) => m !== undefined) ? { map } : {}) };
+};
+
+/** The traffic's net as the tiles hold it (ADR-0115 B3c5b): the table of routes and every tile's `traffic` layer, in the index's order. */
+export const readTraffic = (dir = MAP_DIR): { readonly table: RouteTable; readonly tiles: readonly (TrafficTile & { readonly id: string })[] } => {
+  const text = textOf(routesFile(dir));
+  if (text === undefined) throw new Error(`${relative(REPO, routesFile(dir))}: missing; run pnpm osm:props`);
+  const table = JSON.parse(text) as RouteTable & { format: number };
+  if (table.format !== MAP_TILE_FORMAT) throw new Error(`map/${MAP_TRAFFIC_ROUTES_FILE}: map tile format ${table.format}, this reader reads ${MAP_TILE_FORMAT}`);
+  const tiles = readIndex(dir).tiles.map((t) => ({ id: t.id, ...(readLayer(t.id, "traffic", dir) as unknown as TrafficTile) }));
+  return { table, tiles };
 };
 
 /** `MapTileSyncPort` over the disk: the tests' and tools' side of the port the game fetches through. */

@@ -6,8 +6,8 @@
  * what is near is read off the chunks' bounds in the index, not off the grid.
  *
  * A tile has a file per layer, as World Partition's data layers: the chunks and their cut for the
- * city map (`pnpm osm:build`) and their street furniture (`pnpm osm:props`), each written by its
- * own generator. The port moves a
+ * city map (`pnpm osm:build`), their street furniture and the traffic's net baked over it
+ * (`pnpm osm:props`), each written by its generator. The port moves a
  * layer's JSON; its content (the chunks' shape) is the simulation's, checked against
  * `MAP_TILE_FORMAT`. Two flavours over the same files: the game's asynchronous one (fetch), the
  * tests' and tools' synchronous one (the disk).
@@ -50,9 +50,11 @@ export const MAP_TILE_DRAW_UNLOAD_RADIUS = MAP_TILE_DRAW_RADIUS + MAP_TILE_SIZE 
 /**
  * The layers of a tile, a file each: the chunks, then the street furniture laid over them, and the
  * chunks cut down to what the city map draws and names (ADR-0115 B3), the light index the game
- * holds of every tile while the rest is there only round the player.
+ * holds of every tile while the rest is there only round the player; and the street's traffic net
+ * baked over them (ADR-0115 B3c5b): the routes' pieces in the tile by linear reference (route id,
+ * measures from and to) and the patrol cars' graph of the lanes there.
  */
-export const MAP_TILE_LAYERS = ["chunks", "props", "map"] as const;
+export const MAP_TILE_LAYERS = ["chunks", "props", "map", "traffic"] as const;
 export type MapTileLayer = (typeof MAP_TILE_LAYERS)[number];
 
 /** A tile's id: its column and row on the grid, `"<col>_<row>"` (e.g. `"-1_0"`). */
@@ -93,12 +95,21 @@ export interface MapTileEntry {
   readonly layers: Readonly<Record<MapTileLayer, MapTileFile>>;
 }
 
+/**
+ * The traffic's table of routes beside the index (`map/traffic-routes.json`, ADR-0115 B3c5b): every route
+ * but its geometry, in the city's order, held whole from the start as the index (World Partition's
+ * "always loaded" data), while the routes' pieces come with their tiles' `traffic` layer.
+ */
+export const MAP_TRAFFIC_ROUTES_FILE = "traffic-routes.json";
+
 /** The index of the map's tiles (`map/index.json`), small enough to hold whole from the start. */
 export interface MapTileIndex {
   readonly format: number;
   readonly tileSize: number;
   /** Every tile, by id. */
   readonly tiles: readonly MapTileEntry[];
+  /** The file of the traffic's table of routes (`MAP_TRAFFIC_ROUTES_FILE`). */
+  readonly routes: MapTileFile;
 }
 
 /** The game's port: the index and each tile's layer fetched when wanted. */

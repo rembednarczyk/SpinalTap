@@ -14,7 +14,24 @@ import { generate } from "./generate.ts";
 import { loadInputs } from "./load.ts";
 import { reportLine } from "./street-section.ts";
 import { endCheck } from "./table-write.ts";
-import { INDEX_FILE, MAP_DIR, dropOtherTiles, emitChunkLayer, emitMapLayer, emitPropsLayer, indexText, layerFile, textOf, tilesOf, writeTileFile } from "./tile-files.ts";
+import {
+  INDEX_FILE,
+  MAP_DIR,
+  NO_ROUTES,
+  NO_TRAFFIC,
+  dropOtherTiles,
+  emitChunkLayer,
+  emitMapLayer,
+  emitPropsLayer,
+  emitRouteTable,
+  emitTrafficLayer,
+  indexText,
+  layerFile,
+  routesFile,
+  textOf,
+  tilesOf,
+  writeTileFile,
+} from "./tile-files.ts";
 
 const inputs = loadInputs();
 const { chunks, stats, venues, widths } = generate(inputs.osm, inputs.src, undefined, undefined, inputs.lod1, inputs.lod2, inputs.covers);
@@ -38,6 +55,8 @@ for (const t of tiles) {
   if (write) writeTileFile(layerFile(t.id, "map"), emitMapLayer(t.id, t.chunks));
   // A new tile has no furniture until `pnpm osm:props` lays it: an empty layer keeps the map whole.
   if (write && textOf(layerFile(t.id, "props")) === undefined) writeTileFile(layerFile(t.id, "props"), emitPropsLayer(t.id, {}));
+  // Nor traffic until `pnpm osm:props` bakes the net over the furniture (ADR-0115 B3c5b).
+  if (write && textOf(layerFile(t.id, "traffic")) === undefined) writeTileFile(layerFile(t.id, "traffic"), emitTrafficLayer(t.id, NO_TRAFFIC));
   total += Buffer.byteLength(text);
   console.log(`${t.id}.chunks.json: ${t.chunks.map((c) => c.id).join(", ")}, ${(Buffer.byteLength(text) / 1024).toFixed(0)} KiB`);
 }
@@ -46,6 +65,8 @@ if (write) {
   dropOtherTiles("chunks", ids);
   dropOtherTiles("props", ids);
   dropOtherTiles("map", ids);
+  dropOtherTiles("traffic", ids);
+  if (textOf(routesFile()) === undefined) writeTileFile(routesFile(), emitRouteTable(NO_ROUTES));
   writeTileFile(INDEX_FILE, indexText(tiles.map((t) => t.entry)));
 }
 endCheck("pnpm osm:build");

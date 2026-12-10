@@ -4,8 +4,9 @@ import { RenderSync } from "../src";
 import { freshDowned } from "../src/world/bodies";
 import { toWorld } from "../src/world/vehicle/frame";
 import { isLying } from "../src/world/vehicle/run-over";
-import { mountOf, newCar } from "../src/world/vehicle/state";
+import { mountOf } from "../src/world/vehicle/state";
 import { phaseOf } from "../src/world/vehicle/strike-run";
+import { carAt } from "./helpers";
 import { atTheWheel, crimes, port, press, record, roll, untilStrike, walker } from "./strike-helpers";
 
 /*
@@ -55,7 +56,7 @@ describe("the wheels over the lying, round 2 (ADR-0118)", () => {
       // A car coming at them from 4 m behind at 6 m/s.
       const yaw = car.yaw;
       const from = { x: w.position.x - Math.sin(yaw) * 4, z: w.position.z - Math.cos(yaw) * 4 };
-      car.car = newCar("sedan", from.x, w.position.y, from.z, yaw);
+      car.car = carAt(sim, "sedan", from.x, from.z, yaw, w.position.y);
       roll(car, 6);
       const over = record(sim, "VehicleRanOverBody");
       for (let i = 0; i < 50 && hits.length < 2; i++) sim.step(press({ moveZ: 0.3 }));

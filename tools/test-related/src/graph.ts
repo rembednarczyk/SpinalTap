@@ -104,11 +104,13 @@ export const farTests = (far: Readonly<Record<string, unknown>>, changed: readon
 /**
  * The map tiles (ADR-0114 E1a) import nothing and nothing imports them: a changed tile counts as
  * the modules that read it, the simulation's (`tables.ts`, `prop-table.ts`, and `map-table.ts`
- * for the city map's layer, ADR-0115 B3) and the tools' (`tile-tables.ts`). Any other file stands
- * for itself.
+ * for the city map's layer, ADR-0115 B3) and the tools' (`tile-tables.ts`); the traffic's baked
+ * net (the `traffic` layer and the table of routes, ADR-0115 B3c5b), which the game does not read
+ * yet, as the import's module of it (`traffic-layer.ts`). Any other file stands for itself.
  */
 export const standInsOf = (file: string): string[] => {
   if (!file.startsWith("packages/app/public/map/") || !file.endsWith(".json")) return [file];
+  if (file.endsWith(".traffic.json") || file.endsWith("/traffic-routes.json")) return ["tools/osm-import/src/traffic-layer.ts"];
   const sim = file.endsWith(".props.json")
     ? "packages/sim/src/content/lublin/prop-table.ts"
     : file.endsWith(".map.json")

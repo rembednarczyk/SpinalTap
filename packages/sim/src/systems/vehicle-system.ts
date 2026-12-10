@@ -2,7 +2,8 @@ import { type EntityId, POLICE_CREW_HEAT, POLICE_LOCATOR_SECONDS, type Vec3, typ
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { type V3, attitude, toWorld, v3 } from "../world/vehicle/frame";
-import { type CarState, forwardSpeed, newCar } from "../world/vehicle/state";
+import { type CarState, forwardSpeed } from "../world/vehicle/state";
+import { carOn } from "../world/vehicle/spawn";
 import { type CarActState, type CarArrival, HELD, JACK_WAIT, beforeClip, doorTarget, onTheWay, seatInWorld, startAct, stepAct, stepDoor } from "../world/vehicle/car-act";
 import { approachPath, doorFacing, exitSpot, stepApproach } from "../world/vehicle/door-approach";
 import { DRIVER_ID_BASE, ejectDriver, pullDriver, stepEjectedDrivers } from "../world/vehicle/ejected-driver";
@@ -95,9 +96,12 @@ export const takeCar = (ctx: SimContext, player: Entity, v: Entity & { vehicle: 
   return e;
 };
 
-/** A car with physics for her in place of the street's, at the wheel: past her cars in the world (a loaded game brings them back under theirs, v52). */
+/**
+ * A car with physics for her in place of the street's, at the wheel: past her cars in the world (a loaded
+ * game brings them back under theirs, v52). A new one stands on the floor it drives on there (G-1168).
+ */
 const addCar = (ctx: SimContext, model: VehicleModel, tint: number, at: Vec3, yaw: number, body?: CarState): Car => {
-  const car = body ?? newCar(model, at.x, at.y, at.z, yaw);
+  const car = body ?? carOn(model, worldGround(ctx), at.x, at.z, yaw, at.y);
   const id = nextCarId(ctx.world);
   const e = ctx.world.add({ id, position: { ...at }, prevPosition: { ...at }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model, tint }, car }) as Car;
   ctx.streamer.streamedOut.delete(id);
