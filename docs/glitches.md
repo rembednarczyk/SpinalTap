@@ -2890,7 +2890,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1166 E2E na krawędzi limitu 90 s: start TPP w npr-perf i touch layout w smoke-play
 - Ważność: S4 · Zasięg: CI E2E, wolniejsze runnery (tempo ok. 1,45)
 - Opis: Na main 2603a383 smoke-play „touch layout keeps the weapon strip off the pad and the minimap” trwa 1,2 min przy limicie 90 s. Na #1478 (693112c3, runner ok. 1,45× wolniejszy: fpp-hands 5,1 min wobec 3,5) padł na boundingBox po 90 s, a beforeAll grupy „the city in TPP” (startTpp ?seed=3&models=off, waitForPlay 90 s) przekroczył 90 s; oba przeszły w ponowieniu, ponowienia wypchnęły shard 1 ponad limit joba 25 min. Lokalnie pod obciążeniem ok. 18 ten sam beforeAll nie doszedł do pomiaru (raport G-1155). Do ustalenia przyczyna czasu startu (ślad), bez podnoszenia limitów (ADR-0046).
-- Status: zgłoszone
+- Status: w PR #1519; wcześniej: zgłoszone
 - Pakiet właściciela: e2e (QA)
 
 ### G-1168 Auto postawione na groundY podskakuje na starcie z pochyleniem 0,3-0,5 rad
@@ -3021,6 +3021,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikacja #1514 (v1514): 8:00, ruch high, sedan gracza na pasie, gracz 3 m obok patrzy pod prąd; auto ruchu jedzie za rozkładem ok. 114 s z rozjazdem 758 m i nie wraca na rozkład, bo RESYNC jest blokowany wzrokiem gracza w miejscu startu. Tak samo przed G-1187. Do oceny, czy rozjazd ma limit (np. zniknięcie poza wzrokiem).
 - Status: nowy
 - Pakiet właściciela: sim
+
+### G-1189 E2E: 25 wywołań newGame płaci ok. 60 s kliknięć za tłem tytułu i 30-40 s waitForGame
+- Ważność: S4 · Zasięg: CI E2E, wszystkie shardy
+- Opis: Znalezisko G-1166 (#1519): ta sama przyczyna co w G-1166 dotyczy pozostałych wywołań newGame (smoke-play real input, smoke, gpu-queue, hud-layout, wait-window i inne); przejście na startNewGame tam, gdzie tytuł nie jest przedmiotem testu, skróci shardy o minuty. giveKaitoPistol przez jump przebudowuje świat (klatka 8,8 s) w każdym specu, który go używa.
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-1190 Rozruch gry pod SwiftShaderem: pierwsze długie zadanie 13-16 s, ok. 23 s kompilacji i GL przed tytułem
+- Ważność: S4 · Zasięg: start gry, słabe GPU i telefony
+- Opis: Znalezisko G-1166 (#1519): profil CPU rozruchu pod SwiftShaderem, ok. 23 s z 43 s przed gotowym tytułem to (program) (kompilacje shaderów i wywołania GL), tło tytułu rysuje Lublin ok. 2 s/klatkę. Do zbadania w engine, czy to samo kosztuje na słabych telefonach (start i ekran tytułu).
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
