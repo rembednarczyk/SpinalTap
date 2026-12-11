@@ -3133,20 +3133,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: traffic-asked z kawałkiem wystającym ponad ok. 0,85 m poza swoje chunki przy punkcie bariery: mutacja tilesNear(x,z,0) w nearCarLane daje czerwony test
 
-### G-1230 Krótkie auta (hatchback, datsun) przewracają się przez maskę w niecce, rowie albo na garbie 0,6 m przy 15-25 m/s
-- Ważność: S3 · Zasięg: auta gracza i NPC w niecce, rowie albo na garbie >= 0,6 m na 6-7 m przy 15-25 m/s
-- Opis: Po G-1227 (#1597) wywrotki w nieckach to pochylenie, nie przechył: hatchback w niecce 0,6 x 7 m przy 20 m/s z każdego ziarna (minUp -1, przechył < 0,12), datsun w rowie 0,6 x 6 m przy 15 m/s z ziarnami ±(0,021; 0,011), hatchback na garbie 0,6 x 7 m przy 25 m/s we wszystkich 3 ziarnach (na main przed #1597 zostawał na kołach). Zderzak uderza w przeciwległe zbocze (pochylenie ok. -3 rad/s), potem tył i tylne zawieszenie dają +2 rad/s. Weryfikator v1597: z restytucją pary 0 hatchback dalej przewraca się w 5 z 7 ziaren (mechanizm to symetryczne uderzenie zderzaka), u datsuna restytucja współprzyczynia (z e = 0 nie przewraca się). Na main przed #1597 przewrotkę zasłaniał przechył na bok.
-- Status: w PR #1605 (fix/g1230-przewrotka-przez-maske, 944e05ac), weryfikacja w toku; wcześniej: w naprawie (fix/g1230-przewrotka-przez-maske, 672cb6db); czeka na poprawkę G-1233 (test G-1198 3 m van); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: hatchback w niecce 0,6 x 7 m przy 20 m/s i na garbie 0,6 x 7 m przy 25 m/s oraz datsun w rowie 0,6 x 6 m przy 15 m/s zostają na kołach (mediana minUp >= 0,5, 3 ziarna, w tym ±(0,021; 0,011)); sonda 1440 bez wzrostu w żadnej rodzinie
-
-### G-1231 Hatchback przy 3 i 12 m/s zawisa przodem na czole krawężnika 0,3 m na stałe
-- Ważność: S4 · Zasięg: krótkie auta na krawężniku 0,3-0,35 m przy małym gazie; 3 ze 144 przypadków sondy krawężnika
-- Opis: Po G-1227 (#1597, restytucja pary nadwozia) nadwozie uderza w czoło krawężnika 0,3 m i zatrzymuje się, auto wisi przodem; przed #1597 nadwozie odskakiwało i auto wjeżdżało. Sonda 576 przypadków (weryfikator v1597): wjazd 140/144 -> 137/144, przy 0,35 m 43 -> 41, wywrotek brak. Auto zawieszone stoi na 1. biegu z 900 obr./min przy gazie 0,4 i kołach w miejscu (to samo przed #1597).
-- Status: naprawiane w PR #1605 razem z G-1230 (krawężnik 0,3 m 144/144); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: hatchback przy 3 i 12 m/s, gaz 0,4, wjeżdża na krawężnik 0,3 m; sonda krawężnika co najmniej 140/144
-
 ### G-1232 Auto jadące prosto po płaskim dostaje stały przechył (ok. 0,0004 w 0,6 s przy gazie 0,5), ten sam dla lustrzanych startów
 - Ważność: S4 · Zasięg: każde auto na kołach; samo niewidoczne, rozstrzyga, który narożnik pierwszy dotyka ziemi
 - Opis: Sonda g1227-slad (agent G-1227): sedan i hatchback, start x ±0,013 i kurs ±0,02, przechył +0,0001..+0,0004 w obu, a powinien mieć przeciwne znaki. Źródła nie ustalono (napęd, opony, kolejność kół).
@@ -3160,6 +3146,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: persistence
 - Test przyjęcia: zapis i wczytanie vana w każdej z 59 chwil zjazdu z uskoku 2,9 m daje tor równy torowi bez zapisu (stateHash po 120 krokach)
+
+### G-1235 Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce 0,6 m przy 20-25 m/s
+- Ważność: S3 · Zasięg: sedan, taxi, van, delivery, datsun w niecce 0,6 x 6-8 m; sonda 1440 z 9 ziarnami: 8 przebiegów na main, 25 po G-1230
+- Opis: Po G-1230 (#1605) część przewrotek przez maskę (120 -> 10 przy 9 ziarnach) zamienia się w przechył na bok; sedan 0,6x6@20 przewraca się w 5 z 9 ziaren (na main 2), van i delivery 0,6x7@25 nowe. Lustrzane starty w niecce rozjeżdżają się o więcej niż 0,4: 1 -> 4 pary. Weryfikator v1605.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sonda 1440 z 9 ziarnami: przewrotki na bok w rodzinie niecki nie więcej niż na main przed G-1230 (8)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
