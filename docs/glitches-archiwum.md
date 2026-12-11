@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1219 Ślizg potrąconego wspina się po skosie stromszym niż 0,5 m/m w wykopie W-3
+- Ważność: S4 · Zasięg: rzuty w wykop W-3, np. 2484,414,6; 2499,429; 2474,424 (także na main)
+- Opis: Z G-1213 (#1580): w przeglądzie wykopów W-3 ciało w ślizgu wspina się po skosie powyżej 0,5 m/m; klasa G-1197. Zastane na main.
+- Status: naprawione (11.12, 1630 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzuty sondy G-1213 w W-3 (2484,414,6 i dwa pozostałe), ziarna 3: ślizg nie wznosi się ponad 0,5 m na metr
+- Przyczyna: hitBank (G-1197) sprawdza skarpę próbką 1 m przed ciałem i gradientem ±0,5 m; pod mostem przy W-3 pomost bez prześwitu (G-062, DECK_HEADROOM 2 m) robi pas 0,5..0,75 m z uskokiem 2 m, sonda trafiała za pas, w schodek ukośnej krawędzi albo gradient obejmował szew pomostu przy brzegu 0,75 m/m. Naprawione w #1630 (f195f888, poprawka 0735e88a, test spoczynku b87fbcc2): granica nachylenia na samym kroku ślizgu (SlideClimb, minimum w oknie przesuwnym), krok ponad nią cofany. Sonda wykopów W-3: wznoszenia 3 -> 0. Weryfikacja v1630 PRZYJĘTE (2886 rzutów: 5 zmian, wszystkie prawdziwe przekroczenia, ryzyko śmierci do +1,2 pp).
+
 ### G-1216 Wypchnięcie z dużej płyty, w którą ciało weszło od spodu, przesuwa je o kilka metrów w bok
 - Ważność: S4 · Zasięg: rzuty autem pod płytą, w którą ciało weszło od spodu (wypchnięcie z płyty); garaż P-1, parter Alchemii
 - Opis: Z v1574 (runda 1): wypchnięcie z dużej płyty, w którą ciało weszło od spodu, może przesunąć je o kilka metrów w bok. Zastane na main. Strop w locie (G-1205, #1574) zatrzymuje ciało pod płytą w locie w górę, ale wypchnięcie z bryły po wejściu od spodu zostaje.

@@ -220,6 +220,7 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
   let dir = { x: v.x, z: v.z };
   /** The ground's cos² under the slide, from its last slope's rise over its run (1 on the level): its speed in plan is this cos θ of the speed along the floor. */
   let cos2 = 1;
+  let climb: SlideClimb | null = null;
   while (t < LONGEST) {
     if (t >= next - 1e-9) {
       track.push({ t, at: { ...p } });
@@ -249,12 +250,20 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
     }
     // The ground's wall before the solids': pushed out of a solid first, the body could stand over its crown and land on it.
     const ledge = flying ? hitLedge(was, p, v, world) : 0;
-    const into = Math.max(bank, ledge, hitWall(p, v, world));
+    const shove = hitWall(p, v, world);
+    let floor = world.floor(p.x, p.z, p.y + FLOOR_FROM);
+    let steep: number | null = null;
+    if (climb && !flying) {
+      const run = Math.hypot(p.x - was.x, p.z - was.z);
+      steep = hitSteep(was, p, v, world, climb, floor);
+      if (steep === null) climb.go(run, floor);
+      else floor = was.y - LYING;
+    }
+    const into = Math.max(bank, ledge, shove, steep ?? 0);
     if (into > WALL_FELT) {
       hits.push({ t, part: "wall", at: { ...p }, dir: unitXZ(-v.x, -v.z), speed: into });
       wall = Math.max(wall, into);
     }
-    const floor = world.floor(p.x, p.z, p.y + FLOOR_FROM);
     if (flying && p.y <= floor + LYING) {
       // The landing (Searle): the fall's speed lost, and with it the friction's impulse off the speed along the road.
       const fall = -v.y;
@@ -265,10 +274,11 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
       v.z *= k;
       v.y = 0;
       landT = t;
+      climb = new SlideClimb(floor);
       track.push({ t, at: { x: p.x, y: floor + LYING, z: p.z } });
       next = t + SAMPLE;
     }
-    if (!flying) cos2 = slope(v, was, p, floor + LYING, cos2);
+    if (!flying && steep === null) cos2 = slope(v, was, p, floor + LYING, cos2);
     if (landT >= 0) p.y = floor + LYING;
     if (Math.hypot(v.x, v.z) > 0.2) dir = { x: v.x, z: v.z };
   }
@@ -400,3 +410,67 @@ const hitLedge = (was: Mut, p: Mut, v: Mut, world: StrikeWorld): number => {
   p.z = was.z;
   return offGround(v, floor, ax, az);
 };
+
+/**
+ * A step of the slide onto a floor over the slope limit along its way (`SlideClimb`) that the bank's probe ahead missed
+ * (G-1219): a strip of ground under a metre deep between two lower floors (a bridge's deck where the bank under it rises
+ * within its headroom), an edge met at a glance, a bank whose gradient about the probe is a deck's seam's. It stops there,
+ * back where it was in plan, its speed into the face taken away (as `hitBank`'s, the face's sine of it); the speed into
+ * the face, or null for a step within the limit. The step back is no step of the slope (`slope`): it went nowhere.
+ */
+const hitSteep = (was: Mut, p: Mut, v: Mut, world: StrikeWorld, climb: SlideClimb, floor: number): number | null => {
+  const most = climb.most(Math.hypot(p.x - was.x, p.z - was.z));
+  if (floor <= most) return null;
+  const rise = floor - most + CLIMB * AHEAD;
+  const at = (x: number, z: number): number => world.floor(x, z, p.y + FLOOR_FROM);
+  const into = offGround(v, at, p.x, p.z);
+  p.x = was.x;
+  p.z = was.z;
+  return (into * rise) / Math.hypot(rise, AHEAD);
+};
+
+/**
+ * The slope limit along the slide's way (G-1219): the highest floor it goes on next is, over every floor it went on since
+ * the landing, `CLIMB` a metre of the way since, a metre at least (`AHEAD`), so no stretch of it climbs steeper than the
+ * slope limit, nor a step higher than the rise of a metre. `hitBank` reads it ahead of the body at a point; this, the way
+ * the body goes. The floors of the last metre kept rising from the lowest (a sliding window's minimum: a floor no lower
+ * than a later one never bounds it again), the older ones folded into one bound.
+ */
+class SlideClimb {
+  private way = 0;
+  /** The least floor less `CLIMB` times its way of those over a metre back. */
+  private old = Infinity;
+  private readonly ways: number[] = [];
+  private readonly floors: number[] = [];
+  private head = 0;
+
+  constructor(floor: number) {
+    this.keep(floor);
+  }
+
+  /** The highest floor the slide may go on `run` further on. */
+  most(run: number): number {
+    const way = this.way + run;
+    let old = this.old;
+    let i = this.head;
+    for (; i < this.ways.length && this.ways[i]! < way - AHEAD; i++) old = Math.min(old, this.floors[i]! - CLIMB * this.ways[i]!);
+    const near = i < this.floors.length ? this.floors[i]! + CLIMB * AHEAD : Infinity;
+    return Math.min(near, old + CLIMB * way);
+  }
+
+  /** The slide went `run` further on, onto the floor at `floor`. */
+  go(run: number, floor: number): void {
+    this.way += run;
+    for (; this.head < this.ways.length && this.ways[this.head]! < this.way - AHEAD; this.head++) this.old = Math.min(this.old, this.floors[this.head]! - CLIMB * this.ways[this.head]!);
+    this.keep(floor);
+  }
+
+  private keep(floor: number): void {
+    while (this.floors.length > this.head && this.floors[this.floors.length - 1]! >= floor) {
+      this.floors.pop();
+      this.ways.pop();
+    }
+    this.floors.push(floor);
+    this.ways.push(this.way);
+  }
+}
