@@ -36,8 +36,11 @@ export const emitterMix = (pose: AudioListenerPose, emitters: readonly Emitter[]
   let pan = 0;
   for (const e of emitters) {
     const dx = e.position.x - pose.position.x;
-    const dy = e.position.y - pose.position.y;
     const dz = e.position.z - pose.position.z;
+    // Out of earshot on the plan already (falloff is 0 at `max` and past it): its height is not read, so an emitter
+    // whose height lies on a chunk of a tile not loaded is skipped every frame (ADR-0115 B3c6a).
+    if (Math.abs(dx) >= max || Math.abs(dz) >= max) continue;
+    const dy = e.position.y - pose.position.y;
     const dist = Math.hypot(dx, dy, dz);
     const g = e.level * falloff(dist, ref, max);
     if (g <= 0) continue;

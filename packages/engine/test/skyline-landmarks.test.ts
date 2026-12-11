@@ -1,6 +1,24 @@
+// @ts-expect-error The engine is typed for the browser; the bake writes and reads its table on disk.
+import { readFileSync, writeFileSync } from "node:fs";
 import { LUBLIN_CHUNKS, type LublinChunkData } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
-import { SKYLINE_LANDMARKS, mapBuilding } from "../src/renderer/mapcity/skyline-landmarks";
+import { SKYLINE_LANDMARKS, mapBuilding, skylineLandmarksOf } from "../src/renderer/mapcity/skyline-landmarks";
+import { skylineTable } from "./fixtures/skyline-table";
+
+const TABLE = new URL("../src/renderer/mapcity/skyline-landmarks.generated.ts", import.meta.url);
+const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+const WRITE = env.CITY_MAP_BAKE === "write";
+
+describe("the skyline's landmarks baked (ADR-0115 B3c6a, the curator's W7)", () => {
+  it("is the table the castle's buildings on the map give", () => {
+    const text = skylineTable(skylineLandmarksOf());
+    if (WRITE) writeFileSync(TABLE, text);
+    expect(readFileSync(TABLE, "utf8") as string, "the map's castle and the table differ: `pnpm map:bake` writes the table again").toBe(text);
+    if (WRITE) return;
+    expect(SKYLINE_LANDMARKS).toEqual(skylineLandmarksOf());
+    expect(SKYLINE_LANDMARKS.map((l) => l.name)).toEqual(["Zamek", "Kaplica"]);
+  });
+});
 
 describe("the skyline's landmarks from the chunks under them (ADR-0115 C2)", () => {
   it("finds the castle's buildings in the chunks under their points as in every chunk of the map, reading no other", () => {

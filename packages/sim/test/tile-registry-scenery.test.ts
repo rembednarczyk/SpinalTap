@@ -21,13 +21,14 @@ import { NOT_LOADED, enterQuay, overRegistry, text } from "./fixtures/tile-regis
 /**
  * The scenery's parts by place and the scenes' lights (ADR-0115 B3c3b): over the registry of the tiles round the start
  * the rooms' detail, W-3's scenery and the lights' list of the start's chunks are the city's, reading no chunk of the
- * quay; the quay's room, W-3 and its pavilion's light read it, and once its tiles are in, give the city's.
+ * quay; the quay's room and W-3 read it, and once its tiles are in, give the city's; the pavilions' lights stand on the
+ * terrain baked under them (B3c6a), so the quay's is the city's without its tiles.
  */
 
 const CITY = lublinTables();
 const QUAY = MAP_CHUNKS.filter((c) => c.id.startsWith("nabrzeze-")).map((c) => c.id);
 const HELD = MAP_CHUNKS.filter((c) => !c.id.startsWith("nabrzeze-")).map((c) => c.id);
-/** The quay's pavilion's light: its group is listed with the others, its light stands on the quay's terrain. */
+/** The quay's pavilion's light: its group is listed with the others, its light stands on the quay's terrain, baked (B3c6a). */
 const QUAY_HALL = "metro-hall-doki-A";
 type Box = { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number };
 const inBox = (b: Box, p: { readonly x: number; readonly z: number }): boolean => p.x >= b.minX && p.x <= b.maxX && p.z >= b.minZ && p.z <= b.maxZ;
@@ -58,15 +59,14 @@ describe("the scenery by place and the scenes' lights round the start (ADR-0115 
     }
     // Every room but the quay's: W-3's six and the quay's platform.
     expect(views).toBe(ROOM_DETAIL_SCENERY.filter((v) => !v.chunk.startsWith("nabrzeze-")).length);
-    // The lights' list whole, each group's light but the quay's pavilion's, one pavilion built alone, Alchemia's door
-    // to P-1, the market's cables clear of the pavilions' roofs.
+    // The lights' list whole and each group's light, the quay's pavilion's too (its street baked under it since
+    // B3c6a), the pavilions built alone, Alchemia's door to P-1, the market's cables clear of the pavilions' roofs.
     expect(groupsText(targ.SCENE_LAMP_GROUPS)).toBe(groupsText(SCENE_LAMP_GROUPS));
-    for (const g of targ.SCENE_LAMP_GROUPS) if (g.id !== QUAY_HALL) expect(text(g.lamps), g.id).toBe(text(lampsOf(SCENE_LAMP_GROUPS, g.id)));
-    expect(() => lampsOf(targ.SCENE_LAMP_GROUPS, QUAY_HALL)).toThrow(NOT_LOADED);
+    for (const g of targ.SCENE_LAMP_GROUPS) expect(text(g.lamps), g.id).toBe(text(lampsOf(SCENE_LAMP_GROUPS, g.id)));
     expect(text(metro.metroEntrance("targ", "B"))).toBe(text(metroEntrance("targ", "B")));
+    expect(text(metro.metroEntrance("doki", "A"))).toBe(text(metroEntrance("doki", "A")));
     expect(text(door.metroDoor())).toBe(text(metroDoor()));
     expect(text(festoons.PLAC_ZAMKOWY_FESTOONS)).toBe(text(PLAC_ZAMKOWY_FESTOONS));
-    expect(() => metro.metroEntrance("doki", "A")).toThrow(NOT_LOADED);
     expect(() => rooms.ROOM_DETAIL_PARTS.of("nabrzeze-1-1")).toThrow(NOT_LOADED);
     expect(() => wm.W3_SCENERY_PARTS.of("nabrzeze-1-1")).toThrow(NOT_LOADED);
     enterQuay(registry);
