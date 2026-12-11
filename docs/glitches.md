@@ -3024,13 +3024,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: ciało na skrzyni 1 m wystające 0,5 m poza nią: auto obok skrzyni nie dostaje ciosu
 
-### G-1210 Auto obrócone na koła przy krawędzi uskoku stacza się przez nią znowu i dostaje drugi obrót
-- Ważność: S4 · Zasięg: auto zdjęte z krawędzi uskoku na ziemi pochylonej ku krawędzi, kierowca bez hamulca
-- Opis: Z G-1201 (sonda v1549, ziemia miasta 70,-50 z uskokiem 1,5/3 m): w 21 z 54 przypadków auto po pierwszym obrocie stoi ok. 1,9 m od krawędzi na spadku ok. 4% w jej stronę, stacza się (bez hamulca) i zawisa przodem za krawędzią, potem drugi obrót. Bez zmiany przez G-1201.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: ta sama sonda: jeden obrót w 54/54 przypadkach, auto stoi po nim na kołach
-
 ### G-1211 Po zapisie i wczytaniu w trakcie wezwania policji radiowozy po 120 krokach stoją gdzie indziej niż w grze ciągłej
 - Ważność: S3 · Zasięg: zapis i wczytanie w trakcie wezwania policji daleko od gracza
 - Opis: Z weryfikacji #1564 (v1564, sonda w scratchpadzie v1564/): 3 gry z wezwaniem policji daleko od gracza, zapis i wczytanie w trakcie wezwania, po 120 krokach pozycje radiowozów różne od gry bez zapisu (ziarna 3 i 404). Tak samo na main 7ebe7bd8, więc sprzed B3c5c4. Nie wiadomo, czy to zamierzone (np. radiowóz poza zasięgiem odtwarzany z planu); determinizm zapisu wymaga równości.
@@ -3130,6 +3123,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: persistence
 - Test przyjęcia: zapis i wczytanie vana w każdej z 59 chwil zjazdu z uskoku 2,9 m daje tor równy torowi bez zapisu (stateHash po 120 krokach)
+- v1616 (sonda g1210-save, HEAD 861bc53b): zapis i wczytanie hatchbacka w chwili zjazdu z uskoku 1,5 m pod gazem 0,5 (spadek 2,5%, przód za krawędzią, koła --oo) rozjeżdża tor o 4,36 m po 4 s, nie 0,47 m; 3/660 cięć różnych, żadne w czasie trzymania G-1210.
 
 ### G-1235 Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce 0,6 m przy 20-25 m/s
 - Ważność: S3 · Zasięg: sedan, taxi, van, delivery, datsun w niecce 0,6 x 6-8 m; sonda 1440 z 9 ziarnami: 8 przebiegów na main, 25 po G-1230
@@ -3169,6 +3163,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: van na tarce 3,5 m, na dachu i na boku, 36 s bez kierowcy: najwyżej 2 obroty
+
+### G-1241 Auto na hamulcu wsunięte w bryłę walczy z nią co krok: kotwica postoju ściąga je z powrotem w ścianę
+- Ważność: S4 · Zasięg: auto na ręcznym albo hamulcu, które zachodzi na bryłę (postawione carOn w bryle, dopchnięte do ściany)
+- Opis: Z G-1210: kotwica hold (holdStill) zostaje tam, gdzie auto stało w bryle; collideSolids wypycha je po kroku, a następny krok ściąga z powrotem. Sedan na ręcznym, ściana 0,1/0,2/0,3 m w boku: 3/6/9 m pchnięć w 30 krokach (main 5b0548a1), fizyka liczy auto w ścianie, obraz pokazuje je wypchnięte. car-spawn-floor.test.ts, miejsce level street (70,-50, kurs 1): sedan stawiany 0,45 m w bryle; z kotwicą idącą za pchnięciem v.y 0,062 > 0,05 m/s (próg testu). Dla auta postawionego obrotem naprawione w G-1210 (pushAside).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sedan na ręcznym, ściana 0,1/0,2/0,3 m w boku, 60 kroków: pchnięcia w krokach 30-60 < 0,01 m (mediana); car-spawn-floor bez zmiany progu
+
+### G-1242 Auto postawione obrotem stoi trzymane także po krótkim gazie, z dala od miejsca obrotu
+- Ważność: S4 · Zasięg: auto po obrocie unstuck, kierowca puszcza krótki gaz i toczy się bez pedału
+- Opis: Z v1616 (uwaga A): trzymanie setDown z G-1210 trwa, dopóki kierowca nie uzbiera 3 s pedału na kołach; auto toczące się bez pedału po krótkim gazie staje przy v < 0,2 m/s także pod górę 5% (main 5b0548a1: stacza się 3,9 m). Dla gracza raczej zaleta; do decyzji, czy trzymanie ma wygasać przy pierwszym pedale. Bez progu spadku (zbocze 40% stoi), tak jak auto na ręcznym.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto po obrocie, gaz 0,5 przez 0,5 s, potem bez pedałów pod górę 5%: toczy się wstecz jak auto bez obrotu (±0,2 m)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
