@@ -19,8 +19,9 @@ import { mainReaders } from "./fixtures/traffic-main";
 /*
  * The points the game asks the lanes at (ADR-0115 B3c5c3, the curator's W5b): a chunk's crowd round its streets and
  * squares (`onCarLane`), a tile's parked cars at their middles and ends (`byLane` in `fits` and `endsOffLanes`), a
- * chunk's barriers along their lines (`nearCarLane` in `clearRuns`). Each is asked as the content of a chunk of one tile
- * is laid, so it is answered with that tile's ring of `traffic` layers alone: no tile not loaded, and as main.
+ * chunk's barriers along their lines (`nearCarLane` in `barrierCuts`: baked since B3c6d1e step 4, so asked by the bake
+ * and by the game only when the table misses a line). Each is asked as the content of a chunk of one tile is laid, so it
+ * is answered with that tile's ring of `traffic` layers alone: no tile not loaded, and as main.
  */
 
 const TABLE = read(MAP_TRAFFIC_ROUTES_FILE);
@@ -49,7 +50,7 @@ const pastTile = (tile: MapTileId, x: number, z: number): number =>
   Math.min(...CHUNKS_OF.get(tile)!.map((b: MapTileBounds) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ))));
 
 /**
- * Lays every chunk's crowd, every tile's parked cars and every chunk's barriers in a module graph of their own (nothing
+ * Lays every chunk's crowd, every tile's parked cars and cuts every chunk's barriers in a module graph of their own (nothing
  * laid before), over the whole city's layers, keeping each point asked by whose content asked it.
  */
 beforeAll(async () => {
@@ -65,7 +66,7 @@ beforeAll(async () => {
   const crowd = (await import("../src/content/crowd")) as typeof Crowd;
   const parked = (await import("../src/content/parked-cars")) as typeof Parked;
   const { PARKING_LOTS } = (await import("../src/content/parked-lots")) as typeof Lots;
-  const { chunkBarriers } = (await import("../src/content/world-barriers")) as typeof Barriers;
+  const { barrierCuts } = (await import("../src/content/world-barriers")) as typeof Barriers;
   const { MAP_CHUNKS } = (await import("../src/content/lublin/map-chunks")) as typeof Chunks;
   for (const c of MAP_CHUNKS) {
     asking = { tile: TILE_OF.get(c.id)!, reader: "crowd" };
@@ -80,7 +81,7 @@ beforeAll(async () => {
   for (const c of MAP_CHUNKS) crowd.crowdLanesOf(c.id);
   for (const c of MAP_CHUNKS) {
     asking = { tile: TILE_OF.get(c.id)!, reader: "barriers" };
-    chunkBarriers(c.id);
+    for (const b of c.barriers ?? []) barrierCuts(b);
   }
   setTrafficSource(SOURCE);
   vi.resetModules();
