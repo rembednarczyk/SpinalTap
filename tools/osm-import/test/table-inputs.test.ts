@@ -175,4 +175,22 @@ describe("tools/bake-fixpoint.sh", () => {
       .flatMap((l) => [...l.matchAll(/osm:build|map:bake:terrain|osm:props|map:bake\b|bake-fixpoint\.sh/g)].map((m) => m[0]));
     expect(steps).toEqual(["osm:build", "map:bake:terrain", "bake-fixpoint.sh"]);
   });
+
+  // Every table `pnpm map:bake` writes enters the merge commit (v1632: the scene blocks did not, so a branch merged with
+  // main kept the old blocks and went red in CI). The tables are the generated files its tests name.
+  it("leaves no table `pnpm map:bake` writes out of the merge commit", () => {
+    const bakeScript = (JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")) as { scripts: Record<string, string> }).scripts["map:bake"] ?? "";
+    const names = [...bakeScript.matchAll(/\S+\.test\.ts/g)].flatMap((m) => [...readFileSync(join(REPO, m[0]), "utf8").matchAll(/[\w-]+\.generated\.ts/g)].map((n) => n[0]));
+    const tracked = spawnSync("git", ["ls-files", "*.generated.ts"], { cwd: REPO, encoding: "utf8" }).stdout.split("\n").filter(Boolean);
+    const written = [...new Set(names)].flatMap((n) => tracked.filter((f) => f.endsWith(`/${n}`)));
+    const line = readFileSync(join(REPO, "tools/merge-main.sh"), "utf8").split("\n").find((l) => l.startsWith("baked=(")) ?? "";
+    const baked = spawnSync("bash", ["-c", `${line}; printf '%s\\n' "\${baked[@]}"`], { cwd: REPO, encoding: "utf8" }).stdout.split("\n").filter(Boolean);
+    expect(written.length).toBeGreaterThan(5);
+    expect(written.filter((f) => !f.startsWith(`${LUBLIN}/`) && !baked.includes(f))).toEqual([]);
+  });
+
+  it("bakes again when a round rewrote the scene blocks the crowd reach is counted from", () => {
+    const watched = readFileSync(join(REPO, "tools/bake-fixpoint.sh"), "utf8").split("\n").find((l) => l.startsWith("watched=(")) ?? "";
+    expect(watched).toContain("packages/sim/src/content/scene-blocks.generated.ts");
+  });
 });
