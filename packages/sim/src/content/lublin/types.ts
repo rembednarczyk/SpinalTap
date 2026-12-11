@@ -126,9 +126,9 @@ export interface LublinChainRef {
   readonly id: string;
   /** The chain's place in the city's order of chains (`ROAD_CHAINS`): the order a street's cars are laid in. */
   readonly rank: number;
-  /** The chain's index of the point standing for the piece's first. */
+  /** The chain's index of the point standing for the piece's lower end (its first point along the chain, its last when it runs against it). */
   readonly at: number;
-  /** The measure of the piece's first point along the chain. */
+  /** The measure of the piece's lower end along the chain. */
   readonly s0: number;
   /** The chain's length. */
   readonly length: number;

@@ -306,9 +306,9 @@ const same = (a: Pt, b: Pt): boolean => a[0] === b[0] && a[1] === b[1];
 /**
  * Where each piece of a street that carries traffic lies along its chain (linear referencing, ISO 19148; ADR-0115
  * B3c5a, B3c6c), keyed by its chunk and its index among the chunk's streets: the chain's id, its place in the city's
- * order of chains (`rank`) and its length; the measure `s0` and the chain's index `at` of the piece's first point
- * (a joined piece's first point is the chain's point standing for it, within `JOIN`), whether the piece runs against
- * the chain; the chain's median reach right of its axis walked its way and walked back (`half`) and left of it walked
+ * order of chains (`rank`) and its length; the chain's index `at` and measure `s0` of the piece's lower end (its first
+ * point along the chain, its last when it runs against it; a joined end is the chain's point standing for it, within
+ * `JOIN`), whether the piece runs against the chain; the chain's median reach right of its axis walked its way and walked back (`half`) and left of it walked
  * its way (`left`); the chain's `kind` when it is not the piece's; the chain's points just outside the piece
  * (`prev`, `next`) and the one standing for its lower end when that is not its own (`head`); for a street whose kerbs
  * the parked cars line, the measures of its kerb lines (`kerbLine`, walked its way and back) at the piece's lower
@@ -333,8 +333,8 @@ export const chainRefs = (chunks: readonly LublinChunkData[]): Map<LublinChunkDa
       const ref: LublinChainRef = {
         id: chain.id,
         rank,
-        at: m.first,
-        s0: cum[m.first]!,
+        at: lo,
+        s0: cum[lo]!,
         length: cum[n - 1]!,
         ...(m.first > m.last ? { reversed: true as const } : {}),
         half,
