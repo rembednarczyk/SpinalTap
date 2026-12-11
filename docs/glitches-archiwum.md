@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1218 Trafienie w strop może zostać wzięte za ścianę przez zaokrąglenie (u-0,3)+0,3 > u w hitCeiling i hitWall
+- Ważność: S4 · Zasięg: rzuty autem w górę pod stropem (teoretyczne, 0/1156 trafień w sondzie v1574)
+- Opis: Z v1574 (runda 2): hitCeiling ustawia p.y = under - CROWN, a hitWall liczy high = p.y + CROWN; przy (u-0,3)+0,3 > u (ok. 1,6% wartości na siatce 0,01) strop wypada jako ściana i ciało jest wypychane w bok do krawędzi płyty. Wprowadzone w #1574, dotąd 0 wystąpień. Poprawka: porównanie z tolerancją.
+- Status: naprawione (11.12, #1580 scalony); wcześniej: naprawione (#1580); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test jednostkowy hitCeiling+hitWall dla spodu płyty u z siatki 0,01 (wszystkie u w [0,10]): brak wypchnięcia w bok
+
+### G-1213 Ciało w locie wpada w pionową ścianę gruntu bez bryły i ląduje na jej koronie kilka metrów wyżej
+- Ważność: S3 · Zasięg: rzuty autem w wykop albo bieg schodów w dół bez bryły ściany, np. Alchemia 425,4; 22,6
+- Opis: Z G-1205: lot nie zna ścian gruntu (hitBank tylko w ślizgu); gdy podłoga przed ciałem rośnie ponad nie, lądowanie stawia je na koronie (424,10 a1 s4: skok 3,0 m). 1/2960 rzutów przemiatania przy Alchemii, identyczne na main.
+- Status: naprawione (11.12, #1580 scalony); wcześniej: naprawione (#1580); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut z (424,10) na płn.-wsch. 40 km/h, ziarna 4..6: wysokość po szczycie lotu nie rośnie ponad 0,5 m na metr
+
 ### G-1205 Ciało rzucone w szczelinę przy zachodniej krawędzi rampy P-1 skacze 4 m między wykopem a krawędzią placu
 - Ważność: S3 · Zasięg: rzuty autem przy rampie P-1, x 409,4-410, z -5..2
 - Opis: Z G-1197: ciało w wykopie terenu (-5,11) między ścianą rampy a placem; hitWall wypycha je na krawędź (-1,03), a p.y = floor + LYING podnosi je o 4 m, potem wraca do wykopu, do końca rzutu. 3/3640 rzutów przemiatania przy Alchemii, było przed G-1197. Pokrewne G-1200.

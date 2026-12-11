@@ -34,6 +34,10 @@ export const driverOf = (ctx: SimContext, self: EntityId): Entity | undefined =>
 
 /** A solid's top more than this over the lying body's back is a wall to it, no more its floor (G-1205). */
 const OVER = 0.1;
+/** A solid's underside this little under the crown is still over it (m): the crown stopped at a slab's underside rounds a hair over it (G-1218). */
+const HAIR = 1e-6;
+/** How far round a point a thin top's neighbours are felt for its foothold (m): past a sill or two to the floor beside them. */
+const BESIDE = 1;
 
 /**
  * The world a throw flies through: the floor the cars drive on but a set piece's open water, which a body sinks in (G-1185),
@@ -46,17 +50,20 @@ const OVER = 0.1;
 export const strikeWorld = (ctx: SimContext): StrikeWorld => {
   const index = solidIndexOf(ctx.world);
   const near = { x: 0, z: 0 };
+  const seen = { vault: false };
   return {
     floor: (x, z, from) => {
       const ground = ctx.streamer.ground;
-      let floor = sinkHeightAt(ground, x, z, from);
+      let floor = sinkHeightAt(ground, x, z, from, seen);
       // A top within `OVER` of the body's back: one it falls onto, not a slab it flies up through.
       const reach = from - FLOOR_FROM - LYING + OVER;
       const solids = index.collidersNear(x, z, x, z);
+      // Under a vault's rooms the earth lies metres down (G-1213): a doorway's sill there holds the body as it holds feet, by the floor beside it.
+      const beside = seen.vault ? index.collidersNear(x - BESIDE, z - BESIDE, x + BESIDE, z + BESIDE) : solids;
       for (const c of solids) {
         if (!overCollider(c, x, z)) continue;
         const top = colliderTop(c, x, z);
-        if (top > floor && top <= reach && foothold(solids, ground, c, x, z, top)) floor = top;
+        if (top > floor && top <= reach && foothold(beside, ground, c, x, z, top)) floor = top;
       }
       return floor;
     },
@@ -64,7 +71,7 @@ export const strikeWorld = (ctx: SimContext): StrikeWorld => {
       let px = 0;
       let pz = 0;
       for (const c of index.collidersNear(x - r, z - r, x + r, z + r)) {
-        if (c.box.max.y <= low + OVER || c.box.min.y >= high) continue;
+        if (c.box.max.y <= low + OVER || c.box.min.y >= high - HAIR) continue;
         const at = closestXZ(c, x + px, z + pz, near);
         if (colliderTop(c, at.x, at.z) <= low + OVER) continue;
         const out = pushCircleOut(c, x + px, z + pz, r);

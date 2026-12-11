@@ -64,8 +64,25 @@ export const driveHeightAt = (g: GroundField, x: number, z: number, from = Infin
  * The floor a body thrown by a car falls to at (x, z) seen from `from` (G-1185): the cars' floor without a set
  * piece's open water, so a body sinks through W-3's basin to the floor dug under it, as the user decided (10.12).
  * The river and the fountains are drawn on the ground itself, with no floor under them: a body lies there as on any ground.
+ * Seen from under the street, the floor under it (G-1213), where the cars' never goes under the terrain: a body thrown
+ * down the stairs to the corridor at P-1's level under Alchemia's square, or flying in under the square at the mouth of
+ * P-1's covered ramp, landed on the square over it, metres higher. In a vault (ADR-0071 stage 4) the vault's floor as
+ * feet's (`GroundField.heightAt`, reaching up a step from `from`, as to a bridge's deck); over a set piece's own floor the
+ * terrain over it is its floor only within `from` itself, as a solid's top within its reach (`strikeWorld`). The slabs
+ * and steps over those floors are solids, the throw's own. `seen.vault` tells the throw it got a vault's floor, under a
+ * metro's stairs the earth metres under its rooms, so it feels a thin top's foothold beside it, as feet do (`strikeWorld`).
  */
-export const sinkHeightAt = (g: GroundField, x: number, z: number, from = Infinity): number => floorOf(g, x, z, from, -Infinity);
+export const sinkHeightAt = (g: GroundField, x: number, z: number, from = Infinity, seen?: { vault: boolean }): number => {
+  if (seen) seen.vault = false;
+  if (ownFloorAt(x, z) !== null) return floorOf(g, x, z, from - STEP, -Infinity);
+  const floor = floorOf(g, x, z, from, -Infinity);
+  if (from === Infinity) return floor;
+  const grid = g.gridAt(x, z);
+  const vault = g.heightAt(x, z, from + STEP);
+  if (vault >= (grid === null ? 0 : terrainHeightAt(grid, x, z))) return floor;
+  if (seen) seen.vault = true;
+  return vault;
+};
 
 /**
  * Is there open water under a vehicle at (x, z) seen from height `from` (ADR-0116 §3 pkt 5): the map's
