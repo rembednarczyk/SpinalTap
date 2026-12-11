@@ -3070,13 +3070,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: auto na dachu z kursem 0,1 rad w alejce szerszej o 0,1 m z każdej strony: po obrocie 0 narożników w ścianie, pchnięcia <= 0,1 m (3 modele, mediana trzech kursów)
 - Z weryfikacji #1570: ta sama rodzina, ridgeL alley 0,6 m hatchback: pchnięcie po obrocie 0,73 m (main) -> 2,05 m (po G-1202), ostatnie rozluźnienie bez wolnego miejsca.
 
-### G-1213 Ciało w locie wpada w pionową ścianę gruntu bez bryły i ląduje na jej koronie kilka metrów wyżej
-- Ważność: S3 · Zasięg: rzuty autem w wykop albo bieg schodów w dół bez bryły ściany, np. Alchemia 425,4; 22,6
-- Opis: Z G-1205: lot nie zna ścian gruntu (hitBank tylko w ślizgu); gdy podłoga przed ciałem rośnie ponad nie, lądowanie stawia je na koronie (424,10 a1 s4: skok 3,0 m). 1/2960 rzutów przemiatania przy Alchemii, identyczne na main.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzut z (424,10) na płn.-wsch. 40 km/h, ziarna 4..6: wysokość po szczycie lotu nie rośnie ponad 0,5 m na metr
-
 ### G-1214 Ciało rzucone autem kończy w bryle przy (347,6; -20,0) i (355,8; 43,4) w Alchemii
 - Ważność: S4 · Zasięg: 2/2960 rzutów przemiatania przy Alchemii
 - Opis: Z G-1205: spoczynek wewnątrz bryły (pryzmat 345,6-352,6 y -2,1..1,4; drugi przy 355,8; 43,4), identyczne na main; mechanizm nieustalony.
@@ -3105,12 +3098,33 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut 401,5,45 a5 50 km/h somersault, ziarna 3: spoczynek poza bryłą, bez skoku pozycji ponad 0,5 m na krok
 
-### G-1218 Trafienie w strop może zostać wzięte za ścianę przez zaokrąglenie (u-0,3)+0,3 > u w hitCeiling i hitWall
-- Ważność: S4 · Zasięg: rzuty autem w górę pod stropem (teoretyczne, 0/1156 trafień w sondzie v1574)
-- Opis: Z v1574 (runda 2): hitCeiling ustawia p.y = under - CROWN, a hitWall liczy high = p.y + CROWN; przy (u-0,3)+0,3 > u (ok. 1,6% wartości na siatce 0,01) strop wypada jako ściana i ciało jest wypychane w bok do krawędzi płyty. Wprowadzone w #1574, dotąd 0 wystąpień. Poprawka: porównanie z tolerancją.
+### G-1219 Ślizg potrąconego wspina się po skosie stromszym niż 0,5 m/m w wykopie W-3
+- Ważność: S4 · Zasięg: rzuty w wykop W-3, np. 2484,414,6; 2499,429; 2474,424 (także na main)
+- Opis: Z G-1213 (#1580): w przeglądzie wykopów W-3 ciało w ślizgu wspina się po skosie powyżej 0,5 m/m; klasa G-1197. Zastane na main.
 - Status: zgłoszone
 - Pakiet właściciela: sim
-- Test przyjęcia: test jednostkowy hitCeiling+hitWall dla spodu płyty u z siatki 0,01 (wszystkie u w [0,10]): brak wypchnięcia w bok
+- Test przyjęcia: rzuty sondy G-1213 w W-3 (2484,414,6 i dwa pozostałe), ziarna 3: ślizg nie wznosi się ponad 0,5 m na metr
+
+### G-1220 Kolejne wypchnięcia przepychają ciało przez wschodnią ścianę P-1 obok filaru w Alchemii
+- Ważność: S3 · Zasięg: rzuty przy filarze ściany P-1, Alchemia ok. 434,40 (także na main)
+- Opis: Z G-1213 (#1580): seria wypchnięć z brył przesuwa ciało za wschodnią ścianę P-1 obok filaru; rodzina G-1217 i G-1214. Zastane na main.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut sondy G-1213 przy 434,40, ziarna 3: spoczynek po tej samej stronie ściany P-1 co start
+
+### G-1221 Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu dostaje czołowe ciosy
+- Ważność: S4 · Zasięg: rzuty ok. 90-100 km/h na wylocie rampy P-1 w Alchemii
+- Opis: Z v1580: spód przykrycia rampy P-1 to segmenty schodzące po 0,3 m co 2 m, więc lot wzdłuż pochyłego stropu uderza czołowo w kolejne progi (do 17,9 m/s) zamiast muśnięcia. Zgodne z bryłami, ale groźniejsze niż pochyły strop.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut 90 km/h wzdłuż rampy P-1: brak czołowego uderzenia w próg przykrycia ponad 5 m/s
+
+### G-1222 Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu nie bierze sąsiednich brył
+- Ważność: S4 · Zasięg: wąskie progi i paski brył na ulicy, poza sklepieniami (niezmierzone)
+- Opis: Z G-1213 runda 2 (#1580): w sklepieniu foothold strikeWorld.floor bierze bryły w promieniu 1 m (BESIDE), poza sklepieniami dalej tylko bryły nad punktem, więc ciało na progu 0,25 m spada na teren tuż pod nim; ruch pieszych uznaje taki próg.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut na próg 0,25 m z podestem obok poza sklepieniem: spoczynek na progu albo podeście, nie na terenie pod nimi
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
