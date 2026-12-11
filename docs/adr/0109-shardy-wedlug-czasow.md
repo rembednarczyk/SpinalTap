@@ -15,7 +15,7 @@ Podział testów według czasów (timing-based test splitting) z CircleCI (`circ
 Różnice od wzorca:
 - Czasy leżą w repo, a nie w usłudze (Knapsack) ani w pamięci CI (CircleCI). Powód niżej (źródło czasów).
 - Knapsack Pro ma też tryb kolejki (shardy biorą pliki z kolejki na serwerze w trakcie przebiegu), który wyrównuje także wolne runnery. Nie mamy serwera kolejki, a podział z góry wystarcza przy rozrzucie, który mierzymy; tryb kolejki zostaje jako możliwy następny krok.
-- Plik bez czasu (nowy albo przemianowany) dostaje medianę znanych czasów (CircleCI daje mu średnią, Knapsack dzieli takie pliki po liczbie).
+- Plik bez czasu (nowy albo przemianowany) dostawał medianę znanych czasów (CircleCI daje mu średnią, Knapsack dzieli takie pliki po liczbie). Od 11.12 idzie poza LPT, z haszu ścieżki: patrz „Wykonanie: plik bez czasu i plik usunięty” niżej.
 
 ## Decyzja
 
@@ -62,3 +62,23 @@ Przyczyna, z pomiaru:
 - Zysku z kolejności nie było widać: krok testów do sumy czasu plików na trzy robotniki na #1109 1,16–1,17, na trzech przebiegach main 1,04–1,18.
 
 Poprawka: bez własnego `sort()`, kolejność Vitest; zostaje sam podział według czasów. Limitów nie zmieniamy.
+
+## Wykonanie: plik bez czasu i plik usunięty (11.12, #1577)
+
+Plik bez czasu wchodził do LPT z medianą i przestawiał przydział reszty. Na #1577 (B3c6a) dwa nowe pliki testów przeniosły `parked-street-rules` i `police-call` z shardu 2 do 1, gdzie ich pierwsze testy płaciły zimny start workera (`isolate: false`, wspólna pamięć miasta): 1,42 czasu main wobec 1,01–1,02 plików, które zostały w swoim shardzie. Bramka czasu pojedynczych testów (ADR-0083) odrzucała przez to cudze testy. Obejście do 11.12: nowe testy dopisywane do istniejących plików.
+
+Pomiar na liście plików main z 11.12 (1345 plików, 184 bez czasu, bo czasy są z #1234; cztery shardy), skrypt symulacji podziału w scratchpadzie zadania:
+- jeden nowy plik przenosił 420–605 innych plików, zależnie od ścieżki;
+- usunięcie jednego pliku z czasem przenosiło 116–1012 plików, a przemianowanie 0–613.
+
+Zmiana w `splitByTime` (`tools/test-time/src/split.ts`):
+1. LPT idzie tylko po plikach z zapisanym czasem.
+2. Plik bez czasu (nowy albo przemianowany) dostaje shard z haszu rendezvous (highest random weight, D. Thaler, C. Ravishankar, „Using name-based mappings to increase hit rates”, 1998; wersja techniczna 1996): shard o najwyższym SHA-1 z numeru shardu i klucza pliku. Wynik zależy tylko od klucza i liczby shardów, więc nowy plik nie rusza żadnego innego, także innych plików bez czasu. Do sumy shardu w logu liczy się z medianą jak dotąd.
+3. Plik usunięty (czas zapisany, pliku nie ma w przebiegu ani na dysku; sequencer sprawdza dysk, żeby plik pominięty w `vitest related` nie był brany za usunięty) zostaje w LPT jako miejsce bez pliku i nie trafia do żadnego shardu. Pliki po nim w kolejności LPT zostają tam, gdzie były. Przemianowanie to usunięcie i nowy plik naraz: stara ścieżka trzyma miejsce, nowa idzie z haszu. Odświeżenie czasów (`pnpm test-time:refresh`) usuwa takie miejsca, bo pliku już nie ma w artefaktach.
+
+Po zmianie ten sam pomiar daje 0 przeniesionych plików dla nowego, usuniętego i przemianowanego pliku. Wyrównanie na prawdziwych czasach dwóch przebiegów main z #1577 (suma czasu plików shardów, min): 37,1 / 40,8 / 29,8 / 24,3 → 32,8 / 39,7 / 30,2 / 29,4 i 36,9 / 31,9 / 29,7 / 29,6 → 32,3 / 31,4 / 30,3 / 34,0, czyli największy shard 40,8 → 39,7 i 36,9 → 34,0.
+
+Różnice od wzorca:
+- Knapsack Pro w trybie regular dokłada pliki bez czasu na koniec, po liczbie, a CircleCI pakuje je ze średnią razem z resztą (jak nasza dawna mediana). Sprawdziliśmy dokładanie na koniec do najlżejszego shardu: przy 184 plikach bez czasu dokładanych w kolejności ścieżek nowy plik przesuwa wszystkie pliki po nim o jeden shard (0–184 przeniesionych), czyli ten sam zimny start. Hasz rezygnuje z wyrównania tych plików po liczbie (przy 184 plikach rozrzut ok. 6 plików na shard, przy medianie 0,23 s to kilka sekund) na rzecz stałości. Prawdziwego czasu tych plików nie znamy w żadnym wariancie.
+- Usuniętego pliku wzorce nie obsługują osobno: znikający czas zmienia u nich podział. U nas zostaje jego miejsce, bo każda zmiana przydziału to zimny start w pierwszym teście pliku.
+- Raz, przy wejściu tej zmiany, podział zmienia się dla większości plików, bo main liczył 184 pliki bez czasu z medianą w LPT. Tak samo działa każde odświeżenie czasów. Progi bramki „Unit test time” (ADR-0083) bez zmian; bramka nadal liczy czasy testów nowego pliku względem limitu.
