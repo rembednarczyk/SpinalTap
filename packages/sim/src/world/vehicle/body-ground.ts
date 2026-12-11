@@ -1,7 +1,7 @@
 import type { VehicleModel, VehicleSpec } from "@seki/core";
 import { DRIVE_OVER, type MovingBody, restHeight } from "./body";
 import { type Contact, answer, pushOut, solve } from "./contact";
-import { type V3, add, cross, dot, length, normalize, scale, sub, toWorld, v3 } from "./frame";
+import { type Quat, type V3, add, cross, dot, length, normalize, scale, sub, toBody, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import type { CarGround } from "./suspension";
 
@@ -53,15 +53,57 @@ const FACE = { reach: 0.5, step: 0.05 } as const;
 /** The eight level ways out through a step's face. */
 const AROUND: readonly V3[] = Array.from({ length: 8 }, (_, k) => v3(Math.sin((k * Math.PI) / 4), 0, Math.cos((k * Math.PI) / 4)));
 
+/** A face of the body a point lies on (G-1204): the body's pose, the point in its frame and the face's half extents across it. */
+interface Face {
+  readonly pos: V3;
+  readonly q: Quat;
+  readonly local: V3;
+  readonly half: { readonly x: number; readonly z: number };
+}
+
+/**
+ * The normal of the face of the body a point under the ground lies on, where the ground's edge is in
+ * the face (G-1204): the separating axis's least overlap between a box's face and a step's edge is the
+ * face's normal (Box2D's `b2CollidePolygons`: the box's face the reference face, the step's edge the
+ * incident feature; Ericson, "Real-Time Collision Detection", 5.2.1). Walked from the point along the
+ * face the way it goes deeper into the ground (`n` the ground's normal), the face comes out of the
+ * ground again within `FACE.reach`, before its own outline ends. Else the face's outline (a row's end,
+ * a side) goes deepest, as a vertex into the ground's face, and the ground's normal stands. Along the
+ * ground's normal, a car's floor tipped 45° nose down over a ledge had the friction of a level floor
+ * (`SCRAPE` across it) and hung on the edge with its wheels in the air. Only with the ground's normal
+ * outside the face's cone of friction (over atan `SCRAPE` off its normal): within it either normal
+ * holds a body at rest alike, and the ground's spares a body sliding over a crest the blow the face's
+ * makes of its speed along the ground (the internal edges of Bullet's `btAdjustInternalEdgeContacts`):
+ * with the face's always, 20 groups of cars of the probe went over in its ditches and dips, not 9.
+ */
+const edgeNormal = (g: CarGround, n: V3, f: Face): V3 | null => {
+  const up = toWorld(f.q, v3(0, f.local.y < 0 ? 1 : -1, 0));
+  const deeper = sub(scale(up, dot(n, up)), n);
+  if (up.y <= 0 || dot(n, up) > 1 / Math.hypot(1, SCRAPE)) return null;
+  const d = toBody(f.q, normalize(deeper));
+  const clamp = (v: number, e: number): number => Math.max(-e, Math.min(e, v));
+  let last = f.local;
+  for (let t: number = FACE.step; t <= FACE.reach + 1e-9; t += FACE.step) {
+    const local = v3(clamp(f.local.x + d.x * t, f.half.x), f.local.y, clamp(f.local.z + d.z * t, f.half.z));
+    // The face's outline turns the way off the way in: its own edge goes deepest, not the ground's.
+    if (length(sub(local, last)) < FACE.step / 2) return null;
+    last = local;
+    const w = add(f.pos, toWorld(f.q, local));
+    if (g.heightAt(w.x, w.z, w.y) <= w.y) return up;
+  }
+  return null;
+};
+
 /**
  * The way a point under the ground (`h` over it) gets out, and how far along it (G-1158 round 5): the
  * ground's steps are solids to the body, a point pushed out the shorter way, as a box out of a box
  * (the separating axis's least overlap). Open air beside it nearer than the ground over it: it is in
  * a step's face, out sideways (a car rolling against a ledge's face no longer sinks into it, nor
- * through it under the lower floor). Else up onto the ground along its normal, while within `WALL`;
- * deeper with no face near it is a wall's far side, no ground of the body's.
+ * through it under the lower floor). Else up onto the ground along its normal, or along its face's
+ * where the ground's edge is in it (`edgeNormal`), while within `WALL`; deeper with no face near it
+ * is a wall's far side, no ground of the body's.
  */
-const wayOut = (g: CarGround, p: V3, h: number): { n: V3; depth: number } | null => {
+const wayOut = (g: CarGround, p: V3, h: number, face: Face): { n: V3; depth: number } | null => {
   const under = h - p.y;
   const open = (n: V3, d: number): boolean => g.heightAt(p.x + n.x * d, p.z + n.z * d, p.y) <= p.y;
   for (let d: number = FACE.step; d <= Math.min(under, FACE.reach) + 1e-9; d += FACE.step) {
@@ -77,7 +119,8 @@ const wayOut = (g: CarGround, p: V3, h: number): { n: V3; depth: number } | null
     if (best) return best;
   }
   if (under > WALL) return null;
-  const n = contactNormal(g, p.x, p.z, h);
+  const ground = contactNormal(g, p.x, p.z, h);
+  const n = edgeNormal(g, ground, face) ?? ground;
   return { n, depth: under * n.y };
 };
 
@@ -268,7 +311,7 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): 
     const p = add(car.pos, r);
     const h = read !== undefined && !moved ? read : g.heightAt(p.x, p.z, p.y);
     if (h + margin <= p.y) return null;
-    const way = wayOut(g, p, h);
+    const way = wayOut(g, p, h, { pos: car.pos, q: car.q, local, half: spec.half });
     return way && { r, n: way.n, depth: way.depth };
   };
   // Each point's slide along the ground, `SCRAPE` of its push out at most, the two solved together.
