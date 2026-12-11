@@ -3024,15 +3024,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: ciało na skrzyni 1 m wystające 0,5 m poza nią: auto obok skrzyni nie dostaje ciosu
 
-### G-1209 Obrót „unstuck” pod gazem stawia auto 0,5 m od bloku, na który kierowca wjeżdża znowu
-- Ważność: S4 · Zasięg: auto z kołem na bloku 0,3 m pchane gazem w przód
-- Opis: Z G-1201: auto, którego podłoga zaczepia o blok, dostaje obrót po 3 s pedału bez postępu, ale najbliższe pasujące miejsce leży 0,5 m dalej (fitsAt próbkuje 8 punktów obrysu, blok pod autem niewidoczny), więc przy wciśniętym gazie wjeżdża na blok znowu. Sonda 96 przypadków, gaz 0,3, 12 s: utknięte 19 (main 14, wszystkie 14 utykają dalej; 5 nowych wychodziło na main tylko dzięki fałszywemu obrotowi G-1201, z poprawką wyjeżdżają wstecz). Próbkowanie wnętrza obrysu 5x5 daje tylko 19 -> 17. Auto prowadzone przy stałym słabym gazie wpada w pętlę: obrót co ok. 3-4 s i powrót na blok (limit prób gaveUp nie dotyczy auta prowadzonego; v1561).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: blok 0,3 m pod kołem FR, gaz 0,3 przez 12 s, 4 modele, trzy ziarna: auto po jednym obrocie odjeżdża > 3 m (mediana)
-- Z G-1202: miejsce obrotu wolne od brył po drugiej stronie grzbietu 0,3 m (pod kołami jednej strony, niewidoczny dla fitsAt): auto przewraca się na bok i dostaje kolejny obrót; sonda G-1202 2/264 (grzbiet wzdłuż auta, ściana 0,6 m z boku). Też więcej obrotów w 6/264 (mniej w 10), gdy wolne miejsce zostawia grzbiet pod autem.
-- Z weryfikacji #1570: porzucone auto (bez kierowcy) przy ścianie 0,3 m z grzbietem 0,3 m wzdłuż auta po G-1202 zostaje na boku na stałe (gaveUp po 2 obrotach), hatchback 1/16 przypadków; na main stało na kołach z narożnikiem w ścianie. Też: filtr jezdni w solidIn sprawdzany w środku obrysu, w collideSolids w środku koła (do sprawdzenia przy rampach P-1).
-
 ### G-1210 Auto obrócone na koła przy krawędzi uskoku stacza się przez nią znowu i dostaje drugi obrót
 - Ważność: S4 · Zasięg: auto zdjęte z krawędzi uskoku na ziemi pochylonej ku krawędzi, kierowca bez hamulca
 - Opis: Z G-1201 (sonda v1549, ziemia miasta 70,-50 z uskokiem 1,5/3 m): w 21 z 54 przypadków auto po pierwszym obrocie stoi ok. 1,9 m od krawędzi na spadku ok. 4% w jej stronę, stacza się (bez hamulca) i zawisa przodem za krawędzią, potem drugi obrót. Bez zmiany przez G-1201.
@@ -3164,6 +3155,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z weryfikacji G-1204 (v1610): wartość identyczna na main i po #1610; każda niezwiązana zmiana kontaktów może przesunąć ją ponad próg. Ustalić przyczynę asymetrii lustrzanych startów sedana, nie podnosić progu.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1239 Auto stojące na bloku traci udział kół w ciężarze bez ruchu i dostaje późny obrót
+- Ważność: S4 · Zasięg: van z kołem FR na bloku 0,3 m szerokim 1,2 m, gaz 0,3
+- Opis: Z weryfikacji #1612 (v1612): auto stoi nieruchomo (v 0,00), podłoga dotyka bloku, a udział kół w ciężarze spada 0,89 -> 0,68 w 5 s; po spadku poniżej BEARS 0,75 obrót unstuck po ok. 6 s postoju. Main 8eb8ecfe tak samo. Mechanizm nieustalony (pełzanie sprężyn albo tarcie podłogi).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: van, blok 1,2 m pod FR, gaz 0,3, 12 s: udział kół stały w postoju (±0,05), bez obrotu albo obrót przed 3,5 s postoju
+
+### G-1240 Porzucony van na tarce dostaje obrót za obrotem
+- Ważność: S4 · Zasięg: van bez kierowcy na grzbietach 0,3 m co 3,5 m, grzbiet pod środkiem
+- Opis: Z weryfikacji #1612 (v1612, runda 2): van położony na dachu albo boku dostaje 5 obrotów w 36 s, przesuwany o 1-1,5 m. Między obrotami staje na kołach, więc gaveUp (TRIES 2) nie działa. Main 8eb8ecfe i HEAD #1612 tak samo; sedan i delivery 1 obrót.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: van na tarce 3,5 m, na dachu i na boku, 36 s bez kierowcy: najwyżej 2 obroty
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

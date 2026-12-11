@@ -2,6 +2,16 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1209 Obrót „unstuck” pod gazem stawia auto 0,5 m od bloku, na który kierowca wjeżdża znowu
+- Ważność: S4 · Zasięg: auto z kołem na bloku 0,3 m pchane gazem w przód
+- Opis: Z G-1201: auto, którego podłoga zaczepia o blok, dostaje obrót po 3 s pedału bez postępu, ale najbliższe pasujące miejsce leży 0,5 m dalej (fitsAt próbkuje 8 punktów obrysu, blok pod autem niewidoczny), więc przy wciśniętym gazie wjeżdża na blok znowu. Sonda 96 przypadków, gaz 0,3, 12 s: utknięte 19 (main 14, wszystkie 14 utykają dalej; 5 nowych wychodziło na main tylko dzięki fałszywemu obrotowi G-1201, z poprawką wyjeżdżają wstecz). Próbkowanie wnętrza obrysu 5x5 daje tylko 19 -> 17. Auto prowadzone przy stałym słabym gazie wpada w pętlę: obrót co ok. 3-4 s i powrót na blok (limit prób gaveUp nie dotyczy auta prowadzonego; v1561).
+- Status: naprawione (11.12, 1612 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: blok 0,3 m pod kołem FR, gaz 0,3 przez 12 s, 4 modele, trzy ziarna: auto po jednym obrocie odjeżdża > 3 m (mediana)
+- Z G-1202: miejsce obrotu wolne od brył po drugiej stronie grzbietu 0,3 m (pod kołami jednej strony, niewidoczny dla fitsAt): auto przewraca się na bok i dostaje kolejny obrót; sonda G-1202 2/264 (grzbiet wzdłuż auta, ściana 0,6 m z boku). Też więcej obrotów w 6/264 (mniej w 10), gdy wolne miejsce zostawia grzbiet pod autem.
+- Z weryfikacji #1570: porzucone auto (bez kierowcy) przy ścianie 0,3 m z grzbietem 0,3 m wzdłuż auta po G-1202 zostaje na boku na stałe (gaveUp po 2 obrotach), hatchback 1/16 przypadków; na main stało na kołach z narożnikiem w ścianie. Też: filtr jezdni w solidIn sprawdzany w środku obrysu, w collideSolids w środku koła (do sprawdzenia przy rampach P-1).
+- Przyczyna (g1209): blok pod podłogą między środkowym a przednim rzędem, poza odczytami fitsAt i standsAt; miejsce 0,5 m wstecz z blokiem pod podłogą przed środkowym rzędem, gaz wjeżdża znowu. Poprawka: standsAt czyta podłogę całym obrysem (raster 0,3 m), potem miejsca wolne od brył starą miarą, przed miejscami z bryłą; przy limicie SWEEP.reads miejsce stojące starą miarą zamiast gołego nearest (runda 2, v1612). Sonda 96 gaz 0,3: utknięte 28 -> 4 (main 8eb8ecfe), 2+ obroty 23 -> 0; wstecz 16 -> 4; pole kostek 96: obroty 124 -> 113, 2+ 28 -> 23; G-1202 264: obroty 350 -> 336, na boku 1 -> 0; uskoki 1188/1188, 9/0/0, krawężnik 144/144, płasko bajtowo równe; złoty hash bez zmian.
+
 ### G-1204 Auto wisi na krawędzi uskoku pod kątem ok. 45 st. bez kół na ziemi: kontakt krawędzi z podłogą bierze normalną ziemi, nie ściany pudła
 - Ważność: S4 · Zasięg: auto zawieszone podwoziem na krawędzi uskoku
 - Opis: Z G-1198: hatchback z uskoku 1,5 m, gaz 0,5, kurs -0,3: auto balansuje na krawędzi z up 0,67 (ok. 48 st.), wszystkie koła w powietrzu, aż do obrotu na koła (po G-1198 nie utyka, rightings 1). Tarcie SCRAPE 0,5 nie powinno utrzymać ciała na podłodze pochylonej ponad 27 st.; normalna kontaktu krawędź-ściana (SAT) to normalna ściany pudła, a wayOut daje pion albo bok.

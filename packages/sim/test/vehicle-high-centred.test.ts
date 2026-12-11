@@ -148,12 +148,14 @@ describe("a car standing on someone lying, who gets up (G-1233, verifier of #160
 
 /**
  * A `model` with wheel `wheel` on a 0.3 m block reaching `half` m each way of it (its floor on the
- * block's corner), 6 s with its driver at rest, then `seconds` in reverse: the turns upright it took and
- * how far it got in reverse (m, level).
+ * block's corner; its middle `inboard` m in from the wheel's), 6 s with its driver at rest, then
+ * `seconds` under `pedal` (reverse, the brake held at a standstill): the turns upright it took and how
+ * far it got (m, level).
  */
-const offTheBlock = (model: VehicleModel, wheel: number, half: number, seconds: number): { turns: number; away: number } => {
+const offTheBlock = (model: VehicleModel, wheel: number, half: number, seconds: number, pedal: Partial<DriveInput> = { brake: 1 }, inboard = 0): { turns: number; away: number } => {
   const w = mountOf(vehicleSpec(model), wheel);
-  const g: CarGround = { heightAt: (x, z) => (Math.abs(x - w.x) < half && Math.abs(z - w.z) < half ? 0.3 : 0) };
+  const cx = w.x - Math.sign(w.x) * inboard;
+  const g: CarGround = { heightAt: (x, z) => (Math.abs(x - cx) < half && Math.abs(z - w.z) < half ? 0.3 : 0) };
   const car = newCar(model, 0, 0, 0, 0);
   for (const wh of car.wheels) wh.compression = staticSag(vehicleSpec(model));
   let turns = 0;
@@ -164,7 +166,7 @@ const offTheBlock = (model: VehicleModel, wheel: number, half: number, seconds: 
   };
   for (let i = 0; i < 60 * 6; i++) step(HELD);
   const from = { ...car.pos };
-  for (let i = 0; i < 60 * seconds; i++) step({ ...HELD, brake: 1 });
+  for (let i = 0; i < 60 * seconds; i++) step({ ...HELD, ...pedal });
   return { turns, away: Math.hypot(car.pos.x - from.x, car.pos.z - from.z) };
 };
 
@@ -179,6 +181,15 @@ describe("a car with one wheel on a 0.3 m block (G-1201)", () => {
     expect(median(runs.map((r) => r.away)), told(runs)).toBeGreaterThan(3);
   });
 
+  // G-1209: driven on at a light throttle, the block 0.15 m in from its front right wheel and 0.8-1.2 m
+  // wide (the seeds), its floor beached on the block's edge; turned upright 0.5 m back with the block
+  // under its floor ahead of its middle row, it drove onto it again and was turned again every 3-4 s.
+  it.each(["sedan", "hatchback", "van", "delivery"] as VehicleModel[])("a %s driven on at a light throttle onto a block under its floor is turned upright once and drives away (G-1209)", (model) => {
+    const runs = [0.4, 0.5, 0.6].map((half) => offTheBlock(model, 1, half, 12, { throttle: 0.3 }, 0.15));
+    expect(median(runs.map((r) => r.turns)), told(runs)).toBeLessThanOrEqual(1);
+    expect(median(runs.map((r) => r.away)), told(runs)).toBeGreaterThan(3);
+  });
+
   it("a hatchback whose floor a wider block holds in reverse is turned upright once its driver gets nowhere, and drives away", () => {
     const runs = BLOCK_SEEDS.map(heldByTheBlock);
     const at = runs.map((r) => `${r.resting} turns resting, floor ${r.floor.toFixed(3)} m, wheels ${r.carried.toFixed(2)}; ${r.turns} turns, ${r.away.toFixed(1)} m`).join("; ");
@@ -188,6 +199,37 @@ describe("a car with one wheel on a 0.3 m block (G-1201)", () => {
     expect(median(runs.map((r) => r.carried)), at).toBeLessThan(0.75);
     expect(median(runs.map((r) => r.turns)), at).toBe(1);
     expect(median(runs.map((r) => r.away)), at).toBeGreaterThan(3);
+  });
+});
+
+/**
+ * A `model` driven at a light throttle for 18 s from the start over a field of 0.3 m blocks 0.4 m wide,
+ * 1.5 m apart each way, shifted (`ox`, `oz`) m: the turns upright it took.
+ */
+const overTheField = (model: VehicleModel, ox: number, oz: number): number => {
+  const cell = (v: number): boolean => Math.abs((((v % 1.5) + 1.5) % 1.5) - 0.75) < 0.2;
+  const g: CarGround = { heightAt: (x, z) => (cell(x + ox) && cell(z + oz) ? 0.3 : 0) };
+  const car = newCar(model, 0, 0, 0, 0);
+  for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
+  let turns = 0;
+  for (let i = 0; i < 60 * 18; i++) {
+    const turning = car.righting !== undefined;
+    driveCar(car, { ...HELD, throttle: 0.3 }, g, DT);
+    if (!turning && car.righting) turns++;
+  }
+  return turns;
+};
+
+describe("a car on a field of 0.3 m blocks (G-1209 round 2)", () => {
+  // The seeds: the field shifted under it. Its search's reads of its whole floor took up their cap and it
+  // was turned where it lay, onto the blocks under its floor, 4 times in 18 s; on main 1-2.
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s driven over it is turned upright at most twice in 18 s", (model) => {
+    const turns = [
+      [0, 0],
+      [0.1, 0.1],
+      [0.1, 0],
+    ].map(([ox, oz]) => overTheField(model, ox!, oz!));
+    expect(median(turns), turns.join(", ")).toBeLessThanOrEqual(2);
   });
 });
 
