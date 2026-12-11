@@ -21,6 +21,7 @@ import { ACTIVITY_SPOTS, ACTIVITY_SPOT_SOURCES, activitySpotsOf } from "../src/c
 import { nearCrowdLane } from "../src/content/barrier-room";
 import { GAME_ACTORS } from "../src/content/street-props";
 import { spotAnchor } from "../src/content/lublin/places";
+import { groundY } from "../src/content/lublin/terrain";
 import { ACTOR_SPOT_SHIFT } from "../src/content/actor-reach.generated";
 
 /*
@@ -172,6 +173,12 @@ describe("how far the crowd's lanes reach off their chunks, baked (ADR-0115 B3c6
     expect(MAP_CHUNKS.reduce((n, c) => n + activitySpotsOf(c.id).length, 0)).toBe(ACTIVITY_SPOTS.length);
     // Some spot moved off its point, or the shift proves nothing.
     expect(spots.shift).toBeGreaterThan(0.5);
+    // A seat keeps clear of every passer-by's spot and every character on the ground, of the whole city's (the seats ask those near).
+    const named = GAME_ACTORS.map((a) => a.spawn.position).filter((p) => Math.abs(p.y - groundY(p.x, p.z)) < 1);
+    const others = [...ACTIVITY_SPOTS.map((a) => a.at), ...named];
+    const seats = CROWD_SPOTS.filter((s) => s.group?.includes(":seat-"));
+    expect(seats.length).toBeGreaterThan(100);
+    expect(seats.filter((s) => others.some((p) => Math.hypot(p.x - s.at.x, p.z - s.at.z) < 1.3)).map((s) => s.group)).toEqual([]);
     // Every lane is some chunk's, and the chunks' lanes are the city's.
     expect(MAP_CHUNKS.flatMap((c) => crowdLanesOf(c.id))).toEqual(expect.arrayContaining([...crowdLanes()]));
     expect(MAP_CHUNKS.flatMap((c) => crowdLanesOf(c.id)).length).toBe(crowdLanes().length);
