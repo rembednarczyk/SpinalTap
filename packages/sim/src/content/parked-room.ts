@@ -1,10 +1,10 @@
 import { VEHICLE_SIZE, type VehicleModel, pointInPairRingEvenOdd } from "@seki/core";
 import { furnitureNear } from "./furniture-index";
 import { stripCut } from "./kerb-bays";
+import type { Along } from "./lublin/chain-pieces";
 import { distanceToPiece } from "./lublin/furniture";
 import type { Pt } from "./lublin/roads";
 import { footprint, inside, pairSegmentDistance } from "./parked-geometry";
-import { pointAt, projectOn } from "./traffic-lane";
 
 /**
  * The room a parked car's body keeps from the street furniture of the map (its service roads and
@@ -21,10 +21,10 @@ const FURNITURE_GAP = 0.3;
 const edges = (poly: readonly Pt[]): [Pt, Pt][] => poly.map((a, i) => [a, poly[(i + 1) % poly.length]!]);
 const ringDistance = (q: Pt, ring: readonly Pt[]): number => Math.min(...edges(ring).map(([a, b]) => pairSegmentDistance(q[0], q[1], a, b)));
 
-/** A kerb car park's outline and the street (its axis, and its side of it) whose kerb it runs along. */
+/** A kerb car park's outline and the street (its axis, as the pieces near the car park have it, and its side of it) whose kerb it runs along. */
 export interface KerbStrip {
   readonly ring: readonly Pt[];
-  readonly axis: readonly Pt[];
+  readonly axis: Along;
   readonly side: 1 | -1;
 }
 
@@ -35,9 +35,9 @@ export interface KerbStrip {
  */
 const roomBeyond = (q: Pt, strip: KerbStrip | undefined): number => {
   if (!strip || pointInPairRingEvenOdd(q[0], q[1], strip.ring)) return Infinity;
-  const on = projectOn(strip.axis, q[0], q[1]);
+  const on = strip.axis.nearest(q[0], q[1]);
   if (Math.sign(on.side) !== strip.side) return Infinity;
-  const p = pointAt(strip.axis, on.s);
+  const p = strip.axis.at(on.s)!;
   const cut = stripCut(strip.ring, (d) => ({ x: p.x + p.tz * strip.side * d, z: p.z - p.tx * strip.side * d }), on.d);
   return cut && cut.to < on.d ? ringDistance(q, strip.ring) : Infinity;
 };

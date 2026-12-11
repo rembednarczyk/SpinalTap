@@ -258,27 +258,97 @@ export const roadHalfWidth = (st: Street, side: 1 | -1 = 1, q = 0.5): number => 
   return out[Math.floor((out.length - 1) * q + 0.5)]!;
 };
 
-const cm = (v: number): number => Math.round(v * 100) / 100;
+/** A two-way street whose carriageway reaches this far right of its axis has a parking strip by the kerb (m). */
+export const KERB_ROOM = 4.6;
+
+/** The lane of a two-way street: mid-carriageway, or beside the parking strip where there is one (m from the axis). */
+export const laneOffset = (half: number): number => (half <= 0 ? 1.5 : half >= KERB_ROOM ? 1.6 : Math.min(2.2, Math.max(1.2, half / 2)));
+
+/** The streets whose kerbs the parked cars line (`kerbCars`), by a chain's OSM `highway`: the side streets. */
+const KERB_KINDS: ReadonlySet<string> = new Set(["residential", "tertiary", "unclassified"]);
+
+/** Does a chain have cars parked along its kerbs? */
+export const kerbed = (c: { readonly use: StreetUse; readonly kind: string }): boolean => c.use === "cars" && KERB_KINDS.has(c.kind);
+
+/** How far right of a street's axis the cars along its kerb stand, its carriageway reaching `half` there: by the kerb, never nearer the axis than the lane's car leaves room for (m). */
+export const kerbOffset = (half: number): number => Math.max(half - 1.15, laneOffset(half) + 2.2);
+
+/**
+ * The polyline moved `off` metres to its right, to the centimetre: `offsetLine` of the traffic (core's
+ * `offsetPolylineRight`, each point along the normal of its chord from the point before to the point after),
+ * written out here so the generator, which loads this module natively, lays the same kerb lines as the game.
+ */
+export const kerbLine = (pts: readonly Pt[], off: number): Pt[] =>
+  pts.map((p, i): Pt => {
+    const a = pts[Math.max(0, i - 1)]!;
+    const b = pts[Math.min(pts.length - 1, i + 1)]!;
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const [tx, tz] = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    return [Math.round((p[0] + tz * off) * 100) / 100, Math.round((p[1] - tx * off) * 100) / 100];
+  });
+
+/**
+ * The arc length at each point of a polyline, from `from` at its first: its segments' lengths added one by one, a
+ * segment shorter than 1e-9 m adding nothing (`pointAt` skips it). A piece of a line carries on from the measure its
+ * reference gives with the same additions as the whole line, so its measures are the whole line's to the bit.
+ */
+export const arcOf = (pts: readonly Pt[], from = 0): number[] => {
+  const out = [from];
+  for (let i = 1; i < pts.length; i++) {
+    const len = Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]);
+    out.push(out[i - 1]! + (len < 1e-9 ? 0 : len));
+  }
+  return out;
+};
+
+const same = (a: Pt, b: Pt): boolean => a[0] === b[0] && a[1] === b[1];
 
 /**
  * Where each piece of a street that carries traffic lies along its chain (linear referencing, ISO 19148; ADR-0115
- * B3c5a), keyed by its chunk and its index among the chunk's streets: the chain's id and length, the measure of the
- * piece's first point (a joined piece's first point is the chain's point standing for it, within `JOIN`), whether
- * the piece runs against the chain, and the chain's median reach right of its axis walked its way and walked back
- * (what the kerbs' cars read, `kerbCars`), all to the centimetre. A tile's content can then say where along the
- * whole street its pieces lie without the street's other chunks.
+ * B3c5a, B3c6c), keyed by its chunk and its index among the chunk's streets: the chain's id, its place in the city's
+ * order of chains (`rank`) and its length; the chain's index `at` and measure `s0` of the piece's lower end (its first
+ * point along the chain, its last when it runs against it; a joined end is the chain's point standing for it, within
+ * `JOIN`), whether the piece runs against the chain; the chain's median reach right of its axis walked its way and walked back (`half`) and left of it walked
+ * its way (`left`); the chain's `kind` when it is not the piece's; the chain's points just outside the piece
+ * (`prev`, `next`) and the one standing for its lower end when that is not its own (`head`); for a street whose kerbs
+ * the parked cars line, the measures of its kerb lines (`kerbLine`, walked its way and back) at the piece's lower
+ * and upper end (`kerb`). Measures to the bit, as the whole chain's (`arcOf`). A tile's content can then lay what
+ * lies along the street, as the whole street lays it, without the street's other chunks (`chain-pieces.ts`).
  */
 export const chainRefs = (chunks: readonly LublinChunkData[]): Map<LublinChunkData, Map<number, LublinChainRef>> => {
   const out = new Map<LublinChunkData, Map<number, LublinChainRef>>();
-  for (const { chain, members } of placedChains(chunks)) {
-    const cum = [0];
-    for (let i = 1; i < chain.points.length; i++) cum.push(cum[i - 1]! + Math.hypot(chain.points[i]![0] - chain.points[i - 1]![0], chain.points[i]![1] - chain.points[i - 1]![1]));
-    const half = [roadHalfWidth(chain, 1), roadHalfWidth(turnedRound(chain), 1)] as const;
+  placedChains(chunks).forEach(({ chain, members }, rank) => {
+    const pts = chain.points;
+    const n = pts.length;
+    const cum = arcOf(pts);
+    const turned = turnedRound(chain);
+    const half = [roadHalfWidth(chain, 1), roadHalfWidth(turned, 1)] as const;
+    const left = roadHalfWidth(chain, -1);
+    const kerbs = kerbed(chain) ? [arcOf(kerbLine(pts, kerbOffset(half[0]))), arcOf(kerbLine(turned.points, kerbOffset(half[1])))] : undefined;
     for (const m of members) {
+      const [lo, hi] = [Math.min(m.first, m.last), Math.max(m.first, m.last)];
+      const st = m.chunk.streets[m.street]!;
+      const own = st.line;
+      const ownLo: Pt = m.first > m.last ? [own[own.length - 2]!, own[own.length - 1]!] : [own[0]!, own[1]!];
+      const ref: LublinChainRef = {
+        id: chain.id,
+        rank,
+        at: lo,
+        s0: cum[lo]!,
+        length: cum[n - 1]!,
+        ...(m.first > m.last ? { reversed: true as const } : {}),
+        half,
+        left,
+        ...(st.kind !== chain.kind ? { kind: chain.kind } : {}),
+        ...(lo > 0 ? { prev: pts[lo - 1]! } : {}),
+        ...(hi < n - 1 ? { next: pts[hi + 1]! } : {}),
+        ...(same(pts[lo]!, ownLo) ? {} : { head: pts[lo]! }),
+        ...(kerbs ? { kerb: [kerbs[0]![lo]!, kerbs[1]![n - 1 - hi]!] as const } : {}),
+      };
       const of = out.get(m.chunk) ?? new Map<number, LublinChainRef>();
-      of.set(m.street, { id: chain.id, s0: cm(cum[m.first]!), length: cm(cum[cum.length - 1]!), half, ...(m.first > m.last ? { reversed: true as const } : {}) });
+      of.set(m.street, ref);
       out.set(m.chunk, of);
     }
-  }
+  });
   return out;
 };

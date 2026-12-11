@@ -1,6 +1,6 @@
 import { VEHICLE_SIZE, type VehicleModel, pointInPairRingEvenOdd } from "@seki/core";
-import { type Pt, polylineLength } from "./lublin/roads";
-import { pointAt } from "./traffic-lane";
+import type { Along } from "./lublin/chain-pieces";
+import type { Pt } from "./lublin/roads";
 
 /**
  * The bays of a car park the map draws along a street's kerb (`parking=street_side`, `lane`,
@@ -100,11 +100,12 @@ export const stripCut = (ring: readonly Pt[], across: (d: number) => { x: number
 };
 
 /** The median depth of a car park's strip on one side of a street's axis, sampled every metre where it is there (m); 0 where it never is. */
-export const stripDepth = (ring: readonly Pt[], axis: readonly Pt[], side: 1 | -1, reach: number): number => {
+export const stripDepth = (ring: readonly Pt[], axis: Along, side: 1 | -1, reach: number): number => {
   const depths: number[] = [];
-  for (let s = 0; s < polylineLength(axis); s += 1) {
-    const p = pointAt(axis, s);
-    if (!ring.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < reach * 2)) continue;
+  for (let s = 0; s < axis.length; s += 1) {
+    // A point of the axis whose piece is not read lies farther than `2 * reach` off the car park (`bayCars` reads them).
+    const p = axis.at(s);
+    if (!p || !ring.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < reach * 2)) continue;
     const cut = stripCut(ring, (d) => ({ x: p.x + p.tz * side * d, z: p.z - p.tx * side * d }), reach);
     if (cut) depths.push(cut.to - cut.from);
   }

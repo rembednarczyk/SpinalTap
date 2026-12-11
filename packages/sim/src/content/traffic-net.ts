@@ -1,5 +1,6 @@
 import { VEHICLE_SIZE, type VehicleModel, offsetPolylineRight, polylineTangent } from "@seki/core";
 import { type Pt, ROAD_CHAINS, type RoadChain, polylineLength } from "./lublin/roads";
+import { KERB_ROOM, laneOffset } from "./lublin/road-chains";
 import { inBuilding } from "./lublin/places";
 import { MAP_CHUNKS, PASSAGES } from "./lublin/sites";
 import { GAME_PROPS, GAME_STREET, type StreetSource, propsNear } from "./street-props";
@@ -57,11 +58,8 @@ const DELIVERY_SPEED = 3.5;
 /** Half the widest delivery vehicle, and a hand of room. */
 const VAN_HALF = Math.max(VEHICLE_SIZE.van.width, VEHICLE_SIZE.delivery.width) / 2 + 0.1;
 
-/** A two-way street whose carriageway reaches this far right of its axis has a parking strip by the kerb (m). */
-export const KERB_ROOM = 4.6;
-
-/** The lane of a two-way street: mid-carriageway, or beside the parking strip where there is one (m from the axis). */
-export const laneOffset = (half: number): number => (half <= 0 ? 1.5 : half >= KERB_ROOM ? 1.6 : Math.min(2.2, Math.max(1.2, half / 2)));
+/** The kerb's parking strip and the lane beside it: with the chains (`road-chains.ts`), whose references the generator writes with the kerb lines (ADR-0115 B3c6c). */
+export { KERB_ROOM, laneOffset };
 
 /** Trolleybus lines shorter than this have none (a stub of a street at the map's edge). */
 const MIN_TROLLEY = 150;
