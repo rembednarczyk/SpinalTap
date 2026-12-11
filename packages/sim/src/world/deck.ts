@@ -251,12 +251,16 @@ export const rayDecks = (decks: readonly GroundDeck[], origin: Vec3, dir: Vec3, 
 };
 
 /** A deck from a flat outline and axis, with the heights of the ground at its abutments. */
-export const makeDeck = (outline: readonly number[], axis: readonly number[], heightAt: (x: number, z: number) => number): GroundDeck => {
+export const makeDeck = (outline: readonly number[], axis: readonly number[], heightAt: (x: number, z: number) => number): GroundDeck =>
+  deckOf(outline, axis, heightAt(axis[0]!, axis[1]!), heightAt(axis[2]!, axis[3]!));
+
+/** A deck from a flat outline and axis, `ya` and `yb` high at its abutments (ADR-0115 B3c6d1e: the heights baked with it). */
+export const deckOf = (outline: readonly number[], axis: readonly number[], ya: number, yb: number): GroundDeck => {
   const ring: GroundPoint[] = [];
   for (let i = 0; i + 1 < outline.length; i += 2) ring.push({ x: outline[i]!, z: outline[i + 1]! });
   const a = { x: axis[0]!, z: axis[1]! };
   const b = { x: axis[2]!, z: axis[3]! };
   const xs = ring.map((p) => p.x);
   const zs = ring.map((p) => p.z);
-  return { ring, a, b, ya: heightAt(a.x, a.z), yb: heightAt(b.x, b.z), box: { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) } };
+  return { ring, a, b, ya, yb, box: { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) } };
 };

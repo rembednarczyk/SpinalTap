@@ -15,8 +15,8 @@ czyli błąd, który go nauczył.
    ze statusem `nieprzejrzane`.
 2. Włącz hook: `pnpm grid:verify <nazwa> --start`. Od tej chwili hook Stop (`tools/grid-verify/hook.sh`) blokuje
    koniec tury, dopóki aktualny raport ma punkty nierozstrzygnięte.
-3. Dane i import: edycja NMT (T-343), budynki na brzegu mapy (T-342), `pnpm osm:build`, `pnpm osm:props`,
-   `pnpm tables:check`. Nowe chunki przepisują odniesienia łańcuchów w chunkach sąsiadów na tych samych ulicach
+3. Dane i import: edycja NMT (T-343), budynki na brzegu mapy (T-342), `pnpm osm:build`, `pnpm map:bake:terrain`
+   (teren chunków, który `osm:props` czyta przez `groundY`, ADR-0115 B3c6d1e), `pnpm osm:props`, `pnpm map:bake`, `pnpm tables:check`. Nowe chunki przepisują odniesienia łańcuchów w chunkach sąsiadów na tych samych ulicach
    (B3c5a), a sieć ruchu pieczona przez `osm:props` przepisuje warstwę `traffic` i tabelę tras całego miasta
    (indeksy tras i węzłów grafu, ADR-0115 B3c5b). Te zmiany w starych kaflach są oczekiwane i nie są szwem.
 4. Skan: `pnpm grid:verify <nazwa>` dzieli nowe miejsca skanu na te w chunkach siatki i resztę. Każde w siatce

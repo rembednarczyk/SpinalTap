@@ -1,7 +1,7 @@
 import { type GroundPoint, type TerrainGrid } from "@seki/core";
 import { MAX_WALK_SLOPE } from "../../world/ground";
 import { type Ramp } from "./shape";
-import type { LublinChunkData } from "./types";
+import type { LublinChunkData, LublinSteepWayData } from "./types";
 
 /**
  * The stretches of the ways walked on foot that the terrain makes too steep to walk (G-755): the
@@ -45,11 +45,16 @@ export const steepWays = (chunks: readonly LublinChunkData[]): SteepWay[] => {
   for (const w of chunks.flatMap((c) => c.steepWays ?? [])) {
     if (seen.has(w.id)) continue;
     seen.add(w.id);
-    const line: GroundPoint[] = [];
-    for (let i = 0; i + 1 < w.line.length; i += 2) line.push({ x: w.line[i]!, z: w.line[i + 1]! });
-    if (line.length >= 2) out.push({ id: w.id, line });
+    out.push(...steepWayOf(w));
   }
   return out;
+};
+
+/** A stretch as the import lists it, as a polyline: none of fewer than two points. */
+export const steepWayOf = (w: LublinSteepWayData): SteepWay[] => {
+  const line: GroundPoint[] = [];
+  for (let i = 0; i + 1 < w.line.length; i += 2) line.push({ x: w.line[i]!, z: w.line[i + 1]! });
+  return line.length >= 2 ? [{ id: w.id, line }] : [];
 };
 
 /** The point `s` m along `line` (clamped to its ends). */
@@ -85,8 +90,11 @@ export const wayRamps = (ways: readonly SteepWay[], height: (x: number, z: numbe
   ways.flatMap(({ line }) => {
     if (!tooSteep(line, (x, z) => ground(x, z, height(x, z)))) return [];
     const [foot, top] = [line[0]!, line[line.length - 1]!];
-    return [{ line, yFoot: height(foot.x, foot.z), yTop: height(top.x, top.z), width: WIDTH, blend: BLEND }];
+    return [laidWay(line, height(foot.x, foot.z), height(top.x, top.z))];
   });
+
+/** A stretch laid from `yFoot` at its foot to `yTop` at its top (ADR-0115 B3c6d1e: the heights baked with it). */
+export const laidWay = (line: readonly GroundPoint[], yFoot: number, yTop: number): WayRamp => ({ line, yFoot, yTop, width: WIDTH, blend: BLEND });
 
 /** The stretches' segments as ramps, for what reads only where they lie (`flightGrid`). */
 export const waySegments = (ramps: readonly WayRamp[]): Ramp[] =>

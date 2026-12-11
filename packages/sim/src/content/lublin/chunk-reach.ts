@@ -46,7 +46,7 @@ export const perChunk = <T>(compute: (c: LublinChunkData) => T): ((c: LublinChun
 };
 
 /** Edge of the cells `chunksNearPoint` keeps its lists by (m). */
-const POINT_CELL = 16;
+export const POINT_CELL = 16;
 
 /**
  * The chunks whose bounds come within `overhang` + `r` of a point (ADR-0115 B3c2b), for the readers of items lying up
@@ -123,11 +123,13 @@ export const listedOnce = <T>(reach: ChunkReach, list: (c: LublinChunkData) => r
   return { own, near: (box, r) => reach.near(box, r + overhang).flatMap((k) => own(k).filter((t) => boxesMeet(boxOf(t), box, r))), place: (t) => places.get(t)! };
 };
 /**
- * Whether `c` is the first chunk in the table listing an item (by `listed`), the one the pass over
- * the whole map takes it from: any other chunk listing it lies within `overhang` of `c`'s bounds
- * (the item lies at most half that past each chunk listing it; the data's invariant, tested).
+ * Whether `c` is the first chunk in the table listing an item (by `listed`), the one the pass over the whole map takes
+ * it from (ADR-0115 B3c6d1e): every chunk listing an item lies within `overhang` of its `box` (the data's invariant,
+ * tested), so whether one before `c` lists it is asked of those alone. A chunk's terrain takes the items of its
+ * neighbours near it, so the chunks asked stay near it too, where the chunks round the neighbour's whole bounds (the
+ * rule before B3c6d1e) reached the neighbour's other side.
  */
-export const firstListing = (reach: ChunkReach, c: LublinChunkData, overhang: number, listed: (k: LublinChunkData) => boolean): boolean => {
+export const firstToList = (reach: ChunkReach, c: LublinChunkData, box: Box, overhang: number, listed: (k: LublinChunkData) => boolean): boolean => {
   const at = reach.order(c);
-  return !reach.near(c.bounds, overhang).some((k) => reach.order(k) < at && listed(k));
+  return !reach.near(box, overhang).some((k) => reach.order(k) < at && listed(k));
 };
