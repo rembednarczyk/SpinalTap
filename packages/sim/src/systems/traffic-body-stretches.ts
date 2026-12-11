@@ -1,5 +1,5 @@
 import { VEHICLE_SIZE, type VehicleModel, bodiesOf } from "@seki/core";
-import { CAR_MODELS, TRAFFIC_ROUTES } from "../content/traffic";
+import { CAR_MODELS, TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../content/traffic";
 import { pointOn } from "../content/traffic-lane";
 
 /**
@@ -21,8 +21,9 @@ const CELL = 8;
 
 type Sample = { readonly s: number; readonly x: number; readonly z: number; readonly fx: number; readonly fz: number };
 
+/** The models of a route's vehicles, from the table's row (plain data, ADR-0115 B3c6b2). */
 const modelsOf = (route: number): readonly VehicleModel[] => {
-  const r = TRAFFIC_ROUTES[route]!;
+  const r = TRAFFIC_ROWS[route]!;
   if (r.use === "trolley") return ["trolleybus"];
   if (r.use === "deliveries") return ["van", "delivery"];
   return (r.models ?? CAR_MODELS).flatMap(([m]) => bodiesOf(m));

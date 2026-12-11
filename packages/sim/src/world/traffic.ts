@@ -1,5 +1,5 @@
 import { type EntityId, type GameClock, VEHICLE_SIZE, type VehicleModel, bodyOf, hourOf } from "@seki/core";
-import { CAR_MODELS, DELIVERY_HOURS, TRAFFIC_BY_HOUR, TRAFFIC_RANGE, TRAFFIC_ROUTES, type TrafficDensity, type TrafficRoute } from "../content/traffic";
+import { CAR_MODELS, DELIVERY_HOURS, TRAFFIC_BY_HOUR, TRAFFIC_RANGE, TRAFFIC_ROUTES, TRAFFIC_ROWS, type TrafficDensity, type TrafficRoute, type TrafficRow } from "../content/traffic";
 import { pointOn } from "../content/traffic-lane";
 import { deriveRandom } from "../rng/derive-random";
 import { realSeconds } from "./crowd";
@@ -9,7 +9,9 @@ import { realSeconds } from "./crowd";
  * passers-by (ADR-0040) and the crowd (ADR-0041): which vehicles drive along a lane at the
  * hour, which model and paint each one has, and where its timetable puts it now. A vehicle
  * held up (by someone on the road, a shot) falls behind its timetable and catches up again;
- * nothing of that is saved, so after a load every vehicle is back on its timetable.
+ * nothing of that is saved, so after a load every vehicle is back on its timetable. A lane's fields come from the
+ * table's rows (`TRAFFIC_ROWS`, ADR-0115 B3c6b2), plain data held whole, so a timetable over part of the map tiles reads
+ * no ghost; only a trolleybus's reads its lane's stops, which its tiles hold, and only on a lane near the player.
  */
 
 /** Vehicles' ids live far above everything else's (the street's solids are at 2 000 000). */
@@ -47,7 +49,10 @@ const pickModel = (u: number, models: readonly (readonly [VehicleModel, number])
 };
 
 /** One full lap of a trolleybus's timetable: the drive and a dwell at every stop (s). */
-export const trolleyCycle = (route: TrafficRoute, speed: number): number => route.length / speed + route.stops.length * TROLLEY_DWELL;
+export const trolleyCycle = (route: Pick<TrafficRoute, "length" | "stops">, speed: number): number => route.length / speed + route.stops.length * TROLLEY_DWELL;
+
+/** A trolleybus's lane's stops: the tiles' (its geometry), so of a whole lane only; an error naming the lane on a ghost. */
+const stopsOf = (route: number): readonly number[] => TRAFFIC_ROUTES[route]!.stops;
 
 const plans = new Map<string, VehiclePlan>();
 
@@ -56,7 +61,7 @@ export const vehiclePlan = (seed: number, route: number, index: number): Vehicle
   const key = `${seed}:${route}:${index}`;
   const known = plans.get(key);
   if (known) return known;
-  const r = TRAFFIC_ROUTES[route]!;
+  const r = TRAFFIC_ROWS[route]!;
   const lane = deriveRandom(seed, `traffic-lane:${r.id}`);
   const start = lane.next();
   const speed = r.speed * (0.88 + lane.next() * 0.12);
@@ -66,21 +71,21 @@ export const vehiclePlan = (seed: number, route: number, index: number): Vehicle
   // A body's share of a look's own (a third of the sedans are Datsuns, 4.12), by the seed: the draws as they were.
   const model = bodyOf(drawn, tint);
   const spread = (start + index * SPREAD) % 1;
-  const phase = r.use === "trolley" ? trolleyCycle(r, speed) * spread : r.length * spread;
+  const phase = r.use === "trolley" ? trolleyCycle({ length: r.length, stops: stopsOf(route) }, speed) * spread : r.length * spread;
   const plan = { route, index, model, tint, speed, phase };
   plans.set(key, plan);
   return plan;
 };
 
 /** Is a lane one the delivery vans use now? A third of the pedestrian streets, in the morning only. */
-const deliveryLane = (seed: number, r: TrafficRoute, clock: GameClock): boolean => {
+const deliveryLane = (seed: number, r: TrafficRow, clock: GameClock): boolean => {
   const h = hourOf(clock);
   return h >= DELIVERY_HOURS.from && h < DELIVERY_HOURS.to && deriveRandom(seed, `traffic-delivery:${r.id}`).next() < 1 / 3;
 };
 
 /** How many vehicles drive lane `route` at the clock's hour with the density's share. */
 export const vehicleCount = (seed: number, route: number, density: TrafficDensity, clock: GameClock): number => {
-  const r = TRAFFIC_ROUTES[route];
+  const r = TRAFFIC_ROWS[route];
   const share = TRAFFIC_RANGE[density].share;
   if (!r || share <= 0) return 0;
   if (r.use === "deliveries") return deliveryLane(seed, r, clock) ? 1 : 0;
@@ -96,16 +101,17 @@ export const vehicleCount = (seed: number, route: number, density: TrafficDensit
 
 /** Where a vehicle's timetable puts it: arc length along its lane and the timetable's own speed there. */
 export const timetable = (plan: VehiclePlan, clock: GameClock): { readonly s: number; readonly v: number } => {
-  const r = TRAFFIC_ROUTES[plan.route]!;
+  const r = TRAFFIC_ROWS[plan.route]!;
   const t = realSeconds(clock);
-  if (r.use !== "trolley" || r.stops.length === 0) {
+  const stops = r.use === "trolley" ? stopsOf(plan.route) : [];
+  if (stops.length === 0) {
     const s = (((plan.phase + plan.speed * t) % r.length) + r.length) % r.length;
     return { s, v: plan.speed };
   }
-  const cycle = trolleyCycle(r, plan.speed);
+  const cycle = trolleyCycle({ length: r.length, stops }, plan.speed);
   let left = (((plan.phase + t) % cycle) + cycle) % cycle;
   let at = 0;
-  for (const stop of r.stops) {
+  for (const stop of stops) {
     const drive = (stop - at) / plan.speed;
     if (left < drive) return { s: at + left * plan.speed, v: plan.speed };
     left -= drive;

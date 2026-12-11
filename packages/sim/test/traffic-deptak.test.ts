@@ -1,11 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { TRAFFIC_ROUTES, cityRoutes, junctionRoutes, pointAt, projectOn, trafficLanes } from "../src/content/traffic";
 import { DEPTAK_MOUTH, deptakMouthRoutes } from "../src/content/traffic-deptak";
 import { laneDrops } from "../src/content/traffic-drops";
 import { onRoad } from "../src/content/lublin/roads";
 import { hm } from "@seki/core";
 import { Simulation, ground } from "../src";
+import type * as Sim from "../src";
 import { teleportPlayer } from "./helpers";
+import { trafficNet } from "../src/content/traffic-source";
+import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
 // The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
 const CITY_ROUTES = cityRoutes();
 const JUNCTION_ROUTES = junctionRoutes();
@@ -21,6 +24,12 @@ const DEPTAK = [
 ] as const;
 const bajkowskiego = (r: (typeof CITY_ROUTES)[number]) => r.id.split(">")[0]!.includes("Bajkowskiego#") && r.use === "cars";
 const end = (r: (typeof CITY_ROUTES)[number]) => pointAt(r.points, r.length);
+
+const SOURCE = trafficSource();
+afterEach(() => {
+  setTrafficSource(SOURCE);
+  vi.resetModules();
+});
 
 describe("the cars at the deptak's south mouth (T-324)", () => {
   it("drive no car route along the deptak's old carriageway", () => {
@@ -114,33 +123,11 @@ describe("the cars at the deptak's south mouth (T-324)", () => {
 
   it("drives a vehicle of Bajkowskiego on round the ring from its lane's end in view, not standing in the ring's way (G-1008)", () => {
     const ringRoute = TRAFFIC_ROUTES.findIndex((r) => r.ring);
-    const ring = TRAFFIC_ROUTES[ringRoute]!;
     const feeders = TRAFFIC_ROUTES.flatMap((r, i) => (r.then?.route === ringRoute ? [i] : []));
     // Bajkowskiego's two lanes and the way out of Alchemia's P-1.
     expect(feeders.map((i) => TRAFFIC_ROUTES[i]!.id).filter((id) => id.includes("Bajkowskiego") || id === "alchemia-p1:out")).toHaveLength(3);
     for (const i of feeders) expect(TRAFFIC_ROUTES[i]!.then!.s).toBe(0);
-    // Seed 4 at eight: a vehicle of Bajkowskiego's left lane reaches its end at the seam within the first second.
-    const sim = Simulation.create({ seed: 4, crowd: "high" });
-    const now = Math.floor((sim.clock.seconds % 86400) / 60);
-    sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
-    sim.step();
-    const seam = pointAt(ring.points, 0);
-    // Off the carriageway to the seam's left, 8 m on at least: a player standing on it is a body in
-    // the ring's way, and the ring's vehicles slow for it (8 m flat fell on the asphalt, 3.4 m off
-    // the ring's lane once BDOT10k set the carriageway, ADR-0104).
-    let off = 8;
-    while (onRoad(seam.x - seam.tz * off, seam.z + seam.tx * off)) off += 0.5;
-    const eye = { x: seam.x - seam.tz * off, z: seam.z + seam.tx * off };
-    teleportPlayer(sim, ground(eye.x, eye.z), Math.atan2(seam.x - eye.x, seam.z - eye.z));
-    let arrived: number | null = null;
-    let at = 0;
-    for (let t = 0; t < 60 * 10 && arrived === null; t++) {
-      sim.step();
-      for (const v of sim.world) {
-        if (v.vehicle && feeders.includes(v.vehicle.route) && v.vehicle.s > TRAFFIC_ROUTES[v.vehicle.route]!.length - 0.5) [arrived, at] = [v.id, t];
-      }
-    }
-    expect(arrived).not.toBeNull();
+    const { sim, arrived, at } = toTheSeam(Simulation, ground);
     for (let t = 0; t < 60 * 4; t++) sim.step();
     const v = [...sim.world].find((e) => e.id === arrived)!;
     // On round the ring as a guest, well past its start: not held on its lane's end.
@@ -148,4 +135,50 @@ describe("the cars at the deptak's south mouth (T-324)", () => {
     expect(v.vehicle!.guest).toBe(true);
     expect(v.vehicle!.s).toBeGreaterThan(8);
   });
+
+  it("takes a vehicle reaching its lane's end in view off the street when the route it runs on into is not whole, not on into it (ADR-0115 B3c6b2)", async () => {
+    // The city's net, but the ring south of the deptak not whole (its tiles out, over part of the map's).
+    const full = trafficNet();
+    const ringRoute = TRAFFIC_ROUTES.findIndex((r) => r.ring);
+    const whole = (i: number) => i !== ringRoute && full.whole(i);
+    setTrafficSource({ net: { routes: full.routes, rows: full.rows, whole, districts: full.districts, loops: full.loops, graph: full.graph, tilesNear: (x, z, r) => full.tilesNear(x, z, r) } });
+    vi.resetModules();
+    const over = (await import("../src")) as typeof Sim;
+    const { sim, arrived, at } = toTheSeam(over.Simulation, over.ground);
+    for (let t = 0; t < 30; t++) sim.step();
+    // Gone in her view as a guest leaving the ring of tiles, not on into the ring as one.
+    expect([...sim.world].find((e) => e.id === arrived), `arrived at step ${at}`).toBeUndefined();
+  });
 });
+
+/**
+ * Seed 4 at eight, Seki off the carriageway 8 m left of the ring's seam south of the deptak, looking at it, in the module
+ * graph of `Sim`: steps until a vehicle of a lane running on into the ring reaches its lane's end there (within the first
+ * second), its id and the step.
+ */
+const toTheSeam = (Sim: typeof Simulation, groundAt: typeof ground): { sim: Simulation; arrived: number; at: number } => {
+  const ringRoute = TRAFFIC_ROUTES.findIndex((r) => r.ring);
+  const feeders = TRAFFIC_ROUTES.flatMap((r, i) => (r.then?.route === ringRoute ? [i] : []));
+  const sim = Sim.create({ seed: 4, crowd: "high" });
+  const now = Math.floor((sim.clock.seconds % 86400) / 60);
+  sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
+  sim.step();
+  const seam = pointAt(TRAFFIC_ROUTES[ringRoute]!.points, 0);
+  // Off the carriageway to the seam's left, 8 m on at least: a player standing on it is a body in
+  // the ring's way, and the ring's vehicles slow for it (8 m flat fell on the asphalt, 3.4 m off
+  // the ring's lane once BDOT10k set the carriageway, ADR-0104).
+  let off = 8;
+  while (onRoad(seam.x - seam.tz * off, seam.z + seam.tx * off)) off += 0.5;
+  const eye = { x: seam.x - seam.tz * off, z: seam.z + seam.tx * off };
+  teleportPlayer(sim, groundAt(eye.x, eye.z), Math.atan2(seam.x - eye.x, seam.z - eye.z));
+  let arrived: number | null = null;
+  let at = 0;
+  for (let t = 0; t < 60 * 10 && arrived === null; t++) {
+    sim.step();
+    for (const v of sim.world) {
+      if (v.vehicle && feeders.includes(v.vehicle.route) && v.vehicle.s > TRAFFIC_ROUTES[v.vehicle.route]!.length - 0.5) [arrived, at] = [v.id, t];
+    }
+  }
+  expect(arrived).not.toBeNull();
+  return { sim, arrived: arrived!, at };
+};

@@ -5,7 +5,7 @@ import { slice } from "../content/traffic-lane";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { driveHeightAt } from "../world/drive-surface";
-import { type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
+import { JOIN_GAP, type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
 import { type Obstacle, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
 import { PATROL_RADIUS, patrolBeats, patrolId, patrolOn } from "../world/police-patrol";
@@ -34,11 +34,13 @@ import { inPlayerView } from "./crime-system";
 /** A patrol answers when its way to the call is this long at most (m): else a unit comes in nearer (ADR-0116 §4). */
 const NEAR_UNIT = 400;
 /**
- * How much shorter than the line between its ends a way may be (m): the zero-length edges a way takes jump from a lane's
- * end to where it runs on (`then`) or round a ring, and joining its pieces drops a point within a millimetre of the last.
- * A test holds every such jump of the graph, all of them together, under it.
+ * How much shorter than the line between its ends a way found may be (m): the join's millimetre and the last bits of a
+ * double. A way's length is that of its line (`lanePath`), which starts at the patrol's point on its lane and ends at the
+ * goal's point; the jump of a zero-length edge (a lane's end on into its `then`, round a ring) is a straight piece of the
+ * line, counted in its length, so it shortens nothing (v1581). Only joining the pieces drops a point within `JOIN_GAP` of
+ * the one before, the goal's among them, and a point on a lane lies in its box but for `BOX_SLACK`.
  */
-export const NEAR_JUMPS = 1;
+export const NEAR_SLACK = JOIN_GAP + BOX_SLACK;
 /** A unit coming in starts this far of driving short of the call (m), the nearest to `COME_IN.best` it can. */
 const COME_IN = { least: 120, most: 260, best: 200 } as const;
 /** It has arrived within this much of its way's end (m), slower than this (m/s). */
@@ -78,7 +80,7 @@ export type Answer = { readonly unit: number; readonly path: LanePath; readonly 
 
 /**
  * The free patrol with the quickest way to `goal` (the lower beat on a tie), if `NEAR_UNIT` long at most. A way is
- * never shorter than the line between its ends (less the jumps of zero-length edges, `NEAR_JUMPS`), so a patrol whose
+ * never shorter than the line between its ends (the triangle inequality, but for `NEAR_SLACK`), so a patrol whose
  * lane's box lies further than that from the goal has none near enough, and its lane and the graph round it are not
  * read (ADR-0115 B3c6b): over part of the map's tiles a patrol far off is passed over, as over the whole city.
  */
@@ -87,7 +89,7 @@ const nearestPatrol = (ctx: SimContext, goal: LanePoint, free: readonly number[]
   let best: Answer | null = null;
   for (const unit of free) {
     const { at, live } = patrolPoint(ctx, unit);
-    if (offBox(LANE_GRAPH.box(at.route), end.x, end.z) > NEAR_UNIT + NEAR_JUMPS) continue;
+    if (offBox(LANE_GRAPH.box(at.route), end.x, end.z) > NEAR_UNIT + NEAR_SLACK) continue;
     const path = laneRoute(at, goal);
     if (path && path.length <= NEAR_UNIT && (!best || path.cost < best.path.cost)) best = { unit, path, live };
   }
