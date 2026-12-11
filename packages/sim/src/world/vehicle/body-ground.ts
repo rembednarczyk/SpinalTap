@@ -195,12 +195,20 @@ const levelAt = (x: number, y: number, z: number): Level => {
   return { ends, rows: ROWS.map(stretch), sides: SIDES.map(([l, r]) => [stretch(l), stretch(r)] as const) };
 };
 
-/** A model's levels: its floor `DRIVE_OVER` over the floor at rest, and its roof (`y` the levels' heights). */
+/** A model's levels: its floor `DRIVE_OVER` over the floor at rest, and its roof (`y` the levels' heights); and its floor's points over its whole outline (`floorUnder`). */
 interface Frame {
   readonly y: readonly [number, number];
   readonly floor: Level;
   readonly roof: Level;
+  readonly area: readonly V3[];
 }
+
+/** A level's points over its whole outline: its rows' points across each point of its left side, so its rows and sides among them. */
+const areaOf = ({ ends }: Level): V3[] => {
+  const across = [ends[0]!, ...between(ends[0]!, ends[1]!), ends[1]!];
+  const along = [ends[0]!, ...between(ends[0]!, ends[2]!), ends[2]!, ...between(ends[2]!, ends[4]!), ends[4]!];
+  return along.flatMap((z) => across.map((x) => v3(x.x, x.y, z.z)));
+};
 
 /**
  * Each model's levels, made once (G-1198; the Flyweight, "Game Programming Patterns"): the body's
@@ -217,7 +225,8 @@ const frameOf = (model: VehicleModel, spec: VehicleSpec): Frame => {
   const y = [DRIVE_OVER - restHeight(spec), 2 * spec.half.y - spec.comHeight] as const;
   const made = FRAMES.get(model);
   if (made && made.y[0] === y[0] && made.y[1] === y[1] && made.floor.ends[1]!.x === spec.half.x && made.floor.ends[0]!.z === spec.half.z) return made;
-  const frame = { y, floor: levelAt(spec.half.x, y[0], spec.half.z), roof: levelAt(spec.half.x, y[1], spec.half.z) };
+  const floor = levelAt(spec.half.x, y[0], spec.half.z);
+  const frame = { y, floor, roof: levelAt(spec.half.x, y[1], spec.half.z), area: areaOf(floor) };
   FRAMES.set(model, frame);
   return frame;
 };
@@ -288,6 +297,20 @@ export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g:
         deepest = Math.max(deepest, (read ?? g.heightAt(p.x, p.z, p.y)) - p.y);
       }
     }
+  }
+  return deepest;
+};
+
+/**
+ * The deepest a point of the floor of a body of `model` at `pose` goes under the ground (m, negative
+ * clear of it), its floor read over its whole outline (G-1209): its rows' and sides' points and those
+ * between them, `SPACING` apart at most.
+ */
+export const floorUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround): number => {
+  let deepest = -Infinity;
+  for (const local of frameOf(model, spec).area) {
+    const p = add(pose.pos, toWorld(pose.q, local));
+    deepest = Math.max(deepest, g.heightAt(p.x, p.z, p.y) - p.y);
   }
   return deepest;
 };
