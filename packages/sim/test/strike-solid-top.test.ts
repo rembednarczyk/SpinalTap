@@ -1,7 +1,8 @@
-import { type StrikeKind, type StrikeTrackPoint, vehicleSpec } from "@seki/core";
+import { type StrikeHit, type StrikeKind, type StrikeTrackPoint, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { PLAZA_TOP } from "../src/content/alchemia/front-plaza";
+import { P1_PIECES, P1_RAMP } from "../src/content/alchemia/parking";
 import { deriveRandom } from "../src/rng/derive-random";
 import type { SimContext } from "../src/world/context";
 import { sinkHeightAt } from "../src/world/drive-surface";
@@ -140,6 +141,28 @@ describe("a body thrown by the ramp down to Alchemia's P-1 (G-1205)", () => {
       const into = plan.track.filter((p) => inside(p.at) > 0).map((p) => p.t.toFixed(3));
       expect(into, `${say}; in a solid at t ${into.join(" ")}`).toEqual([]);
       expect(inside(r), say).toBe(0);
+    }
+  });
+
+  it("thrown at 90 km/h down the ramp under its cover glances off the cover, no blow into a step's face over 5 m/s (G-1221)", () => {
+    // The cover's roof pieces from wall to wall over the ramp's covered part, and a blow in plan (a wall's) into the face of one in the body's span.
+    const cover = P1_PIECES.filter((p) => p.kind === "roof" && p.box.x0 === P1_RAMP.minX && p.box.x1 === P1_RAMP.maxX).map((p) => p.box);
+    const face = (h: StrikeHit): boolean =>
+      h.part === "wall" &&
+      h.dir.y === 0 &&
+      cover.some((b) => b.y0 > h.at.y - LYING && b.y0 < h.at.y + 0.3 && Math.hypot(Math.max(b.x0 - h.at.x, 0, h.at.x - b.x1), Math.max(b.z0 - h.at.z, 0, h.at.z - b.z1)) <= 0.3);
+    // Down the ramp (north) from the trench's foot, the cover's portal ahead: carried over the bonnet and flown on along the cover.
+    const cases = [
+      [414, 8, "wrap"],
+      [417, 10, "somersault"],
+      [415.5, 8, "fender"],
+    ] as const;
+    for (const [x, z, kind] of cases) {
+      const plans = SEEDS.map((seed) => throwFrom(x, z, 0, 1, kind, 90, seed));
+      const blows = plans.map((p) => Math.max(0, ...p.hits.filter(face).map((h) => h.speed)));
+      const say = `${x},${z} ${kind}: blows into a step's face ${blows.map((b) => b.toFixed(1)).join(" ")} m/s, rests ${plans.map((p) => `${p.rest.at.x.toFixed(2)},${p.rest.at.y.toFixed(2)},${p.rest.at.z.toFixed(2)}`).join(" ")}`;
+      expect(median(blows), say).toBeLessThanOrEqual(5);
+      expect(median(plans.map((p) => inside(p.rest.at))), say).toBe(0);
     }
   });
 

@@ -71,8 +71,12 @@ export const p1DriveFloor = (x: number, z: number): number | null => {
   return x >= P1.minX && x <= P1.maxX && z >= P1.minZ && z <= P1.maxZ ? F : null;
 };
 
-/** The ramp's covered ceiling in steps of this length, each one's underside the headroom over its high end. */
-export const P1_RAMP_STEP = 2;
+/**
+ * The ramp's covered ceiling in steps of this length, each one's underside the headroom over its high end: the slope of the
+ * slab over it on the blockout's grid, each step 0.08 m lower than the one before, under the step a body thrown along it
+ * flies on under (`DUCK`, G-1221). In steps of 2 m, 0.33 m each, it flew into their faces as into walls.
+ */
+export const P1_RAMP_STEP = 0.5;
 
 /** The underside of the ramp's covered ceiling over z (its step's); null where it is open to the sky or past its foot. */
 export const p1RampCeiling = (z: number): number | null => {

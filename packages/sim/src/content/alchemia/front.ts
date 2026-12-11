@@ -187,18 +187,19 @@ const UPSTAND = 0.3;
  * The transfer beam under a column standing over the ramp's covered part, where its stepped ceiling
  * lies over FOOT (G-1017: the column at x 414 went down through it into the headroom, a car stopped
  * at it): an upstand across the ramp from wall to wall on the ceiling's slab, under T0's ground, so
- * the column's load goes down the ramp's walls, not through its headroom. Over a joint of the
- * ceiling's steps in two parts, each on its own step's slab, their tops level. Empty off it.
+ * the column's load goes down the ramp's walls, not through its headroom. Over the joints of the
+ * ceiling's steps in parts, each on its own step's slab, their tops level. Empty off it.
  */
 const rampBeam = (c: { readonly x: number; readonly z: number }): Box[] => {
   const r = P1_RAMP;
   if (c.x + COLUMN / 2 <= r.minX || c.x - COLUMN / 2 >= r.maxX) return [];
   const [z0, z1] = [c.z - COLUMN / 2, c.z + COLUMN / 2];
-  // The column is narrower than a step: over at most one joint.
-  const joint = r.covered + Math.ceil((z0 - r.covered) / P1_RAMP_STEP) * P1_RAMP_STEP;
-  const parts = (joint > z0 && joint < z1 ? [[z0, joint], [joint, z1]] : [[z0, z1]]).flatMap(([a, b]) => {
-    const under = p1RampCeiling(a!);
-    return under === null ? [] : [{ a: a!, b: b!, y: under + P1.slab }];
+  const cuts = [z0];
+  for (let joint = r.covered + Math.ceil((z0 - r.covered) / P1_RAMP_STEP) * P1_RAMP_STEP; joint < z1; joint += P1_RAMP_STEP) if (joint > z0) cuts.push(joint);
+  cuts.push(z1);
+  const parts = cuts.slice(1).flatMap((b, i) => {
+    const under = p1RampCeiling(cuts[i]!);
+    return under === null ? [] : [{ a: cuts[i]!, b, y: under + P1.slab }];
   });
   if (parts.length === 0 || Math.max(...parts.map((p) => p.y)) <= FOOT) return [];
   const top = Math.max(...parts.map((p) => p.y)) + UPSTAND;
