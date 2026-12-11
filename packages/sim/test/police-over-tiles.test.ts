@@ -1,22 +1,23 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { MAP_TILE_DRAW_RADIUS, MAP_TILE_SIZE, MAP_TRAFFIC_ROUTES_FILE, bodySpec, mapTilesWithin } from "@seki/core";
+import { CITY_DISTRICT_IDS, MAP_TILE_DRAW_RADIUS, MAP_TILE_SIZE, MAP_TRAFFIC_ROUTES_FILE, bodySpec, mapTilesWithin } from "@seki/core";
 import type * as Patrol from "../src/world/police-patrol";
 import { patrolAt, patrolBeats, patrolId, patrolOn } from "../src/world/police-patrol";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
 import { TrafficLayers, TrafficRing } from "../src/content/lublin/traffic-layers";
 import type * as Traffic from "../src/content/traffic";
-import { TRAFFIC_RANGE, TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
+import { TRAFFIC_RANGE, TRAFFIC_ROUTES, pointAt, projectOn } from "../src/content/traffic";
 import { trafficRoutes } from "../src/content/traffic-net";
 import { routeDistrict, routeLoops } from "../src/content/traffic-rows";
-import { type LaneEdge, LaneGraph, type LanePoint, offBox } from "../src/content/lane-graph";
+import { type LaneEdge, LaneGraph, type LanePoint, drivable, offBox } from "../src/content/lane-graph";
 import type { Pt } from "../src/content/lublin/road-chains";
 import * as cityLanes from "../src/world/police-lanes";
 import * as cityCalls from "../src/systems/police-call-system";
 import type { SimContext } from "../src/world/context";
 import type { LanePath } from "../src/world/police-lanes";
 import { pullOver } from "../src/world/police-kerb";
-import { CALL_REACH, CUT_SLACK, EDGE_SLACK, MAX_UNITS, NEAR_UNIT, SEEN_SHARE, nearCost, searchRoutes, speedsOf, unitRoutes } from "../src/content/police-reach";
+import { CALL_REACH, CUT_SLACK, EDGE_SLACK, MAX_UNITS, NEAR_UNIT, SEEN_SHARE, WAY_BACK, backCost, nearCost, searchRoutes, speedsOf, unitRoutes } from "../src/content/police-reach";
+import { poseOn } from "../src/world/police-driver";
 import { type MainGraph, mainGraph, mainSearches } from "./fixtures/police-lanes-main";
 import { INDEX, NABRZEZE, QUAY, START, load, read, round } from "./fixtures/tile-registry";
 
@@ -285,6 +286,24 @@ const INTO = RING.rows.map((_, j) => [j, ...RING.rows.flatMap((r, i) => (r.links
 const HALF = bodySpec("tessen-hover").half.x;
 const CALL_AT = (x: number, z: number) => ({ at: { x, y: 0, z }, kind: "secure" as const, seconds: 60 });
 const end = (p: LanePath) => ({ x: p.points[p.points.length - 1]![0], z: p.points[p.points.length - 1]![1] });
+/** Main's way back (`wayBack` at 271b1d5a): from the lanes by where the unit stands that run its way, uncut. */
+const mainWayBack = (lanes: Lanes, unit: number, path: LanePath, here: { x: number; z: number }): LanePath | null => {
+  const route = patrolBeats()[unit]!.route;
+  const to = { route, s: projectOn(TRAFFIC_ROUTES[route]!.points, here.x, here.z).s };
+  const facing = poseOn(path, path.length);
+  for (const from of lanes.lanePointsNear(here.x, here.z, 6)) {
+    const r = TRAFFIC_ROUTES[from.route]!;
+    const [a, b] = [pointAt(r.points, from.s), pointAt(r.points, Math.min(r.length, from.s + 1))];
+    if ((b.x - a.x) * facing.tx + (b.z - a.z) * facing.tz <= 0) continue;
+    const way = LANES_MAIN.laneRoute({ route: from.route, s: from.s }, to);
+    if (way) return way;
+  }
+  return null;
+};
+/** Half the span of the A*'s ellipse round a goal (m): no node it expands lies further from it (`searchRoutes`, k1581 D1). */
+const SPAN = (nearCost(speedsOf(RING.rows).least) * speedsOf(RING.rows).top + NEAR_UNIT + CUT_SLACK) / 2;
+/** How far (x, z) lies from a box's farthest corner. */
+const farCorner = (b: readonly [number, number, number, number], x: number, z: number): number => Math.hypot(Math.max(x - b[0], b[2] - x), Math.max(z - b[1], b[3] - z));
 
 /** The grid of W4 (every 64 m over the map's chunks, `traffic-layers.test.ts`) where a lane lies within a call's reach. */
 const callPoints = (): [number, number][] => {
@@ -348,7 +367,7 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
     expect(bad).toEqual([]);
   });
 
-  it("reads only the routes of the ring round a call at every point of the grid: each near patrol's A*, the search back, the choice of a unit and each unit's way back and beat on (k1581 D1, D2, D4, D5)", async () => {
+  it("reads only the routes of the ring round her, `CALL_REACH` off a call at every point of the grid: each near patrol's A*, the search back, the choice of a unit and each unit's way back and beat on (k1581 D1, D2, D4, D5; k1608 W1c)", async () => {
     const read = new Set<number>();
     setTrafficSource({ net: spiedNet(new TrafficLayers(INDEX, TABLE, LAYERS), read) });
     vi.resetModules();
@@ -370,12 +389,25 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
       if (!near || near.d > CALL_REACH) return;
       const [seed, clock] = [SEEDS[k % 3]!, CLOCKS[k % 3]!];
       const goal = { route: near.route, s: near.s };
+      // She stands `CALL_REACH` off the call, the way turned by the point (k1608 W1c): the ring is hers, not the call's.
+      const [px, pz] = [x + CALL_REACH * Math.cos((k * Math.PI) / 4 + 0.3), z + CALL_REACH * Math.sin((k * Math.PI) / 4 + 0.3)];
       // Route by route (the ring holds their tiles): what each search reads, of those the ring names.
-      const search = searchRoutes(RING.rows, x, z, 0, () => false);
-      const both = new Set([...search, ...unitRoutes(RING.rows, beats, x, z, 0, () => false)]);
+      const search = searchRoutes(RING.rows, px, pz, 0, () => false);
+      const both = new Set([...search, ...unitRoutes(RING.rows, beats, px, pz, 0, () => false)]);
       // The ring the loader asks for (`wanted`, used by `toEnter` and `openMapTiles(at)`) holds every tile of those routes (v1608).
-      const wanted = new Set(RING.wanted(x, z, []));
+      const wanted = new Set(RING.wanted(px, pz, []));
       for (const t of RING.tilesOf(both)) if (!wanted.has(t)) outside.push(`wanted at ${x},${z}: ${t}`);
+      // The bounds by their formulas round the call (k1608 W1c), whatever the searches happen to read: every route of the
+      // A*'s ellipse round the goal (and those it turns into), and every beat whose box lies within the farthest corner of
+      // the nearest one a unit may come from, two out on calls and those she may see passed over, are in her ring.
+      const g = point(goal);
+      RING.rows.forEach((r, i) => {
+        if (drivable(r) && offBox(r.box, g.x, g.z) <= SPAN) for (const j of [i, ...(r.links ?? [])]) if (!search.has(j)) outside.push(`the A*'s ellipse round the goal of ${x},${z}: ${RING.rows[j]!.id}`);
+      });
+      const seen = beats.filter((b) => offBox(RING.rows[b.route]!.box, px, pz) <= TRAFFIC_RANGE.high.radius * SEEN_SHARE).length;
+      const corners = beats.map((b) => farCorner(RING.rows[b.route]!.box, x, z)).sort((a, b) => a - b);
+      const nearest = corners[Math.min(MAX_UNITS - 1 + seen, corners.length - 1)]!;
+      for (const b of beats) if (offBox(RING.rows[b.route]!.box, x, z) <= nearest && !both.has(b.route)) outside.push(`a beat a unit may come from to ${x},${z}: ${RING.rows[b.route]!.id}`);
       const check = (what: string, routes: Set<number>) => {
         for (const r of taken()) if (!routes.has(r)) outside.push(`${what} at ${x},${z}: ${RING.rows[r]!.id}`);
       };
@@ -401,7 +433,7 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
       calls.answerCall(ctxOf(seed, clock), null, CALL_AT(x, z), goal, []);
       check("the search back", search);
       const byNear = [...beats].sort((a, b) => offBox(RING.rows[a.route]!.box, x, z) - offBox(RING.rows[b.route]!.box, x, z));
-      const unseen = byNear.slice(MAX_UNITS - 1).filter((b) => offBox(RING.rows[b.route]!.box, x, z) > TRAFFIC_RANGE.high.radius * SEEN_SHARE);
+      const unseen = byNear.slice(MAX_UNITS - 1).filter((b) => offBox(RING.rows[b.route]!.box, px, pz) > TRAFFIC_RANGE.high.radius * SEEN_SHARE);
       const far = calls.answerCall(ctxOf(seed, clock), null, CALL_AT(x, z), goal, unseen.map((b) => b.unit));
       check("the choice of a unit further off", both);
       counts.calls++;
@@ -414,6 +446,10 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
         if (back) calls.beatOn({ unit: a.unit }, end(back));
         check("a way back and the beat on", both);
         if (back) counts.backs++;
+        // Cut at `backCost` (k1608 W2): the way main finds uncut, under the cut's cost.
+        const want = mainWayBack(lanes, a.unit, path, end(path));
+        expect(back).toEqual(want);
+        if (want) expect(want.cost).toBeLessThanOrEqual(backCost(least));
       }
       // Main's choice, at every fourth point (main searches every patrol uncut).
       if (k % 4 === 0) {
@@ -427,6 +463,88 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
     expect(counts.calls).toBeGreaterThan(150);
     expect([counts.comingIn, counts.longer, counts.backs, counts.main].every((n) => n > 30)).toBe(true);
     expect(counts.patrols - counts.longer).toBeGreaterThan(30);
+  });
+
+  it("holds in her ring the goal of a call `CALL_REACH` off her and the beats a unit may come from to it, by the bounds' formulas (k1608 W1c)", () => {
+    // She at the origin, the call 80 m east of her. The nearest lane to the call (the goal's, route 1) lies 79 m further
+    // east, past the far corner of the lane nearest her (route 0, 1.6 m), so the goal is `2 · CALL_REACH` and that corner off her.
+    const row = (box: readonly [number, number, number, number]) => ({ use: "cars" as const, speed: 10, box });
+    const rows = [row([-1.5, -0.5, -0.5, 0.5]), row([159, 0, 160, 1]), row([858, 0, 859, 1]), row([-301, 0, -300, 1]), row([-303, 0, -302, 1]), row([-305, 0, -304, 1]), row([360, 0, 361, 1])];
+    const call = { x: CALL_REACH, z: 0 };
+    expect(offBox(rows[1]!.box, call.x, call.z)).toBeLessThan(offBox(rows[0]!.box, call.x, call.z));
+    // Route 2 lies within the A*'s ellipse round the goal: in the ring round her, though past that corner and the span.
+    const { top, least } = speedsOf(rows);
+    const span = (nearCost(least) * top + NEAR_UNIT + CUT_SLACK) / 2;
+    expect(offBox(rows[2]!.box, 159, 0)).toBeLessThanOrEqual(span);
+    expect(offBox(rows[2]!.box, 0, 0)).toBeGreaterThan(farCorner(rows[0]!.box, 0, 0) + span);
+    expect(searchRoutes(rows, 0, 0, 0, () => false).has(2)).toBe(true);
+    // Beats on routes 3-6, none she may see: with two units out, one comes from a beat within the third nearest far corner
+    // of the call, route 6 among them (the nearest to the call), though past the third nearest far corner of her.
+    const beats = [3, 4, 5, 6].map((route, unit) => ({ unit, route, district: CITY_DISTRICT_IDS[0]! }));
+    const third = (x: number, z: number) => beats.map((b) => farCorner(rows[b.route]!.box, x, z)).sort((a, b) => a - b)[MAX_UNITS - 1]!;
+    expect(offBox(rows[6]!.box, call.x, call.z)).toBeLessThanOrEqual(third(call.x, call.z));
+    expect(offBox(rows[6]!.box, 0, 0)).toBeGreaterThan(third(0, 0));
+    expect(unitRoutes(rows, beats, 0, 0, 0, () => false).has(6)).toBe(true);
+  });
+
+  it("holds the dearest way to each beat from anywhere on the graph under the way back's cut (k1608 W2)", () => {
+    // Backwards from each point of a beat a way may end at (each node of it, reached from the nodes before; its end): the
+    // dearest way there from any lane's point, an edge short of a node at most, on today's graph.
+    const least = cityLanes.laneGraph().least;
+    let dearest = 0;
+    for (const b of patrolBeats()) {
+      const own = G.nodes.flatMap((p, n) => (p.route === b.route ? [n] : []));
+      const r = TRAFFIC_ROUTES[b.route]!;
+      for (const s of [...own.map((n) => G.nodes[n]!.s), r.length]) {
+        const dist = new Float64Array(G.nodes.length).fill(Infinity);
+        for (const n of own) if (G.nodes[n]!.s < s || (s === r.length && G.nodes[n]!.s <= s)) dist[n] = (s - G.nodes[n]!.s) / r.speed;
+        const todo = new Set(own.filter((n) => Number.isFinite(dist[n]!)));
+        while (todo.size > 0) {
+          const n = [...todo].reduce((p, q) => (dist[q]! < dist[p]! ? q : p));
+          todo.delete(n);
+          for (const e of G.into[n]!) {
+            if (dist[n]! + e.cost >= dist[e.to]!) continue;
+            dist[e.to] = dist[n]! + e.cost;
+            todo.add(e.to);
+          }
+        }
+        G.out.forEach((es) => es.forEach((e) => Number.isFinite(dist[e.to]!) && (dearest = Math.max(dearest, e.cost + dist[e.to]!))));
+      }
+    }
+    // 249 s on the map of 11.12 (994 m at the slowest speed), under `WAY_BACK` with a fifth to spare.
+    expect(dearest).toBeLessThanOrEqual(backCost(least));
+    expect(dearest * least).toBeGreaterThan(WAY_BACK / 2);
+  });
+
+  it("cuts the way back by cost: from a lane with no way to its beat it reads the ellipse round the two, never the routes it reaches past it (k1608 W2)", async () => {
+    // The beat (route 0) apart; route 1 by where the unit stands runs on into a long street (2) and on into another (3).
+    const lane = (id: string, points: Pt[]) => ({ id, street: id, use: "cars" as const, points, length: Math.hypot(points[1]![0] - points[0]![0], points[1]![1] - points[0]![1]), speed: 10, vehicles: 1, stops: [] });
+    const routes = [lane("beat", [[50, 0], [50, 200]]), lane("by", [[0, -5], [0, 10]]), lane("on", [[0, 10], [0, 3000]]), lane("far", [[0, 3000], [0, 6000]])];
+    const rows = routes.map((r) => ({ ...r, box: [Math.min(r.points[0]![0], r.points[1]![0]), Math.min(r.points[0]![1], r.points[1]![1]), Math.max(r.points[0]![0], r.points[1]![0]), Math.max(r.points[0]![1], r.points[1]![1])] as const }));
+    const along = (to: number, r: (typeof routes)[number]): LaneEdge => ({ to, cost: r.length / r.speed, length: r.length, arc: null });
+    const jump = (to: number): LaneEdge => ({ to, cost: 0, length: 0, arc: null });
+    const nodes = [0, 0, 1, 1, 2, 2, 3, 3].map((route, k) => ({ route, s: k % 2 === 0 ? 0 : routes[route]!.length }));
+    const out = [[along(1, routes[0]!)], [], [along(3, routes[1]!)], [jump(4)], [along(5, routes[2]!)], [jump(6)], [along(7, routes[3]!)], []];
+    const graph = new LaneGraph({ nodes, out, rows, whole: () => true, missing: () => "", version: 0 });
+    const read = new Set<number>();
+    const spied = routes.map((r, i) => new Proxy(r, { get: (t, k, rc) => (GEOMETRY.has(k) && read.add(i), Reflect.get(t, k, rc) as unknown) }));
+    const g = new Proxy(graph, {
+      get: (t, k) => {
+        if (k === "node") return (n: number) => (read.add(nodes[n]!.route), t.node(n));
+        const own = Reflect.get(t, k, t) as unknown;
+        return typeof own === "function" ? (own as (...a: unknown[]) => unknown).bind(t) : own;
+      },
+    });
+    setTrafficSource({ net: { routes: spied, rows, whole: () => true, districts: ["kanal", null, null, null], loops: [false, false, false, false], graph: g, tilesNear: () => [] } });
+    vi.resetModules();
+    const calls = (await import("../src/systems/police-call-system")) as Calls;
+    expect((await import("../src/world/police-patrol")).patrolBeats().map((b) => b.route)).toEqual([0]);
+    const path = cityLanes.lanePath([[0, -10], [0, 0]], [10, 10]);
+    read.clear();
+    expect(calls.wayBack({ unit: 0, path }, { x: 0, z: 0 })).toBeNull();
+    // The street on reaches past the ellipse (its end 3000 m on, the beat's point 3000 m from it: f 600 s past the cut's 300 s).
+    expect(backCost(graph.least)).toBeLessThan(600);
+    expect([...read].sort()).toEqual([0, 1, 2]);
   });
 
   it("names the tile a call reads when the city is short of it, never answers otherwise (k1581 D3)", async () => {
