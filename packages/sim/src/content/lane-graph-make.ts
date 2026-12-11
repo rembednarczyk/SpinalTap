@@ -1,0 +1,160 @@
+import type { Pt } from "./lublin/roads";
+import { type TrafficRoute, pointAt } from "./traffic-lane";
+import { bezier, onCarriageway, tightest } from "./traffic-junctions";
+import { LINK_SPEED, type LaneEdge, type LanePoint, drivable } from "./lane-graph";
+
+/*
+ * The graph of the car lanes Tessen's patrol cars drive on a call (ADR-0116 §4, stage 5a), made from the whole city's
+ * routes. The traffic's routes (`TRAFFIC_ROUTES`, ADR-0050, ADR-0055) never branch: a lane's end goes on into one start
+ * at a junction, so a vehicle of the traffic keeps its route for good. A car on a call has to turn off: this graph links
+ * the routes where they meet. Its nodes are points of the routes: their ends and every place a link leaves or joins
+ * one; its edges are the routes between those points, driven their own way, and the links, each a Bézier arc on the
+ * carriageway as the junctions' arcs are (`traffic-junctions.ts`), from a route a few metres short of where it meets
+ * another to a few metres past it on the other, at crossings, mouths of side streets and lanes' ends alike.
+ *
+ * Since ADR-0115 B3c6b the game does not make it: `pnpm osm:props` bakes it into the map tiles (`traffic-bake.ts`) and
+ * the game reads it from them (`lane-graph.ts`). A tool that bakes the tiles makes it itself (the net `own`), and the
+ * tests hold the tiles' graph equal to this one.
+ */
+
+/** Two routes meet where they come this close (m): two crossing lanes, a side street's end by the main road's lane. */
+const MEET = 10;
+/** A lane's end, or another's start, meets a route from further off (m): a lane stops short of a junction's arcs (`stopsShort`, up to 48 m). */
+const END_REACH = 30;
+/** A route is sampled this often looking for where another meets it (m). */
+const SAMPLE = 2;
+/** Of two meetings of the same two routes closer than this along the first, the nearer one stands (m). */
+const MEET_APART = 40;
+/** Headings within this (cosine, about 30 degrees) run side by side; below `OPPOSITE` they come the other way: no turn between them mid-route. */
+const STRAIGHT_COS = 0.87;
+const OPPOSITE_COS = -0.7;
+/** How far back from the meeting the arc leaves the first route and on past it joins the second (m), tried least first. */
+const CUTS = [0, 2, 4, 6, 8, 10, 12, 14];
+const CUT_PAIRS = CUTS.flatMap((x) => CUTS.map((y) => [x, y] as const)).sort((p, q) => p[0] + p[1] - q[0] - q[1] || p[0] - q[0]);
+/** The tightest bend of a link (m): the junctions' arcs'. */
+const MIN_RADIUS = 3;
+
+/** The graph as plain data: its nodes and the edges out of each, by id. */
+export interface LaneGraphData {
+  readonly nodes: readonly LanePoint[];
+  readonly out: readonly (readonly LaneEdge[])[];
+}
+
+type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
+/** A route's points' box. */
+export const boxOf = (r: TrafficRoute): Box => {
+  const xs = r.points.map((p) => p[0]);
+  const zs = r.points.map((p) => p[1]);
+  return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+};
+const near = (a: Box, b: Box, d: number): boolean => a.minX - d <= b.maxX && b.minX - d <= a.maxX && a.minZ - d <= b.maxZ && b.minZ - d <= a.maxZ;
+
+/** A route's points every `SAMPLE` m, with their arc lengths, its end included. */
+const samplesOf = (r: TrafficRoute): { s: number; x: number; z: number }[] => {
+  const out: { s: number; x: number; z: number }[] = [];
+  for (let s = 0; ; s = Math.min(r.length, s + SAMPLE)) {
+    const p = pointAt(r.points, s);
+    out.push({ s, x: p.x, z: p.z });
+    if (s >= r.length) return out;
+  }
+};
+
+/**
+ * Where route `b` meets route `a`: pairs of their sampled points close enough (`MEET`, a lane's end
+ * or a start `END_REACH`), the closest pair first, every other within `MEET_APART` of a kept one along
+ * both routes left out. Both routes are read along: a route that turns round at a dead end comes back
+ * past its own start, so the nearest point of it alone would miss one of the two meetings there.
+ */
+const meetings = (a: TrafficRoute, b: TrafficRoute): { s: number; t: number; d: number }[] => {
+  const [as, bs] = [samplesOf(a), samplesOf(b)];
+  const close: { s: number; t: number; d: number }[] = [];
+  for (const p of as)
+    for (const q of bs) {
+      const reach = p.s >= a.length - SAMPLE || q.s <= SAMPLE ? END_REACH : MEET;
+      if (Math.abs(p.x - q.x) > reach || Math.abs(p.z - q.z) > reach) continue;
+      const d = Math.hypot(p.x - q.x, p.z - q.z);
+      if (d <= reach) close.push({ s: p.s, t: q.s, d });
+    }
+  close.sort((m, n) => m.d - n.d || m.s - n.s || m.t - n.t);
+  const out: { s: number; t: number; d: number }[] = [];
+  for (const m of close) if (out.every((o) => Math.abs(o.s - m.s) >= MEET_APART || Math.abs(o.t - m.t) >= MEET_APART)) out.push(m);
+  return out;
+};
+
+/** The arc from route `a` at `s` back into route `b` at `t` on: the least cut back that drives forwards, no tighter than `MIN_RADIUS`, on the carriageway. */
+const linkArc = (a: TrafficRoute, s: number, b: TrafficRoute, t: number): { s: number; t: number; arc: Pt[] } | null => {
+  for (const [back, on] of CUT_PAIRS) {
+    const [sa, tb] = [s - back, t + on];
+    if (sa < 0 || tb > b.length) continue;
+    const p = pointAt(a.points, sa);
+    const q = pointAt(b.points, tb);
+    const [dx, dz] = [q.x - p.x, q.z - p.z];
+    if (Math.hypot(dx, dz) < 1 || dx * p.tx + dz * p.tz <= 0 || dx * q.tx + dz * q.tz <= 0) continue;
+    const arc = bezier([p.x, p.z], p, [q.x, q.z], q);
+    if (tightest(arc) >= MIN_RADIUS && onCarriageway(arc)) return { s: sa, t: tb, arc };
+  }
+  return null;
+};
+
+type Link = { readonly from: LanePoint; readonly to: LanePoint; readonly arc: Pt[] };
+
+/** The links from route `ia` into route `ib` where they meet: turning (not side by side, not back), or a lane's end into a start. */
+const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number): Link[] => {
+  const [a, b] = [routes[ia]!, routes[ib]!];
+  const out: Link[] = [];
+  for (const m of meetings(a, b)) {
+    const [ta, tb] = [pointAt(a.points, m.s), pointAt(b.points, m.t)];
+    const dot = ta.tx * tb.tx + ta.tz * tb.tz;
+    const ends = m.s >= a.length - SAMPLE || m.t <= SAMPLE;
+    if (dot < OPPOSITE_COS || (dot > STRAIGHT_COS && !ends)) continue;
+    const arc = linkArc(a, m.s, b, m.t);
+    if (arc) out.push({ from: { route: ia, s: arc.s }, to: { route: ib, s: arc.t }, arc: arc.arc });
+  }
+  return out;
+};
+
+/** The lane graph (ADR-0116 §4) of the whole city's routes, as main made it on the first call before ADR-0115 B3c6b. */
+export const makeLaneGraph = (all: readonly TrafficRoute[]): LaneGraphData => {
+  const routes = all.flatMap((r, i) => (drivable(r) ? [i] : []));
+  const boxes = new Map(routes.map((i) => [i, boxOf(all[i]!)] as const));
+  const links: Link[] = [];
+  for (const ia of routes) for (const ib of routes) if (ia !== ib && near(boxes.get(ia)!, boxes.get(ib)!, END_REACH)) links.push(...linksBetween(all, ia, ib));
+  // The points of each route: its ends, where links leave and join it, where it runs on into another (`then`).
+  const at = new Map<number, Set<number>>(routes.map((i) => [i, new Set([0, all[i]!.length])]));
+  for (const l of links) {
+    at.get(l.from.route)!.add(l.from.s);
+    at.get(l.to.route)!.add(l.to.s);
+  }
+  for (const i of routes) {
+    const then = all[i]!.then;
+    if (then && at.has(then.route)) at.get(then.route)!.add(then.s);
+  }
+  const nodes: LanePoint[] = [];
+  const along = new Map<number, number[]>();
+  const index = new Map<string, number>();
+  for (const i of routes) {
+    const ids = [...at.get(i)!].sort((x, y) => x - y).map((s) => {
+      index.set(`${i}:${s}`, nodes.length);
+      nodes.push({ route: i, s });
+      return nodes.length - 1;
+    });
+    along.set(i, ids);
+  }
+  const out: LaneEdge[][] = nodes.map(() => []);
+  for (const i of routes) {
+    const r = all[i]!;
+    const ids = along.get(i)!;
+    for (let k = 1; k < ids.length; k++) {
+      const ds = nodes[ids[k]!]!.s - nodes[ids[k - 1]!]!.s;
+      out[ids[k - 1]!]!.push({ to: ids[k]!, cost: ds / r.speed, length: ds, arc: null });
+    }
+    const last = ids[ids.length - 1]!;
+    if (r.ring) out[last]!.push({ to: ids[0]!, cost: 0, length: 0, arc: null });
+    if (r.then && along.has(r.then.route)) out[last]!.push({ to: index.get(`${r.then.route}:${r.then.s}`)!, cost: 0, length: 0, arc: null });
+  }
+  for (const l of links) {
+    const len = l.arc.reduce((acc, p, k) => (k === 0 ? 0 : acc + Math.hypot(p[0] - l.arc[k - 1]![0], p[1] - l.arc[k - 1]![1])), 0);
+    out[index.get(`${l.from.route}:${l.from.s}`)!]!.push({ to: index.get(`${l.to.route}:${l.to.s}`)!, cost: len / LINK_SPEED, length: len, arc: l.arc });
+  }
+  return { nodes, out };
+};

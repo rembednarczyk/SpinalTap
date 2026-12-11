@@ -1,5 +1,6 @@
 import type { MapTileId, MapTileIndex } from "@seki/core";
 import type { TrafficRoute } from "../traffic-lane";
+import type { LaneGraph } from "../lane-graph";
 import type { Pt } from "./road-chains";
 
 /**
@@ -23,6 +24,11 @@ export interface TrafficNet {
   readonly districts: readonly (string | null)[];
   /** Whether each route comes back to where it starts (a ring, a turn round at a dead end): the table's, never its points. */
   readonly loops: readonly boolean[];
+  /**
+   * The patrol cars' graph of the lanes (ADR-0116 §4, ADR-0115 B3c6b): the tiles' nodes and edges, each read the whole
+   * city's or an error naming what is not loaded.
+   */
+  readonly graph: LaneGraph;
   /**
    * The tiles whose pieces may come within `r` of (x, z), every one of them in: a route's segment that near lies in one
    * of them. A tile that near and not in is an error naming it, never fewer pieces.

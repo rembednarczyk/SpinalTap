@@ -1,5 +1,6 @@
 import type { TrafficRoute } from "./traffic-net";
 import { trafficNet } from "./traffic-source";
+import type { LaneGraph } from "./lane-graph";
 
 export * from "./traffic-net";
 
@@ -18,4 +19,6 @@ export const TRAFFIC_ROUTES: readonly TrafficRoute[] = trafficNet().routes;
  * comes back to where it starts, from the table of routes, so the beats are the city's over any of its tiles in.
  */
 export const TRAFFIC_DISTRICTS: readonly (string | null)[] = trafficNet().districts;
+/** The patrol cars' graph of the lanes (ADR-0116 §4) as the tiles hold it (ADR-0115 B3c6b): every read the city's or an error naming what is not loaded. */
+export const LANE_GRAPH: LaneGraph = trafficNet().graph;
 export const TRAFFIC_LOOPS: readonly boolean[] = trafficNet().loops;

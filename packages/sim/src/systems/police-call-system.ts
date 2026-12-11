@@ -1,5 +1,6 @@
 import { type EntityId, bodySpec } from "@seki/core";
-import { TRAFFIC_ROUTES, pointAt, projectOn } from "../content/traffic";
+import { LANE_GRAPH, TRAFFIC_ROUTES, pointAt, projectOn } from "../content/traffic";
+import { BOX_SLACK, offBox } from "../content/lane-graph";
 import { slice } from "../content/traffic-lane";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
@@ -32,6 +33,12 @@ import { inPlayerView } from "./crime-system";
 
 /** A patrol answers when its way to the call is this long at most (m): else a unit comes in nearer (ADR-0116 §4). */
 const NEAR_UNIT = 400;
+/**
+ * How much shorter than the line between its ends a way may be (m): the zero-length edges a way takes jump from a lane's
+ * end to where it runs on (`then`) or round a ring, and joining its pieces drops a point within a millimetre of the last.
+ * A test holds every such jump of the graph, all of them together, under it.
+ */
+export const NEAR_JUMPS = 1;
 /** A unit coming in starts this far of driving short of the call (m), the nearest to `COME_IN.best` it can. */
 const COME_IN = { least: 120, most: 260, best: 200 } as const;
 /** It has arrived within this much of its way's end (m), slower than this (m/s). */
@@ -67,17 +74,43 @@ const patrolPoint = (ctx: SimContext, unit: number): { at: LanePoint; live: Enti
   return { at: patrolOn(ctx.seed, unit, ctx.state.domain.clock), live: null };
 };
 
-type Answer = { readonly unit: number; readonly path: LanePath; readonly live: Entity | null };
+export type Answer = { readonly unit: number; readonly path: LanePath; readonly live: Entity | null };
 
-/** The free patrol with the quickest way to `goal` (the lower beat on a tie), if `NEAR_UNIT` long at most. */
+/**
+ * The free patrol with the quickest way to `goal` (the lower beat on a tie), if `NEAR_UNIT` long at most. A way is
+ * never shorter than the line between its ends (less the jumps of zero-length edges, `NEAR_JUMPS`), so a patrol whose
+ * lane's box lies further than that from the goal has none near enough, and its lane and the graph round it are not
+ * read (ADR-0115 B3c6b): over part of the map's tiles a patrol far off is passed over, as over the whole city.
+ */
 const nearestPatrol = (ctx: SimContext, goal: LanePoint, free: readonly number[]): Answer | null => {
+  const end = lanePoint(goal);
   let best: Answer | null = null;
   for (const unit of free) {
     const { at, live } = patrolPoint(ctx, unit);
+    if (offBox(LANE_GRAPH.box(at.route), end.x, end.z) > NEAR_UNIT + NEAR_JUMPS) continue;
     const path = laneRoute(at, goal);
     if (path && path.length <= NEAR_UNIT && (!best || path.cost < best.path.cost)) best = { unit, path, live };
   }
   return best;
+};
+
+/**
+ * Of the free patrols out of her sight, the one nearest the call (the lower beat on a tie), the nearest lane's box first:
+ * a patrol whose lane's box lies further than the nearest found is never nearer, so its lane is not read (ADR-0115 B3c6b).
+ */
+const nearestUnit = (ctx: SimContext, player: Entity | null, call: PoliceCall, free: readonly number[]): { unit: number; live: Entity | null } | null => {
+  const units = free.flatMap((unit) => {
+    const p = patrolPoint(ctx, unit);
+    return p.live && watched(ctx, player, p.live.position) ? [] : [{ unit, at: p.at, live: p.live, off: offBox(LANE_GRAPH.box(p.at.route), call.at.x, call.at.z) }];
+  });
+  units.sort((a, b) => a.off - b.off || a.unit - b.unit);
+  let pick: { unit: number; live: Entity | null; d: number } | null = null;
+  for (const u of units) {
+    if (pick && u.off > pick.d + BOX_SLACK) break;
+    const d = flat(lanePoint(u.at), call.at);
+    if (!pick || d < pick.d || (d === pick.d && u.unit < pick.unit)) pick = { unit: u.unit, live: u.live, d };
+  }
+  return pick;
 };
 
 /** A unit coming in from further off: the patrol of the beat nearest the call, on a lane `COME_IN` of driving short of it, out of her sight. */
@@ -88,12 +121,7 @@ const comingIn = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal
   const path = from ? laneRoute(from.at, goal) : null;
   if (!path) return null;
   // The patrol leaves its beat unseen, or another goes.
-  const units = free.flatMap((unit) => {
-    const p = patrolPoint(ctx, unit);
-    return p.live && watched(ctx, player, p.live.position) ? [] : [{ unit, d: flat(lanePoint(p.at), call.at), live: p.live }];
-  });
-  units.sort((a, b) => a.d - b.d || a.unit - b.unit);
-  const pick = units[0];
+  const pick = nearestUnit(ctx, player, call, free);
   if (!pick) return null;
   if (pick.live) {
     ctx.world.remove(pick.live);
@@ -101,6 +129,10 @@ const comingIn = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal
   }
   return { unit: pick.unit, path, live: null };
 };
+
+/** Who answers a call at `goal` (a lane's point nearest `call`), of the `free` patrols: the nearest, or one coming in; null with none. */
+export const answerCall = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal: LanePoint, free: readonly number[]): Answer | null =>
+  nearestPatrol(ctx, goal, free) ?? comingIn(ctx, player, call, goal, free);
 
 /** The unit's car with physics at its place on its way, at `speed` along it: its body, its driver at the stick. */
 const embody = (ctx: SimContext, u: PoliceUnit, speed: number): Car => {
@@ -133,7 +165,7 @@ const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall): voi
   const free = patrolBeats()
     .map((b) => b.unit)
     .filter((unit) => !onCall(d, unit));
-  const answer = nearestPatrol(ctx, goal, free) ?? comingIn(ctx, player, call, goal, free);
+  const answer = answerCall(ctx, player, call, goal, free);
   if (!answer) return;
   const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
   const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT };
