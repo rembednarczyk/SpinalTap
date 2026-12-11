@@ -2584,6 +2584,53 @@ Czas sondy (3 punkty, z wezwaniem): 21,2 s przed, 17,2 s po (start 8,5 → 5,9 s
 - `wayBack` i `beatOn` do rewiru-ducha oraz zasięg pierścienia pod wezwanie (D1–D5 z k1581): B3c6d.
 - Licznik zmian zamiast `held.size` w `traffic-layers.ts` (indeks `LaneGraph` i kafel wychodzący): B3c6d i B3c8. Tablica pudełek punktów `traffic-system` (`pointsBoxes`) i pamięci `traffic-body-stretches` są po indeksie trasy; przy zwalnianiu kafli (B3c8) do wyczyszczenia razem z trasą.
 
+#### Wykonanie (B3c6c, 11.12)
+Brief B3c6c: auta przy krawężniku kładzione per działka (kafel) z liniowego odniesienia w treści chunka, bez czytania całego łańcucha ulicy z innych kafli. Wynik gry równy main: `PARKED_CARS` i każde auto (miejsce, kurs, model), klucz auta (`parked-taken:<miejsce>`, G-978) i zapis bez zmian.
+
+**Pomiar przed i po.** Sonda (`b3c6c/probe` w scratchpadzie, poza commitem): każda działka liczona w świeżych modułach nad tabelami miasta, w których każdy chunk to pułapka zapisująca odczyt pola ze stosem; przed pomiarem rozgrzewka tablic pierwszego użycia (`clearOfGame(0, 0, 1)`: teren, miejsca gry, pomosty). Czytelnik to najbardziej zewnętrzna znana funkcja na stosie. Odległość: najdalszy przeczytany chunk spoza działki od jej pudełka.
+
+| czytelnik | przed (main) | po |
+|---|---|---|
+| `clearOfStops` (przystanek i cała jego najbliższa ulica, `chainsNear`) | 768 m | 0 m (sąsiedzi) |
+| `chainsAmong` w `kerbCars` (całe ulice działki, `STREET_CHAINS`, `roadHalfWidth`) | 603 m | 0 m (`localChainsNear`) |
+| `chainsNear` placu (`RING`) | 316 m | 0 m |
+| `chainsNear` w `bayCars` | 264 m | 0 m |
+| `offMultiLaneKerbs` (`inCarPark`, `listedOnce`, nawis 256 m) | 200 m | 0 m |
+| `inKerbPark` (`listedOnce`, nawis 150 m) | 110 m | 0 m |
+| `nearestWall` w `fits` (pierścienie bez granicy) | w działce | `wallWithin`: komórki w odległości d i dwie |
+| `byLane` | kafle ruchu w zasięgu 2,5 m | bez zmian |
+| `clearOfFurniture`, `clearOfGame` (meble i ich przejścia, przechodnio) | 470 m / 513 m | bez zmian (do B3c6d) |
+
+Pierścienie z sondy: start 0 działek z odczytem spoza pierścienia, `QUAY` 0; Nabrzeże: działki 3_1 i 3_2 czytają sąsiadów spoza pierścienia (2_0, 2_1, 2_2, 3_2), czyli w zasięgu działki, oraz meble dalej. Zbiór kafli czytanych przez działki 0_-1, 1_-1, 0_0 i 1_0 stracił 2_2 i 3_2, działka 2_2 stracił 1_-1, 1_0 i 2_0, działka 3_2 stracił 1_-1, 1_0 i 2_-1. Czas `PARKED_CARS` całego miasta: 0,97 s na main, 0,79–1,06 s po (szum jednego przebiegu).
+
+**Zmiany.**
+- Odniesienie kawałka (`chainRefs`, `pnpm osm:build`): poza B3c5a (id, `s0`, długość, `half`) miejsce łańcucha w kolejności miasta (`rank`), mediana lewej strony (`left`), rodzaj łańcucha, gdy inny niż kawałka (`kind`), punkty łańcucha tuż za kawałkiem (`prev`, `next`), punkt zastępujący dolny koniec po złączeniu (`head`) i miary obu linii krawężnika na dolnym końcu (`kerb`). `at` i `s0` wskazują dolny koniec kawałka także dla kawałka pod prąd. Treść chunków rośnie z 2 684 844 do 2 709 929 B (+0,9%).
+- `lublin/chain-pieces.ts`: `localChainsNear(box, reach)` składa łańcuchy z kawałków chunków w zasięgu (`MAP_REACH.near`, z `JOIN`), w kolejności miasta. Miary kawałka dodawane od `s0` tak jak `arcOf` całego łańcucha, więc są bitowo te same. `at(s)` i `kerbAt(back, off, s)` dają punkt i kierunek `pointAt` na osi i na linii krawężnika (`kerbLine` z punktami `prev`/`next`, więc normalne na końcach kawałka są te z całej linii), `nearest` odcinek po odcinku jak `projectOn`. Brak kawałka w zasięgu to `undefined`, chunk kafla nieobecnego to błąd ducha z nazwą.
+- `parked-cars.ts` podzielony na `parked-fit.ts` (`fits`, losowania, `byLane`) i `parked-kerb.ts` (`kerbStreets`, `kerbCars`, `bayStreets`, `bayCars`). `kerbCars` czyta łańcuchy ulic nazwanych w chunkach działki w zasięgu `KERB_LINE_REACH` (10,01 m: przesunięcie linii krawężnika i centymetr zaokrąglenia), `bayCars` w zasięgu `BAY_REACH`, plac swoje odcinki do 4,5 m.
+- `parked-street-rules.ts`: `offOtherRoads` porównuje id łańcucha, osie z komórek 16 m (`carRoadsNear`); przystanek szuka swojej ulicy leniwie i tylko w `STOP_SIDE_REACH` od słupka; `inCarPark` i `inKerbPark` czytają parkingi chunków w 0,1 m od punktu (`parksAt`) zamiast list z nawisem.
+- `places.ts`: `wallWithin(x, z, d)` (ściana bliżej niż d) z pierścieni do `floor(d / CELL) + 1`, ta sama arytmetyka co `nearestWall`.
+
+**Równość z main.** `PARKED_CARS` (302 auta, etapy 23/258/21/34) porównane z main na tych samych danych: równe co do bitu w JSON. Osobno, dla każdego łańcucha i widoku każdej działki: ten sam odcinek (kierunek co do bitu) i punkt z różnicą ostatnich bitów, bo miara kawałka jest dodawana od `s0`, a `pointAt` odejmuje długości po kolei (16% próbek różni się o 1–2 ulp, najwyżej 1e-14 m). Auto ma miejsce zaokrąglone do centymetra, więc taka różnica zmienia auto tylko przy trafieniu na granicę zaokrąglenia; to ryzyko jest opisane, nie wykluczone. `nearest` daje `d` i `side` co do bitu, `s` z różnicą ulp (`hypot` zamiast `sqrt`).
+
+**Testy** (dopisane do istniejących plików):
+- `road-chain-refs.test.ts`: odniesienie daje czytelnikowi to, czego potrzebuje (punkty, `prev`/`next`, `rank`, `kind`, miary krawężników); widok działki i całego łańcucha jak cały łańcuch, punkt w zasięgu działki zawsze czytany; zasięg `KERB_LINE_REACH` obejmuje największe przesunięcie krawężnika (0,3 s).
+- `kerb-bay-cars.test.ts`: ulice działki jak `chainsAmong` w zasięgu, auta przy krawężniku każdej działki równe implementacji main wypisanej w teście, ulice parkingu przy krawężniku i pierścień placu jak z całych łańcuchów (0,4 s).
+- `tile-registry-parked.test.ts`: działki 0_-1, 1_-1, 0_0, 1_0 z ulicami kafli 2_2 i 3_2 jako duchy kładą auta miasta (main pada na `podzamcze-0-2`); bez kafla 1_0 działka 1_-1 i `localChainsNear` padają z nazwą `krakowskie-2-1` (0,8 s).
+- `places-tiles.test.ts`: `wallWithin` równe `nearestWall(x, z).d < d` i czyta chunki tylko w d i dwóch komórkach (0,5 s).
+- `parked-street-rules.test.ts`: dotychczasowe implementacje całej mapy dla `offOtherRoads` (po id) i przystanków.
+
+**Sondy mutacyjne** (`b3c6c/mut` w scratchpadzie), wszystkie czerwone: `kerbCars` z zasięgiem 2000 m, `localChainsNear` pomijający ducha, miary kawałka od 0, miara krawężnika z drugiego kierunku, zasięg krawężnika 5 m, `left` zastąpione `half[1]`, `wallWithin` o pierścień za krótki, `pointOn` bez przedłużenia ostatniego odcinka, `nearest` bez miary początku odcinka, zasięg ulic przystanku 1 m, ulice parkingu przy krawężniku w 1 m, pierścień placu ujemny, `kerbStreets` bez filtra nazw, krawężnik pod prąd z medianą kierunku, kurs nieodwrócony na jednokierunkowej, `fits` bez własnej ulicy.
+
+**Wzorce i różnice.**
+- World Partition (Unreal): działka to komórka, którą stawia się z jej treści i treści sąsiadów. Różnica: Unreal trzyma aktora w jednej komórce, a ulica przechodzi przez wiele kafli; jej kawałek wie, gdzie leży na całości, więc działka kładzie auta „z całej ulicy” bez reszty ulicy.
+- Linear Referencing (ISO 19148; M-wartości jak `ST_LineLocatePoint` w PostGIS): miara kawałka i miary krawężników pozwalają postawić zatoki w tych samych krokach od końców ulicy w każdym kaflu. Różnica: odniesienie niesie więcej niż miarę (kolejność łańcuchów, mediany, sąsiednie punkty, miary linii krawężnika), tyle, ile potrzeba, żeby wynik był bitowo jak z całego łańcucha tam, gdzie to możliwe.
+- Virtual Proxy i duch (GoF; Fowler, PoEAA, Lazy Load): chunk kafla nieobecnego to pośrednik, który przy odczycie pada z nazwą. Różnica: działka nie łapie tego błędu i nie kładzie mniej aut; brak kafla w zasięgu to błąd, nie pusty wynik.
+
+**Czego B3c6c nie robi (B3c6d i dalej).**
+- Meble i ich przejścia (`clearOfFurniture` → `furnitureNear` → `propsOf` sąsiednich chunków, `clearOfGame`, `inPassage`) czytają przechodnio do ok. 470–513 m od działki.
+- Tablice pierwszego użycia (teren ze szwami `stitchedChunk`, rampy i pomosty, miejsca gry `GAME_ACTORS`, `district-m0`) czytają daleko przy zimnym starcie; test działki nad duchami uzbraja pułapkę dopiero po rozgrzewce. To warunek rozruchu (B3c6d).
+- Świat symulacji przy `setup` i rozruch nad pierścieniem: B3c6d. Zwalnianie kafli i pamięci per kafel (`carRoadsNear`, `parksAt`, `listedIn`, `RING`): B3c8.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.

@@ -117,16 +117,36 @@ export interface LublinStreetData {
 }
 
 /**
- * A street's piece on its chain, as `pnpm osm:build` writes it (linear referencing, ISO 19148; ADR-0115 B3c5a):
- * the chain's id (`RoadChain.id`) and length, the measure of the piece's first point along it, whether the piece
- * runs against it, and its median reach right of its axis walked its way and walked back (m, to the centimetre).
+ * A street's piece on its chain, as `pnpm osm:build` writes it (linear referencing, ISO 19148; ADR-0115 B3c5a, B3c6c):
+ * where along the whole chain it lies and what of the chain a reader along the street needs besides the piece
+ * (`chainRefs`). Measures to the bit, reaches in metres to the centimetre.
  */
 export interface LublinChainRef {
+  /** The chain's id (`RoadChain.id`). */
   readonly id: string;
+  /** The chain's place in the city's order of chains (`ROAD_CHAINS`): the order a street's cars are laid in. */
+  readonly rank: number;
+  /** The chain's index of the point standing for the piece's lower end (its first point along the chain, its last when it runs against it). */
+  readonly at: number;
+  /** The measure of the piece's lower end along the chain. */
   readonly s0: number;
+  /** The chain's length. */
   readonly length: number;
+  /** The piece runs against the chain. */
   readonly reversed?: true;
+  /** The chain's median reach right of its axis walked its way and walked back (`roadHalfWidth`). */
   readonly half: readonly [number, number];
+  /** The chain's median reach left of its axis walked its way. */
+  readonly left: number;
+  /** The chain's OSM `highway` (its key's first piece's), when it is not the piece's. */
+  readonly kind?: string;
+  /** The chain's point before the piece's lower end and after its upper end, where the chain goes on. */
+  readonly prev?: readonly [number, number];
+  readonly next?: readonly [number, number];
+  /** The chain's point standing for the piece's lower end, when it is not the piece's own (a joined end, within `JOIN`). */
+  readonly head?: readonly [number, number];
+  /** A street whose kerbs the parked cars line: its kerb lines' measures at the piece's lower end walked its way and at its upper end walked back. */
+  readonly kerb?: readonly [number, number];
 }
 
 export interface LublinMarkingData {

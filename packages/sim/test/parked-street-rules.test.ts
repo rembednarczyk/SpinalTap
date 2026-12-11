@@ -100,7 +100,7 @@ describe("the rules of the road a parked car keeps, per chunk (ADR-0115 B3c4)", 
       const model: VehicleModel = p.x % 2 > 1 ? "van" : "sedan";
       const hw = VEHICLE_SIZE[model].width / 2;
       const want = [zebraClear(p.x, p.z, p.yaw, model), stopsClear(p.x, p.z, model), multiClear(p.x, p.z, p.yaw), kerbPark(p.x, p.z), otherRoadsClear(p.x, p.z, hw, p.own)];
-      const got = [clearOfZebras(p.x, p.z, p.yaw, model), clearOfStops(p.x, p.z, model), offMultiLaneKerbs(p.x, p.z, p.yaw), inKerbPark(p.x, p.z), offOtherRoads(p.x, p.z, hw, p.own)];
+      const got = [clearOfZebras(p.x, p.z, p.yaw, model), clearOfStops(p.x, p.z, model), offMultiLaneKerbs(p.x, p.z, p.yaw), inKerbPark(p.x, p.z), offOtherRoads(p.x, p.z, hw, p.own.id)];
       expect(got, `${p.x},${p.z} ${p.yaw}`).toEqual(want);
       if (!want[0]) counts.zebra++;
       if (!want[1]) counts.stop++;
@@ -138,7 +138,7 @@ describe("the rules of the road a parked car keeps, per chunk (ADR-0115 B3c4)", 
         for (const d of [right + 0.7, -(left + 0.7)]) {
           const [x, z] = [p.x + p.tz * d, p.z - p.tx * d];
           const want = otherRoadsClear(x, z, 1, none);
-          expect(offOtherRoads(x, z, 1, none), `${x},${z}`).toBe(want);
+          expect(offOtherRoads(x, z, 1, none.id), `${x},${z}`).toBe(want);
           if (!want) within++;
         }
       }
