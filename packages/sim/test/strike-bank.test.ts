@@ -76,6 +76,9 @@ describe("a thrown body's slide up a steep bank (G-1197)", () => {
     for (const [name, x, z, a, kmh, seeds, stream] of cases) {
       const over = seeds.map((seed) => {
         const plan = throwFrom(world, x, z, -Math.cos((a * Math.PI) / 8), -Math.sin((a * Math.PI) / 8), kmh, "fender", seed, stream);
+        // Held at the bank, the slide still comes to rest before the throw's longest 8 s and at a finite place.
+        expect(plan.rest.t, `${name} s${seed}: rest at t`).toBeLessThan(8);
+        expect([plan.rest.at.x, plan.rest.at.y, plan.rest.at.z].every(Number.isFinite), `${name} s${seed}: rest finite`).toBe(true);
         return overClimb(plan.track.filter((p) => p.t >= plan.landT));
       });
       expect.soft(median(over), `${name}: ${over.map((o) => o.toFixed(2)).join(" ")}`).toBeLessThanOrEqual(1e-6);
