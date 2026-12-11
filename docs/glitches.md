@@ -3133,6 +3133,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: auto wjeżdżające prosto z x 0 i kursem 0 w nieckę 0,6 x 7 m przy 20 m/s i w rów 0,6 x 6 m przy 15 m/s zostaje na kołach (mediana minUp >= 0,5, 6 modeli x 3 ziarna), a pary lustrzanych ziaren dają lustrzany przechył
 
+### G-1228 traffic-asked nie łapie nearCarLane czytającego tylko kafle pod punktem (W5b)
+- Ważność: S4 · Zasięg: test, nie gra
+- Opis: Z weryfikacji B3c6d1 (v1594): mutacja tilesNear(x,z,0) w nearCarLane zielona na main i po #1594: pudełko kafla z PIECE_OVERHANG 2,5 m mieści zasięg barier (do 1,65 m: 1,2 m plus pół grubości muru 0,9 m) w punktach z danych; największy znany występ kawałka 2,03 m, więc luka możliwa, choć żaden punkt barier dziś w nią nie trafia
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: traffic-asked z kawałkiem wystającym ponad ok. 0,85 m poza swoje chunki przy punkcie bariery: mutacja tilesNear(x,z,0) w nearCarLane daje czerwony test
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

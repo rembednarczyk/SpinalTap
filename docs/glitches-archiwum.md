@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1229 Tłum nie przychodzi z chunkiem po powrocie, gdy chunk był pusty o swojej godzinie (crowd-system, B3c6d1)
+- Ważność: S3 · Zasięg: każdy chunk z crowdCount 0 przy wczytaniu, np. doki w nocy
+- Opis: Z weryfikacji B3c6d1 (v1594): wczesny return w crowd-system.ts pomijał resident.delete, więc fresh=false po ponownym wczytaniu; main 17 mieszkańców od razu, gałąź 0 przez 9 kroków, potem tylko poza wzrokiem. Błąd tylko w gałęzi, nie trafił na main.
+- Status: naprawione (11.12, #1594 scalony); wcześniej: naprawione w #1594 (0dcdbe51)
+- Pakiet właściciela: sim
+- Test przyjęcia: crowd.test.ts: seed 21, puste doki o 21:00, odejście, powrót o 10:00: ponad 10 mieszkańców od pierwszego kroku
+
 ### G-1226 Obrót na koła stawia auto kołami jednej strony na krawędzi grzbietu 0,3 m, z którego zsuwa się z powrotem na podwozie
 - Ważność: S4 · Zasięg: auto obrócone na koła przy grzbiecie albo stopniu 0,3 m pod podłogą
 - Opis: Z G-1203: fitsAt czyta ziemię tylko na obrysie (narożniki i środki boków), sweeps ma luz 0,1 m; grzbiet 0,3 m pod podłogą przechodzi, auto staje kołami na krawędzi grzbietu i podłogą 0,05 m w nim, zsuwa się (normalna koła) i dostaje 2-4 obroty w 16 s; na main zasłaniał to wyrzut z dobitego zawieszenia.
