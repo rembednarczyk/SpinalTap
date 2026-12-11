@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1227 Kontakty nadwozia z ziemią (groundContacts) rozwiązywane po kolei od lewego narożnika: auto wjeżdżające prosto w symetryczny rów albo nieckę dostaje przechył i ląduje na boku
+- Ważność: S3 · Zasięg: auto gracza, radiowozy i auta porzucone lądujące przodem w rowie, niecce albo za garbem 0,3-0,6 m przy 15-25 m/s; w terenie Lublina ok. 12 miejsc z niecką >= 0,6 m na 5-10 m
+- Opis: Z weryfikacji G-1203 (#1593): body-ground.ts groundContacts robi jeden przebieg Gaussa-Seidla bez akumulacji, od lewej do prawej; pierwszy punkt zderzaka bierze 861 N·s z ok. 2000. Przy symetrycznym starcie odwrócenie kolejności zmienia znak przechyłu w 33/36 przypadków; w parach lustrzanych ziaren na main przewraca się jedno auto z pary w 13/36. Sonda 1440 grup: main 128 wywrotek, z symetrycznym rozwiązaniem (diagnostycznie) 35; po #1593 121 -> 20. Akumulowany GS daje main 128 -> 94, ale garby 21 -> 52 (strojenie). Po #1593 niecki i rowy 5-7 m: 70/46 wobec 66/41 na main; reszta po samym dobiciu: sedan w niecce 0,6 x 6 m przy 20 m/s 3/5 ziaren.
+- Status: naprawione (11.12, 1597 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto wjeżdżające prosto z x 0 i kursem 0 w nieckę 0,6 x 7 m przy 20 m/s i w rów 0,6 x 6 m przy 15 m/s zostaje na kołach (mediana minUp >= 0,5, 6 modeli x 3 ziarna), a pary lustrzanych ziaren dają lustrzany przechył
+- Poprawka w #1597: pary lustrzane punktów nadwozia rozwiązywane razem (blokowy solver dwóch punktów styku, Box2D), SLOP 5 mm, restytucja pary 0,4 od 1 m/s; sonda 1440 grup: 70/5/46 -> 14/1/6 (rów/garb/niecka). Weryfikator: 30 z 4320 przebiegów gorszych (18 przechył w rowie przy niesymetrycznym starcie, 12 przewrotka przez maskę), krawężnik 0,3 m 140/144 -> 137/144 wjazdów; zgłoszone osobno.
+
 ### G-1229 Tłum nie przychodzi z chunkiem po powrocie, gdy chunk był pusty o swojej godzinie (crowd-system, B3c6d1)
 - Ważność: S3 · Zasięg: każdy chunk z crowdCount 0 przy wczytaniu, np. doki w nocy
 - Opis: Z weryfikacji B3c6d1 (v1594): wczesny return w crowd-system.ts pomijał resident.delete, więc fresh=false po ponownym wczytaniu; main 17 mieszkańców od razu, gałąź 0 przez 9 kroków, potem tylko poza wzrokiem. Błąd tylko w gałęzi, nie trafił na main.
