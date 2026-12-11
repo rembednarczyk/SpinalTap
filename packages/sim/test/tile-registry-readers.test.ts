@@ -25,6 +25,8 @@ import { cityGroundPlan } from "../src/content/lublin/ground-plan";
 import { groundY } from "../src/content/lublin/terrain";
 import { type GroundChunk, GroundChunks } from "../src/world/ground-plan";
 import type * as BarrierRoom from "../src/content/barrier-room";
+import type * as Crowd from "../src/content/crowd";
+import { crowdLanesOf } from "../src/content/crowd";
 import { nearCrowdLane } from "../src/content/barrier-room";
 
 /**
@@ -237,6 +239,42 @@ describe("the simulation's ground over the map tiles' registry (ADR-0115 B3c6d1)
     });
     // Some chunks and shafts look in a neighbour's decks.
     expect(reached).toBeGreaterThan(2);
+  });
+
+  it("keeps no deck list made over a chunk whose tile is not in, from a neighbour's deck reaching it (k1498)", async () => {
+    // Round Nabrzeże: the chunks in whose bounds the plan puts a deck of a chunk out, each asked for its decks twice
+    // without the tile, then with every tile in.
+    const registry = round(NABRZEZE);
+    setLublinTables(registry.tables);
+    vi.resetModules();
+    const sim = (await import("../src")) as typeof Sim;
+    const plan = (await import("../src/content/lublin/ground-plan")) as typeof Plan;
+    const chunks = sim.WORLD_CHUNKS;
+    const held = new Set(registry.tilesIn());
+    const outIds = new Set(INDEX.tiles.filter((t) => !held.has(t.id)).flatMap((t) => t.chunks.map((c) => c.id)));
+    const planned = plan.cityGroundPlan(chunks);
+    const lazily = new GroundChunks(chunks, [], planned);
+    const touches = (i: number) => planned.decks.some((d) => d.chunk !== i && outIds.has(chunks[d.chunk]!.id) && !(d.box.minX > chunks[i]!.bounds.maxX || d.box.maxX < chunks[i]!.bounds.minX || d.box.minZ > chunks[i]!.bounds.maxZ || d.box.maxZ < chunks[i]!.bounds.minZ));
+    const asked = chunks.flatMap((c, i) => (!outIds.has(c.id) && touches(i) ? [i] : []));
+    expect(asked.length).toBeGreaterThan(0);
+    for (const i of asked) for (let k = 0; k < 2; k++) expect(() => lazily.decksOf(i), chunks[i]!.id).toThrow(/its tile is not loaded/);
+    for (const t of INDEX.tiles) if (!held.has(t.id)) registry.enter(t.id, content(t.id));
+    for (const i of asked) expect(lazily.decksOf(i), chunks[i]!.id).toEqual(decksReaching(WORLD_CHUNKS, WORLD_CHUNKS[i]!));
+  });
+
+  it("keeps no crowd lanes laid over a chunk whose tile is not in (k1498)", async () => {
+    // Round Nabrzeże: the walked chunks out (their streets and squares are the tile's content), asked twice, then with every tile in.
+    const registry = round(NABRZEZE);
+    setLublinTables(registry.tables);
+    vi.resetModules();
+    const crowd = (await import("../src/content/crowd")) as typeof Crowd;
+    const held = new Set(registry.tilesIn());
+    const out = new Set(INDEX.tiles.filter((t) => !held.has(t.id)).flatMap((t) => t.chunks.map((c) => c.id)));
+    const walked = MAP_CHUNKS.filter((c) => out.has(c.id) && (c.district === "shinsekai-7" || c.district === "kanal") && crowdLanesOf(c.id).length > 0).map((c) => c.id);
+    expect(walked.length).toBeGreaterThan(2);
+    for (const id of walked) for (let k = 0; k < 2; k++) expect(() => crowd.crowdLanesOf(id), id).toThrow(/its tile is not loaded/);
+    for (const t of INDEX.tiles) if (!held.has(t.id)) registry.enter(t.id, content(t.id));
+    for (const id of walked) expect(crowd.crowdLanesOf(id), id).toEqual(crowdLanesOf(id));
   });
 
   it("keeps a barrier beside the tiles round the quay off the crowd's lanes of the chunks in its reach alone, as the city's", async () => {
