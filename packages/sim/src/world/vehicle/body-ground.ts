@@ -208,13 +208,14 @@ const meeting = (body: Pose, level: Level, g: CarGround, whole: boolean): { loca
  * The deepest a point of a body of `model` at `pose` goes under the ground (m, negative clear of it):
  * of its floor's and (with `roof`) its roof's, as `groundContacts` reads them but for its rows' points between
  * their ends where the ground is not near them (G-1198, a turn's sweep, `righting.ts`: read for
- * many poses, a ridge between its wheels not worth their cost).
+ * many poses, a ridge between its wheels not worth their cost); with `whole` as `groundContacts` reads
+ * them (a spot a turn sets it down on, read once, G-1203 round 2).
  */
-export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround, roof = true): number => {
+export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround, roof = true, whole = false): number => {
   const frame = frameOf(model, spec);
   let deepest = -Infinity;
   for (const level of roof ? [frame.floor, frame.roof] : [frame.floor]) {
-    for (const { local, h: read } of meeting(pose, level, g, false)) {
+    for (const { local, h: read } of meeting(pose, level, g, whole)) {
       const p = add(pose.pos, toWorld(pose.q, local));
       deepest = Math.max(deepest, (read ?? g.heightAt(p.x, p.z, p.y)) - p.y);
     }
