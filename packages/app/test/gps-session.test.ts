@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { QUEST_MIRROR, contractTag } from "@seki/core";
 import { MemorySaveStore } from "@seki/persistence";
 import { CONTRACT_SITE_SPAWNS, FIXER_SPAWN } from "@seki/sim";
@@ -6,7 +6,18 @@ import { patchUi } from "@seki/ui";
 import { gpsGoal } from "../src/controllers/gps-controller";
 import { createGpsTracker } from "../src/gps/gps-tracker";
 import { BLOCKED, OPEN, WALK, type WalkGrid } from "../src/gps/walk-grid";
-import { objective, playActOne, playFirstContract, setup, shootDown, steps, talkToKaito, teleport } from "./story-helpers";
+import {
+  CITY_BUILD_MS,
+  buildCity,
+  objective,
+  playActOne,
+  playFirstContract,
+  setup,
+  shootDown,
+  steps,
+  talkToKaito,
+  teleport,
+} from "./story-helpers";
 
 /*
  * The GPS (ADR-0106 stage 1): the route is searched when the goal moves or the player strays,
@@ -85,6 +96,8 @@ describe("the GPS tracker", () => {
 });
 
 describe("the GPS in the game (ADR-0106)", () => {
+  // The city is built once for the file, not in the first test's time (ADR-0083, as #1451).
+  beforeAll(buildCity, CITY_BUILD_MS);
   it("leads from the deptak to the player's waypoint, drops it on arrival, then leads to Ume for act II", () => {
     const { session, ui, render } = setup(new MemorySaveStore());
     playActOne(session, ui, render, [0, 0, 0]);
