@@ -3091,26 +3091,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut 100 km/h pod płytą 1. piętra Alchemii (429,25) i w garażu P-1: przesunięcie przy wypchnięciu z płyty najwyżej 0,5 m
 
-### G-1217 Potrącone ciało drga między pchnięciami dwóch sąsiednich brył przy ścianie P-1 i kończy w obrysie bryły
-- Ważność: S4 · Zasięg: rzuty przy ścianie P-1 ok. (400,65; z 40-44,5)
-- Opis: Z v1574 (runda 2): rzut 401,5,45, kierunek a5, 50 km/h, somersault: ciało drga między dwoma pchnięciami ściany (kolejne bryły wypychają je na przemian) i spoczywa na posadzce -6,17 w obrysie bryły. Drgania są w r1 G-1205 i według kodu ściany najpewniej na main. Wypychanie po kolei po bryłach bez łącznego rozwiązania (Gauss-Seidel).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzut 401,5,45 a5 50 km/h somersault, ziarna 3: spoczynek poza bryłą, bez skoku pozycji ponad 0,5 m na krok
-
 ### G-1219 Ślizg potrąconego wspina się po skosie stromszym niż 0,5 m/m w wykopie W-3
 - Ważność: S4 · Zasięg: rzuty w wykop W-3, np. 2484,414,6; 2499,429; 2474,424 (także na main)
 - Opis: Z G-1213 (#1580): w przeglądzie wykopów W-3 ciało w ślizgu wspina się po skosie powyżej 0,5 m/m; klasa G-1197. Zastane na main.
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty sondy G-1213 w W-3 (2484,414,6 i dwa pozostałe), ziarna 3: ślizg nie wznosi się ponad 0,5 m na metr
-
-### G-1220 Kolejne wypchnięcia przepychają ciało przez wschodnią ścianę P-1 obok filaru w Alchemii
-- Ważność: S3 · Zasięg: rzuty przy filarze ściany P-1, Alchemia ok. 434,40 (także na main)
-- Opis: Z G-1213 (#1580): seria wypchnięć z brył przesuwa ciało za wschodnią ścianę P-1 obok filaru; rodzina G-1217 i G-1214. Zastane na main.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzut sondy G-1213 przy 434,40, ziarna 3: spoczynek po tej samej stronie ściany P-1 co start
 
 ### G-1221 Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu dostaje czołowe ciosy
 - Ważność: S4 · Zasięg: rzuty ok. 90-100 km/h na wylocie rampy P-1 w Alchemii
@@ -3125,6 +3111,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut na próg 0,25 m z podestem obok poza sklepieniem: spoczynek na progu albo podeście, nie na terenie pod nimi
+
+### G-1223 Potrącony zsuwający się w ślizgu z krawędzi dachu spada skokowo w jednym kroku zamiast lotu
+- Ważność: S4 · Zasięg: dach pawilonu Shinsekai A (65,5; 28,4), daszek w Alchemii (415; 25), rzuty 90 km/h somersault (także na main)
+- Opis: Z G-1220 (#1586): ciało w ślizgu przy krawędzi dachu spada w jednym kroku na niższą podłogę bez fazy lotu; odcinek toru między próbkami tnie róg bryły. Zastane na main.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzuty 65,5,28,4 a7 i 415,25 a4, 90 km/h somersault, ziarno 207: spadek z krawędzi jako lot, najwyżej 0,5 m w dół na krok
+
+### G-1224 Ragdoll bierze wyrzut z ostatniego ciosu części auta zamiast z launchT, więc obrót w locie zaczyna się za wcześnie
+- Ważność: S4 · Zasięg: rzuty z niesieniem skróconym przez ścianę (#1586), obrót ok. 0,1-0,3 s za wcześnie
+- Opis: Z v1586: packages/engine/src/renderer/ragdoll/drive.ts:138 (launchOf) wyznacza wyrzut z ostatniego ciosu części auta, a od #1586 niesienie przyciśnięte do ściany kończy się wcześniej niż ostatni cios; kosmetyka obrotu w locie.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+- Test przyjęcia: test ragdolla: start obrotu w locie równy launchT planu dla rzutu przyciśniętego do ściany
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
