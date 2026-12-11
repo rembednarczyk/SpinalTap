@@ -3,6 +3,7 @@ import { TRAFFIC_RANGE, type TrafficRoute } from "../traffic-lane";
 import type { RouteRow, RouteTable, TrafficTile } from "./traffic-pieces";
 import type { TilePieces, TrafficNet } from "./traffic-slot";
 import { TrafficTiles } from "./traffic-tiles";
+import { LaneGraph } from "../lane-graph";
 
 /**
  * The traffic's layers held round the player (ADR-0115 B3c5c2): the reader of the table and the tiles' `traffic`
@@ -104,6 +105,7 @@ export class TrafficLayers implements TrafficNet {
   readonly routes: readonly TrafficRoute[];
   readonly districts: readonly (string | null)[];
   readonly loops: readonly boolean[];
+  readonly graph: LaneGraph;
   /** The listed tiles by the box their pieces lie in, in 256 m cells. */
   private readonly boxes = new SpatialHash<MapTileId>(MAP_TILE_SIZE);
   private readonly held = new Map<MapTileId, TilePieces>();
@@ -116,6 +118,18 @@ export class TrafficLayers implements TrafficNet {
     this.routes = this.reader.routes;
     this.districts = this.reader.districts;
     this.loops = this.ring.rows.map((r) => r.loop === true);
+    const [reader, held] = [this.reader, this.held];
+    // The tiles' nodes and edges, the routes' fields from the table; made again when a layer comes in (`held` grows).
+    this.graph = new LaneGraph({
+      nodes: reader.nodes,
+      out: reader.out,
+      rows: this.ring.rows,
+      whole: (i) => reader.whole(i),
+      missing: (i) => `its tiles ${reader.tilesOf(i).filter((t) => !reader.has(t)).join(", ")} are`,
+      get version() {
+        return held.size;
+      },
+    });
     for (const [id, b] of this.ring.listed) this.boxes.insert(id, b.minX, b.minZ, b.maxX, b.maxZ);
     for (const t of index.tiles) if (this.reader.has(t.id)) this.keep(t.id, layers.get(t.id));
   }

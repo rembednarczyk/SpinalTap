@@ -1,6 +1,8 @@
 import { TrafficLayers } from "./lublin/traffic-layers";
 import { type TilePieces, type TrafficNet, type TrafficSource, trafficSource } from "./lublin/traffic-slot";
 import { lazy } from "./lazy";
+import { LaneGraph } from "./lane-graph";
+import { boxOf, makeLaneGraph } from "./lane-graph-make";
 import type { TrafficRoute } from "./traffic-lane";
 import { trafficRoutes } from "./traffic-net";
 import { routeDistrict, routeLoops } from "./traffic-rows";
@@ -13,10 +15,40 @@ import { routeDistrict, routeLoops } from "./traffic-rows";
  * as the whole city made it before (`traffic-net.ts`): its routes as one piece each, every one near any point.
  */
 
+/** The patrol cars' graph made from the whole city's routes on first use, every route whole. */
+const wholeGraph = (routes: readonly TrafficRoute[]): LaneGraph => {
+  const made = lazy(() => makeLaneGraph(routes));
+  const rows = routes.map((r) => {
+    const b = boxOf(r);
+    return { id: r.id, use: r.use, ownWay: r.ownWay, speed: r.speed, box: [b.minX, b.minZ, b.maxX, b.maxZ] as const };
+  });
+  return new LaneGraph({
+    get nodes() {
+      return made().nodes;
+    },
+    get out() {
+      return made().out;
+    },
+    rows,
+    whole: () => true,
+    missing: () => "",
+    version: 0,
+  });
+};
+
 /** The net made from the whole city, as one piece a route. */
 const wholeNet = (routes: readonly TrafficRoute[]): TrafficNet => {
   const all: readonly TilePieces[] = [{ id: "", pieces: routes.map((r, route) => ({ route, points: r.points })) }];
-  return { routes, districts: routes.map(routeDistrict), loops: routes.map(routeLoops), tilesNear: () => all };
+  const graph = lazy(() => wholeGraph(routes));
+  return {
+    routes,
+    districts: routes.map(routeDistrict),
+    loops: routes.map(routeLoops),
+    tilesNear: () => all,
+    get graph() {
+      return graph();
+    },
+  };
 };
 
 const own = lazy(() => wholeNet(trafficRoutes()));
