@@ -2795,9 +2795,9 @@ Czas `setup` z sondy (jeden przebieg, orientacyjnie): start 1,75 → 1,10 s, Nab
 - Pieczenie z testem równości (jak `crowd-reach.generated.ts` w B3c6d1): dwie liczby dopisane do tej samej tablicy, przeliczane przez `map:bake` i `merge:main` (plik już jest na liście).
 
 **Czego B3c6d1c nie robi (B3c6d1d).** `setup` nad trzema punktami nie czyta duchów, bo strumień (30 m) leży daleko od krawędzi pierścienia treści. Zostaje krawędź pierścienia: chunk kafla przy duchu czyta treść ducha, gdy ktoś pyta o treść tego chunka (renderer pierścienia scenerii, przyszłe `prepare(at)`):
-- pomiar `p-reach` (każdy chunk sam w świeżym grafie modułów, szpiedzy na pozostałych): treść każdego chunka Starego Miasta, Krakowskiego i Podzamcza (pola `props` i `street`) czyta pola wszystkich 18 chunków tej grupy, do 1,08 km od siebie; chunk nabrzeża czyta trzy pozostałe chunki nabrzeża. Najwięcej odczytów: bariery (`chunkBarriers`), auta na działkach (`parkedCarsOf`, do 2504 odczytów pól dla `podzamcze-2-0`), lampy na ścianach (`streetPropsNear`), grupowanie rzeczy scen (`mapGameProps`), wszystko przez teren sąsiadów (szwy, rampy, pomosty, biegi schodów);
+- pomiar `p-reach` (każdy chunk sam w świeżym grafie modułów, szpiedzy na pozostałych): treść każdego chunka Starego Miasta, Krakowskiego i Podzamcza (pola `props` i `street`) czyta pola pozostałych 18 chunków tej grupy (19 chunków w 12 kaflach), do 1,08 km od siebie; chunk nabrzeża czyta trzy pozostałe chunki nabrzeża. Najwięcej odczytów: bariery (`chunkBarriers`), auta na działkach (`parkedCarsOf`, do 2504 odczytów pól dla `podzamcze-2-0`), lampy na ścianach (`streetPropsNear`), grupowanie rzeczy scen (`mapGameProps`), wszystko przez teren sąsiadów (szwy, rampy, pomosty, biegi schodów);
 - nad rejestrem wokół Nabrzeża `crowdSpotsOf` sześciu chunków Podzamcza pada z nazwą ducha (meble i przejścia Starego Miasta i Podzamcza), `bySpot`, `clearOfGame`, meble i `groundY` przy meblach wszystkich wczytanych chunków czytają 11–13 duchów (tabela wyżej);
-- propozycja bez zmian: zasięg treści chunka pieczony z danych i pierścień treści, który czyta tylko chunki z całym zasięgiem w kaflach (albo kafle zasięgu dociągane razem). Przy dzisiejszym zasięgu (cała grupa 18 chunków) pierwszym krokiem jest zawężenie zasięgu terenu (domknięcie szwów, ramp i pomostów per chunk) i aut na działkach; dopiero wtedy pieczony zasięg ma sens;
+- propozycja bez zmian: zasięg treści chunka pieczony z danych i pierścień treści, który czyta tylko chunki z całym zasięgiem w kaflach (albo kafle zasięgu dociągane razem). Przy dzisiejszym zasięgu (cała grupa 19 chunków) pierwszym krokiem jest zawężenie zasięgu terenu (domknięcie szwów, ramp i pomostów per chunk) i aut na działkach; dopiero wtedy pieczony zasięg ma sens;
 - policja D1–D6 (B3c6d2), rozruch, `prepare`, ekran błędu i planer dronów (B3c6d3), zwalnianie kafli (B3c8) bez zmian.
 
 #### Wykonanie (B3c6d2, 11.12)
@@ -2895,11 +2895,11 @@ Brief B3c6d1d: warunki kuratora z k1608 (W1a–W1d, W2) i krawędź pierścienia
 - W1b: komentarz `DRIVE` poprawiony na „Podzamcze na południe, do zachodniej krawędzi Starego Miasta”.
 - W1c: siatka D5 w `police-over-tiles.test.ts` stawia gracza 80 m (`CALL_REACH`) od wezwania, z kierunkiem obracanym w każdym punkcie. Pierścień (`searchRoutes`, `unitRoutes`, `wanted`) liczy się wokół gracza, a widziane rewiry też od gracza. Test sprawdza wzór: każda trasa jezdna z pudełkiem w `goal` + `SPAN` od gracza (z `links`) jest w wyszukiwaniach, a każdy rewir w `(MAX_UNITS − 1 + widziane)`-tym najdalszym narożniku od wezwania jest w obu zbiorach. Mutacje: człon `goal` bez 2 · `CALL_REACH` i człon jednostek bez 2 · `CALL_REACH` są na siatce zielone, bo na dzisiejszej mapie najmniejszy najdalszy narożnik trasy jezdnej ma ponad 160 m i przykrywa 2 · `CALL_REACH`. Dlatego doszedł test syntetyczny z trasami 1 m: gracz 80 m od wezwania i wezwanie przy rewirze. Obie mutacje są w nim czerwone (`b3c6d1d/mut/w1c-goal.txt`, `w1c-unit.txt`).
 - W1d: rozruch gry to dziś `installMapTilesAsync`, czyli `openMapTiles` bez punktu (wszystkie kafle). `openMapTiles(at)` i `TrafficLayers.toEnter` biorą już cały pierścień `wanted` (od B3c6d2), nie samo `traffic`. Nowy test otwiera przy `QUAY` i sprawdza, że kafle ruchu to `ring.wanted`, więcej niż `ring.traffic` (13 wobec 4), a `toEnter` nad samą częścią ruchu daje resztę pierścienia najbliższą najpierw. Mutacje `.wanted` → `.traffic` w `openMapTiles` i w `toEnter` są czerwone tylko w tym teście. Rozruch z punktem (`prepare(at)`) zostaje w B3c6d3 i wywoła tę samą funkcję.
-- W2, droga powrotu. `wayBack` tnie A* po koszcie `backCost(least)` = (`WAY_BACK` + `CUT_SLACK`) / `least`, `WAY_BACK` = 1200 m (`content/police-reach.ts`). Granica idzie z tabeli i wzoru, nie z siatki: test liczy Dijkstrę wstecz od każdego punktu każdego rewiru po całym grafie miasta. Najdroższa droga do rewiru z dowolnego węzła kosztuje 248,5 s (994 m przy `least`), mniej niż `backCost` (300,25 s). Test pilnuje też zapasu: najdroższa · `least` > `WAY_BACK` / 2, żeby za duża granica nie przeszła po cichu. Siatka porównuje każdy powrót z kopią main bez odcięcia (równe) i sprawdza koszt ≤ `backCost`. Test syntetyczny: rewir za drogą droższą od odcięcia daje brak drogi i czyta tylko trasy w elipsie. Mutacje: bez odcięcia czerwony test syntetyczny, `WAY_BACK` = 600 czerwone siatka i test najdroższej drogi (`b3c6d1d/mut/w2-*.txt`). Elipsa odcięcia ma dziś oś ok. `backCost` · `top` ≈ 3,9 km, czyli całą mapę. Pierścień pod wezwanie nie dostał więc osobnego członu powrotu, bo trasy powrotu leżą w rewirach `unitRoutes` i ich `links`, a siatka to sprawdza. Ciaśniejsza granica członu jednostek (W3) zostaje na później.
+- W2, droga powrotu. `wayBack` tnie A* po koszcie `backCost(least)` = (`WAY_BACK` + `CUT_SLACK`) / `least`, `WAY_BACK` = 1200 m (`content/police-reach.ts`). `WAY_BACK` nie jest wyliczone: dobrano je z pomiaru najdroższej drogi powrotu (994 m) z zapasem ok. 20% (poprawka k1613 Z4). Z tabeli i wzoru idzie tylko `backCost`, a nie z siatki: test liczy Dijkstrę wstecz od każdego punktu każdego rewiru po całym grafie miasta. Najdroższa droga do rewiru z dowolnego węzła kosztuje 248,5 s (994 m przy `least`), mniej niż `backCost` (300,25 s). Test pilnuje też zapasu: najdroższa · `least` > `WAY_BACK` / 2, żeby za duża granica nie przeszła po cichu. Siatka porównuje każdy powrót z kopią main bez odcięcia (równe) i sprawdza koszt ≤ `backCost`. Test syntetyczny: rewir za drogą droższą od odcięcia daje brak drogi i czyta tylko trasy w elipsie. Mutacje: bez odcięcia czerwony test syntetyczny, `WAY_BACK` = 600 czerwone siatka i test najdroższej drogi (`b3c6d1d/mut/w2-*.txt`). Elipsa odcięcia ma dziś oś ok. `backCost` · `top` ≈ 3,9 km, czyli całą mapę. Pierścień pod wezwanie nie dostał więc osobnego członu powrotu, bo trasy powrotu leżą w rewirach `unitRoutes` i ich `links`, a siatka to sprawdza. Ciaśniejsza granica członu jednostek (W3) zostaje na później.
 
 **B: krawędź pierścienia treści, pomiar przed.** Sonda `b3c6d1d/probe/p-reach` (każdy chunk sam, w świeżym grafie modułów, szpiedzy na pozostałych chunkach):
 
-| czytelnik | chunki grupy Śródmieścia (z 18) | najdalszy odczyt |
+| czytelnik | czytane chunki grupy Śródmieścia (pozostałe z 19) | najdalszy odczyt |
 |---|---|---|
 | teren (`terrain`), `groundY` | 18 | 693 m (Stare Miasto 0-0 → Podzamcze 2-2) |
 | pokłady (`decks`) | 14 | 449 m |
@@ -2909,7 +2909,7 @@ Brief B3c6d1d: warunki kuratora z k1608 (W1a–W1d, W2) i krawędź pierścienia
 | przechodnie | 18 | 907 m |
 | nabrzeże (każdy czytelnik) | 3 pozostałe chunki nabrzeża | 0 m (sąsiedzi) |
 
-Łańcuch terenu (`reach-trace-sm00.txt`): grupa pod pokładami (`decked`, punkt stały `underDecks`) → `laid` → `rampsNear` (`ITEM_REACH` 32 m) → przyczółki i `decksNear` (`CONTEXT` 64 m + `LISTED_OVERHANG` 6 m) → `ownDecks` i `firstListing` → `makeDeck` z `rawHeight` wzdłuż długich mostów, do tego szwy `stitchedChunk` z komórkami sąsiadów (`shaped`) i strome drogi (`under`). Próba bez pokładów i bez komórek sąsiadów nadal daje 400–630 m przez `firstListing` i `rawHeight`. Treść każdego chunka Śródmieścia czyta więc całą grupę 18 chunków (12 kafli), a treść nabrzeża swoje 4 kafle.
+Łańcuch terenu (`reach-trace-sm00.txt`): grupa pod pokładami (`decked`, punkt stały `underDecks`) → `laid` → `rampsNear` (`ITEM_REACH` 32 m) → przyczółki i `decksNear` (`CONTEXT` 64 m + `LISTED_OVERHANG` 6 m) → `ownDecks` i `firstListing` → `makeDeck` z `rawHeight` wzdłuż długich mostów, do tego szwy `stitchedChunk` z komórkami sąsiadów (`shaped`) i strome drogi (`under`). Próba bez pokładów i bez komórek sąsiadów nadal daje 400–630 m przez `firstListing` i `rawHeight`. Treść każdego chunka Śródmieścia czyta więc całą grupę: 19 chunków w 12 kaflach, każdy czyta 18 pozostałych (poprawka k1613 Z4). Treść nabrzeża czyta swoje 4 kafle.
 
 Krawędź pierścienia (`p-edge`, czytelnicy treści chunków w promieniu rysowania nad rejestrem, duchy odpowiadają jak miasto i liczą odczyty):
 
@@ -2942,7 +2942,7 @@ Pierścień treści po zmianie (kafle z 16): start 12 → 12, Nabrzeże 6 → 16
 - Pieczenie z testem równości (jak `crowd-reach.generated.ts`) oraz pliki zależności Make i Ninja (depfile, czyli zapis tego, co krok przeczytał w trakcie). Różnica: zapis robi test pod szpiegami w świeżym grafie modułów, nie kompilator. Treść czytana tylko przy innym punkcie albo w innym stanie gry (np. przy innej porze) jest poza zapisem, więc wiersz pokrywa czytelników wymienionych w `fixtures/content-reach.ts`.
 
 **Plan B3c6d1e: zawężenie zasięgu treści chunka.** Dopóki teren Śródmieścia czyta całą grupę (693 m), zasięg na poziomie chunków nic nie daje. Kolejność:
-1. teren: upiec geometrię i wysokości pokładów z właścicielem (`firstListing`, `makeDeck` z `rawHeight`), komórki szwów (`shaped(id).cell` sąsiadów), spadki pokładów i rampy stromych dróg, żeby teren chunka czytał tylko sąsiadów stykających się (cel: zasięg ≤ `ITEM_REACH` + `CONTEXT`);
+1. (zrobione w B3c6d1e, niżej) teren: upiec geometrię i wysokości pokładów z właścicielem (`firstListing`, `makeDeck` z `rawHeight`), komórki szwów (`shaped(id).cell` sąsiadów), spadki pokładów i rampy stromych dróg, żeby teren chunka czytał tylko sąsiadów stykających się (cel: zasięg ≤ `ITEM_REACH` + `CONTEXT`);
 2. auta zaparkowane (`parkedCarsOf`, łańcuchy dróg przez `chain-pieces`);
 3. bariery (`chunkBarriers`, `places`), latarnie (`streetPropsNear`) i `mapGameProps`.
 Po każdym kroku przelicza się `CONTENT_REACH` (`pnpm map:bake`). Na mniejszym zasięgu można też zamiast dociągania pokazywać tylko chunki z całym zasięgiem w kaflach.
@@ -2950,6 +2950,87 @@ Po każdym kroku przelicza się `CONTENT_REACH` (`pnpm map:bake`). Na mniejszym 
 **Uwagi dla B3c6d3 i B3c8.**
 - B3c6d3 (rozruch z punktem, `prepare(at)`): wołać `openMapTiles(port, at)`. Pierwsze kafle to promień z `CONTENT_REACH` (przy Nabrzeżu dziś 16 z 16), a ruch to `wanted`. Ekran błędu ma nazywać kafel z błędu ducha.
 - B3c8 (zwalnianie kafli): `toLeave` uwzględnia już zasięg treści, więc nie zwolni kafla czytanego przez kafel trzymany. Przy zwalnianiu trzeba unieważnić pamięć leniwą zbudowaną nad kaflem (`lazy`, `perChunk`), też w kaflach, które go czytały (wiersze `CONTENT_REACH` odwrotnie).
+
+#### Wykonanie (B3c6d1e, 11.12)
+Brief B3c6d1e: zawężenie zasięgu treści chunka, krok 1, czyli teren, oraz warunki kuratora k1613 Z1–Z4. Wynik gry nad całym miastem jest równy main co do bitu. Teren chunka czyta teraz tylko chunki, które się z nim stykają. Auta zaparkowane, bariery, latarnie i `mapGameProps` zostają na kolejne kroki.
+
+**Pomiar przed i po.** Sonda `p-reach` z B3c6d1d (`b3c6d1e/probe/reach-before2.txt` na kopii main, `reach-after4.txt` na gałęzi): każdy chunk liczony sam w świeżym grafie modułów, ze szpiegami na pozostałych. Najdalszy odczyt to odległość między pudełkami chunków.
+
+| czytelnik | przed: najdalej, mediana, chunków | po: najdalej, mediana, chunków |
+|---|---|---|
+| teren (`terrain`) | 693 m, 500 m, 18 | 20 m, 0 m, 8 |
+| `groundY` co 6 m | 693 m, 500 m, 18 | 20 m, 0 m, 8 |
+| pokłady (`decks`) | 449 m, 228 m, 14 | 0 m, 0 m, 8 |
+| auta zaparkowane | 981 m, 640 m, 18 | 981 m, 513 m, 18 |
+| bariery | 1082 m, 723 m, 18 | 1082 m, 700 m, 18 |
+| latarnie | 981 m, 693 m, 18 | 723 m, 469 m, 18 |
+| `mapGameProps` | 693 m, 0 m, 18 | 371 m, 0 m, 9 |
+| rzeczy (`props`) | 700 m, 480 m, 18 | 371 m, 0 m, 9 |
+| ulica (`street`) | 1082 m, 723 m, 18 | 1082 m, 700 m, 18 |
+| tłum | 1082 m, 693 m, 18 | 756 m, 522 m, 18 |
+
+„Chunków” to największa liczba innych chunków czytanych przez jeden chunk. Grupa Śródmieścia ma 19 chunków w 12 kaflach. Najdalszy odczyt terenu po zmianie: `krakowskie-2-1` → `stare-miasto-0-0`, 20 m, czyli sąsiad przez szczelinę między pudełkami. Cel z planu (≤ `ITEM_REACH` + `CONTEXT` = 96 m) jest spełniony.
+
+`CONTENT_REACH` po `pnpm map:bake`: kafle `-1_-1` i `-1_0` nie czytają już `2_2` i `3_2` (Podzamcze). Pozostałe wiersze się nie zmieniły, bo trzymają je auta zaparkowane, bariery i ulica. Pierścień treści (kafle z 16, `b3c6d1e/probe/ring.txt`) zostaje taki sam: start 12 → 12, Nabrzeże 16 → 16, `QUAY` 4 → 4. Zysk na poziomie kafli przyjdzie dopiero z krokami 2 i 3. Gra i tak wczytuje wszystkie kafle naraz, więc rozmiar paczki, pamięć, czas startu, czas skanu i powierzchnia mapy (bez zmian, te same 23 chunki) się nie zmieniają. Wyjątek to nowa tablica `terrain-bake.generated.ts`, 17 KB źródła.
+
+**Projekt: łaty upieczone z właścicielem.** Kroki terenu, które sięgały daleko, to:
+- pokłady mostów: geometria i `rawHeight` na końcach osi, właściciel z `firstListing` po całej mapie;
+- spadki pod pokładami (`underDecks`, punkt stały po spójnej składowej komórek);
+- szwy (`stitchSeams`, zależne łańcuchem od wcześniejszych szwów);
+- rampy stromych dróg (wysokość gruntu `laid` na końcach).
+
+Każdy z nich to funkcja danych mapy, więc `pnpm map:bake` piecze je raz, a chunk czyta tylko swój wiersz. Tablica `TERRAIN_BAKE` w `terrain-bake.generated.ts` ma cztery części:
+- `decks`: pokłady według chunka, który je wymienia pierwszy (obrys, oś, wysokości końców); 13 pokładów;
+- `abutments`: rampy przyczółków tych pokładów (kwadratowe, poza padami);
+- `ways`: wysokości gruntu u stóp i na szczycie każdej stromej drogi; 2 drogi;
+- `patches`: punkty siatki chunka przesuwane przez spadki i szwy, jako pary indeks i wysokość; 655 punktów w 13 chunkach (50 punktów spadków, 605 punktów szwów).
+
+`terrainOf(id)` (`chunk-terrain.ts`) to łata na własnej siatce chunka: `laid` → `flightGrid` → `shapeWays` z rampami dróg w promieniu `WAY_REACH` → `patched`. Nie ma w tym żadnej siatki sąsiada. Rampy i biegi schodów (`rampsNear`, `flightRampsNear`, `waysNear`) biorą element z pudełkiem w `ITEM_REACH` od pudełka pytającego, nie wszystkie elementy chunków w zasięgu. Właściciela elementu ustala się przy elemencie (`firstToList` wokół jego pudełka), nie po całej mapie. Pamięci per element (`perItem`, `PARTS`, `PIECES`) i per chunk zapisują wynik dopiero po udanym liczeniu (k1498).
+
+Równość pilnuje test tablicy `baked-terrain.test.ts` („what a chunk's terrain takes of its neighbourhood, baked”). Wzorzec to przebieg przez całą mapę z samych danych (`test/fixtures/terrain-bake.ts`, dawny potok: `stepRamps`, przyczółki, `underDecks`, `stitchSeams`). Tablica ma być tekstem, który on daje. Każdy pokład z tablicy ma być równy `makeDeck` z `rawHeight`, przyczółki równe `abutmentRamps`, a `SHAPED_TERRAIN` każdego chunka równy wzorcowi co do bitu.
+
+**Z1: granica wzorem z danych.** `terrainReach(chunks)` = `ITEM_REACH` + `LISTED_OVERHANG` + najdłuższy bok pudełka elementu, który może przeciąć granicę chunka (biegi schodów, strome drogi, ulice ze schodami). Dziś daje 87,3 m: 32 + 6 + 49,3 m. Test `terrain-tiles.test.ts` liczy z niego zasięg każdego chunka, a jego siatka i `groundY` mają czytać tylko chunki w tym zasięgu. Test wzoru: 38 m < zasięg < 150 m, a bieg schodów 150 m dodany do danych daje dokładnie 32 + 6 + 150. Mutacja wzoru bez członu boku jest czerwona (`mut/m4-formula.txt`).
+
+**Z2: teren równy dzisiejszemu.**
+- `terrain-tiles.test.ts`: każdy z 23 chunków sam, we własnym grafie modułów, ze szpiegami na pozostałych. Siatka ma być równa wzorcowi całej mapy, a `groundY` co 1 m (w punktach x,5) równe `deckGroundAt` nad terenem wzorca co do bitu. Do tego trzy kolejności, każda we własnym grafie.
+- `chunk-terrain.test.ts`: każdy chunk sam w osobnej instancji `chunkTerrain`, z `laidSoFar` równym tylko jemu, w trzech kolejnościach, oraz rampy dróg.
+- Sonda równości na kopii main (`b3c6d1e/equal`): treść chunków, siatki, `groundY` i `surfaceY` co 1 m nad 25 chunkami, a do tego świat po `setup` i po 1200 krokach w 6 punktach (start, Nabrzeże, `QUAY`, Stare Miasto, Krakowskie, noga nabrzeża). Wynik równy main w czterech przebiegach.
+- Złoty hash bez zmian, orto, pomosty i skan: patrz bramki w raporcie kroku.
+
+**Z3: chunk pominięty na krawędzi pierścienia.** W tym kroku żaden chunk nie jest pomijany, bo pierścień treści się nie zmienił (kafle przychodzą z całym `CONTENT_REACH`), a gra wczytuje wszystkie kafle. Sylwetki zamku (`SKYLINE_LANDMARKS`) i listy miasta są takie jak dla całego miasta przy starcie, Nabrzeżu i `QUAY` (`import-over-ring.test.ts`), a daleka bryła ma zastępnik każdego chunka (`far-city.test.ts`). Test listy zabytków kuratora (Brama Krakowska, Wieża Trynitarska, Archikatedra, Zamek z Donżonem, Brama Grodzka) z punktu w każdej dzielnicy przechodzi do kroku, który pierwszy pominie chunk, czyli pokaże tylko chunki z całym zasięgiem w kaflach.
+
+**Z4: opis.** Poprawiony wyżej: grupa ma 19 chunków w 12 kaflach (każdy czyta 18 pozostałych), a `WAY_BACK` 1200 m dobrano z pomiaru 994 m z zapasem ok. 20%.
+
+**Mutacje** (`b3c6d1e/mut/*.txt`):
+
+| mutacja | wynik |
+|---|---|
+| m1: rampy z wszystkich elementów chunków w zasięgu | czerwony, 8 testów chunków |
+| m2: właściciel liczony wokół chunka zamiast elementu | czerwony |
+| m3: łaty pominięte | czerwony, 14 |
+| m4: wzór bez boku elementu | czerwony |
+| m5: wspólne `seen` w trzech kolejnościach | czerwony |
+| m6: przyczółki nie kwadratowe | czerwony test tablicy |
+| m7: `groundY` bez pokładów | czerwony |
+| m8: nieudany chunk zapamiętany | czerwony test „fails out loud” |
+| m9: `perItem` zapisuje przed liczeniem | zielony |
+
+W m9 element liczony w ramach chunka nie rzuca, gdy chunk sam się udaje. Ścieżka porażki przy elemencie zaczyna się dopiero przy pominiętym chunku (B3c8).
+
+**Wzorce i różnice.**
+- Unreal World Partition (zależności komórek, HLOD pieczony offline): to, co komórka bierze od sąsiadów, piecze się raz przy budowie. Różnica: pieczemy wynik kroku (łatę wysokości), nie geometrię zastępczą, a test równości z całą mapą pilnuje, że łata to dokładnie dzisiejszy wynik.
+- Spatial Partition (Nystrom, „Game Programming Patterns”): pytania o rampy, schody i pokłady idą po pudełku elementu w indeksie chunków. Różnica: filtr jest dwustopniowy, najpierw chunki w zasięgu, potem elementy, których pudełko leży w `ITEM_REACH`.
+- Lazy Load (PoEAA) i Virtual Proxy (GoF): teren chunka i elementy liczone przy pierwszym odczycie, duch rzuca z nazwą, porażka niczego nie zapamiętuje.
+- Pieczenie z testem równości i depfile (Make, Ninja): tablica pisana przez `pnpm map:bake`, test równości w `baked-terrain.test.ts` (zwykłe testy `sim`). Różnica: zależność od danych jest pełna (cała mapa przelicza tablicę), bez przyrostowości per chunk.
+- Szycie łat LOD (Ulrich „Chunked LOD”, de Boer „Fast Terrain Rendering Using Geometrical MipMapping”): szwy między łatami różnej gęstości zamyka się na krawędzi łaty o drobniejszej siatce. Różnica: u nich szycie dzieje się w czasie gry, z sąsiadami w pamięci. U nas wynik szycia (i spadków pod pokładami) jest upieczony jako łata punktów chunka, więc chunk nie potrzebuje siatek sąsiadów.
+
+**Różnice wobec §6.** §6 planował szwy parami w czasie gry, z domknięciem po właścicielach, i spadki z sąsiadami w zasięgu pomostu. Wykonanie piecze oba kroki jako łaty punktów, bo łańcuch szwów biegnie przez narożniki do początku tabeli (commit 2), a `underDecks` przez spójną składową komórek. Domknięcie w czasie gry nadal sięgałoby daleko. Kod `stitchedChunk` i jego test losowych układów zostały usunięte, a `stitchSeams` i `underDecks` żyją tylko we wzorcu tablicy i we własnych testach (`lublin-seams`, `flight-ramps`).
+
+**Uwagi dla kolejnych kroków.**
+- Krok 2 (auta zaparkowane, `parkedCarsOf`, łańcuchy dróg przez `chain-pieces`) i krok 3 (bariery, latarnie, `mapGameProps`) według planu wyżej. Dopiero one zmniejszą pierścień treści na poziomie kafli.
+- Zmiana OSM wymaga `pnpm map:bake` przed `osm:props`, bo ściany z kalkomaniami w `osm:props` czytają `groundY`, a ten czyta tablicę.
+- B3c6d3 (`prepare(at)`): bez zmian wobec uwag B3c6d1d. Pierścień przy Nabrzeżu to nadal 16 z 16.
+- B3c8 (zwalnianie kafli): pamięci per element (`perItem`, `PARTS`, `PIECES`) i per chunk wymagają unieważnienia razem z kaflem. Łaty są stałe, więc ich nie trzeba.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
@@ -2961,6 +3042,7 @@ Po każdym kroku przelicza się `CONTENT_REACH` (`pnpm map:bake`). Na mniejszym 
   - lista par z indeksu (granice) i końcowych rozmiarów siatek; rozmiar wynika z predykatów `w3Grid`, `siteGrid`, `flightGrid` i `breakGrid` na pudełkach, bez kształtowania, co commit 2 sprawdza dla każdego;
   - potem globalna pętla zawężona do domknięcia C, na kopiach siatek, w tej samej kolejności.
 - Test: każdy chunk liczony sam, we własnym grafie modułów, w trzech kolejnościach, równy `SHAPED_TERRAIN` co do bitu.
+- Stan po B3c6d1e: szwy i spadki pod pokładami są upieczone jako łaty punktów chunka (`TERRAIN_BAKE`), a nie liczone parami w czasie gry; powód w „Wykonanie (B3c6d1e)”.
 - Moduły, które czytają teren na najwyższym poziomie, liczą wtedy tylko chunki, których dotykają. Te, które czytają wiele chunków, przechodzą na leniwe od największych (`street-props`, `alchemia/front-plaza`, `alchemia/index`, `metro`).
 
 #### Wykonanie (commit 2, 4.12)
