@@ -3185,6 +3185,7 @@ Wynik per element jest ten sam, co z przebiegu przez cały chunk, bo każdy test
 - `tile-registry-parked.test.ts` (Z11c): auta działki każdego z 16 kafli w świeżym grafie, po rozgrzaniu miejsc gry i terenu stykających się chunków, są równe `CITY_CARS` i czytają tylko chunki stykające się z działką (Proxy na chunkach i meblach).
 - `lamps-on-walls.test.ts`: każdy kawałek muru pod próbką słupka latarni (wzdłuż i w poprzek, najszerszy słupek) jest wśród linii w `LINE_REACH` od stopy.
 - `baked-terrain.test.ts`: tablica bloków scen równa rekwizytom.
+- `tile-registry-scenes.test.ts` (B3c2b, zmieniony): miejsce przy wieży W-3 bez kafli nabrzeża daje odpowiedź miasta; przedtem test oczekiwał błędu ducha, bo bloki W-3 stały na terenie nabrzeża. Bloki liczone z rekwizytów jak na main czerwienią go („chunk nabrzeze-0-0: its tile is not loaded”).
 - `tile-registry.test.ts` (Z3'): lista zabytków z sześciu punktów (niżej). Zmieniony też test B3c6d1d „lets them go only with the last tile reading them”: z zachodu odchodzą teraz też 3_1, 2_2, 3_2, bo Krakowskie ich już nie czyta.
 
 Mutacje (`b3c6d1e3/mut/`):
@@ -3200,6 +3201,8 @@ Mutacje (`b3c6d1e3/mut/`):
   - `LINE_REACH` = 1 cm: stopa każdej latarni leży na linii każdego kawałka pod jej słupkiem (żadna latarnia nie stoi na styku dwóch linii). Wzór jest warunkiem wystarczającym, dane go nie wyczerpują.
 
 **Równość z main.** Sonda `b3c6d1e3/equal` (źródła main obok HEAD): per chunk `WORLD_STREET_PROPS`, `WORLD_BARRIERS`, `STREET_PROPS_ON_WALLS`, `gamePropsOf`, `parkedCarsOf`, ulice, rekwizyty, pasy, miejsca i aktywności tłumu, `PARKED_CARS` (302), `GAME_PROPS` i `gameClearance` równe; każdy chunk sam (23 z 23) i trzy kolejności (tabela, wstecz, przeplot) równe; świat po `setup` i po 1200 krokach z wezwaniem policji w 6 punktach równy (`stateHash`).
+
+**Paczka.** `settings` 3469,67 kB → 3488,61 kB (gzip 1080,09 → 1085,60 kB): tablica bloków scen. `main` bez zmian (987,18 kB). Skan miasta 79 s, bez nowych miejsc (4809 → 4809).
 
 **`CONTENT_REACH` i pierścień (Z3').** Po `pnpm map:bake` tablica zmalała ze 140 do 101 par (kafel, kafel czytany):
 
