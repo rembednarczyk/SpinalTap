@@ -1,5 +1,5 @@
 import { type NavEdge, type NavGraph, type NavNode, lazyNav } from "../builders";
-import { groundY } from "../lublin/terrain";
+import { navGroundY } from "../nav-ground";
 import { HALL } from "./plan";
 import { P1, P1_HALL_DOOR, P1_RAMP, P1_RAMP_WALK, P1_STAIR, P1_STAIR_HEAD_Z, P1_STAIR_LINK, p1RampY } from "./parking";
 
@@ -19,7 +19,7 @@ const OFF = 0.4;
 const DOOR = (P1_HALL_DOOR.x0 + P1_HALL_DOOR.x1) / 2;
 const STAIR_X = (P1_STAIR.minX + P1_STAIR.maxX) / 2;
 
-const on = (x: number, z: number): { x: number; y: number; z: number } => ({ x, y: groundY(x, z), z });
+const on = (x: number, z: number): { x: number; y: number; z: number } => ({ x, y: navGroundY(x, z), z });
 const onRamp = (z: number): { x: number; y: number; z: number } => ({ x: P1_RAMP_WALK, y: p1RampY(z), z });
 
 const nodes = (): readonly NavNode[] => [

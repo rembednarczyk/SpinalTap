@@ -1,5 +1,5 @@
 import { type NavEdge, type NavGraph, type NavNode, type Rect, lazyNav } from "../builders";
-import { groundY } from "../lublin/terrain";
+import { navGroundY } from "../nav-ground";
 import { EAST_WING } from "./front";
 import { FRONT_FLOORS, GALLERY_FRONT_DOOR, L1E_DOOR, L3_DOORS, L3_ROOF_WAY } from "./front-levels";
 import { MALL_LEVELS } from "./mall-plan";
@@ -23,7 +23,7 @@ const F = FRONT_FLOORS;
 const L = MALL_LEVELS;
 
 const node = (id: string, x: number, y: number, z: number): NavNode => ({ id: `alchemia-${id}`, at: { x, y, z } });
-const on = (id: string, x: number, z: number): NavNode => node(id, x, groundY(x, z), z);
+const on = (id: string, x: number, z: number): NavNode => node(id, x, navGroundY(x, z), z);
 const edge = (a: string, b: string, via?: Rect): NavEdge => ({ a: `alchemia-${a}`, b: `alchemia-${b}`, ...(via ? { via } : {}) });
 
 const DOOR_X = (GALLERY_FRONT_DOOR.x0 + GALLERY_FRONT_DOOR.x1) / 2;

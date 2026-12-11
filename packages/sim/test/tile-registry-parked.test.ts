@@ -149,7 +149,10 @@ describe("the parked cars per map tile (ADR-0115 B3c4)", () => {
     expect(lots.reduce((n, id) => n + parkedCarsOf(id).length, 0)).toBeGreaterThan(30);
     const arm = streetsOut(["2_2", "3_2"]);
     const laid = (await import("../src/content/parked-cars")) as typeof ParkedCars;
-    ((await import("../src/content/street-props")) as typeof StreetProps).clearOfGame(0, 0, 1);
+    const sp = (await import("../src/content/street-props")) as typeof StreetProps;
+    sp.clearOfGame(0, 0, 1);
+    // The game's places, which read far (B3c6d): `clearOfGame` files them by their anchors since B3c6d1b, so it no longer computes them.
+    for (const a of sp.GAME_ACTORS) void a.spawn.position.x;
     arm();
     expect(lots.map((id) => text(laid.parkedCarsOf(id)))).toEqual(want);
     // A neighbour out: the lot fails with its chunk's name, never lays fewer cars, and so does a street read along it.

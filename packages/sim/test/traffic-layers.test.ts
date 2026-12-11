@@ -19,7 +19,7 @@ import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-s
 import { ASK_OVERHANG, LANE_READ_REACH, PIECE_OVERHANG, TrafficLayers, TrafficRing } from "../src/content/lublin/traffic-layers";
 import { enterMapTiles, openMapTiles } from "../src/content/lublin/tiles";
 import type { RouteRow, TrafficTile } from "../src/content/lublin/traffic-pieces";
-import { INDEX, NABRZEZE, START, load, overRegistry, read } from "./fixtures/tile-registry";
+import { INDEX, NABRZEZE, QUAY, START, load, overRegistry, read, shutRound } from "./fixtures/tile-registry";
 import { mainReaders } from "./fixtures/traffic-main";
 
 /*
@@ -457,6 +457,20 @@ describe("the world's setup over the traffic's ring (ADR-0115 B3c6d1)", () => {
     expect(got).toEqual(want);
     expect(want.filter((e) => e.keys.includes("vehicle")).length).toBeGreaterThan(5);
     expect(want.filter((e) => e.keys.includes("passerby")).length).toBeGreaterThan(4);
+  });
+
+  it("sets the world up east of the quay over the tiles' registry, its ghosts shut from the start, reading none of them, as the city (B3c6d1b)", async () => {
+    // The streamer's catalog takes W-3's ids by its baked count and the city's level graph Alchemia's and W-3's heights
+    // from the table: so the world set up east of the quay, and its first steps, read no chunk whose tile is not in.
+    const { net, reads: routes, far, watch } = ringNet(QUAY);
+    setTrafficSource({ net });
+    const { reads } = shutRound(QUAY);
+    const got = await worldAt(QUAY, 20, watch);
+    expect(reads.length + routes.length + far.length).toBe(0);
+    setLublinTables(CITY);
+    setTrafficSource(SOURCE);
+    expect(got).toEqual(await worldAt(QUAY, 20));
+    expect(got.some((e) => e.keys.includes("player"))).toBe(true);
   });
 
   it("reads a lane's use and its own way of the table's rows, at the pieces in the quay's traffic ring whose routes are not whole", async () => {

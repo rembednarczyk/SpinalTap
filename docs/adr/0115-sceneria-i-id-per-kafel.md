@@ -2688,6 +2688,59 @@ Na starcie liczba się nie zmienia, zmienia się czytelnik: odczyty terenu czter
 - Test integracyjny zera odczytów duchów w `setup` z rejestrem zamkniętym od początku (dziś test łapie tylko trasy, kafle ruchu i teren symulacji, bo reszta jeszcze czyta).
 - Policja D1–D6 (B3c6d2), rozruch, `prepare`, ekran błędu i planer dronów (B3c6d3), zwalnianie kafli (B3c8) bez zmian.
 
+#### Wykonanie (B3c6d1b, 11.12)
+Brief B3c6d1b: reszta świata symulacji przy `setup` (lista „Czego B3c6d1 nie robi”) czyta tylko chunki wczytanych kafli albo pieczone tablice, wynik gry równy main. Zakres całej listy przekracza jeden krok (ok. 25 plików), więc krok oddaje katalog strumienia (W-3), graf poziomów miasta i postaci w `clearOfGame`, a resztę opisuje niżej jako B3c6d1c.
+
+**Pomiar przed i po.** Dwie sondy w scratchpadzie (`b3c6d1b/probe`, poza commitem), nad tabelami miasta, w których każdy chunk spoza kafli treści wokół punktu (`mapTilesWithin(MAP_TILE_DRAW_RADIUS)`) to szpieg zapisujący odczyt pola poza `id`, `district`, `bounds` i odpowiadający jak miasto:
+- `p-setup` (sonda B3c6d1): `Simulation.create` z pełnym tłumem i ruchem, gracz w punkcie, pułapki przed załadowaniem modułów; razem start / Nabrzeże / `QUAY`: 141 / 431 / 305 → 141 / 431 / 0. Sonda liczy tylko pierwsze dotknięcie chunka (potem teren jest w pamięci), więc liczby startu i Nabrzeża zostają, a zmienia się czytelnik: po kroku wszystkie ich odczyty idą przez `bySpot` w `barrier-room` (miejsca tłumu jako całe listy).
+- `p-readers`: każdy czytelnik z listy sam, w świeżym grafie modułów. Liczba to odczyty duchów (start / Nabrzeże / `QUAY`):
+
+| czytelnik | main | B3c6d1b |
+|---|---|---|
+| W-3 w `StreamCatalog` (konstruktor katalogu) | 121 / 0 / 0 | 0 / 0 / 0 |
+| graf poziomów `worldNav()` z wysokościami węzłów (Alchemia, W-3) | 121 / 293 / 305 | 0 / 0 / 0 |
+| `clearOfGame` przy meblach wczytanych chunków (postaci gry, bloki scen) | 0 / 398 / 551 | 0 / 292 / 0 |
+| meble wczytanych chunków (`WORLD_STREET_PROPS`, przechodnio) | 0 / 412 / 551 | 0 / 400 / 0 |
+| `CROWD_SPOTS`, `SEAT_SPOTS` (całe listy) | 141 / 431 / 607 | bez zmian |
+| `ACTIVITY_SPOTS` (cała lista) | 0 / 426 / 591 | 0 / 422 / 572 |
+| `bySpot` przy meblach wczytanych chunków | 141 / 431 / 607 | bez zmian |
+| `CROWD_BLOCKS` | 0 / 388 / 529 | bez zmian |
+| `groundY` na siatce 12 m wczytanych chunków (szwy) | 0 / 290 / 0 | bez zmian |
+| `bridges` terenu symulacji | 127 / 348 / 498 | bez zmian |
+
+Na prawdziwym rejestrze z zamkniętymi duchami (`shutRound`): streamer miasta powstaje nad startem, Nabrzeżem i `QUAY` bez odczytu ducha; cały `setup` i 20 kroków nad `QUAY` bez odczytu ducha; `setup` nad startem pada na `nabrzeze-0-0` (teren przez `SEAT_SPOTS`), nad Nabrzeżem na `krakowskie-2-0` (budynki sąsiada przez `inBuilding` w leniwych meblach, czyli meble przechodnio). Czas `setup` z sondy (jeden przebieg): start 1,88 → 1,02 s, Nabrzeże 1,26 → 0,68 s, `QUAY` 0,45 s → 2 ms.
+
+**Zmiany.**
+- `world/stream-catalog.ts`: chunk spoza kafli z pieczoną liczbą rzeczy (`ChunkDef.propCount`) bierze id od razu w tej samej kolejności (rzeczy, potem postaci z alokatora; urządzenia i metro po wszystkich chunkach), a szablony robi przy pierwszym pytaniu (`built`), sprawdzając liczbę z tablicą (inna liczba to błąd z nazwą chunka i `pnpm map:bake`). Liczenie chunka (także kafla) czyta jego listy w całości przed wzięciem id i zapisuje szablony na końcu, a licznik kafla rośnie dopiero po udanym liczeniu: nieudany odczyt nie bierze id i niczego nie zapamiętuje (k1498; na main licznik rósł przed liczeniem, a lista była zapisana przed odczytem, więc chunk-duch zostawał pusty na zawsze).
+- `content/off-tile-counts.generated.ts` (nowy, `pnpm map:bake`): W-3 565 rzeczy, Trasa Podziemna 31; `world-map.ts` podaje je w `propCount`.
+- `content/nav-ground.ts` i `nav-ground.generated.ts` (nowe, `pnpm map:bake`): teren pod 27 węzłami grafu poziomów stojącymi na ulicy (Alchemia: `nav`, `parking-nav`, `p2-nav`, `shelter-nav`, `mall-nav`, `front-nav`; W-3: `tessen-w3/nav.ts`). Punkt spoza tablicy to błąd z nazwą punktu. Węzły W-3 zostają leniwe (`lazyHeight` z tablicy), bo graf W-3 powstaje przy imporcie.
+- `content/street-props.ts`: `nearGame` układa postaci gry w siatce po punkcie, o który pytano (`spotAnchor`, bez odczytu mapy), a zapytanie rośnie o `ACTOR_SPOT_SHIFT` (5,39 m, `actor-reach.generated.ts`, `pnpm map:bake`: najdalsze przesunięcie miejsca postaci od punktu po osi). Dokładny test liczy tylko miejsca kandydatów, więc wynik ten sam.
+- `tools/merge-main.sh`: trzy nowe tablice w liście przeliczanych przez `map:bake`.
+
+**Równość z main.** Złoty hash bez zmian, test dwóch przebiegów Lublina zielony, `hashes:check` zielony. Sonda `b3c6d1b/probe/p-equal.test.ts` na gałęzi i na `packages/sim/src` z main (wynik w `equal-eq-head.txt` i `equal-eq-main.txt`, identyczne): graf poziomów (298 węzłów, 311 krawędzi, z wysokościami), szablony katalogu każdego chunka (13 003 id), 565 bytów W-3, `nearGame` i `clearOfGame` na siatce 2,3 m całego miasta (877 656 pytań), bariery wszystkich chunków (3315), świat po `setup` i po 60 krokach z pełnym tłumem i ruchem oraz skrót stanu nad startem, Nabrzeżem, `QUAY` i W-3.
+
+**Testy** (dopisane do istniejących plików):
+- `stream-catalog-lazy.test.ts`: katalog nie czyta przy starcie żadnego chunka, W-3 czyta przy pierwszym pytaniu; chunk kafla (pierwszy i drugi w kaflu) i W-3 z listami padającymi jak duch: błąd dwa razy, po wejściu kafla szablony i id jak liczone od razu (k1498); liczba różna od rzeczy to błąd.
+- `tile-registry-readers.test.ts`: streamer miasta nad rejestrem z zamkniętymi duchami wokół startu, Nabrzeża i `QUAY` bez odczytu ducha, id przechodniów i graf poziomów (z wysokościami) równe miastu; `nearGame` przy meblach nabrzeża i wokół postaci nad rejestrem wokół Nabrzeża bez odczytu ducha i jak w mieście.
+- `traffic-layers.test.ts`: świat ustawiony nad `QUAY` nad rejestrem z zamkniętymi duchami i pierścieniem ruchu: `setup` i 20 kroków bez odczytu ducha, trasy niepełnej i kafla ruchu spoza pierścienia, encje równe miastu.
+- `baked-terrain.test.ts`: trzy nowe tablice to to, co dają dane (pieczenie grafu podmienia `navGroundY` na teren przez `vi.doMock` i porównuje graf z tablicy z grafem z terenu).
+
+**Sondy mutacyjne** (`b3c6d1b/mut`, wyniki `wyniki.txt`), wszystkie czerwone: `propCount` pominięty (W-3 liczony od razu), licznik kafla przed udanym liczeniem, pusta lista zapisana przed odczytem, odłożony chunk zapomniany przed odczytem, bez sprawdzenia pieczonej liczby, węzły Alchemii z `groundY`, węzły W-3 z `ground`, katalog czytający całe miasto (integracyjny nad `QUAY` też czerwony), inna liczba W-3 w tablicy, inna wysokość w tablicy grafu, postaci w siatce po swoim miejscu, zapytanie bez przesunięcia (czerwony `content-culling-near`), inne przesunięcie w tablicy.
+
+**Wzorce i różnice.**
+- World Partition (Unreal): komórki ładowane wokół gracza. Różnica: streamer przy `setup` nie czyta treści żadnej komórki poza wczytanymi; to, czego potrzebuje z całego miasta (liczba rzeczy W-3, wysokości węzłów grafu), jest w pieczonej tablicy, jak warstwa „always loaded”.
+- Virtual Proxy i Lazy Load z „gotowe dopiero po udanym liczeniu” (GoF; Fowler, PoEAA): szablony W-3 i chunków kafli powstają przy pierwszym pytaniu i są zapisywane dopiero po udanym odczycie. Różnica: id biorą od razu (Hi/Lo z liczby pieczonej), bo id W-3 zależą od kolejności alokatora; pośrednik nie odpowiada mniej niż miasto, tylko błędem ducha z nazwą.
+- Spatial Partition („Game Programming Patterns”): postaci w siatce 16 m po punkcie zapytania, zasięg powiększony o przesunięcie pieczone z danych (jak przewieszka pasów tłumu w B3c6d1).
+- Pieczenie z testem równości (jak `metro-ground.generated.ts`): trzy tablice przez `map:bake` i `merge:main`, bez ręcznej listy; tablica grafu powstaje z punktów, o które graf naprawdę pyta.
+
+**Czego B3c6d1b nie robi (B3c6d1c).** Odczyty duchów, które zostają w `setup` (start i Nabrzeże; nad `QUAY` zero):
+- Miejsca tłumu (`CROWD_SPOTS`, `SEAT_SPOTS`, `ACTIVITY_SPOTS`) jako całe listy: `bySpot` w `barrier-room` przy pierwszej barierze, `world/crowd.ts` i `passersby.ts` (filtr po chunku). Propozycja: miejsca per chunk (`crowdSpotsOf(chunk)`) z kotwicą (`spotAnchor`, pozycja mebla) i pieczonym zasięgiem przesunięcia, `chunkSpots` z `ACTIVITY_SPOTS` i postaciami z otoczenia chunka (jak `nearGame`). Nie pieczemy listy punktów całego miasta (rosłaby z mapą w paczce).
+- `CROWD_BLOCKS` (bloki `district-m0` i Kanału na terenie Krakowskiego), bloki scen w `nearGame` przy miejscu sceny.
+- Meble przechodnio i szwy na krawędzi pierścienia: chunk kafla przy krawędzi pierścienia czyta teren sąsiada-ducha przez szwy, rampy i pomosty (`groundY` 290 odczytów nad Nabrzeżem), a jego meble `inBuilding`/`inPassage` sąsiada. Propozycja: zasięg treści chunka (sąsiedzi przez szwy, rampy i pomosty) pieczony z danych i pierścień treści, który czyta tylko chunki z całym zasięgiem w kaflach (albo kafle zasięgu dociągane razem), bez ręcznej listy.
+- `bridges` przy strzale i `deckLanding`: pierwsze pytanie czyta wszystkie mosty (5 chunków i przez szwy ich sąsiadów). Propozycja: pośrednik per most z pudełkiem z planu (`GroundPlan.decks`) i resztą z chunka przy pierwszym odczycie, bez nowego członka `GroundField` (limit 20).
+- Test integracyjny zera odczytów w `setup` nad startem i Nabrzeżem (dziś zero tylko nad `QUAY` i dla samego streamera nad trzema punktami).
+- Policja D1–D6 (B3c6d2), rozruch, `prepare`, ekran błędu i planer dronów (B3c6d3), zwalnianie kafli (B3c8) bez zmian.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
