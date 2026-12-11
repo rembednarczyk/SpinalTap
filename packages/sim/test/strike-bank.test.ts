@@ -20,9 +20,9 @@ const SEEDS = [1, 2, 3];
 const CLIMB = 0.5;
 const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 
-const throwFrom = (world: StrikeWorld, x: number, z: number, dx: number, dz: number, kmh: number, kind: StrikeKind, seed: number) => {
+const throwFrom = (world: StrikeWorld, x: number, z: number, dx: number, dz: number, kmh: number, kind: StrikeKind, seed: number, stream = "g1197") => {
   const speed = kmh / 3.6;
-  const rng = deriveRandom(seed, "g1197");
+  const rng = deriveRandom(seed, stream);
   const at = { x, y: world.floor(x, z, Infinity), z };
   const push = { x: dx, z: dz };
   return planStrike({ kind, speed, at, push, carVel: { x: dx * speed, z: dz * speed }, out: { x: dz, z: -dx }, front: frontOf("sedan"), carMass: vehicleSpec("sedan").mass, draw: () => rng.next() }, world);
@@ -62,6 +62,27 @@ describe("a thrown body's slide up a steep bank (G-1197)", () => {
           });
           expect(median(over), `${name} ${kmh} km/h ${kind}: ${over.map((o) => o.toFixed(2)).join(" ")}`).toBeLessThanOrEqual(1e-6);
         }
+  });
+
+  it("under the bridge west of W-3 no slide climbs the abutment's strip, an edge met at a glance nor the bank by the deck's seam (G-1219)", () => {
+    // G-1213's probe's throws by the culvert: a fender vault at 90-100 km/h along the river's bank under the bridge, where its
+    // deck within 2 m of the bank is ground (G-062), a strip 2 m up. The bank's probe a metre ahead fell past the strip onto
+    // the floor beyond it, or past an edge met at a glance, or read the bank's gradient across the deck's seam.
+    const cases = [
+      ["strip", 2499.5105, 428.9533, 3, 90, [1, 2, 3], "g1197"],
+      ["bank", 2483.0202, 425.2578, 5, 100, [1, 2, 3], "g1197"],
+      ["glance", 2473.8507, 423.8493, 6, 90, [7, 8, 9], "g1197s"],
+    ] as const;
+    for (const [name, x, z, a, kmh, seeds, stream] of cases) {
+      const over = seeds.map((seed) => {
+        const plan = throwFrom(world, x, z, -Math.cos((a * Math.PI) / 8), -Math.sin((a * Math.PI) / 8), kmh, "fender", seed, stream);
+        // Held at the bank, the slide still comes to rest before the throw's longest 8 s and at a finite place.
+        expect(plan.rest.t, `${name} s${seed}: rest at t`).toBeLessThan(8);
+        expect([plan.rest.at.x, plan.rest.at.y, plan.rest.at.z].every(Number.isFinite), `${name} s${seed}: rest finite`).toBe(true);
+        return overClimb(plan.track.filter((p) => p.t >= plan.landT));
+      });
+      expect.soft(median(over), `${name}: ${over.map((o) => o.toFixed(2)).join(" ")}`).toBeLessThanOrEqual(1e-6);
+    }
   });
 
   it("down the north bank to the bed it still slides down, not held at the bank's edge (seeds 1..3)", () => {
