@@ -3010,13 +3010,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1204 Auto wisi na krawędzi uskoku pod kątem ok. 45 st. bez kół na ziemi: kontakt krawędzi z podłogą bierze normalną ziemi, nie ściany pudła
-- Ważność: S4 · Zasięg: auto zawieszone podwoziem na krawędzi uskoku
-- Opis: Z G-1198: hatchback z uskoku 1,5 m, gaz 0,5, kurs -0,3: auto balansuje na krawędzi z up 0,67 (ok. 48 st.), wszystkie koła w powietrzu, aż do obrotu na koła (po G-1198 nie utyka, rightings 1). Tarcie SCRAPE 0,5 nie powinno utrzymać ciała na podłodze pochylonej ponad 27 st.; normalna kontaktu krawędź-ściana (SAT) to normalna ściany pudła, a wayOut daje pion albo bok.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: auto na krawędzi z podłogą pochyloną ponad atan(SCRAPE) zsuwa się z niej w ciągu 2 s, trzy kursy
-
 ### G-1207 Ciało w podziemiu płycej niż ok. 1,8 m pod podłogą, którą widzą jego końce, dostaje cios koła z góry
 - Ważność: S4 · Zasięg: ciała w pomieszczeniach pod ziemią (GroundVault) z płytkim przykryciem; jedyne takie miejsce: przepust W-3 x 2495-2509, z 406-408 (przykrycie 1,6 m)
 - Opis: Z weryfikacji G-1199 (v1558): końce ciała biorą wysokość z sinkHeightAt (podłoga nad ciałem), przycięte do spadku 1,5; przy przykryciu < ok. 1,8 m auto nad ciałem trafia w jego końce, co G-1196 wcześniej blokował. Teoretyczne: w żywej sondzie auto do przepustu nie dojeżdża (bryły), 0 ciosów przed i po.
@@ -3153,6 +3146,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda 1440 z 9 ziarnami: przewrotki na bok w rodzinie niecki nie więcej niż na main przed G-1230 (8)
+
+### G-1236 Odliczanie przewracania auta zaczyna od nowa po dotknięciu koła
+- Ważność: S4 · Zasięg: auta po zjeździe z uskoku, np. van z 2 m przy kursie ±0,3
+- Opis: Auto przechylone i nieruchome czeka na przewrócenie; gdy koło dotknie gruntu albo auto drgnie, odliczanie zaczyna od nowa i auto stoi przechylone dłużej. Znalezione przy G-1204 (sonda zawis), potwierdzone przez v1610.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1237 Auto na dachu na schodach skośnych do kursu zjeżdża kilka razy wolniej niż ze stoku o tym samym nachyleniu
+- Ważność: S4 · Zasięg: auto na dachu na schodach ponad 26,6 st., kurs skośny do biegu schodów
+- Opis: Z weryfikacji G-1204 (v1610): sedan na dachu na schodach 35,8 st., kurs 1,0 rad do schodów: zjazd 0,65 m w 2 s, przy kursie ±0,3 1,3 m, na gładkim stoku 2,96 m. Część punktów dachu wraca do normalnej gruntu (marsz po ścianie zatrzymany obrysem).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1238 Test G-1227 mirrored apart na granicy progu: sedan w rowie 0,3994 przy progu 0,4
+- Ważność: S4 · Zasięg: packages/sim/test/vehicle-bank.test.ts, rów 0,6 m 6 m przy 15 m/s, sedan
+- Opis: Z weryfikacji G-1204 (v1610): wartość identyczna na main i po #1610; każda niezwiązana zmiana kontaktów może przesunąć ją ponad próg. Ustalić przyczynę asymetrii lustrzanych startów sedana, nie podnosić progu.
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
