@@ -28,6 +28,9 @@ import type * as BarrierRoom from "../src/content/barrier-room";
 import type * as Crowd from "../src/content/crowd";
 import type * as Streaming from "../src/world/streaming";
 import type * as Factory from "../src/world/factory";
+import type * as StreetProps from "../src/content/street-props";
+import { GAME_ACTORS, nearGame } from "../src/content/street-props";
+import { spotAnchor } from "../src/content/lublin/places";
 import { crowdLanesOf } from "../src/content/crowd";
 import { nearCrowdLane } from "../src/content/barrier-room";
 
@@ -356,5 +359,23 @@ describe("the city's streamer over the map tiles' registry (ADR-0115 B3c6d1b)", 
       setLublinTables(CITY);
       vi.resetModules();
     }
+  });
+
+  it("keeps the furniture round the quay clear of the game's characters reading the places of those near it alone, as the city", async () => {
+    // The furniture of the quay's chunks and points round each character standing there: `nearGame` files the
+    // characters by the points their places were asked for, so it computes no place off the tiles round the quay.
+    const quay = CITY.chunks.filter((c) => c.id.startsWith("nabrzeze-") && c.id !== "nabrzeze-w3");
+    const inQuay = (x: number, z: number) => quay.some(({ bounds: b }) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ);
+    const points = [
+      ...quay.flatMap((c) => LUBLIN_STREET_PROPS[c.id] ?? []),
+      ...GAME_ACTORS.map((a) => spotAnchor(a.spawn.position)).flatMap((a) => [0.5, 1.4, 1.6, 6].flatMap((d) => [{ x: a.x + d, z: a.z }, { x: a.x, z: a.z - d }])),
+    ].filter((p) => inQuay(p.x, p.z));
+    const { reads } = shutRound(NABRZEZE);
+    const over = (await import("../src/content/street-props")) as typeof StreetProps;
+    const got = points.map((p) => over.nearGame(p.x, p.z, 0.3));
+    expect(reads).toEqual([]);
+    expect(got).toEqual(points.map((p) => nearGame(p.x, p.z, 0.3)));
+    expect(points.length).toBeGreaterThan(300);
+    expect(got.filter(Boolean).length).toBeGreaterThan(10);
   });
 });
