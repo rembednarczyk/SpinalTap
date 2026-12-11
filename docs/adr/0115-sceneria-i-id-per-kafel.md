@@ -2631,6 +2631,60 @@ Pierścienie z sondy: start 0 działek z odczytem spoza pierścienia, `QUAY` 0; 
 - Tablice pierwszego użycia (teren ze szwami `stitchedChunk`, rampy i pomosty, miejsca gry `GAME_ACTORS`, `district-m0`) czytają daleko przy zimnym starcie; test działki nad duchami uzbraja pułapkę dopiero po rozgrzewce. To warunek rozruchu (B3c6d).
 - Świat symulacji przy `setup` i rozruch nad pierścieniem: B3c6d. Zwalnianie kafli i pamięci per kafel (`carRoadsNear`, `parksAt`, `listedIn`, `RING`): B3c8.
 
+#### Wykonanie (B3c6d1, 11.12)
+Brief B3c6d1: świat symulacji przy `setup` i tablice pierwszego użycia bez odczytu duchów, wynik gry równy main. Zakres przekroczył ok. 25 plików, więc krok oddaje teren symulacji, `groundY` i warstwę pasów (tłum, auta, bariery), a resztę opisuje niżej jako B3c6d1b.
+
+**Pomiar przed i po.** Sonda (`b3c6d1/probe` w scratchpadzie, poza commitem): `Simulation.create` z pełnym tłumem i ruchem, gracz postawiony w punkcie przed załadowaniem modułów (start, Nabrzeże, `QUAY`), bez rozgrzewki. Tabele miasta, w których każdy chunk spoza kafli treści wokół punktu to pułapka zapisująca odczyt pola (poza `id`, `district`, `bounds`) ze stosem i odpowiadająca jak miasto; `props` tak samo; sieć ruchu pierścienia, trasa niepełna to pułapka, `tilesNear` zapisuje kafel spoza pierścienia. Fazy: `setup`, pierwszy krok, kroki 2–30. Liczba to odczyty duchów, w nawiasie najdalszy chunk od pierścienia.
+
+| czytelnik | start przed / po | Nabrzeże przed / po | `QUAY` przed / po |
+|---|---|---|---|
+| `GroundField` (teren i pomosty w konstruktorze) | 129 / 0 | 389 / 0 | 547 / 0 |
+| `tilesNear` (pasy tłumu przez `barrier-room` i `crowd-system`) | 0 / 0 | 10 877 / 0 | 12 708 / 0 |
+| trasy-duchy (`use`, `ownWay` w `carSegments`, `laneGrid`) | 0 / 0 | 116 (42 trasy) / 0 | 224 (82 trasy) / 0 |
+| pola tłumu chunków (`crowd`) | 0 / 0 | 62 / 1 | 65 / 0 |
+| teren przez innych czytelników (W-3 w `StreamCatalog`, nawigacja Alchemii `worldNav`, miejsca aktorów, meble ulic, bariery) | 0 / 129 | 3 / 392 | 3 / 305 |
+| meble i `clearOfGame` (`propsOf`, `inPassage`, miejsca gry, bloki `district-m0`) | 12 / 12 | 39 / 38 | 57 / 0 |
+| razem (najdalszy chunk od pierścienia) | 141 / 141 (1380 m) | 11 486 / 431 (723 m) | 13 604 / 305 (2281 m) |
+| w tym pierwszy krok i kroki 2–30 | 0 / 0 | 0 / 0 | 13 604 / 0 |
+
+Na starcie liczba się nie zmienia, zmienia się czytelnik: odczyty terenu czterech chunków nabrzeża przez `GroundField` przeszły na W-3 w katalogu (124; W-3 leży poza kaflami startu, a katalog liczy go od razu) i miejsca aktorów (5), które na main trafiały na tablice terenu wypełnione już przez `GroundField`. Tak samo nawigacja Alchemii (`worldNav()` w konstruktorze streamera) nad Nabrzeżem i `QUAY`. Nad `QUAY` zostaje tylko ona. Czas sondy: `setup` startu 1,57 → 1,15 s, Nabrzeża 1,77 → 0,76 s, pierwszy krok nad `QUAY` 1,40 s → 29 ms (jeden przebieg, szum ok. 10%).
+
+**Zmiany.**
+- `world/ground-plan.ts` (nowy): `GroundPlan` (czy jest teren, najwyższy punkt, najdrobniejsza komórka, każdy pomost raz z chunkiem i pudełkiem) i `GroundChunks`: granice od razu, teren i pomosty chunka przy pierwszym pytaniu o niego, jako zwykły rekord (wysokość nie woła gettera). Rekord zapisany dopiero po udanym odczycie (k1498), więc odczyt ducha pada z nazwą za każdym razem, aż kafel wejdzie. `decksOf(i)` daje pomosty chunka i te z innych chunków, których pudełko z planu sięga jego granic, w kolejności miasta (to, co dawało `decksReaching` po wszystkich chunkach); `planned(flight)` mosty i biegi schodów z chunków-właścicieli w kolejności planu.
+- `world/ground.ts`: `GroundField(world, cuts, vaults, plan?)`; pomosty i biegi schodów chunka pyta `GroundChunks` (`decksOf`, `flightsOf`), więc klasa ma dalej 20 członków (zapadka ADR-0031). Bez planu (małe światy, narzędzia) czyta chunki od razu i liczy plan z nich (`planOf`), jak dotąd; z planem leniwie. Szyby metra i wykopy (`cuts`) liczone zawsze od razu, bo są w sim. `bridges` leniwe. `gentle-ground.ts` dostaje granice i funkcję terenu zamiast chunków.
+- `content/lublin/ground-plan.ts` i `ground-plan.generated.ts`: plan miasta pieczony przez `pnpm map:bake` (19 pomostów z 5 chunków, 1,8 kB) pod testem równości w `baked-terrain.test.ts`; `streaming.ts` podaje go `GroundField` tylko dla `WORLD_CHUNKS`.
+- `content/lublin/terrain.ts`: `groundY` szuka chunków po siatce 16 m (`chunksNearPoint(MAP_REACH, 0, 0)`, jak `chunkAt`), poza ±30 km cała lista jak dotąd.
+- `content/crowd.ts`: `crowdLanesOf(chunk)` (pasy chunka i pasy scen tego chunka, pamięć po udanym policzeniu); `crowdLanes()` bez zmian dla narzędzi. `CROWD_CHUNKS` pyta o pasy swojego chunka. `carSegments` i `laneGrid` (`parked-fit.ts`) biorą `use` i `ownWay` z wierszy tabeli (`trafficNet().rows`), nie z tras. `CROWD_SPOTS` przeniesione do `crowd-spots.ts` (limit 500 linii).
+- `content/barrier-room.ts`: siatka odcinków pasów tłumu per chunk (`perChunk`), bariera pyta chunki w zasięgu punktu powiększonym o przewieszkę pasów (`CROWD_LANE_OVERHANG`, 1,34 m, pieczona przez `pnpm map:bake` w `crowd-reach.generated.ts` z najdalszego punktu pasa poza granicami jego chunka).
+- `world/crowd.ts`: pasy chunka z `crowdLanesOf`, `crowdLane(id)` najpierw z pasów już wydanych.
+- `systems/crowd-system.ts`: chunk spoza strumienia bez żywych mieszkańców pomijany przed `CROWD_CHUNKS`. Na main ta pętla dla takiego chunka nic nie robiła poza ustaleniem, że nikogo nie ma, ale pytanie o `CROWD_CHUNKS` liczyło jego pasy (stąd 12 708 odczytów `tilesNear` w pierwszym kroku nad `QUAY`).
+- `tools/merge-main.sh`: `crowd-reach.generated.ts` w liście tablic z `map:bake` (plan terenu jest w `content/lublin`, już na liście).
+
+**Równość z main.** Złoty hash podłogi bez zmian, test dwóch przebiegów Lublina zielony, `hashes:check` zielony (tłum, auta, bariery, mapa), `tables:check` 67/67. Plan pieczony równy `planOf(WORLD_CHUNKS)` (test), `crowdLanesOf` wszystkich chunków razem równe `crowdLanes()` (test), pomosty każdego chunka i szybu równe `decksReaching` z main (test, wyrocznia wypisana w teście). Nad Nabrzeżem świat po `setup` i 20 krokach (każda encja: id, komponenty, miejsce) równy temu samemu światu nad całym miastem.
+
+**Testy** (dopisane do istniejących plików):
+- `tile-registry-readers.test.ts`: `GroundField` z planem nad rejestrem wokół startu powstaje bez odczytu, odpowiada jak miasto w punktach startu, na nabrzeżu pada z nazwą chunka dwa razy (k1498) i dla `bridges`, po wejściu kafli równy miastu; `decksOf` każdego chunka i szybu równe wyroczni main; `groundY` po rozgrzaniu czyta granice tylko chunków z komórki 16 m.
+- `baked-terrain.test.ts`: plan terenu i przewieszka pasów tłumu to tablice, które dają chunki (zapis przez `pnpm map:bake`).
+- `traffic-layers.test.ts`: świat ustawiony nad Nabrzeżem z pełnym tłumem i ruchem, pułapki od początku (przed załadowaniem modułów): zero odczytów tras niepełnych, zero kafli ruchu spoza pierścienia, zero odczytów terenu i pomostów chunków spoza kafli przez teren symulacji; encje równe światu nad całym miastem (ok. 2,5 s).
+
+**Sondy mutacyjne** (`b3c6d1/mut` w scratchpadzie), czerwone: streamer bez planu (`GroundField` czyta chunki od razu), plan czytany od razu mimo podania, rekord chunka zapisany przed odczytem (pamięta nieudany odczyt), `decksOf` bez pomostów sąsiadów, `groundY` po wszystkich chunkach, `laneGrid` i `carSegments` z tras zamiast wierszy, `crowd-system` pytający o tłum chunka spoza strumienia, siatka pasów barier z całego miasta, pasy chunka w `world/crowd` liczone z całego miasta, inna wysokość w planie, inna przewieszka w tablicy, pasy chunka bez pasów scen. Zielona jedna, równoważna: przewieszka 0 w zasięgu barier. Lista chunków komórki 16 m jest brana z zapasem `pad` 8 m, a pytania barier mają zasięg do ok. 1,6 m, więc przewieszka 1,34 m mieści się dziś w zapasie; liczba zostaje w kodzie na dane, w których pas wystaje dalej.
+
+**Wzorce i różnice.**
+- World Partition (Unreal): komórka ładowana z siatki wokół gracza. Różnica: teren symulacji zna z góry każdą komórkę (granice i plan), ale czyta jej treść dopiero przy pierwszym pytaniu; nie ma osobnego „streaming source”, kafle wchodzą rejestrem.
+- Virtual Proxy i Lazy Load (GoF; Fowler, PoEAA): chunk w `GroundChunks` i pasy w `crowdLanesOf` to pośrednicy liczeni przy pierwszym odczycie. Różnica: nieudany odczyt niczego nie zapamiętuje (k1498), więc pośrednik nigdy nie odpowiada mniej niż miasto; błąd ducha z nazwą chunka przechodzi do wołającego.
+- Spatial Partition (Nystrom, „Game Programming Patterns”): `groundY` i bariery pytają siatkę 16 m (`MAP_REACH`) zamiast przechodzić po chunkach. Różnica: zasięg pytania barier powiększony o przewieszkę pasów, pieczoną z danych, nie zgadywaną.
+- Pieczenie z testem równości (jak `metro-ground.generated.ts`, `SITE_HEIGHTS`): plan terenu i przewieszka to liczby z danych pod testem, przeliczane przez `map:bake` i `merge:main`, bez ręcznej listy.
+
+**Czego B3c6d1 nie robi (B3c6d1b).** Odczyty duchów, które zostają w `setup` (sonda „po”):
+- W-3 w `StreamCatalog`: katalog liczy chunki spoza kafli od razu (W-3, Trasa), a W-3 czyta teren nabrzeża (124 odczyty na starcie). Potrzebny pieczony licznik rzeczy i id W-3 albo katalog leniwy per chunk.
+- Nawigacja Alchemii (`worldNav()` w konstruktorze streamera, `groundY` przez szwy i rampy): 305 odczytów nad Nabrzeżem i `QUAY`. Siatka nawigacji pieczona albo liczona przy pierwszym czytelniku.
+- Miejsca tłumu (`CROWD_SPOTS`, `SEAT_SPOTS`, `ACTIVITY_SPOTS`) jako całe listy: `residentSpots` i `bySpot` w `barrier-room`, `CROWD_CHUNKS`; per chunk jak pasy.
+- `clearOfGame` (miejsca gry `GAME_ACTORS` przy `spotNow`, bloki `district-m0`, myjnia), `CROWD_BLOCKS`, meble przechodnio (`propsOf` → `clearOfGame`/`inPassage`/`passages`, `inBuilding` przy wczytaniu miejsc): do 723 m od pierścienia nad Nabrzeżem.
+- Zasięg wczytania szwów terenu (`stitchedChunk`, rampy, pomosty sąsiadów) liczony z danych: dziś `groundY` przy pierwszym pytaniu w chunku czyta sąsiadów przez szwy.
+- `bridges` przy strzale i `deckLanding`: pierwsze pytanie czyta wszystkie mosty (5 chunków), nad duchem błąd z nazwą; do rozwiązania razem z rozruchem (mosty w pierścieniu albo plan mostów z wysokościami).
+- Test integracyjny zera odczytów duchów w `setup` z rejestrem zamkniętym od początku (dziś test łapie tylko trasy, kafle ruchu i teren symulacji, bo reszta jeszcze czyta).
+- Policja D1–D6 (B3c6d2), rozruch, `prepare`, ekran błędu i planer dronów (B3c6d3), zwalnianie kafli (B3c8) bez zmian.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
