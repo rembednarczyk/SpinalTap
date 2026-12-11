@@ -13,6 +13,7 @@ import { WORLD_CHUNKS } from "../src/content/world-map";
 import { planOf } from "../src/world/ground-plan";
 import { crowdLanes, crowdLanesOf } from "../src/content/crowd";
 import { CROWD_LANE_OVERHANG } from "../src/content/crowd-reach.generated";
+import { nearCrowdLane } from "../src/content/barrier-room";
 
 /*
  * What the content baked of the map's terrain so its modules load without the tiles (ADR-0115 B3c5c3b, the curator's
@@ -132,5 +133,22 @@ describe("how far the crowd's lanes reach off their chunks, baked (ADR-0115 B3c6
     // Every lane is some chunk's, and the chunks' lanes are the city's.
     expect(MAP_CHUNKS.flatMap((c) => crowdLanesOf(c.id))).toEqual(expect.arrayContaining([...crowdLanes()]));
     expect(MAP_CHUNKS.flatMap((c) => crowdLanesOf(c.id)).length).toBe(crowdLanes().length);
+  });
+
+  it("lets a barrier find every lane's point within its reach from the chunks round it, the lane's chunk too where the lane runs off it", () => {
+    const bounds = new Map(MAP_CHUNKS.map((c) => [c.id, c.bounds]));
+    const missed: string[] = [];
+    let off = 0;
+    for (const l of crowdLanes()) {
+      const b = bounds.get(l.chunk)!;
+      for (const [x, z] of l.points) {
+        // A barrier's room and its line's (0.65 m, about 1 m): a point a little short of each, out from the lane's chunk.
+        const [ox, oz] = [x < b.minX ? -1 : x > b.maxX ? 1 : 0, z < b.minZ ? -1 : z > b.maxZ ? 1 : 0];
+        if (ox !== 0 || oz !== 0) off++;
+        for (const r of [0.65, 1]) if (!nearCrowdLane(x + ox * r * 0.9, z + oz * r * 0.9, r)) missed.push(`${l.id} ${x},${z} ${r}`);
+      }
+    }
+    expect(missed).toEqual([]);
+    expect(off).toBeGreaterThan(10);
   });
 });

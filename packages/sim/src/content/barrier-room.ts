@@ -78,10 +78,22 @@ const crowdGridOf = perChunk((c: LublinChunkData): SegmentGrid => {
   }
   return crowd;
 });
-/** The chunks whose crowd lanes may come within a barrier's reach of a point (1 µm past the baked overhang for the last bits of the boxes). */
+/** The chunks of the point's 16 m cell, more than its reach wants (`chunksNearPoint`), each tested below before its lanes are laid. */
 const crowdChunks = chunksNearPoint(MAP_REACH, CROWD_LANE_OVERHANG + 1e-6, 8);
-/** Is (x, z) closer than `r` to a crowd lane's segment; with `across`, to one crossing that direction (`SegmentGrid.near`)? */
-const nearCrowdLane = (x: number, z: number, r: number, across?: GroundPoint): boolean => crowdChunks(x, z, r).some((c) => crowdGridOf(c).near(x, z, r, across));
+/**
+ * Is (x, z) closer than `r` to a crowd lane's segment; with `across`, to one crossing that direction (`SegmentGrid.near`)?
+ * Only a chunk whose bounds come within `r` plus the overhang of the point along each axis can hold such a segment (a
+ * segment lies within the overhang of its chunk's bounds as its ends do), so only those chunks' lanes are laid: a
+ * barrier at a chunk's edge reads the lanes of the chunk next door, not of every chunk in the cell's list (1 µm past
+ * the baked overhang for the last bits of the boxes).
+ */
+export const nearCrowdLane = (x: number, z: number, r: number, across?: GroundPoint): boolean => {
+  const reach = r + CROWD_LANE_OVERHANG + 1e-6;
+  return crowdChunks(x, z, r).some((c) => {
+    const b = c.bounds;
+    return b.minX - x <= reach && x - b.maxX <= reach && b.minZ - z <= reach && z - b.maxZ <= reach && crowdGridOf(c).near(x, z, r, across);
+  });
+};
 
 /** A map tile's segments of the car lanes (the deliveries' too), made the first time a barrier near it is tested (ADR-0115 B3c5c2). */
 const carGrid = perTilePieces((t) => {

@@ -77,9 +77,9 @@ beforeAll(async () => {
     asking = { tile: TILE_OF.get(lot.chunks[0]!.id)!, reader: "parked" };
     parked.parkedCarsInLot(lot);
   }
-  // A barrier keeps off the crowd's lanes of the whole city (`crowdGrid`): laid unasked first, as each chunk's are above.
+  // A barrier keeps off the crowd's lanes of the chunks round it (`crowdLanesOf`, B3c6d1): laid unasked first, as each chunk's are above.
   asking = null;
-  crowd.crowdLanes();
+  for (const c of MAP_CHUNKS) crowd.crowdLanesOf(c.id);
   for (const c of MAP_CHUNKS) {
     asking = { tile: TILE_OF.get(c.id)!, reader: "barriers" };
     chunkBarriers(c.id);
