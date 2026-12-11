@@ -212,7 +212,7 @@ describe("the map tiles' registry with what each tile's content reads (ADR-0115 
     const { port } = server();
     try {
       const { registry } = await openMapTiles(port, NABRZEZE);
-      // Podzamcze's two tiles in the ring read the whole of Śródmieście, the quay's its own four.
+      // Podzamcze's two tiles in the ring read Podzamcze's others, the Old Town and Krakowskie's east (B3c6d1e step 3), the quay's its own four.
       expect(ring.length).toBeLessThan(INDEX.tiles.length);
       expect(registry.tilesIn()).toEqual(withContentReach(INDEX, ring, CONTENT_REACH));
       for (const id of ring) for (const r of CONTENT_REACH[id] ?? []) expect(registry.has(r), `${r}, read by ${id}`).toBe(true);
@@ -234,18 +234,21 @@ describe("the map tiles' registry with what each tile's content reads (ADR-0115 
     const enter = registry.toEnter(QUAY.x, QUAY.z);
     expect(enter).toEqual(["10_1", "10_0", "9_1", "9_0"]);
     for (const id of enter) registry.enter(id, content(id));
-    // At the quay's western edge: the draw radius names Podzamcze's two eastern tiles of Śródmieście, their content the other ten.
+    // At the quay's western edge: the draw radius names Podzamcze's two eastern tiles of Śródmieście, their content six more.
     const at = NABRZEZE;
     const drawn = mapTilesWithin(INDEX, at.x, at.z, MAP_TILE_DRAW_RADIUS).filter((id) => !registry.has(id));
     const wanted = registry.toEnter(at.x, at.z);
     expect(drawn.length).toBeLessThan(wanted.length);
     expect(wanted).toEqual(withContentReach(INDEX, drawn, CONTENT_REACH).filter((id) => !registry.has(id)).sort((a, b) => mapTileReach(INDEX.tiles.find((t) => t.id === a)!, at.x, at.z) - mapTileReach(INDEX.tiles.find((t) => t.id === b)!, at.x, at.z)));
     for (const id of wanted) registry.enter(id, content(id));
-    // Far west, past the unload radius of Podzamcze's tiles and the quay's: Śródmieście kept whole, the quay let go.
+    // Far west, past the unload radius of all but Krakowskie's four tiles: the tiles their content reads (Krakowskie's east,
+    // the Old Town, Podzamcze's 2_1) kept, though past it too; Podzamcze's others and the quay, which none of the four reads,
+    // let go (B3c6d1e step 3: before, every tile of Śródmieście read every other, and Śródmieście was kept whole).
     const west = { x: -1500, z: 0 };
     const past = INDEX.tiles.filter((t) => mapTileReach(t, west.x, west.z) > MAP_TILE_DRAW_UNLOAD_RADIUS).map((t) => t.id);
-    expect(past).toEqual(expect.arrayContaining(["3_1", "3_2", "9_0", "10_0", "9_1", "10_1"]));
-    expect(registry.toLeave(west.x, west.z)).toEqual(["9_0", "10_0", "9_1", "10_1"]);
+    expect(past).toEqual(expect.arrayContaining(["1_-1", "2_-1", "2_1", "3_1", "3_2", "9_0", "10_0", "9_1", "10_1"]));
+    expect(CONTENT_REACH["0_0"]).toEqual(expect.arrayContaining(["1_-1", "2_-1", "2_1"]));
+    expect(registry.toLeave(west.x, west.z)).toEqual(["3_1", "2_2", "3_2", "9_0", "10_0", "9_1", "10_1"]);
   });
 
   it("fails a read of a tile not in every time, naming its chunk, and reads the city's once it is in (k1498)", async () => {
