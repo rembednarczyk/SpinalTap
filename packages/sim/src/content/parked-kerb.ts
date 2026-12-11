@@ -90,7 +90,7 @@ export const kerbCars = (lot: ParkingLot): ParkedCar[] => {
 };
 
 /** The farthest from a street's axis a kerb car park's cars are sought (m). */
-const BAY_REACH = 16;
+export const BAY_REACH = 16;
 /** Shifts towards the axis tried for a bay car off the kerb (m): its body no more than half a metre from it. */
 const BAY_NUDGE = [0, -0.2, -0.4] as const;
 /** Shifts along the kerb tried for a bay across it: under half its step, so the next bay keeps its own. */

@@ -36,10 +36,10 @@ const slotOf = (c: LublinChunkData): number => {
   return tileSlot(t.col, t.row);
 };
 
-/** Every lot, in the order of their tiles' first chunks in the table; by the chunks' bounds alone (no chunk's content). */
-export const PARKING_LOTS = lazy((): readonly ParkingLot[] => {
+/** The lots of these chunks, in the order of their tiles' first chunks among them; by the chunks' bounds alone (no chunk's content). */
+export const lotsOf = (chunks: readonly LublinChunkData[]): readonly ParkingLot[] => {
   const bySlot = new Map<number, LublinChunkData[]>();
-  for (const c of MAP_CHUNKS) {
+  for (const c of chunks) {
     const s = slotOf(c);
     const own = bySlot.get(s);
     if (own) own.push(c);
@@ -55,7 +55,10 @@ export const PARKING_LOTS = lazy((): readonly ParkingLot[] => {
       maxZ: Math.max(...chunks.map((c) => c.bounds.maxZ)),
     },
   }));
-});
+};
+
+/** Every lot of the map, in the order of their tiles' first chunks in the table. */
+export const PARKING_LOTS = lazy((): readonly ParkingLot[] => lotsOf(MAP_CHUNKS));
 
 const LOT_OF_CHUNK = lazy(() => new Map(PARKING_LOTS().flatMap((l) => l.chunks.map((c) => [c.id, l] as const))));
 

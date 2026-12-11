@@ -8,9 +8,9 @@
 #  1. git fetch origin main, git merge --no-edit origin/main;
 #  2. konflikt tylko w plikach *.generated.ts i w kaflach mapy (packages/app/public/map, ADR-0114): bierze wersję main; konflikt w innym pliku:
 #     przerywa scalanie (git merge --abort) i wypisuje pliki; potem zawsze przelicza tablice
-#     (pnpm osm:build && pnpm osm:props): tablice nie mają już odcisku wejść (ADR-0083, 16.11),
-#     a tylko przeliczenie mówi, czy scalenie tekstowe dało to, co daje generator; po nich pnpm map:bake
-#     (warstwa gry mapy miasta, ADR-0115 B3c5c3a);
+#     (pnpm osm:build, pnpm map:bake:terrain, potem pnpm osm:props i pnpm map:bake do punktu stałego,
+#     tools/bake-fixpoint.sh): tablice nie mają już odcisku wejść (ADR-0083, 16.11), a tylko przeliczenie mówi,
+#     czy scalenie tekstowe dało to, co daje generator (map:bake: warstwa gry mapy miasta, ADR-0115 B3c5c3a, i teren);
 #  3. pnpm hashes:check i test skanu glitchy (tools/glitch-scan/test/glitch-scan.test.ts);
 #  4. commit scalenia z podsumowaniem; --push wypycha gałąź zwykłym git push.
 # Ciężkie kroki idą przez tools/heavy.sh: dwa miejsca zamka na maszynę (docs/agenci-zasady.md).
@@ -70,10 +70,10 @@ heavy pnpm -s osm:build >/dev/null
 # Teren chunków pieczony z danych mapy (TERRAIN_BAKE, ADR-0115 B3c6d1e) przed osm:props, bo rekwizyty stawia ono na
 # groundY, a groundY czyta tę tablicę. Wzorzec pieczenia nie czyta tablicy, którą pisze, więc wystarcza jeden przebieg.
 heavy pnpm -s map:bake:terrain >/dev/null
-heavy pnpm -s osm:props >/dev/null
-# Warstwa gry mapy miasta pieczona ze scen nad treścią chunków (ADR-0115 B3c5c3a), po tablicach, bo je czyta. Teren
-# jeszcze raz, bo osm:props pisze place budów (construction.generated.ts), które teren wyrównuje.
-heavy pnpm -s map:bake >/dev/null
+# Potem osm:props i map:bake (warstwa gry mapy miasta pieczona ze scen nad treścią chunków, ADR-0115 B3c5c3a, i teren
+# jeszcze raz) do punktu stałego: osm:props pisze place budów (construction.generated.ts), które teren wyrównuje, a na
+# terenie stawia rekwizyty. Najwyżej dwie rundy, potem błąd z nazwą pliku (tools/bake-fixpoint.sh, Z8 kuratora k1617).
+bash "$(git rev-parse --show-toplevel)/tools/bake-fixpoint.sh"
 # Tablice z map:bake (city-map-game i metro-near, B3c5c3b; sylwetka zamku i teren pod wejściami metra, B3c6a; plan terenu
 # symulacji w content/lublin i przewieszka pasów tłumu, B3c6d1): każda przepisana musi wejść do commitu.
 baked=(packages/app/src/*.generated.ts packages/engine/src/renderer/mapcity/skyline-landmarks.generated.ts packages/sim/src/content/metro-ground.generated.ts packages/sim/src/content/crowd-reach.generated.ts packages/sim/src/content/off-tile-counts.generated.ts packages/sim/src/content/nav-ground.generated.ts packages/sim/src/content/actor-reach.generated.ts)

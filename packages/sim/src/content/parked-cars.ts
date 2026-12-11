@@ -29,22 +29,24 @@ export { type ParkedCar, byLane } from "./parked-fit";
  */
 
 /** The car park of Plac Zamkowy: the square's cobbles west of the castle stairs, in rows of bays. */
-const PLAC_ZAMKOWY = { minX: 712, maxX: 762, minZ: 188, maxZ: 300 } as const;
+export const PLAC_ZAMKOWY = { minX: 712, maxX: 762, minZ: 188, maxZ: 300 } as const;
 /** Bays: across 2.7 m, rows 6 m deep with a 6 m aisle every second row. */
 const BAY_WIDTH = 2.7;
 const ROW_STEP = [6, 12] as const;
 
+/** How far round the square its ring is kept free (m). */
+export const RING_REACH = 4.5;
 /**
- * The square's own street (its ring) stays a free way round the bays: the chains named so with a point within 4.5 m of the
+ * The square's own street (its ring) stays a free way round the bays: the chains named so with a point within `RING_REACH` of the
  * square, their segments read from the chunks near it (`localChainsNear`, ADR-0115 B3c6c), as a bay on the square sees them.
  */
 const RING = lazy(() =>
-  localChainsNear(PLAC_ZAMKOWY, 4.5)
+  localChainsNear(PLAC_ZAMKOWY, RING_REACH)
     .filter((c) => c.name === "Plac Zamkowy")
     .flatMap((c) => [...c.segments()]),
 );
-/** Is (x, z) within 4.5 m of the square's ring (a bay on the square, ADR-0115 B3c6c: of its segments near the square)? */
-export const nearRing = (x: number, z: number): boolean => RING().some(([a, b]) => pairSegmentDistance(x, z, a, b) < 4.5);
+/** Is (x, z) within `RING_REACH` of the square's ring (a bay on the square, ADR-0115 B3c6c: of its segments near the square)? */
+export const nearRing = (x: number, z: number): boolean => RING().some(([a, b]) => pairSegmentDistance(x, z, a, b) < RING_REACH);
 
 /** The square's cars in a lot: its bays whose middle is in the lot, each car's body in it. */
 const squareCars = (lot: ParkingLot): ParkedCar[] => {
