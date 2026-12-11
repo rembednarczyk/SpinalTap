@@ -1,12 +1,13 @@
-import { type GroundDeck, makeDeck } from "../../world/deck";
+import { type GroundDeck, deckOf } from "../../world/deck";
 import { lazyArray } from "../lazy";
 import { ALCHEMIA_RAMPS } from "../alchemia/terraces";
-import { deckEndRamps, flightSegments, flightTopRampsOf } from "./abutments";
-import { type Box, firstListing, perChunk } from "./chunk-reach";
+import { flightTopRampsOf } from "./abutments";
+import { type Box, boxOfPairs, boxesMeet, firstToList, perChunk } from "./chunk-reach";
 import { MAP_CHUNKS, MAP_REACH, rawHeight } from "./map-chunks";
-import { type Ramp, flightRampsOf, stepRamps } from "./shape";
-import { type SteepWay, steepWays } from "./steep-ways";
-import type { LublinChunkData } from "./types";
+import { type Ramp, flightRampsOf, stepRampsOf } from "./shape";
+import { type SteepWay, steepWayOf } from "./steep-ways";
+import { TERRAIN_BAKE } from "./terrain-bake.generated";
+import type { LublinChunkData, LublinStreetData } from "./types";
 
 /**
  * The map's items the terrain is shaped by (ADR-0045), per chunk (ADR-0115 B3b): the steps'
@@ -14,8 +15,10 @@ import type { LublinChunkData } from "./types";
  * ways, each taken from the chunk listing it first in the table, so a chunk's terrain gathers
  * them from the chunks near it alone, in the order of the lists over the whole map. Pattern:
  * memoisation by the inputs a result depends on, as a build system's targets (Make, Bazel): a
- * chunk's items read its own content and its neighbours' within `CONTEXT`, a grid's the items of
- * the chunks within `ITEM_REACH`, and nothing else.
+ * grid reads the items near it of the chunks within `ITEM_REACH`, each item the map round its own
+ * box, and nothing else. What an item would read farther, the decks with their heights and the
+ * ramps at their abutments, is baked with the chunk listing it first (`terrain-bake.generated.ts`,
+ * ADR-0115 B3c6d1e).
  */
 
 /**
@@ -31,47 +34,85 @@ export const LISTED_OVERHANG = 6;
  * past its end), with a margin. Only the grids it reaches need it, so the margin only has to be enough.
  */
 export const ITEM_REACH = 32;
-/** How far round a chunk its items' own shaping reads the decks and the flights (m): an abutment's end the flights by its sides, a flight's top the deck under it. */
+/** How far round a chunk its decks' abutments were read the decks and the flights by, when they were baked (m): an abutment's end the flights by its sides, a flight's top the deck under it. */
 export const CONTEXT = 64;
 
-/** A chunk's items it lists first in the table, each once (`seen` over the whole map's pass). */
-const own = <T extends { readonly id: string }>(listed: (c: LublinChunkData) => readonly T[] | undefined) =>
-  perChunk((c): readonly T[] => {
-    const seen = new Set<string>();
-    return (listed(c) ?? []).filter((item) => !seen.has(item.id) && seen.add(item.id) && firstListing(MAP_REACH, c, 2 * LISTED_OVERHANG, (k) => (listed(k) ?? []).some((o) => o.id === item.id)));
-  });
+/** An item the import lists in each chunk it reaches. */
+interface Listed {
+  readonly id: string;
+  readonly line: readonly number[];
+}
 
+/** Something of an item listed in a chunk, computed once, the first time it is asked for; nothing kept when it fails. */
+const perItem = <T extends object, R>(compute: (c: LublinChunkData, t: T) => R): ((c: LublinChunkData, t: T) => R) => {
+  const cache = new Map<T, R>();
+  return (c, t) => {
+    if (!cache.has(t)) cache.set(t, compute(c, t));
+    return cache.get(t)!;
+  };
+};
+
+/**
+ * A chunk's items it lists first in the table, each once (`seen` over the whole map's pass): all of
+ * them, or those whose boxes come within `r` of a box. Whether a chunk before it lists an item is
+ * asked of the chunks round the item (`firstToList`), so the items near a chunk read the chunks near it.
+ */
+const owned = <T extends Listed>(listed: (c: LublinChunkData) => readonly T[] | undefined) => {
+  const first = perItem((c: LublinChunkData, t: T) => firstToList(MAP_REACH, c, boxOfPairs(t.line), LISTED_OVERHANG, (k) => (listed(k) ?? []).some((o) => o.id === t.id)));
+  const pick = (c: LublinChunkData, keep: (t: T) => boolean): readonly T[] => {
+    const seen = new Set<string>();
+    return (listed(c) ?? []).filter((t) => !seen.has(t.id) && seen.add(t.id) && keep(t) && first(c, t));
+  };
+  return { all: perChunk((c) => pick(c, () => true)), near: (c: LublinChunkData, box: Box, r: number) => pick(c, (t) => boxesMeet(boxOfPairs(t.line), box, r)) };
+};
+
+const flights = owned((c) => c.flights);
 /** A chunk's flights of steps, those it lists first. */
-export const ownFlights = own((c) => c.flights);
-/** A chunk's bridges' pieces, keyed by their outlines as `mapDecks` keys them. */
-const ownDeckGround = own((c) => c.ground.filter((g) => g.deck).map((g) => ({ id: g.outline.join(","), g })));
-/** A chunk's bridges' decks (`mapDecks`), those it lists first, each once, on the map's terrain. */
-const ownDecks = perChunk((c): readonly GroundDeck[] => ownDeckGround(c).map(({ g }) => makeDeck(g.outline, g.deck!, rawHeight)));
+export const ownFlights = flights.all;
+/** A chunk's bridges' decks (`mapDecks`), those it lists first, each once, on the map's terrain: baked with it (B3c6d1e). */
+const ownDecks = perChunk((c): readonly GroundDeck[] => (TERRAIN_BAKE.decks[c.id] ?? []).map(([outline, axis, ya, yb]) => deckOf(outline, axis, ya, yb)));
 
 /** The map's decks near a box, in the order `mapDecks` lists them over the whole map. */
 export const decksNear = (box: Box, reach = CONTEXT): readonly GroundDeck[] => MAP_REACH.near(box, reach + LISTED_OVERHANG).flatMap(ownDecks);
 
-const steps = perChunk((c) => stepRamps([c], 3, 1.5, rawHeight));
-const abutments = perChunk((c) => deckEndRamps(ownDecks(c), decksNear(c.bounds), flightSegments(MAP_REACH.near(c.bounds, CONTEXT)), rawHeight));
-const flightTops = perChunk((c) => flightTopRampsOf(ownFlights(c), decksNear(c.bounds), rawHeight));
+/** A named flight's ramps (a chunk's `streets` of the kind `steps`, `stepRamps`). */
+const stepsOf = perItem((_c, s: LublinStreetData) => stepRampsOf(s.line, 3, 1.5, rawHeight));
+const isSteps = (s: LublinStreetData): boolean => s.kind === "steps";
+const steps = perChunk((c) => c.streets.filter(isSteps).flatMap((s) => stepsOf(c, s)));
+/** The abutments' ramps of a chunk's decks (`deckEndRamps` among the decks and flights near them), baked with it (B3c6d1e). */
+const abutments = perChunk((c): readonly Ramp[] =>
+  (TERRAIN_BAKE.abutments[c.id] ?? []).map(([ax, az, bx, bz, ya, yb, width, blend]) => ({ a: { x: ax, z: az }, b: { x: bx, z: bz }, ya, yb, width, blend, square: true })),
+);
+const flightTopOf = perItem((c, f: Listed) => flightTopRampsOf([f], decksNear(c.bounds), rawHeight));
+const flightRampOf = perItem((_c, f: Listed) => flightRampsOf([f], rawHeight));
 /** A chunk's flights' ramps (`FLIGHT_RAMPS` in the table's order), of the flights it lists first: within `LISTED_OVERHANG` of its bounds. */
-export const chunkFlightRamps = perChunk((c) => flightRampsOf(ownFlights(c), rawHeight));
-const ways = perChunk((c): readonly SteepWay[] => steepWays([c]).filter((w) => firstListing(MAP_REACH, c, 2 * LISTED_OVERHANG, (k) => k !== c && (k.steepWays ?? []).some((o) => o.id === w.id))));
+export const chunkFlightRamps = perChunk((c) => ownFlights(c).flatMap((f) => flightRampOf(c, f)));
+const steep = owned((c) => c.steepWays);
+const wayOf = perItem((_c, w: Listed) => steepWayOf(w));
+const ways = perChunk((c): readonly SteepWay[] => steep.all(c).flatMap((w) => wayOf(c, w)));
 
 const byHeight = (ramps: readonly Ramp[]): Ramp[] => [...ramps].sort((p, q) => p.ya - q.ya);
 
 /**
  * The ramps of the map's items that may reach a box, in the order of `RAMPS`: the steps', the
- * abutments' (by their height, as over the whole map), the flights' tops', then Alchemia's.
+ * abutments' (by their height, as over the whole map), the flights' tops', then Alchemia's. Of the
+ * chunks within `ITEM_REACH` the items whose boxes come within it too (ADR-0115 B3c6d1e): the rest
+ * change no point of the box, and their heights would read the map round them.
  */
 export const rampsNear = (box: Box): Ramp[] => {
   const near = MAP_REACH.near(box, ITEM_REACH);
-  return [...near.flatMap(steps), ...byHeight(near.flatMap(abutments)), ...near.flatMap(flightTops), ...ALCHEMIA_RAMPS];
+  const close = (s: LublinStreetData) => isSteps(s) && boxesMeet(boxOfPairs(s.line), box, ITEM_REACH);
+  return [
+    ...near.flatMap((c) => c.streets.filter(close).flatMap((s) => stepsOf(c, s))),
+    ...byHeight(near.flatMap(abutments)),
+    ...near.flatMap((c) => flights.near(c, box, ITEM_REACH).flatMap((f) => flightTopOf(c, f))),
+    ...ALCHEMIA_RAMPS,
+  ];
 };
-/** The flights' ramps that may reach a box, in the order of `FLIGHT_RAMPS`. */
-export const flightRampsNear = (box: Box): Ramp[] => MAP_REACH.near(box, ITEM_REACH).flatMap(chunkFlightRamps);
-/** The steep ways that may lie in a box, in the order of `STEEP_WAYS`. */
-export const waysNear = (box: Box): readonly SteepWay[] => MAP_REACH.near(box, LISTED_OVERHANG).flatMap(ways);
+/** The flights' ramps that may reach a box, in the order of `FLIGHT_RAMPS`: of the flights near it, as `rampsNear`. */
+export const flightRampsNear = (box: Box): Ramp[] => MAP_REACH.near(box, ITEM_REACH).flatMap((c) => flights.near(c, box, ITEM_REACH).flatMap((f) => flightRampOf(c, f)));
+/** The steep ways that meet a box, in the order of `STEEP_WAYS`. */
+export const waysNear = (box: Box): readonly SteepWay[] => MAP_REACH.near(box, LISTED_OVERHANG).flatMap((c) => steep.near(c, box, 0).flatMap((w) => wayOf(c, w)));
 
 /**
  * Even ramps along the steps of the map (ADR-0045), then the level ground before the bridges'
@@ -79,18 +120,27 @@ export const waysNear = (box: Box): readonly SteepWay[] => MAP_REACH.near(box, L
  * beside the food hall from T0 to T1 (ADR-0074, T-208) and its stairs from T1 down to T2 (T-219),
  * laid over the pads. The whole map's, for its readers; the terrain takes a chunk's (`rampsNear`).
  */
-export const RAMPS: readonly Ramp[] = lazyArray(() => [...MAP_CHUNKS.flatMap(steps), ...byHeight(MAP_CHUNKS.flatMap(abutments)), ...MAP_CHUNKS.flatMap(flightTops), ...ALCHEMIA_RAMPS]);
+export const RAMPS: readonly Ramp[] = lazyArray(() => [
+  ...MAP_CHUNKS.flatMap(steps),
+  ...byHeight(MAP_CHUNKS.flatMap(abutments)),
+  ...MAP_CHUNKS.flatMap((c) => ownFlights(c).flatMap((f) => flightTopOf(c, f))),
+  ...ALCHEMIA_RAMPS,
+]);
 /** Ramps along the flights the terrain climbs against their `incline` (G-236, T-131), laid last on a finer grid (`terrain.ts`). */
 export const FLIGHT_RAMPS: readonly Ramp[] = lazyArray(() => MAP_CHUNKS.flatMap(chunkFlightRamps));
 /** The stretches of the ways walked on foot too steep on the terrain (G-755), laid last at an even grade on the flights' finer grid (`terrain.ts`). */
 export const STEEP_WAYS: readonly SteepWay[] = lazyArray(() => MAP_CHUNKS.flatMap(ways));
 
+const side = (b: Box): number => Math.max(b.maxX - b.minX, b.maxZ - b.minZ);
+
 /**
- * How far from a chunk's bounds lie the chunks whose content its shaped terrain reads (m), the
- * map's tiles a chunk needs in memory (ADR-0115 B3b). The seams read the cells of the neighbours'
- * neighbours (`seams.ts`), a cell the grid shaped by the items within `ITEM_REACH`, their ramps the
- * decks within `CONTEXT` and the listings within twice `LISTED_OVERHANG`: on the map of 5.12 the
- * farthest is 693 m (two chunks across and the items' reach), with a margin. `terrain-tiles.test.ts`
- * checks it on the chunks reaching farthest.
+ * How far from a chunk's bounds lie the chunks whose content its shaped terrain reads, along either axis (m; ADR-0115
+ * B3c6d1e, the curator's Z1), from the map's items: the chunks within `ITEM_REACH` list the items near it, and each item
+ * whose box comes within `ITEM_REACH` reads the chunks round its box, its owner within `LISTED_OVERHANG` and the terrain
+ * at its points; the steep ways within `WAY_REACH` (`chunk-terrain.ts`, less) likewise. So `ITEM_REACH` + the longest
+ * side of an item's box (a flight, a named flight's street, a steep way) + `LISTED_OVERHANG`. The decks and their
+ * abutments, the steep ways' heights and the points the decks and the seams move are baked with their chunks, so they
+ * add nothing. A pass over every chunk's content: for the tests, not the game.
  */
-export const TERRAIN_RANGE = 720;
+export const terrainReach = (chunks: readonly LublinChunkData[]): number =>
+  ITEM_REACH + LISTED_OVERHANG + Math.max(0, ...chunks.flatMap((c) => [...(c.flights ?? []), ...(c.steepWays ?? []), ...c.streets.filter(isSteps)].map((t) => side(boxOfPairs(t.line)))));

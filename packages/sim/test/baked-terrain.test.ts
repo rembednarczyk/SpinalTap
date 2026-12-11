@@ -27,6 +27,11 @@ import { CONTENT_REACH } from "../src/content/lublin/content-reach.generated";
 import { lublinTables } from "../src/content/lublin/tile-slot";
 import { contentReads } from "./fixtures/content-reach";
 import { INDEX } from "./fixtures/tile-registry";
+import { terrainBake, terrainBakeText, wholeTerrain } from "./fixtures/terrain-bake";
+import { abutmentRamps } from "../src/content/lublin/abutments";
+import { TERRAIN_BAKE } from "../src/content/lublin/terrain-bake.generated";
+import { SHAPED_TERRAIN } from "../src/content/lublin/terrain";
+import { RAMPS } from "../src/content/lublin/terrain-items";
 
 /*
  * What the content baked of the map's terrain so its modules load without the tiles (ADR-0115 B3c5c3b, the curator's
@@ -335,5 +340,34 @@ describe("what each tile's content reads of the other tiles, baked (ADR-0115 B3c
 
   it("is the table with a row for each tile of the index, in its order", () => {
     if (!WRITE) expect(Object.keys(CONTENT_REACH)).toEqual(INDEX.tiles.map((t) => t.id));
+  });
+});
+
+/*
+ * What a chunk's terrain takes of its neighbourhood, baked with the chunk (ADR-0115 B3c6d1e): its decks with the map's
+ * terrain at their ends and their abutments' ramps, the steep ways' heights and the points the decks and the seams move,
+ * as the pass over the whole map from the map's data alone gives them (`fixtures/terrain-bake.ts`), so a chunk's terrain
+ * reads the chunks near it alone. `pnpm map:bake` writes the table again.
+ */
+
+const TERRAIN_TABLE = new URL("../src/content/lublin/terrain-bake.generated.ts", import.meta.url);
+
+describe("what a chunk's terrain takes of its neighbourhood, baked (ADR-0115 B3c6d1e)", () => {
+  it("is the table the whole map's terrain gives", () => {
+    const whole = wholeTerrain();
+    const text = terrainBakeText(terrainBake(whole));
+    if (WRITE) writeFileSync(TERRAIN_TABLE, text);
+    expect(readFileSync(TERRAIN_TABLE, "utf8"), "the map's terrain and the table differ: `pnpm map:bake` writes the table again").toBe(text);
+    if (WRITE) return;
+    // The abutments of each chunk's decks among every deck and flight are the whole map's, and the game's ramps hold them.
+    const sorted = [...whole.abutments.values()].flat().sort((p, q) => p.ya - q.ya);
+    expect(sorted).toEqual(abutmentRamps(MAP_CHUNKS));
+    expect(RAMPS).toEqual(expect.arrayContaining(sorted));
+    // Each chunk's grid as the game has it is the whole map's, the decks' and the seams' points from the table.
+    for (const c of MAP_CHUNKS) expect(SHAPED_TERRAIN.get(c.id), c.id).toEqual(whole.terrain.get(c.id));
+    // The decks and the seams move points of some grids, and a steep way is laid: or the table proves nothing.
+    expect(Object.keys(TERRAIN_BAKE.patches).length).toBeGreaterThan(5);
+    expect(Object.keys(TERRAIN_BAKE.decks).length).toBeGreaterThan(3);
+    expect(Object.keys(TERRAIN_BAKE.ways).length).toBeGreaterThan(0);
   });
 });

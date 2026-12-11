@@ -131,3 +131,14 @@ export const firstListing = (reach: ChunkReach, c: LublinChunkData, overhang: nu
   const at = reach.order(c);
   return !reach.near(c.bounds, overhang).some((k) => reach.order(k) < at && listed(k));
 };
+
+/**
+ * `firstListing` read off the chunks round the item, not round its chunk (ADR-0115 B3c6d1e): every chunk listing an
+ * item lies within `overhang` of its `box` (the data's invariant, tested), so whether one before `c` lists it is
+ * asked of those alone. A chunk's terrain takes the items of its neighbours near it, so the owners it asks of stay
+ * near it too, where `firstListing` asks the chunks round the neighbour's whole bounds.
+ */
+export const firstToList = (reach: ChunkReach, c: LublinChunkData, box: Box, overhang: number, listed: (k: LublinChunkData) => boolean): boolean => {
+  const at = reach.order(c);
+  return !reach.near(box, overhang).some((k) => reach.order(k) < at && listed(k));
+};
