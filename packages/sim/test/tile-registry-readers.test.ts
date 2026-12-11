@@ -14,7 +14,7 @@ import { MAP_CHUNKS, MAP_REACH } from "../src/content/lublin/map-chunks";
 import { CLEARED_BUILDINGS } from "../src/content/lublin/sites";
 import { SET_PIECES, clearedBuilding, clearedBy } from "../src/content/cleared-buildings";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { INDEX, NOT_LOADED, content, enterQuay, load, overRegistry } from "./fixtures/tile-registry";
+import { INDEX, NABRZEZE, NOT_LOADED, content, enterQuay, load, overRegistry, round } from "./fixtures/tile-registry";
 import { MapTileRegistry } from "../src/content/lublin/tiles";
 import type * as Sim from "../src";
 import type * as Plan from "../src/content/lublin/ground-plan";
@@ -24,6 +24,8 @@ import { GroundField, WORLD_CHUNKS, WORLD_METRO } from "../src";
 import { cityGroundPlan } from "../src/content/lublin/ground-plan";
 import { groundY } from "../src/content/lublin/terrain";
 import { type GroundChunk, GroundChunks } from "../src/world/ground-plan";
+import type * as BarrierRoom from "../src/content/barrier-room";
+import { nearCrowdLane } from "../src/content/barrier-room";
 
 /**
  * The whole city's readers over the registry of the map tiles round the start (ADR-0115 B3c2): the quay's four tiles
@@ -175,7 +177,8 @@ describe("the whole city's readers over the map tiles' registry (ADR-0115 B3c2)"
  * knows the city's chunks by a baked plan (`ground-plan.generated.ts`) and reads a chunk's terrain and decks when a
  * lookup first comes to it, so it is made with the quay's chunks ghosts; a lookup there is an error naming the chunk,
  * every time until the tiles are in (k1498: a failed read keeps nothing), then the city's. `groundY` finds the chunk
- * under a point by the chunks' grid, as `chunkAt`, not by a pass over every chunk.
+ * under a point by the chunks' grid, as `chunkAt`, not by a pass over every chunk. A barrier beside the tiles in lays
+ * the crowd's lanes of the chunks within its reach alone, not of every chunk its cell lists.
  */
 
 /** The decks a chunk's ground looked in on main: its own, then every other chunk's whose box reaches its bounds (`decksReaching`). */
@@ -234,6 +237,36 @@ describe("the simulation's ground over the map tiles' registry (ADR-0115 B3c6d1)
     });
     // Some chunks and shafts look in a neighbour's decks.
     expect(reached).toBeGreaterThan(2);
+  });
+
+  it("keeps a barrier beside the tiles round the quay off the crowd's lanes of the chunks in its reach alone, as the city's", async () => {
+    const registry = round(NABRZEZE);
+    setLublinTables(registry.tables);
+    vi.resetModules();
+    const room = (await import("../src/content/barrier-room")) as typeof BarrierRoom;
+    const held = new Set(registry.tilesIn());
+    const all = INDEX.tiles.flatMap((t) => t.chunks.map((c) => ({ ...c, held: held.has(t.id) })));
+    const gap = (b: (typeof all)[number]["bounds"], x: number, z: number) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));
+    // Points of the held chunks 2.2 to 6 m off a chunk whose tile is not in: within the cell's list, past a barrier's reach.
+    const [wrong, failed]: [string[], string[]] = [[], []];
+    let asked = 0;
+    for (const { bounds: b } of all.filter((c) => c.held))
+      for (let x = b.minX + 0.5; x < b.maxX; x += 3)
+        for (let z = b.minZ + 0.5; z < b.maxZ; z += 3) {
+          const off = Math.min(...all.filter((c) => !c.held).map((c) => gap(c.bounds, x, z)));
+          if (off < 2.2 || off > 6) continue;
+          for (const r of [0.65, 1]) {
+            asked++;
+            try {
+              if (room.nearCrowdLane(x, z, r) !== nearCrowdLane(x, z, r)) wrong.push(`${x},${z} ${r}`);
+            } catch (e) {
+              failed.push(`${x},${z} ${r}: ${(e as Error).message}`);
+            }
+          }
+        }
+    expect(failed).toEqual([]);
+    expect(wrong).toEqual([]);
+    expect(asked).toBeGreaterThan(200);
   });
 
   it("finds the chunk under a point by the chunks' grid, reading the bounds of those round it alone", async () => {
