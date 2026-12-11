@@ -4,7 +4,7 @@ import { lazyRecord } from "./lazy";
 import { MAP_CHUNKS } from "./lublin/sites";
 import { groundY } from "./lublin/terrain";
 import { WORLD_STREET_PROPS, streetChunksNear } from "./street-props";
-import { WORLD_BARRIERS } from "./world-barriers";
+import { barriersNear } from "./world-barriers";
 
 /**
  * The lamps on the low walls' crowns (G-1122, `lamp-mounts.ts` in core): a lamp the map sets on a
@@ -40,6 +40,9 @@ export const crownAt = (pieces: readonly StreetPropItem[], x: number, z: number)
 /** A yaw turned to the nearest of the four square to a wall's `wall`: a pier stands square in its wall. */
 const squareTo = (yaw: number, wall: number): number => wall + Math.round((yaw - wall) / (Math.PI / 2)) * (Math.PI / 2);
 
+/** How far off a lamp's foot a piece covering a sample of its pier stands at most (m): the thickest half of a wall, and of a pier, a little over. */
+export const LINE_REACH = Math.max(...Object.values(BARRIER_THICKNESS)) / 2 + Math.max(...[...LAMP_HOSTS].map(lampPierHalf)) + END + 0.01;
+
 /** Samples a pier's length along its wall for the crowns under it. */
 const PIER_SAMPLES = 8;
 
@@ -64,7 +67,9 @@ const onWall = (item: StreetPropItem): StreetPropItem => {
   const at = lampHost(item);
   if (!at) return item;
   const [x, z] = [round3(at.x), round3(at.z)];
-  const pieces = streetChunksNear({ minX: x, maxX: x, minZ: z, maxZ: z }, 0.5).flatMap((id) => WORLD_BARRIERS[id] ?? []);
+  // The walls whose line comes near the foot alone (ADR-0115 B3c6d1e step 3): a piece covering a sample of the pier lies
+  // within `LINE_REACH` of it, so the others, which no sample meets, change no crown, and their chunks' walls are not laid.
+  const pieces = barriersNear(streetChunksNear({ minX: x, maxX: x, minZ: z, maxZ: z }, 0.5), x, z, LINE_REACH);
   const host = crownAt(pieces, x, z);
   if (host === null) return item;
   const { kind, material } = barrierLayout(host.piece.variant);

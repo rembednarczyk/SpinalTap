@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { LUBLIN_STREET_PROPS } from "../src/content/lublin";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
-import { WORLD_STREET_PROPS, chunkStreetProps, streetPropsNear } from "../src/content/street-props";
+import { PIECE_REACH, WORLD_STREET_PROPS, chunkStreetProps, piecesReach, streetPropsNear } from "../src/content/street-props";
 import { bodyNear, furnitureNear } from "../src/content/furniture-index";
 import { facadeDoorsAt, facadeDoorsOf } from "../src/content/barrier-room";
 import { benchSeatNear } from "../src/content/activity-spots";
 import { stopsAlong } from "../src/content/traffic";
-import { furnitureRadius, solidRadius } from "../src/content/lublin/furniture";
+import { chainSegments, furnitureRadius, solidRadius } from "../src/content/lublin/furniture";
 
 /**
  * The street furniture by chunk (ADR-0115 point 7): each chunk computed alone, from the chunks
@@ -15,6 +15,17 @@ import { furnitureRadius, solidRadius } from "../src/content/lublin/furniture";
  */
 const fresh = () => chunkStreetProps(MAP_CHUNKS, LUBLIN_STREET_PROPS);
 const IDS = MAP_CHUNKS.map((c) => c.id);
+/** How far round a chunk the furniture's pieces read others (the data's, `piecesReach`). */
+const REACH = piecesReach(LUBLIN_STREET_PROPS);
+/** The chunks whose rectangle meets `box` grown by `reach` along either axis. */
+const within = (box: { minX: number; maxX: number; minZ: number; maxZ: number }, reach: number): ReadonlySet<string> =>
+  new Set(MAP_CHUNKS.filter((c) => c.bounds.minX <= box.maxX + reach && c.bounds.maxX >= box.minX - reach && c.bounds.minZ <= box.maxZ + reach && c.bounds.maxZ >= box.minZ - reach).map((c) => c.id));
+/** A fresh instance whose raw rows note the chunks read. */
+const noting = () => {
+  const rows = new Set<string>();
+  const raw = new Proxy(LUBLIN_STREET_PROPS, { get: (t, k, r) => (typeof k === "string" && rows.add(k), Reflect.get(t, k, r) as unknown) });
+  return { street: chunkStreetProps(MAP_CHUNKS, raw), rows };
+};
 /** The whole map's pass: every chunk of one instance, in the table's order. */
 const WHOLE = (() => {
   const all = fresh();
@@ -30,20 +41,57 @@ describe("the street furniture by chunk (ADR-0115)", () => {
     }
   });
 
-  it("gives each chunk alone the whole map's pieces, from its neighbourhood only", () => {
+  it("gives each chunk alone the whole map's pieces, from the pieces within `piecesReach` of it only (B3c6d1e step 3, Z11b)", () => {
     const touch = (a: (typeof MAP_CHUNKS)[number]["bounds"], b: (typeof MAP_CHUNKS)[number]["bounds"]) => a.minX <= b.maxX && b.minX <= a.maxX && a.minZ <= b.maxZ && b.minZ <= a.maxZ;
     const ring = (ids: ReadonlySet<string>) => new Set(MAP_CHUNKS.filter((c) => MAP_CHUNKS.some((k) => ids.has(k.id) && touch(k.bounds, c.bounds))).map((c) => c.id));
     let most = 0;
     for (const c of MAP_CHUNKS) {
-      const street = fresh();
+      const { street, rows } = noting();
       expect(street.propsOf(c.id), c.id).toEqual(WHOLE.get(c.id));
-      // Stalls, figures and chains reach a few metres: a chain's holder in a chunk touching it, kept by
-      // the stalls and pieces of the chunks touching that one. Two rings.
-      const near = ring(ring(new Set([c.id])));
+      // Stalls, figures and chains reach a few metres, piece by piece: the chunks whose rows and pieces it reads lie within
+      // the reach the data give (the longest chain, its holder, the holder's stall or host), of the chunks touching it.
+      const near = within(c.bounds, REACH);
+      expect([...rows].filter((k) => !near.has(k)), c.id).toEqual([]);
       expect(street.clearSoFar().filter((k) => !near.has(k)), c.id).toEqual([]);
+      expect(street.clearSoFar().filter((k) => !ring(new Set([c.id])).has(k)), c.id).toEqual([]);
       most = Math.max(most, street.clearSoFar().length);
     }
     expect(most).toBeLessThan(IDS.length);
+  });
+
+  it("makes a cell's pieces alone, as the whole chunk has them there, reading the pieces within `piecesReach` of the cell only (B3c6d1e step 3)", () => {
+    let pieces = 0;
+    let cells = 0;
+    for (const c of MAP_CHUNKS) {
+      const b = c.bounds;
+      // Cells of 16 m on the grid of the furniture's index, every third along either axis, one on the chunk's far edge.
+      for (let x = Math.floor(b.minX / 16) * 16; x <= b.maxX; x += 48) {
+        for (let z = Math.floor(b.minZ / 16) * 16; z <= b.maxZ; z += 48) {
+          const cell = { minX: x, maxX: x + 16, minZ: z, maxZ: z + 16 };
+          const { street, rows } = noting();
+          const got = street.piecesIn(c.id, cell);
+          expect(got, `${c.id} ${x},${z}`).toEqual(WHOLE.get(c.id)!.filter((i) => i.x >= x && i.x <= x + 16 && i.z >= z && i.z <= z + 16));
+          const near = within(cell, REACH);
+          expect([...rows].filter((k) => !near.has(k)), `${c.id} ${x},${z}`).toEqual([]);
+          pieces += got.length;
+          cells++;
+        }
+      }
+    }
+    expect(pieces).toBeGreaterThan(1000);
+    expect(cells).toBeGreaterThan(200);
+  });
+
+  it("reaches as far as the data's longest chain, its holder and the holder's stall or host (Z11b, as `terrainReach`)", () => {
+    const chain = (i: (typeof all)[number]) => Math.max(0, ...chainSegments(i).map((c) => Math.max(Math.abs(c.to.x - i.x), Math.abs(c.to.z - i.z))));
+    const all = Object.values(LUBLIN_STREET_PROPS).flat();
+    const longest = all.reduce((a, b) => (chain(b) > chain(a) ? b : a));
+    expect(chain(longest)).toBeGreaterThan(1);
+    expect(REACH).toBeLessThan(20);
+    // The longest chain alone gives the reach; with no chain, the holder's box and its host's reach are left.
+    expect(piecesReach({ one: [longest] })).toBe(REACH);
+    expect(piecesReach({})).toBe(REACH - chain(longest));
+    expect(piecesReach({})).toBeGreaterThan(PIECE_REACH);
   });
 
   it("keeps a stall's stock, a figure's piece and a chain's holder across a chunk's edge", () => {

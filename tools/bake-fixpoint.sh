@@ -18,7 +18,9 @@ set -euo pipefail
 root="${BAKE_ROOT:-$(git rev-parse --show-toplevel)}"
 props="${BAKE_PROPS:-bash $root/tools/heavy.sh pnpm -s osm:props >/dev/null}"
 bake="${BAKE_MAP:-bash $root/tools/heavy.sh pnpm -s map:bake >/dev/null}"
-watched=(packages/sim/src/content/lublin/construction.generated.ts packages/sim/src/content/lublin/terrain-bake.generated.ts)
+# Bloki scen (scene-blocks.generated.ts, B3c6d1e krok 3) też: map:bake liczy przewieszkę tłumu (crowd-reach) z bloków
+# wczytanych przed przebiegiem, więc gdy przebieg przepisał bloki, następna runda przelicza przewieszkę z nowych.
+watched=(packages/sim/src/content/lublin/construction.generated.ts packages/sim/src/content/lublin/terrain-bake.generated.ts packages/sim/src/content/scene-blocks.generated.ts)
 ROUNDS=2
 
 digest() { for f in "${watched[@]}"; do if [ -f "$root/$f" ]; then sha1sum <"$root/$f"; else echo "-"; fi; done; }

@@ -67,8 +67,10 @@ const BENCH_SNAP = 12;
 export const benchSeatNear = (street: StreetSource, x: number, z: number): { x: number; z: number; yaw: number } | null => {
   let best: { x: number; z: number; yaw: number } | null = null;
   let bestD = BENCH_SNAP;
+  const box = { minX: x - BENCH_SNAP, maxX: x + BENCH_SNAP, minZ: z - BENCH_SNAP, maxZ: z + BENCH_SNAP };
   for (const id of street.chunksNear({ minX: x, maxX: x, minZ: z, maxZ: z }, BENCH_SNAP)) {
-    for (const i of street.propsOf(id)) {
+    // The pieces within the snap along either axis alone (ADR-0115 B3c6d1e step 3): a bench nearer stands in that box.
+    for (const i of street.piecesIn(id, box)) {
       if (i.prop !== "bench") continue;
       const d = Math.hypot(i.x - x, i.z - z);
       if (d >= bestD) continue;

@@ -14,7 +14,7 @@ import { LISTED_OVERHANG, chunkFlightRamps } from "./lublin/terrain-items";
 import type { LublinChunkData } from "./lublin/types";
 import { type ParkedCar, parkedCarsInLot } from "./parked-cars";
 import { LOT_QUERY_REACH, type ParkingLot, lotsNear } from "./parked-lots";
-import { GAME_STREET, type StreetSource, WORLD_STREET_PROPS, clearOfGame, streetChunksNear } from "./street-props";
+import { GAME_STREET, type StreetSource, clearOfGame, streetChunksNear, streetPiecesIn } from "./street-props";
 import { inBuilding } from "./lublin/places";
 import { BODY_RADIUS, WALKER_SIDE } from "./walker-size";
 import { SegmentGrid } from "./segment-grid";
@@ -158,15 +158,18 @@ const DOOR_REACH = 4;
  * The facades' doors (out, +z of the piece) within `DOOR_REACH` of a 16 m cell, from the chunks
  * that box meets (ADR-0115): a door stands in its chunk's rectangle.
  */
-export const facadeDoorsOf = (street: StreetSource, cx: number, cz: number): DoorWay[] =>
-  street
+export const facadeDoorsOf = (street: StreetSource, cx: number, cz: number): DoorWay[] => {
+  // The pieces of the box alone (ADR-0115 B3c6d1e step 3): no other piece of its chunks is made for a barrier's door.
+  const box = { minX: cx * 16 - DOOR_REACH, maxX: (cx + 1) * 16 + DOOR_REACH, minZ: cz * 16 - DOOR_REACH, maxZ: (cz + 1) * 16 + DOOR_REACH };
+  return street
     .chunksNear({ minX: cx * 16, maxX: (cx + 1) * 16, minZ: cz * 16, maxZ: (cz + 1) * 16 }, DOOR_REACH)
     .flatMap((id) =>
       street
-        .propsOf(id)
-        .filter((i) => i.prop === "door" && i.x >= cx * 16 - DOOR_REACH && i.x <= (cx + 1) * 16 + DOOR_REACH && i.z >= cz * 16 - DOOR_REACH && i.z <= (cz + 1) * 16 + DOOR_REACH)
+        .piecesIn(id, box)
+        .filter((i) => i.prop === "door")
         .map((i) => ({ x: i.x, z: i.z, ox: Math.sin(i.yaw), oz: Math.cos(i.yaw), half: doorLayout(i.variant).width / 2 })),
     );
+};
 
 /** The game's facades' doors of a cell, on the first test in it. */
 const doorCells = new Map<number, readonly DoorWay[]>();
@@ -264,8 +267,9 @@ const footprintsAt = (cx: number, cz: number): readonly StreetPropItem[] => {
   const k = `${cx}:${cz}`;
   const known = footprintCells.get(k);
   if (known) return known;
-  const ids = streetChunksNear({ minX: cx * 16, maxX: (cx + 1) * 16, minZ: cz * 16, maxZ: (cz + 1) * 16 });
-  const out = ids.flatMap((id) => (WORLD_STREET_PROPS[id] ?? []).filter((i) => FOOTPRINT[i.prop] && Math.floor(i.x / 16) === cx && Math.floor(i.z / 16) === cz));
+  const cell = { minX: cx * 16, maxX: (cx + 1) * 16, minZ: cz * 16, maxZ: (cz + 1) * 16 };
+  // The pieces of the cell alone (ADR-0115 B3c6d1e step 3), by the cell of their point.
+  const out = streetChunksNear(cell).flatMap((id) => streetPiecesIn(id, cell).filter((i) => FOOTPRINT[i.prop] && Math.floor(i.x / 16) === cx && Math.floor(i.z / 16) === cz));
   footprintCells.set(k, out);
   return out;
 };
