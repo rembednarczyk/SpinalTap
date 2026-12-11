@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1231 Hatchback przy 3 i 12 m/s zawisa przodem na czole krawężnika 0,3 m na stałe
+- Ważność: S4 · Zasięg: krótkie auta na krawężniku 0,3-0,35 m przy małym gazie; 3 ze 144 przypadków sondy krawężnika
+- Opis: Po G-1227 (#1597, restytucja pary nadwozia) nadwozie uderza w czoło krawężnika 0,3 m i zatrzymuje się, auto wisi przodem; przed #1597 nadwozie odskakiwało i auto wjeżdżało. Sonda 576 przypadków (weryfikator v1597): wjazd 140/144 -> 137/144, przy 0,35 m 43 -> 41, wywrotek brak. Auto zawieszone stoi na 1. biegu z 900 obr./min przy gazie 0,4 i kołach w miejscu (to samo przed #1597).
+- Status: naprawione (11.12, 1605 scalony); wcześniej: naprawiane w PR #1605 razem z G-1230 (krawężnik 0,3 m 144/144); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: hatchback przy 3 i 12 m/s, gaz 0,4, wjeżdża na krawężnik 0,3 m; sonda krawężnika co najmniej 140/144
+
+### G-1230 Krótkie auta (hatchback, datsun) przewracają się przez maskę w niecce, rowie albo na garbie 0,6 m przy 15-25 m/s
+- Ważność: S3 · Zasięg: auta gracza i NPC w niecce, rowie albo na garbie >= 0,6 m na 6-7 m przy 15-25 m/s
+- Opis: Po G-1227 (#1597) wywrotki w nieckach to pochylenie, nie przechył: hatchback w niecce 0,6 x 7 m przy 20 m/s z każdego ziarna (minUp -1, przechył < 0,12), datsun w rowie 0,6 x 6 m przy 15 m/s z ziarnami ±(0,021; 0,011), hatchback na garbie 0,6 x 7 m przy 25 m/s we wszystkich 3 ziarnach (na main przed #1597 zostawał na kołach). Zderzak uderza w przeciwległe zbocze (pochylenie ok. -3 rad/s), potem tył i tylne zawieszenie dają +2 rad/s. Weryfikator v1597: z restytucją pary 0 hatchback dalej przewraca się w 5 z 7 ziaren (mechanizm to symetryczne uderzenie zderzaka), u datsuna restytucja współprzyczynia (z e = 0 nie przewraca się). Na main przed #1597 przewrotkę zasłaniał przechył na bok.
+- Status: naprawione (11.12, 1605 scalony); wcześniej: w PR #1605 (fix/g1230-przewrotka-przez-maske, 944e05ac), weryfikacja w toku; wcześniej: w naprawie (fix/g1230-przewrotka-przez-maske, 672cb6db); czeka na poprawkę G-1233 (test G-1198 3 m van); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: hatchback w niecce 0,6 x 7 m przy 20 m/s i na garbie 0,6 x 7 m przy 25 m/s oraz datsun w rowie 0,6 x 6 m przy 15 m/s zostają na kołach (mediana minUp >= 0,5, 3 ziarna, w tym ±(0,021; 0,011)); sonda 1440 bez wzrostu w żadnej rodzinie
+
 ### G-1233 Van zawieszony nosem na krawędzi uskoku ok. 3 m kołysze się bez końca i nie zostaje odwrócony
 - Ważność: S3 · Zasięg: auta spadające przodem z uskoku 2,9-3,1 m przy gazie ok. 0,8 (van); na main 3 z 1188 przypadków siatki, stają po 17-34 s
 - Opis: Promień tylnego koła wzdłuż pochylonej osi nadwozia ześlizguje się z krawędzi (groundHit oscyluje między poziomami i zwraca brak trafienia; traci trafienie, gdy promień przechodzi 1-2 cm od krawędzi uskoku), tył opada, promień wraca na górę 0,24 m w głąb skoku i sprężyna z ogranicznikiem oddają ok. 1,3 kJ, których nie zebrały. Cykl co ok. 1 s; watchOverturn czeka na postój, więc auto nie jest odwracane. Mniej sprężyste zawieszenie z poprawki G-1230 czyni cykl trwałym: test G-1198 'off a 3 m ledge' (van, kurs 0, gaz 0,8) pada (9 z 1188 nie stoi po 16 s, 5 nie staje w 120 s). Sondy g1230-uskok i g1230-uskoki w scratchpadzie sesji.
