@@ -93,6 +93,45 @@ describe("a body thrown down the stairs to the corridor at Alchemia's P-1 level 
   });
 });
 
+describe("a body carried by the car into P-1's walls at Alchemia (G-1220, G-1217)", () => {
+  const sim = Simulation.create({ seed: 1, crowd: "off", traffic: "off" });
+  teleportPlayer(sim, ground(414, 10));
+  sim.step();
+  const world = strikeWorld({ streamer: sim.streamer, world: sim.world } as unknown as SimContext);
+  const index = solidIndexOf(sim.world);
+  const inside = (p: { x: number; y: number; z: number }): number =>
+    index.collidersNear(p.x, p.z, p.x, p.z).filter((c) => overCollider(c, p.x, p.z, -0.05) && c.box.min.y < p.y + 0.3 && colliderTop(c, p.x, p.z) > p.y - LYING + 0.1).length;
+  const from = (x: number, z: number, dx: number, dz: number, kind: StrikeKind, kmh: number): StrikePlan[] =>
+    [1, 2, 3].map((seed) => throwFrom(world, { x, y: sinkHeightAt(sim.streamer.ground, x, z, Infinity), z }, dx, dz, kind, kmh, seed));
+
+  it("east past a pillar 5 cm off the east wall stays on P-1's floor this side of it (median of seeds 1..3)", () => {
+    // The wall's west face is at x 435.6, the pillar before it at 435.05..435.55; past it the ground at -3.6.
+    for (const [kind, kmh] of [
+      ["wrap", 30],
+      ["roof", 40],
+    ] as const) {
+      const ps = from(434, 40, 1, 0, kind, kmh);
+      const why = `${kind} ${kmh} km/h: ${say(ps)}`;
+      expect(median(ps.map((p) => p.rest.at.x)), why).toBeLessThan(435.6);
+      expect(median(ps.map((p) => p.rest.at.y - LYING)), why).toBeLessThan(-6);
+      expect(median(ps.map((p) => inside(p.rest.at))), why).toBe(0);
+    }
+  });
+
+  it("south-west into the corner of the west wall, a cross wall and a pillar rests clear of them (median of seeds 1..3)", () => {
+    // The west wall's east face is at x 400.4, the cross wall at z 44.0..44.4, the pillar at x 400.45..400.95 from z 44.5.
+    for (const [kind, kmh] of [
+      ["somersault", 50],
+      ["roof", 40],
+    ] as const) {
+      const ps = from(401.5, 45, -Math.SQRT1_2, -Math.SQRT1_2, kind, kmh);
+      const why = `${kind} ${kmh} km/h: ${say(ps)}`;
+      expect(median(ps.map((p) => p.rest.at.x)), why).toBeGreaterThan(400.4);
+      expect(median(ps.map((p) => inside(p.rest.at))), why).toBe(0);
+    }
+  });
+});
+
 describe("a body thrown down the stairs of Shinsekai A's metro pavilion (G-1213)", () => {
   const sim = Simulation.create({ seed: 1, crowd: "off", traffic: "off" });
   teleportPlayer(sim, ground(74, 16.9));

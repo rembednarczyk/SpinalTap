@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1217 Potrącone ciało drga między pchnięciami dwóch sąsiednich brył przy ścianie P-1 i kończy w obrysie bryły
+- Ważność: S4 · Zasięg: rzuty przy ścianie P-1 ok. (400,65; z 40-44,5)
+- Opis: Z v1574 (runda 2): rzut 401,5,45, kierunek a5, 50 km/h, somersault: ciało drga między dwoma pchnięciami ściany (kolejne bryły wypychają je na przemian) i spoczywa na posadzce -6,17 w obrysie bryły. Drgania są w r1 G-1205 i według kodu ściany najpewniej na main. Wypychanie po kolei po bryłach bez łącznego rozwiązania (Gauss-Seidel).
+- Status: naprawione (11.12, #1586 scalony); wcześniej: naprawione (#1586); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut 401,5,45 a5 50 km/h somersault, ziarna 3: spoczynek poza bryłą, bez skoku pozycji ponad 0,5 m na krok
+
+### G-1220 Kolejne wypchnięcia przepychają ciało przez wschodnią ścianę P-1 obok filaru w Alchemii
+- Ważność: S3 · Zasięg: rzuty przy filarze ściany P-1, Alchemia ok. 434,40 (także na main)
+- Opis: Z G-1213 (#1580): seria wypchnięć z brył przesuwa ciało za wschodnią ścianę P-1 obok filaru; rodzina G-1217 i G-1214. Zastane na main.
+- Status: naprawione (11.12, #1586 scalony); wcześniej: naprawione (#1586); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut sondy G-1213 przy 434,40, ziarna 3: spoczynek po tej samej stronie ściany P-1 co start
+
 ### G-1218 Trafienie w strop może zostać wzięte za ścianę przez zaokrąglenie (u-0,3)+0,3 > u w hitCeiling i hitWall
 - Ważność: S4 · Zasięg: rzuty autem w górę pod stropem (teoretyczne, 0/1156 trafień w sondzie v1574)
 - Opis: Z v1574 (runda 2): hitCeiling ustawia p.y = under - CROWN, a hitWall liczy high = p.y + CROWN; przy (u-0,3)+0,3 > u (ok. 1,6% wartości na siatce 0,01) strop wypada jako ściana i ciało jest wypychane w bok do krawędzi płyty. Wprowadzone w #1574, dotąd 0 wystąpień. Poprawka: porównanie z tolerancją.

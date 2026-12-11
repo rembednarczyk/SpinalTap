@@ -152,26 +152,27 @@ export const planStrike = (s: StrikeStart, world: StrikeWorld): StrikePlan => {
   const push = v3(s.push.x, 0, s.push.z);
   const startY = s.at.y + PEDESTRIAN.com;
   const lift = v3(s.at.x + s.carVel.x * l.carry, s.at.y + l.height, s.at.z + s.carVel.z * l.carry);
-  // Carried by the car: its velocity on the ground, rising from the centre's height to the launch's.
-  for (let t = 0; t < l.carry; t += SAMPLE) {
-    const k = t / l.carry;
-    track.push({ t, at: v3(s.at.x + s.carVel.x * t, lerp(startY, lift.y, k), s.at.z + s.carVel.z * t) });
-  }
+  // Carried by the car: its velocity on the ground, rising from the centre's height to the launch's, till a wall stops it.
+  const carriedAt = (t: number): Vec3 =>
+    t < l.carry ? v3(s.at.x + s.carVel.x * t, lerp(startY, lift.y, t / l.carry), s.at.z + s.carVel.z * t) : l.carry > 0 ? lift : v3(s.at.x, startY, s.at.z);
+  const carry = carried(s, l.carry, carriedAt, world);
+  for (let t = 0; t < carry; t += SAMPLE) track.push({ t, at: carriedAt(t) });
   for (const p of l.parts) {
     const t = l.carry * p.k;
+    if (t > carry) continue;
     hits.push({ t, part: p.part, at: v3(s.at.x + s.carVel.x * t, s.at.y + p.y, s.at.z + s.carVel.z * t), dir: push, speed: s.speed });
   }
   const vel = { x: push.x * l.along + s.out.x * l.side, y: l.up, z: push.z * l.along + s.out.z * l.side };
-  const launch = { at: l.carry > 0 ? lift : v3(s.at.x, startY, s.at.z), vel: { ...vel } };
+  const launch = { at: carriedAt(carry), vel: { ...vel } };
   const mu = lerp(MU.from, MU.to, s.draw());
-  const fly = flyAndSlide(launch.at, vel, l.carry, mu, world, track, hits);
+  const fly = flyAndSlide(launch.at, vel, carry, mu, world, track, hits);
   const yaw = Math.atan2(fly.dir.x, fly.dir.z) + (s.draw() - 0.5) * 1.2;
-  const flight = fly.landT - l.carry;
+  const flight = fly.landT - carry;
   return {
     kind: s.kind,
     track,
     hits,
-    launchT: l.carry,
+    launchT: carry,
     landT: fly.landT,
     rest: { at: fly.at, yaw, t: fly.restT },
     launch,
@@ -180,6 +181,23 @@ export const planStrike = (s: StrikeStart, world: StrikeWorld): StrikePlan => {
     spin: s.kind === "somersault" && flight > 0 ? (2 * Math.PI) / flight : l.spin,
     taken: l.along,
   };
+};
+
+/**
+ * How long the car carries the body (G-1220, G-1217): `most`, or till the body on it meets a solid in the car's way, stepped
+ * as the flight is (a swept circle, Ericson's conservative advancement). The car pins it to the wall there and it is
+ * launched from the last step clear of it: carried on through, it came off inside a pillar or past a wall, and the pushes
+ * out of solids too close together for it, one after another, sent it out through the wall's far side.
+ */
+const carried = (s: StrikeStart, most: number, at: (t: number) => Vec3, world: StrikeWorld): number => {
+  const steps = Math.ceil(most / DT - 1e-9);
+  for (let i = 1; i <= steps; i++) {
+    const t = Math.min(most, i * DT);
+    const p = at(t);
+    const out = world.wall(p.x, p.z, BODY_R, p.y - LYING, p.y + CROWN);
+    if (out && out.x * s.carVel.x + out.z * s.carVel.z < 0) return (i - 1) * DT;
+  }
+  return most;
 };
 
 interface Flown {
