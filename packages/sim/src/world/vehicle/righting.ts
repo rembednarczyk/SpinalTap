@@ -251,6 +251,26 @@ const sweeps = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting, lay
   return false;
 };
 
+/**
+ * At the end of its turn `r` it stands on its wheels, its floor clear of the ground (G-1203 round 2):
+ * its floor's points at rest over the spot, read as `groundContacts` reads them (its rows across
+ * whole), no deeper than `FLOOR_CLEAR` in the ground. `fitsAt` reads the ground round its outline (its
+ * corners and the middles of its sides), so a ridge 0.3 m high under its floor between those reads
+ * passed it: set down with the wheels of one side on the ridge and its floor 0.05 m in it, it slid back
+ * onto its floor and was turned again, 2-4 times in 16 s. A spawn's check of the body's own shape at
+ * the spot before it is put there (as `clearOfSolids` does for the solids), against the height field
+ * with the points the body meets the ground with (G-1198's `SPACING`). Unlike a check of the box
+ * alone, the floor's height over the ground at rest (`DRIVE_OVER`) is the body's: what fits under it
+ * (a kerb) does not reject the spot.
+ */
+const standsAt = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting): boolean => {
+  const pos = v3(car.pos.x + r.shift.x, r.ground + restHeight(spec) / r.n.y, car.pos.z + r.shift.z);
+  return bodyUnder(car.model, spec, { pos, q: r.to }, g, false, true) <= FLOOR_CLEAR;
+};
+
+/** How deep its floor at rest may go into the ground of a spot it is set down on (m): a hair, for the ground's curve under its length. */
+const FLOOR_CLEAR = 0.02;
+
 /** A spot it may turn upright at: the plane there, its level shift, the first of the search's relaxations it fits in, and its cost, the way there with a change of level, up or down, counting as far as the level way. */
 type Spot = { ground: number; n: V3; shift: V3; tier: number; cost: number };
 
@@ -286,10 +306,11 @@ const spotsIn = (car: CarState, spec: BodySpec, g: CarGround, yaw: number, near:
 /**
  * Its turn back onto its wheels, sought in its `step`th step of seeking (G-1198 round 2): to the
  * nearest spot that fits (the search relaxed in turn until one does, those with a solid on the way last
- * of all) whose turn does not sweep its body through the ground, each spot read once, in the first
- * relaxation it fits in; past `SWEEP.reads` turns read, or with none clear, to the nearest spot that fits
- * (as before); with none, where it lies, on the ground under its centre. Null while it seeks on. The reads are spread over steps (time slicing, as a
- * game's path search amortised over frames): `SWEEP.perStep` a step, those before this step's passed
+ * of all) whose turn does not sweep its body through the ground and where it stands (`standsAt`),
+ * each spot read once, in the first relaxation it fits in; past `SWEEP.reads` turns read, or with none
+ * clear, to the nearest spot that fits (as before); with none, where it lies, on the ground under its
+ * centre. Null while it seeks on. The reads are spread over steps (time slicing, as a game's path
+ * search amortised over frames): `SWEEP.perStep` a step, those before this step's passed
  * over as read (none of them was clear, or it would turn already). Unlike a search whose progress is
  * kept between frames, the step alone tells where it is (the seconds it has lain, saved), so a loaded
  * game seeks on as the saved one does.
@@ -319,7 +340,7 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
       if (i >= first + SWEEP.perStep) return null;
       lay ??= Math.max(0, bodyUnder(car.model, spec, car, g, toWorld(car.q, UP).y < UPRIGHT));
       const turn = turnOnto(car, spec, yaw, spot);
-      if (!sweeps(car, spec, g, turn, lay)) return turn;
+      if (!sweeps(car, spec, g, turn, lay) && standsAt(car, spec, g, turn)) return turn;
     }
   }
   return turnOnto(car, spec, yaw, nearest ?? { ...planeAt(g, car.pos.x, car.pos.z, car.pos.y), shift: v3(0, 0, 0) });
