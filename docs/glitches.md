@@ -3032,14 +3032,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: wezwanie policji daleko od gracza, zapis i wczytanie w kroku wezwania: hash jednostek i pozycje radiowozów po 120 i 600 krokach równe grze ciągłej, ziarna 3, 404 i trzecie
 - Przyczyna (g1211, 10.12): pozycje radiowozów różnią się przez ruch uliczny poza zapisem (ADR-0050; tak samo bez wezwania, ziarna 3 i 404; stateHash równy), a jednostka w akcji ginie po wczytaniu, bo session.police nie jest zapisywane (ADR-0116, odstępstwo etapu 5a odłożone do 5b). Wstrzyknięcie session.police po wczytaniu daje 0 różnic jednostek w 600 krokach (ziarna 3, 17, 404). Część o ruchu ulicznym zamierzona; test przyjęcia zawężony do session.police i encji police po 120 i 600 krokach, bez radiowozów z rozkładu. Poboczne: zapis po teleportPlayer przed pierwszym krokiem (ziarno 17) daje inny stateHash przez 210 kroków, niezbadane.
 
-### G-1216 Wypchnięcie z dużej płyty, w którą ciało weszło od spodu, przesuwa je o kilka metrów w bok
-- Ważność: S4 · Zasięg: rzuty autem pod płytą, w którą ciało weszło od spodu (wypchnięcie z płyty); garaż P-1, parter Alchemii
-- Opis: Z v1574 (runda 1): wypchnięcie z dużej płyty, w którą ciało weszło od spodu, może przesunąć je o kilka metrów w bok. Zastane na main. Strop w locie (G-1205, #1574) zatrzymuje ciało pod płytą w locie w górę, ale wypchnięcie z bryły po wejściu od spodu zostaje.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzut 100 km/h pod płytą 1. piętra Alchemii (429,25) i w garażu P-1: przesunięcie przy wypchnięciu z płyty najwyżej 0,5 m
-- Odtwarza się na main 3ce04d01: 100 km/h pod 1. piętrem Alchemii 4/3000 rzutów z wypchnięciem z płyty > 0,5 m (do 4,61 m: 419,30 a7 somersault s116; 419,20 a7 roof s114, somersault s115, s117), P-1 0/2400 (najwięcej 0,24 m). Mechanizm inny niż w opisie: ciało ląduje na płycie 424,2-427,8 x 12,3-22,7 (y 1,41..1,56) 0,39 m pod stropem 1. piętra (spód 1,95), leżące ciało 0,45 m się nie mieści, wall wypycha je z płyty w bok do krawędzi stropu.
-
 ### G-1219 Ślizg potrąconego wspina się po skosie stromszym niż 0,5 m/m w wykopie W-3
 - Ważność: S4 · Zasięg: rzuty w wykop W-3, np. 2484,414,6; 2499,429; 2474,424 (także na main)
 - Opis: Z G-1213 (#1580): w przeglądzie wykopów W-3 ciało w ślizgu wspina się po skosie powyżej 0,5 m/m; klasa G-1197. Zastane na main.
@@ -3191,6 +3183,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: test, który pada na mutacjach up, width i step w FOOT: chodzący stoi na gzymsie przy ścianie i na wąskim wierzchu ze stopniem obok
+
+### G-1248 Punkty toru potrąconego w bryle przy rampie P-1 i w W-3 przy spoczynku poza bryłą
+- Ważność: S4 · Zasięg: rzuty r2 przy rampie P-1 Alchemii (414,-10 a3 50 roof; 414,10 a1 70 i a2 100 somersault), 4 rzuty w W-3 z sondy v1627; także na main
+- Opis: Z G-1216 (#1627) i v1627: 1-3 punkty toru lotu albo ślizgu leżą w bryle, choć spoczynek jest poza nią. Przy rampie P-1 to pewnie okolica G-1221 (stopnie przykrycia rampy). W Alchemii sonda v1627 widzi też 2 wypchnięcia > 0,5 m (miejsca niezapisane). Wszystko zastane na main ce331919.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzuty 414,-10 a3 50 km/h roof i 414,10 a1 70 / a2 100 somersault oraz 4 rzuty W-3 z sondy scratchpad/v1627: żaden punkt toru w bryle
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
