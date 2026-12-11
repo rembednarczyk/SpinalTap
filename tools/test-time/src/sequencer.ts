@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
 import { type SplitTimes, SPLIT_TIMES_PATH, readSplitTimes, splitByTime } from "./split.ts";
@@ -36,13 +37,18 @@ export default class TimeSequencer extends BaseSequencer {
       return super.shard(files);
     }
     const items = files.map((spec) => ({ key: `${this.path(spec)}\0${spec.project.name}`, path: this.path(spec) }));
-    const split = splitByTime(items, times.files, shard.count);
+    // Removed files keep their place in the split (`splitByTime`): a time, not in this run and not on
+    // the disk. A file left out of this run (`vitest related`, a filter) is still on the disk.
+    const run = new Set(items.map((item) => item.path));
+    const gone = Object.keys(times.files).filter((path) => !run.has(path) && !existsSync(resolve(this.ctx.config.root, path)));
+    const split = splitByTime(items, times.files, shard.count, gone);
     const mine = files.filter((_, i) => split.shardOf[i] === shard.index - 1);
     const s = (ms: number): string => (ms / 1000).toFixed(1);
     this.ctx.logger.log(
       `Shard ${shard.index}/${shard.count} by recorded times (ADR-0109): ${mine.length} of ${files.length} files, ` +
         `estimated ${s(split.loads[shard.index - 1]!)} s of file time (shards ${split.loads.map(s).join(" / ")} s); ` +
-        `${split.unknown} file(s) without a time at the median ${s(split.estimateMs)} s; times of ${times.runs.length} run(s) of main.`,
+        `${split.unknown} file(s) without a time by the hash of the path, at the median ${s(split.estimateMs)} s; ` +
+        `${split.gone} removed file(s) kept their place; times of ${times.runs.length} run(s) of main.`,
     );
     return mine;
   }

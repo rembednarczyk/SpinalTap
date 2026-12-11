@@ -22,7 +22,7 @@ export interface SplitTimes {
 
 export const SPLIT_TIMES_PATH = "tools/test-time/data/file-times.json";
 
-/** Median of the known times: the estimate of a file with no time (new or renamed). 0 without any time. */
+/** Median of the known times: the estimate of a file with no time (new or renamed) in the shard's sum. 0 without any time. */
 export const estimateMs = (times: Readonly<Record<string, number>>): number => {
   const v = Object.values(times).sort((a, b) => a - b);
   if (v.length === 0) return 0;
@@ -39,34 +39,79 @@ export interface SplitItem {
 export interface Split {
   /** Shard of each item, 0-based, in the order of the items given. */
   readonly shardOf: readonly number[];
-  /** Estimated ms of each shard. */
+  /** Estimated ms of each shard: the items' times, the ones with no time at the estimate. */
   readonly loads: readonly number[];
-  /** Items with no recorded time, placed with the estimate. */
+  /** Items with no recorded time, placed by the hash of their key. */
   readonly unknown: number;
+  /** Removed files (a time, no file) that kept their place in the LPT. */
+  readonly gone: number;
   readonly estimateMs: number;
 }
 
+/** Ties by key, so the order of the items given does not matter. */
+const byKey = (a: { readonly key: string }, b: { readonly key: string }): number => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+
 /**
- * LPT: items sorted by time, longest first, ties by key; each goes to the shard with the least load,
- * then the fewest files (files of 0 ms still spread), then the lowest shard. The order of `items`
- * does not change the split.
+ * Shard of a file with no time: rendezvous (highest random weight) hashing, Thaler and Ravishankar
+ * 1996: the shard whose hash with the key is highest. It depends on the key and the count alone, so
+ * a new file moves no other one, and a fifth shard would take only about a fifth of these files.
  */
-export const splitByTime = (items: readonly SplitItem[], times: Readonly<Record<string, number>>, count: number): Split => {
+export const hashShard = (key: string, count: number): number => {
+  let best = 0;
+  let top = -1;
+  for (let s = 0; s < count; s++) {
+    const h = Number.parseInt(createHash("sha1").update(`${s}\0${key}`).digest("hex").slice(0, 13), 16);
+    if (h > top) [best, top] = [s, h];
+  }
+  return best;
+};
+
+/**
+ * LPT over the items with a recorded time: sorted by time, longest first, ties by key; each to the
+ * shard with the least load, then the fewest files (files of 0 ms still spread), then the lowest
+ * shard. The order of `items` does not change the split.
+ *
+ * Only the recorded times decide where a timed file goes (B3c6a, #1577: two new files at the median
+ * moved 488-605 of 1345 files and their first tests paid a cold worker):
+ * - a file with no time (new or renamed) goes by `hashShard`, after the LPT and outside it
+ *   (Knapsack Pro's regular mode leaves such files to the end, too);
+ * - `gone` names removed files (a time, no file): each keeps its place in the LPT and is left out
+ *   of the shards, so the files after it stay where they were (one removal moved 116-874 files).
+ *   A path of `gone` that is an item or has no time changes nothing.
+ */
+export const splitByTime = (
+  items: readonly SplitItem[],
+  times: Readonly<Record<string, number>>,
+  count: number,
+  gone: readonly string[] = [],
+): Split => {
   if (!Number.isInteger(count) || count < 1) throw new Error(`shard count must be a positive integer, got ${count}`);
   const estimate = estimateMs(times);
-  const timed = items.map((item, i) => ({ i, key: item.key, ms: times[item.path] ?? estimate, known: item.path in times }));
-  const order = [...timed].sort((a, b) => b.ms - a.ms || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-  const loads = new Array<number>(count).fill(0);
+  const present = new Set(items.map((item) => item.path));
+  const ghosts = [...new Set(gone)].filter((path) => path in times && !present.has(path)).map((path) => ({ i: -1, key: path, ms: times[path]! }));
+  const timed = items.flatMap((item, i) => (item.path in times ? [{ i, key: item.key, ms: times[item.path]! }] : []));
+  const order = [...timed, ...ghosts].sort((a, b) => b.ms - a.ms || byKey(a, b));
+  const lpt = new Array<number>(count).fill(0);
   const sizes = new Array<number>(count).fill(0);
+  const loads = new Array<number>(count).fill(0);
   const shardOf = new Array<number>(items.length).fill(0);
   for (const t of order) {
     let best = 0;
-    for (let s = 1; s < count; s++) if (loads[s]! < loads[best]! || (loads[s] === loads[best] && sizes[s]! < sizes[best]!)) best = s;
-    loads[best]! += t.ms;
+    for (let s = 1; s < count; s++) if (lpt[s]! < lpt[best]! || (lpt[s] === lpt[best] && sizes[s]! < sizes[best]!)) best = s;
+    lpt[best]! += t.ms;
     sizes[best]!++;
+    if (t.i < 0) continue;
+    loads[best]! += t.ms;
     shardOf[t.i] = best;
   }
-  return { shardOf, loads, unknown: timed.filter((t) => !t.known).length, estimateMs: estimate };
+  let unknown = 0;
+  items.forEach((item, i) => {
+    if (item.path in times) return;
+    shardOf[i] = hashShard(item.key, count);
+    loads[shardOf[i]]! += estimate;
+    unknown++;
+  });
+  return { shardOf, loads, unknown, gone: ghosts.length, estimateMs: estimate };
 };
 
 /**
