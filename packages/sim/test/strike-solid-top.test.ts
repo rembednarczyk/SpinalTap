@@ -89,4 +89,20 @@ describe("a body thrown by the ramp down to Alchemia's P-1 (G-1205)", () => {
       expect(median(rests.map(inside)), say).toBe(0);
     }
   });
+
+  it("carried into a building's wall by the roof, never inside a solid on its way nor at rest (G-1214)", () => {
+    // The register's throws of the G-1205 sweep: carried on through the wall, the body was launched inside the building and pushed into the low prism beside it.
+    const cases = [
+      [354, -20, -1, 0, 50, 8],
+      [354, 40, Math.SQRT1_2, Math.SQRT1_2, 30, 6],
+    ] as const;
+    for (const [x, z, dx, dz, kmh, seed] of cases) {
+      const plan = throwFrom(x, z, dx, dz, "roof", kmh, seed);
+      const r = plan.rest.at;
+      const say = `${x},${z} s${seed}: rest ${r.x.toFixed(2)},${r.y.toFixed(2)},${r.z.toFixed(2)}`;
+      const into = plan.track.filter((p) => inside(p.at) > 0).map((p) => p.t.toFixed(3));
+      expect(into, `${say}; in a solid at t ${into.join(" ")}`).toEqual([]);
+      expect(inside(r), say).toBe(0);
+    }
+  });
 });
