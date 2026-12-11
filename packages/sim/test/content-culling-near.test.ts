@@ -2,7 +2,7 @@ import { VEHICLE_SIZE, segmentDistance } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { CAR_PARK_ROOM, byCar, byParkedCar } from "../src/content/barrier-room";
 import { byLane, parkedCars } from "../src/content/parked-cars";
-import { gameClearance, gameReach, nearGame } from "../src/content/street-props";
+import { gameActorsNear, gameClearance, gameReach, nearGame } from "../src/content/street-props";
 import { TRAFFIC_ROUTES, projectOn } from "../src/content/traffic";
 import { distanceToRect } from "../src/content/world-map";
 
@@ -103,6 +103,18 @@ describe("culled near tests as the full scan (ADR-0114 E1b)", () => {
     // Both answers among the probes, or the test proves nothing.
     expect(near).toBeGreaterThan(probes / 10);
     expect(probes - near).toBeGreaterThan(probes / 10);
+  });
+
+  it("gameActorsNear: every character's place, asked at it or at its reach's edge along each axis (ADR-0115 B3c6d1c)", () => {
+    const places = gameClearance().actors;
+    expect(places.length).toBeGreaterThan(50);
+    const has = (got: readonly P[], a: P): boolean => got.some((q) => q.x === a.x && q.z === a.z);
+    for (const a of places) {
+      expect(has(gameActorsNear(a.x, a.z, 0), a), `${a.x},${a.z} at it`).toBe(true);
+      for (const [dx, dz] of [[1.29, 0], [-1.29, 0], [0, 1.29], [0, -1.29]] as const) {
+        expect(has(gameActorsNear(a.x + dx, a.z + dz, 1.3), a), `${a.x},${a.z} from ${dx},${dz}`).toBe(true);
+      }
+    }
   });
 
   it("byLane: the lanes cars drive, not the deliveries'", () => {
