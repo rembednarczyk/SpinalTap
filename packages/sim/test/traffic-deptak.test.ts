@@ -136,7 +136,7 @@ describe("the cars at the deptak's south mouth (T-324)", () => {
     expect(v.vehicle!.s).toBeGreaterThan(8);
   });
 
-  it("takes a vehicle reaching its lane's end in view off the street when the route it runs on into is not whole, not on into it (ADR-0115 B3c6b2)", async () => {
+  it("never takes a vehicle reaching its lane's end in view off the street, even when the route it runs on into is not whole (ADR-0115 B3c6d2, k1583 D6)", async () => {
     // The city's net, but the ring south of the deptak not whole (its tiles out, over part of the map's).
     const full = trafficNet();
     const ringRoute = TRAFFIC_ROUTES.findIndex((r) => r.ring);
@@ -145,9 +145,13 @@ describe("the cars at the deptak's south mouth (T-324)", () => {
     vi.resetModules();
     const over = (await import("../src")) as typeof Sim;
     const { sim, arrived, at } = toTheSeam(over.Simulation, over.ground);
-    for (let t = 0; t < 30; t++) sim.step();
-    // Gone in her view as a guest leaving the ring of tiles, not on into the ring as one.
-    expect([...sim.world].find((e) => e.id === arrived), `arrived at step ${at}`).toBeUndefined();
+    for (let t = 0; t < 60 * 4; t++) sim.step();
+    // On round the ring as a guest, as over the whole city: the traffic's ring holds the route it runs on into whole
+    // `LOAD_AHEAD` before her (B3c6d2), and one not whole is read as such, a ghost's error naming it in the game, never
+    // a vehicle gone in her view at a junction where the street goes on (G-1008).
+    const v = [...sim.world].find((e) => e.id === arrived);
+    expect(v?.vehicle?.route, `arrived at step ${at}`).toBe(ringRoute);
+    expect(v!.vehicle!.guest).toBe(true);
   });
 });
 
