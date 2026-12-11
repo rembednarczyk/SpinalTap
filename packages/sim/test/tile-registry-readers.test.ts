@@ -16,6 +16,14 @@ import { SET_PIECES, clearedBuilding, clearedBy } from "../src/content/cleared-b
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { INDEX, NOT_LOADED, content, enterQuay, load, overRegistry } from "./fixtures/tile-registry";
 import { MapTileRegistry } from "../src/content/lublin/tiles";
+import type * as Sim from "../src";
+import type * as Plan from "../src/content/lublin/ground-plan";
+import type * as Terrain from "../src/content/lublin/terrain";
+import type * as MapChunks from "../src/content/lublin/map-chunks";
+import { GroundField, WORLD_CHUNKS, WORLD_METRO } from "../src";
+import { cityGroundPlan } from "../src/content/lublin/ground-plan";
+import { groundY } from "../src/content/lublin/terrain";
+import { type GroundChunk, GroundChunks } from "../src/world/ground-plan";
 
 /**
  * The whole city's readers over the registry of the map tiles round the start (ADR-0115 B3c2): the quay's four tiles
@@ -159,5 +167,91 @@ describe("the whole city's readers over the map tiles' registry (ADR-0115 B3c2)"
     const every = SET_PIECES.flatMap((s) => s.blocks());
     for (const c of MAP_CHUNKS) for (const b of c.buildings) expect(clearedBuilding(b), b.id).toBe(clearedBy(every, CLEARED_BUILDINGS, b));
     expect(SET_PIECES.map((s) => MAP_REACH.near(s.site, 0).map((c) => c.id))).toEqual([["nabrzeze-0-1", "nabrzeze-1-1"], ["krakowskie-2-0", "krakowskie-2-1"]]);
+  });
+});
+
+/*
+ * The simulation's ground and the content's ground height over the tiles round a point (ADR-0115 B3c6d1): the ground
+ * knows the city's chunks by a baked plan (`ground-plan.generated.ts`) and reads a chunk's terrain and decks when a
+ * lookup first comes to it, so it is made with the quay's chunks ghosts; a lookup there is an error naming the chunk,
+ * every time until the tiles are in (k1498: a failed read keeps nothing), then the city's. `groundY` finds the chunk
+ * under a point by the chunks' grid, as `chunkAt`, not by a pass over every chunk.
+ */
+
+/** The decks a chunk's ground looked in on main: its own, then every other chunk's whose box reaches its bounds (`decksReaching`). */
+const decksReaching = (chunks: readonly GroundChunk[], chunk: GroundChunk): readonly unknown[] | undefined => {
+  const b = chunk.bounds;
+  const own = chunk.decks ?? [];
+  const seen = new Set(own);
+  const out = [...own];
+  for (const c of chunks) {
+    for (const d of c.decks ?? []) {
+      if (seen.has(d) || d.box.minX > b.maxX || d.box.maxX < b.minX || d.box.minZ > b.maxZ || d.box.maxZ < b.minZ) continue;
+      seen.add(d);
+      out.push(d);
+    }
+  }
+  return out.length === 0 ? undefined : out;
+};
+
+/** Points of the start's tiles (the clinic, the deptak, the castle's bridge) and of the quay (its decks, the quay, off every chunk east). */
+const HELD = [[319.6, -64.9], [560, -83], [736, 160], [745, 172], [1076, 161]] as const;
+const QUAYS = [[2430, 257], [2450, 180], [2520, 420], [2800, 400]] as const;
+const lookups = (field: GroundField, points: readonly (readonly [number, number])[]) =>
+  points.map(([x, z]) => [field.heightAt(x, z), field.heightAt(x, z, 0), field.onLowDeck(x, z), field.ceilingAt(x, z, -50), field.slopeAt(x, z)]);
+
+describe("the simulation's ground over the map tiles' registry (ADR-0115 B3c6d1)", () => {
+  it("is made over the tiles round the start reading no chunk, answers in them as the city's, and on the quay once its tiles are in", async () => {
+    const cuts = [...WORLD_METRO.flatMap((s) => s.entrances.map((e) => e.cut)), ...WORLD_CHUNKS.flatMap((c) => c.cuts ?? [])];
+    const vaults = WORLD_CHUNKS.flatMap((c) => c.vaults ?? []);
+    const city = new GroundField(WORLD_CHUNKS, cuts, vaults);
+    const registry = overRegistry();
+    const sim = (await import("../src")) as typeof Sim;
+    const plan = (await import("../src/content/lublin/ground-plan")) as typeof Plan;
+    const chunks = sim.WORLD_CHUNKS;
+    const field = new sim.GroundField(chunks, cuts, chunks.flatMap((c) => c.vaults ?? []), plan.cityGroundPlan(chunks));
+    expect([field.hasTerrain, field.maxHeight, field.rayStep]).toEqual([city.hasTerrain, city.maxHeight, city.rayStep]);
+    expect(lookups(field, HELD)).toEqual(lookups(city, HELD));
+    // On the quay: its chunk named, again on the second lookup; the bridges' decks (some on the quay) likewise.
+    for (const [x, z] of QUAYS) for (let k = 0; k < 2; k++) expect(() => field.heightAt(x, z), `${x},${z}`).toThrow(NOT_LOADED);
+    expect(() => field.bridges).toThrow(NOT_LOADED);
+    enterQuay(registry);
+    expect(lookups(field, [...HELD, ...QUAYS])).toEqual(lookups(city, [...HELD, ...QUAYS]));
+    expect(field.bridges.length).toBe(city.bridges.length);
+    expect(field.decksNear(2400, 240, 2460, 280)).toEqual(city.decksNear(2400, 240, 2460, 280));
+  });
+
+  it("gives each chunk the decks the pass over every chunk gave, from the chunks the plan's boxes name", () => {
+    const cuts = [...WORLD_METRO.flatMap((s) => s.entrances.map((e) => e.cut)), ...WORLD_CHUNKS.flatMap((c) => c.cuts ?? [])];
+    const shafts = cuts.map((c): GroundChunk => ({ bounds: c.bounds }));
+    const all = [...shafts, ...WORLD_CHUNKS];
+    const lazily = new GroundChunks(WORLD_CHUNKS, shafts, cityGroundPlan(WORLD_CHUNKS));
+    let reached = 0;
+    all.forEach((c, i) => {
+      const want = decksReaching(all, c);
+      expect(lazily.decksOf(i), String(i)).toEqual(want);
+      if ((want?.length ?? 0) > (c.decks?.length ?? 0)) reached++;
+    });
+    // Some chunks and shafts look in a neighbour's decks.
+    expect(reached).toBeGreaterThan(2);
+  });
+
+  it("finds the chunk under a point by the chunks' grid, reading the bounds of those round it alone", async () => {
+    const seen: string[] = [];
+    const watched = CITY.chunks.map((c) => new Proxy(c, { get: (t, k) => (k === "bounds" && seen.push(c.id), Reflect.get(t, k)) }));
+    setLublinTables({ ...CITY, chunks: watched });
+    vi.resetModules();
+    const terrain = (await import("../src/content/lublin/terrain")) as typeof Terrain;
+    const map = (await import("../src/content/lublin/map-chunks")) as typeof MapChunks;
+    for (const [x, z] of [...HELD, ...QUAYS]) {
+      // The first lookup lays the terrain and the decks round the point (they read the bounds near it); the second, the ground's own.
+      expect(terrain.groundY(x, z), `${x},${z}`).toBe(groundY(x, z));
+      seen.length = 0;
+      expect(terrain.groundY(x, z), `${x},${z}`).toBe(groundY(x, z));
+      // The bounds of the chunks whose box meets the point's 16 m cell, no more.
+      const cell = { minX: Math.floor(x / 16) * 16, maxX: Math.floor(x / 16) * 16 + 16, minZ: Math.floor(z / 16) * 16, maxZ: Math.floor(z / 16) * 16 + 16 };
+      const near = new Set(map.MAP_REACH.near(cell, 0).map((c) => c.id));
+      expect([...new Set(seen)].filter((id) => !near.has(id)), `${x},${z}`).toEqual([]);
+    }
   });
 });

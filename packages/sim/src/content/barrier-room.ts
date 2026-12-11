@@ -1,7 +1,8 @@
 import { type GroundPoint, SpatialHash, type StreetPropItem, VEHICLE_SIZE, doorLayout } from "@seki/core";
 import { ACTIVITY_SPOTS } from "./activity-spots";
 import { CAPSULE_DOOR } from "./capsule-room";
-import { CROWD_SPOTS, crowdLanes } from "./crowd";
+import { CROWD_SPOTS, crowdLanesOf } from "./crowd";
+import { CROWD_LANE_OVERHANG } from "./crowd-reach.generated";
 import { furnitureClearance, furnitureClearanceWithout } from "./furniture-index";
 import { FURNITURE_ROOM, lampHost } from "./lamp-hosts";
 import { S7_DOORS } from "./interiors";
@@ -61,10 +62,15 @@ export const pointsOf = (flat: readonly number[]): Pt[] => {
   return out;
 };
 
-/** The crowd's lanes as a grid of segments, made on the first barrier tested (ADR-0114 E1b). */
-const crowdGrid = lazy(() => {
+/**
+ * A chunk's crowd lanes as a grid of segments, made the first time a barrier near it is tested (ADR-0115 B3c6d1): the
+ * lanes of the chunks within `CROWD_LANE_OVERHANG` (how far a lane's point lies off its chunk's bounds, baked from the
+ * lanes by `pnpm map:bake`) and the reach of a point are all that can come within that reach of it, so a barrier reads
+ * the lanes of the chunks round it and no other, and finds what the city's lanes as one grid gave.
+ */
+const crowdGridOf = perChunk((c: LublinChunkData): SegmentGrid => {
   const crowd = new SegmentGrid();
-  for (const l of crowdLanes()) {
+  for (const l of crowdLanesOf(c.id)) {
     l.points.forEach((p, k) => {
       const q = l.points[(k + 1) % l.points.length] as readonly [number, number];
       crowd.add({ x: p[0], z: p[1] }, { x: q[0], z: q[1] });
@@ -72,6 +78,10 @@ const crowdGrid = lazy(() => {
   }
   return crowd;
 });
+/** The chunks whose crowd lanes may come within a barrier's reach of a point (1 µm past the baked overhang for the last bits of the boxes). */
+const crowdChunks = chunksNearPoint(MAP_REACH, CROWD_LANE_OVERHANG + 1e-6, 8);
+/** Is (x, z) closer than `r` to a crowd lane's segment; with `across`, to one crossing that direction (`SegmentGrid.near`)? */
+const nearCrowdLane = (x: number, z: number, r: number, across?: GroundPoint): boolean => crowdChunks(x, z, r).some((c) => crowdGridOf(c).near(x, z, r, across));
 
 /** A map tile's segments of the car lanes (the deliveries' too), made the first time a barrier near it is tested (ADR-0115 B3c5c2). */
 const carGrid = perTilePieces((t) => {
@@ -297,8 +307,8 @@ export const barrierBlocked = (x: number, z: number, half = 0, dir?: GroundPoint
   inBuilding(x, z) ||
   !clearOfGame(x, z, 0.3 + half) ||
   inDoorWay(x, z, half) ||
-  crowdGrid().near(x, z, CROWD_ROOM + half, dir) ||
-  crowdGrid().near(x, z, CROWD_LINE + half) ||
+  nearCrowdLane(x, z, CROWD_ROOM + half, dir) ||
+  nearCrowdLane(x, z, CROWD_LINE + half) ||
   nearCarLane(x, z, CAR_ROOM + half) ||
   (!stepEdge && nearFlight(x, z, FLIGHT_ROOM + half, dir)) ||
   byDeck(x, z) ||

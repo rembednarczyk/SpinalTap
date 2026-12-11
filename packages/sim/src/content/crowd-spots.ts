@@ -1,0 +1,99 @@
+import type { ActivityId, Vec3 } from "@seki/core";
+import { KOI_CROWD_SPOTS } from "./interiors";
+import { againstWall } from "./lublin/places";
+import { MAP_CHUNKS } from "./lublin/sites";
+import { w3 } from "./tessen-w3/site";
+import { ground } from "./lublin/terrain";
+import { SEAT_SPOTS } from "./crowd-seats";
+import type { CrowdSpot } from "./crowd-spot";
+import { FOODHALL_CROWD, PARKING_CROWD } from "./alchemia/crowd";
+import { GALLERY_CROWD } from "./alchemia/shops";
+import { ROOF_CROWD } from "./alchemia/roof-garden";
+import { PLAZA_CROWD } from "./alchemia/front-plaza-cafe";
+import { DEPTAK_CROWD } from "./alchemia/deptak-stalls";
+import { DEPTAK_NIGHT_CROWD } from "./alchemia/deptak-night";
+import { FRONT_CROWD } from "./alchemia/front-crowd";
+import { lazyArray } from "./lazy";
+
+/**
+ * Where the crowd's residents stand (ADR-0041, ADR-0050), apart from its lanes (`crowd.ts`, which re-exports the list):
+ * at the shop fronts, the counters, the market, the quay and the street furniture.
+ */
+
+/** The chunks of Lublin that hold the market (in Alchemia, ADR-0063) and the docks (ADR-0045). */
+export const MARKET_CHUNK = "krakowskie-2-1";
+export const DOCKS_CHUNK = "nabrzeze-1-1";
+
+const EAST = Math.PI / 2;
+const WEST = -Math.PI / 2;
+const NORTH = 0;
+const SOUTH = Math.PI;
+
+const spot = (chunk: string, at: Vec3, yaw: number, does: readonly [ActivityId, ...ActivityId[]], indoor = false): CrowdSpot =>
+  indoor ? { chunk, at, yaw, does, indoor: true } : { chunk, at, yaw, does };
+
+/** The chunk of Lublin holding a point (the first one, as streaming counts). */
+const chunkOf = (x: number, z: number): string =>
+  MAP_CHUNKS.find((c) => x >= c.bounds.minX && x <= c.bounds.maxX && z >= c.bounds.minZ && z <= c.bounds.maxZ)?.id ?? "";
+
+/** A stander against the facade nearest to (x, z), facing away from it, in the chunk it ends up in. */
+const wallSpot = (x: number, z: number, does: readonly [ActivityId, ...ActivityId[]]): CrowdSpot => {
+  const w = againstWall(x, z, 0.45);
+  return spot(chunkOf(w.at.x, w.at.z), w.at, w.yaw, does);
+};
+
+const inDocks = (x: number, z: number): Vec3 => w3(x, 0, z);
+
+/**
+ * Where residents stand: at the shop fronts of the deptak and the Rynek (out of the walkers'
+ * way), at the Neon Koi counter, in the market and on the quay. Clear of the passers-by's spots
+ * and the named characters. On first use (ADR-0115 B3b3b): the stands by the walls and the
+ * furniture's seats read the map's buildings, terrain and furniture.
+ */
+export const CROWD_SPOTS: readonly CrowdSpot[] = lazyArray(() => [
+  wallSpot(300, -73, ["smoke", "phone"]),
+  wallSpot(333, -77, ["phone", "lean"]),
+  wallSpot(291, -95, ["talk"]),
+  wallSpot(326.5, -93, ["lean", "smoke"]),
+  wallSpot(344, -97, ["smoke", "phone"]),
+  wallSpot(160, -60.5, ["talk", "phone"]),
+  ...KOI_CROWD_SPOTS.map((s, i) => spot("krakowskie-2-0", s.at, s.yaw, i === 1 ? ["talk", "drink"] : i === 3 ? ["lean", "phone"] : ["drink"], true)),
+  wallSpot(536, -60, ["lean", "smoke"]),
+  wallSpot(566, -48, ["smoke", "phone"]),
+  wallSpot(604, -100, ["phone", "lean"]),
+  wallSpot(520, -60, ["smoke"]),
+  wallSpot(590, -42, ["talk", "phone"]),
+  // Alchemia's square (ADR-0063): two talking by Hana's cart, a smoker by the Arkady's landing, a few on the open square.
+  spot(MARKET_CHUNK, ground(441, 71.5), WEST, ["talk"]),
+  spot(MARKET_CHUNK, ground(442.2, 71.5), EAST, ["talk"]),
+  spot(MARKET_CHUNK, ground(440.4, 84.4), WEST, ["smoke", "lean"]),
+  spot(MARKET_CHUNK, ground(444, 64), NORTH, ["phone"]),
+  spot(MARKET_CHUNK, ground(435.5, 75.5), SOUTH, ["phone", "lean"]),
+  spot(MARKET_CHUNK, ground(445, 74.5), SOUTH, ["phone", "lean"]),
+  spot(MARKET_CHUNK, ground(439.5, 76.8), NORTH, ["talk"]),
+  spot(MARKET_CHUNK, ground(439.5, 78), SOUTH, ["talk"]),
+  spot(MARKET_CHUNK, ground(433, 107), WEST, ["smoke"]),
+  spot(MARKET_CHUNK, ground(436, 106), SOUTH, ["phone"]),
+  // In the food hall under the terrace (ADR-0074): at the counters and the shared tables.
+  ...FOODHALL_CROWD,
+  // And in its car park's P-1 under T0 (stage 4): the attendant, a technician, a guard.
+  ...PARKING_CROWD,
+  // And in the gallery's shops and at its atrium's balustrade (ADR-0093 O2).
+  ...GALLERY_CROWD,
+  // And on its green roof's benches and at the atrium's balustrade there (O4).
+  ...ROOF_CROWD,
+  spot(DOCKS_CHUNK, inDocks(2530, 444.6), WEST, ["smoke", "lean"]),
+  spot(DOCKS_CHUNK, inDocks(2585, 444.5), NORTH, ["phone"]),
+  spot(DOCKS_CHUNK, inDocks(2580, 410), NORTH, ["lean", "smoke"]),
+  spot("nabrzeze-0-1", inDocks(2484, 436), SOUTH, ["talk", "phone"]),
+  // At the street furniture (ADR-0050): benches, café gardens, kiosks, bus shelters.
+  ...SEAT_SPOTS,
+  // On the square before Alchemia's front (C5): at its kiosks, at its tables, on the fountain's rim, last.
+  ...PLAZA_CROWD,
+  // And at the deptak's kiosks and stalls on Lubartowska (C7).
+  ...DEPTAK_CROWD,
+  // And in the front's arcades, units, café and bar (ADR-0093 O5).
+  ...FRONT_CROWD,
+  // And at the yatai at the deptak's south end (22.11), last.
+  ...DEPTAK_NIGHT_CROWD,
+]);

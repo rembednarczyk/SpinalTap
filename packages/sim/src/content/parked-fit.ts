@@ -93,7 +93,8 @@ const parkable = (x: number, z: number): boolean => surfacesAt(x, z).some((s) =>
  * segments, as it measured the whole lanes before (a lane's distance is its nearest segment's, `projectOn`).
  */
 const laneGrid = perTilePieces((t) => {
-  const routes = trafficNet().routes;
+  // The use from the table's rows (ADR-0115 B3c6d1): the route of a piece may not be whole, its row always is.
+  const routes = trafficNet().rows;
   const grid = new SpatialHash<readonly Pt[]>(16);
   for (const p of t.pieces) {
     if (routes[p.route]!.use === "deliveries") continue;
