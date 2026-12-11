@@ -373,6 +373,9 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
       // Route by route (the ring holds their tiles): what each search reads, of those the ring names.
       const search = searchRoutes(RING.rows, x, z, 0, () => false);
       const both = new Set([...search, ...unitRoutes(RING.rows, beats, x, z, 0, () => false)]);
+      // The ring the loader asks for (`wanted`, used by `toEnter` and `openMapTiles(at)`) holds every tile of those routes (v1608).
+      const wanted = new Set(RING.wanted(x, z, []));
+      for (const t of RING.tilesOf(both)) if (!wanted.has(t)) outside.push(`wanted at ${x},${z}: ${t}`);
       const check = (what: string, routes: Set<number>) => {
         for (const r of taken()) if (!routes.has(r)) outside.push(`${what} at ${x},${z}: ${RING.rows[r]!.id}`);
       };
