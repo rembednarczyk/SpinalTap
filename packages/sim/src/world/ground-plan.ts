@@ -130,18 +130,32 @@ export class GroundChunks {
     return (this.flights[i] ??= flightsIn(this.decksOf(i) ?? []));
   }
 
-  /** The decks the plan lists (bridges or flights), read from their chunks in its order. */
-  planned(flight: boolean): GroundDeck[] {
-    const owners = [...new Set(this.plan.decks.filter((d) => d.flight === flight).map((d) => d.chunk))];
-    const out: GroundDeck[] = [];
-    const seen = new Set<GroundDeck>();
-    for (const k of owners) {
-      for (const d of this.at(k + this.cuts)?.decks ?? []) {
-        if (seen.has(d) || (d.flight === true) !== flight) continue;
-        seen.add(d);
-        out.push(d);
-      }
-    }
-    return out;
+  /**
+   * The bridges' own decks (not the flights'), in the plan's order (ADR-0115 B3c6d1c): each a stand-in (Virtual Proxy,
+   * GoF) with its box from the plan, its outline, axis and heights read from its chunk the first time one of them is (a
+   * ray or a walk whose box meets its box), kept only once read (k1498): over a ghost's chunk the read fails naming the
+   * chunk, every time, and a bridge far off is never read. The deck read is the plan's n-th bridge of that box in its
+   * chunk, the one the pass over every chunk's decks met.
+   */
+  bridges(): GroundDeck[] {
+    const sameBox = (a: GroundDeck["box"], b: GroundDeck["box"]): boolean => a.minX === b.minX && a.maxX === b.maxX && a.minZ === b.minZ && a.maxZ === b.maxZ;
+    const planned = this.plan.decks.filter((d) => !d.flight);
+    return planned.map((d, i) => {
+      const nth = planned.slice(0, i).filter((e) => e.chunk === d.chunk && sameBox(e.box, d.box)).length;
+      const read = (): GroundDeck => {
+        const found = (this.at(d.chunk + this.cuts)?.decks ?? []).filter((e) => e.flight !== true && sameBox(e.box, d.box))[nth];
+        if (!found) throw new Error(`the ground's plan lists a bridge's deck in chunk ${d.chunk} its decks do not hold: \`pnpm map:bake\` makes the plan again`);
+        return found;
+      };
+      return standIn(d.box, read);
+    });
   }
 }
+
+/** A deck whose box is known, the rest read from `read` on first use and kept once read (`bridges`). */
+const standIn = (box: GroundDeck["box"], read: () => GroundDeck): GroundDeck => {
+  let deck: GroundDeck | undefined;
+  const real = (): GroundDeck => (deck ??= read());
+  const field = (k: "ring" | "a" | "b" | "ya" | "yb"): PropertyDescriptor => ({ enumerable: true, get: () => real()[k] });
+  return Object.defineProperties({ box }, { ring: field("ring"), a: field("a"), b: field("b"), ya: field("ya"), yb: field("yb") }) as GroundDeck;
+};

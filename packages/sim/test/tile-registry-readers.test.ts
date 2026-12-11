@@ -229,10 +229,16 @@ describe("the simulation's ground over the map tiles' registry (ADR-0115 B3c6d1)
     expect(lookups(field, HELD)).toEqual(lookups(city, HELD));
     // On the quay: its chunk named, again on the second lookup; the bridges' decks (some on the quay) likewise.
     for (const [x, z] of QUAYS) for (let k = 0; k < 2; k++) expect(() => field.heightAt(x, z), `${x},${z}`).toThrow(NOT_LOADED);
-    expect(() => field.bridges).toThrow(NOT_LOADED);
+    // The bridges' boxes come from the plan (B3c6d1c); a quay bridge's deck is read from its chunk, named, every time; a held one's as the city's.
+    expect(field.bridges.map((d) => d.box)).toEqual(city.bridges.map((d) => d.box));
+    const onQuay = field.bridges.findIndex((d) => d.box.minX > 2000);
+    const held = field.bridges.findIndex((d) => d.box.maxX < 2000);
+    expect(Math.min(onQuay, held)).toBeGreaterThanOrEqual(0);
+    for (let k = 0; k < 2; k++) expect(() => field.bridges[onQuay]!.ring).toThrow(NOT_LOADED);
+    expect(field.bridges[held]).toEqual(city.bridges[held]);
     enterQuay(registry);
     expect(lookups(field, [...HELD, ...QUAYS])).toEqual(lookups(city, [...HELD, ...QUAYS]));
-    expect(field.bridges.length).toBe(city.bridges.length);
+    expect(field.bridges).toEqual(city.bridges);
     expect(field.decksNear(2400, 240, 2460, 280)).toEqual(city.decksNear(2400, 240, 2460, 280));
   });
 
@@ -247,6 +253,8 @@ describe("the simulation's ground over the map tiles' registry (ADR-0115 B3c6d1)
       expect(lazily.decksOf(i), String(i)).toEqual(want);
       if ((want?.length ?? 0) > (c.decks?.length ?? 0)) reached++;
     });
+    // The bridges' decks, each from its chunk: the pass over every chunk's, in its order (B3c6d1c).
+    expect(lazily.bridges()).toEqual([...new Set(WORLD_CHUNKS.flatMap((c) => c.decks ?? []))].filter((d) => d.flight !== true));
     // Some chunks and shafts look in a neighbour's decks.
     expect(reached).toBeGreaterThan(2);
   });

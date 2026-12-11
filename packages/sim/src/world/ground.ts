@@ -65,7 +65,7 @@ export class GroundField {
   private readonly flightBoxes: readonly GroundDeck["box"][];
   /** All of them in one box: a query far from it (almost all) is answered by one test. */
   private readonly flightsBox: GroundDeck["box"];
-  /** The bridges' own decks, read from their chunks on first use. */
+  /** The bridges' own decks, each read from its chunk on first use. */
   private bridgeDecks: readonly GroundDeck[] | null = null;
   /** The bridges' boxes, from the plan. */
   private readonly deckBoxes: readonly GroundDeck["box"][];
@@ -115,9 +115,12 @@ export class GroundField {
     this.gentle = new GentleBlocks(bounds, (i) => chunks.at(i)?.terrain, this.index, this.cuts, [...this.deckBoxes, ...boxes, ...vaults.map((v) => v.bounds)], SLOPE_HALF_SPAN, MAX_WALK_SLOPE);
   }
 
-  /** The bridges' own decks, not the flights' (a few dozen in the city): the slabs that stop rays (G-071). Read from their chunks on first use. */
+  /**
+   * The bridges' own decks, not the flights' (a few dozen in the city): the slabs that stop rays (G-071). Their boxes
+   * from the plan, each one's outline and heights read from its chunk when first used (ADR-0115 B3c6d1c).
+   */
   get bridges(): readonly GroundDeck[] {
-    return (this.bridgeDecks ??= this.chunks.planned(false));
+    return (this.bridgeDecks ??= this.chunks.bridges());
   }
 
   /** Is a flight of steps hung off a bridge (G-255) within `margin` of the box (`maxX`, `maxZ` default to the point)? */
