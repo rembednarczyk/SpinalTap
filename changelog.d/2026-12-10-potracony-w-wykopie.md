@@ -1,0 +1,1 @@
+Potrącony rzucony w wykop albo w dół schodów nie ląduje już na ziemi nad nim, kilka metrów wyżej: uderza w ścianę wykopu, a schodami pod placem Alchemii wlatuje przez drzwi do korytarza na poziomie P-1 (G-1213).
