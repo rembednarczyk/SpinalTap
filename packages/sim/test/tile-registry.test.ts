@@ -1,6 +1,6 @@
 import { types } from "node:util";
 import { describe, expect, it, vi } from "vitest";
-import { MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, MAP_TRAFFIC_ROUTES_FILE, type MapTileLayer, type MapTilePort, mapTileReach, mapTilesWithin } from "@seki/core";
+import { MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, MAP_TRAFFIC_ROUTES_FILE, SCENERY_FAR_UNLOAD_RADIUS, type MapTileLayer, type MapTilePort, mapTileReach, mapTilesWithin } from "@seki/core";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { MapTileRegistry, enterMapTiles, openMapTiles, withContentReach } from "../src/content/lublin/tiles";
 import { CONTENT_REACH } from "../src/content/lublin/content-reach.generated";
@@ -268,6 +268,62 @@ describe("the map tiles' registry with what each tile's content reads (ADR-0115 
     } finally {
       setLublinTables(CITY);
       vi.resetModules();
+    }
+  });
+});
+
+/*
+ * The landmarks stay drawn after the ring of tiles shrank (ADR-0115 B3c6d1e step 3, the curator's Z3'): from a point in
+ * each district and from the start and the quay's east, every landmark building whose chunk the scenery's far ring holds
+ * (to its unload radius) is in a tile held, the city's building to the outline, so its detail or its far body is drawn;
+ * one past that ring is the castle group's silhouette (`SKYLINE_LANDMARKS` in the engine, baked, reading no chunk:
+ * `import-over-ring.test.ts`) or out of sight in the city as well. A list, not a picture.
+ */
+
+/** The landmarks: name, OSM id, chunk. */
+const LANDMARKS = [
+  ["Brama Krakowska", "r7224409", "stare-miasto-0-0"],
+  ["Wieża Trynitarska", "w66286371", "stare-miasto-0-0"],
+  ["Archikatedra", "w66286341", "stare-miasto-1-0"],
+  ["Zamek", "w48500136", "podzamcze-1-0"],
+  ["Donżon", "w450180469", "podzamcze-1-0"],
+  ["Kaplica", "w66258167", "podzamcze-2-0"],
+  ["Brama Grodzka", "w232362876", "stare-miasto-1-1"],
+] as const;
+/** The castle group, drawn past the far ring as the skyline's silhouette. */
+const SKYLINE = new Set<string>(["w48500136", "w450180469", "w66258167"]);
+const tileOf = (chunk: string): string => INDEX.tiles.find((t) => t.chunks.some((c) => c.id === chunk))!.id;
+const reachOf = (b: { minX: number; maxX: number; minZ: number; maxZ: number }, at: { x: number; z: number }): number =>
+  Math.hypot(Math.max(b.minX - at.x, 0, at.x - b.maxX), Math.max(b.minZ - at.z, 0, at.z - b.maxZ));
+
+/** What the tiles held round `at` give of each landmark. */
+const landmarksAt = (registry: MapTileRegistry, at: { x: number; z: number }): string[] =>
+  LANDMARKS.map(([name, id, chunk]) => {
+    const city = CITY.chunks.find((c) => c.id === chunk)!;
+    if (reachOf(city.bounds, at) > SCENERY_FAR_UNLOAD_RADIUS) return `${name}: ${SKYLINE.has(id) ? "skyline" : "out of sight"}`;
+    if (!registry.has(tileOf(chunk))) return `${name}: its tile ${tileOf(chunk)} not held`;
+    const held = registry.tables.chunks.find((c) => c.id === chunk)!.buildings.find((b) => b.id === id);
+    return `${name}: ${text(held) === text(city.buildings.find((b) => b.id === id)) ? "drawn" : "not the city's"}`;
+  });
+
+describe("the landmarks round each district over the tiles held (ADR-0115 B3c6d1e step 3, Z3')", () => {
+  const near = LANDMARKS.map(([name]) => `${name}: drawn`);
+  const castle = new Set(["Zamek", "Donżon", "Kaplica"]);
+  it.each([
+    ["the start", START, near],
+    ["Krakowskie", { x: -100, z: 70 }, near],
+    ["the Old Town", { x: 600, z: -100 }, near],
+    ["Podzamcze", { x: 950, z: 650 }, near],
+    ["the quay", NABRZEZE, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) ? "drawn" : "out of sight"}`)],
+    ["the quay's east", QUAY, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) ? "skyline" : "out of sight"}`)],
+  ])("opens round %s with every landmark the far ring draws", async (_, at, want) => {
+    const { port } = server();
+    try {
+      const { registry } = await openMapTiles(port, at);
+      expect(landmarksAt(registry, at)).toEqual(want);
+    } finally {
+      setLublinTables(CITY);
+      setTrafficSource(TRAFFIC);
     }
   });
 });

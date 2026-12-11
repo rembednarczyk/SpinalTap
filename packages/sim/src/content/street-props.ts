@@ -227,8 +227,21 @@ export interface ChunkStreetProps {
   readonly clearSoFar: () => readonly string[];
 }
 
-/** The furthest a test of one piece looks for others round it (m): a stall's stock, a still figure's piece, past it a chain's holder round the chain's end. */
+/** The furthest a test of one piece looks for others round it (m): a stall's stock, a still figure's piece. */
 export const PIECE_REACH = Math.max(STOCK_REACH, FIGURE_REACH);
+
+/**
+ * How far past a chunk's bounds, along either axis, lie the pieces its furniture reads (m), from the data (ADR-0115
+ * B3c6d1e step 3, the curator's Z11b, as `terrainReach` and `chainReach`): a chain's holder is sought round the chain's
+ * end, the longest chain of the map off its bollard, and a piece there kept with its stall or its host (`PIECE_REACH`).
+ * The pieces read are tested against the game round them (`clearOfGame`) and stood on the terrain there: those reach on
+ * from them. For the tests; the game reads by the pieces, not by this.
+ */
+export const piecesReach = (raw: Readonly<Record<string, readonly StreetPropItem[]>>): number => {
+  let chain = 0;
+  for (const list of Object.values(raw)) for (const i of list) for (const c of chainSegments(i)) chain = Math.max(chain, Math.abs(c.to.x - i.x), Math.abs(c.to.z - i.z));
+  return chain + HOLD_REACH + PIECE_REACH;
+};
 
 /**
  * The map's furniture by chunk (ADR-0115 point 7), piece by piece (B3c6d1e step 3): a piece is tested against the game,
