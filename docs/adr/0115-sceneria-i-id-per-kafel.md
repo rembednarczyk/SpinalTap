@@ -2943,7 +2943,7 @@ Pierścień treści po zmianie (kafle z 16): start 12 → 12, Nabrzeże 6 → 16
 
 **Plan B3c6d1e: zawężenie zasięgu treści chunka.** Dopóki teren Śródmieścia czyta całą grupę (693 m), zasięg na poziomie chunków nic nie daje. Kolejność:
 1. (zrobione w B3c6d1e, niżej) teren: upiec geometrię i wysokości pokładów z właścicielem (`firstListing`, `makeDeck` z `rawHeight`), komórki szwów (`shaped(id).cell` sąsiadów), spadki pokładów i rampy stromych dróg, żeby teren chunka czytał tylko sąsiadów stykających się (cel: zasięg ≤ `ITEM_REACH` + `CONTEXT`);
-2. auta zaparkowane (`parkedCarsOf`, łańcuchy dróg przez `chain-pieces`);
+2. (zmierzone w B3c6d1e krok 2, niżej) auta zaparkowane (`parkedCarsOf`, łańcuchy dróg przez `chain-pieces`): same auta czytają tylko chunki stykające się z działką, zasięg łańcuchów wzorem `chainReach`; dalej sięgają tylko przez meble i sceny, czyli krok 3;
 3. bariery (`chunkBarriers`, `places`), latarnie (`streetPropsNear`) i `mapGameProps`.
 Po każdym kroku przelicza się `CONTENT_REACH` (`pnpm map:bake`). Na mniejszym zasięgu można też zamiast dociągania pokazywać tylko chunki z całym zasięgiem w kaflach.
 
@@ -3050,6 +3050,93 @@ W m9 element liczony w ramach chunka nie rzuca, gdy chunk sam się udaje. Ście�
   - Ta pętla (place budów, teren, rekwizyty) była już na main, zanim teren został upieczony. Zmiana placu budowy przy rekwizytach wymaga więc drugiego `osm:props`. `tables:check` i zadanie CI „Map tables” sprawdzają `osm:build` i `osm:props` nad zatwierdzoną tablicą, a jej zgodność z danymi sprawdza test tablicy w testach `sim`.
   - Umiejętność `nowa-siatka` ma tę kolejność.
 - Zastrzeżenie v1617: `terrain-tiles.test.ts` sprawdza też odczyty `groundY` co 1 m nad chunkiem. Mają być w zasięgu `terrainReach` + `POINT_CELL` (16 m), bo punkt czyta chunki swojej komórki 16 m i ich teren. Mutacja, w której wyszukiwanie pomostów w komórce czyta chunki do 300 m, daje czerwień.
+
+#### Wykonanie (B3c6d1e krok 2, 11.12)
+Brief B3c6d1e krok 2: auta zaparkowane chunka czytają tylko elementy w zasięgu liczonym wzorem z danych (warunek Z10 kuratora k1617) oraz punkt stały pieczenia tablic (Z8). Wynik gry nad całym miastem równy main co do bitu.
+
+**Pomiar przed.** Sonda `p-parked` (`b3c6d1e2/probe/`): każdy chunk sam w świeżym grafie modułów, szpiedzy na pozostałych chunkach, źródło odczytu ze stosu wywołań. Odległość liczona między pudełkami chunków albo od pudełka działki (kafla, `parked-lots.ts`).
+
+| co rozgrzane przed pomiarem | od chunka: najdalej, mediana, chunków | od działki: najdalej |
+|---|---|---|
+| nic (jak `p-reach` w B3c6d1e) | 981 m, 513 m, 18 | 981 m |
+| miejsca gry (`clearOfGame`, `GAME_ACTORS`, jak test B3c6c) | 784 m, 440 m, 16 | 513 m |
+| miejsca gry i bloki scen | 603 m, 316 m, 14 | 469 m |
+| miejsca gry i meble wszystkich chunków (`WORLD_STREET_PROPS`) | 290 m, 0 m, 9 | 0 m |
+
+Według źródła, przy rozgrzanych miejscach gry:
+- działka (`parkedCarsOf` przez `lotCars`): cały kafel, do 290 m od chunka;
+- łańcuchy (`chain-pieces`): do 290 m od chunka, 0 m od działki, czyli tylko chunki stykające się z działką (zrobione w B3c6c);
+- pozostałe reguły (krawężnik, zebry, przystanki, wielopasmowe, drogi serwisowe, teren pod autem): 0 m od działki;
+- meble (`clearOfFurniture` → `furnitureNear` → `WORLD_STREET_PROPS` chunków przy aucie → `clearOfGame` każdego mebla tych chunków i ich sąsiadów → bloki scen, przejścia): do 784 m od chunka i 513 m od działki. Najdalej przez bloki sceny M0, której rekwizyty liczą się w całości (`district-m0.ts` → `groundY` w Krakowskim) przy meblu Starego Miasta.
+
+Bez rozgrzania dochodzą pierwsze odczyty miejsc gry (`clearGrids`), 981 m.
+
+**Decyzja: zasięg aut bez zmiany kodu gry.** Odczyty samych aut (działka, łańcuchy, reguły drogi) sięgają już tylko chunków stykających się z działką. Zostało to, co przychodzi przez meble i sceny. To jest zasięg mebli (`WORLD_STREET_PROPS`, `streetPropsNear`) i rekwizytów scen, czyli krok 3 („latarnie”, `mapGameProps`), oraz pierwsze użycie miejsc gry (B3c6d). Leniwe liczenie aut per chunk zostaje takie, jak było. Działką jest kafel, bo auta w kaflu zależą od siebie po kolei: wnęka przy krawężniku zależy od poprzedniej wnęki, a ostatni przebieg odrzuca auta, które nachodzą na wcześniejsze. Dokładny podział na chunki nie istnieje (punkt 8, decyzja użytkownika 4.12). Wysokość auta pochodzi z `restingY`, czyli z `surfaceY` i `groundY`, a te od kroku 1 czytają teren z własnej siatki i z `TERRAIN_BAKE`. Żadne z 302 aut nie stoi nad pomostem (ani jeden z 9 punktów pod nadwoziem nie leży nad `bridgeDeckAt`), także na moście Mełgiewskiej.
+
+**Z10: zasięg łańcuchów wzorem z danych.** `chainReach(chunks)` (`parked-reach.ts`, dla testów, nie dla gry) mówi, jak daleko poza pudełkiem działki leżą chunki, których kawałki łańcuchów czytają auta działki. Składowe:
+- najdalszy czytelnik:
+  - krawężniki: `KERB_LINE_REACH` wokół działki, 10,01 m;
+  - drogi przy aucie: `CAR_SLACK` (4,7 m, najdalsze przesunięcie próbowanego auta poza działkę) + `ROAD_REACH` (komórka 16 m + `CARRIAGEWAY_REACH` + pół najszerszego auta), razem 32,0 m;
+  - ulica przystanku: `CAR_SLACK` + `STOP_STREET_REACH` (przystanek do `STOP_REACH` od auta, ulica do `STOP_SIDE_REACH` od przystanku), razem 108,7 m;
+  - pierścień Placu Zamkowego: `RING_REACH` + bok placu, 116,5 m (plac przecina granicę działek 2_1 i 3_1 przy x = 720);
+  - zatoki: `BAY_REACH` + najdłuższy bok parkingu przy krawężniku, który przecina krawędź działki, z danych: 16 + 83,4 m;
+- do tego `JOIN` (0,6 m), o który `localChainsNear` powiększa każde pytanie.
+
+Na mapie 11.12 daje to 117,1 m. Kawałek łańcucha nie przecina granicy chunka: import tnie ulice na granicach, najdalszy punkt kawałka poza chunkiem to 0 m. Punkty `prev` i `next` leżą do 68,3 m poza chunkiem, ale służą tylko do normalnych krawężnika na końcach. Najdłuższy kawałek ma 228,7 m (Mełgiewska, `nabrzeze-1-0`). Elementem czytanym w całości jest więc parking przy krawężniku, nie kawałek ulicy. Wzór bierze go tak, jak Z1 bierze bieg schodów.
+
+Testy (`tile-registry-parked.test.ts`, „the parked cars of a chunk alone”):
+- każdy z 23 chunków sam, we własnym grafie modułów: jego auta są równe przebiegowi przez całe miasto co do bitu (x, y, z, yaw, model, kolor), a każde wywołanie `localChainsNear` przy kładzeniu działki mieści się we wzorze; `localChainsNear` jest podmienione przez `vi.doMock`, które notuje pytania;
+- działka po działce w jednym grafie: najdalsze pytanie sięga 93,2 m poza działkę (`nabrzeze-0-1`, przystanek 16,6 m za krawędzią i jego ulica 76 m wokół). To dalej niż zatoki wokół parkingów przy krawężniku (80 m) i mieści się we wzorze;
+- trzy kolejności (tabela, wstecz, przeplot), każda we własnym grafie, równe całemu miastu;
+- wzór: parking przy krawężniku o długości 150 m przez krawędź działki daje dokładnie `JOIN` + `BAY_REACH` + 150.
+
+Mutacje (`b3c6d1e2/mut/final.txt`):
+- czerwone:
+  - krawężnik pyta 300 m: 24 testy;
+  - wzór bez członu parkingu;
+  - klucz pamięci chunka bez ostatniego indeksu: 15 testów;
+  - nazwy ulic z pierwszej liczonej działki: 5 testów;
+  - ulica przystanku pytana na 20 m;
+- zielona: zatoki pytane na 0 m, bo najdalej sięga ulica przystanku, a nie zatoki.
+
+Mutacja treści, która nie zależy od kolejności (np. nazwy ulic tylko z pierwszego chunka działki), zmienia oba przebiegi naraz, więc te testy jej nie widzą. Łapią ją sonda równości z main i skan.
+
+Równość z main (sonda `b3c6d1e2/equal`, źródła main 6d6aebb5 obok HEAD):
+- `PARKED_CARS` (302 auta) i auta każdego chunka liczone same są równe co do bitu;
+- tak samo treść chunków, siatki, `groundY` i `surfaceY` co 1 m;
+- świat po `setup` i po 1200 krokach w 6 punktach (start, Nabrzeże, `QUAY`, Stare Miasto, Podzamcze, noga nabrzeża) jest równy.
+
+Miejsca T-102 są wśród tych aut.
+
+**`CONTENT_REACH` i pierścień.** Kod gry bez zmian, więc po `pnpm map:bake` tablica jest identyczna i pierścień też: start 12, Nabrzeże 16, `QUAY` 4 kafle z 16. Z3' nie zachodzi. Pierścień trzymają bariery i ulica (1082 m) oraz meble (do 784 m od chunka), czyli krok 3.
+
+**Z8: tablice do punktu stałego.** `tools/bake-fixpoint.sh` puszcza rundy: `osm:props`, potem `map:bake`, dopóki runda zmienia `construction.generated.ts` albo `terrain-bake.generated.ts`. Po drugiej rundzie ze zmianą kończy się błędem z nazwą pliku. `tools/merge-main.sh` woła go po `osm:build` i `map:bake:terrain`.
+
+Wybór pętli zamiast placów budów jako osobnego kroku przed `map:bake:terrain`: `planSites` w `osm:props` planuje place razem z meblami (ogrodzenie omija latarnie i ławki, 24.11), a `decal-walls` i `game-doors` czytają place tej samej rundy. Wyjęcie placów wymagałoby podziału generatora, a pętla daje ten sam wynik i głośny błąd, gdy tablice się nie ustalają.
+
+Test w `table-inputs.test.ts` uruchamia skrypt nad repozytorium z dwoma plikami i zastępczymi generatorami. Przypadki:
+- bez zmiany: jedna runda;
+- nowy plac: dwie rundy i teren z nim;
+- plac w każdej rundzie: błąd z nazwami obu plików;
+- teren, który zmienia się co rundę: błąd z nazwą tylko tego pliku.
+
+Drugi test pilnuje kolejności w `merge-main.sh` (`osm:build`, `map:bake:terrain`, skrypt). Mutacje czerwone: stary `merge-main.sh`, porównanie, które nie widzi zmian, trzy rundy. Na prawdziwym repozytorium skrypt kończy się po pierwszej rundzie (44 s).
+
+Podpowiedzi kolejności (`osm:build`, `map:bake:terrain`, `osm:props`, `map:bake` i test tablicy terenu w sim) są w trzech miejscach:
+- komunikat `tables:check` (`table-write.ts`);
+- `.claude/agents/glitch-fixer.md`;
+- punkt „tablice” w `grid-verify`, który puszcza teraz też `baked-terrain.test.ts`.
+
+**Wzorce i różnice.**
+- Spatial Partition (Nystrom, „Game Programming Patterns”): działka czyta chunki wokół swojego pudełka i wokół aut, które próbuje. Różnica: zasięg nie jest stałą w kodzie testu, tylko wzorem z danych, jak w Z1.
+- Unreal World Partition (komórki i zależności między nimi): auto należy do kafla. Zależności kafla to chunki stykające się z nim (pomiar 0 m). Dalsze zależności przychodzą przez meble i sceny, a nie przez same auta.
+- Lazy Load i Virtual Proxy (PoEAA, GoF): auta chunka liczone przy pierwszym pytaniu o chunk, całą działką. Porażka niczego nie zapamiętuje (ścieżka ducha z B3c6c bez zmian).
+- Iteracja do punktu stałego z limitem rund (latexmk powtarza przebieg, dopóki pliki `.aux` się zmieniają, najwyżej `max_repeat` razy; GNU Make zaczyna od nowa po przebudowie dołączonego makefile). Różnica: dwie rundy i błąd z nazwą pliku zamiast cichego końca po limicie.
+
+**Uwagi dla kolejnych kroków.**
+- Krok 3: meble (`WORLD_STREET_PROPS`, `keptOf` i `clearOf` sąsiadów, `clearOfGame` każdego mebla) i bloki scen (`sceneBlocks` liczy wszystkie rekwizyty sceny przez `groundY`) niosą dziś zasięg aut z 0 m do 513 m od działki. Gdy krok 3 zrobi meble leniwie per mebel albo z zasięgiem wzorem, auta spadną same do chunków stykających się z działką. Test „chunk alone” wtedy dostanie sprawdzenie odczytów chunków, a nie tylko pytań o łańcuchy.
+- B3c6d3: auta chunka startu liczą całą działkę (kafel) i jej sąsiadów. `prepare(at)` musi mieć sąsiadów działki w pamięci, co `CONTENT_REACH` już zapewnia.
+- B3c8: `LOT_STAGES`, `LOT_CARS`, `CHUNK_CARS` oraz pamięci reguł (`ROADS`, `stopsOf`, `RING`) do unieważnienia razem z kaflem i z kaflami, które go czytały.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.

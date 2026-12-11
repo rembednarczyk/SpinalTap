@@ -2,9 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { VEHICLE_SIZE, mapTilesWithin, MAP_TILE_DRAW_RADIUS } from "@seki/core";
 import type * as ParkedCars from "../src/content/parked-cars";
 import type * as BarrierRoom from "../src/content/barrier-room";
-import { PARKED_CARS, parkedCarsOf } from "../src/content/parked-cars";
+import { PARKED_CARS, PLAC_ZAMKOWY, RING_REACH, parkedCarsOf } from "../src/content/parked-cars";
 import { byCar, byParkedCar } from "../src/content/barrier-room";
-import { EDGE_ROOM, LOT_QUERY_REACH, PARKING_LOTS, bodyInLot, lotOfChunk, lotsNear } from "../src/content/parked-lots";
+import { EDGE_ROOM, LOT_QUERY_REACH, PARKING_LOTS, bodyInLot, lotCarParks, lotOfChunk, lotsNear } from "../src/content/parked-lots";
+import { KERB_PARK_KINDS, carParkBox } from "../src/content/lublin/car-parks";
 import { overlap } from "../src/content/parked-clash";
 import { footprint } from "../src/content/parked-geometry";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
@@ -14,7 +15,11 @@ import type * as ChainPieces from "../src/content/lublin/chain-pieces";
 import type * as ParkedLots from "../src/content/parked-lots";
 import type * as StreetProps from "../src/content/street-props";
 import type { LublinChunkData } from "../src/content/lublin/types";
-import { KERB_LINE_REACH } from "../src/content/parked-kerb";
+import { BAY_REACH, KERB_LINE_REACH } from "../src/content/parked-kerb";
+import { CAR_SLACK, chainReach, crossingKerbPark } from "../src/content/parked-reach";
+import { ROAD_REACH, STOP_STREET_REACH } from "../src/content/parked-street-rules";
+import { JOIN } from "../src/content/lublin/road-chains";
+import type { Box } from "../src/content/lublin/chunk-reach";
 import { INDEX, NOT_LOADED, START, content, enterQuay, load, overRegistry, text } from "./fixtures/tile-registry";
 
 /**
@@ -163,5 +168,80 @@ describe("the parked cars per map tile (ADR-0115 B3c4)", () => {
     const pl = (await import("../src/content/parked-lots")) as typeof ParkedLots;
     const cp = (await import("../src/content/lublin/chain-pieces")) as typeof ChainPieces;
     expect(() => cp.localChainsNear(pl.lotOfChunk("krakowskie-2-0")!.box, KERB_LINE_REACH)).toThrow(ghost);
+  });
+});
+
+/** What each chunk's cars are over the whole city in this graph, read once. */
+let cityCars: Map<string, string> | undefined;
+const CITY_CARS = (): Map<string, string> => (cityCars ??= new Map(MAP_CHUNKS.map((c) => [c.id, text(parkedCarsOf(c.id))])));
+/** How far past a lot's box, along either axis, lie the chunks these calls of `localChainsNear` read at most (m; it grows each query by `JOIN`). */
+const lotPast = (lot: Box, asked: readonly { box: Box; reach: number }[]): number =>
+  Math.max(0, ...asked.map(({ box: b, reach }) => Math.max(lot.minX - b.minX, b.maxX - lot.maxX, lot.minZ - b.minZ, b.maxZ - lot.maxZ) + reach + JOIN));
+
+/** The parked cars' modules in a graph of their own over the city, every `localChainsNear` they call noted in `asked`. */
+const askingChains = async (asked: { box: Box; reach: number }[]): Promise<typeof ParkedCars> => {
+  vi.doMock("../src/content/lublin/chain-pieces", async (original) => {
+    const m = await original<typeof ChainPieces>();
+    return { ...m, localChainsNear: (box: Box, reach: number) => (asked.push({ box, reach }), m.localChainsNear(box, reach)) };
+  });
+  vi.resetModules();
+  return (await import("../src/content/parked-cars")) as typeof ParkedCars;
+};
+
+describe("the parked cars of a chunk alone (ADR-0115 B3c6d1e step 2, the curator's Z10)", () => {
+  afterEach(() => void vi.doUnmock("../src/content/lublin/chain-pieces"));
+  const ids = MAP_CHUNKS.map((c) => c.id);
+  const REACH = chainReach(CITY.chunks);
+
+  // Each chunk alone, in a module graph of its own: its cars to the bit (place, yaw, model, tint, height on the ground or a deck),
+  // and the chains its lot reads, read round places within `chainReach` of the lot's box (`localChainsNear` grows a query by `JOIN`).
+  it.each(ids.map((id) => [id] as const))("lays chunk %s's cars alone as the whole city does, reading the chains within its lot's reach", async (id) => {
+    const want = CITY_CARS().get(id)!;
+    const asked: { box: Box; reach: number }[] = [];
+    const pc = await askingChains(asked);
+    expect(text(pc.parkedCarsOf(id))).toBe(want);
+    expect(lotPast(lotOfChunk(id)!.box, asked), id).toBeLessThanOrEqual(REACH);
+    // A lot with cars by a kerb asked for its streets.
+    if (want !== "[]") expect(asked.length, id).toBeGreaterThan(0);
+  });
+
+  it("asks for chains past the lots as far as a bus stop's street, past the bays round a kerb car park, within the reach the data give", async () => {
+    // Lot by lot in one graph: 93.2 m past nabrzeze-0-1's lot on the map of 11.12, a post 16.6 m off it and its street round it.
+    const asked: { box: Box; reach: number }[] = [];
+    const pc = await askingChains(asked);
+    const past = PARKING_LOTS().map((lot) => {
+      asked.length = 0;
+      for (const c of lot.chunks) pc.parkedCarsOf(c.id);
+      return lotPast(lot.box, asked);
+    });
+    // The bays are read round a kerb car park's whole box, past its lot's edge where it crosses it (80 m on the map of 11.12).
+    const bays = PARKING_LOTS().map((lot) => lotPast(lot.box, lotCarParks(lot).filter((p) => KERB_PARK_KINDS.has(p.kind)).map((p) => ({ box: carParkBox(p), reach: BAY_REACH }))));
+    expect(Math.max(...bays)).toBeGreaterThan(JOIN + CAR_SLACK + ROAD_REACH);
+    expect(Math.max(...past)).toBeGreaterThan(Math.max(...bays));
+    expect(Math.max(...past)).toBeLessThanOrEqual(REACH);
+  });
+
+  it("lays every chunk's cars as the whole city does in the table's order, backwards and interleaved, each order in a graph of its own", async () => {
+    const interleaved = ids.map((_, i) => ids[(i * 7) % ids.length]!);
+    expect(new Set(interleaved).size).toBe(ids.length);
+    for (const order of [ids, [...ids].reverse(), interleaved]) {
+      vi.resetModules();
+      const pc = (await import("../src/content/parked-cars")) as typeof ParkedCars;
+      for (const id of order) expect(text(pc.parkedCarsOf(id)), id).toBe(CITY_CARS().get(id));
+    }
+  });
+
+  it("reaches as far as the readers ask, and a kerb car park across a lot's edge takes it past them by its length (Z10, as Z1)", () => {
+    expect(REACH).toBe(JOIN + Math.max(KERB_LINE_REACH, CAR_SLACK + ROAD_REACH, CAR_SLACK + STOP_STREET_REACH, RING_REACH + PLAC_ZAMKOWY.maxZ - PLAC_ZAMKOWY.minZ, BAY_REACH + crossingKerbPark(CITY.chunks)));
+    expect(crossingKerbPark(CITY.chunks)).toBeGreaterThan(30);
+    expect(REACH).toBeLessThan(200);
+    // A kerb car park 150 m long across the east edge of the first chunk's lot.
+    const c = CITY.chunks[0]!;
+    const lot = lotOfChunk(c.id)!.box;
+    const [x0, z0] = [lot.maxX - 75, c.bounds.minZ + 10];
+    const long = { id: "long", kind: "street_side", outline: [x0, z0, x0 + 150, z0, x0 + 150, z0 + 2, x0, z0 + 2] };
+    const chunks = CITY.chunks.map((k) => (k === c ? { ...c, carParks: [...(c.carParks ?? []), long] } : k));
+    expect(crossingKerbPark(chunks)).toBe(150);
+    expect(chainReach(chunks)).toBe(JOIN + BAY_REACH + 150);
   });
 });

@@ -76,6 +76,8 @@ export const CARRIAGEWAY_REACH = 10;
 const WIDEST = Math.max(...Object.values(VEHICLE_SIZE).map((s) => s.width));
 /** Edge of the cells the car roads near a point are kept by (m). */
 const ROAD_CELL = 16;
+/** How far from a car the car roads `offOtherRoads` reads lie at most, along either axis (m): its 16 m cell, grown as `carRoadsNear` grows it. */
+export const ROAD_REACH = ROAD_CELL + CARRIAGEWAY_REACH + WIDEST / 2;
 const ROADS = new Map<number, readonly LocalChain[]>();
 /**
  * The car roads with a piece within `CARRIAGEWAY_REACH` and a car's half width of the 16 m cell of (x, z), in the city's
@@ -127,6 +129,11 @@ const STOP_REACH = STOP_CLEAR + Math.max(...Object.values(VEHICLE_SIZE).map((s) 
  * as much again, so a car's nearest point of the street (no farther than the post's street from the post) lies on them.
  */
 const STOP_SIDE_REACH = 2 * STOP_REACH + STOP_STREET;
+/**
+ * How far from a car the streets of the bus stops it keeps out of are read at most (m): a post `clearOfStops` asks its
+ * street of lies within `STOP_REACH` of the car (a farther one it passes by), and its street's pieces within `STOP_SIDE_REACH` of it.
+ */
+export const STOP_STREET_REACH = STOP_REACH + STOP_SIDE_REACH;
 /** A bus stop's post by its street: the nearest car road within `STOP_STREET`, the first in the city's order of those as near. */
 interface ByStreet {
   readonly street: LocalChain;
