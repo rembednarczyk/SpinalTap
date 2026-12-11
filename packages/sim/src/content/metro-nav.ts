@@ -1,8 +1,7 @@
 import { type NavEdge, type NavGraph, type NavNode, lazyNav, mergeNav } from "./builders";
-import { METRO_ENTRANCES, type MetroEntranceDef } from "./metro";
-import { PAVILION, STAIRS, spotFrame } from "./metro-pavilion";
+import { METRO_ENTRANCES, type MetroEntranceDef, metroGround } from "./metro";
+import { PAVILION, type PavilionSpot, STAIRS, spotFrame } from "./metro-pavilion";
 import { FLIGHT } from "./metro-platform";
-import { groundY } from "./lublin/terrain";
 
 /**
  * The metro's entrances in the level graph (ADR-0021, G-368): the pavilion's stairs from the
@@ -22,6 +21,18 @@ const OFF_WALL = 1;
 const END_DOOR_IN = 0.125;
 const END_DOOR_SIDE = 0.7;
 
+/** The corners round a pavilion on the street, on its sides off a wall of the map, each side's front then back (T-160). */
+export const roundPoints = (spot: PavilionSpot): { readonly part: string; readonly x: number; readonly z: number }[] =>
+  ([-1, 1] as const).flatMap((side) => {
+    if (spot.wall?.side === side) return [];
+    const w = side * (PAVILION.width / 2 + OFF_WALL);
+    const { point } = spotFrame(spot);
+    return [
+      { part: `front${side}`, ...point(-OFF_WALL, w) },
+      { part: `back${side}`, ...point(PAVILION.length + OFF_WALL, w) },
+    ];
+  });
+
 const entranceNav = (e: MetroEntranceDef & { readonly station: string }): NavGraph => {
   const { point, rect } = spotFrame(e.spot);
   const id = (part: string) => `metro-${e.station}-${e.label}-${part}`;
@@ -32,16 +43,12 @@ const entranceNav = (e: MetroEntranceDef & { readonly station: string }): NavGra
     { a: id("door"), b: id("head") },
     { a: id("head"), b: id("foot"), via: rect(0, foot, -STAIRS.width / 2, STAIRS.width / 2) },
   ];
-  // Round the pavilion on the street, but not on the side of a wall of the map close beside it (T-160).
-  for (const side of [-1, 1] as const) {
-    if (e.spot.wall?.side === side) continue;
-    const w = side * (PAVILION.width / 2 + OFF_WALL);
-    const corner = (part: string, u: number): NavNode => {
-      const at = point(u, w);
-      return { id: id(`${part}${side}`), at: { ...at, y: groundY(at.x, at.z) } };
-    };
-    const front = corner("front", -OFF_WALL);
-    const back = corner("back", PAVILION.length + OFF_WALL);
+  // Round the pavilion on the street, but not on the side of a wall of the map close beside it (T-160): the street under
+  // the corners baked with the entrance's ground (ADR-0115 B3c6a).
+  const street = metroGround(e).round;
+  const corners = roundPoints(e.spot).map((c, k): NavNode => ({ id: id(c.part), at: { x: c.x, z: c.z, y: street[k]! } }));
+  for (let k = 0; k < corners.length; k += 2) {
+    const [front, back] = [corners[k]!, corners[k + 1]!];
     nodes.push(front, back);
     edges.push({ a: id("door"), b: front.id }, { a: front.id, b: back.id });
   }

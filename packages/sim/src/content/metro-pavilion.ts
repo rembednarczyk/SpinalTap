@@ -102,8 +102,7 @@ export const pavilionChunk = (x: number, z: number): string => {
  * under the lowest street to half the drop, so no rise is over half of it. Where the street is
  * higher the block lies under it.
  */
-const thresholdOf = (sill: number, across: readonly { x: number; z: number }[], bounds: Rect): { bounds: Rect; top: number; bottom: number } | null => {
-  const low = Math.min(...across.map((p) => groundY(p.x, p.z)));
+const thresholdOf = (sill: number, low: number, bounds: Rect): { bounds: Rect; top: number; bottom: number } | null => {
   const drop = sill - low;
   if (drop <= THRESHOLD_DROP) return null;
   return { bounds, top: Math.round((sill - drop / 2) * 100) / 100, bottom: low - 0.3 };
@@ -157,10 +156,40 @@ export const pavilionRoof = (spot: PavilionSpot): Rect => {
   return spotFrame(spot).rect(-EAVES, PAVILION.length + EAVES, -half - eaves(-1), half + eaves(1));
 };
 
-export const pavilion = (spot: PavilionSpot, doorway: EndDoorway | null = null): Pavilion => {
+/**
+ * The terrain under a pavilion that its building reads (ADR-0115 B3c6a): three numbers, so the entrances of the plan are
+ * built from a baked table (`metro-ground.generated.ts`) without the tiles under them, and a test checks the table
+ * against the tiles (`pavilionGround`).
+ */
+export interface PavilionGround {
+  /** The street at the opening, to 1 cm (`pavilionStreet`). */
+  readonly street: number;
+  /** The lowest street across the threshold before the opening (G-333). */
+  readonly sill: number;
+  /** The street at the door, a metre out of the opening. */
+  readonly door: number;
+}
+
+/** The points across the threshold whose lowest street the step's block is laid from. */
+const acrossThreshold = (spot: PavilionSpot): { x: number; z: number }[] => {
+  const half = PAVILION.width / 2;
+  const inner = STAIRS.width / 2;
+  return [-half, -inner, 0, inner, half].map((w) => spotFrame(spot).point(-THRESHOLD / 2, w));
+};
+
+/** The door's point: a metre out of the opening, on its axis. */
+const doorPoint = (spot: PavilionSpot): { x: number; z: number } => spotFrame(spot).point(-1, 0);
+
+/** The terrain under a pavilion at `spot`, read off the map (the bake, and a spot of a tool's own). */
+export const pavilionGround = (spot: PavilionSpot): PavilionGround => {
+  const door = doorPoint(spot);
+  return { street: pavilionStreet(spot), sill: Math.min(...acrossThreshold(spot).map((p) => groundY(p.x, p.z))), door: groundY(door.x, door.z) };
+};
+
+export const pavilion = (spot: PavilionSpot, doorway: EndDoorway | null = null, ground: PavilionGround = pavilionGround(spot)): Pavilion => {
   const { along, opens } = spot;
   const { point, rect } = spotFrame(spot);
-  const street = pavilionStreet(spot);
+  const street = ground.street;
   const floor = street - HALL_DEPTH;
   const box = (u0: number, u1: number, w0: number, w1: number, y0: number, y1: number, material: BlockMaterial, solid = true): StaticProp => {
     const r = rect(u0, u1, w0, w1);
@@ -175,7 +204,7 @@ export const pavilion = (spot: PavilionSpot, doorway: EndDoorway | null = null):
   const foot = STAIRS.landing + STAIRS.run;
   const stairs = rect(STAIRS.landing, foot, -inner, inner);
   const roof = pavilionRoof(spot);
-  const threshold = thresholdOf(street + SILL, [-half, -inner, 0, inner, half].map((w) => point(-THRESHOLD / 2, w)), rect(-THRESHOLD, 0, -half, half));
+  const threshold = thresholdOf(street + SILL, ground.sill, rect(-THRESHOLD, 0, -half, half));
   const props: StaticProp[] = [
     // The landing inside the opening, and the stairs rising to it: one slope, drawn as its steps.
     box(0, STAIRS.landing, -inner, inner, base, street + SILL, "concrete"),
@@ -206,7 +235,7 @@ export const pavilion = (spot: PavilionSpot, doorway: EndDoorway | null = null):
   }
   const m = point(hallEnd - MACHINE_SIZE.z / 2, -inner + MACHINE_SIZE.x / 2 + 0.1);
   const arrive = point(foot + 0.6, -0.2);
-  const door = point(-1, 0);
+  const door = doorPoint(spot);
   return {
     outline: pavilionOutline(spot),
     roof,
@@ -214,7 +243,7 @@ export const pavilion = (spot: PavilionSpot, doorway: EndDoorway | null = null):
     cut: { bounds: rect(0, hallEnd, -inner, inner), floor: floor - 1 },
     street,
     floor,
-    door: v(door.x, groundY(door.x, door.z), door.z),
+    door: v(door.x, ground.door, door.z),
     props,
     machine: v(m.x, floor, m.z),
     machineSize: along === "x" ? v(MACHINE_SIZE.z, MACHINE_SIZE.y, MACHINE_SIZE.x) : MACHINE_SIZE,

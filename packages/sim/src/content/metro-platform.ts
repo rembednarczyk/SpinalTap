@@ -162,15 +162,30 @@ const ceilingOf = (lines: PlatformLines, hall: number, floor: number, top: numbe
  * The platform of the entrance at `spot` (see the file's comment). The span is where it runs
  * across the flight, chosen per entrance to keep it off the buildings (ADR-0071 stage 4).
  */
-export const platform = (spot: PavilionSpot, span: PlatformSpan): PlatformDef => {
+/** The terrain under a platform that its building reads (ADR-0115 B3c6a, as `PavilionGround`). */
+export interface PlatformGround {
+  /** The street at the pavilion's opening (`pavilionStreet`). */
+  readonly street: number;
+  /** The lowest terrain over the second flight and its walls, which the flight's ceiling keeps `COVER_MIN` under. */
+  readonly over: number;
+}
+
+/** The terrain under the platform of the entrance at `spot`, read off the map (the bake, and a spot of a tool's own). */
+export const platformGround = (spot: PavilionSpot): PlatformGround => {
+  const u = linesOf();
+  const half = FLIGHT.width / 2;
+  return { street: pavilionStreet(spot), over: lowestOver(spotFrame(spot).point, u.hallEnd, u.back, -half - WALL, half + WALL) };
+};
+
+export const platform = (spot: PavilionSpot, span: PlatformSpan, ground: PlatformGround = platformGround(spot)): PlatformDef => {
   const { point, rect } = spotFrame(spot);
-  const street = pavilionStreet(spot);
+  const street = ground.street;
   const hall = street - HALL_DEPTH;
   const floor = street - PLATFORM_DEPTH;
   const u = linesOf();
   const { w0, w1 } = span;
   const half = FLIGHT.width / 2;
-  const top = Math.round((lowestOver(point, u.hallEnd, u.back, -half - WALL, half + WALL) - COVER_MIN) * 100) / 100;
+  const top = Math.round((ground.over - COVER_MIN) * 100) / 100;
   const ceiling = ceilingOf(u, hall, floor, top);
   const doorwayHead = Math.round(((ceiling[0]?.bottom ?? hall + 2.3) - hall) * 100) / 100;
   const roof = floor + PLATFORM.ceiling;
