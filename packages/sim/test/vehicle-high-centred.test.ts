@@ -203,6 +203,37 @@ describe("a car with one wheel on a 0.3 m block (G-1201)", () => {
 });
 
 /**
+ * A `model` driven at a light throttle for 18 s from the start over a field of 0.3 m blocks 0.4 m wide,
+ * 1.5 m apart each way, shifted (`ox`, `oz`) m: the turns upright it took.
+ */
+const overTheField = (model: VehicleModel, ox: number, oz: number): number => {
+  const cell = (v: number): boolean => Math.abs((((v % 1.5) + 1.5) % 1.5) - 0.75) < 0.2;
+  const g: CarGround = { heightAt: (x, z) => (cell(x + ox) && cell(z + oz) ? 0.3 : 0) };
+  const car = newCar(model, 0, 0, 0, 0);
+  for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
+  let turns = 0;
+  for (let i = 0; i < 60 * 18; i++) {
+    const turning = car.righting !== undefined;
+    driveCar(car, { ...HELD, throttle: 0.3 }, g, DT);
+    if (!turning && car.righting) turns++;
+  }
+  return turns;
+};
+
+describe("a car on a field of 0.3 m blocks (G-1209 round 2)", () => {
+  // The seeds: the field shifted under it. Its search's reads of its whole floor took up their cap and it
+  // was turned where it lay, onto the blocks under its floor, 4 times in 18 s; on main 1-2.
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s driven over it is turned upright at most twice in 18 s", (model) => {
+    const turns = [
+      [0, 0],
+      [0.1, 0.1],
+      [0.1, 0],
+    ].map(([ox, oz]) => overTheField(model, ox!, oz!));
+    expect(median(turns), turns.join(", ")).toBeLessThanOrEqual(2);
+  });
+});
+
+/**
  * The three seeds of a wider block (G-1201): where along the hatchback its middle lies (m, its centre
  * 0), between its axles. Its floor is set on the block, not thrown there: a car set down with a wheel
  * in a block was thrown off it by its spring past the bump stop and landed with its floor on it

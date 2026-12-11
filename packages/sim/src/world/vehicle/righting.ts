@@ -307,11 +307,24 @@ const spotsIn = (car: CarState, spec: BodySpec, g: CarGround, yaw: number, near:
 };
 
 /**
+ * Of the spots clear of the solids read so far (`open`), the nearest where it stands as its contacts
+ * read its floor (`standsAt`), its turn's sweep through the ground not read: its turn when the search
+ * reads no more (`SWEEP.reads`; G-1209 round 2). An anytime search's answer at its deadline (Dean and
+ * Boddy, 1988), the best of what it found under the relaxed measure, not the first spot that fits: on
+ * a field of 0.3 m blocks 1.5 m apart the reads of its whole floor took up the cap before those of its
+ * contacts, and it was turned where it lay, onto the blocks under its floor, 4 times in 18 s. Unlike
+ * the reads before it, all in one step: its floor's rows and sides alone, each cheaper than a sweep.
+ */
+const atCap = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, open: readonly Spot[]): Spot | undefined =>
+  open.find((spot) => standsAt(car, spec, g, turnOnto(car, spec, yaw, spot), false));
+
+/**
  * Its turn back onto its wheels, sought in its `step`th step of seeking (G-1198 round 2): to the
  * nearest spot that fits (the search relaxed in turn until one does, those with a solid on the way last
  * of all) whose turn does not sweep its body through the ground and where it stands (`standsAt`: its
  * floor read whole, then, past every reach, as its contacts read it, G-1209), each spot read once in
- * the first relaxation it fits in; past `SWEEP.reads` turns read, or with none clear, to the nearest
+ * the first relaxation it fits in; past `SWEEP.reads` turns read, to the nearest spot clear of the
+ * solids where it stands as its contacts read its floor (`atCap`), or with none clear, to the nearest
  * spot that fits (as before); with none, where it lies, on the ground under its centre. Null while it
  * seeks on. The reads are spread over steps (time slicing, as a game's path search amortised over
  * frames): `SWEEP.perStep` a step, those before this step's passed over as read (none of them was
@@ -345,7 +358,7 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
       if (fresh) open.push(spot);
       nearest ??= spot;
       const i = read++;
-      if (i >= SWEEP.reads) return turnOnto(car, spec, yaw, nearest);
+      if (i >= SWEEP.reads) return turnOnto(car, spec, yaw, atCap(car, spec, g, yaw, open) ?? nearest);
       if (i < first) continue;
       if (i >= first + SWEEP.perStep) return null;
       lay ??= Math.max(0, bodyUnder(car.model, spec, car, g, toWorld(car.q, UP).y < UPRIGHT));
