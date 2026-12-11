@@ -167,13 +167,15 @@ describe("the stream catalog counted chunk by chunk (ADR-0115 commit 8)", () => 
 });
 
 describe("the stream catalog over chunks whose tile is not in (ADR-0115 B3c6d1b)", () => {
-  /** The chunk `id` of the city with its lists failing, as a ghost's, until `open` says its tile is in. */
-  const ghostly = (c: ChunkDef, ghost: string, open: () => boolean): ChunkDef => {
+  type List = "props" | "street" | "rooms";
+  /** The chunk `id` of the city with its `lists` failing, as a ghost's, until `open` says its tile is in. */
+  const ghostly = (c: ChunkDef, ghost: string, open: () => boolean, lists: readonly List[] = ["props", "street", "rooms"]): ChunkDef => {
     if (c.id !== ghost) return c;
-    const fail = (): never => {
-      throw new Error(`chunk ${c.id}: its tile is not loaded, props read`);
+    const read = <T,>(list: List, value: T): T => {
+      if (open() || !lists.includes(list)) return value;
+      throw new Error(`chunk ${c.id}: its tile is not loaded, ${list} read`);
     };
-    return { ...watched(c, []), get props() { return open() ? c.props : fail(); }, get street() { return open() ? c.street : fail(); }, get rooms() { return open() ? c.rooms : fail(); } };
+    return { ...watched(c, []), get props() { return read("props", c.props); }, get street() { return read("street", c.street); }, get rooms() { return read("rooms", c.rooms); } };
   };
 
   it("keeps nothing of a chunk whose read failed, and gives it as counted up front once its tile is in (k1498)", () => {
@@ -187,6 +189,20 @@ describe("the stream catalog over chunks whose tile is not in (ADR-0115 B3c6d1b)
       expect(() => cat.propsOf(ghost), ghost).toThrow(/not loaded/);
       open = true;
       expect(contentOf(cat, table), ghost).toEqual(all);
+    }
+  });
+
+  it("keeps nothing of a chunk whose street or rooms alone failed, though its props were read (k1498)", () => {
+    const all = contentOf(catalogOf(), WORLD_CHUNKS);
+    for (const list of ["street", "rooms"] as const) {
+      const ghost = "stare-miasto-1-0";
+      let open = false;
+      const table = WORLD_CHUNKS.map((c) => ghostly(c, ghost, () => open, [list]));
+      const cat = catalogOf(table);
+      expect(() => cat.propsOf(ghost), list).toThrow(/not loaded/);
+      expect(() => cat.propsOf(ghost), list).toThrow(/not loaded/);
+      open = true;
+      expect(contentOf(cat, table), list).toEqual(all);
     }
   });
 
