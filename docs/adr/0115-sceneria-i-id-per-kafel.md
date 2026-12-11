@@ -2800,6 +2800,93 @@ Czas `setup` z sondy (jeden przebieg, orientacyjnie): start 1,75 → 1,10 s, Nab
 - propozycja bez zmian: zasięg treści chunka pieczony z danych i pierścień treści, który czyta tylko chunki z całym zasięgiem w kaflach (albo kafle zasięgu dociągane razem). Przy dzisiejszym zasięgu (cała grupa 18 chunków) pierwszym krokiem jest zawężenie zasięgu terenu (domknięcie szwów, ramp i pomostów per chunk) i aut na działkach; dopiero wtedy pieczony zasięg ma sens;
 - policja D1–D6 (B3c6d2), rozruch, `prepare`, ekran błędu i planer dronów (B3c6d3), zwalnianie kafli (B3c8) bez zmian.
 
+#### Wykonanie (B3c6d2, 11.12)
+Brief B3c6d2: wezwanie policji, powrót i patrole oraz pierścień ruchu z wyprzedzeniem wczytania działają nad częścią kafli bez odczytu duchów i bez cichej zmiany zachowania (warunki D1–D5 z k1581 i D6 z k1583), wynik gry nad całym miastem równy main. Krok oddaje wszystkie sześć warunków w jednej zmianie (13 plików).
+
+**Pomiar przed i po.** Sonda `b3c6d2/probe/p-drive` (poza commitem): przejazd pieszo (5 m/s) i autem (50 m/s) przez Krakowskie, Stare Miasto i Podzamcze (`west`) oraz przez nabrzeże (`quay`). Pierścień ruchu bez treści (`content` pusty, najgorszy przypadek), każdy kafel prosi `toEnter` i dostaje 150 kroków (2,5 s) później, wezwanie Tessen co 300 kroków. Szpiedzy notują odczyty tras niecałych i błędy grafu (odpowiedź z miasta, żeby przebieg szedł dalej), a pojazdy w 0,6 promienia porównują z przebiegiem nad całym miastem co 30 kroków.
+
+| czytelnik (odczyty duchów) | main (`b0`) | B3c6d2 (`a0`) |
+|---|---|---|
+| A* w `nearestPatrol` (`h`, punkty tras), `west` pieszo | 408 odczytów, 26 tras, błędy grafu `node`, `out`, `along` | 0 |
+| `admit` i `lanePose` ruchu, `west` pieszo / autem | 289, 3 trasy / 342, 7 tras | 0 / 0 |
+| `drive` (długość, zakręty, punkty, `ownWay`, `ring`), `west` autem | po 153 na pole | 0 |
+| `crowded`, `stopsOf`, `beyond` (`pointsBox`), `west` autem | 61, 20, 7 | 0 |
+| `tilesNear` (`onCarLane`), `west` autem | 51 | 0 |
+| `wayBack` (punkty rewiru), `laneRoute` powrotu i `nearestUnit`, `quay` pieszo | 2, 4, 2 | 0 |
+| `quay` autem | 0 | 0 |
+| pojazdy w 0,6 promienia różne od miasta | 0 z 482 / 84 / 235 / 59 próbek | 0 / 0 / 0 / 0 |
+
+Pierścień (sonda `p-rc`, kafle z 16; treść w promieniu rysowania / wczytania):
+
+| punkt | main (`traffic`, bez wyprzedzenia) | ruch z wyprzedzeniem | cały pierścień (`wanted`) | kafle pod wezwanie: wyszukiwania / jednostki |
+|---|---|---|---|---|
+| start | 12 / 10 | 12 / 12 | 16 / 16 | 12 / 13 |
+| Nabrzeże | 9 / 4 | 9 / 4 | 14 / 14 | 4 / 11 |
+| `QUAY` | 4 / 4 | 4 / 4 | 13 / 13 | 4 / 8 |
+
+Na dzisiejszej mapie pierścień pod wezwanie bierze prawie całą mapę przez człon jednostek: rewirów jest sześć, dwa w każdej z trzech dzielnic, więc jednostka nad nabrzeżem może przyjechać z rewiru na zachodzie (najdalszy narożnik trzeciego rewiru od nabrzeża leży ok. 2,2 km dalej). Gra dziś i tak wczytuje wszystkie kafle naraz (`installMapTilesAsync` bez `at`), więc rozmiar paczki, pamięć, czas startu i powierzchnia mapy są bez zmian.
+
+**Zmiany.**
+- `content/police-reach.ts` (nowy): stałe wezwania (`NEAR_UNIT`, `COME_IN`, `CALL_REACH`, `SEEN_SHARE`, `MAX_UNITS`, `CUT_SLACK`, `EDGE_SLACK`), `speedsOf`, `nearCost`, wybór rewirów `beatsOf` (przeniesiony z `police-patrol.ts`, ta sama kolejność) oraz dwa zbiory tras z samej tabeli: `searchRoutes` (to, co czytają wyszukiwania wezwania w `CALL_REACH` od punktu, plus `ahead`) i `unitRoutes` (rewiry, z których może przyjechać jednostka, z ich `links`).
+- `world/police-lanes.ts`: `laneRoute(from, to, heuristic, most)` kończy bez drogi, gdy węzeł zdjęty z listy otwartej ma f > `most` (D2). Bez `most` działa jak dotąd.
+- `systems/police-call-system.ts`: `nearestPatrol` tnie A* po koszcie `nearCost(LANE_GRAPH.least)` i przepuszcza patrol dopiero, gdy pudełko jego trasy **i** jego punkt leżą w `NEAR_UNIT` od celu. `wayBack` i `beatOn` są eksportowane z wąskim typem (do testu). Żadnego `catch` (D3).
+- `content/lane-graph.ts`: `least` (najwolniejsza prędkość drogi: tras jezdnych i `LINK_SPEED`).
+- `content/lublin/traffic-layers.ts`: `FETCH` i `LOAD_AHEAD` (125 m: auto 50 m/s przez 2,5 s pobrania, ten sam zapas co `MAP_TILE_LOAD_RADIUS`); pierścień rozbity na części `wanted` = `traffic` (sąsiedzi treści `nextTo` i trasy jeżdżone `driven` z domknięciem `then` i `links`, promień ruchu + `ahead`) ∪ `calls` (`searchRoutes` ∪ `unitRoutes` z `LOAD_AHEAD`). Wersja indeksu grafu to licznik zmian (`changes`), nie `held.size` (v1581).
+- `systems/traffic-system.ts`: bez usuwania pojazdu na końcu pasa, gdy trasa `then` nie jest cała. Poza widokiem pojazd znika na końcu pasa jak dotąd (warunek wyżej w tej samej gałęzi), więc to usunięcie działało tylko w widoku. Teraz w widoku jedzie dalej jak nad miastem, a trasa niecała to błąd ducha z nazwą (D6). `routeWhole` w `content/traffic.ts` usunięte (nieużywane).
+
+**Dowód (D1–D6).**
+- D2: heurystyka (odległość / `top`) jest spójna: test sprawdza każdą krawędź grafu miasta (odległość węzłów ≤ długość + `EDGE_SLACK`, koszt · `top` ≥ odległość − `EDGE_SLACK`). Węzły schodzą więc z listy po f, a f celu to koszt drogi. Droga o długości ≤ `NEAR_UNIT` kosztuje ≤ długość / `least` (test: koszt · `least` ≤ długość dla każdej krawędzi), czyli ≤ `nearCost`. A* odcięty znajduje ją jak nieodcięty i przeczytał przedtem to samo. Odcięcie po długości wybrałoby wolną krótką drogę tam, gdzie najszybsza jest za długa.
+- D1 i D5: węzeł rozwinięty przez A* odcięty ma f ≤ `nearCost`, więc odległość od startu + odległość do celu ≤ `nearCost` · `top`. Start leży w `NEAR_UNIT` + `NEAR_SLACK` od celu (filtr punktu), więc węzeł leży w (`nearCost` · `top` + `NEAR_UNIT` + `CUT_SLACK`) / 2 od celu (elipsa). Cel leży najdalej 2 · `CALL_REACH` + najmniejszy najdalszy narożnik trasy jezdnej od gracza. Krawędź o jeden dalej idzie w `links`. Droga jednostki przyjeżdżającej kosztuje ≤ `COME_IN.most` / `least` < `nearCost`, więc leży w tej samej elipsie. Szukanie wstecz czyta krawędzie do węzłów w `COME_IN.most` jazdy od celu, czyli trasy, których `links` wskazują trasę w tym zasięgu.
+- D4: `nearestUnit` czyta rewiry w kolejności pudełek do najdalszego narożnika najbliższego wolnego rewiru. Wolnych brakuje najwyżej `MAX_UNITS` − 1 (jednostki na wezwaniach) plus rewiry, które gracz może widzieć (`SEEN_SHARE` promienia patroli). `unitRoutes` bierze rewiry do tego narożnika + 2 · zasięg z ich `links`. Droga powrotu (`wayBack`, A* bez odcięcia) i jazda po rewirze (`beatOn`) są ograniczone empirycznie przez test D5, nie wzorem (niżej).
+- D3: każdy odczyt trasy albo węzła jest cały albo rzuca błąd ducha z nazwą, a ścieżka wezwania nie ma `catch`.
+- D6: pojazd żyje tylko w promieniu ruchu. Trasa w promieniu + `LOAD_AHEAD` jest w pierścieniu z domknięciem `then` i `links`, a kafel przychodzi po `FETCH.seconds`, zanim gracz jadący `FETCH.carSpeed` zbliży trasę na promień.
+
+**Testy** (dopisane do istniejących plików):
+- `police-over-tiles.test.ts`:
+  - odcięcie po koszcie na grafie syntetycznym: szybka droga 541 m i wolna 315 m; odcięty A* daje szybką jak nieodcięty, a droga droższa od odcięcia to brak drogi;
+  - spójność heurystyki i trafność odcięcia na każdej krawędzi miasta;
+  - siatka W4 (co 64 m po chunkach mapy, punkty z pasem w `CALL_REACH`, 209 wezwań). Pod szpiegami miasta (trasa przeczytana: punkty, przystanki, zakręty, łuki, węzły, krawędzie do węzła) sprawdza A* każdego patrolu po filtrach, odpowiedź przy wszystkich wolnych, szukanie wstecz bez wolnych, wybór dalszej jednostki (bez dwóch najbliższych i bez rewirów w zasięgu wzroku) oraz `wayBack` i `beatOn` każdej jednostki od krawężnika (`pullOver`). Każda przeczytana trasa ma należeć do `searchRoutes` (wyszukiwania) albo do `searchRoutes` ∪ `unitRoutes` (wybór, powrót). Do tego równość z main co czwarty punkt (`LANES_MAIN.answer`) i odcięty A* równy nieodciętemu, gdy ten ma ≤ `NEAR_UNIT`;
+  - D3: wezwanie przy starcie nad miastem bez każdego kafla, który czyta nad całym miastem, rzuca błąd z nazwą.
+- `traffic-layers.test.ts`: przejazd 50 m/s z (512, 700) na (512, 100), kafle `traffic` po 150 krokach, treść w `MAP_TILE_LOAD_RADIUS`, prawdziwe duchy (każdy odczyt rzuca). Kafle przychodzą po drodze, żaden odczyt nie pada, pojazdy w `SEEN_SHARE` promienia równe miastu co 30 kroków. Pierścień w tym teście to sama część ruchu: część pod wezwanie bierze dziś prawie całą mapę, więc nic by nie przychodziło.
+- `traffic-deptak.test.ts`: test B3c6b2 („usuwa pojazd na końcu pasa, gdy `then` nie jest cała”) zastąpiony testem odwrotnym: pojazd w widoku jedzie dalej jako gość.
+- Zmienione cudze testy: `traffic-layers.test.ts`, `traffic-asked.test.ts`, `police-over-tiles.test.ts` wołały `ring.wanted` jako pierścień ruchu. Teraz wołają `ring.traffic(…, 0)` (pierścień main) albo `ring.nextTo` (sąsiedzi treści), bo `wanted` z częścią pod wezwanie bierze prawie całą mapę i pierścienie bez nabrzeża przestałyby istnieć. Dwa testy ładowania liczą `toEnter` przy starcie z rejestrem nabrzeża i psują kafel `0_-1` zamiast `9_0`. Mutacje main nadal są czerwone: bez domknięcia `then` (W4), bez `links` (W3), bez sąsiadów treści (trzy testy) i wersja grafu bez licznika (cztery testy).
+
+**Sondy mutacyjne** (`b3c6d2/mut/`). Czerwone:
+- odcięcie po długości (test syntetyczny);
+- bez odcięcia (test syntetyczny: droga droższa od odcięcia);
+- `catch` w `nearestPatrol` (D3);
+- człon jednostek z indeksem 0 albo 1 zamiast `MAX_UNITS` − 1 + widziane (siatka);
+- człon wyszukiwań 0 (siatka, przez powrót);
+- `LOAD_AHEAD` 0 (przejazd: `Świętoduska#krakowskie-2-0.8:0: its tiles 1_0, 1_-1 are not loaded, points read`);
+- przywrócone usunięcie przez `then` (test deptaka);
+- wersja grafu bez licznika;
+- bez domknięcia `then`, bez `links`, bez sąsiadów treści.
+
+Zielone, z powodem (zapas granic):
+- człon wyszukiwań / 4 albo / 8;
+- szukanie wstecz bez `COME_IN.most`;
+- `goal` bez 2 · `CALL_REACH`;
+- zasięg bez `CALL_REACH`;
+- człon jednostek bez widzianych;
+- bez `links` w obu członach;
+- `nearestPatrol` bez filtra punktu.
+
+Granice są dowiedzione, nie ciasne. Najdalsza przeczytana trasa leży od celu wezwania: A* 674 m, szukanie wstecz 668 m, wybór i powrót 1772 m. Granica wyszukiwań to sam człon elipsy 851 m plus odległość celu od gracza (najmniejszy najdalszy narożnik pasa, dziś kilkaset metrów). Filtr punktu trzyma założenie elipsy (start w `NEAR_UNIT` od celu); bez niego granica nadal trzyma, bo suma odległości ≤ `nearCost` · `top`.
+
+**Równość z main.** Nad całym miastem: A* odcięty równy nieodciętemu dla dróg ≤ `NEAR_UNIT` (dowód wyżej, test na siatce), wybór patrolu i jednostki bez zmian, `wayBack` i `beatOn` bez zmian. Usunięcie przez `then` działało tylko nad częścią kafli (nad miastem każda trasa jest cała). Złoty hash bez zmian, wyniki bramek w raporcie kroku.
+
+**Wzorce i różnice.**
+- A* z dopuszczalną i spójną heurystyką oraz odcięciem po koszcie (Hart, Nilsson, Raphael 1968; „bounded-cost search”): węzeł z f ponad kosztem nigdy nie zostanie rozwinięty przed celem tańszym. Różnica: granica nie jest kosztem znanej drogi, tylko kosztem najdłuższej drogi, na którą patrol odpowiada (`NEAR_UNIT` przy najwolniejszej prędkości), a spójność jest sprawdzana testem na danych, z zapasem `EDGE_SLACK` na skoki krawędzi bez długości.
+- World Partition z zasięgiem wczytania przed źródłem strumienia (Unreal Engine 5, „loading range”): pierścień ruchu sięga `LOAD_AHEAD` dalej niż zasięg ruchu. Różnica: zapas liczony z prędkości auta i czasu pobrania (ten sam co dla treści), nie z ręcznie ustawionego promienia komórki; pierścień pod wezwanie to zasięg wyszukiwania, nie komórki.
+- Virtual Proxy i duch (GoF; Fowler, PoEAA): trasa niecała to duch z polami z tabeli, a odczyt geometrii rzuca z nazwą kafla. Różnica: duch nie odpowiada mniej niż miasto i nikt go nie łapie (D3); pierścień ma zapewnić, że nikt go nie czyta.
+- Lazy Load: graf i trasy z kafli wchodzą przy wejściu kafla, wersja indeksu grafu liczy zmiany. Różnica: nic nie jest dociągane przy odczycie; brak kafla to błąd, nie wczytanie na żądanie.
+
+**Czego B3c6d2 nie robi.**
+- Ciasnej granicy członu jednostek: na dzisiejszej mapie pierścień pod wezwanie bierze 13–16 z 16 kafli. Przy większej mapie trzeba granicy z kosztu przyjazdu, a nie z kolejności pudełek rewirów, albo rewirów ograniczonych do dzielnicy gracza.
+- Dowodu dla `wayBack` (A* bez odcięcia od krawężnika do rewiru): trzyma go tylko test siatki. Odcięcie po koszcie z granicą od odległości do rewiru to krok na później.
+- Sprawdzenia okna widzenia (`watched` z graczem i żywymi patrolami): test zastępuje je usunięciem z wolnych rewirów w zasięgu wzroku.
+- Rozruchu, `prepare(at)`, ekranu błędu, planera dronów (B3c6d3), zwalniania kafli (B3c8), krawędzi pierścienia treści (B3c6d1d).
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
