@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
-import { JOIN, chainRefs, piecesOf, placedChains, polylineLength, roadHalfWidth, turnedRound } from "../src/content/lublin/road-chains";
+import { JOIN, arcOf, chainRefs, kerbLine, kerbOffset, kerbed, piecesOf, placedChains, polylineLength, roadHalfWidth, turnedRound } from "../src/content/lublin/road-chains";
 import { ROAD_CHAINS, type RoadChain } from "../src/content/lublin/roads";
 import type { LublinChunkData } from "../src/content/lublin/types";
 import { chainIdsOf, projectOn, trafficLanes } from "../src/content/traffic";
+import { offsetLine } from "../src/content/traffic-net";
 // The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
 const TRAFFIC_LANES = trafficLanes();
 
@@ -76,8 +77,10 @@ describe("the streets' chains by id and their pieces by linear reference (ADR-01
       const chain = byId.get(ref.id)!;
       const at = `${chunk.id} ${st.name}`;
       expect(chain.name, at).toBe(st.name);
-      expect(ref.length, at).toBeCloseTo(polylineLength(chain.points), 2);
+      expect(ref.length, at).toBe(polylineLength(chain.points));
+      expect(ref.s0, at).toBe(arcOf(chain.points)[ref.at]);
       expect(ref.half, at).toEqual([roadHalfWidth(chain, 1), roadHalfWidth(turnedRound(chain), 1)]);
+      expect(ref.left, at).toBe(roadHalfWidth(chain, -1));
       // Its first point lies at `s0` and its last a piece's length on, along the chain or against it; a joined end within `JOIN`.
       const pts = pointsOf(st.line);
       const len = polylineLength(pts);
@@ -92,4 +95,42 @@ describe("the streets' chains by id and their pieces by linear reference (ADR-01
     }
     expect(reversed).toBeGreaterThan(0);
   });
+
+  it("gives each piece what a reader along the street needs of the rest of its chain (ADR-0115 B3c6c)", () => {
+    const rank = new Map(ROAD_CHAINS.map((c, i) => [c.id, i] as const));
+    const counts = { prev: 0, next: 0, kind: 0, kerb: 0, left: 0 };
+    for (const { chunk, street } of pieces) {
+      const st = chunk.streets[street]!;
+      const ref = st.chain;
+      if (!ref) continue;
+      const chain = byId.get(ref.id)!;
+      const at = `${chunk.id} ${st.name}`;
+      const pts = pointsOf(st.line);
+      // The chain's points from the piece's lower end to its upper end are the piece's own, but for a joined end (`head`).
+      const lo = ref.reversed ? ref.at - (pts.length - 1) : ref.at;
+      const hi = lo + pts.length - 1;
+      const own = ref.reversed ? [...pts].reverse() : pts;
+      expect(chain.points.slice(lo, hi + 1), at).toEqual([ref.head ?? own[0]!, ...own.slice(1)]);
+      expect(ref.prev, at).toEqual(lo > 0 ? chain.points[lo - 1] : undefined);
+      expect(ref.next, at).toEqual(hi < chain.points.length - 1 ? chain.points[hi + 1] : undefined);
+      expect(ref.rank, at).toBe(rank.get(ref.id));
+      expect(ref.kind ?? st.kind, at).toBe(chain.kind);
+      const back = turnedRound(chain);
+      const kerbs = [arcOf(kerbLine(chain.points, kerbOffset(ref.half[0])))[lo], arcOf(kerbLine(back.points, kerbOffset(ref.half[1])))[chain.points.length - 1 - hi]];
+      expect(ref.kerb, at).toEqual(kerbed(chain) ? kerbs : undefined);
+      if (ref.prev) counts.prev++;
+      if (ref.next) counts.next++;
+      if (ref.kind) counts.kind++;
+      if (ref.kerb) counts.kerb++;
+      if (ref.left !== ref.half[1]) counts.left++;
+    }
+    // Each kind of reference is written somewhere: pieces with the chain going on either side, a chain of another kind than its
+    // piece, the kerbs' measures, and a left reach other than the reach walked back (the medians sample other points).
+    for (const [what, n] of Object.entries(counts)) expect(n, what).toBeGreaterThan(5);
+  });
+
+  it("lays the kerb lines as the traffic's `offsetLine` does, to the bit", () => {
+    for (const c of ROAD_CHAINS) for (const off of [-3.8, 2.2, 6.6]) expect(kerbLine(c.points, off), c.id).toEqual(offsetLine(c.points, off));
+  });
 });
+
