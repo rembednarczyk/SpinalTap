@@ -3,7 +3,7 @@ import { type TerrainGrid, terrainHeightAt } from "@seki/core";
 import { type LublinTables, hasLublinTables, lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import type { LublinChunkData } from "../src/content/lublin/types";
 import { SHAPED_TERRAIN, groundY, surfaceY } from "../src/content/lublin/terrain";
-import { LISTED_OVERHANG, ownFlights, terrainReach } from "../src/content/lublin/terrain-items";
+import { ITEM_REACH, LISTED_OVERHANG, ownFlights, terrainReach } from "../src/content/lublin/terrain-items";
 import { type WholeTerrain, wholeTerrain } from "./fixtures/terrain-bake";
 import { MAP_CHUNKS, MAP_REACH } from "../src/content/lublin/map-chunks";
 import { BRIDGE_DECKS, GROUND_DECKS, bridgeDeckAt, deckGroundAt } from "../src/content/lublin/decks";
@@ -24,10 +24,11 @@ const gap = (a: Bounds, b: Bounds): number => Math.hypot(Math.max(0, a.minX - b.
 const byId = (id: string): LublinChunkData => CITY.chunks.find((c) => c.id === id)!;
 
 /** A chunk of a tile not in memory: what the index tells of it, every other field an error naming it. */
-const absent = (c: LublinChunkData): LublinChunkData =>
+const absent = (c: LublinChunkData, loaded = (): boolean => false): LublinChunkData =>
   new Proxy({ id: c.id, district: c.district, bounds: c.bounds } as LublinChunkData, {
     get: (t, key) => {
       if (typeof key === "symbol" || INDEX.has(key)) return Reflect.get(t, key);
+      if (loaded()) return Reflect.get(c, key);
       throw new Error(`chunk ${c.id}: its tile is not loaded, ${String(key)} read`);
     },
   });
@@ -142,6 +143,12 @@ describe("the terrain by map tile (ADR-0115 B3b)", () => {
     expect(worst.ways).toBeLessThanOrEqual(LISTED_OVERHANG);
     expect(worst.ground).toBeLessThanOrEqual(0.01);
     expect(worst.grid).toBeLessThanOrEqual(1);
+    // The terrain's reach (Z1) goes with the longest item: a flight 150 m long anywhere takes it past 150 m.
+    expect(REACH).toBeGreaterThan(ITEM_REACH + LISTED_OVERHANG);
+    expect(REACH).toBeLessThan(150);
+    const c = CITY.chunks[0]!;
+    const long = { ...c, flights: [{ id: "long", line: [c.bounds.minX, c.bounds.minZ, c.bounds.minX + 150, c.bounds.minZ] }] };
+    expect(terrainReach([...CITY.chunks, long])).toBe(ITEM_REACH + LISTED_OVERHANG + 150);
   });
   it("answers the decks' queries from a cell of the map as from the whole map's lists, where a deck's box crosses a cell's edge", () => {
     const bridges = [...BRIDGE_DECKS.values()].flat();
@@ -165,7 +172,11 @@ describe("the terrain by map tile (ADR-0115 B3b)", () => {
 
   it("fails out loud on a chunk whose neighbourhood is not loaded", async () => {
     const neighbour = CITY.chunks.find((c) => c.id !== "krakowskie-2-0" && !PLACES.includes(c.id) && gap(c.bounds, byId("krakowskie-2-0").bounds) === 0)!;
-    const fresh = await freshTerrain({ ...CITY, chunks: CITY.chunks.map((c) => (c === neighbour ? absent(c) : c)) });
-    expect(() => fresh.SHAPED_TERRAIN.get("krakowskie-2-0")).toThrow(`chunk ${neighbour.id}: its tile is not loaded`);
+    let loaded = false;
+    const fresh = await freshTerrain({ ...CITY, chunks: CITY.chunks.map((c) => (c === neighbour ? absent(c, () => loaded) : c)) });
+    // Every time (B3c6d1e, k1498): a failed read keeps nothing of its part done, so once the tile is in the grid is whole.
+    for (let i = 0; i < 2; i++) expect(() => fresh.SHAPED_TERRAIN.get("krakowskie-2-0")).toThrow(`chunk ${neighbour.id}: its tile is not loaded`);
+    loaded = true;
+    expect(fresh.SHAPED_TERRAIN.get("krakowskie-2-0")).toEqual(WHOLE().terrain.get("krakowskie-2-0"));
   });
 });

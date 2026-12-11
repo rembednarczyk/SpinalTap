@@ -31,7 +31,8 @@ import { terrainBake, terrainBakeText, wholeTerrain } from "./fixtures/terrain-b
 import { abutmentRamps } from "../src/content/lublin/abutments";
 import { TERRAIN_BAKE } from "../src/content/lublin/terrain-bake.generated";
 import { SHAPED_TERRAIN } from "../src/content/lublin/terrain";
-import { RAMPS } from "../src/content/lublin/terrain-items";
+import { RAMPS, deckHeights } from "../src/content/lublin/terrain-items";
+import { deckOf, makeDeck } from "../src/world/deck";
 
 /*
  * What the content baked of the map's terrain so its modules load without the tiles (ADR-0115 B3c5c3b, the curator's
@@ -363,6 +364,10 @@ describe("what a chunk's terrain takes of its neighbourhood, baked (ADR-0115 B3c
     const sorted = [...whole.abutments.values()].flat().sort((p, q) => p.ya - q.ya);
     expect(sorted).toEqual(abutmentRamps(MAP_CHUNKS));
     expect(RAMPS).toEqual(expect.arrayContaining(sorted));
+    // Every chunk listing a bridge's piece takes its deck as the map's terrain gives it, from the table by its outline.
+    const listed = MAP_CHUNKS.flatMap((c) => c.ground.flatMap((g) => (g.deck ? [g] : [])));
+    expect(listed.length).toBeGreaterThan(10);
+    for (const g of listed) expect(deckOf(g.outline, g.deck!, ...deckHeights(g.outline))).toEqual(makeDeck(g.outline, g.deck!, rawHeight));
     // Each chunk's grid as the game has it is the whole map's, the decks' and the seams' points from the table.
     for (const c of MAP_CHUNKS) expect(SHAPED_TERRAIN.get(c.id), c.id).toEqual(whole.terrain.get(c.id));
     // The decks and the seams move points of some grids, and a steep way is laid: or the table proves nothing.

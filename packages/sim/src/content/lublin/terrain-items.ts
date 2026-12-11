@@ -69,8 +69,24 @@ const owned = <T extends Listed>(listed: (c: LublinChunkData) => readonly T[] | 
 const flights = owned((c) => c.flights);
 /** A chunk's flights of steps, those it lists first. */
 export const ownFlights = flights.all;
+/** A chunk's flights of steps it lists first whose lines come within `r` of a box. */
+export const ownFlightsNear = flights.near;
 /** A chunk's bridges' decks (`mapDecks`), those it lists first, each once, on the map's terrain: baked with it (B3c6d1e). */
 const ownDecks = perChunk((c): readonly GroundDeck[] => (TERRAIN_BAKE.decks[c.id] ?? []).map(([outline, axis, ya, yb]) => deckOf(outline, axis, ya, yb)));
+
+/** The baked decks' heights by their outlines, as `mapDecks` keys them. */
+let heightsByOutline: Map<string, readonly [number, number]> | undefined;
+/**
+ * The map's terrain at the ends of a bridge's piece's axis (`makeDeck` with `rawHeight`), baked with the chunk listing
+ * it first (B3c6d1e): what every chunk listing the piece takes, not the terrain of the chunks the axis ends in. A piece
+ * the table does not hold fails naming the fix.
+ */
+export const deckHeights = (outline: readonly number[]): readonly [number, number] => {
+  heightsByOutline ??= new Map(Object.values(TERRAIN_BAKE.decks).flatMap((ds) => ds.map(([o, , ya, yb]) => [o.join(","), [ya, yb] as const])));
+  const at = heightsByOutline.get(outline.join(","));
+  if (!at) throw new Error(`a bridge's piece at ${outline[0]}, ${outline[1]} is not in the baked terrain: \`pnpm map:bake\` writes it again`);
+  return at;
+};
 
 /** The map's decks near a box, in the order `mapDecks` lists them over the whole map. */
 export const decksNear = (box: Box, reach = CONTEXT): readonly GroundDeck[] => MAP_REACH.near(box, reach + LISTED_OVERHANG).flatMap(ownDecks);

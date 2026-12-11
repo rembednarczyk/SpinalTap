@@ -198,13 +198,6 @@ const deckCells = (g: TerrainGrid, decks: readonly GroundDeck[]): DeckCell[] =>
   });
 
 /**
- * The cells of `g` `underDecks` works on, each as its corners under a deck (world keys "x,z"). Its
- * cells sharing a corner, in any grid, are lowered together; cells joined by none, apart (ADR-0115,
- * the terrain by chunk).
- */
-export const deckCorners = (g: TerrainGrid, decks: readonly GroundDeck[]): string[][] => cellsByDecks(g, decks).map(({ corners }) => corners.filter((c): c is string => c !== null));
-
-/**
  * Over a cell, its corners lowered by `drop`: does the terrain lie anywhere over the deck (`over`),
  * and how much lower than it was, or than the deck where it was over it, does it lie anywhere off
  * the decks (`off`)? Bilinear, as `terrainHeightAt`.
