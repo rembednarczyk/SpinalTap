@@ -3032,13 +3032,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: wezwanie policji daleko od gracza, zapis i wczytanie w kroku wezwania: hash jednostek i pozycje radiowozów po 120 i 600 krokach równe grze ciągłej, ziarna 3, 404 i trzecie
 - Przyczyna (g1211, 10.12): pozycje radiowozów różnią się przez ruch uliczny poza zapisem (ADR-0050; tak samo bez wezwania, ziarna 3 i 404; stateHash równy), a jednostka w akcji ginie po wczytaniu, bo session.police nie jest zapisywane (ADR-0116, odstępstwo etapu 5a odłożone do 5b). Wstrzyknięcie session.police po wczytaniu daje 0 różnic jednostek w 600 krokach (ziarna 3, 17, 404). Część o ruchu ulicznym zamierzona; test przyjęcia zawężony do session.police i encji police po 120 i 600 krokach, bez radiowozów z rozkładu. Poboczne: zapis po teleportPlayer przed pierwszym krokiem (ziarno 17) daje inny stateHash przez 210 kroków, niezbadane.
 
-### G-1219 Ślizg potrąconego wspina się po skosie stromszym niż 0,5 m/m w wykopie W-3
-- Ważność: S4 · Zasięg: rzuty w wykop W-3, np. 2484,414,6; 2499,429; 2474,424 (także na main)
-- Opis: Z G-1213 (#1580): w przeglądzie wykopów W-3 ciało w ślizgu wspina się po skosie powyżej 0,5 m/m; klasa G-1197. Zastane na main.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzuty sondy G-1213 w W-3 (2484,414,6 i dwa pozostałe), ziarna 3: ślizg nie wznosi się ponad 0,5 m na metr
-
 ### G-1221 Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu dostaje czołowe ciosy
 - Ważność: S4 · Zasięg: rzuty ok. 90-100 km/h na wylocie rampy P-1 w Alchemii
 - Opis: Z v1580: spód przykrycia rampy P-1 to segmenty schodzące po 0,3 m co 2 m, więc lot wzdłuż pochyłego stropu uderza czołowo w kolejne progi (do 17,9 m/s) zamiast muśnięcia. Zgodne z bryłami, ale groźniejsze niż pochyły strop.
@@ -3190,6 +3183,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty 414,-10 a3 50 km/h roof i 414,10 a1 70 / a2 100 somersault oraz 4 rzuty W-3 z sondy scratchpad/v1627: żaden punkt toru w bryle
+
+### G-1249 Podłoga rzutu pod pomostem mostu bez prześwitu pieszego (2 m) jest ścianą dla leżącego ciała
+- Ważność: S4 · Zasięg: skraje pomostów mostów do 2 m nad terenem, np. most przy W-3 (pas x 2474-2482, z 411-416); innych mostów nie mierzyłem
+- Opis: Z G-1219: strikeWorld.floor bierze ziemię pieszych (GroundField.heightAt z regułą G-062, DECK_HEADROOM 2 m), więc gdzie pomost jest najwyżej 2 m nad terenem, wierzch pomostu jest podłogą rzutu: uskok 1,9-2,1 m w pasie 0,5-0,75 m przy skraju pomostu. Leżące ciało (0,45 m) zmieściłoby się pod pomostem, a zatrzymuje się na pasie jak na ścianie (cios 3-10 m/s).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut wzdłuż brzegu pod mostem przy W-3 (2499,5;429,0 a3 fender 90 km/h, ziarna 1..3): ślizg przechodzi pod pomostem tam, gdzie prześwit jest większy niż 0,6 m, bez ciosu w pas
+
+### G-1250 Cios i zabranie prędkości przy zatrzymaniu ślizgu na skarpie (hitSteep) bez testu
+- Ważność: S4 · Zasięg: testy ślizgu potrąconego (strike-bank, strike-slope)
+- Opis: Z v1630: mutacja usuwająca zabieranie prędkości w twarz skarpy w hitSteep przechodzi przez 52 testy strike i run-over. Cios przy zatrzymaniu na skarpie i miejsce spoczynku po nim nie mają testu, więc regresja ryzyka śmierci w takich rzutach przejdzie niezauważona.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut G-1219 (strip 2499,5;429,0 a3 fender 90 km/h): cios przy zatrzymaniu na pasie w zadanym przedziale; mutacja bez zabierania prędkości daje czerwień
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
