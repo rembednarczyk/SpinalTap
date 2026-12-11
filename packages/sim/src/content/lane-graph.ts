@@ -50,7 +50,10 @@ export interface LaneGraphSource {
   whole(route: number): boolean;
   /** What a route short of a tile waits for, for the error naming it. */
   missing(route: number): string;
-  /** Changes when a tile comes in: what is made of the nodes in is made again. */
+  /**
+   * Changes whenever a tile comes in (or, once tiles are let go, B3c8, goes): what is made of the nodes in is made again.
+   * A count of the changes, not of the tiles in, which one tile in and another out would leave as it was (v1581).
+   */
   readonly version: number;
 }
 
@@ -75,6 +78,8 @@ export class LaneGraph {
   readonly routes: readonly number[];
   /** The fastest route's speed and a turn's (m/s): A*'s heuristic's, so it never overestimates. */
   readonly top: number;
+  /** The slowest route's speed and a turn's (m/s): a way `NEAR_UNIT` long costs no more than at it (the A*'s cut, `nearCost`). */
+  readonly least: number;
   /** For each route, the routes with an edge into it: itself and those whose links name it. */
   private readonly from: readonly (readonly number[])[];
   private made: { version: number; along: Map<number, number[]>; into: Map<number, LaneEdge[]> } | null = null;
@@ -83,6 +88,7 @@ export class LaneGraph {
     const rows = source.rows;
     this.routes = rows.flatMap((r, i) => (drivable(r) ? [i] : []));
     this.top = Math.max(LINK_SPEED, ...this.routes.map((i) => rows[i]!.speed));
+    this.least = Math.min(LINK_SPEED, ...this.routes.map((i) => rows[i]!.speed));
     const from: number[][] = rows.map((_, i) => [i]);
     rows.forEach((r, i) => r.links?.forEach((j) => from[j]!.push(i)));
     this.from = from;

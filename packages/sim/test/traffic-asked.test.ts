@@ -28,8 +28,6 @@ const LAYERS = new Map(INDEX.tiles.map((t) => [t.id, load(t.id, "traffic")] as c
 const SOURCE = trafficSource();
 const TILE_OF = new Map(INDEX.tiles.flatMap((t) => t.chunks.map((c) => [c.id, t.id] as const)));
 const CHUNKS_OF = new Map(INDEX.tiles.map((t) => [t.id, t.chunks.map((c) => c.bounds)] as const));
-/** No route lies within the traffic's range of here: the ring of content tiles alone. */
-const FAR = 1e7;
 /** The first laying of the crowd, the parked cars and the barriers in a module graph of their own: the hook's own limit, as the app's first city (`CITY_BUILD_MS`). */
 const LAY_MS = 60_000;
 
@@ -112,7 +110,7 @@ describe("the points the game asks the lanes at (ADR-0115 B3c5c3, W5b)", () => {
     const [wrong, failed]: [string[], string[]] = [[], []];
     let [asked, near, crossed] = [0, 0, 0];
     for (const t of INDEX.tiles) {
-      const ids = ring.wanted(FAR, FAR, [t.id]);
+      const ids = ring.nextTo([t.id]);
       setTrafficSource({ net: new TrafficLayers(INDEX, TABLE, new Map(ids.map((id) => [id, LAYERS.get(id)!]))) });
       // The lanes of this tile's own pieces alone: what a reader without the ring would see.
       const own = mainReaders(((LAYERS.get(t.id) as TrafficTile).pieces ?? []).map((p) => ({ ...MAIN.find((r) => r.id === p.route)!, points: p.points })));

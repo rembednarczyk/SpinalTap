@@ -1,5 +1,5 @@
 import { type EntityId, type EventBus, type DomainEvents, type GameClock, type Vec3, GAME_SECONDS_PER_REAL_SECOND } from "@seki/core";
-import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TRAFFIC_ROWS, TURN_SPEED, type TrafficRoute, routeWhole } from "../content/traffic";
+import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TRAFFIC_ROWS, TURN_SPEED, type TrafficRoute } from "../content/traffic";
 import { BOX_SLACK, offBox } from "../content/lane-graph";
 import { ownWayRoom } from "../content/traffic-ramp";
 import { pointsAlong } from "../content/traffic-lane";
@@ -705,8 +705,8 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
       return;
     }
     // Where its lane runs on into another's, on along it as a guest: held on its end it would stand in that lane's way (G-1008).
-    // Into one not whole (over part of the map tiles, ADR-0115 B3c6b2), gone as a guest leaving the ring: no ghost read.
-    if (lane.then && !routeWhole(lane.then.route)) return remove(ctx, live, v);
+    // In her sight always on into it, as over the whole city (k1583 D6): the traffic's ring holds that route whole
+    // `LOAD_AHEAD` before its lane comes within range (ADR-0115 B3c6d2); one not whole is a ghost's error naming it.
     if (lane.then) [st.route, st.s, st.guest] = [lane.then.route, lane.then.s + (st.s - lane.length), true];
     else [st.s, st.v] = [lane.length - 0.01, 0];
   }

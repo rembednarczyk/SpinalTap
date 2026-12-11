@@ -1,5 +1,6 @@
-import { CITY_DISTRICT_IDS, type CityDistrictId, type EntityId, type GameClock } from "@seki/core";
-import { TRAFFIC_DISTRICTS, TRAFFIC_LOOPS, TRAFFIC_RANGE, TRAFFIC_ROUTES, TRAFFIC_ROWS, type TrafficRow } from "../content/traffic";
+import type { EntityId, GameClock } from "@seki/core";
+import { TRAFFIC_DISTRICTS, TRAFFIC_LOOPS, TRAFFIC_RANGE, TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../content/traffic";
+import { type PatrolBeat, beatsOf } from "../content/police-reach";
 import { lazy } from "../content/lazy";
 import type { World } from "miniplex";
 import type { Entity, VehicleState } from "./components";
@@ -23,44 +24,18 @@ export const PATROL_ID_BASE = 3_978_000;
  * ring of full physics of ADR-0116 §4.
  */
 export const PATROL_RADIUS = TRAFFIC_RANGE.high.radius;
-/** Beats in each district with car lanes. */
-export const PATROLS_PER_DISTRICT = 2;
-/** No beat on a stub of a street (m). */
-const MIN_BEAT = 150;
-
-/** One patrol's beat: its unit, the lane it drives and the district it keeps. */
-export interface PatrolBeat {
-  readonly unit: number;
-  readonly route: number;
-  readonly district: CityDistrictId;
-}
-
-/** Could a patrol keep this lane: cars' (no Rynek, no deptak: theirs are the delivery vans'), the city's own, long enough? */
-const beatable = (r: TrafficRow): boolean => r.use === "cars" && !r.ownWay && !r.then && r.length >= MIN_BEAT;
+export type { PatrolBeat } from "../content/police-reach";
 
 /**
  * The beats (ADR-0116 §4): two in each district, on the lanes of `TRAFFIC_ROUTES` that come back to
- * where they start first, then the longest, never two on one street. The Old Town has no car lanes
+ * where they start first, then the longest, never two on one street (`beatsOf`). The Old Town has no car lanes
  * (ADR-0050: deliveries only), so no beat; its neighbours' run along its edge. Plain data of the net,
  * made once, on first use; a plain array for the traffic's look round the player. Of each lane only
  * what the table of routes holds: its row (`TRAFFIC_ROWS`, plain data, ADR-0115 B3c6b2), its district and whether it
- * loops (`TRAFFIC_DISTRICTS`, `TRAFFIC_LOOPS`; B3c5c4, W1), so the beats are the city's whichever tiles are in.
+ * loops (`TRAFFIC_DISTRICTS`, `TRAFFIC_LOOPS`; B3c5c4, W1), so the beats are the city's whichever tiles are in, and the
+ * traffic's ring reckons the same ones from the table (ADR-0115 B3c6d2).
  */
-export const patrolBeats = lazy((): readonly PatrolBeat[] => {
-  const out: PatrolBeat[] = [];
-  for (const district of CITY_DISTRICT_IDS) {
-    const lanes = TRAFFIC_ROWS.flatMap((r, i) => (beatable(r) && TRAFFIC_DISTRICTS[i] === district ? [{ r, i, round: TRAFFIC_LOOPS[i]! }] : []));
-    lanes.sort((a, b) => Number(b.round) - Number(a.round) || b.r.length - a.r.length || a.i - b.i);
-    const streets = new Set<string>();
-    for (const { r, i } of lanes) {
-      if (streets.size >= PATROLS_PER_DISTRICT) break;
-      if (streets.has(r.street)) continue;
-      streets.add(r.street);
-      out.push({ unit: out.length, route: i, district });
-    }
-  }
-  return out;
-});
+export const patrolBeats = lazy((): readonly PatrolBeat[] => beatsOf(TRAFFIC_ROWS, (i) => TRAFFIC_DISTRICTS[i]!, (i) => TRAFFIC_LOOPS[i]!));
 
 export const patrolId = (unit: number): EntityId => PATROL_ID_BASE + unit;
 
