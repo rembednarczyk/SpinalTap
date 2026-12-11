@@ -20,6 +20,7 @@ export interface WheelState {
   alpha: number;
   /** Measured each substep. */
   load: number;
+  /** Where it stands; kept from the last substep while its disc still reaches it (`keptContact`, G-1233); not saved. */
   contact: V3 | null;
   normal: V3;
   slipRatio: number;

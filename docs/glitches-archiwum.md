@@ -2,6 +2,28 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1231 Hatchback przy 3 i 12 m/s zawisa przodem na czole krawężnika 0,3 m na stałe
+- Ważność: S4 · Zasięg: krótkie auta na krawężniku 0,3-0,35 m przy małym gazie; 3 ze 144 przypadków sondy krawężnika
+- Opis: Po G-1227 (#1597, restytucja pary nadwozia) nadwozie uderza w czoło krawężnika 0,3 m i zatrzymuje się, auto wisi przodem; przed #1597 nadwozie odskakiwało i auto wjeżdżało. Sonda 576 przypadków (weryfikator v1597): wjazd 140/144 -> 137/144, przy 0,35 m 43 -> 41, wywrotek brak. Auto zawieszone stoi na 1. biegu z 900 obr./min przy gazie 0,4 i kołach w miejscu (to samo przed #1597).
+- Status: naprawione (11.12, 1605 scalony); wcześniej: naprawiane w PR #1605 razem z G-1230 (krawężnik 0,3 m 144/144); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: hatchback przy 3 i 12 m/s, gaz 0,4, wjeżdża na krawężnik 0,3 m; sonda krawężnika co najmniej 140/144
+
+### G-1230 Krótkie auta (hatchback, datsun) przewracają się przez maskę w niecce, rowie albo na garbie 0,6 m przy 15-25 m/s
+- Ważność: S3 · Zasięg: auta gracza i NPC w niecce, rowie albo na garbie >= 0,6 m na 6-7 m przy 15-25 m/s
+- Opis: Po G-1227 (#1597) wywrotki w nieckach to pochylenie, nie przechył: hatchback w niecce 0,6 x 7 m przy 20 m/s z każdego ziarna (minUp -1, przechył < 0,12), datsun w rowie 0,6 x 6 m przy 15 m/s z ziarnami ±(0,021; 0,011), hatchback na garbie 0,6 x 7 m przy 25 m/s we wszystkich 3 ziarnach (na main przed #1597 zostawał na kołach). Zderzak uderza w przeciwległe zbocze (pochylenie ok. -3 rad/s), potem tył i tylne zawieszenie dają +2 rad/s. Weryfikator v1597: z restytucją pary 0 hatchback dalej przewraca się w 5 z 7 ziaren (mechanizm to symetryczne uderzenie zderzaka), u datsuna restytucja współprzyczynia (z e = 0 nie przewraca się). Na main przed #1597 przewrotkę zasłaniał przechył na bok.
+- Status: naprawione (11.12, 1605 scalony); wcześniej: w PR #1605 (fix/g1230-przewrotka-przez-maske, 944e05ac), weryfikacja w toku; wcześniej: w naprawie (fix/g1230-przewrotka-przez-maske, 672cb6db); czeka na poprawkę G-1233 (test G-1198 3 m van); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: hatchback w niecce 0,6 x 7 m przy 20 m/s i na garbie 0,6 x 7 m przy 25 m/s oraz datsun w rowie 0,6 x 6 m przy 15 m/s zostają na kołach (mediana minUp >= 0,5, 3 ziarna, w tym ±(0,021; 0,011)); sonda 1440 bez wzrostu w żadnej rodzinie
+
+### G-1233 Van zawieszony nosem na krawędzi uskoku ok. 3 m kołysze się bez końca i nie zostaje odwrócony
+- Ważność: S3 · Zasięg: auta spadające przodem z uskoku 2,9-3,1 m przy gazie ok. 0,8 (van); na main 3 z 1188 przypadków siatki, stają po 17-34 s
+- Opis: Promień tylnego koła wzdłuż pochylonej osi nadwozia ześlizguje się z krawędzi (groundHit oscyluje między poziomami i zwraca brak trafienia; traci trafienie, gdy promień przechodzi 1-2 cm od krawędzi uskoku), tył opada, promień wraca na górę 0,24 m w głąb skoku i sprężyna z ogranicznikiem oddają ok. 1,3 kJ, których nie zebrały. Cykl co ok. 1 s; watchOverturn czeka na postój, więc auto nie jest odwracane. Mniej sprężyste zawieszenie z poprawki G-1230 czyni cykl trwałym: test G-1198 'off a 3 m ledge' (van, kurs 0, gaz 0,8) pada (9 z 1188 nie stoi po 16 s, 5 nie staje w 120 s). Sondy g1230-uskok i g1230-uskoki w scratchpadzie sesji.
+- Status: naprawione (11.12, 1602 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: van z uskoku 2,5-3,5 m, kursy 0..±0,02, gaz 0,6-1 stoi na kołach po 16 s we wszystkich przypadkach; test G-1198 przechodzi z poprawką G-1230
+- Poprawka w #1602: koło zachowuje punkt styku z poprzedniego kroku, gdy promień chybia, dopóki tarcza koła go sięga i podłoże pod nim nie opadło (trwałość kontaktu Box2D, sweep koła PhysX Vehicles). Siatka uskoków 1188: 1185 -> 1188 stoi po 16 s. Weryfikator: runda 1 odrzucona (koło wisiało po zniknięciu garbu leżącego ciała), runda 2 przyjęta. Auto dojeżdżające wolno do krawędzi częściej z niej zjeżdża zamiast siadać brzuchem (decyzja orkiestratora: poprawne toczenie).
+
 ### G-1227 Kontakty nadwozia z ziemią (groundContacts) rozwiązywane po kolei od lewego narożnika: auto wjeżdżające prosto w symetryczny rów albo nieckę dostaje przechył i ląduje na boku
 - Ważność: S3 · Zasięg: auto gracza, radiowozy i auta porzucone lądujące przodem w rowie, niecce albo za garbem 0,3-0,6 m przy 15-25 m/s; w terenie Lublina ok. 12 miejsc z niecką >= 0,6 m na 5-10 m
 - Opis: Z weryfikacji G-1203 (#1593): body-ground.ts groundContacts robi jeden przebieg Gaussa-Seidla bez akumulacji, od lewej do prawej; pierwszy punkt zderzaka bierze 861 N·s z ok. 2000. Przy symetrycznym starcie odwrócenie kolejności zmienia znak przechyłu w 33/36 przypadków; w parach lustrzanych ziaren na main przewraca się jedno auto z pary w 13/36. Sonda 1440 grup: main 128 wywrotek, z symetrycznym rozwiązaniem (diagnostycznie) 35; po #1593 121 -> 20. Akumulowany GS daje main 128 -> 94, ale garby 21 -> 52 (strojenie). Po #1593 niecki i rowy 5-7 m: 70/46 wobec 66/41 na main; reszta po samym dobiciu: sedan w niecce 0,6 x 6 m przy 20 m/s 3/5 ziaren.
