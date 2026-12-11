@@ -1,6 +1,7 @@
 import { type EntityId, bodySpec } from "@seki/core";
 import { LANE_GRAPH, TRAFFIC_ROUTES, pointAt, projectOn } from "../content/traffic";
 import { BOX_SLACK, offBox } from "../content/lane-graph";
+import { COME_IN, NEAR_UNIT, SEEN_SHARE, nearCost } from "../content/police-reach";
 import { slice } from "../content/traffic-lane";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
@@ -31,8 +32,6 @@ import { inPlayerView } from "./crime-system";
  * vehicle system, which drives the cars by their controls. No randomness: the ties go to the lower beat, route and arc length.
  */
 
-/** A patrol answers when its way to the call is this long at most (m): else a unit comes in nearer (ADR-0116 §4). */
-const NEAR_UNIT = 400;
 /**
  * How much shorter than the line between its ends a way found may be (m): the join's millimetre and the last bits of a
  * double. A way's length is that of its line (`lanePath`), which starts at the patrol's point on its lane and ends at the
@@ -41,8 +40,6 @@ const NEAR_UNIT = 400;
  * the one before, the goal's among them, and a point on a lane lies in its box but for `BOX_SLACK`.
  */
 export const NEAR_SLACK = JOIN_GAP + BOX_SLACK;
-/** A unit coming in starts this far of driving short of the call (m), the nearest to `COME_IN.best` it can. */
-const COME_IN = { least: 120, most: 260, best: 200 } as const;
 /** It has arrived within this much of its way's end (m), slower than this (m/s). */
 const ARRIVED = { gap: 4, speed: 1.5 } as const;
 /** The timed stages (s): stopping, the crew getting out, getting back in; the call's own (securing a crime's place, §4: some 60 s) in between. */
@@ -51,8 +48,6 @@ const STAGE_SECONDS: Readonly<Partial<Record<PoliceStage, number>>> = { arrive: 
 const STUCK_AFTER = 6;
 const UNSEEN_AFTER = 1.5;
 const GHOST = 5;
-/** Within this share of the radius it neither comes nor goes in her sight (the traffic's `SEEN_SHARE`). */
-const SEEN_SHARE = 0.6;
 /** How far from where it parked the lanes it may drive back from lie (m): its own lane, moved to the kerb by up to 2.4 m (`pullOver`), and the lanes beside it. */
 const WAY_BACK_REACH = 6;
 /** Parked with no way back in her sight, it looks again after this long (s). */
@@ -81,16 +76,19 @@ export type Answer = { readonly unit: number; readonly path: LanePath; readonly 
 /**
  * The free patrol with the quickest way to `goal` (the lower beat on a tie), if `NEAR_UNIT` long at most. A way is
  * never shorter than the line between its ends (the triangle inequality, but for `NEAR_SLACK`), so a patrol whose
- * lane's box lies further than that from the goal has none near enough, and its lane and the graph round it are not
- * read (ADR-0115 B3c6b): over part of the map's tiles a patrol far off is passed over, as over the whole city.
+ * lane's box, or its point, lies further than that from the goal has none near enough, and its lane and the graph
+ * round it are not read (ADR-0115 B3c6b): over part of the map's tiles a patrol far off is passed over, as over the
+ * whole city. The search is cut by cost (`nearCost`, B3c6d2, k1581 D2): a way dearer is longer than `NEAR_UNIT`, so it
+ * answers as uncut and reads no further than the ellipse round the patrol and the goal the traffic's ring holds.
  */
 const nearestPatrol = (ctx: SimContext, goal: LanePoint, free: readonly number[]): Answer | null => {
   const end = lanePoint(goal);
+  const most = nearCost(LANE_GRAPH.least);
   let best: Answer | null = null;
   for (const unit of free) {
     const { at, live } = patrolPoint(ctx, unit);
-    if (offBox(LANE_GRAPH.box(at.route), end.x, end.z) > NEAR_UNIT + NEAR_SLACK) continue;
-    const path = laneRoute(at, goal);
+    if (offBox(LANE_GRAPH.box(at.route), end.x, end.z) > NEAR_UNIT + NEAR_SLACK || flat(lanePoint(at), end) > NEAR_UNIT + NEAR_SLACK) continue;
+    const path = laneRoute(at, goal, 1, most);
     if (path && path.length <= NEAR_UNIT && (!best || path.cost < best.path.cost)) best = { unit, path, live };
   }
   return best;
@@ -210,9 +208,10 @@ const release = (ctx: SimContext, u: PoliceUnit): void => {
 /**
  * The way back to the nearest point of its beat, from where it stands: from the nearest lane beside it
  * that runs its way and has one (the lane nearest the kerb may be another route's, with no way to its
- * beat, PR #1477); null with none.
+ * beat, PR #1477); null with none. Its beat, the lanes beside it and the search's reach are in the call's ring
+ * (`TrafficRing.calls`, ADR-0115 B3c6d2, k1581 D4): over part of the tiles it reads the city's or names what is not loaded.
  */
-const wayBack = (u: PoliceUnit, here: Flat): LanePath | null => {
+export const wayBack = (u: Pick<PoliceUnit, "unit" | "path">, here: Flat): LanePath | null => {
   const route = patrolBeats()[u.unit]!.route;
   const to = { route, s: projectOn(TRAFFIC_ROUTES[route]!.points, here.x, here.z).s };
   const facing = poseOn(u.path, u.path.length);
@@ -227,7 +226,7 @@ const wayBack = (u: PoliceUnit, here: Flat): LanePath | null => {
 };
 
 /** On along its beat to its end from where its way back ended. */
-const beatOn = (u: PoliceUnit, here: Flat): LanePath => {
+export const beatOn = (u: Pick<PoliceUnit, "unit">, here: Flat): LanePath => {
   const r = TRAFFIC_ROUTES[patrolBeats()[u.unit]!.route]!;
   const s = projectOn(r.points, here.x, here.z).s;
   const points = slice(r.points, s, r.length);

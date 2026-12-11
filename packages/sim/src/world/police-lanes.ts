@@ -137,8 +137,14 @@ const edgesOf = (g: LaneGraph, n: number, from: LanePoint, to: LanePoint): reado
  * `heuristic` 0 makes it Dijkstra's (the tests compare the two). The start's own estimate is never read
  * (it is alone when it leaves the open list), so it is not reckoned: the start's route need not be whole
  * for its point, only for its nodes.
+ *
+ * Cut by cost at `most` (s; ADR-0115 B3c6d2, k1581 D2): the search stops, with no way, when the node it takes off the
+ * open list has an f past it. The heuristic is consistent (no edge's nodes lie further apart than its cost at the
+ * fastest speed, `EDGE_SLACK`), so the nodes leave the list by f, the goal's being the way's cost: a way costing `most`
+ * at most is found as uncut, having read what uncut reads first; a dearer one is no way. Never cut by length: a slower,
+ * shorter way past a cut by length would answer where the quickest is too long (k1581 D2).
  */
-export const laneRoute = (from: LanePoint, to: LanePoint, heuristic = 1): LanePath | null => {
+export const laneRoute = (from: LanePoint, to: LanePoint, heuristic = 1, most = Infinity): LanePath | null => {
   const g = LANE_GRAPH;
   const end = pointAt(TRAFFIC_ROUTES[to.route]!.points, to.s);
   const h = (n: number): number => {
@@ -158,6 +164,7 @@ export const laneRoute = (from: LanePoint, to: LanePoint, heuristic = 1): LanePa
   while (open.size > 0) {
     const n = open.pop();
     if (closed.has(n)) continue;
+    if (f.get(n) > most) return null;
     closed.add(n);
     if (n === GOAL) break;
     for (const e of edgesOf(g, n, from, to)) {
