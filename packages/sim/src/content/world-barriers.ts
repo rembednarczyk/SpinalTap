@@ -106,11 +106,41 @@ const piecesOf = (b: LublinBarrierData): StreetPropItem[] => {
   return FARA_RUIN_IDS.includes(b.id) ? pieces.map((p) => levelTop(p, FARA_FOUNDATION_TOP)) : pieces.map(asKerb(b.id));
 };
 
+/** A barrier's pieces, laid the first time a reader asks for them (its chunk's or a lamp's on it): a failed lay keeps nothing. */
+const LAID = new Map<LublinBarrierData, readonly StreetPropItem[]>();
+const laid = (b: LublinBarrierData): readonly StreetPropItem[] => {
+  let out = LAID.get(b);
+  if (!out) {
+    out = piecesOf(b);
+    LAID.set(b, out);
+  }
+  return out;
+};
+
 /** A chunk's barriers in the game, none (`undefined`) without one. */
 export const chunkBarriers = (id: string): readonly StreetPropItem[] | undefined => {
-  const items = (MAP_CHUNKS.find((c) => c.id === id)?.barriers ?? []).flatMap(piecesOf);
+  const items = (MAP_CHUNKS.find((c) => c.id === id)?.barriers ?? []).flatMap(laid);
   return items.length > 0 ? items : undefined;
 };
+
+/**
+ * The pieces of the barriers of `chunks` whose line comes within `reach` of (x, z) along either axis, chunk by chunk in
+ * table order, each barrier in its chunk's order: of `WORLD_BARRIERS` of those chunks, the pieces of those lines alone
+ * (ADR-0115 B3c6d1e step 3). A piece stands on its line (`barrierPieces` lays it along a run of it, its faces half its
+ * thickness off it), so a piece at a point within `reach` less the thickest half of the point is among them. A lamp on
+ * a low wall reads the walls round its foot and lays no other barrier of their chunks.
+ */
+export const barriersNear = (chunks: readonly string[], x: number, z: number, reach: number): StreetPropItem[] =>
+  chunks.flatMap((id) =>
+    (MAP_CHUNKS.find((c) => c.id === id)?.barriers ?? []).flatMap((b) => {
+      const line = pointsOf(b.line);
+      return line.some((p, k) => k > 0 && segmentNear(line[k - 1]!, p, x, z, reach)) || (line.length === 1 && segmentNear(line[0]!, line[0]!, x, z, reach)) ? laid(b) : [];
+    }),
+  );
+
+/** Does the segment's box come within `r` of (x, z) along either axis? */
+const segmentNear = (a: Pt, b: Pt, x: number, z: number, r: number): boolean =>
+  Math.min(a.x, b.x) - r <= x && Math.max(a.x, b.x) + r >= x && Math.min(a.z, b.z) - r <= z && Math.max(a.z, b.z) + r >= z;
 
 /**
  * The barriers of the game's Lublin per chunk (ADR-0077), as street pieces of kind `barrier`: the

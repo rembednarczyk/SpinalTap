@@ -1,7 +1,7 @@
 import type { StreetPropItem } from "@seki/core";
 import type { PrismDef } from "../world/prism";
 import { bodyPrisms, distanceToPiece, furniturePrisms } from "./lublin/furniture";
-import { WORLD_STREET_PROPS, streetChunksNear } from "./street-props";
+import { streetChunksNear, streetPiecesIn } from "./street-props";
 
 /**
  * The game's solid street furniture (ADR-0050) bucketed by 16 m, for the content tables that
@@ -21,45 +21,46 @@ export interface FurniturePiece {
 }
 
 const CELL = 16;
-type Cells = Map<string, FurniturePiece[]>;
-const add = (cells: Cells, piece: FurniturePiece): void => {
-  const key = `${Math.floor(piece.x / CELL)}:${Math.floor(piece.z / CELL)}`;
-  const list = cells.get(key);
-  if (list) list.push(piece);
-  else cells.set(key, [piece]);
-};
 /** The farthest corner of the prisms from the piece's foot (`furnitureRadius` of its prisms), 0 without one. */
 const radiusOf = (prisms: readonly PrismDef[]): number => {
   let r = 0;
   for (const p of prisms) for (const q of p.points) r = Math.max(r, Math.hypot(q.x, q.z));
   return r;
 };
-/** A chunk's pieces in both indexes, by 16 m cell, made when a cell it meets is first read. */
-const chunkCells = new Map<string, { readonly map: Cells; readonly body: Cells }>();
-const cellsOf = (id: string): { readonly map: Cells; readonly body: Cells } => {
-  const known = chunkCells.get(id);
+/**
+ * A chunk's pieces in one 16 m cell in both indexes, made when the cell is first read (ADR-0115 B3c6d1e step 3): the
+ * pieces of the chunk standing in the cell (`streetPiecesIn`), each made alone, so a query reads the chunks round its
+ * cells and no piece of theirs further off. Before, a cell made its chunks' every piece.
+ */
+const chunkCells = new Map<string, { readonly map: readonly FurniturePiece[]; readonly body: readonly FurniturePiece[] }>();
+const chunkCell = (id: string, cx: number, cz: number): { readonly map: readonly FurniturePiece[]; readonly body: readonly FurniturePiece[] } => {
+  const key = `${id}@${cx}:${cz}`;
+  const known = chunkCells.get(key);
   if (known) return known;
-  const map: Cells = new Map();
-  const body: Cells = new Map();
+  const map: FurniturePiece[] = [];
+  const body: FurniturePiece[] = [];
   // One set of footprints for both indexes (the verifier's review of #1339): the body index takes
   // the map's prisms with the body-only ones after them, as `solidPrisms` lays them, and the very
   // piece where a body meets nothing more. Both indexes held 16.2 MB on 4.12 with a set each, 8.8 MB so.
-  for (const item of WORLD_STREET_PROPS[id] ?? []) {
+  // The cell closed, its pieces by the cell of their point: one on the cell's far edge is the next cell's.
+  for (const item of streetPiecesIn(id, { minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL })) {
+    if (Math.floor(item.x / CELL) !== cx || Math.floor(item.z / CELL) !== cz) continue;
     const prisms = furniturePrisms(item);
     const r = radiusOf(prisms);
     const piece = r > 0 ? { x: item.x, z: item.z, r, item, prisms } : null;
-    if (piece) add(map, piece);
+    if (piece) map.push(piece);
     const only = bodyPrisms(item);
     if (only.length === 0) {
-      if (piece) add(body, piece);
+      if (piece) body.push(piece);
       continue;
     }
     const solid = [...prisms, ...only];
     const br = radiusOf(solid);
-    if (br > 0) add(body, { x: item.x, z: item.z, r: br, item, prisms: solid });
+    if (br > 0) body.push({ x: item.x, z: item.z, r: br, item, prisms: solid });
   }
-  chunkCells.set(id, { map, body });
-  return { map, body };
+  const cell = { map, body };
+  chunkCells.set(key, cell);
+  return cell;
 };
 
 /**
@@ -73,7 +74,7 @@ const cellAt = (cx: number, cz: number): { readonly map: readonly FurniturePiece
   const known = merged.get(key);
   if (known) return known;
   const ids = streetChunksNear({ minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL });
-  const cell = { map: ids.flatMap((id) => cellsOf(id).map.get(key) ?? []), body: ids.flatMap((id) => cellsOf(id).body.get(key) ?? []) };
+  const cell = { map: ids.flatMap((id) => chunkCell(id, cx, cz).map), body: ids.flatMap((id) => chunkCell(id, cx, cz).body) };
   merged.set(key, cell);
   return cell;
 };

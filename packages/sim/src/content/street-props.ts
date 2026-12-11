@@ -24,6 +24,7 @@ import { LUBLIN_STREET_PROPS } from "./lublin";
 import { anchors, bollardChains, chainSegments, distanceToPiece, dropChains, furnitureRadius } from "./lublin/furniture";
 import { DRINKER_SITES, drinkerWay } from "./contract-plans";
 import { lazy, lazyArray, lazyRecord } from "./lazy";
+import { bakedSceneBlocks, surfaceBlocks } from "./scene-blocks";
 
 /**
  * What stands on the game's streets besides the game's own content (ADR-0050): the map's
@@ -51,16 +52,6 @@ export const GAME_ACTORS: readonly ActorDef[] = [
 /** A set piece's or a game block's clearance from the map's furniture (m). */
 const FURNITURE_CLEARANCE = 1.2;
 
-/** A block whose top lies more than this under the ground is buried (W-3's culvert under the terrace): it clears nothing on the surface. */
-const BURIED = 0.3;
-
-/** A scene's blocks on the surface, by their footprints (in its site, `game-scenes.ts`). */
-const blocksOf = (props: readonly StaticProp[]): Rect[] =>
-  props.flatMap((p) =>
-    p.view.kind === "block" && p.center.y + p.view.size.y / 2 >= groundY(p.center.x, p.center.z) - BURIED
-      ? [{ minX: p.center.x - p.view.size.x / 2, maxX: p.center.x + p.view.size.x / 2, minZ: p.center.z - p.view.size.z / 2, maxZ: p.center.z + p.view.size.z / 2 }]
-      : [],
-  );
 /** The footprints kept clear that stand on no scene's props: the metro's pavilions and Alchemia's front, known from the plan alone. */
 const planBlocks = (): readonly Rect[] => [...METRO_FOOTPRINTS, ...FRONT_FOOTPRINTS];
 
@@ -155,15 +146,15 @@ const clearGrids = lazy(() => {
   }
   return { cleared: rectGrid(CLEARED_BUILDINGS), blocks: rectGrid(planBlocks()), actors, ways: wayGrid([...drinkerWays(), ...HAND_PASSAGES.map(passageWay), ...handWalks()]) };
 });
-/** A scene's blocks in a grid, made the first time a thing near its site asks (its props on their terrain). */
-const sceneBlocks = GAME_SCENES.map((s) => lazy(() => rectGrid(blocksOf(s.props))));
+/** A scene's blocks on the surface in a grid, made the first time a thing near its site asks: from the baked table (B3c6d1e step 3), none of its props made. */
+const sceneBlocks = GAME_SCENES.map((s) => lazy(() => rectGrid(bakedSceneBlocks(s.name).surface)));
 /** A chunk's map passages' lines in a grid, made the first time a thing near it asks. */
 const passageWays = perChunk((c: LublinChunkData) => wayGrid(mapPassagesOf(c).map(passageWay)));
 
 /** What `nearGame` keeps clear of, as lists over the whole city: the full scan the tests hold its grids to. */
 export const gameClearance = lazy(() => ({
   cleared: CLEARED_BUILDINGS as readonly Rect[],
-  blocks: [...GAME_SCENES.flatMap((s) => blocksOf(s.props)), ...planBlocks()] as readonly Rect[],
+  blocks: [...GAME_SCENES.flatMap((s) => surfaceBlocks(s.props)), ...planBlocks()] as readonly Rect[],
   actors: GAME_ACTORS.map((a): Pt => a.spawn.position),
   ways: keepClear(),
 }));
@@ -228,58 +219,108 @@ const HOLD_REACH = 1;
 export interface ChunkStreetProps {
   /** The chunk's furniture, as `WORLD_STREET_PROPS` has it. */
   readonly propsOf: (id: string) => readonly StreetPropItem[];
+  /** The chunk's furniture standing in `box` (closed), in the chunk's order: of `propsOf`, those pieces, made alone. */
+  readonly piecesIn: (id: string, box: Rect) => readonly StreetPropItem[];
   /** The chunks whose rectangle meets `box` grown by `reach`, in table order. */
   readonly chunksNear: (box: Rect, reach: number) => readonly string[];
   /** The chunks whose pieces have been tested against the game so far (for the tests: what one chunk costs). */
   readonly clearSoFar: () => readonly string[];
 }
 
+/** The furthest a test of one piece looks for others round it (m): a stall's stock, a still figure's piece. */
+export const PIECE_REACH = Math.max(STOCK_REACH, FIGURE_REACH);
+
 /**
- * The map's furniture by chunk (ADR-0115 point 7): a chunk's pieces from its own and the pieces of
- * the chunks within reach of its rectangle, to the bit what the pass over the whole map gives. Each
- * piece stands inside its chunk's rectangle (a test pins it), and each test across chunks is
- * bounded: a stall's stock within `STOCK_REACH`, a still figure's piece within `FIGURE_REACH`, a
- * chain's holder within `HOLD_REACH`. Pattern: Lazy Load (PoEAA) per chunk; the chunks by their
- * rectangles in core's `SpatialHash` (Spatial Partition), whose `query` keeps the table's order.
+ * How far past a chunk's bounds, along either axis, lie the pieces its furniture reads (m), from the data (ADR-0115
+ * B3c6d1e step 3, the curator's Z11b, as `terrainReach` and `chainReach`): a chain's holder is sought round the chain's
+ * end, the longest chain of the map off its bollard, and a piece there kept with its stall or its host (`PIECE_REACH`).
+ * The pieces read are tested against the game round them (`clearOfGame`) and stood on the terrain there: those reach on
+ * from them. For the tests; the game reads by the pieces, not by this.
+ */
+export const piecesReach = (raw: Readonly<Record<string, readonly StreetPropItem[]>>): number => {
+  let chain = 0;
+  for (const list of Object.values(raw)) for (const i of list) for (const c of chainSegments(i)) chain = Math.max(chain, Math.abs(c.to.x - i.x), Math.abs(c.to.z - i.z));
+  return chain + HOLD_REACH + PIECE_REACH;
+};
+
+/**
+ * The map's furniture by chunk (ADR-0115 point 7), piece by piece (B3c6d1e step 3): a piece is tested against the game,
+ * kept with its stall or its host and hung on its chain's holder the first time a reader asks for it, from the pieces
+ * round it alone, to the bit what the pass over the whole map gives. Each piece stands inside its chunk's rectangle (a
+ * test pins it), and each test across pieces is bounded: a stall's stock within `STOCK_REACH`, a still figure's piece
+ * within `FIGURE_REACH`, a chain's holder within `HOLD_REACH` of the chain's end. A reader of a cell (the furniture's
+ * index, the barriers' footprints and doors) takes the pieces there (`piecesIn`), and no other piece of the chunk is
+ * made: before, a chunk's pieces were made whole, with the whole of each neighbour's, and a chunk's furniture read the
+ * chunks two rings off it, at the game's places round every piece of them. Pattern: Lazy Load (PoEAA) per piece over
+ * a Spatial Partition (Nystrom, "Game Programming Patterns"): the chunks by their rectangles and each chunk's pieces by
+ * their points in core's `SpatialHash`, whose `query` keeps the order the pieces went in.
  */
 export const chunkStreetProps = (chunks: readonly StreetChunk[], raw: Readonly<Record<string, readonly StreetPropItem[]>>): ChunkStreetProps => {
   const grid = new SpatialHash<string>(256);
   for (const c of chunks) grid.insert(c.id, c.bounds.minX, c.bounds.minZ, c.bounds.maxX, c.bounds.maxZ);
-  const bounds = new Map(chunks.map((c) => [c.id, c.bounds]));
   const chunksNear = (b: Rect, reach: number): string[] => grid.query(b.minX - reach, b.minZ - reach, b.maxX + reach, b.maxZ + reach);
-  const memo = <T>(compute: (id: string) => T): ((id: string) => T) => {
-    const cache = new Map<string, T>();
-    return (id) => {
-      if (!cache.has(id)) cache.set(id, compute(id));
-      return cache.get(id)!;
+  /** A chunk's raw pieces by their points, made the first time a query comes near it; each piece's chunk noted. */
+  const cells = new Map<string, SpatialHash<StreetPropItem>>();
+  const chunkOf = new Map<StreetPropItem, string>();
+  const cellsOf = (id: string): SpatialHash<StreetPropItem> => {
+    let h = cells.get(id);
+    if (!h) {
+      const list = raw[id] ?? [];
+      h = new SpatialHash<StreetPropItem>(16);
+      for (const i of list) {
+        h.insertPoint(i, i.x, i.z);
+        chunkOf.set(i, id);
+      }
+      cells.set(id, h);
+    }
+    return h;
+  };
+  const rawIn = (id: string, b: Rect): StreetPropItem[] => cellsOf(id).query(b.minX, b.minZ, b.maxX, b.maxZ);
+  /** The raw pieces within `r` of (x, z) along either axis, chunk by chunk in table order. */
+  const rawNear = (x: number, z: number, r: number): StreetPropItem[] => {
+    const b = { minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r };
+    return chunksNear(b, 0).flatMap((id) => rawIn(id, b));
+  };
+  const memo = <T>(compute: (i: StreetPropItem) => T): ((i: StreetPropItem) => T) => {
+    const cache = new Map<StreetPropItem, T>();
+    return (i) => {
+      if (!cache.has(i)) cache.set(i, compute(i));
+      return cache.get(i)!;
     };
   };
-  const tested: string[] = [];
-  /** The map's pieces clear of the game, before their stock is matched to the stalls kept. */
-  const clearOf = memo((id) => {
-    tested.push(id);
-    return (raw[id] ?? []).filter((i) => clearOfGame(i.x, i.z, furnitureRadius(i)) && !underFront(i));
+  const tested = new Set<string>();
+  /** A raw piece clear of the game. */
+  const clear = memo((i) => {
+    tested.add(chunkOf.get(i)!);
+    return clearOfGame(i.x, i.z, furnitureRadius(i)) && !underFront(i);
   });
-  const keptOf = memo((id) => {
-    const near = (reach: number) => chunksNear(bounds.get(id)!, reach).flatMap(clearOf);
+  /** A raw piece as kept, on its ground; null where it gave way, with its stall or its host. */
+  const kept = memo((i): StreetPropItem | null => {
+    if (!clear(i)) return null;
     // A stall and its stock, a figure and its piece, may lie on two sides of a chunk's edge.
-    const stalls = near(STOCK_REACH).filter((i) => i.prop === "market-stall");
-    const hosts = near(FIGURE_REACH).filter((i) => FIGURE_HOSTS.has(i.prop));
-    return clearOf(id)
-      .filter((i) => withStall(stalls, i))
-      .filter((i) => withHost(hosts, i))
-      .map((i) => (i.prop === "door" || i.prop === "figure" ? i : { ...i, y: Math.round((groundY(i.x, i.z) + (i.prop === "site-cabin" && siteCabinStacked(i.variant) ? SITE_CABIN.height : 0)) * 100) / 100 }));
+    if (i.prop === "market-goods" && !withStall(rawNear(i.x, i.z, STOCK_REACH).filter((s) => s.prop === "market-stall" && clear(s)), i)) return null;
+    if (i.prop === "figure" && !withHost(rawNear(i.x, i.z, FIGURE_REACH).filter((h) => FIGURE_HOSTS.has(h.prop) && clear(h)), i)) return null;
+    return i.prop === "door" || i.prop === "figure" ? i : { ...i, y: Math.round((groundY(i.x, i.z) + (i.prop === "site-cabin" && siteCabinStacked(i.variant) ? SITE_CABIN.height : 0)) * 100) / 100 };
   });
-  const propsOf = memo((id) => {
-    // A chain's far end may lie past the chunk's edge: its holder is sought round the ends.
-    const own = keptOf(id);
-    const ends = own.flatMap((i) => chainSegments(i).map((c) => c.to));
-    const b = bounds.get(id)!;
-    const reach = { minX: Math.min(b.minX, ...ends.map((e) => e.x)), maxX: Math.max(b.maxX, ...ends.map((e) => e.x)), minZ: Math.min(b.minZ, ...ends.map((e) => e.z)), maxZ: Math.max(b.maxZ, ...ends.map((e) => e.z)) };
-    const pieces = chunksNear(reach, HOLD_REACH).flatMap(keptOf);
-    return own.map((i) => unhung(pieces, i));
+  /** A kept piece hung on the holders of its chains: a chain's far end may lie past the chunk's edge, its holder sought round the end. */
+  const piece = memo((i): StreetPropItem => {
+    const k = kept(i)!;
+    const ends = chainSegments(k).map((c) => c.to);
+    const pieces = ends.flatMap((e) => rawNear(e.x, e.z, HOLD_REACH).flatMap((o) => kept(o) ?? []));
+    return unhung(pieces, k);
   });
-  return { propsOf, chunksNear, clearSoFar: () => [...tested] };
+  const made = (list: readonly StreetPropItem[]): StreetPropItem[] => list.flatMap((i) => (kept(i) ? [piece(i)] : []));
+  const whole = new Map<string, readonly StreetPropItem[]>();
+  const propsOf = (id: string): readonly StreetPropItem[] => {
+    let out = whole.get(id);
+    if (!out) {
+      cellsOf(id);
+      out = made(raw[id] ?? []);
+      whole.set(id, out);
+    }
+    return out;
+  };
+  return { propsOf, piecesIn: (id, box) => made(rawIn(id, box)), chunksNear, clearSoFar: () => [...tested] };
 };
 
 /** The stock whose stall gave way to the game goes with it: no pallet of a stall that is not there. */
@@ -322,21 +363,31 @@ export const WORLD_STREET_PROPS: Readonly<Record<string, readonly StreetPropItem
   (id) => STREET().propsOf(id),
 );
 
+/**
+ * The game's furniture of a chunk standing in `box` (closed), in the chunk's order (ADR-0115 B3c6d1e step 3): those
+ * pieces of `WORLD_STREET_PROPS[id]`, made alone, for a reader of a cell (the furniture's index, the barriers' footprints
+ * and doors), so it reads the chunks round the cell and not the whole chunk's neighbourhood.
+ */
+export const streetPiecesIn = (id: string, box: Rect): readonly StreetPropItem[] => STREET().piecesIn(id, box);
+
 /** The chunks whose rectangle meets `box` grown by `reach`, in table order (`streetPropsNear` chunk by chunk). */
 export const streetChunksNear = (box: Rect, reach = 0): readonly string[] => STREET().chunksNear(box, reach);
 
 /** The furniture by chunk a reader looks in: the game's (`GAME_STREET`), or a test's own chunks (`chunkStreetProps`). */
-export type StreetSource = Pick<ChunkStreetProps, "propsOf" | "chunksNear">;
+export type StreetSource = Pick<ChunkStreetProps, "propsOf" | "piecesIn" | "chunksNear">;
 
 /** The game's: `WORLD_STREET_PROPS` and its chunks' lookup. */
-export const GAME_STREET: StreetSource = { propsOf: (id) => WORLD_STREET_PROPS[id] ?? [], chunksNear: streetChunksNear };
+export const GAME_STREET: StreetSource = { propsOf: (id) => WORLD_STREET_PROPS[id] ?? [], piecesIn: (id, box) => streetPiecesIn(id, box), chunksNear: streetChunksNear };
 
-/** The pieces of the chunks whose rectangle meets `box` grown by `reach`, chunk by chunk in table order. */
-export const propsNear = (street: StreetSource, box: Rect, reach: number): StreetPropItem[] => street.chunksNear(box, reach).flatMap((id) => street.propsOf(id));
+/** The pieces standing in `box` grown by `reach` (closed), chunk by chunk in table order, made alone (ADR-0115 B3c6d1e step 3). */
+export const propsNear = (street: StreetSource, box: Rect, reach: number): StreetPropItem[] => {
+  const grown = { minX: box.minX - reach, maxX: box.maxX + reach, minZ: box.minZ - reach, maxZ: box.maxZ + reach };
+  return street.chunksNear(box, reach).flatMap((id) => street.piecesIn(id, grown));
+};
 
 /**
- * The street furniture of the chunks whose rectangle meets `box` grown by `reach`, chunk by chunk in
- * table order: what a reader of one place takes instead of the whole city (ADR-0115). Filtered to
- * the place, it is what the whole city's pieces filtered to it give, in the same order.
+ * The street furniture standing in `box` grown by `reach`, chunk by chunk in table order: what a
+ * reader of one place takes instead of the whole city (ADR-0115). It is what the whole city's pieces
+ * filtered to the grown box give, in the same order, and no other piece of their chunks is made.
  */
 export const streetPropsNear = (box: Rect, reach = 0): StreetPropItem[] => propsNear(GAME_STREET, box, reach);

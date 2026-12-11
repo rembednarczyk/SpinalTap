@@ -14,6 +14,7 @@ import { MapTileRegistry } from "../src/content/lublin/tiles";
 import type * as ChainPieces from "../src/content/lublin/chain-pieces";
 import type * as ParkedLots from "../src/content/parked-lots";
 import type * as StreetProps from "../src/content/street-props";
+import type * as Terrain from "../src/content/lublin/terrain";
 import type { LublinChunkData } from "../src/content/lublin/types";
 import { BAY_REACH, KERB_LINE_REACH } from "../src/content/parked-kerb";
 import { CAR_SLACK, chainReach, crossingKerbPark } from "../src/content/parked-reach";
@@ -171,6 +172,9 @@ describe("the parked cars per map tile (ADR-0115 B3c4)", () => {
   });
 });
 
+/** Do two boxes meet (closed): a chunk touching a lot, at an edge or a corner. */
+const boxesTouch = (a: Box, b: Box): boolean => a.minX <= b.maxX && a.maxX >= b.minX && a.minZ <= b.maxZ && a.maxZ >= b.minZ;
+
 /** What each chunk's cars are over the whole city in this graph, read once. */
 let cityCars: Map<string, string> | undefined;
 const CITY_CARS = (): Map<string, string> => (cityCars ??= new Map(MAP_CHUNKS.map((c) => [c.id, text(parkedCarsOf(c.id))])));
@@ -229,6 +233,33 @@ describe("the parked cars of a chunk alone (ADR-0115 B3c6d1e step 2, the curator
       const pc = (await import("../src/content/parked-cars")) as typeof ParkedCars;
       for (const id of order) expect(text(pc.parkedCarsOf(id)), id).toBe(CITY_CARS().get(id));
     }
+  });
+
+  // The curator's Z11c (B3c6d1e step 3): a lot's cars, in a graph of their own, read the content of the chunks touching the
+  // lot and of no other, the furniture's pieces by them too (before, the furniture and the scenes' blocks round a car
+  // read up to 513 m off the lot). Armed after the game's places and the terrain of the chunks touching the lot are made:
+  // a chunk's terrain is made whole, with its neighbours' (step 1), and the game's places read far on first use (B3c6d).
+  it.each(INDEX.tiles.map((t) => [t.id] as const))("lays lot %s's cars reading the chunks touching it alone (Z11c)", async (tile) => {
+    const lot = lotOfChunk(tileChunks(tile)[0]!)!;
+    const touching = new Set(CITY.chunks.filter((c) => boxesTouch(c.bounds, lot.box)).map((c) => c.id));
+    const reads = new Set<string>();
+    let armed = false;
+    const note = (id: string) => void (armed && reads.add(id));
+    const spy = (c: LublinChunkData): LublinChunkData => new Proxy(c, { get: (t, k, r) => (typeof k === "string" && !["id", "district", "bounds"].includes(k) && note(c.id), Reflect.get(t, k, r) as unknown) });
+    const props = new Proxy(CITY.props, { get: (t, k, r) => (typeof k === "string" && note(k), Reflect.get(t, k, r) as unknown) });
+    setLublinTables({ ...CITY, chunks: CITY.chunks.map(spy), props });
+    vi.resetModules();
+    const sp = (await import("../src/content/street-props")) as typeof StreetProps;
+    const tr = (await import("../src/content/lublin/terrain")) as typeof Terrain;
+    sp.clearOfGame(0, 0, 1);
+    for (const a of sp.GAME_ACTORS) void a.spawn.position.x;
+    for (const id of touching) void tr.SHAPED_TERRAIN.get(id);
+    armed = true;
+    const pc = (await import("../src/content/parked-cars")) as typeof ParkedCars;
+    for (const id of tileChunks(tile)) expect(text(pc.parkedCarsOf(id)), id).toBe(CITY_CARS().get(id));
+    expect([...reads].filter((id) => !touching.has(id)), tile).toEqual([]);
+    // The lot reads its own chunks at least, and those with cars round them.
+    expect(reads.size, tile).toBeGreaterThan(0);
   });
 
   it("reaches as far as the readers ask, and a kerb car park across a lot's edge takes it past them by its length (Z10, as Z1)", () => {

@@ -11,7 +11,7 @@ import type { LublinChunkData } from "./lublin/types";
 import { perTilePieces, trafficNet } from "./traffic-source";
 import { streetSegments } from "./traffic-ramp";
 import { GAME_SCENES } from "./game-scenes";
-import type { StaticProp } from "./builders";
+import { CROWD_BLOCK_SCENES, bakedSceneBlocks, solidBlocks } from "./scene-blocks";
 import { lazy, lazyArray, lazyRecord } from "./lazy";
 
 import { DOCKS_CHUNK, MARKET_CHUNK, crowdSpotsOf } from "./crowd-spots";
@@ -76,9 +76,6 @@ const loopAround = (line: readonly Pt[], half: number): Pt[] => {
 };
 
 type Block = { minX: number; maxX: number; minZ: number; maxZ: number };
-/** A scene's solid blocks by their footprints. */
-const solidBlocks = (props: readonly StaticProp[]): Block[] =>
-  props.flatMap((p) => (p.solid && p.view.kind === "block" ? [{ minX: p.center.x - p.view.size.x / 2, maxX: p.center.x + p.view.size.x / 2, minZ: p.center.z - p.view.size.z / 2, maxZ: p.center.z + p.view.size.z / 2 }] : []));
 
 /** The game's own solid blocks on the streets (the wreck, the van, crates, the metro pavilions): routes keep off them too. */
 export const CROWD_BLOCKS: readonly Block[] = lazyArray(() => solidBlocks([...DISTRICT_M0_PROPS, ...KANAL_PROPS]).concat(METRO_FOOTPRINTS));
@@ -142,7 +139,7 @@ const blockGap = (b: Block, x: number, z: number): number => Math.hypot(Math.max
  * are not made for it. A test visits the few within `BLOCK_CLEARANCE`.
  */
 const planBlocks = lazy(() => blockGrid(METRO_FOOTPRINTS));
-const sceneBlocks = lazy(() => GAME_SCENES.filter((s) => s.props === DISTRICT_M0_PROPS || s.props === KANAL_PROPS).map((s) => ({ site: s.site, grid: lazy(() => blockGrid(solidBlocks(s.props))) })));
+const sceneBlocks = lazy(() => GAME_SCENES.filter((s) => CROWD_BLOCK_SCENES.has(s.name)).map((s) => ({ site: s.site, grid: lazy(() => blockGrid(bakedSceneBlocks(s.name).solid)) })));
 const nearIn = (grid: SpatialHash<Block>, x: number, z: number): boolean =>
   grid.some(x - BLOCK_CLEARANCE, z - BLOCK_CLEARANCE, x + BLOCK_CLEARANCE, z + BLOCK_CLEARANCE, (b) => blockGap(b, x, z) < BLOCK_CLEARANCE);
 

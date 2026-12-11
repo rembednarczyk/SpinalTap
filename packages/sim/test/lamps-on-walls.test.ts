@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { BARRIER_THICKNESS, LAMP_HOSTS, LAMP_PIER, LOW_WALL, STANDING_LAMPS, type StreetPropItem, barrierLayout, lampMount as coreLampMount, lampPier, lampPierHalf, pierTop, segmentDistance, withLampMount } from "@seki/core";
 import { lampHost, lampHostWall } from "../src/content/lamp-hosts";
 import { FARA_RUIN_IDS } from "../src/content/lublin/fara-pad";
-import { STREET_PROPS_ON_WALLS } from "../src/content/lamps-on-walls";
+import { LINE_REACH, STREET_PROPS_ON_WALLS, crownAt } from "../src/content/lamps-on-walls";
 import { LUBLIN_STREET_PROPS } from "../src/content/lublin";
 import { LAMP_PIER_SOLID, furniturePrisms, lampMount } from "../src/content/lublin/furniture";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { groundY } from "../src/content/lublin/terrain";
-import { WORLD_BARRIERS } from "../src/content/world-barriers";
-import { WORLD_STREET_PROPS } from "../src/content/street-props";
+import { WORLD_BARRIERS, barriersNear } from "../src/content/world-barriers";
+import { WORLD_STREET_PROPS, streetChunksNear } from "../src/content/street-props";
 
 /**
  * G-1122 (the user's decision of 5.12): a street lamp on the line of a low wall stands on its
@@ -120,6 +120,36 @@ describe("lamps on the low walls' crowns (G-1122)", () => {
       }
     }
     expect(mounted).toBeGreaterThanOrEqual(CASTLE_STEPS.length);
+  });
+
+  it("reads for a lamp the walls whose line comes within `LINE_REACH` of its foot alone, every piece under its pier among them (B3c6d1e step 3, Z11b)", () => {
+    // Every lamp on a low wall's line, mounted or left on the ground: the pieces of the chunks round its foot drawn under
+    // a sample of a pier of the widest half, along and across the lamp, are among the pieces of the lines read.
+    const half = Math.max(...[...LAMP_HOSTS].map(lampPierHalf));
+    let feet = 0;
+    let covered = 0;
+    for (const [id, items] of Object.entries(LUBLIN_STREET_PROPS)) {
+      for (const i of items) {
+        const at = lampHost(i);
+        if (!at) continue;
+        const [x, z] = [Math.round(at.x * 1000) / 1000, Math.round(at.z * 1000) / 1000];
+        const chunks = streetChunksNear({ minX: x, maxX: x, minZ: z, maxZ: z }, 0.5);
+        const read = new Set(barriersNear(chunks, x, z, LINE_REACH));
+        const all = chunks.flatMap((c) => WORLD_BARRIERS[c] ?? []);
+        for (const yaw of [i.yaw, i.yaw + Math.PI / 2, ...all.filter((p) => piecesAt(id, x, z).some((h) => h.item === p)).map((p) => p.yaw)]) {
+          for (let k = -8; k <= 8; k++) {
+            const [px, pz] = [x + Math.sin(yaw) * half * (k / 8), z + Math.cos(yaw) * half * (k / 8)];
+            for (const p of all.filter((q) => crownAt([q], px, pz) !== null)) {
+              covered++;
+              expect(read.has(p), `${i.prop} (${x}; ${z}) in ${id}: the piece at (${p.x}; ${p.z}) under its pier not read`).toBe(true);
+            }
+          }
+        }
+        feet++;
+      }
+    }
+    expect(feet).toBeGreaterThanOrEqual(CASTLE_STEPS.length);
+    expect(covered).toBeGreaterThan(feet);
   });
 
   it("keeps a lamp's crown in bits 16-19 of its variant and its wall's kind and material over them, the seed below, and reads them in the furniture as in the core", () => {
