@@ -73,12 +73,14 @@ export const solve = (body: ReturnType<typeof answer>, rs: readonly V3[], dirs: 
 /**
  * Newton's restitution of the body's edge against the ground (G-1227): its two points coming into it
  * faster than `from` (m/s) leave at `e` of that, as Box2D's contacts (restitution over its velocity
- * threshold, a body at rest not jittering). Solved one after the other, the two bounced off by the
- * pass's overshoot (0.26-0.35 of the speed at their middle over a hump, a dip and a ditch); `e` keeps
- * that bounce, measured the same. A lone point was stopped dead and stays so: bouncing it too sent
- * 13 groups of cars over the humps of the probe instead of 5.
+ * threshold, a body at rest not jittering). A lone point is stopped dead: bouncing it too sent 13
+ * groups of cars over the humps of the probe instead of 5. A bumper and a sill crush more than they
+ * spring back (G-1230): at 0.4, the old pass's overshoot kept (0.26-0.35 of the speed at their
+ * middle), a car's end coming down on a ditch's lip with the pitch its bumper's strike gave it was
+ * thrown back up and over the bonnet. 0.1 sent the fewest cars over in the probe's dips, humps and
+ * ditches (at 0 a van's mirrored starts rolled 0.47 apart in a ditch; from 0.2 more went over in them).
  */
-const BOUNCE = { e: 0.4, from: 1 } as const;
+const BOUNCE = { e: 0.1, from: 1 } as const;
 
 /**
  * The body's points (one, or two mirrored across it, G-1227) taken out of the ground at once: the
