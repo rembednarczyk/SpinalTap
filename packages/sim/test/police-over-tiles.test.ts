@@ -9,7 +9,8 @@ import type * as Traffic from "../src/content/traffic";
 import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
 import { trafficRoutes } from "../src/content/traffic-net";
 import { routeDistrict, routeLoops } from "../src/content/traffic-rows";
-import { LaneGraph, type LanePoint, offBox } from "../src/content/lane-graph";
+import { type LaneEdge, LaneGraph, type LanePoint, offBox } from "../src/content/lane-graph";
+import type { Pt } from "../src/content/lublin/road-chains";
 import * as cityLanes from "../src/world/police-lanes";
 import * as cityCalls from "../src/systems/police-call-system";
 import type { SimContext } from "../src/world/context";
@@ -216,6 +217,24 @@ describe("the patrol cars' graph and searches over the map tiles (ADR-0115 B3c6b
     expect(() => g.into(1)).toThrow("route b: its tile 9_9 is not loaded, the edges into node 1 read");
     expect(g.along(0)).toEqual([0, 1]);
     expect(() => g.along(1)).toThrow("route b: its tile 9_9 is not loaded, its nodes read");
+  });
+
+  it("breaks a tie of the open list for the lower node id, as main: of two ways as quick, the one through the lower node (v1581)", async () => {
+    // Route a to node 0, two links as quick from it to nodes 1 and 2 at one point (one through x 0.5, one through -0.5),
+    // and two as quick from those to node 3 on route d: the search pops nodes 1 and 2 at one estimate, the lower first.
+    const lane = (id: string, points: Pt[]) => ({ id, street: id, use: "cars" as const, points, length: Math.hypot(points[1]![0] - points[0]![0], points[1]![1] - points[0]![1]), speed: 10, vehicles: 1, stops: [] });
+    const routes = [lane("a", [[0, 0], [0, 10]]), lane("b", [[0, 12], [1, 20]]), lane("c", [[0, 12], [-1, 20]]), lane("d", [[0, 24], [0, 40]])];
+    const rows = routes.map((r) => ({ ...r, box: [-1, 0, 1, 40] as const }));
+    const link = (to: number, side: number, from: Pt, at: Pt): LaneEdge[] => [{ to, cost: 1, length: 2, arc: [from, [side, (from[1] + at[1]) / 2], at] }];
+    // The higher node's link first: pushed first, so an open list keeping the order pushed (no tie broken) pops it first.
+    const out = [[...link(2, -0.5, [0, 10], [0, 12]), ...link(1, 0.5, [0, 10], [0, 12])], link(3, 0.5, [0, 12], [0, 24]), link(3, -0.5, [0, 12], [0, 24]), []];
+    const graph = new LaneGraph({ nodes: [0, 1, 2, 3].map((route) => ({ route, s: 0 })), out, rows, whole: () => true, missing: () => "", version: 0 });
+    setTrafficSource({ net: { routes, rows, whole: () => true, districts: routes.map(() => null), loops: routes.map(() => false), graph, tilesNear: () => [] } });
+    vi.resetModules();
+    const lanes = (await import("../src/world/police-lanes")) as Lanes;
+    const way = lanes.laneRoute({ route: 0, s: 0 }, { route: 3, s: 5 })!;
+    expect(way.points).toEqual([[0, 0], [0, 10], [0.5, 11], [0, 12], [0.5, 18], [0, 24], [0, 29]]);
+    expect(lanes.laneRoute({ route: 0, s: 0 }, { route: 3, s: 5 }, 0)!.points).toEqual(way.points);
   });
 
   it.each([
