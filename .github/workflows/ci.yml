@@ -145,7 +145,7 @@ jobs:
             git status --short -- packages/sim/src/content/lublin packages/app/public/map
             git diff --stat -- packages/sim/src/content/lublin packages/app/public/map
             git diff -- packages/sim/src/content/lublin packages/app/public/map | cut -c1-200 | head -80
-            echo "::error title=Map tables out of date::The committed tables differ from what pnpm osm:build && pnpm osm:props write from the inputs: run both and commit the tiles in packages/app/public/map and packages/sim/src/content/lublin/construction.generated.ts (ADR-0083)."
+            echo "::error title=Map tables out of date::The committed tables differ from what pnpm osm:build && pnpm osm:props write from the inputs: run them in the order pnpm osm:build, pnpm map:bake:terrain, then tools/bake-fixpoint.sh (pnpm osm:props and pnpm map:bake until the tables stop changing, ADR-0115 B3c6d1e) and commit the tiles in packages/app/public/map and packages/sim/src/content/lublin/construction.generated.ts (ADR-0083)."
             exit 1
           fi
       - name: Check that the inputs cover every file the generators read, and that each runs this job
