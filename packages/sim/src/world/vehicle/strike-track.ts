@@ -229,7 +229,9 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
       hits.push({ t, part: "wall", at: { ...p }, dir: { x: 0, y: -1, z: 0 }, speed: roof });
       wall = Math.max(wall, roof);
     }
-    const into = Math.max(bank, hitWall(p, v, world));
+    // The ground's wall before the solids': pushed out of a solid first, the body could stand over its crown and land on it.
+    const ledge = flying ? hitLedge(was, p, v, world) : 0;
+    const into = Math.max(bank, ledge, hitWall(p, v, world));
     if (into > WALL_FELT) {
       hits.push({ t, part: "wall", at: { ...p }, dir: unitXZ(-v.x, -v.z), speed: into });
       wall = Math.max(wall, into);
@@ -344,12 +346,39 @@ const hitBank = (p: Mut, v: Mut, world: StrikeWorld): number => {
   const ax = p.x + ux * BODY_R;
   const az = p.z + uz * BODY_R;
   if (floor(ax, az) - here <= TOUCH) return 0;
+  return (offGround(v, floor, ax, az) * rise) / Math.hypot(rise, AHEAD);
+};
+
+/**
+ * Takes the velocity into the ground's face at (ax, az) away (a little bounce), the face facing down the floor's gradient
+ * across `AHEAD` about it, against the way it goes: else (a sheer step, a saddle) straight back. The speed it had into it.
+ */
+const offGround = (v: Mut, floor: (x: number, z: number) => number, ax: number, az: number): number => {
   const e = AHEAD / 2;
   const gx = floor(ax + e, az) - floor(ax - e, az);
   const gz = floor(ax, az + e) - floor(ax, az - e);
   const g = Math.hypot(gx, gz);
-  // Facing down the slope, against the way it goes: else (a sheer step, a saddle) straight back.
+  const speed = Math.hypot(v.x, v.z);
   const down = g > 1e-9 && gx * v.x + gz * v.z > 0;
-  const into = down ? bounce(v, -gx / g, -gz / g) : bounce(v, -v.x / speed, -v.z / speed);
-  return (into * rise) / Math.hypot(rise, AHEAD);
+  return down ? bounce(v, -gx / g, -gz / g) : bounce(v, -v.x / speed, -v.z / speed);
+};
+
+/**
+ * A wall of the ground the flying body meets at its front (G-1213), as a character controller's step offset: the floor
+ * `BODY_R` ahead of it more than a kerb (`FLOOR_FROM`) over the floor under its centre and more than `TOUCH` over its
+ * back, as a solid's top is a wall to it (`hitWall`). A cut's or a pit's side with no solid down to its floor: it stops
+ * there, back where it was in plan, its speed into the face taken away; the speed it had into it. Else it landed on the
+ * face's crown, metres higher. A solid's top is a floor only under its back (`StrikeWorld.floor`), so this is the ground's.
+ */
+const hitLedge = (was: Mut, p: Mut, v: Mut, world: StrikeWorld): number => {
+  const speed = Math.hypot(v.x, v.z);
+  if (speed < 1e-9) return 0;
+  const floor = (x: number, z: number): number => world.floor(x, z, p.y + FLOOR_FROM);
+  const ax = p.x + (v.x / speed) * BODY_R;
+  const az = p.z + (v.z / speed) * BODY_R;
+  const top = floor(ax, az);
+  if (top <= p.y - LYING + TOUCH || top - floor(p.x, p.z) <= FLOOR_FROM) return 0;
+  p.x = was.x;
+  p.z = was.z;
+  return offGround(v, floor, ax, az);
 };
