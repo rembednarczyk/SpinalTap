@@ -111,6 +111,38 @@ describe("a body thrown by the ramp down to Alchemia's P-1 (G-1205)", () => {
     }
   });
 
+  it("flown under the first floor at the P-1 stair house's roof, 0.39 m under the slab, glances off it: never pushed out of the slab metres aside (G-1216)", () => {
+    // The register's throws at 100 km/h south-east under L2's slab over L1's east wing (underside 1.95) at the stair house's roof (top 1.56).
+    const cases = [
+      [419, 30, "somersault", 116],
+      [419, 20, "roof", 114],
+    ] as const;
+    for (const [x, z, kind, seed] of cases) {
+      let push = 0;
+      const speed = 100 / 3.6;
+      const [dx, dz] = [Math.SQRT1_2, -Math.SQRT1_2];
+      const rng = deriveRandom(seed, "g1197s");
+      const at = { x, y: sinkHeightAt(sim.streamer.ground, x, z, Infinity), z };
+      // The pushes out of a slab: a solid the body's circle touches whose underside is over its back.
+      const measured = {
+        ...world,
+        wall: (px: number, pz: number, r: number, low: number, high: number) => {
+          const out = world.wall(px, pz, r, low, high);
+          const slab = index.collidersNear(px - r, pz - r, px + r, pz + r).some((c) => c.box.min.y > low && c.box.min.y < high && overCollider(c, px, pz, r));
+          if (out && slab) push = Math.max(push, Math.hypot(out.x, out.z));
+          return out;
+        },
+      };
+      const plan = planStrike({ kind, speed, at, push: { x: dx, z: dz }, carVel: { x: dx * speed, z: dz * speed }, out: { x: dz, z: -dx }, front: frontOf("sedan"), carMass: vehicleSpec("sedan").mass, draw: () => rng.next() }, measured);
+      const r = plan.rest.at;
+      const say = `${x},${z} ${kind} s${seed}: rest ${r.x.toFixed(2)},${r.y.toFixed(2)},${r.z.toFixed(2)}`;
+      expect(push, `${say}; pushed out of a slab by ${push.toFixed(2)} m`).toBeLessThanOrEqual(0.5);
+      const into = plan.track.filter((p) => inside(p.at) > 0).map((p) => p.t.toFixed(3));
+      expect(into, `${say}; in a solid at t ${into.join(" ")}`).toEqual([]);
+      expect(inside(r), say).toBe(0);
+    }
+  });
+
   it("carried into a building's wall by the roof, never inside a solid on its way nor at rest (G-1214)", () => {
     // The register's throws of the G-1205 sweep: carried on through the wall, the body was launched inside the building and pushed into the low prism beside it.
     const cases = [
