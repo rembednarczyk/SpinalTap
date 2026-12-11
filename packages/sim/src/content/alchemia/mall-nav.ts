@@ -1,5 +1,5 @@
 import { type NavEdge, type NavGraph, type NavNode, type Rect, lazyNav } from "../builders";
-import { groundY } from "../lublin/terrain";
+import { navGroundY } from "../nav-ground";
 import { CORE_WALL, ESCALATORS, LANE_A, LANE_B, MAIN_WAY_X, MALL, MALL_LEVELS, STAIR_CORES, type StairCore, escalatorHead } from "./mall-plan";
 import { coreLanes, coreSpan } from "./mall-cores";
 import { STAIR_HOUSE } from "./foodhall";
@@ -22,7 +22,7 @@ const UPPER: readonly [string, number][] = [
 
 const node = (id: string, x: number, y: number, z: number): NavNode => ({ id: `alchemia-${id}`, at: { x, y, z } });
 const edge = (a: string, b: string, via?: Rect): NavEdge => ({ a: `alchemia-${a}`, b: `alchemia-${b}`, ...(via ? { via } : {}) });
-const on = (id: string, x: number, z: number): NavNode => node(id, x, groundY(x, z), z);
+const on = (id: string, x: number, z: number): NavNode => node(id, x, navGroundY(x, z), z);
 
 /**
  * The gallery's ring round the atrium on a floor: south-west, south (by the escalators), south-east.

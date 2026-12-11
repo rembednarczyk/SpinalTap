@@ -1,5 +1,5 @@
 import { type NavEdge, type NavGraph, type NavNode, lazyNav } from "../builders";
-import { groundY } from "../lublin/terrain";
+import { navGroundY } from "../nav-ground";
 import { P2, P2_SHELTER_GATE } from "./p2";
 import { T2 } from "./plaza";
 import { SHELTER, SHELTER_GATE_STAIR, SHELTER_HATCH, SHELTER_HATCH_HEAD, SHELTER_STAIR_FOOT } from "./shelter";
@@ -28,7 +28,7 @@ const nodes = (): readonly NavNode[] => [
   { id: "alchemia-shelter-hatch-foot", at: { x: SHELTER.maxX - 0.8, y: F, z: HATCH_Z } },
   // On the landing under the hatch, and out on T2.
   { id: "alchemia-shelter-hatch-head", at: { x: (SHELTER_HATCH_HEAD + SHELTER_HATCH.maxX) / 2, y: T2, z: HATCH_Z } },
-  { id: "alchemia-shelter-hatch", at: { x: OUT_X, y: groundY(OUT_X, HATCH_Z), z: HATCH_Z } },
+  { id: "alchemia-shelter-hatch", at: { x: OUT_X, y: navGroundY(OUT_X, HATCH_Z), z: HATCH_Z } },
 ];
 
 const chain = (...ids: string[]): NavEdge[] => ids.slice(1).map((b, i) => ({ a: `alchemia-shelter-${ids[i]}`, b: `alchemia-shelter-${b}` }));

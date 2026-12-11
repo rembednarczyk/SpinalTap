@@ -36,3 +36,23 @@ export const overRegistry = (): MapTileRegistry => {
 export const enterQuay = (registry: MapTileRegistry): void => {
   for (const id of registry.toEnter(QUAY.x, QUAY.z)) registry.enter(id, content(id));
 };
+
+/**
+ * The registry round `at` in the tile slot, its ghosts shut from the start, each read of one past its id, district and
+ * bounds noted in `reads` (chunk and key) before the ghost fails it, so a reader that catches the error is seen too.
+ * Modules load over it from now on (a test puts the city back after).
+ */
+export const shutRound = (at: { x: number; z: number }): { registry: MapTileRegistry; reads: string[] } => {
+  const registry = round(at);
+  const out = new Set(INDEX.tiles.filter((t) => !registry.has(t.id)).flatMap((t) => t.chunks.map((c) => c.id)));
+  const reads: string[] = [];
+  const note = (id: string, key: string | symbol): void => {
+    if (typeof key === "string" && key !== "id" && key !== "district" && key !== "bounds") reads.push(`${id}.${key}`);
+  };
+  const chunks = registry.tables.chunks.map((c) =>
+    out.has(c.id) ? new Proxy(c, { get: (t, k, r) => (note(c.id, k), Reflect.get(t, k, r) as unknown), has: (t, k) => (note(c.id, k), Reflect.has(t, k)), ownKeys: (t) => (note(c.id, "keys"), Reflect.ownKeys(t)) }) : c,
+  );
+  setLublinTables({ ...registry.tables, chunks });
+  vi.resetModules();
+  return { registry, reads };
+};
