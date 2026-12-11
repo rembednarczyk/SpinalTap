@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1233 Van zawieszony nosem na krawędzi uskoku ok. 3 m kołysze się bez końca i nie zostaje odwrócony
+- Ważność: S3 · Zasięg: auta spadające przodem z uskoku 2,9-3,1 m przy gazie ok. 0,8 (van); na main 3 z 1188 przypadków siatki, stają po 17-34 s
+- Opis: Promień tylnego koła wzdłuż pochylonej osi nadwozia ześlizguje się z krawędzi (groundHit oscyluje między poziomami i zwraca brak trafienia; traci trafienie, gdy promień przechodzi 1-2 cm od krawędzi uskoku), tył opada, promień wraca na górę 0,24 m w głąb skoku i sprężyna z ogranicznikiem oddają ok. 1,3 kJ, których nie zebrały. Cykl co ok. 1 s; watchOverturn czeka na postój, więc auto nie jest odwracane. Mniej sprężyste zawieszenie z poprawki G-1230 czyni cykl trwałym: test G-1198 'off a 3 m ledge' (van, kurs 0, gaz 0,8) pada (9 z 1188 nie stoi po 16 s, 5 nie staje w 120 s). Sondy g1230-uskok i g1230-uskoki w scratchpadzie sesji.
+- Status: naprawione (11.12, 1602 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: van z uskoku 2,5-3,5 m, kursy 0..±0,02, gaz 0,6-1 stoi na kołach po 16 s we wszystkich przypadkach; test G-1198 przechodzi z poprawką G-1230
+- Poprawka w #1602: koło zachowuje punkt styku z poprzedniego kroku, gdy promień chybia, dopóki tarcza koła go sięga i podłoże pod nim nie opadło (trwałość kontaktu Box2D, sweep koła PhysX Vehicles). Siatka uskoków 1188: 1185 -> 1188 stoi po 16 s. Weryfikator: runda 1 odrzucona (koło wisiało po zniknięciu garbu leżącego ciała), runda 2 przyjęta. Auto dojeżdżające wolno do krawędzi częściej z niej zjeżdża zamiast siadać brzuchem (decyzja orkiestratora: poprawne toczenie).
+
 ### G-1227 Kontakty nadwozia z ziemią (groundContacts) rozwiązywane po kolei od lewego narożnika: auto wjeżdżające prosto w symetryczny rów albo nieckę dostaje przechył i ląduje na boku
 - Ważność: S3 · Zasięg: auto gracza, radiowozy i auta porzucone lądujące przodem w rowie, niecce albo za garbem 0,3-0,6 m przy 15-25 m/s; w terenie Lublina ok. 12 miejsc z niecką >= 0,6 m na 5-10 m
 - Opis: Z weryfikacji G-1203 (#1593): body-ground.ts groundContacts robi jeden przebieg Gaussa-Seidla bez akumulacji, od lewej do prawej; pierwszy punkt zderzaka bierze 861 N·s z ok. 2000. Przy symetrycznym starcie odwrócenie kolejności zmienia znak przechyłu w 33/36 przypadków; w parach lustrzanych ziaren na main przewraca się jedno auto z pary w 13/36. Sonda 1440 grup: main 128 wywrotek, z symetrycznym rozwiązaniem (diagnostycznie) 35; po #1593 121 -> 20. Akumulowany GS daje main 128 -> 94, ale garby 21 -> 52 (strojenie). Po #1593 niecki i rowy 5-7 m: 70/46 wobec 66/41 na main; reszta po samym dobiciu: sedan w niecce 0,6 x 6 m przy 20 m/s 3/5 ziaren.
