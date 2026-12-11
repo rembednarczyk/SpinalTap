@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1204 Auto wisi na krawędzi uskoku pod kątem ok. 45 st. bez kół na ziemi: kontakt krawędzi z podłogą bierze normalną ziemi, nie ściany pudła
+- Ważność: S4 · Zasięg: auto zawieszone podwoziem na krawędzi uskoku
+- Opis: Z G-1198: hatchback z uskoku 1,5 m, gaz 0,5, kurs -0,3: auto balansuje na krawędzi z up 0,67 (ok. 48 st.), wszystkie koła w powietrzu, aż do obrotu na koła (po G-1198 nie utyka, rightings 1). Tarcie SCRAPE 0,5 nie powinno utrzymać ciała na podłodze pochylonej ponad 27 st.; normalna kontaktu krawędź-ściana (SAT) to normalna ściany pudła, a wayOut daje pion albo bok.
+- Status: naprawione (11.12, 1610 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto na krawędzi z podłogą pochyloną ponad atan(SCRAPE) zsuwa się z niej w ciągu 2 s, trzy kursy
+- Przyczyna: punkt podłogi pod krawędzią uskoku brał normalną gruntu, więc podłoga pochylona o 44° miała tarcie płaskiej; poprawka (#1610): normalna ściany bryły (SAT, Box2D b2CollidePolygons) poza stożkiem tarcia. Spoczynki niefizyczne 149 -> 18 z 1050, uskoki 1188/1188, krawężnik 144/144, rowy 9/0/0 bez zmian, hash bez zmian. Weryfikator v1610: kryterium przyjęcia z rejestru (gaz 0,5, zsuwa się w 2 s) jest niefizyczne dla dwóch styków (krawędź i zderzak na dolnym poziomie, drabina); po poprawce auto stoi fizycznie przy ok. 35 st. ok. 2,9 s do obrotu, test przyjęcia przeniesiony na gaz 0,35 (kursy ±0,3, LP na main niewykonalne).
+
 ### G-1231 Hatchback przy 3 i 12 m/s zawisa przodem na czole krawężnika 0,3 m na stałe
 - Ważność: S4 · Zasięg: krótkie auta na krawężniku 0,3-0,35 m przy małym gazie; 3 ze 144 przypadków sondy krawężnika
 - Opis: Po G-1227 (#1597, restytucja pary nadwozia) nadwozie uderza w czoło krawężnika 0,3 m i zatrzymuje się, auto wisi przodem; przed #1597 nadwozie odskakiwało i auto wjeżdżało. Sonda 576 przypadków (weryfikator v1597): wjazd 140/144 -> 137/144, przy 0,35 m 43 -> 41, wywrotek brak. Auto zawieszone stoi na 1. biegu z 900 obr./min przy gazie 0,4 i kołach w miejscu (to samo przed #1597).
