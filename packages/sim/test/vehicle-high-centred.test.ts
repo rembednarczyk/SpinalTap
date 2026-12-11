@@ -1,10 +1,12 @@
 import { type DriveInput, type VehicleModel, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
+import type { Entity } from "../src";
 import { GRAVITY, staticSag } from "../src/world/vehicle/body";
 import { bodyUnder } from "../src/world/vehicle/body-ground";
-import { toWorld, v3 } from "../src/world/vehicle/frame";
+import { add, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, mountOf, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
+import { bumpyGround, type Lying } from "../src/world/vehicle/run-over";
 import type { CarGround } from "../src/world/vehicle/suspension";
 
 /*
@@ -48,6 +50,39 @@ describe("a car driven nose first off a ledge (G-1198 round 2)", () => {
         }
       }
     }
+  });
+});
+
+describe("a van perched nose first on the edge of a 2.5-3.5 m ledge (G-1233)", () => {
+  // Its rear wheel's ray slid off the edge with the wheel still on it and found the top again deep in
+  // the stroke: the spring gave back what it never took in, a rock a second, never still to be turned.
+  it.each([2.5, 2.9, 3, 3.5])("off a %f m ledge, it stands on its wheels after 16 s at any heading near straight", (drop) => {
+    const g: CarGround = { heightAt: (_x, z) => (z > EDGE ? -drop : 0) };
+    for (const yaw of [0, 0.005, -0.005, 0.01, -0.01, 0.02]) {
+      for (const throttle of [0.6, 0.8, 1]) {
+        const car = newCar("van", 0, 0, 0, yaw);
+        for (const w of car.wheels) w.compression = staticSag(vehicleSpec("van"));
+        for (let i = 0; i < 60 * 16; i++) driveCar(car, i < 60 ? { ...HELD, throttle } : HELD, g, DT);
+        expect(standing(car), `heading ${yaw}, throttle ${throttle}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe("a car standing on someone lying, who gets up (G-1233, verifier of #1602)", () => {
+  // The wheel kept its last contact on the body's bump once the bump was gone: 0.16-0.2 m over the road for good.
+  it.each(["sedan", "hatchback", "van", "delivery", "taxi", "datsun"] as VehicleModel[])("a %s's front wheel comes down onto the road within a second", (model) => {
+    const flat: CarGround = { heightAt: () => 0 };
+    const car = newCar(model, 0, 0, 0, 0);
+    for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
+    const m = add(car.pos, toWorld(car.q, mountOf(vehicleSpec(model), 0)));
+    // Lying along the car under its front left wheel, the bump of `bumpyGround` under the tyre.
+    const body: Lying = { e: { id: 1 } as unknown as Entity, a: { x: m.x, z: m.z - 0.85 }, b: { x: m.x, z: m.z + 0.85 }, y: 0, ya: 0, yb: 0 };
+    const on = bumpyGround(flat, [body]);
+    for (let i = 0; i < 60 * 3; i++) driveCar(car, HELD, on, DT);
+    expect(car.wheels[0]!.contact!.y, "on the bump").toBeGreaterThan(0.05);
+    for (let i = 0; i < 60; i++) driveCar(car, HELD, bumpyGround(flat, []), DT);
+    for (const w of car.wheels) expect(w.contact?.y ?? 1, "a wheel over the road").toBeLessThan(0.02);
   });
 });
 

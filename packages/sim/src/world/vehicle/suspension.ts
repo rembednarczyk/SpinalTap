@@ -41,10 +41,57 @@ export const groundHit = (g: CarGround, from: V3, dir: V3, reach: number): { t: 
 /** How far the bump stop gives past the travel (m); past it the wheel is against the body's arch. */
 const STOP = 0.1;
 
-/** Where each wheel's ray from its mount, down the body's axis, meets the ground within `reach`. */
+/** A tyre's half width (m), as `run-over`'s: a kept contact off the tread is let go. */
+const TYRE_HALF = 0.12;
+
+/**
+ * Round a kept contact (m): the ground `round` about it, seen from `seen` over it (its floor, not one
+ * over it), at its height less `drop` keeps it; lower, it is let go.
+ */
+const KEPT = { round: 0.03, drop: 0.02, seen: 0.1 } as const;
+
+/**
+ * The ground still under a kept contact (G-1233, verifier of #1602): a bump of someone lying that got
+ * up, or a floor gone from under it, lets it go, as Box2D drops a persistent point once its shapes
+ * part. The highest of nine heights 3 cm round: the ray's last point lies a few mm past a step's edge.
+ */
+const groundStillAt = (g: CarGround, at: V3): boolean => {
+  let top = -Infinity;
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) top = Math.max(top, g.heightAt(at.x + a * KEPT.round, at.z + b * KEPT.round, at.y + KEPT.seen));
+  return top >= at.y - KEPT.drop;
+};
+
+/**
+ * The wheel's last contact kept while its circle still reaches it (G-1233): the ray is a line through
+ * the wheel's middle, the wheel a disc. Rolling over a ledge's edge the ray left the top 1-2 cm past
+ * the edge with the disc still on it; a van pitched nose down on a 3 m ledge dropped its rear there,
+ * the ray found the top again 0.24 m deep in the stroke, and the spring and the stop gave back 1.3 kJ
+ * they never took in, a rock each second, so the car never stood still to be turned back. The
+ * pattern: contact persistence of Box2D's manifolds (a point kept from step to step while the shapes
+ * still touch) on the wheel's disc, the shape PhysX's vehicles sweep in place of the ray
+ * (`PxVehiclePhysXRoadGeometryQueryType::eSWEEP`). Unlike a sweep, no new ground is looked for: the
+ * ray's miss keeps only the point it last stood on, the disc's ray `t` to it (`u` along the body,
+ * the depth below the mount), till the disc rolls off it, it falls past the tread or `reach`, or the
+ * ground under it goes (`groundStillAt`).
+ */
+const keptContact = (car: CarState, spec: VehicleSpec, g: CarGround, i: number, from: V3, down: V3, reach: number): { t: number; at: V3 } | null => {
+  const at = car.wheels[i]!.contact;
+  if (!at || !groundStillAt(g, at)) return null;
+  const rel = sub(at, from);
+  const r = spec.wheelRadius;
+  const u = dot(rel, toWorld(car.q, v3(0, 0, 1)));
+  if (Math.abs(u) >= r || Math.abs(dot(rel, toWorld(car.q, v3(1, 0, 0)))) > TYRE_HALF) return null;
+  const t = dot(rel, down) + r - Math.sqrt(r * r - u * u);
+  return t >= 0 && t <= reach ? { t, at } : null;
+};
+
+/** Where each wheel's ray from its mount, down the body's axis, meets the ground within `reach`, or the contact its disc keeps (`keptContact`). */
 const wheelRays = (car: CarState, spec: VehicleSpec, g: CarGround, reach: number): ({ t: number; at: V3 } | null)[] => {
   const down = toWorld(car.q, v3(0, -1, 0));
-  return car.wheels.map((_, i) => groundHit(g, add(car.pos, toWorld(car.q, mountOf(spec, i))), down, reach));
+  return car.wheels.map((_, i) => {
+    const from = add(car.pos, toWorld(car.q, mountOf(spec, i)));
+    return groundHit(g, from, down, reach) ?? keptContact(car, spec, g, i, from, down, reach);
+  });
 };
 
 /**
