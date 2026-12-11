@@ -1,32 +1,18 @@
-import { type ActivityId, SpatialHash, type Vec3, pointInPairRingEvenOdd, segmentDistance } from "@seki/core";
+import { SpatialHash, pointInPairRingEvenOdd, segmentDistance } from "@seki/core";
 import { DISTRICT_M0_PROPS } from "./district-m0";
 import { KANAL_PROPS } from "./district-kanal";
-import { KOI_CROWD_SPOTS } from "./interiors";
 import { METRO_FOOTPRINTS } from "./metro";
-import { againstWall, inBuilding, nearestWall } from "./lublin/places";
+import { inBuilding, nearestWall } from "./lublin/places";
 import { MAP_CHUNKS } from "./lublin/sites";
-import { w3 } from "./tessen-w3/site";
-import { ground } from "./lublin/terrain";
 import { bodyClearance, bodyNear } from "./furniture-index";
-import { SEAT_SPOTS } from "./crowd-seats";
 import { offKerbParks, onKerbPark } from "./crowd-kerb-parks";
 import { offBarriers } from "./crowd-barriers";
-import type { CrowdSpot } from "./crowd-spot";
 import type { LublinChunkData } from "./lublin/types";
 import { perTilePieces, trafficNet } from "./traffic-source";
 import { streetSegments } from "./traffic-ramp";
-import { FOODHALL_CROWD, PARKING_CROWD } from "./alchemia/crowd";
-import { GALLERY_CROWD } from "./alchemia/shops";
-import { ROOF_CROWD } from "./alchemia/roof-garden";
-import { PLAZA_CROWD } from "./alchemia/front-plaza-cafe";
-import { DEPTAK_CROWD } from "./alchemia/deptak-stalls";
-import { DEPTAK_NIGHT_CROWD } from "./alchemia/deptak-night";
-import { FRONT_CROWD } from "./alchemia/front-crowd";
 import { lazy, lazyArray, lazyRecord } from "./lazy";
 
-/** The chunks of Lublin that hold the market (in Alchemia, ADR-0063) and the docks (ADR-0045). */
-const MARKET_CHUNK = "krakowskie-2-1";
-const DOCKS_CHUNK = "nabrzeze-1-1";
+import { CROWD_SPOTS, DOCKS_CHUNK, MARKET_CHUNK } from "./crowd-spots";
 
 /**
  * The residents of the city (ADR-0041): the crowd on the sidewalks. Pure data: the routes the
@@ -52,10 +38,7 @@ export interface CrowdLane {
 
 export type { CrowdSpot } from "./crowd-spot";
 
-const EAST = Math.PI / 2;
-const WEST = -Math.PI / 2;
-const NORTH = 0;
-const SOUTH = Math.PI;
+export { CROWD_SPOTS } from "./crowd-spots";
 
 /** A lane of a set piece in the world, from its own coordinates. */
 /** Half the width of a lane laid along a street of the map: walkers go up one side and back down the other. */
@@ -168,7 +151,8 @@ const CAR_LANE_REACH = 2.6;
  * routes had (ADR-0115 B3b3b2b).
  */
 const carSegments = perTilePieces((t) => {
-  const routes = trafficNet().routes;
+  // The fields of the table's rows (ADR-0115 B3c6d1): the route of a piece may not be whole, its row always is.
+  const routes = trafficNet().rows;
   const grid = new SpatialHash<readonly [number, number, number, number]>(16);
   for (const p of t.pieces) {
     const r = routes[p.route]!;
@@ -380,6 +364,25 @@ export { bodyClearance as furnitureClearance };
 const walked = (c: LublinChunkData): boolean => c.district === "shinsekai-7" || c.district === "kanal";
 /** A chunk's own lanes along its streets and across its squares, as `crowdLanes` lays them, from it alone (ADR-0115 B3c5c3, W5b). */
 export const chunkCrowdLanes = (c: LublinChunkData): readonly CrowdLane[] => (walked(c) ? [...streetLanesOf(c), ...squareLanesOf(c)] : []);
+
+const MAP_CHUNK_BY_ID: ReadonlyMap<string, LublinChunkData> = new Map(MAP_CHUNKS.map((c) => [c.id, c]));
+/** Each chunk's lanes once laid: a chunk whose tile is not in fails to lay and keeps nothing (k1498). */
+const LAID = new Map<string, readonly CrowdLane[]>();
+
+/**
+ * The lanes of one chunk, laid when first asked for (ADR-0115 B3c6d1): its own along its streets and across its squares
+ * and the set pieces' in it, in the order `crowdLanes` holds them, so a chunk's walkers and a barrier near it read the
+ * chunks round them and no other. A chunk whose tile is not in is an error naming it, never a chunk without lanes.
+ */
+export const crowdLanesOf = (chunk: string): readonly CrowdLane[] => {
+  let lanes = LAID.get(chunk);
+  if (!lanes) {
+    const c = MAP_CHUNK_BY_ID.get(chunk);
+    lanes = [...(c ? chunkCrowdLanes(c) : []), ...SET_PIECE_LANES.filter((l) => l.chunk === chunk)];
+    LAID.set(chunk, lanes);
+  }
+  return lanes;
+};
 /** The crowd's lanes, laid on first use (ADR-0114 E1b); the content's own loops read the plain array. */
 export const crowdLanes: () => readonly CrowdLane[] = lazy(() => {
   const chunks = MAP_CHUNKS.filter(walked);
@@ -387,75 +390,6 @@ export const crowdLanes: () => readonly CrowdLane[] = lazy(() => {
 });
 /** `crowdLanes()` as an array, for the readers outside the content. */
 export const CROWD_LANES: readonly CrowdLane[] = lazyArray(crowdLanes);
-
-const spot = (chunk: string, at: Vec3, yaw: number, does: readonly [ActivityId, ...ActivityId[]], indoor = false): CrowdSpot =>
-  indoor ? { chunk, at, yaw, does, indoor: true } : { chunk, at, yaw, does };
-
-/** The chunk of Lublin holding a point (the first one, as streaming counts). */
-const chunkOf = (x: number, z: number): string =>
-  MAP_CHUNKS.find((c) => x >= c.bounds.minX && x <= c.bounds.maxX && z >= c.bounds.minZ && z <= c.bounds.maxZ)?.id ?? "";
-
-/** A stander against the facade nearest to (x, z), facing away from it, in the chunk it ends up in. */
-const wallSpot = (x: number, z: number, does: readonly [ActivityId, ...ActivityId[]]): CrowdSpot => {
-  const w = againstWall(x, z, 0.45);
-  return spot(chunkOf(w.at.x, w.at.z), w.at, w.yaw, does);
-};
-
-const inDocks = (x: number, z: number): Vec3 => w3(x, 0, z);
-
-/**
- * Where residents stand: at the shop fronts of the deptak and the Rynek (out of the walkers'
- * way), at the Neon Koi counter, in the market and on the quay. Clear of the passers-by's spots
- * and the named characters. On first use (ADR-0115 B3b3b): the stands by the walls and the
- * furniture's seats read the map's buildings, terrain and furniture.
- */
-export const CROWD_SPOTS: readonly CrowdSpot[] = lazyArray(() => [
-  wallSpot(300, -73, ["smoke", "phone"]),
-  wallSpot(333, -77, ["phone", "lean"]),
-  wallSpot(291, -95, ["talk"]),
-  wallSpot(326.5, -93, ["lean", "smoke"]),
-  wallSpot(344, -97, ["smoke", "phone"]),
-  wallSpot(160, -60.5, ["talk", "phone"]),
-  ...KOI_CROWD_SPOTS.map((s, i) => spot("krakowskie-2-0", s.at, s.yaw, i === 1 ? ["talk", "drink"] : i === 3 ? ["lean", "phone"] : ["drink"], true)),
-  wallSpot(536, -60, ["lean", "smoke"]),
-  wallSpot(566, -48, ["smoke", "phone"]),
-  wallSpot(604, -100, ["phone", "lean"]),
-  wallSpot(520, -60, ["smoke"]),
-  wallSpot(590, -42, ["talk", "phone"]),
-  // Alchemia's square (ADR-0063): two talking by Hana's cart, a smoker by the Arkady's landing, a few on the open square.
-  spot(MARKET_CHUNK, ground(441, 71.5), WEST, ["talk"]),
-  spot(MARKET_CHUNK, ground(442.2, 71.5), EAST, ["talk"]),
-  spot(MARKET_CHUNK, ground(440.4, 84.4), WEST, ["smoke", "lean"]),
-  spot(MARKET_CHUNK, ground(444, 64), NORTH, ["phone"]),
-  spot(MARKET_CHUNK, ground(435.5, 75.5), SOUTH, ["phone", "lean"]),
-  spot(MARKET_CHUNK, ground(445, 74.5), SOUTH, ["phone", "lean"]),
-  spot(MARKET_CHUNK, ground(439.5, 76.8), NORTH, ["talk"]),
-  spot(MARKET_CHUNK, ground(439.5, 78), SOUTH, ["talk"]),
-  spot(MARKET_CHUNK, ground(433, 107), WEST, ["smoke"]),
-  spot(MARKET_CHUNK, ground(436, 106), SOUTH, ["phone"]),
-  // In the food hall under the terrace (ADR-0074): at the counters and the shared tables.
-  ...FOODHALL_CROWD,
-  // And in its car park's P-1 under T0 (stage 4): the attendant, a technician, a guard.
-  ...PARKING_CROWD,
-  // And in the gallery's shops and at its atrium's balustrade (ADR-0093 O2).
-  ...GALLERY_CROWD,
-  // And on its green roof's benches and at the atrium's balustrade there (O4).
-  ...ROOF_CROWD,
-  spot(DOCKS_CHUNK, inDocks(2530, 444.6), WEST, ["smoke", "lean"]),
-  spot(DOCKS_CHUNK, inDocks(2585, 444.5), NORTH, ["phone"]),
-  spot(DOCKS_CHUNK, inDocks(2580, 410), NORTH, ["lean", "smoke"]),
-  spot("nabrzeze-0-1", inDocks(2484, 436), SOUTH, ["talk", "phone"]),
-  // At the street furniture (ADR-0050): benches, café gardens, kiosks, bus shelters.
-  ...SEAT_SPOTS,
-  // On the square before Alchemia's front (C5): at its kiosks, at its tables, on the fountain's rim, last.
-  ...PLAZA_CROWD,
-  // And at the deptak's kiosks and stalls on Lubartowska (C7).
-  ...DEPTAK_CROWD,
-  // And in the front's arcades, units, café and bar (ADR-0093 O5).
-  ...FRONT_CROWD,
-  // And at the yatai at the deptak's south end (22.11), last.
-  ...DEPTAK_NIGHT_CROWD,
-]);
 
 /**
  * How full a district is by the hour (0..1 of the chunk's share of the cap): Shinsekai lives at
@@ -479,7 +413,7 @@ export const CROWD_CHUNKS: Readonly<Record<string, { readonly profile: keyof typ
   MAP_CHUNKS.map((c) => c.id),
   (id) => {
     const c = MAP_CHUNKS.find((m) => m.id === id);
-    if (!c || (!crowdLanes().some((l) => l.chunk === c.id) && !CROWD_SPOTS.some((sp) => sp.chunk === c.id))) return undefined;
+    if (!c || (crowdLanesOf(c.id).length === 0 && !CROWD_SPOTS.some((sp) => sp.chunk === c.id))) return undefined;
     const crowd =
       c.id === MARKET_CHUNK
         ? { profile: "market" as const, share: 1 }

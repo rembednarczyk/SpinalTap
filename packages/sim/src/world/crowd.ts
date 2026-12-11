@@ -1,6 +1,6 @@
 import { type ActivityId, type EntityId, GAME_SECONDS_PER_REAL_SECOND, type GameClock, type Vec3, hourOf } from "@seki/core";
 import { WALKER_SIDE } from "../content/walker-size";
-import { CROWD_BY_HOUR, CROWD_CHUNKS, CROWD_SPOTS, type CrowdLane, type CrowdSpot, crowdLanes } from "../content/crowd";
+import { CROWD_BY_HOUR, CROWD_CHUNKS, CROWD_SPOTS, type CrowdLane, type CrowdSpot, crowdLanes, crowdLanesOf } from "../content/crowd";
 import { deriveRandom } from "../rng/derive-random";
 import type { LaneWalk } from "./activity-types";
 import type { Entity } from "./components";
@@ -46,7 +46,14 @@ export const crowdCount = (chunk: string, cap: number, clock: GameClock): number
   return Math.min(cap, Math.round(cap * c.share * level));
 };
 
-const lanesOf = (chunk: string): CrowdLane[] => crowdLanes().filter((l) => l.chunk === chunk);
+/** The lanes handed out to walkers, by id: their chunks' lanes were laid when they were (ADR-0115 B3c6d1). */
+const HANDED = new Map<string, CrowdLane>();
+/** A chunk's lanes (`crowdLanesOf`), of it and the set pieces in it alone. */
+const lanesOf = (chunk: string): readonly CrowdLane[] => {
+  const lanes = crowdLanesOf(chunk);
+  for (const l of lanes) HANDED.set(l.id, l);
+  return lanes;
+};
 const spotsOf = (chunk: string): CrowdSpot[] => CROWD_SPOTS.filter((s) => s.chunk === chunk);
 
 /**
@@ -191,4 +198,4 @@ export const residentEntity = (id: EntityId, seed: number, plan: ResidentPlan, c
 };
 
 /** The lane of a walker, by id. */
-export const crowdLane = (id: string): CrowdLane | undefined => crowdLanes().find((l) => l.id === id);
+export const crowdLane = (id: string): CrowdLane | undefined => HANDED.get(id) ?? crowdLanes().find((l) => l.id === id);

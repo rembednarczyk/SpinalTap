@@ -37,7 +37,10 @@ export class GentleBlocks {
   private readonly states: (Uint8Array | null)[];
 
   constructor(
-    private readonly chunks: readonly { readonly bounds: Rect; readonly terrain?: TerrainGrid }[],
+    /** The chunks' bounds, the shafts first. */
+    private readonly bounds: readonly Rect[],
+    /** A chunk's terrain, read when a block of it is first asked for (ADR-0115 B3c6d1). */
+    private readonly terrainOf: (i: number) => TerrainGrid | undefined,
     /** The ground's own: whose ground a point is. */
     private readonly index: ChunkIndex,
     /** The first chunks are shafts: no blocks of their own. */
@@ -47,13 +50,13 @@ export class GentleBlocks {
     private readonly span: number,
     private readonly maxSlope: number,
   ) {
-    this.states = chunks.map(() => null);
+    this.states = bounds.map(() => null);
   }
 
   /** Is (x, z) in a gentle block of the chunk whose ground it is? The block's bounds then into `out`. */
   at(x: number, z: number, out: { minX: number; maxX: number; minZ: number; maxZ: number }): boolean {
     const i = this.index.at(x, z);
-    const g = this.chunks[i]?.terrain;
+    const g = i < 0 ? undefined : this.terrainOf(i);
     if (!g || i < this.cuts || g.cols < 2 || g.rows < 2) return false;
     const [fx, fz] = [(x - g.originX) / g.cell, (z - g.originZ) / g.cell];
     if (!(fx >= 0 && fz >= 0 && fx <= g.cols - 1 && fz <= g.rows - 1)) return false;
@@ -75,9 +78,9 @@ export class GentleBlocks {
   private gentle(i: number, g: TerrainGrid, bx: number, bz: number, box: Rect): boolean {
     const s = this.span;
     const reach = { minX: box.minX - s, maxX: box.maxX + s, minZ: box.minZ - s, maxZ: box.maxZ + s };
-    const own = this.chunks[i]!.bounds;
+    const own = this.bounds[i]!;
     if (reach.minX < own.minX || reach.maxX > own.maxX || reach.minZ < own.minZ || reach.maxZ > own.maxZ) return false;
-    for (let j = 0; j < i; j++) if (touch(reach, this.chunks[j]!.bounds)) return false;
+    for (let j = 0; j < i; j++) if (touch(reach, this.bounds[j]!)) return false;
     if (this.other.some((o) => touch(reach, o))) return false;
     // The cells under the block and as many round it as the samples reach past its edge.
     const ring = Math.ceil(s / g.cell);
