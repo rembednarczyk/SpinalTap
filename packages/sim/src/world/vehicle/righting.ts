@@ -398,6 +398,21 @@ const liftOut = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting, at
   return lift;
 };
 
+/**
+ * Set down by its turn back onto its wheels (G-1210): turned (`rightings`), its turn ended, and its
+ * driver presses no pedal (nor the handbrake, which holds it anyway): it is held where it was set down
+ * as a braked car is (`holdStill`), till a pedal lets it go. Put back 0.4-0.7 m from a ledge's edge on
+ * ground falling 2-3% towards it (the city's ground there), its driver's hands off the pedals, it
+ * rolled over the edge again and was turned again. A physics engine's body put to sleep after a
+ * teleport (PhysX `putToSleep` after `setGlobalPose`, Bullet's deactivation), woken by a force; a
+ * racing game's reset onto the track, at a standstill under the brake till the throttle. Unlike the
+ * engines', it is the parking anchor's (its springs work under it) and the driver's pedal wakes it,
+ * not any force; unlike a spot chosen on the level, it costs the search nothing: the ground there fell
+ * 2-4% everywhere within its reach.
+ */
+export const setDown = (car: CarState): boolean =>
+  car.rightings !== undefined && !car.righting && !car.controls.handbrake && Math.max(car.controls.throttle, car.controls.brake) <= PRESSED.pedal;
+
 /** It turned back onto its wheels `TRIES` times without standing on them since: it lies on, and may sleep, until something moves it (`wake`). */
 export const gaveUp = (car: CarState): boolean => !car.righting && (car.rightings?.n ?? 0) >= TRIES;
 
@@ -413,7 +428,8 @@ export const watchOverturn = (car: CarState, spec: VehicleSpec, g: CarGround, dt
   if (car.hover) return;
   const lying = overturned(car);
   const tries = car.rightings;
-  if (tries) tries.stood = lying ? 0 : tries.stood + dt;
+  // Held where it was set down (`setDown`), it has not stood on its own yet: the hold lasts till a pedal.
+  if (tries) tries.stood = lying ? 0 : setDown(car) ? tries.stood : tries.stood + dt;
   if (tries && tries.stood >= RIGHTING.wait) delete car.rightings;
   if (!lying || (gaveUp(car) && !driven) || length(car.vel) > STILL.v || length(car.ang) > STILL.w) {
     if (car.overturned !== undefined) delete car.overturned;

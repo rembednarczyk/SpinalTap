@@ -4,7 +4,7 @@ import { groundContacts } from "./body-ground";
 import { type V3, add, cross, length, scale, sub, toWorld, v3 } from "./frame";
 import { automatic, wheelTorques } from "./drivetrain";
 import { type DriveMode, driveModeOf } from "./drive-mode";
-import { gaveUp, overturned, stepRighting, watchOverturn } from "./righting";
+import { gaveUp, overturned, setDown, stepRighting, watchOverturn } from "./righting";
 import { type CarState, forwardSpeed, mountOf } from "./state";
 import { type CarGround, suspensionForces } from "./suspension";
 import { tyreForces } from "./tyre";
@@ -126,10 +126,12 @@ const HOLD = { v: 0.2, w: 0.2 } as const;
  * Static friction at a standstill: the slip model gives a force in proportion to the creep (κ and
  * α over `v₀`), so a car braked on a slope would creep a few centimetres a second. A braked car
  * all but stopped is held where it stopped, on the ground plane (its springs still work), until
- * the brakes let go or the throttle pulls; the tyres hold far more than a road's slope asks.
+ * the brakes let go or the throttle pulls; the tyres hold far more than a road's slope asks. So is a
+ * car set down on its four wheels by its turn back onto them (`setDown`, G-1210), till a pedal.
  */
 const holdStill = (car: CarState, mode: DriveMode): void => {
-  if (!mode.braked(car) || Math.hypot(car.vel.x, car.vel.z) > HOLD.v || length(car.ang) > HOLD.w) {
+  const held = mode.braked(car) || (setDown(car) && mode.stands(car));
+  if (!held || Math.hypot(car.vel.x, car.vel.z) > HOLD.v || length(car.ang) > HOLD.w) {
     car.hold = null;
     return;
   }
