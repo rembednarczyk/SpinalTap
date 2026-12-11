@@ -41,10 +41,39 @@ export const groundHit = (g: CarGround, from: V3, dir: V3, reach: number): { t: 
 /** How far the bump stop gives past the travel (m); past it the wheel is against the body's arch. */
 const STOP = 0.1;
 
-/** Where each wheel's ray from its mount, down the body's axis, meets the ground within `reach`. */
+/** A tyre's half width (m), as `run-over`'s: a kept contact off the tread is let go. */
+const TYRE_HALF = 0.12;
+
+/**
+ * The wheel's last contact kept while its circle still reaches it (G-1233): the ray is a line through
+ * the wheel's middle, the wheel a disc. Rolling over a ledge's edge the ray left the top 1-2 cm past
+ * the edge with the disc still on it; a van pitched nose down on a 3 m ledge dropped its rear there,
+ * the ray found the top again 0.24 m deep in the stroke, and the spring and the stop gave back 1.3 kJ
+ * they never took in, a rock each second, so the car never stood still to be turned back. The
+ * pattern: contact persistence of Box2D's manifolds (a point kept from step to step while the shapes
+ * still touch) on the wheel's disc, the shape PhysX's vehicles sweep in place of the ray
+ * (`PxVehiclePhysXRoadGeometryQueryType::eSWEEP`). Unlike a sweep, no new ground is looked for: the
+ * ray's miss keeps only the point it last stood on, the disc's ray `t` to it (`u` along the body,
+ * the depth below the mount), till the disc rolls off it or it falls past the tread or `reach`.
+ */
+const keptContact = (car: CarState, spec: VehicleSpec, i: number, from: V3, down: V3, reach: number): { t: number; at: V3 } | null => {
+  const at = car.wheels[i]!.contact;
+  if (!at) return null;
+  const rel = sub(at, from);
+  const r = spec.wheelRadius;
+  const u = dot(rel, toWorld(car.q, v3(0, 0, 1)));
+  if (Math.abs(u) >= r || Math.abs(dot(rel, toWorld(car.q, v3(1, 0, 0)))) > TYRE_HALF) return null;
+  const t = dot(rel, down) + r - Math.sqrt(r * r - u * u);
+  return t >= 0 && t <= reach ? { t, at } : null;
+};
+
+/** Where each wheel's ray from its mount, down the body's axis, meets the ground within `reach`, or the contact its disc keeps (`keptContact`). */
 const wheelRays = (car: CarState, spec: VehicleSpec, g: CarGround, reach: number): ({ t: number; at: V3 } | null)[] => {
   const down = toWorld(car.q, v3(0, -1, 0));
-  return car.wheels.map((_, i) => groundHit(g, add(car.pos, toWorld(car.q, mountOf(spec, i))), down, reach));
+  return car.wheels.map((_, i) => {
+    const from = add(car.pos, toWorld(car.q, mountOf(spec, i)));
+    return groundHit(g, from, down, reach) ?? keptContact(car, spec, i, from, down, reach);
+  });
 };
 
 /**
