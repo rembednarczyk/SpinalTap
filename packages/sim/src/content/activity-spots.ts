@@ -7,8 +7,12 @@ import { MAP_CHUNKS } from "./lublin/sites";
 import { w3 } from "./tessen-w3/site";
 import { seatGroups } from "./lublin/seats";
 import { groundY } from "./lublin/terrain";
+import { MAP_REACH } from "./lublin/map-chunks";
+import { chunksNearPoint } from "./lublin/chunk-reach";
 import { GAME_STREET, type StreetSource } from "./street-props";
-import { lazyArray } from "./lazy";
+import { type SpotSource, spotsIn } from "./crowd-spot";
+import { RESIDENT_SPOT_OVERHANG, RESIDENT_SPOT_SHIFT } from "./crowd-reach.generated";
+import { lazy, lazyArray } from "./lazy";
 
 /**
  * Activity spots (smart spots) of the districts (ADR-0040): a bench to sit on, a wall to lean
@@ -78,25 +82,31 @@ export const benchSeatNear = (street: StreetSource, x: number, z: number): { x: 
   return best;
 };
 
+/** A source of spots by the point (x, z) its place was asked for, made on first use (`SpotSource`, ADR-0115 B3c6d1c). */
+type Placed = SpotSource<ActivitySpot>;
+const placed = (x: number, z: number, make: () => readonly ActivitySpot[]): Placed => ({ anchor: { x, z }, make: lazy(make) });
+
 /**
  * A bench spot on the map's nearest real bench (ADR-0050): its middle seat, facing its front. With no bench
  * near there is no spot, rather than a passer-by sitting down in the grass (G-1162: the map's benches of Plac
  * Litewski are not where the first hand-placed points were).
  */
-const benchSpot = (id: string, x: number, z: number): ActivitySpot[] => {
-  const best = benchSeatNear(GAME_STREET, x, z);
-  return best ? [{ ...spotAt(id, "bench", { x: best.x, y: groundY(best.x, best.z), z: best.z }, best.yaw), seat: "scene" }] : [];
-};
+const benchSpot = (id: string, x: number, z: number): Placed =>
+  placed(x, z, () => {
+    const best = benchSeatNear(GAME_STREET, x, z);
+    return best ? [{ ...spotAt(id, "bench", { x: best.x, y: groundY(best.x, best.z), z: best.z }, best.yaw), seat: "scene" }] : [];
+  });
 
 /** A spot against the facade nearest to (x, z), facing away from it. */
-const wallSpot = (id: string, kind: SpotKind, x: number, z: number, only?: readonly [ActivityId, ...ActivityId[]], off = 0.55): ActivitySpot => {
-  const w = againstWall(x, z, off);
-  return spotAt(id, kind, w.at, w.yaw, only);
-};
+const wallSpot = (id: string, kind: SpotKind, x: number, z: number, only?: readonly [ActivityId, ...ActivityId[]], off = 0.55): Placed =>
+  placed(x, z, () => {
+    const w = againstWall(x, z, off);
+    return [spotAt(id, kind, w.at, w.yaw, only)];
+  });
 
 /** A spot of W-3 on its floor (ADR-0082). */
-const docksSpot = (id: string, kind: SpotKind, x: number, z: number, yaw: number, only?: readonly [ActivityId, ...ActivityId[]]): ActivitySpot =>
-  spotAt(id, kind, w3(x, 0, z), yaw, only);
+const docksSpot = (id: string, kind: SpotKind, x: number, z: number, yaw: number, only?: readonly [ActivityId, ...ActivityId[]]): Placed =>
+  placed(x, z, () => [spotAt(id, kind, w3(x, 0, z), yaw, only)]);
 
 /** On the open quay there is nothing to lean on. */
 const STANDING: readonly [ActivityId, ...ActivityId[]] = ["smoke", "phone"];
@@ -110,7 +120,7 @@ const SOUTH = Math.PI;
  * Krakowskie Przedmieście: the shop fronts of the deptak round the clinic and Neon Koi, kept
  * off Kaito's counter, the doors and Ume; the benches of Plac Litewski.
  */
-const krakowskie = (): readonly ActivitySpot[] => [
+const krakowskie = (): readonly Placed[] => [
   wallSpot("s7-koi-wall", "wall", 309, -93),
   // Neon Koi's doorway shell stands a little proud of the facade.
   wallSpot("s7-tower-wall", "wall", 323, -93, undefined, 0.85),
@@ -121,33 +131,33 @@ const krakowskie = (): readonly ActivitySpot[] => [
   wallSpot("s7-kusuri-vending", "vending", 300.5, -93),
   // On the square's benches: the first two by the hand-placed points of old, (62, -31) and (80, -33), lay
   // 17 m off any bench of the map, in the grass (G-1162); now the west and the middle row's.
-  ...benchSpot("pl-bench-1", 64, -48.5),
-  ...benchSpot("pl-bench-2", 92.5, -50.6),
-  ...benchSpot("pl-bench-3", 100, -37),
-  ...benchSpot("pl-bench-4", 118, -41),
+  benchSpot("pl-bench-1", 64, -48.5),
+  benchSpot("pl-bench-2", 92.5, -50.6),
+  benchSpot("pl-bench-3", 100, -37),
+  benchSpot("pl-bench-4", 118, -41),
   // The square before Centrum Kultury (ADR-0111): its benches when no show is on.
-  ...benchSpot("ck-bench-1", -153.5, -179.9),
-  ...benchSpot("ck-bench-2", -150, -170),
-  ...benchSpot("ck-bench-3", -138.2, -172.8),
-  ...benchSpot("ck-bench-4", -127.9, -186.2),
+  benchSpot("ck-bench-1", -153.5, -179.9),
+  benchSpot("ck-bench-2", -150, -170),
+  benchSpot("ck-bench-3", -138.2, -172.8),
+  benchSpot("ck-bench-4", -127.9, -186.2),
 ];
 
 /** Stare Miasto: the Rynek round the Trybunał, the corner of Grodzka. */
-const kanal = (): readonly ActivitySpot[] => [
+const kanal = (): readonly Placed[] => [
   wallSpot("kanal-sake-bar", "bar", 541, -68),
   wallSpot("kanal-karaoke-bar", "bar", 560, -36),
   wallSpot("kanal-south-wall", "wall", 600, -95),
   wallSpot("kanal-north-wall", "wall", 530, -53),
   wallSpot("kanal-vending", "vending", 594, -17),
-  ...benchSpot("kanal-bench", 585, -88),
+  benchSpot("kanal-bench", 585, -88),
 ];
 
 /** A spot on T1, on the ground at (x, z). */
-const onT1 = (id: string, kind: SpotKind, x: number, z: number, yaw: number, only?: readonly [ActivityId, ...ActivityId[]]): ActivitySpot =>
-  spotAt(id, kind, { x, y: groundY(x, z), z }, yaw, only);
+const onT1 = (id: string, kind: SpotKind, x: number, z: number, yaw: number, only?: readonly [ActivityId, ...ActivityId[]]): Placed =>
+  placed(x, z, () => [spotAt(id, kind, { x, y: groundY(x, z), z }, yaw, only)]);
 
 /** On Fumiko's stools before the hatch of her second place on P0 (ADR-0093 O3): `across` from its middle. */
-const stool = (id: string, across: number): ActivitySpot => {
+const stool = (id: string, across: number): Placed => {
   const p = beforeHatch(1.2, across);
   return onT1(id, "bar", p.x, p.z, SOUTH);
 };
@@ -157,7 +167,7 @@ const stool = (id: string, across: number): ActivitySpot => {
  * the hall's front of glass to lean on either side of its way in. The units inside have their
  * still crowd (`alchemia/crowd.ts`): passers-by keep to T1.
  */
-const targ = (): readonly ActivitySpot[] => [
+const targ = (): readonly Placed[] => [
   stool("targ-yatai-bar", -1.6),
   stool("targ-yatai-bar-2", 0),
   onT1("targ-front-wall", "wall", 410, HALL.maxZ + 0.55, NORTH),
@@ -167,18 +177,43 @@ const targ = (): readonly ActivitySpot[] => [
 ];
 
 /** W-3: the vending machine by the tower's office door, the hall's west wall by the quay, the basin's railing, row N's east wall. */
-const doki = (): readonly ActivitySpot[] => [
+const doki = (): readonly Placed[] => [
   docksSpot("doki-vending", "vending", 2497.4, 440, WEST),
   docksSpot("doki-quay-wall", "wall", 2499.45, 427, WEST, STANDING),
   docksSpot("doki-fence-wall", "wall", 2560, 451.3, SOUTH, STANDING),
   docksSpot("doki-row-wall", "wall", 2572.55, 436, EAST, STANDING),
 ];
 
+/** Every district's spots by the points they were asked for, in the table's order; making them reads nothing of the map. */
+export const ACTIVITY_SPOT_SOURCES = lazy((): readonly Placed[] => [...krakowskie(), ...kanal(), ...targ(), ...doki()]);
+
 /**
  * Every district's spots, made on first use (ADR-0115 B3b3b2b): they stand on the terrain, by the walls and on the
  * map's benches, so the modules importing them (the crowd's seats, the passers-by) load over the tiles not yet in memory.
  */
-export const ACTIVITY_SPOTS: readonly ActivitySpot[] = lazyArray(() => [...krakowskie(), ...kanal(), ...targ(), ...doki()]);
+export const ACTIVITY_SPOTS: readonly ActivitySpot[] = lazyArray(() => ACTIVITY_SPOT_SOURCES().flatMap((s) => s.make()));
+
+const BOUNDS = new Map(MAP_CHUNKS.map((c) => [c.id, c.bounds]));
+const BY_CHUNK = new Map<string, readonly ActivitySpot[]>();
+
+/**
+ * The spots of a chunk, as `ACTIVITY_SPOTS` filtered to it (ADR-0115 B3c6d1c): made from the sources anchored within
+ * `RESIDENT_SPOT_SHIFT` of its bounds alone, so they read the map round the chunk and no other. Kept once made whole.
+ */
+export const activitySpotsOf = (chunk: string): readonly ActivitySpot[] => {
+  let out = BY_CHUNK.get(chunk);
+  if (!out) {
+    out = spotsIn(ACTIVITY_SPOT_SOURCES(), chunk, BOUNDS.get(chunk), RESIDENT_SPOT_SHIFT);
+    BY_CHUNK.set(chunk, out);
+  }
+  return out;
+};
+
+/** The chunks whose spots may lie within `r` of a point: a spot lies within `RESIDENT_SPOT_OVERHANG` of its chunk's bounds (baked). */
+export const residentChunksNear = chunksNearPoint(MAP_REACH, RESIDENT_SPOT_OVERHANG, 2);
+
+/** The spots that may lie within `r` of (x, z) along either axis: those of the chunks round it, more than these, never fewer. */
+export const activitySpotsNear = (x: number, z: number, r: number): readonly ActivitySpot[] => residentChunksNear(x, z, r).flatMap((c) => activitySpotsOf(c.id));
 
 /** Most background passers-by a chunk ever holds (ADR-0040's budget). */
 export const MAX_PASSERSBY_PER_CHUNK = 3;

@@ -1,4 +1,4 @@
-import { FIGURE_HOSTS, FIGURE_REACH, SITE_CABIN, SpatialHash, type StreetPropItem, figureLayout, siteCabinStacked, isSitting, seatAt, segmentDistance } from "@seki/core";
+import { FIGURE_HOSTS, FIGURE_REACH, SITE_CABIN, SpatialHash, type StreetPropItem, type Vec3, figureLayout, siteCabinStacked, isSitting, seatAt, segmentDistance } from "@seki/core";
 import { TERRITORY_ACTORS } from "./territory-groups";
 import type { ActorDef, Rect, StaticProp } from "./builders";
 import { DISTRICT_M0_ACTORS } from "./district-m0";
@@ -148,7 +148,7 @@ const clearGrids = lazy(() => {
   // A character is filed by the point its place was asked for (`spotAnchor`, ADR-0115 B3c6d1b), which reads nothing of
   // the map: its place, off the walls and on the terrain, lies within `ACTOR_SPOT_SHIFT` of it along either axis
   // (baked), so a query grown by that finds each one the exact test keeps, and computes the places near the point alone.
-  const actors = new SpatialHash<Pt>(CLEAR_CELL);
+  const actors = new SpatialHash<Vec3>(CLEAR_CELL);
   for (const a of GAME_ACTORS) {
     const at = spotAnchor(a.spawn.position);
     actors.insertPoint(a.spawn.position, at.x, at.z);
@@ -192,6 +192,15 @@ export const nearGame = (x: number, z: number, r: number, pad = 0): boolean => {
     ways.some(x - way, z - way, x + way, z + way, onWay) ||
     passageChunks(x, z, way).some((c) => passageWays(c).some(x - way, z - way, x + way, z + way, onWay))
   );
+};
+
+/**
+ * The game's characters' places that may lie within `d` of (x, z) along either axis (ADR-0115 B3c6d1c): those filed
+ * within `ACTOR_SPOT_SHIFT` more of it (`clearGrids`), the places of the others not computed. More than these, never fewer.
+ */
+export const gameActorsNear = (x: number, z: number, d: number): readonly Vec3[] => {
+  const r = d + ACTOR_SPOT_SHIFT;
+  return clearGrids().actors.query(x - r, z - r, x + r, z + r);
 };
 
 /**

@@ -10,9 +10,11 @@ import { offBarriers } from "./crowd-barriers";
 import type { LublinChunkData } from "./lublin/types";
 import { perTilePieces, trafficNet } from "./traffic-source";
 import { streetSegments } from "./traffic-ramp";
+import { GAME_SCENES } from "./game-scenes";
+import type { StaticProp } from "./builders";
 import { lazy, lazyArray, lazyRecord } from "./lazy";
 
-import { CROWD_SPOTS, DOCKS_CHUNK, MARKET_CHUNK } from "./crowd-spots";
+import { DOCKS_CHUNK, MARKET_CHUNK, crowdSpotsOf } from "./crowd-spots";
 
 /**
  * The residents of the city (ADR-0041): the crowd on the sidewalks. Pure data: the routes the
@@ -38,7 +40,7 @@ export interface CrowdLane {
 
 export type { CrowdSpot } from "./crowd-spot";
 
-export { CROWD_SPOTS } from "./crowd-spots";
+export { CROWD_SPOTS, crowdSpotsOf } from "./crowd-spots";
 
 /** A lane of a set piece in the world, from its own coordinates. */
 /** Half the width of a lane laid along a street of the map: walkers go up one side and back down the other. */
@@ -73,12 +75,13 @@ const loopAround = (line: readonly Pt[], half: number): Pt[] => {
   return [...side(1), ...side(-1).reverse()];
 };
 
+type Block = { minX: number; maxX: number; minZ: number; maxZ: number };
+/** A scene's solid blocks by their footprints. */
+const solidBlocks = (props: readonly StaticProp[]): Block[] =>
+  props.flatMap((p) => (p.solid && p.view.kind === "block" ? [{ minX: p.center.x - p.view.size.x / 2, maxX: p.center.x + p.view.size.x / 2, minZ: p.center.z - p.view.size.z / 2, maxZ: p.center.z + p.view.size.z / 2 }] : []));
+
 /** The game's own solid blocks on the streets (the wreck, the van, crates, the metro pavilions): routes keep off them too. */
-export const CROWD_BLOCKS: readonly { minX: number; maxX: number; minZ: number; maxZ: number }[] = lazyArray(() =>
-  [...DISTRICT_M0_PROPS, ...KANAL_PROPS]
-    .flatMap((p) => (p.solid && p.view.kind === "block" ? [{ minX: p.center.x - p.view.size.x / 2, maxX: p.center.x + p.view.size.x / 2, minZ: p.center.z - p.view.size.z / 2, maxZ: p.center.z + p.view.size.z / 2 }] : []))
-    .concat(METRO_FOOTPRINTS),
-);
+export const CROWD_BLOCKS: readonly Block[] = lazyArray(() => solidBlocks([...DISTRICT_M0_PROPS, ...KANAL_PROPS]).concat(METRO_FOOTPRINTS));
 
 /** Clearance a route keeps from the game's blocks (the walkers' own offset and a body included). */
 export const BLOCK_CLEARANCE = 0.9;
@@ -126,16 +129,26 @@ const weave = (loop: readonly Pt[]): Pt[] => {
   return pts;
 };
 
-/** `CROWD_BLOCKS` by their boxes in 16 m cells (`SpatialHash`), on first use: a test visits the few within `BLOCK_CLEARANCE`. */
-const blockGrid = lazy(() => {
-  const grid = new SpatialHash<(typeof CROWD_BLOCKS)[number]>(16);
-  for (const b of CROWD_BLOCKS) grid.insert(b, b.minX, b.minZ, b.maxX, b.maxZ);
+const blockGrid = (list: readonly Block[]): SpatialHash<Block> => {
+  const grid = new SpatialHash<Block>(16);
+  for (const b of list) grid.insert(b, b.minX, b.minZ, b.maxX, b.maxZ);
   return grid;
-});
+};
+const blockGap = (b: Block, x: number, z: number): number => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));
+/**
+ * `CROWD_BLOCKS` by their boxes in 16 m cells (`SpatialHash`): the metro's from its plan on first use, a scene's (M0's,
+ * the Old Town's) the first time a point near its site asks (ADR-0115 B3c6d1c), as `nearGame` takes the scenes' blocks:
+ * a scene's site holds its blocks' footprints (`game-scenes.ts`, tested), so the others' props, on their own terrain,
+ * are not made for it. A test visits the few within `BLOCK_CLEARANCE`.
+ */
+const planBlocks = lazy(() => blockGrid(METRO_FOOTPRINTS));
+const sceneBlocks = lazy(() => GAME_SCENES.filter((s) => s.props === DISTRICT_M0_PROPS || s.props === KANAL_PROPS).map((s) => ({ site: s.site, grid: lazy(() => blockGrid(solidBlocks(s.props))) })));
+const nearIn = (grid: SpatialHash<Block>, x: number, z: number): boolean =>
+  grid.some(x - BLOCK_CLEARANCE, z - BLOCK_CLEARANCE, x + BLOCK_CLEARANCE, z + BLOCK_CLEARANCE, (b) => blockGap(b, x, z) < BLOCK_CLEARANCE);
 
 /** Is (x, z) within `BLOCK_CLEARANCE` of one of `CROWD_BLOCKS`? */
 export const nearCrowdBlock = (x: number, z: number): boolean =>
-  blockGrid().some(x - BLOCK_CLEARANCE, z - BLOCK_CLEARANCE, x + BLOCK_CLEARANCE, z + BLOCK_CLEARANCE, (b) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ)) < BLOCK_CLEARANCE);
+  nearIn(planBlocks(), x, z) || sceneBlocks().some((s) => blockGap(s.site, x, z) < BLOCK_CLEARANCE && nearIn(s.grid(), x, z));
 
 const nearBlock = (x: number, z: number): boolean => bodyClearance(x, z) < BLOCK_CLEARANCE || nearCrowdBlock(x, z);
 
@@ -413,7 +426,7 @@ export const CROWD_CHUNKS: Readonly<Record<string, { readonly profile: keyof typ
   MAP_CHUNKS.map((c) => c.id),
   (id) => {
     const c = MAP_CHUNKS.find((m) => m.id === id);
-    if (!c || (crowdLanesOf(c.id).length === 0 && !CROWD_SPOTS.some((sp) => sp.chunk === c.id))) return undefined;
+    if (!c || (crowdLanesOf(c.id).length === 0 && crowdSpotsOf(c.id).length === 0)) return undefined;
     const crowd =
       c.id === MARKET_CHUNK
         ? { profile: "market" as const, share: 1 }
