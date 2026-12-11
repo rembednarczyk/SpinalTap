@@ -241,3 +241,55 @@ describe("a car set down astride a 0.3 m kerb (G-1203)", () => {
     }
   });
 });
+
+/*
+ * A car landing over a hump or into a ditch at speed (G-1203, round 3): its wheels came past their bump
+ * stops one by one as the ground rose under them, and the hard limit gave each its own impulse in turn,
+ * the first rolling the body before the others took theirs: five of six cars went onto their side or
+ * roof over a 0.6 m hump at 20 m/s. A car that clears it on the main branch clears it still.
+ */
+describe("a car landing over a hump or into a ditch at speed (G-1203)", () => {
+  /** The three seeds: how far off the road's middle it drives (m) and how askew (rad). */
+  const SEEDS = [
+    [0, 0],
+    [0.013, 0.02],
+    [-0.021, -0.011],
+  ] as const;
+  /** The ground 10 m ahead: a hump `depth` high or a ditch as deep (steep sides, flat bottom), `len` long. */
+  const ground = (kind: "hump" | "ditch", depth: number, len: number): CarGround => ({
+    heightAt: (_x, z) => {
+      if (z < 10 || z > 10 + len) return 0;
+      const s = Math.sin(((z - 10) / len) * Math.PI);
+      return kind === "hump" ? depth * s : -depth * Math.min(1, 3 * s);
+    },
+  });
+  /** Its least up over 4 s from `speed` m/s straight at it, at half throttle. */
+  const leastUp = (model: VehicleModel, g: CarGround, speed: number, [dx, yaw]: readonly [number, number]): number => {
+    const spec = vehicleSpec(model);
+    const car = newCar(model, dx, 0, 0, yaw);
+    for (const w of car.wheels) {
+      w.compression = staticSag(spec);
+      w.omega = speed / spec.wheelRadius;
+    }
+    const ahead = toWorld(car.q, v3(0, 0, 1));
+    car.vel = v3(ahead.x * speed, 0, ahead.z * speed);
+    let least = 1;
+    for (let i = 0; i < 60 * 4; i++) {
+      driveCar(car, { ...HELD, throttle: 0.5 }, g, DT);
+      least = Math.min(least, toWorld(car.q, v3(0, 1, 0)).y);
+    }
+    return least;
+  };
+  const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[1]!;
+  const CASES: [string, VehicleModel[], CarGround, number][] = [
+    ["a 0.6 m hump 4 m long at 20 m/s", ["sedan", "hatchback", "taxi", "datsun"], ground("hump", 0.6, 4), 20],
+    ["a 0.45 m ditch 8 m long at 15 m/s", ["taxi", "datsun"], ground("ditch", 0.45, 8), 15],
+  ];
+
+  it.each(CASES)("stays on its wheels over %s", (_, models, g, speed) => {
+    for (const model of models) {
+      const ups = SEEDS.map((seed) => leastUp(model, g, speed, seed));
+      expect(median(ups), `${model}: least up ${ups.map((u) => u.toFixed(2)).join(", ")}`).toBeGreaterThanOrEqual(0.5);
+    }
+  });
+});

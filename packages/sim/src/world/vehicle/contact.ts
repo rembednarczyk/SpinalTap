@@ -5,7 +5,8 @@ import type { CarState } from "./state";
 
 /*
  * A rigid contact of the car's body (G-1158, G-1203): the body's own against the ground
- * (`groundContacts`) and a wheel's against its arch past the bump stop (`bottomOut`), solved alike.
+ * (`groundContacts`, `pushOut`) and a wheel's against its arch past the bump stop (`bottomOut`, by
+ * position only: `shift`).
  */
 
 /** How the body answers an impulse at `r` from its centre of mass (world), its rotation read as it turns. */

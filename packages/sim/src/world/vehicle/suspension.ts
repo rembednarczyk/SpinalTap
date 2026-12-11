@@ -1,5 +1,5 @@
 import type { VehicleSpec } from "@seki/core";
-import { pushOut } from "./contact";
+import { answer } from "./contact";
 import { type V3, add, cross, dot, normalize, scale, sub, toWorld, v3 } from "./frame";
 import { type CarState, isFront, isLeft, mountOf } from "./state";
 
@@ -55,19 +55,24 @@ const wheelRays = (car: CarState, spec: VehicleSpec, g: CarGround, reach: number
  * and by the damper reading the jump as the strut's speed (120 kN in a substep): the energy of a roll
  * the car never had, and it went over at 2 m/s. The pattern: the suspension limit constraint of
  * PhysX's vehicles (`PxVehiclePhysXSuspensionLimitConstraintParams`, along the suspension, no bounce),
- * solved as the body's own contacts are (`pushOut`, Catto's position solver). Unlike PhysX's, the
- * overlap goes by position before the forces, wheel by wheel (its overlap less what its mount rose
- * meanwhile), not in a velocity solver. Returns the wheels it held, or null with none past the stop.
+ * solved by position only, as Catto's position solver (NGS) moves bodies apart without speed. The
+ * overlap goes wheel by wheel (its overlap less what its mount rose meanwhile) before the forces; the
+ * speed into the stop is left to the spring, the stop and the damper (`strutSpeed`), which take it on
+ * all four wheels at once. Unlike PhysX's, no velocity impulse: one wheel's, solved before the others
+ * in a single pass, rolled a car landing on uneven ground (a 0.6 m hump at 20 m/s, a 0.45 m ditch at
+ * 15 m/s) onto its side. Returns the wheels it held, or null with none past the stop.
  */
 const bottomOut = (car: CarState, spec: VehicleSpec, hits: readonly ({ t: number } | null)[], nearest: number): boolean[] | null => {
   if (!hits.some((hit) => hit && hit.t < nearest)) return null;
   const down = toWorld(car.q, v3(0, -1, 0));
+  const up = toWorld(car.q, v3(0, 1, 0));
   const mountAt = (i: number): V3 => toWorld(car.q, mountOf(spec, i));
   const from = hits.map((_, i) => add(car.pos, mountAt(i)));
+  const body = answer(car, spec);
   return hits.map((hit, i) => {
     const over = hit ? nearest - hit.t + dot(sub(add(car.pos, mountAt(i)), from[i]!), down) : 0;
     if (over <= 0) return false;
-    pushOut(car, spec, mountAt(i), toWorld(car.q, v3(0, 1, 0)), over);
+    body.shift(mountAt(i), up, over / body.give(mountAt(i), up));
     return true;
   });
 };
