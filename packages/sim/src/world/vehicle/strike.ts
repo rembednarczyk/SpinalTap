@@ -1,17 +1,17 @@
 import { type EntityId, type Vec3, applyDamage, bodySpec } from "@seki/core";
 import { deriveRandom } from "../../rng/derive-random";
-import { foothold } from "../../systems/movement-system";
+import { type Hold, foothold } from "../../systems/movement-system";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
 import { sinkHeightAt } from "../drive-surface";
 import { solidIndexOf } from "../solid-index";
-import { closestXZ, colliderTop, overCollider, pushCircleOut } from "../solids";
+import { type Collider, closestXZ, colliderTop, overCollider, pushCircleOut } from "../solids";
 import { isEngaged, noteViolence } from "../street";
 import { takeHit } from "./damage";
 import type { CarState } from "./state";
 import { PEDESTRIAN, type StrikeSide, frontOf, strikeKind } from "./strike-front";
 import { deathRisk, either, harmShare, wallRisk } from "./strike-risk";
-import { FLOOR_FROM, LYING, type StrikeWorld, planStrike } from "./strike-track";
+import { BODY_R, FLOOR_FROM, LYING, type StrikeWorld, planStrike } from "./strike-track";
 
 /*
  * A car with physics against someone on foot (ADR-0118): the contact's class and track
@@ -38,13 +38,21 @@ const OVER = 0.1;
 const HAIR = 1e-6;
 /** How far round a point a thin top's neighbours are felt for its foothold (m): past a sill or two to the floor beside them. */
 const BESIDE = 1;
+/**
+ * What holds the lying body on a top over a walker's foothold (G-1215): one as wide as the body, else a floor beside it, on
+ * which it lies across both (two buckets side by side), within the body's thickness under the top (a stair's tread the next
+ * one down) and `OVER` over it (higher, it is a wall to the body there, and a wall holds no lying body). A chair's seat with
+ * the square a walker's step under it and a table rising by it holds no lying body: it slides off onto the square.
+ */
+const LIES: Hold = { width: 2 * BODY_R, step: 2 * LYING, up: OVER, pairs: true };
 
 /**
  * The world a throw flies through: the floor the cars drive on but a set piece's open water, which a body sinks in (G-1185),
  * and the city's solids from the road up. A solid is a wall where its top, sloped or flat, rises more than `OVER` over the
  * body's back there, else its floor where it holds a walker's foot (`groundAt`, `foothold`): a podium, a step, a ramp's sloped
- * wedge, not a railing nor a parapet over drops (G-1205). A wedge's box is as high as its upper end: as a box, a body on the ramp
- * lower down was pushed out of it sideways, the way out shortest in plan, through the ramp's parapet into the trench dug under it.
+ * wedge, not a railing nor a parapet over drops (G-1205), and the lying body (`LIES`), not a chair's seat (G-1215). A wedge's
+ * box is as high as its upper end: as a box, a body on the ramp lower down was pushed out of it sideways, the way out shortest
+ * in plan, through the ramp's parapet into the trench dug under it.
  * A slab over the body stops its flight at its underside (`ceiling`): flown up through it, the body lay on it a storey higher.
  */
 export const strikeWorld = (ctx: SimContext): StrikeWorld => {
@@ -58,12 +66,15 @@ export const strikeWorld = (ctx: SimContext): StrikeWorld => {
       // A top within `OVER` of the body's back: one it falls onto, not a slab it flies up through.
       const reach = from - FLOOR_FROM - LYING + OVER;
       const solids = index.collidersNear(x, z, x, z);
+      const around = (): Collider[] => index.collidersNear(x - BESIDE, z - BESIDE, x + BESIDE, z + BESIDE);
       // Under a vault's rooms the earth lies metres down (G-1213): a doorway's sill there holds the body as it holds feet, by the floor beside it.
-      const beside = seen.vault ? index.collidersNear(x - BESIDE, z - BESIDE, x + BESIDE, z + BESIDE) : solids;
+      const beside = seen.vault ? around() : solids;
       for (const c of solids) {
         if (!overCollider(c, x, z)) continue;
         const top = colliderTop(c, x, z);
-        if (top > floor && top <= reach && foothold(beside, ground, c, x, z, top)) floor = top;
+        if (top <= floor || top > reach || !foothold(beside, ground, c, x, z, top)) continue;
+        // The floor beside a thin top the lying body needs is off the point: the solids round it, asked for only for a thin top.
+        if (foothold(beside, ground, c, x, z, top, LIES) || (!seen.vault && foothold(around(), ground, c, x, z, top, LIES))) floor = top;
       }
       return floor;
     },

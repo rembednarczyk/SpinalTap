@@ -6,7 +6,7 @@ import { deriveRandom } from "../src/rng/derive-random";
 import type { SimContext } from "../src/world/context";
 import { sinkHeightAt } from "../src/world/drive-surface";
 import { solidIndexOf } from "../src/world/solid-index";
-import { colliderTop, overCollider } from "../src/world/solids";
+import { type Collider, colliderTop, overCollider } from "../src/world/solids";
 import { strikeWorld } from "../src/world/vehicle/strike";
 import { frontOf } from "../src/world/vehicle/strike-front";
 import { LYING, type StrikePlan, planStrike } from "../src/world/vehicle/strike-track";
@@ -87,6 +87,27 @@ describe("a body thrown by the ramp down to Alchemia's P-1 (G-1205)", () => {
       const say = `${under} ${kind}, slab's underside ${slab.toFixed(2)}: ${rests.map((r) => `${r.x.toFixed(2)},${r.y.toFixed(2)},${r.z.toFixed(2)}`).join(" ")}`;
       expect(median(rests.map((r) => r.y - LYING)), say).toBeLessThan(slab);
       expect(median(rests.map(inside)), say).toBe(0);
+    }
+  });
+
+  it("thrown onto a café chair's seat by the tables slides off it onto the square, not lying on the seat (G-1215)", () => {
+    /** The narrowest way across a solid's footprint (m). */
+    const across = (c: Collider): number =>
+      c.prism ? Math.min(...c.prism.normals.map((n) => Math.max(...c.prism!.points.map((p) => n.x * p.x + n.z * p.z)) - Math.min(...c.prism!.points.map((p) => n.x * p.x + n.z * p.z)))) : Math.min(c.box.max.x - c.box.min.x, c.box.max.z - c.box.min.z);
+    /** The tops narrower than the lying body (0.5 m) its back lies on at `p`. */
+    const perched = (p: { x: number; y: number; z: number }): number =>
+      index.collidersNear(p.x, p.z, p.x, p.z).filter((c) => overCollider(c, p.x, p.z) && Math.abs(colliderTop(c, p.x, p.z) - (p.y - LYING)) < 0.01 && across(c) < 0.5).length;
+    // From the square's steps north and from the square south, by the roof, onto a chair 0.42 m square, 0.45 m over the square.
+    const cases = [
+      [404, -10, 0, 1, 20, 5],
+      [404, 0, 0, -1, 30, 6],
+    ] as const;
+    for (const [x, z, dx, dz, kmh, seed] of cases) {
+      const r = throwFrom(x, z, dx, dz, "roof", kmh, seed).rest.at;
+      const say = `${x},${z} roof ${kmh} km/h s${seed}: rest ${r.x.toFixed(2)},${r.y.toFixed(2)},${r.z.toFixed(2)}`;
+      expect(perched(r), say).toBe(0);
+      expect(inside(r), say).toBe(0);
+      expect(r.y - LYING, say).toBeCloseTo(PLAZA_TOP, 2);
     }
   });
 });
