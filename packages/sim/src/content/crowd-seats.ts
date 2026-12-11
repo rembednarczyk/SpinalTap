@@ -1,14 +1,14 @@
 import type { StreetPropItem } from "@seki/core";
 import type { CrowdSpot } from "./crowd-spot";
-import { ACTIVITY_SPOTS } from "./activity-spots";
+import { activitySpotsNear } from "./activity-spots";
 import { bodyClearance } from "./furniture-index";
 import { inBuilding, nearestWall } from "./lublin/places";
 import { SEAT_KINDS, type SeatSpot, seatGroups } from "./lublin/seats";
 import { groundY } from "./lublin/terrain";
 import { MAP_CHUNKS } from "./lublin/sites";
 // Not from `world-map`: its chunks lay the map's barriers clear of the crowd (ADR-0077), whose seats these are.
-import { GAME_ACTORS, WORLD_STREET_PROPS } from "./street-props";
-import { lazy, lazyArray } from "./lazy";
+import { WORLD_STREET_PROPS, gameActorsNear } from "./street-props";
+import { lazyArray } from "./lazy";
 
 /**
  * The residents' places at the street furniture (ADR-0050): sitting on the benches and in the
@@ -36,8 +36,12 @@ const hashOf = (x: number, z: number): number => {
   return (h ^ (h >>> 15)) >>> 0;
 };
 
-/** The game's characters, each in the chunk of the map nearest it (`world-map`), on the ground. */
-const named = lazy(() => GAME_ACTORS.map((a) => a.spawn.position).filter((p) => Math.abs(p.y - groundY(p.x, p.z)) < 1));
+/**
+ * Is one of the game's characters standing on the ground within `OTHERS_CLEARANCE` of (x, z)? Of the characters near
+ * the point alone (`gameActorsNear`, ADR-0115 B3c6d1c): the whole cast's places and their ground are not read for it.
+ */
+const byNamed = (x: number, z: number): boolean =>
+  gameActorsNear(x, z, OTHERS_CLEARANCE).some((p) => Math.hypot(p.x - x, p.z - z) < OTHERS_CLEARANCE && Math.abs(p.y - groundY(p.x, p.z)) < 1);
 
 const spotFits = (s: SeatSpot, bounds: { minX: number; maxX: number; minZ: number; maxZ: number }): boolean =>
   s.x >= bounds.minX &&
@@ -47,8 +51,8 @@ const spotFits = (s: SeatSpot, bounds: { minX: number; maxX: number; minZ: numbe
   !inBuilding(s.x, s.z) &&
   nearestWall(s.x, s.z).d >= WALL_CLEARANCE &&
   bodyClearance(s.x, s.z) >= BODY_CLEARANCE &&
-  !ACTIVITY_SPOTS.some((a) => Math.hypot(a.at.x - s.x, a.at.z - s.z) < OTHERS_CLEARANCE) &&
-  !named().some((p) => Math.hypot(p.x - s.x, p.z - s.z) < OTHERS_CLEARANCE);
+  !activitySpotsNear(s.x, s.z, OTHERS_CLEARANCE).some((a) => Math.hypot(a.at.x - s.x, a.at.z - s.z) < OTHERS_CLEARANCE) &&
+  !byNamed(s.x, s.z);
 
 const chunkSpots = (chunk: string, bounds: { minX: number; maxX: number; minZ: number; maxZ: number }, items: readonly StreetPropItem[]): CrowdSpot[] => {
   const groups = items
@@ -68,8 +72,25 @@ const chunkSpots = (chunk: string, bounds: { minX: number; maxX: number; minZ: n
   );
 };
 
+const BOUNDS = new Map(MAP_CHUNKS.map((c) => [c.id, c.bounds]));
+const BY_CHUNK = new Map<string, readonly CrowdSpot[]>();
+
+/**
+ * The furniture's crowd spots of a chunk (ADR-0115 B3c6d1c): they read the walls, the terrain, the furniture, the
+ * passers-by's spots and the named characters round it alone. Kept once made whole: a read that fails keeps nothing.
+ */
+export const seatSpotsOf = (chunk: string): readonly CrowdSpot[] => {
+  let out = BY_CHUNK.get(chunk);
+  if (!out) {
+    const bounds = BOUNDS.get(chunk);
+    out = bounds ? chunkSpots(chunk, bounds, WORLD_STREET_PROPS[chunk] ?? []) : [];
+    BY_CHUNK.set(chunk, out);
+  }
+  return out;
+};
+
 /**
  * The furniture's crowd spots of every chunk, in the chunk table's order. On first use (ADR-0115 B3b3b): they read
  * the walls, the terrain, the furniture of every chunk and the places of the named characters.
  */
-export const SEAT_SPOTS: readonly CrowdSpot[] = lazyArray(() => MAP_CHUNKS.flatMap((c) => chunkSpots(c.id, c.bounds, WORLD_STREET_PROPS[c.id] ?? [])));
+export const SEAT_SPOTS: readonly CrowdSpot[] = lazyArray(() => MAP_CHUNKS.flatMap((c) => seatSpotsOf(c.id)));
