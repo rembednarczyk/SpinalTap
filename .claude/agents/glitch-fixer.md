@@ -19,7 +19,7 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
    - `pnpm typecheck` i `pnpm lint`;
    - testy pakietów, których dotyczy zmiana;
    - `pnpm depcheck`, gdy zmieniasz importy;
-   - `pnpm osm:build` / `pnpm osm:props`, gdy zmieniasz importer (wygenerowane pliki w tym samym commicie);
+   - gdy zmieniasz importer albo dane mapy: `pnpm osm:build`, `pnpm map:bake:terrain`, `pnpm osm:props`, `pnpm map:bake` w tej kolejności (ostatnie dwa do punktu stałego robi `bash tools/bake-fixpoint.sh`), potem test tablicy terenu `pnpm exec vitest run packages/sim/test/baked-terrain.test.ts`; wygenerowane pliki w tym samym commicie;
    - `pnpm build && pnpm e2e e2e/<spec>.spec.ts` tylko wtedy, gdy zmieniasz renderer, wygląd albo sam spec (wtedy z load average). W innych przypadkach e2e puszcza weryfikator albo CI.
 7. **Samoweryfikacja** według listy `change-verifier` (punkty 1–7), zanim oddasz pracę: dowód przez podmianę pliku, własne sondy brzegowe (inne ziarno, inne miejsce, inny język, brak celu), regresje i bramki. Połowa pierwszych rund wracała, bo weryfikator znajdował przypadek, którego autor nie sprawdził.
 8. **Commit.** Jeden commit w Conventional Commits. Treść mówi:

@@ -24,7 +24,7 @@ export const writeTable = (file: string, text: string): void => {
 export const endCheck = (command: string): void => {
   if (!CHECK || staleTables.length === 0) return;
   console.error(
-    `${staleTables.join(", ")}: not what \`${command}\` writes from the inputs as they are; run it and commit the tables (ADR-0083; \`pnpm osm:build\` comes before \`pnpm osm:props\`, whose inputs are the districts' tables).`,
+    `${staleTables.join(", ")}: not what \`${command}\` writes from the inputs as they are; run it and commit the tables (ADR-0083; the order is \`pnpm osm:build\`, \`pnpm map:bake:terrain\`, \`pnpm osm:props\`, \`pnpm map:bake\`, as \`tools/bake-fixpoint.sh\` runs the last two, and the sim's test of the terrain's table, \`packages/sim/test/baked-terrain.test.ts\`, ADR-0115 B3c6d1e).`,
   );
   process.exitCode = 1;
 };

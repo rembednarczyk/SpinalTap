@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -125,5 +126,53 @@ describe("importsOf", () => {
       '// import { k } from "./k.ts";',
     ].join("\n");
     expect(importsOf(source)).toEqual(["./a.ts", "./e.ts", "./f.ts", "./g.ts", "./h.ts", "./i.ts"]);
+  });
+});
+
+/**
+ * The tables baked to a fixed point (ADR-0115 B3c6d1e step 2, the curator's Z8): `osm:props` writes the building sites the
+ * terrain levels, `map:bake` bakes the terrain the furniture stands on, round by round until neither file changes, two
+ * rounds at most, then an error naming the file. Over a repository of the two files and generators that stand for them.
+ */
+describe("tools/bake-fixpoint.sh", () => {
+  const LUBLIN = "packages/sim/src/content/lublin";
+  const [SITES, TERRAIN] = [`${LUBLIN}/construction.generated.ts`, `${LUBLIN}/terrain-bake.generated.ts`];
+  /** The script over a repository whose `osm:props` adds a site in its first `sites` runs and whose `map:bake` bakes the sites into the terrain (`wobbly`: and a line of its own every time). */
+  const run = (sites: number, wobbly = false) => {
+    const root = mkdtempSync(join(tmpdir(), "bake-fixpoint-"));
+    try {
+      mkdirSync(join(root, LUBLIN), { recursive: true });
+      writeFileSync(join(root, SITES), "sites\n");
+      writeFileSync(join(root, TERRAIN), "sites\n");
+      writeFileSync(join(root, "runs"), "");
+      const props = `echo run >> runs; if [ "$(wc -l < runs)" -le ${sites} ]; then echo "site $(wc -l < runs)" >> ${SITES}; fi`;
+      const bake = `cat ${SITES} > ${TERRAIN}${wobbly ? `; wc -l < runs >> ${TERRAIN}` : ""}`;
+      const out = spawnSync("bash", [join(REPO, "tools/bake-fixpoint.sh")], { encoding: "utf8", env: { ...process.env, BAKE_ROOT: root, BAKE_PROPS: props, BAKE_MAP: bake } });
+      return { status: out.status, err: out.stderr, rounds: readFileSync(join(root, "runs"), "utf8").split("\n").filter(Boolean).length, terrain: readFileSync(join(root, TERRAIN), "utf8") };
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+
+  it("stops after the first round that changes neither table, and fails by name after a second that changes one", () => {
+    expect(run(0)).toMatchObject({ status: 0, rounds: 1, terrain: "sites\n" });
+    // A new site: the terrain is baked again over it, then the furniture placed again on that terrain.
+    expect(run(1)).toMatchObject({ status: 0, rounds: 2, terrain: "sites\nsite 1\n" });
+    const sites = run(2);
+    expect(sites).toMatchObject({ status: 1, rounds: 2 });
+    expect(sites.err).toContain(SITES);
+    expect(sites.err).toContain(TERRAIN);
+    const terrain = run(0, true);
+    expect(terrain).toMatchObject({ status: 1, rounds: 2 });
+    expect(terrain.err).toContain(TERRAIN);
+    expect(terrain.err).not.toContain(SITES);
+  });
+
+  it("is what `pnpm merge:main` bakes with, after the chunks and their terrain", () => {
+    const steps = readFileSync(join(REPO, "tools/merge-main.sh"), "utf8")
+      .split("\n")
+      .filter((l) => !l.trimStart().startsWith("#"))
+      .flatMap((l) => [...l.matchAll(/osm:build|map:bake:terrain|osm:props|map:bake\b|bake-fixpoint\.sh/g)].map((m) => m[0]));
+    expect(steps).toEqual(["osm:build", "map:bake:terrain", "bake-fixpoint.sh"]);
   });
 });
