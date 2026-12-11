@@ -1,7 +1,7 @@
 import { type TerrainGrid, terrainHeightAt } from "@seki/core";
 import { ALCHEMIA_RAMPS } from "../../src/content/alchemia/terraces";
 import { abutmentRamps, deckEndRamps, flightSegments, flightTopRamps, underDecks } from "../../src/content/lublin/abutments";
-import { deckGroundAt } from "../../src/content/lublin/decks";
+import { DeckGround } from "../../src/content/lublin/decks";
 import { MAP_CHUNKS, rawHeight } from "../../src/content/lublin/map-chunks";
 import { stitchSeams } from "../../src/content/lublin/seams";
 import { type Ramp, flightGrid, flightRamps, stepRamps } from "../../src/content/lublin/shape";
@@ -19,6 +19,9 @@ import { type GroundDeck, makeDeck } from "../../src/world/deck";
  */
 
 type Bake = typeof TERRAIN_BAKE;
+const fail = (message: string): never => {
+  throw new Error(message);
+};
 
 export interface WholeTerrain {
   /** By chunk, the decks it lists first (`mapDecks`' order), each with its piece's outline and axis. */
@@ -44,6 +47,7 @@ export const wholeTerrain = (): WholeTerrain => {
     }
   }
   const every = [...decks.values()].flat().map((d) => d.deck);
+  const allOutlines = [...decks.values()].flat().map((d) => d.outline.join(","));
   const flights = flightSegments(MAP_CHUNKS);
   const abutments = new Map(MAP_CHUNKS.map((c) => [c.id, deckEndRamps((decks.get(c.id) ?? []).map((d) => d.deck), every, flights, rawHeight)] as const));
   const ramps = [...stepRamps(MAP_CHUNKS, 3, 1.5, rawHeight), ...abutmentRamps(MAP_CHUNKS), ...flightTopRamps(MAP_CHUNKS), ...ALCHEMIA_RAMPS];
@@ -52,7 +56,13 @@ export const wholeTerrain = (): WholeTerrain => {
     const c = MAP_CHUNKS.find((k) => x >= k.bounds.minX && x <= k.bounds.maxX && z >= k.bounds.minZ && z <= k.bounds.maxZ);
     return c ? terrainHeightAt(laid.get(c.id)!, x, z) : 0;
   };
-  const ways = new Map(steepWays(MAP_CHUNKS).map((w) => [w.id, wayRamps([w], height, deckGroundAt)[0] ?? null]));
+  // The ground over the decks as the game has it, from the map's data alone: never the table the bake writes (v1617).
+  const byOutline = new Map(every.map((d, i) => [allOutlines[i]!, [d.ya, d.yb] as const]));
+  const ground = new DeckGround({
+    bridges: () => every,
+    heights: (outline) => byOutline.get(outline.join(",")) ?? fail(`a bridge's piece at ${outline[0]}, ${outline[1]} is not on the map`),
+  });
+  const ways = new Map(steepWays(MAP_CHUNKS).map((w) => [w.id, wayRamps([w], height, (x, z, t) => ground.deckGroundAt(x, z, t))[0] ?? null]));
   const laidWays = [...ways.values()].flatMap((r) => r ?? []);
   const shaped = new Map([...laid].map(([id, g]) => [id, shapeWays(flightGrid(g, waySegments(laidWays)), laidWays)]));
   return { decks, abutments, ways, shaped, terrain: stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, shaped)) };

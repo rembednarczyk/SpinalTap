@@ -46,7 +46,7 @@ export const perChunk = <T>(compute: (c: LublinChunkData) => T): ((c: LublinChun
 };
 
 /** Edge of the cells `chunksNearPoint` keeps its lists by (m). */
-const POINT_CELL = 16;
+export const POINT_CELL = 16;
 
 /**
  * The chunks whose bounds come within `overhang` + `r` of a point (ADR-0115 B3c2b), for the readers of items lying up

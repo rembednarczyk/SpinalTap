@@ -24,7 +24,7 @@ import { spotAnchor } from "../src/content/lublin/places";
 import { groundY } from "../src/content/lublin/terrain";
 import { ACTOR_SPOT_SHIFT } from "../src/content/actor-reach.generated";
 import { CONTENT_REACH } from "../src/content/lublin/content-reach.generated";
-import { lublinTables } from "../src/content/lublin/tile-slot";
+import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { contentReads } from "./fixtures/content-reach";
 import { INDEX } from "./fixtures/tile-registry";
 import { terrainBake, terrainBakeText, wholeTerrain } from "./fixtures/terrain-bake";
@@ -374,5 +374,44 @@ describe("what a chunk's terrain takes of its neighbourhood, baked (ADR-0115 B3c
     expect(Object.keys(TERRAIN_BAKE.patches).length).toBeGreaterThan(5);
     expect(Object.keys(TERRAIN_BAKE.decks).length).toBeGreaterThan(3);
     expect(Object.keys(TERRAIN_BAKE.ways).length).toBeGreaterThan(0);
+  });
+});
+
+/*
+ * A bridge's outline moved on the map (v1617): the pass over the whole map takes the ground over the decks from the map's
+ * data alone, never from the table it writes, so `pnpm map:bake` writes the table in one pass, and the game reading that
+ * table has the whole map's terrain. Each of the bridges' pieces, its first corner 5 cm east, in a fresh graph of modules.
+ */
+describe("the terrain's table after a bridge's outline moves (ADR-0115 B3c6d1e, v1617)", () => {
+  const CITY = lublinTables();
+  const OUTLINES = [...new Set(CITY.chunks.flatMap((c) => c.ground.flatMap((g) => (g.deck ? [g.outline.join(",")] : []))))];
+  const TABLE = "../src/content/lublin/terrain-bake.generated";
+  afterAll(() => {
+    setLublinTables(CITY);
+    vi.doUnmock(TABLE);
+    vi.resetModules();
+  });
+
+  it("holds every bridge's piece", () => expect(OUTLINES.length).toBe(13));
+
+  it.each(OUTLINES.map((o, i) => [i, o.split(",").slice(0, 2).join(", ")] as const))("is baked in one pass with piece %i at %s moved", async (i) => {
+    const moved = (outline: readonly number[]) => [outline[0]! + 0.05, ...outline.slice(1)];
+    const chunks = CITY.chunks.map((c) => ({ ...c, ground: c.ground.map((g) => (g.deck && g.outline.join(",") === OUTLINES[i] ? { ...g, outline: moved(g.outline) } : g)) }));
+    setLublinTables({ ...CITY, chunks, map: undefined });
+    vi.doUnmock(TABLE);
+    vi.resetModules();
+    const bakeOf = async () => {
+      const fx = await import("./fixtures/terrain-bake");
+      const whole = fx.wholeTerrain();
+      return { whole, bake: fx.terrainBake(whole), text: fx.terrainBakeText(fx.terrainBake(whole)) };
+    };
+    const first = await bakeOf();
+    expect(first.text).not.toBe(readFileSync(TERRAIN_TABLE, "utf8"));
+    // The game over the table written: the same table again, and the whole map's terrain in every chunk.
+    vi.resetModules();
+    vi.doMock(TABLE, () => ({ TERRAIN_BAKE: first.bake }));
+    expect((await bakeOf()).text).toBe(first.text);
+    const { SHAPED_TERRAIN: shaped } = await import("../src/content/lublin/terrain");
+    for (const c of chunks) expect(shaped.get(c.id), c.id).toEqual(first.whole.terrain.get(c.id));
   });
 });

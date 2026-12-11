@@ -3028,9 +3028,28 @@ W m9 element liczony w ramach chunka nie rzuca, gdy chunk sam się udaje. Ście�
 
 **Uwagi dla kolejnych kroków.**
 - Krok 2 (auta zaparkowane, `parkedCarsOf`, łańcuchy dróg przez `chain-pieces`) i krok 3 (bariery, latarnie, `mapGameProps`) według planu wyżej. Dopiero one zmniejszą pierścień treści na poziomie kafli.
-- Zmiana OSM wymaga `pnpm map:bake` przed `osm:props`, bo ściany z kalkomaniami w `osm:props` czytają `groundY`, a ten czyta tablicę.
+- Zmiana OSM: kolejność pieczenia opisana niżej, w „Poprawkach po weryfikacji v1617”.
 - B3c6d3 (`prepare(at)`): bez zmian wobec uwag B3c6d1d. Pierścień przy Nabrzeżu to nadal 16 z 16.
 - B3c8 (zwalnianie kafli): pamięci per element (`perItem`, `PARTS`, `PIECES`) i per chunk wymagają unieważnienia razem z kaflem. Łaty są stałe, więc ich nie trzeba.
+
+**Poprawki po weryfikacji v1617 (11.12).**
+- Wzorzec pieczenia czytał własny wynik. `wholeTerrain` liczył strome drogi przez `deckGroundAt` gry, a ten przez `piecesOf` brał wysokości pomostów z `TERRAIN_BAKE` (`deckHeights`).
+  - Po przesunięciu obrysu pomostu Zamkowej (`podzamcze-1-0`) albo pomostu w `podzamcze-2-0` `pnpm map:bake` rzucał wyjątek. Tablicę trzeba było wtedy poprawić ręcznie.
+  - Schody przy pomostach (`decksNear`) brały po cichu starą tablicę.
+- Poprawka: grunt nad pomostami liczy klasa `DeckGround` (`decks.ts`) ze źródłem pomostów jako parametrem (wzorzec Strategy, GoF).
+  - Gra ma jedną instancję nad tablicą (`decksNear`, `deckHeights`). Eksporty `bridgeDeckAt`, `deckGroundAt`, `flightTopAt`, `flightDeckAt`, `BRIDGE_DECKS`, `GROUND_DECKS` i `bridgePieces` są bez zmian.
+  - Wzorzec bierze własną instancję nad danymi mapy (`makeDeck` z `rawHeight`, wszystkie pomosty). Moduły wzorca importują tablicę, ale wzorzec nie woła niczego, co ją czyta; pilnuje tego test z przesuniętymi pomostami.
+- Test `baked-terrain.test.ts` („the terrain's table after a bridge's outline moves”): każdy z 13 pomostów z pierwszym narożnikiem przesuniętym o 5 cm, w świeżym grafie modułów, ok. 0,6 s na pomost.
+  - Pieczenie przechodzi, a tablica różni się od zatwierdzonej.
+  - Gra nad nową tablicą (`vi.doMock` tablicy) piecze ten sam tekst, czyli jeden przebieg to punkt stały.
+  - `SHAPED_TERRAIN` każdego chunka jest wtedy równy przebiegowi przez całą mapę.
+  - Mutacje: wzorzec z `deckGroundAt` gry daje czerwień pomostów 1 i 3 z wyjątkiem „is not in the baked terrain”; gra nad zatwierdzoną tablicą daje czerwień 8 pomostów.
+- Kolejność pieczenia:
+  - `pnpm map:bake` to teraz dwa przebiegi. Najpierw `map:bake:terrain` (sama tablica terenu), potem reszta tablic w nowym procesie, bo `CONTENT_REACH`, tłum i plan terenu czytają teren z tablicy wczytanej na starcie procesu.
+  - `tools/merge-main.sh` puszcza `osm:build`, `map:bake:terrain`, `osm:props`, `map:bake`. `osm:props` stawia rekwizyty na `groundY` (`decal-walls`), a `groundY` czyta `TERRAIN_BAKE`. Drugi `map:bake` jest potrzebny, bo `osm:props` pisze place budów (`construction.generated.ts`), które teren wyrównuje.
+  - Ta pętla (place budów, teren, rekwizyty) była już na main, zanim teren został upieczony. Zmiana placu budowy przy rekwizytach wymaga więc drugiego `osm:props`. `tables:check` i zadanie CI „Map tables” sprawdzają `osm:build` i `osm:props` nad zatwierdzoną tablicą, a jej zgodność z danymi sprawdza test tablicy w testach `sim`.
+  - Umiejętność `nowa-siatka` ma tę kolejność.
+- Zastrzeżenie v1617: `terrain-tiles.test.ts` sprawdza też odczyty `groundY` co 1 m nad chunkiem. Mają być w zasięgu `terrainReach` + `POINT_CELL` (16 m), bo punkt czyta chunki swojej komórki 16 m i ich teren. Mutacja, w której wyszukiwanie pomostów w komórce czyta chunki do 300 m, daje czerwień.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.

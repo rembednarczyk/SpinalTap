@@ -67,8 +67,12 @@ fi
 # pokazał bez przeliczania, tablice już nie mają (16.11). `regen`: konflikt w tablicach albo
 # przeliczenie zmieniło scalone tekstowo tablice.
 heavy pnpm -s osm:build >/dev/null
+# Teren chunków pieczony z danych mapy (TERRAIN_BAKE, ADR-0115 B3c6d1e) przed osm:props, bo rekwizyty stawia ono na
+# groundY, a groundY czyta tę tablicę. Wzorzec pieczenia nie czyta tablicy, którą pisze, więc wystarcza jeden przebieg.
+heavy pnpm -s map:bake:terrain >/dev/null
 heavy pnpm -s osm:props >/dev/null
-# Warstwa gry mapy miasta pieczona ze scen nad treścią chunków (ADR-0115 B3c5c3a), po tablicach, bo je czyta.
+# Warstwa gry mapy miasta pieczona ze scen nad treścią chunków (ADR-0115 B3c5c3a), po tablicach, bo je czyta. Teren
+# jeszcze raz, bo osm:props pisze place budów (construction.generated.ts), które teren wyrównuje.
 heavy pnpm -s map:bake >/dev/null
 # Tablice z map:bake (city-map-game i metro-near, B3c5c3b; sylwetka zamku i teren pod wejściami metra, B3c6a; plan terenu
 # symulacji w content/lublin i przewieszka pasów tłumu, B3c6d1): każda przepisana musi wejść do commitu.

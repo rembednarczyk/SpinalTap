@@ -6,6 +6,7 @@ import { SHAPED_TERRAIN, groundY, surfaceY } from "../src/content/lublin/terrain
 import { ITEM_REACH, LISTED_OVERHANG, ownFlights, terrainReach } from "../src/content/lublin/terrain-items";
 import { type WholeTerrain, wholeTerrain } from "./fixtures/terrain-bake";
 import { MAP_CHUNKS, MAP_REACH } from "../src/content/lublin/map-chunks";
+import { POINT_CELL } from "../src/content/lublin/chunk-reach";
 import { BRIDGE_DECKS, GROUND_DECKS, bridgeDeckAt, deckGroundAt } from "../src/content/lublin/decks";
 import { type GroundDeck, deckAt, groundOver } from "../src/world/deck";
 
@@ -54,6 +55,8 @@ const REACH = terrainReach(CITY.chunks);
 const axisGap = (a: Bounds, b: Bounds): number => Math.max(0, a.minX - b.maxX, b.minX - a.maxX, a.minZ - b.maxZ, b.minZ - a.maxZ);
 /** The chunks within `REACH` of a chunk: the content its terrain may read. */
 const rangeOf = (id: string): Set<string> => new Set(CITY.chunks.filter((c) => axisGap(c.bounds, byId(id).bounds) <= REACH).map((c) => c.id));
+/** The chunks the ground over a chunk may read: those near its points (`chunksNearPoint`'s cells) and their terrain's. */
+const groundRangeOf = (id: string): Set<string> => new Set(CITY.chunks.filter((c) => axisGap(c.bounds, byId(id).bounds) <= REACH + POINT_CELL).map((c) => c.id));
 /** The pass over the whole map from the map's data alone (`fixtures/terrain-bake.ts`), once. */
 let whole: WholeTerrain | undefined;
 const WHOLE = (): WholeTerrain => (whole ??= wholeTerrain());
@@ -82,6 +85,9 @@ describe("the terrain by map tile (ADR-0115 B3b)", () => {
     // The ground every metre over it, a bridge's deck where there is one, to the bit (points off the seams: its own grid).
     const [b, g] = [byId(id).bounds, WHOLE().terrain.get(id)!];
     for (let x = b.minX + 0.5; x < b.maxX; x += 1) for (let z = b.minZ + 0.5; z < b.maxZ; z += 1) if (fresh.groundY(x, z) !== deckGroundAt(x, z, terrainHeightAt(g, x, z))) expect.unreachable(`${id} ${x},${z}`);
+    // The ground reads the chunks near each point (`POINT_CELL`) and their terrain's reach, no further (v1617).
+    const ground = groundRangeOf(id);
+    expect([...read].filter((k) => !ground.has(k))).toEqual([]);
   });
 
   it("gives every chunk the whole map's grid in the table's order, backwards and interleaved, each order in a module graph of its own", async () => {
