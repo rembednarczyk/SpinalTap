@@ -1,5 +1,5 @@
 import { CITY_DISTRICT_IDS, type CityDistrictId, type EntityId, type GameClock } from "@seki/core";
-import { TRAFFIC_DISTRICTS, TRAFFIC_LOOPS, TRAFFIC_RANGE, TRAFFIC_ROUTES, type TrafficRoute } from "../content/traffic";
+import { TRAFFIC_DISTRICTS, TRAFFIC_LOOPS, TRAFFIC_RANGE, TRAFFIC_ROUTES, TRAFFIC_ROWS, type TrafficRow } from "../content/traffic";
 import { lazy } from "../content/lazy";
 import type { World } from "miniplex";
 import type { Entity, VehicleState } from "./components";
@@ -36,20 +36,20 @@ export interface PatrolBeat {
 }
 
 /** Could a patrol keep this lane: cars' (no Rynek, no deptak: theirs are the delivery vans'), the city's own, long enough? */
-const beatable = (r: TrafficRoute): boolean => r.use === "cars" && !r.ownWay && !r.then && r.length >= MIN_BEAT;
+const beatable = (r: TrafficRow): boolean => r.use === "cars" && !r.ownWay && !r.then && r.length >= MIN_BEAT;
 
 /**
  * The beats (ADR-0116 §4): two in each district, on the lanes of `TRAFFIC_ROUTES` that come back to
  * where they start first, then the longest, never two on one street. The Old Town has no car lanes
  * (ADR-0050: deliveries only), so no beat; its neighbours' run along its edge. Plain data of the net,
  * made once, on first use; a plain array for the traffic's look round the player. Of each lane only
- * what the table of routes holds: its row's fields, its district and whether it loops (`TRAFFIC_DISTRICTS`,
- * `TRAFFIC_LOOPS`; ADR-0115 B3c5c4, W1), so the beats are the city's whichever tiles are in.
+ * what the table of routes holds: its row (`TRAFFIC_ROWS`, plain data, ADR-0115 B3c6b2), its district and whether it
+ * loops (`TRAFFIC_DISTRICTS`, `TRAFFIC_LOOPS`; B3c5c4, W1), so the beats are the city's whichever tiles are in.
  */
 export const patrolBeats = lazy((): readonly PatrolBeat[] => {
   const out: PatrolBeat[] = [];
   for (const district of CITY_DISTRICT_IDS) {
-    const lanes = TRAFFIC_ROUTES.flatMap((r, i) => (beatable(r) && TRAFFIC_DISTRICTS[i] === district ? [{ r, i, round: TRAFFIC_LOOPS[i]! }] : []));
+    const lanes = TRAFFIC_ROWS.flatMap((r, i) => (beatable(r) && TRAFFIC_DISTRICTS[i] === district ? [{ r, i, round: TRAFFIC_LOOPS[i]! }] : []));
     lanes.sort((a, b) => Number(b.round) - Number(a.round) || b.r.length - a.r.length || a.i - b.i);
     const streets = new Set<string>();
     for (const { r, i } of lanes) {
@@ -70,7 +70,7 @@ export const patrolId = (unit: number): EntityId => PATROL_ID_BASE + unit;
  * lane's pace, so the gap holds.
  */
 const midGap = (seed: number, route: number): number => {
-  const r = TRAFFIC_ROUTES[route]!;
+  const r = TRAFFIC_ROWS[route]!;
   const n = Math.max(1, Math.min(VEHICLE_IDS_PER_ROUTE, Math.ceil(r.vehicles)));
   const at = Array.from({ length: n }, (_, i) => vehiclePlan(seed, route, i).phase).sort((a, b) => a - b);
   let best = { from: at[n - 1]!, gap: at[0]! + r.length - at[n - 1]! };

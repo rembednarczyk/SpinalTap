@@ -1,9 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAP_TILE_DRAW_RADIUS, MAP_TILE_SIZE, MAP_TRAFFIC_ROUTES_FILE, type MapTileBounds, type MapTileIndex, type MapTilePort, mapTilesWithin } from "@seki/core";
 import type * as Traffic from "../src/content/traffic";
+import * as city from "../src";
+import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
+import { BOX_SLACK } from "../src/content/lane-graph";
+import { trafficNet } from "../src/content/traffic-source";
+import type * as Patrol from "../src/world/police-patrol";
 import { trafficRoutes } from "../src/content/traffic-net";
 import type { Pt } from "../src/content/lublin/road-chains";
-import { TRAFFIC_RANGE, type TrafficRoute } from "../src/content/traffic-lane";
+import { TRAFFIC_RANGE, type TrafficRoute, type TrafficRow } from "../src/content/traffic-lane";
 import { byLane } from "../src/content/parked-cars";
 import { onCarLane } from "../src/content/crowd";
 import { nearCarLane } from "../src/content/barrier-room";
@@ -13,7 +18,7 @@ import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-s
 import { ASK_OVERHANG, LANE_READ_REACH, PIECE_OVERHANG, TrafficLayers, TrafficRing } from "../src/content/lublin/traffic-layers";
 import { enterMapTiles, openMapTiles } from "../src/content/lublin/tiles";
 import type { RouteRow, TrafficTile } from "../src/content/lublin/traffic-pieces";
-import { INDEX, START, load, overRegistry, read } from "./fixtures/tile-registry";
+import { INDEX, NABRZEZE, START, load, overRegistry, read } from "./fixtures/tile-registry";
 import { mainReaders } from "./fixtures/traffic-main";
 
 /*
@@ -306,5 +311,88 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     await enterMapTiles(held, port, [], held.traffic.toEnter(2800, 400, ring));
     expect(alone.every((id) => held.traffic.has(id))).toBe(true);
     expect(held.traffic.toEnter(2800, 400, ring)).toEqual([]);
+  });
+});
+
+/*
+ * The traffic over part of the map tiles (ADR-0115 B3c6b2): its look round the player passes over a lane by the table's
+ * box before reading its points, a patrol by its beat's box before its timetable and its lane, a lane's fields come from
+ * the table's rows, and a vehicle reaching its lane's end in view goes on into a whole route only. Over the traffic's
+ * ring round a point the vehicles drive as over the whole city, and no step reads a route not whole.
+ */
+
+/** What the table's rows give of a route: its fields as the route's, its box round its points. */
+const rowOf = (r: Omit<TrafficRow, "box">) => ({ id: r.id, street: r.street, use: r.use, length: r.length, speed: r.speed, vehicles: r.vehicles, ring: r.ring, then: r.then, ownWay: r.ownWay, models: r.models });
+
+/**
+ * The net round `at` for a simulation: the routes, rows, graph and wholeness of the traffic's ring round it, and the
+ * lanes near a point of the whole city's (the world's setup reads the whole city's lanes till B3c6d). A route not whole
+ * is the city's behind a trap: read freely while the world is set up, an error on any read once `watch` is called.
+ */
+const ringNet = (at: { x: number; z: number }) => {
+  const ids = new TrafficRing(INDEX, TABLE).wanted(at.x, at.z, mapTilesWithin(INDEX, at.x, at.z, MAP_TILE_DRAW_RADIUS));
+  const ring = over(ids);
+  const full = new TrafficLayers(INDEX, TABLE, LAYERS);
+  let watching = false;
+  const reads: string[] = [];
+  const routes = full.routes.map((r, i) =>
+    ring.whole(i)
+      ? r
+      : new Proxy(r, {
+          get: (t, key, rc) => {
+            if (watching && typeof key === "string") reads.push(`${r.id}.${key}`);
+            return Reflect.get(t, key, rc) as unknown;
+          },
+        }),
+  );
+  const net = { routes, rows: ring.rows, whole: (i: number) => ring.whole(i), districts: ring.districts, loops: ring.loops, graph: ring.graph, tilesNear: (x: number, z: number, r: number) => full.tilesNear(x, z, r) };
+  return { net, ring, reads, watch: () => (watching = true) };
+};
+
+/** A game of seed 3 at full traffic in the module graph `sim`, she at `at` from ten: after `steps` steps, each vehicle's id, lane, measure and place. */
+const trafficAt = (sim: typeof city, at: { x: number; z: number }, steps: number, start: () => void = () => {}) => {
+  const s = sim.Simulation.create({ seed: 3, crowd: "off", traffic: "high" });
+  const p = s.player()!;
+  p.position = p.prevPosition = sim.ground(at.x, at.z, 0.05);
+  s.enqueue({ type: "wait", minutes: (600 - Math.floor((s.clock.seconds % 86400) / 60) + 1440) % 1440 });
+  start();
+  for (let k = 0; k < steps; k++) s.step();
+  return [...s.world].flatMap((e) => (e.vehicle ? [{ id: e.id, route: e.vehicle.route, s: e.vehicle.s, x: e.position.x, z: e.position.z, patrol: e.vehicle.patrol !== null }] : [])).sort((a, b) => a.id - b.id);
+};
+
+describe("the traffic over part of the map tiles (ADR-0115 B3c6b2)", () => {
+  it("takes every route's fields from the table's rows as the city's, each box holding its route's points", () => {
+    expect(TRAFFIC_ROWS.map(rowOf)).toEqual(TRAFFIC_ROUTES.map(rowOf));
+    expect(TRAFFIC_ROWS.map(rowOf)).toEqual(MAIN.map(rowOf));
+    // The table's box out to the centimetre: never short of a point, by more than the last bits of a double.
+    let most = -Infinity;
+    TRAFFIC_ROWS.forEach(({ box }, i) => {
+      for (const [x, z] of MAIN[i]!.points) most = Math.max(most, box[0] - x, x - box[2], box[1] - z, z - box[3]);
+    });
+    expect(most).toBeLessThanOrEqual(BOX_SLACK);
+    expect(most).toBeGreaterThan(-0.01);
+    // A tool's net made from the whole city (`own`): the same fields, each route's own box.
+    setTrafficSource({ own: true });
+    const own = trafficNet().rows;
+    expect(own.map(rowOf)).toEqual(MAIN.map(rowOf));
+    expect(own.every((r, i) => r.box.every((v, k) => Math.abs(v - TRAFFIC_ROWS[i]!.box[k]!) <= 0.01))).toBe(true);
+  });
+
+  it("drives the vehicles and the patrols round the quay over its traffic ring as over the whole city, reading no route not whole", async () => {
+    const { net, ring, reads, watch } = ringNet(NABRZEZE);
+    expect(MAIN.filter((_, i) => !ring.whole(i)).length).toBeGreaterThan(30);
+    setTrafficSource({ net });
+    vi.resetModules();
+    const got = trafficAt((await import("../src")) as typeof city, NABRZEZE, 200, watch);
+    // And every patrol away from her where its timetable puts it (the police's choice of a unit): of the table's rows alone.
+    const patrol = (await import("../src/world/police-patrol")) as typeof Patrol;
+    const on = patrol.patrolBeats().map((b) => patrol.patrolOn(5, b.unit, { seconds: 40_000 }));
+    expect(reads).toEqual([]);
+    expect(on.filter((p) => !ring.whole(p.route)).length).toBeGreaterThan(1);
+    // Over the whole city: the module graph of this file, loaded over every tile.
+    const want = trafficAt(city, NABRZEZE, 200);
+    expect(got).toEqual(want);
+    expect(want.filter((v) => !v.patrol).length).toBeGreaterThan(5);
+    expect(want.some((v) => v.patrol)).toBe(true);
   });
 });

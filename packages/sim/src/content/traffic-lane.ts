@@ -58,6 +58,15 @@ export interface TrafficRoute {
   readonly models?: readonly (readonly [VehicleModel, number])[];
 }
 
+/**
+ * What the table of routes holds of a route (ADR-0115 B3c6b2): every field but its geometry (points, stops, turns, arcs),
+ * and its points' box `[minX, minZ, maxX, maxZ]` (out to the centimetre in the table, so it holds them). Plain data held
+ * whole from the start, so a reader of a route's timetable or of its box reads no tile and no ghost.
+ */
+export type TrafficRow = Pick<TrafficRoute, "id" | "street" | "use" | "length" | "speed" | "vehicles" | "ring" | "then" | "ownWay" | "models"> & {
+  readonly box: readonly [number, number, number, number];
+};
+
 /** The point at arc length `s` of an open polyline (clamped), with the way along it. */
 export const pointAt = (pts: readonly Pt[], s: number): { x: number; z: number; tx: number; tz: number } => {
   let left = Math.max(0, s);

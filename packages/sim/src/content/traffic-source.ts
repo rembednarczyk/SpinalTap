@@ -3,7 +3,7 @@ import { type TilePieces, type TrafficNet, type TrafficSource, trafficSource } f
 import { lazy } from "./lazy";
 import { LaneGraph } from "./lane-graph";
 import { boxOf, makeLaneGraph } from "./lane-graph-make";
-import type { TrafficRoute } from "./traffic-lane";
+import type { TrafficRoute, TrafficRow } from "./traffic-lane";
 import { trafficRoutes } from "./traffic-net";
 import { routeDistrict, routeLoops } from "./traffic-rows";
 
@@ -15,13 +15,28 @@ import { routeDistrict, routeLoops } from "./traffic-rows";
  * as the whole city made it before (`traffic-net.ts`): its routes as one piece each, every one near any point.
  */
 
-/** The patrol cars' graph made from the whole city's routes on first use, every route whole. */
-const wholeGraph = (routes: readonly TrafficRoute[]): LaneGraph => {
-  const made = lazy(() => makeLaneGraph(routes));
-  const rows = routes.map((r) => {
+/** The rows of the whole city's routes: their fields as they are, their points' own box. */
+const rowsOf = (routes: readonly TrafficRoute[]): TrafficRow[] =>
+  routes.map((r) => {
     const b = boxOf(r);
-    return { id: r.id, use: r.use, ownWay: r.ownWay, speed: r.speed, box: [b.minX, b.minZ, b.maxX, b.maxZ] as const };
+    return {
+      id: r.id,
+      street: r.street,
+      use: r.use,
+      length: r.length,
+      speed: r.speed,
+      vehicles: r.vehicles,
+      ...(r.ring ? { ring: r.ring } : {}),
+      ...(r.then ? { then: r.then } : {}),
+      ...(r.ownWay ? { ownWay: r.ownWay } : {}),
+      ...(r.models ? { models: r.models } : {}),
+      box: [b.minX, b.minZ, b.maxX, b.maxZ] as const,
+    };
   });
+
+/** The patrol cars' graph made from the whole city's routes on first use, every route whole. */
+const wholeGraph = (routes: readonly TrafficRoute[], rows: readonly TrafficRow[]): LaneGraph => {
+  const made = lazy(() => makeLaneGraph(routes));
   return new LaneGraph({
     get nodes() {
       return made().nodes;
@@ -39,9 +54,12 @@ const wholeGraph = (routes: readonly TrafficRoute[]): LaneGraph => {
 /** The net made from the whole city, as one piece a route. */
 const wholeNet = (routes: readonly TrafficRoute[]): TrafficNet => {
   const all: readonly TilePieces[] = [{ id: "", pieces: routes.map((r, route) => ({ route, points: r.points })) }];
-  const graph = lazy(() => wholeGraph(routes));
+  const rows = rowsOf(routes);
+  const graph = lazy(() => wholeGraph(routes, rows));
   return {
     routes,
+    rows,
+    whole: () => true,
     districts: routes.map(routeDistrict),
     loops: routes.map(routeLoops),
     tilesNear: () => all,

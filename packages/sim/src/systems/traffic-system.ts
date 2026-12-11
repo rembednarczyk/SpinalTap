@@ -1,5 +1,6 @@
 import { type EntityId, type EventBus, type DomainEvents, type GameClock, type Vec3, GAME_SECONDS_PER_REAL_SECOND } from "@seki/core";
-import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute } from "../content/traffic";
+import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TRAFFIC_ROWS, TURN_SPEED, type TrafficRoute, routeWhole } from "../content/traffic";
+import { BOX_SLACK, offBox } from "../content/lane-graph";
 import { ownWayRoom } from "../content/traffic-ramp";
 import { pointsAlong } from "../content/traffic-lane";
 import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
@@ -60,16 +61,27 @@ const SPAWN_BESIDE = 1.1;
 /** How far along both ways a vehicle appearing beside another looks for them closing in (m). */
 const APPEAR_AHEAD = 12;
 
-/** Distance from a point to a lane's bounding box (the quick reject before looking at a lane's vehicles). */
-const boxes = TRAFFIC_ROUTES.map((r) => {
-  const xs = r.points.map((p) => p[0]);
-  const zs = r.points.map((p) => p[1]);
-  return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
-});
-const boxDistance = (i: number, x: number, z: number): number => {
-  const b = boxes[i]!;
-  return Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));
+/**
+ * Is a lane further than `radius` from (x, z) by its bounding box (the quick reject before looking at a lane's vehicles)?
+ * First the table's box (`TRAFFIC_ROWS`, held whole, out to the centimetre round the points: it holds them), which reads
+ * no tile, so a lane far off, a ghost over part of the map tiles, is passed over unread (ADR-0115 B3c6b2); then, of a lane
+ * that box lets through, its points' own box, made on first use. The table's box holds the points' (but for the last
+ * bits of a double, `BOX_SLACK`), so it never passes over a lane the points' box keeps: the answer is the points' box's,
+ * on any map, and the points are read only of lanes this near, which the traffic's ring holds whole.
+ */
+const pointsBoxes: (readonly [number, number, number, number] | undefined)[] = [];
+const pointsBox = (route: number): readonly [number, number, number, number] => {
+  let b = pointsBoxes[route];
+  if (!b) {
+    const pts = TRAFFIC_ROUTES[route]!.points;
+    const xs = pts.map((p) => p[0]);
+    const zs = pts.map((p) => p[1]);
+    pointsBoxes[route] = b = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+  }
+  return b;
 };
+const beyond = (route: number, x: number, z: number, radius: number): boolean =>
+  offBox(TRAFFIC_ROWS[route]!.box, x, z) > radius + BOX_SLACK || offBox(pointsBox(route), x, z) > radius;
 
 /** Integer hash of an id and a tick, for a reaction the shot does not draw from the shared randomness. */
 const coin = (id: EntityId, tick: number): boolean => ((Math.imul(id, 2654435761) ^ Math.imul(tick + 1, 40503)) >>> 7) % 2 === 0;
@@ -469,13 +481,19 @@ const comeAndGo = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity
   const come = (plan: VehiclePlan, id: EntityId, patrol?: PatrolWatch): void => {
     if (!live.has(id)) admit(ctx, live, player, patrol ? PATROL_RADIUS : radius, fresh, plan, id, timetable(plan, clock).s, patrol);
   };
-  TRAFFIC_ROUTES.forEach((_, route) => {
-    if (radius <= 0 || boxDistance(route, player.position.x, player.position.z) > radius) return;
+  const { x, z } = player.position;
+  TRAFFIC_ROWS.forEach((_, route) => {
+    if (radius <= 0 || beyond(route, x, z, radius)) return;
     const count = Math.min(VEHICLE_IDS_PER_ROUTE, vehicleCount(ctx.seed, route, ctx.traffic, day));
     for (let i = 0; i < count; i++) come(vehiclePlan(ctx.seed, route, i), vehicleId(route, i));
   });
-  // A patrol out on a call (ADR-0116 stage 5a) is off its beat till it is back.
-  for (const { unit } of patrolBeats()) if (!onCall(ctx.session.police, unit)) come(patrolPlan(ctx.seed, unit), patrolId(unit), freshWatch(unit));
+  // A patrol out on a call (ADR-0116 stage 5a) is off its beat till it is back. One whose beat's box (the table's) lies
+  // further than `PATROL_RADIUS` would not come (`admit`: its place on its lane is in the box), so it is passed over
+  // before its timetable and its lane are read (ADR-0115 B3c6b2): over part of the tiles its lane may be a ghost.
+  for (const { unit, route } of patrolBeats()) {
+    if (onCall(ctx.session.police, unit) || offBox(TRAFFIC_ROWS[route]!.box, x, z) > PATROL_RADIUS + BOX_SLACK) continue;
+    come(patrolPlan(ctx.seed, unit), patrolId(unit), freshWatch(unit));
+  }
 };
 
 /**
@@ -550,7 +568,7 @@ const crowded = (live: ReadonlyMap<EntityId, Vehicle>, route: number, s: number,
  */
 const tooLateFor = (live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle): boolean =>
   [...live.values()].some((o) => {
-    if (sameStretch(o, v.vehicle.route, v.vehicle.s, TRAFFIC_ROUTES[v.vehicle.route]?.length ?? 0) || Math.sin(o.yaw) * Math.sin(v.yaw) + Math.cos(o.yaw) * Math.cos(v.yaw) > -0.7) return false;
+    if (sameStretch(o, v.vehicle.route, v.vehicle.s, TRAFFIC_ROWS[v.vehicle.route]?.length ?? 0) || Math.sin(o.yaw) * Math.sin(v.yaw) + Math.cos(o.yaw) * Math.cos(v.yaw) > -0.7) return false;
     const met = bodiesMeet(v, reachOf(v), o, reachOf(o));
     return met !== null && (cannotStop(v, met.a) || cannotStop(o, met.b));
   });
@@ -687,6 +705,8 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
       return;
     }
     // Where its lane runs on into another's, on along it as a guest: held on its end it would stand in that lane's way (G-1008).
+    // Into one not whole (over part of the map tiles, ADR-0115 B3c6b2), gone as a guest leaving the ring: no ghost read.
+    if (lane.then && !routeWhole(lane.then.route)) return remove(ctx, live, v);
     if (lane.then) [st.route, st.s, st.guest] = [lane.then.route, lane.then.s + (st.s - lane.length), true];
     else [st.s, st.v] = [lane.length - 0.01, 0];
   }
