@@ -3186,6 +3186,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: sedan, hatchback, van na dachu z kursem 0,1/0,3 w alejce 0,1 m z przerwą 1,6 m w jednej ścianie i z rzędem słupków 0,3 m co 1,2 m: mediana narożników po obrocie 0, pchnięcia po obrocie <= 0,1 m
 
+### G-1246 orto:diff porównuje oba refy na kaflach bieżącego checkoutu (zmiana kafli daje 0)
+- Ważność: S3 · Zasięg: narzędzie przeglądu kuratora (tools/orto), każda zmiana kafli public/map od #1332
+- Opis: diff-snapshot.ts rozpakowuje z refu A tylko packages/core i packages/sim, a kafle (ADR-0114 E1a) wczytuje tools/osm-import/src/tiles-install.ts z dysku bieżącego checkoutu do globalThis (Symbol.for seki.lublin-tables), więc obie strony liczą teren, nawierzchnię i pomosty na tych samych kaflach. Sonda k1617: surface Słowikowskiego w40049369 asphalt -> sett w data/osm/podzamcze.json, osm:build zmienia kafel 3_2 (51 linii), orto:diff HEAD~1 HEAD: nawierzchnia 0 m². Od #1617 (TERRAIN_BAKE) zmiana obrysu pomostu w kaflach daje po stronie A wyjątek 'a bridge's piece ... is not in the baked terrain'. Przeglądy z kaflami zmienionymi po 4.12 opierały orto 0 na porównaniu samego kodu (T-NNN: brak; raport scratchpad k1617-raport.md).
+- Status: nowy (k1617, 11.12)
+- Pakiet właściciela: Infra / Build (tools/orto)
+- Test przyjęcia: zmiana surface jednej drogi w data/osm i osm:build: orto:diff baza..HEAD pokazuje nawierzchnię > 0 m² w chunku tej drogi; zmiana obrysu pomostu: orto:diff przechodzi i pokazuje pomost zmieniony; każdy ref czyta własne kafle (rozpakowane z packages/app/public/map refu, osobny proces albo slot ustawiany per snapshot)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
