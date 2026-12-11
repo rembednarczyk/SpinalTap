@@ -251,9 +251,9 @@ const atCap = (car: CarState, spec: VehicleSpec, g: CarGround, open: readonly Sp
  * floor read whole, then, past every reach, as its contacts read it, G-1209), each spot read once in
  * the first relaxation it fits in; past `SWEEP.reads` turns read, to the nearest spot clear of the
  * solids where it stands as its contacts read its floor (`atCap`), or with none clear, to the nearest
- * spot that fits (as before); with none, where it lies, on the ground under its centre. Its own heading's
- * spots all read, those of its heading laid along the wall by it (`alongWall`, G-1212) are read as its
- * own were, before its own heading's spots in a wall. Null while it
+ * spot that fits (as before); with none, where it lies, on the ground under its centre. Past its own
+ * heading's spots clear of the solids, those of its heading laid along the wall by it (`alongWall`,
+ * G-1212) are read as its own were, before its own heading's spots in a wall. Null while it
  * seeks on. The reads are spread over steps (time slicing, as a game's path search amortised over
  * frames): `SWEEP.perStep` a step, those before this step's passed over as read (none of them was
  * clear, or it would turn already). Unlike a search whose progress is
@@ -279,8 +279,7 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
   for (const pass of [...REACHES.map((far) => ({ far, along: false })), "open", ...along, "walled"] as const) {
     if (pass === along[0]) [way, near] = [alongWall(car, spec, g, yaw, here), -1];
     const fresh = typeof pass === "object";
-    if (fresh && !way) continue;
-    const spots = pass === "walled" ? walled : pass === "open" ? open : spotsIn(car, spec, g, way!, near, pass.far);
+    const spots = pass === "walled" ? walled : pass === "open" ? open : way ? spotsIn(car, spec, g, way, near, pass.far) : [];
     if (fresh) near = pass.far;
     for (const spot of spots) {
       if (fresh && !clearOfSolids(car, spec, g, spot, here)) {
