@@ -1,0 +1,1 @@
+Krótkie auta (hatchback, datsun) nie przewracają się już przez maskę w niecce, rowie ani na garbie 0,6 m: ogranicznik zawieszenia nie odbija auta z powrotem, a nadwozie odbija się od ziemi słabiej (G-1230).

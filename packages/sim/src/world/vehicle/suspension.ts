@@ -41,6 +41,20 @@ export const groundHit = (g: CarGround, from: V3, dir: V3, reach: number): { t: 
 /** How far the bump stop gives past the travel (m); past it the wheel is against the body's arch. */
 const STOP = 0.1;
 
+/**
+ * How fast the strut extends (m/s) for the bump stop to give back none of its push (G-1230). As an
+ * elastic spring (250 kN/m, the damper an eighth of critical against it) the stop threw a wheel back
+ * at some two thirds of the speed it came in with: a hatchback whose bumper struck a dip's far bank
+ * pitched up at 3 rad/s, came down on its rear axle and left the dip nose down at 2 rad/s, over its
+ * bonnet on landing. The pattern: the suspension limit of PhysX's vehicles with no restitution
+ * (`PxVehiclePhysXSuspensionLimitConstraintParams::restitution` 0), a jounce bumper's hysteresis,
+ * here on a compliant stop: its push faded by the rebound's speed, as Hunt and Crossley's damping
+ * (k·x·(1 + d·ẋ), 1975) on the way out alone. Unlike theirs, the way in is left as it was (damped too,
+ * the stop threw cars driven into a ditch over its wall instead); unlike a stop switched off at once,
+ * the push stays continuous at a standstill and does not chatter.
+ */
+const REBOUND = 0.2;
+
 /** Where each wheel's ray from its mount, down the body's axis, meets the ground within `reach`. */
 const wheelRays = (car: CarState, spec: VehicleSpec, g: CarGround, reach: number): ({ t: number; at: V3 } | null)[] => {
   const down = toWorld(car.q, v3(0, -1, 0));
@@ -90,9 +104,10 @@ const strutSpeed = (car: CarState, contact: V3, n: V3, down: V3): number => {
 /**
  * The suspension (ADR-0097 §2.1): from each mount a ray down the body's axis, as long as the
  * spring's rest length and the wheel's radius. Compression `x`, its rate, the force
- * `k·x + c·ẋ` (bump and rebound damping apart), the bump stop past the travel and the anti-roll
- * bar `k_arb·(x_l − x_r)` across each axle; past the stop the hard limit (`bottomOut`). Writes each
- * wheel's load, contact and normal; returns the forces (world) at the contacts, along the ground's normal.
+ * `k·x + c·ẋ` (bump and rebound damping apart), the bump stop past the travel (giving nothing back
+ * on the way out, `REBOUND`) and the anti-roll bar `k_arb·(x_l − x_r)` across each axle; past the stop
+ * the hard limit (`bottomOut`). Writes each wheel's load, contact and normal; returns the forces
+ * (world) at the contacts, along the ground's normal.
  */
 export const suspensionForces = (car: CarState, spec: VehicleSpec, g: CarGround, dt: number): { at: V3; force: V3 }[] => {
   const s = spec.suspension;
@@ -125,7 +140,7 @@ export const suspensionForces = (car: CarState, spec: VehicleSpec, g: CarGround,
     const k = s.spring[isFront(i) ? 0 : 1];
     const other = x[i + (isLeft(i) ? 1 : -1)]!;
     const bar = spec.antiRoll[isFront(i) ? 0 : 1] * (xi - other);
-    const stop = xi > s.travel ? s.stop * (xi - s.travel) : 0;
+    const stop = xi > s.travel ? s.stop * (xi - s.travel) * Math.max(0, 1 + Math.min(0, rate) / REBOUND) : 0;
     const damp = (rate > 0 ? s.bump : s.rebound) * rate;
     const f = Math.max(0, k * xi + damp + bar + stop);
     // The spring pushes along the body's axis; the ground takes it along its normal.

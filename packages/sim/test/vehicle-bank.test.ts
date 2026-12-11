@@ -294,14 +294,44 @@ describe("a car landing over a hump or into a ditch at speed (G-1203)", () => {
   });
 });
 
+/** The ground 10 m ahead: a dip `depth` deep (a sine), a hump as high or a ditch as deep (steep sides, flat bottom), `len` long. */
+const across = (kind: "dip" | "hump" | "ditch", depth: number, len: number): CarGround => ({
+  heightAt: (_x, z) => {
+    if (z < 10 || z > 10 + len) return 0;
+    const s = Math.sin(((z - 10) / len) * Math.PI);
+    return kind === "dip" ? -depth * s : kind === "hump" ? depth * s : -depth * Math.min(1, 3 * s);
+  },
+});
+
+/** Its least up and its roll (its right's height in the world) each step over 4 s from `speed` m/s straight at it, at half throttle. */
+const driveAt = (model: VehicleModel, g: CarGround, speed: number, [dx, yaw]: readonly [number, number]): { least: number; rolls: number[] } => {
+  const spec = vehicleSpec(model);
+  const car = newCar(model, dx, 0, 0, yaw);
+  for (const w of car.wheels) {
+    w.compression = staticSag(spec);
+    w.omega = speed / spec.wheelRadius;
+  }
+  const ahead = toWorld(car.q, v3(0, 0, 1));
+  car.vel = v3(ahead.x * speed, 0, ahead.z * speed);
+  let least = 1;
+  const rolls: number[] = [];
+  for (let i = 0; i < 60 * 4; i++) {
+    driveCar(car, { ...HELD, throttle: 0.5 }, g, DT);
+    least = Math.min(least, toWorld(car.q, v3(0, 1, 0)).y);
+    rolls.push(toWorld(car.q, v3(1, 0, 0)).y);
+  }
+  return { least, rolls };
+};
+
+/** The middle of three. */
+const middle = (xs: number[]): number => [...xs].sort((a, b) => a - b)[1]!;
+
 /*
  * A car driven straight into a dip or a ditch alike under both its sides (G-1227): the points of its
  * body that met the ground were solved one after the other from the left, the first took the impulse
  * of both and rolled it onto its side, one of each pair of mirrored starts and not the other. Driven
  * in straight, it lands on its wheels, its roll from straight down the middle under 0.1 and mirrored
- * starts' rolls within 0.4 of mirrored (one on its side and the other on its wheels, 1-2 before). The
- * hatchback goes over its nose in the dip instead (a pitch, not a roll, its own glitch): there it is
- * held only to not going onto its side.
+ * starts' rolls within 0.4 of mirrored (one on its side and the other on its wheels, 1-2 before).
  */
 describe("a car driven straight into a dip or a ditch alike under both its sides (G-1227)", () => {
   /** The three seeds: straight down the middle, and a mirrored pair off it (m, rad). */
@@ -310,50 +340,47 @@ describe("a car driven straight into a dip or a ditch alike under both its sides
     [0.013, 0.02],
     [-0.013, -0.02],
   ] as const;
-  /** The ground 10 m ahead: a dip `depth` deep (a sine) or a ditch as deep (steep sides, flat bottom), `len` long. */
-  const ground = (kind: "dip" | "ditch", depth: number, len: number): CarGround => ({
-    heightAt: (_x, z) => {
-      if (z < 10 || z > 10 + len) return 0;
-      const s = Math.sin(((z - 10) / len) * Math.PI);
-      return kind === "dip" ? -depth * s : -depth * Math.min(1, 3 * s);
-    },
-  });
-  /** Its least up and its roll (its right's height in the world) each step over 4 s from `speed` m/s straight at it, at half throttle. */
-  const drive = (model: VehicleModel, g: CarGround, speed: number, [dx, yaw]: readonly [number, number]): { least: number; rolls: number[] } => {
-    const spec = vehicleSpec(model);
-    const car = newCar(model, dx, 0, 0, yaw);
-    for (const w of car.wheels) {
-      w.compression = staticSag(spec);
-      w.omega = speed / spec.wheelRadius;
-    }
-    const ahead = toWorld(car.q, v3(0, 0, 1));
-    car.vel = v3(ahead.x * speed, 0, ahead.z * speed);
-    let least = 1;
-    const rolls: number[] = [];
-    for (let i = 0; i < 60 * 4; i++) {
-      driveCar(car, { ...HELD, throttle: 0.5 }, g, DT);
-      least = Math.min(least, toWorld(car.q, v3(0, 1, 0)).y);
-      rolls.push(toWorld(car.q, v3(1, 0, 0)).y);
-    }
-    return { least, rolls };
-  };
-  const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[1]!;
   const MODELS: VehicleModel[] = ["sedan", "hatchback", "taxi", "van", "delivery", "datsun"];
-  const CASES: [string, CarGround, number, VehicleModel[]][] = [
-    ["a 0.6 m dip 7 m long at 20 m/s", ground("dip", 0.6, 7), 20, ["hatchback"]],
-    ["a 0.6 m ditch 6 m long at 15 m/s", ground("ditch", 0.6, 6), 15, []],
+  const CASES: [string, CarGround, number][] = [
+    ["a 0.6 m dip 7 m long at 20 m/s", across("dip", 0.6, 7), 20],
+    ["a 0.6 m ditch 6 m long at 15 m/s", across("ditch", 0.6, 6), 15],
   ];
 
-  it.each(CASES)("lands on its wheels from %s, mirrored starts rolling it mirrored", (_, g, speed, overNose) => {
+  it.each(CASES)("lands on its wheels from %s, mirrored starts rolling it mirrored", (_, g, speed) => {
     for (const model of MODELS) {
-      const runs = SEEDS.map((seed) => drive(model, g, speed, seed));
+      const runs = SEEDS.map((seed) => driveAt(model, g, speed, seed));
       const ups = runs.map((r) => r.least.toFixed(2)).join(", ");
       const sides = runs.map((r) => Math.max(...r.rolls.map(Math.abs)));
-      expect(median(sides), `${model}: most roll ${sides.map((s) => s.toFixed(2)).join(", ")}`).toBeLessThan(0.5);
-      if (!overNose.includes(model)) expect(median(runs.map((r) => r.least)), `${model}: least up ${ups}`).toBeGreaterThanOrEqual(0.5);
+      expect(middle(sides), `${model}: most roll ${sides.map((s) => s.toFixed(2)).join(", ")}`).toBeLessThan(0.5);
+      expect(middle(runs.map((r) => r.least)), `${model}: least up ${ups}`).toBeGreaterThanOrEqual(0.5);
       expect(sides[0], `${model}: most roll from straight down the middle`).toBeLessThan(0.1);
       const [left, right] = [runs[1]!.rolls, runs[2]!.rolls];
       expect(Math.max(...left.map((r, i) => Math.abs(r + right[i]!))), `${model}: mirrored starts' rolls apart`).toBeLessThan(0.4);
     }
+  });
+});
+
+/*
+ * A short car driven over a dip, a hump or a ditch 0.6 m deep at speed (G-1230): its bumper struck the
+ * far bank and pitched it up, its rear came down on the bump stops and the body, and both threw it back
+ * (the stop an elastic spring, the body's edge bouncing at 0.4): it left the ground nose down at 2 rad/s
+ * and went over its bonnet on landing. It stays on its wheels.
+ */
+describe("a short car over a dip, a hump or a ditch its bumper strikes (G-1230)", () => {
+  /** The three seeds: straight down the middle, and a pair off it (m, rad). */
+  const SEEDS = [
+    [0, 0],
+    [0.021, 0.011],
+    [-0.021, -0.011],
+  ] as const;
+  const CASES: [string, VehicleModel, CarGround, number][] = [
+    ["a 0.6 m dip 7 m long at 20 m/s", "hatchback", across("dip", 0.6, 7), 20],
+    ["a 0.6 m hump 7 m long at 25 m/s", "hatchback", across("hump", 0.6, 7), 25],
+    ["a 0.6 m ditch 6 m long at 15 m/s", "datsun", across("ditch", 0.6, 6), 15],
+  ];
+
+  it.each(CASES)("stays on its wheels over %s (%s)", (_, model, g, speed) => {
+    const ups = SEEDS.map((seed) => driveAt(model, g, speed, seed).least);
+    expect(middle(ups), `${model}: least up ${ups.map((u) => u.toFixed(2)).join(", ")}`).toBeGreaterThanOrEqual(0.5);
   });
 });
