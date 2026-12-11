@@ -3010,13 +3010,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1203 Auto przewraca się przy ok. 2 m/s na krawężniku 0,3 m
-- Ważność: S4 · Zasięg: auto najeżdżające wolno krawężnik albo stopień 0,3 m (skręt na krawężnik, okrakiem)
-- Opis: Z sond G-1198 (v1542, v1549): wywrotki (minUp < 0,5) przy prędkości maks. 1,3-2,7 m/s na krawężniku 0,3 m: main 7, po G-1198 6, przesunięte między modelami (van skręt e=-0,6 i okrakiem e=0,6). Przy tej prędkości prawdziwe auto się nie wywraca. Krawężniki 0,12-0,2 m bez wywrotek. Stan sprzed G-1198.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: sonda krawężnika 0,3 m, 5 modeli, prędkość do 3 m/s: brak wywrotek (minUp >= 0,5), mediana trzech ziaren
-
 ### G-1204 Auto wisi na krawędzi uskoku pod kątem ok. 45 st. bez kół na ziemi: kontakt krawędzi z podłogą bierze normalną ziemi, nie ściany pudła
 - Ważność: S4 · Zasięg: auto zawieszone podwoziem na krawędzi uskoku
 - Opis: Z G-1198: hatchback z uskoku 1,5 m, gaz 0,5, kurs -0,3: auto balansuje na krawędzi z up 0,67 (ok. 48 st.), wszystkie koła w powietrzu, aż do obrotu na koła (po G-1198 nie utyka, rightings 1). Tarcie SCRAPE 0,5 nie powinno utrzymać ciała na podłodze pochylonej ponad 27 st.; normalna kontaktu krawędź-ściana (SAT) to normalna ściany pudła, a wayOut daje pion albo bok.
@@ -3125,6 +3118,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 - Test przyjęcia: test ragdolla: start obrotu w locie równy launchT planu dla rzutu przyciśniętego do ściany
+
+### G-1225 Normalna koła z różnicy centralnej czyta krawędź stopnia jako zbocze 31 st.: auto stojące kołami jednej strony na krawężniku albo grzbiecie 0,3 m zsuwa się z niego
+- Ważność: S4 · Zasięg: auto stojące albo pełznące kołami jednej strony na krawężniku, grzbiecie albo stopniu 0,2-0,3 m
+- Opis: Z G-1203: groundNormal (±0,25 m) przy kole 0,12-0,16 m od krawędzi stopnia 0,3 m daje normalną (-0,51; 0,86; 0); połowa nacisku sprężyny pcha auto w bok (2,7 m/s w 0,07 s przy wyrzucie; przy postoju pełzanie 0,02-0,04 m/s i zsunięcie w ok. 2 s). body-ground ma już minmod (G-1158 r4), koła nie. Minmod dla kół łamie dziś G-1198 r2 (zjazd z uskoku) i przejazd po leżącym (strike).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto stojące kołami jednej strony na krawężniku 0,3 m (koła 0,1-0,2 m od krawędzi) bez gazu nie przesuwa się w bok o więcej niż 0,05 m w 5 s, trzy ziarna
+
+### G-1227 Kontakty nadwozia z ziemią (groundContacts) rozwiązywane po kolei od lewego narożnika: auto wjeżdżające prosto w symetryczny rów albo nieckę dostaje przechył i ląduje na boku
+- Ważność: S3 · Zasięg: auto gracza, radiowozy i auta porzucone lądujące przodem w rowie, niecce albo za garbem 0,3-0,6 m przy 15-25 m/s; w terenie Lublina ok. 12 miejsc z niecką >= 0,6 m na 5-10 m
+- Opis: Z weryfikacji G-1203 (#1593): body-ground.ts groundContacts robi jeden przebieg Gaussa-Seidla bez akumulacji, od lewej do prawej; pierwszy punkt zderzaka bierze 861 N·s z ok. 2000. Przy symetrycznym starcie odwrócenie kolejności zmienia znak przechyłu w 33/36 przypadków; w parach lustrzanych ziaren na main przewraca się jedno auto z pary w 13/36. Sonda 1440 grup: main 128 wywrotek, z symetrycznym rozwiązaniem (diagnostycznie) 35; po #1593 121 -> 20. Akumulowany GS daje main 128 -> 94, ale garby 21 -> 52 (strojenie). Po #1593 niecki i rowy 5-7 m: 70/46 wobec 66/41 na main; reszta po samym dobiciu: sedan w niecce 0,6 x 6 m przy 20 m/s 3/5 ziaren.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto wjeżdżające prosto z x 0 i kursem 0 w nieckę 0,6 x 7 m przy 20 m/s i w rów 0,6 x 6 m przy 15 m/s zostaje na kołach (mediana minUp >= 0,5, 6 modeli x 3 ziarna), a pary lustrzanych ziaren dają lustrzany przechył
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
