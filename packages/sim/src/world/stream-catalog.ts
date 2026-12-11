@@ -3,7 +3,7 @@ import type { ChunkDef } from "../content/world-map";
 import type { DeviceDef } from "../content/devices";
 import { MAX_PASSERSBY_PER_CHUNK, PASSERSBY, PASSERSBY_IN_RANGE } from "../content/activity-spots";
 import type { MetroStationDef } from "../content/metro";
-import type { ActorDef } from "../content/builders";
+import type { ActorDef, StaticProp } from "../content/builders";
 import { type IdAllocator, actorEntity, deviceEntity, propEntity } from "./factory";
 import { TileEntityIds, contentSlotOf } from "./tile-entity-ids";
 import { type ConditionalPlace, KeyIndex, KeyedPlace, type Template } from "./stream-keys";
@@ -40,6 +40,8 @@ const actorTemplate = (id: EntityId, chunk: string, def: ActorDef): Template => 
 export class StreamCatalog {
   /** The templates of each chunk counted so far. */
   private readonly content = new Map<string, Template[]>();
+  /** The chunks off the tiles whose ids are taken and templates not made yet: the ids of their props, their characters, their devices and metro pieces. */
+  private readonly deferred = new Map<string, { readonly order: number; readonly propIds: readonly (EntityId | null)[]; readonly actors: readonly Template[]; readonly tail: Template[] }>();
   private readonly keys = new KeyIndex();
   private contract: readonly Template[] = [];
   /** Templates of replaced jobs, known by key only to bring their saved people back (G-178). */
@@ -75,10 +77,12 @@ export class StreamCatalog {
       this.tiles.set(chunk.tile, tile);
     });
     for (const d of devices) if (inTable.has(d.chunk) && !tiled.has(d.chunk)) this.keys.add(new KeyedPlace(d.key, d.chunk, undefined, () => {}), false);
-    // Off the tiles, counted at once in the table's order: each chunk's own content, then devices (ADR-0029)
+    // Off the tiles, their ids taken at once in the table's order: each chunk's own content, then devices (ADR-0029)
     // after every chunk's, so the ids above stay what they were, then metro entrances (ADR-0071), from the allocator.
+    // A chunk whose number of props is baked (`ChunkDef.propCount`: W-3, Trasa Podziemna) is counted only when first
+    // asked for (ADR-0115 B3c6d1b), so the catalog reads nothing of W-3's props, which stand on the quay's terrain.
     chunks.forEach((_, order) => {
-      if (!ids.tiled(order)) this.count(order);
+      if (!ids.tiled(order)) this.countOffTile(order);
     });
     this.addDevices(devices.filter((d) => !tiled.has(d.chunk)), () => allocator.take());
     this.addMetro((c) => !tiled.has(c), () => allocator.take());
@@ -99,7 +103,8 @@ export class StreamCatalog {
     const tile = slot === undefined ? undefined : this.tiles.get(slot);
     if (!tile || order === undefined) return;
     const upTo = tile.orders.indexOf(order);
-    while (tile.counted <= upTo) this.count(tile.orders[tile.counted++]!);
+    // Counted only once its count is done: a chunk whose read failed is counted again when next asked for (k1498).
+    for (; tile.counted <= upTo; tile.counted++) this.count(tile.orders[tile.counted]!);
   }
 
   /** Counts every chunk of a tile (the tile of an id looked up). */
@@ -108,36 +113,90 @@ export class StreamCatalog {
     if (last !== undefined) this.countTo(this.chunks[last]!.id);
   }
 
-  /** The templates of the chunk at `order`: its solids, characters, street and rooms; a tile's chunk then its devices and metro pieces. */
+  /**
+   * The templates of the chunk at `order`: its solids, characters, street and rooms; a tile's chunk then its devices and
+   * metro pieces. Its lists are read whole before any id is taken or anything kept, so a read that fails (a chunk whose
+   * tile is not in, ADR-0115 B3c6d1b) takes no id and keeps nothing: asked again, it counts as the first time (k1498).
+   */
   private count(order: number): void {
+    const chunk = this.chunks[order]!;
+    const [props, street, rooms] = [chunk.props, chunk.street ?? [], chunk.rooms ?? []];
+    void [props.length, street.length, rooms.length];
+    const propIds = props.map(() => this.ids.content(order, chunk.id));
+    this.content.set(chunk.id, this.templates(order, props, propIds, this.actorTemplates(order), street, rooms, () => (this.ids.tiled(order) ? this.tileTail(order) : [])));
+  }
+
+  /**
+   * A chunk off the tiles: counted at once, or with its number of props baked (`ChunkDef.propCount`) its ids taken at
+   * once in the same order (its props', then its characters', from the allocator) and its templates made when it is
+   * first asked for (`built`), so its props are not read before then.
+   */
+  private countOffTile(order: number): void {
+    const chunk = this.chunks[order]!;
+    if (chunk.propCount === undefined) return this.count(order);
+    const propIds = Array.from({ length: chunk.propCount }, () => this.ids.content(order, chunk.id));
+    this.deferred.set(chunk.id, { order, propIds, actors: this.actorTemplates(order), tail: [] });
+  }
+
+  /** The templates of a chunk counted off the tiles with its count baked, made now; a read that fails keeps nothing (k1498). */
+  private built(chunkId: string): void {
+    const d = this.deferred.get(chunkId);
+    if (!d) return;
+    const chunk = this.chunks[d.order]!;
+    const [props, street, rooms] = [chunk.props, chunk.street ?? [], chunk.rooms ?? []];
+    if (props.length !== d.propIds.length) throw new Error(`chunk ${chunk.id}: ${props.length} props, ${d.propIds.length} baked (\`pnpm map:bake\`)`);
+    void [street.length, rooms.length];
+    this.content.set(chunk.id, this.templates(d.order, props, d.propIds, d.actors, street, rooms, () => d.tail));
+    this.deferred.delete(chunk.id);
+  }
+
+  /** The keyed characters of the chunk at `order`, each with the next id of its content, their keys resolved. */
+  private actorTemplates(order: number): Template[] {
+    const chunk = this.chunks[order]!;
+    const keyed = this.keys.ofChunkOf(chunk.id);
+    return chunk.actors.flatMap((def, i) => {
+      const id = this.ids.content(order, chunk.id);
+      const t = id === null ? null : actorTemplate(id, chunk.id, def);
+      const place = keyed[i];
+      if (place) this.keys.resolveActor(place, t);
+      return t ? [t] : [];
+    });
+  }
+
+  /** A tile's chunk's devices and metro pieces, after its own content, from its tile's range too. */
+  private tileTail(order: number): Template[] {
+    const chunk = this.chunks[order]!;
+    const tail: Template[] = [];
+    this.addDevices(this.devices.filter((d) => d.chunk === chunk.id), () => this.ids.content(order, chunk.id), () => tail);
+    this.addMetro((c) => c === chunk.id, () => this.ids.content(order, chunk.id), () => tail);
+    return tail;
+  }
+
+  /** A chunk's templates in the catalog's order: its solids, characters, street, rooms and `tail` (devices and metro pieces, their ids taken last). */
+  private templates(order: number, props: readonly StaticProp[], propIds: readonly (EntityId | null)[], actors: readonly Template[], street: readonly StaticProp[], rooms: readonly StaticProp[], tail: () => readonly Template[]): Template[] {
     const chunk = this.chunks[order]!;
     const ids = this.ids;
     const list: Template[] = [];
-    this.content.set(chunk.id, list);
     const add = (id: EntityId | null, t: (id: EntityId) => Template) => id !== null && list.push(t(id));
-    for (const prop of chunk.props) add(ids.content(order, chunk.id), (id) => ({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id) }));
-    const keyed = this.keys.ofChunkOf(chunk.id);
-    chunk.actors.forEach((def, i) => {
-      const id = ids.content(order, chunk.id);
-      const t = id === null ? null : actorTemplate(id, chunk.id, def);
-      if (t) list.push(t);
-      const place = keyed[i];
-      if (place) this.keys.resolveActor(place, t);
-    });
-    (chunk.street ?? []).forEach((prop, i) =>
+    props.forEach((prop, i) => add(propIds[i]!, (id) => ({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id) })));
+    list.push(...actors);
+    street.forEach((prop, i) =>
       add(ids.street(order, chunk.id, i), (id) => ({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id), ...(prop.parked ? { parked: prop.parked.place } : {}) })),
     );
-    (chunk.rooms ?? []).forEach((prop, i) => add(ids.room(order, chunk.id, i), (id) => ({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id) })));
-    // A tile's chunk: its devices and metro pieces after its own content, from its tile's range too.
-    if (!ids.tiled(order)) return;
-    this.addDevices(this.devices.filter((d) => d.chunk === chunk.id), () => ids.content(order, chunk.id));
-    this.addMetro((c) => c === chunk.id, () => ids.content(order, chunk.id));
+    rooms.forEach((prop, i) => add(ids.room(order, chunk.id, i), (id) => ({ id, chunk: chunk.id, key: null, make: () => propEntity(id, prop, chunk.id) })));
+    list.push(...tail());
+    return list;
+  }
+
+  /** The list a chunk off the tiles takes its devices and metro pieces into: its templates, or those it waits for. */
+  private listOf(chunk: string): Template[] | undefined {
+    return this.content.get(chunk) ?? this.deferred.get(chunk)?.tail;
   }
 
   /** Devices (ADR-0029) in their list's order, into the lists of their chunks of the table, each with its keyed place. */
-  private addDevices(devices: readonly DeviceDef[], take: () => EntityId | null): void {
+  private addDevices(devices: readonly DeviceDef[], take: () => EntityId | null, listOf: (chunk: string) => Template[] | undefined = (c) => this.listOf(c)): void {
     for (const def of devices) {
-      const list = this.content.get(def.chunk);
+      const list = listOf(def.chunk);
       if (!list) continue;
       const id = take();
       const t: Template | null = id === null ? null : { id, chunk: def.chunk, key: def.key, make: () => deviceEntity(id, def) };
@@ -148,10 +207,10 @@ export class StreamCatalog {
   }
 
   /** The pieces of the metro's entrances (ADR-0071) in the chunks `here` accepts, station by station. */
-  private addMetro(here: (chunk: string) => boolean, take: () => EntityId | null): void {
+  private addMetro(here: (chunk: string) => boolean, take: () => EntityId | null, listOf: (chunk: string) => Template[] | undefined = (c) => this.listOf(c)): void {
     for (const station of this.metro) {
       for (const entrance of station.entrances) {
-        const list = this.content.get(entrance.chunk);
+        const list = listOf(entrance.chunk);
         if (!list || !here(entrance.chunk)) continue;
         for (const make of metroPieces(station.id, entrance)) {
           const id = take();
@@ -247,7 +306,10 @@ export class StreamCatalog {
 
   /** A chunk's templates, counted now if they were not. */
   private contentOf(chunkId: string): readonly Template[] {
-    if (!this.content.has(chunkId)) this.countTo(chunkId);
+    if (!this.content.has(chunkId)) {
+      this.built(chunkId);
+      this.countTo(chunkId);
+    }
     return this.content.get(chunkId) ?? [];
   }
 }

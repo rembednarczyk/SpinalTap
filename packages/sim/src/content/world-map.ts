@@ -1,3 +1,4 @@
+import { OFF_TILE_PROP_COUNTS } from "./off-tile-counts.generated";
 import { BRAMA_SOLIDS, GATE_DUMPSTER } from "./brama-detail";
 import { CAR_WASH_SOLIDS } from "./district-car-wash";
 import { KOI_BACK_PROPS } from "./koi-back";
@@ -110,6 +111,12 @@ export interface ChunkDef {
    * under its car park): the ground of the simulation for feet deep in them, the terrain whole over them.
    */
   readonly vaults?: readonly GroundVault[];
+  /**
+   * How many props the chunk has, known without reading them (ADR-0115 B3c6d1b): baked by `pnpm map:bake` for the
+   * chunks off the tiles (W-3, Trasa Podziemna), so the stream catalog takes their ids at once and reads the props,
+   * W-3's on the quay's terrain, only when the chunk is first asked for. Without it the catalog reads them at once.
+   */
+  readonly propCount?: number;
 }
 
 /**
@@ -293,8 +300,8 @@ export const WORLD_CHUNKS: readonly ChunkDef[] = [
   // W-3 (ADR-0082): its hall's boxes, tower, pipeline, quay and fences' solids in one chunk over the
   // Nabrzeże's, after them, so they stream in together from anywhere along the site.
   // Its basement and culvert lie in the ground under the hall and the terrace (stage 2): dug shafts and rooms in the ground.
-  { id: W3_CHUNK, district: "doki", bounds: W3_BOUNDS, props: W3_PROPS, actors: [], cuts: W3_CUTS, vaults: W3_VAULTS },
-  { id: TRASA_PODZIEMNA_CHUNK, district: "kanal", bounds: TRASA_PODZIEMNA_BOUNDS, props: TRASA_PODZIEMNA_PROPS, actors: [] },
+  { id: W3_CHUNK, district: "doki", bounds: W3_BOUNDS, props: W3_PROPS, actors: [], cuts: W3_CUTS, vaults: W3_VAULTS, propCount: OFF_TILE_PROP_COUNTS[W3_CHUNK]! },
+  { id: TRASA_PODZIEMNA_CHUNK, district: "kanal", bounds: TRASA_PODZIEMNA_BOUNDS, props: TRASA_PODZIEMNA_PROPS, actors: [], propCount: OFF_TILE_PROP_COUNTS[TRASA_PODZIEMNA_CHUNK]! },
 ];
 
 /** A part of the list made per chunk: a chunk's views on its first read, the chunks in the table's order. */
