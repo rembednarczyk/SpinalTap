@@ -25,8 +25,8 @@ export interface PoliceDispatch {
 
 export const freshDispatch = (): PoliceDispatch => ({ calls: [], units: [] });
 
-/** At most this many units on calls at once (ADR-0116 §4). */
-export const MAX_UNITS = 3;
+/** At most this many units on calls at once (ADR-0116 §4), a bound of the call's ring (`police-reach.ts`). */
+export { MAX_UNITS } from "../content/police-reach";
 
 /** Stands still: no thrust, the brake and the air brake on (as `HELD`). */
 export const PARKED_INPUT: DriveInput = { throttle: 0, brake: 1, steer: 0, handbrake: true };

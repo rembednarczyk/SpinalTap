@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MAP_TILE_DRAW_RADIUS, MAP_TILE_SIZE, MAP_TRAFFIC_ROUTES_FILE, type MapTileBounds, type MapTileIndex, type MapTilePort, mapTilesWithin } from "@seki/core";
+import { MAP_TILE_DRAW_RADIUS, MAP_TILE_LOAD_RADIUS, MAP_TILE_SIZE, MAP_TRAFFIC_ROUTES_FILE, type MapTileBounds, type MapTileIndex, type MapTilePort, mapTilesWithin } from "@seki/core";
 import type * as Traffic from "../src/content/traffic";
 import * as city from "../src";
 import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
@@ -16,11 +16,12 @@ import { nearCarLane } from "../src/content/barrier-room";
 import { routeDistrict } from "../src/content/traffic-rows";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
-import { ASK_OVERHANG, LANE_READ_REACH, PIECE_OVERHANG, TrafficLayers, TrafficRing } from "../src/content/lublin/traffic-layers";
+import { ASK_OVERHANG, FETCH, LANE_READ_REACH, PIECE_OVERHANG, TrafficLayers, TrafficRing } from "../src/content/lublin/traffic-layers";
 import { enterMapTiles, openMapTiles } from "../src/content/lublin/tiles";
 import type { RouteRow, TrafficTile } from "../src/content/lublin/traffic-pieces";
 import { INDEX, NABRZEZE, QUAY, START, load, overRegistry, read, shutRound } from "./fixtures/tile-registry";
 import { mainReaders } from "./fixtures/traffic-main";
+import { SEEN_SHARE } from "../src/content/police-reach";
 
 /*
  * The traffic's layers the game reads (ADR-0115 B3c5c, step c2): the table of routes through the port, each tile's
@@ -37,7 +38,7 @@ const SOURCE = trafficSource();
 /** The net made from the whole city: the routes on main. */
 const MAIN = trafficRoutes();
 const over = (ids: readonly string[]) => new TrafficLayers(INDEX, TABLE, new Map(ids.map((id) => [id, LAYERS.get(id)!])));
-/** No route lies within the traffic's range of here: the ring of content tiles alone. */
+/** Far off every point asked at (a synthetic route's box). */
 const FAR = 1e7;
 
 afterEach(() => {
@@ -85,7 +86,7 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     const wrong: string[] = [];
     let [asked, crossed, near] = [0, 0, 0];
     for (const t of INDEX.tiles) {
-      const ids = ring.wanted(FAR, FAR, [t.id]);
+      const ids = ring.nextTo([t.id]);
       const others = ids.filter((id) => id !== t.id).map((id) => LAYERS.get(id) as TrafficTile);
       setTrafficSource({ net: over(ids) });
       // The lanes of this tile's own pieces alone: what a reader without the ring would see.
@@ -116,7 +117,7 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     // The content round the start (the quay's chunks ghosts), its traffic ring, and the game's modules loaded over them.
     const registry = overRegistry();
     const ring = new TrafficRing(INDEX, TABLE);
-    const net = over(ring.wanted(START.x, START.z, registry.tilesIn()));
+    const net = over(ring.traffic(START.x, START.z, registry.tilesIn(), () => false, 0));
     setTrafficSource({ net });
     const { TRAFFIC_ROUTES } = (await import("../src/content/traffic")) as typeof Traffic;
     expect(TRAFFIC_ROUTES).toBe(net.routes);
@@ -147,8 +148,8 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
       const z = (Math.min(...t.chunks.map((c) => c.bounds.minZ)) + Math.max(...t.chunks.map((c) => c.bounds.maxZ))) / 2;
       const reach = (r: TrafficRoute) => Math.min(...r.points.map(([px, pz]) => Math.hypot(px - x, pz - z)));
       // No content tile: the closure of the routes in range alone.
-      const ghosts = new Set(ring.wanted(x, z, []));
-      const kept = new Set(ring.wanted(x, z, [], () => true));
+      const ghosts = new Set(ring.traffic(x, z, [], () => false, 0));
+      const kept = new Set(ring.traffic(x, z, [], () => true, 0));
       MAIN.forEach((r, i) => {
         const d = reach(r);
         if (d <= radius) routes++;
@@ -167,7 +168,7 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     let on = 0;
     for (const [x, z] of points)
       for (const content of [[], mapTilesWithin(INDEX, x, z, MAP_TILE_DRAW_RADIUS)]) {
-        const held = new Set(ring.wanted(x, z, content));
+        const held = new Set(ring.traffic(x, z, content, () => false, 0));
         const whole = (i: number) => ring.rows[i]!.tiles.every((t) => held.has(t));
         ring.rows.forEach((r, i) => {
           if (offBox(r.box, x, z) > radius) return;
@@ -190,8 +191,8 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     const from = rows.findIndex((r) => r.then !== undefined);
     const far = rows.findIndex((r) => r.tiles.every((t) => t.startsWith("9_") || t.startsWith("10_")));
     const [x, z] = [(rows[from]!.box[0] + rows[from]!.box[2]) / 2, (rows[from]!.box[1] + rows[from]!.box[3]) / 2];
-    const changed = (then: ReadonlyMap<number, number>) => new TrafficRing(INDEX, { ...(TABLE as object), routes: rows.map((r, i) => (then.has(i) ? { ...r, then: { route: then.get(i)!, s: 0 } } : r)) }).wanted(x, z, []);
-    const before = new Set(ring.wanted(x, z, []));
+    const changed = (then: ReadonlyMap<number, number>) => new TrafficRing(INDEX, { ...(TABLE as object), routes: rows.map((r, i) => (then.has(i) ? { ...r, then: { route: then.get(i)!, s: 0 } } : r)) }).traffic(x, z, [], () => false, 0);
+    const before = new Set(ring.traffic(x, z, [], () => false, 0));
     const oneStep = new Set(changed(new Map([[from, far]])));
     expect(rows[far]!.tiles.some((t) => before.has(t))).toBe(false);
     expect(rows[far]!.tiles.every((t) => oneStep.has(t))).toBe(true);
@@ -217,7 +218,7 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     let across = 0;
     for (const [x, z] of gridPoints())
       for (const content of [[], mapTilesWithin(INDEX, x, z, MAP_TILE_DRAW_RADIUS)]) {
-        const held = new Set(ring.wanted(x, z, content));
+        const held = new Set(ring.traffic(x, z, content, () => false, 0));
         const whole = (i: number) => ring.rows[i]!.tiles.every((t) => held.has(t));
         // The routes a vehicle drives round here: those in range and on along their `then` (W4).
         const driven = new Set<number>();
@@ -239,9 +240,9 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     const from = rows.findIndex((r) => r.then !== undefined);
     const on = rows[from]!.then!.route;
     const [x, z] = [(rows[from]!.box[0] + rows[from]!.box[2]) / 2, (rows[from]!.box[1] + rows[from]!.box[3]) / 2];
-    const before = new Set(ring.wanted(x, z, []));
+    const before = new Set(ring.traffic(x, z, [], () => false, 0));
     const turn = rows.findIndex((r) => r.tiles.some((t) => !before.has(t)));
-    const changed = new TrafficRing(INDEX, { ...(TABLE as object), routes: rows.map((r, i) => (i === on ? { ...r, links: [...(r.links ?? []), turn] } : r)) }).wanted(x, z, []);
+    const changed = new TrafficRing(INDEX, { ...(TABLE as object), routes: rows.map((r, i) => (i === on ? { ...r, links: [...(r.links ?? []), turn] } : r)) }).traffic(x, z, [], () => false, 0);
     expect(rows[turn]!.tiles.filter((t) => !changed.includes(t))).toEqual([]);
   });
 
@@ -254,12 +255,12 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     // Each listed tile's route far from every point asked at: the ring of the content alone.
     const row = (id: string, on: string): RouteRow => ({ id, use: "cars", street: id, length: 100, speed: 8, vehicles: 1, district: null, box: [FAR, FAR, FAR + 1, FAR + 1], tiles: [on] });
     const ring = new TrafficRing(index, { routes: ["1_0", "2_0", "3_0"].map((t) => row(`r${t}`, t)) });
-    expect(ring.wanted(0, 0, ["0_0"])).toEqual(["1_0"]);
-    expect(ring.wanted(0, 0, ["3_0"])).toEqual(["3_0"]);
+    expect(ring.nextTo(["0_0"])).toEqual(["1_0"]);
+    expect(ring.nextTo(["3_0"])).toEqual(["3_0"]);
   });
 
   it("brings a tile's traffic layer in with its content or alone, once, and one that failed when asked again", async () => {
-    const fail = new Set(["9_0.traffic"]);
+    const fail = new Set(["0_-1.traffic"]);
     const asked: string[] = [];
     const port: MapTilePort = {
       index: async () => INDEX,
@@ -270,22 +271,23 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
       },
       routes: async () => TABLE,
     };
-    const held = await openMapTiles(port, START);
-    const content = held.registry.toEnter(2800, 400);
-    const traffic = held.traffic.toEnter(2800, 400, [...held.registry.tilesIn(), ...content]);
+    // Opened east of the quay, whose ring (ADR-0115 B3c6d2: the calls' too) leaves out tiles of the start's.
+    const held = await openMapTiles(port, QUAY);
+    const content = held.registry.toEnter(START.x, START.z);
+    const traffic = held.traffic.toEnter(START.x, START.z, [...held.registry.tilesIn(), ...content]);
     expect(traffic.length).toBeGreaterThan(0);
     asked.length = 0;
-    await expect(enterMapTiles(held, port, content, traffic)).rejects.toThrow("map tiles not loaded: map tile 9_0: map/9_0.traffic.json: HTTP 503");
+    await expect(enterMapTiles(held, port, content, traffic)).rejects.toThrow("map tiles not loaded: map tile 0_-1: map/0_-1.traffic.json: HTTP 503");
     // The tile whose traffic failed stays out, content and all, and is named again; each layer was asked once.
-    expect([held.registry.has("9_0"), held.traffic.has("9_0")]).toEqual([false, false]);
+    expect([held.registry.has("0_-1"), held.traffic.has("0_-1")]).toEqual([false, false]);
     expect(new Set(asked).size).toBe(asked.length);
-    expect(held.registry.toEnter(2800, 400)).toEqual(["9_0"]);
-    expect(held.traffic.toEnter(2800, 400, INDEX.tiles.map((t) => t.id))).toEqual(["9_0"]);
+    expect(held.registry.toEnter(START.x, START.z)).toEqual(["0_-1"]);
+    expect(held.traffic.toEnter(START.x, START.z, INDEX.tiles.map((t) => t.id))).toEqual(["0_-1"]);
     fail.clear();
-    await enterMapTiles(held, port, ["9_0"], ["9_0"]);
+    await enterMapTiles(held, port, ["0_-1"], ["0_-1"]);
     expect(INDEX.tiles.every((t) => held.registry.has(t.id) && held.traffic.has(t.id))).toBe(true);
     expect(held.traffic.routes).toEqual(MAIN);
-    expect(mapTilesWithin(INDEX, START.x, START.z, MAP_TILE_DRAW_RADIUS).length).toBeLessThan(INDEX.tiles.length);
+    expect(mapTilesWithin(INDEX, QUAY.x, QUAY.z, MAP_TILE_DRAW_RADIUS).length).toBeLessThan(INDEX.tiles.length);
   });
 
   it("names a tile of the traffic alone again when its layer did not come, and brings it in when asked again", async () => {
@@ -298,20 +300,21 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
       },
       routes: async () => TABLE,
     };
-    const held = await openMapTiles(port, START);
-    // The routes in range of the quay, its content not asked for: their tiles' traffic alone.
+    // Opened east of the quay, whose ring (ADR-0115 B3c6d2: the calls' too) leaves out tiles of the start's.
+    const held = await openMapTiles(port, QUAY);
+    // The routes in range of the start, its content not asked for: their tiles' traffic alone.
     const ring = held.registry.tilesIn();
-    const alone = held.traffic.toEnter(2800, 400, ring);
+    const alone = held.traffic.toEnter(START.x, START.z, ring);
     expect(alone.length).toBeGreaterThan(1);
     expect(alone.some((id) => held.registry.has(id))).toBe(false);
     fail.add(`${alone[0]}.traffic`);
     await expect(enterMapTiles(held, port, [], alone)).rejects.toThrow(`map tiles not loaded: map tile ${alone[0]}: map/${alone[0]}.traffic.json: HTTP 503`);
     expect(held.traffic.has(alone[0]!)).toBe(false);
-    expect(held.traffic.toEnter(2800, 400, ring)).toEqual([alone[0]]);
+    expect(held.traffic.toEnter(START.x, START.z, ring)).toEqual([alone[0]]);
     fail.clear();
-    await enterMapTiles(held, port, [], held.traffic.toEnter(2800, 400, ring));
+    await enterMapTiles(held, port, [], held.traffic.toEnter(START.x, START.z, ring));
     expect(alone.every((id) => held.traffic.has(id))).toBe(true);
-    expect(held.traffic.toEnter(2800, 400, ring)).toEqual([]);
+    expect(held.traffic.toEnter(START.x, START.z, ring)).toEqual([]);
   });
 });
 
@@ -331,7 +334,7 @@ const rowOf = (r: Omit<TrafficRow, "box">) => ({ id: r.id, street: r.street, use
  * whole is the city's behind a trap: read freely till `watch` is called, noted in `reads` on any read after.
  */
 const ringNet = (at: { x: number; z: number }) => {
-  const ids = new TrafficRing(INDEX, TABLE).wanted(at.x, at.z, mapTilesWithin(INDEX, at.x, at.z, MAP_TILE_DRAW_RADIUS));
+  const ids = new TrafficRing(INDEX, TABLE).traffic(at.x, at.z, mapTilesWithin(INDEX, at.x, at.z, MAP_TILE_DRAW_RADIUS), () => false, 0);
   const ring = over(ids);
   const full = new TrafficLayers(INDEX, TABLE, LAYERS);
   let watching = false;
@@ -480,7 +483,7 @@ describe("the world's setup over the traffic's ring (ADR-0115 B3c6d1)", () => {
     const fit = (await import("../src/content/parked-fit")) as { byLane: typeof byLane };
     const walk = (await import("../src/content/crowd")) as { onCarLane: typeof onCarLane };
     watch();
-    const ids = new TrafficRing(INDEX, TABLE).wanted(NABRZEZE.x, NABRZEZE.z, mapTilesWithin(INDEX, NABRZEZE.x, NABRZEZE.z, MAP_TILE_DRAW_RADIUS));
+    const ids = new TrafficRing(INDEX, TABLE).traffic(NABRZEZE.x, NABRZEZE.z, mapTilesWithin(INDEX, NABRZEZE.x, NABRZEZE.z, MAP_TILE_DRAW_RADIUS), () => false, 0);
     const routeOf = new Map(MAIN.map((r, i) => [r.id, i]));
     const cut = ids.flatMap((id) => (LAYERS.get(id) as TrafficTile).pieces).filter((p) => !ring.whole(routeOf.get(p.route)!));
     expect(cut.length).toBeGreaterThan(2);
@@ -490,5 +493,83 @@ describe("the world's setup over the traffic's ring (ADR-0115 B3c6d1)", () => {
         walk.onCarLane(x + 0.7, z + 0.7);
       }
     expect(reads).toEqual([]);
+  });
+});
+
+/*
+ * The traffic's ring ahead of the player (ADR-0115 B3c6d2, k1583 D6): each tile it asks for comes `FETCH.seconds` late,
+ * as a fetch at the content's allowance does, while she drives at `FETCH.carSpeed`. Its own part (`TrafficRing.traffic`,
+ * the call's part of the ring takes nearly the whole map today, so it is left out here) reaches `LOAD_AHEAD` past the
+ * traffic's range, so every route a vehicle reads is whole by then: no ghost is read (each throws naming its tile), no
+ * vehicle is taken off the street in her sight, and the vehicles round her are the city's.
+ */
+
+/** Krakowskie Przedmieście west to east, then north: the tiles of Śródmieście's east come in on the way. */
+const DRIVE: Pt[] = [[512, 700], [512, 100]];
+
+/** Her place `d` m along `DRIVE`, and her heading. */
+const along = (d: number): { x: number; z: number; yaw: number } => {
+  for (let i = 1; i < DRIVE.length; i++) {
+    const [a, b] = [DRIVE[i - 1]!, DRIVE[i]!];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d <= l || i === DRIVE.length - 1) return { x: a[0] + (b[0] - a[0]) * Math.min(1, d / l), z: a[1] + (b[1] - a[1]) * Math.min(1, d / l), yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) };
+    d -= l;
+  }
+  throw new Error("off the drive");
+};
+
+/**
+ * A game of seed 3 at full traffic in the module graph loaded now, set up where `DRIVE` starts, she driving it at
+ * `FETCH.carSpeed` from ten, `tiles` told where she is before each step: every 30 steps, each vehicle within
+ * `SEEN_SHARE` of the traffic's range of her.
+ */
+const driveThrough = async (tiles: (x: number, z: number, step: number) => void = () => {}) => {
+  vi.resetModules();
+  const m0 = (await import("../src/content/district-m0")) as typeof M0;
+  const sim = (await import("../src")) as typeof city;
+  Object.assign(m0.PLAYER_SPAWN, { position: sim.ground(DRIVE[0]![0], DRIVE[0]![1], 0.05) });
+  const s = sim.Simulation.create({ seed: 3, crowd: "off", traffic: "high" });
+  const p = s.player()!;
+  const total = DRIVE.slice(1).reduce((sum, b, i) => sum + Math.hypot(b[0] - DRIVE[i]![0], b[1] - DRIVE[i]![1]), 0);
+  s.enqueue({ type: "wait", minutes: (600 - Math.floor((s.clock.seconds % 86400) / 60) + 1440) % 1440 });
+  const seen: string[] = [];
+  for (let k = 1; k <= Math.ceil((total / FETCH.carSpeed) * 60); k++) {
+    const at = along((k * FETCH.carSpeed) / 60);
+    p.position = sim.ground(at.x, at.z, 0.05);
+    p.yaw = at.yaw;
+    tiles(at.x, at.z, k);
+    s.step();
+    if (k % 30 !== 0) continue;
+    const near = [...s.world].filter((e) => e.vehicle && Math.hypot(e.position.x - at.x, e.position.z - at.z) < TRAFFIC_RANGE.high.radius * SEEN_SHARE);
+    seen.push(`${k}: ${near.map((e) => `${e.id}@${e.vehicle!.route}:${e.vehicle!.s.toFixed(3)}`).sort().join(" ")}`);
+  }
+  return seen;
+};
+
+describe("the traffic's ring ahead of the player (ADR-0115 B3c6d2)", () => {
+  it("brings each route in whole before a vehicle reads it, its tiles a fetch late, she driving at 50 m/s: the vehicles round her the city's (k1583 D6)", async () => {
+    const ring = new TrafficRing(INDEX, TABLE);
+    const content = (x: number, z: number) => mapTilesWithin(INDEX, x, z, MAP_TILE_LOAD_RADIUS);
+    const [x0, z0] = DRIVE[0]!;
+    const net = over(ring.traffic(x0, z0, content(x0, z0)));
+    const late: { id: string; at: number }[] = [];
+    const came: string[] = [];
+    const tiles = (x: number, z: number, step: number) => {
+      for (const id of ring.traffic(x, z, content(x, z), (i) => net.whole(i))) if (net.ask(id)) late.push({ id, at: step + FETCH.seconds * 60 });
+      for (const t of late.filter((t) => t.at <= step)) {
+        net.enter(t.id, LAYERS.get(t.id));
+        came.push(t.id);
+      }
+      late.splice(0, late.length, ...late.filter((t) => t.at > step));
+    };
+    setTrafficSource({ net });
+    const got = await driveThrough(tiles);
+    // Tiles came in on the way, a fetch late, and ghosts stayed (each would throw read).
+    expect(came.length).toBeGreaterThan(1);
+    expect(MAIN.filter((_, i) => !net.whole(i)).length).toBeGreaterThan(10);
+    setTrafficSource(SOURCE);
+    const want = await driveThrough();
+    expect(got).toEqual(want);
+    expect(want.filter((l) => l.split(" ").length > 5).length).toBeGreaterThan(10);
   });
 });

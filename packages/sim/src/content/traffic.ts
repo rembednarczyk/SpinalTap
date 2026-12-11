@@ -19,12 +19,10 @@ export const TRAFFIC_ROUTES: readonly TrafficRoute[] = net.routes;
 /**
  * The routes' rows of the table of routes, in the same order (ADR-0115 B3c6b2): plain data, every field of a route but
  * its geometry, and its points' box. The timetables, the patrols' beats and the traffic's look round the player read a
- * route's fields here, so over part of the tiles none of them reads a ghost; its points only on a route `routeWhole`.
+ * route's fields here, so over part of the tiles none of them reads a ghost; its points only on a whole route
+ * (the ring holds them whole ahead of the player, ADR-0115 B3c6d2).
  */
 export const TRAFFIC_ROWS: readonly TrafficRow[] = net.rows;
-
-/** Whether every tile of the route is in, so its geometry (points, stops, turns) is readable; always over the whole city. */
-export const routeWhole = (route: number): boolean => net.whole(route);
 
 /**
  * What a patrol's beat takes of each route besides its own fields (ADR-0115 B3c5c4, W1): its district and whether it
