@@ -2,8 +2,8 @@ import { type DriveInput, type VehicleModel, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import type { Entity } from "../src";
 import { GRAVITY, staticSag } from "../src/world/vehicle/body";
-import { bodyUnder } from "../src/world/vehicle/body-ground";
-import { add, toWorld, v3 } from "../src/world/vehicle/frame";
+import { SCRAPE, bodyUnder } from "../src/world/vehicle/body-ground";
+import { type Quat, type V3, add, fromYaw, qmul, scale, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, mountOf, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
 import { bumpyGround, type Lying } from "../src/world/vehicle/run-over";
@@ -53,6 +53,65 @@ describe("a car driven nose first off a ledge (G-1198 round 2)", () => {
   });
 });
 
+/** The middle of three (a seed's median, CLAUDE.md: a threshold of a simulation over three seeds). */
+const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[1]!;
+
+/** Its up farther off the vertical than friction holds a floor on a slope (atan `SCRAPE`, 27°). */
+const PAST_FRICTION = 1 / Math.hypot(1, SCRAPE);
+
+/** It rests on its body alone (G-1204): its wheels in the air, its floor tipped past `PAST_FRICTION`, still, not being turned. */
+const perched = (car: CarState): boolean =>
+  car.wheels.every((w) => w.contact === null) &&
+  toWorld(car.q, v3(0, 1, 0)).y < PAST_FRICTION &&
+  !car.righting &&
+  Math.hypot(car.vel.x, car.vel.y, car.vel.z) < 0.1 &&
+  Math.hypot(car.ang.x, car.ang.y, car.ang.z) < 0.1;
+
+describe("a car perched on a ledge's edge on its floor tipped past what friction holds (G-1204)", () => {
+  // The edge in its floor pushed it up along the ground's normal, the friction of a level floor across
+  // it: a hatchback hung on a 1.5 m ledge at 45° with its wheels in the air until turned upright. At
+  // throttle 0.5 its bumper on the lower floor and its floor on the edge hold it at 35° (a ladder on
+  // two points, each with `SCRAPE`, holds there); at 0.35 it comes down onto a wheel.
+  it("off a 1.5 m ledge, a hatchback does not rest on its floor's edge with its wheels in the air for 2 s", () => {
+    const g: CarGround = { heightAt: (_x, z) => (z > EDGE ? -1.5 : 0) };
+    const longest = [-0.3, 0, 0.3].map((yaw) => {
+      const car = newCar("hatchback", 0, 0, 0, yaw);
+      for (const w of car.wheels) w.compression = staticSag(vehicleSpec("hatchback"));
+      let [run, most] = [0, 0];
+      for (let i = 0; i < 60 * 10; i++) {
+        driveCar(car, i < 60 ? { ...HELD, throttle: 0.35 } : HELD, g, DT);
+        run = perched(car) ? run + 1 : 0;
+        most = Math.max(most, run);
+      }
+      return most * DT;
+    });
+    expect(median(longest), longest.map((s) => s.toFixed(2)).join(", ")).toBeLessThan(2);
+  });
+
+  // The pattern alone, a block on a slope: a car on its roof on a flight of stairs steeper than
+  // atan(`SCRAPE`) lies on the steps' edges only, and slides down them.
+  it("a car on its roof on 36° stairs slides down them within 2 s at any heading", () => {
+    const STEP = { rise: 0.18, run: 0.25 } as const;
+    const spec = vehicleSpec("sedan");
+    const slope = Math.atan2(STEP.rise, STEP.run);
+    const turn = (a: V3, angle: number): Quat => ({ w: Math.cos(angle / 2), x: a.x * Math.sin(angle / 2), y: a.y * Math.sin(angle / 2), z: a.z * Math.sin(angle / 2) });
+    const moved = [-0.3, 0, 0.3].map((yaw) => {
+      const along = v3(Math.sin(yaw), 0, Math.cos(yaw));
+      const g: CarGround = { heightAt: (x, z) => STEP.rise * Math.floor((x * along.x + z * along.z) / STEP.run) };
+      const car = newCar("sedan", 0, 0, 0, yaw);
+      // On its roof, its nose up the stairs, its roof on the line of the steps' edges.
+      car.q = qmul(turn(v3(along.z, 0, -along.x), -slope), qmul(turn(along, Math.PI), fromYaw(yaw)));
+      const n = v3(-along.x * Math.sin(slope), Math.cos(slope), -along.z * Math.sin(slope));
+      const roof = 2 * spec.half.y - spec.comHeight;
+      car.pos = add(scale(along, 4 * Math.cos(slope)), add(v3(0, 4 * Math.sin(slope), 0), scale(n, roof + 0.005)));
+      const from = { ...car.pos };
+      for (let i = 0; i < 60 * 2; i++) driveCar(car, HELD, g, DT);
+      return (from.x - car.pos.x) * along.x + (from.z - car.pos.z) * along.z;
+    });
+    expect(median(moved), moved.map((m) => m.toFixed(2)).join(", ")).toBeGreaterThan(0.5);
+  });
+});
+
 describe("a van perched nose first on the edge of a 2.5-3.5 m ledge (G-1233)", () => {
   // Its rear wheel's ray slid off the edge with the wheel still on it and found the top again deep in
   // the stroke: the spring gave back what it never took in, a rock a second, never still to be turned.
@@ -86,8 +145,6 @@ describe("a car standing on someone lying, who gets up (G-1233, verifier of #160
   });
 });
 
-/** The middle of three (a seed's median, CLAUDE.md: a threshold of a simulation over three seeds). */
-const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[1]!;
 
 /**
  * A `model` with wheel `wheel` on a 0.3 m block reaching `half` m each way of it (its floor on the
