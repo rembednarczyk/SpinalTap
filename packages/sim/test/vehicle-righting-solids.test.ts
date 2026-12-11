@@ -192,3 +192,34 @@ describe("a car turned off a 0.3 m ridge along under its floor (G-1203 round 2)"
     expect(median(runs.map((r) => r.floor)), at).toBeLessThanOrEqual(0);
   });
 });
+
+/*
+ * A car held still half in a wall (G-1210): set down by its turn and held there till its driver's pedal
+ * (`setDown`), its parking anchor (`holdStill`) stayed where it stood in the wall. Pushed out after each
+ * step (`collideSolids`), it was drawn back in by the anchor at the next: set down through a murek, 0.9 m
+ * in and out every step for good.
+ */
+describe("a car set down by its turn half in a wall (G-1210)", () => {
+  // The three seeds: how far the wall reaches into its side (m).
+  const DEPTHS = [0.1, 0.2, 0.3];
+
+  it("with its driver at no pedal, it is pushed out once and stays out", () => {
+    const spec = vehicleSpec("sedan");
+    const pushes = DEPTHS.map((depth) => {
+      const ctx = worldOf(() => 0, [{ box: [spec.half.x - depth, -10, 5, 10, 10] }]);
+      const g = worldGround(ctx);
+      const car = newCar("sedan", AT.x, 0, AT.z, 0);
+      for (const w of car.wheels) w.compression = staticSag(spec);
+      car.rightings = { n: 1, stood: 0 };
+      let late = 0;
+      for (let i = 0; i < 60; i++) {
+        driveCar(car, HELD, g, DT);
+        const before = { ...car.pos };
+        collideSolids(ctx, car);
+        if (i >= 30) late += Math.hypot(car.pos.x - before.x, car.pos.z - before.z);
+      }
+      return late;
+    });
+    expect(median(pushes), pushes.map((p) => p.toFixed(3)).join(", ")).toBeLessThan(0.01);
+  });
+});

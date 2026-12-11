@@ -56,6 +56,36 @@ describe("a car driven nose first off a ledge (G-1198 round 2)", () => {
 /** The middle of three (a seed's median, CLAUDE.md: a threshold of a simulation over three seeds). */
 const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[1]!;
 
+/**
+ * A `model` driven nose first at a light throttle for a second off a 1.5 m ledge, the ground falling
+ * `slope` per metre towards it, then 19 s with its driver at no pedal: its turns upright, whether it
+ * stands on its wheels at the end, and how far it gets from there (`away`).
+ */
+const offTheSlope = (model: VehicleModel, slope: number) => {
+  const g: CarGround = { heightAt: (_x, z) => -slope * z - (z > EDGE ? 1.5 : 0) };
+  const car = newCar(model, 0, 0, 0, 0);
+  for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
+  let turns = 0;
+  for (let i = 0; i < 60 * 20; i++) {
+    const turning = car.righting !== undefined;
+    driveCar(car, i < 60 ? { ...HELD, throttle: 0.2 } : HELD, g, DT);
+    if (!turning && car.righting) turns++;
+  }
+  return { turns, stands: standing(car) ? 1 : 0, away: away(car, g) };
+};
+
+describe("a car turned upright by a ledge on ground falling towards it (G-1210)", () => {
+  // The seeds: the ground's fall, 2-3% (the city's at 70,-50). Set down 0.4-0.7 m from the edge, its
+  // driver at no pedal, it rolled over the edge again and was turned again.
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s is turned upright once, stands on its wheels with its driver at no pedal, and drives away", (model) => {
+    const runs = [0.02, 0.025, 0.03].map((slope) => offTheSlope(model, slope));
+    const at = runs.map((r) => `${r.turns} turns, stands ${r.stands}, ${r.away.toFixed(1)} m`).join("; ");
+    expect(median(runs.map((r) => r.turns)), at).toBe(1);
+    expect(median(runs.map((r) => r.stands)), at).toBe(1);
+    expect(median(runs.map((r) => r.away)), at).toBeGreaterThan(3);
+  });
+});
+
 /** Its up farther off the vertical than friction holds a floor on a slope (atan `SCRAPE`, 27°). */
 const PAST_FRICTION = 1 / Math.hypot(1, SCRAPE);
 

@@ -8,6 +8,7 @@ import { type Collider, closestXZ, colliderTop, outlineOverlaps, pushCircleOut }
 import { type V3, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
 import { DRIVE_OVER, restOf, roofOf } from "./body";
 import { driveModeOf } from "./drive-mode";
+import { setDown } from "./righting";
 import type { CarState } from "./state";
 import { isLying } from "./run-over";
 import { type Contact, RUN_OVER, strikeBody } from "./strike";
@@ -113,6 +114,16 @@ const solidIn = (ctx: SimContext, outline: readonly { x: number; z: number }[], 
 };
 
 /**
+ * The car moved `d` aside by a wall's or a vehicle's push. Held where its turn set it down (`setDown`,
+ * G-1210), its parking anchor goes along: left in the wall, it drew the car back in at every step (set
+ * down through a murek, 0.9 m in and out each step for good). A braked car's anchor stays, as before.
+ */
+const pushAside = (car: CarState, d: V3): void => {
+  car.pos = v3(car.pos.x + d.x, car.pos.y, car.pos.z + d.z);
+  if (car.hold && setDown(car)) car.hold = v3(car.hold.x + d.x, car.hold.y, car.hold.z + d.z);
+};
+
+/**
  * The body against the solids (ADR-0097 §2.7): each circle pushed out of the colliders near it
  * whose height spans the body's; the car moved by the largest push, and its velocity into the
  * wall taken out (a little bounce kept). Returns the speed lost into the walls (m/s).
@@ -136,7 +147,7 @@ export const collideSolids = (ctx: SimContext, car: CarState): number => {
   const p = length(push);
   car.scrape = 0;
   if (p < 1e-6) return 0;
-  car.pos = v3(car.pos.x + push.x, car.pos.y, car.pos.z + push.z);
+  pushAside(car, push);
   const n = scale(push, 1 / p);
   const into = dot(car.vel, n);
   // Along the wall: the body's slide on it, heard as a scrape (22.11).
@@ -173,7 +184,7 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
       if (!best || depth > best.depth) best = { n, depth };
     }
     if (!best) continue;
-    car.pos = v3(car.pos.x + best.n.x * best.depth, car.pos.y, car.pos.z + best.n.z * best.depth);
+    pushAside(car, scale(best.n, best.depth));
     const into = dot(car.vel, best.n);
     if (into < 0) {
       car.vel = sub(car.vel, scale(best.n, into * (1 + BOUNCE)));
