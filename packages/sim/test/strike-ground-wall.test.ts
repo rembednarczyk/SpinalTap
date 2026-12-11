@@ -15,7 +15,8 @@ import { teleportPlayer } from "./helpers";
  * A body thrown down into the ground does not land on the ground's crown over it (G-1213). Down the stairs from
  * Alchemia's square to the corridor at P-1's level (a vault under the square, ADR-0071 stage 4) it flies on through
  * the door at the stairs' foot onto the corridor's floor, not up onto the square 4.5 m over it; into a pit with
- * sheer sides and no solid down them it meets the far side as a wall, not landing on its crown.
+ * sheer sides and no solid down them it meets the far side as a wall, not landing on its crown. Under the street the
+ * vault's floor is the earth under its rooms: over a doorway's sill too thin for a foot the body lies on the sill, not in it.
  */
 
 const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
@@ -89,6 +90,23 @@ describe("a body thrown down the stairs to the corridor at Alchemia's P-1 level 
     // From up the ramp at 100 km/h, in under the cover with its crown a hair under the cover's underside: down to P-1's floor.
     const ps = north(-5, "forward", 100, [115, 116, 117]);
     expect(median(ps.map((p) => p.rest.at.z)), `forward 100 km/h: ${say(ps)}`).toBeGreaterThan(20);
+  });
+});
+
+describe("a body thrown down the stairs of Shinsekai A's metro pavilion (G-1213)", () => {
+  const sim = Simulation.create({ seed: 1, crowd: "off", traffic: "off" });
+  teleportPlayer(sim, ground(74, 16.9));
+  sim.step();
+  const world = strikeWorld({ streamer: sim.streamer, world: sim.world } as unknown as SimContext);
+
+  it("slides over the doorway's sill onto the stairs, not into the earth under the platform (median of seeds 201..203)", () => {
+    // West into the pavilion, down its stairs to the landing at -3.19 and through the doorway (a sill 0.25 m wide) to the flight down.
+    const [dx, dz] = [Math.cos((9 * Math.PI) / 8), Math.sin((9 * Math.PI) / 8)];
+    for (const kind of ["forward", "wrap"] as const) {
+      const ps = [201, 202, 203].map((seed) => throwFrom(world, { x: 81.8, y: sinkHeightAt(sim.streamer.ground, 81.8, 19.1, Infinity), z: 19.1 }, dx, dz, kind, 40, seed));
+      // The platform at the flight's foot is at -8.49, the vault's floor under the stairs and the track bed at -10.09.
+      expect(median(ps.map((p) => p.rest.at.y - LYING)), `${kind} 40 km/h: ${say(ps)}`).toBeGreaterThan(-8.5);
+    }
   });
 });
 

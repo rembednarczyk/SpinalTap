@@ -69,15 +69,19 @@ export const driveHeightAt = (g: GroundField, x: number, z: number, from = Infin
  * P-1's covered ramp, landed on the square over it, metres higher. In a vault (ADR-0071 stage 4) the vault's floor as
  * feet's (`GroundField.heightAt`, reaching up a step from `from`, as to a bridge's deck); over a set piece's own floor the
  * terrain over it is its floor only within `from` itself, as a solid's top within its reach (`strikeWorld`). The slabs
- * and steps over those floors are solids, the throw's own.
+ * and steps over those floors are solids, the throw's own. `seen.vault` tells the throw it got a vault's floor, under a
+ * metro's stairs the earth metres under its rooms, so it feels a thin top's foothold beside it, as feet do (`strikeWorld`).
  */
-export const sinkHeightAt = (g: GroundField, x: number, z: number, from = Infinity): number => {
+export const sinkHeightAt = (g: GroundField, x: number, z: number, from = Infinity, seen?: { vault: boolean }): number => {
+  if (seen) seen.vault = false;
   if (ownFloorAt(x, z) !== null) return floorOf(g, x, z, from - STEP, -Infinity);
   const floor = floorOf(g, x, z, from, -Infinity);
   if (from === Infinity) return floor;
   const grid = g.gridAt(x, z);
   const vault = g.heightAt(x, z, from + STEP);
-  return vault < (grid === null ? 0 : terrainHeightAt(grid, x, z)) ? vault : floor;
+  if (vault >= (grid === null ? 0 : terrainHeightAt(grid, x, z))) return floor;
+  if (seen) seen.vault = true;
+  return vault;
 };
 
 /**
