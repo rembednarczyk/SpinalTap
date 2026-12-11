@@ -7,6 +7,18 @@ import { furnitureNear } from "../src/content/furniture-index";
 import { distanceToPiece } from "../src/content/lublin/furniture";
 import { projectOn } from "../src/content/traffic";
 import { pointAt } from "../src/content/traffic-lane";
+import { carParkBox } from "../src/content/lublin/car-parks";
+import { chainsNear } from "../src/content/lublin/roads";
+import { pairSegmentDistance } from "../src/content/parked-geometry";
+import { nearRing } from "../src/content/parked-cars";
+import { KERB_LINE_REACH, bayStreets, kerbCars, kerbStreets } from "../src/content/parked-kerb";
+import { bodyOf } from "@seki/core";
+import { chainsAmong, polylineLength } from "../src/content/lublin/roads";
+import { ParkedClash } from "../src/content/parked-clash";
+import { JUNCTION_CLEAR, KERB_BAY, KERB_NUDGE, KERB_SLIDE, KERB_TAKEN, fits, hash, modelAt } from "../src/content/parked-fit";
+import { type ParkingLot, PARKING_LOTS, bodyInLot, inLot } from "../src/content/parked-lots";
+import { chunkOf, inKerbPark } from "../src/content/parked-street-rules";
+import { KERB_ROOM, laneOffset, offsetLine, roadHalfWidth, turnedRound } from "../src/content/traffic-net";
 
 type P = { readonly x: number; readonly z: number };
 
@@ -117,5 +129,82 @@ describe("cars of a kerb car park by the furniture and the footway past its kerb
     const ring = ringOf("w227679486");
     const cars = carsIn(ring);
     for (const c of cars) for (const q of corners(c, 0.1)) expect(inRing(q, ring), `${c.model} ${c.x},${c.z} corner`).toBe(true);
+  });
+});
+
+describe("the streets the cars by the kerb and on Plac Zamkowy keep to, from their pieces near (ADR-0115 B3c6c)", () => {
+  it("finds a kerb car park's streets as the whole streets near it, and keeps the square's bays off its ring as the whole ring", () => {
+    // Each kerb car park's car roads with an axis within 16 m of its outline (`BAY_REACH`), as the whole chains near gave them.
+    const parks = [...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).map((p) => [p.id, p])).values()].filter((p) => ["street_side", "lane", "half_on_kerb"].includes(p.kind));
+    let streets = 0;
+    for (const p of parks) {
+      const ring = Array.from({ length: p.outline.length / 2 }, (_, i): [number, number] => [p.outline[2 * i]!, p.outline[2 * i + 1]!]);
+      const box = carParkBox(p);
+      const want = chainsNear(box, 16).filter((c) => c.use === "cars" && ring.some(([x, z]) => projectOn(c.points, x, z).d < 16));
+      expect(bayStreets({ ring, box }).map((c) => c.id), p.id).toEqual(want.map((c) => c.id));
+      streets += want.length;
+    }
+    expect(parks.length).toBeGreaterThan(10);
+    expect(streets).toBeGreaterThan(parks.length);
+    // The square's bays: a lattice over it, near its ring as the whole chains named so were.
+    const square = { minX: 712, maxX: 762, minZ: 188, maxZ: 300 };
+    const whole = chainsNear(square, 4.5).filter((c) => c.name === "Plac Zamkowy");
+    let near = 0;
+    for (let x = square.minX - 3; x < square.maxX + 3; x += 0.9) {
+      for (let z = square.minZ - 3; z < square.maxZ + 3; z += 0.9) {
+        const want = whole.some((c) => c.points.some((q, i) => i > 0 && pairSegmentDistance(x, z, c.points[i - 1]!, q) < 4.5));
+        expect(nearRing(x, z), `${x}, ${z}`).toBe(want);
+        if (want) near++;
+      }
+    }
+    expect(near).toBeGreaterThan(500);
+  });
+
+  it("lays every lot's kerb cars as the whole streets laid them", () => {
+    const kerbed = (c: { use: string; kind: string }) => c.use === "cars" && ["residential", "tertiary", "unclassified"].includes(c.kind);
+    // The kerb cars of a lot as before B3c6c, written out: the whole chains its chunks list, their kerb lines whole.
+    const whole = (lot: ParkingLot): ParkedCar[] => {
+      const out: ParkedCar[] = [];
+      const laid = new ParkedClash();
+      for (const c of chainsAmong(lot.chunks)) {
+        if (!kerbed(c)) continue;
+        const len = polylineLength(c.points);
+        for (const st of [c, turnedRound(c)]) {
+          const turned = c.oneway && st !== c;
+          const half = roadHalfWidth(st, 1);
+          if (half < KERB_ROOM) continue;
+          const kerb = offsetLine(st.points, Math.max(half - 1.15, laneOffset(half) + 2.2));
+          for (let s = JUNCTION_CLEAR; s < len - JUNCTION_CLEAR; s += KERB_BAY) {
+            const p = pointAt(kerb, s);
+            if (!inLot(lot, p.x, p.z) || hash(p.x, p.z, 1) / 0x100000000 >= KERB_TAKEN) continue;
+            const yaw = turned ? Math.atan2(-p.tx, -p.tz) : Math.atan2(p.tx, p.tz);
+            const model = bodyOf(modelAt(p.x, p.z), hash(p.x, p.z, 2));
+            const car = (q: P): ParkedCar => ({ chunk: chunkOf(q.x, q.z), x: Math.round(q.x * 100) / 100, y: 0, z: Math.round(q.z * 100) / 100, yaw: Math.round(yaw * 1000) / 1000, model, tint: hash(p.x, p.z, 2) });
+            const spot = KERB_SLIDE.flatMap((a) => KERB_NUDGE.map((d) => ({ x: p.x + p.tx * a + p.tz * d, z: p.z + p.tz * a - p.tx * d }))).find((q) => {
+              const k = car(q);
+              return !inKerbPark(q.x, q.z) && bodyInLot(lot, k.x, k.z, k.yaw, model) && fits(k.x, k.z, k.yaw, model, c.id) && !laid.clashes(q, k);
+            });
+            if (spot === undefined) continue;
+            out.push(car(spot));
+            laid.add(out.at(-1)!);
+          }
+        }
+      }
+      return out;
+    };
+    const lots = PARKING_LOTS();
+    // A lot's side streets: of those its chunks name, every one with a segment within a kerb line's reach of it, and no other.
+    for (const l of lots) {
+      const got = kerbStreets(l).map((c) => c.id);
+      const named = chainsAmong(l.chunks).filter(kerbed);
+      // A segment's box off the lot's (a segment within the reach has its box within it).
+      const gap = (a: readonly number[], b: readonly number[]) => Math.max(l.box.minX - Math.max(a[0]!, b[0]!), Math.min(a[0]!, b[0]!) - l.box.maxX, l.box.minZ - Math.max(a[1]!, b[1]!), Math.min(a[1]!, b[1]!) - l.box.maxZ);
+      const near = named.filter((c) => c.points.some((q, i) => i > 0 && gap(c.points[i - 1]!, q) < KERB_LINE_REACH));
+      expect(got.filter((id) => !named.some((c) => c.id === id)), `${l.slot}`).toEqual([]);
+      expect(near.map((c) => c.id).filter((id) => !got.includes(id)), `${l.slot}`).toEqual([]);
+    }
+    const want = lots.map(whole);
+    expect(lots.map(kerbCars)).toEqual(want);
+    expect(want.flat().length).toBeGreaterThan(15);
   });
 });

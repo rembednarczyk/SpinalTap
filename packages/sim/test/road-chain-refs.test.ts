@@ -4,7 +4,10 @@ import { JOIN, arcOf, chainRefs, kerbLine, kerbOffset, kerbed, piecesOf, placedC
 import { ROAD_CHAINS, type RoadChain } from "../src/content/lublin/roads";
 import type { LublinChunkData } from "../src/content/lublin/types";
 import { chainIdsOf, projectOn, trafficLanes } from "../src/content/traffic";
-import { offsetLine } from "../src/content/traffic-net";
+import { offsetLine, pointAt } from "../src/content/traffic-net";
+import { type LinePoint, type LocalChain, localChainsNear } from "../src/content/lublin/chain-pieces";
+import { PARKING_LOTS } from "../src/content/parked-lots";
+import { KERB_LINE_REACH } from "../src/content/parked-kerb";
 // The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
 const TRAFFIC_LANES = trafficLanes();
 
@@ -81,13 +84,14 @@ describe("the streets' chains by id and their pieces by linear reference (ADR-01
       expect(ref.s0, at).toBe(arcOf(chain.points)[ref.at]);
       expect(ref.half, at).toEqual([roadHalfWidth(chain, 1), roadHalfWidth(turnedRound(chain), 1)]);
       expect(ref.left, at).toBe(roadHalfWidth(chain, -1));
-      // Its first point lies at `s0` and its last a piece's length on, along the chain or against it; a joined end within `JOIN`.
+      // Its lower end lies at `s0` and its upper end a piece's length on: its first point and its last, or its last and its first
+      // when it runs against the chain; a joined end within `JOIN`.
       const pts = pointsOf(st.line);
       const len = polylineLength(pts);
-      const end = ref.s0 + (ref.reversed ? -len : len);
+      const [start, end] = ref.reversed ? [ref.s0 + len, ref.s0] : [ref.s0, ref.s0 + len];
       const s = (p: readonly [number, number]) => projectOn(chain.points, p[0], p[1]).s;
       const near = (got: number, want: number) => Math.min(Math.abs(got - want), Math.abs(got - want + ref.length), Math.abs(got - want - ref.length));
-      expect(near(s(pts[0]!), ref.s0), `${at}: start`).toBeLessThan(JOIN + 0.01);
+      expect(near(s(pts[0]!), start), `${at}: start`).toBeLessThan(JOIN + 0.01);
       expect(near(s(pts[pts.length - 1]!), end), `${at}: end`).toBeLessThan(JOIN + 0.01);
       expect(end, at).toBeGreaterThanOrEqual(-JOIN);
       expect(end, at).toBeLessThanOrEqual(ref.length + JOIN);
@@ -107,7 +111,7 @@ describe("the streets' chains by id and their pieces by linear reference (ADR-01
       const at = `${chunk.id} ${st.name}`;
       const pts = pointsOf(st.line);
       // The chain's points from the piece's lower end to its upper end are the piece's own, but for a joined end (`head`).
-      const lo = ref.reversed ? ref.at - (pts.length - 1) : ref.at;
+      const lo = ref.at;
       const hi = lo + pts.length - 1;
       const own = ref.reversed ? [...pts].reverse() : pts;
       expect(chain.points.slice(lo, hi + 1), at).toEqual([ref.head ?? own[0]!, ...own.slice(1)]);
@@ -132,5 +136,67 @@ describe("the streets' chains by id and their pieces by linear reference (ADR-01
   it("lays the kerb lines as the traffic's `offsetLine` does, to the bit", () => {
     for (const c of ROAD_CHAINS) for (const off of [-3.8, 2.2, 6.6]) expect(kerbLine(c.points, off), c.id).toEqual(offsetLine(c.points, off));
   });
-});
 
+  it("reads a street from its pieces near a place as the whole chain reads it (ADR-0115 B3c6c)", () => {
+    // Each lot's view (the pieces within a kerb line's reach of its box) and the whole chain's, against the chain itself:
+    // the same segment (its way to the bit) and the same point but for the last bits of a measure added up another way.
+    const close = (got: LinePoint, want: LinePoint): boolean =>
+      got.tx === want.tx && got.tz === want.tz && Math.abs(got.x - want.x) < 1e-9 && Math.abs(got.z - want.z) < 1e-9;
+    const near = (b: { minX: number; maxX: number; minZ: number; maxZ: number }, p: LinePoint, r: number): boolean =>
+      p.x > b.minX - r && p.x < b.maxX + r && p.z > b.minZ - r && p.z < b.maxZ + r;
+    const counts = { axis: 0, kerb: 0, past: 0, nearest: 0 };
+    const views = PARKING_LOTS().map((lot) => ({ box: lot.box, chains: localChainsNear(lot.box, KERB_LINE_REACH) }));
+    // The kerb cars' reach: every kerb line's point within it of its chain's axis (its offset, and the centimetre it is rounded to).
+    const offsets = ROAD_CHAINS.filter(kerbed).flatMap((c) => [kerbOffset(roadHalfWidth(c, 1)), kerbOffset(roadHalfWidth(turnedRound(c), 1))]);
+    expect(Math.max(...offsets)).toBeGreaterThan(4);
+    expect(Math.max(...offsets) + 0.01).toBeLessThanOrEqual(KERB_LINE_REACH);
+    for (const chain of ROAD_CHAINS) {
+      const len = polylineLength(chain.points);
+      const xs = chain.points.map((p) => p[0]);
+      const zs = chain.points.map((p) => p[1]);
+      const whole = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+      const all = localChainsNear(whole, 1).find((c) => c.id === chain.id)!;
+      expect(all.pieces.length, chain.id).toBeGreaterThan(0);
+      const lines = kerbed(chain)
+        ? [false, true].map((back) => {
+            const off = kerbOffset(roadHalfWidth(back ? turnedRound(chain) : chain, 1));
+            return { back, off, pts: offsetLine(back ? turnedRound(chain).points : chain.points, off) };
+          })
+        : [];
+      const check = (view: LocalChain, box: typeof whole, r: number): void => {
+        for (let s = -1; s < len + 3; s += 2.3) {
+          const want = pointAt(chain.points, s);
+          const got = view.at(s);
+          // Where the chain runs within the reach of the box, its pieces there are read.
+          if (got) expect(close(got, want), `${chain.id} ${s}`).toBe(true);
+          else expect(near(box, want, r - 1e-6), `${chain.id} ${s}`).toBe(false);
+          if (got) counts.axis++;
+          else counts.past++;
+          for (const k of lines) {
+            const w = pointAt(k.pts, s);
+            const g = view.kerbAt(k.back, k.off, s);
+            if (g) expect(close(g, w), `${chain.id} ${k.back} ${s}`).toBe(true);
+            else expect(near(box, w, r - 0.02), `${chain.id} ${k.back} ${s}`).toBe(false);
+            if (g) counts.kerb++;
+          }
+        }
+      };
+      check(all, whole, 1);
+      for (const v of views) {
+        const c = v.chains.find((l) => l.id === chain.id);
+        if (c) check(c, v.box, KERB_LINE_REACH);
+      }
+      // The nearest point of the whole chain, from every side of it.
+      for (let i = 0; i < 24; i++) {
+        const x = whole.minX - 15 + ((whole.maxX - whole.minX + 30) * ((i * 7) % 24)) / 23;
+        const z = whole.minZ - 15 + ((whole.maxZ - whole.minZ + 30) * ((i * 5) % 24)) / 23;
+        const want = projectOn(chain.points, x, z);
+        const got = all.nearest(x, z);
+        expect([got.d, got.side], `${chain.id} ${x},${z}`).toEqual([want.d, want.side]);
+        expect(Math.abs(got.s - want.s), `${chain.id} ${x},${z}`).toBeLessThan(1e-9);
+        counts.nearest++;
+      }
+    }
+    for (const [what, n] of Object.entries(counts)) expect(n, what).toBeGreaterThan(1000);
+  });
+});

@@ -1,12 +1,11 @@
 import { VEHICLE_SIZE, type VehicleModel, pointInPairRingEvenOdd } from "@seki/core";
-import { CAR_PARKS_LISTED, KERB_PARKS_LISTED } from "./lublin/car-parks";
+import { KERB_PARK_KINDS } from "./lublin/car-parks";
+import { type LocalChain, localChainsNear } from "./lublin/chain-pieces";
 import { type Box, chunksNearPoint, perChunk } from "./lublin/chunk-reach";
 import { MAP_REACH } from "./lublin/map-chunks";
-import { type Pt, type RoadChain, chainsNear, surfacesAt } from "./lublin/roads";
+import { type Pt, surfacesAt } from "./lublin/roads";
 import type { LublinChunkData } from "./lublin/types";
 import { pairSegmentDistance, segmentsGap } from "./parked-geometry";
-import { pointAt, projectOn } from "./traffic-lane";
-import { roadHalfWidth } from "./traffic-reach";
 
 /**
  * The rules of the road a parked car keeps (the Polish code, PoRD), each read from the chunks near
@@ -14,7 +13,9 @@ import { roadHalfWidth } from "./traffic-reach";
  * the car parks the map draws and the carriageways of the other streets. They read no list of the
  * whole city: a car laid in a map tile reads the content of the chunks within a rule's reach of it.
  * Pattern: Spatial Partition (Nystrom, "Game Programming Patterns") over the chunks' bounds, with
- * the reach a listed item lies past its chunk pinned by a test (as `BUILDING_OVERHANG`).
+ * the reach a listed item lies past its chunk pinned by a test (as `BUILDING_OVERHANG`). The streets
+ * are the pieces of their chains near the car with their linear references (`chain-pieces.ts`,
+ * ADR-0115 B3c6c), never a whole street's chunks.
  */
 
 const pointBox = (x: number, z: number): Box => ({ minX: x, maxX: x, minZ: z, maxZ: z });
@@ -71,47 +72,40 @@ export const clearOfZebras = (x: number, z: number, yaw: number, model: VehicleM
  * width is off that street's carriageway.
  */
 export const CARRIAGEWAY_REACH = 10;
-/** Each car road's carriageway reach right and left of its axis (m), read once off its width (ADR-0080). */
-const CARRIAGEWAY = new WeakMap<RoadChain, readonly [number, number]>();
-const carriageway = (c: RoadChain): readonly [number, number] => {
-  let r = CARRIAGEWAY.get(c);
-  if (!r) {
-    r = [roadHalfWidth(c, 1), roadHalfWidth(c, -1)];
-    CARRIAGEWAY.set(c, r);
-  }
-  return r;
-};
 /** The widest a parked car is (m), half of it the most `offOtherRoads` adds to a carriageway's reach. */
 const WIDEST = Math.max(...Object.values(VEHICLE_SIZE).map((s) => s.width));
 /** Edge of the cells the car roads near a point are kept by (m). */
 const ROAD_CELL = 16;
-const ROADS = new Map<number, readonly RoadChain[]>();
-/** The car roads with a point within `CARRIAGEWAY_REACH` and a car's half width of the 16 m cell of (x, z), in `ROAD_CHAINS`' order. */
-const carRoadsNear = (x: number, z: number): readonly RoadChain[] => {
+const ROADS = new Map<number, readonly LocalChain[]>();
+/**
+ * The car roads with a piece within `CARRIAGEWAY_REACH` and a car's half width of the 16 m cell of (x, z), in the city's
+ * order, each with its pieces there: a road nearer a point of the cell than its carriageway's reach and the car's half
+ * width has its nearest segment among them.
+ */
+const carRoadsNear = (x: number, z: number): readonly LocalChain[] => {
   const [cx, cz] = [Math.floor(x / ROAD_CELL), Math.floor(z / ROAD_CELL)];
   const k = (cx + 2048) * 4096 + (cz + 2048);
   let found = ROADS.get(k);
   if (!found) {
     const box = { minX: cx * ROAD_CELL, maxX: (cx + 1) * ROAD_CELL, minZ: cz * ROAD_CELL, maxZ: (cz + 1) * ROAD_CELL };
-    found = chainsNear(box, CARRIAGEWAY_REACH + WIDEST / 2).filter((c) => c.use === "cars");
+    found = localChainsNear(box, CARRIAGEWAY_REACH + WIDEST / 2).filter((c) => c.use === "cars");
     ROADS.set(k, found);
   }
   return found;
 };
 
 /**
- * Is a car of half width `hw` at (x, z) off the carriageway of every car road but its own? A
+ * Is a car of half width `hw` at (x, z) off the carriageway of every car road but its own (the chain `own`, by id)? A
  * street's kerb line is set from how far paving reaches beside it, and beside a street that runs
  * alongside another one (a loop by an avenue) that paving is the other road's: the kerb then
  * falls on its lanes, which a short piece of road without a lane of its own does not guard. A road
  * whose axis no point of comes within `CARRIAGEWAY_REACH` and `hw` of the car is off it.
  */
-export const offOtherRoads = (x: number, z: number, hw: number, own: RoadChain): boolean =>
+export const offOtherRoads = (x: number, z: number, hw: number, own: string): boolean =>
   carRoadsNear(x, z).every((c) => {
-    if (c === own) return true;
-    const q = projectOn(c.points, x, z);
-    const [right, left] = carriageway(c);
-    return q.d >= (q.side >= 0 ? right : left) + hw;
+    if (c.id === own) return true;
+    const q = c.nearest(x, z);
+    return q.d >= (q.side >= 0 ? c.half[0] : c.left) + hw;
   });
 
 /**
@@ -128,16 +122,32 @@ const STOP_STREET = 20;
 export const STOP_OVERHANG = 30;
 /** The farthest from a car's middle a post keeps it out of its stretch (m): the stretch, half the longest car, the street across. */
 const STOP_REACH = STOP_CLEAR + Math.max(...Object.values(VEHICLE_SIZE).map((s) => s.length)) / 2 + STOP_ACROSS;
-/** A chunk's bus stops, each by its street: the nearest car road within `STOP_STREET`, the first in `ROAD_CHAINS`' order of those as near. */
+/**
+ * How far round a post its street's pieces are read (m): the stretch's reach off the car, the street's off the post, and
+ * as much again, so a car's nearest point of the street (no farther than the post's street from the post) lies on them.
+ */
+const STOP_SIDE_REACH = 2 * STOP_REACH + STOP_STREET;
+/** A bus stop's post by its street: the nearest car road within `STOP_STREET`, the first in the city's order of those as near. */
+interface ByStreet {
+  readonly street: LocalChain;
+  readonly side: number;
+  readonly tx: number;
+  readonly tz: number;
+}
+const byStreet = (x: number, z: number): ByStreet | null => {
+  const by = localChainsNear(pointBox(x, z), STOP_SIDE_REACH)
+    .filter((s) => s.use === "cars")
+    .map((s) => ({ s, q: s.nearest(x, z) }))
+    .sort((a, b) => a.q.d - b.q.d)[0];
+  if (!by || by.q.d >= STOP_STREET) return null;
+  const t = by.s.at(by.q.s)!;
+  return { street: by.s, side: Math.sign(by.q.side), tx: t.tx, tz: t.tz };
+};
+/** A chunk's bus stops, each by its street, read the first time a car comes near it (its street's pieces round it). */
 const stopsOf = perChunk((c: LublinChunkData) =>
-  pairsOf(c.busStops ?? []).flatMap(([x, z]) => {
-    const by = chainsNear(pointBox(x, z), STOP_STREET)
-      .filter((s) => s.use === "cars")
-      .map((s) => ({ s, q: projectOn(s.points, x, z) }))
-      .sort((a, b) => a.q.d - b.q.d)[0];
-    if (!by || by.q.d >= STOP_STREET) return [];
-    const t = pointAt(by.s.points, by.q.s);
-    return [{ x, z, street: by.s, side: Math.sign(by.q.side), tx: t.tx, tz: t.tz }];
+  pairsOf(c.busStops ?? []).map(([x, z]) => {
+    let by: ByStreet | null | undefined;
+    return { x, z, by: () => (by === undefined ? (by = byStreet(x, z)) : by) };
   }),
 );
 /** The chunks whose posts may keep a car out of their stretch, by its 16 m cell. */
@@ -147,20 +157,27 @@ const stopChunks = chunksNearPoint(MAP_REACH, STOP_OVERHANG + STOP_REACH, 0);
 export const clearOfStops = (x: number, z: number, model: VehicleModel): boolean => {
   const reach = STOP_CLEAR + VEHICLE_SIZE[model].length / 2;
   return stopChunks(x, z, 0).every((c) =>
-    stopsOf(c).every(
-      (p) =>
-        Math.hypot(x - p.x, z - p.z) > reach + STOP_ACROSS ||
-        Math.abs((x - p.x) * p.tx + (z - p.z) * p.tz) >= reach ||
-        Math.abs((x - p.x) * p.tz - (z - p.z) * p.tx) >= STOP_ACROSS ||
-        Math.sign(projectOn(p.street.points, x, z).side) !== p.side,
-    ),
+    stopsOf(c).every((p) => {
+      if (Math.hypot(x - p.x, z - p.z) > reach + STOP_ACROSS) return true;
+      const by = p.by();
+      return (
+        !by ||
+        Math.abs((x - p.x) * by.tx + (z - p.z) * by.tz) >= reach ||
+        Math.abs((x - p.x) * by.tz - (z - p.z) * by.tx) >= STOP_ACROSS ||
+        Math.sign(by.street.nearest(x, z).side) !== by.side
+      );
+    }),
   );
 };
 
-/** Is (x, z) in a car park the map draws (any kind)? The one holding it is listed in a chunk near it (`CAR_PARKS_LISTED`). */
-export const inCarPark = (x: number, z: number): boolean => CAR_PARKS_LISTED.near(pointBox(x, z), 0).some((p) => pointInPairRingEvenOdd(x, z, pairsOf(p.outline)));
+/** How far off a point a car park holding it is listed at most (m): the import lists one in each chunk its box meets, outlines to the decimetre. */
+const PARK_SLACK = 0.1;
+/** The car parks the chunks round (x, z) list (`PARK_SLACK`), each once: a car park holding the point is among them. */
+const parksAt = (x: number, z: number) => MAP_REACH.near(pointBox(x, z), PARK_SLACK).flatMap((c) => c.carParks ?? []);
+/** Is (x, z) in a car park the map draws (any kind)? The one holding it is listed in a chunk round it (`parksAt`). */
+export const inCarPark = (x: number, z: number): boolean => parksAt(x, z).some((p) => pointInPairRingEvenOdd(x, z, pairsOf(p.outline)));
 /** Is (x, z) in a kerb car park? Its bays are `bayCars`', set out as the map draws them, not along the street's median kerb line. */
-export const inKerbPark = (x: number, z: number): boolean => KERB_PARKS_LISTED.near(pointBox(x, z), 0).some((p) => pointInPairRingEvenOdd(x, z, pairsOf(p.outline)));
+export const inKerbPark = (x: number, z: number): boolean => parksAt(x, z).some((p) => KERB_PARK_KINDS.has(p.kind) && pointInPairRingEvenOdd(x, z, pairsOf(p.outline)));
 
 /**
  * A street of two lanes or more a way has no room at its kerb: a car parked there stands on the

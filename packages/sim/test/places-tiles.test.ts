@@ -186,6 +186,29 @@ describe("places by map tile (ADR-0115 B3b3)", () => {
     }
   });
 
+  it("tells a wall nearer than a distance as the nearest wall does, from the chunks within the distance and two cells (ADR-0115 B3c6c)", () => {
+    const all = wallsOf(MAP_CHUNKS);
+    const lazy = wallsOf(MAP_CHUNKS);
+    let near = 0;
+    let far = 0;
+    for (const { x, z } of [...PLACES, ...lattice(13.1, 9)]) {
+      for (const d of [0.5, 1.3, 2.95, 7, 17, 33]) {
+        const want = all.nearestWall(x, z).d < d;
+        expect(lazy.wallWithin(x, z, d), `${x}, ${z}, ${d}`).toBe(want);
+        if (want) near++;
+        else far++;
+      }
+    }
+    expect(near).toBeGreaterThan(1000);
+    expect(far).toBeGreaterThan(1000);
+    // Asked first, it reads no chunk past the distance, two cells and a building's overhang.
+    for (const { x, z } of PLACES) {
+      const fresh = wallsOf(MAP_CHUNKS);
+      fresh.wallWithin(x, z, 17);
+      expect(Math.max(...fresh.loaded().map((c) => gapTo(c.bounds, x, z))), `${x}, ${z}`).toBeLessThanOrEqual(17 + 2 * CELL + BUILDING_OVERHANG);
+    }
+  });
+
   it("brings in a chunk whose building overhangs into another's cells, and leaves a landmark's overhang in reach (cases laid by hand)", () => {
     // Chunk a lists a building reaching 35 m into chunk b, and a landmark 30 m; chunk b a house 3 m off that landmark.
     const building = (id: string, minX: number, maxX: number, minZ: number, maxZ: number, use = "residential") =>

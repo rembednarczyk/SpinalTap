@@ -73,6 +73,8 @@ export interface BuildingWalls {
    * only walls whose outside faces the point count (a party wall seen from its other side does not).
    */
   nearestWall(x: number, z: number, facing?: boolean): { readonly p: GroundPoint; readonly d: number; readonly nx: number; readonly nz: number };
+  /** Is a wall nearer than `d` to (x, z)? `nearestWall(x, z).d < d`, from the cells within `d` alone (ADR-0115 B3c6c). */
+  wallWithin(x: number, z: number, d: number): boolean;
   /** The chunks whose buildings came in so far (for the tests: what a query costs). */
   loaded(): readonly LublinChunkData[];
 }
@@ -175,7 +177,24 @@ export const buildingWalls = (chunks: readonly LublinChunkData[], reach: ChunkRe
     for (let i = 0; i < walls.length; i++) consider(i);
     return best;
   };
-  return { inBuilding, nearestWall, loaded: () => chunks.filter((c) => loaded.has(c)) };
+  // A wall nearer than `d` has a point within `d`, in a cell at most `d / CELL` and one rings off the point's.
+  const wallWithin: BuildingWalls["wallWithin"] = (x, z, d) => {
+    for (let r = 0; r <= Math.floor(d / CELL) + 1; r++) {
+      const ring = new Set<number>();
+      ringWalls(cellOf(x), cellOf(z), r, ring);
+      for (const i of ring) {
+        const w = walls[i] as Wall;
+        const [dx, dz] = [w.b.x - w.a.x, w.b.z - w.a.z];
+        const len2 = dx * dx + dz * dz;
+        if (len2 < 1e-9) continue;
+        // `nearestWall`'s distance, term by term.
+        const t = Math.max(0, Math.min(1, ((x - w.a.x) * dx + (z - w.a.z) * dz) / len2));
+        if (Math.hypot(x - (w.a.x + dx * t), z - (w.a.z + dz * t)) < d) return true;
+      }
+    }
+    return false;
+  };
+  return { inBuilding, nearestWall, wallWithin, loaded: () => chunks.filter((c) => loaded.has(c)) };
 };
 
 /** The walls of the map's buildings that stay. */
@@ -183,6 +202,9 @@ const WALLS = buildingWalls(MAP_CHUNKS, MAP_REACH);
 
 /** Is (x, z) inside a building of the map? */
 export const inBuilding = (x: number, z: number): boolean => WALLS.inBuilding(x, z);
+
+/** Is a wall of the map's buildings nearer than `d` to (x, z)? Read from the chunks whose buildings may reach within `d` alone. */
+export const wallWithin = (x: number, z: number, d: number): boolean => WALLS.wallWithin(x, z, d);
 
 /**
  * The nearest wall point to (x, z), its distance and the wall's outward normal. With `facing`,

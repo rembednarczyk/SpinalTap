@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { VEHICLE_SIZE } from "@seki/core";
 import { BAY_STEP, bayDepth, bayLayout, bayLayouts, bayReach, bayYaw, stripCut, stripDepth } from "../src/content/kerb-bays";
+import { polylineAlong } from "../src/content/lublin/chain-pieces";
 
 /** A strip along the x axis, 4 to 6.2 m off it towards -z: side 1 of a way heading +x. */
 const STRIP: (readonly [number, number])[] = [
@@ -23,8 +24,8 @@ describe("kerb car park bays (G-177)", () => {
     expect(cut.to).toBeCloseTo(6.2, 1);
     expect(Math.abs(cut.to - 6.2)).toBeLessThan(0.01);
     expect(stripCut(STRIP, (d) => ({ x: 60, z: -d }), 16)).toBeNull();
-    expect(stripDepth(STRIP, AXIS, 1, 16)).toBeCloseTo(2.2, 1);
-    expect(stripDepth(STRIP, AXIS, -1, 16)).toBe(0);
+    expect(stripDepth(STRIP, polylineAlong(AXIS), 1, 16)).toBeCloseTo(2.2, 1);
+    expect(stripDepth(STRIP, polylineAlong(AXIS), -1, 16)).toBe(0);
   });
 
   it("set a car along the kerb at the strip's outer edge, not in its middle", () => {

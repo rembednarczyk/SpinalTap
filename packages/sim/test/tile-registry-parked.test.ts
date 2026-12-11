@@ -9,7 +9,13 @@ import { overlap } from "../src/content/parked-clash";
 import { footprint } from "../src/content/parked-geometry";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { INDEX, NOT_LOADED, START, enterQuay, overRegistry, text } from "./fixtures/tile-registry";
+import { MapTileRegistry } from "../src/content/lublin/tiles";
+import type * as ChainPieces from "../src/content/lublin/chain-pieces";
+import type * as ParkedLots from "../src/content/parked-lots";
+import type * as StreetProps from "../src/content/street-props";
+import type { LublinChunkData } from "../src/content/lublin/types";
+import { KERB_LINE_REACH } from "../src/content/parked-kerb";
+import { INDEX, NOT_LOADED, START, content, enterQuay, load, overRegistry, text } from "./fixtures/tile-registry";
 
 /**
  * The parked cars per map tile (ADR-0115 B3c4): each tile's cars laid from its own chunks, clear of its edge. Over the
@@ -30,6 +36,32 @@ afterEach(() => {
 const held = new Set(mapTilesWithin(INDEX, START.x, START.z, MAP_TILE_DRAW_RADIUS));
 const START_CHUNKS = INDEX.tiles.filter((t) => held.has(t.id)).flatMap((t) => t.chunks.map((c) => c.id));
 const QUAY_CHUNKS = INDEX.tiles.filter((t) => !held.has(t.id)).flatMap((t) => t.chunks.map((c) => c.id));
+
+/** The registry with these tiles in, in the tile slot, and modules loaded over it from now on (`overRegistry`'s). */
+const overTiles = (tiles: readonly string[]): void => {
+  setLublinTables(new MapTileRegistry(INDEX, (id) => load(id, "map"), new Map(tiles.map((id) => [id, content(id)]))).tables);
+  vi.resetModules();
+};
+const tileChunks = (tile: string): string[] => INDEX.tiles.find((t) => t.id === tile)!.chunks.map((c) => c.id);
+/**
+ * The city with the streets of these tiles' chunks out once armed, as a ghost's (`MapTileRegistry`), and modules loaded
+ * over it from now on. Armed after the city's first-use tables are made (the terrain's stitches, the game's places: they
+ * read far, B3c6d), so what fails is what the lots read themselves.
+ */
+const streetsOut = (tiles: readonly string[]): (() => void) => {
+  const out = new Set(tiles.flatMap(tileChunks));
+  let armed = false;
+  const ghost = (c: LublinChunkData): LublinChunkData =>
+    new Proxy(c, {
+      get: (t, k, r) => {
+        if (armed && k === "streets") throw new Error(`chunk ${c.id}: its tile is not loaded, streets read`);
+        return Reflect.get(t, k, r) as unknown;
+      },
+    });
+  setLublinTables({ ...CITY, chunks: CITY.chunks.map((c) => (out.has(c.id) ? ghost(c) : c)) });
+  vi.resetModules();
+  return () => void (armed = true);
+};
 
 /** Off each car's front, back and both sides, a little inside and outside the barriers' room round it. */
 const aroundCars = (cars: readonly (typeof PARKED_CARS)[number][]): { x: number; z: number }[] =>
@@ -107,5 +139,26 @@ describe("the parked cars per map tile (ADR-0115 B3c4)", () => {
     const theirs = { x: edge + (edge - mine.x), z: 50, yaw: -Math.PI / 2, model: "sedan" as const };
     expect(footprint(theirs.x, theirs.z, theirs.yaw, theirs.model, 0).every(([x]) => x > edge)).toBe(true);
     expect(overlap(mine, theirs)).toBe(false);
+  });
+
+  it("lays a lot's cars from the tiles near it alone, its streets from their pieces there (ADR-0115 B3c6c), and fails by name without one", async () => {
+    // The streets of Podzamcze's 2_2 and 3_2 out: the whole streets of the kerb cars of Krakowskie's lots reach into them (a
+    // street's chain, the stops of its nearest street), their pieces near the lots do not.
+    const lots = ["0_-1", "1_-1", "0_0", "1_0"].flatMap(tileChunks);
+    const want = lots.map((id) => text(parkedCarsOf(id)));
+    expect(lots.reduce((n, id) => n + parkedCarsOf(id).length, 0)).toBeGreaterThan(30);
+    const arm = streetsOut(["2_2", "3_2"]);
+    const laid = (await import("../src/content/parked-cars")) as typeof ParkedCars;
+    ((await import("../src/content/street-props")) as typeof StreetProps).clearOfGame(0, 0, 1);
+    arm();
+    expect(lots.map((id) => text(laid.parkedCarsOf(id)))).toEqual(want);
+    // A neighbour out: the lot fails with its chunk's name, never lays fewer cars, and so does a street read along it.
+    overTiles(INDEX.tiles.map((t) => t.id).filter((t) => held.has(t) && t !== "1_0"));
+    const ghost = /^chunk krakowskie-2-1: its tile is not loaded, /;
+    const pc = (await import("../src/content/parked-cars")) as typeof ParkedCars;
+    expect(() => pc.parkedCarsOf("krakowskie-2-0")).toThrow(ghost);
+    const pl = (await import("../src/content/parked-lots")) as typeof ParkedLots;
+    const cp = (await import("../src/content/lublin/chain-pieces")) as typeof ChainPieces;
+    expect(() => cp.localChainsNear(pl.lotOfChunk("krakowskie-2-0")!.box, KERB_LINE_REACH)).toThrow(ghost);
   });
 });
