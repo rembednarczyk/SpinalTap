@@ -1,6 +1,6 @@
 import { type ActivityId, type EntityId, GAME_SECONDS_PER_REAL_SECOND, type GameClock, type Vec3, hourOf } from "@seki/core";
 import { WALKER_SIDE } from "../content/walker-size";
-import { CROWD_BY_HOUR, CROWD_CHUNKS, CROWD_SPOTS, type CrowdLane, type CrowdSpot, crowdLanes, crowdLanesOf } from "../content/crowd";
+import { CROWD_BY_HOUR, CROWD_CHUNKS, type CrowdLane, type CrowdSpot, crowdLanes, crowdLanesOf, crowdSpotsOf } from "../content/crowd";
 import { deriveRandom } from "../rng/derive-random";
 import type { LaneWalk } from "./activity-types";
 import type { Entity } from "./components";
@@ -54,7 +54,8 @@ const lanesOf = (chunk: string): readonly CrowdLane[] => {
   for (const l of lanes) HANDED.set(l.id, l);
   return lanes;
 };
-const spotsOf = (chunk: string): CrowdSpot[] => CROWD_SPOTS.filter((s) => s.chunk === chunk);
+/** A chunk's spots (`crowdSpotsOf`), of it alone (ADR-0115 B3c6d1c). */
+const spotsOf = (chunk: string): readonly CrowdSpot[] => crowdSpotsOf(chunk);
 
 /**
  * Which spot a stander takes: two of every five residents stand while there are spots (ADR-0050,

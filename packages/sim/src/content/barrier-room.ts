@@ -1,7 +1,7 @@
 import { type GroundPoint, SpatialHash, type StreetPropItem, VEHICLE_SIZE, doorLayout } from "@seki/core";
-import { ACTIVITY_SPOTS } from "./activity-spots";
+import { ACTIVITY_SPOTS, activitySpotsOf, residentChunksNear } from "./activity-spots";
 import { CAPSULE_DOOR } from "./capsule-room";
-import { CROWD_SPOTS, crowdLanesOf } from "./crowd";
+import { CROWD_SPOTS, crowdLanesOf, crowdSpotsOf } from "./crowd";
 import { CROWD_LANE_OVERHANG } from "./crowd-reach.generated";
 import { furnitureClearance, furnitureClearanceWithout } from "./furniture-index";
 import { FURNITURE_ROOM, lampHost } from "./lamp-hosts";
@@ -289,20 +289,25 @@ export const inFootprint = (x: number, z: number, room: number): boolean => {
 
 /** A resident's place keeps a body and the room before its face clear (G-612): the seats, the wall spots, the activities. */
 const SPOT_ROOM = 0.8;
+/** Every resident's place in the city: the whole list `bySpot` answers as (for the tests). */
 export const residentSpots = lazy((): readonly GroundPoint[] => [...CROWD_SPOTS.map((s) => s.at), ...ACTIVITY_SPOTS.map((s) => s.at)]);
 /** How far off a place `bySpot` looks at it (m), along either axis. */
 const SPOT_REACH = 2;
 /** Is (x, z) by a resident's place (within `SPOT_ROOM` and `half` of it)? */
 export const byResidentSpot = (s: GroundPoint, x: number, z: number, half: number): boolean =>
   Math.abs(s.x - x) < SPOT_REACH && Math.abs(s.z - z) < SPOT_REACH && Math.hypot(s.x - x, s.z - z) < SPOT_ROOM + half;
-/** The places by their points in 16 m cells (`SpatialHash`), on the first barrier tested: a test visits the few within `SPOT_REACH`. */
-const spotGrid = lazy(() => {
+/**
+ * A chunk's places by their points in 16 m cells (`SpatialHash`), made the first time a barrier near it is tested
+ * (ADR-0115 B3c6d1c): its crowd's spots and its passers-by's, of it alone. A test visits the few within `SPOT_REACH`.
+ */
+const spotGrid = perChunk((c: LublinChunkData) => {
   const grid = new SpatialHash<GroundPoint>(16);
-  for (const s of residentSpots()) grid.insertPoint(s, s.x, s.z);
+  for (const s of [...crowdSpotsOf(c.id), ...activitySpotsOf(c.id)]) grid.insertPoint(s.at, s.at.x, s.at.z);
   return grid;
 });
+/** Is (x, z) by a resident's place? Of the chunks whose places may lie within `SPOT_REACH` of it alone (`residentChunksNear`). */
 export const bySpot = (x: number, z: number, half: number): boolean =>
-  spotGrid().some(x - SPOT_REACH, z - SPOT_REACH, x + SPOT_REACH, z + SPOT_REACH, (s) => byResidentSpot(s, x, z, half));
+  residentChunksNear(x, z, SPOT_REACH).some((c) => spotGrid(c).some(x - SPOT_REACH, z - SPOT_REACH, x + SPOT_REACH, z + SPOT_REACH, (s) => byResidentSpot(s, x, z, half)));
 
 /** Is a piece of furniture within `FURNITURE_ROOM` of a barrier's faces; for a low wall (`host`) one of the lamps standing on it aside (G-1122)? */
 const byFurniture = (x: number, z: number, half: number, host: boolean): boolean =>

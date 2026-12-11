@@ -31,7 +31,12 @@ import type * as Factory from "../src/world/factory";
 import type * as StreetProps from "../src/content/street-props";
 import { GAME_ACTORS, nearGame } from "../src/content/street-props";
 import { spotAnchor } from "../src/content/lublin/places";
-import { crowdLanesOf } from "../src/content/crowd";
+import { CROWD_SPOTS, crowdLanesOf } from "../src/content/crowd";
+import { ACTIVITY_SPOTS } from "../src/content/activity-spots";
+import type * as ActivitySpots from "../src/content/activity-spots";
+import type * as M0 from "../src/content/district-m0";
+import { STREET_SCENES, streetSceneSite } from "../src/content/world-map";
+import { mapChunkOf } from "../src/content/scenery-sites";
 import { nearCrowdLane } from "../src/content/barrier-room";
 
 /**
@@ -224,10 +229,16 @@ describe("the simulation's ground over the map tiles' registry (ADR-0115 B3c6d1)
     expect(lookups(field, HELD)).toEqual(lookups(city, HELD));
     // On the quay: its chunk named, again on the second lookup; the bridges' decks (some on the quay) likewise.
     for (const [x, z] of QUAYS) for (let k = 0; k < 2; k++) expect(() => field.heightAt(x, z), `${x},${z}`).toThrow(NOT_LOADED);
-    expect(() => field.bridges).toThrow(NOT_LOADED);
+    // The bridges' boxes come from the plan (B3c6d1c); a quay bridge's deck is read from its chunk, named, every time; a held one's as the city's.
+    expect(field.bridges.map((d) => d.box)).toEqual(city.bridges.map((d) => d.box));
+    const onQuay = field.bridges.findIndex((d) => d.box.minX > 2000);
+    const held = field.bridges.findIndex((d) => d.box.maxX < 2000);
+    expect(Math.min(onQuay, held)).toBeGreaterThanOrEqual(0);
+    for (let k = 0; k < 2; k++) expect(() => field.bridges[onQuay]!.ring).toThrow(NOT_LOADED);
+    expect(field.bridges[held]).toEqual(city.bridges[held]);
     enterQuay(registry);
     expect(lookups(field, [...HELD, ...QUAYS])).toEqual(lookups(city, [...HELD, ...QUAYS]));
-    expect(field.bridges.length).toBe(city.bridges.length);
+    expect(field.bridges).toEqual(city.bridges);
     expect(field.decksNear(2400, 240, 2460, 280)).toEqual(city.decksNear(2400, 240, 2460, 280));
   });
 
@@ -242,6 +253,8 @@ describe("the simulation's ground over the map tiles' registry (ADR-0115 B3c6d1)
       expect(lazily.decksOf(i), String(i)).toEqual(want);
       if ((want?.length ?? 0) > (c.decks?.length ?? 0)) reached++;
     });
+    // The bridges' decks, each from its chunk: the pass over every chunk's, in its order (B3c6d1c).
+    expect(lazily.bridges()).toEqual([...new Set(WORLD_CHUNKS.flatMap((c) => c.decks ?? []))].filter((d) => d.flight !== true));
     // Some chunks and shafts look in a neighbour's decks.
     expect(reached).toBeGreaterThan(2);
   });
@@ -377,5 +390,102 @@ describe("the city's streamer over the map tiles' registry (ADR-0115 B3c6d1b)", 
     expect(got).toEqual(points.map((p) => nearGame(p.x, p.z, 0.3)));
     expect(points.length).toBeGreaterThan(300);
     expect(got.filter(Boolean).length).toBeGreaterThan(10);
+  });
+});
+
+/*
+ * The residents' spots and the world set up over the tiles round a point (ADR-0115 B3c6d1c): a chunk's crowd spots and
+ * passers-by's spots are made of the sources given to it or anchored within the baked shift of its bounds and its own
+ * seats, so they read the map round it alone; a read that fails keeps nothing (k1498), a list's failure included. With
+ * the scenes' solids made for the chunks their sites meet, the world set up round the start, Nabrzeże and east of the
+ * quay reads no chunk whose tile is not in, and is the city's.
+ */
+
+/** A spot as plain data: where and how it stands, in which chunk. */
+const plainSpot = (s: { chunk: string; at: { x: number; y: number; z: number }; yaw: number }) => ({ ...s, at: { x: s.at.x, y: s.at.y, z: s.at.z } });
+
+describe("the residents' spots and the world's setup over the map tiles' registry (ADR-0115 B3c6d1c)", () => {
+  it("keeps no spots made over a chunk whose neighbours' tiles are not in (k1498), and gives the city's once they are", async () => {
+    // Round Nabrzeże: Podzamcze's chunks in, their seats by the furniture and passages of Stare Miasto's and Podzamcze's out.
+    const registry = round(NABRZEZE);
+    setLublinTables(registry.tables);
+    vi.resetModules();
+    const crowd = (await import("../src/content/crowd")) as typeof Crowd;
+    const held = new Set(registry.tilesIn());
+    const ids = INDEX.tiles.filter((t) => held.has(t.id)).flatMap((t) => t.chunks.map((c) => c.id));
+    const failing = ids.filter((id) => {
+      try {
+        crowd.crowdSpotsOf(id);
+        return false;
+      } catch {
+        return true;
+      }
+    });
+    expect(failing.length).toBeGreaterThan(2);
+    for (const id of failing) expect(() => crowd.crowdSpotsOf(id), id).toThrow(/its tile is not loaded/);
+    for (const t of INDEX.tiles) if (!held.has(t.id)) registry.enter(t.id, content(t.id));
+    for (const id of failing) expect(crowd.crowdSpotsOf(id).map(plainSpot), id).toEqual(CROWD_SPOTS.filter((s) => s.chunk === id).map(plainSpot));
+  });
+
+  it("keeps none of a chunk's spots when one of its lists fails, and makes them all when asked again (k1498)", async () => {
+    // One wall spot of the deptak's, after others of its chunk, fails once: its chunk's passers-by's spots fail, then are the city's.
+    vi.resetModules();
+    let failed = 0;
+    vi.doMock("../src/content/lublin/places", async (original) => {
+      const real = await original<typeof Places>();
+      return { ...real, againstWall: (x: number, z: number, off?: number) => (x === 316.6 && z === -73.5 && failed++ === 0 ? (() => { throw new Error("ghost"); })() : real.againstWall(x, z, off)) };
+    });
+    try {
+      const spots = (await import("../src/content/activity-spots")) as typeof ActivitySpots;
+      expect(() => spots.activitySpotsOf("krakowskie-2-0")).toThrow("ghost");
+      const want = ACTIVITY_SPOTS.filter((s) => s.chunk === "krakowskie-2-0").map(plainSpot);
+      expect(want.length).toBeGreaterThan(3);
+      expect(spots.activitySpotsOf("krakowskie-2-0").map(plainSpot)).toEqual(want);
+    } finally {
+      vi.doUnmock("../src/content/lublin/places");
+    }
+  });
+
+  it("keeps each scene's solids of a chunk's street in its card's site, each in a chunk that meets it", () => {
+    for (const [name, points] of Object.entries(STREET_SCENES)) {
+      const site = streetSceneSite(name as keyof typeof STREET_SCENES);
+      const pts = points();
+      expect(pts.length, name).toBeGreaterThan(0);
+      for (const p of pts) {
+        const b = MAP_CHUNKS.find((c) => c.id === mapChunkOf(p.x, p.z))!.bounds;
+        expect(p.x >= site.minX && p.x <= site.maxX && p.z >= site.minZ && p.z <= site.maxZ, `${name} ${p.x},${p.z}`).toBe(true);
+        expect(b.minX <= site.maxX && b.maxX >= site.minX && b.minZ <= site.maxZ && b.maxZ >= site.minZ, `${name} ${p.x},${p.z}`).toBe(true);
+      }
+    }
+  });
+
+  /** The world set up round `at` over the tiles round it, its ghosts shut from the start, and over the city: the ghosts' reads and the passers-by. */
+  const setUpAt = async (at: { x: number; z: number }) => {
+    const worldAt = async () => {
+      const m0 = (await import("../src/content/district-m0")) as typeof M0;
+      const sim = (await import("../src")) as typeof Sim;
+      Object.assign(m0.PLAYER_SPAWN, { position: sim.ground(at.x, at.z, 0.05) });
+      const s = sim.Simulation.create({ seed: 3, crowd: "high", traffic: "high" });
+      for (let k = 0; k < 3; k++) s.step();
+      return [...s.world].map((e) => ({ id: e.id, keys: Object.keys(e).sort().join(), x: e.position?.x, z: e.position?.z }));
+    };
+    const { reads } = shutRound(at);
+    const got = await worldAt();
+    expect(reads, JSON.stringify(at)).toEqual([]);
+    setLublinTables(CITY);
+    vi.resetModules();
+    expect(got, JSON.stringify(at)).toEqual(await worldAt());
+    expect(got.some((e) => e.keys.includes("player")), JSON.stringify(at)).toBe(true);
+    return got.filter((e) => e.keys.includes("passerby")).length;
+  };
+
+  it("sets the world up round the start, its ghosts (the quay's) shut from the start, reading none of them, as the city", async () => {
+    // The crowd stands and walks round her: its spots were made over the ghosts.
+    expect(await setUpAt(START)).toBeGreaterThan(20);
+  });
+
+  it("sets the world up round Nabrzeże and east of the quay, its ghosts shut from the start, reading none of them, as the city", async () => {
+    expect(await setUpAt(NABRZEZE)).toBeGreaterThan(4);
+    await setUpAt(QUAY);
   });
 });

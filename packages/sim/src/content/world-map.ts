@@ -8,7 +8,7 @@ import { DEPTAK_SOLIDS } from "./deptak-detail";
 import { PLAC_ZAMKOWY_SIGNS } from "./plac-zamkowy-detail";
 import { FARA_BENCHES } from "./po-farze-detail";
 import { LUBARTOWSKA_FURNITURE } from "./lubartowska-detail";
-import { type TerrainGrid, type StreetPropItem, tileOfBounds, tileSlot } from "@seki/core";
+import { type GroundPoint, type TerrainGrid, type StreetPropItem, tileOfBounds, tileSlot } from "@seki/core";
 import { type ActorDef, type NavGraph, type Rect, type StaticProp, lazyNav, mergeNav } from "./builders";
 import { S7_STASHES } from "./district-m0";
 import { KANAL_ALLEY_STASH, KANAL_SCENERY } from "./district-kanal";
@@ -19,7 +19,7 @@ import { METRO_STATIONS, type MetroStationDef } from "./metro";
 import { METRO_NAV } from "./metro-nav";
 import { CLINIC_DOOR, KOI_BACK_CUT, KOI_BACK_ROOM_PROPS, KOI_DOOR, S7_NAV } from "./interiors";
 import { W3_BOUNDS, W3_CHUNK, W3_CUTS, W3_NAV, W3_PROPS, W3_SCENERY, W3_VAULTS } from "./tessen-w3";
-import { ROOM_DETAIL_PARTS } from "./room-detail-scenery";
+import { ROOM_DETAILS, ROOM_DETAIL_PARTS } from "./room-detail-scenery";
 import { MAP_BOUNDS, type SceneryParts, chunkOwnScenery, distanceToRect, joinedScenery, mapChunkOf, sitedScenery } from "./scenery-sites";
 import { type RoomCut, type SceneryItem, chunkBuildings, chunkScenery } from "./lublin/city";
 import { BUILDING_CUTS, CLINIC_SITE, KOI_SITE, MAP_CHUNKS, chunkPassages } from "./lublin/sites";
@@ -151,20 +151,58 @@ const p1CarProp = (c: P1Car): StaticProp => parkedProp({ ...c, chunk: ALCHEMIA_C
 /** The chunk of the map holding Brama Krakowska's dumpster (its scene, ADR-0102). */
 const BRAMA_CHUNK = mapChunkOf(GATE_DUMPSTER.x, GATE_DUMPSTER.z);
 
+type MapChunk = (typeof MAP_CHUNKS)[number];
+const centre = (p: StaticProp): GroundPoint => p.center;
+const spot = (i: StreetPropItem): GroundPoint => i;
+/**
+ * The scenes of the locations' cards (ADR-0102) whose solids join a chunk's street, each with its card's site (the
+ * rooms' detail's, `ROOM_DETAILS`): a rectangle that holds the point of every solid (tested), so a chunk makes a scene's
+ * list only when its bounds meet the site (ADR-0115 B3c6d1c), as `mapGameProps` takes the game's scenes: the car wash's
+ * solids stand on Krakowskie's terrain, and a chunk of the quay reads none of it. Pattern: Spatial Partition with a
+ * broad phase over the scenes' boxes (Nystrom, "Game Programming Patterns").
+ */
+export const STREET_SCENES = {
+  "koi-back": () => KOI_BACK_OWN.map(centre),
+  "car-wash": () => CAR_WASH_SOLIDS.map(centre),
+  rynek: () => RYNEK_FURNITURE.map(spot),
+  grodzka: () => GRODZKA_SOLIDS.map(centre),
+  deptak: () => DEPTAK_SOLIDS.map(centre),
+  "po-farze": () => FARA_BENCHES.map(spot),
+  lubartowska: () => LUBARTOWSKA_FURNITURE.map(spot),
+  "plac-zamkowy": () => PLAC_ZAMKOWY_SIGNS.map(centre),
+} as const satisfies Record<string, () => readonly GroundPoint[]>;
+/** The cards whose sites hold a scene: its own, Neon Koi's back the bar's and the yard's (its doors open on the bar). */
+const SCENE_CARDS: Partial<Record<keyof typeof STREET_SCENES, readonly string[]>> = { "koi-back": ["koi", "koi-back"] };
+/** A scene's site: its cards' together. */
+export const streetSceneSite = (name: keyof typeof STREET_SCENES): Rect => {
+  const sites = (SCENE_CARDS[name] ?? [name]).map((card) => ROOM_DETAILS.find((r) => r.name === card)!.site);
+  return { minX: Math.min(...sites.map((r) => r.minX)), maxX: Math.max(...sites.map((r) => r.maxX)), minZ: Math.min(...sites.map((r) => r.minZ)), maxZ: Math.max(...sites.map((r) => r.maxZ)) };
+};
+/** What of a scene's list stands in chunk `c` (the chunk of each one's point): none made for a chunk off the scene's site. */
+const sceneIn = <T>(name: keyof typeof STREET_SCENES, list: readonly T[], at: (t: T) => GroundPoint, id: string): T[] => {
+  const bounds = MAP_BOUNDS.get(id);
+  return bounds && rectsMeet(streetSceneSite(name), bounds)
+    ? list.filter((t) => {
+        const p = at(t);
+        return mapChunkOf(p.x, p.z) === id;
+      })
+    : [];
+};
+
 /**
  * Neon Koi's back room and its yard (`docs/lokacje/koi-podworko.md`, ADR-0102 point 5): in the district's props for
  * whoever reads its shapes (the crowd, the street's pieces), but streamed with the rooms cut into the map's buildings,
  * whose ids come from `ROOM_ID_BASE` and not the allocator (`stream-catalog.ts`). Among the content's props they moved
  * every later id, W-3's people's too, and with them fights far off (as the car wash's solids did, #956).
  */
-const KOI_BACK_OWN = lazy((): readonly StaticProp[] => [...KOI_BACK_ROOM_PROPS, ...KOI_BACK_PROPS]);
-const KOI_BACK_SET = lazy((): ReadonlySet<StaticProp> => new Set(KOI_BACK_OWN()));
+const KOI_BACK_OWN: readonly StaticProp[] = lazyArray(() => [...KOI_BACK_ROOM_PROPS, ...KOI_BACK_PROPS]);
+const KOI_BACK_SET = lazy((): ReadonlySet<StaticProp> => new Set(KOI_BACK_OWN));
 
-/** The game's own solids in a chunk of the map, after its data (`ChunkDef.rooms`); Neon Koi's back last, so the ids before it stay. */
+/** The game's own solids in a chunk of the map, after its data (`ChunkDef.rooms`); Neon Koi's back last, so the ids before it stay (made for a chunk its site meets alone, `sceneIn`). */
 const roomsOf = (id: string): readonly StaticProp[] => [
   ...(id === CAPSULE_CHUNK ? CAPSULE_PROPS : []),
   ...(id === ALCHEMIA_CHUNK ? ALCHEMIA_PROPS : []),
-  ...KOI_BACK_OWN().filter((p) => mapChunkOf(p.center.x, p.center.z) === id),
+  ...sceneIn("koi-back", KOI_BACK_OWN, centre, id),
   ...(id === BRAMA_CHUNK ? BRAMA_SOLIDS : []),
 ];
 
@@ -220,7 +258,7 @@ const mapGameProps = (id: string): readonly StaticProp[] => {
 export const gamePropsOf = (id: string): readonly StaticProp[] => (id === W3_CHUNK ? W3_PROPS : id === TRASA_PODZIEMNA_CHUNK ? TRASA_PODZIEMNA_PROPS : mapGameProps(id));
 
 /** The solids of a map chunk's street, in the order their ids are reserved in (`STREET_ID_BASE`). */
-const streetOf = (c: (typeof MAP_CHUNKS)[number]): StaticProp[] => [
+const streetOf = (c: MapChunk): StaticProp[] => [
   ...furnitureProps(STREET_PROPS_ON_WALLS[c.id] ?? []),
   ...basinRimProps(c),
   ...parkedCarsOf(c.id).map((p) => parkedProp(p, undefined, true)),
@@ -229,23 +267,23 @@ const streetOf = (c: (typeof MAP_CHUNKS)[number]): StaticProp[] => [
   // The map's walls, fences and hedges (ADR-0077) last, so the ids before them stay.
   ...barrierProps(WORLD_BARRIERS[c.id] ?? []),
   // The car wash scene's solids (ADR-0102 point 5) after them, so every street id before them stays.
-  ...CAR_WASH_SOLIDS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
+  ...sceneIn("car-wash", CAR_WASH_SOLIDS, centre,c.id),
   // T1's café garden and bin (its scene, ADR-0102), last, so the ids before them stay.
   ...(c.id === ALCHEMIA_CHUNK ? furnitureProps(T1_FURNITURE) : []),
   // The Rynek's drinks machine and Grodzka's lantern (its scene, ADR-0102), last, so the ids before them stay.
-  ...furnitureProps(RYNEK_FURNITURE.filter((p) => mapChunkOf(p.x, p.z) === c.id)),
+  ...furnitureProps(sceneIn("rynek", RYNEK_FURNITURE, spot,c.id)),
   // Grodzka's traders' table, the Lantern of Memory and the bus stop's sign (its scene, ADR-0102), last, so the ids before them stay.
-  ...GRODZKA_SOLIDS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
+  ...sceneIn("grodzka", GRODZKA_SOLIDS, centre,c.id),
   // The deptak's counter on Neon Koi, Nobu's bench and the lantern over Koi's door (its scene, ADR-0102), last, so the ids before them stay.
-  ...DEPTAK_SOLIDS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
+  ...sceneIn("deptak", DEPTAK_SOLIDS, centre,c.id),
   // Plac po Farze's benches by the telescope (its scene, ADR-0102), last, so the ids before them stay.
-  ...furnitureProps(FARA_BENCHES.filter((p) => mapChunkOf(p.x, p.z) === c.id)),
+  ...furnitureProps(sceneIn("po-farze", FARA_BENCHES, spot,c.id)),
   // Lubartowska's 24-hour kiosk by the Hebi group (its scene, ADR-0102), last, so the ids before it stay.
-  ...furnitureProps(LUBARTOWSKA_FURNITURE.filter((p) => mapChunkOf(p.x, p.z) === c.id)),
+  ...furnitureProps(sceneIn("lubartowska", LUBARTOWSKA_FURNITURE, spot,c.id)),
   // The map's roofs on posts (G-063), last, so the ids before them stay.
   ...chunkCanopies(c),
   // Plac Zamkowy's neon on the metro pavilion (its card, §13), last, so the ids before it stay.
-  ...PLAC_ZAMKOWY_SIGNS.filter((p) => mapChunkOf(p.center.x, p.center.z) === c.id),
+  ...sceneIn("plac-zamkowy", PLAC_ZAMKOWY_SIGNS, centre,c.id),
 ];
 
 /**
