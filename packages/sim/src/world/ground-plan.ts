@@ -1,6 +1,6 @@
 import type { TerrainGrid } from "@seki/core";
 import type { Rect } from "../content/builders";
-import type { GroundDeck } from "./deck";
+import { type GroundDeck, flightsIn } from "./deck";
 
 /** What the ground needs of a chunk: where it is and, optionally, its terrain (ADR-0043). */
 export interface GroundChunk {
@@ -65,6 +65,8 @@ export class GroundChunks {
   private readonly plain: (GroundChunk | undefined)[];
   /** The decks each chunk's ground looks in, its own and its neighbours' that reach its edge (G-278); `null` not yet made. */
   private readonly reach: (readonly GroundDeck[] | undefined | null)[];
+  /** The flights among each chunk's decks, found once: a height then costs what it did without them. */
+  private readonly flights: (readonly GroundDeck[] | null)[];
 
   constructor(
     private readonly world: readonly GroundChunk[],
@@ -74,6 +76,7 @@ export class GroundChunks {
     this.bounds = [...cuts.map((c) => c.bounds), ...world.map((c) => c.bounds)];
     this.plain = [...cuts, ...world.map(() => undefined)];
     this.reach = this.bounds.map(() => null);
+    this.flights = this.bounds.map(() => null);
   }
 
   /** How many shafts come first. */
@@ -96,9 +99,12 @@ export class GroundChunks {
   /**
    * The decks over chunk `i`'s bounds, edges included: its own, then those of the other chunks whose box reaches them
    * (each once, in the chunks' order: the plan's boxes say which chunks to read), or undefined with none. A deck cut at
-   * a seam reaches no further. A shaft has no decks of its own; those of the chunks over it reach it.
+   * a seam reaches no further. A shaft has no decks of its own; those of the chunks over it reach it. A point on a seam
+   * belongs to the first chunk in the table, and a deck cut at the seam to the chunk on its side: without the
+   * neighbours' that point was the terrain under the bridge. Undefined for `i` < 0 (no chunk).
    */
   decksOf(i: number): readonly GroundDeck[] | undefined {
+    if (i < 0) return undefined;
     const had = this.reach[i];
     if (had !== null) return had;
     const chunk = this.at(i) as GroundChunk;
@@ -117,6 +123,11 @@ export class GroundChunks {
     const got = out.length === 0 ? undefined : out.length === own.length ? chunk.decks : out;
     this.reach[i] = got;
     return got;
+  }
+
+  /** The flights of steps hung off a bridge (G-255) among chunk `i`'s decks. */
+  flightsOf(i: number): readonly GroundDeck[] {
+    return (this.flights[i] ??= flightsIn(this.decksOf(i) ?? []));
   }
 
   /** The decks the plan lists (bridges or flights), read from their chunks in its order. */

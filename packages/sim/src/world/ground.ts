@@ -3,7 +3,7 @@ import type { World } from "miniplex";
 import type { Rect } from "../content/builders";
 import { ChunkIndex, distanceTo } from "./chunk-index";
 import type { Entity } from "./components";
-import { type GroundDeck, deckCeiling, flightGradientAt, flightsIn, groundOver, onFlight } from "./deck";
+import { type GroundDeck, deckCeiling, flightGradientAt, groundOver, onFlight } from "./deck";
 import { GentleBlocks } from "./gentle-ground";
 import { type GroundChunk, GroundChunks, type GroundPlan, planOf } from "./ground-plan";
 import { firstBelow, inside, nextLine, rectEntry, rectExit } from "./ground-ray";
@@ -69,8 +69,6 @@ export class GroundField {
   private bridgeDecks: readonly GroundDeck[] | null = null;
   /** The bridges' boxes, from the plan. */
   private readonly deckBoxes: readonly GroundDeck["box"][];
-  /** The flights among each chunk's decks, found once: a height then costs what it did without them. */
-  private readonly chunkFlights: (readonly GroundDeck[] | null)[];
   /** The rooms under the ground (ADR-0071 stage 4): the metro's platforms. */
   private readonly vaults: VaultIndex;
   /** The shafts within each chunk's bounds (none for the shafts themselves): a ray in the chunk stops at their edge (G-377). */
@@ -104,7 +102,6 @@ export class GroundField {
     this.index = new ChunkIndex(bounds, this.cuts, this.hasTerrain);
     this.flightBoxes = known.decks.filter((d) => d.flight).map((d) => d.box);
     this.deckBoxes = known.decks.filter((d) => !d.flight).map((d) => d.box);
-    this.chunkFlights = bounds.map(() => null);
     const cutBounds = bounds.slice(0, this.cuts);
     this.chunkCuts = bounds.map((c, i) => (i < this.cuts ? [] : cutBounds.filter((b) => b.minX <= c.maxX && b.maxX >= c.minX && b.minZ <= c.maxZ && b.maxZ >= c.minZ)));
     const boxes = this.flightBoxes;
@@ -123,20 +120,6 @@ export class GroundField {
     return (this.bridgeDecks ??= this.chunks.planned(false));
   }
 
-  /**
-   * The decks chunk `i`'s ground looks in: its own and its neighbours' that reach its edge (G-278). A point on a seam
-   * belongs to the first chunk in the table, and a deck cut at the seam belongs to the chunk on its side: without them
-   * that point was the terrain under the bridge.
-   */
-  private decksAt(i: number): readonly GroundDeck[] | undefined {
-    return i < 0 ? undefined : this.chunks.decksOf(i);
-  }
-
-  /** The flights among chunk `i`'s decks. */
-  private flightsAt(i: number): readonly GroundDeck[] {
-    return (this.chunkFlights[i] ??= flightsIn(this.decksAt(i) ?? []));
-  }
-
   /** Is a flight of steps hung off a bridge (G-255) within `margin` of the box (`maxX`, `maxZ` default to the point)? */
   nearFlight(minX: number, minZ: number, margin: number, maxX = minX, maxZ = minZ): boolean {
     const all = this.flightsBox;
@@ -150,15 +133,10 @@ export class GroundField {
     return this.deckBoxes.filter((b) => minX <= b.maxX && maxX >= b.minX && minZ <= b.maxZ && maxZ >= b.minZ);
   }
 
-  /** Index of the chunk whose ground is used at (x, z), or -1 with no chunks. */
-  private chunkIndex(x: number, z: number): number {
-    return this.index.at(x, z);
-  }
-
   /** The terrain grid under (x, z), or null where the ground is the street plane. */
   gridAt(x: number, z: number): TerrainGrid | null {
     if (!this.hasTerrain) return null;
-    return this.chunks.at(this.chunkIndex(x, z))?.terrain ?? null;
+    return this.chunks.at(this.index.at(x, z))?.terrain ?? null;
   }
 
   /**
@@ -168,11 +146,11 @@ export class GroundField {
    */
   heightAt(x: number, z: number, reach = Infinity): number {
     if (!this.hasTerrain) return 0;
-    const i = this.chunkIndex(x, z);
+    const i = this.index.at(x, z);
     const grid = this.chunks.at(i)?.terrain;
     const h = grid ? terrainHeightAt(grid, x, z) : 0;
-    const decks = this.decksAt(i);
-    const ground = decks ? groundOver(decks, x, z, h, reach, this.flightsAt(i)) : h;
+    const decks = this.chunks.decksOf(i);
+    const ground = decks ? groundOver(decks, x, z, h, reach, this.chunks.flightsOf(i)) : h;
     // Under the street, in a vault: its floor for feet deep enough (ADR-0071 stage 4).
     return reach === Infinity || this.vaults.empty ? ground : this.vaults.groundAt(x, z, ground, reach);
   }
@@ -190,8 +168,8 @@ export class GroundField {
   /** The lowest underside of a bridge's deck over (x, z) at or above `head`, or Infinity (G-062). */
   ceilingAt(x: number, z: number, head: number): number {
     if (!this.hasTerrain) return Infinity;
-    const i = this.chunkIndex(x, z);
-    const decks = this.decksAt(i);
+    const i = this.index.at(x, z);
+    const decks = this.chunks.decksOf(i);
     if (!decks) return Infinity;
     const grid = this.chunks.at(i)?.terrain;
     return deckCeiling(decks, x, z, head, grid ? terrainHeightAt(grid, x, z) : 0);
@@ -211,7 +189,7 @@ export class GroundField {
       return out;
     }
     const h = SLOPE_HALF_SPAN;
-    const decks = this.nearFlight(x, z, h) ? this.decksAt(this.chunkIndex(x, z)) : undefined;
+    const decks = this.nearFlight(x, z, h) ? this.chunks.decksOf(this.index.at(x, z)) : undefined;
     if (decks && flightGradientAt(decks, x, z, reach, out)) return out;
     if (this.cuts > 0 && this.nearCut(x, z, h)) return this.besideCut(x, z, h, reach, out);
     const east = this.heightAt(x + h, z, reach);
@@ -262,7 +240,7 @@ export class GroundField {
 
   /** Is (x, z) on a flight of steps hung off a bridge (G-255)? */
   onFlight(x: number, z: number): boolean {
-    const decks = this.hasTerrain && this.nearFlight(x, z, 0) ? this.decksAt(this.chunkIndex(x, z)) : undefined;
+    const decks = this.hasTerrain && this.nearFlight(x, z, 0) ? this.chunks.decksOf(this.index.at(x, z)) : undefined;
     return !!decks && onFlight(decks, x, z);
   }
 
@@ -273,8 +251,8 @@ export class GroundField {
    */
   onLowDeck(x: number, z: number, reach = -Infinity): boolean {
     if (!this.hasTerrain) return false;
-    const i = this.chunkIndex(x, z);
-    const decks = this.decksAt(i);
+    const i = this.index.at(x, z);
+    const decks = this.chunks.decksOf(i);
     if (!decks) return false;
     const grid = this.chunks.at(i)?.terrain;
     const h = grid ? terrainHeightAt(grid, x, z) : 0;
@@ -329,7 +307,7 @@ export class GroundField {
     for (let guard = 0; guard < 100_000 && t < maxDist; guard++) {
       const x = origin.x + dir.x * t;
       const z = origin.z + dir.z * t;
-      const at = this.chunkIndex(x, z);
+      const at = this.index.at(x, z);
       const chunk = this.chunks.at(at);
       if (!chunk) return null;
       // A shaft wins where it is (like `heightAt`): the street's terrain under it, the old surface

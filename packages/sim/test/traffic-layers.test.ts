@@ -6,6 +6,7 @@ import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
 import { BOX_SLACK } from "../src/content/lane-graph";
 import { trafficNet } from "../src/content/traffic-source";
 import type * as Patrol from "../src/world/police-patrol";
+import type * as M0 from "../src/content/district-m0";
 import { trafficRoutes } from "../src/content/traffic-net";
 import type { Pt } from "../src/content/lublin/road-chains";
 import { TRAFFIC_RANGE, type TrafficRoute, type TrafficRow } from "../src/content/traffic-lane";
@@ -415,9 +416,10 @@ describe("the traffic over part of the map tiles (ADR-0115 B3c6b2)", () => {
 /** A game of seed 3, the crowd and the traffic at full, she set up at `at` in the module graph loaded now: each entity after `steps` steps. */
 const worldAt = async (at: { x: number; z: number }, steps: number, start: () => void = () => {}) => {
   vi.resetModules();
-  const m0 = (await import("../src/content/district-m0")) as typeof import("../src/content/district-m0");
+  const m0 = (await import("../src/content/district-m0")) as typeof M0;
   const sim = (await import("../src")) as typeof city;
-  m0.PLAYER_SPAWN.position = sim.ground(at.x, at.z, 0.05);
+  // Her spawn in this module graph alone (loaded afresh above), so the world is set up round `at`.
+  Object.assign(m0.PLAYER_SPAWN, { position: sim.ground(at.x, at.z, 0.05) });
   start();
   const s = sim.Simulation.create({ seed: 3, crowd: "high", traffic: "high" });
   for (let k = 0; k < steps; k++) s.step();
