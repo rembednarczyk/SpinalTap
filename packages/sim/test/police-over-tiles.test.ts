@@ -155,10 +155,22 @@ describe("the patrol cars' graph and searches over the map tiles (ADR-0115 B3c6b
       const counts = compare(cityLanes, cityCalls, at, 12);
       expect(counts).toEqual({ routes: 144, routesNamed: 0, back: 12, backNamed: 0, calls: 24, callsNamed: 0, far: 4 * patrolBeats().length, farNamed: 0 });
     }
-    // The jumps of the edges of no length (a lane's end on into its `then`, round a ring) under what `nearestPatrol` allows for.
-    let jumps = 0;
-    G.out.forEach((es, n) => es.forEach((e) => e.length === 0 && !e.arc && (jumps += Math.hypot(point(G.nodes[n]!).x - point(G.nodes[e.to]!).x, point(G.nodes[n]!).z - point(G.nodes[e.to]!).z))));
-    expect(jumps).toBeLessThan(cityCalls.NEAR_JUMPS / 2);
+    // What the box filter of `nearestPatrol` takes of a way (v1581): it starts at the patrol's point, ends within the
+    // join's millimetre of the goal's, and is as long as its line, the jumps of edges of no length (a lane's end on into
+    // its `then`, round a ring) straight pieces of it; so never shorter than its ends' line less `NEAR_SLACK`.
+    const ways = G.routes.filter((_, k) => k % 4 === 0).flatMap((route) => G.nodes.filter((_, n) => n % 23 === 0).map((to) => ({ from: { route, s: 5 }, to })));
+    let found = 0;
+    for (const { from, to } of ways) {
+      const way = cityLanes.laneRoute(from, to);
+      if (!way) continue;
+      const [first, last] = [way.points[0]!, way.points[way.points.length - 1]!];
+      expect([first[0], first[1]]).toEqual([point(from).x, point(from).z]);
+      expect(Math.hypot(last[0] - point(to).x, last[1] - point(to).z)).toBeLessThan(cityLanes.JOIN_GAP);
+      expect(way.length).toBe(way.points.slice(1).reduce((sum, p, k) => sum + Math.hypot(p[0] - way.points[k]![0], p[1] - way.points[k]![1]), 0));
+      expect(way.length).toBeGreaterThanOrEqual(offBox(cityLanes.laneGraph().box(from.route), point(to).x, point(to).z) - cityCalls.NEAR_SLACK);
+      found++;
+    }
+    expect(found).toBeGreaterThan(50);
   });
 
   it("passes over no patrol near enough: the one whose lane's box lies furthest from a goal it reaches within 400 m answers", () => {
