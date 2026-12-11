@@ -1,5 +1,6 @@
 import type { VehicleSpec } from "@seki/core";
-import { type V3, add, dot, normalize, scale, toWorld, v3 } from "./frame";
+import { pushOut } from "./contact";
+import { type V3, add, cross, dot, normalize, scale, sub, toWorld, v3 } from "./frame";
 import { type CarState, isFront, isLeft, mountOf } from "./state";
 
 /**
@@ -37,21 +38,67 @@ export const groundHit = (g: CarGround, from: V3, dir: V3, reach: number): { t: 
   return { t: Math.max(t, 0), at: add(from, scale(dir, t)) };
 };
 
+/** How far the bump stop gives past the travel (m); past it the wheel is against the body's arch. */
+const STOP = 0.1;
+
+/** Where each wheel's ray from its mount, down the body's axis, meets the ground within `reach`. */
+const wheelRays = (car: CarState, spec: VehicleSpec, g: CarGround, reach: number): ({ t: number; at: V3 } | null)[] => {
+  const down = toWorld(car.q, v3(0, -1, 0));
+  return car.wheels.map((_, i) => groundHit(g, add(car.pos, toWorld(car.q, mountOf(spec, i))), down, reach));
+};
+
+/**
+ * The suspension's hard limit (G-1203): a wheel's ray shorter than `nearest` (the spring past its bump
+ * stop) has the wheel against the body's arch, a rigid contact, not a spring. Ground that came under a
+ * wheel past it at once (a car set down astride a 0.3 m kerb, a turn set down on a ridge) was taken by
+ * the spring and the stop at their cap, 37 kN a wheel, working through the overlap as the body rose,
+ * and by the damper reading the jump as the strut's speed (120 kN in a substep): the energy of a roll
+ * the car never had, and it went over at 2 m/s. The pattern: the suspension limit constraint of
+ * PhysX's vehicles (`PxVehiclePhysXSuspensionLimitConstraintParams`, along the suspension, no bounce),
+ * solved as the body's own contacts are (`pushOut`, Catto's position solver). Unlike PhysX's, the
+ * overlap goes by position before the forces, wheel by wheel (its overlap less what its mount rose
+ * meanwhile), not in a velocity solver. Returns the wheels it held, or null with none past the stop.
+ */
+const bottomOut = (car: CarState, spec: VehicleSpec, hits: readonly ({ t: number } | null)[], nearest: number): boolean[] | null => {
+  if (!hits.some((hit) => hit && hit.t < nearest)) return null;
+  const down = toWorld(car.q, v3(0, -1, 0));
+  const mountAt = (i: number): V3 => toWorld(car.q, mountOf(spec, i));
+  const from = hits.map((_, i) => add(car.pos, mountAt(i)));
+  return hits.map((hit, i) => {
+    const over = hit ? nearest - hit.t + dot(sub(add(car.pos, mountAt(i)), from[i]!), down) : 0;
+    if (over <= 0) return false;
+    pushOut(car, spec, mountAt(i), toWorld(car.q, v3(0, 1, 0)), over);
+    return true;
+  });
+};
+
+/**
+ * How fast the strut closes (m/s) from the body's speed at the contact along the ground's normal, as
+ * Bullet's `btRaycastVehicle` reads it (`m_suspensionRelativeVelocity`): a wheel the hard limit held
+ * had its ray's jump onto the ground over it, not the strut's motion; 0 with the ground across the axis.
+ */
+const strutSpeed = (car: CarState, contact: V3, n: V3, down: V3): number => {
+  const across = dot(n, down);
+  return across < -0.1 ? dot(n, add(car.vel, cross(car.ang, sub(contact, car.pos)))) / across : 0;
+};
+
 /**
  * The suspension (ADR-0097 §2.1): from each mount a ray down the body's axis, as long as the
  * spring's rest length and the wheel's radius. Compression `x`, its rate, the force
  * `k·x + c·ẋ` (bump and rebound damping apart), the bump stop past the travel and the anti-roll
- * bar `k_arb·(x_l − x_r)` across each axle. Writes each wheel's load, contact and normal; returns
- * the forces (world) at the contacts, along the ground's normal.
+ * bar `k_arb·(x_l − x_r)` across each axle; past the stop the hard limit (`bottomOut`). Writes each
+ * wheel's load, contact and normal; returns the forces (world) at the contacts, along the ground's normal.
  */
 export const suspensionForces = (car: CarState, spec: VehicleSpec, g: CarGround, dt: number): { at: V3; force: V3 }[] => {
   const s = spec.suspension;
-  const down = toWorld(car.q, v3(0, -1, 0));
   const reach = s.rest + spec.wheelRadius;
+  let hits = wheelRays(car, spec, g, reach);
+  const limited = bottomOut(car, spec, hits, reach - s.travel - STOP);
+  if (limited?.some((l) => l)) hits = wheelRays(car, spec, g, reach);
+  const down = toWorld(car.q, v3(0, -1, 0));
   const x: number[] = [];
   car.wheels.forEach((w, i) => {
-    const mount = add(car.pos, toWorld(car.q, mountOf(spec, i)));
-    const hit = groundHit(g, mount, down, reach);
+    const hit = hits[i];
     if (!hit) {
       w.contact = null;
       x.push(0);
@@ -59,12 +106,12 @@ export const suspensionForces = (car: CarState, spec: VehicleSpec, g: CarGround,
     }
     w.contact = hit.at;
     w.normal = groundNormal(g, hit.at.x, hit.at.z, hit.at.y);
-    x.push(Math.min(reach - hit.t, s.travel + 0.1));
+    x.push(Math.min(reach - hit.t, s.travel + STOP));
   });
   const out: { at: V3; force: V3 }[] = [];
   car.wheels.forEach((w, i) => {
     const xi = x[i]!;
-    const rate = (xi - w.compression) / dt;
+    const rate = w.contact && limited?.[i] ? strutSpeed(car, w.contact, w.normal, down) : (xi - w.compression) / dt;
     w.compression = xi;
     if (!w.contact) {
       w.load = 0;

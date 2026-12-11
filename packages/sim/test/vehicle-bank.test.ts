@@ -1,4 +1,4 @@
-import { type DriveInput, bodySpec, vehicleSpec } from "@seki/core";
+import { type DriveInput, type VehicleModel, bodySpec, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { staticSag } from "../src/world/vehicle/body";
 import { type V3, add, sub, toBody, toWorld, v3 } from "../src/world/vehicle/frame";
@@ -203,6 +203,41 @@ describe("a car on wheels against a steep bank (G-1158)", () => {
       }
       expect(tilt, `throttle ${throttle}`).toBeGreaterThan(0.7);
       expect(deepest, `throttle ${throttle}`).toBeLessThan(KERB);
+    }
+  });
+});
+
+/*
+ * A car set down astride a 0.3 m kerb (G-1203): the wheels of its one side on the kerb, its body at the
+ * road's height, as a car placed there or turned onto its wheels there is. The ground under those wheels
+ * came past their bump stops at once; the capped spring and the damper drove the side up and rolled the
+ * car over while it crept at 1.3-2.7 m/s. A car that slow does not go over on a kerb.
+ */
+describe("a car set down astride a 0.3 m kerb (G-1203)", () => {
+  /** The three seeds: how far off the kerb's line it stands (m) and how askew (rad). */
+  const SEEDS = [
+    [0, 0],
+    [0.037, 0.021],
+    [-0.052, -0.017],
+  ] as const;
+  /** Its least up (the body's y axis in the world) over 4 s, driven at 0.4 throttle while under 3 m/s. */
+  const leastUp = (model: VehicleModel, edge: number, [dx, yaw]: readonly [number, number]): number => {
+    const g: CarGround = { heightAt: (x) => (x > edge ? 0.3 : 0) };
+    const car = newCar(model, dx, 0, 0, yaw);
+    for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
+    let least = 1;
+    for (let i = 0; i < 60 * 4; i++) {
+      driveCar(car, { ...HELD, throttle: Math.hypot(car.vel.x, car.vel.z) < 3 ? 0.4 : 0 }, g, DT);
+      least = Math.min(least, toWorld(car.q, v3(0, 1, 0)).y);
+    }
+    return least;
+  };
+  const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[1]!;
+
+  it.each(["sedan", "hatchback", "taxi", "van", "delivery"] as VehicleModel[])("a %s stays on its wheels, its kerb under its middle or its wheels", (model) => {
+    for (const edge of [0, 0.3, 0.6]) {
+      const ups = SEEDS.map((seed) => leastUp(model, edge, seed));
+      expect(median(ups), `kerb's edge at ${edge} m: least up ${ups.map((u) => u.toFixed(2)).join(", ")}`).toBeGreaterThanOrEqual(0.5);
     }
   });
 });

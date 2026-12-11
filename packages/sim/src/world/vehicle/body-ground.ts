@@ -1,6 +1,7 @@
 import type { VehicleModel, VehicleSpec } from "@seki/core";
-import { DRIVE_OVER, type MovingBody, inertia, restHeight } from "./body";
-import { type V3, add, cross, dot, integrate, length, normalize, scale, sub, toBody, toWorld, v3 } from "./frame";
+import { DRIVE_OVER, type MovingBody, restHeight } from "./body";
+import { answer, pushOut } from "./contact";
+import { type V3, add, cross, dot, length, normalize, scale, sub, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import type { CarGround } from "./suspension";
 
@@ -222,16 +223,12 @@ export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g:
 };
 
 /**
- * Each point of the body under the ground (seen from it, as a wheel's mount sees it): the body moved
- * and turned so the point is out on the ground's plane, then an impulse there taking out its speed
- * into the ground (no bounce) and, up to `SCRAPE` of that, its slide along it.
+ * Each point of the body under the ground (seen from it, as a wheel's mount sees it): out on the
+ * ground's plane and its speed into the ground taken out (`pushOut`), then, up to `SCRAPE` of that,
+ * its slide along it.
  */
 export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): void => {
-  const I = inertia(spec);
-  const inv = (w: V3): V3 => {
-    const b = toBody(car.q, w);
-    return toWorld(car.q, v3(b.x / I.x, b.y / I.y, b.z / I.z));
-  };
+  const body = answer(car, spec);
   const frame = frameOf(car.model, spec);
   const levels = toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT ? [frame.floor, frame.roof] : [frame.floor];
   // The ground read under an end stands until a contact moves the body.
@@ -244,26 +241,13 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): 
     const way = wayOut(g, p, h);
     if (!way) continue;
     moved = true;
-    const { n } = way;
-    // How far the point moves along `dir` for a unit impulse there along it.
-    const give = (dir: V3): number => 1 / spec.mass + dot(dir, cross(inv(cross(r, dir)), r));
-    // Out of the ground by its depth along the way out, as a pseudo-impulse.
-    const out = way.depth / give(n);
-    car.pos = add(car.pos, scale(n, out / spec.mass));
-    car.q = integrate(car.q, inv(cross(r, scale(n, out))), 1);
-    const push = (j: V3): void => {
-      car.vel = add(car.vel, scale(j, 1 / spec.mass));
-      car.ang = add(car.ang, inv(cross(r, j)));
-    };
-    const into = dot(add(car.vel, cross(car.ang, r)), n);
-    if (into >= 0) continue;
-    const jn = -into / give(n);
-    push(scale(n, jn));
+    const jn = pushOut(car, spec, r, way.n, way.depth);
+    if (jn === 0) continue;
     const vp = add(car.vel, cross(car.ang, r));
-    const slide = sub(vp, scale(n, dot(vp, n)));
+    const slide = sub(vp, scale(way.n, dot(vp, way.n)));
     const s = length(slide);
     if (s < 1e-6) continue;
     const t = scale(slide, 1 / s);
-    push(scale(t, -Math.min(s / give(t), SCRAPE * jn)));
+    body.push(r, scale(t, -Math.min(s / body.give(r, t), SCRAPE * jn)));
   }
 };
