@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1214 Ciało rzucone autem kończy w bryle przy (347,6; -20,0) i (355,8; 43,4) w Alchemii
+- Ważność: S4 · Zasięg: 2/2960 rzutów przemiatania przy Alchemii
+- Opis: Z G-1205: spoczynek wewnątrz bryły (pryzmat 345,6-352,6 y -2,1..1,4; drugi przy 355,8; 43,4), identyczne na main; mechanizm nieustalony.
+- Status: naprawione (11.12, 1586 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzuty 354,-20 a4 s8 i 354,40 a1 s6 sondy G-1205: spoczynek poza bryłą
+- Nie odtwarza się na main 3ce04d01: oba rzuty kończą poza bryłą; przemiatanie Alchemii 2960 rzutów: w bryle 3 -> 0, r2 16960 rzutów: 0. Naprawił G-1220 (#1586): niesienie zatrzymane na ścianie. Test przypinający w strike-solid-top.test.ts (gałąź fix/g1214-cialo-w-bryle, c2455606).
+
 ### G-1212 Szukanie miejsca obrotu trzyma kurs auta: auto ukośnie w wąskiej alejce zostaje narożnikami w ścianach
 - Ważność: S4 · Zasięg: auto na dachu albo boku w przejściu niewiele szerszym od auta, obrócone względem ścian
 - Opis: Z G-1202: spotsIn sprawdza tylko kurs, z jakim auto leży. Auto na dachu obrócone o kilka stopni w alejce o 0,1 m szerszej z każdej strony nie mieści się w 5 m, więc ostatnie rozluźnienie stawia je jak main: 2 narożniki w ścianach, collideSolids pcha je tam i z powrotem (7-12 m łącznie w 20 s). Tak samo na main.
