@@ -2,6 +2,24 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1216 Wypchnięcie z dużej płyty, w którą ciało weszło od spodu, przesuwa je o kilka metrów w bok
+- Ważność: S4 · Zasięg: rzuty autem pod płytą, w którą ciało weszło od spodu (wypchnięcie z płyty); garaż P-1, parter Alchemii
+- Opis: Z v1574 (runda 1): wypchnięcie z dużej płyty, w którą ciało weszło od spodu, może przesunąć je o kilka metrów w bok. Zastane na main. Strop w locie (G-1205, #1574) zatrzymuje ciało pod płytą w locie w górę, ale wypchnięcie z bryły po wejściu od spodu zostaje.
+- Status: naprawione (11.12, 1627 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut 100 km/h pod płytą 1. piętra Alchemii (429,25) i w garażu P-1: przesunięcie przy wypchnięciu z płyty najwyżej 0,5 m
+- Odtwarza się na main 3ce04d01: 100 km/h pod 1. piętrem Alchemii 4/3000 rzutów z wypchnięciem z płyty > 0,5 m (do 4,61 m: 419,30 a7 somersault s116; 419,20 a7 roof s114, somersault s115, s117), P-1 0/2400 (najwięcej 0,24 m). Mechanizm inny niż w opisie: ciało ląduje na płycie 424,2-427,8 x 12,3-22,7 (y 1,41..1,56) 0,39 m pod stropem 1. piętra (spód 1,95), leżące ciało 0,45 m się nie mieści, wall wypycha je z płyty w bok do krawędzi stropu.
+- Naprawione w #1627 (70f50323): płyta to dach budki schodów do P-1 (P1_STAIR, wierzch 1,56) 0,39 m pod płytą L2 (spód 1,95), dane poprawne. strikeWorld.wall brał wierzch do 0,1 m nad plecami za stopień bez sprawdzenia prześwitu, więc ciało wchodziło na dach z koroną w płycie i było wypychane do krawędzi płyty. Teraz stopień wymaga miejsca na ciało nad wierzchem (roomOver, step up z prześwitem jak StepUp w Unreal), inaczej jest ścianą. Pod 1. piętrem wypchnięcia > 0,5 m 4/3000 -> 0 (najwięcej 4,61 -> 0,25 m), tor w bryle 4 -> 0; P-1, Alchemia r1/r2, W-3, Zamek, Shinsekai bez pogorszeń; ryzyko śmierci przy budce +1 pp najwyżej; złoty hash bez zmian. Weryfikacja v1627 PRZYJĘTE (sonda 14340 rzutów przy niskich stropach Alchemii i W-3: 0 zmian wall).
+
+### G-1215 Potrącony leży na wierzchu kosza albo słupka 0,4 m obok podestu
+- Ważność: S4 · Zasięg: rzuty na podest placu Alchemii, 2/2960
+- Opis: Z G-1205: podłoga rzutu bierze wierzch bryły według foothold chodzącego, a mała bryła 0,42 m przy podeście 0,42 m niżej uchodzi za stopień; ciało 1,7 m leży na niej środkiem.
+- Status: naprawione (11.12, 1624 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzut 404,-10 a2 s5 i 404,0 a6 s6 sondy G-1205: ciało nie leży na wierzchu bryły węższej niż 0,5 m bez sąsiedniej podłogi na tej wysokości
+- Odtwarza się na main 3ce04d01 bez zmian: 404,-10 a2 s5 plecy na wierzchu bryły 0,42 x 0,49 m (y -0,69..-0,22), 404,0 a6 s6 na bryle 0,42 x 0,42 m (y -0,69..-0,19), podest -0,64 obok.
+- Naprawione w #1624 (aaf60057): to siedziska krzeseł kawiarni (0,42 m) 0,42-0,45 m nad placem; foothold chodzącego brał plac jako stopień, a stolik obok jako ścianę. Podłoga rzutu wymaga teraz też podparcia leżącego ciała (Hold: wierzch od 0,5 m, węższy z podłogą obok do 0,3 m niżej / 0,1 m wyżej, para wąskich wierzchów razem od 0,5 m). Przemiatanie Alchemii: zawieszone na wąskim wierzchu 2/2960 -> 0, 9/16960 -> 0; w bryle i pod terenem 0; W-3, Zamek, Shinsekai bez zmian. Rzut 454,-10 50 km/h nie jest już wynoszony na skrzynkę 0,36 m, uderza w bok wózka yatai (cios 4,6 -> 9,3 m/s). Weryfikacja v1624 PRZYJĘTE.
+
 ### G-1214 Ciało rzucone autem kończy w bryle przy (347,6; -20,0) i (355,8; 43,4) w Alchemii
 - Ważność: S4 · Zasięg: 2/2960 rzutów przemiatania przy Alchemii
 - Opis: Z G-1205: spoczynek wewnątrz bryły (pryzmat 345,6-352,6 y -2,1..1,4; drugi przy 355,8; 43,4), identyczne na main; mechanizm nieustalony.

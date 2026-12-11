@@ -71,6 +71,18 @@ const footAt = { x: 0, z: 0 };
 const LEVEL = 0.01;
 /** How many thin slivers of one floor in a row a foothold is felt through. */
 const LEVEL_HOPS = 3;
+/**
+ * What holds a body on a top: one `width` wide on its own, a thinner one a floor beside it within `step` under its top up
+ * to `up` over it; with `pairs` a thin top beside it as wide as `width` with it (a body lying across both).
+ */
+export interface Hold {
+  readonly width: number;
+  readonly step: number;
+  readonly up: number;
+  readonly pairs: boolean;
+}
+/** A walker's foot: a step up or down to the floor beside, or a wall to lean on (a cornice against its house); it stands on one top. */
+const FOOT: Hold = { width: FOOTHOLD_WIDTH, step: STEP_HEIGHT, up: Infinity, pairs: false };
 
 /** The narrowest way across a footprint: its width and the direction, with the extent along it. */
 interface Across {
@@ -108,16 +120,18 @@ const across = (c: Collider): Across => {
  * heights only fall). Railings, a gate and a thin wall meeting at a corner, of one height or
  * not, hold no foot together: the one met has a drop on both sides of it there too.
  */
-const supported = (solids: readonly Collider[], field: GroundField, self: Collider, x: number, z: number, top: number, hops: number): boolean => {
-  if (field.heightAt(x, z, top + STEP_HEIGHT) >= top - STEP_HEIGHT) return true;
+const supported = (solids: readonly Collider[], field: GroundField, self: Collider, x: number, z: number, top: number, hold: Hold, hops: number, width: number): boolean => {
+  const ground = field.heightAt(x, z, top + hold.step);
+  if (ground >= top - hold.step && ground <= top + hold.up) return true;
   // Down a flight the point leaves the body's rectangle: the solids' every part there (20.11).
   for (const c of collidersAt(solids, x, z, EDGE_MARGIN)) {
-    if (c === self || c.soft || c.box.min.y > top + STEP_HEIGHT || !overCollider(c, x, z, EDGE_MARGIN)) continue;
+    if (c === self || c.soft || c.box.min.y > top + hold.step || !overCollider(c, x, z, EDGE_MARGIN)) continue;
     const t = colliderTop(c, x, z);
-    if (t < top - STEP_HEIGHT) continue;
-    if (across(c).width >= FOOTHOLD_WIDTH) return true;
+    if (t < top - hold.step || t > top + hold.up) continue;
+    const w = across(c).width;
+    if (w >= hold.width || (hold.pairs && width + w >= hold.width)) return true;
     const level = Math.abs(t - top) < LEVEL;
-    if ((level ? hops > 0 : t < top) && foothold(solids, field, c, x, z, t, level ? hops - 1 : hops)) return true;
+    if ((level ? hops > 0 : t < top) && foothold(solids, field, c, x, z, t, hold, level ? hops - 1 : hops)) return true;
   }
   return false;
 };
@@ -126,17 +140,18 @@ const supported = (solids: readonly Collider[], field: GroundField, self: Collid
  * Can a body stand on the top of `c` at (x, z) (G-372)? Any top FOOTHOLD_WIDTH wide; a thinner
  * one only with floor or a wall about its height on one side of it (a sliver of a roof between
  * the others, a cornice against its house), not a railing or a gate with a drop on both sides.
+ * `hold` the body's: a walker's foot by default, a lying body's for a throw (G-1215).
  */
-export const foothold = (solids: readonly Collider[], field: GroundField, c: Collider, x: number, z: number, top: number, hops = LEVEL_HOPS): boolean => {
+export const foothold = (solids: readonly Collider[], field: GroundField, c: Collider, x: number, z: number, top: number, hold = FOOT, hops = LEVEL_HOPS): boolean => {
   // A shrub's leaves hold no foot however wide (G-1060).
   if (c.soft) return false;
   const a = across(c);
-  if (a.width >= FOOTHOLD_WIDTH) return true;
+  if (a.width >= hold.width) return true;
   const q = closestXZ(c, x, z, footAt);
   const [qx, qz] = [q.x, q.z];
   const d = a.nx * qx + a.nz * qz;
   const [out, back] = [a.hi - d + FOOTHOLD_SIDE, d - a.lo + FOOTHOLD_SIDE];
-  return supported(solids, field, c, qx + a.nx * out, qz + a.nz * out, top, hops) || supported(solids, field, c, qx - a.nx * back, qz - a.nz * back, top, hops);
+  return supported(solids, field, c, qx + a.nx * out, qz + a.nz * out, top, hold, hops, a.width) || supported(solids, field, c, qx - a.nx * back, qz - a.nz * back, top, hold, hops, a.width);
 };
 
 /** Lowest underside above a head at `head` over the point, or Infinity: a jump stops there. */

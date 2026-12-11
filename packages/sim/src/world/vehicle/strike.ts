@@ -1,17 +1,17 @@
 import { type EntityId, type Vec3, applyDamage, bodySpec } from "@seki/core";
 import { deriveRandom } from "../../rng/derive-random";
-import { foothold } from "../../systems/movement-system";
+import { type Hold, foothold } from "../../systems/movement-system";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
 import { sinkHeightAt } from "../drive-surface";
 import { solidIndexOf } from "../solid-index";
-import { closestXZ, colliderTop, overCollider, pushCircleOut } from "../solids";
+import { type Collider, closestXZ, colliderTop, overCollider, pushCircleOut } from "../solids";
 import { isEngaged, noteViolence } from "../street";
 import { takeHit } from "./damage";
 import type { CarState } from "./state";
 import { PEDESTRIAN, type StrikeSide, frontOf, strikeKind } from "./strike-front";
 import { deathRisk, either, harmShare, wallRisk } from "./strike-risk";
-import { FLOOR_FROM, LYING, type StrikeWorld, planStrike } from "./strike-track";
+import { BODY_R, FLOOR_FROM, LYING, type StrikeWorld, planStrike } from "./strike-track";
 
 /*
  * A car with physics against someone on foot (ADR-0118): the contact's class and track
@@ -38,18 +38,37 @@ const OVER = 0.1;
 const HAIR = 1e-6;
 /** How far round a point a thin top's neighbours are felt for its foothold (m): past a sill or two to the floor beside them. */
 const BESIDE = 1;
+/**
+ * What holds the lying body on a top over a walker's foothold (G-1215): one as wide as the body, else a floor beside it, on
+ * which it lies across both (two buckets side by side), within the body's thickness under the top (a stair's tread the next
+ * one down) and `OVER` over it (higher, it is a wall to the body there, and a wall holds no lying body). A chair's seat with
+ * the square a walker's step under it and a table rising by it holds no lying body: it slides off onto the square.
+ */
+const LIES: Hold = { width: 2 * BODY_R, step: 2 * LYING, up: OVER, pairs: true };
+
+/**
+ * Room over a top at (x, z) for the body's `height` (G-1216): no solid's underside over the point between the top and the body's
+ * crown on it (one resting on the top is a wall or a step of its own). A stair house's roof 0.39 m under the storey's slab over
+ * it has none for a body 0.45 m thick: stepped up onto it, its crown in the slab, the body was pushed out of the slab in plan,
+ * metres to the slab's edge.
+ */
+const roomOver = (solids: readonly Collider[], x: number, z: number, top: number, height: number): boolean => {
+  for (const c of solids) if (c.box.min.y > top + HAIR && c.box.min.y < top + height - HAIR && overCollider(c, x, z)) return false;
+  return true;
+};
 
 /**
  * The world a throw flies through: the floor the cars drive on but a set piece's open water, which a body sinks in (G-1185),
  * and the city's solids from the road up. A solid is a wall where its top, sloped or flat, rises more than `OVER` over the
- * body's back there, else its floor where it holds a walker's foot (`groundAt`, `foothold`): a podium, a step, a ramp's sloped
- * wedge, not a railing nor a parapet over drops (G-1205). A wedge's box is as high as its upper end: as a box, a body on the ramp
+ * body's back there, or less with no room over it for the body (`roomOver`, G-1216), else its floor where it holds a walker's
+ * foot (`groundAt`, `foothold`): a podium, a step, a ramp's sloped wedge, not a railing nor a parapet over drops (G-1205), and
+ * the lying body (`LIES`), not a chair's seat (G-1215). A wedge's box is as high as its upper end: as a box, a body on the ramp
  * lower down was pushed out of it sideways, the way out shortest in plan, through the ramp's parapet into the trench dug under it.
  * A slab over the body stops its flight at its underside (`ceiling`): flown up through it, the body lay on it a storey higher.
  */
 export const strikeWorld = (ctx: SimContext): StrikeWorld => {
   const index = solidIndexOf(ctx.world);
-  const near = { x: 0, z: 0 };
+  const spot = { x: 0, z: 0 };
   const seen = { vault: false };
   return {
     floor: (x, z, from) => {
@@ -58,22 +77,28 @@ export const strikeWorld = (ctx: SimContext): StrikeWorld => {
       // A top within `OVER` of the body's back: one it falls onto, not a slab it flies up through.
       const reach = from - FLOOR_FROM - LYING + OVER;
       const solids = index.collidersNear(x, z, x, z);
+      const around = (): Collider[] => index.collidersNear(x - BESIDE, z - BESIDE, x + BESIDE, z + BESIDE);
       // Under a vault's rooms the earth lies metres down (G-1213): a doorway's sill there holds the body as it holds feet, by the floor beside it.
-      const beside = seen.vault ? index.collidersNear(x - BESIDE, z - BESIDE, x + BESIDE, z + BESIDE) : solids;
+      const beside = seen.vault ? around() : solids;
       for (const c of solids) {
         if (!overCollider(c, x, z)) continue;
         const top = colliderTop(c, x, z);
-        if (top > floor && top <= reach && foothold(beside, ground, c, x, z, top)) floor = top;
+        if (top <= floor || top > reach || !foothold(beside, ground, c, x, z, top)) continue;
+        // The floor beside a thin top the lying body needs is off the point: the solids round it, asked for only for a thin top.
+        if (foothold(beside, ground, c, x, z, top, LIES) || (!seen.vault && foothold(around(), ground, c, x, z, top, LIES))) floor = top;
       }
       return floor;
     },
     wall: (x, z, r, low, high) => {
       let px = 0;
       let pz = 0;
-      for (const c of index.collidersNear(x - r, z - r, x + r, z + r)) {
-        if (c.box.max.y <= low + OVER || c.box.min.y >= high - HAIR) continue;
-        const at = closestXZ(c, x + px, z + pz, near);
-        if (colliderTop(c, at.x, at.z) <= low + OVER) continue;
+      const near = index.collidersNear(x - r, z - r, x + r, z + r);
+      for (const c of near) {
+        if (c.box.max.y <= low + HAIR || c.box.min.y >= high - HAIR) continue;
+        const at = closestXZ(c, x + px, z + pz, spot);
+        const top = colliderTop(c, at.x, at.z);
+        // A top over the back within `OVER` is a step the body goes up onto, as a character controller's, where the body fits on it.
+        if (top <= low + OVER && (top <= low + HAIR || roomOver(near, at.x, at.z, top, high - low))) continue;
         const out = pushCircleOut(c, x + px, z + pz, r);
         px = out.x - x;
         pz = out.z - z;
