@@ -17,7 +17,8 @@ import { routeDistrict } from "../src/content/traffic-rows";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
 import { ASK_OVERHANG, FETCH, LANE_READ_REACH, PIECE_OVERHANG, TrafficLayers, TrafficRing } from "../src/content/lublin/traffic-layers";
-import { enterMapTiles, openMapTiles } from "../src/content/lublin/tiles";
+import { enterMapTiles, openMapTiles, withContentReach } from "../src/content/lublin/tiles";
+import { CONTENT_REACH } from "../src/content/lublin/content-reach.generated";
 import type { RouteRow, TrafficTile } from "../src/content/lublin/traffic-pieces";
 import { INDEX, NABRZEZE, QUAY, START, load, overRegistry, read, shutRound } from "./fixtures/tile-registry";
 import { mainReaders } from "./fixtures/traffic-main";
@@ -293,7 +294,7 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
   it("opens round a point and brings tiles in by the whole ring the loader asks for, the calls' part with the traffic's (`wanted`, k1608 W1d)", async () => {
     const port: MapTilePort = { index: async () => INDEX, load: async (id, layer) => load(id, layer), routes: async () => TABLE };
     const ring = new TrafficRing(INDEX, TABLE);
-    const first = mapTilesWithin(INDEX, QUAY.x, QUAY.z, MAP_TILE_DRAW_RADIUS);
+    const first = withContentReach(INDEX, mapTilesWithin(INDEX, QUAY.x, QUAY.z, MAP_TILE_DRAW_RADIUS), CONTENT_REACH);
     const held = await openMapTiles(port, QUAY);
     // Opened east of the quay: the traffic's layers of the whole ring, more than the traffic's own part (13 of 16 tiles against 4 today).
     const opened = INDEX.tiles.map((t) => t.id).filter((id) => held.traffic.has(id));

@@ -1,8 +1,10 @@
 import { types } from "node:util";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, MAP_TRAFFIC_ROUTES_FILE, type MapTileLayer, type MapTilePort, mapTileReach, mapTilesWithin } from "@seki/core";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { enterMapTiles, openMapTiles } from "../src/content/lublin/tiles";
+import { MapTileRegistry, enterMapTiles, openMapTiles, withContentReach } from "../src/content/lublin/tiles";
+import { CONTENT_REACH } from "../src/content/lublin/content-reach.generated";
+import type * as WorldMap from "../src/content/world-map";
 import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
 import { INDEX, NABRZEZE, NOT_LOADED, QUAY, START, content, load, read, round, text } from "./fixtures/tile-registry";
 
@@ -184,6 +186,82 @@ describe("the map tiles' registry (ADR-0115 B3c1)", () => {
     } finally {
       setLublinTables(CITY);
       setTrafficSource(TRAFFIC);
+    }
+  });
+});
+
+/*
+ * The tiles each tile's content reads come in with it (ADR-0115 B3c6d1d): the baked `CONTENT_REACH` (`baked-terrain.test.ts`
+ * holds it to what the content reads), so the content of the tiles round the player reads no ghost, and a tile is let go
+ * only once no tile held reads it. A read the tiles in do not cover still fails naming the chunk, every time, and gives the
+ * city's content once its tile is in (k1498: a failed read keeps nothing).
+ */
+
+/** The content of the chunks of `tiles` the game makes first: things, street, rooms, terrain and decks, in a module graph over the tables in the slot. */
+const contentOf = async (tiles: readonly string[]): Promise<string> => {
+  vi.resetModules();
+  const { WORLD_CHUNKS } = (await import("../src/content/world-map")) as typeof WorldMap;
+  const ids = new Set(INDEX.tiles.filter((t) => tiles.includes(t.id)).flatMap((t) => t.chunks.map((c) => c.id)));
+  return text(WORLD_CHUNKS.filter((c) => ids.has(c.id)).map((c) => [c.id, c.props, c.street, c.rooms, c.terrain, c.decks]));
+};
+
+describe("the map tiles' registry with what each tile's content reads (ADR-0115 B3c6d1d)", () => {
+  const ring = mapTilesWithin(INDEX, NABRZEZE.x, NABRZEZE.z, MAP_TILE_DRAW_RADIUS);
+
+  it("opens round the edge of the quay with every tile the ring's content reads, and its content reads as the city's", async () => {
+    const { port } = server();
+    try {
+      const { registry } = await openMapTiles(port, NABRZEZE);
+      // Podzamcze's two tiles in the ring read the whole of Śródmieście, the quay's its own four.
+      expect(ring.length).toBeLessThan(INDEX.tiles.length);
+      expect(registry.tilesIn()).toEqual(withContentReach(INDEX, ring, CONTENT_REACH));
+      for (const id of ring) for (const r of CONTENT_REACH[id] ?? []) expect(registry.has(r), `${r}, read by ${id}`).toBe(true);
+      const city = (setLublinTables(CITY), await contentOf(ring));
+      setLublinTables(registry.tables);
+      expect(await contentOf(ring)).toBe(city);
+    } finally {
+      setLublinTables(CITY);
+      setTrafficSource(TRAFFIC);
+      vi.resetModules();
+    }
+  });
+
+  it("brings in with a tile the tiles its content reads, nearest first, and lets them go only with the last tile reading them", () => {
+    const registry = new MapTileRegistry(INDEX, (id) => load(id, "map"), new Map(), CONTENT_REACH);
+    const enter = registry.toEnter(QUAY.x, QUAY.z);
+    expect(enter).toEqual(["10_1", "10_0", "9_1", "9_0"]);
+    for (const id of enter) registry.enter(id, content(id));
+    // At the quay's western edge: the draw radius names Podzamcze's two eastern tiles of Śródmieście, their content the other ten.
+    const at = NABRZEZE;
+    const drawn = mapTilesWithin(INDEX, at.x, at.z, MAP_TILE_DRAW_RADIUS).filter((id) => !registry.has(id));
+    const wanted = registry.toEnter(at.x, at.z);
+    expect(drawn.length).toBeLessThan(wanted.length);
+    expect(wanted).toEqual(withContentReach(INDEX, drawn, CONTENT_REACH).filter((id) => !registry.has(id)).sort((a, b) => mapTileReach(INDEX.tiles.find((t) => t.id === a)!, at.x, at.z) - mapTileReach(INDEX.tiles.find((t) => t.id === b)!, at.x, at.z)));
+    for (const id of wanted) registry.enter(id, content(id));
+    // Far west, past the unload radius of Podzamcze's tiles and the quay's: Śródmieście kept whole, the quay let go.
+    const west = { x: -1500, z: 0 };
+    const past = INDEX.tiles.filter((t) => mapTileReach(t, west.x, west.z) > MAP_TILE_DRAW_UNLOAD_RADIUS).map((t) => t.id);
+    expect(past).toEqual(expect.arrayContaining(["3_1", "3_2", "9_0", "10_0", "9_1", "10_1"]));
+    expect(registry.toLeave(west.x, west.z)).toEqual(["9_0", "10_0", "9_1", "10_1"]);
+  });
+
+  it("fails a read of a tile not in every time, naming its chunk, and reads the city's once it is in (k1498)", async () => {
+    // The quay without its south-eastern tile, whose terrain the north-western one's seams read.
+    const registry = new MapTileRegistry(INDEX, (id) => load(id, "map"), new Map(["9_0", "10_0", "9_1"].map((id) => [id, content(id)])), CONTENT_REACH);
+    expect(CONTENT_REACH["9_0"]).toContain("10_1");
+    expect(registry.toEnter(NABRZEZE.x, NABRZEZE.z)).toContain("10_1");
+    try {
+      const city = (setLublinTables(CITY), await contentOf(["9_0"]));
+      setLublinTables(registry.tables);
+      vi.resetModules();
+      const { WORLD_CHUNKS } = (await import("../src/content/world-map")) as typeof WorldMap;
+      const quay = WORLD_CHUNKS.find((c) => c.id === "nabrzeze-0-0")!;
+      for (let i = 0; i < 2; i++) expect(() => [quay.street, quay.terrain]).toThrow(/^chunk nabrzeze-1-1: its tile is not loaded, /);
+      registry.enter("10_1", content("10_1"));
+      expect(text([[quay.id, quay.props, quay.street, quay.rooms, quay.terrain, quay.decks]])).toBe(city);
+    } finally {
+      setLublinTables(CITY);
+      vi.resetModules();
     }
   });
 });
