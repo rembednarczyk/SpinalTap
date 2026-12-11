@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1226 Obrót na koła stawia auto kołami jednej strony na krawędzi grzbietu 0,3 m, z którego zsuwa się z powrotem na podwozie
+- Ważność: S4 · Zasięg: auto obrócone na koła przy grzbiecie albo stopniu 0,3 m pod podłogą
+- Opis: Z G-1203: fitsAt czyta ziemię tylko na obrysie (narożniki i środki boków), sweeps ma luz 0,1 m; grzbiet 0,3 m pod podłogą przechodzi, auto staje kołami na krawędzi grzbietu i podłogą 0,05 m w nim, zsuwa się (normalna koła) i dostaje 2-4 obroty w 16 s; na main zasłaniał to wyrzut z dobitego zawieszenia.
+- Status: naprawione (11.12, #1593 scalony); wcześniej: naprawione w #1593 (standsAt w righting.ts)
+- Pakiet właściciela: sim
+- Test przyjęcia: po obrocie z grzbietu 0,3 m wzdłuż pod podłogą: jeden obrót, podłoga po obrocie poza ziemią, 3 modele x 3 ziarna
+
+### G-1203 Auto przewraca się przy ok. 2 m/s na krawężniku 0,3 m
+- Ważność: S4 · Zasięg: auto najeżdżające wolno krawężnik albo stopień 0,3 m (skręt na krawężnik, okrakiem)
+- Opis: Z sond G-1198 (v1542, v1549): wywrotki (minUp < 0,5) przy prędkości maks. 1,3-2,7 m/s na krawężniku 0,3 m: main 7, po G-1198 6, przesunięte między modelami (van skręt e=-0,6 i okrakiem e=0,6). Przy tej prędkości prawdziwe auto się nie wywraca. Krawężniki 0,12-0,2 m bez wywrotek. Stan sprzed G-1198.
+- Status: naprawione (11.12, #1593 scalony); wcześniej: naprawione w #1593: dobite koło tylko rzutem pozycji (ograniczenie zawieszenia PhysX, solver pozycji NGS Catto), tłumik z prędkości ciała (Bullet); sonda krawężnika 0,3 m 23 -> 0 wywrotek; lądowania rów/garb/niecka (576 grup) nie gorsze od main w żadnej rodzinie; test G-1201 w nowym układzie; złoty hash bez zmian; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sonda krawężnika 0,3 m, 5 modeli, prędkość do 3 m/s: brak wywrotek (minUp >= 0,5), mediana trzech ziaren
+
 ### G-1217 Potrącone ciało drga między pchnięciami dwóch sąsiednich brył przy ścianie P-1 i kończy w obrysie bryły
 - Ważność: S4 · Zasięg: rzuty przy ścianie P-1 ok. (400,65; z 40-44,5)
 - Opis: Z v1574 (runda 2): rzut 401,5,45, kierunek a5, 50 km/h, somersault: ciało drga między dwoma pchnięciami ściany (kolejne bryły wypychają je na przemian) i spoczywa na posadzce -6,17 w obrysie bryły. Drgania są w r1 G-1205 i według kodu ściany najpewniej na main. Wypychanie po kolei po bryłach bez łącznego rozwiązania (Gauss-Seidel).
