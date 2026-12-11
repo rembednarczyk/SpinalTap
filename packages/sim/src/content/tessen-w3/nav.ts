@@ -1,5 +1,5 @@
 import type { NavGraph, NavNode } from "../builders";
-import { ground } from "../lublin/terrain";
+import { navGround } from "../nav-ground";
 import { W3_BRIDGE_Z } from "./hall";
 import { W3_HALL_EDGES, W3_HALL_NODES } from "./nav-hall";
 import { W3_PIPE_LADDER, W3_TOWER_STAIR } from "./tower-pipes";
@@ -20,10 +20,10 @@ const node = (id: string, at: NavNode["at"]): NavNode => ({ id, at });
 
 const NODES: readonly NavNode[] = [
   // The public strip: the metro's entrance A, Genzō's container, the service gate outside.
-  node("w3-metro", ground(2534, 388)),
-  node("w3-genzo", ground(2492.5, 388.6)),
-  node("w3-strip-e", ground(2545, 389.6)),
-  node("w3-wicket-out", ground(2550, 389.8)),
+  node("w3-metro", navGround(2534, 388)),
+  node("w3-genzo", navGround(2492.5, 388.6)),
+  node("w3-strip-e", navGround(2545, 389.6)),
+  node("w3-wicket-out", navGround(2550, 389.8)),
   // The zone's yards: inside the gate, the strip south of the hall, the east yard, the pickup yard,
   // the gap between the tower and the hall, the west yard before the wagon gate, the quay, the pier.
   node("w3-wicket-in", w3(2550, 0, 394)),
@@ -59,9 +59,9 @@ const NODES: readonly NavNode[] = [
   node("w3-pipe-e", w3(2484.5, P, 442.55)),
   node("w3-pipe-w", w3(2446, P, 442.55)),
   // West of the river: the bridge's deck at its west end, the bank's path, the ladder's foot.
-  node("w3-bridge-w", ground(2443, 435.4)),
-  node("w3-bank-w", ground(2441.2, 440.5)),
-  node("w3-pipe-ladder", ground(W3_PIPE_LADDER.x, W3_PIPE_LADDER.z - 0.2)),
+  node("w3-bridge-w", navGround(2443, 435.4)),
+  node("w3-bank-w", navGround(2441.2, 440.5)),
+  node("w3-pipe-ladder", navGround(W3_PIPE_LADDER.x, W3_PIPE_LADDER.z - 0.2)),
   ...W3_HALL_NODES,
 ];
 

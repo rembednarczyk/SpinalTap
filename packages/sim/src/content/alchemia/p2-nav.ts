@@ -1,5 +1,5 @@
 import { type NavEdge, type NavGraph, type NavNode, lazyNav } from "../builders";
-import { groundY } from "../lublin/terrain";
+import { navGroundY } from "../nav-ground";
 import { P1 } from "./parking";
 import { P2, P2_ANNEX, P2_CORRIDOR, P2_CUTTING, P2_STAIR } from "./p2";
 
@@ -27,7 +27,7 @@ const nodes = (): readonly NavNode[] => [
   { id: "alchemia-p2-corridor", at: { x: FOOT_X, y: F, z: P2_CORRIDOR.minZ + 2 } },
   { id: "alchemia-p2-corridor-end", at: { x: AXIS_X, y: F, z: P2_CORRIDOR.maxZ - 1.5 } },
   { id: "alchemia-p2-cutting", at: { x: AXIS_X, y: F, z: P2_CORRIDOR.maxZ + 2 } },
-  { id: "alchemia-p2-mouth", at: { x: AXIS_X, y: groundY(AXIS_X, P2_CUTTING.maxZ + 1.5), z: P2_CUTTING.maxZ + 1.5 } },
+  { id: "alchemia-p2-mouth", at: { x: AXIS_X, y: navGroundY(AXIS_X, P2_CUTTING.maxZ + 1.5), z: P2_CUTTING.maxZ + 1.5 } },
 ];
 
 const chain = (...ids: string[]): NavEdge[] => ids.slice(1).map((b, i) => ({ a: `alchemia-p2-${ids[i]}`, b: `alchemia-p2-${b}` }));

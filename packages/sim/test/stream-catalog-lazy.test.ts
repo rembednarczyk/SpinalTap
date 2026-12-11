@@ -23,6 +23,7 @@ const watched = (c: ChunkDef, reads: string[]): ChunkDef => ({
   district: c.district,
   bounds: c.bounds,
   ...(c.tile === undefined ? {} : { tile: c.tile }),
+  ...(c.propCount === undefined ? {} : { propCount: c.propCount }),
   actors: c.actors,
   get props() {
     reads.push(c.id);
@@ -70,8 +71,11 @@ describe("the stream catalog counted chunk by chunk (ADR-0115 commit 8)", () => 
   it("counts no chunk of a tile at the start, and a chunk's tile up to it when it is asked for", () => {
     const reads: string[] = [];
     const cat = catalogOf(WORLD_CHUNKS.map((c) => watched(c, reads)));
-    // Off the tiles the allocator numbers the chunks in the table's order, so they are counted at once.
-    expect([...new Set(reads)]).toEqual(["nabrzeze-w3", "stare-miasto-trasa-podziemna"]);
+    // Off the tiles the allocator numbers the chunks in the table's order, so their ids are taken at once, by the
+    // number of their props baked (B3c6d1b): W-3's, on the quay's terrain, are read when it is first asked for.
+    expect(reads).toEqual([]);
+    expect(cat.propsOf("nabrzeze-w3").length).toBe(WORLD_CHUNKS.find((c) => c.id === "nabrzeze-w3")!.props.length);
+    expect([...new Set(reads)]).toEqual(["nabrzeze-w3"]);
     reads.length = 0;
     // Tile 2_-1 holds stare-miasto-0-0 and stare-miasto-1-0: the second's ids follow the first's.
     expect(cat.propsOf("stare-miasto-1-0").length).toBeGreaterThan(0);
@@ -159,6 +163,55 @@ describe("the stream catalog counted chunk by chunk (ADR-0115 commit 8)", () => 
     const table = [at("a", 0, { ...one!, when: { all: ["never-a"] } }), at("b", 1, { ...one!, when: { all: ["never-b"] } })];
     expect(catalogOf(table).placeOf(one!.spawn.key, [])?.chunk).toBe("b");
     expect(catalogOf(table).placeOf(one!.spawn.key, ["never-a"])?.chunk).toBe("a");
+  });
+});
+
+describe("the stream catalog over chunks whose tile is not in (ADR-0115 B3c6d1b)", () => {
+  type List = "props" | "street" | "rooms";
+  /** The chunk `id` of the city with its `lists` failing, as a ghost's, until `open` says its tile is in. */
+  const ghostly = (c: ChunkDef, ghost: string, open: () => boolean, lists: readonly List[] = ["props", "street", "rooms"]): ChunkDef => {
+    if (c.id !== ghost) return c;
+    const read = <T,>(list: List, value: T): T => {
+      if (open() || !lists.includes(list)) return value;
+      throw new Error(`chunk ${c.id}: its tile is not loaded, ${list} read`);
+    };
+    return { ...watched(c, []), get props() { return read("props", c.props); }, get street() { return read("street", c.street); }, get rooms() { return read("rooms", c.rooms); } };
+  };
+
+  it("keeps nothing of a chunk whose read failed, and gives it as counted up front once its tile is in (k1498)", () => {
+    const all = contentOf(catalogOf(), WORLD_CHUNKS);
+    // A tile's chunk after another in its tile (stare-miasto-1-0 after stare-miasto-0-0), and W-3 off the tiles.
+    for (const ghost of ["stare-miasto-1-0", "stare-miasto-0-0", "nabrzeze-w3"]) {
+      let open = false;
+      const table = WORLD_CHUNKS.map((c) => ghostly(c, ghost, () => open));
+      const cat = catalogOf(table);
+      expect(() => cat.propsOf(ghost), ghost).toThrow(/not loaded/);
+      expect(() => cat.propsOf(ghost), ghost).toThrow(/not loaded/);
+      open = true;
+      expect(contentOf(cat, table), ghost).toEqual(all);
+    }
+  });
+
+  it("keeps nothing of a chunk whose street or rooms alone failed, though its props were read (k1498)", () => {
+    const all = contentOf(catalogOf(), WORLD_CHUNKS);
+    for (const list of ["street", "rooms"] as const) {
+      const ghost = "stare-miasto-1-0";
+      let open = false;
+      const table = WORLD_CHUNKS.map((c) => ghostly(c, ghost, () => open, [list]));
+      const cat = catalogOf(table);
+      expect(() => cat.propsOf(ghost), list).toThrow(/not loaded/);
+      expect(() => cat.propsOf(ghost), list).toThrow(/not loaded/);
+      open = true;
+      expect(contentOf(cat, table), list).toEqual(all);
+    }
+  });
+
+  it("takes the ids of a chunk off the tiles by its baked count, and names a count that is not its props'", () => {
+    const w3 = WORLD_CHUNKS.find((c) => c.id === "nabrzeze-w3")!;
+    const all = contentOf(catalogOf(), [w3]);
+    expect(all.size).toBeGreaterThan(500);
+    const wrong = catalogOf(WORLD_CHUNKS.map((c) => (c === w3 ? { ...watched(c, []), propCount: w3.props.length - 1 } : c)));
+    expect(() => wrong.propsOf(w3.id)).toThrow(/props, \d+ baked/);
   });
 });
 

@@ -17,7 +17,8 @@ import type { PassageSite } from "./lublin/gate-passages";
 import { MAP_REACH } from "./lublin/map-chunks";
 import { chunksNearPoint, perChunk } from "./lublin/chunk-reach";
 import type { LublinChunkData } from "./lublin/types";
-import { inBuilding } from "./lublin/places";
+import { inBuilding, spotAnchor } from "./lublin/places";
+import { ACTOR_SPOT_SHIFT } from "./actor-reach.generated";
 import { groundY } from "./lublin/terrain";
 import { LUBLIN_STREET_PROPS } from "./lublin";
 import { anchors, bollardChains, chainSegments, distanceToPiece, dropChains, furnitureRadius } from "./lublin/furniture";
@@ -144,8 +145,14 @@ const wayGrid = (list: readonly Way[]): SpatialHash<Way> => {
  * map's passages are kept by scene and by chunk (ADR-0115 B3c2b): `sceneBlocks`, `passageChunks`.
  */
 const clearGrids = lazy(() => {
+  // A character is filed by the point its place was asked for (`spotAnchor`, ADR-0115 B3c6d1b), which reads nothing of
+  // the map: its place, off the walls and on the terrain, lies within `ACTOR_SPOT_SHIFT` of it along either axis
+  // (baked), so a query grown by that finds each one the exact test keeps, and computes the places near the point alone.
   const actors = new SpatialHash<Pt>(CLEAR_CELL);
-  for (const a of GAME_ACTORS) actors.insertPoint(a.spawn.position, a.spawn.position.x, a.spawn.position.z);
+  for (const a of GAME_ACTORS) {
+    const at = spotAnchor(a.spawn.position);
+    actors.insertPoint(a.spawn.position, at.x, at.z);
+  }
   return { cleared: rectGrid(CLEARED_BUILDINGS), blocks: rectGrid(planBlocks()), actors, ways: wayGrid([...drinkerWays(), ...HAND_PASSAGES.map(passageWay), ...handWalks()]) };
 });
 /** A scene's blocks in a grid, made the first time a thing near its site asks (its props on their terrain). */
@@ -181,7 +188,7 @@ export const nearGame = (x: number, z: number, r: number, pad = 0): boolean => {
     nearRect(blocks, x, z, near) ||
     // A block nearer than `near` lies in its scene's site, so the site is nearer too.
     GAME_SCENES.some((s, i) => distanceToRect(x, z, s.site) < near && nearRect(sceneBlocks[i]!(), x, z, near)) ||
-    actors.some(x - near, z - near, x + near, z + near, (a) => Math.hypot(a.x - x, a.z - z) < near) ||
+    actors.some(x - near - ACTOR_SPOT_SHIFT, z - near - ACTOR_SPOT_SHIFT, x + near + ACTOR_SPOT_SHIFT, z + near + ACTOR_SPOT_SHIFT, (a) => Math.hypot(a.x - x, a.z - z) < near) ||
     ways.some(x - way, z - way, x + way, z + way, onWay) ||
     passageChunks(x, z, way).some((c) => passageWays(c).some(x - way, z - way, x + way, z + way, onWay))
   );
