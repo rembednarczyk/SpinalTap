@@ -2,6 +2,16 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1212 Szukanie miejsca obrotu trzyma kurs auta: auto ukośnie w wąskiej alejce zostaje narożnikami w ścianach
+- Ważność: S4 · Zasięg: auto na dachu albo boku w przejściu niewiele szerszym od auta, obrócone względem ścian
+- Opis: Z G-1202: spotsIn sprawdza tylko kurs, z jakim auto leży. Auto na dachu obrócone o kilka stopni w alejce o 0,1 m szerszej z każdej strony nie mieści się w 5 m, więc ostatnie rozluźnienie stawia je jak main: 2 narożniki w ścianach, collideSolids pcha je tam i z powrotem (7-12 m łącznie w 20 s). Tak samo na main.
+- Status: naprawione (11.12, 1619 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto na dachu z kursem 0,1 rad w alejce szerszej o 0,1 m z każdej strony: po obrocie 0 narożników w ścianie, pchnięcia <= 0,1 m (3 modele, mediana trzech kursów)
+- Z weryfikacji #1570: ta sama rodzina, ridgeL alley 0,6 m hatchback: pchnięcie po obrocie 0,73 m (main) -> 2,05 m (po G-1202), ostatnie rozluźnienie bez wolnego miejsca.
+- Przyczyna (g1212): przy kursie auta 0/81 miejsc w 5 m wolnych od brył, przy kursie osi alejki 21/81; szukanie kończyło na miejscu w ścianie, collideSolids pchał auto w tę i z powrotem. Poprawka: gdy żadne miejsce przy własnym kursie nie jest wolne od brył, szukanie czyta miejsca przy kursie najbliższej ściany (CarGround.wallBy, ściana w zasięgu półprzekątnej, środek 0,05 m od niej), przed miejscami w ścianie. Alejki 72: narożniki 55 -> 0; sonda brzegowa bez grzbietu (76): narożniki 48 -> 0, pchnięcia po obrocie 2554 -> 0 m; G-1202 264: obroty 331 -> 309, pchnięcia 747 -> 69 m, gorszych 0; miasto 54, sonda 96, uskoki, 9/0/0, krawężnik, płasko i koszt na otwartym terenie bajtowo równe; koszt w alejce 2000-2300 -> 2500-2750 odczytów na krok. Zostaje: grzbiet wzdłuż alejki (ridgeL alley), żaden kurs nie zdejmuje auta z grzbietu.
+- v1619: PRZYJĘTE; spadek pchnięć 747 -> 69 m w G-1202 bierze się głównie z limitu odczytów (ledge 1.5 wall-low-level hatchback: przejścia z kursem ściany zużywają limit 48, szukanie wybiera wolne miejsce przy własnym kursie na górze), nie z kursu ściany; ridgeA murek-both kończy do 2,3 m od miejsca zamiast 0,1 m, ale 1-2 obroty zamiast 6. Sondy v1619 (słupki, ogrodzenie z przerwą, ściana z dwóch pryzmatów, koniec i zbieżna alejka, uskok): narożniki 46 -> 17, pchnięcia 1521 -> 549 m, gorszych 0. Najgorszy krok szukania 2449 -> 3326 odczytów heightAt (bent 0,1 delivery). wallBy liczy gap od prostej krawędzi, nie odcinka (koniec muru, słup): przesunięcie w bok do half.x+0,05 m, bez skutku w sondach.
+
 ### G-1210 Auto obrócone na koła przy krawędzi uskoku stacza się przez nią znowu i dostaje drugi obrót
 - Ważność: S4 · Zasięg: auto zdjęte z krawędzi uskoku na ziemi pochylonej ku krawędzi, kierowca bez hamulca
 - Opis: Z G-1201 (sonda v1549, ziemia miasta 70,-50 z uskokiem 1,5/3 m): w 21 z 54 przypadków auto po pierwszym obrocie stoi ok. 1,9 m od krawędzi na spadku ok. 4% w jej stronę, stacza się (bez hamulca) i zawisa przodem za krawędzią, potem drugi obrót. Bez zmiany przez G-1201.

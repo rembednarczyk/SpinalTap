@@ -3032,14 +3032,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: wezwanie policji daleko od gracza, zapis i wczytanie w kroku wezwania: hash jednostek i pozycje radiowozów po 120 i 600 krokach równe grze ciągłej, ziarna 3, 404 i trzecie
 - Przyczyna (g1211, 10.12): pozycje radiowozów różnią się przez ruch uliczny poza zapisem (ADR-0050; tak samo bez wezwania, ziarna 3 i 404; stateHash równy), a jednostka w akcji ginie po wczytaniu, bo session.police nie jest zapisywane (ADR-0116, odstępstwo etapu 5a odłożone do 5b). Wstrzyknięcie session.police po wczytaniu daje 0 różnic jednostek w 600 krokach (ziarna 3, 17, 404). Część o ruchu ulicznym zamierzona; test przyjęcia zawężony do session.police i encji police po 120 i 600 krokach, bez radiowozów z rozkładu. Poboczne: zapis po teleportPlayer przed pierwszym krokiem (ziarno 17) daje inny stateHash przez 210 kroków, niezbadane.
 
-### G-1212 Szukanie miejsca obrotu trzyma kurs auta: auto ukośnie w wąskiej alejce zostaje narożnikami w ścianach
-- Ważność: S4 · Zasięg: auto na dachu albo boku w przejściu niewiele szerszym od auta, obrócone względem ścian
-- Opis: Z G-1202: spotsIn sprawdza tylko kurs, z jakim auto leży. Auto na dachu obrócone o kilka stopni w alejce o 0,1 m szerszej z każdej strony nie mieści się w 5 m, więc ostatnie rozluźnienie stawia je jak main: 2 narożniki w ścianach, collideSolids pcha je tam i z powrotem (7-12 m łącznie w 20 s). Tak samo na main.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: auto na dachu z kursem 0,1 rad w alejce szerszej o 0,1 m z każdej strony: po obrocie 0 narożników w ścianie, pchnięcia <= 0,1 m (3 modele, mediana trzech kursów)
-- Z weryfikacji #1570: ta sama rodzina, ridgeL alley 0,6 m hatchback: pchnięcie po obrocie 0,73 m (main) -> 2,05 m (po G-1202), ostatnie rozluźnienie bez wolnego miejsca.
-
 ### G-1214 Ciało rzucone autem kończy w bryle przy (347,6; -20,0) i (355,8; 43,4) w Alchemii
 - Ważność: S4 · Zasięg: 2/2960 rzutów przemiatania przy Alchemii
 - Opis: Z G-1205: spoczynek wewnątrz bryły (pryzmat 345,6-352,6 y -2,1..1,4; drugi przy 355,8; 43,4), identyczne na main; mechanizm nieustalony.
@@ -3177,6 +3169,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto po obrocie, gaz 0,5 przez 0,5 s, potem bez pedałów pod górę 5%: toczy się wstecz jak auto bez obrotu (±0,2 m)
+
+### G-1243 Auto między dwiema ścianami bliższymi niż jego obrys drga: pchnięcie ścian zmienia znak co krok
+- Ważność: S4 · Zasięg: auto ukośnie w alejce węższej niż jego obrys pod tym kursem (na dachu przed obrotem i w jego pierwszych 0,4 s, w poprzek alejki 3 m)
+- Opis: Z G-1212: collideSolids pcha koła ciała kolejno, przód i tył w przeciwne ściany; suma zmienia znak co krok. Sedan na dachu, kurs 0,1 rad, alejka 0,1 m z każdej strony: ±0,08 m na krok przez 0,4 s obrotu (1,5 m łącznie); sedan w poprzek alejki 3 m: ±0,7 m na krok przed obrotem. Tak samo na main 1bde62b1; G-1212 skraca to do czasu wyprostowania auta.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sedan, hatchback, van na dachu z kursem 0,1/-0,1/0,15 w alejce 0,1 m: mediana pchnięć od początku obrotu <= 0,1 m; auto w poprzek alejki 3 m: pchnięcie na krok przed obrotem <= 0,05 m
+
+### G-1244 Auto na dachu na grzbiecie wzdłuż wąskiej alejki zostaje po obrocie w ścianach
+- Ważność: S4 · Zasięg: auto na dachu w alejce niewiele szerszej od auta z grzbietem 0,3 m wzdłuż jej osi (ridgeL alley)
+- Opis: Z G-1212 (#1619) i weryfikacji #1570: żaden kurs, własny ani ściany, nie daje miejsca zdejmującego auto z grzbietu, więc ostatnie rozluźnienie stawia je narożnikami w ścianach jak na main; hatchback w alejce 0,6 m: pchnięcie po obrocie 0,73 m (main przed G-1202) -> 2,05 m. Kurs ściany nic tu nie daje, koszt szukania rośnie 1600-1770 -> 2520-2730 odczytów.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: ridgeL alley 0,6 m, sedan/hatchback/van, kursy 0/0,1/-0,1: po obrocie 0 narożników w ścianie albo auto na grzbiecie bez pchnięć > 0,1 m (mediana)
+
+### G-1245 Obrót przesuwa auto przez przerwę węższą od niego (ogrodzenie, rząd słupków): droga sprawdzana linią, bryły cofają auto, zostaje narożnikami w ścianie
+- Ważność: S4 · Zasięg: auto na dachu w przejściu niewiele szerszym od auta, z przerwą w ogrodzeniu albo rzędem słupków z jednej strony
+- Opis: Z weryfikacji #1619: szukanie przy własnym kursie wybiera wolne miejsce za ogrodzeniem (przesunięcie -2,5 / -3,5 m), bo clearOfSolids sprawdza drogę odcinkiem środek-miejsce, nie zamiecionym obrysem. Auto ciągnięte przez przerwę 1,6 m albo między słupkami co 1,2 m wraca pod collideSolids i kończy z 1-2 narożnikami w ścianie: 4,5-85 m pchnięć po obrocie (4 modele, kurs 0,1 i 0,3). Tak samo na main 1bde62b1 i po G-1212.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sedan, hatchback, van na dachu z kursem 0,1/0,3 w alejce 0,1 m z przerwą 1,6 m w jednej ścianie i z rzędem słupków 0,3 m co 1,2 m: mediana narożników po obrocie 0, pchnięcia po obrocie <= 0,1 m
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
