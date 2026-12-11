@@ -37,7 +37,9 @@ import { TERRAIN_BAKE } from "../src/content/lublin/terrain-bake.generated";
 import { SHAPED_TERRAIN } from "../src/content/lublin/terrain";
 import { RAMPS, deckHeights } from "../src/content/lublin/terrain-items";
 import { deckOf, makeDeck } from "../src/world/deck";
-import { barrierCuts } from "../src/content/world-barriers";
+import { WORLD_BARRIERS, barrierCuts } from "../src/content/world-barriers";
+import type * as WorldBarriers from "../src/content/world-barriers";
+import { BARRIER_CUTS } from "../src/content/lublin/barrier-cuts.generated";
 
 /*
  * What the content baked of the map's terrain so its modules load without the tiles (ADR-0115 B3c5c3b, the curator's
@@ -206,6 +208,25 @@ describe("where the game cuts the map's barriers, baked (ADR-0115 B3c6d1e step 4
     ].join("\n");
     if (WRITE) writeFileSync(CUTS, text);
     expect(readFileSync(CUTS, "utf8"), "the barriers' cuts and the table differ: `pnpm map:bake` writes the table again").toBe(text);
+  });
+
+  // The bake reads the content round the barriers, never its own table (as the terrain's, v1617): with every cut of the
+  // table one sample later, in a module graph of its own, the barriers' cuts come out the same.
+  it("bakes from the content alone, not from the table it writes", async () => {
+    const moved = Object.fromEntries(Object.entries(BARRIER_CUTS).map(([id, rows]) => [id, rows.map(([n, ...at]) => [n!, ...at.map((k) => k + 1)])]));
+    vi.doMock("../src/content/lublin/barrier-cuts.generated", () => ({ BARRIER_CUTS: moved }));
+    vi.resetModules();
+    try {
+      const fresh = (await import("../src/content/world-barriers")) as typeof WorldBarriers;
+      const { MAP_CHUNKS: chunks } = (await import("../src/content/lublin/sites")) as { MAP_CHUNKS: typeof MAP_CHUNKS };
+      expect(chunks.map((c) => (c.barriers ?? []).map(fresh.barrierCuts))).toEqual(MAP_CHUNKS.map((c) => (c.barriers ?? []).map((b) => [...BARRIER_CUTS[c.id]![c.barriers!.indexOf(b)]!])));
+      // The game over the moved table lays other pieces: the table is what the barriers stand by.
+      const [id] = Object.entries(BARRIER_CUTS).find(([, rows]) => rows.some((r) => r.length > 1))!;
+      expect(JSON.stringify(fresh.WORLD_BARRIERS[id])).not.toBe(JSON.stringify(WORLD_BARRIERS[id]));
+    } finally {
+      vi.doUnmock("../src/content/lublin/barrier-cuts.generated");
+      vi.resetModules();
+    }
   });
 });
 

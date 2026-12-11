@@ -319,6 +319,10 @@ describe("the landmarks round each district over the tiles held (ADR-0115 B3c6d1
     ["Podzamcze", { x: 950, z: 650 }, near],
     ["the quay", NABRZEZE, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) ? "drawn" : "out of sight"}`)],
     ["the quay's east", QUAY, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) ? "skyline" : "out of sight"}`)],
+    // B3c6d1e step 4: every point of the map whose ring shrinks, one of each ring (a sweep every 50 m): the quay's west
+    // edge drops Krakowskie's west, its south Krakowskie's east and the Old Town's 2_-1, as the quay itself.
+    ["the quay's west edge", { x: 2300, z: 100 }, LANDMARKS.map(([name]) => `${name}: ${name.startsWith("Brama K") || name.startsWith("Wieża") ? "out of sight" : "drawn"}`)],
+    ["the quay's south", { x: 2650, z: 100 }, LANDMARKS.map(([name]) => `${name}: ${name === "Kaplica" ? "drawn" : castle.has(name) ? "skyline" : "out of sight"}`)],
   ])("opens round %s with every landmark the far ring draws", async (_, at, want) => {
     const { port } = server();
     try {

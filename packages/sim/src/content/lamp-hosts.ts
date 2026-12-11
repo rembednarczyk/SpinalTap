@@ -31,6 +31,8 @@ interface HostSegment {
  * and the furniture's rules (T-115, T-232), so the move takes none off its mapped place.
  */
 const LAMP_REACH = 0.5;
+/** How far off a lamp's point, along either axis, the walls it may stand on are looked for (m): its foot moves no further. */
+export const LAMP_HOST_BOX = FURNITURE_ROOM + LAMP_REACH + 0.5;
 
 /**
  * Is a wall of the map one a lamp stands on: a wall or a retaining wall up to `LOW_WALL` high, not a monument's? The
@@ -79,7 +81,7 @@ export const lampHostIn = (reach: ChunkReach): ((item: StreetPropItem) => Ground
     const seen = known.get(item);
     if (seen !== undefined) return seen;
     let best: { p: GroundPoint; d: number } | null = null;
-    const r = FURNITURE_ROOM + LAMP_REACH + 0.5;
+    const r = LAMP_HOST_BOX;
     const box = { minX: item.x - r, maxX: item.x + r, minZ: item.z - r, maxZ: item.z + r };
     for (const c of reach.near(box, BARRIER_SLACK)) {
       grids(c).some(box.minX, box.minZ, box.maxX, box.maxZ, (s) => {

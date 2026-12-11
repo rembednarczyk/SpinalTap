@@ -6,6 +6,8 @@ import { TrafficLayers, TrafficRing } from "./traffic-layers";
 import { setTrafficSource } from "./traffic-slot";
 
 export { type MapTileContent, type MapTileReach, MapTileRegistry, withContentReach } from "./tile-registry";
+/** The other tiles each tile's content reads (baked, ADR-0115 B3c6d1d), for the renderer's tests of its own reach (Z12). */
+export { CONTENT_REACH };
 export { TrafficLayers } from "./traffic-layers";
 
 /**

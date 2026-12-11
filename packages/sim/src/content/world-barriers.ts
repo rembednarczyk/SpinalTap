@@ -1,7 +1,9 @@
 import { BARRIER_OPENINGS, BARRIER_THICKNESS, type GroundPoint, type StreetPropItem, barrierLayout, barrierMaterial, barrierVariant } from "@seki/core";
 import { barrierBlocked, pointsOf } from "./barrier-room";
 import { lampHostWall } from "./lamp-hosts";
-import { barrierPieces } from "./lublin/barriers";
+import { RETAINED_SIDE, barrierPieces } from "./lublin/barriers";
+import { POINT_CELL } from "./lublin/chunk-reach";
+import { terrainReach } from "./lublin/terrain-items";
 import { FARA_FOUNDATION_TOP, FARA_RUIN_IDS } from "./lublin/fara-pad";
 import { MAP_CHUNKS } from "./lublin/sites";
 import { clearOfGame } from "./street-props";
@@ -12,7 +14,7 @@ const BREAKLINE_IDS: ReadonlySet<string> = new Set(BREAKLINES.map((l) => l.id));
 import { groundY } from "./lublin/terrain";
 import { lazyRecord } from "./lazy";
 import { BARRIER_CUTS } from "./lublin/barrier-cuts.generated";
-import type { LublinBarrierData } from "./lublin/types";
+import type { LublinBarrierData, LublinChunkData } from "./lublin/types";
 
 export { barrierBlocked } from "./barrier-room";
 
@@ -207,3 +209,33 @@ export const WORLD_BARRIERS: Readonly<Record<string, readonly StreetPropItem[]>>
   MAP_CHUNKS.map((c) => c.id),
   chunkBarriers,
 );
+
+/** The gap between two boxes along the axis they lie furthest apart on (m), 0 where they meet. */
+const axisGap = (a: LublinChunkData["bounds"], b: LublinChunkData["bounds"]): number => Math.max(0, a.minX - b.maxX, b.minX - a.maxX, a.minZ - b.maxZ, b.minZ - a.maxZ);
+
+/**
+ * The chunks the ground at points within `d` of chunk `id`'s bounds reads, along either axis (for the tests): a point's
+ * height is the terrain of the chunk holding it, made whole (`terrainReach` of it, ADR-0115 B3c6d1e), and the decks of
+ * its 16 m cell (`POINT_CELL`); so the chunks within `d` of it, each with the chunks within that of it.
+ */
+export const groundReads = (chunks: readonly LublinChunkData[], id: string, d: number): Set<string> => {
+  const own = chunks.find((c) => c.id === id)!.bounds;
+  const under = chunks.filter((c) => axisGap(c.bounds, own) <= d);
+  const reach = terrainReach(chunks) + POINT_CELL;
+  return new Set(chunks.filter((r) => under.some((u) => axisGap(r.bounds, u.bounds) <= reach)).map((r) => r.id));
+};
+
+/** The farthest a point of a barrier's line lies off its chunk's bounds, along either axis (m): the import clips the lines to their chunks. */
+export const lineOverhang = (chunks: readonly LublinChunkData[]): number =>
+  Math.max(0, ...chunks.flatMap((c) => (c.barriers ?? []).flatMap((b) => pointsOf(b.line).map((p) => Math.max(c.bounds.minX - p.x, p.x - c.bounds.maxX, c.bounds.minZ - p.z, p.z - c.bounds.maxZ)))));
+
+/** How far off its chunk's bounds a barrier's pieces read the ground (m): its lines' overhang and a retaining wall's sides (`RETAINED_SIDE` off its axis). */
+export const barrierFooting = (chunks: readonly LublinChunkData[]): number => lineOverhang(chunks) + RETAINED_SIDE;
+
+/**
+ * The chunks a chunk's barriers read (ADR-0115 B3c6d1e step 4, the curator's Z11b'; for the tests, the game reads what
+ * it reads): the cuts baked, a barrier reads its own line and the ground under its pieces, so the ground within
+ * `barrierFooting` of the chunk (`groundReads`). Before, a barrier tested every sample against the content round it: a
+ * neighbour's lot of parked cars and its crowd's lanes and places whole, 449 m off its chunk.
+ */
+export const barrierReads = (chunks: readonly LublinChunkData[], id: string): Set<string> => groundReads(chunks, id, barrierFooting(chunks));
