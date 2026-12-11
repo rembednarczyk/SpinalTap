@@ -2741,6 +2741,65 @@ Na prawdziwym rejestrze z zamkniętymi duchami (`shutRound`): streamer miasta po
 - Test integracyjny zera odczytów w `setup` nad startem i Nabrzeżem (dziś zero tylko nad `QUAY` i dla samego streamera nad trzema punktami).
 - Policja D1–D6 (B3c6d2), rozruch, `prepare`, ekran błędu i planer dronów (B3c6d3), zwalnianie kafli (B3c8) bez zmian.
 
+#### Wykonanie (B3c6d1c, 11.12)
+Brief B3c6d1c: `setup` nad startem, Nabrzeżem i `QUAY` bez odczytu duchów na prawdziwym rejestrze z duchami zamkniętymi od początku, wynik gry równy main. Krok oddaje miejsca tłumu i przechodniów per chunk, bloki tłumu i sceny ulic przy miejscu sceny oraz `bridges` per most. Zasięg treści chunka przy krawędzi pierścienia nie jest potrzebny do `setup` i przechodzi do B3c6d1d (niżej, z pomiarem).
+
+**Pomiar przed i po.** Sondy w scratchpadzie (`b3c6d1c/probe`, poza commitem):
+- `p-real` (rejestr `round(at)` z duchami zamkniętymi od początku, streamer, `setup` i 20 kroków): przed: start pada na `nabrzeze-0-0` (teren przez `SEAT_SPOTS`), Nabrzeże na `krakowskie-2-0` (budynki przez `inBuilding` w miejscach przy ścianie z `CROWD_SPOTS`), `QUAY` bez odczytu; po: wszystkie trzy punkty bez odczytu ducha.
+- `p-setup` (szpiedzy, liczą pierwsze dotknięcie chunka; start / Nabrzeże / `QUAY`): 141 / 431 / 0 → 0 / 0 / 0. Po zmianie miejsc tłumu nad Nabrzeżem zostały kolejno myjnia (`CAR_WASH_SOLIDS` w ulicy każdego chunka, 287) i zaplecze Koi (`KOI_BACK_OWN` w pokojach, 286): obie listy były liczone dla każdego chunka, który pytał o ulicę albo pokoje.
+- `p-readers` (każdy czytelnik osobno w świeżym grafie modułów; „chunki strumienia” to chunki w `loadRadius` 30 m od punktu, liczba to odczyty duchów, start / Nabrzeże / `QUAY`:
+
+| czytelnik | main | B3c6d1c |
+|---|---|---|
+| miejsca tłumu chunków strumienia (`crowdSpotsOf`; na main filtr `CROWD_SPOTS`) | 141 / 431 / 0 | 0 / 0 / 0 |
+| miejsca przechodniów chunków strumienia (`activitySpotsOf`; na main filtr `ACTIVITY_SPOTS`) | 0 / 422 / 0 | 0 / 0 / 0 |
+| `CROWD_CHUNKS` chunków strumienia | 0 / 431 / 0 | 0 / 0 / 0 |
+| `bySpot` przy meblach chunków strumienia | 141 / 431 / 0 | 0 / 0 / 0 |
+| `nearCrowdBlock` przy meblach chunków strumienia | 0 / 388 / 0 | 0 / 0 / 0 |
+| ulica i pokoje chunków strumienia (sceny kart) | 141 / 431 / 0 | 0 / 0 / 0 |
+| `bridges`: liczba i pudełka | 127 / 348 / 498 | 0 / 0 / 0 |
+| `bridges`: obrysy i osie wszystkich mostów | 127 / 348 / 498 | bez zmian (czyta każdy most) |
+| `bySpot` przy meblach wszystkich wczytanych chunków (krawędź pierścienia) | 141 / 431 / 607 | 0 / 427 / 0 |
+| `clearOfGame`, meble i `groundY` przy meblach wczytanych chunków (krawędź) | 0 / 292 / 0, 0 / 400 / 0, 0 / 290 / 0 | bez zmian |
+| całe listy `CROWD_SPOTS`, `SEAT_SPOTS`, `ACTIVITY_SPOTS`, `CROWD_BLOCKS` | 141 / 431 / 607 itd. | bez zmian (zostają dla testów i `residentSpots`; gra ich nie czyta) |
+
+Strzał i `deckLanding` sprawdzają pudełko mostu przed obrysem, więc pytanie przy moście czyta tylko chunk tego mostu.
+
+Czas `setup` z sondy (jeden przebieg, orientacyjnie): start 1,75 → 1,10 s, Nabrzeże 1,13 → 0,37 s, `QUAY` 3 → 2 ms.
+
+**Zmiany.**
+- `content/crowd-spot.ts`: `SpotSource` (źródło miejsc przypisane chunkowi albo z kotwicą, czyli punktem, o który pytano) i `spotsIn` (miejsca chunka ze źródeł przypisanych mu albo z kotwicą w pieczonym przesunięciu od jego granic, w kolejności źródeł).
+- `content/crowd-spots.ts`: `CROWD_SPOTS` jako lista źródeł (`CROWD_SPOT_SOURCES`, jej zrobienie nic nie czyta); `crowdSpotsOf(chunk)` to `CROWD_SPOTS` przefiltrowane do chunka, w tej samej kolejności i tymi samymi obiektami, ze źródeł przypisanych chunkowi (Koi, rynek Alchemii, doki), z kotwicą w `RESIDENT_SPOT_SHIFT` (miejsca przy ścianie) i z jego siedzeń. Zapamiętane dopiero po udanym liczeniu (k1498).
+- `content/crowd-seats.ts`: `seatSpotsOf(chunk)`; siedzenie sprawdza miejsca przechodniów (`activitySpotsNear`) i postaci gry (`gameActorsNear`) tylko w pobliżu, nie całe listy.
+- `content/activity-spots.ts`: źródła z kotwicą (`ACTIVITY_SPOT_SOURCES`), `activitySpotsOf(chunk)`, `activitySpotsNear` i `residentChunksNear` (chunki, których miejsca mogą leżeć w `r` od punktu, `RESIDENT_SPOT_OVERHANG`).
+- `content/crowd-reach.generated.ts` (`pnpm map:bake`): dwie nowe liczby obok przewieszki pasów: `RESIDENT_SPOT_SHIFT` 9,38 m (najdalsze miejsce od swojej kotwicy po osi) i `RESIDENT_SPOT_OVERHANG` 0 (każde miejsce leży w granicach swojego chunka).
+- `content/barrier-room.ts`: `bySpot` pyta siatki miejsc chunków w zasięgu punktu (`perChunk`), nie siatkę całego miasta. `residentSpots` zostaje jako lista miasta dla testów.
+- `content/crowd.ts`: `CROWD_CHUNKS` z `crowdSpotsOf`; `nearCrowdBlock` bierze bloki M0 i Kanału dopiero, gdy punkt jest przy miejscu sceny (`GAME_SCENES[].site`), jak `nearGame`; bloki metra z planu.
+- `world/crowd.ts`, `world/passersby.ts`: miejsca swojego chunka (`crowdSpotsOf`, `activitySpotsOf`).
+- `content/street-props.ts`: `gameActorsNear` (postaci z siatki po kotwicy z `ACTOR_SPOT_SHIFT`).
+- `content/world-map.ts`: sceny kart w ulicy i pokojach chunka (myjnia, Rynek, Grodzka, deptak, Po Farze, Lubartowska, Plac Zamkowy, zaplecze Koi) tylko dla chunka, którego granice stykają się z miejscem sceny z karty (`ROOM_DETAILS`; zaplecze Koi: karty baru i podwórka razem), w kolejności i z id jak dotąd.
+- `world/ground-plan.ts`, `world/ground.ts`: `GroundChunks.bridges()` daje pośrednika per most: pudełko z planu, obrys, oś i wysokości z chunka mostu przy pierwszym odczycie, zapamiętane po udanym. `GroundField` ma dalej 20 członków.
+
+**Równość z main.** Złoty hash bez zmian, test dwóch przebiegów Lublina zielony, `hashes:check`, `tables:check`, orto 0, skan bez nowych miejsc. Sonda `b3c6d1c/probe/p-equal.test.ts` na gałęzi i na `packages/sim/src` z main (`equal-head.txt` i `equal-main.txt`, identyczne): całe listy miejsc tłumu (444) i przechodniów (30), `CROWD_CHUNKS`, `nearCrowdBlock` i `bySpot` (dwa promienie) na siatce 2,3 m całego miasta (1 316 484 pytań), ulica i pokoje wszystkich chunków (11 179 rzeczy), szablony katalogu (13 003 id), bariery (3315), 16 mostów (pudełko, obrys, oś, wysokości), świat po `setup` i po 60 krokach z pełnym tłumem i ruchem oraz skrót stanu nad startem, Nabrzeżem, `QUAY` i Rynkiem.
+
+**Testy** (dopisane do istniejących plików):
+- `baked-terrain.test.ts`: tablica przesunięcia i przewieszki miejsc to to, co dają dane; `crowdSpotsOf` i `activitySpotsOf` każdego chunka równe listom miasta przefiltrowanym do chunka (te same obiekty, ta sama kolejność), suma równa długości list (każde miejsce w chunku mapy); żadne siedzenie w 1,3 m od miejsca przechodnia albo postaci gry na ziemi z list całego miasta.
+- `tile-registry-readers.test.ts`: miejsca chunków Podzamcza nad rejestrem wokół Nabrzeża padają z nazwą ducha dwa razy, po wejściu kafli równe miastu (k1498); awaria jednego źródła (piąte miejsce przy ścianie deptaka) nie zostawia mniej miejsc chunka; punkty scen ulic w miejscu sceny i w chunku, który się z nim styka; świat po `setup` i 3 krokach nad startem oraz nad Nabrzeżem i `QUAY` z duchami zamkniętymi od początku bez odczytu ducha i równy miastu; pudełka mostów z planu, most nabrzeża pada z nazwą dwa razy, wczytany równy miastu; `bridges()` równe przejściu po pomostach wszystkich chunków.
+
+**Sondy mutacyjne** (`b3c6d1c/mut/wyniki.txt`), czerwone: `crowdSpotsOf` z całego miasta (integracyjny nad startem), `crowdSpotsOf`, `activitySpotsOf` i `seatSpotsOf` zapamiętane przed odczytem, źródło przechodnia zapamiętujące pustą listę przed odczytem, przesunięcie 0 w wyborze źródeł (obie osie), inne przesunięcie w tablicy, `bySpot` bez miejsc przechodniów (`content-culling-e1c`), `bySpot` z całego miasta (oba integracyjne), siedzenia bez sprawdzenia przechodniów w pobliżu, bloki scen z dala od miejsca sceny (`content-culling-e1c`), sceny ulic z całego miasta, zaplecze Koi tylko w witrynie karty zaplecza, most zapamiętany przed odczytem, most czytający chunk od razu. Zielone, z powodem: przesunięcie 0 tylko po osi x (żadne miejsce nie wychodzi dziś z chunka kotwicy po x; po obu osiach czerwona), siedzenia bez sprawdzenia postaci gry i `gameActorsNear` bez przesunięcia kotwicy (żadne siedzenie nie wypada dziś w 1,3 m od postaci gry, test wyroczni z list całego miasta to trzyma, a strażnik jest uśpiony jak na main), bloki tłumu bez bramki miejsca sceny (siatki scen M0 i Kanału nie czytają duchów nad trzema punktami, bramkę trzyma mutacja „scena z dala od miejsca”), drugi most o tym samym pudełku (dziś żadne dwa mosty nie mają tego samego pudełka).
+
+**Wzorce i różnice.**
+- World Partition (Unreal, komórki wokół gracza, warstwa „always loaded”): miejsca chunka powstają z danych jego otoczenia, a z całego miasta tylko dwie pieczone liczby (przesunięcie i przewieszka miejsc) i lista źródeł z kotwicami, która nic nie czyta. Różnica: nie ma komórek „zawsze wczytanych” z treścią, a kotwice są w kodzie, nie w pieczonej liście punktów (lista rosłaby z mapą).
+- Virtual Proxy i Lazy Load z „gotowe dopiero po udanym liczeniu” (GoF; Fowler, PoEAA): źródło miejsc, lista miejsc chunka i most to pośrednicy liczeni przy pierwszym odczycie i zapamiętani dopiero po udanym. Różnica: pośrednik nie odpowiada mniej niż miasto; błąd ducha z nazwą chunka przechodzi do wołającego.
+- Spatial Partition z fazą szeroką po pudełkach (Nystrom, „Game Programming Patterns”): chunk wybiera źródła po kotwicy w granicach powiększonych o pieczone przesunięcie, bariera chunki po punkcie z przewieszką miejsc, bloki tłumu i sceny ulic po miejscu sceny. Różnica: zasięgi są pieczone z danych pod testem równości, nie zgadywane; miejsca scen to witryny kart (`ROOM_DETAILS`), jak `GAME_SCENES`.
+- Pieczenie z testem równości (jak `crowd-reach.generated.ts` w B3c6d1): dwie liczby dopisane do tej samej tablicy, przeliczane przez `map:bake` i `merge:main` (plik już jest na liście).
+
+**Czego B3c6d1c nie robi (B3c6d1d).** `setup` nad trzema punktami nie czyta duchów, bo strumień (30 m) leży daleko od krawędzi pierścienia treści. Zostaje krawędź pierścienia: chunk kafla przy duchu czyta treść ducha, gdy ktoś pyta o treść tego chunka (renderer pierścienia scenerii, przyszłe `prepare(at)`):
+- pomiar `p-reach` (każdy chunk sam w świeżym grafie modułów, szpiedzy na pozostałych): treść każdego chunka Starego Miasta, Krakowskiego i Podzamcza (pola `props` i `street`) czyta pola wszystkich 18 chunków tej grupy, do 1,08 km od siebie; chunk nabrzeża czyta trzy pozostałe chunki nabrzeża. Najwięcej odczytów: bariery (`chunkBarriers`), auta na działkach (`parkedCarsOf`, do 2504 odczytów pól dla `podzamcze-2-0`), lampy na ścianach (`streetPropsNear`), grupowanie rzeczy scen (`mapGameProps`), wszystko przez teren sąsiadów (szwy, rampy, pomosty, biegi schodów);
+- nad rejestrem wokół Nabrzeża `crowdSpotsOf` sześciu chunków Podzamcza pada z nazwą ducha (meble i przejścia Starego Miasta i Podzamcza), `bySpot`, `clearOfGame`, meble i `groundY` przy meblach wszystkich wczytanych chunków czytają 11–13 duchów (tabela wyżej);
+- propozycja bez zmian: zasięg treści chunka pieczony z danych i pierścień treści, który czyta tylko chunki z całym zasięgiem w kaflach (albo kafle zasięgu dociągane razem). Przy dzisiejszym zasięgu (cała grupa 18 chunków) pierwszym krokiem jest zawężenie zasięgu terenu (domknięcie szwów, ramp i pomostów per chunk) i aut na działkach; dopiero wtedy pieczony zasięg ma sens;
+- policja D1–D6 (B3c6d2), rozruch, `prepare`, ekran błędu i planer dronów (B3c6d3), zwalnianie kafli (B3c8) bez zmian.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
