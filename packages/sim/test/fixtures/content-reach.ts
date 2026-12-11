@@ -1,0 +1,76 @@
+import type { MapTileEntry, MapTileId } from "@seki/core";
+import { vi } from "vitest";
+import { type LublinTables, setLublinTables } from "../../src/content/lublin/tile-slot";
+import type * as WorldMap from "../../src/content/world-map";
+import type * as Crowd from "../../src/content/crowd";
+import type * as Activity from "../../src/content/activity-spots";
+import type * as BarrierRoom from "../../src/content/barrier-room";
+import type * as StreetProps from "../../src/content/street-props";
+import type * as Terrain from "../../src/content/lublin/terrain";
+import { INDEX } from "./tile-registry";
+
+/**
+ * What a tile's content reads of the other tiles (ADR-0115 B3c6d1d), for the baked table of it: in a module graph of its
+ * own over the city's tables, each chunk of another tile notes a read of anything past its id, district and bounds (the
+ * `map` layer's part, held for the whole city), and so does its row of the furniture, both answering as the city; then
+ * the content of each chunk of the tile is asked for whole: its props, street, rooms, terrain and decks, its crowd's
+ * spots and lanes and share, its passers-by's spots, the ground over it every `STEP` m, and the readers at each thing on
+ * it (`bySpot`, `clearOfGame`, `groundY`). The tiles read, in the index's order, the tile's own left out. Pattern: a
+ * build system's recorded dependencies (the depfiles of Make and Ninja: what a step read, written as it ran).
+ */
+
+const INDEX_KEYS = new Set(["id", "district", "bounds"]);
+const TILE_OF = new Map(INDEX.tiles.flatMap((t) => t.chunks.map((c) => [c.id, t.id] as const)));
+/** The grid the ground over a chunk is asked on, in m. */
+const STEP = 6;
+
+/** The tables with each chunk and row of the furniture of a tile not `own` noting its tile in `read` when read. */
+const spied = (city: LublinTables, own: MapTileId, read: Set<MapTileId>): LublinTables => {
+  const other = (id: unknown): MapTileId | undefined => (typeof id === "string" && TILE_OF.has(id) && TILE_OF.get(id) !== own ? TILE_OF.get(id) : undefined);
+  const note = (tile: MapTileId | undefined): void => void (tile !== undefined && read.add(tile));
+  const chunks = city.chunks.map((c) => {
+    const tile = other(c.id);
+    if (tile === undefined) return c;
+    const past = (key: string | symbol): void => void (typeof key === "string" && !INDEX_KEYS.has(key) && read.add(tile));
+    return new Proxy(c, {
+      get: (t, key, r) => (past(key), Reflect.get(t, key, r) as unknown),
+      has: (t, key) => (past(key), Reflect.has(t, key)),
+      ownKeys: (t) => (read.add(tile), Reflect.ownKeys(t)),
+    });
+  });
+  // The furniture's keys are every tile's.
+  const everyTile = (): void => INDEX.tiles.forEach((t) => t.id !== own && read.add(t.id));
+  const props = new Proxy(city.props, {
+    get: (t, key, r) => (note(other(key)), Reflect.get(t, key, r) as unknown),
+    has: (t, key) => (note(other(key)), Reflect.has(t, key)),
+    ownKeys: (t) => (everyTile(), Reflect.ownKeys(t)),
+    getOwnPropertyDescriptor: (t, key) => (note(other(key)), Reflect.getOwnPropertyDescriptor(t, key)),
+  });
+  return { ...city, chunks, props };
+};
+
+/** The other tiles the content of `tile` reads, in the index's order; the city's tables in the slot again after. */
+export const contentReads = async (city: LublinTables, tile: MapTileEntry): Promise<MapTileId[]> => {
+  const read = new Set<MapTileId>();
+  setLublinTables(spied(city, tile.id, read));
+  vi.resetModules();
+  try {
+    const { WORLD_CHUNKS } = (await import("../../src/content/world-map")) as typeof WorldMap;
+    const crowd = (await import("../../src/content/crowd")) as typeof Crowd;
+    const { activitySpotsOf } = (await import("../../src/content/activity-spots")) as typeof Activity;
+    const { bySpot } = (await import("../../src/content/barrier-room")) as typeof BarrierRoom;
+    const { clearOfGame } = (await import("../../src/content/street-props")) as typeof StreetProps;
+    const { groundY } = (await import("../../src/content/lublin/terrain")) as typeof Terrain;
+    for (const { id } of tile.chunks) {
+      const c = WORLD_CHUNKS.find((k) => k.id === id)!;
+      const b = c.bounds;
+      void [c.terrain, c.decks, crowd.crowdSpotsOf(id), crowd.crowdLanesOf(id), crowd.CROWD_CHUNKS[id], activitySpotsOf(id)];
+      for (let x = b.minX + STEP / 2; x < b.maxX; x += STEP) for (let z = b.minZ + STEP / 2; z < b.maxZ; z += STEP) groundY(x, z);
+      for (const { center: p } of [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])]) void [bySpot(p.x, p.z, 0.6), clearOfGame(p.x, p.z, 0.6), groundY(p.x, p.z)];
+    }
+  } finally {
+    setLublinTables(city);
+    vi.resetModules();
+  }
+  return INDEX.tiles.filter((t) => read.has(t.id)).map((t) => t.id);
+};

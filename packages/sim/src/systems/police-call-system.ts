@@ -1,7 +1,7 @@
 import { type EntityId, bodySpec } from "@seki/core";
 import { LANE_GRAPH, TRAFFIC_ROUTES, pointAt, projectOn } from "../content/traffic";
 import { BOX_SLACK, offBox } from "../content/lane-graph";
-import { COME_IN, NEAR_UNIT, SEEN_SHARE, nearCost } from "../content/police-reach";
+import { COME_IN, NEAR_UNIT, SEEN_SHARE, backCost, nearCost } from "../content/police-reach";
 import { slice } from "../content/traffic-lane";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
@@ -210,16 +210,19 @@ const release = (ctx: SimContext, u: PoliceUnit): void => {
  * that runs its way and has one (the lane nearest the kerb may be another route's, with no way to its
  * beat, PR #1477); null with none. Its beat, the lanes beside it and the search's reach are in the call's ring
  * (`TrafficRing.calls`, ADR-0115 B3c6d2, k1581 D4): over part of the tiles it reads the city's or names what is not loaded.
+ * The search is cut by cost (`backCost`, k1608 W2): a lane with no way to the beat reads the ellipse round the two, no
+ * further, and every way back on the map costs less, so it answers as uncut.
  */
 export const wayBack = (u: Pick<PoliceUnit, "unit" | "path">, here: Flat): LanePath | null => {
   const route = patrolBeats()[u.unit]!.route;
   const to = { route, s: projectOn(TRAFFIC_ROUTES[route]!.points, here.x, here.z).s };
   const facing = poseOn(u.path, u.path.length);
+  const most = backCost(LANE_GRAPH.least);
   for (const from of lanePointsNear(here.x, here.z, WAY_BACK_REACH)) {
     const r = TRAFFIC_ROUTES[from.route]!;
     const [a, b] = [pointAt(r.points, from.s), pointAt(r.points, Math.min(r.length, from.s + 1))];
     if ((b.x - a.x) * facing.tx + (b.z - a.z) * facing.tz <= 0) continue;
-    const way = laneRoute({ route: from.route, s: from.s }, to);
+    const way = laneRoute({ route: from.route, s: from.s }, to, 1, most);
     if (way) return way;
   }
   return null;

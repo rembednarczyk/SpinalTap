@@ -10,8 +10,9 @@ import type { LublinChunkData, LublinMapChunkData, LublinPropTable } from "./typ
  * from the `map` layer, any other read an error naming it, never another value. A tile coming in
  * fills its ghosts, so a module that took them before reads the city's chunk after.
  *
- * Which tiles to hold round a point is `mapTilesHeld` (core), with hysteresis; the tiles to bring in
- * come nearest first, ties in the index's order. B3c1 brings tiles in and does not drop them: the
+ * Which tiles to hold round a point is `mapTilesHeld` (core), with hysteresis, and with them the tiles their
+ * content reads (`reach`, baked from the data, ADR-0115 B3c6d1d); the tiles to bring in come nearest first, ties
+ * in the index's order. B3c1 brings tiles in and does not drop them: the
  * tiles to let go are named (`toLeave`), and dropping them, with the caches built over them, is a
  * later step of B3c. Patterns: Unreal World Partition's streaming round a source over a grid's
  * always-loaded data layer, level streaming with hysteresis (Nystrom, "Game Programming Patterns",
@@ -19,6 +20,20 @@ import type { LublinChunkData, LublinMapChunkData, LublinPropTable } from "./typ
  */
 
 const INDEX_KEYS = new Set(["id", "district", "bounds"]);
+
+/** The other tiles each tile's content reads (`CONTENT_REACH`, baked by `pnpm map:bake`). */
+export type MapTileReach = Readonly<Record<MapTileId, readonly MapTileId[]>>;
+
+/**
+ * The tiles `ids` and the tiles their content reads, in the index's order: a tile is held whole with what its
+ * content needs (the cell dependencies of a build, World Partition's data layers a cell's actors refer to), one step
+ * deep, since a tile's row lists every tile its content read, through whatever chain.
+ */
+export const withContentReach = (index: MapTileIndex, ids: Iterable<MapTileId>, reach: MapTileReach): MapTileId[] => {
+  const out = new Set<MapTileId>();
+  for (const id of ids) for (const r of [id, ...(reach[id] ?? [])]) out.add(r);
+  return index.tiles.filter((t) => out.has(t.id)).map((t) => t.id);
+};
 
 /** A tile's content layers as the port gives them, before they are checked. */
 export interface MapTileContent {
@@ -64,13 +79,15 @@ export class MapTileRegistry {
 
   /**
    * The registry over `index`, the `map` layer of every tile (`map`), and the content of the tiles
-   * in from the start (`content`). With every tile's content given, the tables are plain objects, the
-   * ones the whole city always gave.
+   * in from the start (`content`), holding with each tile the tiles its content reads (`reach`; none by default,
+   * the draw radius alone). With every tile's content given, the tables are plain objects, the ones the whole city
+   * always gave.
    */
   constructor(
     readonly index: MapTileIndex,
     map: (id: MapTileId) => unknown,
     content: ReadonlyMap<MapTileId, MapTileContent>,
+    private readonly reach: MapTileReach = {},
   ) {
     checkMapTileFormat(index.format, "map/index.json");
     this.entries = new Map(index.tiles.map((t) => [t.id, t]));
@@ -103,16 +120,22 @@ export class MapTileRegistry {
     return this.index.tiles.filter((t) => this.held.has(t.id)).map((t) => t.id);
   }
 
+  /** The tiles held round (x, z), with the tiles their content reads. */
+  private wanted(x: number, z: number): MapTileId[] {
+    return withContentReach(this.index, mapTilesHeld(this.index, x, z, this.held, MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS), this.reach);
+  }
+
   /** The tiles to bring in round (x, z): wanted, neither in nor on their way; nearest first, ties in the index's order. */
   toEnter(x: number, z: number): MapTileId[] {
     const near = (id: MapTileId): number => mapTileReach(this.entries.get(id)!, x, z);
-    const wanted = mapTilesHeld(this.index, x, z, this.held, MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS);
-    return wanted.filter((id) => !this.held.has(id) && !this.asked.has(id)).sort((a, b) => near(a) - near(b));
+    return this.wanted(x, z)
+      .filter((id) => !this.held.has(id) && !this.asked.has(id))
+      .sort((a, b) => near(a) - near(b));
   }
 
-  /** The tiles in that (x, z) no longer holds, past the unload radius: named, not dropped yet (B3c1). */
+  /** The tiles in that (x, z) no longer holds, past the unload radius and read by no tile held: named, not dropped yet (B3c1). */
   toLeave(x: number, z: number): MapTileId[] {
-    const kept = new Set(mapTilesHeld(this.index, x, z, this.held, MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS));
+    const kept = new Set(this.wanted(x, z));
     return this.tilesIn().filter((id) => !kept.has(id));
   }
 
