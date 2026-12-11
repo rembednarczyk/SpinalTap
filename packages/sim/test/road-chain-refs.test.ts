@@ -22,6 +22,16 @@ const byId = new Map(ROAD_CHAINS.map((c) => [c.id, c] as const));
 type Piece = { chunk: LublinChunkData; street: number };
 const pieces: Piece[] = MAP_CHUNKS.flatMap((chunk) => chunk.streets.map((_, street) => ({ chunk, street })));
 const pointsOf = (line: readonly number[]): [number, number][] => Array.from({ length: line.length / 2 }, (_, i) => [line[2 * i]!, line[2 * i + 1]!]);
+/** The pieces of chains of `chunks` (their points as `chain-pieces.ts` reads them: the line, a joined head) with a point farther than `JOIN` off their chunk's bounds, and how far. */
+const piecesPast = (chunks: readonly LublinChunkData[]): string[] =>
+  chunks.flatMap((c) =>
+    piecesOf(c).flatMap((p) => {
+      const head = c.streets[p.street]!.chain?.head;
+      const b = c.bounds;
+      const off = Math.max(0, ...[...(head ? [head] : []), ...p.pts].map(([x, z]) => Math.max(b.minX - x, x - b.maxX, b.minZ - z, z - b.maxZ)));
+      return off > JOIN ? [`${c.id} ${p.name} ${Math.round(off * 100) / 100} m`] : [];
+    }),
+  );
 
 describe("the streets' chains by id and their pieces by linear reference (ADR-0115 B3c5a)", () => {
   it("gives every chain its own id: the chunk and street of its piece listed first in the table", () => {
@@ -131,6 +141,22 @@ describe("the streets' chains by id and their pieces by linear reference (ADR-01
     // Each kind of reference is written somewhere: pieces with the chain going on either side, a chain of another kind than its
     // piece, the kerbs' measures, and a left reach other than the reach walked back (the medians sample other points).
     for (const [what, n] of Object.entries(counts)) expect(n, what).toBeGreaterThan(5);
+  });
+
+  it("keeps every point of a chain's piece in its chunk's bounds, a joined end within `JOIN` (ADR-0115 B3c6d1e step 3, the curator's Z11a)", () => {
+    // `localChainsNear` reads the chunks within its reach (and `JOIN`) of a place, and `chainReach` counts no piece across
+    // a chunk's edge: both hold only while the import cuts the streets at the chunks' edges. 1245 points, 0 m off, on 11.12.
+    const count = MAP_CHUNKS.reduce((n, c) => n + piecesOf(c).reduce((k, p) => k + p.pts.length, 0), 0);
+    expect(count).toBeGreaterThan(1000);
+    expect(piecesPast(MAP_CHUNKS)).toEqual([]);
+    // A piece made 1 m longer past its chunk's east edge is caught, naming it.
+    const c = MAP_CHUNKS.find((k) => piecesOf(k).some((p) => p.pts.length > 1))!;
+    const p = piecesOf(c).find((q) => q.pts.length > 1)!;
+    const st = c.streets[p.street]!;
+    const line = [...st.line];
+    line[line.length - 2] = c.bounds.maxX + 1;
+    const longer = { ...c, streets: c.streets.map((s, i) => (i === p.street ? { ...s, line } : s)) };
+    expect(piecesPast([longer])).toEqual([`${c.id} ${p.name} 1 m`]);
   });
 
   it("lays the kerb lines as the traffic's `offsetLine` does, to the bit", () => {

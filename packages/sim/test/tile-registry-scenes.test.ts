@@ -23,7 +23,7 @@ import { NOT_LOADED, enterQuay, overRegistry, text } from "./fixtures/tile-regis
  * The whole city's readers on a chunk's `props` and the furniture's clearance (ADR-0115 B3c2b): the passages by chunk,
  * the game's props by scene, the flights by chunk. Over the registry of the tiles round the start the start's chunks'
  * props, the furniture's clearance and the barriers' flights there are the city's, reading no chunk of the quay; a
- * place by W-3 reads it, and once its tiles are in, gives the city's answer.
+ * place by W-3 gives the city's answer too, its scene's blocks baked (B3c6d1e step 3), and so once the quay's tiles are in.
  */
 
 const CITY = lublinTables();
@@ -73,7 +73,7 @@ describe("a chunk's props and the furniture's clearance by scene and by chunk (A
     expect(wm.gameScenesGroupedSoFar()).toEqual(["M0"]);
   });
 
-  it("keeps the start's furniture, passages and flights clear as the city does without the quay; W-3 once its tiles are in", async () => {
+  it("keeps the start's furniture, passages and flights clear as the city does without the quay; W-3 too, its blocks baked", async () => {
     const registry = overRegistry();
     const sp = (await import("../src/content/street-props")) as typeof StreetProps;
     const br = (await import("../src/content/barrier-room")) as typeof BarrierRoom;
@@ -99,7 +99,10 @@ describe("a chunk's props and the furniture's clearance by scene and by chunk (A
     }
     // Both answers among the points, or the test proves nothing.
     expect([kept > 10, kept < points.length * 2 - 10, flights > 0]).toEqual([true, true, true]);
-    expect(() => sp.nearGame(W3_SPOT.x, W3_SPOT.z, 0.3)).toThrow(NOT_LOADED);
+    // W-3's blocks are baked (B3c6d1e step 3, `scene-blocks.generated.ts`): a place by its tower is the city's before the
+    // quay's tiles are in, as after; before, its props stood on the quay's terrain and the read failed naming the chunk.
+    expect(sp.nearGame(W3_SPOT.x, W3_SPOT.z, 0.3)).toBe(nearGame(W3_SPOT.x, W3_SPOT.z, 0.3));
+    expect(nearGame(W3_SPOT.x, W3_SPOT.z, 0.3)).toBe(true);
     enterQuay(registry);
     expect(sp.nearGame(W3_SPOT.x, W3_SPOT.z, 0.3)).toBe(nearGame(W3_SPOT.x, W3_SPOT.z, 0.3));
   });
