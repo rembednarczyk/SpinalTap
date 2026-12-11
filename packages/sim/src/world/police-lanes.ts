@@ -92,11 +92,14 @@ const reckon = (): { get: (n: number) => number; set: (n: number, v: number) => 
   return { get: (n) => m.get(n) ?? Infinity, set: (n, v) => void m.set(n, v), keys: () => [...m.keys()] };
 };
 
-/** Joins two pieces of line, the second's first point dropped where it is the first's last. */
+/** Two points of a way this near are one (m): `join` keeps the first. */
+export const JOIN_GAP = 1e-3;
+
+/** Joins two pieces of line, the second's first point dropped where it is the first's last (within `JOIN_GAP`). */
 const join = (into: Pt[], speeds: number[], piece: readonly Pt[], speed: number): void => {
   for (const p of piece) {
     const last = into[into.length - 1];
-    if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) < 1e-3) continue;
+    if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) < JOIN_GAP) continue;
     into.push(p);
     speeds.push(speed);
   }

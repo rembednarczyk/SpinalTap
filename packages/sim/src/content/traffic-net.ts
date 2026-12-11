@@ -15,7 +15,7 @@ import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reac
 import { parkingShift } from "./traffic-parking";
 import { lazy } from "./lazy";
 
-export { type RouteUse, type TrafficDensity, type TrafficRoute, TRAFFIC_RANGE, TURN_SPEED, pointAt, projectOn } from "./traffic-lane";
+export { type RouteUse, type TrafficDensity, type TrafficRoute, type TrafficRow, TRAFFIC_RANGE, TURN_SPEED, pointAt, projectOn } from "./traffic-lane";
 export { type Street, roadHalfWidth, turnedRound } from "./traffic-reach";
 
 /**

@@ -3,7 +3,7 @@ import { TRAFFIC_RANGE, type TrafficRoute } from "../traffic-lane";
 import type { RouteRow, RouteTable, TrafficTile } from "./traffic-pieces";
 import type { TilePieces, TrafficNet } from "./traffic-slot";
 import { TrafficTiles } from "./traffic-tiles";
-import { LaneGraph } from "../lane-graph";
+import { BOX_SLACK, LaneGraph } from "../lane-graph";
 
 /**
  * The traffic's layers held round the player (ADR-0115 B3c5c2): the reader of the table and the tiles' `traffic`
@@ -89,7 +89,8 @@ export class TrafficRing {
     this.rows.forEach((r, i) => {
       const [minX, minZ, maxX, maxZ] = r.box;
       const d = Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minZ - z, 0, z - maxZ));
-      if (d > (whole(i) ? radius + MAP_TILE_SIZE / 4 : radius)) return;
+      // `BOX_SLACK` past it too: the traffic's look round the player passes a route by this box with it (ADR-0115 B3c6b2).
+      if (d > (whole(i) ? radius + MAP_TILE_SIZE / 4 : radius) + BOX_SLACK) return;
       // The closure of the graph within range: the route, the one it runs on into, and so on to one running into none or a known one.
       for (let k: number | undefined = i; k !== undefined && !driven.has(k); k = this.rows[k]!.then?.route) driven.add(k);
     });
@@ -103,6 +104,8 @@ export class TrafficLayers implements TrafficNet {
   readonly reader: TrafficTiles;
   readonly ring: TrafficRing;
   readonly routes: readonly TrafficRoute[];
+  /** The table's rows: plain, read on a ghost without its trap. */
+  readonly rows: readonly RouteRow[];
   readonly districts: readonly (string | null)[];
   readonly loops: readonly boolean[];
   readonly graph: LaneGraph;
@@ -116,6 +119,7 @@ export class TrafficLayers implements TrafficNet {
     this.reader = new TrafficTiles(table, index.tiles.map((t) => t.id), layers);
     this.ring = new TrafficRing(index, table);
     this.routes = this.reader.routes;
+    this.rows = this.ring.rows;
     this.districts = this.reader.districts;
     this.loops = this.ring.rows.map((r) => r.loop === true);
     const [reader, held] = [this.reader, this.held];
@@ -137,6 +141,10 @@ export class TrafficLayers implements TrafficNet {
   /** Whether the tile's layer is in. */
   has(id: MapTileId): boolean {
     return this.held.has(id);
+  }
+
+  whole(route: number): boolean {
+    return this.reader.whole(route);
   }
 
   /** Marks the tile's layer as on its way; false when it is in or already asked for, so it is fetched once. */

@@ -1,5 +1,5 @@
 import type { MapTileId, MapTileIndex } from "@seki/core";
-import type { TrafficRoute } from "../traffic-lane";
+import type { TrafficRoute, TrafficRow } from "../traffic-lane";
 import type { LaneGraph } from "../lane-graph";
 import type { Pt } from "./road-chains";
 
@@ -20,6 +20,14 @@ export interface TilePieces {
 /** The traffic's net as the game reads it: the routes in the city's order (ghosts for those short of a tile), what a patrol's beat takes of them, and the pieces near a point. */
 export interface TrafficNet {
   readonly routes: readonly TrafficRoute[];
+  /**
+   * The routes' rows of the table (ADR-0115 B3c6b2), in the same order: plain data held whole from the start, every
+   * field of a route but its geometry, and its points' box. What a timetable, a patrol's beat and the traffic's look
+   * round the player take of a route, so none of them reads a ghost.
+   */
+  readonly rows: readonly TrafficRow[];
+  /** Whether the route is whole (every tile of it in): its geometry readable. */
+  whole(route: number): boolean;
   /** Each route's district, a patrol's beat (ADR-0115 B3c5c4): the table's, never the streets of the chunks in. */
   readonly districts: readonly (string | null)[];
   /** Whether each route comes back to where it starts (a ring, a turn round at a dead end): the table's, never its points. */
