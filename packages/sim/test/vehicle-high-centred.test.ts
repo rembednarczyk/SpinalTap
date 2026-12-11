@@ -1,6 +1,7 @@
 import { type DriveInput, type VehicleModel, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { staticSag } from "../src/world/vehicle/body";
+import { GRAVITY, staticSag } from "../src/world/vehicle/body";
+import { bodyUnder } from "../src/world/vehicle/body-ground";
 import { toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, mountOf, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
@@ -87,8 +88,47 @@ describe("a car with one wheel on a 0.3 m block (G-1201)", () => {
   });
 
   it("a hatchback whose floor a wider block holds in reverse is turned upright once its driver gets nowhere, and drives away", () => {
-    const runs = SEEDS.map((wheel) => offTheBlock("hatchback", wheel, 0.6, 8));
-    expect(median(runs.map((r) => r.turns)), told(runs)).toBe(1);
-    expect(median(runs.map((r) => r.away)), told(runs)).toBeGreaterThan(3);
+    const runs = BLOCK_SEEDS.map(heldByTheBlock);
+    const at = runs.map((r) => `${r.resting} turns resting, floor ${r.floor.toFixed(3)} m, wheels ${r.carried.toFixed(2)}; ${r.turns} turns, ${r.away.toFixed(1)} m`).join("; ");
+    // What the test is about holds: its floor on the block, its body bearing its weight (`BEARS`, 0.75), not turned at rest.
+    expect(median(runs.map((r) => r.resting)), at).toBe(0);
+    expect(median(runs.map((r) => r.floor)), at).toBeGreaterThan(-0.01);
+    expect(median(runs.map((r) => r.carried)), at).toBeLessThan(0.75);
+    expect(median(runs.map((r) => r.turns)), at).toBe(1);
+    expect(median(runs.map((r) => r.away)), at).toBeGreaterThan(3);
   });
 });
+
+/**
+ * The three seeds of a wider block (G-1201): where along the hatchback its middle lies (m, its centre
+ * 0), between its axles. Its floor is set on the block, not thrown there: a car set down with a wheel
+ * in a block was thrown off it by its spring past the bump stop and landed with its floor on it
+ * (G-1203); set down on it, it stood on its wheel and reversed off.
+ */
+const BLOCK_SEEDS = [-0.2, 0, 0.2];
+
+/**
+ * A hatchback over a 0.3 m block 1.2 m square under its left side (its middle `z` m along it), 6 s with
+ * its driver at rest, then 8 s in reverse: its turns upright at rest, its floor's lowest point under the
+ * ground (m, ≥ 0 on the block) and its wheels' share of its weight once it settled, its turns upright in
+ * reverse and how far it got (m, level).
+ */
+const heldByTheBlock = (z: number) => {
+  const spec = vehicleSpec("hatchback");
+  const g: CarGround = { heightAt: (x, at) => (Math.abs(x + 1.05) < 0.6 && Math.abs(at - z) < 0.6 ? 0.3 : 0) };
+  const car = newCar("hatchback", 0, 0, 0, 0);
+  for (const w of car.wheels) w.compression = staticSag(spec);
+  let turns = 0;
+  const step = (input: DriveInput): void => {
+    const turning = car.righting !== undefined;
+    driveCar(car, input, g, DT);
+    if (!turning && car.righting) turns++;
+  };
+  for (let i = 0; i < 60 * 6; i++) step(HELD);
+  const resting = turns;
+  const floor = bodyUnder("hatchback", spec, car, g, false);
+  const carried = car.wheels.reduce((sum, w) => sum + w.load, 0) / (spec.mass * GRAVITY);
+  const from = { ...car.pos };
+  for (let i = 0; i < 60 * 8; i++) step({ ...HELD, brake: 1 });
+  return { resting, floor, carried, turns: turns - resting, away: Math.hypot(car.pos.x - from.x, car.pos.z - from.z) };
+};

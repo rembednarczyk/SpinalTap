@@ -8,6 +8,7 @@ import { makePrism } from "../src/world/prism";
 import { solidIndexOf } from "../src/world/solid-index";
 import { overCollider } from "../src/world/solids";
 import { DRIVE_OVER, restHeight, staticSag } from "../src/world/vehicle/body";
+import { bodyUnder } from "../src/world/vehicle/body-ground";
 import { UP, add, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
@@ -156,5 +157,38 @@ describe("a car turned upright by a solid (G-1202)", () => {
       const at = `${model}: turned towards z ${targets.map((e) => e.toFixed(2)).join(", ")}, fences at ${fences.map((f) => f.toFixed(2)).join(", ")}`;
       expect(median(targets.map((t, k) => (t > fences[k]! ? 1 : 0))), at).toBe(0);
     }
+  });
+});
+
+/*
+ * A car turned off a 0.3 m ridge along under its floor (G-1203 round 2): the spot it was set down on
+ * fitted by the ground round its outline (`fitsAt`), the ridge under its floor between those reads. Its
+ * wheels of one side on the ridge and its floor 0.05 m in it, it slid back onto its floor and was
+ * turned again and again (2-4 turns in 16 s); a car thrown off the ridge by its springs past their stop
+ * (G-1203) hid it.
+ */
+describe("a car turned off a 0.3 m ridge along under its floor (G-1203 round 2)", () => {
+  // The three seeds: how far the ridge lies off its middle (m).
+  const OFFSETS = [0, 0.1, -0.1];
+
+  it.each(MODELS)("a %s is set down with its floor clear of the ridge and stands: one turn", (model) => {
+    const spec = vehicleSpec(model);
+    const runs = OFFSETS.map((o) => {
+      const g = worldGround(worldOf((x) => (Math.abs(x - o) < 0.25 ? 0.3 : 0), []));
+      const car = newCar(model, AT.x, g.heightAt(AT.x, AT.z), AT.z, 0);
+      for (const w of car.wheels) w.compression = staticSag(spec);
+      let turns = 0;
+      let floor = Number.NaN;
+      for (let i = 0; i < 60 * 12; i++) {
+        const turning = car.righting !== undefined;
+        driveCar(car, HELD, g, DT);
+        if (!turning && car.righting) turns++;
+        if (turning && !car.righting && turns === 1) floor = bodyUnder(model, spec, car, g, false, true);
+      }
+      return { turns, floor };
+    });
+    const at = `${model}: ${runs.map((r) => `${r.turns} turns, its floor ${r.floor.toFixed(3)} m in the ground after the first`).join("; ")}`;
+    expect(median(runs.map((r) => r.turns)), at).toBe(1);
+    expect(median(runs.map((r) => r.floor)), at).toBeLessThanOrEqual(0);
   });
 });

@@ -73,9 +73,52 @@ describe("split by time (LPT)", () => {
     expect(splitByTime(items([...paths].reverse()), times, 2).loads).toEqual(split.loads);
   });
 
-  it("spreads files of no time by their count", () => {
-    const split = splitByTime(items(["a", "b", "c", "d", "e", "f"]), {}, 3);
-    expect([0, 1, 2].map((s) => split.shardOf.filter((x) => x === s).length)).toEqual([2, 2, 2]);
+  it("a new file without a time moves no other file, also beside older files without a time (B3c6a, #1577)", () => {
+    // On #1577 two new files at the median moved parked-street-rules and police-call to another shard,
+    // where their first tests paid a cold worker: 1.42 of main's time against 1.01-1.02 of the files that stayed.
+    const times: Record<string, number> = {};
+    const paths = Array.from({ length: 80 }, (_, i) => `packages/p${i % 5}/test/f${String(i).padStart(2, "0")}.test.ts`);
+    paths.forEach((p, i) => (i % 9 === 4 ? undefined : (times[p] = ((i * 7919) % 97) * 300 + (i % 11 === 0 ? 60_000 : 0))));
+    const before = splitByTime(items(paths), times, 4);
+    for (const added of ["packages/a/test/aaa-new.test.ts", "packages/p2/test/f40-new.test.ts", "tools/z/test/zzz-new.test.ts"]) {
+      const after = splitByTime(items([...paths, added]), times, 4);
+      expect(after.shardOf.slice(0, paths.length), added).toEqual(before.shardOf);
+      expect(after.unknown).toBe(before.unknown + 1);
+    }
+  });
+
+  it("a removed file (time recorded, file gone) keeps its place, so a removal or a rename moves no other file", () => {
+    const times: Record<string, number> = {};
+    const paths = Array.from({ length: 60 }, (_, i) => `packages/p${i % 4}/test/g${String(i).padStart(2, "0")}.test.ts`);
+    paths.forEach((p, i) => (times[p] = ((i * 104_729) % 89) * 400 + (i === 7 ? 90_000 : 0)));
+    const before = splitByTime(items(paths), times, 4);
+    const at = (shardOf: readonly number[], ps: readonly string[]) => Object.fromEntries(ps.map((p, i) => [p, shardOf[i]]));
+    const home = at(before.shardOf, paths);
+    for (const gone of [paths[7]!, paths[30]!, paths[59]!]) {
+      const rest = paths.filter((p) => p !== gone);
+      const stay = Object.fromEntries(rest.map((p) => [p, home[p]]));
+      const removed = splitByTime(items(rest), times, 4, [gone]);
+      expect(at(removed.shardOf, rest), gone).toEqual(stay);
+      expect(removed.gone).toBe(1);
+      expect(removed.loads.reduce((s, l) => s + l, 0)).toBe(before.loads.reduce((s, l) => s + l, 0) - times[gone]!);
+      const renamed = [...rest, gone.replace(".test.ts", "-renamed.test.ts")];
+      const split = splitByTime(items(renamed), times, 4, [gone]);
+      expect(at(split.shardOf, rest)).toEqual(stay);
+      expect(split.unknown).toBe(1);
+    }
+    // A path named gone that is in the run after all, or has no time, changes nothing.
+    expect(splitByTime(items(paths), times, 4, [paths[3]!, "no/such.test.ts"])).toEqual(before);
+  });
+
+  it("spreads files of no time by a hash of the key, about evenly by count and each on its own", () => {
+    const paths = Array.from({ length: 400 }, (_, i) => `packages/p${i % 6}/test/n${i}.test.ts`);
+    const split = splitByTime(items(paths), {}, 4);
+    for (const n of [0, 1, 2, 3].map((s) => split.shardOf.filter((x) => x === s).length)) {
+      expect(n).toBeGreaterThan(70);
+      expect(n).toBeLessThan(130);
+    }
+    const alone = paths.map((p) => splitByTime(items([p]), {}, 4).shardOf[0]);
+    expect(alone).toEqual(split.shardOf);
   });
 
   it("refuses a count that is no positive integer", () => {

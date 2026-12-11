@@ -4,7 +4,7 @@ import { MAP_CHUNKS, PLAYER_SPAWN, WORLD_CHUNKS, distanceToRect, ground } from "
 import { createGpsTracker } from "../src/gps/gps-tracker";
 import { buildWalkGrid } from "../src/gps/walk-pages";
 import { buildDistrictMap, sidewalkProps } from "../src/minimap";
-import { type Ui, setup, steps, teleport } from "./story-helpers";
+import { CITY_BUILD_MS, type Ui, setup, steps, teleport } from "./story-helpers";
 
 /*
  * The session reads the city's content round the player, not the whole city's (ADR-0115 B2): the
@@ -43,7 +43,8 @@ describe("the city's content a session reads (ADR-0115 B2)", () => {
     session.newGame();
     session.render(0);
     atNewGame.push(...taken());
-  });
+    // A new game builds the city once: the first build's own time, the same as `buildCity`'s (#1451).
+  }, CITY_BUILD_MS);
 
   it("reads at the setup no chunk's solids but the start's, and at a new game with its first route only the near ring's", () => {
     expect(AT_START).toHaveLength(1);

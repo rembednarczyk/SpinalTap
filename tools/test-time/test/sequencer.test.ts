@@ -67,12 +67,24 @@ describe("TimeSequencer", () => {
     expect(paths(b).sort()).toEqual(paths(a).sort());
   });
 
-  it("places new files (no time) by the median, still each once", async () => {
+  it("places new files (no time) by the hash, still each once, and moves no other file", async () => {
     process.env.TEST_TIME_SPLIT = timesFile(TIMES);
     const all = [...PATHS, "packages/sim/test/new-a.test.ts", "tools/x/test/new-b.test.ts"];
     const parts = await Promise.all([1, 2, 3].map((i) => new TimeSequencer(ctx(i, 3)).shard(all.map((p) => spec(p)))));
     expect(parts.flatMap(paths).sort()).toEqual([...all].sort());
     expect(logged[0]).toMatch(/2 file\(s\) without a time/);
+    const before = await Promise.all([1, 2, 3].map((i) => new TimeSequencer(ctx(i, 3)).shard(PATHS.map((p) => spec(p)))));
+    expect(parts.map((part) => paths(part).filter((p) => PATHS.includes(p)))).toEqual(before.map(paths));
+  });
+
+  it("keeps the place of a removed file (a time, not on the disk), so the others stay in their shards", async () => {
+    process.env.TEST_TIME_SPLIT = timesFile(TIMES);
+    const before = await Promise.all([1, 2, 3].map((i) => new TimeSequencer(ctx(i, 3)).shard(PATHS.map((p) => spec(p)))));
+    logged = [];
+    const rest = PATHS.filter((p) => p !== PATHS[17]);
+    const after = await Promise.all([1, 2, 3].map((i) => new TimeSequencer(ctx(i, 3)).shard(rest.map((p) => spec(p)))));
+    expect(after.map(paths)).toEqual(before.map((part) => paths(part).filter((p) => p !== PATHS[17])));
+    expect(logged[0]).toMatch(/1 removed file\(s\) kept their place/);
   });
 
   it("without a times file, or with TEST_TIME_SPLIT=off, splits as Vitest does", async () => {
