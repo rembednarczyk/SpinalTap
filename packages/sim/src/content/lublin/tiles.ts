@@ -1,10 +1,11 @@
 import { type MapTileId, type MapTileIndex, type MapTileLayer, type MapTilePort, type MapTileSyncPort, MAP_TILE_DRAW_RADIUS, mapTilesWithin } from "@seki/core";
-import { type MapTileContent, MapTileRegistry } from "./tile-registry";
+import { CONTENT_REACH } from "./content-reach.generated";
+import { type MapTileContent, MapTileRegistry, withContentReach } from "./tile-registry";
 import { type LublinTables, setLublinTables } from "./tile-slot";
 import { TrafficLayers, TrafficRing } from "./traffic-layers";
 import { setTrafficSource } from "./traffic-slot";
 
-export { type MapTileContent, MapTileRegistry } from "./tile-registry";
+export { type MapTileContent, type MapTileReach, MapTileRegistry, withContentReach } from "./tile-registry";
 export { TrafficLayers } from "./traffic-layers";
 
 /**
@@ -43,13 +44,14 @@ const trafficOf = (port: MapTilePort, ids: readonly MapTileId[]): Promise<(reado
 /**
  * Opens the registry and the traffic's layers from the server (ADR-0115 B3c, B3c5c2) and installs their tables: the
  * index, the table of routes, the `map` layer of every tile, the content of the tiles within `MAP_TILE_DRAW_RADIUS` of
- * `at` and the `traffic` layer of the ring round them (`TrafficRing`), or every tile's without `at`. Rejects when any of
- * them cannot be had.
+ * `at` with the tiles their content reads (`CONTENT_REACH`, B3c6d1d) and the `traffic` layer of the ring round them
+ * (`TrafficRing`), or every tile's without `at`. The registry holds each tile with the tiles its content reads from then
+ * on. Rejects when any of them cannot be had.
  */
 export const openMapTiles = async (port: MapTilePort, at?: { readonly x: number; readonly z: number }): Promise<HeldTiles> => {
   const index = await port.index();
   const all = index.tiles.map((t) => t.id);
-  const first = at ? mapTilesWithin(index, at.x, at.z, MAP_TILE_DRAW_RADIUS) : all;
+  const first = at ? withContentReach(index, mapTilesWithin(index, at.x, at.z, MAP_TILE_DRAW_RADIUS), CONTENT_REACH) : all;
   const [maps, content, table, everyLayer] = await Promise.all([
     Promise.all(index.tiles.map(async (t) => [t.id, await port.load(t.id, "map")] as const)),
     Promise.all(first.map(async (id) => [id, await contentOf(port, id)] as const)),
@@ -59,7 +61,7 @@ export const openMapTiles = async (port: MapTilePort, at?: { readonly x: number;
   // Round a point the ring needs the table's boxes, so its layers come once the table is in.
   const layers = everyLayer ?? (await trafficOf(port, new TrafficRing(index, table).wanted(at!.x, at!.z, first)));
   const map = new Map(maps);
-  const registry = new MapTileRegistry(index, (id) => map.get(id), new Map(content));
+  const registry = new MapTileRegistry(index, (id) => map.get(id), new Map(content), CONTENT_REACH);
   const traffic = new TrafficLayers(index, table, new Map(layers));
   setLublinTables(registry.tables);
   setTrafficSource({ net: traffic });

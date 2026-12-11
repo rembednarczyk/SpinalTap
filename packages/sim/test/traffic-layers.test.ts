@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MAP_TILE_DRAW_RADIUS, MAP_TILE_LOAD_RADIUS, MAP_TILE_SIZE, MAP_TRAFFIC_ROUTES_FILE, type MapTileBounds, type MapTileIndex, type MapTilePort, mapTilesWithin } from "@seki/core";
+import { MAP_TILE_DRAW_RADIUS, MAP_TILE_LOAD_RADIUS, MAP_TILE_SIZE, MAP_TRAFFIC_ROUTES_FILE, type MapTileBounds, type MapTileIndex, type MapTilePort, mapTileReach, mapTilesWithin } from "@seki/core";
 import type * as Traffic from "../src/content/traffic";
 import * as city from "../src";
 import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
@@ -17,7 +17,8 @@ import { routeDistrict } from "../src/content/traffic-rows";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
 import { ASK_OVERHANG, FETCH, LANE_READ_REACH, PIECE_OVERHANG, TrafficLayers, TrafficRing } from "../src/content/lublin/traffic-layers";
-import { enterMapTiles, openMapTiles } from "../src/content/lublin/tiles";
+import { enterMapTiles, openMapTiles, withContentReach } from "../src/content/lublin/tiles";
+import { CONTENT_REACH } from "../src/content/lublin/content-reach.generated";
 import type { RouteRow, TrafficTile } from "../src/content/lublin/traffic-pieces";
 import { INDEX, NABRZEZE, QUAY, START, load, overRegistry, read, shutRound } from "./fixtures/tile-registry";
 import { mainReaders } from "./fixtures/traffic-main";
@@ -290,6 +291,21 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
     expect(mapTilesWithin(INDEX, QUAY.x, QUAY.z, MAP_TILE_DRAW_RADIUS).length).toBeLessThan(INDEX.tiles.length);
   });
 
+  it("opens round a point and brings tiles in by the whole ring the loader asks for, the calls' part with the traffic's (`wanted`, k1608 W1d)", async () => {
+    const port: MapTilePort = { index: async () => INDEX, load: async (id, layer) => load(id, layer), routes: async () => TABLE };
+    const ring = new TrafficRing(INDEX, TABLE);
+    const first = withContentReach(INDEX, mapTilesWithin(INDEX, QUAY.x, QUAY.z, MAP_TILE_DRAW_RADIUS), CONTENT_REACH);
+    const held = await openMapTiles(port, QUAY);
+    // Opened east of the quay: the traffic's layers of the whole ring, more than the traffic's own part (13 of 16 tiles against 4 today).
+    const opened = INDEX.tiles.map((t) => t.id).filter((id) => held.traffic.has(id));
+    expect(opened).toEqual(ring.wanted(QUAY.x, QUAY.z, first));
+    expect(opened.length).toBeGreaterThan(ring.traffic(QUAY.x, QUAY.z, first).length);
+    // Over the traffic's own part alone, the tiles to bring in are the rest of the whole ring: the calls' part.
+    const own = ring.traffic(QUAY.x, QUAY.z, first);
+    const net = over(own);
+    expect(net.toEnter(QUAY.x, QUAY.z, first)).toEqual(opened.filter((id) => !own.includes(id)).sort((a, b) => mapTileReach(INDEX.tiles.find((t) => t.id === a)!, QUAY.x, QUAY.z) - mapTileReach(INDEX.tiles.find((t) => t.id === b)!, QUAY.x, QUAY.z)));
+  });
+
   it("names a tile of the traffic alone again when its layer did not come, and brings it in when asked again", async () => {
     const fail = new Set<string>();
     const port: MapTilePort = {
@@ -498,43 +514,57 @@ describe("the world's setup over the traffic's ring (ADR-0115 B3c6d1)", () => {
 
 /*
  * The traffic's ring ahead of the player (ADR-0115 B3c6d2, k1583 D6): each tile it asks for comes `FETCH.seconds` late,
- * as a fetch at the content's allowance does, while she drives at `FETCH.carSpeed`. Its own part (`TrafficRing.traffic`,
- * the call's part of the ring takes nearly the whole map today, so it is left out here) reaches `LOAD_AHEAD` past the
- * traffic's range, so every route a vehicle reads is whole by then: no ghost is read (each throws naming its tile), no
- * vehicle is taken off the street in her sight, and the vehicles round her are the city's.
+ * as a fetch at the content's allowance does, while she drives at `FETCH.carSpeed` or walks. Its own part
+ * (`TrafficRing.traffic`, the call's part of the ring takes nearly the whole map today, so it is left out here) reaches
+ * `LOAD_AHEAD` past the traffic's range, so every route a vehicle reads is whole by then: no ghost is read (each throws
+ * naming its tile), no vehicle is taken off the street in her sight, and at every step each route within the traffic's
+ * range of her, on along its `then` and with the routes the patrol cars turn off it into, is whole (k1608 W1a: what
+ * `LOAD_AHEAD` 0 breaks on every drive). One drive's vehicles round her are the city's too.
  */
 
-/** Krakowskie Przedmieście west to east, then north: the tiles of Śródmieście's east come in on the way. */
-const DRIVE: Pt[] = [[512, 700], [512, 100]];
+/** A drive: her way through the map and her speed (m/s). */
+interface Drive {
+  readonly path: readonly Pt[];
+  readonly speed: number;
+}
+/** Podzamcze north to south, to the Old Town's west edge (k1608 W1b): the tiles of Śródmieście's east come in on the way. */
+const DRIVE: Drive = { path: [[512, 700], [512, 100]], speed: FETCH.carSpeed };
+/** The drives of k1608 W1a: through Krakowskie Przedmieście, the Old Town to Krakowskie, Podzamcze to the Old Town by car, and a stretch of Podzamcze on foot. */
+const DRIVES: readonly (readonly [string, Drive])[] = [
+  ["through Krakowskie Przedmieście by car", { path: [[-180, 70], [450, 70], [450, -250]], speed: FETCH.carSpeed }],
+  ["from the Old Town to Krakowskie Przedmieście by car", { path: [[740, -150], [-180, -150]], speed: FETCH.carSpeed }],
+  ["from Podzamcze to the Old Town by car", { path: [[1100, 700], [540, 300], [600, -20]], speed: FETCH.carSpeed }],
+  ["along Podzamcze on foot", { path: [[512, 500], [512, 400]], speed: 5 }],
+];
 
-/** Her place `d` m along `DRIVE`, and her heading. */
-const along = (d: number): { x: number; z: number; yaw: number } => {
-  for (let i = 1; i < DRIVE.length; i++) {
-    const [a, b] = [DRIVE[i - 1]!, DRIVE[i]!];
+/** Her place `d` m along `path`, and her heading. */
+const along = (path: readonly Pt[], d: number): { x: number; z: number; yaw: number } => {
+  for (let i = 1; i < path.length; i++) {
+    const [a, b] = [path[i - 1]!, path[i]!];
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (d <= l || i === DRIVE.length - 1) return { x: a[0] + (b[0] - a[0]) * Math.min(1, d / l), z: a[1] + (b[1] - a[1]) * Math.min(1, d / l), yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) };
+    if (d <= l || i === path.length - 1) return { x: a[0] + (b[0] - a[0]) * Math.min(1, d / l), z: a[1] + (b[1] - a[1]) * Math.min(1, d / l), yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) };
     d -= l;
   }
   throw new Error("off the drive");
 };
 
 /**
- * A game of seed 3 at full traffic in the module graph loaded now, set up where `DRIVE` starts, she driving it at
- * `FETCH.carSpeed` from ten, `tiles` told where she is before each step: every 30 steps, each vehicle within
- * `SEEN_SHARE` of the traffic's range of her.
+ * A game of seed 3 at full traffic in the module graph loaded now, set up where the drive starts, she driving it from
+ * ten, `tiles` told where she is before each step: every 30 steps, each vehicle within `SEEN_SHARE` of the traffic's
+ * range of her.
  */
-const driveThrough = async (tiles: (x: number, z: number, step: number) => void = () => {}) => {
+const driveThrough = async ({ path, speed }: Drive, tiles: (x: number, z: number, step: number) => void = () => {}) => {
   vi.resetModules();
   const m0 = (await import("../src/content/district-m0")) as typeof M0;
   const sim = (await import("../src")) as typeof city;
-  Object.assign(m0.PLAYER_SPAWN, { position: sim.ground(DRIVE[0]![0], DRIVE[0]![1], 0.05) });
+  Object.assign(m0.PLAYER_SPAWN, { position: sim.ground(path[0]![0], path[0]![1], 0.05) });
   const s = sim.Simulation.create({ seed: 3, crowd: "off", traffic: "high" });
   const p = s.player()!;
-  const total = DRIVE.slice(1).reduce((sum, b, i) => sum + Math.hypot(b[0] - DRIVE[i]![0], b[1] - DRIVE[i]![1]), 0);
+  const total = path.slice(1).reduce((sum, b, i) => sum + Math.hypot(b[0] - path[i]![0], b[1] - path[i]![1]), 0);
   s.enqueue({ type: "wait", minutes: (600 - Math.floor((s.clock.seconds % 86400) / 60) + 1440) % 1440 });
   const seen: string[] = [];
-  for (let k = 1; k <= Math.ceil((total / FETCH.carSpeed) * 60); k++) {
-    const at = along((k * FETCH.carSpeed) / 60);
+  for (let k = 1; k <= Math.ceil((total / speed) * 60); k++) {
+    const at = along(path, (k * speed) / 60);
     p.position = sim.ground(at.x, at.z, 0.05);
     p.yaw = at.yaw;
     tiles(at.x, at.z, k);
@@ -546,30 +576,58 @@ const driveThrough = async (tiles: (x: number, z: number, step: number) => void 
   return seen;
 };
 
+/**
+ * The traffic's own ring along a drive, its tiles a fetch late: the net to drive over, the tiles that came, and each
+ * route within the traffic's range of her (on along its `then`, with its `links`) not whole at a step, which must be none.
+ */
+const lateRing = (drive: Drive) => {
+  const ring = new TrafficRing(INDEX, TABLE);
+  const content = (x: number, z: number) => mapTilesWithin(INDEX, x, z, MAP_TILE_LOAD_RADIUS);
+  const [x0, z0] = drive.path[0]!;
+  const net = over(ring.traffic(x0, z0, content(x0, z0)));
+  const late: { id: string; at: number }[] = [];
+  const came: string[] = [];
+  const short = new Set<string>();
+  const tiles = (x: number, z: number, step: number) => {
+    for (const id of ring.traffic(x, z, content(x, z), (i) => net.whole(i))) if (net.ask(id)) late.push({ id, at: step + FETCH.seconds * 60 });
+    for (const t of late.filter((t) => t.at <= step)) {
+      net.enter(t.id, LAYERS.get(t.id));
+      came.push(t.id);
+    }
+    late.splice(0, late.length, ...late.filter((t) => t.at > step));
+    // Within the vehicles' range now: whole, on to the last route it runs into, and every route a patrol car turns off one into.
+    ring.rows.forEach((r, i) => {
+      if (offBox(r.box, x, z) > TRAFFIC_RANGE.high.radius + BOX_SLACK) return;
+      const on = new Set<number>();
+      for (let k: number | undefined = i; k !== undefined && !on.has(k); k = ring.rows[k]!.then?.route) on.add(k);
+      for (const k of on) for (const j of [k, ...(ring.rows[k]!.links ?? [])]) if (!net.whole(j)) short.add(ring.rows[j]!.id);
+    });
+  };
+  return { net, came, short, tiles };
+};
+
 describe("the traffic's ring ahead of the player (ADR-0115 B3c6d2)", () => {
   it("brings each route in whole before a vehicle reads it, its tiles a fetch late, she driving at 50 m/s: the vehicles round her the city's (k1583 D6)", async () => {
-    const ring = new TrafficRing(INDEX, TABLE);
-    const content = (x: number, z: number) => mapTilesWithin(INDEX, x, z, MAP_TILE_LOAD_RADIUS);
-    const [x0, z0] = DRIVE[0]!;
-    const net = over(ring.traffic(x0, z0, content(x0, z0)));
-    const late: { id: string; at: number }[] = [];
-    const came: string[] = [];
-    const tiles = (x: number, z: number, step: number) => {
-      for (const id of ring.traffic(x, z, content(x, z), (i) => net.whole(i))) if (net.ask(id)) late.push({ id, at: step + FETCH.seconds * 60 });
-      for (const t of late.filter((t) => t.at <= step)) {
-        net.enter(t.id, LAYERS.get(t.id));
-        came.push(t.id);
-      }
-      late.splice(0, late.length, ...late.filter((t) => t.at > step));
-    };
+    const { net, came, short, tiles } = lateRing(DRIVE);
     setTrafficSource({ net });
-    const got = await driveThrough(tiles);
+    const got = await driveThrough(DRIVE, tiles);
     // Tiles came in on the way, a fetch late, and ghosts stayed (each would throw read).
     expect(came.length).toBeGreaterThan(1);
+    expect([...short]).toEqual([]);
     expect(MAIN.filter((_, i) => !net.whole(i)).length).toBeGreaterThan(10);
     setTrafficSource(SOURCE);
-    const want = await driveThrough();
+    const want = await driveThrough(DRIVE);
     expect(got).toEqual(want);
     expect(want.filter((l) => l.split(" ").length > 5).length).toBeGreaterThan(10);
+  });
+
+  it.each(DRIVES)("brings each route in whole before she is in its range and no vehicle reads a ghost, its tiles a fetch late, she driving %s (k1608 W1a)", async (_name, drive) => {
+    const { net, came, short, tiles } = lateRing(drive);
+    setTrafficSource({ net });
+    const got = await driveThrough(drive, tiles);
+    expect(came.length).toBeGreaterThan(1);
+    expect([...short].slice(0, 3)).toEqual([]);
+    expect(MAIN.filter((_, i) => !net.whole(i)).length).toBeGreaterThan(10);
+    expect(got.filter((l) => l.split(" ").length > 2).length).toBeGreaterThan(got.length / 2);
   });
 });

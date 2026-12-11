@@ -62,6 +62,18 @@ export const speedsOf = (rows: readonly ReachRow[]): { readonly top: number; rea
  */
 export const nearCost = (least: number): number => (NEAR_UNIT + CUT_SLACK) / least;
 
+/**
+ * A unit drives back to its beat this far at most (m, at the slowest speed): its way back (`wayBack`) is cut at that
+ * cost (`backCost`, k1608 W2), so a lane by it with no way to its beat reads no further than the ellipse round the two
+ * whose span that cost drives at the fastest speed, never the whole graph it reaches. Past it there is no way back, and
+ * the unit leaves out of her sight, as with none. A test holds the dearest way to each beat from anywhere on the graph
+ * under it: on the map of 11.12 249 s at most (994 m at the slowest speed).
+ */
+export const WAY_BACK = 1200;
+
+/** The cost past which no way back is driven (s): `WAY_BACK` at the slowest speed (k1608 W2), as `nearCost` for a patrol's way. */
+export const backCost = (least: number): number => (WAY_BACK + CUT_SLACK) / least;
+
 /** One patrol's beat: its unit, the lane it drives and the district it keeps. */
 export interface PatrolBeat {
   readonly unit: number;
