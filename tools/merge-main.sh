@@ -72,7 +72,7 @@ heavy pnpm -s osm:props >/dev/null
 heavy pnpm -s map:bake >/dev/null
 # Tablice z map:bake (city-map-game i metro-near, B3c5c3b; sylwetka zamku i teren pod wejściami metra, B3c6a; plan terenu
 # symulacji w content/lublin i przewieszka pasów tłumu, B3c6d1): każda przepisana musi wejść do commitu.
-baked=(packages/app/src/*.generated.ts packages/engine/src/renderer/mapcity/skyline-landmarks.generated.ts packages/sim/src/content/metro-ground.generated.ts packages/sim/src/content/crowd-reach.generated.ts packages/sim/src/content/off-tile-counts.generated.ts)
+baked=(packages/app/src/*.generated.ts packages/engine/src/renderer/mapcity/skyline-landmarks.generated.ts packages/sim/src/content/metro-ground.generated.ts packages/sim/src/content/crowd-reach.generated.ts packages/sim/src/content/off-tile-counts.generated.ts packages/sim/src/content/nav-ground.generated.ts)
 [ -z "$(git status --porcelain -- packages/sim/src/content/lublin packages/app/public/map "${baked[@]}")" ] || regen=1
 git add -A packages/sim/src/content/lublin packages/app/public/map "${baked[@]}"
 

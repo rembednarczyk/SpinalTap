@@ -14,7 +14,7 @@ import { MAP_CHUNKS, MAP_REACH } from "../src/content/lublin/map-chunks";
 import { CLEARED_BUILDINGS } from "../src/content/lublin/sites";
 import { SET_PIECES, clearedBuilding, clearedBy } from "../src/content/cleared-buildings";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { INDEX, NABRZEZE, NOT_LOADED, content, enterQuay, load, overRegistry, round } from "./fixtures/tile-registry";
+import { INDEX, NABRZEZE, NOT_LOADED, QUAY, START, content, enterQuay, load, overRegistry, round, shutRound } from "./fixtures/tile-registry";
 import { MapTileRegistry } from "../src/content/lublin/tiles";
 import type * as Sim from "../src";
 import type * as Plan from "../src/content/lublin/ground-plan";
@@ -26,6 +26,8 @@ import { groundY } from "../src/content/lublin/terrain";
 import { type GroundChunk, GroundChunks, boxTouches } from "../src/world/ground-plan";
 import type * as BarrierRoom from "../src/content/barrier-room";
 import type * as Crowd from "../src/content/crowd";
+import type * as Streaming from "../src/world/streaming";
+import type * as Factory from "../src/world/factory";
 import { crowdLanesOf } from "../src/content/crowd";
 import { nearCrowdLane } from "../src/content/barrier-room";
 
@@ -328,6 +330,31 @@ describe("the simulation's ground over the map tiles' registry (ADR-0115 B3c6d1)
       const cell = { minX: Math.floor(x / 16) * 16, maxX: Math.floor(x / 16) * 16 + 16, minZ: Math.floor(z / 16) * 16, maxZ: Math.floor(z / 16) * 16 + 16 };
       const near = new Set(map.MAP_REACH.near(cell, 0).map((c) => c.id));
       expect([...new Set(seen)].filter((id) => !near.has(id)), `${x},${z}`).toEqual([]);
+    }
+  });
+});
+
+/*
+ * The city's streamer over the tiles round a point (ADR-0115 B3c6d1b): it makes the ground over the plan (B3c6d1), the
+ * city's level graph and the stream catalog when the world is set up, wherever she stands. The graph takes the terrain
+ * under Alchemia's nodes from the table baked of it, and the catalog takes the ids of W-3's props by their baked count,
+ * reading them when W-3 is first asked for: so neither reads a chunk round the start (W-3's props stand on the quay's
+ * terrain) nor over the quay (Alchemia's terrain reads Krakowskie's through the seams).
+ */
+describe("the city's streamer over the map tiles' registry (ADR-0115 B3c6d1b)", () => {
+  it("is made round the start, the quay and east of it reading no chunk whose tile is not in, its ids and graph the city's", async () => {
+    const city = (await import("../src/world/streaming")) as typeof Streaming;
+    const ids = (await import("../src/world/factory")) as typeof Factory;
+    const want = new city.WorldStreamer(new ids.IdAllocator());
+    for (const at of [START, NABRZEZE, QUAY]) {
+      const { reads } = shutRound(at);
+      const over = (await import("../src/world/streaming")) as typeof Streaming;
+      const made = new over.WorldStreamer(new ((await import("../src/world/factory")) as typeof Factory).IdAllocator());
+      expect(reads, JSON.stringify(at)).toEqual([]);
+      expect(made.passerbyIds).toEqual(want.passerbyIds);
+      expect(made.nav).toEqual(want.nav);
+      setLublinTables(CITY);
+      vi.resetModules();
     }
   });
 });

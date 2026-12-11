@@ -6,7 +6,7 @@ import { P2_NAV } from "./p2-nav";
 import { SHELTER_NAV } from "./shelter-nav";
 import { MALL_NAV } from "./mall-nav";
 import { FRONT_NAV } from "./front-nav";
-import { groundY } from "../lublin/terrain";
+import { navGroundY } from "../nav-ground";
 import { STAIR, STAIR_HEAD_X, opening } from "./foodhall";
 import { HALL } from "./plan";
 import { EAST_RAMP, WEST_RAMP } from "./terraces";
@@ -33,7 +33,7 @@ const mid = (id: Parameters<typeof opening>[0]): number => {
   return (o.x0 + o.x1) / 2;
 };
 
-const on = (x: number, z: number): { x: number; y: number; z: number } => ({ x, y: groundY(x, z), z });
+const on = (x: number, z: number): { x: number; y: number; z: number } => ({ x, y: navGroundY(x, z), z });
 
 const nodes = (): readonly NavNode[] => [
   // T1, along the front.
