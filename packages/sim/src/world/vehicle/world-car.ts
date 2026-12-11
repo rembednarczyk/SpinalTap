@@ -15,14 +15,18 @@ import { type Contact, RUN_OVER, strikeBody } from "./strike";
 import { phaseOf } from "./strike-run";
 import type { Struck } from "./thrown-types";
 import { steerAngles } from "./tyre";
-import type { CarGround } from "./suspension";
+import type { CarGround, WallEdge } from "./suspension";
 
 /**
  * The car in Lublin (ADR-0097 §2.7, §3): the ground it drives on (the world's, lifted where the
  * renderer draws the paving, and the set pieces' carriageways, as the street's traffic drives,
  * `drive-surface.ts`), and its body against the city's solids and the street's vehicles.
  */
-export const worldGround = (ctx: SimContext): CarGround => ({ ...driveGround(ctx.streamer.ground), solidIn: (o, floor, height) => solidIn(ctx, o, floor, height) });
+export const worldGround = (ctx: SimContext): CarGround => ({
+  ...driveGround(ctx.streamer.ground),
+  solidIn: (o, floor, height) => solidIn(ctx, o, floor, height),
+  wallBy: (x, z, floor, height, reach) => wallBy(ctx, x, z, floor, height, reach),
+});
 
 /** The floor vehicles drive on over the map's ground `g` (`worldGround` of a game's). */
 export const driveGround = (g: GroundField): CarGround => ({
@@ -111,6 +115,44 @@ const solidIn = (ctx: SimContext, outline: readonly { x: number; z: number }[], 
   const [x, z] = [xs.reduce((a, b) => a + b, 0) / xs.length, zs.reduce((a, b) => a + b, 0) / zs.length];
   const cols = solidIndexOf(ctx.world).collidersNear(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
   return cols.some((col) => wallTo(col, floor, floor + height + HEADROOM, x, z) && outlineOverlaps(col, outline));
+};
+
+/** The corners of the collider's footprint, in order round it. */
+const cornersOf = (col: Collider): readonly { x: number; z: number }[] => {
+  const b = col.box;
+  return col.prism?.points ?? [
+    { x: b.min.x, z: b.min.z },
+    { x: b.max.x, z: b.min.z },
+    { x: b.max.x, z: b.max.z },
+    { x: b.min.x, z: b.max.z },
+  ];
+};
+
+/**
+ * The edge nearest (x, z) within `reach` of a wall to a body `height` tall on the floor at `floor`
+ * (`wallTo`, as `solidIn` takes them; G-1212): the heading a car turned upright by it is laid along.
+ */
+const wallBy = (ctx: SimContext, x: number, z: number, floor: number, height: number, reach: number): WallEdge | null => {
+  let best: WallEdge | null = null;
+  let nearest = reach;
+  for (const col of solidIndexOf(ctx.world).collidersNear(x - reach, z - reach, x + reach, z + reach)) {
+    if (!wallTo(col, floor, floor + height + HEADROOM, x, z)) continue;
+    const pts = cornersOf(col);
+    pts.forEach((a, i) => {
+      const b = pts[(i + 1) % pts.length]!;
+      const [ex, ez] = [b.x - a.x, b.z - a.z];
+      const len = Math.hypot(ex, ez);
+      if (len < 1e-6) return;
+      const along = { x: ex / len, z: ez / len };
+      const t = Math.max(0, Math.min(len, (x - a.x) * along.x + (z - a.z) * along.z));
+      const d = Math.hypot(x - a.x - along.x * t, z - a.z - along.z * t);
+      if (d >= nearest) return;
+      const side = (x - a.x) * along.z - (z - a.z) * along.x;
+      const s = side < 0 ? -1 : 1;
+      [nearest, best] = [d, { along, out: { x: along.z * s, z: -along.x * s }, gap: Math.abs(side) }];
+    });
+  }
+  return best;
 };
 
 /**

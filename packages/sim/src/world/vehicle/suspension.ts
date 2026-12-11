@@ -16,7 +16,16 @@ export interface CarGround {
    * segment) over the floor at `floor`, for a body `height` tall on it; a test floor has none.
    */
   solidIn?(outline: readonly { x: number; z: number }[], floor: number, height: number): boolean;
+  /**
+   * The edge of a solid's footprint nearest (x, z) within `reach`, of the solids `solidIn` reads: its way
+   * (`along`, unit), the way off its line towards (x, z) (`out`, unit) and how far (x, z) is off its line
+   * (`gap`); null with none, and on a test floor.
+   */
+  wallBy?(x: number, z: number, floor: number, height: number, reach: number): WallEdge | null;
 }
+
+/** A wall's edge by a point (`CarGround.wallBy`). */
+export type WallEdge = { along: { x: number; z: number }; out: { x: number; z: number }; gap: number };
 
 /** The ground's normal at (x, z), from its heights 0.25 m round (central differences), on the floor at `from`. */
 export const groundNormal = (g: CarGround, x: number, z: number, from?: number): V3 => {
