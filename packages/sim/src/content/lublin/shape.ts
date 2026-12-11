@@ -231,17 +231,16 @@ export const mapHeight = (chunks: readonly LublinChunkData[], x: number, z: numb
  * so a path down a scarp walks at an even grade. The unnamed flights are left to the terrain,
  * which follows the NMT along them (roads audit 31.10, G-087).
  */
-export const stepRamps = (chunks: readonly LublinChunkData[], width = 3, blend = 1.5, height = (x: number, z: number) => mapHeight(chunks, x, z)): Ramp[] => {
+export const stepRamps = (chunks: readonly LublinChunkData[], width = 3, blend = 1.5, height = (x: number, z: number) => mapHeight(chunks, x, z)): Ramp[] =>
+  chunks.flatMap((c) => c.streets.flatMap((s) => (s.kind === "steps" ? stepRampsOf(s.line, width, blend, height) : [])));
+
+/** `stepRamps` of one named flight's line (ADR-0115 B3c6d1e: those near a chunk alone): a ramp a segment, from the terrain at its ends. */
+export const stepRampsOf = (line: readonly number[], width: number, blend: number, height: (x: number, z: number) => number): Ramp[] => {
   const out: Ramp[] = [];
-  for (const c of chunks) {
-    for (const s of c.streets) {
-      if (s.kind !== "steps") continue;
-      for (let i = 0; i + 3 < s.line.length; i += 2) {
-        const a = { x: s.line[i]!, z: s.line[i + 1]! };
-        const b = { x: s.line[i + 2]!, z: s.line[i + 3]! };
-        out.push({ a, b, ya: height(a.x, a.z), yb: height(b.x, b.z), width, blend });
-      }
-    }
+  for (let i = 0; i + 3 < line.length; i += 2) {
+    const a = { x: line[i]!, z: line[i + 1]! };
+    const b = { x: line[i + 2]!, z: line[i + 3]! };
+    out.push({ a, b, ya: height(a.x, a.z), yb: height(b.x, b.z), width, blend });
   }
   return out;
 };

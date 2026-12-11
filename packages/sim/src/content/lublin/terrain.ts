@@ -8,7 +8,9 @@ import { bridgeDeckAt, deckGroundAt } from "./decks";
 import { DIG_PADS, MAP_CHUNKS, PADS } from "./sites";
 import { MAP_REACH } from "./map-chunks";
 import { chunksNearPoint } from "./chunk-reach";
-import { STEEP_WAYS, decksNear, flightRampsNear, rampsNear, waysNear } from "./terrain-items";
+import { STEEP_WAYS, flightRampsNear, rampsNear, waysNear } from "./terrain-items";
+import { type SteepWay, type WayRamp, laidWay } from "./steep-ways";
+import { TERRAIN_BAKE } from "./terrain-bake.generated";
 import { surfaceLiftAt } from "./surfaces";
 
 const inside = (b: { minX: number; maxX: number; minZ: number; maxZ: number }, x: number, z: number): boolean => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ;
@@ -55,11 +57,18 @@ export const laidGrid = (c: { readonly terrain: TerrainGrid; readonly bounds: Gr
 export const laidWith = (c: { readonly terrain: TerrainGrid }, ramps: readonly Ramp[], flights: readonly Ramp[]): TerrainGrid =>
   breakGrid(shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, ramps)), flights), DIG_PADS, flights));
 
+/** A steep way laid at the heights baked with it (ADR-0115 B3c6d1e), or null where the terrain lets a walker up it. */
+const bakedWay = (w: SteepWay): WayRamp | null => {
+  const at = TERRAIN_BAKE.ways[w.id];
+  return at ? laidWay(w.line, at[0], at[1]) : null;
+};
+
 /**
  * The terrain by chunk (ADR-0115): a chunk's grid is computed the first time it is read, from its
- * own and its neighbours', to the bit what the pass over the whole map gives (`chunk-terrain.ts`).
+ * own and the map's items near it with what is baked with it, to the bit what the pass over the
+ * whole map gives (`chunk-terrain.ts`).
  */
-const TERRAIN = chunkTerrain({ chunks: MAP_CHUNKS, laid: laidGrid, ways: (box) => (box ? waysNear(box) : STEEP_WAYS), decks: (box) => decksNear(box), ground: deckGroundAt });
+const TERRAIN = chunkTerrain({ chunks: MAP_CHUNKS, laid: laidGrid, ways: (box) => (box ? waysNear(box) : STEEP_WAYS), laidWay: bakedWay, patch: (id) => TERRAIN_BAKE.patches[id] ?? [] });
 /** The steep ways' stretches laid (G-755), read on the ground walked there: a way on a bridge's deck is not on the bank under it. */
 export const WAY_RAMPS = lazyArray(() => TERRAIN.wayRamps());
 export const SHAPED_TERRAIN: ReadonlyMap<string, TerrainGrid> = lazyMap(
