@@ -216,6 +216,9 @@ describe("the map tiles' registry with what each tile's content reads (ADR-0115 
       expect(ring.length).toBeLessThan(INDEX.tiles.length);
       expect(registry.tilesIn()).toEqual(withContentReach(INDEX, ring, CONTENT_REACH));
       for (const id of ring) for (const r of CONTENT_REACH[id] ?? []) expect(registry.has(r), `${r}, read by ${id}`).toBe(true);
+      // The registry knows what each tile reads (v1613): nothing to bring in, and no tile the ring's content reads lets go.
+      expect(registry.toEnter(NABRZEZE.x, NABRZEZE.z)).toEqual([]);
+      expect(registry.toLeave(NABRZEZE.x, NABRZEZE.z)).toEqual([]);
       const city = (setLublinTables(CITY), await contentOf(ring));
       setLublinTables(registry.tables);
       expect(await contentOf(ring)).toBe(city);

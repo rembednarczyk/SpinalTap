@@ -469,7 +469,7 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
     // She at the origin, the call 80 m east of her. The nearest lane to the call (the goal's, route 1) lies 79 m further
     // east, past the far corner of the lane nearest her (route 0, 1.6 m), so the goal is `2 · CALL_REACH` and that corner off her.
     const row = (box: readonly [number, number, number, number]) => ({ use: "cars" as const, speed: 10, box });
-    const rows = [row([-1.5, -0.5, -0.5, 0.5]), row([159, 0, 160, 1]), row([858, 0, 859, 1]), row([-301, 0, -300, 1]), row([-303, 0, -302, 1]), row([-305, 0, -304, 1]), row([360, 0, 361, 1])];
+    const rows = [row([-1.5, -0.5, -0.5, 0.5]), row([159, 0, 160, 1]), row([858, 0, 859, 1]), row([-301, 0, -300, 1]), row([-303, 0, -302, 1]), row([-305, 0, -304, 1]), row([463, 0, 464, 1])];
     const call = { x: CALL_REACH, z: 0 };
     expect(offBox(rows[1]!.box, call.x, call.z)).toBeLessThan(offBox(rows[0]!.box, call.x, call.z));
     // Route 2 lies within the A*'s ellipse round the goal: in the ring round her, though past that corner and the span.
