@@ -1,5 +1,5 @@
 import { type ActivityId, type EntityId, type GameClock, LruMap, type RandomPort, SECONDS_PER_DAY, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from "@seki/core";
-import { ACTIVITY_SPOTS, SPOT_ACTIVITIES, spotWeightsAt } from "../content/activity-spots";
+import { SPOT_ACTIVITIES, activitySpotsOf, spotWeightsAt } from "../content/activity-spots";
 import { castViewOf } from "../content/cast";
 import { stageStop } from "../content/ck-stage";
 import { deriveRandom } from "../rng/derive-random";
@@ -23,17 +23,8 @@ export interface RoutineStop {
   readonly activity: ActivityId;
 }
 
-const spotsByChunk = new Map<string, readonly ActivitySpot[]>();
-
-/** The activity spots of a chunk, in table order. */
-export const spotsOf = (chunk: string): readonly ActivitySpot[] => {
-  let out = spotsByChunk.get(chunk);
-  if (!out) {
-    out = ACTIVITY_SPOTS.filter((s) => s.chunk === chunk);
-    spotsByChunk.set(chunk, out);
-  }
-  return out;
-};
+/** The activity spots of a chunk, in table order: of it alone (`activitySpotsOf`, ADR-0115 B3c6d1c). */
+export const spotsOf = (chunk: string): readonly ActivitySpot[] => activitySpotsOf(chunk);
 
 /** Picks one entry by weight; with every weight 0, any of them. */
 const pickWeighted = <T>(rng: RandomPort, items: readonly T[], weight: (t: T) => number): number => {
