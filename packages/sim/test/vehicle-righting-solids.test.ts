@@ -9,7 +9,7 @@ import { solidIndexOf } from "../src/world/solid-index";
 import { overCollider } from "../src/world/solids";
 import { DRIVE_OVER, restHeight, staticSag } from "../src/world/vehicle/body";
 import { bodyUnder } from "../src/world/vehicle/body-ground";
-import { UP, add, toWorld, v3 } from "../src/world/vehicle/frame";
+import { UP, add, fromYaw, qmul, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
 import { collideSolids, worldGround } from "../src/world/vehicle/world-car";
@@ -65,17 +65,20 @@ const cornersIn = (ctx: SimContext, car: CarState): number => {
 };
 
 /**
- * `model` on `ctx`'s ground, its driver at rest for `seconds`, stepped as the vehicle system steps it:
- * its turns upright, how far the solids pushed it in all from its first turn on (m), the corners of its
- * box in a solid when its last turn ended, whether it stands upright at the end, and the farthest any
- * turn set out for along z (m, from where it lay).
+ * `model` on `ctx`'s ground (or dropped onto it on its roof at heading `roofAt`), its driver at rest for
+ * `seconds`, stepped as the vehicle system steps it: its turns upright, how far the solids pushed it in
+ * all from its first turn on (m) and from its first turn's end on (`after`), the corners of its box in a
+ * solid when its last turn ended, whether it stands upright at the end, and the farthest any turn set out
+ * for along z (m, from where it lay).
  */
-const lieThere = (ctx: SimContext, model: VehicleModel, seconds = 12) => {
+const lieThere = (ctx: SimContext, model: VehicleModel, seconds = 12, roofAt?: number) => {
   const g = worldGround(ctx);
-  const car = newCar(model, AT.x, g.heightAt(AT.x, AT.z), AT.z, 0);
+  const car = newCar(model, AT.x, g.heightAt(AT.x, AT.z) + (roofAt === undefined ? 0 : 1.5), AT.z, roofAt ?? 0);
+  if (roofAt !== undefined) car.q = qmul(fromYaw(roofAt), { w: 0, x: 0, y: 0, z: 1 });
   for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
   let turns = 0;
   let pushed = 0;
+  let after = 0;
   let corners = 0;
   let farthest = 0;
   for (let i = 0; i < 60 * seconds; i++) {
@@ -87,10 +90,12 @@ const lieThere = (ctx: SimContext, model: VehicleModel, seconds = 12) => {
     }
     const before = { ...car.pos };
     collideSolids(ctx, car);
-    if (turns > 0) pushed += Math.hypot(car.pos.x - before.x, car.pos.z - before.z);
+    const push = Math.hypot(car.pos.x - before.x, car.pos.z - before.z);
+    if (turns > 0) pushed += push;
+    if (turns > 1 || (turns === 1 && !car.righting && !turning)) after += push;
     if (turning && !car.righting) corners = cornersIn(ctx, car);
   }
-  return { turns, pushed, corners, upright: toWorld(car.q, UP).y > 0.95 && !car.righting, farthest };
+  return { turns, pushed, after, corners, upright: toWorld(car.q, UP).y > 0.95 && !car.righting, farthest };
 };
 
 /** The middle of three (a seed's median, CLAUDE.md: a threshold of a simulation over three seeds). */
@@ -221,5 +226,27 @@ describe("a car set down by its turn half in a wall (G-1210)", () => {
       return late;
     });
     expect(median(pushes), pushes.map((p) => p.toFixed(3)).join(", ")).toBeLessThan(0.01);
+  });
+});
+
+/*
+ * A car on its roof askew in an alley (G-1212): the search for its spot tried its own heading alone. In
+ * an alley 0.1 m wider than it on each side, 0.1 rad askew, its box fitted nowhere within 5 m; turned
+ * where it lay, two corners of its box stood in the walls, and the solids pushed it to and fro for good
+ * (`collideSolids` moves it, never turns it), 6-23 m in 20 s.
+ */
+describe("a car on its roof askew in an alley (G-1212)", () => {
+  // The three seeds: its heading off the alley's (rad).
+  const HEADINGS = [0.1, -0.1, 0.15];
+
+  it.each(MODELS)("a %s is turned along the alley: no corner in a wall, the solids push it at most 0.1 m after its turn", (model) => {
+    const { x } = vehicleSpec(model).half;
+    const alley: Solid[] = [{ box: [x + 0.1, -10, x + 4.1, 10, 10] }, { box: [-x - 4.1, -10, -x - 0.1, 10, 10] }];
+    const runs = HEADINGS.map((yaw) => lieThere(worldOf(() => 0, alley), model, 8, yaw));
+    const at = `${model}: ${runs.map((r) => `${r.turns} turns, ${r.corners} corners in, pushed ${r.after.toFixed(2)} m after`).join("; ")}`;
+    expect(median(runs.map((r) => r.turns)), at).toBe(1);
+    expect(median(runs.map((r) => r.corners)), at).toBe(0);
+    expect(median(runs.map((r) => r.after)), at).toBeLessThanOrEqual(0.1);
+    expect(runs.every((r) => r.upright), at).toBe(true);
   });
 });
