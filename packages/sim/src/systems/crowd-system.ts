@@ -56,9 +56,12 @@ export const createCrowdSystem = (): System => {
       const slot = slotOf(clock);
       ctx.streamer.chunks.forEach((chunk, order) => {
         const loaded = ctx.streamer.isLoaded(chunk.id);
-        // Out of the stream and nobody of it in `live`, a chunk has nothing to do: its crowd is not asked for, so a chunk
-        // whose tile is not loaded is not read (ADR-0115 B3c6d1). The pass over it did nothing but find nobody.
-        if (!loaded && !peopled.has(chunk.id)) return;
+        // Out of the stream and nobody of it in `live`, a chunk's pass only forgets it was in (so it comes back fresh, with
+        // its crowd): its crowd is not asked for, so a chunk whose tile is not loaded is not read (ADR-0115 B3c6d1).
+        if (!loaded && !peopled.has(chunk.id)) {
+          resident.delete(chunk.id);
+          return;
+        }
         if (!CROWD_CHUNKS[chunk.id]) return;
         const fresh = loaded && !resident.has(chunk.id);
         if (loaded) resident.add(chunk.id);
