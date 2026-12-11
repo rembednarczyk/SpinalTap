@@ -51,6 +51,22 @@ describe("a car driven nose first off a ledge (G-1198 round 2)", () => {
   });
 });
 
+describe("a van perched nose first on the edge of a 2.5-3.5 m ledge (G-1233)", () => {
+  // Its rear wheel's ray slid off the edge with the wheel still on it and found the top again deep in
+  // the stroke: the spring gave back what it never took in, a rock a second, never still to be turned.
+  it.each([2.5, 2.9, 3, 3.5])("off a %f m ledge, it stands on its wheels after 16 s at any heading near straight", (drop) => {
+    const g: CarGround = { heightAt: (_x, z) => (z > EDGE ? -drop : 0) };
+    for (const yaw of [0, 0.005, -0.005, 0.01, -0.01, 0.02]) {
+      for (const throttle of [0.6, 0.8, 1]) {
+        const car = newCar("van", 0, 0, 0, yaw);
+        for (const w of car.wheels) w.compression = staticSag(vehicleSpec("van"));
+        for (let i = 0; i < 60 * 16; i++) driveCar(car, i < 60 ? { ...HELD, throttle } : HELD, g, DT);
+        expect(standing(car), `heading ${yaw}, throttle ${throttle}`).toBe(true);
+      }
+    }
+  });
+});
+
 /** The middle of three (a seed's median, CLAUDE.md: a threshold of a simulation over three seeds). */
 const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[1]!;
 
