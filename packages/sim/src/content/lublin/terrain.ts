@@ -6,6 +6,8 @@ import { chunkTerrain } from "./chunk-terrain";
 import { FLIGHT_CELL, type GroundRect, type Pad, type Ramp, flightGrid, refineGrid, shapeGrid } from "./shape";
 import { bridgeDeckAt, deckGroundAt } from "./decks";
 import { DIG_PADS, MAP_CHUNKS, PADS } from "./sites";
+import { MAP_REACH } from "./map-chunks";
+import { chunksNearPoint } from "./chunk-reach";
 import { STEEP_WAYS, decksNear, flightRampsNear, rampsNear, waysNear } from "./terrain-items";
 import { surfaceLiftAt } from "./surfaces";
 
@@ -65,12 +67,20 @@ export const SHAPED_TERRAIN: ReadonlyMap<string, TerrainGrid> = lazyMap(
   (id) => TERRAIN.terrainOf(id),
 );
 
+/** The chunks whose bounds meet a point's 16 m cell, in the table's order: those that may hold it (ADR-0115 B3c6d1). */
+const near = chunksNearPoint(MAP_REACH, 0, 0);
+/** Cells within this of the origin (m) have a key of their own in `chunksNearPoint`; past it (no chunk) every chunk is asked. */
+const KEYED = 30_000;
+const holding = (x: number, z: number): readonly (typeof MAP_CHUNKS)[number][] => (Math.abs(x) < KEYED && Math.abs(z) < KEYED ? near(x, z, 0) : MAP_CHUNKS);
+
 /**
  * Ground height of the game's terrain at (x, z): the first chunk holding the point, or a bridge's
- * deck over it or a flight of steps hung off one (G-255), as the simulation's ground does.
+ * deck over it or a flight of steps hung off one (G-255), as the simulation's ground does. The chunk
+ * is found in the index by its bounds (Spatial Partition, ADR-0115 B3c6d1), as `chunkAt`, not by a
+ * pass over every chunk: a lookup reads the bounds of the few chunks round the point and no other.
  */
 export const groundY = (x: number, z: number): number => {
-  for (const c of MAP_CHUNKS) {
+  for (const c of holding(x, z)) {
     if (!inside(c.bounds, x, z)) continue;
     const g = SHAPED_TERRAIN.get(c.id);
     if (!g) return 0;

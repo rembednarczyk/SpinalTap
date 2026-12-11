@@ -6,6 +6,7 @@ import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
 import { BOX_SLACK } from "../src/content/lane-graph";
 import { trafficNet } from "../src/content/traffic-source";
 import type * as Patrol from "../src/world/police-patrol";
+import type * as M0 from "../src/content/district-m0";
 import { trafficRoutes } from "../src/content/traffic-net";
 import type { Pt } from "../src/content/lublin/road-chains";
 import { TRAFFIC_RANGE, type TrafficRoute, type TrafficRow } from "../src/content/traffic-lane";
@@ -326,8 +327,8 @@ const rowOf = (r: Omit<TrafficRow, "box">) => ({ id: r.id, street: r.street, use
 
 /**
  * The net round `at` for a simulation: the routes, rows, graph and wholeness of the traffic's ring round it, and the
- * lanes near a point of the whole city's (the world's setup reads the whole city's lanes till B3c6d). A route not whole
- * is the city's behind a trap: read freely while the world is set up, an error on any read once `watch` is called.
+ * lanes near a point of the whole city's, each traffic tile asked for off the ring noted in `far` (B3c6d1). A route not
+ * whole is the city's behind a trap: read freely till `watch` is called, noted in `reads` on any read after.
  */
 const ringNet = (at: { x: number; z: number }) => {
   const ids = new TrafficRing(INDEX, TABLE).wanted(at.x, at.z, mapTilesWithin(INDEX, at.x, at.z, MAP_TILE_DRAW_RADIUS));
@@ -345,8 +346,13 @@ const ringNet = (at: { x: number; z: number }) => {
           },
         }),
   );
-  const net = { routes, rows: ring.rows, whole: (i: number) => ring.whole(i), districts: ring.districts, loops: ring.loops, graph: ring.graph, tilesNear: (x: number, z: number, r: number) => full.tilesNear(x, z, r) };
-  return { net, ring, reads, watch: () => (watching = true) };
+  const far: string[] = [];
+  const tilesNear = (x: number, z: number, r: number) => {
+    if (watching) for (const t of full.tilesNear(x, z, r)) if (!ids.includes(t.id)) far.push(t.id);
+    return full.tilesNear(x, z, r);
+  };
+  const net = { routes, rows: ring.rows, whole: (i: number) => ring.whole(i), districts: ring.districts, loops: ring.loops, graph: ring.graph, tilesNear };
+  return { net, ring, reads, far, watch: () => (watching = true) };
 };
 
 /** A game of seed 3 at full traffic in the module graph `sim`, she at `at` from ten: after `steps` steps, each vehicle's id, lane, measure and place. */
@@ -394,5 +400,81 @@ describe("the traffic over part of the map tiles (ADR-0115 B3c6b2)", () => {
     expect(got).toEqual(want);
     expect(want.filter((v) => !v.patrol).length).toBeGreaterThan(5);
     expect(want.some((v) => v.patrol)).toBe(true);
+  });
+});
+
+/*
+ * The world's setup over the traffic's ring (ADR-0115 B3c6d1): the simulation's ground reads a chunk when a lookup first
+ * comes to it, the crowd's lanes are laid per chunk, the barriers ask by the lanes of the chunks near them and a lane's
+ * fields come from the table's rows. So the world set up round the quay, the crowd and the traffic at full, reads no
+ * route not whole, no traffic tile off the ring and no ground of a chunk off the content's tiles, from the start (the
+ * traps are set before the modules load) and in its first steps, and puts the same people, cars and barriers as over
+ * the whole city. The rest of the setup's reads off the tiles (W-3's catalog, Alchemia's nav, the crowd's spots, the
+ * game's places, the furniture) is B3c6d1b's.
+ */
+
+/** A game of seed 3, the crowd and the traffic at full, she set up at `at` in the module graph loaded now: each entity after `steps` steps. */
+const worldAt = async (at: { x: number; z: number }, steps: number, start: () => void = () => {}) => {
+  vi.resetModules();
+  const m0 = (await import("../src/content/district-m0")) as typeof M0;
+  const sim = (await import("../src")) as typeof city;
+  // Her spawn in this module graph alone (loaded afresh above), so the world is set up round `at`.
+  Object.assign(m0.PLAYER_SPAWN, { position: sim.ground(at.x, at.z, 0.05) });
+  start();
+  const s = sim.Simulation.create({ seed: 3, crowd: "high", traffic: "high" });
+  for (let k = 0; k < steps; k++) s.step();
+  return [...s.world].map((e) => ({ id: e.id, keys: Object.keys(e).sort().join(), x: e.position?.x, z: e.position?.z })).sort((a, b) => a.id - b.id);
+};
+
+describe("the world's setup over the traffic's ring (ADR-0115 B3c6d1)", () => {
+  it("sets the world up round the quay reading no route not whole and no traffic tile off the ring, with what the city puts there", async () => {
+    const { net, reads, far, watch } = ringNet(NABRZEZE);
+    setTrafficSource({ net });
+    // The chunks off the content's tiles round her: the city's, each read of their ground by the simulation's noted.
+    const tiles = new Set(mapTilesWithin(INDEX, NABRZEZE.x, NABRZEZE.z, MAP_TILE_DRAW_RADIUS));
+    const off = new Set(INDEX.tiles.filter((t) => !tiles.has(t.id)).flatMap((t) => t.chunks.map((c) => c.id)));
+    const grounds: string[] = [];
+    const byGround = /sim\/src\/world\/(ground|ground-plan|gentle-ground)\.ts/;
+    /** The stack of a read, deep enough to reach the ground through the content's lazy terrain. */
+    const stack = () => {
+      const limit = Error.stackTraceLimit;
+      Error.stackTraceLimit = 200;
+      const s = new Error().stack ?? "";
+      Error.stackTraceLimit = limit;
+      return s;
+    };
+    const spied = (c: (typeof CITY.chunks)[number]) =>
+      new Proxy(c, { get: (t, key, rc) => ((key === "terrain" || key === "decks") && byGround.test(stack()) && grounds.push(c.id), Reflect.get(t, key, rc) as unknown) });
+    setLublinTables({ ...CITY, chunks: CITY.chunks.map((c) => (off.has(c.id) ? spied(c) : c)) });
+    const got = await worldAt(NABRZEZE, 20, watch);
+    expect(off.size).toBeGreaterThan(5);
+    expect(reads).toEqual([]);
+    expect([...new Set(far)]).toEqual([]);
+    expect([...new Set(grounds)]).toEqual([]);
+    setLublinTables(CITY);
+    setTrafficSource(SOURCE);
+    const want = await worldAt(NABRZEZE, 20);
+    expect(got).toEqual(want);
+    expect(want.filter((e) => e.keys.includes("vehicle")).length).toBeGreaterThan(5);
+    expect(want.filter((e) => e.keys.includes("passerby")).length).toBeGreaterThan(4);
+  });
+
+  it("reads a lane's use and its own way of the table's rows, at the pieces in the quay's traffic ring whose routes are not whole", async () => {
+    const { net, ring, reads, watch } = ringNet(NABRZEZE);
+    setTrafficSource({ net });
+    vi.resetModules();
+    const fit = (await import("../src/content/parked-fit")) as { byLane: typeof byLane };
+    const walk = (await import("../src/content/crowd")) as { onCarLane: typeof onCarLane };
+    watch();
+    const ids = new TrafficRing(INDEX, TABLE).wanted(NABRZEZE.x, NABRZEZE.z, mapTilesWithin(INDEX, NABRZEZE.x, NABRZEZE.z, MAP_TILE_DRAW_RADIUS));
+    const routeOf = new Map(MAIN.map((r, i) => [r.id, i]));
+    const cut = ids.flatMap((id) => (LAYERS.get(id) as TrafficTile).pieces).filter((p) => !ring.whole(routeOf.get(p.route)!));
+    expect(cut.length).toBeGreaterThan(2);
+    for (const p of cut)
+      for (const [x, z] of p.points) {
+        fit.byLane(x + 0.7, z + 0.7, 2.4);
+        walk.onCarLane(x + 0.7, z + 0.7);
+      }
+    expect(reads).toEqual([]);
   });
 });

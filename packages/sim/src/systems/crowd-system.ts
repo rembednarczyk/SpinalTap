@@ -21,6 +21,15 @@ interface Live {
   slot: number;
 }
 
+/** Is someone of a chunk's `cap` residents (ids by rank) in `live`? */
+const peopledAfter = (live: ReadonlyMap<EntityId, Live>, cap: number, idOf: (i: number) => EntityId | null): boolean => {
+  for (let i = 0; i < cap; i++) {
+    const id = idOf(i);
+    if (id !== null && live.has(id)) return true;
+  }
+  return false;
+};
+
 /**
  * The residents of the city (ADR-0041): keeps each resident chunk's crowd at the size the hour,
  * the district and the crowd density ask for. A chunk that streams in comes with its crowd; as
@@ -31,6 +40,8 @@ interface Live {
 export const createCrowdSystem = (): System => {
   const live = new Map<EntityId, Live>();
   const resident = new Set<string>();
+  /** The chunks with someone of theirs in `live` after their last pass. */
+  const peopled = new Set<string>();
   let wait = 0;
   return {
     name: "crowd",
@@ -44,8 +55,14 @@ export const createCrowdSystem = (): System => {
       if (look) wait = LOOK_STEPS;
       const slot = slotOf(clock);
       ctx.streamer.chunks.forEach((chunk, order) => {
-        if (!CROWD_CHUNKS[chunk.id]) return;
         const loaded = ctx.streamer.isLoaded(chunk.id);
+        // Out of the stream and nobody of it in `live`, a chunk's pass only forgets it was in (so it comes back fresh, with
+        // its crowd): its crowd is not asked for, so a chunk whose tile is not loaded is not read (ADR-0115 B3c6d1).
+        if (!loaded && !peopled.has(chunk.id)) {
+          resident.delete(chunk.id);
+          return;
+        }
+        if (!CROWD_CHUNKS[chunk.id]) return;
         const fresh = loaded && !resident.has(chunk.id);
         if (loaded) resident.add(chunk.id);
         else resident.delete(chunk.id);
@@ -80,6 +97,8 @@ export const createCrowdSystem = (): System => {
             if (r.entity.passerby && !r.entity.passerby.lane) r.entity.passerby.activity = standerActivity(ctx.seed, r.plan, clock);
           }
         }
+        if (peopledAfter(live, cap, (i) => ctx.streamer.entityIds.residentId(order, i))) peopled.add(chunk.id);
+        else peopled.delete(chunk.id);
       });
     },
   };

@@ -8,6 +8,7 @@ import type { Entity } from "./components";
 import type { IdAllocator } from "./factory";
 import type { EnemyScaling } from "./enemy-grade";
 import { GroundField } from "./ground";
+import { cityGroundPlan } from "../content/lublin/ground-plan";
 import { ActorSpawner, type StreamState } from "./actor-spawner";
 import { type NearPlayer, sleepPinned, unloadChunks } from "./chunk-unload";
 import { contractTemplates } from "./contract-templates";
@@ -122,6 +123,8 @@ export class WorldStreamer {
       // With the chunks' own dug ground (Alchemia's food hall, ADR-0074).
       [...here.map((e) => e.cut), ...chunks.flatMap((c) => c.cuts ?? [])],
       [...here.flatMap((e) => e.platform?.vaults ?? []), ...chunks.flatMap((c) => c.vaults ?? [])],
+      // The city's chunks read when a lookup first comes to each (ADR-0115 B3c6d1), a world of its own's now.
+      chunks === WORLD_CHUNKS ? cityGroundPlan(chunks) : undefined,
     );
     this.nav = chunks === WORLD_CHUNKS ? worldNav() : mergeNav(...chunks.flatMap((c) => (c.nav ? [c.nav] : [])));
     this.catalog = new StreamCatalog(ids, chunks, devices, metro);

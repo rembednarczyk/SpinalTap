@@ -356,6 +356,25 @@ describe("the crowd in the simulation", () => {
     expect(residents(sim, DOCKS)).toHaveLength(0);
   });
 
+  it("comes with a chunk loaded again by day that was empty at its hour when last in (B3c6d1, v1594)", () => {
+    // The docks at 21:00, empty at that hour; she walks off till they stream out, waits for 10:00 and comes back.
+    const b = WORLD_CHUNKS.find((c) => c.id === DOCKS)!.bounds;
+    const docks = ground((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2, 0.05);
+    const sim = armedSim({ seed: 21, crowd: "high" });
+    teleportPlayer(sim, docks, 0);
+    run(sim, 40);
+    expect([sim.streamer.isLoaded(DOCKS), residents(sim, DOCKS).length]).toEqual([true, 0]);
+    teleportPlayer(sim, DEPTAK, 0);
+    run(sim, 40);
+    expect(sim.streamer.isLoaded(DOCKS)).toBe(false);
+    skipTo(sim, hm(10));
+    teleportPlayer(sim, docks, 0);
+    sim.step();
+    // Fresh again: its crowd comes with it at once, in view too, not a look at a time out of sight.
+    expect(sim.streamer.isLoaded(DOCKS)).toBe(true);
+    expect(residents(sim, DOCKS).length).toBeGreaterThan(10);
+  });
+
   it("does not change the saved state: same hash with and without, out of the save, back after a load", () => {
     const frames = (sim: Simulation) => {
       for (let i = 0; i < 20 * SIM_HZ; i++) sim.step(input({ moveZ: 1, lookYaw: i % 200 < 100 ? 0.003 : -0.003, fire: i % 90 === 0 }));
