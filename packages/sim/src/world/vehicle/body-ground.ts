@@ -1,6 +1,6 @@
 import type { VehicleModel, VehicleSpec } from "@seki/core";
 import { DRIVE_OVER, type MovingBody, restHeight } from "./body";
-import { answer, pushOut } from "./contact";
+import { type Contact, answer, pushOut, solve } from "./contact";
 import { type V3, add, cross, dot, length, normalize, scale, sub, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import type { CarGround } from "./suspension";
@@ -10,7 +10,8 @@ import type { CarGround } from "./suspension";
  * reach; a bank steeper than that (W-3's basin's, 1.7 m over 1.5 m) rose past the front mounts, the
  * rays saw no ground, and the body drove into the terrain and fell under the map. The pattern: the
  * raycast vehicle (Bullet's `btRaycastVehicle`), whose chassis is a rigid body meeting the ground by
- * its own collision shape; the contacts solved by sequential impulses and pushed out of the ground as
+ * its own collision shape; the contacts solved by sequential impulses (a point with its mirror across
+ * the body at once, Box2D's block solver, G-1227) and pushed out of the ground as
  * Box2D's position solver does (Catto, "Iterative Dynamics with Temporal Coherence", GDC 2005;
  * nonlinear Gauss-Seidel), the push shared between moving and turning the body as an impulse is.
  * Unlike Bullet's chassis, the shape is a few points of the box against the height field each substep
@@ -100,6 +101,13 @@ const SPACING = 0.3;
  */
 const NEAR = 0.1;
 
+/**
+ * How far over the ground a point whose mirror is under it still meets it (m, G-1227): Box2D's
+ * `b2_linearSlop`, the tolerance its collision keeps a nearly level edge's two points in one manifold
+ * with. Tilted by less, a car's corner came down alone and took the impulse of both.
+ */
+const SLOP = 0.005;
+
 /** A stretch of a level between two of its ends (their indices), and its points between them, `SPACING` apart at most. */
 interface Stretch {
   readonly a: number;
@@ -107,11 +115,11 @@ interface Stretch {
   readonly between: readonly V3[];
 }
 
-/** A level of the body's points (its frame): the ends of its rows at its front, middle and back, its rows across and its sides' stretches between the rows. */
+/** A level of the body's points (its frame): the ends of its rows at its front, middle and back, its rows across and its sides' stretches between the rows, left and right. */
 interface Level {
   readonly ends: readonly V3[];
   readonly rows: readonly Stretch[];
-  readonly sides: readonly Stretch[];
+  readonly sides: readonly (readonly [Stretch, Stretch])[];
 }
 
 /** The points a stretch from `a` to `b` has between its ends, `SPACING` apart at most. */
@@ -120,24 +128,28 @@ const between = (a: V3, b: V3): V3[] => {
   return Array.from({ length: n - 1 }, (_, k) => add(a, scale(sub(b, a), (k + 1) / n)));
 };
 
-/** The ends' indices of a level's rows across (front, middle, back) and of its sides' stretches (left, right). */
+/** The ends' indices of a level's rows across (front, middle, back) and of its sides' stretches (front and back, each left and right). */
 const ROWS = [
   [0, 1],
   [2, 3],
   [4, 5],
 ] as const;
 const SIDES = [
-  [0, 2],
-  [2, 4],
-  [1, 3],
-  [3, 5],
+  [
+    [0, 2],
+    [1, 3],
+  ],
+  [
+    [2, 4],
+    [3, 5],
+  ],
 ] as const;
 
 /** A level at `y` of a body's half extents `x`, `z`: its rows' ends (front, middle, back; left, right) and its stretches. */
 const levelAt = (x: number, y: number, z: number): Level => {
   const ends = [z, 0, -z].flatMap((at) => [v3(-x, y, at), v3(x, y, at)]);
   const stretch = ([a, b]: readonly [number, number]): Stretch => ({ a, b, between: between(ends[a]!, ends[b]!) });
-  return { ends, rows: ROWS.map(stretch), sides: SIDES.map(stretch) };
+  return { ends, rows: ROWS.map(stretch), sides: SIDES.map(([l, r]) => [stretch(l), stretch(r)] as const) };
 };
 
 /** A model's levels: its floor `DRIVE_OVER` over the floor at rest, and its roof (`y` the levels' heights). */
@@ -170,8 +182,19 @@ const frameOf = (model: VehicleModel, spec: VehicleSpec): Frame => {
 /** Where a body is and how it is turned. */
 type Pose = Pick<MovingBody, "pos" | "q">;
 
+/** A point of a level (its frame) and, at its rows' ends, the ground read under it. */
+interface Point {
+  readonly local: V3;
+  readonly h?: number;
+}
+
+/** A row's points (left to right) paired with their mirrors across the body, from its ends in: the middle one, with an odd count, alone. */
+const mirrored = (row: readonly Point[]): Point[][] =>
+  Array.from({ length: Math.ceil(row.length / 2) }, (_, k) => (k === row.length - 1 - k ? [row[k]!] : [row[k]!, row[row.length - 1 - k]!]));
+
 /**
- * The points of a level that may meet the ground (G-1198), and the ground under each of its ends: its
+ * The points of a level that may meet the ground (G-1198), each with its mirror across the body where
+ * it has one (G-1227), and the ground under each of its ends: its
  * rows' ends always, the points of a stretch between them where the ground at one of its ends comes
  * within `NEAR` of the lower end, and with `whole` its rows' points always (G-1195: a ridge between
  * the wheels, narrower than the car and higher than the floor over the road, has a row's ends on the
@@ -187,21 +210,22 @@ type Pose = Pick<MovingBody, "pos" | "q">;
  * ground rising between two rows higher than at both, in under their 2.25 m (a hump across the car
  * between its wheels), which the rows alone missed before too.
  */
-const meeting = (body: Pose, level: Level, g: CarGround, whole: boolean): { local: V3; h?: number }[] => {
+const meeting = (body: Pose, level: Level, g: CarGround, whole: boolean): Point[][] => {
   const ends = level.ends.map((local) => {
     const p = add(body.pos, toWorld(body.q, local));
     return { local, y: p.y, h: g.heightAt(p.x, p.z, p.y) };
   });
   const near = ({ a, b }: Stretch): boolean => Math.max(ends[a]!.h, ends[b]!.h) > Math.min(ends[a]!.y, ends[b]!.y) - NEAR;
-  const points: { local: V3; h?: number }[] = [];
-  // Each row left to right, as the rows were read before (G-1195).
-  for (const row of level.rows) {
-    points.push(ends[row.a]!);
-    if (whole || near(row)) for (const local of row.between) points.push({ local });
-    points.push(ends[row.b]!);
+  const read = (s: Stretch): Point[] => s.between.map((local) => ({ local }));
+  const groups: Point[][] = [];
+  // Each row's points from its ends in, each with its mirror (G-1227).
+  for (const row of level.rows) groups.push(...mirrored([ends[row.a]!, ...(whole || near(row) ? read(row) : []), ends[row.b]!]));
+  for (const [left, right] of level.sides) {
+    const [l, r] = [near(left) ? read(left) : [], near(right) ? read(right) : []];
+    if (l.length && r.length) groups.push(...l.map((p, k) => [p, r[k]!]));
+    else groups.push(...[...l, ...r].map((p) => [p]));
   }
-  for (const side of level.sides) if (near(side)) for (const local of side.between) points.push({ local });
-  return points;
+  return groups;
 };
 
 /**
@@ -215,9 +239,11 @@ export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g:
   const frame = frameOf(model, spec);
   let deepest = -Infinity;
   for (const level of roof ? [frame.floor, frame.roof] : [frame.floor]) {
-    for (const { local, h: read } of meeting(pose, level, g, whole)) {
-      const p = add(pose.pos, toWorld(pose.q, local));
-      deepest = Math.max(deepest, (read ?? g.heightAt(p.x, p.z, p.y)) - p.y);
+    for (const group of meeting(pose, level, g, whole)) {
+      for (const { local, h: read } of group) {
+        const p = add(pose.pos, toWorld(pose.q, local));
+        deepest = Math.max(deepest, (read ?? g.heightAt(p.x, p.z, p.y)) - p.y);
+      }
     }
   }
   return deepest;
@@ -226,7 +252,10 @@ export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g:
 /**
  * Each point of the body under the ground (seen from it, as a wheel's mount sees it): out on the
  * ground's plane and its speed into the ground taken out (`pushOut`), then, up to `SCRAPE` of that,
- * its slide along it.
+ * its slide along it. A point and its mirror across the body (left and right) go out together, as
+ * one contact of the body's edge (G-1227: Box2D's two-point manifold and its block solver): solved
+ * one after the other from the left, the first took the impulse of both and rolled the car onto its
+ * side over a dip alike under both its sides. The mirror within `SLOP` over the ground goes with it.
  */
 export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): void => {
   const body = answer(car, spec);
@@ -234,21 +263,32 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): 
   const levels = toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT ? [frame.floor, frame.roof] : [frame.floor];
   // The ground read under an end stands until a contact moves the body.
   let moved = false;
-  for (const { local, h: read } of levels.flatMap((level) => meeting(car, level, g, true))) {
+  const under = ({ local, h: read }: Point, margin: number): Contact | null => {
     const r = toWorld(car.q, local);
     const p = add(car.pos, r);
     const h = read !== undefined && !moved ? read : g.heightAt(p.x, p.z, p.y);
-    if (h <= p.y) continue;
+    if (h + margin <= p.y) return null;
     const way = wayOut(g, p, h);
-    if (!way) continue;
+    return way && { r, n: way.n, depth: way.depth };
+  };
+  // Each point's slide along the ground, `SCRAPE` of its push out at most, the two solved together.
+  const scrape = (cs: readonly Contact[], jn: readonly number[]): void => {
+    const sliding = cs.flatMap((c, i) => {
+      const vp = add(car.vel, cross(car.ang, c.r));
+      const slide = sub(vp, scale(c.n, dot(vp, c.n)));
+      const s = length(slide);
+      return jn[i]! > 0 && s >= 1e-6 ? [{ r: c.r, d: scale(slide, -1 / s), s, cap: SCRAPE * jn[i]! }] : [];
+    });
+    if (sliding.length === 0) return;
+    const x = solve(body, sliding.map((p) => p.r), sliding.map((p) => p.d), sliding.map((p) => p.s));
+    sliding.forEach((p, i) => body.push(p.r, scale(p.d, Math.min(x[i]!, p.cap))));
+  };
+  for (const group of levels.flatMap((level) => meeting(car, level, g, true))) {
+    const first = group.map((p) => under(p, 0));
+    if (!first.some((c) => c)) continue;
+    const contacts = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
     moved = true;
-    const jn = pushOut(car, spec, r, way.n, way.depth);
-    if (jn === 0) continue;
-    const vp = add(car.vel, cross(car.ang, r));
-    const slide = sub(vp, scale(way.n, dot(vp, way.n)));
-    const s = length(slide);
-    if (s < 1e-6) continue;
-    const t = scale(slide, 1 / s);
-    body.push(r, scale(t, -Math.min(s / body.give(r, t), SCRAPE * jn)));
+    const jn = pushOut(car, spec, contacts);
+    scrape(contacts, jn);
   }
 };
