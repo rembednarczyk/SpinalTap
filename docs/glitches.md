@@ -3076,7 +3076,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1235 Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce 0,6 m przy 20-25 m/s
 - Ważność: S3 · Zasięg: sedan, taxi, van, delivery, datsun w niecce 0,6 x 6-8 m; sonda 1440 z 9 ziarnami: 8 przebiegów na main, 25 po G-1230
 - Opis: Po G-1230 (#1605) część przewrotek przez maskę (120 -> 10 przy 9 ziarnach) zamienia się w przechył na bok; sedan 0,6x6@20 przewraca się w 5 z 9 ziaren (na main 2), van i delivery 0,6x7@25 nowe. Lustrzane starty w niecce rozjeżdżają się o więcej niż 0,4: 1 -> 4 pary. Weryfikator v1605.
-- Status: w naprawie (12.12: E4 ADR-0120 przed E1, gałąź fix/g1235-miekki-kontakt); wcześniej: przyczyna ustalona (samotny narożnik w kontakcie nadwozia, g1235 12.12), czeka na decyzję o kontakcie nadwozia; wcześniej: zgłoszone
+- Status: w naprawie (12.12: E4 wstrzymane do E2 ADR-0120, blokada G-1256 i próg podłogi E1; kopia fix/g1235-miekki-kontakt aa9d1840); wcześniej: w naprawie (12.12: E4 ADR-0120 przed E1, gałąź fix/g1235-miekki-kontakt); wcześniej: przyczyna ustalona (samotny narożnik w kontakcie nadwozia, g1235 12.12), czeka na decyzję o kontakcie nadwozia; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda 1440 z 9 ziarnami: przewrotki na bok w rodzinie niecki nie więcej niż na main przed G-1230 (8)
 - Po G-1232 (docisk na środku osi, gałąź fix/g1232-przechyl-symetria): sonda 1440 x 9 ziaren, przewrotki na bok niecka 28 -> 26, rów 142 -> 134, pary lustrzane z różnicą przechyłu > 0,4: 41 -> 0. Resztkowa asymetria lustra w niecce 0,6x7@20 bez skrętu: sedan, hatchback, taxi do 1,6e-3 po 2 s (na płaskim i terenie symetrycznym w x 1e-15), źródło w kontakcie nadwozia albo trzymaniu punktu styku.
@@ -3208,7 +3208,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1256 Auto wciśnięte podłogą między dwa bloki przeskakuje 2-9 m w jednym kroku i ląduje na dachu
 - Ważność: S3 · Zasięg: auto na polu bloków 0,3 m stojące środkiem między dwoma rzędami (punkty podłogi w przeciwległych licach)
 - Opis: Z v1644 i rundy 2 G-1255, na origin/main (contact.ts i suspension.ts z main): sonda pola bloków 0,3 m (6 modeli x 64 przesunięcia, gaz 0,3, 18 s): 7 przebiegów ze skokiem ponad 0,5 m w jednym kroku (2,0-8,8 m), 6 z nich kończy na dachu (up -1,0 przez 4-6 s), wszystkie przy przesunięciu x 0. Ślad (sedan, przesunięcie 0; 0,375, podkrok 63): groundContacts łączy dwa punkty podłogi (∓0,91; -0,6; 1,91) w przeciwległych licach bloków, normalne (∓1; 0; 0), głębokość 0,036 i 0,045; block w contact.ts ma det/(k11 k22) 6,5e-6, tuż nad progiem 1e-6, więc pełne rozwiązanie daje pseudo-impulsy ok. 1,2e4/k11, a pushOut przesuwa auto o 3,7 m i obraca na dach (up -0,93). To nie przeniesienie righting (flaga righting false). Sprawa do ADR kontaktu nadwozia (z G-1235, G-1255).
-- Status: zgłoszone
+- Status: w naprawie (12.12: E2 ADR-0120, gałąź fix/g1256-blok-pary); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: pole bloków 0,3 m, 6 modeli x 64 przesunięcia, gaz 0,3, 18 s: żaden krok ponad 0,5 m, żadne auto na dachu
 - v1644b: odtworzone na origin/main (sedan przesunięcie 0; 0,375 skok 3,71 m, up -1,00; hatchback 0; 0,02 skok 24,0 m) i na HEAD #1644 (taxi 0; 0,5625 skok 1,38 m, up -0,58). Ziarna testu G-1209 r2 (rząd x 0) leżą 2 cm od skoku na main: test skoku w vehicle-high-centred może zaczerwienić się przez G-1256 przy niezwiązanej zmianie trajektorii.
