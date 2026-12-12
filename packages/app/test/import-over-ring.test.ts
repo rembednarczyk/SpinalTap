@@ -287,7 +287,8 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     const { s, ui, reads } = await overStart({ ...down, load: (id, layer) => (id === "9_0" && layer === "chunks" && asks.push(frame), down.load(id, layer)) });
     const p = s.sim.player()!;
     p.position = p.prevPosition = { x: QUAY.x, y: 0, z: QUAY.z };
-    for (; frame < 700; frame++) {
+    // Past the frame a fifth ask would come at without the limit (211 + 240).
+    for (; frame < 470; frame++) {
       s.step(EMPTY_INPUT);
       s.render(0);
       await new Promise((r) => setTimeout(r, 0));
