@@ -91,6 +91,29 @@ const addMetro = (metro: readonly MetroStationDef[], here: (chunk: string) => bo
   }
 };
 
+/** What a catalog counted of the tiles: each tile's chunks and count, the chunks' templates, the tiles' ids. */
+interface Counted {
+  readonly tiles: ReadonlyMap<number, { readonly orders: readonly number[]; counted: number }>;
+  readonly content: Map<string, Template[]>;
+  readonly ids: TileEntityIds;
+  /** The id of the chunk at a place of the table. */
+  readonly idOf: (order: number) => string;
+}
+
+/**
+ * Forgets each tile a counted chunk of which is no longer `held` (every tile under other tables, ADR-0115 B3c8b3a): its
+ * chunks' templates, its count and its ids' counter, so it is counted again from its first chunk. Its keyed places stay.
+ */
+const forgetTiles = ({ tiles, content, ids, idOf }: Counted, held: ChunkHeld | null): void => {
+  for (const [slot, tile] of tiles) {
+    const counted = tile.orders.slice(0, tile.counted).map(idOf);
+    if (counted.length === 0 || (held && counted.every((id) => held(id)))) continue;
+    for (const id of counted) content.delete(id);
+    tile.counted = 0;
+    ids.restart(slot);
+  }
+};
+
 /**
  * What the streamed world is made of: each chunk's templates and the current contract's targets. A map
  * tile's chunk takes its ids from its tile (ADR-0115 point 3) and is counted only when first asked for
@@ -126,7 +149,7 @@ export class StreamCatalog {
   /** Each tile's chunks in the table's order, and how many of them are counted (always the first ones). */
   private readonly tiles = new Map<number, { readonly orders: number[]; counted: number }>();
   /** Forgets the tiles a counted chunk of which lost its content, before each use (ADR-0115 B3c8b3a). */
-  private readonly check = tilesLeftCheck((held) => this.forget(held));
+  private readonly check = tilesLeftCheck((held) => forgetTiles({ tiles: this.tiles, content: this.content, ids: this.ids, idOf: (o) => this.chunks[o]!.id }, held));
 
   constructor(
     allocator: IdAllocator,
@@ -168,20 +191,6 @@ export class StreamCatalog {
       const idOf = (i: number): EntityId | null => (ids.tiled(order) ? ids.passerby(order, i) : inRange ? PASSERBY_ID_BASE + order * MAX_PASSERSBY_PER_CHUNK + i : allocator.take());
       this.passerbyIds.set(chunk.id, Array.from({ length: count }, (_, i) => idOf(i)).filter((id): id is EntityId => id !== null));
     });
-  }
-
-  /**
-   * Forgets each tile a counted chunk of which is no longer `held` (every tile under other tables): its chunks'
-   * templates, its count and its ids' counter, so it is counted again from its first chunk. Its keyed places stay.
-   */
-  private forget(held: ChunkHeld | null): void {
-    for (const [slot, tile] of this.tiles) {
-      const counted = tile.orders.slice(0, tile.counted).map((o) => this.chunks[o]!.id);
-      if (counted.length === 0 || (held && counted.every((id) => held(id)))) continue;
-      for (const id of counted) this.content.delete(id);
-      tile.counted = 0;
-      this.ids.restart(slot);
-    }
   }
 
   /** Counts a tile's chunk and those of its tile before it in the table, if not yet; a chunk off the tiles is counted already. */
