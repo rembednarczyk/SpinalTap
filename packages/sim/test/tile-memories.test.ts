@@ -402,3 +402,42 @@ describe("the game's props and the lazy points over a tile that left (ADR-0115 B
     expect(text(((await fresh({ world: "world-map" })).world!.gamePropsOf as (id: string) => readonly object[])(id))).toBe(numbers);
   });
 });
+
+describe("what a chunk made of a tile its row does not list (ADR-0115 B3c8b3a, v1669)", () => {
+  /**
+   * The ring round the start with the quay's tiles in, the rows of the Old Town's tile and of the quay's west's trimmed of
+   * Podzamcze's and the east's: a value of the Old Town's or the west's chunk made of a chunk of that tile goes with it by
+   * its own `madeOf`, as its chunk's row no longer covers it (a bridge's piece, a chunk's streets, a foot zone's cell).
+   */
+  const trimmed = (cut: Readonly<Record<string, string>>): MapTileRegistry => {
+    const rows = Object.fromEntries(Object.entries(CONTENT_REACH).map(([t, row]) => [t, row.filter((r) => r !== cut[t])]));
+    const ids = withContentReach(INDEX, mapTilesWithin(INDEX, START.x, START.z, MAP_TILE_DRAW_RADIUS), CONTENT_REACH);
+    const registry = new MapTileRegistry(INDEX, (id) => load(id, "map"), new Map(ids.map((id) => [id, content(id)])), rows);
+    for (const id of registry.toEnter(QUAY.x, QUAY.z)) registry.enter(id, content(id));
+    return registry;
+  };
+  const [OLD, POD] = ["stare-miasto-1-1", "podzamcze-1-0"];
+
+  it("lets go of it with that tile: a bridge's pieces cut by its flights, a chunk's streets on into it, a foot zone's cell", async () => {
+    const paths = { ...B2, decks: "lublin/decks" };
+    const sites = sitesOf(await fresh(paths));
+    const registry = trimmed({ [tileOf(OLD)]: tileOf(POD), [tileOf(WEST)]: tileOf(EAST) });
+    expect(registry.tables.keptSince).toBeDefined();
+    setLublinTables(registry.tables);
+    const m = await fresh(paths);
+    const read = {
+      // The pieces themselves: `BRIDGE_DECKS` keeps a chunk's by the chunk, whose row covers what it reads in the game's rows.
+      bridges: () => (m.decks!.bridgeDecksOf as Fn)(chunkIn(OLD)),
+      ownStreets: () => (m.roads!.chainsOf as Fn)(chunkIn(WEST)),
+      footZones: () => (m.foot!.footGroundAt as Fn)(sites.street.x, sites.street.z),
+    };
+    const before = readAll(read);
+    registry.leave(tileOf(POD));
+    expect(read.bridges).toThrow(gone(tileOf(POD)));
+    registry.leave(tileOf(EAST));
+    expect(read.ownStreets).toThrow(gone(tileOf(EAST)));
+    expect(read.footZones).toThrow(gone(tileOf(EAST)));
+    for (const t of [tileOf(POD), tileOf(EAST)]) registry.enter(t, content(t));
+    expect(readAll(read)).toEqual(before);
+  });
+});
