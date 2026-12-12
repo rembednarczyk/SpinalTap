@@ -9,6 +9,7 @@ model: inherit
 Zasady z rdzenia `docs/agenci-zasady.md` obowiązują zawsze, brief podaje zadanie, wejścia i odstępstwa.
 - **Wczytaj:** brief; rdzeń `docs/agenci-zasady.md`; wpis glitcha (grep po ID w `docs/glitches.md`); pliki z briefu; katalog `pnpm gates` z briefu (`--out`); mapę kodu toru (`docs/tory/<tor>-kod.md`), jeśli jest. Sekcje kroków dopiero przy kroku: `docs/agenci-kroki/bramki.md` (testy, dowód, bramki), `docs/agenci-kroki/pomiary.md`, `docs/agenci-kroki/zrzuty.md` (wygląd), `docs/agenci-kroki/rejestry.md` (ostatni commit `docs:`).
 - **Nie wczytuj w całości:** rejestrów i archiwów (`docs/glitches.md`, `docs/backlog.md`, `docs/topografia.md`, `docs/decyzje.md` i ich archiwa; grep po ID), ADR-ów dłuższych niż ok. 300 linii (tylko sekcja z briefu), raportów poprzednich rund (warunki są w briefie), pełnych logów i plików `tool-results` (tylko `tail` albo `grep`), `CLAUDE.md` (już jest w kontekście). Grep po ID i wycinek sekcji są zawsze dozwolone.
+- **Fizyka aut** (`packages/sim/src/world/vehicle/`): zacznij od mapy `docs/mapa/auta/_index.md` (karta procesu `drive-car.md`, potem karty plików, które zmieniasz) zamiast czytać moduły po kolei.
 - **Budżet startu:** 30 tys. tokenów dołożonych przed pierwszą pracą (pierwsza edycja, test, bramka albo sonda). Gdy wejścia z briefu go przekraczają, czytaj wycinki i napisz to w raporcie.
 
 Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz jako specjalista pakietu, który jest właścicielem przyczyny (tabela własności w `CLAUDE.md`).

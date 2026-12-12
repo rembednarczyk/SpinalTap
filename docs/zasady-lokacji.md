@@ -4,6 +4,8 @@ Stałe zasady dla każdego, kto projektuje albo przerabia miejsce w grze: pomies
 
 Styl to mroczny cyberpunk: brudne niskie życie i wysoka technika, na prawdziwym Lublinie, rysowane jako **komiksowy realizm** (§9, decyzja użytkownika z 20.11). Kształty, proporcje i gęstość detalu są jak w prawdziwym świecie. Komiks jest tylko w sposobie rysowania: tusz, płaskie światło, paleta i mocne źródła światła. Rendering NPR nie usprawiedliwia uproszczonej geometrii.
 
+Skrót do paragrafów (dawniej sekcja „Lokacje i wnętrza” w `CLAUDE.md`, przeniesiona 12.12, ADR-0121 (c)): gęsto w trzech warstwach (§2, §14); kontrast techniki i biedy (§3); ostre sztuczne światło (§4, §13); ślad świeżej obecności (§5); schody i windy w trzonach (§6); rysunek i bryła o tym samym kształcie (§7); modele gry przed własnymi pudełkami (§8); komiksowy realizm bez brył zastępczych, uproszczenie tylko jako LOD (§9 „Komiksowy realizm”); karta pomieszczenia i detal ze skryptów Blendera (§11, §17); blockout na siatce 0,5 m, kontrast ciasno i szeroko, próg, osobne wnętrze na każdy sklep, lokal, tunel i poziom garażu (§12); światło 60-30-10, bez światła znikąd, lampy przycięte, kontrast funkcjonalny (§13); makro, mezo i mikro w skupiskach (§14); połysk obok matu, emisja z umiarem (§15); frakcja miejsca (§16); dźwięk ze źródła (§17).
+
 ## 1. Miejsce stoi w prawdziwym Lublinie
 - Obrys, wysokość terenu i układ ulic biorą się z danych (OSM, NMT, LoD2). Cyberpunkowa warstwa leży na mieście, nie zastępuje go (ADR-0042).
 - Każde odstępstwo ma wpis w `docs/topografia.md` z powodem. Zmiana treści `lublin`, scen, terenu albo rozstawienia przechodzi przegląd agenta `topography-curator`.
@@ -70,7 +72,7 @@ Styl to mroczny cyberpunk: brudne niskie życie i wysoka technika, na prawdziwym
 - Teksty dla gracza idą do katalogów `i18n` (ADR-0056). Nazwy własne na szyldach (marki, nazwy lokali) zostają w języku świata.
 
 ## 10. Proces
-- Zaczynamy od wzorca (CLAUDE.md, „Wzorce i standardy”): typ budynku i jego przyjęta praktyka (galeria handlowa z atrium, kamienica z podwórzem, parking z rampą, hala targowa). Nazywamy go w ADR-ze i opisujemy różnice.
+- Zaczynamy od wzorca (`docs/agenci-kroki/wzorce.md`): typ budynku i jego przyjęta praktyka (galeria handlowa z atrium, kamienica z podwórzem, parking z rampą, hala targowa). Nazywamy go w ADR-ze i opisujemy różnice.
 - Plansza albo referencja leży w `docs/world/koncepty/`. Porównanie z nią robimy zrzutami z tych samych ujęć.
 - Każda widoczna zmiana kończy się zrzutem przed i po (noc, a gdy ma sens, także dzień), wysłanym użytkownikowi (decyzja z 2.11).
 - Testy: geometria i reguły w testach bez przeglądarki, przeglądarka tylko do zrzutów i budżetów (ADR-0046). Skan glitchy bez nowych miejsc.

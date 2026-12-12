@@ -8,6 +8,7 @@ Sekcje kroków czytasz dopiero przy kroku (ADR-0121 (b)) i obowiązują tak samo
 - `docs/agenci-kroki/zrzuty.md`: zrzuty i zmiana wyglądu;
 - `docs/agenci-kroki/rejestry.md`: wpisy rejestrów, `rej.py`;
 - `docs/agenci-kroki/kontekst.md`: nowy agent czy wznowienie.
+- `docs/agenci-kroki/wzorce.md`: wzorzec przy propozycji, briefie i ADR-ze.
 
 Wejścia i budżet startu ma definicja agenta (sekcja „Wejścia”). Grep po ID i wycinek sekcji są zawsze dozwolone. Listę miejsc z briefu sprawdź grepem na `origin/main`, zanim zaczniesz.
 
