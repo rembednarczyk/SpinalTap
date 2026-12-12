@@ -1,9 +1,10 @@
 import { type DriveInput, type VehicleModel, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { DRIVE_OVER, restHeight, staticSag } from "../src/world/vehicle/body";
-import { add, toWorld, v3 } from "../src/world/vehicle/frame";
+import { pushOut } from "../src/world/vehicle/contact";
+import { add, sub, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
-import { driveCar } from "../src/world/vehicle/step";
+import { SUBSTEPS, driveCar } from "../src/world/vehicle/step";
 import type { CarGround } from "../src/world/vehicle/suspension";
 
 /*
@@ -70,5 +71,21 @@ describe("the body's soft contact with the ground (G-1235, ADR-0120 D5)", () => 
     const runs = MODELS.flatMap((model) => SEEDS.map((seed, i) => ({ model, seed: i, deepest: deepest(model, g, depth, speed, y0, seed) })));
     const worst = runs.reduce((a, b) => (b.deepest > a.deepest ? b : a));
     expect(worst.deepest, `${worst.model} s${worst.seed}`).toBeLessThanOrEqual(SEEN);
+  });
+});
+
+describe("the body's soft contact over a substep (ADR-0120 D4, D5)", () => {
+  // A point deep in the ground (a car loaded into it, ground come up under it) goes out at `PUSH`,
+  // 3 m/s, 1.25 cm a substep: at its depth's `biasRate` (57/s) it went 7 cm at once, and the
+  // floor's other points with it. Within 1%: the turn is a quaternion's, the move first order.
+  it("moves a point 0.3 m in the ground out no faster than 3 m/s", () => {
+    const h = DT / SUBSTEPS;
+    const car = newCar("sedan", 0, 0, 0, 0);
+    const r = v3(0, -0.5, 1.5);
+    const before = add(car.pos, toWorld(car.q, r));
+    pushOut(car, vehicleSpec("sedan"), [{ r, n: v3(0, 1, 0), depth: 0.3 }], h);
+    const out = sub(add(car.pos, toWorld(car.q, r)), before).y;
+    expect(out).toBeGreaterThan(0.5 * 3 * h);
+    expect(out).toBeLessThanOrEqual(3 * h * 1.01);
   });
 });
