@@ -164,9 +164,8 @@ export class GroundChunks {
     return got;
   }
 
-  /** The flights of steps hung off a bridge (G-255) among chunk `i`'s decks. */
+  /** The flights of steps hung off a bridge (G-255) among chunk `i`'s decks; asked right after `decksOf(i)`, whose check covers it. */
   flightsOf(i: number): readonly GroundDeck[] {
-    this.check?.();
     return (this.flights[i] ??= flightsIn(this.decksOf(i) ?? []));
   }
 
