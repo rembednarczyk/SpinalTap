@@ -3078,14 +3078,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: traffic-asked z kawałkiem wystającym ponad ok. 0,85 m poza swoje chunki przy punkcie bariery: mutacja tilesNear(x,z,0) w nearCarLane daje czerwony test
 
-### G-1232 Auto jadące prosto po płaskim dostaje stały przechył (ok. 0,0004 w 0,6 s przy gazie 0,5), ten sam dla lustrzanych startów
-- Ważność: S4 · Zasięg: każde auto na kołach; samo niewidoczne, rozstrzyga, który narożnik pierwszy dotyka ziemi
-- Opis: Sonda g1227-slad (agent G-1227): sedan i hatchback, start x ±0,013 i kurs ±0,02, przechył +0,0001..+0,0004 w obu, a powinien mieć przeciwne znaki. Źródła nie ustalono (napęd, opony, kolejność kół).
-- Status: naprawione na gałęzi fix/g1232-przechyl-symetria (be0545b6), czeka na PR; wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: lustrzane starty na płaskim dają przechył przeciwnego znaku z dokładnością 1e-6
-- Przyczyna (g1232, pomiar): aeroForces w step.ts przykładało docisk przodu i tyłu w mocowaniu lewego koła (mountOf 0 i 2, x = -track/2) zamiast na środku osi; moment rósł z v² i przechylał każde auto w lewo bez względu na start. Poprawka: axleOf w step.ts. Przechył prosto 3,6e-4 -> 0, suma pary lustrzanej 7,3e-4 -> 1e-17 (20 m/s, 0,6 s); sonda niecki 1440 x 9 ziaren: rozjazd par lustrzanych > 0,4 41 -> 0, przewrotki na bok niecka 28 -> 26, rów 142 -> 134. Test: vehicle-physics „rolls a mirrored start the other way…”. Złoty hash bez zmian.
-
 ### G-1234 Punkt styku koła nie trafia do zapisu: wczytanie gry w trakcie zjazdu auta z krawędzi rozjeżdża jego tor do 0,47 m
 - Ważność: S4 · Zasięg: auto zapisane w chwili, gdy koło trzyma zachowany punkt styku na krawędzi uskoku (od #1602); 23 z 59 chwil zjazdu vana z 2,9 m
 - Opis: Od #1602 (G-1233) WheelState.contact jest stanem niesionym między krokami (keptContact), a saved-cars.ts go nie zapisuje. Po wczytaniu koło traci trzymanie do następnego trafienia promieniem, więc tor auta różni się od toru bez zapisu do 0,47 m (weryfikator v1602, sonda zapis-head); auto i tak staje na kołach. Łamie obietnicę saved-cars.ts, że wczytana gra jedzie dalej jak zapisana. Poprawka wymaga pola w zapisie auta, podbicia SAVE_SCHEMA_VERSION i migracji.
@@ -3102,12 +3094,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda 1440 z 9 ziarnami: przewrotki na bok w rodzinie niecki nie więcej niż na main przed G-1230 (8)
 - Po G-1232 (docisk na środku osi, gałąź fix/g1232-przechyl-symetria): sonda 1440 x 9 ziaren, przewrotki na bok niecka 28 -> 26, rów 142 -> 134, pary lustrzane z różnicą przechyłu > 0,4: 41 -> 0. Resztkowa asymetria lustra w niecce 0,6x7@20 bez skrętu: sedan, hatchback, taxi do 1,6e-3 po 2 s (na płaskim i terenie symetrycznym w x 1e-15), źródło w kontakcie nadwozia albo trzymaniu punktu styku.
+- v1641: wzrost przewrotek przez maskę po G-1232 (11 -> 16) to jedna grupa, rów 0,6x8@25 sedan, ziarna 1, 2, 5, 6; start prosto przewracał się przez maskę już na main, lekko odchylone starty ratowała dotąd asymetria docisku. Przewrotki razem 181 -> 176.
 
 ### G-1236 Odliczanie przewracania auta zaczyna od nowa po dotknięciu koła
 - Ważność: S4 · Zasięg: auta po zjeździe z uskoku, np. van z 2 m przy kursie ±0,3
 - Opis: Auto przechylone i nieruchome czeka na przewrócenie; gdy koło dotknie gruntu albo auto drgnie, odliczanie zaczyna od nowa i auto stoi przechylone dłużej. Znalezione przy G-1204 (sonda zawis), potwierdzone przez v1610.
-- Status: zgłoszone
+- Status: w PR (fix/g1236-odliczanie-przewrotu, beeea194); wcześniej: zgłoszone
 - Pakiet właściciela: sim
+- Przyczyna (g1236, pomiar): watchOverturn kasował licznik overturned do zera przy każdym kroku ponad STILL albo bez overturned(); sonda zawis 240 zjazdów z uskoku: 389 kasowań (225 prędkość, 66 obrót, 98 prawdziwe stanięcie), 164 z 291 przerw trwało 1-6 kroków; van 2 m ±0,3 gaz 0,5: poślizg na krawędzi 0,5-0,8 m/s przez 1 krok skasował 2,77 s, obrót po 9,93 s. Poprawka: licznik całkujący z upływem (Ganssle, integrating debouncer), krok bez leżenia w bezruchu odejmuje LEAK 4 kroki; obrót nadal tylko w kroku leżenia w bezruchu; bez nowego pola i zmiany schematu zapisu. Sonda 240: obroty 238 -> 238, 38 wcześniej (do 2,4 s), żaden później, van 9,93 -> 7,52 s; sonda 340 (przechył, zsunięcie, krawężnik, blok, tarka, rów): obroty 179 -> 179, obroty auta, które nie leży, 0 -> 0. Testy w vehicle-righting.test.ts (wstrząsy co 0,5/0,7/0,9 s, mediana 3,48 s < 4 s, na main brak obrotu; granica LEAK >= 3,4: LEAK 3 i 0 dają czerwień). Złoty hash bez zmian.
 
 ### G-1237 Auto na dachu na schodach skośnych do kursu zjeżdża kilka razy wolniej niż ze stoku o tym samym nachyleniu
 - Ważność: S4 · Zasięg: auto na dachu na schodach ponad 26,6 st., kurs skośny do biegu schodów
