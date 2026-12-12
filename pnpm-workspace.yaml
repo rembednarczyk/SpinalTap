@@ -20,3 +20,4 @@ packages:
   - "tools/animations"
   - "tools/mesh-tools"
   - "tools/bundle-size"
+  - "tools/review-probes"

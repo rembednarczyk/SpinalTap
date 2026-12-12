@@ -1,0 +1,10 @@
+{
+  "name": "@seki/review-probes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The review's probes as commands (decision of 12.12): the game per chunk equal to a ref (reach:equal) and the renderer's reads round the drawn chunks within the tiles' ring (ring:edge).",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}
