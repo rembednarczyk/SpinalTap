@@ -4,7 +4,7 @@ kind: object
 description: kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie
 status: verified
 date: 2026-12-12
-commit: 47b2fa41
+commit: 3b947624
 ---
 # groundContacts
 
@@ -15,13 +15,15 @@ commit: 47b2fa41
 - Stopnie terenu są dla bryły bryłami: punkt wychodzi krótszą drogą, bokiem przez lico stopnia albo w górę (najmniejsze nakładanie się osi rozdzielającej, G-1158 r5). Normalna z różnic jednostronnych z minmod, bo różnica centralna czytała stopień 2 m jako zbocze 76° (G-1158 r4).
 - Na krawędzi stopnia normalna twarzy bryły zamiast normalnej gruntu, tylko poza stożkiem tarcia (G-1204, jak `btAdjustInternalEdgeContacts`).
 - Punkt i lustro razem (G-1227), lustro dołącza w `SLOP` 5 mm nad gruntem.
+- Para w przeciwległych licach dwóch bloków (drogi wyjścia przeciwne, para źle uwarunkowana) wychodzi wzdłuż twarzy poziomu, a nie bokiem: żaden ruch bryły nie wyjmuje obu punktów bokiem, a odwrócony prawie osobliwy blok rzucał auto o 1,4-24 m (G-1256, ADR-0120 D3).
 
 ## Shape
-- Wejście: `packages/sim/src/world/vehicle/body-ground.ts:326 groundContacts`; poziomy dach i podłoga przy `UPRIGHT`, grupy z [meeting](meeting.md).
-- Punkt pod gruntem: wewnętrzne `packages/sim/src/world/vehicle/body-ground.ts:332 under` (odczyt z końca rzędu ważny, dopóki kontakt nie ruszył bryły), droga wyjścia `packages/sim/src/world/vehicle/body-ground.ts:106 wayOut`.
+- Wejście: `packages/sim/src/world/vehicle/body-ground.ts:342 groundContacts`; poziomy dach i podłoga przy `UPRIGHT`, grupy z [meeting](meeting.md).
+- Punkt pod gruntem: wewnętrzne `packages/sim/src/world/vehicle/body-ground.ts:348 under` (odczyt z końca rzędu ważny, dopóki kontakt nie ruszył bryły), droga wyjścia `packages/sim/src/world/vehicle/body-ground.ts:106 wayOut`.
 - Droga wyjścia: bokiem w ośmiu kierunkach `packages/sim/src/world/vehicle/body-ground.ts:54 AROUND` do `packages/sim/src/world/vehicle/body-ground.ts:51 FACE` (0,5 m co 5 cm); w górę wzdłuż `packages/sim/src/world/vehicle/body-ground.ts:44 contactNormal` (z `packages/sim/src/world/vehicle/body-ground.ts:36 minmod`) albo `packages/sim/src/world/vehicle/body-ground.ts:79 edgeNormal`; głębiej niż `packages/sim/src/world/vehicle/body-ground.ts:30 WALL` (0,5 m) bez lica w pobliżu: brak kontaktu (druga strona ściany).
-- Kontakt: `packages/sim/src/world/vehicle/contact.ts:40 Contact` (r od środka masy, n, głębokość). Lustro: `packages/sim/src/world/vehicle/body-ground.ts:152 SLOP`.
-- Po grupie: [pushOut](push-out.md), potem tarcie Coulomba `packages/sim/src/world/vehicle/body-ground.ts:341 scrape` (do `packages/sim/src/world/vehicle/body-ground.ts:24 SCRAPE` 0,5 impulsu normalnego, para przez `solve`).
+- Para przeciwna: `packages/sim/src/world/vehicle/contact.ts:97 opposed`, potem `packages/sim/src/world/vehicle/body-ground.ts:325 alongFace` (normalna `up` bryły dla podłogi, jak `edgeNormal`, głębokość do wierzchu gruntu razy `up.y`; bez zmiany, gdy twarz nie patrzy w niebo).
+- Kontakt: `packages/sim/src/world/vehicle/contact.ts:42 Contact` (r od środka masy, n, głębokość). Lustro: `packages/sim/src/world/vehicle/body-ground.ts:152 SLOP`.
+- Po grupie: [pushOut](push-out.md), potem tarcie Coulomba `packages/sim/src/world/vehicle/body-ground.ts:357 scrape` (do `packages/sim/src/world/vehicle/body-ground.ts:24 SCRAPE` 0,5 impulsu normalnego, para przez `solve`).
 
 ## Connected to
 - Woła go `packages/sim/src/world/vehicle/step.ts:79 substep` po `integrateBody` (karta procesu [driveCar](drive-car.md)).
@@ -36,4 +38,4 @@ commit: 47b2fa41
 Tylko `sim`. Sondy sterują nim przez `driveCar`.
 
 ## See
-Komentarz na początku `body-ground.ts` (wzorce Bullet, Box2D, ODE). G-1158, G-1204, G-1227; G-1254 (punkty, których `meeting` nie daje), G-1256 (para w przeciwległych licach).
+Komentarz na początku `body-ground.ts` (wzorce Bullet, Box2D, ODE). G-1158, G-1204, G-1227; G-1254 (punkty, których `meeting` nie daje), G-1256 (para w przeciwległych licach, `alongFace`).

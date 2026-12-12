@@ -21,7 +21,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 12.12 (17):
+Decyzje z 7 dni do 12.12 (18):
 - 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
 - 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
 - 12.12 · Praca autorów tańsza w tokenach (12.12)
@@ -31,6 +31,7 @@ Decyzje z 7 dni do 12.12 (17):
 - 12.12 · Krótkie raporty dla użytkownika (12.12)
 - 12.12 · Sprzeczności w zasadach pracy po E4 ADR-0121 (12.12)
 - 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
+- 12.12 · G-1235 zablokowane, E2 przed E4 (12.12)
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
 - 6.12 · Przewrócone auto (6.12)
@@ -40,7 +41,7 @@ Decyzje z 7 dni do 12.12 (17):
 - 6.12 · Zasada śmierci: odpowiedzi na pytania ADR-0119 (6.12)
 - 6.12 · Pierwsze auto to Kozioł GT; wypieki Porsche i Datsuna do powtórki (6.12, ADR-0058)
 
-## Glitche (488: ID · ważność · status · pakiet · tytuł)
+## Glitche (487: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -522,13 +523,12 @@ Decyzje z 7 dni do 12.12 (17):
 - G-1252 · S4 · zgłoszone · sim · Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się…
 - G-1253 · S4 · zgłoszone · sim · Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią…
 - G-1254 · S4 · zgłoszone · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
-- G-1256 · S3 · zgłoszone · sim · Auto wciśnięte podłogą między dwa bloki przeskakuje 2-9 m w jednym kroku i lądu…
 - G-1257 · S4 · zgłoszone · engine · Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - G-1258 · S4 · zgłoszone · sim · Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast o…
-- G-1259 · S4 · zgłoszone · sim · bottomOut zakłada k12 > 0 dla kół osi bez testu; trolleybus tylna oś ma 0,5% za…
 - G-1261 · S3 · zgłoszone · infra · Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego:…
 - G-1263 · S3 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
 - G-1264 · S4 · zgłoszone · app (gps, siatka marszu) i dane mapy · Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
+- G-1265 · S3 · zgłoszone · sim · Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżd…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -540,7 +540,7 @@ Decyzje z 7 dni do 12.12 (17):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (128: data · początek wpisu)
+## Decyzje (129: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -670,6 +670,7 @@ Decyzje z 7 dni do 12.12 (17):
 - 12.12 · Krótkie raporty dla użytkownika (12.12)
 - 12.12 · Sprzeczności w zasadach pracy po E4 ADR-0121 (12.12)
 - 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
+- 12.12 · G-1235 zablokowane, E2 przed E4 (12.12)
 
 ## Topografia (390: ID · miejsce · status)
 

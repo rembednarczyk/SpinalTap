@@ -1,6 +1,6 @@
 import type { VehicleModel, VehicleSpec } from "@seki/core";
 import { DRIVE_OVER, type MovingBody, restHeight } from "./body";
-import { type Contact, answer, pushOut, solve } from "./contact";
+import { type Contact, answer, opposed, pushOut, solve } from "./contact";
 import { type Quat, type V3, add, cross, dot, length, normalize, scale, sub, toBody, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import type { CarGround } from "./suspension";
@@ -316,6 +316,22 @@ export const floorUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g
 };
 
 /**
+ * A pair of points at one spot out opposite ways (`opposed`, G-1256, ADR-0120 D3): the floor in the
+ * facing sides of two blocks, which no move of the body takes out. Both go out along their level's face
+ * instead (up the body for its floor, as `edgeNormal`), as deep as the ground over them: the floor's
+ * least overlap with the two blocks, the separating axis's. So set, the pair is well conditioned.
+ * Null with the face turned from the sky.
+ */
+const alongFace = (car: CarState, g: CarGround, cs: readonly Contact[]): Contact[] | null => {
+  const faced = cs.map((c) => {
+    const n = toWorld(car.q, v3(0, toBody(car.q, c.r).y < 0 ? 1 : -1, 0));
+    const p = add(car.pos, c.r);
+    return { r: c.r, n, depth: (g.heightAt(p.x, p.z, p.y) - p.y) * n.y };
+  });
+  return faced.every((c) => c.n.y > 0) ? faced : null;
+};
+
+/**
  * Each point of the body under the ground (seen from it, as a wheel's mount sees it): out on the
  * ground's plane and its speed into the ground taken out (`pushOut`), then, up to `SCRAPE` of that,
  * its slide along it. A point and its mirror across the body (left and right) go out together, as
@@ -352,7 +368,8 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): 
   for (const group of levels.flatMap((level) => meeting(car, level, g, true))) {
     const first = group.map((p) => under(p, 0));
     if (!first.some((c) => c)) continue;
-    const contacts = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
+    const found = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
+    const contacts = opposed(body, found) ? (alongFace(car, g, found) ?? found) : found;
     moved = true;
     const jn = pushOut(car, spec, contacts);
     scrape(contacts, jn);

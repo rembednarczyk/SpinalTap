@@ -3076,7 +3076,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1235 Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce 0,6 m przy 20-25 m/s
 - Ważność: S3 · Zasięg: sedan, taxi, van, delivery, datsun w niecce 0,6 x 6-8 m; sonda 1440 z 9 ziarnami: 8 przebiegów na main, 25 po G-1230
 - Opis: Po G-1230 (#1605) część przewrotek przez maskę (120 -> 10 przy 9 ziarnach) zamienia się w przechył na bok; sedan 0,6x6@20 przewraca się w 5 z 9 ziaren (na main 2), van i delivery 0,6x7@25 nowe. Lustrzane starty w niecce rozjeżdżają się o więcej niż 0,4: 1 -> 4 pary. Weryfikator v1605.
-- Status: w naprawie (12.12: E4 ADR-0120 przed E1, gałąź fix/g1235-miekki-kontakt); wcześniej: przyczyna ustalona (samotny narożnik w kontakcie nadwozia, g1235 12.12), czeka na decyzję o kontakcie nadwozia; wcześniej: zgłoszone
+- Status: w naprawie (12.12: E4 wstrzymane do E2 ADR-0120, blokada G-1256 i próg podłogi E1; kopia fix/g1235-miekki-kontakt aa9d1840); wcześniej: w naprawie (12.12: E4 ADR-0120 przed E1, gałąź fix/g1235-miekki-kontakt); wcześniej: przyczyna ustalona (samotny narożnik w kontakcie nadwozia, g1235 12.12), czeka na decyzję o kontakcie nadwozia; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda 1440 z 9 ziarnami: przewrotki na bok w rodzinie niecki nie więcej niż na main przed G-1230 (8)
 - Po G-1232 (docisk na środku osi, gałąź fix/g1232-przechyl-symetria): sonda 1440 x 9 ziaren, przewrotki na bok niecka 28 -> 26, rów 142 -> 134, pary lustrzane z różnicą przechyłu > 0,4: 41 -> 0. Resztkowa asymetria lustra w niecce 0,6x7@20 bez skrętu: sedan, hatchback, taxi do 1,6e-3 po 2 s (na płaskim i terenie symetrycznym w x 1e-15), źródło w kontakcie nadwozia albo trzymaniu punktu styku.
@@ -3205,14 +3205,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: auto przejeżdżające kołami po parze bloczków 0,3 m przy gazie 0,3 i 0,6: podłoga (floorUnder) nie głębiej niż 0,02 m w bloczku, bez skoku pozycji ponad 5 cm, trzy ziarna; z poprawką G-1225 test G-1209 r2 zielony
 - 12.12: gałąź fix/g1254-highestin wypchnięta jako kopia (bez PR), czeka na E4 (G-1235) i G-1263. Znaleziska: właściwość „heightAt nie maleje z from” nie ma testu (agent E3 ADR-0121); przy P-1 driveHeightAt maleje, gdy rośnie from, test ma jawny wyjątek (agent E1). Raport: scratchpad g1254-raport.md.
 
-### G-1256 Auto wciśnięte podłogą między dwa bloki przeskakuje 2-9 m w jednym kroku i ląduje na dachu
-- Ważność: S3 · Zasięg: auto na polu bloków 0,3 m stojące środkiem między dwoma rzędami (punkty podłogi w przeciwległych licach)
-- Opis: Z v1644 i rundy 2 G-1255, na origin/main (contact.ts i suspension.ts z main): sonda pola bloków 0,3 m (6 modeli x 64 przesunięcia, gaz 0,3, 18 s): 7 przebiegów ze skokiem ponad 0,5 m w jednym kroku (2,0-8,8 m), 6 z nich kończy na dachu (up -1,0 przez 4-6 s), wszystkie przy przesunięciu x 0. Ślad (sedan, przesunięcie 0; 0,375, podkrok 63): groundContacts łączy dwa punkty podłogi (∓0,91; -0,6; 1,91) w przeciwległych licach bloków, normalne (∓1; 0; 0), głębokość 0,036 i 0,045; block w contact.ts ma det/(k11 k22) 6,5e-6, tuż nad progiem 1e-6, więc pełne rozwiązanie daje pseudo-impulsy ok. 1,2e4/k11, a pushOut przesuwa auto o 3,7 m i obraca na dach (up -0,93). To nie przeniesienie righting (flaga righting false). Sprawa do ADR kontaktu nadwozia (z G-1235, G-1255).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: pole bloków 0,3 m, 6 modeli x 64 przesunięcia, gaz 0,3, 18 s: żaden krok ponad 0,5 m, żadne auto na dachu
-- v1644b: odtworzone na origin/main (sedan przesunięcie 0; 0,375 skok 3,71 m, up -1,00; hatchback 0; 0,02 skok 24,0 m) i na HEAD #1644 (taxi 0; 0,5625 skok 1,38 m, up -0,58). Ziarna testu G-1209 r2 (rząd x 0) leżą 2 cm od skoku na main: test skoku w vehicle-high-centred może zaczerwienić się przez G-1256 przy niezwiązanej zmianie trajektorii.
-
 ### G-1257 Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - Ważność: S4 · Zasięg: rzuty z drugim lądowaniem po G-1223 (ok. 0,7% rzutów sond przy dachach i krawędziach; np. 65,5,28,4 a7 90 somersault s207)
 - Opis: Z G-1223 (v1645): phaseOf (strike-run.ts:26) wyznacza lot jako t < landT, a landT to pierwsze lądowanie; isLying (run-over.ts:55) też. Renderer (engine/renderer/ragdoll/track.ts, landingOf i roadAt) bierze pierwsze trafienie ground, więc przez 0,3-0,8 s spadania z krawędzi figura leży na drodze opadającej razem z nią. Kontrakt StrikePhase w core.
@@ -3226,13 +3218,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty 459,25 a4 100 wrap i 444,25 a4 70 forward (sonda r2 G-1223): spadek najwyżej 0,5 m na próbkę toru, bez odcinka toru w bryle
-
-### G-1259 bottomOut zakłada k12 > 0 dla kół osi bez testu; trolleybus tylna oś ma 0,5% zapasu
-- Ważność: S4 · Zasięg: packages/sim/src/world/vehicle/suspension.ts bottomOut, wszystkie modele, obecnie bez objawu
-- Opis: Z v1644b: bottomOut (G-1255 r2) bierze do bloku tylko koła za odbojem, bo przesunięcie jednego mocowania podnosi drugie (k12 > 0). Sonda: k12 dodatnie przy każdym pochyleniu i przechyle do 80 st. we wszystkich 7 modelach, minimum w poziomie; trolleybus tylna oś 1,38e-5 przy k11 2,8e-3. Przy k12 < 0 (nowy model, zmiana rozstawu lub bezwładności) koło przed odbojem może zostać wepchnięte za odbój i nie wróci w tym podkroku. Brak testu założenia.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: dla każdego VehicleModel z czterema kołami k12 obu osi w poziomie > 0 z zapasem, albo bottomOut z kołem przed odbojem w bloku
 
 ### G-1261 Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego: scalanie bierze raport blob z pierwszej próby
 - Ważność: S3 · Zasięg: .github/workflows/ci.yml, zadanie checks (download-artifact pattern blob-*), run 48955701828 #1646
@@ -3253,6 +3238,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kurator k1657 (12.12): poza dwoma głównymi obszarami (zachód x −200..1122 i Nabrzeże x 2300..2700) siatka marszu ma odcięte obszary, np. pas zachodniego Nabrzeża x 2300..2384, z 60..262 (10 300 m²), podwórza (727; −8) 2896 m² i (291; −233) 2004 m². GPS nie wyznaczy do nich trasy pieszo. Do audytu bram i dróg. Propozycja kontroli skanu walk-pocket: obszar co najmniej 400 m² poza dwoma głównymi, klucz komórka środka, baza 24. Lista: scratchpad topo-k1657-comps.out (poza repo).
 - Status: zgłoszone
 - Pakiet właściciela: app (gps, siatka marszu) i dane mapy
+
+### G-1265 Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżdża na nie albo wisi nosem w górę
+- Ważność: S3 · Zasięg: sedan i hatchback, dwie ściany z heightAt 0,6-1,2 m, przejście węższe od auta o 2-20 mm, wjazd prosto
+- Opis: Z v1665 (weryfikacja G-1256, ADR-0120 E2): para przeciwna wychodzi wzdłuż twarzy bryły (alongFace, body-ground.ts:325-332) na głębokość do wierzchu gruntu bez progu WALL 0,5 m, którego wayOut pilnuje dla pojedynczego punktu (body-ground.ts:121). Przy wysokiej ścianie oś rozdzielająca z najmniejszym nachodzeniem biegnie wzdłuż auta (cofnięcie), nie w górę. Sonda: gaz 0,5 bez rozbiegu, d 0,002: sedan i hatchback H 1,2 wiszą nosem w górę (up 0,77-0,80), hatchback H 0,6 na ścianach; gaz 1 z rozbiegiem 14 m: sedan H 1,2 d 0,005 na ścianach (y 1,795). Na main przed E2 ten układ rzucał autem (skok do 1,6 m, na dachu). Zgodne z literą D3: luka w ADR-ze, kandydat do E4 albo poprawki D3 (oś wzdłuż auta albo próg WALL).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sonda szczeliny z v1665: dwie ściany H 0,6 i 1,2 m, d 0,002-0,02, gaz 0,5 i 1: żadne auto na ścianie ani z up < 0,99 po zatrzymaniu
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
