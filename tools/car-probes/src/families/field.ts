@@ -5,7 +5,7 @@
  * thrown across the field), the steps with a push no speed explains (the position moved more than 5 cm off its
  * velocity, G-1225), how deep its floor went into a block (`bodyUnder`), the lowest up and the up at the end.
  */
-import { type Case, CARS, DT, type Family, type Metric, type Row, axes, round, stateHash } from "../family.ts";
+import { type Case, CARS, DT, type Family, type Headline, type Row, axes, round, stateHash } from "../family.ts";
 import type { CarGround, SimModules, VehicleModel } from "../sim-modules.ts";
 
 interface FieldCase extends Case {
@@ -78,15 +78,18 @@ const run = (m: SimModules, c: FieldCase): Row => {
   return { key: c.key, v, hash: stateHash(car) };
 };
 
-const summary = (rows: readonly Row[]): Metric[] => {
+/** Rounding of the rows' metres (3-4 digits): a jump or a floor deeper by less is not worse. */
+const MM = 1e-3;
+
+const summary = (rows: readonly Row[]): Headline[] => {
   const sum = (k: string) => rows.reduce((a, r) => a + (r.v[k] as number), 0);
   const max = (k: string) => Math.max(0, ...rows.map((r) => r.v[k] as number));
   return [
     { label: "obroty na koła (razem)", value: sum("turns") },
-    { label: "największy skok pozycji w kroku (m)", value: max("jump") },
+    { label: "największy skok pozycji w kroku (m)", value: max("jump"), tol: MM },
     { label: "przebiegi ze skokiem > 0,5 m", value: rows.filter((r) => (r.v.jump as number) > 0.5).length },
     { label: "kroki z wypchnięciem > 5 cm", value: sum("kicks") },
-    { label: "najgłębiej podłoga w bloku (m)", value: max("deep") },
+    { label: "najgłębiej podłoga w bloku (m)", value: max("deep"), tol: MM },
     { label: "kroki z podłogą > 2 cm w bloku", value: sum("deepSteps") },
     { label: "przebiegi leżące na końcu (up < 0,5)", value: rows.filter((r) => (r.v.endUp as number) < 0.5).length },
   ];
@@ -97,6 +100,7 @@ export const fieldFamily: Family<FieldCase> = {
   cases,
   run,
   summary,
+  headline: summary,
   outcome: (r) => ((r.v.endUp as number) < 0.5 ? "leży" : (r.v.jump as number) > 0.5 ? "skok" : "–"),
   shown: ["jump", "kicks", "turns", "deep"],
 };

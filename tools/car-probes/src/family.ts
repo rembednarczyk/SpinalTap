@@ -25,12 +25,24 @@ export interface Metric {
   readonly value: number | string;
 }
 
+/**
+ * A number of the verdict over all the families (`verdict.ts`): lower is better, so the tree is worse than the ref
+ * when its value is above the ref's by more than `tol` (0 for counts; a rounding margin for metres and m/s).
+ */
+export interface Headline {
+  readonly label: string;
+  readonly value: number;
+  readonly tol?: number;
+}
+
 export interface Family<C extends Case = Case> {
   readonly name: string;
   cases(quick: boolean): readonly C[];
   run(m: SimModules, c: C): Row | Promise<Row>;
   /** The table of all the rows (a ref's and the tree's side by side). */
   summary(rows: readonly Row[]): Metric[];
+  /** The numbers of the verdict table (overturns, jumps, pairs apart, saves apart, floor in a block), lower better. */
+  headline(rows: readonly Row[]): Headline[];
   /** A row's outcome in words, for the list of changes ("na bok", "–"). */
   outcome(r: Row): string;
   /** The numbers shown for a changed row, and the one its change is sorted by. */

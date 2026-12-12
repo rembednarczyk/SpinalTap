@@ -7,7 +7,7 @@
  */
 import type { CarSnapshot } from "../../../../packages/core/src/index.ts";
 import type { Entity } from "../../../../packages/sim/src/world/components.ts";
-import { type Case, CARS, DT, FLAT, type Family, type Metric, type Row, stateHash, startCar } from "../family.ts";
+import { type Case, CARS, DT, FLAT, type Family, type Headline, type Metric, type Row, stateHash, startCar } from "../family.ts";
 import type { CarGround, CarState, SimModules, VehicleModel } from "../sim-modules.ts";
 import { dipGround } from "./dips.ts";
 
@@ -105,11 +105,18 @@ const summary = (rows: readonly Row[]): Metric[] => {
   ];
 };
 
+/** Saves that must load to the bit: an end apart to the bit, a run apart past `APART` (or other rightings). */
+const headline = (rows: readonly Row[]): Headline[] => [
+  { label: "koniec różny co do bitu", value: rows.reduce((a, r) => a + (r.v.bits as number), 0) },
+  { label: `rozjazd > ${APART} m albo inne obroty`, value: rows.reduce((a, r) => a + (r.v.apart as number), 0) },
+];
+
 export const saveFamily: Family<SaveCase> = {
   name: "save",
   cases,
   run,
   summary,
+  headline,
   outcome: (r) => ((r.v.apart as number) > 0 ? `rozjazd od kroku ${String(r.v.firstCut)}` : (r.v.bits as number) > 0 ? "różny bitowo" : "zgodny"),
   shown: ["apart", "worst", "bits"],
 };

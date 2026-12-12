@@ -4,7 +4,7 @@
  * seeds, 3 s at throttle 0.3: the fastest fall (vy), once landed the fastest rise (vy up, the bounce) and the highest
  * the body rose over the ground, the lowest up and whether it overturned.
  */
-import { type Case, DT, FLAT, type Family, type Metric, type Row, axes, round, startCar, stateHash } from "../family.ts";
+import { type Case, DT, FLAT, type Family, type Headline, type Metric, type Row, axes, round, startCar, stateHash } from "../family.ts";
 import type { CarGround, SimModules, VehicleModel } from "../sim-modules.ts";
 import { ledgeGround } from "./save.ts";
 
@@ -76,11 +76,26 @@ const summary = (rows: readonly Row[]): Metric[] =>
     return [{ label: `${scene}: spadek vy / odbicie vy / wys. / wywrotki / bez lądowania`, value: parts.join(" / ") }];
   });
 
+/** The rows' rounding (4 digits) and then some: a bounce or a height larger by less is not worse. */
+const ROUNDING = 1e-3;
+
+/** Over all the scenes: overturns, runs never landed, the largest bounce (vy up once landed) and height once landed. */
+const headline = (rows: readonly Row[]): Headline[] => {
+  const max = (k: string) => Math.max(0, ...rows.map((r) => (typeof r.v[k] === "number" ? (r.v[k] as number) : 0)));
+  return [
+    { label: "wywrotki po zrzucie i zjeździe", value: rows.filter((r) => (r.v.minUp as number) < OVER).length },
+    { label: "przebiegi bez lądowania", value: rows.filter((r) => r.v.upAfter === null).length },
+    { label: "największe odbicie vy po lądowaniu (m/s)", value: max("upAfter"), tol: ROUNDING },
+    { label: "największa wysokość po lądowaniu (m)", value: max("highAfter"), tol: ROUNDING },
+  ];
+};
+
 export const ledgeFamily: Family<LedgeCase> = {
   name: "ledge",
   cases,
   run,
   summary,
+  headline,
   outcome: (r) => ((r.v.minUp as number) < OVER ? "wywrotka" : r.v.upAfter === null ? "bez lądowania" : "–"),
   shown: ["upAfter", "highAfter", "minUp"],
 };
