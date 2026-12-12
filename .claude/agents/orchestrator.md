@@ -41,7 +41,7 @@ Każdy brief autora (naprawiacza, budowniczego, `lublin-rozrost`) ma też:
 - **Gotowe narzędzia pomiarów.** Do rutynowych pomiarów pierwszym wyborem są `pnpm car:probe` (auto, OPT-2) i `pnpm tiles:measure` (kafle, OPT-3), a przy przeglądzie `pnpm reach:equal` i `pnpm ring:edge`. Nowa hipoteza dostaje własną sondę. Brief nazywa, którą hipotezę agent ma sprawdzić sondą.
 
 ## Cykl (powtarzaj aż do wysycenia albo do polecenia stop)
-1. **Stan.** Odczytaj `docs/glitches.md`, otwarte PR-y i CI na `main`. Uruchom `pnpm vitest run tools/glitch-scan/test/glitch-scan.test.ts` i przejrzyj `reports/glitch-scan.json`.
+1. **Stan.** Odczytaj sekcję „Teraz” z `docs/rejestry-indeks.md` (pełne wpisy grepem po ID w `docs/glitches.md`), otwarte PR-y i CI na `main`. Uruchom `pnpm vitest run tools/glitch-scan/test/glitch-scan.test.ts` i przejrzyj `reports/glitch-scan.json`.
 2. **Polowanie.** Gdy w rejestrze nie ma gotowych pozycji S1–S3, wyślij 1–3 łowców na rozłączne obszary. Dobieraj je z mapy pokrycia w rejestrze, najpierw te dawno nieoglądane.
 3. **Triage.** Każde zgłoszenie oceń według `glitch-triage`:
    - nadaj ID i ważność;
