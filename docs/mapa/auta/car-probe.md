@@ -20,12 +20,12 @@ commit: 59855c0b
 - `dip`, `ditch`, `hump`: `tools/car-probes/src/families/dips.ts:122 dipFamily` na `tools/car-probes/src/families/dips.ts:42 dipGround`; 480 układów × 9 ziaren; przewrotka przy up < `tools/car-probes/src/families/dips.ts:31 OVER`, para rozjechana przy `tools/car-probes/src/families/dips.ts:33 SPLIT`.
 - `mirror`: `tools/car-probes/src/families/mirror.ts:119 mirrorFamily`, różnica stanu pary po 2 s i pierwszy podkrok ponad `tools/car-probes/src/families/mirror.ts:24 FIRST` (1e-12).
 - `save`: `tools/car-probes/src/families/save.ts:114 saveFamily`, zapis i wczytanie co 5 kroków, rozjazd co do bitu.
-- `field`: `tools/car-probes/src/families/field.ts:98 fieldFamily` na `tools/car-probes/src/families/field.ts:39 fieldGround` (bloczki 0,3 m co 1,5 m, 9 przesunięć × 6 modeli), skok w kroku, wypchnięcie ponad `tools/car-probes/src/families/field.ts:32 KICK`, podłoga w bloku przez `bodyUnder`.
+- `field`: `tools/car-probes/src/families/field.ts:135 fieldFamily` na `tools/car-probes/src/families/field.ts:43 fieldGround` (bloczki 0,3 m co 1,5 m, 9 przesunięć × 6 modeli; `field64`: 64 przesunięcia), skok w kroku, wypchnięcie ponad `tools/car-probes/src/families/field.ts:36 KICK`, podłoga w bloku przez `floorUnder`.
 - `ledge`: `tools/car-probes/src/families/ledge.ts:93 ledgeFamily`, zrzuty i uskoki 1,5 i 3 m, 7 modeli.
 - Uruchomienie: `tools/car-probes/src/car-probe.ts:24 runCarProbe` (Vitest w drzewie), moduły `tools/car-probes/src/sim-modules.ts:34 loadSim`, porównanie `tools/car-probes/src/compare.ts:29 compareFamily`, werdykt wszystkich rodzin z flagą REGRESJA `tools/car-probes/src/verdict.ts:34 verdict` (ADR-0122 P2).
 
 ## Connected to
-- Sondy wołają `driveCar` ([proces driveCar](drive-car.md)) na własnych gruntach ([CarGround](car-ground.md)); `field` czyta `bodyUnder` ([obrót na koła](obrot-na-kola.md)).
+- Sondy wołają `driveCar` ([proces driveCar](drive-car.md)) na własnych gruntach ([CarGround](car-ground.md)); `field` czyta `floorUnder` ([obrót na koła](obrot-na-kola.md)).
 - Która rodzina dla której karty: [meeting](meeting.md) i [groundContacts](ground-contacts.md): `field`, `dips`, `mirror`; [solve i block](solve-block.md): `mirror`, `field`; [pushOut](push-out.md): `dips`, `field`, `ledge`; [bottomOut](bottom-out.md): `ledge`, `mirror`; zapis stanu auta: `save`.
 
 ## If you change this
@@ -36,4 +36,4 @@ commit: 59855c0b
 Autor i weryfikator zmian w `packages/sim/src/world/vehicle/` (README narzędzia: kiedy narzędzie, kiedy własna sonda). Pełny bieg przez `seki-heavy`.
 
 ## See
-`tools/car-probes/README.md` (polecenie, czasy, liczby z main). ADR-0120 „`pnpm car:probe`”: `field` mierzy `bodyUnder` bez wnętrza i ma 9 przesunięć, a G-1256 potrzebuje 64 (pytanie P8).
+`tools/car-probes/README.md` (polecenie, czasy, liczby z main). ADR-0120 „`pnpm car:probe`”: `field` mierzy też `floorUnder` (cała podłoga) i ma 9 przesunięć, `field64` 64 (pytanie P8, E1).

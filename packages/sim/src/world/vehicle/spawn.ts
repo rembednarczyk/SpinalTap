@@ -2,7 +2,7 @@ import { type VehicleModel, hoverSpec, vehicleSpec } from "@seki/core";
 import { restHeight } from "./body";
 import { type Quat, type V3, add, fromYaw, normalize, qmul, qnormalize, toWorld, v3 } from "./frame";
 import { type CarState, WHEELS, isFront, isLeft, mountOf, newCar } from "./state";
-import type { CarGround } from "./suspension";
+import type { CarGround } from "./car-ground";
 
 /*
  * A car put down on the floor it drives on (G-1168). The pattern: an engine's spawn onto its collision

@@ -147,4 +147,4 @@ export const chainsNear = (box: Box, reach: number): RoadChain[] => STREET_CHAIN
  */
 export const chainsNearReads = (box: Box, reach: number): LublinChunkData[] => STREET_CHAINS.reads(box, reach);
 
-export { CARRIAGEWAY, onRoad, surfaceLiftAt, surfacesAt, waterSurfaceAt } from "./surfaces";
+export { CARRIAGEWAY, onRoad, surfaceLiftAt, surfaceLiftIn, surfacesAt, waterSurfaceAt } from "./surfaces";

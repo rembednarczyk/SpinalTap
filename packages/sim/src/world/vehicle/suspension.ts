@@ -1,31 +1,8 @@
 import type { VehicleSpec } from "@seki/core";
+import type { CarGround } from "./car-ground";
 import { answer, solve } from "./contact";
 import { type V3, add, cross, dot, normalize, scale, sub, toWorld, v3 } from "./frame";
 import { type CarState, isFront, isLeft, mountOf } from "./state";
-
-/**
- * The ground a car drives on: its height under a point (the world's, with the paving's lift), seen
- * from height `from` where floors lie over one another (a terrace over a car park, G-1016).
- */
-export interface CarGround {
-  heightAt(x: number, z: number, from?: number): number;
-  /** Open water under (x, z) seen from height `from` (a river's surface, not a bridge's deck over it); a test floor has none. */
-  waterAt?(x: number, z: number, from: number): boolean;
-  /**
-   * A solid the body is kept out of (`collideSolids`) in the convex `outline` (a box's footprint, or a
-   * segment) over the floor at `floor`, for a body `height` tall on it; a test floor has none.
-   */
-  solidIn?(outline: readonly { x: number; z: number }[], floor: number, height: number): boolean;
-  /**
-   * The edge of a solid's footprint nearest (x, z) within `reach`, of the solids `solidIn` reads: its way
-   * (`along`, unit), the way off its line towards (x, z) (`out`, unit) and how far (x, z) is off its line
-   * (`gap`); null with none, and on a test floor.
-   */
-  wallBy?(x: number, z: number, floor: number, height: number, reach: number): WallEdge | null;
-}
-
-/** A wall's edge by a point (`CarGround.wallBy`). */
-export type WallEdge = { along: { x: number; z: number }; out: { x: number; z: number }; gap: number };
 
 /** The ground's normal at (x, z), from its heights 0.25 m round (central differences), on the floor at `from`. */
 export const groundNormal = (g: CarGround, x: number, z: number, from?: number): V3 => {

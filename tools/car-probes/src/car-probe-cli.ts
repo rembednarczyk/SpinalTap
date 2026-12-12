@@ -25,7 +25,7 @@ import { outFiles, verdict, verdictReport } from "./verdict.ts";
 
 // ADR-0122 P11: --help before any work.
 const HELP = `Sondy fizyki auta (rodziny przypadków) na bieżącym drzewie i refie, z werdyktem REGRESJA (ADR-0122 P2).
-Użycie: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|all>[,…] [--ref origin/main | --no-ref]
+Użycie: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|field64|all>[,…] [--ref origin/main | --no-ref]
   [--quick] [--threads 2] [--work <dir>] [--out <dir | plik.json>] [--list 20] [--no-cache]
 Wejście: HEAD to bieżące drzewo ze zmianami, ref idzie do worktree w --work (usuwany); wiersze drzewa
   z commita wracają z <work>/cache/car-probe.
@@ -37,7 +37,7 @@ if (process.argv.includes("--help")) {
   process.exit(0);
 }
 
-const USAGE = "usage: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|all>[,…] [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <dir | file.json>] [--list 20] [--no-cache]";
+const USAGE = "usage: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|field64|all>[,…] [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <dir | file.json>] [--list 20] [--no-cache]";
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
   options: {

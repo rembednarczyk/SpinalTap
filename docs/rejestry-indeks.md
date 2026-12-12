@@ -21,7 +21,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 12.12 (23):
+Decyzje z 7 dni do 12.12 (28):
 - 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
 - 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
 - 12.12 · Praca autorów tańsza w tokenach (12.12)
@@ -32,11 +32,16 @@ Decyzje z 7 dni do 12.12 (23):
 - 12.12 · Sprzeczności w zasadach pracy po E4 ADR-0121 (12.12)
 - 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
 - 12.12 · G-1235 zablokowane, E2 przed E4 (12.12)
+- 12.12 · Wyjście z utknięcia wydzielone z E1 ADR-0120 (12.12)
+- 12.12 · G-1254, próg E1 przy miękkim kontakcie, i G-1263 (12.12)
 - 12.12 · Procedury zamiast tokenów, ADR-0122 (12.12)
 - 12.12 · Czas ciężkich przebiegów, ADR-0122 P8 (12.12)
 - 12.12 · Sonda aut wcześnie, CI po pomiarze (12.12)
 - 12.12 · `scal.sh`: gałąź harnessu i świeży main tylko dla kodu gry (12.12)
 - 12.12 · Grafika realistyczna (PBR) odłożona (12.12)
+- 12.12 · Procedury zamiast tokenów, druga runda ADR-0122 P9–P13 (12.12)
+- 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
+- 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
 - 6.12 · Przewrócone auto (6.12)
@@ -46,7 +51,7 @@ Decyzje z 7 dni do 12.12 (23):
 - 6.12 · Zasada śmierci: odpowiedzi na pytania ADR-0119 (6.12)
 - 6.12 · Pierwsze auto to Kozioł GT; wypieki Porsche i Datsuna do powtórki (6.12, ADR-0058)
 
-## Glitche (488: ID · ważność · status · pakiet · tytuł)
+## Glitche (489: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -527,14 +532,15 @@ Decyzje z 7 dni do 12.12 (23):
 - G-1251 · S4 · zgłoszone · sim · Lico portalu rampy P-1 od zewnątrz: prześwit nad rampą 2,151 m przy z 10,7
 - G-1252 · S4 · zgłoszone · sim · Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się…
 - G-1253 · S4 · zgłoszone · sim · Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią…
-- G-1254 · S4 · zgłoszone · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
 - G-1257 · S4 · zgłoszone · engine · Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - G-1258 · S4 · zgłoszone · sim · Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast o…
 - G-1261 · S3 · zgłoszone · infra · Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego:…
-- G-1263 · S3 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
 - G-1264 · S4 · zgłoszone · app (gps, siatka marszu) i dane mapy · Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - G-1265 · S3 · zgłoszone · sim · Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżd…
 - G-1266 · S4 · zgłoszone · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
+- G-1267 · S3 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Auto z kierowcą na polu gęstych bloczków bez wolnego miejsca nie wyjeżdża
+- G-1268 · S4 · zgłoszone · sim · Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
+- G-1269 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Auto na dachu w poprzek rowu 0,4×1 m obracane 2-3 razy
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -546,7 +552,7 @@ Decyzje z 7 dni do 12.12 (23):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (134: data · początek wpisu)
+## Decyzje (139: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -677,11 +683,16 @@ Decyzje z 7 dni do 12.12 (23):
 - 12.12 · Sprzeczności w zasadach pracy po E4 ADR-0121 (12.12)
 - 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
 - 12.12 · G-1235 zablokowane, E2 przed E4 (12.12)
+- 12.12 · Wyjście z utknięcia wydzielone z E1 ADR-0120 (12.12)
+- 12.12 · G-1254, próg E1 przy miękkim kontakcie, i G-1263 (12.12)
 - 12.12 · Procedury zamiast tokenów, ADR-0122 (12.12)
 - 12.12 · Czas ciężkich przebiegów, ADR-0122 P8 (12.12)
 - 12.12 · Sonda aut wcześnie, CI po pomiarze (12.12)
 - 12.12 · `scal.sh`: gałąź harnessu i świeży main tylko dla kodu gry (12.12)
 - 12.12 · Grafika realistyczna (PBR) odłożona (12.12)
+- 12.12 · Procedury zamiast tokenów, druga runda ADR-0122 P9–P13 (12.12)
+- 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
+- 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
 ## Topografia (390: ID · miejsce · status)
 
