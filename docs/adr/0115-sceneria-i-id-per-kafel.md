@@ -3645,7 +3645,38 @@ Strona siatki marszu GPS jest źródłem ładowania kafli. Do B3c6d3b strona, kt
   - etykieta z importu równa etykiecie z zalewu (test na wszystkich obszarach);
   - `tables:check` przy każdej zmianie chodników, budynków, wody, płotów i PADS;
   - przegląd kuratora z liczbą i obrysem obszarów. Dziś siatka ma dwa główne obszary: zachód x −200..1122 oraz Nabrzeże x 2300..2700, z 60..482, jeden obszar na obu brzegach Bystrzycy przez mosty Mełgiewskiej i Lutosławskiego (T-022).
-- B3c8 bez zmian wobec planu poza warunkiem wyżej.
+- B3c8 bez zmian wobec planu poza warunkiem wyżej (podział na B3c8a–d w tabeli planu, B3c8a niżej).
+
+#### Wykonanie (B3c8a, 12.12)
+
+Kafel może wyjść z pamięci. Rejestr ma `leave`, strumień zwalnia `toLeave` w `pump`, gdy dostanie opcję `release`, a `perChunk` puszcza pamięć chunków, których treści rejestr już nie trzyma. Gra jeszcze nie włącza zwalniania (`boot.ts` bez zmian). Najpierw czytelnicy spoza pierścienia muszą trzymać swoje kafle, a pamięci nazwane i renderer muszą je puszczać (B3c8b–d). Pakiet na start to sim: tam są rejestr, strumień i ogólna pamięć per chunk, a zmiana nie rusza reguł, zapisu, renderera ani UI. Kod: `lublin/tile-registry.ts`, `lublin/tiles.ts`, `lublin/tile-slot.ts`, `lublin/chunk-reach.ts` (sim).
+
+**Jak działa.**
+- **Wyjście kafla (`leave`).** Chunk kafla spoza startu jest duchem (proxy jak dotąd): `leave` usuwa z jego celu klucze treści, więc każdy odczyt poza id, dzielnicą i granicami znowu rzuca błąd z nazwą kafla. Chunk kafla obecnego od startu zostaje zwykłym obiektem, tak samo szybkim jak na main. `leave` zamienia każdy klucz treści znany w mieście (`contentKeys`, także klucz, którego ten chunk nie ma, np. `canopies`) na getter, który rzuca ten sam błąd. Odczyt, rozwinięcie i `JSON.stringify` padają jak u ducha. `in` i `Object.keys` odpowiadają, inaczej niż u ducha. Powrót kafla wstawia nową treść jako zwykłe dane. Wiersze mebli kafla wychodzą z tablicy, licznik `LublinTables.left` rośnie. Całe miasto od startu nie zwalnia nic (`letsGo`; `leave` rzuca).
+- **Strumień (`release`, `hold`).** `pump` z opcją `release` najpierw zwalnia `toLeave` wokół punktu. Pomija przy tym kafle z dzierżawą (`hold(ids)` zwraca funkcję zwolnienia, licznik odwołań per kafel, drugie wywołanie nic nie robi) i kafle chunków punktu (`at.chunks`, jak w `bring`). Dzierżawy wezmą w B3c8d strony GPS do pomalowania (warunek k1657 i pętla v1657: kafle dociągnięte dla strony daleko od gracza wyszłyby przy następnym `pump` przed malowaniem), śpiący przy wczytaniu i kafle stacji metra. Warstwy ruchu zostają w pamięci (B3c8b).
+- **Pamięć per chunk (`perChunk`).** Przy każdym wywołaniu porównuje licznik `left` z ostatnio widzianym. Gdy urósł, usuwa wpisy chunków, których treść nie jest już trzymana (`holdsChunk`: kafel z całym wierszem `CONTENT_REACH`). Wpis chunka kafla trzymanego, który czytał kafel wychodzący, też wychodzi, bo jego wiersz jest wtedy niepełny. Chunk po powrocie liczy się od nowa, z tą samą wartością (nowy obiekt). Licznik bierze się z tablic przy pierwszym wywołaniu, więc trafienie nie czyta slotu na `globalThis`. Liczenie, które rzuci, niczego nie zapamiętuje (przegląd „gotowe dopiero po udanym liczeniu”: tak było już na main).
+
+**Zmierzone** (node, kafle z dysku):
+- Pamięć: gra w drodze start, wschód nabrzeża po 30 krokach. Bez zwalniania 16 kafli treści i sterta 254,8–255,0 MB, ze zwalnianiem 4 kafle i 249,4 MB, czyli 5,5 MB mniej, po 3 przebiegi w osobnych procesach. Sterta zawiera całe miasto z setupu testów. W przeglądarce nie ma tej kopii, więc udział zysku będzie większy. Zysk jest mały, bo pamięci nazwane (teren per chunk, `LOT_*`, `CHUNK_CARS` i inne, B3c8b) dalej trzymają obiekty treści.
+- Czas (A/B w jednym drzewie, `pnpm tiles:measure --points START,PODZAMCZE,STARE_MIASTO`, 3 przebiegi na wersję naprzemiennie, mediany main → B3c8a): sesja START 2044 → 2122 ms, PODZAMCZE 2520 → 2713, STARE_MIASTO 2338 → 2346; kroki 723 → 777, 299 → 287, 719 → 625. Wszystko w szumie: `tiles:measure --ref HEAD` (to samo drzewo dwa razy) różni się do 30%. Pierwsza wersja z proxy dla każdego chunka części miasta dawała w `tiles:measure --ref origin/main` sesję wolniejszą o 7–31% i stąd zwykłe obiekty dla chunków od startu.
+- `pnpm reach:equal origin/main`: równe. `pnpm ring:edge origin/main`: 0 braków, pierścień ten sam. `pnpm tiles:measure --ref origin/main`: kafle treści, ruchu i dociągnięte jak na main, 0 odczytów duchów.
+
+**Testy.**
+- `tile-leave.test.ts` (sim): kafel spoza startu wychodzi i wraca (duchy, wiersze mebli, licznik, te same obiekty, tablice równe miastu); chunk od startu po wyjściu rzuca przy odczycie, rozwinięciu i `JSON.stringify` (także klucz, którego nie ma), a po powrocie jest równy miastu; całe miasto nie zwalnia nic; `perChunk` puszcza chunk kafla, który wyszedł, zostawia chunk trzymany i liczy go znowu po powrocie; strumień zwalnia tylko z `release` i przynosi kafle z powrotem; dzierżawy z licznikiem i kafle chunków punktu.
+- `tiles-leave-session.test.ts` (app): nowa gra nad kaflami wokół startu ze zwalnianiem, po 30 kroków na starcie, na wschodzie nabrzeża i znowu na starcie. Ziarna 41, 7 i 2026. Po każdym odcinku stan zapisu (`stateHash`) i świat (byty, części, położenia, czyli także tłum i ruch) są równe grze nad całym miastem, bez odczytu ducha. Na nabrzeżu w pamięci są tylko kafle nabrzeża, a na starcie znowu kafle startu. Równe stany znaczą też, że po `ready` żaden krok nie stał (postój z v1657 nie wystąpił w tej drodze). Test ma progi równości, nie liczbowe, więc trzy ziarna to trzy przypadki, nie mediana.
+- `tile-registry.test.ts`, `map-tiles-fetch.test.ts`: tablice z licznikiem `left`.
+
+**Sondy mutacyjne.** `toLeave` trzymające tylko kafel pod graczem: test sesji czerwony (wysokość punktu nad kaflem, który wyszedł). `perChunk`, który po wyjściu kafla oddaje puste listy: test sesji czerwony (świat inny), a sam `stateHash` zielony, dlatego test porównuje też świat. Treść wracającego kafla bez parkingów (`carParks: []`) i `perChunk` bez czyszczenia: zielone. Pamięci nad `perChunk` (`CHUNK_CARS`, `LOT_*`, teren) nie liczą się dziś od nowa po powrocie, a wartości bez czyszczenia są te same. Te przypadki obejmie B3c8b, gdy te pamięci zaczną się czyścić.
+
+**Wzorce i różnice.**
+- Strumieniowanie poziomów z licznikiem odwołań (menedżer zasobów z uchwytami, jak w Unreal World Partition, gdzie referencja trzyma komórkę w pamięci, i Unity Addressables z `Release`): kafel wychodzi, gdy żadne źródło go nie chce i nikt nie trzyma dzierżawy. Różnice: źródło jest jedno (gracz) z histerezą zamiast zestawu źródeł, kafel wychodzi w całości, a nie warstwami, a dzierżawa jest jawna (`hold`), nie liczona z referencji obiektów.
+- Lazy Load i ghost (Fowler, PoEAA): chunk po wyjściu wraca do stanu ducha. Różnica: chunk od startu nie jest proxy, tylko zwykłym obiektem z getterami rzucającymi błąd (szybkość odczytu jak na main).
+- Unieważnianie pamięci podręcznej przez licznik wersji (Observer przez odpytywanie, jak `entered` u czytelników renderera): `perChunk` porównuje licznik `left`, nie subskrybuje zdarzeń.
+
+**Zostaje** (podział w tabeli planu: B3c8b–d):
+- B3c8b: pamięci nazwane z listy B3c8 i z uwag kroków B3c6 (teren per chunk, rekordy leniwe po id chunka, leniwe punkty, `CHUNK_CARS`, `LOT_*`, `DOGS`), warstwy ruchu, śpiący bez liczenia chunka, warunki v1635 (`BARRIER_CUTS`, linie barier przez granicę chunka dokładnie raz po powrocie kafla, T-251 bez zmian). Po nich test sesji obejmie też sondę `carParks: []`.
+- B3c8c: pamięci renderera.
+- B3c8d: `release` w grze z dzierżawami (k1657, v1657), `crimeInReach` (#1650), postój w pasie histerezy sprawdzony w przeglądarce, wiszące żądanie bez limitu czasu, pomiar pamięci w przeglądarce.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
