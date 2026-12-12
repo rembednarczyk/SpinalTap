@@ -268,7 +268,7 @@ Przy każdym punkcie podaję szacowany zysk z pomiaru i koszt utrzymania. Zyski 
   - czytane na starcie ponad budżet roli;
   - wynik ponad 10 tys. tokenów;
   - więcej niż 5 tur czekania;
-  - ten sam plik przeczytany w całości więcej niż 2 razy.
+  - ten sam plik przeczytany w całości więcej niż 2 razy. Pełny odczyt liczy się od 500 tokenów wyniku, żeby pętla sprawdzająca mały plik stanu nie dawała flagi (decyzja użytkownika 12.12).
 
   Sondę uruchamia orkiestrator, bo agent nie widzi swojego zużycia.
 - **Zysk.** Sprawdzanie budżetu z (b), pomiar pilota (d) i powtórka pomiaru OPT bez pisania skryptów od nowa. Ten ADR wymagał ok. 10 skryptów i ok. 600 linii.
