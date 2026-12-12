@@ -253,7 +253,8 @@ const valueOf = (s: PointState): Vec3 => {
     tilesIn(s.anchor);
     s.value = s.compute!();
     s.compute = undefined;
-    s.place = undefined;
+    // Only on a state that had one (`lazyPlace`'s): the others keep their shape (v1669).
+    if (s.place) s.place = undefined;
   }
   return s.value;
 };
