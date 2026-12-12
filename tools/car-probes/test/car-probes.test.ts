@@ -3,18 +3,19 @@ import { REPO } from "../../osm-import/src/paths.ts";
 import { mergeShards } from "../src/car-probe.ts";
 import { compareFamily, familyReport } from "../src/compare.ts";
 import { dipCounts, dipFamily } from "../src/families/dips.ts";
-import { fieldFamily } from "../src/families/field.ts";
+import { fieldFamily, isKick } from "../src/families/field.ts";
 import { FAMILIES, familiesOf } from "../src/families/index.ts";
 import { ledgeFamily } from "../src/families/ledge.ts";
 import { mirrorFamily } from "../src/families/mirror.ts";
 import { saveFamily } from "../src/families/save.ts";
-import type { Row } from "../src/family.ts";
-import { loadSim } from "../src/sim-modules.ts";
+import { type Case, type Family, type Row, startCar } from "../src/family.ts";
+import { type CarState, type SimModules, loadSim } from "../src/sim-modules.ts";
 
 /**
- * The car physics' probes as a tool (decision of 12.12): the comparison of two trees' rows on a fixture, and a small
- * sample of each family on the game's code with numbers fixed from main (d51094e3). A change of the car's physics that
- * moves them is the tool working: update the numbers with the commit that changes the physics, and say which.
+ * The car physics' probes as a tool (decision of 12.12). The tests check the tool, not the game's numbers, so a change
+ * of the car's physics (ADR-0120) leaves them green: the comparison and the counts' thresholds on fixtures, and on the
+ * game's code the rows' shape, their determinism and that a change planted in the car's modules (a "ref" whose step,
+ * substep or load is altered on purpose) is found where it was planted. The numbers of main live in the README.
  */
 
 const dip = dipFamily("dip");
@@ -75,31 +76,119 @@ describe("car:probe comparison", () => {
   });
 });
 
-describe("car:probe on the game's code (main d51094e3)", async () => {
+/** The car's modules with `driveCar` followed by `after` (a change planted in a "ref"). */
+const withStep = (m: SimModules, after: (car: CarState) => void): SimModules => ({
+  ...m,
+  step: {
+    ...m.step,
+    driveCar: (car, input, ground, dt, grip) => {
+      const r = m.step.driveCar(car, input, ground, dt, grip);
+      after(car);
+      return r;
+    },
+  },
+});
+
+/** Steps counted on the car itself (kept by `structuredClone`, so the family's copies count on). */
+const stepOf = (car: CarState): number => {
+  const c = car as CarState & { probeSteps?: number };
+  c.probeSteps = (c.probeSteps ?? 0) + 1;
+  return c.probeSteps;
+};
+
+describe("car:probe on the game's code", async () => {
   const m = await loadSim(REPO);
-  const pick = <C extends { key: string }>(cs: readonly C[], keys: readonly string[]): C[] => keys.map((k) => cs.find((c) => c.key === k)!);
-
-  it("dip 0.6x6@20: the sedan's and datsun's skewed starts overturn on their side, the taxi's in one pair", () => {
-    const cases = dip.cases(false).filter((c) => c.depth === 0.6 && c.len === 6 && c.speed === 20 && ["sedan", "taxi", "datsun"].includes(c.model));
-    const rows = cases.map((c) => dip.run(m, c) as Row);
-    expect(dipCounts(rows)).toEqual({ side: 14, nose: 0, layouts: 2, splits: 0 });
+  /** On its side at its 30th step: turned 90° about the world's z. */
+  const tipped = withStep(m, (car) => {
+    if (stepOf(car) === 30) car.q = m.frame.qmul({ w: Math.SQRT1_2, x: 0, y: 0, z: Math.SQRT1_2 }, car.q);
   });
 
-  it("mirror: level ground keeps the pair symmetric; in the dip it first parts in substep 206, both rear wheels at the stop (G-1235)", () => {
-    const [flat, inDip] = pick(mirrorFamily.cases(false), ["flat sedan steer 0.3 @20 ±0.013", "dip0.6x7 sedan steer 0 @20 ±0.021"]);
-    expect((mirrorFamily.run(m, flat!) as Row).v.firstSubstep).toBe(-1);
-    expect((mirrorFamily.run(m, inDip!) as Row).v).toMatchObject({ firstSubstep: 206 });
+  it.each(Object.keys(FAMILIES).filter((n) => n !== "ditch" && n !== "hump"))("%s: a row of its case, the same twice, and a planted change found", async (name) => {
+    const f = FAMILIES[name]! as Family<Case>;
+    const c = f.cases(true)[0]!;
+    const a = await f.run(m, c);
+    expect(a.key).toBe(c.key);
+    expect(a.hash).toMatch(/^[0-9a-f]{12,}$/);
+    for (const k of f.shown) expect(a.v[k] === null || Number.isFinite(a.v[k])).toBe(true);
+    expect(await f.run(m, c)).toEqual(a);
+    const changed = compareFamily(f, [a], [await f.run(tipped, c)]);
+    expect(changed.bits).toBe(1);
+    if (name === "dip" || name === "ledge") expect(changed.outcomes).toBe(1);
   });
 
-  it("save: in a turn (the tyres' slip angles saved), every cut loaded drives on to the same end to the bit", async () => {
-    const [c] = pick(saveFamily.cases(true), ["steer0.5@15 sedan quick"]);
-    expect((await saveFamily.run(m, c!)).v).toMatchObject({ cuts: 11, bits: 0, apart: 0, worst: 0 });
+  it("mirror: finds the substep of a planted asymmetry inside its step, and a step's own change at its last substep", () => {
+    const [c] = mirrorFamily.cases(false).filter((x) => x.key === "flat sedan steer 0 @20 ±0.013");
+    const n = m.step.SUBSTEPS;
+    // The pair's first car alone, stepped substep by substep as `driveCar` steps it: its z after each substep.
+    const spec = m.core.vehicleSpec(c!.model);
+    const solo = startCar(m, c!.model, c!.dx, c!.yaw, c!.speed);
+    const zs: number[] = [];
+    for (let k = 0; k < 4 * n; k++) {
+      if (k % n === 0) m.step.easeControls(solo, { throttle: 0.5, brake: 0, steer: 0, handbrake: false }, 1 / 60);
+      m.step.substep(solo, spec, { heightAt: () => 0 }, 1, 1 / 60 / n);
+      zs.push(solo.pos.z);
+    }
+    // The planted substep: the second of the fourth step (neither a step's first nor its last).
+    const at = 3 * n + 1;
+    const past = (zs[at - 1]! + zs[at]!) / 2;
+    // A push of 1 µm in x on both cars (not a mirror image) after the substep that takes the car past `past`.
+    const pushed = (car: CarState): void => {
+      const p = car as CarState & { pushed?: boolean };
+      if (p.pushed || car.pos.z <= past) return;
+      p.pushed = true;
+      car.pos = m.frame.v3(car.pos.x + 1e-6, car.pos.y, car.pos.z);
+    };
+    const substep: SimModules["step"]["substep"] = (car, spec, ground, grip, h) => {
+      const r = m.step.substep(car, spec, ground, grip, h);
+      pushed(car);
+      return r;
+    };
+    // `driveCar` as the probe steps a car on its wheels (`easeControls`, the substeps), over the planted substep.
+    const bySubsteps: SimModules = {
+      ...m,
+      step: {
+        ...m.step,
+        substep,
+        driveCar: (car, input, ground, dt) => {
+          m.step.easeControls(car, input, dt);
+          const spec = m.core.vehicleSpec(car.model);
+          for (let k = 0; k < n; k++) substep(car, spec, ground, 1, dt / n);
+          return { shifted: false };
+        },
+      },
+    };
+    expect((mirrorFamily.run(bySubsteps, c!) as Row).v.firstSubstep).toBe(at);
+    // Pushed after the step (in `driveCar`, not a substep): the step's last substep.
+    const afterStep = mirrorFamily.run(withStep(m, pushed), c!) as Row;
+    expect((afterStep.v.firstSubstep as number) % n).toBe(n - 1);
+    expect(afterStep.v.end as number).toBeGreaterThan((mirrorFamily.run(m, c!) as Row).v.end as number);
   });
 
-  it("field and ledge: a sedan's numbers on the blocks and off the ledge", () => {
-    const [f] = pick(fieldFamily.cases(true), ["sedan 0.1,0 quick"]);
-    expect((fieldFamily.run(m, f!) as Row).v).toEqual({ turns: 1, jump: 0.022, jumpAt: 309, kicks: 2, kick: 0.061, deep: 0.0001, deepSteps: 0, minUp: 0.99, endUp: 1, dist: 0.543 });
-    const [l] = pick(ledgeFamily.cases(true), ["ledge1.5@10 sedan s0"]);
-    expect((ledgeFamily.run(m, l!) as Row).v).toEqual({ scene: "ledge1.5@10", minVy: -4.2108, upAfter: 0.7261, highAfter: 0.625, minUp: 0.9375 });
+  it("save: a load that forgets the tyres' slip angles drives apart in a turn", async () => {
+    const [c] = saveFamily.cases(true).filter((x) => x.key === "steer0.5@15 sedan quick");
+    const forgets: SimModules = {
+      ...m,
+      saved: async () => {
+        const s = await m.saved();
+        return { ...s, restoreCars: (world, session, player, cars) => s.restoreCars(world, session, player, cars?.map((x) => ({ ...x, wheels: x.wheels.map((w) => ({ ...w, alpha: 0 })) }))) };
+      },
+    };
+    const real = (await saveFamily.run(m, c!)).v;
+    const bad = (await saveFamily.run(forgets, c!)).v;
+    expect(bad.cuts).toBe(real.cuts);
+    expect(bad.apart as number).toBeGreaterThan(real.apart as number);
+    expect(bad.bits as number).toBeGreaterThan(0);
+  });
+
+  it("field: a car thrown 2 m in one step is a jump and a push; a push is more than 5 cm off the velocity's move", () => {
+    const [c] = fieldFamily.cases(true);
+    const thrown = withStep(m, (car) => {
+      if (stepOf(car) === 100) car.pos = m.frame.v3(car.pos.x + 2, car.pos.y, car.pos.z);
+    });
+    const row = fieldFamily.run(thrown, c!) as Row;
+    expect(row.v.jump as number).toBeGreaterThanOrEqual(2);
+    expect(row.v.jumpAt).toBe(99);
+    expect(row.v.kicks as number).toBeGreaterThanOrEqual(1);
+    expect([isKick(0.0501), isKick(0.05)]).toEqual([true, false]);
   });
 });

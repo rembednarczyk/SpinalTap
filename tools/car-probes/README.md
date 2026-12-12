@@ -51,5 +51,16 @@ Test charakteryzacyjny, czyli złoty wzorzec (golden master; M. Feathers, „Wor
 - porównanie ma dwa poziomy: co do bitu (skrót stanu końcowego) i co do wyniku (liczby z tabeli, przewrotki, rozjazdy). `reach:equal` pyta tylko „równe czy nie”, a zmiana fizyki zwykle zmienia bity wszędzie, więc liczy się, czy zmienił się wynik i w którą stronę;
 - `mirror` to relacja metamorficzna (niezmienniczość odbicia; Chen, Cheung, Yiu 1998): sprawdza drzewo samo ze sobą, a ref daje tylko punkt odniesienia.
 
+## Liczby z main (przykład, bez asercji w teście)
+12.12, main d51094e3 (przed G-1255): `pnpm car:probe dips` daje nieckę 26 przewrotek na bok i 0 przez maskę, rów 134 na bok i 16 przez maskę, układy z medianą przewrotki 2 i 12, 0 par lustrzanych z różnicą przechyłu > 0,4, garb 0. To są liczby G-1235: wszystkie 12960 wierszy równe plikom sondy ręcznej `g1235/d-main-*.txt`. Po zmianie fizyki aut liczby się przesuwają i to jest wynik narzędzia, nie błąd jego testu.
+
 ## Testy
-`test/car-probes.test.ts`, ok. 2,5 s (najdłuższy przypadek 1 s): porównanie na wierszach fixture (zmieniony wynik przed zmianą liczby, gwiazdka w tabeli, przebieg bez pary), granice progów (przewrotka przy up 0,49, a nie 0,5; para rozjechana przy 0,41, a nie 0,4), łączenie shardów w kolejności przypadków, rozwijanie nazw rodzin, a na kodzie gry małe próby każdej rodziny ze stałymi liczbami z main (przewrotki w niecce 0,6×6@20, pierwszy podkrok lustra w niecce, zapis w zakręcie bez rozjazdu, pole i uskok). Zmiana fizyki aut, która je przesuwa, aktualizuje te liczby w tym samym commicie z uzasadnieniem.
+`test/car-probes.test.ts`, 11 przypadków, ok. 3,5 s (najdłuższy ok. 1,2 s). Test sprawdza narzędzie, nie liczby gry, więc zmiana fizyki aut (ADR-0120) go nie rusza:
+- porównanie na wierszach fixture: zmieniony wynik przed zmianą liczby, gwiazdka w tabeli, liczniki bitów i wyników, przebieg bez pary;
+- progi na danych syntetycznych: przewrotka przy up 0,49, a nie 0,5; para rozjechana przy 0,41, a nie 0,4; mediana układu; wypchnięcie przy 5,01 cm, a nie 5 cm;
+- shardy w kolejności przypadków i nazwy rodzin;
+- na kodzie gry dla każdej rodziny pierwszy przypadek `--quick`: kształt wiersza, ten sam wynik dwa razy i zmiana podłożona w modułach auta (auto położone na bok w 30. kroku), którą porównanie znajduje (bity, a w `dip` i `ledge` także wynik);
+- `mirror`: asymetria podłożona w drugim podkroku czwartego kroku daje dokładnie ten podkrok, a zmiana po krokach daje ostatni podkrok kroku;
+- `save`: wczytanie, które gubi kąty znoszenia opon, rozjeżdża się w zakręcie;
+- `field`: auto przerzucone o 2 m w jednym kroku daje skok i wypchnięcie.
+Liczba przesunięć w `field` i nowe miary (E1 z ADR-0120) nie są przypięte. Dowód mutacji (każda daje czerwony test): OVER 0,51, SPLIT 0,39, KICK 0,07, FIRST 1e-5, podkrok bez szukania w kroku albo bez numeru podkroku, zapis bez liczenia bitów albo z progiem rozjazdu 1e3 m, porównanie bez liczników.

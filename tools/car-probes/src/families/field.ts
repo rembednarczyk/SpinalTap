@@ -30,6 +30,8 @@ const QUICK_SECONDS = 9;
 const INPUT = { throttle: 0.3, brake: 0, steer: 0, handbrake: false } as const;
 /** A push: the position off its velocity's move by more than this in one step (m). */
 export const KICK = 0.05;
+/** A step's move off its velocity's counted as a push (`KICK`). */
+export const isKick = (off: number): boolean => off > KICK;
 /** Deep in a block: the floor under the ground by more than this (m). */
 const DEEP = 0.02;
 
@@ -65,7 +67,7 @@ const run = (m: SimModules, c: FieldCase): Row => {
     if (!turning && !car.righting) {
       const off = Math.hypot(car.pos.x - p0.x - car.vel.x * DT, car.pos.y - p0.y - car.vel.y * DT, car.pos.z - p0.z - car.vel.z * DT);
       kick = Math.max(kick, off);
-      if (off > KICK) kicks++;
+      if (isKick(off)) kicks++;
     }
     const u = m.bodyGround.bodyUnder(c.model, spec, car, g, false);
     deep = Math.max(deep, u);
