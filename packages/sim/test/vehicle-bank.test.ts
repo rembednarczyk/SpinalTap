@@ -431,3 +431,30 @@ describe("a short car over a dip, a hump or a ditch its bumper strikes (G-1230)"
     expect(middle(ups), `${model}: least up ${ups.map((u) => u.toFixed(2)).join(", ")}`).toBeGreaterThanOrEqual(0.5);
   });
 });
+
+/*
+ * A car into a dip alike under both its sides from a start a little off its middle or askew (G-1235):
+ * flying off the near bank it struck the far one with one corner of its bumper or sill, the corner's
+ * mirror a centimetre over the ground, and that lone corner stopped dead in one substep rolled it
+ * 1-2 rad/s onto its side. The body's contact is soft (ADR-0120 D5): it stays on its wheels.
+ */
+describe("a car into a dip from a start a little off its middle (G-1235)", () => {
+  /** The mirrored pairs of starts off the middle (m, rad), each with the straight start making three. */
+  const PAIRS = [
+    [0.013, 0.02],
+    [0.021, 0.011],
+  ] as const;
+  const CASES: [string, VehicleModel[], CarGround, number][] = [
+    ["a 0.6 m dip 6 m long at 20 m/s", ["sedan", "taxi", "datsun"], across("dip", 0.6, 6), 20],
+    ["a 0.6 m dip 7 m long at 25 m/s", ["delivery", "taxi"], across("dip", 0.6, 7), 25],
+  ];
+
+  it.each(CASES)("stays on its wheels from %s", (_, models, g, speed) => {
+    for (const model of models) {
+      for (const [dx, yaw] of PAIRS) {
+        const ups = ([[0, 0], [dx, yaw], [-dx, -yaw]] as const).map((seed) => driveAt(model, g, speed, seed).least);
+        expect(middle(ups), `${model} ±(${dx}; ${yaw}): least up ${ups.map((u) => u.toFixed(2)).join(", ")}`).toBeGreaterThanOrEqual(0.5);
+      }
+    }
+  });
+});
