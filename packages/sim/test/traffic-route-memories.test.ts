@@ -38,14 +38,20 @@ const tiles = (): string[] => [...new Set([STOP, ROWS[CAR]!.tiles[0]!])];
  * samples and box are others and it meets no lane it met; the trolleybus's lane one stop short, so its timetable is another.
  */
 const changed = (id: string): TrafficTile => {
-  const t = structuredClone(LAYERS.get(id) as TrafficTile);
-  const car = t.pieces.filter((p) => p.route === ROWS[CAR]!.id);
-  for (const p of car) p.points = p.points.map(([x, z]) => [x + 1000, z] as const);
-  const inner = car.find((p) => p.points.length > 2);
-  if (inner) inner.points = inner.points.map(([x, z], k) => (k === 1 ? [x, z + 2] : [x, z]));
-  const trolley = t.pieces.find((p) => p.route === ROWS[TROLLEY]!.id && p.stops.length > 0);
-  if (trolley) trolley.stops = trolley.stops.slice(1);
-  return t;
+  const base = LAYERS.get(id) as TrafficTile;
+  let [nudged, dropped] = [false, false];
+  const pieces = base.pieces.map((p) => {
+    if (p.route === ROWS[CAR]!.id) {
+      const east = p.points.map(([x, z]) => [x + 1000, z] as const);
+      if (nudged || east.length < 3) return { ...p, points: east };
+      nudged = true;
+      return { ...p, points: east.map(([x, z], k) => (k === 1 ? ([x, z + 2] as const) : ([x, z] as const))) };
+    }
+    if (dropped || p.route !== ROWS[TROLLEY]!.id || p.stops.length === 0) return p;
+    dropped = true;
+    return { ...p, stops: p.stops.slice(1) };
+  });
+  return { ...base, pieces };
 };
 
 /** The memories' modules in a graph of their own over the net `net`. */
