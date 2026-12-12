@@ -44,7 +44,7 @@ export const commandOf = (g: GateName, ctx: { readonly out: string; readonly pkg
     case "typecheck":
     case "lint":
     case "depcheck":
-      // Not `pnpm -s`: under it `pnpm -r` keeps the packages' own output (tsc's errors) to itself.
+      // Not `pnpm -s`: under it `pnpm -r` keeps the packages' own output (tsc's errors) to itself (`gateEnv`).
       return ["pnpm", g];
     case "code-health":
       return ["pnpm", "exec", "vitest", "run", "tools/code-health", ...json("code-health.json")];
@@ -57,6 +57,17 @@ export const commandOf = (g: GateName, ctx: { readonly out: string; readonly pkg
     case "build":
       return [...lock, "pnpm", "build"];
   }
+};
+
+/**
+ * The environment of a gate: Vitest capped at two workers unless set, no colours, and without the
+ * log level of `pnpm -s gates` (`npm_config_loglevel=silent`), under which `pnpm -r typecheck`
+ * keeps tsc's errors to itself.
+ */
+export const gateEnv = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => {
+  const out: NodeJS.ProcessEnv = { ...env, VITEST_MAX_WORKERS: env.VITEST_MAX_WORKERS ?? "2", NO_COLOR: "1", FORCE_COLOR: "0" };
+  for (const k of Object.keys(out)) if (k.toLowerCase() === "npm_config_loglevel") delete out[k];
+  return out;
 };
 
 /**

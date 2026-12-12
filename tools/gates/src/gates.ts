@@ -19,7 +19,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { failureLines } from "./parse.ts";
-import { GATE, GATES, commandOf, packagesOf, parseArgs, reportOf, skipReason, slug, USAGE, type Options } from "./plan.ts";
+import { GATE, GATES, commandOf, gateEnv, packagesOf, parseArgs, reportOf, skipReason, slug, USAGE, type Options } from "./plan.ts";
 import { exitOf, summaryLines, waitStep, type GateState, type RunState } from "./report.ts";
 
 const STATE = "gates.json";
@@ -106,7 +106,7 @@ const initialState = (o: Options, out: string, pkgs: readonly string[]): RunStat
 const runGate = (g: GateState, s: RunState, root: string, keepDist: boolean): void => {
   const heavy = existsSync(HEAVY_BIN) ? [HEAVY_BIN] : ["bash", join(root, "tools/heavy.sh")];
   const [cmd, ...args] = commandOf(g.name, { out: s.out, pkgs: s.pkgs, heavy });
-  const env = { ...process.env, VITEST_MAX_WORKERS: process.env.VITEST_MAX_WORKERS ?? "2", NO_COLOR: "1", FORCE_COLOR: "0" };
+  const env = gateEnv(process.env);
   const fd = openSync(g.log, "w");
   try {
     writeFileSync(fd, `$ ${[cmd, ...args].join(" ")}\n`);

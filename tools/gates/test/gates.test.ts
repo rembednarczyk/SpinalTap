@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { LINE_MAX, cleanLines, depcruiseFailures, eslintFailures, failureLines, hashesFailures, rerunFailures, tscFailures, vitestFailures, vitestTextFailures } from "../src/parse.ts";
-import { GATES, commandOf, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
+import { GATES, commandOf, gateEnv, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
 import { DETAIL_MAX, detailBlocks, exitOf, summaryLines, waitStep, type GateState, type RunState } from "../src/report.ts";
 
 /**
@@ -91,6 +91,12 @@ describe("the plan of the gates", () => {
     expect(commandOf("build", ctx)).toEqual(["/lock", "pnpm", "build"]);
     expect(commandOf("code-health", ctx)).toContain("--outputFile.json=/o/code-health.json");
     expect(commandOf("test:related", ctx)[0]).toBe("node");
+  });
+
+  it("gives the gates two Vitest workers and no colours, without the silence of `pnpm -s gates`", () => {
+    const env = gateEnv({ PATH: "/bin", npm_config_loglevel: "silent", NPM_CONFIG_LOGLEVEL: "silent" });
+    expect(env).toEqual({ PATH: "/bin", VITEST_MAX_WORKERS: "2", NO_COLOR: "1", FORCE_COLOR: "0" });
+    expect(gateEnv({ VITEST_MAX_WORKERS: "1" }).VITEST_MAX_WORKERS).toBe("1");
   });
 
   it("finds the packages of a change, with tests, in their first order", () => {
