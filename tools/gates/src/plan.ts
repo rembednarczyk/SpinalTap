@@ -44,7 +44,8 @@ export const commandOf = (g: GateName, ctx: { readonly out: string; readonly pkg
     case "typecheck":
     case "lint":
     case "depcheck":
-      return ["pnpm", "-s", g];
+      // Not `pnpm -s`: under it `pnpm -r` keeps the packages' own output (tsc's errors) to itself.
+      return ["pnpm", g];
     case "code-health":
       return ["pnpm", "exec", "vitest", "run", "tools/code-health", ...json("code-health.json")];
     case "test:related":
@@ -54,7 +55,7 @@ export const commandOf = (g: GateName, ctx: { readonly out: string; readonly pkg
     case "hashes:check":
       return [...lock, "node", "tools/hashes/src/check.ts", "--out", `${ctx.out}/hashes.json`];
     case "build":
-      return [...lock, "pnpm", "-s", "build"];
+      return [...lock, "pnpm", "build"];
   }
 };
 

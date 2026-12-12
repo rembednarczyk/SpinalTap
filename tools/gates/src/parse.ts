@@ -11,8 +11,8 @@ export const LINE_MAX = 240;
 
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*[A-Za-z]`, "g");
 
-/** pnpm's own lines: the banner of a script (`> seki-senshi@ lint …`) and its exit notes. */
-const isBanner = (l: string): boolean => /^> \S/.test(l) || /ELIFECYCLE|ERR_PNPM_/.test(l);
+/** pnpm's own lines (the banner of a script, `> seki-senshi@ lint …`, and its exit notes) and the command line the tool writes first (`$ pnpm lint`). */
+const isBanner = (l: string): boolean => /^[>$] \S/.test(l) || /ELIFECYCLE|ERR_PNPM_/.test(l);
 
 const cut = (l: string): string => (l.length > LINE_MAX ? `${l.slice(0, LINE_MAX - 1)}…` : l);
 

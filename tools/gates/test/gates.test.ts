@@ -76,7 +76,7 @@ describe("the failure lines of a gate", () => {
   });
 
   it("gives the end of the log when the reader finds nothing, without pnpm's banner and colours", () => {
-    const log = `> seki-senshi@ build /r\n> vite build\n\n${String.fromCharCode(27)}[31msomething odd${String.fromCharCode(27)}[39m\n ELIFECYCLE  Command failed with exit code 1.\n`;
+    const log = `$ pnpm build\n> seki-senshi@ build /r\n> vite build\n\n${String.fromCharCode(27)}[31msomething odd${String.fromCharCode(27)}[39m\n ELIFECYCLE  Command failed with exit code 1.\n`;
     expect(cleanLines(log)).toEqual(["something odd"]);
     expect(failureLines("tsc", log, null)).toEqual(["something odd"]);
   });
@@ -86,9 +86,9 @@ describe("the plan of the gates", () => {
   it("runs the gates from the cheapest, the heavy ones through the lock, the reports in the output directory", () => {
     expect(GATES).toEqual(["typecheck", "lint", "depcheck", "code-health", "test:related", "test:rerun", "hashes:check", "build"]);
     const ctx = { out: "/o", pkgs: ["sim", "app"], heavy: ["/lock"] };
-    expect(commandOf("typecheck", ctx)).toEqual(["pnpm", "-s", "typecheck"]);
+    expect(commandOf("typecheck", ctx)).toEqual(["pnpm", "typecheck"]);
     expect(commandOf("test:rerun", ctx)).toEqual(["/lock", "node", "tools/test-rerun/src/rerun.ts", "sim", "app", "--log-dir", "/o/test-rerun"]);
-    expect(commandOf("build", ctx)).toEqual(["/lock", "pnpm", "-s", "build"]);
+    expect(commandOf("build", ctx)).toEqual(["/lock", "pnpm", "build"]);
     expect(commandOf("code-health", ctx)).toContain("--outputFile.json=/o/code-health.json");
     expect(commandOf("test:related", ctx)[0]).toBe("node");
   });
