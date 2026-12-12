@@ -23,7 +23,7 @@ plik równa się wynikowi `pnpm mapa:index`. Indeksu nie edytuj ręcznie.
 - [groundContacts](ground-contacts.md) - kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie (verified, 284a0b7f, 2026-12-12)
 - [meeting, poziomy podłogi i dachu](meeting.md) - które punkty bryły nadwozia pytają grunt w podkroku; heurystyka near do wymiany w E1 (verified, 47b2fa41, 2026-12-12)
 - [Obrót na koła (highCentred, bodyUnder, floorUnder)](obrot-na-kola.md) - kiedy auto nie stoi na kołach i jak obrót sprawdza pozy - nadwozie na krawędzi i miary głębokości bryły w gruncie (verified, 47b2fa41, 2026-12-12)
-- [pushOut](push-out.md) - miękkie wypchnięcie grupy punktów nadwozia z gruntu - pseudo-impulsy pozycji, potem impulsy prędkości z odbiciem (verified, 284a0b7f, 2026-12-12)
+- [pushOut](push-out.md) - miękkie wypchnięcie grupy punktów nadwozia z gruntu - pseudo-impulsy pozycji, potem impulsy prędkości z odbiciem (verified, d7281fcc, 2026-12-12)
 - [solve i block](solve-block.md) - najmniejsze impulsy jednego punktu albo pary (LCP 2x2, blok Box2D) dla nadwozia, tarcia i odboju (verified, 3b947624, 2026-12-12)
 
 ## Procesy
