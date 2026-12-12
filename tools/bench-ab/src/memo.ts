@@ -100,8 +100,9 @@ const main = async (): Promise<number> => {
     }
   }
   const rows = compareMemo(done.A, done.B, floorPct);
-  const table = memoTable(rows, ref);
   const side = (c: Checkout) => ({ ref: c.ref, sha: c.sha, dirty: c.dirty });
+  const tree = (c: Checkout) => `${c.ref} ${c.sha.slice(0, 8)}${c.dirty ? " (ze zmianami)" : ""}`;
+  const table = `HEAD ${tree(head)} wobec ref ${tree(base)}: ${rounds} rundy na drzewo, mediana z ${opt.runs} przebiegów po ${opt.calls} wywołań, próg ${floorPct}%\n${memoTable(rows)}`;
   const meta = { tool: "bench-memo", HEAD: side(head), ref: side(base), calls: Number(opt.calls), runs: Number(opt.runs), rounds, floorPct };
   writeFileSync(join(out, "bench-memo.json"), `${JSON.stringify({ ...meta, rows, rounds: detail }, null, 1)}\n`);
   writeFileSync(join(out, "bench-memo.txt"), `${table}\n`);

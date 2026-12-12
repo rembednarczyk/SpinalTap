@@ -82,9 +82,9 @@ describe("bench:memo: HEAD against a ref", () => {
   });
 
   it("prints one aligned row per case", () => {
-    const t = memoTable(compareMemo([{ a: 12.34, b: 704 }, { a: 12.5, b: 710 }], [{ a: 12, b: 500 }, { a: 12.1, b: 505 }], 10), "origin/main");
+    const t = memoTable(compareMemo([{ a: 12.34, b: 704 }, { a: 12.5, b: 710 }], [{ a: 12, b: 500 }, { a: 12.1, b: 505 }], 10));
     const lines = t.split("\n");
-    expect(lines[0]).toMatch(/^przypadek\s+HEAD ns\s+origin\/main ns\s+zmiana\s+szum\s+flaga$/);
+    expect(lines[0]).toMatch(/^przypadek\s+HEAD ns\s+ref ns\s+zmiana\s+szum\s+flaga$/);
     expect(lines[1]).toMatch(/^a\s+12,3\s+12,0\s+\+2,8%\s+1,3%$/);
     expect(lines[2]).toMatch(/^b\s+704\s+500\s+\+40,8%\s+1,0%\s+! wolniej$/);
   });

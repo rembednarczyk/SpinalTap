@@ -71,8 +71,8 @@ const ns = (x: number | null): string => (x === null ? "–" : pl(x, x >= 100 ? 
 const pct = (x: number | null, sign = false): string => (x === null ? "–" : `${pl(x, 1, sign)}%`);
 
 /** The text table: case, HEAD ns, ref ns, change, noise, flag; aligned for a monospace font. */
-export const memoTable = (rows: readonly MemoRow[], refName: string): string => {
-  const head = ["przypadek", "HEAD ns", `${refName} ns`, "zmiana", "szum", "flaga"];
+export const memoTable = (rows: readonly MemoRow[]): string => {
+  const head = ["przypadek", "HEAD ns", "ref ns", "zmiana", "szum", "flaga"];
   const body = rows.map((r) => [r.name, ns(r.head), ns(r.ref), pct(r.changePct, true), pct(r.noisePct), r.flag ? `! ${r.flag}` : ""]);
   const widths = head.map((h, i) => Math.max(h.length, ...body.map((b) => b[i]!.length)));
   const line = (cells: readonly string[]) => cells.map((c, i) => (i === 0 ? c.padEnd(widths[i]!) : c.padStart(widths[i]!))).join("  ").trimEnd();
