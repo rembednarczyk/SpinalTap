@@ -77,6 +77,8 @@ export const p1DriveFloor = (x: number, z: number): number | null => {
  * flies on under (`DUCK`, G-1221). In steps of 2 m, 0.33 m each, it flew into their faces as into walls.
  */
 export const P1_RAMP_STEP = 0.5;
+/** The ramp's walls under its cover in modules this long (k1634): two solids side by side in one face draw a seam at their joint. */
+const P1_RAMP_WALL = 2;
 
 /** The underside of the ramp's covered ceiling over z (its step's); null where it is open to the sky or past its foot. */
 export const p1RampCeiling = (z: number): number | null => {
@@ -209,13 +211,17 @@ const rampPieces = (): Piece[] => {
       out.push(piece(box(x0, x1, z, z1, cutFloor, g + 1.0), "parapet", false));
     }
   }
-  // Under the terrace: the ceiling in steps, the walls up to it, the portal over the trench's end.
+  // Under the terrace: the ceiling in steps, the walls up to it in modules (each up to its first, highest step's slab), the portal over the trench's end.
   for (let z = r.covered; z < r.foot - 1e-6; z += P1_RAMP_STEP) {
     const z1 = Math.min(z + P1_RAMP_STEP, r.foot);
     const bottom = p1RampCeiling(z)!;
     out.push(piece(box(r.minX, r.maxX, z, z1, bottom, bottom + P1.slab), "roof", true));
-    out.push(piece(box(r.minX - W, r.minX, z, z1, base, bottom + P1.slab), "wall", true));
-    out.push(piece(box(r.maxX, r.maxX + W, z, z1, base, bottom + P1.slab), "wall", true));
+  }
+  for (let z = r.covered; z < r.foot - 1e-6; z += P1_RAMP_WALL) {
+    const z1 = Math.min(z + P1_RAMP_WALL, r.foot);
+    const top = p1RampCeiling(z)! + P1.slab;
+    out.push(piece(box(r.minX - W, r.minX, z, z1, base, top), "wall", true));
+    out.push(piece(box(r.maxX, r.maxX + W, z, z1, base, top), "wall", true));
   }
   const portal = Math.max(p1RampY(r.covered) + r.headroom, C);
   const over = Math.max(groundY(r.minX, r.covered), groundY(r.maxX, r.covered));

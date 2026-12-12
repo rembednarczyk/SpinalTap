@@ -113,6 +113,19 @@ describe("P-1 under Alchemia's car park (ADR-0074 stage 4)", () => {
     for (const p of P1_PIECES.filter((q) => q.kind === "roof" && q.box.x0 === P1_RAMP.minX)) expect(p.box.y0 - p1RampY(p.box.z0)).toBeGreaterThanOrEqual(P1_RAMP.headroom - 1e-6);
   });
 
+  it("walls its covered ramp in 2 m modules, each up to its highest step's slab, not a joint at every step of the ceiling (k1634)", () => {
+    // Two solids side by side in one face draw a seam: 6 a wall as on the board, not 26 (a striped wall from the ramp's mouth).
+    const r = P1_RAMP;
+    for (const x0 of [r.minX - P1.wall, r.maxX]) {
+      const walls = P1_PIECES.filter((p) => p.kind === "wall" && p.box.x0 === x0 && p.box.z0 >= r.covered - 1e-6 && p.box.z1 <= r.foot + 1e-6).sort((a, b) => a.box.z0 - b.box.z0);
+      expect(walls.map((p) => p.box.z0), `${x0}`).toEqual(Array.from({ length: Math.ceil((r.foot - r.covered) / 2) }, (_, i) => r.covered + 2 * i));
+      for (const w of walls) {
+        const slabs = P1_PIECES.filter((p) => p.kind === "roof" && p.box.x0 === r.minX && p.box.z0 >= w.box.z0 - 1e-6 && p.box.z1 <= w.box.z1 + 1e-6);
+        expect(w.box.y1, `${x0} ${w.box.z0}`).toBeCloseTo(Math.max(...slabs.map((p) => p.box.y1)), 6);
+      }
+    }
+  });
+
   it("has its stair core's landing level with the car park outside its door, at an even rise", () => {
     expect(Math.abs(P1_STAIR.top - groundY((P1_STAIR.door.x0 + P1_STAIR.door.x1) / 2, P1_STAIR.minZ - 0.6))).toBeLessThan(0.1);
     expect(P1_STAIR_RISE).toBeLessThan(0.19);
