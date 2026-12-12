@@ -3505,7 +3505,7 @@ Punkt (−1540, −380) nie czerwienieje na mutacji pierścienia (żaden zabytek
 
 #### Wykonanie (B3c6d3, 12.12)
 
-Gra startuje z częścią miasta. `boot.ts` otwiera kafle wokół punktu startu nowej gry (`openMapTiles(port, MAP_BOOT_AT)`, tło tytułu), a sesja dostaje `MapTileStream` nad tymi kaflami. Podgląd mapy i galeria (`?lublin-preview`, `?props-gallery`) dalej biorą całe miasto. Bez kafli (testy, narzędzia) sesja działa jak dotąd, nad całym miastem.
+Sesja gry działa nad częścią miasta: dostaje `MapTileStream` nad kaflami otwartymi wokół punktu (`openMapTiles(port, at)`), a nowa gra, wczytanie, pętla i metro czekają na kafle wokół siebie. Testy sesji startują tak w ośmiu punktach (niżej). W przeglądarce `boot.ts` otwiera jednak dalej wszystkie kafle (`openMapTiles(port)`) i podaje je strumieniowi, który wtedy nie ma czego ściągać. Przyczyna: smoke e2e nad kaflami wokół startu (`openMapTiles(port, MAP_BOOT_AT)`) stanął na etapie „Ulice wokół ciebie” z błędem strony „chunk nabrzeze-0-0: its tile is not loaded, passages read (map tile 9_0)”. Czytał go renderer: psy przy przejściach (`robodogs.ts`, `gateDogs`) przechodzą po wszystkich przejściach miasta (`PASSAGES`). Przełączenie rozruchu na `MAP_BOOT_AT` czeka na B3c6d3b. Podgląd mapy i galeria (`?lublin-preview`, `?props-gallery`) biorą całe miasto. Bez kafli (testy, narzędzia) sesja działa jak dotąd, nad całym miastem.
 
 **Strumień kafli (`MapTileStream` w `tiles.ts`).** Nie ma własnego pierścienia. Brakujące kafle to `MapTileRegistry.wanted` i `TrafficRing.wanted` z treścią, czyli te same pierścienie, od których startuje `openMapTiles`. Dla wczytania dochodzą kafle rozdziałów śpiących z zapisu (`savedChunks`, niżej).
 - `pump(at)`: raz na klatkę prosi o brakujące kafle wokół gracza (albo pasażera metra), najbliższe najpierw, każdy raz, bez czekania.
@@ -3527,7 +3527,7 @@ Gra startuje z częścią miasta. `boot.ts` otwiera kafle wokół punktu startu 
 
 | punkt | treść | ruch | bajty treści | czas |
 |---|---|---|---|---|
-| START (rozruch) | 12 | 16 | 2 573 567 | 65 ms |
+| START (rozruch po B3c6d3b) | 12 | 16 | 2 573 567 | 65 ms |
 | Stare Miasto (560; −20) | 12 | 16 | 2 573 567 | 80 ms |
 | Zamkowa (745,6; 170), Podzamcze (1076,65; 160,6) | 16 | 16 | 3 023 473 | 54–65 ms |
 | (2300; 240) | 12 | 15 | 2 434 650 | 50 ms |
@@ -3551,6 +3551,7 @@ Gra startuje z częścią miasta. `boot.ts` otwiera kafle wokół punktu startu 
 - Fail Fast (Shore): odczyt bez kafla rzuca z nazwą kafla, a ekran ładowania ją pokazuje.
 
 **Zostaje na B3c6d3b.**
+- Czytelnicy renderera spoza kafli wokół gracza, potem rozruch `openMapTiles(port, MAP_BOOT_AT)` w `boot.ts` i smoke e2e nad nim. Znaleziony: `gateDogs` (`robodogs.ts`, wszystkie `PASSAGES`, a w bloku 256 m filtr po miejscu psa). Do sprawdzenia, bo czytają listy całego miasta: `pavilionsIn` i `planPavilionSigns` (`METRO_ENTRANCES`, wejścia stacji na nabrzeżu liczą teren), `site-signs` i `site-drones` (`LUBLIN_CONSTRUCTION_SITES`), `patrol-world` (`WORLD_SCENERY`, gdy nie ma świata z pierścieni) i `shop-geometry` (`ALL_SHOP_BUILDS`). Potrzebny jest test renderera nad kaflami wokół startu (moduły mapcity nad rejestrem z duchami, jak `import-over-ring.test.ts` w app).
 - Test planera dronów (engine) przez 60 klatek nad kaflami wokół gracza bez odczytu ducha.
 - Błąd samego rozruchu: gdy `openMapTiles` w `boot.ts` nie dostanie kafla, strona jest pusta jak na main. Ekran z nazwą kafla jest dopiero od etapu „Mapa”.
 - Wczytanie zapisu bez kafli śpiących (B3c8).
