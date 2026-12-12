@@ -4,7 +4,7 @@ Plik wejścia: tylko kieruje, szczegóły są w plikach z odsyłaczy (ADR-0121 (
 
 ## Start nowej sesji
 Sesja w chmurze nie pamięta poprzednich: trwałe jest tylko to, co wypchnięte. Praca w worktree bez pusha ginie z kontenerem, więc stan i decyzje zapisuj na bieżąco w rejestrze i backlogu. Na starcie (budżet głównej sesji 15 tys. tokenów):
-1. `grep -n 'w naprawie\|w PR' docs/glitches.md` i sekcja „Następne” z `docs/backlog.md` (od ADR-0121 E5: sekcja „Teraz” z `docs/rejestry-indeks.md`);
+1. sekcja „Teraz” z `docs/rejestry-indeks.md` (generuje `rej.py index`; pełne wpisy grepem po ID w rejestrach);
 2. otwarte PR-y;
 3. orkiestrator: sekcje „Zespół”, „Cykl” i „Szablon briefu” z `.claude/agents/orchestrator.md`, a „Lekcje z pracy” grepem po temacie.
 
