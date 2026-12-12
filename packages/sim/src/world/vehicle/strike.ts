@@ -11,7 +11,7 @@ import { takeHit } from "./damage";
 import type { CarState } from "./state";
 import { PEDESTRIAN, type StrikeSide, frontOf, strikeKind } from "./strike-front";
 import { deathRisk, either, harmShare, wallRisk } from "./strike-risk";
-import { BODY_R, FLOOR_FROM, LYING, type StrikeWorld, planStrike } from "./strike-track";
+import { BODY_R, DUCK, FLOOR_FROM, LYING, type StrikeWorld, planStrike } from "./strike-track";
 
 /*
  * A car with physics against someone on foot (ADR-0118): the contact's class and track
@@ -58,6 +58,19 @@ const roomOver = (solids: readonly Collider[], x: number, z: number, top: number
 };
 
 /**
+ * A solid's underside within `DUCK` under the body's crown `high` at (x, z), the ceiling over the body at most `DUCK` over it
+ * (G-1221): an inner edge of one ceiling in steps, a ramp's cover, which the body flies on under where it fits over the floor
+ * there (pressed down by the flight, `hitCeiling`), as a step offset's mirror. A slab's edge met from under the open sky, or a
+ * beam deeper than that under the ceiling, stays a wall.
+ */
+const stepDown = (solids: readonly Collider[], c: Collider, x: number, z: number, high: number): boolean => {
+  const under = c.box.min.y;
+  if (under < high - DUCK) return false;
+  for (const d of solids) if (d.box.min.y > under && d.box.min.y <= under + DUCK && overCollider(d, x, z)) return true;
+  return false;
+};
+
+/**
  * The world a throw flies through: the floor the cars drive on but a set piece's open water, which a body sinks in (G-1185),
  * and the city's solids from the road up. A solid is a wall where its top, sloped or flat, rises more than `OVER` over the
  * body's back there, or less with no room over it for the body (`roomOver`, G-1216), else its floor where it holds a walker's
@@ -70,7 +83,7 @@ export const strikeWorld = (ctx: SimContext): StrikeWorld => {
   const index = solidIndexOf(ctx.world);
   const spot = { x: 0, z: 0 };
   const seen = { vault: false };
-  return {
+  const world: StrikeWorld = {
     floor: (x, z, from) => {
       const ground = ctx.streamer.ground;
       let floor = sinkHeightAt(ground, x, z, from, seen);
@@ -99,6 +112,8 @@ export const strikeWorld = (ctx: SimContext): StrikeWorld => {
         const top = colliderTop(c, at.x, at.z);
         // A top over the back within `OVER` is a step the body goes up onto, as a character controller's, where the body fits on it.
         if (top <= low + OVER && (top <= low + HAIR || roomOver(near, at.x, at.z, top, high - low))) continue;
+        // An underside within `DUCK` under the crown, a step down of the ceiling over the body, is one it goes on under (G-1221).
+        if (stepDown(near, c, x, z, high) && world.floor(at.x, at.z, c.box.min.y - high + low + LYING + FLOOR_FROM) <= c.box.min.y - high + low) continue;
         const out = pushCircleOut(c, x + px, z + pz, r);
         px = out.x - x;
         pz = out.z - z;
@@ -114,6 +129,7 @@ export const strikeWorld = (ctx: SimContext): StrikeWorld => {
       return under;
     },
   };
+  return world;
 };
 
 /** A contact of the car's body with someone: where on the car, the push's way, out from the car's middle, and the closing speed. */
