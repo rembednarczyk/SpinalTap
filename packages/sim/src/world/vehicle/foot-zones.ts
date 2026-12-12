@@ -68,7 +68,7 @@ const segmentsAt = (x: number, z: number): readonly Segment[] => {
     }
   }
   found = list;
-  CELLS.set(k, found, chainsNearReads(box, SEGMENT_REACH, chains));
+  CELLS.set(k, found, chainsNearReads(box, SEGMENT_REACH));
   return found;
 };
 

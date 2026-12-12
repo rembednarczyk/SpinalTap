@@ -5,6 +5,7 @@ import { MAX_PASSERSBY_PER_CHUNK, PASSERSBY, PASSERSBY_IN_RANGE } from "../conte
 import type { MetroStationDef } from "../content/metro";
 import type { ActorDef, StaticProp } from "../content/builders";
 import { type IdAllocator, actorEntity, deviceEntity, propEntity } from "./factory";
+import { type ChunkHeld, tilesLeftCheck } from "../content/lublin/tile-slot";
 import { TileEntityIds, contentSlotOf } from "./tile-entity-ids";
 import { type ConditionalPlace, KeyIndex, KeyedPlace, type Template } from "./stream-keys";
 import { metroPieces } from "./metro-pieces";
@@ -99,9 +100,12 @@ const addMetro = (metro: readonly MetroStationDef[], here: (chunk: string) => bo
  * counted at once. The keys of the whole content (`KeyIndex`) are known from the start, apart from it.
  *
  * Pattern: Lazy Load (Fowler, PoEAA) per tile, as Unreal's World Partition loads a cell when a streaming
- * source comes near. Unlike it, a counted chunk stays: its templates are a sliver of the content they point
- * into, which stays in memory anyway (ADR-0115 commit 8, the heap measured), and counting a tile gives the
- * same ids whenever and in whatever order it happens, as its ids hang on nothing outside it.
+ * source comes near. Counting a tile gives the same ids whenever and in whatever order it happens, as its ids hang on
+ * nothing outside it. So a tile whose counted chunk lost its content (its tile, or a tile of its `CONTENT_REACH` row,
+ * left: `tilesLeftCheck`) is forgotten whole, its templates and its count, and counted again from its first chunk when
+ * next asked for: the same ids over the same content, and the content that came back (ADR-0115 B3c8b3a). Its keyed
+ * places stay resolved: a sleeper's template (id, key, condition) holds nothing of the tile's content, so a save, the
+ * cap on corpses and the last threat find a sleeper's id without counting its chunk.
  */
 export class StreamCatalog {
   /** The templates of each chunk counted so far. */
@@ -121,6 +125,8 @@ export class StreamCatalog {
   private readonly orderOf = new Map<string, number>();
   /** Each tile's chunks in the table's order, and how many of them are counted (always the first ones). */
   private readonly tiles = new Map<number, { readonly orders: number[]; counted: number }>();
+  /** Forgets the tiles a counted chunk of which lost its content, before each use (ADR-0115 B3c8b3a). */
+  private readonly check = tilesLeftCheck((held) => this.forget(held));
 
   constructor(
     allocator: IdAllocator,
@@ -164,8 +170,23 @@ export class StreamCatalog {
     });
   }
 
+  /**
+   * Forgets each tile a counted chunk of which is no longer `held` (every tile under other tables): its chunks'
+   * templates, its count and its ids' counter, so it is counted again from its first chunk. Its keyed places stay.
+   */
+  private forget(held: ChunkHeld | null): void {
+    for (const [slot, tile] of this.tiles) {
+      const counted = tile.orders.slice(0, tile.counted).map((o) => this.chunks[o]!.id);
+      if (counted.length === 0 || (held && counted.every((id) => held(id)))) continue;
+      for (const id of counted) this.content.delete(id);
+      tile.counted = 0;
+      this.ids.restart(slot);
+    }
+  }
+
   /** Counts a tile's chunk and those of its tile before it in the table, if not yet; a chunk off the tiles is counted already. */
   private countTo(chunkId: string): void {
+    this.check();
     const order = this.orderOf.get(chunkId);
     const slot = order === undefined ? undefined : this.chunks[order]?.tile;
     const tile = slot === undefined ? undefined : this.tiles.get(slot);
@@ -223,6 +244,8 @@ export class StreamCatalog {
   private tileTail(order: number): Template[] {
     const chunk = this.chunks[order]!;
     const tail: Template[] = [];
+    // Counted again (B3c8b3a): its devices' places take the templates counted now, as the first time.
+    for (const p of this.keys.ofChunkOf(chunk.id).slice(chunk.actors.length)) p.resolved = undefined;
     addDevices(this.keys, this.devices.filter((d) => d.chunk === chunk.id), () => this.ids.content(order, chunk.id), () => tail);
     addMetro(this.metro, (c) => c === chunk.id, () => this.ids.content(order, chunk.id), () => tail);
     return tail;
@@ -266,6 +289,9 @@ export class StreamCatalog {
 
   /** The key of the keyed actor whose id this is, in any of its places (G-901), if any. */
   keyOf(id: EntityId): string | undefined {
+    // An actor's id known (a sleeper's too, its tile out or forgotten, B3c8b3a): no count.
+    const known = this.keys.keyOf(id);
+    if (known !== undefined) return known;
     // An id of a tile's content: its tile counted first, so the answer is a catalog's counted up front.
     const slot = contentSlotOf(id);
     if (slot !== null) this.countTile(slot);
@@ -314,6 +340,7 @@ export class StreamCatalog {
 
   /** A chunk's templates, counted now if they were not. */
   private contentOf(chunkId: string): readonly Template[] {
+    this.check();
     if (!this.content.has(chunkId)) {
       this.built(chunkId);
       this.countTo(chunkId);

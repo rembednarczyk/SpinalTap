@@ -91,7 +91,8 @@ export class GroundField {
     const read = plan ? world : world.map((c): GroundChunk => ({ bounds: c.bounds, terrain: c.terrain, decks: c.decks }));
     const known = plan ?? planOf(read);
     const shafts = cuts.map(cutChunk);
-    this.chunks = new GroundChunks(read, shafts, known);
+    // The city's chunks let go of with their content and read again (ADR-0115 B3c8b3a).
+    this.chunks = new GroundChunks(read, shafts, known, plan !== undefined);
     this.cuts = cuts.length;
     // The shafts' level grids count as terrain, as the chunks' do.
     const own = planOf(shafts);
@@ -112,7 +113,8 @@ export class GroundField {
       maxZ: Math.max(...boxes.map((b) => b.maxZ)),
     };
     const chunks = this.chunks;
-    this.gentle = new GentleBlocks(bounds, (i) => chunks.at(i)?.terrain, this.index, this.cuts, [...this.deckBoxes, ...boxes, ...vaults.map((v) => v.bounds)], SLOPE_HALF_SPAN, MAX_WALK_SLOPE);
+    const gentle = (this.gentle = new GentleBlocks(bounds, (i) => chunks.at(i)?.terrain, this.index, this.cuts, [...this.deckBoxes, ...boxes, ...vaults.map((v) => v.bounds)], SLOPE_HALF_SPAN, MAX_WALK_SLOPE));
+    chunks.onDrop = (i) => gentle.forget(i);
   }
 
   /**

@@ -86,8 +86,13 @@ export class KeyIndex {
     return this.ofChunk.get(chunk) ?? [];
   }
 
-  /** An actor's place counted with its chunk: its template, or null when its tile had no room for it. */
+  /**
+   * An actor's place counted with its chunk: its template, or null when its tile had no room for it. Counted again
+   * (ADR-0115 B3c8b3a), an id it no longer has stops naming it.
+   */
   resolveActor(place: KeyedPlace, t: Template | null): void {
+    const was = place.resolved;
+    if (was && was.id !== t?.id && this.keyById.get(was.id) === place.key) this.keyById.delete(was.id);
     place.resolved = t;
     if (t) this.keyById.set(t.id, place.key);
   }
