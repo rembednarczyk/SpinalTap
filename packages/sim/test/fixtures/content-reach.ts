@@ -14,7 +14,7 @@ import { INDEX } from "./tile-registry";
  * `map` layer's part, held for the whole city), and so does its row of the furniture, both answering as the city; then
  * the content of each chunk of the tile is asked for whole: its props, street, rooms, terrain and decks, its crowd's
  * spots and lanes and share, its passers-by's spots, the ground over it every `STEP` m, and the game's readers at each
- * thing on it (`clearOfGame`, `groundY`). `bySpot` is not among them (ADR-0115 B3c6d1e step 4): only the barriers' cuts
+ * thing on it (`clearOfGame`, `groundY`) with the thing's height. `bySpot` is not among them (ADR-0115 B3c6d1e step 4): only the barriers' cuts
  * read it, and those are baked (`barrier-cuts.generated.ts`). The tiles read, in the index's order, the tile's own left
  * out. Pattern: a build system's recorded dependencies (the depfiles of Make and Ninja: what a step read, written as it ran).
  */
@@ -65,7 +65,8 @@ export const contentReads = async (city: LublinTables, tile: MapTileEntry): Prom
       const b = c.bounds;
       void [c.terrain, c.decks, crowd.crowdSpotsOf(id), crowd.crowdLanesOf(id), crowd.CROWD_CHUNKS[id], activitySpotsOf(id)];
       for (let x = b.minX + STEP / 2; x < b.maxX; x += STEP) for (let z = b.minZ + STEP / 2; z < b.maxZ; z += STEP) groundY(x, z);
-      for (const { center: p } of [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])]) void [clearOfGame(p.x, p.z, 0.6), groundY(p.x, p.z)];
+      // The height of each thing too, read on first use (ADR-0115 B3c6d1e step 6: a scene's props, a piece of furniture).
+      for (const { center: p } of [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])]) void [clearOfGame(p.x, p.z, 0.6), groundY(p.x, p.z), p.y];
     }
   } finally {
     setLublinTables(city);
