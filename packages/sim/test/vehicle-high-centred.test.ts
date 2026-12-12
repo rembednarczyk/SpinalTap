@@ -35,19 +35,21 @@ const away = (car: CarState, g: CarGround): number =>
     }),
   );
 
+// One test per ledge and model, nine runs each (G-1260): the eighteen runs of a ledge in one test took
+// 13-14 s of the 20 s limit and timed out on a slower CI runner. The runs and their checks are the same.
+const LEDGE_CASES = [1.5, 3].flatMap((drop) => (["sedan", "hatchback", "van"] as VehicleModel[]).map((model) => [drop, model] as const));
+
 describe("a car driven nose first off a ledge (G-1198 round 2)", () => {
-  it.each([1.5, 3])("off a %f m ledge, it stands on its wheels within 16 s and drives away", (drop) => {
+  it.each(LEDGE_CASES)("off a %f m ledge, a %s stands on its wheels within 16 s and drives away", (drop, model) => {
     const g: CarGround = { heightAt: (_x, z) => (z > EDGE ? -drop : 0) };
     for (const yaw of [0, 0.15, -0.3]) {
-      for (const model of ["sedan", "hatchback", "van"] as VehicleModel[]) {
-        for (const throttle of [0.2, 0.5, 0.8]) {
-          const car = newCar(model, 0, 0, 0, yaw);
-          for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
-          for (let i = 0; i < 60 * 16; i++) driveCar(car, i < 60 ? { ...HELD, throttle } : HELD, g, DT);
-          const at = `${model}, heading ${yaw}, throttle ${throttle}`;
-          expect(standing(car), at).toBe(true);
-          expect(away(car, g), at).toBeGreaterThan(3);
-        }
+      for (const throttle of [0.2, 0.5, 0.8]) {
+        const car = newCar(model, 0, 0, 0, yaw);
+        for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
+        for (let i = 0; i < 60 * 16; i++) driveCar(car, i < 60 ? { ...HELD, throttle } : HELD, g, DT);
+        const at = `${model}, heading ${yaw}, throttle ${throttle}`;
+        expect(standing(car), at).toBe(true);
+        expect(away(car, g), at).toBeGreaterThan(3);
       }
     }
   });
