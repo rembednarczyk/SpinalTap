@@ -3,7 +3,9 @@ import type { MapTileContent } from "../src/content/lublin/tile-registry";
 import { perChunk } from "../src/content/lublin/chunk-reach";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import type { LublinChunkData } from "../src/content/lublin/types";
-import { INDEX, START, content, enterQuay, round, text } from "./fixtures/tile-registry";
+import { MAP_TILE_DRAW_RADIUS, mapTilesWithin } from "@seki/core";
+import { CONTENT_REACH, MapTileRegistry, withContentReach } from "../src/content/lublin/tiles";
+import { INDEX, QUAY, START, content, enterQuay, load, round, text } from "./fixtures/tile-registry";
 
 /**
  * The content's named memories letting go of a tile that left (ADR-0115 B3c8b1): each, made in a module graph of its
@@ -262,6 +264,20 @@ const readersB2 = (m: Modules, s: Sites): { own: Record<string, () => unknown>; 
     },
   };
 };
+/**
+ * The registry round `at` as the game opens it (`openMapTiles`): the tiles with their rows (`CONTENT_REACH`), so a
+ * chunk's content is kept only while the tiles of its tile's row are too (`keptSince`).
+ */
+const ringOf = (at: { readonly x: number; readonly z: number }): MapTileRegistry => {
+  const ids = withContentReach(INDEX, mapTilesWithin(INDEX, at.x, at.z, MAP_TILE_DRAW_RADIUS), CONTENT_REACH);
+  return new MapTileRegistry(INDEX, (id) => load(id, "map"), new Map(ids.map((id) => [id, content(id)])), CONTENT_REACH);
+};
+/** The ring round the start with the quay's tiles in. */
+const ringOverQuay = (): MapTileRegistry => {
+  const registry = ringOf(START);
+  for (const id of registry.toEnter(QUAY.x, QUAY.z)) registry.enter(id, content(id));
+  return registry;
+};
 const QUAY_TILES = ["9_0", "10_1"];
 const goneAny = (tiles: readonly string[]): RegExp => gone(`(?:${tiles.join("|")})`);
 /** A quay's tile with no car parks, no barriers and no furniture in its chunks: a tile back with other content. */
@@ -281,7 +297,7 @@ describe("the content's memories of B3c8b2 letting go of a tile that left (ADR-0
     const [own, next] = [readAll(city.own), readAll(city.next)];
     // Each reads something there (the foot zones: a car street's carriageway, not for feet).
     for (const [k, v] of Object.entries({ ...own, ...next })) expect(["[]", ...(k === "footZones" ? [] : ["false"]), "null", undefined], k).not.toContain(v);
-    const registry = overQuay();
+    const registry = ringOverQuay();
     setLublinTables(registry.tables);
     const quay = readersB2(await fresh(B2), sites);
     expect([readAll(quay.own), readAll(quay.next)]).toEqual([own, next]);
@@ -289,7 +305,7 @@ describe("the content's memories of B3c8b2 letting go of a tile that left (ADR-0
     for (const t of tiles) registry.leave(t);
     for (const [k, read] of Object.entries(quay.own)) expect(read, k).toThrow(goneAny(tiles));
     for (const t of tiles) registry.enter(t, content(t));
-    expect(readAll(quay.own)).toEqual(own);
+    expect([readAll(quay.own), readAll(quay.next)]).toEqual([own, next]);
     // A chunk whose content reads the tile next door lets go of what it made of it (its `CONTENT_REACH` row).
     registry.leave(tileOf(EAST));
     for (const [k, read] of Object.entries(quay.next)) expect(read, k).toThrow(gone(tileOf(EAST)));
@@ -302,11 +318,11 @@ describe("the content's memories of B3c8b2 letting go of a tile that left (ADR-0
     const m0 = await fresh(B2);
     const sites = sitesOf(m0);
     const city = readAll(readersB2(m0, sites).own);
-    const other = overQuay();
+    const other = ringOverQuay();
     for (const t of QUAY_TILES) other.leave(t), other.enter(t, bare(t));
     setLublinTables(other.tables);
     const want = readAll(readersB2(await fresh(B2), sites).own);
-    const registry = overQuay();
+    const registry = ringOverQuay();
     setLublinTables(registry.tables);
     const quay = readersB2(await fresh(B2), sites).own;
     expect(readAll(quay)).toEqual(city);
@@ -314,5 +330,57 @@ describe("the content's memories of B3c8b2 letting go of a tile that left (ADR-0
     expect(readAll(quay)).toEqual(want);
     const changed = Object.keys(want).filter((k) => want[k] !== city[k]);
     expect(changed).toEqual(["barriers", "barrierCells", "doors", "footprints", "parkedGrids", "crowd", "spots", "seats", "furniture", "street", "streetCells", "walls"]);
+  });
+});
+
+describe("what a chunk made of the chunks of the tile next door (ADR-0115 B3c8b2, v1667)", () => {
+  /** By Zamkowa's viaduct, in the ring round the start: the Old Town's tile 2_0 and Podzamcze's 3_1, a bridge's piece of each reading the other's flights. */
+  const [OLD, POD] = ["stare-miasto-1-1", "podzamcze-1-0"];
+  const NEXT = { decks: "lublin/decks", items: "lublin/terrain-items" };
+  const read = (m: Modules) => ({
+    bridges: () => (m.decks!.BRIDGE_DECKS as ReadonlyMap<string, readonly object[]>).get(OLD)!,
+    flights: () => (m.items!.ownFlights as Fn)(chunkIn(POD)) as readonly object[],
+  });
+
+  it("lets go of a bridge's pieces cut by the flights of a tile gone, and of a flight first listed by its chunk, and makes them afresh", async () => {
+    const city = read(await fresh(NEXT));
+    const [bridges, flights] = [text(city.bridges()), text(city.flights())];
+    const registry = ringOf(START);
+    expect([registry.has(tileOf(OLD)), registry.has(tileOf(POD))]).toEqual([true, true]);
+    setLublinTables(registry.tables);
+    const r = read(await fresh(NEXT));
+    const before = r.bridges();
+    expect(text(before)).toBe(bridges);
+    // A bridge's piece of the Old Town's tile reads Podzamcze's flights: it goes with Podzamcze's tile (v1667), not kept by its own.
+    registry.leave(tileOf(POD));
+    expect(r.bridges).toThrow(gone(tileOf(POD)));
+    registry.enter(tileOf(POD), content(tileOf(POD)));
+    const after = r.bridges();
+    expect([text(after), after[0] === before[0]]).toEqual([bridges, false]);
+    // Which of Podzamcze's flights its chunk lists first reads the Old Town's chunk listing them too.
+    expect(text(r.flights())).toBe(flights);
+    registry.leave(tileOf(OLD));
+    expect(r.flights).toThrow(gone(tileOf(OLD)));
+    registry.enter(tileOf(OLD), content(tileOf(OLD)));
+    expect(text(r.flights())).toBe(flights);
+  });
+});
+
+describe("the game's props and the lazy points over a tile that left (ADR-0115 B3c8b2, the plan's decision)", () => {
+  it("keep their numbers: the same props, read the same, while the tile is out and once it is back", async () => {
+    const registry = ringOverQuay();
+    setLublinTables(registry.tables);
+    const world = (await fresh({ world: "world-map" })).world!;
+    const props = world.gamePropsOf as (id: string) => readonly object[];
+    const id = registry.tables.chunks.find((c) => registry.holdsChunk(c.id) && props(c.id).length > 0)!.id;
+    const first = props(id);
+    const numbers = text(first);
+    registry.leave(tileOf(id));
+    expect([props(id) === first, text(props(id))]).toEqual([true, numbers]);
+    registry.enter(tileOf(id), content(tileOf(id)));
+    expect([props(id) === first, text(props(id))]).toEqual([true, numbers]);
+    // The tile back is the same, so the numbers are what it gives.
+    setLublinTables(CITY);
+    expect(text(((await fresh({ world: "world-map" })).world!.gamePropsOf as (id: string) => readonly object[])(id))).toBe(numbers);
   });
 });
