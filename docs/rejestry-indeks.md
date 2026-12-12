@@ -1,0 +1,1056 @@
+# Indeks rejestrów
+
+Plik generowany (`python3 -I tools/rejestry/rej.py index`, ADR-0121 (a)), nie edytuj: każde polecenie zapisu `rej.py` przelicza go w tym samym commicie.
+Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `docs/glitches.md`, `docs/backlog.md`, `docs/decyzje.md`, `docs/topografia.md`.
+
+## Teraz
+
+Glitche w naprawie i w PR (2):
+- G-1221 · S4 · w PR #1634 · sim · Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu…
+- G-1222 · S4 · w PR · sim · Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu ni…
+
+Glitche S1–S2 zgłoszone i potwierdzone (1):
+- G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
+
+Backlog „Następne”:
+- 1. [1.12] Trasa „pierwsze 2 godziny gry”.
+- 2. [29.11, decyzja użytkownika] Pogoda etap 3: wpływ na rozgrywkę (ADR-0112).
+- 3. [30.11 i 26.11, decyzje użytkownika] Testy i CI.
+- 4. [29.11, decyzja użytkownika] Plac przed Centrum Kultury (ADR-0111), etap 2b2 i 3.
+- 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
+- 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
+
+Decyzje z 7 dni do 12.12 (13):
+- 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
+- 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
+- 12.12 · Praca autorów tańsza w tokenach (12.12)
+- 12.12 · Kontakt nadwozia auta z gruntem, ADR-0120 (12.12)
+- 12.12 · Kontekst agentów i głównej sesji, ADR-0121 (12.12)
+- 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
+- 9.12 · Górne światło drona (9.12).
+- 6.12 · Przewrócone auto (6.12)
+- 6.12 · Dwa agenty naraz (6.12)
+- 6.12 · Zasada śmierci postaci i ciał (6.12, zmienia ADR-0075 decyzja 3)
+- 6.12 · Patrole Tessenu przy ruchu „off” (6.12, G-1147, ADR-0116)
+- 6.12 · Zasada śmierci: odpowiedzi na pytania ADR-0119 (6.12)
+- 6.12 · Pierwsze auto to Kozioł GT; wypieki Porsche i Datsuna do powtórki (6.12, ADR-0058)
+
+## Glitche (488: ID · ważność · status · pakiet · tytuł)
+
+- G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
+- G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
+- G-965 · S4 · później · ? · Przycięty bieg schodów przy Szkolnej z za długim stopniem na skarpie
+- G-016 · S4 · później · ? · Auta zaparkowane do 10 m za zebrą na dwukierunkowej 3 Maja
+- G-026 · S4 · zgłoszone · ? · Zawrotki na wąskich ulicach mają promień ok. 1,5 m
+- G-027 · S? · zgłoszone · ? · Skok pozycji auta na Zielonej
+- G-036 · S3 · zgłoszone · ? · Sąsiednie zawrotki na Alei Tysiąclecia przy targu stykają się w wierzchołku
+- G-041 · S4 · zgłoszone · packages/engine (renderer/mapcity) · Wzór bruku placu przesuwa się na granicy chunków
+- G-042 · S4 · zgłoszone · packages/engine (renderer/mapcity) / to… · Strome schody pod brukiem placu mogą przebijać bruk
+- G-007 · S? · później · ? · Strzałki na pasach i napis BUS
+- G-055 · S4 · zgłoszone · packages/engine · Liczba wywołań rysowania skacze między klatkami w ustalonym mieście
+- G-060 · S4 · zgłoszone · tools/osm-import · Części `building:part` niższe od obrysu pomijane przy pokryciu < 75% (Podzamcze)
+- G-069 · S4 · zgłoszone · packages/sim (content, world) · Postać zespawnowana pod mostem trafia na pomost
+- G-079 · S4 · zgłoszone · tools/osm-import · Wypełnione wirydarze klasztorów Kapucynów i Dominikanów
+- G-080 · S4 · zgłoszone · packages/engine (`mapcity/roof-shapes.t… · Dach dwuspadowy i pulpitowy liczony od prostokąta całego obrysu
+- G-081 · S3 · zgłoszone · tools/osm-import · Deptaki węższe niż pierzeja: goły teren między pasem bruku a fasadami
+- G-086 · S4 · zgłoszone · ? · Nawierzchnie: kostka na jezdni jako asfalt, ścieżki gruntowe jako utwardzone
+- G-099 · S3 · zgłoszone · tools/osm-import (plan mebli) · Pas poszerzenia Krakowskiego bez mebli z planu (latarnie, obeliski)
+- G-111 · S4 · zgłoszone · packages/sim · Resztka G-094: krawędzie przedsionka Trasy Podziemnej
+- G-115 · S4 · zgłoszone · packages/engine (mapcity/skyline) · Megawieża Tatar z Nabrzeża: podstawa nad horyzontem
+- G-118 · S4 · zgłoszone · tools/osm-import (pole koloru w widoku)… · Kolory z OSM (`building:colour`, `roof:colour`) pomijane na zabytkach
+- G-119 · S3 · częściowo · packages/engine (mapcity/landmarks) · Ratusz i Trybunał bez przepisu zabytku (fasada jak każdy gmach)
+- G-121 · S4 · zgłoszone · tools/osm-import (`corrections.ts` z wp… · Poczta Główna jako sklep z nadbudową
+- G-122 · S4 · później · tools/osm-import · Gmachy publiczne z domyślną wysokością i płaskim dachem
+- G-126 · S3 · zgłoszone · tools/osm-import (wysokość: `correction… · Pedet z domyślną wysokością `commercial` i fasadą kamienicy
+- G-128 · S3 · zgłoszone · packages/engine/src/renderer/mapcity (`… · Pomniki Placu Litewskiego jako ta sama stojąca postać (Piłsudski bez konia)
+- G-129 · S3 · zgłoszone · packages/engine/src/renderer/mapcity (`… · Fontanna multimedialna na Placu Litewskim bez strumieni, czaszy i pokazu
+- G-134 · S4 · częściowo · tools/osm-import · Budynek z sąsiadem spoza chunków stoi w grze samotnie, a ścieżki kondygnacji za…
+- G-137 · S4 · odłożone · packages/engine (renderer, przepisy zab… · Brama Grodzka bez attyki z wazami od strony Grodzkiej
+- G-142 · S3 · zgłoszone · packages/engine (renderer) · Atlas nazw budynków: 32 wiersze na 118 nazw, część tabliczek pusta
+- G-144 · S4 · zgłoszone · tools/osm-import · Szczeliny w asfalcie na styku dróg OSM na załamaniu
+- G-147 · S4 · zgłoszone · packages/engine (renderer), tools/glitc… · Stopy bliskich megawież po impostorze bliżej niż płaszczyzna panoramy
+- G-150 · S4 · zgłoszone · packages/engine (renderer/mapcity) · Źle położone dachy (zgłoszenie gracza niepotwierdzone)
+- G-154 · S4 · zgłoszone · packages/sim (parked-cars), tools/osm-i… · Nieoznakowane przejścia nie chronią przed parkowaniem
+- G-161 · S4 · zgłoszone · packages/engine (facade-props.ts) · Markiza zasłania dolny rząd liter tablicy lokalu
+- G-162 · S4 · zgłoszone · packages/engine (roof-plan.ts, roof-sha… · Okapy dachów w bryłach wyższych sąsiadów
+- G-163 · S4 · zgłoszone · packages/engine (paleta), tools (wypiek) · Hydrant magentowy zamiast czerwonego (brak czerwieni w palecie)
+- G-166 · S3 · zgłoszone · packages/engine (renderer/mapcity), too… · Sztukmistrz na linie nad Grodzką
+- G-167 · S3 · zgłoszone · tools/osm-import · Wolnostojące pomniki z grup `plaque` pominięte
+- G-168 · S4 · zgłoszone · tools/osm-import, packages/engine · Neon „Przypadek? Nie sądzę!” niewidoczny
+- G-169 · S4 · zgłoszone · tools/osm-import (props-bulky) · Kontenery w środku Giełdy na Kresowej rozbijają rzędy straganów
+- G-172 · S4 · zgłoszone · packages/core (ports), packages/app · Etykieta poziomu na slocie może być nieaktualna po zapisie z innej karty
+- G-175 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Odstęp zaparkowanego auta od pasa ruchu liczony od środka, nie od narożnika
+- G-181 · S4 · zgłoszone · packages/sim · Drobne pola sesji po wczytaniu
+- G-186 · S4 · zgłoszone · packages/engine (renderer) · Obserwator `onReadyObservable` przybywa przy każdej nowej grze (do sprawdzenia…
+- G-190 · S4 · częściowo · packages/sim (kerb-bays), tools/glitch-… · Puste pasy postojowe OSM
+- G-191 · S4 · zgłoszone · tools/glitch-scan, packages/engine (map… · Gzymsy wystają poza obrys OSM i przycinają płaskie płyty znaków
+- G-196 · S4 · częściowo · packages/sim · Ciała i powaleni posiłkowie ochrony zostają do końca sesji
+- G-198 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Wejście OSM bez drzwi, a drzwi zastępcze na innej ścianie
+- G-205 · S4 · zgłoszone · tools/osm-import (`docs/world/lublin-pr… · Dolne kandelabry schodów zamkowych stoją na skarpie zamiast na murkach u stóp s…
+- G-206 · S4 · zgłoszone · tools/osm-import · Reflektory fasady zachodniej Zamku świecą na dziedziniec
+- G-207 · S3 · zgłoszone · tools/osm-import (rekwizyty) · Skarpy Wzgórza Zamkowego prawie bez drzew
+- G-214 · S3 · zgłoszone · tools/osm-import (corrections), package… · Kościół Bernardynów bez swojej wieży i sygnaturki, za wysoka nawa
+- G-217 · S4 · zgłoszone · tools/osm-import · Bieg 2 i bieg przed bramą schodów zamkowych węższe niż w rzeczywistości
+- G-218 · S4 · zgłoszone · tools/osm-import · Pas bez nawierzchni między brukiem Placu Zamkowego a stopą schodów zamkowych
+- G-221 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Kamienica przy Archidiakońskiej w66293533 bez żadnych drzwi
+- G-227 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Grodzka 7 (Warsztaty Kultury) r3119721 bez żadnych drzwi po G-197
+- G-228 · S4 · zgłoszone · tools/osm-import, packages/core (kontra… · Stopnie sąsiednich pasów jednego biegu na różnej wysokości
+- G-229 · S4 · zgłoszone · packages/engine (terrain), tools/osm-im… · Krótkie biegi schodów z OSM leżą płasko na wygładzonym terenie
+- G-234 · S4 · zgłoszone · tools/osm-import (ground, model), tools… · Pasy schodów ucięte brzegiem chunka: klin rysowany w poprzek albo niewidoczny
+- G-235 · S3 · zgłoszone · tools/osm-import · Dzwonnica kościoła św. Mikołaja z wysokości domyślnej, wysokość bez źródła
+- G-237 · S4 · zgłoszone · tools/osm-import (ground) · Schody bez `width` z OSM rysowane na 3 m: nachodzą na siebie na zakrętach i wch…
+- G-238 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Niższe części kościoła w jednym obrysie stoją na wysokości nawy
+- G-241 · S4 · zgłoszone · packages/sim, packages/persistence · Obaleni albo zabici takedownem przechodnie bez klucza mogą ginąć przy zapisie (…
+- G-245 · S4 · zgłoszone · packages/engine (renderer/mapcity), too… · Wieże z OSM z rzędami świecących okien co ok. 8 m zamiast strzelnic i otworów d…
+- G-247 · S4 · zgłoszone · tools/i18n-scan · Skan i18n nie widzi tekstu w propsach, stałych i `toast`
+- G-250 · S4 · zgłoszone · tools (city_vehicles), packages/engine… · Pojazdy z paczki CC-BY bez przednich świateł, koła `-lite` stopione, NaN w UV p…
+- G-257 · S4 · zgłoszone · tools/osm-import (dane `data/osm`) · Obrys cerkwi św. Jozafata (nawa i wieża) w OSM ok. 0,9 m na północ od rzeczywis…
+- G-260 · S4 · zgłoszone · packages/sim (AI, streaming) · Po zapisie przy przypiętym, zaalarmowanym strażniku i odejściu 600 m `ai.lost`…
+- G-261 · S4 · zgłoszone · packages/sim (content/lublin) · Żaden test nie pilnuje Rynku poza obrysem Trybunału przy wykopie Trasy Podziemn…
+- G-262 · S4 · zgłoszone · tools/osm-import (props) · Postać z kolejki do straganu pod wiaduktem Zamkowej stoi na pomoście, 2,75 m na…
+- G-265 · S4 · zgłoszone · tools/osm-import (props) · Reguła G-259 zdejmuje zwykłą latarnię przy stylizowanej, która potem odpada
+- G-267 · S4 · ? kontrola w main (#1153,… · tools/osm-import (props), tools/glitch-… · Latarenki pastorałów wchodzą w korony drzew
+- G-269 · S4 · zgłoszone · packages/engine (npr, renderer), packag… · Neony we wnętrzach kliniki i Neon Koi świecą przez ściany na ulicę
+- G-271 · S4 · zgłoszone · tools/osm-import · Obrys Starego Miasta `OLD_TOWN_RING` odcina pierzeje wewnątrz murów (Rynek 3–5,…
+- G-272 · S4 · zgłoszone · packages/engine (renderer/mapcity); ewe… · Miedziane zwieńczenia wież (`building:colour=green`) rysowane miętowym tynkiem
+- G-273 · S4 · zgłoszone · packages/sim (content/lublin decks, wor… · Kroki wyższe niż STEP_HEIGHT na biegu w56965515 po G-255; SEAM_STEP bez testu
+- G-276 · S4 · zgłoszone · packages/engine (rooms, npr) · Na WebGL1 wnętrze pokoju kapsułowego prawie czarne
+- G-277 · S4 · zgłoszone · tools/osm-import (ground), packages/eng… · Pasy bez nawierzchni w bruku (rynsztok/dziura ok. 0,2–0,3 m)
+- G-290 · S4 · zgłoszone · packages/sim (world/disguise.ts) · Strażnicy liczą obecność w strefie w mundurze jako czyn zabroniony mimo znanego…
+- G-291 · S3 · zgłoszone · packages/sim (world/hitscan) i packages… · Kamera i start strzału TPP w bryle ściany przy ramieniu dociśniętym do ściany
+- G-292 · S4 · zgłoszone · packages/sim/src/systems/ai (steering) · Pole nawigacji prowadzi NPC wzdłuż stóp krawędzi niskiego pomostu Mełgiewskiej,…
+- G-296 · S4 · zgłoszone · tools/osm-import (pomosty mostów) · Pomost kładki podzamcze-2-0 kończy się na szwie z = 160 bez ciągu w chunku obok
+- G-300 · S4 · zgłoszone · packages/engine (mapcity/ground-plan) i… · Rysowany bruk odbiega od `surfaceY` o kilka cm na wygiętym terenie
+- G-302 · S4 · zgłoszone · packages/engine (test alchemii) · Test kolizji hali Alchemii pomija pionowe ściany
+- G-303 · S4 · zgłoszone · packages/engine (renderer, two-hand-hol… · Chwyt oburęczny: płytkie przenikania w przysiadzie i skoki przy drabinie
+- G-309 · S3 · zgłoszone · packages/engine/src/camera · FPP w połowie drabiny: kadr w całości wypełnia szczebel, dłoni nie widać
+- G-311 · S3 · zgłoszone · packages/sim i packages/core (kontrakt… · Rozglądanie się na drabinie obraca ciało dowolnie, także plecami do szczebli
+- G-312 · S3 · zgłoszone · packages/sim (ruch, drabiny) · Drabina łapie tylko przy kącie podejścia do 52°; na wprost z 0,6 m już nie łapie
+- G-319 · S4 · zgłoszone · packages/sim (`content/metro.ts`), tool… · Łamane linii metra na mapie przechodzą pod zwykłymi budynkami, a skan nie widzi…
+- G-324 · S4 · zgłoszone · packages/engine (mapcity/ground-plan, c… · Chunk terenu z siatką 4 m nie zgadza się z siatką drapowania bruku 2,5 m
+- G-328 · S3 · częściowo · packages/sim/src/systems/ai (civilian-a… · Cywil uciekający w ślepy zaułek biega w miejscu w promieniu ucieczki
+- G-329 · S4 · częściowo · packages/sim/src/systems/ai · Cywil 294 (koi-regular-2) drga w miejscu podczas paniki po strzałach
+- G-339 · S4 · zgłoszone · packages/sim (content/lublin decks, ter… · Uskok na końcach pomostów: pomost poziomy w poprzek, droga obok na terenie (T-1…
+- G-348 · S4 · zgłoszone · e2e (QA), packages/app (`GpuPacer`) · Długi przebieg e2e z modelami pod SwiftShaderem rośnie do 6–7 GB i kończy się O…
+- G-353 · S4 · zgłoszone · packages/engine (`ground-plan.ts`), too… · Plac `square` przy jezdni bez krawężnika i kratek (T-176)
+- G-354 · S4 · zgłoszone · packages/engine (`weapon-mount`) · Schowana pałka przenika brzeg spódnicy modelu VRM
+- G-360 · S3 · zgłoszone · packages/sim (nawigacja, `systems/ai`) · Nawigacja AI przepuszcza krawędź pomostu ze stopniem 0,25–0,45 m, a ruch postac…
+- G-362 · S4 · zgłoszone · tools/osm-import (`bridge-ends.ts`, wys… · Pomost mostu Lutosławskiego 0,9 m za nisko na zachodnim końcu; plac przed nim o…
+- G-364 · S4 · zgłoszone · packages/sim (`systems/ai`) · Cywil napiera w miejscu na stojącą postać, bo sonda ucieczki nie widzi postaci
+- G-365 · S4 · zgłoszone · packages/sim (`content/metro.ts`); prze… · Wyjście pawilonu metra `targ` A prowadzi na rabatę zamiast na bruk (T-158)
+- G-367 · S4 · zgłoszone · packages/engine (`renderer/metro`, cien… · Jasna „piła” pod stropem przejścia z hali na peron metra
+- G-369 · S4 · zgłoszone · packages/sim/src/systems/ai (civilian-a… · Cywil biega w kieszeni ok. 0,9 m przy graczu 1 m i drga w miejscu w pościgu 4 m…
+- G-378 · S4 · zgłoszone · packages/sim (`world/nav.ts`, `steering… · Graf poziomów łączy węzły tylko prostą: ścigający bez prostej do drzwi albo nar…
+- G-379 · S4 · zgłoszone · packages/sim (treść windy targu), G-372… · Winda targu: gracz staje na zamkniętej bramce 1,1 m i podciąga się na ściany sz…
+- G-384 · S4 · zgłoszone · packages/sim (`content/alchemia-lift.ts… · Winda Alchemii: z północnej połowy klatki na górze żaden przycisk nie jest w za…
+- G-385 · S4 · zgłoszone · packages/sim (walka, raycast) · Strzelec 15 m niżej o dwa biegi schodów metra nigdy nie trafia (shinsekai A, do…
+- G-389 · S4 · zgłoszone · packages/engine (`input`), packages/app… · Wariant A strzału jednym kciukiem: celowanie z ● nie kasuje zatrzaśniętego spri…
+- G-392 · S4 · zgłoszone · packages/sim (`content/lublin/basins.ts… · Cembrowiny fontann 0,46–0,66 m nad brukiem: krok „na kamień i do wody” nie dzia…
+- G-393 · S4 · zgłoszone · packages/sim (movement-system) · Czubek dachu podzamcze 591: gracz spada 22 m przez widoczny płaski dach
+- G-394 · S4 · zgłoszone · packages/core (items, shop) · Epicki lub legendarny wpis o stałej rzadkości w sklepie albo tabeli łupu wypada…
+- G-395 · S4 · zgłoszone · tools/osm-import (`building-tags.ts`, `… · Wiaty przystankowe z OSM jako zamknięte garaże (T-187)
+- G-397 · S4 · zgłoszone · packages/sim (systems/ai, content Alche… · Taras Alchemii to strefa bez walki przy zasadzce Kagami
+- G-398 · S4 · zgłoszone · packages/sim (content), packages/narrat… · Haki `hook_retrieve_2` i `hook_protect_2` obiecują widok z tarasu, którego ekra…
+- G-399 · S4 · zgłoszone · packages/sim (content kontraktów) · Dostawa Kaito→Hana: limity 50/65/80 s liczone na dawną trasę, haki przy kładce…
+- G-402 · S4 · zgłoszone · packages/engine (input) · `PAD_DEADZONE_RANGE` w engine to martwa kopia zakresu z ui, a `shapeStick` nie…
+- G-403 · S4 · zgłoszone · packages/ui · `ghost-click.test.tsx`: timer odpala się po rozebraniu jsdom pod obciążeniem
+- G-404 · S4 · zgłoszone · packages/engine (mapcity), tools/glitch… · Końce pomostów: kawałek pomostu i kawałek terenu pokrywają się z różnicą ok. 0,…
+- G-405 · S4 · zgłoszone · packages/engine (mapcity), tools/glitch… · Krawężniki: pasek na `h()+0,164` zamiast przy płytach `drapeY+0,16`, bez kontro…
+- G-406 · S4 · zgłoszone · tools/osm-import · Rynek jako mozaika kostki i płyt; kostka na 11 skrzyżowaniach wbrew bliższej os…
+- G-407 · S4 · zgłoszone · packages/app (testy), docs · Wspomaganie pada bez testu sesji i bez opisu w ADR i changelogu
+- G-408 · S4 · zgłoszone · packages/ui (touch), packages/app · Przyciski dotykowe nie filtrują `pointerType`; `aimTargets` liczone co krok tak…
+- G-411 · S4 · zgłoszone · packages/ui (icons, trade) · Ikony 9 mm i 5.56 w ładownicy na telefonie prawie nieodróżnialne; linie „Sprzed…
+- G-412 · S4 · zgłoszone · packages/sim (world/ground) · `rayHit`: koszt `cutEntry` także w chunkach bez szybów (+19%); promień z krypty…
+- G-413 · S4 · zgłoszone · packages/sim, packages/core · Resztki po ADR-0059 etap 5: nieaktualne komentarze testów, martwa stała, brak t…
+- G-414 · S4 · zgłoszone · packages/sim (content) · Skrytka `stash:kanal-alley` (459,5; −99) leży w dzielnicy `shinsekai-7`, nie w…
+- G-415 · S3 · zgłoszone · packages/sim (`world/nav.ts`, AI strzel… · Strzelec nie strzela do gracza przykucniętego za krawędzią osłony, stoi do `GIV…
+- G-416 · S4 · zgłoszone · packages/sim (`world/nav.ts`, content d… · `routeAcrossLevels` oscyluje na granicy `ARRIVE`, gdy cel stoi na biegu schodów…
+- G-417 · S4 · zgłoszone · tools/glitch-scan, packages/sim (world/… · `memoAt` w `cable-spans.ts` trzyma ok. 135 MB sterty do końca pliku skanu; pozo…
+- G-418 · S4 · zgłoszone · packages/core (items/loot), testy balan… · Synapse booster (900 €$) w tabeli Tessenu podnosi wartość worka strażnika poza…
+- G-419 · S4 · zgłoszone · packages/app, packages/ui · Po ADR-0073 etap 2: brak testu sesji ikon w pasku broni, mały zapas kontrastu w…
+- G-424 · S4 · zgłoszone · packages/persistence (migrations) · Zapis v30 z ogłuszonym wrogiem: migracja 30→31 nie stawia `fought` na ciałach
+- G-425 · S4 · zgłoszone · e2e, packages/core (items) · Spec `touch-layout` nie sprawdza sklepu kliniki na telefonie; `clampItemLevel(N…
+- G-426 · S4 · zgłoszone · packages/ui (inventory) · Aktywna broń rzadkości niezwykłej ma ramkę w kolorze paska aktywnej; na telefon…
+- G-429 · S4 · zgłoszone · tools/osm-import · `place=square` rysuje drugą identyczną kostkę placu (T-200)
+- G-430 · S4 · zgłoszone · tools/osm-import, packages/engine (mapc… · Pierścienie kostki triangulowane jak pełna tarcza (T-201)
+- G-431 · S4 · zgłoszone · tools/osm-import (ground) · Szew gołego terenu na granicach chunków przy trawnikach (poza placami)
+- G-432 · S4 · zgłoszone · tools/glitch-scan, e2e · Kontrola `pad-unregistered` sprawdza tylko format `T-NNN`, nie istnienie wiersz…
+- G-435 · S4 · zgłoszone · packages/app (settings), packages/engin… · Zapisane ustawienia z K przypisanym do sterowania zostają (`sanitizeBindings` n…
+- G-437 · S4 · zgłoszone · packages/sim (progression), packages/ui… · Po awansie maks. zdrowie rośnie, a zdrowie nie: blok HUD widoczny do leczenia;…
+- G-438 · S4 · zgłoszone · tools/osm-import · Goły teren w podwórku-wcięciu domu w69672561 za Sądem na Placu Czechowicza
+- G-439 · S4 · zgłoszone · tools/osm-import · Goły teren na zachód od domu w69672561 przy Placu Czechowicza
+- G-441 · S4 · zgłoszone · tools/osm-import (props), packages/engi… · Iglaki z OSM rysowane jako drzewa liściaste (T-212)
+- G-442 · S4 · zgłoszone · tools/osm-import · Drzewa poza NMPT bez wysokości z tagu `height` (T-214)
+- G-443 · S4 · zgłoszone · packages/engine (renderer/mapcity), too… · Pnie starych dębów o ok. 40% za grube (T-215)
+- G-446 · S4 · zgłoszone · packages/sim (content, pady), tools/gli… · Starsze pady zmieniają teren na drogach i chodnikach (`pad-on-road` baza 8; T-0…
+- G-448 · S4 · zgłoszone · packages/sim (traffic) · `traffic.test.ts` „takes turns at crossings by the market” przekracza 5 s pod o…
+- G-452 · S4 · zgłoszone · tools/osm-import (buildings) · Szczeliny 1–15 cm między przylegającymi budynkami z OSM (T-223)
+- G-453 · S4 · zgłoszone · packages/ui (HUD, skan) · Karta skanu na telefonie zasłania cel misji
+- G-454 · S4 · zgłoszone · e2e (QA), packages/app (input) · E2E: `step` przy zamrożonej symulacji nie przesuwa gracza z wciśniętym drążkiem
+- G-455 · S4 · zgłoszone · packages/sim (crime-system) · Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 za…
+- G-456 · S4 · zgłoszone · packages/sim (AI, treść Alchemii), pack… · Napad `raid_east` w `m4-contracts` zależy od kolejności id encji
+- G-462 · S4 · zgłoszone · tools/osm-import, packages/engine (mapc… · Inne ruiny z OSM rysowane jak budynki
+- G-463 · S4 · zgłoszone · packages/sim (test) · Złote hashe nie obejmują XP zleceń, premii za brak wykrycia i wrogów powyżej po…
+- G-464 · S4 · zgłoszone · packages/sim (test) · Model przejścia testu balansu powiela logikę gry
+- G-467 · S4 · zgłoszone · packages/sim (Alchemia), tools/glitch-s… · Chodnik przy Arkadach nie do przejścia bez skoku (T-218)
+- G-468 · S4 · zgłoszone · packages/engine (renderer) · Neon Hebi przy Arkadach czytany lustrzanie („ƎH”) z części ujęć
+- G-470 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Kostka do fasad Peowiaków dalej na zachód i po stronie południowej (T-225, T-22…
+- G-472 · S4 · zgłoszone · tools/osm-import (korekty) · Luki OSM przy Peowiaków: przesmyk z budynkiem i plac (T-227, T-229)
+- G-473 · S4 · zgłoszone · packages/ui (HUD) · Na telefonie dwa toasty naraz zasłaniają „Użyj” i skok
+- G-475 · S4 · zgłoszone · packages/ui (HUD) · Na telefonie toasty w rozmowie leżą na dwóch pierwszych opcjach koła dialogowego
+- G-476 · S4 · zgłoszone · packages/engine (renderer: modele posta… · Brak stałego testu, że zwykły glTF zachowuje kolory wierzchołków
+- G-478 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Murki `barrier=wall` przy deptakach nie mają bryły (T-234)
+- G-480 · S4 · zgłoszone · packages/engine (renderer) · Po podniesieniu ciała na ziemi zostaje ciemny przedmiot w miejscu głowy
+- G-481 · S4 · zgłoszone · packages/engine (renderer) · Postać zabita w skoku albo na drabinie leży w powietrzu
+- G-482 · S4 · zgłoszone · packages/engine (renderer), packages/co… · Z perkiem Quick Takedown klip duszenia urywa się w 60%
+- G-483 · S4 · zgłoszone · packages/engine (renderer) · Sonda ścian przy odkładaniu ciała może trafiać w teren na stoku
+- G-484 · S4 · zgłoszone · e2e (QA) · `npr-perf` „Rynek” przekracza 90 s przy load ok. 17
+- G-486 · S4 · zgłoszone · packages/sim · Odłożone ciało może spaść przez niską barierkę bez oparcia
+- G-487 · S4 · zgłoszone · packages/sim, packages/persistence · Ciało bez klucza zmienia wygląd po wczytaniu gry
+- G-491 · S4 · częściowo · packages/engine (renderer) · Auto na rampie P−1 pojawia się i znika na szczycie rampy
+- G-492 · S4 · zgłoszone · packages/sim · Auta w ruchu nie mają bryły w symulacji
+- G-493 · S4 · zgłoszone · packages/engine (renderer: toon-shader) · Magentowa klamra paska na `kaito.vrm`
+- G-496 · S4 · zgłoszone · packages/sim (AI, ruch) · Posiłki w dokach mogą stać w bryłach
+- G-498 · S4 · częściowo · tools/glitch-scan, packages/engine (ren… · Kontrola `underground-level-exit` liczy krawędzie grafu zamiast wyjść
+- G-499 · S4 · zgłoszone · packages/persistence · Migracja do v36 wskrzesza Sachiko z zapisu, w którym była martwa albo ranna
+- G-501 · S4 · zgłoszone · packages/engine (renderer) · Przebranie zdejmuje pożyczoną górę albo dół wariantu postaci
+- G-502 · S4 · zgłoszone · packages/sim (treść), tools/glitch-scan · Latarnia poety z `district-m0.ts` stoi w kamienicy w67498725
+- G-504 · S4 · zgłoszone · tools/osm-import (props), tools/glitch-… · Latarnie i słupy trakcji przebijają pomosty mostów Mełgiewskiej (T-240)
+- G-505 · S4 · zgłoszone · packages/engine (renderer) · Fartuch NPC ma postrzępiony kontur
+- G-508 · S3 · zgłoszone · tools/osm-import (teren), packages/engi… · Kanciaste górki terenu
+- G-515 · S4 · zgłoszone · packages/engine (renderer: pozy, modele) · Cywile w modelu VRoid trzymają lewą rękę przy twarzy bez parasola
+- G-516 · S4 · zgłoszone · packages/engine (renderer: pozy) · Spódnica Seki przebita w pozach siedzenia i snu
+- G-518 · S4 · zgłoszone · packages/sim (wymiary postaci), package… · Hina (dziecko) ma kolizję i strefę trafień dorosłego
+- G-519 · S4 · zgłoszone · tools/osm-import (props-decals-street),… · Kratki ściekowe i krawężnik przy kostce T-243 na KP, 3 Maja i Kołłątaja
+- G-520 · S4 · zgłoszone · tools/osm-import · Jezdnia 3 Maja i róg KP/3 Maja/Kołłątaja przesunięte na wschód (T-244)
+- G-523 · S4 · zgłoszone · tools/osm-import (teren NMT) · Dół 3,7 m w dziedzińcu pod w55897055 (krakowskie-0-1)
+- G-525 · S3 · zgłoszone · packages/sim · Objazd gracza przez auta ruchu nie zna ścian
+- G-526 · S4 · zgłoszone · packages/engine (renderer: światła punk… · Lampa hali Alchemii oświetla przez strop ściany brył na dachu
+- G-527 · S3 · zgłoszone · tools/osm-import (korekty) · Goła ziemia na podwórzach i przy gmachach Krakowskiego Przedmieścia wschód (kra…
+- G-533 · S4 · zgłoszone · packages/sim (ruch aut) · Auto rampy P−1 nie objeżdża gracza na dolnej połowie pasa w dół
+- G-534 · S4 · zgłoszone · packages/sim (ruch aut) · Auto pojawia się tuż przy graczu poza jego widokiem i go spycha
+- G-546 · S4 · zgłoszone · packages/engine (renderer: modele), pac… · Kurosawa nosi młodzieżową bluzę z kapturem zamiast garnituru
+- G-550 · S4 · zgłoszone · packages/engine (testy) · Nieudana asercja na teksturach w testach modeli kończy worker vitest brakiem pa…
+- G-555 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Import nie rysuje obszarów `highway=service` z `area=yes`
+- G-565 · S4 · zgłoszone · tools/osm-import (szerokość jezdni) · Jezdnia Ruskiej przy Szkolnej i przy Targu na Ruskiej węższa od prawdziwej
+- G-566 · S4 · zgłoszone · tools/osm-import (korekty budynków) · Wcięcie Nadstawnej 4 to w grze otwarte podwórze, a w rzeczywistości niski dach
+- G-576 · S4 · zgłoszone · packages/engine (renderer: modele) · `donorsOf` po `setManifest` wpisuje dawców starego manifestu
+- G-585 · S4 · zgłoszone · packages/engine (renderer: modele), too… · Na telefonie same pliki dawców ubrań przekraczają limit plików modeli
+- G-590 · S4 · zgłoszone · packages/engine (renderer: modele) · Na telefonie plik obsady spoza dawców nie czeka 30 s i pobiera się przy każdym…
+- G-591 · S4 · zgłoszone · packages/engine (renderer: modele) · `setManifest` z innym manifestem zostawia pliki starego w pamięci
+- G-595 · S3 · częściowo · packages/engine (renderer: pojazdy) · Cała flota zaparkowanych aut jest aktywna, gdy jej obrys zahacza o stożek widoku
+- G-622 · S4 · zgłoszone · packages/engine (renderer: modele) · Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
+- G-630 · S4 · zgłoszone · tools/osm-import · Budynki LoD1 dopasowane luźno (IoU 0,5–0,7) zostają przy starej wysokości
+- G-633 · S4 · zgłoszone · tools/osm-import, packages/engine (rece… · Klasztor Dominikanów: środek dachu 5 m nad LoD1
+- G-636 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Bariera leżąca na ścianie budynku liczy się w skanie jako wycięta
+- G-640 · S3 · zgłoszone · packages/sim (systems/ai) · Raster AI bierze koniec niskiego pomostu za płaski teren
+- G-641 · S4 · zgłoszone · packages/sim (systems/ai) · Po utknięciu ganger planuje z tego samego pola i bez kroku w bok
+- G-642 · S4 · zgłoszone · packages/sim (testy) · Testy AI teleportują gracza na y = 0 i zadają mu obrażenia od upadku
+- G-645 · S4 · zgłoszone · packages/sim (systems/ai) · Po wczytaniu zapisu wszystkie pościgi `wide` przebudowują rastry w jednym kroku
+- G-648 · S4 · zgłoszone · tools/osm-import · Budynek z relacji bierze użytek tylko z relacji, nie z obrysu
+- G-649 · S3 · zgłoszone · tools/osm-import · Mur oporowy i chodnik przy Podwalu przesunięte o 1,8–3 m na północ
+- G-650 · S4 · ? odblokowane (12.11: G-6… · packages/sim (tłum) · Dwie alejki przy Radziwiłłowskiej bez tras tłumu po G-613
+- G-652 · S4 · zgłoszone · tools/glitch-scan · `glitch-scan.test.ts` ma 2236 linii i rośnie
+- G-653 · S4 · zgłoszone · packages/sim (systems/ai) · Odcięty ganger na ulicy nie szuka drogi przez graf poziomów
+- G-656 · S4 · zgłoszone · packages/sim (tłum) · Alejka z donicami w krakowskie-1-1 zapada się w `unloop` i zostaje bez trasy
+- G-661 · S4 · zgłoszone · tools/osm-import · Goły plac na północ od VIVO
+- G-663 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Drogi `segregated=yes` za wąskie
+- G-666 · S4 · zgłoszone · packages/sim (systems/ai) · Pamięć pościgu `chase` nie jest czyszczona, gdy cel przejdzie przez barierę
+- G-668 · S4 · zgłoszone · tools/osm-import · Trawnik `T-246/trawnik-nadstawna-3` leży na dachu
+- G-669 · S4 · zgłoszone · tools/osm-import · `T-170/trawnik-pawilonow` sięga na kostkę z misami drzew
+- G-673 · S4 · zgłoszone · tools/glitch-scan · `added-grass-off-green` liczy cały obrys trawnika, nie widoczną trawę
+- G-676 · S4 · zgłoszone · tools/osm-import · Uskok 6,2 m między dachem VIVO a dachem garażu
+- G-679 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Trzy pary identycznych kawałków nawierzchni placów na Krakowskim
+- G-681 · S4 · zgłoszone · tools/osm-import · Linia środkowa Radziwiłłowskiej 0,2–1,5 m na południe od rzeczywistej
+- G-682 · S3 · potwierdzone · tools/osm-import · Goły teren na nawierzchni wzdłuż Królewskiej
+- G-683 · S4 · potwierdzone · packages/sim (`GATE_PASSAGES`), tools/g… · Wylot bramy poza osią frontu: Brama Krakowska i Wieża Trynitarska
+- G-687 · S4 · zgłoszone · packages/sim (systems/ai) · `startOf` wybiera komórkę za cienkim płotem
+- G-688 · S3 · zgłoszone · packages/sim (systems/ai) · Pierwszy krok pościgów i pierwszy krok po wczytaniu budują wszystko naraz
+- G-690 · S4 · zgłoszone · tools/osm-import · Siedem linii barier z OSM nieobecnych w grze; bramy 4 → 2 w stare-miasto-0-0
+- G-692 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Budynek z domyślną wysokością 13,2 m przy kalenicy LoD2 6 m (w67504382)
+- G-693 · S4 · zgłoszone · tools/osm-import · Lublinianka płaska na 19 m przy okapie LoD2 17,1 m
+- G-695 · S3 · zgłoszone · tools/osm-import, tools/gugik, tools/gl… · Okap od ulicy z najniższej połaci powłoki LoD2
+- G-696 · S4 · zgłoszone · tools/osm-import · Dachy LoD2: mansarda jako czterospadowy, pałace z kondygnacjami kamienic, Narut…
+- G-698 · S4 · zgłoszone · tools/osm-import, tools/gugik · Kuria Metropolitalna płasko na 13,1 m: LoD2 dzieli ją na dwa budynki
+- G-699 · S4 · zgłoszone · tools/osm-import (`ADDED_AREAS` albo ko… · Podjazd i taras przy Zamku węższe niż w Lublinie: goły teren między pasem drogi…
+- G-700 · S4 · zgłoszone · packages/sim (systems/ai) · Ganger w `seek` podchodzi do bariery na 0,4 m
+- G-701 · S4 · zgłoszone · packages/sim (systems/ai) · Przy cienkim płocie i murze ganger dalej stoi, czekając na plan
+- G-702 · S4 · zgłoszone · packages/sim (systems/ai), packages/per… · Wczytanie przy zaalarmowanym tłumie za płotem rozjeżdża się po ok. 95 krokach
+- G-706 · S4 · zgłoszone · packages/engine/src/renderer/mapcity (d… · Normalne nawierzchni przyciętej brzegiem mapy czytają teren 0 za brzegiem
+- G-722 · S4 · zgłoszone · tools/osm-import (test/city.ts), .github · Pamięć wygenerowanego miasta w CI nie trafia
+- G-723 · S3 · zgłoszone · packages/sim (traffic), tools/osm-impor… · Klasa: ruch aut odłożony (decyzja użytkownika 31.10, „samochody na później”)
+- G-724 · S4 · zgłoszone · tools/glitch-scan · Klasa: luki kontroli i testów skanu
+- G-725 · S4 · zgłoszone · tools/osm-import · Klasa: reguły importu bez skutku dziś (uśpione)
+- G-726 · S3 · zgłoszone · tools/osm-import (ADR-0077) · Klasa: goły teren komórek (podwórza, przedpola, szczeliny; ADR-0077)
+- G-727 · S3 · zgłoszone · tools/osm-import · Klasa: odłożone do poszerzania mapy
+- G-728 · S3 · zgłoszone · tools/osm-import (ground, `fitToKerb`,… · Klasa: szerokość jezdni i styk jezdnia–chodnik (krawężniki, szczeliny, wypełnie…
+- G-729 · S3 · odłożone · tools/osm-import (szyldy lokali, `venue… · Szyld Neon Koi wchodzi na szyld BANK POWSZEDNI
+- G-730 · S3 · odłożone · tools/osm-import (rozstawienie rekwizyt… · Rekwizyty przed Trybunałem Koronnym stoją w wejściu do budynku
+- G-732 · S3 · ? testy regresji w main (… · packages/engine (`activity-poses.ts`, m… · NPC w pozie siedzącej idzie, nogi niewidoczne
+- G-733 · S4 · zgłoszone · tools/osm-import (pole w danych ziemi),… · Ścieżki z `surface` asfalt, żwir lub grunt rysowane jako jasna kostka (T-282)
+- G-736 · S4 · ? część 1 scalona (13.11,… · packages/sim (content/lublin abutments) · Teren wystaje nad pomosty wiaduktów i przyczółków (860 próbek `ground-over-deck…
+- G-750 · S4 · zgłoszone · packages/engine (materiał postaci, wido… · Biały rękaw postaci w kadrze FPP przepala się w słońcu (1,3–1,6% dolnej połowy…
+- G-751 · S3 · zgłoszone · packages/sim (content/traffic, pasy) · Pasy przeciwne Ruska/Podzamcze nachodzą na siebie (0,3–2 m)
+- G-752 · S4 · zgłoszone · packages/sim (content/traffic) · Ciasna: dwa dostawczaki się nie mijają (pasy 2,2–2,5 m od siebie)
+- G-753 · S4 · zgłoszone · packages/sim (systems/traffic, skrzyżow… · Kolizje aut na przecięciu dróg przy Cerkiewnej (ok. 1098; 273)
+- G-774 · S4 · zgłoszone · tools/orto · Raster cover poszerza trawniki na sąsiedni bruk (wygładzanie 1,5 m) i klasyfiku…
+- G-779 · S4 · zgłoszone · tools/osm-import · Łaty G-760 mniejsze niż 0,5 m² odrzucane przez chunkGround
+- G-780 · S4 · zgłoszone · tools/osm-import · Goły klin przy końcu jednej jezdni na węźle innej drogi (97,9;98,4)
+- G-783 · S4 · zgłoszone · tools/osm-import · Dziury fill-gap na krawędziach chunków: obrys wypełnienia nie sięga za chunk
+- G-784 · S4 · zgłoszone · tools/osm-import · Romb gołego terenu w siodle trawnika i kostki
+- G-785 · S4 · zgłoszone · tools/osm-import · Trawnik poniżej 1 m² po przycięciu do kafli odrzucony, kostka zostawia dziurę n…
+- G-787 · S4 · zgłoszone · tools/orto (classify.ts) + tools/osm-im… · Patyna, plandeki i szklane dachy jako zieleń w komórkach z dwoma nalotami letni…
+- G-788 · S4 · zgłoszone · tools/orto, tools/osm-import · Przedpole kościoła św. Piotra: trawa i goły teren zamiast kostki pod przechylon…
+- G-789 · S4 · zgłoszone · tools/osm-import · Powtórzone identyczne kawałki placu w tabelach
+- G-790 · S4 · zgłoszone · tools/osm-import · Ciemny trójkąt i wyszczerbiony róg u podstawy biegu schodów (1009; 446..450)
+- G-791 · S4 · zgłoszone · tools/osm-import · Wejścia OSM bez drzwi na rysowanej ścianie (9 miejsc)
+- G-792 · S4 · zgłoszone · tools/osm-import · laidOf odwraca dziury pierścieni zmienionych w pierwszej fazie roundJoints
+- G-793 · S3 · zgłoszone · packages/engine (renderer) · Przycięcie przy zmianie dzielnicy: budowa kawałków miasta w jednej klatce
+- G-794 · S4 · zgłoszone · tools/osm-import · Linie pasa wchodzą w skrzyżowanie i przecinają linię zatrzymania
+- G-799 · S4 · zgłoszone · tools/osm-import (props-gen) · Hydranty nadziemne z OSM odpadają przy rozstawieniu (8 z 14)
+- G-805 · S4 · zgłoszone · tools/osm-import (props-lit), docs/worl… · Styl latarni: lamp-road na deptakach Śródmieścia, lamp-park przy peronach i na…
+- G-811 · S3 · zgłoszone · tools/osm-import, tools/orto · kerbFills pomija stronę zmierzonej drogi zostawioną przy szacunku
+- G-816 · S4 · ? część 1 naprawiona (#57… · tools/osm-import (props-lit) · Odcinek reguły lit bez stacji liczy się jako oświetlony; przebieg uzupełniający…
+- G-822 · S4 · zgłoszone · tools/osm-import, packages/sim · Pasy ruchu rozłożone równo na zmierzoną szerokość razem z zatoką
+- G-823 · S4 · zgłoszone · tools/osm-import · Zebry z węzłów: 132 na gałęzi PR 10 wobec 136 na main
+- G-824 · S4 · zgłoszone · tools/orto, tools/osm-import · Komórka canopyHard przy krawężniku dołączana do trawnika (lawn-on-leafoff-pavin…
+- G-826 · S3 · zgłoszone · tools/orto · Pokrycie ortofoto 2025-04 klasuje jasny asfalt jezdni jako paving
+- G-827 · S4 · zgłoszone · tools/osm-import (crown-trees.ts, crown… · Drzewa reguły koron: resztki po G-815 — dach garaży spoza OSM, drugie drzewo na…
+- G-829 · S4 · zgłoszone · tools/osm-import, packages/engine (mapc… · Granitowe słupki z OSM (material=granite) rysowane jako żeliwne
+- G-830 · S4 · ? nowy · tools/osm-import (Infra / Build) · Pl. Łokietka: wschodni rząd słupków (w1514057823) 0,4–0,5 m od rzędu z ortofoto…
+- G-831 · S4 · zgłoszone · tools/osm-import (props-kerb-bollards,… · Rząd słupków z łańcuchem przez stanowiska prostopadłe na Karmelickiej (strona z…
+- G-832 · S4 · zgłoszone · tools/osm-import (props-kerb-bollards,… · Fałszywe wyłączenia rzędu słupków przez cienie na ortofoto (zatoki G-820 P2)
+- G-833 · S4 · zgłoszone · tools/osm-import (props-rows, props-ker… · Łańcuch rzędu słupków kończy się na rogu placu zamiast zawinąć łuk
+- G-834 · S4 · zgłoszone · tools/osm-import (crown-trees) · Reguła okapu koron odrzuca prawdziwe drzewa przy ścianach
+- G-835 · S3 · ? nowy · tools/osm-import · Latarnie parkowe w korycie Bystrzycy
+- G-839 · S4 · ? nowy · tools/osm-import · Wyspa między łącznicą Ruskiej w216655518 a Lwowską to goła ziemia, na ortofoto…
+- G-842 · S4 · ? nowy · tools/osm-import (props-place) · Sygnalizatory na jezdni wewnątrz dużych skrzyżowań (square na asfalcie)
+- G-843 · S4 · ? nowy · tools/osm-import · Obrys zebry zachodzi pod chodnik
+- G-845 · S3 · ? nowy · tools/osm-import · Kliny wypełnień kerbFills na narożnikach dwóch ulic (krawężnik w Y)
+- G-847 · S4 · ? nowy · packages/engine/src/renderer/mapcity (s… · Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
+- G-848 · S4 · ? nowy · packages/sim · Sim STEP_RISE 0,16 poza normą stopnia 0,15
+- G-849 · S3 · ? nowy · packages/sim/src/content/lublin (sites.… · Schody zamkowe: pochyłe podesty i plac zamiast poziomych
+- G-850 · S3 · ? nowy · packages/engine/src/npr (toon-city.ts),… · Schody: stopnice ciemniejsze od granitu na ortofoto
+- G-851 · S4 · ? nowy · tools/osm-import · Szwy 0,1–0,25 m kerb-gap-bare na końcach pasów square po G-825
+- G-856 · S4 · ? nowy · packages/sim/src/content/tessen-w3 (sit… · Dołek między końcem muru nabrzeża W-3 a pokładem mostu Lutosławskiego
+- G-857 · S4 · ? nowy · tools/glitch-scan · crossing-shape-kerb liczy asfalt wlotu skrzyżowania i szwy jako brak krawężnika
+- G-858 · S4 · ? nowy · tools/osm-import · Wypełnienia gołej ziemi odrzucane przez crossesItself po cięciu
+- G-859 · S4 · ? nowy · tools/osm-import · Reguła gołej ziemi przy krawężniku zmienia trawę i square co <5 m
+- G-860 · S4 · ? nowy · tools/osm-import · Zygzak krawężnika 0,98 m przy zebrze łącznicy Ruskiej
+- G-861 · S4 · ? nowy · tools/osm-import · Kalinowszczyzna przy wylocie łącznicy w175886780 (2361,432): jezdnia gry ok. 3…
+- G-862 · S4 · ? nowy · tools/osm-import (kerb-fill.ts) · Resztki G-825: square przy zebrze łącznicy Ruskiej na zieleni, trawa zamiast sq…
+- G-869 · S4 · ? nowy · tools/osm-import (zebra-fit.ts) · crossing-shape-kerb przeczy kerb-jag przy skośnym krawężniku: zebra-prostokąt k…
+- G-871 · S4 · ? nowy · tools/osm-import · Front ulicy pieszej przechodzi przez mur OSM na podwórze przy Zielonej
+- G-879 · S4 · ? nowy · tools/osm-import · Uproszczenie obrysu budynku (0,3 m) zostawia gołe próbki między ścianą tablicy…
+- G-880 · S4 · ? nowy · vitest.config.ts, packages/engine/test · Robotniki vitest projektu shared dochodzą do ok. 1,8 GB sterty przy limicie Nod…
+- G-887 · S4 · zgłoszone · tools/osm-import · Szczeliny fill-gap wzdłuż północnej ściany bryły Karmelickiej 7
+- G-889 · S4 · odłożone · tools/osm-import · joinLoose dołącza do frontu deptaka wąskie pasy dowolnie daleko od osi (pas zie…
+- G-890 · S4 · zgłoszone · tools/osm-import · Plamka zieleni pokrycia przy krawężniku w kostce zostaje trawnikiem (T-285) i m…
+- G-924 · S3 · zgłoszone · packages/sim · Wejście ochrony (600; -8) w zamkniętej komórce: posiłki i oddział pościgu stoją
+- G-925 · S3 · zgłoszone · packages/sim/src/systems/ai · Szeroka droga pościgu nie planuje dla idącego spoza okna celu
+- G-927 · S3 · zgłoszone · packages/sim/src/systems/ai · Walka na ok. 20 m przebudowuje rastry okna bliskiego co kilka kroków (kroki 40-…
+- G-932 · S3 · zgłoszone · packages/sim/src/systems/ai · Technicy W-3 na zachodnim końcu hali kołyszą się albo stoją w panice
+- G-933 · S3 · zgłoszone · packages/sim · Zapis po końcu pościgu Tessen z żywym zaalarmowanym oddziałem rozjeżdża się po…
+- G-935 · S3 · zgłoszone · packages/sim/src/systems/ai · Patrol z trasą po tropie na innym poziomie nie wraca na trasę
+- G-947 · S3 · zgłoszone · packages/sim (content/lublin plan, lubl… · Ławki i pastorały planu na T0 przed Alchemią zdjęte przez bryły gry
+- G-949 · S4 · zgłoszone · packages/sim (content/lublin plan), too… · Automat planu na Placu Łokietka na drodze do Bramy Krakowskiej, niewidoczny dla…
+- G-950 · S3 · zgłoszone · packages/sim/src/systems/ai (pościg, na… · Szeroki raster pościgu liczony w całości w jednym kroku przy zmianie piętra
+- G-952 · S4 · zgłoszone · packages/sim (systems/traffic-system.ts) · Auto rampy szarpie po objechaniu gracza
+- G-954 · S4 · zgłoszone · packages/sim (systems/traffic-system.ts) · Auto ruchu hamuje przed ciałem nad lub pod pasem
+- G-955 · S4 · zgłoszone · packages/sim (content/lublin teren, alc… · Chodnik Lubartowskiej zapada się w przejście rampy E Alchemii
+- G-956 · S4 · zgłoszone · packages/sim (content/alchemia terraces… · Nierówne stopnie rampy E Alchemii
+- G-957 · S4 · zgłoszone · packages/sim (content/alchemia front-pl… · Donice przy filarach arkad na placu C5 bez bryły
+- G-984 · S3 · zgłoszone · tools/osm-import (streets/graph-bands) · Goły pas przed fasadami na południu Placu Łokietka po zwężeniu Królewskiej (T-3…
+- G-985 · S4 · zgłoszone · tools/osm-import (streets) · Kawałek trawy na płytach chodnika przy (336; −230)
+- G-986 · S4 · zgłoszone · tools/osm-import (props kerb rows) · Rząd słupków z łańcuchem przerwany na łuku narożnika Placu Wolności z Dolną Pan…
+- G-987 · S4 · zgłoszone · tools/osm-import (zebra-fit) · Zebra na Placu Łokietka 3 m zamiast 9 m
+- G-988 · S4 · zgłoszone · tools/osm-import (bare-cover, streets/g… · Plac z reguły gołej ziemi o 8 cm niżej od chodnika grafu przy zachodnim chodnik…
+- G-991 · S3 · zgłoszone · tools/osm-import (streets/abutment-join… · Uskok terenu za końcami pomostów mostów na Mełgiewskiej i Andersa (graf E4)
+- G-992 · S4 · zgłoszone · tools/osm-import (streets) · Przystanek przy Lubartowskiej (702; 692) na kawałku jezdni wypełnienia zamiast…
+- G-993 · S4 · zgłoszone · tools/osm-import (props-place) · Sygnalizatory reguły G-825 r3 przeskakują między narożnikami węzła, ok. 10 m od…
+- G-994 · S4 · zgłoszone · tools/osm-import · Wyspa malowana Ronda Dmowskiego jako chodnik z krawężnikiem
+- G-995 · S4 · zgłoszone · tools/osm-import (streets/graph-bands) · Opaska betonowa przy krawężniku ulic grafu leży jako trawnik
+- G-996 · S4 · zgłoszone · tools/osm-import (streets) · Łącznica Al. Solidarności w60149306 na czubku trawiastej wysepki
+- G-998 · S4 · zgłoszone · tools/osm-import (corrections, streets/… · Pas postojowy Placu Zamkowego pod chodnikiem grafu
+- G-1000 · S4 · zgłoszone · tools/osm-import (streets/graph-bands) · Kliny chodnika grafu na pasie wewnętrznym Ronda Mohyły
+- G-1001 · S4 · zgłoszone · tools/osm-import (streets/graph-bands) · Wyspa grafu przy (952; 458) jako trawnik na kostce chodnika
+- G-1002 · S4 · zgłoszone · tools/osm-import (props-place) · Słupki OSM 3 Maja na krawędzi jezdni po wyjątku T-380
+- G-1003 · S4 · zgłoszone · packages/sim/src/world · Postać z rozkładu w trakcie spadania: wczytana gra rozjeżdża się w pierwszym kr…
+- G-1007 · S3 · zgłoszone · packages/sim (content/traffic, traffic-… · Trasy 76 i 77 jadą czołowo po jednej linii na Ruskiej
+- G-1004 · S3 · zgłoszone · packages/sim (content/traffic) · Załamanie pasa trasy 69 na narożniku SW Ronda Dmowskiego
+- G-1005 · S4 · zgłoszone · packages/sim (systems/traffic) · Kolizje tras 69 i 64 przy (1095; 270)
+- G-1006 · S3 · zgłoszone · tools/osm-import · Wyjątki KERBS_CHECKED Dmowskiego i ul. Podzamcze ruszają obrysy 400 m dalej
+- G-1012 · S4 · zgłoszone · packages/app (rozruch), e2e (QA) · Lokalny podgląd gry pod SwiftShaderem często nie zgłasza gotowości (ready) w 15…
+- G-1014 · S3 · zgłoszone · packages/sim (content: market.ts, contr… · Ekipy zleceń pojawiają się przy graczu po przyjęciu i nie dają drogi cichej
+- G-1020 · S4 · zgłoszone · tools/osm-import (rozstawienie stojaków) · Trzy stojaki rowerowe stawiają rower 0,17–0,21 m od ściany
+- G-1021 · S4 · zgłoszone · packages/sim (content/alchemia/parking.… · Otwór schodów do P-2 jest dla auta gracza pełną podłogą fartucha P-1
+- G-1023 · S4 · zgłoszone · packages/sim (street-props.ts) albo pac… · Meble ulicy stoją pod nawierzchnią o SURFACE_LIFT, a prop-sunk mierzy bez podni…
+- G-1025 · S4 · zgłoszone · packages/sim (systems/traffic-system.ts) · Długi skaner (ponad ok. 16 s): auta poza wzrokiem co kilka sekund przeskakują R…
+- G-1026 · S4 · zgłoszone · packages/sim (systems/contract-plan.ts,… · Warunek zasadzki liczony w sim osobno od endsInAmbush w core
+- G-1027 · S4 · zgłoszone · tools/glitch-scan (test/bike-wheels.ts) · Kontrola bike-wheel-floating nie widzi zakopanych opon ani rowerów proceduralny…
+- G-1028 · S3 · zgłoszone · packages/sim (content/lublin/furniture.… · Meble i obiekty bez bryły kolizji: audyt całego miasta
+- G-1029 · S4 · zgłoszone · packages/sim (world/vehicle, content/al… · Auto gracza przy wschodniej ścianie rampy P-1 staje w otwartej części
+- G-1030 · S4 · zgłoszone · packages/sim (systems/crime-system.ts) · Cywile uciekają od strzału przez piętra i stropy
+- G-1031 · S3 · zgłoszone · packages/sim (world/vehicle) · Przewrócone auto bez styku kół przelatuje przez teren
+- G-1032 · S4 · zgłoszone · packages/sim (world/drive-surface.ts, t… · Auto gracza wjeżdża na kładkę Podzamcza i spada z jej boku
+- G-1033 · S4 · zgłoszone · packages/sim (world/vehicle/world-car.t… · catchFallen bez zapamiętanego miejsca stawia auto na najwyższym podłożu, pod mo…
+- G-1035 · S3 · zgłoszone · packages/sim (content/lublin/furniture.… · Krzewy, stojące figury i granitowe siedziska bez bryły
+- G-1036 · S3 · zgłoszone · packages/sim (content/lublin/furniture.… · Przystanki, potykacze, donice i ogródki kawiarni bez bryły
+- G-1037 · S4 · zgłoszone · packages/sim (furniture.ts, content/*-d… · Drobne meble i detal pomieszczeń bez bryły
+- G-1038 · S4 · zgłoszone · packages/sim (world/crew-arrival.ts, co… · Rajd na Oyajiego po limicie 45 s: gracz czekający przy schodach P0 i P1 ma kont…
+- G-1039 · S4 · zgłoszone · packages/core (world/weather.ts) · Pogoda: stany krótsze niż 10 minut gry ok. 1,3 razy na dobę
+- G-1040 · S3 · zgłoszone · tools/osm-import (plan rekwizytów) · Pomniki i rzeźby z OSM bez bryły w grze (m.in. Pomnik Matki Sybiraczki)
+- G-1041 · S4 · zgłoszone · packages/sim (systems/combat-system.ts) · Strzał z niskiej bryły (ławka, donica, skrzynia) nie liczy się jako z gruntu
+- G-1046 · S4 · zgłoszone · packages/app (sesja, metro) · Wczytanie zapisu z przejazdu metrem nie pokazuje wagonu
+- G-1051 · S4 · ? nowy · engine · Granitowe siedzisko: gracz stoi ok. 5 cm nad kamieniem po wskoczeniu (bryła 0,5…
+- G-1062 · S4 · zgłoszone · packages/engine (renderer/activity-pose… · Artyści i widzowie przed Centrum Kultury w pozach zastępczych, bez rekwizytów
+- G-1065 · S4 · ? nowy · packages/sim (movement-system pushOut) · Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
+- G-1067 · S4 · ? nowy · packages/sim (world/stage-tips.ts), ewe… · Datek przed Centrum Kultury odnawia się po wczytaniu gry: reputacja do kupienia
+- G-1068 · S4 · zgłoszone · tools/osm-import · Łańcuchy słupków w wylotach zebr szerszych w Lublinie niż w grze
+- G-1078 · S4 · zgłoszone · packages/sim (movement-system) · Rozpychanie przepycha przez cienką ścianę postać zaczynającą krok w klinie brył
+- G-1082 · S3 · zgłoszone · packages/sim (systems/traffic-system.ts) · Na wjeździe z Ruskiej na rondo Mohyły auto ronda i auto Ruskiej z pasa obok cze…
+- G-1085 · S3 · ? nowy · sim (world/vehicle) · Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
+- G-1086 · S4 · ? nowy · sim (world/vehicle) · Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
+- G-1087 · S4 · ? nowy · sim (world/vehicle) · Zapis w trakcie dojścia do auta gubi drogę i czekanie
+- G-1088 · S3 · ? nowy · sim · Seki przechodzi przez własne auto z fizyką
+- G-1089 · S4 · ? nowy · engine (renderer/clips) · Wysoki kierowca wyciągany z auta przebija dach o ok. 3 cm
+- G-1090 · S4 · ? nowy · engine (renderer) · Obrzeże drzwi na poziomym kołnierzu leży w płaszczyźnie ściany
+- G-1091 · S4 · ? nowy · sim (systems) · Napaść przy porwaniu auta liczy się przy naciśnięciu, a nie przy wyciąganiu kie…
+- G-1092 · S4 · ? nowy · sim (systems) · Po zabraniu skrzynki zlecenia może wrócić stary napis podpowiedzi
+- G-1094 · S3 · zgłoszone · engine (renderer/clips) · Wyciągany kierowca ma nogi pod ziemią przy upadku
+- G-1096 · S3 · zgłoszone · engine (renderer/clips) · Wsiadanie, wysiadanie i wyciąganie przebijają górę drzwi niskiego auta
+- G-1098 · S3 · ? nowe · sim (systems/ai, tłum tła) · Stojący przechodzień nie ustępuje biegnącemu, biegnący przenika przez niego
+- G-1099 · S4 · ? nowe · sim (bodies, armor-zones) · Strefa głowy gracza nad głową modelu Seki
+- G-1100 · S4 · ? nowe · engine (renderer) · Test seki-skirt w starej skali modelu 1,15
+- G-1101 · S4 · ? nowe · packages/engine/src/npr (toon-point-lig… · Światła targu dochodzą do pełni dopiero przy aucie przy dużej prędkości
+- G-1102 · S4 · ? nowe · tools/city_vehicle_livery.py, packages/… · Neon trolejbusu migocze z dalszych odległości
+- G-1103 · S4 · ? nowe · tools/city_vehicle_livery.py, Rendering… · Barwy trolejbusu odbiegają od zdjęcia wozu 4035
+- G-1104 · S3 · ? otwarte; czeka na źródł… · engine (renderer/mapcity, pojazdy), too… · Czarna płyta i trójkąty w kabinie auta sportowego (veh-koziol-hi)
+- G-1105 · S4 · ? otwarte · tools (wypiek aut), packages/app/public… · Końce zderzaków Porsche 930 kanciaste i jaśniejsze z boku
+- G-1106 · S3 · zgłoszone · tools (city_vehicles), packages/engine… · Zbliżenie veh-koziol-hi: kabina otwarta i podłoga za wysoko
+- G-1107 · S4 · ? otwarte · tools (city_vehicle_looks), engine · Czarna łata osłony przed tylnym kołem Porsche w zbliżeniu
+- G-1108 · S4 · ? otwarte · app · Powrót do tytułu w czasie jazdy metrem nie kończy jazdy
+- G-1109 · S4 · ? otwarte · tools/glitch-scan · Skan deck-paint numeruje grunty po liście, nie po id gry
+- G-1110 · S3 · ? otwarte · tools (city_qem, wypiek aut) · Wersja -lite Porsche 930 ma dziurę w burcie kierowcy (+x)
+- G-1111 · S4 · zgłoszone · sim (content/lublin/roads, worldGround) · Basen W-3: grunt jazdy to dno (-31,56 m), nie lustro wody (-30,6 m)
+- G-1112 · S3 · zgłoszone · sim (world/vehicle: step, suspension) · Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
+- G-1113 · S4 · zgłoszone · sim (world/vehicle: step, car-act) · Auto pod HELD pchnięte tyłem w dół zbocza jedzie wstecz na hamulcu do 20 m/s
+- G-1114 · S4 · zgłoszone · tools, engine · Radiowóz Tessenu w zbliżeniu -hi: refleksy szyb, kropki na progach i jaśniejsze…
+- G-1115 · S4 · częściowo · engine · Drony renderera liczą czas z zegara klatek, nie z zegara gry
+- G-1117 · S3 · ? nowe (do B3 albo osobno) · app (gps) · Cel bez drogi pieszo szukany od nowa co 4 m marszu, zalew strony rzeki 46–71 ms…
+- G-1118 · S3 · ? nowe · engine, app · Kabura nie wraca po wczytaniu zapisu
+- G-1121 · S4 · zgłoszone · e2e (QA), możliwa przyczyna w app (rozr… · beforeAll e2e z nową grą przekracza 90 s na wolnym runnerze CI
+- G-1123 · S4 · zgłoszone · sim (test) · Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
+- G-1124 · S4 · zgłoszone · engine mapcity (prop-lamp-mount.ts), si… · Latarnia drogowa na niskim murku stanęłaby jako pełny słup na koronie, bez fila…
+- G-1125 · S3 · zgłoszone · packages/engine (activity-rig.ts, activ… · Wysoki model postaci siedzi nad stołkiem, stopy w powietrzu
+- G-1127 · S4 · zgłoszone · packages/engine (renderer/metro-plan.ts… · Zapasowi pasażerowie metra bez ławki pod sobą
+- G-1128 · S4 · ? otwarty · Rendering / NPR (packages/engine/src/np… · Migawka NPR nie widzi odbicia sondy w kałużach
+- G-1130 · S3 · zgłoszone · packages/sim (run-over.ts, world-car.ts… · Auto podskakuje, gdy pod jego kołem pojawi się ciało
+- G-1131 · S4 · zgłoszone · packages/sim (world-car.ts, strike.ts) · Nadwozie przenika wstającego po potrąceniu
+- G-1132 · S4 · zgłoszone · packages/sim (strike.ts, stand-in.ts),… · Potrącony z tłumu zmienia wygląd w chwili uderzenia
+- G-1133 · S4 · ? nowy · core,sim · Nieaktualny komentarz o ragdollu etapu 2 w core i sim
+- G-1134 · S4 · ? nowy · sim,engine · Kierunek leżenia po potrąceniu sprzeczny z wleczeniem
+- G-1135 · S4 · ? nowy · engine · Ragdoll potrąconego zamrożony ponad budżet zostaje w pół siedzącej pozie
+- G-1136 · S4 · ? nowy · engine · Koszt promieni ścian ragdolla niezmierzony w scenie
+- G-1137 · S4 · ? nowy · engine · Ragdoll potrąconego: stopy, dłonie i głowa riga do 0,55 m od cząstek przy obroc…
+- G-1138 · S4 · ? nowy · engine · Ragdoll postaci poza zasięgiem rysowania nie znika i liczy się do budżetu
+- G-1139 · S4 · ? nowy · sim · Aktor kurosawa-zamkowa trzy razy w GAME_ACTORS w tym samym punkcie
+- G-1140 · S4 · ? nowy · engine · Deszcz: sprawdzenie dachów hal ok. 0,77 ms na klatkę
+- G-1142 · S3 · ? nowy · sim · Ruch uliczny staje za autem gracza zostawionym na pasie, nie wymija go
+- G-1144 · S3 · zgłoszone · sim · Auto ruchu po RESYNC ląduje na oczach gracza
+- G-1145 · S4 · zgłoszone · sim · Auto sąsiedniego pasa długo trzyma patrol poza ulicą i blokuje RESYNC
+- G-1146 · S4 · zgłoszone · sim · Radiowóz hover szerszy niż zasięg pasa przy furgonetkach
+- G-1148 · S4 · zgłoszone · sim · lazy-hot-readers nie łapie Proxy w tablicach sceny CK
+- G-1149 · S4 · zgłoszone · sim · lazy-hot-readers nie wykrywa rekordu lazyRecord w gorącej pętli
+- G-1150 · S4 · zgłoszone · sim · enterMapTiles: równoległe wywołanie kończy się sukcesem przed wejściem kafli i…
+- G-1151 · S4 · zgłoszone · tools · ci-scope nie puszcza smoke e2e przy zmianie ścieżki rozruchu w sim (@seki/sim/m…
+- G-1152 · S3 · zgłoszone · engine · Poza śmierci nie omija ścian
+- G-1153 · S3 · zgłoszone · engine · Stopy suną po ziemi w upadku z klipu śmierci po skróceniu bioder (DEATH_CARRY)
+- G-1156 · S4 · ? nowy · sim · Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
+- G-1159 · S4 · zgłoszone · sim · Trasy patroli Śródmieścia bez połączenia w grafie pasów
+- G-1160 · S4 · zgłoszone · sim · Radiowóz na wezwaniu blokuje pas na wąskiej ulicy
+- G-1161 · S4 · zgłoszone · sim · Przycięcie przy pierwszym wezwaniu Tessenu: budowa grafu pasów
+- G-1169 · S3 · zgłoszone · engine · Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
+- G-1170 · S4 · zgłoszone · sim · Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
+- G-1171 · S4 · zgłoszone · sim · Sortowanie w sim przez localeCompare zależy od ustawień regionalnych
+- G-1172 · S3 · zgłoszone · sim · Wybuch bez sprawcy w sabotage-loud zostawia stare lastHitBy
+- G-1173 · S4 · zgłoszone · engine · Sonda doorFaults nie sprawdza, czy drzwi niosą panel burty
+- G-1174 · S3 · zgłoszone · tools (city_vehicles, city_vehicle_door… · Drzwi Kozła GT (veh-koziol-hi): pasek nadwozia i szczeliny w otworze
+- G-1175 · S4 · zgłoszone · tools (city_vehicle_hover), packages/ap… · Drzwi nożycowe hovera Tessenu: paski i promienie przy dachu
+- G-1177 · S4 · zgłoszone · sim · Złoty hash determinizmu nie pilnuje fizyki aut
+- G-1178 · S4 · zgłoszone · sim · Kryty odcinek rampy P-1: punkt auta wyżej niż 2,7 m widzi taras nad stropem
+- G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
+- G-1180 · S3 · zgłoszone · sim · Auto jadące pełnym gazem wzdłuż ściany uskoku przewraca się co ok. 50 m
+- G-1181 · S3 · zgłoszone · sim · Miejsce obrotu auta (spotFor) nie widzi brył: przesuwa przez płoty, żywopłoty i…
+- G-1182 · S3 · zgłoszone · sim · Auto nad uskokiem zasypia zawieszone: na brzuchu na krawędzi albo przechylone o…
+- G-1183 · S3 · zgłoszone · sim · Opona z niezerowym kątem poślizgu przy prędkości bliskiej zera rozpędza auto be…
+- G-1184 · S4 · zgłoszone · engine (drones) · Test świateł drona przyjmuje pasek reklamy sterczący 12 cm z ekranu (wersja z p…
+- G-1186 · S4 · zgłoszone · engine (water), sim · Szew rzeki OSM z taflą basenu W-3 i ostra krawędź mgły nad lądem
+- G-1188 · S4 · ? nowy · sim · Auto ruchu stoi poza rozkładem, gdy gracz przy aucie na pasie patrzy pod prąd
+- G-1189 · S4 · zgłoszone · e2e · E2E: 25 wywołań newGame płaci ok. 60 s kliknięć za tłem tytułu i 30-40 s waitFo…
+- G-1190 · S4 · zgłoszone · engine · Rozruch gry pod SwiftShaderem: pierwsze długie zadanie 13-16 s, ok. 23 s kompil…
+- G-1192 · S4 · zgłoszone · engine · Gracz w kinie przed CK siedzi na stołku-skrzynce zamiast na leżaku
+- G-1193 · S4 · zgłoszone · engine · Stołek nazwanych postaci bez mebla to goły prostopadłościan
+- G-1207 · S4 · zgłoszone · sim · Ciało w podziemiu płycej niż ok. 1,8 m pod podłogą, którą widzą jego końce, dos…
+- G-1208 · S4 · zgłoszone · sim · Ciało leżące na bryle 0,6-1,2 m nieznanej gruntowi bierze wysokość końców z gru…
+- G-1211 · S3 · odłożone · sim · Po zapisie i wczytaniu w trakcie wezwania policji radiowozy po 120 krokach stoj…
+- G-1221 · S4 · w PR #1634 · sim · Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu…
+- G-1222 · S4 · w PR · sim · Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu ni…
+- G-1224 · S4 · zgłoszone · engine · Ragdoll bierze wyrzut z ostatniego ciosu części auta zamiast z launchT, więc ob…
+- G-1225 · S4 · zgłoszone · sim · Normalna koła z różnicy centralnej czyta krawędź stopnia jako zbocze 31 st.: au…
+- G-1228 · S4 · zgłoszone · sim · traffic-asked nie łapie nearCarLane czytającego tylko kafle pod punktem (W5b)
+- G-1234 · S4 · zgłoszone · persistence · Punkt styku koła nie trafia do zapisu: wczytanie gry w trakcie zjazdu auta z kr…
+- G-1235 · S3 · ? przyczyna ustalona (sam… · sim · Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce…
+- G-1237 · S4 · zgłoszone · sim · Auto na dachu na schodach skośnych do kursu zjeżdża kilka razy wolniej niż ze s…
+- G-1239 · S4 · zgłoszone · sim · Auto stojące na bloku traci udział kół w ciężarze bez ruchu i dostaje późny obr…
+- G-1240 · S4 · zgłoszone · sim · Porzucony van na tarce dostaje obrót za obrotem
+- G-1241 · S4 · zgłoszone · sim · Auto na hamulcu wsunięte w bryłę walczy z nią co krok: kotwica postoju ściąga j…
+- G-1242 · S4 · zgłoszone · sim · Auto postawione obrotem stoi trzymane także po krótkim gazie, z dala od miejsca…
+- G-1243 · S4 · zgłoszone · sim · Auto między dwiema ścianami bliższymi niż jego obrys drga: pchnięcie ścian zmie…
+- G-1244 · S4 · zgłoszone · sim · Auto na dachu na grzbiecie wzdłuż wąskiej alejki zostaje po obrocie w ścianach
+- G-1245 · S4 · zgłoszone · sim · Obrót przesuwa auto przez przerwę węższą od niego (ogrodzenie, rząd słupków): d…
+- G-1246 · S3 · ? nowy (k1617, 11.12) · Infra / Build (tools/orto) · orto:diff porównuje oba refy na kaflach bieżącego checkoutu (zmiana kafli daje…
+- G-1247 · S4 · zgłoszone · sim · Dodatnie przypadki stopy chodzącego (G-372) bez testu
+- G-1248 · S4 · zgłoszone · sim · Punkty toru potrąconego w bryle przy rampie P-1 i w W-3 przy spoczynku poza bry…
+- G-1249 · S4 · zgłoszone · sim · Podłoga rzutu pod pomostem mostu bez prześwitu pieszego (2 m) jest ścianą dla l…
+- G-1250 · S4 · zgłoszone · sim · Cios i zabranie prędkości przy zatrzymaniu ślizgu na skarpie (hitSteep) bez tes…
+- G-1251 · S4 · ? otwarte · sim · Lico portalu rampy P-1 od zewnątrz: prześwit nad rampą 2,151 m przy z 10,7
+- G-1252 · S4 · zgłoszone · sim · Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się…
+- G-1253 · S4 · zgłoszone · sim · Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią…
+- G-1254 · S4 · zgłoszone · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
+- G-1256 · S3 · zgłoszone · sim · Auto wciśnięte podłogą między dwa bloki przeskakuje 2-9 m w jednym kroku i lądu…
+- G-1257 · S4 · zgłoszone · engine · Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
+- G-1258 · S4 · zgłoszone · sim · Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast o…
+- G-1259 · S4 · zgłoszone · sim · bottomOut zakłada k12 > 0 dla kół osi bez testu; trolleybus tylna oś ma 0,5% za…
+- G-1261 · S3 · zgłoszone · infra · Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego:…
+- G-1262 · S3 · ? nowy · app · GPS czyta wysokość części chunka nad kaflem, którego CONTENT_REACH nie jest w p…
+- G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
+
+## Backlog „Następne”
+
+- 1. [1.12] Trasa „pierwsze 2 godziny gry”.
+- 2. [29.11, decyzja użytkownika] Pogoda etap 3: wpływ na rozgrywkę (ADR-0112).
+- 3. [30.11 i 26.11, decyzje użytkownika] Testy i CI.
+- 4. [29.11, decyzja użytkownika] Plac przed Centrum Kultury (ADR-0111), etap 2b2 i 3.
+- 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
+- 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
+
+## Decyzje (124: data · początek wpisu)
+
+- 26.11 · Tryb nocny 26.11 (prośba użytkownika)
+- 26.11 · Kurtka Hebi zostaje (26.11)
+- 12.11 · Kolejność 12.11
+- 12.11 · ADR-0078 przyjęty (12.11)
+- 12.11 · Wyrównanie do wzorców (12.11, przegląd repo)
+- 12.11 · Wzorce i standardy (12.11)
+- 11.11 · Budżet sceny `reference` (11.11)
+- 11.11 · Dane na rozszerzenie mapy (11.11)
+- 11.11 · Pokrycie mapy z danych (11.11, ADR-0077)
+- 11.11 · Porządek w dokumentach (11.11)
+- 8.11 · Brzeg mapy (8.11)
+- 8.11 · Liczba agentów (8.11)
+- 17.11 · Tryb nieobecności (15.11, 17.11)
+- 16.11 · Bramka czasu testów (16.11)
+- 16.11 · Przegląd antywzorców (16.11)
+- 7.11 · Oszczędzanie limitu (7.11)
+- 7.11 · Stały slot opiekuna mapy (7.11)
+- 5.11 · Priorytety slotów (decyzja użytkownika 5.11, wieczór).
+- 4.11 · Oszczędzanie limitów (decyzja użytkownika 4.11)
+- 1.11 · Kolejność: assety przed nowymi dzielnicami (decyzja użytkownika 1.11).
+- 31.10 · Decyzja użytkownika (31.10, 20:45): samochody na później
+- 1.11 · Strategia testów (decyzja użytkownika 1.11)
+- 2.11 · Zrzuty dla użytkownika (decyzja użytkownika 2.11)
+- 1.11 · Stały slot assetów (decyzja użytkownika 1.11)
+- 20.11 · Narzędzia wypieku (decyzja użytkownika 20.11)
+- 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
+- 9.12 · Górne światło drona (9.12).
+- 6.12 · Przewrócone auto (6.12)
+- 5.12 · Potrącenia pieszych z fizyką (5.12, ADR-0097 „Potrąceni piesi”, nowy ADR)
+- 5.12 · Generator scen w metrze (5.12)
+- 5.12 · Mapa całego Lublina: selekcja według skali (5.12, ADR-0115)
+- 5.12 · Zakłócenia interfejsu jak awaria w PodRcr (5.12)
+- 5.12 · Latarnia na murku (5.12)
+- 25.11 · Warstwa 2077 na zabytkach Starego Miasta (25.11)
+- 19.11 · Zasady lokacji (19.11)
+- 19.11 · Budżety trójkątów (19.11)
+- 20.11 · Komiksowy realizm (20.11)
+- 19.11 · Alchemia według planszy (19.11)
+- 23.11 · Historie i scenariusze wszystkich lokacji (23.11, noc)
+- 23.11 · Minimapa: piętra, sprzedawcy, POI (23.11)
+- 23.11 · Sprzedawcy (23.11)
+- 23.11 · Hook nowej siatki (23.11)
+- 23.11 · Scenariusze lokacji tła (23.11)
+- 24.11 · Szklane pawilony metra i Plac Zamkowy nocą (24.11)
+- 24.11 · Rekomendacje nocy 23/24.11 przyjęte (24.11)
+- 1.11 · Ustawienia domyślne (decyzja użytkownika 1.11)
+- 12.11 · Wspomaganie celowania a ganger idący po ofiarę (12.11)
+- 12.11 · Ślepe końce pasów aut (G-024, 12.11)
+- 12.11 · Plac Litewski (12.11)
+- 12.11 · Archiwum backlogu (12.11)
+- 12.11 · Kolejka 12.11 wieczór
+- 12.11 · Animacje ruchu (12.11)
+- 13.11 · Plac Litewski, fontanna (13.11)
+- 13.11 · Dziennik z HUD (13.11)
+- 13.11 · Animacje, źródło (13.11)
+- 13.11 · Krok 1.1 ADR-0077 (13.11)
+- 13.11 · Deterministyczność procesu (13.11)
+- 13.11 · Czekanie (13.11)
+- 13.11 · Ujednolicenie ulic i skanu (13.11)
+- 13.11 · ADR-0080 (13.11)
+- 13.11 · Mieszkańcy (13.11)
+- 13.11 · ADR-0081 (13.11)
+- 13.11 · Etap 2 ADR-0078 + G-744 (13.11)
+- 13.11 · Grafika (13.11)
+- 13.11 · Ręce FPP (13.11)
+- 13.11 · ADR-0077 krok 1.2 (13.11)
+- 13.11 · Alchemia (13.11)
+- 20.11 · Tryb pracy i kolejne prace (20.11 ok. 12:30)
+- 21.11 · Anteny dachowe i noc 21.11 (21.11 ok. 01:30)
+- 21.11 · Prędkość biegu (21.11 wieczór)
+- 22.11 · Dźwięki auta (22.11 w południe)
+- 22.11 · Zasady pomieszczeń (22.11 przed południem)
+- 22.11 · Karty pomieszczeń i Blender (22.11 ok. 01:30)
+- 22.11 · Wyposażenie wnętrz generatorem (22.11 po południu)
+- 26.11 · Jednolitość chodników (26.11 przed południem)
+- 26.11 · Zimne miasto w testach (26.11 przed południem)
+- 26.11 · Grunt ulic z grafu sieci (26.11 przed południem)
+- 26.11 · Źródła przed oceną wzrokową (26.11 po południu)
+- 26.11 · BDOT10k wygrywa zawsze (26.11 po południu)
+- 26.11 · Narożnik w kontroli jak w grafie (26.11 wieczorem)
+- 26.11 · Pasy ruchu z OSM (26.11 wieczorem)
+- 28.11 · Gra przed grafem ulic (28.11 przed południem)
+- 28.11 · Zadania poboczne najpierw planem (28.11 po południu)
+- 29.11 · Tryb nocny 29.11 (polecenie użytkownika ok. 00:30, „hook nocny”)
+- 29.11 · Treść „Wiernych hologramu” (29.11 noc, tryb nocny, decyzje rekomendowane)
+- 29.11 · Tablice pamięci bez strefy ADR-0074 §6 (29.11 rano)
+- 29.11 · Nazwane zieleńce na mapie miasta (29.11 rano, T-388)
+- 29.11 · Starcia zleceń (29.11 wieczorem, G-1014, ADR-0110)
+- 29.11 · Kucanie i bieg (29.11 wieczorem)
+- 29.11 · Pogoda (29.11 wieczorem, ADR-0112)
+- 29.11 · Jeden agent naraz (29.11 w nocy)
+- 29.11 · Plac przed Centrum Kultury (29.11 wieczorem, ADR-0111)
+- 30.11 · Szybsze iteracje (30.11 po południu)
+- 1.12 · Przegląd planu (1.12)
+- 1.12 · Osaczony przechodzień (1.12, ADR-0113)
+- 2.12 · Przełączenie ucieczki (2.12, ADR-0113)
+- 2.12 · Pogoda, etap 3 (2.12, ADR-0112)
+- 3.12 · Trudność walk aktu I (3.12, trasa „pierwsze 2 godziny”, T3 nr 2)
+- 3.12 · Pogoda, etap 3, drugi wpływ (3.12, ADR-0112)
+- 3.12 · G-1063, strona obejścia wroga (3.12)
+- 3.12 · Stojące figury jako osłona (3.12, G-1035)
+- 3.12 · Wzrost Seki i fotel auta (3.12)
+- 3.12 · Kierowcy aut ulicznych (3.12, ADR-0097, G-1093)
+- 4.12 · Nowe pojazdy z Dysku (4.12, ADR-0063)
+- 4.12 · Żuk w wersji Lublin 2077 (4.12)
+- 4.12 · Cały Lublin: surówka, krawędzie na końcu, najpierw skalowanie (4.12, ADR-0114)
+- 4.12 · Stały agent rozrostu Lublina (4.12)
+- 6.12 · Dwa agenty naraz (6.12)
+- 4.12 · Hovercar jako radiowóz Tessenu, lewitujący, z pościgiem (4.12)
+- 4.12 · Zbliżenia 12k także na telefonie (4.12)
+- 4.12 · Porsche 930 z cyberpunkowymi akcentami (4.12)
+- 4.12 · Datsun 240K na własnej bryle 1,63 m (4.12)
+- 4.12 · Zbliżenia aut do przejęcia: 12 tys. trójkątów i wyższa rozdzielczość (4.12)
+- 4.12 · Auta z Dysku przejmowalne, każde z własnym zbliżeniem (4.12, ADR-0058/0063)
+- 4.12 · Zaparkowane auta układane per kafel (4.12, ADR-0115 punkt 8)
+- 6.12 · Zasada śmierci postaci i ciał (6.12, zmienia ADR-0075 decyzja 3)
+- 6.12 · Patrole Tessenu przy ruchu „off” (6.12, G-1147, ADR-0116)
+- 6.12 · Zasada śmierci: odpowiedzi na pytania ADR-0119 (6.12)
+- 6.12 · Pierwsze auto to Kozioł GT; wypieki Porsche i Datsuna do powtórki (6.12, ADR-0058)
+- 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
+- 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
+- 12.12 · Praca autorów tańsza w tokenach (12.12)
+- 12.12 · Kontakt nadwozia auta z gruntem, ADR-0120 (12.12)
+- 12.12 · Kontekst agentów i głównej sesji, ADR-0121 (12.12)
+
+## Topografia (390: ID · miejsce · status)
+
+- T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
+- T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
+- T-003 · `CAR_WASH_AREA` (389..417, −44..−20), parking OSM w179269921 · celowe
+- T-004 · Stare Miasto, Trybunał (574..586, −66..−54) · celowe
+- T-005 · Plac Zamkowy (738, 282) · celowe do czasu danych
+- T-006 · Stare Miasto, Wieża Trynitarska w66286371 (591.3, −147.3) · poprawione
+- T-007 · Stare Miasto, Brama Krakowska r7224409 (472.6, −91.2) · poprawione
+- T-008 · Krakowskie, Ratusz (Urząd Miasta) w66264120 (416.1, −69.6), wieża (415.0, −79.3) · poprawione
+- T-009 · Stare Miasto, Archikatedra w66286341 (634.2, −183.8) · poprawione
+- T-010 · Stare Miasto, Bazylika Dominikanów w66286338 (731.1, −55.5) · poprawione
+- T-011 · Podzamcze, Grodzka 36a w66293355 (717.5, 162), przy Bramie Grodzkiej (714.2, 14… · poprawione
+- T-012 · Podzamcze, pas pod murami (Kowalska, Podwale, Grodzka 36a), x 520..760, z 160..… · celowe
+- T-013 · Stare Miasto, Jezuicka 3 w66286384 (478.7, −114.4) · poprawione
+- T-014 · Krakowskie, południowy brzeg danych z = −200: Teatr im. Osterwy w67508958 (118.… · poprawione
+- T-015 · Stare Miasto, Plac po Farze, fundamenty fary w173519315 (672.8, 43.2), oraz rui… · do poprawy
+- T-016 · Krakowskie i Stare Miasto, deptak: Krakowskie Przedmieście od x −87 do 439 (6 d… · celowe
+- T-017 · Krakowskie i Stare Miasto: ośmiobok Bramy Krakowskiej w617878341 (477.7, −89.2)… · poprawione
+- T-018 · Stare Miasto: Archikatedra w66286341 (634.2, −183.8), Bazylika Dominikanów w662… · poprawione
+- T-019 · Podzamcze: w1306000298 (650.3, 479.5) i w1306000299 (658.8, 503) · do poprawy
+- T-020 · Podzamcze, pawilon „Bona” w1236054202 (708.4, 166.8), przy Grodzkiej 36a · do poprawy
+- T-021 · Podzamcze, Aleja Tysiąclecia x 755..815 (z 330..360) · poprawione
+- T-022 · między Podzamczem (x ≤ 1120) a Nabrzeżem (x ≥ 2300) · celowe
+- T-023 · Podzamcze: wiadukt Zamkowej w232362907 (730..761, 154..186); Nabrzeże: mosty Me… · celowe do czasu modelu
+- T-024 · Podzamcze: Podwale w66318260 (747, 166), chodniki w56965511 (744, 163), w569655… · poprawione
+- T-025 · Podzamcze: perony dworca w458862470 (837, 386, 382 m²), cztery daszki Targu na… · poprawione na gałęzi `fix/g063-zadaszenia`
+- T-026 · Podzamcze: Targ na Ruskiej w182461192 (787, 561), Targ „Bazar” w67502759 (681,… · poprawione w PR #76
+- T-027 · Podzamcze: w73833875 (682.4, 512.6) i w1306000299 (658.8, 503) „Getto – drut ko… · poprawione
+- T-028 · Podzamcze, łuk kamienic Placu Zamkowego: w66322919, w66322923, w66322927, w6632… · celowe
+- T-029 · Nabrzeże, Karczma „Budzyń” w294483985 (2620.7, 368.2) · poprawione
+- T-030 · Podzamcze, Aleja Tysiąclecia w739432828 (894..930, 331..335) · celowe
+- T-031 · Podzamcze i Nabrzeże: sygnalizatory z OSM · celowe
+- T-032 · Stare Miasto, Brama Krakowska: ośmiobok w617878341 (477.7, −89.2) i hełm, przep… · (porządki kuratora 12.11) poprawione
+- T-033 · Stare Miasto, Brama Krakowska r7224409 (472.6, −91.2): przedbramie w617597406 i… · (porządki kuratora 12.11) poprawione
+- T-034 · Stare Miasto, Brama Krakowska, warstwa Lublin 2077 · celowe
+- T-035 · Stare Miasto, Jezuicka 3 w66286384 (478.7, −114.4), przylega do Bramy Krakowski… · celowe
+- T-036 · Stare Miasto, Wieża Trynitarska w66286371 (591.3, −147.3): ul. Gruella w2983070… · poprawione
+- T-037 · Krakowskie: Sąd Okręgowy w69672563, przejazd w343899807 (1.4, −96.1)…(−12.9, −9… · poprawione
+- T-038 · Krakowskie i Stare Miasto, Królewska: bramy w755152549 (488.6, −168.1, w6628638… · poprawione
+- T-039 · Stare Miasto, Rynek 5 w66293437: przejście w1222303436 (562.0, −29.1)…(548.2, −… · poprawione
+- T-040 · Podzamcze, brama Zamku w48500136, przejście w652347355 (852.0, 237.2)…(835.6, 2… · poprawione
+- T-041 · Podzamcze, w980143457 (771.1, 190.5), na ul. Zamkowej w154962966 (761..789, 186… · poprawione
+- T-042 · Krakowskie, Klasztor Kapucynów r5420680 (52.6, −84.6); Stare Miasto, Klasztor D… · do poprawy, S4
+- T-043 · brzegi mapy: Niecała 4 w232674407 (przejazd w1283047068, wylot z = 160,8), w128… · celowe
+- T-044 · Podzamcze i Nabrzeże, boczne ulice (OSM `residential`, `living_street`, `servic… · celowe
+- T-045 · Krakowskie i Stare Miasto, deptaki bez `width`: Krakowskie Przedmieście w177528… · do poprawy
+- T-046 · Stare Miasto: Podwale w40052391 i w305027452 (613..760, −220..−150); Krakowskie… · częściowo poprawione
+- T-047 · Podzamcze: w169832249 (627..653, 178..321, 223 m), `primary_link` w60149306 (51… · do poprawy
+- T-048 · place jako obszary: Plac Łokietka w177524462 (449, −104), Plac Ofiar Getta r231… · poprawione
+- T-049 · Stare Miasto, wschodni brzeg prostokąta x = 760: Podwale w305027452 od (760, −1… · do poprawy
+- T-050 · Podzamcze, ścieżki pod wzgórzem zamkowym: w65351909 (790..1019, 146..189), w569… · poprawione
+- T-051 · Krakowskie, myjnia `CAR_WASH_AREA` (389..417, −44..−20) na parkingu w179269921 · celowe
+- T-052 · całe miasto: jezdnie z `surface=paving_stones` (2,4 km: m.in. Peowiaków, Lubart… · do poprawy, S4
+- T-053 · Podzamcze, ul. Zamkowa w154962966 nad tunelem pieszym w66258159 (781.2, 198.8) · poprawione
+- T-054 · Krakowskie i Stare Miasto, Królewska: bramy w755152552 (481.3, −137.7), w755152… · poprawione
+- T-055 · Stare Miasto, Trasa Podziemna pod Trybunałem w66264159 (570..585.3, −64.8..−55.… · celowe
+- T-056 · Megawieże i megabloki poza danymi mapy (ADR-0051, ADR-0063, ADR-0067 wariant B)… · celowe
+- T-057 · Krakowskie, południowy brzeg z = −270 (G-052) · celowe
+- T-058 · narożnik prostokątów x od 460 do 760, z od −240 do −270 · do poprawy
+- T-059 · Krakowskie, Teatr Osterwy w67508958 (118.0, −205.7) · (porządki kuratora 12.11) częściowo poprawione
+- T-060 · Krakowskie, Brygidki w66264082: wieża w1090997970 (161, −229) · poprawione
+- T-061 · Krakowskie, pas z od −200 do −270 · do poprawy
+- T-062 · Nabrzeże: Łęczyńska w85717509 (2402..2658, −182..96), Montażowa w40052079 (2611… · do poprawy
+- T-063 · Stare Miasto: Podwale w40052391 (613..735, −220..−185); Krakowskie: Staszica w1… · do poprawy
+- T-064 · Krakowskie, Ratusz (Urząd Miasta, Plac Łokietka 1) w66264120 (416.1, −69.6) · (porządki kuratora 12.11) częściowo poprawione
+- T-065 · Krakowskie, Ratusz w66264120: ryzalit w619138853 (414.8, −79.4, 13 × 9 m) przy… · do poprawy
+- T-066 · Krakowskie i Stare Miasto: Ratusz w66264120 z częściami, Trybunał w66264159 (58… · do poprawy
+- T-067 · Krakowskie, Ratusz w66264120: fasada południowa od Placu Łokietka i Krakowskieg… · do poprawy
+- T-068 · Krakowskie: Kuratorium Oświaty w55897069 (−132.0, 74.5, 3 Maja 6); Urząd Miasta… · poprawione
+- T-069 · Krakowskie: Pedagogiczna Biblioteka Wojewódzka, punkt n10568650059 w obrysie w5… · poprawione
+- T-070 · Krakowskie, Poczta Główna, punkt n2526835832 w obrysie w69672579 (−45, −75; Kra… · do poprawy
+- T-071 · Gmachy publiczne bez tagów wysokości i dachu: Sąd Okręgowy w69672563 (−2, −103.… · do poprawy
+- T-072 · Sąsiedzi gmachów publicznych w Krakowskim: przy Sądzie Okręgowym w69672566 (2,9… · celowe
+- T-073 · Krakowskie, dom towarowy „Galeria Centrum PEDET” w67508935 (124.1, −128.1; Krak… · do poprawy
+- T-074 · Krakowskie, skwer Witkowskiego przed Pedetem: okrągły pawilon w665959137 (112.5… · poprawione
+- T-075 · Krakowskie, Plac Litewski: Pomnik Józefa Piłsudskiego n481952877 (−45.8, −13.3)… · do poprawy
+- T-076 · Krakowskie, Plac Litewski: fontanna multimedialna w503047621 (x −35..−4.7, z 18… · do poprawy
+- T-077 · Krakowskie: wrak (152.6, −50.9; bryła 1,9 × 1,25 × 4,5 m, od 23.11 model auta n… · celowe
+- T-078 · Stare Miasto, Grodzka 5a r18246401 (633, 8.9) · celowe
+- T-079 · Krakowskie, Peowiaków 6a w69672615 (37.2, −256.4) · do weryfikacji
+- T-080 · Stare Miasto, Podwale 3: w66293125 (główny) i w231832052 (746.2, −187.5); Nabrz… · do poprawy
+- T-081 · Podzamcze w73833938 (721.4, 427.3), w227679353 (595, 501.8), Ruska 6b w73824444… · do weryfikacji
+- T-082 · Stare Miasto, Brama Grodzka w232362876 (714,2, 141,3), przejazd (702, 128,4)→(7… · poprawione
+- T-083 · Brama Grodzka, front od Grodzkiej · kartusz, tablica i okna w etapie 2
+- T-084 · Brama Grodzka, front od Zamku · celowe
+- T-085 · Brama Grodzka, warstwa 2077 · celowe
+- T-086 · Brama Grodzka, przejazd (pomiar orientacyjny ±0,5 m) · poprawione
+- T-087 · Stare Miasto, Plac Zamkowy (712–762, 188–300); parkingi przy Lubartowskiej w522… · celowe
+- T-088 · Podzamcze, Cerkiewna: (908.8, 440.5), (912.2, 416.4), (910.8, 422.5); (911.8, 3… · poprawione
+- T-089 · Meble ADR-0058 etap 2: wózki z jedzeniem przy Targu na Ruskiej (750..837, 523..… · celowe
+- T-090 · Nabrzeże, park w154191322 (ok. 2480..2525, 100..140): `leisure=park` z zaroślam… · niezamierzone, do audytu Nabrzeża
+- T-093 · Podzamcze: postój taxi w471549002 i ścieżka w809962786 (928.6, 452.2), (922.9,… · poprawione
+- T-094 · Krakowskie, 3 Maja w40050974/w757848901 (x −116..−103, z −33..32) · poprawione
+- T-095 · Krakowskie, 3 Maja, przystanek „Plac Litewski 02” (słupek n836158674 (−100.3, 3… · do poprawy
+- T-096 · Stare Miasto, Grodzka (617.1, 25.8), n7168903380 · do poprawy
+- T-097 · Krakowskie i Podzamcze: 3 Maja (−87.1, −22.6), Lew Lwowski (774.1, 302.9), Czec… · GNŻ i AK-WiN celowe
+- T-098 · całe miasto: 9 murali, 5 mozaik i graffiti n11340871032 (`SKIPPED_ART`) · celowe
+- T-099 · Stare Miasto (485.6, 11.4), n9382021599 · do poprawy
+- T-100 · wolnostojące pomniki z grup `plaque`: Getto (66.7, 129.6), Popiełuszko (475.3,… · do poprawy
+- T-101 · Stare Miasto: przejazdy Bramy Krakowskiej (475,2; −90,1), Bramy Grodzkiej (713,… · poprawione
+- T-102 · Podzamcze: Kowalska w232362980 (683,7; 161,0), Ruska w1024029951 (953,1; 475,4)… · poprawione
+- T-103 · Krakowskie: Krakowskie Przedmieście w55897048 (x −145..−194, z −67..−70), Radzi… · poprawione
+- T-104 · Krakowskie, Radziwiłłowska: parkometr n9596788047, OSM (152,3; 84,4), w grze (1… · celowe
+- T-105 · Krakowskie (8): (−76,5; −71,9), (236,3; −73,2), (372,2; −167,8), (417,4; −111),… · celowe
+- T-106 · Podzamcze i Nabrzeże: zapas przy straganach: Ruska 20, Giełda na Kresowej 20, B… · celowe
+- T-107 · Podzamcze, Kowalska w232362980, x 644..668, z 146..156 · do poprawy
+- T-108 · Podzamcze, Kowalska: parkometr n9596788102 (679,6; 160,4) · do poprawy
+- T-109 · Drzwi na fasadach (ADR-0058 etap 9, PR #167), 179 w czterech dzielnicach (Krako… · celowe
+- T-110 · Stare Miasto: drzwi klatek Złota 6 w66293580 (667,7; −31,0) i Grodzkiej 7 (Wars… · poprawione
+- T-111 · Krakowskie: budynek z wejściem głównym OSM n12776690896 (−143,1; 32,2), `entran… · do poprawy
+- T-112 · Podzamcze, Zamek w48500136 (887,6; 234), fasada zachodnia x 836..854 od Placu Z… · do poprawy
+- T-113 · Podzamcze, schody z Placu Zamkowego na Wzgórze Zamkowe: biegi w1435832499, w130… · poprawione
+- T-114 · Podzamcze: Kaplica Trójcy w66258167 (941; 214,6), Donżon w450180469 (893,1; 214… · poprawione w #188
+- T-115 · Podzamcze, kandelabry schodów zamkowych: „dolne” (770,9; 224,3), (773,6; 211,8)… · do poprawy
+- T-116 · Podzamcze, reflektory Zamku z planu `zamek.floodlights`: (850,3; 222), (852,5;… · do poprawy
+- T-117 · Podzamcze, skarpy Wzgórza Zamkowego: północna x 840..1010, z 255..300 (do al. T… · do poprawy
+- T-118 · Podzamcze, pawilon „Wystawy okresowe” w1308022849 (872,4; 224,3) na Dziedzińcu… · do poprawy w etapie Z2 planu zamku
+- T-119 · Podzamcze, Kaplica Trójcy w66258167 (941; 214,6) · poprawione w #190
+- T-120 · Krakowskie, kościół Bernardynów (pw. Nawrócenia św. Pawła) w66330578 (364,7; −2… · do poprawy
+- T-121 · Kościoły z proceduralną wieżą (`roof-plan` `towerSpots`/`addTowers`) bez wieży… · do poprawy
+- T-122 · Kościoły z wysokością z wartości domyślnej (`source: default`, 4 kondygnacje i… · poprawione w #208
+- T-123 · Decale ADR-0058 etap 6 (PR #186) w czterech dzielnicach: graffiti 199 (Podzamcz… · celowe
+- T-124 · Krakowskie, Hotel Lublinianka r1071051 (Krakowskie Przedmieście 56), ściana od… · do poprawy
+- T-125 · Tabliczki adresowe na ścianie od innej ulicy niż `addr:street`: 8 z 18, np. Lub… · poprawione
+- T-126 · Podzamcze, schody zamkowe: bieg 2 w1305940836 (x 776,8..781,4, z 239..249 w grz… · do poprawy
+- T-127 · Podzamcze, kandelabr planu `zamek.stairs-lamps` (826,2; 235,8) · do poprawy
+- T-128 · Podzamcze, styk Placu Zamkowego ze stopą schodów: x ok. 759..765, z ok. 233..256 · do poprawy
+- T-129 · Podzamcze i Krakowskie: dzwonnica kościoła św. Mikołaja w680377807 (879,1; 545)… · Jozafat
+- T-130 · Stare Miasto: Grodzka 7, Warsztaty Kultury r3119721 (ok. 641; 21), pierzeje od… · do poprawy
+- T-131 · Podzamcze i Stare Miasto: schody z OSM `incline`, których teren gry wznosi się… · (porządki kuratora 12.11) częściowo poprawione
+- T-132 · Całe miasto: schody z OSM bez `width` (wszystkie 87 dróg `highway=steps` w wyci… · do poprawy
+- T-133 · Kościoły z niższymi częściami w jednym obrysie OSM: Świętego Ducha w66264126 (3… · do poprawy
+- T-134 · Budynki z OSM `building:material=brick`: Donżon w450180469 (893,1; 214,6), Basz… · poprawione
+- T-135 · Wieże z `tower: true` (#209, G-232): Donżon w450180469 (893,1; 214,6), Baszta G… · do poprawy
+- T-136 · Krakowskie, Pałac Lubomirskich w67508859 (55,8; 87,4): wieże w1002739983 (83,5;… · poprawione
+- T-137 · Krakowskie, przybudówka Pałacu Lubomirskich w232805924 (57,9; 74,3), przy fasad… · (porządki kuratora 12.11) poprawione
+- T-138 · Stare Miasto, Jezuicka 14 w66286373 (593,6; −131,9), pokój kapsułowy · celowe, wdrożone w #234
+- T-139 · Podzamcze, wiadukt Zamkowej w232362907 (751,27; 178,30), `stare-miasto-1-1` · do poprawy
+- T-140 · Krakowskie, pierzeja Krakowskiego Przedmieścia przy Placu Litewskim (x −87…130,… · poprawione
+- T-141 · Stare Miasto, Archidiakońska przy Placu po Farze: (653,9; 39,3) i (653,5; 46,6) · (porządki kuratora 12.11) poprawione
+- T-142 · Stare Miasto, obrys `OLD_TOWN_RING` (`tools/osm-import/src/old-town.ts`, #236,… · do poprawy
+- T-143 · Stare Miasto, Wieża Trynitarska (591,3; −147,3): części w618268118 (50–55 m) i… · do poprawy
+- T-144 · Podzamcze/Stare Miasto, wiadukt Zamkowej w232362907 przy schodach w56965515: pa… · poprawione
+- T-145 · Krakowskie, Plac Ofiar Getta, działka w1559354343 na stanowisku w1559354344, ch… · celowe
+- T-146 · Krakowskie, Stare Miasto, Podzamcze: słupy zejścia i wznoszenia niskich patroli… · celowe
+- T-147 · Podzamcze/Stare Miasto, wiadukt Zamkowej w232362907 przy schodach w56965515: wn… · celowe
+- T-148 · Całe miasto, linia metra na mapie (`METRO_TUNNEL`, ADR-0071 etap 1): Plac Litew… · celowe
+- T-149 · Stare Miasto, Bramowa (443; −94) → kiosk `kanal` (489,7; −76,3); Podzamcze, (68… · celowe tymczasowe
+- T-150 · Luka T-022, odcinek Plac Zamkowy – Nabrzeże `METRO_TUNNEL` (1120; 310) → (1700;… · poprawione
+- T-151 · Poza danymi, możliwa stacja „Ogród Saski” `METRO_PLANNED` (−810; 180), linia (2… · poprawione
+- T-152 · Poza danymi, możliwa stacja „Lublin Główny” `METRO_PLANNED` (560; −2030), odgał… · poprawione
+- T-153 · Luka T-022, możliwa stacja „Kalinowszczyzna” (1738; 386) · celowe
+- T-154 · Krakowskie, kiosk `shinsekai` (158,1; −57,9); Stare Miasto, kiosk `kanal` (489,… · poprawione
+- T-155 · Krakowskie, Plac Litewski: pawilon metra `shinsekai` A (74; 16,9), obrys x 70,4… · celowe
+- T-156 · Krakowskie, Plac Łokietka (w177524462): pawilon metra `kanal` A (433; −107), ob… · celowe
+- T-157 · Krakowskie, parking w173531008 przy Lubartowskiej (Plac Ofiar Getta): pawilon m… · celowe
+- T-158 · Podzamcze, Parking Zamek Lubelski w294103450: pawilon metra `targ` A (721,8; 28… · celowe
+- T-159 · Podzamcze, parking w175995587 między Dworcem Autobusowym w66264171 a al. Tysiąc… · celowe
+- T-160 · Nabrzeże, skarpa nad bulwarem (las w230881219): pawilon metra `doki` A (2527; 3… · celowe
+- T-161 · Krakowskie, Plac Litewski (76,9; 17,4); Podzamcze, Plac Zamkowy (719,1; 288,6) · celowe
+- T-162 · Podzamcze, plac przed Dworcem Autobusowym: x ok. 740–764, z ok. 370–377 (ok. 17… · poprawione
+- T-163 · Krakowskie, linia metra na mapie `METRO_TUNNEL` Plac Litewski – Brama Krakowska… · (porządki kuratora 12.11) poprawione
+- T-164 · Podzamcze, przy parkingu w175995587 (Dworzec Autobusowy): (a) x ok. 760–770, z… · poprawione
+- T-165 · Podzamcze, północna strona al. Tysiąclecia x ok. 640–790, z ok. 362–383 · do poprawy
+- T-166 · Nabrzeże i Podzamcze, końce pomostów: Mełgiewska (2456,5; 296,6), (2408,5; 280,… · do poprawy
+- T-167 · Nabrzeże, mosty Mełgiewskiej w172992144 (x 2407–2446, z 243–269, ok. 83 m²) i w… · poprawione
+- T-168 · Podzamcze, wokół Dworca Autobusowego w66264171: od północy x 785–797, z 422–430… · poprawione
+- T-169 · Podzamcze, zaplecze Novy w66264174: x ok. 726–756, z ok. 428–441 (ok. 270 m²) · poprawione
+- T-170 · Podzamcze, Dworzec Autobusowy: (a) peron pod zadaszeniem w458862470 na wschód o… · poprawione
+- T-171 · Nabrzeże, most Mełgiewskiej w50733068 (obrys w1123148474): krawędź jezdni od (2… · poprawione
+- T-172 · Podzamcze, przy parkingu w227698441 (Targ „Bazar”): (a) x 672–726, z 441–448; (… · poprawione
+- T-173 · Podzamcze, al. Tysiąclecia na wschód od T-165: x 806–872, z ok. 343–360 (ok. 47… · do poprawy
+- T-174 · Podzamcze, pas dzielący al. Tysiąclecia x 620–810 i dalej (ok. 250 m²) · do poprawy
+- T-175 · Podzamcze, wschodnia ściana Bazaru w67502759: x 716–721, z 389–413 (ok. 30–35 m… · poprawione
+- T-176 · Plac `square` przy jezdni bez krawężnika: północna krawędź al. Tysiąclecia (164… · do poprawy
+- T-177 · Nabrzeże, zachodni koniec mostu inż. Mariana Lutosławskiego w834402001, x 2436–… · do poprawy
+- T-178 · Podzamcze, Zamkowa w154962966 nad tunelem w66258159, pomost (787.9, 203.1)…(774… · celowe do czasu modelu
+- T-179 · Krakowskie, Plac Litewski, peron `shinsekai` A pod pawilonem (74; 16,9): podzie… · celowe
+- T-180 · Krakowskie i Stare Miasto, Plac Łokietka, peron `kanal` A pod pawilonem (433; −… · celowe
+- T-181 · Stare Miasto, Plac Łokietka: zachodni koniec odcinka toru peronu `kanal` A, x 4… · poprawione
+- T-182 · Podzamcze, Plac Zamkowy, peron `targ` A pod pawilonem (722; 286): podziemie x 7… · celowe
+- T-183 · Nabrzeże, peron `doki` A pod pawilonem (2527; 388): podziemie x 2505,3–2514,6,… · celowe
+- T-184 · Podzamcze, x 806,5–844, z 357–363,5 (98,5 m²) · poprawione
+- T-185 · Podzamcze, Dworzec, na wschód od x 870 do ok. 915, z 364,5–386 (ok. 630 m²) · poprawione
+- T-186 · Krakowskie (shinsekai-7), działka Alchemii: `HEBI_HOLLOW` x 436–449, z 86–101 (… · poprawione
+- T-187 · Podzamcze: wiaty przystankowe w672635872 (781; 365,1, 14 × 2 m), w672635873 (79… · do poprawy
+- T-188 · Krakowskie, oficyna w66286396 (454,8; 105,6), `building=outbuilding` z `ruins=y… · poprawione
+- T-189 · Stare Miasto, Rynek r2082677 (x 525..615, z −110..−30) · do poprawy
+- T-190 · całe miasto, 11 skrzyżowań deptaków i ścieżek, 91 m² (największe: Zamkowa × w13… · do poprawy
+- T-191 · Podzamcze, al. Tysiąclecia, północna strona, x 870–907, z 342,5–354 (267,6 m²) · do poprawy
+- T-192 · Podzamcze, Cerkiewna w739432830, x 910–920, z 346–373 · do poprawy
+- T-193 · Podzamcze, Dworzec, x 893,75–901,75, z 365,75–369,5 · do poprawy
+- T-194 · Krakowskie, Plac Litewski r7690183 (−105…121; −87…92) · poprawione
+- T-195 · Krakowskie, Plac Litewski, 100 drzew · poprawione
+- T-196 · Plac Litewski: dęby szypułkowe (−62,6; 42,3) n4934090623 i (−82,9; 44,1) n59758… · poprawione
+- T-197 · Krakowskie, Plac Czechowicza w69672575 (x 7–25, z −87…−68) · poprawione
+- T-198 · Plac Litewski, plac zabaw (−92; 67) · zamknięte jako błędna diagnoza
+- T-199 · Deptaki bez `width` buforowane na 8 m: Karmelicka w232805946 (322; 109), Szambe… · rozwiązane
+- T-200 · `place=square` jako druga identyczna kostka: r10460232 na r7690183, w505211284… · do poprawy
+- T-201 · Plac Krąpca (163,3; 57,3) i 13 innych · do poprawy
+- T-202 · Plac Litewski, granice chunków (z = −20, x = 20) · poprawione
+- T-203 · Krakowskie (89–106; −123) i (22–28; 124), 6 drzew przy elewacjach · celowe
+- T-204 · Plac Litewski (75,6; 58,7), (58,9; 6,7); Krakowskie (−66,4; −57,5), (102,6; 89,… · do poprawy
+- T-205 · Krakowskie, Alchemia, x 400–436, z 32–58 · celowe
+- T-206 · Krakowskie, Alchemia, linia siatki z 32, x 396–440 · celowe
+- T-207 · Krakowskie, Alchemia, plac przed frontem: x 412–444, z 56–76 (przejście 8 m na… · celowe
+- T-208 · Krakowskie, Alchemia, rampy T0 → T1 po bokach hali: zachodnia x 394–400, wschod… · celowe
+- T-209 · Krakowskie, Świętoduska przy Alchemii (x 392–404, z 56–80) · poprawione
+- T-210 · Krakowskie, Plac Czechowicza: przed Sądem Okręgowym w69672563 (x 2–20, z −104,7… · rozwiązane
+- T-211 · Krakowskie, ul. Kościuszki: zachód x 7,8–20,2, z −127,1…−184,6 (w69672561, w696… · rozwiązane
+- T-212 · Iglaki rysowane jako liściaste: Plac Wolności n12762997751 (256,9; −192) i n127… · do poprawy
+- T-213 · Plac Litewski (−25,5; −32,2) n5196773146 „Baobab”: topola czarna 10,3 m z NMPT · zgodne z NMPT, bez poprawki
+- T-214 · Nabrzeże (2592,6; 116) n1929177005, topola biała (pomnik przyrody) · do poprawy
+- T-215 · Pnie dębów Placu Litewskiego · do poprawy
+- T-216 · Mapa rodzajów drzew: `Salix` i `Populus alba` · celowe na dziś
+- T-217 · Krakowskie, Alchemia, plac T2 przed Arkadami: dziesięć pasów po 4 m (z 88–128)… · celowe
+- T-218 · Krakowskie, Arkady w66286396 (443,1; 83,4)–(466,5; 127,7), Świętoduska 7 · celowe
+- T-219 · Krakowskie, Alchemia, schody z T1 na T2, x 426–436, z 76–92 · celowe
+- T-221 · Krakowskie, Peowiaków na rogach z Kościuszki: pierzeja północna od w69672557 (−… · rozwiązane
+- T-222 · Krakowskie, zachodni krawężnik Kościuszki x 9–17, z −142…−185, przy narożniku P… · do poprawy
+- T-223 · Krakowskie, styk w67508887 i w67508904 (x 31,6–37,4, z ok. −114,55), też w67508… · do poprawy
+- T-224 · Krakowskie, zachodnia ściana w67508886 (x 29,2–31,4, z −104,8…−110) · rozwiązane
+- T-225 · Krakowskie, Peowiaków, pierzeja północna przy w69672573 (x −46…−20, z −168,5…−1… · do poprawy
+- T-226 · Krakowskie, Peowiaków, pierzeja południowa przy w69661079 (x −45…0) i w69661025… · do poprawy
+- T-227 · Krakowskie, Peowiaków, strona południowa x −1…21, z −197…−211, między w69661079… · do weryfikacji
+- T-228 · Krakowskie, Peowiaków, południowy krawężnik x −44…57 · do poprawy
+- T-229 · Krakowskie, plac na wschód od w67508955 (x 61–78, z −188…−208) · do weryfikacji
+- T-230 · Krakowskie, róg Bajkowskiego i Lubartowskiej, wcięcie parkingu w173531008: (420… · celowe
+- T-231 · jw., zaplecze x 424,5–428,5, z −3,5…0 · celowe
+- T-232 · Podzamcze, grobla Zamkowej w154962966 (x 760–825, z 188–242) · (porządki kuratora 12.11) poprawione
+- T-233 · Krakowskie, Karmelicka w232805946 · rozwiązane
+- T-234 · Grobla Zamkowej (pas przy północno-zachodnim brzegu, 28 m²) i Karmelicka (pas 0… · do poprawy
+- T-235 · Podzamcze, grobla Zamkowej w154962966 przy końcu wiaduktu w232362907, (757,6; 1… · rozwiązane
+- T-236 · Krakowskie, pod parkingiem w173531008, x 394–422, z 2–32 · celowe
+- T-237 · jw., x 409,7–418,3, z −5,5…24,5 · celowe
+- T-238 · jw., x 418,3–421,7, z 12,4–22,6 · celowe
+- T-239 · Podzamcze, linia `lamps.zamkowa` przy wiadukcie w232362907 i przy pomoście grob… · poprawione
+- T-240 · Nabrzeże, mosty Mełgiewskiej · do poprawy
+- T-241 · Krakowskie, parking w173531008 przy Bajkowskiego i Lubartowskiej, x 381–441, z… · celowe
+- T-242 · Krakowskie, dach food hallu Alchemii (T0), x 400–436, z 32–58 · celowe
+- T-243 · Krakowskie, komórka `krakowskie-0-0`: podwórza KP 37–60 z Sądem i UM, pasy przy… · G-513, PR #397
+- T-244 · Krakowskie, 3 Maja między KP a z −13 i róg KP/3 Maja/Kołłątaja, x −122…−100, z… · do poprawy
+- T-245 · Krakowskie, komórka krakowskie-0-1, x −201…20, z −16…166: podwórza i chodniki k… · (porządki kuratora 12.11) celowe
+- T-246 · Podzamcze, komórki podzamcze-1-1 i podzamcze-0-1, x 517–843, z 370–581: Nadstaw… · celowe
+- T-247 · Krakowskie, Stare Miasto, Podzamcze, Nabrzeże: pasy między krawędzią jezdni a n… · poprawione
+- T-248 · Podzamcze, Nadstawna 4 w73833921, x 758–781, z 464–491 · do poprawy
+- T-249 · Podzamcze, Ruska przy przystanku Szkolna (x 845–880, z 486–520) i przy sklepach… · do poprawy
+- T-250 · Brzeg mapy, 38 budynków ze środkiem poza mapą (G-556): Krakowskie x = −200 (Cic… · celowe
+- T-251 · Wszystkie dzielnice; Plac po Farze (x 655–690, z 25–60), Podwale pod Archikated… · celowe
+- T-252 · Stare Miasto i Podzamcze, skarpa pod murami: Kowalska 3 w66309798 (549,8; 150,5… · (porządki kuratora 12.11) poprawione
+- T-253 · Stare Miasto, Kowalska 5 w66309797 (584,9; 131,7); Krakowskie, Kuratorium Oświa… · (porządki kuratora 12.11) do poprawy
+- T-254 · Stare Miasto, Trybunał Koronny w66264159 (582,4; −61,2); Krakowskie, Teatr Oste… · (porządki kuratora 12.11) poprawione
+- T-255 · Budynki `historic` poza listą punktów orientacyjnych (21 dopasowanych, 8 ponad… · (porządki kuratora 12.11) poprawione
+- T-256 · Stare Miasto, budynek przy Lubartowskiej w232362908 (514,1; 126) · celowe
+- T-257 · Pałace i kamienice bez tagów dachu z wysokością z LoD1, m.in. Pałac Parysów w66… · (porządki kuratora 12.11) poprawione
+- T-258 · Podzamcze, VIVO r5601275: pas między północno-wschodnią ścianą a krawędzią traw… · (porządki kuratora 12.11) poprawione
+- T-259 · Stare Miasto, Podwale pod Archikatedrą: mur oporowy w67626198 i chodnik w569655… · do poprawy
+- T-260 · Podzamcze, plac na północ od VIVO r5601275, x 1101–1120, z 239,7–252 (między kr… · do poprawy
+- T-261 · Podzamcze, VIVO: trójkąt garażu w173070505, x 1105,8–1120, z 228–239,7 (z T-258… · (porządki kuratora 12.11) poprawione
+- T-262 · Podzamcze i Nabrzeże: 62 drogi `highway=path` z `segregated=yes`, np. w65351890… · do poprawy
+- T-263 · Stare Miasto, Królewska (470..530; −220..−140): przedpole kościoła św. Piotra (… · do poprawy
+- T-264 · Stare Miasto, Wieża Trynitarska w66286371 (591,3; −147,3): obrys i przejście Gr… · poprawione
+- T-265 · Podzamcze, Zamek w48500136: podjazd w66258158 od północy (844..920; 262..273) o… · do poprawy
+- T-266 · Stare Miasto, komórka `stare-miasto-1-0`: podwórza kwartałów (składowe gołego t… · do poprawy
+- T-267 · Krakowskie, komórka `krakowskie-1-0`: pasy przy ścianach gmachów i sklepów w `l… · do poprawy
+- T-268 · Stare Miasto, komórka `stare-miasto-1-1`: podwórza (składowe gołego terenu ≥ 50… · do poprawy
+- T-269 · Stare Miasto, komórka `stare-miasto-1-1`: Rybna 13 w66293276 (613,5; 95,6); Zau… · do poprawy
+- T-270 · Krakowskie, komórka `krakowskie-2-0`: goły teren (`TERRAIN` #514c45) tam, gdzie… · zgłoszone
+- T-271 · Krakowskie, komórka `krakowskie-2-1`: goły teren (`TERRAIN` #514c45) tam, gdzie… · zgłoszone
+- T-272 · Stare Miasto, komórka `stare-miasto-0-1` (Rybna, Lubartowska, Kowalska, Plac Ry… · zgłoszone
+- T-273 · Podzamcze, komórka `podzamcze-0-0` (Kowalska, Furmańska, Cyrulicza, Lubartowska… · zgłoszone
+- T-274 · Podzamcze, komórka `podzamcze-2-0` (wschodnie Wzgórze Zamkowe, Aleja Tysiącleci… · zgłoszone
+- T-275 · Podzamcze, komórka `podzamcze-2-1` (Ruska, Podzamcze, Cerkiewna): goły teren (`… · zgłoszone
+- T-276 · Nabrzeże, komórka `nabrzeze-0-0` (Mełgiewska, bulwar Bystrzycy): goły teren (`T… · zgłoszone
+- T-277 · Nabrzeże, komórka `nabrzeze-0-1` (Aleja Andersa, Kalinowszczyzna, Turystyczna,… · zgłoszone
+- T-278 · Nabrzeże, komórka `nabrzeze-1-0` (Łęczyńska, Mełgiewska, brzeg z = 60, nabrzeże… · zgłoszone
+- T-279 · Nabrzeże, komórka `nabrzeze-1-1` (Turystyczna, karczma "Budzyń", doki, skarpa n… · zgłoszone
+- T-280 · Krakowskie, Krakowskie Przedmieście: pady wnętrz `ROOM_SITES`. Klinika `CLINIC_… · celowe
+- T-281 · Krakowskie, Plac Litewski r7690183 (−105…121; −87…92): nawierzchnie i fontanny… · do poprawy
+- T-282 · Stare Miasto, `stare-miasto-1-1`: schody w294098693 od południowego końca wiadu… · celowe
+- T-283 · Nabrzeże, most Mełgiewskiej w50733068, chodnik przy Andersa (2420-2426; 323), z… · do poprawy
+- T-284 · Podzamcze, Zamkowa w154962966 nad tunelem w66258159, koniec NE pomostu x 784-78… · celowe do czasu modelu zamku
+- T-285 · Wszystkie 4 dzielnice rastra, pozostałość po regule gołej ziemi (ADR-0077 krok… · celowe
+- T-286 · Podzamcze, skwer w pierścieniu ścieżek w804709919/w804709920 (1045, 424) · do poprawy
+- T-287 · Wszystkie 4 dzielnice, reguła koron ADR-0077 krok 1.2 (bare-clean.ts mixedRow),… · do poprawy
+- T-288 · Stare Miasto, droga w179264855 za Grodzką 32 do Kowalskiej (666,9; 134,4)…(680;… · celowe
+- T-289 · Stare Miasto, narożnik Lubartowska/Noworybna (476..478; 75..81) i Królewska prz… · do poprawy
+- T-290 · Podzamcze i Krakowskie, m.in. (949,0; 230,4), (1009,6; 445,4), (886,3; 222,2),… · poprawione
+- T-291 · Stare Miasto, przedpole kościoła św. Piotra (470..480; -200..-190) · do poprawy
+- T-292 · Całe miasto; korony bez drzew m.in. skarpy Zamku (x 830..1010, z 140..300), nab… · do poprawy
+- T-293 · Całe miasto, drogi OSM z lit=yes (najwięcej: chodniki i ścieżki Krakowskiego 11… · do poprawy
+- T-294 · Krakowskie/Podzamcze/Nabrzeże, kamienie krawężnika kerbFills (ok. 1,9 km), np.… · do poprawy
+- T-295 · Nabrzeże, Bystrzyca (2388..2484; 323..441), nabrzeze-0-1 i nabrzeze-1-1 · do poprawy
+- T-296 · Krakowskie, Stare Miasto, Podzamcze, Nabrzeże: 10 linii lamp-road planu na ulic… · celowe
+- T-297 · Krakowskie: Narutowicza (163..269; −212..−162), Peowiaków (−99..112; −243..−169… · do poprawy
+- T-298 · Śródmieście i Podzamcze: Peowiaków, 7 linii lamp-road na deptakach lit=yes (Sta… · do poprawy
+- T-299 · Krakowskie, Stare Miasto: drzewa przy budynkach, m.in. n9254081961…67 (150..160… · do poprawy przed scaleniem gałęzi tree-heights
+- T-300 · Całe miasto, podwórka i okapy; m.in. (117,5; 72,5), (375,5; −262,5), (385,5; −1… · do poprawy
+- T-301 · Krakowskie i Stare Miasto: 16 linii OSM barrier=bollard (383 m), m.in. Pl. Łoki… · do poprawy
+- T-302 · całe miasto: model słupka z łańcuchem (furniture.ts BOLLARD, prop-street.ts) · do poprawy
+- T-303 · Krakowskie i Stare Miasto poza murami: krawężniki ulic tertiary/residential (ok… · do poprawy
+- T-304 · Krakowskie/Podzamcze/Nabrzeże: (2320,5; 307,1), (531,5; 398,9), (1119,3; 445,2) · do poprawy
+- T-305 · Nabrzeże, Al. Andersa w231037230 (2379..2388; 343..414) · celowe
+- T-306 · Krakowskie, parkometr n9596789942: OSM (51,0; −209,8), w grze (51,9; −210,4) · celowe
+- T-307 · Podzamcze, schody zamkowe w1305940836, w1305889408, w1305940837 (x 776,7..806,5… · do poprawy
+- T-308 · Nabrzeże, W-3 (ADR-0082): strefa za płotem x 2477..2606 z 392..452, basen x 250… · celowe
+- T-309 · Nabrzeże, most inż. Mariana Lutosławskiego w834402001: płn. krawędź pokładu x 2… · celowe
+- T-310 · Nabrzeże, koryto Bystrzycy przy moście Lutosławskiego: pomost x 2466..2477 z 42… · celowe
+- T-311 · Nabrzeże, W-3: widok z mostu (2462; 421) i pomostu (2470; 430) na zachód, az 26… · celowe
+- T-312 · Krakowskie, Podzamcze: zebry skośne w Lublinie, m.in. (−94,−177) w444114992, (1… · celowe
+- T-313 · Nabrzeże, Kalinowszczyzna w1551268848 przy łącznicy w175886780, zebra n40873649… · do poprawy
+- T-314 · Krakowskie, Stare Miasto, Podzamcze: fronty ulic pedestrian/living_street (8 m)… · celowe
+- T-315 · Krakowskie (363–384; −91..−80), przed Kościołem Ducha Świętego · celowe
+- T-316 · Podzamcze, Zamek w48500136, dach skrzydeł od dziedzińca (ok. 850; 240) · do poprawy
+- T-317 · Krakowskie, Karmelicka 7 w1134342880 (322; 76) · do poprawy
+- T-318 · Podzamcze, Zamek w48500136: skrzydło pn. x 855..942, z 252..266, ściana wsch. x… · celowe
+- T-319 · Podzamcze, Zamek w48500136, skrzydło pn. x 904..942, z 254..262 · do poprawy
+- T-320 · Nabrzeże, W-3 wylot kolektora x 2462..2472 z 405,9..408,5 (ADR-0082 etap 2, P6) · celowe
+- T-321 · Krakowskie: place budowy OSM (landuse=construction, building=construction poza… · celowe
+- T-322 · Krakowskie, plac budowy Muzeum Ziem Wschodnich w1362895448, maszt (41; 78) · do poprawy
+- T-323 · Podzamcze, Stare Miasto, Nabrzeże: boki pomostów przy przyczółkach nad skarpą:… · celowe
+- T-324 · Krakowskie, Lubartowska w216497220 od Bajkowskiego (442,9; −9,9) do Olejnej (45… · celowe
+- T-325 · Krakowskie, pod P−1 (parking w173531008), food hallem i T1: magazyn x 394–418,… · celowe
+- T-326 · Krakowskie, skarpa między T1 a zachodnią połową T2, x 414,4–420,4, z 77–97 · celowe
+- T-327 · Krakowskie, parking w173531008 nad P−1 od Bajkowskiego (z −2) do tylnego pasa T… · celowe
+- T-328 · Krakowskie, pod T2 i skarpą T1–T2 przy północnym końcu P−2: pokój x 420,4–435,… · celowe
+- T-329 · Krakowskie, Alchemia, korpus galerii na obrysie food hallu x 400–436, z 32–58,… · celowe
+- T-330 · Krakowskie, plac T0 Alchemii, trawnik T-241/trawnik-wschod x 424–434, z 9–21 · do poprawy
+- T-331 · Krakowskie, wcięcie parkingu w173531008 przy osi wejścia Alchemii, klin między… · do poprawy
+- T-333 · Krakowskie, pas między placem T0 (krawędź parkingu w173531008, z −9,05…−9,3) a… · do poprawy
+- T-334 · Stare Miasto i Krakowskie, strefy 20 m wokół 6 Stolpersteinów z OSM: Cygielmano… · celowe
+- T-335 · Stare Miasto, Rynek 17, kamienica Wieniawskich w66286362, ściana od Rynku: neon… · celowe
+- T-336 · Krakowskie, Plac Łokietka, budka-terminal planu street.net-booths#1 (424; −105)… · celowe
+- T-337 · Krakowskie, front Alchemii x 386,8–436, z −2–32 (L1 zachód x 394–404, L1 wschód… · celowe
+- T-338 · Krakowskie, chodnik Lubartowskiej przy rampie E Alchemii, x 442,5–445, z 29–36 · do poprawy
+- T-339 · Krakowskie, Krakowskie Przedmieście, tył kamienicy w66330644 za Neon Koi (308,5… · celowe
+- T-340 · Podzamcze, Szkolna pod kościołem św. Mikołaja na Czwartku: bieg schodów w662581… · poprawione
+- T-341 · Podzamcze, Targ na Ruskiej w182461192 (710..840; 525..590), `podzamcze-0-1`, `p… · poprawione
+- T-342 · Brzeg mapy z = 790, rząd północny Podzamcza (23.11), `podzamcze-0-2`: Kościół p… · celowe wg T-250
+- T-343 · Podzamcze, teren rzędu z 580–790 i szew z 580 (x 520–1120) · celowe
+- T-344 · Krakowskie, plac budowy Wzgórza w1362895448, bok południowy (0,9; 72,6)–(99,4;… · celowe
+- T-345 · Stare Miasto, Plac po Farze, nad fundamentami fary (657,6–695,7; 23,7–60,0) · celowe
+- T-346 · Podzamcze, Targ na Ruskiej, daszek w1547216433, słupy (765,8; 566,4) i (770,9;… · poprawione
+- T-347 · Stare Miasto, Plac po Farze, pod fundamentami fary (655,5–697; 23,5–62) · celowe
+- T-348 · Stare Miasto, Plac po Farze, mury fundamentów fary (657,6–695,7; 23,7–60,0), r1… · celowe
+- T-349 · Stare Miasto, Archikatedra w66286341 (634,2; −183,8) z nawą w617763433 i wieżyc… · celowe
+- T-350 · Stare Miasto, Plac Katedralny i Królewska: murki w590597335 (554,4…589,2; −200,… · wysokość i materiał murów
+- T-351 · Stare Miasto, taras Placu Katedralnego wzdłuż Królewskiej (554…605; −205…−195),… · 0,086 → 0,068 m i 0,052 → 0,050 m), meble przy szwach do 0,…
+- T-353 · Stare Miasto, Wieża Trynitarska w66286371 (586,4; −147,3 po korekcie) i części… · położenie, przejazd, plebania przy wieży i pas przy Archiwum
+- T-354 · Stare Miasto, trawnik w67502042 między parkingiem a plebanią (540…575; −170…−15… · częściowo
+- T-355 · Stare Miasto, reflektory Archikatedry z planu `plac-katedralny.floodlights` (`d… · celowe
+- T-356 · Podzamcze, parking w73976159 przy Nadstawnej: szopa i blok garaży (738,1…749,5;… · poprawione
+- T-352 · Stare Miasto, parking Placu Katedralnego w179262652 (508,8…598,7; −199,6…−171,7… · kostka i auta wzdłuż alejek
+- T-357 · Parkingi naziemne bez alejek w OSM (7: m.in. w182461230, w462791150, w534972778… · przyjęte 26.11
+- T-358 · Krakowskie Przedmieście, grunt ulic z grafu sieci (ADR-0104 E3): wszystkie ulic… · włączone na gałęzi feat/grunt-z-grafu-ulic-e3
+- T-359 · Wszystkie 4 dzielnice, reguła gołej ziemi (ADR-0077), trzeci przebieg `snapLawn… · celowe
+- T-360 · Lubartowska w40050981 (Bajkowskiego do Placu Łokietka) · przyjęte
+- T-361 · Krakowskie, Plac Łokietka, zebra przez Lubartowską/Królewską n481931007 (443; −… · do poprawy
+- T-362 · Podzamcze, Kowalska w438384687 (625–725; 146–193) · celowe
+- T-363 · Podzamcze, Ciasna w227679341 (583–650; 536–577) · celowe
+- T-364 · Podzamcze, Lubartowska w215632413 (608–623; 427–466) · celowe
+- T-365 · Podzamcze, Aleja Unii Lubelskiej w60610301 (1047–1052; 215–283) · celowe
+- T-366 · Nabrzeże, Turystyczna w210273909 (2526–2606; 333–356) · celowe
+- T-367 · Nabrzeże, Turystyczna w90972510 (2531–2569; 264–311) · celowe
+- T-368 · Nabrzeże, Rondo Cybulskiego w215632448 (2463–2505; 218–243) · celowe
+- T-369 · Nabrzeże, łącznica Andersa w40051729 (2319–2363; 311–363) · celowe
+- T-370 · Podzamcze, Cerkiewna, północna odnoga w739432830 (913–919; 346–390) · celowe
+- T-371 · Podzamcze, Rondo Dmowskiego w184191188: wyspa malowana (1056–1060; 297–326) · do poprawy
+- T-372 · Podzamcze, ul. Podzamcze w1282489910 na północ od łącznicy Lwowskiej (1106–1116… · celowe
+- T-373 · Podzamcze, ul. Podzamcze w233334279 na południe od łącznicy Lwowskiej (1091–110… · celowe
+- T-374 · Nabrzeże, Mełgiewska w931927880 przy węźle Andersa (2300–2368; 290–320) · celowe
+- T-375 · Nabrzeże (na południe), Emanuela Grafa w143716181, kawałek grafu (2404–2424; 60… · celowe
+- T-376 · Nabrzeże, Emanuela Grafa w225998474 (2424–2464; 126–243) · celowe
+- T-377 · Nabrzeże, Emanuela Grafa w229613172 (2463–2483; 146–184) · celowe
+- T-378 · Podzamcze, Lubartowska w263054588 przy Al. Tysiąclecia (550–585; 281–366) · celowe
+- T-379 · Podzamcze, Lubartowska w719381318 (513–550; 189–281) · celowe
+- T-380 · Krakowskie, 3 Maja w757848901 (−111…−109; −13…50) · celowe
+- T-381 · Podzamcze, Rondo Dmowskiego w330086794 (1059–1114; 329–334) · do poprawy
+- T-382 · Podzamcze, Rondo Mohyły w330086796 (1082–1124; 444–453) · celowe
+- T-383 · Nabrzeże, Turystyczna w384719820 (2484–2506; 293–331) · celowe
+- T-384 · Podzamcze, ul. Podzamcze w1004768546 (1081–1082; 564–617) · do poprawy
+- T-385 · Podzamcze, Plac Zamkowy w364239030, pas postojowy (744–746; 296–318) · do poprawy
+- T-386 · Stare Miasto, Plac po Farze, nad nawą i łukiem tęczowym fary (670,0–682,0; 42,3… · celowe
+- T-387 · Krakowskie i Stare Miasto: Plac Wolności w40050996 (268..367; −162..−198), Plac… · poprawione
+- T-388 · Krakowskie, Stare Miasto, Podzamcze: Plac Krąpca w232805985 (158; 62), Skwer Ka… · poprawione
+- T-389 · Stare Miasto, Plac po Farze, posadzka fundamentów fary przed łukiem tęczowym (6… · celowe
+- T-390 · Krakowskie r5420680 (52,6; −84,6), Klasztor Kapucynów; Stare Miasto r5420359 (6… · poprawione #1139 dla nazwy w tablicy
+- T-391 · Krakowskie, Pomnik Matki Sybiraczki n2991977134 (−162,2; −203) przy zachodnim s… · do poprawy
+- T-392 · Krakowskie, zebra w814972373 przez Narutowicza/Pl. Wolności przy Wróblewskiego… · do poprawy
+- T-393 · Nabrzeże, Bystrzyca: koryto x 2448..2472 przy z ≈ 420 (całe koryto w chunkach n… · do poprawy
+- T-394 · Krakowskie i Stare Miasto, ulice poza murami w prostokącie dzielnicy kanal (x 4… · do poprawy
