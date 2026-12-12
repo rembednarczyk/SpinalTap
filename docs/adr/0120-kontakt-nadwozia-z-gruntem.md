@@ -1,6 +1,6 @@
 # ADR-0120: Kontakt nadwozia auta z gruntem: maksimum pola w prostokącie, para źle uwarunkowana, limit korekcji i miękki kontakt
 
-Status: Proponowany (12.12). Kierunek z decyzji użytkownika 12.12 („Fizyka potrąceń i aut: G-1223, G-1225, G-1235” w `docs/decyzje.md`): G-1254 przed G-1225, przez ADR kontaktu nadwozia wspólny z miękkim kontaktem G-1235, port `CarGround` z zapytaniem o maksimum pola. Dotyczy ADR-0097 (prowadzenie aut, §2.1 zawieszenie, §2.6 podkrok). Kod bez zmian w tym ADR-ze; etapy niżej idą osobnymi PR-ami.
+Status: Przyjęty (12.12, odpowiedź użytkownika „Punkty 1-8 zgodnie z rekomendacją”). Kierunek z decyzji użytkownika 12.12 („Fizyka potrąceń i aut: G-1223, G-1225, G-1235” w `docs/decyzje.md`): G-1254 przed G-1225, przez ADR kontaktu nadwozia wspólny z miękkim kontaktem G-1235, port `CarGround` z zapytaniem o maksimum pola. Dotyczy ADR-0097 (prowadzenie aut, §2.1 zawieszenie, §2.6 podkrok). Kod bez zmian w tym ADR-ze; etapy niżej idą osobnymi PR-ami.
 
 ## Kontekst
 
@@ -89,7 +89,7 @@ Do tego `bottomOut` zakłada k12 > 0 dla dwóch kół osi bez testu. Tylna oś t
 - **Dziś u nas:** `SLOP` 5 mm służy tylko do dołączenia lustra. Współczynnik Baumgarte'a to 1 (pełna głębokość), limitu nie ma, slop nie jest odejmowany od głębokości.
 - **Różnica w decyzji.** Slopu nie odejmujemy, bo zmieniłby wysokość leżenia auta na dachu i boku o 5 mm bez zysku. Limit wchodzi jako siatka bezpieczeństwa (etap 2), a w etapie 4 zastępuje go `PUSH`.
 
-## Decyzja (proponowana)
+## Decyzja
 
 ### D1. Kontrakt `CarGround`
 
@@ -240,6 +240,8 @@ Bez #1648 w main etapy liczą sondy własne. Przy obu brakach to rozszerzenie ro
 - **Widoczna miękkość (E4).** Zderzak chwilowo wchodzi w grunt przy twardym uderzeniu. Auto leżące na dachu albo boku siada w grunt o kilka mm (równowaga `biasRate` z grawitacją w podkroku).
 
 ## Pytania do użytkownika
+
+Odpowiedź użytkownika 12.12: „Punkty 1-8 zgodnie z rekomendacją”. Przyjęte: 1 (b), 2 (a), 3 (a), 4 (a), 5 (a), 6 (a), 7 (a), 8 (a).
 
 1. **Kształt zapytania.**
    - (a) maksimum na odcinku (kierunek 12.12);
