@@ -44,6 +44,17 @@ const contentOf = async (port: MapTilePort, id: MapTileId): Promise<MapTileConte
 const trafficOf = (port: MapTilePort, ids: readonly MapTileId[]): Promise<(readonly [MapTileId, unknown])[]> => Promise.all(ids.map(async (id) => [id, await port.load(id, "traffic")] as const));
 
 /**
+ * Where the game boots (ADR-0115 B3c6d3): the new game's start, the clinic's wake spot (`PLAYER_SPAWN`, a test holds
+ * them together), whose streets the title's backdrop shows. A load elsewhere brings its own tiles in behind the loading
+ * screen (`MapTileStream.bring`).
+ */
+export const MAP_BOOT_AT = { x: 319.6, z: -64.9 } as const;
+
+/** The content tiles a start at `at` holds: those within `MAP_TILE_DRAW_RADIUS` and the tiles their content reads (`CONTENT_REACH`), in the index's order. */
+export const firstMapTiles = (index: MapTileIndex, at: { readonly x: number; readonly z: number }): MapTileId[] =>
+  withContentReach(index, mapTilesWithin(index, at.x, at.z, MAP_TILE_DRAW_RADIUS), CONTENT_REACH);
+
+/**
  * Opens the registry and the traffic's layers from the server (ADR-0115 B3c, B3c5c2) and installs their tables: the
  * index, the table of routes, the `map` layer of every tile, the content of the tiles within `MAP_TILE_DRAW_RADIUS` of
  * `at` with the tiles their content reads (`CONTENT_REACH`, B3c6d1d) and the `traffic` layer of the ring round them
@@ -53,7 +64,7 @@ const trafficOf = (port: MapTilePort, ids: readonly MapTileId[]): Promise<(reado
 export const openMapTiles = async (port: MapTilePort, at?: { readonly x: number; readonly z: number }): Promise<HeldTiles> => {
   const index = await port.index();
   const all = index.tiles.map((t) => t.id);
-  const first = at ? withContentReach(index, mapTilesWithin(index, at.x, at.z, MAP_TILE_DRAW_RADIUS), CONTENT_REACH) : all;
+  const first = at ? firstMapTiles(index, at) : all;
   const [maps, content, table, everyLayer] = await Promise.all([
     Promise.all(index.tiles.map(async (t) => [t.id, await port.load(t.id, "map")] as const)),
     Promise.all(first.map(async (id) => [id, await contentOf(port, id)] as const)),
@@ -111,8 +122,103 @@ export const enterMapTiles = async ({ registry, traffic: layers }: HeldTiles, po
 };
 
 /**
- * Installs the city from the server (the game's `boot.ts`), every tile at once, before the game's
- * modules load: the simulation's systems still read every route whole (ADR-0115 B3c5c, step c3), so
- * the registry and the traffic's layers start with the whole city in.
+ * Installs the city from the server before the game's modules load, every tile at once: the city map's preview and
+ * its gallery (`?lublin-preview`), which draw the whole city. The game opens the tiles round its boot point
+ * (`openMapTiles(port, MAP_BOOT_AT)`, ADR-0115 B3c6d3).
  */
 export const installMapTilesAsync = async (port: MapTilePort): Promise<HeldTiles> => openMapTiles(port);
+
+/**
+ * A point of the plan: where the game asks for its tiles, with the chunks a start there counts besides (a save's
+ * sleepers, `savedChunks`), whose tiles it brings in too.
+ */
+interface At {
+  readonly x: number;
+  readonly z: number;
+  readonly chunks?: readonly string[];
+}
+
+/**
+ * The map's tiles streamed round the game's source after the boot (ADR-0115 B3c6d3): the content tiles the registry
+ * wants round a point (`MapTileRegistry.wanted`: the draw radius with the tiles their content reads) and the traffic's
+ * layers its ring wants with them (`TrafficLayers`, `wanted` with the content's). No ring of its own: what to bring
+ * in is the registry's and the traffic's `toEnter`, the rings `openMapTiles` starts with.
+ *
+ * - `pump` asks for what is missing round the player once a frame, each tile once, nearest first, and does not wait.
+ * - `ready` tells whether everything wanted round a point is in: the game steps there only then (block on slow
+ *   streaming), and a start or a load waits for it behind the loading screen (`bring`).
+ * - A tile that cannot be had stays out and is asked for again (`MapTileRegistry.failed`); `bring` rejects naming it.
+ *
+ * Patterns: Unreal World Partition's streaming source with its loading range and its "block on slow streaming" (the
+ * game holds instead of reading what is not in), Lazy Load (Fowler, PoEAA) per tile, Fail Fast (Shore) for a tile
+ * that did not come. Unlike World Partition nothing is let go yet (`toLeave`, B3c8), and a tile comes in whole with
+ * the tiles its content reads rather than by data layer.
+ */
+export class MapTileStream {
+  /** The tiles' fetches on their way. */
+  private readonly coming = new Set<Promise<void>>();
+  /** What the last fetch that failed said, until one succeeds. */
+  private lastError: Error | null = null;
+
+  constructor(
+    readonly held: HeldTiles,
+    private readonly port: MapTilePort,
+  ) {}
+
+  /** The error of the last fetch that failed, null once one came in after it. */
+  get error(): Error | null {
+    return this.lastError;
+  }
+
+  /** The tiles wanted round `at` not in yet, content or traffic, in the index's order. */
+  missing(at: At): MapTileId[] {
+    const { registry, traffic } = this.held;
+    const content = registry.wanted(at.x, at.z);
+    const out = new Set([...content, ...registry.tilesOfChunks(at.chunks ?? [])].filter((id) => !registry.has(id)));
+    for (const id of traffic.ring.wanted(at.x, at.z, content)) if (!traffic.has(id)) out.add(id);
+    return registry.index.tiles.filter((t) => out.has(t.id)).map((t) => t.id);
+  }
+
+  /** Whether the content round `at` is in: the tile under it with the tiles its content reads (`MapTileRegistry.holds`). */
+  holds(at: At): boolean {
+    return this.held.registry.holds(at.x, at.z);
+  }
+
+  /** Whether every tile wanted round `at` is in. */
+  ready(at: At): boolean {
+    return this.missing(at).length === 0;
+  }
+
+  /** Asks for the tiles round `at` not in nor on their way, once a frame; does not wait for them. */
+  pump(at: At): void {
+    this.ask(at)?.then(
+      () => (this.lastError = null),
+      (e: unknown) => (this.lastError = e as Error),
+    );
+  }
+
+  /** Brings in every tile wanted round `at`: resolves once all are in, rejects naming the tiles that did not come. */
+  async bring(at: At): Promise<void> {
+    for (;;) {
+      const asked = this.ask(at);
+      if (asked) await asked;
+      else if (this.ready(at)) return;
+      // Asked for by a frame's `pump` and on their way: wait for them, then ask again for any that failed.
+      else if (this.coming.size > 0) await Promise.allSettled([...this.coming]);
+      else throw new Error(`map tiles round (${at.x}, ${at.z}) not loaded: ${this.missing(at).map((id) => `map tile ${id}`).join(", ")}`);
+    }
+  }
+
+  /** Fetches what `toEnter` names round `at`; null when there is nothing to ask for. */
+  private ask(at: At): Promise<void> | null {
+    const { registry, traffic } = this.held;
+    const ids = registry.toEnter(at.x, at.z, registry.tilesOfChunks(at.chunks ?? []));
+    const layers = traffic.toEnter(at.x, at.z, registry.wanted(at.x, at.z));
+    if (ids.length === 0 && layers.length === 0) return null;
+    const fetch = enterMapTiles(this.held, this.port, ids, layers);
+    this.coming.add(fetch);
+    const done = (): void => void this.coming.delete(fetch);
+    fetch.then(done, done);
+    return fetch;
+  }
+}

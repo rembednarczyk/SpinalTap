@@ -221,12 +221,16 @@ export class TrafficLayers implements TrafficNet {
     if (!this.held.has(id)) this.keep(id, layer);
   }
 
-  /** The tiles to bring in round (x, z), given the content's (`content`): wanted, neither in nor on their way; nearest first, ties in the index's order. */
+  /**
+   * The tiles to bring in round (x, z), given the content's (`content`): wanted, neither in nor on their way; nearest
+   * first, ties in the index's order. Wanted without the hysteresis of whole routes (ADR-0115 B3c6d3), the ring
+   * `openMapTiles` starts with: a whole route a quarter tile further is kept, never followed on into routes not in.
+   */
   toEnter(x: number, z: number, content: Iterable<MapTileId>): MapTileId[] {
     const entry = new Map(this.ring.index.tiles.map((t) => [t.id, t]));
     const near = (id: MapTileId): number => mapTileReach(entry.get(id)!, x, z);
     return this.ring
-      .wanted(x, z, content, (i) => this.reader.whole(i))
+      .wanted(x, z, content)
       .filter((id) => !this.held.has(id) && !this.asked.has(id))
       .sort((a, b) => near(a) - near(b));
   }

@@ -28,6 +28,7 @@ import { feedLookTuning, viewLook } from "./look-tuning";
 import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings } from "./settings";
 import { webHaptics } from "./haptics";
 import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
+import { bootTiles } from "./boot-tiles";
 
 declare global {
   interface Window {
@@ -156,6 +157,8 @@ const session = new GameSession({
   hints: { seen: loadHintsSeen(storage), save: (seen) => saveHintsSeen(storage, seen) },
   // The GPS route's search in a slice of each frame (ADR-0115 B3); the reference frame finds it at once, the same in every run.
   ...(reference ? {} : { workClock: browserClock }),
+  // The map's tiles round the player (ADR-0115 B3c6d3): those round the boot point are in, the rest stream in.
+  tiles: bootTiles(),
   settings: {
     applied: { ...settings, quality },
     save: (next) => saveSettings(storage, next),

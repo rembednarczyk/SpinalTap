@@ -1,6 +1,8 @@
 import type { ClockPort } from "@seki/core";
 import { type MapIntents, type MapMarkerVm, type MapRouteVm, type MapWaypointVm, type UiStore, patchUi } from "@seki/ui";
 import { ARRIVED, type GpsGoal, type GpsTracker, createGpsTracker } from "../gps/gps-tracker";
+import { heldWalkGrid } from "../gps/walk-pages";
+import type { SessionTiles } from "../session-deps";
 
 /**
  * The GPS (ADR-0106): the player's own waypoint from the map tab, and the route to it or, without
@@ -43,12 +45,16 @@ export class GpsController implements MapIntents {
   private waypoint: MapWaypointVm | null = null;
   private readonly track: GpsTracker;
 
-  /** `clock` spreads the route's search over frames (ADR-0115 B3); without it a search ends in its frame. */
+  /**
+   * `clock` spreads the route's search over frames (ADR-0115 B3); without it a search ends in its frame. `tiles`: the
+   * map's tiles round the player (B3c6d3), whose pages alone the route is painted over; the whole city's without.
+   */
   constructor(
     private readonly ui: UiStore,
     clock: ClockPort | null = null,
+    tiles?: SessionTiles,
   ) {
-    this.track = createGpsTracker(undefined, clock);
+    this.track = createGpsTracker(tiles ? heldWalkGrid((at) => tiles.holds(at)) : undefined, clock);
   }
 
   setWaypoint(x: number, z: number): void {

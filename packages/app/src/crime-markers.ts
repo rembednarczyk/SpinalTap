@@ -1,6 +1,6 @@
-import { boardOpen, crimeReward } from "@seki/sim";
+import { boardOpen, crimeReward, pointAnchor } from "@seki/sim";
 import { type CrimeMarkerVm, translate } from "@seki/ui";
-import type { DomainState, Locale } from "@seki/core";
+import type { DomainState, GroundPoint, Locale } from "@seki/core";
 
 /*
  * The street's crimes on the map (ADR-0091 stage 6), as the NCPD's blue icons of Cyberpunk 2077:
@@ -21,15 +21,20 @@ const same = (a: readonly CrimeMarkerVm[], b: readonly CrimeMarkerVm[]): boolean
 
 /**
  * The crime markers of a frame; the previous array while nothing the map shows changed, so the
- * per-frame store push does not re-render.
+ * per-frame store push does not re-render. `placed` says whether a crime's place is the city's to
+ * read (its tiles in, ADR-0115 B3c6d3): one off them stands on the city map where it was asked for
+ * (`pointAnchor`, a few metres off its wall) until they come in, instead of reading the walls of a
+ * tile not loaded. Every place is read without it (the whole city in).
  */
-export const createCrimeMarkers = () => {
+export const createCrimeMarkers = (placed: (at: GroundPoint) => boolean = () => true) => {
   let last: readonly CrimeMarkerVm[] = [];
   return (seed: number, domain: DomainState, player: { readonly x: number; readonly z: number } | null): readonly CrimeMarkerVm[] => {
     const tracked = domain.streetCrimes.tracked;
     const next = boardOpen(seed, domain).map((c): CrimeMarkerVm => {
-      const near = player !== null && Math.hypot(c.at.x - player.x, c.at.z - player.z) <= CRIME_DETAIL_RANGE;
-      return { id: c.id, x: c.at.x, z: c.at.z, kind: c.kind, near, reward: near ? crimeReward(domain, c) : null, tracked: c.id === tracked };
+      const anchor = pointAnchor(c.at);
+      const at = placed(anchor) ? c.at : anchor;
+      const near = player !== null && Math.hypot(at.x - player.x, at.z - player.z) <= CRIME_DETAIL_RANGE;
+      return { id: c.id, x: at.x, z: at.z, kind: c.kind, near, reward: near ? crimeReward(domain, c) : null, tracked: c.id === tracked };
     });
     if (!same(last, next)) last = next;
     return last;

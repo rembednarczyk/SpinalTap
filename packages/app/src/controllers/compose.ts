@@ -109,6 +109,7 @@ const createTravel = (deps: GameSessionDeps, s: SessionHooks, lines: KnotLines, 
     guarded: () => wave1.heatLevel > 0 && s.sim().domain.contracts.active !== null,
     scenes: new MetroScenes({ lines, sim: s.sim, weather: () => weather.now().id }),
     toast: (title, text) => pushToastTimed(ui, "system", title, text),
+    ...(deps.tiles ? { tiles: deps.tiles } : {}),
   });
   const pools = new Map<RadioStationId, KnotPool>();
   const radio = new RadioController({
@@ -186,10 +187,11 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const hack = new HackController({ sim, ui, audio, focus, inControl: s.inControl });
   const character: CharacterMenuController = new CharacterMenuController({ sim, ui, focus, preview: deps.preview, canOpen: free, syncHud: () => hud.sync() });
   const phone = new PhoneController({ ui, audio, focus, canOpen: () => free() && !character.isOpen && !hack.breachOpen, readThread: (from) => wave1.readThread(from) });
-  const gps = new GpsController(ui, deps.workClock ?? null);
+  const gps = new GpsController(ui, deps.workClock ?? null, deps.tiles);
   const hud: HudSync = new HudSync({
     sim,
     gps,
+    ...(deps.tiles ? { tiles: deps.tiles } : {}),
     ui,
     render,
     audio,

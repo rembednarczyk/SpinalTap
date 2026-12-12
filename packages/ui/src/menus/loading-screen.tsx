@@ -1,9 +1,10 @@
-import type { PrepareStage } from "@seki/core";
 import type { MessageKey } from "../i18n/en";
 import { useT } from "../i18n/use-t";
-import { useUi } from "../use-ui";
+import type { LoadingStage } from "../store/ui-vm";
+import { useSessionIntents, useUi } from "../use-ui";
 
-const STAGE_KEY: Readonly<Record<PrepareStage, MessageKey>> = {
+const STAGE_KEY: Readonly<Record<LoadingStage, MessageKey>> = {
+  tiles: "loading.stage.tiles",
   models: "loading.stage.models",
   cityKit: "loading.stage.cityKit",
   city: "loading.stage.city",
@@ -11,11 +12,13 @@ const STAGE_KEY: Readonly<Record<PrepareStage, MessageKey>> = {
 };
 
 /**
- * The start of a game (ADR-0057): a bar of what the renderer has prepared and the stage under
- * way. Nothing to press: the game starts by itself once every stage is over.
+ * The start of a game (ADR-0057): a bar of what is prepared and the stage under way, the map's tiles round the start
+ * first (ADR-0115 B3c6d3). Nothing to press: the game starts by itself once every stage is over. A tile that did not
+ * load is named, with a retry and the way back to the title, instead of a blank page.
  */
 export const LoadingScreen = () => {
-  const { progress, stage } = useUi((s) => s.loading);
+  const { progress, stage, failed } = useUi((s) => s.loading);
+  const intents = useSessionIntents();
   const t = useT();
   const percent = Math.round(Math.max(0, Math.min(1, progress)) * 100);
   return (
@@ -25,8 +28,19 @@ export const LoadingScreen = () => {
         <div className="loading__fill" style={{ width: `${percent}%` }} />
       </div>
       <p className="screen__sub loading__stage" data-testid="loading-stage">
-        {stage ? t(STAGE_KEY[stage]) : " "}
+        {stage ? t(STAGE_KEY[stage]) : " "}
       </p>
+      {failed && failed.length > 0 && (
+        <div className="menu" data-testid="loading-failed">
+          <p className="screen__sub">{t("loading.failed", { tiles: failed.join(", ") })}</p>
+          <button type="button" className="menu__item" onClick={() => intents.retryLoading()}>
+            {t("loading.retry")}
+          </button>
+          <button type="button" className="menu__item menu__item--ghost" onClick={() => intents.quitToTitle()}>
+            {t("death.title")}
+          </button>
+        </div>
+      )}
     </div>
   );
 };
