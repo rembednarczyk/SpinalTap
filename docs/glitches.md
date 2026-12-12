@@ -3119,8 +3119,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1238 Test G-1227 mirrored apart na granicy progu: sedan w rowie 0,3994 przy progu 0,4
 - Ważność: S4 · Zasięg: packages/sim/test/vehicle-bank.test.ts, rów 0,6 m 6 m przy 15 m/s, sedan
 - Opis: Z weryfikacji G-1204 (v1610): wartość identyczna na main i po #1610; każda niezwiązana zmiana kontaktów może przesunąć ją ponad próg. Ustalić przyczynę asymetrii lustrzanych startów sedana, nie podnosić progu.
-- Status: zgłoszone
+- Status: naprawione przez G-1232 (#1641): 0,3994 -> 5,0e-3 (g1235 12.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
+- g1235 (12.12): wartość testu (sedan, rów 0,6 x 6 m przy 15 m/s, max |przechył(+) + przechył(-)|) na c181d77d~1 przed G-1232: 0,39943; na main c181d77d po G-1232: 5,0e-3 (pozostałe modele i niecka 0,6 x 7 przy 20 m/s do 2,5e-4). Przyczyna spadku: G-1232 (docisk aero nad lewym kołem przechylał każde auto w lewo; podmiana samego step.ts przywraca 0,3994). Reszta 5e-3 to kolejność kół w bottomOut (suspension.ts, osobny glitch): z rozwiązaniem obu kół osi naraz 1,7e-14. Próg 0,4 ma teraz zapas ok. 80 razy.
 
 ### G-1239 Auto stojące na bloku traci udział kół w ciężarze bez ruchu i dostaje późny obrót
 - Ważność: S4 · Zasięg: van z kołem FR na bloku 0,3 m szerokim 1,2 m, gaz 0,3
