@@ -1,0 +1,37 @@
+# Krok: mutacje i dowód narzędziem (`pnpm mutate`, `pnpm dowod`)
+
+Sekcja kroku zasad agentów (ADR-0122 P3, P4, `tools/dowod`). Czytasz ją, gdy pokazujesz, że test pada bez zmiany, albo sprawdzasz próg, granicę czy strażnik mutacją (`bramki.md`, „Testy i dowód”). Zastępuje skrypty mutacji pisane od nowa i ręczne `git show <baza>:<plik> > <plik>`.
+
+## Kiedy co
+- **`pnpm dowod`**: autor przed oddaniem i weryfikator, gdy wątpi w dowód autora. Czy test zmiany pada z plikami z bazy?
+- **`pnpm mutate`**: każda nowa stała progowa, granica albo strażnik warunku (przesunięcie w stronę, która przepuszcza więcej; usunięty strażnik) i mutacje, które weryfikator chce sprawdzić. Plik mutacji idzie do PR-a (`docs/mutacje/<gałąź>.json`) albo do scratchpadu, a tabela do raportu.
+- Oba liczą commit (`--ref`, domyślnie `HEAD`) na świeżych kopiach w osobnych `git worktree` poza drzewem, każdą z własnym `node_modules` (ok. 2 s) i kopią pamięci miasta. Twoje drzewo nie jest zapisywane, ale niezatwierdzone zmiany nie trafiają do kopii (narzędzie je wypisze), więc najpierw commit. Cały bieg zajmuje jedno miejsce zamka `seki-heavy` (`--no-lock` go pomija). Kopie znikają po końcu, błędzie i Ctrl-C. Po `kill -9` zostają w `git worktree list` (`seki-dowod-*`).
+
+## `pnpm dowod <test…> --files <pliki…> [--base origin/main] [--out <katalog>] [--timeout 900]`
+Testy idą najpierw na kopii `HEAD`, potem w tej samej kopii z `--files` w wersji z bazy (plik, którego baza nie ma, znika). `--files` to pliki zmiany bez testów. Wynik:
+- `dowód: pada bez zmiany, przechodzi z nią` (kod 0) to dowód gotowy do raportu;
+- `brak dowodu: test przechodzi także bez zmiany`: test nie widzi zmiany;
+- `brak dowodu: z HEAD test …`: test pada albo nie kończy się na samej zmianie;
+- `dowód niepełny: … się nie ładuje`: bez zmiany brakuje eksportu albo pliku, a żadna asercja nie pada. Czerwień pokaż wtedy mutacją;
+- `limit`, `brak-testów`, `błąd`: przekroczenia czasu, zła ścieżka albo Vitest bez raportu (log w `--out`).
+
+## `pnpm mutate <plik.json> [--only <nazwy>] [--no-baseline] [--out <katalog>] [--timeout 900]`
+Najpierw idzie bieg bazowy wszystkich testów pliku bez mutacji. Test, który już pada, niczego nie dowodzi, i taki wiersz dostaje „NIE (baza pada)”. Potem każda mutacja idzie na własnej kopii. Plik mutacji:
+
+```json
+{
+  "opis": "co sprawdzam",
+  "testy": ["packages/sim/test/vehicle-block-pair.test.ts"],
+  "mutacje": [
+    { "nazwa": "CONDITION 1e-6", "plik": "packages/sim/src/world/vehicle/contact.ts",
+      "tekst": "const CONDITION = 1e-3;", "zamiana": "const CONDITION = 1e-6;", "oczekiwanie": "pada" }
+  ]
+}
+```
+
+- `plik` i `testy` to ścieżki od katalogu głównego (pliki albo katalogi Vitesta). `testy` mutacji nadpisują `testy` pliku.
+- `tekst` musi wystąpić w pliku dokładnie raz, z wcięciem i `\n` w JSON-ie. Inaczej narzędzie nic nie uruchamia i wypisuje, ile razy go znalazło.
+- `oczekiwanie` przyjmuje `pada` (domyślnie) albo `przechodzi` (mutacja równoważna, której testy nie mają widzieć).
+- Przykład z prawdziwą mutacją ADR-0120 E2 i mutacjami miary samego narzędzia: `docs/mutacje/adr0122-e3.json`.
+
+Wynik to tabela `| # | mutacja | plik | wynik | oczekiwano | zgodne | s |` i pod nią pierwsze czerwone testy każdego wiersza. Kod wyjścia 0 znaczy, że wszystkie wiersze są zgodne. Do raportu wklejasz tabelę i linię `wynik: n/m zgodne`. JSON, logi i raporty Vitesta każdego biegu są w `--out` (domyślnie `reports/mutate`). Wynik `pada (ładowanie)` oznacza, że mutacja zepsuła składnię albo import, a nie zachowanie, więc dobierz inną.
