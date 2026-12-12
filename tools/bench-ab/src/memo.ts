@@ -1,7 +1,7 @@
 /**
  * Microbenchmarks of the hot content memories, HEAD against a ref (ADR-0122 P7):
  *
- *   pnpm bench:memo --ref <ref> --out <dir> [--calls 2000000] [--runs 5] [--rounds 2] [--floor 12]
+ *   pnpm bench:memo --ref <ref> --out <dir> [--calls 2000000] [--runs 5] [--rounds 2] [--floor 30]
  *
  * The cases are in `memo-cases.ts` (perChunk, cells, parked cars, terrain, crowd, street props,
  * lazy points, footGroundAt, furnitureNear, barriersNear). Each tree runs `--rounds` probes
@@ -23,7 +23,7 @@ import { closeCheckout, loadNow, must, openCheckout, repoRoot, withCleanup, type
 import { compareMemo, memoTable, type Round } from "./memo-stats.ts";
 import { pairOrder, waitForLoad } from "./stats.ts";
 
-const USAGE = "usage: pnpm bench:memo --ref <ref> --out <dir> [--calls 2000000] [--runs 5] [--rounds 2] [--floor 12] [--max-load 4] [--max-wait 1800] [--work <dir>]";
+const USAGE = "usage: pnpm bench:memo --ref <ref> --out <dir> [--calls 2000000] [--runs 5] [--rounds 2] [--floor 30] [--max-load 4] [--max-wait 1800] [--work <dir>]";
 
 const { values: opt } = parseArgs({
   options: {
@@ -32,7 +32,7 @@ const { values: opt } = parseArgs({
     calls: { type: "string", default: "2000000" },
     runs: { type: "string", default: "5" },
     rounds: { type: "string", default: "2" },
-    floor: { type: "string", default: "12" },
+    floor: { type: "string", default: "30" },
     "max-load": { type: "string", default: "4" },
     "max-wait": { type: "string", default: "1800" },
     work: { type: "string" },

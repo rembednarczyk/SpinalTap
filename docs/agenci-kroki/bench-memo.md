@@ -10,9 +10,9 @@ Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). Czytasz ją, gdy 
 ```
 /home/user/bin/seki-heavy pnpm bench:memo --ref origin/main --out <scratchpad>/<zadanie>-memo
 ```
-- Ok. 3 min bez kolejki (4 procesy Vitesta po ok. 25 s pomiaru i rozruch miasta) plus instalacja worktree refu. Para startuje przy load poniżej `--max-load 4` albo po `--max-wait 1800` s.
-- Opcje: `--calls 2000000`, `--runs 5` (mediana przebiegów w rundzie), `--rounds 2` (rundy na drzewo, kolejność HEAD ref, ref HEAD), `--floor 12` (próg w %), `--work <katalog>` na worktree refu.
-- `--ref HEAD` mierzy drzewo samo ze sobą: tak ustalono próg (`tools/bench-ab/README.md`).
+- Ok. 3 min bez kolejki z worktree refu (instalacja i rozruch miasta ok. 2 min, 4 procesy Vitesta po ok. 20 s), ok. 1,5 min z `--ref HEAD`. Runda startuje przy load poniżej `--max-load 4` albo po `--max-wait 1800` s.
+- Opcje: `--calls 2000000`, `--runs 5` (mediana przebiegów w rundzie), `--rounds 2` (rundy na drzewo, kolejność HEAD ref, ref HEAD), `--floor 30` (próg w %), `--work <katalog>` na worktree refu.
+- `--ref HEAD` mierzy drzewo samo ze sobą. Tak ustalono próg 30%: to samo drzewo w osobnych procesach różni się do 26% (`tools/bench-ab/README.md`).
 
 ## Co czytać
 - `<out>/bench-memo.txt`: linia drzew (sha, „ze zmianami”, parametry), potem tabela: przypadek, HEAD ns, ref ns, zmiana, szum, flaga.
