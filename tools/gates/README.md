@@ -48,7 +48,7 @@ Co trafia do linii porażki (`src/parse.ts`):
 - hashes:check: jego raport;
 - build: linie z błędem.
 
-Gdy czytnik niczego nie znajdzie, narzędzie podaje ostatnie linie logu. Kod wyjścia to 0, gdy żadna bramka nie padła, a 1, gdy któraś padła.
+Gdy czytnik niczego nie znajdzie, narzędzie podaje ostatnie linie logu, a przy pustym logu linię, że polecenie nic nie wypisało. Narzędzie zdejmuje z otoczenia bramek ciszę `pnpm -s` (`npm_config_reporter`, `npm_config_loglevel`), bo pod nią `pnpm -r typecheck` nie przepuszcza błędów tsc. Dlatego `pnpm -s gates` daje te same linie porażek co `pnpm gates`. Kod wyjścia to 0, gdy żadna bramka nie padła, a 1, gdy któraś padła.
 
 W katalogu `--out` (domyślnie `reports/gates`) zostają log każdej bramki (`<bramka>.log`, np. `test-related.log`), raporty JSON Vitesta, raport `hashes.json`, katalog `test-rerun/` i plik stanu `gates.json`. Agent podaje ten katalog w raporcie, a weryfikator czyta z niego wynik i nie powtarza bramek.
 

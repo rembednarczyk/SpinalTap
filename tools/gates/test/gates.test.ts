@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
-import { LINE_MAX, cleanLines, depcruiseFailures, eslintFailures, failureLines, hashesFailures, rerunFailures, tscFailures, vitestFailures, vitestTextFailures } from "../src/parse.ts";
+import { EMPTY_LOG, LINE_MAX, cleanLines, depcruiseFailures, eslintFailures, failureLines, hashesFailures, rerunFailures, tscFailures, vitestFailures, vitestTextFailures } from "../src/parse.ts";
 import { GATES, commandOf, gateEnv, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
 import { DETAIL_MAX, detailBlocks, exitOf, summaryLines, waitStep, type GateState, type RunState } from "../src/report.ts";
 
@@ -79,6 +79,7 @@ describe("the failure lines of a gate", () => {
     const log = `$ pnpm build\n> seki-senshi@ build /r\n> vite build\n\n${String.fromCharCode(27)}[31msomething odd${String.fromCharCode(27)}[39m\n ELIFECYCLE  Command failed with exit code 1.\n`;
     expect(cleanLines(log)).toEqual(["something odd"]);
     expect(failureLines("tsc", log, null)).toEqual(["something odd"]);
+    expect(failureLines("tsc", "$ pnpm typecheck\n", null)).toEqual([EMPTY_LOG]);
   });
 });
 

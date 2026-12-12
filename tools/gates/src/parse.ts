@@ -94,7 +94,8 @@ export type Reader = "tsc" | "eslint" | "depcruise" | "vitest" | "rerun" | "hash
 
 /**
  * The failure lines of a failed gate. `report` is the Vitest JSON report of a Vitest gate (null:
- * it wrote none, so its text is read instead); nothing found means the end of the log.
+ * it wrote none, so its text is read instead); nothing found means the end of the log, and an
+ * empty log a line that says so.
  */
 export const failureLines = (reader: Reader, log: string, report: VitestReport | null, rel: (path: string) => string = (p) => p): string[] => {
   const lines = cleanLines(log);
@@ -118,5 +119,9 @@ export const failureLines = (reader: Reader, log: string, report: VitestReport |
         return buildFailures(lines);
     }
   })();
-  return found.length > 0 ? found : tailLines(lines);
+  if (found.length > 0) return found;
+  // A failed command that printed nothing: say so, or the summary shows the gate with no line under it.
+  return lines.length > 0 ? tailLines(lines) : [EMPTY_LOG];
 };
+
+export const EMPTY_LOG = "(polecenie nic nie wypisało; kod wyjścia w tabeli)";
