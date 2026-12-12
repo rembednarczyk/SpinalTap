@@ -46,7 +46,7 @@ const worldOf = (heightAt: (x: number, z: number) => number, solids: Solid[]): S
     }
   }
   // No bound on its highest in a box (ADR-0120 D1): the body reads every point of its levels, as on a test floor.
-  const ground = { heightAt: (x: number, z: number) => heightAt(x - AT.x, z - AT.z), highestIn: () => Infinity, gridAt: () => null } as unknown as GroundField;
+  const ground = { heightAt: (x: number, z: number) => heightAt(x - AT.x, z - AT.z), bound: { highestIn: () => Infinity }, gridAt: () => null } as unknown as GroundField;
   return { world, streamer: { ground } } as unknown as SimContext;
 };
 
