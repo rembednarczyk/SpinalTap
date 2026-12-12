@@ -4,7 +4,7 @@ kind: object
 description: koło za odbojem jako sztywny kontakt z nadkolem - przesunięcie samej pozycji, oś po osi, para kół naraz
 status: verified
 date: 2026-12-12
-commit: 47b2fa41
+commit: 3b947624
 ---
 # bottomOut
 
@@ -19,7 +19,7 @@ commit: 47b2fa41
 - `packages/sim/src/world/vehicle/suspension.ts:145 bottomOut`: wołany z `packages/sim/src/world/vehicle/suspension.ts:190 suspensionForces` przed siłami, z progiem `reach - travel - STOP`; po trzymaniu promienie liczone od nowa (`packages/sim/src/world/vehicle/suspension.ts:112 wheelRays`).
 - Osie: `packages/sim/src/world/vehicle/suspension.ts:121 AXLES` (przód, potem tył; kolejność zachowuje lustro). Odbój: `packages/sim/src/world/vehicle/suspension.ts:51 STOP` (0,1 m), bez oddawania pchnięcia na wyjściu `packages/sim/src/world/vehicle/suspension.ts:65 REBOUND`.
 - Prędkość rozpórki trzymanego koła: `packages/sim/src/world/vehicle/suspension.ts:177 strutSpeed`.
-- Para: [solve i block](solve-block.md) wzdłuż `up` bryły; zakłada k12 > 0 dla kół osi.
+- Para: [solve i block](solve-block.md) wzdłuż `up` bryły; zakłada k12 > 0 dla kół osi (test `vehicle-axle-k12`: 7 modeli, pochylenie i przechył do 80°; tylna oś trolejbusa ma zapas 0,5% k11, G-1259).
 
 ## Connected to
 - Część zawieszenia (krok 1-2 podkroku, karta procesu [driveCar](drive-car.md)), przed [groundContacts](ground-contacts.md).
@@ -31,7 +31,7 @@ commit: 47b2fa41
 - **Does not hit:** nadwozia przeciw gruntowi (`groundContacts`); zsuwania z krawężnika przez normalną koła (G-1225 to `groundNormal`, nie odbój); `determinism`.
 
 ## Surfaces
-Tylko `sim`. ADR-0120 D3 zostawia kod bez zmian i dodaje test k12 > 0 dla wszystkich 7 modeli (E2).
+Tylko `sim`. ADR-0120 D3 zostawia kod bez zmian. Próg `CONDITION` w `block` go nie dotyczy: para kół osi ma uwarunkowanie ok. 0,97.
 
 ## See
 ADR-0120 D3, E2. G-1203, G-1230 (`REBOUND`), G-1255.
