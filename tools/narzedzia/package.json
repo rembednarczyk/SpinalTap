@@ -1,0 +1,10 @@
+{
+  "name": "@seki/narzedzia",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The tools' help in one place (ADR-0122 P11): the list of the agents' commands with one line each, a command's full --help, and the generated cheat sheet docs/agenci-kroki/narzedzia.md.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

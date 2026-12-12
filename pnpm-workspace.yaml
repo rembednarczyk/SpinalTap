@@ -24,3 +24,5 @@ packages:
   - "tools/gates"
   - "tools/car-probes"
   - "tools/dowod"
+  - "tools/adr"
+  - "tools/narzedzia"
