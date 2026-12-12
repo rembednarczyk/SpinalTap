@@ -301,6 +301,7 @@ Kolejność według zysku z pomiaru.
 - **E3 (d).** Karty `docs/mapa/auta/`, generator `_index.md` i test cytatów. Gotowe przed agentem E3 ADR-0120 (G-1225). Miara z (d).
 - **E4 (c).** CLAUDE.md do 4 KB, nowy „Start nowej sesji”, limit pliku stanu, test rozmiaru w `tools/code-health`.
 - **E5 (a).** `rej.py index`, zbiór statusów, normalizacja 486 wpisów, `docs/rejestry-indeks.md`. „Start nowej sesji” przechodzi na sekcję „Teraz”.
+  - *Zrobione (12.12):* `rej.py index` zapisuje `docs/rejestry-indeks.md` (1056 linii, ok. 107 tys. znaków: 488 glitchy, 6 pozycji „Następne”, 124 decyzje, 390 wierszy T), data odniesienia „Teraz” z najnowszej decyzji albo `--dzis`, nie z zegara. „Teraz” ma 31 linii i ok. 1,7 tys. znaków (ok. 1,1 tys. tokenów przy 1,6 znaku na token) wobec szacunku 2–4 tys. Zbiór statusów: zgłoszone, potwierdzone, w naprawie, w PR, częściowo, zablokowane, później, odłożone, duplikat; `g-new` i `g-status` odrzucają inne. `rej.py normalize` (idempotentne) znormalizował 64 z 488 wpisów (nowy, nowe, otwarte, otwarty → zgłoszone; „część N” → „częściowo; część N”); 4 wpisy poza zbiorem zostały do decyzji (G-267, G-650, G-732, G-1235). Każde polecenie zapisu przelicza indeks; test aktualności w `tools/rejestry/test`. Przejście „Startu nowej sesji” na „Teraz” wstawia orkiestrator po scaleniu z E4.
 - **(f).** Bez PR-a, po odpowiedzi użytkownika.
 
 Każdy etap kończy się powtórką pomiaru (od E2 przez `tools/kontekst`) i liczbami przed i po w opisie PR.
