@@ -3209,6 +3209,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - E1 po E2 i E4 (12.12, gałąź fix/g1254-highestin): podłoga przy najeździe 2,1-2,9 cm (mediana, próg 3 cm, decyzja 12.12), skok do 3,7 cm; odczyt z main 4,5-7,7 cm. Hatchback z szerszym bloczkiem: 0 obrotów (decyzja 12.12). car:probe wobec bd4a5157: field obroty 84 -> 0, podłoga w bloku 0,293 -> 0,026 m; dip, hump, ledge, save bez zmian wyniku; ditch 16 -> 88 na bok, 1 -> 16 przez maskę (punkty wnętrza podłogi; bez nich 16/1, ale wraca ślepota G-1254). Koszt bench:ab origin/main HEAD (8 par): jezdnia −27,7%, stok 10% −37,6%, krawężniki −20,3%, pole bloczków +82,8% (limit 2×).
 - Runda 2 (3fff3c7f): punkty wnętrza rzędów pośrednich wchodzą do kontaktów tylko ponad niższym końcem rzędu o INSIDE 0,05 m. car:probe wobec bd4a5157: ditch 16/1 -> 16/1 (te same przebiegi co main), dip, hump, ledge, save bez zmian wyniku, mirror pary > 1e-9: 0, field obroty 84 -> 0, podłoga w bloku 0,293 -> 0,024 m. bench:ab bd4a5157 HEAD: jezdnia −24,7%, stok −43,5%, krawężniki −25,5%, pole bloczków +68,8%. Test vehicle-floor-inside. Sonda miasta (150 aut × 30 s losowej jazdy): obroty 11 i STAYS 0 z G-1263 i bez niego, wynik identyczny.
 - Runda 3 (v1681): strażnik przodu, środka i tyłu w `INSIDE` z testem zrzutu przodem (bez niego 1,7-2,1 cm), opis `bodyUnder` poprawiony; `pnpm mutate` 6/6.
+- v1681b (12.12): `lines()` w body-ground.ts:175 nie jest symetryczne w x co do ostatniego bitu (`xs[k] != -xs[n-k]` dla 18246 z 20000 szerokości, jak interpolacja na main); `xs[k] = -xs[n-k]` prawdopodobnie zmniejszy liczbę par mirror > 1e-12 w car:probe. Kandydat do najbliższej zmiany body-ground.
 
 ### G-1257 Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - Ważność: S4 · Zasięg: rzuty z drugim lądowaniem po G-1223 (ok. 0,7% rzutów sond przy dachach i krawędziach; np. 65,5,28,4 a7 90 somersault s207)
@@ -3274,6 +3275,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: zrzut przodem z 1,5-2,5 m na płaski grunt: przesunięcie najwyżej ok. 1 m (próg do ustalenia przy naprawie)
+
+### G-1269 Auto na dachu w poprzek rowu 0,4×1 m obracane 2-3 razy
+- Ważność: S4 · Zasięg: auto na dachu w poprzek rowu 0,4 m szerokości i 1 m głębokości, także na main
+- Opis: Z weryfikacji v1681b (E1 ADR-0120, 12.12): sonda auta na dachu, 4 modele × 7 położeń krawędzi × 2 kierunki: w poprzek rowu 0,4×1 m więcej niż jeden obrót w 13/28 przebiegów na main i 10/28 po E1 (39 obrotów zamiast 54). Szczegóły: v1681b-raport.md (scratchpad, poza repo).
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: sonda dachu v1681b w poprzek rowu 0,4×1 m: najwyżej jeden obrót w każdym przebiegu
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
