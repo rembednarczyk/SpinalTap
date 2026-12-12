@@ -438,4 +438,22 @@ describe("the map's tiles streamed round the game (ADR-0115 B3c6d3)", () => {
       restore();
     }
   });
+
+  it("with every tile in, wants nothing anywhere without reading a ring (U2 of v1643)", async () => {
+    const { port, asked } = server();
+    try {
+      const held = await openMapTiles(port);
+      const stream = new MapTileStream(held, port);
+      const rings = [vi.spyOn(held.registry, "wanted"), vi.spyOn(held.registry, "toEnter"), vi.spyOn(held.traffic, "toEnter")];
+      asked.length = 0;
+      for (const at of [START, NABRZEZE, QUAY, { x: 9000, z: 9000 }]) {
+        expect([stream.ready(at), stream.missing(at), stream.stuck(at)]).toEqual([true, [], []]);
+        stream.pump(at);
+      }
+      expect(rings.map((r) => r.mock.calls.length)).toEqual([0, 0, 0]);
+      expect(asked).toEqual([]);
+    } finally {
+      restore();
+    }
+  });
 });
