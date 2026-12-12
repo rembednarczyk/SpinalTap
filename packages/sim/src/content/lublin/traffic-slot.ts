@@ -42,6 +42,13 @@ export interface TrafficNet {
    * of them. A tile that near and not in is an error naming it, never fewer pieces.
    */
   tilesNear(x: number, z: number, r: number): readonly TilePieces[];
+  /**
+   * How many times routes went back to ghosts, their tiles let go (ADR-0115 B3c8b3b): a memory of the routes' geometry
+   * lets go of the routes not `keptSince` when it grows (`routesLeftCheck`). None for the whole city: nothing leaves.
+   */
+  left?(): number;
+  /** Whether what was made of the route's geometry when `left` was `since` is still its geometry: whole, and no ghost since. */
+  keptSince?(route: number, since: number): boolean;
 }
 
 /**

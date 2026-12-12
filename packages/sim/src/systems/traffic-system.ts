@@ -4,6 +4,7 @@ import { BOX_SLACK, offBox } from "../content/lane-graph";
 import { ownWayRoom } from "../content/traffic-ramp";
 import { pointsAlong } from "../content/traffic-lane";
 import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
+import { pointsBox } from "./traffic-body-stretches";
 import { clearOfCars, roomBeforePlayerCars } from "./traffic-player-cars";
 import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
@@ -67,19 +68,8 @@ const APPEAR_AHEAD = 12;
  * no tile, so a lane far off, a ghost over part of the map tiles, is passed over unread (ADR-0115 B3c6b2); then, of a lane
  * that box lets through, its points' own box, made on first use. The table's box holds the points' (but for the last
  * bits of a double, `BOX_SLACK`), so it never passes over a lane the points' box keeps: the answer is the points' box's,
- * on any map, and the points are read only of lanes this near, which the traffic's ring holds whole.
+ * on any map, and the points are read only of lanes this near, which the traffic's ring holds whole (`pointsBox`).
  */
-const pointsBoxes: (readonly [number, number, number, number] | undefined)[] = [];
-const pointsBox = (route: number): readonly [number, number, number, number] => {
-  let b = pointsBoxes[route];
-  if (!b) {
-    const pts = TRAFFIC_ROUTES[route]!.points;
-    const xs = pts.map((p) => p[0]);
-    const zs = pts.map((p) => p[1]);
-    pointsBoxes[route] = b = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
-  }
-  return b;
-};
 const beyond = (route: number, x: number, z: number, radius: number): boolean =>
   offBox(TRAFFIC_ROWS[route]!.box, x, z) > radius + BOX_SLACK || offBox(pointsBox(route), x, z) > radius;
 

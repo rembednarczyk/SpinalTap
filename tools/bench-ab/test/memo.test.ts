@@ -11,6 +11,9 @@ import * as tileSlot from "../../../packages/sim/src/content/lublin/tile-slot";
 import * as parkedCars from "../../../packages/sim/src/content/parked-cars";
 import * as streetProps from "../../../packages/sim/src/content/street-props";
 import * as worldMap from "../../../packages/sim/src/content/world-map";
+import * as traffic from "../../../packages/sim/src/content/traffic";
+import * as trafficStretches from "../../../packages/sim/src/systems/traffic-body-stretches";
+import * as vehicleTraffic from "../../../packages/sim/src/world/traffic";
 import * as footZones from "../../../packages/sim/src/world/vehicle/foot-zones";
 import { getterOf, MEMO_CASES, memoModules } from "../src/memo-cases.ts";
 import { compareMemo, memoTable, nsPerCall, type Clock } from "../src/memo-stats.ts";
@@ -103,7 +106,10 @@ describe("bench:memo: the cases on today's sim", () => {
     "content/lublin/tile-slot": tileSlot,
     "content/parked-cars": parkedCars,
     "content/street-props": streetProps,
+    "content/traffic": traffic,
     "content/world-map": worldMap,
+    "systems/traffic-body-stretches": trafficStretches,
+    "world/traffic": vehicleTraffic,
     "world/vehicle/foot-zones": footZones,
   };
 
@@ -120,6 +126,8 @@ describe("bench:memo: the cases on today's sim", () => {
       "footGroundAt",
       "furnitureNear",
       "barriersNear",
+      "mayMeet trafienie",
+      "vehiclePlan trafienie",
     ]);
     expect(memoModules()).toEqual(Object.keys(modules).sort());
   });

@@ -1,5 +1,5 @@
 import { VEHICLE_SIZE, type VehicleModel, bodiesOf } from "@seki/core";
-import { CAR_MODELS, TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../content/traffic";
+import { CAR_MODELS, TRAFFIC_ROUTES, TRAFFIC_ROWS, routesLeftCheck } from "../content/traffic";
 import { pointOn } from "../content/traffic-lane";
 
 /**
@@ -40,6 +40,7 @@ const cellOf = (cx: number, cz: number): number => (cx + 5000) * 10000 + (cz + 5
 
 const samplesOf = new Map<number, ReadonlyMap<number, readonly Sample[]>>();
 const samples = (route: number) => {
+  routesCheck();
   const known = samplesOf.get(route);
   if (known) return known;
   const r = TRAFFIC_ROUTES[route]!;
@@ -77,7 +78,28 @@ const meet = (p: Sample, hp: { w: number; l: number }, q: Sample, hq: { w: numbe
 
 /** Sorted arc lengths of route `a` at which a body of it meets one of route `b` somewhere, and of `b` likewise. */
 const stretchesOf = new Map<string, { readonly a: readonly number[]; readonly b: readonly number[] }>();
+/** The samples and stretches of the routes that left since (ADR-0115 B3c8b3b) let go: made again of the pieces back. */
+const routesCheck = routesLeftCheck((kept) => {
+  for (const route of samplesOf.keys()) if (!kept(route)) samplesOf.delete(route);
+  for (const key of stretchesOf.keys()) if (!key.split(":").every((r) => kept(Number(r)))) stretchesOf.delete(key);
+  pointsBoxes.forEach((_, route) => kept(route) || (pointsBoxes[route] = undefined));
+});
+
+/** A route's points' own box, made on first use (the traffic's look round the player, `traffic-system.ts`), again once it left and came back. */
+const pointsBoxes: (readonly [number, number, number, number] | undefined)[] = [];
+export const pointsBox = (route: number): readonly [number, number, number, number] => {
+  routesCheck();
+  let b = pointsBoxes[route];
+  if (!b) {
+    const pts = TRAFFIC_ROUTES[route]!.points;
+    const xs = pts.map((p) => p[0]);
+    const zs = pts.map((p) => p[1]);
+    pointsBoxes[route] = b = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+  }
+  return b;
+};
 const stretches = (a: number, b: number): { readonly a: readonly number[]; readonly b: readonly number[] } => {
+  routesCheck();
   const key = `${a}:${b}`;
   const known = stretchesOf.get(key);
   if (known) return known;
