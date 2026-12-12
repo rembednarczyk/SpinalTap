@@ -1605,7 +1605,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-736 Teren wystaje nad pomosty wiaduktów i przyczółków (860 próbek `ground-over-deck`)
 - Ważność: S4 (szare łaty bez bruku na pomoście, do 0,25 m) · Zasięg: koniec NE wiaduktu Zamkowej (780..790; 190..206), 245 próbek do 0,25 m; przyczółki Mełgiewskiej (G-349), ok. 610 próbek do 0,155 m; kładka podzamcze-2-0, 2 próbki
 - Opis: teren pod obrysem pomostu leży wyżej niż pomost + 0,01 m i przebija przez jego nawierzchnię. Kontrola `ground-over-deck` (G-686, runda 2, 253613f) liczy próbki co 0,25 m; baza 860.
-- Status: część 1 scalona (13.11, #482); zostaje 397 próbek: Zamkowa NE 230 celowe (T-284), Mełgiewska zachód nad chodnikiem (G-737, T-283), kładka podzamcze-2-0 2 próbki (do sprawdzenia z ortofoto, T-166); wcześniej: w PR #482 (13.11, 4e65501, część 1: `underDecks` dla wszystkich pomostów, `ground-over-deck` 860 → 397: Mełgiewska 613 → 165, Zamkowa NE 245 → 230, kładka 2 → 2; przegląd kuratora ZGODNE Z UWAGAMI, bez blokad; T-283, T-284); reszta: pomost nad tunelem w66258159 (`tunnel-decks.ts`) pod garbem terenu, do poprawy u źródła w imporcie; wcześniej: zgłoszone (13.11, naprawiacz G-686)
+- Status: częściowo; część 1 scalona (13.11, #482); zostaje 397 próbek: Zamkowa NE 230 celowe (T-284), Mełgiewska zachód nad chodnikiem (G-737, T-283), kładka podzamcze-2-0 2 próbki (do sprawdzenia z ortofoto, T-166); wcześniej: w PR #482 (13.11, 4e65501, część 1: `underDecks` dla wszystkich pomostów, `ground-over-deck` 860 → 397: Mełgiewska 613 → 165, Zamkowa NE 245 → 230, kładka 2 → 2; przegląd kuratora ZGODNE Z UWAGAMI, bez blokad; T-283, T-284); reszta: pomost nad tunelem w66258159 (`tunnel-decks.ts`) pod garbem terenu, do poprawy u źródła w imporcie; wcześniej: zgłoszone (13.11, naprawiacz G-686)
 - Pakiet właściciela: packages/sim (content/lublin abutments)
 
 ### G-750 Biały rękaw postaci w kadrze FPP przepala się w słońcu (1,3–1,6% dolnej połowy kadru)
@@ -1760,7 +1760,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-816 Odcinek reguły lit bez stacji liczy się jako oświetlony; przebieg uzupełniający powtarza stację, która właśnie odpadła
 - Ważność: S4 · Zasięg: SW róg Krakowskiego (-160..-130; -270..-260), rząd drzew w1550442735
 - Opis: Znalezione przy G-812: odcinek krótszy niż pół rozstawu nie dostaje stacji, a liczy się jako oświetlony; drugi przebieg powtarza tę samą zablokowaną stację.
-- Status: część 1 naprawiona (#574); część 2 otwarta; wcześniej: częściowo w PR #574 (część 1); część 2 otwarta; wcześniej: częściowo w poprawce (przegląd S4 15.11, gałąź ccr-ec2c4269-ilh8k8-s4-batch-1, f429ad9: część 1, przebieg bez stacji nie oświetla; 16+2 takich linii w mieście, +8 elementów w tablicy); część 2 otwarta; wcześniej: zgłoszone
+- Status: częściowo; część 1 naprawiona (#574); część 2 otwarta; wcześniej: częściowo w PR #574 (część 1); część 2 otwarta; wcześniej: częściowo w poprawce (przegląd S4 15.11, gałąź ccr-ec2c4269-ilh8k8-s4-batch-1, f429ad9: część 1, przebieg bez stacji nie oświetla; 16+2 takich linii w mieście, +8 elementów w tablicy); część 2 otwarta; wcześniej: zgłoszone
 - Pakiet właściciela: tools/osm-import (props-lit)
 - 15.11 przegląd S4, część 2 na main: 4 stacje przebiegu uzupełniającego leżą < 1 m od stacji pierwszego przebiegu i znowu odpadają: w1004767721 (1120,8; 381,7), w58643325 (2470,2; 417,3), w427417969 (1104,8; 176,3) i (1111,9; 205,4); do tego w172992144 (2427,9; 264,5), (2442,8; 255,3) bez latarni po obu przebiegach. Miejsce ze zgłoszenia (SW róg Krakowskiego) po G-812/G-821 już tego nie pokazuje. Koszt średni (przesunięcie stacji uzupełnienia względem pierwszego przebiegu). Sonda: scratchpad s4-p816.test.ts.
 
@@ -1809,7 +1809,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-830 Pl. Łokietka: wschodni rząd słupków (w1514057823) 0,4–0,5 m od rzędu z ortofoto, bo jezdnia w grze zachodzi na krawężnik
 - Ważność: S4 · Zasięg: Krakowskie, Lubartowska przy Pl. Łokietka x 446,4–447,0, z −61…−36 (15 słupków)
 - Opis: Po G-818 (gałąź ccr-ec2c4269-ilh8k8-g818, 01170dc) słupki linii w1514057823 przesunięte z jezdni na chodnik o 0,40–0,54 m na wschód (KERB_REACH). Ortofoto 2025-04 (krakowskie-2-0, 0,25 m/px, profil poprzeczny i zbliżenie 48 px/m) pokazuje rząd dokładnie na linii OSM, na granicy szarej jezdni i jasnej kostki, czyli na krawężniku: jezdnia w grze sięga tu ok. 0,4 m za krawężnik, a słupki stoją na chodniku obok prawdziwego rzędu. Do tego rozstaw na ortofoto ok. 1,5 m (72 px przy 48 px/m), w grze 1,8 m: 15 słupków zamiast ok. 17. Poprawka: krawędź jezdni Lubartowskiej przy Pl. Łokietka z ortofoto (szerokość albo oś), po niej słupki wracają na linię OSM bez przesunięcia; rozstaw linii z ortofoto. Zachodni rząd w1514057822 zgodny (odchyłka do 0,2 m). Zrzut: scratchpad topo-g818r/zoom-1514057823-2025-04-8.png. T-301
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (Infra / Build)
 - Test przyjęcia: kontrola skanu: słupek linii OSM dalej niż 0,3 m od linii (baza 23 przesunięcia z G-818); krawędź jezdni a rząd słupków z OSM przy krawężniku
 - 15.11 przegląd S4: u innego agenta (gałąź g825, ta sama przyczyna co G-825: jezdnia importu szersza/węższa od ortofoto).
@@ -1847,21 +1847,21 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-835 Latarnie parkowe w korycie Bystrzycy
 - Ważność: S3 · Zasięg: Nabrzeże, (2441,0; 344,7), (2444,1; 374,5), (2450,1; 404,1)
 - Opis: lamp-park na terenie koryta (y −30,5) w wodzie OSM w949475137, ok. 20 m od ścieżek; znalezisko audytu W-3 15.11. Kontrola skanu prop-in-water (baza 3)
-- Status: nowy
+- Status: zgłoszone
 - Klucze skanu: prop-in-water nabrzeze-0-1 2441,345; prop-in-water nabrzeze-0-1 2444,375; prop-in-water nabrzeze-0-1 2450,404
 - Pakiet właściciela: tools/osm-import
 
 ### G-839 Wyspa między łącznicą Ruskiej w216655518 a Lwowską to goła ziemia, na ortofoto kostka
 - Ważność: S4 · Zasięg: Podzamcze (1069–1078; 437–447)
 - Opis: Było tak przed G-825; znalezione w rundzie 2 G-825. Także klin między łącznicą Andersa w40051729 a Mełgiewską jako square, na ortofoto asfalt (klasa G-826)
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 - 15.11 kurator (G-825 r2): klin łącznicy Andersa przy Mełgiewskiej (2319-2334; 315-327), ok. 20 m²: na ortofoto asfalt do z 321,4 (x 2326) i 324,4 (x 2330); stan jak w main
 
 ### G-842 Sygnalizatory na jezdni wewnątrz dużych skrzyżowań (square na asfalcie)
 - Ważność: S4 · Zasięg: Rondo Dmowskiego n1946478264 (1104,1;264,7), (1043,6;277,9); rondo Cybulskiego (2539,8;268,2), (2481,7;302,3); 3 Maja (-115,1;53,6)
 - Opis: offRoad wybiera square we wnętrzu skrzyżowania, który na ortofoto jest asfaltem; łuk prawoskrętu przy Rondzie Dmowskiego (1095-1110; 261-265,8) ma w grze square zamiast jezdni. Narusza T-031. Proponowana kontrola signal-in-junction
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (props-place)
 - 15.11: n1946478264 po G-825 r3 stoi na klinie (1094,5; 279), który na ortofoto jest jezdnią; cel ok. (1104; 260,3) na placu za krawężnikiem (13 m od węzła, poza zasięgiem 12 m)
 - Kurator 28.11 noc: sygnalizator (2481,7; 302,3) po T-383 stoi w (2479,6; 302,7), nadal na narożnym chodniku grafu (2474–2486; 302–310), który na ortofoto 2025-04 jest asfaltem (stan jak na main).
@@ -1869,13 +1869,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-843 Obrys zebry zachodzi pod chodnik
 - Ważność: S4 · Zasięg: krakowskie-0-1 (434,3; -10,3)
 - Opis: Znalezione przy etapie 1 ADR-0084 (woda). Klasa G-836 (zebry z węzłów)
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
 ### G-845 Kliny wypełnień kerbFills na narożnikach dwóch ulic (krawężnik w Y)
 - Ważność: S3 · Zasięg: Podzamcze (531,410), (770,531), (538,477); Nabrzeże (2637,250)
 - Opis: runRings z 1–3 próbek o skoku szczeliny 0,3–2,8 m na styku dwóch jezdni; znalezione przy G-837 (zrzuty f7, f8)
-- Status: nowy
+- Status: zgłoszone
 - Klucze skanu: kerb-gap-bare krakowskie-0-1 -130,40; kerb-gap-bare krakowskie-1-1 220,150; kerb-gap-bare nabrzeze-1-0 2650,110; kerb-gap-bare nabrzeze-0-1 2360,430; kerb-gap-bare podzamcze-2-1 920,470
 - Pakiet właściciela: tools/osm-import
 - 15.11 (przegląd G-836): kliny V między drogą przejścia a chodnikiem na końcach zebr: kerb-gap-bare (−100,−70), (180,70), (2390,330), (2670,100), (650,550), (1060,460); kerb-jag (−125,45), (225,155), (2655,115)
@@ -1888,65 +1888,65 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-847 Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
 - Ważność: S4 · Zasięg: biegi z mapy, najwięcej strome i ściśnięte (Plac Zamkowy)
 - Opis: Po G-840 stopnice stoją nad terenem do 0,40 m (wcześniej do 1,49), boków brak; przerwa widoczna z boku. Propozycja: policzki w siatce gruntu, z wyłączeniem w kontrolach podstopni
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/mapcity (steps-plan)
 
 ### G-848 Sim STEP_RISE 0,16 poza normą stopnia 0,15
 - Ważność: S4 · Zasięg: flightRamps (packages/sim/src/content/lublin/shape.ts)
 - Opis: STEP_RISE 0.16 zamiast STEP_NORM.riser z G-840; zmiana ruszy złoty hash determinizmu
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-849 Schody zamkowe: pochyłe podesty i plac zamiast poziomych
 - Ważność: S3 · Zasięg: Podzamcze, schody Placu Zamkowego x 768..810, z 234..250
 - Opis: Teren gry (NMT) wznosi się na podestach w1305889407 (781,4..784,6) o ok. 0,17 m/m i w1305940838 (800,3..802,6) o ok. 0,20 m/m, a plac 768..776,7 o 0,76 m; biegi pokonują 7,46 z 9,76 m. W rzeczywistości podesty są poziome, a wysokość jest na 65 stopniach (OSM). Oczekiwane: PADS na podestach, rzędy niskich stopni na placu (w1435832499). Proponowana kontrola steps-count-osm
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: packages/sim/src/content/lublin (sites.ts, PADS) + tools/osm-import
 - Po G-840 r2 biegi 2 (w1305940836) i 4 (w1305940837) mają liczbę stopni z OSM (12 i 13) przy podstopniach 0,094–0,099 i 0,080–0,086 m, bo wysokość zabierają pochyłe podesty. Klucze steps-riser-norm podzamcze-1-0 781,242 ×2, 782,245, 806,240 ×2, 807,242, 807,245 zejdą, gdy podesty będą poziome.
 
 ### G-850 Schody: stopnice ciemniejsze od granitu na ortofoto
 - Ważność: S3 · Zasięg: wszystkie schody miasta, najbardziej Plac Zamkowy
 - Opis: Stopnica #77736c (do trawy gry 1,39), podstopień #4f4b46 (0,91), z daleka ok. 1,23; ortofoto bieg główny Placu Zamkowego 1,67 (2025-04) / 1,92 (2024-06), plac obok to samo; paleta square 1,7. Oczekiwane: stopnica ≈ square (luminancja ok. 141), podstopień ciemniejszy tylko cieniowaniem. Proponowana kontrola steps-albedo-drift (baza 1). Zgłoszenie użytkownika 15.11: jasny granit na zdjęciu
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/npr (toon-city.ts), steps-plan
 
 ### G-851 Szwy 0,1–0,25 m kerb-gap-bare na końcach pasów square po G-825
 - Ważność: S4 · Zasięg: podzamcze-0-1 (530,390), podzamcze-2-0 (1110,330)
 - Opis: Przyjęte w r3 G-825 (7bfd370); szczelina między końcem pasu square a krawędzią przesuniętej jezdni
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 - Kurator E4 27.11: na grafie E4 znika 1110,330; przy 530,390 zamiast kerb-gap-bare kerb-jag 530,380 i ground-strip-gap 520–540,390–410.
 
 ### G-856 Dołek między końcem muru nabrzeża W-3 a pokładem mostu Lutosławskiego
 - Ważność: S4 · Zasięg: Nabrzeże, W-3, x 2477,5..2480, z 416,6..418,5
 - Opis: Mur nabrzeża (bryła z wierzchem W3_Y) kończy się na z 418,5, a krawędź pokładu biegnie ukośnie (z 418,4 przy x 2477, 416,6 przy x 2480). W trójkącie ok. 2 m² teren ławy leży 0,2–0,8 m pod posadzką (groundY −28,8..−29,4); z nabrzeża widać go jako brązową dziurę przy końcu barierki (kadr w3r2-nabrzeze-sciana). Do wody się nie wyjdzie (szczelina przy x 2477 ma mniej niż 0,2 m). Oczekiwane: mur albo pad nabrzeża do krawędzi pokładu (wielokąt, nie prostokąt), wierzch W3_Y ±0,05. T-002
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: packages/sim/src/content/tessen-w3 (site.ts, quay.ts), packages/sim/src/content/lublin/sites.ts
 
 ### G-857 crossing-shape-kerb liczy asfalt wlotu skrzyżowania i szwy jako brak krawężnika
 - Ważność: S4 · Zasięg: np. (625,151), (913,345)
 - Opis: Fałszywe trafienia kontroli z #581, znalezione przy G-836
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/glitch-scan
 - Kurator 15.11 (G-836): (913,345) nie jest fałszywe, to zebra węzła n4586176953 skośna o ok. 50° (P3 G-836); prawdziwe są też (927,468) i (2361,432). Klucze kerb-gap-bare (−160,50) i (2680,360) bez zmiany nawierzchni w kwadracie: szum progu
 
 ### G-858 Wypełnienia gołej ziemi odrzucane przez crossesItself po cięciu
 - Ważność: S4 · Zasięg: ok. 40 kawałków w mieście, największe 33 m² (975,407) i 28 m² (373,−171)
 - Opis: cutByPieces odrzuca wypełnienia, których obrys po cięciu sam się przecina; znalezione przy G-853
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 - 15.11 porządki rejestru: G-863 to duplikat tego wpisu; klucz frontage-bare 370,-170 (G-853 r2), największe miejsca (975,407) ok. 33 m², (373,-171) ok. 28 m².
 
 ### G-859 Reguła gołej ziemi przy krawężniku zmienia trawę i square co <5 m
 - Ważność: S4 · Zasięg: kerb-fill-flicker: 71 znalezisk na main (komórki 0,5 m reguły gołej ziemi) i 7 trawników OSM sięgających jezdni
 - Opis: Znalezione kontrolą z G-825 r4; baza 63 kluczy
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
 ### G-860 Zygzak krawężnika 0,98 m przy zebrze łącznicy Ruskiej
 - Ważność: S4 · Zasięg: podzamcze-2-1 (1059,8; 447,9), kerb-jag 1050,440
 - Opis: Pas chodnika przesuniętej jezdni G-825 (r1–r3), złapany kontrolą kerb-jag z #581
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 - kurator 15.11: wcięcie 0,33 m w krawędzi chodnika przy zebrze (1060,3–1060,8; 447,4–447,7) i odłamki sidewalk od G-825 r3 7bfd370; na main krawędź prosta; ortofoto 2025-04: krawężnik prosty
 - Kurator E4 27.11: przy łącznicy Ruskiej na grafie E4 nowe kerb-gap-bare 1050,450 i 1070,440; obejrzeć przed zamknięciem.
@@ -1954,7 +1954,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-861 Kalinowszczyzna przy wylocie łącznicy w175886780 (2361,432): jezdnia gry ok. 3 m węższa niż na ortofoto
 - Ważność: S4 · Zasięg: nabrzeze-0-1, (2355..2368, 426..438)
 - Opis: Jezdnia w1551268848 i w139586650 na osi ścieżki w406693442 ma w grze ok. 6,8 m, a na ortofoto 2025-04 i 2024-06 ok. 9,5–10 m. Zebra n4087364975 kończy się na krawężniku gry: 6,8 m wobec ok. 9 m pasów (przegląd G-836 r2).
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 - Kurator E4 27.11: na grafie E4 Kalinowszczyzna w1551268848 9,4 m (BDOT10k 9,5), ortofoto 9,5–10 m: szerokość zgodna; zebra n4087364975 do sprawdzenia (kerb-jag i kerb-gap-bare 2360,420).
 - Szerokość naprawiona w E4 (#1096 scalony 28.11): Kalinowszczyzna 9,4 m wobec 9,5–10 m na ortofoto. Zostaje zebra n4087364975 (kerb-jag i kerb-gap-bare 2360,420), do sprawdzenia przez kuratora.
@@ -1962,33 +1962,33 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-862 Resztki G-825: square przy zebrze łącznicy Ruskiej na zieleni, trawa zamiast square przy Andersie
 - Ważność: S4 · Zasięg: podzamcze-2-1 (1062–1066,4; 443,3–447,3); nabrzeze-0-1 (2355,6–2356,6; 357–358)
 - Opis: Po G-825 r5: pas square przy zebrze ma 8,6 m², z czego 5,2 m² na zieleni ortofoto 2025-04 (zieleń do z 446,5 przy x 1062,5–1065, kostka tylko ok. 1 m przy krawędzi jezdni, możliwe G-826); na main granica szła po zieleni. Andersa: trawa zamiast square 0,3–0,8 m (kurator r4). Proponowana kontrola kerb-strip-square-on-green: pas square kerbFills z >50% i >2 m² zieleni ortofoto, baza 1 (podzamcze-2-1 1060,440).
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (kerb-fill.ts)
 - Kurator E4 27.11: na grafie E4 (1064; 445) sidewalk zamiast square, nadal na zieleni; (2356; 357,5) road zamiast trawy (obszar łącznicy Andersa, P5); zostaje otwarte.
 
 ### G-869 crossing-shape-kerb przeczy kerb-jag przy skośnym krawężniku: zebra-prostokąt kończy się przed krawężnikiem albo wcina róg w chodnik
 - Ważność: S4 · Zasięg: 6 miejsc, np. (158,-198), (676,570)
 - Opis: Po G-836 r3: koniec zebry przechodzi na koniec boku, więc 0,2–0,5 m przed krawężnikiem w osi; alternatywa wcina róg w chodnik (test G-837 kerb-jag-places). Baza crossing-shape-kerb 42->46 przyjęta przez użytkownika 15.11 do czasu naprawy. Docelowo koniec zebry dopasowany do skośnego krawężnika (czworokąt), wtedy baza wraca w dół.
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import (zebra-fit.ts)
 - Kurator 15.11 (G-836 r3): ten sam rodzaj w kluczach ze scalenia main e3a5bdc: (−122,50), (185,75), (1090,255), 0,3–0,5 m; zasięg 9 miejsc
 
 ### G-871 Front ulicy pieszej przechodzi przez mur OSM na podwórze przy Zielonej
 - Ważność: S4 · Zasięg: Zielona (296–310; −33..−20), podwórze za murem w503177989
 - Opis: Front ulicy pieszej przechodzi przez barrier=wall OSM (inSight zatrzymują tylko ściany budynków) i kładzie kostkę na podwórzu z wjazdem w503177990; uwaga kuratora G-853 r2
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
 ### G-879 Uproszczenie obrysu budynku (0,3 m) zostawia gołe próbki między ścianą tablicy a obrysem z mapy
 - Ważność: S4 · Zasięg: import budynków (prepareOutline), całe miasto
 - Opis: Import zakrywa ziemię obrysem z mapy, tablica trzyma obrys uproszczony do 0,3 m; między nimi zostają gołe próbki, które skan słusznie liczy. Znalezione przy G-875.
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
 ### G-880 Robotniki vitest projektu shared dochodzą do ok. 1,8 GB sterty przy limicie Node 2 GB
 - Ważność: S4 · Zasięg: vitest.config.ts projekt shared (isolate: false), pełne test:coverage
 - Opis: Zgłoszone przy ADR-0083 krok 3: jeden robotnik przekroczył 2 GB w teście modeli engine, także z SEKI_CITY_CACHE=off (stan sprzed zmiany). Możliwy związek z G-865 (silniki bez dispose, PR #608).
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: vitest.config.ts, packages/engine/test
 
 ### G-887 Szczeliny fill-gap wzdłuż północnej ściany bryły Karmelickiej 7
@@ -2435,7 +2435,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1051 Granitowe siedzisko: gracz stoi ok. 5 cm nad kamieniem po wskoczeniu (bryła 0,5 m, model 0,45 m)
 - Ważność: S4 · Zasięg: miasto
 - Opis: #1221: bryła wyżej od modelu, żeby nie wchodzić krokiem (grunt obok do 3,2 cm wyżej, próg kroku 0,45 m); propozycja: model graniteBlock w prop-street.ts do wierzchu 0,5 m
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: engine
 - Test przyjęcia: packages/sim/test/street-furniture-bodies.test.ts
 
@@ -2449,7 +2449,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1065 Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
 - Ważność: S4 · Zasięg: krzewy z noFoothold (#1257): wczytanie zapisu z graczem na krzewie sprzed #1257, możliwe zwłoki zrzucone z ramienia
 - Opis: Weryfikator #1257 (1.12): pushOut działa tylko przy ruchu, więc ciało postawione na krzewie bez prędkości poziomej (teleport, stary zapis) staje w bryle na ziemi; po pierwszym kroku wychodzi (22/22). Bez upadku przez bryłę i zawiśnięcia.
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: packages/sim (movement-system pushOut)
 - Test przyjęcia: gracz postawiony w środku krzewu bez ruchu jest po 1 kroku symulacji poza jego bryłą
 - 1.12 (orkiestrator): bez poprawki na razie. pushOut działa tylko w ruchu (movement-system moveAcross); wypychanie także stojących ciał dotyka każdego ciała w każdym kroku (koszt, zmiana zachowania w wielu testach, możliwy złoty hash). Przypadek: tylko zapis sprzed #1257 z graczem na krzewie albo zrzucone ciało; po 1 kroku ciało wychodzi. Koszt poprawki większy niż zysk; wrócić, jeśli pojawi się częstsza ścieżka.
@@ -2457,7 +2457,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1067 Datek przed Centrum Kultury odnawia się po wczytaniu gry: reputacja do kupienia
 - Ważność: S4 · Zasięg: plac przed Centrum Kultury, grajek i żongler
 - Opis: Weryfikator #1261 (1.12): pamięć datku (session.street2.tipped) nie trafia do zapisu, zgodnie z ADR-0111 §4, więc zapis i wczytanie w trakcie występu pozwalają dawać datek znowu: +1 reputacji u mieszkańców za 5 kredytów bez limitu. Do decyzji: zostawić (ADR) albo trzymać klucze datków w zapisie (zmiana schematu z migracją).
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: packages/sim (world/stage-tips.ts), ewentualnie persistence
 - Test przyjęcia: zapis i wczytanie w trakcie tego samego występu nie przywraca datku
 
@@ -2485,50 +2485,50 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1085 Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
 - Ważność: S3 · Zasięg: parkingi z miejscami obok siebie (249 aut)
 - Opis: Punkt przy drzwiach, w którym klip wsiadania stawia Seki (1,24 m od bioder kierowcy w lewo), leży w obrysie auta na sąsiednim miejscu w 580 z 996 prób (sonda weryfikatora PR #1312, 3.12). Seki dochodzi do drzwi przez blachę sąsiada. Było tak przed #1312.
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: sim (world/vehicle)
 
 ### G-1086 Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
 - Ważność: S4 · Zasięg: 7 z 1192 prób (auta 134, 145, 287)
 - Opis: Dojście do drzwi (door-approach.ts, PR #1312) omija tylko obrys własnego auta; przy wolnym miejscu przy drzwiach droga wokół auta czasem przecina sąsiednie auto (sonda weryfikatora, 3.12). Bryły miasta też jej nie zatrzymują (różnica opisana w ADR-0097).
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: sim (world/vehicle)
 
 ### G-1087 Zapis w trakcie dojścia do auta gubi drogę i czekanie
 - Ważność: S4 · Zasięg: zapis i wczytanie w czasie wsiadania
 - Opis: saved-cars.ts:51 zapisuje z aktu wsiadania tylko rodzaj i czas klipu. Po wczytaniu Seki od razu siedzi w aucie, bez dojścia i bez czekania przy drzwiach (weryfikator PR #1312, 3.12). Czas czekania ginął już wcześniej.
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: sim (world/vehicle)
 - 6.12 weryfikator #1440: dotyczy też radiowozu Tessenu; zapis w 1. kroku aktu wsiadania, po wczytaniu przebieg inny od kroku 0 (auto z ulicy tak samo, dx 7,7 m po 300 krokach).
 
 ### G-1088 Seki przechodzi przez własne auto z fizyką
 - Ważność: S3 · Zasięg: auta gracza zostawione w mieście
 - Opis: Ciało Seki nie zderza się z bryłą auta z fizyką, które zostawiła (zauważone przy pracy nad G-1084, 3.12).
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1089 Wysoki kierowca wyciągany z auta przebija dach o ok. 3 cm
 - Ważność: S4 · Zasięg: przechodnie wyglądu 3 i 4 (1,84 i 1,92 m)
 - Opis: W niskim fotelu (ADR-0097, 3.12) najwyżsi z tłumu sięgają czubkiem głowy 1,06 m, do 3 cm ponad dach zbliżenia. Widać to tylko u kierowcy wyciąganego z auta w pierwszej chwili.
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: engine (renderer/clips)
 
 ### G-1090 Obrzeże drzwi na poziomym kołnierzu leży w płaszczyźnie ściany
 - Ważność: S4 · Zasięg: drzwi sportowego auta z bliska
 - Opis: Kopia drzwi przesunięta w poprzek auta (PR #1313) daje na poziomym kołnierzu nad szybą 24 czworokąty obrzeża w płaszczyźnie ściany kołnierza, z normalną niejednoznaczną; może migotać, gdy krawędź kołnierza widać (weryfikator #1313, 3.12).
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
 
 ### G-1091 Napaść przy porwaniu auta liczy się przy naciśnięciu, a nie przy wyciąganiu kierowcy
 - Ważność: S4 · Zasięg: porwanie auta z ruchu
 - Opis: takeCar (packages/sim/src/systems/vehicle-system.ts, offend(ctx, "assault", …)) zgłasza napaść w chwili naciśnięcia klawisza. Od #1312 kierowca siedzi, póki Seki nie dojdzie do drzwi, więc świadek widzi napaść do ok. 3 s przed wyciągnięciem kierowcy (weryfikator #1312, 3.12).
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: sim (systems)
 
 ### G-1092 Po zabraniu skrzynki zlecenia może wrócić stary napis podpowiedzi
 - Ważność: S4 · Zasięg: zlecenia odzyskania i infiltracji
 - Opis: takeContractCrate (packages/sim/src/systems/interaction-system.ts) czyści focusId i wysyła InteractionFocusChanged z prompt null, ale zostawia session.focusPrompt. Po zamknięciu panelu showPrompt (app/controllers/compose.ts) kładzie z powrotem napis z session.focusPrompt, czyli już nieaktualny (zauważone przy G-1083, 3.12).
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: sim (systems)
 
 ### G-1094 Wyciągany kierowca ma nogi pod ziemią przy upadku
@@ -2549,44 +2549,44 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1098 Stojący przechodzień nie ustępuje biegnącemu, biegnący przenika przez niego
 - Ważność: S3 · Zasięg: ulice z tłumem, ucieczki i biegi NPC
 - Opis: Weryfikator #1322 (4.12): przechodzień tła, który stoi (pali, rozmawia), nie robi miejsca biegnącemu NPC, a biegnący przechodzi przez jego ciało. Po #1322 uciekający nie liczą przechodniów tła jako przeszkody (zapis ich nie trzyma, G-1097), więc ustąpić musi przechodzień: krok w bok albo odsunięcie, jak w modelu sił społecznych (Helbing, Molnár 1995), po stronie tłumu tła.
-- Status: nowe
+- Status: zgłoszone
 - Pakiet właściciela: sim (systems/ai, tłum tła)
 
 ### G-1099 Strefa głowy gracza nad głową modelu Seki
 - Ważność: S4 · Zasięg: trafienia w głowę gracza
 - Opis: Weryfikator oczu Seki (4.12): ciało gracza w sim ma 1,8 m, a model Seki 1,68 m (FIGURE_HEIGHT, G-1095). Strefa głowy (armor-zones) leży więc ok. 12 cm nad głową modelu: strzał nad włosami liczy się jako trafienie w głowę. Ciało gracza i strefy powinny wynikać z wysokości modelu, z osobnym ciałem NPC.
-- Status: nowe
+- Status: zgłoszone
 - Pakiet właściciela: sim (bodies, armor-zones)
 
 ### G-1100 Test seki-skirt w starej skali modelu 1,15
 - Ważność: S4 · Zasięg: testy engine
 - Opis: Weryfikator oczu Seki (4.12): packages/engine/test/seki-skirt.test.ts liczy spódnicę w skali 1,15, a Seki od #1315 ma skalę 1,04 (1,68 m). Test przechodzi, ale sprawdza inną postać niż w grze; przenieść na stałą skali z character-models.
-- Status: nowe
+- Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
 
 ### G-1101 Światła targu dochodzą do pełni dopiero przy aucie przy dużej prędkości
 - Ważność: S4 · Zasięg: gęste skupiska lamp (targi Ruskiej i placu Zamkowego) przy jeździe autem i sprincie
 - Opis: Po #1330 (ADR-0047, dopisek 4.12) wymiana światła w miejscu toon idzie po kolei: stare gaśnie 0,25 s, potem nowe wchodzi 0,25 s. Autem 25 m/s przez targ Ruskiej najbliższa lampa przed autem ma wagę poniżej 0,5 przez 56–69% czasu, lampy dochodzą do 0,5 w medianie dopiero przy aucie (40–60% za nim); światło na ziemi pod autem 0,075 wobec ok. 0,086 na main. Bieg 6 m/s: 6–23% czasu, 0,5 w medianie 3 m przed graczem. Teleport 9,9 m (poniżej progu cięcia 10 m): miejsca ustalone po 0,48 s, suma wag chwilowo 3 z 8. Pomiar weryfikatora PR #1330 (sondy w scratchpadzie sesji). Kierunek: wchodzenie nowego światła równolegle z gaśnięciem starego albo tempo przenikania zależne od prędkości fokusu.
-- Status: nowe
+- Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/npr (toon-point-lights), Rendering / NPR
 - Wprowadzone w PR #1330 (scalony 4.12); kierunek poprawki w dopisku ADR-0047 „Konsekwencje”.
 
 ### G-1102 Neon trolejbusu migocze z dalszych odległości
 - Ważność: S4 · Zasięg: trolejbusy na liniach, każda dzielnica
 - Opis: Po #1338 neon warstwy 2077 na trolejbusie to linia 2 cm wzdłuż krawędzi dachu. Na zrzutach z podglądu (scratchpad sesji, pojazdy/po3) jest kropkowana; z dalszych odległości przekrój spada poniżej piksela, więc w ruchu i na telefonie będzie migotać (aliasing cienkiej geometrii). Zgłoszenie weryfikatora PR #1338. Kierunek: minimalna szerokość linii w pikselach albo neon tylko w LOD near, w lite i far zastąpiony pasem w teksturze.
-- Status: nowe
+- Status: zgłoszone
 - Pakiet właściciela: tools/city_vehicle_livery.py, packages/engine (vehicle-props), Rendering / NPR
 
 ### G-1103 Barwy trolejbusu odbiegają od zdjęcia wozu 4035
 - Ważność: S4 · Zasięg: trolejbusy na liniach
 - Opis: Po #1338 trolejbus odbiega od wzoru (docs/world/koncepty/pojazdy/mpk-lublin-trolejbus-barwy.jpg) w szczegółach widocznych z bliska: biały pas wychodzi liliowo-szary (próbka paint #c8ccd4 niebieskawa, kanał nie przekroczy #ff); szyby granatowe zamiast czarnych; biały łuk jest na obu bokach, a na zdjęciu tylko na lewym boku pod oknem kierowcy (opis w ADR-0058 jako panel przednich drzwi też się nie zgadza); nad szybą czołową czerwony pas zamiast czarnego przodu. Zgłoszenie weryfikatora PR #1338. Kierunek: próbka bieli bez odcienia w palecie zestawu, łuk tylko po stronie kierowcy, czarny przód nad szybą, poprawka opisu w ADR-0058.
-- Status: nowe
+- Status: zgłoszone
 - Pakiet właściciela: tools/city_vehicle_livery.py, Rendering / NPR
 
 ### G-1104 Czarna płyta i trójkąty w kabinie auta sportowego (veh-koziol-hi)
 - Ważność: S3 · Zasięg: każde przejęte auto sportowe, widok z fotela
 - Opis: Z fotela auta sportowego przy słupku A widać dużą czarną płytę, a w oknie drzwi czarne trójkąty (zrzut cyber-wnetrze-dzien z e2e/vehicle-shots.spec.ts). Przyczyna ustalona przy Porsche (PR #1347): solidDoor kopiuje całe drzwi 6 cm do środka razem z szybą. Porsche ma już drzwi wyłożone w pliku (door.lined) i silnik pomija dla niego solidDoor; veh-koziol potrzebuje tego samego, ale jego źródła nie ma w kontenerze.
-- Status: otwarte; czeka na źródło veh-koziol (Kozioł GT; klucz do 9.12 veh-cyber, #1491)
+- Status: zgłoszone; czeka na źródło veh-koziol (Kozioł GT; klucz do 9.12 veh-cyber, #1491)
 - Pakiet właściciela: engine (renderer/mapcity, pojazdy), tools (wypiek aut)
 - Test przyjęcia: packages/engine/test/vehicle-looks.test.ts: wzór testu „lines its own door” dla veh-koziol-hi
 - 4.12 (#1352): skan zbliżeń ma kontrolę vehicle-closeup-window; klucze veh-koziol-hi w bazie tools/glitch-scan/test/baseline/vehicle-closeup-window.txt. Poprawka usuwa je z bazy.
@@ -2594,7 +2594,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1105 Końce zderzaków Porsche 930 kanciaste i jaśniejsze z boku
 - Ważność: S4 · Zasięg: Porsche 930 w ruchu i zaparkowane, widok z boku z bliska
 - Opis: Z boku końce przedniego i tylnego zderzaka (mieszki) są kanciaste i jaśniejsze niż reszta nadwozia (zrzut porsche-bok-dzien z e2e/vehicle-shots.spec.ts). Od przodu zderzak jest czysty. Najpewniej skutek upraszczania po częściach przy budżecie zbliżenia 2956/3000 trójkątów (PR #1347).
-- Status: otwarte
+- Status: zgłoszone
 - Pakiet właściciela: tools (wypiek aut), packages/app/public/city/vehicles
 
 ### G-1106 Zbliżenie veh-koziol-hi: kabina otwarta i podłoga za wysoko
@@ -2607,25 +2607,25 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1107 Czarna łata osłony przed tylnym kołem Porsche w zbliżeniu
 - Ważność: S4 · Zasięg: veh-porsche-hi, widok z boku z bliska
 - Opis: Plastik osłony 930 przed tylnym kołem (x≈0,84, z≈−0,7) świeci jak czarna łata: po upraszczaniu normalne wierzchołków są skręcone wobec nawinięcia. Na main podobna ciemna osłona, w #1361 (zbliżenia 12k) bez zmian. Zrzut: scratchpad auta-12k/porownanie/porsche-bok-dzien.png. Znalezione przy #1361.
-- Status: otwarte
+- Status: zgłoszone
 - Pakiet właściciela: tools (city_vehicle_looks), engine
 
 ### G-1108 Powrót do tytułu w czasie jazdy metrem nie kończy jazdy
 - Ważność: S4 · Zasięg: metro, wyjście do menu tytułowego
 - Opis: quitToTitle nie kończy jazdy metrem: na tytule zostaje wagon w rendererze, metroRide w UI i dźwięk wagonu; nowa gra albo wczytanie czyści stan. Błąd sprzed #1359 (znaleziony przy jego weryfikacji).
-- Status: otwarte
+- Status: zgłoszone
 - Pakiet właściciela: app
 
 ### G-1109 Skan deck-paint numeruje grunty po liście, nie po id gry
 - Ważność: S4 · Zasięg: tools/glitch-scan, kolejność osłon gruntów
 - Opis: mapGround w tools/glitch-scan (deck-paint.ts) używa 1_000_000 + i zamiast worldSceneryId, więc po #1360 (id widoków z kafli) kolejność osłon w skanie (drawnAbove po id) może odbiegać od gry przy 685 odwróconych parach gruntów. Zmienia się tylko podział trójkątów, nie zakryty obszar. Znalezione przy weryfikacji #1360.
-- Status: otwarte
+- Status: zgłoszone
 - Pakiet właściciela: tools/glitch-scan
 
 ### G-1110 Wersja -lite Porsche 930 ma dziurę w burcie kierowcy (+x)
 - Ważność: S3 · Zasięg: Porsche 930 w jakości Low (telefon), wersja -lite z bliska
 - Opis: 44 z 65 sond po +x i 4 po -x trafia w pustkę; uproszczenie gubi panel drzwi od 338 trójkątów karoserii (promienie przez karoserię 133 -> 208). Prawdopodobnie city_qem._simplify z seams dodaje wierzchołki o różnych bitach dla tej samej zaokrąglonej pozycji (brak at.setdefault jak w wersji z atrybutami). Poprawka zmieni wypiek Datsuna.
-- Status: otwarte
+- Status: zgłoszone
 - Pakiet właściciela: tools (city_qem, wypiek aut)
 
 ### G-1111 Basen W-3: grunt jazdy to dno (-31,56 m), nie lustro wody (-30,6 m)
@@ -2662,7 +2662,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1117 Cel bez drogi pieszo szukany od nowa co 4 m marszu, zalew strony rzeki 46–71 ms w klatce
 - Ważność: S3 · Zasięg: trasy GPS do celów bez drogi pieszo (doki, cele za rzeką); tak samo na main
 - Opis: Weryfikacja #1387 (B2): trasa do celu, do którego nie ma drogi pieszo, jest liczona od nowa co 4 m marszu gracza, a każde szukanie zalewa całą osiągalną część siatki (przy rzece 46–71 ms w jednej klatce, node, load 12–16; pierwsza taka trasa po B2 maluje 66 stron, 291–349 ms). Na telefonie 2–4 razy dłużej. Kandydat: pamięć wyniku null dla celu do zmiany komórki startu albo zalewu, Time Slicing jak LanePlanner (dług B3).
-- Status: nowe (do B3 albo osobno)
+- Status: zgłoszone (do B3 albo osobno)
 - Pakiet właściciela: app (gps)
 - Test przyjęcia: test sesji: marsz 40 m w stronę celu bez drogi pieszo liczy zalew najwyżej raz na zmianę strony; pomiar klatki przed i po
 - 5.12, B3a (#1391): wyszukiwanie w plasterkach klatki rozkłada zalew (doki: najdłuższy krok 9–62 ms zamiast 46–71 ms), ale liczy go nadal od nowa co 4 m marszu. Naprawa planowana w B3c przez etykiety spójnych obszarów liczone przy imporcie (ADR-0115 „Wykonanie (B3a)”).
@@ -2671,7 +2671,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1118 Kabura nie wraca po wczytaniu zapisu
 - Ważność: S3 · Zasięg: wczytanie zapisu z bronią w kaburze
 - Opis: Znalezisko przy starcie bez broni (feat/start-bez-broni): renderer nie synchronizuje stanu kabury (broń schowana albo dobyta) po wczytaniu zapisu; widok może pokazać inny stan niż domena do pierwszej zmiany.
-- Status: nowe
+- Status: zgłoszone
 - Pakiet właściciela: engine, app
 - Test przyjęcia: test sesji z fałszywym RenderPort: zapis z bronią w kaburze, wczytanie, widok dostaje stan kabury
 
@@ -2712,7 +2712,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1128 Migawka NPR nie widzi odbicia sondy w kałużach
 - Ważność: S4 · Zasięg: test migawki NPR (e2e/npr-perf.spec.ts), każda zmiana odbicia mokrej ulicy
 - Opis: Weryfikacja #1418 (G-1126): kadr referencyjny migawki NPR to chodnik w deszczu bez stojącej wody, a mokra ulica odbija sondę tylko w kałużach (step(0.25, standing) w toon-shader.ts). Migawka nie łapie więc zmian odbicia sondy; przez to czerwone kałuże G-1126 przeszły niezauważone. Poprawka: drugi kadr migawki (albo przesunięty obecny) z kałużą stojącej wody w deszczu nocą, np. 795,339 z zrzutów weryfikatora (scratchpad v1418-shots).
-- Status: otwarty
+- Status: zgłoszone
 - Pakiet właściciela: Rendering / NPR (packages/engine/src/npr), QA (e2e)
 - Test przyjęcia: e2e/npr-perf.spec.ts: migawka z kałużą zmienia się po cofnięciu wetReflection do kwantyzacji per kanał
 
@@ -2740,55 +2740,55 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1133 Nieaktualny komentarz o ragdollu etapu 2 w core i sim
 - Ważność: S4 · Zasięg: kod, bez wpływu na grę
 - Opis: packages/core/src/ports/struck.ts i packages/sim strike-run.ts mówią o trzymaniu klatki do ragdolla etapu 2; po etapie 2 (#1437) to nieaktualne
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: core,sim
 
 ### G-1134 Kierunek leżenia po potrąceniu sprzeczny z wleczeniem
 - Ważność: S4 · Zasięg: potrącenia pieszych
 - Opis: rest.yaw z symulacji kładzie głowę wzdłuż ruchu, a ciało ciągnięte za biodra układa się głową do tyłu; ragdoll (#1437) obraca ciało wokół bioder do rest.yaw, więc ślizg wygląda głową naprzód
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: sim,engine
 
 ### G-1135 Ragdoll potrąconego zamrożony ponad budżet zostaje w pół siedzącej pozie
 - Ważność: S4 · Zasięg: potrącenia, telefon przy 4 i więcej ciałach
 - Opis: Ragdolls.keepBudget zamraża na stałe; ciało zamrożone na masce leży z głową 0,33 m nad jezdnią (żywe 0,08 m) do wstania albo zniknięcia (v1437)
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1136 Koszt promieni ścian ragdolla niezmierzony w scenie
 - Ważność: S4 · Zasięg: wydajność przy wielu potrąceniach
 - Opis: drive.ts probeWalls: ok. 68 promieni na sekundę na ciało, do ok. 400 przy 6 ciałach; koszt pick w prawdziwej scenie niezmierzony (v1437)
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1137 Ragdoll potrąconego: stopy, dłonie i głowa riga do 0,55 m od cząstek przy obrocie w locie
 - Ważność: S4 · Zasięg: potrącenia z obrotem w locie
 - Opis: poseRig (ragdoll/pose-rig.ts) zgina kolano i łokieć tylko w ich płaszczyźnie z obcięciem do zakresu stawu i gubi skręt, więc końce kończyn odchodzą od cząstek do 0,55 m przy spin; test stawów sprawdza tylko węzły riga (v1437 r2)
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1138 Ragdoll postaci poza zasięgiem rysowania nie znika i liczy się do budżetu
 - Ważność: S4 · Zasięg: potrącenia poza kadrem
 - Opis: CharacterViews.update pomija Ragdolls.follow dla niewidocznych (if (!shown) continue), więc wpis nie znika po końcu rzutu, liczy się do budżetu i może zamrozić widoczne ciała; kolejne potrącenie poza zasięgiem startuje ze starej pokazanej pozy (v1437 r2)
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1139 Aktor kurosawa-zamkowa trzy razy w GAME_ACTORS w tym samym punkcie
 - Ważność: S4 · Zasięg: dane postaci, Zamek
 - Opis: Klucz kurosawa-zamkowa występuje 3 razy w GAME_ACTORS w punkcie (738,165); komentarz w schedules.ts zakłada unikalne klucze (v1436)
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1140 Deszcz: sprawdzenie dachów hal ok. 0,77 ms na klatkę
 - Ważność: S4 · Zasięg: wydajność w deszczu
 - Opis: builtRoofOver kosztuje ok. 2,2 ms na klatkę przy 2100 kroplach (sonda w Node), z czego hallRoofOver ok. 0,77 ms; tak już na main 4ce11a0b (v1436 r2). Kandydat na indeks przestrzenny dachów
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1142 Ruch uliczny staje za autem gracza zostawionym na pasie, nie wymija go
 - Ważność: S3 · Zasięg: całe miasto, auta gracza
 - Opis: Ruch traktuje każdą encję car jako przeszkodę (roomBeforePlayerCars) i jej nie wymija; aside działa tylko wobec ciała gracza. Auto gracza zostawione na pasie zatrzymuje kolumnę na stałe. Znalezione przy ADR-0116 etap 3 (syrena odłożona z tego powodu).
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1144 Auto ruchu po RESYNC ląduje na oczach gracza
@@ -2848,7 +2848,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1156 Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
 - Ważność: S4 · Zasięg: Podzamcze, (1065,5; 449,3), jedno auto
 - Opis: kerbCars stawia auto (p264) przy krawężniku Ruskiej w228683887/w173071058 tam, gdzie odchodzi bezimienna łącznica w216655518 (lanes=1, prawoskręt); środek auta 0,28 m od jej osi. Łącznica nie ma w grze pasa ani ruchu (T-047), więc dziś nie blokuje; po poprawce T-047 tak. Przyczyna: kerbCars pomija drogi spoza ROAD_CHAINS (bezimienne *_link). Proponowana kontrola skanu parked-car-on-lane (k1469, przegląd #1469): baza 7 aut, w tym p264; wariant tylko łącznice i drogi z lanes: 1 auto. Uwagi k1469 do static-car-on-lane na później: przejazdy przez budynek (tunnel=building_passage) liczyć jak drogę otwartą; auto pod mostem daje fałszywy alarm (2 mosty); przy lanes i width brać width jak import.
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1159 Trasy patroli Śródmieścia bez połączenia w grafie pasów
@@ -2983,7 +2983,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1188 Auto ruchu stoi poza rozkładem, gdy gracz przy aucie na pasie patrzy pod prąd
 - Ważność: S4 · Zasięg: lokalny
 - Opis: Weryfikacja #1514 (v1514): 8:00, ruch high, sedan gracza na pasie, gracz 3 m obok patrzy pod prąd; auto ruchu jedzie za rozkładem ok. 114 s z rozjazdem 758 m i nie wraca na rozkład, bo RESYNC jest blokowany wzrokiem gracza w miejscu startu. Tak samo przed G-1187. Do oceny, czy rozjazd ma limit (np. zniknięcie poza wzrokiem).
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1189 E2E: 25 wywołań newGame płaci ok. 60 s kliknięć za tłem tytułu i 30-40 s waitForGame
@@ -3151,7 +3151,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1246 orto:diff porównuje oba refy na kaflach bieżącego checkoutu (zmiana kafli daje 0)
 - Ważność: S3 · Zasięg: narzędzie przeglądu kuratora (tools/orto), każda zmiana kafli public/map od #1332
 - Opis: diff-snapshot.ts rozpakowuje z refu A tylko packages/core i packages/sim, a kafle (ADR-0114 E1a) wczytuje tools/osm-import/src/tiles-install.ts z dysku bieżącego checkoutu do globalThis (Symbol.for seki.lublin-tables), więc obie strony liczą teren, nawierzchnię i pomosty na tych samych kaflach. Sonda k1617: surface Słowikowskiego w40049369 asphalt -> sett w data/osm/podzamcze.json, osm:build zmienia kafel 3_2 (51 linii), orto:diff HEAD~1 HEAD: nawierzchnia 0 m². Od #1617 (TERRAIN_BAKE) zmiana obrysu pomostu w kaflach daje po stronie A wyjątek 'a bridge's piece ... is not in the baked terrain'. Przeglądy z kaflami zmienionymi po 4.12 opierały orto 0 na porównaniu samego kodu (T-NNN: brak; raport scratchpad k1617-raport.md).
-- Status: nowy (k1617, 11.12)
+- Status: zgłoszone (k1617, 11.12)
 - Pakiet właściciela: Infra / Build (tools/orto)
 - Test przyjęcia: zmiana surface jednej drogi w data/osm i osm:build: orto:diff baza..HEAD pokazuje nawierzchnię > 0 m² w chunku tej drogi; zmiana obrysu pomostu: orto:diff przechodzi i pokazuje pomost zmieniony; każdy ref czyta własne kafle (rozpakowane z packages/app/public/map refu, osobny proces albo slot ustawiany per snapshot)
 
@@ -3187,7 +3187,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1251 Lico portalu rampy P-1 od zewnątrz: prześwit nad rampą 2,151 m przy z 10,7
 - Ważność: S4 · Zasięg: jedno miejsce
 - Opis: lico portalu rampy P-1 od zewnątrz przy z 10,7: prześwit nad rampą 2,151 m < 2,2 m, tak samo na main; test prześwitu zaczyna od z 11,0, więc lica portalu nie sprawdza (znalezione przy G-1221, kurator k1634)
-- Status: otwarte
+- Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: packages/sim/test/player-car-p1-ramp.test.ts (prześwit od z 11,0)
 
@@ -3251,7 +3251,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1262 GPS czyta wysokość części chunka nad kaflem, którego CONTENT_REACH nie jest w pamięci (wczytanie nad QUAY z koi_back: loading 'failed 2_1' na stałe)
 - Ważność: S3 · Zasięg: dziś tylko rozruch nad QUAY w testach; w grze po B3c8 (wyładowanie kafli)
 - Opis: walk-pages.ts:63 sprawdza holds() środka chunka, walk-paint.ts:122 czyta ground().y części w (459.2;-15.1), której kafel ma w CONTENT_REACH brakujący 2_1; stos route.ts:134 nearestOpenSteps < GpsController.track < HudSync.mapFrame < SessionFlow.replaceSimulation; sonda /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v1650b-sonda-wraca.test.ts.txt (V_ONLY=koi_back, it pkt 6), v1650 runda 2
-- Status: nowy
+- Status: zgłoszone
 - Pakiet właściciela: app
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)

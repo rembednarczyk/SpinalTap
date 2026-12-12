@@ -288,7 +288,7 @@ Decyzje z 7 dni do 12.12 (13):
 - G-730 · S3 · odłożone · tools/osm-import (rozstawienie rekwizyt… · Rekwizyty przed Trybunałem Koronnym stoją w wejściu do budynku
 - G-732 · S3 · ? testy regresji w main (… · packages/engine (`activity-poses.ts`, m… · NPC w pozie siedzącej idzie, nogi niewidoczne
 - G-733 · S4 · zgłoszone · tools/osm-import (pole w danych ziemi),… · Ścieżki z `surface` asfalt, żwir lub grunt rysowane jako jasna kostka (T-282)
-- G-736 · S4 · ? część 1 scalona (13.11,… · packages/sim (content/lublin abutments) · Teren wystaje nad pomosty wiaduktów i przyczółków (860 próbek `ground-over-deck…
+- G-736 · S4 · częściowo · packages/sim (content/lublin abutments) · Teren wystaje nad pomosty wiaduktów i przyczółków (860 próbek `ground-over-deck…
 - G-750 · S4 · zgłoszone · packages/engine (materiał postaci, wido… · Biały rękaw postaci w kadrze FPP przepala się w słońcu (1,3–1,6% dolnej połowy…
 - G-751 · S3 · zgłoszone · packages/sim (content/traffic, pasy) · Pasy przeciwne Ruska/Podzamcze nachodzą na siebie (0,3–2 m)
 - G-752 · S4 · zgłoszone · packages/sim (content/traffic) · Ciasna: dwa dostawczaki się nie mijają (pasy 2,2–2,5 m od siebie)
@@ -310,39 +310,39 @@ Decyzje z 7 dni do 12.12 (13):
 - G-799 · S4 · zgłoszone · tools/osm-import (props-gen) · Hydranty nadziemne z OSM odpadają przy rozstawieniu (8 z 14)
 - G-805 · S4 · zgłoszone · tools/osm-import (props-lit), docs/worl… · Styl latarni: lamp-road na deptakach Śródmieścia, lamp-park przy peronach i na…
 - G-811 · S3 · zgłoszone · tools/osm-import, tools/orto · kerbFills pomija stronę zmierzonej drogi zostawioną przy szacunku
-- G-816 · S4 · ? część 1 naprawiona (#57… · tools/osm-import (props-lit) · Odcinek reguły lit bez stacji liczy się jako oświetlony; przebieg uzupełniający…
+- G-816 · S4 · częściowo · tools/osm-import (props-lit) · Odcinek reguły lit bez stacji liczy się jako oświetlony; przebieg uzupełniający…
 - G-822 · S4 · zgłoszone · tools/osm-import, packages/sim · Pasy ruchu rozłożone równo na zmierzoną szerokość razem z zatoką
 - G-823 · S4 · zgłoszone · tools/osm-import · Zebry z węzłów: 132 na gałęzi PR 10 wobec 136 na main
 - G-824 · S4 · zgłoszone · tools/orto, tools/osm-import · Komórka canopyHard przy krawężniku dołączana do trawnika (lawn-on-leafoff-pavin…
 - G-826 · S3 · zgłoszone · tools/orto · Pokrycie ortofoto 2025-04 klasuje jasny asfalt jezdni jako paving
 - G-827 · S4 · zgłoszone · tools/osm-import (crown-trees.ts, crown… · Drzewa reguły koron: resztki po G-815 — dach garaży spoza OSM, drugie drzewo na…
 - G-829 · S4 · zgłoszone · tools/osm-import, packages/engine (mapc… · Granitowe słupki z OSM (material=granite) rysowane jako żeliwne
-- G-830 · S4 · ? nowy · tools/osm-import (Infra / Build) · Pl. Łokietka: wschodni rząd słupków (w1514057823) 0,4–0,5 m od rzędu z ortofoto…
+- G-830 · S4 · zgłoszone · tools/osm-import (Infra / Build) · Pl. Łokietka: wschodni rząd słupków (w1514057823) 0,4–0,5 m od rzędu z ortofoto…
 - G-831 · S4 · zgłoszone · tools/osm-import (props-kerb-bollards,… · Rząd słupków z łańcuchem przez stanowiska prostopadłe na Karmelickiej (strona z…
 - G-832 · S4 · zgłoszone · tools/osm-import (props-kerb-bollards,… · Fałszywe wyłączenia rzędu słupków przez cienie na ortofoto (zatoki G-820 P2)
 - G-833 · S4 · zgłoszone · tools/osm-import (props-rows, props-ker… · Łańcuch rzędu słupków kończy się na rogu placu zamiast zawinąć łuk
 - G-834 · S4 · zgłoszone · tools/osm-import (crown-trees) · Reguła okapu koron odrzuca prawdziwe drzewa przy ścianach
-- G-835 · S3 · ? nowy · tools/osm-import · Latarnie parkowe w korycie Bystrzycy
-- G-839 · S4 · ? nowy · tools/osm-import · Wyspa między łącznicą Ruskiej w216655518 a Lwowską to goła ziemia, na ortofoto…
-- G-842 · S4 · ? nowy · tools/osm-import (props-place) · Sygnalizatory na jezdni wewnątrz dużych skrzyżowań (square na asfalcie)
-- G-843 · S4 · ? nowy · tools/osm-import · Obrys zebry zachodzi pod chodnik
-- G-845 · S3 · ? nowy · tools/osm-import · Kliny wypełnień kerbFills na narożnikach dwóch ulic (krawężnik w Y)
-- G-847 · S4 · ? nowy · packages/engine/src/renderer/mapcity (s… · Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
-- G-848 · S4 · ? nowy · packages/sim · Sim STEP_RISE 0,16 poza normą stopnia 0,15
-- G-849 · S3 · ? nowy · packages/sim/src/content/lublin (sites.… · Schody zamkowe: pochyłe podesty i plac zamiast poziomych
-- G-850 · S3 · ? nowy · packages/engine/src/npr (toon-city.ts),… · Schody: stopnice ciemniejsze od granitu na ortofoto
-- G-851 · S4 · ? nowy · tools/osm-import · Szwy 0,1–0,25 m kerb-gap-bare na końcach pasów square po G-825
-- G-856 · S4 · ? nowy · packages/sim/src/content/tessen-w3 (sit… · Dołek między końcem muru nabrzeża W-3 a pokładem mostu Lutosławskiego
-- G-857 · S4 · ? nowy · tools/glitch-scan · crossing-shape-kerb liczy asfalt wlotu skrzyżowania i szwy jako brak krawężnika
-- G-858 · S4 · ? nowy · tools/osm-import · Wypełnienia gołej ziemi odrzucane przez crossesItself po cięciu
-- G-859 · S4 · ? nowy · tools/osm-import · Reguła gołej ziemi przy krawężniku zmienia trawę i square co <5 m
-- G-860 · S4 · ? nowy · tools/osm-import · Zygzak krawężnika 0,98 m przy zebrze łącznicy Ruskiej
-- G-861 · S4 · ? nowy · tools/osm-import · Kalinowszczyzna przy wylocie łącznicy w175886780 (2361,432): jezdnia gry ok. 3…
-- G-862 · S4 · ? nowy · tools/osm-import (kerb-fill.ts) · Resztki G-825: square przy zebrze łącznicy Ruskiej na zieleni, trawa zamiast sq…
-- G-869 · S4 · ? nowy · tools/osm-import (zebra-fit.ts) · crossing-shape-kerb przeczy kerb-jag przy skośnym krawężniku: zebra-prostokąt k…
-- G-871 · S4 · ? nowy · tools/osm-import · Front ulicy pieszej przechodzi przez mur OSM na podwórze przy Zielonej
-- G-879 · S4 · ? nowy · tools/osm-import · Uproszczenie obrysu budynku (0,3 m) zostawia gołe próbki między ścianą tablicy…
-- G-880 · S4 · ? nowy · vitest.config.ts, packages/engine/test · Robotniki vitest projektu shared dochodzą do ok. 1,8 GB sterty przy limicie Nod…
+- G-835 · S3 · zgłoszone · tools/osm-import · Latarnie parkowe w korycie Bystrzycy
+- G-839 · S4 · zgłoszone · tools/osm-import · Wyspa między łącznicą Ruskiej w216655518 a Lwowską to goła ziemia, na ortofoto…
+- G-842 · S4 · zgłoszone · tools/osm-import (props-place) · Sygnalizatory na jezdni wewnątrz dużych skrzyżowań (square na asfalcie)
+- G-843 · S4 · zgłoszone · tools/osm-import · Obrys zebry zachodzi pod chodnik
+- G-845 · S3 · zgłoszone · tools/osm-import · Kliny wypełnień kerbFills na narożnikach dwóch ulic (krawężnik w Y)
+- G-847 · S4 · zgłoszone · packages/engine/src/renderer/mapcity (s… · Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
+- G-848 · S4 · zgłoszone · packages/sim · Sim STEP_RISE 0,16 poza normą stopnia 0,15
+- G-849 · S3 · zgłoszone · packages/sim/src/content/lublin (sites.… · Schody zamkowe: pochyłe podesty i plac zamiast poziomych
+- G-850 · S3 · zgłoszone · packages/engine/src/npr (toon-city.ts),… · Schody: stopnice ciemniejsze od granitu na ortofoto
+- G-851 · S4 · zgłoszone · tools/osm-import · Szwy 0,1–0,25 m kerb-gap-bare na końcach pasów square po G-825
+- G-856 · S4 · zgłoszone · packages/sim/src/content/tessen-w3 (sit… · Dołek między końcem muru nabrzeża W-3 a pokładem mostu Lutosławskiego
+- G-857 · S4 · zgłoszone · tools/glitch-scan · crossing-shape-kerb liczy asfalt wlotu skrzyżowania i szwy jako brak krawężnika
+- G-858 · S4 · zgłoszone · tools/osm-import · Wypełnienia gołej ziemi odrzucane przez crossesItself po cięciu
+- G-859 · S4 · zgłoszone · tools/osm-import · Reguła gołej ziemi przy krawężniku zmienia trawę i square co <5 m
+- G-860 · S4 · zgłoszone · tools/osm-import · Zygzak krawężnika 0,98 m przy zebrze łącznicy Ruskiej
+- G-861 · S4 · zgłoszone · tools/osm-import · Kalinowszczyzna przy wylocie łącznicy w175886780 (2361,432): jezdnia gry ok. 3…
+- G-862 · S4 · zgłoszone · tools/osm-import (kerb-fill.ts) · Resztki G-825: square przy zebrze łącznicy Ruskiej na zieleni, trawa zamiast sq…
+- G-869 · S4 · zgłoszone · tools/osm-import (zebra-fit.ts) · crossing-shape-kerb przeczy kerb-jag przy skośnym krawężniku: zebra-prostokąt k…
+- G-871 · S4 · zgłoszone · tools/osm-import · Front ulicy pieszej przechodzi przez mur OSM na podwórze przy Zielonej
+- G-879 · S4 · zgłoszone · tools/osm-import · Uproszczenie obrysu budynku (0,3 m) zostawia gołe próbki między ścianą tablicy…
+- G-880 · S4 · zgłoszone · vitest.config.ts, packages/engine/test · Robotniki vitest projektu shared dochodzą do ok. 1,8 GB sterty przy limicie Nod…
 - G-887 · S4 · zgłoszone · tools/osm-import · Szczeliny fill-gap wzdłuż północnej ściany bryły Karmelickiej 7
 - G-889 · S4 · odłożone · tools/osm-import · joinLoose dołącza do frontu deptaka wąskie pasy dowolnie daleko od osi (pas zie…
 - G-890 · S4 · zgłoszone · tools/osm-import · Plamka zieleni pokrycia przy krawężniku w kostce zostaje trawnikiem (T-285) i m…
@@ -402,61 +402,61 @@ Decyzje z 7 dni do 12.12 (13):
 - G-1040 · S3 · zgłoszone · tools/osm-import (plan rekwizytów) · Pomniki i rzeźby z OSM bez bryły w grze (m.in. Pomnik Matki Sybiraczki)
 - G-1041 · S4 · zgłoszone · packages/sim (systems/combat-system.ts) · Strzał z niskiej bryły (ławka, donica, skrzynia) nie liczy się jako z gruntu
 - G-1046 · S4 · zgłoszone · packages/app (sesja, metro) · Wczytanie zapisu z przejazdu metrem nie pokazuje wagonu
-- G-1051 · S4 · ? nowy · engine · Granitowe siedzisko: gracz stoi ok. 5 cm nad kamieniem po wskoczeniu (bryła 0,5…
+- G-1051 · S4 · zgłoszone · engine · Granitowe siedzisko: gracz stoi ok. 5 cm nad kamieniem po wskoczeniu (bryła 0,5…
 - G-1062 · S4 · zgłoszone · packages/engine (renderer/activity-pose… · Artyści i widzowie przed Centrum Kultury w pozach zastępczych, bez rekwizytów
-- G-1065 · S4 · ? nowy · packages/sim (movement-system pushOut) · Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
-- G-1067 · S4 · ? nowy · packages/sim (world/stage-tips.ts), ewe… · Datek przed Centrum Kultury odnawia się po wczytaniu gry: reputacja do kupienia
+- G-1065 · S4 · zgłoszone · packages/sim (movement-system pushOut) · Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
+- G-1067 · S4 · zgłoszone · packages/sim (world/stage-tips.ts), ewe… · Datek przed Centrum Kultury odnawia się po wczytaniu gry: reputacja do kupienia
 - G-1068 · S4 · zgłoszone · tools/osm-import · Łańcuchy słupków w wylotach zebr szerszych w Lublinie niż w grze
 - G-1078 · S4 · zgłoszone · packages/sim (movement-system) · Rozpychanie przepycha przez cienką ścianę postać zaczynającą krok w klinie brył
 - G-1082 · S3 · zgłoszone · packages/sim (systems/traffic-system.ts) · Na wjeździe z Ruskiej na rondo Mohyły auto ronda i auto Ruskiej z pasa obok cze…
-- G-1085 · S3 · ? nowy · sim (world/vehicle) · Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
-- G-1086 · S4 · ? nowy · sim (world/vehicle) · Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
-- G-1087 · S4 · ? nowy · sim (world/vehicle) · Zapis w trakcie dojścia do auta gubi drogę i czekanie
-- G-1088 · S3 · ? nowy · sim · Seki przechodzi przez własne auto z fizyką
-- G-1089 · S4 · ? nowy · engine (renderer/clips) · Wysoki kierowca wyciągany z auta przebija dach o ok. 3 cm
-- G-1090 · S4 · ? nowy · engine (renderer) · Obrzeże drzwi na poziomym kołnierzu leży w płaszczyźnie ściany
-- G-1091 · S4 · ? nowy · sim (systems) · Napaść przy porwaniu auta liczy się przy naciśnięciu, a nie przy wyciąganiu kie…
-- G-1092 · S4 · ? nowy · sim (systems) · Po zabraniu skrzynki zlecenia może wrócić stary napis podpowiedzi
+- G-1085 · S3 · zgłoszone · sim (world/vehicle) · Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
+- G-1086 · S4 · zgłoszone · sim (world/vehicle) · Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
+- G-1087 · S4 · zgłoszone · sim (world/vehicle) · Zapis w trakcie dojścia do auta gubi drogę i czekanie
+- G-1088 · S3 · zgłoszone · sim · Seki przechodzi przez własne auto z fizyką
+- G-1089 · S4 · zgłoszone · engine (renderer/clips) · Wysoki kierowca wyciągany z auta przebija dach o ok. 3 cm
+- G-1090 · S4 · zgłoszone · engine (renderer) · Obrzeże drzwi na poziomym kołnierzu leży w płaszczyźnie ściany
+- G-1091 · S4 · zgłoszone · sim (systems) · Napaść przy porwaniu auta liczy się przy naciśnięciu, a nie przy wyciąganiu kie…
+- G-1092 · S4 · zgłoszone · sim (systems) · Po zabraniu skrzynki zlecenia może wrócić stary napis podpowiedzi
 - G-1094 · S3 · zgłoszone · engine (renderer/clips) · Wyciągany kierowca ma nogi pod ziemią przy upadku
 - G-1096 · S3 · zgłoszone · engine (renderer/clips) · Wsiadanie, wysiadanie i wyciąganie przebijają górę drzwi niskiego auta
-- G-1098 · S3 · ? nowe · sim (systems/ai, tłum tła) · Stojący przechodzień nie ustępuje biegnącemu, biegnący przenika przez niego
-- G-1099 · S4 · ? nowe · sim (bodies, armor-zones) · Strefa głowy gracza nad głową modelu Seki
-- G-1100 · S4 · ? nowe · engine (renderer) · Test seki-skirt w starej skali modelu 1,15
-- G-1101 · S4 · ? nowe · packages/engine/src/npr (toon-point-lig… · Światła targu dochodzą do pełni dopiero przy aucie przy dużej prędkości
-- G-1102 · S4 · ? nowe · tools/city_vehicle_livery.py, packages/… · Neon trolejbusu migocze z dalszych odległości
-- G-1103 · S4 · ? nowe · tools/city_vehicle_livery.py, Rendering… · Barwy trolejbusu odbiegają od zdjęcia wozu 4035
-- G-1104 · S3 · ? otwarte; czeka na źródł… · engine (renderer/mapcity, pojazdy), too… · Czarna płyta i trójkąty w kabinie auta sportowego (veh-koziol-hi)
-- G-1105 · S4 · ? otwarte · tools (wypiek aut), packages/app/public… · Końce zderzaków Porsche 930 kanciaste i jaśniejsze z boku
+- G-1098 · S3 · zgłoszone · sim (systems/ai, tłum tła) · Stojący przechodzień nie ustępuje biegnącemu, biegnący przenika przez niego
+- G-1099 · S4 · zgłoszone · sim (bodies, armor-zones) · Strefa głowy gracza nad głową modelu Seki
+- G-1100 · S4 · zgłoszone · engine (renderer) · Test seki-skirt w starej skali modelu 1,15
+- G-1101 · S4 · zgłoszone · packages/engine/src/npr (toon-point-lig… · Światła targu dochodzą do pełni dopiero przy aucie przy dużej prędkości
+- G-1102 · S4 · zgłoszone · tools/city_vehicle_livery.py, packages/… · Neon trolejbusu migocze z dalszych odległości
+- G-1103 · S4 · zgłoszone · tools/city_vehicle_livery.py, Rendering… · Barwy trolejbusu odbiegają od zdjęcia wozu 4035
+- G-1104 · S3 · zgłoszone · engine (renderer/mapcity, pojazdy), too… · Czarna płyta i trójkąty w kabinie auta sportowego (veh-koziol-hi)
+- G-1105 · S4 · zgłoszone · tools (wypiek aut), packages/app/public… · Końce zderzaków Porsche 930 kanciaste i jaśniejsze z boku
 - G-1106 · S3 · zgłoszone · tools (city_vehicles), packages/engine… · Zbliżenie veh-koziol-hi: kabina otwarta i podłoga za wysoko
-- G-1107 · S4 · ? otwarte · tools (city_vehicle_looks), engine · Czarna łata osłony przed tylnym kołem Porsche w zbliżeniu
-- G-1108 · S4 · ? otwarte · app · Powrót do tytułu w czasie jazdy metrem nie kończy jazdy
-- G-1109 · S4 · ? otwarte · tools/glitch-scan · Skan deck-paint numeruje grunty po liście, nie po id gry
-- G-1110 · S3 · ? otwarte · tools (city_qem, wypiek aut) · Wersja -lite Porsche 930 ma dziurę w burcie kierowcy (+x)
+- G-1107 · S4 · zgłoszone · tools (city_vehicle_looks), engine · Czarna łata osłony przed tylnym kołem Porsche w zbliżeniu
+- G-1108 · S4 · zgłoszone · app · Powrót do tytułu w czasie jazdy metrem nie kończy jazdy
+- G-1109 · S4 · zgłoszone · tools/glitch-scan · Skan deck-paint numeruje grunty po liście, nie po id gry
+- G-1110 · S3 · zgłoszone · tools (city_qem, wypiek aut) · Wersja -lite Porsche 930 ma dziurę w burcie kierowcy (+x)
 - G-1111 · S4 · zgłoszone · sim (content/lublin/roads, worldGround) · Basen W-3: grunt jazdy to dno (-31,56 m), nie lustro wody (-30,6 m)
 - G-1112 · S3 · zgłoszone · sim (world/vehicle: step, suspension) · Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
 - G-1113 · S4 · zgłoszone · sim (world/vehicle: step, car-act) · Auto pod HELD pchnięte tyłem w dół zbocza jedzie wstecz na hamulcu do 20 m/s
 - G-1114 · S4 · zgłoszone · tools, engine · Radiowóz Tessenu w zbliżeniu -hi: refleksy szyb, kropki na progach i jaśniejsze…
 - G-1115 · S4 · częściowo · engine · Drony renderera liczą czas z zegara klatek, nie z zegara gry
-- G-1117 · S3 · ? nowe (do B3 albo osobno) · app (gps) · Cel bez drogi pieszo szukany od nowa co 4 m marszu, zalew strony rzeki 46–71 ms…
-- G-1118 · S3 · ? nowe · engine, app · Kabura nie wraca po wczytaniu zapisu
+- G-1117 · S3 · zgłoszone · app (gps) · Cel bez drogi pieszo szukany od nowa co 4 m marszu, zalew strony rzeki 46–71 ms…
+- G-1118 · S3 · zgłoszone · engine, app · Kabura nie wraca po wczytaniu zapisu
 - G-1121 · S4 · zgłoszone · e2e (QA), możliwa przyczyna w app (rozr… · beforeAll e2e z nową grą przekracza 90 s na wolnym runnerze CI
 - G-1123 · S4 · zgłoszone · sim (test) · Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
 - G-1124 · S4 · zgłoszone · engine mapcity (prop-lamp-mount.ts), si… · Latarnia drogowa na niskim murku stanęłaby jako pełny słup na koronie, bez fila…
 - G-1125 · S3 · zgłoszone · packages/engine (activity-rig.ts, activ… · Wysoki model postaci siedzi nad stołkiem, stopy w powietrzu
 - G-1127 · S4 · zgłoszone · packages/engine (renderer/metro-plan.ts… · Zapasowi pasażerowie metra bez ławki pod sobą
-- G-1128 · S4 · ? otwarty · Rendering / NPR (packages/engine/src/np… · Migawka NPR nie widzi odbicia sondy w kałużach
+- G-1128 · S4 · zgłoszone · Rendering / NPR (packages/engine/src/np… · Migawka NPR nie widzi odbicia sondy w kałużach
 - G-1130 · S3 · zgłoszone · packages/sim (run-over.ts, world-car.ts… · Auto podskakuje, gdy pod jego kołem pojawi się ciało
 - G-1131 · S4 · zgłoszone · packages/sim (world-car.ts, strike.ts) · Nadwozie przenika wstającego po potrąceniu
 - G-1132 · S4 · zgłoszone · packages/sim (strike.ts, stand-in.ts),… · Potrącony z tłumu zmienia wygląd w chwili uderzenia
-- G-1133 · S4 · ? nowy · core,sim · Nieaktualny komentarz o ragdollu etapu 2 w core i sim
-- G-1134 · S4 · ? nowy · sim,engine · Kierunek leżenia po potrąceniu sprzeczny z wleczeniem
-- G-1135 · S4 · ? nowy · engine · Ragdoll potrąconego zamrożony ponad budżet zostaje w pół siedzącej pozie
-- G-1136 · S4 · ? nowy · engine · Koszt promieni ścian ragdolla niezmierzony w scenie
-- G-1137 · S4 · ? nowy · engine · Ragdoll potrąconego: stopy, dłonie i głowa riga do 0,55 m od cząstek przy obroc…
-- G-1138 · S4 · ? nowy · engine · Ragdoll postaci poza zasięgiem rysowania nie znika i liczy się do budżetu
-- G-1139 · S4 · ? nowy · sim · Aktor kurosawa-zamkowa trzy razy w GAME_ACTORS w tym samym punkcie
-- G-1140 · S4 · ? nowy · engine · Deszcz: sprawdzenie dachów hal ok. 0,77 ms na klatkę
-- G-1142 · S3 · ? nowy · sim · Ruch uliczny staje za autem gracza zostawionym na pasie, nie wymija go
+- G-1133 · S4 · zgłoszone · core,sim · Nieaktualny komentarz o ragdollu etapu 2 w core i sim
+- G-1134 · S4 · zgłoszone · sim,engine · Kierunek leżenia po potrąceniu sprzeczny z wleczeniem
+- G-1135 · S4 · zgłoszone · engine · Ragdoll potrąconego zamrożony ponad budżet zostaje w pół siedzącej pozie
+- G-1136 · S4 · zgłoszone · engine · Koszt promieni ścian ragdolla niezmierzony w scenie
+- G-1137 · S4 · zgłoszone · engine · Ragdoll potrąconego: stopy, dłonie i głowa riga do 0,55 m od cząstek przy obroc…
+- G-1138 · S4 · zgłoszone · engine · Ragdoll postaci poza zasięgiem rysowania nie znika i liczy się do budżetu
+- G-1139 · S4 · zgłoszone · sim · Aktor kurosawa-zamkowa trzy razy w GAME_ACTORS w tym samym punkcie
+- G-1140 · S4 · zgłoszone · engine · Deszcz: sprawdzenie dachów hal ok. 0,77 ms na klatkę
+- G-1142 · S3 · zgłoszone · sim · Ruch uliczny staje za autem gracza zostawionym na pasie, nie wymija go
 - G-1144 · S3 · zgłoszone · sim · Auto ruchu po RESYNC ląduje na oczach gracza
 - G-1145 · S4 · zgłoszone · sim · Auto sąsiedniego pasa długo trzyma patrol poza ulicą i blokuje RESYNC
 - G-1146 · S4 · zgłoszone · sim · Radiowóz hover szerszy niż zasięg pasa przy furgonetkach
@@ -466,7 +466,7 @@ Decyzje z 7 dni do 12.12 (13):
 - G-1151 · S4 · zgłoszone · tools · ci-scope nie puszcza smoke e2e przy zmianie ścieżki rozruchu w sim (@seki/sim/m…
 - G-1152 · S3 · zgłoszone · engine · Poza śmierci nie omija ścian
 - G-1153 · S3 · zgłoszone · engine · Stopy suną po ziemi w upadku z klipu śmierci po skróceniu bioder (DEATH_CARRY)
-- G-1156 · S4 · ? nowy · sim · Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
+- G-1156 · S4 · zgłoszone · sim · Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
 - G-1159 · S4 · zgłoszone · sim · Trasy patroli Śródmieścia bez połączenia w grafie pasów
 - G-1160 · S4 · zgłoszone · sim · Radiowóz na wezwaniu blokuje pas na wąskiej ulicy
 - G-1161 · S4 · zgłoszone · sim · Przycięcie przy pierwszym wezwaniu Tessenu: budowa grafu pasów
@@ -486,7 +486,7 @@ Decyzje z 7 dni do 12.12 (13):
 - G-1183 · S3 · zgłoszone · sim · Opona z niezerowym kątem poślizgu przy prędkości bliskiej zera rozpędza auto be…
 - G-1184 · S4 · zgłoszone · engine (drones) · Test świateł drona przyjmuje pasek reklamy sterczący 12 cm z ekranu (wersja z p…
 - G-1186 · S4 · zgłoszone · engine (water), sim · Szew rzeki OSM z taflą basenu W-3 i ostra krawędź mgły nad lądem
-- G-1188 · S4 · ? nowy · sim · Auto ruchu stoi poza rozkładem, gdy gracz przy aucie na pasie patrzy pod prąd
+- G-1188 · S4 · zgłoszone · sim · Auto ruchu stoi poza rozkładem, gdy gracz przy aucie na pasie patrzy pod prąd
 - G-1189 · S4 · zgłoszone · e2e · E2E: 25 wywołań newGame płaci ok. 60 s kliknięć za tłem tytułu i 30-40 s waitFo…
 - G-1190 · S4 · zgłoszone · engine · Rozruch gry pod SwiftShaderem: pierwsze długie zadanie 13-16 s, ok. 23 s kompil…
 - G-1192 · S4 · zgłoszone · engine · Gracz w kinie przed CK siedzi na stołku-skrzynce zamiast na leżaku
@@ -509,12 +509,12 @@ Decyzje z 7 dni do 12.12 (13):
 - G-1243 · S4 · zgłoszone · sim · Auto między dwiema ścianami bliższymi niż jego obrys drga: pchnięcie ścian zmie…
 - G-1244 · S4 · zgłoszone · sim · Auto na dachu na grzbiecie wzdłuż wąskiej alejki zostaje po obrocie w ścianach
 - G-1245 · S4 · zgłoszone · sim · Obrót przesuwa auto przez przerwę węższą od niego (ogrodzenie, rząd słupków): d…
-- G-1246 · S3 · ? nowy (k1617, 11.12) · Infra / Build (tools/orto) · orto:diff porównuje oba refy na kaflach bieżącego checkoutu (zmiana kafli daje…
+- G-1246 · S3 · zgłoszone · Infra / Build (tools/orto) · orto:diff porównuje oba refy na kaflach bieżącego checkoutu (zmiana kafli daje…
 - G-1247 · S4 · zgłoszone · sim · Dodatnie przypadki stopy chodzącego (G-372) bez testu
 - G-1248 · S4 · zgłoszone · sim · Punkty toru potrąconego w bryle przy rampie P-1 i w W-3 przy spoczynku poza bry…
 - G-1249 · S4 · zgłoszone · sim · Podłoga rzutu pod pomostem mostu bez prześwitu pieszego (2 m) jest ścianą dla l…
 - G-1250 · S4 · zgłoszone · sim · Cios i zabranie prędkości przy zatrzymaniu ślizgu na skarpie (hitSteep) bez tes…
-- G-1251 · S4 · ? otwarte · sim · Lico portalu rampy P-1 od zewnątrz: prześwit nad rampą 2,151 m przy z 10,7
+- G-1251 · S4 · zgłoszone · sim · Lico portalu rampy P-1 od zewnątrz: prześwit nad rampą 2,151 m przy z 10,7
 - G-1252 · S4 · zgłoszone · sim · Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się…
 - G-1253 · S4 · zgłoszone · sim · Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią…
 - G-1254 · S4 · zgłoszone · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
@@ -523,7 +523,7 @@ Decyzje z 7 dni do 12.12 (13):
 - G-1258 · S4 · zgłoszone · sim · Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast o…
 - G-1259 · S4 · zgłoszone · sim · bottomOut zakłada k12 > 0 dla kół osi bez testu; trolleybus tylna oś ma 0,5% za…
 - G-1261 · S3 · zgłoszone · infra · Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego:…
-- G-1262 · S3 · ? nowy · app · GPS czyta wysokość części chunka nad kaflem, którego CONTENT_REACH nie jest w p…
+- G-1262 · S3 · zgłoszone · app · GPS czyta wysokość części chunka nad kaflem, którego CONTENT_REACH nie jest w p…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
