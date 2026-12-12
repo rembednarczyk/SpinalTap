@@ -1,5 +1,5 @@
 import type { GroundPoint, Vec3 } from "@seki/core";
-import { hasLublinTables, lublinTables } from "./lublin/tile-slot";
+import { hasLublinTables, lublinTables, tilesLeftCheck } from "./lublin/tile-slot";
 
 /**
  * Content computed on first use, not when its module loads (ADR-0114 E1b). Pattern: Lazy Load
@@ -22,30 +22,70 @@ export const lazy = <T>(compute: () => T): (() => T) => {
 };
 
 /**
+ * A value of a chunk's content (the chunk `id`'s), computed on the first call as `lazy` is, let go once the chunk's
+ * content is no longer held (ADR-0115 B3c8b: its tile, or a tile its content reads, left) and computed afresh, the
+ * same, on the next call once it is back. A computation that fails keeps nothing.
+ */
+export const lazyHeld = <T>(id: string, compute: () => T): (() => T) => {
+  let done = false;
+  let value: T | undefined;
+  const check = tilesLeftCheck((held) => {
+    if (held?.(id)) return;
+    done = false;
+    value = undefined;
+  });
+  return () => {
+    check();
+    if (!done) {
+      value = compute();
+      done = true;
+    }
+    return value as T;
+  };
+};
+
+/**
  * A record by key, each value computed when its key is first read (`record[key]`), the whole
  * record when it is listed (`Object.keys`, `Object.entries`, spread, `JSON.stringify`). A key whose
  * value is `undefined` is not in the record, as with `Object.fromEntries` of the non-empty ones.
  * The keys keep the order of `keys`.
  */
-export const lazyRecord = <T>(keys: readonly string[], compute: (key: string) => T | undefined): Readonly<Record<string, T>> => {
+export const lazyRecord = <T>(keys: readonly string[], compute: (key: string) => T | undefined, byChunk = false): Readonly<Record<string, T>> => {
   const known = new Set(keys);
   return lazyListedRecord(
     () => keys,
     (key) => known.has(key),
     compute,
+    byChunk,
   );
 };
 
 /**
+ * Lets go of the values kept by key whose chunk (the key, a chunk's id) is no longer held, every one under other
+ * tables (ADR-0115 B3c8b): a record or a map by chunk over the map tiles' content (`byChunk`). Nothing for the others.
+ */
+const byChunkCheck = (byChunk: boolean, cache: Map<string, unknown>, also: () => void = () => {}): (() => void) =>
+  byChunk
+    ? tilesLeftCheck((held) => {
+        also();
+        if (!held) return cache.clear();
+        for (const k of cache.keys()) if (!held(k)) cache.delete(k);
+      })
+    : () => {};
+
+/**
  * A `lazyRecord` whose keys are listed only when the record is (ADR-0115 B3c2): a key read alone asks `owns`
  * whether it is one, so reading one chunk's value reads nothing of the others, not even which of them have one.
- * `owns` must answer as `keys` lists, `keys` is called once, on the first listing.
+ * `owns` must answer as `keys` lists, `keys` is called once, on the first listing. A record by chunk (`byChunk`: its
+ * keys are chunks' ids) lets go of a chunk's value once its content is no longer held (B3c8b).
  */
-export const lazyListedRecord = <T>(keys: () => readonly string[], owns: (key: string) => boolean, compute: (key: string) => T | undefined): Readonly<Record<string, T>> => {
+export const lazyListedRecord = <T>(keys: () => readonly string[], owns: (key: string) => boolean, compute: (key: string) => T | undefined, byChunk = false): Readonly<Record<string, T>> => {
   const cache = new Map<string, T | undefined>();
   const listed = lazy(keys);
+  const check = byChunkCheck(byChunk, cache);
   const valueOf = (key: string | symbol): T | undefined => {
     if (typeof key !== "string") return undefined;
+    check();
     if (cache.has(key)) return cache.get(key);
     if (!owns(key)) return undefined;
     cache.set(key, compute(key));
@@ -129,25 +169,36 @@ export const lazyFilled = (array: readonly unknown[]): boolean => FILLED.has(arr
 /**
  * A read-only map by key, each value computed when its key is first read (`get`), all of them when
  * it is listed (`values`, `entries`, iteration). The keys are known up front, in the order of
- * `keys`, and listing them (`keys`, `has`, `size`) computes nothing.
+ * `keys`, and listing them (`keys`, `has`, `size`) computes nothing. A map by chunk (`byChunk`: its keys are chunks'
+ * ids) lets go of a chunk's value once its content is no longer held, and of its listing (ADR-0115 B3c8b).
  */
-export const lazyMap = <V>(keys: readonly string[], compute: (key: string) => V): ReadonlyMap<string, V> => new LazyMap(keys, compute);
+export const lazyMap = <V>(keys: readonly string[], compute: (key: string) => V, byChunk = false): ReadonlyMap<string, V> => new LazyMap(keys, compute, byChunk);
 
 class LazyMap<V> implements ReadonlyMap<string, V> {
   private readonly known: ReadonlyMap<string, true>;
   private readonly cache = new Map<string, V>();
-  private readonly full = lazy(() => new Map(this.ids.map((k) => [k, this.get(k)!] as const)));
+  private listed: Map<string, V> | undefined;
+  private readonly check: () => void;
   constructor(
     private readonly ids: readonly string[],
     private readonly compute: (key: string) => V,
+    byChunk: boolean,
   ) {
     this.known = new Map(ids.map((k) => [k, true] as const));
+    this.check = byChunkCheck(byChunk, this.cache, () => {
+      this.listed = undefined;
+    });
+  }
+  private full(): Map<string, V> {
+    this.check();
+    return (this.listed ??= new Map(this.ids.map((k) => [k, this.get(k)!] as const)));
   }
   get size(): number {
     return this.known.size;
   }
   get(key: string): V | undefined {
     if (!this.known.has(key)) return undefined;
+    this.check();
     if (!this.cache.has(key)) this.cache.set(key, this.compute(key));
     return this.cache.get(key);
   }

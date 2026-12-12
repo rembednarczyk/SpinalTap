@@ -2,6 +2,7 @@ import { pointInPairRingEvenOdd } from "@seki/core";
 import { carParkBox } from "./lublin/car-parks";
 import { type Box, type ChunkReach, perChunk } from "./lublin/chunk-reach";
 import { MAP_REACH } from "./lublin/map-chunks";
+import { TileMemo } from "./lublin/tile-memo";
 import type { LublinCarParkData, LublinChunkData } from "./lublin/types";
 
 /**
@@ -119,7 +120,7 @@ const CELL = KERB_CELL;
  * that list it, its place from its box and the chunks' bounds (`stripPlace`, B3c6d1e step 6): the same strips in the same
  * order, the chunks of no other strip read.
  */
-const CELLS = new Map<number, readonly Strip[]>();
+const CELLS = new TileMemo<number, readonly Strip[]>();
 const stripsAt = (x: number, z: number): readonly Strip[] => {
   const [cx, cz] = [Math.floor(x / CELL), Math.floor(z / CELL)];
   const key = (cx + 32768) * 65536 + (cz + 32768);
@@ -127,7 +128,8 @@ const stripsAt = (x: number, z: number): readonly Strip[] => {
   if (!found) {
     const cell = { minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL };
     const byId = new Map<string, Strip>();
-    for (const c of MAP_REACH.near(cell, KERB_STRIP_REACH)) {
+    const chunks = MAP_REACH.near(cell, KERB_STRIP_REACH);
+    for (const c of chunks) {
       for (const p of stripsListed(c)) {
         if (byId.has(p.id)) continue;
         const s = stripOf(p);
@@ -135,7 +137,8 @@ const stripsAt = (x: number, z: number): readonly Strip[] => {
       }
     }
     found = [...byId.values()].sort((a, b) => a.place - b.place);
-    CELLS.set(key, found);
+    // Gone once one of the chunks it read is no longer held (ADR-0115 B3c8b).
+    CELLS.set(key, found, chunks);
   }
   return found;
 };

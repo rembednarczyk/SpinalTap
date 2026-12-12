@@ -3,6 +3,7 @@ import type { StaticProp } from "./builders";
 import { aisleBays, moduleAisles } from "./aisle-bays";
 import { localChainsNear } from "./lublin/chain-pieces";
 import { boxesMeet } from "./lublin/chunk-reach";
+import { TileMemo, ownChunk } from "./lublin/tile-memo";
 import { surfacesAt } from "./lublin/roads";
 import { MAP_CHUNKS } from "./lublin/sites";
 import type { LublinCarParkData } from "./lublin/types";
@@ -132,12 +133,12 @@ const aisleCars = (lot: ParkingLot): ParkedCar[] =>
   });
 
 /** A lot's cars of each way of laying them, before the last pass drops those on an earlier one: the square's, the aisles', the kerbs', the kerb car parks'. */
-const LOT_STAGES = new Map<ParkingLot, readonly (readonly ParkedCar[])[]>();
+const LOT_STAGES = new TileMemo<ParkingLot, readonly (readonly ParkedCar[])[]>();
 const lotStages = (lot: ParkingLot): readonly (readonly ParkedCar[])[] => {
   let known = LOT_STAGES.get(lot);
   if (!known) {
     known = [squareCars(lot), aisleCars(lot), kerbCars(lot), bayCars(lot)];
-    LOT_STAGES.set(lot, known);
+    LOT_STAGES.set(lot, known, lot.chunks);
   }
   return known;
 };
@@ -148,9 +149,10 @@ export const parkedStages = lazy((): readonly (readonly ParkedCar[])[] => [0, 1,
 /**
  * A lot's parked cars, on the paving drawn under each body (G-130), in a stable order: the square's bays first, then
  * the surface car parks' along their aisles, the kerbs' and the mapped kerb car parks', no two overlapping. Parked on
- * the first ask for one of its chunks (ADR-0115 B3c4); a cache to clear with the tiles (B3c8).
+ * the first ask for one of its chunks (ADR-0115 B3c4). Made of its tile's chunks, whose `CONTENT_REACH` row holds the rest
+ * it reads: gone with the tile, or with a tile it reads (B3c8b), and laid afresh, the same, once they are back.
  */
-const LOT_CARS = new Map<ParkingLot, readonly ParkedCar[]>();
+const LOT_CARS = new TileMemo<ParkingLot, readonly ParkedCar[]>();
 const lotCars = (lot: ParkingLot): readonly ParkedCar[] => {
   let known = LOT_CARS.get(lot);
   if (!known) {
@@ -162,7 +164,7 @@ const lotCars = (lot: ParkingLot): readonly ParkedCar[] => {
       laid.add(c);
     }
     known = kept.map((c) => ({ ...c, y: Math.round(restingY(underBody(c.x, c.z, c.yaw, c.model)) * 100) / 100 }));
-    LOT_CARS.set(lot, known);
+    LOT_CARS.set(lot, known, lot.chunks);
   }
   return known;
 };
@@ -170,14 +172,14 @@ const lotCars = (lot: ParkingLot): readonly ParkedCar[] => {
 /** The parked cars of a lot (`parked-lots`), for the readers that ask near a place: the barriers' room. */
 export const parkedCarsInLot = (lot: ParkingLot): readonly ParkedCar[] => lotCars(lot);
 
-const CHUNK_CARS = new Map<string, readonly ParkedCar[]>();
+const CHUNK_CARS = new TileMemo<string, readonly ParkedCar[]>();
 /** The parked cars standing in a chunk, in their lot's order: its lot's cars, laid on the first ask. */
 export const parkedCarsOf = (chunk: string): readonly ParkedCar[] => {
   let known = CHUNK_CARS.get(chunk);
   if (!known) {
     const lot = lotOfChunk(chunk);
     known = lot ? lotCars(lot).filter((c) => c.chunk === chunk) : [];
-    CHUNK_CARS.set(chunk, known);
+    CHUNK_CARS.set(chunk, known, ownChunk(chunk));
   }
   return known;
 };

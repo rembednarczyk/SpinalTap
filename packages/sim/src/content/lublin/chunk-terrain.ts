@@ -1,5 +1,6 @@
 import type { TerrainGrid } from "@seki/core";
 import { flightGrid } from "./shape";
+import { tilesLeftCheck } from "./tile-slot";
 import { type SteepWay, type WayRamp, shapeWays, waySegments } from "./steep-ways";
 import type { LublinChunkData } from "./types";
 
@@ -62,7 +63,12 @@ export const chunkTerrain = (inputs: ChunkTerrainInputs): ChunkTerrain => {
   const byId = new Map(inputs.chunks.map((c) => [c.id, c]));
   const laidOrder: string[] = [];
   const memo = new Map<string, TerrainGrid>();
+  // A chunk's grid goes once its content is no longer held (ADR-0115 B3c8b): made afresh, the same, once it is back.
+  const check = tilesLeftCheck((held) => {
+    for (const id of memo.keys()) if (!held?.(id)) memo.delete(id);
+  });
   const terrainOf = (id: string): TerrainGrid => {
+    check();
     const known = memo.get(id);
     if (known) return known;
     const c = byId.get(id)!;

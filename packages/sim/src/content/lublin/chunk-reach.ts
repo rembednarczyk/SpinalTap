@@ -1,5 +1,5 @@
 import { SpatialHash } from "@seki/core";
-import { lublinTables, mapChunkHeld } from "./tile-slot";
+import { tilesLeftCheck } from "./tile-slot";
 import type { LublinChunkData } from "./types";
 
 /**
@@ -38,23 +38,19 @@ export const chunkReach = (chunks: readonly LublinChunkData[]): ChunkReach => {
 };
 
 /**
- * Something listed in a chunk's content, computed once per chunk, the first time it is asked for. When map tiles left
+ * Something listed in a chunk, computed once per chunk, the first time it is asked for. When map tiles left
  * (`LublinTables.left` grew, ADR-0115 B3c8a) it lets go of the chunks whose content is no longer held (`mapChunkHeld`: its
  * tile with the tiles its content reads), so what it kept of a tile gone goes with it, and a chunk asked for again
- * once its tile is back is computed afresh, to the same value. A computation that fails keeps nothing.
+ * once its tile is back is computed afresh, to the same value; under other tables it lets go of every chunk
+ * (`tilesLeftCheck`, v1663). A computation that fails keeps nothing.
  */
 export const perChunk = <T>(compute: (c: LublinChunkData) => T): ((c: LublinChunkData) => T) => {
   const cache = new Map<LublinChunkData, T>();
-  let seen = 0;
-  // The tables' counter, taken on the first call (the tables are in by then): a hit in a hot loop reads no slot.
-  let left: (() => number) | null = null;
+  const check = tilesLeftCheck((held) => {
+    for (const k of cache.keys()) if (!held?.(k.id)) cache.delete(k);
+  });
   return (c) => {
-    left ??= lublinTables().left ?? NONE_LEFT;
-    const n = left();
-    if (n !== seen) {
-      seen = n;
-      for (const k of cache.keys()) if (!mapChunkHeld(k.id)) cache.delete(k);
-    }
+    check();
     let value = cache.get(c);
     if (value === undefined && !cache.has(c)) {
       value = compute(c);
@@ -63,9 +59,6 @@ export const perChunk = <T>(compute: (c: LublinChunkData) => T): ((c: LublinChun
     return value as T;
   };
 };
-
-/** The whole city's counter of tiles left: none ever leaves it. */
-const NONE_LEFT = (): number => 0;
 
 /** Edge of the cells `chunksNearPoint` keeps its lists by (m). */
 export const POINT_CELL = 16;
