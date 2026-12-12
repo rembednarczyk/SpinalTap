@@ -4,7 +4,7 @@ kind: object
 description: które punkty bryły nadwozia pytają grunt w podkroku; siatka poziomu i przejście z highestIn (E1)
 status: verified
 date: 2026-12-12
-commit: c2f8ea83
+commit: 3fff3c7f
 ---
 # meeting, poziomy podłogi i dachu
 
@@ -17,14 +17,15 @@ commit: c2f8ea83
 
 ## Shape
 - Stałe: `packages/sim/src/world/vehicle/body-ground.ts:138 SPACING` (0,3 m), `packages/sim/src/world/vehicle/body-ground.ts:128 UPRIGHT` (dach pytany przy up.y < 0,7), `packages/sim/src/world/vehicle/body.ts:14 DRIVE_OVER`.
-- Poziom: `packages/sim/src/world/vehicle/body-ground.ts:153 Level` (siatka `xs` × `zs`, `points` rząd po rzędzie, kolejność `rows`), budowany przez `packages/sim/src/world/vehicle/body-ground.ts:168 levelAt` z `packages/sim/src/world/vehicle/body-ground.ts:162 lines`.
-- Bryła modelu: `packages/sim/src/world/vehicle/body-ground.ts:177 Frame` (wysokości poziomów, podłoga, dach), robiona raz na model w `packages/sim/src/world/vehicle/body-ground.ts:194 frameOf` (pyłek, `packages/sim/src/world/vehicle/body-ground.ts:187 FRAMES`).
-- Wybór: `packages/sim/src/world/vehicle/body-ground.ts:263 meeting` (pary od końców rzędu do środka) z przejściem `packages/sim/src/world/vehicle/body-ground.ts:217 descend` (węzeł to prostokąt siatki, dzielony dłuższym bokiem do komórki).
+- Poziom: `packages/sim/src/world/vehicle/body-ground.ts:166 Level` (siatka `xs` × `zs`, `points` rząd po rzędzie, kolejność `rows`), budowany przez `packages/sim/src/world/vehicle/body-ground.ts:181 levelAt` z `packages/sim/src/world/vehicle/body-ground.ts:162 lines`.
+- Bryła modelu: `packages/sim/src/world/vehicle/body-ground.ts:190 Frame` (wysokości poziomów, podłoga, dach), robiona raz na model w `packages/sim/src/world/vehicle/body-ground.ts:207 frameOf` (pyłek, `packages/sim/src/world/vehicle/body-ground.ts:200 FRAMES`).
+- Wybór: `packages/sim/src/world/vehicle/body-ground.ts:276 meeting` (pary od końców rzędu do środka) z przejściem `packages/sim/src/world/vehicle/body-ground.ts:230 descend` (węzeł to prostokąt siatki, dzielony dłuższym bokiem do komórki).
 - Koszt (ADR-0120 E1, `pnpm bench:ab`): jezdnia −25 do −33% wobec main, krawężniki −19%, pole bloczków +51% (limit 2×).
 
 ## Connected to
 - Czyta: [CarGround](car-ground.md) (`highestIn` w przejściu, `heightAt` w punktach).
 - Woła: [groundContacts](ground-contacts.md) i `bodyUnder` ([obrót na koła](obrot-na-kola.md)), ten sam zbiór punktów.
+- `meeting` daje punkty, które mogą dotknąć gruntu; `groundContacts` z nich odsiewa punkty wnętrza rzędów pośrednich niewystające ponad niższy koniec rzędu o `INSIDE` ([groundContacts](ground-contacts.md)). `bodyUnder` czyta wszystkie.
 - Wygląda podobnie, ale to nie to: `floorUnder` czyta wszystkie punkty siatki podłogi bez przejścia, a `rowsUnder` tylko rzędy przodu, środka i tyłu; to miary, nie zbiór kontaktów.
 
 ## If you change this
