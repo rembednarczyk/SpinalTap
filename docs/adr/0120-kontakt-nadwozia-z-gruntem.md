@@ -175,7 +175,7 @@ Każdy etap to osobna gałąź i PR (decyzja 12.12, pkt 3): test przyjęcia, kt�
   - test `block`: para przeciwna z G-1256 (k z pomiaru) daje ruch nie większy niż głębokość pary.
 - **Test k12:** wszystkie modele `VehicleSpec` (7, z trolejbusem), pochylenie x przechył od -80° do 80° co 5°: k12 > 0 dla kół każdej osi. Pada, gdy nowy model albo zmiana rozstawu łamie założenie `bottomOut`.
 - **Mutacje:**
-  - próg 1e-3 -> 1e-6 (pada test G-1256);
+  - próg 1e-3 -> 1e-6 (pada test bloku w `vehicle-block-pair`; ziarna pola nie padają, bo skok trzyma `MAX_CORRECTION`, v1665);
   - bez reguły pary przeciwnej (pada);
   - `MAX_CORRECTION` 0,2 -> 5 m (pada test ruchu `block`);
   - para zgodna z powrotem jako „pierwszy bierze całość” (pada test lustra `car:probe mirror` i nowy test symetrii pary).
