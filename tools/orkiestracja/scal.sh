@@ -10,8 +10,8 @@
 #  3. git fetch origin main <gałąź PR-a>: origin/<gałąź> musi być head PR-a; czy main ruszył w
 #     packages/{sim,engine,app} od bazy scalenia (merge-base main i head): tak, to stop z listą plików;
 #  4. `gh api -X PUT …/pulls/<PR>/merge -f merge_method=squash -f sha=<pełny sha>`;
-#  5. podane worktree agentów: `git worktree unlock`, `git worktree remove --force`, `git branch -D` ich gałęzi
-#     i lokalnej gałęzi PR-a. Bieżącego ani głównego worktree nie usuwa.
+#  5. podane worktree agentów: `git worktree unlock`, `git worktree remove --force`, `git branch -D` ich gałęzi,
+#     gałęzi harnessu `worktree-<nazwa katalogu>` i lokalnej gałęzi PR-a. Bieżącego ani głównego worktree nie usuwa.
 # Wynik (stdout, jedna linia): `scal: PR #<n> scalony squash, sha <sha scalenia> (head <sha>); …`.
 # --dry-run czyta PR, CI i git naprawdę, a scalenie i sprzątanie tylko wypisuje.
 # Kody: 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
@@ -109,6 +109,10 @@ for w in "${wts[@]}"; do
   fi
   b=$(git -C "$w" symbolic-ref --short -q HEAD || true)
   [ -z "$b" ] || [[ " ${branches[*]} " == *" $b "* ]] || branches+=("$b")
+  # The harness names the worktree `agent-<id>` and leaves a branch `worktree-agent-<id>` beside the
+  # agent's own branch; it goes with the worktree.
+  hb="worktree-$(basename "$w")"
+  git show-ref --verify -q "refs/heads/$hb" && [[ " ${branches[*]} " != *" $hb "* ]] && branches+=("$hb")
   zdalnie git worktree unlock "$w" 2>/dev/null || true
   if zdalnie git worktree remove --force "$w"; then removed=$((removed + 1)); else warn+=("nie usunięto $w"); fi
 done

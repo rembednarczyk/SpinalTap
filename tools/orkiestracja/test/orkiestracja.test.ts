@@ -285,6 +285,17 @@ describe("scal.sh", () => {
     expect(run("git", ["rev-parse", "-q", "--verify", "refs/heads/feat/x"], fx.work).status).not.toBe(0);
   });
 
+  it("also deletes the harness branch named after the worktree directory", () => {
+    const fx = pushed();
+    git(fx.work, "branch", "worktree-wt-x", "origin/main");
+    git(fx.work, "branch", "worktree-inna", "origin/main");
+    const r = scal(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("gałęzie: feat/x worktree-wt-x");
+    expect(run("git", ["rev-parse", "-q", "--verify", "refs/heads/worktree-wt-x"], fx.work).status).not.toBe(0);
+    expect(run("git", ["rev-parse", "-q", "--verify", "refs/heads/worktree-inna"], fx.work).status).toBe(0);
+  });
+
   it.each([
     ["a failed check", { check_runs: [...green.check_runs, { name: "lint", status: "completed", conclusion: "failure" }] }, "lint: completed failure"],
     ["a running check", { check_runs: [...green.check_runs, { name: "e2e (2)", status: "in_progress", conclusion: null }] }, "e2e (2): in_progress brak"],
