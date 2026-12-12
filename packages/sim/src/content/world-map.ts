@@ -42,7 +42,7 @@ import { STREET_PROPS_ON_WALLS } from "./lamps-on-walls";
 import { GAME_ACTORS } from "./street-props";
 import { GAME_SCENES, rectsMeet } from "./game-scenes";
 import { parkedCarsOf, parkedPlace, parkedProp, parkedView } from "./parked-cars";
-import { lazy, lazyArray } from "./lazy";
+import { lazy, lazyArray, lazyHeld } from "./lazy";
 
 export { WORLD_STREET_PROPS } from "./street-props";
 export { STREET_PROPS_ON_WALLS } from "./lamps-on-walls";
@@ -210,7 +210,7 @@ const roomsOf = (id: string): readonly StaticProp[] => [
  * A map chunk's buildings as solids, made on first use (ADR-0114 E1b), with the passages through them: the hand-made
  * and the chunk's own from the map, as the import files a passage with its building (ADR-0115 B3c2b).
  */
-const MAP_BUILDINGS: ReadonlyMap<string, () => readonly StaticProp[]> = new Map(MAP_CHUNKS.map((c) => [c.id, lazy(() => chunkBuildings(c, ROOM_CUTS, chunkPassages(c), BUILDING_CUTS))]));
+const MAP_BUILDINGS: ReadonlyMap<string, () => readonly StaticProp[]> = new Map(MAP_CHUNKS.map((c) => [c.id, lazyHeld(c.id, () => chunkBuildings(c, ROOM_CUTS, chunkPassages(c), BUILDING_CUTS))]));
 const mapBuildings = (id: string): readonly StaticProp[] => MAP_BUILDINGS.get(id)?.() ?? [];
 
 /**
@@ -301,10 +301,11 @@ export const WORLD_CHUNKS: readonly ChunkDef[] = [
     // A ghost (PoEAA Lazy Load, ADR-0114 E1b): id, bounds and characters at once, the solids on first read; the
     // terrain, decks and rooms too (ADR-0115 B3b3b2c), each undefined where the chunk has none. The ground of the
     // simulation copies them once (`GroundField`), so its lookups read no getter.
-    const props = lazy(() => [...mapBuildings(c.id), ...gamePropsOf(c.id)]);
-    const street = lazy(() => streetOf(c));
-    const terrain = lazy(() => SHAPED_TERRAIN.get(c.id));
-    const decks = lazy(() => {
+    // What it made of its tile's content goes once the content is no longer held (ADR-0115 B3c8b), made afresh once back.
+    const props = lazyHeld(c.id, () => [...mapBuildings(c.id), ...gamePropsOf(c.id)]);
+    const street = lazyHeld(c.id, () => streetOf(c));
+    const terrain = lazyHeld(c.id, () => SHAPED_TERRAIN.get(c.id));
+    const decks = lazyHeld(c.id, () => {
       const own = GROUND_DECKS.get(c.id) ?? [];
       return own.length > 0 ? own : undefined;
     });
@@ -349,7 +350,7 @@ export const WORLD_CHUNKS: readonly ChunkDef[] = [
 
 /** A part of the list made per chunk: a chunk's views on its first read, the chunks in the table's order. */
 const perChunk = (make: (c: (typeof MAP_CHUNKS)[number]) => readonly SceneryItem[]): SceneryParts => {
-  const byId = new Map(MAP_CHUNKS.map((c) => [c.id, lazy(() => make(c))] as const));
+  const byId = new Map(MAP_CHUNKS.map((c) => [c.id, lazyHeld(c.id, () => make(c))] as const));
   return { of: (chunk) => byId.get(chunk)?.() ?? [], all: () => MAP_CHUNKS.flatMap((c) => byId.get(c.id)!()) };
 };
 

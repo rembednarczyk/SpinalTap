@@ -1,6 +1,7 @@
 import { VEHICLE_SIZE, type VehicleModel } from "@seki/core";
 import { perChunk } from "./lublin/chunk-reach";
 import { MAP_REACH } from "./lublin/map-chunks";
+import { TileMemo } from "./lublin/tile-memo";
 import type { Pt } from "./lublin/roads";
 import { footprint, inside, segmentsGap } from "./parked-geometry";
 
@@ -46,15 +47,17 @@ const CELL = 32;
  * The service roads and footways a car in a 32 m cell may come near, made when the cell is first
  * asked for from the chunks near it, in the chunks' order, service roads first.
  */
-const CELLS = new Map<number, readonly WayRoom[]>();
+const CELLS = new TileMemo<number, readonly WayRoom[]>();
 const keptWaysAt = (x: number, z: number): readonly WayRoom[] => {
   const [cx, cz] = [Math.floor(x / CELL), Math.floor(z / CELL)];
   const key = (cx + 32768) * 65536 + (cz + 32768);
   let found = CELLS.get(key);
   if (!found) {
     const [minX, maxX, minZ, maxZ] = [cx * CELL - BODY_REACH, (cx + 1) * CELL + BODY_REACH, cz * CELL - BODY_REACH, (cz + 1) * CELL + BODY_REACH];
-    found = MAP_REACH.near({ minX, maxX, minZ, maxZ }, KEPT_WAY_REACH).flatMap((c) => keptWaysOf(c).filter((w) => w.minX <= maxX && w.maxX >= minX && w.minZ <= maxZ && w.maxZ >= minZ));
-    CELLS.set(key, found);
+    const chunks = MAP_REACH.near({ minX, maxX, minZ, maxZ }, KEPT_WAY_REACH);
+    found = chunks.flatMap((c) => keptWaysOf(c).filter((w) => w.minX <= maxX && w.maxX >= minX && w.minZ <= maxZ && w.maxZ >= minZ));
+    // Gone once one of the chunks it read is no longer held (ADR-0115 B3c8b).
+    CELLS.set(key, found, chunks);
   }
   return found;
 };

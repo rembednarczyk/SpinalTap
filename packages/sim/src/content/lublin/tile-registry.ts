@@ -123,6 +123,8 @@ export class MapTileRegistry {
   private came = 0;
   /** How many tiles left (`LublinTables.left`). */
   private gone = 0;
+  /** Each tile that left: the count of tiles left once it did, the last time (`keptSince`). */
+  private readonly leftAt = new Map<MapTileId, number>();
 
   /**
    * The registry over `index`, the `map` layer of every tile (`map`), and the content of the tiles
@@ -169,6 +171,7 @@ export class MapTileRegistry {
       holdsChunk: (id) => this.holdsChunk(id),
       entered: () => this.came,
       left: () => this.gone,
+      keptSince: (id, since) => this.keptSince(id, since),
     };
   }
 
@@ -206,6 +209,17 @@ export class MapTileRegistry {
   holdsChunk(id: string): boolean {
     const tile = this.tileOfChunk.get(id);
     return tile !== undefined && this.held.has(tile) && this.missingIn(tile) === null;
+  }
+
+  /**
+   * Whether what was made of the chunk `id`'s content when `since` tiles had left is still its content
+   * (`LublinTables.keptSince`, ADR-0115 B3c8b): its content is held, and neither its tile nor a tile its content reads
+   * left after that, even if it is back (its content then is the tile's as it came again).
+   */
+  keptSince(id: string, since: number): boolean {
+    const tile = this.tileOfChunk.get(id);
+    if (tile === undefined || !this.holdsChunk(id)) return false;
+    return [tile, ...(this.reach[tile] ?? [])].every((t) => (this.leftAt.get(t) ?? 0) <= since);
   }
 
   private tileAt(x: number, z: number): MapTileId | undefined {
@@ -311,6 +325,7 @@ export class MapTileRegistry {
       delete this.furniture[c.id];
     }
     this.gone++;
+    this.leftAt.set(id, this.gone);
   }
 
   /** The tile's chunks and furniture, checked, the furniture kept. */
