@@ -47,6 +47,16 @@
       ]
     },
     {
+      "nazwa": "stretchesOf tylko druga trasa klucza",
+      "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+      "tekst": "key.split(\":\").every(",
+      "zamiana": "key.split(\":\").slice(1).every(",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
       "nazwa": "pointsBoxes bez puszczania",
       "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
       "tekst": "kept(route) || (pointsBoxes[route] = undefined)",

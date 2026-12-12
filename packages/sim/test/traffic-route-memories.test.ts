@@ -27,14 +27,16 @@ const SEED = 41;
 /** A trolleybus's lane with a stop, and a tile of it with one. */
 const TROLLEY = ROWS.findIndex((r) => r.use === "trolley" && r.tiles.some((t) => (LAYERS.get(t) as TrafficTile).pieces.some((p) => p.route === r.id && p.stops.length > 0)));
 const STOP = ROWS[TROLLEY]!.tiles.find((t) => (LAYERS.get(t) as TrafficTile).pieces.some((p) => p.route === ROWS[TROLLEY]!.id && p.stops.length > 0))!;
-/** The car's lanes on one tile, with an inner point: those meeting another lane is the probe's (`CAR`, picked in the test). */
-const CARS = ROWS.flatMap((r, i) => (r.use === "cars" && r.tiles.length === 1 && (LAYERS.get(r.tiles[0]!) as TrafficTile).pieces.some((p) => p.route === r.id && p.points.length > 2) ? [i] : []));
+/** The car's lanes with an inner point on their first tile: one meeting a lane off the tiles changed is the probe's (`CAR`, picked in the test). */
+const CARS = ROWS.flatMap((r, i) => (r.use === "cars" && (LAYERS.get(r.tiles[0]!) as TrafficTile).pieces.some((p) => p.route === r.id && p.points.length > 2) ? [i] : []));
 let CAR = -1;
 /** The tiles the probe changes: the trolleybus's and the car's. */
 const tiles = (): string[] => [...new Set([STOP, ROWS[CAR]!.tiles[0]!])];
+/** The error of a route read while the tile `tile` of it is out. */
+const out = (tile: string) => new RegExp(`its tiles (.+, )?${tile}(, .+)? are not loaded`);
 
 /**
- * The tile's layer with other pieces: the car's lane a kilometre east, an inner point of it moved 2 m, so its bends,
+ * The tile's layer with other pieces: the car's lane's pieces there a kilometre east, an inner point of them moved 2 m, so its bends,
  * samples and box are others and it meets no lane it met; the trolleybus's lane one stop short, so its timetable is another.
  */
 const changed = (id: string): TrafficTile => {
@@ -65,46 +67,50 @@ const fresh = async (net: TrafficLayers) => {
 };
 type Memories = Awaited<ReturnType<typeof fresh>>;
 
-/** What the memories give of the car's and the trolleybus's lanes: the lanes the car's met (`others`) both ways round. */
-const read3 = (m: Memories, others: readonly number[]) => {
+/**
+ * What the memories give of the car's and the trolleybus's lanes: the lanes the car's met (`others`) both ways round,
+ * the car's lane first (`ab`) or last, so a pair's two keys must be let go together, whichever is asked first.
+ */
+const read3 = (m: Memories, others: readonly number[], first: "ab" | "ba") => {
   const len = (i: number) => ROWS[i]!.length;
   return {
     bends: m.bends(CAR),
     box: m.pointsBox(CAR),
-    // Each pair asked both ways, half of them the car's lane first: a pair's two keys are let go together.
-    meets: others.flatMap((b, k) => {
+    meets: others.flatMap((b) => {
       const [ab, ba] = [() => m.mayMeet(CAR, 0, len(CAR), b, 0, len(b)), () => m.mayMeet(b, 0, len(b), CAR, 0, len(CAR))];
-      return k % 2 ? [ba(), ab()] : [ab(), ba()];
+      return first === "ab" ? [ab(), ba()] : [ba(), ab()];
     }),
     plans: [0, 1, 2].map((k) => m.vehiclePlan(SEED, TROLLEY, k).phase),
   };
 };
 
 describe("the systems' memories of the routes letting go of a tile (ADR-0115 B3c8b3b)", () => {
-  it("gives a tile back with other pieces between two uses as a graph over them from the start, and throws naming it while out", async () => {
+  it.each(["ab", "ba"] as const)("gives a tile back with other pieces between two uses as a graph over them from the start, and throws naming it while out (pairs %s)", async (first) => {
     const net = new TrafficLayers(INDEX, TABLE, LAYERS);
     const m = await fresh(net);
     const meeting = (a: number) => ROWS.flatMap((r, b) => (b !== a && m.mayMeet(a, 0, ROWS[a]!.length, b, 0, r.length) ? [b] : []));
-    CAR = CARS.find((a) => meeting(a).length > 0)!;
+    // A car's lane meeting one off the tiles the probe changes: that pair's key of the other lane first stays unless let go too.
+    const off = (a: number, b: number) => !ROWS[b]!.tiles.some((t) => t === STOP || t === ROWS[a]!.tiles[0]);
+    CAR = CARS.find((a) => meeting(a).some((b) => off(a, b)))!;
     const others = meeting(CAR);
-    expect(others.length).toBeGreaterThan(0);
-    const before = read3(m, others);
+    expect(others.filter((b) => off(CAR, b)).length).toBeGreaterThan(0);
+    const read = (mm: Memories) => read3(mm, others, first);
+    const before = read(m);
     // Out and back with other pieces, no use in between: the memories see it at their next use.
     for (const id of tiles()) net.leave(id);
     for (const id of tiles()) net.enter(id, changed(id));
-    const back = read3(m, others);
-    const want = read3(await fresh(new TrafficLayers(INDEX, TABLE, new Map([...LAYERS, ...tiles().map((id) => [id, changed(id)] as const)]))), others);
+    const back = read(m);
+    const want = read(await fresh(new TrafficLayers(INDEX, TABLE, new Map([...LAYERS, ...tiles().map((id) => [id, changed(id)] as const)]))));
     expect(back).toEqual(want);
     for (const k of ["bends", "box", "meets", "plans"] as const) expect([k, back[k]]).not.toEqual([k, before[k]]);
     // Out: each memory of its routes reads a ghost.
     for (const id of tiles()) net.leave(id);
-    const out = (tile: string) => new RegExp(`its tiles ${tile} are not loaded`);
     expect(() => m.bends(CAR)).toThrow(out(ROWS[CAR]!.tiles[0]!));
     expect(() => m.pointsBox(CAR)).toThrow(out(ROWS[CAR]!.tiles[0]!));
     expect(() => m.mayMeet(CAR, 0, 1, others[0]!, 0, 1)).toThrow(out(ROWS[CAR]!.tiles[0]!));
     expect(() => m.vehiclePlan(SEED, TROLLEY, 0)).toThrow(out(STOP));
     // Back as it was: what the memories gave first.
     for (const id of tiles()) net.enter(id, LAYERS.get(id));
-    expect(read3(m, others)).toEqual(before);
+    expect(read(m)).toEqual(before);
   });
 });
