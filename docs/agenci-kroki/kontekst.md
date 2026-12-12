@@ -13,3 +13,13 @@ Autorzy wydawali 14–37% tokenów na czekanie na testy i czytanie logów, a 8�
 
 ## Skąd kontrakty wejść (ADR-0121 (b))
 To, co agent wczyta przed pierwszą pracą, niesie do końca: 23–33% jego tokenów. Dlatego każda definicja agenta ma sekcję „Wejścia” (co wczytać, czego nie wczytywać w całości, budżet startu), a brief podaje dokładne ścieżki i sekcje. Budżet sprawdza sonda kontekstu (`tools/kontekst`, etap E2).
+
+## Sonda kontekstu po hand-backu (ADR-0121 (e))
+Orkiestrator puszcza `pnpm kontekst <agentId>` po każdym hand-backu, bo agent nie widzi własnego zużycia. `agentId` bierze z powiadomienia o zakończeniu agenta. Sonda drukuje tury, tokeny, czytane na starcie wobec budżetu roli, 5 źródeł kosztu skumulowanego i ostatnią linię `Kontekst: …`. Definicje: `tools/kontekst/README.md`.
+- `Kontekst: w normie` zostaje poza notatką.
+- Każdą inną linię `Kontekst: …` orkiestrator przepisuje do notatki o agencie i do następnego briefu tej roli:
+  - `start ponad budżet`: zawęź wejścia briefu (ścieżki, sekcje, wycinki zamiast całych plików);
+  - `wynik ponad 10 tys.`: wskaż w briefie, że ten wynik idzie do pliku, a do rozmowy tylko `grep` albo `tail`;
+  - `czekanie ponad 5 tur`: przypomnij jedno wywołanie czekania (`pnpm gates --wait`, jedna pętla `until`);
+  - `pełny odczyt ponad 2 razy`: plik z flagi daj w briefie jako wycinek albo jako mapę kodu.
+- Miara E1 po ok. 20 agentach: `pnpm kontekst --ostatnie 20` daje mediany na typ i liczbę flag. Porównaj je z tabelą „Faza startu” w ADR-0121.
