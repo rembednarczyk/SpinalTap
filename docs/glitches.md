@@ -3208,7 +3208,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1254 Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego na 0,05-0,3 m i wraca skokiem pozycji w jednym podkroku
 - Ważność: S4 · Zasięg: auto jadące kołami po bloczkach, słupkach albo progach węższych niż rozstaw rzędów punktów podłogi (2,25 m); pole bloczków G-1209 r2
 - Opis: Z G-1225 runda 2: meeting w body-ground czyta punkty boku podłogi tylko przy gruncie blisko końców odcinka, a wnętrza podłogi wcale. Bloczek 0,3 m między rzędami wchodzi w podłogę na 0,12-0,32 m, a groundContacts wypycha nadwozie o 0,07-0,3 m w jednym podkroku (koła w powietrzu). Na polu bloczków (9 przesunięć, 18 s, gaz 0,3) skoki pozycji > 5 cm: main 28, z G-1225 40. Czytanie boków zawsze daje 9, ale wnętrze dalej 0,05-0,10 m i wynik G-1202 oraz G-1209 r2 przestawia się losowo. Decyzja użytkownika 12.12: naprawa przed G-1225, z ADR-em kontaktu nadwozia (port CarGround, np. maksimum pola na odcinku; Ericson rozdz. 4, maximum mipmaps Tevs i in. 2008), wspólnym z miękkim kontaktem G-1235.
-- Status: zgłoszone (12.12, naprawiacz G-1225); blokuje G-1225
+- Status: w naprawie (gałąź fix/g1254-highestin); wcześniej: zgłoszone (12.12, naprawiacz G-1225); blokuje G-1225
 - Pakiet właściciela: sim
 - Test przyjęcia: auto przejeżdżające kołami po parze bloczków 0,3 m przy gazie 0,3 i 0,6: podłoga (floorUnder) nie głębiej niż 0,02 m w bloczku, bez skoku pozycji ponad 5 cm, trzy ziarna; z poprawką G-1225 test G-1209 r2 zielony
 
