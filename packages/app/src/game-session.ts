@@ -17,7 +17,7 @@ import type { StartSaveController } from "./controllers/start-save-controller";
 import { buildCityMap } from "./city-map";
 import { narrativeText } from "./content-text";
 import { composeIntents, controllerIntents } from "./intents";
-import type { GameSessionDeps } from "./session-deps";
+import type { GameSessionDeps, SessionTiles } from "./session-deps";
 import { SessionFlow } from "./session-flow";
 import { SessionLoop } from "./session-loop";
 import { SessionScreen } from "./session-screen";
@@ -56,12 +56,15 @@ export class GameSession {
   /** The start saves of the new game's setup (ADR-0082: W-3's slice at level 12). */
   readonly starts: Pick<StartSaveController, "startW3Slice" | "startW3SliceAsync">;
   readonly debug: SessionDebug;
+  /** The map's tiles round the player (ADR-0115 B3c6d3), null when the whole city is in (tests, tools). */
+  readonly tiles: SessionTiles | null;
   private readonly flow: SessionFlow;
   private readonly loop: SessionLoop;
   private readonly view: SessionScreen;
   private readonly c: Controllers;
 
   constructor(deps: GameSessionDeps) {
+    this.tiles = deps.tiles ?? null;
     // The ink in the player's language from the start, the narrative's own words (speakers' roles,
     // a contract's variation) in the language of the moment (ADR-0056).
     this.narrative = new NarrativeRuntime(deps.story, (cmd) => this.flow.sim.enqueue(cmd), {

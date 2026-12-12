@@ -104,7 +104,11 @@ export const step = (page: Page, n: number, input: Record<string, unknown> = {})
 
 /** Moves the player to (x, z), on Lublin's ground there unless `y` gives the floor (a deck, a roof). */
 export const teleport = (page: Page, x: number, z: number, yaw = 0, pitch = 0, y?: number) =>
-  page.evaluate(([a, b, c, d, e]) => window.__seki!.teleport(a, b, c, d, e ?? undefined), [x, z, yaw, pitch, y ?? null] as const);
+  // The map's tiles round the point first (ADR-0115 B3c6d3): the game holds only those round its start at boot.
+  page.evaluate(async ([a, b, c, d, e]) => {
+    await window.__seki!.tilesAt(a, b);
+    window.__seki!.teleport(a, b, c, d, e ?? undefined);
+  }, [x, z, yaw, pitch, y ?? null] as const);
 
 /** A set piece's frame (ADR-0045): W-3 over its floor (ADR-0082), the clinic and Neon Koi turned. */
 export type Frame = "w3" | "clinic" | "koi";

@@ -1,4 +1,5 @@
 import type { GroundPoint, Vec3 } from "@seki/core";
+import { hasLublinTables, lublinTables } from "./lublin/tile-slot";
 
 /**
  * Content computed on first use, not when its module loads (ADR-0114 E1b). Pattern: Lazy Load
@@ -181,8 +182,19 @@ interface PointState {
 }
 type Held = Vec3 & { readonly [POINT]: PointState };
 
+/**
+ * Fails a first read over a tile in whose row is not (ADR-0115 B3c6d3, k1639): the content of a tile reads the tiles
+ * of its `CONTENT_REACH` row, so a height is never made, and kept, over what is not there. Over a tile not in, the
+ * ghosts fail any read of its content (a point of W-3, baked off the tiles, reads none).
+ */
+const tilesIn = (anchor: GroundPoint): void => {
+  const missing = hasLublinTables() ? lublinTables().missing?.(anchor.x, anchor.z) : null;
+  if (missing) throw new Error(`point (${anchor.x}, ${anchor.z}): its tiles are not loaded, its height read (map tile ${missing})`);
+};
+
 const valueOf = (s: PointState): Vec3 => {
   if (s.value === undefined) {
+    tilesIn(s.anchor);
     s.value = s.compute!();
     s.compute = undefined;
   }

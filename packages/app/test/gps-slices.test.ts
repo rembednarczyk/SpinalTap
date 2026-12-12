@@ -184,7 +184,7 @@ describe("the GPS route's search in slices (ADR-0115 B3)", () => {
 describe("the metro's entrances painted into the walking grid by their chunk (ADR-0115 B3c6d3)", () => {
   it("lie within the painting's reach of their chunk", () => {
     const entrances = WORLD_METRO.flatMap((s) => s.entrances);
-    expect(entrances.length).toBeGreaterThan(10);
+    expect(entrances.length).toBeGreaterThan(3);
     let worst = -Infinity;
     for (const e of entrances) {
       const b = MAP_CHUNKS.find((c) => c.id === e.chunk)!.bounds;

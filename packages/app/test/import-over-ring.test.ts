@@ -4,7 +4,7 @@ import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { MapTileStream, firstMapTiles, openMapTiles } from "@seki/sim/map-tiles";
-import { savedChunks } from "@seki/sim";
+import { METRO_STATIONS, metroStationSite, savedChunks } from "@seki/sim";
 import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
 import { BRIDGE_DECKS, bridgeDeckAt } from "../../sim/src/content/lublin/decks";
@@ -206,6 +206,77 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     expect(reads).toEqual([]);
     const sleepers = snapshot ? held.registry.tilesOfChunks(savedChunks(snapshot.entities)) : [];
     expect(held.registry.tilesIn()).toEqual(INDEX.tiles.map((t) => t.id).filter((id) => firstMapTiles(INDEX, at).includes(id) || sleepers.includes(id)));
+    expect(worldOf(s)).toEqual(world);
+  });
+
+  /** A new game over the tiles opened round the start, its ghost reads noted. */
+  const overStart = async () => {
+    const port = diskPort();
+    const held = await openMapTiles(port, START);
+    const stream = new MapTileStream(held, port);
+    const reads = noteGhostReads(held.registry);
+    vi.resetModules();
+    const { GameSession: Over } = await import("../src/game-session");
+    const d = deps();
+    const s = new Over({ ...d, tiles: stream });
+    s.newGame();
+    return { s, ui: d.ui, stream, reads };
+  };
+
+  it("holds the game while the tiles round the player come in, and plays on over them", async () => {
+    const { s, stream, reads } = await overStart();
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = { x: QUAY.x, y: 0, z: QUAY.z };
+    const tick = s.sim.tick;
+    s.step(EMPTY_INPUT);
+    expect([s.sim.tick, stream.ready(QUAY)]).toEqual([tick, false]);
+    s.render(0);
+    await vi.waitFor(() => expect(stream.ready(QUAY)).toBe(true));
+    play(s);
+    expect(s.sim.tick).toBe(tick + 60);
+    expect(reads).toEqual([]);
+  });
+
+  it("rides the metro to the quay once the tiles round its stop are in", async () => {
+    const { s, ui, stream, reads } = await overStart();
+    const machine = METRO_STATIONS.find((m) => m.id === "targ")!.entrances[0]!;
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = { ...machine.ticket };
+    p.yaw = p.prevYaw = machine.ticketYaw;
+    s.step(EMPTY_INPUT);
+    s.step({ ...EMPTY_INPUT, interact: true });
+    expect(ui.getState().metroMap?.from).toBe("targ");
+    const stop = metroStationSite("doki").node;
+    s.intents.selectMetroStop("doki");
+    s.intents.buyMetroTicket();
+    expect(stream.ready(stop)).toBe(false);
+    s.step(EMPTY_INPUT);
+    expect(s.sim.domain.metro.ride).toBeNull();
+    await vi.waitFor(() => expect(stream.ready(stop)).toBe(true));
+    play(s);
+    expect(s.sim.domain.metro.ride?.to).toBe("doki");
+    expect(reads).toEqual([]);
+  });
+
+  it("loads a save off the tiles in behind the map's stage, naming a tile that did not come, and on a retry as the city", async () => {
+    const { snapshot, world } = city.get("the quay's east")!;
+    const down = { tile: "9_0" };
+    const port = diskPort(down);
+    const held = await openMapTiles(port, START);
+    const reads = noteGhostReads(held.registry);
+    vi.resetModules();
+    const { GameSession: Over } = await import("../src/game-session");
+    const d = deps();
+    const s = new Over({ ...d, tiles: new MapTileStream(held, port) });
+    s.restore(snapshot!);
+    expect([s.screen, d.ui.getState().loading.stage]).toEqual(["loading", "tiles"]);
+    await vi.waitFor(() => expect(d.ui.getState().loading.failed).toEqual(["9_0"]));
+    expect(s.screen).toBe("loading");
+    down.tile = "";
+    s.intents.retryLoading();
+    await vi.waitFor(() => expect(s.screen).toBe("playing"));
+    play(s);
+    expect(reads).toEqual([]);
     expect(worldOf(s)).toEqual(world);
   });
 });

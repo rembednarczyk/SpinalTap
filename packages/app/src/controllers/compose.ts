@@ -109,6 +109,7 @@ const createTravel = (deps: GameSessionDeps, s: SessionHooks, lines: KnotLines, 
     guarded: () => wave1.heatLevel > 0 && s.sim().domain.contracts.active !== null,
     scenes: new MetroScenes({ lines, sim: s.sim, weather: () => weather.now().id }),
     toast: (title, text) => pushToastTimed(ui, "system", title, text),
+    ...(deps.tiles ? { tiles: deps.tiles } : {}),
   });
   const pools = new Map<RadioStationId, KnotPool>();
   const radio = new RadioController({

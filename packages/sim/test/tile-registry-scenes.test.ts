@@ -19,7 +19,11 @@ import { FLIGHT_RAMPS, LISTED_OVERHANG, chunkFlightRamps } from "../src/content/
 import { HAND_PASSAGES, PASSAGES, PASSAGE_OVERHANG, mapPassagesOf } from "../src/content/lublin/sites";
 import { W3_BOUNDS } from "../src/content/tessen-w3/site";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { NOT_LOADED, enterQuay, overRegistry, text } from "./fixtures/tile-registry";
+import { INDEX, NOT_LOADED, content, enterQuay, load, overRegistry, text } from "./fixtures/tile-registry";
+import { MapTileRegistry } from "../src/content/lublin/tiles";
+import { CONTENT_REACH } from "../src/content/lublin/content-reach.generated";
+import { KANAL_PROPS } from "../src/content/district-kanal";
+import { CAR_WASH_PROPS } from "../src/content/district-car-wash";
 
 /**
  * The whole city's readers on a chunk's `props` and the furniture's clearance (ADR-0115 B3c2b): the passages by chunk,
@@ -287,5 +291,39 @@ describe("a chunk's game props alone (ADR-0115 B3c6d1e step 5, Z13)", () => {
     expect(text(wm.gamePropsOf(id))).toBe(text(gamePropsOf(id)));
     const range = sceneReads(id);
     expect([...read].filter((c) => !range.has(c)).sort()).toEqual([]);
+  });
+});
+
+/*
+ * A lazy height is first read only once every tile its place reads is in (ADR-0115 B3c6d3, the curator's k1639 and
+ * k1640): the tile under it and its `CONTENT_REACH` row. With a tile of the row still out, the read fails naming that
+ * tile and keeps nothing; the tile in, it gives the whole city's height. KARAOKE's neon hangs 6.2 m off the edge of 2_0
+ * (k1640), the car wash's props stand in 1_-1 by `placedLater` (M0's `parked` too).
+ */
+describe("a lazy height over the tiles round it (ADR-0115 B3c6d3, k1639, k1640)", () => {
+  afterEach(() => {
+    setLublinTables(CITY);
+    vi.resetModules();
+  });
+
+  const karaoke = (props: readonly StaticProp[]) => props.find((p) => p.view.kind === "neon" && p.view.label === "KARAOKE")!;
+  it.each([
+    ["KARAOKE's neon", "2_0", "3_1", async () => karaoke((await import("../src/content/district-kanal")).KANAL_PROPS), async () => karaoke(KANAL_PROPS)],
+    ["the car wash's first prop", "1_-1", "2_0", async () => (await import("../src/content/district-car-wash")).CAR_WASH_PROPS[0]!, async () => CAR_WASH_PROPS[0]!],
+  ] as const)("reads %s's height in %s only with %s, its row's last, in", async (_, tile, late, over, city) => {
+    const want = text((await city()).center);
+    expect(CONTENT_REACH[tile]).toContain(late);
+    const ids = INDEX.tiles.map((t) => t.id).filter((id) => id !== late);
+    const registry = new MapTileRegistry(INDEX, (id) => load(id, "map"), new Map(ids.map((id) => [id, content(id)])), CONTENT_REACH);
+    setLublinTables(registry.tables);
+    vi.resetModules();
+    const prop = await over();
+    const at = { x: prop.center.x, z: prop.center.z };
+    expect(INDEX.tiles.find((t) => t.chunks.some((c) => at.x >= c.bounds.minX && at.x <= c.bounds.maxX && at.z >= c.bounds.minZ && at.z <= c.bounds.maxZ))!.id).toBe(tile);
+    const fails = new RegExp(`its tiles are not loaded, its height read \\(map tile ${late}\\)`);
+    expect(() => prop.center.y).toThrow(fails);
+    expect(() => prop.center.y).toThrow(fails);
+    registry.enter(late, content(late));
+    expect(text(prop.center)).toBe(want);
   });
 });

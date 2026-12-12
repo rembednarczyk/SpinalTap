@@ -41,11 +41,11 @@ export const shutRing = (at: { readonly x: number; readonly z: number }): ShutRi
   return { out, reads, tables: { ...registry.tables, chunks, props } };
 };
 
-/** The map's tiles on disk as the game's port gives them, asynchronously; `fails` a tile whose every layer is refused (a server that does not give it). */
+/** The map's tiles on disk as the game's port gives them, asynchronously; `fails` a tile whose content (`chunks`) is refused: a server that does not give it. */
 export const diskPort = (fails?: { readonly tile: string }): MapTilePort => ({
   index: async () => INDEX,
   load: async (id, layer) => {
-    if (id === fails?.tile) throw new Error(`map/${id}.${layer}.json: HTTP 503`);
+    if (id === fails?.tile && layer === "chunks") throw new Error(`map/${id}.${layer}.json: HTTP 503`);
     return load(id, layer);
   },
   routes: async () => read("traffic-routes.json"),

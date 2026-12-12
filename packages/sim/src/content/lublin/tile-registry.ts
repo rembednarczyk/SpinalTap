@@ -108,7 +108,7 @@ export class MapTileRegistry {
       return ghost.chunk;
     });
     const whole = this.held.size === index.tiles.length;
-    this.tables = { chunks, props: whole ? this.cityProps() : this.propsOverTiles(), map: placed.map((p) => p.map) };
+    this.tables = { chunks, props: whole ? this.cityProps() : this.propsOverTiles(), map: placed.map((p) => p.map), missing: (x, z) => this.missingAt(x, z) };
   }
 
   /** Whether the tile's content is in. */
@@ -122,8 +122,26 @@ export class MapTileRegistry {
    * point under no chunk is not.
    */
   holds(x: number, z: number): boolean {
-    const tile = this.index.tiles.find((t) => t.chunks.some((c) => x >= c.bounds.minX && x <= c.bounds.maxX && z >= c.bounds.minZ && z <= c.bounds.maxZ));
-    return tile !== undefined && [tile.id, ...(this.reach[tile.id] ?? [])].every((id) => this.held.has(id));
+    const tile = this.tileAt(x, z);
+    return tile !== undefined && this.held.has(tile) && this.missingIn(tile) === null;
+  }
+
+  /**
+   * The first tile not in that the content over (x, z) reads when the tile of the chunk under it is in: the tiles its
+   * content reads (`reach`); null when they are in, or under no chunk or a tile not in (`LublinTables.missing`, k1639).
+   */
+  missingAt(x: number, z: number): MapTileId | null {
+    if (this.held.size === this.index.tiles.length) return null;
+    const tile = this.tileAt(x, z);
+    return tile !== undefined && this.held.has(tile) ? this.missingIn(tile) : null;
+  }
+
+  private tileAt(x: number, z: number): MapTileId | undefined {
+    return this.index.tiles.find((t) => t.chunks.some((c) => x >= c.bounds.minX && x <= c.bounds.maxX && z >= c.bounds.minZ && z <= c.bounds.maxZ))?.id;
+  }
+
+  private missingIn(tile: MapTileId): MapTileId | null {
+    return [tile, ...(this.reach[tile] ?? [])].find((id) => !this.held.has(id)) ?? null;
   }
 
   /**
