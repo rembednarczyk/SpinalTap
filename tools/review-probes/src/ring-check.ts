@@ -36,9 +36,9 @@ export interface RingReader {
 const POLES = "packages/engine/src/renderer/mapcity/utility-poles.ts";
 const STEPS = "packages/engine/src/renderer/mapcity/steps-osm.ts";
 
-/** A module's own numeric constant `const NAME = <number>;` read from its source (not exported). */
+/** A module's own numeric constant `const NAME = <number>;` (exported or not) read from its source. */
 export const constIn = (root: string, file: string, name: string): number => {
-  const m = new RegExp(`^const ${name} = (-?\\d+(?:\\.\\d+)?);`, "m").exec(readFileSync(join(root, file), "utf8"));
+  const m = new RegExp(`^(?:export )?const ${name} = (-?\\d+(?:\\.\\d+)?);`, "m").exec(readFileSync(join(root, file), "utf8"));
   if (!m) throw new Error(`ring:edge: no \`const ${name} = <number>;\` in ${file}: export it and read it here`);
   return Number(m[1]);
 };

@@ -323,6 +323,13 @@ describe("the landmarks round each district over the tiles held (ADR-0115 B3c6d1
     // edge drops Krakowskie's west, its south Krakowskie's east and the Old Town's 2_-1, as the quay itself.
     ["the quay's west edge", { x: 2300, z: 100 }, LANDMARKS.map(([name]) => `${name}: ${name.startsWith("Brama K") || name.startsWith("Wieża") ? "out of sight" : "drawn"}`)],
     ["the quay's south", { x: 2650, z: 100 }, LANDMARKS.map(([name]) => `${name}: ${name === "Kaplica" ? "drawn" : castle.has(name) ? "skyline" : "out of sight"}`)],
+    // Step 5 (Z3''): the Old Town's 2_0 no longer reads Krakowskie's middle (its scene made Neon Koi's back on its terrain),
+    // so north of the quay's west edge the ring drops 0_-1 and 0_0, Brama Grodzka and the castle drawn, the rest out of sight.
+    ["the quay's west, north of its edge", { x: 2300, z: 240 }, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) || name === "Brama Grodzka" ? "drawn" : "out of sight"}`)],
+    // Off the map (pnpm ring:edge's sweep round it), Krakowskie's -1_-1 no longer reads 1_-1 and 1_0, nor the Old Town's
+    // 1_-1 its 2_1: west of Krakowskie the ring drops them, no landmark drawn there, the castle on the skyline.
+    ["west of Krakowskie, off the map", { x: -1760, z: -380 }, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) ? "skyline" : "out of sight"}`)],
+    ["west of Krakowskie, nearer", { x: -1320, z: -380 }, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) ? "skyline" : "out of sight"}`)],
   ])("opens round %s with every landmark the far ring draws", async (_, at, want) => {
     const { port } = server();
     try {

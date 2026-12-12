@@ -2946,10 +2946,11 @@ Pierścień treści po zmianie (kafle z 16): start 12 → 12, Nabrzeże 6 → 16
 2. (zmierzone w B3c6d1e krok 2, niżej) auta zaparkowane (`parkedCarsOf`, łańcuchy dróg przez `chain-pieces`): same auta czytają tylko chunki stykające się z działką, zasięg łańcuchów wzorem `chainReach`; dalej sięgają tylko przez meble i sceny, czyli krok 3;
 3. (zrobione w B3c6d1e krok 3, niżej) meble element po elemencie, bloki scen upieczone, bariery per linia, latarnie przy stopie; `mapGameProps` bez zmian.
 4. (zrobione w B3c6d1e krok 4, niżej) cięcia barier upieczone (`barrier-cuts.generated.ts`), bariery i latarnie czytają swoje linie i teren pod nimi (wzory `barrierReads`, `lampReads`); dalej `mapGameProps` razem z miejscami i pasami tłumu.
+5. (zrobione w B3c6d1e krok 5, niżej) położenie miejsc tłumu, miejsc aktywności i mebli bez terenu (wysokość leniwie, `lazyPlace`), scena grupuje tyły Neon Koi tylko, gdy ich dotyka; wzory `crowdReads` i `sceneReads` w testach chunka samego. Dalej: sceny M0 i kanału z wysokościami przy budowie (228 m), paski krawężników (150 m), auta łańcuchami dróg (290 m).
 Po każdym kroku przelicza się `CONTENT_REACH` (`pnpm map:bake`). Na mniejszym zasięgu można też zamiast dociągania pokazywać tylko chunki z całym zasięgiem w kaflach.
 
 **Uwagi dla B3c6d3 i B3c8.**
-- B3c6d3 (rozruch z punktem, `prepare(at)`): wołać `openMapTiles(port, at)`. Pierwsze kafle to promień z `CONTENT_REACH` (przy Nabrzeżu 16 z 16, po kroku 3 12 z 16, po kroku 4 9 z 16), a ruch to `wanted`. Ekran błędu ma nazywać kafel z błędu ducha.
+- B3c6d3 (rozruch z punktem, `prepare(at)`): wołać `openMapTiles(port, at)`. Pierwsze kafle to promień z `CONTENT_REACH` (przy Nabrzeżu 16 z 16, po kroku 3 12 z 16, po kroku 4 9 z 16; po kroku 5 na północ od zachodniej krawędzi nabrzeża 2 mniej), a ruch to `wanted`. Ekran błędu ma nazywać kafel z błędu ducha.
 - B3c8 (zwalnianie kafli): `toLeave` uwzględnia już zasięg treści, więc nie zwolni kafla czytanego przez kafel trzymany. Przy zwalnianiu trzeba unieważnić pamięć leniwą zbudowaną nad kaflem (`lazy`, `perChunk`), też w kaflach, które go czytały (wiersze `CONTENT_REACH` odwrotnie).
 
 #### Wykonanie (B3c6d1e, 11.12)
@@ -3322,6 +3323,95 @@ Pierścień w sześciu punktach kroku 3: start 12, `QUAY` 4, Krakowskie 12, Star
 - `mapGameProps` nie trzyma samodzielnie żadnego kafla: te same kafle trzymają miejsca i pasy tłumu (`crowd-spots.ts`, `crowd-seats.ts`) i teren drugim skokiem. Zawężenie samego `mapGameProps` nie zmniejsza pierścienia, więc następny krok to `mapGameProps` (rekwizyty sceny per chunk albo upieczone jak bloki) razem z tłumem.
 - B3c6d3 (`prepare(at)`): pierwsze kafle przy Nabrzeżu to dziś 9, na zachodniej krawędzi nabrzeża 14 z 16.
 - B3c8 (zwalnianie kafli): `LAID` w `world-barriers.ts` dalej per obiekt linii; tablica `BARRIER_CUTS` jest statyczna (część paczki, nie kafla), więc nie ma czego zwalniać, ale wiersz kafla wczytany ponownie musi trafić na ten sam indeks linii w chunku (klucz to id chunka i indeks). Pozostałe pamięci z kroku 3 bez zmian.
+
+#### Wykonanie (B3c6d1e krok 5, 12.12)
+Brief B3c6d1e krok 5: `mapGameProps` razem z miejscami i pasami tłumu; warunki kuratora Z13, Z12' i Z3'' z k1635, bez regresji Z11, Z11a–c, Z11b', Z12 i Z3'. Wynik gry nad całym miastem równy main co do bitu.
+
+**Co trzymało zasięg.** Sonda trzymania (`b3c6d1e5/probe/p-hold`, który czytelnik fixture `content-reach.ts` trzyma każdą parę kafli) na main: z 81 par (bez czytelnika „wszystko chunka”) tylko pary trzymane wyłącznie przez tłum i `mapGameProps` dało się zdjąć, a pierścień na mapie zmieniała jedna para 2_0 → 0_-1, 0_0. Źródła:
+- meble (`kept` w `street-props.ts`) liczyły wysokość każdego elementu przy budowie indeksu, więc miejsce tłumu, które pyta o meble w pudełku, czytało teren chunków pod wszystkimi meblami komórki (drugi skok terenu, 220 m);
+- miejsca przy ścianach i obok punktów (`spotNear`, `againstWall` w `lublin/places.ts`) liczyły `x`, `z` i wysokość jednym `lazyPoint`, więc pytanie o samo położenie (czy miejsce jest w chunku) czytało teren;
+- miejsca aktywności (`activity-spots.ts`, ławki i T1) liczyły wysokość od razu;
+- `SCENE_PROPS` w `world-map.ts` grupował do każdej sceny cały zestaw tyłów Neon Koi (`KOI_BACK_SET`), czyli teren Krakowskiego dla scen Starego Miasta (stąd 2_0 → 0_-1, 0_0).
+
+**Zmiana.** Wzorzec Lazy Load (PoEAA) przeniesiony z punktu na współrzędną:
+- `lazyPlace(anchor, place, height)` w `content/lazy.ts`: `x` i `z` z samych ścian (`place`), `y` z terenu dopiero przy odczycie wysokości; `spotNear` i `againstWall.at` przechodzą na niego;
+- element mebla ma `y` jako getter z pamięcią (`onItsGround`), więc indeks mebli i pudełka nie czytają terenu;
+- ławki i T1 przez `lazyHeight`;
+- `SCENE_PROPS` dokłada `KOI_BACK_SET` tylko scenie, której działka styka się z `streetSceneSite("koi-back")`.
+Żadna pamięć nie zmienia kolejności losowania ani wartości: wysokość liczona później jest tą samą liczbą (zaokrąglenie i ten sam `groundY`).
+
+**Pomiar przed i po.** Sonda `p-reach` jak w kroku 4 (chunk sam w świeżym grafie, szpiedzy na pozostałych chunkach), main 6b4e0174 i HEAD; od pudełka chunka (najdalej, do ilu chunków) i od działki. Bez rozgrzania (p0) / z rozgrzanymi miejscami gry (p1):
+
+| czytelnik | przed p0 | po p0 | przed p1 | po p1 |
+|---|---|---|---|---|
+| miejsca tłumu (`crowdSpotsOf`) | 221 m, do 10 | 220 m, do 9 | 220 m | 150 m, do 8 |
+| siedziska (`seatSpotsOf`) | 221 m, do 10 | 220 m, do 9 | 220 m | 150 m, do 8 |
+| pasy tłumu (`crowdLanesOf`, `CROWD_CHUNKS`) | 264 m, do 11 | 160 m, do 8 | 264 m | 160 m, do 8 |
+| miejsca aktywności | 200 m, do 6 | 0 m, do 3 | 0 m | 0 m |
+| `gamePropsOf` | 370 m (działka 221 m), do 9 | 228 m (działka 221 m), do 7 | 150 m (działka 0 m) | 228 m (działka 221 m) |
+| meble (`WORLD_STREET_PROPS`) | 220 m | 20 m | 220 m | 20 m |
+| latarnie | 220 m | 20 m | 220 m | 20 m |
+| bariery | 220 m | 220 m | 210 m | 220 m |
+| auta zaparkowane | 410 m (działka 220 m) | 290 m (działka 20 m) | 290 m | 290 m (działka 20 m) |
+
+`gamePropsOf` p1 po zmianie jest większy niż przed, bo rozgrzanie (pierwsze pytanie `clearOfGame`) liczy teraz mniej: miejsca przechodniów nie czytają już terenu przy położeniu, więc teren czytany przez sceny M0 i kanału zostaje dla pierwszego odczytu chunka. Bez rozgrzania zasięg spadł z 370 do 228 m. `gameClearance` to lista całego miasta (rekwizyty gry i aktorzy), czytana przez rozgrzanie; jest równa main (sonda równości), a zasięgu per chunk nie ma. Logi: `b3c6d1e5/probe/reach-{before2,after2}-p{0,1}.txt`.
+
+Co trzyma zasięg po zmianie:
+- pasy tłumu, 160 m: paski krawężników (`crowd-kerb-parks.ts`, komórka 32 m i `KERB_PARK_SIDE` 150 m), dane;
+- `gamePropsOf`, 228 m: sceny M0 i kanału liczą wysokości przy budowie (`placeAt`, `onPaving`, `standing`), więc scena styka się z chunkiem i czyta teren pod całą swoją działką;
+- miejsca tłumu i siedziska, 150–220 m: wysokości nazwanych aktorów i aktywności przy pierwszym odczycie listy;
+- auta, 290 m od chunka: łańcuchy dróg (`chainReach`, krok 2).
+
+**Wzory zasięgu (Z13).** Dla testów, w plikach testów (gra czyta per chunk):
+- tłum: `crowdReads(id)` = chunki w `OFF` + max(`KERB_LOOKUP`, 2·16 + `PIECE_REACH`, `BUILDING_OVERHANG`) od chunka, suma z `groundReads(…, id, OFF + ACTOR_SPOT_SHIFT)`, gdzie `OFF` = max(`CROWD_LANE_OVERHANG`, `RESIDENT_SPOT_SHIFT`), a `KERB_LOOKUP` = `CELL` + `KERB_PARK_REACH` + 1 + `KERB_PARK_SIDE` (nowa stała w `crowd-kerb-parks.ts`, z jej członów);
+- rekwizyty gry: `sceneReads(id)` = chunki w `terrainReach` + `POINT_CELL` od chunków w `BUILDING_OVERHANG` od działki każdej sceny, która styka się z chunkiem (scena grupowana w całości, teren drugim skokiem).
+Człony to stałe reguł albo maksima z danych, żaden nie jest dobrany pod test.
+
+**Testy.**
+- `crowd-barriers.test.ts` (Z13): każdy z 15 chunków z tłumem sam w świeżym grafie, Proxy na pozostałych chunkach (jak Z11c), po rozgrzaniu `clearOfGame` i aktorów: `crowdSpotsOf`, `seatSpotsOf`, `activitySpotsOf`, `crowdLanesOf` i `CROWD_CHUNKS` równe miastu, odczyty w `crowdReads`. Pas przez granicę chunków liczony raz: identyfikatory pasów różne i równe `crowdLanes()`, a trzy pasy przez granicę (krakowskie-1-0-0, krakowskie-2-0-0, stare-miasto-0-1-0) w dokładnie jednym chunku.
+- `tile-registry-scenes.test.ts` (Z13): `gamePropsOf` każdego chunka mapy sam, bez rozgrzania, równy miastu, odczyty w `sceneReads`.
+- `street-props-chunks.test.ts`: indeks mebli przy (459, 60) i (612, −40) nie czyta terenu żadnego chunka, a miejsca aktywności każdego chunka dają `x` i `z` bez terenu, `y` z terenem.
+- `places-lazy.test.ts`: miejsce `lazyPlace` czyta ściany dla `x`, `z`, a teren dopiero przy `y`.
+- `map-reach-readers.test.ts` w engine (Z12'): `RENDER_CONTEXT` to maksimum zasięgów wszystkich czytelników renderera: zabytki 70 m, przęsła 34 m, widok 1 m, słupy `STREET_REACH` + `AT_SLACK` (26 m), schody `RUN_REACH` + `AT_SLACK` (9 m) i miejsca pamięci `BUILDING_OVERHANG` + `MEMORIAL_CLEAR` + `SPAN_MAX` (94 m; budynek wystaje 40 m poza swój chunk). Dziś najdalej sięgają miejsca pamięci, 0 braków w `CONTENT_REACH`. `STREET_REACH` i `RUN_REACH` eksportowane dla testu; `ring:edge` czyta je z tekstu źródła, więc jego wzorzec dopuszcza teraz `export`.
+- `tile-registry.test.ts` (Z3''): punkty listy zabytków dla każdej klasy zmiany pierścienia: (2300, 240) na mapie, Brama Grodzka i zamek rysowane, reszta poza zasięgiem wzroku; dwa punkty poza mapą na zachód od Krakowskiego, (−1760, −380) i (−1320, −380), bez zabytku w dalekim pierścieniu.
+
+Mutacje (`b3c6d1e5/mut/`), wszystkie czerwone:
+- wysokość mebla liczona od razu: 2 testy indeksu mebli;
+- `lazyPlace` liczy `x`, `z` razem z wysokością: test `places-lazy` i test miejsc aktywności;
+- wysokość miejsca aktywności od razu: test miejsc aktywności;
+- `KOI_BACK_SET` dla każdej sceny: 4 testy `gamePropsOf` chunków Starego Miasta;
+- paski krawężników szukane 300 m dalej: testy tłumu samego;
+- identyfikatory pasów bez chunka (`lane-${n}`): test pasa liczonego raz (53 zamiast 36);
+- `STREET_REACH` 25 → 200: oba testy Z12 (201 m zamiast 94 m) i test latarni B3c3;
+- siedziska całego miasta dla chunka: testy tłumu samego;
+- każda scena dla każdego chunka: test grupowania i testy `gamePropsOf`;
+- pierścień bez 2_0: 9 testów, w tym (2300, 240).
+Pierścień zmniejszony o 100 m nie czerwieni punktu (2300, 240), bo 2_0 trzyma tam wiersz 3_1; stąd mutacja bez 2_0. Punkty poza mapą nie czerwienieją na mutacjach pierścienia (żaden zabytek nie jest tam rysowany); krawędź poza mapą sprawdza `pnpm ring:edge`.
+
+**Równość z main.** `pnpm reach:equal origin/main` w 8 punktach (domyślne sześć oraz (2300, 240) i (1100, −200)): równe (18 chunków × 5 czytelników, 5382 komórek × 8 zapytań, świat po setup i 900 krokach, kolejność wstecz i chunk sam; 52 s). Przed scaleniem #1637 własna sonda `b3c6d1e5/probe/p-equal` (main 6b4e0174): per chunk meble, bariery, latarnie, `gamePropsOf`, auta, miejsca i pasy tłumu, `CROWD_CHUNKS`, siedziska, miejsca aktywności; listy ulic, rekwizytów, pasów, miejsc, aktywności, bloków, siedzisk, `PARKED_CARS`, `GAME_PROPS`, `gameClearance`, `GAME_ACTORS`; chunk sam 23 z 23, trzy kolejności; świat po setup i 1200 krokach w 8 punktach równy (`stateHash`).
+
+**`CONTENT_REACH` i pierścień (Z3'').** Po `pnpm map:bake` tablica zmalała z 83 do 78 par; bloki scen, cięcia barier i zasięg tłumu bez zmian (bez punktu stałego):
+
+| kafel | po kroku 4 | po kroku 5 | odpadają |
+|---|---|---|---|
+| -1_-1 | 5 | 3 | 1_-1, 1_0 |
+| 1_-1 | 8 | 7 | 2_1 |
+| 2_0 | 7 | 5 | 0_-1, 0_0 |
+
+`pnpm ring:edge origin/main`: 0 braków w każdym punkcie i na siatce 10 m (także przy `--reach 94`, zasięgu miejsc pamięci z Z12'), zapas: pierwszy brak przy 180 m (na main 200 m). Pierścień zmienia się w 7795 punktach siatki (z otoczeniem mapy w promieniu rysowania), w trzech klasach: odchodzą [2_1] (2864 punkty, np. (−1320, −380)), [0_-1 0_0] (2500, np. (580, 1720); na mapie 60 punktów, np. (2300, 240)) i [1_-1 1_0] (2431, np. (−1760, −380)). Żaden kafel nie przychodzi. Każda klasa ma punkt w teście listy zabytków.
+
+**Paczka i skan.** `settings` 3494,62 kB → 3494,96 kB (gzip 1088,40 → 1088,33 kB), `main` bez zmian (987,18 kB). Skan miasta 77 s (78 s w kroku 4), bez nowych miejsc (4809 → 4809); orto 0, teren 0, pomosty 19 bez zmian; `tables:check` 67 tablic zgodnych; złote skróty bez zmian (`hashes:check`).
+
+**Wzorce i różnice.**
+- Lazy Load i Virtual Proxy (PoEAA, GoF): pełnomocnik współrzędnej zamiast całego punktu. Różnica wobec `lazyPoint`: położenie i wysokość mają osobne źródła i osobne pamięci, bo pytanie „gdzie” jest tanie (ściany chunka), a „jak wysoko” drogie (teren sąsiadów).
+- Spatial Partition (Nystrom): bez zmian, indeks mebli w komórkach; teraz budowa indeksu nie dotyka terenu.
+- Unreal World Partition: scena to aktor wielu komórek, wczytywany w całości z komórką, która go dotyka. Różnica: grupa sceny jest wyliczana z działek (`rectsMeet`), a zależność od tyłów Neon Koi tylko dla sceny, która je dotyka.
+- Pieczenie z testem równości: tym razem bez nowej tablicy; wzory zasięgu z danych pilnowane testami chunka samego.
+
+**Uwagi dla kolejnych kroków.**
+- Dalsze zawężanie: sceny M0 i kanału liczą wysokości przy budowie (`placeAt`, `onPaving`, `standing`), więc `gamePropsOf` czyta teren pod całą sceną (228 m); paski krawężników sięgają `KERB_PARK_SIDE` (150 m); auta łańcuchami dróg (290 m). To są dziś największe zasięgi treści chunka poza barierami (220 m, drugi skok terenu).
+- B3c6d3 (`prepare(at)`): pierwsze kafle na północ od zachodniej krawędzi nabrzeża, (2300, 240), to 2 mniej (bez 0_-1 i 0_0).
+- B3c8 (zwalnianie kafli): nowe pamięci do unieważnienia z kaflem: getter `y` elementu mebla (pamięć w obiekcie elementu, per surowy element), `lazyPlace` (pamięć położenia i wysokości w stanie punktu), `BY_CHUNK` w `crowd-spots.ts`, `crowd-seats.ts`, `activity-spots.ts`, `LAID` pasów tłumu, `MAP_GAME_PROPS`, `SCENE_PROPS` i `KOI_BACK_SET`. Wysokość elementu zależy od terenu chunków sąsiednich (drugi skok), więc unieważnienie musi iść po wierszach `CONTENT_REACH` odwrotnie, nie tylko po kaflu elementu.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.

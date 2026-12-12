@@ -1,5 +1,5 @@
 import { MEMORIAL_CLEAR, REMEMBRANCE_PLACES, SCENE_LAMP_GROUPS, type SceneLamp, type SceneLampGroup } from "@seki/sim";
-import { CANOPY_POST, LUBLIN_CHUNKS, type LublinBuildingData, MAP_REACH, canopyPosts } from "@seki/sim/lublin";
+import { BUILDING_OVERHANG, CANOPY_POST, LUBLIN_CHUNKS, type LublinBuildingData, MAP_REACH, canopyPosts } from "@seki/sim/lublin";
 import { CONTENT_REACH } from "@seki/sim/map-tiles";
 import { tileOfBounds } from "@seki/core";
 import { describe, expect, it } from "vitest";
@@ -14,8 +14,8 @@ import { type P2, distanceToBox, pointInRing } from "../src/renderer/mapcity/pol
 import { PROP_BLOCK } from "../src/renderer/mapcity/prop-shapes";
 import { planSceneHalos, sceneLampGlow } from "../src/renderer/mapcity/scene-lamp-halos";
 import { SCENE_LAMP_REACH, SCENE_LAMP_SPREAD, SceneLamps } from "../src/renderer/mapcity/scene-lamps";
-import { osmStepCount, runsNear } from "../src/renderer/mapcity/steps-osm";
-import { streetKindAt } from "../src/renderer/mapcity/utility-poles";
+import { RUN_REACH, osmStepCount, runsNear } from "../src/renderer/mapcity/steps-osm";
+import { STREET_REACH, streetKindAt } from "../src/renderer/mapcity/utility-poles";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { osmStepCountWhole, streetKindAtWhole } from "./fixtures/whole-city-readers";
 
@@ -268,7 +268,10 @@ describe("the scenes' lights read near the eye only (ADR-0115 B3c3)", () => {
  * curator's Z12): a chunk drawn at the ring's edge takes the data of the chunks within `LANDMARK_CONTEXT` of it (the
  * landmarks' parts), `SPAN_MAX` (the canyons' spans) and `AT_SLACK` (a view's place), and the tiles of those come in
  * with its own only through its tile's row of `CONTENT_REACH`, which the content's reads give (`pnpm map:bake`). Should
- * the content come to read less than the chunks touching it, a landmark at the ring's edge would read a ghost.
+ * the content come to read less than the chunks touching it, a landmark at the ring's edge would read a ghost. Every
+ * reader's reach counts (step 5, Z12'): a lamp's street for the poles (`STREET_REACH`, the lamp in its chunk), a band's
+ * run of steps (`RUN_REACH`, the band in its chunk) and a building's places of remembrance (`MEMORIAL_CLEAR` and
+ * `SPAN_MAX` off the building, which reaches `BUILDING_OVERHANG` past its chunk), each with `AT_SLACK`'s lookup.
  */
 
 type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -277,8 +280,16 @@ const tileOf = (b: Box): string => {
   const t = tileOfBounds(b);
   return `${t.col}_${t.row}`;
 };
-/** The renderer's farthest read of the map data round a chunk it draws (m), along either axis. */
-const RENDER_CONTEXT = Math.max(LANDMARK_CONTEXT, SPAN_MAX, AT_SLACK);
+/** The renderer's farthest read of the map data round a chunk it draws (m), along either axis: the farthest of its readers'. */
+const RENDER_READERS = {
+  landmarks: LANDMARK_CONTEXT,
+  spans: SPAN_MAX,
+  views: AT_SLACK,
+  poles: STREET_REACH + AT_SLACK,
+  steps: RUN_REACH + AT_SLACK,
+  remembrance: BUILDING_OVERHANG + MEMORIAL_CLEAR + SPAN_MAX,
+} as const;
+const RENDER_CONTEXT = Math.max(...Object.values(RENDER_READERS));
 /** Each chunk and a chunk within `RENDER_CONTEXT` of it whose tile is neither its own nor in its tile's row of `rows`. */
 const unheld = (rows: Readonly<Record<string, readonly string[]>>): string[] =>
   LUBLIN_CHUNKS.flatMap((c) =>
@@ -289,7 +300,8 @@ const unheld = (rows: Readonly<Record<string, readonly string[]>>): string[] =>
 
 describe("the tiles a tile's content reads, round the chunks the renderer draws (ADR-0115 B3c6d1e step 4, Z12)", () => {
   it("hold every chunk within the renderer's reach of a chunk of the tile", () => {
-    expect(RENDER_CONTEXT).toBe(LANDMARK_CONTEXT);
+    // Today the places of remembrance reach farthest (94 m), then the landmarks (70 m); the poles 26 m, the steps 9 m.
+    expect(RENDER_CONTEXT).toBe(RENDER_READERS.remembrance);
     expect(unheld(CONTENT_REACH)).toEqual([]);
   });
 

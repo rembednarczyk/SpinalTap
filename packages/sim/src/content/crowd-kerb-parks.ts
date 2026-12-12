@@ -1,5 +1,5 @@
 import { pointInPairRingEvenOdd } from "@seki/core";
-import { KERB_PARKS_LISTED } from "./lublin/car-parks";
+import { KERB_PARKS_LISTED, KERB_PARK_SIDE } from "./lublin/car-parks";
 import type { LublinCarParkData } from "./lublin/types";
 
 /**
@@ -47,6 +47,12 @@ export const stripOf = (p: LublinCarParkData): Strip => {
 
 /** Side of a cell of the strips' lookup (m). */
 const CELL = 32;
+/**
+ * How far from a point the kerbs' strips are looked up, along either axis (m; for the crowd's reach, ADR-0115 B3c6d1e
+ * step 5): its cell's far side, the strips' boxes grown by `KERB_PARK_REACH` and a metre, each listed in the chunks within
+ * `KERB_PARK_SIDE` of its box (`KERB_PARKS_LISTED`).
+ */
+export const KERB_LOOKUP = CELL + KERB_PARK_REACH + 1 + KERB_PARK_SIDE;
 /**
  * The kerb strips (`lane`, `street_side`) whose grown boxes meet a cell, in the order of the pass
  * over the whole map, made when the cell is first asked for from the chunks near it (ADR-0115 B3b2):

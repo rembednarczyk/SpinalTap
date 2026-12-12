@@ -215,16 +215,21 @@ const mapBuildings = (id: string): readonly StaticProp[] => MAP_BUILDINGS.get(id
 
 /**
  * A scene's props by the map's chunk under each, grouped in one pass the first time a chunk its site meets asks (ADR-0115
- * B3c2b); W-3's stream in its own chunk (ADR-0082) and Neon Koi's back with the rooms, so neither is grouped.
+ * B3c2b); W-3's stream in its own chunk (ADR-0082) and Neon Koi's back with the rooms, so neither is grouped. Only a
+ * scene whose site meets Neon Koi's back's asks which of its props are the back's (B3c6d1e step 5): a prop's centre lies
+ * in its scene's site and the back's in the back's (both tested), so no other scene holds one, and the Old Town's scene
+ * no longer makes the back's props on Krakowskie's terrain.
  */
 const grouped: string[] = [];
+const NO_PROPS: ReadonlySet<StaticProp> = new Set();
 const SCENE_PROPS = GAME_SCENES.map((s) =>
   lazy(() => {
     const out = new Map<string, StaticProp[]>();
     if (s.ownChunk) return out;
     grouped.push(s.name);
+    const back = rectsMeet(s.site, streetSceneSite("koi-back")) ? KOI_BACK_SET() : NO_PROPS;
     for (const p of s.props) {
-      if (KOI_BACK_SET().has(p)) continue;
+      if (back.has(p)) continue;
       const id = mapChunkOf(p.center.x, p.center.z);
       const own = out.get(id);
       if (own) own.push(p);

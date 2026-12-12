@@ -3,17 +3,18 @@ import { type GroundPoint, segmentDistance } from "@seki/core";
 import type * as WorldMap from "../src/content/world-map";
 import type * as StreetProps from "../src/content/street-props";
 import type * as BarrierRoom from "../src/content/barrier-room";
-import { ALCHEMIA_CHUNK, WORLD_CHUNKS } from "../src/content/world-map";
+import { ALCHEMIA_CHUNK, WORLD_CHUNKS, gamePropsOf } from "../src/content/world-map";
 import { LUBLIN_STREET_PROPS } from "../src/content/lublin";
 import { clearOfGame, nearGame } from "../src/content/street-props";
 import { nearFlight, pointsOf } from "../src/content/barrier-room";
-import { GAME_SCENES } from "../src/content/game-scenes";
-import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
+import { GAME_SCENES, rectsMeet } from "../src/content/game-scenes";
+import { BUILDING_OVERHANG, MAP_CHUNKS } from "../src/content/lublin/map-chunks";
 import { boxOfPairs, chunkReach, chunksNearPoint } from "../src/content/lublin/chunk-reach";
 import type { LublinChunkData } from "../src/content/lublin/types";
 import type { PassageSite } from "../src/content/lublin/gate-passages";
 import { inBuilding } from "../src/content/lublin/places";
-import { FLIGHT_RAMPS, LISTED_OVERHANG, chunkFlightRamps } from "../src/content/lublin/terrain-items";
+import { FLIGHT_RAMPS, LISTED_OVERHANG, chunkFlightRamps, terrainReach } from "../src/content/lublin/terrain-items";
+import { POINT_CELL } from "../src/content/lublin/chunk-reach";
 import { HAND_PASSAGES, PASSAGES, PASSAGE_OVERHANG, mapPassagesOf } from "../src/content/lublin/sites";
 import { W3_BOUNDS } from "../src/content/tessen-w3/site";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
@@ -219,5 +220,41 @@ describe("a chunk's props and the furniture's clearance by scene and by chunk (A
     }
     expect(near).toBeGreaterThan(probes / 10);
     expect(probes - near).toBeGreaterThan(probes / 10);
+  });
+});
+
+/*
+ * The game's props of a chunk alone (ADR-0115 B3c6d1e step 5, the curator's Z13): a chunk takes the scenes whose site
+ * meets it, each made whole (its props on their terrain, a neon by its wall), so in a module graph of its own with every
+ * other chunk and row of the furniture noting what is read of it from the start, its props are the city's and read only
+ * the chunks the sites give (`sceneReads`): those within `BUILDING_OVERHANG` of a site (the walls a sign is placed by) and
+ * what their terrain reads (`terrainReach` and a point's cell). Before, every scene asked which of its props are Neon
+ * Koi's back's, so the Old Town's made the back's props on Krakowskie's terrain, two rings of chunks off.
+ */
+const axisGap = (a: Box, b: Box): number => Math.max(0, a.minX - b.maxX, b.minX - a.maxX, a.minZ - b.maxZ, b.minZ - a.maxZ);
+const sceneReads = (id: string): Set<string> => {
+  const bounds = MAP_CHUNKS.find((c) => c.id === id)!.bounds;
+  const under = MAP_CHUNKS.filter((c) => GAME_SCENES.some((s) => rectsMeet(s.site, bounds) && axisGap(c.bounds, s.site) <= BUILDING_OVERHANG));
+  const reach = terrainReach(MAP_CHUNKS) + POINT_CELL;
+  return new Set(MAP_CHUNKS.filter((r) => under.some((u) => axisGap(r.bounds, u.bounds) <= reach)).map((r) => r.id));
+};
+
+describe("a chunk's game props alone (ADR-0115 B3c6d1e step 5, Z13)", () => {
+  afterEach(() => {
+    setLublinTables(CITY);
+    vi.resetModules();
+  });
+
+  it.each(MAP_CHUNKS.map((c) => [c.id] as const))("gives chunk %s alone the city's game props, reading only the chunks its scenes' sites give", async (id) => {
+    const read = new Set<string>();
+    const note = (c: string): void => void (c !== id && read.add(c));
+    const chunks = CITY.chunks.map((c) => (c.id === id ? c : new Proxy(c, { get: (t, k, r) => (typeof k === "string" && !["id", "district", "bounds"].includes(k) && note(c.id), Reflect.get(t, k, r) as unknown) })));
+    const props = new Proxy(CITY.props, { get: (t, k, r) => (typeof k === "string" && MAP_CHUNKS.some((c) => c.id === k) && note(k), Reflect.get(t, k, r) as unknown) });
+    setLublinTables({ ...CITY, chunks, props });
+    vi.resetModules();
+    const wm = (await import("../src/content/world-map")) as typeof WorldMap;
+    expect(text(wm.gamePropsOf(id))).toBe(text(gamePropsOf(id)));
+    const range = sceneReads(id);
+    expect([...read].filter((c) => !range.has(c)).sort()).toEqual([]);
   });
 });
