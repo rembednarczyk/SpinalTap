@@ -68,6 +68,11 @@ describe("reach:equal", () => {
     const backward = { ...chunkRecords(chunk, ["b", "a"]), ...cellRecords(leaky.cell, [...CELLS].reverse(), CELLS) };
     const diffs = reachDifferences({ ...run, backward }, runOf(readers(CITY)), NAMES);
     expect(diffs.some((d) => d.what === "HEAD: kolejność wstecz" && d.key === "a|meble")).toBe(true);
+    // A cell asked first in a fresh graph that sees nothing of the furniture yet: one cell of the grid, by its label.
+    const alone = { ...runOf(readers(CITY)).alone, ...cellRecords({ furnitureNear: () => [] }, [CELLS[1]!]) };
+    const lonely = reachDifferences({ ...runOf(readers(CITY)), alone }, runOf(readers(CITY)), NAMES);
+    expect(lonely.map((d) => `${d.what}: ${d.key}`)).toEqual(["HEAD: chunk sam w świeżym grafie: komórki b|furnitureNear"]);
+    expect(lonely[0]!.first).toMatch(/^12\.0,18\.0: w kolejności \[\{"prop":"lamp".* \| sam \[\]$/);
   });
 
   it("takes each point's own chunk and the chunks touching it, and points by name or place", () => {
@@ -103,6 +108,9 @@ describe("ring:edge", () => {
     // 1_0 drawn from the west, its row reaching on: the tiles the old rows held there and the new ones do not.
     expect(ringChanges(ROW_INDEX, grid, ROW_READS, { ...ROW_READS, "0_0": [] })[0]).toMatchObject({ gone: "1_0", came: "" });
     expect(firstMissingReach(ROW_INDEX, grid, ROW_READS, 10, 200)).toBe(100);
+    // A reader reads a chunk exactly as far off as its reach along an axis, and not one further.
+    const [a, b] = [0, 130].map((x) => ({ id: `k${x}`, tile: `${x}`, bounds: { minX: x, maxX: x + 100, minZ: 0, maxZ: 100 } }));
+    expect([30, 29.9].map((r) => chunkReads([a!, b!], r).get(a!)!.map((k) => k.id))).toEqual([["k0", "k130"], ["k0"]]);
   });
 
   it("reads round a chunk what MAP_REACH gives the renderer's readers, with the readers' reaches from the engine", () => {
