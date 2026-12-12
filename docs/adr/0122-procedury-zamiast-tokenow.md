@@ -37,7 +37,7 @@ Każdy osobnym PR-em, równolegle (pliki rozłączne poza `package.json`: przy k
 |---|---|---|---|
 | E1 | P1 (`docs/agenci-kroki/lublin-pomiary.md`) | `tools/review-probes` | feature-builder |
 | E2 | P2 | `tools/car-probes` (werdykt `src/verdict.ts`; kiedy wołać: `docs/agenci-kroki/car-probe.md`) | feature-builder |
-| E3 | P3 + P4 | `tools/dowod` (nowy) | feature-builder |
+| E3 | P3 + P4 | `tools/dowod` (nowy); użycie: `docs/agenci-kroki/dowod.md` | feature-builder |
 | E4 | P5 + P6 | `tools/orkiestracja` (nowy), `.claude/settings.json`; użycie: `docs/agenci-kroki/orkiestracja.md` | feature-builder |
 | E5 | P7 | `tools/bench-ab` | feature-builder |
 | E6 | P8 (a), potem (b) po pomiarze | `tools/heavy.sh` | orkiestrator (a), feature-builder (b) |
