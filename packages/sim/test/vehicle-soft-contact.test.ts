@@ -88,6 +88,24 @@ describe("the body's soft contact over a substep (ADR-0120 D4, D5)", () => {
     expect(out).toBeGreaterThan(0.5 * 3 * h);
     expect(out).toBeLessThanOrEqual(3 * h * 1.01);
   });
+
+  // `FACE_UP` (cos 60°) between: a slope of 55° is soft, a step's face of 65° rigid, a point 2 cm in
+  // either, moved out along its normal by its depth's `biasRate` (1.14 m/s) in the slope, all of it in the face.
+  it.each([
+    [55, false],
+    [65, true],
+  ] as const)("moves a point 2 cm in ground at %i° out softly unless it is a step's face (rigid: %s)", (deg, rigid) => {
+    const h = DT / SUBSTEPS;
+    const car = newCar("sedan", 0, 0, 0, 0);
+    const r = v3(0, -0.5, 1.5);
+    const a = (deg * Math.PI) / 180;
+    const n = v3(0, Math.cos(a), -Math.sin(a));
+    const before = add(car.pos, toWorld(car.q, r));
+    pushOut(car, vehicleSpec("sedan"), [{ r, n, depth: 0.02 }], h);
+    const out = dot(sub(add(car.pos, toWorld(car.q, r)), before), n);
+    if (rigid) expect(out).toBeGreaterThan(0.02 * 0.99);
+    else expect(out).toBeLessThan(0.02 / 2);
+  });
 });
 
 /*

@@ -222,14 +222,18 @@ describe("a car with one wheel on a 0.3 m block (G-1201)", () => {
     expect(median(runs.map((r) => r.away)), told(runs)).toBeGreaterThan(3);
   });
 
-  it("a hatchback whose floor a wider block holds in reverse is turned upright once its driver gets nowhere, and drives away", () => {
+  // Before ADR-0120 E1 its floor was read at its rows and, near the ground, along its sides: the block's
+  // edge went into it unseen between them and caught it, it got nowhere in reverse and was turned upright
+  // once. Read whole, its floor slides off the edge and it reverses off the block on its own (the user's
+  // decision of 12.12).
+  it("a hatchback whose floor a wider block holds reverses off it on its own, never turned upright", () => {
     const runs = BLOCK_SEEDS.map(heldByTheBlock);
     const at = runs.map((r) => `${r.resting} turns resting, floor ${r.floor.toFixed(3)} m, wheels ${r.carried.toFixed(2)}; ${r.turns} turns, ${r.away.toFixed(1)} m`).join("; ");
     // What the test is about holds: its floor on the block, its body bearing its weight (`BEARS`, 0.75), not turned at rest.
     expect(median(runs.map((r) => r.resting)), at).toBe(0);
     expect(median(runs.map((r) => r.floor)), at).toBeGreaterThan(-0.01);
     expect(median(runs.map((r) => r.carried)), at).toBeLessThan(0.75);
-    expect(median(runs.map((r) => r.turns)), at).toBe(1);
+    expect(median(runs.map((r) => r.turns)), at).toBe(0);
     expect(median(runs.map((r) => r.away)), at).toBeGreaterThan(3);
   });
 });

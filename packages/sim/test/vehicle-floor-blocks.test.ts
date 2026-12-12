@@ -42,15 +42,21 @@ const overTheBlocks = (model: VehicleModel, throttle: number, off: number): { de
   return { deep, jump };
 };
 
-/** How deep its floor may go into a block (m), and how far a step may move it off its velocity's move (m). */
-const DEEP = 0.02;
+/**
+ * How deep its floor may go into a block (m), and how far a step may move it off its velocity's move (m).
+ * Its floor's contact soft (ADR-0120 E4, a spring of 12 Hz), it runs up onto a block 2.1-2.9 cm deep for
+ * a step or two, and out of it within 0.1 s (no deeper than 1 mm held so long): 3 cm (the user's decision
+ * of 12.12), under the 5 cm a sunk floor shows (P5). Read once (0.6 m apart), its floor's points let it
+ * go 2.9 cm in; the step pushing it out of that is the one past `JUMP` (6.1 cm).
+ */
+const DEEP = 0.03;
 const JUMP = 0.05;
 
 describe("a car driven with its wheels over a pair of 0.3 m blocks (G-1254)", () => {
   // The seeds: the blocks' middles 0.25, 0.15 and 0.05 m inside the wheels' track.
   const OFFS = [-0.1, 0, 0.1];
 
-  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s's floor goes no deeper than 2 cm into them, and no step pushes it more than 5 cm", (model) => {
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s's floor goes no deeper than 3 cm into them, and no step pushes it more than 5 cm", (model) => {
     for (const throttle of [0.3, 0.6]) {
       const runs = OFFS.map((off) => overTheBlocks(model, throttle, off));
       const told = `throttle ${throttle}: ${runs.map((r) => `floor ${r.deep.toFixed(3)} m, jump ${r.jump.toFixed(3)} m`).join("; ")}`;
