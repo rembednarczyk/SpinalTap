@@ -1,0 +1,80 @@
+# Mapa kodu toru Lublina (ADR-0114, ADR-0115)
+
+Gdzie co leży w łańcuchu „mapa w kaflach”: pakiet, plik, kluczowa funkcja i jedna linia opisu. Mapa podaje tylko wskaźniki. Źródłem prawdy zostają kod i ADR-y: `docs/adr/0114-skalowanie-mapy-na-caly-lublin.md` (etapy E0–E5) i `docs/adr/0115-sceneria-i-id-per-kafel.md` (punkty 1–10, plan B3c i sekcje „Wykonanie”). Stan według `origin/main` d51094e3 (B3c6d3, #1643). B3c6d3b (gałąź `feat/mapa-kafle-b3c6d3b`) zmienia rozruch w app i czytelników w engine, a mapę zaktualizuje w swoim commicie.
+
+Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) obok dziennika decyzji (ADR). Różnice: mapa obejmuje jeden tor (Lublin w kaflach), a nie całe repozytorium, i ma sekcję stanu łańcucha kroków. Jak u Kladova nazywa pliki i funkcje bez linków do linii, bo linie się przesuwają, a nazwy znajduje grep.
+
+## Kontrakt (core, własność architekta)
+- `packages/core/src/ports/map-tile-port.ts`: format i indeks kafli (`MapTileIndex`, `MapTilePort` asynchroniczny, `MapTileSyncPort` dla testów i narzędzi), promienie (`SCENERY_NEAR_RADIUS` 700 m, `SCENERY_FAR_RADIUS` 1500 m, `MAP_TILE_DRAW_RADIUS` równy promieniowi zdjęcia dalekiego pierścienia, `MAP_TILE_DRAW_UNLOAD_RADIUS` o ćwierć kafla dalej), `mapTilesWithin` (kafle z chunkiem w promieniu), `mapTilesHeld` (histereza wejścia i zdjęcia).
+- `packages/core/src/world/tile-ids.ts`: `tileSlot`, `tileEntityId`: stałe sloty id per kafel (Hi/Lo, ADR-0115 p. 3).
+
+## Dane na dysku
+- `packages/app/public/map/`: `index.json` (kafle, chunki z granicami, bajty i sha warstw) i warstwy kafla `<id>.{chunks,props,map,traffic}.json` oraz `traffic-routes.json`. Warstwa `map` przychodzi zawsze dla wszystkich kafli, treść (`chunks`, `props`) i `traffic` tylko w pierścieniu.
+- `tools/osm-import/src/tile-files.ts`: zapis i odczyt warstw (`layerFile`, `emitChunkLayer`, `emitMapLayer`, `tileOfChunk`); `tile-tables.ts` (`CITY_TABLES`) dla generatorów; `tiles-install.ts`: całe miasto z dysku przed modułami (setupFiles testów, narzędzia).
+- `packages/sim/src/content/lublin/content-reach.generated.ts`: `CONTENT_REACH`, wiersz kafla to kafle, które czyta jego treść. Pieczone przez `pnpm map:bake` (test „is the table” w `packages/sim/test/baked-terrain.test.ts`, sonda `packages/sim/test/fixtures/content-reach.ts`, `contentReads`: zależności zapisane w trakcie, jak depfile Make/Ninja).
+
+## Rejestr i strumień (sim)
+- `packages/sim/src/content/lublin/tile-slot.ts`: `setLublinTables`, `lublinTables`: tablice miasta w slocie na `globalThis` (każdy graf modułów widzi te same). `LublinTables.missing`: strażnik wiersza (niżej).
+- `packages/sim/src/content/lublin/tile-registry.ts`:
+  - `MapTileRegistry`: tablice nad kaflami, chunk kafla spoza pamięci to duch (`ghostChunk`: id, dzielnica, granice, reszta rzuca błąd z nazwą kafla);
+  - `wanted` (promień rysowania z wierszami `CONTENT_REACH`; histereza trzyma kafel w pamięci, nigdy nie dociąga), `toEnter`, `toLeave` (nazywa, jeszcze nie zwalnia: B3c8), `holds` (kafel pod punktem z całym wierszem), `missingAt`, `tilesOfChunks`;
+  - `withContentReach`: kafle z dołączonymi wierszami.
+- `packages/sim/src/content/lublin/tiles.ts`:
+  - `openMapTiles(port, at?)`: rozruch (indeks, `map` wszystkich, treść `firstMapTiles`, ruch `TrafficRing.wanted`; bez `at` całe miasto);
+  - `enterMapTiles`: wejście kafli z ponowieniem;
+  - `MapTileStream` (`pump`, `ready`, `bring`, `missing`): strumień sesji, bez własnego pierścienia;
+  - `MAP_BOOT_AT`, `firstMapTiles`, `installMapTiles` (synchronicznie, testy), `installMapTilesAsync` (podgląd mapy).
+- `packages/sim/src/content/lublin/traffic-layers.ts`: `TrafficRing` (pierścień warstw ruchu, szerszy od treści), `TrafficLayers` (sieć ruchu nad warstwami, histereza całej trasy bez dociągania); `traffic-slot.ts`: slot sieci na `globalThis`.
+- `packages/sim/src/content/lane-graph.ts`: `LaneGraph` (graf policji z kafli, odczyt cały albo błąd z nazwą, B3c6b1).
+- `packages/sim/src/world/dormant-restore.ts`: `savedChunks`: chunki śpiących z zapisu; wczytanie przynosi ich kafle (`tilesOfChunks`).
+
+## Leniwa treść i strażnik
+- `packages/sim/src/content/lazy.ts`: `lazyRecord` (rekord liczony per klucz), `lazyHeight`, `lazyPlace` (wysokość punktu przy pierwszym odczycie, Virtual Proxy), `tilesIn` (strażnik: pierwszy odczyt nad kaflem bez całego wiersza rzuca z nazwą kafla i nic nie zapamiętuje, k1639).
+- `packages/sim/src/content/builders.ts`: `placedLater` (rekwizyt sceny z wysokością przy odczycie).
+- `packages/sim/src/content/lublin/terrain.ts`: `groundY` (teren chunka pod punktem); `chunk-terrain.ts`: `chunkTerrain`, `terrainOf` (teren chunka leniwie, szwy parami).
+- `packages/sim/src/content/lublin/chunk-reach.ts`: `chunkReach`, `perChunk`, `chunksNearPoint`, `listedOnce`, `firstToList`: zapytania „chunki w zasięgu” po siatce; `map-chunks.ts`: `MAP_CHUNKS`, `MAP_REACH`, `BUILDING_OVERHANG`; `terrain-items.ts`: `LISTED_OVERHANG`, `CONTEXT` (zasięg z danych, B3c6d1e).
+
+## Sceneria i id (sim, presentation)
+- `packages/sim/src/presentation/scenery-sync.ts`: pierścienie bliski i daleki z histerezą (`SCENERY_*_RADIUS`, `*_UNLOAD_RADIUS`).
+- `packages/sim/src/presentation/scenery-catalog.ts`: `SceneryCatalog`, `chunkedSceneryCatalog` (widoki per chunk, sloty id per kafel); `world-scenery.ts`; `render-sync.ts`: `RenderSync` (synchronizacja z `RenderPort` w pierścieniach).
+- `packages/sim/src/world/tile-entity-ids.ts`: id bytów per kafel (ADR-0115 p. 3, commit 7).
+
+## Renderer (engine)
+- `packages/engine/src/renderer/mapcity/render-readers.ts`: `RENDER_READERS` (zasięgi czytelników renderera od granic chunka: zabytki, kaniony, widoki, słupy, schody, miejsca pamięci) i `RENDER_CONTEXT`. Jedyne źródło tych zasięgów dla testu i `ring:edge`.
+- `packages/engine/src/renderer/mapcity/map-reach.ts`: `AT_SLACK`, `chunksNearBox`, `chunksNear`, `perMapChunk`, `keyedAt`: odczyty mapy wokół rysowanego chunka.
+- Czytelnicy z zasięgiem: `landmarks/match.ts` (`LANDMARK_CONTEXT`), `canyon-plan.ts` (`SPAN_MAX`), `utility-poles.ts` (`STREET_REACH`), `steps-osm.ts` (`RUN_REACH`), `map-building.ts` (`remembranceNear`).
+- `packages/engine/src/renderer/scenery-held.ts`: widoki scenerii trzymane per chunk i pierścień; `drones/lane-planner.ts`: trasy dronów z katalogu scenerii.
+
+## Sesja i rozruch (app)
+- `packages/app/src/boot.ts`: rozruch, dziś `openMapTiles(port)` (całe miasto) podane `MapTileStream`; przełączenie na `MAP_BOOT_AT` to B3c6d3b. `boot-tiles.ts`: `setBootTiles`; `map-tiles-fetch.ts`: port HTTP z `checkMapTileFormat`.
+- `packages/app/src/session-deps.ts`: `SessionTiles` (`ready`, `pump`, `bring`, `holds`); bez `tiles` sesja działa nad całym miastem (testy, narzędzia).
+- `packages/app/src/session-loop.ts`: `pump` co klatkę, krok i obraz stoją, gdy kafle wokół gracza nie są gotowe („block on slow streaming”).
+- `packages/app/src/session-flow.ts` i `controllers/loading-controller.ts` (`bringTiles`): nowa gra i wczytanie czekają na etapie „Mapa” ekranu ładowania, z ponowieniem.
+- `controllers/metro-controller.ts` (bilet czeka na kafle stacji), `gps-controller.ts` i `hud-sync.ts` (`holds`), `debug-api.ts` (`tilesAt`).
+
+## Niezmienniki
+- **CONTENT_REACH:** kafel wchodzi do pamięci razem z kaflami ze swojego wiersza. Treść kafla czyta tylko te kafle (test „is the table”, `pnpm map:bake`).
+- **RENDER_READERS:** każdy odczyt renderera wokół rysowanego chunka trafia w kafle pierścienia (`map-reach-readers.test.ts` w engine, `pnpm ring:edge`: 0 braków).
+- **Leniwe wysokości:** punkt liczy wysokość przy pierwszym odczycie. Strażnik `tilesIn` w `lazy.ts` rzuca nad kaflem bez całego wiersza i niczego nie zapamiętuje (`tile-registry-scenes.test.ts`).
+- **Histereza:** kafel wchodzi w `MAP_TILE_DRAW_RADIUS`, a zostaje do `MAP_TILE_DRAW_UNLOAD_RADIUS`. Histereza trzyma, nigdy nie dociąga (`wanted`, `TrafficLayers.toEnter` bez `whole`).
+- **Duchy:** gra nad kaflami wokół punktu nie czyta ducha ani przy imporcie, ani przy setup, ani w krokach (`packages/app/test/import-over-ring.test.ts`, 8 punktów). Świat jest równy grze nad całym miastem.
+- **Równość z main:** krok bez zmiany reguł daje grę per chunk równą main co do bitu (`pnpm reach:equal`), złoty hash, `hashes:check`, `tables:check` i skan bez nowych miejsc.
+
+## Testy (gdzie szukać)
+- sim: `tile-registry*.test.ts`, `map-tiles.test.ts`, `traffic-layers.test.ts`, `traffic-tiles.test.ts`, `police-over-tiles.test.ts`, `places-ghosts.test.ts`, `lazy-*.test.ts`, `scenery-rings.test.ts`, `scenery-tile-ids.test.ts`, `tile-entity-ids.test.ts`, `tile-ids-save.test.ts`, `baked-terrain.test.ts`.
+- engine: `renderer-tiles.test.ts`, `map-reach-readers.test.ts`, `detail-tiles.test.ts`.
+- app: `import-over-ring.test.ts` (Z5), `map-tiles-fetch.test.ts`, `scenery-rings-session.test.ts`; pomocnicy `test/fixtures/ring-ghosts.ts` (`shutRing`, `diskPort`, `noteGhostReads`).
+
+## Narzędzia przeglądu i pomiaru (`tools/review-probes`, README tam)
+- `pnpm reach:equal <ref>`: gra per chunk równa refowi co do bitu, ok. 45 s.
+- `pnpm ring:edge [<ref>]`: odczyty renderera w pierścieniu `CONTENT_REACH`, zapas zasięgu, zmiany pierścienia wobec refu, ok. 5 s.
+- `pnpm tiles:measure [--ref <ref>]`: kafle i bajty przy rozruchu w punkcie, czas otwarcia i sesji, odczyty duchów, kafle dociągnięte i w pamięci po N krokach, ok. 40 s na drzewo.
+- Obok: `pnpm hashes:check`, `pnpm tables:check`, `pnpm scan:diff origin/main report`, `pnpm map:bake`.
+
+## Stan łańcucha B3c (12.12)
+- Scalone: B3c1–B3c5 (rejestr z duchami i histerezą, czytelnicy całego miasta per chunk, auta i sieć ruchu per kafel), B3c6a–c (pierwsze użycie list, graf policji, `traffic-system` nad kaflami, auta przy krawężniku), B3c6d1–B3c6d2, B3c6d1d (`CONTENT_REACH`), B3c6d1e kroki 1–6 (#1617, #1626, #1632, #1635, #1639, #1640: zasięgi z danych, `RENDER_READERS`, leniwe wysokości ze strażnikiem), B3c6d3 (#1643: sesja nad `MapTileStream`, etap „Mapa”).
+- W toku: B3c6d3b (`feat/mapa-kafle-b3c6d3b`): czytelnicy renderera spoza kafli (`gateDogs` w `robodogs.ts`, pawilony metra, place budowy, `patrol-world`, `shop-geometry`) z testem renderera nad kaflami, potem rozruch `openMapTiles(port, MAP_BOOT_AT)` w `boot.ts` i test planera dronów.
+- Dalej: B3c7 (strona siatki GPS jako źródło ładowania, etykiety obszarów stron przy imporcie, G-1117), B3c8 (zwalnianie kafli za `MAP_TILE_DRAW_UNLOAD_RADIUS` przez `toLeave` z czyszczeniem pamięci podręcznych, śpiący bez liczenia chunka, pomiar pamięci).
+
+## Jak aktualizować
+Autor kroku ADR-0114 albo ADR-0115 poprawia tę mapę w swoim commicie `docs:`: nowy albo przeniesiony plik czy funkcja, nowy niezmiennik z testem, nowe narzędzie i wiersz „Stan łańcucha”. Tylko wskaźniki (plik i funkcja, jedna linia), bez kopiowania kodu i liczb, które żyją w ADR-ze. Weryfikator sprawdza grepem, że nazwy z mapy istnieją na gałęzi.
