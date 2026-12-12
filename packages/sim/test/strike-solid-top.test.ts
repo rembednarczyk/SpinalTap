@@ -1,15 +1,17 @@
 import { type StrikeHit, type StrikeKind, type StrikeTrackPoint, vehicleSpec } from "@seki/core";
+import { World } from "miniplex";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { PLAZA_TOP } from "../src/content/alchemia/front-plaza";
 import { P1_PIECES, P1_RAMP } from "../src/content/alchemia/parking";
 import { deriveRandom } from "../src/rng/derive-random";
+import type { Entity } from "../src/world/components";
 import type { SimContext } from "../src/world/context";
 import { sinkHeightAt } from "../src/world/drive-surface";
 import { solidIndexOf } from "../src/world/solid-index";
 import { type Collider, colliderTop, overCollider } from "../src/world/solids";
 import { strikeWorld } from "../src/world/vehicle/strike";
-import { frontOf } from "../src/world/vehicle/strike-front";
+import { PEDESTRIAN, frontOf } from "../src/world/vehicle/strike-front";
 import { LYING, type StrikePlan, planStrike } from "../src/world/vehicle/strike-track";
 import { teleportPlayer } from "./helpers";
 
@@ -179,6 +181,37 @@ describe("a body thrown by the ramp down to Alchemia's P-1 (G-1205)", () => {
       const into = plan.track.filter((p) => inside(p.at) > 0).map((p) => p.t.toFixed(3));
       expect(into, `${say}; in a solid at t ${into.join(" ")}`).toEqual([]);
       expect(inside(r), say).toBe(0);
+    }
+  });
+});
+
+describe("a slab's face in the flying body's span stays a wall but for a ceiling's step under DUCK (G-1221)", () => {
+  /** Off the map, on a level floor at 0: no paving, no set piece's floor. */
+  const X = 100_000;
+  const still = { position: { x: 0, y: 0, z: 0 }, prevPosition: { x: 0, y: 0, z: 0 }, yaw: 0, prevYaw: 0, pitch: 0 };
+  const crown = PEDESTRIAN.com + 0.3;
+  /** The face's slab from x X + 0.6 on, its underside `under`, and a ceiling over the body before it at `over` (none: the open sky). */
+  const throwAt = (under: number, over: number | null, seed: number): StrikePlan => {
+    const world = new World<Entity>();
+    world.add({ ...still, id: 1, solid: { min: { x: X + 0.6, y: under, z: -3 }, max: { x: X + 10, y: under + 0.3, z: 3 } } });
+    if (over !== null) world.add({ ...still, id: 2, solid: { min: { x: X - 10, y: over, z: -3 }, max: { x: X + 0.6, y: over + 0.3, z: 3 } } });
+    const sw = strikeWorld({ world, streamer: { ground: { gridAt: () => null, heightAt: () => 0 } } } as unknown as SimContext);
+    const rng = deriveRandom(seed, "g1221");
+    const speed = 50 / 3.6;
+    return planStrike({ kind: "forward", speed, at: { x: X, y: 0, z: 0 }, push: { x: 1, z: 0 }, carVel: { x: speed, z: 0 }, out: { x: 0, z: -1 }, front: frontOf("van"), carMass: vehicleSpec("van").mass, draw: () => rng.next() }, sw);
+  };
+
+  it("from under the open sky, or under a ceiling 0.2 m over its underside, the body takes the face as a wall and rests before it (median of seeds 7..9)", () => {
+    const cases = [
+      ["the open sky, the face 0.05 m under the crown", crown - 0.05, null],
+      ["a ceiling stepping 0.2 m down", crown - 0.18, crown + 0.02],
+    ] as const;
+    for (const [what, under, over] of cases) {
+      const plans = SEEDS.map((seed) => throwAt(under, over, seed));
+      const blows = plans.map((p) => Math.max(0, ...p.hits.filter((h) => h.part === "wall" && h.dir.y === 0).map((h) => h.speed)));
+      const say = `${what}: blows ${blows.map((b) => b.toFixed(1)).join(" ")} m/s, rests x ${plans.map((p) => (p.rest.at.x - X).toFixed(2)).join(" ")}`;
+      expect(median(blows), say).toBeGreaterThan(5);
+      expect(median(plans.map((p) => p.rest.at.x - X)), say).toBeLessThan(0.6);
     }
   });
 });
