@@ -1,6 +1,7 @@
 import { type DriveInput, type VehicleModel, bodySpec, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { staticSag } from "../src/world/vehicle/body";
+import { answer, solve } from "../src/world/vehicle/contact";
 import { type V3, add, sub, toBody, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
@@ -357,6 +358,81 @@ describe("a car driven straight into a dip or a ditch alike under both its sides
       const [left, right] = [runs[1]!.rolls, runs[2]!.rolls];
       expect(Math.max(...left.map((r, i) => Math.abs(r + right[i]!))), `${model}: mirrored starts' rolls apart`).toBeLessThan(0.4);
     }
+  });
+});
+
+/*
+ * Mirrored starts into a dip or a ditch alike under both its sides (G-1253): the suspension's hard
+ * limit moved an axle's two wheels past their stops one after the other from the left, the second
+ * taking what was left after the first, so a start and its mirror drifted 1.6e-3 apart in 2 s. Its
+ * whole state, the wheels' left and right swapped, stays mirrored to rounding.
+ */
+describe("mirrored starts into a dip or a ditch stay mirrored (G-1253)", () => {
+  const PAIRS = [
+    [0.013, 0.02],
+    [0.021, 0.011],
+    [0.007, 0.015],
+  ] as const;
+  const MODELS: VehicleModel[] = ["sedan", "hatchback", "taxi", "van", "delivery", "datsun"];
+  const CASES: [string, CarGround, number][] = [
+    ["a 0.6 m dip 7 m long at 20 m/s", across("dip", 0.6, 7), 20],
+    ["a 0.6 m ditch 6 m long at 15 m/s", across("ditch", 0.6, 6), 15],
+  ];
+  /** A car after 2 s from `speed` m/s straight at it, at half throttle. */
+  const after = (model: VehicleModel, g: CarGround, speed: number, dx: number, yaw: number): CarState => {
+    const spec = vehicleSpec(model);
+    const car = newCar(model, dx, 0, 0, yaw);
+    for (const w of car.wheels) w.omega = speed / spec.wheelRadius;
+    const ahead = toWorld(car.q, v3(0, 0, 1));
+    car.vel = v3(ahead.x * speed, 0, ahead.z * speed);
+    for (let i = 0; i < 120; i++) driveCar(car, { ...HELD, throttle: 0.5 }, g, DT);
+    return car;
+  };
+  /** How far `b` is from the mirror of `a` across x = 0 (a pseudovector's spin mirrored too; the wheels left for right). */
+  const offMirror = (a: CarState, b: CarState): number => {
+    const d = [a.pos.x + b.pos.x, a.pos.y - b.pos.y, a.pos.z - b.pos.z, a.q.w - b.q.w, a.q.x - b.q.x, a.q.y + b.q.y, a.q.z + b.q.z];
+    d.push(a.vel.x + b.vel.x, a.vel.y - b.vel.y, a.vel.z - b.vel.z, a.ang.x - b.ang.x, a.ang.y + b.ang.y, a.ang.z + b.ang.z);
+    a.wheels.forEach((w, i) => {
+      const m = b.wheels[i ^ 1]!;
+      d.push(w.compression - m.compression, w.omega - m.omega, w.alpha + m.alpha);
+    });
+    return Math.max(...d.map(Math.abs));
+  };
+
+  it.each(CASES)("drives into %s and out mirrored", (_, g, speed) => {
+    const off = MODELS.map((model) => {
+      const apart = PAIRS.map(([dx, yaw]) => offMirror(after(model, g, speed, dx, yaw), after(model, g, speed, -dx, -yaw)));
+      return { model, apart: middle(apart) };
+    });
+    expect(off.filter((o) => !(o.apart < 1e-9))).toEqual([]);
+  });
+});
+
+/*
+ * Two contacts the block solver cannot tell apart (G-1253): at one spot, or pushed apart along one
+ * line (a body jammed between two faces), the first of them, the left of a mirrored pair, took it all.
+ */
+describe("two contacts the block solver cannot tell apart share the push (G-1253)", () => {
+  const body = () => answer(newCar("sedan", 0, 0, 0, 0), vehicleSpec("sedan"));
+  const up = v3(0, 1, 0);
+  const at = v3(0.5, -0.3, 1);
+
+  it("halves it between two points at one spot, or gives it to the deeper", () => {
+    const b = body();
+    const x = solve(b, [at, at], [up, up], [0.01, 0.01]);
+    expect(x[0]).toBe(x[1]);
+    expect((x[0]! + x[1]!) * b.give(at, up)).toBeCloseTo(0.01, 12);
+    const deeper = solve(b, [at, at], [up, up], [0.01, 0.02]);
+    expect(deeper[0]).toBe(0);
+    expect(deeper).toEqual([...solve(b, [at, at], [up, up], [0.02, 0.01])].reverse());
+  });
+
+  it("halves each its own between two points pushed apart along one line", () => {
+    const b = body();
+    const [l, r] = [v3(-0.9, 0, 0), v3(0.9, 0, 0)];
+    const x = solve(b, [l, r], [v3(1, 0, 0), v3(-1, 0, 0)], [0.04, 0.04]);
+    expect(x[0]).toBe(x[1]);
+    expect(x[0]! * b.give(l, v3(1, 0, 0))).toBeCloseTo(0.02, 12);
   });
 });
 
