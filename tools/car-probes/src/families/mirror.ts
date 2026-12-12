@@ -115,6 +115,7 @@ export const mirrorFamily: Family<MirrorCase> = {
   cases,
   run,
   summary,
-  outcome: (r) => ((r.v.end as number) > APART ? `rozjazd, podkrok ${String(r.v.firstSubstep)}` : (r.v.firstSubstep as number) >= 0 ? `zaokrąglenia od podkroku ${String(r.v.firstSubstep)}` : "lustro"),
-  shown: ["end", "worst", "firstSubstep"],
+  // Apart at the end, parted only by rounding on the way (a difference past `FIRST` that stayed under `APART`), or mirrored.
+  outcome: (r) => ((r.v.end as number) > APART ? "rozjazd" : (r.v.firstSubstep as number) >= 0 ? "zaokrąglenia" : "lustro"),
+  shown: ["end", "firstSubstep"],
 };

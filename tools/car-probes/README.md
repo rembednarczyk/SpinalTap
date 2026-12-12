@@ -15,7 +15,7 @@ pnpm car:probe <rodziny> [--ref origin/main | --no-ref] [--quick] [--threads 2] 
 Rodziny (po przecinku; `dips` to `dip,ditch,hump`, `all` to wszystkie):
 - **`dip`, `ditch`, `hump`** (sonda G-1232 i G-1235, `g1235-dipx`): auto przy połowie gazu przez nieckę (sinus), rów (strome brzegi, płaskie dno) albo garb w poprzek drogi, 4 s. Na rodzaj 4 głębokości × 5 długości × 4 prędkości × 6 modeli = 480 układów, każdy z 9 ziaren (prosto i cztery pary lustrzane: lekkie przesunięcie i skos startu), czyli 4320 przebiegów, 12960 dla `dips`. Tabela: przewrotki na bok i przez maskę (najniższy „up” poniżej 0,5; na bok, gdy przechył ≥ pochylenie), układy z medianą przewrotki, pary lustrzane z różnicą przechyłu > 0,4. Liczy jak `g1232/cnt.py`.
 - **`mirror`** (`g1235-mirror`, `g1235-lock`): start i jego odbicie w x (przesunięcie, skos i skręt z przeciwnym znakiem) na płaskim, w niecce 0,6×7, w rowie 0,6×6 i na gruncie symetrycznym w x, 6 modeli, skręt 0 i 0,3, prędkość 0 i 20 m/s. Na przebieg: największa różnica pełnego stanu (nadwozie, koła z zamianą lewe-prawe) po 2 s i po drodze oraz pierwszy podkrok, w którym przekracza 1e-12. Podkrok narzędzie szuka ponownie w kroku 60 Hz, w którym różnica przekroczyła próg (`easeControls` i cztery `substep`, jak `driveCar` auta na kołach).
-- **`save`** (`g1202 save cuts` z G-1209, zapisy G-1210, G-1212, G-1222): przejazd zapisany co 5 kroków tak, jak gra zapisuje auta gracza (`carsSnapshot` przez JSON) i wczytany (`restoreCars`), potem jazda do końca przebiegu. Sceny: zjazd z uskoku 1,5 m przy 10 m/s i 3 m przy 15 m/s, niecka 0,6×7 przy 20 m/s, rów 0,6×6 przy 25 m/s przez 8 s (przewrotka i obrót na koła w zapisie), zakręt na płaskim. Tabela: cięcia, koniec różny co do bitu, rozjazd > 1e-9 m albo inna liczba obrotów, największy rozjazd.
+- **`save`** (`g1202 save cuts` z G-1209, zapisy G-1210, G-1212, G-1222): przejazd zapisany co 5 kroków tak, jak gra zapisuje auta gracza (`carsSnapshot` przez JSON) i wczytany (`restoreCars`), potem jazda do końca przebiegu. Sceny: zjazd z uskoku 1,5 m przy 10 m/s i 3 m przy 15 m/s, niecka 0,6×7 przy 20 m/s, niecka 0,6×6 przy 20 m/s ze skośnego startu przy połowie gazu przez 10 s (sedan i datsun przewracają się, leżą i wracają na koła w trakcie zapisów), zakręt na płaskim (kąty znoszenia opon w zapisie). Tabela: cięcia, koniec różny co do bitu, rozjazd > 1e-9 m albo inna liczba obrotów, największy rozjazd.
 - **`field`** (pole bloczków G-1209 r2, sonda v1644): bloczki 0,3 m na siatce 1,5 m, 9 przesunięć × 6 modeli, gaz 0,3 przez 18 s. Tabela: obroty na koła, największy skok pozycji w jednym kroku (na HEAD v1644 17,74 m), przebiegi ze skokiem > 0,5 m, kroki z wypchnięciem (pozycja dalej niż 5 cm od ruchu z prędkości, G-1225), najgłębiej podłoga w bloku (`bodyUnder`), kroki z podłogą > 2 cm w bloku, auta leżące na końcu.
 - **`ledge`** (sonda v1644 „land”): zrzut z 1,5 i 3 m na płaskie oraz zjazd z uskoku 1,5 m przy 10 m/s i 3 m przy 15 m/s, 7 modeli (z trolejbusem), 4 ziarna, 3 s. Na scenę jedna linia: najszybszy spadek vy, odbicie (największe vy w górę po lądowaniu), największa wysokość nad gruntem po lądowaniu, wywrotki, przebiegi bez lądowania.
 
@@ -23,17 +23,27 @@ Ta sama sonda (`src/car-probe.ts`) liczy bieżące drzewo (`HEAD` z niezacommito
 
 Wynik: na rodzinę linia z liczbą przebiegów, zmienionych co do bitu (skrót stanu końcowego auta) i ze zmienionym wynikiem (przewrotka, rozjazd zapisu, wywrotka), tabela ref | HEAD z gwiazdką przy różnicy i do `--list` przebiegów, które się zmieniły: najpierw ze zmienionym wynikiem, potem według największej zmiany pierwszej liczby. Pełne wiersze obu drzew, tabela i wszystkie zmiany idą do `--out`. `--no-ref` liczy samo drzewo. `--quick` to mniejsza próba do pętli autora: 3 ziarna w `dips`, 3 modele w `mirror` i `save` (zapis co 15 kroków), 3 przesunięcia po 9 s w `field`, 2 ziarna w `ledge`. Kod 0 po pomiarze, 2 przy błędzie (koniec logu Vitesta w komunikacie).
 
-Przykład (`pnpm car:probe ditch --quick` na gałęzi, która nic nie zmienia):
+Przykład: zmiana G-1232 (docisk na środku osi, #1641) widziana narzędziem, `pnpm car:probe dip,mirror --quick --ref c181d77d^` (skrót, pełny wynik ok. 6 tys. znaków):
 
 ```
-car:probe: HEAD d51094e3 wobec origin/main d51094e3; ditch (--quick), 2 wątki, 40 s
-ditch: 1440 przebiegów; zmienione co do bitu 0, wynik inny 0
-                                         origin/main  HEAD
-  przewrotki na bok                               45  45
+car:probe: HEAD 4b506675 wobec c181d77d^ b463c2c6; dip,mirror (--quick), 1 wątki, 63 s
+dip: 1440 przebiegów; zmienione co do bitu 1440, wynik inny 4
+                                            c181d77d^  HEAD
+  przewrotki na bok                                10  10
+  przewrotki przez maskę                            0  0
+  układy z medianą przewrotki                       3  5  *
+  pary lustrzane z różnicą przechyłu > 0,4          4  0  *
+  - dip 0.6x8@25 datsun s1: bok → –; maxRoll 1→0.009, minUp -0.1312→0.8234, maxPitch 0.303→0.567
+  - dip 0.6x5@15 hatchback s1: – → bok; maxRoll 0.023→1, minUp 0.9889→-1, maxPitch 0.148→0.189
+  …
+mirror: 48 przebiegów; zmienione co do bitu 48, wynik inny 48
+                                                             c181d77d^  HEAD
+  flat: różnica po 2 s / par > 1e-9 / podkrok > 1e-12        2.25e-2 / 12 / 0  4.26e-14 / 0 / brak  *
+  dip0.6x7: różnica po 2 s / par > 1e-9 / podkrok > 1e-12    4.61e+0 / 12 / 0  2.42e-3 / 3 / 201  *
   …
 ```
 
-Czas przy 2 wątkach: patrz sekcja „Pomiar” w raporcie OPT-2 i opis PR (pełne `dips` 12960 przebiegów, `--quick` 4320).
+Czas (4 rdzenie dzielone z innymi agentami, load average 13-36): pełne `dips` (12960 przebiegów) przy 2 wątkach ok. 105-130 s na drzewo, razem z worktree refu i instalacją ok. 260 s; `dips --quick` ok. 20 s na drzewo przy 1 wątku; `mirror,save,field,ledge` w pełnej próbie ok. 40 s na drzewo przy 2 wątkach; druga runda z tym samym `--work` i niezmienionym drzewem 1 s (pamięć). Pełny przebieg puszczaj przez `/home/user/bin/seki-heavy`.
 
 ## Wzorzec
 Test charakteryzacyjny, czyli złoty wzorzec (golden master; M. Feathers, „Working Effectively with Legacy Code”), w wersji różnicowej (differential testing; W. McKeeman, 1998), jak `pnpm reach:equal`. Różnice:
@@ -42,4 +52,4 @@ Test charakteryzacyjny, czyli złoty wzorzec (golden master; M. Feathers, „Wor
 - `mirror` to relacja metamorficzna (niezmienniczość odbicia; Chen, Cheung, Yiu 1998): sprawdza drzewo samo ze sobą, a ref daje tylko punkt odniesienia.
 
 ## Testy
-`test/car-probes.test.ts`, ok. 2 s: porównanie na wierszach fixture (zmieniony wynik przed zmianą liczby, gwiazdka w tabeli, przebieg bez pary), łączenie shardów w kolejności przypadków, rozwijanie nazw rodzin, a na kodzie gry małe próby każdej rodziny ze stałymi liczbami z main (przewrotki w rowie, pierwszy podkrok lustra w niecce, zapis bez rozjazdu, pole i uskok).
+`test/car-probes.test.ts`, ok. 2,5 s (najdłuższy przypadek 1 s): porównanie na wierszach fixture (zmieniony wynik przed zmianą liczby, gwiazdka w tabeli, przebieg bez pary), granice progów (przewrotka przy up 0,49, a nie 0,5; para rozjechana przy 0,41, a nie 0,4), łączenie shardów w kolejności przypadków, rozwijanie nazw rodzin, a na kodzie gry małe próby każdej rodziny ze stałymi liczbami z main (przewrotki w niecce 0,6×6@20, pierwszy podkrok lustra w niecce, zapis w zakręcie bez rozjazdu, pole i uskok). Zmiana fizyki aut, która je przesuwa, aktualizuje te liczby w tym samym commicie z uzasadnieniem.

@@ -91,8 +91,8 @@ describe("car:probe on the game's code (main d51094e3)", async () => {
     expect((mirrorFamily.run(m, inDip!) as Row).v).toMatchObject({ firstSubstep: 206 });
   });
 
-  it("save: down the 1.5 m ledge, every cut loaded drives on to the same end to the bit", async () => {
-    const [c] = pick(saveFamily.cases(true), ["ledge1.5@10 sedan quick"]);
+  it("save: in a turn (the tyres' slip angles saved), every cut loaded drives on to the same end to the bit", async () => {
+    const [c] = pick(saveFamily.cases(true), ["steer0.5@15 sedan quick"]);
     expect((await saveFamily.run(m, c!)).v).toMatchObject({ cuts: 11, bits: 0, apart: 0, worst: 0 });
   });
 

@@ -21,7 +21,9 @@ interface Scene {
   readonly speed: number;
   readonly steer: number;
   readonly seconds: number;
-  readonly y0?: number;
+  readonly throttle?: number;
+  /** The start's shift and skew (a mirror seed of `dips`). */
+  readonly seed?: readonly [number, number];
 }
 
 /** A step down of `h` m across the way at z 2 m. */
@@ -31,9 +33,10 @@ const SCENES: Readonly<Record<string, Scene>> = {
   // Down a 1.5 m and a 3 m ledge: a flight, a landing, the springs at their stop.
   "ledge1.5@10": { ground: ledgeGround(1.5), speed: 10, steer: 0, seconds: 3 },
   "ledge3@15": { ground: ledgeGround(3), speed: 15, steer: 0, seconds: 3 },
-  // A dip at speed, and a ditch that overturns some of them (a turn back onto the wheels under way in the save).
+  // A dip at speed, and a dip that overturns the sedan and the datsun from a skewed start at half throttle (as
+  // `dips` seed 1): the overturn, the lying and the turn back onto the wheels in the saves.
   "dip0.6x7@20": { ground: dipGround("dip", 0.6, 7), speed: 20, steer: 0, seconds: 3 },
-  "ditch0.6x6@25": { ground: dipGround("ditch", 0.6, 6), speed: 25, steer: 0, seconds: 8 },
+  "dip0.6x6@20 s1": { ground: dipGround("dip", 0.6, 6), speed: 20, steer: 0, seconds: 10, throttle: 0.5, seed: [0.013, 0.02] },
   // A turn on the level: the tyres' slip and the steering's ease.
   "steer0.5@15": { ground: FLAT, speed: 15, steer: 0.5, seconds: 3 },
 };
@@ -60,10 +63,10 @@ const reloaded = async (m: SimModules, car: CarState): Promise<CarState> => {
 
 const run = async (m: SimModules, c: SaveCase): Promise<Row> => {
   const s = SCENES[c.scene]!;
-  const input = { throttle: 0.3, brake: 0, steer: s.steer, handbrake: false };
+  const input = { throttle: s.throttle ?? 0.3, brake: 0, steer: s.steer, handbrake: false };
   const end = s.seconds * 60;
   const every = c.key.endsWith(" quick") ? QUICK_EVERY : EVERY;
-  const ref = startCar(m, c.model, 0, 0, s.speed, s.y0 ?? 0);
+  const ref = startCar(m, c.model, s.seed?.[0] ?? 0, s.seed?.[1] ?? 0, s.speed);
   const states: CarState[] = [];
   for (let k = 0; k < end; k++) {
     states.push(structuredClone(ref));
