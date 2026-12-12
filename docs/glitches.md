@@ -3076,7 +3076,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1235 Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce 0,6 m przy 20-25 m/s
 - Ważność: S3 · Zasięg: sedan, taxi, van, delivery, datsun w niecce 0,6 x 6-8 m; sonda 1440 z 9 ziarnami: 8 przebiegów na main, 25 po G-1230
 - Opis: Po G-1230 (#1605) część przewrotek przez maskę (120 -> 10 przy 9 ziarnach) zamienia się w przechył na bok; sedan 0,6x6@20 przewraca się w 5 z 9 ziaren (na main 2), van i delivery 0,6x7@25 nowe. Lustrzane starty w niecce rozjeżdżają się o więcej niż 0,4: 1 -> 4 pary. Weryfikator v1605.
-- Status: w naprawie (12.12: E4 wstrzymane do E2 ADR-0120, blokada G-1256 i próg podłogi E1; kopia fix/g1235-miekki-kontakt aa9d1840); wcześniej: w naprawie (12.12: E4 ADR-0120 przed E1, gałąź fix/g1235-miekki-kontakt); wcześniej: przyczyna ustalona (samotny narożnik w kontakcie nadwozia, g1235 12.12), czeka na decyzję o kontakcie nadwozia; wcześniej: zgłoszone
+- Status: w PR (12.12: E4 na E2, gałąź fix/g1235-miekki-kontakt-r2; test przyjęcia przechodzi); wcześniej: w naprawie (12.12: E4 wstrzymane do E2 ADR-0120, blokada G-1256 i próg podłogi E1; kopia fix/g1235-miekki-kontakt aa9d1840); wcześniej: w naprawie (12.12: E4 ADR-0120 przed E1, gałąź fix/g1235-miekki-kontakt); wcześniej: przyczyna ustalona (samotny narożnik w kontakcie nadwozia, g1235 12.12), czeka na decyzję o kontakcie nadwozia; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda 1440 z 9 ziarnami: przewrotki na bok w rodzinie niecki nie więcej niż na main przed G-1230 (8)
 - Po G-1232 (docisk na środku osi, gałąź fix/g1232-przechyl-symetria): sonda 1440 x 9 ziaren, przewrotki na bok niecka 28 -> 26, rów 142 -> 134, pary lustrzane z różnicą przechyłu > 0,4: 41 -> 0. Resztkowa asymetria lustra w niecce 0,6x7@20 bez skrętu: sedan, hatchback, taxi do 1,6e-3 po 2 s (na płaskim i terenie symetrycznym w x 1e-15), źródło w kontakcie nadwozia albo trzymaniu punktu styku.
@@ -3084,6 +3084,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - v1641: wzrost przewrotek przez maskę po G-1232 (11 -> 16) to jedna grupa, rów 0,6x8@25 sedan, ziarna 1, 2, 5, 6; start prosto przewracał się przez maskę już na main, lekko odchylone starty ratowała dotąd asymetria docisku. Przewrotki razem 181 -> 176.
 - Po G-1255 (fix/odboj-osi-naraz): resztkowa asymetria lustra usunięta (poniżej 1e-9), przewrotki na bok bez zmian (niecka 26, rów 134), więc przyczyną zostaje samotny narożnik w kontakcie nadwozia.
 - Decyzja użytkownika 12.12 (docs/decyzje.md): poprawka przez miękki kontakt nadwozia (Box2D v3 soft step), sprawdzony sondą obok kontaktu spekulacyjnego, w ADR-ze kontaktu nadwozia razem z G-1254. Nowy test przyjęcia: sonda 1440 x 9 ziaren, niecka 0 przewrotek na bok i 0 przez maskę, rów nie więcej niż na main 215316bb (134 na bok, 16 przez maskę).
+- g1235 r2 (12.12, E4 na E2 6bb0466a): car:probe dip na bok 26 -> 0, przez maskę 0 -> 0; ditch 134 -> 20 i 16 -> 1; mirror, save, ledge bez zmian wyniku, field leżące 0 -> 0, obroty 93 -> 88, podłoga w bloku 0,261 -> 0,295 m. Odstępstwo REST 0,05 m/s opisane w ADR-0120 „Wykonanie E4”. Z E1: test podłogi G-1254 2,2-2,8 cm (próg 2 cm), propozycja progu 3 cm; G-1209 r2 3-4 obroty z E4 i bez niego. Raport: scratchpad g1235-r2-raport.md.
+- g1235 r3 (12.12, po v1668): lico stopnia terenu (normalna bardziej płaska niż 60°) sztywne, bo czołowo koła pchały auto w lico, a dach wchodził w nie 0,12-0,60 m; sonda v1668 nadmiar ponad main 0,561 -> 0 m. Punkt pary odchodzący bez zmiękczenia. car:probe wobec main 3b08a3e0: dip 26 -> 0, ditch 134 -> 16 i 16 -> 1. Test podłogi G-1254 na E1 bez zmian (2,2-2,8 cm). Raport: scratchpad g1235-r3-raport.md.
 
 ### G-1237 Auto na dachu na schodach skośnych do kursu zjeżdża kilka razy wolniej niż ze stoku o tym samym nachyleniu
 - Ważność: S4 · Zasięg: auto na dachu na schodach ponad 26,6 st., kurs skośny do biegu schodów
@@ -3245,6 +3247,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda szczeliny z v1665: dwie ściany H 0,6 i 1,2 m, d 0,002-0,02, gaz 0,5 i 1: żadne auto na ścianie ani z up < 0,99 po zatrzymaniu
+
+### G-1266 Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
+- Ważność: S4 · Zasięg: auta przy czołowym albo skośnym uderzeniu w stopień terenu wyższy niż zderzak (2 m), także na main
+- Opis: Z G-1235 r3 (sonda lica v1668): dach i górna bryła stojącego auta nie są punktami kontaktu nadwozia, więc przy uderzeniu czołowym w stopień 2 m (skos albo hatchback prosto) wchodzą w lico na 0,17-0,26 m przez chwilę, na main i po E4. Kandydat do kontaktu górnej bryły z licem w ADR kontaktu nadwozia.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sonda lica v1668 (stopień 2 m, v 15-35 m/s, skos 0-0,3): narożniki dachu w licu najwyżej 5 cm
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
