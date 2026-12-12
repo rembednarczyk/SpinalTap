@@ -133,7 +133,7 @@ const AXLES = [
  * PhysX's vehicles (`PxVehiclePhysXSuspensionLimitConstraintParams`, along the suspension, no bounce),
  * solved by position only, as Catto's position solver (NGS) moves bodies apart without speed. The
  * overlap goes axle by axle (its overlap less what its mounts rose meanwhile) before the forces, an
- * axle's two wheels at once (G-1253): Box2D's block solver for a manifold's two points (`solve`), not
+ * axle's two wheels at once (G-1255): Box2D's block solver for a manifold's two points (`solve`), not
  * Gauss-Seidel's one after the other. Wheel by wheel from the left, the right wheel took what was left
  * after the left one's shift, the left the whole of its own: a start and its mirror drifted 1.6e-3
  * apart in 2 s over a dip. Unlike Box2D, a single pass, the front axle before the rear (an order the

@@ -47,7 +47,7 @@ export interface Contact {
  * The least impulses `x >= 0` of two contacts coupled by `k` (`k12` the one's give to the other's
  * impulse) with `k x >= b`, each `x` 0 or its `k x = b` (a linear complementarity problem of two):
  * Box2D's block solver (Catto, `b2ContactSolver::SolveVelocityConstraints`), its four cases in turn.
- * Ill-conditioned (G-1253), shared and never all to the first, which is the left of a mirrored pair:
+ * Ill-conditioned (G-1255), shared and never all to the first, which is the left of a mirrored pair:
  * two points at one spot both ways hold, so each takes half; two pushed apart along one line (a body
  * jammed between two faces) neither does, so each takes half its own, as Jacobi's averaged
  * constraints (Macklin et al., "Unified Particle Physics for Real-Time Applications", 2014). Box2D

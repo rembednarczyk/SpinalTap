@@ -362,12 +362,12 @@ describe("a car driven straight into a dip or a ditch alike under both its sides
 });
 
 /*
- * Mirrored starts into a dip or a ditch alike under both its sides (G-1253): the suspension's hard
+ * Mirrored starts into a dip or a ditch alike under both its sides (G-1255): the suspension's hard
  * limit moved an axle's two wheels past their stops one after the other from the left, the second
  * taking what was left after the first, so a start and its mirror drifted 1.6e-3 apart in 2 s. Its
  * whole state, the wheels' left and right swapped, stays mirrored to rounding.
  */
-describe("mirrored starts into a dip or a ditch stay mirrored (G-1253)", () => {
+describe("mirrored starts into a dip or a ditch stay mirrored (G-1255)", () => {
   const PAIRS = [
     [0.013, 0.02],
     [0.021, 0.011],
@@ -409,10 +409,10 @@ describe("mirrored starts into a dip or a ditch stay mirrored (G-1253)", () => {
 });
 
 /*
- * Two contacts the block solver cannot tell apart (G-1253): at one spot, or pushed apart along one
+ * Two contacts the block solver cannot tell apart (G-1255): at one spot, or pushed apart along one
  * line (a body jammed between two faces), the first of them, the left of a mirrored pair, took it all.
  */
-describe("two contacts the block solver cannot tell apart share the push (G-1253)", () => {
+describe("two contacts the block solver cannot tell apart share the push (G-1255)", () => {
   const body = () => answer(newCar("sedan", 0, 0, 0, 0), vehicleSpec("sedan"));
   const up = v3(0, 1, 0);
   const at = v3(0.5, -0.3, 1);
