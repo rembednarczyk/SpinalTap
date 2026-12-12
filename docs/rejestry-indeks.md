@@ -21,7 +21,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 12.12 (19):
+Decyzje z 7 dni do 12.12 (21):
 - 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
 - 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
 - 12.12 · Praca autorów tańsza w tokenach (12.12)
@@ -33,6 +33,8 @@ Decyzje z 7 dni do 12.12 (19):
 - 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
 - 12.12 · G-1235 zablokowane, E2 przed E4 (12.12)
 - 12.12 · Procedury zamiast tokenów, ADR-0122 (12.12)
+- 12.12 · Czas ciężkich przebiegów, ADR-0122 P8 (12.12)
+- 12.12 · Sonda aut wcześnie, CI po pomiarze (12.12)
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
 - 6.12 · Przewrócone auto (6.12)
@@ -542,7 +544,7 @@ Decyzje z 7 dni do 12.12 (19):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (130: data · początek wpisu)
+## Decyzje (132: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -674,6 +676,8 @@ Decyzje z 7 dni do 12.12 (19):
 - 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
 - 12.12 · G-1235 zablokowane, E2 przed E4 (12.12)
 - 12.12 · Procedury zamiast tokenów, ADR-0122 (12.12)
+- 12.12 · Czas ciężkich przebiegów, ADR-0122 P8 (12.12)
+- 12.12 · Sonda aut wcześnie, CI po pomiarze (12.12)
 
 ## Topografia (390: ID · miejsce · status)
 
