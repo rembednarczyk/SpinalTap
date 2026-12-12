@@ -3050,15 +3050,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: rzut na próg 0,25 m z podestem obok poza sklepieniem: spoczynek na progu albo podeście, nie na terenie pod nimi
 - Odtwarza się na main 6b4e0174 (po G-1215, G-1216 i G-1219): próg 0,25 m między podestami 0,6 m nad ziemią, poza sklepieniem; strikeWorld.floor nad progiem daje ziemię (warunek stopy widzi poza sklepieniami tylko bryły nad punktem), ciało w ślizgu wpada w próg na ziemię i dostaje cios z wypchnięcia (1,4-9,7 m/s): 110/900 rzutów układu syntetycznego. Naprawione w 8b3ec527: warunki stopy i leżącego pytają o bryły w promieniu BESIDE 1 m także poza sklepieniami (najpierw bryły nad punktem, potem leniwie promień; wzorzec FindFloor i perch z Unreal CharacterMovementComponent, faza szeroka Ericson RTCD 7.1); 110 -> 0. Sondy Alchemii r1 i r2, rampy P-1, W-3, Zamku i Shinsekai A: 0 zmian; rzuty celowane przy 8 wąskich wierzchach: zmiany tylko przy krawężniku Zamku (48/1080, suma ciosów 1255,6 -> 1247,1, ryzyko od -1,47 do +1,56 pp). Złoty hash bez zmian.
 
-### G-1223 Potrącony zsuwający się w ślizgu z krawędzi dachu spada skokowo w jednym kroku zamiast lotu
-- Ważność: S4 · Zasięg: dach pawilonu Shinsekai A (65,5; 28,4), daszek w Alchemii (415; 25), rzuty 90 km/h somersault (także na main)
-- Opis: Z G-1220 (#1586): ciało w ślizgu przy krawędzi dachu spada w jednym kroku na niższą podłogę bez fazy lotu; odcinek toru między próbkami tnie róg bryły. Zastane na main.
-- Status: w PR (fix/g1223-spadek-z-krawedzi, 1d4798a0); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzuty 65,5,28,4 a7 i 415,25 a4, 90 km/h somersault, ziarno 207: spadek z krawędzi jako lot, najwyżej 0,5 m w dół na krok
-- Z naprawy (1d4798a0): ślizg nie miał przejścia z powrotem w lot (p.y = floor + LYING po pierwszym lądowaniu). Teraz zejście głębsze niż DROP = 2*LYING (0,3 m) odrywa ciało od krawędzi, leci ono pod grawitacją i ląduje jak z lotu (impuls tarcia Searle'a). Rzuty z rejestru (ziarna 203, 207, 208): spadek na próbkę 3,08-3,25 -> 0,25-0,35 m. Sondy: spadki > 0,5 m na próbkę Alchemia r1 14 -> 0, r2 98 -> 7 (reszta to szybki ślizg po schodach, bez krawędzi), Shinsekai A 21 -> 0, Zamek 12 -> 0; ciosy w ścianę rosną w 54 rzutach (lot z krawędzi bez tarcia, ryzyko do +9,65 pp), maleją w 15; do decyzji, bo brief stawiał ciosy bez wzrostu.
-- Decyzja użytkownika 12.12 (docs/decyzje.md): poprawka przyjęta mimo mocniejszego ciosu w ścianę w 54 rzutach.
-
 ### G-1224 Ragdoll bierze wyrzut z ostatniego ciosu części auta zamiast z launchT, więc obrót w locie zaczyna się za wcześnie
 - Ważność: S4 · Zasięg: rzuty z niesieniem skróconym przez ścianę (#1586), obrót ok. 0,1-0,3 s za wcześnie
 - Opis: Z v1586: packages/engine/src/renderer/ragdoll/drive.ts:138 (launchOf) wyznacza wyrzut z ostatniego ciosu części auta, a od #1586 niesienie przyciśnięte do ściany kończy się wcześniej niż ostatni cios; kosmetyka obrotu w locie.
@@ -3236,6 +3227,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: pole bloków 0,3 m, 6 modeli x 64 przesunięcia, gaz 0,3, 18 s: żaden krok ponad 0,5 m, żadne auto na dachu
+
+### G-1257 Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
+- Ważność: S4 · Zasięg: rzuty z drugim lądowaniem po G-1223 (ok. 0,7% rzutów sond przy dachach i krawędziach; np. 65,5,28,4 a7 90 somersault s207)
+- Opis: Z G-1223 (v1645): phaseOf (strike-run.ts:26) wyznacza lot jako t < landT, a landT to pierwsze lądowanie; isLying (run-over.ts:55) też. Renderer (engine/renderer/ragdoll/track.ts, landingOf i roadAt) bierze pierwsze trafienie ground, więc przez 0,3-0,8 s spadania z krawędzi figura leży na drodze opadającej razem z nią. Kontrakt StrikePhase w core.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+- Test przyjęcia: rzut z rejestru G-1223: między oderwaniem od krawędzi a drugim lądowaniem faza i poza lotu
+
+### G-1258 Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast oderwać się na krawędzi
+- Ważność: S4 · Zasięg: schody i rampy P-1 w Alchemii, rzuty 70-100 km/h, 5/16960 rzutów sondy r2 G-1223 (np. 459,25 a4 100 wrap, 444,25 a4 70 forward)
+- Opis: Z G-1223 (raport autora, v1645 potwierdza zastanie na main d51094e3, plan identyczny): zejście ślizgu w jednym kroku jest mniejsze niż DROP (0,3 m), więc ciało nie odrywa się, ale na próbkę toru schodzi o 0,52-0,72 m, a odcinki toru tną stopnie. Oderwania na wypukłości przy dużej prędkości (v²/r > g) model nie zna.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzuty 459,25 a4 100 wrap i 444,25 a4 70 forward (sonda r2 G-1223): spadek najwyżej 0,5 m na próbkę toru, bez odcinka toru w bryle
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
