@@ -11,7 +11,7 @@ import { BRIDGE_DECKS, bridgeDeckAt } from "../../sim/src/content/lublin/decks";
 import { INDEX, NABRZEZE, QUAY, START } from "../../sim/test/fixtures/tile-registry";
 import { GameSession } from "../src/game-session";
 import { diskPort, noteGhostReads, shutRing } from "./fixtures/ring-ghosts";
-import { CITY_BUILD_MS, FakeRender } from "./story-helpers";
+import { CITY_BUILD_MS, FakeRender, nearKaito } from "./story-helpers";
 
 /*
  * The game's modules load over the tiles round the player alone (ADR-0115 B3c5c3b, the curator's condition W6 before
@@ -210,8 +210,7 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
   });
 
   /** A new game over the tiles opened round the start, its ghost reads noted. */
-  const overStart = async () => {
-    const port = diskPort();
+  const overStart = async (port = diskPort()) => {
     const held = await openMapTiles(port, START);
     const stream = new MapTileStream(held, port);
     const reads = noteGhostReads(held.registry);
@@ -278,5 +277,60 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     play(s);
     expect(reads).toEqual([]);
     expect(worldOf(s)).toEqual(world);
+  });
+
+  it("takes Kaito's job at the start, and loads that game at the quay, reading no chunk off their tiles (smoke of #1650)", async () => {
+    // Once the street knows her, each step looks for the board's crimes in reach, in every district.
+    const { s, ui, stream, reads } = await overStart();
+    const [x, z, yaw] = nearKaito(s);
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = { x, y: s.sim.streamer.ground.heightAt(x, z), z };
+    p.yaw = p.prevYaw = yaw;
+    s.step(EMPTY_INPUT);
+    s.step({ ...EMPTY_INPUT, interact: true });
+    for (let guard = 0; guard < 10 && !ui.getState().dialogue?.ended; guard++) s.intents.choose(0);
+    s.intents.closeDialogue();
+    play(s);
+    expect(ui.getState().objective).toContain("Hebi courier");
+    expect(reads).toEqual([]);
+    p.position = p.prevPosition = { x: QUAY.x, y: 0, z: QUAY.z };
+    s.step(EMPTY_INPUT);
+    s.render(0);
+    await vi.waitFor(() => expect(stream.ready(QUAY)).toBe(true));
+    s.step(EMPTY_INPUT);
+    const port = diskPort();
+    const held = await openMapTiles(port, QUAY);
+    const atQuay = noteGhostReads(held.registry);
+    vi.resetModules();
+    const { GameSession: Over } = await import("../src/game-session");
+    const loaded = new Over({ ...deps(), tiles: new MapTileStream(held, port) });
+    loaded.restore(s.saves.snapshot());
+    await vi.waitFor(() => expect(loaded.screen).toBe("playing"));
+    play(loaded);
+    expect(atQuay).toEqual([]);
+  });
+
+  it("asks again for a tile that would not come in the game, ever later, then names it with the way to the title (U1)", async () => {
+    // B3c6d3b, U1 of v1643: 30 asks in 30 frames, and the game held without a word.
+    const down = diskPort({ tile: "9_0" });
+    let frame = 0;
+    const asks: number[] = [];
+    const { s, ui, reads } = await overStart({ ...down, load: (id, layer) => (id === "9_0" && layer === "chunks" && asks.push(frame), down.load(id, layer)) });
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = { x: QUAY.x, y: 0, z: QUAY.z };
+    // Past the frame a fifth ask would come at without the limit (211 + 240).
+    for (; frame < 470; frame++) {
+      s.step(EMPTY_INPUT);
+      s.render(0);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    // Retry with Exponential Backoff: the waits double from half a second, and after four asks the game stops asking on
+    // its own (some 3.5 s at 60 fps), however long it stands named.
+    expect(asks.slice(1).map((f, i) => f - asks[i]!)).toEqual([30, 60, 120]);
+    expect(asks).toHaveLength(4);
+    expect([s.screen, ui.getState().loading.failed]).toEqual(["loading", ["9_0"]]);
+    expect(reads).toEqual([]);
+    s.intents.quitToTitle();
+    expect(s.screen).toBe("title");
   });
 });

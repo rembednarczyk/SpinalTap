@@ -77,6 +77,10 @@ export class MapTileRegistry {
   private readonly furniture: Record<string, LublinPropTable[string]> = {};
   /** Chunk ids in the city's order, and each one's tile. */
   private readonly order: readonly { readonly id: string; readonly tile: MapTileId }[];
+  /** Each chunk's tile. */
+  private readonly tileOfChunk: ReadonlyMap<string, MapTileId>;
+  /** How many tiles came in after the start (`LublinTables.entered`). */
+  private came = 0;
 
   /**
    * The registry over `index`, the `map` layer of every tile (`map`), and the content of the tiles
@@ -101,6 +105,7 @@ export class MapTileRegistry {
     }
     placed.sort((a, b) => a.order - b.order);
     this.order = placed.map((p) => ({ id: p.map.id, tile: p.tile }));
+    this.tileOfChunk = new Map(this.order.map((o) => [o.id, o.tile]));
     const chunks = placed.map((p) => {
       if (p.chunk) return p.chunk;
       const ghost = ghostChunk(p.map, p.tile, () => this.held.has(p.tile));
@@ -108,7 +113,14 @@ export class MapTileRegistry {
       return ghost.chunk;
     });
     const whole = this.held.size === index.tiles.length;
-    this.tables = { chunks, props: whole ? this.cityProps() : this.propsOverTiles(), map: placed.map((p) => p.map), missing: (x, z) => this.missingAt(x, z) };
+    this.tables = {
+      chunks,
+      props: whole ? this.cityProps() : this.propsOverTiles(),
+      map: placed.map((p) => p.map),
+      missing: (x, z) => this.missingAt(x, z),
+      holdsChunk: (id) => this.holdsChunk(id),
+      entered: () => this.came,
+    };
   }
 
   /** Whether the tile's content is in. */
@@ -134,6 +146,12 @@ export class MapTileRegistry {
     if (this.held.size === this.index.tiles.length) return null;
     const tile = this.tileAt(x, z);
     return tile !== undefined && this.held.has(tile) ? this.missingIn(tile) : null;
+  }
+
+  /** Whether the content round the chunk `id` is in: its tile and the tiles its content reads (`LublinTables.holdsChunk`). */
+  holdsChunk(id: string): boolean {
+    const tile = this.tileOfChunk.get(id);
+    return tile !== undefined && this.held.has(tile) && this.missingIn(tile) === null;
   }
 
   private tileAt(x: number, z: number): MapTileId | undefined {
@@ -221,6 +239,7 @@ export class MapTileRegistry {
     }
     for (const c of chunks) this.ghosts.get(c.id)?.(c);
     this.held.add(id);
+    this.came++;
   }
 
   /** The tile's chunks and furniture, checked, the furniture kept. */

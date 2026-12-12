@@ -3212,21 +3212,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: auto przejeżdżające kołami po parze bloczków 0,3 m przy gazie 0,3 i 0,6: podłoga (floorUnder) nie głębiej niż 0,02 m w bloczku, bez skoku pozycji ponad 5 cm, trzy ziarna; z poprawką G-1225 test G-1209 r2 zielony
 
-### G-1255 Ogranicznik zawieszenia przesuwa koła osi po kolei od lewego: lustrzane starty rozjeżdżają się do 5e-3
-- Ważność: S4 · Zasięg: auto z obu kołami osi za odbojem w tym samym podkroku (lądowanie w niecce, rowie)
-- Opis: Z G-1235 (g1235): bottomOut w suspension.ts przesuwa koła za odbojem jedno po drugim od FL; drugie koło osi dostaje resztę po ruchu pierwszego (Gauss-Seidel w jednym przebiegu). Lustrzane starty: sedan w niecce 0,6x7@20 różnica stanu 1,6e-3 po 2 s, rów 0,6x6@15 przechył 5e-3. Rozwiązanie obu kół osi naraz (solve, LCP 2x2) daje 1e-12..1e-10, liczby przewrotek bez zmian, testy twarde i determinism zielone (łatka g1235/e1-bottomout-axle.diff).
-- Status: w PR #1644; wcześniej: naprawione na gałęzi fix/odboj-osi-naraz (3eed3601), czeka na PR; wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: para lustrzana w niecce 0,6x7@20 i rowie 0,6x6@15 bez skrętu, 6 modeli: pełny stan symetryczny do 1e-9 po 2 s
-- Przyczyna i poprawka (fix/odboj-osi-naraz, 3eed3601): pierwszy podkrok, w którym para lustrzana przestaje być lustrzana (206, sedan w niecce 0,6x7@20), to bottomOut z obu tylnymi kołami za odbojem: lewe przesuwane pierwsze dostawało całą swoją nakładkę, prawe resztę. Teraz oba koła osi razem (solve, blokowy solver Box2D, LCP 2x2), przód przed tyłem; block w contact.ts przy złym uwarunkowaniu dzieli impuls zamiast oddawać go pierwszemu punktowi. Różnica lustra po 2 s: niecka do 4,0e-3, rów do 2,9e-1 (mediana 3 par) -> poniżej 1e-9; G-1227 mirrored apart 5,0e-3 -> 1,7e-14. Sonda 1440 x 9: przewrotki bez zmian (niecka 26, rów 134 na bok, 16 przez maskę). Testy: vehicle-bank (G-1255), dwa opisy. Złoty hash bez zmian.
-- v1644 (12.12): NIE PRZYJĘTE za zmianę block w contact.ts (połówki przy złym uwarunkowaniu): przy k12 = -k11 i równych głębokościach zero netto, zaklinowane auto nie było wypychane (G-1209 r2: 495 takich wywołań zamiast 1, hatchback overTheField(0,0) podłoga 0,21 m w blokach i skok 17,7 m na dach w kroku 302; main 0,05 m). Runda 2 (eff57980): contact.ts jak na main, testy solve usunięte; bottomOut bierze do bloku tylko koła za odbojem (koło przed odbojem z zapasem nigdy nie działało, k12 > 0 we wszystkich modelach, wynik bit w bit ten sam); test G-1209 r2 sprawdza też największe przesunięcie w kroku (< 0,5 m) i najmniejsze „w górę” (> 0,5) każdego ziarna, block z rundy 1 daje czerwień. Lustro dalej poniżej 1e-9, sonda niecki i rowu bez zmian, złoty hash bez zmian. Do ADR kontaktu nadwozia (z G-1235): block przy złym uwarunkowaniu oddaje wszystko pierwszemu (lewemu) punktowi pary, a tuż nad progiem 1e-6 daje pseudo-impulsy rzędu 1e4 razy głębokość (osobny wpis o skoku na dach).
-
 ### G-1256 Auto wciśnięte podłogą między dwa bloki przeskakuje 2-9 m w jednym kroku i ląduje na dachu
 - Ważność: S3 · Zasięg: auto na polu bloków 0,3 m stojące środkiem między dwoma rzędami (punkty podłogi w przeciwległych licach)
 - Opis: Z v1644 i rundy 2 G-1255, na origin/main (contact.ts i suspension.ts z main): sonda pola bloków 0,3 m (6 modeli x 64 przesunięcia, gaz 0,3, 18 s): 7 przebiegów ze skokiem ponad 0,5 m w jednym kroku (2,0-8,8 m), 6 z nich kończy na dachu (up -1,0 przez 4-6 s), wszystkie przy przesunięciu x 0. Ślad (sedan, przesunięcie 0; 0,375, podkrok 63): groundContacts łączy dwa punkty podłogi (∓0,91; -0,6; 1,91) w przeciwległych licach bloków, normalne (∓1; 0; 0), głębokość 0,036 i 0,045; block w contact.ts ma det/(k11 k22) 6,5e-6, tuż nad progiem 1e-6, więc pełne rozwiązanie daje pseudo-impulsy ok. 1,2e4/k11, a pushOut przesuwa auto o 3,7 m i obraca na dach (up -0,93). To nie przeniesienie righting (flaga righting false). Sprawa do ADR kontaktu nadwozia (z G-1235, G-1255).
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: pole bloków 0,3 m, 6 modeli x 64 przesunięcia, gaz 0,3, 18 s: żaden krok ponad 0,5 m, żadne auto na dachu
+- v1644b: odtworzone na origin/main (sedan przesunięcie 0; 0,375 skok 3,71 m, up -1,00; hatchback 0; 0,02 skok 24,0 m) i na HEAD #1644 (taxi 0; 0,5625 skok 1,38 m, up -0,58). Ziarna testu G-1209 r2 (rząd x 0) leżą 2 cm od skoku na main: test skoku w vehicle-high-centred może zaczerwienić się przez G-1256 przy niezwiązanej zmianie trajektorii.
 
 ### G-1257 Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - Ważność: S4 · Zasięg: rzuty z drugim lądowaniem po G-1223 (ok. 0,7% rzutów sond przy dachach i krawędziach; np. 65,5,28,4 a7 90 somersault s207)
@@ -3241,6 +3233,26 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty 459,25 a4 100 wrap i 444,25 a4 70 forward (sonda r2 G-1223): spadek najwyżej 0,5 m na próbkę toru, bez odcinka toru w bryle
+
+### G-1259 bottomOut zakłada k12 > 0 dla kół osi bez testu; trolleybus tylna oś ma 0,5% zapasu
+- Ważność: S4 · Zasięg: packages/sim/src/world/vehicle/suspension.ts bottomOut, wszystkie modele, obecnie bez objawu
+- Opis: Z v1644b: bottomOut (G-1255 r2) bierze do bloku tylko koła za odbojem, bo przesunięcie jednego mocowania podnosi drugie (k12 > 0). Sonda: k12 dodatnie przy każdym pochyleniu i przechyle do 80 st. we wszystkich 7 modelach, minimum w poziomie; trolleybus tylna oś 1,38e-5 przy k11 2,8e-3. Przy k12 < 0 (nowy model, zmiana rozstawu lub bezwładności) koło przed odbojem może zostać wepchnięte za odbój i nie wróci w tym podkroku. Brak testu założenia.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: dla każdego VehicleModel z czterema kołami k12 obu osi w poziomie > 0 z zapasem, albo bottomOut z kołem przed odbojem w bloku
+
+### G-1261 Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego: scalanie bierze raport blob z pierwszej próby
+- Ważność: S3 · Zasięg: .github/workflows/ci.yml, zadanie checks (download-artifact pattern blob-*), run 48955701828 #1646
+- Opis: Unit tests (4) padło na czasie w próbie 1 (vehicle-high-centred 20,5/21,2 s), ponowienie nieudanych zadań przeszło (10,4/9,8 s, 337 plików zielonych), a zadanie Typecheck, lint, architecture, unit tests po ponowieniu znów pokazało 2 porażki z tego samego pliku (Per blob 961 s, jak w próbie 1). Jedyne dozwolone ponowienie nie może więc zazielenić PR-u; potrzebny nowy commit.
+- Status: zgłoszone
+- Pakiet właściciela: infra
+- Test przyjęcia: ponowienie nieudanej części w CI daje zadanie zbiorcze zgodne z wynikiem ponowionej części (np. nazwa artefaktu z run_attempt albo overwrite)
+
+### G-1262 GPS czyta wysokość części chunka nad kaflem, którego CONTENT_REACH nie jest w pamięci (wczytanie nad QUAY z koi_back: loading 'failed 2_1' na stałe)
+- Ważność: S3 · Zasięg: dziś tylko rozruch nad QUAY w testach; w grze po B3c8 (wyładowanie kafli)
+- Opis: walk-pages.ts:63 sprawdza holds() środka chunka, walk-paint.ts:122 czyta ground().y części w (459.2;-15.1), której kafel ma w CONTENT_REACH brakujący 2_1; stos route.ts:134 nearestOpenSteps < GpsController.track < HudSync.mapFrame < SessionFlow.replaceSimulation; sonda /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v1650b-sonda-wraca.test.ts.txt (V_ONLY=koi_back, it pkt 6), v1650 runda 2
+- Status: nowy
+- Pakiet właściciela: app
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

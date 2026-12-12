@@ -1,8 +1,10 @@
 import type { Vec3 } from "@seki/core";
-import { GATE_PASSAGES, PASSAGES, againstWall, chunkAt, inBuilding, nearestWall } from "@seki/sim";
+import { GATE_PASSAGES, HAND_PASSAGES, PASSAGES, againstWall, chunkAt, inBuilding, mapPassagesOf, nearestWall } from "@seki/sim";
+import { MAP_REACH, mapChunkHeld } from "@seki/sim/lublin";
 import type { KitModel } from "../city-kit-data";
 import { type CityProps, addPropToSink, facing, pointSeed, propHash } from "../city-props";
 import type { MeshSink } from "../mesh-sink";
+import type { Box2 } from "./polygon";
 import { type WorldProp, placePoint } from "./prop-batch";
 
 /**
@@ -85,22 +87,52 @@ export const gateDog = (p: (typeof PASSAGES)[number], gate: boolean): DogSpot | 
   return null;
 };
 
-let gates: readonly DogSpot[] | null = null;
+/**
+ * How far past the bounds of its passage's chunk a gateway's dog lies at most (m), a hand-made gate's past its chunk
+ * under the mouth it starts from: 30.56 m on the map of 12.12, within the passages' `PASSAGE_OVERHANG` (a passage lies
+ * under its building) and the dog's metre and half off a mouth. Pinned to the map by a test (`ccby-street.test.ts`): a
+ * shorter reach loses a block's dog, a longer one reads chunks no dog needs.
+ */
+export const DOG_REACH = 31;
 
-/** The dogs by the gateways (worked out once). */
-export const gateDogs = (): readonly DogSpot[] => {
-  if (gates) return gates;
+/** Each passage's dog, worked out the first time a block asks (it reads the walls at the passage's mouths). */
+const DOGS = new Map<(typeof PASSAGES)[number], DogSpot | null>();
+
+/** The dog of a passage, or null: a city gate's always tried, a gateway's of Podzamcze and Nabrzeże only. */
+const dogOf = (p: (typeof PASSAGES)[number]): DogSpot | null => {
+  if (DOGS.has(p)) return DOGS.get(p)!;
+  const gate = GATE_PASSAGES.includes(p);
+  const district = chunkAt(p.from.x, p.from.z)?.district;
+  const spot = gate || district === "targ" || district === "doki" ? gateDog(p, gate) : null;
+  DOGS.set(p, spot);
+  return spot;
+};
+
+const inside = (b: Box2, at: Vec3): boolean => at.x >= b.minX && at.x < b.maxX && at.z >= b.minZ && at.z < b.maxZ;
+
+/**
+ * The dogs by the gateways lying in `b` (half-open), in the order of `PASSAGES`: the passages of the chunks within
+ * `DOG_REACH` of it whose content is in (`mapChunkHeld`, ADR-0115 B3c6d3b), the hand-made ones by their chunk under the
+ * mouth they start from. A block reads the walls of the chunks round it alone, never a chunk whose tile is not in; it
+ * bakes again when a tile comes in (`StreetProps.flush`), so over the tiles in it has the dogs the whole city gives it.
+ */
+export const gateDogsIn = (b: Box2): DogSpot[] => {
+  const near = MAP_REACH.near(b, DOG_REACH).filter((c) => mapChunkHeld(c.id));
+  const ids = new Set(near.map((c) => c.id));
+  const hand = HAND_PASSAGES.filter((p) => ids.has(chunkAt(p.from.x, p.from.z)?.id ?? ""));
   const out: DogSpot[] = [];
-  for (const p of PASSAGES) {
-    const gate = GATE_PASSAGES.includes(p);
-    const district = chunkAt(p.from.x, p.from.z)?.district;
-    if (!gate && district !== "targ" && district !== "doki") continue;
-    const spot = gateDog(p, gate);
-    if (spot) out.push(spot);
+  for (const p of [...hand, ...near.flatMap(mapPassagesOf)]) {
+    const spot = dogOf(p);
+    if (spot && inside(b, spot.at)) out.push(spot);
   }
-  gates = out;
   return out;
 };
+
+/** The chunks whose content a block's dogs read, as `gateDogsIn` takes them: a tile coming in that changes them bakes the block again. */
+export const dogChunksOf = (b: Box2): string => MAP_REACH.near(b, DOG_REACH).filter((c) => mapChunkHeld(c.id)).map((c) => c.id).join();
+
+/** The dogs by the gateways of the whole city, in the order of `PASSAGES` (tests: what the blocks' dogs over every tile make). */
+export const gateDogs = (): readonly DogSpot[] => PASSAGES.flatMap((p) => dogOf(p) ?? []);
 
 /** A spot with no other furniture within `CLEAR` (a sign, a bench, a planter would cut through the dog). */
 export const clearOf = (spot: DogSpot, pieces: readonly WorldProp[], own: WorldProp | null = null): boolean =>
