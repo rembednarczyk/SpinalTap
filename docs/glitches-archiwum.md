@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1232 Auto jadące prosto po płaskim dostaje stały przechył (ok. 0,0004 w 0,6 s przy gazie 0,5), ten sam dla lustrzanych startów
+- Ważność: S4 · Zasięg: każde auto na kołach; samo niewidoczne, rozstrzyga, który narożnik pierwszy dotyka ziemi
+- Opis: Sonda g1227-slad (agent G-1227): sedan i hatchback, start x ±0,013 i kurs ±0,02, przechył +0,0001..+0,0004 w obu, a powinien mieć przeciwne znaki. Źródła nie ustalono (napęd, opony, kolejność kół).
+- Status: naprawione (12.12, #1641 scalony); wcześniej: naprawione na gałęzi fix/g1232-przechyl-symetria (be0545b6), czeka na PR; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: lustrzane starty na płaskim dają przechył przeciwnego znaku z dokładnością 1e-6
+- Przyczyna (g1232, pomiar): aeroForces w step.ts przykładało docisk przodu i tyłu w mocowaniu lewego koła (mountOf 0 i 2, x = -track/2) zamiast na środku osi; moment rósł z v² i przechylał każde auto w lewo bez względu na start. Poprawka: axleOf w step.ts. Przechył prosto 3,6e-4 -> 0, suma pary lustrzanej 7,3e-4 -> 1e-17 (20 m/s, 0,6 s); sonda niecki 1440 x 9 ziaren: rozjazd par lustrzanych > 0,4 41 -> 0, przewrotki na bok niecka 28 -> 26, rów 142 -> 134. Test: vehicle-physics „rolls a mirrored start the other way…”. Złoty hash bez zmian.
+
 ### G-1219 Ślizg potrąconego wspina się po skosie stromszym niż 0,5 m/m w wykopie W-3
 - Ważność: S4 · Zasięg: rzuty w wykop W-3, np. 2484,414,6; 2499,429; 2474,424 (także na main)
 - Opis: Z G-1213 (#1580): w przeglądzie wykopów W-3 ciało w ślizgu wspina się po skosie powyżej 0,5 m/m; klasa G-1197. Zastane na main.

@@ -35,6 +35,17 @@ const LEAN = LEVEL;
 export const RIGHTING = { wait: 3, turn: 1 } as const;
 /** All but still: slower than this (m/s) and turning slower than this (rad/s). */
 const STILL = { v: 0.5, w: 0.5 } as const;
+/**
+ * How many seconds lain each second not lying still takes back (`watchOverturn`, G-1236): a wheel's
+ * touch or a jolt of a step or a few costs a few steps of its wait, not the whole of it. Perched on a
+ * ledge's edge, a van's stick-slip (0.5-0.8 m/s for 1-6 steps) set it back to nothing 2.8 s into its
+ * wait, and it lay 5 s longer. The integrating debouncer (Ganssle, "A Guide to Debouncing": a count up
+ * while the input is high, down while low, the output switched at its top). Unlike Ganssle's, it
+ * falls faster than it rises and the turn waits on the input being high in that step, not on the count
+ * alone. At 4 the most it counts (its wait and its search, `SWEEP`, 3.4 s) runs out within the second
+ * it stands still on its wheels before it sleeps (`driveCar`): one that stood up lies its wait anew.
+ */
+const LEAK = 4;
 /** Turns back it takes without standing on its wheels in between before it gives up (`gaveUp`). */
 const TRIES = 2;
 
@@ -348,7 +359,8 @@ export const setDown = (car: CarState): boolean =>
 export const gaveUp = (car: CarState): boolean => !car.righting && (car.rightings?.n ?? 0) >= TRIES;
 
 /**
- * Counts the seconds a car on wheels lies overturned and all but still; at `RIGHTING.wait` it seeks
+ * Counts the seconds a car on wheels lies overturned and all but still, each step it does not taking
+ * `LEAK` steps back (G-1236: a wheel's touch or a jolt does not start its wait anew); at `RIGHTING.wait` it seeks
  * its turn (`turnFor`, over a few steps) and the turn begins, unless it gave up (`gaveUp`) with nobody
  * at its wheel: one someone drives always turns back (round 5, the decision of 6.12: her car stands on
  * its wheels again, she never lies in it for good).
@@ -363,7 +375,10 @@ export const watchOverturn = (car: CarState, spec: VehicleSpec, g: CarGround, dt
   if (tries) tries.stood = lying ? 0 : setDown(car) ? tries.stood : tries.stood + dt;
   if (tries && tries.stood >= RIGHTING.wait) delete car.rightings;
   if (!lying || (gaveUp(car) && !driven) || length(car.vel) > STILL.v || length(car.ang) > STILL.w) {
-    if (car.overturned !== undefined) delete car.overturned;
+    if (car.overturned === undefined) return;
+    const left = car.overturned - LEAK * dt;
+    if (left > 0) car.overturned = left;
+    else delete car.overturned;
     return;
   }
   car.overturned = (car.overturned ?? 0) + dt;

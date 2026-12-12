@@ -102,7 +102,7 @@ export interface CarState {
    * under the map. Not saved: a loaded car stands on its floor.
    */
   stood: { pos: V3; q: Quat } | null;
-  /** Seconds it has lain overturned and all but still (`righting.ts`); absent off. Saved (v57). */
+  /** Seconds it has lain overturned and all but still, less those its steps since took back (`righting.ts`, G-1236); absent off. Saved (v57). */
   overturned?: number;
   /** Its turn back onto its wheels under way (`righting.ts`); absent off. Saved (v57). */
   righting?: Righting;
