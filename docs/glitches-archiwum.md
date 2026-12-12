@@ -2,6 +2,23 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1223 Potrącony zsuwający się w ślizgu z krawędzi dachu spada skokowo w jednym kroku zamiast lotu
+- Ważność: S4 · Zasięg: dach pawilonu Shinsekai A (65,5; 28,4), daszek w Alchemii (415; 25), rzuty 90 km/h somersault (także na main)
+- Opis: Z G-1220 (#1586): ciało w ślizgu przy krawędzi dachu spada w jednym kroku na niższą podłogę bez fazy lotu; odcinek toru między próbkami tnie róg bryły. Zastane na main.
+- Status: naprawione (12.12, #1645 scalony); wcześniej: w PR (fix/g1223-spadek-z-krawedzi, 1d4798a0); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzuty 65,5,28,4 a7 i 415,25 a4, 90 km/h somersault, ziarno 207: spadek z krawędzi jako lot, najwyżej 0,5 m w dół na krok
+- Z naprawy (1d4798a0): ślizg nie miał przejścia z powrotem w lot (p.y = floor + LYING po pierwszym lądowaniu). Teraz zejście głębsze niż DROP = 2*LYING (0,3 m) odrywa ciało od krawędzi, leci ono pod grawitacją i ląduje jak z lotu (impuls tarcia Searle'a). Rzuty z rejestru (ziarna 203, 207, 208): spadek na próbkę 3,08-3,25 -> 0,25-0,35 m. Sondy: spadki > 0,5 m na próbkę Alchemia r1 14 -> 0, r2 98 -> 7 (reszta to szybki ślizg po schodach, bez krawędzi), Shinsekai A 21 -> 0, Zamek 12 -> 0; ciosy w ścianę rosną w 54 rzutach (lot z krawędzi bez tarcia, ryzyko do +9,65 pp), maleją w 15; do decyzji, bo brief stawiał ciosy bez wzrostu.
+- Decyzja użytkownika 12.12 (docs/decyzje.md): poprawka przyjęta mimo mocniejszego ciosu w ścianę w 54 rzutach.
+- v1645 PRZYJĘTE (f11d531e): testy padają na main 3/3, przechodzą na HEAD; mutacje DROP 0,4/0,33/0,2/0,27 i bez strażnika czerwone. Sonda weryfikatora (ziarna 11-13, 10632 rzuty: Krakowskie Przedm., Śródmieście 100,-240, Plac Zamkowy, rampa P-1, Alchemia, Shinsekai A): spadki > 0,5 m na próbkę 57 -> 0, odcinki przez bryłę 25 -> 2 (oba zastane na main), w bryle/pod terenem/zawieszone/skok w górę 0; zmieniają się tylko rzuty z lotem z krawędzi (74), maks. 3 lądowania, bez lotu po stopniach do 0,29 m. Ciosy w ścianę: rosną w 17 (+20,8 m/s), maleją w 4; liczby autora (54/15, +59,7/-50,3) zgodne z jego surowymi plikami. 5 odcinków r2 autora zastanych na main (plan identyczny).
+
+### G-1238 Test G-1227 mirrored apart na granicy progu: sedan w rowie 0,3994 przy progu 0,4
+- Ważność: S4 · Zasięg: packages/sim/test/vehicle-bank.test.ts, rów 0,6 m 6 m przy 15 m/s, sedan
+- Opis: Z weryfikacji G-1204 (v1610): wartość identyczna na main i po #1610; każda niezwiązana zmiana kontaktów może przesunąć ją ponad próg. Ustalić przyczynę asymetrii lustrzanych startów sedana, nie podnosić progu.
+- Status: naprawione (12.12, #1641 scalony); wcześniej: naprawione przez G-1232 (#1641): 0,3994 -> 5,0e-3 (g1235 12.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- g1235 (12.12): wartość testu (sedan, rów 0,6 x 6 m przy 15 m/s, max |przechył(+) + przechył(-)|) na c181d77d~1 przed G-1232: 0,39943; na main c181d77d po G-1232: 5,0e-3 (pozostałe modele i niecka 0,6 x 7 przy 20 m/s do 2,5e-4). Przyczyna spadku: G-1232 (docisk aero nad lewym kołem przechylał każde auto w lewo; podmiana samego step.ts przywraca 0,3994). Reszta 5e-3 to kolejność kół w bottomOut (suspension.ts, osobny glitch): z rozwiązaniem obu kół osi naraz 1,7e-14. Próg 0,4 ma teraz zapas ok. 80 razy.
+
 ### G-1236 Odliczanie przewracania auta zaczyna od nowa po dotknięciu koła
 - Ważność: S4 · Zasięg: auta po zjeździe z uskoku, np. van z 2 m przy kursie ±0,3
 - Opis: Auto przechylone i nieruchome czeka na przewrócenie; gdy koło dotknie gruntu albo auto drgnie, odliczanie zaczyna od nowa i auto stoi przechylone dłużej. Znalezione przy G-1204 (sonda zawis), potwierdzone przez v1610.
