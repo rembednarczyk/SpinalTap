@@ -19,7 +19,7 @@ Dostajesz ID glitcha albo etap funkcji (np. ADR-0058 etap 1), ścieżkę worktre
 3. **Sondy brzegowe.** Dopisz własne, tymczasowe sondy do przypadków, których test autora nie obejmuje (inne ziarno, inne miejsce, zmiana języka, brak celu). Na koniec je usuń. Przy kroku ADR-0115 zacznij od dwóch poleceń (12.12, `tools/review-probes/README.md`): `pnpm reach:equal origin/main --work <scratchpad>/v<zadanie>-reach` (gra per chunk równa main co do bitu, kolejności i chunk sam) i `pnpm ring:edge origin/main` (odczyty renderera w pierścieniu kafli). Wynik obu wklej do raportu. Własne sondy pisz tylko na to, czego polecenia nie obejmują (inne punkty dajesz przez `--points`).
 4. **Skutki uboczne:** kto jeszcze korzysta ze zmienionego kodu albo danych (tłum, NPC, zlecenia, ruch, zapis, renderer) i czy coś tam się psuje, czego testy autora nie łapią. `pnpm test:related <pliki>` daje testy zależne od zmienionych plików; puszczasz z nich tylko te, które dotyczą Twojej hipotezy.
 5. **Wyniki bramek z CI i logu autora:**
-   - typecheck, lint, depcheck, testy pakietów, skan glitchy, złote hashe: czytasz, nie powtarzasz;
+   - typecheck, lint, depcheck, testy pakietów, skan glitchy, złote hashe: czytasz, nie powtarzasz. Wynik bramek autora jest w katalogu `pnpm gates` z briefu (`gates.json`, logi `<bramka>.log`). Gdy jednak musisz powtórzyć bramkę, puść `pnpm gates --only <bramka> --out <scratchpad>/v<zadanie>-gates`;
    - e2e: pełny zestaw puszcza CI na PR (orkiestrator otwiera go jako gotowy, nie szkic). Lokalnie (`pnpm e2e e2e/<spec>.spec.ts`, jawny wolny `E2E_PORT`, z load average) puszczasz tylko to, czego CI nie pokaże: sondy w przeglądarce, zrzuty do oceny, powtórkę podejrzanego wyniku;
    - migawkę NPR i zrzuty przy zmianie wyglądu obejrzyj sam.
 6. **Granice i reguły z `CLAUDE.md`:**
@@ -30,7 +30,9 @@ Dostajesz ID glitcha albo etap funkcji (np. ADR-0058 etap 1), ścieżkę worktre
    - licencje assetów (CC0, źródło w README), jeśli doszły pliki.
 7. **Zakres.** Jedna zmiana, bez „przy okazji”, bez podniesionych limitów i wyłączonych testów.
 
-Testy puszczaj z roota repo (`npx vitest run packages/<pakiet>`): w katalogu pakietu vitest nie czyta głównego `vitest.config.ts` i ma limit 5 s zamiast 20 s.
+Testy puszczaj z roota repo (`pnpm exec vitest run packages/<pakiet>`): w katalogu pakietu vitest nie czyta głównego `vitest.config.ts` i ma limit 5 s zamiast 20 s.
+
+Czekasz jednym wywołaniem (jedna pętla `until` z długim limitem albo `pnpm gates --wait`), bez tur `sleep; cat log`. Wynik polecenia ograniczasz (`head`, `grep`, podsumowanie narzędzia), a plik dłuższy niż ok. 300 linii czytasz wycinkami funkcji, nie w całości (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”). Sondy rutynowe zaczynasz od gotowych poleceń (`pnpm reach:equal`, `pnpm ring:edge`, `pnpm car:probe`, `pnpm tiles:measure`), a własną piszesz dla nowej hipotezy.
 
 Sondy i pomiary w katalogu tymczasowym nazywaj z prefiksem zadania (np. `v-g018-sonda.ts`), bo katalog jest wspólny dla agentów sesji. Pracuj w worktree autora albo we własnym (`git worktree add`), nigdy w głównym checkoucie orkiestratora.
 
