@@ -43,7 +43,9 @@ Każdy agent (naprawiacz, budowniczy, łowca, weryfikator, kurator, zwiadowca) c
   - `pnpm scan:diff origin/main report` pokazuje przybyłe i ubyłe miejsca skanu; `pnpm scan:update` usuwa poprawione, `GLITCH_BASELINE=accept` dodaje świadomie;
   - `pnpm orto:diff <A> <B> [--cell] [--box]` liczy zmiany nawierzchni na klasach ortofoto, przesunięcia terenu i pomostów (do przeglądu kuratora);
   - `pnpm hashes:check [--write]` przelicza skróty testów złotych po scaleniu main i zapisuje tylko, gdy liczby się nie zmieniły;
-  - `pnpm pr:prep <gałąź>` sprawdza scalanie z main i wspólne pliki z innymi gałęziami.
+  - `pnpm pr:prep <gałąź>` sprawdza scalanie z main i wspólne pliki z innymi gałęziami;
+  - `pnpm reach:equal origin/main [--points …] [--steps N] --work <scratchpad>/<zadanie>-reach` sprawdza, czy gra per chunk jest równa refowi co do bitu (12.12, `tools/review-probes`). Obejmuje meble, bariery, latarnie, `gamePropsOf`, auta, zapytania komórek na siatce, kolejność wstecz, chunk sam w świeżym grafie, świat po setup i N krokach oraz `stateHash`. Wypisuje „równe” albo różnice (chunk, czytelnik, pierwszy różny element), ok. 45 s;
+  - `pnpm ring:edge [origin/main]` sprawdza, czy odczyty renderera wokół rysowanych chunków (zabytki, słupy, schody i reszta) trafiają tylko w kafle pierścienia z `CONTENT_REACH`. Wypisuje braki per punkt i na siatce (oczekiwane 0), zapas zasięgu, a z refem także zmiany pierścienia, ok. 5 s.
 - Przed commitem: typecheck zmienionego pakietu i `pnpm test:related <zmienione pliki>` (testy zależne od zmienionych plików, minuty zamiast pełnego zestawu). Pełny zestaw pakietów po nim.
 - Typecheck uruchamiaj jako `pnpm typecheck >log; echo tc=$?`. Dalej `pnpm lint` i `pnpm depcheck`. Log bramek zapisz w scratchpadzie i podaj ścieżkę w raporcie: weryfikator bierze z niego wynik, nie powtarza bramek.
 - Zmiana wyglądu: najpierw zrzut jednego kadru (sprawdza ścieżki, port i ustawienia), dopiero potem pełny przebieg.
