@@ -262,7 +262,10 @@ const overTheField = (model: VehicleModel, ox: number, oz: number): { turns: num
  * The most a car may move in a step over the field (m): 30 m/s, twenty times the 1.4 m/s it reaches
  * there at its light throttle, and more than the body's push out of a 0.3 m block (0.07 m at most on
  * main). Jammed between two blocks with its push out halved each side (v1644), a hatchback went
- * nowhere, sank its floor 0.21 m into them and leapt 17.7 m in a step onto its roof.
+ * nowhere, sank its floor 0.21 m into them and leapt 17.7 m in a step onto its roof. Its seeds lie
+ * in the row of offsets x 0, 2 cm from the leaps of G-1256 (the floor in the facing sides of two
+ * blocks, its pair's block all but singular): no longer a broken step since ADR-0120 D3 and D4
+ * (`vehicle-block-pair.test.ts`).
  */
 const LEAP = 0.5;
 
