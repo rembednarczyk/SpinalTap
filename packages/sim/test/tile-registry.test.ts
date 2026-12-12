@@ -411,6 +411,9 @@ describe("the map's tiles streamed round the game (ADR-0115 B3c6d3)", () => {
       expect(["1_-1", "2_0", "9_0"].map((id) => registry.has(id))).toEqual([true, true, true]);
       expect(["1_-1", "2_0", "9_0"].map((id) => registry.holds(...centre(id)))).toEqual([false, true, true]);
       expect(registry.holds(START.x, START.z)).toBe(false);
+      // And by chunk, for the renderer's readers of the whole city's lists (B3c6d3b): the same tile with its row.
+      const chunkOf = (tile: string) => INDEX.tiles.find((t) => t.id === tile)!.chunks[0]!.id;
+      expect(["1_-1", "2_0", "9_0", "0_0"].map((id) => registry.tables.holdsChunk!(chunkOf(id)))).toEqual([false, true, true, false]);
     } finally {
       restore();
     }
@@ -430,8 +433,11 @@ describe("the map's tiles streamed round the game (ADR-0115 B3c6d3)", () => {
       expect(stream.missing(sleepers)).toEqual(["0_0"]);
       down = false;
       asked.length = 0;
+      const entered = held.registry.tables.entered!();
       await stream.bring(sleepers);
       expect(asked).toEqual(["0_0.chunks", "0_0.props"]);
+      // One tile more in: the renderer's readers by chunk look again (B3c6d3b).
+      expect(held.registry.tables.entered!()).toBe(entered + 1);
       expect([stream.ready(sleepers), stream.error]).toEqual([true, null]);
       expect(held.registry.tilesIn()).toEqual(INDEX.tiles.map((t) => t.id).filter((id) => firstMapTiles(INDEX, QUAY).includes(id) || want.includes(id)));
     } finally {

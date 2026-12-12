@@ -3,7 +3,7 @@ import { EMPTY_INPUT, type SaveSnapshot } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
-import { MapTileStream, TILE_RETRY_FRAMES, TILE_RETRY_LIMIT, firstMapTiles, openMapTiles } from "@seki/sim/map-tiles";
+import { MapTileStream, firstMapTiles, openMapTiles } from "@seki/sim/map-tiles";
 import { METRO_STATIONS, metroStationSite, savedChunks } from "@seki/sim";
 import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
@@ -287,14 +287,15 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     const { s, ui, reads } = await overStart({ ...down, load: (id, layer) => (id === "9_0" && layer === "chunks" && asks.push(frame), down.load(id, layer)) });
     const p = s.sim.player()!;
     p.position = p.prevPosition = { x: QUAY.x, y: 0, z: QUAY.z };
-    for (; frame < 400; frame++) {
+    for (; frame < 700; frame++) {
       s.step(EMPTY_INPUT);
       s.render(0);
       await new Promise((r) => setTimeout(r, 0));
     }
-    // Retry with Exponential Backoff: the waits double, and after the limit the game stops asking on its own.
-    expect(asks.slice(1).map((f, i) => f - asks[i]!)).toEqual([TILE_RETRY_FRAMES, 2 * TILE_RETRY_FRAMES, 4 * TILE_RETRY_FRAMES]);
-    expect(asks).toHaveLength(TILE_RETRY_LIMIT);
+    // Retry with Exponential Backoff: the waits double from half a second, and after four asks the game stops asking on
+    // its own (some 3.5 s at 60 fps), however long it stands named.
+    expect(asks.slice(1).map((f, i) => f - asks[i]!)).toEqual([30, 60, 120]);
+    expect(asks).toHaveLength(4);
     expect([s.screen, ui.getState().loading.failed]).toEqual(["loading", ["9_0"]]);
     expect(reads).toEqual([]);
     s.intents.quitToTitle();
