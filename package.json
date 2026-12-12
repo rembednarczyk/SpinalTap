@@ -68,7 +68,8 @@
     "scal": "bash tools/orkiestracja/scal.sh",
     "car:probe": "node tools/car-probes/src/car-probe-cli.ts",
     "mutate": "node tools/dowod/src/mutate.ts",
-    "dowod": "node tools/dowod/src/dowod.ts"
+    "dowod": "node tools/dowod/src/dowod.ts",
+    "wt:start": "node tools/wt-start/src/wt-start.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

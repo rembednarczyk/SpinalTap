@@ -1,0 +1,10 @@
+{
+  "name": "@seki/wt-start",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The start of an agent's work in the worktree the harness made (ADR-0122 P13): fetch, the work branch from its base, pnpm install offline into a log; one line of result.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}
