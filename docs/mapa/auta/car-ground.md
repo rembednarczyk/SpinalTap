@@ -19,7 +19,7 @@ commit: 47b2fa41
 - Interfejs `packages/sim/src/world/vehicle/suspension.ts:10 CarGround`: obowiązkowe `packages/sim/src/world/vehicle/suspension.ts:11 heightAt`; opcjonalne `packages/sim/src/world/vehicle/suspension.ts:13 waterAt`, `packages/sim/src/world/vehicle/suspension.ts:18 solidIn`, `packages/sim/src/world/vehicle/suspension.ts:24 wallBy` (zwraca `packages/sim/src/world/vehicle/suspension.ts:28 WallEdge`).
 - Gra: `packages/sim/src/world/vehicle/world-car.ts:32 driveGround` (wysokość z `packages/sim/src/world/drive-surface.ts:59 driveHeightAt`, woda z `packages/sim/src/world/drive-surface.ts:90 overWater`) i `packages/sim/src/world/vehicle/world-car.ts:25 worldGround` (dokłada `solidIn`, `wallBy`).
 - Nakładka `packages/sim/src/world/vehicle/run-over.ts:124 bumpyGround`: leżące ciała jako garby, reszta metod przez `...g`.
-- Grunty sond: `tools/car-probes/src/family.ts:73 FLAT`, `tools/car-probes/src/families/dips.ts:42 dipGround`, `tools/car-probes/src/families/field.ts:39 fieldGround`, `tools/car-probes/src/families/save.ts:30 ledgeGround`; testy `packages/sim/test` mają swoje.
+- Grunty sond: `tools/car-probes/src/family.ts:85 FLAT`, `tools/car-probes/src/families/dips.ts:42 dipGround`, `tools/car-probes/src/families/field.ts:39 fieldGround`, `tools/car-probes/src/families/save.ts:30 ledgeGround`; testy `packages/sim/test` mają swoje.
 - Założenie, którego nikt dziś nie sprawdza testem: `heightAt` nie maleje z `from` (D1 dopisuje test właściwości).
 
 ## Connected to

@@ -6,7 +6,7 @@
  * 0.5), the largest pitch and roll; the table counts the overturned runs by side and by nose, the layouts whose median
  * run overturns, and the mirror pairs whose roll differs by more than 0.4.
  */
-import { type Case, CARS, DT, type Family, type Metric, type Row, SEEDS, axes, median, num, round, startCar, stateHash } from "../family.ts";
+import { type Case, CARS, DT, type Family, type Headline, type Metric, type Row, SEEDS, axes, median, num, round, startCar, stateHash } from "../family.ts";
 import type { CarGround, SimModules, VehicleModel } from "../sim-modules.ts";
 
 export type DipKind = "dip" | "ditch" | "hump";
@@ -124,6 +124,7 @@ export const dipFamily = (kind: DipKind): Family<DipCase> => ({
   cases: cases(kind),
   run,
   summary,
+  headline: (rows) => summary(rows) as Headline[],
   outcome: (r) => overturn(r) ?? "–",
   shown: ["maxRoll", "minUp", "maxPitch"],
 });

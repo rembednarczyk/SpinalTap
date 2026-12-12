@@ -9,7 +9,7 @@ Decyzja użytkownika z 12.12 („Wdrażaj wszystkie 4 punkty”, punkt o sondach
 ## `pnpm car:probe`
 
 ```
-pnpm car:probe <rodziny> [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <plik.json>] [--list 20] [--no-cache]
+pnpm car:probe <rodziny> [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <katalog | plik.json>] [--list 20] [--no-cache]
 ```
 
 Rodziny (po przecinku; `dips` to `dip,ditch,hump`, `all` to wszystkie):
@@ -21,7 +21,9 @@ Rodziny (po przecinku; `dips` to `dip,ditch,hump`, `all` to wszystkie):
 
 Ta sama sonda (`src/car-probe.ts`) liczy bieżące drzewo (`HEAD` z niezacommitowanymi zmianami) i ref. Ref trafia do odłączonego worktree w `--work` (`pnpm install --frozen-lockfile --prefer-offline`) i jest usuwany po pomiarze. Każde drzewo liczy własny Vitest z jego modułami aut (`src/sim-modules.ts`: import po ścieżce, typy z bieżącego drzewa) na `--threads` procesach, a przypadki rodziny są rozdzielone co `--threads`-ty. Wynik zatwierdzonego drzewa (refu i czystego `HEAD`, bez zmian w `packages/`) trafia do pamięci `<work>/cache/car-probe` osobno dla każdej rodziny. Kluczem jest commit, rodzina, `--quick` i skrót źródeł narzędzia. Druga runda z tym samym `--work` liczy więc tylko `HEAD`.
 
-Wynik: na rodzinę linia z liczbą przebiegów, zmienionych co do bitu (skrót stanu końcowego auta) i ze zmienionym wynikiem (przewrotka, rozjazd zapisu, wywrotka), tabela ref | HEAD z gwiazdką przy różnicy i do `--list` przebiegów, które się zmieniły: najpierw ze zmienionym wynikiem, potem według największej zmiany pierwszej liczby. Pełne wiersze obu drzew, tabela i wszystkie zmiany idą do `--out`. `--no-ref` liczy samo drzewo. `--quick` to mniejsza próba do pętli autora: 3 ziarna w `dips`, 3 modele w `mirror` i `save` (zapis co 15 kroków), 3 przesunięcia po 9 s w `field`, 2 ziarna w `ledge`. Kod 0 po pomiarze, 2 przy błędzie (koniec logu Vitesta w komunikacie).
+Wynik wobec refu zaczyna werdykt (ADR-0122 P2, `src/verdict.ts`): jedna tabela wszystkich rodzin z liczbami, w których niżej znaczy lepiej (`headline` rodziny): przewrotki na bok i przez maskę, układy z medianą przewrotki i pary lustrzane (`dip`, `ditch`, `hump`), pary lustrzane rozjechane na końcu i w drodze (`mirror`), koniec różny co do bitu i rozjazd zapisu (`save`), obroty, skoki, wypchnięcia, podłoga w bloku, kroki > 2 cm i leżące (`field`), wywrotki, bez lądowania, odbicie i wysokość po lądowaniu (`ledge`). Przy liczbie wyższej na HEAD o więcej niż margines (0 dla liczników, 1e-3 dla metrów i m/s, zaokrąglenie wierszy) stoi `REGRESJA`, przy niższej `lepiej`. Nagłówek podaje liczbę regresji. Werdykt nie zmienia kodu wyjścia: świadoma zmiana fizyki może coś pogorszyć, a decyzję podejmuje autor z weryfikatorem.
+
+Potem na rodzinę linia z liczbą przebiegów, zmienionych co do bitu (skrót stanu końcowego auta) i ze zmienionym wynikiem (przewrotka, rozjazd zapisu, wywrotka), tabela ref | HEAD z gwiazdką przy różnicy i do `--list` przebiegów, które się zmieniły: najpierw ze zmienionym wynikiem, potem według największej zmiany pierwszej liczby. `--out <katalog>` zapisuje `car-probe.json` (werdykt, lista regresji, pełne wiersze obu drzew, tabele i wszystkie zmiany) i `car-probe.txt` (cały wynik tekstowy); `--out <plik.json>` zapisuje sam JSON. `--no-ref` liczy samo drzewo. `--quick` to mniejsza próba do pętli autora: 3 ziarna w `dips`, 3 modele w `mirror` i `save` (zapis co 15 kroków), 3 przesunięcia po 9 s w `field`, 2 ziarna w `ledge`. Kod 0 po pomiarze, 2 przy błędzie (koniec logu Vitesta w komunikacie).
 
 Przykład: zmiana G-1232 (docisk na środku osi, #1641) widziana narzędziem, `pnpm car:probe dip,mirror --quick --ref c181d77d^` (skrót, pełny wynik ok. 6 tys. znaków):
 
@@ -55,6 +57,8 @@ Test charakteryzacyjny, czyli złoty wzorzec (golden master; M. Feathers, „Wor
 12.12, main d51094e3 (przed G-1255): `pnpm car:probe dips` daje nieckę 26 przewrotek na bok i 0 przez maskę, rów 134 na bok i 16 przez maskę, układy z medianą przewrotki 2 i 12, 0 par lustrzanych z różnicą przechyłu > 0,4, garb 0. To są liczby G-1235: wszystkie 12960 wierszy równe plikom sondy ręcznej `g1235/d-main-*.txt`. Po zmianie fizyki aut liczby się przesuwają i to jest wynik narzędzia, nie błąd jego testu.
 
 ## Testy
+`test/verdict.test.ts`, 5 przypadków (werdykt na wierszach fixture: liczby `headline` każdej rodziny i ich marginesy, REGRESJA powyżej marginesu i nie na nim, w tym 0,124 -> 0,125 m przy marginesie 1 mm, etykiety niezależne od wierszy, jedna tabela, pliki `--out`). Dowód mutacji (13 z 13 pada): `>=` zamiast `>` w fladze, flaga bez marginesu i bez zaokrąglenia różnicy, odwrócony kierunek, ref równy HEAD, `mirror` liczy podkrok 0 albo koniec na progu, `save` bity z rozjazdu, `ledge` wywrotka przy 0,5 albo bez marginesu, `field` bez marginesu albo skok od 0,4 m, raport bez flagi.
+
 `test/car-probes.test.ts`, 11 przypadków, ok. 3,5 s (najdłuższy ok. 1,2 s). Test sprawdza narzędzie, nie liczby gry, więc zmiana fizyki aut (ADR-0120) go nie rusza:
 - porównanie na wierszach fixture: zmieniony wynik przed zmianą liczby, gwiazdka w tabeli, liczniki bitów i wyników, przebieg bez pary;
 - progi na danych syntetycznych: przewrotka przy up 0,49, a nie 0,5; para rozjechana przy 0,41, a nie 0,4; mediana układu; wypchnięcie przy 5,01 cm, a nie 5 cm;
