@@ -38,6 +38,26 @@ const jump = (plan: StrikePlan): number => {
   return worst;
 };
 
+/** The deepest the centre goes down between two of the track's points once landed (m): a step's snap, or a fall's sample (G-1223). */
+const sink = (plan: StrikePlan): number => {
+  const after = plan.track.filter((p) => p.t >= plan.landT);
+  let worst = 0;
+  for (let i = 1; i < after.length; i++) worst = Math.max(worst, after[i - 1]!.at.y - after[i]!.at.y);
+  return worst;
+};
+const landings = (plan: StrikePlan): number => plan.hits.filter((h) => h.part === "ground").length;
+/** The track's points once landed, and every 5 cm between them, with the centre in a solid (`inside`): a segment through a corner. */
+const through = (plan: StrikePlan, inside: (p: { x: number; y: number; z: number }) => number): number => {
+  const after = plan.track.filter((p) => p.t >= plan.landT);
+  let n = 0;
+  for (let i = 1; i < after.length; i++) {
+    const [a, b] = [after[i - 1]!.at, after[i]!.at];
+    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) / 0.05));
+    for (let k = 1; k <= steps; k++) if (inside({ x: a.x + ((b.x - a.x) * k) / steps, y: a.y + ((b.y - a.y) * k) / steps, z: a.z + ((b.z - a.z) * k) / steps }) > 0) n++;
+  }
+  return n;
+};
+
 const throwFrom = (world: StrikeWorld, at: { x: number; y: number; z: number }, dx: number, dz: number, kind: StrikeKind, kmh: number, seed: number): StrikePlan => {
   const speed = kmh / 3.6;
   const rng = deriveRandom(seed, "g1197s");
@@ -130,6 +150,15 @@ describe("a body carried by the car into P-1's walls at Alchemia (G-1220, G-1217
       expect(median(ps.map((p) => inside(p.rest.at))), why).toBe(0);
     }
   });
+
+  it("slid off an awning's edge 3 m over the yard falls off it, at most 0.5 m down a sample, its track clear of the awning (G-1223, median of seeds 203, 207, 208)", () => {
+    // The register's throw at 90 km/h west from (415, 25): landed on the awning (0.55) it slides off its edge to the yard at -2.5.
+    const ps = [203, 207, 208].map((seed) => throwFrom(world, { x: 415, y: sinkHeightAt(sim.streamer.ground, 415, 25, Infinity), z: 25 }, -1, 0, "somersault", 90, seed));
+    const why = `somersault 90 km/h: ${ps.map((p) => `sink ${sink(p).toFixed(2)} landings ${landings(p)} through ${through(p, inside)}`).join("; ")}`;
+    expect(median(ps.map(sink)), why).toBeLessThanOrEqual(0.5);
+    expect(median(ps.map(landings)), why).toBe(2);
+    expect(median(ps.map((p) => through(p, inside))), why).toBe(0);
+  });
 });
 
 describe("a body thrown down the stairs of Shinsekai A's metro pavilion (G-1213)", () => {
@@ -137,6 +166,9 @@ describe("a body thrown down the stairs of Shinsekai A's metro pavilion (G-1213)
   teleportPlayer(sim, ground(74, 16.9));
   sim.step();
   const world = strikeWorld({ streamer: sim.streamer, world: sim.world } as unknown as SimContext);
+  const index = solidIndexOf(sim.world);
+  const inside = (p: { x: number; y: number; z: number }): number =>
+    index.collidersNear(p.x, p.z, p.x, p.z).filter((c) => overCollider(c, p.x, p.z, -0.05) && c.box.min.y < p.y + 0.3 && colliderTop(c, p.x, p.z) > p.y - LYING + 0.1).length;
 
   it("slides over the doorway's sill onto the stairs, not into the earth under the platform (median of seeds 201..203)", () => {
     // West into the pavilion, down its stairs to the landing at -3.19 and through the doorway (a sill 0.25 m wide) to the flight down.
@@ -146,6 +178,35 @@ describe("a body thrown down the stairs of Shinsekai A's metro pavilion (G-1213)
       // The platform at the flight's foot is at -8.49, the vault's floor under the stairs and the track bed at -10.09.
       expect(median(ps.map((p) => p.rest.at.y - LYING)), `${kind} 40 km/h: ${say(ps)}`).toBeGreaterThan(-8.5);
     }
+  });
+
+  it("slid off the pavilion's roof falls off its edge, at most 0.5 m down a sample, its track clear of the roof (G-1223, median of seeds 203, 207, 208)", () => {
+    // The register's throw at 90 km/h south-east from (65.5, 28.4): landed on the roof (2.81) it slides off its edge to the street at -0.44.
+    const ps = [203, 207, 208].map((seed) => throwFrom(world, { x: 65.5, y: sinkHeightAt(sim.streamer.ground, 65.5, 28.4, Infinity), z: 28.4 }, Math.SQRT1_2, -Math.SQRT1_2, "somersault", 90, seed));
+    const why = `somersault 90 km/h: ${ps.map((p) => `sink ${sink(p).toFixed(2)} landings ${landings(p)} through ${through(p, inside)}`).join("; ")}`;
+    expect(median(ps.map(sink)), why).toBeLessThanOrEqual(0.5);
+    expect(median(ps.map(landings)), why).toBe(2);
+    expect(median(ps.map((p) => through(p, inside))), why).toBe(0);
+  });
+});
+
+describe("a body sliding off a ledge (G-1223)", () => {
+  /** The ground at 0, a step `h` down from x 6 on across the way. */
+  const ledge = (h: number): StrikeWorld => ({ floor: (x) => (x < 6 ? 0 : -h), wall: () => null });
+  const off = (h: number): StrikePlan[] => [1, 2, 3].map((seed) => throwFrom(ledge(h), { x: 0, y: 0, z: 0 }, 1, 0, "forward", 40, seed));
+
+  it("past the lying body's thickness (0.3 m), off a ledge of 0.32 m, falls as from the flight; a kerb of 0.28 m it slides down (median of seeds 1..3)", () => {
+    // Landed at 4.3 m, it slides over the edge at 6 m: off the ledge it is in the air on its way down and lands a second time.
+    /** The track's points past the edge between the two floors: in the air. */
+    const aloft = (p: StrikePlan, h: number): number => p.track.filter((q) => q.t > p.landT && q.at.x > 6 && q.at.y < LYING - 1e-6 && q.at.y > LYING - h + 1e-6).length;
+    const why = (ps: StrikePlan[], h: number): string => ps.map((p) => `landings ${landings(p)} aloft ${aloft(p, h)} sink ${sink(p).toFixed(3)} rest ${p.rest.at.x.toFixed(2)}`).join("; ");
+    const falls = off(0.32);
+    expect(median(falls.map(landings)), why(falls, 0.32)).toBe(2);
+    expect(median(falls.map((p) => aloft(p, 0.32))), why(falls, 0.32)).toBeGreaterThan(0);
+    // Down a kerb it keeps to the floor: no landing of its own, the step's snap.
+    const kerb = off(0.28);
+    expect(median(kerb.map(landings)), why(kerb, 0.28)).toBe(1);
+    expect(median(kerb.map((p) => aloft(p, 0.28))), why(kerb, 0.28)).toBe(0);
   });
 });
 
