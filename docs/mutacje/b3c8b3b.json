@@ -1,0 +1,209 @@
+{
+  "opis": "ADR-0115 B3c8b3b: warstwy ruchu puszczane z kaflem, pamięci trasy w systemach, warunki v1677 (M1, M2, M4, M7)",
+  "testy": [
+    "packages/sim/test/traffic-leave.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/tile-world-memories.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "bendsOf bez puszczania",
+      "plik": "packages/sim/src/systems/traffic-bodies.ts",
+      "tekst": "if (!kept(route)) bendsOf.delete(route);",
+      "zamiana": "if (!kept(route)) void route;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "samplesOf bez puszczania",
+      "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+      "tekst": "if (!kept(route)) samplesOf.delete(route);",
+      "zamiana": "if (!kept(route)) void route;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stretchesOf bez puszczania",
+      "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+      "tekst": "stretchesOf.delete(key);",
+      "zamiana": "void key;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stretchesOf tylko pierwsza trasa klucza",
+      "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+      "tekst": "key.split(\":\").every(",
+      "zamiana": "key.split(\":\").slice(0, 1).every(",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pointsBoxes bez puszczania",
+      "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+      "tekst": "kept(route) || (pointsBoxes[route] = undefined)",
+      "zamiana": "kept(route) || void route",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "plany trolejbusów bez puszczania",
+      "plik": "packages/sim/src/world/traffic.ts",
+      "tekst": "!kept(plan.route)) plans.delete(key);",
+      "zamiana": "!kept(plan.route)) void key;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "keptSince bez leftAt",
+      "plik": "packages/sim/src/content/lublin/traffic-tiles.ts",
+      "tekst": "return this.leftAt[route]! <= since && this.whole(route);",
+      "zamiana": "return this.whole(route);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts",
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "left bez liczenia",
+      "plik": "packages/sim/src/content/lublin/traffic-tiles.ts",
+      "tekst": "if (routes.length > 0) this.leaves++;",
+      "zamiana": "void routes;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts",
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "trasa z początku bez ducha w slocie",
+      "plik": "packages/sim/src/content/lublin/traffic-tiles.ts",
+      "tekst": "      this.slots[i] = ghost.route;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts",
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "duch nie opróżniony",
+      "plik": "packages/sim/src/content/lublin/traffic-tiles.ts",
+      "tekst": "      ghost.empty();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts",
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "krawędzie kafla zostają",
+      "plik": "packages/sim/src/content/lublin/traffic-tiles.ts",
+      "tekst": "for (const n of taken.froms) this.out[n] = undefined;",
+      "zamiana": "for (const n of taken.froms) void n;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts",
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez przycięcia list",
+      "plik": "packages/sim/src/content/lublin/traffic-tiles.ts",
+      "tekst": "    trim(this.nodes);\n    trim(this.out);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts",
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "toLeave bez histerezy tras całych",
+      "plik": "packages/sim/src/content/lublin/traffic-layers.ts",
+      "tekst": "this.ring.wanted(x, z, content, (i) => this.whole(i))",
+      "zamiana": "this.ring.wanted(x, z, content)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts",
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "TrafficLayers.leave bez held.delete",
+      "plik": "packages/sim/src/content/lublin/traffic-layers.ts",
+      "tekst": "    this.reader.leave(id);\n    this.held.delete(id);\n",
+      "zamiana": "    this.reader.leave(id);\n",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts",
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "strumień nie zwalnia warstw traffic",
+      "plik": "packages/sim/src/content/lublin/tiles.ts",
+      "tekst": "for (const id of traffic.toLeave(at.x, at.z, content)) if (!this.holders.has(id)) traffic.leave(id);",
+      "zamiana": "void content;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts",
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "M1 v1677 GentleBlocks.forget bez działania",
+      "plik": "packages/sim/src/world/gentle-ground.ts",
+      "tekst": "    this.states[i] = null;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/tile-world-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "M2 v1677 tileTail bez zerowania miejsc urządzeń",
+      "plik": "packages/sim/src/world/stream-catalog.ts",
+      "tekst": "p.resolved = undefined;",
+      "zamiana": "void p;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/tile-world-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "M4 v1677 resolveActor bez zdjęcia starego id",
+      "plik": "packages/sim/src/world/stream-keys.ts",
+      "tekst": "this.keyById.delete(was.id);",
+      "zamiana": "void was;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/tile-world-memories.test.ts"
+      ]
+    },
+    {
+      "nazwa": "M7 v1677 most bez sprawdzenia",
+      "plik": "packages/sim/src/world/ground-plan.ts",
+      "tekst": "        this.check?.();\n        return (this.kept[i] ??= read());",
+      "zamiana": "        return (this.kept[i] ??= read());",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/tile-world-memories.test.ts"
+      ]
+    }
+  ]
+}

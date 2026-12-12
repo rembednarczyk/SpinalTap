@@ -46,7 +46,7 @@ const bendsOf = new Map<number, readonly number[]>();
 const bendsCheck = routesLeftCheck((kept) => {
   for (const route of bendsOf.keys()) if (!kept(route)) bendsOf.delete(route);
 });
-const bends = (route: number): readonly number[] => {
+export const bends = (route: number): readonly number[] => {
   bendsCheck();
   let out = bendsOf.get(route);
   if (out) return out;
