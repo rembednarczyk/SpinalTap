@@ -1,0 +1,10 @@
+{
+  "name": "@seki/dowod",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mutations and the proof as commands (ADR-0122 P3, P4): each mutation of a list on a clean copy of HEAD in its own worktree, and a test run on HEAD and with files from a base; a table of fails/passes.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

@@ -100,10 +100,45 @@ Liczby kafli i bajtów są dokładne. Czasy pochodzą z jednego przebiegu na dzi
 
 Wzorzec: pomiar różnicowy jak w `reach:equal` (ta sama sonda na refie i na drzewie). Różnica: wynikiem są liczby do raportu, a nie równość. Bramką jest tylko zero odczytów duchów.
 
+## `pnpm lublin:pomiary --ref <ref>` (ADR-0122 P1)
+
+```
+pnpm lublin:pomiary --ref <ref> [--out <katalog>] [--work <katalog>] [--only reach,ring,tiles,heap,scan] [--runs 2] [--steps 30]
+```
+
+Wszystkie pomiary kroku Lublina jedną komendą (`src/lublin-pomiary.ts`), po kolei, każdy do własnego pliku w `--out` (domyślnie `<tmp>/lublin-pomiary`; worktree refów w `--work`, domyślnie `<out>/work`, usuwane po pomiarze):
+- `reach:equal <ref>` (`reach-equal.json`, `reach-equal.log`), `ring:edge <ref>` (`ring-edge.txt`), `tiles:measure --ref <ref>` (`tiles-measure.json`);
+- sterta w node (`src/heap-probe.ts`, `heap.json`, `heap/`): gra nad kaflami startu, `--steps` kroków na starcie (319,6; −64,9) i na wschodzie nabrzeża (2800; 400), bez `release` i z nim, sterta po trzech pełnych `gc`. Każdy przebieg to osobny proces Vitest w swoim drzewie, `--runs` przebiegów na drzewo i wariant, drzewa na przemian; w tabeli mediana. Zastępuje sondę `zz-mem-probe.test.ts` pisaną w każdym kroku B3c8. Konfiguracja Vitesta jest własna (tylko `tiles-install`), więc MB nie są porównywalne z liczbami sondy pod konfiguracją repo, tylko HEAD z refem;
+- skan: test skanu na HEAD (`scan-test.log`, kod testu nie jest wynikiem), potem `scan:diff <ref> report` (`scan-diff.txt`).
+
+Wynik: `pomiary.json` (wyniki miar, flagi, błędy) i `pomiary.txt`, tabela HEAD wobec refu (`src/pomiary-report.ts`): reach równe albo liczba różnic z pierwszą, braki pierścienia refu i HEAD i czy pierścień się zmienia, kafle i duchy każdego punktu `tiles:measure` z werdyktem równe/różne, sterta bez i z `release` (mediana, przebiegi, różnica w MB, kafle po drodze), sumy skanu z nowymi i ubyłymi kluczami. Czasy idą pod tabelą z ostrzeżeniem o szumie i z load average na początku i końcu. Kod 1 przy fladze (różnice gry, braki, duchy, sesja, która padła, nowe klucze), 2 gdy miara nie ruszyła (wiersz `BŁĄD`, reszta miar idzie dalej). Kiedy wołać: `docs/agenci-kroki/lublin-pomiary.md`.
+
+Przebieg 12.12 (HEAD to main z samym narzędziem, load 32 → 10, 482 s; wiersze kafli i duchów pozostałych punktów skrócone):
+
+```
+lublin:pomiary: HEAD f2b29f5a wobec origin/main 086821eb; load 31,92 → 9,98; 482 s
+miara                  origin/main 086821eb                                                   HEAD   wynik
+reach:equal                                                                                          równe co do bitu
+ring:edge braki        0                                                                      0      0 braków; pierścień ten sam
+kafle START            treść 12 (2574 kB), ruch 16 (421 kB), dociągnięte 0, po krokach 12/16  =      równe
+duchy START            0                                                                      0      równe
+kafle QUAY             treść 9 (1875 kB), ruch 14 (398 kB), dociągnięte 7, po krokach 16/16   =      równe
+sterta bez release MB  235,9 (235,9/235,9)                                                    235,1 (235,1/235,2)  −0,8 MB, kafle po drodze 16→16
+sterta z release MB    219,4 (219,4/219,3)                                                    218,7 (218,7/218,7)  −0,7 MB, kafle po drodze 4→4
+skan (suma kluczy)     4809                                                                   4809   0 nowych, 0 ubyłych
+czasy (jeden przebieg na dzielonej maszynie przy load 31,92–9,98: szum, nie wynik; do porównania czasu pnpm bench:ab):
+  sesja/kroki START ms         2057/765              2044/702
+  …
+flagi: brak
+```
+
+Różnica sterty 0,7–0,8 MB między drzewami z tą samą grą to tło (ścieżki modułów drzewa), przebiegi jednego drzewa różnią się o 0,1 MB. Test (`test/lublin-pomiary.test.ts`) sprawdza odczyty i tabelę; mutacje (mediana bez średniej, zamiana nowych i ubyłych kluczy skanu, duchy refu zamiast HEAD, braki refu zamiast HEAD, kafle bez liczby, strony sterty zamienione) dają czerwień.
+
 ## Testy
 `test/review-probes.test.ts`, ok. 0,2 s, i `test/tiles-measure.test.ts`, ok. 0,02 s:
 - na fixture: mebel przesunięty w jednym chunku daje różnicę z chunkiem, czytelnikiem i elementem;
 - czytelnik zależny od kolejności daje różnicę „kolejność wstecz”, a komórka pytana sama inaczej daje różnicę „chunk sam”;
 - wiersz bez kafla stykającego się daje brak, a granica zasięgu działa w obie strony (30 m czyta, 29,9 m nie);
 - na mapie: 0 braków, a wiersz `-1_-1` bez `0_-1` daje brak `krakowskie-0-0 → krakowskie-1-0`.
+- `lublin:pomiary` (`test/lublin-pomiary.test.ts`): mediana, odczyt wyjścia `ring:edge` i `scan:diff`, pary punktów `tiles:measure`, przebiegi sterty z `release` i bez, flagi, tabela z werdyktami i czasami pod ostrzeżeniem, miara z błędem w swoim wierszu.
 - `tiles:measure`: bajty warstw z indeksu, odczyt ducha zapisany tylko dla kafla spoza pamięci (i żaden po jego wejściu), tabela bez refu i z refem, uwagi o sesji, która padła, duchach, krokach stojących i kaflach dociągniętych.

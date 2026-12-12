@@ -2,6 +2,7 @@ import type { StreetPropItem } from "@seki/core";
 import type { PrismDef } from "../world/prism";
 import { bodyPrisms, distanceToPiece, furniturePrisms } from "./lublin/furniture";
 import { streetChunksNear, streetPiecesIn } from "./street-props";
+import { TileMemo, chunksOfIds, ownChunk } from "./lublin/tile-memo";
 
 /**
  * The game's solid street furniture (ADR-0050) bucketed by 16 m, for the content tables that
@@ -32,7 +33,7 @@ const radiusOf = (prisms: readonly PrismDef[]): number => {
  * pieces of the chunk standing in the cell (`streetPiecesIn`), each made alone, so a query reads the chunks round its
  * cells and no piece of theirs further off. Before, a cell made its chunks' every piece.
  */
-const chunkCells = new Map<string, { readonly map: readonly FurniturePiece[]; readonly body: readonly FurniturePiece[] }>();
+const chunkCells = new TileMemo<string, { readonly map: readonly FurniturePiece[]; readonly body: readonly FurniturePiece[] }>();
 const chunkCell = (id: string, cx: number, cz: number): { readonly map: readonly FurniturePiece[]; readonly body: readonly FurniturePiece[] } => {
   const key = `${id}@${cx}:${cz}`;
   const known = chunkCells.get(key);
@@ -59,7 +60,8 @@ const chunkCell = (id: string, cx: number, cz: number): { readonly map: readonly
     if (br > 0) body.push({ x: item.x, z: item.z, r: br, item, prisms: solid });
   }
   const cell = { map, body };
-  chunkCells.set(key, cell);
+  // Gone with the chunk's content (ADR-0115 B3c8b), made afresh once it is back.
+  chunkCells.set(key, cell, ownChunk(id));
   return cell;
 };
 
@@ -68,14 +70,14 @@ const chunkCell = (id: string, cx: number, cz: number): { readonly map: readonly
  * in its chunk's order, as the whole city's pass over its chunks filled it. A piece stands inside
  * its chunk's rectangle, so a chunk that does not meet the cell has none in it.
  */
-const merged = new Map<string, { readonly map: readonly FurniturePiece[]; readonly body: readonly FurniturePiece[] }>();
+const merged = new TileMemo<string, { readonly map: readonly FurniturePiece[]; readonly body: readonly FurniturePiece[] }>();
 const cellAt = (cx: number, cz: number): { readonly map: readonly FurniturePiece[]; readonly body: readonly FurniturePiece[] } => {
   const key = `${cx}:${cz}`;
   const known = merged.get(key);
   if (known) return known;
   const ids = streetChunksNear({ minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL });
   const cell = { map: ids.flatMap((id) => chunkCell(id, cx, cz).map), body: ids.flatMap((id) => chunkCell(id, cx, cz).body) };
-  merged.set(key, cell);
+  merged.set(key, cell, chunksOfIds(ids));
   return cell;
 };
 

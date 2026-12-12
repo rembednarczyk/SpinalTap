@@ -198,12 +198,13 @@ export interface DeckSource {
  * The ground over the bridges' decks and the flights hung off them (ADR-0053, G-255, G-274), from a source of the
  * bridges' decks. Everything per flight, per piece and per cell of the lookup is computed once, nothing kept when it
  * fails (k1498). Pattern: Strategy (GoF) for the source; the game's one instance is below. What it keeps of a tile goes
- * with it (ADR-0115 B3c8b): per flight and per piece by the tile's own objects (a tile back in brings new ones), per
- * cell once a chunk it read is no longer held.
+ * with it (ADR-0115 B3c8b): per flight by the tile's own objects (a tile back in brings new ones; a flight's parts read
+ * the baked decks and the raw terrain alone); per piece and per cell once a chunk it read is no longer held, as a
+ * bridge's piece reads the flights of the chunks round it, of other tiles too (v1667).
  */
 export class DeckGround {
   private readonly parts = new WeakMap<LublinFlightData, FlightParts>();
-  private readonly pieces = new WeakMap<LublinGroundData, readonly GroundDeck[]>();
+  private readonly pieces = new TileMemo<LublinGroundData, readonly GroundDeck[]>();
   private readonly around = new TileMemo<number, Around>();
   constructor(private readonly source: DeckSource) {}
 
@@ -243,20 +244,21 @@ export class DeckGround {
    * `heights`), over the valley, without the niches of the flights down beside it (`bridgePieces`, G-274): drawn and
    * walked alike. Per piece (B3c6d1e), so a cell reads the pieces reaching it alone.
    */
-  private piecesOf(g: LublinGroundData, deck: FlatPoints): readonly GroundDeck[] {
+  private piecesOf(c: LublinChunkData, g: LublinGroundData, deck: FlatPoints): readonly GroundDeck[] {
     let found = this.pieces.get(g);
     if (!found) {
       const d = deckOf(g.outline, deck, ...this.source.heights(g.outline));
       const pieces = this.bridgePieces(g.outline);
       found = pieces.length === 1 && pieces[0]!.length === d.ring.length ? [d] : pieces.map((ring) => ({ ...d, ring, box: boxOf(ring) }));
-      this.pieces.set(g, found);
+      // Made of its chunk and of the chunks whose flights `bridgePieces` cut it by (v1667): gone once one is no longer held.
+      this.pieces.set(g, found, [c, ...MAP_REACH.near(boxOfPairs(g.outline), FLIGHT_REACH)]);
     }
     return found;
   }
 
   /** A chunk's bridges' pieces whose outlines reach the box (all of them without one), in the order of its ground. */
   bridgeDecksOf(c: LublinChunkData, box?: Box): readonly GroundDeck[] {
-    return c.ground.flatMap((g) => (g.deck && (!box || touches(boxOfPairs(g.outline), box)) ? this.piecesOf(g, g.deck) : []));
+    return c.ground.flatMap((g) => (g.deck && (!box || touches(boxOfPairs(g.outline), box)) ? this.piecesOf(c, g, g.deck) : []));
   }
 
   private aroundAt(x: number, z: number): Around {

@@ -24,6 +24,7 @@ import { LUBLIN_STREET_PROPS } from "./lublin";
 import { anchors, bollardChains, chainSegments, distanceToPiece, dropChains, furnitureRadius } from "./lublin/furniture";
 import { DRINKER_SITES, drinkerWay } from "./contract-plans";
 import { lazy, lazyArray, lazyRecord } from "./lazy";
+import { TileMemo, ownChunk } from "./lublin/tile-memo";
 import { bakedSceneBlocks, surfaceBlocks } from "./scene-blocks";
 
 /**
@@ -259,9 +260,13 @@ export const chunkStreetProps = (chunks: readonly StreetChunk[], raw: Readonly<R
   const grid = new SpatialHash<string>(256);
   for (const c of chunks) grid.insert(c.id, c.bounds.minX, c.bounds.minZ, c.bounds.maxX, c.bounds.maxZ);
   const chunksNear = (b: Rect, reach: number): string[] => grid.query(b.minX - reach, b.minZ - reach, b.maxX + reach, b.maxZ + reach);
-  /** A chunk's raw pieces by their points, made the first time a query comes near it; each piece's chunk noted. */
-  const cells = new Map<string, SpatialHash<StreetPropItem>>();
-  const chunkOf = new Map<StreetPropItem, string>();
+  /**
+   * A chunk's raw pieces by their points, made the first time a query comes near it; each piece's chunk noted. Over the
+   * map tiles, what is made of a chunk's pieces goes with its content (ADR-0115 B3c8b): its cells and its whole list,
+   * made of the chunk, whose `CONTENT_REACH` row holds the pieces and the game round it.
+   */
+  const cells = new TileMemo<string, SpatialHash<StreetPropItem>>();
+  const chunkOf = new WeakMap<StreetPropItem, string>();
   const cellsOf = (id: string): SpatialHash<StreetPropItem> => {
     let h = cells.get(id);
     if (!h) {
@@ -271,7 +276,7 @@ export const chunkStreetProps = (chunks: readonly StreetChunk[], raw: Readonly<R
         h.insertPoint(i, i.x, i.z);
         chunkOf.set(i, id);
       }
-      cells.set(id, h);
+      cells.set(id, h, ownChunk(id));
     }
     return h;
   };
@@ -281,11 +286,17 @@ export const chunkStreetProps = (chunks: readonly StreetChunk[], raw: Readonly<R
     const b = { minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r };
     return chunksNear(b, 0).flatMap((id) => rawIn(id, b));
   };
+  // By the raw piece: a chunk's raw pieces are new once its content is made again (`LUBLIN_STREET_PROPS`, B3c8b1), as
+  // its cells are, so what a piece's tests kept goes with the piece.
   const memo = <T>(compute: (i: StreetPropItem) => T): ((i: StreetPropItem) => T) => {
-    const cache = new Map<StreetPropItem, T>();
+    const cache = new WeakMap<StreetPropItem, { readonly value: T }>();
     return (i) => {
-      if (!cache.has(i)) cache.set(i, compute(i));
-      return cache.get(i)!;
+      let known = cache.get(i);
+      if (!known) {
+        known = { value: compute(i) };
+        cache.set(i, known);
+      }
+      return known.value;
     };
   };
   const tested = new Set<string>();
@@ -310,13 +321,13 @@ export const chunkStreetProps = (chunks: readonly StreetChunk[], raw: Readonly<R
     return unhung(pieces, k);
   });
   const made = (list: readonly StreetPropItem[]): StreetPropItem[] => list.flatMap((i) => (kept(i) ? [piece(i)] : []));
-  const whole = new Map<string, readonly StreetPropItem[]>();
+  const whole = new TileMemo<string, readonly StreetPropItem[]>();
   const propsOf = (id: string): readonly StreetPropItem[] => {
     let out = whole.get(id);
     if (!out) {
       cellsOf(id);
       out = made(raw[id] ?? []);
-      whole.set(id, out);
+      whole.set(id, out, ownChunk(id));
     }
     return out;
   };
@@ -367,6 +378,7 @@ const STREET = lazy(() => chunkStreetProps(MAP_CHUNKS, LUBLIN_STREET_PROPS));
 export const WORLD_STREET_PROPS: Readonly<Record<string, readonly StreetPropItem[]>> = lazyRecord(
   MAP_CHUNKS.map((c) => c.id),
   (id) => STREET().propsOf(id),
+  true,
 );
 
 /**

@@ -20,6 +20,7 @@ import { BODY_RADIUS, WALKER_SIDE } from "./walker-size";
 import { SegmentGrid } from "./segment-grid";
 import { perTilePieces, trafficNet } from "./traffic-source";
 import { lazy } from "./lazy";
+import { TileMemo, chunksOfIds } from "./lublin/tile-memo";
 
 /**
  * Where the game needs the way clear of the map's barriers (ADR-0077 point 4): the import has cut
@@ -171,15 +172,15 @@ export const facadeDoorsOf = (street: StreetSource, cx: number, cz: number): Doo
     );
 };
 
-/** The game's facades' doors of a cell, on the first test in it. */
-const doorCells = new Map<number, readonly DoorWay[]>();
+/** The game's facades' doors of a cell, on the first test in it; gone once a chunk whose doors it took is no longer held (ADR-0115 B3c8b). */
+const doorCells = new TileMemo<number, readonly DoorWay[]>();
 const doorsAt = (cx: number, cz: number): readonly DoorWay[] => {
   // A number, not a string: a barrier's every sample asks (cells within ±32 km).
   const k = (cx + 2048) * 4096 + (cz + 2048);
   const known = doorCells.get(k);
   if (known) return known;
   const doors = facadeDoorsOf(GAME_STREET, cx, cz);
-  doorCells.set(k, doors);
+  doorCells.set(k, doors, chunksOfIds(GAME_STREET.chunksNear({ minX: cx * 16, maxX: (cx + 1) * 16, minZ: cz * 16, maxZ: (cz + 1) * 16 }, DOOR_REACH)));
   return doors;
 };
 
@@ -225,13 +226,14 @@ const CAR_REACH = LOT_QUERY_REACH;
  * A lot's parked cars by their centres in 16 m cells (`SpatialHash`), on the first barrier tested near it: a test visits the
  * few near it, in the lots near the point (`lotsNear`, ADR-0115 B3c4), so a barrier lays no tile's cars but its neighbours'.
  */
-const PARKED_GRIDS = new Map<ParkingLot, SpatialHash<ParkedCar>>();
+const PARKED_GRIDS = new TileMemo<ParkingLot, SpatialHash<ParkedCar>>();
 const parkedGrid = (lot: ParkingLot): SpatialHash<ParkedCar> => {
   let grid = PARKED_GRIDS.get(lot);
   if (!grid) {
     grid = new SpatialHash<ParkedCar>(16);
     for (const c of parkedCarsInLot(lot)) grid.insertPoint(c, c.x, c.z);
-    PARKED_GRIDS.set(lot, grid);
+    // Made of the lot's chunks, as its cars are (`LOT_CARS`, ADR-0115 B3c8b).
+    PARKED_GRIDS.set(lot, grid, lot.chunks);
   }
   return grid;
 };
@@ -262,15 +264,17 @@ const FOOTPRINT: Readonly<Partial<Record<StreetPropItem["prop"], { readonly hx: 
 };
 
 /** Those pieces of a 16 m cell, from the chunks it meets, on first use (ADR-0115): a piece stands in its chunk's rectangle. */
-const footprintCells = new Map<string, readonly StreetPropItem[]>();
+const footprintCells = new TileMemo<string, readonly StreetPropItem[]>();
 const footprintsAt = (cx: number, cz: number): readonly StreetPropItem[] => {
   const k = `${cx}:${cz}`;
   const known = footprintCells.get(k);
   if (known) return known;
   const cell = { minX: cx * 16, maxX: (cx + 1) * 16, minZ: cz * 16, maxZ: (cz + 1) * 16 };
   // The pieces of the cell alone (ADR-0115 B3c6d1e step 3), by the cell of their point.
-  const out = streetChunksNear(cell).flatMap((id) => streetPiecesIn(id, cell).filter((i) => FOOTPRINT[i.prop] && Math.floor(i.x / 16) === cx && Math.floor(i.z / 16) === cz));
-  footprintCells.set(k, out);
+  const ids = streetChunksNear(cell);
+  const out = ids.flatMap((id) => streetPiecesIn(id, cell).filter((i) => FOOTPRINT[i.prop] && Math.floor(i.x / 16) === cx && Math.floor(i.z / 16) === cz));
+  // Gone once one of the chunks it read is no longer held (ADR-0115 B3c8b).
+  footprintCells.set(k, out, chunksOfIds(ids));
   return out;
 };
 

@@ -1,6 +1,7 @@
 import { lazy, lazyArray } from "../lazy";
 import { type Box, chunkReach, perChunk } from "./chunk-reach";
-import { MAP_CHUNKS } from "./map-chunks";
+import { TileMemo } from "./tile-memo";
+import { MAP_CHUNKS, MAP_REACH } from "./map-chunks";
 import { LUBLIN_MAP_CHUNKS } from "./map-table";
 import { JOIN, type Placed, type Pt, type RoadChain, type StreetUse, byPlace, chainsOfGroups, groupsOf, piecesOf, placedChains } from "./road-chains";
 import type { LublinChunkData, LublinMapChunkData } from "./types";
@@ -61,12 +62,17 @@ export const streetChainsOf = (chunks: readonly LublinChunkData[], layer: readon
   });
   const reachOf = (name: string): readonly (readonly [LublinChunkData, number])[] =>
     (name ? (named().get(name) ?? []) : chunks.map((_, i) => i)).map((i) => [chunks[i]!, i] as const);
-  const streets = new Map<string, readonly Placed[]>();
+  /**
+   * Each street, made of the chunks listing its name: gone once one of them is no longer held (ADR-0115 B3c8b), joined
+   * afresh once they are back. A chunk's chains likewise, made of its streets' chunks.
+   */
+  const streets = new TileMemo<string, readonly Placed[]>();
   const street = (name: string): readonly Placed[] => {
     let found = streets.get(name);
     if (!found) {
-      found = chainsOfGroups(groupsOf(reachOf(name), ownPieces, name));
-      streets.set(name, found);
+      const reach = reachOf(name);
+      found = chainsOfGroups(groupsOf(reach, ownPieces, name));
+      streets.set(name, found, reach.map(([c]) => c));
     }
     return found;
   };
@@ -84,13 +90,17 @@ export const streetChainsOf = (chunks: readonly LublinChunkData[], layer: readon
       .flatMap(street)
       .sort(byPlace)
       .map((p) => p.chain);
-  const own = new Map<LublinChunkData, readonly RoadChain[]>();
+  const own = new TileMemo<LublinChunkData, readonly RoadChain[]>();
   const index = chunkReach(chunks);
   return {
     all: () => ofChunks(chunks),
     of: (c) => {
-      if (!own.has(c)) own.set(c, ofChunks([c]));
-      return own.get(c)!;
+      let found = own.get(c);
+      if (!found) {
+        found = ofChunks([c]);
+        own.set(c, found, [c, ...new Set(found.flatMap((r) => reachOf(r.name).map(([k]) => k)))]);
+      }
+      return found;
     },
     among: ofChunks,
     near: (box, reach) => ofChunks(index.near(box, reach + JOIN)),
@@ -119,5 +129,13 @@ export const chainsAmong = (cs: readonly LublinChunkData[]): RoadChain[] => STRE
 
 /** The chains with a point within `reach` of the box (and maybe a few more), in `ROAD_CHAINS`' order. */
 export const chainsNear = (box: Box, reach: number): RoadChain[] => STREET_CHAINS.near(box, reach);
+
+/**
+ * The chunks `chainsNear` reads (ADR-0115 B3c8b): those whose streets it looks at round the box, and the chunks of each
+ * street it gives, what a value made of its chains is made of.
+ */
+export const chainsNearReads = (box: Box, reach: number, chains: readonly RoadChain[]): LublinChunkData[] => [
+  ...new Set([...MAP_REACH.near(box, reach + JOIN), ...chains.flatMap((c) => STREET_CHAINS.reach(c.name))]),
+];
 
 export { CARRIAGEWAY, onRoad, surfaceLiftAt, surfaceLiftIn, surfacesAt, waterSurfaceAt } from "./surfaces";

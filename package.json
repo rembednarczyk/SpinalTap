@@ -42,6 +42,7 @@
     "shots:compare": "node tools/shots/src/compare.ts",
     "shots:palette": "node tools/shots/src/palette-cli.ts",
     "bench:ab": "node tools/bench-ab/src/bench.ts",
+    "bench:memo": "node tools/bench-ab/src/memo.ts",
     "test:rerun": "node tools/test-rerun/src/rerun.ts",
     "test:related": "node tools/test-related/src/related.ts",
     "test-time:refresh": "node tools/test-time/src/refresh.ts",
@@ -58,11 +59,16 @@
     "reach:equal": "node tools/review-probes/src/reach-equal.ts",
     "ring:edge": "node tools/review-probes/src/ring-edge.ts",
     "tiles:measure": "node tools/review-probes/src/tiles-measure.ts",
+    "lublin:pomiary": "node tools/review-probes/src/lublin-pomiary.ts",
     "mapa:index": "python3 -I tools/mapa/index.py",
     "rej:index": "python3 -I tools/rejestry/rej.py index",
     "gates": "node tools/gates/src/gates.ts",
     "kontekst": "python3 -I tools/kontekst/kontekst.py",
-    "car:probe": "node tools/car-probes/src/car-probe-cli.ts"
+    "oddaj": "bash tools/orkiestracja/oddaj.sh",
+    "scal": "bash tools/orkiestracja/scal.sh",
+    "car:probe": "node tools/car-probes/src/car-probe-cli.ts",
+    "mutate": "node tools/dowod/src/mutate.ts",
+    "dowod": "node tools/dowod/src/dowod.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

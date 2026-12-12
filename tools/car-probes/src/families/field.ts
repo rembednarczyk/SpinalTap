@@ -7,7 +7,7 @@
  * whole floor, which sees a block between its rows: G-1254, ADR-0120 E1), the lowest up and the up at the end.
  * `field64`: the same over 64 offsets (an 8 × 8 grid over the field's cell, ADR-0120 E2), by its name alone.
  */
-import { type Case, CARS, DT, type Family, type Metric, type Row, axes, median, round, stateHash } from "../family.ts";
+import { type Case, CARS, DT, type Family, type Headline, type Metric, type Row, axes, median, round, stateHash } from "../family.ts";
 import type { CarGround, SimModules, VehicleModel } from "../sim-modules.ts";
 
 interface FieldCase extends Case {
@@ -90,20 +90,35 @@ const run = (m: SimModules, c: FieldCase): Row => {
   return { key: c.key, v, hash: stateHash(car) };
 };
 
-const summary = (rows: readonly Row[]): Metric[] => {
+/** Rounding of the rows' metres (3-4 digits): a jump or a floor deeper by less is not worse. */
+const MM = 1e-3;
+
+/** The verdict's numbers (`Family.headline`, lower better), the floor read as `bodyUnder` reads it. */
+const headline = (rows: readonly Row[]): Headline[] => {
   const sum = (k: string) => rows.reduce((a, r) => a + (r.v[k] as number), 0);
   const max = (k: string) => Math.max(0, ...rows.map((r) => r.v[k] as number));
   return [
     { label: "obroty na koła (razem)", value: sum("turns") },
-    { label: "największy skok pozycji w kroku (m)", value: max("jump") },
+    { label: "największy skok pozycji w kroku (m)", value: max("jump"), tol: MM },
     { label: "przebiegi ze skokiem > 0,5 m", value: rows.filter((r) => (r.v.jump as number) > 0.5).length },
     { label: "kroki z wypchnięciem > 5 cm", value: sum("kicks") },
-    { label: "najgłębiej podłoga w bloku, bodyUnder (m)", value: max("deep") },
-    { label: "kroki z podłogą > 2 cm w bloku, bodyUnder", value: sum("deepSteps") },
+    { label: "najgłębiej podłoga w bloku (m)", value: max("deep"), tol: MM },
+    { label: "kroki z podłogą > 2 cm w bloku", value: sum("deepSteps") },
+    { label: "przebiegi leżące na końcu (up < 0,5)", value: rows.filter((r) => (r.v.endUp as number) < 0.5).length },
+  ];
+};
+
+/** The family's table: the verdict's numbers and the floor read over its whole outline (`floorUnder`, ADR-0120 E1). */
+const summary = (rows: readonly Row[]): Metric[] => {
+  const sum = (k: string) => rows.reduce((a, r) => a + (r.v[k] as number), 0);
+  const max = (k: string) => Math.max(0, ...rows.map((r) => r.v[k] as number));
+  const head = headline(rows);
+  return [
+    ...head.slice(0, -1),
     { label: "najgłębiej podłoga w bloku, floorUnder (m)", value: max("floor") },
     { label: "kroki z podłogą > 2 cm w bloku, floorUnder", value: sum("floorSteps") },
     { label: "mediana najgłębszej podłogi, floorUnder (m)", value: median(rows.map((r) => r.v.floor as number)) },
-    { label: "przebiegi leżące na końcu (up < 0,5)", value: rows.filter((r) => (r.v.endUp as number) < 0.5).length },
+    head.at(-1)!,
   ];
 };
 
@@ -112,6 +127,7 @@ const fieldOf = (name: string, offsets: readonly (readonly [number, number])[]):
   cases: casesOf(offsets),
   run,
   summary,
+  headline,
   outcome: (r) => ((r.v.endUp as number) < 0.5 ? "leży" : (r.v.jump as number) > 0.5 ? "skok" : "–"),
   shown: ["jump", "kicks", "turns", "floor", "deep"],
 });

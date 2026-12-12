@@ -4,6 +4,7 @@ Każdy agent czyta ten rdzeń na starcie i stosuje go w całości. Brief podaje 
 
 Sekcje kroków czytasz dopiero przy kroku (ADR-0121 (b)) i obowiązują tak samo:
 - `docs/agenci-kroki/bramki.md`: bramki, testy, dowód, ciężkie zadania, scalanie main, skan;
+- `docs/agenci-kroki/dowod.md`: `pnpm dowod` i `pnpm mutate`, format pliku mutacji;
 - `docs/agenci-kroki/pomiary.md`: narzędzia pomiarów i sond, przegląd mapy;
 - `docs/agenci-kroki/zrzuty.md`: zrzuty i zmiana wyglądu;
 - `docs/agenci-kroki/rejestry.md`: wpisy rejestrów, `rej.py`;

@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+# Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
+#
+#   tools/orkiestracja/oddaj.sh [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+#
+# Kroki w <worktree> (gałąź agenta):
+#  1. git fetch origin main i, gdy gałąź nie ma origin/main, `git merge origin/main` z wiadomością
+#     „chore: scalenie main do <gałąź>” i stopką; konflikt: scalenie zostaje otwarte (MERGE_MSG ma już
+#     stopkę), lista plików, kod 3;
+#  2. `python3 -I tools/rejestry/rej.py index`; zmieniony indeks idzie osobnym commitem ze stopką;
+#  3. `git push -u origin HEAD:<gałąź>`, do 4 ponowień (2, 4, 8, 16 s); odrzucenie (non-fast-forward) bez ponowień;
+#  4. PR przez `gh api repos/<repo>/pulls` (title, head, base=main, body z pliku); otwarty PR tej gałęzi
+#     zostaje, nowego nie zakłada.
+# Wynik (stdout, jedna linia): `oddaj: PR #<n> sha <pełny sha> gałąź <gałąź> (…)`.
+#
+# Stopka (dwie linie atrybucji z instrukcji sesji) nie leży w repo: `--stopka <plik>` albo zmienna
+# ORKIESTRACJA_STOPKA. --dry-run robi kroki lokalne (scalenie, indeks, commity), a push i POST tylko wypisuje.
+# Kody: 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba.
+# Bez force-push, amend, --no-verify i stash.
+set -euo pipefail
+NAZWA=oddaj
+. "$(dirname "${BASH_SOURCE[0]}")/wspolne.sh"
+
+DRY_RUN=0
+stopka="${ORKIESTRACJA_STOPKA:-}"
+args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dry-run) DRY_RUN=1 ;;
+    --stopka) [ $# -ge 2 ] || { echo "oddaj: --stopka bez pliku" >&2; exit 2; }; stopka=$(cat -- "$2"); shift ;;
+    -*) echo "oddaj: nieznana opcja $1" >&2; exit 2 ;;
+    *) args+=("$1") ;;
+  esac
+  shift
+done
+if [ "${#args[@]}" -ne 3 ]; then
+  echo "użycie: oddaj.sh [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>" >&2
+  exit 2
+fi
+wt="${args[0]}" title="${args[1]}" body="${args[2]}"
+body=$(cd "$(dirname -- "$body")" && pwd)/$(basename -- "$body")
+[ -d "$wt" ] || { echo "oddaj: brak worktree $wt" >&2; exit 2; }
+[ -s "$body" ] || { echo "oddaj: pusty albo brak pliku opisu $body" >&2; exit 2; }
+stopka=$(printf '%s' "$stopka" | sed -e '/^[[:space:]]*$/d')
+[ -n "$stopka" ] || { echo "oddaj: brak stopki (--stopka <plik> albo ORKIESTRACJA_STOPKA)" >&2; exit 2; }
+
+g() { git -C "$wt" "$@"; }
+branch=$(g rev-parse --abbrev-ref HEAD)
+case "$branch" in HEAD | main) echo "oddaj: $wt nie stoi na gałęzi roboczej (teraz: $branch)" >&2; exit 2 ;; esac
+if g rev-parse -q --verify MERGE_HEAD >/dev/null; then
+  echo "oddaj: w $wt trwa scalenie; rozwiąż konflikty, git add, git commit --no-edit, potem ponów" >&2
+  exit 2
+fi
+if [ -n "$(g status --porcelain --untracked-files=no)" ]; then
+  echo "oddaj: $wt ma niezacommitowane zmiany" >&2
+  exit 2
+fi
+repo=$(repo_of "$wt") || exit 2
+
+# 1. Scalenie main ze stopką.
+g fetch -q origin main
+merged="nie trzeba"
+if ! g merge-base --is-ancestor origin/main HEAD; then
+  if ! g merge -q origin/main -m "chore: scalenie main do $branch" -m "$stopka" >/dev/null 2>&1; then
+    conflicts=$(g diff --name-only --diff-filter=U)
+    if [ -z "$conflicts" ]; then
+      echo "oddaj: scalenie origin/main nie powiodło się bez konfliktu w plikach; sprawdź git status w $wt" >&2
+      exit 3
+    fi
+    # Wiadomość bez listy „# Conflicts”, którą `git commit --no-edit` zostawiłby w treści.
+    mm=$(cd "$wt" && realpath -m "$(git rev-parse --git-path MERGE_MSG)")
+    printf 'chore: scalenie main do %s\n\n%s\n' "$branch" "$stopka" >"$mm"
+    echo "oddaj: konflikt przy scaleniu origin/main do $branch, scalenie zostaje otwarte w $wt:" >&2
+    printf '%s\n' "$conflicts" | sed 's/^/  /' >&2
+    echo "  rozwiąż, git add, git commit --no-edit (wiadomość ze stopką jest w MERGE_MSG), potem ponów oddaj" >&2
+    exit 3
+  fi
+  merged="tak"
+fi
+
+# 2. Indeks rejestrów.
+index="bez zmian"
+if ! (cd "$wt" && python3 -I tools/rejestry/rej.py index >/dev/null); then
+  echo "oddaj: rej.py index padł w $wt" >&2
+  exit 4
+fi
+if [ -n "$(g status --porcelain -- docs/rejestry-indeks.md)" ]; then
+  g add -- docs/rejestry-indeks.md
+  g commit -q -m "docs: indeks rejestrów po scaleniu main" -m "$stopka"
+  index="commit"
+fi
+sha=$(g rev-parse HEAD)
+
+# 3. Push z ponowieniem przy błędzie sieci.
+pushed=0
+[ "$DRY_RUN" = 0 ] || { zdalnie git -C "$wt" push -q -u origin "HEAD:$branch"; pushed=1; }
+for n in 0 1 2 3 4; do
+  [ "$pushed" = 0 ] || break
+  [ "$n" -eq 0 ] || { echo "oddaj: push nieudany, ponowienie $n z 4" >&2; przerwa "$n"; }
+  if out=$(git -C "$wt" push -q -u origin "HEAD:$branch" 2>&1); then
+    pushed=1
+    break
+  fi
+  printf '%s\n' "$out" >&2
+  if grep -qiE 'rejected|non-fast-forward|protected branch|permission' <<<"$out"; then
+    echo "oddaj: push odrzucony (nie błąd sieci), bez ponowień" >&2
+    exit 5
+  fi
+done
+[ "$pushed" = 1 ] || { echo "oddaj: push nieudany po 4 ponowieniach" >&2; exit 5; }
+
+# 4. PR: istniejący otwarty albo nowy.
+owner=${repo%%/*}
+pr=$(gh api "repos/$repo/pulls?head=$owner:$branch&state=open" --jq '.[0].number // empty') || {
+  echo "oddaj: gh api nie odczytał PR-ów gałęzi $branch" >&2
+  exit 6
+}
+how="istniejący"
+if [ -z "$pr" ]; then
+  how="nowy"
+  if [ "$DRY_RUN" = 1 ]; then
+    zdalnie gh api "repos/$repo/pulls" -f "title=$title" -f "head=$branch" -f base=main -F "body=@$body" --jq .number
+    pr="(dry-run)"
+  else
+    pr=$(gh api "repos/$repo/pulls" -f "title=$title" -f "head=$branch" -f base=main -F "body=@$body" --jq .number) || {
+      echo "oddaj: gh api nie założył PR-a dla $branch" >&2
+      exit 6
+    }
+  fi
+fi
+echo "oddaj: PR #$pr sha $sha gałąź $branch (PR $how; scalenie main: $merged; indeks: $index)"

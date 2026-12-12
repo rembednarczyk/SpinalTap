@@ -62,7 +62,8 @@ export const createCrowdSystem = (): System => {
           resident.delete(chunk.id);
           return;
         }
-        if (!CROWD_CHUNKS[chunk.id]) return;
+        // A chunk out of the stream is peopled, so it had its crowd: its tile may have left with it (ADR-0115 B3c8b), not read.
+        if (loaded && !CROWD_CHUNKS[chunk.id]) return;
         const fresh = loaded && !resident.has(chunk.id);
         if (loaded) resident.add(chunk.id);
         else resident.delete(chunk.id);
