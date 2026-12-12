@@ -27,6 +27,7 @@ Siedem narzędzi, każde z testem w `tools/<nazwa>/test`, wynik w JSON i krótki
 - **P5 `tools/orkiestracja/oddaj.sh` i `scal.sh`**: `oddaj <worktree> <tytuł> <plik-opisu>` scala main ze stopką z CLAUDE.md, puszcza `rej.py index`, pushuje i otwiera PR przez `gh api` REST; `scal <PR>` sprawdza CI na bieżącym head (wszystko success albo skipped), sprawdza, czy main ruszył w sim, engine, app od scalenia, scala squash z pełnym sha, usuwa worktree i gałęzie. Żaden skrypt nie robi force-push, amend ani `--no-verify`.
 - **P6 hook sondy kontekstu**: po zakończeniu agenta (`SubagentStop` w `.claude/settings.json`) `tools/kontekst` dopisuje jedną linię (agent, czytane na starcie, budżet, flagi) do pliku w `~/.claude/` (poza repo); błąd sondy nie blokuje.
 - **P7 `pnpm bench:memo`** (`tools/bench-ab`): mikrobenchmarki gorących pamięci treści (`perChunk`, komórki, `CROWD_CHUNKS`, `WORLD_STREET_PROPS`, leniwe punkty, `footGroundAt`, `furnitureNear`) HEAD wobec `ref`, mediana z 5 przebiegów, tabela ns na wywołanie.
+- **P8 czas ciężkich przebiegów** (`tools/heavy.sh`, dopisek 12.12, decyzja użytkownika): (a) zamek `seki-heavy` zapisuje do `/tmp/seki-heavy-wait.log` drugą linię po zakończeniu zadania (`ran=<s> rc=<kod>`), obok linii startu z `wait=`; kod 200 z polecenia zamieniany na 201, bo 200 oznacza dla pętli zajęte miejsce. Kopię poza repo (`/home/user/bin/seki-heavy`) orkiestrator podmienia po scaleniu. (b) Po dniu pomiaru: pamięć wyników dla przebiegów powtarzanych na tym samym kodzie (`pnpm build`, kontrola hashy, bazy `car:probe --ref` dla jednego sha main), tylko jeśli pomiar pokaże, że zjadają znaczną część czasu; decyzja na liczbach, osobnym PR-em z testem.
 
 ## Etapy
 
@@ -39,6 +40,7 @@ Każdy osobnym PR-em, równolegle (pliki rozłączne poza `package.json`: przy k
 | E3 | P3 + P4 | `tools/dowod` (nowy) | feature-builder |
 | E4 | P5 + P6 | `tools/orkiestracja` (nowy), `.claude/settings.json` | feature-builder |
 | E5 | P7 | `tools/bench-ab` | feature-builder |
+| E6 | P8 (a), potem (b) po pomiarze | `tools/heavy.sh` | orkiestrator (a), feature-builder (b) |
 
 Po scaleniu każdego etapu: wpis w `docs/agenci-kroki/` (kiedy wołać narzędzie) i zmiana briefów orkiestratora (`.claude/agents/orchestrator.md`, „Szablon briefu”: zamiast list komend jedno narzędzie).
 
