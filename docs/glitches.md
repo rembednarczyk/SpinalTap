@@ -3053,9 +3053,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1223 Potrącony zsuwający się w ślizgu z krawędzi dachu spada skokowo w jednym kroku zamiast lotu
 - Ważność: S4 · Zasięg: dach pawilonu Shinsekai A (65,5; 28,4), daszek w Alchemii (415; 25), rzuty 90 km/h somersault (także na main)
 - Opis: Z G-1220 (#1586): ciało w ślizgu przy krawędzi dachu spada w jednym kroku na niższą podłogę bez fazy lotu; odcinek toru między próbkami tnie róg bryły. Zastane na main.
-- Status: zgłoszone
+- Status: w PR (fix/g1223-spadek-z-krawedzi, 1d4798a0); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty 65,5,28,4 a7 i 415,25 a4, 90 km/h somersault, ziarno 207: spadek z krawędzi jako lot, najwyżej 0,5 m w dół na krok
+- Z naprawy (1d4798a0): ślizg nie miał przejścia z powrotem w lot (p.y = floor + LYING po pierwszym lądowaniu). Teraz zejście głębsze niż DROP = 2*LYING (0,3 m) odrywa ciało od krawędzi, leci ono pod grawitacją i ląduje jak z lotu (impuls tarcia Searle'a). Rzuty z rejestru (ziarna 203, 207, 208): spadek na próbkę 3,08-3,25 -> 0,25-0,35 m. Sondy: spadki > 0,5 m na próbkę Alchemia r1 14 -> 0, r2 98 -> 7 (reszta to szybki ślizg po schodach, bez krawędzi), Shinsekai A 21 -> 0, Zamek 12 -> 0; ciosy w ścianę rosną w 54 rzutach (lot z krawędzi bez tarcia, ryzyko do +9,65 pp), maleją w 15; do decyzji, bo brief stawiał ciosy bez wzrostu.
 
 ### G-1224 Ragdoll bierze wyrzut z ostatniego ciosu części auta zamiast z launchT, więc obrót w locie zaczyna się za wcześnie
 - Ważność: S4 · Zasięg: rzuty z niesieniem skróconym przez ścianę (#1586), obrót ok. 0,1-0,3 s za wcześnie
@@ -3217,6 +3218,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty sondy g1222-sillthrows przy (-4,19; 11,05), ziarna 1..3: zsunięcie z wąskiego wierzchu bez punktu toru w bryle i bez ciosu ze ściany
+
+### G-1253 Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią z ciosem z wypchnięcia
+- Ważność: S4 · Zasięg: szczeliny 0,05-0,3 m między bryłami tej samej wysokości (np. pary budynków z G-452); układ syntetyczny: 20/180 rzutów przy 0,05 m, 24/180 przy 0,30 m
+- Opis: Z v1638 (G-1222): strikeWorld.floor liczy podłogę w punkcie środka ciała, więc nad szczeliną 5 cm między dwoma podestami 0,6 m daje ziemię; ciało w ślizgu wpada w szczelinę i wall wypycha je z ciosem do ok. 4,8 m/s. Zastane na main 6e62576a, tak samo na HEAD G-1222. Rodzina G-1252.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzuty przez szczelinę 0,05 m między podestami 0,6 m poza sklepieniem, ziarna 1..3: spoczynek na podeście, bez ciosu ze ściany
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
