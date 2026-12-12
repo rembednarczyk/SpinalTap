@@ -233,6 +233,47 @@ describe("an overturned car (G-1158, the user's decision of 6.12)", () => {
     expect(car.rightings).toBeUndefined();
   });
 
+  it("jolted now and then as it lies, it turns back within its wait and a second of coming to rest, not later (G-1236)", () => {
+    // Perched on a ledge's edge, a van's stick-slip (0.5-0.8 m/s for a step or a few) set its seconds
+    // lain back to nothing 2.8 s into its wait: it lay 5 s longer. A jolt here: a wheel's spring kicks
+    // it 2 cm up off its roof, a step or two over `STILL`; jolted under its wait, it never turned.
+    // The seeds: the jolts 0.5, 0.7 and 0.9 s apart.
+    const waited = [0.5, 0.7, 0.9].map((every) => {
+      const car = newCar("sedan", 0, 1.5, 0, 0);
+      car.q = rolled(Math.PI);
+      let rest = Infinity;
+      for (let i = 0; i < 60 * 12; i++) {
+        const t = i * DT;
+        if (rest === Infinity && car.overturned !== undefined && t > 0.5) rest = t;
+        if (t > rest && Math.round((t - rest) / DT) % Math.round(every / DT) === 0) car.vel = add(car.vel, v3(0, 0.6, 0));
+        driveCar(car, null, flat, DT);
+        if (car.righting) return t - rest;
+      }
+      return Infinity;
+    });
+    const median = [...waited].sort((a, b) => a - b)[1]!;
+    expect(median, waited.map((s) => s.toFixed(2)).join(", ")).toBeGreaterThan(RIGHTING.wait);
+    expect(median, waited.map((s) => s.toFixed(2)).join(", ")).toBeLessThan(RIGHTING.wait + 1);
+  });
+
+  it("a car that stood still on its wheels as long as it takes to fall asleep has forgotten its wait: it lies the whole of it anew (G-1236)", () => {
+    // The most it counts lying: its wait and its search for a spot (`SWEEP.reads` over `perStep`, 24 steps).
+    const car = newCar("sedan", 0, 0, 0, 0);
+    car.overturned = RIGHTING.wait + 0.4;
+    for (let i = 0; i < 60 && !car.asleep; i++) driveCar(car, null, flat, DT);
+    expect(car.overturned).toBeUndefined();
+    // Thrown onto its roof again, it waits its whole wait.
+    car.asleep = false;
+    car.q = rolled(Math.PI);
+    car.pos = add(car.pos, v3(0, 1.5, 0));
+    let began = Infinity;
+    for (let i = 0; i < 60 * 8 && began === Infinity; i++) {
+      driveCar(car, null, flat, DT);
+      if (car.righting) began = i * DT;
+    }
+    expect(began).toBeGreaterThan(RIGHTING.wait);
+  });
+
   it("stays upright on its wheels: a car standing never starts a turn", () => {
     const car = newCar("sedan", 0, 0, 0, 0.3);
     for (let i = 0; i < 60 * 5; i++) driveCar(car, null, ramp, DT);
