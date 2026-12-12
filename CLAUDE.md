@@ -73,7 +73,7 @@ Zmiana w cudzym obszarze idzie przez zmianę kontraktu (port, typ zdarzenia, kom
 
 ## Topografia Lublina
 - Miasto ma się zgadzać z prawdziwym Lublinem (OSM i NMT, ADR-0042). Cyberpunkowa warstwa leży na nim, nie zastępuje go.
-- Każde odstępstwo jest w `docs/topografia.md`: celowe z powodem, niezamierzone ze zgłoszeniem glitcha. Zmiana importu, treści `lublin`, scen, terenu albo rozstawienia w `mapcity` przechodzi przegląd agenta `topography-curator`.
+- Każde odstępstwo jest w `docs/topografia.md`: celowe z powodem, niezamierzone ze zgłoszeniem glitcha. Zmiana importu, danych mapy, kafli, scen, terenu, rozstawienia w `mapcity` albo pierścienia kafli (`CONTENT_REACH`) przechodzi przegląd agenta `topography-curator`. Refaktoryzacja treści `lublin` z grą równą main co do bitu i bez zmian kafli, danych i pierścienia idzie bez kuratora: weryfikator odpowiada na jego pytania z briefu (decyzja 12.12).
 - Skan `tools/glitch-scan/test/glitch-scan.test.ts` znajduje znane rodzaje glitchy w całym mieście i porównuje ich miejsca z bazą `tools/glitch-scan/test/baseline/` (lista znanych miejsc, #493): każde nowe miejsce to czerwony test, nawet gdy suma spada. Poprawka usuwa miejsca z bazy (`pnpm scan:update`) w tym samym commicie; dodanie miejsca tylko świadomie (`GLITCH_BASELINE=accept`) z uzasadnieniem w commicie. `pnpm scan:diff origin/main report` pokazuje przybyłe i ubyłe. Nowy policzalny rodzaj dostaje kontrolę w skanie.
 - Poprawka glitcha: test pada bez niej i przechodzi z nią, jeden glitch na commit.
 
