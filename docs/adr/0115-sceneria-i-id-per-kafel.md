@@ -3503,6 +3503,58 @@ Punkt (−1540, −380) nie czerwienieje na mutacji pierścienia (żaden zabytek
 - B3c8 (zwalnianie kafli): nowe pamięci do unieważnienia: wysokość leniwa każdego rekwizytu sceny (`lazyHeight` i `lazyPlace` w `placedLater`, `koi-back.ts`, `district-kanal.ts`; pamięć w obiekcie rekwizytu), komórki pasków (`CELLS` w `crowd-kerb-parks.ts`), `stripsListed` (`perChunk`) i pudełka pasków (`STRIPS`, `WeakMap` po surowym parkingu); dalej `MAP_GAME_PROPS` i `SCENE_PROPS`. Wysokość rekwizytu zależy od terenu chunków pod nim (`groundReads`), więc unieważnienie idzie po wierszach `CONTENT_REACH` odwrotnie.
 - Największe zasięgi treści chunka po kroku 6: auta 290 m od chunka (działka kafla, decyzja 4.12), bariery 220 m (teren drugim skokiem), miejsca tłumu i siedziska 150 m (wysokości aktorów i aktywności przy pierwszym odczycie listy).
 
+#### Wykonanie (B3c6d3, 12.12)
+
+Gra startuje z częścią miasta. `boot.ts` otwiera kafle wokół punktu startu nowej gry (`openMapTiles(port, MAP_BOOT_AT)`, tło tytułu), a sesja dostaje `MapTileStream` nad tymi kaflami. Podgląd mapy i galeria (`?lublin-preview`, `?props-gallery`) dalej biorą całe miasto. Bez kafli (testy, narzędzia) sesja działa jak dotąd, nad całym miastem.
+
+**Strumień kafli (`tile-stream.ts`).** Nie ma własnego pierścienia. Brakujące kafle to `MapTileRegistry.wanted` i `TrafficRing.wanted` z treścią, czyli te same pierścienie, od których startuje `openMapTiles`. Dla wczytania dochodzą kafle rozdziałów śpiących z zapisu (`savedChunks`, niżej).
+- `pump(at)`: raz na klatkę prosi o brakujące kafle wokół gracza (albo pasażera metra), najbliższe najpierw, każdy raz, bez czekania.
+- `ready(at)`: pętla sesji robi krok tylko wtedy, gdy wszystko wokół punktu jest w pamięci. Inaczej trzyma krok i synchronizację rysowania (jak „block on slow streaming” w World Partition).
+- `bring(at)`: nowa gra i wczytanie czekają za ekranem ładowania na etapie „Mapa” (`LoadingController.bringTiles`). Kafel, który nie przyszedł, ekran nazywa, z przyciskiem ponowienia i powrotu do menu.
+- Bilet metra jedzie dopiero, gdy kafle wokół stacji docelowej są w pamięci, bo przejazd stawia gracza na peronie w tym samym kroku.
+- Debug API ma `tilesAt(x, z)`. `teleport` z e2e czeka na nie, a `jump` nie musi, bo kafli nikt jeszcze nie zwalnia (B3c8).
+
+**Rejestr i ruch.**
+- `MapTileRegistry.wanted`: histereza trzyma kafel, który jest w pamięci w promieniu zdjęcia, ale nigdy nie dociąga nowego. Przedtem wiersze `CONTENT_REACH` kafli z promienia zdjęcia dociągały kafle: przy (2300; 240) po rozruchu `toEnter` chciał 0_0 i 0_-1, czyli strumień miałby własny, większy pierścień.
+- `TrafficLayers.toEnter`: bez `whole`. Histereza całej trasy trzyma warstwy, które są w pamięci, ale nie wciąga nowych. Przy QUAY po rozruchu `toEnter` chciał 2_2.
+- `holds(x, z)`: kafel chunka pod punktem i cały jego wiersz w pamięci. Czytają to HUD przestępstw (znacznik spoza kafli stoi na punkcie, o który pytano, `pointAnchor`, bez wysokości) i strony siatki GPS (strona nad chunkiem spoza kafli czeka). Wejścia metra maluje się do siatki tylko z chunków, których dotyka okno.
+- `missingAt(x, z)` jako `LublinTables.missing` (k1639, k1640): pierwszy odczyt punktu leniwego (`lazyHeight`, `lazyPlace`, a przez nie `placedLater`, `onGround`, `facadeNeon`, `ground`) nad kaflem w pamięci rzuca błąd z nazwą kafla, gdy brakuje kafla z wiersza `CONTENT_REACH`. Nic się przy tym nie zapamiętuje. Nad kaflem spoza pamięci każdy odczyt treści i tak zatrzymuje duch. Punkty W-3 leżą nad chunkiem nabrzeża, ale ich wysokość idzie z pieczonego terenu W-3, więc ich ten strażnik nie zatrzymuje. Strażnik siedzi w pełnomocniku punktu, a nie w `groundY`, bo treść kafla legalnie czyta teren kafla z wiersza, którego własny wiersz nie jest w pamięci.
+- `tilesOfChunks` i `toEnter(x, z, also)`: kafle chunków z wierszami.
+
+**Wczytanie zapisu (`savedChunks`).** Śpiący z zapisu wraca przez szablon klucza (`placeOf`), który liczy swój chunk. Wczytanie przynosi więc najpierw kafle wszystkich chunków z miejscami kluczy zapisu, razem z ich wierszami. Zapis z długiej gry przyniesie więc prawie całe miasto (tyle co dziś). Śpiący zapisani bez liczenia chunka to B3c8.
+
+**Zmierzone (sesja bez renderera, dysk).** Przed zmianą: rozruch otwierał 16 z 16 kafli w 68–95 ms (treść 3 023 473 B, warstwy ruchu 420 618 B, warstwa `map` 1 607 264 B zawsze). Po zmianie, `openMapTiles(at)`:
+
+| punkt | treść | ruch | bajty treści | czas |
+|---|---|---|---|---|
+| START (rozruch) | 12 | 16 | 2 573 567 | 65 ms |
+| Stare Miasto (560; −20) | 12 | 16 | 2 573 567 | 80 ms |
+| Zamkowa (745,6; 170), Podzamcze (1076,65; 160,6) | 16 | 16 | 3 023 473 | 54–65 ms |
+| (2300; 240) | 12 | 15 | 2 434 650 | 50 ms |
+| NABRZEZE | 9 | 14 | 1 874 753 | 48 ms |
+| QUAY | 4 | 13 | 449 906 | 29 ms |
+
+`ready` trwa 0,08–0,19 ms. Kafle nabrzeża po rozruchu przy START (`bring`) przychodzą w 7–11 ms.
+
+**Testy.**
+- `import-over-ring.test.ts` (Z5): osiem punktów: START, Stare Miasto, kładka podzamcze-2-0, wiadukt Zamkowej, (2300; 240), NABRZEZE, most Mełgiewskiej nad Bystrzycą, QUAY. W każdym `openMapTiles(at)` daje `firstMapTiles`, a ruch `ring.wanted`, i strumień nie ma czego dodać. Nowa gra albo wczytanie zapisu przez sesję z kaflami, potem 60 kroków z klatkami: zero odczytów duchów, kafle to pierwsze plus kafle śpiących, świat (każda encja, jej części i położenie) równy grze nad całym miastem. Zapisy na trzech pomostach mają wysokość pomostu (`bridgeDeckAt`). Do tego trzy testy sesji nad kaflami wokół startu. Gracz przeniesiony na QUAY: krok stoi, dopóki kafle nie przyjdą, a potem gra idzie dalej bez odczytu ducha. Bilet metra z Placu Zamkowego do doków: przejazd zaczyna się dopiero po kaflach wokół stacji. Wczytanie z kaflem, który nie przychodzi: etap „Mapa”, nazwany kafel 9_0, ponowienie, świat równy miastu.
+- `tile-registry.test.ts`: rozruch w punkcie nowej gry; w sześciu punktach strumień nie chce nic więcej i nie prosi o nic; `holds` wymaga całego wiersza (1_-1 w pamięci, ale bez 0_-1, przy (2300; 240)); `bring` z chunkiem śpiącego przynosi jego kafel z wierszem, nazywa kafel, który nie przyszedł, i bierze go przy ponowieniu.
+- `tile-registry-scenes.test.ts` (k1639, k1640): neon KARAOKE w 2_0 bez 3_1 i pierwszy rekwizyt myjni w 1_-1 bez 2_0: odczyt `y` rzuca z nazwą kafla, dwa razy (nic nie zapamiętane), a po wejściu kafla punkt jest równy miastu.
+- `loading-screen.test.tsx`: etap „Mapa”, nazwane kafle, ponowienie i menu.
+- `gps-slices.test.ts`: wejścia metra malowane z chunka.
+
+**Wzorce i różnice.**
+- Unreal World Partition, źródło strumieniowania z zasięgiem wczytywania i „block on slow streaming”. Różnica: nic nie jest jeszcze zwalniane (B3c8), a kafel przychodzi w całości z kaflami, które czyta jego treść, a nie warstwami danych.
+- Teleport w World Partition czeka na strumieniowanie u celu. Tak robi bilet metra i `tilesAt` w debug API.
+- Spatial Partition (Nystrom): kafel chunka po indeksie, `holds` po granicach chunków.
+- Lazy Load i Virtual Proxy (PoEAA, GoF): wysokość punktu przy pierwszym odczycie, nigdy z brakującego kafla.
+- Fail Fast (Shore): odczyt bez kafla rzuca z nazwą kafla, a ekran ładowania ją pokazuje.
+
+**Zostaje na B3c6d3b.**
+- Test planera dronów (engine) przez 60 klatek nad kaflami wokół gracza bez odczytu ducha.
+- Błąd samego rozruchu: gdy `openMapTiles` w `boot.ts` nie dostanie kafla, strona jest pusta jak na main. Ekran z nazwą kafla jest dopiero od etapu „Mapa”.
+- Wczytanie zapisu bez kafli śpiących (B3c8).
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.

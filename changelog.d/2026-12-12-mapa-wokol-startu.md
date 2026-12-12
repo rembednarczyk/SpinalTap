@@ -1,0 +1,1 @@
+Gra wczytuje na starcie tylko mapę wokół gracza, a resztę miasta dociąga w drodze. Wczytanie zapisu z innej części miasta pokazuje na ekranie ładowania etap „Mapa”. Gdy kafel mapy się nie wczyta, ekran ładowania podaje, których kafli brakuje, i pozwala spróbować ponownie albo wrócić do menu.
