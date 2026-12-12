@@ -20,9 +20,9 @@ afterAll(() => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
-/** Fake `rej.py index`: the index is the number of lines of the register. */
+/** Fake `rej.py index`: the index is the number of lines of the registers. */
 const REJ = `import os
-lines = open('docs/rejestr.txt').read().splitlines()
+lines = [l for f in ('docs/rejestr.txt', 'docs/rejestr2.txt') if os.path.exists(f) for l in open(f).read().splitlines()]
 open('docs/rejestry-indeks.md', 'w').write('indeks: %d\\n' % len(lines))
 `;
 
@@ -133,6 +133,42 @@ describe("oddaj.sh", () => {
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain("scalenie main: nie trzeba; indeks: bez zmian");
     expect(git(fx.wt, "log", "-1", "--format=%s")).toBe("feat: b");
+  });
+
+  /** The branch adds a register of two lines with its index, main adds a line to the other: the index conflicts. */
+  const indexConflict = (fx: Fx): void => {
+    mainCommit(fx, "docs/rejestr.txt", "a\nb\n");
+    mainCommit(fx, "docs/rejestry-indeks.md", "indeks: 2\n");
+    write(join(fx.wt, "docs/rejestr2.txt"), "x\ny\n");
+    write(join(fx.wt, "docs/rejestry-indeks.md"), "indeks: 3\n");
+    git(fx.wt, "add", "-A");
+    git(fx.wt, "commit", "-q", "-m", "docs: rejestr 2");
+  };
+
+  it("resolves a conflict in the register index alone by regenerating it, and goes on", () => {
+    const fx = fixture();
+    indexConflict(fx);
+    const r = oddaj(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("scalenie main: tak (konflikt indeksu przeliczony); indeks: bez zmian");
+    expect(readFileSync(join(fx.wt, "docs/rejestry-indeks.md"), "utf8")).toBe("indeks: 4\n");
+    expect(git(fx.wt, "log", "-1", "--format=%B")).toBe(`chore: scalenie main do feat/x\n\n${STOPKA}`);
+    expect(git(fx.wt, "rev-list", "--parents", "-n", "1", "HEAD").split(" ")).toHaveLength(3);
+    expect(git(fx.wt, "status", "--porcelain", "--untracked-files=no")).toBe("");
+    expect(git(fx.origin, "rev-parse", "refs/heads/feat/x")).toBe(git(fx.wt, "rev-parse", "HEAD"));
+  });
+
+  it("stops with code 3 when the index conflicts together with another file", () => {
+    const fx = fixture();
+    indexConflict(fx);
+    mainCommit(fx, "wspolny.txt", "main 2\n");
+    write(join(fx.wt, "wspolny.txt"), "gałąź\n");
+    git(fx.wt, "commit", "-q", "-am", "feat: wspólny");
+    const r = oddaj(fx);
+    expect(r.status).toBe(3);
+    expect(r.stderr).toContain("  docs/rejestry-indeks.md\n  wspolny.txt");
+    expect(git(fx.wt, "rev-parse", "-q", "--verify", "MERGE_HEAD")).not.toBe("");
+    expect(calls(fx)).toEqual([]);
   });
 
   it("stops on a conflict with the merge left open, its message carrying the footer", () => {
