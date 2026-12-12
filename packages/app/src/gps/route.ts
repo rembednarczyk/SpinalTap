@@ -56,7 +56,9 @@ function* needSteps(grid: WalkGrid, c: number, r: number): Generator<typeof WAIT
  * The areas of a walking grid a search flooded whole: a search that finds no way has closed every cell its start
  * reaches, so those cells are labelled as one area (connected component labeling, done lazily by the floods). A later
  * search from a cell of a labelled area to a cell outside it has no way, as the flood would find again, and ends
- * without one (G-1117: a goal with no way on foot flooded the river's side again every 4 m walked). Only for a grid
+ * without one, as one from outside it into it (G-1117: a goal with no way on foot flooded the river's side again every
+ * 4 m walked). An area is labelled whole, so two cells of different labels, or one labelled and one not, have no way
+ * between them; two unlabelled cells are searched. Only for a grid
  * painted by page, whose painted cells never change; one painted whole (tests, tools) may be changed between searches.
  */
 const AREAS = new WeakMap<WalkGrid, { readonly label: Uint32Array; count: number }>();
@@ -387,8 +389,8 @@ export function* routeSteps(grid: WalkGrid, from: { x: number; z: number }, to: 
   const start = yield* nearestOpenSteps(grid, from.x, from.z);
   const goal = yield* nearestOpenSteps(grid, to.x, to.z);
   if (start < 0 || goal < 0) return null;
-  // The start in an area a flood labelled, the goal off it: no way, as the flood found (G-1117).
-  if (areaOf(grid, start) !== 0 && areaOf(grid, goal) !== areaOf(grid, start)) return null;
+  // One end in an area a flood labelled, the other off it: no way, as the flood found (G-1117).
+  if (areaOf(grid, start) !== areaOf(grid, goal)) return null;
   const cells = yield* searchSteps(grid, start, goal);
   if (!cells) return null;
   const corners = yield* pullSteps(grid, cells);

@@ -10,7 +10,7 @@ import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/tr
 import { BRIDGE_DECKS, bridgeDeckAt } from "../../sim/src/content/lublin/decks";
 import { INDEX, NABRZEZE, QUAY, START } from "../../sim/test/fixtures/tile-registry";
 import { GameSession } from "../src/game-session";
-import { diskPort, noteGhostReads, shutRing } from "./fixtures/ring-ghosts";
+import { diskPort, noteBrings, noteGhostReads, shutRing } from "./fixtures/ring-ghosts";
 import { CITY_BUILD_MS, FakeRender, nearKaito } from "./story-helpers";
 
 /*
@@ -194,18 +194,21 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     expect(INDEX.tiles.filter((t) => held.traffic.has(t.id)).map((t) => t.id)).toEqual(held.traffic.ring.wanted(at.x, at.z, firstMapTiles(INDEX, at)));
     const stream = new MapTileStream(held, port);
     expect(stream.missing(at)).toEqual([]);
+    const brought = noteBrings(stream);
     const reads = noteGhostReads(held.registry);
     vi.resetModules();
     const { GameSession: Over } = await import("../src/game-session");
-    const s = new Over({ ...deps(), tiles: stream });
+    const s = new Over({ ...deps(), tiles: brought.tiles });
     if (snapshot) s.restore(snapshot);
     else s.newGame();
     // A load brings in the tiles its sleepers' chunks are counted from first, behind the loading screen.
     await vi.waitFor(() => expect(s.screen).toBe("playing"));
     play(s);
     expect(reads).toEqual([]);
+    // Besides those round it, the tiles of its sleepers and those the GPS route's pages asked for (B3c7).
     const sleepers = snapshot ? held.registry.tilesOfChunks(savedChunks(snapshot.entities)) : [];
-    expect(held.registry.tilesIn()).toEqual(INDEX.tiles.map((t) => t.id).filter((id) => firstMapTiles(INDEX, at).includes(id) || sleepers.includes(id)));
+    const paged = held.registry.tilesOfChunks(brought.chunks);
+    expect(held.registry.tilesIn()).toEqual(INDEX.tiles.map((t) => t.id).filter((id) => firstMapTiles(INDEX, at).includes(id) || sleepers.includes(id) || paged.includes(id)));
     expect(worldOf(s)).toEqual(world);
   });
 
