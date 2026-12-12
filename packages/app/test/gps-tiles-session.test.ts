@@ -9,7 +9,10 @@ import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/tr
 import { QUAY } from "../../sim/test/fixtures/tile-registry";
 import { GameSession } from "../src/game-session";
 import { WAIT, findRoute, routeSteps } from "../src/gps/route";
-import { buildWalkGrid, pagedWalkGrid } from "../src/gps/walk-pages";
+import { MAP_CHUNKS, WORLD_CHUNKS, WORLD_METRO } from "@seki/sim";
+import { CELL, type CellWindow } from "../src/gps/walk-grid";
+import { PAGE, buildWalkGrid, pagedWalkGrid } from "../src/gps/walk-pages";
+import { PAINT_REACH, TOUCH, type WalkSource, solidParts, walkPainter } from "../src/gps/walk-paint";
 import { diskPort, noteBrings, noteGhostReads } from "./fixtures/ring-ghosts";
 import { CITY_BUILD_MS, FakeRender } from "./story-helpers";
 
@@ -77,6 +80,34 @@ describe("the GPS route over the map's tiles round the player (ADR-0115 B3c7, G-
 });
 
 describe("a page of the walking grid waiting for its tiles (ADR-0115 B3c7)", () => {
+  const SOURCE: WalkSource = { map: MAP_CHUNKS, world: WORLD_CHUNKS, entrances: WORLD_METRO.flatMap((e) => e.entrances) };
+  const g = pagedWalkGrid();
+  // The start's page and its box in metres.
+  const [pc, pr] = [Math.floor((319.6 - g.minX) / CELL / PAGE), Math.floor((-64.9 - g.minZ) / CELL / PAGE)];
+  const win: CellWindow = { c0: pc * PAGE, c1: (pc + 1) * PAGE - 1, r0: pr * PAGE, r1: (pr + 1) * PAGE - 1 };
+  const box = { x0: g.minX + win.c0 * CELL, x1: g.minX + (win.c1 + 1) * CELL, z0: g.minZ + win.r0 * CELL, z1: g.minZ + (win.r1 + 1) * CELL };
+  type Box = { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number };
+  const reaches = (b: Box, by: number) => b.maxX + by >= box.x0 && b.minX - by <= box.x1 && b.maxZ + by >= box.z0 && b.minZ - by <= box.z1;
+  const middle = (b: Box) => ({ x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 });
+  const same = (p: { x: number; z: number }, q: { x: number; z: number }) => p.x === q.x && p.z === q.z;
+
+  it("lacks the chunks reaching into the page whose content is not in, before any solid of theirs is read", () => {
+    const near = MAP_CHUNKS.filter((c) => reaches(c.bounds, PAINT_REACH));
+    expect(near.length).toBeGreaterThan(1);
+    const out = near[0]!;
+    expect(walkPainter(SOURCE).lacks(g, win, (at) => !same(at, middle(out.bounds)))).toEqual([out.id]);
+  });
+
+  it("lacks the chunks under the middle of a solid's part reaching into the page whose content is not in: the ground there is read (G-1262)", () => {
+    const parts = WORLD_CHUNKS.filter((c) => reaches(c.bounds, PAINT_REACH)).flatMap((c) => solidParts([...c.props, ...(c.street ?? []), ...(c.rooms ?? [])].map((q) => [q, c.id] as const)));
+    const part = parts.find((q) => reaches(q.box, TOUCH))!;
+    const mid = middle(part.box);
+    const under = MAP_CHUNKS.filter((c) => mid.x >= c.bounds.minX && mid.x <= c.bounds.maxX && mid.z >= c.bounds.minZ && mid.z <= c.bounds.maxZ).map((c) => c.id);
+    expect(under.length).toBeGreaterThan(0);
+    expect(walkPainter(SOURCE).lacks(g, win, (at) => !same(at, mid))).toEqual(under);
+    expect(walkPainter(SOURCE).lacks(g, win, () => true)).toEqual([]);
+  });
+
   it("waits while they come, ends with no route when they did not, and asks again on the next search", async () => {
     const [from, to] = [{ x: 319.6, z: -64.9 }, { x: 328, z: -77 }];
     let came = false;
