@@ -145,6 +145,19 @@ const SPACING = 0.3;
 const SLOP = 0.005;
 
 /**
+ * How much higher than at the lower end of its row the ground must rise under a point between its ends
+ * for that point to meet it (m, `groundContacts`), in the rows between the front, middle and back rows:
+ * a block or a ridge under the floor between its sides (G-1254), or one side of the floor on a block and
+ * the other clear of the ground. A row lying across ground that meets it at both its ends (a ditch's side,
+ * a bank) is held by its ends, as the front, middle and back rows' edge is: those points only added
+ * impulses of their own, one pair after another, and cars rolled over in a ditch main drove through
+ * (`pnpm car:probe ditch` against main bd4a5157: 16 -> 88 on their side, 1 -> 16 over their nose). The
+ * most a body may sink out of sight (P5 of ADR-0120): at 0 the ditch's rim crossed askew let them back
+ * in; past 0.15 a 0.12 m bump under the floor of a car dropped from 2 m went 6.6 cm into it.
+ */
+const INSIDE = 0.05;
+
+/**
  * A level of the body's points (its frame) at height `y`: a grid over its whole outline, `SPACING` apart at
  * most, its lines across at `zs` (front to back, the middle row among them) and along at `xs` (left to right);
  * `points` row by row, front first, each row left to right. Its rows in the order their points meet the
@@ -376,12 +389,26 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h
     const x = solve(body, sliding.map((p) => p.r), sliding.map((p) => p.d), sliding.map((p) => p.s));
     sliding.forEach((p, i) => body.push(p.r, scale(p.d, Math.min(x[i]!, p.cap))));
   };
-  for (const group of levels.flatMap((level) => meeting(car, level, g))) {
-    const first = group.map((p) => under(p, 0));
-    if (!first.some((c) => c)) continue;
-    const found = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
-    const contacts = opposed(body, found) ? (alongFace(car, g, found) ?? found) : found;
-    const jn = pushOut(car, spec, contacts, h);
-    scrape(contacts, jn);
+  // How deep (m, up) a point of the body is in the ground under it, as it lies now.
+  const deep = (local: V3): number => {
+    const p = add(car.pos, toWorld(car.q, local));
+    return g.heightAt(p.x, p.z, p.y) - p.y;
+  };
+  const side = spec.half.x;
+  for (const level of levels) {
+    const ends = level.rows.slice(0, 3).map((j) => level.zs[j]);
+    for (const group of meeting(car, level, g)) {
+      const first = group.map((p) => under(p, 0));
+      if (!first.some((c) => c)) continue;
+      const { y, z } = group[0]!;
+      // A point between its row's sides, in a row between the front, middle and back ones (`INSIDE`).
+      if (Math.abs(group[0]!.x) < side && !ends.includes(z)) {
+        if (Math.max(...group.map(deep)) <= Math.min(deep(v3(-side, y, z)), deep(v3(side, y, z))) + INSIDE) continue;
+      }
+        const found = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
+      const contacts = opposed(body, found) ? (alongFace(car, g, found) ?? found) : found;
+      const jn = pushOut(car, spec, contacts, h);
+      scrape(contacts, jn);
+    }
   }
 };
