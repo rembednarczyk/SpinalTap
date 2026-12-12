@@ -41,7 +41,7 @@ Decyzje z 7 dni do 12.12 (18):
 - 6.12 · Zasada śmierci: odpowiedzi na pytania ADR-0119 (6.12)
 - 6.12 · Pierwsze auto to Kozioł GT; wypieki Porsche i Datsuna do powtórki (6.12, ADR-0058)
 
-## Glitche (487: ID · ważność · status · pakiet · tytuł)
+## Glitche (488: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -529,6 +529,7 @@ Decyzje z 7 dni do 12.12 (18):
 - G-1263 · S3 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
 - G-1264 · S4 · zgłoszone · app (gps, siatka marszu) i dane mapy · Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - G-1265 · S3 · zgłoszone · sim · Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżd…
+- G-1266 · S4 · zgłoszone · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

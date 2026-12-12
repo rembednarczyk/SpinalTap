@@ -3248,6 +3248,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda szczeliny z v1665: dwie ściany H 0,6 i 1,2 m, d 0,002-0,02, gaz 0,5 i 1: żadne auto na ścianie ani z up < 0,99 po zatrzymaniu
 
+### G-1266 Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
+- Ważność: S4 · Zasięg: auta przy czołowym albo skośnym uderzeniu w stopień terenu wyższy niż zderzak (2 m), także na main
+- Opis: Z G-1235 r3 (sonda lica v1668): dach i górna bryła stojącego auta nie są punktami kontaktu nadwozia, więc przy uderzeniu czołowym w stopień 2 m (skos albo hatchback prosto) wchodzą w lico na 0,17-0,26 m przez chwilę, na main i po E4. Kandydat do kontaktu górnej bryły z licem w ADR kontaktu nadwozia.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sonda lica v1668 (stopień 2 m, v 15-35 m/s, skos 0-0,3): narożniki dachu w licu najwyżej 5 cm
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
