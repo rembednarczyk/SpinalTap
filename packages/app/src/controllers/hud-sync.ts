@@ -85,7 +85,7 @@ export class HudSync implements ContractIntents {
   private readonly characterStats = createStatsCache();
   private readonly journal = createJournalCache();
   // Up on a level counts from Lublin's ground there (ADR-0045).
-  private readonly minimap = createMinimapTracker((x, z) => ground(x, z).y);
+  private readonly minimap: ReturnType<typeof createMinimapTracker>;
   /** The street's crimes on the map (ADR-0091 stage 6). */
   private readonly crimes: ReturnType<typeof createCrimeMarkers>;
   private readonly weaponHud = createWeaponHud();
@@ -102,6 +102,9 @@ export class HudSync implements ContractIntents {
 
   constructor(private readonly deps: HudSyncDeps) {
     const tiles = deps.tiles;
+    // Over a tile not in (a jump ahead of its tiles, the picture holding, ADR-0115 B3c8b) the ground there is not known
+    // and no level is shown, instead of a height read over the tile's chunks, which fails once the tile left.
+    this.minimap = createMinimapTracker((x, z) => (tiles && !tiles.holds({ x, z }) ? Number.NaN : ground(x, z).y));
     this.crimes = createCrimeMarkers(tiles ? (at) => tiles.holds(at) : undefined);
     this.w3Mission = new W3MissionSync(deps.render, deps.audio);
     this.faraHolo = new FaraHoloSync(deps.render);
