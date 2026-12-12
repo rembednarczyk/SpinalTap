@@ -8,6 +8,8 @@ import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile
 import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
 import { QUAY } from "../../sim/test/fixtures/tile-registry";
 import { GameSession } from "../src/game-session";
+import { WAIT, findRoute, routeSteps } from "../src/gps/route";
+import { buildWalkGrid, pagedWalkGrid } from "../src/gps/walk-pages";
 import { diskPort, noteBrings, noteGhostReads } from "./fixtures/ring-ghosts";
 import { CITY_BUILD_MS, FakeRender } from "./story-helpers";
 
@@ -71,6 +73,38 @@ describe("the GPS route over the map's tiles round the player (ADR-0115 B3c7, G-
       expect([brought.pending(), d.ui.getState().mapRoute]).toEqual([0, route]);
     });
     expect(reads).toEqual([]);
+  });
+});
+
+describe("a page of the walking grid waiting for its tiles (ADR-0115 B3c7)", () => {
+  it("waits while they come, ends with no route when they did not, and asks again on the next search", async () => {
+    const [from, to] = [{ x: 319.6, z: -64.9 }, { x: 328, z: -77 }];
+    let came = false;
+    let fails = true;
+    const asked: string[][] = [];
+    const g = pagedWalkGrid(undefined, {
+      holds: () => came,
+      bring: (chunks) => {
+        asked.push([...chunks]);
+        if (fails) return Promise.reject(new Error("HTTP 503"));
+        came = true;
+        return Promise.resolve();
+      },
+    });
+    const first = routeSteps(g, from, to);
+    expect(first.next().value).toBe(WAIT);
+    expect(first.next().value).toBe(WAIT);
+    expect(asked.length).toBe(1);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(first.next()).toEqual({ done: true, value: null });
+    fails = false;
+    const second = routeSteps(g, from, to);
+    expect(second.next().value).toBe(WAIT);
+    expect(asked.length).toBe(2);
+    await new Promise((r) => setTimeout(r, 0));
+    let step = second.next();
+    while (!step.done) step = second.next();
+    expect(step.value).toEqual(findRoute(buildWalkGrid(), from, to));
   });
 });
 

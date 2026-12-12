@@ -387,8 +387,9 @@ const tenth = (v: number) => Math.round(v * 10) / 10;
  */
 export function* routeSteps(grid: WalkGrid, from: { x: number; z: number }, to: { x: number; z: number }): RouteSteps<GpsRoute | null> {
   const start = yield* nearestOpenSteps(grid, from.x, from.z);
+  if (start < 0) return null;
   const goal = yield* nearestOpenSteps(grid, to.x, to.z);
-  if (start < 0 || goal < 0) return null;
+  if (goal < 0) return null;
   // One end in an area a flood labelled, the other off it: no way, as the flood found (G-1117).
   if (areaOf(grid, start) !== areaOf(grid, goal)) return null;
   const cells = yield* searchSteps(grid, start, goal);
