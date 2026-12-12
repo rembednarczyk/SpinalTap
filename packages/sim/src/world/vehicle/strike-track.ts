@@ -42,6 +42,11 @@ const CLIMB = 0.5;
 const AHEAD = 1;
 /** A bank's rise within `BODY_R` before the body that touches it: a solid's top this much over the floor is a wall (`hitWall`'s 0.1). */
 const TOUCH = 0.1;
+/**
+ * The deepest step down the slide keeps to the floor (m; G-1223): the lying body's thickness, the step it lies across (`strikeWorld`'s
+ * `LIES`), as a walker's step down within her step height (a stair's tread, a kerb). Deeper, it slides off the edge and falls.
+ */
+export const DROP = 2 * LYING;
 /** The longest a throw lasts (s): a safety net for a body caught in a corner. */
 const LONGEST = 8;
 /** Sliding friction of a body on the road (Searle; Wood 1988): drawn in this span. */
@@ -226,6 +231,8 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
   let t = t0;
   let next = t0;
   let landT = -1;
+  /** In the air: before the landing, and again off an edge deeper than `DROP` (G-1223). */
+  let aloft = true;
   let wall = 0;
   let dir = { x: v.x, z: v.z };
   /** The ground's cos² under the slide, from its last slope's rise over its run (1 on the level): its speed in plan is this cos θ of the speed along the floor. */
@@ -236,7 +243,7 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
       track.push({ t, at: { ...p } });
       next = t + SAMPLE;
     }
-    const flying = landT < 0;
+    const flying = aloft;
     if (flying) v.y -= G * DT;
     else {
       // The slide: Coulomb friction against the way it goes, to a stop; on a slope cos²θ of the level's in plan (the ground presses with cos θ of the weight, the speed in plan is cos θ of the ground's).
@@ -283,13 +290,22 @@ const flyAndSlide = (at: Vec3, vel: Vec3, t0: number, mu: number, world: StrikeW
       v.x *= k;
       v.z *= k;
       v.y = 0;
-      landT = t;
+      if (landT < 0) landT = t;
+      aloft = false;
       climb = new SlideClimb(floor);
+      cos2 = 1;
       track.push({ t, at: { x: p.x, y: floor + LYING, z: p.z } });
       next = t + SAMPLE;
+    } else if (!flying && floor + LYING < p.y - DROP) {
+      // Off an edge deeper than a step (G-1223): the floor is gone from under the body, as a walker's past her step down
+      // (Unreal's PhysWalking → StartFalling): it falls from where it left the edge and lands as from the flight, not set
+      // down metres lower in one step, the track's segment through the edge's corner.
+      aloft = true;
+      track.push({ t, at: { ...p } });
+      next = t + SAMPLE;
     }
-    if (!flying && steep === null) cos2 = slope(v, was, p, floor + LYING, cos2);
-    if (landT >= 0) p.y = floor + LYING;
+    if (!flying && !aloft && steep === null) cos2 = slope(v, was, p, floor + LYING, cos2);
+    if (!aloft) p.y = floor + LYING;
     if (Math.hypot(v.x, v.z) > 0.2) dir = { x: v.x, z: v.z };
   }
   if (landT < 0) landT = t;
@@ -408,7 +424,7 @@ const bounce = (v: Mut, nx: number, nz: number): number => {
  * there (the floor's gradient across `AHEAD` about the touch, or back along the way for a sheer step). Till
  * then the body slides on to it over the level floor before it. The blow is the speed into its face, the
  * speed into it times the slope's sine: a sheer wall's whole, a bank of 1 in 2 under half.
- * Down a drop the slide goes on as before: the floor under it is where it lies next.
+ * Down a drop within `DROP` the slide goes on as before: the floor under it is where it lies next; deeper, the body falls (G-1223).
  */
 const hitBank = (p: Mut, v: Mut, world: StrikeWorld): number => {
   const speed = Math.hypot(v.x, v.z);
