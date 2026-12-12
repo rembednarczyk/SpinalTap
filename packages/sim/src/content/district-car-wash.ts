@@ -1,5 +1,5 @@
 import type { ViewDescriptor } from "@seki/core";
-import { type StaticProp, building, crate, lamp, neon, placeProps, skin, slab, v } from "./builders";
+import { type StaticProp, building, crate, lamp, neon, placeProps, placedLater, skin, slab, v } from "./builders";
 import { CAR_WASH_DETAIL } from "./car-wash-detail";
 import { furnitureProps } from "./lublin/furniture";
 import { CAR_WASH_PLACE } from "./lublin/sites";
@@ -68,9 +68,10 @@ const asStreetSolid = (p: StaticProp): StaticProp => {
 /**
  * The car wash in the world. Apart from the rest of Krakowskie Przedmieście, which finds its
  * places by the map's buildings: the buildings cleared for the car wash depend on these. Computed on first use (ADR-0115
- * B3b3b2a): they stand on the terrain, and `cleared-buildings.ts` brings them into every module that places people.
+ * B3b3b2a): they stand on the terrain, and `cleared-buildings.ts` brings them into every module that places people. Each
+ * one's height (a vehicle's on the paving) read on first use too (`placedLater`, B3c6d1e step 6).
  */
-export const CAR_WASH_PROPS: readonly StaticProp[] = lazyArray(() => onPaving(placeProps(CAR_WASH_PLACE, carWash())));
+export const CAR_WASH_PROPS: readonly StaticProp[] = lazyArray(() => placedLater(CAR_WASH_PLACE, carWash(), (p) => onPaving([p])[0]!.center.y));
 
 /**
  * The solids of the scene's detail (`car-wash-detail.ts`): its models' blocks, the yard's container, barriers and lamp

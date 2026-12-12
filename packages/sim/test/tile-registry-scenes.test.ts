@@ -8,13 +8,14 @@ import { LUBLIN_STREET_PROPS } from "../src/content/lublin";
 import { clearOfGame, nearGame } from "../src/content/street-props";
 import { nearFlight, pointsOf } from "../src/content/barrier-room";
 import { GAME_SCENES, rectsMeet } from "../src/content/game-scenes";
+import { type StaticProp, placedLater } from "../src/content/builders";
+import { groundReads } from "../src/content/world-barriers";
 import { BUILDING_OVERHANG, MAP_CHUNKS } from "../src/content/lublin/map-chunks";
 import { boxOfPairs, chunkReach, chunksNearPoint } from "../src/content/lublin/chunk-reach";
 import type { LublinChunkData } from "../src/content/lublin/types";
 import type { PassageSite } from "../src/content/lublin/gate-passages";
 import { inBuilding } from "../src/content/lublin/places";
-import { FLIGHT_RAMPS, LISTED_OVERHANG, chunkFlightRamps, terrainReach } from "../src/content/lublin/terrain-items";
-import { POINT_CELL } from "../src/content/lublin/chunk-reach";
+import { FLIGHT_RAMPS, LISTED_OVERHANG, chunkFlightRamps } from "../src/content/lublin/terrain-items";
 import { HAND_PASSAGES, PASSAGES, PASSAGE_OVERHANG, mapPassagesOf } from "../src/content/lublin/sites";
 import { W3_BOUNDS } from "../src/content/tessen-w3/site";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
@@ -225,24 +226,54 @@ describe("a chunk's props and the furniture's clearance by scene and by chunk (A
 
 /*
  * The game's props of a chunk alone (ADR-0115 B3c6d1e step 5, the curator's Z13): a chunk takes the scenes whose site
- * meets it, each made whole (its props on their terrain, a neon by its wall), so in a module graph of its own with every
- * other chunk and row of the furniture noting what is read of it from the start, its props are the city's and read only
- * the chunks the sites give (`sceneReads`): those within `BUILDING_OVERHANG` of a site (the walls a sign is placed by) and
- * what their terrain reads (`terrainReach` and a point's cell). Before, every scene asked which of its props are Neon
- * Koi's back's, so the Old Town's made the back's props on Krakowskie's terrain, two rings of chunks off.
+ * meets it, each grouped by its props' chunks, so in a module graph of its own with every other chunk and row of the
+ * furniture noting what is read of it from the start, its props are the city's and read only the chunks the sites give
+ * (`sceneReads`): those within `BUILDING_OVERHANG` of a site (the walls a sign is placed by) and, since step 6, the ground
+ * under its own props alone (each prop's height read on first use, `placedLater`): the chunks within a vehicle's half
+ * side (`onPaving` reads the ground under its corners) and what their terrain reads (`groundReads`). Before step 5 every
+ * scene asked which of its props are Neon Koi's back's, so the Old Town's made the back's props on Krakowskie's terrain,
+ * two rings of chunks off; before step 6 a scene's props stood on the terrain all along its site when it was grouped.
  */
 const axisGap = (a: Box, b: Box): number => Math.max(0, a.minX - b.maxX, b.minX - a.maxX, a.minZ - b.maxZ, b.minZ - a.maxZ);
+/** How far off its centre a scene's prop reads the ground (m): a block's half side, a vehicle's corners on the paving. */
+const PROP_FOOT = Math.max(...GAME_SCENES.flatMap((s) => (s.ownChunk ? [] : s.props.map((p) => (p.view.kind === "block" ? Math.max(p.view.size.x, p.view.size.z) / 2 : 0)))));
 const sceneReads = (id: string): Set<string> => {
   const bounds = MAP_CHUNKS.find((c) => c.id === id)!.bounds;
-  const under = MAP_CHUNKS.filter((c) => GAME_SCENES.some((s) => rectsMeet(s.site, bounds) && axisGap(c.bounds, s.site) <= BUILDING_OVERHANG));
-  const reach = terrainReach(MAP_CHUNKS) + POINT_CELL;
-  return new Set(MAP_CHUNKS.filter((r) => under.some((u) => axisGap(r.bounds, u.bounds) <= reach)).map((r) => r.id));
+  const walls = MAP_CHUNKS.filter((c) => GAME_SCENES.some((s) => rectsMeet(s.site, bounds) && axisGap(c.bounds, s.site) <= BUILDING_OVERHANG));
+  return new Set([...walls.map((c) => c.id), ...groundReads(CITY.chunks, id, PROP_FOOT)]);
 };
 
 describe("a chunk's game props alone (ADR-0115 B3c6d1e step 5, Z13)", () => {
   afterEach(() => {
     setLublinTables(CITY);
     vi.resetModules();
+  });
+
+  // Step 6: what groups a scene by chunk, each prop's centre's x and z, reads the map's buildings alone (the walls a sign
+  // hangs on), and only its height the ground under it; before, M0's and the Old Town's props stood on the terrain when
+  // made, so a chunk by either site read the terrain of every chunk under it (228 m off).
+  it("places the scenes' props by the walls alone, their heights on the ground on first use", async () => {
+    const keys = new Set<string>();
+    const chunks = CITY.chunks.map((c) => new Proxy(c, { get: (t, k, r) => (typeof k === "string" && !["id", "district", "bounds"].includes(k) && keys.add(k), Reflect.get(t, k, r) as unknown) }));
+    setLublinTables({ ...CITY, chunks });
+    vi.resetModules();
+    const scenes = (await import("../src/content/game-scenes")) as { GAME_SCENES: typeof GAME_SCENES };
+    const grouped = scenes.GAME_SCENES.filter((s) => s.name === "M0" || s.name === "kanal");
+    expect(grouped.map((s) => text(s.props.map((p) => [p.center.x, p.center.z])))).toEqual(grouped.map((s) => text(GAME_SCENES.find((g) => g.name === s.name)!.props.map((p) => [p.center.x, p.center.z]))));
+    expect([...keys]).toEqual(["buildings"]);
+    expect(grouped.map((s) => text(s.props))).toEqual(grouped.map((s) => text(GAME_SCENES.find((g) => g.name === s.name)!.props)));
+    expect(keys.has("terrain")).toBe(true);
+  });
+
+  it("places a prop with a moving part with its height", () => {
+    const lift = { center: { x: 1, y: 2, z: 3 }, view: { kind: "block", size: { x: 1, y: 1, z: 1 } }, solid: true, mechanism: { kind: "door" } } as unknown as StaticProp;
+    expect(() => placedLater({ x: 0, y: 0, z: 0 }, [lift])).toThrow(/moving part/);
+    const crate = { center: { x: 1, y: 2, z: 3 }, view: { kind: "block", size: { x: 1, y: 1, z: 1 } }, solid: true } as unknown as StaticProp;
+    let reads = 0;
+    const at = { x: 10, z: 20, get y(): number { return (reads++, 5); } };
+    const [placed] = placedLater(at, [crate], (q) => q.center.y + 0.5);
+    expect([placed!.center.x, placed!.center.z, reads]).toEqual([11, 23, 0]);
+    expect([placed!.center.y, placed!.center.y, reads]).toEqual([7.5, 7.5, 1]);
   });
 
   it.each(MAP_CHUNKS.map((c) => [c.id] as const))("gives chunk %s alone the city's game props, reading only the chunks its scenes' sites give", async (id) => {

@@ -17,6 +17,7 @@ import {
   lamp,
   neon,
   placeProps,
+  placedLater,
   skin,
   v,
 } from "./builders";
@@ -66,9 +67,14 @@ const deptak = (): StaticProp[] => [
   { ...lamp(0, 0, "#9ad7ff"), center: ground(160, -48), view: { kind: "lamp", color: "#9ad7ff", facing: "x-" } },
 ];
 
-/** Props of a group, each standing on the terrain under its own middle (the group's ground slopes away from its origin). */
-const standing = (g: Placement, props: readonly StaticProp[]): StaticProp[] =>
-  placeProps(g, props).map((p) => ({ ...p, center: { ...p.center, y: p.center.y - g.y + groundY(p.center.x, p.center.z) } }));
+/**
+ * Props of a group, each standing on the terrain under its own middle (the group's ground slopes away from its origin): the
+ * height read on first use (`placedLater`, ADR-0115 B3c6d1e step 6), so grouping M0's props by chunk reads no terrain.
+ */
+const standing = (g: Placement, props: readonly StaticProp[]): StaticProp[] => placedLater(g, props, (p) => p.center.y - g.y + groundY(p.center.x, p.center.z));
+
+/** Vehicles of a group resting on the paving under them (`onPaving`), their heights read on first use as `standing`'s. */
+const parked = (g: Placement, props: readonly StaticProp[]): StaticProp[] => placedLater(g, props, (p) => onPaving([p])[0]!.center.y);
 
 /**
  * The wreck Seki was pulled out of (`docs/lokacje/plac-litewski.md`): the solid of the car on its roof, level on the
@@ -102,7 +108,7 @@ export const DISTRICT_M0_PROPS: readonly StaticProp[] = lazyArray(() => [
   // The wreck Seki was pulled out of; she comes round in Mori's clinic (ADR-0038).
   WRECK_BODY,
   // The van of the east lot.
-  ...onPaving(placeProps(EAST_LOT, [crate(12, -12, 2.4, 2.2, 5, skin("van", "z+"))])),
+  ...parked(EAST_LOT, [crate(12, -12, 2.4, 2.2, 5, skin("van", "z+"))]),
   ...CAR_WASH_PROPS,
   // Behind Neon Koi, the bar's bins; a body fits in (ADR-0065).
   ...standing(KOI_BACK, [{ ...crate(6.5, 19.2, 1.2, 1.3, 2.2, skin("dumpster", "x-")), hide: "dumpster" }]),

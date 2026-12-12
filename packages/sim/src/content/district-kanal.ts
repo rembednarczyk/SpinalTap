@@ -6,7 +6,7 @@ import { GATE_STASH, HIDEO_DOORWAY } from "./brama-detail";
 import { againstWall, spotNear } from "./lublin/places";
 import { TRASA_PODZIEMNA } from "./lublin/sites";
 import { ground, groundY } from "./lublin/terrain";
-import { lazyArray } from "./lazy";
+import { lazyArray, lazyHeight, lazyPlace } from "./lazy";
 
 /**
  * Stare Miasto (district `kanal`, ADR-0045): Hebi's ground from Brama Krakowska over the Rynek
@@ -21,18 +21,22 @@ import { lazyArray } from "./lazy";
  * A neon sign on the facade nearest to (x, z), facing out of it. The plate runs along the axis
  * nearest the wall, as the neon view has no turn (G-160): on the Rynek's slanting walls only a
  * narrow plate, upright for a long label, keeps both its ends on the wall. Its middle stands
- * 0.16 m out, so that the wall hides little of the letters drawn there.
+ * 0.16 m out, so that the wall hides little of the letters drawn there. Its height read on first use (ADR-0115
+ * B3c6d1e step 6): its place and facing by the walls alone, so grouping the Old Town's props by chunk reads no terrain.
  */
 const facadeNeon = (x: number, z: number, y: number, width: number, height: number, color: string, label: string): StaticProp => {
   const w = againstWall(x, z, 0.16);
   const alongX = Math.abs(Math.sin(w.yaw)) < Math.SQRT1_2;
   const facing = alongX ? (Math.cos(w.yaw) > 0 ? "z+" : "z-") : Math.sin(w.yaw) > 0 ? "x+" : "x-";
   return {
-    center: { x: w.at.x, y: w.at.y + y, z: w.at.z },
+    center: lazyPlace({ x, z }, () => ({ x: w.at.x, z: w.at.z }), () => w.at.y + y),
     view: { kind: "neon", size: alongX ? v(width, height, 0.15) : v(0.15, height, width), color, label, facing },
     solid: false,
   };
 };
+
+/** A crate's middle `up` over the ground at (x, z), its height read on first use. */
+const onGround = (x: number, z: number, up: number): Vec3 => lazyHeight(x, z, () => groundY(x, z) + up);
 
 /** A street lamp at (x, z), its arm towards `facing`. */
 const streetLamp = (x: number, z: number, color: string, facing: "x+" | "x-" | "z+" | "z-"): StaticProp => ({
@@ -99,7 +103,10 @@ export const GRODZKA_WALK: readonly Vec3[] = [
   [722, 147],
 ].map(([x, z]) => ground(x as number, z as number));
 
-/** The district's neons, lamps and crates, on first use (ADR-0115 B3b3b): the neons hang on the walls, the crates stand on the ground. */
+/**
+ * The district's neons, lamps and crates, on first use (ADR-0115 B3b3b): the neons hang on the walls, the crates stand on
+ * the ground, each height read on first use (B3c6d1e step 6).
+ */
 export const KANAL_PROPS: readonly StaticProp[] = lazyArray(() => [
   // SAKE on the Rynek's south-west row, on the Wieniawski house (Rynek 17, w66286362, by WIEJSKI RAJ),
   // 3 m clear of its memorial plaques and over 20 m off the
@@ -115,10 +122,10 @@ export const KANAL_PROPS: readonly StaticProp[] = lazyArray(() => [
   // Tetsu's table of gadgets in front of DENKI, and crates under the footbridge where Hebi meet
   // (Kaito's site `kanal_bridge`).
   // Drawn by its model (`rd-ry-table`, `rynek-detail.ts`).
-  { ...crate(0, 0, 1.4, 0.9, 0.7), center: { ...ground(KANAL_SPOTS.tetsu.x + 0.8, KANAL_SPOTS.tetsu.z - 1), y: groundY(KANAL_SPOTS.tetsu.x + 0.8, KANAL_SPOTS.tetsu.z - 1) + 0.45 }, scenery: true },
+  { ...crate(0, 0, 1.4, 0.9, 0.7), center: onGround(KANAL_SPOTS.tetsu.x + 0.8, KANAL_SPOTS.tetsu.z - 1, 0.45), scenery: true },
   // By the Hebi post on Grodzka: a body fits in (ADR-0065).
-  { ...crate(0, 0, 1.2, 0.9, 1.0), center: { ...ground(655.5, 76.5), y: groundY(655.5, 76.5) + 0.45 }, hide: "container" },
-  { ...crate(0, 0, 0.9, 0.8, 0.9), center: { ...ground(663, 71.5), y: groundY(663, 71.5) + 0.4 } },
+  { ...crate(0, 0, 1.2, 0.9, 1.0), center: onGround(655.5, 76.5, 0.45), hide: "container" },
+  { ...crate(0, 0, 0.9, 0.8, 0.9), center: onGround(663, 71.5, 0.4) },
 ]);
 
 /** A character's spawn at `position`, facing away from `wall`: the wall read on first use of the yaw (ADR-0115 B3b3b). */
