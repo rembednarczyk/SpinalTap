@@ -44,7 +44,7 @@ const mutate = async (a: MutateArgs, root: string): Promise<void> => {
   if (problems.length > 0) return fail(["mutate: plik nie pasuje do commitu, nic nie uruchomione:", ...problems]);
   const t0 = Date.now();
   const { out, work } = directories(root, a.out, "mutate");
-  const head = `mutate: ${a.spec}, ${a.ref} ${sha.slice(0, 8)}, ${spec.mutations.length} mutacji${spec.description ? `; ${spec.description}` : ""}`;
+  const head = `mutate: ${a.spec}, ${a.ref} ${sha.slice(0, 8)}, mutacje: ${spec.mutations.length}${spec.description ? `; ${spec.description}` : ""}`;
   console.log(`${head}\nlogi i raporty: ${out}`);
   const dirty = dirtyIn(root, [...new Set(spec.mutations.flatMap((m) => [m.file, ...m.tests]))]);
   if (dirty.length > 0) console.log(`uwaga: niezatwierdzone zmiany poza kopiami (liczy commit ${sha.slice(0, 8)}): ${dirty.join(", ")}`);
@@ -54,7 +54,7 @@ const mutate = async (a: MutateArgs, root: string): Promise<void> => {
       onRow: (row, i) => console.log(`${i + 1}/${spec.mutations.length} ${row.name}: ${resultText(row.outcome)} (oczekiwano ${row.expected}), ${row.seconds} s`),
     }),
   );
-  const base = r.baseline ? `baza (bez mutacji): ${resultText(r.baseline)} (${r.baseline.files} plików, ${r.baseline.tests} testów)` : "baza: pominięta (--no-baseline)";
+  const base = r.baseline ? `baza (bez mutacji): ${resultText(r.baseline)} (pliki: ${r.baseline.files}, testy: ${r.baseline.tests})` : "baza: pominięta (--no-baseline)";
   const lines = [head, base, ...mutationTable(r.rows), `czas: ${Math.round((Date.now() - t0) / 1000)} s`];
   writeResult(out, "mutate", { spec: a.spec, ref: a.ref, sha, baseline: r.baseline, rows: r.rows }, lines);
   console.log(lines.slice(1).join("\n"));

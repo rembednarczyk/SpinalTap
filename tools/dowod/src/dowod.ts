@@ -27,7 +27,7 @@ const dowod = async (a: DowodArgs, root: string): Promise<void> => {
   if (same.length === a.files.length) return fail([`dowod: --files nie różnią się między ${a.base} a ${a.ref}: ${same.join(", ")}`]);
   const t0 = Date.now();
   const { out, work } = directories(root, a.out, "dowod");
-  const head = `dowod: ${a.tests.join(" ")}; ${a.ref} ${sha.slice(0, 8)}, bez zmiany: ${a.files.length} plików z ${a.base} ${base.slice(0, 8)}`;
+  const head = `dowod: ${a.tests.join(" ")}; ${a.ref} ${sha.slice(0, 8)}, bez zmiany pliki (${a.files.length}) z ${a.base} ${base.slice(0, 8)}`;
   console.log(`${head}\nlogi i raporty: ${out}`);
   if (same.length > 0) console.log(`uwaga: bez różnicy wobec bazy: ${same.join(", ")}`);
   const dirty = dirtyIn(root, [...a.files, ...a.tests]);

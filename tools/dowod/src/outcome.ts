@@ -97,7 +97,7 @@ export const proofOf = (head: Outcome, base: Outcome): Proof => {
 /** The lines of `pnpm dowod`: each run's result and its first failures, then the verdict. */
 export const proofLines = (head: Outcome, base: Outcome, proof: Proof): string[] => {
   const run = (label: string, o: Outcome): string[] => [
-    `${label}: ${resultText(o)} (${o.files} plików, ${o.tests} testów)${o.note ? `; ${o.note}` : ""}`,
+    `${label}: ${resultText(o)} (pliki: ${o.files}, testy: ${o.tests})${o.note ? `; ${o.note}` : ""}`,
     ...o.failed.map((f) => `   ${f}`),
   ];
   return [...run("z HEAD (ze zmianą)", head), ...run("z plikami z bazy (bez zmiany)", base), proof.verdict];
