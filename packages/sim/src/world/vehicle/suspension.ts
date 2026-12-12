@@ -35,6 +35,41 @@ export const groundNormal = (g: CarGround, x: number, z: number, from?: number):
   return normalize(v3(-dx, 2 * e, -dz));
 };
 
+/** Of two one-sided slopes the gentler (minmod): on a slope both alike, at a step the side the point is on. */
+const minmod = (a: number, b: number): number => (a * b <= 0 ? 0 : Math.abs(a) < Math.abs(b) ? a : b);
+
+/**
+ * The ground's normal under a wheel (G-1225), its axle `axle` (world): the slope along the wheel from
+ * central differences (`groundNormal`'s), across it from one-sided ones, the gentler of each pair
+ * (minmod, as `body-ground`'s `contactNormal`). The tyre is a disc along and a flat tread across: the
+ * disc meets a step ahead or behind within its radius (the central difference's tilt lifts it onto a
+ * kerb and rolls it off a ledge's edge, G-1198), but the tread stands on the ground under it and never
+ * on the lower ground beside it. Read centrally across, a 0.3 m kerb's edge 0.1-0.2 m beside a wheel
+ * on it, or its face as near a wheel on the road, was a slope of 31°: half the spring's push went
+ * sideways, and a car standing with a side on a kerb or by it crept off it at 2-4 cm/s. The pattern:
+ * the contact normal of the wheel's own shape, as PhysX's vehicles sweep their wheel's shape
+ * (`PxVehiclePhysXRoadGeometryQueryType::eSWEEP`) where Bullet's `btRaycastVehicle` and Unity's
+ * `WheelCollider` take the hit face's normal; the minmod slope limiter of finite volume methods
+ * (Roe, 1986; LeVeque, "Finite Volume Methods for Hyperbolic Problems", 2002, 6.8) for the tread. Unlike
+ * a sweep, still a height field's differences, the shape read from them only along and across.
+ */
+export const wheelNormal = (g: CarGround, x: number, z: number, from: number, axle: V3): V3 => {
+  const e = 0.25;
+  const h = g.heightAt(x, z, from);
+  const [x0, x1] = [g.heightAt(x - e, z, from), g.heightAt(x + e, z, from)];
+  const [z0, z1] = [g.heightAt(x, z - e, from), g.heightAt(x, z + e, from)];
+  const [cx, cz] = [(x1 - x0) / 2, (z1 - z0) / 2];
+  const [lx, lz] = [minmod(h - x0, x1 - h), minmod(h - z0, z1 - h)];
+  if (lx === cx && lz === cz) return normalize(v3(-(x1 - x0), 2 * e, -(z1 - z0)));
+  // Its ray meets the ground only with its axle off the vertical (the body's down not level).
+  const len = Math.hypot(axle.x, axle.z);
+  const [sx, sz] = [axle.x / len, axle.z / len];
+  // Across from the limited slopes, along (the level way ahead, (-sz, sx)) from the central ones.
+  const across = lx * sx + lz * sz;
+  const along = cz * sx - cx * sz;
+  return normalize(v3(-(across * sx - along * sz), e, -(across * sz + along * sx)));
+};
+
 /** Where the ray from `from` along `dir` (unit, downwards) meets the ground, or null within `reach`: a few fixed-point steps over the height field. */
 export const groundHit = (g: CarGround, from: V3, dir: V3, reach: number): { t: number; at: V3 } | null => {
   if (dir.y >= -1e-6) return null;
@@ -181,7 +216,7 @@ export const suspensionForces = (car: CarState, spec: VehicleSpec, g: CarGround,
       return;
     }
     w.contact = hit.at;
-    w.normal = groundNormal(g, hit.at.x, hit.at.z, hit.at.y);
+    w.normal = wheelNormal(g, hit.at.x, hit.at.z, hit.at.y, toWorld(car.q, v3(1, 0, 0)));
     x.push(Math.min(reach - hit.t, s.travel + STOP));
   });
   const out: { at: V3; force: V3 }[] = [];

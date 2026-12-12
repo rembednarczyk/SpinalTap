@@ -4,7 +4,7 @@ import { staticSag } from "../src/world/vehicle/body";
 import { type V3, add, sub, toBody, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import { type CarGround, groundNormal, wheelNormal } from "../src/world/vehicle/suspension";
 
 /*
  * A car on wheels against a bank steeper than its wheels climb (G-1158): the ground rising some
@@ -238,6 +238,60 @@ describe("a car set down astride a 0.3 m kerb (G-1203)", () => {
     for (const edge of [0, 0.3, 0.6]) {
       const ups = SEEDS.map((seed) => leastUp(model, edge, seed));
       expect(median(ups), `kerb's edge at ${edge} m: least up ${ups.map((u) => u.toFixed(2)).join(", ")}`).toBeGreaterThanOrEqual(0.5);
+    }
+  });
+});
+
+/*
+ * A car standing with its one side's wheels on a 0.3 m kerb, or on the road by its face, 0.1-0.2 m off
+ * the edge (G-1225): read 0.25 m either side, the edge was a slope of 31° under those wheels, half the
+ * spring's push went sideways and the car crept off the kerb, or away from it, 1-2 cm a second.
+ */
+describe("a car standing with a side on a 0.3 m kerb or by it (G-1225)", () => {
+  /** The three seeds: how far its wheels are from the kerb's edge (m) and how askew it stands (rad). */
+  const SEEDS = [
+    [0.1, 0],
+    [0.15, 0.02],
+    [0.2, -0.015],
+  ] as const;
+  /** How far it moves sideways (m) in 5 s with its driver off the pedals, once settled for 1 s. */
+  const sideways = (model: VehicleModel, on: boolean, [gap, yaw]: readonly [number, number]): number => {
+    const spec = vehicleSpec(model);
+    const edge = spec.track / 2 + (on ? -gap : gap);
+    const g: CarGround = { heightAt: (x) => (x > edge ? 0.3 : 0) };
+    const car = newCar(model, 0, 0, 0, yaw);
+    for (const w of car.wheels) w.compression = staticSag(spec);
+    for (let i = 0; i < 60; i++) driveCar(car, HELD, g, DT);
+    const from = car.pos.x;
+    for (let i = 0; i < 60 * 5; i++) driveCar(car, HELD, g, DT);
+    return Math.abs(car.pos.x - from);
+  };
+  const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[1]!;
+
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s stays where it stands, within 5 cm in 5 s", (model) => {
+    for (const on of [true, false]) {
+      const moved = SEEDS.map((seed) => sideways(model, on, seed));
+      expect(median(moved), `${on ? "on" : "by"} the kerb: ${moved.map((m) => m.toFixed(3)).join(", ")} m`).toBeLessThanOrEqual(0.05);
+    }
+  });
+
+  it("a wheel reads a step across its axle level and one ahead as a slope, a smooth slope as itself at any heading", () => {
+    const step: CarGround = { heightAt: (x) => (x > -0.1 ? 0.3 : 0) };
+    const axle = (yaw: number): V3 => v3(Math.cos(yaw), 0, -Math.sin(yaw));
+    // On the kerb 0.1 m from its edge and on the road 0.1 m from its face, its axle across the edge: level.
+    for (const [x, y] of [[0, 0.3], [-0.2, 0]] as const) expect(wheelNormal(step, x, 0, y, axle(0)).y).toBeCloseTo(1, 9);
+    // The same step ahead of it (its axle along the edge): the disc meets it, the central difference's tilt.
+    expect(wheelNormal(step, 0, 0, 0.3, axle(Math.PI / 2)).x).toBeLessThan(-0.4);
+    // A plane at any heading: what the wheel read before, to the bit (one-sided slopes alike, nothing to limit).
+    const plane: CarGround = { heightAt: (x, z) => 0.2 * x - 0.1 * z };
+    for (const yaw of [0, 0.4, 1.3, -2]) expect(wheelNormal(plane, 1, 2, 0, axle(yaw)), `heading ${yaw}`).toEqual(groundNormal(plane, 1, 2, 0));
+    // A slope across and along, a little curved (its one-sided slopes apart): within 0.01 of its normal.
+    const slope: CarGround = { heightAt: (x, z) => 0.2 * x - 0.1 * z + 0.01 * x * x };
+    const [sx, sz] = [0.2 + 0.02 * 1, -0.1];
+    for (const yaw of [0, 0.4, 1.3, -2]) {
+      const n = wheelNormal(slope, 1, 2, 0, axle(yaw));
+      const want = [-sx, 1, -sz].map((c) => c / Math.hypot(sx, 1, sz));
+      [n.x, n.y, n.z].forEach((c, i) => expect(Math.abs(c - want[i]!), `heading ${yaw}`).toBeLessThan(0.01));
     }
   });
 });
