@@ -16,7 +16,7 @@ Krok 60 Hz auta: `vehicle-system` woła `driveCar` dla każdego auta, a `driveCa
 
 ## Steps
 1. `packages/sim/src/systems/vehicle-system.ts:359 worldGround` raz na krok, potem po autach według id: `packages/sim/src/systems/vehicle-system.ts:368 driveCar` z gruntem `bumpyGround(ground, lying)` (leżące ciała jako garby).
-2. `packages/sim/src/world/vehicle/step.ts:106 driveCar`: śpiące auto bez wejścia wraca od razu; `packages/sim/src/world/vehicle/step.ts:33 easeControls` raz na krok; obrót na koła w toku (`packages/sim/src/world/vehicle/righting.ts:427 stepRighting`) zastępuje cały krok ([obrót na koła](obrot-na-kola.md)).
+2. `packages/sim/src/world/vehicle/step.ts:106 driveCar`: śpiące auto bez wejścia wraca od razu; `packages/sim/src/world/vehicle/step.ts:33 easeControls` raz na krok; obrót na koła w toku (`packages/sim/src/world/vehicle/righting.ts:437 stepRighting`) zastępuje cały krok ([obrót na koła](obrot-na-kola.md)).
 3. Tryb: `packages/sim/src/world/vehicle/drive-mode.ts:99 driveModeOf`; koła to `packages/sim/src/world/vehicle/drive-mode.ts:41 WHEELS`, które woła `packages/sim/src/world/vehicle/step.ts:14 SUBSTEPS` razy `substep`. Repulsory idą `packages/sim/src/world/vehicle/hover.ts:205 stepHover` i tej karty nie dotyczą.
 4. `packages/sim/src/world/vehicle/step.ts:80 substep`, w tej kolejności:
    1. biegi `packages/sim/src/world/vehicle/drivetrain.ts:29 automatic`;
@@ -25,7 +25,7 @@ Krok 60 Hz auta: `vehicle-system` woła `driveCar` dla każdego auta, a `driveCa
    4. `packages/sim/src/world/vehicle/step.ts:62 aeroForces`;
    5. suma sił i momentów, `packages/sim/src/world/vehicle/body.ts:36 integrateBody` (półjawny Euler);
    6. [groundContacts](ground-contacts.md): grupy z [meeting](meeting.md), [pushOut](push-out.md), tarcie przez [solve i block](solve-block.md).
-5. Po podkrokach: `packages/sim/src/world/vehicle/step.ts:114 holdStill` (hamowane auto trzymane w miejscu), `packages/sim/src/world/vehicle/righting.ts:385 watchOverturn` (czyta `w.load` z ostatniego podkroku), sen po sekundzie bezruchu (`packages/sim/src/world/vehicle/step.ts:97 STILL`).
+5. Po podkrokach: `packages/sim/src/world/vehicle/step.ts:114 holdStill` (hamowane auto trzymane w miejscu), `packages/sim/src/world/vehicle/righting.ts:395 watchOverturn` (czyta `w.load` z ostatniego podkroku), sen po sekundzie bezruchu (`packages/sim/src/world/vehicle/step.ts:97 STILL`).
 6. Po `driveCar` w `vehicle-system`: `packages/sim/src/world/vehicle/world-car.ts:46 catchFallen`, `packages/sim/src/world/vehicle/world-car.ts:174 collideSolids`, `packages/sim/src/world/vehicle/world-car.ts:208 collideTraffic`, `packages/sim/src/world/vehicle/world-car.ts:296 collideBodies`, `packages/sim/src/world/vehicle/run-over.ts:164 runOverLying`.
 
 ## If you change this
