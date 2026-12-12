@@ -2,7 +2,7 @@ import { type DriveInput, type VehicleModel, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { DRIVE_OVER, restHeight, staticSag } from "../src/world/vehicle/body";
 import { pushOut } from "../src/world/vehicle/contact";
-import { add, sub, toWorld, v3 } from "../src/world/vehicle/frame";
+import { add, cross, dot, sub, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { SUBSTEPS, driveCar } from "../src/world/vehicle/step";
 import type { CarGround } from "../src/world/vehicle/suspension";
@@ -87,5 +87,64 @@ describe("the body's soft contact over a substep (ADR-0120 D4, D5)", () => {
     const out = sub(add(car.pos, toWorld(car.q, r)), before).y;
     expect(out).toBeGreaterThan(0.5 * 3 * h);
     expect(out).toBeLessThanOrEqual(3 * h * 1.01);
+  });
+});
+
+/*
+ * A car driven nose first, no throttle, into the face of a step of the ground (`pnpm car:probe` has no
+ * such scene; v1668): soft, its spinning wheels pushed it on into the face faster than the contact took
+ * the speed out, it never bounced back, and its body (the roof no contact while upright) leant into
+ * the face 0.16-0.6 m for 0.4-1.5 s. Rigid, as before ADR-0120 E4: 0.035-0.038 m at a 2 m step,
+ * none at 0.6 m, square on or askew (a corner alone).
+ */
+describe("a car driven nose first into the face of a step of the ground (G-1235, v1668)", () => {
+  const STEP = 3;
+  /** The deepest a corner of the body's floor or roof goes into the step `high` m at `speed` m/s over 2 s, `yaw` askew. */
+  const intoFace = (model: VehicleModel, high: number, speed: number, yaw: number): number => {
+    const spec = vehicleSpec(model);
+    const car = newCar(model, 0, 0, 0, yaw);
+    for (const w of car.wheels) {
+      w.compression = staticSag(spec);
+      w.omega = speed / spec.wheelRadius;
+    }
+    const ahead = toWorld(car.q, v3(0, 0, 1));
+    car.vel = v3(ahead.x * speed, 0, ahead.z * speed);
+    const g: CarGround = { heightAt: (_x, z) => (z > STEP ? high : 0) };
+    let most = 0;
+    for (let i = 0; i < 60 * 2; i++) {
+      driveCar(car, { ...AT, throttle: 0 }, g, DT);
+      for (const y of [DRIVE_OVER - restHeight(spec), 2 * spec.half.y - spec.comHeight])
+        for (const x of [-spec.half.x, spec.half.x])
+          for (const z of [-spec.half.z, spec.half.z]) {
+            const p = add(car.pos, toWorld(car.q, v3(x, y, z)));
+            if (p.z > STEP && p.y < high) most = Math.max(most, Math.min(p.z - STEP, high - p.y));
+          }
+    }
+    return most;
+  };
+
+  it.each([
+    ["sedan", 2, 15, 0],
+    ["sedan", 2, 30, 0],
+    ["hatchback", 0.6, 25, 0],
+    ["sedan", 0.6, 25, 0.3],
+  ] as const)("a %s into a %f m step at %f m/s, %f rad askew, goes no more than 5 cm into its face", (model, high, speed, yaw) => {
+    expect(intoFace(model, high, speed, yaw)).toBeLessThanOrEqual(0.05);
+  });
+});
+
+describe("a pair of points, one coming into the ground, the other leaving it (ADR-0120 D5)", () => {
+  // The middles of the sills, the car rolling: the left coming down at 2.1 m/s, the right going up at
+  // 0.1. The left's impulse rolls the right back down; the right's then holds it out of the ground, no
+  // more. Softened (`massScale` of -0.1 m/s), it pushed the right up at 0.071 m/s: speed made.
+  it("holds the leaving point from coming back in, and pushes it out no faster", () => {
+    const car = newCar("sedan", 0, 0, 0, 0);
+    car.vel = v3(0, -1, 0);
+    car.ang = v3(0, 0, 1.1 / 0.9);
+    const cs = [-1, 1].map((x) => ({ r: v3(x * 0.9, -0.6, 0), n: v3(0, 1, 0), depth: 0.01 }));
+    const up = (r: ReturnType<typeof v3>): number => dot(add(car.vel, cross(car.ang, r)), v3(0, 1, 0));
+    const jn = pushOut(car, vehicleSpec("sedan"), cs, DT / SUBSTEPS);
+    expect(jn[1]!).toBeGreaterThan(0);
+    expect(Math.abs(up(cs[1]!.r))).toBeLessThan(1e-9);
   });
 });

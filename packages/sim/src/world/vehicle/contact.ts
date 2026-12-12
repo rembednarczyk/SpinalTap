@@ -151,6 +151,15 @@ const PUSH = 3;
  * came to rest (`STILL` in `step.ts`, 0.05). Gravity's speed of a substep is 0.04 m/s.
  */
 const REST = 0.05;
+/**
+ * A contact whose way out is flatter than this (its normal's up, cos 60°) is the face of a step of
+ * the ground, a wall (`wayOut`), and stays rigid: a car driven nose first into it was pushed on by its
+ * spinning wheels faster than a soft contact took its speed out (0.3-0.6 m/s for 0.3-1.5 s), and with
+ * no bounce left its body, whose roof is no contact while upright, leant 12-60 cm into the face at
+ * 15-35 m/s (v1668); rigid, as before, 0-4 cm. The dips and ditches of G-1235 are slopes, 48° at the
+ * steepest of the probe's.
+ */
+const FACE_UP = 0.5;
 
 /** Box2D's `b2MakeSoft`: the share of a rigid impulse taken at once, and how fast a depth goes out (1/s). */
 const soft = (h: number): { massScale: number; biasRate: number } => {
@@ -166,22 +175,26 @@ const soft = (h: number): { massScale: number; biasRate: number } => {
  * `n` at `biasRate` of their depth, `PUSH` at most (Catto's position solver and Bullet's split impulse,
  * no speed gained), then impulses there taking `massScale` of their speeds into `n` out (all of it
  * under `REST`), the two solved together (`block`), and a fast pair bouncing (`BOUNCE`) on top as
- * Box2D's restitution after its soft solve. Taken one after the other, the first took it all and
- * rolled the body over a ground alike under both. Returns the impulses (N·s), 0 at a point moving out.
+ * Box2D's restitution after its soft solve. A step's face (`FACE_UP`) all at once, rigid. A point
+ * already moving out is held only from coming back in by its pair's impulse, as Box2D's clamp of a
+ * separating contact's impulse at 0: softened, the pair pushed it out at 0.71 of its speed. Taken one
+ * after the other, the first took it all and rolled the body over a ground alike under both. Returns
+ * the impulses (N·s), 0 at a point moving out.
  */
 export const pushOut = (car: CarState, spec: VehicleSpec, cs: readonly Contact[], h: number): number[] => {
   const body = answer(car, spec);
   const { massScale, biasRate } = soft(h);
   const rs = cs.map((c) => c.r);
   const ns = cs.map((c) => c.n);
-  const out = solve(body, rs, ns, cs.map((c) => Math.min(biasRate * c.depth, PUSH) * h));
+  const out = solve(body, rs, ns, cs.map((c) => (c.n.y < FACE_UP ? c.depth : Math.min(biasRate * c.depth, PUSH) * h)));
   const j = cs.reduce((sum, c, i) => add(sum, scale(c.n, out[i]!)), v3(0, 0, 0));
   const l = cs.reduce((sum, c, i) => add(sum, cross(c.r, scale(c.n, out[i]!))), v3(0, 0, 0));
   const far = Math.max(...corners(car, spec).map((r) => length(body.carried(j, l, r))));
   const s = far > MAX_CORRECTION ? MAX_CORRECTION / far : 1;
   body.move(scale(j, s), scale(l, s));
   const into = cs.map((c) => -dot(add(car.vel, cross(car.ang, c.r)), c.n));
-  const soften = (v: number): number => Math.max(Math.min(v, REST), massScale * v) + (cs.length === 2 && v > BOUNCE.from ? BOUNCE.e * v : 0);
+  const bounce = (v: number): number => (cs.length === 2 && v > BOUNCE.from ? BOUNCE.e * v : 0);
+  const soften = (v: number, i: number): number => (v <= 0 ? v : (ns[i]!.y < FACE_UP ? v : Math.max(Math.min(v, REST), massScale * v)) + bounce(v));
   const jn = solve(body, rs, ns, into.map(soften));
   cs.forEach((c, i) => body.push(c.r, scale(c.n, jn[i]!)));
   return jn;
