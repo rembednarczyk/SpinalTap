@@ -59,6 +59,7 @@
     "ring:edge": "node tools/review-probes/src/ring-edge.ts",
     "tiles:measure": "node tools/review-probes/src/tiles-measure.ts",
     "gates": "node tools/gates/src/gates.ts",
+    "kontekst": "python3 -I tools/kontekst/kontekst.py",
     "car:probe": "node tools/car-probes/src/car-probe-cli.ts"
   },
   "devDependencies": {
