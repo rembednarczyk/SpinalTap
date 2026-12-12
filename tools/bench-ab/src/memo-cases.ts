@@ -168,6 +168,28 @@ export const MEMO_CASES: readonly MemoCase[] = [
       };
     },
   },
+  {
+    // The stretches two routes' bodies meet on, with their samples (ADR-0115 B3c8b3b: checked before each use).
+    name: "mayMeet trafienie",
+    uses: ["systems/traffic-body-stretches#mayMeet", "content/traffic#TRAFFIC_ROWS"],
+    make: (get) => {
+      const meet = get("systems/traffic-body-stretches#mayMeet") as (a: number, sa: number, ta: number, b: number, sb: number, tb: number) => boolean;
+      const rows = get("content/traffic#TRAFFIC_ROWS") as readonly { readonly length: number }[];
+      return (k) => {
+        const [a, b] = [k & 3, 4 + ((k >> 2) & 3)];
+        return meet(a, 0, rows[a]!.length, b, 0, rows[b]!.length) ? 1 : 0;
+      };
+    },
+  },
+  {
+    // A vehicle's timetable (ADR-0115 B3c8b3b: a trolleybus's let go with its lane).
+    name: "vehiclePlan trafienie",
+    uses: ["world/traffic#vehiclePlan"],
+    make: (get) => {
+      const plan = get("world/traffic#vehiclePlan") as (seed: number, route: number, index: number) => { readonly phase: number };
+      return (k) => plan(41, k & 15, (k >> 4) & 3).phase;
+    },
+  },
 ];
 
 /** Every module the cases load, as `path` under `packages/sim/src`. */

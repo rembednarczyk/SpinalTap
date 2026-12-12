@@ -1,4 +1,4 @@
-import { TRAFFIC_ROUTES } from "../content/traffic";
+import { TRAFFIC_ROUTES, routesLeftCheck } from "../content/traffic";
 import type { Entity, VehicleState } from "../world/components";
 import { lanePose } from "../world/traffic";
 import { mayMeet } from "./traffic-body-stretches";
@@ -41,9 +41,13 @@ const separates = (p: Body, hp: Half, q: Body, hq: Half, ux: number, uz: number)
 const overlap = (p: Body, hp: Half, q: Body, hq: Half): boolean =>
   !separates(p, hp, q, hq, p.fz, -p.fx) && !separates(p, hp, q, hq, p.fx, p.fz) && !separates(p, hp, q, hq, q.fz, -q.fx) && !separates(p, hp, q, hq, q.fx, q.fz);
 
-/** Arc lengths of a route's bends (its inner points), worked out once per route. */
+/** Arc lengths of a route's bends (its inner points), worked out once per route, again once it left and came back (ADR-0115 B3c8b3b). */
 const bendsOf = new Map<number, readonly number[]>();
-const bends = (route: number): readonly number[] => {
+const bendsCheck = routesLeftCheck((kept) => {
+  for (const route of bendsOf.keys()) if (!kept(route)) bendsOf.delete(route);
+});
+export const bends = (route: number): readonly number[] => {
+  bendsCheck();
   let out = bendsOf.get(route);
   if (out) return out;
   const pts = TRAFFIC_ROUTES[route]!.points;

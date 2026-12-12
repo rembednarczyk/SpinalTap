@@ -32,3 +32,21 @@ export const TRAFFIC_DISTRICTS: readonly (string | null)[] = net.districts;
 /** The patrol cars' graph of the lanes (ADR-0116 §4) as the tiles hold it (ADR-0115 B3c6b): every read the city's or an error naming what is not loaded. */
 export const LANE_GRAPH: LaneGraph = net.graph;
 export const TRAFFIC_LOOPS: readonly boolean[] = net.loops;
+
+/**
+ * The check a memory of the routes' geometry runs before each use (ADR-0115 B3c8b3b, as `tilesLeftCheck` for the
+ * content's): when routes went back to ghosts since its last check (`TrafficNet.left` grew), `drop` is told which
+ * routes' geometry it may keep what it made of (`keptSince` that check: whole, and no ghost in between, even if whole
+ * again) and lets go of the rest, so a route that left and came back with other pieces is read afresh. Over the whole
+ * city nothing leaves and it costs a call.
+ */
+export const routesLeftCheck = (drop: (kept: (route: number) => boolean) => void): (() => void) => {
+  let seen = 0;
+  return () => {
+    const n = net.left?.() ?? 0;
+    if (n === seen) return;
+    const since = seen;
+    seen = n;
+    drop((route) => net.keptSince!(route, since));
+  };
+};

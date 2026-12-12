@@ -1,5 +1,5 @@
 import { type EntityId, type GameClock, VEHICLE_SIZE, type VehicleModel, bodyOf, hourOf } from "@seki/core";
-import { CAR_MODELS, DELIVERY_HOURS, TRAFFIC_BY_HOUR, TRAFFIC_RANGE, TRAFFIC_ROUTES, TRAFFIC_ROWS, type TrafficDensity, type TrafficRoute, type TrafficRow } from "../content/traffic";
+import { CAR_MODELS, DELIVERY_HOURS, TRAFFIC_BY_HOUR, TRAFFIC_RANGE, TRAFFIC_ROUTES, TRAFFIC_ROWS, type TrafficDensity, type TrafficRoute, type TrafficRow, routesLeftCheck } from "../content/traffic";
 import { pointOn } from "../content/traffic-lane";
 import { deriveRandom } from "../rng/derive-random";
 import { realSeconds } from "./crowd";
@@ -55,9 +55,14 @@ export const trolleyCycle = (route: Pick<TrafficRoute, "length" | "stops">, spee
 const stopsOf = (route: number): readonly number[] => TRAFFIC_ROUTES[route]!.stops;
 
 const plans = new Map<string, VehiclePlan>();
+/** A trolleybus's timetable reads its lane's stops (the rest the table alone): its plans are let go once its lane left (ADR-0115 B3c8b3b). */
+const plansCheck = routesLeftCheck((kept) => {
+  for (const [key, plan] of plans) if (TRAFFIC_ROWS[plan.route]!.use === "trolley" && !kept(plan.route)) plans.delete(key);
+});
 
 /** Who vehicle `index` of lane `route` is in the game of `seed`. Memoised. */
 export const vehiclePlan = (seed: number, route: number, index: number): VehiclePlan => {
+  plansCheck();
   const key = `${seed}:${route}:${index}`;
   const known = plans.get(key);
   if (known) return known;

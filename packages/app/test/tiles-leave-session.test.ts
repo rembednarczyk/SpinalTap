@@ -16,7 +16,8 @@ import { CITY_BUILD_MS, FakeRender } from "./story-helpers";
  * The game letting go of the map's tiles it left (ADR-0115 B3c8a): a new game at the start goes to the quay's east,
  * where the stream lets go of the start's tiles, past the unload radius, and back to the start, where they come in
  * again and the quay's go. Its state is the whole city's game's that never let a tile go, step by step, reading no chunk
- * of a tile that is out. The game does not let tiles go before B3c8d (`release` off in `boot.ts`); this test turns it on.
+ * of a tile that is out, the traffic's layers off its ring let go too (B3c8b3b). The game does not let tiles go before
+ * B3c8d (`release` off in `boot.ts`); this test turns it on.
  */
 
 const CITY = lublinTables();
@@ -134,6 +135,8 @@ describe("the game letting go of the tiles it left (ADR-0115 B3c8a)", () => {
     // At the quay's east the start's tiles were out, and back at the start the quay's.
     expect(tiles.slice(1)).toEqual([firstMapTiles(INDEX, QUAY), firstMapTiles(INDEX, START)]);
     expect(held.registry.tables.left!()).toBeGreaterThan(0);
+    // The traffic's layers left with them (B3c8b3b): routes went back to ghosts, the vehicles and patrols still the city's.
+    expect(held.traffic.left()).toBeGreaterThan(0);
   });
 
   /** The start's tiles, which leave at the quay's east and come back (Podzamcze's with them). */

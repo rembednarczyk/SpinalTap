@@ -222,6 +222,36 @@ export class TrafficLayers implements TrafficNet {
   }
 
   /**
+   * Lets the tile's layer go (ADR-0115 B3c8b3b): its pieces out of the readers near a point, and in the reader
+   * (`TrafficTiles.leave`) its routes back to ghosts and its nodes out of the graph, which makes its index again.
+   */
+  leave(id: MapTileId): void {
+    if (!this.held.has(id)) return;
+    this.reader.leave(id);
+    this.held.delete(id);
+    this.changes++;
+  }
+
+  /** How many times routes went back to ghosts (`TrafficTiles.left`). */
+  left(): number {
+    return this.reader.left();
+  }
+
+  keptSince(route: number, since: number): boolean {
+    return this.reader.keptSince(route, since);
+  }
+
+  /**
+   * The tiles in to let go round (x, z), given the content's tiles `content` (those in and those wanted): in, and not
+   * in the ring `wanted` with the hysteresis of whole routes, so a whole route stays till a quarter tile further and
+   * what `toEnter` asks for never leaves (ADR-0115 B3c8b3b); in the index's order.
+   */
+  toLeave(x: number, z: number, content: Iterable<MapTileId>): MapTileId[] {
+    const keep = new Set(this.ring.wanted(x, z, content, (i) => this.whole(i)));
+    return this.ring.index.tiles.filter((t) => this.held.has(t.id) && !keep.has(t.id)).map((t) => t.id);
+  }
+
+  /**
    * The tiles to bring in round (x, z), given the content's (`content`): wanted, neither in nor on their way; nearest
    * first, ties in the index's order. Wanted without the hysteresis of whole routes (ADR-0115 B3c6d3), the ring
    * `openMapTiles` starts with: a whole route a quarter tile further is kept, never followed on into routes not in.

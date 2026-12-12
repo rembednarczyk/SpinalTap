@@ -183,7 +183,8 @@ interface Backoff {
  * streaming" (the game holds instead of reading what is not in), Lazy Load (Fowler, PoEAA) per tile, Fail Fast (Shore)
  * for a tile that did not come, Retry with Exponential Backoff with a limit, and reference counting of the tiles held
  * past the ring (a resource manager's handles, as a streamed level's references keep it in). Unlike World Partition a
- * tile comes in whole with the tiles its content reads rather than by data layer, and the traffic's layers stay (B3c8b).
+ * tile comes in whole with the tiles its content reads rather than by data layer, and the traffic's layers leave by their
+ * own ring (B3c8b3b).
  */
 export class MapTileStream {
   /** The tiles' fetches on their way. */
@@ -267,13 +268,19 @@ export class MapTileStream {
     };
   }
 
-  /** Lets go of the content tiles in no longer wanted round `at` (`toLeave`) that nothing holds, besides those of its chunks; the tiles let go. */
+  /**
+   * Lets go of the content tiles in no longer wanted round `at` (`toLeave`) that nothing holds, besides those of its
+   * chunks, then of the `traffic` layers the ring no longer wants round it and the content still in or wanted
+   * (`TrafficLayers.toLeave`, B3c8b3b) that nothing holds; the content tiles let go.
+   */
   release(at: At): MapTileId[] {
-    const { registry } = this.held;
+    const { registry, traffic } = this.held;
     if (!registry.letsGo) return [];
     const kept = new Set(registry.tilesOfChunks(at.chunks ?? []));
     const out = registry.toLeave(at.x, at.z).filter((id) => !kept.has(id) && !this.holders.has(id));
     for (const id of out) registry.leave(id);
+    const content = new Set([...registry.wanted(at.x, at.z), ...registry.tilesIn()]);
+    for (const id of traffic.toLeave(at.x, at.z, content)) if (!this.holders.has(id)) traffic.leave(id);
     return out;
   }
 

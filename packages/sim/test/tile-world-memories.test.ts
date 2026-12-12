@@ -36,6 +36,12 @@ const withoutCarParks = (id: string): MapTileContent => {
   for (const chunk of (c.chunks as { chunks: { carParks?: unknown }[] }).chunks) delete chunk.carParks;
   return c;
 };
+/** The tile's content without its buildings, the solids its chunks count first: the ids of its characters and devices move (v1677). */
+const withoutBuildings = (id: string): MapTileContent => {
+  const c = content(id);
+  for (const chunk of (c.chunks as { chunks: { buildings?: unknown[] }[] }).chunks) chunk.buildings = [];
+  return c;
+};
 
 /** The world's modules in a graph of their own over the tables in the slot now. */
 const fresh = async () => {
@@ -47,6 +53,7 @@ const fresh = async () => {
   const { cityGroundPlan } = await import("../src/content/lublin/ground-plan");
   return {
     chunks: world.WORLD_CHUNKS,
+    devices: world.WORLD_DEVICES,
     catalog: () => new StreamCatalog(new IdAllocator(), world.WORLD_CHUNKS, world.WORLD_DEVICES, world.WORLD_METRO),
     ground: () => new GroundField(world.WORLD_CHUNKS, [], [], cityGroundPlan(world.WORLD_CHUNKS)),
   };
@@ -99,6 +106,41 @@ describe("the stream's catalog over a tile that left (ADR-0115 B3c8b3a)", () => 
     registry.enter(tile, withoutCarParks(tile));
     expect(view(catalog, chunk.id)).toEqual(want);
   });
+
+  it("gives the keyed characters and devices of a tile back with other content the ids of a fresh catalog, and forgets their old ids (v1677)", async () => {
+    // The ids the keys of the quay's tiles wake with, and the key each id names, of a catalog `catalog`.
+    const keysOf = (m: Awaited<ReturnType<typeof fresh>>) => {
+      const chunks = m.chunks.filter((c) => QUAY_TILES.includes(tileOf(c.id)));
+      const ids = new Set(chunks.map((c) => c.id));
+      return [...chunks.flatMap((c) => c.actors.map((a) => a.spawn.key)), ...m.devices.filter((d) => ids.has(d.chunk)).map((d) => d.key)];
+    };
+    const ids = (catalog: StreamCatalog, keys: readonly string[]) => keys.map((k) => catalog.idOf(k, []) ?? null);
+    const other = ringOverQuay();
+    setLublinTables(other.tables);
+    for (const t of QUAY_TILES) other.leave(t);
+    for (const t of QUAY_TILES) other.enter(t, withoutBuildings(t));
+    const m0 = await fresh();
+    const keys = keysOf(m0);
+    const wantCatalog = m0.catalog();
+    const want = ids(wantCatalog, keys);
+    const registry = ringOverQuay();
+    setLublinTables(registry.tables);
+    const catalog = (await fresh()).catalog();
+    const before = ids(catalog, keys);
+    // The buildings gone, the characters' and devices' ids move: a device's (its place taken again, M2) and a character's (M4).
+    const moved = keys.flatMap((k, i) => (before[i] !== want[i] ? [k] : []));
+    expect(moved.some((k) => m0.devices.some((d) => d.key === k))).toBe(true);
+    expect(moved.some((k) => !m0.devices.some((d) => d.key === k))).toBe(true);
+    for (const t of QUAY_TILES) registry.leave(t);
+    for (const t of QUAY_TILES) registry.enter(t, withoutBuildings(t));
+    // Counted again (a keyed place keeps its id till then: the tile came back the same so far, B3c8d checks its sha).
+    for (const c of m0.chunks) if (QUAY_TILES.includes(tileOf(c.id))) catalog.actorsOf(c.id);
+    expect(ids(catalog, keys)).toEqual(want);
+    // An old id names what it names in the fresh catalog, never the key that left it (M4).
+    const old = before.filter((id): id is number => id !== null && !want.includes(id));
+    expect(old.length).toBeGreaterThan(0);
+    expect(old.map((id) => catalog.keyOf(id) ?? null)).toEqual(old.map((id) => wantCatalog.keyOf(id) ?? null));
+  });
 });
 
 describe("the ground over a tile that left (ADR-0115 B3c8b3a)", () => {
@@ -118,9 +160,44 @@ describe("the ground over a tile that left (ADR-0115 B3c8b3a)", () => {
     const before = read();
     for (const t of QUAY_TILES) registry.leave(t);
     const anyGone = gone(`(?:${QUAY_TILES.join("|")})`);
-    expect(() => ground.heightAt(at.x, at.z)).toThrow(anyGone);
+    // The bridge first: its own check, before a height's lets it go (M7 of v1677).
     expect(() => bridge.ring).toThrow(anyGone);
+    expect(() => ground.heightAt(at.x, at.z)).toThrow(anyGone);
     for (const t of QUAY_TILES) registry.enter(t, content(t));
     expect(read()).toEqual(before);
+  });
+});
+
+/** The tile's content with its chunks' terrain made steep (a slope of 1 along the rows): no block of it gentle. */
+const steep = (id: string): MapTileContent => {
+  const c = content(id);
+  for (const chunk of (c.chunks as { chunks: { terrain?: { cols: number; cell: number; heights: number[] } }[] }).chunks) {
+    const t = chunk.terrain;
+    if (t) t.heights = t.heights.map((h, k) => h + (k % t.cols) * t.cell);
+  }
+  return c;
+};
+
+describe("the ground's gentle blocks over a tile back with other terrain (ADR-0115 B3c8b3a, v1677)", () => {
+  it("forgets a chunk's gentle blocks with its terrain: a tile back steep has the blocks a fresh ground has", async () => {
+    const other = ringOverQuay();
+    setLublinTables(other.tables);
+    for (const t of QUAY_TILES) other.leave(t);
+    for (const t of QUAY_TILES) other.enter(t, steep(t));
+    const m0 = await fresh();
+    const want = m0.ground();
+    const registry = ringOverQuay();
+    setLublinTables(registry.tables);
+    const ground = (await fresh()).ground();
+    const box = { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
+    // Points of the quay's chunks gentle now and not over the steep terrain (M1: the blocks kept would say gentle).
+    const points = m0.chunks
+      .filter((c) => QUAY_TILES.includes(tileOf(c.id)))
+      .flatMap((c) => Array.from({ length: 16 }, (_, k) => ({ x: c.bounds.minX + 3 + (k % 4) * ((c.bounds.maxX - c.bounds.minX - 6) / 3), z: c.bounds.minZ + 3 + Math.floor(k / 4) * ((c.bounds.maxZ - c.bounds.minZ - 6) / 3) })))
+      .filter((p) => ground.gentle.at(p.x, p.z, box) && !want.gentle.at(p.x, p.z, box));
+    expect(points.length).toBeGreaterThan(0);
+    for (const t of QUAY_TILES) registry.leave(t);
+    for (const t of QUAY_TILES) registry.enter(t, steep(t));
+    expect(points.map((p) => [ground.gentle.at(p.x, p.z, box), ground.heightAt(p.x, p.z)])).toEqual(points.map((p) => [want.gentle.at(p.x, p.z, box), want.heightAt(p.x, p.z)]));
   });
 });
