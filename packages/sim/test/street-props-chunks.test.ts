@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LUBLIN_STREET_PROPS } from "../src/content/lublin";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { PIECE_REACH, WORLD_STREET_PROPS, chunkStreetProps, piecesReach, streetPropsNear } from "../src/content/street-props";
@@ -7,6 +7,8 @@ import { facadeDoorsAt, facadeDoorsOf } from "../src/content/barrier-room";
 import { benchSeatNear } from "../src/content/activity-spots";
 import { stopsAlong } from "../src/content/traffic";
 import { chainSegments, furnitureRadius, solidRadius } from "../src/content/lublin/furniture";
+import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
+import type * as FurnitureIndex from "../src/content/furniture-index";
 
 /**
  * The street furniture by chunk (ADR-0115 point 7): each chunk computed alone, from the chunks
@@ -239,5 +241,31 @@ describe("the readers' reaches across a chunk's edge (ADR-0115, laid by hand)", 
     const lane: [number, number][] = [[X + 10, 110], [X + 90, 110]];
     expect(stopsAlong(lane, one)).toHaveLength(1);
     expect(stopsAlong(lane, cut)).toEqual(stopsAlong(lane, one));
+  });
+});
+
+/*
+ * A piece read for its footprint reads no terrain (ADR-0115 B3c6d1e step 5): its height comes on the first read of its
+ * `y`. The furniture's index answers the crowd's seats and lanes by footprints, and a piece of the next chunk made with its
+ * height made that chunk's terrain whole, which reads the chunks touching it: a chunk's crowd read two rings of chunks.
+ */
+describe("the street furniture's footprints without their ground (ADR-0115 B3c6d1e step 5)", () => {
+  const CITY = lublinTables();
+  afterEach(() => {
+    setLublinTables(CITY);
+    vi.resetModules();
+  });
+
+  it("answers the index round a chunk's edge reading no chunk's terrain, a piece's ground on the read of its height", async () => {
+    const terrain: string[] = [];
+    const chunks = CITY.chunks.map((c) => new Proxy(c, { get: (t, k, r) => (k === "terrain" && terrain.push(c.id), Reflect.get(t, k, r) as unknown) }));
+    setLublinTables({ ...CITY, chunks });
+    vi.resetModules();
+    const { bodyNear: near, bodyClearance } = (await import("../src/content/furniture-index")) as typeof FurnitureIndex;
+    // The deptak's edge between Krakowskie and the Old Town, and the Old Town's between its two rows of chunks.
+    const pieces = [near(459, 60), near(612, -40)].flat();
+    expect([pieces.length > 10, Number.isFinite(bodyClearance(459, 60)), terrain]).toEqual([true, true, []]);
+    expect(pieces.every((f) => Number.isFinite(f.item.y))).toBe(true);
+    expect(terrain.length).toBeGreaterThan(0);
   });
 });

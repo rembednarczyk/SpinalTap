@@ -4,7 +4,7 @@ import type { ActorDef } from "../src/content/builders";
 import type { ChunkDef } from "../src/content/world-map";
 import { actorChunkOf } from "../src/content/world-map";
 import { type SetPieceBlock, clearedBy } from "../src/content/cleared-buildings";
-import { lazyArray, lazyHeight, lazyPoint, pointAnchor, pointRead } from "../src/content/lazy";
+import { lazyArray, lazyHeight, lazyPlace, lazyPoint, pointAnchor, pointRead } from "../src/content/lazy";
 import { buildingWalls, placesOn, spotNear } from "../src/content/lublin/places";
 import { chunkReach } from "../src/content/lublin/chunk-reach";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
@@ -91,6 +91,21 @@ describe("the content's places read on first use (ADR-0115 B3b3b)", () => {
     const spot = city.spotNear(559.6, -83.5);
     expect(() => spot.y).toThrow("ground read");
     expect(Number.isFinite(city.againstWall(571.5, -31).yaw)).toBe(true);
+  });
+
+  it("reads a place's x and z by the walls alone, its ground only when its height is read (ADR-0115 B3c6d1e step 5)", () => {
+    const calls = { place: 0, height: 0 };
+    const p = lazyPlace({ x: 1, z: 2 }, () => (calls.place++, { x: 1.5, z: 2.5 }), (q) => (calls.height++, q.x + 5));
+    expect([p.x, p.z, calls, pointRead(p), pointAnchor(p)]).toEqual([1.5, 2.5, { place: 1, height: 0 }, false, { x: 1, z: 2 }]);
+    expect([p.y, { ...p }, calls, pointRead(p)]).toEqual([6.5, { x: 1.5, y: 6.5, z: 2.5 }, { place: 1, height: 1 }, true]);
+    // The city's places: which chunk holds one, and whether it is near a seat, read no terrain (a neighbour's whole grid).
+    const city = placesOn(buildingWalls(MAP_CHUNKS, chunkReach(MAP_CHUNKS)), () => {
+      throw new Error("ground read");
+    });
+    const spot = city.spotNear(559.6, -83.5);
+    const wall = city.againstWall(571.5, -31, 0.16);
+    expect([Number.isFinite(spot.x + spot.z), Number.isFinite(wall.at.x + wall.at.z + wall.yaw)]).toEqual([true, true]);
+    expect(() => wall.at.y).toThrow("ground read");
   });
 
   it("knows a keyed character by key and chunk without its place, and makes it with its place still unread", () => {

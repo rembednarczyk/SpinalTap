@@ -1,6 +1,6 @@
 import { type GroundPoint, SpatialHash, type Vec3, pointInRingEvenOdd } from "@seki/core";
 import { clearedBuilding } from "../cleared-buildings";
-import { lazy, lazyPoint, pointAnchor } from "../lazy";
+import { lazy, lazyPlace, pointAnchor } from "../lazy";
 import type { ChunkReach } from "./chunk-reach";
 import { BUILDING_OVERHANG, MAP_CHUNKS, MAP_REACH } from "./map-chunks";
 import { groundY } from "./terrain";
@@ -238,7 +238,8 @@ export interface Places {
  * character reads no building and no terrain, and its key's chunk is the point asked for (`spotAnchor`).
  */
 export const placesOn = (walls: Pick<BuildingWalls, "inBuilding" | "nearestWall">, ground: (x: number, z: number) => number): Places => {
-  const spotNow = (x: number, z: number, clearance: number): Vec3 => {
+  /** The spot's place, rounded, and the point its ground is read at (`gx`, `gz`, not rounded). */
+  const spotNow = (x: number, z: number, clearance: number): { x: number; z: number; gx: number; gz: number } => {
     let px = x;
     let pz = z;
     for (let round = 0; round < 8; round++) {
@@ -249,7 +250,7 @@ export const placesOn = (walls: Pick<BuildingWalls, "inBuilding" | "nearestWall"
       px = w.p.x + w.nx * (clearance + 0.05);
       pz = w.p.z + w.nz * (clearance + 0.05);
     }
-    return { x: Math.round(px * 100) / 100, y: ground(px, pz), z: Math.round(pz * 100) / 100 };
+    return { x: Math.round(px * 100) / 100, z: Math.round(pz * 100) / 100, gx: px, gz: pz };
   };
   const againstWall = (x: number, z: number, off = 0.5): WallPlace => {
     const place = lazy(() => {
@@ -260,16 +261,13 @@ export const placesOn = (walls: Pick<BuildingWalls, "inBuilding" | "nearestWall"
       return { x: px, z: pz, yaw: Math.atan2(w.nx, w.nz) };
     });
     return {
-      at: lazyPoint({ x, z }, () => {
-        const p = place();
-        return { x: p.x, y: ground(p.x, p.z), z: p.z };
-      }),
+      at: lazyPlace({ x, z }, place, (p) => ground(p.x, p.z)),
       get yaw() {
         return place().yaw;
       },
     };
   };
-  return { spotNear: (x, z, clearance = 0.6) => lazyPoint({ x, z }, () => spotNow(x, z, clearance)), againstWall };
+  return { spotNear: (x, z, clearance = 0.6) => lazyPlace({ x, z }, () => spotNow(x, z, clearance), (p) => ground(p.gx, p.gz)), againstWall };
 };
 
 const PLACES = placesOn(WALLS, groundY);
