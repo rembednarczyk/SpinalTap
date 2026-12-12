@@ -14,6 +14,8 @@ export interface SessionLoopDeps {
   readonly screen: SessionScreen;
   /** The map's tiles streamed round the player (ADR-0115 B3c6d3); the whole city without. */
   readonly tiles?: SessionTiles;
+  /** A tile round the player would not come (ADR-0115 B3c6d3b, U1 of v1643): the loading screen names it, with a retry and the way to the title. */
+  readonly stalled?: (at: TilesAt, tiles: readonly string[]) => void;
 }
 
 /**
@@ -46,11 +48,21 @@ export class SessionLoop {
     c.character.renderPreview();
     const simulation = this.deps.sim();
     const at = this.focus();
-    if (at) this.deps.tiles?.pump(at);
+    if (at) this.pump(at);
     // The picture holds while the tiles round her come in: the scenery would read the chunks of those not in yet.
     if (!this.holding()) this.deps.renderSync.sync(simulation.world, alpha, simulation.streamer.streamedOut, simulation.domain, simulation.session.takedown, simulation.session.passenger);
     c.weather.frame();
     c.hud.frame();
+  }
+
+  /** Asks for the tiles round `at`; one that would not come stops the game on the loading screen, which names it, instead of a picture that holds without a word. */
+  private pump(at: TilesAt): void {
+    const tiles = this.deps.tiles;
+    if (!tiles) return;
+    tiles.pump(at);
+    if (this.deps.screen.screen !== "playing") return;
+    const stuck = tiles.stuck(at);
+    if (stuck.length > 0) this.deps.stalled?.(at, stuck);
   }
 
   /** Where the game wants its tiles: the player, or on a metro ride the destination's platform she rides to (as the scenery). */

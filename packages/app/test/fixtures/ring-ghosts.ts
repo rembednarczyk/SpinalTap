@@ -1,4 +1,5 @@
 import type { MapTilePort } from "@seki/core";
+import type { SessionTiles } from "../../src/session-deps";
 import type { LublinChunkData, LublinPropTable } from "@seki/sim/lublin";
 import type { MapTileRegistry } from "@seki/sim/map-tiles";
 import { type LublinTables, setLublinTables } from "../../../sim/src/content/lublin/tile-slot";
@@ -72,4 +73,26 @@ export const noteGhostReads = (registry: MapTileRegistry): string[] => {
   const props = noting<LublinPropTable>(registry.tables.props, "props", (k) => typeof k === "string" && tileOf.has(k) && out(k), () => registry.tilesIn().length < registry.index.tiles.length);
   setLublinTables({ ...registry.tables, chunks, props });
   return reads;
+};
+
+/**
+ * The session's tiles with each `bring` noted (ADR-0115 B3c7): the chunks named, whose tiles come in with those round
+ * the point (the GPS route's pages, a save's sleepers), and the brings not settled yet.
+ */
+export const noteBrings = (tiles: SessionTiles): { readonly tiles: SessionTiles; readonly chunks: string[]; pending(): number } => {
+  const chunks: string[] = [];
+  let pending = 0;
+  const bring: SessionTiles["bring"] = (at) => {
+    chunks.push(...(at.chunks ?? []));
+    pending++;
+    const settle = () => void pending--;
+    const asked = tiles.bring(at);
+    asked.then(settle, settle);
+    return asked;
+  };
+  return {
+    tiles: { ready: (at) => tiles.ready(at), holds: (at) => tiles.holds(at), pump: (at) => tiles.pump(at), stuck: (at) => tiles.stuck(at), bring },
+    chunks,
+    pending: () => pending,
+  };
 };

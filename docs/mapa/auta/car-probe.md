@@ -1,0 +1,39 @@
+---
+title: Rodziny pnpm car:probe
+kind: object
+description: sondy fizyki aut jako polecenie - dip, ditch, hump, mirror, save, field, ledge, HEAD wobec refu
+status: verified
+date: 2026-12-12
+commit: 47b2fa41
+---
+# Rodziny pnpm car:probe
+
+`pnpm car:probe <rodziny>` puszcza te same sondy fizyki aut na bieżącym drzewie i na refie (domyślnie `origin/main`) i drukuje tabelę ref | HEAD z gwiazdką przy różnicy oraz przebiegi, które się zmieniły.
+
+## Why this shape
+- Każdy naprawiacz fizyki aut pisał od zera te same sondy (niecki, lustro, zapis, pole bloczków, uskoki). Jedno polecenie daje te same liczby autorowi i weryfikatorowi (decyzja 12.12, OPT-2).
+- Wzorzec: złoty wzorzec Feathersa w wersji różnicowej (McKeeman 1998). Wzorcem jest przebieg na refie, nie plik w repo, więc po świadomej zmianie fizyki nie ma czego przepisywać; `mirror` to relacja metamorficzna.
+- Moduły aut importowane po ścieżce z każdego drzewa, typy z bieżącego: sonda mierzy ref i HEAD tym samym kodem.
+
+## Shape
+- Rodziny: `tools/car-probes/src/families/index.ts:9 FAMILIES`, grupy `dips` i `all`. Kontrakt rodziny `tools/car-probes/src/family.ts:28 Family` (przypadki, przebieg, tabela, wynik słowem).
+- `dip`, `ditch`, `hump`: `tools/car-probes/src/families/dips.ts:122 dipFamily` na `tools/car-probes/src/families/dips.ts:42 dipGround`; 480 układów × 9 ziaren; przewrotka przy up < `tools/car-probes/src/families/dips.ts:31 OVER`, para rozjechana przy `tools/car-probes/src/families/dips.ts:33 SPLIT`.
+- `mirror`: `tools/car-probes/src/families/mirror.ts:113 mirrorFamily`, różnica stanu pary po 2 s i pierwszy podkrok ponad `tools/car-probes/src/families/mirror.ts:24 FIRST` (1e-12).
+- `save`: `tools/car-probes/src/families/save.ts:108 saveFamily`, zapis i wczytanie co 5 kroków, rozjazd co do bitu.
+- `field`: `tools/car-probes/src/families/field.ts:95 fieldFamily` na `tools/car-probes/src/families/field.ts:39 fieldGround` (bloczki 0,3 m co 1,5 m, 9 przesunięć × 6 modeli), skok w kroku, wypchnięcie ponad `tools/car-probes/src/families/field.ts:32 KICK`, podłoga w bloku przez `bodyUnder`.
+- `ledge`: `tools/car-probes/src/families/ledge.ts:79 ledgeFamily`, zrzuty i uskoki 1,5 i 3 m, 7 modeli.
+- Uruchomienie: `tools/car-probes/src/car-probe.ts:24 runCarProbe` (Vitest w drzewie), moduły `tools/car-probes/src/sim-modules.ts:34 loadSim`, porównanie `tools/car-probes/src/compare.ts:29 compareFamily`.
+
+## Connected to
+- Sondy wołają `driveCar` ([proces driveCar](drive-car.md)) na własnych gruntach ([CarGround](car-ground.md)); `field` czyta `bodyUnder` ([obrót na koła](obrot-na-kola.md)).
+- Która rodzina dla której karty: [meeting](meeting.md) i [groundContacts](ground-contacts.md): `field`, `dips`, `mirror`; [solve i block](solve-block.md): `mirror`, `field`; [pushOut](push-out.md): `dips`, `field`, `ledge`; [bottomOut](bottom-out.md): `ledge`, `mirror`; zapis stanu auta: `save`.
+
+## If you change this
+- **Hits:** zmiana nazwy albo kształtu funkcji w `body-ground.ts`, `step.ts`, `state.ts`, `saved-cars.ts` łamie ref albo HEAD w czasie biegu (komunikat z nazwą brakującej funkcji). Nowa rodzina: plik w `families/`, wpis w `FAMILIES`, przypadek w `tools/car-probes/test/car-probes.test.ts`.
+- **Does not hit:** testów gry (test narzędzia sprawdza narzędzie, nie liczby fizyki); złotych hashy.
+
+## Surfaces
+Autor i weryfikator zmian w `packages/sim/src/world/vehicle/` (README narzędzia: kiedy narzędzie, kiedy własna sonda). Pełny bieg przez `seki-heavy`.
+
+## See
+`tools/car-probes/README.md` (polecenie, czasy, liczby z main). ADR-0120 „`pnpm car:probe`”: `field` mierzy `bodyUnder` bez wnętrza i ma 9 przesunięć, a G-1256 potrzebuje 64 (pytanie P8).

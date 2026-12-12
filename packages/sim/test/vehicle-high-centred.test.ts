@@ -35,19 +35,21 @@ const away = (car: CarState, g: CarGround): number =>
     }),
   );
 
+// One test per ledge and model, nine runs each (G-1260): the eighteen runs of a ledge in one test took
+// 13-14 s of the 20 s limit and timed out on a slower CI runner. The runs and their checks are the same.
+const LEDGE_CASES = [1.5, 3].flatMap((drop) => (["sedan", "hatchback", "van"] as VehicleModel[]).map((model) => [drop, model] as const));
+
 describe("a car driven nose first off a ledge (G-1198 round 2)", () => {
-  it.each([1.5, 3])("off a %f m ledge, it stands on its wheels within 16 s and drives away", (drop) => {
+  it.each(LEDGE_CASES)("off a %f m ledge, a %s stands on its wheels within 16 s and drives away", (drop, model) => {
     const g: CarGround = { heightAt: (_x, z) => (z > EDGE ? -drop : 0) };
     for (const yaw of [0, 0.15, -0.3]) {
-      for (const model of ["sedan", "hatchback", "van"] as VehicleModel[]) {
-        for (const throttle of [0.2, 0.5, 0.8]) {
-          const car = newCar(model, 0, 0, 0, yaw);
-          for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
-          for (let i = 0; i < 60 * 16; i++) driveCar(car, i < 60 ? { ...HELD, throttle } : HELD, g, DT);
-          const at = `${model}, heading ${yaw}, throttle ${throttle}`;
-          expect(standing(car), at).toBe(true);
-          expect(away(car, g), at).toBeGreaterThan(3);
-        }
+      for (const throttle of [0.2, 0.5, 0.8]) {
+        const car = newCar(model, 0, 0, 0, yaw);
+        for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
+        for (let i = 0; i < 60 * 16; i++) driveCar(car, i < 60 ? { ...HELD, throttle } : HELD, g, DT);
+        const at = `${model}, heading ${yaw}, throttle ${throttle}`;
+        expect(standing(car), at).toBe(true);
+        expect(away(car, g), at).toBeGreaterThan(3);
       }
     }
   });
@@ -260,7 +262,10 @@ const overTheField = (model: VehicleModel, ox: number, oz: number): { turns: num
  * The most a car may move in a step over the field (m): 30 m/s, twenty times the 1.4 m/s it reaches
  * there at its light throttle, and more than the body's push out of a 0.3 m block (0.07 m at most on
  * main). Jammed between two blocks with its push out halved each side (v1644), a hatchback went
- * nowhere, sank its floor 0.21 m into them and leapt 17.7 m in a step onto its roof.
+ * nowhere, sank its floor 0.21 m into them and leapt 17.7 m in a step onto its roof. Its seeds lie
+ * in the row of offsets x 0, 2 cm from the leaps of G-1256 (the floor in the facing sides of two
+ * blocks, its pair's block all but singular): no longer a broken step since ADR-0120 D3 and D4
+ * (`vehicle-block-pair.test.ts`).
  */
 const LEAP = 0.5;
 

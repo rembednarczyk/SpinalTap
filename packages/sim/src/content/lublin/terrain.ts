@@ -74,6 +74,8 @@ export const WAY_RAMPS = lazyArray(() => TERRAIN.wayRamps());
 export const SHAPED_TERRAIN: ReadonlyMap<string, TerrainGrid> = lazyMap(
   MAP_CHUNKS.map((c) => c.id),
   (id) => TERRAIN.terrainOf(id),
+  // A chunk's grid goes once its content is no longer held (ADR-0115 B3c8b), as `chunkTerrain`'s does.
+  true,
 );
 
 /** The chunks whose bounds meet a point's 16 m cell, in the table's order: those that may hold it (ADR-0115 B3c6d1). */

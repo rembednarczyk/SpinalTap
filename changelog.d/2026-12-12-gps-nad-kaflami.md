@@ -1,0 +1,1 @@
+Trasa GPS przez część miasta poza kaflami w pamięci dociąga kafle swoich stron i prowadzi tak jak nad całym miastem; cel bez drogi pieszo (doki) nie jest już szukany od nowa co 4 m marszu, a wczytanie zapisu przy nabrzeżu ze zleceniem za Neon Koi nie zawiesza ekranu ładowania (ADR-0115 B3c7, G-1117, G-1262).

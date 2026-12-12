@@ -1,6 +1,6 @@
 import type { ClockPort } from "@seki/core";
 import type { MapRouteGoal, MapRouteVm } from "@seki/ui";
-import { type GpsRoute, type RouteSteps, routeSteps } from "./route";
+import { type GpsRoute, type RouteSteps, WAIT, routeSteps } from "./route";
 import type { WalkGrid } from "./walk-grid";
 import { cityWalkGrid } from "./walk-pages";
 
@@ -16,6 +16,9 @@ import { cityWalkGrid } from "./walk-pages";
  * It stays only while the player keeps to it: one moved off it (a teleport) sees no route until the
  * new one, not a straight line across the city to the old one. `reset` (a new game, a load) forgets
  * the route and the search under way. Without a clock (tests, tools) a search ends in the frame it starts.
+ * A step waiting for the map's tiles of a page (ADR-0115 B3c7) ends the frame's slice: the search goes on in a later
+ * frame, once they came. With a clock only the frame's own call (`work`) runs the search, so the HUD synced again
+ * within a frame (a wait, a menu) adds no slice (uwaga 3 of the verification of #1391).
  */
 
 export interface GpsGoal {
@@ -85,8 +88,8 @@ interface Job {
   readonly to: MapRouteGoal;
 }
 
-/** The route for the player and goal of a frame; `reset` forgets the route and the search under way. */
-export type GpsTracker = ((player: Point | null, goal: GpsGoal | null) => MapRouteVm | null) & { readonly reset: () => void };
+/** The route for the player and goal of a frame (`work`: the frame's own call, which runs the search); `reset` forgets the route and the search under way. */
+export type GpsTracker = ((player: Point | null, goal: GpsGoal | null, work?: boolean) => MapRouteVm | null) & { readonly reset: () => void };
 
 /** A tracker over `grid` (Lublin's, built on the first route, by default), its searches in slices of `clock`'s frames when given one. */
 export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: ClockPort | null = null): GpsTracker => {
@@ -121,7 +124,8 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
   /** The player keeps to the route: on it, or still where it was searched from. */
   const keepsTo = (r: GpsRoute, from: Point, p: Point) => nearestSegment(r.points, p).dist <= OFF_ROUTE || Math.hypot(p.x - from.x, p.z - from.z) <= OFF_ROUTE;
   /** Runs the search under way for this frame's slice (to its end without a clock); the route once it ends. */
-  const advance = () => {
+  const advance = (work: boolean) => {
+    if (clock && !work) return;
     const now = clock?.now() ?? 0;
     const frame = lastFrame === null ? 0 : now - lastFrame;
     lastFrame = now;
@@ -136,10 +140,10 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
         job = null;
         return;
       }
-      if (clock && clock.now() >= until) return;
+      if (s.value === WAIT || (clock && clock.now() >= until)) return;
     }
   };
-  const track = (player: Point | null, goal: GpsGoal | null): MapRouteVm | null => {
+  const track = (player: Point | null, goal: GpsGoal | null, work = true): MapRouteVm | null => {
     if (!player || !goal || Math.hypot(goal.x - player.x, goal.z - player.z) < ARRIVED) {
       reset();
       return null;
@@ -152,7 +156,7 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
     } else if (!job && walked >= RESEARCH_AFTER && (!route || nearestSegment(route.points, player).dist > OFF_ROUTE)) {
       search(player, goal);
     }
-    advance();
+    advance(work);
     // Until a new search ends the route found before stays, to the goal it was found for, while the player keeps to it.
     if (!route || !routeTo || !routeFrom || (job && !keepsTo(route, routeFrom, player))) {
       shown = null;

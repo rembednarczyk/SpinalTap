@@ -5,7 +5,7 @@ import { type MapMarkerVm, type MapRouteVm, createUiStore } from "@seki/ui";
 import { GpsController } from "../src/controllers/gps-controller";
 import { type GpsGoal, createGpsTracker, gpsSlice } from "../src/gps/gps-tracker";
 import { findRoute, pullStraight, routeSteps } from "../src/gps/route";
-import { BLOCKED, WALK, type WalkGrid } from "../src/gps/walk-grid";
+import { BLOCKED, type PageState, WALK, type WalkGrid } from "../src/gps/walk-grid";
 import { buildWalkGrid, pagedWalkGrid } from "../src/gps/walk-pages";
 import { PAINT_REACH, TOUCH, solidParts } from "../src/gps/walk-paint";
 
@@ -31,12 +31,13 @@ const toyPages = (size: number, pages: number): WalkGrid & { painted: Set<number
   const w = size * pages;
   const cost = new Uint8Array(w * w);
   const painted = new Set<number>();
-  const need = (c: number, r: number) => {
+  const need = (c: number, r: number): PageState => {
     const p = Math.floor(r / size) * pages + Math.floor(c / size);
-    if (painted.has(p)) return;
+    if (painted.has(p)) return "ready";
     painted.add(p);
     const [c0, r0] = [(p % pages) * size, Math.floor(p / pages) * size];
     for (let rr = r0; rr < r0 + size; rr++) for (let cc = c0; cc < c0 + size; cc++) cost[rr * w + cc] = WALK;
+    return "ready";
   };
   return { minX: 0, minZ: 0, w, h: w, cost, need, paints: () => painted.size, painted };
 };

@@ -1,7 +1,7 @@
 // @ts-expect-error The engine is typed for the browser; the test reads the file off disk.
 import { readFileSync } from "node:fs";
 import type { StreetPropItem } from "@seki/core";
-import { WORLD_CHUNKS, WORLD_STREET_PROPS, chunkAt, inBuilding, nearestWall } from "@seki/sim";
+import { GATE_PASSAGES, HAND_PASSAGES, MAP_CHUNKS, WORLD_CHUNKS, WORLD_STREET_PROPS, chunkAt, inBuilding, mapPassagesOf, nearestWall } from "@seki/sim";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { Scene } from "../src/babylon";
@@ -9,7 +9,11 @@ import { parseCityProps, transformProp, triangleCount } from "../src/renderer/ci
 import { ToonMaterials } from "../src/npr/toon-material";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { type WorldProp, toWorld } from "../src/renderer/mapcity/prop-batch";
-import { DOG_DEPTH, clearOf, dogModel, gateDogs, stallDog } from "../src/renderer/mapcity/robodogs";
+import { DOG_DEPTH, DOG_REACH, clearOf, dogModel, gateDog, gateDogs, gateDogsIn, stallDog } from "../src/renderer/mapcity/robodogs";
+import { cellBounds, cellKey } from "../src/renderer/mapcity/map-index";
+import { distanceToBox } from "../src/renderer/mapcity/polygon";
+import { PROP_BLOCK } from "../src/renderer/mapcity/prop-shapes";
+import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 import { StreetProps } from "../src/renderer/mapcity/street-props";
 import { CABLE_SPAN, bakePoles, farPole, isPoleLamp, poleFits, poleCables, poleLights, poleModel, polePairs, poleXform } from "../src/renderer/mapcity/utility-poles";
 
@@ -142,6 +146,28 @@ describe("robot dogs (ADR-0063)", () => {
     expect(spots.filter((s) => Math.hypot(s.at.x - 700.8, s.at.z - 129.7) < 8 || Math.hypot(s.at.x - 727.3, s.at.z - 153.7) < 8)).toHaveLength(1);
   });
 
+  it("lie within DOG_REACH of their passages' chunks, and each block's over the chunks near it are the whole city's in it (ADR-0115 B3c6d3b)", () => {
+    // How far past its chunk's bounds each dog lies: a hand-made gate's chunk is the one under the mouth it starts from.
+    const own = [...HAND_PASSAGES.map((p) => ({ p, c: MAP_CHUNKS.find((c) => c.id === chunkAt(p.from.x, p.from.z)?.id)! })), ...MAP_CHUNKS.flatMap((c) => mapPassagesOf(c).map((p) => ({ p, c })))];
+    let worst = 0;
+    for (const { p, c } of own) {
+      const district = chunkAt(p.from.x, p.from.z)?.district;
+      const gate = GATE_PASSAGES.includes(p);
+      const spot = gate || district === "targ" || district === "doki" ? gateDog(p, gate) : null;
+      if (spot) worst = Math.max(worst, distanceToBox(spot.at.x, spot.at.z, c.bounds));
+    }
+    // Pinned to the map: a reach shorter loses a dog of a block, one longer reads chunks no dog needs.
+    expect(worst).toBeLessThanOrEqual(DOG_REACH);
+    expect(worst).toBeGreaterThan(DOG_REACH - 0.5);
+    const all = gateDogs();
+    const keys = new Set(all.map((d) => cellKey(d.at.x, d.at.z, PROP_BLOCK)));
+    expect(keys.size).toBeGreaterThan(1);
+    for (const key of keys) {
+      const b = cellBounds(key, PROP_BLOCK);
+      expect(gateDogsIn(b), key).toEqual(all.filter((d) => d.at.x >= b.minX && d.at.x < b.maxX && d.at.z >= b.minZ && d.at.z < b.maxZ));
+    }
+  });
+
   it("keep clear of other furniture", () => {
     const at = { x: 0, y: 0, z: 0 };
     const sign: WorldProp = { prop: "a-frame-sign", x: 0.5, y: 0, z: 0, yaw: 0, shape: 0, scale: 1 };
@@ -199,5 +225,46 @@ describe("the street furniture with the CC-BY props (ADR-0063)", () => {
     const v0 = vertices(s);
     s.setProps(props);
     expect(vertices(s)).toBe(v0);
+  });
+});
+
+describe("the street furniture's dogs over the map tiles in (ADR-0115 B3c6d3b)", () => {
+  it("bakes a block without the dogs of a chunk whose tiles are not in, and again with them once they come in", () => {
+    const city = lublinTables();
+    // A gateway's dog of Podzamcze, whose tiles stand for those not in.
+    const dog = gateDogs().find((d) => chunkAt(d.at.x, d.at.z)?.district === "targ")!;
+    const key = cellKey(dog.at.x, dog.at.z, PROP_BLOCK);
+    const b = cellBounds(key, PROP_BLOCK);
+    // The furniture of the block alone, so the bake stays short.
+    const inBlock = Object.values(WORLD_STREET_PROPS).map((items) => items.filter((p) => p.x >= b.minX && p.x < b.maxX && p.z >= b.minZ && p.z < b.maxZ));
+    const near = (s: StreetProps) => {
+      for (let i = 0; i < 40; i++) s.update({ x: dog.at.x, y: 0, z: dog.at.z });
+      return s.meshes.filter((m) => m.name === `props-${key}`).reduce((n, m) => n + m.getTotalVertices(), 0);
+    };
+    const make = () => {
+      const s = new StreetProps({ scene: new Scene(new NullEngine()), materials: new ToonMaterials(new Scene(new NullEngine())), quality: "high", now: () => 0 });
+      s.setProps(props);
+      inBlock.forEach((items, i) => s.spawn(i + 1, items, { x: 0, y: 0, z: 0 }));
+      s.flush();
+      return s;
+    };
+    const whole = near(make());
+    let entered = 0;
+    let held = false;
+    setLublinTables({ ...city, holdsChunk: (id) => held || district(id) !== "targ", entered: () => entered });
+    try {
+      const s = make();
+      const without = near(s);
+      expect(gateDogsIn(b)).not.toContainEqual(dog);
+      expect(without).toBeLessThan(whole);
+      // Podzamcze's tiles come in: the block bakes again, with the dogs the whole city gives it.
+      held = true;
+      entered++;
+      s.flush();
+      expect(gateDogsIn(b)).toContainEqual(dog);
+      expect(near(s)).toBe(whole);
+    } finally {
+      setLublinTables(city);
+    }
   });
 });

@@ -85,11 +85,13 @@ export class HudSync implements ContractIntents {
   private readonly characterStats = createStatsCache();
   private readonly journal = createJournalCache();
   // Up on a level counts from Lublin's ground there (ADR-0045).
-  private readonly minimap = createMinimapTracker((x, z) => ground(x, z).y);
+  private readonly minimap: ReturnType<typeof createMinimapTracker>;
   /** The street's crimes on the map (ADR-0091 stage 6). */
   private readonly crimes: ReturnType<typeof createCrimeMarkers>;
   private readonly weaponHud = createWeaponHud();
   private lastAbilityVm: AbilityVm | null = null;
+  /** Within `frame`: the GPS runs its search in this sync alone, a slice a frame (ADR-0115 B3c7, uwaga 3 of #1391). */
+  private framing = false;
   /** Last district the player was seen in; a change raises a toast. */
   private district: DistrictId | null = null;
   /** Daylight level last sent to the renderer; null after the views were cleared. */
@@ -100,6 +102,9 @@ export class HudSync implements ContractIntents {
 
   constructor(private readonly deps: HudSyncDeps) {
     const tiles = deps.tiles;
+    // Over a tile not in (a jump ahead of its tiles, the picture holding, ADR-0115 B3c8b) the ground there is not known
+    // and no level is shown, instead of a height read over the tile's chunks, which fails once the tile left.
+    this.minimap = createMinimapTracker((x, z) => (tiles && !tiles.holds({ x, z }) ? Number.NaN : ground(x, z).y));
     this.crimes = createCrimeMarkers(tiles ? (at) => tiles.holds(at) : undefined);
     this.w3Mission = new W3MissionSync(deps.render, deps.audio);
     this.faraHolo = new FaraHoloSync(deps.render);
@@ -128,7 +133,12 @@ export class HudSync implements ContractIntents {
     this.w3Mission.frame(sim.domain, sim.tick, sim.player()?.position ?? null);
     this.faraHolo.frame(sim.domain);
     this.announceDistrict();
-    this.sync();
+    this.framing = true;
+    try {
+      this.sync();
+    } finally {
+      this.framing = false;
+    }
   }
 
   dismissDebrief(): void {
@@ -194,7 +204,7 @@ export class HudSync implements ContractIntents {
   private mapFrame(sim: Simulation, player: Entity | undefined) {
     const mini = this.minimapFrame(sim);
     const at = player && !this.deps.panels.riding() ? player.position : null;
-    return { ...mini, ...this.deps.gps.frame(at, mini.mapMarkers, this.deps.ui.getState().settings.mapMarkers) };
+    return { ...mini, ...this.deps.gps.frame(at, mini.mapMarkers, this.deps.ui.getState().settings.mapMarkers, this.framing) };
   }
 
   /** The minimap with the wave 2 context (ADR-0035): zoom by speed, enforcers while disguised; the shown step's target. */

@@ -68,6 +68,14 @@ Po falach 2 i 3 oraz przy przenosinach do Lublina e2e blokowały pracę i niewie
    - Ostrzeżenie (`::warning` i tabela w podsumowaniu przebiegu) dostaje plik wolniejszy o ponad 50% i o ponad 2 s. Próg bezwzględny odsiewa szum: małe pliki trwają 0,1–1 s i skaczą o sekundę między przebiegami, a plik, którego worker nie wczytał jeszcze tabel miasta, płaci za import ok. 5 s (projekt `shared` bez izolacji). Podsumowanie ma też sumę czasu i 10 najwolniejszych plików z rozbiciem na import. Nowy plik i brak punktu odniesienia nie dają ostrzeżenia.
    - Pomiar przed wejściem (12.11, lokalnie dwa razy `packages/sim` i `packages/core` z pokryciem, 208 plików): żaden z 104 plików poniżej 1 s nie zmienił się o ponad 1 s. Duże pliki zależą od obciążenia maszyny: przy load 11–13 na 4 rdzeniach 34 pliki przekroczyły oba progi między dwoma przebiegami tego samego kodu, a 6 plików przeniosło między sobą import tabel miasta (12–19 s pod tym obciążeniem). Runner CI nie dzieli procesora z innymi zadaniami, więc szumu będzie mniej; gdy ostrzeżeń okaże się za dużo, kolejny krok to skalowanie czasów main przez stosunek sum albo porównanie samych testów w projekcie `shared`.
 
+### Zasady testów w skrócie (przeniesione z `CLAUDE.md` 12.12, ADR-0121 (c))
+- Logikę i UI sprawdzaj testami sesji bez renderera (`packages/app/test`, fałszywy `RenderPort`) i testami komponentów (`packages/ui/test`). Przeglądarka tylko do rozruchu, rysowania (migawka NPR, budżety, modele), układu HUD na telefonie i dotyku.
+- Testy krokują symulację (`freeze` + `step`) i czekają na stan gry, nie na zegar.
+- Podniesienie limitu czasu albo budżetu nie jest poprawką. Najpierw ustal przyczynę (ślad, nagranie, pomiar). Wyjątek wymaga uzasadnienia w commicie i wpisu do długu w tym ADR.
+- Przed commitem `pnpm test:related` (testy zależne od zmienionych plików, `tools/test-related`), pełne testy pakietów po nim. Test walki albo symulacji z progiem liczy medianę co najmniej trzech ziaren.
+- Lokalne e2e: `pnpm e2e e2e/<spec>.spec.ts`. Skrypt trzyma jedną przeglądarkę na maszynę i daje własny port na checkout. Agenty puszczają tylko spece swojej zmiany; pełny zestaw puszcza CI.
+- Czas klatki pod SwiftShaderem to raport. Bramką są wywołania rysowania i aktywne siatki.
+
 ## Dług: limity podniesione przed tym ADR
 Zostają do czasu przeniesienia lub przyspieszenia, potem do usunięcia:
 - (12.11) Punkty o budżecie `reference` niżej mieszczą się w progach docelowych z [ADR-0079](0079-urzadzenie-docelowe-i-apk.md) (+40%). Zostają jako opis przyczyn; przesłanianie dla kamery we wnętrzu dalej w backlogu jako optymalizacja.

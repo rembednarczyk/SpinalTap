@@ -36,5 +36,5 @@ export const CHECKS: readonly Check[] = [
   { id: "zrzuty", faza: "wygląd i wydajność", opis: "Zrzuty dzień i noc z wysokości oczu (grunt + 1,7 m) w ujęciach siatki obejrzane", skad: "ujęcia z wysokością bezwzględną (23.11)" },
   { id: "npr-perf", faza: "wygląd i wydajność", opis: "Migawka NPR i budżety na spokojnej maszynie", skad: "test P-2 pod obciążeniem (#988)", komenda: ["pnpm", "e2e", "e2e/npr-perf.spec.ts"], pelne: true },
   { id: "bramki", faza: "bramki", opis: "typecheck, lint, depcheck, test:coverage, build", skad: "Definition of Done", komenda: ["sh", "-c", "pnpm typecheck && pnpm lint && pnpm depcheck && pnpm test:coverage && pnpm build"], pelne: true },
-  { id: "dokumentacja", faza: "dokumentacja", opis: "Rejestr glitchy, topografia.md, mapa-pokrycie.json, backlog i changelog zaktualizowane", skad: "CLAUDE.md (Start nowej sesji)" },
+  { id: "dokumentacja", faza: "dokumentacja", opis: "Rejestr glitchy, topografia.md, mapa-pokrycie.json, backlog i changelog zaktualizowane", skad: "ADR-0054 „Decyzja” i rejestry (CLAUDE.md „Gdzie szukać”)" },
 ];

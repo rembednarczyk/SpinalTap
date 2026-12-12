@@ -6,6 +6,10 @@ import type * as Match from "../src/renderer/mapcity/landmarks/match";
 import type * as MapBuilding from "../src/renderer/mapcity/map-building";
 import type * as StepsOsm from "../src/renderer/mapcity/steps-osm";
 import type * as UtilityPoles from "../src/renderer/mapcity/utility-poles";
+import type * as Robodogs from "../src/renderer/mapcity/robodogs";
+import type * as SiteDrones from "../src/renderer/mapcity/construction/site-drones";
+import { cellBounds, cellKey } from "../src/renderer/mapcity/map-index";
+import { PROP_BLOCK } from "../src/renderer/mapcity/prop-shapes";
 import type * as NullRenderer from "./fixtures/null-renderer";
 import { NOT_LOADED, QUAY, START, ghostsRound, restoreCity } from "./fixtures/tile-ghosts";
 
@@ -73,5 +77,29 @@ describe("the renderer over the tiles round the start (ADR-0115 B3c3)", () => {
     expect(() => steps.osmStepCount(QUAY_RING)).toThrow(NOT_LOADED);
     const building = (await import("../src/renderer/mapcity/map-building")) as typeof MapBuilding;
     expect(() => building.remembranceNear(QUAY_RING)).toThrow(NOT_LOADED);
+  });
+});
+
+/*
+ * The renderer's readers of the whole city's lists over the tiles in (ADR-0115 B3c6d3b): the gateways' dogs of a block
+ * (`gateDogsIn`) and the building sites' drone lanes (`siteDroneLanes`) read the chunks whose content is in alone. With
+ * the quay's tiles alone in, a block of the Old Town has no dog and the sites of Krakowskie no lane, and nothing off the
+ * tiles is read; once those tiles come in, they have what the whole city gives (the smoke over the start's tiles stood
+ * on `gateDogs`, which read every passage of the city).
+ */
+describe("the renderer's lists of the whole city over the tiles in (ADR-0115 B3c6d3b)", () => {
+  it("reads the gateways and the building sites of the tiles in alone, the others' once they come in", async () => {
+    const ghosts = ghostsRound(QUAY);
+    const dogs = (await import("../src/renderer/mapcity/robodogs")) as typeof Robodogs;
+    const sites = (await import("../src/renderer/mapcity/construction/site-drones")) as typeof SiteDrones;
+    // Brama Krakowska's block, off the quay's tiles.
+    const gate = cellBounds(cellKey(487, -87.2, PROP_BLOCK), PROP_BLOCK);
+    expect(ghosts.shutFor(() => [dogs.gateDogsIn(gate), sites.siteDroneLanes()])).toEqual([[], []]);
+    expect(ghosts.reads).toEqual([]);
+    ghosts.enter();
+    const all = dogs.gateDogs();
+    expect(dogs.gateDogsIn(gate)).toEqual(all.filter((d) => d.at.x >= gate.minX && d.at.x < gate.maxX && d.at.z >= gate.minZ && d.at.z < gate.maxZ));
+    expect(dogs.gateDogsIn(gate).length).toBeGreaterThan(0);
+    expect(sites.siteDroneLanes().length).toBeGreaterThan(0);
   });
 });

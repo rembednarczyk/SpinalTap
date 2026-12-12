@@ -28,7 +28,7 @@ export const LoadingScreen = () => {
         <div className="loading__fill" style={{ width: `${percent}%` }} />
       </div>
       <p className="screen__sub loading__stage" data-testid="loading-stage">
-        {stage ? t(STAGE_KEY[stage]) : " "}
+        {stage ? t(STAGE_KEY[stage]) : " "}
       </p>
       {failed && failed.length > 0 && (
         <div className="menu" data-testid="loading-failed">

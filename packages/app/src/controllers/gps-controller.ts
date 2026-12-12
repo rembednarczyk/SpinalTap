@@ -1,7 +1,7 @@
 import type { ClockPort } from "@seki/core";
 import { type MapIntents, type MapMarkerVm, type MapRouteVm, type MapWaypointVm, type UiStore, patchUi } from "@seki/ui";
 import { ARRIVED, type GpsGoal, type GpsTracker, createGpsTracker } from "../gps/gps-tracker";
-import { heldWalkGrid } from "../gps/walk-pages";
+import { type WalkTiles, heldWalkGrid } from "../gps/walk-pages";
 import type { SessionTiles } from "../session-deps";
 
 /**
@@ -44,6 +44,8 @@ export const gpsGoal = (waypoint: Point | null, markers: readonly MapMarkerVm[],
 export class GpsController implements MapIntents {
   private waypoint: MapWaypointVm | null = null;
   private readonly track: GpsTracker;
+  /** Where the player was in the last frame there was one. */
+  private at: Point | null = null;
 
   /**
    * `clock` spreads the route's search over frames (ADR-0115 B3); without it a search ends in its frame. `tiles`: the
@@ -54,7 +56,18 @@ export class GpsController implements MapIntents {
     clock: ClockPort | null = null,
     tiles?: SessionTiles,
   ) {
-    this.track = createGpsTracker(tiles ? heldWalkGrid((at) => tiles.holds(at)) : undefined, clock);
+    this.track = createGpsTracker(tiles ? heldWalkGrid(this.walkTiles(tiles)) : undefined, clock);
+  }
+
+  /**
+   * The map's tiles the route's pages are painted over (ADR-0115 B3c7): a page asks for those of its chunks, with the
+   * tiles round the player, where she was when the route was asked for (`bring`).
+   */
+  private walkTiles(tiles: SessionTiles): WalkTiles {
+    return {
+      holds: (at) => tiles.holds(at),
+      bring: (chunks) => tiles.bring({ x: this.at?.x ?? 0, z: this.at?.z ?? 0, chunks }),
+    };
   }
 
   setWaypoint(x: number, z: number): void {
@@ -76,10 +89,12 @@ export class GpsController implements MapIntents {
   /**
    * The frame's waypoint and route. `player` is null while there is no one to lead (on the
    * metro); `marked` is the markers setting: off, only the player's own waypoint is led to.
+   * `work`: the frame's own call, which runs the route's search (`GpsTracker`); a sync within it shows what is found.
    */
-  frame(player: Point | null, markers: readonly MapMarkerVm[], marked: boolean): GpsFrame {
+  frame(player: Point | null, markers: readonly MapMarkerVm[], marked: boolean, work = true): GpsFrame {
+    if (player) this.at = { x: player.x, z: player.z };
     if (player && this.waypoint && Math.hypot(this.waypoint.x - player.x, this.waypoint.z - player.z) < ARRIVED) this.waypoint = null;
     const goal = player ? gpsGoal(this.waypoint, markers, player, marked) : null;
-    return { mapWaypoint: this.waypoint, mapRoute: this.track(player, goal) };
+    return { mapWaypoint: this.waypoint, mapRoute: this.track(player, goal, work) };
   }
 }

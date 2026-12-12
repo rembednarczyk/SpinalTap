@@ -139,30 +139,68 @@ interface At {
 }
 
 /**
+ * Frames the game waits before it asks again for a tile that did not come (ADR-0115 B3c6d3b, U1 of v1643): the first
+ * wait, doubled after each failure in a row (Retry with Exponential Backoff, AWS Architecture Blog and Google SRE,
+ * "Handling Overload"), so 30, 60 and 120 frames, some 3.5 s at 60 fps in all. Counted in frames, as the loading
+ * screen's stages are (`start-prep.ts`), not by a clock: the simulation reads none.
+ */
+export const TILE_RETRY_FRAMES = 30;
+/** Failures in a row after which the game stops asking for a tile on its own and names it (`MapTileStream.stuck`): the backoff's limit. */
+export const TILE_RETRY_LIMIT = 4;
+
+/** How a stream treats the tiles it no longer wants. */
+export interface MapTileStreamOptions {
+  /** Lets go of them in `pump` (ADR-0115 B3c8a); off in the game till B3c8d. */
+  readonly release?: boolean;
+}
+
+/** A tile that failed: how often in a row, and the frame from which the game may ask for it again. */
+interface Backoff {
+  readonly failures: number;
+  readonly from: number;
+}
+
+/**
  * The map's tiles streamed round the game's source after the boot (ADR-0115 B3c6d3): the content tiles the registry
  * wants round a point (`MapTileRegistry.wanted`: the draw radius with the tiles their content reads) and the traffic's
  * layers its ring wants with them (`TrafficLayers`, `wanted` with the content's). No ring of its own: what to bring
  * in is the registry's and the traffic's `toEnter`, the rings `openMapTiles` starts with.
  *
  * - `pump` asks for what is missing round the player once a frame, each tile once, nearest first, and does not wait.
+ *   A tile that did not come is asked for again after a wait that doubles with each failure (`TILE_RETRY_FRAMES`),
+ *   and after `TILE_RETRY_LIMIT` failures not at all: `stuck` names it, and the game says so (B3c6d3b, U1 of v1643).
  * - `ready` tells whether everything wanted round a point is in: the game steps there only then (block on slow
  *   streaming), and a start or a load waits for it behind the loading screen (`bring`).
- * - A tile that cannot be had stays out and is asked for again (`MapTileRegistry.failed`); `bring` rejects naming it.
+ * - `bring` asks at once, whatever the waits (the player asked), and rejects naming the tiles that did not come.
+ * - With every tile in, nothing is missing anywhere: `ready` and `pump` end at once (U2 of v1643).
  *
- * Patterns: Unreal World Partition's streaming source with its loading range and its "block on slow streaming" (the
- * game holds instead of reading what is not in), Lazy Load (Fowler, PoEAA) per tile, Fail Fast (Shore) for a tile
- * that did not come. Unlike World Partition nothing is let go yet (`toLeave`, B3c8), and a tile comes in whole with
- * the tiles its content reads rather than by data layer.
+ * - With `release` (ADR-0115 B3c8a), `pump` lets go of the content tiles the registry no longer wants round the point
+ *   (`toLeave`: past the unload radius, read by no tile held), save those a reader holds (`hold`). The game does not
+ *   turn it on before its readers off the ring (the GPS route's pages, a save's sleepers, the metro) hold their tiles
+ *   and the renderer's caches let go with them (B3c8b–d).
+ *
+ * Patterns: Unreal World Partition's streaming source with its loading and unloading ranges and its "block on slow
+ * streaming" (the game holds instead of reading what is not in), Lazy Load (Fowler, PoEAA) per tile, Fail Fast (Shore)
+ * for a tile that did not come, Retry with Exponential Backoff with a limit, and reference counting of the tiles held
+ * past the ring (a resource manager's handles, as a streamed level's references keep it in). Unlike World Partition a
+ * tile comes in whole with the tiles its content reads rather than by data layer, and the traffic's layers stay (B3c8b).
  */
 export class MapTileStream {
   /** The tiles' fetches on their way. */
   private readonly coming = new Set<Promise<void>>();
   /** What the last fetch that failed said, until one succeeds. */
   private lastError: Error | null = null;
+  /** The frames `pump` has seen: the clock of the waits. */
+  private frame = 0;
+  /** The tiles that failed, content or traffic, till one comes in. */
+  private readonly backoff = new Map<MapTileId, Backoff>();
+  /** How many holds keep each tile from leaving (`hold`). */
+  private readonly holders = new Map<MapTileId, number>();
 
   constructor(
     readonly held: HeldTiles,
     private readonly port: MapTilePort,
+    private readonly options: MapTileStreamOptions = {},
   ) {}
 
   /** The error of the last fetch that failed, null once one came in after it. */
@@ -172,6 +210,7 @@ export class MapTileStream {
 
   /** The tiles wanted round `at` not in yet, content or traffic, in the index's order. */
   missing(at: At): MapTileId[] {
+    if (this.complete()) return [];
     const { registry, traffic } = this.held;
     const content = registry.wanted(at.x, at.z);
     const out = new Set([...content, ...registry.tilesOfChunks(at.chunks ?? [])].filter((id) => !registry.has(id)));
@@ -186,21 +225,62 @@ export class MapTileStream {
 
   /** Whether every tile wanted round `at` is in. */
   ready(at: At): boolean {
-    return this.missing(at).length === 0;
+    return this.complete() || this.missing(at).length === 0;
   }
 
-  /** Asks for the tiles round `at` not in nor on their way, once a frame; does not wait for them. */
+  /** The tiles wanted round `at` the game gave up asking for on its own (`TILE_RETRY_LIMIT` failures in a row). */
+  stuck(at: At): MapTileId[] {
+    if (this.backoff.size === 0) return [];
+    return this.missing(at).filter((id) => (this.backoff.get(id)?.failures ?? 0) >= TILE_RETRY_LIMIT);
+  }
+
+  /**
+   * Asks for the tiles round `at` not in nor on their way, once a frame, a failed one once its wait is over; does not
+   * wait for them. With `release`, lets go first of the tiles no longer wanted round `at` that nothing holds.
+   */
   pump(at: At): void {
-    this.ask(at)?.then(
+    if (this.options.release) this.release(at);
+    if (this.complete()) return;
+    this.frame++;
+    this.ask(at, true)?.then(
       () => (this.lastError = null),
       (e: unknown) => (this.lastError = e as Error),
     );
   }
 
-  /** Brings in every tile wanted round `at`: resolves once all are in, rejects naming the tiles that did not come. */
+  /**
+   * Keeps the tiles from leaving till the returned release is called (ADR-0115 B3c8a): a reader off the ring that
+   * brought them in (a page of the GPS route till it is painted, a save's sleepers) holds them, counted per tile, so
+   * two readers holding one tile both let go before it leaves. Calling the release twice lets go once.
+   */
+  hold(ids: readonly MapTileId[]): () => void {
+    for (const id of ids) this.holders.set(id, (this.holders.get(id) ?? 0) + 1);
+    let held = true;
+    return () => {
+      if (!held) return;
+      held = false;
+      for (const id of ids) {
+        const n = this.holders.get(id)! - 1;
+        if (n > 0) this.holders.set(id, n);
+        else this.holders.delete(id);
+      }
+    };
+  }
+
+  /** Lets go of the content tiles in no longer wanted round `at` (`toLeave`) that nothing holds, besides those of its chunks; the tiles let go. */
+  release(at: At): MapTileId[] {
+    const { registry } = this.held;
+    if (!registry.letsGo) return [];
+    const kept = new Set(registry.tilesOfChunks(at.chunks ?? []));
+    const out = registry.toLeave(at.x, at.z).filter((id) => !kept.has(id) && !this.holders.has(id));
+    for (const id of out) registry.leave(id);
+    return out;
+  }
+
+  /** Brings in every tile wanted round `at`, asking at once: resolves once all are in, rejects naming the tiles that did not come. */
   async bring(at: At): Promise<void> {
     for (;;) {
-      const asked = this.ask(at);
+      const asked = this.ask(at, false);
       if (asked) await asked;
       else if (this.ready(at)) return;
       // Asked for by a frame's `pump` and on their way: wait for them, then ask again for any that failed.
@@ -209,16 +289,43 @@ export class MapTileStream {
     }
   }
 
-  /** Fetches what `toEnter` names round `at`; null when there is nothing to ask for. */
-  private ask(at: At): Promise<void> | null {
+  /** Whether every tile is in, content and traffic: then nothing is missing anywhere. */
+  private complete(): boolean {
     const { registry, traffic } = this.held;
-    const ids = registry.toEnter(at.x, at.z, registry.tilesOfChunks(at.chunks ?? []));
-    const layers = traffic.toEnter(at.x, at.z, registry.wanted(at.x, at.z));
+    return registry.index.tiles.every((t) => registry.has(t.id) && traffic.has(t.id));
+  }
+
+  /** Whether the game may ask for the tile on its own now: none failed, or its wait is over and the limit not reached. */
+  private due(id: MapTileId): boolean {
+    const b = this.backoff.get(id);
+    return !b || (b.failures < TILE_RETRY_LIMIT && this.frame >= b.from);
+  }
+
+  /** Fetches what `toEnter` names round `at` (`patient`: past the waits of the tiles that failed); null when there is nothing to ask for. */
+  private ask(at: At, patient: boolean): Promise<void> | null {
+    const { registry, traffic } = this.held;
+    const keep = (id: MapTileId): boolean => !patient || this.due(id);
+    const ids = registry.toEnter(at.x, at.z, registry.tilesOfChunks(at.chunks ?? [])).filter(keep);
+    const layers = traffic.toEnter(at.x, at.z, registry.wanted(at.x, at.z)).filter(keep);
     if (ids.length === 0 && layers.length === 0) return null;
     const fetch = enterMapTiles(this.held, this.port, ids, layers);
     this.coming.add(fetch);
-    const done = (): void => void this.coming.delete(fetch);
+    const done = (): void => {
+      this.coming.delete(fetch);
+      for (const id of ids) this.settled(id, registry.has(id));
+      for (const id of layers) if (!ids.includes(id)) this.settled(id, traffic.has(id));
+    };
     fetch.then(done, done);
     return fetch;
+  }
+
+  /** After a fetch: a tile that came in is forgiven, one that did not waits twice as long as before for the next ask. */
+  private settled(id: MapTileId, came: boolean): void {
+    if (came) {
+      this.backoff.delete(id);
+      return;
+    }
+    const failures = (this.backoff.get(id)?.failures ?? 0) + 1;
+    this.backoff.set(id, { failures, from: this.frame + TILE_RETRY_FRAMES * 2 ** (failures - 1) });
   }
 }

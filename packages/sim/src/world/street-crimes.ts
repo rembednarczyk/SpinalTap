@@ -18,6 +18,8 @@ import {
   streetDistrusts,
 } from "@seki/core";
 import { MICRO_SPOTS } from "../content/encounter-rewards";
+import { pointAnchor } from "../content/lazy";
+import { mapPointHeld } from "../content/lublin/map-chunks";
 import { CONTRACT_SITE_BANDS, DISTRICT_BANDS } from "../content/district-bands";
 import { DISTRICTS, type DistrictId } from "../content/world-map";
 import { deriveRandom } from "../rng/derive-random";
@@ -138,11 +140,17 @@ export const tickStreetCrimes = (ctx: SimContext): void => {
   if (next !== d.streetCrimes) ctx.state.domain = { ...d, streetCrimes: next };
 };
 
-/** The board's crime the player came within reach of, if any (the nearest). */
+/**
+ * The board's crime the player came within reach of, if any (the nearest). A crime whose place is off the map tiles in
+ * (ADR-0115 B3c6d3b) is not read: its spot would read the walls of a tile not loaded, and it is out of reach, since the
+ * game holds the tiles round the player.
+ */
 export const crimeInReach = (ctx: SimContext, player: Entity): BoardCrime | null => {
   let best: BoardCrime | null = null;
   let bestD = Infinity;
   for (const c of openCrimes(ctx)) {
+    const anchor = pointAnchor(c.at);
+    if (!mapPointHeld(anchor.x, anchor.z)) continue;
     const d = Math.hypot(c.at.x - player.position.x, c.at.z - player.position.z);
     if (d >= NEAR && d <= CRIME_REACH && d < bestD) {
       best = c;

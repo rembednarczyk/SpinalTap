@@ -22,7 +22,7 @@ import { chainModel, farModel, nearModel } from "./prop-models";
 import type { PropPoles } from "./prop-poles";
 import { type BlockBand, PROP_BLOCK } from "./prop-shapes";
 import type { Box2 } from "./polygon";
-import { bakeDogs, clearOf, gateDogs, stallDog } from "./robodogs";
+import { bakeDogs, clearOf, gateDogsIn, stallDog } from "./robodogs";
 import { type BakePart, type PackedMesh, SlicedBake, packedToMesh } from "./sliced-bake";
 import { bakeRack, bakeStreetModel } from "./street-models";
 import { bakePoles } from "./utility-poles";
@@ -47,6 +47,8 @@ export interface PropBlock {
   lod?: TileLod | null;
   far: Mesh | null;
   dirty: boolean;
+  /** The chunks in whose gateways' dogs it was last built with (`dogChunksOf`, ADR-0115 B3c6d3b). */
+  held?: string;
 }
 
 /** What baking a block's meshes needs: the scene, the street props' material, the quality and the CC-BY props. */
@@ -112,7 +114,7 @@ const bakeBlockDogs = (deps: Pick<PropBakeDeps, "poles">, sink: MeshSink, block:
       const s = stallDog(p);
       return s && clearOf(s, pieces, p) ? [s] : [];
     }),
-    ...gateDogs().filter((s) => s.at.x >= b.minX && s.at.x < b.maxX && s.at.z >= b.minZ && s.at.z < b.maxZ && clearOf(s, pieces)),
+    ...gateDogsIn(b).filter((s) => clearOf(s, pieces)),
   ];
   bakeDogs(sink, cityProps, dog, spots);
 };

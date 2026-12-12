@@ -3,6 +3,8 @@ import { KERB_PARK_KINDS } from "./lublin/car-parks";
 import { type LocalChain, localChainsNear } from "./lublin/chain-pieces";
 import { type Box, chunksNearPoint, perChunk } from "./lublin/chunk-reach";
 import { MAP_REACH } from "./lublin/map-chunks";
+import { JOIN } from "./lublin/road-chains";
+import { TileMemo } from "./lublin/tile-memo";
 import { type Pt, surfacesAt } from "./lublin/roads";
 import type { LublinChunkData } from "./lublin/types";
 import { pairSegmentDistance, segmentsGap } from "./parked-geometry";
@@ -78,7 +80,7 @@ const WIDEST = Math.max(...Object.values(VEHICLE_SIZE).map((s) => s.width));
 const ROAD_CELL = 16;
 /** How far from a car the car roads `offOtherRoads` reads lie at most, along either axis (m): its 16 m cell, grown as `carRoadsNear` grows it. */
 export const ROAD_REACH = ROAD_CELL + CARRIAGEWAY_REACH + WIDEST / 2;
-const ROADS = new Map<number, readonly LocalChain[]>();
+const ROADS = new TileMemo<number, readonly LocalChain[]>();
 /**
  * The car roads with a piece within `CARRIAGEWAY_REACH` and a car's half width of the 16 m cell of (x, z), in the city's
  * order, each with its pieces there: a road nearer a point of the cell than its carriageway's reach and the car's half
@@ -91,7 +93,8 @@ const carRoadsNear = (x: number, z: number): readonly LocalChain[] => {
   if (!found) {
     const box = { minX: cx * ROAD_CELL, maxX: (cx + 1) * ROAD_CELL, minZ: cz * ROAD_CELL, maxZ: (cz + 1) * ROAD_CELL };
     found = localChainsNear(box, CARRIAGEWAY_REACH + WIDEST / 2).filter((c) => c.use === "cars");
-    ROADS.set(k, found);
+    // Made of the chunks `localChainsNear` read (ADR-0115 B3c8b): its reach and the pieces' `JOIN`.
+    ROADS.set(k, found, MAP_REACH.near(box, CARRIAGEWAY_REACH + WIDEST / 2 + JOIN));
   }
   return found;
 };

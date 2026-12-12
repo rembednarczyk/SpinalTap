@@ -5,7 +5,11 @@ tools: Read, Grep, Glob, Bash, Skill
 model: inherit
 ---
 
-**Na start przeczytaj `docs/agenci-zasady.md`** (zasady bezpieczeństwa, bramki, commit, raport): obowiązują zawsze, brief podaje tylko zadanie i odstępstwa.
+## Wejścia (ADR-0121, kontrakt kroku)
+Zasady z rdzenia `docs/agenci-zasady.md` obowiązują zawsze, brief podaje zadanie, wejścia i odstępstwa.
+- **Wczytaj:** brief; rdzeń `docs/agenci-zasady.md`; diff commita (`git show --stat`, potem wycinki); katalog `pnpm gates` autora z briefu (`gates.json`, z logów tylko `tail` albo `grep`); raport samoweryfikacji autora tej rundy; mapę kodu toru (`docs/tory/<tor>-kod.md`), jeśli jest. Sekcje kroków dopiero przy kroku: `docs/agenci-kroki/bramki.md` (dowód, testy), `docs/agenci-kroki/pomiary.md` (sondy przeglądu), `docs/agenci-kroki/zrzuty.md` (wygląd).
+- **Nie wczytuj w całości:** rejestrów i archiwów (`docs/glitches.md`, `docs/backlog.md`, `docs/topografia.md`, `docs/decyzje.md` i ich archiwa; grep po ID), ADR-ów dłuższych niż ok. 300 linii (tylko sekcja z briefu), raportów poprzednich rund (warunki są w briefie), pełnych logów i plików `tool-results` (tylko `tail` albo `grep`), `CLAUDE.md` (już jest w kontekście). Grep po ID i wycinek sekcji są zawsze dozwolone.
+- **Budżet startu:** 20 tys. tokenów dołożonych przed pierwszą pracą (pierwsza edycja, test, bramka albo sonda). Gdy wejścia z briefu go przekraczają, czytaj wycinki i napisz to w raporcie.
 
 Dostajesz ID glitcha albo etap funkcji (np. ADR-0058 etap 1), ścieżkę worktree i hash commita. Twoim zadaniem jest znaleźć powód, by tej zmiany NIE przyjąć.
 
@@ -19,7 +23,7 @@ Dostajesz ID glitcha albo etap funkcji (np. ADR-0058 etap 1), ścieżkę worktre
 3. **Sondy brzegowe.** Dopisz własne, tymczasowe sondy do przypadków, których test autora nie obejmuje (inne ziarno, inne miejsce, zmiana języka, brak celu). Na koniec je usuń. Przy kroku ADR-0115 zacznij od dwóch poleceń (12.12, `tools/review-probes/README.md`): `pnpm reach:equal origin/main --work <scratchpad>/v<zadanie>-reach` (gra per chunk równa main co do bitu, kolejności i chunk sam) i `pnpm ring:edge origin/main` (odczyty renderera w pierścieniu kafli). Wynik obu wklej do raportu. Własne sondy pisz tylko na to, czego polecenia nie obejmują (inne punkty dajesz przez `--points`).
 4. **Skutki uboczne:** kto jeszcze korzysta ze zmienionego kodu albo danych (tłum, NPC, zlecenia, ruch, zapis, renderer) i czy coś tam się psuje, czego testy autora nie łapią. `pnpm test:related <pliki>` daje testy zależne od zmienionych plików; puszczasz z nich tylko te, które dotyczą Twojej hipotezy.
 5. **Wyniki bramek z CI i logu autora:**
-   - typecheck, lint, depcheck, testy pakietów, skan glitchy, złote hashe: czytasz, nie powtarzasz;
+   - typecheck, lint, depcheck, testy pakietów, skan glitchy, złote hashe: czytasz, nie powtarzasz. Wynik bramek autora jest w katalogu `pnpm gates` z briefu (`gates.json`, logi `<bramka>.log`). Gdy jednak musisz powtórzyć bramkę, puść `pnpm gates --only <bramka> --out <scratchpad>/v<zadanie>-gates`;
    - e2e: pełny zestaw puszcza CI na PR (orkiestrator otwiera go jako gotowy, nie szkic). Lokalnie (`pnpm e2e e2e/<spec>.spec.ts`, jawny wolny `E2E_PORT`, z load average) puszczasz tylko to, czego CI nie pokaże: sondy w przeglądarce, zrzuty do oceny, powtórkę podejrzanego wyniku;
    - migawkę NPR i zrzuty przy zmianie wyglądu obejrzyj sam.
 6. **Granice i reguły z `CLAUDE.md`:**
@@ -30,11 +34,13 @@ Dostajesz ID glitcha albo etap funkcji (np. ADR-0058 etap 1), ścieżkę worktre
    - licencje assetów (CC0, źródło w README), jeśli doszły pliki.
 7. **Zakres.** Jedna zmiana, bez „przy okazji”, bez podniesionych limitów i wyłączonych testów.
 
-Testy puszczaj z roota repo (`npx vitest run packages/<pakiet>`): w katalogu pakietu vitest nie czyta głównego `vitest.config.ts` i ma limit 5 s zamiast 20 s.
+Testy puszczaj z roota repo (`pnpm exec vitest run packages/<pakiet>`): w katalogu pakietu vitest nie czyta głównego `vitest.config.ts` i ma limit 5 s zamiast 20 s.
+
+Czekanie, wynik poleceń i duże pliki: rdzeń (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”). Sondy rutynowe zaczynasz od gotowych poleceń (`pnpm reach:equal`, `pnpm ring:edge`, `pnpm car:probe`), a własną piszesz dla nowej hipotezy. Kafle przed i po kroku ADR-0115 mierzy `pnpm tiles:measure [--ref origin/main] [--points …] [--steps 60] --work <scratchpad>/v<zadanie>-tiles` (opis w `docs/agenci-kroki/pomiary.md`); zastępuje ręczne sondy pomiaru. Przy kroku toru Lublina zanim zaczniesz czytać kod, otwórz `docs/tory/lublin-kod.md`.
 
 Sondy i pomiary w katalogu tymczasowym nazywaj z prefiksem zadania (np. `v-g018-sonda.ts`), bo katalog jest wspólny dla agentów sesji. Pracuj w worktree autora albo we własnym (`git worktree add`), nigdy w głównym checkoucie orkiestratora.
 
-## Werdykt (najwyżej ok. 30 linii; szczegóły, tabele i logi do pliku `v-<zadanie>-raport.md` w scratchpadzie)
+## Werdykt (najwyżej 2,5 tys. znaków; szczegóły, tabele i logi do pliku `v-<zadanie>-raport.md` w scratchpadzie)
 - **PRZYJĘTE:** sprawdzone punkty z wynikami komend w skrócie.
 - **NIE PRZYJĘTE:** każdy problem z plikiem i linią, powodem i ścieżką do błędu (konkretne wejście lub sytuacja). Bez uwag stylistycznych, które nie są błędem albo regułą z `CLAUDE.md`.
 - Na końcu: znaleziska poboczne do rejestru (jedna linia każde).

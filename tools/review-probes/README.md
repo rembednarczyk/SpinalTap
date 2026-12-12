@@ -1,6 +1,6 @@
 # tools/review-probes: sondy przeglądu jako polecenia
 
-Decyzja użytkownika z 12.12 (`docs/decyzje.md`, „Przeglądy i dokumentacja tańsze w tokenach”, punkt 1). Weryfikator i kurator każdego kroku ADR-0115 pisali od zera te same dwie sondy: równość z main (v1632) i krawędź pierścienia kafli (k1632). Te dwa polecenia je zastępują. Własne sondy piszesz tylko na to, czego polecenia nie obejmują.
+Decyzja użytkownika z 12.12 (`docs/decyzje.md`, „Przeglądy i dokumentacja tańsze w tokenach”, punkt 1). Weryfikator i kurator każdego kroku ADR-0115 pisali od zera te same dwie sondy: równość z main (v1632) i krawędź pierścienia kafli (k1632). Te dwa polecenia je zastępują, a `tiles:measure` zastępuje pomiar „przed i po”, który autor każdego kroku pisał od nowa. Własne sondy piszesz tylko na to, czego polecenia nie obejmują.
 
 ## `pnpm reach:equal <ref>`
 
@@ -64,9 +64,46 @@ pierścień wobec 3d964c91: 53308 punktów siatki z innym zestawem kafli
 
 Wzorzec: Spatial Partition (Nystrom, „Game Programming Patterns”), czyli punkty zgrupowane według tego, co trzymają i rysują. Sonda k1632 (Python) liczyła każdy punkt osobno. Narzędzie liczy każdą grupę raz i bierze stałe i `withContentReach` z kodu gry, a nie z przepisanych liczb.
 
+## `pnpm tiles:measure`
+
+```
+pnpm tiles:measure [--points START,QUAY,x:z] [--ref <ref>] [--steps 60] [--work <dir>] [--out <plik.json>]
+```
+
+Mierzy, co start w danym punkcie trzyma z kafli mapy i ile to kosztuje (`src/tiles-probe.ts`). Zastępuje sondy B3c6d3 (`p-boot`, `p-session`, `p-trace`, `p-stream`). Sonda działa w Vitest bieżącego drzewa (`HEAD` ze zmianami), a z `--ref` także w odłączonym worktree refu w `--work`, usuwanym po pomiarze, jak w `reach:equal`. W każdym punkcie:
+- **rozruch:** `openMapTiles(port, at)` z dysku przez port, który liczy pobrania. Wynik to kafle treści i ruchu, ich bajty z indeksu i czas otwarcia. Drzewo bez `MapTileStream` (sprzed B3c6d3) startowało nad całym miastem, więc tam sonda woła `openMapTiles(port)` i nagłówek to mówi;
+- **sesja:** moduły w świeżym grafie nad tymi tablicami, `new GameSession` ze strumieniem kafli, potem nowa gra (START) albo wczytanie zapisu zrobionego w tym punkcie w grze nad całym miastem. Czas liczy się do ekranu gry, czyli z kaflami, które wczytanie dociąga za ekranem ładowania;
+- **kroki:** `--steps` kroków z klatkami. Liczą się odczyty chunków spoza pamięci (duchy) przez setup i kroki, kafle pobrane po rozruchu i kafle w pamięci po krokach. Kroki, w których gra stała, czekając na kafle, to uwaga.
+
+Punkty domyślne są jak w `reach:equal`. QUAY to tam (2650; 100), a pomiar B3c6d3 brał wschód nabrzeża (2800; 400) z fixture rejestru, który podajesz jako `2800:400`. Wynik to tabela z wierszem na punkt: wartość drzewa albo `ref→HEAD`, gdy się różnią. Gwiazdka przy punkcie oznacza wczytanie zapisu. Pod tabelą są uwagi: sesja, która padła, odczyty duchów z przykładami, kroki stojące i kafle dociągnięte po rozruchu. Pełne dane (id kafli, pierwsze 20 odczytów duchów, czasy) idą do `--out` (domyślnie `<work>/tiles-measure.json`). Kod 1, gdy drzewo czyta ducha albo jego sesja pada, a 2 przy błędzie sondy.
+
+Odtworzenie tabeli B3c6d3 (`--ref 215316bb`, czyli main przed #1643, punkty `START,QUAY,2800:400,NABRZEZE,2300:240`). Pomiar trwał 187 s razem z instalacją worktree refu, przy load average 19–37:
+
+```
+tiles:measure: 215316bb → HEAD d51094e3+zmiany; 5 punktów, 60 kroków; 16 kafli, warstwa map 1607 kB zawsze cała; całe miasto przy rozruchu (bez MapTileStream): 215316bb; 187 s
+punkt      treść  ruch   treść kB   ruch kB  otwarcie ms  sesja ms   kroki ms   duchy  dociągnięte  po krokach
+START      16→12  16     3023→2574  421      170→104      4839→3805  1455→1519  0      0            16/16→12/16
+QUAY*      16→9   16→14  3023→1875  421→398  147→139      3083→3332  432→607    0      0→7          16/16
+2800:400*  16→4   16→13  3023→450   421→386  135→91       3936→1517  270→401    0      0→8          16/16→12/15
+NABRZEZE*  16→9   16→14  3023→1875  421→398  104→105      3876→4912  667→938    0      0→7          16/16
+2300:240*  16→12  16→15  3023→2435  421→408  125→84       4478→3177  856→561    0      0→4          16/16
+(* wczytanie zapisu z gry nad całym miastem; po krokach: kafle treści/ruchu w pamięci; dociągnięte: kafle treści pobrane po rozruchu)
+- HEAD d51094e3+zmiany QUAY: dociągnięte po rozruchu [2_-1 1_0 1_-1 0_0 0_-1 -1_0 -1_-1]
+- HEAD d51094e3+zmiany 2800:400: dociągnięte po rozruchu [2_0 2_-1 1_0 1_-1 0_0 0_-1 -1_0 -1_-1]
+- HEAD d51094e3+zmiany NABRZEZE: dociągnięte po rozruchu [2_-1 1_0 1_-1 0_0 0_-1 -1_0 -1_-1]
+- HEAD d51094e3+zmiany 2300:240: dociągnięte po rozruchu [0_0 0_-1 -1_0 -1_-1]
+```
+
+Kafle i bajty zgadzają się z tabelą B3c6d3 co do kafla i bajta. Kafle dociągnięte przy wczytaniu to kafle śpiących z zapisu (`savedChunks`, opisane w ADR-0115 przy B3c6d3). Przy load average ok. 3 ten sam pomiar trwał 119 s, a sesja przy START zajęła 2907→1391 ms.
+
+Liczby kafli i bajtów są dokładne. Czasy pochodzą z jednego przebiegu na dzielonej maszynie, więc to raport, a nie bramka. Do porównania czasu służy `pnpm bench:ab`. Mutacja, w której strumień zawsze jest gotowy i `bring` nic nie przynosi, daje przy `2800:400` uwagę „sesja padła: chunk krakowskie-2-0: its tile is not loaded, passages read (map tile 1_-1)”, jeden odczyt ducha i kod 1.
+
+Wzorzec: pomiar różnicowy jak w `reach:equal` (ta sama sonda na refie i na drzewie). Różnica: wynikiem są liczby do raportu, a nie równość. Bramką jest tylko zero odczytów duchów.
+
 ## Testy
-`test/review-probes.test.ts`, ok. 0,2 s:
+`test/review-probes.test.ts`, ok. 0,2 s, i `test/tiles-measure.test.ts`, ok. 0,02 s:
 - na fixture: mebel przesunięty w jednym chunku daje różnicę z chunkiem, czytelnikiem i elementem;
 - czytelnik zależny od kolejności daje różnicę „kolejność wstecz”, a komórka pytana sama inaczej daje różnicę „chunk sam”;
 - wiersz bez kafla stykającego się daje brak, a granica zasięgu działa w obie strony (30 m czyta, 29,9 m nie);
 - na mapie: 0 braków, a wiersz `-1_-1` bez `0_-1` daje brak `krakowskie-0-0 → krakowskie-1-0`.
+- `tiles:measure`: bajty warstw z indeksu, odczyt ducha zapisany tylko dla kafla spoza pamięci (i żaden po jego wejściu), tabela bez refu i z refem, uwagi o sesji, która padła, duchach, krokach stojących i kaflach dociągniętych.

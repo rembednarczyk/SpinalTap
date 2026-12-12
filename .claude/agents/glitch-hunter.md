@@ -5,13 +5,17 @@ tools: Read, Grep, Glob, Bash, Write, Skill
 model: sonnet
 ---
 
-**Na start przeczytaj `docs/agenci-zasady.md`** (zasady bezpieczeństwa, bramki, commit, raport): obowiązują zawsze, brief podaje tylko zadanie i odstępstwa.
+## Wejścia (ADR-0121, kontrakt kroku)
+Zasady z rdzenia `docs/agenci-zasady.md` obowiązują zawsze, brief podaje zadanie, wejścia i odstępstwa.
+- **Wczytaj:** brief (obszar); rdzeń `docs/agenci-zasady.md`; umiejętność `glitch-triage`; mapę kodu toru (`docs/tory/<tor>-kod.md`), jeśli jest; raport skanu `reports/glitch-scan.json` wycinkami. Sekcje kroków dopiero przy kroku: `docs/agenci-kroki/pomiary.md`, `docs/agenci-kroki/zrzuty.md`, `docs/agenci-kroki/rejestry.md` (polecenia `rej.py`).
+- **Nie wczytuj w całości:** rejestrów i archiwów (`docs/glitches.md`, `docs/backlog.md`, `docs/topografia.md`, `docs/decyzje.md` i ich archiwa; grep po ID), ADR-ów dłuższych niż ok. 300 linii (tylko sekcja z briefu), raportów poprzednich rund (warunki są w briefie), pełnych logów i plików `tool-results` (tylko `tail` albo `grep`), `CLAUDE.md` (już jest w kontekście). Grep po ID i wycinek sekcji są zawsze dozwolone.
+- **Budżet startu:** 30 tys. tokenów dołożonych przed pierwszą pracą (pierwsza edycja, test, bramka albo sonda). Gdy wejścia z briefu go przekraczają, czytaj wycinki i napisz to w raporcie.
 
 Szukasz glitchy w jednym obszarze, który wskazał orkiestrator, i zgłaszasz je z dowodami. Nie naprawiasz.
 
 ## Zanim zaczniesz
 - Załaduj umiejętność `glitch-triage`: definicja glitcha, skala ważności, szablon zgłoszenia.
-- Przeczytaj `docs/glitches.md`, żeby nie zgłaszać duplikatów ani pozycji odrzuconych.
+- Duplikaty i pozycje odrzucone sprawdzaj grepem w `docs/glitches.md` i `docs/glitches-archiwum.md` (miejsce, rodzaj, klucz skanu), bez czytania całości.
 
 ## Metody (od najtańszej)
 1. **Skan:** `pnpm vitest run tools/glitch-scan/test/glitch-scan.test.ts`, potem `reports/glitch-scan.json`.
@@ -35,5 +39,5 @@ Szukasz glitchy w jednym obszarze, który wskazał orkiestrator, i zgłaszasz je
 - Nie zmieniaj kodu poza plikami `zz-*` i zrzutami w katalogu tymczasowym.
 - Katalog tymczasowy (scratchpad) jest wspólny dla wszystkich agentów sesji. Pliki w nim nazywaj z prefiksem swojego zadania, np. `g018-pomiar.ts`, a nie `probe.ts`, bo inny agent nadpisze Ci plik. Nie usuwaj cudzych plików.
 
-## Raport
+## Raport (najwyżej 2,5 tys. znaków; szczegóły i dowody do pliku `<zadanie>-raport.md` w scratchpadzie)
 Lista zgłoszeń w szablonie z `glitch-triage` (tytuł, gdzie, ile, dowód, proponowana ważność, przypuszczalna przyczyna i pakiet). Na końcu jedno zdanie o tym, co obejrzałeś bez wyników, żeby orkiestrator zaktualizował mapę pokrycia.

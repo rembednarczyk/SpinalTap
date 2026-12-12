@@ -1,0 +1,10 @@
+{
+  "name": "@seki/gates",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The gates of the Definition of Done as one command (decision of 12.12): a short summary of gate, exit code and time with the failed tests, the full logs in files; a run apart (--bg) and one blocking wait (--wait).",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

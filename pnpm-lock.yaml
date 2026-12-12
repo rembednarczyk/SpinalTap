@@ -222,6 +222,8 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  tools/gates: {}
+
   tools/glitch-scan:
     devDependencies:
       clipper2-ts:

@@ -83,21 +83,22 @@ interface SolidPart {
   readonly box: Rect;
 }
 
+/** A convex part of a static solid before the ground under it is read: its outline, underside, top, box and middle. */
+interface Prism {
+  readonly points: readonly GroundPoint[];
+  readonly bottom: number;
+  readonly top: number;
+  readonly box: Rect;
+  readonly mid: GroundPoint;
+}
+
 /**
- * The parts of solids that count (ADR-0106, G-1071), from the simulation's own collision geometry (one
- * source of truth): each static prop's solid as `propEntity` makes it for the world, its convex parts
- * or a block's box. A moving solid (a lift, a door, P-2's robots) is left out, as the AI's ground raster
- * leaves it. A part counts where it stands on the ground (its underside within a step of the ground
- * under it) and rises past a step: one raised higher is a deck or a floor over dug ground (Alchemia's
- * terraces over the food hall) or stands on one, and this grid of one level on the terrain leaves those
- * open. A big part blocks the cells whose centres it covers; a small one (a bench, a planter, a crate,
- * a post, the pieces of a stall) makes dear every cell it reaches into, grown by a body's radius
- * (configuration space, Lozano-Pérez 1983; the agent radius of Recast), the dearest those whose middle
- * it takes (T1 3.12). Dear, not blocked: blocking the middles shut off 336 cells of yards behind a lamp
- * post or a planter in a gap one cell wide.
+ * The convex parts of the static solids, from the simulation's own collision geometry (one source of truth): each
+ * static prop's solid as `propEntity` makes it for the world, its convex parts or a block's box. A moving solid (a
+ * lift, a door, P-2's robots) is left out, as the AI's ground raster leaves it. No ground is read yet.
  */
-export const solidParts = (props: readonly (readonly [StaticProp, string])[]): SolidPart[] => {
-  const out: SolidPart[] = [];
+const solidPrisms = (props: readonly (readonly [StaticProp, string])[]): Prism[] => {
+  const out: Prism[] = [];
   for (const [prop, chunk] of props) {
     if (!prop.solid || prop.interior) continue;
     const e = propEntity(0, prop, chunk);
@@ -119,45 +120,91 @@ export const solidParts = (props: readonly (readonly [StaticProp, string])[]): S
       const xs = part.points.map((q) => q.x);
       const zs = part.points.map((q) => q.z);
       const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-      const y = ground((x0 + x1) / 2, (z0 + z1) / 2).y;
-      if (part.bottom - y > STEP_HEIGHT || part.top - y <= STEP_HEIGHT) continue;
-      const big = Math.max(x1 - x0, z1 - z0) >= SOLID_SIDE && part.top - y >= SOLID_HEIGHT;
-      out.push({ points: part.points, flat: part.points.flatMap((q) => [q.x, q.z]), big, box: { minX: x0, maxX: x1, minZ: z0, maxZ: z1 } });
+      out.push({ points: part.points, bottom: part.bottom, top: part.top, box: { minX: x0, maxX: x1, minZ: z0, maxZ: z1 }, mid: { x: (x0 + x1) / 2, z: (z0 + z1) / 2 } });
     }
   }
   return out;
 };
 
-/** The map's chunks the paint of a window reads (those reaching into it within `PAINT_REACH`), in the map's order. */
-export const chunksPainted = (source: WalkSource, g: WalkGrid, win: CellWindow): readonly LublinChunkData[] => {
-  const box = boxOf(g, win);
-  return source.map.filter((c) => reaches(c.bounds, box, PAINT_REACH));
+/**
+ * The part as the grid takes it (ADR-0106, G-1071), or null when it does not count: a part counts where it stands on
+ * the ground (its underside within a step of the ground under its middle) and rises past a step. One raised higher is
+ * a deck or a floor over dug ground (Alchemia's terraces over the food hall) or stands on one, and this grid of one
+ * level on the terrain leaves those open. A big part blocks the cells whose centres it covers; a small one (a bench, a
+ * planter, a crate, a post, the pieces of a stall) makes dear every cell it reaches into, grown by a body's radius
+ * (configuration space, Lozano-Pérez 1983; the agent radius of Recast), the dearest those whose middle it takes (T1
+ * 3.12). Dear, not blocked: blocking the middles shut off 336 cells of yards behind a lamp post or a planter in a gap
+ * one cell wide. The ground under the middle may be another chunk's, on a tile its own chunk's content does not read
+ * (G-1262): the paint asks `lacks` first.
+ */
+const standing = (p: Prism): SolidPart | null => {
+  const y = ground(p.mid.x, p.mid.z).y;
+  if (p.bottom - y > STEP_HEIGHT || p.top - y <= STEP_HEIGHT) return null;
+  const big = Math.max(p.box.maxX - p.box.minX, p.box.maxZ - p.box.minZ) >= SOLID_SIDE && p.top - y >= SOLID_HEIGHT;
+  return { points: p.points, flat: p.points.flatMap((q) => [q.x, q.z]), big, box: p.box };
 };
 
-/** Paints windows of a grid from `source`; the solids' parts of a chunk are made the first time a window needs them, and kept. */
-export const walkPainter = (source: WalkSource) => {
-  const parts = new Map<ChunkDef, readonly SolidPart[]>();
-  /** A chunk's solids in the order the world streams them in (`StreamCatalog`): its own, its street's, its rooms'. */
-  const partsOf = (c: ChunkDef): readonly SolidPart[] => {
-    let own = parts.get(c);
-    if (!own) parts.set(c, (own = solidParts([...c.props, ...(c.street ?? []), ...(c.rooms ?? [])].map((p) => [p, c.id] as const))));
+/** The parts of solids that count (`standing`), the ground under each read now. */
+export const solidParts = (props: readonly (readonly [StaticProp, string])[]): SolidPart[] => solidPrisms(props).flatMap((p) => standing(p) ?? []);
+
+/** A point and whether the map's content round it is in (`SessionTiles.holds`, ADR-0115 B3c6d3). */
+export type HoldsAt = (at: GroundPoint) => boolean;
+
+const inside = (b: Rect, p: GroundPoint): boolean => p.x >= b.minX && p.x <= b.maxX && p.z >= b.minZ && p.z <= b.maxZ;
+const middle = (b: Rect): GroundPoint => ({ x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 });
+
+/**
+ * The solids a window's paint takes: the prisms of each chunk and each metro entrance made the first time a window
+ * needs them, and kept, and each prism's part (`standing`, the ground under its middle read) likewise, only for a
+ * prism that reaches into a window. An entrance's parts lie within `PAINT_REACH` of its chunk (a test holds it), so
+ * a window far from it reads nothing of it, its height on the ground of a tile not loaded neither (B3c6d3).
+ */
+const windowSolids = (source: WalkSource) => {
+  const prisms = new Map<object, readonly Prism[]>();
+  const parts = new Map<Prism, SolidPart | null>();
+  const bounds = new Map(source.map.map((c) => [c.id, c.bounds] as const));
+  const of = (key: object, make: () => Prism[]): readonly Prism[] => {
+    let own = prisms.get(key);
+    if (!own) prisms.set(key, (own = make()));
     return own;
   };
+  /** A chunk's solids in the order the world streams them in (`StreamCatalog`): its own, its street's, its rooms'. */
+  const chunkPrisms = (c: ChunkDef) => of(c, () => solidPrisms([...c.props, ...(c.street ?? []), ...(c.rooms ?? [])].map((p) => [p, c.id] as const)));
+  return {
+    /** The prisms within `TOUCH` of the window: those of the world's chunks reaching it, in their order, then the entrances'. */
+    near: (box: Box, chunks: readonly ChunkDef[]): Prism[] =>
+      [
+        ...chunks.flatMap(chunkPrisms),
+        ...source.entrances.filter((e) => reaches(bounds.get(e.chunk)!, box, PAINT_REACH)).flatMap((e) => of(e, () => solidPrisms(e.props.map((p) => [p, e.chunk] as const)))),
+      ].filter((p) => reaches(p.box, box, TOUCH)),
+    /** Whether the prism's part is made: its ground read. */
+    made: (p: Prism): boolean => parts.has(p),
+    part: (p: Prism): SolidPart | null => {
+      if (!parts.has(p)) parts.set(p, standing(p));
+      return parts.get(p)!;
+    },
+  };
+};
+
+/** Paints windows of a grid from `source`; the solids' parts are made the first time a window needs them, and kept. */
+export const walkPainter = (source: WalkSource) => {
+  const solids = windowSolids(source);
+  const near = <C extends { readonly bounds: Rect }>(chunks: readonly C[], box: Box): C[] => chunks.filter((c) => reaches(c.bounds, box, PAINT_REACH));
+
   /**
-   * The metro's entrances whose chunk reaches into the window, each one's solids made the first time a window needs
-   * them, and kept (ADR-0115 B3c6d3): an entrance's parts lie within `PAINT_REACH` of its chunk (a test holds it), so
-   * a window far from it reads nothing of it, its height on the ground of a tile not loaded neither.
+   * The chunks whose tiles a window's paint would read and `holds` says are not in (ADR-0115 B3c7; none when it may
+   * paint): first the map's chunks reaching into it, their content; once those are in, each solid's part reaching into
+   * it reads the ground under its middle, a point guarded on its own (G-1262): the chunks under it, or none where no
+   * chunk is (the ground's own guard, `LublinTables.missing`, reads nothing there).
    */
-  const entrancePartsOf = new Map<object, readonly SolidPart[]>();
-  const bounds = new Map(source.map.map((c) => [c.id, c.bounds] as const));
-  const entranceParts = (box: Box): SolidPart[] =>
-    source.entrances
-      .filter((e) => reaches(bounds.get(e.chunk)!, box, PAINT_REACH))
-      .flatMap((e) => {
-        let own = entrancePartsOf.get(e);
-        if (!own) entrancePartsOf.set(e, (own = solidParts(e.props.map((p) => [p, e.chunk] as const))));
-        return own;
-      });
+  const lacks = (g: WalkGrid, win: CellWindow, holds: HoldsAt): string[] => {
+    const box = boxOf(g, win);
+    const out = near(source.map, box).filter((c) => !holds(middle(c.bounds)));
+    if (out.length > 0) return out.map((c) => c.id);
+    const ids = new Set<string>();
+    for (const p of solids.near(box, near(source.world, box))) if (!solids.made(p) && !holds(p.mid)) for (const c of source.map) if (inside(c.bounds, p.mid)) ids.add(c.id);
+    return [...ids];
+  };
 
   /** The map's ground: each chunk's plate open, then its surfaces, water first so a bridge's deck lies over it. */
   const paintGround = (g: WalkGrid, win: CellWindow, box: Box, chunks: readonly LublinChunkData[]): void => {
@@ -193,8 +240,9 @@ export const walkPainter = (source: WalkSource) => {
 
   /** The game's solids of the chunks reaching into the window, then the metro's entrances'. */
   const paintSolids = (g: WalkGrid, win: CellWindow, box: Box, chunks: readonly ChunkDef[], block: (i: number) => void, crowd: (i: number, covered: boolean) => void): void => {
-    for (const part of [...chunks.flatMap(partsOf), ...entranceParts(box)]) {
-      if (!reaches(part.box, box, TOUCH)) continue;
+    for (const prism of solids.near(box, chunks)) {
+      const part = solids.part(prism);
+      if (!part) continue;
       if (part.big) fillPolygon(g, part.flat, block, win);
       else touchPolygon(g, part.points, BODY_RADIUS, crowd, win);
     }
@@ -224,8 +272,8 @@ export const walkPainter = (source: WalkSource) => {
    */
   const paint = (g: WalkGrid, win: CellWindow): void => {
     const box = boxOf(g, win);
-    const map = source.map.filter((c) => reaches(c.bounds, box, PAINT_REACH));
-    const world = source.world.filter((c) => reaches(c.bounds, box, PAINT_REACH));
+    const map = near(source.map, box);
+    const world = near(source.world, box);
     const block = (i: number) => (g.cost[i] = BLOCKED);
     const crowd = (i: number, covered: boolean) => {
       if (g.cost[i] !== BLOCKED) g.cost[i] = Math.max(g.cost[i] as number, covered ? SQUEEZE : CROWDED);
@@ -236,5 +284,5 @@ export const walkPainter = (source: WalkSource) => {
     paintCuts(g, win, world, block);
     for (const c of map) for (const p of c.passages ?? []) tracePolyline(g, [p.from.x, p.from.z, p.to.x, p.to.z], (i) => (g.cost[i] = WALK), win);
   };
-  return { paint };
+  return { paint, lacks };
 };
