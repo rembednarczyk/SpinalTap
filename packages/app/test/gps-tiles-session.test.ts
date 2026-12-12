@@ -6,7 +6,8 @@ import { type MapRouteVm, createUiStore } from "@seki/ui";
 import { MapTileStream, openMapTiles } from "@seki/sim/map-tiles";
 import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
-import { QUAY } from "../../sim/test/fixtures/tile-registry";
+import { NABRZEZE, QUAY, START } from "../../sim/test/fixtures/tile-registry";
+import { GpsController } from "../src/controllers/gps-controller";
 import { GameSession } from "../src/game-session";
 import { WAIT, findRoute, routeSteps } from "../src/gps/route";
 import { MAP_CHUNKS, WORLD_CHUNKS, WORLD_METRO } from "@seki/sim";
@@ -36,32 +37,50 @@ afterEach(() => {
 });
 
 describe("the GPS route over the map's tiles round the player (ADR-0115 B3c7, G-1262)", () => {
-  /** A save at the quay's east with each contract running, made over the whole city, and the route its game shows once loaded. */
+  /**
+   * The quay's east lies 100 m past the walking grid's east edge (x ≤ 2700, k1657): its routes end before any search,
+   * and before B3c7 a load there with the contract at Neon Koi's back read the ground of a part over tile 2_1 as its
+   * goal was snapped. Nabrzeże is on the grid: its routes to the contracts on its side of the gap T-022 are there.
+   */
+  const POINTS = { "the quay's east": QUAY, Nabrzeże: NABRZEZE } as const;
+  type Name = keyof typeof POINTS;
+  /** The contracts on Nabrzeże's side of the gap T-022, led to on foot from it. */
+  const ON_NABRZEZE = ["docks_escort", "tessen_office", "quay_terminal", "w3_hall"];
+  const CASES = (Object.keys(POINTS) as Name[]).flatMap((name) => CONTRACT_SITE_IDS.map((site) => [name, site] as const));
+  /** A save at each point with each contract running, made over the whole city, and the route its game shows once loaded. */
   const saves = new Map<string, { readonly snapshot: SaveSnapshot; readonly route: MapRouteVm | null }>();
 
   beforeAll(() => {
-    const maker = new GameSession(deps());
-    maker.newGame();
-    maker.sim.enqueue({ type: "set-flag", flag: "met_fixer" });
-    const p = maker.sim.player()!;
-    p.position = p.prevPosition = { x: QUAY.x, y: maker.sim.streamer.ground.heightAt(QUAY.x, QUAY.z), z: QUAY.z };
-    maker.step(EMPTY_INPUT);
-    const base = maker.saves.snapshot();
     const d = deps();
     const city = new GameSession(d);
-    for (const site of CONTRACT_SITE_IDS) {
-      const contracts = { active: { id: "c9", siteId: site, targets: 3, reward: 500, status: "active" }, completed: 8 };
-      const snapshot = { ...base, domain: { ...base.domain, quests: { ...base.domain.quests, m0_first_contract: { status: "completed" } }, contracts } } as SaveSnapshot;
-      city.restore(snapshot);
-      city.render(0);
-      saves.set(site, { snapshot, route: d.ui.getState().mapRoute });
+    for (const name of Object.keys(POINTS) as Name[]) {
+      const at = POINTS[name];
+      const maker = new GameSession(deps());
+      maker.newGame();
+      maker.sim.enqueue({ type: "set-flag", flag: "met_fixer" });
+      const p = maker.sim.player()!;
+      p.position = p.prevPosition = { x: at.x, y: maker.sim.streamer.ground.heightAt(at.x, at.z), z: at.z };
+      maker.step(EMPTY_INPUT);
+      const base = maker.saves.snapshot();
+      for (const site of CONTRACT_SITE_IDS) {
+        const contracts = { active: { id: "c9", siteId: site, targets: 3, reward: 500, status: "active" }, completed: 8 };
+        const snapshot = { ...base, domain: { ...base.domain, quests: { ...base.domain.quests, m0_first_contract: { status: "completed" } }, contracts } } as SaveSnapshot;
+        city.restore(snapshot);
+        city.render(0);
+        saves.set(`${name}:${site}`, { snapshot, route: d.ui.getState().mapRoute });
+      }
     }
   }, CITY_BUILD_MS);
 
-  it.each(CONTRACT_SITE_IDS)("loads at the quay's east with the contract at %s, its route's pages waiting for their tiles, as the city", async (site) => {
-    const { snapshot, route } = saves.get(site)!;
+  it("leads the whole city's game from Nabrzeże to the contracts on its side of the gap T-022, and from the quay's east nowhere", () => {
+    expect(CONTRACT_SITE_IDS.filter((site) => saves.get(`Nabrzeże:${site}`)!.route !== null)).toEqual(ON_NABRZEZE);
+    expect(CONTRACT_SITE_IDS.filter((site) => saves.get(`the quay's east:${site}`)!.route !== null)).toEqual([]);
+  });
+
+  it.each(CASES)("loads at %s with the contract at %s, its route's pages waiting for their tiles, as the city", async (name, site) => {
+    const { snapshot, route } = saves.get(`${name}:${site}`)!;
     const port = diskPort();
-    const held = await openMapTiles(port, QUAY);
+    const held = await openMapTiles(port, POINTS[name]);
     const brought = noteBrings(new MapTileStream(held, port));
     const reads = noteGhostReads(held.registry);
     vi.resetModules();
@@ -75,6 +94,27 @@ describe("the GPS route over the map's tiles round the player (ADR-0115 B3c7, G-
       s.render(0);
       expect([brought.pending(), d.ui.getState().mapRoute]).toEqual([0, route]);
     });
+    expect(reads).toEqual([]);
+  });
+
+  it("leads over the tiles opened at the quay's east from the start to Podzamcze's far corner, bringing in the tiles of the pages along it, as the city", async () => {
+    // Every point's ring in the game holds the tiles its routes need today; these tiles hold none of the start's.
+    const goal = { x: 1100, z: 770 };
+    const whole = new GpsController(createUiStore());
+    whole.setWaypoint(goal.x, goal.z);
+    const route = whole.frame(START, [], false).mapRoute;
+    expect(route).not.toBeNull();
+    const port = diskPort();
+    const held = await openMapTiles(port, QUAY);
+    expect(held.registry.holds(START.x, START.z)).toBe(false);
+    const brought = noteBrings(new MapTileStream(held, port));
+    const reads = noteGhostReads(held.registry);
+    vi.resetModules();
+    const { GpsController: Over } = await import("../src/controllers/gps-controller");
+    const gps = new Over(createUiStore(), null, brought.tiles);
+    gps.setWaypoint(goal.x, goal.z);
+    await vi.waitFor(() => expect([brought.pending(), gps.frame(START, [], false).mapRoute]).toEqual([0, route]));
+    expect(brought.chunks.length).toBeGreaterThan(0);
     expect(reads).toEqual([]);
   });
 });
