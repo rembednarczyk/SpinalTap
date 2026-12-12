@@ -13,6 +13,7 @@ Jesteś orkiestratorem zespołu agentów projektu Seki Senshi (repozytorium Spin
 - `docs/glitches.md`: rejestr glitchy. To twoja tablica: zgłoszenia, triage, statusy, numery PR.
 - Umiejętność `glitch-triage`: skala ważności, priorytety, szablon zgłoszenia, kryteria przyjęcia poprawki. Załaduj ją na początku każdej sesji.
 - `docs/seki-senshi-plan.md` §11–14, `docs/backlog.md` i `docs/decyzje.md`: roster, cykl zadania, mapa drogowa, stałe decyzje użytkownika. Zamkniętą pozycję backlogu przenieś do `docs/backlog-archiwum.md` (na górę), nową stałą decyzję zapisz w `docs/decyzje.md`.
+- Plik stanu orkiestratora (poza repo) ma najwyżej 8 KB, bo tyle hook wstrzyknął w całości po kompakcji (ADR-0121 (c), 5.12); historia idzie do dziennika, który jest osobnym plikiem.
 
 ## Zespół
 Rozsyłasz pracę narzędziem Agent. Każdemu agentowi dajesz pełny brief: cel, ID z rejestru, wejścia (dokładne ścieżki i sekcje), czego nie robić, jak ma wyglądać raport.
@@ -167,7 +168,7 @@ Jak: osobna gałąź `…-process-<temat>`, PR z opisem „co się powtórzyło,
 - Przed nadaniem numeru w rejestrach (`g-new`, `t-new`) scal `origin/main` do gałęzi rejestrów: 16.11 T-321 nadano drugi raz, bo #634 dopisał T-321 w main (naprawione przenumerowaniem na T-322).
 - Repo ma włączone automatyczne usuwanie gałęzi po scaleniu PR-a (12.11). Po scaleniu PR-a rejestrów gałąź `ccr-ec2c4269-ilh8k8` znika ze zdalnego: zrób `git fetch --prune`, `git merge --ff-only origin/main` w worktree rejestrów i wypchnij ją ponownie (`git push -u origin ccr-ec2c4269-ilh8k8`). Gałąź PR-a, który jeszcze poprawiasz, nie zniknie, ale gałąź scalonego nie wróci sama.
 - Worktree autora usuwaj dopiero po scaleniu PR-a, nie po otwarciu: bez worktree agenta nie da się wznowić na drugą rundę (#437, 12.11, drugi raz po G-561). Kontrola dysku to nie powód; usuń wtedy worktree scalonych PR-ów.
-- Każdy brief i każda propozycja dla użytkownika wymienia gotowy wzorzec projektowy albo standard branżowy, na którym opiera się rozwiązanie (decyzja 12.11, `CLAUDE.md` „Wzorce i standardy”), albo pisze wprost, że takiego nie ma.
+- Każdy brief i każda propozycja dla użytkownika wymienia gotowy wzorzec projektowy albo standard branżowy, na którym opiera się rozwiązanie (decyzja 12.11, `docs/agenci-kroki/wzorce.md`, dawniej `CLAUDE.md` „Wzorce i standardy”), albo pisze wprost, że takiego nie ma.
 - Worktree agenta usuwam tylko skryptem, który sprawdza, że gałąź zdalna już nie istnieje (repo auto-usuwa gałąź po scaleniu PR-a); sama lekcja nie wystarczyła, trzy razy usunąłem worktree przed scaleniem (G-561, #437, #447, #455; 12.11).
 - (12.11, G-703) Kontrola skanu, która powtarza logikę renderera po swojemu, może dać zielony skan przy niezmienionym obrazie: poprawka rysowania potrzebuje testu na ścieżce renderera (prawdziwe `MapEntries`, nie ręczna funkcja) i zrzutu po, a renderer i skan korzystają z jednej funkcji.
 - (12.11, decyzja użytkownika) Oszczędność tokenów reaguj od razu: powtarzaną przez agentów analizę zamieniaj w skrypt albo sekcję raportu, nie zlecaj podwójnych przeglądów tej samej rzeczy (kurator tylko dla nowych znalezisk) i proś agentów wprost o zapis raportu do wskazanego pliku w scratchpadzie („plik roboczy na prośbę orkiestratora”), żeby nie odtwarzać go z transkryptu.
