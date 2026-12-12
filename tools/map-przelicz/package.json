@@ -1,0 +1,10 @@
+{
+  "name": "@seki/map-przelicz",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Recomputing the map as one command (ADR-0122 P18): osm:build, map:bake:terrain, osm:props, map:bake, bake-fixpoint and the table test in order, each through seki-heavy, logs to files, one table of step, code and time.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}
