@@ -52,7 +52,7 @@ describe("reach:equal", () => {
     expect(diffs.map((d) => d.key)).toEqual(["b|meble", "komórki b|furnitureNear"]);
     expect(diffs[0]!.first).toBe('#1: main {"prop":"bin","x":11,"z":21} | HEAD {"prop":"bin","x":11.1,"z":21}');
     expect(diffs[1]!.first).toMatch(/^12\.0,18\.0: /);
-    expect(reachReport(diffs, "test")).toMatch(/^reach:equal: RÓŻNE, 2 różnic \(test\)\n- HEAD wobec main; b, meble: #1: /);
+    expect(reachReport(diffs, "test")).toMatch(/^reach:equal: RÓŻNE, 2 różnic \(test\)\nHEAD wobec main:\n- b, meble: #1: .*\n- komórki b, furnitureNear: 12\.0,18\.0: /);
     // A piece gone: the length.
     const gone = reachDifferences(runOf(readers({ ...CITY, b: [CITY.b![0]!] })), base, NAMES);
     expect(gone[0]!.first).toMatch(/^#1 \(długość 2 → 1\): main .* \| HEAD \(brak\)$/);

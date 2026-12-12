@@ -93,7 +93,7 @@ const resultOf = (refName: string, tag: string, opened: Checkout[]): { run: Prob
   if (cached) {
     mkdirSync(cacheDir, { recursive: true });
     writeFileSync(cached, JSON.stringify(result));
-    pruneShotsCache(cacheDir, 8);
+    pruneShotsCache(cacheDir);
   }
   return { run: result, sha: c.sha, dirty: c.dirty };
 };

@@ -60,13 +60,16 @@ export const reachDifferences = (head: ProbeRun, ref: ProbeRun, names: readonly 
   ...diffRecords(ref.forward, head.forward, [names[1], names[0]], `${names[0]} wobec ${names[1]}`),
 ];
 
-/** The report: one line when equal, else a line of the count and a line a difference (at most `limit`). */
+/** The report: one line when equal, else a line of the count, then each comparison and its differences (at most `limit`). */
 export const reachReport = (diffs: readonly Difference[], scope: string, limit = 40): string => {
   if (diffs.length === 0) return `reach:equal: równe (${scope})`;
-  const lines = diffs.slice(0, limit).map((d) => {
+  const lines = [`reach:equal: RÓŻNE, ${diffs.length} różnic (${scope})`];
+  let what = "";
+  for (const d of diffs.slice(0, limit)) {
+    if (d.what !== what) lines.push(`${(what = d.what)}:`);
     const [where, reader] = d.key.split("|");
-    return `- ${d.what}; ${where}, ${reader}: ${d.first}`;
-  });
+    lines.push(`- ${where}, ${reader}: ${d.first}`);
+  }
   if (diffs.length > limit) lines.push(`- … i ${diffs.length - limit} więcej (pełna lista w --out)`);
-  return [`reach:equal: RÓŻNE, ${diffs.length} różnic (${scope})`, ...lines].join("\n");
+  return lines.join("\n");
 };

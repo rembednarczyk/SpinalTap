@@ -72,7 +72,7 @@ export interface ProbeRun {
   readonly alone: Records;
 }
 
-const TEXT = 240;
+const TEXT = 160;
 const json = (v: unknown): string => JSON.stringify(v, (_k, x: unknown) => (Object.is(x, -0) ? "-0" : x)) ?? "undefined";
 const item = (label: string, v: unknown): Item => {
   const s = json(v);
