@@ -1,0 +1,10 @@
+{
+  "name": "@seki/car-probes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The car physics' probes as one command (car:probe): dips, mirror, save, field and ledge runs of the current tree against a ref, a short table and the runs that changed.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}
