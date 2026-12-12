@@ -42,8 +42,8 @@ Każda tura kosztuje tyle, ile cały dotychczasowy kontekst.
   ```
   Sesja w trailerze to sesja orkiestratora, który cię uruchomił. Jeśli brief podaje inną, użyj tej z briefu.
 - Bez pustych commitów (`--allow-empty`), także „tylko z opisem”: opis rundy idzie do ostatniego commitu z kodem, do raportu albo do opisu PR (15.11: dwa agenty dodały puste commity z opisem rundy).
-- Kontener może się zrestartować bez ostrzeżenia (15.11 ok. 11:30 zatrzymał 4 agenty w połowie pracy). Co ok. 30 minut albo po każdym kroku rób commit (także `wip(...)` z opisem stanu) i zwykły push na swoją gałąź; niewypchnięta praca ginie z kontenerem.
-- PR-a nie twórz: robi to orkiestrator. Gałąź wypychasz zwykłym `git push`.
+- Kontener może się zrestartować bez ostrzeżenia (15.11 ok. 11:30 zatrzymał 4 agenty w połowie pracy). Co ok. 30 minut albo po każdym kroku rób commit (także `wip(...)` z opisem stanu); commity w worktree przetrwają restart agenta, a gałąź wypycha orkiestrator.
+- Nie pushujesz i nie tworzysz PR-a: push, PR i merge robi orkiestrator po przeglądzie raportu.
 
 ## Raport
 - Odpowiedź do orkiestratora: po polsku, **najwyżej 2,5 tys. znaków** (ADR-0121), w tej kolejności: wynik jednym zdaniem; zmiana (2–4 punkty); liczby przed/po (skan, hashe, czasy, budżety); sha i gałąź; ścieżki zrzutów; ryzyka i znaleziska poboczne (po jednym zdaniu); polecenia `rej.py` dla orkiestratora.
