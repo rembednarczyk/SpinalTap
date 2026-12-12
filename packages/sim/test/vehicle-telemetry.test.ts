@@ -2,7 +2,7 @@ import { vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 import { carTelemetry } from "../src/world/vehicle/telemetry";
 
 /** The car's telemetry (ADR-0097 §3): standing, its wheels touch the ground under their mounts and carry its weight, gripping. */

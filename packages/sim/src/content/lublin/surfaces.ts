@@ -67,6 +67,18 @@ export const surfacesAt = (x: number, z: number): GroundSurface[] => areasAt(x, 
 export const surfaceLiftAt = (x: number, z: number, onDeck: boolean): number =>
   areasAt(x, z).reduce((lift, a) => (a.deck === onDeck ? Math.max(lift, SURFACE_LIFT[a.surface]) : lift), 0);
 
+/**
+ * The highest `SURFACE_LIFT` of the pieces whose boxes meet the box [x0, x1] x [z0, z1], on a deck or not (ADR-0120
+ * D1): at least `surfaceLiftAt` at every point of the box.
+ */
+export const surfaceLiftIn = (x0: number, z0: number, x1: number, z1: number): number => {
+  let lift = 0;
+  for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++)
+    for (let cz = Math.floor(z0 / CELL); cz <= Math.floor(z1 / CELL); cz++)
+      for (const a of cellAt(cx * CELL, cz * CELL)) if (a.minX <= x1 && a.maxX >= x0 && a.minZ <= z1 && a.maxZ >= z0) lift = Math.max(lift, SURFACE_LIFT[a.surface]);
+  return lift;
+};
+
 /** Is there the map's water at (x, z) on the ground (not a bridge's deck)? */
 export const waterSurfaceAt = (x: number, z: number): boolean => areasAt(x, z).some((a) => a.surface === "water" && !a.deck);
 

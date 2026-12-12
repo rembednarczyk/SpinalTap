@@ -4,7 +4,7 @@ import { type Quat, UP, add, fromYaw, qmul, toWorld, v3 } from "../src/world/veh
 import { RIGHTING } from "../src/world/vehicle/righting";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar, wake } from "../src/world/vehicle/step";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /*
  * An overturned car (G-1158 round 2, the user's decision of 6.12): it lies on its side or its roof,

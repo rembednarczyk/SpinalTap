@@ -120,4 +120,4 @@ export const chainsAmong = (cs: readonly LublinChunkData[]): RoadChain[] => STRE
 /** The chains with a point within `reach` of the box (and maybe a few more), in `ROAD_CHAINS`' order. */
 export const chainsNear = (box: Box, reach: number): RoadChain[] => STREET_CHAINS.near(box, reach);
 
-export { CARRIAGEWAY, onRoad, surfaceLiftAt, surfacesAt, waterSurfaceAt } from "./surfaces";
+export { CARRIAGEWAY, onRoad, surfaceLiftAt, surfaceLiftIn, surfacesAt, waterSurfaceAt } from "./surfaces";

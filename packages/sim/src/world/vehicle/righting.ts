@@ -1,11 +1,11 @@
 import { type BodySpec, type VehicleSpec, vehicleSpec } from "@seki/core";
 import { GRAVITY, restHeight } from "./body";
-import { SCRAPE, UPRIGHT, bodyUnder, floorUnder } from "./body-ground";
+import { SCRAPE, UPRIGHT, bodyUnder, floorUnder, rowsUnder } from "./body-ground";
 import { driven } from "./drivetrain";
 import { FORWARD, type Quat, UP, type V3, dot, fromYaw, length, qmul, scale, slerp, toWorld, v3 } from "./frame";
 import { LEVEL, REACHES, type Spot, type Way, alongWall, planeAt, spotsIn } from "./righting-spots";
 import { type CarState, type Righting, isFront } from "./state";
-import type { CarGround } from "./suspension";
+import type { CarGround } from "./car-ground";
 
 /*
  * An overturned car back onto its wheels (G-1158 round 2, the user's decision of 6.12: "it lies, then
@@ -222,9 +222,11 @@ const sweeps = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting, lay
 
 /**
  * At the end of its turn `r` it stands on its wheels, its floor clear of the ground (G-1203 round 2):
- * its floor's points at rest over the spot, read over its `whole` outline (`floorUnder`) or as
- * `groundContacts` reads them (its rows across whole and its sides), no deeper than `FLOOR_CLEAR` in the
- * ground. `fitsAt` reads the ground round its outline (its corners and the middles of its sides), so a
+ * its floor's points at rest over the spot, read over its `whole` outline (`floorUnder`) or, relaxed,
+ * its rows at its front, middle and back alone (`rowsUnder`), no deeper than `FLOOR_CLEAR` in the
+ * ground. The relaxed reads were the contacts' until they came to read the whole floor (ADR-0120 D2):
+ * then nothing was relaxed, and a car hemmed in by a fence over a ridge between its rows was turned
+ * through the fence onto the clear spot past it (G-1202). `fitsAt` reads the ground round its outline (its corners and the middles of its sides), so a
  * ridge 0.3 m high under its floor between those reads passed it: set down with the wheels of one side
  * on the ridge and its floor 0.05 m in it, it slid back onto its floor and was turned again, 2-4 times
  * in 16 s. Its rows and sides alone missed a block between its middle and front rows (G-1209): beached
@@ -237,20 +239,20 @@ const sweeps = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting, lay
  */
 const standsAt = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting, whole: boolean): boolean => {
   const pose = { pos: v3(car.pos.x + r.shift.x, r.ground + restHeight(spec) / r.n.y, car.pos.z + r.shift.z), q: r.to };
-  return (whole ? floorUnder(car.model, spec, pose, g) : bodyUnder(car.model, spec, pose, g, false, true)) <= FLOOR_CLEAR;
+  return (whole ? floorUnder(car.model, spec, pose, g) : rowsUnder(car.model, spec, pose, g)) <= FLOOR_CLEAR;
 };
 
 /** How deep its floor at rest may go into the ground of a spot it is set down on (m): a hair, for the ground's curve under its length. */
 const FLOOR_CLEAR = 0.02;
 
 /**
- * Of the spots clear of the solids read so far (`open`), the nearest where it stands as its contacts
+ * Of the spots clear of the solids read so far (`open`), the nearest where it stands as its rows
  * read its floor (`standsAt`), its turn's sweep through the ground not read: its turn when the search
  * reads no more (`SWEEP.reads`; G-1209 round 2). An anytime search's answer at its deadline (Dean and
  * Boddy, 1988), the best of what it found under the relaxed measure, not the first spot that fits: on
  * a field of 0.3 m blocks 1.5 m apart the reads of its whole floor took up the cap before those of its
- * contacts, and it was turned where it lay, onto the blocks under its floor, 4 times in 18 s. Unlike
- * the reads before it, all in one step: its floor's rows and sides alone, each cheaper than a sweep.
+ * rows, and it was turned where it lay, onto the blocks under its floor, 4 times in 18 s. Unlike the
+ * reads before it, all in one step: its floor's rows alone, each cheaper than a sweep.
  */
 const atCap = (car: CarState, spec: VehicleSpec, g: CarGround, open: readonly Spot[]): Spot | undefined =>
   open.find((spot) => standsAt(car, spec, g, turnOnto(car, spec, spot), false));
@@ -259,9 +261,9 @@ const atCap = (car: CarState, spec: VehicleSpec, g: CarGround, open: readonly Sp
  * Its turn back onto its wheels, sought in its `step`th step of seeking (G-1198 round 2): to the
  * nearest spot that fits (the search relaxed in turn until one does, those with a solid on the way last
  * of all) whose turn does not sweep its body through the ground and where it stands (`standsAt`: its
- * floor read whole, then, past every reach, as its contacts read it, G-1209), each spot read once in
+ * floor read whole, then, past every reach, as its rows read it, G-1209), each spot read once in
  * the first relaxation it fits in; past `SWEEP.reads` turns read, to the nearest spot clear of the
- * solids where it stands as its contacts read its floor (`atCap`), or with none clear, to the nearest
+ * solids where it stands as its rows read its floor (`atCap`), or with none clear, to the nearest
  * spot that fits (as before); with none, where it lies, on the ground under its centre. Past its own
  * heading's spots clear of the solids, those of its heading laid along the wall by it (`alongWall`,
  * G-1212) are read as its own were, before its own heading's spots in a wall. Null while it
@@ -280,7 +282,7 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
   // The spots with a solid on the way (G-1202), of every reach: read last, a car pushed off a wall after
   // its turn rather than one left lying. Each spot's way is asked only as it comes to be read.
   const walled: Spot[] = [];
-  // The spots clear of the solids, read once more with its floor read as its contacts read it (G-1209)
+  // The spots clear of the solids, read once more with its floor read as its rows read it (G-1209)
   // where none stands clear under its whole floor: a ridge left between its rows (two walls round it,
   // no spot clear of the ridge between them) rather than a car pushed metres off a wall.
   const open: Spot[] = [];

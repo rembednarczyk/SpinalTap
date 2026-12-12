@@ -6,7 +6,8 @@ import { automatic, wheelTorques } from "./drivetrain";
 import { type DriveMode, driveModeOf } from "./drive-mode";
 import { gaveUp, overturned, setDown, stepRighting, watchOverturn } from "./righting";
 import { type CarState, forwardSpeed, mountOf } from "./state";
-import { type CarGround, suspensionForces } from "./suspension";
+import type { CarGround } from "./car-ground";
+import { suspensionForces } from "./suspension";
 import { tyreForces } from "./tyre";
 
 /** Substeps of a 60 Hz step: 240 Hz (ADR-0097 §2, pkt 2 of the pattern). */

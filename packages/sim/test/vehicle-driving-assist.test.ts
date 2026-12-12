@@ -4,7 +4,7 @@ import { Simulation } from "../src";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar, kmh } from "../src/world/vehicle/step";
 import { assists, steerAngles } from "../src/world/vehicle/tyre";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /*
  * The player's driving assists (ADR-0097 §4): `full` keeps the steering to the tyres' grip at speed

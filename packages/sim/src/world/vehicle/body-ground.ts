@@ -3,7 +3,7 @@ import { DRIVE_OVER, type MovingBody, restHeight } from "./body";
 import { type Contact, answer, pushOut, solve } from "./contact";
 import { type Quat, type V3, add, cross, dot, length, normalize, scale, sub, toBody, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
-import type { CarGround } from "./suspension";
+import type { CarGround } from "./car-ground";
 
 /*
  * The body against the ground (G-1158). The wheels' rays (`suspension.ts`) carry the car up what they
@@ -128,8 +128,8 @@ const wayOut = (g: CarGround, p: V3, h: number, face: Face): { n: V3; depth: num
 export const UPRIGHT = 0.7;
 
 /**
- * How far apart the body's points lie along a stretch of its level that the ground nears (m), at most
- * (G-1195, G-1198). Point samples against a height field miss what of the ground rises between them:
+ * How far apart the body's points lie over its level (m), at most (G-1195, G-1198): a cell of its grid
+ * no wider nor longer. Point samples against a height field miss what of the ground rises between them:
  * a step's edge went 0.6 m into the floor between its sides' points under a car rolling off it, and
  * between its front and middle rows (2.25 m apart) under one driven nose first off it; it hung on the
  * edge with its middle in the step. Between two points `s` apart the edge reaches in `s/2` at most
@@ -138,77 +138,47 @@ export const UPRIGHT = 0.7;
 const SPACING = 0.3;
 
 /**
- * How near the ground at an end of a stretch may come to the stretch's lower end (m) before the ground
- * between its ends is sampled: more than the body moves in a substep at 20 m/s, less than its floor's
- * `DRIVE_OVER` over level ground (a car on its wheels on a road samples its ends alone).
- */
-const NEAR = 0.1;
-
-/**
  * How far over the ground a point whose mirror is under it still meets it (m, G-1227): Box2D's
  * `b2_linearSlop`, the tolerance its collision keeps a nearly level edge's two points in one manifold
  * with. Tilted by less, a car's corner came down alone and took the impulse of both.
  */
 const SLOP = 0.005;
 
-/** A stretch of a level between two of its ends (their indices), and its points between them, `SPACING` apart at most. */
-interface Stretch {
-  readonly a: number;
-  readonly b: number;
-  readonly between: readonly V3[];
-}
-
-/** A level of the body's points (its frame): the ends of its rows at its front, middle and back, its rows across and its sides' stretches between the rows, left and right. */
+/**
+ * A level of the body's points (its frame) at height `y`: a grid over its whole outline, `SPACING` apart at
+ * most, its lines across at `zs` (front to back, the middle row among them) and along at `xs` (left to right);
+ * `points` row by row, front first, each row left to right. Its rows in the order their points meet the
+ * ground (`rows`): the front, middle and back rows first, then those between them from the front.
+ */
 interface Level {
-  readonly ends: readonly V3[];
-  readonly rows: readonly Stretch[];
-  readonly sides: readonly (readonly [Stretch, Stretch])[];
+  readonly y: number;
+  readonly xs: readonly number[];
+  readonly zs: readonly number[];
+  readonly points: readonly V3[];
+  readonly rows: readonly number[];
 }
 
-/** The points a stretch from `a` to `b` has between its ends, `SPACING` apart at most. */
-const between = (a: V3, b: V3): V3[] => {
-  const n = Math.ceil(length(sub(b, a)) / SPACING);
-  return Array.from({ length: n - 1 }, (_, k) => add(a, scale(sub(b, a), (k + 1) / n)));
+/** The lines from `a` to `b` and those between them, `SPACING` apart at most. */
+const lines = (a: number, b: number): number[] => {
+  const n = Math.ceil(Math.abs(b - a) / SPACING);
+  return Array.from({ length: n + 1 }, (_, k) => (k === n ? b : a + ((b - a) * k) / n));
 };
 
-/** The ends' indices of a level's rows across (front, middle, back) and of its sides' stretches (front and back, each left and right). */
-const ROWS = [
-  [0, 1],
-  [2, 3],
-  [4, 5],
-] as const;
-const SIDES = [
-  [
-    [0, 2],
-    [1, 3],
-  ],
-  [
-    [2, 4],
-    [3, 5],
-  ],
-] as const;
-
-/** A level at `y` of a body's half extents `x`, `z`: its rows' ends (front, middle, back; left, right) and its stretches. */
+/** A level at `y` of a body's half extents `x`, `z`: its rows at its front, middle and back and those between them. */
 const levelAt = (x: number, y: number, z: number): Level => {
-  const ends = [z, 0, -z].flatMap((at) => [v3(-x, y, at), v3(x, y, at)]);
-  const stretch = ([a, b]: readonly [number, number]): Stretch => ({ a, b, between: between(ends[a]!, ends[b]!) });
-  return { ends, rows: ROWS.map(stretch), sides: SIDES.map(([l, r]) => [stretch(l), stretch(r)] as const) };
+  const xs = lines(-x, x);
+  const zs = [...lines(z, 0), ...lines(0, -z).slice(1)];
+  const ends = [0, lines(z, 0).length - 1, zs.length - 1];
+  const rows = [...ends, ...zs.map((_, j) => j).filter((j) => !ends.includes(j))];
+  return { y, xs, zs, rows, points: zs.flatMap((at) => xs.map((across) => v3(across, y, at))) };
 };
 
-/** A model's levels: its floor `DRIVE_OVER` over the floor at rest, and its roof (`y` the levels' heights); and its floor's points over its whole outline (`floorUnder`). */
+/** A model's levels: its floor `DRIVE_OVER` over the floor at rest, and its roof (`y` the levels' heights). */
 interface Frame {
   readonly y: readonly [number, number];
   readonly floor: Level;
   readonly roof: Level;
-  readonly area: readonly V3[];
 }
-
-/** A level's points over its whole outline: its rows' points across each point of its left side, so its rows and sides among them. */
-const areaOf = ({ ends }: Level): V3[] => {
-  const across = [ends[0]!, ...between(ends[0]!, ends[1]!), ends[1]!];
-  const along = [ends[0]!, ...between(ends[0]!, ends[2]!), ends[2]!, ...between(ends[2]!, ends[4]!), ends[4]!];
-  return along.flatMap((z) => across.map((x) => v3(x.x, x.y, z.z)));
-};
 
 /**
  * Each model's levels, made once (G-1198; the Flyweight, "Game Programming Patterns"): the body's
@@ -224,9 +194,8 @@ const FRAMES = new Map<VehicleModel, Frame>();
 const frameOf = (model: VehicleModel, spec: VehicleSpec): Frame => {
   const y = [DRIVE_OVER - restHeight(spec), 2 * spec.half.y - spec.comHeight] as const;
   const made = FRAMES.get(model);
-  if (made && made.y[0] === y[0] && made.y[1] === y[1] && made.floor.ends[1]!.x === spec.half.x && made.floor.ends[0]!.z === spec.half.z) return made;
-  const floor = levelAt(spec.half.x, y[0], spec.half.z);
-  const frame = { y, floor, roof: levelAt(spec.half.x, y[1], spec.half.z), area: areaOf(floor) };
+  if (made && made.y[0] === y[0] && made.y[1] === y[1] && made.floor.xs.at(-1) === spec.half.x && made.floor.zs[0] === spec.half.z) return made;
+  const frame = { y, floor: levelAt(spec.half.x, y[0], spec.half.z), roof: levelAt(spec.half.x, y[1], spec.half.z) };
   FRAMES.set(model, frame);
   return frame;
 };
@@ -234,67 +203,93 @@ const frameOf = (model: VehicleModel, spec: VehicleSpec): Frame => {
 /** Where a body is and how it is turned. */
 type Pose = Pick<MovingBody, "pos" | "q">;
 
-/** A point of a level (its frame) and, at its rows' ends, the ground read under it. */
-interface Point {
-  readonly local: V3;
-  readonly h?: number;
-}
-
-/** A row's points (left to right) paired with their mirrors across the body, from its ends in: the middle one, with an odd count, alone. */
-const mirrored = (row: readonly Point[]): Point[][] =>
-  Array.from({ length: Math.ceil(row.length / 2) }, (_, k) => (k === row.length - 1 - k ? [row[k]!] : [row[k]!, row[row.length - 1 - k]!]));
+/**
+ * Marks in `near` the points of `level` that may meet the ground (ADR-0120 D2): a conservative bound's
+ * test before the fine one (Ericson, "Real-Time Collision Detection", ch. 4, a bounding volume's overlap
+ * before the exact test), walked down as the maximum mipmaps of a height field (Tevs et al., 2008) are by
+ * a ray. A node is a rectangle of the level's grid, [i0, i1] across by [j0, j1] along; its box in the world
+ * asks the ground's highest there (`highestIn`), seen from its highest corner. Where that is under its
+ * lowest corner (the level is a plane: no point of the node lower), no point of it meets the ground and
+ * the node is passed; else its longer side is halved, down to a cell of the grid, whose corners are read.
+ * Unlike the maximum mipmaps', the nodes are the body's (its level, turned with it), not the field's: on a
+ * level road one ask answers the floor, on a slope a few levels down, by a block the cells round it.
+ */
+const descend = (pose: Pose, level: Level, highestIn: NonNullable<CarGround["highestIn"]>, near: Uint8Array): void => {
+  const { xs, zs } = level;
+  const nx = xs.length;
+  // The level's axes in the world: a point (x, y, z) of it is at `o` + x `ax` + z `az`.
+  const [ax, ay, az] = [toWorld(pose.q, v3(1, 0, 0)), toWorld(pose.q, v3(0, 1, 0)), toWorld(pose.q, v3(0, 0, 1))];
+  const o = add(pose.pos, scale(ay, level.y));
+  // The least and the most of a coordinate over a node's corners, `a` and `b` its axes' parts: each at one
+  // end of each side (the box of a rectangle of a plane is its corners').
+  const least = (i0: number, i1: number, j0: number, j1: number, a: number, b: number): number =>
+    Math.min(xs[i0]! * a, xs[i1]! * a) + Math.min(zs[j0]! * b, zs[j1]! * b);
+  const most = (i0: number, i1: number, j0: number, j1: number, a: number, b: number): number =>
+    Math.max(xs[i0]! * a, xs[i1]! * a) + Math.max(zs[j0]! * b, zs[j1]! * b);
+  const node = (i0: number, i1: number, j0: number, j1: number): void => {
+    const x0 = o.x + least(i0, i1, j0, j1, ax.x, az.x);
+    const z0 = o.z + least(i0, i1, j0, j1, ax.z, az.z);
+    const x1 = o.x + most(i0, i1, j0, j1, ax.x, az.x);
+    const z1 = o.z + most(i0, i1, j0, j1, ax.z, az.z);
+    if (highestIn(x0, z0, x1, z1, o.y + most(i0, i1, j0, j1, ax.y, az.y)) < o.y + least(i0, i1, j0, j1, ax.y, az.y)) return;
+    if (i1 - i0 <= 1 && j1 - j0 <= 1) {
+      near[j0 * nx + i0] = near[j0 * nx + i1] = near[j1 * nx + i0] = near[j1 * nx + i1] = 1;
+      return;
+    }
+    if (i1 - i0 >= 2 && (j1 - j0 < 2 || xs[i1]! - xs[i0]! >= zs[j0]! - zs[j1]!)) {
+      const m = (i0 + i1) >> 1;
+      node(i0, m, j0, j1);
+      node(m, i1, j0, j1);
+    } else {
+      const m = (j0 + j1) >> 1;
+      node(i0, i1, j0, m);
+      node(i0, i1, m, j1);
+    }
+  };
+  node(0, nx - 1, 0, zs.length - 1);
+};
 
 /**
- * The points of a level that may meet the ground (G-1198), each with its mirror across the body where
- * it has one (G-1227), and the ground under each of its ends: its
- * rows' ends always, the points of a stretch between them where the ground at one of its ends comes
- * within `NEAR` of the lower end, and with `whole` its rows' points always (G-1195: a ridge between
- * the wheels, narrower than the car and higher than the floor over the road, has a row's ends on the
- * road either side of it). A conservative bound's test before the fine one (Ericson, "Real-Time
- * Collision Detection", ch. 4, a bounding volume's overlap before the exact test; as the maximum
- * mipmaps of a height field's ray tracing, Tevs et al. 2008): the ground between the ends of a stretch
- * rising no higher than at the higher of them (a step, a slope, a ramp's crest), and the stretch's
- * floor between them sinking no lower than at its lower end, with no overlap of the two nothing of
- * the ground meets it. A straight step's edge across the level goes deepest into it where it crosses
- * its outline (a plane's height along a line is extreme at its ends), so its sides sampled finely
- * bound it as its rows across do. Unlike sampling its sides finely always (a sedan's 2 × 14 points
- * more a level), a car on a road reads its rows alone, as before; what a side's stretch misses is
- * ground rising between two rows higher than at both, in under their 2.25 m (a hump across the car
- * between its wheels), which the rows alone missed before too.
+ * The points of a level that may meet the ground (ADR-0120 D2, `descend`), each with its mirror across the
+ * body (G-1227), in a fixed order: its `rows`, each row's pairs from its ends in, the middle one alone with
+ * an odd count. A point marked brings its mirror, so the set is the same either side of the body over
+ * ground alike under both. Every point of the level on a ground with no bound (a test floor). The rows at
+ * the level's ends and middle first, as the contacts were read before (G-1198): in one pass of the
+ * contacts one after another (Gauss-Seidel), an edge lying along the ground is pushed out at its ends
+ * first, and its points between them then meet nothing. Read from the front, each point of the edge was
+ * pushed out by itself in turn: a sedan let down on its side's edge at 55° crept up it and fell asleep
+ * there before its wait to be turned upright was over.
  */
-const meeting = (body: Pose, level: Level, g: CarGround, whole: boolean): Point[][] => {
-  const ends = level.ends.map((local) => {
-    const p = add(body.pos, toWorld(body.q, local));
-    return { local, y: p.y, h: g.heightAt(p.x, p.z, p.y) };
-  });
-  const near = ({ a, b }: Stretch): boolean => Math.max(ends[a]!.h, ends[b]!.h) > Math.min(ends[a]!.y, ends[b]!.y) - NEAR;
-  const read = (s: Stretch): Point[] => s.between.map((local) => ({ local }));
-  const groups: Point[][] = [];
-  // Each row's points from its ends in, each with its mirror (G-1227).
-  for (const row of level.rows) groups.push(...mirrored([ends[row.a]!, ...(whole || near(row) ? read(row) : []), ends[row.b]!]));
-  for (const [left, right] of level.sides) {
-    const [l, r] = [near(left) ? read(left) : [], near(right) ? read(right) : []];
-    if (l.length && r.length) groups.push(...l.map((p, k) => [p, r[k]!]));
-    else groups.push(...[...l, ...r].map((p) => [p]));
+const meeting = (body: Pose, level: Level, g: CarGround): V3[][] => {
+  const { xs, points } = level;
+  const nx = xs.length;
+  const near = new Uint8Array(points.length);
+  if (g.highestIn) descend(body, level, g.highestIn.bind(g), near);
+  else near.fill(1);
+  const groups: V3[][] = [];
+  for (const j of level.rows) {
+    for (let k = 0; 2 * k < nx; k++) {
+      const [a, b] = [j * nx + k, j * nx + nx - 1 - k];
+      if (!near[a] && !near[b]) continue;
+      groups.push(a === b ? [points[a]!] : [points[a]!, points[b]!]);
+    }
   }
   return groups;
 };
 
 /**
- * The deepest a point of a body of `model` at `pose` goes under the ground (m, negative clear of it):
- * of its floor's and (with `roof`) its roof's, as `groundContacts` reads them but for its rows' points between
- * their ends where the ground is not near them (G-1198, a turn's sweep, `righting.ts`: read for
- * many poses, a ridge between its wheels not worth their cost); with `whole` as `groundContacts` reads
- * them (a spot a turn sets it down on, read once, G-1203 round 2).
+ * The deepest a point of a body of `model` at `pose` goes under the ground (m), of its floor's and (with
+ * `roof`) its roof's, as `groundContacts` reads them (G-1198, ADR-0120 D2: a turn's sweep, `righting.ts`).
+ * Exact at or over 0; under it (clear of the ground), no more than that, and -Infinity with no point near it.
  */
-export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround, roof = true, whole = false): number => {
+export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround, roof = true): number => {
   const frame = frameOf(model, spec);
   let deepest = -Infinity;
   for (const level of roof ? [frame.floor, frame.roof] : [frame.floor]) {
-    for (const group of meeting(pose, level, g, whole)) {
-      for (const { local, h: read } of group) {
+    for (const group of meeting(pose, level, g)) {
+      for (const local of group) {
         const p = add(pose.pos, toWorld(pose.q, local));
-        deepest = Math.max(deepest, (read ?? g.heightAt(p.x, p.z, p.y)) - p.y);
+        deepest = Math.max(deepest, g.heightAt(p.x, p.z, p.y) - p.y);
       }
     }
   }
@@ -303,14 +298,32 @@ export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g:
 
 /**
  * The deepest a point of the floor of a body of `model` at `pose` goes under the ground (m, negative
- * clear of it), its floor read over its whole outline (G-1209): its rows' and sides' points and those
- * between them, `SPACING` apart at most.
+ * clear of it), its floor read over its whole outline (G-1209): every point of its grid, `SPACING` apart
+ * at most.
  */
 export const floorUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround): number => {
   let deepest = -Infinity;
-  for (const local of frameOf(model, spec).area) {
+  for (const local of frameOf(model, spec).floor.points) {
     const p = add(pose.pos, toWorld(pose.q, local));
     deepest = Math.max(deepest, g.heightAt(p.x, p.z, p.y) - p.y);
+  }
+  return deepest;
+};
+
+/**
+ * The deepest a point of the floor's rows at its front, middle and back (its rows' points) of a body of
+ * `model` at `pose` goes under the ground (m, negative clear of it): its floor read as its contacts read
+ * it before ADR-0120 where nothing was near its sides, a relaxed measure of a spot it may be set down on
+ * (`righting.ts`, G-1209 round 2), blind to ground rising between its rows.
+ */
+export const rowsUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround): number => {
+  const { xs, points, rows } = frameOf(model, spec).floor;
+  let deepest = -Infinity;
+  for (const j of rows.slice(0, 3)) {
+    for (let i = 0; i < xs.length; i++) {
+      const p = add(pose.pos, toWorld(pose.q, points[j * xs.length + i]!));
+      deepest = Math.max(deepest, g.heightAt(p.x, p.z, p.y) - p.y);
+    }
   }
   return deepest;
 };
@@ -327,12 +340,10 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): 
   const body = answer(car, spec);
   const frame = frameOf(car.model, spec);
   const levels = toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT ? [frame.floor, frame.roof] : [frame.floor];
-  // The ground read under an end stands until a contact moves the body.
-  let moved = false;
-  const under = ({ local, h: read }: Point, margin: number): Contact | null => {
+  const under = (local: V3, margin: number): Contact | null => {
     const r = toWorld(car.q, local);
     const p = add(car.pos, r);
-    const h = read !== undefined && !moved ? read : g.heightAt(p.x, p.z, p.y);
+    const h = g.heightAt(p.x, p.z, p.y);
     if (h + margin <= p.y) return null;
     const way = wayOut(g, p, h, { pos: car.pos, q: car.q, local, half: spec.half });
     return way && { r, n: way.n, depth: way.depth };
@@ -349,11 +360,10 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): 
     const x = solve(body, sliding.map((p) => p.r), sliding.map((p) => p.d), sliding.map((p) => p.s));
     sliding.forEach((p, i) => body.push(p.r, scale(p.d, Math.min(x[i]!, p.cap))));
   };
-  for (const group of levels.flatMap((level) => meeting(car, level, g, true))) {
+  for (const group of levels.flatMap((level) => meeting(car, level, g))) {
     const first = group.map((p) => under(p, 0));
     if (!first.some((c) => c)) continue;
     const contacts = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
-    moved = true;
     const jn = pushOut(car, spec, contacts);
     scrape(contacts, jn);
   }

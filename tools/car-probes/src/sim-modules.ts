@@ -11,7 +11,7 @@ import type * as Frame from "../../../packages/sim/src/world/vehicle/frame.ts";
 import type * as SavedCars from "../../../packages/sim/src/world/vehicle/saved-cars.ts";
 import type * as State from "../../../packages/sim/src/world/vehicle/state.ts";
 import type * as Step from "../../../packages/sim/src/world/vehicle/step.ts";
-import type { CarGround } from "../../../packages/sim/src/world/vehicle/suspension.ts";
+import type { CarGround } from "../../../packages/sim/src/world/vehicle/car-ground.ts";
 
 export type { CarGround };
 export type CarState = State.CarState;

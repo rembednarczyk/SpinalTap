@@ -6,7 +6,7 @@ import type { GroundField } from "../src/world/ground";
 import { toWorld } from "../src/world/vehicle/frame";
 import { BUMP, bumpyGround, lyingNear, runOverLying } from "../src/world/vehicle/run-over";
 import { mountOf, newCar } from "../src/world/vehicle/state";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /*
  * Someone lying along a steep fall (G-1199), the brink of W-3's basin (1.13) or a bank (0.7): their

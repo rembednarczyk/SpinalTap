@@ -1,7 +1,7 @@
 import { type CarWheelPose, type EntityId, bodySpec, vehicleSpec } from "@seki/core";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
-import { driveHeightAt, lowestDriveHeightAt, overWater, ownFloorAt } from "../drive-surface";
+import { driveHeightAt, driveHighestIn, lowestDriveHeightAt, overWater, ownFloorAt } from "../drive-surface";
 import type { GroundField } from "../ground";
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, outlineOverlaps, pushCircleOut } from "../solids";
@@ -15,7 +15,7 @@ import { type Contact, RUN_OVER, strikeBody } from "./strike";
 import { phaseOf } from "./strike-run";
 import type { Struck } from "./thrown-types";
 import { steerAngles } from "./tyre";
-import type { CarGround, WallEdge } from "./suspension";
+import type { CarGround, WallEdge } from "./car-ground";
 
 /**
  * The car in Lublin (ADR-0097 §2.7, §3): the ground it drives on (the world's, lifted where the
@@ -31,6 +31,7 @@ export const worldGround = (ctx: SimContext): CarGround => ({
 /** The floor vehicles drive on over the map's ground `g` (`worldGround` of a game's). */
 export const driveGround = (g: GroundField): CarGround => ({
   heightAt: (x, z, from) => driveHeightAt(g, x, z, from),
+  highestIn: (x0, z0, x1, z1, from) => driveHighestIn(g, x0, z0, x1, z1, from),
   waterAt: (x, z, from) => overWater(g, x, z, from),
 });
 

@@ -45,7 +45,8 @@ const worldOf = (heightAt: (x: number, z: number) => number, solids: Solid[]): S
       world.add({ ...still, id: id++, solid: p.box, prisms: [p] } as Entity);
     }
   }
-  const ground = { heightAt: (x: number, z: number) => heightAt(x - AT.x, z - AT.z), gridAt: () => null } as unknown as GroundField;
+  // No bound on its highest in a box (ADR-0120 D1): the body reads every point of its levels, as on a test floor.
+  const ground = { heightAt: (x: number, z: number) => heightAt(x - AT.x, z - AT.z), highestIn: () => Infinity, gridAt: () => null } as unknown as GroundField;
   return { world, streamer: { ground } } as unknown as SimContext;
 };
 
@@ -188,7 +189,7 @@ describe("a car turned off a 0.3 m ridge along under its floor (G-1203 round 2)"
         const turning = car.righting !== undefined;
         driveCar(car, HELD, g, DT);
         if (!turning && car.righting) turns++;
-        if (turning && !car.righting && turns === 1) floor = bodyUnder(model, spec, car, g, false, true);
+        if (turning && !car.righting && turns === 1) floor = bodyUnder(model, spec, car, g, false);
       }
       return { turns, floor };
     });

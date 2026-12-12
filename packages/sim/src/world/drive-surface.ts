@@ -1,6 +1,6 @@
 import { terrainHeightAt } from "@seki/core";
-import { p1DriveFloor } from "../content/alchemia/parking";
-import { surfaceLiftAt, waterSurfaceAt } from "../content/lublin/roads";
+import { p1DriveFloor, p1DriveFloorIn } from "../content/alchemia/parking";
+import { surfaceLiftAt, surfaceLiftIn, waterSurfaceAt } from "../content/lublin/roads";
 import { W3_BASIN_WATER } from "../content/tessen-w3/site";
 import type { GroundField } from "./ground";
 
@@ -93,6 +93,20 @@ export const overWater = (g: GroundField, x: number, z: number, from: number): b
   const terrain = grid === null ? 0 : terrainHeightAt(grid, x, z);
   const ground = g.heightAt(x, z, Math.max(from + STEP, terrain));
   return ground < openWaterAt(x, z) || (ground === terrain && waterSurfaceAt(x, z));
+};
+
+/**
+ * The highest floor a vehicle drives on in the box [x0, x1] x [z0, z1] seen from up to `from` (`driveHeightAt`'s,
+ * ADR-0120 D1; `CarGround.highestIn`): the map's ground from a step over it (`GroundField.highestIn`) with the
+ * highest paving's lift of the pieces meeting the box, a set piece's carriageway and its open water there. Of
+ * the floors `floorOf` picks between, either: the higher bounds both.
+ */
+export const driveHighestIn = (g: GroundField, x0: number, z0: number, x1: number, z1: number, from: number): number => {
+  // `roadHeightAt` reaches up to the terrain where it is over `from` and a step: a deck under the terrain there is no
+  // ground over it, and the bound of a deck with headroom already reaches over the terrain.
+  const road = g.highestIn(x0, z0, x1, z1, from + STEP) + surfaceLiftIn(x0, z0, x1, z1);
+  const water = OPEN_WATER.reduce((y, w) => (x1 >= w.minX && x0 <= w.maxX && z1 >= w.minZ && z0 <= w.maxZ ? Math.max(y, w.y) : y), -Infinity);
+  return Math.max(road, water, p1DriveFloorIn(x0, z0, x1, z1));
 };
 
 /** The lowest floor a vehicle drives on at (x, z): under it, it is under the map. Under a bridge, the road there, not its deck. */

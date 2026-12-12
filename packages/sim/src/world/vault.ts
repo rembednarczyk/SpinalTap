@@ -41,6 +41,13 @@ export class VaultIndex {
     return null;
   }
 
+  /** The highest floor of a vault whose bounds meet the box, or -Infinity (`GroundField.highestIn`). */
+  highestIn(box: Rect): number {
+    let top = -Infinity;
+    for (const v of this.vaults) if (v.bounds.minX <= box.maxX && v.bounds.maxX >= box.minX && v.bounds.minZ <= box.maxZ && v.bounds.maxZ >= box.minZ) top = Math.max(top, v.floor);
+    return top;
+  }
+
   /** The ground at (x, z) for feet reaching up to `reach` over the terrain at `terrain` there. */
   groundAt(x: number, z: number, terrain: number, reach: number): number {
     if (reach >= terrain - VAULT_COVER) return terrain;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar, kmh, revs } from "../src/world/vehicle/step";
 import { assists } from "../src/world/vehicle/tyre";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /*
  * The HUD's lamps and tachometer (ADR-0097 §3): the car tells which assist eased a wheel in its

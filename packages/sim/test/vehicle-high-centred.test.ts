@@ -7,7 +7,7 @@ import { type Quat, type V3, add, fromYaw, qmul, scale, toWorld, v3 } from "../s
 import { type CarState, mountOf, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
 import { bumpyGround, type Lying } from "../src/world/vehicle/run-over";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /*
  * A car driven nose first off a ledge (G-1198 round 2): slowly, its front wheels go over the edge and

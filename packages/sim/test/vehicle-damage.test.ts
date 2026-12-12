@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DAMAGE_ENERGY, WEAKEST, enginePower, takeHit, wrecked } from "../src/world/vehicle/damage";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar, kmh } from "../src/world/vehicle/step";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /*
  * A car's damage (ADR-0097 §5): the hits' energy adds up to a wreck; past 0.4 the engine weakens,

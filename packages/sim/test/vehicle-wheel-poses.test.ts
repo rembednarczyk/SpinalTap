@@ -2,7 +2,7 @@ import type { DriveInput } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 import { carWheels } from "../src/world/vehicle/world-car";
 
 /*

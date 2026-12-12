@@ -72,6 +72,16 @@ export const p1DriveFloor = (x: number, z: number): number | null => {
 };
 
 /**
+ * The highest of `p1DriveFloor` over the box [x0, x1] x [z0, z1], or -Infinity off both (ADR-0120 D1): the ramp's
+ * surface is straight along z (clamped at its ends), so its highest over the box is at one of the box's ends.
+ */
+export const p1DriveFloorIn = (x0: number, z0: number, x1: number, z1: number): number => {
+  const r = P1_RAMP;
+  const ramp = x1 > r.minX && x0 < r.maxX && z1 > r.top && z0 < r.foot ? Math.max(p1RampY(z0), p1RampY(z1)) : -Infinity;
+  return x1 >= P1.minX && x0 <= P1.maxX && z1 >= P1.minZ && z0 <= P1.maxZ ? Math.max(ramp, F) : ramp;
+};
+
+/**
  * The ramp's covered ceiling in steps of this length, each one's underside the headroom over its high end: the slope of the
  * slab over it on the blockout's grid, each step 0.08 m lower than the one before, under the step a body thrown along it
  * flies on under (`DUCK`, G-1221). In steps of 2 m, 0.33 m each, it flew into their faces as into walls.

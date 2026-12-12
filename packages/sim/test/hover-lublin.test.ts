@@ -13,7 +13,7 @@ import { restOf } from "../src/world/vehicle/body";
 import { attitude } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 import { worldGround } from "../src/world/vehicle/world-car";
 // The net made from the whole city here (ADR-0115 B3c5c2): the game reads `TRAFFIC_ROUTES` from the map tiles.
 const TRAFFIC_LANES = trafficLanes();

@@ -3,7 +3,7 @@ import { restHeight } from "./body";
 import { stepHover } from "./hover";
 import { type HoverState, newHoverState } from "./hover-state";
 import type { CarState } from "./state";
-import type { CarGround } from "./suspension";
+import type { CarGround } from "./car-ground";
 
 /*
  * What carries a car, wheels or repulsors (ADR-0116 stage 3), as the State pattern (Nystrom, "Game

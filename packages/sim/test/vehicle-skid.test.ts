@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar, kmh } from "../src/world/vehicle/step";
 import { skid } from "../src/world/vehicle/tyre";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /*
  * The tyres' slide for their squeal (ADR-0097 §3): an ordinary bend on the steering's assists stays

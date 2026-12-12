@@ -7,7 +7,7 @@ import { type CarState, mountOf } from "./state";
 import { blow, driverOf, kill, laterDraw } from "./strike";
 import { phaseOf } from "./strike-run";
 import { WHEEL_RISK } from "./strike-risk";
-import type { CarGround } from "./suspension";
+import type { CarGround } from "./car-ground";
 
 /*
  * A car's wheels over someone lying on the road (ADR-0118): struck and down, knocked out, or a
@@ -120,11 +120,24 @@ const onFloor = (l: Lying, x: number, z: number, floor: number): boolean => {
   return Math.abs(y - floor) <= LEVEL;
 };
 
-/** The ground with the lying bodies on it as bumps (a raised cosine across each), for the wheels' springs. */
+/** Does a body's bump reach into the box [x0, x1] x [z0, z1]: its axis's box, `BUMP.radius` wider, meets it? */
+const bumpIn = (l: Lying, x0: number, z0: number, x1: number, z1: number): boolean =>
+  Math.min(l.a.x, l.b.x) - BUMP.radius < x1 && Math.max(l.a.x, l.b.x) + BUMP.radius > x0 && Math.min(l.a.z, l.b.z) - BUMP.radius < z1 && Math.max(l.a.z, l.b.z) + BUMP.radius > z0;
+
+/**
+ * The ground with the lying bodies on it as bumps (a raised cosine across each), for the wheels' springs. Its
+ * highest in a box (ADR-0120 D1) is the ground's and a bump's height where one reaches into it: the ground's own
+ * bound, carried over with the rest, would be too low over a body.
+ */
 export const bumpyGround = (g: CarGround, lying: readonly Lying[]): CarGround => {
   if (lying.length === 0) return g;
+  const highestIn = g.highestIn?.bind(g);
   return {
     ...g,
+    ...(highestIn && {
+      highestIn: (x0: number, z0: number, x1: number, z1: number, from: number) =>
+        highestIn(x0, z0, x1, z1, from) + (lying.some((l) => bumpIn(l, x0, z0, x1, z1)) ? BUMP.height : 0),
+    }),
     heightAt: (x, z, from) => {
       const h = g.heightAt(x, z, from);
       let bump = 0;
