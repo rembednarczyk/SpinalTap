@@ -3045,9 +3045,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1222 Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu nie bierze sąsiednich brył
 - Ważność: S4 · Zasięg: wąskie progi i paski brył na ulicy, poza sklepieniami (niezmierzone)
 - Opis: Z G-1213 runda 2 (#1580): w sklepieniu foothold strikeWorld.floor bierze bryły w promieniu 1 m (BESIDE), poza sklepieniami dalej tylko bryły nad punktem, więc ciało na progu 0,25 m spada na teren tuż pod nim; ruch pieszych uznaje taki próg.
-- Status: zgłoszone
+- Status: w PR (fix/g1222-prog-poza-sklepieniem, 8b3ec527); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut na próg 0,25 m z podestem obok poza sklepieniem: spoczynek na progu albo podeście, nie na terenie pod nimi
+- Odtwarza się na main 6b4e0174 (po G-1215, G-1216 i G-1219): próg 0,25 m między podestami 0,6 m nad ziemią, poza sklepieniem; strikeWorld.floor nad progiem daje ziemię (warunek stopy widzi poza sklepieniami tylko bryły nad punktem), ciało w ślizgu wpada w próg na ziemię i dostaje cios z wypchnięcia (1,4-9,7 m/s): 110/900 rzutów układu syntetycznego. Naprawione w 8b3ec527: warunki stopy i leżącego pytają o bryły w promieniu BESIDE 1 m także poza sklepieniami (najpierw bryły nad punktem, potem leniwie promień; wzorzec FindFloor i perch z Unreal CharacterMovementComponent, faza szeroka Ericson RTCD 7.1); 110 -> 0. Sondy Alchemii r1 i r2, rampy P-1, W-3, Zamku i Shinsekai A: 0 zmian; rzuty celowane przy 8 wąskich wierzchach: zmiany tylko przy krawężniku Zamku (48/1080, suma ciosów 1255,6 -> 1247,1, ryzyko od -1,47 do +1,56 pp). Złoty hash bez zmian.
 
 ### G-1223 Potrącony zsuwający się w ślizgu z krawędzi dachu spada skokowo w jednym kroku zamiast lotu
 - Ważność: S4 · Zasięg: dach pawilonu Shinsekai A (65,5; 28,4), daszek w Alchemii (415; 25), rzuty 90 km/h somersault (także na main)
@@ -3091,6 +3092,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: persistence
 - Test przyjęcia: zapis i wczytanie vana w każdej z 59 chwil zjazdu z uskoku 2,9 m daje tor równy torowi bez zapisu (stateHash po 120 krokach)
 - v1616 (sonda g1210-save, HEAD 861bc53b): zapis i wczytanie hatchbacka w chwili zjazdu z uskoku 1,5 m pod gazem 0,5 (spadek 2,5%, przód za krawędzią, koła --oo) rozjeżdża tor o 4,36 m po 4 s, nie 0,47 m; 3/660 cięć różnych, żadne w czasie trzymania G-1210.
+- Z G-1222: atTheWheel(5) z sedanem 30 km/h po potrąceniu pieszego, zapis 12 kroków po kontakcie: hash po wczytaniu równy, auto gracza rozjeżdża się od 32. kroku (1e-6 m, potem więcej); tak samo na main 6b4e0174.
 
 ### G-1235 Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce 0,6 m przy 20-25 m/s
 - Ważność: S3 · Zasięg: sedan, taxi, van, delivery, datsun w niecce 0,6 x 6-8 m; sonda 1440 z 9 ziarnami: 8 przebiegów na main, 25 po G-1230
@@ -3208,6 +3210,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: otwarte
 - Pakiet właściciela: sim
 - Test przyjęcia: packages/sim/test/player-car-p1-ramp.test.ts (prześwit od z 11,0)
+
+### G-1252 Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się na część nietrzymaną, wpada w bryłę i dostaje cios z wypchnięcia
+- Ważność: S4 · Zasięg: wąskie wierzchy (< 0,5 m) z podłogą obok tylko przy części krawędzi, np. krawężnik Zamku (-4,19; 11,05) w narożniku dwóch pryzmatów; inne miejsca niezmierzone
+- Opis: Z G-1222: foothold leżącego ciała (LIES) zależy od punktu próbnego 0,1 m za bokiem wierzchu i od EDGE_MARGIN 0,05 m, więc ten sam wierzch jest podłogą w jednym punkcie, a 0,1-0,2 m dalej nie. Ciało ląduje na trzymanej części, w ślizgu wjeżdża na nietrzymaną, podłoga spada na ziemię pod wierzchem, środek jest w bryle, a wall wypycha go z ciosem: rzut -4,19,11,05 r4 a5 30 km/h wrap s1 (sonda g1222-sillthrows) cios 2,77 m/s, ryzyko 6,03 -> 7,59%; tor w bryle 4/1080 rzutów przy tym krawężniku (2 także na main, na granicy z = 11,15). Rodzina G-1248 i G-1223.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzuty sondy g1222-sillthrows przy (-4,19; 11,05), ziarna 1..3: zsunięcie z wąskiego wierzchu bez punktu toru w bryle i bez ciosu ze ściany
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

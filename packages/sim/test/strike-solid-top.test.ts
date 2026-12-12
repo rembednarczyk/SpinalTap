@@ -12,7 +12,7 @@ import { solidIndexOf } from "../src/world/solid-index";
 import { type Collider, colliderTop, overCollider } from "../src/world/solids";
 import { strikeWorld } from "../src/world/vehicle/strike";
 import { PEDESTRIAN, frontOf } from "../src/world/vehicle/strike-front";
-import { LYING, type StrikePlan, planStrike } from "../src/world/vehicle/strike-track";
+import { FLOOR_FROM, LYING, type StrikePlan, planStrike } from "../src/world/vehicle/strike-track";
 import { teleportPlayer } from "./helpers";
 
 /*
@@ -182,6 +182,60 @@ describe("a body thrown by the ramp down to Alchemia's P-1 (G-1205)", () => {
       expect(into, `${say}; in a solid at t ${into.join(" ")}`).toEqual([]);
       expect(inside(r), say).toBe(0);
     }
+  });
+});
+
+/*
+ * A doorway's sill 0.25 m wide between two podiums 0.6 m over the earth, off any vault (G-1222): the walker's foothold of the
+ * throw's floor saw only the solids over the point, the sill's own, and the earth beside it more than a step down, so the body
+ * sliding over it fell into it, onto the earth, inside the podiums' edges, with a wall's blow out of them.
+ */
+describe("a body thrown over a narrow sill between two podiums off any vault (G-1222)", () => {
+  /** Off the map: no paving, no set piece's floor; the earth flat at 0. */
+  const X = 100_000;
+  const H = 0.6;
+  const SILL = 0.25;
+  const still = { position: { x: 0, y: 0, z: 0 }, prevPosition: { x: 0, y: 0, z: 0 }, yaw: 0, prevYaw: 0, pitch: 0 };
+  const worldOf = (boxes: readonly (readonly [number, number, number])[]) => {
+    const solids = new World<Entity>();
+    boxes.forEach(([x0, x1, top], i) => solids.add({ ...still, id: i + 1, solid: { min: { x: X + x0, y: 0, z: -10 }, max: { x: X + x1, y: top, z: 10 } } }));
+    return strikeWorld({ world: solids, streamer: { ground: { gridAt: () => null, heightAt: () => 0 } } } as unknown as SimContext);
+  };
+  /** The floor under the lying body's centre over the sill, its back at `back`. */
+  const sillFloor = (world: ReturnType<typeof worldOf>, back: number): number => world.floor(X + SILL / 2, 0, back + LYING + FLOOR_FROM);
+
+  it("rests on the sill or a podium, never on the earth under them nor with a blow out of them (median of seeds 1..3)", () => {
+    const world = worldOf([
+      [-20, 0, H],
+      [0, SILL, H],
+      [SILL, 20, H],
+    ]);
+    expect(sillFloor(world, H)).toBeCloseTo(H, 6);
+    // From podium A eastwards over the sill; on main each fell into it (back on the earth at 0, blows 1.4..8 m/s).
+    const cases = [
+      [-2.5, 20, "forward"],
+      [-6, 30, "wrap"],
+      [-5, 40, "forward"],
+    ] as const;
+    for (const [x0, kmh, kind] of cases) {
+      const plans = SEEDS.map((seed) => {
+        const rng = deriveRandom(seed - 6, "g1222");
+        const speed = kmh / 3.6;
+        return planStrike({ kind, speed, at: { x: X + x0, y: H, z: 0 }, push: { x: 1, z: 0 }, carVel: { x: speed, z: 0 }, out: { x: 0, z: -1 }, front: frontOf("sedan"), carMass: vehicleSpec("sedan").mass, draw: () => rng.next() }, world);
+      });
+      const say = `${x0} ${kind} ${kmh} km/h: ${plans.map((p) => `rest ${(p.rest.at.x - X).toFixed(2)},${p.rest.at.y.toFixed(2)} wall ${p.wall.toFixed(2)}`).join("; ")}`;
+      // The lowest the back gets once landed: on the podiums' and the sill's top all along.
+      expect(median(plans.map((p) => Math.min(...p.track.filter((q) => q.t >= p.landT).map((q) => q.at.y - LYING)))), say).toBeCloseTo(H, 2);
+      expect(median(plans.map((p) => p.wall)), say).toBe(0);
+    }
+  });
+
+  it("a sill with no floor at its level beside it holds no body: a podium 0.3 m off, or one lower than the body is thick", () => {
+    // Its floor is the earth under it, out of which the sill pushes the body as a wall.
+    // A parapet 0.3 m off a podium of its height: the body over it (0.25 m round its centre) reaches no podium over the gap.
+    expect(sillFloor(worldOf([[0, SILL, H], [SILL + 0.3, 20, H]]), H)).toBe(0);
+    // A podium 0.35 m under the sill: a walker's step down, more than the lying body's thickness.
+    expect(sillFloor(worldOf([[0, SILL, H], [SILL, 20, H - 0.35]]), H)).toBe(0);
   });
 });
 

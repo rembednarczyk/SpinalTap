@@ -82,23 +82,24 @@ const stepDown = (solids: readonly Collider[], c: Collider, x: number, z: number
 export const strikeWorld = (ctx: SimContext): StrikeWorld => {
   const index = solidIndexOf(ctx.world);
   const spot = { x: 0, z: 0 };
-  const seen = { vault: false };
   const world: StrikeWorld = {
     floor: (x, z, from) => {
       const ground = ctx.streamer.ground;
-      let floor = sinkHeightAt(ground, x, z, from, seen);
+      let floor = sinkHeightAt(ground, x, z, from);
       // A top within `OVER` of the body's back: one it falls onto, not a slab it flies up through.
       const reach = from - FLOOR_FROM - LYING + OVER;
       const solids = index.collidersNear(x, z, x, z);
-      const around = (): Collider[] => index.collidersNear(x - BESIDE, z - BESIDE, x + BESIDE, z + BESIDE);
-      // Under a vault's rooms the earth lies metres down (G-1213): a doorway's sill there holds the body as it holds feet, by the floor beside it.
-      const beside = seen.vault ? around() : solids;
+      let near: Collider[] | null = null;
+      /**
+       * The floor beside a thin top is off the point, as a walker's is in the solids round her (G-1213, G-1222): a doorway's sill
+       * between two podiums with the earth under it lower than a step held no body. Asked for only when the point's own fail.
+       */
+      const holds = (c: Collider, top: number, hold?: Hold): boolean =>
+        foothold(solids, ground, c, x, z, top, hold) || foothold((near ??= index.collidersNear(x - BESIDE, z - BESIDE, x + BESIDE, z + BESIDE)), ground, c, x, z, top, hold);
       for (const c of solids) {
         if (!overCollider(c, x, z)) continue;
         const top = colliderTop(c, x, z);
-        if (top <= floor || top > reach || !foothold(beside, ground, c, x, z, top)) continue;
-        // The floor beside a thin top the lying body needs is off the point: the solids round it, asked for only for a thin top.
-        if (foothold(beside, ground, c, x, z, top, LIES) || (!seen.vault && foothold(around(), ground, c, x, z, top, LIES))) floor = top;
+        if (top > floor && top <= reach && holds(c, top) && holds(c, top, LIES)) floor = top;
       }
       return floor;
     },
