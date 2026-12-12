@@ -9,6 +9,7 @@ import { stopsAlong } from "../src/content/traffic";
 import { chainSegments, furnitureRadius, solidRadius } from "../src/content/lublin/furniture";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import type * as FurnitureIndex from "../src/content/furniture-index";
+import type * as ActivitySpots from "../src/content/activity-spots";
 
 /**
  * The street furniture by chunk (ADR-0115 point 7): each chunk computed alone, from the chunks
@@ -266,6 +267,18 @@ describe("the street furniture's footprints without their ground (ADR-0115 B3c6d
     const pieces = [near(459, 60), near(612, -40)].flat();
     expect([pieces.length > 10, Number.isFinite(bodyClearance(459, 60)), terrain]).toEqual([true, true, []]);
     expect(pieces.every((f) => Number.isFinite(f.item.y))).toBe(true);
+    expect(terrain.length).toBeGreaterThan(0);
+  });
+
+  it("makes the passers-by's spots of every chunk by their walls and benches alone, their ground on the read of their height", async () => {
+    const terrain: string[] = [];
+    const chunks = CITY.chunks.map((c) => new Proxy(c, { get: (t, k, r) => (k === "terrain" && terrain.push(c.id), Reflect.get(t, k, r) as unknown) }));
+    setLublinTables({ ...CITY, chunks });
+    vi.resetModules();
+    const { activitySpotsOf } = (await import("../src/content/activity-spots")) as typeof ActivitySpots;
+    const spots = MAP_CHUNKS.flatMap((c) => activitySpotsOf(c.id));
+    expect([spots.length > 20, spots.every((s) => Number.isFinite(s.at.x + s.at.z)), terrain]).toEqual([true, true, []]);
+    expect(spots.every((s) => Number.isFinite(s.at.y))).toBe(true);
     expect(terrain.length).toBeGreaterThan(0);
   });
 });
