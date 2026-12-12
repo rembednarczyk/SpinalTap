@@ -1,6 +1,8 @@
 # ADR-0121: Kontekst agentów i głównej sesji: kontrakty wejść, budżet startu, indeksy generowane i mapa systemu (ICM)
 
-Status: Proponowany (12.12). Prośba użytkownika 12.12: „przygotuj ADR z pomiarem”. Uzupełnia decyzję 12.12 o tańszych przeglądach i pracy autora (OPT-1..4 w `docs/decyzje.md`: `pnpm gates` i reguły czekania, `pnpm car:probe`, `pnpm tiles:measure` z mapą kodu toru, limit ok. 25 plików). Zmienia tylko dokumentację i zasady pracy; kod gry bez zmian. Etapy niżej idą osobnymi PR-ami.
+Status: Przyjęty (12.12, odpowiedź użytkownika „1-9 przyjęty”: wszystkie pytania według rekomendacji). Prośba użytkownika 12.12: „przygotuj ADR z pomiarem”.
+
+Przyjęte: 1 (a) indeks `rej.py index`, 2 (b) historia wpisów bez limitu, 3 (a) budżety startu 20/30/40 tys., 4 (a) raport agenta do 2,5 tys. znaków, 5 (a) pilot System map dla ADR-0120, 6 (a) `tools/kontekst`, 7 (a) CLAUDE.md do 4 KB z testem rozmiaru, 8 (a) nowa główna sesja po scaleniu otwartych PR-ów, wyczyszczenie listy zadań i odłączenie drugiego repozytorium (robi użytkownik), 9 (a) kolejność etapów E1 (b), E2 (e), E3 (d), E4 (c), E5 (a). Uzupełnia decyzję 12.12 o tańszych przeglądach i pracy autora (OPT-1..4 w `docs/decyzje.md`: `pnpm gates` i reguły czekania, `pnpm car:probe`, `pnpm tiles:measure` z mapą kodu toru, limit ok. 25 plików). Zmienia tylko dokumentację i zasady pracy; kod gry bez zmian. Etapy niżej idą osobnymi PR-ami.
 
 ## Kontekst
 
@@ -195,7 +197,7 @@ Pokrewny wzorzec już jest w użyciu: ARCHITECTURE.md (A. Kladov, 2021), czyli m
 5. **`CONTEXT.md` w każdym folderze.** Własność obszarów i pakietów jest w tabeli CLAUDE.md, a kontrakt kroku w definicji roli. Pliki kontraktu w `packages/*` czytałby każdy, kto robi grep po katalogu.
 6. **Biblioteki rekordów dla rejestrów (plik na wpis)** na razie nie bierzemy. To wariant w pytaniu 1: usuwa konflikty rejestru między PR-ami, ale wymaga migracji ponad 1000 wpisów przy zysku w tokenach poniżej 1%.
 
-## Decyzja (proponowana)
+## Decyzja
 
 Przy każdym punkcie podaję szacowany zysk z pomiaru i koszt utrzymania. Zyski liczone są dla okna 3,4 doby (3018 mln tokenów).
 
