@@ -198,6 +198,24 @@ Każdy etap to osobna gałąź i PR (decyzja 12.12, pkt 3): test przyjęcia, kt�
   - `PUSH` 3 -> 30 m/s (pada test ruchu w podkroku z E2).
 - `car:probe ledge, save, mirror, field` bez nowych przewrotek, zapis równy co do bitu.
 
+#### Wykonanie E4 (gałąź `fix/g1235-miekki-kontakt-r2`, na E2)
+
+- **Parametry z sondy** (przegląd w rundzie 1, `dips` dla 5-30 Hz i ζ 0,1-10): 12 Hz, ζ 0,5, przy h = 1/240 s `massScale` 0,292 i `biasRate` 57/s. Ruch pozycji min(`biasRate`·głębokość, `PUSH` 3 m/s)·h, `MAX_CORRECTION` z E2 jako górna granica (D4).
+- **Odstępstwo od D5: `REST` 0,05 m/s.** Punkt wchodzący w grunt wolniej niż `REST` zatrzymuje się w całości, jak przy sztywnym kontakcie. Box2D v3 robi to relaksem po podkroku, którego D5 nie ma. Bez niego auto leżące na dachu co podkrok zachowuje (1 − `massScale`)/`massScale` prędkości grawitacji z podkroku, czyli 2,42 · 0,041 = 0,10 m/s w grunt. To więcej niż próg uśpienia `STILL` 0,05 m/s w `step.ts`, więc auto nigdy nie zasypia: test `vehicle-righting` „tipped off a ledge (nose first, 2 m drop, edge 1.6 m off)” pada (`asleep` false). Mutacja `REST` 0 łapie odstępstwo tym testem (i G-1209 r2 hatchbacka). W drugą stronę `REST` 0,5 (sztywniej) pada `vehicle-high-centred` G-1204 (hatchback na krawędzi uskoku 1,5 m opiera się na podłodze z kołami w powietrzu).
+- **Odstępstwo od D5: lico stopnia sztywne (`FACE_UP` 0,5, runda 3, v1668).** Kontakt o normalnej bardziej płaskiej niż 60° (lico z `wayOut`) jest sztywny w prędkości i pozycji, jak przed E4. Miękki, przy czołowym uderzeniu w stopień terenu bez gazu: koła obracały się dalej i pchały auto w lico szybciej, niż miękki impuls zabierał prędkość (0,3-0,6 m/s przez 0,3-1,5 s), para się nie odbijała, a dach, który w stojącym aucie nie jest poziomem kontaktu, pochylał się w lico. Sonda v1668 (4 modele, stopień 0,6 i 2 m, 8-30 m/s, skos 0-0,3 rad, 120 przebiegów): najgłębszy narożnik ponad main 0,561 m -> 0,000 m, klatki > 5 cm 1740 -> 602 (main 609). Niecki i rowy sondy to stoki (najwyżej 48°), więc G-1235 zostaje miękki. Test: `vehicle-soft-contact`, cztery przypadki lica, najwyżej 5 cm (main 0-0,038 m, przed poprawką 0,10-0,60 m).
+- **Punkt pary już wychodzący z gruntu nie jest zmiękczany (runda 3).** Jak w Box2D, gdzie impuls kontaktu odchodzącego jest przycięty do 0: para tylko nie pozwala mu wrócić w grunt (prędkość wyjścia najwyżej do 0). Zmiękczony (`massScale`·v przy v < 0) blok wypychał go z 0,71 jego prędkości, czyli dodawał energię. Test: `vehicle-soft-contact`, para progów przy przechyle (przed poprawką 0,071 m/s w górę).
+- **Mutacje** (testy `vehicle-*`):
+  - częstość ×2 (24 Hz): pada `vehicle-bank` G-1235 (niecka 0,6×6@20);
+  - częstość /4 (3 Hz): padają `vehicle-bank` G-1198 (uskok 1,5 m, grzbiet 0,4 i 0,6 m). Test zanurzenia nie pada, bo głębokość nasyca się przy ok. 5 cm (2,5 Hz: 4,96 cm), więc zanurzenie przy miękkim kontakcie pilnują testy grzbietu;
+  - `PUSH` 3 -> 30 m/s: pada test ruchu w podkroku (`vehicle-soft-contact`, punkt 0,3 m w gruncie: 1,25 cm, z mutacją 7,1 cm). Test ruchu pary z E2 tej mutacji nie łapie, bo miękki ruch jest zawsze mniejszy od głębokości;
+  - bez miękkości (`massScale` 1): padają G-1235 (dwa przypadki) i rów G-1227;
+  - `FACE_UP` 0 (lico miękkie): padają cztery przypadki lica; `FACE_UP` 1,01 (wszystko sztywne): padają G-1235 (dwa) i ruch w podkroku; samo lico miękkie w prędkości: trzy przypadki lica i G-1209 r2 vana; samo lico miękkie w pozycji: sedan w stopień 2 m przy 30 m/s;
+  - punkt odchodzący zmiękczony: pada test pary.
+- **`pnpm car:probe` wobec main 3b08a3e0 (E2), HEAD d7281fcc:**
+  - przewrotki na bok i przez maskę: dip 26 -> 0 i 0 -> 0, ditch 134 -> 16 i 16 -> 1, hump 0 -> 0;
+  - pary lustrzane > 1e-9: 0 -> 0. Zapis: 1554 cięć, rozjazd 0. Ledge: wywrotki 0 -> 0;
+  - field: skok 0,124 -> 0,107 m, obroty 93 -> 84, leżące 0 -> 0, wypchnięcia > 5 cm 66 -> 46. Podłoga w bloku sięga głębiej: najgłębiej 0,261 -> 0,293 m, kroki > 2 cm 307 -> 719 (miękkość, sprawa progu E1).
+
 ### Złote hashe
 
 - **`determinism`:** żaden etap go nie zmienia. Podłoga testowa nie ma żadnego auta (komentarze v52-v58 w `packages/sim/test/determinism.test.ts`). Zmiany fizyki aut G-1232 (#1641) i G-1255 (#1644) go nie ruszyły, a G-1158 (#1492) zmienił go tylko przez wersję zapisu v57. Zmiana hasha w którymkolwiek etapie oznacza wyciek poza auta: stop i raport.

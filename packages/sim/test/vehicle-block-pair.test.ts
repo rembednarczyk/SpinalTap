@@ -5,7 +5,7 @@ import { groundContacts } from "../src/world/vehicle/body-ground";
 import { type Contact, pushOut } from "../src/world/vehicle/contact";
 import { type V3, add, dot, length, sub, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
-import { driveCar } from "../src/world/vehicle/step";
+import { SUBSTEPS, driveCar } from "../src/world/vehicle/step";
 import type { CarGround } from "../src/world/vehicle/suspension";
 
 /*
@@ -16,6 +16,8 @@ import type { CarGround } from "../src/world/vehicle/suspension";
  */
 
 const DT = 1 / 60;
+/** A substep of the car (s): the soft contact moves a point out over it (ADR-0120 D5). */
+const H = DT / SUBSTEPS;
 
 /**
  * A `model` driven at throttle 0.3 for 18 s over the field of G-1209 round 2 (0.3 m blocks 0.4 m wide,
@@ -96,7 +98,7 @@ describe("the block of a pair of points whose ways out are opposite (G-1256, ADR
   it.each(OPPOSED)("the ill-conditioned pair of %s moves the body by about its depth", (_, model, cs) => {
     const car = levelCar(model);
     const before = structuredClone(car);
-    pushOut(car, vehicleSpec(model), cs);
+    pushOut(car, vehicleSpec(model), cs, H);
     const deepest = Math.max(...cs.map((c) => c.depth));
     const along = shifts(before, car, cs.map((c) => c.r)).map((d, i) => Math.abs(dot(d, cs[i]!.n)));
     const far = Math.max(...shifts(before, car, corners(model)).map(length));
@@ -114,7 +116,7 @@ describe("the block of a pair of points whose ways out are opposite (G-1256, ADR
     const car = newCar("sedan", 0.01, 0, 0, 0);
     car.pos = v3(0.01, 0.3 - 0.05 - (DRIVE_OVER - restHeight(spec)), 0);
     const before = structuredClone(car);
-    groundContacts(car, spec, g);
+    groundContacts(car, spec, g, H);
     expect(Math.abs(car.pos.x - before.pos.x)).toBeLessThan(1e-9);
     expect(car.pos.y - before.pos.y).toBeGreaterThan(0.04);
   });
@@ -127,7 +129,7 @@ describe("the block of a pair of points whose ways out are opposite (G-1256, ADR
     pushOut(car, vehicleSpec("sedan"), [
       { r: v3(-0.652, -0.598, 2.011), n: v3(-1, 0, 0), depth: 0.0273 },
       { r: v3(1.153, -0.529, 1.794), n: v3(1, 0, 0), depth: 0.0672 },
-    ]);
+    ], H);
     const far = Math.max(...shifts(before, car, corners("sedan")).map(length));
     expect(far).toBeGreaterThan(0.01);
     expect(far).toBeLessThanOrEqual(0.2 * 1.01);
@@ -144,7 +146,7 @@ describe("a pair of points at one spot, out the same way (ADR-0120 D3)", () => {
   const run = (cs: readonly Contact[]): { car: CarState; jn: number[] } => {
     const car = levelCar("sedan");
     car.vel = v3(0, -2, 0);
-    return { car, jn: pushOut(car, vehicleSpec("sedan"), cs) };
+    return { car, jn: pushOut(car, vehicleSpec("sedan"), cs, H) };
   };
 
   it("shares its impulse alike between the two", () => {

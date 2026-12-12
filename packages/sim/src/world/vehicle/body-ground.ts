@@ -339,7 +339,7 @@ const alongFace = (car: CarState, g: CarGround, cs: readonly Contact[]): Contact
  * one after the other from the left, the first took the impulse of both and rolled the car onto its
  * side over a dip alike under both its sides. The mirror within `SLOP` over the ground goes with it.
  */
-export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): void => {
+export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h: number): void => {
   const body = answer(car, spec);
   const frame = frameOf(car.model, spec);
   const levels = toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT ? [frame.floor, frame.roof] : [frame.floor];
@@ -371,7 +371,7 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround): 
     const found = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
     const contacts = opposed(body, found) ? (alongFace(car, g, found) ?? found) : found;
     moved = true;
-    const jn = pushOut(car, spec, contacts);
+    const jn = pushOut(car, spec, contacts, h);
     scrape(contacts, jn);
   }
 };
