@@ -336,19 +336,29 @@ describe("the content's memories of B3c8b2 letting go of a tile that left (ADR-0
 describe("what a chunk made of the chunks of the tile next door (ADR-0115 B3c8b2, v1667)", () => {
   /** By Zamkowa's viaduct, in the ring round the start: the Old Town's tile 2_0 and Podzamcze's 3_1, a bridge's piece of each reading the other's flights. */
   const [OLD, POD] = ["stare-miasto-1-1", "podzamcze-1-0"];
-  const NEXT = { decks: "lublin/decks", items: "lublin/terrain-items" };
-  const read = (m: Modules) => ({
+  const NEXT = { decks: "lublin/decks", items: "lublin/terrain-items", barriers: "world-barriers" };
+  /** The wall under the Archcathedral (T-251): one line the import clips to the Old Town's two chunks, of tiles 2_-1 and 2_0. */
+  const [SOUTH, WALL] = ["stare-miasto-1-0", "w67626198"];
+  const wallAt = (): Pt => {
+    const line = chunkIn(OLD).barriers!.find((b) => b.id === WALL)!.line;
+    const edge = chunkIn(OLD).bounds.minZ;
+    return line.flatMap((v, k) => (k % 2 === 0 ? [{ x: v, z: line[k + 1]! }] : [])).sort((a, b) => Math.abs(a.z - edge) - Math.abs(b.z - edge))[0]!;
+  };
+  const read = (m: Modules, at: Pt) => ({
     bridges: () => (m.decks!.BRIDGE_DECKS as ReadonlyMap<string, readonly object[]>).get(OLD)!,
     flights: () => (m.items!.ownFlights as Fn)(chunkIn(POD)) as readonly object[],
+    wall: () => (m.barriers!.barriersNear as Fn)([SOUTH, OLD], at.x, at.z, 3) as readonly object[],
   });
 
-  it("lets go of a bridge's pieces cut by the flights of a tile gone, and of a flight first listed by its chunk, and makes them afresh", async () => {
-    const city = read(await fresh(NEXT));
-    const [bridges, flights] = [text(city.bridges()), text(city.flights())];
+  it("lets go of a bridge's pieces cut by the flights of a tile gone, of a flight first listed by its chunk and of a wall across two tiles", async () => {
+    const at = wallAt();
+    const city = read(await fresh(NEXT), at);
+    const [bridges, flights, wall] = [text(city.bridges()), text(city.flights()), text(city.wall())];
+    expect(city.wall().length).toBeGreaterThan(0);
     const registry = ringOf(START);
     expect([registry.has(tileOf(OLD)), registry.has(tileOf(POD))]).toEqual([true, true]);
     setLublinTables(registry.tables);
-    const r = read(await fresh(NEXT));
+    const r = read(await fresh(NEXT), at);
     const before = r.bridges();
     expect(text(before)).toBe(bridges);
     // A bridge's piece of the Old Town's tile reads Podzamcze's flights: it goes with Podzamcze's tile (v1667), not kept by its own.
@@ -358,11 +368,13 @@ describe("what a chunk made of the chunks of the tile next door (ADR-0115 B3c8b2
     const after = r.bridges();
     expect([text(after), after[0] === before[0]]).toEqual([bridges, false]);
     // Which of Podzamcze's flights its chunk lists first reads the Old Town's chunk listing them too.
-    expect(text(r.flights())).toBe(flights);
+    expect([text(r.flights()), text(r.wall())]).toEqual([flights, wall]);
     registry.leave(tileOf(OLD));
     expect(r.flights).toThrow(gone(tileOf(OLD)));
+    expect(r.wall).toThrow(gone(tileOf(OLD)));
     registry.enter(tileOf(OLD), content(tileOf(OLD)));
-    expect(text(r.flights())).toBe(flights);
+    // The wall's two lines laid again, each once by its own chunk, the cuts of the table's row of each (v1635, T-251).
+    expect([text(r.flights()), text(r.wall())]).toEqual([flights, wall]);
   });
 });
 
