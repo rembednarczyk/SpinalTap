@@ -2,7 +2,8 @@ import { types } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 import { MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, MAP_TRAFFIC_ROUTES_FILE, SCENERY_FAR_UNLOAD_RADIUS, type MapTileLayer, type MapTilePort, mapTileReach, mapTilesWithin } from "@seki/core";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { MapTileRegistry, enterMapTiles, openMapTiles, withContentReach } from "../src/content/lublin/tiles";
+import { MAP_BOOT_AT, MapTileRegistry, MapTileStream, enterMapTiles, firstMapTiles, openMapTiles, withContentReach } from "../src/content/lublin/tiles";
+import { PLAYER_SPAWN } from "../src/content/district-m0";
 import { CONTENT_REACH } from "../src/content/lublin/content-reach.generated";
 import type * as WorldMap from "../src/content/world-map";
 import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
@@ -349,6 +350,92 @@ describe("the landmarks round each district over the tiles held (ADR-0115 B3c6d1
     } finally {
       setLublinTables(CITY);
       setTrafficSource(TRAFFIC);
+    }
+  });
+});
+
+/*
+ * The tiles streamed round the game (ADR-0115 B3c6d3, Z5): opened round a point, the tiles the registry and the traffic
+ * want there are in, so the stream has nothing to bring (no ring of its own, and hysteresis keeps a tile but never pulls
+ * one in); moved away, it brings what the point wants, a load's sleepers' chunks' tiles with it, and a tile that does not
+ * come is named and asked for again.
+ */
+describe("the map's tiles streamed round the game (ADR-0115 B3c6d3)", () => {
+  const PODZAMCZE = { x: 1076.65, z: 160.6 };
+  const OLD_TOWN = { x: 560, z: -20 };
+  const WEST_OF_QUAY = { x: 2300, z: 240 };
+  const restore = () => {
+    setLublinTables(CITY);
+    setTrafficSource(TRAFFIC);
+  };
+
+  it("boots at the new game's start", () => {
+    expect(Math.hypot(MAP_BOOT_AT.x - PLAYER_SPAWN.position.x, MAP_BOOT_AT.z - PLAYER_SPAWN.position.z)).toBeLessThan(1);
+    expect(firstMapTiles(INDEX, MAP_BOOT_AT)).toEqual(firstMapTiles(INDEX, PLAYER_SPAWN.position));
+  });
+
+  it.each([
+    ["the start", START],
+    ["the Old Town", OLD_TOWN],
+    ["the footbridge of podzamcze-2-0", PODZAMCZE],
+    ["north of the quay's west edge", WEST_OF_QUAY],
+    ["Nabrzeże", NABRZEZE],
+    ["the quay's east", QUAY],
+  ])("opened round %s, wants nothing more there", async (_, at) => {
+    const { port, asked } = server();
+    try {
+      const held = await openMapTiles(port, at);
+      const stream = new MapTileStream(held, port);
+      expect(held.registry.tilesIn()).toEqual(firstMapTiles(INDEX, at));
+      expect(held.registry.toEnter(at.x, at.z)).toEqual([]);
+      expect(held.traffic.toEnter(at.x, at.z, held.registry.wanted(at.x, at.z))).toEqual([]);
+      expect([stream.missing(at), stream.ready(at)]).toEqual([[], true]);
+      asked.length = 0;
+      stream.pump(at);
+      await stream.bring(at);
+      expect(asked).toEqual([]);
+    } finally {
+      restore();
+    }
+  });
+
+  it("holds a point's content only with every tile its tile reads", async () => {
+    const { port } = server();
+    try {
+      const { registry } = await openMapTiles(port, WEST_OF_QUAY);
+      const centre = (tile: string) => {
+        const b = INDEX.tiles.find((t) => t.id === tile)!.chunks[0]!.bounds;
+        return [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2] as const;
+      };
+      // 1_-1 is in, read by 2_0, but reads Krakowskie's middle, which is not.
+      expect(["1_-1", "2_0", "9_0"].map((id) => registry.has(id))).toEqual([true, true, true]);
+      expect(["1_-1", "2_0", "9_0"].map((id) => registry.holds(...centre(id)))).toEqual([false, true, true]);
+      expect(registry.holds(START.x, START.z)).toBe(false);
+    } finally {
+      restore();
+    }
+  });
+
+  it("brings in what a point wants, a load's sleepers' tiles with it, and names a tile that did not come", async () => {
+    let down = true;
+    const { port, asked } = server((id, layer) => down && id === "0_0" && layer === "chunks");
+    try {
+      const held = await openMapTiles(port, QUAY);
+      const stream = new MapTileStream(held, port);
+      const sleepers = { ...QUAY, chunks: ["krakowskie-1-0"] };
+      const tile = INDEX.tiles.find((t) => t.chunks.some((c) => c.id === "krakowskie-1-0"))!.id;
+      const want = withContentReach(INDEX, [tile], CONTENT_REACH);
+      expect(stream.missing(sleepers)).toEqual(want);
+      await expect(stream.bring(sleepers)).rejects.toThrow(/map tile 0_0/);
+      expect(stream.missing(sleepers)).toEqual(["0_0"]);
+      down = false;
+      asked.length = 0;
+      await stream.bring(sleepers);
+      expect(asked).toEqual(["0_0.chunks", "0_0.props"]);
+      expect([stream.ready(sleepers), stream.error]).toEqual([true, null]);
+      expect(held.registry.tilesIn()).toEqual(INDEX.tiles.map((t) => t.id).filter((id) => firstMapTiles(INDEX, QUAY).includes(id) || want.includes(id)));
+    } finally {
+      restore();
     }
   });
 });

@@ -17,6 +17,12 @@ export interface LublinTables {
    * test's own city may leave it out and have it cut from its chunks (`map-table.ts`).
    */
   readonly map?: readonly LublinMapChunkData[];
+  /**
+   * The first map tile not in that the content over (x, z) reads, when the tile under it is in: its tile's
+   * `CONTENT_REACH` row (ADR-0115 B3c6d3, k1639); null when the row is in, or the tile under it is not (its ghosts fail
+   * any read of its content). A lazy point's height is first read only then. None for the whole city.
+   */
+  readonly missing?: (x: number, z: number) => string | null;
 }
 
 const SLOT = Symbol.for("seki.lublin-tables");

@@ -43,15 +43,15 @@ Sprawdza, czy odczyty renderera wokół rysowanych chunków trafiają tylko w ka
 - **rysowane chunki:** chunki w promieniu zdjęcia dalekiego pierścienia (`SCENERY_FAR_UNLOAD_RADIUS`). To najgorszy przypadek, bo chunk zostaje do tego promienia;
 - **odczyty:** czytelnik o zasięgu R czyta chunki, których granice leżą najwyżej R od granic rysowanego chunka wzdłuż każdej osi, tak jak `MAP_REACH.near` (test pilnuje, że to te same chunki).
 
-Czytelnicy i ich zasięgi od chunka:
+Czytelnicy i ich zasięgi od chunka, od najdalszego:
+- miejsca pamięci: `BUILDING_OVERHANG + MEMORIAL_CLEAR + SPAN_MAX`, 94 m;
 - zabytki: `LANDMARK_CONTEXT`, 70 m;
-- miejsca pamięci: `MEMORIAL_CLEAR + SPAN_MAX`, 54 m;
 - kaniony: `SPAN_MAX + AT_SLACK`, 35 m;
 - słupy: `STREET_REACH + 2·AT_SLACK`, 27 m;
 - schody: `RUN_REACH + 2·AT_SLACK`, 10 m;
 - widoki (`keyedAt`): `2·AT_SLACK`, 2 m.
 
-Miejsce, o które pyta czytelnik, leży najwyżej `AT_SLACK` od granic swojego chunka (test w `map-reach-readers.test.ts`). Stąd drugi `AT_SLACK`. `STREET_REACH`, `OFF` i `PAST_END` nie są eksportowane, więc narzędzie czyta je z tekstu źródła i głośno pada, gdy ich nie znajdzie. Siatka obejmuje mapę z promieniem rysowania wokół niej. Punkty, które trzymają te same kafle i rysują te same chunki, liczone są raz jako grupa.
+Miejsce, o które pyta czytelnik, leży najwyżej `AT_SLACK` od granic swojego chunka (test w `map-reach-readers.test.ts`). Stąd drugi `AT_SLACK`. Zasięgi narzędzie bierze z `RENDER_READERS` w `packages/engine/src/renderer/mapcity/render-readers.ts`, jedynego źródła, z którego korzysta też test silnika (U2 z k1639 i v1639). Z tekstu źródła niczego nie czyta. Wcześniej liczyło je po swojemu i miejsca pamięci wychodziły mu 54 m, a testowi silnika 94 m. Siatka obejmuje mapę z promieniem rysowania wokół niej. Punkty, które trzymają te same kafle i rysują te same chunki, liczone są raz jako grupa.
 
 Wynik pokazuje czytelników, liczbę braków w każdym punkcie i na siatce (oczekiwane 0) oraz każdy brak: czytelnika, chunk rysowany, chunk czytany, jego kafel, pierwszy punkt i liczbę punktów. Do tego zapas, czyli najmniejszy zasięg (co 10 m), przy którym coś czyta kafel spoza pierścienia. `--reach` dodaje czytelników o podanych zasięgach; tylko raportują. Z refem narzędzie powtarza sprawdzenie z wierszami `CONTENT_REACH` refu (`git show`; chunki i zasięgi z drzewa) i wypisuje, gdzie pierścień się zmienia: kafle odchodzące i przychodzące, liczbę punktów i przykład. Kod 1, gdy brakuje czegoś czytelnikowi drzewa. Na main 6b4e0174 wynik to 0 braków, zapas 200 m, ok. 5 s:
 

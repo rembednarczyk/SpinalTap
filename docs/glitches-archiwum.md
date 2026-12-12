@@ -9,6 +9,13 @@ Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [r
 - Pakiet właściciela: sim
 - g1235 (12.12): wartość testu (sedan, rów 0,6 x 6 m przy 15 m/s, max |przechył(+) + przechył(-)|) na c181d77d~1 przed G-1232: 0,39943; na main c181d77d po G-1232: 5,0e-3 (pozostałe modele i niecka 0,6 x 7 przy 20 m/s do 2,5e-4). Przyczyna spadku: G-1232 (docisk aero nad lewym kołem przechylał każde auto w lewo; podmiana samego step.ts przywraca 0,3994). Reszta 5e-3 to kolejność kół w bottomOut (suspension.ts, osobny glitch): z rozwiązaniem obu kół osi naraz 1,7e-14. Próg 0,4 ma teraz zapas ok. 80 razy.
 
+### G-1236 Odliczanie przewracania auta zaczyna od nowa po dotknięciu koła
+- Ważność: S4 · Zasięg: auta po zjeździe z uskoku, np. van z 2 m przy kursie ±0,3
+- Opis: Auto przechylone i nieruchome czeka na przewrócenie; gdy koło dotknie gruntu albo auto drgnie, odliczanie zaczyna od nowa i auto stoi przechylone dłużej. Znalezione przy G-1204 (sonda zawis), potwierdzone przez v1610.
+- Status: naprawione (12.12, #1642 scalony); wcześniej: w PR (fix/g1236-odliczanie-przewrotu, beeea194); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Przyczyna (g1236, pomiar): watchOverturn kasował licznik overturned do zera przy każdym kroku ponad STILL albo bez overturned(); sonda zawis 240 zjazdów z uskoku: 389 kasowań (225 prędkość, 66 obrót, 98 prawdziwe stanięcie), 164 z 291 przerw trwało 1-6 kroków; van 2 m ±0,3 gaz 0,5: poślizg na krawędzi 0,5-0,8 m/s przez 1 krok skasował 2,77 s, obrót po 9,93 s. Poprawka: licznik całkujący z upływem (Ganssle, integrating debouncer), krok bez leżenia w bezruchu odejmuje LEAK 4 kroki; obrót nadal tylko w kroku leżenia w bezruchu; bez nowego pola i zmiany schematu zapisu. Sonda 240: obroty 238 -> 238, 38 wcześniej (do 2,4 s), żaden później, van 9,93 -> 7,52 s; sonda 340 (przechył, zsunięcie, krawężnik, blok, tarka, rów): obroty 179 -> 179, obroty auta, które nie leży, 0 -> 0. Testy w vehicle-righting.test.ts (wstrząsy co 0,5/0,7/0,9 s, mediana 3,48 s < 4 s, na main brak obrotu; granica LEAK >= 3,4: LEAK 3 i 0 dają czerwień). Złoty hash bez zmian.
+
 ### G-1232 Auto jadące prosto po płaskim dostaje stały przechył (ok. 0,0004 w 0,6 s przy gazie 0,5), ten sam dla lustrzanych startów
 - Ważność: S4 · Zasięg: każde auto na kołach; samo niewidoczne, rozstrzyga, który narożnik pierwszy dotyka ziemi
 - Opis: Sonda g1227-slad (agent G-1227): sedan i hatchback, start x ±0,013 i kurs ±0,02, przechył +0,0001..+0,0004 w obu, a powinien mieć przeciwne znaki. Źródła nie ustalono (napęd, opony, kolejność kół).

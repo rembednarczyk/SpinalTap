@@ -1,8 +1,9 @@
 import { type AudioPort, type DomainEvents, type EventBus, METRO_PASS_FLAG, type MetroRide, type MetroStationId, type RenderPort, hasFlag, isMetroStationId, metroRideSeconds } from "@seki/core";
-import { SIM_HZ } from "@seki/sim";
+import { SIM_HZ, metroStationSite } from "@seki/sim";
 import { type MetroIntents, type MetroRideVm, type UiStore, patchUi, translate } from "@seki/ui";
 import { METRO_STATION_NAMES, metroFare, metroLine, metroMapVm, metroRefusalText } from "../metro";
 import { type TimedLine, lineAt } from "../presenters/metro-ride-lines";
+import type { SessionTiles } from "../session-deps";
 import type { MetroScenes } from "./metro-scenes";
 import type { Focus, SimRef } from "./shared";
 
@@ -25,6 +26,8 @@ export interface MetroControllerDeps {
   readonly scenes: Pick<MetroScenes, "script" | "forget">;
   /** A system toast (a refused ticket). */
   readonly toast?: (title: string, text: string) => void;
+  /** The map's tiles (ADR-0115 B3c6d3): a ticket rides once the tiles round its stop are in; without them, at once. */
+  readonly tiles?: SessionTiles;
 }
 
 interface Kiosk {
@@ -100,7 +103,13 @@ export class MetroController implements MetroIntents {
       this.deps.audio.play("denied");
       return;
     }
-    this.deps.sim().enqueue({ type: "travel-metro", to });
+    // The rider is put on the far platform in the step the ticket is bought, and the streamer brings that district in
+    // then: the tiles round the stop come first (World Partition's teleport waiting for streaming at its target).
+    const ride = (): void => this.deps.sim().enqueue({ type: "travel-metro", to });
+    const tiles = this.deps.tiles;
+    const stop = metroStationSite(to).node;
+    if (!tiles || tiles.ready(stop)) ride();
+    else tiles.bring(stop).then(ride, () => this.deps.audio.play("denied"));
     this.leave();
     this.deps.audio.play("ui-select");
   }

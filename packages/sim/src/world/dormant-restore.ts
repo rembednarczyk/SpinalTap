@@ -1,6 +1,8 @@
 import { type EntitySnapshot, type Vec3, takenFlag } from "@seki/core";
 import type { World } from "miniplex";
 import { isPresent } from "../content/builders";
+import type { DeviceDef } from "../content/devices";
+import { type ChunkDef, WORLD_CHUNKS, WORLD_DEVICES } from "../content/world-map";
 import type { Entity } from "./components";
 import { applyEntitySnapshot, isDead } from "./factory";
 import { restoreDowned } from "./bodies";
@@ -72,4 +74,16 @@ export const restoreEntities = (world: World<Entity>, flags: readonly string[], 
       state.streamedOut.add(t.id);
     }
   }
+};
+
+/**
+ * The chunks restoring these saved entities may count (ADR-0115 B3c6d3): every chunk with a place of one of their keys,
+ * a character's in each of its conditions and a device's, in the table's order. A sleeper comes back by its key's
+ * template (`placeOf`), which counts its chunk; with only the map's tiles round the player in, a load brings their
+ * tiles in first. Read from the chunks' characters, which the index holds for a chunk whose tile is not in.
+ */
+export const savedChunks = (saved: readonly EntitySnapshot[], chunks: readonly ChunkDef[] = WORLD_CHUNKS, devices: readonly DeviceDef[] = WORLD_DEVICES): string[] => {
+  const keys = new Set(saved.map((s) => s.key));
+  const out = new Set(devices.filter((d) => keys.has(d.key)).map((d) => d.chunk));
+  return chunks.filter((c) => out.has(c.id) || c.actors.some((a) => keys.has(a.spawn.key))).map((c) => c.id);
 };

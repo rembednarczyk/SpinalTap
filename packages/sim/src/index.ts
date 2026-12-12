@@ -156,3 +156,7 @@ export { BREACH_DATAMINE_EDDIES, BREACH_ICEPICK_SECONDS, BREACH_MARK_SECONDS } f
 export type { SessionState, SimContext, System, TakedownRun } from "./world/context";
 export { shopOpen } from "./world/trade-commands";
 export { type BoardCrime, CRIME_LEAVE, CRIME_REACH, boardOpen, crimeBoard, crimeHidden, crimeReward, nextCrime, openCrimes } from "./world/street-crimes";
+// The point a place of the content was asked for, read without the map (ADR-0115 B3c6d3: a crime's marker off the tiles in).
+export { pointAnchor } from "./content/lazy";
+// The chunks a load counts for its sleepers, whose tiles it brings in first (ADR-0115 B3c6d3).
+export { savedChunks } from "./world/dormant-restore";

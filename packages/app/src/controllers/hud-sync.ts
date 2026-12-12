@@ -14,6 +14,7 @@ import type { Wave1Hud } from "../wave1-hud";
 import type { Wave2Hud } from "../wave2-hud";
 import type { GpsController } from "./gps-controller";
 import { type SimRef, pushToastTimed } from "./shared";
+import type { SessionTiles } from "../session-deps";
 
 /** A flashback waits this many ticks (5 s) after the last shot near the player, unless the shooter is down. */
 export const RECALL_CALM_TICKS = 5 * SIM_HZ;
@@ -75,6 +76,8 @@ export interface HudSyncDeps {
   readonly panels: HudPanels;
   /** The waypoint and the route (ADR-0106). */
   readonly gps: GpsController;
+  /** The map's tiles round the player (ADR-0115 B3c6d3); the whole city without. */
+  readonly tiles?: SessionTiles;
 }
 
 /** The HUD in step with the running game: the per-frame store push, time of day, the district name, the contract cards. */
@@ -84,7 +87,7 @@ export class HudSync implements ContractIntents {
   // Up on a level counts from Lublin's ground there (ADR-0045).
   private readonly minimap = createMinimapTracker((x, z) => ground(x, z).y);
   /** The street's crimes on the map (ADR-0091 stage 6). */
-  private readonly crimes = createCrimeMarkers();
+  private readonly crimes: ReturnType<typeof createCrimeMarkers>;
   private readonly weaponHud = createWeaponHud();
   private lastAbilityVm: AbilityVm | null = null;
   /** Last district the player was seen in; a change raises a toast. */
@@ -96,6 +99,8 @@ export class HudSync implements ContractIntents {
   private readonly faraHolo: FaraHoloSync;
 
   constructor(private readonly deps: HudSyncDeps) {
+    const tiles = deps.tiles;
+    this.crimes = createCrimeMarkers(tiles ? (at) => tiles.holds(at) : undefined);
     this.w3Mission = new W3MissionSync(deps.render, deps.audio);
     this.faraHolo = new FaraHoloSync(deps.render);
   }

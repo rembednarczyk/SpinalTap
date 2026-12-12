@@ -55,6 +55,8 @@ export interface DebugApi {
   /** Sets the damage (0..1) of the car she drives (ADR-0097 §5; the smoke's screenshots); false on foot. */
   damageCar(damage: number): boolean;
   setPaused(paused: boolean): void;
+  /** Brings in the map's tiles round (x, z) (ADR-0115 B3c6d3): a teleport there waits for it; at once when the whole city is in. */
+  tilesAt(x: number, z: number): Promise<void>;
   /** Moves the player; `y` is the floor to stand on (a roof, the overpass deck), Lublin's ground by default. */
   teleport(x: number, z: number, yaw?: number, pitch?: number, y?: number): void;
   /**
@@ -161,6 +163,9 @@ export const createDebugApi = (
   },
   setPaused(paused) {
     loop.paused = paused;
+  },
+  tilesAt(x, z) {
+    return session.tiles ? session.tiles.bring({ x, z }) : Promise.resolve();
   },
   teleport(x, z, yaw = 0, pitch = 0, y) {
     const p = session.sim.player();
