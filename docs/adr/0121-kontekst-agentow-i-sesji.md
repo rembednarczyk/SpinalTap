@@ -296,6 +296,7 @@ Te pozycje zmierzyłem, ale repo ich nie zmienia (pytanie 8):
 Kolejność według zysku z pomiaru.
 
 - **E1 (b).** Kontrakty wejść, budżety startu, podział `docs/agenci-zasady.md`, pole „Wejścia” w szablonie briefu, limit raportu. Tylko dokumentacja. Miara po ok. 20 agentach: mediana „czytane na starcie” i udział niesienia na typ, wobec tabeli z fazy startu.
+  - *Zrobione (12.12):* rdzeń `docs/agenci-zasady.md` 14 683 → 4 898 B (bezpieczeństwo, czekanie, commit, raport); reszta reguł bez usuwania w `docs/agenci-kroki/` (bramki, pomiary, zrzuty, rejestry, kontekst). Sekcja „Wejścia” (Wczytaj, Nie wczytuj w całości, Budżet startu) w 7 definicjach; `source-scout` dostał 20 tys. (punkt (b) nie podaje liczby). Limit raportu 2,5 tys. znaków w rdzeniu, definicjach i lekcjach orkiestratora; pole „Wejścia” w szablonie briefu. Miarę po ok. 20 agentach robi orkiestrator po wejściu `tools/kontekst` (E2).
 - **E2 (e).** `tools/kontekst` z testem na pliku wzorcowym i README. CI uruchamia test.
 - **E3 (d).** Karty `docs/mapa/auta/`, generator `_index.md` i test cytatów. Gotowe przed agentem E3 ADR-0120 (G-1225). Miara z (d).
 - **E4 (c).** CLAUDE.md do 4 KB, nowy „Start nowej sesji”, limit pliku stanu, test rozmiaru w `tools/code-health`.
