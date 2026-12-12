@@ -65,7 +65,11 @@ const read3 = (m: Memories, others: readonly number[]) => {
   return {
     bends: m.bends(CAR),
     box: m.pointsBox(CAR),
-    meets: others.flatMap((b) => [m.mayMeet(CAR, 0, len(CAR), b, 0, len(b)), m.mayMeet(b, 0, len(b), CAR, 0, len(CAR))]),
+    // Each pair asked both ways, half of them the car's lane first: a pair's two keys are let go together.
+    meets: others.flatMap((b, k) => {
+      const [ab, ba] = [() => m.mayMeet(CAR, 0, len(CAR), b, 0, len(b)), () => m.mayMeet(b, 0, len(b), CAR, 0, len(CAR))];
+      return k % 2 ? [ba(), ab()] : [ab(), ba()];
+    }),
     plans: [0, 1, 2].map((k) => m.vehiclePlan(SEED, TROLLEY, k).phase),
   };
 };

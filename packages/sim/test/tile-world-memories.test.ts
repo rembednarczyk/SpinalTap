@@ -36,6 +36,12 @@ const withoutCarParks = (id: string): MapTileContent => {
   for (const chunk of (c.chunks as { chunks: { carParks?: unknown }[] }).chunks) delete chunk.carParks;
   return c;
 };
+/** The tile's content without its buildings, the solids its chunks count first: the ids of its characters and devices move (v1677). */
+const withoutBuildings = (id: string): MapTileContent => {
+  const c = content(id);
+  for (const chunk of (c.chunks as { chunks: { buildings?: unknown[] }[] }).chunks) chunk.buildings = [];
+  return c;
+};
 
 /** The world's modules in a graph of their own over the tables in the slot now. */
 const fresh = async () => {
@@ -112,7 +118,7 @@ describe("the stream's catalog over a tile that left (ADR-0115 B3c8b3a)", () => 
     const other = ringOverQuay();
     setLublinTables(other.tables);
     for (const t of QUAY_TILES) other.leave(t);
-    for (const t of QUAY_TILES) other.enter(t, withoutCarParks(t));
+    for (const t of QUAY_TILES) other.enter(t, withoutBuildings(t));
     const m0 = await fresh();
     const keys = keysOf(m0);
     const wantCatalog = m0.catalog();
@@ -121,11 +127,12 @@ describe("the stream's catalog over a tile that left (ADR-0115 B3c8b3a)", () => 
     setLublinTables(registry.tables);
     const catalog = (await fresh()).catalog();
     const before = ids(catalog, keys);
-    // The car parks gone, the characters' and devices' ids move: a device's among them (its place taken again, M2).
+    // The buildings gone, the characters' and devices' ids move: a device's (its place taken again, M2) and a character's (M4).
     const moved = keys.flatMap((k, i) => (before[i] !== want[i] ? [k] : []));
     expect(moved.some((k) => m0.devices.some((d) => d.key === k))).toBe(true);
+    expect(moved.some((k) => !m0.devices.some((d) => d.key === k))).toBe(true);
     for (const t of QUAY_TILES) registry.leave(t);
-    for (const t of QUAY_TILES) registry.enter(t, withoutCarParks(t));
+    for (const t of QUAY_TILES) registry.enter(t, withoutBuildings(t));
     // Counted again (a keyed place keeps its id till then: the tile came back the same so far, B3c8d checks its sha).
     for (const c of m0.chunks) if (QUAY_TILES.includes(tileOf(c.id))) catalog.actorsOf(c.id);
     expect(ids(catalog, keys)).toEqual(want);
