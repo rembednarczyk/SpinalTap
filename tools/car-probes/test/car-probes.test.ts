@@ -40,9 +40,27 @@ describe("car:probe comparison", () => {
     expect(compareFamily(dip, ref, head.slice(1)).missing).toBe(1);
   });
 
-  it("counts mirror pairs split by more than 0.4 of roll and layouts whose median run overturns", () => {
-    const rows = [row("dip x s0", 0.3, 0.9, "", 0), row("dip x s1", 0.3, 0.9, "", 1), row("dip x s2", 0.9, 0.45, "", 2)];
-    expect(dipCounts(rows)).toEqual({ side: 2, nose: 0, layouts: 1, splits: 1 });
+  it("counts overturns below an up of 0.5, pairs split by more than 0.4 of roll and layouts whose median run overturns", () => {
+    const at = (layout: string, seed: number, minUp: number, roll: number): Row => row(`dip ${layout} s${seed}`, minUp, roll, "", seed);
+    const rows = [
+      // Overturned on its side at 0.49, not at 0.5; over its nose when it pitched more than it rolled.
+      at("x", 0, 0.49, 0.9),
+      at("x", 1, 0.5, 0.9),
+      at("x", 2, 0.49, 0.1),
+      // Pairs (3, 4) 0.4 apart: not split; (5, 6) 0.41 apart: split; (1, 2) 0.8 apart: split.
+      at("x", 3, 0.9, 0.5),
+      at("x", 4, 0.9, 0.9),
+      at("x", 5, 0.9, 0.5),
+      at("x", 6, 0.9, 0.91),
+      // A layout whose median run overturns (0.49 of 0.49, 0.49, 0.9), and one at the boundary (0.5).
+      at("y", 0, 0.49, 0.9),
+      at("y", 1, 0.49, 0.9),
+      at("y", 2, 0.9, 0.9),
+      at("z", 0, 0.5, 0.9),
+      at("z", 1, 0.5, 0.9),
+      at("z", 2, 0.1, 0.9),
+    ];
+    expect(dipCounts(rows)).toEqual({ side: 4, nose: 1, layouts: 1, splits: 2 });
   });
 
   it("merges the shards in the cases' order and unfolds the families' names", () => {
