@@ -21,7 +21,6 @@ describe("car:probe verdict", () => {
     expect([flagOf(10, 11), flagOf(10, 10), flagOf(10, 9)]).toEqual(["REGRESJA", "", "lepiej"]);
     // A millimetre's margin: 0.125 over 0.124 is within (binary 0.0010000000000000009), 0.1251 is past.
     expect([flagOf(0.124, 0.125, 1e-3), flagOf(0.124, 0.1251, 1e-3), flagOf(0.124, 0.1229, 1e-3)]).toEqual(["", "REGRESJA", "lepiej"]);
-    expect([flagOf(null, 3), flagOf(3, null)]).toEqual(["", ""]);
   });
 
   it("counts each family's headline numbers", () => {
@@ -40,13 +39,16 @@ describe("car:probe verdict", () => {
     const ledge = [r("l1", { scene: "drop1.5", minVy: -6, upAfter: 0.4, highAfter: 0.02, minUp: 0.49 }), r("l2", { scene: "drop3", minVy: -8, upAfter: null, highAfter: null, minUp: 0.5 })];
     // Overturns (0.49, not 0.5), never landed, the largest bounce and height once landed.
     expect(values(ledge, ledgeFamily)).toEqual([1, 1, 0.4, 0.02]);
+    expect(ledgeFamily.headline(ledge).map((h) => h.tol ?? 0)).toEqual([0, 0, 1e-3, 1e-3]);
   });
 
-  it("gives every family a headline whose labels are its own", () => {
+  it("gives every family a headline whose labels are its own and do not hang on its rows", () => {
+    const some = [r("x", { layout: "a", seed: 0, minUp: 0.2, maxRoll: 1, maxPitch: 0, turns: 1, jump: 1, kicks: 1, deep: 1, deepSteps: 1, endUp: 0, bits: 1, apart: 1, end: 1, firstSubstep: 3, upAfter: null, highAfter: null })];
     for (const [name, f] of Object.entries(FAMILIES)) {
       const labels = f.headline([]).map((h) => h.label);
       expect(labels.length, name).toBeGreaterThan(0);
       expect(new Set(labels).size, name).toBe(labels.length);
+      expect(f.headline(some).map((h) => h.label), name).toEqual(labels);
     }
   });
 

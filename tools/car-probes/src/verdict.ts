@@ -13,14 +13,13 @@ export type Flag = "REGRESJA" | "lepiej" | "";
 export interface VerdictLine {
   readonly family: string;
   readonly label: string;
-  readonly ref: number | null;
-  readonly head: number | null;
+  readonly ref: number;
+  readonly head: number;
   readonly flag: Flag;
 }
 
 /** Lower is better: worse past `tol` above the ref, better past `tol` below it, the same within. */
-export const flagOf = (ref: number | null, head: number | null, tol = 0): Flag => {
-  if (ref === null || head === null) return "";
+export const flagOf = (ref: number, head: number, tol = 0): Flag => {
   // To 12 digits: 0.125 - 0.124 is 0.0010000000000000009 in binary, a millimetre, not past a margin of one.
   const d = Number((head - ref).toPrecision(12));
   if (d > tol) return "REGRESJA";
@@ -28,23 +27,19 @@ export const flagOf = (ref: number | null, head: number | null, tol = 0): Flag =
   return "";
 };
 
-/** The headline numbers of `names` (in their order) for the ref's rows and the tree's, one line each, flagged. */
+/**
+ * The headline numbers of `names` (in their order) for the ref's rows and the tree's, one line each, flagged. Both
+ * sides are counted by this tree's families, so their lines are the same (a family's labels do not hang on its rows).
+ */
 export const verdict = (names: readonly string[], families: Readonly<Record<string, Family<Case>>>, ref: Readonly<Record<string, readonly Row[]>>, head: Readonly<Record<string, readonly Row[]>>): VerdictLine[] =>
   names.flatMap((name) => {
     const f = families[name]!;
     const a = f.headline(ref[name] ?? []);
     const b = f.headline(head[name] ?? []);
-    const labels = [...new Set([...a, ...b].map((h) => h.label))];
-    return labels.map((label) => {
-      const ha = a.find((h) => h.label === label);
-      const hb = b.find((h) => h.label === label);
-      const r = ha?.value ?? null;
-      const h = hb?.value ?? null;
-      return { family: name, label, ref: r, head: h, flag: flagOf(r, h, hb?.tol ?? ha?.tol ?? 0) };
-    });
+    return b.map((h, i) => ({ family: name, label: h.label, ref: a[i]!.value, head: h.value, flag: flagOf(a[i]!.value, h.value, h.tol ?? 0) }));
   });
 
-const show = (v: number | null): string => (v === null ? "–" : String(v));
+const show = (v: number): string => String(v);
 
 /** The table: a header with the count of regressions, then family | number | ref | tree | flag. */
 export const verdictReport = (lines: readonly VerdictLine[], names: readonly [string, string]): string[] => {
