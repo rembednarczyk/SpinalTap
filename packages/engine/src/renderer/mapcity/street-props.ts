@@ -17,7 +17,7 @@ import { PROP_BLOCK, PROP_LOD, type PropLod, blockBand } from "./prop-shapes";
 import { type Box2, distanceToBox } from "./polygon";
 import { isPoleLamp } from "./utility-poles";
 import { dogChunksOf } from "./robodogs";
-import { mapTilesEntered } from "@seki/sim/lublin";
+import { mapTilesEntered, tilesLeftCheck } from "@seki/sim/lublin";
 import { closeOff } from "./interior-mode";
 
 export interface StreetPropsDeps {
@@ -74,6 +74,14 @@ export class StreetProps {
   private lastUpdate: number | null = null;
   /** The map tiles in when the blocks last looked (`mapTilesEntered`, ADR-0115 B3c6d3b). */
   private tilesSeen = mapTilesEntered();
+  /**
+   * Marks for baking again the blocks whose dogs read a chunk whose content is not what they were baked over: a tile
+   * left since (ADR-0115 B3c8c, `tilesLeftCheck`, the count of tiles that left as `mapTilesEntered` is of those in), also
+   * one back by now; under other tables every block with dogs' chunks.
+   */
+  private readonly tilesLeft = tilesLeftCheck((kept) => {
+    for (const block of this.blocks.values()) if (block.held && block.held.split(",").some((id) => !kept?.(id))) block.dirty = true;
+  });
 
   constructor(private readonly deps: StreetPropsDeps) {
     this.now = deps.now ?? (() => performance.now());
@@ -155,10 +163,11 @@ export class StreetProps {
   /**
    * Rebuilds the far meshes of changed blocks and the halos; forgets their detailed meshes. A map tile that came in
    * (ADR-0115 B3c6d3b; Observer, GoF, by the tiles' count) changes a block whose gateways' dogs read its chunks: it
-   * is built again with them.
+   * is built again with them, and so is one whose dogs read a chunk of a tile that left.
    */
   flush(): boolean {
     let changed = false;
+    this.tilesLeft();
     const tiles = mapTilesEntered();
     if (tiles !== this.tilesSeen) {
       this.tilesSeen = tiles;

@@ -19,7 +19,11 @@ export { mapChunkOf } from "./map-layer";
 /** The building sites (ADR-0087): the renderer reads the crane's beacon, the board's keys and the drone's way from them (stage 2). */
 export { LUBLIN_CONSTRUCTION_SITES, sitePieces } from "./construction";
 /** Which chunks the map tiles in hold (ADR-0115 B3c6d3b): the renderer reads a list of the whole city chunk by chunk over them. */
-export { mapChunkHeld, mapTilesEntered } from "./tile-slot";
+export { mapChunkHeld, mapTilesEntered, mapTilesLeft } from "./tile-slot";
+/** The caches over the tiles' content letting go of a tile that left (ADR-0115 B3c8): the renderer's memories take them too (B3c8c). */
+export { type ChunkHeld, tilesLeftCheck } from "./tile-slot";
+export { type MadeOf, TileMemo, chunksOfIds, ownChunk } from "./tile-memo";
+export { perChunk } from "./chunk-reach";
 /** The map's chunks by their bounds alone (ADR-0115 B3c3): the renderer reads the chunks near a place, not the whole city. */
 export { BUILDING_OVERHANG, MAP_REACH } from "./map-chunks";
 export type { Box, ChunkReach } from "./chunk-reach";

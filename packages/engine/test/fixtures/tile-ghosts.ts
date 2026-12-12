@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { MAP_TILE_DRAW_RADIUS, type MapTileIndex, type MapTileLayer, mapTilesWithin } from "@seki/core";
 import type { LublinChunkData, LublinPropTable } from "@seki/sim/lublin";
-import { MapTileRegistry } from "@seki/sim/map-tiles";
+import { type MapTileContent, MapTileRegistry } from "@seki/sim/map-tiles";
 import { vi } from "vitest";
 import { type LublinTables, lublinTables, setLublinTables } from "../../../sim/src/content/lublin/tile-slot";
 
@@ -18,6 +18,16 @@ const MAP = new URL("../../../app/public/map/", import.meta.url);
 const read = (name: string): unknown => JSON.parse(readFileSync(new URL(name, MAP), "utf8") as string) as unknown;
 const INDEX = read("index.json") as MapTileIndex;
 const load = (id: string, layer: MapTileLayer): unknown => read(`${id}.${layer}.json`);
+
+/** A tile's content on disk (its `chunks` and `props` layers). */
+export const tileContent = (id: string): MapTileContent => ({ chunks: load(id, "chunks"), props: load(id, "props") });
+
+/** The registry with the tiles round `at` in (ADR-0115 B3c8c: a tile of it may leave and come back). */
+export const registryRound = (at: { readonly x: number; readonly z: number }): MapTileRegistry =>
+  new MapTileRegistry(INDEX, (id) => load(id, "map"), new Map(mapTilesWithin(INDEX, at.x, at.z, MAP_TILE_DRAW_RADIUS).map((id) => [id, tileContent(id)])));
+
+/** The map tile of a chunk. */
+export const tileOfChunk = (id: string): string => INDEX.tiles.find((t) => t.chunks.some((c) => c.id === id))!.id;
 
 export const START = { x: 319.6, z: -64.9 };
 /** The error of a read of a quay chunk whose tile is not in. */

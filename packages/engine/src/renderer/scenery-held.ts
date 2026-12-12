@@ -1,5 +1,6 @@
 import { type EntityId, TILE_VIEW_BASE, TILE_VIEW_SPAN } from "@seki/core";
 import { SCENERY_TIERS, type SceneryCatalog, type SceneryTier, WORLD_SCENERY_CATALOG } from "@seki/sim";
+import { tilesLeftCheck } from "@seki/sim/lublin";
 
 /** Where a view of the scenery's catalog lies: its chunk, its ring and its place among the chunk's views of that ring. */
 export interface SceneryPlace {
@@ -20,7 +21,9 @@ interface Range {
  * Finds a view of the catalog by its id (ADR-0115 C1): the tile from the id (`TILE_VIEW_BASE + slot × TILE_VIEW_SPAN +
  * local`), then the tile's chunks in the table's order, each one's slots' ranges of ids, up to the view's. It asks the
  * catalog only for the chunks of the view's tile before it, which the catalog counted with it (ADR-0115 A2), so the rest
- * of the city is not read. An id off the tiles (an entity's, a list's) lies nowhere: null.
+ * of the city is not read. An id off the tiles (an entity's, a list's) lies nowhere: null. The ranges found of a tile
+ * go once a chunk they were counted over is no longer held (ADR-0115 B3c8c: its tile, or a tile its content reads, left),
+ * and are counted afresh over the content back: a tile back with other content has other ranges.
  */
 export interface SceneryIndex {
   readonly catalog: SceneryCatalog;
@@ -35,6 +38,9 @@ export const sceneryIndex = (catalog: SceneryCatalog): SceneryIndex => {
     tiles ??= catalog.chunks().reduce((m, c) => (c.tile === undefined ? m : m.set(c.tile, [...(m.get(c.tile) ?? []), c.id])), new Map<number, string[]>());
     return tiles.get(tile) ?? [];
   };
+  const left = tilesLeftCheck((kept) => {
+    for (const [tile, f] of found) if (!kept || chunksOf(tile).slice(0, f.walked).some((c) => !kept(c))) found.delete(tile);
+  });
   const inRange = (ranges: readonly Range[], id: EntityId): SceneryPlace | null => {
     const r = ranges.find((r) => id >= r.first && id < r.first + r.n);
     return r ? { chunk: r.chunk, tier: r.tier, i: id - r.first } : null;
@@ -43,6 +49,7 @@ export const sceneryIndex = (catalog: SceneryCatalog): SceneryIndex => {
     catalog,
     locate(id) {
       if (id < TILE_VIEW_BASE) return null;
+      left();
       const tile = Math.floor((id - TILE_VIEW_BASE) / TILE_VIEW_SPAN);
       const f = found.get(tile) ?? { ranges: [], walked: 0 };
       found.set(tile, f);

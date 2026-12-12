@@ -1,4 +1,4 @@
-import { type Box, type LublinChunkData, MAP_REACH } from "@seki/sim/lublin";
+import { type Box, type LublinChunkData, MAP_REACH, mapChunkHeld, perChunk } from "@seki/sim/lublin";
 
 /**
  * The map's chunks near a place, for the renderer's readers of the map data (ADR-0115 B3c3): a reader asks about a
@@ -21,15 +21,16 @@ export const chunksNearBox = (box: Box, reach: number): readonly LublinChunkData
 /** The chunks whose bounds come within `reach` of (x, z), in the table's order. */
 export const chunksNear = (x: number, z: number, reach: number): readonly LublinChunkData[] => MAP_REACH.near({ minX: x, maxX: x, minZ: z, maxZ: z }, reach);
 
-/** Something worked out of a chunk's data, once, the first time it is asked for (a cache to clear with the tile, B3c8). */
-export const perMapChunk = <T>(compute: (c: LublinChunkData) => T): ((c: LublinChunkData) => T) => {
-  const cache = new Map<LublinChunkData, T>();
-  return (c) => {
-    let v = cache.get(c);
-    if (v === undefined && !cache.has(c)) cache.set(c, (v = compute(c)));
-    return v as T;
-  };
-};
+/**
+ * Something worked out of a chunk's data, once, the first time it is asked for. A cache with the tiles (ADR-0115 B3c8c):
+ * the content's `perChunk`, so when map tiles left it lets go of the chunks whose content is no longer held (their tile,
+ * or a tile their content reads, left: `keptSince`), and a chunk asked for again once its tile is back is worked out
+ * afresh, from the content that came. A computation that fails keeps nothing.
+ */
+export const perMapChunk = <T>(compute: (c: LublinChunkData) => T): ((c: LublinChunkData) => T) => perChunk(compute);
+
+/** Whether the content at (x, z) is the city's to read: the content round every chunk there is in (`mapChunkHeld`); always over the whole city. */
+export const pointHeld = (x: number, z: number): boolean => MAP_REACH.near({ minX: x, maxX: x, minZ: z, maxZ: z }, 0).every((c) => mapChunkHeld(c.id));
 
 /**
  * A value keyed at an item's place, from the chunks within `AT_SLACK` of the place: what one map of the whole city
