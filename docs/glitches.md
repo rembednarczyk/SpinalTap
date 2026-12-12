@@ -3096,13 +3096,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Po G-1232 (docisk na środku osi, gałąź fix/g1232-przechyl-symetria): sonda 1440 x 9 ziaren, przewrotki na bok niecka 28 -> 26, rów 142 -> 134, pary lustrzane z różnicą przechyłu > 0,4: 41 -> 0. Resztkowa asymetria lustra w niecce 0,6x7@20 bez skrętu: sedan, hatchback, taxi do 1,6e-3 po 2 s (na płaskim i terenie symetrycznym w x 1e-15), źródło w kontakcie nadwozia albo trzymaniu punktu styku.
 - v1641: wzrost przewrotek przez maskę po G-1232 (11 -> 16) to jedna grupa, rów 0,6x8@25 sedan, ziarna 1, 2, 5, 6; start prosto przewracał się przez maskę już na main, lekko odchylone starty ratowała dotąd asymetria docisku. Przewrotki razem 181 -> 176.
 
-### G-1236 Odliczanie przewracania auta zaczyna od nowa po dotknięciu koła
-- Ważność: S4 · Zasięg: auta po zjeździe z uskoku, np. van z 2 m przy kursie ±0,3
-- Opis: Auto przechylone i nieruchome czeka na przewrócenie; gdy koło dotknie gruntu albo auto drgnie, odliczanie zaczyna od nowa i auto stoi przechylone dłużej. Znalezione przy G-1204 (sonda zawis), potwierdzone przez v1610.
-- Status: w PR (fix/g1236-odliczanie-przewrotu, beeea194); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Przyczyna (g1236, pomiar): watchOverturn kasował licznik overturned do zera przy każdym kroku ponad STILL albo bez overturned(); sonda zawis 240 zjazdów z uskoku: 389 kasowań (225 prędkość, 66 obrót, 98 prawdziwe stanięcie), 164 z 291 przerw trwało 1-6 kroków; van 2 m ±0,3 gaz 0,5: poślizg na krawędzi 0,5-0,8 m/s przez 1 krok skasował 2,77 s, obrót po 9,93 s. Poprawka: licznik całkujący z upływem (Ganssle, integrating debouncer), krok bez leżenia w bezruchu odejmuje LEAK 4 kroki; obrót nadal tylko w kroku leżenia w bezruchu; bez nowego pola i zmiany schematu zapisu. Sonda 240: obroty 238 -> 238, 38 wcześniej (do 2,4 s), żaden później, van 9,93 -> 7,52 s; sonda 340 (przechył, zsunięcie, krawężnik, blok, tarka, rów): obroty 179 -> 179, obroty auta, które nie leży, 0 -> 0. Testy w vehicle-righting.test.ts (wstrząsy co 0,5/0,7/0,9 s, mediana 3,48 s < 4 s, na main brak obrotu; granica LEAK >= 3,4: LEAK 3 i 0 dają czerwień). Złoty hash bez zmian.
-
 ### G-1237 Auto na dachu na schodach skośnych do kursu zjeżdża kilka razy wolniej niż ze stoku o tym samym nachyleniu
 - Ważność: S4 · Zasięg: auto na dachu na schodach ponad 26,6 st., kurs skośny do biegu schodów
 - Opis: Z weryfikacji G-1204 (v1610): sedan na dachu na schodach 35,8 st., kurs 1,0 rad do schodów: zjazd 0,65 m w 2 s, przy kursie ±0,3 1,3 m, na gładkim stoku 2,96 m. Część punktów dachu wraca do normalnej gruntu (marsz po ścianie zatrzymany obrysem).
