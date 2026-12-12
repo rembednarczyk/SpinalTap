@@ -3035,9 +3035,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1221 Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu dostaje czołowe ciosy
 - Ważność: S4 · Zasięg: rzuty ok. 90-100 km/h na wylocie rampy P-1 w Alchemii
 - Opis: Z v1580: spód przykrycia rampy P-1 to segmenty schodzące po 0,3 m co 2 m, więc lot wzdłuż pochyłego stropu uderza czołowo w kolejne progi (do 17,9 m/s) zamiast muśnięcia. Zgodne z bryłami, ale groźniejsze niż pochyły strop.
-- Status: zgłoszone
+- Status: w PR #1634; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut 90 km/h wzdłuż rampy P-1: brak czołowego uderzenia w próg przykrycia ponad 5 m/s
+- Przyczyna: stopnie przykrycia co 2 m po 0,33 m, wall() liczył czoło stopnia jak ścianę (do 26,3 m/s). Poprawka (#1634): stopnie co 0,5 m (0,08 m) i krawędź wewnętrzna stropu w torze (DUCK 0,1 m, normalna spadku stopni); granicę DUCK pilnuje test w strike-solid-top (lico od strony nieba i stopień 0,2 m zostają ścianą). Sonda wylotu 3900 rzutów: czoło > 5 m/s 370 -> 0, ryzyko w górę 0, w dół 362.
 
 ### G-1222 Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu nie bierze sąsiednich brył
 - Ważność: S4 · Zasięg: wąskie progi i paski brył na ulicy, poza sklepieniami (niezmierzone)
@@ -3183,6 +3184,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty 414,-10 a3 50 km/h roof i 414,10 a1 70 / a2 100 somersault oraz 4 rzuty W-3 z sondy scratchpad/v1627: żaden punkt toru w bryle
+- Z G-1221 (#1634): rzuty r2 414,10 a1 70 i a2 100 somersault bez punktów toru w bryle (przyczyna: czoło stopnia przykrycia rampy). Zostaje 414,-10 a3 50 roof (3 punkty, inna przyczyna) i rzuty W-3.
 
 ### G-1249 Podłoga rzutu pod pomostem mostu bez prześwitu pieszego (2 m) jest ścianą dla leżącego ciała
 - Ważność: S4 · Zasięg: skraje pomostów mostów do 2 m nad terenem, np. most przy W-3 (pas x 2474-2482, z 411-416); innych mostów nie mierzyłem
