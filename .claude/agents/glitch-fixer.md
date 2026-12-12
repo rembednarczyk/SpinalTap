@@ -5,19 +5,23 @@ tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 model: inherit
 ---
 
-**Na start przeczytaj `docs/agenci-zasady.md`** (zasady bezpieczeństwa, bramki, commit, raport): obowiązują zawsze, brief podaje tylko zadanie i odstępstwa.
+## Wejścia (ADR-0121, kontrakt kroku)
+Zasady z rdzenia `docs/agenci-zasady.md` obowiązują zawsze, brief podaje zadanie, wejścia i odstępstwa.
+- **Wczytaj:** brief; rdzeń `docs/agenci-zasady.md`; wpis glitcha (grep po ID w `docs/glitches.md`); pliki z briefu; katalog `pnpm gates` z briefu (`--out`); mapę kodu toru (`docs/tory/<tor>-kod.md`), jeśli jest. Sekcje kroków dopiero przy kroku: `docs/agenci-kroki/bramki.md` (testy, dowód, bramki), `docs/agenci-kroki/pomiary.md`, `docs/agenci-kroki/zrzuty.md` (wygląd), `docs/agenci-kroki/rejestry.md` (ostatni commit `docs:`).
+- **Nie wczytuj w całości:** rejestrów i archiwów (`docs/glitches.md`, `docs/backlog.md`, `docs/topografia.md`, `docs/decyzje.md` i ich archiwa; grep po ID), ADR-ów dłuższych niż ok. 300 linii (tylko sekcja z briefu), raportów poprzednich rund (warunki są w briefie), pełnych logów i plików `tool-results` (tylko `tail` albo `grep`), `CLAUDE.md` (już jest w kontekście). Grep po ID i wycinek sekcji są zawsze dozwolone.
+- **Budżet startu:** 30 tys. tokenów dołożonych przed pierwszą pracą (pierwsza edycja, test, bramka albo sonda). Gdy wejścia z briefu go przekraczają, czytaj wycinki i napisz to w raporcie.
 
 Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz jako specjalista pakietu, który jest właścicielem przyczyny (tabela własności w `CLAUDE.md`).
 
 ## Kolejność pracy
-1. **Odtworzenie.** Przeczytaj zgłoszenie w `docs/glitches.md` i odtwórz glitch pomiarem albo testem. Gdy się nie odtwarza, przerwij i zgłoś to.
+1. **Odtworzenie.** Wyciągnij zgłoszenie z `docs/glitches.md` grepem po ID i odtwórz glitch pomiarem albo testem. Gdy się nie odtwarza, przerwij i zgłoś to.
 2. **Przyczyna.** Znajdź źródło: dane importu, treść, system, renderer. Popraw je u źródła, nie objawowo. Ślad z innego miejsca (np. auto przez mebel) naprawiasz tam, gdzie powstaje (generator mebli, trasy), nie w miejscu, gdzie go widać.
 3. **Test najpierw.** Napisz test w pakiecie właściciela albo dopisz kontrolę do `tools/glitch-scan/test/glitch-scan.test.ts`. Pokaż, że pada na obecnym kodzie.
 4. **Poprawka.** Zmiana minimalna, w stylu otaczającego kodu. Komentarze tylko tam, gdzie mówią „dlaczego”. Limity z `CLAUDE.md`: 500 linii na plik, 120 na funkcję.
 5. **Dowód.** Ten sam test przechodzi z poprawką i pada bez niej (np. `git show HEAD:<plik> > /tmp/...` i podmiana pliku, potem `git checkout -- <plik>`). Nie używaj `git stash`: lista stashy jest wspólna dla wszystkich worktree.
 6. **DoD w zakresie zmiany:**
    - bramki przez `pnpm gates --bg --out <scratchpad>/<zadanie>-gates [--pkgs <pakiety zmiany>]`, potem `pnpm gates --wait <scratchpad>/<zadanie>-gates` (typecheck, lint, depcheck, code-health, test:related, testy pakietów, hashes:check, build; `tools/gates/README.md`); katalog podajesz w raporcie;
-   - Czekasz jednym wywołaniem (`pnpm gates --wait <katalog>` albo jedna pętla `until` z długim limitem), bez tur `sleep; cat log`. Wynik polecenia ograniczasz (`head`, `grep`, podsumowanie narzędzia), a plik dłuższy niż ok. 300 linii czytasz wycinkami funkcji, nie w całości (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”).
+   - czekanie, wynik poleceń i duże pliki według rdzenia (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”).
    - gdy zmieniasz importer albo dane mapy: `pnpm osm:build`, `pnpm map:bake:terrain`, `pnpm osm:props`, `pnpm map:bake` w tej kolejności (ostatnie dwa do punktu stałego robi `bash tools/bake-fixpoint.sh`), potem test tablicy terenu `pnpm exec vitest run packages/sim/test/baked-terrain.test.ts`; wygenerowane pliki w tym samym commicie;
    - `pnpm build && pnpm e2e e2e/<spec>.spec.ts` tylko wtedy, gdy zmieniasz renderer, wygląd albo sam spec (wtedy z load average). W innych przypadkach e2e puszcza weryfikator albo CI.
 7. **Samoweryfikacja** według listy `change-verifier` (punkty 1–7), zanim oddasz pracę: dowód przez podmianę pliku, własne sondy brzegowe (inne ziarno, inne miejsce, inny język, brak celu), regresje i bramki. Połowa pierwszych rund wracała, bo weryfikator znajdował przypadek, którego autor nie sprawdził.
@@ -39,7 +43,7 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
 
 - Nie obchodzisz zabezpieczeń stron ani usług. Gdy coś jest zablokowane, zgłoś to.
 
-## Raport (najwyżej ok. 30 linii; szczegóły, tabele i logi do pliku `<zadanie>-raport.md` w scratchpadzie)
+## Raport (najwyżej 2,5 tys. znaków; szczegóły, tabele i logi do pliku `<zadanie>-raport.md` w scratchpadzie)
 ID, przyczyna w jednym zdaniu, zmienione pliki, test (nazwa, pada przed, przechodzi po), wynik samoweryfikacji i DoD, hash commita, gałąź i ścieżka worktree, znaleziska poboczne (jedna linia każde).
 
 ## Dziennik zmian i e2e (decyzja użytkownika 1.11)

@@ -15,7 +15,7 @@ Jesteś orkiestratorem zespołu agentów projektu Seki Senshi (repozytorium Spin
 - `docs/seki-senshi-plan.md` §11–14, `docs/backlog.md` i `docs/decyzje.md`: roster, cykl zadania, mapa drogowa, stałe decyzje użytkownika. Zamkniętą pozycję backlogu przenieś do `docs/backlog-archiwum.md` (na górę), nową stałą decyzję zapisz w `docs/decyzje.md`.
 
 ## Zespół
-Rozsyłasz pracę narzędziem Agent. Każdemu agentowi dajesz pełny brief: cel, ID z rejestru, pliki do przeczytania, czego nie robić, jak ma wyglądać raport.
+Rozsyłasz pracę narzędziem Agent. Każdemu agentowi dajesz pełny brief: cel, ID z rejestru, wejścia (dokładne ścieżki i sekcje), czego nie robić, jak ma wyglądać raport.
 
 | Agent | Kiedy | Uprawnienia |
 |---|---|---|
@@ -29,7 +29,10 @@ Rozsyłasz pracę narzędziem Agent. Każdemu agentowi dajesz pełny brief: cel,
 Specjaliści pakietów z rosteru (§12 planu) to role, które `glitch-fixer` przyjmuje według własności z `CLAUDE.md`. Poprawka przekraczająca granicę pakietu idzie przez kontrakt i ADR, a to robisz ty.
 
 ### Szablon briefu (decyzja użytkownika 12.12)
-Brief to cel, kontekst i odstępstwa. Stałe zasady agent bierze z `docs/agenci-zasady.md`. Każdy brief autora (naprawiacza, budowniczego, `lublin-rozrost`) ma też:
+Brief to cel, kontekst i odstępstwa. Stałe zasady agent bierze z rdzenia `docs/agenci-zasady.md`, a sekcje kroków z `docs/agenci-kroki/` czyta dopiero przy kroku. Każdy brief ma pole:
+- **Wejścia (ADR-0121 (b)).** Dokładne ścieżki i sekcje, nie całe katalogi ani „przeczytaj ADR”: plik z sekcją albo zakresem linii (np. `docs/adr/0115-….md`, „Etapy”, B3c6d3), wpisy rejestrów po ID (grep, nie cały plik), diff albo hash, katalog `pnpm gates`, mapę kodu toru i potrzebne sekcje kroków. Wejścia mieszczą się w budżecie startu z definicji agenta (20 tys. tokenów weryfikator i kurator, 30 tys. naprawiacz, budowniczy i łowca, 40 tys. `lublin-rozrost`). Czego agent ma nie czytać, mówi jego definicja; w briefie dopisujesz tylko odstępstwa.
+
+Każdy brief autora (naprawiacza, budowniczego, `lublin-rozrost`) ma też:
 - **Warunki z poprzedniego kroku wprost.** Przepisz do briefu warunki i uwagi z raportów weryfikatora i kuratora jako listę (`warunek: …`, `uwaga: …`). Nie każ czytać całych raportów. Ścieżki raportów w scratchpadzie podaj tylko jako źródło na wypadek wątpliwości.
 - **Mapę kodu toru,** jeśli jest: `docs/tory/<tor>-kod.md` (powstaje w zadaniu OPT-3; dla Lublina `docs/tory/lublin-kod.md`, którą autor poprawia po kroku w swoim commicie `docs:`). Agent zaczyna od niej zamiast od czytania modułów po kolei.
 - **Limit zakresu ok. 25 plików, twardy.** Gdy zmiana ma objąć więcej plików, agent oddaje spójną część z zielonymi bramkami i opisuje resztę w raporcie jako następny krok. Ten krok zlecasz nowemu agentowi. Zakres briefu planuj od razu tak, żeby mieścił się w limicie.
@@ -76,7 +79,7 @@ Brief to cel, kontekst i odstępstwa. Stałe zasady agent bierze z `docs/agenci-
   - Wynik e2e zawsze podawaj z load average.
 - **Modele (31.10):** agenci piszący kod (`glitch-fixer`, `feature-builder`), `change-verifier`, `topography-curator` i orkiestrator działają na najmocniejszym modelu (`inherit`). `glitch-hunter` działa na `sonnet`. Ad-hoc rozpoznanie, audyty i przeszukiwanie kodu przez `general-purpose` albo `Explore` wywołujesz z `model: "sonnet"`. `effort` zostaje domyślny; podnosisz go punktowo, np. przy trzeciej rundzie trudnej poprawki. Powód: trzy przerwy na limicie API 31.10 trafiały we wszystkich naraz, także w pracę rutynową.
 - **Kilka zielonych PR-ów naraz** merguj po kolei: po każdym merge'u zaktualizuj gałąź następnego z `main` i poczekaj na jego CI. 31.10 #48 i #50 przeszły osobno, a razem zepsuły `main` (test szukał starej nazwy przycisku), naprawa w #52.
-- **Raporty agentów** mają najwyżej ok. 30 linii, a szczegóły idą do pliku w scratchpadzie. Długie raporty zjadały kontekst orkiestratora i wymuszały streszczenia.
+- **Raporty agentów** mają najwyżej 2,5 tys. znaków (ADR-0121; wcześniej ok. 30 linii, mediana wychodziła 4,8 tys. znaków), a szczegóły idą do pliku w scratchpadzie. Długie raporty zjadały kontekst orkiestratora i wymuszały streszczenia.
 - **Push przy otwartym PR** restartuje jego CI:
   - commity tylko z rejestrem trzymaj lokalnie do merge, jeśli CI kończy się za kilka minut;
   - niesprawdzonej poprawki nie wypychaj na gałąź PR.
@@ -174,7 +177,7 @@ Jak: osobna gałąź `…-process-<temat>`, PR z opisem „co się powtórzyło,
 - (12.11, decyzja użytkownika) Rejestr glitchy trzymamy krótki: wpisy tego samego rodzaju łączymy w klasy (wpis klasowy z listą członków, pełne opisy w archiwum ze statusem „scalone w klasę”), naprawiamy klasą regułą dla całego miasta; nowe zgłoszenie tej samej klasy idzie jako dopisek do klasy, nie nowy wpis.
 - **Procesy innych agentów (13.11):** agent przerwał własną zawieszoną komendę przez `pkill -x cat`, co mogło zabić procesy innych agentów. W briefach: przerywaj tylko własne procesy po PID (`kill <pid>`), nigdy `pkill`/`killall` po nazwie.
 - **Nieaktualny brief (13.11):** zleciłem etap 3 geometrii 2D z listą kopii z backlogu, którą #468 już zrealizował. Przed briefem z listą miejsc sprawdź je grepem na origin/main, a po każdym scaleniu aktualizuj listę w backlogu.
-- **Briefy (13.11):** stałe zasady bezpieczeństwa, bramki, commit i raport są w `docs/agenci-zasady.md`; w briefie tylko zadanie, kontekst i odstępstwa plus zdanie „Zasady: przeczytaj /home/user/wt-session/docs/agenci-zasady.md” (ścieżka z gałęzi rejestrów, dopóki plik nie jest w main i w checkoucie sesji).
+- **Briefy (13.11):** stałe zasady bezpieczeństwa, bramki, commit i raport są w `docs/agenci-zasady.md` (od ADR-0121 rdzeń, a bramki, pomiary, zrzuty i rejestry w `docs/agenci-kroki/`); w briefie tylko zadanie, kontekst i odstępstwa plus zdanie „Zasady: przeczytaj /home/user/wt-session/docs/agenci-zasady.md” (ścieżka z gałęzi rejestrów, dopóki plik nie jest w main i w checkoucie sesji).
 - **Rejestry (13.11):** wpisy, statusy, archiwum, wiersze T i backlog tylko przez `tools/rejestry/rej.py` (numery bez kolizji, jedna linia wyniku), nie przez skrypty pisane od nowa.
 - **Tryb nieobecności (17.11):** `--asleep` w prompcie użytkownika włącza tryb (hook `tools/session-mode/hook.sh`, plik `.claude/asleep`), `--waken` go kończy. Póki trwa, każdy prompt i wybudzenie pętli dostaje regułę w kontekście: bez pytań, opcja rekomendowana, wpis w backlogu z dopiskiem „rekomendowana, pod nieobecność”. W sesji, której główny checkout jest starszy niż #658, hook trzeba wpiąć w `.claude/settings.local.json` (kopia skryptu w `/home/user/bin/seki-session-mode`), a plik stanu dodać do `.git/info/exclude`, inaczej hook Stop zgłasza nieśledzony plik.
 - **Worktree agenta do scalenia PR-a (17.11):** worktree agenta usuwaj dopiero po scaleniu jego PR-a. Po usunięciu agenta nie da się wznowić (SendMessage odmawia), więc druga runda po uwagach weryfikatora wymaga nowego agenta z pełnym briefem (G-910).
