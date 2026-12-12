@@ -3081,9 +3081,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1232 Auto jadące prosto po płaskim dostaje stały przechył (ok. 0,0004 w 0,6 s przy gazie 0,5), ten sam dla lustrzanych startów
 - Ważność: S4 · Zasięg: każde auto na kołach; samo niewidoczne, rozstrzyga, który narożnik pierwszy dotyka ziemi
 - Opis: Sonda g1227-slad (agent G-1227): sedan i hatchback, start x ±0,013 i kurs ±0,02, przechył +0,0001..+0,0004 w obu, a powinien mieć przeciwne znaki. Źródła nie ustalono (napęd, opony, kolejność kół).
-- Status: zgłoszone
+- Status: naprawione na gałęzi fix/g1232-przechyl-symetria (be0545b6), czeka na PR; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: lustrzane starty na płaskim dają przechył przeciwnego znaku z dokładnością 1e-6
+- Przyczyna (g1232, pomiar): aeroForces w step.ts przykładało docisk przodu i tyłu w mocowaniu lewego koła (mountOf 0 i 2, x = -track/2) zamiast na środku osi; moment rósł z v² i przechylał każde auto w lewo bez względu na start. Poprawka: axleOf w step.ts. Przechył prosto 3,6e-4 -> 0, suma pary lustrzanej 7,3e-4 -> 1e-17 (20 m/s, 0,6 s); sonda niecki 1440 x 9 ziaren: rozjazd par lustrzanych > 0,4 41 -> 0, przewrotki na bok niecka 28 -> 26, rów 142 -> 134. Test: vehicle-physics „rolls a mirrored start the other way…”. Złoty hash bez zmian.
 
 ### G-1234 Punkt styku koła nie trafia do zapisu: wczytanie gry w trakcie zjazdu auta z krawędzi rozjeżdża jego tor do 0,47 m
 - Ważność: S4 · Zasięg: auto zapisane w chwili, gdy koło trzyma zachowany punkt styku na krawędzi uskoku (od #1602); 23 z 59 chwil zjazdu vana z 2,9 m
@@ -3100,6 +3101,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda 1440 z 9 ziarnami: przewrotki na bok w rodzinie niecki nie więcej niż na main przed G-1230 (8)
+- Po G-1232 (docisk na środku osi, gałąź fix/g1232-przechyl-symetria): sonda 1440 x 9 ziaren, przewrotki na bok niecka 28 -> 26, rów 142 -> 134, pary lustrzane z różnicą przechyłu > 0,4: 41 -> 0. Resztkowa asymetria lustra w niecce 0,6x7@20 bez skrętu: sedan, hatchback, taxi do 1,6e-3 po 2 s (na płaskim i terenie symetrycznym w x 1e-15), źródło w kontakcie nadwozia albo trzymaniu punktu styku.
 
 ### G-1236 Odliczanie przewracania auta zaczyna od nowa po dotknięciu koła
 - Ważność: S4 · Zasięg: auta po zjeździe z uskoku, np. van z 2 m przy kursie ±0,3
