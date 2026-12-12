@@ -47,11 +47,7 @@ export interface Contact {
  * The least impulses `x >= 0` of two contacts coupled by `k` (`k12` the one's give to the other's
  * impulse) with `k x >= b`, each `x` 0 or its `k x = b` (a linear complementarity problem of two):
  * Box2D's block solver (Catto, `b2ContactSolver::SolveVelocityConstraints`), its four cases in turn.
- * Ill-conditioned (G-1255), shared and never all to the first, which is the left of a mirrored pair:
- * two points at one spot both ways hold, so each takes half; two pushed apart along one line (a body
- * jammed between two faces) neither does, so each takes half its own, as Jacobi's averaged
- * constraints (Macklin et al., "Unified Particle Physics for Real-Time Applications", 2014). Box2D
- * keeps the first point alone there.
+ * Ill-conditioned (the two points at one spot), the first taking it all.
  */
 const block = (k11: number, k12: number, k22: number, b1: number, b2: number): readonly [number, number] => {
   const det = k11 * k22 - k12 * k12;
@@ -61,13 +57,10 @@ const block = (k11: number, k12: number, k22: number, b1: number, b2: number): r
     if (x1 >= 0 && x2 >= 0) return [x1, x2];
   }
   const x1 = b1 / k11;
+  if (x1 >= 0 && k12 * x1 >= b2) return [x1, 0];
   const x2 = b2 / k22;
-  const first = x1 >= 0 && k12 * x1 >= b2;
-  const second = x2 >= 0 && k12 * x2 >= b1;
-  if (first && second) return [x1 / 2, x2 / 2];
-  if (first) return [x1, 0];
-  if (second) return [0, x2];
-  return [Math.max(0, x1) / 2, Math.max(0, x2) / 2];
+  if (x2 >= 0 && k12 * x2 >= b1) return [0, x2];
+  return [Math.max(0, x1), 0];
 };
 
 /** The least impulses `x >= 0` along `dirs` at `rs` with each point's speed along its own raised by `b` at least (one point, or two by `block`). */

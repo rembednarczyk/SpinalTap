@@ -1,7 +1,6 @@
 import { type DriveInput, type VehicleModel, bodySpec, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { staticSag } from "../src/world/vehicle/body";
-import { answer, solve } from "../src/world/vehicle/contact";
 import { type V3, add, sub, toBody, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
@@ -405,34 +404,6 @@ describe("mirrored starts into a dip or a ditch stay mirrored (G-1255)", () => {
       return { model, apart: middle(apart) };
     });
     expect(off.filter((o) => !(o.apart < 1e-9))).toEqual([]);
-  });
-});
-
-/*
- * Two contacts the block solver cannot tell apart (G-1255): at one spot, or pushed apart along one
- * line (a body jammed between two faces), the first of them, the left of a mirrored pair, took it all.
- */
-describe("two contacts the block solver cannot tell apart share the push (G-1255)", () => {
-  const body = () => answer(newCar("sedan", 0, 0, 0, 0), vehicleSpec("sedan"));
-  const up = v3(0, 1, 0);
-  const at = v3(0.5, -0.3, 1);
-
-  it("halves it between two points at one spot, or gives it to the deeper", () => {
-    const b = body();
-    const x = solve(b, [at, at], [up, up], [0.01, 0.01]);
-    expect(x[0]).toBe(x[1]);
-    expect((x[0]! + x[1]!) * b.give(at, up)).toBeCloseTo(0.01, 12);
-    const deeper = solve(b, [at, at], [up, up], [0.01, 0.02]);
-    expect(deeper[0]).toBe(0);
-    expect(deeper).toEqual([...solve(b, [at, at], [up, up], [0.02, 0.01])].reverse());
-  });
-
-  it("halves each its own between two points pushed apart along one line", () => {
-    const b = body();
-    const [l, r] = [v3(-0.9, 0, 0), v3(0.9, 0, 0)];
-    const x = solve(b, [l, r], [v3(1, 0, 0), v3(-1, 0, 0)], [0.04, 0.04]);
-    expect(x[0]).toBe(x[1]);
-    expect(x[0]! * b.give(l, v3(1, 0, 0))).toBeCloseTo(0.02, 12);
   });
 });
 

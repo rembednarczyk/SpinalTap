@@ -151,17 +151,20 @@ const bottomOut = (car: CarState, spec: VehicleSpec, hits: readonly ({ t: number
   const body = answer(car, spec);
   const held = hits.map(() => false);
   for (const axle of AXLES) {
-    const on = axle.filter((i) => hits[i]);
-    const over = on.map((i) => nearest - hits[i]!.t + dot(sub(add(car.pos, mountAt(i)), from[i]!), down));
-    if (!over.some((o) => o > 0)) continue;
-    // A wheel short of its stop is a constraint too, with the room it has left (its overlap < 0): the other's shift may not push it past.
-    const rs = on.map(mountAt);
-    const x = solve(body, rs, rs.map(() => up), over);
+    // Only the wheels past their stops: a shift at one mount raises the other one of its axle too (in every model).
+    const past = axle.flatMap((i) => {
+      const hit = hits[i];
+      const over = hit ? nearest - hit.t + dot(sub(add(car.pos, mountAt(i)), from[i]!), down) : 0;
+      return over > 0 ? [{ i, over }] : [];
+    });
+    if (past.length === 0) continue;
+    const rs = past.map((p) => mountAt(p.i));
+    const x = solve(body, rs, rs.map(() => up), past.map((p) => p.over));
     body.move(
       x.reduce((j, xi) => add(j, scale(up, xi)), v3(0, 0, 0)),
       rs.reduce((l, r, k) => add(l, cross(r, scale(up, x[k]!))), v3(0, 0, 0)),
     );
-    on.forEach((i, k) => (held[i] = x[k]! > 0));
+    past.forEach((p, k) => (held[p.i] = x[k]! > 0));
   }
   return held;
 };
