@@ -3596,12 +3596,47 @@ Rozruch w przeglądarce otwiera kafle wokół startu: `boot.ts` woła `openMapTi
 - Fail Fast (Shore): kafel nazwany na ekranie zamiast gry stojącej bez słowa.
 
 **Zostaje.**
-- B3c7: strona GPS jako źródło ładowania (bez zmian wobec uwag B3c6d3).
+- B3c7: strona GPS jako źródło ładowania (bez zmian wobec uwag B3c6d3); zrobione niżej, „Wykonanie (B3c7)”.
 - B3c8:
   - wiszące żądanie kafla bez limitu czasu;
   - czytelnicy renderera przy rozruchu poza startem: przy kaflach samego nabrzeża `planSiteSigns` z pudełkiem całego miasta czyta Krakowskie, ale gra pyta tylko o komórki;
   - `DOGS` i `held` bloku do unieważnienia przy zwalnianiu kafla.
 - Błąd samego rozruchu: gdy `openMapTiles` w `boot.ts` nie dostanie kafla startu, strona dalej jest pusta (jak na main).
+
+#### Wykonanie (B3c7, 12.12)
+
+Strona siatki marszu GPS jest źródłem ładowania kafli. Do B3c6d3b strona, której chunk nie był w pamięci, zostawała zablokowana i niepomalowana, więc trasa nad częścią miasta mogła być inna niż nad całym. Teraz krok wyszukiwania czeka na kafel. Kod: `gps/walk-paint.ts` (`lacks`, `windowSolids`), `gps/walk-pages.ts` (`pagedWalkGrid` z `WalkTiles`, `heldWalkGrid`), `gps/route.ts` (`WAIT`, `AREAS`), `gps/gps-tracker.ts`, `controllers/gps-controller.ts` (`walkTiles`), `controllers/hud-sync.ts` (app). Sim i core bez zmian, a sesja prosi o kafle istniejącym `SessionTiles.bring` z listą chunków (`tilesOfChunks`).
+
+**Jak działa.**
+- **Strona czeka.** Przed malowaniem `lacks` podaje chunki, których kafle malowanie przeczyta, a które nie są w pamięci. Najpierw idą chunki mapy w `PAINT_REACH` od strony (`holds` środka chunka: kafel z całym wierszem `CONTENT_REACH`). Gdy one są, sprawdza grunt pod środkiem każdej części bryły sięgającej strony, punkt po punkcie (G-1262). Podaje wtedy chunki pod tym punktem albo nic, gdy pod punktem nie ma chunka (tak jak strażnik `LublinTables.missing`). Strona z brakami woła `bring` z tymi chunkami i z punktem gracza i zostaje niepomalowana. `need` zwraca `wait`, a po przyjściu kafli maluje ją kolejne `need`. Gdy kafel nie przyjdzie, `need` zwraca raz `failed`, wyszukiwanie kończy się bez trasy, a następne szukanie (po 4 m marszu albo po zmianie celu) prosi znowu.
+- **Grunt części tylko przy stronie.** Części brył (`Prism`) liczą się per chunk bez gruntu, a grunt pod środkiem części (`standing`) czyta się dopiero wtedy, gdy część sięga malowanej strony. Wcześniej `solidParts` czytało grunt wszystkich części chunka przy pierwszej stronie. Tak powstał G-1262: część chunka z pierścienia miała środek (459,2; −15,1) nad kaflem 2_1. Zapisy w komórkach są te same, bo malowanie i tak brało tylko części sięgające strony (`TOUCH`).
+- **Kroki czekają.** `RouteSteps` ma pauzę `WAIT`: krok, którego strona czeka, kończy plasterek klatki. `nearestOpen`, A* i linia wygładzania pytają o tę samą komórkę w następnej klatce, a A* sprawdza przed tym, czy inne wyszukiwanie nie zabrało mu buforów. `finish` (narzędzia i testy nad całym miastem) rzuca błąd przy `WAIT`.
+- **Obszary z zalewów (G-1117).** Wyszukiwanie, które nie znalazło drogi i opróżniło kolejkę, zamknęło wszystkie komórki osiągalne ze startu. Dostają one wspólną etykietę (`AREAS`, siatka stronami). Sąsiedztwo A* jest symetryczne, także warunek przekątnej, więc etykieta to cała spójna składowa. Pomalowane komórki się nie zmieniają, więc etykieta zostaje prawdziwa. Wyszukiwanie z jednym końcem w obszarze z etykietą, a drugim poza nim, kończy się bez trasy, tak jak skończyłby się zalew. Zalew ucięty limitem `MAX_EXPANDED` i siatka malowana w całości (testy zmieniają ją między wyszukiwaniami) etykiet nie dostają.
+- **Plasterek raz na klatkę (uwaga 3 #1391).** Wyszukiwanie z zegarem rusza tylko wywołanie z `HudSync.frame` (`work`). `HudSync.sync` z oczekiwania, postępów i menu postaci pokazuje to, co już znaleziono. Bez zegara wyszukiwanie kończy się w wywołaniu, jak dotąd.
+
+**Zmierzone** (node, sonda `zz-b3c7-probe` poza repo, kafle z dysku przez `diskPort`; przed = kod GPS z `origin/main` 349c259a):
+- Marsz 40 m ze startu w stronę doków, krok co 1 m, bez zegara, 3 przebiegi: przed 9 zalewów (co ok. 4,6 m), klatki po pierwszej najdłużej 73–109 ms, razem 495–543 ms; po 1 zalewie, klatki po pierwszej najdłużej 0,1 ms, razem 0 ms. Pierwsza klatka (zalew strony startu, ok. 66 stron) 484–556 → 494–802 ms, w grze rozłożona plasterkami.
+- Pierwsza trasa nad kaflami wokół startu (12 z 16 kafli), po trasie nowej gry. Do doków: przed 14 ms i 0 kafli (strona celu była zablokowana, a cała mapa też nie daje trasy), po 538 ms i 4 kafle (9_0, 10_0, 9_1, 10_1: strona celu do przyciągnięcia komórki i jej wiersze). Na daleki róg Podzamcza, dziedziniec zamku i róg południowo-zachodni: 0 kafli przed i po, trasy równe trasom gry nad całym miastem. Hipoteza briefu potwierdzona tylko na dzisiejszej mapie: zalew strony startu mieści się w kaflach wokół startu, więc dochodzą tylko kafle celu. Przy większej mapie zalew strony bez drogi dociągnąłby całą stronę. Na to przychodzą etykiety liczone przy imporcie (niżej).
+- Wczytanie nad QUAY ze zleceniem przy każdym z 13 miejsc: przed `koi_back` zostaje na ekranie ładowania z `failed ["2_1"]`. Po zmianie każde przechodzi do gry, a trasa jest równa trasie gry nad całym miastem, bez odczytu ducha. W `import-over-ring` wczytanie nad QUAY dociąga dla trasy kafle 2_1 i 3_1.
+- `pnpm tiles:measure --ref origin/main`: rozruch i 60 kroków w 6 punktach bez zmian (kafle treści, ruchu i dociągnięte), czasy w szumie. `pnpm reach:equal origin/main`: równe. `pnpm ring:edge origin/main`: 0 braków, pierścień ten sam.
+
+**Testy.**
+- `gps-tiles-session.test.ts`: wczytanie nad QUAY przy każdym z 13 zleceń (koi_back pada bez zmiany); `lacks` dla chunka bez treści i dla środka części (G-1262); strona, której kafle nie przyszły (najpierw `WAIT`, potem trasa null, przy następnym szukaniu nowe żądanie i trasa równa całości); plasterek tylko w klatce sesji z zegarem (pada bez zmiany).
+- `gps-areas.test.ts`: marsz 40 m do doków z jednym zalewem (bez zmiany 9); trasy po zalewie równe całości po obu stronach rzeki; zalew ucięty limitem bez etykiety (siatka 1000 × 1000); siatka malowana w całości bez etykiety.
+- `import-over-ring.test.ts`: kafle w pamięci po rozruchu to te wokół punktu, kafle śpiących i kafle, o które prosiły strony GPS (`noteBrings`).
+
+**Sondy mutacyjne:** 8, wszystkie czerwone: `lacks` bez strażnika punktu, `lacks` bez strażnika chunków, etykieta po zalewie uciętym limitem, etykiety siatki malowanej w całości, plasterek w każdej synchronizacji HUD, bez sprawdzenia obszaru przed A*, kafel, który nie przyszedł, wzięty za przybyły, porażka bez ponownego pytania (`failed` nie gaśnie). Do tego kod GPS z `origin/main`: padają marsz (9 zalewów), koi_back i plasterek w klatce. Strażnik punktu nie ma dziś przypadku w mapie, bo część sięgająca strony ma środek w chunku w `PAINT_REACH`, a ten jest już w pamięci. Pilnuje go test `lacks`. G-1262 zamyka w praktyce czytanie gruntu tylko przy stronie.
+
+**Wzorce i różnice.**
+- Lazy Load (Fowler) z obsługą braku strony jak stronicowanie na żądanie w pamięci wirtualnej (demand paging): strona to brak, który obsługuje port kafli asynchronicznie, a czytelnik (wyszukiwanie) czeka. Różnica: zamiast wątku zatrzymanego przy braku generator oddaje `WAIT` i wraca w następnej klatce.
+- Spatial Partition (Nystrom) i źródło strumieniowania Unreal World Partition: strona prosi o kafle swoich chunków, jak źródło strumieniowania o komórki. Różnica: źródło ma kształt trasy, nie koła, i nie trzyma kafli (histereza `wanted` zostaje bez zmian, a zwalnianie to B3c8).
+- Connected component labeling (Rosenfeld i Pfaltz, 1966), liczone leniwie z zalewów zamiast przebiegu po całej siatce przy imporcie: obszar dostaje etykietę dopiero wtedy, gdy wyszukiwanie bez drogi go zaleje. Daje to tę samą odpowiedź „nie ma drogi” od drugiego razu, bez zmiany plików kafli. Pierwszy zalew zostaje i może dociągnąć kafle całej strony.
+- Time Slicing (Update Method, Nystrom): plasterek raz na klatkę renderera, jak w `LanePlanner`.
+
+**Zostaje.**
+- B3c7b: etykiety spójnych obszarów liczone przy imporcie (indeks per strona: etykiety komórek strony i ich obszary w całym mieście), żeby pierwszy zalew do celu bez drogi nie dociągał całej strony rzeki przy większej mapie. Zmienia pliki mapy, więc potrzebny jest wypiek (`pnpm map:bake`, `tables:check`), port albo nowa warstwa i przegląd kuratora. To podwaja zakres, dlatego idzie osobnym krokiem (warunek briefu). Etykiety z importu wejdą do `AREAS` jako wartości startowe.
+- Przy wczytaniu nad QUAY dociągnięty kafel w pasie histerezy (między `MAP_TILE_DRAW_RADIUS` a `MAP_TILE_DRAW_UNLOAD_RADIUS`) staje się „wanted”, razem z warstwą ruchu. Dopóki warstwa nie przyjdzie, `ready` jest fałszywe i gra może stanąć na klatkę lub dwie. W sondzie i testach nie było to widoczne. Do sprawdzenia w przeglądarce przy B3c8.
+- B3c8 bez zmian wobec planu.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
