@@ -1,8 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BARRIER_THICKNESS, LAMP_HOSTS, LAMP_PIER, LOW_WALL, STANDING_LAMPS, type StreetPropItem, barrierLayout, lampMount as coreLampMount, lampPier, lampPierHalf, pierTop, segmentDistance, withLampMount } from "@seki/core";
 import { lampHost, lampHostWall } from "../src/content/lamp-hosts";
 import { FARA_RUIN_IDS } from "../src/content/lublin/fara-pad";
-import { LINE_REACH, STREET_PROPS_ON_WALLS, crownAt } from "../src/content/lamps-on-walls";
+import { LAMP_WALLS, LINE_REACH, STREET_PROPS_ON_WALLS, crownAt, lampReads } from "../src/content/lamps-on-walls";
+import type * as LampsOnWalls from "../src/content/lamps-on-walls";
+import type * as StreetProps from "../src/content/street-props";
+import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
+import type { LublinChunkData } from "../src/content/lublin/types";
+import { LAMP_HOST_BOX } from "../src/content/lamp-hosts";
 import { LUBLIN_STREET_PROPS } from "../src/content/lublin";
 import { LAMP_PIER_SOLID, furniturePrisms, lampMount } from "../src/content/lublin/furniture";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
@@ -192,5 +197,54 @@ describe("lamps on the low walls' crowns (G-1122)", () => {
     expect(lampHostWall({ id: "w0", kind: "city-wall", height: 1 })).toBe(false);
     expect(lampHostWall({ id: "w0", kind: "wall", height: 1 })).toBe(true);
     expect(LAMP_HOSTS.has("city-wall")).toBe(false);
+  });
+});
+
+/*
+ * A chunk's lamps on the walls alone (ADR-0115 B3c6d1e step 4): the walls' cuts baked, a lamp reads the walls whose
+ * line comes near its foot and the ground under their pieces (`lampReads`), not the content round them. In a module
+ * graph of its own, every other chunk and row of the furniture noting what is read of it once the modules and the
+ * chunk's own furniture are in (that is the furniture's reach, B3c6d1e step 3), a chunk's lamps are the city's.
+ */
+
+const CITY = lublinTables();
+type Bounds = LublinChunkData["bounds"];
+const axisGap = (a: Bounds, b: Bounds): number => Math.max(0, a.minX - b.maxX, b.minX - a.maxX, a.minZ - b.maxZ, b.minZ - a.maxZ);
+const boundsOf = (id: string): Bounds => CITY.chunks.find((c) => c.id === id)!.bounds;
+/** The chunks with a lamp on a low wall's line. */
+const HOSTING = Object.entries(LUBLIN_STREET_PROPS)
+  .filter(([, items]) => items.some((i) => lampHost(i) !== null))
+  .map(([id]) => id);
+
+describe("a chunk's lamps on the walls alone read the walls at their feet and the ground under them (ADR-0115 B3c6d1e step 4)", () => {
+  afterEach(() => {
+    setLublinTables(CITY);
+    vi.resetModules();
+  });
+
+  it("look for their walls no further than a lamp's foot moves and its walls' lines lie", () => {
+    expect(LAMP_WALLS).toBe(LAMP_HOST_BOX + Math.max(0.5, LINE_REACH));
+    expect(HOSTING).toContain(STEPS_CHUNK);
+  });
+
+  it.each(HOSTING.map((id) => [id] as const))("gives chunk %s alone the city's lamps on the walls, reading only the chunks those give", async (id) => {
+    const read = new Map<string, Set<string>>();
+    let on = false;
+    const note = (c: string, key: string): void => {
+      if (on && c !== id && CITY.chunks.some((k) => k.id === c)) read.set(c, (read.get(c) ?? new Set()).add(key));
+    };
+    const chunks = CITY.chunks.map((c) => (c.id === id ? c : new Proxy(c, { get: (t, k, r) => (typeof k === "string" && !["id", "district", "bounds"].includes(k) && note(c.id, k), Reflect.get(t, k, r) as unknown) })));
+    const props = new Proxy(CITY.props, { get: (t, k, r) => (typeof k === "string" && note(k, "props"), Reflect.get(t, k, r) as unknown) });
+    setLublinTables({ ...CITY, chunks, props });
+    vi.resetModules();
+    const alone = (await import("../src/content/lamps-on-walls")) as typeof LampsOnWalls;
+    const { WORLD_STREET_PROPS: furniture } = (await import("../src/content/street-props")) as typeof StreetProps;
+    void furniture[id];
+    on = true;
+    expect(JSON.stringify(alone.STREET_PROPS_ON_WALLS[id])).toBe(JSON.stringify(STREET_PROPS_ON_WALLS[id]));
+    const range = lampReads(CITY.chunks, id);
+    expect([...read.keys()].filter((c) => !range.has(c)).map((c) => `${c} ${axisGap(boundsOf(c), boundsOf(id)).toFixed(1)} m`)).toEqual([]);
+    const walls = [...read].filter(([, keys]) => keys.has("barriers")).map(([c]) => c);
+    expect(walls.filter((c) => axisGap(boundsOf(c), boundsOf(id)) > LAMP_WALLS)).toEqual([]);
   });
 });

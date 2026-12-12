@@ -1,5 +1,7 @@
 import { MEMORIAL_CLEAR, REMEMBRANCE_PLACES, SCENE_LAMP_GROUPS, type SceneLamp, type SceneLampGroup } from "@seki/sim";
 import { CANOPY_POST, LUBLIN_CHUNKS, type LublinBuildingData, MAP_REACH, canopyPosts } from "@seki/sim/lublin";
+import { CONTENT_REACH } from "@seki/sim/map-tiles";
+import { tileOfBounds } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { BELL_TOWERS } from "../src/renderer/mapcity/landmarks/bell-towers";
 import { LANDMARK_CONTEXT, bellTowersAt, canopyAt, landmarkAt, landmarkIndex, towerAt, wallAt } from "../src/renderer/mapcity/landmarks/match";
@@ -258,5 +260,42 @@ describe("the scenes' lights read near the eye only (ADR-0115 B3c3)", () => {
     const reads: string[] = [];
     expect(planSceneHalos(new MeshSink(), () => false, SCENE_LAMP_GROUPS.map((k) => counted(k, reads)))).toEqual([]);
     expect(reads).toEqual([]);
+  });
+});
+
+/*
+ * The tiles held with a tile hold the map data the renderer reads round its chunks (ADR-0115 B3c6d1e step 4, the
+ * curator's Z12): a chunk drawn at the ring's edge takes the data of the chunks within `LANDMARK_CONTEXT` of it (the
+ * landmarks' parts), `SPAN_MAX` (the canyons' spans) and `AT_SLACK` (a view's place), and the tiles of those come in
+ * with its own only through its tile's row of `CONTENT_REACH`, which the content's reads give (`pnpm map:bake`). Should
+ * the content come to read less than the chunks touching it, a landmark at the ring's edge would read a ghost.
+ */
+
+type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
+const axisGap = (a: Box, b: Box): number => Math.max(0, a.minX - b.maxX, b.minX - a.maxX, a.minZ - b.maxZ, b.minZ - a.maxZ);
+const tileOf = (b: Box): string => {
+  const t = tileOfBounds(b);
+  return `${t.col}_${t.row}`;
+};
+/** The renderer's farthest read of the map data round a chunk it draws (m), along either axis. */
+const RENDER_CONTEXT = Math.max(LANDMARK_CONTEXT, SPAN_MAX, AT_SLACK);
+/** Each chunk and a chunk within `RENDER_CONTEXT` of it whose tile is neither its own nor in its tile's row of `rows`. */
+const unheld = (rows: Readonly<Record<string, readonly string[]>>): string[] =>
+  LUBLIN_CHUNKS.flatMap((c) =>
+    LUBLIN_CHUNKS.filter((k) => tileOf(k.bounds) !== tileOf(c.bounds) && axisGap(k.bounds, c.bounds) <= RENDER_CONTEXT && !(rows[tileOf(c.bounds)] ?? []).includes(tileOf(k.bounds))).map(
+      (k) => `${c.id} -> ${k.id} (${axisGap(k.bounds, c.bounds).toFixed(1)} m)`,
+    ),
+  );
+
+describe("the tiles a tile's content reads, round the chunks the renderer draws (ADR-0115 B3c6d1e step 4, Z12)", () => {
+  it("hold every chunk within the renderer's reach of a chunk of the tile", () => {
+    expect(RENDER_CONTEXT).toBe(LANDMARK_CONTEXT);
+    expect(unheld(CONTENT_REACH)).toEqual([]);
+  });
+
+  it("finds a row without a tile its chunks touch", () => {
+    const [own, touching] = ["krakowskie-0-0", "krakowskie-1-0"].map((id) => tileOf(LUBLIN_CHUNKS.find((c) => c.id === id)!.bounds)) as [string, string];
+    expect(CONTENT_REACH[own]).toContain(touching);
+    expect(unheld({ ...CONTENT_REACH, [own]: CONTENT_REACH[own]!.filter((t) => t !== touching) })).toEqual(["krakowskie-0-0 -> krakowskie-1-0 (0.0 m)"]);
   });
 });

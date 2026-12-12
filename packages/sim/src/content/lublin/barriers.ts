@@ -31,7 +31,7 @@ const MIN_STRETCH = 0.3;
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 
 /** How far either side of a retaining wall's axis its two sides' ground is read (m): past a 1.25 m cell's half. */
-const RETAINED_SIDE = 1;
+export const RETAINED_SIDE = 1;
 /** A retaining wall's parapet over its upper side's ground at the least (m): the curator's default where NMPT has no top (`docs/plany/archikatedra-otoczenie.md` §1.4). */
 export const RETAINED_PARAPET = 0.5;
 /** The step between a retaining wall's sides from which it is read as holding a terrace (m). */

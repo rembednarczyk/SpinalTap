@@ -1,9 +1,14 @@
 import { nearBreakline } from "../src/content/lublin/breaklines";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BARRIER_PIECE, BARRIER_THICKNESS, LAMP_HOSTS, LOW_WALL, type StreetPropItem, barrierLayout } from "@seki/core";
 import { Simulation, W3_BARRIERS, WORLD_BARRIERS, WORLD_CHUNKS, WORLD_SCENERY, ground, groundY } from "../src";
-import { RETAINED_FACE, barrierPieces, barrierPrism, distanceToBarrier } from "../src/content/lublin/barriers";
-import { barrierBlocked } from "../src/content/world-barriers";
+import { RETAINED_FACE, RETAINED_SIDE, barrierPieces, barrierPrism, distanceToBarrier } from "../src/content/lublin/barriers";
+import { barrierBlocked, barrierFooting, barrierReads, groundReads, lineOverhang } from "../src/content/world-barriers";
+import type * as WorldBarriers from "../src/content/world-barriers";
+import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
+import type { LublinChunkData } from "../src/content/lublin/types";
+import { POINT_CELL } from "../src/content/lublin/chunk-reach";
+import { terrainReach } from "../src/content/lublin/terrain-items";
 import { clearSight, lineOfSight } from "../src/world/hitscan";
 import { inPlayerView } from "../src/systems/crime-system";
 import { WORLD_STREET_PROPS } from "../src/content/street-props";
@@ -229,5 +234,62 @@ describe("a retaining wall by a stair flight (G-972)", () => {
       seen++;
     }
     expect(seen).toBeGreaterThan(10);
+  });
+});
+
+/*
+ * A chunk's barriers alone (ADR-0115 B3c6d1e step 4, the curator's Z11b'): where the game cuts them comes baked
+ * (`barrier-cuts.generated.ts`), so a chunk's barriers, in a module graph of their own with every other chunk and row of
+ * the furniture noting what is read of it once the modules are in, are the city's and read only the chunks the map's
+ * data give (`barrierReads`): the ground under their pieces, within their lines' overhang and a retaining wall's side.
+ */
+
+const CITY = lublinTables();
+type Bounds = LublinChunkData["bounds"];
+const axisGap = (a: Bounds, b: Bounds): number => Math.max(0, a.minX - b.maxX, b.minX - a.maxX, a.minZ - b.maxZ, b.minZ - a.maxZ);
+const boundsOf = (id: string): Bounds => CITY.chunks.find((c) => c.id === id)!.bounds;
+
+/** The city's tables with every chunk but `own` and every row of the furniture but its noting what is read once `armed()`. */
+const spied = (own: string, read: Set<string>): { armed: () => void } => {
+  let on = false;
+  const note = (id: string): void => void (on && id !== own && CITY.chunks.some((c) => c.id === id) && read.add(id));
+  const chunks = CITY.chunks.map((c) => (c.id === own ? c : new Proxy(c, { get: (t, k, r) => (typeof k === "string" && !["id", "district", "bounds"].includes(k) && note(c.id), Reflect.get(t, k, r) as unknown) })));
+  const props = new Proxy(CITY.props, { get: (t, k, r) => (typeof k === "string" && note(k), Reflect.get(t, k, r) as unknown) });
+  setLublinTables({ ...CITY, chunks, props });
+  vi.resetModules();
+  return { armed: () => void (on = true) };
+};
+
+describe("a chunk's barriers alone read their lines and the ground under them (ADR-0115 B3c6d1e step 4, Z11b')", () => {
+  afterEach(() => {
+    setLublinTables(CITY);
+    vi.resetModules();
+  });
+
+  it("read the chunks the map's lines and the ground under them give, no further than a neighbour's terrain", () => {
+    expect(barrierFooting(CITY.chunks)).toBe(lineOverhang(CITY.chunks) + RETAINED_SIDE);
+    // The import clips the lines to their chunks; a line run 30 m past its chunk's east edge widens the footing by as much.
+    expect(lineOverhang(CITY.chunks)).toBeLessThan(0.02);
+    const [first, ...rest] = CITY.chunks;
+    const b = first!.bounds;
+    const wall = { ...first!.barriers![0]!, line: [b.maxX - 5, b.minZ + 5, b.maxX + 30, b.minZ + 5] };
+    expect(barrierFooting([{ ...first!, barriers: [...first!.barriers!, wall] }, ...rest])).toBeCloseTo(30 + RETAINED_SIDE, 9);
+    // The ground's chunks: those within the footing, and the chunks their terrain and a point's cell read.
+    const reach = terrainReach(CITY.chunks) + POINT_CELL;
+    for (const c of CITY.chunks) {
+      const near = CITY.chunks.filter((u) => axisGap(u.bounds, c.bounds) <= barrierFooting(CITY.chunks));
+      expect([...barrierReads(CITY.chunks, c.id)].sort(), c.id).toEqual(CITY.chunks.filter((r) => near.some((u) => axisGap(r.bounds, u.bounds) <= reach)).map((r) => r.id).sort());
+    }
+    expect(groundReads(CITY.chunks, "krakowskie-0-0", 0).has("stare-miasto-0-0")).toBe(false);
+  });
+
+  it.each(CITY.chunks.filter((c) => (c.barriers ?? []).length > 0).map((c) => [c.id] as const))("gives chunk %s alone the city's barriers, reading only the chunks those give", async (id) => {
+    const read = new Set<string>();
+    const { armed } = spied(id, read);
+    const { WORLD_BARRIERS: alone } = (await import("../src/content/world-barriers")) as typeof WorldBarriers;
+    armed();
+    expect(JSON.stringify(alone[id])).toBe(JSON.stringify(WORLD_BARRIERS[id]));
+    const range = barrierReads(CITY.chunks, id);
+    expect([...read].filter((c) => !range.has(c)).map((c) => `${c} ${axisGap(boundsOf(c), boundsOf(id)).toFixed(1)} m`)).toEqual([]);
   });
 });
