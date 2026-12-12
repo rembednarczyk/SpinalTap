@@ -6,6 +6,7 @@ import { GameUi, type TouchPadSink, type UiIntents, type UiState, type WeaponStr
 
 const intents = (): UiIntents => ({
   newGame: vi.fn(),
+  retryLoading: vi.fn(),
   resume: vi.fn(),
   pause: vi.fn(),
   save: vi.fn(),

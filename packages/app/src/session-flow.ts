@@ -1,12 +1,12 @@
 import { type DifficultyProfile, type DomainEvents, type EventBus, type SaveSnapshot, textRef } from "@seki/core";
 import type { NarrativeRuntime } from "@seki/narrative";
-import { type RenderSync, Simulation } from "@seki/sim";
+import { PLAYER_SPAWN, type RenderSync, Simulation, savedChunks } from "@seki/sim";
 import { patchUi } from "@seki/ui";
 import type { Controllers } from "./controllers/compose";
 import type { LoadingController } from "./controllers/loading-controller";
 import { pushToastTimed } from "./controllers/shared";
 import type { FlowIntents } from "./intents";
-import type { GameSessionDeps } from "./session-deps";
+import type { GameSessionDeps, TilesAt } from "./session-deps";
 import type { SessionScreen } from "./session-screen";
 
 export interface SessionFlowDeps {
@@ -19,9 +19,18 @@ export interface SessionFlowDeps {
   readonly controllers: () => Controllers;
   /** Draws a frame (`SessionLoop.render`): the new simulation is on screen at once. */
   readonly render: (alpha: number) => void;
-  /** The simulation the session starts with, behind the title screen. */
-  readonly initial: Simulation;
+  /**
+   * The simulation the session starts with, behind the title screen; made on first use when the session's tiles
+   * do not hold the new game's start (a boot elsewhere, ADR-0115 B3c6d3), so a load there needs no other tiles.
+   */
+  readonly initial: Simulation | (() => Simulation);
 }
+
+/** Where a save starts: the player's place, with the chunks its sleepers come back by (`savedChunks`). */
+const startOf = (snapshot: SaveSnapshot): TilesAt => {
+  const at = snapshot.entities.find((e) => e.key === "player")?.position ?? PLAYER_SPAWN.position;
+  return { x: at.x, z: at.z, chunks: savedChunks(snapshot.entities) };
+};
 
 /**
  * The course of a game (ADR-0031, a part of `GameSession`): it owns the running simulation and
@@ -29,13 +38,14 @@ export interface SessionFlowDeps {
  * plays behind the loading screen (ADR-0057).
  */
 export class SessionFlow implements FlowIntents {
-  private simulation: Simulation;
+  private simulation: Simulation | (() => Simulation);
 
   constructor(private readonly deps: SessionFlowDeps) {
     this.simulation = deps.initial;
   }
 
   get sim(): Simulation {
+    if (typeof this.simulation === "function") this.simulation = this.simulation();
     return this.simulation;
   }
 
@@ -46,12 +56,21 @@ export class SessionFlow implements FlowIntents {
 
   /** A new game on `difficulty` (ADR-0066), chosen before the loading screen; "normal" without. */
   newGame(difficulty?: DifficultyProfile): void {
+    this.withTilesAt(PLAYER_SPAWN.position, () => this.startNewGame(difficulty));
+  }
+
+  private startNewGame(difficulty?: DifficultyProfile): void {
     const { seed, crowd, traffic, ui } = this.deps.session;
     this.replaceSimulation(Simulation.create({ seed: seed(), bus: this.deps.bus, crowd: crowd ?? "off", traffic: traffic ?? crowd ?? "off", ...(difficulty ? { difficulty } : {}) }));
     this.deps.narrative.resetState();
     this.deps.controllers().hints.start();
     // Keys, not sentences: the card follows a language switch while it is up (G-466).
     this.startPlaying(() => pushToastTimed(ui, "system", textRef("newGame.place"), textRef("newGame.intro")));
+  }
+
+  /** Asks again for the map's tiles the loading screen names as not loaded (ADR-0115 B3c6d3). */
+  retryLoading(): void {
+    this.deps.loading.retry();
   }
 
   resume(): void {
@@ -80,6 +99,10 @@ export class SessionFlow implements FlowIntents {
    * `play` runs once the game is on screen (a start save's card, ADR-0082).
    */
   restore(snapshot: SaveSnapshot, prepare = true, play: () => void = () => {}): void {
+    this.withTilesAt(startOf(snapshot), () => this.restoreNow(snapshot, prepare, play));
+  }
+
+  private restoreNow(snapshot: SaveSnapshot, prepare: boolean, play: () => void): void {
     const { session, narrative } = this.deps;
     this.deps.screen.closePanels();
     this.replaceSimulation(Simulation.fromSnapshot(snapshot, this.deps.bus, session.crowd ?? "off", session.traffic ?? session.crowd ?? "off"));
@@ -94,9 +117,19 @@ export class SessionFlow implements FlowIntents {
     }
   }
 
+  /**
+   * Starts the game at `at` once the map's tiles round it are in (ADR-0115 B3c6d3): at once when they are (or the
+   * whole city is), else behind the loading screen's first stage, which brings them in.
+   */
+  private withTilesAt(at: TilesAt, start: () => void): void {
+    const tiles = this.deps.session.tiles;
+    if (!tiles || tiles.ready(at)) start();
+    else this.deps.loading.bringTiles(at, tiles, start);
+  }
+
   /** Into the game through the loading screen, where the renderer prepares the start (ADR-0057). */
   private startPlaying(play: () => void = () => {}): void {
-    const at = this.simulation.player()?.position ?? { x: 0, y: 0, z: 0 };
+    const at = this.sim.player()?.position ?? { x: 0, y: 0, z: 0 };
     this.deps.loading.start(at, play);
   }
 

@@ -13,6 +13,8 @@ export interface PreviewRect {
 export interface SessionIntents {
   /** A new game on `difficulty` (ADR-0066), "normal" without. */
   newGame(difficulty?: DifficultyProfile): void;
+  /** The loading screen named map tiles that did not load: ask for them again (ADR-0115 B3c6d3). */
+  retryLoading(): void;
   resume(): void;
   pause(): void;
   save(slot: string): void;

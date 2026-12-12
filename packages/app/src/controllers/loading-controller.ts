@@ -1,5 +1,9 @@
 import { PREPARE_STAGES, type PrepareStage, type RenderPort, type Vec3 } from "@seki/core";
 import { NO_LOADING, type Screen, type UiStore, patchUi } from "@seki/ui";
+import type { SessionTiles, TilesAt } from "../session-deps";
+
+/** The map tiles an error names (`map tile 9_0`: a fetch that failed, a read of a chunk whose tile is not in), in order, once each. */
+export const tilesNamed = (e: unknown): string[] => [...new Set([...String((e as Error | undefined)?.message ?? e).matchAll(/map tile (-?\d+_-?\d+)/g)].map((m) => m[1]!))];
 
 export interface LoadingControllerDeps {
   readonly render: RenderPort;
@@ -17,6 +21,8 @@ export class LoadingController {
   /** Each start gets a number; a newer start (a quickload while loading) or `cancel` voids the older. */
   private run = 0;
   private active = false;
+  /** The tiles' stage that failed, asked again by the player (`retry`); null otherwise. */
+  private again: (() => void) | null = null;
 
   constructor(private readonly deps: LoadingControllerDeps) {}
 
@@ -53,9 +59,46 @@ export class LoadingController {
     render.prepare(at, onProgress).then(done, done);
   }
 
+  /**
+   * The loading screen's first stage (ADR-0115 B3c6d3): the map's tiles round `at` brought in, then `start` (the new
+   * game or the load, which goes on to the renderer's stages). A tile that does not come, or a start that reads one
+   * not in, stays on the screen naming the tiles, with a retry (`retry`), instead of a blank page.
+   */
+  bringTiles(at: TilesAt, tiles: SessionTiles, start: () => void): void {
+    const run = ++this.run;
+    const { ui } = this.deps;
+    this.active = true;
+    this.again = null;
+    this.deps.setScreen("loading");
+    const failed = (e: unknown): void => {
+      if (run !== this.run) return;
+      patchUi(ui, { loading: { progress: 0, stage: "tiles", failed: tilesNamed(e) } });
+      this.again = attempt;
+    };
+    const attempt = (): void => {
+      this.again = null;
+      patchUi(ui, { loading: { progress: 0, stage: "tiles" } });
+      tiles.bring(at).then(() => {
+        if (run !== this.run) return;
+        try {
+          start();
+        } catch (e) {
+          failed(e);
+        }
+      }, failed);
+    };
+    attempt();
+  }
+
+  /** The player asks again for the tiles that did not come. */
+  retry(): void {
+    this.again?.();
+  }
+
   /** The start under way leads nowhere any more (back to the title). */
   cancel(): void {
     if (this.active) this.deps.render.cancelPrepare?.();
+    this.again = null;
     this.run++;
     this.active = false;
     patchUi(this.deps.ui, { loading: NO_LOADING });

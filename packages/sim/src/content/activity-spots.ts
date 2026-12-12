@@ -12,7 +12,7 @@ import { chunksNearPoint } from "./lublin/chunk-reach";
 import { GAME_STREET, type StreetSource } from "./street-props";
 import { type SpotSource, spotsIn } from "./crowd-spot";
 import { RESIDENT_SPOT_OVERHANG, RESIDENT_SPOT_SHIFT } from "./crowd-reach.generated";
-import { lazy, lazyArray } from "./lazy";
+import { lazy, lazyArray, lazyHeight } from "./lazy";
 
 /**
  * Activity spots (smart spots) of the districts (ADR-0040): a bench to sit on, a wall to lean
@@ -55,6 +55,9 @@ export const spotWeightsAt = (hour: number): Readonly<Record<SpotKind, number>> 
 const chunkOf = (x: number, z: number): string =>
   MAP_CHUNKS.find((c) => x >= c.bounds.minX && x <= c.bounds.maxX && z >= c.bounds.minZ && z <= c.bounds.maxZ)?.id ?? "";
 
+/** A spot's feet at (x, z), their height read on first use (`lazyHeight`, B3c6d1e step 5): which chunk holds it reads no terrain. */
+const onGround = (x: number, z: number): Vec3 => lazyHeight(x, z, () => groundY(x, z));
+
 const spotAt = (id: string, kind: SpotKind, at: Vec3, yaw: number, only?: readonly [ActivityId, ...ActivityId[]]): ActivitySpot => {
   const chunk = chunkOf(at.x, at.z);
   return only ? { id, chunk, kind, at, yaw, only } : { id, chunk, kind, at, yaw };
@@ -96,7 +99,7 @@ const placed = (x: number, z: number, make: () => readonly ActivitySpot[]): Plac
 const benchSpot = (id: string, x: number, z: number): Placed =>
   placed(x, z, () => {
     const best = benchSeatNear(GAME_STREET, x, z);
-    return best ? [{ ...spotAt(id, "bench", { x: best.x, y: groundY(best.x, best.z), z: best.z }, best.yaw), seat: "scene" }] : [];
+    return best ? [{ ...spotAt(id, "bench", onGround(best.x, best.z), best.yaw), seat: "scene" }] : [];
   });
 
 /** A spot against the facade nearest to (x, z), facing away from it. */
@@ -156,7 +159,7 @@ const kanal = (): readonly Placed[] => [
 
 /** A spot on T1, on the ground at (x, z). */
 const onT1 = (id: string, kind: SpotKind, x: number, z: number, yaw: number, only?: readonly [ActivityId, ...ActivityId[]]): Placed =>
-  placed(x, z, () => [spotAt(id, kind, { x, y: groundY(x, z), z }, yaw, only)]);
+  placed(x, z, () => [spotAt(id, kind, onGround(x, z), yaw, only)]);
 
 /** On Fumiko's stools before the hatch of her second place on P0 (ADR-0093 O3): `across` from its middle. */
 const stool = (id: string, across: number): Placed => {

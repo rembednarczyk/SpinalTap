@@ -16,8 +16,8 @@ const OFF = 8;
 const PAST_END = 0.5;
 /** A band's long side turned no further than this from its run (cosine) runs along it. */
 const ALONG = 0.95;
-/** How far from a run a band's middle that takes it lies at most (m): off its axis, past its ends. */
-const RUN_REACH = Math.hypot(OFF, PAST_END);
+/** How far from a run a band's middle that takes it lies at most (m): off its axis, past its ends (exported for the tiles' test, Z12'). */
+export const RUN_REACH = Math.hypot(OFF, PAST_END);
 
 /**
  * A chunk's counted runs (ADR-0115 B3c3). The import lists a run, whole, in every chunk it reaches into: each point of

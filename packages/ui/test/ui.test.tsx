@@ -7,6 +7,7 @@ import { HUD_CAMERA_FOV, spreadToScreen } from "../src/hud/hud";
 
 const intents = (): UiIntents => ({
   newGame: vi.fn(),
+  retryLoading: vi.fn(),
   resume: vi.fn(),
   pause: vi.fn(),
   save: vi.fn(),

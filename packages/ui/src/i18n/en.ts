@@ -56,6 +56,9 @@ export const en = {
   "pause.credits": "Credits",
   // Loading screen (ADR-0057).
   "loading.heading": "Loading",
+  "loading.stage.tiles": "Map",
+  "loading.failed": "The map round you did not load (tiles {tiles}).",
+  "loading.retry": "Try again",
   "loading.stage.models": "Characters and weapons",
   "loading.stage.cityKit": "City kit",
   "loading.stage.city": "Streets round you",

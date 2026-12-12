@@ -1,6 +1,8 @@
 import { pointInPairRingEvenOdd } from "@seki/core";
-import { KERB_PARKS_LISTED } from "./lublin/car-parks";
-import type { LublinCarParkData } from "./lublin/types";
+import { carParkBox } from "./lublin/car-parks";
+import { type Box, type ChunkReach, perChunk } from "./lublin/chunk-reach";
+import { MAP_REACH } from "./lublin/map-chunks";
+import type { LublinCarParkData, LublinChunkData } from "./lublin/types";
 
 /**
  * The crowd off the kerbs' parking strips (`amenity=parking`, `parking=lane|street_side`, G-177).
@@ -30,6 +32,28 @@ export interface Strip {
   readonly maxZ: number;
 }
 
+/** How far a strip's box is grown: the loop's reach and a metre. */
+const GROWN = KERB_PARK_REACH + 1;
+
+/** Do the boxes overlap, edges apart (the import's test for listing a car park in a chunk, `rectsOverlap`)? */
+const overlap = (a: Box, b: Box): boolean => a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ;
+
+/** An OSM id's place in an OSM file's order (OSM XML and PBF: nodes, ways, relations, each by id). */
+const osmOrder = (id: string): number => "nwr".indexOf(id[0]!) * 1e10 + Number(id.slice(1));
+
+/**
+ * A kerb strip's place in the pass over the whole map (ADR-0115 B3c6d1e step 6): the first chunk in the table listing it,
+ * then its place in that chunk's list, from the strip and the chunks' bounds alone. The import lists a car park whole in
+ * every chunk whose bounds its box overlaps, each chunk's car parks in OSM order (both tested), so the first chunk is the
+ * first whose bounds overlap the box, and its list orders the strips as their ids do. Before, the first listing was asked of
+ * every chunk round the strip's box (`listedOnce`), up to a strip's side (150 m) off the place a loop's point was pushed at.
+ */
+export const stripPlace = (p: LublinCarParkData, reach: ChunkReach = MAP_REACH): number => {
+  const box = carParkBox(p);
+  const first = Math.min(...reach.near(box, 0).filter((c) => overlap(c.bounds, box)).map((c) => reach.order(c)));
+  return first * 1e11 + osmOrder(p.id);
+};
+
 /** A strip's outline and its box grown by the loop's reach and a metre, made once. */
 const STRIPS = new WeakMap<LublinCarParkData, Strip>();
 export const stripOf = (p: LublinCarParkData): Strip => {
@@ -38,19 +62,62 @@ export const stripOf = (p: LublinCarParkData): Strip => {
     const ring = Array.from({ length: p.outline.length / 2 }, (_, i): Pt => [p.outline[2 * i]!, p.outline[2 * i + 1]!]);
     const xs = ring.map((q) => q[0]);
     const zs = ring.map((q) => q[1]);
-    const m = KERB_PARK_REACH + 1;
-    s = { place: KERB_PARKS_LISTED.place(p), ring, minX: Math.min(...xs) - m, maxX: Math.max(...xs) + m, minZ: Math.min(...zs) - m, maxZ: Math.max(...zs) + m };
+    s = { place: stripPlace(p), ring, minX: Math.min(...xs) - GROWN, maxX: Math.max(...xs) + GROWN, minZ: Math.min(...zs) - GROWN, maxZ: Math.max(...zs) + GROWN };
     STRIPS.set(p, s);
   }
   return s;
 };
 
+/** The kerb strips (`lane`, `street_side`) a chunk lists. */
+const isStrip = (p: LublinCarParkData): boolean => p.kind === "lane" || p.kind === "street_side";
+const stripsListed = perChunk((c: LublinChunkData): readonly LublinCarParkData[] => (c.carParks ?? []).filter(isStrip));
+
+/**
+ * How far a point of a kerb strip's grown box lies from the chunks listing it, at most (m; ADR-0115 B3c6d1e step 6), on
+ * the map's chunks: the box sampled every `step` metres and the step's half diagonal on top, as the distance moves no
+ * faster than the point (so an upper bound). A cell meeting a strip's grown box has a point of it within this of a chunk
+ * listing the strip. For the tests (`KERB_STRIP_REACH`); 65.4 m on the map of 12.12, a strip on the quay past its chunks.
+ */
+export const kerbStripReach = (chunks: readonly LublinChunkData[], step = 0.25): number => {
+  const listing = new Map<string, { box: Box; at: Box[] }>();
+  for (const c of chunks) {
+    for (const p of (c.carParks ?? []).filter(isStrip)) {
+      const e = listing.get(p.id) ?? { box: carParkBox(p), at: [] };
+      e.at.push(c.bounds);
+      listing.set(p.id, e);
+    }
+  }
+  let most = 0;
+  for (const { box, at } of listing.values()) {
+    const [x0, x1, z0, z1] = [box.minX - GROWN, box.maxX + GROWN, box.minZ - GROWN, box.maxZ + GROWN];
+    const [nx, nz] = [Math.ceil((x1 - x0) / step), Math.ceil((z1 - z0) / step)];
+    for (let i = 0; i <= nx; i++) {
+      for (let j = 0; j <= nz; j++) {
+        const [x, z] = [Math.min(x1, x0 + i * step), Math.min(z1, z0 + j * step)];
+        most = Math.max(most, Math.min(...at.map((b) => Math.hypot(Math.max(0, b.minX - x, x - b.maxX), Math.max(0, b.minZ - z, z - b.maxZ)))));
+      }
+    }
+  }
+  return most + (step * Math.SQRT2) / 2;
+};
+
+/**
+ * How far from a cell of the strips' lookup the chunks listing its strips are looked for (m): `kerbStripReach` of the map,
+ * rounded up (tested). A strip whose grown box meets the cell is listed in a chunk within this of it, so a point's strips
+ * read the chunks within `KERB_CELL` and this of it, along either axis (ADR-0115 B3c6d1e step 6; before, the chunks within
+ * a strip's side, 150 m, of the strip's grown box, and again round the box for its first listing).
+ */
+export const KERB_STRIP_REACH = 66;
+
 /** Side of a cell of the strips' lookup (m). */
-const CELL = 32;
+export const KERB_CELL = 32;
+const CELL = KERB_CELL;
 /**
  * The kerb strips (`lane`, `street_side`) whose grown boxes meet a cell, in the order of the pass
  * over the whole map, made when the cell is first asked for from the chunks near it (ADR-0115 B3b2):
- * a point pushed off several strips is pushed in that order.
+ * a point pushed off several strips is pushed in that order. Each from the chunks within `KERB_STRIP_REACH` of the cell
+ * that list it, its place from its box and the chunks' bounds (`stripPlace`, B3c6d1e step 6): the same strips in the same
+ * order, the chunks of no other strip read.
  */
 const CELLS = new Map<number, readonly Strip[]>();
 const stripsAt = (x: number, z: number): readonly Strip[] => {
@@ -59,10 +126,15 @@ const stripsAt = (x: number, z: number): readonly Strip[] => {
   let found = CELLS.get(key);
   if (!found) {
     const cell = { minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL };
-    found = KERB_PARKS_LISTED.near(cell, KERB_PARK_REACH + 1)
-      .filter((p) => p.kind === "lane" || p.kind === "street_side")
-      .map(stripOf)
-      .filter((s) => s.minX <= cell.maxX && s.maxX >= cell.minX && s.minZ <= cell.maxZ && s.maxZ >= cell.minZ);
+    const byId = new Map<string, Strip>();
+    for (const c of MAP_REACH.near(cell, KERB_STRIP_REACH)) {
+      for (const p of stripsListed(c)) {
+        if (byId.has(p.id)) continue;
+        const s = stripOf(p);
+        if (s.minX <= cell.maxX && s.maxX >= cell.minX && s.minZ <= cell.maxZ && s.maxZ >= cell.minZ) byId.set(p.id, s);
+      }
+    }
+    found = [...byId.values()].sort((a, b) => a.place - b.place);
     CELLS.set(key, found);
   }
   return found;

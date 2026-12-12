@@ -300,7 +300,7 @@ export const chunkStreetProps = (chunks: readonly StreetChunk[], raw: Readonly<R
     // A stall and its stock, a figure and its piece, may lie on two sides of a chunk's edge.
     if (i.prop === "market-goods" && !withStall(rawNear(i.x, i.z, STOCK_REACH).filter((s) => s.prop === "market-stall" && clear(s)), i)) return null;
     if (i.prop === "figure" && !withHost(rawNear(i.x, i.z, FIGURE_REACH).filter((h) => FIGURE_HOSTS.has(h.prop) && clear(h)), i)) return null;
-    return i.prop === "door" || i.prop === "figure" ? i : { ...i, y: Math.round((groundY(i.x, i.z) + (i.prop === "site-cabin" && siteCabinStacked(i.variant) ? SITE_CABIN.height : 0)) * 100) / 100 };
+    return i.prop === "door" || i.prop === "figure" ? i : onItsGround(i, () => Math.round((groundY(i.x, i.z) + (i.prop === "site-cabin" && siteCabinStacked(i.variant) ? SITE_CABIN.height : 0)) * 100) / 100);
   });
   /** A kept piece hung on the holders of its chains: a chain's far end may lie past the chunk's edge, its holder sought round the end. */
   const piece = memo((i): StreetPropItem => {
@@ -321,6 +321,12 @@ export const chunkStreetProps = (chunks: readonly StreetChunk[], raw: Readonly<R
     return out;
   };
   return { propsOf, piecesIn: (id, box) => made(rawIn(id, box)), chunksNear, clearSoFar: () => [...tested] };
+};
+
+/** `{ ...i, y }` with `y` computed on its first read (`lazyHeight`'s way): a piece read for its footprint reads no terrain. */
+const onItsGround = (i: StreetPropItem, height: () => number): StreetPropItem => {
+  let y: number | undefined;
+  return Object.defineProperty({ ...i }, "y", { enumerable: true, get: () => (y ??= height()) });
 };
 
 /** The stock whose stall gave way to the game goes with it: no pallet of a stall that is not there. */

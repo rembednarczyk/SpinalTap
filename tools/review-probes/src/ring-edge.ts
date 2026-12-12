@@ -35,7 +35,7 @@ const root = repoRoot();
 const t0 = Date.now();
 const { module: ring } = await runnerImport<typeof Ring>(join(root, "tools/review-probes/src/ring-check.ts"), { root, configFile: false, logLevel: "warn" });
 const index = ring.readIndex();
-const readers = ring.renderReaders(root);
+const readers = ring.renderReaders();
 const grid = ring.ringGroups(index, step, points);
 const lines: string[] = [];
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString().replace(".", ",");

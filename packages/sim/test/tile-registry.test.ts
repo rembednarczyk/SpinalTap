@@ -2,7 +2,8 @@ import { types } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 import { MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, MAP_TRAFFIC_ROUTES_FILE, SCENERY_FAR_UNLOAD_RADIUS, type MapTileLayer, type MapTilePort, mapTileReach, mapTilesWithin } from "@seki/core";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { MapTileRegistry, enterMapTiles, openMapTiles, withContentReach } from "../src/content/lublin/tiles";
+import { MAP_BOOT_AT, MapTileRegistry, MapTileStream, enterMapTiles, firstMapTiles, openMapTiles, withContentReach } from "../src/content/lublin/tiles";
+import { PLAYER_SPAWN } from "../src/content/district-m0";
 import { CONTENT_REACH } from "../src/content/lublin/content-reach.generated";
 import type * as WorldMap from "../src/content/world-map";
 import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
@@ -242,16 +243,19 @@ describe("the map tiles' registry with what each tile's content reads (ADR-0115 
     expect(drawn.length).toBeLessThan(wanted.length);
     expect(wanted).toEqual(withContentReach(INDEX, drawn, CONTENT_REACH).filter((id) => !registry.has(id)).sort((a, b) => mapTileReach(INDEX.tiles.find((t) => t.id === a)!, at.x, at.z) - mapTileReach(INDEX.tiles.find((t) => t.id === b)!, at.x, at.z)));
     for (const id of wanted) registry.enter(id, content(id));
-    // Far west, past the unload radius of all but Krakowskie's four tiles: the tile their content reads of those held (the
-    // Old Town's 2_0) kept, though past it too; Podzamcze and the quay, which none of the four reads, let go (B3c6d1e step 3:
-    // before, every tile of Śródmieście read every other, and Śródmieście was kept whole; step 4: Krakowskie reads no tile
-    // of Podzamcze, its 2_1 goes too).
+    // Far west, past the unload radius of all but Krakowskie's four tiles: the tile their content reads of those held
+    // (Krakowskie's east, 1_-1, held from the deptak) kept, though past it too; the Old Town, Podzamcze and the quay, which
+    // none of the four reads, let go (B3c6d1e step 3: before, every tile of Śródmieście read every other, and Śródmieście
+    // was kept whole; step 4: Krakowskie reads no tile of Podzamcze, its 2_1 goes too; step 6: M0's props read the terrain
+    // under them alone, so Krakowskie's middle reads no tile of the Old Town, whose 2_0, kept before, goes too).
+    registry.enter("1_-1", content("1_-1"));
     const west = { x: -1500, z: 0 };
     const past = INDEX.tiles.filter((t) => mapTileReach(t, west.x, west.z) > MAP_TILE_DRAW_UNLOAD_RADIUS).map((t) => t.id);
     expect(past).toEqual(expect.arrayContaining(["1_-1", "2_-1", "2_0", "2_1", "3_1", "3_2", "9_0", "10_0", "9_1", "10_1"]));
-    expect(CONTENT_REACH["0_0"]).toEqual(expect.arrayContaining(["1_-1", "2_-1", "2_0"]));
-    expect(registry.has("2_0")).toBe(true);
-    expect(registry.toLeave(west.x, west.z)).toEqual(["2_1", "3_1", "2_2", "3_2", "9_0", "10_0", "9_1", "10_1"]);
+    expect(CONTENT_REACH["0_0"]).toEqual(expect.arrayContaining(["1_-1"]));
+    expect(CONTENT_REACH["0_0"]).not.toEqual(expect.arrayContaining(["2_0"]));
+    expect(registry.has("1_-1")).toBe(true);
+    expect(registry.toLeave(west.x, west.z)).toEqual(["2_0", "2_1", "3_1", "2_2", "3_2", "9_0", "10_0", "9_1", "10_1"]);
   });
 
   it("fails a read of a tile not in every time, naming its chunk, and reads the city's once it is in (k1498)", async () => {
@@ -323,6 +327,21 @@ describe("the landmarks round each district over the tiles held (ADR-0115 B3c6d1
     // edge drops Krakowskie's west, its south Krakowskie's east and the Old Town's 2_-1, as the quay itself.
     ["the quay's west edge", { x: 2300, z: 100 }, LANDMARKS.map(([name]) => `${name}: ${name.startsWith("Brama K") || name.startsWith("Wieża") ? "out of sight" : "drawn"}`)],
     ["the quay's south", { x: 2650, z: 100 }, LANDMARKS.map(([name]) => `${name}: ${name === "Kaplica" ? "drawn" : castle.has(name) ? "skyline" : "out of sight"}`)],
+    // Step 5 (Z3''): the Old Town's 2_0 no longer reads Krakowskie's middle (its scene made Neon Koi's back on its terrain),
+    // so north of the quay's west edge the ring drops 0_-1 and 0_0, Brama Grodzka and the castle drawn, the rest out of sight.
+    ["the quay's west, north of its edge", { x: 2300, z: 240 }, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) || name === "Brama Grodzka" ? "drawn" : "out of sight"}`)],
+    // Off the map (pnpm ring:edge's sweep round it), Krakowskie's -1_-1 no longer reads 1_-1 and 1_0, nor Krakowskie's east
+    // (1_-1, krakowskie-2-0) its 2_1: west of Krakowskie the ring drops them, no landmark drawn there, the castle on the skyline.
+    ["west of Krakowskie, off the map", { x: -1760, z: -380 }, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) ? "skyline" : "out of sight"}`)],
+    ["west of Krakowskie, nearer", { x: -1320, z: -380 }, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) ? "skyline" : "out of sight"}`)],
+    // Step 6 (Z3''): M0's and the Old Town's props read the terrain under them alone, so Krakowskie's middle (0_-1, 0_0)
+    // no longer reads the Old Town, its east (1_0) not Krakowskie's west, nor the Old Town's 2_-1 Podzamcze's 3_1. Off the
+    // map each class of pnpm ring:edge: west of Krakowskie the ring drops the Old Town or 3_1, north of the map Krakowskie's
+    // west; where the far ring holds the Old Town's gates or every landmark, they are drawn.
+    ["west of Krakowskie, without the Old Town", { x: -1540, z: -380 }, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) ? "skyline" : "out of sight"}`)],
+    ["west of Krakowskie, without 3_1", { x: -1100, z: -350 }, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) ? "skyline" : name.startsWith("Brama K") || name.startsWith("Wieża") ? "drawn" : "out of sight"}`)],
+    ["north of the map, without Krakowskie's west", { x: 360, z: 1720 }, LANDMARKS.map(([name]) => `${name}: ${castle.has(name) ? "drawn" : "out of sight"}`)],
+    ["north-east of the map, without Krakowskie's west", { x: 1330, z: 1290 }, LANDMARKS.map(([name]) => `${name}: drawn`)],
   ])("opens round %s with every landmark the far ring draws", async (_, at, want) => {
     const { port } = server();
     try {
@@ -331,6 +350,92 @@ describe("the landmarks round each district over the tiles held (ADR-0115 B3c6d1
     } finally {
       setLublinTables(CITY);
       setTrafficSource(TRAFFIC);
+    }
+  });
+});
+
+/*
+ * The tiles streamed round the game (ADR-0115 B3c6d3, Z5): opened round a point, the tiles the registry and the traffic
+ * want there are in, so the stream has nothing to bring (no ring of its own, and hysteresis keeps a tile but never pulls
+ * one in); moved away, it brings what the point wants, a load's sleepers' chunks' tiles with it, and a tile that does not
+ * come is named and asked for again.
+ */
+describe("the map's tiles streamed round the game (ADR-0115 B3c6d3)", () => {
+  const PODZAMCZE = { x: 1076.65, z: 160.6 };
+  const OLD_TOWN = { x: 560, z: -20 };
+  const WEST_OF_QUAY = { x: 2300, z: 240 };
+  const restore = () => {
+    setLublinTables(CITY);
+    setTrafficSource(TRAFFIC);
+  };
+
+  it("boots at the new game's start", () => {
+    expect(Math.hypot(MAP_BOOT_AT.x - PLAYER_SPAWN.position.x, MAP_BOOT_AT.z - PLAYER_SPAWN.position.z)).toBeLessThan(1);
+    expect(firstMapTiles(INDEX, MAP_BOOT_AT)).toEqual(firstMapTiles(INDEX, PLAYER_SPAWN.position));
+  });
+
+  it.each([
+    ["the start", START],
+    ["the Old Town", OLD_TOWN],
+    ["the footbridge of podzamcze-2-0", PODZAMCZE],
+    ["north of the quay's west edge", WEST_OF_QUAY],
+    ["Nabrzeże", NABRZEZE],
+    ["the quay's east", QUAY],
+  ])("opened round %s, wants nothing more there", async (_, at) => {
+    const { port, asked } = server();
+    try {
+      const held = await openMapTiles(port, at);
+      const stream = new MapTileStream(held, port);
+      expect(held.registry.tilesIn()).toEqual(firstMapTiles(INDEX, at));
+      expect(held.registry.toEnter(at.x, at.z)).toEqual([]);
+      expect(held.traffic.toEnter(at.x, at.z, held.registry.wanted(at.x, at.z))).toEqual([]);
+      expect([stream.missing(at), stream.ready(at)]).toEqual([[], true]);
+      asked.length = 0;
+      stream.pump(at);
+      await stream.bring(at);
+      expect(asked).toEqual([]);
+    } finally {
+      restore();
+    }
+  });
+
+  it("holds a point's content only with every tile its tile reads", async () => {
+    const { port } = server();
+    try {
+      const { registry } = await openMapTiles(port, WEST_OF_QUAY);
+      const centre = (tile: string) => {
+        const b = INDEX.tiles.find((t) => t.id === tile)!.chunks[0]!.bounds;
+        return [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2] as const;
+      };
+      // 1_-1 is in, read by 2_0, but reads Krakowskie's middle, which is not.
+      expect(["1_-1", "2_0", "9_0"].map((id) => registry.has(id))).toEqual([true, true, true]);
+      expect(["1_-1", "2_0", "9_0"].map((id) => registry.holds(...centre(id)))).toEqual([false, true, true]);
+      expect(registry.holds(START.x, START.z)).toBe(false);
+    } finally {
+      restore();
+    }
+  });
+
+  it("brings in what a point wants, a load's sleepers' tiles with it, and names a tile that did not come", async () => {
+    let down = true;
+    const { port, asked } = server((id, layer) => down && id === "0_0" && layer === "chunks");
+    try {
+      const held = await openMapTiles(port, QUAY);
+      const stream = new MapTileStream(held, port);
+      const sleepers = { ...QUAY, chunks: ["krakowskie-1-0"] };
+      const tile = INDEX.tiles.find((t) => t.chunks.some((c) => c.id === "krakowskie-1-0"))!.id;
+      const want = withContentReach(INDEX, [tile], CONTENT_REACH);
+      expect(stream.missing(sleepers)).toEqual(want);
+      await expect(stream.bring(sleepers)).rejects.toThrow(/map tile 0_0/);
+      expect(stream.missing(sleepers)).toEqual(["0_0"]);
+      down = false;
+      asked.length = 0;
+      await stream.bring(sleepers);
+      expect(asked).toEqual(["0_0.chunks", "0_0.props"]);
+      expect([stream.ready(sleepers), stream.error]).toEqual([true, null]);
+      expect(held.registry.tilesIn()).toEqual(INDEX.tiles.map((t) => t.id).filter((id) => firstMapTiles(INDEX, QUAY).includes(id) || want.includes(id)));
+    } finally {
+      restore();
     }
   });
 });

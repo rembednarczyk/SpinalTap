@@ -51,6 +51,9 @@ export const pl = {
   "pause.credits": "Autorzy",
   // Loading screen (ADR-0057).
   "loading.heading": "Wczytywanie",
+  "loading.stage.tiles": "Mapa",
+  "loading.failed": "Nie wczytała się mapa wokół ciebie (kafle {tiles}).",
+  "loading.retry": "Spróbuj ponownie",
   "loading.stage.models": "Postacie i broń",
   "loading.stage.cityKit": "Zestaw miasta",
   "loading.stage.city": "Ulice wokół ciebie",

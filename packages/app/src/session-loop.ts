@@ -4,6 +4,7 @@ import { type UiStore, patchUi } from "@seki/ui";
 import type { Controllers } from "./controllers/compose";
 import { isCalm } from "./controllers/hud-sync";
 import type { SessionScreen } from "./session-screen";
+import type { SessionTiles, TilesAt } from "./session-deps";
 
 export interface SessionLoopDeps {
   readonly ui: UiStore;
@@ -11,6 +12,8 @@ export interface SessionLoopDeps {
   readonly sim: () => Simulation;
   readonly controllers: () => Controllers;
   readonly screen: SessionScreen;
+  /** The map's tiles streamed round the player (ADR-0115 B3c6d3); the whole city without. */
+  readonly tiles?: SessionTiles;
 }
 
 /**
@@ -22,7 +25,7 @@ export class SessionLoop {
 
   step(input: InputFrame): void {
     const { screen, ui } = this.deps;
-    if (!screen.running) return;
+    if (!screen.running || this.holding()) return;
     const c = this.deps.controllers();
     const frame = screen.inControl ? c.hack.withTouchScan(input) : EMPTY_INPUT;
     // The interact key on a takedown's target or a body is a command for this very step (ADR-0065).
@@ -42,9 +45,28 @@ export class SessionLoop {
     const c = this.deps.controllers();
     c.character.renderPreview();
     const simulation = this.deps.sim();
-    this.deps.renderSync.sync(simulation.world, alpha, simulation.streamer.streamedOut, simulation.domain, simulation.session.takedown, simulation.session.passenger);
+    const at = this.focus();
+    if (at) this.deps.tiles?.pump(at);
+    // The picture holds while the tiles round her come in: the scenery would read the chunks of those not in yet.
+    if (!this.holding()) this.deps.renderSync.sync(simulation.world, alpha, simulation.streamer.streamedOut, simulation.domain, simulation.session.takedown, simulation.session.passenger);
     c.weather.frame();
     c.hud.frame();
+  }
+
+  /** Where the game wants its tiles: the player, or on a metro ride the destination's platform she rides to (as the scenery). */
+  private focus(): TilesAt | null {
+    const simulation = this.deps.sim();
+    return simulation.player()?.position ?? simulation.session.passenger?.position ?? null;
+  }
+
+  /**
+   * The game holds while a tile wanted round her is not in (ADR-0115 B3c6d3; World Partition's "block on slow
+   * streaming"): no step and no scenery read a chunk whose tile is on its way, and the next frame asks again.
+   */
+  private holding(): boolean {
+    const tiles = this.deps.tiles;
+    const at = tiles ? this.focus() : null;
+    return at !== null && !tiles!.ready(at);
   }
 
   syncHud(): void {

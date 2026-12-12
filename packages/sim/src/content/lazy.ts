@@ -1,4 +1,5 @@
 import type { GroundPoint, Vec3 } from "@seki/core";
+import { hasLublinTables, lublinTables } from "./lublin/tile-slot";
 
 /**
  * Content computed on first use, not when its module loads (ADR-0114 E1b). Pattern: Lazy Load
@@ -176,11 +177,24 @@ interface PointState {
   readonly anchor: GroundPoint;
   compute: (() => Vec3) | undefined;
   value: Vec3 | undefined;
+  /** A place's `x` and `z` alone (`lazyPlace`): read without its height. */
+  readonly place?: () => GroundPoint;
 }
 type Held = Vec3 & { readonly [POINT]: PointState };
 
+/**
+ * Fails a first read over a tile in whose row is not (ADR-0115 B3c6d3, k1639): the content of a tile reads the tiles
+ * of its `CONTENT_REACH` row, so a height is never made, and kept, over what is not there. Over a tile not in, the
+ * ghosts fail any read of its content (a point of W-3, baked off the tiles, reads none).
+ */
+const tilesIn = (anchor: GroundPoint): void => {
+  const missing = hasLublinTables() ? lublinTables().missing?.(anchor.x, anchor.z) : null;
+  if (missing) throw new Error(`point (${anchor.x}, ${anchor.z}): its tiles are not loaded, its height read (map tile ${missing})`);
+};
+
 const valueOf = (s: PointState): Vec3 => {
   if (s.value === undefined) {
+    tilesIn(s.anchor);
     s.value = s.compute!();
     s.compute = undefined;
   }
@@ -197,9 +211,19 @@ const coord = (k: keyof Vec3): PropertyDescriptor => ({
 const X = coord("x");
 const Y = coord("y");
 const Z = coord("z");
+/** A place's coordinate across the plan (`lazyPlace`): its place alone, not its height, until the height is read. */
+const across = (k: "x" | "z"): PropertyDescriptor => ({
+  enumerable: true,
+  get(this: Held) {
+    const s = this[POINT];
+    return s.value === undefined ? s.place!()[k] : s.value[k];
+  },
+});
+const PX = across("x");
+const PZ = across("z");
 
-const holding = (p: object, anchor: GroundPoint, compute: () => Vec3): Vec3 => {
-  Object.defineProperty(p, POINT, { value: { anchor: { x: anchor.x, z: anchor.z }, compute, value: undefined } satisfies PointState });
+const holding = (p: object, anchor: GroundPoint, compute: () => Vec3, place?: () => GroundPoint): Vec3 => {
+  Object.defineProperty(p, POINT, { value: (place ? { anchor: { x: anchor.x, z: anchor.z }, compute, value: undefined, place } : { anchor: { x: anchor.x, z: anchor.z }, compute, value: undefined }) satisfies PointState });
   return p as Vec3;
 };
 
@@ -217,6 +241,25 @@ export const lazyPoint = (anchor: GroundPoint, compute: () => Vec3): Vec3 => hol
 /** A point at (x, z) whose height is computed on its first read (as `lazyPoint`): reading its `x` and `z` computes nothing. */
 export const lazyHeight = (x: number, z: number, height: () => number): Vec3 =>
   holding(Object.defineProperties({}, { x: { value: x, enumerable: true }, y: Y, z: { value: z, enumerable: true } }), { x, z }, () => ({ x, y: height(), z }));
+
+/**
+ * A `lazyPoint` whose height is computed apart from its place (ADR-0115 B3c6d1e step 5): reading its `x` and `z`
+ * computes `place` alone (the walls), its `y` then `height` of the place (the terrain). A reader of a place's footprint
+ * (which chunk it stands in, whether it is near a seat) so reads no terrain, and the terrain it would read is the chunk's
+ * under the place, made whole with what it takes of the chunks touching it. Same values as a `lazyPoint` of both.
+ */
+export const lazyPlace = <P extends GroundPoint>(anchor: GroundPoint, place: () => P, height: (p: P) => number): Vec3 => {
+  const at = lazy(place);
+  return holding(
+    Object.defineProperties({}, { x: PX, y: Y, z: PZ }),
+    anchor,
+    () => {
+      const p = at();
+      return { x: p.x, y: height(p), z: p.z };
+    },
+    at,
+  );
+};
 
 /** The point a lazy point was asked for; any other point is its own. Reads nothing of the map. */
 export const pointAnchor = (p: GroundPoint): GroundPoint => (p as Partial<Held>)[POINT]?.anchor ?? p;

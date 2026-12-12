@@ -2,6 +2,7 @@ import type { BlockSkin, BlockStyle, EnemyTypeId, FactionId, BlockFront, Territo
 import type { DoorLock, HideKind, Interactable, LadderDef } from "../world/components";
 import type { PrismDef } from "../world/prism";
 import type { Presence } from "../world/presence";
+import { lazyHeight } from "./lazy";
 
 /** Shared vocabulary of the content tables. Coordinates: Y up, +Z north, yaw 0 faces +Z. */
 export interface StaticProp {
@@ -374,6 +375,20 @@ export const placeProp = (d: Placement, p: StaticProp): StaticProp => {
 };
 
 export const placeProps = (d: Placement, props: readonly StaticProp[]): StaticProp[] => props.map((p) => placeProp(d, p));
+
+/**
+ * Props of a set piece placed at `d` whose centres' heights are read on first use (ADR-0115 B3c6d1e step 6): the view and
+ * the centre's x and z at once, placed at d's x and z (the plan's, no terrain), the height as `height` gives it of the prop
+ * placed whole (`placeProp`, then whatever puts it on the ground), so the very number the eager build gave. A scene grouped
+ * by its props' chunks so reads no terrain, and a chunk's props read the terrain under them alone. Pattern: Virtual Proxy
+ * (GoF) for Lazy Load (PoEAA), per coordinate as `lazyPlace`. A moving part is placed with its height, so none is taken.
+ */
+export const placedLater = (d: Placement, props: readonly StaticProp[], height: (placed: StaticProp) => number = (q) => q.center.y): StaticProp[] =>
+  props.map((p) => {
+    if (p.mechanism) throw new Error("placedLater: a prop with a moving part is placed with its height (placeProps)");
+    const flat = placeProp({ x: d.x, y: 0, z: d.z }, p);
+    return { ...flat, center: lazyHeight(flat.center.x, flat.center.z, () => height(placeProp(d, p))) };
+  });
 
 /** A level graph of a set piece in the world. */
 export const placeNav = (d: Placement, g: NavGraph): NavGraph => ({

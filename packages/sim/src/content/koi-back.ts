@@ -57,14 +57,18 @@ const detail = (key: string, at: { x: number; z: number; yaw: number }, up = 0, 
 
 const clutter = (shape: number, x: number, z: number, yaw: number): StreetPropItem => ({ prop: "clutter", x, y: surfaceY(x, z), z, yaw, variant: shape });
 
-/** A block standing on the ground under its middle (its view the model's, `scenery`), solid where it stops a body. */
-const standing = (p: StaticProp): StaticProp => ({ ...p, center: { ...p.center, y: p.center.y + groundY(p.center.x, p.center.z) } });
+/**
+ * A block standing on the ground under its middle (its view the model's, `scenery`), solid where it stops a body: its height
+ * read on first use (ADR-0115 B3c6d1e step 6), as every height of the yard's props, so M0's scene, which holds them, is
+ * grouped by chunk without the terrain.
+ */
+const standing = (p: StaticProp): StaticProp => ({ ...p, center: lazyHeight(p.center.x, p.center.z, () => p.center.y + groundY(p.center.x, p.center.z)) });
 const drawnBlock = (x: number, z: number, w: number, h: number, d: number): StaticProp => ({ ...standing(crate(x, z, w, h, d)), scenery: true });
 
 /** A round thing's solid: an upright octagon of radius `r` and height `h`, drawn by its model. */
 const drawnRound = (x: number, z: number, r: number, h: number): StaticProp => {
   const points = Array.from({ length: 8 }, (_, k) => ({ x: r * Math.cos((k * Math.PI) / 4), z: r * Math.sin((k * Math.PI) / 4) }));
-  return { center: v(x, groundY(x, z) + h / 2, z), view: { kind: "block", size: v(2 * r, h, 2 * r), material: "metal" }, solid: true, prisms: [{ points, bottom: -h / 2, top: h / 2 }], scenery: true };
+  return { center: lazyHeight(x, z, () => groundY(x, z) + h / 2), view: { kind: "block", size: v(2 * r, h, 2 * r), material: "metal" }, solid: true, prisms: [{ points, bottom: -h / 2, top: h / 2 }], scenery: true };
 };
 
 /** Where things stand: the door's bulkhead, the extract, the smoke, the meters, the empties, the downpipe. */
@@ -90,10 +94,16 @@ const across = (at: { x: number; z: number; yaw: number }, x: number, z: number)
   return { x: at.x + x * c + z * s, z: at.z - x * s + z * c };
 };
 
-/** A point of a thing's own frame in the world, `up` over the ground under the thing. */
+/** A point of a thing's own frame in the world, `up` over the ground under the thing (its height read on first use). */
 const local = (at: { x: number; z: number; yaw: number }, x: number, z: number, up = 0): Vec3 => {
   const p = across(at, x, z);
-  return { x: p.x, y: groundY(at.x, at.z) + up, z: p.z };
+  return lazyHeight(p.x, p.z, () => groundY(at.x, at.z) + up);
+};
+
+/** The bulkhead's light over the back door: on the door's floor, not the ground (x, y, z, as the point of `local` it was). */
+const overDoor = (): Vec3 => {
+  const p = across(DOOR, 0, 0.075);
+  return { x: p.x, y: KOI_BACK_DOOR.at.y + 2.55, z: p.z };
 };
 
 /** The steam of the kitchen's extract: in front of its fan's grille (`STEAM_VENTS`); its height read on first use. */
@@ -152,7 +162,7 @@ export const KOI_BACK_PROPS: readonly StaticProp[] = lazyArray(() => [
   drawnRound(KEG.x, KEG.z, 0.21, 0.66),
   drawnRound(BANK.x, BANK.z, 0.75, 1.6),
   drawnBlock(SCOOTER.x, SCOOTER.z, 1.85, 1.25, 0.72),
-  light({ ...local(DOOR, 0, 0.075), y: KOI_BACK_DOOR.at.y + 2.55 }, v(0.18, 0.12, 0.02), "#ffc35a", "z-"),
+  light(overDoor(), v(0.18, 0.12, 0.02), "#ffc35a", "z-"),
   light(local(LANTERN, 0, 0.495, 2.95), v(0.02, 0.3, 0.16), "#ffb45e", "x-"),
   light(local(BATTEN, 0, 0.085, 2.6), v(0.02, 0.09, 1.2), "#cfe4ff", "x-"),
 ]);

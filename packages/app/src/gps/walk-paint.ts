@@ -42,7 +42,7 @@ const COST: Readonly<Record<GroundSurface, number>> = {
 const SOLID_SIDE = 2;
 const SOLID_HEIGHT = 1.5;
 /** A shape this far off the window (m) writes nothing in it: a body's radius and a cell. */
-const TOUCH = BODY_RADIUS + CELL;
+export const TOUCH = BODY_RADIUS + CELL;
 
 /** A box on the ground, world metres. */
 interface Rect {
@@ -96,7 +96,7 @@ interface SolidPart {
  * it takes (T1 3.12). Dear, not blocked: blocking the middles shut off 336 cells of yards behind a lamp
  * post or a planter in a gap one cell wide.
  */
-const solidParts = (props: readonly (readonly [StaticProp, string])[]): SolidPart[] => {
+export const solidParts = (props: readonly (readonly [StaticProp, string])[]): SolidPart[] => {
   const out: SolidPart[] = [];
   for (const [prop, chunk] of props) {
     if (!prop.solid || prop.interior) continue;
@@ -128,6 +128,12 @@ const solidParts = (props: readonly (readonly [StaticProp, string])[]): SolidPar
   return out;
 };
 
+/** The map's chunks the paint of a window reads (those reaching into it within `PAINT_REACH`), in the map's order. */
+export const chunksPainted = (source: WalkSource, g: WalkGrid, win: CellWindow): readonly LublinChunkData[] => {
+  const box = boxOf(g, win);
+  return source.map.filter((c) => reaches(c.bounds, box, PAINT_REACH));
+};
+
 /** Paints windows of a grid from `source`; the solids' parts of a chunk are made the first time a window needs them, and kept. */
 export const walkPainter = (source: WalkSource) => {
   const parts = new Map<ChunkDef, readonly SolidPart[]>();
@@ -137,8 +143,21 @@ export const walkPainter = (source: WalkSource) => {
     if (!own) parts.set(c, (own = solidParts([...c.props, ...(c.street ?? []), ...(c.rooms ?? [])].map((p) => [p, c.id] as const))));
     return own;
   };
-  let entrances: readonly SolidPart[] | null = null;
-  const entranceParts = () => (entrances ??= solidParts(source.entrances.flatMap((e) => e.props.map((p) => [p, e.chunk] as const))));
+  /**
+   * The metro's entrances whose chunk reaches into the window, each one's solids made the first time a window needs
+   * them, and kept (ADR-0115 B3c6d3): an entrance's parts lie within `PAINT_REACH` of its chunk (a test holds it), so
+   * a window far from it reads nothing of it, its height on the ground of a tile not loaded neither.
+   */
+  const entrancePartsOf = new Map<object, readonly SolidPart[]>();
+  const bounds = new Map(source.map.map((c) => [c.id, c.bounds] as const));
+  const entranceParts = (box: Box): SolidPart[] =>
+    source.entrances
+      .filter((e) => reaches(bounds.get(e.chunk)!, box, PAINT_REACH))
+      .flatMap((e) => {
+        let own = entrancePartsOf.get(e);
+        if (!own) entrancePartsOf.set(e, (own = solidParts(e.props.map((p) => [p, e.chunk] as const))));
+        return own;
+      });
 
   /** The map's ground: each chunk's plate open, then its surfaces, water first so a bridge's deck lies over it. */
   const paintGround = (g: WalkGrid, win: CellWindow, box: Box, chunks: readonly LublinChunkData[]): void => {
@@ -174,7 +193,7 @@ export const walkPainter = (source: WalkSource) => {
 
   /** The game's solids of the chunks reaching into the window, then the metro's entrances'. */
   const paintSolids = (g: WalkGrid, win: CellWindow, box: Box, chunks: readonly ChunkDef[], block: (i: number) => void, crowd: (i: number, covered: boolean) => void): void => {
-    for (const part of [...chunks.flatMap(partsOf), ...entranceParts()]) {
+    for (const part of [...chunks.flatMap(partsOf), ...entranceParts(box)]) {
       if (!reaches(part.box, box, TOUCH)) continue;
       if (part.big) fillPolygon(g, part.flat, block, win);
       else touchPolygon(g, part.points, BODY_RADIUS, crowd, win);
