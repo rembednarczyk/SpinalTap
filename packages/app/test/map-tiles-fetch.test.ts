@@ -95,7 +95,7 @@ describe("the game's map tile port (ADR-0114 E1a)", () => {
     const [before, trafficBefore] = [holder[slot], holder[trafficSlot]];
     try {
       const { traffic } = await installMapTilesAsync(fetchTilePort("map/", get));
-      expect(holder[slot]).toEqual({ chunks: [chunk], props: { "a-0-0": { bench: [1, 0, 2, 0, 0] } }, map: [{ id: "a-0-0", district: "targ", bounds: chunk.bounds, ground: [], buildings: [], streets: [] }], missing: expect.any(Function), holdsChunk: expect.any(Function), entered: expect.any(Function) });
+      expect(holder[slot]).toEqual({ chunks: [chunk], props: { "a-0-0": { bench: [1, 0, 2, 0, 0] } }, map: [{ id: "a-0-0", district: "targ", bounds: chunk.bounds, ground: [], buildings: [], streets: [] }], missing: expect.any(Function), holdsChunk: expect.any(Function), entered: expect.any(Function), left: expect.any(Function) });
       expect(holder[trafficSlot]).toEqual({ net: traffic });
       expect(traffic.has("1_0")).toBe(true);
     } finally {

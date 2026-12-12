@@ -30,6 +30,11 @@ export interface LublinTables {
   readonly holdsChunk?: (id: string) => boolean;
   /** How many tiles came in since the tables were made: a reader that left a chunk out asks `holdsChunk` again when it grows. */
   readonly entered?: () => number;
+  /**
+   * How many tiles left since the tables were made (ADR-0115 B3c8a): a cache by chunk lets go of the chunks whose
+   * content is no longer held (`holdsChunk`) when it grows. None for the whole city: no tile leaves it.
+   */
+  readonly left?: () => number;
 }
 
 const SLOT = Symbol.for("seki.lublin-tables");
