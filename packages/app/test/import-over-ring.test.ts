@@ -11,7 +11,7 @@ import { BRIDGE_DECKS, bridgeDeckAt } from "../../sim/src/content/lublin/decks";
 import { INDEX, NABRZEZE, QUAY, START } from "../../sim/test/fixtures/tile-registry";
 import { GameSession } from "../src/game-session";
 import { diskPort, noteGhostReads, shutRing } from "./fixtures/ring-ghosts";
-import { CITY_BUILD_MS, FakeRender } from "./story-helpers";
+import { CITY_BUILD_MS, FakeRender, nearKaito } from "./story-helpers";
 
 /*
  * The game's modules load over the tiles round the player alone (ADR-0115 B3c5c3b, the curator's condition W6 before
@@ -277,6 +277,37 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     play(s);
     expect(reads).toEqual([]);
     expect(worldOf(s)).toEqual(world);
+  });
+
+  it("takes Kaito's job at the start, and loads that game at the quay, reading no chunk off their tiles (smoke of #1650)", async () => {
+    // Once the street knows her, each step looks for the board's crimes in reach, in every district.
+    const { s, ui, stream, reads } = await overStart();
+    const [x, z, yaw] = nearKaito(s);
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = { x, y: s.sim.streamer.ground.heightAt(x, z), z };
+    p.yaw = p.prevYaw = yaw;
+    s.step(EMPTY_INPUT);
+    s.step({ ...EMPTY_INPUT, interact: true });
+    for (let guard = 0; guard < 10 && !ui.getState().dialogue?.ended; guard++) s.intents.choose(0);
+    s.intents.closeDialogue();
+    play(s);
+    expect(ui.getState().objective).toContain("Hebi courier");
+    expect(reads).toEqual([]);
+    p.position = p.prevPosition = { x: QUAY.x, y: 0, z: QUAY.z };
+    s.step(EMPTY_INPUT);
+    s.render(0);
+    await vi.waitFor(() => expect(stream.ready(QUAY)).toBe(true));
+    s.step(EMPTY_INPUT);
+    const port = diskPort();
+    const held = await openMapTiles(port, QUAY);
+    const atQuay = noteGhostReads(held.registry);
+    vi.resetModules();
+    const { GameSession: Over } = await import("../src/game-session");
+    const loaded = new Over({ ...deps(), tiles: new MapTileStream(held, port) });
+    loaded.restore(s.saves.snapshot());
+    await vi.waitFor(() => expect(loaded.screen).toBe("playing"));
+    play(loaded);
+    expect(atQuay).toEqual([]);
   });
 
   it("asks again for a tile that would not come in the game, ever later, then names it with the way to the title (U1)", async () => {
