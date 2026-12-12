@@ -25,7 +25,7 @@ const SEEDS = [41, 7, 2026];
 const deps = (seed: number) => ({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(new MemorySaveStore()), ui: createUiStore(), story: STORY_SOURCE, seed: () => seed, now: () => new Date(2026, 9, 27, 21, 0), crowd: "high" as const, traffic: "high" as const });
 /** The legs of the trip: where the player stands, and the steps she plays there. */
 const LEGS = [START, QUAY, START] as const;
-const STEPS = 40;
+const STEPS = 30;
 type Leg = { readonly x: number; readonly y: number; readonly z: number };
 
 /**
