@@ -3239,6 +3239,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: packages/sim/test (G-1209 r2) na gałęzi fix/g1254-highestin
 - Przyczyna i poprawka (c2f8ea83): auto już na kołach (zawieszone na podłodze) bez miejsca, gdzie stoi cała podłoga, dostawało obrót na miejsce z luźnej miary rzędów (rowsUnder), czyli tam, gdzie już stało. Teraz auto na kołach (up >= UPRIGHT) jest obracane tylko na miejsce, gdzie stoi cała podłoga (floorUnder); bez takiego miejsca turnFor zwraca STAYS i auto od razu się poddaje (nieprowadzone zasypia, prowadzone szuka znowu po odczekaniu). G-1209 r2: 4/4/3 -> 0 obrotów; auto zrzucone na dach na pole: 3-4 -> 1; zamknięte murkiem i płotem na grzbiecie: 1-2 -> 0. Testy: vehicle-high-centred (pole: na dachu, nieprowadzone), vehicle-righting-solids (hemmed). Złoty hash bez zmian.
 - Runda 3 (v1681, 12.12): miejsce obrotu z gruntem pod najniższym kołem (`standsAt`), pole 1,2 m: obroty w miejscu 46 -> 0, test `vehicle-high-centred` (1,2 m). Auto z kierowcą na polu bez wolnego miejsca stoi 18/18 (main 9-13/18 utknięte <2 m, ruch przez podłogę w bloczkach i obroty w miejscu); decyzja o wyjściu z utknięcia u orkiestratora.
+- Decyzja użytkownika 12.12: wyjście z utknięcia na polu bez wolnego miejsca wydzielone do G-1267; E1 idzie z poprawką rundy 3.
 
 ### G-1264 Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - Ważność: S4 · Zasięg: 247 odciętych obszarów siatki marszu, 26 o powierzchni co najmniej 400 m²
@@ -3259,6 +3260,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda lica v1668 (stopień 2 m, v 15-35 m/s, skos 0-0,3): narożniki dachu w licu najwyżej 5 cm
+
+### G-1267 Auto z kierowcą na polu gęstych bloczków bez wolnego miejsca nie wyjeżdża
+- Ważność: S3 · Zasięg: auta prowadzone na polu bloczków bez miejsca z kołami na gruncie i wolną podłogą (siatka 1,2 m, bloczki 0,3×0,4 m; pole 1,5 m, bloczki 0,35 m)
+- Opis: Wydzielone z E1 ADR-0120 decyzją użytkownika 12.12 (v1681, warunek 3). Po E1 (G-1254, G-1263) podłoga nie wchodzi w bloczki, a obrót nie stawia auta drugi raz w tym samym miejscu, więc auto z kierowcą na polu bez wolnego miejsca stoi: 18/18 utknięte (<2 m). Na main 12-13/18, a te, które ruszają, ruszają tylko przez podłogę w bloczkach albo obroty w miejscu. Warianty rundy 3 (koła podnoszą auto, średnia z kół, zasięg 10-20 m po STAYS) nie pomagają albo przywracają G-1263. Kierunek: ratunek dla auta z kierowcą, np. obrót z podniesionym torem albo wyjazd po wierzchach bloczków. Raport: g1254-e1-r3-raport.md.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: sonda pól z rundy 3 E1 (g1263r3): pole 1,2 m i 1,5 m, 18 przebiegów: utknięte <2 m najwyżej jak na main, 0 obrotów w miejscu
+
+### G-1268 Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
+- Ważność: S4 · Zasięg: auto zrzucone przodem z 1,5-2,5 m na płaski grunt
+- Opis: Znalezisko poboczne rundy 3 E1 ADR-0120 (12.12): auto kończy 4-20 m za punktem startu na płaskim gruncie, także na gałęzi przed rundą 3 (defefdd0). Na main nie sprawdzone. Do zbadania: odbicie po zderzeniu przodem i tarcie po lądowaniu.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: zrzut przodem z 1,5-2,5 m na płaski grunt: przesunięcie najwyżej ok. 1 m (próg do ustalenia przy naprawie)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
