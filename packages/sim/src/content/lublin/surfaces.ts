@@ -1,6 +1,7 @@
 import { type GroundSurface, SURFACE_LIFT, pointInPairRingEvenOdd } from "@seki/core";
 import { perChunk } from "./chunk-reach";
 import { MAP_REACH } from "./map-chunks";
+import { TileMemo } from "./tile-memo";
 
 /**
  * The map's paved surfaces (ADR-0050): the pieces of ground the chunks lay, found under a point,
@@ -41,15 +42,17 @@ const SLACK = 0.01;
  * each chunk's), made when the cell is first asked for from the chunks whose bounds meet it
  * (ADR-0115 B3b): `at` gives those whose box holds a point, as a `SpatialHash` over the whole map did.
  */
-const CELLS = new Map<number, readonly Area[]>();
+const CELLS = new TileMemo<number, readonly Area[]>();
 const cellAt = (x: number, z: number): readonly Area[] => {
   const [cx, cz] = [Math.floor(x / CELL), Math.floor(z / CELL)];
   const key = (cx + 32768) * 65536 + (cz + 32768);
   let found = CELLS.get(key);
   if (!found) {
     const [minX, maxX, minZ, maxZ] = [cx * CELL, (cx + 1) * CELL, cz * CELL, (cz + 1) * CELL];
-    found = MAP_REACH.near({ minX, maxX, minZ, maxZ }, SLACK).flatMap((c) => areasOf(c).filter((a) => a.minX <= maxX && a.maxX >= minX && a.minZ <= maxZ && a.maxZ >= minZ));
-    CELLS.set(key, found);
+    const chunks = MAP_REACH.near({ minX, maxX, minZ, maxZ }, SLACK);
+    found = chunks.flatMap((c) => areasOf(c).filter((a) => a.minX <= maxX && a.maxX >= minX && a.minZ <= maxZ && a.maxZ >= minZ));
+    // Gone once one of the chunks it read is no longer held (ADR-0115 B3c8b).
+    CELLS.set(key, found, chunks);
   }
   return found;
 };

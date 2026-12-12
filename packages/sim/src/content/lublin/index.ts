@@ -142,6 +142,8 @@ export const LUBLIN_STREET_PROPS: Readonly<Record<string, readonly StreetPropIte
     const site = SITE_PIECES.get(id);
     return site ? [...(own ?? []), ...site] : own;
   },
+  // A chunk's furniture goes with its row once its content is no longer held (ADR-0115 B3c8b).
+  true,
 );
 
 /** The `street-props` view of a chunk, positioned at the world origin; empty for an unknown chunk. */

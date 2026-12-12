@@ -1,0 +1,40 @@
+import { tilesLeftCheck } from "./tile-slot";
+
+/** The chunks a kept value was made of: those whose content it read, its own CONTENT_REACH rows covering the rest. */
+export type MadeOf = readonly { readonly id: string }[];
+
+/**
+ * A cache over the map tiles' content (ADR-0115 B3c8b): each value kept with the chunks it was made of, let go once one
+ * of them is no longer held (`tilesLeftCheck`: its tile, or a tile its content reads, left), and every value under other
+ * tables. For the caches by a cell of the plan, by a lot or by a chunk's id, whose values read one chunk or several; a
+ * cache by a chunk's object is `perChunk`. A value is kept only once made (`set` after the computation), so one that
+ * fails keeps nothing. Pattern: cache with its dependencies (a build system's depfile, as `CONTENT_REACH` is), each
+ * entry invalidated when one of them goes.
+ */
+export class TileMemo<K, V> {
+  private readonly entries = new Map<K, { readonly value: V; readonly madeOf: MadeOf }>();
+  private readonly check = tilesLeftCheck((held) => {
+    if (!held) return this.entries.clear();
+    for (const [k, e] of this.entries) if (!e.madeOf.every((c) => held(c.id))) this.entries.delete(k);
+  });
+
+  /** The value kept by `key`, if any (after letting go of those whose chunks are no longer held). */
+  get(key: K): V | undefined {
+    this.check();
+    return this.entries.get(key)?.value;
+  }
+
+  /** Keeps `value` by `key`, made of the chunks `madeOf`. */
+  set(key: K, value: V, madeOf: MadeOf): void {
+    this.entries.set(key, { value, madeOf });
+  }
+
+  /** How many values are kept, after letting go of those whose chunks are no longer held (for the tests). */
+  kept(): number {
+    this.check();
+    return this.entries.size;
+  }
+}
+
+/** A chunk's id as what a value of its alone is made of. */
+export const ownChunk = (id: string): MadeOf => [{ id }];

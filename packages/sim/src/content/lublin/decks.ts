@@ -5,6 +5,7 @@ import { lazyMap } from "../lazy";
 import { type Box, boxOfPairs } from "./chunk-reach";
 import { MAP_CHUNKS, MAP_REACH, rawHeight } from "./map-chunks";
 import { LISTED_OVERHANG, deckHeights, decksNear, ownFlightsNear } from "./terrain-items";
+import { TileMemo } from "./tile-memo";
 import type { FlatPoints, LublinChunkData, LublinFlightData, LublinGroundData } from "./types";
 
 /**
@@ -196,12 +197,14 @@ export interface DeckSource {
 /**
  * The ground over the bridges' decks and the flights hung off them (ADR-0053, G-255, G-274), from a source of the
  * bridges' decks. Everything per flight, per piece and per cell of the lookup is computed once, nothing kept when it
- * fails (k1498). Pattern: Strategy (GoF) for the source; the game's one instance is below.
+ * fails (k1498). Pattern: Strategy (GoF) for the source; the game's one instance is below. What it keeps of a tile goes
+ * with it (ADR-0115 B3c8b): per flight and per piece by the tile's own objects (a tile back in brings new ones), per
+ * cell once a chunk it read is no longer held.
  */
 export class DeckGround {
-  private readonly parts = new Map<LublinFlightData, FlightParts>();
-  private readonly pieces = new Map<LublinGroundData, readonly GroundDeck[]>();
-  private readonly around = new Map<number, Around>();
+  private readonly parts = new WeakMap<LublinFlightData, FlightParts>();
+  private readonly pieces = new WeakMap<LublinGroundData, readonly GroundDeck[]>();
+  private readonly around = new TileMemo<number, Around>();
   constructor(private readonly source: DeckSource) {}
 
   /** Per flight a chunk lists first (ADR-0115 B3b; B3c6d1e: per flight, so the flights near a place read the map round them alone). */
@@ -267,7 +270,8 @@ export class DeckGround {
       const near = this.flightsNear(box);
       const flights = near.flatMap((f) => f.decks.filter(meets));
       found = { bridges, flights, ground: [...bridges, ...flights], tops: near.flatMap((f) => f.tops.filter(meets)) };
-      this.around.set(key, found);
+      // Made of the chunks near the cell it read, the flights' farther reach holding the bridges' (B3c8b).
+      this.around.set(key, found, MAP_REACH.near(box, FLIGHT_REACH));
     }
     return found;
   }
@@ -305,13 +309,13 @@ const GAME = new DeckGround({ bridges: (box) => decksNear(box, 0), heights: deck
 export const bridgePieces = (outline: FlatPoints): GroundPoint[][] => GAME.bridgePieces(outline);
 const IDS = MAP_CHUNKS.map((c) => c.id);
 const chunkOf = (id: string): LublinChunkData => MAP_CHUNKS.find((c) => c.id === id)!;
-export const BRIDGE_DECKS: ReadonlyMap<string, readonly GroundDeck[]> = lazyMap(IDS, (id) => GAME.bridgeDecksOf(chunkOf(id)));
+export const BRIDGE_DECKS: ReadonlyMap<string, readonly GroundDeck[]> = lazyMap(IDS, (id) => GAME.bridgeDecksOf(chunkOf(id)), true);
 
 /** The ground's decks of the map by chunk: its bridges' pieces and the flights hung off them that reach into it (G-255). */
 export const GROUND_DECKS: ReadonlyMap<string, readonly GroundDeck[]> = lazyMap(IDS, (id) => {
   const c = chunkOf(id);
   return [...BRIDGE_DECKS.get(id)!, ...GAME.flightsNear(c.bounds).flatMap((f) => f.decks.filter((d) => touches(d.box, c.bounds)))];
-});
+}, true);
 export const bridgeDeckAt = (x: number, z: number): number | null => GAME.bridgeDeckAt(x, z);
 export const deckGroundAt = (x: number, z: number, terrain: number): number => GAME.deckGroundAt(x, z, terrain);
 export const flightTopAt = (x: number, z: number): GroundDeck | null => GAME.flightTopAt(x, z);

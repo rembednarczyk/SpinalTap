@@ -32,7 +32,8 @@ export interface LublinTables {
   readonly entered?: () => number;
   /**
    * How many tiles left since the tables were made (ADR-0115 B3c8a): a cache by chunk lets go of the chunks whose
-   * content is no longer held (`holdsChunk`) when it grows. None for the whole city: no tile leaves it.
+   * content is no longer held (`holdsChunk`) when it grows (`tilesLeftCheck`). The registry always gives it, 0 for the
+   * whole city, which lets no tile go; a test's or a tool's own tables may leave it out, which counts as 0.
    */
   readonly left?: () => number;
 }
@@ -59,4 +60,32 @@ export const lublinTables = (): LublinTables => {
   const t = (globalThis as Holder)[SLOT];
   if (!t) throw new Error("Lublin's map tiles are not installed (ADR-0114): the game installs them in boot.ts, tests and tools import tools/osm-import/src/tiles-install.ts first");
   return t;
+};
+
+/** Whether a chunk's content is still held: what a cache over the tiles keeps a value by. */
+export type ChunkHeld = (id: string) => boolean;
+const ALL_HELD: ChunkHeld = () => true;
+
+/**
+ * The check a cache over the map tiles' content runs before each use (ADR-0115 B3c8b): when tiles left since its last
+ * check (`LublinTables.left` grew), `drop` is told which chunks' content is still held (`holdsChunk`, the tile with the
+ * tiles of its `CONTENT_REACH` row, so a chunk that read a tile gone goes too) and lets go of what it kept of the
+ * others; when the tables are others than at its last check (`setLublinTables`: a test's or a tool's own city), it is
+ * told none (`null`) and lets go of everything. The counter is read from the tables in the slot at every check, never bound at the first (v1663):
+ * a cache made under one city's tables and used under another's still sees the other's tiles leave.
+ * Pattern: cache invalidation by a version counter, polled (as `entered` for the renderer's readers).
+ */
+export const tilesLeftCheck = (drop: (held: ChunkHeld | null) => void): (() => void) => {
+  let tables: LublinTables | undefined;
+  let seen = 0;
+  return () => {
+    const t = (globalThis as Holder)[SLOT];
+    const n = t?.left?.() ?? 0;
+    if (t === tables && n === seen) return;
+    const swapped = t !== tables && tables !== undefined;
+    tables = t;
+    seen = n;
+    if (swapped) drop(null);
+    else if (n !== 0) drop(t?.holdsChunk ?? ALL_HELD);
+  };
 };
