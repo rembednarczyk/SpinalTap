@@ -180,7 +180,7 @@ Każdy etap to osobna gałąź i PR (decyzja 12.12, pkt 3): test przyjęcia, kt�
 
 ### E3. G-1225 (wariant a)
 
-- `pnpm merge:main` na `fix/g1225-kolo-na-krawezniku` po scaleniu E1 i E2. Test przyjęcia G-1225 (mediana trzech ziaren ≤ 0,05 m w 5 s) i G-1209 r2 zielone razem.
+- `git merge origin/main` (z treścią i stopką) na `fix/g1225-kolo-na-krawezniku` po scaleniu E1 i E2. Test przyjęcia G-1225 (mediana trzech ziaren ≤ 0,05 m w 5 s) i G-1209 r2 zielone razem.
 - Kod poza scaleniem tylko wtedy, gdy G-1209 r2 nadal pada. Wtedy zatrzymanie i raport do użytkownika; zmiana ziaren testu jest odrzucona (decyzja 12.12).
 
 ### E4. G-1235: miękki kontakt (D5)
