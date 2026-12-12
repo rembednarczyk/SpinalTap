@@ -587,7 +587,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import (props)
 
 ### G-267 Latarenki pastorałów wchodzą w korony drzew
-- Status: kontrola w main (#1153, lamp-in-crown baza 11: 7 lamp-road, 4 lamp-modern-pole); pastorały ze zgłoszenia już poza koronami; do zrobienia reguła odstępu latarni od korony w generatorze; wcześniej: w PR (29.11, gałąź test/g267-lamp-in-crown): pastorały Placu Litewskiego ze zgłoszenia już poza koronami (0 ze 110); nowa kontrola skanu lamp-in-crown, baza z main 11 (7 lamp-road, 4 lamp-modern-pole na Krakowskim i Podzamczu); poprawka reguły w generatorze zostaje do zrobienia; wcześniej: zgłoszone (2.11, naprawiacz G-264/G-266; widoczne na zrzucie `shots/g264/g266-after-pierzeja-east.png`)
+- Status: częściowo (kontrola w main #1153; do zrobienia reguła odstępu latarni od korony w generatorze); wcześniej: kontrola w main (#1153, lamp-in-crown baza 11: 7 lamp-road, 4 lamp-modern-pole); pastorały ze zgłoszenia już poza koronami; do zrobienia reguła odstępu latarni od korony w generatorze; wcześniej: w PR (29.11, gałąź test/g267-lamp-in-crown): pastorały Placu Litewskiego ze zgłoszenia już poza koronami (0 ze 110); nowa kontrola skanu lamp-in-crown, baza z main 11 (7 lamp-road, 4 lamp-modern-pole na Krakowskim i Podzamczu); poprawka reguły w generatorze zostaje do zrobienia; wcześniej: zgłoszone (2.11, naprawiacz G-264/G-266; widoczne na zrzucie `shots/g264/g266-after-pierzeja-east.png`)
 - Klucze skanu: lamp-in-crown krakowskie-0-1 6,23; lamp-in-crown krakowskie-0-1 -1,71; lamp-in-crown krakowskie-0-1 -13,79; lamp-in-crown krakowskie-0-1 -34,110; lamp-in-crown krakowskie-1-1 86,-7; lamp-in-crown podzamcze-0-1 696,476; lamp-in-crown podzamcze-0-1 708,491; lamp-in-crown podzamcze-0-1 714,524; lamp-in-crown podzamcze-0-2 706,704; lamp-in-crown podzamcze-1-2 867,604; lamp-in-crown podzamcze-2-2 1075,745
 - Ważność: S4 · Zasięg: pastorały przy drzewach na pierzei Placu Litewskiego (m.in. x ≈ −80 i 8) i prawdopodobnie na deptaku; wyższe słupy miały oprawy nad koronami · Koszt: mały
 - Poprawka: reguła odstępu latarni od drzewa w generatorze (latarenka poza bryłą korony) albo przesunięcie latarni wzdłuż linii; kontrola skanu `lamp-in-crown` (punkt latarenki w bryle korony drzewa), baza z main → 0
@@ -1334,7 +1334,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 
 ### G-650 Dwie alejki przy Radziwiłłowskiej bez tras tłumu po G-613
-- Status: odblokowane (12.11: G-655 naprawiony w #437); wcześniej: zablokowane przez G-655 (12.11; kryterium ≥ 1 m od płotu niemożliwe bez osłabienia `walker-on-car-lane`: oś pasa ruchu Radziwiłłowskiej 2,8–3,7 m od płotu, bo jezdnia zachodzi na chodnik; kontrola alejek bez tras liczona dosłownie daje 17, przy 3 największych alejkach chunku 2)
+- Status: zgłoszone (odblokowane 12.11 po naprawie G-655 w #437); wcześniej: odblokowane (12.11: G-655 naprawiony w #437); wcześniej: zablokowane przez G-655 (12.11; kryterium ≥ 1 m od płotu niemożliwe bez osłabienia `walker-on-car-lane`: oś pasa ruchu Radziwiłłowskiej 2,8–3,7 m od płotu, bo jezdnia zachodzi na chodnik; kontrola alejek bez tras liczona dosłownie daje 17, przy 3 największych alejkach chunku 2)
 - Ważność: S4 · Zasięg: po odsunięciu tras od płotów alejki przy w232805994 (x 45–80, z ok. 105, Pałac Lubomirskich, Plac Litewski 3) i w232805996 (x −63…−11, Plac Litewski 5) zostały bez przechodniów, w promieniu 30 m brak trasy; kryterium: trasa ≥ 1 m od płotu, a gdy pętla jest za wąska, jedna linia zamiast zniknięcia; kontrola `footway-alley-unwalked` (alejka powyżej `ALLEY_AREA` bez próbki trasy w 5 m, baza 2)
 - Pakiet właściciela: packages/sim (tłum)
 
@@ -1591,7 +1591,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: brak rekwizytów w strefie wejść Trybunału i innych zabytków Rynku (kontrola skanu dla stref wejść, baza obniżona); zrzut dzienny przed/po
 
 ### G-732 NPC w pozie siedzącej idzie, nogi niewidoczne
-- Status: testy regresji w main (#719, 18.11); nie odtwarza się, czeka na potwierdzenie użytkownika w grze; wcześniej: w PR #719 (18.11, testy regresji; nie odtwarza się na main po #711, czeka na potwierdzenie użytkownika w grze); wcześniej: zgłoszone (12.11, zgłoszenie użytkownika); do zrobienia razem z pozycją backlogu „Animacje ruchu”
+- Status: odłożone (testy regresji w main #719; nie odtwarza się, czeka na potwierdzenie użytkownika w grze); wcześniej: testy regresji w main (#719, 18.11); nie odtwarza się, czeka na potwierdzenie użytkownika w grze; wcześniej: w PR #719 (18.11, testy regresji; nie odtwarza się na main po #711, czeka na potwierdzenie użytkownika w grze); wcześniej: zgłoszone (12.11, zgłoszenie użytkownika); do zrobienia razem z pozycją backlogu „Animacje ruchu”
 - Ważność: S3 · Zasięg: część NPC z modelami przesuwa się w pozie siedzenia (ADR-0040 aktywności, ADR-0058 etap 8 pozy przy ławkach), a nogi nie są widoczne; przypuszczalnie poza aktywności `sit` zostaje po wyjściu z miejsca siedzenia albo ukrycie nóg pod siedziskiem nie jest zdejmowane przy ruchu; to błąd przełączania stanu (siedzi albo idzie), nie brak klipu
 - Pakiet właściciela: packages/engine (`activity-poses.ts`, modele postaci), ewentualnie packages/sim (stan aktywności)
 - Test przyjęcia: test sesji, że postać w ruchu (prędkość > 0) nigdy nie ma pozy `sit` ani ukrytych nóg; przejście siad → wstawanie → chód w kolejności; zrzut przed/po
@@ -3055,6 +3055,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: auto stojące kołami jednej strony na krawężniku 0,3 m (koła 0,1-0,2 m od krawędzi) bez gazu nie przesuwa się w bok o więcej niż 0,05 m w 5 s, trzy ziarna
 - Decyzja użytkownika 12.12 (wariant a): gałąź fix/g1225-kolo-na-krawezniku czeka na G-1254 (podłoga nie widzi bloczka, ADR kontaktu nadwozia); zmiana ziaren G-1209 r2 odrzucona.
+- 12.12: gałąź fix/g1225-kolo-na-krawezniku wypchnięta jako kopia (bez PR); etap E3 ADR-0120 po E4 i E1.
 
 ### G-1228 traffic-asked nie łapie nearCarLane czytającego tylko kafle pod punktem (W5b)
 - Ważność: S4 · Zasięg: test, nie gra
@@ -3075,7 +3076,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1235 Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce 0,6 m przy 20-25 m/s
 - Ważność: S3 · Zasięg: sedan, taxi, van, delivery, datsun w niecce 0,6 x 6-8 m; sonda 1440 z 9 ziarnami: 8 przebiegów na main, 25 po G-1230
 - Opis: Po G-1230 (#1605) część przewrotek przez maskę (120 -> 10 przy 9 ziarnach) zamienia się w przechył na bok; sedan 0,6x6@20 przewraca się w 5 z 9 ziaren (na main 2), van i delivery 0,6x7@25 nowe. Lustrzane starty w niecce rozjeżdżają się o więcej niż 0,4: 1 -> 4 pary. Weryfikator v1605.
-- Status: przyczyna ustalona (samotny narożnik w kontakcie nadwozia, g1235 12.12), czeka na decyzję o kontakcie nadwozia; wcześniej: zgłoszone
+- Status: w naprawie (12.12: E4 ADR-0120 przed E1, gałąź fix/g1235-miekki-kontakt); wcześniej: przyczyna ustalona (samotny narożnik w kontakcie nadwozia, g1235 12.12), czeka na decyzję o kontakcie nadwozia; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda 1440 z 9 ziarnami: przewrotki na bok w rodzinie niecki nie więcej niż na main przed G-1230 (8)
 - Po G-1232 (docisk na środku osi, gałąź fix/g1232-przechyl-symetria): sonda 1440 x 9 ziaren, przewrotki na bok niecka 28 -> 26, rów 142 -> 134, pary lustrzane z różnicą przechyłu > 0,4: 41 -> 0. Resztkowa asymetria lustra w niecce 0,6x7@20 bez skrętu: sedan, hatchback, taxi do 1,6e-3 po 2 s (na płaskim i terenie symetrycznym w x 1e-15), źródło w kontakcie nadwozia albo trzymaniu punktu styku.
@@ -3202,6 +3203,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (12.12, naprawiacz G-1225); blokuje G-1225
 - Pakiet właściciela: sim
 - Test przyjęcia: auto przejeżdżające kołami po parze bloczków 0,3 m przy gazie 0,3 i 0,6: podłoga (floorUnder) nie głębiej niż 0,02 m w bloczku, bez skoku pozycji ponad 5 cm, trzy ziarna; z poprawką G-1225 test G-1209 r2 zielony
+- 12.12: gałąź fix/g1254-highestin wypchnięta jako kopia (bez PR), czeka na E4 (G-1235) i G-1263. Znaleziska: właściwość „heightAt nie maleje z from” nie ma testu (agent E3 ADR-0121); przy P-1 driveHeightAt maleje, gdy rośnie from, test ma jawny wyjątek (agent E1). Raport: scratchpad g1254-raport.md.
 
 ### G-1256 Auto wciśnięte podłogą między dwa bloki przeskakuje 2-9 m w jednym kroku i ląduje na dachu
 - Ważność: S3 · Zasięg: auto na polu bloków 0,3 m stojące środkiem między dwoma rzędami (punkty podłogi w przeciwległych licach)
@@ -3245,6 +3247,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: packages/sim/test (G-1209 r2) na gałęzi fix/g1254-highestin
+
+### G-1264 Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
+- Ważność: S4 · Zasięg: 247 odciętych obszarów siatki marszu, 26 o powierzchni co najmniej 400 m²
+- Opis: Kurator k1657 (12.12): poza dwoma głównymi obszarami (zachód x −200..1122 i Nabrzeże x 2300..2700) siatka marszu ma odcięte obszary, np. pas zachodniego Nabrzeża x 2300..2384, z 60..262 (10 300 m²), podwórza (727; −8) 2896 m² i (291; −233) 2004 m². GPS nie wyznaczy do nich trasy pieszo. Do audytu bram i dróg. Propozycja kontroli skanu walk-pocket: obszar co najmniej 400 m² poza dwoma głównymi, klucz komórka środka, baza 24. Lista: scratchpad topo-k1657-comps.out (poza repo).
+- Status: zgłoszone
+- Pakiet właściciela: app (gps, siatka marszu) i dane mapy
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
