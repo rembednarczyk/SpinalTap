@@ -8,7 +8,7 @@ Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). Czytasz ją, gdy 
 - Nie piszesz własnej sondy sterty, równości, pierścienia ani skanu. Własna sonda tylko dla hipotezy, której narzędzie nie obejmuje.
 
 ## Co robi
-Po kolei: `reach:equal <ref>`, `ring:edge <ref>`, `tiles:measure --ref <ref>`, sterta w node (gra nad kaflami startu, 30 kroków na starcie i 30 na wschodzie nabrzeża (2800; 400), bez `release` i z nim, `--runs` przebiegów na drzewo, domyślnie 2, każdy w osobnym procesie, drzewa na przemian, mediana) i skan (test skanu na HEAD, potem `scan:diff <ref> report`). Miara, która padła, nie przerywa reszty. Ok. 10 min przy niskim load, z trzema worktree refu.
+Po kolei: `reach:equal <ref>`, `ring:edge <ref>`, `tiles:measure --ref <ref>`, sterta w node (gra nad kaflami startu, 30 kroków na starcie i 30 na wschodzie nabrzeża (2800; 400), bez `release` i z nim, `--runs` przebiegów na drzewo, domyślnie 2, każdy w osobnym procesie, drzewa na przemian, mediana) i skan (test skanu na HEAD, potem `scan:diff <ref> report`). Miara, która padła, nie przerywa reszty. Ok. 8 min (482 s przy load 32 → 10), z trzema worktree refu.
 
 ## Co czytać z wyniku (`<out>/pomiary.txt`)
 - `reach:equal`: „równe co do bitu” albo liczba różnic i pierwsza z nich; pełna lista w `reach-equal.json`.
