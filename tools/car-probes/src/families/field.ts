@@ -3,9 +3,11 @@
  * 0.3 m high and 0.4 m square on a 1.5 m grid, shifted by 9 offsets under 6 models driven at throttle 0.3 for 18 s:
  * the car's turns back onto its wheels, the largest move of its position in one step (17.74 m on v1644's HEAD: a car
  * thrown across the field), the steps with a push no speed explains (the position moved more than 5 cm off its
- * velocity, G-1225), how deep its floor went into a block (`bodyUnder`), the lowest up and the up at the end.
+ * velocity, G-1225), how deep its floor went into a block (`bodyUnder` as its contacts read it, and `floorUnder` over its
+ * whole floor, which sees a block between its rows: G-1254, ADR-0120 E1), the lowest up and the up at the end.
+ * `field64`: the same over 64 offsets (an 8 × 8 grid over the field's cell, ADR-0120 E2), by its name alone.
  */
-import { type Case, CARS, DT, type Family, type Metric, type Row, axes, round, stateHash } from "../family.ts";
+import { type Case, CARS, DT, type Family, type Metric, type Row, axes, median, round, stateHash } from "../family.ts";
 import type { CarGround, SimModules, VehicleModel } from "../sim-modules.ts";
 
 interface FieldCase extends Case {
@@ -14,7 +16,7 @@ interface FieldCase extends Case {
   readonly oz: number;
 }
 
-const OFFSETS = [
+const NINE = [
   [0, 0],
   [0.1, 0.1],
   [0.1, 0],
@@ -25,6 +27,8 @@ const OFFSETS = [
   [0.7, 0.05],
   [0.2, 1.3],
 ] as const;
+/** The field's 1.5 m cell in 8 steps each way: 64 offsets. */
+const SIXTY_FOUR = Array.from({ length: 64 }, (_, i) => [(i % 8) * 0.1875, Math.floor(i / 8) * 0.1875] as const);
 const SECONDS = 18;
 const QUICK_SECONDS = 9;
 const INPUT = { throttle: 0.3, brake: 0, steer: 0, handbrake: false } as const;
@@ -41,7 +45,10 @@ export const fieldGround = (ox: number, oz: number): CarGround => {
   return { heightAt: (x, z) => (cell(x + ox) && cell(z + oz) ? 0.3 : 0) };
 };
 
-const cases = (quick: boolean): FieldCase[] => CARS.flatMap((model) => (quick ? OFFSETS.slice(0, 3) : OFFSETS).map(([ox, oz]) => ({ key: `${model} ${ox},${oz}${quick ? " quick" : ""}`, model, ox, oz })));
+const casesOf =
+  (offsets: readonly (readonly [number, number])[]) =>
+  (quick: boolean): FieldCase[] =>
+    CARS.flatMap((model) => (quick ? offsets.slice(0, 3) : offsets).map(([ox, oz]) => ({ key: `${model} ${ox},${oz}${quick ? " quick" : ""}`, model, ox, oz })));
 
 const run = (m: SimModules, c: FieldCase): Row => {
   const g = fieldGround(c.ox, c.oz);
@@ -51,6 +58,8 @@ const run = (m: SimModules, c: FieldCase): Row => {
   let turns = 0;
   let deep = 0;
   let deepSteps = 0;
+  let floor = 0;
+  let floorSteps = 0;
   let minUp = 1;
   let jump = 0;
   let jumpAt = -1;
@@ -72,9 +81,12 @@ const run = (m: SimModules, c: FieldCase): Row => {
     const u = m.bodyGround.bodyUnder(c.model, spec, car, g, false);
     deep = Math.max(deep, u);
     if (u > DEEP) deepSteps++;
+    const f = m.bodyGround.floorUnder(c.model, spec, car, g);
+    floor = Math.max(floor, f);
+    if (f > DEEP) floorSteps++;
     minUp = Math.min(minUp, axes(m, car).up);
   }
-  const v = { turns, jump: round(jump, 3), jumpAt, kicks, kick: round(kick, 3), deep: round(deep, 4), deepSteps, minUp: round(minUp, 3), endUp: round(axes(m, car).up, 3), dist: round(Math.hypot(car.pos.x, car.pos.z), 3) };
+  const v = { turns, jump: round(jump, 3), jumpAt, kicks, kick: round(kick, 3), deep: round(deep, 4), deepSteps, floor: round(floor, 4), floorSteps, minUp: round(minUp, 3), endUp: round(axes(m, car).up, 3), dist: round(Math.hypot(car.pos.x, car.pos.z), 3) };
   return { key: c.key, v, hash: stateHash(car) };
 };
 
@@ -86,17 +98,23 @@ const summary = (rows: readonly Row[]): Metric[] => {
     { label: "największy skok pozycji w kroku (m)", value: max("jump") },
     { label: "przebiegi ze skokiem > 0,5 m", value: rows.filter((r) => (r.v.jump as number) > 0.5).length },
     { label: "kroki z wypchnięciem > 5 cm", value: sum("kicks") },
-    { label: "najgłębiej podłoga w bloku (m)", value: max("deep") },
-    { label: "kroki z podłogą > 2 cm w bloku", value: sum("deepSteps") },
+    { label: "najgłębiej podłoga w bloku, bodyUnder (m)", value: max("deep") },
+    { label: "kroki z podłogą > 2 cm w bloku, bodyUnder", value: sum("deepSteps") },
+    { label: "najgłębiej podłoga w bloku, floorUnder (m)", value: max("floor") },
+    { label: "kroki z podłogą > 2 cm w bloku, floorUnder", value: sum("floorSteps") },
+    { label: "mediana najgłębszej podłogi, floorUnder (m)", value: median(rows.map((r) => r.v.floor as number)) },
     { label: "przebiegi leżące na końcu (up < 0,5)", value: rows.filter((r) => (r.v.endUp as number) < 0.5).length },
   ];
 };
 
-export const fieldFamily: Family<FieldCase> = {
-  name: "field",
-  cases,
+const fieldOf = (name: string, offsets: readonly (readonly [number, number])[]): Family<FieldCase> => ({
+  name,
+  cases: casesOf(offsets),
   run,
   summary,
   outcome: (r) => ((r.v.endUp as number) < 0.5 ? "leży" : (r.v.jump as number) > 0.5 ? "skok" : "–"),
-  shown: ["jump", "kicks", "turns", "deep"],
-};
+  shown: ["jump", "kicks", "turns", "floor", "deep"],
+});
+
+export const fieldFamily = fieldOf("field", NINE);
+export const field64Family = fieldOf("field64", SIXTY_FOUR);

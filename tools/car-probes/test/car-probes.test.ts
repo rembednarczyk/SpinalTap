@@ -69,7 +69,11 @@ describe("car:probe comparison", () => {
     const r = (key: string): Row => ({ key, v: {}, hash: key });
     expect(mergeShards([{ ledge: [r(c!), r(a!)] }, { ledge: [r(b!)] }], ["ledge"], true).ledge!.map((x) => x.key)).toEqual([a, b, c]);
     expect(familiesOf("mirror,dips")).toEqual(["dip", "ditch", "hump", "mirror"]);
-    expect(familiesOf("all")).toEqual(Object.keys(FAMILIES));
+    // `field64` by its name alone: seven times `field`'s runs, out of `all`.
+    expect(familiesOf("all")).toEqual(Object.keys(FAMILIES).filter((n) => n !== "field64"));
+    expect(familiesOf("field64,field")).toEqual(["field", "field64"]);
+    expect(FAMILIES.field64!.cases(false)).toHaveLength(6 * 64);
+    expect(new Set(FAMILIES.field64!.cases(false).map((c) => c.key)).size).toBe(6 * 64);
     expect(() => familiesOf("dipx")).toThrow(/no such family/);
     expect(dip.cases(false)).toHaveLength(4320);
     expect(dip.cases(true)).toHaveLength(1440);
@@ -190,5 +194,18 @@ describe("car:probe on the game's code", async () => {
     expect(row.v.jumpAt).toBe(99);
     expect(row.v.kicks as number).toBeGreaterThanOrEqual(1);
     expect([isKick(0.0501), isKick(0.05)]).toEqual([true, false]);
+  });
+
+  it("field: a car let down 1 m into the field for a step has its whole floor that deep, its rows' points deep with it", () => {
+    const [c] = fieldFamily.cases(true);
+    const real = fieldFamily.run(m, c!) as Row;
+    const sunk = withStep(m, (car) => {
+      if (stepOf(car) === 100) car.pos = m.frame.v3(car.pos.x, car.pos.y - 1, car.pos.z);
+    });
+    const row = fieldFamily.run(sunk, c!) as Row;
+    // Its floor at rest lies some 0.1-0.2 m over the ground: 1 m down, 0.8 m under it at least.
+    expect(row.v.floor as number).toBeGreaterThan(0.8);
+    expect(row.v.floorSteps as number).toBeGreaterThan(real.v.floorSteps as number);
+    expect(row.v.deep as number).toBeGreaterThan(0.8);
   });
 });

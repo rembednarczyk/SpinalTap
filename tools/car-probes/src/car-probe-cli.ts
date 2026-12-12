@@ -20,7 +20,7 @@ import { aloneReport, compareFamily, familyReport } from "./compare.ts";
 import { FAMILIES, familiesOf } from "./families/index.ts";
 import type { Row } from "./family.ts";
 
-const USAGE = "usage: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|all>[,…] [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <file>] [--list 20] [--no-cache]";
+const USAGE = "usage: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|field64|all>[,…] [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <file>] [--list 20] [--no-cache]";
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
   options: {
