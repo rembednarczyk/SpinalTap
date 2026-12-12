@@ -1,0 +1,60 @@
+{
+ "opis": "ADR-0122 E3: prawdziwa mutacja ADR-0120 E2 (próg CONDITION bloku w contact.ts) i mutacje miary samego narzędzia (każda ma dać czerwień testu tools/dowod, równoważna ma przejść)",
+ "testy": [
+  "tools/dowod/test/dowod.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "CONDITION 1e-6",
+   "plik": "packages/sim/src/world/vehicle/contact.ts",
+   "tekst": "const CONDITION = 1e-3;",
+   "zamiana": "const CONDITION = 1e-6;",
+   "testy": [
+    "packages/sim/test/vehicle-block-pair.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zgodność bez bazy",
+   "plik": "tools/dowod/src/outcome.ts",
+   "tekst": "r.baselineFails.length === 0 && r.outcome.result === r.expected",
+   "zamiana": "r.outcome.result === r.expected"
+  },
+  {
+   "nazwa": "dowód z samego ładowania",
+   "plik": "tools/dowod/src/outcome.ts",
+   "tekst": "  if (base.loadOnly) return { ok: false,",
+   "zamiana": "  if (base.loadOnly && false) return { ok: false,"
+  },
+  {
+   "nazwa": "limit jako pada",
+   "plik": "tools/dowod/src/outcome.ts",
+   "tekst": "if (timeouts.length > 0) return { ...base, result: \"limit\"",
+   "zamiana": "if (timeouts.length > 0) return { ...base, result: \"pada\""
+  },
+  {
+   "nazwa": "tekst więcej niż raz",
+   "plik": "tools/dowod/src/spec.ts",
+   "tekst": "if (n !== 1) return { error",
+   "zamiana": "if (n < 1) return { error"
+  },
+  {
+   "nazwa": "kopia bez sprzątania po błędzie",
+   "plik": "tools/dowod/src/runs.ts",
+   "tekst": "    return await body(copy);\n  } finally {\n    ports.close(copy);\n  }",
+   "zamiana": "    const r = await body(copy);\n    ports.close(copy);\n    return r;\n  } finally {\n    // bez sprzątania\n  }"
+  },
+  {
+   "nazwa": "nowy plik zostaje w dowodzie",
+   "plik": "tools/dowod/src/copies.ts",
+   "tekst": "else rmSync(join(dir, f), { force: true });",
+   "zamiana": "else void f;"
+  },
+  {
+   "nazwa": "równoważna: FAILED_MAX",
+   "plik": "tools/dowod/src/outcome.ts",
+   "tekst": "export const FAILED_MAX = 3;",
+   "zamiana": "export const FAILED_MAX = 4;",
+   "oczekiwanie": "przechodzi"
+  }
+ ]
+}

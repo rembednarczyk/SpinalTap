@@ -11,6 +11,7 @@ Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). Czytasz ją, gdy 
 - `pnpm lublin:pomiary --ref origin/main --out <scratchpad>/<zadanie>-pomiary` puszcza naraz `reach:equal`, `ring:edge`, `tiles:measure`, stertę w node (z `release` i bez, mediana z 2) i skan, i daje jedną tabelę HEAD wobec refu (ADR-0122 P1). Kiedy wołać i co czytać: `docs/agenci-kroki/lublin-pomiary.md`.
 - **Sonda aut trzy razy (decyzja użytkownika 12.12).** Przy zmianie fizyki pojazdu puszczasz `pnpm car:probe all --ref origin/main` (do scalenia P2 ADR-0122: `--ref origin/main` z rodzinami `dips,field,ledge,save,mirror,ditch`) przed poprawką, po pierwszym działającym commicie poprawki i na końcu. Każda nowa przewrotka, skok albo różnica zapisu wobec main w drugim przebiegu zatrzymuje dalszą pracę: najpierw ją naprawiasz albo oddajesz liczby w raporcie.
 - `pnpm bench:ab <A> <B> --vitest <plik> --name "<test>"` mierzy czas parami przeplatanymi przy niskim obciążeniu.
+- `pnpm bench:memo --ref origin/main --out <scratchpad>/<zadanie>-memo` mierzy ns na wywołanie gorących pamięci treści, HEAD wobec refu, z flagą ponad szumem (ADR-0122 P7, `docs/agenci-kroki/bench-memo.md`).
 
 ## Przegląd mapy
 - Po scaleniu #579 kurator zaczyna przegląd od `pnpm topo:review --out <scratchpad>/topo-<zadanie>`.
