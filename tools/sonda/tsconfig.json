@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "paths": {
+      "@seki/sonda": ["./lib.ts"],
+      "@seki/core": ["../../packages/core/src/index.ts"]
+    }
+  },
+  "include": ["lib.ts", "src", "test"]
+}
