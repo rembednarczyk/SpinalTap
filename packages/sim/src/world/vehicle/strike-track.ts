@@ -18,6 +18,14 @@ export const LYING = 0.15;
 export const BODY_R = 0.25;
 /** The flying body's crown over its centre: a solid's underside below it meets it (m). */
 const CROWN = 0.3;
+/**
+ * An underside at most this far under the flying body's crown is a ceiling it flies on under, pressed down to it, not a wall
+ * (G-1221): a step offset's mirror (`strikeWorld`'s `OVER` for a top), so a ceiling stepping down over the way, a ramp's
+ * cover in steps, glances off the crown as the slope it stands for.
+ */
+export const DUCK = 0.1;
+/** The crown stopped under an underside keeps this far under it (m): right at it, it rounds a hair into the slab (G-1218). */
+const HAIR = 1e-6;
 /** A wall gives back this share of the speed into it. */
 const WALL_BOUNCE = 0.1;
 /** A wall met slower than this (m/s) is a touch, not a blow (sliding along it). */
@@ -196,6 +204,8 @@ const carried = (s: StrikeStart, most: number, at: (t: number) => Vec3, world: S
     const p = at(t);
     const out = world.wall(p.x, p.z, BODY_R, p.y - LYING, p.y + CROWN);
     if (out && out.x * s.carVel.x + out.z * s.carVel.z < 0) return (i - 1) * DT;
+    // An underside the crown would go on under (`DUCK`, G-1221): the car holds the body at its height, so it is launched under it.
+    if ((world.ceiling?.(p.x, p.z, p.y + CROWN - DUCK, p.y + CROWN) ?? null) !== null) return (i - 1) * DT;
   }
   return most;
 };
@@ -331,17 +341,55 @@ const hitWall = (p: Mut, v: Mut, world: StrikeWorld): number => {
 };
 
 /**
- * A slab's underside the body flies up into on the step from `was` to `p` (G-1205): it stops under it, the speed up into it
- * taken away (a little bounce), as a wall stops it in plan; the speed it had into it. Else it flew up through the slab, and
- * landed on it a storey higher, or fell back through it.
+ * A slab's underside the body flies up into on the step from `was` to `p` (G-1205), or the ceiling it flies along stepping
+ * down over its way within `DUCK` of its crown (`steppedDown`, G-1221): it stops under it, the speed into it taken away
+ * (`offCeiling`), as a wall stops it in plan; the speed it had into it. Else it flew up through the slab, and landed on it a
+ * storey higher, or fell back through it.
  */
 const hitCeiling = (was: Mut, p: Mut, v: Mut, world: StrikeWorld): number => {
-  if (v.y <= 0 || !world.ceiling) return 0;
-  const under = world.ceiling(p.x, p.z, was.y + CROWN, p.y + CROWN);
+  if (!world.ceiling) return 0;
+  const under = (v.y > 0 ? world.ceiling(p.x, p.z, was.y + CROWN, p.y + CROWN) : null) ?? steppedDown(was, p, world.ceiling);
   if (under === null) return 0;
-  p.y = under - CROWN;
-  const into = v.y;
-  v.y = -into * WALL_BOUNCE;
+  p.y = under - CROWN - HAIR;
+  return offCeiling(v, world.ceiling, p.x, p.z, under);
+};
+
+/**
+ * The underside within `DUCK` under the crown at `p` where the ceiling over `was` is at most `DUCK` over it: an inner edge of
+ * one ceiling in steps (G-1221), as a chain shape's between its segments (Box2D's ghost vertices), not a slab's edge met from
+ * under the open sky or a beam deeper than the step, which stay walls (`strikeWorld`'s `wall`). Null where none.
+ */
+const steppedDown = (was: Mut, p: Mut, ceiling: NonNullable<StrikeWorld["ceiling"]>): number | null => {
+  const crown = p.y + CROWN;
+  const next = ceiling(p.x, p.z, crown - DUCK, crown);
+  return next !== null && ceiling(was.x, was.z, next, next + DUCK) !== null ? next : null;
+};
+
+/**
+ * Takes the velocity into the ceiling at (x, z) away (a little bounce), its face facing down across the gradient of its
+ * steps across `AHEAD` about the point (the undersides within `DUCK` of `under`), as the ground's face is taken (`offGround`):
+ * a ramp's cover in steps glances as the slope it stands for, a body flying along it takes the slope's sine of its speed, not
+ * the speed into a step's face (G-1221). A level underside takes the speed up into it, as before. The speed into it.
+ */
+const offCeiling = (v: Mut, ceiling: NonNullable<StrikeWorld["ceiling"]>, x: number, z: number, under: number): number => {
+  const e = AHEAD / 2;
+  const at = (ax: number, az: number): number => ceiling(ax, az, under - DUCK, under + DUCK) ?? under;
+  const gx = at(x + e, z) - at(x - e, z);
+  const gz = at(x, z + e) - at(x, z - e);
+  if (gx === 0 && gz === 0) {
+    if (v.y <= 0) return 0;
+    const into = v.y;
+    v.y = -into * WALL_BOUNCE;
+    return into;
+  }
+  // The face's normal out of the slab, downwards: (gx, -1, gz) over its length.
+  const n = Math.hypot(gx, 1, gz);
+  const [nx, ny, nz] = [gx / n, -1 / n, gz / n];
+  const into = -(v.x * nx + v.y * ny + v.z * nz);
+  if (into <= 0) return 0;
+  v.x += nx * into * (1 + WALL_BOUNCE);
+  v.y += ny * into * (1 + WALL_BOUNCE);
+  v.z += nz * into * (1 + WALL_BOUNCE);
   return into;
 };
 

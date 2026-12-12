@@ -1,7 +1,7 @@
 import { type DriveInput, EMPTY_INPUT, type InputFrame } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { ALCHEMIA_PIECES, ALCHEMIA_PROPS, type Entity, PASSAGE_COLUMNS, Simulation, frontPieces } from "../src";
-import { P1, P1_RAMP, p1DriveFloor, p1RampCeiling, p1RampY } from "../src/content/alchemia/parking";
+import { P1, P1_RAMP, P1_RAMP_STEP, p1DriveFloor, p1RampCeiling, p1RampY } from "../src/content/alchemia/parking";
 import { groundY } from "../src/content/lublin/terrain";
 import { BREAK_IN_PROMPT } from "../src/world/vehicle/break-in";
 import { type CarState, newCar } from "../src/world/vehicle/state";
@@ -166,8 +166,8 @@ describe("the ramp's headroom under the passage (G-1017)", () => {
    * its walls but for a hand's breadth along their faces (their strips of light).
    */
   const headroom: Bounds[] = [];
-  for (let z = P1_RAMP.covered; z < P1_RAMP.foot - 1e-6; z += 2) {
-    const z1 = Math.min(z + 2, P1_RAMP.foot);
+  for (let z = P1_RAMP.covered; z < P1_RAMP.foot - 1e-6; z += P1_RAMP_STEP) {
+    const z1 = Math.min(z + P1_RAMP_STEP, P1_RAMP.foot);
     headroom.push({ x0: P1_RAMP.minX + 0.1, x1: P1_RAMP.maxX - 0.1, z0: z, z1, y0: p1RampY(z) + 0.05, y1: Math.max(p1RampY(z) + P1_RAMP.headroom, P1.ceiling) - 1e-3 });
   }
 
