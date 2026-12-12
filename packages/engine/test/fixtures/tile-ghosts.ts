@@ -36,6 +36,8 @@ export interface TileGhosts {
   open(): void;
   /** `f` run with the ghosts shut, then open again. */
   shutFor<T>(f: () => T): T;
+  /** The tiles off the point come in (ADR-0115 B3c6d3b): their chunks are the city's from now on, and the tables' count of tiles in grows. */
+  enter(): void;
 }
 
 /** Each read of a shut ghost kept, then made on the registry's ghost (which throws). */
@@ -61,7 +63,8 @@ export const ghostsRound = (at: { readonly x: number; readonly z: number }): Til
   const out = new Set(INDEX.tiles.filter((t) => !held.has(t.id)).flatMap((t) => t.chunks.map((c) => c.id)));
   const reads: string[] = [];
   let shut = false;
-  const isShut = (): boolean => shut;
+  let entered = 0;
+  const isShut = (): boolean => shut && entered === 0;
   const chunks = city.chunks.map((c, i): LublinChunkData => {
     if (!out.has(c.id)) return c;
     const ghost = registry.tables.chunks[i]!;
@@ -69,7 +72,8 @@ export const ghostsRound = (at: { readonly x: number; readonly z: number }): Til
     return switched(c, ghost, isShut, (k) => typeof k === "string" && !INDEX_KEYS.has(k), reads, c.id);
   });
   const props = switched<LublinPropTable>(city.props, registry.tables.props, isShut, (k) => typeof k === "string" && out.has(k), reads, "props");
-  const tables: LublinTables = { ...city, chunks, props };
+  // A chunk off the point is held while the ghosts are open (the simulation's part reads the city), not while shut.
+  const tables: LublinTables = { ...city, chunks, props, holdsChunk: (id) => !isShut() || !out.has(id), entered: () => entered };
   setLublinTables(tables);
   vi.resetModules();
   return {
@@ -77,6 +81,7 @@ export const ghostsRound = (at: { readonly x: number; readonly z: number }): Til
     reads,
     shut: () => void (shut = true),
     open: () => void (shut = false),
+    enter: () => void entered++,
     shutFor: (f) => {
       shut = true;
       try {
