@@ -3039,6 +3039,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut 90 km/h wzdłuż rampy P-1: brak czołowego uderzenia w próg przykrycia ponad 5 m/s
 - Przyczyna: stopnie przykrycia co 2 m po 0,33 m, wall() liczył czoło stopnia jak ścianę (do 26,3 m/s). Poprawka (#1634): stopnie co 0,5 m (0,08 m) i krawędź wewnętrzna stropu w torze (DUCK 0,1 m, normalna spadku stopni); granicę DUCK pilnuje test w strike-solid-top (lico od strony nieba i stopień 0,2 m zostają ścianą). Sonda wylotu 3900 rzutów: czoło > 5 m/s 370 -> 0, ryzyko w górę 0, w dół 362.
+- k1634 kurator: NIE PRZYJĘTE za szwy ścian rampy. Geometria zgodna (prześwit 2,2 m pod każdym stopniem, belka i słup spójne, przykrycie gruntem lepsze), orto:diff 0, scan:diff 4809 -> 4809, rooms:write bez zmian. Ściany rampy dzielone co 0,5 m razem ze stopniami: zrzut wylotu pokazuje 26 zamiast 6 jasnych przerywanych szwów pionowych na każdej ścianie (styki współpłaszczyznowych brył). Do poprawy: ściany rampy w modułach 2 m jak na main (wierzch z najwyższego stopnia modułu) albo inny podział bez nowych styków na licu; zrzut przed i po.
+- k1634 poprawka (7726407e): ściany rampy pod przykryciem z powrotem w modułach 2 m jak na main (wierzch z najwyższego stopnia modułu), płyty stopni nadal co 0,5 m; zrzut wylotu (414; 8) przed i po: tyle samo szwów na ścianach co na main; test alchemia-parking pada na 6a5984ba, przechodzi po; scan:diff 4809 -> 4809.
 
 ### G-1222 Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu nie bierze sąsiednich brył
 - Ważność: S4 · Zasięg: wąskie progi i paski brył na ulicy, poza sklepieniami (niezmierzone)
@@ -3199,6 +3201,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut G-1219 (strip 2499,5;429,0 a3 fender 90 km/h): cios przy zatrzymaniu na pasie w zadanym przedziale; mutacja bez zabierania prędkości daje czerwień
+
+### G-1251 Lico portalu rampy P-1 od zewnątrz: prześwit nad rampą 2,151 m przy z 10,7
+- Ważność: S4 · Zasięg: jedno miejsce
+- Opis: lico portalu rampy P-1 od zewnątrz przy z 10,7: prześwit nad rampą 2,151 m < 2,2 m, tak samo na main; test prześwitu zaczyna od z 11,0, więc lica portalu nie sprawdza (znalezione przy G-1221, kurator k1634)
+- Status: otwarte
+- Pakiet właściciela: sim
+- Test przyjęcia: packages/sim/test/player-car-p1-ramp.test.ts (prześwit od z 11,0)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
