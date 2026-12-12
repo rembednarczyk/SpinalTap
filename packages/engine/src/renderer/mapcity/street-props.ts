@@ -16,6 +16,8 @@ import { PropPoles } from "./prop-poles";
 import { PROP_BLOCK, PROP_LOD, type PropLod, blockBand } from "./prop-shapes";
 import { type Box2, distanceToBox } from "./polygon";
 import { isPoleLamp } from "./utility-poles";
+import { dogChunksOf } from "./robodogs";
+import { mapTilesEntered } from "@seki/sim/lublin";
 import { closeOff } from "./interior-mode";
 
 export interface StreetPropsDeps {
@@ -70,6 +72,8 @@ export class StreetProps {
   private readonly now: () => number;
   /** When the last frame updated the blocks (ms, `now`): the frame's length sets its bake's budget. */
   private lastUpdate: number | null = null;
+  /** The map tiles in when the blocks last looked (`mapTilesEntered`, ADR-0115 B3c6d3b). */
+  private tilesSeen = mapTilesEntered();
 
   constructor(private readonly deps: StreetPropsDeps) {
     this.now = deps.now ?? (() => performance.now());
@@ -148,13 +152,23 @@ export class StreetProps {
     }
   }
 
-  /** Rebuilds the far meshes of changed blocks and the halos; forgets their detailed meshes. */
+  /**
+   * Rebuilds the far meshes of changed blocks and the halos; forgets their detailed meshes. A map tile that came in
+   * (ADR-0115 B3c6d3b; Observer, GoF, by the tiles' count) changes a block whose gateways' dogs read its chunks: it
+   * is built again with them.
+   */
   flush(): boolean {
     let changed = false;
+    const tiles = mapTilesEntered();
+    if (tiles !== this.tilesSeen) {
+      this.tilesSeen = tiles;
+      for (const block of this.blocks.values()) if (block.held !== dogChunksOf(block.bounds)) block.dirty = true;
+    }
     for (const [key, block] of this.blocks) {
       if (!block.dirty) continue;
       changed = true;
       block.dirty = false;
+      block.held = dogChunksOf(block.bounds);
       block.far?.dispose(false, false);
       block.near?.dispose(false, false);
       block.far = block.near = null;

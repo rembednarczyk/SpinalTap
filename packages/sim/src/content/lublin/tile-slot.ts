@@ -23,10 +23,23 @@ export interface LublinTables {
    * any read of its content). A lazy point's height is first read only then. None for the whole city.
    */
   readonly missing?: (x: number, z: number) => string | null;
+  /**
+   * Whether the content round the chunk is in: its tile and the tiles its content reads (ADR-0115 B3c6d3b), so a reader
+   * of a list of the whole city (the gateways' dogs) takes that chunk's part. None for the whole city: every chunk is.
+   */
+  readonly holdsChunk?: (id: string) => boolean;
+  /** How many tiles came in since the tables were made: a reader that left a chunk out asks `holdsChunk` again when it grows. */
+  readonly entered?: () => number;
 }
 
 const SLOT = Symbol.for("seki.lublin-tables");
 type Holder = { [SLOT]?: LublinTables };
+
+/** Whether the content round the chunk `id` is in (`LublinTables.holdsChunk`, ADR-0115 B3c6d3b); always for the whole city. */
+export const mapChunkHeld = (id: string): boolean => lublinTables().holdsChunk?.(id) ?? true;
+
+/** How many map tiles came in so far (`LublinTables.entered`): the renderer's readers part by chunk look again when it grows. */
+export const mapTilesEntered = (): number => lublinTables().entered?.() ?? 0;
 
 /** Whether the tables are in. */
 export const hasLublinTables = (): boolean => (globalThis as Holder)[SLOT] !== undefined;
