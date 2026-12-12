@@ -7,11 +7,12 @@
 #  1. PR z `gh api repos/<repo>/pulls/<PR>`: otwarty, do main, pełny sha head;
 #  2. check-runs head (`per_page=100`, wszystkie strony): każdy zakończony z `success` albo `skipped`,
 #     inaczej stop z listą; brak check-runs to też stop;
-#  3. git fetch origin main <gałąź PR-a>: origin/<gałąź> musi być head PR-a; czy main ruszył w
-#     packages/{sim,engine,app} od bazy scalenia (merge-base main i head): tak, to stop z listą plików;
+#  3. git fetch origin main <gałąź PR-a>: origin/<gałąź> musi być head PR-a; jeśli PR sam zmienia
+#     packages/{sim,engine,app}: czy main ruszył tam od bazy scalenia (merge-base main i head): tak, to stop
+#     z listą plików (PR samych docs i narzędzi scala się bez tego, decyzja użytkownika 12.12);
 #  4. `gh api -X PUT …/pulls/<PR>/merge -f merge_method=squash -f sha=<pełny sha>`;
-#  5. podane worktree agentów: `git worktree unlock`, `git worktree remove --force`, `git branch -D` ich gałęzi
-#     i lokalnej gałęzi PR-a. Bieżącego ani głównego worktree nie usuwa.
+#  5. podane worktree agentów: `git worktree unlock`, `git worktree remove --force`, `git branch -D` ich gałęzi,
+#     gałęzi harnessu `worktree-<nazwa katalogu>` i lokalnej gałęzi PR-a. Bieżącego ani głównego worktree nie usuwa.
 # Wynik (stdout, jedna linia): `scal: PR #<n> scalony squash, sha <sha scalenia> (head <sha>); …`.
 # --dry-run czyta PR, CI i git naprawdę, a scalenie i sprzątanie tylko wypisuje.
 # Kody: 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
@@ -73,7 +74,11 @@ if [ "$fetched" != "$sha" ]; then
   exit 2
 fi
 mbase=$(git merge-base origin/main "$sha")
-moved=$(git diff --name-only "$mbase" origin/main -- packages/sim packages/engine packages/app)
+# Only a PR that itself changes sim, engine or app has to be tested against main's newer code there (decision
+# of the user 12.12); a PR of docs or tools merges without the fresh main.
+own=$(git diff --name-only "$mbase" "$sha" -- packages/sim packages/engine packages/app)
+moved=""
+[ -z "$own" ] || moved=$(git diff --name-only "$mbase" origin/main -- packages/sim packages/engine packages/app)
 if [ -n "$moved" ]; then
   n=$(printf '%s\n' "$moved" | wc -l)
   echo "scal: main ruszył w sim/engine/app od scalenia ($(git rev-parse --short "$mbase")..$(git rev-parse --short origin/main), $n plików):" >&2
@@ -109,6 +114,10 @@ for w in "${wts[@]}"; do
   fi
   b=$(git -C "$w" symbolic-ref --short -q HEAD || true)
   [ -z "$b" ] || [[ " ${branches[*]} " == *" $b "* ]] || branches+=("$b")
+  # The harness names the worktree `agent-<id>` and leaves a branch `worktree-agent-<id>` beside the
+  # agent's own branch; it goes with the worktree.
+  hb="worktree-$(basename "$w")"
+  git show-ref --verify -q "refs/heads/$hb" && [[ " ${branches[*]} " != *" $hb "* ]] && branches+=("$hb")
   zdalnie git worktree unlock "$w" 2>/dev/null || true
   if zdalnie git worktree remove --force "$w"; then removed=$((removed + 1)); else warn+=("nie usunięto $w"); fi
 done
