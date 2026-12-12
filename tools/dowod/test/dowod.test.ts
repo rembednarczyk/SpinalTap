@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { parseDowodArgs, parseMutateArgs, TIMEOUT_DEFAULT_S } from "../src/args.ts";
-import { closeWorktree, openWorktree, restoreFiles, worktreePorts } from "../src/copies.ts";
+import { closeWorktree, dirtyIn, openWorktree, restoreFiles, worktreePorts } from "../src/copies.ts";
 import { agrees, mutationTable, outcomeOf, proofOf, type MutationRow, type Outcome } from "../src/outcome.ts";
 import { baselineFailsOf, runMutations, runProof, type Copy, type Ports } from "../src/runs.ts";
 import { applyMutation, parseSpec, type Spec } from "../src/spec.ts";
@@ -213,15 +213,28 @@ describe("the git worktrees", () => {
   it("makes a copy of the commit, puts the base's files in it and removes it", () => {
     const dir = join(scratch, "wt", "c1");
     openWorktree(repo, head, dir, log, true);
-    expect(readFileSync(join(dir, "src/a.ts"), "utf8")).toBe("change\n");
-    restoreFiles(dir, base, ["src/a.ts", "src/new.ts"]);
-    expect(readFileSync(join(dir, "src/a.ts"), "utf8")).toBe("base\n");
-    expect(existsSync(join(dir, "src/new.ts"))).toBe(false);
-    closeWorktree(repo, dir, log);
+    try {
+      expect(readFileSync(join(dir, "src/a.ts"), "utf8")).toBe("change\n");
+      restoreFiles(dir, base, ["src/a.ts", "src/new.ts"]);
+      expect(readFileSync(join(dir, "src/a.ts"), "utf8")).toBe("base\n");
+      expect(existsSync(join(dir, "src/new.ts"))).toBe(false);
+    } finally {
+      closeWorktree(repo, dir, log); // a failure here leaves no worktree to the next case
+    }
     expect(existsSync(dir)).toBe(false);
     expect(worktrees()).toBe(1);
     expect(readFileSync(join(repo, "src/a.ts"), "utf8")).toBe("change\n");
     expect(git(repo, "status", "--porcelain")).toBe("");
+  });
+
+  it("names the caller's uncommitted files (they are not in the copies)", () => {
+    writeFileSync(join(repo, "src/a.ts"), "dirty\n");
+    try {
+      expect(dirtyIn(repo, ["src/a.ts", "src/new.ts"])).toEqual(["src/a.ts"]);
+    } finally {
+      git(repo, "checkout", "--", "src/a.ts");
+    }
+    expect(dirtyIn(repo, ["src"])).toEqual([]);
   });
 
   it("removes every copy of the real port after an error, the caller's checkout untouched", async () => {

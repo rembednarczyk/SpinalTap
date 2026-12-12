@@ -25,8 +25,12 @@ export const repoRoot = (cwd = process.cwd()): string => git(cwd, "rev-parse", "
 export const shaOf = (root: string, ref: string): string => git(root, "rev-parse", "--verify", `${ref}^{commit}`);
 
 /** Uncommitted changes of the caller in `paths` (they are not in the copies: the copies are of the commit). */
-export const dirtyIn = (root: string, paths: readonly string[]): string[] =>
-  paths.length === 0 ? [] : git(root, "status", "--porcelain", "--", ...paths).split("\n").filter(Boolean).map((l) => l.slice(3));
+export const dirtyIn = (root: string, paths: readonly string[]): string[] => {
+  if (paths.length === 0) return [];
+  // Not `git()`: its trim takes the first line's leading space of the status (" M a.ts").
+  const r = spawnSync("git", ["status", "--porcelain", "--", ...paths], { cwd: root, encoding: "utf8" });
+  return r.status === 0 ? r.stdout.split("\n").filter(Boolean).map((l) => l.slice(3)) : [];
+};
 
 /** A detached worktree of `sha` in `dir`; `install` adds `node_modules` when the commit has a lockfile. */
 export const openWorktree = (root: string, sha: string, dir: string, log: string, install: boolean): void => {
