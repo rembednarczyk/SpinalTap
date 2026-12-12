@@ -39,7 +39,7 @@ Każdy osobnym PR-em, równolegle (pliki rozłączne poza `package.json`: przy k
 | E2 | P2 | `tools/car-probes` (werdykt `src/verdict.ts`; kiedy wołać: `docs/agenci-kroki/car-probe.md`) | feature-builder |
 | E3 | P3 + P4 | `tools/dowod` (nowy); użycie: `docs/agenci-kroki/dowod.md` | feature-builder |
 | E4 | P5 + P6 | `tools/orkiestracja` (nowy), `.claude/settings.json`; użycie: `docs/agenci-kroki/orkiestracja.md` | feature-builder |
-| E5 | P7 | `tools/bench-ab` | feature-builder |
+| E5 | P7 | `tools/bench-ab` (`docs/agenci-kroki/bench-memo.md`) | feature-builder |
 | E6 | P8 (a), potem (b) po pomiarze | `tools/heavy.sh` | orkiestrator (a), feature-builder (b) |
 
 Po scaleniu każdego etapu: wpis w `docs/agenci-kroki/` (kiedy wołać narzędzie) i zmiana briefów orkiestratora (`.claude/agents/orchestrator.md`, „Szablon briefu”: zamiast list komend jedno narzędzie).

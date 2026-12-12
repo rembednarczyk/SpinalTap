@@ -22,3 +22,15 @@ B vs A: +7,5% (1000 ms / 1075 ms, 12 par, load 1,2–3,9); rozrzut −5,0…+20,
 ```
 
 JSON w `--out` ma tę linię, podsumowanie i każdą parę. Nieudany przebieg przerywa pomiar (kod 1).
+
+## `pnpm bench:memo`: gorące pamięci treści (ADR-0122 P7)
+
+```
+pnpm bench:memo --ref <ref> --out <katalog> [--calls 2000000] [--runs 5] [--rounds 2] [--floor 30]
+```
+
+Mikrobenchmarki pamięci, które gra czyta co klatkę (`src/memo-cases.ts`: `perChunk`, `surfacesAt`, `parkedCarsOf`, `SHAPED_TERRAIN`, `WORLD_CHUNKS.props`, `CROWD_CHUNKS`, `WORLD_STREET_PROPS`, leniwe punkty, `footGroundAt`, `furnitureNear`, `barriersNear`), HEAD wobec `ref` w osobnym worktree. Sonda `src/memo-probe.ts` idzie jako plik Vitesta do `packages/sim/test` każdego drzewa i jest usuwana po przebiegu. Przypadki i arytmetyka pochodzą z drzewa narzędzia, a sim z drzewa mierzonego. Drzewo bez eksportu dostaje `brak`.
+
+Runda to jeden proces, w którym każdy przypadek dostaje medianę z `--runs` przebiegów po `--calls` wywołań, po rozgrzewce 1/40 wywołań. Wartość drzewa to najniższa mediana jego rund. Szum przypadku to rozrzut rund tego samego drzewa. Flaga pojawia się powyżej max(`--floor`, szum) (`src/memo-stats.ts`). Wynik: `bench-memo.txt` (tabela) i `bench-memo.json` (rundy, przebiegi, wiersze). Instrukcja dla agentów: `docs/agenci-kroki/bench-memo.md`.
+
+Próg 30% (`--floor 30`) ustalono z dwóch przebiegów tego samego drzewa (12.12, `--ref HEAD` przy load 9–14 i `--ref origin/main` bez zmian w sim przy load 4,3–5,5). Największa |zmiana| wyniosła 25,8% i 24,2% (`WORLD_STREET_PROPS[id]`, `WORLD_CHUNKS.props`; przypadki po 10–45 ns), przy szumie rund tego drzewa często niższym (0,5–9%). Różnica bierze się z procesu, nie z przebiegu, więc szum z dwóch rund jej nie łapie. Przy progu 12% oba przebiegi dały fałszywe flagi (4 i 1 z 11).
