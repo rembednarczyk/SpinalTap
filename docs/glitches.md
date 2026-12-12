@@ -3067,9 +3067,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1225 Normalna koła z różnicy centralnej czyta krawędź stopnia jako zbocze 31 st.: auto stojące kołami jednej strony na krawężniku albo grzbiecie 0,3 m zsuwa się z niego
 - Ważność: S4 · Zasięg: auto stojące albo pełznące kołami jednej strony na krawężniku, grzbiecie albo stopniu 0,2-0,3 m
 - Opis: Z G-1203: groundNormal (±0,25 m) przy kole 0,12-0,16 m od krawędzi stopnia 0,3 m daje normalną (-0,51; 0,86; 0); połowa nacisku sprężyny pcha auto w bok (2,7 m/s w 0,07 s przy wyrzucie; przy postoju pełzanie 0,02-0,04 m/s i zsunięcie w ok. 2 s). body-ground ma już minmod (G-1158 r4), koła nie. Minmod dla kół łamie dziś G-1198 r2 (zjazd z uskoku) i przejazd po leżącym (strike).
-- Status: zgłoszone
+- Status: w PR (fix/g1225-kolo-na-krawezniku, 0d3a830f); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto stojące kołami jednej strony na krawężniku 0,3 m (koła 0,1-0,2 m od krawędzi) bez gazu nie przesuwa się w bok o więcej niż 0,05 m w 5 s, trzy ziarna
+- Naprawiacz 12.12 (0d3a830f): wheelNormal w suspension.ts, wzdłuż koła różnica centralna (tarcza), w poprzek osi minmod (bieżnik, jak contactNormal body-ground); płaszczyzna bit w bit jak groundNormal, złote hashe bez zmian. Przesunięcie w bok w 5 s (mediana 3 ziaren): na krawężniku 0,070-0,078 -> 0,002-0,007 m, przy licu krawężnika (to samo lustrzanie, auto zaparkowane kołami przy nim) 0,070-0,077 -> 0,008 m. W treści commitu liczby po są zaokrąglone za mocno: właściwe to te. Test G-1209 r2 (pole bloczków, hatchback) daje 1, 3, 3 obroty (main 1, 2, 1): na main koło zsuwało się z bloczka fałszywą normalną; na 9 przesunięciach pola suma obrotów main 48, tu 49; osobny glitch do decyzji orkiestratora.
 
 ### G-1228 traffic-asked nie łapie nearCarLane czytającego tylko kafle pod punktem (W5b)
 - Ważność: S4 · Zasięg: test, nie gra
