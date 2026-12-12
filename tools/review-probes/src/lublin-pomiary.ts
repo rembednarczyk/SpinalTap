@@ -27,19 +27,26 @@ if (!opt.ref || positionals.length > 0) {
   console.error(USAGE);
   process.exit(2);
 }
-const ref = opt.ref;
 const only = new Set((opt.only ?? MEASURES.join(",")).split(",").filter(Boolean));
 for (const m of only) if (!(MEASURES as readonly string[]).includes(m)) throw new Error(`--only ${m}: one of ${MEASURES.join(", ")}`);
 const runs = Number(opt.runs ?? 2);
 const steps = Number(opt.steps ?? 30);
 if (!Number.isInteger(runs) || runs < 1 || !Number.isInteger(steps) || steps < 0) throw new Error(`--runs ${opt.runs} (at least 1) or --steps ${opt.steps} (a whole number)`);
 const root = repoRoot();
+const git = (...args: string[]): string => spawnSync("git", args, { cwd: root, encoding: "utf8" }).stdout.trim();
+// Every measure reads the same commits, also when the ref (a shared origin/main) moves during the run.
+const ref = git("rev-parse", "--verify", "--quiet", `${opt.ref}^{commit}`);
+if (!ref) {
+  console.error(`lublin:pomiary: ${opt.ref}: not a commit`);
+  process.exit(2);
+}
+const dirty = git("status", "--porcelain", "--untracked-files=no") !== "";
+const names = { head: `${git("rev-parse", "--short=8", "HEAD")}${dirty ? "+zmiany" : ""}`, ref: `${opt.ref} ${ref.slice(0, 8)}` };
 const out = resolve(opt.out ?? join(tmpdir(), "lublin-pomiary"));
 const work = resolve(opt.work ?? join(out, "work"));
 const SRC = join(root, "tools/review-probes/src");
 mkdirSync(out, { recursive: true });
 
-const git = (...args: string[]): string => spawnSync("git", args, { cwd: root, encoding: "utf8" }).stdout.trim();
 const seconds = (t0: number): number => Math.round((Date.now() - t0) / 1000);
 const firstLine = (e: unknown): string => String((e as Error).message ?? e).split("\n")[0]!;
 
@@ -136,8 +143,7 @@ const main = async (): Promise<number> => {
       console.error(`lublin:pomiary: ${m}: ${(e as Error).message}`);
     }
   }
-  const dirty = git("status", "--porcelain", "--untracked-files=no") !== "";
-  const p = { head: `${git("rev-parse", "--short=8", "HEAD")}${dirty ? "+zmiany" : ""}`, ref: `${ref} ${git("rev-parse", "--short=8", `${ref}^{commit}`)}`, load: { start: load0, end: loadNow() }, seconds: seconds(t0), ...results } as Pomiary;
+  const p = { ...names, load: { start: load0, end: loadNow() }, seconds: seconds(t0), ...results } as Pomiary;
   const text = pomiaryTable(p);
   writeFileSync(join(out, "pomiary.json"), `${JSON.stringify({ ...p, flags: flagsOf(p), errors: errorsOf(p) }, null, 1)}\n`);
   writeFileSync(join(out, "pomiary.txt"), `${text}\n`);

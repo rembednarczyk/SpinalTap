@@ -193,7 +193,8 @@ export const pomiaryTable = (p: Pomiary): string => {
     if (failed(p.tiles)) rows.push(["tiles:measure", "", "", err(p.tiles)]);
     else
       for (const t of p.tiles.points) {
-        rows.push([`kafle ${t.name}`, t.ref.held, t.head.held, same(t.ref.held, t.head.held)]);
+        // Equal held tiles once, in the ref's column: the row stays readable.
+        rows.push([`kafle ${t.name}`, t.ref.held, t.head.held === t.ref.held ? "=" : t.head.held, same(t.ref.held, t.head.held)]);
         rows.push([`duchy ${t.name}`, String(t.ref.ghosts), String(t.head.ghosts), t.head.error ? `sesja padła: ${t.head.error}` : same(String(t.ref.ghosts), String(t.head.ghosts))]);
         times.push([`sesja/kroki ${t.name} ms`, `${t.ref.sessionMs}/${t.ref.stepsMs}`, `${t.head.sessionMs}/${t.head.stepsMs}`]);
       }

@@ -14,7 +14,7 @@ Po kolei: `reach:equal <ref>`, `ring:edge <ref>`, `tiles:measure --ref <ref>`, s
 - `reach:equal`: „równe co do bitu” albo liczba różnic i pierwsza z nich; pełna lista w `reach-equal.json`.
 - `ring:edge braki`: braki refu i HEAD (oczekiwane 0) oraz czy pierścień kafli się zmienia.
 - `kafle <punkt>`, `duchy <punkt>`: kafle treści i ruchu z bajtami, dociągnięte, po krokach; wynik „równe” albo „różne”. Te liczby są dokładne.
-- `sterta bez/z release MB`: mediana i przebiegi refu i HEAD, różnica w MB, kafle po drodze.
+- `sterta bez/z release MB`: mediana i przebiegi refu i HEAD, różnica w MB, kafle po drodze. Tło: przebiegi jednego drzewa różnią się o 0,1 MB, a dwa drzewa z tą samą grą o 0,7–0,8 MB (12.12, HEAD to main z samym narzędziem), więc różnica poniżej ok. 1 MB nic nie mówi.
 - `skan (suma kluczy)`: sumy, nowe i ubyłe klucze.
 - Czasy są pod ostrzeżeniem: jeden przebieg na dzielonej maszynie, szum. Do porównania czasu służy `pnpm bench:ab`.
 - `flagi`: różnice gry, braki, duchy, sesja, która padła, nowe klucze skanu (kod 1). Zamierzoną różnicę wyjaśniasz w raporcie. `BŁĄD` w wierszu to miara, która nie ruszyła (kod 2, log w `<out>`).

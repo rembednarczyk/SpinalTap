@@ -109,7 +109,9 @@ describe("lublin:pomiary", () => {
     const row = (label: string) => lines.find((l) => l.startsWith(label))!.split(/\s{2,}/);
     expect(row("reach:equal").at(-1)).toBe("równe co do bitu");
     expect(row("ring:edge braki")).toEqual(["ring:edge braki", "0", "2", "BRAKI; pierścień inny w 53308 punktach siatki"]);
-    expect(row("kafle START").at(-1)).toBe("różne");
+    expect(row("kafle START")).toEqual(["kafle START", expect.stringMatching(/^treść 12 /), expect.stringMatching(/^treść 9 /), "różne"]);
+    const equal = tilesOf({ head: "H", ref: "R", runs: { H: tilesRun([point("START", { ms: 1 })]), R: tilesRun([point("START")]) } }, 1);
+    expect(pomiaryTable(base({ tiles: equal })).split("\n").find((l) => l.startsWith("kafle START"))!.split(/\s{2,}/).slice(2)).toEqual(["=", "równe"]);
     expect(row("duchy START").at(-1)).toBe("równe");
     expect(row("sterta bez release MB")).toEqual(["sterta bez release MB", "244,0 (244,0/244,0)", "244,2 (244,3/244,1)", "+0,2 MB, kafle po drodze 16→16"]);
     expect(row("sterta z release MB")).toEqual(["sterta z release MB", "231,7 (231,6/231,8)", "227,7 (227,8/227,6)", "−4,0 MB, kafle po drodze 5→4"]);
