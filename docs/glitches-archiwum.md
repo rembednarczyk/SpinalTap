@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1260 Testy zjazdu z półki 1,5 i 3 m (G-1198 r2) zużywają 13-14 s z limitu 20 s; na wolniejszym runnerze CI padają na czasie
+- Ważność: S3 · Zasięg: packages/sim/test/vehicle-high-centred.test.ts:39, it.each([1.5, 3]); CI #1646 Unit tests (4) 9b15f8cb
+- Opis: Na main 5efb16fa (CI 08:55Z) testy trwały 12,9 s i 13,9 s, cały plik 74,6 s. Na #1646 z tym samym kodem sim 20,5 s i 21,2 s (limit 20 s), plik 104,9 s; runner wolniejszy 1,35-1,6 raza. Limitu nie podnosimy (ADR-0046): przyczyna to długość symulacji w teście (16 s gry na przypadek); do ustalenia, co jest kosztowne (profil) i czy test może krokować mniej albo dzielić przypadki.
+- Status: naprawione (12.12, #1651 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: oba przypadki poniżej 10 s na runnerze CI (mediana 3 przebiegów), ta sama asercja
+
 ### G-1255 Ogranicznik zawieszenia przesuwa koła osi po kolei od lewego: lustrzane starty rozjeżdżają się do 5e-3
 - Ważność: S4 · Zasięg: auto z obu kołami osi za odbojem w tym samym podkroku (lądowanie w niecce, rowie)
 - Opis: Z G-1235 (g1235): bottomOut w suspension.ts przesuwa koła za odbojem jedno po drugim od FL; drugie koło osi dostaje resztę po ruchu pierwszego (Gauss-Seidel w jednym przebiegu). Lustrzane starty: sedan w niecce 0,6x7@20 różnica stanu 1,6e-3 po 2 s, rów 0,6x6@15 przechył 5e-3. Rozwiązanie obu kół osi naraz (solve, LCP 2x2) daje 1e-12..1e-10, liczby przewrotek bez zmian, testy twarde i determinism zielone (łatka g1235/e1-bottomout-axle.diff).

@@ -3241,12 +3241,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: dla każdego VehicleModel z czterema kołami k12 obu osi w poziomie > 0 z zapasem, albo bottomOut z kołem przed odbojem w bloku
 
-### G-1260 Testy zjazdu z półki 1,5 i 3 m (G-1198 r2) zużywają 13-14 s z limitu 20 s; na wolniejszym runnerze CI padają na czasie
-- Ważność: S3 · Zasięg: packages/sim/test/vehicle-high-centred.test.ts:39, it.each([1.5, 3]); CI #1646 Unit tests (4) 9b15f8cb
-- Opis: Na main 5efb16fa (CI 08:55Z) testy trwały 12,9 s i 13,9 s, cały plik 74,6 s. Na #1646 z tym samym kodem sim 20,5 s i 21,2 s (limit 20 s), plik 104,9 s; runner wolniejszy 1,35-1,6 raza. Limitu nie podnosimy (ADR-0046): przyczyna to długość symulacji w teście (16 s gry na przypadek); do ustalenia, co jest kosztowne (profil) i czy test może krokować mniej albo dzielić przypadki.
+### G-1261 Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego: scalanie bierze raport blob z pierwszej próby
+- Ważność: S3 · Zasięg: .github/workflows/ci.yml, zadanie checks (download-artifact pattern blob-*), run 48955701828 #1646
+- Opis: Unit tests (4) padło na czasie w próbie 1 (vehicle-high-centred 20,5/21,2 s), ponowienie nieudanych zadań przeszło (10,4/9,8 s, 337 plików zielonych), a zadanie Typecheck, lint, architecture, unit tests po ponowieniu znów pokazało 2 porażki z tego samego pliku (Per blob 961 s, jak w próbie 1). Jedyne dozwolone ponowienie nie może więc zazielenić PR-u; potrzebny nowy commit.
 - Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: oba przypadki poniżej 10 s na runnerze CI (mediana 3 przebiegów), ta sama asercja
+- Pakiet właściciela: infra
+- Test przyjęcia: ponowienie nieudanej części w CI daje zadanie zbiorcze zgodne z wynikiem ponowionej części (np. nazwa artefaktu z run_attempt albo overwrite)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
