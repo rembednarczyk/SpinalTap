@@ -46,9 +46,6 @@ export const mapChunkHeld = (id: string): boolean => lublinTables().holdsChunk?.
 /** How many map tiles came in so far (`LublinTables.entered`): the renderer's readers part by chunk look again when it grows. */
 export const mapTilesEntered = (): number => lublinTables().entered?.() ?? 0;
 
-/** How many map tiles left so far (`LublinTables.left`, ADR-0115 B3c8a): a cache by chunk looks again when it grows. */
-export const mapTilesLeft = (): number => lublinTables().left?.() ?? 0;
-
 /** Whether the tables are in. */
 export const hasLublinTables = (): boolean => (globalThis as Holder)[SLOT] !== undefined;
 

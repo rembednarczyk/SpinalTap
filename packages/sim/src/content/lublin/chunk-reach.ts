@@ -1,5 +1,5 @@
 import { SpatialHash } from "@seki/core";
-import { mapChunkHeld, mapTilesLeft } from "./tile-slot";
+import { lublinTables, mapChunkHeld } from "./tile-slot";
 import type { LublinChunkData } from "./types";
 
 /**
@@ -39,23 +39,33 @@ export const chunkReach = (chunks: readonly LublinChunkData[]): ChunkReach => {
 
 /**
  * Something listed in a chunk's content, computed once per chunk, the first time it is asked for. When map tiles left
- * (`mapTilesLeft` grew, ADR-0115 B3c8a) it lets go of the chunks whose content is no longer held (`mapChunkHeld`: its
+ * (`LublinTables.left` grew, ADR-0115 B3c8a) it lets go of the chunks whose content is no longer held (`mapChunkHeld`: its
  * tile with the tiles its content reads), so what it kept of a tile gone goes with it, and a chunk asked for again
  * once its tile is back is computed afresh, to the same value. A computation that fails keeps nothing.
  */
 export const perChunk = <T>(compute: (c: LublinChunkData) => T): ((c: LublinChunkData) => T) => {
   const cache = new Map<LublinChunkData, T>();
   let seen = 0;
+  // The tables' counter, taken on the first call (the tables are in by then): a hit in a hot loop reads no slot.
+  let left: (() => number) | null = null;
   return (c) => {
-    const left = mapTilesLeft();
-    if (left !== seen) {
-      seen = left;
+    left ??= lublinTables().left ?? NONE_LEFT;
+    const n = left();
+    if (n !== seen) {
+      seen = n;
       for (const k of cache.keys()) if (!mapChunkHeld(k.id)) cache.delete(k);
     }
-    if (!cache.has(c)) cache.set(c, compute(c));
-    return cache.get(c)!;
+    let value = cache.get(c);
+    if (value === undefined && !cache.has(c)) {
+      value = compute(c);
+      cache.set(c, value);
+    }
+    return value as T;
   };
 };
+
+/** The whole city's counter of tiles left: none ever leaves it. */
+const NONE_LEFT = (): number => 0;
 
 /** Edge of the cells `chunksNearPoint` keeps its lists by (m). */
 export const POINT_CELL = 16;
