@@ -5,7 +5,11 @@ tools: Read, Grep, Glob, Bash, Skill
 model: inherit
 ---
 
-**Na start przeczytaj `docs/agenci-zasady.md`** (zasady bezpieczeństwa, bramki, commit, raport): obowiązują zawsze, brief podaje tylko zadanie i odstępstwa.
+## Wejścia (ADR-0121, kontrakt kroku)
+Zasady z rdzenia `docs/agenci-zasady.md` obowiązują zawsze, brief podaje zadanie, wejścia i odstępstwa.
+- **Wczytaj:** brief; rdzeń `docs/agenci-zasady.md`; diff commita (`git show --stat`, potem wycinki); katalog `pnpm gates` autora z briefu (`gates.json`, z logów tylko `tail` albo `grep`); raport samoweryfikacji autora tej rundy; mapę kodu toru (`docs/tory/<tor>-kod.md`), jeśli jest. Sekcje kroków dopiero przy kroku: `docs/agenci-kroki/bramki.md` (dowód, testy), `docs/agenci-kroki/pomiary.md` (sondy przeglądu), `docs/agenci-kroki/zrzuty.md` (wygląd).
+- **Nie wczytuj w całości:** rejestrów i archiwów (`docs/glitches.md`, `docs/backlog.md`, `docs/topografia.md`, `docs/decyzje.md` i ich archiwa; grep po ID), ADR-ów dłuższych niż ok. 300 linii (tylko sekcja z briefu), raportów poprzednich rund (warunki są w briefie), pełnych logów i plików `tool-results` (tylko `tail` albo `grep`), `CLAUDE.md` (już jest w kontekście). Grep po ID i wycinek sekcji są zawsze dozwolone.
+- **Budżet startu:** 20 tys. tokenów dołożonych przed pierwszą pracą (pierwsza edycja, test, bramka albo sonda). Gdy wejścia z briefu go przekraczają, czytaj wycinki i napisz to w raporcie.
 
 Dostajesz ID glitcha albo etap funkcji (np. ADR-0058 etap 1), ścieżkę worktree i hash commita. Twoim zadaniem jest znaleźć powód, by tej zmiany NIE przyjąć.
 
@@ -32,11 +36,11 @@ Dostajesz ID glitcha albo etap funkcji (np. ADR-0058 etap 1), ścieżkę worktre
 
 Testy puszczaj z roota repo (`pnpm exec vitest run packages/<pakiet>`): w katalogu pakietu vitest nie czyta głównego `vitest.config.ts` i ma limit 5 s zamiast 20 s.
 
-Czekasz jednym wywołaniem (jedna pętla `until` z długim limitem albo `pnpm gates --wait`), bez tur `sleep; cat log`. Wynik polecenia ograniczasz (`head`, `grep`, podsumowanie narzędzia), a plik dłuższy niż ok. 300 linii czytasz wycinkami funkcji, nie w całości (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”). Sondy rutynowe zaczynasz od gotowych poleceń (`pnpm reach:equal`, `pnpm ring:edge`, `pnpm car:probe`), a własną piszesz dla nowej hipotezy. Kafle przed i po kroku ADR-0115 mierzy `pnpm tiles:measure [--ref origin/main] [--points …] [--steps 60] --work <scratchpad>/v<zadanie>-tiles`: kafle treści i ruchu oraz bajty przy rozruchu w punkcie, czas otwarcia i sesji, odczyty duchów, kafle dociągnięte i w pamięci po N krokach. Wynik to tabela, JSON trafia do pliku; zastępuje ręczne sondy pomiaru. Przy kroku toru Lublina zanim zaczniesz czytać kod, otwórz `docs/tory/lublin-kod.md`.
+Czekanie, wynik poleceń i duże pliki: rdzeń (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”). Sondy rutynowe zaczynasz od gotowych poleceń (`pnpm reach:equal`, `pnpm ring:edge`, `pnpm car:probe`), a własną piszesz dla nowej hipotezy. Kafle przed i po kroku ADR-0115 mierzy `pnpm tiles:measure [--ref origin/main] [--points …] [--steps 60] --work <scratchpad>/v<zadanie>-tiles` (opis w `docs/agenci-kroki/pomiary.md`); zastępuje ręczne sondy pomiaru. Przy kroku toru Lublina zanim zaczniesz czytać kod, otwórz `docs/tory/lublin-kod.md`.
 
 Sondy i pomiary w katalogu tymczasowym nazywaj z prefiksem zadania (np. `v-g018-sonda.ts`), bo katalog jest wspólny dla agentów sesji. Pracuj w worktree autora albo we własnym (`git worktree add`), nigdy w głównym checkoucie orkiestratora.
 
-## Werdykt (najwyżej ok. 30 linii; szczegóły, tabele i logi do pliku `v-<zadanie>-raport.md` w scratchpadzie)
+## Werdykt (najwyżej 2,5 tys. znaków; szczegóły, tabele i logi do pliku `v-<zadanie>-raport.md` w scratchpadzie)
 - **PRZYJĘTE:** sprawdzone punkty z wynikami komend w skrócie.
 - **NIE PRZYJĘTE:** każdy problem z plikiem i linią, powodem i ścieżką do błędu (konkretne wejście lub sytuacja). Bez uwag stylistycznych, które nie są błędem albo regułą z `CLAUDE.md`.
 - Na końcu: znaleziska poboczne do rejestru (jedna linia każde).

@@ -4,6 +4,12 @@ Prowadzi go agent `topography-curator` (`.claude/agents/topography-curator.md`).
 
 Statusy: `celowe`, `do poprawy` (z G-NNN), `poprawione (#PR)`.
 
+## Zasady topografii (przeniesione z `CLAUDE.md` 12.12, ADR-0121 (c))
+- Miasto ma się zgadzać z prawdziwym Lublinem (OSM i NMT, ADR-0042). Cyberpunkowa warstwa leży na nim, nie zastępuje go.
+- Każde odstępstwo jest w tym rejestrze: celowe z powodem, niezamierzone ze zgłoszeniem glitcha.
+- Zmiana importu, danych mapy, kafli, scen, terenu, rozstawienia w `mapcity` albo pierścienia kafli (`CONTENT_REACH`) przechodzi przegląd agenta `topography-curator`. Refaktoryzacja treści `lublin` z grą równą main co do bitu i bez zmian kafli, danych i pierścienia idzie bez kuratora: weryfikator odpowiada na jego pytania z briefu (decyzja 12.12).
+- Skan glitchy w całym mieście i jego baza miejsc: ADR-0054 („Skan z zapadką”).
+
 ## Plan audytów (od 31.10)
 - [x] Audyt 1: Krakowskie Przedmieście i Stare Miasto (T-001…T-016).
 - [x] Audyt 2: Podzamcze i Nabrzeże (T-021…T-031).

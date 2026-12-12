@@ -1,0 +1,16 @@
+# Krok: pomiary, sondy i przegląd mapy
+
+Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). Czytasz ją, gdy mierzysz, piszesz sondę albo przeglądasz zmianę mapy.
+
+## Rutynowy pomiar gotowym narzędziem (decyzja użytkownika 12.12)
+- `pnpm car:probe` mierzy auto, `pnpm tiles:measure` kafle, `pnpm reach:equal` i `pnpm ring:edge` służą do przeglądu. Dwa pierwsze powstają w zadaniach OPT-2 i OPT-3 (12.12); zanim trafią do main, sondę piszesz jak dotąd. Własną sondę piszesz tylko dla nowej hipotezy, której narzędzia nie obejmują.
+- `pnpm reach:equal origin/main [--points …] [--steps N] --work <scratchpad>/<zadanie>-reach` sprawdza, czy gra per chunk jest równa refowi co do bitu (12.12, `tools/review-probes`). Obejmuje meble, bariery, latarnie, `gamePropsOf`, auta, zapytania komórek na siatce, kolejność wstecz, chunk sam w świeżym grafie, świat po setup i N krokach oraz `stateHash`. Wypisuje „równe” albo różnice (chunk, czytelnik, pierwszy różny element), ok. 45 s.
+- `pnpm ring:edge [origin/main]` sprawdza, czy odczyty renderera wokół rysowanych chunków (zabytki, słupy, schody i reszta) trafiają tylko w kafle pierścienia z `CONTENT_REACH`. Wypisuje braki per punkt i na siatce (oczekiwane 0), zapas zasięgu, a z refem także zmiany pierścienia, ok. 5 s.
+- `pnpm tiles:measure [--ref origin/main] [--points …] [--steps 60] --work <scratchpad>/<zadanie>-tiles` mierzy kafle przed i po kroku ADR-0115 (12.12, OPT-3): kafle treści i ruchu oraz bajty przy rozruchu w punkcie, czas otwarcia i sesji, odczyty duchów, kafle dociągnięte i w pamięci po N krokach. Wynik to tabela, a JSON trafia do pliku. Zastępuje ręczne sondy pomiaru.
+- `pnpm bench:ab <A> <B> --vitest <plik> --name "<test>"` mierzy czas parami przeplatanymi przy niskim obciążeniu.
+
+## Przegląd mapy
+- Po scaleniu #579 kurator zaczyna przegląd od `pnpm topo:review --out <scratchpad>/topo-<zadanie>`.
+- `pnpm orto:diff <A> <B> [--cell] [--box]` liczy zmiany nawierzchni na klasach ortofoto, przesunięcia terenu i pomostów (do przeglądu kuratora).
+- Zmiana importu, terenu albo pomostów: w raporcie podaj, co i o ile się przesuwa. Idzie to do przeglądu `topography-curator`.
+- Zanim wypuścisz kolejną rundę po przeglądzie kuratora, sprawdź te same rodzaje błędów sam: nakładka zmienionych obiektów na ortofoto z cache i kontrole skanu z poprzednich przeglądów (drzewo w budynku, podwójny rząd, latarnia na asfalcie, obiekt na budowie, przy pomoście).
