@@ -91,6 +91,11 @@ export class TileEntityIds {
     return null;
   }
 
+  /** Counts the tile's content's ids from its first again (a tile forgotten, counted again: ADR-0115 B3c8b3a). */
+  restart(slot: number): void {
+    this.next.delete(slot);
+  }
+
   /** The id of the `i`-th solid of the street of the chunk at `order` (asked in order). */
   street(order: number, chunk: string, i: number): EntityId | null {
     if (this.tiled(order)) return this.content(order, chunk);

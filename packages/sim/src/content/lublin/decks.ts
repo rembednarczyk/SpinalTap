@@ -311,7 +311,9 @@ const GAME = new DeckGround({ bridges: (box) => decksNear(box, 0), heights: deck
 export const bridgePieces = (outline: FlatPoints): GroundPoint[][] => GAME.bridgePieces(outline);
 const IDS = MAP_CHUNKS.map((c) => c.id);
 const chunkOf = (id: string): LublinChunkData => MAP_CHUNKS.find((c) => c.id === id)!;
-export const BRIDGE_DECKS: ReadonlyMap<string, readonly GroundDeck[]> = lazyMap(IDS, (id) => GAME.bridgeDecksOf(chunkOf(id)), true);
+/** A chunk's bridges' pieces, each kept with the chunks it was made of (`DeckGround.pieces`, v1667), not by its chunk alone. */
+export const bridgeDecksOf = (c: LublinChunkData): readonly GroundDeck[] => GAME.bridgeDecksOf(c);
+export const BRIDGE_DECKS: ReadonlyMap<string, readonly GroundDeck[]> = lazyMap(IDS, (id) => bridgeDecksOf(chunkOf(id)), true);
 
 /** The ground's decks of the map by chunk: its bridges' pieces and the flights hung off them that reach into it (G-255). */
 export const GROUND_DECKS: ReadonlyMap<string, readonly GroundDeck[]> = lazyMap(IDS, (id) => {

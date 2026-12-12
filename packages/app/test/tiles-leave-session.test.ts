@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { EMPTY_INPUT } from "@seki/core";
+import { EMPTY_INPUT, type MapTilePort } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
@@ -26,6 +26,8 @@ const deps = (seed: number) => ({ render: new FakeRender(), audio: { play() {}, 
 /** The legs of the trip: where the player stands, and the steps she plays there. */
 const LEGS = [START, QUAY, START] as const;
 const STEPS = 30;
+/** Podzamcze's chunk with the most parked cars of the start's tiles (96, tile 3_1). */
+const PARKED = "podzamcze-1-1";
 type Leg = { readonly x: number; readonly y: number; readonly z: number };
 
 /**
@@ -37,6 +39,33 @@ const stateOf = (s: GameSession) => ({
   world: [...s.sim.world].map((e) => ({ id: e.id, keys: Object.keys(e).sort().join(), at: e.position && [e.position.x, e.position.y, e.position.z] })),
 });
 type State = ReturnType<typeof stateOf>;
+
+/**
+ * The solids of the content standing in the chunks `chunks` (no key: the catalog's templates, ADR-0115 B3c8b3a), each
+ * with its parts and where it stands, a parked car (ADR-0050) among them.
+ */
+const solidsIn = (s: GameSession, chunks: ReadonlySet<string>) =>
+  [...s.sim.world]
+    .filter((e) => e.solid !== undefined && !e.key && e.chunk !== undefined && chunks.has(e.chunk))
+    .map((e) => ({ id: e.id, keys: Object.keys(e).sort().join(), at: e.position && [e.position.x, e.position.y, e.position.z] }))
+    .sort((a, b) => a.id - b.id);
+
+/** The port of the disk, the chunks of `tiles` without their car parks from the `from`-th load of each on (the probe of B3c8a). */
+const withoutCarParksFrom = (tiles: ReadonlySet<string>, from: number): MapTilePort => {
+  const disk = diskPort();
+  const loads = new Map<string, number>();
+  return {
+    ...disk,
+    load: async (id, layer) => {
+      const got = await disk.load(id, layer);
+      if (!tiles.has(id) || layer !== "chunks") return got;
+      loads.set(id, (loads.get(id) ?? 0) + 1);
+      if (loads.get(id)! < from) return got;
+      for (const chunk of (got as { chunks: { carParks?: unknown }[] }).chunks) delete chunk.carParks;
+      return got;
+    },
+  };
+};
 
 /** Puts the player at `at` and plays the leg's steps; `ready` waits for the tiles round her first. */
 const leg = async (s: GameSession, at: Leg, ready: () => Promise<void>): Promise<void> => {
@@ -61,10 +90,15 @@ describe("the game letting go of the tiles it left (ADR-0115 B3c8a)", () => {
   const city = new Map<number, State[]>();
   /** The legs' points on the ground, as the whole city has them. */
   let legs: Leg[] = [];
+  /** The middle of Podzamcze's chunk with the most parked cars of the start's tiles, on the ground (the probe's legs). */
+  let parked: Leg = { x: 0, y: 0, z: 0 };
 
   beforeAll(async () => {
     const ground = new GameSession(deps(SEEDS[0]!)).sim.streamer.ground;
     legs = LEGS.map((at) => ({ x: at.x, y: ground.heightAt(at.x, at.z), z: at.z }));
+    const b = INDEX.tiles.flatMap((t) => t.chunks).find((c) => c.id === PARKED)!.bounds;
+    const [px, pz] = [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
+    parked = { x: px, y: ground.heightAt(px, pz), z: pz };
     for (const seed of SEEDS) {
       const s = new GameSession(deps(seed));
       s.newGame();
@@ -100,5 +134,35 @@ describe("the game letting go of the tiles it left (ADR-0115 B3c8a)", () => {
     // At the quay's east the start's tiles were out, and back at the start the quay's.
     expect(tiles.slice(1)).toEqual([firstMapTiles(INDEX, QUAY), firstMapTiles(INDEX, START)]);
     expect(held.registry.tables.left!()).toBeGreaterThan(0);
+  });
+
+  /** The start's tiles, which leave at the quay's east and come back (Podzamcze's with them). */
+  const TILES = new Set(firstMapTiles(INDEX, START).filter((id) => !firstMapTiles(INDEX, QUAY).includes(id)));
+  const CHUNKS = new Set(INDEX.tiles.filter((t) => TILES.has(t.id)).flatMap((t) => t.chunks.map((c) => c.id)));
+
+  /** A game over the tiles round the start from `port`, at the legs, the solids of the tile after each. */
+  const play = async (port: MapTilePort, release: boolean, at: readonly Leg[]): Promise<ReturnType<typeof solidsIn>[]> => {
+    const held = await openMapTiles(port, START);
+    const stream = new MapTileStream(held, port, { release });
+    vi.resetModules();
+    const { GameSession: Over } = await import("../src/game-session");
+    const s = new Over({ ...deps(SEEDS[0]!), tiles: stream });
+    s.newGame();
+    await vi.waitFor(() => expect(s.screen).toBe("playing"));
+    const out: ReturnType<typeof solidsIn>[] = [];
+    for (const p of at) {
+      await leg(s, p, () => vi.waitFor(() => expect(stream.ready(p)).toBe(true)));
+      out.push(solidsIn(s, CHUNKS));
+    }
+    return out;
+  };
+
+  it("brings the start's tiles back without their car parks as a game over them from the start has them (the probe of B3c8a)", async () => {
+    const [want] = await play(withoutCarParksFrom(TILES, 1), false, [parked]);
+    const [first, , back] = await play(withoutCarParksFrom(TILES, 2), true, [parked, legs[1]!, parked]);
+    // The probe changes the tiles: the cars of their car parks stand in the game before they leave, not once they are back.
+    const cars = (list: ReturnType<typeof solidsIn>) => list.filter((e) => e.keys.includes("parkedCar")).length;
+    expect(cars(first!)).toBeGreaterThan(cars(want!));
+    expect(back).toEqual(want);
   });
 });
