@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { checkMap } from "../src/cytaty";
+import { checkMap, clustersOf } from "../src/cytaty";
 
 /*
  * The System maps of `docs/mapa` (ADR-0121 (d)): every citation `path:line symbol` of a card stands on
@@ -12,6 +12,7 @@ import { checkMap } from "../src/cytaty";
  * the card in the same pull request (a `docs:` commit). The sample cards in `fixture/` hold the guards.
  */
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
+const MAPS = "docs/mapa";
 const FIXTURE = "tools/mapa/test/fixture/mapa";
 
 /** What the generator writes for a cluster (`--stdout`, the file untouched). */
@@ -19,6 +20,19 @@ const generated = (cluster: string): string =>
   execFileSync("python3", ["-I", join(ROOT, "tools/mapa/index.py"), "--stdout", cluster], { cwd: ROOT, encoding: "utf8" });
 
 describe("System map (docs/mapa, ADR-0121 (d))", () => {
+  it("every citation of a card stands on its symbol", () => {
+    expect(clustersOf(ROOT, MAPS).length).toBeGreaterThan(0);
+    // Each problem names the card's line, the citation and where the symbol is now.
+    expect(checkMap(ROOT, MAPS)).toEqual([]);
+  });
+
+  it("each cluster's _index.md is the generator's (pnpm mapa:index, never by hand)", () => {
+    for (const cluster of clustersOf(ROOT, MAPS)) {
+      const index = readFileSync(join(ROOT, cluster, "_index.md"), "utf8");
+      expect(index, `${cluster}/_index.md differs from the generator's: run pnpm mapa:index`).toBe(generated(cluster));
+    }
+  });
+
   it("on the sample cards: a moved line, a citation with no symbol or file and a verified card with no citation fail", () => {
     const at = "tools/mapa/test/fixture/mapa/wzor";
     expect(checkMap(ROOT, FIXTURE)).toEqual([
