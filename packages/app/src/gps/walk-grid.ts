@@ -33,6 +33,12 @@ export const CROWDED = 6;
  */
 export const SQUEEZE = 40;
 
+/**
+ * Whether the pages of a cell are painted (ADR-0115 B3c7): `wait` while the map's tiles they are painted from come in,
+ * `failed` once those did not come (said once; the next need asks for them again).
+ */
+export type PageState = "ready" | "wait" | "failed";
+
 export interface WalkGrid {
   readonly minX: number;
   readonly minZ: number;
@@ -43,9 +49,10 @@ export interface WalkGrid {
   readonly cost: Uint8Array;
   /**
    * Paints the cell at column `c`, row `r` (on the grid) and every cell a step from it before they are
-   * read, for a grid painted by page on first use (ADR-0115 B2). A grid painted whole has none.
+   * read, for a grid painted by page on first use (ADR-0115 B2). A grid painted whole has none. Over the map's tiles
+   * round the player a page whose tiles are not in waits for them, unpainted (`PageState`, B3c7).
    */
-  readonly need?: (c: number, r: number) => void;
+  readonly need?: (c: number, r: number) => PageState;
   /** Pages painted so far, for a search run as steps that pauses after each (ADR-0115 B3). A grid painted whole has none. */
   readonly paints?: () => number;
 }

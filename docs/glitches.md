@@ -2659,14 +2659,15 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - 5.12, #1382 (b7d0edc7) i weryfikacja r2: drony stoją, gdy `loop.paused` (kadr wzorcowy, `freeze` w e2e), gracz tej flagi nie ma. Błąd ±2 wywołań w graphics-toggles był na main w 5 z 33 pierwszych podejść E2E (1), schowany przez retry. Zostaje: czas dronów w chwili `freeze` zależy od ładowania; metro, tłum, auta, W-3 i parking Alchemii nadal liczą czas z klatki w grze krokowanej (możliwy ten sam błąd w budżetach innych scen).
 
-### G-1117 Cel bez drogi pieszo szukany od nowa co 4 m marszu, zalew strony rzeki 46–71 ms w klatce
-- Ważność: S3 · Zasięg: trasy GPS do celów bez drogi pieszo (doki, cele za rzeką); tak samo na main
-- Opis: Weryfikacja #1387 (B2): trasa do celu, do którego nie ma drogi pieszo, jest liczona od nowa co 4 m marszu gracza, a każde szukanie zalewa całą osiągalną część siatki (przy rzece 46–71 ms w jednej klatce, node, load 12–16; pierwsza taka trasa po B2 maluje 66 stron, 291–349 ms). Na telefonie 2–4 razy dłużej. Kandydat: pamięć wyniku null dla celu do zmiany komórki startu albo zalewu, Time Slicing jak LanePlanner (dług B3).
-- Status: zgłoszone (do B3 albo osobno)
+### G-1117 Cel bez drogi pieszo szukany od nowa co 4 m marszu, zalew części mapy po stronie startu (cel za luką T-022) 46–71 ms w klatce
+- Ważność: S3 · Zasięg: trasy GPS do celów bez drogi pieszo (doki, cele w części mapy za luką T-022); tak samo na main
+- Opis: Weryfikacja #1387 (B2): trasa do celu, do którego nie ma drogi pieszo, jest liczona od nowa co 4 m marszu gracza, a każde szukanie zalewa całą osiągalną część siatki (część mapy po stronie startu, cel za luką T-022: 46–71 ms w jednej klatce, node, load 12–16; pierwsza taka trasa po B2 maluje 66 stron, 291–349 ms). Na telefonie 2–4 razy dłużej. Kandydat: pamięć wyniku null dla celu do zmiany komórki startu albo zalewu, Time Slicing jak LanePlanner (dług B3).
+- Status: w PR #1657 (B3c7, 12.12, do archiwum po scaleniu); wcześniej: zgłoszone (do B3 albo osobno)
 - Pakiet właściciela: app (gps)
 - Test przyjęcia: test sesji: marsz 40 m w stronę celu bez drogi pieszo liczy zalew najwyżej raz na zmianę strony; pomiar klatki przed i po
 - 5.12, B3a (#1391): wyszukiwanie w plasterkach klatki rozkłada zalew (doki: najdłuższy krok 9–62 ms zamiast 46–71 ms), ale liczy go nadal od nowa co 4 m marszu. Naprawa planowana w B3c przez etykiety spójnych obszarów liczone przy imporcie (ADR-0115 „Wykonanie (B3a)”).
 - 6.12, B3c1 (#1453): naprawa (etykiety spójnych obszarów stron GPS) zaplanowana w B3c7, razem ze stroną jako źródłem ładowania (ADR-0115 „Plan B3c”).
+- 12.12, B3c7: etykiety obszarów z zalewów (connected component labeling leniwie, `AREAS` w gps/route.ts): wyszukiwanie bez drogi, które opróżniło kolejkę, etykietuje obszar startu, a następne z obszaru do celu poza nim kończy się bez zalewu. Marsz 40 m ze startu w stronę doków (node, bez zegara, 3 przebiegi): przed 9 zalewów, klatki po pierwszej do 73–109 ms, razem 495–543 ms; po 1 zalew, klatki po pierwszej do 0,1 ms. Test gps-areas.test.ts. Etykiety liczone przy imporcie (pierwszy zalew bez dociągania całej części mapy po stronie startu przy większej mapie) to B3c7b.
 
 ### G-1118 Kabura nie wraca po wczytaniu zapisu
 - Ważność: S3 · Zasięg: wczytanie zapisu z bronią w kaburze
@@ -3251,8 +3252,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1262 GPS czyta wysokość części chunka nad kaflem, którego CONTENT_REACH nie jest w pamięci (wczytanie nad QUAY z koi_back: loading 'failed 2_1' na stałe)
 - Ważność: S3 · Zasięg: dziś tylko rozruch nad QUAY w testach; w grze po B3c8 (wyładowanie kafli)
 - Opis: walk-pages.ts:63 sprawdza holds() środka chunka, walk-paint.ts:122 czyta ground().y części w (459.2;-15.1), której kafel ma w CONTENT_REACH brakujący 2_1; stos route.ts:134 nearestOpenSteps < GpsController.track < HudSync.mapFrame < SessionFlow.replaceSimulation; sonda /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v1650b-sonda-wraca.test.ts.txt (V_ONLY=koi_back, it pkt 6), v1650 runda 2
-- Status: zgłoszone
+- Status: w PR #1657 (B3c7, 12.12, do archiwum po scaleniu); wcześniej: zgłoszone
 - Pakiet właściciela: app
+- 12.12, B3c7: strona GPS czeka na swoje kafle (`lacks`: chunki w PAINT_REACH, potem grunt pod środkiem każdej części sięgającej strony, punkt po punkcie) i prosi o nie przez SessionTiles.bring; grunt części czytany tylko dla części sięgających strony (wcześniej wszystkich części chunka). Wczytanie nad QUAY z każdym z 13 zleceń przechodzi do gry bez odczytu ducha (gps-tiles-session.test.ts; koi_back pada bez zmiany); trasy z QUAY są null, równość tras niepustych pokazują przypadki z rundy 2 (Nabrzeże, start na róg Podzamcza nad kaflami QUAY).
+- 12.12 (k1657): QUAY (2800; 400) leży 100 m za wschodnią krawędzią siatki GPS (x ≤ 2700), więc 13 tras jest null przed wyszukiwaniem; równość tras niepustych pokazuje test z punktem na mapie (runda 2).
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

@@ -90,6 +90,8 @@ export class HudSync implements ContractIntents {
   private readonly crimes: ReturnType<typeof createCrimeMarkers>;
   private readonly weaponHud = createWeaponHud();
   private lastAbilityVm: AbilityVm | null = null;
+  /** Within `frame`: the GPS runs its search in this sync alone, a slice a frame (ADR-0115 B3c7, uwaga 3 of #1391). */
+  private framing = false;
   /** Last district the player was seen in; a change raises a toast. */
   private district: DistrictId | null = null;
   /** Daylight level last sent to the renderer; null after the views were cleared. */
@@ -128,7 +130,12 @@ export class HudSync implements ContractIntents {
     this.w3Mission.frame(sim.domain, sim.tick, sim.player()?.position ?? null);
     this.faraHolo.frame(sim.domain);
     this.announceDistrict();
-    this.sync();
+    this.framing = true;
+    try {
+      this.sync();
+    } finally {
+      this.framing = false;
+    }
   }
 
   dismissDebrief(): void {
@@ -194,7 +201,7 @@ export class HudSync implements ContractIntents {
   private mapFrame(sim: Simulation, player: Entity | undefined) {
     const mini = this.minimapFrame(sim);
     const at = player && !this.deps.panels.riding() ? player.position : null;
-    return { ...mini, ...this.deps.gps.frame(at, mini.mapMarkers, this.deps.ui.getState().settings.mapMarkers) };
+    return { ...mini, ...this.deps.gps.frame(at, mini.mapMarkers, this.deps.ui.getState().settings.mapMarkers, this.framing) };
   }
 
   /** The minimap with the wave 2 context (ADR-0035): zoom by speed, enforcers while disguised; the shown step's target. */

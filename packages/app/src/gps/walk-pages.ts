@@ -1,7 +1,7 @@
 import { MAP_CHUNKS, WORLD_CHUNKS, WORLD_METRO, lazyArray } from "@seki/sim";
 import type { LublinChunkData } from "@seki/sim/lublin";
-import { type WalkSource, chunksPainted, walkPainter } from "./walk-paint";
-import { CELL, type WalkGrid, wholeWindow } from "./walk-grid";
+import { type HoldsAt, type WalkSource, walkPainter } from "./walk-paint";
+import { CELL, type PageState, type WalkGrid, wholeWindow } from "./walk-grid";
 
 /**
  * The city's walking grid painted by page on first use (ADR-0115 B2): the route's search asks for a
@@ -39,41 +39,72 @@ export const buildWalkGrid = (source: WalkSource = CITY): WalkGrid => {
 
 /** A walking grid painted by page; `painted` tells which pages are, by number (row by row of pages). */
 export interface PagedWalkGrid extends WalkGrid {
-  readonly need: (c: number, r: number) => void;
+  readonly need: (c: number, r: number) => PageState;
   readonly paints: () => number;
   painted(): number[];
 }
 
 /**
- * The walking grid of `source`, each page painted the first time a cell of it is needed. With `holds` (the map's
- * tiles round the player, ADR-0115 B3c6d3) a page whose paint would read a chunk whose content is not in stays
- * untouched (`BLOCKED`) and unpainted, so a later need paints it once its tiles came in: the route does not run
- * through it meanwhile (the search waiting for its tile is B3c7).
+ * The map's tiles round the player a grid is painted over (ADR-0115 B3c7, the page as a source of streaming): whether
+ * the content round a point is in, and a way to bring in the tiles the content of some chunks is counted from, which
+ * rejects when one did not come.
  */
-export const pagedWalkGrid = (source: WalkSource = CITY, holds?: (at: { readonly x: number; readonly z: number }) => boolean): PagedWalkGrid => {
+export interface WalkTiles {
+  readonly holds: HoldsAt;
+  bring(chunks: readonly string[]): Promise<void>;
+}
+
+/** The worst of two pages' states: a failed one, else one waiting, else ready. */
+const worse = (a: PageState, b: PageState): PageState => (a === "failed" || b === "failed" ? "failed" : a === "wait" ? a : b);
+
+/**
+ * The walking grid of `source`, each page painted the first time a cell of it is needed. Over `tiles` (ADR-0115 B3c7)
+ * a page whose paint would read the content of a tile not in (`lacks`: its chunks, and the ground under its solids'
+ * parts, point by point) asks for those tiles and waits, unpainted: its need says `wait` until they come, and paints
+ * it then, so the route is the one over the whole city's grid. One whose tiles did not come says `failed` once, and
+ * the next need asks again. Pattern: Lazy Load with a page fault served asynchronously (virtual memory's demand
+ * paging), the search the waiting reader.
+ */
+export const pagedWalkGrid = (source: WalkSource = CITY, tiles?: WalkTiles): PagedWalkGrid => {
   const g = emptyGrid(source.map);
   const painter = walkPainter(source);
   const across = Math.ceil(g.w / PAGE);
   const down = Math.ceil(g.h / PAGE);
   const done = new Uint8Array(across * down);
+  /** The pages waiting for their tiles, and those whose tiles did not come. */
+  const waits = new Map<number, "wait" | "failed">();
   let count = 0;
-  const paintPage = (pc: number, pr: number): void => {
-    if (pc < 0 || pr < 0 || pc >= across || pr >= down || done[pr * across + pc] === 1) return;
+  const paintPage = (pc: number, pr: number): PageState => {
+    const p = pr * across + pc;
+    if (pc < 0 || pr < 0 || pc >= across || pr >= down || done[p] === 1) return "ready";
+    const waiting = waits.get(p);
+    if (waiting === "failed") waits.delete(p);
+    if (waiting) return waiting;
     const win = { c0: pc * PAGE, c1: Math.min(g.w, (pc + 1) * PAGE) - 1, r0: pr * PAGE, r1: Math.min(g.h, (pr + 1) * PAGE) - 1 };
-    if (holds && !chunksPainted(source, g, win).every(({ bounds: b }) => holds({ x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 }))) return;
-    done[pr * across + pc] = 1;
+    const lacking = tiles ? painter.lacks(g, win, tiles.holds) : [];
+    if (tiles && lacking.length > 0) {
+      waits.set(p, "wait");
+      tiles.bring(lacking).then(
+        () => waits.delete(p),
+        () => waits.set(p, "failed"),
+      );
+      return "wait";
+    }
+    done[p] = 1;
     count++;
     painter.paint(g, win);
+    return "ready";
   };
   // The cell's page, and at its edge the pages a step from it: a search asks once a cell it expands, not once a neighbour.
-  const need = (c: number, r: number): void => {
+  const need = (c: number, r: number): PageState => {
     const pc = Math.floor(c / PAGE);
     const pr = Math.floor(r / PAGE);
     const ec = c - pc * PAGE;
     const er = r - pr * PAGE;
-    paintPage(pc, pr);
-    if (ec > 0 && ec < PAGE - 1 && er > 0 && er < PAGE - 1) return;
-    for (let dr = er === 0 ? -1 : 0; dr <= (er === PAGE - 1 ? 1 : 0); dr++) for (let dc = ec === 0 ? -1 : 0; dc <= (ec === PAGE - 1 ? 1 : 0); dc++) paintPage(pc + dc, pr + dr);
+    let state = paintPage(pc, pr);
+    if (ec > 0 && ec < PAGE - 1 && er > 0 && er < PAGE - 1) return state;
+    for (let dr = er === 0 ? -1 : 0; dr <= (er === PAGE - 1 ? 1 : 0); dr++) for (let dc = ec === 0 ? -1 : 0; dc <= (ec === PAGE - 1 ? 1 : 0); dc++) state = worse(state, paintPage(pc + dc, pr + dr));
+    return state;
   };
   return { ...g, need, paints: () => count, painted: () => [...done.keys()].filter((p) => done[p] === 1) };
 };
@@ -83,8 +114,8 @@ let city: PagedWalkGrid | null = null;
 /** Lublin's grid, its pages painted as the routes need them, and kept. */
 export const cityWalkGrid = (): PagedWalkGrid => (city ??= pagedWalkGrid());
 
-/** Lublin's grid over the map's tiles in (`holds`, ADR-0115 B3c6d3): a session's own, its pages painted once their tiles are in. */
-export const heldWalkGrid = (holds: (at: { readonly x: number; readonly z: number }) => boolean): (() => PagedWalkGrid) => {
+/** Lublin's grid over the map's tiles round the player (ADR-0115 B3c7): a session's own, its pages painted once their tiles are in, which it asks for. */
+export const heldWalkGrid = (tiles: WalkTiles): (() => PagedWalkGrid) => {
   let own: PagedWalkGrid | null = null;
-  return () => (own ??= pagedWalkGrid(CITY, holds));
+  return () => (own ??= pagedWalkGrid(CITY, tiles));
 };
