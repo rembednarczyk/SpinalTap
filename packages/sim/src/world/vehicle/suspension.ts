@@ -1,5 +1,5 @@
 import type { VehicleSpec } from "@seki/core";
-import { answer } from "./contact";
+import { answer, solve } from "./contact";
 import { type V3, add, cross, dot, normalize, scale, sub, toWorld, v3 } from "./frame";
 import { type CarState, isFront, isLeft, mountOf } from "./state";
 
@@ -117,6 +117,12 @@ const wheelRays = (car: CarState, spec: VehicleSpec, g: CarGround, reach: number
   });
 };
 
+/** The axles' wheels (front, then rear), left and right: an axle's pair goes at once (`bottomOut`). */
+const AXLES = [
+  [0, 1],
+  [2, 3],
+] as const;
+
 /**
  * The suspension's hard limit (G-1203): a wheel's ray shorter than `nearest` (the spring past its bump
  * stop) has the wheel against the body's arch, a rigid contact, not a spring. Ground that came under a
@@ -126,11 +132,15 @@ const wheelRays = (car: CarState, spec: VehicleSpec, g: CarGround, reach: number
  * the car never had, and it went over at 2 m/s. The pattern: the suspension limit constraint of
  * PhysX's vehicles (`PxVehiclePhysXSuspensionLimitConstraintParams`, along the suspension, no bounce),
  * solved by position only, as Catto's position solver (NGS) moves bodies apart without speed. The
- * overlap goes wheel by wheel (its overlap less what its mount rose meanwhile) before the forces; the
- * speed into the stop is left to the spring, the stop and the damper (`strutSpeed`), which take it on
- * all four wheels at once. Unlike PhysX's, no velocity impulse: one wheel's, solved before the others
- * in a single pass, rolled a car landing on uneven ground (a 0.6 m hump at 20 m/s, a 0.45 m ditch at
- * 15 m/s) onto its side. Returns the wheels it held, or null with none past the stop.
+ * overlap goes axle by axle (its overlap less what its mounts rose meanwhile) before the forces, an
+ * axle's two wheels at once (G-1255): Box2D's block solver for a manifold's two points (`solve`), not
+ * Gauss-Seidel's one after the other. Wheel by wheel from the left, the right wheel took what was left
+ * after the left one's shift, the left the whole of its own: a start and its mirror drifted 1.6e-3
+ * apart in 2 s over a dip. Unlike Box2D, a single pass, the front axle before the rear (an order the
+ * mirror keeps). The speed into the stop is left to the spring, the stop and the damper (`strutSpeed`),
+ * which take it on all four wheels at once. Unlike PhysX's, no velocity impulse: one wheel's, solved
+ * before the others in a single pass, rolled a car landing on uneven ground (a 0.6 m hump at 20 m/s, a
+ * 0.45 m ditch at 15 m/s) onto its side. Returns the wheels it held, or null with none past the stop.
  */
 const bottomOut = (car: CarState, spec: VehicleSpec, hits: readonly ({ t: number } | null)[], nearest: number): boolean[] | null => {
   if (!hits.some((hit) => hit && hit.t < nearest)) return null;
@@ -139,12 +149,24 @@ const bottomOut = (car: CarState, spec: VehicleSpec, hits: readonly ({ t: number
   const mountAt = (i: number): V3 => toWorld(car.q, mountOf(spec, i));
   const from = hits.map((_, i) => add(car.pos, mountAt(i)));
   const body = answer(car, spec);
-  return hits.map((hit, i) => {
-    const over = hit ? nearest - hit.t + dot(sub(add(car.pos, mountAt(i)), from[i]!), down) : 0;
-    if (over <= 0) return false;
-    body.shift(mountAt(i), up, over / body.give(mountAt(i), up));
-    return true;
-  });
+  const held = hits.map(() => false);
+  for (const axle of AXLES) {
+    // Only the wheels past their stops: a shift at one mount raises the other one of its axle too (in every model).
+    const past = axle.flatMap((i) => {
+      const hit = hits[i];
+      const over = hit ? nearest - hit.t + dot(sub(add(car.pos, mountAt(i)), from[i]!), down) : 0;
+      return over > 0 ? [{ i, over }] : [];
+    });
+    if (past.length === 0) continue;
+    const rs = past.map((p) => mountAt(p.i));
+    const x = solve(body, rs, rs.map(() => up), past.map((p) => p.over));
+    body.move(
+      x.reduce((j, xi) => add(j, scale(up, xi)), v3(0, 0, 0)),
+      rs.reduce((l, r, k) => add(l, cross(r, scale(up, x[k]!))), v3(0, 0, 0)),
+    );
+    past.forEach((p, k) => (held[p.i] = x[k]! > 0));
+  }
+  return held;
 };
 
 /**
