@@ -157,7 +157,7 @@ Każdy etap to osobna gałąź i PR (decyzja 12.12, pkt 3): test przyjęcia, kt�
 ### E1. G-1254: `highestIn` i przejście poziomu (D1, D2)
 
 - **Pliki:** `car-ground.ts` (nowy), `ground.ts` (piramida, `highestIn`), `world-car.ts`, `run-over.ts` (nadpisanie w `bumpyGround`), `body-ground.ts` (`meeting`).
-- **Test przyjęcia (G-1254):** auto przejeżdżające kołami po parze bloczków 0,3 m przy gazie 0,3 i 0,6, trzy ziarna. Podłoga (`floorUnder`) najwyżej 0,02 m w bloczku, żaden skok pozycji ponad 5 cm w kroku. Skok liczony z najgorszego ziarna (zepsuty krok, jak w v1644b), głębokość z mediany. G-1209 r2 zielony na main bez G-1225.
+- **Test przyjęcia (G-1254):** auto przejeżdżające kołami po parze bloczków 0,3 m przy gazie 0,3 i 0,6, trzy ziarna. Podłoga (`floorUnder`) najwyżej 0,03 m w bloczku (przy miękkim kontakcie E4, decyzja użytkownika 12.12; wcześniej 0,02 m przy sztywnym), żaden skok pozycji ponad 5 cm w kroku. Skok liczony z najgorszego ziarna (zepsuty krok, jak w v1644b), głębokość z mediany. G-1209 r2 zielony na main bez G-1225.
 - **Test właściwości `highestIn`:** jak w D1, dla wszystkich implementacji.
 - **Mutacje:**
   - `SPACING` 0,3 -> 0,6 (pada test przyjęcia);
@@ -184,6 +184,7 @@ Każdy etap to osobna gałąź i PR (decyzja 12.12, pkt 3): test przyjęcia, kt�
 
 - `git merge origin/main` (z treścią i stopką) na `fix/g1225-kolo-na-krawezniku` po scaleniu E1 i E2. Test przyjęcia G-1225 (mediana trzech ziaren ≤ 0,05 m w 5 s) i G-1209 r2 zielone razem.
 - Kod poza scaleniem tylko wtedy, gdy G-1209 r2 nadal pada. Wtedy zatrzymanie i raport do użytkownika; zmiana ziaren testu jest odrzucona (decyzja 12.12).
+- **Wykonanie (po E2 i E4):** podłoga przy najeździe na bloczek 2,1-2,9 cm (miękki kontakt, utrzymane 0,1 s najwyżej 1 mm), skok do 3,7 cm; odczyt z main 4,5-7,7 cm. Mutacja `SPACING` 0,6 pada przez skok 6,1 cm. G-1209 r2 czerwony (4 obroty) przez G-1263, naprawiony na tej gałęzi: auto już na kołach obracane tylko na miejsce, gdzie stoi cała podłoga, bez takiego miejsca od razu się poddaje (`STAYS` w `righting.ts`); na polu bloczków 0 obrotów, auto na dachu 1. `pnpm car:probe` wobec main bd4a5157 (E4): dip 0/0, hump 0/0, ledge i save bez zmian wyniku, field obroty 84 -> 0, podłoga w bloku najgłębiej 0,293 -> 0,026 m; rów (ditch) 16 -> 88 na bok i 1 -> 16 przez maskę (próg E4 z main 215316bb: 134 i 16). Przyczyną są punkty wnętrza podłogi w kontaktach: bez nich rów daje liczby main co do wyniku (16/1), ale wraca ślepota G-1254. Otwarte do decyzji.
 
 ### E4. G-1235: miękki kontakt (D5)
 

@@ -5,10 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (3):
+Glitche w naprawie i w PR (5):
 - G-1221 · S4 · w PR #1634 · sim · Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu…
 - G-1222 · S4 · w PR · sim · Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu ni…
 - G-1235 · S3 · w PR · sim · Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce…
+- G-1254 · S4 · w naprawie · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
+- G-1263 · S3 · w PR · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
@@ -21,7 +23,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 12.12 (18):
+Decyzje z 7 dni do 12.12 (19):
 - 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
 - 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
 - 12.12 · Praca autorów tańsza w tokenach (12.12)
@@ -32,6 +34,7 @@ Decyzje z 7 dni do 12.12 (18):
 - 12.12 · Sprzeczności w zasadach pracy po E4 ADR-0121 (12.12)
 - 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
 - 12.12 · G-1235 zablokowane, E2 przed E4 (12.12)
+- 12.12 · G-1254, próg E1 przy miękkim kontakcie, i G-1263 (12.12)
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
 - 6.12 · Przewrócone auto (6.12)
@@ -522,11 +525,11 @@ Decyzje z 7 dni do 12.12 (18):
 - G-1251 · S4 · zgłoszone · sim · Lico portalu rampy P-1 od zewnątrz: prześwit nad rampą 2,151 m przy z 10,7
 - G-1252 · S4 · zgłoszone · sim · Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się…
 - G-1253 · S4 · zgłoszone · sim · Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią…
-- G-1254 · S4 · zgłoszone · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
+- G-1254 · S4 · w naprawie · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
 - G-1257 · S4 · zgłoszone · engine · Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - G-1258 · S4 · zgłoszone · sim · Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast o…
 - G-1261 · S3 · zgłoszone · infra · Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego:…
-- G-1263 · S3 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
+- G-1263 · S3 · w PR · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
 - G-1264 · S4 · zgłoszone · app (gps, siatka marszu) i dane mapy · Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - G-1265 · S3 · zgłoszone · sim · Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżd…
 - G-1266 · S4 · zgłoszone · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
@@ -541,7 +544,7 @@ Decyzje z 7 dni do 12.12 (18):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (129: data · początek wpisu)
+## Decyzje (130: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -672,6 +675,7 @@ Decyzje z 7 dni do 12.12 (18):
 - 12.12 · Sprzeczności w zasadach pracy po E4 ADR-0121 (12.12)
 - 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
 - 12.12 · G-1235 zablokowane, E2 przed E4 (12.12)
+- 12.12 · G-1254, próg E1 przy miękkim kontakcie, i G-1263 (12.12)
 
 ## Topografia (390: ID · miejsce · status)
 

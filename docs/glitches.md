@@ -3202,10 +3202,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1254 Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego na 0,05-0,3 m i wraca skokiem pozycji w jednym podkroku
 - Ważność: S4 · Zasięg: auto jadące kołami po bloczkach, słupkach albo progach węższych niż rozstaw rzędów punktów podłogi (2,25 m); pole bloczków G-1209 r2
 - Opis: Z G-1225 runda 2: meeting w body-ground czyta punkty boku podłogi tylko przy gruncie blisko końców odcinka, a wnętrza podłogi wcale. Bloczek 0,3 m między rzędami wchodzi w podłogę na 0,12-0,32 m, a groundContacts wypycha nadwozie o 0,07-0,3 m w jednym podkroku (koła w powietrzu). Na polu bloczków (9 przesunięć, 18 s, gaz 0,3) skoki pozycji > 5 cm: main 28, z G-1225 40. Czytanie boków zawsze daje 9, ale wnętrze dalej 0,05-0,10 m i wynik G-1202 oraz G-1209 r2 przestawia się losowo. Decyzja użytkownika 12.12: naprawa przed G-1225, z ADR-em kontaktu nadwozia (port CarGround, np. maksimum pola na odcinku; Ericson rozdz. 4, maximum mipmaps Tevs i in. 2008), wspólnym z miękkim kontaktem G-1235.
-- Status: w naprawie (gałąź fix/g1254-highestin); wcześniej: zgłoszone (12.12, naprawiacz G-1225); blokuje G-1225
+- Status: w naprawie (12.12: E1 scalone z main po E2 i E4 na fix/g1254-highestin, testy przyjęcia i G-1209 r2 zielone; car:probe ditch 16 -> 88 na bok i 1 -> 16 przez maskę wobec main, do decyzji); wcześniej: w naprawie (gałąź fix/g1254-highestin); wcześniej: zgłoszone (12.12, naprawiacz G-1225); blokuje G-1225
 - Pakiet właściciela: sim
-- Test przyjęcia: auto przejeżdżające kołami po parze bloczków 0,3 m przy gazie 0,3 i 0,6: podłoga (floorUnder) nie głębiej niż 0,02 m w bloczku, bez skoku pozycji ponad 5 cm, trzy ziarna; z poprawką G-1225 test G-1209 r2 zielony
+- Test przyjęcia: auto przejeżdżające kołami po parze bloczków 0,3 m przy gazie 0,3 i 0,6: podłoga (floorUnder) nie głębiej niż 0,03 m w bloczku (mediana; przy miękkim kontakcie E4, decyzja 12.12, wcześniej 0,02 m), bez skoku pozycji ponad 5 cm, trzy ziarna; z poprawką G-1225 test G-1209 r2 zielony
 - 12.12: gałąź fix/g1254-highestin wypchnięta jako kopia (bez PR), czeka na E4 (G-1235) i G-1263. Znaleziska: właściwość „heightAt nie maleje z from” nie ma testu (agent E3 ADR-0121); przy P-1 driveHeightAt maleje, gdy rośnie from, test ma jawny wyjątek (agent E1). Raport: scratchpad g1254-raport.md.
+- E1 po E2 i E4 (12.12, gałąź fix/g1254-highestin): podłoga przy najeździe 2,1-2,9 cm (mediana, próg 3 cm, decyzja 12.12), skok do 3,7 cm; odczyt z main 4,5-7,7 cm. Hatchback z szerszym bloczkiem: 0 obrotów (decyzja 12.12). car:probe wobec bd4a5157: field obroty 84 -> 0, podłoga w bloku 0,293 -> 0,026 m; dip, hump, ledge, save bez zmian wyniku; ditch 16 -> 88 na bok, 1 -> 16 przez maskę (punkty wnętrza podłogi; bez nich 16/1, ale wraca ślepota G-1254). Koszt bench:ab origin/main HEAD (8 par): jezdnia −27,7%, stok 10% −37,6%, krawężniki −20,3%, pole bloczków +82,8% (limit 2×).
 
 ### G-1257 Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - Ważność: S4 · Zasięg: rzuty z drugim lądowaniem po G-1223 (ok. 0,7% rzutów sond przy dachach i krawędziach; np. 65,5,28,4 a7 90 somersault s207)
@@ -3231,9 +3232,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1263 Obrót na koła stawia auto drugi raz w tym samym miejscu
 - Ważność: S3 · Zasięg: auta na polu bloczków (G-1209 r2)
 - Opis: Po E1 ADR-0120 (gałąź fix/g1254-highestin) podłoga nie wchodzi w bloczki. Auto, które startuje podłogą na bloczkach i nie ma miejsca na polu, obraca się co 4,4 s w tym samym miejscu: sedan, hatchback i van mają 4 obroty zamiast najwyżej 2 (test G-1209 r2). Na main test przechodzi tylko dlatego, że podłoga wchodzi w bloczki o 0,07-0,16 m. Obrót powinien wybrać miejsce, w którym auto nie wróci od razu do tej samej sytuacji. Decyzja użytkownika 12.12. Raport: g1254-raport.md.
-- Status: zgłoszone
+- Status: w PR (gałąź fix/g1254-highestin, c2f8ea83, razem z E1 ADR-0120); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: packages/sim/test (G-1209 r2) na gałęzi fix/g1254-highestin
+- Przyczyna i poprawka (c2f8ea83): auto już na kołach (zawieszone na podłodze) bez miejsca, gdzie stoi cała podłoga, dostawało obrót na miejsce z luźnej miary rzędów (rowsUnder), czyli tam, gdzie już stało. Teraz auto na kołach (up >= UPRIGHT) jest obracane tylko na miejsce, gdzie stoi cała podłoga (floorUnder); bez takiego miejsca turnFor zwraca STAYS i auto od razu się poddaje (nieprowadzone zasypia, prowadzone szuka znowu po odczekaniu). G-1209 r2: 4/4/3 -> 0 obrotów; auto zrzucone na dach na pole: 3-4 -> 1; zamknięte murkiem i płotem na grzbiecie: 1-2 -> 0. Testy: vehicle-high-centred (pole: na dachu, nieprowadzone), vehicle-righting-solids (hemmed). Złoty hash bez zmian.
 
 ### G-1264 Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - Ważność: S4 · Zasięg: 247 odciętych obszarów siatki marszu, 26 o powierzchni co najmniej 400 m²
