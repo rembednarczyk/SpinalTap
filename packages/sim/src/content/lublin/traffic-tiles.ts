@@ -16,8 +16,14 @@ import { type RoutePiece, type RouteRow, type RouteTable, type TileEdge, type Tr
  * node's. Which tiles' layers to hold round the player (the routes near it whole, the edges into its nodes) is the
  * systems' step (c2, c3); this reader holds what it is given, in any order, to the same routes.
  *
+ * A tile leaves as it came (`leave`, ADR-0115 B3c8b3b): its pieces, nodes and edges go, and every route it made whole
+ * goes back to a ghost (the ghost it was emptied, or a new one in the route's place for one whole from the start). The
+ * routes' leaves are counted (`left`, `keptSince`), so a memory of a route's geometry lets go of the routes that left
+ * after it read them (`routesLeftCheck`, as `tilesLeftCheck` for the content's).
+ *
  * Patterns: linear referencing (ISO 19148), a lane net baked by the tool and read by the game (ZoneGraph, MassTraffic
- * in Unreal Engine 5), the PoEAA ghost as `MapTileRegistry`'s chunks.
+ * in Unreal Engine 5), the PoEAA ghost as `MapTileRegistry`'s chunks, and a version per route for the memories
+ * (Lamport's logical clock reduced to a counter, as the content's `left`).
  */
 
 /** The parts of a route the table holds: readable on a ghost. */
@@ -90,6 +96,25 @@ const mustMeet = (row: RouteRow, pieces: readonly RoutePiece[]): void => {
   if (!piecesMeet(pieces, row.length)) throw new Error(`map tiles ${row.tiles.join(", ")}: the pieces of route ${row.id} do not make it whole`);
 };
 
+/** A route short of a tile: the proxy in its place, filled once its tiles are in, emptied back to the table's part when one leaves. */
+interface Ghost {
+  readonly route: TrafficRoute;
+  readonly fill: (r: TrafficRoute) => void;
+  readonly empty: () => void;
+}
+
+/** What a tile in put in: its pieces (the layer's own objects), the ids of its nodes and of the nodes its edges leave. */
+interface Taken {
+  readonly pieces: ReadonlySet<RoutePiece>;
+  readonly nodes: readonly number[];
+  readonly froms: readonly number[];
+}
+
+/** Drops the holes at the end of a list by id, so a list whose last tile left is the one its tiles in make. */
+const trim = (list: unknown[]): void => {
+  while (list.length > 0 && list[list.length - 1] === undefined) list.length--;
+};
+
 export class TrafficTiles {
   /** The routes in the city's order (the table's): whole ones plain, the rest ghosts, filled as their tiles come in. */
   readonly routes: readonly TrafficRoute[];
@@ -100,9 +125,16 @@ export class TrafficTiles {
   /** The edges out of each node, of the tiles in (a hole for the rest). */
   readonly out: (TrafficEdge[] | undefined)[] = [];
   private readonly rows: readonly RouteRow[];
-  private readonly held = new Set<MapTileId>();
+  /** The tiles in, with what each put in. */
+  private readonly held = new Map<MapTileId, Taken>();
   private readonly pieces: RoutePiece[][];
-  private readonly fills: (((r: TrafficRoute) => void) | null)[];
+  /** Each route's ghost: null for one whole from the start that never left. */
+  private readonly ghosts: (Ghost | null)[];
+  /** The routes in their slots (`routes`): a route that leaves gets its ghost back in its place. */
+  private readonly slots: TrafficRoute[] = [];
+  /** How many times a route went back to a ghost, and when each last did (`leaves` then, 0 for never). */
+  private leaves = 0;
+  private readonly leftAt: number[];
   private readonly byId: ReadonlyMap<string, number>;
   /** The routes listing each tile. */
   private readonly onTile = new Map<MapTileId, number[]>();
@@ -130,17 +162,17 @@ export class TrafficTiles {
       const layer = layers.get(id);
       if (layer !== undefined) this.take(id, layer);
     }
-    const routes: TrafficRoute[] = [];
-    this.fills = this.rows.map((row, i) => {
+    this.leftAt = this.rows.map(() => 0);
+    this.ghosts = this.rows.map((row, i) => {
       if (this.whole(i)) {
-        routes.push(this.join(i));
+        this.slots.push(this.join(i));
         return null;
       }
       const ghost = this.ghostOf(row);
-      routes.push(ghost.route);
-      return ghost.fill;
+      this.slots.push(ghost.route);
+      return ghost;
     });
-    this.routes = routes;
+    this.routes = this.slots;
   }
 
   /** Whether the tile's layer is in. */
@@ -170,14 +202,42 @@ export class TrafficTiles {
    */
   enter(id: MapTileId, layer: unknown): void {
     if (this.held.has(id)) return;
-    const routes = this.take(id, layer);
+    // A route on the tile was short of it, so a ghost: filled now if the tile was its last.
+    for (const i of this.take(id, layer)) if (this.whole(i)) this.ghosts[i]!.fill(this.join(i));
+  }
+
+  /**
+   * Lets the tile's layer go (ADR-0115 B3c8b3b): its pieces, nodes and edges out, and each route it made whole a ghost
+   * again, its leave counted (`keptSince`). A tile not in is let be. Entering it again makes the routes as they were.
+   */
+  leave(id: MapTileId): void {
+    const taken = this.held.get(id);
+    if (!taken) return;
+    const routes = (this.onTile.get(id) ?? []).filter((i) => this.whole(i));
+    this.held.delete(id);
+    for (const i of this.onTile.get(id) ?? []) this.pieces[i] = this.pieces[i]!.filter((p) => !taken.pieces.has(p));
+    for (const n of taken.nodes) this.nodes[n] = undefined;
+    // An edge lies in its first node's tile (B3c5c), so the edges out of a node leave with it.
+    for (const n of taken.froms) this.out[n] = undefined;
+    trim(this.nodes);
+    trim(this.out);
+    if (routes.length > 0) this.leaves++;
     for (const i of routes) {
-      const fill = this.fills[i];
-      if (fill && this.whole(i)) {
-        fill(this.join(i));
-        this.fills[i] = null;
-      }
+      const ghost = this.ghosts[i] ?? (this.ghosts[i] = this.ghostOf(this.rows[i]!));
+      ghost.empty();
+      this.slots[i] = ghost.route;
+      this.leftAt[i] = this.leaves;
     }
+  }
+
+  /** How many times tiles' leaves sent routes back to ghosts: 0 while none did. */
+  left(): number {
+    return this.leaves;
+  }
+
+  /** Whether what was made of the route's geometry when `left` was `since` is still its geometry: it is whole, and has not been a ghost since. */
+  keptSince(route: number, since: number): boolean {
+    return this.leftAt[route]! <= since && this.whole(route);
   }
 
   /** The tile's layer checked and kept; the routes it holds pieces of. */
@@ -200,7 +260,7 @@ export class TrafficTiles {
     for (const [i, pieces] of added) this.pieces[i] = pieces;
     for (const [n, route, s, x, z] of t.nodes) this.nodes[n] = { route, s, x, z };
     for (const [from, to, cost, length, arc] of t.edges) (this.out[from] ??= []).push({ to, cost, length, arc });
-    this.held.add(id);
+    this.held.set(id, { pieces: new Set(t.pieces), nodes: t.nodes.map((n) => n[0]), froms: [...new Set(t.edges.map((e) => e[0]))] });
     return routes;
   }
 
@@ -211,7 +271,7 @@ export class TrafficTiles {
   }
 
   /** A route of a tile not in: the table's part of it at once, the rest once `fill` gives it. */
-  private ghostOf(row: RouteRow): { route: TrafficRoute; fill: (r: TrafficRoute) => void } {
+  private ghostOf(row: RouteRow): Ghost {
     const target = rowPart(row);
     let filled = false;
     const guard = (key: string | symbol, what: string): void => {
@@ -230,6 +290,11 @@ export class TrafficTiles {
       fill: (r) => {
         Object.assign(target, r);
         filled = true;
+      },
+      empty: () => {
+        for (const key of Object.keys(target)) Reflect.deleteProperty(target, key);
+        Object.assign(target, rowPart(row));
+        filled = false;
       },
     };
   }
