@@ -52,6 +52,27 @@ describe("a map tile leaving memory (ADR-0115 B3c8a)", () => {
     expect(Object.keys(registry.tables.props)).toEqual(Object.keys(CITY.props));
   });
 
+  it("keeps a chunk in from the start its plain object, failing reads of its content once its tile left, and reads it as the city's once back", () => {
+    const registry = round(START);
+    const tile = INDEX.tiles.find((t) => t.chunks.some((c) => c.id === "krakowskie-1-1"))!.id;
+    const chunk = registry.tables.chunks.find((c) => c.id === "krakowskie-1-1")!;
+    const city = text(CITY.chunks.find((c) => c.id === chunk.id));
+    expect([types.isProxy(chunk), text(chunk)]).toEqual([false, city]);
+    registry.leave(tile);
+    const gone = new RegExp(`^chunk krakowskie-1-1: its tile is not loaded, (terrain|buildings|canopies) read \\(map tile ${tile}\\)`);
+    expect(() => chunk.terrain).toThrow(gone);
+    expect(() => chunk.buildings).toThrow(gone);
+    // A key the chunk's own content lacks fails too, as a ghost's does: another chunk's content had it.
+    expect("canopies" in CITY.chunks.find((c) => c.id === chunk.id)!).toBe(false);
+    expect(() => chunk.canopies).toThrow(gone);
+    expect(() => ({ ...chunk })).toThrow(gone);
+    expect(() => text(chunk)).toThrow(gone);
+    expect([chunk.id, chunk.district]).toEqual(["krakowskie-1-1", CITY.chunks.find((c) => c.id === chunk.id)!.district]);
+    registry.enter(tile, content(tile));
+    expect([types.isProxy(chunk), text(chunk)]).toEqual([false, city]);
+    expect(text(registry.tables.props[chunk.id])).toBe(text(CITY.props[chunk.id]));
+  });
+
   it("lets no tile of the whole city go: its chunks are the plain objects it always gave", () => {
     const whole = new MapTileRegistry(INDEX, (id) => load(id, "map"), new Map(INDEX.tiles.map((t) => [t.id, content(t.id)])));
     expect(whole.letsGo).toBe(false);
