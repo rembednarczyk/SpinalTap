@@ -21,3 +21,4 @@ packages:
   - "tools/mesh-tools"
   - "tools/bundle-size"
   - "tools/review-probes"
+  - "tools/car-probes"
