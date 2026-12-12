@@ -2,6 +2,23 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1259 bottomOut zakłada k12 > 0 dla kół osi bez testu; trolleybus tylna oś ma 0,5% zapasu
+- Ważność: S4 · Zasięg: packages/sim/src/world/vehicle/suspension.ts bottomOut, wszystkie modele, obecnie bez objawu
+- Opis: Z v1644b: bottomOut (G-1255 r2) bierze do bloku tylko koła za odbojem, bo przesunięcie jednego mocowania podnosi drugie (k12 > 0). Sonda: k12 dodatnie przy każdym pochyleniu i przechyle do 80 st. we wszystkich 7 modelach, minimum w poziomie; trolleybus tylna oś 1,38e-5 przy k11 2,8e-3. Przy k12 < 0 (nowy model, zmiana rozstawu lub bezwładności) koło przed odbojem może zostać wepchnięte za odbój i nie wróci w tym podkroku. Brak testu założenia.
+- Status: naprawione (12.12, #1665 scalony); wcześniej: w PR (12.12: naprawione w PR E2 ADR-0120, test vehicle-axle-k12, gałąź fix/g1256-blok-pary, 3b947624); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: dla każdego VehicleModel z czterema kołami k12 obu osi w poziomie > 0 z zapasem, albo bottomOut z kołem przed odbojem w bloku
+- E2 (3b947624): test vehicle-axle-k12, 7 modeli, pochylenie x przechył -80..80° co 5°: k12 > 0 kół każdej osi; pada przy rozstawie +0,1 m (trolejbus -1,1e-4). k12 w układzie bryły nie zależy od pozy, więc minimum jest to samo przy każdym kącie.
+
+### G-1256 Auto wciśnięte podłogą między dwa bloki przeskakuje 2-9 m w jednym kroku i ląduje na dachu
+- Ważność: S3 · Zasięg: auto na polu bloków 0,3 m stojące środkiem między dwoma rzędami (punkty podłogi w przeciwległych licach)
+- Opis: Z v1644 i rundy 2 G-1255, na origin/main (contact.ts i suspension.ts z main): sonda pola bloków 0,3 m (6 modeli x 64 przesunięcia, gaz 0,3, 18 s): 7 przebiegów ze skokiem ponad 0,5 m w jednym kroku (2,0-8,8 m), 6 z nich kończy na dachu (up -1,0 przez 4-6 s), wszystkie przy przesunięciu x 0. Ślad (sedan, przesunięcie 0; 0,375, podkrok 63): groundContacts łączy dwa punkty podłogi (∓0,91; -0,6; 1,91) w przeciwległych licach bloków, normalne (∓1; 0; 0), głębokość 0,036 i 0,045; block w contact.ts ma det/(k11 k22) 6,5e-6, tuż nad progiem 1e-6, więc pełne rozwiązanie daje pseudo-impulsy ok. 1,2e4/k11, a pushOut przesuwa auto o 3,7 m i obraca na dach (up -0,93). To nie przeniesienie righting (flaga righting false). Sprawa do ADR kontaktu nadwozia (z G-1235, G-1255).
+- Status: naprawione (12.12, #1665 scalony); wcześniej: w PR (12.12: naprawione w PR E2 ADR-0120, gałąź fix/g1256-blok-pary, 3b947624); wcześniej: w naprawie (12.12: E2 ADR-0120, gałąź fix/g1256-blok-pary); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: pole bloków 0,3 m, 6 modeli x 64 przesunięcia, gaz 0,3, 18 s: żaden krok ponad 0,5 m, żadne auto na dachu
+- v1644b: odtworzone na origin/main (sedan przesunięcie 0; 0,375 skok 3,71 m, up -1,00; hatchback 0; 0,02 skok 24,0 m) i na HEAD #1644 (taxi 0; 0,5625 skok 1,38 m, up -0,58). Ziarna testu G-1209 r2 (rząd x 0) leżą 2 cm od skoku na main: test skoku w vehicle-high-centred może zaczerwienić się przez G-1256 przy niezwiązanej zmianie trajektorii.
+- E2 (3b947624): próg bloku 1e-3, para przeciwna wzdłuż twarzy poziomu (alongFace), para zgodna jako jeden kontakt w środku, MAX_CORRECTION 0,2 m na narożnik. Sonda 6 modeli x 64 przesunięcia (+ hatchback 0; 0,02), 18 s: przebiegi ze skokiem > 0,5 m albo na dachu 3 -> 0, największy skok 1,722 -> 0,115 m, najniższy up -0,584 -> 0,971. car:probe dips, mirror, save, ledge równe co do bitu z main; field skok 1,552 -> 0,124 m. Test vehicle-block-pair.
+
 ### G-1262 GPS czyta wysokość części chunka nad kaflem, którego CONTENT_REACH nie jest w pamięci (wczytanie nad QUAY z koi_back: loading 'failed 2_1' na stałe)
 - Ważność: S3 · Zasięg: dziś tylko rozruch nad QUAY w testach; w grze po B3c8 (wyładowanie kafli)
 - Opis: walk-pages.ts:63 sprawdza holds() środka chunka, walk-paint.ts:122 czyta ground().y części w (459.2;-15.1), której kafel ma w CONTENT_REACH brakujący 2_1; stos route.ts:134 nearestOpenSteps < GpsController.track < HudSync.mapFrame < SessionFlow.replaceSimulation; sonda /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v1650b-sonda-wraca.test.ts.txt (V_ONLY=koi_back, it pkt 6), v1650 runda 2
