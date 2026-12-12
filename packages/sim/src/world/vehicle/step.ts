@@ -88,7 +88,7 @@ export const substep = (car: CarState, spec: VehicleSpec, ground: CarGround, gri
     torque = add(torque, cross(sub(p.at, car.pos), p.force));
   }
   integrateBody(car, spec, f, torque, dt);
-  groundContacts(car, spec, ground);
+  groundContacts(car, spec, ground, dt);
   return { shifted: pedals.shifted };
 };
 

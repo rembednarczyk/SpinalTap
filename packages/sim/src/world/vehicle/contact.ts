@@ -73,7 +73,7 @@ export const solve = (body: ReturnType<typeof answer>, rs: readonly V3[], dirs: 
 /**
  * Newton's restitution of the body's edge against the ground (G-1227): its two points coming into it
  * faster than `from` (m/s) leave at `e` of that, as Box2D's contacts (restitution over its velocity
- * threshold, a body at rest not jittering). A lone point is stopped dead: bouncing it too sent 13
+ * threshold, a body at rest not jittering). A lone point does not bounce: bouncing it too sent 13
  * groups of cars over the humps of the probe instead of 5. A bumper and a sill crush more than they
  * spring back (G-1230): at 0.4, the old pass's overshoot kept (0.26-0.35 of the speed at their
  * middle), a car's end coming down on a ditch's lip with the pitch its bumper's strike gave it was
@@ -83,23 +83,57 @@ export const solve = (body: ReturnType<typeof answer>, rs: readonly V3[], dirs: 
 const BOUNCE = { e: 0.1, from: 1 } as const;
 
 /**
- * The body's points (one, or two mirrored across it, G-1227) taken out of the ground at once: the
- * body moved and turned as by pseudo-impulses moving them `depth` out along `n` (Catto's position
- * solver, no speed gained), then impulses there taking out their speeds into `n` and bouncing
- * (`BOUNCE`), the two solved together (`block`). Taken one after the other, the first took it all and
+ * The softness of the body's contact with the ground (ADR-0120 D5, G-1235): Box2D v3's soft step
+ * (Catto, "Soft Constraints", GDC 2011; `b2MakeSoft`), a spring `hertz` damped `zeta` over a substep
+ * `h`. A rigid lone corner of a bumper or a sill, its mirror a centimetre over the ground, stopped dead
+ * in one substep and rolled the car 1-2 rad/s onto its side in a dip; soft, its impulse spreads over
+ * a few substeps while the mirror comes down too. Box2D's own (30 Hz, damped 10) is all but rigid and
+ * slow to push out: more cars over in the probe's dips and ditches than rigid. From the probe: at 24 Hz
+ * cars roll in the dips again, under 10 Hz a car's floor drives into a ridge narrower than it, and
+ * damped critically or more it pushes out so slowly that bumpers stay in a ditch's far bank and cars
+ * go over their bonnets (ditches 70 at 5 Hz). `PUSH` (m/s) the fastest the ground pushes a point
+ * out (`contactPushMaxVelocity`). Arithmetic alone, no state kept: nothing new in a save.
+ */
+const SOFT = { hertz: 12, zeta: 0.5 } as const;
+const PUSH = 3;
+/**
+ * A point coming into the ground slower than this (m/s) is stopped as by a rigid contact: Box2D
+ * relaxes its soft contacts rigid after each substep, and without that a car lying on its roof kept
+ * `(1 - massScale) / massScale` of gravity's speed of a substep, 0.1 m/s into the ground, and never
+ * came to rest (`STILL` in `step.ts`, 0.05). Gravity's speed of a substep is 0.04 m/s.
+ */
+const REST = 0.05;
+
+/** Box2D's `b2MakeSoft`: the share of a rigid impulse taken at once, and how fast a depth goes out (1/s). */
+const soft = (h: number): { massScale: number; biasRate: number } => {
+  const omega = 2 * Math.PI * SOFT.hertz;
+  const a1 = 2 * SOFT.zeta + h * omega;
+  const a2 = h * omega * a1;
+  return { massScale: a2 / (1 + a2), biasRate: omega / a1 };
+};
+
+/**
+ * The body's points (one, or two mirrored across it, G-1227) taken out of the ground at once over a
+ * substep `h`, softly (`SOFT`): the body moved and turned as by pseudo-impulses moving them out along
+ * `n` at `biasRate` of their depth, `PUSH` at most (Catto's position solver and Bullet's split impulse,
+ * no speed gained), then impulses there taking `massScale` of their speeds into `n` out (all of it
+ * under `REST`), the two solved together (`block`), and a fast pair bouncing (`BOUNCE`) on top as
+ * Box2D's restitution after its soft solve. Taken one after the other, the first took it all and
  * rolled the body over a ground alike under both. Returns the impulses (N·s), 0 at a point moving out.
  */
-export const pushOut = (car: CarState, spec: VehicleSpec, cs: readonly Contact[]): number[] => {
+export const pushOut = (car: CarState, spec: VehicleSpec, cs: readonly Contact[], h: number): number[] => {
   const body = answer(car, spec);
+  const { massScale, biasRate } = soft(h);
   const rs = cs.map((c) => c.r);
   const ns = cs.map((c) => c.n);
-  const out = solve(body, rs, ns, cs.map((c) => c.depth));
+  const out = solve(body, rs, ns, cs.map((c) => Math.min(biasRate * c.depth, PUSH) * h));
   body.move(
     cs.reduce((j, c, i) => add(j, scale(c.n, out[i]!)), v3(0, 0, 0)),
     cs.reduce((l, c, i) => add(l, cross(c.r, scale(c.n, out[i]!))), v3(0, 0, 0)),
   );
   const into = cs.map((c) => -dot(add(car.vel, cross(car.ang, c.r)), c.n));
-  const jn = solve(body, rs, ns, cs.length === 2 ? into.map((v) => (v > BOUNCE.from ? v * (1 + BOUNCE.e) : v)) : into);
+  const soften = (v: number): number => Math.max(Math.min(v, REST), massScale * v) + (cs.length === 2 && v > BOUNCE.from ? BOUNCE.e * v : 0);
+  const jn = solve(body, rs, ns, into.map(soften));
   cs.forEach((c, i) => body.push(c.r, scale(c.n, jn[i]!)));
   return jn;
 };
