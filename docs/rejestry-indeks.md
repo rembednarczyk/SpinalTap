@@ -5,12 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (5):
+Glitche w naprawie i w PR (3):
 - G-1221 · S4 · w PR #1634 · sim · Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu…
 - G-1222 · S4 · w PR · sim · Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu ni…
 - G-1235 · S3 · w PR · sim · Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce…
-- G-1254 · S4 · w PR · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
-- G-1263 · S3 · w PR · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
@@ -23,7 +21,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 12.12 (26):
+Decyzje z 7 dni do 12.12 (28):
 - 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
 - 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
 - 12.12 · Praca autorów tańsza w tokenach (12.12)
@@ -53,7 +51,7 @@ Decyzje z 7 dni do 12.12 (26):
 - 6.12 · Zasada śmierci: odpowiedzi na pytania ADR-0119 (6.12)
 - 6.12 · Pierwsze auto to Kozioł GT; wypieki Porsche i Datsuna do powtórki (6.12, ADR-0058)
 
-## Glitche (490: ID · ważność · status · pakiet · tytuł)
+## Glitche (489: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -534,16 +532,15 @@ Decyzje z 7 dni do 12.12 (26):
 - G-1251 · S4 · zgłoszone · sim · Lico portalu rampy P-1 od zewnątrz: prześwit nad rampą 2,151 m przy z 10,7
 - G-1252 · S4 · zgłoszone · sim · Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się…
 - G-1253 · S4 · zgłoszone · sim · Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią…
-- G-1254 · S4 · w PR · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
 - G-1257 · S4 · zgłoszone · engine · Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - G-1258 · S4 · zgłoszone · sim · Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast o…
 - G-1261 · S3 · zgłoszone · infra · Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego:…
-- G-1263 · S3 · w PR · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
 - G-1264 · S4 · zgłoszone · app (gps, siatka marszu) i dane mapy · Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - G-1265 · S3 · zgłoszone · sim · Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżd…
 - G-1266 · S4 · zgłoszone · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
 - G-1267 · S3 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Auto z kierowcą na polu gęstych bloczków bez wolnego miejsca nie wyjeżdża
 - G-1268 · S4 · zgłoszone · sim · Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
+- G-1269 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Auto na dachu w poprzek rowu 0,4×1 m obracane 2-3 razy
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -555,7 +552,7 @@ Decyzje z 7 dni do 12.12 (26):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (137: data · początek wpisu)
+## Decyzje (139: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
