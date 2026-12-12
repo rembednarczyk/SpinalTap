@@ -198,6 +198,20 @@ Każdy etap to osobna gałąź i PR (decyzja 12.12, pkt 3): test przyjęcia, kt�
   - `PUSH` 3 -> 30 m/s (pada test ruchu w podkroku z E2).
 - `car:probe ledge, save, mirror, field` bez nowych przewrotek, zapis równy co do bitu.
 
+#### Wykonanie E4 (gałąź `fix/g1235-miekki-kontakt-r2`, na E2)
+
+- **Parametry z sondy** (przegląd w rundzie 1, `dips` dla 5-30 Hz i ζ 0,1-10): 12 Hz, ζ 0,5, przy h = 1/240 s `massScale` 0,292 i `biasRate` 57/s. Ruch pozycji min(`biasRate`·głębokość, `PUSH` 3 m/s)·h, `MAX_CORRECTION` z E2 jako górna granica (D4).
+- **Odstępstwo od D5: `REST` 0,05 m/s.** Punkt wchodzący w grunt wolniej niż `REST` zatrzymuje się w całości, jak przy sztywnym kontakcie. Box2D v3 robi to relaksem po podkroku, którego D5 nie ma. Bez niego auto leżące na dachu co podkrok zachowuje (1 − `massScale`)/`massScale` prędkości grawitacji z podkroku, czyli 2,42 · 0,041 = 0,10 m/s w grunt. To więcej niż próg uśpienia `STILL` 0,05 m/s w `step.ts`, więc auto nigdy nie zasypia: test `vehicle-righting` „tipped off a ledge (nose first, 2 m drop, edge 1.6 m off)” pada (`asleep` false). Mutacja `REST` 0 łapie odstępstwo tym testem. W drugą stronę (`REST` 0,5, sztywniej) żaden test nie pada: przy uderzeniu zderzaka punkt wchodzi w grunt z prędkością kilku m/s.
+- **Mutacje** (testy `vehicle-*`):
+  - częstość ×2 (24 Hz): pada `vehicle-bank` G-1235 (niecka 0,6×6@20);
+  - częstość /4 (3 Hz): padają `vehicle-bank` G-1198 (uskok 1,5 m, grzbiet 0,4 i 0,6 m). Test zanurzenia nie pada, bo głębokość nasyca się przy ok. 5 cm (2,5 Hz: 4,96 cm), więc zanurzenie przy miękkim kontakcie pilnują testy grzbietu;
+  - `PUSH` 3 -> 30 m/s: pada test ruchu w podkroku (`vehicle-soft-contact`, punkt 0,3 m w gruncie: 1,25 cm, z mutacją 7,1 cm). Test ruchu pary z E2 tej mutacji nie łapie, bo miękki ruch jest zawsze mniejszy od głębokości;
+  - bez miękkości (`massScale` 1): padają G-1235 (dwa przypadki) i rów G-1227.
+- **`pnpm car:probe` wobec main 6bb0466a (E2):**
+  - przewrotki na bok i przez maskę: dip 26 -> 0 i 0 -> 0, ditch 134 -> 20 i 16 -> 1, hump 0 -> 0;
+  - pary lustrzane > 1e-9: 0 -> 0. Zapis: 1554 cięć, rozjazd 0. Ledge: wywrotki 0 -> 0;
+  - field: skok 0,124 -> 0,1 m, obroty 93 -> 88, leżące 0 -> 0, wypchnięcia > 5 cm 66 -> 39. Podłoga w bloku sięga głębiej: najgłębiej 0,261 -> 0,295 m, kroki > 2 cm 307 -> 649 (miękkość, sprawa progu E1).
+
 ### Złote hashe
 
 - **`determinism`:** żaden etap go nie zmienia. Podłoga testowa nie ma żadnego auta (komentarze v52-v58 w `packages/sim/test/determinism.test.ts`). Zmiany fizyki aut G-1232 (#1641) i G-1255 (#1644) go nie ruszyły, a G-1158 (#1492) zmienił go tylko przez wersję zapisu v57. Zmiana hasha w którymkolwiek etapie oznacza wyciek poza auta: stop i raport.

@@ -4,7 +4,7 @@ kind: object
 description: kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie
 status: verified
 date: 2026-12-12
-commit: 3b947624
+commit: 284a0b7f
 ---
 # groundContacts
 
@@ -18,7 +18,7 @@ commit: 3b947624
 - Para w przeciwległych licach dwóch bloków (drogi wyjścia przeciwne, para źle uwarunkowana) wychodzi wzdłuż twarzy poziomu, a nie bokiem: żaden ruch bryły nie wyjmuje obu punktów bokiem, a odwrócony prawie osobliwy blok rzucał auto o 1,4-24 m (G-1256, ADR-0120 D3).
 
 ## Shape
-- Wejście: `packages/sim/src/world/vehicle/body-ground.ts:342 groundContacts`; poziomy dach i podłoga przy `UPRIGHT`, grupy z [meeting](meeting.md).
+- Wejście: `packages/sim/src/world/vehicle/body-ground.ts:342 groundContacts` (z h podkroku dla miękkiego `pushOut`, ADR-0120 E4); poziomy dach i podłoga przy `UPRIGHT`, grupy z [meeting](meeting.md).
 - Punkt pod gruntem: wewnętrzne `packages/sim/src/world/vehicle/body-ground.ts:348 under` (odczyt z końca rzędu ważny, dopóki kontakt nie ruszył bryły), droga wyjścia `packages/sim/src/world/vehicle/body-ground.ts:106 wayOut`.
 - Droga wyjścia: bokiem w ośmiu kierunkach `packages/sim/src/world/vehicle/body-ground.ts:54 AROUND` do `packages/sim/src/world/vehicle/body-ground.ts:51 FACE` (0,5 m co 5 cm); w górę wzdłuż `packages/sim/src/world/vehicle/body-ground.ts:44 contactNormal` (z `packages/sim/src/world/vehicle/body-ground.ts:36 minmod`) albo `packages/sim/src/world/vehicle/body-ground.ts:79 edgeNormal`; głębiej niż `packages/sim/src/world/vehicle/body-ground.ts:30 WALL` (0,5 m) bez lica w pobliżu: brak kontaktu (druga strona ściany).
 - Para przeciwna: `packages/sim/src/world/vehicle/contact.ts:97 opposed`, potem `packages/sim/src/world/vehicle/body-ground.ts:325 alongFace` (normalna `up` bryły dla podłogi, jak `edgeNormal`, głębokość do wierzchu gruntu razy `up.y`; bez zmiany, gdy twarz nie patrzy w niebo).
