@@ -5,10 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (3):
+Glitche w naprawie i w PR (5):
 - G-1221 · S4 · w PR #1634 · sim · Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu…
 - G-1222 · S4 · w PR · sim · Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu ni…
 - G-1235 · S3 · w PR · sim · Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce…
+- G-1254 · S4 · w PR · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
+- G-1263 · S3 · w PR · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
@@ -32,6 +34,8 @@ Decyzje z 7 dni do 12.12 (26):
 - 12.12 · Sprzeczności w zasadach pracy po E4 ADR-0121 (12.12)
 - 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
 - 12.12 · G-1235 zablokowane, E2 przed E4 (12.12)
+- 12.12 · Wyjście z utknięcia wydzielone z E1 ADR-0120 (12.12)
+- 12.12 · G-1254, próg E1 przy miękkim kontakcie, i G-1263 (12.12)
 - 12.12 · Procedury zamiast tokenów, ADR-0122 (12.12)
 - 12.12 · Czas ciężkich przebiegów, ADR-0122 P8 (12.12)
 - 12.12 · Sonda aut wcześnie, CI po pomiarze (12.12)
@@ -49,7 +53,7 @@ Decyzje z 7 dni do 12.12 (26):
 - 6.12 · Zasada śmierci: odpowiedzi na pytania ADR-0119 (6.12)
 - 6.12 · Pierwsze auto to Kozioł GT; wypieki Porsche i Datsuna do powtórki (6.12, ADR-0058)
 
-## Glitche (488: ID · ważność · status · pakiet · tytuł)
+## Glitche (490: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -530,14 +534,16 @@ Decyzje z 7 dni do 12.12 (26):
 - G-1251 · S4 · zgłoszone · sim · Lico portalu rampy P-1 od zewnątrz: prześwit nad rampą 2,151 m przy z 10,7
 - G-1252 · S4 · zgłoszone · sim · Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się…
 - G-1253 · S4 · zgłoszone · sim · Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią…
-- G-1254 · S4 · zgłoszone · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
+- G-1254 · S4 · w PR · sim · Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego n…
 - G-1257 · S4 · zgłoszone · engine · Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - G-1258 · S4 · zgłoszone · sim · Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast o…
 - G-1261 · S3 · zgłoszone · infra · Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego:…
-- G-1263 · S3 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
+- G-1263 · S3 · w PR · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
 - G-1264 · S4 · zgłoszone · app (gps, siatka marszu) i dane mapy · Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - G-1265 · S3 · zgłoszone · sim · Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżd…
 - G-1266 · S4 · zgłoszone · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
+- G-1267 · S3 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Auto z kierowcą na polu gęstych bloczków bez wolnego miejsca nie wyjeżdża
+- G-1268 · S4 · zgłoszone · sim · Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -680,6 +686,8 @@ Decyzje z 7 dni do 12.12 (26):
 - 12.12 · Sprzeczności w zasadach pracy po E4 ADR-0121 (12.12)
 - 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
 - 12.12 · G-1235 zablokowane, E2 przed E4 (12.12)
+- 12.12 · Wyjście z utknięcia wydzielone z E1 ADR-0120 (12.12)
+- 12.12 · G-1254, próg E1 przy miękkim kontakcie, i G-1263 (12.12)
 - 12.12 · Procedury zamiast tokenów, ADR-0122 (12.12)
 - 12.12 · Czas ciężkich przebiegów, ADR-0122 P8 (12.12)
 - 12.12 · Sonda aut wcześnie, CI po pomiarze (12.12)

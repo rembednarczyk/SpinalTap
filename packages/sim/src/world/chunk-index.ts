@@ -84,6 +84,42 @@ export class ChunkIndex {
     return best;
   }
 
+  /**
+   * The chunks whose bounds meet the box (edges included), into `out` (cleared first, each once): those that may
+   * hold a point of it. Whether they hold all of it, `covers`; past them a point's ground is the nearest chunk's.
+   */
+  overlapping(box: Rect, out: number[]): number[] {
+    out.length = 0;
+    const c0 = Math.max(0, Math.floor((box.minX - this.x0) / BUCKET));
+    const c1 = Math.min(this.cols - 1, Math.floor((box.maxX - this.x0) / BUCKET));
+    const r0 = Math.max(0, Math.floor((box.minZ - this.z0) / BUCKET));
+    const r1 = Math.min(this.rows - 1, Math.floor((box.maxZ - this.z0) / BUCKET));
+    for (let r = r0; r <= r1; r++)
+      for (let c = c0; c <= c1; c++)
+        for (const i of this.buckets[r * this.cols + c] ?? []) if (rectGap(this.bounds[i] as Rect, box) === 0 && !out.includes(i)) out.push(i);
+    return out;
+  }
+
+  /** Do the chunks `among` hold every point of the box between them (`overlapping`'s)? */
+  covers(box: Rect, among: readonly number[]): boolean {
+    for (const i of among) {
+      const b = this.bounds[i] as Rect;
+      if (b.minX <= box.minX && b.maxX >= box.maxX && b.minZ <= box.minZ && b.maxZ >= box.maxZ) return true;
+    }
+    // Pieces between the chunks' edges across the box: each is in one chunk or in none, so its middle tells.
+    const cuts = (lo: number, hi: number, side: (b: Rect) => readonly number[]): number[] =>
+      [lo, hi, ...among.flatMap((i) => side(this.bounds[i] as Rect)).filter((v) => v > lo && v < hi)].sort((a, b) => a - b);
+    const xs = cuts(box.minX, box.maxX, (b) => [b.minX, b.maxX]);
+    const zs = cuts(box.minZ, box.maxZ, (b) => [b.minZ, b.maxZ]);
+    for (let a = 0; a + 1 < xs.length; a++)
+      for (let b = 0; b + 1 < zs.length; b++) {
+        const x = (xs[a]! + xs[a + 1]!) / 2;
+        const z = (zs[b]! + zs[b + 1]!) / 2;
+        if (!among.some((i) => inside(this.bounds[i] as Rect, x, z))) return false;
+      }
+    return true;
+  }
+
   /** The chunks that may be nearest to a point of the cell (`nearest`), kept per cell. */
   private candidates(col: number, row: number): readonly number[] {
     if (!(Math.abs(col) <= FAR && Math.abs(row) <= FAR)) return this.nearest(null);
