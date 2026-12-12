@@ -61,12 +61,12 @@ export const commandOf = (g: GateName, ctx: { readonly out: string; readonly pkg
 
 /**
  * The environment of a gate: Vitest capped at two workers unless set, no colours, and without the
- * log level of `pnpm -s gates` (`npm_config_loglevel=silent`), under which `pnpm -r typecheck`
- * keeps tsc's errors to itself.
+ * silence of `pnpm -s gates` (it passes `npm_config_reporter=silent` on; `npm_config_loglevel=silent`
+ * does the same), under which `pnpm -r typecheck` keeps tsc's errors to itself.
  */
 export const gateEnv = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => {
   const out: NodeJS.ProcessEnv = { ...env, VITEST_MAX_WORKERS: env.VITEST_MAX_WORKERS ?? "2", NO_COLOR: "1", FORCE_COLOR: "0" };
-  for (const k of Object.keys(out)) if (k.toLowerCase() === "npm_config_loglevel") delete out[k];
+  for (const k of Object.keys(out)) if (/^npm_config_(loglevel|reporter)$/i.test(k)) delete out[k];
   return out;
 };
 

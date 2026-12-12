@@ -94,7 +94,7 @@ describe("the plan of the gates", () => {
   });
 
   it("gives the gates two Vitest workers and no colours, without the silence of `pnpm -s gates`", () => {
-    const env = gateEnv({ PATH: "/bin", npm_config_loglevel: "silent", NPM_CONFIG_LOGLEVEL: "silent" });
+    const env = gateEnv({ PATH: "/bin", npm_config_reporter: "silent", npm_config_loglevel: "silent", NPM_CONFIG_LOGLEVEL: "silent" });
     expect(env).toEqual({ PATH: "/bin", VITEST_MAX_WORKERS: "2", NO_COLOR: "1", FORCE_COLOR: "0" });
     expect(gateEnv({ VITEST_MAX_WORKERS: "1" }).VITEST_MAX_WORKERS).toBe("1");
   });
