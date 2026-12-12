@@ -28,6 +28,12 @@ describe("CI scope of a pull request (ADR-0046)", () => {
     expect(s.unitFiles).toEqual(["packages/sim/src/systems/body-system.ts", "packages/sim/test/body-system.test.ts", ...SCANS]);
   });
 
+  it("a change of code runs the System maps' citation test, which reads the cited files past the import graph (ADR-0121 (d))", () => {
+    const map = "tools/mapa/test/mapa.test.ts";
+    expect(scope(["packages/sim/src/world/vehicle/contact.ts"], [...TESTS, map]).unitFiles).toContain(map);
+    expect(scope(["docs/mapa/auta/push-out.md"], [...TESTS, map]).unit).toBe("none");
+  });
+
   it("a kerb rule of the OSM import without new tables runs the tables' job and its unit tests, no e2e", () => {
     const s = scope(["tools/osm-import/src/kerbside.ts"], TESTS);
     expect(s).toMatchObject({ code: true, tables: true, e2e: false, unit: "related" });

@@ -69,8 +69,12 @@ export const READ_BY: readonly { readonly files: RegExp; readonly tests: readonl
   { files: /^(packages\/app\/public\/|tools\/assets\/|tools\/[^/]+\.py$)/, tests: ["packages/app/", "packages/engine/"] },
 ];
 
-/** Tests that scan the sources of every package (ADR-0056 i18n, ADR-0031 god objects): any change of code runs them. */
-export const CROSS_CUTTING: readonly string[] = ["tools/i18n-scan/", "tools/code-health/"];
+/**
+ * Tests that scan the sources of every package (ADR-0056 i18n, ADR-0031 god objects; ADR-0121 (d) the
+ * System maps' citations `path:line symbol`, which a moved line breaks past the import graph): any
+ * change of code runs them.
+ */
+export const CROSS_CUTTING: readonly string[] = ["tools/i18n-scan/", "tools/code-health/", "tools/mapa/"];
 
 const CODE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const PACKAGE = /^(packages|tools)\/[^/]+\//;
