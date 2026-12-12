@@ -234,32 +234,50 @@ describe("a car with one wheel on a 0.3 m block (G-1201)", () => {
 
 /**
  * A `model` driven at a light throttle for 18 s from the start over a field of 0.3 m blocks 0.4 m wide,
- * 1.5 m apart each way, shifted (`ox`, `oz`) m: the turns upright it took.
+ * 1.5 m apart each way, shifted (`ox`, `oz`) m: the turns upright it took, the most it moved in a step
+ * (m) and its least up.
  */
-const overTheField = (model: VehicleModel, ox: number, oz: number): number => {
+const overTheField = (model: VehicleModel, ox: number, oz: number): { turns: number; leap: number; least: number } => {
   const cell = (v: number): boolean => Math.abs((((v % 1.5) + 1.5) % 1.5) - 0.75) < 0.2;
   const g: CarGround = { heightAt: (x, z) => (cell(x + ox) && cell(z + oz) ? 0.3 : 0) };
   const car = newCar(model, 0, 0, 0, 0);
   for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
   let turns = 0;
+  let leap = 0;
+  let least = 1;
   for (let i = 0; i < 60 * 18; i++) {
     const turning = car.righting !== undefined;
+    const from = car.pos;
     driveCar(car, { ...HELD, throttle: 0.3 }, g, DT);
     if (!turning && car.righting) turns++;
+    leap = Math.max(leap, Math.hypot(car.pos.x - from.x, car.pos.y - from.y, car.pos.z - from.z));
+    least = Math.min(least, toWorld(car.q, v3(0, 1, 0)).y);
   }
-  return turns;
+  return { turns, leap, least };
 };
+
+/**
+ * The most a car may move in a step over the field (m): 30 m/s, twenty times the 1.4 m/s it reaches
+ * there at its light throttle, and more than the body's push out of a 0.3 m block (0.07 m at most on
+ * main). Jammed between two blocks with its push out halved each side (v1644), a hatchback went
+ * nowhere, sank its floor 0.21 m into them and leapt 17.7 m in a step onto its roof.
+ */
+const LEAP = 0.5;
 
 describe("a car on a field of 0.3 m blocks (G-1209 round 2)", () => {
   // The seeds: the field shifted under it. Its search's reads of its whole floor took up their cap and it
   // was turned where it lay, onto the blocks under its floor, 4 times in 18 s; on main 1-2.
   it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s driven over it is turned upright at most twice in 18 s", (model) => {
-    const turns = [
+    const runs = [
       [0, 0],
       [0.1, 0.1],
       [0.1, 0],
     ].map(([ox, oz]) => overTheField(model, ox!, oz!));
-    expect(median(turns), turns.join(", ")).toBeLessThanOrEqual(2);
+    const told = runs.map((r) => `${r.turns} turns, leap ${r.leap.toFixed(3)} m, least up ${r.least.toFixed(2)}`).join("; ");
+    expect(median(runs.map((r) => r.turns)), told).toBeLessThanOrEqual(2);
+    // No seed's: a leap through the field or a car on its roof is no spread of seeds but a broken step.
+    expect(Math.max(...runs.map((r) => r.leap)), told).toBeLessThan(LEAP);
+    expect(Math.min(...runs.map((r) => r.least)), told).toBeGreaterThan(0.5);
   });
 });
 
