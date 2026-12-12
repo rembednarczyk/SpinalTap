@@ -53,6 +53,11 @@ export class GentleBlocks {
     this.states = bounds.map(() => null);
   }
 
+  /** Forgets the blocks of chunk `i` (its terrain let go of, ADR-0115 B3c8b3a): known again from the terrain read next. */
+  forget(i: number): void {
+    this.states[i] = null;
+  }
+
   /** Is (x, z) in a gentle block of the chunk whose ground it is? The block's bounds then into `out`. */
   at(x: number, z: number, out: { minX: number; maxX: number; minZ: number; maxZ: number }): boolean {
     const i = this.index.at(x, z);
