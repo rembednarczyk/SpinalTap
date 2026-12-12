@@ -16,9 +16,8 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
 4. **Poprawka.** Zmiana minimalna, w stylu otaczającego kodu. Komentarze tylko tam, gdzie mówią „dlaczego”. Limity z `CLAUDE.md`: 500 linii na plik, 120 na funkcję.
 5. **Dowód.** Ten sam test przechodzi z poprawką i pada bez niej (np. `git show HEAD:<plik> > /tmp/...` i podmiana pliku, potem `git checkout -- <plik>`). Nie używaj `git stash`: lista stashy jest wspólna dla wszystkich worktree.
 6. **DoD w zakresie zmiany:**
-   - `pnpm typecheck` i `pnpm lint`;
-   - testy pakietów, których dotyczy zmiana;
-   - `pnpm depcheck`, gdy zmieniasz importy;
+   - bramki przez `pnpm gates --bg --out <scratchpad>/<zadanie>-gates [--pkgs <pakiety zmiany>]`, potem `pnpm gates --wait <scratchpad>/<zadanie>-gates` (typecheck, lint, depcheck, code-health, test:related, testy pakietów, hashes:check, build; `tools/gates/README.md`); katalog podajesz w raporcie;
+   - Czekasz jednym wywołaniem (`pnpm gates --wait <katalog>` albo jedna pętla `until` z długim limitem), bez tur `sleep; cat log`. Wynik polecenia ograniczasz (`head`, `grep`, podsumowanie narzędzia), a plik dłuższy niż ok. 300 linii czytasz wycinkami funkcji, nie w całości (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”).
    - gdy zmieniasz importer albo dane mapy: `pnpm osm:build`, `pnpm map:bake:terrain`, `pnpm osm:props`, `pnpm map:bake` w tej kolejności (ostatnie dwa do punktu stałego robi `bash tools/bake-fixpoint.sh`), potem test tablicy terenu `pnpm exec vitest run packages/sim/test/baked-terrain.test.ts`; wygenerowane pliki w tym samym commicie;
    - `pnpm build && pnpm e2e e2e/<spec>.spec.ts` tylko wtedy, gdy zmieniasz renderer, wygląd albo sam spec (wtedy z load average). W innych przypadkach e2e puszcza weryfikator albo CI.
 7. **Samoweryfikacja** według listy `change-verifier` (punkty 1–7), zanim oddasz pracę: dowód przez podmianę pliku, własne sondy brzegowe (inne ziarno, inne miejsce, inny język, brak celu), regresje i bramki. Połowa pierwszych rund wracała, bo weryfikator znajdował przypadek, którego autor nie sprawdził.
