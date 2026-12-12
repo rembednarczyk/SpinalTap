@@ -10,8 +10,8 @@ import { blocksGround } from "./car-ground-blocks";
 /*
  * A car driven with its wheels over a pair of 0.3 m blocks (G-1254, ADR-0120 E1). Its body read the ground
  * at its rows' ends and, near them, along its sides; a block between its rows (2.25 m apart) under the
- * floor's side or middle went 0.05-0.1 m into its floor unseen, and once a row's end touched it, the whole
- * depth came back as one push of the body: 0.04-0.07 m in a substep, its wheels in the air.
+ * floor's side or middle went 0.06-0.1 m into its floor unseen, and once a row's end touched it, the whole
+ * depth came back as one push of the body: 0.05-0.11 m in a step, its wheels in the air.
  */
 
 const DT = 1 / 60;
@@ -47,8 +47,8 @@ const DEEP = 0.02;
 const JUMP = 0.05;
 
 describe("a car driven with its wheels over a pair of 0.3 m blocks (G-1254)", () => {
-  // The seeds: the blocks `off` m outwards (0.15 m inside the wheels' track, at it, outside it).
-  const OFFS = [0, 0.1, 0.2];
+  // The seeds: the blocks' middles 0.25, 0.15 and 0.05 m inside the wheels' track.
+  const OFFS = [-0.1, 0, 0.1];
 
   it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s's floor goes no deeper than 2 cm into them, and no step pushes it more than 5 cm", (model) => {
     for (const throttle of [0.3, 0.6]) {

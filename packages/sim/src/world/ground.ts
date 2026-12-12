@@ -3,9 +3,9 @@ import type { World } from "miniplex";
 import type { Rect } from "../content/builders";
 import { ChunkIndex, distanceTo } from "./chunk-index";
 import type { Entity } from "./components";
-import { DECK_HEADROOM, type GroundDeck, deckCeiling, flightGradientAt, groundOver, onFlight } from "./deck";
+import { type GroundDeck, deckCeiling, flightGradientAt, groundOver, onFlight } from "./deck";
 import { GentleBlocks } from "./gentle-ground";
-import { MaxPyramid } from "./ground-max";
+import { GroundBound } from "./ground-bound";
 import { type GroundChunk, GroundChunks, type GroundPlan, planOf } from "./ground-plan";
 import { firstBelow, inside, nextLine, rectEntry, rectExit } from "./ground-ray";
 import { type GroundVault, VaultIndex } from "./vault";
@@ -76,10 +76,8 @@ export class GroundField {
   private readonly chunkCuts: readonly (readonly Rect[])[];
   /** Where no point is too steep to walk, known without sampling a slope (G-886). */
   readonly gentle: GentleBlocks;
-  /** Each chunk's terrain's maxima (`highestIn`), made on its first ask; null for a chunk without terrain. */
-  private readonly pyramids: (MaxPyramid | null | undefined)[] = [];
-  /** The chunks `highestIn` reads, kept between asks (it allocates nothing). */
-  private readonly near: number[] = [];
+  /** Its highest ground in a box (`bound.highestIn`, ADR-0120 D1): its own part, the field at its 20 methods (ADR-0031). */
+  readonly bound: GroundBound;
   /** What it was made of, as given: the steering's shared store knows two grounds of the same content by it (`nav-share.ts`). */
   readonly made: { readonly chunks: readonly GroundChunk[]; readonly cuts: readonly GroundCut[]; readonly vaults: readonly GroundVault[] };
 
@@ -105,6 +103,7 @@ export class GroundField {
     this.rayStep = Math.min(known.rayStep, own.rayStep);
     const bounds = this.chunks.bounds;
     this.index = new ChunkIndex(bounds, this.cuts, this.hasTerrain);
+    this.bound = new GroundBound(this.index, this.chunks, this.hasTerrain);
     this.flightBoxes = known.decks.filter((d) => d.flight).map((d) => d.box);
     this.deckBoxes = known.decks.filter((d) => !d.flight).map((d) => d.box);
     const cutBounds = bounds.slice(0, this.cuts);
@@ -161,41 +160,6 @@ export class GroundField {
     const ground = decks ? groundOver(decks, x, z, h, reach, this.chunks.flightsOf(i)) : h;
     // Under the street, in a vault: its floor for feet deep enough (ADR-0071 stage 4).
     return reach === Infinity || this.vaults.empty ? ground : this.vaults.groundAt(x, z, ground, reach);
-  }
-
-  /**
-   * The highest ground in the box [x0, x1] x [z0, z1] for feet reaching up to `reach` or less (ADR-0120 D1): at
-   * least `heightAt(x, z, r)` for every point of the box and every r <= `reach`; loose, never low. The terrain's
-   * by each chunk's maxima (`MaxPyramid`), a bridge's deck or a flight of steps by its highest end where its box
-   * meets the box and `heightAt` may take it from that reach (a deck with headroom over the terrain is overhead
-   * above it), a vault's floor. A box not held whole by the chunks (a point's ground the nearest chunk's) has no
-   * bound: Infinity.
-   */
-  highestIn(x0: number, z0: number, x1: number, z1: number, reach = Infinity): number {
-    if (!this.hasTerrain) return 0;
-    const box = { minX: x0, maxX: x1, minZ: z0, maxZ: z1 };
-    const near = this.index.overlapping(box, this.near);
-    if (!this.index.covers(box, near)) return Infinity;
-    let terrain = -Infinity;
-    for (const i of near) {
-      const grid = this.chunks.at(i)?.terrain;
-      const pyramid = (this.pyramids[i] ??= grid ? new MaxPyramid(grid) : null);
-      terrain = Math.max(terrain, pyramid ? pyramid.highestIn(box) : 0);
-    }
-    let top = Math.max(terrain, this.vaults.highestIn(box));
-    for (const i of near) {
-      const decks = this.chunks.decksOf(i);
-      if (!decks) continue;
-      // By a flight hung off a bridge a deck has no room under it (`groundOver`): ground from any reach.
-      const roomless = this.chunks.flightsOf(i).length > 0;
-      for (const d of decks) {
-        const b = d.box;
-        if (b.minX > x1 || b.maxX < x0 || b.minZ > z1 || b.maxZ < z0) continue;
-        const high = Math.max(d.ya, d.yb);
-        top = Math.max(top, roomless || d.flight === true ? high : Math.min(high, Math.max(reach, terrain + DECK_HEADROOM)));
-      }
-    }
-    return top;
   }
 
   /** Are feet at `p` in a vault under the street (ADR-0071 stage 4)? */
