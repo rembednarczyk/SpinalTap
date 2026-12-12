@@ -150,6 +150,8 @@ Do tego `bottomOut` zakłada k12 > 0 dla dwóch kół osi bez testu. Tylna oś t
 
 ## Etapy
 
+Kolejność (decyzja użytkownika 12.12 po raporcie E1): E4 (G-1235) przed E1. E1 (gałąź `fix/g1254-highestin`) czeka na E4 i na osobny glitch obrotu, który stawia auto drugi raz w tym samym miejscu (test G-1209 r2); w teście hatchbacka z szerszym bloczkiem oczekiwanie zmienia się na 0 obrotów, bo auto zjeżdża samo. Test rowu G-1227 sprawdzamy ponownie po E4.
+
 Każdy etap to osobna gałąź i PR (decyzja 12.12, pkt 3): test przyjęcia, który pada bez zmiany, mutacja każdego nowego progu w stronę przepuszczania więcej i usunięcie strażnika, `pnpm car:probe` przed commitem.
 
 ### E1. G-1254: `highestIn` i przejście poziomu (D1, D2)

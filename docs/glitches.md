@@ -3239,6 +3239,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: infra
 - Test przyjęcia: ponowienie nieudanej części w CI daje zadanie zbiorcze zgodne z wynikiem ponowionej części (np. nazwa artefaktu z run_attempt albo overwrite)
 
+### G-1263 Obrót na koła stawia auto drugi raz w tym samym miejscu
+- Ważność: S3 · Zasięg: auta na polu bloczków (G-1209 r2)
+- Opis: Po E1 ADR-0120 (gałąź fix/g1254-highestin) podłoga nie wchodzi w bloczki. Auto, które startuje podłogą na bloczkach i nie ma miejsca na polu, obraca się co 4,4 s w tym samym miejscu: sedan, hatchback i van mają 4 obroty zamiast najwyżej 2 (test G-1209 r2). Na main test przechodzi tylko dlatego, że podłoga wchodzi w bloczki o 0,07-0,16 m. Obrót powinien wybrać miejsce, w którym auto nie wróci od razu do tej samej sytuacji. Decyzja użytkownika 12.12. Raport: g1254-raport.md.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: packages/sim/test (G-1209 r2) na gałęzi fix/g1254-highestin
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
