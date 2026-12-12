@@ -57,7 +57,8 @@
     "bundle:size": "node tools/bundle-size/src/size.ts",
     "reach:equal": "node tools/review-probes/src/reach-equal.ts",
     "ring:edge": "node tools/review-probes/src/ring-edge.ts",
-    "gates": "node tools/gates/src/gates.ts"
+    "gates": "node tools/gates/src/gates.ts",
+    "car:probe": "node tools/car-probes/src/car-probe-cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
