@@ -1,4 +1,4 @@
-import { BLOCKED, CELL, CROWDED, SQUEEZE, WALK, type WalkGrid, cellAt } from "./walk-grid";
+import { BLOCKED, CELL, CROWDED, type PageState, SQUEEZE, WALK, type WalkGrid, cellAt } from "./walk-grid";
 
 /**
  * The GPS route on the walking grid (ADR-0106): A* (Hart, Nilsson and Raphael 1968) over eight
@@ -8,7 +8,9 @@ import { BLOCKED, CELL, CROWDED, SQUEEZE, WALK, type WalkGrid, cellAt } from "./
  * Pure; the presenter asks again only when the goal moves or the player strays. The search runs as
  * steps (`routeSteps`) the tracker spreads over frames, pausing after each page of the grid it
  * paints and every `EXPAND_SLICE` cells (ADR-0115 B3; Time Slicing, the Update Method of Nystrom's
- * "Game Programming Patterns"); `findRoute` runs them at once.
+ * "Game Programming Patterns"); `findRoute` runs them at once. Over the map's tiles a step waits
+ * (`WAIT`) for those of a page it needs (B3c7), and a search that finds no way labels the area its
+ * start reaches, so the next one from there to a goal off it ends at once (`AREAS`, G-1117).
  */
 
 /** A route: world points from the player to the goal, flat `[x0, z0, x1, z1, …]`, and its length. */
@@ -26,16 +28,41 @@ const MAX_EXPANDED = 600_000;
 const EXPAND_SLICE = 2048;
 const LINE_SLICE = 64;
 
-/** A search run as steps: each `yield` is a pause where it may wait for the next frame; the result at the end. */
-export type RouteSteps<T> = Generator<void, T, void>;
+/** A pause of a search that waits for the map's tiles a page is painted from (ADR-0115 B3c7): no use stepping again this frame. */
+export const WAIT = "wait";
 
-/** Runs steps to their end at once. */
+/** A search run as steps: each `yield` is a pause where it may wait for the next frame (`WAIT`: must); the result at the end. */
+export type RouteSteps<T> = Generator<typeof WAIT | undefined, T, void>;
+
+/** Runs steps to their end at once, over a grid that never waits for tiles. */
 export const finish = <T>(steps: RouteSteps<T>): T => {
   for (;;) {
     const s = steps.next();
     if (s.done) return s.value;
+    if (s.value === WAIT) throw new Error("a route over the map's tiles waits for them: run it as steps");
   }
 };
+
+/** Asks for a cell's pages, pausing (`WAIT`) while they wait for their tiles; false once their tiles did not come (ADR-0115 B3c7). */
+function* needSteps(grid: WalkGrid, c: number, r: number): Generator<typeof WAIT, boolean, void> {
+  for (let state: PageState = grid.need?.(c, r) ?? "ready"; state !== "ready"; state = grid.need?.(c, r) ?? "ready") {
+    if (state === "failed") return false;
+    yield WAIT;
+  }
+  return true;
+}
+
+/**
+ * The areas of a walking grid a search flooded whole: a search that finds no way has closed every cell its start
+ * reaches, so those cells are labelled as one area (connected component labeling, done lazily by the floods). A later
+ * search from a cell of a labelled area to a cell outside it has no way, as the flood would find again, and ends
+ * without one (G-1117: a goal with no way on foot flooded the river's side again every 4 m walked). Only for a grid
+ * painted by page, whose painted cells never change; one painted whole (tests, tools) may be changed between searches.
+ */
+const AREAS = new WeakMap<WalkGrid, { readonly label: Uint32Array; count: number }>();
+
+/** The area of the cell, 0 while no flood labelled it. */
+const areaOf = (grid: WalkGrid, cell: number): number => AREAS.get(grid)?.label[cell] ?? 0;
 
 const NONE = () => 0;
 /** The grid's count of pages painted, for the pause after a page (none for a grid painted whole). */
@@ -131,7 +158,7 @@ function* nearestOpenSteps(grid: WalkGrid, x: number, z: number): RouteSteps<num
         const r = r0 + dr;
         if (c < 0 || r < 0 || c >= grid.w || r >= grid.h) continue;
         const painted = pages();
-        grid.need?.(c, r);
+        if (!(yield* needSteps(grid, c, r))) return -1;
         if (pages() !== painted) yield;
         if (grid.cost[r * grid.w + c] === BLOCKED) continue;
         const d = dc * dc + dr * dr;
@@ -186,9 +213,16 @@ function* searchSteps(grid: WalkGrid, start: number, goal: number): RouteSteps<n
       }
       const cc = cur % w;
       const cr = (cur - cc) / w;
-      // A grid painted by page (ADR-0115 B2): every cell a step from this one, the diagonal's sides too.
+      // A grid painted by page (ADR-0115 B2): every cell a step from this one, the diagonal's sides too, its tiles waited for (B3c7).
       const painted = pages();
-      need?.(cc, cr);
+      let state = need?.(cc, cr) ?? "ready";
+      while (state === "wait" && !taken) {
+        yield WAIT;
+        taken = scratch !== s || s.stamp !== mine;
+        state = need!(cc, cr);
+      }
+      if (state === "failed") return null;
+      if (taken) break;
       const g0 = s.g[cur] as number;
       for (let d = 0; d < 8; d++) {
         const nc = cc + (DX[d] as number);
@@ -212,12 +246,38 @@ function* searchSteps(grid: WalkGrid, start: number, goal: number): RouteSteps<n
         taken = scratch !== s || s.stamp !== mine;
       }
     }
-    if (!taken) return null;
+    if (taken) continue;
+    if (open.size === 0) labelArea(grid, s);
+    return null;
   }
 }
 
+/** The cells the search of `s` closed, all its start reaches once its open set ran out, labelled as a new area of a grid painted by page. */
+const labelArea = (grid: WalkGrid, s: Scratch): void => {
+  if (!grid.need) return;
+  let areas = AREAS.get(grid);
+  if (!areas) AREAS.set(grid, (areas = { label: new Uint32Array(grid.w * grid.h), count: 0 }));
+  const area = ++areas.count;
+  for (let i = 0; i < s.closed.length; i++) if (s.closed[i] === s.stamp) areas.label[i] = area;
+};
+
 /** The cheapest cell path from `start` to `goal` (both walkable), or null when there is none. */
 export const searchCells = (grid: WalkGrid, start: number, goal: number): number[] | null => finish(searchSteps(grid, start, goal));
+
+/** A line of sight that reached a page waiting for its tiles, or one whose tiles did not come (ADR-0115 B3c7). */
+class Stalled {
+  constructor(readonly state: Exclude<PageState, "ready">) {}
+}
+
+/** `clearLine`, or the state of the page it stalled on. */
+const lineOrStall = (...args: Parameters<typeof clearLine>): boolean | Stalled => {
+  try {
+    return clearLine(...args);
+  } catch (e) {
+    if (e instanceof Stalled) return e;
+    throw e;
+  }
+};
 
 /**
  * Does a straight line between two cells' centres cross only open cells no dearer than `limit`,
@@ -229,7 +289,8 @@ export const searchCells = (grid: WalkGrid, start: number, goal: number): number
 const clearLine = (grid: WalkGrid, a: number, b: number, limit: number, at: ReadonlyMap<number, number>, lo: number, hi: number): boolean => {
   const w = grid.w;
   const ok = (c: number, r: number) => {
-    grid.need?.(c, r);
+    const state = grid.need?.(c, r) ?? "ready";
+    if (state !== "ready") throw new Stalled(state);
     const i = r * w + c;
     const k = grid.cost[i] as number;
     if (k === BLOCKED) return false;
@@ -274,7 +335,7 @@ const clearLine = (grid: WalkGrid, a: number, b: number, limit: number, at: Read
  * by a bench does not let the line run over the next one. Pauses after a page painted (a line may
  * cross a page the search never needed) and every `LINE_SLICE` lines.
  */
-function* pullSteps(grid: WalkGrid, path: readonly number[]): RouteSteps<number[]> {
+function* pullSteps(grid: WalkGrid, path: readonly number[]): RouteSteps<number[] | null> {
   if (path.length <= 2) return [...path];
   const pages = pagesOf(grid);
   const ground = (cell: number) => {
@@ -293,7 +354,12 @@ function* pullSteps(grid: WalkGrid, path: readonly number[]): RouteSteps<number[
     for (let k = j + 1; k < path.length; k++) {
       const top = Math.max(limit, ground(path[k] as number));
       const painted = pages();
-      const clear = clearLine(grid, path[i] as number, path[k] as number, top, at, i, k);
+      let clear = lineOrStall(grid, path[i] as number, path[k] as number, top, at, i, k);
+      // A line through a page waiting for its tiles (ADR-0115 B3c7): waits for them, then is drawn again from its start.
+      for (; clear instanceof Stalled; clear = lineOrStall(grid, path[i] as number, path[k] as number, top, at, i, k)) {
+        if (clear.state === "failed") return null;
+        yield WAIT;
+      }
       if (pages() !== painted || ++lines % LINE_SLICE === 0) yield;
       if (!clear) break;
       j = k;
@@ -306,7 +372,7 @@ function* pullSteps(grid: WalkGrid, path: readonly number[]): RouteSteps<number[
 }
 
 /** The corners of a cell path a straight line cannot skip (`pullSteps`), at once. */
-export const pullStraight = (grid: WalkGrid, path: readonly number[]): number[] => finish(pullSteps(grid, path));
+export const pullStraight = (grid: WalkGrid, path: readonly number[]): number[] => finish(pullSteps(grid, path))!;
 
 const centreX = (grid: WalkGrid, cell: number) => grid.minX + ((cell % grid.w) + 0.5) * CELL;
 const centreZ = (grid: WalkGrid, cell: number) => grid.minZ + (Math.floor(cell / grid.w) + 0.5) * CELL;
@@ -321,9 +387,12 @@ export function* routeSteps(grid: WalkGrid, from: { x: number; z: number }, to: 
   const start = yield* nearestOpenSteps(grid, from.x, from.z);
   const goal = yield* nearestOpenSteps(grid, to.x, to.z);
   if (start < 0 || goal < 0) return null;
+  // The start in an area a flood labelled, the goal off it: no way, as the flood found (G-1117).
+  if (areaOf(grid, start) !== 0 && areaOf(grid, goal) !== areaOf(grid, start)) return null;
   const cells = yield* searchSteps(grid, start, goal);
   if (!cells) return null;
   const corners = yield* pullSteps(grid, cells);
+  if (!corners) return null;
   const pts: number[] = [];
   const startOpen = cellAt(grid, from.x, from.z) === start;
   const goalOpen = cellAt(grid, to.x, to.z) === goal;
