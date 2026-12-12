@@ -18,7 +18,8 @@ pnpm scal [--dry-run] <PR> [<worktree agenta>...]
 ```
 - Uruchamiasz w swoim checkoucie (repo bieżącego katalogu). Bieżącego ani głównego worktree skrypt nie usuwa.
 - Kod 3: CI na head nie jest całe `success` albo `skipped`. Lista pokazuje nazwę, status i wynik. Brak check-runs też daje kod 3.
-- Kod 4: main ruszył w `packages/{sim,engine,app}` od scalenia. Wtedy `pnpm oddaj` (scala main) i czekasz na nowe CI (lekcja 10.12 o kaskadzie CI).
+- Kod 4: PR sam zmienia `packages/{sim,engine,app}`, a main ruszył tam od scalenia. Wtedy `pnpm oddaj` (scala main) i czekasz na nowe CI (lekcja 10.12 o kaskadzie CI). PR samych docs i narzędzi scala się bez tej kontroli (decyzja użytkownika 12.12).
+- Razem z gałęzią PR-a i gałęzią checkoutu worktree skrypt usuwa gałąź harnessu `worktree-<nazwa katalogu>`, jeśli istnieje.
 - Kod 2: PR zamknięty, nie do main albo `origin/<gałąź>` różni się od head PR-a (push po CI).
 - Wynik to jedna linia ze sha scalenia, liczbą zielonych check-runs, usuniętymi worktree i gałęziami. Ostrzeżenia sprzątania idą na stderr i nie zmieniają kodu.
 

@@ -285,6 +285,17 @@ describe("scal.sh", () => {
     expect(run("git", ["rev-parse", "-q", "--verify", "refs/heads/feat/x"], fx.work).status).not.toBe(0);
   });
 
+  it("also deletes the harness branch named after the worktree directory", () => {
+    const fx = pushed();
+    git(fx.work, "branch", "worktree-wt-x", "origin/main");
+    git(fx.work, "branch", "worktree-inna", "origin/main");
+    const r = scal(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("gałęzie: feat/x worktree-wt-x");
+    expect(run("git", ["rev-parse", "-q", "--verify", "refs/heads/worktree-wt-x"], fx.work).status).not.toBe(0);
+    expect(run("git", ["rev-parse", "-q", "--verify", "refs/heads/worktree-inna"], fx.work).status).toBe(0);
+  });
+
   it.each([
     ["a failed check", { check_runs: [...green.check_runs, { name: "lint", status: "completed", conclusion: "failure" }] }, "lint: completed failure"],
     ["a running check", { check_runs: [...green.check_runs, { name: "e2e (2)", status: "in_progress", conclusion: null }] }, "e2e (2): in_progress brak"],
@@ -297,6 +308,23 @@ describe("scal.sh", () => {
     expect(r.stderr).toContain(line);
     expect(calls(fx).some((x) => x.m === "PUT")).toBe(false);
     expect(existsSync(fx.wt)).toBe(true);
+  });
+
+  it("merges a PR of docs or tools even when main moved in sim since its merge base", () => {
+    const fx = fixture();
+    git(fx.wt, "rm", "-q", "packages/sim/src/b.ts");
+    write(join(fx.wt, "docs/notatka.md"), "tylko docs\n");
+    git(fx.wt, "add", "-A");
+    git(fx.wt, "commit", "-q", "-m", "docs: notatka");
+    git(fx.wt, "push", "-q", "-u", "origin", "HEAD:feat/x");
+    const head = git(fx.wt, "rev-parse", "HEAD");
+    writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ state: "open", merged: false, head: { sha: head, ref: "feat/x" }, base: { ref: "main" } }));
+    writeFileSync(join(fx.stub, "checks.json"), JSON.stringify(green));
+    mainCommit(fx, "packages/sim/src/a.ts", "export const a = 3;\n");
+    const r = scal({ ...fx, head } as Fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain("main ruszył");
+    expect(calls(fx).some((x) => x.m === "PUT")).toBe(true);
   });
 
   it("stops when main moved in sim, engine or app since the branch's merge base", () => {
