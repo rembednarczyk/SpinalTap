@@ -10,7 +10,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import { must, run } from "../../shots/src/checkout.ts";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
-import { outcomeOf, type Outcome } from "./outcome.ts";
+import { outcomeOf } from "./outcome.ts";
 import type { Copy, Ports } from "./runs.ts";
 
 export const git = (cwd: string, ...args: string[]): string => {
