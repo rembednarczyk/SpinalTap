@@ -59,7 +59,7 @@ Każdy brief autora (naprawiacza, budowniczego, `lublin-rozrost`) ma też:
 5. **Naprawa.** Każdy `glitch-fixer` pracuje w swoim worktree:
    - najpierw test albo kontrola skanu, która pada;
    - potem poprawka;
-   - potem pokazuje, że test przechodzi i że bez poprawki pada;
+   - potem pokazuje, że test przechodzi i że bez poprawki pada (`pnpm dowod`, ADR-0122 P4);
    - na końcu DoD w zakresie zmiany.
 6. **Weryfikacja (decyzja użytkownika 30.11).** Przed PR-em autor (naprawiacz albo orkiestrator) przechodzi listę kontrolną:
    - typecheck zmienionego pakietu;
