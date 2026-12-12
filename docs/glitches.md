@@ -3255,6 +3255,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: naprawione na gałęzi feat/mapa-kafle-b3c7 (B3c7, 12.12), do archiwum po scaleniu; wcześniej: nowy
 - Pakiet właściciela: app
 - 12.12, B3c7: strona GPS czeka na swoje kafle (`lacks`: chunki w PAINT_REACH, potem grunt pod środkiem każdej części sięgającej strony, punkt po punkcie) i prosi o nie przez SessionTiles.bring; grunt części czytany tylko dla części sięgających strony (wcześniej wszystkich części chunka). Wczytanie nad QUAY z każdym z 13 zleceń przechodzi do gry bez odczytu ducha (gps-tiles-session.test.ts; koi_back pada bez zmiany); trasy z QUAY są null, równość tras niepustych pokazują przypadki z rundy 2 (Nabrzeże, start na róg Podzamcza nad kaflami QUAY).
+- 12.12 (k1657): QUAY (2800; 400) leży 100 m za wschodnią krawędzią siatki GPS (x ≤ 2700), więc 13 tras jest null przed wyszukiwaniem; równość tras niepustych pokazuje test z punktem na mapie (runda 2).
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
