@@ -36,7 +36,7 @@ Każdy osobnym PR-em, równolegle (pliki rozłączne poza `package.json`: przy k
 | Etap | Narzędzie | Pakiet | Właściciel |
 |---|---|---|---|
 | E1 | P1 (`docs/agenci-kroki/lublin-pomiary.md`) | `tools/review-probes` | feature-builder |
-| E2 | P2 | `tools/car-probes` | feature-builder |
+| E2 | P2 | `tools/car-probes` (werdykt `src/verdict.ts`; kiedy wołać: `docs/agenci-kroki/car-probe.md`) | feature-builder |
 | E3 | P3 + P4 | `tools/dowod` (nowy) | feature-builder |
 | E4 | P5 + P6 | `tools/orkiestracja` (nowy), `.claude/settings.json` | feature-builder |
 | E5 | P7 | `tools/bench-ab` | feature-builder |

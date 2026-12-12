@@ -5,7 +5,9 @@
  * uncommitted changes included) and in the ref (a detached worktree under `--work`, removed after), each through its
  * own Vitest on `--threads` workers; then per family a short table ref | tree and the cases that changed
  * (`compare.ts`), the whole rows in `--out`. A committed tree's rows (the ref's, a clean HEAD's) are kept in
- * `<work>/cache/car-probe` per family, as `reach:equal` keeps its runs.
+ * `<work>/cache/car-probe` per family, as `reach:equal` keeps its runs. Against a ref the output opens with the verdict
+ * over all the families (`verdict.ts`, ADR-0122 P2), REGRESJA where the tree is worse; `--out <dir>` keeps the JSON and
+ * the text (`car-probe.json`, `car-probe.txt`), `--out <file.json>` the JSON alone.
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -19,8 +21,9 @@ import { type ShardRows, mergeShards } from "./car-probe.ts";
 import { aloneReport, compareFamily, familyReport } from "./compare.ts";
 import { FAMILIES, familiesOf } from "./families/index.ts";
 import type { Row } from "./family.ts";
+import { outFiles, verdict, verdictReport } from "./verdict.ts";
 
-const USAGE = "usage: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|all>[,…] [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <file>] [--list 20] [--no-cache]";
+const USAGE = "usage: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|all>[,…] [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <dir | file.json>] [--list 20] [--no-cache]";
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
   options: {
@@ -134,6 +137,8 @@ const main = async (): Promise<number> => {
   const secs = ((Date.now() - t0) / 1000).toFixed(0);
   const lines = [`car:probe: ${base ? `${head.name} wobec ${base.name}` : head.name}; ${families.join(",")}${quick ? " (--quick)" : ""}, ${threads} wątki, ${secs} s`];
   const report: Record<string, unknown> = {};
+  const verdictLines = base ? verdict(families, FAMILIES, base.rows, head.rows) : [];
+  if (base) lines.push(...verdictReport(verdictLines, [base.name.split(" ")[0]!, "HEAD"]));
   for (const f of families) {
     if (!base) {
       lines.push(...aloneReport(f, FAMILIES[f]!, head.rows[f]!, head.name));
@@ -144,8 +149,16 @@ const main = async (): Promise<number> => {
     lines.push(...familyReport(f, c, [base.name.split(" ")[0]!, "HEAD"], limit));
     report[f] = { ...c, ref: base.rows[f], head: head.rows[f] };
   }
-  console.log(lines.join("\n"));
-  if (opt.out) writeFileSync(resolve(opt.out), `${JSON.stringify({ head: head.name, ref: base?.name ?? null, quick, families: report })}\n`);
+  const text = lines.join("\n");
+  console.log(text);
+  if (opt.out) {
+    const o = outFiles(resolve(opt.out));
+    if (o.dir) mkdirSync(o.dir, { recursive: true });
+    const regressions = verdictLines.filter((l) => l.flag === "REGRESJA");
+    writeFileSync(o.json, `${JSON.stringify({ head: head.name, ref: base?.name ?? null, quick, verdict: verdictLines, regressions, families: report })}\n`);
+    if (o.table) writeFileSync(o.table, `${text}\n`);
+    console.error(`car:probe: wynik w ${o.dir ?? o.json}`);
+  }
   rmSync(scratch, { recursive: true, force: true });
   return 0;
 };

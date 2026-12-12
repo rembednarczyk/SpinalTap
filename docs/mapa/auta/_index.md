@@ -19,7 +19,7 @@ plik równa się wynikowi `pnpm mapa:index`. Indeksu nie edytuj ręcznie.
 
 - [bottomOut](bottom-out.md) - koło za odbojem jako sztywny kontakt z nadkolem - przesunięcie samej pozycji, oś po osi, para kół naraz (verified, 3b947624, 2026-12-12)
 - [CarGround i highestIn](car-ground.md) - grunt auta jako pole wysokości widziane z wysokości from; highestIn dopiero w E1 ADR-0120 (verified, 47b2fa41, 2026-12-12)
-- [Rodziny pnpm car:probe](car-probe.md) - sondy fizyki aut jako polecenie - dip, ditch, hump, mirror, save, field, ledge, HEAD wobec refu (verified, 47b2fa41, 2026-12-12)
+- [Rodziny pnpm car:probe](car-probe.md) - sondy fizyki aut jako polecenie - dip, ditch, hump, mirror, save, field, ledge, HEAD wobec refu (verified, 59855c0b, 2026-12-12)
 - [groundContacts](ground-contacts.md) - kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie (verified, 284a0b7f, 2026-12-12)
 - [meeting, poziomy podłogi i dachu](meeting.md) - które punkty bryły nadwozia pytają grunt w podkroku; heurystyka near do wymiany w E1 (verified, 47b2fa41, 2026-12-12)
 - [Obrót na koła (highCentred, bodyUnder, floorUnder)](obrot-na-kola.md) - kiedy auto nie stoi na kołach i jak obrót sprawdza pozy - nadwozie na krawędzi i miary głębokości bryły w gruncie (verified, 47b2fa41, 2026-12-12)
@@ -58,3 +58,4 @@ plik równa się wynikowi `pnpm mapa:index`. Indeksu nie edytuj ręcznie.
 - `tools/car-probes/src/families/save.ts`: [CarGround i highestIn](car-ground.md), [Rodziny pnpm car:probe](car-probe.md)
 - `tools/car-probes/src/family.ts`: [CarGround i highestIn](car-ground.md), [Rodziny pnpm car:probe](car-probe.md)
 - `tools/car-probes/src/sim-modules.ts`: [CarGround i highestIn](car-ground.md), [Rodziny pnpm car:probe](car-probe.md)
+- `tools/car-probes/src/verdict.ts`: [Rodziny pnpm car:probe](car-probe.md)
