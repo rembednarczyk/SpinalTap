@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1238 Test G-1227 mirrored apart na granicy progu: sedan w rowie 0,3994 przy progu 0,4
+- Ważność: S4 · Zasięg: packages/sim/test/vehicle-bank.test.ts, rów 0,6 m 6 m przy 15 m/s, sedan
+- Opis: Z weryfikacji G-1204 (v1610): wartość identyczna na main i po #1610; każda niezwiązana zmiana kontaktów może przesunąć ją ponad próg. Ustalić przyczynę asymetrii lustrzanych startów sedana, nie podnosić progu.
+- Status: naprawione (12.12, #1641 scalony); wcześniej: naprawione przez G-1232 (#1641): 0,3994 -> 5,0e-3 (g1235 12.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- g1235 (12.12): wartość testu (sedan, rów 0,6 x 6 m przy 15 m/s, max |przechył(+) + przechył(-)|) na c181d77d~1 przed G-1232: 0,39943; na main c181d77d po G-1232: 5,0e-3 (pozostałe modele i niecka 0,6 x 7 przy 20 m/s do 2,5e-4). Przyczyna spadku: G-1232 (docisk aero nad lewym kołem przechylał każde auto w lewo; podmiana samego step.ts przywraca 0,3994). Reszta 5e-3 to kolejność kół w bottomOut (suspension.ts, osobny glitch): z rozwiązaniem obu kół osi naraz 1,7e-14. Próg 0,4 ma teraz zapas ok. 80 razy.
+
 ### G-1219 Ślizg potrąconego wspina się po skosie stromszym niż 0,5 m/m w wykopie W-3
 - Ważność: S4 · Zasięg: rzuty w wykop W-3, np. 2484,414,6; 2499,429; 2474,424 (także na main)
 - Opis: Z G-1213 (#1580): w przeglądzie wykopów W-3 ciało w ślizgu wspina się po skosie powyżej 0,5 m/m; klasa G-1197. Zastane na main.

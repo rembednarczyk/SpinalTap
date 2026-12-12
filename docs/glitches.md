@@ -3116,13 +3116,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1238 Test G-1227 mirrored apart na granicy progu: sedan w rowie 0,3994 przy progu 0,4
-- Ważność: S4 · Zasięg: packages/sim/test/vehicle-bank.test.ts, rów 0,6 m 6 m przy 15 m/s, sedan
-- Opis: Z weryfikacji G-1204 (v1610): wartość identyczna na main i po #1610; każda niezwiązana zmiana kontaktów może przesunąć ją ponad próg. Ustalić przyczynę asymetrii lustrzanych startów sedana, nie podnosić progu.
-- Status: naprawione przez G-1232 (#1641): 0,3994 -> 5,0e-3 (g1235 12.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- g1235 (12.12): wartość testu (sedan, rów 0,6 x 6 m przy 15 m/s, max |przechył(+) + przechył(-)|) na c181d77d~1 przed G-1232: 0,39943; na main c181d77d po G-1232: 5,0e-3 (pozostałe modele i niecka 0,6 x 7 przy 20 m/s do 2,5e-4). Przyczyna spadku: G-1232 (docisk aero nad lewym kołem przechylał każde auto w lewo; podmiana samego step.ts przywraca 0,3994). Reszta 5e-3 to kolejność kół w bottomOut (suspension.ts, osobny glitch): z rozwiązaniem obu kół osi naraz 1,7e-14. Próg 0,4 ma teraz zapas ok. 80 razy.
-
 ### G-1239 Auto stojące na bloku traci udział kół w ciężarze bez ruchu i dostaje późny obrót
 - Ważność: S4 · Zasięg: van z kołem FR na bloku 0,3 m szerokim 1,2 m, gaz 0,3
 - Opis: Z weryfikacji #1612 (v1612): auto stoi nieruchomo (v 0,00), podłoga dotyka bloku, a udział kół w ciężarze spada 0,89 -> 0,68 w 5 s; po spadku poniżej BEARS 0,75 obrót unstuck po ok. 6 s postoju. Main 8eb8ecfe tak samo. Mechanizm nieustalony (pełzanie sprężyn albo tarcie podłogi).
@@ -3221,6 +3214,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty sondy g1222-sillthrows przy (-4,19; 11,05), ziarna 1..3: zsunięcie z wąskiego wierzchu bez punktu toru w bryle i bez ciosu ze ściany
+
+### G-1253 Ogranicznik zawieszenia przesuwa koła osi po kolei od lewego: lustrzane starty rozjeżdżają się do 5e-3
+- Ważność: S4 · Zasięg: auto z obu kołami osi za odbojem w tym samym podkroku (lądowanie w niecce, rowie)
+- Opis: Z G-1235 (g1235): bottomOut w suspension.ts przesuwa koła za odbojem jedno po drugim od FL; drugie koło osi dostaje resztę po ruchu pierwszego (Gauss-Seidel w jednym przebiegu). Lustrzane starty: sedan w niecce 0,6x7@20 różnica stanu 1,6e-3 po 2 s, rów 0,6x6@15 przechył 5e-3. Rozwiązanie obu kół osi naraz (solve, LCP 2x2) daje 1e-12..1e-10, liczby przewrotek bez zmian, testy twarde i determinism zielone (łatka g1235/e1-bottomout-axle.diff).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: para lustrzana w niecce 0,6x7@20 i rowie 0,6x6@15 bez skrętu, 6 modeli: pełny stan symetryczny do 1e-9 po 2 s
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
