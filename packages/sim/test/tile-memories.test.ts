@@ -319,14 +319,20 @@ describe("the content's memories of B3c8b2 letting go of a tile that left (ADR-0
     const sites = sitesOf(m0);
     const city = readAll(readersB2(m0, sites).own);
     const other = ringOverQuay();
-    for (const t of QUAY_TILES) other.leave(t), other.enter(t, bare(t));
+    for (const t of QUAY_TILES) {
+      other.leave(t);
+      other.enter(t, bare(t));
+    }
     setLublinTables(other.tables);
     const want = readAll(readersB2(await fresh(B2), sites).own);
     const registry = ringOverQuay();
     setLublinTables(registry.tables);
     const quay = readersB2(await fresh(B2), sites).own;
     expect(readAll(quay)).toEqual(city);
-    for (const t of QUAY_TILES) registry.leave(t), registry.enter(t, bare(t));
+    for (const t of QUAY_TILES) {
+      registry.leave(t);
+      registry.enter(t, bare(t));
+    }
     expect(readAll(quay)).toEqual(want);
     const changed = Object.keys(want).filter((k) => want[k] !== city[k]);
     expect(changed).toEqual(["barriers", "barrierCells", "doors", "footprints", "parkedGrids", "crowd", "spots", "seats", "furniture", "street", "streetCells", "walls"]);
