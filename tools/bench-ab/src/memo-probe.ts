@@ -7,6 +7,8 @@
  */
 import { writeFileSync } from "node:fs";
 import { it } from "vitest";
+import type * as Cases from "./memo-cases.ts";
+import type * as Stats from "./memo-stats.ts";
 
 const env = (name: string): string => {
   const v = process.env[name];
@@ -19,8 +21,8 @@ it("bench:memo probe", async () => {
   const sim = env("BENCH_MEMO_SIM");
   const calls = Number(env("BENCH_MEMO_CALLS"));
   const runs = Number(env("BENCH_MEMO_RUNS"));
-  const { MEMO_CASES, memoModules, getterOf } = (await import(`${tool}/memo-cases.ts`)) as typeof import("./memo-cases.ts");
-  const { nsPerCall } = (await import(`${tool}/memo-stats.ts`)) as typeof import("./memo-stats.ts");
+  const { MEMO_CASES, memoModules, getterOf } = (await import(`${tool}/memo-cases.ts`)) as typeof Cases;
+  const { nsPerCall } = (await import(`${tool}/memo-stats.ts`)) as typeof Stats;
   const modules: Record<string, Record<string, unknown> | undefined> = {};
   for (const path of memoModules()) modules[path] = (await import(`${sim}/${path}`).catch(() => undefined)) as Record<string, unknown> | undefined;
   const get = getterOf(modules);
