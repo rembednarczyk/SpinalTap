@@ -268,7 +268,7 @@ Przy każdym punkcie podaję szacowany zysk z pomiaru i koszt utrzymania. Zyski 
   - czytane na starcie ponad budżet roli;
   - wynik ponad 10 tys. tokenów;
   - więcej niż 5 tur czekania;
-  - ten sam plik przeczytany w całości więcej niż 2 razy.
+  - ten sam plik przeczytany w całości więcej niż 2 razy. Pełny odczyt liczy się od 500 tokenów wyniku, żeby pętla sprawdzająca mały plik stanu nie dawała flagi (decyzja użytkownika 12.12).
 
   Sondę uruchamia orkiestrator, bo agent nie widzi swojego zużycia.
 - **Zysk.** Sprawdzanie budżetu z (b), pomiar pilota (d) i powtórka pomiaru OPT bez pisania skryptów od nowa. Ten ADR wymagał ok. 10 skryptów i ok. 600 linii.
@@ -300,6 +300,7 @@ Kolejność według zysku z pomiaru.
 - **E2 (e).** `tools/kontekst` z testem na pliku wzorcowym i README. CI uruchamia test.
   - *Zrobione (12.12):* `pnpm kontekst <agentId>` i `--ostatnie N` (Python, biblioteka standardowa, `python3 -I`); reguły rozpoznania kroków i przelicznik (znaki / 2,0) z pomiaru tego ADR-u. Na 3 parach agentów (G-1230, G-1213, B3c6d3b) tury i tokeny równe tabeli zadań z pomiaru (297, 285, 361 tur; 49,5, 50,7, 63,9 mln). Odstępstwo: pełny odczyt liczy się od 500 tokenów wyniku, bo agenci odpytują w pętli pliki stanu (`*.exit`), a to jest czekanie. Test na syntetycznym transkrypcie wzorcowym (23 KB) i na transkryptach z testu: każda z czterech flag zapala się tuż nad progiem i gaśnie na progu. Instrukcja dla orkiestratora: `docs/agenci-kroki/kontekst.md`.
 - **E3 (d).** Karty `docs/mapa/auta/`, generator `_index.md` i test cytatów. Gotowe przed agentem E3 ADR-0120 (G-1225). Miara z (d).
+  - *Zrobione (12.12):* 9 kart w `docs/mapa/auta/` (8 obiektów i proces `driveCar`, 35–39 linii, 119 cytatów `plik:linia symbol`, kod z main 47b2fa41); `highestIn` opisane jako plan D1 ADR-0120, bo na main go nie ma. `tools/mapa/index.py` (`pnpm mapa:index`, wzór ICM, MIT) pisze `_index.md` z kartami według rodzaju i indeksem „Plik → karty” z cytatów. Test `tools/mapa/test` sprawdza cytaty i równość indeksu z generatorem; `tools/ci-scope` puszcza go przy każdej zmianie kodu (cytowane pliki czyta z dysku). Odsyłacze w `docs/agenci-kroki/kontekst.md` i w „Wejściach” `glitch-fixer`. Miarę liczy orkiestrator na agentach E3 i E4 ADR-0120.
 - **E4 (c).** CLAUDE.md do 4 KB, nowy „Start nowej sesji”, limit pliku stanu, test rozmiaru w `tools/code-health`.
   - *Zrobione (12.12):* `CLAUDE.md` 9107 → 3635 B (8860 → 3543 znaki, ok. 5,5 → 2,2 tys. tokenów przy 1,6 znaku na token). Zostały start sesji, tabela własności, reguły twarde po jednym zdaniu, Definition of Done i tabela „Gdzie szukać”. Pełne brzmienie reguł twardych w `docs/reguly-twarde.md`; „Testy” do ADR-0046, „Glitche” i reguły skanu do ADR-0054, „Topografia Lublina” do nagłówka `docs/topografia.md`, „Lokacje i wnętrza” jako skrót do paragrafów `docs/zasady-lokacji.md`, „Wzorce i standardy” do `docs/agenci-kroki/wzorce.md`. Nowy „Start nowej sesji” według (c), limit pliku stanu 8 KB w `orchestrator.md`, test `tools/code-health/test/entry-size.test.ts` (do 4096 B).
 - **E5 (a).** `rej.py index`, zbiór statusów, normalizacja 486 wpisów, `docs/rejestry-indeks.md`. „Start nowej sesji” przechodzi na sekcję „Teraz”.

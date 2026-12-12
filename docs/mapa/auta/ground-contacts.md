@@ -1,0 +1,39 @@
+---
+title: groundContacts
+kind: object
+description: kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie
+status: verified
+date: 2026-12-12
+commit: 47b2fa41
+---
+# groundContacts
+
+`groundContacts` to ostatni krok podkroku auta: każdy punkt bryły pod gruntem dostaje drogę wyjścia i głębokość, a grupa (punkt z lustrem) idzie razem do `pushOut` i do tarcia `scrape`.
+
+## Why this shape
+- Promienie kół wnoszą auto tylko na to, czego sięgają. Skarpa wyższa niż mocowania (niecka W-3) wpuszczała nadwozie w teren i pod mapę (G-1158). Nadwozie ma więc własny kontakt jak podwozie `btRaycastVehicle` z bryłą sztywną.
+- Stopnie terenu są dla bryły bryłami: punkt wychodzi krótszą drogą, bokiem przez lico stopnia albo w górę (najmniejsze nakładanie się osi rozdzielającej, G-1158 r5). Normalna z różnic jednostronnych z minmod, bo różnica centralna czytała stopień 2 m jako zbocze 76° (G-1158 r4).
+- Na krawędzi stopnia normalna twarzy bryły zamiast normalnej gruntu, tylko poza stożkiem tarcia (G-1204, jak `btAdjustInternalEdgeContacts`).
+- Punkt i lustro razem (G-1227), lustro dołącza w `SLOP` 5 mm nad gruntem.
+
+## Shape
+- Wejście: `packages/sim/src/world/vehicle/body-ground.ts:326 groundContacts`; poziomy dach i podłoga przy `UPRIGHT`, grupy z [meeting](meeting.md).
+- Punkt pod gruntem: wewnętrzne `packages/sim/src/world/vehicle/body-ground.ts:332 under` (odczyt z końca rzędu ważny, dopóki kontakt nie ruszył bryły), droga wyjścia `packages/sim/src/world/vehicle/body-ground.ts:106 wayOut`.
+- Droga wyjścia: bokiem w ośmiu kierunkach `packages/sim/src/world/vehicle/body-ground.ts:54 AROUND` do `packages/sim/src/world/vehicle/body-ground.ts:51 FACE` (0,5 m co 5 cm); w górę wzdłuż `packages/sim/src/world/vehicle/body-ground.ts:44 contactNormal` (z `packages/sim/src/world/vehicle/body-ground.ts:36 minmod`) albo `packages/sim/src/world/vehicle/body-ground.ts:79 edgeNormal`; głębiej niż `packages/sim/src/world/vehicle/body-ground.ts:30 WALL` (0,5 m) bez lica w pobliżu: brak kontaktu (druga strona ściany).
+- Kontakt: `packages/sim/src/world/vehicle/contact.ts:40 Contact` (r od środka masy, n, głębokość). Lustro: `packages/sim/src/world/vehicle/body-ground.ts:152 SLOP`.
+- Po grupie: [pushOut](push-out.md), potem tarcie Coulomba `packages/sim/src/world/vehicle/body-ground.ts:341 scrape` (do `packages/sim/src/world/vehicle/body-ground.ts:24 SCRAPE` 0,5 impulsu normalnego, para przez `solve`).
+
+## Connected to
+- Woła go `packages/sim/src/world/vehicle/step.ts:79 substep` po `integrateBody` (karta procesu [driveCar](drive-car.md)).
+- Czyta [CarGround](car-ground.md) (`heightAt` wiele razy na punkt w `wayOut` i normalnych), [meeting](meeting.md); pisze `pos`, `q`, `vel`, `ang` auta przez [pushOut](push-out.md) i [solve i block](solve-block.md).
+- Wygląda podobnie, ale to nie to: `groundNormal` w `suspension.ts` (różnica centralna, dla kół, G-1225 o niej) i `collideSolids` (bryły miasta, po `driveCar`).
+
+## If you change this
+- **Hits:** każdy podkrok każdego auta: `pnpm car:probe dips,mirror,field,ledge` (przewrotki, lustro, skoki), testy `vehicle-bank`, `vehicle-high-centred`, `vehicle-righting`. `SCRAPE` czyta też `highCentred` w `righting.ts`. Kolejność grup to kolejność Gaussa-Seidla między grupami.
+- **Does not hit:** promieni kół i siły zawieszenia (G-1225 jest po stronie kół, `groundNormal`); `determinism`; zapisu (stan auta bez nowych pól).
+
+## Surfaces
+Tylko `sim`. Sondy sterują nim przez `driveCar`.
+
+## See
+Komentarz na początku `body-ground.ts` (wzorce Bullet, Box2D, ODE). G-1158, G-1204, G-1227; G-1254 (punkty, których `meeting` nie daje), G-1256 (para w przeciwległych licach).

@@ -8,6 +8,9 @@ Agent nie wykona `/clear`: komendy z ukośnikiem działają tylko w wiadomości 
 - **Uruchom nowego** przy nowym zadaniu, następnym etapie albo następnym commicie planu (także dla stałej roli `lublin-rozrost`: rola jest stała, a agent każdego commitu nowy), przy poprawkach agenta powyżej ok. 300 tys. tokenów i przy trzeciej rundzie tej samej poprawki. Brief nowego agenta wskazuje gałąź, ostatni SHA, ścieżki do raportu autora i raportów weryfikatora w scratchpadzie oraz listę uwag do zrobienia. Nie wkleja całej historii.
 - Agent sam kończy pracę raportem, a długie szczegóły zapisuje do pliku w scratchpadzie (rdzeń, „Raport”), żeby następny agent mógł zacząć od pliku zamiast od rozmowy.
 
+## Mapa systemu fizyki aut (ADR-0121 (d))
+Przy fizyce aut zacznij od `docs/mapa/auta/_index.md` (karty z cytatami `plik:linia symbol`, Hits / Does not hit), nie od modułów po kolei; autor zmiany w cytowanym pliku poprawia karty w swoim commicie `docs:` i puszcza `pnpm mapa:index`, a test `tools/mapa` pokazuje, który cytat się przesunął.
+
 ## Skąd zasady czekania (decyzja użytkownika 12.12)
 Autorzy wydawali 14–37% tokenów na czekanie na testy i czytanie logów, a 8–25% na bramki. Stąd reguły w rdzeniu, „Czekanie i wyniki poleceń”: jedno wywołanie czekania, ograniczony wynik poleceń, duży plik wycinkami.
 
