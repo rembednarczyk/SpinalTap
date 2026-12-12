@@ -48,6 +48,8 @@ const STILL = { v: 0.5, w: 0.5 } as const;
 const LEAK = 4;
 /** Turns back it takes without standing on its wheels in between before it gives up (`gaveUp`). */
 const TRIES = 2;
+/** A search's answer that no turn stands it on its wheels better than it stands (`turnFor`, G-1263). */
+const STAYS = "stays";
 
 /** The turn's share done `t` seconds in, eased in and out (smoothstep). */
 const eased = (t: number): number => {
@@ -272,8 +274,16 @@ const atCap = (car: CarState, spec: VehicleSpec, g: CarGround, open: readonly Sp
  * clear, or it would turn already). Unlike a search whose progress is
  * kept between frames, the step alone tells where it is (the seconds it has lain, saved), so a loaded
  * game seeks on as the saved one does.
+ *
+ * On its wheels already (high-centred, its up past `UPRIGHT`), only a spot where its whole floor stands
+ * is a turn's (G-1263): `STAYS` with none clear of the solids. A spot its rows alone clear sets it down
+ * as it stands, its floor on what lies between its rows: on the field of blocks (G-1209 round 2), no spot
+ * within its reach clear under its whole floor, it was turned where it stood every 4.4 s. The stuck
+ * check's reset that changes nothing is no reset (a racing game's respawn onto a spot that puts the car
+ * back in the state it was reset from is a reset loop); unlike a game's, with no spot to move it to it
+ * is left where it stands, its wheels down, as a car on its side is left once it gave up (`gaveUp`).
  */
-const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, step: number): Righting | null => {
+const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, step: number): Righting | null | typeof STAYS => {
   const first = step * SWEEP.perStep;
   let read = 0;
   let nearest: Spot | null = null;
@@ -287,9 +297,11 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
   // no spot clear of the ridge between them) rather than a car pushed metres off a wall.
   const open: Spot[] = [];
   const here = g.heightAt(car.pos.x, car.pos.z, car.pos.y);
+  const onWheels = toWorld(car.q, UP).y >= UPRIGHT;
   let way: Way | null = { yaw };
   const along = REACHES.map((far) => ({ far, along: true }));
   for (const pass of [...REACHES.map((far) => ({ far, along: false })), "open", ...along, "walled"] as const) {
+    if (onWheels && (pass === "open" || pass === "walled")) continue;
     if (pass === along[0]) [way, near] = [alongWall(car, spec, g, yaw, here), -1];
     const fresh = typeof pass === "object";
     const spots = pass === "walled" ? walled : pass === "open" ? open : way ? spotsIn(car, spec, g, way, near, pass.far) : [];
@@ -302,7 +314,7 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
       if (fresh) open.push(spot);
       nearest ??= spot;
       const i = read++;
-      if (i >= SWEEP.reads) return turnOnto(car, spec, atCap(car, spec, g, open) ?? nearest);
+      if (i >= SWEEP.reads) return onWheels ? STAYS : turnOnto(car, spec, atCap(car, spec, g, open) ?? nearest);
       if (i < first) continue;
       if (i >= first + SWEEP.perStep) return null;
       lay ??= Math.max(0, bodyUnder(car.model, spec, car, g, toWorld(car.q, UP).y < UPRIGHT));
@@ -310,6 +322,7 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
       if (standsAt(car, spec, g, turn, fresh) && !sweeps(car, spec, g, turn, lay)) return turn;
     }
   }
+  if (onWheels) return STAYS;
   return turnOnto(car, spec, nearest ?? { yaw, ...planeAt(g, car.pos.x, car.pos.z, car.pos.y), shift: v3(0, 0, 0) });
 };
 
@@ -390,6 +403,11 @@ export const watchOverturn = (car: CarState, spec: VehicleSpec, g: CarGround, dt
   const turn = turnFor(car, spec, g, headingOf(car.q), seeking);
   if (!turn) return;
   delete car.overturned;
+  // No spot to stand it on (G-1263): it gives up at once, and one someone drives seeks again past its wait.
+  if (turn === STAYS) {
+    car.rightings = { n: TRIES, stood: 0 };
+    return;
+  }
   car.rightings = { n: (car.rightings?.n ?? 0) + 1, stood: 0 };
   car.righting = turn;
 };

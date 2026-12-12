@@ -240,13 +240,14 @@ describe("a car with one wheel on a 0.3 m block (G-1201)", () => {
 
 /**
  * A `model` driven at a light throttle for 18 s from the start over a field of 0.3 m blocks 0.4 m wide,
- * 1.5 m apart each way, shifted (`ox`, `oz`) m: the turns upright it took, the most it moved in a step
- * (m) and its least up.
+ * 1.5 m apart each way, shifted (`ox`, `oz`) m (`roof`: dropped onto it on its roof from 1.5 m): the turns
+ * upright it took, the most it moved in a step (m) and its least up.
  */
-const overTheField = (model: VehicleModel, ox: number, oz: number): { turns: number; leap: number; least: number } => {
+const overTheField = (model: VehicleModel, ox: number, oz: number, roof = false): { turns: number; leap: number; least: number } => {
   const cell = (v: number): boolean => Math.abs((((v % 1.5) + 1.5) % 1.5) - 0.75) < 0.2;
   const g: CarGround = { heightAt: (x, z) => (cell(x + ox) && cell(z + oz) ? 0.3 : 0) };
-  const car = newCar(model, 0, 0, 0, 0);
+  const car = newCar(model, 0, roof ? 1.5 : 0, 0, 0);
+  if (roof) car.q = { w: 0, x: 0, y: 0, z: 1 };
   for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
   let turns = 0;
   let leap = 0;
@@ -287,6 +288,33 @@ describe("a car on a field of 0.3 m blocks (G-1209 round 2)", () => {
     // No seed's: a leap through the field or a car on its roof is no spread of seeds but a broken step.
     expect(Math.max(...runs.map((r) => r.leap)), told).toBeLessThan(LEAP);
     expect(Math.min(...runs.map((r) => r.least)), told).toBeGreaterThan(0.5);
+  });
+
+  // G-1263: no spot within its search's reach clear of the blocks under its whole floor, the turn set it on
+  // its wheels, its floor on the blocks between its rows (their reads clear), and turned it again where it
+  // stood every 4.4 s.
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s dropped onto it on its roof is turned upright once, not again where it was set down", (model) => {
+    const runs = [
+      [0, 0],
+      [0.1, 0.1],
+      [0.1, 0],
+    ].map(([ox, oz]) => overTheField(model, ox!, oz!, true));
+    const told = runs.map((r) => `${r.turns} turns, least up ${r.least.toFixed(2)}`).join("; ");
+    expect(median(runs.map((r) => r.turns)), told).toBe(1);
+  });
+
+  it("a car nobody drives, beached on it, is not turned and falls asleep within 6 s (G-1263)", () => {
+    const cell = (v: number): boolean => Math.abs((((v % 1.5) + 1.5) % 1.5) - 0.75) < 0.2;
+    const g: CarGround = { heightAt: (x, z) => (cell(x) && cell(z) ? 0.3 : 0) };
+    const car = newCar("sedan", 0, 0, 0, 0);
+    for (const w of car.wheels) w.compression = staticSag(vehicleSpec("sedan"));
+    let turned = false;
+    for (let i = 0; i < 60 * 6; i++) {
+      driveCar(car, null, g, DT);
+      turned ||= car.righting !== undefined;
+    }
+    expect(turned).toBe(false);
+    expect(car.asleep).toBe(true);
   });
 });
 

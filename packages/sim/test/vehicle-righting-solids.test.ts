@@ -164,6 +164,19 @@ describe("a car turned upright by a solid (G-1202)", () => {
       expect(median(targets.map((t, k) => (t > fences[k]! ? 1 : 0))), at).toBe(0);
     }
   });
+
+  // G-1263: no spot clear of the solids where its whole floor stands, it was turned where it stood, onto
+  // the ridge between its rows again, twice before it gave up.
+  it("hemmed in on the ridge on its wheels, is not turned where it stands", () => {
+    for (const model of MODELS) {
+      const { z } = vehicleSpec(model).half;
+      const turns = SEEDS.map((gap) => {
+        const fence = z + gap;
+        return lieThere(worldOf(ridge(true), [{ box: [-10, -fence - 0.25, 10, -fence, 0.6] }, { box: [-10, fence, 10, fence + 0.1, 1.5] }]), model).turns;
+      });
+      expect(median(turns), `${model}: ${turns.join(", ")} turns`).toBe(0);
+    }
+  });
 });
 
 /*
