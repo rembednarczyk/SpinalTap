@@ -30,6 +30,11 @@ export interface LublinTables {
   readonly holdsChunk?: (id: string) => boolean;
   /** How many tiles came in since the tables were made: a reader that left a chunk out asks `holdsChunk` again when it grows. */
   readonly entered?: () => number;
+  /**
+   * How many tiles left since the tables were made (ADR-0115 B3c8a): a cache by chunk lets go of the chunks whose
+   * content is no longer held (`holdsChunk`) when it grows. None for the whole city: no tile leaves it.
+   */
+  readonly left?: () => number;
 }
 
 const SLOT = Symbol.for("seki.lublin-tables");
@@ -40,6 +45,9 @@ export const mapChunkHeld = (id: string): boolean => lublinTables().holdsChunk?.
 
 /** How many map tiles came in so far (`LublinTables.entered`): the renderer's readers part by chunk look again when it grows. */
 export const mapTilesEntered = (): number => lublinTables().entered?.() ?? 0;
+
+/** How many map tiles left so far (`LublinTables.left`, ADR-0115 B3c8a): a cache by chunk looks again when it grows. */
+export const mapTilesLeft = (): number => lublinTables().left?.() ?? 0;
 
 /** Whether the tables are in. */
 export const hasLublinTables = (): boolean => (globalThis as Holder)[SLOT] !== undefined;

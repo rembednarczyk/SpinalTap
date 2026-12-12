@@ -12,9 +12,8 @@ import type { LublinChunkData, LublinMapChunkData, LublinPropTable } from "./typ
  *
  * Which tiles to hold round a point: those within the draw radius with the tiles their content reads (`reach`, baked
  * from the data, ADR-0115 B3c6d1d), and, with hysteresis, a tile in that the unload radius would hold so; the tiles to
- * bring in come nearest first, ties in the index's order. B3c1 brings tiles in and does not drop them: the
- * tiles to let go are named (`toLeave`), and dropping them, with the caches built over them, is a
- * later step of B3c. Patterns: Unreal World Partition's streaming round a source over a grid's
+ * bring in come nearest first, ties in the index's order. The tiles to let go are named (`toLeave`) and a tile
+ * leaves when the stream lets it (`leave`, B3c8a): its chunks are ghosts again. Patterns: Unreal World Partition's streaming round a source over a grid's
  * always-loaded data layer, level streaming with hysteresis (Nystrom, "Game Programming Patterns",
  * Spatial Partition), and the PoEAA ghost.
  */
@@ -53,8 +52,17 @@ const layerOf = <T>(t: MapTileEntry, layer: MapTileLayer, json: unknown): T => {
   return json as T;
 };
 
-/** A chunk of a tile not in: the index's part of it at once, the rest once `filled` says so. */
-const ghostChunk = (index: LublinMapChunkData, tile: MapTileId, isIn: () => boolean): { chunk: LublinChunkData; fill: (c: LublinChunkData) => void } => {
+/** A chunk's place in a tile that can come and go: filled when the tile comes in, emptied back to its index's part when it leaves. */
+interface ChunkSlot {
+  readonly fill: (c: LublinChunkData) => void;
+  readonly empty: () => void;
+}
+
+/**
+ * A chunk of a tile that can come and go (ADR-0115 B3c8a): the index's part of it at once, the rest while `isIn` says
+ * so; a tile leaving takes its content out of the target, so the next read fails as a ghost's does.
+ */
+const ghostChunk = (index: LublinMapChunkData, tile: MapTileId, isIn: () => boolean): { chunk: LublinChunkData } & ChunkSlot => {
   const target: Record<string, unknown> = { id: index.id, district: index.district, bounds: index.bounds };
   const guard = (key: string | symbol, what: string): void => {
     if (typeof key === "string" && !INDEX_KEYS.has(key) && !isIn()) throw notLoaded(index.id, what, tile);
@@ -64,7 +72,10 @@ const ghostChunk = (index: LublinMapChunkData, tile: MapTileId, isIn: () => bool
     has: (t, key) => (guard(key, String(key)), Reflect.has(t, key)),
     ownKeys: (t) => (guard("keys", "its keys"), Reflect.ownKeys(t)),
   }) as unknown as LublinChunkData;
-  return { chunk, fill: (c) => void Object.assign(target, c) };
+  const empty = (): void => {
+    for (const key of Object.keys(target)) if (!INDEX_KEYS.has(key)) delete target[key];
+  };
+  return { chunk, fill: (c) => void Object.assign(target, c), empty };
 };
 
 export class MapTileRegistry {
@@ -73,7 +84,8 @@ export class MapTileRegistry {
   private readonly entries: ReadonlyMap<MapTileId, MapTileEntry>;
   private readonly held = new Set<MapTileId>();
   private readonly asked = new Set<MapTileId>();
-  private readonly ghosts = new Map<string, (c: LublinChunkData) => void>();
+  /** Each chunk's slot, for a registry not holding the whole city from the start: the chunks are ghosts that fill and empty with their tile. */
+  private readonly ghosts = new Map<string, ChunkSlot>();
   private readonly furniture: Record<string, LublinPropTable[string]> = {};
   /** Chunk ids in the city's order, and each one's tile. */
   private readonly order: readonly { readonly id: string; readonly tile: MapTileId }[];
@@ -81,6 +93,8 @@ export class MapTileRegistry {
   private readonly tileOfChunk: ReadonlyMap<string, MapTileId>;
   /** How many tiles came in after the start (`LublinTables.entered`). */
   private came = 0;
+  /** How many tiles left (`LublinTables.left`). */
+  private gone = 0;
 
   /**
    * The registry over `index`, the `map` layer of every tile (`map`), and the content of the tiles
@@ -106,13 +120,16 @@ export class MapTileRegistry {
     placed.sort((a, b) => a.order - b.order);
     this.order = placed.map((p) => ({ id: p.map.id, tile: p.tile }));
     this.tileOfChunk = new Map(this.order.map((o) => [o.id, o.tile]));
+    const whole = this.held.size === index.tiles.length;
+    // The whole city from the start never lets a tile go: its chunks are the plain objects it always gave. Part of it
+    // lets tiles come and go, so every chunk is a ghost, the ones in from the start filled at once (B3c8a).
     const chunks = placed.map((p) => {
-      if (p.chunk) return p.chunk;
+      if (whole) return p.chunk!;
       const ghost = ghostChunk(p.map, p.tile, () => this.held.has(p.tile));
-      this.ghosts.set(p.map.id, ghost.fill);
+      if (p.chunk) ghost.fill(p.chunk);
+      this.ghosts.set(p.map.id, ghost);
       return ghost.chunk;
     });
-    const whole = this.held.size === index.tiles.length;
     this.tables = {
       chunks,
       props: whole ? this.cityProps() : this.propsOverTiles(),
@@ -120,7 +137,13 @@ export class MapTileRegistry {
       missing: (x, z) => this.missingAt(x, z),
       holdsChunk: (id) => this.holdsChunk(id),
       entered: () => this.came,
+      left: () => this.gone,
     };
+  }
+
+  /** Whether a tile can leave: part of the city from the start; the whole city's chunks are plain objects, and none leaves (B3c8a). */
+  get letsGo(): boolean {
+    return this.ghosts.size > 0;
   }
 
   /** Whether the tile's content is in. */
@@ -204,7 +227,7 @@ export class MapTileRegistry {
       .sort((a, b) => near(a) - near(b));
   }
 
-  /** The tiles in that (x, z) no longer holds, past the unload radius and read by no tile held: named, not dropped yet (B3c1). */
+  /** The tiles in that (x, z) no longer holds, past the unload radius and read by no tile held: `leave` takes them out (B3c8a). */
   toLeave(x: number, z: number): MapTileId[] {
     const kept = new Set(this.wanted(x, z));
     return this.tilesIn().filter((id) => !kept.has(id));
@@ -237,9 +260,26 @@ export class MapTileRegistry {
     } finally {
       this.asked.delete(id);
     }
-    for (const c of chunks) this.ghosts.get(c.id)?.(c);
+    for (const c of chunks) this.ghosts.get(c.id)?.fill(c);
     this.held.add(id);
     this.came++;
+  }
+
+  /**
+   * Takes the tile's content out (ADR-0115 B3c8a): its chunks are ghosts again, failing any read past their index's
+   * part, and its furniture's rows are gone. The caches built over it let go of what they kept by its chunks when they
+   * next see `LublinTables.left` grow (`perChunk`). The whole city from the start lets no tile go.
+   */
+  leave(id: MapTileId): void {
+    const t = this.entries.get(id);
+    if (!t) throw new Error(`map tile ${id}: not in the index`);
+    if (!this.letsGo) throw new Error(`map tile ${id}: the whole city lets no tile go`);
+    if (!this.held.delete(id)) return;
+    for (const c of t.chunks) {
+      this.ghosts.get(c.id)!.empty();
+      delete this.furniture[c.id];
+    }
+    this.gone++;
   }
 
   /** The tile's chunks and furniture, checked, the furniture kept. */

@@ -148,6 +148,12 @@ export const TILE_RETRY_FRAMES = 30;
 /** Failures in a row after which the game stops asking for a tile on its own and names it (`MapTileStream.stuck`): the backoff's limit. */
 export const TILE_RETRY_LIMIT = 4;
 
+/** How a stream treats the tiles it no longer wants. */
+export interface MapTileStreamOptions {
+  /** Lets go of them in `pump` (ADR-0115 B3c8a); off in the game till B3c8d. */
+  readonly release?: boolean;
+}
+
 /** A tile that failed: how often in a row, and the frame from which the game may ask for it again. */
 interface Backoff {
   readonly failures: number;
@@ -168,10 +174,16 @@ interface Backoff {
  * - `bring` asks at once, whatever the waits (the player asked), and rejects naming the tiles that did not come.
  * - With every tile in, nothing is missing anywhere: `ready` and `pump` end at once (U2 of v1643).
  *
- * Patterns: Unreal World Partition's streaming source with its loading range and its "block on slow streaming" (the
- * game holds instead of reading what is not in), Lazy Load (Fowler, PoEAA) per tile, Fail Fast (Shore) for a tile
- * that did not come, Retry with Exponential Backoff with a limit. Unlike World Partition nothing is let go yet
- * (`toLeave`, B3c8), and a tile comes in whole with the tiles its content reads rather than by data layer.
+ * - With `release` (ADR-0115 B3c8a), `pump` lets go of the content tiles the registry no longer wants round the point
+ *   (`toLeave`: past the unload radius, read by no tile held), save those a reader holds (`hold`). The game does not
+ *   turn it on before its readers off the ring (the GPS route's pages, a save's sleepers, the metro) hold their tiles
+ *   and the renderer's caches let go with them (B3c8b–d).
+ *
+ * Patterns: Unreal World Partition's streaming source with its loading and unloading ranges and its "block on slow
+ * streaming" (the game holds instead of reading what is not in), Lazy Load (Fowler, PoEAA) per tile, Fail Fast (Shore)
+ * for a tile that did not come, Retry with Exponential Backoff with a limit, and reference counting of the tiles held
+ * past the ring (a resource manager's handles, as a streamed level's references keep it in). Unlike World Partition a
+ * tile comes in whole with the tiles its content reads rather than by data layer, and the traffic's layers stay (B3c8b).
  */
 export class MapTileStream {
   /** The tiles' fetches on their way. */
@@ -182,10 +194,13 @@ export class MapTileStream {
   private frame = 0;
   /** The tiles that failed, content or traffic, till one comes in. */
   private readonly backoff = new Map<MapTileId, Backoff>();
+  /** How many holds keep each tile from leaving (`hold`). */
+  private readonly holders = new Map<MapTileId, number>();
 
   constructor(
     readonly held: HeldTiles,
     private readonly port: MapTilePort,
+    private readonly options: MapTileStreamOptions = {},
   ) {}
 
   /** The error of the last fetch that failed, null once one came in after it. */
@@ -219,14 +234,47 @@ export class MapTileStream {
     return this.missing(at).filter((id) => (this.backoff.get(id)?.failures ?? 0) >= TILE_RETRY_LIMIT);
   }
 
-  /** Asks for the tiles round `at` not in nor on their way, once a frame, a failed one once its wait is over; does not wait for them. */
+  /**
+   * Asks for the tiles round `at` not in nor on their way, once a frame, a failed one once its wait is over; does not
+   * wait for them. With `release`, lets go first of the tiles no longer wanted round `at` that nothing holds.
+   */
   pump(at: At): void {
+    if (this.options.release) this.release(at);
     if (this.complete()) return;
     this.frame++;
     this.ask(at, true)?.then(
       () => (this.lastError = null),
       (e: unknown) => (this.lastError = e as Error),
     );
+  }
+
+  /**
+   * Keeps the tiles from leaving till the returned release is called (ADR-0115 B3c8a): a reader off the ring that
+   * brought them in (a page of the GPS route till it is painted, a save's sleepers) holds them, counted per tile, so
+   * two readers holding one tile both let go before it leaves. Calling the release twice lets go once.
+   */
+  hold(ids: readonly MapTileId[]): () => void {
+    for (const id of ids) this.holders.set(id, (this.holders.get(id) ?? 0) + 1);
+    let held = true;
+    return () => {
+      if (!held) return;
+      held = false;
+      for (const id of ids) {
+        const n = this.holders.get(id)! - 1;
+        if (n > 0) this.holders.set(id, n);
+        else this.holders.delete(id);
+      }
+    };
+  }
+
+  /** Lets go of the content tiles in no longer wanted round `at` (`toLeave`) that nothing holds, besides those of its chunks; the tiles let go. */
+  release(at: At): MapTileId[] {
+    const { registry } = this.held;
+    if (!registry.letsGo) return [];
+    const kept = new Set(registry.tilesOfChunks(at.chunks ?? []));
+    const out = registry.toLeave(at.x, at.z).filter((id) => !kept.has(id) && !this.holders.has(id));
+    for (const id of out) registry.leave(id);
+    return out;
   }
 
   /** Brings in every tile wanted round `at`, asking at once: resolves once all are in, rejects naming the tiles that did not come. */
@@ -241,7 +289,7 @@ export class MapTileStream {
     }
   }
 
-  /** Whether every tile is in, content and traffic: nothing is let go before B3c8, so then nothing is missing anywhere. */
+  /** Whether every tile is in, content and traffic: then nothing is missing anywhere. */
   private complete(): boolean {
     const { registry, traffic } = this.held;
     return registry.index.tiles.every((t) => registry.has(t.id) && traffic.has(t.id));

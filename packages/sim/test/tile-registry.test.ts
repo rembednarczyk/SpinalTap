@@ -45,8 +45,9 @@ describe("the map tiles' registry (ADR-0115 B3c1)", () => {
     expect(text(map)).toBe(text(CITY.map));
     const ghosts = chunks.filter((c) => c.id.startsWith("nabrzeze-"));
     expect(ghosts.length).toBeGreaterThan(3);
-    for (const c of chunks) expect(types.isProxy(c), c.id).toBe(c.id.startsWith("nabrzeze-"));
-    for (const c of chunks.filter((c) => !types.isProxy(c))) expect(text(c), c.id).toBe(text(CITY.chunks.find((d) => d.id === c.id)));
+    // Every chunk of part of the city is a ghost, so its tile can leave (B3c8a): those of the tiles in read as the city's.
+    for (const c of chunks) expect(types.isProxy(c), c.id).toBe(true);
+    for (const c of chunks.filter((c) => !c.id.startsWith("nabrzeze-"))) expect(text(c), c.id).toBe(text(CITY.chunks.find((d) => d.id === c.id)));
     for (const g of ghosts) {
       const city = CITY.chunks.find((d) => d.id === g.id)!;
       expect([g.district, text(g.bounds)]).toEqual([city.district, text(city.bounds)]);
