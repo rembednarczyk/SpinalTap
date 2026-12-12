@@ -5,11 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (4):
-- G-1117 · S3 · w PR #1657 · app (gps) · Cel bez drogi pieszo szukany od nowa co 4 m marszu, zalew części mapy po stroni…
+Glitche w naprawie i w PR (3):
 - G-1221 · S4 · w PR #1634 · sim · Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu…
 - G-1222 · S4 · w PR · sim · Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu ni…
-- G-1262 · S3 · w PR #1657 · app · GPS czyta wysokość części chunka nad kaflem, którego CONTENT_REACH nie jest w p…
+- G-1235 · S3 · w naprawie · sim · Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
@@ -22,7 +21,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 12.12 (15):
+Decyzje z 7 dni do 12.12 (17):
 - 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
 - 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
 - 12.12 · Praca autorów tańsza w tokenach (12.12)
@@ -30,6 +29,8 @@ Decyzje z 7 dni do 12.12 (15):
 - 12.12 · Kontekst agentów i głównej sesji, ADR-0121 (12.12)
 - 12.12 · Sonda kontekstu, próg pełnego odczytu (12.12)
 - 12.12 · Krótkie raporty dla użytkownika (12.12)
+- 12.12 · Sprzeczności w zasadach pracy po E4 ADR-0121 (12.12)
+- 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
 - 6.12 · Przewrócone auto (6.12)
@@ -113,7 +114,7 @@ Decyzje z 7 dni do 12.12 (15):
 - G-261 · S4 · zgłoszone · packages/sim (content/lublin) · Żaden test nie pilnuje Rynku poza obrysem Trybunału przy wykopie Trasy Podziemn…
 - G-262 · S4 · zgłoszone · tools/osm-import (props) · Postać z kolejki do straganu pod wiaduktem Zamkowej stoi na pomoście, 2,75 m na…
 - G-265 · S4 · zgłoszone · tools/osm-import (props) · Reguła G-259 zdejmuje zwykłą latarnię przy stylizowanej, która potem odpada
-- G-267 · S4 · ? kontrola w main (#1153,… · tools/osm-import (props), tools/glitch-… · Latarenki pastorałów wchodzą w korony drzew
+- G-267 · S4 · częściowo · tools/osm-import (props), tools/glitch-… · Latarenki pastorałów wchodzą w korony drzew
 - G-269 · S4 · zgłoszone · packages/engine (npr, renderer), packag… · Neony we wnętrzach kliniki i Neon Koi świecą przez ściany na ulicę
 - G-271 · S4 · zgłoszone · tools/osm-import · Obrys Starego Miasta `OLD_TOWN_RING` odcina pierzeje wewnątrz murów (Rynek 3–5,…
 - G-272 · S4 · zgłoszone · packages/engine (renderer/mapcity); ewe… · Miedziane zwieńczenia wież (`building:colour=green`) rysowane miętowym tynkiem
@@ -253,7 +254,7 @@ Decyzje z 7 dni do 12.12 (15):
 - G-645 · S4 · zgłoszone · packages/sim (systems/ai) · Po wczytaniu zapisu wszystkie pościgi `wide` przebudowują rastry w jednym kroku
 - G-648 · S4 · zgłoszone · tools/osm-import · Budynek z relacji bierze użytek tylko z relacji, nie z obrysu
 - G-649 · S3 · zgłoszone · tools/osm-import · Mur oporowy i chodnik przy Podwalu przesunięte o 1,8–3 m na północ
-- G-650 · S4 · ? odblokowane (12.11: G-6… · packages/sim (tłum) · Dwie alejki przy Radziwiłłowskiej bez tras tłumu po G-613
+- G-650 · S4 · zgłoszone · packages/sim (tłum) · Dwie alejki przy Radziwiłłowskiej bez tras tłumu po G-613
 - G-652 · S4 · zgłoszone · tools/glitch-scan · `glitch-scan.test.ts` ma 2236 linii i rośnie
 - G-653 · S4 · zgłoszone · packages/sim (systems/ai) · Odcięty ganger na ulicy nie szuka drogi przez graf poziomów
 - G-656 · S4 · zgłoszone · packages/sim (tłum) · Alejka z donicami w krakowskie-1-1 zapada się w `unloop` i zostaje bez trasy
@@ -290,7 +291,7 @@ Decyzje z 7 dni do 12.12 (15):
 - G-728 · S3 · zgłoszone · tools/osm-import (ground, `fitToKerb`,… · Klasa: szerokość jezdni i styk jezdnia–chodnik (krawężniki, szczeliny, wypełnie…
 - G-729 · S3 · odłożone · tools/osm-import (szyldy lokali, `venue… · Szyld Neon Koi wchodzi na szyld BANK POWSZEDNI
 - G-730 · S3 · odłożone · tools/osm-import (rozstawienie rekwizyt… · Rekwizyty przed Trybunałem Koronnym stoją w wejściu do budynku
-- G-732 · S3 · ? testy regresji w main (… · packages/engine (`activity-poses.ts`, m… · NPC w pozie siedzącej idzie, nogi niewidoczne
+- G-732 · S3 · odłożone · packages/engine (`activity-poses.ts`, m… · NPC w pozie siedzącej idzie, nogi niewidoczne
 - G-733 · S4 · zgłoszone · tools/osm-import (pole w danych ziemi),… · Ścieżki z `surface` asfalt, żwir lub grunt rysowane jako jasna kostka (T-282)
 - G-736 · S4 · częściowo · packages/sim (content/lublin abutments) · Teren wystaje nad pomosty wiaduktów i przyczółków (860 próbek `ground-over-deck…
 - G-750 · S4 · zgłoszone · packages/engine (materiał postaci, wido… · Biały rękaw postaci w kadrze FPP przepala się w słońcu (1,3–1,6% dolnej połowy…
@@ -441,7 +442,6 @@ Decyzje z 7 dni do 12.12 (15):
 - G-1113 · S4 · zgłoszone · sim (world/vehicle: step, car-act) · Auto pod HELD pchnięte tyłem w dół zbocza jedzie wstecz na hamulcu do 20 m/s
 - G-1114 · S4 · zgłoszone · tools, engine · Radiowóz Tessenu w zbliżeniu -hi: refleksy szyb, kropki na progach i jaśniejsze…
 - G-1115 · S4 · częściowo · engine · Drony renderera liczą czas z zegara klatek, nie z zegara gry
-- G-1117 · S3 · w PR #1657 · app (gps) · Cel bez drogi pieszo szukany od nowa co 4 m marszu, zalew części mapy po stroni…
 - G-1118 · S3 · zgłoszone · engine, app · Kabura nie wraca po wczytaniu zapisu
 - G-1121 · S4 · zgłoszone · e2e (QA), możliwa przyczyna w app (rozr… · beforeAll e2e z nową grą przekracza 90 s na wolnym runnerze CI
 - G-1123 · S4 · zgłoszone · sim (test) · Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
@@ -504,7 +504,7 @@ Decyzje z 7 dni do 12.12 (15):
 - G-1225 · S4 · zgłoszone · sim · Normalna koła z różnicy centralnej czyta krawędź stopnia jako zbocze 31 st.: au…
 - G-1228 · S4 · zgłoszone · sim · traffic-asked nie łapie nearCarLane czytającego tylko kafle pod punktem (W5b)
 - G-1234 · S4 · zgłoszone · persistence · Punkt styku koła nie trafia do zapisu: wczytanie gry w trakcie zjazdu auta z kr…
-- G-1235 · S3 · ? przyczyna ustalona (sam… · sim · Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce…
+- G-1235 · S3 · w naprawie · sim · Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce…
 - G-1237 · S4 · zgłoszone · sim · Auto na dachu na schodach skośnych do kursu zjeżdża kilka razy wolniej niż ze s…
 - G-1239 · S4 · zgłoszone · sim · Auto stojące na bloku traci udział kół w ciężarze bez ruchu i dostaje późny obr…
 - G-1240 · S4 · zgłoszone · sim · Porzucony van na tarce dostaje obrót za obrotem
@@ -527,7 +527,8 @@ Decyzje z 7 dni do 12.12 (15):
 - G-1258 · S4 · zgłoszone · sim · Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast o…
 - G-1259 · S4 · zgłoszone · sim · bottomOut zakłada k12 > 0 dla kół osi bez testu; trolleybus tylna oś ma 0,5% za…
 - G-1261 · S3 · zgłoszone · infra · Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego:…
-- G-1262 · S3 · w PR #1657 · app · GPS czyta wysokość części chunka nad kaflem, którego CONTENT_REACH nie jest w p…
+- G-1263 · S3 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Obrót na koła stawia auto drugi raz w tym samym miejscu
+- G-1264 · S4 · zgłoszone · app (gps, siatka marszu) i dane mapy · Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -539,7 +540,7 @@ Decyzje z 7 dni do 12.12 (15):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (126: data · początek wpisu)
+## Decyzje (128: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -667,6 +668,8 @@ Decyzje z 7 dni do 12.12 (15):
 - 12.12 · Kontekst agentów i głównej sesji, ADR-0121 (12.12)
 - 12.12 · Sonda kontekstu, próg pełnego odczytu (12.12)
 - 12.12 · Krótkie raporty dla użytkownika (12.12)
+- 12.12 · Sprzeczności w zasadach pracy po E4 ADR-0121 (12.12)
+- 12.12 · G-1254, czerwone testy po E1 ADR-0120 (12.12)
 
 ## Topografia (390: ID · miejsce · status)
 

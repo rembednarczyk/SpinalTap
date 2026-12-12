@@ -66,7 +66,7 @@ Spec do oglądania miejsc z gry. Działa tylko z `SHOTS` (katalog) i `GLITCH_SPO
 
 ### Zasady pracy z glitchami (przeniesione z `CLAUDE.md` 12.12, ADR-0121 (c))
 - Rejestr otwartych spraw: `docs/glitches.md`, naprawione w `docs/glitches-archiwum.md`; triage: umiejętność `glitch-triage`; zespół: `.claude/agents/` (`orchestrator` jako główny agent sesji, `glitch-hunter`, `glitch-fixer`, `feature-builder`, `change-verifier`).
-- Jedna zmiana, jedna gałąź i jeden PR; ryzykowne zmiany (symulacja, renderer, ruch, zapis) zawsze osobno.
+- Jedna zmiana, jedna gałąź i jeden PR; najwyżej 3 drobne poprawki z jednego obszaru mogą iść razem (p. 7, decyzja użytkownika 12.12); ryzykowne zmiany (symulacja, renderer, ruch, zapis) zawsze osobno.
 - Skan `tools/glitch-scan/test/glitch-scan.test.ts` znajduje znane rodzaje glitchy w całym mieście i porównuje ich miejsca z bazą `tools/glitch-scan/test/baseline/` (lista znanych miejsc, #493): każde nowe miejsce to czerwony test, nawet gdy suma spada. Poprawka usuwa miejsca z bazy (`pnpm scan:update`) w tym samym commicie; dodanie miejsca tylko świadomie (`GLITCH_BASELINE=accept`) z uzasadnieniem w commicie. `pnpm scan:diff origin/main report` pokazuje przybyłe i ubyłe. Nowy policzalny rodzaj dostaje kontrolę w skanie.
 - Poprawka glitcha: test pada bez niej i przechodzi z nią, jeden glitch na commit.
 
