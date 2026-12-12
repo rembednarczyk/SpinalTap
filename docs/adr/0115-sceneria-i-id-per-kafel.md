@@ -3507,7 +3507,7 @@ Punkt (−1540, −380) nie czerwienieje na mutacji pierścienia (żaden zabytek
 
 Gra startuje z częścią miasta. `boot.ts` otwiera kafle wokół punktu startu nowej gry (`openMapTiles(port, MAP_BOOT_AT)`, tło tytułu), a sesja dostaje `MapTileStream` nad tymi kaflami. Podgląd mapy i galeria (`?lublin-preview`, `?props-gallery`) dalej biorą całe miasto. Bez kafli (testy, narzędzia) sesja działa jak dotąd, nad całym miastem.
 
-**Strumień kafli (`tile-stream.ts`).** Nie ma własnego pierścienia. Brakujące kafle to `MapTileRegistry.wanted` i `TrafficRing.wanted` z treścią, czyli te same pierścienie, od których startuje `openMapTiles`. Dla wczytania dochodzą kafle rozdziałów śpiących z zapisu (`savedChunks`, niżej).
+**Strumień kafli (`MapTileStream` w `tiles.ts`).** Nie ma własnego pierścienia. Brakujące kafle to `MapTileRegistry.wanted` i `TrafficRing.wanted` z treścią, czyli te same pierścienie, od których startuje `openMapTiles`. Dla wczytania dochodzą kafle rozdziałów śpiących z zapisu (`savedChunks`, niżej).
 - `pump(at)`: raz na klatkę prosi o brakujące kafle wokół gracza (albo pasażera metra), najbliższe najpierw, każdy raz, bez czekania.
 - `ready(at)`: pętla sesji robi krok tylko wtedy, gdy wszystko wokół punktu jest w pamięci. Inaczej trzyma krok i synchronizację rysowania (jak „block on slow streaming” w World Partition).
 - `bring(at)`: nowa gra i wczytanie czekają za ekranem ładowania na etapie „Mapa” (`LoadingController.bringTiles`). Kafel, który nie przyszedł, ekran nazywa, z przyciskiem ponowienia i powrotu do menu.
