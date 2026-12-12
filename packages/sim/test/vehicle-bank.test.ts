@@ -361,6 +361,53 @@ describe("a car driven straight into a dip or a ditch alike under both its sides
 });
 
 /*
+ * Mirrored starts into a dip or a ditch alike under both its sides (G-1255): the suspension's hard
+ * limit moved an axle's two wheels past their stops one after the other from the left, the second
+ * taking what was left after the first, so a start and its mirror drifted 1.6e-3 apart in 2 s. Its
+ * whole state, the wheels' left and right swapped, stays mirrored to rounding.
+ */
+describe("mirrored starts into a dip or a ditch stay mirrored (G-1255)", () => {
+  const PAIRS = [
+    [0.013, 0.02],
+    [0.021, 0.011],
+    [0.007, 0.015],
+  ] as const;
+  const MODELS: VehicleModel[] = ["sedan", "hatchback", "taxi", "van", "delivery", "datsun"];
+  const CASES: [string, CarGround, number][] = [
+    ["a 0.6 m dip 7 m long at 20 m/s", across("dip", 0.6, 7), 20],
+    ["a 0.6 m ditch 6 m long at 15 m/s", across("ditch", 0.6, 6), 15],
+  ];
+  /** A car after 2 s from `speed` m/s straight at it, at half throttle. */
+  const after = (model: VehicleModel, g: CarGround, speed: number, dx: number, yaw: number): CarState => {
+    const spec = vehicleSpec(model);
+    const car = newCar(model, dx, 0, 0, yaw);
+    for (const w of car.wheels) w.omega = speed / spec.wheelRadius;
+    const ahead = toWorld(car.q, v3(0, 0, 1));
+    car.vel = v3(ahead.x * speed, 0, ahead.z * speed);
+    for (let i = 0; i < 120; i++) driveCar(car, { ...HELD, throttle: 0.5 }, g, DT);
+    return car;
+  };
+  /** How far `b` is from the mirror of `a` across x = 0 (a pseudovector's spin mirrored too; the wheels left for right). */
+  const offMirror = (a: CarState, b: CarState): number => {
+    const d = [a.pos.x + b.pos.x, a.pos.y - b.pos.y, a.pos.z - b.pos.z, a.q.w - b.q.w, a.q.x - b.q.x, a.q.y + b.q.y, a.q.z + b.q.z];
+    d.push(a.vel.x + b.vel.x, a.vel.y - b.vel.y, a.vel.z - b.vel.z, a.ang.x - b.ang.x, a.ang.y + b.ang.y, a.ang.z + b.ang.z);
+    a.wheels.forEach((w, i) => {
+      const m = b.wheels[i ^ 1]!;
+      d.push(w.compression - m.compression, w.omega - m.omega, w.alpha + m.alpha);
+    });
+    return Math.max(...d.map(Math.abs));
+  };
+
+  it.each(CASES)("drives into %s and out mirrored", (_, g, speed) => {
+    const off = MODELS.map((model) => {
+      const apart = PAIRS.map(([dx, yaw]) => offMirror(after(model, g, speed, dx, yaw), after(model, g, speed, -dx, -yaw)));
+      return { model, apart: middle(apart) };
+    });
+    expect(off.filter((o) => !(o.apart < 1e-9))).toEqual([]);
+  });
+});
+
+/*
  * A short car driven over a dip, a hump or a ditch 0.6 m deep at speed (G-1230): its bumper struck the
  * far bank and pitched it up, its rear came down on the bump stops and the body, and both threw it back
  * (the stop an elastic spring, the body's edge bouncing at 0.4): it left the ground nose down at 2 rad/s

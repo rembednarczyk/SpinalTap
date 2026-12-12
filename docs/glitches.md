@@ -3050,15 +3050,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: rzut na próg 0,25 m z podestem obok poza sklepieniem: spoczynek na progu albo podeście, nie na terenie pod nimi
 - Odtwarza się na main 6b4e0174 (po G-1215, G-1216 i G-1219): próg 0,25 m między podestami 0,6 m nad ziemią, poza sklepieniem; strikeWorld.floor nad progiem daje ziemię (warunek stopy widzi poza sklepieniami tylko bryły nad punktem), ciało w ślizgu wpada w próg na ziemię i dostaje cios z wypchnięcia (1,4-9,7 m/s): 110/900 rzutów układu syntetycznego. Naprawione w 8b3ec527: warunki stopy i leżącego pytają o bryły w promieniu BESIDE 1 m także poza sklepieniami (najpierw bryły nad punktem, potem leniwie promień; wzorzec FindFloor i perch z Unreal CharacterMovementComponent, faza szeroka Ericson RTCD 7.1); 110 -> 0. Sondy Alchemii r1 i r2, rampy P-1, W-3, Zamku i Shinsekai A: 0 zmian; rzuty celowane przy 8 wąskich wierzchach: zmiany tylko przy krawężniku Zamku (48/1080, suma ciosów 1255,6 -> 1247,1, ryzyko od -1,47 do +1,56 pp). Złoty hash bez zmian.
 
-### G-1223 Potrącony zsuwający się w ślizgu z krawędzi dachu spada skokowo w jednym kroku zamiast lotu
-- Ważność: S4 · Zasięg: dach pawilonu Shinsekai A (65,5; 28,4), daszek w Alchemii (415; 25), rzuty 90 km/h somersault (także na main)
-- Opis: Z G-1220 (#1586): ciało w ślizgu przy krawędzi dachu spada w jednym kroku na niższą podłogę bez fazy lotu; odcinek toru między próbkami tnie róg bryły. Zastane na main.
-- Status: w PR (fix/g1223-spadek-z-krawedzi, 1d4798a0); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzuty 65,5,28,4 a7 i 415,25 a4, 90 km/h somersault, ziarno 207: spadek z krawędzi jako lot, najwyżej 0,5 m w dół na krok
-- Z naprawy (1d4798a0): ślizg nie miał przejścia z powrotem w lot (p.y = floor + LYING po pierwszym lądowaniu). Teraz zejście głębsze niż DROP = 2*LYING (0,3 m) odrywa ciało od krawędzi, leci ono pod grawitacją i ląduje jak z lotu (impuls tarcia Searle'a). Rzuty z rejestru (ziarna 203, 207, 208): spadek na próbkę 3,08-3,25 -> 0,25-0,35 m. Sondy: spadki > 0,5 m na próbkę Alchemia r1 14 -> 0, r2 98 -> 7 (reszta to szybki ślizg po schodach, bez krawędzi), Shinsekai A 21 -> 0, Zamek 12 -> 0; ciosy w ścianę rosną w 54 rzutach (lot z krawędzi bez tarcia, ryzyko do +9,65 pp), maleją w 15; do decyzji, bo brief stawiał ciosy bez wzrostu.
-- Decyzja użytkownika 12.12 (docs/decyzje.md): poprawka przyjęta mimo mocniejszego ciosu w ścianę w 54 rzutach.
-
 ### G-1224 Ragdoll bierze wyrzut z ostatniego ciosu części auta zamiast z launchT, więc obrót w locie zaczyna się za wcześnie
 - Ważność: S4 · Zasięg: rzuty z niesieniem skróconym przez ścianę (#1586), obrót ok. 0,1-0,3 s za wcześnie
 - Opis: Z v1586: packages/engine/src/renderer/ragdoll/drive.ts:138 (launchOf) wyznacza wyrzut z ostatniego ciosu części auta, a od #1586 niesienie przyciśnięte do ściany kończy się wcześniej niż ostatni cios; kosmetyka obrotu w locie.
@@ -3093,21 +3084,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1235 Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce 0,6 m przy 20-25 m/s
 - Ważność: S3 · Zasięg: sedan, taxi, van, delivery, datsun w niecce 0,6 x 6-8 m; sonda 1440 z 9 ziarnami: 8 przebiegów na main, 25 po G-1230
 - Opis: Po G-1230 (#1605) część przewrotek przez maskę (120 -> 10 przy 9 ziarnach) zamienia się w przechył na bok; sedan 0,6x6@20 przewraca się w 5 z 9 ziaren (na main 2), van i delivery 0,6x7@25 nowe. Lustrzane starty w niecce rozjeżdżają się o więcej niż 0,4: 1 -> 4 pary. Weryfikator v1605.
-- Status: zgłoszone
+- Status: przyczyna ustalona (samotny narożnik w kontakcie nadwozia, g1235 12.12), czeka na decyzję o kontakcie nadwozia; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda 1440 z 9 ziarnami: przewrotki na bok w rodzinie niecki nie więcej niż na main przed G-1230 (8)
 - Po G-1232 (docisk na środku osi, gałąź fix/g1232-przechyl-symetria): sonda 1440 x 9 ziaren, przewrotki na bok niecka 28 -> 26, rów 142 -> 134, pary lustrzane z różnicą przechyłu > 0,4: 41 -> 0. Resztkowa asymetria lustra w niecce 0,6x7@20 bez skrętu: sedan, hatchback, taxi do 1,6e-3 po 2 s (na płaskim i terenie symetrycznym w x 1e-15), źródło w kontakcie nadwozia albo trzymaniu punktu styku.
+- g1235 (12.12, pomiar na main c181d77d, po G-1232): test przyjęcia nadal pada, sonda 1440 x 9 ziaren: przewrotki na bok niecka 26 (próg 8), rów 134, przez maskę rów 16. Wszystkie przewrotki na bok w niecce i rowie są z ziaren z lekko niesymetrycznym startem (0,007-0,021 m, 0,011-0,02 rad, bez skrętu), ziarno prosto ani razu: wszystkie to glitch, żadna nie jest fizycznie uzasadniona. Próg 8 (main przed G-1230) też liczył tylko takie przewrotki; proponowany test: niecka 0 na bok i 0 przez maskę, rów nie więcej niż main (134 na bok, 16 przez maskę). Przyczyna (sonda śladu, 26 z 26 przypadków niecki): kontakt nadwozia z ziemią (groundContacts, body-ground.ts). Auto po wyskoku uderza narożnikiem zderzaka albo progu w przeciwległy brzeg; narożnik z wyprzedzeniem 1-4 cm dotyka sam, jego lustro jest ok. 1 cm nad gruntem (ponad SLOP 5 mm), więc impuls jednego punktu bez odbicia zatrzymuje narożnik i daje skok prędkości przechyłu 1,0-1,9 rad/s w jednym podkroku (suma z kontaktów samotnych 1,0-3,1 rad/s na przebieg, z ogranicznika zawieszenia 0,01). Próby bez commitu: SLOP 0,02 m: niecka 10, rów przez maskę 16 -> 30; SLOP 0,05 m: niecka 0, przez maskę 40; kontakt spekulacyjny lustra (margines prędkość x 1/240 albo 1/60 s): niecka 18, rów na bok 132 albo 110. Poprawka dotyczy kontaktu nadwozia, więc bez kodu, czeka na decyzję (razem z G-1209 r2, highCentred). Resztkowa asymetria lustra (do 1,6e-3) ma inne źródło: kolejność kół w bottomOut (suspension.ts); jej usunięcie nie zmienia liczby przewrotek (26 -> 26).
 - v1641: wzrost przewrotek przez maskę po G-1232 (11 -> 16) to jedna grupa, rów 0,6x8@25 sedan, ziarna 1, 2, 5, 6; start prosto przewracał się przez maskę już na main, lekko odchylone starty ratowała dotąd asymetria docisku. Przewrotki razem 181 -> 176.
+- Po G-1255 (fix/odboj-osi-naraz): resztkowa asymetria lustra usunięta (poniżej 1e-9), przewrotki na bok bez zmian (niecka 26, rów 134), więc przyczyną zostaje samotny narożnik w kontakcie nadwozia.
+- Decyzja użytkownika 12.12 (docs/decyzje.md): poprawka przez miękki kontakt nadwozia (Box2D v3 soft step), sprawdzony sondą obok kontaktu spekulacyjnego, w ADR-ze kontaktu nadwozia razem z G-1254. Nowy test przyjęcia: sonda 1440 x 9 ziaren, niecka 0 przewrotek na bok i 0 przez maskę, rów nie więcej niż na main 215316bb (134 na bok, 16 przez maskę).
 
 ### G-1237 Auto na dachu na schodach skośnych do kursu zjeżdża kilka razy wolniej niż ze stoku o tym samym nachyleniu
 - Ważność: S4 · Zasięg: auto na dachu na schodach ponad 26,6 st., kurs skośny do biegu schodów
 - Opis: Z weryfikacji G-1204 (v1610): sedan na dachu na schodach 35,8 st., kurs 1,0 rad do schodów: zjazd 0,65 m w 2 s, przy kursie ±0,3 1,3 m, na gładkim stoku 2,96 m. Część punktów dachu wraca do normalnej gruntu (marsz po ścianie zatrzymany obrysem).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
-### G-1238 Test G-1227 mirrored apart na granicy progu: sedan w rowie 0,3994 przy progu 0,4
-- Ważność: S4 · Zasięg: packages/sim/test/vehicle-bank.test.ts, rów 0,6 m 6 m przy 15 m/s, sedan
-- Opis: Z weryfikacji G-1204 (v1610): wartość identyczna na main i po #1610; każda niezwiązana zmiana kontaktów może przesunąć ją ponad próg. Ustalić przyczynę asymetrii lustrzanych startów sedana, nie podnosić progu.
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
@@ -3223,6 +3211,36 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (12.12, naprawiacz G-1225); blokuje G-1225
 - Pakiet właściciela: sim
 - Test przyjęcia: auto przejeżdżające kołami po parze bloczków 0,3 m przy gazie 0,3 i 0,6: podłoga (floorUnder) nie głębiej niż 0,02 m w bloczku, bez skoku pozycji ponad 5 cm, trzy ziarna; z poprawką G-1225 test G-1209 r2 zielony
+
+### G-1255 Ogranicznik zawieszenia przesuwa koła osi po kolei od lewego: lustrzane starty rozjeżdżają się do 5e-3
+- Ważność: S4 · Zasięg: auto z obu kołami osi za odbojem w tym samym podkroku (lądowanie w niecce, rowie)
+- Opis: Z G-1235 (g1235): bottomOut w suspension.ts przesuwa koła za odbojem jedno po drugim od FL; drugie koło osi dostaje resztę po ruchu pierwszego (Gauss-Seidel w jednym przebiegu). Lustrzane starty: sedan w niecce 0,6x7@20 różnica stanu 1,6e-3 po 2 s, rów 0,6x6@15 przechył 5e-3. Rozwiązanie obu kół osi naraz (solve, LCP 2x2) daje 1e-12..1e-10, liczby przewrotek bez zmian, testy twarde i determinism zielone (łatka g1235/e1-bottomout-axle.diff).
+- Status: w PR #1644; wcześniej: naprawione na gałęzi fix/odboj-osi-naraz (3eed3601), czeka na PR; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: para lustrzana w niecce 0,6x7@20 i rowie 0,6x6@15 bez skrętu, 6 modeli: pełny stan symetryczny do 1e-9 po 2 s
+- Przyczyna i poprawka (fix/odboj-osi-naraz, 3eed3601): pierwszy podkrok, w którym para lustrzana przestaje być lustrzana (206, sedan w niecce 0,6x7@20), to bottomOut z obu tylnymi kołami za odbojem: lewe przesuwane pierwsze dostawało całą swoją nakładkę, prawe resztę. Teraz oba koła osi razem (solve, blokowy solver Box2D, LCP 2x2), przód przed tyłem; block w contact.ts przy złym uwarunkowaniu dzieli impuls zamiast oddawać go pierwszemu punktowi. Różnica lustra po 2 s: niecka do 4,0e-3, rów do 2,9e-1 (mediana 3 par) -> poniżej 1e-9; G-1227 mirrored apart 5,0e-3 -> 1,7e-14. Sonda 1440 x 9: przewrotki bez zmian (niecka 26, rów 134 na bok, 16 przez maskę). Testy: vehicle-bank (G-1255), dwa opisy. Złoty hash bez zmian.
+- v1644 (12.12): NIE PRZYJĘTE za zmianę block w contact.ts (połówki przy złym uwarunkowaniu): przy k12 = -k11 i równych głębokościach zero netto, zaklinowane auto nie było wypychane (G-1209 r2: 495 takich wywołań zamiast 1, hatchback overTheField(0,0) podłoga 0,21 m w blokach i skok 17,7 m na dach w kroku 302; main 0,05 m). Runda 2 (eff57980): contact.ts jak na main, testy solve usunięte; bottomOut bierze do bloku tylko koła za odbojem (koło przed odbojem z zapasem nigdy nie działało, k12 > 0 we wszystkich modelach, wynik bit w bit ten sam); test G-1209 r2 sprawdza też największe przesunięcie w kroku (< 0,5 m) i najmniejsze „w górę” (> 0,5) każdego ziarna, block z rundy 1 daje czerwień. Lustro dalej poniżej 1e-9, sonda niecki i rowu bez zmian, złoty hash bez zmian. Do ADR kontaktu nadwozia (z G-1235): block przy złym uwarunkowaniu oddaje wszystko pierwszemu (lewemu) punktowi pary, a tuż nad progiem 1e-6 daje pseudo-impulsy rzędu 1e4 razy głębokość (osobny wpis o skoku na dach).
+
+### G-1256 Auto wciśnięte podłogą między dwa bloki przeskakuje 2-9 m w jednym kroku i ląduje na dachu
+- Ważność: S3 · Zasięg: auto na polu bloków 0,3 m stojące środkiem między dwoma rzędami (punkty podłogi w przeciwległych licach)
+- Opis: Z v1644 i rundy 2 G-1255, na origin/main (contact.ts i suspension.ts z main): sonda pola bloków 0,3 m (6 modeli x 64 przesunięcia, gaz 0,3, 18 s): 7 przebiegów ze skokiem ponad 0,5 m w jednym kroku (2,0-8,8 m), 6 z nich kończy na dachu (up -1,0 przez 4-6 s), wszystkie przy przesunięciu x 0. Ślad (sedan, przesunięcie 0; 0,375, podkrok 63): groundContacts łączy dwa punkty podłogi (∓0,91; -0,6; 1,91) w przeciwległych licach bloków, normalne (∓1; 0; 0), głębokość 0,036 i 0,045; block w contact.ts ma det/(k11 k22) 6,5e-6, tuż nad progiem 1e-6, więc pełne rozwiązanie daje pseudo-impulsy ok. 1,2e4/k11, a pushOut przesuwa auto o 3,7 m i obraca na dach (up -0,93). To nie przeniesienie righting (flaga righting false). Sprawa do ADR kontaktu nadwozia (z G-1235, G-1255).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: pole bloków 0,3 m, 6 modeli x 64 przesunięcia, gaz 0,3, 18 s: żaden krok ponad 0,5 m, żadne auto na dachu
+
+### G-1257 Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
+- Ważność: S4 · Zasięg: rzuty z drugim lądowaniem po G-1223 (ok. 0,7% rzutów sond przy dachach i krawędziach; np. 65,5,28,4 a7 90 somersault s207)
+- Opis: Z G-1223 (v1645): phaseOf (strike-run.ts:26) wyznacza lot jako t < landT, a landT to pierwsze lądowanie; isLying (run-over.ts:55) też. Renderer (engine/renderer/ragdoll/track.ts, landingOf i roadAt) bierze pierwsze trafienie ground, więc przez 0,3-0,8 s spadania z krawędzi figura leży na drodze opadającej razem z nią. Kontrakt StrikePhase w core.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+- Test przyjęcia: rzut z rejestru G-1223: między oderwaniem od krawędzi a drugim lądowaniem faza i poza lotu
+
+### G-1258 Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast oderwać się na krawędzi
+- Ważność: S4 · Zasięg: schody i rampy P-1 w Alchemii, rzuty 70-100 km/h, 5/16960 rzutów sondy r2 G-1223 (np. 459,25 a4 100 wrap, 444,25 a4 70 forward)
+- Opis: Z G-1223 (raport autora, v1645 potwierdza zastanie na main d51094e3, plan identyczny): zejście ślizgu w jednym kroku jest mniejsze niż DROP (0,3 m), więc ciało nie odrywa się, ale na próbkę toru schodzi o 0,52-0,72 m, a odcinki toru tną stopnie. Oderwania na wypukłości przy dużej prędkości (v²/r > g) model nie zna.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: rzuty 459,25 a4 100 wrap i 444,25 a4 70 forward (sonda r2 G-1223): spadek najwyżej 0,5 m na próbkę toru, bez odcinka toru w bryle
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
