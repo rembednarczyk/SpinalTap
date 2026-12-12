@@ -310,6 +310,23 @@ describe("scal.sh", () => {
     expect(existsSync(fx.wt)).toBe(true);
   });
 
+  it("merges a PR of docs or tools even when main moved in sim since its merge base", () => {
+    const fx = fixture();
+    git(fx.wt, "rm", "-q", "packages/sim/src/b.ts");
+    write(join(fx.wt, "docs/notatka.md"), "tylko docs\n");
+    git(fx.wt, "add", "-A");
+    git(fx.wt, "commit", "-q", "-m", "docs: notatka");
+    git(fx.wt, "push", "-q", "-u", "origin", "HEAD:feat/x");
+    const head = git(fx.wt, "rev-parse", "HEAD");
+    writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ state: "open", merged: false, head: { sha: head, ref: "feat/x" }, base: { ref: "main" } }));
+    writeFileSync(join(fx.stub, "checks.json"), JSON.stringify(green));
+    mainCommit(fx, "packages/sim/src/a.ts", "export const a = 3;\n");
+    const r = scal({ ...fx, head } as Fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain("main ruszył");
+    expect(calls(fx).some((x) => x.m === "PUT")).toBe(true);
+  });
+
   it("stops when main moved in sim, engine or app since the branch's merge base", () => {
     const fx = pushed();
     mainCommit(fx, "packages/sim/src/a.ts", "export const a = 3;\n");
