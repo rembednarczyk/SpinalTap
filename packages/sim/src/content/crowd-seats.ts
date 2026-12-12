@@ -9,6 +9,7 @@ import { MAP_CHUNKS } from "./lublin/sites";
 // Not from `world-map`: its chunks lay the map's barriers clear of the crowd (ADR-0077), whose seats these are.
 import { WORLD_STREET_PROPS, gameActorsNear } from "./street-props";
 import { lazyArray } from "./lazy";
+import { TileMemo, ownChunk } from "./lublin/tile-memo";
 
 /**
  * The residents' places at the street furniture (ADR-0050): sitting on the benches and in the
@@ -73,7 +74,8 @@ const chunkSpots = (chunk: string, bounds: { minX: number; maxX: number; minZ: n
 };
 
 const BOUNDS = new Map(MAP_CHUNKS.map((c) => [c.id, c.bounds]));
-const BY_CHUNK = new Map<string, readonly CrowdSpot[]>();
+/** Made of the chunk, whose `CONTENT_REACH` row holds what its spots read round it: gone with its content (ADR-0115 B3c8b). */
+const BY_CHUNK = new TileMemo<string, readonly CrowdSpot[]>();
 
 /**
  * The furniture's crowd spots of a chunk (ADR-0115 B3c6d1c): they read the walls, the terrain, the furniture, the
@@ -84,7 +86,7 @@ export const seatSpotsOf = (chunk: string): readonly CrowdSpot[] => {
   if (!out) {
     const bounds = BOUNDS.get(chunk);
     out = bounds ? chunkSpots(chunk, bounds, WORLD_STREET_PROPS[chunk] ?? []) : [];
-    BY_CHUNK.set(chunk, out);
+    BY_CHUNK.set(chunk, out, ownChunk(chunk));
   }
   return out;
 };

@@ -13,6 +13,7 @@ import { streetSegments } from "./traffic-ramp";
 import { GAME_SCENES } from "./game-scenes";
 import { CROWD_BLOCK_SCENES, bakedSceneBlocks, solidBlocks } from "./scene-blocks";
 import { lazy, lazyArray, lazyRecord } from "./lazy";
+import { TileMemo, ownChunk } from "./lublin/tile-memo";
 
 import { DOCKS_CHUNK, MARKET_CHUNK, crowdSpotsOf } from "./crowd-spots";
 
@@ -376,8 +377,11 @@ const walked = (c: LublinChunkData): boolean => c.district === "shinsekai-7" || 
 export const chunkCrowdLanes = (c: LublinChunkData): readonly CrowdLane[] => (walked(c) ? [...streetLanesOf(c), ...squareLanesOf(c)] : []);
 
 const MAP_CHUNK_BY_ID: ReadonlyMap<string, LublinChunkData> = new Map(MAP_CHUNKS.map((c) => [c.id, c]));
-/** Each chunk's lanes once laid: a chunk whose tile is not in fails to lay and keeps nothing (k1498). */
-const LAID = new Map<string, readonly CrowdLane[]>();
+/**
+ * Each chunk's lanes once laid: a chunk whose tile is not in fails to lay and keeps nothing (k1498). Made of the chunk,
+ * whose `CONTENT_REACH` row holds what its lanes read round it: gone with its tile, or a tile of the row (ADR-0115 B3c8b).
+ */
+const LAID = new TileMemo<string, readonly CrowdLane[]>();
 
 /**
  * The lanes of one chunk, laid when first asked for (ADR-0115 B3c6d1): its own along its streets and across its squares
@@ -389,7 +393,7 @@ export const crowdLanesOf = (chunk: string): readonly CrowdLane[] => {
   if (!lanes) {
     const c = MAP_CHUNK_BY_ID.get(chunk);
     lanes = [...(c ? chunkCrowdLanes(c) : []), ...SET_PIECE_LANES.filter((l) => l.chunk === chunk)];
-    LAID.set(chunk, lanes);
+    LAID.set(chunk, lanes, ownChunk(chunk));
   }
   return lanes;
 };
@@ -440,4 +444,6 @@ export const CROWD_CHUNKS: Readonly<Record<string, { readonly profile: keyof typ
                   : { profile: "street" as const, share: 0.4 };
     return crowd;
   },
+  // By chunk: a chunk's crowd goes with its content (ADR-0115 B3c8b).
+  true,
 );

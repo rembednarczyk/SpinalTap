@@ -13,6 +13,7 @@ import { BREAKLINES, nearBreakline } from "./lublin/breaklines";
 const BREAKLINE_IDS: ReadonlySet<string> = new Set(BREAKLINES.map((l) => l.id));
 import { groundY } from "./lublin/terrain";
 import { lazyRecord } from "./lazy";
+import { TileMemo, ownChunk } from "./lublin/tile-memo";
 import { BARRIER_CUTS } from "./lublin/barrier-cuts.generated";
 import type { LublinBarrierData, LublinChunkData } from "./lublin/types";
 
@@ -164,13 +165,20 @@ const piecesOf = (chunk: string, index: number, b: LublinBarrierData): StreetPro
   return FARA_RUIN_IDS.includes(b.id) ? pieces.map((p) => levelTop(p, FARA_FOUNDATION_TOP)) : pieces.map(asKerb(b.id));
 };
 
-/** A barrier's pieces, laid the first time a reader asks for them (its chunk's or a lamp's on it): a failed lay keeps nothing. */
-const LAID = new Map<LublinBarrierData, readonly StreetPropItem[]>();
+/**
+ * A barrier's pieces, laid the first time a reader asks for them (its chunk's or a lamp's on it): a failed lay keeps
+ * nothing. By its chunk and its index there, as the baked cuts are (`BARRIER_CUTS`), and made of its chunk, whose
+ * `CONTENT_REACH` row holds the ground its pieces stand on: gone with the tile, or with a tile the row holds (ADR-0115
+ * B3c8b), and laid afresh once they are back, the chunk's `index`th line taking the same row of the table. A line the
+ * import clips to two chunks is two barriers, one in each: back in, each is laid once, by its own chunk (v1635).
+ */
+const LAID = new TileMemo<string, readonly StreetPropItem[]>();
 const laid = (chunk: string, index: number, b: LublinBarrierData): readonly StreetPropItem[] => {
-  let out = LAID.get(b);
+  const key = `${chunk}#${index}`;
+  let out = LAID.get(key);
   if (!out) {
     out = piecesOf(chunk, index, b);
-    LAID.set(b, out);
+    LAID.set(key, out, ownChunk(chunk));
   }
   return out;
 };
@@ -203,11 +211,12 @@ const segmentNear = (a: Pt, b: Pt, x: number, z: number, r: number): boolean =>
 /**
  * The barriers of the game's Lublin per chunk (ADR-0077), as street pieces of kind `barrier`: the
  * chunks with any, in the map's order. Each chunk's are laid when first read (ADR-0114 E1b, 3.8 s
- * of the city's at once when the module loaded).
+ * of the city's at once when the module loaded), and go with its content (ADR-0115 B3c8b).
  */
 export const WORLD_BARRIERS: Readonly<Record<string, readonly StreetPropItem[]>> = lazyRecord(
   MAP_CHUNKS.map((c) => c.id),
   chunkBarriers,
+  true,
 );
 
 /** The gap between two boxes along the axis they lie furthest apart on (m), 0 where they meet. */

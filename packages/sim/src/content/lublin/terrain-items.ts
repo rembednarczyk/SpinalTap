@@ -3,6 +3,7 @@ import { lazyArray } from "../lazy";
 import { ALCHEMIA_RAMPS } from "../alchemia/terraces";
 import { flightTopRampsOf } from "./abutments";
 import { type Box, boxOfPairs, boxesMeet, firstToList, perChunk } from "./chunk-reach";
+import { TileMemo, ownChunk } from "./tile-memo";
 import { MAP_CHUNKS, MAP_REACH, rawHeight } from "./map-chunks";
 import { type Ramp, flightRampsOf, stepRampsOf } from "./shape";
 import { type SteepWay, steepWayOf } from "./steep-ways";
@@ -43,12 +44,20 @@ interface Listed {
   readonly line: readonly number[];
 }
 
-/** Something of an item listed in a chunk, computed once, the first time it is asked for; nothing kept when it fails. */
+/**
+ * Something of an item listed in a chunk, computed once, the first time it is asked for; nothing kept when it fails.
+ * Made of the chunk, whose `CONTENT_REACH` row holds the chunks round the item it reads: gone with the chunk's content
+ * (ADR-0115 B3c8b), computed afresh once it is back.
+ */
 const perItem = <T extends object, R>(compute: (c: LublinChunkData, t: T) => R): ((c: LublinChunkData, t: T) => R) => {
-  const cache = new Map<T, R>();
+  const cache = new TileMemo<T, { readonly value: R }>();
   return (c, t) => {
-    if (!cache.has(t)) cache.set(t, compute(c, t));
-    return cache.get(t)!;
+    let known = cache.get(t);
+    if (!known) {
+      known = { value: compute(c, t) };
+      cache.set(t, known, ownChunk(c.id));
+    }
+    return known.value;
   };
 };
 
