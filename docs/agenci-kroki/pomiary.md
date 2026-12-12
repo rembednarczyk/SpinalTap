@@ -8,6 +8,7 @@ Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). Czytasz ją, gdy 
 - `pnpm ring:edge [origin/main]` sprawdza, czy odczyty renderera wokół rysowanych chunków (zabytki, słupy, schody i reszta) trafiają tylko w kafle pierścienia z `CONTENT_REACH`. Wypisuje braki per punkt i na siatce (oczekiwane 0), zapas zasięgu, a z refem także zmiany pierścienia, ok. 5 s.
 - `pnpm tiles:measure [--ref origin/main] [--points …] [--steps 60] --work <scratchpad>/<zadanie>-tiles` mierzy kafle przed i po kroku ADR-0115 (12.12, OPT-3): kafle treści i ruchu oraz bajty przy rozruchu w punkcie, czas otwarcia i sesji, odczyty duchów, kafle dociągnięte i w pamięci po N krokach. Wynik to tabela, a JSON trafia do pliku. Zastępuje ręczne sondy pomiaru.
 - `pnpm bench:ab <A> <B> --vitest <plik> --name "<test>"` mierzy czas parami przeplatanymi przy niskim obciążeniu.
+- `pnpm bench:memo --ref origin/main --out <scratchpad>/<zadanie>-memo` mierzy ns na wywołanie gorących pamięci treści, HEAD wobec refu, z flagą ponad szumem (ADR-0122 P7, `docs/agenci-kroki/bench-memo.md`).
 
 ## Przegląd mapy
 - Po scaleniu #579 kurator zaczyna przegląd od `pnpm topo:review --out <scratchpad>/topo-<zadanie>`.
