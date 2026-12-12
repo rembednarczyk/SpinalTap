@@ -1,3 +1,4 @@
+import { terrainHeightAt } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import type { Entity } from "../src";
 import { P1, P1_RAMP } from "../src/content/alchemia/parking";
@@ -134,6 +135,41 @@ describe("the highest ground in a box (ADR-0120 D1)", () => {
     expect(breaches(g, boxes)).toEqual([]);
     // And the floor for cars over it, which reaches a step over the height it is seen from.
     expect(breaches(driveGround(field), boxes)).toEqual([]);
+  });
+
+  it("of a terrain grid alone: its highest in a box exactly, past the grid's edge too, and across breaklines never under it", () => {
+    // Rough ground, 0-2 m at each corner of 1.25 m cells: the bound is its highest in the box, no more (a car's
+    // floor on a slope read every point of it under a bound a cell's length of the slope too high).
+    const next = stream(1257);
+    const rough = gridOf(0, 0, 1.25, 17, 17, () => 2 * next());
+    const field = new GroundField([{ bounds: { minX: 0, maxX: 24, minZ: 0, maxZ: 24 }, terrain: rough }]);
+    // A bilinear grid's highest over a box: at its corners, where its sides cross the grid's lines or at the grid's
+    // corners in it (past the grid's edge the edge's own, `terrainHeightAt` clamped).
+    const exact = (b: Box): number => {
+      const at = (a: number, w: number): number[] => [a, a + w, ...Array.from({ length: 17 }, (_, k) => k * 1.25).filter((v) => v > a && v < a + w)];
+      let top = -Infinity;
+      for (const x of at(b.x, b.w)) for (const z of at(b.z, b.d)) top = Math.max(top, terrainHeightAt(rough, x, z));
+      return top;
+    };
+    const off = boxesIn(next, 80, 0, 0, 18, 18, 6).flatMap((b) => {
+      const d = field.bound.highestIn(b.x, b.z, b.x + b.w, b.z + b.d) - exact(b);
+      return Math.abs(d) > 1e-9 ? [`box ${b.x.toFixed(2)},${b.z.toFixed(2)} ${b.w.toFixed(2)}x${b.d.toFixed(2)}: ${d.toFixed(4)} off`] : [];
+    });
+    expect(off).toEqual([]);
+    // Across a breakline a cell is no longer bilinear (`terrainHeightAt` takes the corners on the point's side).
+    const breaks = [
+      [
+        { x: 3.1, z: 0.2 },
+        { x: 9.7, z: 19.6 },
+      ],
+      [
+        { x: 0.4, z: 12.2 },
+        { x: 19.5, z: 7.3 },
+      ],
+    ];
+    const broken = new GroundField([{ bounds: { minX: 0, maxX: 20, minZ: 0, maxZ: 20 }, terrain: { ...gridOf(0, 0, 1.25, 17, 17, () => 2 * next()), breaks } }]);
+    const g: CarGround = { heightAt: (x, z, from) => broken.heightAt(x, z, from), highestIn: (x0, z0, x1, z1, from) => broken.bound.highestIn(x0, z0, x1, z1, from) };
+    expect(breaches(g, boxesIn(next, 60, 0, 0, 18, 18, 2))).toEqual([]);
   });
 
   it("of the floor for cars over ground dug 5 m under the set pieces' own floors: Alchemia's ramp and P-1, W-3's basin", () => {
