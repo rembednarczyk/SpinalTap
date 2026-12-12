@@ -13,6 +13,19 @@
 # Ciężkie kroki idą przez tools/heavy.sh (docs/agenci-zasady.md); wywołane spod seki-heavy biegną od razu.
 set -uo pipefail
 
+# ADR-0122 P11: --help before any work.
+case " $* " in *" --help "*)
+  cat <<'POMOC'
+Pakiet do przeglądu kuratora topografii: porównanie gałęzi z bazą jednym poleceniem, nic nie zmienia w repo.
+Użycie: pnpm topo:review [--base REF] [--out DIR] [--no-hashes]
+Wejście: worktree gałęzi zmiany; baza domyślnie merge-base z origin/main.
+Wyjście: DIR/topo-review.md: zmienione pliki mapy, orto:diff BASE HEAD (z JSON), scan:diff BASE .,
+  hashes:check (bez --no-hashes) i lista kontrolna kuratora. Ciężkie kroki przez heavy.sh.
+Kody: 0 pakiet zapisany, 2 zły argument.
+POMOC
+  exit 0 ;;
+esac
+
 base=""
 out=""
 hashes=1

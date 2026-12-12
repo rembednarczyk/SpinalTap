@@ -14,6 +14,18 @@ import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { against, guardedIn, summaryLine, type Summary } from "./analyze.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Gałąź sprawdzona przed scaleniem PR-a samym gitem: sha, czysty merge z main, konflikty, wspólne pliki.
+Użycie: pnpm pr:prep <gałąź> [--no-fetch] [--prefix <p>] [--out PLIK]
+Wejście: origin po git fetch --prune (bez --no-fetch); inne otwarte gałęzie z tym samym prefiksem.
+Wyjście: jedna linia (pełny sha, merge czysty albo pliki w konflikcie, wspólne pliki, złote hashe
+  i pliki generowane do ponownego CI); szczegóły JSON w --out (domyślnie reports/pr-prep-<gałąź>.json).
+Kody: 0 gotowe, 1 błąd gita, 2 zły argument.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const { values: opt, positionals } = parseArgs({ allowPositionals: true, options: { "no-fetch": { type: "boolean" }, prefix: { type: "string" }, out: { type: "string" } } });
 if (positionals.length !== 1) {
   console.error("usage: pnpm pr:prep <branch> [--no-fetch] [--prefix <p>] [--out FILE]");

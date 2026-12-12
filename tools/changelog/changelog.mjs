@@ -4,6 +4,14 @@
 import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+// ADR-0122 P11: the help (`--help`, at the top of main).
+const HELP = `Zwija wpisy changelog.d/ do CHANGELOG.md („Nieopublikowane”, według daty) i usuwa zwinięte pliki.
+Użycie: pnpm changelog
+Wejście: changelog.d/RRRR-MM-DD-<opis>.md (pierwsza linia to wpis), CHANGELOG.md; bez argumentów.
+Wyjście: CHANGELOG.md z nowymi punktami, pliki changelog.d usunięte, linia „changelog: folded N entries”.
+  Agent tego nie woła: dopisuje plik w changelog.d (changelog.d/README.md), zwija wydanie.
+Kody: 0 gotowe (także bez wpisów), 1 błąd odczytu albo zapisu.`;
+
 const DIR = "changelog.d";
 const MONTHS = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 
@@ -26,6 +34,10 @@ export const fold = (text, head, lines) => {
 };
 
 const main = () => {
+  if (process.argv.includes("--help")) {
+    console.log(HELP);
+    process.exit(0);
+  }
   const files = readdirSync(DIR).filter((f) => /^\d{4}-\d{2}-\d{2}-.+\.md$/.test(f)).sort();
   if (files.length === 0) return console.log("changelog: nothing to fold");
   const byDate = new Map();

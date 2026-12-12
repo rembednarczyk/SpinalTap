@@ -16,6 +16,17 @@ import { DEFAULT_POINTS, parsePoints } from "./reach-probe.ts";
 import type { TilesProbeOptions, TilesRun } from "./tiles-probe.ts";
 import { tilesReport } from "./tiles-report.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Co start w każdym punkcie trzyma z kafli mapy Lublina i ile to kosztuje (ADR-0115), drzewo albo ref→HEAD.
+Użycie: pnpm tiles:measure [--points START,QUAY,x:z] [--ref <ref>] [--steps 60] [--work <dir>] [--out <plik.json>]
+Wejście: sonda tiles-probe.ts w Vitest na bieżącym drzewie, z --ref także w worktree refu w --work (usuwany).
+Wyjście: krótka tabela i uwagi; pełne dane (id kafli, pierwsze odczyty duchów, czasy) do --out.
+Kody: 0 gotowe, 1 odczyt kafla, którego drzewo nie trzyma (duch), albo błąd sesji, 2 błąd sondy albo argumentu.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const USAGE = "usage: pnpm tiles:measure [--points START,QUAY,x:z] [--ref <ref>] [--steps 60] [--work <dir>] [--out <file.json>]";
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,

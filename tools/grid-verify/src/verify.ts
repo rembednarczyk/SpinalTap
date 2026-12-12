@@ -13,6 +13,18 @@ import { type Declaration, type Item, type Report, splitNewPlaces, statusOf, sum
  * enforced by a gate (the release checklist of continuous delivery), here per grid rather than per release.
  */
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Lista kontrolna nowej siatki chunków mapy od początku do końca (umiejętność nowa-siatka).
+Użycie: pnpm grid:verify <nazwa> [--full] [--start | --stop]
+Wejście: deklaracja docs/siatki/<nazwa>.json; --full uruchamia też wolne bramki; --start uzbraja hook Stop
+  (.claude/grid-active), --stop rozbraja, gdy każdy punkt rozstrzygnięty.
+Wyjście: reports/grid-<nazwa>.json i podsumowanie reports/grid-<nazwa>.md.
+Kody: 0 każdy punkt rozstrzygnięty, 1 zostały nierozstrzygnięte, 2 zły argument albo brak deklaracji.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const ACTIVE = join(ROOT, ".claude/grid-active");
 

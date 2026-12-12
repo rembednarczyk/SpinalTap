@@ -15,6 +15,17 @@ import { EXIT, refresh } from "./pipeline.ts";
 import { RateLimited } from "./run.ts";
 import { SOURCES, type Source } from "./steps.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Miasto odświeżone z danych jednym deterministycznym poleceniem: pobranie, wyciągi, tablice, skan, hashe.
+Użycie: pnpm map:refresh [--offline] [--sources=osm,gugik,orto] [--from-cache] [--skip=<krok|grupa>,…] [--twice]
+Wejście: źródła z sieci (bez --offline) albo pamięć podręczna; ciężkie, przez seki-heavy.
+Wyjście: reports/map-refresh.md i .json: różnice i werdykt.
+Kody: 0 raport bez przeglądu, 2 raport do kuratora (także stare źródło), 3 HTTP 429, 1 albo inny błąd narzędzia.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const { values: opt } = parseArgs({
   options: {
     offline: { type: "boolean", default: false },

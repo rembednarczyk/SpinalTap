@@ -8,6 +8,18 @@
 # seki-senshi-apk z workflow android.yml). Plik trafia do <katalog>/<sha>/; zostaje N
 # najnowszych paczek (domyślnie 2), starsze katalogi są usuwane. Wypisuje ścieżkę APK.
 set -euo pipefail
+
+# ADR-0122 P11: --help before any work.
+case " $* " in *" --help "*)
+  cat <<'POMOC'
+Pobiera APK z artefaktu CI do katalogu sesji i sprząta stare paczki.
+Użycie: pnpm apk:fetch <download_url> <sha> <katalog> [--keep N]
+Wejście: krótko ważny link do artefaktu seki-senshi-apk (workflow android.yml), sha szesnastkowy.
+Wyjście: plik w <katalog>/<sha7>/, zostaje N najnowszych paczek (domyślnie 2); drukuje ścieżkę APK.
+Kody: 0 pobrane, 1 brak pliku .apk w artefakcie albo błąd pobierania, 2 zły argument.
+POMOC
+  exit 0 ;;
+esac
 [ $# -ge 3 ] || { echo "użycie: apk-fetch.sh <download_url> <sha> <katalog> [--keep N]" >&2; exit 2; }
 url=$1; sha=${2:0:7}; root=$3; keep=2
 [ "${4:-}" = "--keep" ] && keep=${5:?--keep wymaga liczby}

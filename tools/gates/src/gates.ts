@@ -22,6 +22,19 @@ import { failureLines } from "./parse.ts";
 import { GATE, GATES, commandOf, gateEnv, packagesOf, parseArgs, reportOf, skipReason, slug, USAGE, type Options } from "./plan.ts";
 import { exitOf, summaryLines, waitStep, type GateState, type RunState } from "./report.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Bramki Definition of Done jednym poleceniem: typecheck, lint, depcheck, code-health, testy, hashe, build.
+Użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--out <katalog>] [--keep-dist] [--bg]
+        pnpm gates --wait <katalog> [--timeout <s>]
+Wejście: pakiety z --pkgs (testy pakietów), zestaw bramek: tools/gates/README.md; ciężkie przez seki-heavy.
+Wyjście: log każdej bramki w --out (domyślnie reports/gates) i jedno podsumowanie: bramka, kod, czas,
+  a przy padniętej nazwy testów i pierwsze linie błędów; --bg wraca od razu, --wait czeka i drukuje to samo.
+Kody: 0 wszystkie zielone, 1 bramka padła, 2 zły argument, 3 limit --wait minął (wołaj ponownie).`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const STATE = "gates.json";
 const HEAVY_BIN = "/home/user/bin/seki-heavy";
 

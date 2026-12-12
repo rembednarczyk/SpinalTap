@@ -19,6 +19,18 @@ import { repoRoot } from "../../shots/src/checkout.ts";
 import { DEFAULT_POINTS, parsePoints } from "./reach-probe.ts";
 import type * as Ring from "./ring-check.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Odczyty danych mapy przez renderer wokół rysowanych chunków trafiają tylko w kafle pierścienia CONTENT_REACH.
+Użycie: pnpm ring:edge [<ref>] [--step 10] [--points START,QUAY,x:z] [--reach 150,200] [--out <plik>]
+Wejście: siatka co --step m i nazwane punkty; z refem wiersze refu (git show) i zmiana pierścienia;
+  --reach dodaje czytniki o tych zasięgach (tylko raport).
+Wyjście: czytniki z zasięgami, liczba chybionych odczytów (0 oczekiwane), każdy chybiony i margines; --out JSON.
+Kody: 0 brak chybień, 1 czytnik drzewa chybia, 2 zły argument.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const ROWS = "packages/sim/src/content/lublin/content-reach.generated.ts";
 const { values: opt, positionals } = parseArgs({ allowPositionals: true, options: { step: { type: "string" }, points: { type: "string" }, reach: { type: "string" }, out: { type: "string" } } });
 if (positionals.length > 1) {

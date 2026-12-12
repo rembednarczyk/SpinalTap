@@ -13,6 +13,18 @@ import { type FoundKey, SAMPLED_KINDS, diffKind, formatDiff, parseKind } from ".
  * A ref from before the keys (`glitch-baseline.json`, counts by kind) gives counts only.
  */
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Klucze skanu glitchy, które doszły i odeszły od strony A do B, rodzaj po rodzaju.
+Użycie: pnpm scan:diff <A> <B> [--fail-on-new]   np. pnpm scan:diff origin/main report
+Wejście: strona to ref gita (baza skanu w commicie), „.” (baza w drzewie roboczym) albo
+  report[:plik] (klucze ostatniego przebiegu skanu, domyślnie reports/glitch-scan.json).
+Wyjście: liczby i klucze dodane oraz usunięte na rodzaj; ref sprzed kluczy daje same liczby.
+Kody: 0 gotowe, 1 nowe klucze z --fail-on-new albo brak bazy strony, 2 zły argument.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 /** A side's keys by kind; a report holds only the kinds its run ran (`-t`), `ran`. */
 type Side = { readonly keys: Map<string, Map<string, number>>; readonly ran?: ReadonlySet<string> } | { readonly counts: Record<string, number> };
 

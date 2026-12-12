@@ -112,7 +112,17 @@ def render(folder):
     return "\n".join(lines) + "\n"
 
 
+HELP = """Indeks _index.md każdego klastra Mapy systemu (ADR-0121 (d)): linia na kartę i pliki, które karty cytują.
+Użycie: pnpm mapa:index [--stdout] [FOLDER ...]
+Wejście: karty .md folderów docs/mapa/ (bez FOLDER wszystkie), ich frontmatter i cytaty `ścieżka:linia symbol`.
+Wyjście: FOLDER/_index.md (karty według rodzaju, potem plik → karty); --stdout drukuje zamiast zapisu.
+Kody: 0 gotowe, 1 zły argument albo brak folderu."""
+
+
 def main():
+    if "--help" in sys.argv[1:]:
+        print(HELP)
+        return
     args = [a for a in sys.argv[1:] if a != "--stdout"]
     if any(a.startswith("-") for a in args):
         sys.exit(__doc__)
