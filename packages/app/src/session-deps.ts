@@ -22,7 +22,7 @@ export interface TilesAt {
  * The map's tiles streamed round the player (ADR-0115 B3c6d3; the browser's `MapTileStream` over the tiles `boot.ts`
  * opened round its boot point): a start or a load waits behind the loading screen until the tiles round it are in
  * (`bring`), and the game asks for those round the player every frame (`pump`) and steps only while they are in
- * (`ready`).
+ * (`ready`). A tile that would not come in the game (`stuck`) puts the loading screen up naming it (B3c6d3b).
  */
 export interface SessionTiles {
   ready(at: TilesAt): boolean;
@@ -30,6 +30,8 @@ export interface SessionTiles {
   holds(at: TilesAt): boolean;
   pump(at: TilesAt): void;
   bring(at: TilesAt): Promise<void>;
+  /** The tiles round `at` that would not come, which `pump` stopped asking for (ADR-0115 B3c6d3b): the game names them. */
+  stuck(at: TilesAt): readonly string[];
 }
 
 /** Ports and hosts of a game session; the browser fills them in `main.tsx`, tests with fakes. */

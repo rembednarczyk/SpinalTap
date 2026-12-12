@@ -1,0 +1,1 @@
+Gra startuje z kaflami mapy wokół startu (12 z 16), resztę dociąga w trakcie gry; kafel, który nie przychodzi, gra zgłasza po kilku ponowieniach z rosnącym odstępem na ekranie ładowania z jego nazwą, ponowieniem i wyjściem do menu (ADR-0115 B3c6d3b).

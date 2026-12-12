@@ -64,7 +64,7 @@ export class LoadingController {
    * game or the load, which goes on to the renderer's stages). A tile that does not come, or a start that reads one
    * not in, stays on the screen naming the tiles, with a retry (`retry`), instead of a blank page.
    */
-  bringTiles(at: TilesAt, tiles: SessionTiles, start: () => void): void {
+  bringTiles(at: TilesAt, tiles: SessionTiles, start: () => void, stuck?: readonly string[]): void {
     const run = ++this.run;
     const { ui } = this.deps;
     this.active = true;
@@ -87,7 +87,16 @@ export class LoadingController {
         }
       }, failed);
     };
-    attempt();
+    if (stuck) failed(new Error(stuck.map((id) => `map tile ${id}`).join(", ")));
+    else attempt();
+  }
+
+  /**
+   * A tile round the player that would not come in the game (ADR-0115 B3c6d3b, U1 of v1643): the loading screen at once,
+   * naming it, with a retry (`retry`, which asks at once) and the way back to the title; the game on again once it is in.
+   */
+  stall(at: TilesAt, tiles: SessionTiles, stuck: readonly string[]): void {
+    this.bringTiles(at, tiles, () => this.finish(() => {}), stuck);
   }
 
   /** The player asks again for the tiles that did not come. */

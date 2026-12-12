@@ -3,7 +3,7 @@ import { EMPTY_INPUT, type SaveSnapshot } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
-import { MapTileStream, firstMapTiles, openMapTiles } from "@seki/sim/map-tiles";
+import { MapTileStream, TILE_RETRY_FRAMES, TILE_RETRY_LIMIT, firstMapTiles, openMapTiles } from "@seki/sim/map-tiles";
 import { METRO_STATIONS, metroStationSite, savedChunks } from "@seki/sim";
 import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
@@ -210,8 +210,7 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
   });
 
   /** A new game over the tiles opened round the start, its ghost reads noted. */
-  const overStart = async () => {
-    const port = diskPort();
+  const overStart = async (port = diskPort()) => {
     const held = await openMapTiles(port, START);
     const stream = new MapTileStream(held, port);
     const reads = noteGhostReads(held.registry);
@@ -278,5 +277,27 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     play(s);
     expect(reads).toEqual([]);
     expect(worldOf(s)).toEqual(world);
+  });
+
+  it("asks again for a tile that would not come in the game, ever later, then names it with the way to the title (U1)", async () => {
+    // B3c6d3b, U1 of v1643: 30 asks in 30 frames, and the game held without a word.
+    const down = diskPort({ tile: "9_0" });
+    let frame = 0;
+    const asks: number[] = [];
+    const { s, ui, reads } = await overStart({ ...down, load: (id, layer) => (id === "9_0" && layer === "chunks" && asks.push(frame), down.load(id, layer)) });
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = { x: QUAY.x, y: 0, z: QUAY.z };
+    for (; frame < 400; frame++) {
+      s.step(EMPTY_INPUT);
+      s.render(0);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    // Retry with Exponential Backoff: the waits double, and after the limit the game stops asking on its own.
+    expect(asks.slice(1).map((f, i) => f - asks[i]!)).toEqual([TILE_RETRY_FRAMES, 2 * TILE_RETRY_FRAMES, 4 * TILE_RETRY_FRAMES]);
+    expect(asks).toHaveLength(TILE_RETRY_LIMIT);
+    expect([s.screen, ui.getState().loading.failed]).toEqual(["loading", ["9_0"]]);
+    expect(reads).toEqual([]);
+    s.intents.quitToTitle();
+    expect(s.screen).toBe("title");
   });
 });
