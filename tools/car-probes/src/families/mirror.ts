@@ -6,7 +6,7 @@
  * `substep`s, as `driveCar` steps a car on its wheels); a step in a turn back onto the wheels is given as its first
  * substep.
  */
-import { type Case, CARS, DT, FLAT, type Family, type Metric, type Row, startCar, stateHash } from "../family.ts";
+import { type Case, CARS, DT, FLAT, type Family, type Headline, type Metric, type Row, startCar, stateHash } from "../family.ts";
 import type { CarGround, CarState, SimModules, VehicleModel } from "../sim-modules.ts";
 import { dipGround } from "./dips.ts";
 
@@ -110,11 +110,18 @@ const summary = (rows: readonly Row[]): Metric[] =>
     return [{ label: `${ground}: różnica po ${SECONDS} s / par > ${APART} / podkrok > ${FIRST}`, value: parts.join(" / ") }];
   });
 
+/** The pairs apart at the end past `APART`, and the pairs parted on the way past `FIRST` (all the grounds). */
+const headline = (rows: readonly Row[]): Headline[] => [
+  { label: `pary lustrzane z różnicą po ${SECONDS} s > ${APART}`, value: rows.filter((r) => (r.v.end as number) > APART).length },
+  { label: `pary lustrzane rozjechane w drodze > ${FIRST}`, value: rows.filter((r) => (r.v.firstSubstep as number) >= 0).length },
+];
+
 export const mirrorFamily: Family<MirrorCase> = {
   name: "mirror",
   cases,
   run,
   summary,
+  headline,
   // Apart at the end, parted only by rounding on the way (a difference past `FIRST` that stayed under `APART`), or mirrored.
   outcome: (r) => ((r.v.end as number) > APART ? "rozjazd" : (r.v.firstSubstep as number) >= 0 ? "zaokrąglenia" : "lustro"),
   shown: ["end", "firstSubstep"],
