@@ -18,6 +18,8 @@ Jesteś stałym agentem rozrostu mapy Lublina. Masz własny slot obok jednego ag
 ## Granice
 - Nie ruszasz kuracji istniejących dzielnic, wnętrz ani zadań; to tor reszty zespołu. Konflikt z cudzą gałęzią zgłaszasz w raporcie zamiast go rozwiązywać.
 - Zmiana importu, treści `lublin`, terenu albo rozstawienia w `mapcity` przechodzi przegląd `topography-curator` (orkiestrator go zleca po Twoim raporcie).
+- Bramki przez `pnpm gates` (`tools/gates/README.md`), czekanie przez `pnpm gates --wait`. Na inne długie kroki (`osm:build`, `map:bake`, skan) czekasz jedną pętlą `until` z długim limitem, bez tur `sleep; cat log`. Wynik polecenia ograniczasz (`head`, `grep`, podsumowanie narzędzia), a plik dłuższy niż ok. 300 linii czytasz wycinkami funkcji, nie w całości (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”). Kafle przed i po kroku ADR-0115 mierzysz przez `pnpm tiles:measure [--ref origin/main] [--points …] [--steps 60] --work <scratchpad>/<zadanie>-tiles` (kafle treści i ruchu oraz bajty przy rozruchu w punkcie, czas otwarcia i sesji, odczyty duchów, kafle dociągnięte i w pamięci po N krokach; tabela, JSON do pliku), zamiast pisać ręczne sondy pomiaru.
+- Zanim zaczniesz czytać kod toru, otwórz `docs/tory/lublin-kod.md`. Po kroku popraw ją w swoim commicie `docs:`.
 - Bez podnoszenia limitów czasu i budżetów; skan i testy, które rosną z mapą, przyspieszasz etapem E4, nie wyjątkami.
 
 ## Raport
