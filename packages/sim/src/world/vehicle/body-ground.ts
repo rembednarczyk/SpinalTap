@@ -292,8 +292,9 @@ const meeting = (body: Pose, level: Level, g: CarGround): V3[][] => {
 
 /**
  * The deepest a point of a body of `model` at `pose` goes under the ground (m), of its floor's and (with
- * `roof`) its roof's, as `groundContacts` reads them (G-1198, ADR-0120 D2: a turn's sweep, `righting.ts`).
- * Exact at or over 0; under it (clear of the ground), no more than that, and -Infinity with no point near it.
+ * `roof`) its roof's, the points `groundContacts` asks (`meeting`), those it passes by within `INSIDE`
+ * of their row's sides as well (G-1198, ADR-0120 D2: a turn's sweep, `righting.ts`). Exact at or over 0;
+ * under it (clear of the ground), no more than that, and -Infinity with no point near it.
  */
 export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround, roof = true): number => {
   const frame = frameOf(model, spec);
@@ -405,7 +406,7 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h
       if (Math.abs(group[0]!.x) < side && !ends.includes(z)) {
         if (Math.max(...group.map(deep)) <= Math.min(deep(v3(-side, y, z)), deep(v3(side, y, z))) + INSIDE) continue;
       }
-        const found = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
+      const found = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
       const contacts = opposed(body, found) ? (alongFace(car, g, found) ?? found) : found;
       const jn = pushOut(car, spec, contacts, h);
       scrape(contacts, jn);

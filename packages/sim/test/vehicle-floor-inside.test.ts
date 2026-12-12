@@ -82,3 +82,26 @@ describe("a bump under the floor of a car dropped onto it (ADR-0120 E1, G-1254)"
     expect(median(runs), `floor ${runs.map((d) => d.toFixed(3)).join(", ")} m`).toBeLessThanOrEqual(0.03);
   });
 });
+
+describe("a car dropped nose first onto level ground (ADR-0120 E1)", () => {
+  // Its front row lands across the ground at once, its points between its sides as deep as its sides'.
+  // `INSIDE` asked of the front, middle and back rows as well, its sides' points alone held its nose:
+  // its floor went 1.7-2.1 cm into the ground (median of three drops; 0.2-0.3 cm with them).
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s's floor goes no deeper than 1 cm into it", (model) => {
+    const spec = vehicleSpec(model);
+    const flat: CarGround = { heightAt: () => 0 };
+    const nose = { w: Math.cos(0.25), x: Math.sin(0.25), y: 0, z: 0 };
+    const runs = [1.5, 2, 2.5].map((drop) => {
+      const car = newCar(model, 0, drop, 0, 0);
+      for (const w of car.wheels) w.compression = staticSag(spec);
+      car.q = nose;
+      let deep = -1;
+      for (let i = 0; i < 120; i++) {
+        driveCar(car, HELD, flat, DT);
+        deep = Math.max(deep, floorUnder(model, spec, car, flat));
+      }
+      return deep;
+    });
+    expect(median(runs), `floor ${runs.map((d) => d.toFixed(3)).join(", ")} m`).toBeLessThanOrEqual(0.01);
+  });
+});

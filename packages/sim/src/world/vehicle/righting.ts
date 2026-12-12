@@ -4,7 +4,7 @@ import { SCRAPE, UPRIGHT, bodyUnder, floorUnder, rowsUnder } from "./body-ground
 import { driven } from "./drivetrain";
 import { FORWARD, type Quat, UP, type V3, dot, fromYaw, length, qmul, scale, slerp, toWorld, v3 } from "./frame";
 import { LEVEL, REACHES, type Spot, type Way, alongWall, planeAt, spotsIn } from "./righting-spots";
-import { type CarState, type Righting, isFront } from "./state";
+import { type CarState, type Righting, isFront, mountOf } from "./state";
 import type { CarGround } from "./car-ground";
 
 /*
@@ -240,7 +240,17 @@ const sweeps = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting, lay
  * body's: what fits under it (a kerb) does not reject the spot.
  */
 const standsAt = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting, whole: boolean): boolean => {
-  const pose = { pos: v3(car.pos.x + r.shift.x, r.ground + restHeight(spec) / r.n.y, car.pos.z + r.shift.z), q: r.to };
+  const at = v3(car.pos.x + r.shift.x, r.ground + restHeight(spec) / r.n.y, car.pos.z + r.shift.z);
+  // Down as far as the ground under its lowest wheel lies under the spot's plane, the ground's under its
+  // centre (G-1263 round 3): over a block, its wheels in the gaps round it, it came down onto the block on
+  // its floor and was turned again where it stood every 4.2 s. Never up: set on its wheels on four blocks
+  // round a gap, it stood on their tops until its throttle drove it off them onto its floor again.
+  let sink = 0;
+  for (let i = 0; i < 4; i++) {
+    const m = toWorld(r.to, mountOf(spec, i));
+    sink = Math.min(sink, g.heightAt(at.x + m.x, at.z + m.z, at.y + m.y) - (r.ground - (r.n.x * m.x + r.n.z * m.z) / r.n.y));
+  }
+  const pose = { pos: v3(at.x, at.y + sink, at.z), q: r.to };
   return (whole ? floorUnder(car.model, spec, pose, g) : rowsUnder(car.model, spec, pose, g)) <= FLOOR_CLEAR;
 };
 

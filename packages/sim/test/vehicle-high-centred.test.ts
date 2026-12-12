@@ -303,6 +303,33 @@ describe("a car on a field of 0.3 m blocks (G-1209 round 2)", () => {
     expect(median(runs.map((r) => r.turns)), told).toBe(1);
   });
 
+  // G-1263 round 3: blocks 0.4 m wide 1.2 m apart, driven on in an arc. Its spot's rest read from the plane
+  // under its centre, a block's top, the turn set it there with its wheels in the gaps round the block and
+  // its floor on it, and turned it again where it stood every 4.2 s (7 times in 30 s for the sedan).
+  it.each(["sedan", "hatchback", "datsun", "taxi"] as VehicleModel[])("a %s driven on a field of blocks 1.2 m apart is not turned again where it was turned", (model) => {
+    const cell = (v: number): boolean => Math.abs((((v % 1.2) + 1.2) % 1.2) - 0.6) < 0.2;
+    const runs = [
+      [0, 0],
+      [0.1, 0.1],
+      [0.4, 0.2],
+    ].map(([ox, oz]) => {
+      const g: CarGround = { heightAt: (x, z) => (cell(x + ox!) && cell(z + oz!) ? 0.3 : 0) };
+      const car = newCar(model, 0, 0, 0, 0);
+      for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
+      let again = 0;
+      let last: { x: number; z: number; i: number } | null = null;
+      for (let i = 0; i < 60 * 30; i++) {
+        const turning = car.righting !== undefined;
+        driveCar(car, { ...HELD, throttle: 0.6, steer: i < 60 * 15 ? 0.3 : -0.3 }, g, DT);
+        if (turning || !car.righting) continue;
+        if (last && i - last.i < 60 * 6 && Math.hypot(car.pos.x - last.x, car.pos.z - last.z) < 1) again++;
+        last = { x: car.pos.x, z: car.pos.z, i };
+      }
+      return again;
+    });
+    expect(median(runs), `turned again where it was turned: ${runs.join(", ")}`).toBe(0);
+  });
+
   it("a car nobody drives, beached on it, is not turned and falls asleep within 6 s (G-1263)", () => {
     const cell = (v: number): boolean => Math.abs((((v % 1.5) + 1.5) % 1.5) - 0.75) < 0.2;
     const g: CarGround = { heightAt: (x, z) => (cell(x) && cell(z) ? 0.3 : 0) };
