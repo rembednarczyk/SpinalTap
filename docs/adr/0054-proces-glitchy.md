@@ -64,6 +64,12 @@ Spec do oglądania miejsc z gry. Działa tylko z `SHOTS` (katalog) i `GLITCH_SPO
 8. CI i merge według `CLAUDE.md`. Czerwone CI to praca od razu: przyczyna, nie wyższy limit. Ponowienie zadania tylko raz i tylko po to, by potwierdzić przyczynę spoza PR.
 9. Zamknięcie w rejestrze, kontrola do skanu, jeśli rodzaj jest policzalny.
 
+### Zasady pracy z glitchami (przeniesione z `CLAUDE.md` 12.12, ADR-0121 (c))
+- Rejestr otwartych spraw: `docs/glitches.md`, naprawione w `docs/glitches-archiwum.md`; triage: umiejętność `glitch-triage`; zespół: `.claude/agents/` (`orchestrator` jako główny agent sesji, `glitch-hunter`, `glitch-fixer`, `feature-builder`, `change-verifier`).
+- Jedna zmiana, jedna gałąź i jeden PR; ryzykowne zmiany (symulacja, renderer, ruch, zapis) zawsze osobno.
+- Skan `tools/glitch-scan/test/glitch-scan.test.ts` znajduje znane rodzaje glitchy w całym mieście i porównuje ich miejsca z bazą `tools/glitch-scan/test/baseline/` (lista znanych miejsc, #493): każde nowe miejsce to czerwony test, nawet gdy suma spada. Poprawka usuwa miejsca z bazy (`pnpm scan:update`) w tym samym commicie; dodanie miejsca tylko świadomie (`GLITCH_BASELINE=accept`) z uzasadnieniem w commicie. `pnpm scan:diff origin/main report` pokazuje przybyłe i ubyłe. Nowy policzalny rodzaj dostaje kontrolę w skanie.
+- Poprawka glitcha: test pada bez niej i przechodzi z nią, jeden glitch na commit.
+
 ## Konsekwencje
 - Każda naprawiona klasa glitcha ma strażnika w CI. Regresja zatrzymuje merge zamiast wracać po cichu.
 - Druga para oczu kosztuje jednego agenta na poprawkę. Przy małych zmianach orkiestrator może połączyć weryfikację kilku poprawek z jednego obszaru w jeden przebieg.
