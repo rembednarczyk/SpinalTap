@@ -23,8 +23,8 @@ import type { PropLight } from "./prop-lamps";
 const POLE_DISTRICTS: ReadonlySet<string> = new Set(["targ", "doki"]);
 /** OSM `highway` values of side streets. */
 const SIDE_STREETS: ReadonlySet<string> = new Set(["residential", "living_street", "unclassified", "service", "pedestrian"]);
-/** A lamp further than this from every street lights none of them, metres. */
-const STREET_REACH = 25;
+/** A lamp further than this from every street lights none of them, metres (exported for the tiles' test, Z12'). */
+export const STREET_REACH = 25;
 /** Longest cable between two poles, metres. */
 export const CABLE_SPAN = 45;
 /** Heights of the pole's two crossarms and the reach of their ends (pole frame, metres). */
