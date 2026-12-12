@@ -4,7 +4,10 @@ import { lazyRecord } from "./lazy";
 import { MAP_CHUNKS } from "./lublin/sites";
 import { groundY } from "./lublin/terrain";
 import { WORLD_STREET_PROPS, streetChunksNear } from "./street-props";
-import { barriersNear } from "./world-barriers";
+import { barrierFooting, barriersNear, groundReads } from "./world-barriers";
+import { LAMP_HOST_BOX } from "./lamp-hosts";
+import { pointsOf } from "./barrier-room";
+import type { LublinChunkData } from "./lublin/types";
 
 /**
  * The lamps on the low walls' crowns (G-1122, `lamp-mounts.ts` in core): a lamp the map sets on a
@@ -43,6 +46,27 @@ const squareTo = (yaw: number, wall: number): number => wall + Math.round((yaw -
 /** How far off a lamp's foot a piece covering a sample of its pier stands at most (m): the thickest half of a wall, and of a pier, a little over. */
 export const LINE_REACH = Math.max(...Object.values(BARRIER_THICKNESS)) / 2 + Math.max(...[...LAMP_HOSTS].map(lampPierHalf)) + END + 0.01;
 
+/** A lamp's walls are those of the chunks within this of its foot (m), along either axis. */
+const FOOT_CHUNKS = 0.5;
+
+/** The longest extent of a barrier's line along either axis (m): a lamp lays a wall near its foot whole. */
+const longestLine = (chunks: readonly LublinChunkData[]): number =>
+  Math.max(0, ...chunks.flatMap((c) => (c.barriers ?? []).map((b) => {
+    const ps = pointsOf(b.line);
+    return Math.max(Math.max(...ps.map((p) => p.x)) - Math.min(...ps.map((p) => p.x)), Math.max(...ps.map((p) => p.z)) - Math.min(...ps.map((p) => p.z)));
+  })));
+
+/** How far off its chunk's bounds, along either axis, a lamp reads the walls (m): its foot within `LAMP_HOST_BOX` of it on a wall's axis, the chunks within `FOOT_CHUNKS` of the foot and their lines within `LINE_REACH` of it. */
+export const LAMP_WALLS = LAMP_HOST_BOX + Math.max(FOOT_CHUNKS, LINE_REACH);
+
+/**
+ * The chunks a chunk's lamps on the walls read (ADR-0115 B3c6d1e step 4; for the tests): a lamp stands in its chunk; the
+ * walls within `LAMP_WALLS` of it, each laid whole (`longestLine` past that), with the ground under their pieces
+ * (`barrierFooting`, `groundReads`). Before, a wall laid for a lamp tested its samples against the content round them:
+ * a neighbour's crowd's lanes whole, 316 m off the lamp's chunk.
+ */
+export const lampReads = (chunks: readonly LublinChunkData[], id: string): Set<string> => groundReads(chunks, id, LAMP_WALLS + longestLine(chunks) + barrierFooting(chunks));
+
 /** Samples a pier's length along its wall for the crowns under it. */
 const PIER_SAMPLES = 8;
 
@@ -69,7 +93,7 @@ const onWall = (item: StreetPropItem): StreetPropItem => {
   const [x, z] = [round3(at.x), round3(at.z)];
   // The walls whose line comes near the foot alone (ADR-0115 B3c6d1e step 3): a piece covering a sample of the pier lies
   // within `LINE_REACH` of it, so the others, which no sample meets, change no crown, and their chunks' walls are not laid.
-  const pieces = barriersNear(streetChunksNear({ minX: x, maxX: x, minZ: z, maxZ: z }, 0.5), x, z, LINE_REACH);
+  const pieces = barriersNear(streetChunksNear({ minX: x, maxX: x, minZ: z, maxZ: z }, FOOT_CHUNKS), x, z, LINE_REACH);
   const host = crownAt(pieces, x, z);
   if (host === null) return item;
   const { kind, material } = barrierLayout(host.piece.variant);

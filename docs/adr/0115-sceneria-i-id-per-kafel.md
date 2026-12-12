@@ -2945,10 +2945,11 @@ Pierścień treści po zmianie (kafle z 16): start 12 → 12, Nabrzeże 6 → 16
 1. (zrobione w B3c6d1e, niżej) teren: upiec geometrię i wysokości pokładów z właścicielem (`firstListing`, `makeDeck` z `rawHeight`), komórki szwów (`shaped(id).cell` sąsiadów), spadki pokładów i rampy stromych dróg, żeby teren chunka czytał tylko sąsiadów stykających się (cel: zasięg ≤ `ITEM_REACH` + `CONTEXT`);
 2. (zmierzone w B3c6d1e krok 2, niżej) auta zaparkowane (`parkedCarsOf`, łańcuchy dróg przez `chain-pieces`): same auta czytają tylko chunki stykające się z działką, zasięg łańcuchów wzorem `chainReach`; dalej sięgają tylko przez meble i sceny, czyli krok 3;
 3. (zrobione w B3c6d1e krok 3, niżej) meble element po elemencie, bloki scen upieczone, bariery per linia, latarnie przy stopie; `mapGameProps` bez zmian.
+4. (zrobione w B3c6d1e krok 4, niżej) cięcia barier upieczone (`barrier-cuts.generated.ts`), bariery i latarnie czytają swoje linie i teren pod nimi (wzory `barrierReads`, `lampReads`); dalej `mapGameProps` razem z miejscami i pasami tłumu.
 Po każdym kroku przelicza się `CONTENT_REACH` (`pnpm map:bake`). Na mniejszym zasięgu można też zamiast dociągania pokazywać tylko chunki z całym zasięgiem w kaflach.
 
 **Uwagi dla B3c6d3 i B3c8.**
-- B3c6d3 (rozruch z punktem, `prepare(at)`): wołać `openMapTiles(port, at)`. Pierwsze kafle to promień z `CONTENT_REACH` (przy Nabrzeżu 16 z 16, po kroku 3 12 z 16), a ruch to `wanted`. Ekran błędu ma nazywać kafel z błędu ducha.
+- B3c6d3 (rozruch z punktem, `prepare(at)`): wołać `openMapTiles(port, at)`. Pierwsze kafle to promień z `CONTENT_REACH` (przy Nabrzeżu 16 z 16, po kroku 3 12 z 16, po kroku 4 9 z 16), a ruch to `wanted`. Ekran błędu ma nazywać kafel z błędu ducha.
 - B3c8 (zwalnianie kafli): `toLeave` uwzględnia już zasięg treści, więc nie zwolni kafla czytanego przez kafel trzymany. Przy zwalnianiu trzeba unieważnić pamięć leniwą zbudowaną nad kaflem (`lazy`, `perChunk`), też w kaflach, które go czytały (wiersze `CONTENT_REACH` odwrotnie).
 
 #### Wykonanie (B3c6d1e, 11.12)
@@ -3233,6 +3234,94 @@ Wynik: z czterech punktów dzielnic wszystkie siedem jest rysowanych, z Nabrzeż
 - Pozostały zasięg chunka niesie teren liczony w całości (`groundY` stykającego się chunka) i działka sąsiada w całości (bariery przez `byParkedCar`). Kolejne zawężenie to teren per komórka albo upieczone wysokości mebli, nie meble.
 - B3c6d3 (`prepare(at)`): pierwsze kafle przy Nabrzeżu to dziś 12 z 16.
 - B3c8 (zwalnianie kafli): do unieważnienia razem z kaflem i z kaflami, które go czytały, dochodzą nowe pamięci: w `chunkStreetProps` siatki elementów `cells`, `chunkOf` i pamięci per element (`clear`, `kept`, `piece`, `whole`); w `furniture-index.ts` komórki per chunk; w `world-barriers.ts` `LAID` per linia; w `barrier-room.ts` komórki śladów i drzwi. Pamięć per element trzyma obiekty surowych wierszy jako klucze, więc kafel wczytany ponownie da nowe klucze, a stare trzeba zwolnić, żeby nie rosła pamięć.
+
+#### Wykonanie (B3c6d1e krok 4, 11.12)
+Brief B3c6d1e krok 4: bariery i latarnie chunka czytają tylko to, co leży w zasięgu liczonym wzorem z danych; warunki kuratora Z11b', Z12 i Z3' z k1632, bez regresji Z11, Z11a i Z11c. Wynik gry nad całym miastem równy main co do bitu. `mapGameProps` zostaje na następny krok (niżej, uwagi).
+
+**Co trzymało zasięg.** Sonda kafli (`b3c6d1e4/probe/p-tiles`, odczyt przypisany do kafla i do ścieżki modułu, który go zrobił) na stanie main: bariera tnie się wokół rzeczy na ulicy, a `barrierBlocked` dla każdej próbki linii (co 0,25 m) pytał o pasy tłumu i miejsca tłumu (`bySpot`) całego sąsiedniego chunka oraz o auta całej sąsiedniej działki (`byParkedCar`). Latarnia na murku czytała tę samą drogę: `barriersNear` kładzie linię w całości, a linia liczyła swoje cięcia. Stąd 449 m barier i 316 m latarni po kroku 3.
+
+**Cięcia barier upieczone.** Maska każdej linii (która próbka jest wolna) jest tablicą `lublin/barrier-cuts.generated.ts`: na linię `[liczba próbek, indeksy zmian…]`, start wolny (503 linie, 93 otwarcia, 45 009 próbek, 448 zmian, 6,1 kB źródła). `pnpm map:bake` ją pisze z treści (`barrierCuts(b)`, ta sama droga co w grze przedtem), a gra (`clearOf`) czyta wiersz, gdy liczba próbek się zgadza; inaczej liczy jak przedtem (przestarzała tablica nie psuje gry, tylko przywraca dawny zasięg, a test równości jest czerwony). Otwarcia (`!clearOfGame(p, 0.2)`) idą tą samą tablicą. Po zmianie bariera czyta tylko punkty swojej linii i teren pod nimi (`groundY`), a latarnia linie w `LINE_REACH` od stopy i ich teren.
+
+**Pomiar przed i po.** Sonda `p-reach` jak w kroku 3 (każdy chunk sam w świeżym grafie modułów, szpiedzy na pozostałych chunkach, rozgrzane miejsca gry i teren), main e5f324e5 i HEAD eb22f986. Odległość od pudełka chunka (najdalej, mediana, chunki czytane) i od pudełka działki.
+
+| czytelnik | przed: od chunka | przed: od działki | po: od chunka | po: od działki |
+|---|---|---|---|---|
+| bariery (`WORLD_BARRIERS`) | 449 m, mediana 237 m, do 14 chunków | 449 m | 210 m, mediana 0 m, do 6 chunków | 210 m |
+| latarnie (`STREET_PROPS_ON_WALLS`) | 316 m, do 14 chunków | 316 m | 220 m, do 8 chunków | 220 m |
+| meble (`WORLD_STREET_PROPS`) | 220 m, do 8 chunków | 220 m | 220 m, do 8 chunków | 220 m |
+| `gamePropsOf` | 150 m | 0 m | 150 m | 0 m |
+| ulica chunka | 449 m, mediana 237 m | 449 m | 290 m, mediana 110 m | 220 m |
+| auta zaparkowane | 290 m | 220 m | 290 m | 220 m |
+| tłum | 264 m | 264 m | 264 m | 264 m |
+| wszystko chunka (`things`) | 449 m, do 15 chunków | 449 m | 440 m, do 14 chunków | 440 m |
+
+Bez rozgrzania (pierwsze odczyty miejsc gry) przed: bariery 620 m (do 16 chunków), latarnie 316 m, `gamePropsOf` 370 m od chunka i 221 m od działki; po: bariery 220 m (do 8 chunków), latarnie 220 m, `gamePropsOf` bez zmian. Logi: `b3c6d1e4/probe/reach-{before,after}-p{0,1}.txt`.
+
+Co niesie zasięg po zmianie:
+- bariery, 210 m, i latarnie, 220 m: teren chunka pod punktem liczony w całości (`groundY`, krok 1), czyli drugi skok przez teren; latarnie dodatkowo meble przy stopie (20 m);
+- wszystko chunka, 440 m: miejsca tłumu (`crowd-spots.ts` przez `barrier-room.ts`) i miejsca aktywności, nie bariery ani latarnie.
+
+**Wzory zasięgu (Z11b').** W `world-barriers.ts` i `lamps-on-walls.ts`, tylko dla testów (gra czyta po liniach):
+- `groundReads(chunki, id, d)`: chunki w `d` od chunka, a od każdego z nich chunki w `terrainReach` + `POINT_CELL` (teren chunka pod punktem liczony w całości czyta stykające się chunki, krok 1; pomosty w komórce 16 m). Zbiór, nie skalar: pierwsza wersja skalarna (`overhang` + `RETAINED_SIDE` + `POINT_CELL` + `terrainReach`, 104 m) przegrała z danymi, bo teren chunka przy linii czyta drugi skok (150–220 m);
+- bariery: `barrierReads` = `groundReads(…, barrierFooting)`, gdzie `barrierFooting` = najdalej wystający punkt linii poza swój chunk (`lineOverhang`, z danych: 0,01 m) + `RETAINED_SIDE` (grubość muru oporowego, z tabeli barier);
+- latarnie: `lampReads` = `groundReads(…, LAMP_WALLS + najdłuższa linia + barrierFooting)`, gdzie `LAMP_WALLS` = `LAMP_HOST_BOX` (pudełko gospodarza w `lampHostIn`: `FURNITURE_ROOM` + `LAMP_REACH` + 0,5) + max(`FOOT_CHUNKS`, `LINE_REACH`). Najdłuższa linia wchodzi, bo `barriersNear` kładzie linię w całości.
+
+Człony to stałe reguł albo maksima z danych, żaden nie jest dobrany pod test.
+
+**Testy.**
+- `barriers.test.ts` (Z11b'): wzór (`lineOverhang` < 2 cm; linia wysunięta o 30 m poszerza stopę o 30 m; `barrierReads` równy zbiorowi policzonemu wprost) i per chunk z barierami: `WORLD_BARRIERS[id]` liczone samo w świeżym grafie jest równe miastu, a Proxy na pozostałych chunkach i wierszach rekwizytów (jak Z11c) notuje tylko chunki z `barrierReads`.
+- `lamps-on-walls.test.ts`: per chunk z gospodarzem latarni (stare-miasto-1-1 i podzamcze-1-0; test pilnuje, że schody `STEPS_CHUNK` są wśród nich) latarnie same równe miastu, odczyty w `lampReads`, odczyty barier w `LAMP_WALLS`.
+- `baked-terrain.test.ts`: tablica cięć równa treści (w trybie zapisu pisze ją), oraz pieczenie z treści, nie z tablicy (`vi.doMock` tablicy z każdą zmianą przesuniętą o 1: świeże `barrierCuts` równe prawdziwym, a świeże `WORLD_BARRIERS` różne, czyli gra czyta tablicę).
+- `map-reach-readers.test.ts` w engine (Z12): kontekst renderera `RENDER_CONTEXT` = max(`LANDMARK_CONTEXT`, `SPAN_MAX`, `AT_SLACK`), dziś równy `LANDMARK_CONTEXT` (70 m). Każdy chunk w tym zasięgu od chunka kafla ma swój kafel w wierszu `CONTENT_REACH` (0 braków), a wiersz krakowskie-0-0 bez kafla krakowskie-1-0 daje dokładnie jeden brak. `tiles.ts` eksportuje `CONTENT_REACH` przez `@seki/sim/map-tiles`.
+- `tile-registry.test.ts` (Z3'): dwa nowe punkty listy zabytków, na których pierścień zmalał: zachodnia krawędź nabrzeża (2300, 100), Brama Krakowska i Wieża Trynitarska poza zasięgiem wzroku, reszta rysowana; południe nabrzeża (2650, 100), Kaplica rysowana, zamek i Donżon w sylwetce, reszta poza zasięgiem. Zmieniony test B3c6d1d „lets them go only with the last tile reading them” (cudzy, z B3c6d1d): 0_0 nie czyta już 2_1, więc „trzy więcej” zamiast „sześciu”, z zachodu odchodzą 2_1, 3_1, 2_2, 3_2 i kafle nabrzeża, a 2_0 zostaje (czyta je 0_0). Mutacja z main dla tego testu (rejestr bez `CONTENT_REACH` w `wanted`) dalej czerwieni 2 testy, w tym zmieniony.
+- `traffic-asked.test.ts` (W5b, cudzy, B3c5c3, zmieniony): zbierał punkty, w których bariery pytają o pasy ruchu, przy kładzeniu barier; teraz gra przy kładzeniu nie pyta (15 067 punktów zamiast ponad 40 000), więc test bierze punkty z `barrierCuts` (pieczenie i gra przy braku w tablicy). Mutacja z main (pierścień ruchu bez sąsiadów, `TrafficRing.nextTo`) dalej czerwona.
+- `table-inputs.test.ts`: `bake-fixpoint.sh` pilnuje tablicy cięć (pieczenie do punktu stałego obejmuje ją, bo cięcia zależą od bloków scen i mebli).
+- Fixture `content-reach.ts` nie czyta już `bySpot` przy każdej rzeczy: czytały go tylko cięcia barier, teraz upieczone (grep: `bySpot` w grze tylko w `barrierBlocked`).
+
+Mutacje (`b3c6d1e4/mut/`):
+- czerwone:
+  - gra pomija tablicę cięć (liczy jak przedtem): 14 testów barier, latarnie podzamcze-1-0, 7 wierszy `CONTENT_REACH`;
+  - latarnia z `FOOT_CHUNKS` = 300: 2 testy latarni;
+  - pieczenie czyta własną tablicę: test „bakes from the content alone”;
+  - jedna zmiana w tablicy przesunięta o próbkę: test tablicy i test pieczenia;
+  - rejestr bez `CONTENT_REACH` (mutacja z main): 2 testy;
+  - wiersz -1_-1 bez 0_-1: oba testy Z12;
+  - pierścień bez kafla 2_-1: 5 testów, w tym zachodnia krawędź nabrzeża;
+- zielone, z powodem:
+  - `groundReads` bez członu terenu: czerwony tylko test wzoru. Testy chunka samego zostają zielone, bo chunki z barierami stykają się albo leżą co najmniej 20 m od siebie, a drugi skok terenu to sąsiad sąsiada; wzór jest warunkiem wystarczającym, dane go nie wyczerpują;
+  - zmiana tablicy o próbkę nie czerwieni „leaves no piece where the game needs the way clear”: przesunięcie jest zachowawcze, test pilnuje drogi, nie równości (równości pilnuje test tablicy).
+
+**Równość z main.** Sonda `b3c6d1e4/equal` (źródła main a30c8a13, w `src` równe e5f324e5, obok HEAD; po ostatniej zmianie kodu powtórzona na eb22f986): per chunk meble, bariery, latarnie, `gamePropsOf` i auta równe; każdy chunk sam (23 z 23) i trzy kolejności równe; ulice, rekwizyty, tłum, `PARKED_CARS`, `GAME_PROPS` równe; świat po `setup` i po 1200 krokach w 7 punktach (start, Nabrzeże, Stare Miasto, Podzamcze, odcinek nabrzeża, Krakowskie, schody Starego Miasta) równy (`stateHash`).
+
+**`CONTENT_REACH` i pierścień (Z3').** Po `pnpm map:bake` tablica zmalała ze 101 do 83 par:
+
+| kafel | po kroku 3 | po kroku 4 |
+|---|---|---|
+| -1_-1, 0_-1, 1_-1 | 7, 8, 9 | 5, 7, 8 |
+| -1_0, 0_0, 1_0 | 5, 8, 9 | 5, 7, 8 |
+| 2_-1, 2_0 | 9, 11 | 7, 7 |
+| 2_1, 3_1, 2_2, 3_2 | 7, 7, 5, 4 | 7, 4, 3, 3 |
+| nabrzeże (4 kafle) | 3 każdy | 3 każdy |
+
+Odpadły pary dalekie (kafle: Krakowskie -1_-1 do 1_0, Stare Miasto 2_-1 i 2_0, Podzamcze 2_1 do 3_2, nabrzeże 9_0 do 10_1):
+- zachodnie Krakowskie (-1_-1, -1_0) i Stare Miasto nie czytają się nawzajem;
+- Krakowskie nie czyta Podzamcza poza 2_1 (0_-1 i 0_0 bez 2_1, 1_-1 i 1_0 bez 3_1);
+- Podzamcze 3_1, 2_2, 3_2 nie czyta Krakowskiego ani Starego Miasta poza 2_0 i 2_1, a 2_0 nie czyta 2_2 i 3_2.
+
+Pierścień w sześciu punktach kroku 3: start 12, `QUAY` 4, Krakowskie 12, Stare Miasto 12, Podzamcze 16 bez zmian, Nabrzeże 12 → 9 (odchodzą 1_-1, 1_0, 2_-1). Przegląd mapy co 50 m: pierścień maleje tylko przy nabrzeżu ((2300, 100) i (2300, 250) 16 → 14, 53 punkty jak (2300, 450) 12 → 9, (2650, 100) 12 → 9) i te punkty pokrywa Z3'. Sonda krawędzi kuratora (`topo-k1632-edge.py`, siatka 10 m, chunki rysowane do 1564 m, słupy 26 m i zabytki 70 m) na nowej tablicy: 0 odczytów renderera z kafla spoza pierścienia; sonda wierszy (`topo-k1632-nbr.py`): 0 braków w 26, 70 i 150 m.
+
+**Paczka i skan.** `settings` 3488,61 kB → 3494,62 kB (gzip 1085,60 → 1088,40 kB): tablica cięć. `main` bez zmian (987,18 kB). Skan miasta 78 s (79 s w kroku 3), bez nowych miejsc (4809 → 4809, lamp-beside-deck 1 jak na main, G-507); orto 0, teren 0, pomosty 19 bez zmian; `tables:check` 67 tablic zgodnych.
+
+**Wzorce i różnice.**
+- Pieczenie z testem równości (Make, Ninja: wynik budowania jako plik): cięcia jak teren, bloki scen i `CONTENT_REACH`. Różnica: przestarzałą tablicę wykrywa test w CI, a gra przy niezgodnej liczbie próbek liczy sama, jak Derived Data Cache w Unrealu (brak w pamięci podręcznej to obliczenie, nie błąd). Różnica wobec DDC: klucz to liczba próbek linii, nie skrót wejść, więc zmiana treści przy tej samej długości linii daje starą maskę aż do `pnpm map:bake`; pilnuje tego test tablicy i `tables:check`.
+- Unreal World Partition (HLOD pieczone offline, zależności komórki ładowane z nią): odczyt drogi kosztownej w czasie gry przeniesiony do pieczenia, więc komórka trzyma mniej sąsiadów. Różnica: zależności nadal pieczone z odczytów (`CONTENT_REACH`), nie deklarowane.
+- Spatial Partition (Nystrom): bez zmian z kroku 3, latarnia pyta `barriersNear` w swoim pudełku.
+- Lazy Load i Virtual Proxy (PoEAA, GoF): linia kładziona przy pierwszym pytaniu, teraz z maską z tablicy zamiast z testu z grą.
+
+**Uwagi dla kolejnych kroków.**
+- `mapGameProps` nie trzyma samodzielnie żadnego kafla: te same kafle trzymają miejsca i pasy tłumu (`crowd-spots.ts`, `crowd-seats.ts`) i teren drugim skokiem. Zawężenie samego `mapGameProps` nie zmniejsza pierścienia, więc następny krok to `mapGameProps` (rekwizyty sceny per chunk albo upieczone jak bloki) razem z tłumem.
+- B3c6d3 (`prepare(at)`): pierwsze kafle przy Nabrzeżu to dziś 9, na zachodniej krawędzi nabrzeża 14 z 16.
+- B3c8 (zwalnianie kafli): `LAID` w `world-barriers.ts` dalej per obiekt linii; tablica `BARRIER_CUTS` jest statyczna (część paczki, nie kafla), więc nie ma czego zwalniać, ale wiersz kafla wczytany ponownie musi trafić na ten sam indeks linii w chunku (klucz to id chunka i indeks). Pozostałe pamięci z kroku 3 bez zmian.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.

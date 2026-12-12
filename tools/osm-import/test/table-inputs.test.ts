@@ -193,4 +193,9 @@ describe("tools/bake-fixpoint.sh", () => {
     const watched = readFileSync(join(REPO, "tools/bake-fixpoint.sh"), "utf8").split("\n").find((l) => l.startsWith("watched=(")) ?? "";
     expect(watched).toContain("packages/sim/src/content/scene-blocks.generated.ts");
   });
+
+  it("bakes again when a round rewrote the barriers' cuts the content's reach is counted with (ADR-0115 B3c6d1e step 4)", () => {
+    const watched = readFileSync(join(REPO, "tools/bake-fixpoint.sh"), "utf8").split("\n").find((l) => l.startsWith("watched=(")) ?? "";
+    expect(watched).toContain("packages/sim/src/content/lublin/barrier-cuts.generated.ts");
+  });
 });

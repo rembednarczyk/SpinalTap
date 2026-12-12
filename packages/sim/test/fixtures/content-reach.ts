@@ -4,7 +4,6 @@ import { type LublinTables, setLublinTables } from "../../src/content/lublin/til
 import type * as WorldMap from "../../src/content/world-map";
 import type * as Crowd from "../../src/content/crowd";
 import type * as Activity from "../../src/content/activity-spots";
-import type * as BarrierRoom from "../../src/content/barrier-room";
 import type * as StreetProps from "../../src/content/street-props";
 import type * as Terrain from "../../src/content/lublin/terrain";
 import { INDEX } from "./tile-registry";
@@ -14,9 +13,10 @@ import { INDEX } from "./tile-registry";
  * own over the city's tables, each chunk of another tile notes a read of anything past its id, district and bounds (the
  * `map` layer's part, held for the whole city), and so does its row of the furniture, both answering as the city; then
  * the content of each chunk of the tile is asked for whole: its props, street, rooms, terrain and decks, its crowd's
- * spots and lanes and share, its passers-by's spots, the ground over it every `STEP` m, and the readers at each thing on
- * it (`bySpot`, `clearOfGame`, `groundY`). The tiles read, in the index's order, the tile's own left out. Pattern: a
- * build system's recorded dependencies (the depfiles of Make and Ninja: what a step read, written as it ran).
+ * spots and lanes and share, its passers-by's spots, the ground over it every `STEP` m, and the game's readers at each
+ * thing on it (`clearOfGame`, `groundY`). `bySpot` is not among them (ADR-0115 B3c6d1e step 4): only the barriers' cuts
+ * read it, and those are baked (`barrier-cuts.generated.ts`). The tiles read, in the index's order, the tile's own left
+ * out. Pattern: a build system's recorded dependencies (the depfiles of Make and Ninja: what a step read, written as it ran).
  */
 
 const INDEX_KEYS = new Set(["id", "district", "bounds"]);
@@ -58,7 +58,6 @@ export const contentReads = async (city: LublinTables, tile: MapTileEntry): Prom
     const { WORLD_CHUNKS } = (await import("../../src/content/world-map")) as typeof WorldMap;
     const crowd = (await import("../../src/content/crowd")) as typeof Crowd;
     const { activitySpotsOf } = (await import("../../src/content/activity-spots")) as typeof Activity;
-    const { bySpot } = (await import("../../src/content/barrier-room")) as typeof BarrierRoom;
     const { clearOfGame } = (await import("../../src/content/street-props")) as typeof StreetProps;
     const { groundY } = (await import("../../src/content/lublin/terrain")) as typeof Terrain;
     for (const { id } of tile.chunks) {
@@ -66,7 +65,7 @@ export const contentReads = async (city: LublinTables, tile: MapTileEntry): Prom
       const b = c.bounds;
       void [c.terrain, c.decks, crowd.crowdSpotsOf(id), crowd.crowdLanesOf(id), crowd.CROWD_CHUNKS[id], activitySpotsOf(id)];
       for (let x = b.minX + STEP / 2; x < b.maxX; x += STEP) for (let z = b.minZ + STEP / 2; z < b.maxZ; z += STEP) groundY(x, z);
-      for (const { center: p } of [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])]) void [bySpot(p.x, p.z, 0.6), clearOfGame(p.x, p.z, 0.6), groundY(p.x, p.z)];
+      for (const { center: p } of [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])]) void [clearOfGame(p.x, p.z, 0.6), groundY(p.x, p.z)];
     }
   } finally {
     setLublinTables(city);

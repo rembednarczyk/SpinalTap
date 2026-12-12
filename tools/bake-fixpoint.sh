@@ -20,7 +20,9 @@ props="${BAKE_PROPS:-bash $root/tools/heavy.sh pnpm -s osm:props >/dev/null}"
 bake="${BAKE_MAP:-bash $root/tools/heavy.sh pnpm -s map:bake >/dev/null}"
 # Bloki scen (scene-blocks.generated.ts, B3c6d1e krok 3) też: map:bake liczy przewieszkę tłumu (crowd-reach) z bloków
 # wczytanych przed przebiegiem, więc gdy przebieg przepisał bloki, następna runda przelicza przewieszkę z nowych.
-watched=(packages/sim/src/content/lublin/construction.generated.ts packages/sim/src/content/lublin/terrain-bake.generated.ts packages/sim/src/content/scene-blocks.generated.ts)
+# Cięcia barier (barrier-cuts.generated.ts, B3c6d1e krok 4) też: bariery gry czytają je z tablicy wczytanej przed
+# przebiegiem, więc tablice z nich liczone (kafle czytane przez treść, CONTENT_REACH) przelicza następna runda.
+watched=(packages/sim/src/content/lublin/construction.generated.ts packages/sim/src/content/lublin/terrain-bake.generated.ts packages/sim/src/content/scene-blocks.generated.ts packages/sim/src/content/lublin/barrier-cuts.generated.ts)
 ROUNDS=2
 
 digest() { for f in "${watched[@]}"; do if [ -f "$root/$f" ]; then sha1sum <"$root/$f"; else echo "-"; fi; done; }
