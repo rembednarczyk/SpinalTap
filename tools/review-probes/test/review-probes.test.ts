@@ -5,6 +5,7 @@ import type { MapTileIndex } from "../../../packages/core/src/ports/map-tile-por
 import { MAP_REACH } from "../../../packages/sim/src/content/lublin/map-chunks.ts";
 import { LANDMARK_CONTEXT } from "../../../packages/engine/src/renderer/mapcity/landmarks/match.ts";
 import { AT_SLACK } from "../../../packages/engine/src/renderer/mapcity/map-reach.ts";
+import { RENDER_CONTEXT, RENDER_READERS } from "../../../packages/engine/src/renderer/mapcity/render-readers.ts";
 import { REPO } from "../../osm-import/src/paths.ts";
 import { reachDifferences, reachReport } from "../src/reach-diff.ts";
 import { type ProbeRun, type Records, cellRecords, chunkRecords, chunksAt, parsePoints } from "../src/reach-probe.ts";
@@ -116,9 +117,13 @@ describe("ring:edge", () => {
   it("reads round a chunk what MAP_REACH gives the renderer's readers, with the readers' reaches from the engine", () => {
     const index = readIndex();
     const grid = ringGroups(index, 50, []);
-    const rs = renderReaders(REPO);
+    const rs = renderReaders();
     expect(rs.find((r) => r.name === "zabytki")!.reach).toBe(LANDMARK_CONTEXT);
     expect(rs.find((r) => r.name === "słupy")!.reach).toBe(25 + 2 * AT_SLACK);
+    // The tool reads no less than the engine (U2 of k1639 and v1639): each of the engine's readers, at its reach or more.
+    expect(rs.length).toBe(Object.keys(RENDER_READERS).length);
+    expect(Object.values(RENDER_READERS).filter((reach) => !rs.some((r) => r.reach >= reach))).toEqual([]);
+    expect([rs[0]!.name, rs[0]!.reach]).toEqual(["pamięć", RENDER_CONTEXT]);
     for (const r of rs) for (const [c, read] of chunkReads(grid.chunks, r.reach)) expect(read.map((k) => k.id).sort(), `${r.name} ${c.id}`).toEqual(MAP_REACH.near(c.bounds, r.reach).map((k) => k.id).sort());
     expect(parseContentReach(readFileSync(join(REPO, "packages/sim/src/content/lublin/content-reach.generated.ts"), "utf8"))).toEqual(CONTENT_REACH);
   });
@@ -126,7 +131,7 @@ describe("ring:edge", () => {
   it("holds every read on the map, and misses one with a row without a tile its chunks touch", () => {
     const index = readIndex();
     const grid = ringGroups(index, 50, parsePoints("START,KRAKOWSKIE"));
-    const rs = renderReaders(REPO);
+    const rs = renderReaders();
     expect(ringMisses(index, grid, CONTENT_REACH, rs)).toEqual([]);
     expect(firstMissingReach(index, grid, CONTENT_REACH)).toBeGreaterThan(Math.max(...rs.map((r) => r.reach)));
     const cut = { ...CONTENT_REACH, "-1_-1": CONTENT_REACH["-1_-1"]!.filter((t) => t !== "0_-1") };
