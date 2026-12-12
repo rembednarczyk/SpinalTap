@@ -51,6 +51,12 @@ export const easeControls = (car: CarState, input: InputFrame | DriveInput | nul
   c.handbrake = f.jump === true;
 };
 
+/**
+ * The middle of an axle in the body's frame, between its two mounts: where the downforce acts. At one
+ * wheel's mount (the left, as before G-1232) it rolled every car to its left as it went faster.
+ */
+const axleOf = (spec: VehicleSpec, front: boolean): V3 => v3(0, 0, mountOf(spec, front ? 0 : 2).z);
+
 /** Aerodynamic drag against the velocity and downforce at the axles (ADR-0097 §2.5). */
 const aeroForces = (car: CarState, spec: VehicleSpec): { at: V3; force: V3 }[] => {
   const v = length(car.vel);
@@ -59,8 +65,8 @@ const aeroForces = (car: CarState, spec: VehicleSpec): { at: V3; force: V3 }[] =
   const q = 0.5 * AIR * v * v;
   return [
     { at: car.pos, force: drag },
-    { at: add(car.pos, toWorld(car.q, mountOf(spec, 0))), force: scale(down, q * spec.aero.front) },
-    { at: add(car.pos, toWorld(car.q, mountOf(spec, 2))), force: scale(down, q * spec.aero.rear) },
+    { at: add(car.pos, toWorld(car.q, axleOf(spec, true))), force: scale(down, q * spec.aero.front) },
+    { at: add(car.pos, toWorld(car.q, axleOf(spec, false))), force: scale(down, q * spec.aero.rear) },
   ];
 };
 
