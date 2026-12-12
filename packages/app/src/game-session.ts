@@ -8,7 +8,7 @@ import {
   type SaveSnapshot,
 } from "@seki/core";
 import { NarrativeRuntime } from "@seki/narrative";
-import { RenderSync, Simulation, WORLD_SCENERY_CATALOG } from "@seki/sim";
+import { PLAYER_SPAWN, RenderSync, Simulation, WORLD_SCENERY_CATALOG } from "@seki/sim";
 import { type Screen, type UiIntents, patchUi } from "@seki/ui";
 import { type Controllers, createControllers } from "./controllers/compose";
 import { LoadingController } from "./controllers/loading-controller";
@@ -70,12 +70,14 @@ export class GameSession {
     });
     // Lublin's terrain, surfaces, buildings and furniture are drawn by chunk in two rings round the player (ADR-0045, ADR-0115).
     const renderSync = new RenderSync(deps.render, deps.scenery === false ? [] : WORLD_SCENERY_CATALOG);
-    const initial = Simulation.create({ seed: deps.seed(), bus: this.bus, crowd: deps.crowd ?? "off", traffic: deps.traffic ?? deps.crowd ?? "off" });
+    const create = () => Simulation.create({ seed: deps.seed(), bus: this.bus, crowd: deps.crowd ?? "off", traffic: deps.traffic ?? deps.crowd ?? "off" });
+    // Behind the title, at the new game's start; made when first asked for if the tiles round it are not in (ADR-0115 B3c6d3).
+    const initial = !deps.tiles || deps.tiles.ready(PLAYER_SPAWN.position) ? create() : create;
     // The whole city (ADR-0045): Lublin's streets, buildings and names under the game's decks and links (ADR-0021).
     patchUi(deps.ui, { map: buildCityMap() });
     const controllers = () => this.c;
     const view = (this.view = new SessionScreen({ ui: deps.ui, controllers }));
-    this.loop = new SessionLoop({ ui: deps.ui, renderSync, sim: () => this.flow.sim, controllers, screen: view });
+    this.loop = new SessionLoop({ ui: deps.ui, renderSync, sim: () => this.flow.sim, controllers, screen: view, ...(deps.tiles ? { tiles: deps.tiles } : {}) });
     // The loading screen in front of a new game and a load (ADR-0057).
     const loading = new LoadingController({ render: deps.render, ui: deps.ui, setScreen: (screen) => view.set(screen) });
     const render = (alpha: number) => this.loop.render(alpha);

@@ -9,10 +9,15 @@ import type { MapMetroVm } from "./metro-vm";
 /** `loading`: the start of a game, while the renderer prepares it (ADR-0057). */
 export type Screen = "title" | "loading" | "playing" | "paused" | "dead";
 
+/** A stage of the loading screen: the map's tiles round the start (ADR-0115 B3c6d3), then the renderer's (ADR-0057). */
+export type LoadingStage = "tiles" | PrepareStage;
+
 /** The loading screen's bar (ADR-0057): the share done, 0..1, and the stage under way. */
 export interface LoadingVm {
   readonly progress: number;
-  readonly stage: PrepareStage | null;
+  readonly stage: LoadingStage | null;
+  /** The map's tiles that did not load (ADR-0115 B3c6d3): the screen names them and offers to try again. */
+  readonly failed?: readonly string[];
 }
 
 export const NO_LOADING: LoadingVm = { progress: 0, stage: null };

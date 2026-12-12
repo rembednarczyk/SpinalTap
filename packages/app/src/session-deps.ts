@@ -10,6 +10,28 @@ import type { SettingsHost } from "./controllers/settings-controller";
 export type { HintsHost } from "./controllers/hint-sync";
 export type { SettingsHost } from "./controllers/settings-controller";
 
+/** A point of the plan where the game wants the map's tiles. */
+export interface TilesAt {
+  readonly x: number;
+  readonly z: number;
+  /** The chunks a start there counts besides, whose tiles it wants too: a save's sleepers (`savedChunks`). */
+  readonly chunks?: readonly string[];
+}
+
+/**
+ * The map's tiles streamed round the player (ADR-0115 B3c6d3; the browser's `MapTileStream` over the tiles `boot.ts`
+ * opened round its boot point): a start or a load waits behind the loading screen until the tiles round it are in
+ * (`bring`), and the game asks for those round the player every frame (`pump`) and steps only while they are in
+ * (`ready`).
+ */
+export interface SessionTiles {
+  ready(at: TilesAt): boolean;
+  /** Whether the content round `at` is in (the tile under it with the tiles its content reads): its places are the city's to read. */
+  holds(at: TilesAt): boolean;
+  pump(at: TilesAt): void;
+  bring(at: TilesAt): Promise<void>;
+}
+
 /** Ports and hosts of a game session; the browser fills them in `main.tsx`, tests with fakes. */
 export interface GameSessionDeps {
   readonly render: RenderPort;
@@ -56,4 +78,6 @@ export interface GameSessionDeps {
    * without it such work ends in the frame it starts, as a test stepping the session wants.
    */
   readonly workClock?: ClockPort;
+  /** The map's tiles round the player (ADR-0115 B3c6d3); without it the whole city is in from the start (tests, tools). */
+  readonly tiles?: SessionTiles;
 }

@@ -4,16 +4,23 @@
  * so neither loads the other.
  *
  * Lublin's map tiles come first (ADR-0114 E1a): the city's data is out of the JS bundle, fetched
- * from `map/` and installed before any module of the city loads. E1a fetches the whole city, as
- * the bundle held it; loading only round the player is E1c.
+ * from `map/` and installed before any module of the city loads. The game opens the tiles round
+ * its boot point, the new game's start under the title's backdrop (ADR-0115 B3c6d3), and streams
+ * the rest round the player from then on (`MapTileStream`); the preview and its gallery draw the
+ * whole city and take every tile.
  */
-import { installMapTilesAsync } from "@seki/sim/map-tiles";
+import { MAP_BOOT_AT, MapTileStream, installMapTilesAsync, openMapTiles } from "@seki/sim/map-tiles";
+import { setBootTiles } from "./boot-tiles";
 import { fetchTilePort } from "./map-tiles-fetch";
 
-await installMapTilesAsync(fetchTilePort());
-
 const params = new URLSearchParams(location.search);
-if (params.has("lublin-preview") || params.has("props-gallery")) void import("./lublin-preview/preview-main");
+const preview = params.has("lublin-preview") || params.has("props-gallery");
+const port = fetchTilePort();
+
+if (preview) await installMapTilesAsync(port);
+else setBootTiles(new MapTileStream(await openMapTiles(port, MAP_BOOT_AT), port));
+
+if (preview) void import("./lublin-preview/preview-main");
 else void import("./main");
 
 export {};

@@ -1,4 +1,4 @@
-import { type MapTileEntry, type MapTileId, type MapTileIndex, type MapTileLayer, MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, checkMapTileFormat, mapTileReach, mapTilesHeld } from "@seki/core";
+import { type MapTileEntry, type MapTileId, type MapTileIndex, type MapTileLayer, MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, checkMapTileFormat, mapTileReach, mapTilesWithin } from "@seki/core";
 import type { LublinTables } from "./tile-slot";
 import type { LublinChunkData, LublinMapChunkData, LublinPropTable } from "./types";
 
@@ -10,9 +10,9 @@ import type { LublinChunkData, LublinMapChunkData, LublinPropTable } from "./typ
  * from the `map` layer, any other read an error naming it, never another value. A tile coming in
  * fills its ghosts, so a module that took them before reads the city's chunk after.
  *
- * Which tiles to hold round a point is `mapTilesHeld` (core), with hysteresis, and with them the tiles their
- * content reads (`reach`, baked from the data, ADR-0115 B3c6d1d); the tiles to bring in come nearest first, ties
- * in the index's order. B3c1 brings tiles in and does not drop them: the
+ * Which tiles to hold round a point: those within the draw radius with the tiles their content reads (`reach`, baked
+ * from the data, ADR-0115 B3c6d1d), and, with hysteresis, a tile in that the unload radius would hold so; the tiles to
+ * bring in come nearest first, ties in the index's order. B3c1 brings tiles in and does not drop them: the
  * tiles to let go are named (`toLeave`), and dropping them, with the caches built over them, is a
  * later step of B3c. Patterns: Unreal World Partition's streaming round a source over a grid's
  * always-loaded data layer, level streaming with hysteresis (Nystrom, "Game Programming Patterns",
@@ -41,7 +41,8 @@ export interface MapTileContent {
   readonly props: unknown;
 }
 
-const notLoaded = (id: string, what: string): Error => new Error(`chunk ${id}: its tile is not loaded, ${what} read`);
+/** A read of a chunk whose tile is not in: the chunk, what was read and the tile to bring in (ADR-0115 B3c6d3, Fail Fast). */
+const notLoaded = (id: string, what: string, tile: MapTileId): Error => new Error(`chunk ${id}: its tile is not loaded, ${what} read (map tile ${tile})`);
 
 /** A layer's JSON checked against the format and the chunks its index lists. */
 const layerOf = <T>(t: MapTileEntry, layer: MapTileLayer, json: unknown): T => {
@@ -53,10 +54,10 @@ const layerOf = <T>(t: MapTileEntry, layer: MapTileLayer, json: unknown): T => {
 };
 
 /** A chunk of a tile not in: the index's part of it at once, the rest once `filled` says so. */
-const ghostChunk = (index: LublinMapChunkData, isIn: () => boolean): { chunk: LublinChunkData; fill: (c: LublinChunkData) => void } => {
+const ghostChunk = (index: LublinMapChunkData, tile: MapTileId, isIn: () => boolean): { chunk: LublinChunkData; fill: (c: LublinChunkData) => void } => {
   const target: Record<string, unknown> = { id: index.id, district: index.district, bounds: index.bounds };
   const guard = (key: string | symbol, what: string): void => {
-    if (typeof key === "string" && !INDEX_KEYS.has(key) && !isIn()) throw notLoaded(index.id, what);
+    if (typeof key === "string" && !INDEX_KEYS.has(key) && !isIn()) throw notLoaded(index.id, what, tile);
   };
   const chunk = new Proxy(target, {
     get: (t, key, r) => (guard(key, String(key)), Reflect.get(t, key, r)),
@@ -102,7 +103,7 @@ export class MapTileRegistry {
     this.order = placed.map((p) => ({ id: p.map.id, tile: p.tile }));
     const chunks = placed.map((p) => {
       if (p.chunk) return p.chunk;
-      const ghost = ghostChunk(p.map, () => this.held.has(p.tile));
+      const ghost = ghostChunk(p.map, p.tile, () => this.held.has(p.tile));
       this.ghosts.set(p.map.id, ghost.fill);
       return ghost.chunk;
     });
@@ -115,20 +116,54 @@ export class MapTileRegistry {
     return this.held.has(id);
   }
 
+  /**
+   * Whether the content round (x, z) is in: the tile of the chunk under it and the tiles that tile's content reads
+   * (`reach`), so a place of that chunk (a spot by its walls, its height) is the city's to read (ADR-0115 B3c6d3). A
+   * point under no chunk is not.
+   */
+  holds(x: number, z: number): boolean {
+    const tile = this.index.tiles.find((t) => t.chunks.some((c) => x >= c.bounds.minX && x <= c.bounds.maxX && z >= c.bounds.minZ && z <= c.bounds.maxZ));
+    return tile !== undefined && [tile.id, ...(this.reach[tile.id] ?? [])].every((id) => this.held.has(id));
+  }
+
+  /**
+   * The tiles whose content counting these chunks reads: the tile of each with the tiles its content reads (`reach`),
+   * in the index's order. A save's sleepers (`savedChunks`) are counted by their chunks when the save is restored.
+   */
+  tilesOfChunks(chunks: Iterable<string>): MapTileId[] {
+    const ids = new Set(chunks);
+    const tiles = this.index.tiles.filter((t) => t.chunks.some((c) => ids.has(c.id))).map((t) => t.id);
+    return withContentReach(this.index, tiles, this.reach);
+  }
+
   /** The tiles whose content is in, in the index's order. */
   tilesIn(): MapTileId[] {
     return this.index.tiles.filter((t) => this.held.has(t.id)).map((t) => t.id);
   }
 
-  /** The tiles held round (x, z), with the tiles their content reads. */
-  private wanted(x: number, z: number): MapTileId[] {
-    return withContentReach(this.index, mapTilesHeld(this.index, x, z, this.held, MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS), this.reach);
+  /**
+   * The tiles held round (x, z): what `toEnter` brings in and `toLeave` keeps. Those within the draw radius with the
+   * tiles their content reads, the ring `openMapTiles` starts with (`firstMapTiles`), and a tile in that the unload
+   * radius holds so (hysteresis, ADR-0115 B3c6d3): hysteresis keeps a tile, it never brings one in. A tile in past the
+   * draw radius is drawn by no ring, so nothing reads its content and the tiles its own row names are not wanted.
+   */
+  wanted(x: number, z: number): MapTileId[] {
+    const near = new Set(withContentReach(this.index, mapTilesWithin(this.index, x, z, MAP_TILE_DRAW_RADIUS), this.reach));
+    const kept = new Set(withContentReach(this.index, mapTilesWithin(this.index, x, z, MAP_TILE_DRAW_UNLOAD_RADIUS), this.reach));
+    return this.index.tiles.filter((t) => near.has(t.id) || (this.held.has(t.id) && kept.has(t.id))).map((t) => t.id);
   }
 
-  /** The tiles to bring in round (x, z): wanted, neither in nor on their way; nearest first, ties in the index's order. */
-  toEnter(x: number, z: number): MapTileId[] {
+  /**
+   * The tiles to bring in round (x, z), with the tiles `also` names (`tilesOfChunks`): wanted, neither in nor on their
+   * way; nearest first, ties in the index's order.
+   */
+  toEnter(x: number, z: number, also: Iterable<MapTileId> = []): MapTileId[] {
     const near = (id: MapTileId): number => mapTileReach(this.entries.get(id)!, x, z);
-    return this.wanted(x, z)
+    const extra = new Set(also);
+    return this.index.tiles
+      .filter((t) => extra.has(t.id))
+      .map((t) => t.id)
+      .concat(this.wanted(x, z).filter((id) => !extra.has(id)))
       .filter((id) => !this.held.has(id) && !this.asked.has(id))
       .sort((a, b) => near(a) - near(b));
   }
@@ -196,11 +231,11 @@ export class MapTileRegistry {
     const tileOf = new Map(this.order.map((o) => [o.id, o.tile]));
     const guard = (key: string | symbol): void => {
       const tile = typeof key === "string" ? tileOf.get(key) : undefined;
-      if (tile !== undefined && !this.held.has(tile)) throw notLoaded(key as string, "props");
+      if (tile !== undefined && !this.held.has(tile)) throw notLoaded(key as string, "props", tile);
     };
     const keys = (): string[] => {
       const out = this.order.find((o) => !this.held.has(o.tile));
-      if (out) throw notLoaded(out.id, "the props' keys");
+      if (out) throw notLoaded(out.id, "the props' keys", out.tile);
       return this.order.map((o) => o.id).filter((id) => this.furniture[id]);
     };
     return new Proxy(this.furniture, {

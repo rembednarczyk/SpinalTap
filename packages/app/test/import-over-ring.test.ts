@@ -1,7 +1,17 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { EMPTY_INPUT, type SaveSnapshot } from "@seki/core";
+import { STORY_SOURCE } from "@seki/narrative";
+import { MemorySaveStore, SavePersistence } from "@seki/persistence";
+import { createUiStore } from "@seki/ui";
+import { MapTileStream, firstMapTiles, openMapTiles } from "@seki/sim/map-tiles";
+import { savedChunks } from "@seki/sim";
 import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
-import { NABRZEZE, QUAY, START } from "../../sim/test/fixtures/tile-registry";
-import { shutRing } from "./fixtures/ring-ghosts";
+import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
+import { BRIDGE_DECKS, bridgeDeckAt } from "../../sim/src/content/lublin/decks";
+import { INDEX, NABRZEZE, QUAY, START } from "../../sim/test/fixtures/tile-registry";
+import { GameSession } from "../src/game-session";
+import { diskPort, noteGhostReads, shutRing } from "./fixtures/ring-ghosts";
+import { CITY_BUILD_MS, FakeRender } from "./story-helpers";
 
 /*
  * The game's modules load over the tiles round the player alone (ADR-0115 B3c5c3b, the curator's condition W6 before
@@ -12,6 +22,7 @@ import { shutRing } from "./fixtures/ring-ghosts";
  */
 
 const CITY = lublinTables();
+const TRAFFIC = trafficSource();
 
 /** The lists at their first use, as text, and what the steam's mix gives at `at`. */
 const firstUse = async (at: { readonly x: number; readonly z: number }) => {
@@ -103,5 +114,98 @@ describe("the city's lists at their first use over the tiles round the player (A
     expect(ring.reads).toEqual([]);
     expect(lists).toBe(city);
     if (at !== START) expect(steam).toEqual({ gain: 0, pan: 0 });
+  });
+});
+
+/*
+ * The game started over the map's tiles round its start or a save (ADR-0115 B3c6d3, the curator's Z5 with k1639 and
+ * k1640): the tiles opened round the point (`openMapTiles(port, at)`) are the content's ring with the tiles its content
+ * reads (`firstMapTiles`) and the traffic's ring (`TrafficRing.wanted`), and the session's tiles stream (`MapTileStream`)
+ * finds nothing to add there: no ring of its own. Set up there, a new game or a load and 60 steps with their frames
+ * read no chunk whose tile is not in, and the world, the player's height with it, is what the whole city gives (on
+ * the footbridge of podzamcze-2-0, the viaduct of Zamkowa and the bridge of Mełgiewska over the Bystrzyca too).
+ */
+describe("the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5)", () => {
+  const SEED = 41;
+  const deps = () => ({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(new MemorySaveStore()), ui: createUiStore(), story: STORY_SOURCE, seed: () => SEED, now: () => new Date(2026, 9, 27, 21, 0), crowd: "high" as const, traffic: "high" as const });
+  /** The world as plain data: each entity, its parts and where it stands. */
+  const worldOf = (s: GameSession) => [...s.sim.world].map((e) => ({ id: e.id, keys: Object.keys(e).sort().join(), at: e.position && [e.position.x, e.position.y, e.position.z] }));
+  const play = (s: GameSession) => {
+    for (let k = 0; k < 60; k++) {
+      s.step(EMPTY_INPUT);
+      s.render(0);
+    }
+  };
+  const mid = (id: string) => {
+    const d = BRIDGE_DECKS.get(id)![0]!;
+    return { x: (d.a.x + d.b.x) / 2, z: (d.a.z + d.b.z) / 2 };
+  };
+  const POINTS = {
+    "the start": START,
+    "the Old Town": { x: 560, z: -20 },
+    "the footbridge of podzamcze-2-0": mid("podzamcze-2-0"),
+    "the viaduct of Zamkowa": { x: 745.6, z: 170 },
+    "north of the quay's west edge": { x: 2300, z: 240 },
+    "Nabrzeże": NABRZEZE,
+    "the bridge of Mełgiewska": mid("nabrzeze-0-1"),
+    "the quay's east": QUAY,
+  } as const;
+  type Name = keyof typeof POINTS;
+  /** A save there in the whole city's game (none at the start: a new game), and that game 60 steps on. */
+  const city = new Map<Name, { snapshot: SaveSnapshot | null; world: ReturnType<typeof worldOf> }>();
+
+  beforeAll(() => {
+    for (const name of Object.keys(POINTS) as Name[]) {
+      const at = POINTS[name];
+      let snapshot: SaveSnapshot | null = null;
+      if (at !== START) {
+        const maker = new GameSession(deps());
+        maker.newGame();
+        const p = maker.sim.player()!;
+        p.position = p.prevPosition = { x: at.x, y: maker.sim.streamer.ground.heightAt(at.x, at.z), z: at.z };
+        maker.step(EMPTY_INPUT);
+        snapshot = maker.saves.snapshot();
+      }
+      const s = new GameSession(deps());
+      if (snapshot) s.restore(snapshot);
+      else s.newGame();
+      play(s);
+      city.set(name, { snapshot, world: worldOf(s) });
+    }
+  }, CITY_BUILD_MS);
+
+  afterEach(() => setTrafficSource(TRAFFIC));
+
+  it("starts on the decks it is saved on", () => {
+    for (const name of ["the footbridge of podzamcze-2-0", "the viaduct of Zamkowa", "the bridge of Mełgiewska"] as const) {
+      const { x, z } = POINTS[name];
+      const y = city.get(name)!.snapshot!.entities.find((e) => e.key === "player")!.position.y;
+      expect(bridgeDeckAt(x, z), name).not.toBeNull();
+      expect(y, name).toBeCloseTo(bridgeDeckAt(x, z)!, 6);
+    }
+  });
+
+  it.each(Object.keys(POINTS) as Name[])("starts at %s over the tiles opened round it, reading none off them, as the city", async (name) => {
+    const at = POINTS[name];
+    const { snapshot, world } = city.get(name)!;
+    const port = diskPort();
+    const held = await openMapTiles(port, at);
+    expect(held.registry.tilesIn()).toEqual(firstMapTiles(INDEX, at));
+    expect(INDEX.tiles.filter((t) => held.traffic.has(t.id)).map((t) => t.id)).toEqual(held.traffic.ring.wanted(at.x, at.z, firstMapTiles(INDEX, at)));
+    const stream = new MapTileStream(held, port);
+    expect(stream.missing(at)).toEqual([]);
+    const reads = noteGhostReads(held.registry);
+    vi.resetModules();
+    const { GameSession: Over } = await import("../src/game-session");
+    const s = new Over({ ...deps(), tiles: stream });
+    if (snapshot) s.restore(snapshot);
+    else s.newGame();
+    // A load brings in the tiles its sleepers' chunks are counted from first, behind the loading screen.
+    await vi.waitFor(() => expect(s.screen).toBe("playing"));
+    play(s);
+    expect(reads).toEqual([]);
+    const sleepers = snapshot ? held.registry.tilesOfChunks(savedChunks(snapshot.entities)) : [];
+    expect(held.registry.tilesIn()).toEqual(INDEX.tiles.map((t) => t.id).filter((id) => firstMapTiles(INDEX, at).includes(id) || sleepers.includes(id)));
+    expect(worldOf(s)).toEqual(world);
   });
 });

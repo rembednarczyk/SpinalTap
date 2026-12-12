@@ -6,6 +6,7 @@ import { GameUi, type TradeItemVm, type TradeVm, type UiIntents, type UiState, c
 
 const intents = (): UiIntents => ({
   newGame: vi.fn(),
+  retryLoading: vi.fn(),
   resume: vi.fn(),
   pause: vi.fn(),
   save: vi.fn(),

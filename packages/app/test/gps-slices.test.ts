@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ClockPort } from "@seki/core";
-import { PLAYER_SPAWN } from "@seki/sim";
+import { MAP_CHUNKS, PLAYER_SPAWN, WORLD_METRO } from "@seki/sim";
 import { type MapMarkerVm, type MapRouteVm, createUiStore } from "@seki/ui";
 import { GpsController } from "../src/controllers/gps-controller";
 import { type GpsGoal, createGpsTracker, gpsSlice } from "../src/gps/gps-tracker";
 import { findRoute, pullStraight, routeSteps } from "../src/gps/route";
 import { BLOCKED, WALK, type WalkGrid } from "../src/gps/walk-grid";
 import { buildWalkGrid, pagedWalkGrid } from "../src/gps/walk-pages";
+import { PAINT_REACH, TOUCH, solidParts } from "../src/gps/walk-paint";
 
 /*
  * The GPS route's search spread over frames (ADR-0115 B3, Time Slicing): it pauses after each page
@@ -171,5 +172,27 @@ describe("the GPS route's search in slices (ADR-0115 B3)", () => {
     expect(g.cost[5 * 16 + 9]).toBe(BLOCKED);
     expect(pullStraight(g, path)).toEqual([path[0], path.at(-1)]);
     expect(g.painted.has(1)).toBe(true);
+  });
+});
+
+/*
+ * A page of the walking grid reads the metro's entrances whose chunk reaches into it alone (ADR-0115 B3c6d3), so the
+ * first route of a game at the start reads nothing of an entrance on a tile not loaded (the quay's): each entrance's
+ * solids lie within `PAINT_REACH` of its chunk, a body's touch inside, so a window an entrance's part writes into is
+ * one its chunk reaches.
+ */
+describe("the metro's entrances painted into the walking grid by their chunk (ADR-0115 B3c6d3)", () => {
+  it("lie within the painting's reach of their chunk", () => {
+    const entrances = WORLD_METRO.flatMap((s) => s.entrances);
+    expect(entrances.length).toBeGreaterThan(10);
+    let worst = -Infinity;
+    for (const e of entrances) {
+      const b = MAP_CHUNKS.find((c) => c.id === e.chunk)!.bounds;
+      for (const part of solidParts(e.props.map((p) => [p, e.chunk] as const))) {
+        const out = Math.max(b.minX - part.box.minX, part.box.maxX - b.maxX, b.minZ - part.box.minZ, part.box.maxZ - b.maxZ);
+        worst = Math.max(worst, out);
+      }
+    }
+    expect(worst).toBeLessThanOrEqual(PAINT_REACH - TOUCH);
   });
 });

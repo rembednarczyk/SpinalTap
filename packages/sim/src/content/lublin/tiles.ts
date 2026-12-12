@@ -44,6 +44,17 @@ const contentOf = async (port: MapTilePort, id: MapTileId): Promise<MapTileConte
 const trafficOf = (port: MapTilePort, ids: readonly MapTileId[]): Promise<(readonly [MapTileId, unknown])[]> => Promise.all(ids.map(async (id) => [id, await port.load(id, "traffic")] as const));
 
 /**
+ * Where the game boots (ADR-0115 B3c6d3): the new game's start, the clinic's wake spot (`PLAYER_SPAWN`, a test holds
+ * them together), whose streets the title's backdrop shows. A load elsewhere brings its own tiles in behind the loading
+ * screen (`MapTileStream.bring`).
+ */
+export const MAP_BOOT_AT = { x: 319.6, z: -64.9 } as const;
+
+/** The content tiles a start at `at` holds: those within `MAP_TILE_DRAW_RADIUS` and the tiles their content reads (`CONTENT_REACH`), in the index's order. */
+export const firstMapTiles = (index: MapTileIndex, at: { readonly x: number; readonly z: number }): MapTileId[] =>
+  withContentReach(index, mapTilesWithin(index, at.x, at.z, MAP_TILE_DRAW_RADIUS), CONTENT_REACH);
+
+/**
  * Opens the registry and the traffic's layers from the server (ADR-0115 B3c, B3c5c2) and installs their tables: the
  * index, the table of routes, the `map` layer of every tile, the content of the tiles within `MAP_TILE_DRAW_RADIUS` of
  * `at` with the tiles their content reads (`CONTENT_REACH`, B3c6d1d) and the `traffic` layer of the ring round them
@@ -53,7 +64,7 @@ const trafficOf = (port: MapTilePort, ids: readonly MapTileId[]): Promise<(reado
 export const openMapTiles = async (port: MapTilePort, at?: { readonly x: number; readonly z: number }): Promise<HeldTiles> => {
   const index = await port.index();
   const all = index.tiles.map((t) => t.id);
-  const first = at ? withContentReach(index, mapTilesWithin(index, at.x, at.z, MAP_TILE_DRAW_RADIUS), CONTENT_REACH) : all;
+  const first = at ? firstMapTiles(index, at) : all;
   const [maps, content, table, everyLayer] = await Promise.all([
     Promise.all(index.tiles.map(async (t) => [t.id, await port.load(t.id, "map")] as const)),
     Promise.all(first.map(async (id) => [id, await contentOf(port, id)] as const)),
@@ -111,8 +122,10 @@ export const enterMapTiles = async ({ registry, traffic: layers }: HeldTiles, po
 };
 
 /**
- * Installs the city from the server (the game's `boot.ts`), every tile at once, before the game's
- * modules load: the simulation's systems still read every route whole (ADR-0115 B3c5c, step c3), so
- * the registry and the traffic's layers start with the whole city in.
+ * Installs the city from the server before the game's modules load, every tile at once: the city map's preview and
+ * its gallery (`?lublin-preview`), which draw the whole city. The game opens the tiles round its boot point
+ * (`openMapTiles(port, MAP_BOOT_AT)`, ADR-0115 B3c6d3).
  */
 export const installMapTilesAsync = async (port: MapTilePort): Promise<HeldTiles> => openMapTiles(port);
+
+export { MapTileStream } from "./tile-stream";

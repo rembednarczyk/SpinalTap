@@ -1,6 +1,6 @@
 import { MAP_CHUNKS, WORLD_CHUNKS, WORLD_METRO, lazyArray } from "@seki/sim";
 import type { LublinChunkData } from "@seki/sim/lublin";
-import { type WalkSource, walkPainter } from "./walk-paint";
+import { type WalkSource, chunksPainted, walkPainter } from "./walk-paint";
 import { CELL, type WalkGrid, wholeWindow } from "./walk-grid";
 
 /**
@@ -44,8 +44,13 @@ export interface PagedWalkGrid extends WalkGrid {
   painted(): number[];
 }
 
-/** The walking grid of `source`, each page painted the first time a cell of it is needed. */
-export const pagedWalkGrid = (source: WalkSource = CITY): PagedWalkGrid => {
+/**
+ * The walking grid of `source`, each page painted the first time a cell of it is needed. With `holds` (the map's
+ * tiles round the player, ADR-0115 B3c6d3) a page whose paint would read a chunk whose content is not in stays
+ * untouched (`BLOCKED`) and unpainted, so a later need paints it once its tiles came in: the route does not run
+ * through it meanwhile (the search waiting for its tile is B3c7).
+ */
+export const pagedWalkGrid = (source: WalkSource = CITY, holds?: (at: { readonly x: number; readonly z: number }) => boolean): PagedWalkGrid => {
   const g = emptyGrid(source.map);
   const painter = walkPainter(source);
   const across = Math.ceil(g.w / PAGE);
@@ -54,9 +59,11 @@ export const pagedWalkGrid = (source: WalkSource = CITY): PagedWalkGrid => {
   let count = 0;
   const paintPage = (pc: number, pr: number): void => {
     if (pc < 0 || pr < 0 || pc >= across || pr >= down || done[pr * across + pc] === 1) return;
+    const win = { c0: pc * PAGE, c1: Math.min(g.w, (pc + 1) * PAGE) - 1, r0: pr * PAGE, r1: Math.min(g.h, (pr + 1) * PAGE) - 1 };
+    if (holds && !chunksPainted(source, g, win).every(({ bounds: b }) => holds({ x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 }))) return;
     done[pr * across + pc] = 1;
     count++;
-    painter.paint(g, { c0: pc * PAGE, c1: Math.min(g.w, (pc + 1) * PAGE) - 1, r0: pr * PAGE, r1: Math.min(g.h, (pr + 1) * PAGE) - 1 });
+    painter.paint(g, win);
   };
   // The cell's page, and at its edge the pages a step from it: a search asks once a cell it expands, not once a neighbour.
   const need = (c: number, r: number): void => {
@@ -75,3 +82,9 @@ let city: PagedWalkGrid | null = null;
 
 /** Lublin's grid, its pages painted as the routes need them, and kept. */
 export const cityWalkGrid = (): PagedWalkGrid => (city ??= pagedWalkGrid());
+
+/** Lublin's grid over the map's tiles in (`holds`, ADR-0115 B3c6d3): a session's own, its pages painted once their tiles are in. */
+export const heldWalkGrid = (holds: (at: { readonly x: number; readonly z: number }) => boolean): (() => PagedWalkGrid) => {
+  let own: PagedWalkGrid | null = null;
+  return () => (own ??= pagedWalkGrid(CITY, holds));
+};
