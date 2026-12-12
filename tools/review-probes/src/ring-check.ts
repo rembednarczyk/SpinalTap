@@ -10,14 +10,9 @@
  * Pattern: Spatial Partition (Nystrom, "Game Programming Patterns"), the points grouped by what they hold and draw, so
  * each group is checked once.
  */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { MAP_TILE_DRAW_RADIUS, type MapTileIndex, SCENERY_FAR_UNLOAD_RADIUS, mapTilesWithin } from "../../../packages/core/src/ports/map-tile-port.ts";
-import { MEMORIAL_CLEAR } from "../../../packages/sim/src/content/remembrance.ts";
 import { withContentReach } from "../../../packages/sim/src/content/lublin/tile-registry.ts";
-import { SPAN_MAX } from "../../../packages/engine/src/renderer/mapcity/canyon-plan.ts";
-import { LANDMARK_CONTEXT } from "../../../packages/engine/src/renderer/mapcity/landmarks/match.ts";
-import { AT_SLACK } from "../../../packages/engine/src/renderer/mapcity/map-reach.ts";
+import { RENDER_READERS } from "../../../packages/engine/src/renderer/mapcity/render-readers.ts";
 import type { ProbePoint } from "./reach-probe.ts";
 
 export { CONTENT_REACH } from "../../../packages/sim/src/content/lublin/tiles.ts";
@@ -33,34 +28,28 @@ export interface RingReader {
   readonly source: string;
 }
 
-const POLES = "packages/engine/src/renderer/mapcity/utility-poles.ts";
-const STEPS = "packages/engine/src/renderer/mapcity/steps-osm.ts";
-
-/** A module's own numeric constant `const NAME = <number>;` (exported or not) read from its source. */
-export const constIn = (root: string, file: string, name: string): number => {
-  const m = new RegExp(`^(?:export )?const ${name} = (-?\\d+(?:\\.\\d+)?);`, "m").exec(readFileSync(join(root, file), "utf8"));
-  if (!m) throw new Error(`ring:edge: no \`const ${name} = <number>;\` in ${file}: export it and read it here`);
-  return Number(m[1]);
+/** Each reader of the engine's `RENDER_READERS` by the name the curator counts it by (k1635), and where it reads. */
+const READER_NAMES: Readonly<Record<keyof typeof RENDER_READERS, readonly [string, string]>> = {
+  landmarks: ["zabytki", "landmarks/match.ts: chunksNearBox(chunk, LANDMARK_CONTEXT)"],
+  remembrance: ["pamięć", "map-building.ts: BUILDING_OVERHANG + MEMORIAL_CLEAR + SPAN_MAX"],
+  spans: ["kaniony", "map-city.ts: SPAN_MAX + AT_SLACK"],
+  poles: ["słupy", "utility-poles.ts: STREET_REACH + AT_SLACK od latarni w AT_SLACK"],
+  steps: ["schody", "steps-osm.ts: RUN_REACH + AT_SLACK od pasa w AT_SLACK"],
+  views: ["widoki", "map-reach.ts keyedAt: AT_SLACK od widoku w AT_SLACK"],
 };
 
 /**
- * The renderer's readers of the map data round a drawn chunk. A place a reader asks about (a lamp, a band of steps, a
- * view) lies within `AT_SLACK` of its chunk's bounds (tested in `map-reach-readers.test.ts`), so its reach from the
- * chunk is its own plus `AT_SLACK`. Canyons and places of remembrance read no tiles today, listed as the curator
- * counts the renderer's reaches (k1635).
+ * The renderer's readers of the map data round a drawn chunk: the engine's `RENDER_READERS` (`render-readers.ts`, the one
+ * source of their reaches, ADR-0115 B3c6d1e step 6, U2 of k1639 and v1639), farthest first. Before, the tool counted
+ * them from the sources' text its own way, the places of remembrance 54 m where the engine's test counted 94 m.
  */
-export const renderReaders = (root: string): RingReader[] => {
-  const street = constIn(root, POLES, "STREET_REACH");
-  const run = Math.hypot(constIn(root, STEPS, "OFF"), constIn(root, STEPS, "PAST_END"));
-  return [
-    { name: "zabytki", reach: LANDMARK_CONTEXT, source: "landmarks/match.ts: chunksNearBox(chunk, LANDMARK_CONTEXT)" },
-    { name: "pamięć", reach: MEMORIAL_CLEAR + SPAN_MAX, source: "map-building.ts: MEMORIAL_CLEAR + SPAN_MAX" },
-    { name: "kaniony", reach: SPAN_MAX + AT_SLACK, source: "map-city.ts: SPAN_MAX + AT_SLACK" },
-    { name: "słupy", reach: street + 2 * AT_SLACK, source: "utility-poles.ts: STREET_REACH + AT_SLACK od latarni w AT_SLACK" },
-    { name: "schody", reach: run + 2 * AT_SLACK, source: "steps-osm.ts: RUN_REACH + AT_SLACK od pasa w AT_SLACK" },
-    { name: "widoki", reach: 2 * AT_SLACK, source: "map-reach.ts keyedAt: AT_SLACK od widoku w AT_SLACK" },
-  ];
-};
+export const renderReaders = (): RingReader[] =>
+  Object.entries(RENDER_READERS)
+    .map(([key, reach]) => {
+      const [name, source] = READER_NAMES[key as keyof typeof RENDER_READERS];
+      return { name, reach, source };
+    })
+    .sort((a, b) => b.reach - a.reach);
 
 /** `CONTENT_REACH` from the text of `content-reach.generated.ts` (a ref's, by `git show`). */
 export const parseContentReach = (text: string): Rows => {

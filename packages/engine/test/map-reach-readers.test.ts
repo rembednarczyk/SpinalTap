@@ -14,6 +14,7 @@ import { type P2, distanceToBox, pointInRing } from "../src/renderer/mapcity/pol
 import { PROP_BLOCK } from "../src/renderer/mapcity/prop-shapes";
 import { planSceneHalos, sceneLampGlow } from "../src/renderer/mapcity/scene-lamp-halos";
 import { SCENE_LAMP_REACH, SCENE_LAMP_SPREAD, SceneLamps } from "../src/renderer/mapcity/scene-lamps";
+import { RENDER_CONTEXT, RENDER_READERS } from "../src/renderer/mapcity/render-readers";
 import { RUN_REACH, osmStepCount, runsNear } from "../src/renderer/mapcity/steps-osm";
 import { STREET_REACH, streetKindAt } from "../src/renderer/mapcity/utility-poles";
 import { MeshSink } from "../src/renderer/mesh-sink";
@@ -280,16 +281,6 @@ const tileOf = (b: Box): string => {
   const t = tileOfBounds(b);
   return `${t.col}_${t.row}`;
 };
-/** The renderer's farthest read of the map data round a chunk it draws (m), along either axis: the farthest of its readers'. */
-const RENDER_READERS = {
-  landmarks: LANDMARK_CONTEXT,
-  spans: SPAN_MAX,
-  views: AT_SLACK,
-  poles: STREET_REACH + AT_SLACK,
-  steps: RUN_REACH + AT_SLACK,
-  remembrance: BUILDING_OVERHANG + MEMORIAL_CLEAR + SPAN_MAX,
-} as const;
-const RENDER_CONTEXT = Math.max(...Object.values(RENDER_READERS));
 /** Each chunk and a chunk within `RENDER_CONTEXT` of it whose tile is neither its own nor in its tile's row of `rows`. */
 const unheld = (rows: Readonly<Record<string, readonly string[]>>): string[] =>
   LUBLIN_CHUNKS.flatMap((c) =>
@@ -300,7 +291,9 @@ const unheld = (rows: Readonly<Record<string, readonly string[]>>): string[] =>
 
 describe("the tiles a tile's content reads, round the chunks the renderer draws (ADR-0115 B3c6d1e step 4, Z12)", () => {
   it("hold every chunk within the renderer's reach of a chunk of the tile", () => {
-    // Today the places of remembrance reach farthest (94 m), then the landmarks (70 m); the poles 26 m, the steps 9 m.
+    // Today the places of remembrance reach farthest (94 m), then the landmarks (70 m); the poles 27 m, the steps 10 m.
+    // The readers' reaches are the engine's one source (`render-readers.ts`, B3c6d1e step 6), `pnpm ring:edge`'s too.
+    expect(RENDER_READERS).toEqual({ landmarks: LANDMARK_CONTEXT, spans: SPAN_MAX + AT_SLACK, views: 2 * AT_SLACK, poles: STREET_REACH + 2 * AT_SLACK, steps: RUN_REACH + 2 * AT_SLACK, remembrance: BUILDING_OVERHANG + MEMORIAL_CLEAR + SPAN_MAX });
     expect(RENDER_CONTEXT).toBe(RENDER_READERS.remembrance);
     expect(unheld(CONTENT_REACH)).toEqual([]);
   });

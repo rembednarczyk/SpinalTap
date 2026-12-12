@@ -5,7 +5,7 @@ import { seatSpotsOf } from "../src/content/crowd-seats";
 import { activitySpotsOf } from "../src/content/activity-spots";
 import { CROWD_LANE_OVERHANG, RESIDENT_SPOT_SHIFT } from "../src/content/crowd-reach.generated";
 import { ACTOR_SPOT_SHIFT } from "../src/content/actor-reach.generated";
-import { KERB_LOOKUP } from "../src/content/crowd-kerb-parks";
+import { KERB_CELL, kerbStripReach } from "../src/content/crowd-kerb-parks";
 import { PIECE_REACH } from "../src/content/street-props";
 import { BUILDING_OVERHANG, MAP_CHUNKS } from "../src/content/lublin/map-chunks";
 import { groundReads } from "../src/content/world-barriers";
@@ -75,12 +75,14 @@ const boundsOf = (id: string): Bounds => MAP_CHUNKS.find((c) => c.id === id)!.bo
 const OFF = Math.max(CROWD_LANE_OVERHANG, RESIDENT_SPOT_SHIFT);
 /**
  * The chunks a chunk's crowd reads: those within its lookups of the map round its points (the kerbs' strips the lanes keep
- * off, `KERB_LOOKUP`; the furniture's 3 x 3 cells of 16 m round a point, each piece tested round it, `PIECE_REACH`; the
+ * off, a cell of their lookup and the chunks listing a strip within the data's `kerbStripReach` of it, ADR-0115 B3c6d1e
+ * step 6, not the game's constant, so a wider constant fails here; the furniture's 3 x 3 cells of 16 m round a point, each piece tested round it, `PIECE_REACH`; the
  * walls of the buildings over a cell, `BUILDING_OVERHANG`), and the ground under its points and the named characters by
  * its seats (`ACTOR_SPOT_SHIFT`), each chunk's terrain with what it reads (`groundReads`).
  */
+const KERB_READS = KERB_CELL + kerbStripReach(MAP_CHUNKS);
 const crowdReads = (id: string): Set<string> => {
-  const lookup = OFF + Math.max(KERB_LOOKUP, 2 * 16 + PIECE_REACH, BUILDING_OVERHANG);
+  const lookup = OFF + Math.max(KERB_READS, 2 * 16 + PIECE_REACH, BUILDING_OVERHANG);
   const near = MAP_CHUNKS.filter((c) => axisGap(c.bounds, boundsOf(id)) <= lookup).map((c) => c.id);
   return new Set([...near, ...groundReads(CITY.chunks, id, OFF + ACTOR_SPOT_SHIFT)]);
 };

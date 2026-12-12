@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type LublinTables, lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import type { LublinChunkData } from "../src/content/lublin/types";
+import type { LublinCarParkData, LublinChunkData } from "../src/content/lublin/types";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
 import { CAR_PARKS_LISTED, CAR_PARK_SIDE, KERB_PARKS_LISTED, KERB_PARK_KINDS, KERB_PARK_SIDE, carParkBox } from "../src/content/lublin/car-parks";
 import { KEPT_WAY_REACH, clearOfKeptWays, clearOfWaysAmong, keptWaysOf } from "../src/content/kept-ways";
-import { offKerbParks, onKerbPark, onKerbParkAmong, pushOffAmong, stripOf } from "../src/content/crowd-kerb-parks";
+import { KERB_STRIP_REACH, kerbStripReach, offKerbParks, onKerbPark, onKerbParkAmong, pushOffAmong, stripOf, stripPlace } from "../src/content/crowd-kerb-parks";
+import { chunkReach } from "../src/content/lublin/chunk-reach";
 import { kerbRingOf, parkingShift, shiftAmong } from "../src/content/traffic-parking";
 import { ROAD_CHAINS } from "../src/content/lublin/roads";
 import { REMEMBRANCE_PLACES, remembrancePlacesNear } from "../src/content/remembrance";
@@ -153,6 +154,46 @@ describe("the street's content by map tile (ADR-0115 B3b2)", () => {
     expect(worst.ways).toBeLessThanOrEqual(0.01);
     expect(worst.wayRoom).toBeLessThanOrEqual(KEPT_WAY_REACH);
     expect(worst.pois).toBeLessThanOrEqual(0.01);
+  });
+
+  // ADR-0115 B3c6d1e step 6: a strip's place in the pass from its box and the chunks' bounds alone, its chunks found within
+  // the data's reach of a cell. What it rests on is the import's (`chunkCarParks`): a car park listed whole in every chunk
+  // whose bounds its box overlaps, edges apart, each chunk's in OSM order; a new import breaking it fails here.
+  it("places each kerb strip in the pass by its box and the chunks' bounds, as its first listing does", () => {
+    const osm = (id: string): number => "nwr".indexOf(id[0]!) * 1e10 + Number(id.slice(1));
+    const listed = new Map<string, string[]>();
+    for (const c of MAP_CHUNKS) {
+      const ids = (c.carParks ?? []).map((p) => p.id);
+      expect(ids, c.id).toEqual([...ids].sort((a, b) => osm(a) - osm(b)));
+      for (const p of c.carParks ?? []) listed.set(p.id, [...(listed.get(p.id) ?? []), c.id]);
+    }
+    for (const c of MAP_CHUNKS) {
+      for (const p of c.carParks ?? []) {
+        const q = carParkBox(p);
+        const over = MAP_CHUNKS.filter((k) => q.minX < k.bounds.maxX && k.bounds.minX < q.maxX && q.minZ < k.bounds.maxZ && k.bounds.minZ < q.maxZ);
+        expect(over.map((k) => k.id), p.id).toEqual(listed.get(p.id));
+      }
+    }
+    const strips = MAP_CHUNKS.flatMap((c) => KERB_PARKS_LISTED.own(c)).filter((p) => p.kind === "lane" || p.kind === "street_side");
+    expect(strips.length).toBeGreaterThan(20);
+    expect([...strips].sort((a, b) => stripPlace(a) - stripPlace(b)).map((p) => p.id)).toEqual(strips.map((p) => p.id));
+    // Edges apart: a chunk before whose bound the box only touches lists it not; ids in OSM order, not as text (w9, w10).
+    const chunk = (id: string, minX: number, maxX: number) => ({ id, district: "kanal", bounds: { minX, maxX, minZ: 0, maxZ: 100 } }) as unknown as LublinChunkData;
+    const reach = chunkReach([chunk("a", 0, 100), chunk("b", 100, 200)]);
+    const strip = (id: string, minX: number, maxX: number) => ({ id, kind: "lane", outline: [minX, 10, maxX, 10, maxX, 20, minX, 20] }) as LublinCarParkData;
+    expect(stripPlace(strip("w1", 100, 150), reach)).toBeGreaterThan(stripPlace(strip("w2", 99, 150), reach));
+    expect(stripPlace(strip("w10", 120, 150), reach)).toBeGreaterThan(stripPlace(strip("w9", 120, 150), reach));
+    expect(stripPlace(strip("r1", 120, 150), reach)).toBeGreaterThan(stripPlace(strip("w9", 120, 150), reach));
+  });
+
+  it("finds a cell's kerb strips within the reach the data gives, rounded up to the metre", () => {
+    const data = kerbStripReach(MAP_CHUNKS);
+    expect(data, "KERB_STRIP_REACH is the map's kerbStripReach rounded up: set it so").toBeLessThanOrEqual(KERB_STRIP_REACH);
+    expect(KERB_STRIP_REACH - data, "KERB_STRIP_REACH is the map's kerbStripReach rounded up: set it so").toBeLessThan(1);
+    // A strip of a chunk (0..100) poking 20 m past its east edge: its grown box (2 m) is 22 m off it, and the sampling's half
+    // diagonal on top, so a cell there is never missed.
+    const lone = { id: "a", district: "kanal", bounds: { minX: 0, maxX: 100, minZ: 0, maxZ: 100 }, carParks: [{ id: "w1", kind: "lane", outline: [90, 10, 120, 10, 120, 20, 90, 20] }] } as unknown as LublinChunkData;
+    expect(kerbStripReach([lone], 0.5)).toBeCloseTo(22 + Math.SQRT1_2 / 2, 9);
   });
 
   it("reads at load only the chunks under the game's places", async () => {
