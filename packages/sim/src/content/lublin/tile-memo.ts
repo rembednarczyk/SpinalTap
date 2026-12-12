@@ -38,3 +38,6 @@ export class TileMemo<K, V> {
 
 /** A chunk's id as what a value of its alone is made of. */
 export const ownChunk = (id: string): MadeOf => [{ id }];
+
+/** The chunks of these ids as what a value is made of (a reader of the chunks' ids, as the furniture's lookup gives them). */
+export const chunksOfIds = (ids: readonly string[]): MadeOf => ids.map((id) => ({ id }));

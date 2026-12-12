@@ -218,7 +218,9 @@ const mapBuildings = (id: string): readonly StaticProp[] => MAP_BUILDINGS.get(id
  * B3c2b); W-3's stream in its own chunk (ADR-0082) and Neon Koi's back with the rooms, so neither is grouped. Only a
  * scene whose site meets Neon Koi's back's asks which of its props are the back's (B3c6d1e step 5): a prop's centre lies
  * in its scene's site and the back's in the back's (both tested), so no other scene holds one, and the Old Town's scene
- * no longer makes the back's props on Krakowskie's terrain.
+ * no longer makes the back's props on Krakowskie's terrain. Kept when a tile leaves (ADR-0115 B3c8b): the game's own
+ * props, grouped by the chunks' bounds from the index, nothing of a tile's content but their heights, lazy points that
+ * keep their numbers alone (`lazy.ts`), as `MAP_GAME_PROPS` below.
  */
 const grouped: string[] = [];
 const NO_PROPS: ReadonlySet<StaticProp> = new Set();
@@ -243,7 +245,8 @@ export const gameScenesGroupedSoFar = (): readonly string[] => [...grouped];
 
 /**
  * The game's own props of a map chunk, in `GAME_PROPS`' order (no chunk's content): the scenes whose site meets its
- * bounds, as a prop's chunk holds its centre and the centre lies in its scene's site (tested).
+ * bounds, as a prop's chunk holds its centre and the centre lies in its scene's site (tested). Kept when a tile leaves,
+ * as `SCENE_PROPS` (ADR-0115 B3c8b).
  */
 const MAP_GAME_PROPS = new Map<string, readonly StaticProp[]>();
 const mapGameProps = (id: string): readonly StaticProp[] => {

@@ -203,7 +203,9 @@ const BY_CHUNK = new Map<string, readonly ActivitySpot[]>();
 
 /**
  * The spots of a chunk, as `ACTIVITY_SPOTS` filtered to it (ADR-0115 B3c6d1c): made from the sources anchored within
- * `RESIDENT_SPOT_SHIFT` of its bounds alone, so they read the map round the chunk and no other. Kept once made whole.
+ * `RESIDENT_SPOT_SHIFT` of its bounds alone, so they read the map round the chunk and no other. Kept once made whole,
+ * when a tile leaves too (ADR-0115 B3c8b): the sources' spots alone, the game's places, which keep their numbers as the
+ * lazy points do (`lazy.ts`), so a chunk's made again are the same objects.
  */
 export const activitySpotsOf = (chunk: string): readonly ActivitySpot[] => {
   let out = BY_CHUNK.get(chunk);

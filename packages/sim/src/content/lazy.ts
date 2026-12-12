@@ -228,8 +228,8 @@ interface PointState {
   readonly anchor: GroundPoint;
   compute: (() => Vec3) | undefined;
   value: Vec3 | undefined;
-  /** A place's `x` and `z` alone (`lazyPlace`): read without its height. */
-  readonly place?: () => GroundPoint;
+  /** A place's `x` and `z` alone (`lazyPlace`): read without its height, let go once the point is read. */
+  place?: (() => GroundPoint) | undefined;
 }
 type Held = Vec3 & { readonly [POINT]: PointState };
 
@@ -243,11 +243,17 @@ const tilesIn = (anchor: GroundPoint): void => {
   if (missing) throw new Error(`point (${anchor.x}, ${anchor.z}): its tiles are not loaded, its height read (map tile ${missing})`);
 };
 
+/**
+ * A point once read keeps its numbers alone, nothing of the map it read (ADR-0115 B3c8b, the plan's decision on the lazy
+ * points): a tile that leaves comes back the same, the one its sha in the index names (the port asks for it by that), so
+ * the numbers are what the tile back gives; a point not yet read when its tile left is read over the tile back.
+ */
 const valueOf = (s: PointState): Vec3 => {
   if (s.value === undefined) {
     tilesIn(s.anchor);
     s.value = s.compute!();
     s.compute = undefined;
+    s.place = undefined;
   }
   return s.value;
 };

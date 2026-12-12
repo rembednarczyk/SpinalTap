@@ -1,5 +1,6 @@
 import { BARRIER_OPENINGS, type GroundPoint, SpatialHash, segmentDistance, segmentParam } from "@seki/core";
 import { type Box, boxesMeet, perChunk } from "./lublin/chunk-reach";
+import { TileMemo } from "./lublin/tile-memo";
 import { MAP_REACH } from "./lublin/map-chunks";
 import type { LublinChunkData } from "./lublin/types";
 import { SegmentGrid, sineOf } from "./segment-grid";
@@ -60,7 +61,8 @@ export const BARRIER_CELL = 16;
 /** Slack for a barrier's line off its chunk's bounds by rounding (m). */
 const CLIP_SLACK = 0.01;
 const solidOf = perChunk(solidSegmentsOf);
-const cells = new Map<number, readonly Segment[]>();
+/** The cells' segments, each gone once a chunk it took them from is no longer held (ADR-0115 B3c8b). */
+const cells = new TileMemo<number, readonly Segment[]>();
 
 /**
  * The barriers near a point from the cell holding it (ADR-0115 B3b2b): the segments of the chunks
@@ -76,8 +78,9 @@ export const barriersNear: BarriersNear = (x, z, visit) => {
   let found = cells.get(key);
   if (!found) {
     const box = { minX: i * BARRIER_CELL, maxX: (i + 1) * BARRIER_CELL, minZ: j * BARRIER_CELL, maxZ: (j + 1) * BARRIER_CELL };
-    found = MAP_REACH.near(box, BARRIER_REACH + CLIP_SLACK).flatMap((c) => solidOf(c).filter((s) => boxesMeet(s.box, box, BARRIER_REACH)));
-    cells.set(key, found);
+    const chunks = MAP_REACH.near(box, BARRIER_REACH + CLIP_SLACK);
+    found = chunks.flatMap((c) => solidOf(c).filter((s) => boxesMeet(s.box, box, BARRIER_REACH)));
+    cells.set(key, found, chunks);
   }
   for (const s of found) visit(s.a, s.b);
 };

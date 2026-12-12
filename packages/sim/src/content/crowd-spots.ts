@@ -15,6 +15,7 @@ import { DEPTAK_CROWD } from "./alchemia/deptak-stalls";
 import { DEPTAK_NIGHT_CROWD } from "./alchemia/deptak-night";
 import { FRONT_CROWD } from "./alchemia/front-crowd";
 import { lazy, lazyArray } from "./lazy";
+import { TileMemo, ownChunk } from "./lublin/tile-memo";
 
 /**
  * Where the crowd's residents stand (ADR-0041, ADR-0050), apart from its lanes (`crowd.ts`, which re-exports the list):
@@ -113,7 +114,8 @@ export const CROWD_SPOT_SOURCES = lazy((): readonly (SpotSource<CrowdSpot> | typ
 export const CROWD_SPOTS: readonly CrowdSpot[] = lazyArray(() => CROWD_SPOT_SOURCES().flatMap((s) => (s === SEATS ? SEAT_SPOTS : s.make())));
 
 const BOUNDS = new Map(MAP_CHUNKS.map((c) => [c.id, c.bounds]));
-const BY_CHUNK = new Map<string, readonly CrowdSpot[]>();
+/** Made of the chunk, whose `CONTENT_REACH` row holds what its spots read round it: gone with its content (ADR-0115 B3c8b). */
+const BY_CHUNK = new TileMemo<string, readonly CrowdSpot[]>();
 
 /**
  * The spots of a chunk, as `CROWD_SPOTS` filtered to it, in its order (ADR-0115 B3c6d1c): the sources given to it, those
@@ -125,7 +127,7 @@ export const crowdSpotsOf = (chunk: string): readonly CrowdSpot[] => {
   if (!out) {
     const bounds = BOUNDS.get(chunk);
     out = CROWD_SPOT_SOURCES().flatMap((s) => (s === SEATS ? seatSpotsOf(chunk) : spotsIn([s], chunk, bounds, RESIDENT_SPOT_SHIFT)));
-    BY_CHUNK.set(chunk, out);
+    BY_CHUNK.set(chunk, out, ownChunk(chunk));
   }
   return out;
 };

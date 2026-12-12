@@ -1,5 +1,6 @@
 import type { Vec3 } from "@seki/core";
-import { chainsNear, surfacesAt } from "../../content/lublin/roads";
+import { chainsNear, chainsNearReads, surfacesAt } from "../../content/lublin/roads";
+import { TileMemo } from "../../content/lublin/tile-memo";
 import { offend } from "../street";
 import type { SimContext } from "../context";
 
@@ -35,7 +36,8 @@ interface Segment {
  */
 export const SEGMENT_REACH = 10;
 
-const CELLS = new Map<string, readonly Segment[]>();
+/** The cells, each gone once a chunk whose streets it took is no longer held (ADR-0115 B3c8b): made afresh once back. */
+const CELLS = new TileMemo<string, readonly Segment[]>();
 const key = (cx: number, cz: number): string => `${cx},${cz}`;
 
 /**
@@ -49,7 +51,9 @@ const segmentsAt = (x: number, z: number): readonly Segment[] => {
   let found = CELLS.get(k);
   if (found) return found;
   const list: Segment[] = [];
-  for (const c of chainsNear({ minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL }, SEGMENT_REACH)) {
+  const box = { minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL };
+  const chains = chainsNear(box, SEGMENT_REACH);
+  for (const c of chains) {
     for (let i = 0; i + 1 < c.points.length; i++) {
       const [a, b] = [c.points[i]!, c.points[i + 1]!];
       const ends = [c.half[i]!, c.half[i + 1]!].map(([l, r]) => Math.max(l, r));
@@ -64,7 +68,7 @@ const segmentsAt = (x: number, z: number): readonly Segment[] => {
     }
   }
   found = list;
-  CELLS.set(k, found);
+  CELLS.set(k, found, chainsNearReads(box, SEGMENT_REACH, chains));
   return found;
 };
 

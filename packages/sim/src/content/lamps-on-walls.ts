@@ -127,4 +127,6 @@ export const chunkPropsOnWalls = (id: string): readonly StreetPropItem[] => {
 export const STREET_PROPS_ON_WALLS: Readonly<Record<string, readonly StreetPropItem[]>> = lazyRecord(
   MAP_CHUNKS.map((c) => c.id),
   chunkPropsOnWalls,
+  // By chunk: gone with its content (ADR-0115 B3c8b).
+  true,
 );
