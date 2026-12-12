@@ -18,7 +18,7 @@ Autorzy wydawali 14–37% tokenów na czekanie na testy i czytanie logów, a 8�
 To, co agent wczyta przed pierwszą pracą, niesie do końca: 23–33% jego tokenów. Dlatego każda definicja agenta ma sekcję „Wejścia” (co wczytać, czego nie wczytywać w całości, budżet startu), a brief podaje dokładne ścieżki i sekcje. Budżet sprawdza sonda kontekstu (`tools/kontekst`, etap E2).
 
 ## Sonda kontekstu po hand-backu (ADR-0121 (e))
-Orkiestrator puszcza `pnpm kontekst <agentId>` po każdym hand-backu, bo agent nie widzi własnego zużycia. `agentId` bierze z powiadomienia o zakończeniu agenta. Sonda drukuje tury, tokeny, czytane na starcie wobec budżetu roli, 5 źródeł kosztu skumulowanego i ostatnią linię `Kontekst: …`. Definicje: `tools/kontekst/README.md`.
+Orkiestrator puszcza `pnpm kontekst <agentId>` po każdym hand-backu, bo agent nie widzi własnego zużycia. `agentId` bierze z powiadomienia o zakończeniu agenta. Sonda drukuje tury, tokeny, czytane na starcie wobec budżetu roli, 5 źródeł kosztu skumulowanego i ostatnią linię `Kontekst: …`. Definicje: `tools/kontekst/README.md`. Od ADR-0122 P6 hook `SubagentStop` dopisuje tę linię sam do `~/.claude/kontekst-dziennik.md` (`docs/agenci-kroki/orkiestracja.md`), więc ręczna sonda jest potrzebna tylko przy pełnym raporcie albo przy linii `błąd sondy`.
 - `Kontekst: w normie` zostaje poza notatką.
 - Każdą inną linię `Kontekst: …` orkiestrator przepisuje do notatki o agencie i do następnego briefu tej roli:
   - `start ponad budżet`: zawęź wejścia briefu (ścieżki, sekcje, wycinki zamiast całych plików);

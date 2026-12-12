@@ -62,6 +62,8 @@
     "rej:index": "python3 -I tools/rejestry/rej.py index",
     "gates": "node tools/gates/src/gates.ts",
     "kontekst": "python3 -I tools/kontekst/kontekst.py",
+    "oddaj": "bash tools/orkiestracja/oddaj.sh",
+    "scal": "bash tools/orkiestracja/scal.sh",
     "car:probe": "node tools/car-probes/src/car-probe-cli.ts",
     "mutate": "node tools/dowod/src/mutate.ts",
     "dowod": "node tools/dowod/src/dowod.ts"

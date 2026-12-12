@@ -45,4 +45,7 @@ Format transkryptu harnessu nie jest publicznym kontraktem. Pola, z których son
 2. Popraw odczyt w `transkrypt.py`. Reguły rodzajów wywołań są w `klasy.py`.
 3. Gdy zmieniła się struktura, odtwórz plik wzorcowy `test/fixtures/agent-wzorzec.jsonl`. To syntetyczny transkrypt: struktura jak w harnessie, treść zastąpiona stubami, wyniki narzędzi zastąpione ciągami `x` tej samej długości. Zawiera 9 tur, kompakcję po turze 5, odczyt briefu w scratchpadzie przed pierwszą edycją i jedną turę czekania. Liczby oczekiwane przez test policzysz ręcznie z `usage` w tym pliku.
 
+## Hook `SubagentStop` (ADR-0122 P6)
+`hook.py` dostaje od harnessu JSON z `agent_id`, `agent_type` i `agent_transcript_path` (bez ścieżki składa ją z `transcript_path` sesji i `agent_id`) i dopisuje jedną linię do `~/.claude/kontekst-dziennik.md` (`KONTEKST_DZIENNIK` zmienia plik). Nic nie pisze na stdout i zawsze kończy kodem 0, a błąd zapisuje w dzienniku jako `błąd sondy`. Polecenie w `.claude/settings.json` ma `|| true` i limit 30 s. Test: `test/hook.test.ts`.
+
 Sonda nie działa w CI, bo CI nie ma transkryptów. Test `test/kontekst.test.ts` biegnie w CI na pliku wzorcowym i na transkryptach generowanych w teście dla progów.
