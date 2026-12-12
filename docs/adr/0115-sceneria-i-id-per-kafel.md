@@ -3556,6 +3556,53 @@ Sesja gry działa nad częścią miasta: dostaje `MapTileStream` nad kaflami otw
 - Błąd samego rozruchu: gdy `openMapTiles` w `boot.ts` nie dostanie kafla, strona jest pusta jak na main. Ekran z nazwą kafla jest dopiero od etapu „Mapa”.
 - Wczytanie zapisu bez kafli śpiących (B3c8).
 
+#### Wykonanie (B3c6d3b, 12.12)
+
+Rozruch w przeglądarce otwiera kafle wokół startu: `boot.ts` woła `openMapTiles(port, MAP_BOOT_AT)` (12 z 16 kafli treści), a resztę dociąga `MapTileStream`. Wczytanie zapisu w innym miejscu przynosi kafle wokół zapisu za etapem „Mapa” ekranu ładowania (B3c6d3). Nic się nie zwalnia (B3c8), więc kafle wokół startu zostają w pamięci także po wczytaniu zapisu na nabrzeżu. Podgląd mapy i galeria dalej biorą całe miasto.
+
+**Czytelnicy renderera.** Sonda: sesja gry z `BabylonRenderer` na `NullEngine` z modelami z dysku nad kaflami wokół startu. Odtworzyła błąd ze smoke'a („chunk nabrzeze-0-0: its tile is not loaded, passages read (map tile 9_0)”) w 20 s. Po poprawce przechodzi 120 klatek bez odczytu ducha, z planerem dronów i patroli (jakość medium). Ta sonda z modelami trwa ok. 40 s, więc nie trafiła do testów; w repo są testy czytelników niżej. Z listy B3c6d3 czytał duchy tylko jeden czytelnik:
+- `gateDogs` (`robodogs.ts`) czytał wszystkie przejścia miasta. Teraz blok mebli bierze `gateDogsIn(bounds)`: przejścia chunków w zasięgu `DOG_REACH` od bloku, których treść jest w pamięci (`mapChunkHeld`: kafel chunka i cały jego wiersz `CONTENT_REACH`, `LublinTables.holdsChunk`). Ręczne bramy idą po chunku pod wylotem `from`, w kolejności `PASSAGES`. Pies każdego przejścia liczy się raz, przy pierwszym pytaniu bloku.
+- `DOG_REACH` = 31 m, przypięty do mapy testem (najdalszy pies leży 30,56 m od chunka swojego przejścia). Krótszy zasięg gubi psa bloku, dłuższy czyta chunki, których żaden pies nie potrzebuje.
+- `StreetProps.flush` przebudowuje blok, gdy wszedł kafel, który zmienia zbiór chunków jego psów (licznik `mapTilesEntered`, `LublinTables.entered`). Dzięki temu nad kaflami w pamięci blok ma psy, które daje mu całe miasto.
+- `siteDroneLanes` bierze tylko budowy, których brama i środek wykopu leżą nad chunkami w pamięci (pas czyta grunt na obu końcach). Drony planują się od nowa ze zmianą pierścieni, więc pas budowy przychodzi razem z jej kaflami. Przy starcie nic to nie zmienia. Pomaga dopiero, gdy kafle Krakowskiego nie są w pamięci (sonda przy nabrzeżu czytała `krakowskie-1-0.streets`).
+- Sprawdzone sondą nad kaflami wokół startu i wokół nabrzeża, bez zmian w kodzie: `pavilionsIn` i `planPavilionSigns` (wejścia metra z terenem pieczonym), `siteBoardSpots`, `shop-geometry` (moduł się ładuje i nie czyta duchów) oraz `planSiteSigns` (komórka czyta grunt tylko swoich elementów). `patrol-world` (`cityPatrolWorld`) czyta tylko skan, a gra planuje patrole z pierścieni (`LanePlanner`).
+
+**U1 (v1643): kafel, który w grze nie przychodzi.** `pump` prosi o niego ponownie dopiero po odstępie, który rośnie: `TILE_RETRY_FRAMES` (30 klatek) i dwa razy dłużej po każdej porażce z rzędu, czyli 30, 60 i 120 klatek. Po `TILE_RETRY_LIMIT` (4) porażkach przestaje prosić sam i podaje kafel w `stuck(at)`. Pętla przechodzi wtedy na ekran ładowania z nazwą kafla, ponowieniem i wyjściem do menu (`LoadingController.stall`). Ponowienie (`bring`) prosi od razu, bez odstępu, bo prosi gracz. Odstęp liczą klatki `pump`, nie zegar: sim nie czyta czasu, tak samo liczy etapy ekran ładowania (`start-prep.ts`). Przedtem: 30 żądań w 30 klatkach i gra stojąca bez słowa. Teraz: 4 żądania w ok. 3,5 s, potem komunikat. Nie obsłużone: żądanie, które wisi bez odpowiedzi. Kafel jest wtedy „w drodze” i gra trzyma się bez komunikatu, dopóki `fetch` przeglądarki nie zgłosi błędu sieci.
+
+**U2 (v1643).** Gdy wszystkie kafle i warstwy ruchu są w pamięci, `ready`, `missing` i `pump` kończą od razu, bez liczenia pierścieni. Zostaje 16 sprawdzeń zbioru zamiast `wanted` i `toEnter` w każdej klatce.
+
+**U3 (v1643).** W `loading-screen.tsx` wraca twarda spacja przy pustym etapie.
+
+**Zmierzone w przeglądarce** (Playwright i SwiftShader na tej samej maszynie, obciążenie 3–39; ten sam build, z rozruchem z `origin/main` jako „przed”; sonda `zz-b3c6d3b-metrics.spec.ts`, nie w repo):
+- Kafle treści w pamięci po rozruchu przy START: 16 → 12. Po przeniesieniu na NABRZEZE i na QUAY (tyle samo kafli co przy wczytaniu zapisu tam): 16 → 16, bo kafle startu zostają.
+- Od wejścia na stronę do ekranu tytułowego: 48,5 s → 32,4 i 39,1 s.
+- Od kliknięcia „New Game” do gry: 66,0 s → 63,3 i 68,6 s, w tym od „Start” do gry 10,1 s → 9,9 i 11,2 s. Różnica mieści się w szumie obciążenia: start czeka na te same chunki wokół gracza na etapie „Ulice wokół ciebie”.
+- Przeniesienie na NABRZEZE: 4,9 s → 8,6 i 9,4 s, bo przychodzą 4 kafle nabrzeża (przedtem były w pamięci). Na QUAY: 3,1 s → 2,5 i 3,1 s.
+- W punkcie startu bez zmian: wywołania rysowania 204, aktywne siatki 90, trójkąty 6 875 890, siatki 415.
+- Sterta JS (`performance.memory`, w Chromium zaokrąglana): 2,06 GB → 1,53 i 1,62 GB.
+- `npr-perf.spec.ts`: 14 z 14 zielonych, migawka równa. Paczka: `index` (rozruch) 13,66 → 13,69 kB, `main` i `settings` bez zmian.
+
+**Testy.**
+- `ccby-street.test.ts`: `DOG_REACH` przypięty do mapy, `gateDogsIn` każdego bloku z psem równy psom całego miasta w nim. Blok Podzamcza bez psów chunków spoza pamięci, a po wejściu kafla wypieczony ponownie z liczbą wierzchołków równą całemu miastu.
+- `renderer-tiles.test.ts`: przy kaflach nabrzeża blok Bramy Krakowskiej i budowy Krakowskiego nie czytają duchów, a po wejściu kafli dają to co całe miasto.
+- `import-over-ring.test.ts` (U1): port, który nie oddaje 9_0, gracz na QUAY, 470 klatek. Wynik: 4 żądania w odstępach 30, 60 i 120 klatek, ekran ładowania z 9_0, zero odczytów duchów, wyjście do tytułu.
+- `tile-registry.test.ts` (U2): przy całym mieście `ready`, `missing`, `stuck` i `pump` nie czytają pierścieni i o nic nie proszą. `holdsChunk` wymaga całego wiersza, a `entered` rośnie z każdym kaflem.
+
+**Wzorce i różnice.**
+- Unreal World Partition: źródło strumieniowania, „block on slow streaming”, komunikat i ponowienie przy komórce, która nie przychodzi. Różnica: komunikat przychodzi po limicie ponowień, nie po czasie, i stawia ekran ładowania zamiast nakładki w grze.
+- Observer (GoF): czytelnicy renderera dowiadują się o wejściu kafla z licznika w tablicach (`mapTilesEntered`), który odpytują przy `flush`, jak wersja napisów budów i hologramu fary w `MapCity`. Nie ma subskrypcji, bo `RenderPort` się nie zmienia.
+- Spatial Partition (Nystrom): psy bloku z chunków w zasięgu jego granic (`MAP_REACH.near`).
+- Retry with Exponential Backoff (AWS Architecture Blog, Google SRE „Handling Overload”) z limitem prób. Różnica: odstęp liczony w klatkach, bez losowego rozrzutu (jitter), bo prosi jeden klient o jeden plik.
+- Fail Fast (Shore): kafel nazwany na ekranie zamiast gry stojącej bez słowa.
+
+**Zostaje.**
+- B3c7: strona GPS jako źródło ładowania (bez zmian wobec uwag B3c6d3).
+- B3c8:
+  - wiszące żądanie kafla bez limitu czasu;
+  - czytelnicy renderera przy rozruchu poza startem: przy kaflach samego nabrzeża `planSiteSigns` z pudełkiem całego miasta czyta Krakowskie, ale gra pyta tylko o komórki;
+  - `DOGS` i `held` bloku do unieważnienia przy zwalnianiu kafla.
+- Błąd samego rozruchu: gdy `openMapTiles` w `boot.ts` nie dostanie kafla startu, strona dalej jest pusta (jak na main).
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.
