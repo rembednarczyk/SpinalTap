@@ -1,6 +1,6 @@
-import { EMPTY_INPUT, type DriveInput, type InputFrame, vehicleSpec } from "@seki/core";
+import { EMPTY_INPUT, type DriveInput, type InputFrame, VEHICLE_MODELS, type VehicleModel, hoverSpec, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { attitude, length } from "../src/world/vehicle/frame";
+import { attitude, length, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, forwardSpeed, newCar } from "../src/world/vehicle/state";
 import { driveCar, kmh } from "../src/world/vehicle/step";
 import { steerLimit } from "../src/world/vehicle/tyre";
@@ -158,6 +158,26 @@ describe("the car on flat ground (ADR-0097 stage 2)", () => {
     run(k, null, 0);
     for (let i = 0; i < 120; i++) driveCar(k, { ...EMPTY_INPUT, moveZ: 1 }, flat, DT);
     expect(forwardSpeed(k)).toBeGreaterThan(5);
+  });
+
+  it("rolls a mirrored start the other way, and a straight one not at all (G-1232: the downforce rolled every car left)", () => {
+    // Started at 20 m/s on half throttle for 0.6 s, as the probe that found it; the seeds are mirrored pairs of a start off the line.
+    const roll = (model: VehicleModel, x: number, yaw: number): number => {
+      const car = newCar(model, x, 0, 0, yaw);
+      const ahead = toWorld(car.q, v3(0, 0, 1));
+      car.vel = v3(ahead.x * 20, 0, ahead.z * 20);
+      for (const w of car.wheels) w.omega = 20 / vehicleSpec(model).wheelRadius;
+      run(car, pedal({ throttle: 0.5 }), 0.6);
+      return attitude(car.q).roll;
+    };
+    const seeds = [[0.013, 0.02], [0.021, 0.011], [0.007, -0.015]] as const;
+    const median = (a: number[]) => [...a].sort((p, q) => p - q)[1]!;
+    const off = VEHICLE_MODELS.filter((m) => !hoverSpec(m)).map((m) => ({
+      m,
+      straight: Math.abs(roll(m, 0, 0)),
+      mirror: median(seeds.map(([x, yaw]) => Math.abs(roll(m, x, yaw) + roll(m, -x, -yaw)))),
+    }));
+    expect(off.filter((o) => o.straight > 1e-6 || o.mirror > 1e-6)).toEqual([]);
   });
 });
 
