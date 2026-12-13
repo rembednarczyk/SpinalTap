@@ -1,4 +1,4 @@
-import { type Contract, type LootLine, contractKind, hasFlag, updateContainer } from "@seki/core";
+import { type Contract, type LootLine, contractKind, downFlag, hasFlag, updateContainer } from "@seki/core";
 import { type SimHookDef, hooksOfKind } from "../content/contract-hooks";
 import { deadFlag } from "../systems/death-system";
 import type { Entity } from "./components";
@@ -94,7 +94,9 @@ const bark = (ctx: SimContext, c: Contract, h: SimHookDef, player: Entity): void
 const dropShard = (ctx: SimContext, c: Contract, h: SimHookDef): void => {
   const key = carrierKey(c, h);
   const flag = shardFlag(c.id, h.id);
-  if (!key || hasFlag(ctx.state.domain.flags, flag) || !hasFlag(ctx.state.domain.flags, deadFlag(key))) return;
+  // Down is dead or, for a mark, knocked out for good (decision of 13.12): its bag is there either way.
+  const down = key && (hasFlag(ctx.state.domain.flags, deadFlag(key)) || hasFlag(ctx.state.domain.flags, downFlag(key)));
+  if (!key || hasFlag(ctx.state.domain.flags, flag) || !down) return;
   const bag = ctx.state.domain.loot.containers.find((b) => b.key === `loot:${key}`);
   if (!bag) return;
   ctx.state.domain = { ...ctx.state.domain, loot: updateContainer(ctx.state.domain.loot, bag.key, [...bag.lines, SHARD_LINE]) };

@@ -7,6 +7,7 @@ import { inCreationOrder } from "../../world/ordering";
 import { disturb } from "../../world/street";
 import { incapacitated } from "../../world/takedown";
 import { stowed } from "../../world/bodies";
+import { heldDown } from "../../world/neutralize";
 import { worldTimeScale } from "../ability-system";
 import { cameraSeesPoint, dropBodyCalls, report, securityAt, sendSecurity } from "../crime-system";
 import { BODY_NOISE } from "../death-system";
@@ -176,7 +177,8 @@ const tend = (ctx: SimContext, b: Body, finder: Entity, dt: number): void => {
   }
   if (finder.ai && !finder.ai.lastKnown) giveLead(finder, b.position);
   if (!near(finder, b)) return;
-  if (b.downed.dead) {
+  // A neutralized mark (decision of 13.12) is held down as if tied up: looked at, as a corpse is, not woken.
+  if (b.downed.dead || heldDown(ctx, b)) {
     lookedAt(ctx, b, finder);
     return;
   }
