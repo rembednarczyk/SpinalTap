@@ -73,7 +73,8 @@ describe("fixer conversation", () => {
     const all = view.lines.map((l) => l.text).join("\n");
     expect(all).toContain("Biała lampa nad fotelem");
     expect(all).toContain("Czeka na ciebie w Neon Koi");
-    expect(view.ended).toBe(true);
+    // The talk comes first, the clinic's shelves are one of its lines.
+    expect(view.choices.map((c) => c.tone)).toEqual(["main", "leave"]);
     expect(commands).toEqual([]);
   });
 

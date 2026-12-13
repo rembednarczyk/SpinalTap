@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MemorySaveStore, checksum } from "@seki/persistence";
 import { CLINIC_WAKE_SPOT, FIXER_SPAWN, PLAYER_SPAWN, clinicPoint } from "@seki/sim";
 import { translateText } from "@seki/ui";
-import { allText, finishDialogue, objective, setup, steps, talkTo, talkToKaito } from "./story-helpers";
+import { allText, finishDialogue, objective, pickShopLine, setup, steps, talkTo, talkToKaito } from "./story-helpers";
 import type { GameSession } from "../src/game-session";
 
 /**
@@ -30,11 +30,15 @@ describe("the prologue (G-034)", () => {
     expect(marker).toBeDefined();
     expect(near(marker!, FIXER_SPAWN.position)).toBeLessThan(1);
 
-    // Mori in the clinic sends her over.
+    // Mori in the clinic sends her over: the talk first, the clinic's shelves one of its lines (13.12).
     talkTo(session, "mori");
-    session.intents.talkToShopkeeper();
+    expect(ui.getState().shopOpen).toBe(false);
     expect(allText(ui)).toContain("Czeka na ciebie w Neon Koi");
-    finishDialogue(session, ui);
+    pickShopLine(session, ui);
+    expect(ui.getState()).toMatchObject({ dialogue: null, shopId: "clinic" });
+    session.intents.closeShop();
+    steps(session, 1);
+    expect(session.inControl).toBe(true);
 
     render.despawns = [];
     talkToKaito(session);

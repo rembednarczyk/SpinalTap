@@ -1,3 +1,5 @@
+import type { ShopId } from "@seki/core";
+
 export interface DialogueLine {
   /** Display name, or null for narration. */
   readonly speaker: string | null;
@@ -40,4 +42,9 @@ export interface DialogueView {
   readonly lines: readonly DialogueLine[];
   readonly choices: readonly DialogueChoice[];
   readonly ended: boolean;
+  /**
+   * The counter this step asked for (ink `open_shop`): a shopkeeper's talk ends in the shop panel
+   * instead of the goodbye, and the app opens it (ADR-0101, addendum of 13.12).
+   */
+  readonly shop?: ShopId;
 }
