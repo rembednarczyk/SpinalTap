@@ -27,7 +27,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 13.12 (30):
+Decyzje z 7 dni do 13.12 (31):
 - 13.12 · Policja ADR-0116: kolejność i etap 7 (13.12)
 - 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
 - 13.12 · G-1268: dokładny obrót koła, koszt przyjęty, miara pola od kroku 1 (13.12)
@@ -36,6 +36,7 @@ Decyzje z 7 dni do 13.12 (30):
 - 13.12 · Minimum czytania w sesji głównej orkiestratora (13.12)
 - 13.12 · Kroki z bazowych parametrów postaci (13.12)
 - 13.12 · Fizyka auta: ogólne zasady zamiast przypadków brzegowych (13.12)
+- 13.12 · Ragdoll i ciała: ta sama zasada co fizyka auta (13.12)
 - 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
 - 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
 - 12.12 · Praca autorów tańsza w tokenach (12.12)
@@ -227,9 +228,9 @@ Decyzje z 7 dni do 13.12 (30):
 - G-480 · S4 · zgłoszone · packages/engine (renderer) · Po podniesieniu ciała na ziemi zostaje ciemny przedmiot w miejscu głowy
 - G-481 · S4 · zgłoszone · packages/engine (renderer) · Postać zabita w skoku albo na drabinie leży w powietrzu
 - G-482 · S4 · zgłoszone · packages/engine (renderer), packages/co… · Z perkiem Quick Takedown klip duszenia urywa się w 60%
-- G-483 · S4 · zgłoszone · packages/engine (renderer) · Sonda ścian przy odkładaniu ciała może trafiać w teren na stoku
+- G-483 · S4 · odłożone · packages/engine (renderer) · Sonda ścian przy odkładaniu ciała może trafiać w teren na stoku
 - G-484 · S4 · zgłoszone · e2e (QA) · `npr-perf` „Rynek” przekracza 90 s przy load ok. 17
-- G-486 · S4 · zgłoszone · packages/sim · Odłożone ciało może spaść przez niską barierkę bez oparcia
+- G-486 · S4 · odłożone · packages/sim · Odłożone ciało może spaść przez niską barierkę bez oparcia
 - G-487 · S4 · zgłoszone · packages/sim, packages/persistence · Ciało bez klucza zmienia wygląd po wczytaniu gry
 - G-491 · S4 · częściowo · packages/engine (renderer) · Auto na rampie P−1 pojawia się i znika na szczycie rampy
 - G-492 · S4 · zgłoszone · packages/sim · Auta w ruchu nie mają bryły w symulacji
@@ -428,7 +429,7 @@ Decyzje z 7 dni do 13.12 (30):
 - G-1046 · S4 · zgłoszone · packages/app (sesja, metro) · Wczytanie zapisu z przejazdu metrem nie pokazuje wagonu
 - G-1051 · S4 · zgłoszone · engine · Granitowe siedzisko: gracz stoi ok. 5 cm nad kamieniem po wskoczeniu (bryła 0,5…
 - G-1062 · S4 · zgłoszone · packages/engine (renderer/activity-pose… · Artyści i widzowie przed Centrum Kultury w pozach zastępczych, bez rekwizytów
-- G-1065 · S4 · zgłoszone · packages/sim (movement-system pushOut) · Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
+- G-1065 · S4 · odłożone · packages/sim (movement-system pushOut) · Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
 - G-1067 · S4 · zgłoszone · packages/sim (world/stage-tips.ts), ewe… · Datek przed Centrum Kultury odnawia się po wczytaniu gry: reputacja do kupienia
 - G-1068 · S4 · zgłoszone · tools/osm-import · Łańcuchy słupków w wylotach zebr szerszych w Lublinie niż w grze
 - G-1078 · S4 · zgłoszone · packages/sim (movement-system) · Rozpychanie przepycha przez cienką ścianę postać zaczynającą krok w klinie brył
@@ -469,13 +470,13 @@ Decyzje z 7 dni do 13.12 (30):
 - G-1127 · S4 · zgłoszone · packages/engine (renderer/metro-plan.ts… · Zapasowi pasażerowie metra bez ławki pod sobą
 - G-1128 · S4 · zgłoszone · Rendering / NPR (packages/engine/src/np… · Migawka NPR nie widzi odbicia sondy w kałużach
 - G-1130 · S3 · zgłoszone · packages/sim (run-over.ts, world-car.ts… · Auto podskakuje, gdy pod jego kołem pojawi się ciało
-- G-1131 · S4 · zgłoszone · packages/sim (world-car.ts, strike.ts) · Nadwozie przenika wstającego po potrąceniu
+- G-1131 · S4 · odłożone · packages/sim (world-car.ts, strike.ts) · Nadwozie przenika wstającego po potrąceniu
 - G-1132 · S4 · zgłoszone · packages/sim (strike.ts, stand-in.ts),… · Potrącony z tłumu zmienia wygląd w chwili uderzenia
 - G-1133 · S4 · zgłoszone · core,sim · Nieaktualny komentarz o ragdollu etapu 2 w core i sim
-- G-1134 · S4 · zgłoszone · sim,engine · Kierunek leżenia po potrąceniu sprzeczny z wleczeniem
-- G-1135 · S4 · zgłoszone · engine · Ragdoll potrąconego zamrożony ponad budżet zostaje w pół siedzącej pozie
-- G-1136 · S4 · zgłoszone · engine · Koszt promieni ścian ragdolla niezmierzony w scenie
-- G-1137 · S4 · zgłoszone · engine · Ragdoll potrąconego: stopy, dłonie i głowa riga do 0,55 m od cząstek przy obroc…
+- G-1134 · S4 · odłożone · sim,engine · Kierunek leżenia po potrąceniu sprzeczny z wleczeniem
+- G-1135 · S4 · odłożone · engine · Ragdoll potrąconego zamrożony ponad budżet zostaje w pół siedzącej pozie
+- G-1136 · S4 · odłożone · engine · Koszt promieni ścian ragdolla niezmierzony w scenie
+- G-1137 · S4 · odłożone · engine · Ragdoll potrąconego: stopy, dłonie i głowa riga do 0,55 m od cząstek przy obroc…
 - G-1138 · S4 · zgłoszone · engine · Ragdoll postaci poza zasięgiem rysowania nie znika i liczy się do budżetu
 - G-1139 · S4 · zgłoszone · sim · Aktor kurosawa-zamkowa trzy razy w GAME_ACTORS w tym samym punkcie
 - G-1140 · S4 · zgłoszone · engine · Deszcz: sprawdzenie dachów hal ok. 0,77 ms na klatkę
@@ -494,7 +495,7 @@ Decyzje z 7 dni do 13.12 (30):
 - G-1160 · S4 · zgłoszone · sim · Radiowóz na wezwaniu blokuje pas na wąskiej ulicy
 - G-1161 · S4 · zgłoszone · sim · Przycięcie przy pierwszym wezwaniu Tessenu: budowa grafu pasów
 - G-1169 · S3 · zgłoszone · engine · Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
-- G-1170 · S4 · zgłoszone · sim · Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
+- G-1170 · S4 · odłożone · sim · Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
 - G-1171 · S4 · zgłoszone · sim · Sortowanie w sim przez localeCompare zależy od ustawień regionalnych
 - G-1172 · S3 · zgłoszone · sim · Wybuch bez sprawcy w sabotage-loud zostawia stare lastHitBy
 - G-1173 · S4 · zgłoszone · engine · Sonda doorFaults nie sprawdza, czy drzwi niosą panel burty
@@ -514,12 +515,12 @@ Decyzje z 7 dni do 13.12 (30):
 - G-1190 · S4 · zgłoszone · engine · Rozruch gry pod SwiftShaderem: pierwsze długie zadanie 13-16 s, ok. 23 s kompil…
 - G-1192 · S4 · zgłoszone · engine · Gracz w kinie przed CK siedzi na stołku-skrzynce zamiast na leżaku
 - G-1193 · S4 · zgłoszone · engine · Stołek nazwanych postaci bez mebla to goły prostopadłościan
-- G-1207 · S4 · zgłoszone · sim · Ciało w podziemiu płycej niż ok. 1,8 m pod podłogą, którą widzą jego końce, dos…
-- G-1208 · S4 · zgłoszone · sim · Ciało leżące na bryle 0,6-1,2 m nieznanej gruntowi bierze wysokość końców z gru…
+- G-1207 · S4 · odłożone · sim · Ciało w podziemiu płycej niż ok. 1,8 m pod podłogą, którą widzą jego końce, dos…
+- G-1208 · S4 · odłożone · sim · Ciało leżące na bryle 0,6-1,2 m nieznanej gruntowi bierze wysokość końców z gru…
 - G-1211 · S3 · w PR · sim · Po zapisie i wczytaniu w trakcie wezwania policji radiowozy po 120 krokach stoj…
 - G-1221 · S4 · w PR #1634 · sim · Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu…
 - G-1222 · S4 · w PR · sim · Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu ni…
-- G-1224 · S4 · zgłoszone · engine · Ragdoll bierze wyrzut z ostatniego ciosu części auta zamiast z launchT, więc ob…
+- G-1224 · S4 · odłożone · engine · Ragdoll bierze wyrzut z ostatniego ciosu części auta zamiast z launchT, więc ob…
 - G-1225 · S4 · odłożone · sim · Normalna koła z różnicy centralnej czyta krawędź stopnia jako zbocze 31 st.: au…
 - G-1228 · S4 · zgłoszone · sim · traffic-asked nie łapie nearCarLane czytającego tylko kafle pod punktem (W5b)
 - G-1234 · S4 · odłożone · persistence · Punkt styku koła nie trafia do zapisu: wczytanie gry w trakcie zjazdu auta z kr…
@@ -534,14 +535,14 @@ Decyzje z 7 dni do 13.12 (30):
 - G-1245 · S4 · odłożone · sim · Obrót przesuwa auto przez przerwę węższą od niego (ogrodzenie, rząd słupków): d…
 - G-1246 · S3 · zgłoszone · Infra / Build (tools/orto) · orto:diff porównuje oba refy na kaflach bieżącego checkoutu (zmiana kafli daje…
 - G-1247 · S4 · zgłoszone · sim · Dodatnie przypadki stopy chodzącego (G-372) bez testu
-- G-1248 · S4 · zgłoszone · sim · Punkty toru potrąconego w bryle przy rampie P-1 i w W-3 przy spoczynku poza bry…
-- G-1249 · S4 · zgłoszone · sim · Podłoga rzutu pod pomostem mostu bez prześwitu pieszego (2 m) jest ścianą dla l…
-- G-1250 · S4 · zgłoszone · sim · Cios i zabranie prędkości przy zatrzymaniu ślizgu na skarpie (hitSteep) bez tes…
+- G-1248 · S4 · odłożone · sim · Punkty toru potrąconego w bryle przy rampie P-1 i w W-3 przy spoczynku poza bry…
+- G-1249 · S4 · odłożone · sim · Podłoga rzutu pod pomostem mostu bez prześwitu pieszego (2 m) jest ścianą dla l…
+- G-1250 · S4 · odłożone · sim · Cios i zabranie prędkości przy zatrzymaniu ślizgu na skarpie (hitSteep) bez tes…
 - G-1251 · S4 · zgłoszone · sim · Lico portalu rampy P-1 od zewnątrz: prześwit nad rampą 2,151 m przy z 10,7
-- G-1252 · S4 · zgłoszone · sim · Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się…
-- G-1253 · S4 · zgłoszone · sim · Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią…
-- G-1257 · S4 · zgłoszone · engine · Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
-- G-1258 · S4 · zgłoszone · sim · Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast o…
+- G-1252 · S4 · odłożone · sim · Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się…
+- G-1253 · S4 · odłożone · sim · Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią…
+- G-1257 · S4 · odłożone · engine · Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
+- G-1258 · S4 · odłożone · sim · Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast o…
 - G-1261 · S3 · zgłoszone · infra · Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego:…
 - G-1264 · S4 · zgłoszone · app (gps, siatka marszu) i dane mapy · Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - G-1265 · S3 · w PR · sim · Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżd…
@@ -581,7 +582,7 @@ Decyzje z 7 dni do 13.12 (30):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (147: data · początek wpisu)
+## Decyzje (148: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -730,6 +731,7 @@ Decyzje z 7 dni do 13.12 (30):
 - 13.12 · Minimum czytania w sesji głównej orkiestratora (13.12)
 - 13.12 · Kroki z bazowych parametrów postaci (13.12)
 - 13.12 · Fizyka auta: ogólne zasady zamiast przypadków brzegowych (13.12)
+- 13.12 · Ragdoll i ciała: ta sama zasada co fizyka auta (13.12)
 
 ## Topografia (390: ID · miejsce · status)
 
