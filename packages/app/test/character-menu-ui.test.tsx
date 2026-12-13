@@ -13,10 +13,11 @@ import { giveKaitoPistol, pastBag } from "./story-helpers";
  */
 
 // Seed 169: the alley guard drops an uncommon Hebi SMG (rolled from its own loot stream). It was 71
-// before the pistol and the baton came into the Hebi table (ADR-0059 stage 6).
+// before the pistol and the baton came into the Hebi table (ADR-0059 stage 6). Since ADR-0119 E3 that
+// SMG is the one from its hand: it lies beside the body, picked up there, and its bag holds the rest.
 const SEED = 169;
 
-/** Downs the guard, opens its bag and takes everything: the SMG lands in the inventory. */
+/** Downs the guard, opens its bag and takes everything, then picks up its SMG beside it: the SMG lands in the inventory. */
 const lootTheGuard = (g: Game) => {
   const guard = [...g.session.sim.world].find((e) => e.key === "guard")!;
   guard.health = { current: 0, max: guard.health!.max };
@@ -28,6 +29,14 @@ const lootTheGuard = (g: Game) => {
   fireEvent.click(screen.getByTestId("loot-take-all"));
   g.step(2);
   expect(screen.queryByTestId("loot")).toBeNull();
+  // 1 m past the weapon, away from the body 0.6 m on its other side (if the body is still there; 67 m
+  // off her, it was cleared away, ADR-0119 E2): the weapon is the nearest.
+  const fallen = g.session.sim.domain.loot.containers.find((c) => c.key === "weapon:guard")!.position;
+  const body = [...g.session.sim.world].find((e) => e.key === "guard" && e.downed)?.position ?? { x: fallen.x - 1, z: fallen.z };
+  const off = Math.hypot(fallen.x - body.x, fallen.z - body.z);
+  run(() => g.seki.teleport(fallen.x + (fallen.x - body.x) / off, fallen.z + (fallen.z - body.z) / off));
+  g.step(1, { interact: true });
+  g.step(2);
   const smg = g.session.sim.domain.inventory.items.find((i) => i.def === "hebi_smg");
   expect(smg?.rarity).toBe("uncommon");
   return smg!.uid;
