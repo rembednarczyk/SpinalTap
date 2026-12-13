@@ -1,0 +1,1 @@
+Van postawiony na koła u stóp stromego zbocza, który na lekkim gazie nie wjeżdża pod górę, nie jest już obracany drugi raz w kółko; auto buksujące kołami u stóp zbocza nadal jest stawiane wyżej (G-1273).

@@ -1,0 +1,56 @@
+{
+ "opis": "Zasady auta z losowym kierowcą (packages/sim/test/vehicle-rules.test.ts, decyzja 13.12): każdy próg testu pada, gdy fizyka wyraźnie łamie jego zasadę (strażnik usunięty albo poszerzony)",
+ "testy": [
+  "packages/sim/test/vehicle-rules.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "1 GROUND_DEEP: bez kontaktu nadwozia z gruntem",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "  groundContacts(car, spec, ground, dt, along);\n",
+   "zamiana": "\n"
+  },
+  {
+   "nazwa": "1 WALL_DEEP i zagroda: ściany nie wypychają",
+   "plik": "packages/sim/src/world/vehicle/world-car.ts",
+   "tekst": "  if (p < 1e-6) return 0;",
+   "zamiana": "  if (p >= 0) return 0;"
+  },
+  {
+   "nazwa": "2 stan skończony: NaN w oporze powietrza ponad 12 m/s",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "  const v = length(car.vel);",
+   "zamiana": "  const v = length(car.vel) > 12 ? NaN : length(car.vel);"
+  },
+  {
+   "nazwa": "3a SPEED_KICK: odbicie od ściany 5 zamiast 0,15",
+   "plik": "packages/sim/src/world/vehicle/world-car.ts",
+   "tekst": "const BOUNCE = 0.15;",
+   "zamiana": "const BOUNCE = 5;"
+  },
+  {
+   "nazwa": "3b ENERGY_KICK: odbój podnosi nadwozie 20 razy dalej",
+   "plik": "packages/sim/src/world/vehicle/suspension.ts",
+   "tekst": "past.map((p) => p.over)",
+   "zamiana": "past.map((p) => 20 * p.over)"
+  },
+  {
+   "nazwa": "4 RIGHT_WITHIN: leży 6 s zamiast 3 przed obrotem",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "export const RIGHTING = { wait: 3, turn: 1 } as const;",
+   "zamiana": "export const RIGHTING = { wait: 6, turn: 1 } as const;"
+  },
+  {
+   "nazwa": "5 COAST_GAIN: silnik ciągnie bez gazu (0,2)",
+   "plik": "packages/sim/src/world/vehicle/drivetrain.ts",
+   "tekst": "return car.gear < 0 ? { throttle: c.brake, brake: c.throttle, shifted } : { throttle: c.throttle, brake: c.brake, shifted };",
+   "zamiana": "return car.gear < 0 ? { throttle: c.brake, brake: c.throttle, shifted } : { throttle: Math.max(c.throttle, 0.2), brake: c.brake, shifted };"
+  },
+  {
+   "nazwa": "6 zapis: kąt znoszenia opony poza zapisem",
+   "plik": "packages/sim/src/world/vehicle/saved-cars.ts",
+   "tekst": "    wheel.alpha = w.alpha;",
+   "zamiana": "    wheel.alpha = 0;"
+  }
+ ]
+}
