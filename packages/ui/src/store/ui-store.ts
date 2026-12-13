@@ -109,6 +109,11 @@ export interface SessionUiState {
    */
   readonly promptHold: string | null;
   /**
+   * What holding the interact key does with the prompt's target (a body with loot in it picked up,
+   * ADR-0119 E3), shown with the prompt and on the touch "Use" button under it; null for nothing.
+   */
+  readonly promptLong: string | null;
+  /**
    * The car she drives (ADR-0097 §3): speed (km/h, whole), gear ("R", "N", "1".."6"), revs (0 idle .. 1
    * the limiter) and whether ABS and traction control are working; null on foot. Written by the app's vehicle presenter.
    */
@@ -338,6 +343,7 @@ export const initialUiState: UiState = {
   cameraMode: "FPP",
   prompt: null,
   promptHold: null,
+  promptLong: null,
   vehicle: null,
   dialogue: null,
   toasts: [],

@@ -143,6 +143,8 @@
 }
 .touch__use-verb { font-family: var(--font-ui); font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .touch__use-what { max-width: 140px; overflow: hidden; font-family: var(--font-ui); font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+/* What a hold of "Use" does (ADR-0119 E3), a third line in the 48 px pill. */
+.touch__use-long { font-size: 10px; opacity: 0.8; }
 /* The fire button naming the grab's kill (ADR-0075): the dot over the action, as on "Use". */
 .touch__btn--fire-act { display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1.1; }
 .touch__fire-what { max-width: 80px; font-size: 13px; font-weight: 700; text-transform: uppercase; }

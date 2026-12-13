@@ -51,9 +51,9 @@ describe("a corpse in the session (ADR-0119 E1)", () => {
     expect(render.despawns.filter(([id]) => id === guard.id)).toEqual([]);
     expect(render.transforms.get(guard.id)).toMatchObject({ dead: true, unconscious: true });
     steps(session, 1, CROUCH);
-    expect(ui.getState().prompt).toBe("Search the body (hold: pick up)");
+    expect(ui.getState()).toMatchObject({ prompt: "Search the body", promptLong: "Hold: pick up" });
     speak(ui, "pl");
-    expect(ui.getState().prompt).toBe("Przeszukaj ciało (przytrzymaj: podnieś)");
+    expect(ui.getState()).toMatchObject({ prompt: "Przeszukaj ciało", promptLong: "Przytrzymaj: podnieś" });
   });
 
   it("the key held 0.4 s on it picks it up with its loot in it, no loot panel (ADR-0119 E3, part 3)", () => {
@@ -67,6 +67,30 @@ describe("a corpse in the session (ADR-0119 E1)", () => {
     expect(session.sim.session.carrying).toBe(guard.id);
     expect(ui.getState().loot).toBeNull();
     expect(session.sim.domain.loot.containers.find((c) => c.key === `loot:${guard.key}`)?.body).toBe(guard.key);
+  });
+
+  it("a hold cut short by the phone (or the character menu) does nothing: no loot panel over it, none after it", () => {
+    const { session, ui } = street();
+    const guard = guardAt(session, 9060, 0, 1.2);
+    steps(session, 1, CROUCH);
+    shoot(session, guard);
+    steps(session, 1, CROUCH);
+    const hold = Math.round(CARRY_HOLD_SECONDS * SIM_HZ);
+    for (const [open, close] of [
+      [() => session.intents.openPhone(), () => session.intents.closePhone()],
+      [() => session.intents.openCharacterScreen("inventory"), () => session.intents.closeCharacterScreen()],
+    ] as const) {
+      steps(session, 1, frame({ crouch: true, interact: true, interactHeld: true }));
+      steps(session, 5, frame({ crouch: true, interactHeld: true }));
+      open();
+      steps(session, hold, frame({ crouch: true, interactHeld: true }));
+      expect(ui.getState().loot).toBeNull();
+      close();
+      steps(session, hold, CROUCH);
+      expect(ui.getState().loot).toBeNull();
+      expect(session.sim.session.carrying).toBeNull();
+    }
+    expect(ui.getState().prompt).toBe("Search the body");
   });
 
   it("cleared away by the limit of a fight behind her (ADR-0119 E2), the oldest corpse is despawned", () => {

@@ -60,7 +60,8 @@ export const enContent = {
   "prompt.grab.kill": "Kill",
   // Bodies (ADR-0065, stage 3): the same key picks one up, drops it, or hides it.
   "prompt.body.carry": "Pick up",
-  "prompt.body.search": "Search the body (hold: pick up)",
+  "prompt.body.search": "Search the body",
+  "prompt.body.hold-carry": "Hold: pick up",
   "prompt.body.drop": "Drop",
   "prompt.body.hide": "Hide",
   "prompt.body.no-room": "No room to put it down",

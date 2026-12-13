@@ -57,7 +57,8 @@ export const plContent = {
   "prompt.grab.kill": "Zabij",
   // Ciała (ADR-0065, etap 3): ten sam klawisz podnosi, upuszcza albo ukrywa.
   "prompt.body.carry": "Podnieś",
-  "prompt.body.search": "Przeszukaj ciało (przytrzymaj: podnieś)",
+  "prompt.body.search": "Przeszukaj ciało",
+  "prompt.body.hold-carry": "Przytrzymaj: podnieś",
   "prompt.body.drop": "Upuść",
   "prompt.body.hide": "Ukryj",
   "prompt.body.no-room": "Brak miejsca, by je odłożyć",

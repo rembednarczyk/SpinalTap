@@ -107,7 +107,7 @@ describe("loot loop: kill, bag, take, save, load (plan E6)", () => {
     expect(container.body).toBe("guard");
     teleport(session, container.position.x, container.position.z + 1);
     steps(session, 1);
-    expect(ui.getState().prompt).toBe("Search the body (hold: pick up)");
+    expect(ui.getState().prompt).toBe("Search the body");
     steps(session, 1, frame({ interact: true }));
     const panel = ui.getState().loot!;
     expect(panel.key).toBe("loot:guard");
