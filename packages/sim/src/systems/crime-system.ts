@@ -27,7 +27,8 @@ import {
 import { SECURITY_ENTRIES } from "../content/devices";
 import type { Entity, WitnessCall } from "../world/components";
 import type { Offence, SimContext, StreetDisturbance, System } from "../world/context";
-import { reinforcementEntity } from "../world/reinforcements";
+import { reinforcementEntity, securityKey } from "../world/reinforcements";
+import { crewKeys } from "../world/police-crew";
 import { locatedCar } from "../world/vehicle/police-car";
 import { patrolSighted } from "../world/police-patrol";
 import { enemyScalingIn } from "../world/enemy-scaling";
@@ -407,7 +408,10 @@ const runReinforcements = (ctx: SimContext, player: Entity | null, dt: number): 
   const watch = ctx.session.watch;
   watch.reinforce = Math.max(0, watch.reinforce - dt);
   if (heat.level === 0 || !heat.faction) {
+    // A patrol car's crew out of it (ADR-0116 stage 5b) goes back in with the car, not home.
+    const crew = crewKeys(ctx.session.police);
     for (const e of live) {
+      if (crew.has(securityKey(e.security))) continue;
       const far = !player || Math.hypot(e.position.x - player.position.x, e.position.z - player.position.z) >= SPAWN_MIN;
       if (!e.ai?.alerted && far && (!player || !inPlayerView(ctx, player, e.position))) ctx.world.remove(e);
     }

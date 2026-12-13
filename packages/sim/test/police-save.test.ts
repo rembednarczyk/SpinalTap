@@ -1,5 +1,5 @@
 import { type SaveSnapshot, hm } from "@seki/core";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { patrolAt, patrolBeats } from "../src/world/police-patrol";
@@ -57,11 +57,14 @@ const trace = (sim: Simulation): string => {
 
 const stage = (sim: Simulation): PoliceStage | undefined => sim.session.police.units[0]?.stage;
 
-/** Saved now and loaded: its stage and whether it had its body then, and the loaded game alike with the one played on 120 and 600 steps on. */
-const alike = (sim: Simulation): { stage: PoliceStage | undefined; body: boolean; at120: boolean; at600: boolean } => {
+/** Saved now and loaded: its stage, whether it had its body then and its crew out, and the loaded game alike with the one played on 120 and 600 steps on. */
+const alike = (sim: Simulation): { stage: PoliceStage | undefined; body: boolean; crew: number; at120: boolean; at600: boolean } => {
   const save = sim.snapshot(null, "t", "");
   const loaded = load(save);
-  const out = { stage: stage(sim), body: save.police?.units[0]?.car !== undefined, at120: false, at600: false };
+  const unit = save.police?.units[0];
+  const keys = new Set(unit?.crew ?? []);
+  const crew = (save.reinforcements?.people ?? []).filter((p) => keys.has(`security:${p.n}@${p.since}`)).length;
+  const out = { stage: stage(sim), body: unit?.car !== undefined, crew, at120: false, at600: false };
   for (let i = 1; i <= 600; i++) {
     sim.step();
     loaded.step();
@@ -83,13 +86,17 @@ const both = (seed: number, near: boolean) => {
   return { driving, engaged: alike(sim) };
 };
 
+// A new game costs a second or two, a load a fraction: made once, before the tests' clocks start.
+beforeAll(() => void tenOClock());
+
 describe("Tessen's units on calls through a save (ADR-0116 stage 5b, G-1211)", () => {
   for (const seed of [3, 404, 17]) {
     it(`goes on alike after a load, near her and far from her (seed ${seed})`, () => {
       for (const near of [false, true]) {
         const r = both(seed, near);
-        expect(r.driving).toEqual({ stage: "respond", body: near, at120: true, at600: true });
-        expect(r.engaged).toEqual({ stage: "engage", body: near, at120: true, at600: true });
+        expect(r.driving).toEqual({ stage: "respond", body: near, crew: 0, at120: true, at600: true });
+        // Near her its crew is out (two of the heat's reinforcements), far off it has none of bodies.
+        expect(r.engaged).toEqual({ stage: "engage", body: near, crew: near ? 2 : 0, at120: true, at600: true });
       }
     });
   }
