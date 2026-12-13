@@ -107,7 +107,7 @@ export const noteBrings = (tiles: SessionTiles): { readonly tiles: SessionTiles;
     return asked;
   };
   return {
-    tiles: { ready: (at) => tiles.ready(at), holds: (at) => tiles.holds(at), pump: (at) => tiles.pump(at), stuck: (at) => tiles.stuck(at), holdAt, bring },
+    tiles: { ready: (at) => tiles.ready(at), holds: (at) => tiles.holds(at), pump: (at, letGo) => tiles.pump(at, letGo), stuck: (at) => tiles.stuck(at), holdAt, bring },
     chunks,
     holds,
     pending: () => pending,

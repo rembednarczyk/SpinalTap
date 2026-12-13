@@ -240,10 +240,12 @@ export class MapTileStream {
 
   /**
    * Asks for the tiles round `at` not in nor on their way, once a frame, a failed one once its wait is over; does not
-   * wait for them. With `release`, lets go first of the tiles no longer wanted round `at` that nothing holds.
+   * wait for them. With `release`, lets go first of the tiles no longer wanted round `at` that nothing holds, unless
+   * `letGo` is false: the game's picture holds while the tiles round the player come in, its rings still round where
+   * she was, and the renderer reads those tiles till the rings move (ADR-0115 B3c8d).
    */
-  pump(at: At): void {
-    if (this.options.release) this.release(at);
+  pump(at: At, letGo = true): void {
+    if (this.options.release && letGo) this.release(at);
     if (this.complete()) return;
     this.frame++;
     this.ask(at, true)?.then(

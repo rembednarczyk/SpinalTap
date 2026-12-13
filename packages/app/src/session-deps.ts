@@ -28,7 +28,8 @@ export interface SessionTiles {
   ready(at: TilesAt): boolean;
   /** Whether the content round `at` is in (the tile under it with the tiles its content reads): its places are the city's to read. */
   holds(at: TilesAt): boolean;
-  pump(at: TilesAt): void;
+  /** Asks for the tiles round `at`; with `letGo` (by default) lets go of those it left that nothing holds, when the stream does. */
+  pump(at: TilesAt, letGo?: boolean): void;
   bring(at: TilesAt): Promise<void>;
   /** The tiles round `at` that would not come, which `pump` stopped asking for (ADR-0115 B3c6d3b): the game names them. */
   stuck(at: TilesAt): readonly string[];

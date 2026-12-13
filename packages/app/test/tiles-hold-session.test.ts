@@ -100,6 +100,23 @@ describe("the game letting go of the tiles it left, its readers off the ring hol
 
   });
 
+  it("lets go of the tiles round where she was once the picture moves, not while it holds round there (the renderer's rings)", async () => {
+    const { s, stream, held, reads } = await overStart();
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = { x: QUAY.x, y: 0, z: QUAY.z };
+    let frame = 0;
+    for (; frame < 300 && !stream.ready(QUAY); frame++) {
+      s.render(0);
+      // The picture holds with its rings round the start, whose tiles the renderer reads till they move.
+      expect(held.registry.holds(START.x, START.z)).toBe(true);
+      await task();
+    }
+    expect(frame).toBeGreaterThan(1);
+    s.render(0);
+    expect(held.registry.holds(START.x, START.z)).toBe(false);
+    expect(reads).toEqual([]);
+  });
+
   it("rides the metro from Podzamcze to the quay, the frames at the kiosk letting go of what they left", async () => {
     const { s, ui, stream, reads, held, holds } = await overStart();
     const machine = METRO_STATIONS.find((m) => m.id === "targ")!.entrances[0]!;
