@@ -16,10 +16,10 @@ commit: 3b947624
 - Para źle uwarunkowana (oba punkty w jednym miejscu) ma próg Box2D (`k_maxConditionNumber` 1000). Przy progu 1e-6 para podłogi w przeciwległych licach bloków (6,5e-6) szła do bloku i pseudo-impulsy rzędu 1e4 razy głębokość rzucały auto o 1,4-24 m na dach (G-1256). Przypadki po kolei dawały całość pierwszemu punktowi i łamały lustro.
 
 ## Shape
-- `packages/sim/src/world/vehicle/contact.ts:104 solve`: macierz `k(i, j)` z `couple` bryły; jeden punkt to `b/k`, dwa to `block`.
-- `packages/sim/src/world/vehicle/contact.ts:79 block`: blok, gdy `det > CONDITION·k11·k22` (`packages/sim/src/world/vehicle/contact.ts:54 CONDITION` 1e-3), potem przypadki `[x1, 0]`, `[0, x2]`, `[0, 0]`.
-- Para źle uwarunkowana: `packages/sim/src/world/vehicle/contact.ts:64 oneSpot`. Kierunki zgodne (k12 > 0): jeden kontakt w środku pary z większym `b`, impuls po równo. Przeciwne: sam punkt z większym `b`, przy remisie żaden (lustro zamienia punkty).
-- Para przeciwna w kontakcie nadwozia: `packages/sim/src/world/vehicle/contact.ts:97 opposed` (n1·n2 < 0 i źle uwarunkowana). `groundContacts` wysyła ją wzdłuż twarzy poziomu, zanim dojdzie do `block`.
+- `packages/sim/src/world/vehicle/contact.ts:109 solve`: macierz `k(i, j)` z `couple` bryły; jeden punkt to `b/k`, dwa to `block`.
+- `packages/sim/src/world/vehicle/contact.ts:84 block`: blok, gdy `det > CONDITION·k11·k22` (`packages/sim/src/world/vehicle/contact.ts:59 CONDITION` 1e-3), potem przypadki `[x1, 0]`, `[0, x2]`, `[0, 0]`.
+- Para źle uwarunkowana: `packages/sim/src/world/vehicle/contact.ts:69 oneSpot`. Kierunki zgodne (k12 > 0): jeden kontakt w środku pary z większym `b`, impuls po równo. Przeciwne: sam punkt z większym `b`, przy remisie żaden (lustro zamienia punkty).
+- Para przeciwna w kontakcie nadwozia: `packages/sim/src/world/vehicle/contact.ts:102 opposed` (n1·n2 < 0 i źle uwarunkowana). `groundContacts` wysyła ją wzdłuż twarzy poziomu, zanim dojdzie do `block`.
 - Odpowiedź bryły: `packages/sim/src/world/vehicle/contact.ts:13 answer` (`give`, `couple`, `push` dla prędkości, `move` i `shift` dla samej pozycji; bezwładność z `packages/sim/src/world/vehicle/body.ts:25 inertia`).
 
 ## Connected to
