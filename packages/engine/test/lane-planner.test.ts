@@ -181,24 +181,38 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
   });
 
   it("plans again a plan kept over ground without its content and one on its way once the tile comes in (G-1278)", () => {
-    // A new game clears the renderer while the tile comes in, and holds the same rings again.
+    // A new game clears the renderer and holds the same rings again, the plan kept taken; then the tile comes in.
     let tile = outTill(SM);
     const held = handHeld([SM], [SM]);
     const kept = new LanePlanner({ held });
     kept.run(Infinity);
+    const short = kept.plan;
+    const misses = tile.missed();
     held.set([], []);
     kept.run(Infinity);
-    tile.enter();
-    kept.run(Infinity);
     held.set([SM], [SM]);
+    kept.run(0);
+    expect(kept.plan).toBe(short);
+    tile.enter();
     kept.run(Infinity);
     const whole = fromScratch(held);
     expect(lanesOf(kept.plan)).toEqual(whole);
-    // The tile comes in after the first sample without it, the job on its way in slices.
+    // The tile comes in while the renderer is cleared: the plan kept is not taken again.
+    tile = outTill(SM);
+    const cleared = new LanePlanner({ held });
+    cleared.run(Infinity);
+    held.set([], []);
+    cleared.run(Infinity);
+    tile.enter();
+    cleared.run(Infinity);
+    held.set([SM], [SM]);
+    cleared.run(Infinity);
+    expect(lanesOf(cleared.plan)).toEqual(whole);
+    // The tile comes in halfway through the samples without it, the job on its way in slices (the canyon's lanes).
     tile = outTill(SM);
     const sliced = new LanePlanner({ held, now: () => 0 });
     do sliced.run(0);
-    while (tile.missed() === 0);
+    while (tile.missed() < misses / 2);
     expect(sliced.planning).toBe(true);
     tile.enter();
     sliced.run(Infinity);
