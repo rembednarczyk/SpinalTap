@@ -35,8 +35,8 @@ const PORT = Number(process.env.E2E_PORT ?? 4173);
  * layout tests (about 3 min) are `smoke-play.spec.ts`, in group 1 (no "phone" in their titles): about 15, 17,
  * 16 and 12 min.
  *
- * On 13.12 tiles-memory (ADR-0115 B3c8d3: the start, the quay and back, the city settling at each; 4.3 min locally
- * at load 15) joins group 4, the shortest, by its title.
+ * On 13.12 tiles-memory (ADR-0115 B3c8d3: the start, the quay and back, the city settling at each; 2.9 min locally,
+ * models off) joins group 4, the shortest, by its title.
  */
 const GROUP_ONE = /(npr-perf|gpu-queue|models|fpp-hands|graphics-toggles|touch|smoke-play|tiles-memory)\.spec\.ts$/;
 const GROUP_TWO = /(smoke|ui-scale|wait-window)\.spec\.ts$/;
