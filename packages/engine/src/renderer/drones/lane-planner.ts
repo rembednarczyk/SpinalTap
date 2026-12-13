@@ -76,12 +76,19 @@ export class LanePlanner {
   /**
    * Lets go of what was made over a chunk whose content is not what it was made of: a tile left since (ADR-0115 B3c8c,
    * its own or one its content reads, also one back by now): the chunk's parts, the canyon and the plan kept over it.
+   * A plan of the rings held, or one on its way, over such a chunk is planned again, though the rings did not change
+   * (B3c8d, v1694: a tile read left and came back between two runs).
    */
   private readonly tilesLeft = tilesLeftCheck((kept) => {
     const over = (key: string) => key.split(/[ |]/).every((c) => c === "" || kept?.(c));
     for (const c of this.parts.keys()) if (!kept?.(c)) this.parts.delete(c);
     if (this.canyon && !over(this.canyon.key)) this.canyon = null;
     if (this.kept && !over(this.kept.key)) this.kept = null;
+    if (!over(this.wanted)) {
+      this.wanted = "";
+      this.seen = -1;
+      this.job = null;
+    }
   });
 
   constructor(private readonly deps: LanePlannerDeps) {
