@@ -1,7 +1,8 @@
 import type { EntityId, StreetPropItem } from "@seki/core";
 import { TILE_VIEW_BASE } from "@seki/core";
 import type { SceneryCatalog, SceneryItem } from "@seki/sim";
-import { type LublinChunkData, LUBLIN_CHUNKS } from "@seki/sim/lublin";
+import { PASSAGES } from "@seki/sim";
+import { BUILDING_OVERHANG, type LublinChunkData, LUBLIN_CHUNKS, MAP_REACH } from "@seki/sim/lublin";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Scene } from "../src/babylon";
@@ -12,7 +13,9 @@ import { cellBounds, cellKey } from "../src/renderer/mapcity/map-index";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { PROP_BLOCK } from "../src/renderer/mapcity/prop-shapes";
 import type * as Robodogs from "../src/renderer/mapcity/robodogs";
+import type * as MapReach from "../src/renderer/mapcity/map-reach";
 import type * as StepsOsm from "../src/renderer/mapcity/steps-osm";
+import type * as UtilityPoles from "../src/renderer/mapcity/utility-poles";
 import { StreetProps } from "../src/renderer/mapcity/street-props";
 import { sceneryIndex } from "../src/renderer/scenery-held";
 import { type LublinTables, lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
@@ -65,6 +68,16 @@ const withoutRuns = (id: string) => {
   return c;
 };
 
+/** The tile's content with every street of its chunks of the kind `kind`, or with no street when null. */
+const withStreetKind = (id: string, kind: string | null) => {
+  const c = tileContent(id);
+  for (const chunk of (c.chunks as { chunks: { streets: { kind: string }[] }[] }).chunks) {
+    if (kind === null) chunk.streets = [];
+    else for (const t of chunk.streets) t.kind = kind;
+  }
+  return c;
+};
+
 describe("the renderer's memories letting go of a tile that left (ADR-0115 B3c8c)", () => {
   it("a chunk's runs of steps and their places: fail over a tile gone, the city's once back, a fresh graph's for other content", async () => {
     const { tile, ring } = quayRun();
@@ -107,6 +120,40 @@ describe("the renderer's memories letting go of a tile that left (ADR-0115 B3c8c
     expect(dogs.dogsKept()).toBeLessThan(kept);
     registry.enter(tile, tileContent(tile));
     expect(dogs.gateDogsIn(block)).toEqual(inBlock);
+  });
+
+  it("the poles' street segments of a chunk: a tile back with other streets gives a fresh graph's kind (v1694)", async () => {
+    const registry = overStart();
+    const poles = (await import("../src/renderer/mapcity/utility-poles")) as typeof UtilityPoles;
+    // A street of Podzamcze over the start's tiles, a point on it.
+    const c = LUBLIN_CHUNKS.find((k) => k.district === "targ" && registry.has(tileOfChunk(k.id)) && k.streets.some((t) => t.line.length >= 4))!;
+    const line = c.streets.find((t) => t.line.length >= 4)!.line;
+    const [x, z] = [(line[0]! + line[2]!) / 2, (line[1]! + line[3]!) / 2];
+    const city = poles.streetKindAt(x, z);
+    expect(city).not.toBeNull();
+    const tile = tileOfChunk(c.id);
+    registry.leave(tile);
+    registry.enter(tile, withStreetKind(tile, "test-way"));
+    const back = poles.streetKindAt(x, z);
+    vi.resetModules();
+    expect(back).toBe(((await import("../src/renderer/mapcity/utility-poles")) as typeof UtilityPoles).streetKindAt(x, z));
+    expect(back).toBe("test-way");
+  });
+
+  it("a value keyed at a place, of the chunks round it: a tile back with other content gives a fresh graph's (keyedAt, v1694)", async () => {
+    const registry = overStart();
+    const reach = (await import("../src/renderer/mapcity/map-reach")) as typeof MapReach;
+    const streets = reach.keyedAt((c) => new Map([["streets", c.streets.length]]));
+    const c = LUBLIN_CHUNKS.find((k) => registry.has(tileOfChunk(k.id)) && k.streets.length > 0)!;
+    const [x, z] = [(c.bounds.minX + c.bounds.maxX) / 2, (c.bounds.minZ + c.bounds.maxZ) / 2];
+    const city = streets(x, z, "streets");
+    const tile = tileOfChunk(c.id);
+    registry.leave(tile);
+    expect(() => streets(x, z, "streets")).toThrow(gone(tile));
+    registry.enter(tile, withStreetKind(tile, null));
+    const back = streets(x, z, "streets");
+    expect(back).toBe(0);
+    expect(city).toBeGreaterThan(0);
   });
 
   it("the building sites' signs over a whole-city box with the quay's tiles alone in: none off them read", async () => {
@@ -157,6 +204,41 @@ describe("the renderer's parts over the chunks held looking again once a tile le
     expect(index.locate(id)).toEqual({ chunk: a, tier: "far", i: 3 });
   });
 
+  it("the scenery's index counts a tile's ranges afresh once a chunk of it other than the first left (v1694)", () => {
+    const tables = leaving();
+    const [a, b] = ["nabrzeze-0-0", "nabrzeze-0-1"];
+    const counts = new Map([[a, 2], [b, 3]]);
+    const item = {} as SceneryItem;
+    const catalog: SceneryCatalog = {
+      chunks: () => [{ id: a, tile: 0 }, { id: b, tile: 0 }] as unknown as ReturnType<SceneryCatalog["chunks"]>,
+      itemsOf: (c, t) => (t === "far" ? Array.from({ length: counts.get(c)! }, () => item) : []),
+      viewId: (c, _t, i) => TILE_VIEW_BASE + (c === a ? 0 : counts.get(a)!) + i,
+    };
+    const index = sceneryIndex(catalog);
+    const id = (TILE_VIEW_BASE + 6) as EntityId;
+    // Past the tile's views: both chunks walked, the id in none.
+    expect(index.locate(id)).toBeNull();
+    counts.set(b, 5);
+    tables.leave(b);
+    expect(index.locate(id)).toEqual({ chunk: b, tier: "far", i: 4 });
+  });
+
+  it("a passage's dog goes once a chunk whose walls its mouths read left, not its own (WALL_READ, v1694)", async () => {
+    const tables = leaving();
+    vi.resetModules();
+    const dogs = (await import("../src/renderer/mapcity/robodogs")) as typeof Robodogs;
+    dogs.gateDogs();
+    const kept = dogs.dogsKept();
+    const box = (p: (typeof PASSAGES)[number]) => ({ minX: Math.min(p.from.x, p.to.x), maxX: Math.max(p.from.x, p.to.x), minZ: Math.min(p.from.z, p.to.z), maxZ: Math.max(p.from.z, p.to.z) });
+    const own = new Set(PASSAGES.map((p) => LUBLIN_CHUNKS.find((c) => p.from.x >= c.bounds.minX && p.from.x < c.bounds.maxX && p.from.z >= c.bounds.minZ && p.from.z < c.bounds.maxZ)?.id));
+    const close = new Set(PASSAGES.flatMap((p) => MAP_REACH.near(box(p), p.width / 2).map((c) => c.id)));
+    // A chunk within the walls' reach of a passage's mouths (3 m past them, two cells of 16 m and the buildings' overhang), no passage's own nor at its sides.
+    const wall = PASSAGES.flatMap((p) => MAP_REACH.near(box(p), p.width / 2 + 3 + 2 * 16 + BUILDING_OVERHANG).map((c) => c.id)).find((id) => !own.has(id) && !close.has(id))!;
+    expect(wall).toBeDefined();
+    tables.leave(wall);
+    expect(dogs.dogsKept()).toBeLessThan(kept);
+  });
+
   it("a block of furniture whose dogs read a chunk of a tile that left is baked again, also when the tile is back by now", () => {
     const tables = leaving();
     const scene = new Scene(new NullEngine());
@@ -205,5 +287,9 @@ describe("the renderer's parts over the chunks held looking again once a tile le
     run(["nabrzeze-0-0"]);
     // Planned afresh, the parts too.
     expect(asked.length).toBe(4);
+    // A tile read leaves and comes back between two runs, the rings the same (v1694): planned afresh, not the plan from before.
+    tables.leave("nabrzeze-0-0");
+    planner.run(Number.POSITIVE_INFINITY);
+    expect(asked.length).toBe(6);
   });
 });

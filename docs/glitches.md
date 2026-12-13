@@ -3289,12 +3289,25 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: wał 0,8x2 w alejce między ścianami, 4 modele: auto stoi na kołach w 14 s, żaden róg w bryle po obrocie
 
+### G-1276 HeldScenery nie zwalnia gruntu o obrysie poniżej 3 punktów po despawn: chunk trzymany na zawsze, z release strona pada po skoku
+- Ważność: S3 · Zasięg: chunki z gruntem o zdegenerowanym obrysie (m.in. stare-miasto-0-1, podzamcze-0-1); przy zwalnianiu kafli skok na nabrzeże kończy się błędem krakowskie-2-1: its tile is not loaded
+- Opis: Znalezione pomiarem w przeglądarce przy B3c8d (13.12), istniało przed tym krokiem: grunt z obrysem poniżej 3 punktów zostawał w HeldScenery po despawn, więc jego chunk liczył się jako trzymany. Naprawione w PR B3c8d (commit 12077e94).
+- Status: w PR (feat/mapa-kafle-b3c8d)
+- Pakiet właściciela: engine
+- Test przyjęcia: lane-wiring.test.ts: despawn chunku z gruntem o obrysie poniżej 3 punktów zwalnia go z HeldScenery
+
 ### G-1277 Start gry bez ponowienia ani ekranu błędu, gdy openMapTiles odrzuci: pusta strona
 - Ważność: S3 · Zasięg: przeglądarka, start gry, gdy dowolne żądanie kafli mapy przy rozruchu się nie powiedzie (sieć, serwer, limit czasu)
 - Opis: Z v1706 i v1706b (13.12): await najwyższego poziomu w packages/app/src/boot.ts czeka na openMapTiles (packages/sim/src/content/lublin/tiles.ts:68-73, ok. 41 plików, 4,2 MB); pierwsze odrzucenie zatrzymuje rozruch bez ponowienia i bez komunikatu, gracz widzi pustą stronę. Było przed B3c8d; limit czasu żądania z B3c8d (#1706) dokłada ścieżkę przez wolne łącze. W grze (po starcie) są ponowienia z odstępem i ekran z przyciskiem ponowienia.
 - Status: zgłoszone
 - Pakiet właściciela: app (packages/app/src/boot.ts)
 - Test przyjęcia: rozruch z portem, którego pierwsze żądanie pada raz: gra startuje po ponowieniu; port stale niedostępny: ekran błędu z przyciskiem ponowienia zamiast pustej strony
+
+### G-1278 LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową pamięcią nie odświeża się, gdy kafel dojdzie
+- Ważność: S4 · Zasięg: drony kanionu na krawędzi pierścienia far, gdy ulica wchodzi w grunt kafla bez jego CONTENT_REACH
+- Opis: Źródło: v1706b. Od B3c8d (80ce26bf) planer bierze grunt tylko nad treścią w pamięci (pointHeld), a gdzie jej nie ma, próbka nie daje pasa. Plan kanionu jest trzymany po kluczu listy chunków far (canyon, kept) i liczony od nowa tylko, gdy kafel wyjdzie (tilesLeftCheck); gdy brakujący kafel dojdzie przy tych samych pierścieniach, plan zostaje krótszy (mniej dronów). Tylko wygląd. Na scenie W-3 z mostu plan jest równy planowi nad całym miastem (test sesji tiles-hold-session). Poprawka: planować od nowa po mapTilesEntered, gdy plan trafił na grunt poza treścią.
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-1279 Koła napędzane w powietrzu rozkręcają się do ogranicznika, auto ląduje na kołach szybszych od jazdy
 - Ważność: S4 · Zasięg: auto z gazem w powietrzu (rów, skok, koło zwisające w szczelinie pola bloczków)
