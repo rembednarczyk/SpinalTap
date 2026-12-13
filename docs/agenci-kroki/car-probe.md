@@ -6,7 +6,7 @@ Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). Czytasz ją, gdy 
 - **Autor**, w pętli: rodziny, których dotyczy zmiana, z `--quick` (`pnpm car:probe dips,field --quick --ref origin/main`, ok. 20-60 s na drzewo).
 - **Autor**, przed oddaniem pracy: raz pełne `all` przez `seki-heavy`, wynik do katalogu w scratchpadzie:
   `/home/user/bin/seki-heavy pnpm car:probe all --ref origin/main --threads 2 --out <scratchpad>/<zadanie>-car-probe`.
-  Wspólny `--work` (domyślny) trzyma wynik refu w pamięci, więc druga runda liczy tylko HEAD.
+  Pamięć wyników (`tools/seki-cache`, klucz po drzewie kodu) trzyma wynik refu i HEAD, więc druga runda liczy tylko to, co się zmieniło (`baza: z pamięci <klucz>`).
 - **Weryfikator** czyta katalog autora (`car-probe.txt`) i puszcza narzędzie sam tylko wtedy, gdy wątpi w wynik albo HEAD się zmienił.
 
 ## Co czytać z wyniku
