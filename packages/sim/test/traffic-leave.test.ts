@@ -143,3 +143,58 @@ describe("the traffic's layers let go round the player (ADR-0115 B3c8b3b)", () =
     MAIN.forEach((r, i) => held.traffic.whole(i) && expect(held.traffic.routes[i]).toEqual(r));
   });
 });
+
+describe("the stream's holds and the traffic's layers (ADR-0115 B3c8d, v1682)", () => {
+  it("keeps the layer of a tile held whose content is not in, and lets it go once the hold ends", async () => {
+    const held = await openMapTiles(port, START);
+    const stream = new MapTileStream(held, port, { release: true });
+    await stream.bring(QUAY);
+    const { registry, traffic } = held;
+    // A tile of the start whose layer leaves at the quay's east, its content out already.
+    const id = traffic.toLeave(QUAY.x, QUAY.z, registry.wanted(QUAY.x, QUAY.z)).find((t) => registry.has(t))!;
+    registry.leave(id);
+    const letGo = stream.hold([id]);
+    stream.release(QUAY);
+    expect([registry.has(id), traffic.has(id)]).toEqual([false, true]);
+    letGo();
+    stream.release(QUAY);
+    expect(traffic.has(id)).toBe(false);
+  });
+
+  it("keeps the layers next to the content wanted round a point and not in yet: no layer let go only to be fetched again", async () => {
+    const held = await openMapTiles(port, QUAY);
+    const stream = new MapTileStream(held, port, { release: true });
+    const { registry, traffic } = held;
+    // Along the way from the quay's east to the start, the first point where a layer in is wanted only next to content not in yet.
+    const nextToComing = (x: number, z: number) => {
+      const wanted = registry.wanted(x, z);
+      const byIn = new Set(traffic.ring.wanted(x, z, registry.tilesIn()));
+      return traffic.ring.wanted(x, z, [...wanted, ...registry.tilesIn()]).filter((id) => traffic.has(id) && !byIn.has(id));
+    };
+    const at = Array.from({ length: 50 }, (_, k) => ({ x: QUAY.x + ((START.x - QUAY.x) * k) / 49, z: QUAY.z + ((START.z - QUAY.z) * k) / 49 })).find((p) => nextToComing(p.x, p.z).length > 0)!;
+    const kept = nextToComing(at.x, at.z);
+    stream.release(at);
+    expect(kept.filter((id) => !traffic.has(id))).toEqual([]);
+  });
+
+  it("holds what bringing a point and its chunks brings in, content and layers, or the chunks' tiles alone", async () => {
+    const held = await openMapTiles(port, START);
+    const stream = new MapTileStream(held, port, { release: true });
+    const chunk = INDEX.tiles.find((t) => t.id === firstMapTiles(INDEX, QUAY)[0])!.chunks[0]!.id;
+    const letGo = stream.holdAt({ x: QUAY.x, z: QUAY.z, chunks: [chunk] });
+    const chunksOnly = stream.holdAt({ chunks: [chunk] });
+    await stream.bring({ ...QUAY, chunks: [chunk] });
+    const content = held.registry.tilesIn();
+    const layers = TILES.filter((id) => held.traffic.has(id));
+    // Back at the start, past the unload radius of every tile brought: the hold keeps them all.
+    stream.release(START);
+    expect(held.registry.tilesIn().filter((id) => content.includes(id))).toEqual(content.filter((id) => held.registry.has(id)));
+    expect(content.filter((id) => !held.registry.has(id))).toEqual([]);
+    expect(layers.filter((id) => !held.traffic.has(id))).toEqual([]);
+    letGo();
+    stream.release(START);
+    // The chunks' tiles alone stay: the chunk's tile with those its content reads.
+    expect(held.registry.tilesIn().filter((id) => !firstMapTiles(INDEX, START).includes(id))).toEqual(held.registry.tilesOfChunks([chunk]).filter((id) => !firstMapTiles(INDEX, START).includes(id)));
+    chunksOnly();
+  });
+});
