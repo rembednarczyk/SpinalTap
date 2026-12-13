@@ -70,6 +70,8 @@ export interface LootIntents {
   takeLoot(line: number | "all"): void;
   /** Leaves the bag as it is. */
   closeLoot(): void;
+  /** Leaves a searched body's loot as it is and picks the body up (ADR-0119 E3). */
+  carryBody(): void;
 }
 
 /** Character screen (plan §7 and §8.5): tabs, the 3D preview, equipment and mods. The clock stands while it is open. */

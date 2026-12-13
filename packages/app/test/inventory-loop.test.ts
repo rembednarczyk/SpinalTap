@@ -94,7 +94,7 @@ const shootGuard = (s: GameSession) => {
 };
 
 describe("loot loop: kill, bag, take, save, load (plan E6)", () => {
-  it("a killed ganger leaves a bag; searching it and taking all fills the pockets, and a save keeps them", async () => {
+  it("a killed ganger's loot lies in its body; searching it and taking all fills the pockets, and a save keeps them", async () => {
     const { session, ui, persistence } = setup();
     shootGuard(session);
     steps(session, 1);
@@ -103,14 +103,15 @@ describe("loot loop: kill, bag, take, save, load (plan E6)", () => {
     const eddies = container.lines.find((l) => l.kind === "eddies")!.qty;
     const wallet = session.sim.domain.wallet.eddies;
 
-    // Stand next to the bag: the prompt says "Search", E opens the panel.
-    teleport(session, container.position.x, container.position.z + 1); // past the bag: its body lies on her side (ADR-0119 E1)
+    // Stand by the body, its loot in it (ADR-0119 E3): the prompt says "Search the body", E opens the panel.
+    expect(container.body).toBe("guard");
+    teleport(session, container.position.x, container.position.z + 1);
     steps(session, 1);
-    expect(ui.getState().prompt).toBe("Search");
+    expect(ui.getState().prompt).toBe("Search the body");
     steps(session, 1, frame({ interact: true }));
     const panel = ui.getState().loot!;
     expect(panel.key).toBe("loot:guard");
-    expect(panel.owner).toBe("ganger");
+    expect(panel.owner).toBe("body");
     expect(panel.lines[0]).toMatchObject({ kind: "eddies", label: "€$", qty: eddies });
     expect(session.inControl).toBe(false);
     expect(await session.saves.saveAsync("slot-1")).toBe(false);
@@ -118,7 +119,7 @@ describe("loot loop: kill, bag, take, save, load (plan E6)", () => {
     session.intents.takeLoot("all");
     steps(session, 1);
     expect(session.sim.domain.wallet.eddies).toBe(wallet + eddies);
-    // The bag is gone; the weapon it let fall still lies beside its body (ADR-0119 E3).
+    // The loot is gone; the weapon it let fall still lies beside its body (ADR-0119 E3).
     expect(session.sim.domain.loot.containers.filter((c) => !c.key.startsWith("stash:")).map((c) => c.key)).toEqual(["weapon:guard"]);
     expect(ui.getState().loot).toBeNull();
     steps(session, 1);
@@ -135,7 +136,7 @@ describe("loot loop: kill, bag, take, save, load (plan E6)", () => {
     expect((await persistence.load("slot-1"))?.domain.flags).toContain("dead:guard");
   });
 
-  it("a bag left lying is still there after loading", async () => {
+  it("loot left in a body is still there after loading", async () => {
     const { session } = setup();
     shootGuard(session);
     steps(session, 1);
@@ -143,17 +144,39 @@ describe("loot loop: kill, bag, take, save, load (plan E6)", () => {
     session.newGame();
     expect(await session.saves.loadAsync("slot-2")).toBe(true);
     steps(session, 1);
-    // Its bag and the weapon it let fall beside its body (ADR-0119 E3).
+    // Its loot in its body, no bag, and the weapon it let fall beside its body (ADR-0119 E3).
     expect(session.sim.domain.loot.containers.map((c) => c.key).filter((k) => !k.startsWith("stash:"))).toEqual(["loot:guard", "weapon:guard"]);
-    expect([...session.sim.world.with("lootBag")].filter((b) => !b.lootBag.key.startsWith("stash:"))).toHaveLength(2);
+    expect(session.sim.domain.loot.containers.find((c) => c.key === "loot:guard")?.body).toBe("guard");
+    expect([...session.sim.world.with("lootBag")].filter((b) => !b.lootBag.key.startsWith("stash:")).map((b) => b.lootBag.key)).toEqual(["weapon:guard"]);
+  });
+
+  it("the body's loot panel picks the body up, the rest of its loot still in it (ADR-0119 E3)", () => {
+    const { session, ui } = setup();
+    shootGuard(session);
+    steps(session, 1);
+    const c = session.sim.domain.loot.containers.find((x) => x.key === "loot:guard")!;
+    teleport(session, c.position.x, c.position.z + 1);
+    steps(session, 1);
+    steps(session, 1, frame({ interact: true }));
+    expect(ui.getState().loot?.owner).toBe("body");
+    // The key opened the panel and picked up nothing.
+    expect(session.sim.session.carrying).toBeNull();
+    session.intents.carryBody();
+    steps(session, 1);
+    expect(ui.getState().loot).toBeNull();
+    const guard = [...session.sim.world].find((e) => e.key === "guard")!;
+    expect(session.sim.session.carrying).toBe(guard.id);
+    expect(session.sim.domain.loot.containers.find((x) => x.key === "loot:guard")).toMatchObject({ body: "guard", lines: c.lines });
+    steps(session, 1);
+    expect(ui.getState().prompt).toBe("Drop");
   });
 
   it("Esc leaves the bag as it is; taking one line keeps the panel open", () => {
     const { session, ui } = setup();
     shootGuard(session);
     steps(session, 1);
-    const c = session.sim.domain.loot.containers[0]!;
-    teleport(session, c.position.x, c.position.z + 1); // past the bag: its body lies on her side (ADR-0119 E1)
+    const c = session.sim.domain.loot.containers.find((x) => x.key === "loot:guard")!;
+    teleport(session, c.position.x, c.position.z + 1); // by its body, its loot in it (ADR-0119 E3)
     steps(session, 1, frame({ interact: true }));
     session.intents.takeLoot(c.lines.length - 1);
     steps(session, 1);
@@ -163,9 +186,9 @@ describe("loot loop: kill, bag, take, save, load (plan E6)", () => {
     steps(session, 1);
     expect(ui.getState().loot).toBeNull();
     expect(session.inControl).toBe(true);
-    expect(session.sim.domain.loot.containers[0]?.lines).toHaveLength(c.lines.length - 1);
+    expect(session.sim.domain.loot.containers.find((x) => x.key === "loot:guard")?.lines).toHaveLength(c.lines.length - 1);
     session.intents.takeLoot("all");
     steps(session, 1);
-    expect(session.sim.domain.loot.containers[0]?.lines).toHaveLength(c.lines.length - 1);
+    expect(session.sim.domain.loot.containers.find((x) => x.key === "loot:guard")?.lines).toHaveLength(c.lines.length - 1);
   });
 });

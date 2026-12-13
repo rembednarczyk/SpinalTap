@@ -1,11 +1,12 @@
 import { type MapTileId, type MapTileIndex, type MapTileLayer, type MapTilePort, type MapTileSyncPort, MAP_TILE_DRAW_RADIUS, mapTilesWithin } from "@seki/core";
 import { CONTENT_REACH } from "./content-reach.generated";
+import { OFF_TILE_REACH } from "./off-tile-reach.generated";
 import { type MapTileContent, MapTileRegistry, withContentReach } from "./tile-registry";
 import { type LublinTables, setLublinTables } from "./tile-slot";
 import { TrafficLayers, TrafficRing } from "./traffic-layers";
 import { setTrafficSource } from "./traffic-slot";
 
-export { type MapTileContent, type MapTileReach, MapTileRegistry, withContentReach } from "./tile-registry";
+export { type MapTileContent, type MapTileReach, MapTileRegistry, type OffTileReach, withContentReach } from "./tile-registry";
 /** The other tiles each tile's content reads (baked, ADR-0115 B3c6d1d), for the renderer's tests of its own reach (Z12). */
 export { CONTENT_REACH };
 export { TrafficLayers } from "./traffic-layers";
@@ -74,7 +75,7 @@ export const openMapTiles = async (port: MapTilePort, at?: { readonly x: number;
   // Round a point the ring needs the table's boxes, so its layers come once the table is in.
   const layers = everyLayer ?? (await trafficOf(port, new TrafficRing(index, table).wanted(at!.x, at!.z, first)));
   const map = new Map(maps);
-  const registry = new MapTileRegistry(index, (id) => map.get(id), new Map(content), CONTENT_REACH);
+  const registry = new MapTileRegistry(index, (id) => map.get(id), new Map(content), CONTENT_REACH, OFF_TILE_REACH);
   const traffic = new TrafficLayers(index, table, new Map(layers));
   setLublinTables(registry.tables);
   setTrafficSource({ net: traffic });

@@ -26,6 +26,12 @@ export interface LootContainer {
    * the user 13.12), one line, picked up like a bag. Absent: a bag. Each kind has its own limit.
    */
   readonly style?: "weapon";
+  /**
+   * The key of the corpse it lies in (ADR-0119 E3, part 2): a dead enemy's loot, searched on its
+   * body. No bag on the ground, no expiry and outside the limit while the body lies; when the body
+   * is cleared away it becomes a bag where the body was (`releaseFromBody`). Absent: on the ground.
+   */
+  readonly body?: string;
 }
 
 export interface LootState {
@@ -379,7 +385,8 @@ export const isPermanentContainer = (c: LootContainer): boolean => c.expiresAtTi
 export const addContainer = (loot: LootState, container: LootContainer, limit = MAX_LOOT_CONTAINERS): { loot: LootState; evicted: LootContainer[] } => {
   const all = [...loot.containers.filter((c) => c.key !== container.key), container];
   // Weapons on the ground and bags each up to the limit (ADR-0119 E3): a fight's weapons push out no bag.
-  const dropped = all.filter((c) => !isPermanentContainer(c) && c.style === container.style);
+  // The loot in a body is not on the ground (ADR-0119 E3): it goes with the body, not by the limit.
+  const dropped = all.filter((c) => !isPermanentContainer(c) && c.body === undefined && c.style === container.style);
   const evicted = dropped.slice(0, Math.max(0, dropped.length - limit));
   return { loot: { ...loot, containers: evicted.length === 0 ? all : all.filter((c) => !evicted.includes(c)) }, evicted };
 };
@@ -392,6 +399,26 @@ export const updateContainer = (loot: LootState, key: string, lines: readonly Lo
 
 /** Splits off the containers whose time is up at `tick`. */
 export const expireContainers = (loot: LootState, tick: number): { loot: LootState; expired: LootContainer[] } => {
-  const expired = loot.containers.filter((c) => c.expiresAtTick <= tick);
-  return expired.length === 0 ? { loot, expired } : { loot: { ...loot, containers: loot.containers.filter((c) => c.expiresAtTick > tick) }, expired };
+  // The loot in a body waits for the body (ADR-0119 E3): its time starts when the body goes.
+  const expired = loot.containers.filter((c) => c.body === undefined && c.expiresAtTick <= tick);
+  return expired.length === 0 ? { loot, expired } : { loot: { ...loot, containers: loot.containers.filter((c) => !expired.includes(c)) }, expired };
+};
+
+/**
+ * The body holding `key` is gone (ADR-0119 §5, E3): its loot becomes a bag at `at`, in `chunk`,
+ * until `expiresAtTick`, the newest of the bags, so past the limit the oldest bag goes (returned).
+ * An emptied container is gone already (`updateContainer`), so nothing is left of a searched body.
+ */
+export const releaseFromBody = (
+  loot: LootState,
+  key: string,
+  at: Vec3,
+  chunk: string,
+  expiresAtTick: number,
+): { loot: LootState; released: LootContainer | null; evicted: LootContainer[] } => {
+  const c = loot.containers.find((x) => x.key === key);
+  if (c?.body === undefined) return { loot, released: null, evicted: [] };
+  const { body: _gone, ...rest } = c;
+  const released: LootContainer = { ...rest, position: { x: at.x, y: at.y, z: at.z }, chunk, expiresAtTick };
+  return { ...addContainer(loot, released), released };
 };

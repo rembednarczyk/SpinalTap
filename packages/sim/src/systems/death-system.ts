@@ -3,7 +3,7 @@ import { deriveRandom } from "../rng/derive-random";
 import type { Entity } from "../world/components";
 import type { System } from "../world/context";
 import { applyReputationCause, clearContract, dropLoot, lowerFlag, raiseFlag } from "../world/domain-ops";
-import { type Body, bagPastBody, corpseOf, freshDowned } from "../world/bodies";
+import { type Body, corpseOf, freshDowned } from "../world/bodies";
 import { inCreationOrder } from "../world/ordering";
 import { grantXp, noteFight } from "../world/progression-ops";
 import { disturb, isContractTarget, noteTally, offend } from "../world/street";
@@ -28,8 +28,9 @@ type Ctx = Parameters<System["run"]>[0];
  * within the player's ±2; one never graded (none in the game) counts as of the player's level.
  * The table leans towards the player's style (ADR-0059, stage 6); the bag of an enemy she
  * defeated counts towards her bad luck, and lifts a piece to rare when that has run long enough.
+ * A dead one's loot stays in its body (`body`, its key, ADR-0119 E3), searched there.
  */
-export const dropEnemyLoot = (ctx: Ctx, e: Entity, hers: boolean, at = e.position, death = false): LootLine | null => {
+export const dropEnemyLoot = (ctx: Ctx, e: Entity, hers: boolean, at = e.position, death = false, body?: string): LootLine | null => {
   if (!e.enemy || !e.key) return null;
   // Knocked out by her first, it left its bag then (G-918), its weapon in it: one bag an enemy and
   // no second weapon on the ground (ADR-0119 E3), and the mark goes with it. So a save from before v61.
@@ -48,11 +49,11 @@ export const dropEnemyLoot = (ctx: Ctx, e: Entity, hers: boolean, at = e.positio
   // one's bag keeps every piece rolled (G-918: knocking out is worth as much as killing).
   const weapon = e.combatant?.weapon;
   if (!death || !weapon) {
-    dropLoot(ctx, key, at, rolled.lines);
+    dropLoot(ctx, key, at, rolled.lines, undefined, body);
     return null;
   }
   const split = takeHandWeapon(rolled.lines, weapon, { ...grade, rng: deriveRandom(ctx.seed, `${key}:hand`) });
-  dropLoot(ctx, key, at, split.bag);
+  dropLoot(ctx, key, at, split.bag, undefined, body);
   return split.weapon;
 };
 
@@ -63,7 +64,7 @@ export const WEAPON_BESIDE_BODY = 0.6;
  * The weapon in a dead enemy's hand falls beside its body (ADR-0119 E3, the user 13.12): a
  * container of its own ("weapon:<key>"), picked up like a bag, for as long as one. `piece` is
  * the one its bag gave up at its death (`dropEnemyLoot`); none after a knock-out, whose bag holds
- * it. To its side, across the way she saw it die, so not on the bag past it.
+ * it. To its side, across the way she saw it die, so not under the body it is searched on.
  */
 export const dropHandWeapon = (ctx: Ctx, e: Entity, piece: LootLine | null, from: Entity["position"]): void => {
   if (!piece || !e.key) return;
@@ -173,8 +174,8 @@ export const deathSystem: System = {
       if (e.faction && (e.lastHitBy === undefined || e.lastHitBy === playerId)) applyReputationCause(ctx, { type: "member-killed", faction: e.faction, how: killContext(ctx, e) });
       // A fight of her style (ADR-0059): what dealt the last blow, unless hacked or knocked out first.
       if (byPlayer && e.enemy && e.lastHitStyle) noteFight(ctx, e, e.lastHitStyle);
-      // Its bag past its body as she saw it die, not under it (ADR-0119 E1, as a knocked out one's, G-918).
-      const piece = dropEnemyLoot(ctx, e, byPlayer, corpse ? bagPastBody(e.position, corpse.downed.playerAt) : e.position, true);
+      // Its loot in its body, searched there (ADR-0119 E3); with no body left, a bag where it died.
+      const piece = dropEnemyLoot(ctx, e, byPlayer, e.position, true, corpse && e.key ? e.key : undefined);
       dropHandWeapon(ctx, e, piece, corpse?.downed.playerAt ?? player?.position ?? e.position);
       // An enemy the player took down (ADR-0059), by its level against hers.
       if (byPlayer && e.enemy) {

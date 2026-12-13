@@ -39,7 +39,8 @@ export interface LublinTables {
   /**
    * Whether what was made of the chunk's content when `left` was `since` is still its content (ADR-0115 B3c8b): held
    * (`holdsChunk`), and neither its tile nor a tile its content reads left after that, so a tile that left and came back
-   * between two uses of a cache does not leave it the content it had before. None for the whole city: no tile leaves it.
+   * between two uses of a cache does not leave it the content it had before. A chunk off the tiles (W-3's, Trasa
+   * Podziemna's) is kept so over the tiles its content reads (`OFF_TILE_REACH`, B3c8d3b). None for the whole city: no tile leaves it.
    */
   readonly keptSince?: (id: string, since: number) => boolean;
 }

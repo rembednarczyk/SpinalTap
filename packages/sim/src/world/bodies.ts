@@ -13,6 +13,8 @@ export const DROP_PROMPT = "prompt.body.drop";
 export const HIDE_PROMPT = "prompt.body.hide";
 /** With a body on her shoulder and no room around her to put it down (G-479). */
 export const NO_ROOM_PROMPT = "prompt.body.no-room";
+/** A dead enemy's body with its loot still in it (ADR-0119 E3): the key searches it, the loot panel picks it up. */
+export const SEARCH_PROMPT = "prompt.body.search";
 
 export type Body = Entity & { downed: DownedBody };
 
@@ -22,8 +24,8 @@ export const BAG_PAST_BODY = 0.8;
 /**
  * Where an enemy's bag lies by its body: past it as she sees it from `from`, so from her side the
  * body's own key (a takedown, carrying, hiding) stays nearer and the bag is reached round it; under
- * it when she stood on it. Knocked out (G-918) and, until stage E3 puts the loot on the body, dead
- * (ADR-0119 E1): a bag under the body would lose every tie to it.
+ * it when she stood on it. Knocked out (G-918): a bag under the body would lose every tie to it.
+ * A dead one's loot is in its body (ADR-0119 E3).
  */
 export const bagPastBody = (body: Entity["position"], from: DownedBody["playerAt"]): Entity["position"] => {
   const dx = body.x - from.x;

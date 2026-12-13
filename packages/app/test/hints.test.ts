@@ -112,6 +112,23 @@ describe("first-run hints", () => {
     expect(seen.has("inventory")).toBe(true);
   });
 
+  it("a fallen weapon picked up does not count as the search (ADR-0119 E3)", () => {
+    const seen = new Set<string>(["move", "sprint", "talk", "fight"]);
+    const t = new HintTracker(seen, () => {}, () => 1);
+    const tick = () => t.tick({ dt: 1 / 60, inControl: true, moved: 0, sprinting: false, characterOpen: false });
+    t.start();
+    t.onEvent("LootDropped", { containerKey: "weapon:g", at: { x: 0, y: 0, z: 0 }, best: null });
+    tick();
+    expect(t.active).toBeNull();
+    t.onEvent("LootDropped", { containerKey: "loot:g", at: { x: 0, y: 0, z: 0 }, best: null });
+    t.onEvent("LootTaken", { containerKey: "weapon:g", lines: [] } as never);
+    tick();
+    expect(t.active?.id).toBe("loot");
+    t.onEvent("LootTaken", { containerKey: "loot:g", lines: [] } as never);
+    tick();
+    expect(seen.has("loot")).toBe(true);
+  });
+
   it("teaches shooting when Kaito's pistol arrives, and never with an empty hand (decision of 5.12)", () => {
     const seen = new Set<string>(["move", "sprint"]);
     const t = new HintTracker(seen, () => {}, () => 1);

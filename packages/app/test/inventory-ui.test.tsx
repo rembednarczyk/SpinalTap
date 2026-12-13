@@ -44,7 +44,7 @@ describe("weapon strip and loot in the game", () => {
     const bag = session.sim.domain.loot.containers.find((c) => c.key === "loot:guard");
     expect(bag?.key).toBe("loot:guard");
     const before = seki.state().eddies;
-    // Past the bag: its corpse lies by it, nearer her side (ADR-0119 E1).
+    // 67 m off her, its corpse is cleared away at once (ADR-0119 E2): its loot a bag where it lay (E3).
     run(() => seki.teleport(...pastBag(session, "guard")));
     step(1);
     expect(screen.getByTestId("prompt").textContent).toContain("Search");

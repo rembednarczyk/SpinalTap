@@ -193,6 +193,53 @@ To zmiana granicy sim i engine oraz sposobu użycia `RenderPort`, więc potrzebu
 ### E1c i E2 razem: sceneria i id per kafel (decyzja orkiestratora 4.12)
 Sceneria per chunk i stałe sloty id łączą się w jeden etap, opisany w [ADR-0115](0115-sceneria-i-id-per-kafel.md): pierścienie scenerii wokół gracza, kontrakt `RenderSync`, sloty id z kafla, teren i ulica per chunk, plan commitów. Po sprawdzeniu zapis nie trzyma id bytów ani widoków, więc E2 nie zmienia `SAVE_SCHEMA_VERSION` i nie potrzebuje migracji (wbrew założeniu w punktach „Identyfikatory” i E2 wyżej).
 
+### E3: pomiar i propozycja (13.12): do decyzji
+Po E2 (ADR-0115, łańcuch B3c do B3c8d3b) gra ładuje kafle wokół gracza i zwalnia dalekie, więc paczka JS i pamięć gry nie rosną z mapą. Z mapą rosną dane w repozytorium i czas narzędzi, które liczą całe miasto. Przed kodem E3 zmierzyłem, co z tego leży w gicie i jak urośnie.
+
+**Co już jest poza gitem.**
+- Surowe zbiory GUGiK (LoD1, LoD2, BDOT10k) w `~/.cache/seki-gugik` (ok. 107 MB), z manifestem sha256 `data/gugik/sources.json` (`tools/gugik/src/fetch.ts`). Kafle NMPT i ortofotomapy w pamięciach podręcznych, manifest `data/orto/sources.json`. Workflow `map-refresh.yml` trzyma te pamięci w cache akcji z kluczem z manifestu.
+- Surowy XML OSM i kafle NMT z WCS w `data/osm/cache/` (w `.gitignore`), bez manifestu skrótów (`tools/osm-import/src/fetch.ts`).
+
+W gicie leżą wyciągi, czyli wejścia `osm:build` po dzielnicach, i wynik dla gry. To one rosną z km².
+
+**Pomiar (main 7a461d28, mapa 0,95 km², cztery dzielnice).** Bajty w drzewie, gzip, liniowo na 147 km² (×154,8):
+- `data/osm` (wyciągi dzielnic, punkty): 2,17 MB, gzip 0,54 MB, ok. 336 MB;
+- `data/terrain` (mozaiki NMT 1 m z marginesem `ELEVATION_MARGIN`): 3,03 MB, gzip 0,56 MB, ok. 469 MB (górna granica, bo margines rośnie wolniej niż pole);
+- `data/gugik/nmpt` (wysokości drzew dzielnic): 1,14 MB, gzip 0,48 MB, ok. 176 MB;
+- `data/orto` (pokrycie z ortofotomapy): 0,33 MB, gzip 0,29 MB, ok. 51 MB;
+- `data/gugik` LoD1, LoD2 i BDOT10k: 8,2 MB, już dziś cały powiat 0663 (172 kafle 1 km), więc nie rośnie;
+- wynik `packages/app/public/map` (66 plików): 5,09 MB, gzip 1,46 MB, ok. 788 MB.
+
+Razem ok. 12,4 MB na km² w drzewie roboczym, czyli ok. 1,8 GB dla całego miasta w każdym worktree osobno (maszyna agentów: 42 GB wolnego dysku, 6 worktree w chwili pomiaru). Historia gita rośnie o zmienione bajty każdego odświeżenia (`map-refresh` co tydzień przepisuje wyciągi i warstwy). Klon jest płytki, więc historii nie zmierzyłem.
+
+Ścieżki `data/osm`, `data/terrain`, `data/gugik` i `data/orto` czyta dziś 58 plików źródeł narzędzi i pakietów oraz 30 plików testów.
+
+Czasy narzędzi nad całym miastem (log `seki-heavy`, pojedyncze przebiegi na maszynie agentów): `osm:build` 103 s, `osm:props` 26 s, `map:bake:terrain` 110 s, test skanu glitchy 74 s. Liniowo na 147 km² to kilka godzin na każde, więc praca tylko na zmienionych kaflach (E4) jest pilniejsza niż przeniesienie bajtów.
+
+**Propozycja.**
+1. **Próg zamiast przeniesienia teraz.** Do ok. 10 km² (ok. 125 MB danych i wyniku w drzewie) wyciągi i wynik zostają w gicie. Przeniesienie dziś zmienia 88 plików, które czytają `data/`, dla zysku kilkunastu MB.
+2. **E3a (narzędzia, bez decyzji).** Manifest skrótów surowych kafli OSM i NMT (`data/osm/sources.json`, jak `data/gugik/sources.json`): adres, data, rozmiar i sha256 każdego kafla pobrania. `osm:fetch` zgłasza kafel pamięci podręcznej o innym skrócie, a `map-refresh` przywraca manifest różny tylko datą. Wyniku i wyciągów nie zmienia.
+3. **E3b (po decyzji, przy progu).** Wyciągi poza gitem w magazynie adresowanym treścią: w gicie manifest `data/inputs.json` (plik, sha256, rozmiar), pliki pod nazwą skrótu w magazynie, `pnpm map:inputs` pobiera brakujące do `~/.cache/seki-map/<sha>` i układa je pod `data/`. CI bierze je z cache akcji po skrócie manifestu. Narzędzia i testy czytają przez jedną funkcję zamiast ścieżek `data/...`.
+4. **E3c (po pilocie E5).** Wynik `public/map` z tego samego magazynu przy wdrożeniu, gdy przekroczy próg. Pilot da realny przyrost na km² zamiast ekstrapolacji z czterech dzielnic.
+
+**Magazyn (pytanie do użytkownika).**
+- (a) Zasoby wydania (release assets) repozytorium na GitHubie: bez nowej usługi, plik do 2 GB, pobranie przez `gh` i token CI. Rekomendacja, przy progu.
+- (b) Git LFS: przezroczysty dla ludzi, ale każdy checkout CI i worktree pobiera pliki z miesięcznego limitu transferu konta.
+- (c) Wszystko w gicie z płytkim klonem i sparse checkout per dzielnica w worktree: bez nowej usługi, ale testy całego miasta i CI dalej potrzebują całości.
+
+**Kolejność (propozycja).** E3a w dowolnym momencie, potem E4 (skan i testy per kafel), E3b przy progu, E5 pilot. Pilot przed E3b nie przekroczy progu.
+
+**Wzorce i różnice.** DVC (Data Version Control): w gicie mały plik ze skrótem, dane w zdalnym magazynie po skrócie; pamięć zdalna Bazela i Nixa (adresowanie treścią). Różnica: bez nowego narzędzia (DVC to Python i własny zdalny magazyn); manifest to JSON, jaki narzędzia już piszą (`tools/assets/sources.json`, `data/gugik/sources.json`).
+
+**Pytania do decyzji.** (1) Próg przeniesienia wyciągów: ok. 10 km² albo 125 MB w drzewie. (2) Magazyn: (a), (b) czy (c). (3) Kolejność: E4 przed E3b.
+
+#### Wykonanie (E3a, 13.12)
+`pnpm osm:fetch` zapisuje w `data/osm/sources.json` każdy pobrany kafel OSM (`osm-*.osm`) i NMT (`nmt-*.asc`) pod nazwą pliku pamięci podręcznej: adres, datę pobrania, rozmiar i sha256 (`tools/osm-import/src/fetch-manifest.ts`, `FetchManifest`). Kafel czytany z pamięci podręcznej bez wpisu albo o innych bajtach jest zgłaszany ostrzeżeniem z obu skrótami, jak w `tools/gugik/src/fetch.ts`. Plik jest pisany tylko wtedy, gdy coś pobrano, także po przerwanym pobraniu (kafle zapisane przed błędem zostają z wpisem), z kaflami w kolejności nazw, więc te same pobrania dają te same bajty. `map-refresh` dopisuje go do `DATED_MANIFESTS`: te same bajty pobrane w innym dniu nie są zmianą mapy.
+
+- **Wyciągi i wynik bez zmian.** Manifest powstanie przy pierwszym pobraniu (`map-refresh` co tydzień albo import dzielnicy pilota). Kafli z dzisiejszej mapy nie pobrałem: OSM zmienia się w czasie, a ponowne pobranie przepisałoby też wyciągi dzielnic.
+- **Testy.** `tools/osm-import/test/fetch-manifest.test.ts`: wpis kafla pobranego, sprawdzenie kafla z pamięci podręcznej (te same bajty, inne, bez wpisu), odczyt zapisanego pliku i ta sama treść przy innej kolejności pobrań, przywrócenie starego tekstu przez `restoreDateOnly` przy samej zmianie daty i brak przywrócenia przy innym skrócie.
+- **Nie sprawdzone.** Pętla pobrania w `fetch.ts` (sieć) bez testu: zmiana to wspólna funkcja `rawTile` zamiast dwóch kopii warunku „pobierz, gdy brak”.
+
 ## Konsekwencje
 - Zmiana dotyka sim (ładowanie, id), core (port), persistence (migracja), tools (generator, skan) i app (serwowanie kafli). Każdy etap to osobny PR; E1 i E2 to ryzykowne zmiany symulacji i zapisu (CLAUDE.md: zawsze osobno).
 - Dopóki E1 nie wejdzie, nowe dzielnice nie trafiają do main (każda dokłada ok. 3 MB paczki na km², pomiar E0).

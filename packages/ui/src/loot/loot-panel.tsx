@@ -6,7 +6,8 @@ import { useLootIntents, useUi } from "../use-ui";
 /**
  * A searched bag (ADR-0015): the lines with quantities and rarity labels, one button per line
  * and "Take all". The world goes on meanwhile, as at the clinic counter; E takes all (so
- * a double E on a bag empties it), Esc leaves it.
+ * a double E on a bag empties it), Esc leaves it. A dead enemy's body (ADR-0119 E3) is searched
+ * the same way, and "Pick up the body" leaves the rest in it and puts the body on her shoulder.
  */
 export const LootPanel = () => {
   const t = useT();
@@ -28,7 +29,7 @@ export const LootPanel = () => {
   return (
     <div className="loot" data-testid="loot" role="dialog" aria-label={t("loot.label")}>
       <header className="loot__head">
-        <div className="loot__eyebrow">{t("loot.eyebrow")}</div>
+        <div className="loot__eyebrow">{t(loot.owner === "body" ? "loot.eyebrow.body" : "loot.eyebrow")}</div>
         <h2 className="loot__title">{t(`loot.title.${loot.owner}`)}</h2>
       </header>
       {loot.lines.length === 0 ? (
@@ -51,6 +52,11 @@ export const LootPanel = () => {
         <button type="button" className="loot__close" onClick={() => intents.closeLoot()}>
           {t("loot.leave")}
         </button>
+        {loot.owner === "body" && (
+          <button type="button" className="loot__carry" data-testid="loot-carry" onClick={() => intents.carryBody()}>
+            {t("loot.carry")}
+          </button>
+        )}
         <button type="button" className="loot__all" data-testid="loot-take-all" onClick={() => intents.takeLoot("all")}>
           <span className="dialogue__key">E</span> {t("loot.takeAll")}
         </button>

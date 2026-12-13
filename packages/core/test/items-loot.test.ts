@@ -15,6 +15,7 @@ import {
   isPermanentContainer,
   bestLootRarity,
   expireContainers,
+  releaseFromBody,
   rollLoot,
   takeLoot,
   updateContainer,
@@ -132,6 +133,20 @@ describe("bags", () => {
     const r = expireContainers(loot, 10);
     expect(r.expired.map((c) => c.key)).toEqual(["a"]);
     expect(r.loot.containers.map((c) => c.key)).toEqual(["b"]);
+  });
+
+  it("the loot in a body neither expires nor counts to the limit; released, it is the newest bag (ADR-0119 E3)", () => {
+    const inBody: LootContainer = { ...bag("loot:g", 10), body: "g" };
+    let loot = addContainer(EMPTY_LOOT, inBody).loot;
+    for (let i = 0; i < MAX_LOOT_CONTAINERS; i++) loot = addContainer(loot, bag(`b${i}`, 50)).loot;
+    expect(loot.containers.map((c) => c.key)).toContain("loot:g");
+    expect(expireContainers(loot, 20).expired).toEqual([]);
+    const r = releaseFromBody(loot, "loot:g", { x: 1, y: 2, z: 3 }, "c-1", 900);
+    expect(r.released).toEqual({ key: "loot:g", position: { x: 1, y: 2, z: 3 }, chunk: "c-1", expiresAtTick: 900, lines: inBody.lines });
+    expect(r.loot.containers.at(-1)).toEqual(r.released);
+    expect(r.evicted.map((c) => c.key)).toEqual(["b0"]);
+    // A bag on the ground is not in a body: nothing to release.
+    expect(releaseFromBody(r.loot, "b1", { x: 0, y: 0, z: 0 }, "", 1)).toEqual({ loot: r.loot, released: null, evicted: [] });
   });
 });
 

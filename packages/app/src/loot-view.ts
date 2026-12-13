@@ -20,10 +20,10 @@ export const lootLabel = (t: Translate, tx: TranslateText, l: LootLine): string 
 
 const lineVm = (l: LootLine, index: number): LootLineVm => ({ index, kind: l.kind, label: lootName(l), qty: l.qty, rarity: l.kind === "item" ? l.rarity : null });
 
-/** The panel view of a bag: the player's own drop or an enemy's, which the panel names. */
+/** The panel view of a bag: the player's own drop, an enemy's, or the loot in its body (ADR-0119 E3), which the panel names. */
 export const lootVm = (c: LootContainer): LootVm => ({
   key: c.key,
-  owner: c.key.startsWith("drop:") ? "own" : "ganger",
+  owner: c.body !== undefined ? "body" : c.key.startsWith("drop:") ? "own" : "ganger",
   lines: c.lines.map(lineVm),
 });
 
@@ -41,7 +41,7 @@ export const createLootTracker = () => {
       lastLines = null;
       return (last = null);
     }
-    if (c.lines !== lastLines || last?.key !== c.key) {
+    if (c.lines !== lastLines || last?.key !== c.key || (last.owner === "body") !== (c.body !== undefined)) {
       lastLines = c.lines;
       last = lootVm(c);
     }
