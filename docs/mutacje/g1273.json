@@ -1,0 +1,39 @@
+{
+  "opis": "G-1273: kierowca „nie rusza pod pedałem” (pushedInVain) tylko wtedy, gdy opony pchają auto w stronę biegu mocniej, niż zbocze ciągnie je z powrotem; van u stóp zbocza 30% na gazie 0,3 nie jest obracany drugi raz",
+  "testy": [
+    "packages/sim/test/vehicle-righting-slope.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "bez warunku zbocza (jak na main)",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "return push * Math.sign(car.gear) > 0 && carried(car)",
+      "zamiana": "return carried(car)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pchanie opon bez ciągu zbocza",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "sum + w.fx, 0) - GRAVITY * mass * toWorld(car.q, FORWARD).y;",
+      "zamiana": "sum + w.fx, 0);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ciąg zbocza z odwróconym znakiem",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "sum + w.fx, 0) - GRAVITY * mass * toWorld(car.q, FORWARD).y;",
+      "zamiana": "sum + w.fx, 0) + GRAVITY * mass * toWorld(car.q, FORWARD).y;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "warunek zbocza zawsze fałszywy: pushedInVain wyłączony, padają testy G-1201",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "return push * Math.sign(car.gear) > 0 && carried(car)",
+      "zamiana": "return push * Math.sign(car.gear) > Infinity && carried(car)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/vehicle-high-centred.test.ts"
+      ]
+    }
+  ]
+}

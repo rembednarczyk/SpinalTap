@@ -98,13 +98,18 @@ export const PRESSED = { pedal: 0.1, v: 0.2 } as const;
 /**
  * Its driver presses a pedal (throttle, or the brake that reverses it) and it gets nowhere, its body
  * bearing its weight (G-1201): its wheels' grip was more than its body's scrape (`highCentred`), but
- * the edge of a block under its floor caught its floor as it moved.
+ * the edge of a block under its floor caught its floor as it moved. Only where its tyres push it its way
+ * (its gear's) harder than the slope pulls it back (G-1273): the van at the foot of a 30% slope on a light
+ * throttle, its front wheels on the slope and its floor's tail on the level, pushed with 1960 N against the
+ * slope's 3400 N; its floor held it from rolling back, it did not stop it. Turned 1 m up the slope, it
+ * rolled back onto its tail and was turned again; the other models stopped there on their wheels alone.
  */
-const pushedInVain = (car: CarState, up: number): boolean =>
-  !car.hover &&
-  Math.max(car.controls.throttle, car.controls.brake) > PRESSED.pedal &&
-  length(car.vel) < PRESSED.v &&
-  carried(car) < BEARS * GRAVITY * vehicleSpec(car.model).mass * up;
+const pushedInVain = (car: CarState, up: number): boolean => {
+  if (car.hover || Math.max(car.controls.throttle, car.controls.brake) <= PRESSED.pedal || length(car.vel) >= PRESSED.v) return false;
+  const mass = vehicleSpec(car.model).mass;
+  const push = car.wheels.reduce((sum, w) => sum + w.fx, 0) - GRAVITY * mass * toWorld(car.q, FORWARD).y;
+  return push * Math.sign(car.gear) > 0 && carried(car) < BEARS * GRAVITY * mass * up;
+};
 
 /**
  * It lies on its side or its roof, or leans on its body with a wheel off the ground, or its body bears
