@@ -26,4 +26,5 @@ packages:
   - "tools/dowod"
   - "tools/wt-start"
   - "tools/czekaj"
+  - "tools/sonda"
   - "tools/seki-cache"

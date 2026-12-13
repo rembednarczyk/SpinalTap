@@ -1,6 +1,6 @@
 import type { Vec3 } from "@seki/core";
 import { GATE_PASSAGES, HAND_PASSAGES, PASSAGES, againstWall, chunkAt, inBuilding, mapPassagesOf, nearestWall } from "@seki/sim";
-import { MAP_REACH, mapChunkHeld } from "@seki/sim/lublin";
+import { BUILDING_OVERHANG, MAP_REACH, type MadeOf, TileMemo, mapChunkHeld } from "@seki/sim/lublin";
 import type { KitModel } from "../city-kit-data";
 import { type CityProps, addPropToSink, facing, pointSeed, propHash } from "../city-props";
 import type { MeshSink } from "../mesh-sink";
@@ -95,18 +95,38 @@ export const gateDog = (p: (typeof PASSAGES)[number], gate: boolean): DogSpot | 
  */
 export const DOG_REACH = 31;
 
-/** Each passage's dog, worked out the first time a block asks (it reads the walls at the passage's mouths). */
-const DOGS = new Map<(typeof PASSAGES)[number], DogSpot | null>();
+/**
+ * How far from a passage's mouths its dog's spot reads the walls (m): the spot lies within the passage's half width and
+ * a metre and a half of a mouth's facade, and a wall's query there reads the buildings of the chunks within
+ * `BUILDING_OVERHANG` of the 16 m cells round it (`places.ts`, sim), two cells at most.
+ */
+const WALL_READ = 3 + 2 * 16 + BUILDING_OVERHANG;
 
-/** The dog of a passage, or null: a city gate's always tried, a gateway's of Podzamcze and Nabrzeże only. */
-const dogOf = (p: (typeof PASSAGES)[number]): DogSpot | null => {
-  if (DOGS.has(p)) return DOGS.get(p)!;
+/** The chunks a passage's dog is made of: its own (whose row of `CONTENT_REACH` covers its reads) and those whose walls its mouths read. */
+const dogMadeOf = (p: (typeof PASSAGES)[number], chunk: string | undefined): MadeOf => {
+  const box = { minX: Math.min(p.from.x, p.to.x), maxX: Math.max(p.from.x, p.to.x), minZ: Math.min(p.from.z, p.to.z), maxZ: Math.max(p.from.z, p.to.z) };
+  return [...(chunk === undefined ? [] : [{ id: chunk }]), ...MAP_REACH.near(box, p.width / 2 + WALL_READ)];
+};
+
+/**
+ * Each passage's dog, worked out the first time a block asks (it reads the walls at the passage's mouths), kept with the
+ * chunks it was made of: a tile that left takes its passages' dogs with it, and one back gives them afresh (ADR-0115 B3c8c).
+ */
+const DOGS = new TileMemo<(typeof PASSAGES)[number], { readonly spot: DogSpot | null }>();
+
+/** The dog of a passage of the chunk `chunk`, or null: a city gate's always tried, a gateway's of Podzamcze and Nabrzeże only. */
+const dogOf = (p: (typeof PASSAGES)[number], chunk: string | undefined): DogSpot | null => {
+  const known = DOGS.get(p);
+  if (known) return known.spot;
   const gate = GATE_PASSAGES.includes(p);
   const district = chunkAt(p.from.x, p.from.z)?.district;
   const spot = gate || district === "targ" || district === "doki" ? gateDog(p, gate) : null;
-  DOGS.set(p, spot);
+  DOGS.set(p, { spot }, dogMadeOf(p, chunk));
   return spot;
 };
+
+/** How many passages' dogs are kept (tests: those of a tile that left go with it). */
+export const dogsKept = (): number => DOGS.kept();
 
 const inside = (b: Box2, at: Vec3): boolean => at.x >= b.minX && at.x < b.maxX && at.z >= b.minZ && at.z < b.maxZ;
 
@@ -119,10 +139,13 @@ const inside = (b: Box2, at: Vec3): boolean => at.x >= b.minX && at.x < b.maxX &
 export const gateDogsIn = (b: Box2): DogSpot[] => {
   const near = MAP_REACH.near(b, DOG_REACH).filter((c) => mapChunkHeld(c.id));
   const ids = new Set(near.map((c) => c.id));
-  const hand = HAND_PASSAGES.filter((p) => ids.has(chunkAt(p.from.x, p.from.z)?.id ?? ""));
+  const hand = HAND_PASSAGES.flatMap((p) => {
+    const id = chunkAt(p.from.x, p.from.z)?.id;
+    return id !== undefined && ids.has(id) ? [[p, id] as const] : [];
+  });
   const out: DogSpot[] = [];
-  for (const p of [...hand, ...near.flatMap(mapPassagesOf)]) {
-    const spot = dogOf(p);
+  for (const [p, chunk] of [...hand, ...near.flatMap((c) => mapPassagesOf(c).map((q) => [q, c.id] as const))]) {
+    const spot = dogOf(p, chunk);
     if (spot && inside(b, spot.at)) out.push(spot);
   }
   return out;
@@ -132,7 +155,7 @@ export const gateDogsIn = (b: Box2): DogSpot[] => {
 export const dogChunksOf = (b: Box2): string => MAP_REACH.near(b, DOG_REACH).filter((c) => mapChunkHeld(c.id)).map((c) => c.id).join();
 
 /** The dogs by the gateways of the whole city, in the order of `PASSAGES` (tests: what the blocks' dogs over every tile make). */
-export const gateDogs = (): readonly DogSpot[] => PASSAGES.flatMap((p) => dogOf(p) ?? []);
+export const gateDogs = (): readonly DogSpot[] => PASSAGES.flatMap((p) => dogOf(p, chunkAt(p.from.x, p.from.z)?.id) ?? []);
 
 /** A spot with no other furniture within `CLEAR` (a sign, a bench, a planter would cut through the dog). */
 export const clearOf = (spot: DogSpot, pieces: readonly WorldProp[], own: WorldProp | null = null): boolean =>

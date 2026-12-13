@@ -1,6 +1,6 @@
 import type { EntityId, ViewDescriptor, Vec3 } from "@seki/core";
 import { type SceneryCatalog, type SceneryTier, groundY, surfaceY } from "@seki/sim";
-import { LUBLIN_CHUNKS, type LublinChunkData } from "@seki/sim/lublin";
+import { LUBLIN_CHUNKS, type LublinChunkData, tilesLeftCheck } from "@seki/sim/lublin";
 import { type DroneLane, type DroneWorld, droneLaneSteps } from "./drone-lanes";
 import { type DroneParts, droneParts, streetAxes } from "./drone-world";
 import { type PatrolWorld, patrolLaneSteps } from "./patrol-lanes";
@@ -73,6 +73,16 @@ export class LanePlanner {
   private canyon: Canyon | null = null;
   private readonly parts = new Map<string, DroneParts>();
   private readonly now: () => number;
+  /**
+   * Lets go of what was made over a chunk whose content is not what it was made of: a tile left since (ADR-0115 B3c8c,
+   * its own or one its content reads, also one back by now): the chunk's parts, the canyon and the plan kept over it.
+   */
+  private readonly tilesLeft = tilesLeftCheck((kept) => {
+    const over = (key: string) => key.split(/[ |]/).every((c) => c === "" || kept?.(c));
+    for (const c of this.parts.keys()) if (!kept?.(c)) this.parts.delete(c);
+    if (this.canyon && !over(this.canyon.key)) this.canyon = null;
+    if (this.kept && !over(this.kept.key)) this.kept = null;
+  });
 
   constructor(private readonly deps: LanePlannerDeps) {
     this.now = deps.now ?? (() => performance.now());
@@ -90,6 +100,7 @@ export class LanePlanner {
 
   /** Plans again once the chunks held changed, in `slice` ms of the frame (at least a step; endless: at once). */
   run(slice: number): void {
+    this.tilesLeft();
     const { held } = this.deps;
     if (held.version !== this.seen) {
       this.seen = held.version;

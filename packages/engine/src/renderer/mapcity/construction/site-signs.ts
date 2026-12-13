@@ -3,6 +3,7 @@ import { groundY } from "@seki/sim";
 import { LUBLIN_CONSTRUCTION_SITES, type LublinConstructionSiteData, sitePieces } from "@seki/sim/lublin";
 import { letters } from "../../metro/pavilion-signs";
 import type { MeshSink, Vec } from "../../mesh-sink";
+import { pointHeld } from "../map-reach";
 import type { Box2 } from "../polygon";
 import { MAP_SIGN_KIND, signTint } from "../sign-plan";
 import { quadUv } from "../sink-ops";
@@ -133,7 +134,10 @@ const boardLines = (sink: MeshSink, p: StreetPropItem, foot: number, keys: reado
 
 /**
  * The sites' beacons and boards' letters standing in a cell (half-open bounds); how many pieces
- * it lit. The cell builder calls it only for a cell that has signs already.
+ * it lit. The cell builder calls it only for a cell that has signs already. A piece over content
+ * not in (`pointHeld`: a chunk there whose tile is not) is left out unread (ADR-0115 B3c8c), so a
+ * box larger than a cell over the tiles round a boot off the start (the quay's alone) reads no
+ * ghost; a cell the game draws lies over its tiles, where every piece is the city's.
  */
 export const planSiteSigns = (
   sink: MeshSink,
@@ -146,7 +150,7 @@ export const planSiteSigns = (
   let n = 0;
   for (const s of sites) {
     for (const p of sitePieces([s])) {
-      if (!inBox(p, bounds)) continue;
+      if (!inBox(p, bounds) || !pointHeld(p.x, p.z)) continue;
       if (p.prop === "site-crane") beacon(sink, p, groundAt(p.x, p.z), lite);
       else if (p.prop === "site-board" && s.board) boardLines(sink, p, groundAt(p.x, p.z), [s.board.name, s.board.developer, s.board.term], texts);
       else continue;
