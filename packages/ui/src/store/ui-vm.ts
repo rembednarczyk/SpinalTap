@@ -44,6 +44,13 @@ export interface DialogueVm {
   readonly ended: boolean;
   /** Earlier lines of this conversation, oldest first, for the scrollable log. */
   readonly history?: readonly DialogueLineVm[];
+  /**
+   * Lines of the step out so far, the one being said included (ADR-0124): they come one at a time.
+   * Without it the whole step is out at once.
+   */
+  readonly spoken?: number;
+  /** A line is still being said: the options wait till the step is done (ADR-0124). */
+  readonly speaking?: boolean;
 }
 
 export interface AbilityVm {

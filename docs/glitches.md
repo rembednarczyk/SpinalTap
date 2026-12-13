@@ -3227,8 +3227,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1278 LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową pamięcią nie odświeża się, gdy kafel dojdzie
 - Ważność: S4 · Zasięg: drony kanionu na krawędzi pierścienia far, gdy ulica wchodzi w grunt kafla bez jego CONTENT_REACH
 - Opis: Źródło: v1706b. Od B3c8d (80ce26bf) planer bierze grunt tylko nad treścią w pamięci (pointHeld), a gdzie jej nie ma, próbka nie daje pasa. Plan kanionu jest trzymany po kluczu listy chunków far (canyon, kept) i liczony od nowa tylko, gdy kafel wyjdzie (tilesLeftCheck); gdy brakujący kafel dojdzie przy tych samych pierścieniach, plan zostaje krótszy (mniej dronów). Tylko wygląd. Na scenie W-3 z mostu plan jest równy planowi nad całym miastem (test sesji tiles-hold-session). Poprawka: planować od nowa po mapTilesEntered, gdy plan trafił na grunt poza treścią.
-- Status: zgłoszone
+- Status: w PR (fix/g1278-plan-kanionu, f2c396c7); wcześniej: zgłoszone
 - Pakiet właściciela: engine
+- Naprawa (13.12, fix/g1278-plan-kanionu): próbka gruntu bez treści (pointHeld) znaczy plany, dla których jest (kanion, plan pierścieni lub zadanie w toku, plan trzymany); po wzroście mapTilesEntered LanePlanner puszcza oznaczony kanion i plan trzymany i planuje od nowa przy tych samych pierścieniach. Test lane-planner.test.ts (2 nowe), dowód: pada bez zmiany; mutacje docs/mutacje/g1278.json 6/6.
 
 ### G-1279 Koła napędzane w powietrzu rozkręcają się do ogranicznika, auto ląduje na kołach szybszych od jazdy
 - Ważność: S4 · Zasięg: auto z gazem w powietrzu (rów, skok, koło zwisające w szczelinie pola bloczków)
@@ -3358,11 +3359,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: otwarte drzwi pasażera radiowozu mają panel wewnętrzny; migawka obejrzana przed commitem
 
 ### G-1297 Sceny metra 9 i 25 dostępne tylko po killed:hebi_courier, a kurier może być ogłuszony przed met_fixer
-- Ważność: S1 · Zasięg: wątek Narrative: sceny metra 9 i 25 po ogłuszeniu kuriera Hebi przed spotkaniem z fixerem (po #1718)
+- Ważność: S4 (13.12, wcześniej S1: wątek nie stoi, M0 kończy też down:courier; brakuje tylko plotek metra) · Zasięg: wątek Narrative: sceny metra 9 i 25 po ogłuszeniu kuriera Hebi przed spotkaniem z fixerem (po #1718)
 - Opis: Znalezisko z v1718 (13.12): sceny metra 9 i 25 w packages/narrative mają warunek killed:hebi_courier; kurier ogłuszony (nie zabity) przed met_fixer nie ustawia flagi, więc sceny nie odpalają i wątek stoi. Do potwierdzenia przejściem wątku.
-- Status: zgłoszone (13.12)
+- Status: w naprawie (13.12, gałąź fix/g1297-metro-ogluszony: decyzja użytkownika 13.12, sceny 9 i 25 zostają przy zabiciu, nowe neutralne sceny 39 i 40 z warunkiem down:courier bez killed:hebi_courier, pl i en; test packages/app/test/metro-scenes.test.ts); wcześniej: zgłoszone (13.12)
 - Pakiet właściciela: packages/narrative
 - Test przyjęcia: ścieżka: kurier ogłuszony przed met_fixer, potem metro: sceny 9 i 25 dostępne (warunek także dla stanu ogłuszony)
+- Test przyjęcia po decyzji użytkownika 13.12: po samym down:courier pula metra ma sceny 39 i 40, po killed:hebi_courier nie; sceny 9 i 25 tylko po zabiciu (bez zmiany kontraktu core, pole when.without).
 
 ### G-1298 Kroki: armourLoad zależy od stanu przedmiotu, więc tempo i masa kroku zmieniają się z zużyciem ubrania
 - Ważność: S4 · Zasięg: kroki gracza z pancerną odzieżą (audio i sim)

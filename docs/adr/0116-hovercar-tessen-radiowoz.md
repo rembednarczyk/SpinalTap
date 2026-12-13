@@ -588,3 +588,25 @@ Testy:
 - `sim/test/police-siren` (wszystkie padają bez zmiany): wycie co 2,4 s w drodze i żadnego po postoju, prędkość ponad 1,25 × pas (ziarno 9); ruch w pasie zjeżdża ponad 2 m, radiowóz go mija, nikt nie przecina drogi tuż przed nim, bez uderzenia (ziarna 3 i 9; bez reguły przecięcia pada ziarno 9); bez ciała daleko od graczki `along` rośnie o 1,4 × pas na krok i bez wycia.
 - `app/test/audio-cues`: `PoliceSiren` gra `alarm-siren`.
 - `sim/test/police-save` (zapis w trakcie dojazdu daje ten sam przebieg) bez zmian zielony.
+
+## Wykonanie (etap 6, 13.12)
+Etap 6 z „Etapów” to kilka PR-ów: pościg z poziomami, pursuit, zderzenia brył z PodRcr, PIT, blokada, krąg szukania na minimapie, pościg W-3 radiowozem i balans z medianą ziaren. Ten PR (6a) to najmniejszy grywalny kawałek: wyzwalacz z §5 pkt 5. Reszta to 6b i dalej (lista na końcu).
+
+- **Reguła** (`core/crime/patrol.ts`, `policeShot`): strzał usłyszany albo trafienie radiowozu przy heat 0 daje heat 1 z Tessen (`POLICE_SHOT_HEAT`), kontakt w miejscu graczki i zegar szukania poziomu, jak zgłoszenie. Przy pościgu Tessen to sam kontakt. Pościgu innej ochrony (Hebi poza Nabrzeżem) reguła nie zmienia, bo heat ma jedną frakcję naraz (ADR-0029). Tessen we wszystkich dzielnicach (pytanie 3) to 6b.
+- **Kto słyszy** (`sim/systems/police-shots.ts`): patrole na rozkładzie w ruchu (`vehicle.patrol`), jednostki na wezwaniu z ciałem (`car` i `police`) oraz bez ciała (punkt drogi `poseOn`). Pusty radiowóz z parkingu przy W-3 (`POLICE_CAR_ID`) i radiowóz przejęty przez graczkę nie są radiowozami w służbie, więc nie słyszą.
+- **Promień:** 30 m w poziomie od miejsca strzału do radiowozu (`POLICE_SHOT_RADIUS`), ale nie więcej niż `alertRadius` broni. Strojenie z etapu 6: broń z tłumikiem (10 m, z modem 8 m) słychać tylko z bliska, jak strażnika (ADR-0029). Bez tego tłumik nie miałby przy radiowozie znaczenia.
+- **Trafienie:** każda linia śrutu od lufy do miejsca, w którym kulę zatrzymał teren, bryła albo postać, przecina prostopadłościan radiowozu (`VEHICLE_SIZE`: 2,24 × 4,6 × 1,88 m od stóp encji, w osi `yaw`, bez przechyłu). Wzorzec: promień i AABB w układzie bryły (`rayAabb`), jak trafienie w hitbox. Różnica: kula leci przez radiowóz dalej, jak przez każde auto w grze, bo `hitscan` zna tylko bryły statyczne i ciała postaci. Radiowóz bez ciała nie jest rysowany, więc liczy się tylko promień.
+- **Napaść:** trafienie radiowozu z załogą w środku (patrol; jednostka, której nikt nie wysiadł, poza `engage`) zgłasza `assault` sama załoga (`report`, kanał `patrol`, świadkiem radiowóz), raz na radiowóz w grze (`street.shotCars`, bez zapisu jak `charged`). Kolejne trafienia to sam kontakt. Zgłoszenie idzie po heat Tessen, więc nie przełącza pościgu na ochronę dzielnicy.
+- **Kiedy:** w `fireShot`, zaraz po strzale, przed świadkami kroku. Kamera, która zobaczy ten sam strzał (`gunfire`), zastaje już pościg Tessen.
+- **Bez zmiany zapisu** (v60) **i złotych hashy:** na podłodze testowej nie ma radiowozów, a reguła nie losuje.
+
+Testy:
+- `sim/test/police-shots` (Turystyczna, ziarno 3; Grafa, ziarno 9): strzał w powietrze 20 m przed patrolem, tyłem do niego, przy Tessen „neutralnie”: heat 1 Tessen, `lastKnown` przy graczce, bez zgłoszenia; ten sam strzał 50 m od patrolu: nic; strzał w patrol z 50 m: heat 1 i jeden `assault` od załogi, a kolejne strzały przez 20 kroków bez drugiego; jednostka w `engage` (załoga na zewnątrz) trafiona z 40 m: heat 1 Tessen bez `assault`; strzał 4 m od pustego radiowozu przy W-3: nic; geometria (dach, przód, linia zatrzymana przed bryłą, radiowóz bez ciała) i promień tłumika. Bez wywołania w `fireShot` padają 3 testy, bez trafienia przez bryłę 3, bez warunku załogi 1, bez „raz na radiowóz” 1, bez ograniczenia `alertRadius` 1.
+- `core/test/police-shot`: heat 0 → 1 Tessen, kontakt przy pościgu Tessen, cudzy pościg bez zmian.
+
+Zostaje na 6b i dalej:
+- `securityAt` → Tessen we wszystkich dzielnicach (pytanie 3, A) i przejście testów dzielnic z Hebi na Tessen;
+- poziomy 1–3 radiowozami: wezwanie do `lastKnown` z syreną, liczba radiowozów, pursuit z przewidywaniem, separacja 6 m, wysiadanie przy pieszej graczce;
+- zderzenia brył z PodRcr, PIT, blokada poza kadrem, przeczesywanie pasów w 150 m i krąg szukania na minimapie;
+- pościg W-3 radiowozem, zniszczony radiowóz (−5 i `assault`), strzały z okna (drive-by) na poziomie 2;
+- balans pieszo i w aucie z medianą trzech ziaren, a z nim promień 30 m, jeśli gra pokaże, że jest za duży albo za mały.

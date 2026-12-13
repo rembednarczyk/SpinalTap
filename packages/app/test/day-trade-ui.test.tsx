@@ -2,7 +2,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { SCHEDULES, ground } from "@seki/sim";
-import { type Game, mountGame, run, unmountGame } from "./game-ui";
+import { type Game, mountGame, run, sayAll, unmountGame } from "./game-ui";
 
 /**
  * The car park behind Alchemia's food hall, the market's chunk loaded, and before Oyaji's counter by
@@ -81,6 +81,8 @@ describe("Oyaji's stall in the game", () => {
     g.step(1, { interact: true });
     expect(screen.queryByTestId("shop")).toBeNull();
     const talk = screen.getByTestId("dialogue");
+    // Oyaji's lines come one at a time (ADR-0124): the options once they are skipped.
+    sayAll();
     fireEvent.click(within(talk).getByRole("button", { name: /^Pokaż towar\./ }));
     expect(screen.queryByTestId("dialogue")).toBeNull();
 

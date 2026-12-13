@@ -16,6 +16,8 @@ const intents = (): UiIntents => ({
   importSave: vi.fn(),
   choose: vi.fn(),
   closeDialogue: vi.fn(),
+  skipLine: vi.fn(),
+  skipLines: vi.fn(),
   quitToTitle: vi.fn(),
   startW3Slice: vi.fn(),
   buyCyberware: vi.fn(),

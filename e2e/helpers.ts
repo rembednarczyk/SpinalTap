@@ -126,6 +126,23 @@ export const walk = (page: Page, route: readonly (readonly [number, number])[]) 
 export const freeze = (page: Page) => page.evaluate(() => window.__seki!.setPaused(true));
 
 /**
+ * Skips the lines of the conversation's step through its way-on button till the options are up
+ * (ADR-0124): a frozen game says no line on its own. Clicks in the page, a frame apart, so a line
+ * that ends by itself between two clicks cannot turn a click into a pick.
+ */
+export const sayAll = async (page: Page) => {
+  await expect(page.getByTestId("dialogue")).toBeVisible();
+  await page.evaluate(async () => {
+    for (let i = 0; i < 60; i++) {
+      const next = document.querySelector<HTMLElement>('[data-testid="dialogue-next"]');
+      if (!next) return;
+      next.click();
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+  });
+};
+
+/**
  * Kaito's Unity-9 in her hand, drawn, with 12 in the magazine and 48 rounds: a new game has no
  * weapon until the first job (decision of 5.12), so a spec that aims or fires from the start
  * jumps into a game that has the pistol, as the first meeting hands it over.
