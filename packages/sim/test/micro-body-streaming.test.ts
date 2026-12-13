@@ -8,7 +8,8 @@ import { CROUCH, takeDown } from "./takedown-scenes";
 /**
  * The body of a won mugging's mugger when the player walks away (G-239): unkeyed, it has no state
  * to leave behind, so it does not fall asleep with the victim's chunk; it lies where it fell
- * until she comes back, in the game and after a load.
+ * until she comes back, in the game and after a load. Dead, it is a corpse, cleared away once she
+ * is far (ADR-0119 E2): it is not there when she comes back.
  */
 
 const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
@@ -59,16 +60,18 @@ describe("the body of a won mugging's mugger when the player walks away (G-239)"
     [13, 600],
   ] as const) {
     for (const lethal of [true, false]) {
-      it(`seed ${seed}, ${far} m away and back (lethal: ${lethal}): the bodies lie where they fell`, () => {
+      it(`seed ${seed}, ${far} m away and back (lethal: ${lethal}): ${lethal ? "the corpses are cleared away" : "the bodies lie where they fell"}`, () => {
         const sim = won(seed, lethal);
         const before = where(sim);
         const chunks = sim.snapshot(null, "t", "").streaming.loadedChunks;
         away(sim, far);
         // The victim's chunk is asleep: she is far enough.
         expect(sim.snapshot(null, "t", "").streaming.loadedChunks.filter((c) => chunks.includes(c))).toEqual([]);
-        expect(where(sim)).toEqual(before);
+        // Dead, far and out of her sight: cleared away (ADR-0119 E2), for good.
+        const after = lethal ? [] : before;
+        expect(where(sim)).toEqual(after);
         away(sim, -far);
-        expect(where(sim)).toEqual(before);
+        expect(where(sim)).toEqual(after);
       });
     }
   }
@@ -91,15 +94,15 @@ describe("the body of a won mugging's mugger when the player walks away (G-239)"
     expect(hash(loaded)).toBe(hash(sim));
   });
 
-  it("loaded by the bodies, then walking away and back: they lie there in both", () => {
+  it("loaded by the corpses, then walking away and back: they are cleared away in both (ADR-0119 E2)", () => {
     const sim = won(7, true);
-    const before = where(sim);
     const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "t", "")));
+    expect(where(loaded)).toEqual(where(sim));
     for (const s of [sim, loaded]) {
       away(s, 400);
-      expect(where(s)).toEqual(before);
+      expect(where(s)).toEqual([]);
       away(s, -400);
-      expect(where(s)).toEqual(before);
+      expect(where(s)).toEqual([]);
     }
     expect(hash(loaded)).toBe(hash(sim));
   });

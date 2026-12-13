@@ -4,7 +4,6 @@ import type { Entity } from "../world/components";
 import type { System } from "../world/context";
 import { applyReputationCause, clearContract, dropLoot, lowerFlag, raiseFlag } from "../world/domain-ops";
 import { type Body, bagPastBody, corpseOf, freshDowned } from "../world/bodies";
-import { capCorpses } from "../world/corpses";
 import { inCreationOrder } from "../world/ordering";
 import { grantXp, noteFight } from "../world/progression-ops";
 import { disturb, isContractTarget, noteTally, offend } from "../world/street";
@@ -110,7 +109,7 @@ const corpseFor = (ctx: Ctx, e: Entity, player: Entity | undefined, byPlayer: bo
  * Turns killed NPCs into corpses (recording it in flags and, when the player did it, in their
  * faction's standing; an enemy leaves its bag whoever killed it) and ends the run when the player
  * flatlines. Every character's death leaves its body lying with the same id (ADR-0119 E1; before
- * it only a takedown's or one killed while knocked out, ADR-0065), at most `CORPSE_CAP_INTERIM`.
+ * it only a takedown's or one killed while knocked out, ADR-0065); `corpseSystem` clears them away.
  */
 export const deathSystem: System = {
   name: "death",
@@ -119,7 +118,6 @@ export const deathSystem: System = {
     for (const e of inCreationOrder(ctx.world.with("health"))) if (e.health.current <= 0) dead.push(e);
     const player = ctx.world.with("player").first;
     const playerId = player?.id;
-    let lying = false;
     for (const e of dead) {
       if (e.player) {
         if (!ctx.session.gameOver && secondHeart(ctx, e)) continue;
@@ -157,12 +155,8 @@ export const deathSystem: System = {
       ctx.bus.emit("EntityKilled", { entityId: e.id, tag: e.tag ?? null, ...(e.lastHitBy === undefined ? {} : { killerId: e.lastHitBy }) });
       ctx.world.remove(e);
       // Its body stays to be found, carried, hidden (ADR-0065, ADR-0119).
-      if (corpse) {
-        ctx.world.add(corpse);
-        lying = true;
-      }
+      if (corpse) ctx.world.add(corpse);
     }
-    if (lying) capCorpses(ctx);
     if (dead.length > 0) checkContractCleared(ctx);
   },
 };

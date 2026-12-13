@@ -8,8 +8,9 @@ import { CROUCH, offset, quietStreet, takeDown } from "./takedown-scenes";
 
 /**
  * A reinforcement knocked out, alive, when the player walks away (G-219): the heat's people have
- * no chunk of their own, so it stays in the world as their bodies do, wherever she goes, and the
- * count sent stays with it.
+ * no chunk of their own, so it stays in the world wherever she goes, and the count sent stays with
+ * it. Killed, it is a corpse, cleared away once she is far (ADR-0119 E2), and with no body left
+ * lying the next heat counts its own from 1 again (G-179).
  */
 
 const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
@@ -43,13 +44,13 @@ describe("a reinforcement knocked out when the player walks away (G-219)", () =>
     [7, 600],
     [3, 400],
   ] as const) {
-    it(`seed ${seed}, ${far} m away: alive or dead, it still lies there and keeps the count sent`, () => {
+    it(`seed ${seed}, ${far} m away: knocked out it still lies there keeping the count sent, dead it is cleared away`, () => {
       for (const dead of [false, true]) {
         const sim = leftBehind(seed, dead, far);
         const body = theDowned(sim);
-        expect(body, `dead ${dead}`).toBeDefined();
-        expect(body!.downed.dead).toBe(dead);
-        expect(sim.session.watch.sent).toBe(1);
+        if (dead) expect(body, "dead").toBeUndefined();
+        else expect(body?.downed.dead, "knocked out").toBe(false);
+        expect(sim.session.watch.sent, `dead ${dead}`).toBe(dead ? 0 : 1);
       }
     });
   }
