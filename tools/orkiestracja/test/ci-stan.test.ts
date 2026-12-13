@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { atrapa, calls, git, HERE, run, write, type Run } from "./pomoc.ts";
 
 /**
@@ -15,8 +15,9 @@ const STAN = join(HERE, "..", "stan.sh");
 const SHA = "a".repeat(40);
 
 const dirs: string[] = [];
-afterAll(() => {
-  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+// Each test's repositories go right after it: all at once in afterAll took past the hook's 10 s on a loaded machine.
+afterEach(() => {
+  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
 interface Fx {
@@ -170,7 +171,7 @@ describe("ci-czekaj.sh", () => {
     expect(checkCalls(fx)).toHaveLength(3);
   });
 
-  it.each([[[]], [["abc"]], [["42", "43"]], [["42", "--limit", "x"]], [["42", "--out"]], [["42", "--szybko"]]])("refuses %j with code 2", (args) => {
+  it.each([[[]], [["abc"]], [["42", "43"]], [["42", "--limit", "x"]], [["42", "--out"]], [["42", "--out", "/brak/katalogu/ci.txt"]], [["42", "--szybko"]]])("refuses %j with code 2", (args) => {
     const fx = fixture();
     const r = ci(fx, args);
     expect(r.status).toBe(2);

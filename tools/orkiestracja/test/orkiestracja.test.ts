@@ -1,7 +1,7 @@
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { atrapa, calls, git, HERE, run, write } from "./pomoc.ts";
 
 /**
@@ -16,8 +16,9 @@ const SCAL = join(HERE, "..", "scal.sh");
 const STOPKA = "Co-Authored-By: Testowy <test@example.com>\nClaude-Session: https://example.com/sesja";
 
 const dirs: string[] = [];
-afterAll(() => {
-  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+// Each test's repositories go right after it: all at once in afterAll took past the hook's 10 s on a loaded machine.
+afterEach(() => {
+  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
 /** Fake `rej.py index`: the index is the number of lines of the registers. */

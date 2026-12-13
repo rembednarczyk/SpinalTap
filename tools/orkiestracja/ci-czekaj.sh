@@ -41,6 +41,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 [ -n "$cel" ] || zly "brak PR-a albo sha"
+[ -z "$out" ] || : 2>/dev/null >"$out" || zly "nie da się pisać do --out $out"
 repo=$(repo_of .) || exit 2
 
 if [[ "$cel" =~ ^[0-9]{1,6}$ ]]; then

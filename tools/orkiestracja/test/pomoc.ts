@@ -13,8 +13,9 @@ export interface Run {
   stderr: string;
 }
 
+/** A script that never ends (a broken wait loop) is killed after 60 s and fails its test, not the whole file. */
 export const run = (cmd: string, args: string[], cwd: string, env: Record<string, string> = {}): Run => {
-  const r = spawnSync(cmd, args, { cwd, encoding: "utf8", env: { ...process.env, ...env } });
+  const r = spawnSync(cmd, args, { cwd, encoding: "utf8", env: { ...process.env, ...env }, timeout: 60_000, killSignal: "SIGKILL" });
   return { status: r.status ?? -1, stdout: r.stdout, stderr: r.stderr };
 };
 
