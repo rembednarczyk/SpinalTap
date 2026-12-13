@@ -111,7 +111,7 @@ describe("the body's soft contact over a substep (ADR-0120 D4, D5)", () => {
 /*
  * A car driven nose first, no throttle, into the face of a step of the ground (`pnpm car:probe` has no
  * such scene; v1668): soft, its spinning wheels pushed it on into the face faster than the contact took
- * the speed out, it never bounced back, and its body (the roof no contact while upright) leant into
+ * the speed out, it never bounced back, and its body (its roof no contact then while upright, G-1266) leant into
  * the face 0.16-0.6 m for 0.4-1.5 s. Rigid, as before ADR-0120 E4: 0.035-0.038 m at a 2 m step,
  * none at 0.6 m, square on or askew (a corner alone).
  */
@@ -148,6 +148,38 @@ describe("a car driven nose first into the face of a step of the ground (G-1235,
     ["sedan", 0.6, 25, 0.3],
   ] as const)("a %s into a %f m step at %f m/s, %f rad askew, goes no more than 5 cm into its face", (model, high, speed, yaw) => {
     expect(intoFace(model, high, speed, yaw)).toBeLessThanOrEqual(0.05);
+  });
+
+  // G-1266: the roof a contact only on its side or roof, a car upright pitched nose down at a 2 m step
+  // leant its roof into the face 0.09-0.31 m (every model but the trolleybus, square on or askew).
+  it.each([
+    ["hatchback", 15, 0],
+    ["sedan", 20, 0.3],
+    ["taxi", 25, -0.3],
+    ["delivery", 30, 0.1],
+    ["datsun", 35, 0.2],
+    ["van", 35, 0.3],
+  ] as const)("a %s into a 2 m step at %f m/s, %f rad askew, leans its roof no more than 5 cm into its face (G-1266)", (model, speed, yaw) => {
+    expect(intoFace(model, 2, speed, yaw)).toBeLessThanOrEqual(0.05);
+  });
+
+  // A deck over the road is ground seen from within 0.5 m under it (`driveHeightAt`, a kerb's step): asked from
+  // its own height, the roof of a car climbing a 10% road under a deck 0.2 m over it took the deck for ground and
+  // stopped at its edge. Up the slope its roof leans out past its floor, and is read.
+  it.each(["sedan", "van"] as const)("a %s drives up under a deck 0.2 m over its roof, neither stopped nor lifted (G-1266)", (model) => {
+    const spec = vehicleSpec(model);
+    const deck = restHeight(spec) + 2 * spec.half.y - spec.comHeight + 0.2;
+    const g: CarGround = { heightAt: (_x, z, from = Infinity) => 0.1 * z + (z > 5 && z < 40 && 0.1 * z + deck <= from + 0.5 ? deck : 0) };
+    const car = newCar(model, 0, -0.5, -5, 0);
+    for (const w of car.wheels) {
+      w.compression = staticSag(spec);
+      w.omega = 8 / spec.wheelRadius;
+    }
+    car.vel = v3(0, 0, 8);
+    let high = -Infinity;
+    for (let i = 0; i < 60 * 4; i++, high = Math.max(high, car.pos.y - 0.1 * car.pos.z)) driveCar(car, { ...AT, throttle: 0.5 }, g, DT);
+    expect(car.pos.z).toBeGreaterThan(25);
+    expect(high).toBeLessThan(restHeight(spec) + 0.05);
   });
 });
 
