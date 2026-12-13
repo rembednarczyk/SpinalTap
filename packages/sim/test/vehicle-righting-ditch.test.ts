@@ -44,25 +44,28 @@ const turnsAcross = (model: VehicleModel, step: number, edge: number, yaw = Math
   return { turns, up: toWorld(car.q, UP).y };
 };
 
+// One test a model and a ditch or a bank (each one's runs some 1 s here, 5-7 s on CI's shards): all of a model's
+// in one went past half its time limit there.
 describe("a car on its roof across a ditch (G-1269)", () => {
   for (const model of MODELS) {
-    it(`${model}: turned onto its wheels once at every edge, and stands`, () => {
-      const runs = [0.4, 0.35].flatMap((depth) => EDGES.map((edge) => ({ depth, edge, ...turnsAcross(model, -depth, edge) })));
-      expect(runs.filter((r) => r.turns !== 1)).toEqual([]);
-      for (const r of runs) expect(r.up).toBeGreaterThan(0.9);
-    });
+    for (const depth of [0.4, 0.35]) {
+      it(`${model}, ${depth} m deep: turned onto its wheels once at every edge, and stands`, () => {
+        const runs = EDGES.map((edge) => ({ edge, ...turnsAcross(model, -depth, edge) }));
+        expect(runs.filter((r) => r.turns !== 1)).toEqual([]);
+        for (const r of runs) expect(r.up).toBeGreaterThan(0.9);
+      });
+    }
   }
 });
 
 describe("a car on its roof across a bank (G-1271)", () => {
   for (const model of MODELS) {
-    it(`${model}: turned onto its wheels once at every edge both ways across it, and stands`, () => {
-      const banks = [{ high: 0.4, wide: 1 }, { high: 0.8, wide: 2 }];
-      const runs = banks.flatMap(({ high, wide }) =>
-        [1, -1].flatMap((way) => EDGES.map((edge) => ({ high, way, edge, ...turnsAcross(model, high, edge, (way * Math.PI) / 2, wide) }))),
-      );
-      expect(runs.filter((r) => r.turns !== 1)).toEqual([]);
-      for (const r of runs) expect(r.up).toBeGreaterThan(0.9);
-    });
+    for (const { high, wide } of [{ high: 0.4, wide: 1 }, { high: 0.8, wide: 2 }]) {
+      it(`${model}, ${high} x ${wide} m: turned onto its wheels once at every edge both ways across it, and stands`, () => {
+        const runs = [1, -1].flatMap((way) => EDGES.map((edge) => ({ way, edge, ...turnsAcross(model, high, edge, (way * Math.PI) / 2, wide) })));
+        expect(runs.filter((r) => r.turns !== 1)).toEqual([]);
+        for (const r of runs) expect(r.up).toBeGreaterThan(0.9);
+      });
+    }
   }
 });
