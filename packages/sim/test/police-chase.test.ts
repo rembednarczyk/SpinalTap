@@ -9,7 +9,7 @@ import { CHASE_NEAR, CHASE_SECONDS, CHASE_UNITS, chaseLacks, crewsComing, onTheH
 import { type PoliceDispatch, type PoliceUnit, callPolice, freshDispatch } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
 import { nearestLanePoint } from "../src/world/police-lanes";
-import { carAt, teleportPlayer } from "./helpers";
+import { carAt, run, teleportPlayer } from "./helpers";
 import { placeEntity } from "../src/world/vehicle/world-car";
 
 /*
@@ -65,6 +65,25 @@ const units = (sim: Simulation): PoliceUnit[] => sim.session.police.units;
 const carOf = (sim: Simulation, u: PoliceUnit): Entity | undefined => [...sim.world].find((e) => e.id === u.id && e.car !== undefined);
 const tessenMen = (sim: Simulation): Entity[] => [...sim.world].filter((e) => e.security !== undefined && e.faction === "tessen");
 const flat = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.z - b.z);
+
+/** Tessen's car's half width and half length (m, `bodySpec("tessen-hover")`). */
+const HALF = { w: 1.12, l: 2.3 };
+/** The gap between two cars' footprints (m; below 0 they overlap), by the separating axes of the two boxes. */
+const boxGap = (a: Entity, b: Entity): number => {
+  const axes = [a.yaw, a.yaw + Math.PI / 2, b.yaw, b.yaw + Math.PI / 2].map((t) => [Math.sin(t), Math.cos(t)] as const);
+  const reach = (e: Entity, [x, z]: readonly [number, number]) => {
+    const [fx, fz] = [Math.sin(e.yaw), Math.cos(e.yaw)];
+    return HALF.l * Math.abs(fx * x + fz * z) + HALF.w * Math.abs(fz * x - fx * z);
+  };
+  return Math.max(...axes.map((ax) => Math.abs((b.position.x - a.position.x) * ax[0] + (b.position.z - a.position.z) * ax[1]) - reach(a, ax) - reach(b, ax)));
+};
+/** The least gap between two of Tessen's cars on calls now (m; Infinity with fewer than two). */
+const closest = (sim: Simulation): number => {
+  const cars = [...sim.world].filter((e) => e.police !== undefined && e.car !== undefined);
+  let least = Infinity;
+  for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) least = Math.min(least, boxGap(cars[i]!, cars[j]!));
+  return least;
+};
 
 describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
   it("each level sends its number of cars to where she was last seen, their sirens on", () => {
@@ -195,6 +214,49 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     });
     expect(units(sim)[0]?.stage).toBe("engage");
     expect(crew).toBe(0);
+  });
+
+  /** The hunt's cars of `level` to her place on Grafa (seed `seed`): all at it within 60 s, never one through another; the hunt over, all of them off it `CHASE_SECONDS` after, and (`home`) back to their beats once she is gone. */
+  const toOnePlace = (seed: number, level: 2 | 3, home: boolean): void => {
+    const name = `seed ${seed}, heat ${level}`;
+    const sim = game(seed);
+    let worst = Infinity;
+    const all = () => units(sim).length === CHASE_UNITS[level] && units(sim).every((u) => u.stage === "engage");
+    const steps = held(sim, tessen(level, onGrafa(240)), 75 * 60, () => {
+      worst = Math.min(worst, closest(sim));
+      return all();
+    });
+    expect(all(), name).toBe(true);
+    expect(steps * STEP, name).toBeLessThan(60);
+    // No two bodies overlap (their boxes' gap below 0): parked in a row, metres apart (before: 0.00 m, on one spot).
+    expect(worst, name).toBeGreaterThan(2);
+    holder(sim).domain = { ...holder(sim).domain, heat: NO_HEAT };
+    run(sim, (CHASE_SECONDS + 1) * 60);
+    expect(units(sim).map((u) => u.stage), name).toEqual(units(sim).map(() => "remount"));
+    if (!home) return;
+    // She gone off the street: none of them left out.
+    teleportPlayer(sim, onGrafa(240, 7), lanePose(GRAFA, 240, 7).yaw + Math.PI);
+    for (let t = 0; t < 90 * 60 && units(sim).length > 0; t++) sim.step();
+    expect(units(sim), name).toHaveLength(0);
+  };
+
+  it("two cars at heat 2 get to the place apart and leave it after the hunt (seed 1)", () => toOnePlace(1, 2, false));
+  it("three cars at heat 3 get to the place apart and leave it after the hunt (seed 3)", () => toOnePlace(3, 3, false));
+  it("three cars at heat 3 get to the place apart, and all go back to their beats after the hunt (seed 5)", () => toOnePlace(5, 3, true));
+
+  it("heat 3 dropped to 1: of the three cars at the place the one of the lowest id keeps it, the other two go back", () => {
+    const sim = game(3);
+    const at = onGrafa(240);
+    held(sim, tessen(3, at), 75 * 60, () => units(sim).length === 3 && units(sim).every((u) => u.stage === "engage"));
+    expect(units(sim).map((u) => u.stage)).toEqual(["engage", "engage", "engage"]);
+    const first = Math.min(...units(sim).map((u) => u.id));
+    // The two past the level's one finish their call (`CHASE_SECONDS`) and go: their crews back in, then back to their beats.
+    held(sim, tessen(1, at), (CHASE_SECONDS + 1) * 60);
+    expect(units(sim).filter((u) => u.stage === "engage").map((u) => u.id)).toEqual([first]);
+    held(sim, tessen(1, at), 40 * 60);
+    const out = units(sim).filter((u) => u.stage !== "return");
+    expect(out.map((u) => u.id)).toEqual([first]);
+    expect(out[0]!.stage).toBe("engage");
   });
 
   it("saved on the way to her, the loaded hunt goes on as the one played on (seed 3, heat 2 left to run down)", () => {

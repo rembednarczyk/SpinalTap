@@ -24,6 +24,9 @@ export const CHASE_LANE = 30;
 /** How long a unit of the hunt keeps the place she was last seen at after the hunt is over (s). */
 export const CHASE_SECONDS = 10;
 
+/** The cars of a hunt to one place park this far apart along the lane (m, centre to centre): a car's 4.6 m and §5's 6 m between them. */
+export const PARK_GAP = 11;
+
 /** Does Tessen hunt her now, knowing where she was last seen? */
 export const tessenHunts = (heat: HeatState): heat is HeatState & { readonly lastKnown: Vec3 } =>
   heat.level > 0 && heat.faction === "tessen" && heat.lastKnown !== null;
@@ -48,3 +51,12 @@ export const seenAway = (u: Pick<PoliceUnit, "call">, heat: HeatState): boolean 
  */
 export const crewsComing = (d: PoliceDispatch, heat: HeatState, driving: boolean): number =>
   driving || !tessenHunts(heat) ? 0 : CREW_SIZE * d.units.filter((u) => (u.stage === "respond" || u.stage === "arrive") && !seenAway(u, heat)).length;
+
+/**
+ * Is the unit one of the level's on the hunt: the first `CHASE_UNITS` of those out (not going back), by id? The rest
+ * keep no place and go after nobody: they finish their call and go back (a level dropped, a call of the board's, v1742).
+ */
+export const keptOnHunt = (d: PoliceDispatch, u: PoliceUnit, heat: HeatState): boolean => {
+  const out = d.units.filter((o) => o.stage !== "return").sort((a, b) => a.id - b.id);
+  return out.indexOf(u) < CHASE_UNITS[heat.level];
+};

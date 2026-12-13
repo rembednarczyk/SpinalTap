@@ -13,7 +13,7 @@ import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/pol
 import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
 import { PATROL_RADIUS, patrolBeats, patrolId, patrolOn } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, callPolice, onCall } from "../world/police-unit";
-import { CHASE_LANE, CHASE_SECONDS, chaseLacks, seenAway, tessenHunts } from "../world/police-chase";
+import { CHASE_LANE, CHASE_SECONDS, PARK_GAP, chaseLacks, keptOnHunt, seenAway, tessenHunts } from "../world/police-chase";
 import { v3 } from "../world/vehicle/frame";
 import { type CarState, forwardSpeed, newCar } from "../world/vehicle/state";
 import { placeEntity } from "../world/vehicle/world-car";
@@ -55,6 +55,12 @@ const GHOST = 5;
 const WAY_BACK_REACH = 6;
 /** Parked with no way back in her sight, it looks again after this long (s). */
 const WAIT_UNSEEN = 1;
+/** A unit comes in no nearer another unit than this (m): two at once came in on one spot (v1742). */
+const START_GAP = 30;
+/** It takes its body only with no other unit's car this near (m): a car's length and a margin. */
+const CLEAR = 6;
+/** Stood this long held up near its place by another unit's car (s), it parks there; short of `STUCK_AFTER`. */
+const HELD_UP = 2;
 
 type Car = Entity & { car: CarState };
 type Flat = { readonly x: number; readonly z: number };
@@ -62,6 +68,10 @@ type Flat = { readonly x: number; readonly z: number };
 const carOf = (ctx: SimContext, id: EntityId): Car | null => (ctx.world.with("car").entities.find((e) => e.id === id) as Car | undefined) ?? null;
 const flat = (a: Flat, b: Flat): number => Math.hypot(a.x - b.x, a.z - b.z);
 const lanePoint = (at: LanePoint): Flat => pointAt(TRAFFIC_ROUTES[at.route]!.points, at.s);
+
+/** Is a car of another unit within `r` of `p` (m)? */
+const policeCarNear = (ctx: SimContext, self: EntityId, p: Flat, r: number): boolean =>
+  ctx.world.with("car", "police").entities.some((e) => e.id !== self && flat(e.car.pos, p) < r);
 
 /** Would the player see a unit come or go at `p`? */
 const watched = (ctx: SimContext, player: Entity | null, p: Flat): boolean =>
@@ -116,9 +126,26 @@ const nearestUnit = (ctx: SimContext, player: Entity | null, call: PoliceCall, f
   return pick;
 };
 
+/** Where a unit is now: its car's, or its way's at its place along it with none. */
+const spotOf = (ctx: SimContext, u: PoliceUnit): Flat => carOf(ctx, u.id)?.car.pos ?? poseOn(u.path, u.along);
+
+/**
+ * Its place on the lane, moved back along it `PARK_GAP` at a time off the places the other units out park at (stage 6b):
+ * the cars of a hunt to one place park in a row, `PARK_GAP` apart, not on one spot (v1742).
+ */
+const parkingFor = (ctx: SimContext, goal: LanePoint, self: PoliceUnit | null): LanePoint => {
+  const ends = ctx.session.police.units.filter((u) => u !== self && u.stage !== "return").map((u) => poseOn(u.path, u.path.length));
+  let s = goal.s;
+  for (let k = 0; k < MAX_UNITS && s > 0 && ends.some((e) => flat(e, lanePoint({ route: goal.route, s })) < PARK_GAP); k++) s = Math.max(0, s - PARK_GAP);
+  return { route: goal.route, s };
+};
+
 /** A unit coming in from further off: the patrol of the beat nearest the call, on a lane `COME_IN` of driving short of it, out of her sight. */
 const comingIn = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal: LanePoint, free: readonly number[]): Answer | null => {
-  const starts = startsToward(goal, COME_IN.least, COME_IN.most).filter(({ at }) => !watched(ctx, player, lanePoint(at)));
+  // Not where another unit drives or stands: two called in one step came in on one spot, each the other's obstacle for good (v1742).
+  const taken = ctx.session.police.units.map((u) => spotOf(ctx, u));
+  const clear = (p: Flat): boolean => taken.every((q) => flat(p, q) > START_GAP);
+  const starts = startsToward(goal, COME_IN.least, COME_IN.most).filter(({ at }) => !watched(ctx, player, lanePoint(at)) && clear(lanePoint(at)));
   starts.sort((a, b) => Math.abs(a.length - COME_IN.best) - Math.abs(b.length - COME_IN.best) || a.at.route - b.at.route || a.at.s - b.at.s);
   const from = starts[0];
   const path = from ? laneRoute(from.at, goal) : null;
@@ -164,7 +191,7 @@ const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall): voi
   const d = ctx.session.police;
   const near = nearestLanePoint(call.at.x, call.at.z);
   if (d.units.length >= MAX_UNITS || !near) return;
-  const goal = { route: near.route, s: near.s };
+  const goal = parkingFor(ctx, { route: near.route, s: near.s }, null);
   const free = patrolBeats()
     .map((b) => b.unit)
     .filter((unit) => !onCall(d, unit));
@@ -252,9 +279,9 @@ const chaseGoal = (player: Entity | null, at: Vec3): LanePoint | null => {
  */
 const recall = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat): boolean => {
   const heat = ctx.state.domain.heat;
-  if (!tessenHunts(heat) || !seenAway(u, heat)) return false;
+  if (!tessenHunts(heat) || !seenAway(u, heat) || !keptOnHunt(ctx.session.police, u, heat)) return false;
   const near = chaseGoal(player, heat.lastKnown);
-  const way = near ? wayFrom(u, here, { route: near.route, s: near.s }) : null;
+  const way = near ? wayFrom(u, here, parkingFor(ctx, near, u)) : null;
   if (!way) return false;
   u.call = { at: { ...heat.lastKnown }, kind: "secure", seconds: CHASE_SECONDS };
   [u.stage, u.path, u.along, u.left, u.stuck, u.aside, u.blocked] = ["respond", pullOver(way, bodySpec("tessen-hover").half.x), 0, 0, 0, 0, 0];
@@ -324,6 +351,8 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car 
     disembody(ctx, body);
     [u.stuck, u.ghost] = [0, GHOST];
   }
+  // Held up short of its place by another of Tessen's cars parked by it (stage 6b, v1742): it parks where it stands.
+  if (u.stuck > HELD_UP && u.path.length - u.along <= PARK_GAP * MAX_UNITS && policeCarNear(ctx, u.id, car.pos, PARK_GAP)) return true;
   return u.path.length - u.along <= ARRIVED.gap && Math.abs(v) < ARRIVED.speed;
 };
 
@@ -337,7 +366,7 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   const near = player !== null && flat(here, player.position) <= PATROL_RADIUS;
   const driving = u.stage === "respond" || u.stage === "return";
   if (was && !near && !watched(ctx, player, here)) disembody(ctx, was);
-  else if (!was && near && u.ghost <= 0 && !watched(ctx, player, here)) embody(ctx, u, driving ? speedOn(u.path, u.along) * paceOf(u) : 0);
+  else if (!was && near && u.ghost <= 0 && !watched(ctx, player, here) && !policeCarNear(ctx, u.id, here, CLEAR)) embody(ctx, u, driving ? speedOn(u.path, u.along) * paceOf(u) : 0);
   const body = carOf(ctx, u.id);
   // Its siren on the way to the call (stage 5c): a wail now and then, where she hears it.
   if (body && player && sirenOn(u) && wailsAt(ctx.tick, u.id) && flat(body.position, player.position) <= SIREN_HEARD)
@@ -349,7 +378,7 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   u.input = PARKED_INPUT;
   // On the hunt it keeps the place while she was last seen near it, and goes after her once seen farther (stage 6b).
   const heat = ctx.state.domain.heat;
-  if (u.stage !== "engage" || !tessenHunts(heat)) u.left -= dt;
+  if (u.stage !== "engage" || !tessenHunts(heat) || !keptOnHunt(ctx.session.police, u, heat)) u.left -= dt;
   else if (seenAway(u, heat)) u.left = Math.min(u.left, 0);
   // Its crew's clips at the doors (stage 5b2); each gets in as it reaches its door, and it drives off with them all in, or past `CREW_WAIT` without those not back.
   const parked = parkedOf(ctx, u);
