@@ -200,4 +200,37 @@ describe("the highest ground in a box (ADR-0120 D1)", () => {
   it("of a test floor of blocks", () => {
     expect(breaches(blocks, boxesIn(stream(1209), 40, -3, -4, 3, 3))).toEqual([]);
   });
+
+  // `descend` asks only whether a node's bound is under its lowest corner (`need`): the bound may then stop at a part
+  // already reaching it (a chunk's terrain, the ground before its paving's lift), so the answer must be the whole
+  // bound's, the bound itself under `need`, and no lower than `need` else. Round W-3's basin, the ramp to P-1, the
+  // bridges' decks and off the chunks (no bound), on the city's floor for cars and with someone lying on it.
+  it("asked against a height (`need`), answers as its whole bound does: the bound itself under it, nothing under it else", () => {
+    const field = new WorldStreamer(new IdAllocator()).ground;
+    const next = stream(1270);
+    const w = W3_BASIN_WATER;
+    const decks = [...GROUND_DECKS.values()].flat().slice(0, 6);
+    const boxes = [
+      ...boxesIn(next, 12, w.minX - 2, w.minZ - 2, w.maxX + 2, w.maxZ + 2, 5),
+      ...boxesIn(next, 6, P1_RAMP.minX - 1, P1_RAMP.top - 2, P1_RAMP.maxX + 1, P1_RAMP.foot + 1, 5),
+      ...decks.flatMap((d) => boxesIn(next, 1, d.box.minX - 1, d.box.minZ - 1, d.box.maxX + 1, d.box.maxZ + 1, 5)),
+      { x: 480, z: 200, w: 2, d: 3 },
+      { x: 458, z: 158, w: 4, d: 4 },
+    ];
+    const floor = driveGround(field);
+    const wrong: string[] = [];
+    for (const g of [floor, bumpyGround(floor, [lying(w.minX + 1, w.minZ + 1, 3, 2)])]) {
+      for (const b of boxes) {
+        for (const from of fromsOf(g, b)) {
+          const box = [b.x, b.z, b.x + b.w, b.z + b.d] as const;
+          const bound = g.highestIn!(...box, from);
+          for (const need of [-Infinity, bound - 1, bound - 0.05, bound - 1e-9, bound, bound + 1e-9, bound + 1, Infinity, g.heightAt(b.x, b.z)]) {
+            const asked = g.highestIn!(...box, from, need);
+            if (bound < need ? asked !== bound : !(asked >= need)) wrong.push(`box ${box.map((v) => v.toFixed(2)).join(",")} from ${from}: ${asked} for ${need}, the bound ${bound}`);
+          }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
 });
