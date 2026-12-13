@@ -3,7 +3,7 @@
 Decyzja użytkownika z 12.12 (`docs/decyzje.md`, „Wdrażaj wszystkie 4 punkty”). Autor puszczał bramki z Definition of Done po jednej i czytał ich logi w osobnych turach. Na bramki i czekanie na nie szło 20–50% tokenów autora. `pnpm gates` puszcza je wszystkie i oddaje jedno krótkie podsumowanie. Pełne logi zostają w plikach.
 
 ```
-pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--out <katalog>] [--keep-dist] [--bg]
+pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <katalog>] [--keep-dist] [--bg]
 pnpm gates --wait <katalog> [--timeout <s>]
 ```
 
@@ -15,7 +15,7 @@ pnpm gates --wait <katalog> [--timeout <s>]
 | `depcheck` | `pnpm depcheck` | nie |
 | `code-health` | `pnpm exec vitest run tools/code-health` | nie |
 | `test:related` | `pnpm test:related` (testy zależne od zmiany wobec `origin/main`) | nie |
-| `test:rerun` | `pnpm test:rerun <pakiety>` | tak |
+| `test:rerun` | `pnpm test:rerun <pakiety>`, tylko z `--pelne` albo `--only test:rerun` (ADR-0122 P20: pełne testy pakietów idą w CI) | tak |
 | `hashes:check` | `pnpm hashes:check` | tak |
 | `build` | `pnpm build`, potem usuwa `packages/app/dist` (zasady agentów; `--keep-dist` zostawia go dla e2e) | tak |
 
@@ -24,6 +24,7 @@ pnpm gates --wait <katalog> [--timeout <s>]
 - Vitest dostaje `VITEST_MAX_WORKERS=2`, chyba że zmienna jest już ustawiona.
 - `--pkgs` to pakiety dla `test:rerun`. Bez tej opcji narzędzie bierze katalogi `packages/<nazwa>` i `tools/<nazwa>` z testami spośród plików zmienionych wobec `origin/main` (commity gałęzi, drzewo robocze i nowe pliki). Bez pakietów `test:rerun` jest pomijany.
 - `--only` i `--skip` przyjmują nazwy bramek z tabeli, rozdzielone przecinkami.
+- Domyślnie `test:rerun` jest pominięty: w tabeli ma `pominięte (CI), lokalnie --pelne`. `--pelne` go przywraca (np. gdy CI padło i trzeba odtworzyć pełny przebieg), `--only test:rerun` puszcza tylko jego.
 
 ## Wynik
 Jedna linia stanu, tabela (bramka, kod wyjścia, czas), a pod nią linie padniętych bramek, łącznie najwyżej 30. Przykład:

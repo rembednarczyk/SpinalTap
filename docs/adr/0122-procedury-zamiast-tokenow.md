@@ -66,7 +66,7 @@ Każdy osobnym PR-em, równolegle (pliki rozłączne poza `package.json`: przy k
 | E10 | P14 | `tools/sonda` (nowy) | feature-builder |
 | E11 | P15 + P17 | `tools/czekaj` (nowy), `tools/e2e.sh` | feature-builder |
 | E12 | P16 + P18 + P19 | `tools/changelog`, `tools/map-przelicz` (nowy), `tools/brief` (nowy) | feature-builder |
-| E13 | P20 + P21 | `tools/gates`, `tools/dowod` | feature-builder |
+| E13 | P20 + P21 | `tools/gates` (`--pelne`; `docs/agenci-kroki/bramki.md`), `tools/dowod` (testy powiązane, przerwanie kodem 2; `docs/agenci-kroki/dowod.md`), `tools/test-related/src/select.ts` | feature-builder |
 | E14 | P22 (P8 (b)) | `tools/car-probes`, `tools/review-probes`, `tools/bench-ab`, `tools/hashes` | feature-builder, po zwolnieniu slotu ciężkiego |
 
 Po scaleniu każdego etapu: wpis w `docs/agenci-kroki/` (kiedy wołać narzędzie) i zmiana briefów orkiestratora (`.claude/agents/orchestrator.md`, „Szablon briefu”: zamiast list komend jedno narzędzie).
