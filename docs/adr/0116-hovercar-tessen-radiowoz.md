@@ -145,6 +145,7 @@ Po przyjęciu ten punkt trafia jako dopisek do ADR-0029, a etap 8 ADR-0091 dosta
   2. Tessen „wrogo” (≤ −50, `reputationTier` „hostile”) i patrol widzi gracza (linia wzroku, 40 m, stożek strażnika): heat 1 Tessen bez przestępstwa. Nowa reguła `wantedSighting` w `core/crime`, bez nowego zdarzenia;
   3. pościg po drodze głośnej W-3: oddział przyjeżdża radiowozem, z tymi samymi losowaniami, zwłoką 20–40 s i odległościami 45–140 m (ADR-0082 §3.7), i wysiada przy wejściu;
   4. kradzież radiowozu (§6).
+  5. strzał do radiowozu albo w jego pobliżu (decyzja użytkownika 13.12): trafienie gracza w radiowóz albo strzał gracza z broni palnej w promieniu 30 m od radiowozu (propozycja, strojenie w etapie 6) uruchamia pościg, niezależnie od reputacji u Tessen i od świadków, bo załoga słyszy strzał albo radiowóz go rejestruje. Dotyczy radiowozów na patrolu, na wezwaniu i w pościgu, z ciałem i bez ciała (LOD); nie dotyczy pustego radiowozu na parkingu przy W-3 (§6). Poziom co najmniej 1 Tessen, a trafienie radiowozu z załogą to dodatkowo przestępstwo `assault`.
 
   Tessen „ostrożnie” (−11..−49) nie ściga: patrol zwalnia i jedzie za graczem ok. 10 s, bez heat.
 - **Poziomy = heat 1–3**, z dzisiejszymi licznikami szukania i liczbą wsparcia:
