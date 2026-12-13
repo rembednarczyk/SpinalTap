@@ -21,7 +21,7 @@ commit: c2f8ea83
 - Granica mapy: `packages/sim/src/world/drive-surface.ts:104 driveHighestIn` z `packages/sim/src/world/ground-bound.ts:11 GroundBound` (pudełka, komórki brzegowe przycięte do pudełka) i `packages/sim/src/world/ground-max.ts:16 MaxPyramid` (piramida maksimów siatki terenu, Tevs i in. 2008).
 - Gra: `packages/sim/src/world/vehicle/world-car.ts:32 driveGround` (wysokość z `packages/sim/src/world/drive-surface.ts:59 driveHeightAt`, woda z `packages/sim/src/world/drive-surface.ts:90 overWater`) i `packages/sim/src/world/vehicle/world-car.ts:25 worldGround` (dokłada `solidIn`, `wallBy`).
 - Nakładka `packages/sim/src/world/vehicle/run-over.ts:132 bumpyGround`: leżące ciała jako garby, reszta metod przez `...g`.
-- Grunty sond: `tools/car-probes/src/family.ts:85 FLAT`, `tools/car-probes/src/families/dips.ts:42 dipGround`, `tools/car-probes/src/families/field.ts:43 fieldGround`, `tools/car-probes/src/families/save.ts:30 ledgeGround`; testy `packages/sim/test` mają swoje.
+- Grunty sond: `tools/car-probes/src/family.ts:85 FLAT`, `tools/car-probes/src/families/dips.ts:42 dipGround`, `tools/car-probes/src/families/field.ts:49 fieldGround`, `tools/car-probes/src/families/save.ts:30 ledgeGround`; testy `packages/sim/test` mają swoje.
 - Test właściwości `packages/sim/test/car-ground-bound.test.ts`: granica nie niższa od próbek `heightAt` co 5 cm dla każdego f ≤ from, `heightAt` nie maleje z `from` (jawny wyjątek: P-1, „pod obydwoma wyższe”).
 
 ## Connected to

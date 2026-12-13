@@ -128,3 +128,24 @@ describe("a car driven over a field of blocks (G-1268, `car:probe field`)", () =
     expect(deep).toBeLessThanOrEqual(0.02);
   });
 });
+
+describe("traction control at a crawl and past it (G-1268, G-1201, the tyre's `lowSpeed`)", () => {
+  // Under `lowSpeed` (1.5 m/s) traction control reads the spin the substep leaves, and on ice the driven wheels
+  // keep to its slip from the first step: 1.80 m/s at 1.49 rolling off 1.4. Past it it reads the old spin, as on
+  // main (the tail in a turn on the throttle, `vehicle-physics`): off 1.6 they overshoot to 2.69 at 1.62 before
+  // it cuts. The slip it lets through is the drive's last share, `TC_SLIP` and `TC_SPAN` in `tyre.ts`: 0.32.
+  const slipAfterAStep = (model: VehicleModel, speed: number): number => {
+    const spec = vehicleSpec(model);
+    const car = placed(model, 0);
+    car.vel.z = speed;
+    for (const w of car.wheels) w.omega = speed / spec.wheelRadius;
+    driveCar(car, GAS, flat, DT, 0.3);
+    const vx = car.vel.z;
+    return Math.max(...car.wheels.map((w) => (w.omega * spec.wheelRadius - vx) / Math.max(Math.abs(vx), spec.tyre.lowSpeed)));
+  };
+  it.each(["sedan", "hatchback", "van", "delivery"] as VehicleModel[])("a %s's wheels keep to its slip at 1.4 m/s, not at 1.6", (model) => {
+    const [crawling, rolling] = [slipAfterAStep(model, 1.4), slipAfterAStep(model, 1.6)];
+    expect(crawling, "at 1.4 m/s").toBeLessThanOrEqual(0.32);
+    expect(rolling, "at 1.6 m/s").toBeGreaterThan(0.32);
+  });
+});

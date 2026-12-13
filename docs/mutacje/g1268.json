@@ -32,6 +32,18 @@
    "zamiana": "    const way = Math.sign(vx || 1);"
   },
   {
+   "nazwa": "próg pełzania dwa razy wyżej",
+   "plik": "packages/sim/src/world/vehicle/tyre.ts",
+   "tekst": "    const crawl = Math.abs(vx) < t.lowSpeed;",
+   "zamiana": "    const crawl = Math.abs(vx) < 2 * t.lowSpeed;"
+  },
+  {
+   "nazwa": "próg pełzania dwa razy niżej",
+   "plik": "packages/sim/src/world/vehicle/tyre.ts",
+   "tekst": "    const crawl = Math.abs(vx) < t.lowSpeed;",
+   "zamiana": "    const crawl = Math.abs(vx) < 0.5 * t.lowSpeed;"
+  },
+  {
    "nazwa": "hamulec z momentem w stronę obrotu",
    "plik": "packages/sim/src/world/vehicle/wheel-spin.ts",
    "tekst": "  const held = Math.sign(hold) * brake;",

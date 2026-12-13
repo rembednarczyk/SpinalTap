@@ -21,7 +21,7 @@ Krok 60 Hz auta: `vehicle-system` woła `driveCar` dla każdego auta, a `driveCa
 4. `packages/sim/src/world/vehicle/step.ts:81 substep`, w tej kolejności:
    1. biegi `packages/sim/src/world/vehicle/drivetrain.ts:29 automatic`;
    2. `packages/sim/src/world/vehicle/suspension.ts:170 suspensionForces`: promienie kół, [bottomOut](bottom-out.md) (sama pozycja, przed siłami), promienie od nowa, siły sprężyn wzdłuż `groundNormal`; zapisuje `w.load`, `w.contact`, `w.normal`;
-   3. `packages/sim/src/world/vehicle/drivetrain.ts:63 wheelTorques` i `packages/sim/src/world/vehicle/tyre.ts:77 tyreForces` (czytają obciążenia z kroku 2);
+   3. `packages/sim/src/world/vehicle/drivetrain.ts:63 wheelTorques` i `packages/sim/src/world/vehicle/tyre.ts:79 tyreForces` (czytają obciążenia z kroku 2);
    4. `packages/sim/src/world/vehicle/step.ts:62 aeroForces`;
    5. suma sił i momentów, `packages/sim/src/world/vehicle/body.ts:36 integrateBody` (półjawny Euler);
    6. [groundContacts](ground-contacts.md): grupy z [meeting](meeting.md), [pushOut](push-out.md), tarcie przez [solve i block](solve-block.md) (bez tarcia na kierunku `along`, w poprzek i pod prąd tarcie zostaje).
