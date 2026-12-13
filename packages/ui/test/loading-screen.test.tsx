@@ -51,6 +51,31 @@ describe("loading screen", () => {
     expect(own.quitToTitle).toHaveBeenCalledTimes(1);
   });
 
+  it("puts up the notice of a map deployed anew over the game, and in place of the tiles that would not come (ADR-0115 B3c8d4)", () => {
+    const own = { reload: vi.fn(), retryLoading: vi.fn() };
+    const ui = new Proxy(own, { get: (t, k) => (k in t ? t[k as keyof typeof t] : vi.fn()) }) as unknown as UiIntents;
+    const store = createUiStore({ screen: "playing", mapUpdated: true });
+    render(<GameUi store={store} intents={ui} />);
+    expect(screen.getByTestId("map-updated").textContent).toContain("The city map has been updated. Save your game and reload the page.");
+    expect(screen.getByTestId("hud")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reload" }));
+    expect(own.reload).toHaveBeenCalledTimes(1);
+    cleanup();
+    // The tiles that would not come: the notice stands for their names and the retry, which would not bring them.
+    render(<GameUi store={createUiStore({ screen: "loading", mapUpdated: true, loading: { progress: 0, stage: "tiles", failed: ["9_0"] }, settings: { ...DEFAULT_SETTINGS, locale: "pl" } })} intents={ui} />);
+    expect(screen.queryByTestId("loading-failed")).toBeNull();
+    expect(screen.getByTestId("map-updated").textContent).toContain("Mapa miasta została zaktualizowana. Zapisz grę i przeładuj stronę.");
+    fireEvent.click(screen.getByRole("button", { name: "Przeładuj" }));
+    expect(own.reload).toHaveBeenCalledTimes(2);
+    expect(own.retryLoading).not.toHaveBeenCalled();
+  });
+
+  it("shows no notice while the map is the one the game opened", () => {
+    render(<GameUi store={createUiStore({ screen: "loading", loading: { progress: 0, stage: "tiles", failed: ["9_0"] } })} intents={intents()} />);
+    expect(screen.queryByTestId("map-updated")).toBeNull();
+    expect(screen.getByTestId("loading-failed")).toBeTruthy();
+  });
+
   it("is gone once the game plays", () => {
     render(<GameUi store={createUiStore({ screen: "playing" })} intents={intents()} />);
     expect(screen.queryByTestId("loading-screen")).toBeNull();
