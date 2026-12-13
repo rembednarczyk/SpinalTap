@@ -2,6 +2,23 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1269 Auto na dachu w poprzek rowu 0,4×1 m obracane 2-3 razy
+- Ważność: S4 · Zasięg: auto na dachu w poprzek rowu 0,4 m szerokości i 1 m głębokości, także na main
+- Opis: Z weryfikacji v1681b (E1 ADR-0120, 12.12): sonda auta na dachu, 4 modele × 7 położeń krawędzi × 2 kierunki: w poprzek rowu 0,4×1 m więcej niż jeden obrót w 13/28 przebiegów na main i 10/28 po E1 (39 obrotów zamiast 54). Szczegóły: v1681b-raport.md (scratchpad, poza repo).
+- Status: naprawione (13.12, #1703 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: sonda dachu v1681b w poprzek rowu 0,4×1 m: najwyżej jeden obrót w każdym przebiegu
+- Przyczyna (13.12): standsAt (righting.ts) przyjmował miejsce z przednimi kołami 5-11 cm za dalszą krawędzią rowu; normalna koła z różnicy centralnej ±0,25 m (groundNormal, jak G-1225) czytała tam zbocze 39°, sprężyny cofały auto (0,2 m/s w 2 krokach, ponad trzymanie po postawieniu), koła wpadały do rowu, podłoga siadała na bliższej krawędzi i auto było obracane znowu. Poprawka: miejsce odpada, gdy normalna któregoś koła odchyla się od nachylenia pod środkiem bardziej niż stopień DRIVE_OVER na rozpiętości odczytu (27°, readsLevel). Sonda v1681b w poprzek rowu 0,4x1 m: >1 obrót 10/28 -> 0/28; rowy 0,35-0,6 m x 0,6-1,5 m 2-15/28 -> 0/28; test vehicle-righting-ditch. Gałąź fix/g1269-dach-w-rowie.
+
+### G-1267 Auto z kierowcą na polu gęstych bloczków bez wolnego miejsca nie wyjeżdża
+- Ważność: S3 · Zasięg: auta prowadzone na polu bloczków bez miejsca z kołami na gruncie i wolną podłogą (siatka 1,2 m, bloczki 0,3×0,4 m; pole 1,5 m, bloczki 0,35 m)
+- Opis: Wydzielone z E1 ADR-0120 decyzją użytkownika 12.12 (v1681, warunek 3). Po E1 (G-1254, G-1263) podłoga nie wchodzi w bloczki, a obrót nie stawia auta drugi raz w tym samym miejscu, więc auto z kierowcą na polu bez wolnego miejsca stoi: 18/18 utknięte (<2 m). Na main 12-13/18, a te, które ruszają, ruszają tylko przez podłogę w bloczkach albo obroty w miejscu. Warianty rundy 3 (koła podnoszą auto, średnia z kół, zasięg 10-20 m po STAYS) nie pomagają albo przywracają G-1263. Kierunek: ratunek dla auta z kierowcą, np. obrót z podniesionym torem albo wyjazd po wierzchach bloczków. Raport: g1254-e1-r3-raport.md.
+- Status: naprawione (13.12, #1699 scalony); wcześniej: w PR (fix/g1267-ratunek-pole, 13.12): auto z kierowcą po poddaniu się pełznie na pedale, podłoga bez tarcia poniżej 0,7 m/s (crawls); sonda: utknięte 18/18 -> 4/18 (pole 1,2 m) i 11/18 (1,5 m, 0,35), 0 obrotów w miejscu; wcześniej: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: sonda pól z rundy 3 E1 (g1263r3): pole 1,2 m i 1,5 m, 18 przebiegów: utknięte <2 m najwyżej jak na main, 0 obrotów w miejscu
+- Poprawka 13.12: righting.ts crawls i CRAWL, step.ts slides, body-ground.ts bez tarcia przy slides; test vehicle-stuck-field.test.ts; mutacje docs/mutacje/g1267.json 7/7. car:probe field: kroki z podłogą > 2 cm 1 -> 4 (najgłębiej 2,44 -> 2,54 cm, auta teraz jadą po bloczkach). Auta z kołami w powietrzu (bloczki 0,35 m) stoją dalej: nic ich nie pcha.
+- Runda 2 (13.12, po v1699): tarcie podłogi zdjęte tylko w kierunku napędu kół (body-ground.ts freed, step.ts crawlsAlong), w poprzek i pod prąd zostaje; bez pełzania przy ręcznym; pełzanie liczone w każdym podkroku po sprężynach (obciążeń kół nie ma w zapisie). Zbocze 15/30% w poprzek: 0,8-2,2 m -> 0,02-0,14 m jak main. Sonda pól (utknięte, main w nawiasie): f03x12 6 (12), f035x15 13 (13), f03x15 4 (9), 0 obrotów w miejscu, mediana podłogi <= 1,8 cm, skok <= 4,4 cm. Mutacje 11/11. car:probe field: wypchnięcia > 5 cm 16 -> 17, kroki z podłogą > 2 cm 1 -> 6 (najgłębiej 2,54 cm; decyzja: próg 3 cm). Test vehicle-stuck-field.test.ts podzielony po modelu, każdy przypadek <= 1,1 s lokalnie (limit CI 20 s).
+
 ### G-1263 Obrót na koła stawia auto drugi raz w tym samym miejscu
 - Ważność: S3 · Zasięg: auta na polu bloczków (G-1209 r2)
 - Opis: Po E1 ADR-0120 (gałąź fix/g1254-highestin) podłoga nie wchodzi w bloczki. Auto, które startuje podłogą na bloczkach i nie ma miejsca na polu, obraca się co 4,4 s w tym samym miejscu: sedan, hatchback i van mają 4 obroty zamiast najwyżej 2 (test G-1209 r2). Na main test przechodzi tylko dlatego, że podłoga wchodzi w bloczki o 0,07-0,16 m. Obrót powinien wybrać miejsce, w którym auto nie wróci od razu do tej samej sytuacji. Decyzja użytkownika 12.12. Raport: g1254-raport.md.
