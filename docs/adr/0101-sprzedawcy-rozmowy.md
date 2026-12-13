@@ -85,3 +85,10 @@ Pomiar z 23.11, Playwright i SwiftShader, `seed=3`, kamera TPP. Trzy ujęcia: ga
 - Ryzyko widocznej zmiany obrazu w odległości 6 m: figura tłumu i model VRM mają ten sam `look`, ale różne generatory wyglądu, więc kolory i sylwetka się różnią. Przy przejściu wzdłuż galerii sprzedawca „wskakuje” w pełną postać. Etap 2 (wygląd według branży) może zbliżyć oba obrazy.
 - Sprzedawcy nie uciekają przed strzelaniną i nie dostają obrażeń, tak jak figury, które zastępują.
 - W 40 kartach sklepów (`docs/pomieszczenia/alchemia-shop-*.md`) zmienia się generowany inwentarz (bez figury, mezo o 1 mniej). Inne części kart zostają.
+
+## Dopisek 13.12: sklep jako linia rozmowy
+Polecenie użytkownika 13.12: „Z nim zawsze zacznij od rozmowy i niech sklep będzie jako jedna z linii dialogowych. Zastosuj do wszystkich sprzedawców.”
+- Interakcja ze sprzedawcą z ladą (Mori, Oyaji, Fumiko; `Interactable.kind` „shop”) otwiera rozmowę z jego węzłem ink, a nie panel sklepu. Zdarzenie `InteractionStarted` zostaje bez zmian (dalej niesie `shopId` i `dialogueId`); zmienia się tylko jego obsługa w aplikacji i komentarz kontraktu.
+- Linia sklepu w ink woła funkcję zewnętrzną `open_shop(<shopId>)`. Nie wysyła komendy: narracja oznacza widok rozmowy polem `shop`, a `DialogueController` zamyka rozmowę bez `end-dialogue` i otwiera panel. Interakcja trwa do zamknięcia sklepu, przycisk „Porozmawiaj” w panelu wraca do rozmowy.
+- Linia sklepu stoi przed pożegnaniem. Gałęzie fabularne Mori (pobudka, moduł, decyzja aktu, trop Rena) zostają; zwykłe gałęzie kończą się ladą z linią sklepu i wyjścia, gałęzie z modułem i decyzją aktu bez lady. Fumiko przy wrogiej ulicy odmawia, ale sprzedaje „na wynos” na warunkach ADR-0070.
+- 44 sprzedawców z tego ADR-u nie ma panelu sklepu, więc ich rozmowy się nie zmieniają. Zapis i złoty hash bez zmian.

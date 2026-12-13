@@ -1,5 +1,5 @@
 // Seki Senshi, E10: Oyaji's stall on the market on Podzamcze, 8:00 to 22:00 (plan §6, ADR-0015).
-// The shop panel opens first; "Porozmawiaj z Oyajim" leads here. At night the schedule swaps
+// The talk opens first, the shop panel is one of its lines (`open_shop`). At night the schedule swaps
 // his interaction for `oyaji_closed` (day-cycle.ink). Prices live in the domain, ink only talks.
 
 === oyaji ===
@@ -44,6 +44,9 @@
         OYAJI: Every month they want their cut. If I don't pay, they come by daylight, in front of people.
     }
     -> talk
++ [Show me the goods. #tone:main]
+    ~ open_shop("oyaji")
+    -> END
 + [That's all for now. #tone:leave]
     OYAJI: The stall's open till ten. Then the shutter comes down.
     -> END

@@ -31,9 +31,9 @@ export interface DomainEvents {
   PlayerDied: { entityId: EntityId };
   InteractionFocusChanged: { targetId: EntityId | null; prompt: string | null };
   /**
-   * kind "shop" opens the ripperdoc panel instead of an ink conversation; kind "loot" opens the
-   * loot panel, and `dialogueId` is then the container key. A shop says which one (`shopId`,
-   * the clinic when absent); `dialogueId` is then the shopkeeper's ink knot. Kind "metro"
+   * kind "shop" opens the shopkeeper's ink conversation (`dialogueId`), whose shop line opens the
+   * panel of `shopId` (the clinic when absent; ADR-0101, addendum of 13.12); kind "loot" opens the
+   * loot panel, and `dialogueId` is then the container key. Kind "metro"
    * (ADR-0034) is a ticket kiosk: the app opens the line map for `station`, sends
    * `travel-metro` or `end-dialogue`.
    */

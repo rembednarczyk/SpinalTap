@@ -31,6 +31,7 @@ EXTERNAL accept_contract()
 EXTERNAL assist_crime()
 EXTERNAL complete_contract()
 EXTERNAL start_quest(id)
+EXTERNAL open_shop(shop)
 
 === fixer ===
 {
