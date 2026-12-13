@@ -23,3 +23,4 @@ export * from "./weather";
 export * from "./lightning";
 export * from "./tile-ids";
 export * from "./metro-scene";
+export * from "./corpses";
