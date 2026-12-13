@@ -22,7 +22,7 @@ plik równa się wynikowi `pnpm mapa:index`. Indeksu nie edytuj ręcznie.
 - [Rodziny pnpm car:probe](car-probe.md) - sondy fizyki aut jako polecenie - dip, ditch, hump, mirror, save, field, ledge, roof, HEAD wobec refu (verified, 59855c0b, 2026-12-12)
 - [groundContacts](ground-contacts.md) - kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie (verified, 14fc9e92, 2026-12-13)
 - [meeting, poziomy podłogi i dachu](meeting.md) - które punkty bryły nadwozia pytają grunt w podkroku; siatka poziomu i przejście z highestIn (E1) (verified, 14fc9e92, 2026-12-13)
-- [Obrót na koła (highCentred, bodyUnder, floorUnder)](obrot-na-kola.md) - kiedy auto nie stoi na kołach i jak obrót sprawdza pozy - nadwozie na krawędzi i miary głębokości bryły w gruncie (verified, 14fc9e92, 2026-12-13)
+- [Obrót na koła (highCentred, bodyUnder, floorUnder)](obrot-na-kola.md) - kiedy auto nie stoi na kołach i jak obrót sprawdza pozy - nadwozie na krawędzi i miary głębokości bryły w gruncie (verified, 565f67ad, 2026-12-13)
 - [pushOut](push-out.md) - miękkie wypchnięcie grupy punktów nadwozia z gruntu - pseudo-impulsy pozycji, potem impulsy prędkości z odbiciem (verified, d7281fcc, 2026-12-12)
 - [solve i block](solve-block.md) - najmniejsze impulsy jednego punktu albo pary (LCP 2x2, blok Box2D) dla nadwozia, tarcia i odboju (verified, 3b947624, 2026-12-12)
 

@@ -1,0 +1,76 @@
+{
+  "opis": "G-1273: kierowca „nie rusza pod pedałem” (pushedInVain) tylko wtedy, gdy opony pchają auto w stronę biegu mocniej, niż zbocze ciągnie je z powrotem, albo koła napędzane buksują za szczytem przyczepności; van u stóp zbocza 30% na gazie 0,3 nie jest obracany drugi raz, dostawczy na pełnym gazie u stóp zbocza 40% nadal tak",
+  "testy": [
+    "packages/sim/test/vehicle-righting-slope.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "bez warunku zbocza (jak na main)",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "return (spins || push * Math.sign(car.gear) > 0) && carried(car)",
+      "zamiana": "return carried(car)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pchanie opon bez ciągu zbocza",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "sum + w.fx, 0) - GRAVITY * spec.mass * toWorld(car.q, FORWARD).y;",
+      "zamiana": "sum + w.fx, 0);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ciąg zbocza z odwróconym znakiem",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "sum + w.fx, 0) - GRAVITY * spec.mass * toWorld(car.q, FORWARD).y;",
+      "zamiana": "sum + w.fx, 0) + GRAVITY * spec.mass * toWorld(car.q, FORWARD).y;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "buksowanie zawsze (każde koło napędzane za szczytem)",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "driven(spec, i) && Math.abs(w.slipRatio) > PEAK_SLIP",
+      "zamiana": "driven(spec, i)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez buksowania (pierwsza wersja poprawki): dostawczy na 40% stoi u stóp",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "const PEAK_SLIP = 0.12;",
+      "zamiana": "const PEAK_SLIP = Infinity;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PEAK_SLIP 0,03 (pod poślizgiem vana 4%)",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "const PEAK_SLIP = 0.12;",
+      "zamiana": "const PEAK_SLIP = 0.03;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pushedInVain wyłączony: pada test dostawczego na 40%",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "return (spins || push * Math.sign(car.gear) > 0) && carried(car)",
+      "zamiana": "return false && carried(car)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pushedInVain wyłączony wobec testów G-1201: luka sprzed zmiany, na main żaden test aut poza nowym go nie pilnuje (wszystkie packages/sim/test/vehicle-* przechodzą)",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "return (spins || push * Math.sign(car.gear) > 0) && carried(car)",
+      "zamiana": "return false && carried(car)",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/sim/test/vehicle-high-centred.test.ts",
+        "packages/sim/test/vehicle-stuck-field.test.ts",
+        "packages/sim/test/vehicle-righting.test.ts"
+      ]
+    },
+    {
+      "nazwa": "crawlsAlong przed oponami (siły i poślizgi podkroku wcześniej, jak w v1716): rozjazd wczytanej gry",
+      "plik": "packages/sim/src/world/vehicle/step.ts",
+      "tekst": "  forces.push(...tyreForces(car, spec, wheelTorques(car, spec, pedals), grip, dt));\n  const along = driven ? crawlsAlong(car, pedals.throttle) : null;\n",
+      "zamiana": "  const along = driven ? crawlsAlong(car, pedals.throttle) : null;\n  forces.push(...tyreForces(car, spec, wheelTorques(car, spec, pedals), grip, dt));\n",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

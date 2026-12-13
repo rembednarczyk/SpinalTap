@@ -38,3 +38,5 @@ Autor i weryfikator zmian w `packages/sim/src/world/vehicle/` (README narzędzia
 
 ## See
 `tools/car-probes/README.md` (polecenie, czasy, liczby z main). ADR-0120 „`pnpm car:probe`”: `field` mierzy też `floorUnder` (cała podłoga) i ma 9 przesunięć, `field64` 64 (pytanie P8, E1).
+
+Zasady zachowania auta z losowym kierowcą (decyzja 13.12, tylko ewidentne przełamania): `packages/sim/test/vehicle-rules.test.ts`, sceny i kierowca w `packages/sim/test/car-rules-drive.ts`. Cztery modele na płaskim, zboczu, schodkach z uskokiem i w zagrodzie ze ścian: nadwozie poza gruntem i ścianą, stan skończony, bez wystrzału (prędkość i energia na krok), powrót na koła z dachu i boku w 7 s, bez gazu bez przyspieszania, zapis i wczytanie co do bitu. Progi jako nazwane stałe z komentarzem, mutacje progów w `docs/mutacje/zasady-auta.json` (`pnpm mutate`). Sondy wyżej porównują HEAD z refem; ten test pilnuje bezwzględnych granic w każdym PR.
