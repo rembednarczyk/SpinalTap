@@ -61,12 +61,14 @@ export class GpsController implements MapIntents {
 
   /**
    * The map's tiles the route's pages are painted over (ADR-0115 B3c7): a page asks for those of its chunks, with the
-   * tiles round the player, where she was when the route was asked for (`bring`).
+   * tiles round the player, where she was when the route was asked for (`bring`), and holds those of its chunks till it
+   * is painted (B3c8d).
    */
   private walkTiles(tiles: SessionTiles): WalkTiles {
     return {
       holds: (at) => tiles.holds(at),
       bring: (chunks) => tiles.bring({ x: this.at?.x ?? 0, z: this.at?.z ?? 0, chunks }),
+      hold: (chunks) => tiles.holdAt({ chunks }),
     };
   }
 

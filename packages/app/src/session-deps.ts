@@ -32,6 +32,12 @@ export interface SessionTiles {
   bring(at: TilesAt): Promise<void>;
   /** The tiles round `at` that would not come, which `pump` stopped asking for (ADR-0115 B3c6d3b): the game names them. */
   stuck(at: TilesAt): readonly string[];
+  /**
+   * Keeps what `bring(at)` brings in from leaving till the returned release is called (ADR-0115 B3c8d): the tiles round
+   * the point, of its chunks and the traffic's layers with them, or with `chunks` alone the tiles of those chunks. A
+   * reader off the player's ring takes it before it brings them in (a page of the GPS route, a load, a metro stop).
+   */
+  holdAt(at: TilesAt | { readonly chunks: readonly string[] }): () => void;
 }
 
 /** Ports and hosts of a game session; the browser fills them in `main.tsx`, tests with fakes. */

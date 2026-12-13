@@ -117,6 +117,31 @@ describe("the GPS route over the map's tiles round the player (ADR-0115 B3c7, G-
     expect(brought.chunks.length).toBeGreaterThan(0);
     expect(reads).toEqual([]);
   });
+
+  it("paints the pages along it while the stream lets go of the tiles off the quay's east: a page holds its tiles till it is painted (B3c8d, v1657)", async () => {
+    const goal = { x: 1100, z: 770 };
+    const whole = new GpsController(createUiStore());
+    whole.setWaypoint(goal.x, goal.z);
+    const route = whole.frame(START, [], false).mapRoute;
+    const port = diskPort();
+    const held = await openMapTiles(port, QUAY);
+    const stream = new MapTileStream(held, port, { release: true });
+    const brought = noteBrings(stream);
+    const reads = noteGhostReads(held.registry);
+    vi.resetModules();
+    const { GpsController: Over } = await import("../src/controllers/gps-controller");
+    const gps = new Over(createUiStore(), null, brought.tiles);
+    gps.setWaypoint(goal.x, goal.z);
+    // The frames of a game at the quay's east: its stream lets go of every tile off its ring that nothing holds.
+    await vi.waitFor(() => {
+      stream.pump(QUAY);
+      expect([brought.pending(), gps.frame(START, [], false).mapRoute]).toEqual([0, route]);
+    });
+    expect(reads).toEqual([]);
+    // Painted, the pages hold nothing: the next frame lets go of their tiles.
+    stream.pump(QUAY);
+    expect(held.registry.tilesIn().filter((id) => !held.registry.wanted(QUAY.x, QUAY.z).includes(id))).toEqual([]);
+  });
 });
 
 describe("a page of the walking grid waiting for its tiles (ADR-0115 B3c7)", () => {
@@ -153,7 +178,13 @@ describe("a page of the walking grid waiting for its tiles (ADR-0115 B3c7)", () 
     let came = false;
     let fails = true;
     const asked: string[][] = [];
+    // The holds on the tiles asked for (B3c8d): taken with each ask, let go once painted or not come.
+    let holding = 0;
     const g = pagedWalkGrid(undefined, {
+      hold: () => {
+        holding++;
+        return () => void holding--;
+      },
       holds: () => came,
       bring: (chunks) => {
         asked.push([...chunks]);
@@ -165,17 +196,19 @@ describe("a page of the walking grid waiting for its tiles (ADR-0115 B3c7)", () 
     const first = routeSteps(g, from, to);
     expect(first.next().value).toBe(WAIT);
     expect(first.next().value).toBe(WAIT);
-    expect(asked.length).toBe(1);
+    expect([asked.length, holding]).toEqual([1, 1]);
     await new Promise((r) => setTimeout(r, 0));
+    expect(holding).toBe(0);
     expect(first.next()).toEqual({ done: true, value: null });
     fails = false;
     const second = routeSteps(g, from, to);
     expect(second.next().value).toBe(WAIT);
-    expect(asked.length).toBe(2);
+    expect([asked.length, holding]).toEqual([2, 1]);
     await new Promise((r) => setTimeout(r, 0));
     let step = second.next();
     while (!step.done) step = second.next();
     expect(step.value).toEqual(findRoute(buildWalkGrid(), from, to));
+    expect(holding).toBe(0);
   });
 });
 

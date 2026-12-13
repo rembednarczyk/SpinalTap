@@ -46,12 +46,14 @@ export interface PagedWalkGrid extends WalkGrid {
 
 /**
  * The map's tiles round the player a grid is painted over (ADR-0115 B3c7, the page as a source of streaming): whether
- * the content round a point is in, and a way to bring in the tiles the content of some chunks is counted from, which
- * rejects when one did not come.
+ * the content round a point is in, a way to bring in the tiles the content of some chunks is counted from, which
+ * rejects when one did not come, and a way to keep those tiles in till the page is painted (B3c8d, `hold`).
  */
 export interface WalkTiles {
   readonly holds: HoldsAt;
   bring(chunks: readonly string[]): Promise<void>;
+  /** Keeps the tiles of the chunks in till the returned release is called. */
+  hold(chunks: readonly string[]): () => void;
 }
 
 /** The worst of two pages' states: a failed one, else one waiting, else ready. */
@@ -62,8 +64,11 @@ const worse = (a: PageState, b: PageState): PageState => (a === "failed" || b ==
  * a page whose paint would read the content of a tile not in (`lacks`: its chunks, and the ground under its solids'
  * parts, point by point) asks for those tiles and waits, unpainted: its need says `wait` until they come, and paints
  * it then, so the route is the one over the whole city's grid. One whose tiles did not come says `failed` once, and
- * the next need asks again. Pattern: Lazy Load with a page fault served asynchronously (virtual memory's demand
- * paging), the search the waiting reader.
+ * the next need asks again. A page waiting holds the tiles it asked for till it is painted or they did not come (B3c8d,
+ * k1657 and v1657): the stream lets go of the tiles off the player's ring, and without the hold those brought for a page
+ * far from her would leave before it is painted, and the page would ask for them again and again. Pattern: Lazy Load
+ * with a page fault served asynchronously (virtual memory's demand paging), the search the waiting reader; the hold is
+ * the page pinned in memory while its fault is served.
  */
 export const pagedWalkGrid = (source: WalkSource = CITY, tiles?: WalkTiles): PagedWalkGrid => {
   const g = emptyGrid(source.map);
@@ -73,6 +78,12 @@ export const pagedWalkGrid = (source: WalkSource = CITY, tiles?: WalkTiles): Pag
   const done = new Uint8Array(across * down);
   /** The pages waiting for their tiles, and those whose tiles did not come. */
   const waits = new Map<number, "wait" | "failed">();
+  /** The holds on the tiles each page waiting asked for, let go once it is painted or its tiles did not come. */
+  const holds = new Map<number, (() => void)[]>();
+  const letGo = (p: number): void => {
+    for (const release of holds.get(p) ?? []) release();
+    holds.delete(p);
+  };
   let count = 0;
   const paintPage = (pc: number, pr: number): PageState => {
     const p = pr * across + pc;
@@ -84,12 +95,18 @@ export const pagedWalkGrid = (source: WalkSource = CITY, tiles?: WalkTiles): Pag
     const lacking = tiles ? painter.lacks(g, win, tiles.holds) : [];
     if (tiles && lacking.length > 0) {
       waits.set(p, "wait");
+      // Those it asked for before stay held too: the ground under its solids' parts is asked for once their chunks are in.
+      holds.set(p, [...(holds.get(p) ?? []), tiles.hold(lacking)]);
       tiles.bring(lacking).then(
         () => waits.delete(p),
-        () => waits.set(p, "failed"),
+        () => {
+          waits.set(p, "failed");
+          letGo(p);
+        },
       );
       return "wait";
     }
+    letGo(p);
     done[p] = 1;
     count++;
     painter.paint(g, win);
