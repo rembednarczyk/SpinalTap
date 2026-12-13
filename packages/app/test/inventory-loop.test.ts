@@ -118,7 +118,8 @@ describe("loot loop: kill, bag, take, save, load (plan E6)", () => {
     session.intents.takeLoot("all");
     steps(session, 1);
     expect(session.sim.domain.wallet.eddies).toBe(wallet + eddies);
-    expect(session.sim.domain.loot.containers.filter((c) => !c.key.startsWith("stash:"))).toEqual([]);
+    // The bag is gone; the weapon it let fall still lies beside its body (ADR-0119 E3).
+    expect(session.sim.domain.loot.containers.filter((c) => !c.key.startsWith("stash:")).map((c) => c.key)).toEqual(["weapon:guard"]);
     expect(ui.getState().loot).toBeNull();
     steps(session, 1);
     expect(session.inControl).toBe(true);
@@ -142,8 +143,9 @@ describe("loot loop: kill, bag, take, save, load (plan E6)", () => {
     session.newGame();
     expect(await session.saves.loadAsync("slot-2")).toBe(true);
     steps(session, 1);
-    expect(session.sim.domain.loot.containers.map((c) => c.key).filter((k) => !k.startsWith("stash:"))).toEqual(["loot:guard"]);
-    expect([...session.sim.world.with("lootBag")].filter((b) => !b.lootBag.key.startsWith("stash:"))).toHaveLength(1);
+    // Its bag and the weapon it let fall beside its body (ADR-0119 E3).
+    expect(session.sim.domain.loot.containers.map((c) => c.key).filter((k) => !k.startsWith("stash:"))).toEqual(["loot:guard", "weapon:guard"]);
+    expect([...session.sim.world.with("lootBag")].filter((b) => !b.lootBag.key.startsWith("stash:"))).toHaveLength(2);
   });
 
   it("Esc leaves the bag as it is; taking one line keeps the panel open", () => {

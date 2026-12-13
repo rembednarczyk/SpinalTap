@@ -6,7 +6,7 @@ import { isAmmoId, isStackableId, isWeaponId } from "./catalog";
 import { type AmmoPouch, type Equipment, type InventoryState, type ItemInstance, addAmmo, addInstance, addStack } from "./inventory";
 import { MIN_ITEM_LEVEL, enemyLootLevel, hasItemLevel, lootLevel, rollGrade } from "./grade";
 import { RARITIES, bestRarity } from "./rarity";
-import type { AmmoId, InstanceDefId, ItemDefId, ItemRef, LootLine, Rarity, StackableId } from "./types";
+import type { AmmoId, InstanceDefId, ItemDefId, ItemRef, LootLine, Rarity, StackableId, WeaponId } from "./types";
 
 /**
  * A bag in the world (ADR-0015). Domain state, not an ECS snapshot: the simulation spawns a
@@ -21,6 +21,11 @@ export interface LootContainer {
   /** Simulation tick from which it is gone, loaded or not. */
   readonly expiresAtTick: number;
   readonly lines: readonly LootLine[];
+  /**
+   * "weapon": the weapon a dead enemy let fall beside its body ("weapon:<enemy key>", ADR-0119 E3,
+   * the user 13.12), one line, picked up like a bag. Absent: a bag. Each kind has its own limit.
+   */
+  readonly style?: "weapon";
 }
 
 export interface LootState {
@@ -269,6 +274,19 @@ export const rollLootFor = (table: LootTable, rng: RandomPort, grade: LootGrade,
 export const stashLines = (lines: readonly LootLine[], district: number, player: number): LootLine[] =>
   lines.map((l) => (l.kind === "item" && l.level === undefined && hasItemLevel(l.item) ? { ...l, level: lootLevel(district, player) } : l));
 
+/**
+ * The weapon in a dead enemy's hand and its bag without it (ADR-0119 E3, the user 13.12): one
+ * weapon, so the bag's own piece of that weapon (the enforcer's shotgun, a rolled copy) is the one
+ * that falls, as it was rolled; a bag without it gets one at the enemy's level, common, from
+ * `grade` (a stream of its own). The rest of the bag stays as rolled.
+ */
+export const takeHandWeapon = (lines: readonly LootLine[], weapon: WeaponId, grade: LootGrade): { readonly bag: LootLine[]; readonly weapon: LootLine } => {
+  const at = lines.findIndex((l) => l.kind === "item" && l.item === weapon);
+  const own = lines[at];
+  if (own) return { bag: lines.filter((_, i) => i !== at), weapon: own };
+  return { bag: [...lines], weapon: lineOf({ item: weapon, qty: [1, 1], rarity: "common" }, 0, 0.5, grade, gradeRolls(grade)) };
+};
+
 /** The loot line a piece becomes when dropped: kind, tier, level and traits, nothing of its state. */
 export const itemLine = (item: ItemInstance): LootLine => ({
   kind: "item",
@@ -360,7 +378,8 @@ export const isPermanentContainer = (c: LootContainer): boolean => c.expiresAtTi
  */
 export const addContainer = (loot: LootState, container: LootContainer, limit = MAX_LOOT_CONTAINERS): { loot: LootState; evicted: LootContainer[] } => {
   const all = [...loot.containers.filter((c) => c.key !== container.key), container];
-  const dropped = all.filter((c) => !isPermanentContainer(c));
+  // Weapons on the ground and bags each up to the limit (ADR-0119 E3): a fight's weapons push out no bag.
+  const dropped = all.filter((c) => !isPermanentContainer(c) && c.style === container.style);
   const evicted = dropped.slice(0, Math.max(0, dropped.length - limit));
   return { loot: { ...loot, containers: evicted.length === 0 ? all : all.filter((c) => !evicted.includes(c)) }, evicted };
 };

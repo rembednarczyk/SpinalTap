@@ -107,6 +107,7 @@ export const findItemsError = (d: Json): string | null => {
   for (const c of loot.containers) {
     if (!isObject(c) || typeof c.key !== "string" || !isVec(c.position) || typeof c.chunk !== "string") return "loot container";
     if (!Number.isInteger(c.expiresAtTick) || !Array.isArray(c.lines) || !c.lines.every(validLine)) return "loot container";
+    if (c.style !== undefined && c.style !== "weapon") return "loot container";
   }
   return null;
 };

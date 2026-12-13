@@ -133,6 +133,7 @@ export const plContent = {
   "interior.alchemia-shop-l3-w1": "Sklep z syntetyczną żywnością NOODLE BOX",
   "interior.alchemia-shop-l3-w2": "Salon VR ARCADIA",
   "prompt.loot": "Przeszukaj",
+  "prompt.weapon": "Podnieś broń",
   // Observation hooks of contracts (ADR-0032): the tracker line once found.
   "hook.eliminate_1": "Szef ekipy co godzinę odchodzi sam na bok",
   "hook.eliminate_2": "O 2:00 ganger od ulicy schodzi z posterunku na kwadrans",

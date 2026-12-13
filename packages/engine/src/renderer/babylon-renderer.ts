@@ -17,7 +17,7 @@ import { type QualityTier, WET_PRESETS, qualityTier } from "../npr/quality";
 import { ToonMaterials } from "../npr/toon-material";
 import { Atmosphere } from "./atmosphere";
 import { CharacterActivities } from "./character-activities";
-import { type CharacterDescriptor, CharacterViews } from "./character-views";
+import { type CharacterDescriptor, CharacterViews, isFallenWeapon } from "./character-views";
 import { CityKitLoader } from "./city-kit-loader";
 import { CrowdViews } from "./crowd-views";
 import { DroneViews } from "./drones/drone-views";
@@ -332,7 +332,7 @@ export class BabylonRenderer implements RenderPort {
     if (isMapView(view)) {
       this.map.spawn(id, view, t.position);
       if (view.kind === "terrain") this.props.settleGround();
-    } else if (isCharacter(view)) this.characters.spawn(id, view, t);
+    } else if (isCharacter(view) || isFallenWeapon(view)) this.characters.spawn(id, view, t);
     else if (view.kind === "crowd") this.crowd.spawn(id, view, t);
     else if (view.kind === "vehicle") this.vehicles.spawn(id, view, t);
     else this.props.spawn(id, view, t);

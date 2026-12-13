@@ -6,6 +6,7 @@ import { BREACH_DAEMONS } from "../world/street";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { clearContract, raiseFlag } from "../world/domain-ops";
+import { takeWholeContainer } from "../world/item-commands";
 import { raiseAlarm } from "./contract-system";
 import { sabotageGoal, useSabotage } from "./sabotage-system";
 import { plantableStation } from "./sabotage-loud";
@@ -223,6 +224,11 @@ export const interactionSystem: System = {
       }
       if (interactable.kind === "pickup") {
         takeContractCrate(ctx, best);
+        return;
+      }
+      // A weapon a dead enemy let fall goes into her bag at once (ADR-0119 E3): no bag to search.
+      if (interactable.kind === "loot" && best.lootBag?.style === "weapon") {
+        takeWholeContainer(ctx, best.lootBag.key);
         return;
       }
       if (interactable.kind === "terminal") {

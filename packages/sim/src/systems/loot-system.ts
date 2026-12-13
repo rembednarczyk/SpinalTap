@@ -1,4 +1,4 @@
-import { type LootContainer, type LootLine, addContainer, bestLootRarity, expireContainers, hasFlag, stashLines } from "@seki/core";
+import { type LootContainer, type LootLine, WEAPON_CATALOG, addContainer, bestLootRarity, expireContainers, hasFlag, isWeaponId, stashLines } from "@seki/core";
 import { WORLD_STASHES } from "../content/world-map";
 import { districtLevelAt } from "../world/enemy-scaling";
 import { raiseFlag } from "../world/domain-ops";
@@ -8,18 +8,34 @@ import type { SimContext, System } from "../world/context";
 /** How close the player must stand to search a bag (metres). */
 export const LOOT_REACH = 1.6;
 
-const bagEntity = (id: number, c: LootContainer): Entity => {
+/** The yaw a fallen weapon lies along: fixed by its place, so a load lays it as it lay. */
+const lyingYaw = (at: LootContainer["position"]): number => (((Math.floor(at.x * 97) ^ Math.floor(at.z * 61)) & 0xff) / 256) * 2 * Math.PI;
+
+/** The body a fallen weapon left (`weapon:<key>`), while it is in the world: the renderer takes the weapon from its hand. */
+const holderOf = (ctx: SimContext, c: LootContainer): number | undefined => {
+  const key = c.key.slice("weapon:".length);
+  for (const e of ctx.world.with("key")) if (e.key === key && e.downed?.dead) return e.id;
+  return undefined;
+};
+
+const bagEntity = (ctx: SimContext, id: number, c: LootContainer): Entity => {
   const position = { x: c.position.x, y: c.position.y, z: c.position.z };
+  const best = bestLootRarity(c.lines);
+  const line = c.lines[0];
+  const look = c.style === "weapon" && line?.kind === "item" && isWeaponId(line.item) ? WEAPON_CATALOG[line.item].look : null;
+  const holder = look ? holderOf(ctx, c) : undefined;
+  const yaw = look ? lyingYaw(c.position) : 0;
   const e: Entity = {
     id,
     position,
     prevPosition: position,
-    yaw: 0,
-    prevYaw: 0,
+    yaw,
+    prevYaw: yaw,
     pitch: 0,
-    view: { kind: "loot", style: "bag", best: bestLootRarity(c.lines) },
-    lootBag: { key: c.key },
-    interactable: { kind: "loot", dialogueId: c.key, prompt: "prompt.loot", radius: LOOT_REACH },
+    view: look ? { kind: "loot", style: "weapon", look, best, ...(holder === undefined ? {} : { holder }) } : { kind: "loot", style: "bag", best },
+    lootBag: look ? { key: c.key, style: "weapon" } : { key: c.key },
+    // A fallen weapon is picked up on the spot (ADR-0119 E3); a bag opens to be searched.
+    interactable: { kind: "loot", dialogueId: c.key, prompt: look ? "prompt.weapon" : "prompt.loot", radius: LOOT_REACH },
   };
   if (c.chunk !== "") e.chunk = c.chunk;
   return e;
@@ -99,6 +115,6 @@ export const syncBags = (ctx: SimContext): void => {
   }
   for (const c of containers) {
     if (live.has(c.key) || (c.chunk !== "" && !ctx.streamer.isLoaded(c.chunk))) continue;
-    ctx.world.add(bagEntity(ctx.streamer.takeId(), c));
+    ctx.world.add(bagEntity(ctx, ctx.streamer.takeId(), c));
   }
 };

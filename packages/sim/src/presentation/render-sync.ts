@@ -217,7 +217,9 @@ export class RenderSync {
       this.playerLook = { inv: domain.inventory, eq: domain.equipment, cyber: domain.character.cyberware, look };
       return look;
     }
-    if (e.enemy) return appearanceOfEnemy(ENEMY_TYPES[e.enemy.type]);
-    return null;
+    if (!e.enemy) return null;
+    const look = appearanceOfEnemy(ENEMY_TYPES[e.enemy.type]);
+    // A dead enemy's weapon lies beside it as an item of its own (ADR-0119 E3): none on the body, so none drawn twice.
+    return e.key && e.downed?.dead ? { ...look, weapons: { primary: null, secondary: null, melee: null, active: look.weapons.active } } : look;
   }
 }
