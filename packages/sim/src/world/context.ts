@@ -180,6 +180,11 @@ export interface StreetLog {
    * after a load, heat 1→2 in both, G-334). Accepted (ADR-0070, „Zapis”).
    */
   charged: Map<EntityId, number>;
+  /**
+   * Tessen's patrol cars she shot with their crew in them (ADR-0116 stage 6): the assault costs once a
+   * car. Not saved, as `charged`: after a load another hit on the same car is a fresh assault.
+   */
+  shotCars: Set<EntityId>;
 }
 
 export interface SessionWatch {
@@ -208,7 +213,7 @@ export const freshSession = (): SessionState => ({
   focusId: null,
   focusPrompt: null,
   lastThreat: null,
-  street: { disturbances: [], offences: [], incidents: 0, charged: new Map() },
+  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Set() },
   watch: { district: null, playerHp: null, focus: null, ram: null, reinforce: 0, sent: 0, uploadId: null },
   passenger: null,
   street2: { encounter: null, npcs: {}, micro: null, district: null },

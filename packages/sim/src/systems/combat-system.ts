@@ -39,6 +39,7 @@ import { dancesBullet, deflectShot, deflects } from "../world/deflect";
 import { playerHeld } from "../world/takedown";
 import { difficultyOf } from "../world/difficulty";
 import { driveByOrigin, firesFromCar } from "../world/vehicle/drive-by";
+import { policeHearShot } from "./police-shots";
 
 /** Crit chances of NPC attacks (shots and swings). */
 export const NPC_CRIT = { critChance: 0.05, critMultiplier: 1.5, damageBonus: 0 } as const;
@@ -153,6 +154,7 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
   let first: HitscanResult | null = null;
   let hurtPlayer = false;
   let farthest: Vec3 = shot.origin;
+  const ends: Vec3[] = [];
   for (let i = 0; i < weapon.pellets; i++) {
     const dir = sampleCone(shot.dir, shot.spread, rng);
     const result = hitscan(ctx.world, shot.origin, dir, weapon.range, shot.shooter.id);
@@ -161,6 +163,7 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
       ctx.bus.emit("ShotFired", { shooterId: shot.shooter.id, from: shot.origin, to: result.point, hitEntity: result.entity?.id ?? null, look: weapon.look });
     }
     farthest = result.point;
+    ends.push(result.point);
     const target = result.entity;
     if (!target?.health || !result.zone) continue;
     if (hitWithPellet(ctx, shot, weapon, { target, health: target.health, point: result.point, zone: result.zone }, rng)) hurtPlayer = true;
@@ -169,6 +172,8 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
   alertNearbyGangers(ctx, shot.origin, weapon.alertRadius, shot.shooter);
   disturb(ctx, "gunshot", shot.origin, weapon.alertRadius, shot.shooter.id);
   if (crime) offend(ctx, "gunfire", shot.origin);
+  // Tessen's patrol cars hear her shot, or take it (ADR-0116 §5 point 5): fight or no fight.
+  if (shot.shooter.player) policeHearShot(ctx, shot.shooter, shot.origin, ends, weapon.alertRadius);
   const result = first ?? { distance: 0, point: farthest, entity: null, zone: null };
   if (!shot.shooter.player) warnPlayer(ctx, shot, hurtPlayer, result.point);
   return result;
