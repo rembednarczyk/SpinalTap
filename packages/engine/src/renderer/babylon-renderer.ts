@@ -495,7 +495,7 @@ export class BabylonRenderer implements RenderPort {
     this.fx.clear();
     this.resetting = true;
     for (const id of this.props.ids()) this.despawn(id);
-    for (const id of this.map.current?.ids() ?? []) this.despawn(id);
+    for (const id of this.map.ids()) this.despawn(id);
     this.activities.clear();
     this.characters.clear();
     this.crowd.clear();
