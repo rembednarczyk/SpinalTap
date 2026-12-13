@@ -6,6 +6,7 @@ import { pointsAlong } from "../content/traffic-lane";
 import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
 import { pointsBox } from "./traffic-body-stretches";
 import { clearOfCars, roomBeforePlayerCars } from "./traffic-player-cars";
+import { giveWayToSirens } from "./traffic-siren";
 import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
@@ -652,6 +653,9 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   // A patrol keeping behind the player drives no faster than its watch lets it (`patrolWatchSystem`).
   if (st.patrol) want = Math.min(want, st.patrol.cap);
   const pose = lanePose(lane, st.s, st.aside);
+  // Tessen's cars with their sirens on (ADR-0116 stage 5c): one coming up behind, over to the right; one crossing its way, a stop short of it.
+  const pull = giveWayToSirens(ctx, lane, st.s, lanePose(lane, st.s), v.position.y, st.half, MAX_ASIDE);
+  if (pull) want = Math.min(want, pull.cap);
   const ahead = lookAhead(ctx, v, live, pose);
   st.horn = Math.max(0, st.horn - dt);
   if (ahead.player !== null && ahead.allowed < 0.5) st.blocked += dt;
@@ -672,7 +676,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
     target = st.aside + (by >= 0 ? by - clear : by + clear);
     if (room) target = roundWithin(room, target, st.aside + (by >= 0 ? by + clear : by - clear));
     target = Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, target));
-  }
+  } else if (pull) target = pull.aside;
   const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
   if (st.blocked > PASS_AFTER || by === null) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
   // Never through a wall, even when the room narrows under it.

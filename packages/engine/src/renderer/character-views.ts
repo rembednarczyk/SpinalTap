@@ -265,8 +265,9 @@ export class CharacterViews implements FxActors {
 
   /**
    * `fall` plays the death fall first; otherwise the character goes at once (reset, streaming, the
-   * player). A knocked-out body is down already and goes at once too (into a hiding place, ADR-0065),
-   * and so does a dead one the simulation kept (ADR-0119 E0).
+   * player). A knocked-out body is down already and goes at once too (into a hiding place, ADR-0065).
+   * A corpse the simulation kept (ADR-0119 E0) and now cleared away (E2) sinks into the ground, but
+   * one on her shoulder (into a hiding place) goes at once.
    */
   despawn(id: EntityId, fall: boolean): void {
     const v = this.views.get(id);
@@ -276,6 +277,11 @@ export class CharacterViews implements FxActors {
     // A pooled model must not come back faded on someone else.
     fadeFigure(v.rig.root, 0);
     this.deaths.release(v.rig);
+    if (fall && v.transform.dead && carriedShoulder(id, v.transform, this.deps.cameraTarget(), this.views) === null) {
+      this.ragdolls.drop(v.rig);
+      this.deaths.sink(v.rig);
+      return;
+    }
     // Dead on a car's throw: it lies on its ragdoll where the track ends (ADR-0118), no fall.
     if (fall && this.ragdolls.keep(v.rig, v.transform)) {
       letFall(v.rig, v.transform, this.kit, this.dropped);

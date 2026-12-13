@@ -10,6 +10,7 @@ import { JOIN_GAP, type LanePath, type LanePoint, lanePath, lanePointsNear, lane
 import { type Obstacle, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
+import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
 import { PATROL_RADIUS, patrolBeats, patrolId, patrolOn } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
 import { v3 } from "../world/vehicle/frame";
@@ -274,14 +275,14 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
 /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
 const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car | null, dt: number): boolean => {
   if (!body) {
-    u.along = Math.min(u.path.length, u.along + speedOn(u.path, u.along) * dt);
+    u.along = Math.min(u.path.length, u.along + speedOn(u.path, u.along) * paceOf(u) * dt);
     return u.along >= u.path.length - ARRIVED.gap;
   }
   const car = body.car;
   u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along);
   const near = obstacles(ctx, u.id);
   const most = goRound(u, car, u.path, u.along, near, dt);
-  u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along)), gapAhead(car, u.path, u.along, near, u.aside), u.aside);
+  u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along) * paceOf(u)), gapAhead(car, u.path, u.along, near, u.aside), u.aside);
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
   u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap ? u.stuck + dt : 0;
@@ -303,8 +304,11 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   const near = player !== null && flat(here, player.position) <= PATROL_RADIUS;
   const driving = u.stage === "respond" || u.stage === "return";
   if (was && !near && !watched(ctx, player, here)) disembody(ctx, was);
-  else if (!was && near && u.ghost <= 0 && !watched(ctx, player, here)) embody(ctx, u, driving ? speedOn(u.path, u.along) : 0);
+  else if (!was && near && u.ghost <= 0 && !watched(ctx, player, here)) embody(ctx, u, driving ? speedOn(u.path, u.along) * paceOf(u) : 0);
   const body = carOf(ctx, u.id);
+  // Its siren on the way to the call (stage 5c): a wail now and then, where she hears it.
+  if (body && player && sirenOn(u) && wailsAt(ctx.tick, u.id) && flat(body.position, player.position) <= SIREN_HEARD)
+    ctx.bus.emit("PoliceSiren", { vehicleId: u.id, at: { ...body.position } });
   if (driving) {
     if (drive(ctx, player, u, body, dt)) next(ctx, player, u, body ? body.car.pos : poseOn(u.path, u.along));
     return;
