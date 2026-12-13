@@ -27,7 +27,8 @@ import {
 import { SECURITY_ENTRIES } from "../content/devices";
 import type { Entity, WitnessCall } from "../world/components";
 import type { Offence, SimContext, StreetDisturbance, System } from "../world/context";
-import { reinforcementEntity } from "../world/reinforcements";
+import { reinforcementEntity, securityKey } from "../world/reinforcements";
+import { crewKeys } from "../world/police-crew";
 import { locatedCar } from "../world/vehicle/police-car";
 import { patrolSighted } from "../world/police-patrol";
 import { enemyScalingIn } from "../world/enemy-scaling";
@@ -402,8 +403,12 @@ const runReinforcements = (ctx: SimContext, player: Entity | null, dt: number): 
   const heat = ctx.state.domain.heat;
   // The bodies of theirs (G-193), and those knocked out alive with their mind still on (G-196),
   // neither count, nor search, nor go home: only the ones on their feet do.
+  // A patrol car's crew out of it (ADR-0116 stage 5b) is Tessen's: it counts and searches with Tessen's heat only,
+  // and goes back in with its car, not home (with no heat, or another faction's).
+  const crew = crewKeys(ctx.session.police);
+  const tessenHunts = heat.level > 0 && heat.faction === "tessen";
   const all = inCreationOrder(ctx.world.with("security"));
-  const live = all.filter((e) => !!e.ai && !e.downed);
+  const live = all.filter((e) => !!e.ai && !e.downed && (tessenHunts || !crew.has(securityKey(e.security))));
   const watch = ctx.session.watch;
   watch.reinforce = Math.max(0, watch.reinforce - dt);
   if (heat.level === 0 || !heat.faction) {
