@@ -67,6 +67,11 @@ export interface WalkGrid {
    * search's start values for its areas (`route.ts`). Only the city's grid painted by page has them.
    */
   readonly areas?: WalkAreas;
+  /**
+   * Lets go of the tiles the pages waiting hold (ADR-0115 B3c8d3): the search that needed them was given up (the
+   * tracker's `reset`). Only a grid painted by page over the map's tiles holds any.
+   */
+  readonly release?: () => void;
 }
 
 /**

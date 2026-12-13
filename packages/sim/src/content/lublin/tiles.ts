@@ -288,6 +288,12 @@ export class MapTileStream {
     return this.hold([...new Set([...content, ...traffic.ring.wanted(at.x, at.z, content)])]);
   }
 
+  /** The tiles in memory, in the index's order: those with their content in and those with their traffic's layer in (the browser's memory check, ADR-0115 B3c8d3). */
+  inMemory(): { readonly content: MapTileId[]; readonly traffic: MapTileId[] } {
+    const { registry, traffic } = this.held;
+    return { content: registry.tilesIn(), traffic: registry.index.tiles.filter((t) => traffic.has(t.id)).map((t) => t.id) };
+  }
+
   /**
    * Lets go of the content tiles in no longer wanted round `at` (`toLeave`) that nothing holds, besides those of its
    * chunks, then of the `traffic` layers the ring no longer wants round it and the content still in or wanted

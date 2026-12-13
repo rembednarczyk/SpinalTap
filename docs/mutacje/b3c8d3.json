@@ -1,0 +1,14 @@
+{
+  "opis": "ADR-0115 B3c8d3: strona GPS porzucona puszcza dzierżawę przy reset trackera; dzierżawa metra puszczona przy przyjeździe (test sesji)",
+  "mutacje": [
+    { "nazwa": "reset trackera bez puszczenia stron", "plik": "packages/app/src/gps/gps-tracker.ts",
+      "tekst": "    if (searched) grid().release?.();", "zamiana": "    if (searched && false) grid().release?.();",
+      "testy": ["packages/app/test/gps-tiles-session.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "release siatki bez puszczania", "plik": "packages/app/src/gps/walk-pages.ts",
+      "tekst": "  const release = (): void => [...holds.keys()].forEach(letGo);", "zamiana": "  const release = (): void => undefined;",
+      "testy": ["packages/app/test/gps-tiles-session.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "przyjazd metra bez puszczenia dzierżawy", "plik": "packages/app/src/controllers/metro-controller.ts",
+      "tekst": "  private arrive(): void {\n    this.letGoOfStop();", "zamiana": "  private arrive(): void {",
+      "testy": ["packages/app/test/tiles-hold-session.test.ts"], "oczekiwanie": "pada" }
+  ]
+}

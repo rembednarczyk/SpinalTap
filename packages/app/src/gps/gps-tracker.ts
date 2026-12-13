@@ -14,8 +14,8 @@ import { cityWalkGrid } from "./walk-pages";
  * ways), and the route shown before stays until the new one is found: the first route into a part
  * of the city the grid has not painted yet paints its pages over frames, not in one that stalls.
  * It stays only while the player keeps to it: one moved off it (a teleport) sees no route until the
- * new one, not a straight line across the city to the old one. `reset` (a new game, a load) forgets
- * the route and the search under way. Without a clock (tests, tools) a search ends in the frame it starts.
+ * new one, not a straight line across the city to the old one. `reset` (a new game, a load, no goal) forgets
+ * the route and the search under way, and lets go of the tiles its pages waiting hold (ADR-0115 B3c8d3). Without a clock (tests, tools) a search ends in the frame it starts.
  * A step waiting for the map's tiles of a page (ADR-0115 B3c7) ends the frame's slice: the search goes on in a later
  * frame, once they came. With a clock only the frame's own call (`work`) runs the search, so the HUD synced again
  * within a frame (a wait, a menu) adds no slice (uwaga 3 of the verification of #1391).
@@ -102,12 +102,15 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
   let shown: MapRouteVm | null = null;
   let job: Job | null = null;
   let lastFrame: number | null = null;
+  /** A search ran on the grid: a reset lets go of what its pages waiting hold (B3c8d3), without building the grid before. */
+  let searched = false;
   const drop = () => {
     job?.steps.return(null);
     job = null;
   };
   const reset = () => {
     drop();
+    if (searched) grid().release?.();
     route = null;
     routeTo = null;
     routeFrom = null;
@@ -118,6 +121,7 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
   };
   const search = (from: Point, goal: GpsGoal) => {
     drop();
+    searched = true;
     searchedFrom = { x: from.x, z: from.z };
     job = { steps: routeSteps(grid(), from, goal), from: searchedFrom, to: goal.to };
   };

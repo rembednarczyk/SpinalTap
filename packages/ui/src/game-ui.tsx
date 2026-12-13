@@ -10,6 +10,7 @@ import type { TouchPadSink } from "./touch/touch-pad-sink";
 import type { UiIntents } from "./intents";
 import { DeathScreen } from "./menus/death-screen";
 import { LoadingScreen } from "./menus/loading-screen";
+import { MapUpdatedNotice } from "./menus/map-updated";
 import { PauseMenu } from "./menus/pause-menu";
 import { TitleScreen } from "./menus/title-screen";
 import type { UiStore } from "./store/ui-store";
@@ -79,6 +80,7 @@ const Screens = ({ touch, version }: { touch: TouchPadSink | undefined; version:
       {screen === "loading" && <LoadingScreen />}
       {screen === "paused" && <PauseMenu />}
       {screen === "dead" && <DeathScreen />}
+      <MapUpdatedNotice />
     </>
   );
 };

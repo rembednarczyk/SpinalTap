@@ -32,7 +32,7 @@ const screen = bootFailScreen(document, bootLocale(storage));
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 if (preview) await openAtBoot(() => installMapTilesAsync(port), screen, wait);
-else setBootTiles(new MapTileStream(await openAtBoot(() => openMapTiles(port, MAP_BOOT_AT), screen, wait), port, { release: true }));
+else setBootTiles(new MapTileStream(await openAtBoot(() => openMapTiles(port, MAP_BOOT_AT), screen, wait), port, { release: true }), () => port.mapUpdated());
 
 if (preview) void import("./lublin-preview/preview-main");
 else void import("./main");

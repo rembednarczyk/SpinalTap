@@ -432,6 +432,23 @@ kbd {
 .loading__bar { width: min(520px, 80vw); height: 6px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
 .loading__fill { height: 100%; background: var(--magenta); box-shadow: 0 0 12px rgba(255, 61, 139, 0.6); transition: width 0.2s linear; }
 .loading__stage { min-height: 1.4em; font-size: 15px; letter-spacing: 0.08em; }
+/* A new city map deployed in the session (ADR-0115 B3c8d4): over every screen, the game under it still playable. */
+.map-updated {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: min(480px, 90vw);
+  padding: 12px 16px;
+  background: var(--panel);
+  border-left: 3px solid var(--amber);
+  color: var(--ink);
+  font-size: 15px;
+  pointer-events: auto;
+  text-align: center;
+}
+.map-updated p { margin: 0 0 8px; }
 .screen__heading { margin: 0; font-size: 44px; letter-spacing: 0.3em; text-transform: uppercase; }
 .screen__heading--flatline { color: var(--danger); text-shadow: 0 0 22px rgba(255, 77, 94, 0.7); }
 .screen__sub { margin: 0; color: var(--ink-dim); text-align: center; }

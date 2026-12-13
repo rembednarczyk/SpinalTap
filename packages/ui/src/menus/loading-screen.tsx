@@ -18,6 +18,8 @@ const STAGE_KEY: Readonly<Record<LoadingStage, MessageKey>> = {
  */
 export const LoadingScreen = () => {
   const { progress, stage, failed } = useUi((s) => s.loading);
+  // Tiles of a map deployed anew will not come again: the notice to reload stands in for their names (B3c8d4).
+  const updated = useUi((s) => s.mapUpdated);
   const intents = useSessionIntents();
   const t = useT();
   const percent = Math.round(Math.max(0, Math.min(1, progress)) * 100);
@@ -30,7 +32,7 @@ export const LoadingScreen = () => {
       <p className="screen__sub loading__stage" data-testid="loading-stage">
         {stage ? t(STAGE_KEY[stage]) : " "}
       </p>
-      {failed && failed.length > 0 && (
+      {failed && failed.length > 0 && !updated && (
         <div className="menu" data-testid="loading-failed">
           <p className="screen__sub">{t("loading.failed", { tiles: failed.join(", ") })}</p>
           <button type="button" className="menu__item" onClick={() => intents.retryLoading()}>

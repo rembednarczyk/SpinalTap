@@ -57,6 +57,11 @@ export interface DebugApi {
   setPaused(paused: boolean): void;
   /** Brings in the map's tiles round (x, z) (ADR-0115 B3c6d3): a teleport there waits for it; at once when the whole city is in. */
   tilesAt(x: number, z: number): Promise<void>;
+  /**
+   * The map's tiles in memory, content and the traffic's layers, and the frames the picture held for tiles round the
+   * player not in yet (ADR-0115 B3c8d3: the browser's memory spec); null when the whole city is in.
+   */
+  tiles(): { content: readonly string[]; traffic: readonly string[]; heldFrames: number } | null;
   /** Moves the player; `y` is the floor to stand on (a roof, the overpass deck), Lublin's ground by default. */
   teleport(x: number, z: number, yaw?: number, pitch?: number, y?: number): void;
   /**
@@ -166,6 +171,10 @@ export const createDebugApi = (
   },
   tilesAt(x, z) {
     return session.tiles ? session.tiles.bring({ x, z }) : Promise.resolve();
+  },
+  tiles() {
+    const memory = session.tiles?.inMemory?.();
+    return memory ? { ...memory, heldFrames: session.heldFrames } : null;
   },
   teleport(x, z, yaw = 0, pitch = 0, y) {
     const p = session.sim.player();
