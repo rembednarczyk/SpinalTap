@@ -293,16 +293,17 @@ const standsAt = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting, w
 const FLOOR_CLEAR = 0.02;
 
 /**
- * Of the spots clear of the solids read so far (`open`), the nearest where it stands as its rows
- * read its floor (`standsAt`), its turn's sweep through the ground not read: its turn when the search
- * reads no more (`SWEEP.reads`; G-1209 round 2). An anytime search's answer at its deadline (Dean and
- * Boddy, 1988), the best of what it found under the relaxed measure, not the first spot that fits: on
- * a field of 0.3 m blocks 1.5 m apart the reads of its whole floor took up the cap before those of its
- * rows, and it was turned where it lay, onto the blocks under its floor, 4 times in 18 s. Unlike the
- * reads before it, all in one step: its floor's rows alone, each cheaper than a sweep.
+ * Of the spots clear of the solids read so far (`open`), the nearest where it stands (`standsAt`), its
+ * whole floor read, else its rows alone, its sweep not read (its turn rides over the ground, `liftOut`):
+ * its turn when the search reads no more (`SWEEP.reads`, G-1209 round 2) or no turn was clear of its
+ * sweep (G-1271). An anytime search's answer at its deadline (Dean and Boddy, 1988), the best it found:
+ * on a field of 0.3 m blocks 1.5 m apart the reads of its whole floor took up the cap, and it was turned
+ * onto the blocks under its floor 4 times in 18 s. Across a bank 0.4-0.8 m high every turn onto a spot
+ * its whole floor stood on swept through the bank; set down astride it (where its rows stood, or at the
+ * nearest spot), it sat on it and was turned again (13-21 runs of 56). All in one step, none a sweep.
  */
-const atCap = (car: CarState, spec: VehicleSpec, g: CarGround, open: readonly Spot[]): Spot | undefined =>
-  open.find((spot) => standsAt(car, spec, g, turnOnto(car, spec, spot), false));
+const atCap = (car: CarState, spec: VehicleSpec, g: CarGround, open: readonly Spot[], whole = true): Spot | undefined =>
+  open.find((spot) => standsAt(car, spec, g, turnOnto(car, spec, spot), whole)) ?? (whole ? atCap(car, spec, g, open, false) : undefined);
 
 /**
  * Its turn back onto its wheels, sought in its `step`th step of seeking (G-1198 round 2): to the
@@ -310,8 +311,9 @@ const atCap = (car: CarState, spec: VehicleSpec, g: CarGround, open: readonly Sp
  * of all) whose turn does not sweep its body through the ground and where it stands (`standsAt`: its
  * floor read whole, then, past every reach, as its rows read it, G-1209), each spot read once in
  * the first relaxation it fits in; past `SWEEP.reads` turns read, to the nearest spot clear of the
- * solids where it stands as its rows read its floor (`atCap`), or with none clear, to the nearest
- * spot that fits (as before); with none, where it lies, on the ground under its centre. Past its own
+ * solids where it stands (`atCap`: its whole floor, else its rows), or with none clear, to the nearest
+ * spot that fits (as before); past every spot with none clear of its sweep, as at the cap; with no spot,
+ * where it lies, on the ground under its centre. Past its own
  * heading's spots clear of the solids, those of its heading laid along the wall by it (`alongWall`,
  * G-1212) are read as its own were, before its own heading's spots in a wall. Null while it
  * seeks on. The reads are spread over steps (time slicing, as a game's path search amortised over
@@ -368,7 +370,7 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
     }
   }
   if (onWheels) return STAYS;
-  return turnOnto(car, spec, nearest ?? { yaw, ...planeAt(g, car.pos.x, car.pos.z, car.pos.y), shift: v3(0, 0, 0) });
+  return turnOnto(car, spec, atCap(car, spec, g, open) ?? nearest ?? { yaw, ...planeAt(g, car.pos.x, car.pos.z, car.pos.y), shift: v3(0, 0, 0) });
 };
 
 /** How many steps ahead and behind in its turn the lift is read (`liftOut`), and how fast it may rise to it and fall from it (m/s). */
