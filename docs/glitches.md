@@ -3381,6 +3381,41 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/tyre.ts)
 - Test przyjęcia: koło w poślizgu łączonym (e > 1) i nadwozie wymieniają ten sam impuls wzdłużny co do 0,01 N·s na podkrok, test poślizgu ogona vehicle-physics nadal zielony
 
+### G-1289 Auto cofające pod strome zbocze wpada w pętlę obrotów na koła
+- Ważność: S4 · Zasięg: auta cofające pod zbocze 30-40% (van, dostawczy na 30%, większość modeli na 40%), na main
+- Opis: Znalezisko G-1273 (13.12, sonda brzegowa 288 przebiegów). Ogon wbija się w zbocze, obrót nie odsuwa auta od zbocza, więc po obrocie stan się powtarza (hatchback pod 40% przy hamulcu 0,2: 3-4 obroty w 20 s).
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: sonda brzegowa G-1273: cofanie pod zbocze 30-40% daje najwyżej 1 obrót w 20 s
+
+### G-1290 Kilka obrotów na koła z rzędu na grzbiecie wzdłuż auta i przy ścianie
+- Ważność: S4 · Zasięg: grzbiet wzdłuż auta przy gazie 0,3 i krawędzi 0,6 (4 modele po 2 obroty), hatchback za ścianą przy wale 0,4×1 (3 obroty), dostawczy przy ścianie z krawędzią 1,2 (2 obroty); na main
+- Opis: Znalezisko G-1273 (13.12, sonda brzegowa). Przypadki z więcej niż jednym obrotem sprzed zmiany G-1273, niezarejestrowane.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: te przypadki sondy brzegowej: najwyżej 1 obrót
+
+### G-1291 Fixture tile-registry pada pod jsdom
+- Ważność: S4 · Zasięg: testy app w środowisku jsdom, które ładują rejestr kafli
+- Opis: Znalezisko G-1277 (13.12): fixture tile-registry nie działa pod jsdom, więc testy rozruchu musiały ominąć rejestr kafli własnym portem.
+- Status: zgłoszone
+- Pakiet właściciela: app (packages/app/test)
+- Test przyjęcia: test app pod jsdom ładuje fixture tile-registry
+
+### G-1292 targetPresence w planie kontraktu gubi warunek any
+- Ważność: S4 · Zasięg: kontrakty, których cel ma obecność z warunkiem any (dziś żaden)
+- Opis: Znalezisko v1718 (13.12): sim/src/world/contract-plan.ts:61 targetPresence przepisuje tylko all i none, więc any z bazy celu po cichu znika. Ryzyko ukryte, ujawni się przy pierwszym celu z any.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/contract-plan.ts)
+- Test przyjęcia: cel kontraktu z obecnością any zachowuje any w planie
+
+### G-1293 stream-catalog-lazy nie przełącza obecności z warunkiem any
+- Ważność: S4 · Zasięg: test sim/test/stream-catalog-lazy.test.ts (podwórko myjni i inne obecności any)
+- Opis: Znalezisko v1718 (13.12): test zbiera flagi warunków tylko z all i none (stream-catalog-lazy.test.ts:56,107), więc obecność any nie jest sprawdzana przy leniwym katalogu.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/test)
+- Test przyjęcia: test przełącza flagi także z any i obejmuje podwórko myjni
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
