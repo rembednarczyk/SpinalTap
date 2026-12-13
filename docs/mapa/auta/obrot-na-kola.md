@@ -4,7 +4,7 @@ kind: object
 description: kiedy auto nie stoi na kołach i jak obrót sprawdza pozy - nadwozie na krawędzi i miary głębokości bryły w gruncie
 status: verified
 date: 2026-12-13
-commit: 5b3e679b
+commit: 14fc9e92
 ---
 # Obrót na koła (highCentred, bodyUnder, floorUnder)
 
@@ -23,7 +23,7 @@ Auto, które leży na boku, na dachu albo zawisło nadwoziem na krawędzi (`high
 - Czekanie i szukanie: `packages/sim/src/world/vehicle/righting.ts:432 watchOverturn` (licznik z przeciekiem, G-1236), `packages/sim/src/world/vehicle/righting.ts:333 turnFor`.
 - Miary: `packages/sim/src/world/vehicle/body-ground.ts:337 bodyUnder` (podłoga i dach), `packages/sim/src/world/vehicle/body-ground.ts:357 floorUnder` (cała siatka podłogi) i `packages/sim/src/world/vehicle/body-ground.ts:373 rowsUnder` (rzędy przodu, środka i tyłu).
 - Użycia miar: przemiatanie póz `packages/sim/src/world/vehicle/righting.ts:244 sweeps` (`bodyUnder`), postawienie `packages/sim/src/world/vehicle/righting.ts:273 standsAt` (koła przez `packages/sim/src/world/vehicle/righting-spots.ts:70 readsLevel`, podłoga przez `floorUnder` albo `rowsUnder`, do `packages/sim/src/world/vehicle/righting.ts:293 FLOOR_CLEAR` 2 cm), brak miejsca dla auta na kołach `packages/sim/src/world/vehicle/righting.ts:53 STAYS`, uniesienie w trakcie `packages/sim/src/world/vehicle/righting.ts:389 liftOut`.
-- Pełzanie: `packages/sim/src/world/vehicle/righting.ts:146 crawls` z progiem `packages/sim/src/world/vehicle/righting.ts:129 CRAWL`; czyta je każdy podkrok po sprężynach razem z pedałem gazu (`packages/sim/src/world/vehicle/step.ts:105 crawlsAlong`): obciążeń kół z kroku wcześniej nie ma w zapisie, a czytane przed podkrokami rozjeżdżały wczytaną grę (34/107 zapisów); tarcie tylko na kierunku napędu `packages/sim/src/world/vehicle/body-ground.ts:426 freed`.
+- Pełzanie: `packages/sim/src/world/vehicle/righting.ts:146 crawls` z progiem `packages/sim/src/world/vehicle/righting.ts:129 CRAWL`; czyta je każdy podkrok po sprężynach razem z pedałem gazu (`packages/sim/src/world/vehicle/step.ts:105 crawlsAlong`): obciążeń kół z kroku wcześniej nie ma w zapisie, a czytane przed podkrokami rozjeżdżały wczytaną grę (34/107 zapisów); tarcie tylko na kierunku napędu `packages/sim/src/world/vehicle/body-ground.ts:414 freed`.
 - Krok obrotu: `packages/sim/src/world/vehicle/righting.ts:474 stepRighting` (przed podkrokami w `driveCar`; w trakcie obrotu podkroków nie ma).
 
 ## Connected to

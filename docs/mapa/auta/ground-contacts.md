@@ -4,7 +4,7 @@ kind: object
 description: kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie
 status: verified
 date: 2026-12-13
-commit: 5b3e679b
+commit: 14fc9e92
 ---
 # groundContacts
 
@@ -19,12 +19,12 @@ commit: 5b3e679b
 - Para w przeciwległych licach dwóch bloków (drogi wyjścia przeciwne, para źle uwarunkowana) wychodzi wzdłuż twarzy poziomu, a nie bokiem: żaden ruch bryły nie wyjmuje obu punktów bokiem, a odwrócony prawie osobliwy blok rzucał auto o 1,4-24 m (G-1256, ADR-0120 D3).
 
 ## Shape
-- Wejście: `packages/sim/src/world/vehicle/body-ground.ts:444 groundContacts` (z h podkroku dla miękkiego `pushOut`, ADR-0120 E4); poziomy podłoga i dach w każdej pozie (G-1266; wcześniej dach tylko przy up.y < `UPRIGHT`), grupy z [meeting](meeting.md). Dach auta na kołach (up.y ≥ `UPRIGHT`) czyta grunt przez `packages/sim/src/world/vehicle/car-ground.ts:39 seenLower`, z wysokości podłogi pod nim: pokład do 0,5 m nad dachem (krawężnik `STEP` w `driveHeightAt`) nie jest jego gruntem, a stopień terenu jest.
-- Punkt pod gruntem: wewnętrzne `packages/sim/src/world/vehicle/body-ground.ts:449 under` (grunt czytany na nowo w każdej grupie, bo kontakt przesuwa bryłę), droga wyjścia `packages/sim/src/world/vehicle/body-ground.ts:106 wayOut`.
+- Wejście: `packages/sim/src/world/vehicle/body-ground.ts:432 groundContacts` (z h podkroku dla miękkiego `pushOut`, ADR-0120 E4); poziomy podłoga i dach w każdej pozie (G-1266; wcześniej dach tylko przy up.y < `UPRIGHT`), grupy z [meeting](meeting.md). Dach auta na kołach (up.y ≥ `UPRIGHT`) czyta grunt przez `packages/sim/src/world/vehicle/car-ground.ts:41 seenLower`, z wysokości podłogi pod nim: pokład do 0,5 m nad dachem (krawężnik `STEP` w `driveHeightAt`) nie jest jego gruntem, a stopień terenu jest. Czytany jest tylko pas dachu wystający przy pochyleniu poza obrys podłogi (`over`, z tolerancją `SLOP`), a przy wysięgu do `SLOP` dach wcale: nad podłogą grunt spotyka najpierw podłoga, a cała siatka dachu na gruncie bez granicy wydłużała testy `vehicle-righting-solids` o 30-50% (CI #1729). Głębokość dachu w licu 2 m przez to do 2,6 cm.
+- Punkt pod gruntem: wewnętrzne `packages/sim/src/world/vehicle/body-ground.ts:437 under` (grunt czytany na nowo w każdej grupie, bo kontakt przesuwa bryłę), droga wyjścia `packages/sim/src/world/vehicle/body-ground.ts:106 wayOut`.
 - Droga wyjścia: bokiem w ośmiu kierunkach `packages/sim/src/world/vehicle/body-ground.ts:54 AROUND` do `packages/sim/src/world/vehicle/body-ground.ts:51 FACE` (0,5 m co 5 cm); w górę wzdłuż `packages/sim/src/world/vehicle/body-ground.ts:44 contactNormal` (z `packages/sim/src/world/vehicle/body-ground.ts:36 minmod`) albo `packages/sim/src/world/vehicle/body-ground.ts:79 edgeNormal`; głębiej niż `packages/sim/src/world/vehicle/body-ground.ts:30 WALL` (0,5 m) bez lica w pobliżu: brak kontaktu (druga strona ściany).
-- Para przeciwna: `packages/sim/src/world/vehicle/contact.ts:102 opposed`, potem `packages/sim/src/world/vehicle/body-ground.ts:406 alongFace` (normalna `up` bryły dla podłogi, jak `edgeNormal`, głębokość do wierzchu gruntu razy `up.y`; bez zmiany, gdy twarz nie patrzy w niebo).
+- Para przeciwna: `packages/sim/src/world/vehicle/contact.ts:102 opposed`, potem `packages/sim/src/world/vehicle/body-ground.ts:394 alongFace` (normalna `up` bryły dla podłogi, jak `edgeNormal`, głębokość do wierzchu gruntu razy `up.y`; bez zmiany, gdy twarz nie patrzy w niebo).
 - Kontakt: `packages/sim/src/world/vehicle/contact.ts:47 Contact` (r od środka masy, n, głębokość). Lustro: `packages/sim/src/world/vehicle/body-ground.ts:145 SLOP`.
-- Po grupie: [pushOut](push-out.md), potem tarcie Coulomba `packages/sim/src/world/vehicle/body-ground.ts:458 scrape` (do `packages/sim/src/world/vehicle/body-ground.ts:24 SCRAPE` 0,5 impulsu normalnego, para przez `solve`); gdy auto pełznie (`along`, G-1267), poślizg w kierunku napędu kół jest bez tarcia (`freed`), w poprzek i pod prąd zostaje.
+- Po grupie: [pushOut](push-out.md), potem tarcie Coulomba `packages/sim/src/world/vehicle/body-ground.ts:446 scrape` (do `packages/sim/src/world/vehicle/body-ground.ts:24 SCRAPE` 0,5 impulsu normalnego, para przez `solve`); gdy auto pełznie (`along`, G-1267), poślizg w kierunku napędu kół jest bez tarcia (`freed`), w poprzek i pod prąd zostaje.
 
 ## Connected to
 - Woła go `packages/sim/src/world/vehicle/step.ts:81 substep` po `integrateBody` (karta procesu [driveCar](drive-car.md)).

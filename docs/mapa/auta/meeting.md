@@ -4,7 +4,7 @@ kind: object
 description: które punkty bryły nadwozia pytają grunt w podkroku; siatka poziomu i przejście z highestIn (E1)
 status: verified
 date: 2026-12-13
-commit: 5b3e679b
+commit: 14fc9e92
 ---
 # meeting, poziomy podłogi i dachu
 
@@ -13,7 +13,7 @@ commit: 5b3e679b
 ## Why this shape
 - Bryła to kilka poziomów punktów, nie pudło: punkty przeciw polu wysokości, jak wierzchołki pudła w ODE (komentarz na początku `body-ground.ts`). Podłoga leży `DRIVE_OVER` 0,25 m nad podłogą w spoczynku, więc krawężnik należy do kół, wyższy grunt do nadwozia.
 - Poziom to siatka co `SPACING` na całym obrysie (sedan 8 × 17 = 136 punktów). Czytanie wszystkich w każdym podkroku jest drogie, więc przejście (`descend`) dzieli siatkę na prostokąty i pyta grunt o maksimum w każdym (`highestIn`): prostokąt z gruntem pod najniższym narożnikiem odpada bez próbkowania (Ericson rozdz. 4, maximum mipmaps Tevs i in. 2008). Na równej drodze wystarcza jedno pytanie, a bloczek między rzędami jest widziany (G-1254). Grunt bez `highestIn` czyta wszystkie punkty.
-- Dach jest poziomem kontaktu w każdej pozie (G-1266). Pytany tylko przy up.y < `UPRIGHT` (auto na boku albo dachu), u auta na kołach pochylonego nosem w dół przy czołowym uderzeniu w stopień 2 m wchodził w lico 0,09-0,31 m. U auta na kołach przejście odrzuca dach jednym pytaniem `highestIn`, póki grunt jest pod nim; grunt dachu czytany z wysokości podłogi (`seenLower`, [groundContacts](ground-contacts.md)).
+- Dach jest poziomem kontaktu w każdej pozie (G-1266). Pytany tylko przy up.y < `UPRIGHT` (auto na boku albo dachu), u auta na kołach pochylonego nosem w dół przy czołowym uderzeniu w stopień 2 m wchodził w lico 0,09-0,31 m. U auta na kołach przejście odrzuca dach jednym pytaniem `highestIn`, póki grunt jest pod nim; grunt dachu czytany z wysokości podłogi (`seenLower`), a tylko pas dachu poza obrysem podłogi ([groundContacts](ground-contacts.md)).
 - Pary lustrzane (G-1227): punkt rozwiązywany sam przed swoim lustrem brał impuls obu i kładł auto na bok. Rzędy przodu, środka i tyłu idą pierwsze, jak przed E1: krawędź leżąca wzdłuż gruntu wychodzi końcami (sedan na boku pod 55° nie pełznie po krawędzi).
 
 ## Shape
