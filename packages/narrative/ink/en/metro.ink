@@ -191,3 +191,12 @@ KAZNODZIEJA: The Old Town has stood seven hundred years. Repent, it will outlast
 === metro_ride_38 ===
 PASAZERKA: The fountain runs neon now. Kagami pays for the water, we pay for Kagami.
 -> END
+
+=== metro_ride_39 ===
+PASAZERKA: Hebi's courier was found out cold by the car wash. Then he vanished.
+PASAZER: Alive and hiding. The snake hates that.
+-> END
+
+=== metro_ride_40 ===
+GANGER: Someone knocked our courier out by the car wash. Now the snake wants them both.
+-> END

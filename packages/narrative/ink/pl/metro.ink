@@ -191,3 +191,12 @@ KAZNODZIEJA: Stare Miasto stoi siedemset lat. Nawróćcie się, przetrwa was.
 === metro_ride_38 ===
 PASAZERKA: Fontanna leje teraz neonem. Kagami płaci za wodę, my za Kagami.
 -> END
+
+=== metro_ride_39 ===
+PASAZERKA: Kuriera Hebi znaleźli nieprzytomnego pod myjnią. Ocknął się i zniknął.
+PASAZER: Żywy, a się nie pokazuje. Wąż tego nie lubi.
+-> END
+
+=== metro_ride_40 ===
+GANGER: Ktoś uśpił naszego kuriera pod myjnią. Wąż szuka teraz obu.
+-> END
