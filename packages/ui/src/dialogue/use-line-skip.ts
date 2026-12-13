@@ -13,7 +13,7 @@ const SKIP_KEYS = new Set(["Enter", " ", "e", "E"]);
 export interface LineSkip {
   readonly onClick: (e: MouseEvent<HTMLElement>) => void;
   readonly onPointerDown: (e: PointerEvent<HTMLElement>) => void;
-  readonly onPointerUp: () => void;
+  readonly onPointerUp: (e: PointerEvent<HTMLElement>) => void;
   readonly onPointerCancel: () => void;
   readonly onPointerLeave: () => void;
 }
@@ -34,6 +34,8 @@ const otherControl = (target: EventTarget | null): boolean => {
 export const useLineSkip = (speaking: boolean, intents: DialogueIntents, held: boolean, layer: RefObject<HTMLElement | null>): LineSkip => {
   const glitchOn = useUi((s) => s.settings.uiGlitch && !s.settings.reduceFlashes);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** The running hold: when it began (the event's time) and what it does when it is long enough. */
+  const pending = useRef<{ readonly at: number; readonly fire: () => void } | null>(null);
   const swallow = useRef(false);
   const active = speaking && !held;
 
@@ -54,17 +56,32 @@ export const useLineSkip = (speaking: boolean, intents: DialogueIntents, held: b
   const release = useCallback(() => {
     clearTimeout(timer.current);
     timer.current = undefined;
+    pending.current = null;
   }, []);
   const hold = useCallback(
-    (onFire?: () => void) => {
+    (at: number, onFire?: () => void) => {
       release();
-      timer.current = setTimeout(() => {
-        timer.current = undefined;
+      const fire = () => {
+        release();
         onFire?.();
         skipAll();
-      }, HOLD_MS);
+      };
+      pending.current = { at, fire };
+      timer.current = setTimeout(fire, HOLD_MS);
     },
     [release, skipAll],
+  );
+  /**
+   * The key or the finger let go at `at`: a hold that lasted HOLD_MS skips to the end even when its timer
+   * has not run yet (a long frame keeps timers back, and the browser hands input events out first).
+   */
+  const letGo = useCallback(
+    (at: number) => {
+      const held = pending.current;
+      if (held && at - held.at >= HOLD_MS) held.fire();
+      else release();
+    },
+    [release],
   );
 
   useEffect(() => {
@@ -74,10 +91,10 @@ export const useLineSkip = (speaking: boolean, intents: DialogueIntents, held: b
       e.preventDefault();
       if (e.repeat) return;
       skip();
-      hold();
+      hold(e.timeStamp);
     };
     const onUp = (e: KeyboardEvent) => {
-      if (SKIP_KEYS.has(e.key)) release();
+      if (SKIP_KEYS.has(e.key)) letGo(e.timeStamp);
     };
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
@@ -87,7 +104,7 @@ export const useLineSkip = (speaking: boolean, intents: DialogueIntents, held: b
       // The step is done (or held): a hold still running has nothing left to skip.
       release();
     };
-  }, [active, skip, hold, release]);
+  }, [active, skip, hold, letGo, release]);
 
   const onClick = useCallback(
     (e: MouseEvent<HTMLElement>) => {
@@ -102,9 +119,10 @@ export const useLineSkip = (speaking: boolean, intents: DialogueIntents, held: b
   const onPointerDown = useCallback(
     (e: PointerEvent<HTMLElement>) => {
       swallow.current = false;
-      if (active && !otherControl(e.target)) hold(() => (swallow.current = true));
+      if (active && !otherControl(e.target)) hold(e.timeStamp, () => (swallow.current = true));
     },
     [active, hold],
   );
-  return { onClick, onPointerDown, onPointerUp: release, onPointerCancel: release, onPointerLeave: release };
+  const onPointerUp = useCallback((e: PointerEvent<HTMLElement>) => letGo(e.timeStamp), [letGo]);
+  return { onClick, onPointerDown, onPointerUp, onPointerCancel: release, onPointerLeave: release };
 };

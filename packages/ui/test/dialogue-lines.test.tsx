@@ -103,6 +103,24 @@ describe("skipping a line (ADR-0124 §4)", () => {
     expect(skipLines).toHaveBeenCalledTimes(1);
   });
 
+  it("judges a hold by the events' times when a long frame keeps its timer back", () => {
+    vi.useFakeTimers();
+    const { skipLine, skipLines } = mount(step(1, true));
+    const key = (type: string, at: number) => {
+      const e = new KeyboardEvent(type, { key: "e", bubbles: true });
+      Object.defineProperty(e, "timeStamp", { value: at });
+      act(() => void window.dispatchEvent(e));
+    };
+    key("keydown", 1000);
+    key("keyup", 1000 + HOLD_MS - 1);
+    expect(skipLines).not.toHaveBeenCalled();
+    key("keydown", 3000);
+    key("keyup", 3000 + HOLD_MS);
+    act(() => vi.advanceTimersByTime(HOLD_MS * 2));
+    expect(skipLine).toHaveBeenCalledTimes(2);
+    expect(skipLines).toHaveBeenCalledTimes(1);
+  });
+
   it("skips on a click on the subtitles or the way on, not on the earlier lines' button", () => {
     const { skipLine } = mount({ ...step(1, true), history: [{ speaker: "Kaito", text: "Wcześniej." }] });
     fireEvent.click(screen.getByText("No proszę."));
