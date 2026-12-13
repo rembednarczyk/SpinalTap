@@ -30,7 +30,7 @@ describe("Oyaji (E10, market stall)", () => {
     const view = runtime.start("oyaji", domain());
     expect(view.lines[0]).toEqual({ speaker: "Oyaji", text: expect.stringContaining("Tak mnie wołają") });
     expect(text(view)).toContain("Kupuję złom");
-    expect(view.choices.map((c) => c.text)).toEqual(["Co skupujesz?", "Masz większy plecak?", "Hebi ci nie dokuczają?", "Na razie wystarczy."]);
+    expect(view.choices.map((c) => c.text)).toEqual(["Co skupujesz?", "Masz większy plecak?", "Hebi ci nie dokuczają?", "Pokaż towar.", "Na razie wystarczy."]);
     expect(commands).toEqual([{ type: "set-flag", flag: "met_oyaji" }]);
     expect(text(runtime.start("oyaji", domain({ flags: ["met_oyaji"] })))).not.toContain("Tak mnie wołają");
   });

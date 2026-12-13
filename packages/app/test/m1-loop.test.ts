@@ -12,7 +12,7 @@ import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { CONTRACT_SITE_SPAWNS, ground } from "@seki/sim";
-import { nearKaito, withKaitoPistol } from "./story-helpers";
+import { nearKaito, pickShopLine, withKaitoPistol } from "./story-helpers";
 import { GameSession } from "../src/game-session";
 
 /** What the debrief card pays on top of the reward (ADR-0029); subscribe right before the payment. */
@@ -143,6 +143,7 @@ describe("M1 acceptance: contract → eddies → cyberware → stronger in comba
     const mori = [...session.sim.world].find((e) => e.key === "mori")!;
     teleport(session, mori.position.x + 1.5, mori.position.z, -Math.PI / 2);
     steps(session, 1, frame({ interact: true }));
+    pickShopLine(session, ui);
     expect(ui.getState().shopOpen).toBe(true);
     session.intents.buyCyberware("steady_grip");
     session.intents.buyItem("medkit");
@@ -172,10 +173,11 @@ describe("M1 acceptance: contract → eddies → cyberware → stronger in comba
   });
 
   it("blocks saving while the clinic is open", async () => {
-    const { session } = await setup();
+    const { session, ui } = await setup();
     const mori = [...session.sim.world].find((e) => e.key === "mori")!;
     teleport(session, mori.position.x + 1.5, mori.position.z);
     steps(session, 1, frame({ interact: true }));
+    pickShopLine(session, ui);
     expect(await session.saves.saveAsync("slot-1")).toBe(false);
     expect(session.inControl).toBe(false);
     session.intents.closeShop();

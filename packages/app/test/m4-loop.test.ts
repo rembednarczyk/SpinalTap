@@ -12,7 +12,7 @@ import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { CONTRACT_ITEM_SPOTS, HANA_SPOT, STALL_KEEPERS, clinicPoint, ground } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
-import { closeCard, nearKaito, withKaitoPistol } from "./story-helpers";
+import { closeCard, nearKaito, pickShopLine, withKaitoPistol } from "./story-helpers";
 import { GameSession } from "../src/game-session";
 
 /** In front of Hana by her cart on Alchemia's square (ADR-0063). */
@@ -218,6 +218,7 @@ describe("M4 acceptance: market contracts → eddies → cyberware", () => {
     const monitors = clinicPoint(-15, 0, 5.2);
     teleport(session, monitors.x, monitors.z, 0);
     steps(session, 1, frame({ interact: true }));
+    pickShopLine(session, ui);
     expect(ui.getState().shopOpen).toBe(true);
     before = eddies();
     session.intents.buyCyberware("subdermal_weave");
