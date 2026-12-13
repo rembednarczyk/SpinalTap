@@ -124,7 +124,7 @@ const wayOut = (g: CarGround, p: V3, h: number, face: Face): { n: V3; depth: num
   return { n, depth: under * n.y };
 };
 
-/** Its up nearer the vertical than this (cos 45°): its roof cannot reach the ground, only its floor is asked. */
+/** Its up nearer the vertical than this (cos 45°): on its wheels, and a turn's sweep asks its floor only (`righting.ts`). */
 export const UPRIGHT = 0.7;
 
 /**
@@ -246,8 +246,8 @@ const FRAMES = new Map<VehicleModel, Frame>();
 
 /**
  * The body's points that meet the ground (its frame): on its floor `DRIVE_OVER` over the floor at rest,
- * and on its roof, which a car on its side or its roof lies on (round 2, the user's decision of 6.12:
- * nothing of it goes through the ground).
+ * and on its roof, which a car on its side or its roof lies on and an upright one leans into a step's face
+ * with (round 2, the user's decision of 6.12: nothing of it goes through the ground; G-1266).
  */
 const frameOf = (model: VehicleModel, spec: VehicleSpec): Frame => {
   const y = [DRIVE_OVER - restHeight(spec), 2 * spec.half.y - spec.comHeight] as const;
@@ -443,7 +443,7 @@ const freed = (slide: V3, along: V3 | null, n: V3): V3 => {
 export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h: number, along: V3 | null = null): void => {
   const body = answer(car, spec);
   const frame = frameOf(car.model, spec);
-  const levels = toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT ? [frame.floor, frame.roof] : [frame.floor];
+  // The roof whatever the pose (G-1266): upright, pitched nose down at a step's face, it leant 0.1-0.3 m into it.
   const under = (local: V3, margin: number): Contact | null => {
     const r = toWorld(car.q, local);
     const p = add(car.pos, r);
@@ -477,7 +477,7 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h
     return g.heightAt(p.x, p.z, p.y) - p.y;
   };
   const side = spec.half.x;
-  for (const level of levels) {
+  for (const level of [frame.floor, frame.roof]) {
     const ends = level.rows.slice(0, 3).map((j) => level.zs[j]);
     for (const group of meeting(car, level, g)) {
       // Most groups are clear of the ground: told so before any contact is made for them.

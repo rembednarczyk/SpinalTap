@@ -111,7 +111,7 @@ describe("the body's soft contact over a substep (ADR-0120 D4, D5)", () => {
 /*
  * A car driven nose first, no throttle, into the face of a step of the ground (`pnpm car:probe` has no
  * such scene; v1668): soft, its spinning wheels pushed it on into the face faster than the contact took
- * the speed out, it never bounced back, and its body (the roof no contact while upright) leant into
+ * the speed out, it never bounced back, and its body (its roof no contact then while upright, G-1266) leant into
  * the face 0.16-0.6 m for 0.4-1.5 s. Rigid, as before ADR-0120 E4: 0.035-0.038 m at a 2 m step,
  * none at 0.6 m, square on or askew (a corner alone).
  */
@@ -148,6 +148,19 @@ describe("a car driven nose first into the face of a step of the ground (G-1235,
     ["sedan", 0.6, 25, 0.3],
   ] as const)("a %s into a %f m step at %f m/s, %f rad askew, goes no more than 5 cm into its face", (model, high, speed, yaw) => {
     expect(intoFace(model, high, speed, yaw)).toBeLessThanOrEqual(0.05);
+  });
+
+  // G-1266: the roof a contact only on its side or roof, a car upright pitched nose down at a 2 m step
+  // leant its roof into the face 0.09-0.31 m (every model but the trolleybus, square on or askew).
+  it.each([
+    ["hatchback", 15, 0],
+    ["sedan", 20, 0.3],
+    ["taxi", 25, -0.3],
+    ["delivery", 30, 0.1],
+    ["datsun", 35, 0.2],
+    ["van", 35, 0.3],
+  ] as const)("a %s into a 2 m step at %f m/s, %f rad askew, leans its roof no more than 5 cm into its face (G-1266)", (model, speed, yaw) => {
+    expect(intoFace(model, 2, speed, yaw)).toBeLessThanOrEqual(0.05);
   });
 });
 
