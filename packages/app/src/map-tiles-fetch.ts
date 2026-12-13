@@ -8,12 +8,14 @@ export type Fetch = (
 ) => Promise<{ ok: boolean; status: number; body?: ReadableStream<Uint8Array> | null; json(): Promise<unknown>; text(): Promise<string> }>;
 
 /**
- * How long a request of the port may go without a byte coming (ms; ADR-0115 B3c8d): the answer's head, then each piece
- * of its body. One that stalls that long is given up and fails, as a server that answers 503 does, so the stream asks
- * for the tile again after its wait (`TILE_RETRY_FRAMES`) instead of a request hanging for good, which would leave the
- * tile on its way and the game holding without a word. A limit of the whole request would fail a slow link that is
- * still bringing: the boot asks for some 40 layers at once (4.2 MB on the map of 12.12), sharing the link, and below
- * some 140 KB/s the last ones would pass 30 s and the page would not start (v1706).
+ * How long the port may go without a byte coming to any of its requests (ms; ADR-0115 B3c8d, v1706b): an answer's head
+ * or a piece of a body, of whichever request. Then every request on its way is given up and fails, as a server that
+ * answers 503 does, so the stream asks for the tiles again after its wait (`TILE_RETRY_FRAMES`) instead of requests
+ * hanging for good, which would leave the tiles on their way and the game holding without a word. A limit per request
+ * would fail a slow link that is still bringing: the boot asks for some 40 layers at once (4.2 MB on the map of 12.12),
+ * which share the link, and over HTTP/1.1 the browser sends six at a time, so the others wait in its queue without a
+ * byte. A limit of the whole request failed the boot below some 140 KB/s (v1706), one of each request's silence below
+ * some 120 KB/s (v1706b).
  */
 export const TILE_IDLE_MS = 30_000;
 
@@ -29,25 +31,33 @@ const digestOf = (text: string): { sha256: string; bytes: number } => {
  * APK's WebView and any sub-path serve them too). The index is asked for again every start
  * (`no-cache`), a layer's address carries its digest, so a cache never gives an old tile. The
  * traffic's table of routes (ADR-0115 B3c5c2) the same way, and taken only when its size and
- * digest are the index's: the game holds it whole, and its routes' indices are the tiles' graph's. A request that
- * goes `limit` ms without a byte fails (`TILE_IDLE_MS`, Timeout of Nygard's "Release It!": a call that may hang has one).
+ * digest are the index's: the game holds it whole, and its routes' indices are the tiles' graph's. The requests on
+ * their way fail once the port goes `limit` ms without a byte (`TILE_IDLE_MS`, Timeout of Nygard's "Release It!": a call that may hang has one).
  */
 export const fetchTilePort = (base = "map/", get: Fetch = (url, init) => fetch(url, init), limit = TILE_IDLE_MS): MapTilePort => {
   let index: MapTileIndex | undefined;
-  /** The answer to `url` as JSON or text; a request without a byte for `limit` ms is aborted and fails. */
+  /** The requests on their way, each with what gives it up. */
+  const pending = new Set<() => void>();
+  let watchdog: ReturnType<typeof setTimeout> | undefined;
+  /** A byte came to any request (or one started with none on its way): the port's limit runs again from now. */
+  const alive = () => {
+    clearTimeout(watchdog);
+    watchdog = setTimeout(() => {
+      for (const stall of [...pending]) stall();
+    }, limit);
+  };
+  /** The answer to `url` as JSON or text; given up, aborted, when the port got no byte for `limit` ms. */
   const answer = async (url: string, as: "json" | "text", init: { cache?: "no-cache" } = {}): Promise<unknown> => {
     const abort = new AbortController();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let stall: (e: Error) => void = () => {};
-    const stalled = new Promise<never>((_, reject) => (stall = reject));
-    /** A byte came (or the request started): the limit runs again from now. */
-    const alive = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
+    let stall: () => void = () => {};
+    const stalled = new Promise<never>((_, reject) => {
+      stall = () => {
         abort.abort();
-        stall(new Error(`${url}: nothing came in ${limit / 1000} s`));
-      }, limit);
-    };
+        reject(new Error(`${url}: nothing came to the port in ${limit / 1000} s`));
+      };
+    });
+    if (pending.size === 0) alive();
+    pending.add(stall);
     const asked = (async () => {
       const res = await get(url, { ...init, signal: abort.signal });
       alive();
@@ -66,11 +76,11 @@ export const fetchTilePort = (base = "map/", get: Fetch = (url, init) => fetch(u
       const text = new TextDecoder().decode(bytes);
       return as === "json" ? (JSON.parse(text) as unknown) : text;
     })();
-    alive();
     try {
       return await Promise.race([asked, stalled]);
     } finally {
-      clearTimeout(timer);
+      pending.delete(stall);
+      if (pending.size === 0) clearTimeout(watchdog);
     }
   };
   return {
