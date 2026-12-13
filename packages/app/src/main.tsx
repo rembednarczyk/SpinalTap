@@ -5,7 +5,7 @@ import { audioSampleManifest } from "./audio-manifest";
 import { loadModelManifest } from "./model-manifest";
 import { STORY_SOURCES } from "@seki/narrative";
 import { IndexedDbSaveStore, SavePersistence } from "@seki/persistence";
-import { FixedStepLoop, SIM_DT, ground, koiPoint } from "@seki/sim";
+import { FixedStepLoop, SIM_DT, ground, koiPoint, playerFootstep } from "@seki/sim";
 import { DEFAULT_SETTINGS, GameUi, createUiStore, translate, PAD_AIM_EVENT } from "@seki/ui";
 import { createRoot } from "react-dom/client";
 import { browserClock } from "./browser-clock";
@@ -251,8 +251,11 @@ const loop = new FixedStepLoop(browserClock, {
     renderer.effects.setScanning(ui.getState().scanning);
     renderer.frame(stage.engine.getDeltaTime() / 1000);
     const player = renderer.cameraTargetTransform;
-    // Her footfalls in the picture lead the footsteps' sound (user notes of 18.11).
-    if (player) audio.setListener({ position: player.position, yaw: player.yaw, speed: player.speed, footfalls: renderer.footfalls.take() });
+    // Her footfalls in the picture lead the footsteps' sound (user notes of 18.11); her gait, stats
+    // and clothes make the step itself (user notes of 13.12).
+    const body = player ? session.sim.player() : undefined;
+    const step = body ? playerFootstep(session.sim.domain, body) : undefined;
+    if (player) audio.setListener({ position: player.position, yaw: player.yaw, speed: player.speed, footfalls: renderer.footfalls.take(), ...(step ? { step } : {}) });
     // The repulsors' hum of the cars on them round her, each from where it is (ADR-0116, ADR-0111).
     if (player) audio.hover.set({ position: player.position, yaw: player.yaw, speed: player.speed }, hoversHeard(session.sim, player.position));
     // The car she drives (ADR-0097): its doors, its engine's start and stop, its revs.

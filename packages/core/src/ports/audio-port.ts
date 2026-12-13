@@ -38,6 +38,30 @@ export interface AudioListenerPose {
    * footsteps go with them; absent (no figure drawn), the footsteps keep their own clock.
    */
   readonly footfalls?: number;
+  /**
+   * Her step as her body makes it (ADR-0013, dopisek 13.12): the gait she moves in and the stats and
+   * clothes behind it. Absent (no character yet), the footsteps follow the speed alone.
+   */
+  readonly step?: FootstepProfile;
+}
+
+/** How she moves: crouched and quiet, her own pace, or a sprint. */
+export type FootstepGait = "sneak" | "walk" | "sprint";
+
+/**
+ * One footstep from the character's base parameters (ADR-0013, dopisek 13.12), built by the
+ * simulation and only heard by the audio: nothing here is a sound setting.
+ */
+export interface FootstepProfile {
+  readonly gait: FootstepGait;
+  /** Her speed in this gait (m/s): the walk speed of her stats times the gait's multiplier. */
+  readonly speed: number;
+  /** Metres one step covers at that speed. */
+  readonly stride: number;
+  /** Her mass with the armour she wears over her unarmoured body (1). */
+  readonly mass: number;
+  /** Her speed in this gait over the base sprint (1 for the unarmoured character's sprint). */
+  readonly pace: number;
 }
 
 /**
