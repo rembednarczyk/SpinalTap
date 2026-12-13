@@ -6,6 +6,7 @@ import type { CarGround } from "../src/world/vehicle/car-ground";
 import { toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
+import { spinAfter } from "../src/world/vehicle/wheel-spin";
 
 /*
  * The wheel's spin solved to its root with the tyre's force at the new slip (`wheel-spin.ts`, G-1268), against
@@ -26,6 +27,23 @@ const placed = (model: VehicleModel, y: number, x = 0, yaw = 0): CarState => {
   for (const w of car.wheels) w.compression = staticSag(spec);
   return car;
 };
+
+describe("a wheel's spin solved to its root (G-1268, `spinAfter`)", () => {
+  // A wheel turning 2 rad/s, its tyre's force 1 kN at most and 500 N·m per m/s of slip, 10 N·m of drive. Its brake
+  // holds it still when holding takes no more than it gives (a friction torque, as the old clamp to zero); past
+  // that it turns on, the brake's whole torque against it, and the angular impulse balances to the root.
+  const tyre = (w: number): number => Math.max(-1000, Math.min(1000, 500 * w * 0.3));
+  const at = (brake: number) =>
+    spinAfter({ inertia: 1.2, radius: 0.3, dt: 1 / 240, drive: () => 10, drives: [10, 10], brake }, 2, tyre, 1000, 2);
+  it("the brake holds it when holding takes no more than it gives, else turns it on against its whole torque", () => {
+    const need = 10 - 0.3 * tyre(0) + (1.2 * 2) / (1 / 240);
+    expect(at(need * 1.01)).toBe(0);
+    const w = at(need * 0.7);
+    expect(w).toBeGreaterThan(0);
+    const residual = 1.2 * (w - 2) - (1 / 240) * (10 - 0.3 * tyre(w) - need * 0.7);
+    expect(Math.abs(residual)).toBeLessThan(1e-8);
+  });
+});
 
 describe("a car landing on wheels spun up in the air (G-1268)", () => {
   // Dropped 0.6 m on full throttle, its driven wheels spin at some 20 m/s as it lands at a standstill. They shed
