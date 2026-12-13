@@ -88,6 +88,8 @@ interface Job {
   readonly steps: RouteSteps<GpsRoute | null>;
   readonly from: Point;
   readonly to: MapRouteGoal;
+  /** The grid it searches: the one whose pages' holds it lets go of once it ends. */
+  readonly grid: WalkGrid;
 }
 
 /** The route for the player and goal of a frame (`work`: the frame's own call, which runs the search); `reset` forgets the route and the search under way. */
@@ -125,7 +127,8 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
     drop();
     searched = true;
     searchedFrom = { x: from.x, z: from.z };
-    job = { steps: routeSteps(grid(), from, goal), from: searchedFrom, to: goal.to };
+    const g = grid();
+    job = { steps: routeSteps(g, from, goal), from: searchedFrom, to: goal.to, grid: g };
   };
   /** The player keeps to the route: on it, or still where it was searched from. */
   const keepsTo = (r: GpsRoute, from: Point, p: Point) => nearestSegment(r.points, p).dist <= OFF_ROUTE || Math.hypot(p.x - from.x, p.z - from.z) <= OFF_ROUTE;
@@ -143,9 +146,9 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
         route = s.value;
         routeTo = job.to;
         routeFrom = job.from;
-        job = null;
         // The search ended: what the pages still waiting hold is no search's under way (its own pages are painted or failed).
-        grid().release?.();
+        job.grid.release?.();
+        job = null;
         return;
       }
       if (s.value === WAIT || (clock && clock.now() >= until)) return;

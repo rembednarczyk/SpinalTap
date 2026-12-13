@@ -14,7 +14,7 @@
       "tekst": "new Map(content), CONTENT_REACH, OFF_TILE_REACH);", "zamiana": "new Map(content), CONTENT_REACH);",
       "testy": ["packages/sim/test/tile-world-memories.test.ts"], "oczekiwanie": "pada" },
     { "nazwa": "koniec wyszukiwania GPS bez puszczenia stron", "plik": "packages/app/src/gps/gps-tracker.ts",
-      "tekst": "        grid().release?.();\n        return;", "zamiana": "        return;",
+      "tekst": "        job.grid.release?.();\n", "zamiana": "",
       "testy": ["packages/app/test/gps-tiles-session.test.ts"], "oczekiwanie": "pada" }
   ]
 }
