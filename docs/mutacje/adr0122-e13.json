@@ -1,0 +1,78 @@
+{
+ "opis": "ADR-0122 E13: P20 (test:rerun tylko z --pelne albo --only) i P21 (mutate na testach powiązanych, przerwanie bez wyniku testów); bez pola testy, więc same mutacje sprawdzają P21: testy dobiera tools/test-related",
+ "mutacje": [
+  {
+   "nazwa": "test:rerun domyślnie (bez --pelne biegnie)",
+   "plik": "tools/gates/src/plan.ts",
+   "tekst": "if (g === \"test:rerun\" && !o.full && !o.only) return IN_CI;",
+   "zamiana": "if (g === \"test:rerun\" && o.full && !o.only) return IN_CI;"
+  },
+  {
+   "nazwa": "--only test:rerun nie biegnie",
+   "plik": "tools/gates/src/plan.ts",
+   "tekst": "if (g === \"test:rerun\" && !o.full && !o.only) return IN_CI;",
+   "zamiana": "if (g === \"test:rerun\" && !o.full) return IN_CI;"
+  },
+  {
+   "nazwa": "--pelne nie czytane",
+   "plik": "tools/gates/src/plan.ts",
+   "tekst": "else if (a === \"--pelne\") full = true;",
+   "zamiana": "else if (a === \"--pelne\") full = false;"
+  },
+  {
+   "nazwa": "wiersz CI jak zwykłe pominięcie",
+   "plik": "tools/gates/src/report.ts",
+   "tekst": "g.note === IN_CI ? IN_CI :",
+   "zamiana": "g.note === \"\" ? IN_CI :"
+  },
+  {
+   "nazwa": "mutacja bez testów nie bierze powiązanych",
+   "plik": "tools/dowod/src/runs.ts",
+   "tekst": "const tests = m.tests.length > 0 ? m.tests : ports.relatedTests(copy, [m.file]);",
+   "zamiana": "const tests = m.tests;"
+  },
+  {
+   "nazwa": "baza bez testów powiązanych",
+   "plik": "tools/dowod/src/runs.ts",
+   "tekst": "...(related.length > 0 ? ports.relatedTests(c, related) : [])",
+   "zamiana": "...[]"
+  },
+  {
+   "nazwa": "bez przerwania po pierwszej mutacji",
+   "plik": "tools/dowod/src/runs.ts",
+   "tekst": "if (i === 0 && noTestResult(outcome))",
+   "zamiana": "if (i === -1 && noTestResult(outcome))"
+  },
+  {
+   "nazwa": "bez przerwania przy zepsutej bazie",
+   "plik": "tools/dowod/src/runs.ts",
+   "tekst": "if (baseline && noTestResult(baseline)) return",
+   "zamiana": "if (baseline && noTestResult(baseline) && spec.mutations.length === 0) return"
+  },
+  {
+   "nazwa": "nieładujące się pliki to wynik",
+   "plik": "tools/dowod/src/runs.ts",
+   "tekst": " || (o.result === \"pada\" && o.loadOnly && o.tests === 0)",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "brak testy znów błędem pliku",
+   "plik": "tools/dowod/src/spec.ts",
+   "tekst": "(shared ?? [])",
+   "zamiana": "(shared ?? null)"
+  },
+  {
+   "nazwa": "brak far.json w kopii wywraca wybór",
+   "plik": "tools/test-related/src/select.ts",
+   "tekst": "existsSync(farPath) ?",
+   "zamiana": "true ?"
+  },
+  {
+   "nazwa": "równoważna: < 1 zamiast === 0",
+   "plik": "tools/dowod/src/runs.ts",
+   "tekst": "if (tests.length === 0) return { outcome: noTests(",
+   "zamiana": "if (tests.length < 1) return { outcome: noTests(",
+   "oczekiwanie": "przechodzi"
+  }
+ ]
+}

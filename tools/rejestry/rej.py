@@ -18,14 +18,20 @@ powstają. Każde polecenie zmienia tylko swój wpis i drukuje jedną linię wyn
   index [--dzis D.MM] [--stdout]  zapisuje docs/rejestry-indeks.md (ADR-0121 (a)); data odniesienia „Teraz”
                                   z argumentu albo z najnowszej daty decyzji, nie z zegara
   normalize                       pierwsze słowo statusu glitchy do zbioru zamkniętego (STATUSES), idempotentne
+  show ID [--pola a,b]            sam wpis G-NNN, T-NNN albo B-N z numerami linii (ADR-0122 P12, `show.py`)
 
 Status glitcha zaczyna się od jednej wartości ze zbioru STATUSES (`g-new --status`, `g-status` odrzucają inne).
 Każde polecenie zapisu przelicza indeks, więc wpis i indeks idą w tym samym commicie.
 """
 import argparse
 import datetime
+import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # `-I` pomija katalog skryptu
+from show import HELP, show  # noqa: E402
+
 
 GLITCHES = "docs/glitches.md"
 ARCHIVE = "docs/glitches-archiwum.md"
@@ -424,6 +430,9 @@ WRITES = ("g-new", "g-keys", "g-status", "g-note", "g-archive", "t-new", "t-appe
 
 
 def main():
+    if {"-h", "--help"} & set(sys.argv[1:]):
+        print(HELP)
+        return
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("g-new")
@@ -474,10 +483,15 @@ def main():
     s.set_defaults(fn=index)
     s = sub.add_parser("normalize")
     s.set_defaults(fn=normalize)
+    s = sub.add_parser("show")
+    s.add_argument("id")
+    s.add_argument("--pola")
+    s.set_defaults(fn=show)
     a = p.parse_args()
-    a.fn(a)
+    code = a.fn(a)
     if a.cmd in WRITES:
         write(INDEX, build_index())
+    sys.exit(code or 0)
 
 
 if __name__ == "__main__":

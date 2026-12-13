@@ -1,13 +1,15 @@
 /**
  * The gates of the Definition of Done as one command (decision of the user 12.12, OPT-1):
  *
- *   pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--out <dir>] [--keep-dist] [--bg]
+ *   pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <dir>] [--keep-dist] [--bg]
  *   pnpm gates --wait <dir> [--timeout <s>]
  *
- * Runs typecheck, lint, depcheck, code-health, test:related, test:rerun <packages>, hashes:check
- * and build, the cheapest first, each to its own log in `--out` (default `reports/gates`), and
- * prints one short summary: a table of gate, exit code and time, and for a failed gate the names
- * of the failed tests and the first lines of its errors (`report.ts`, `parse.ts`). Exit 1 when a
+ * Runs typecheck, lint, depcheck, code-health, test:related, hashes:check and build, the cheapest
+ * first; the full suites of the packages (`test:rerun <packages>`) only with `--pelne` or `--only
+ * test:rerun`, else they are CI's (ADR-0122 P20; the table shows them `pominięte (CI)`). Each
+ * gate goes to its own log in `--out` (default `reports/gates`), and one short summary is printed:
+ * a table of gate, exit code and time, and for a failed gate the names of the failed tests and the
+ * first lines of its errors (`report.ts`, `parse.ts`). Exit 1 when a
  * gate failed. The heavy gates go through the machine's lock (`seki-heavy`); Vitest gets
  * `VITEST_MAX_WORKERS=2` unless it is set. `--bg` starts the run apart and returns at once;
  * `--wait <dir>` waits in one call until it ends (or `--timeout`, default 540 s: exit 3, call it
@@ -21,6 +23,20 @@ import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { failureLines } from "./parse.ts";
 import { GATE, GATES, commandOf, gateEnv, packagesOf, parseArgs, reportOf, skipReason, slug, USAGE, type Options } from "./plan.ts";
 import { exitOf, summaryLines, waitStep, type GateState, type RunState } from "./report.ts";
+
+// ADR-0122 P11: --help before any work.
+const HELP = `Bramki Definition of Done jednym poleceniem: typecheck, lint, depcheck, code-health, testy powiązane, hashe, build.
+Użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <katalog>] [--keep-dist] [--bg]
+        pnpm gates --wait <katalog> [--timeout <s>]
+Wejście: zestaw bramek: tools/gates/README.md; pełne testy pakietów z --pkgs (test:rerun) tylko z --pelne
+  albo --only test:rerun, inaczej sprawdza je CI; ciężkie bramki przez seki-heavy.
+Wyjście: log każdej bramki w --out (domyślnie reports/gates) i jedno podsumowanie: bramka, kod, czas,
+  a przy padniętej nazwy testów i pierwsze linie błędów; --bg wraca od razu, --wait czeka i drukuje to samo.
+Kody: 0 wszystkie zielone, 1 bramka padła, 2 zły argument, 3 limit --wait minął (wołaj ponownie).`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 const STATE = "gates.json";
 const HEAVY_BIN = "/home/user/bin/seki-heavy";

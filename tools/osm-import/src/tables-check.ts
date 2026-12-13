@@ -15,6 +15,19 @@ import { parseArgs } from "node:util";
 import { REPO } from "./paths.ts";
 import { TABLES, type TableName, missingInputs, unwatchedInputs } from "./table-inputs.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Porównuje tablice mapy wygenerowane w pamięci z zapisanymi w repo, bajt w bajt (ADR-0083).
+Użycie: pnpm tables:check [--trace build=<plik> --trace props=<plik>]
+Wejście: dane importu i generatory osm:build, osm:props (--check); z --trace listy plików czytanych
+  przez generatory w jobie CI „Map tables” (read-trace.ts).
+Wyjście: jedna linia zgody albo opis różnic i polecenie do uruchomienia (stderr); z --trace:
+  wejścia spoza table-inputs.ts i pliki, których zmiana nie uruchamia joba.
+Kody: 0 zgodne, 1 różnice albo brakujące wejścia.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const { values } = parseArgs({ options: { trace: { type: "string", multiple: true } } });
 const problems: string[] = [];
 const traces = values.trace ?? [];

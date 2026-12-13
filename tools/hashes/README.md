@@ -19,3 +19,4 @@ Użycie: po `git merge origin/main` w gałęzi puść `pnpm hashes:check`. Gdy w
 - Nowy skrót trafia do linii asercji. Gdy jej tam nie ma (`CUT_BEFORE`), trafia w jedyne miejsce w pliku. Skrót niejednoznaczny narzędzie odrzuca. Po zapisie puszcza zapisane pliki jeszcze raz.
 - Kod 0, gdy nic nie pada albo wszystko zapisano i testy przechodzą. W przeciwnym razie kod 1. `--out` zapisuje całość w JSON.
 - Liczba wątków: `VITEST_MAX_WORKERS` (tools/test-rerun).
+- Pamięć wyników (`tools/seki-cache`, ADR-0122 P22): wynik drzewa kodu sprawdzonego wcześniej (checkout z niezacommitowanymi plikami: `packages`, instalator kafli, lockfile, konfiguracja testów; źródła `tools/hashes/src`) narzędzie bierze z pamięci bez puszczania testów, z dopiskiem `[baza: z pamięci <klucz>]` w pierwszej linii. `--bez-pamieci` puszcza testy.

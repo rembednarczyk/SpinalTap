@@ -6,7 +6,8 @@
 # Kroki w <worktree> (gałąź agenta):
 #  1. git fetch origin main i, gdy gałąź nie ma origin/main, `git merge origin/main` z wiadomością
 #     „chore: scalenie main do <gałąź>” i stopką; konflikt: scalenie zostaje otwarte (MERGE_MSG ma już
-#     stopkę), lista plików, kod 3;
+#     stopkę), lista plików, kod 3; konflikt tylko w wygenerowanym docs/rejestry-indeks.md skrypt rozwiązuje
+#     sam (wersja main, `rej.py index`, commit scalenia z MERGE_MSG) i idzie dalej;
 #  2. `python3 -I tools/rejestry/rej.py index`; zmieniony indeks idzie osobnym commitem ze stopką;
 #  3. `git push -u origin HEAD:<gałąź>`, do 4 ponowień (2, 4, 8, 16 s); odrzucenie (non-fast-forward) bez ponowień;
 #  4. PR przez `gh api repos/<repo>/pulls` (title, head, base=main, body z pliku); otwarty PR tej gałęzi
@@ -18,6 +19,19 @@
 # Kody: 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba.
 # Bez force-push, amend, --no-verify i stash.
 set -euo pipefail
+
+# ADR-0122 P11: --help before any work.
+case " $* " in *" --help "*)
+  cat <<'POMOC'
+Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
+Użycie: pnpm oddaj [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+Wejście: worktree gałęzi agenta; stopka atrybucji z --stopka albo ORKIESTRACJA_STOPKA.
+Wyjście: scalenie origin/main, gdy gałąź go nie ma, indeks rejestrów, push, PR przez gh api; jedna linia
+  „oddaj: PR #<n> sha <sha> gałąź <gałąź> (…)”. --dry-run robi kroki lokalne, push i POST tylko wypisuje.
+Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba.
+POMOC
+  exit 0 ;;
+esac
 NAZWA=oddaj
 . "$(dirname "${BASH_SOURCE[0]}")/wspolne.sh"
 
@@ -70,12 +84,24 @@ if ! g merge-base --is-ancestor origin/main HEAD; then
     # Wiadomość bez listy „# Conflicts”, którą `git commit --no-edit` zostawiłby w treści.
     mm=$(cd "$wt" && realpath -m "$(git rev-parse --git-path MERGE_MSG)")
     printf 'chore: scalenie main do %s\n\n%s\n' "$branch" "$stopka" >"$mm"
-    echo "oddaj: konflikt przy scaleniu origin/main do $branch, scalenie zostaje otwarte w $wt:" >&2
-    printf '%s\n' "$conflicts" | sed 's/^/  /' >&2
-    echo "  rozwiąż, git add, git commit --no-edit (wiadomość ze stopką jest w MERGE_MSG), potem ponów oddaj" >&2
-    exit 3
+    if [ "$conflicts" != docs/rejestry-indeks.md ]; then
+      echo "oddaj: konflikt przy scaleniu origin/main do $branch, scalenie zostaje otwarte w $wt:" >&2
+      printf '%s\n' "$conflicts" | sed 's/^/  /' >&2
+      echo "  rozwiąż, git add, git commit --no-edit (wiadomość ze stopką jest w MERGE_MSG), potem ponów oddaj" >&2
+      exit 3
+    fi
+    # Only the generated register index: main's version, regenerated from the merged registers.
+    g checkout -q --theirs -- docs/rejestry-indeks.md
+    if ! (cd "$wt" && python3 -I tools/rejestry/rej.py index >/dev/null); then
+      echo "oddaj: rej.py index padł przy konflikcie indeksu; scalenie zostaje otwarte w $wt" >&2
+      exit 4
+    fi
+    g add -- docs/rejestry-indeks.md
+    g commit -q --no-edit
+    merged="tak (konflikt indeksu przeliczony)"
+  else
+    merged="tak"
   fi
-  merged="tak"
 fi
 
 # 2. Indeks rejestrów.

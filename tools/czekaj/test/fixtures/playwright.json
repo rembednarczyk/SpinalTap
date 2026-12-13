@@ -1,0 +1,350 @@
+{
+ "config": {
+  "rootDir": "/repo/e2e",
+  "version": "1.63.0",
+  "metadata": {}
+ },
+ "suites": [
+  {
+   "title": "alfa.spec.ts",
+   "file": "alfa.spec.ts",
+   "column": 0,
+   "line": 0,
+   "specs": [
+    {
+     "title": "pominięty",
+     "ok": true,
+     "tags": [],
+     "tests": [
+      {
+       "timeout": 30000,
+       "annotations": [
+        {
+         "type": "skip",
+         "description": "brak danych",
+         "location": {
+          "file": "/repo/e2e/alfa.spec.ts",
+          "line": 6,
+          "column": 38
+         }
+        }
+       ],
+       "expectedStatus": "skipped",
+       "projectId": "",
+       "projectName": "",
+       "results": [
+        {
+         "workerIndex": 1,
+         "parallelIndex": 0,
+         "status": "skipped",
+         "duration": 9,
+         "errors": [],
+         "stdout": [],
+         "stderr": [],
+         "retry": 0,
+         "startTime": "2026-12-12T23:39:38.270Z",
+         "annotations": [
+          {
+           "type": "skip",
+           "description": "brak danych",
+           "location": {
+            "file": "/repo/e2e/alfa.spec.ts",
+            "line": 6,
+            "column": 38
+           }
+          }
+         ],
+         "attachments": []
+        }
+       ],
+       "status": "skipped"
+      }
+     ],
+     "id": "3c43294ae8e96681d1c3-37d8c38ae93ac965bbad",
+     "file": "alfa.spec.ts",
+     "line": 6,
+     "column": 1
+    }
+   ],
+   "suites": [
+    {
+     "title": "menu",
+     "file": "alfa.spec.ts",
+     "line": 2,
+     "column": 6,
+     "specs": [
+      {
+       "title": "otwiera się",
+       "ok": true,
+       "tags": [],
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [],
+         "expectedStatus": "passed",
+         "projectId": "",
+         "projectName": "",
+         "results": [
+          {
+           "workerIndex": 0,
+           "parallelIndex": 0,
+           "status": "passed",
+           "duration": 10,
+           "errors": [],
+           "stdout": [],
+           "stderr": [],
+           "retry": 0,
+           "startTime": "2026-12-12T23:39:37.306Z",
+           "annotations": [],
+           "attachments": []
+          }
+         ],
+         "status": "expected"
+        }
+       ],
+       "id": "3c43294ae8e96681d1c3-c9a8809216ef61a2a334",
+       "file": "alfa.spec.ts",
+       "line": 3,
+       "column": 3
+      },
+      {
+       "title": "niestabilny",
+       "ok": true,
+       "tags": [],
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [],
+         "expectedStatus": "passed",
+         "projectId": "",
+         "projectName": "",
+         "results": [
+          {
+           "workerIndex": 0,
+           "parallelIndex": 0,
+           "status": "failed",
+           "duration": 14,
+           "error": {
+            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m",
+            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n    at /repo/e2e/alfa.spec.ts:4:64",
+            "location": {
+             "file": "/repo/e2e/alfa.spec.ts",
+             "column": 64,
+             "line": 4
+            },
+            "snippet": "  2 | test.describe(\"menu\", () => {\n  3 |   test(\"otwiera się\", async () => { expect(1).toBe(1); });\n> 4 |   test(\"niestabilny\", async ({}, info) => { expect(info.retry).toBe(1); });\n    |                                                                ^\n  5 | });\n  6 | test(\"pominięty\", async () => { test.skip(true, \"brak danych\"); });\n  7 |"
+           },
+           "errors": [
+            {
+             "location": {
+              "file": "/repo/e2e/alfa.spec.ts",
+              "column": 64,
+              "line": 4
+             },
+             "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\n  2 | test.describe(\"menu\", () => {\n  3 |   test(\"otwiera się\", async () => { expect(1).toBe(1); });\n> 4 |   test(\"niestabilny\", async ({}, info) => { expect(info.retry).toBe(1); });\n    |                                                                ^\n  5 | });\n  6 | test(\"pominięty\", async () => { test.skip(true, \"brak danych\"); });\n  7 |\n    at /repo/e2e/alfa.spec.ts:4:64"
+            }
+           ],
+           "stdout": [],
+           "stderr": [],
+           "retry": 0,
+           "startTime": "2026-12-12T23:39:37.379Z",
+           "annotations": [],
+           "attachments": [
+            {
+             "name": "error-context",
+             "contentType": "text/markdown",
+             "path": "/repo/test-results/alfa-menu-niestabilny/error-context.md"
+            }
+           ],
+           "errorLocation": {
+            "file": "/repo/e2e/alfa.spec.ts",
+            "column": 64,
+            "line": 4
+           }
+          },
+          {
+           "workerIndex": 1,
+           "parallelIndex": 0,
+           "status": "passed",
+           "duration": 11,
+           "errors": [],
+           "stdout": [],
+           "stderr": [],
+           "retry": 1,
+           "startTime": "2026-12-12T23:39:38.186Z",
+           "annotations": [],
+           "attachments": []
+          }
+         ],
+         "status": "flaky"
+        }
+       ],
+       "id": "3c43294ae8e96681d1c3-41e734a294a7d81f8126",
+       "file": "alfa.spec.ts",
+       "line": 4,
+       "column": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "beta.spec.ts",
+   "file": "beta.spec.ts",
+   "column": 0,
+   "line": 0,
+   "specs": [
+    {
+     "title": "rysuje kadr",
+     "ok": false,
+     "tags": [],
+     "tests": [
+      {
+       "timeout": 30000,
+       "annotations": [],
+       "expectedStatus": "passed",
+       "projectId": "",
+       "projectName": "",
+       "results": [
+        {
+         "workerIndex": 1,
+         "parallelIndex": 0,
+         "status": "failed",
+         "duration": 35,
+         "error": {
+          "message": "Error: suma klatek\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m5\u001b[39m\nReceived: \u001b[31m4\u001b[39m",
+          "stack": "Error: suma klatek\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m5\u001b[39m\nReceived: \u001b[31m4\u001b[39m\n    at /repo/e2e/beta.spec.ts:2:64",
+          "location": {
+           "file": "/repo/e2e/beta.spec.ts",
+           "column": 64,
+           "line": 2
+          },
+          "snippet": "  1 | import { expect, test } from \"@playwright/test\";\n> 2 | test(\"rysuje kadr\", async () => { expect(2 + 2, \"suma klatek\").toBe(5); });\n    |                                                                ^\n  3 | test(\"liczy czas\", async () => { expect(true).toBe(true); });\n  4 |"
+         },
+         "errors": [
+          {
+           "location": {
+            "file": "/repo/e2e/beta.spec.ts",
+            "column": 64,
+            "line": 2
+           },
+           "message": "Error: suma klatek\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m5\u001b[39m\nReceived: \u001b[31m4\u001b[39m\n\n  1 | import { expect, test } from \"@playwright/test\";\n> 2 | test(\"rysuje kadr\", async () => { expect(2 + 2, \"suma klatek\").toBe(5); });\n    |                                                                ^\n  3 | test(\"liczy czas\", async () => { expect(true).toBe(true); });\n  4 |\n    at /repo/e2e/beta.spec.ts:2:64"
+          }
+         ],
+         "stdout": [],
+         "stderr": [],
+         "retry": 0,
+         "startTime": "2026-12-12T23:39:38.336Z",
+         "annotations": [],
+         "attachments": [
+          {
+           "name": "error-context",
+           "contentType": "text/markdown",
+           "path": "/repo/test-results/beta-rysuje-kadr/error-context.md"
+          }
+         ],
+         "errorLocation": {
+          "file": "/repo/e2e/beta.spec.ts",
+          "column": 64,
+          "line": 2
+         }
+        },
+        {
+         "workerIndex": 2,
+         "parallelIndex": 0,
+         "status": "failed",
+         "duration": 11,
+         "error": {
+          "message": "Error: suma klatek\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m5\u001b[39m\nReceived: \u001b[31m4\u001b[39m",
+          "stack": "Error: suma klatek\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m5\u001b[39m\nReceived: \u001b[31m4\u001b[39m\n    at /repo/e2e/beta.spec.ts:2:64",
+          "location": {
+           "file": "/repo/e2e/beta.spec.ts",
+           "column": 64,
+           "line": 2
+          },
+          "snippet": "  1 | import { expect, test } from \"@playwright/test\";\n> 2 | test(\"rysuje kadr\", async () => { expect(2 + 2, \"suma klatek\").toBe(5); });\n    |                                                                ^\n  3 | test(\"liczy czas\", async () => { expect(true).toBe(true); });\n  4 |"
+         },
+         "errors": [
+          {
+           "location": {
+            "file": "/repo/e2e/beta.spec.ts",
+            "column": 64,
+            "line": 2
+           },
+           "message": "Error: suma klatek\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m5\u001b[39m\nReceived: \u001b[31m4\u001b[39m\n\n  1 | import { expect, test } from \"@playwright/test\";\n> 2 | test(\"rysuje kadr\", async () => { expect(2 + 2, \"suma klatek\").toBe(5); });\n    |                                                                ^\n  3 | test(\"liczy czas\", async () => { expect(true).toBe(true); });\n  4 |\n    at /repo/e2e/beta.spec.ts:2:64"
+          }
+         ],
+         "stdout": [],
+         "stderr": [],
+         "retry": 1,
+         "startTime": "2026-12-12T23:39:39.422Z",
+         "annotations": [],
+         "attachments": [
+          {
+           "name": "error-context",
+           "contentType": "text/markdown",
+           "path": "/repo/test-results/beta-rysuje-kadr-retry1/error-context.md"
+          }
+         ],
+         "errorLocation": {
+          "file": "/repo/e2e/beta.spec.ts",
+          "column": 64,
+          "line": 2
+         }
+        }
+       ],
+       "status": "unexpected"
+      }
+     ],
+     "id": "9e1062bfa6acc4fb8bd6-14ab8c6d0ca4093549fd",
+     "file": "beta.spec.ts",
+     "line": 2,
+     "column": 1
+    },
+    {
+     "title": "liczy czas",
+     "ok": true,
+     "tags": [],
+     "tests": [
+      {
+       "timeout": 30000,
+       "annotations": [],
+       "expectedStatus": "passed",
+       "projectId": "",
+       "projectName": "",
+       "results": [
+        {
+         "workerIndex": 3,
+         "parallelIndex": 0,
+         "status": "passed",
+         "duration": 11,
+         "errors": [],
+         "stdout": [],
+         "stderr": [],
+         "retry": 0,
+         "startTime": "2026-12-12T23:39:40.238Z",
+         "annotations": [],
+         "attachments": []
+        }
+       ],
+       "status": "expected"
+      }
+     ],
+     "id": "9e1062bfa6acc4fb8bd6-e1da92f78d2afafda51c",
+     "file": "beta.spec.ts",
+     "line": 3,
+     "column": 1
+    }
+   ]
+  }
+ ],
+ "errors": [],
+ "stats": {
+  "startTime": "2026-12-12T23:39:36.387Z",
+  "duration": 3967.7130000000006,
+  "expected": 2,
+  "skipped": 1,
+  "unexpected": 1,
+  "flaky": 1
+ }
+}

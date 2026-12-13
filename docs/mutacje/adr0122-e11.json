@@ -1,0 +1,70 @@
+{
+ "opis": "ADR-0122 E11: mutacje miary pnpm czekaj (koniec procesu, wzorzec, pojawienie się pliku, limit, kod wyjścia, domyślny limit) i podsumowania e2e (niestabilny, ponowienia, werdykt z kodem); każda ma dać czerwień, równoważna ma przejść",
+ "testy": [
+  "tools/czekaj/test/czekaj.test.ts",
+  "tools/czekaj/test/e2e.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "proces zawsze skończony",
+   "plik": "tools/czekaj/src/wait.ts",
+   "tekst": "if (!probe.alive(o.target.pid)) return",
+   "zamiana": "if (probe.alive(o.target.pid) || true) return"
+  },
+  {
+   "nazwa": "wzorzec pominięty",
+   "plik": "tools/czekaj/src/wait.ts",
+   "tekst": "if (o.pattern && f && o.pattern.test(f.text))",
+   "zamiana": "if (o.pattern && f && false)"
+  },
+  {
+   "nazwa": "pojawienie się pliku pominięte",
+   "plik": "tools/czekaj/src/wait.ts",
+   "tekst": "if (!existed) return",
+   "zamiana": "if (false) return"
+  },
+  {
+   "nazwa": "limit trzy razy dłuższy",
+   "plik": "tools/czekaj/src/wait.ts",
+   "tekst": "if (elapsed() >= o.limitS) return",
+   "zamiana": "if (elapsed() >= o.limitS * 3) return"
+  },
+  {
+   "nazwa": "kod 0 po limicie",
+   "plik": "tools/czekaj/src/czekaj.ts",
+   "tekst": "outcome.kind === \"limit\" ? EXIT_LIMIT : EXIT_OK",
+   "zamiana": "EXIT_OK"
+  },
+  {
+   "nazwa": "limit 600 jak wywołanie Basha",
+   "plik": "tools/czekaj/src/wait.ts",
+   "tekst": "export const LIMIT_DEFAULT_S = 590;",
+   "zamiana": "export const LIMIT_DEFAULT_S = 600;"
+  },
+  {
+   "nazwa": "niestabilny jako zielony",
+   "plik": "tools/czekaj/src/e2e.ts",
+   "tekst": "else if (t.status === \"flaky\") acc.flaky++;",
+   "zamiana": "else if (t.status === \"flaky\") acc.passed++;"
+  },
+  {
+   "nazwa": "ponowienia liczone z pierwszą próbą",
+   "plik": "tools/czekaj/src/e2e.ts",
+   "tekst": "acc.retries += Math.max(0, t.results.length - 1);",
+   "zamiana": "acc.retries += t.results.length;"
+  },
+  {
+   "nazwa": "werdykt bez kodu Playwrighta",
+   "plik": "tools/czekaj/src/e2e.ts",
+   "tekst": "const green = s.exitCode === 0 && red === 0",
+   "zamiana": "const green = red === 0"
+  },
+  {
+   "nazwa": "równoważna: krok odpytania 200 ms",
+   "plik": "tools/czekaj/src/wait.ts",
+   "tekst": "probe: Probe = systemProbe, stepMs = 250)",
+   "zamiana": "probe: Probe = systemProbe, stepMs = 200)",
+   "oczekiwanie": "przechodzi"
+  }
+ ]
+}

@@ -178,6 +178,8 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.0)
 
+  tools/adr: {}
+
   tools/animations:
     devDependencies:
       '@types/three':
@@ -222,6 +224,8 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  tools/czekaj: {}
+
   tools/dowod: {}
 
   tools/gates: {}
@@ -252,6 +256,8 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  tools/map-przelicz: {}
+
   tools/map-refresh:
     devDependencies:
       typescript:
@@ -270,6 +276,8 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  tools/narzedzia: {}
+
   tools/orto: {}
 
   tools/osm-import:
@@ -286,11 +294,15 @@ importers:
 
   tools/review-probes: {}
 
+  tools/seki-cache: {}
+
   tools/shots:
     devDependencies:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+
+  tools/sonda: {}
 
   tools/test-related:
     devDependencies:
@@ -309,6 +321,8 @@ importers:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+
+  tools/wt-start: {}
 
 packages:
 
