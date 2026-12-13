@@ -85,3 +85,41 @@ describe("Tessen's units on calls in the save (v58 to v59, ADR-0116 stage 5b)", 
     expect(errorOf({ ...POLICE, units: [UNIT, UNIT] })).toBe("police units beats");
   });
 });
+
+describe("a patrol car's crew at its doors in the save (v59 to v60, ADR-0116 stage 5b2)", () => {
+  const ACTS = [
+    { key: "security:3@51210", right: false, kind: "exit" as const, t: 1.12 },
+    { key: "security:4@51210", right: true, kind: "enter" as const, t: 1.4, walk: [2589.7, 302.4] as const },
+  ];
+  const WITH: PoliceSnapshot = { calls: [], units: [{ ...UNIT, acts: ACTS }] };
+
+  it("is schema v60 or later", () => {
+    expect(SAVE_SCHEMA_VERSION).toBeGreaterThanOrEqual(60);
+  });
+
+  it("a v59 save changes only the version: none of a crew was in a clip (it got out and in at once)", () => {
+    const old = { version: 59, tick: 5, entities: [], police: POLICE };
+    expect(MIGRATIONS[59]!(old)).toEqual({ ...old, version: 60 });
+    const loaded = decodeSave("v59", wrap({ ...snapshot({ police: POLICE }), version: 59 }));
+    expect(loaded.version).toBe(SAVE_SCHEMA_VERSION);
+    expect(loaded.police?.units[0]?.acts).toBeUndefined();
+  });
+
+  it("keeps them through the codec: who, by which door, the clip, its time and the spot still to step onto", () => {
+    const police = JSON.parse(JSON.stringify(WITH)) as PoliceSnapshot;
+    expect(decodeSave("slot", encodeSave(snapshot({ police }))).police).toEqual(police);
+  });
+
+  it("refuses what cannot be: one not of the crew, twice, a clip unknown, no side, no time, a spot to step onto getting out", () => {
+    const unit = (acts: unknown) => ({ calls: [], units: [{ ...UNIT, acts }] });
+    expect(errorOf(WITH)).toBeNull();
+    expect(errorOf(unit({}))).toBe("police unit acts");
+    expect(errorOf(unit([{ ...ACTS[0], key: "security:9@1" }]))).toBe("police unit act");
+    expect(errorOf(unit([ACTS[0], ACTS[0]]))).toBe("police unit acts keys");
+    expect(errorOf(unit([{ ...ACTS[0], kind: "dance" }]))).toBe("police unit act");
+    expect(errorOf(unit([{ ...ACTS[0], right: undefined }]))).toBe("police unit act");
+    expect(errorOf(unit([{ ...ACTS[0], t: Number.NaN }]))).toBe("police unit act");
+    expect(errorOf(unit([{ ...ACTS[0], walk: [1, 2] }]))).toBe("police unit act walk");
+    expect(errorOf(unit([{ ...ACTS[1], walk: [1] }]))).toBe("police unit act walk");
+  });
+});

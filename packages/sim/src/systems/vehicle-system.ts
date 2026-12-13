@@ -6,6 +6,7 @@ import { type CarState, forwardSpeed } from "../world/vehicle/state";
 import { carOn } from "../world/vehicle/spawn";
 import { type CarActState, type CarArrival, HELD, JACK_WAIT, beforeClip, doorTarget, onTheWay, seatInWorld, startAct, stepAct, stepDoor } from "../world/vehicle/car-act";
 import { approachPath, doorFacing, exitSpot, stepApproach } from "../world/vehicle/door-approach";
+import { crewDoors } from "../world/police-crew";
 import { DRIVER_ID_BASE, ejectDriver, pullDriver, stepEjectedDrivers } from "../world/vehicle/ejected-driver";
 import { stepStruckBodies } from "../world/vehicle/struck";
 import { bumpyGround, lyingNear, runOverLying } from "../world/vehicle/run-over";
@@ -406,8 +407,10 @@ export const createVehicleSystem = (): System => {
           const act = ctx.session.carAct;
           if (player.seated !== undefined) player.carPose = { act: act ? act.kind : horn ? "horn" : "drive", t: act ? act.t : horn ? hornTime : seatTime, yaw: attitude(e.car.q).yaw, seat: seatInWorld(e.car), floor: floorOf(e) };
         }
-        // The driver's door up while she gets in or out of it, down after (the picture only).
-        stepDoor(e.car, doorTarget(e.id === ctx.session.driving ? ctx.session.carAct : null), ctx.dt);
+        // The driver's door up while she gets in or out of it, down after (the picture only); a patrol car's both, by its crew's clips (ADR-0116 stage 5b2).
+        const crew = e.police ? crewDoors(e.police) : null;
+        stepDoor(e.car, crew ? crew[0] : doorTarget(e.id === ctx.session.driving ? ctx.session.carAct : null), ctx.dt);
+        if (crew) stepDoor(e.car, crew[1], ctx.dt, true);
       }
     },
   };

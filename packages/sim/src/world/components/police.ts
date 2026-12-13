@@ -1,4 +1,5 @@
 import type { DriveInput, EntityId, PoliceStageName, Vec3 } from "@seki/core";
+import type { CarActState } from "../vehicle/car-act";
 
 /*
  * The component of a patrol car of Tessen's on a call (ADR-0116 §4, stages 5a and 5b) and the way it drives:
@@ -50,4 +51,16 @@ export interface PoliceUnit {
   input: DriveInput;
   /** The keys of its crew out of the car (`security:<n>@<since>`, G-202), the heat's reinforcements while out. */
   crew: string[];
+  /** Its crew at the car's doors, getting out or in (stage 5b2, v60). */
+  acts: CrewAct[];
+}
+
+/**
+ * A crew member at its car's door (ADR-0116 stage 5b2): its key, its side (`right` the other seat's
+ * door, the driver's the left) and the clip of getting out or in played as hers is (`car-act.ts`).
+ */
+export interface CrewAct {
+  readonly key: string;
+  readonly right: boolean;
+  readonly act: CarActState;
 }
