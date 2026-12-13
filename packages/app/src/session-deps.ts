@@ -39,6 +39,8 @@ export interface SessionTiles {
    * reader off the player's ring takes it before it brings them in (a page of the GPS route, a load, a metro stop).
    */
   holdAt(at: TilesAt | { readonly chunks: readonly string[] }): () => void;
+  /** The tiles in memory, content and the traffic's layers (the debug API's `tiles`, ADR-0115 B3c8d3); fakes may leave it out. */
+  inMemory?(): { readonly content: readonly string[]; readonly traffic: readonly string[] };
 }
 
 /** Ports and hosts of a game session; the browser fills them in `main.tsx`, tests with fakes. */
