@@ -3191,9 +3191,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1266 Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
 - Ważność: S4 · Zasięg: auta przy czołowym albo skośnym uderzeniu w stopień terenu wyższy niż zderzak (2 m), także na main
 - Opis: Z G-1235 r3 (sonda lica v1668): dach i górna bryła stojącego auta nie są punktami kontaktu nadwozia, więc przy uderzeniu czołowym w stopień 2 m (skos albo hatchback prosto) wchodzą w lico na 0,17-0,26 m przez chwilę, na main i po E4. Kandydat do kontaktu górnej bryły z licem w ADR kontaktu nadwozia.
-- Status: zgłoszone
+- Status: w naprawie (gałąź fix/g1266-dach-w-licu, 13.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda lica v1668 (stopień 2 m, v 15-35 m/s, skos 0-0,3): narożniki dachu w licu najwyżej 5 cm
+- g1266 (13.12): przyczyna: groundContacts pytał dach tylko przy up.y < UPRIGHT, auto na kołach pochylone nosem w dół przy uderzeniu w stopień wsuwało narożniki dachu w lico. Dach jest kontaktem w każdej pozie; dach auta na kołach widzi grunt z wysokości podłogi (seenLower), bo z własnej brał pokład do 0,5 m nad autem za grunt (driveHeightAt STEP). Sonda lica 2 m (7 modeli, 15-35 m/s, skos -0,3..0,3, gaz 0 i 1, 420 przebiegów): dach > 5 cm 309 -> 0, najgłębiej 0,310 -> 0,001 m; stopnie 1,5 i 3 m: 0,256 i 0,310 -> 0,029 i 0,001 m. car:probe all wobec main: 0 zmian co do bitu z 13 768. Koszt: znaczniki meeting raz na poziom, jezdnia -11% wobec main. Poza zakresem: przód nadwozia między podłogą a dachem przy stopniu 1-1,5 m wchodzi w lico do 0,17-0,23 m (też na main), do osobnego zgłoszenia.
 
 ### G-1272 Drugi wybór atCap (same rzędy podłogi) bez testu i sondy
 - Ważność: S4 · Zasięg: obrót na koła, gdy żadne miejsce nie ma całej podłogi wolnej (pole bloczków G-1209 r2)
