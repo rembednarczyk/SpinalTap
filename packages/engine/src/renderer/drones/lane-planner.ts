@@ -1,6 +1,7 @@
 import type { EntityId, ViewDescriptor, Vec3 } from "@seki/core";
 import { type SceneryCatalog, type SceneryTier, groundY, surfaceY } from "@seki/sim";
 import { LUBLIN_CHUNKS, type LublinChunkData, tilesLeftCheck } from "@seki/sim/lublin";
+import { pointHeld } from "../mapcity/map-reach";
 import { type DroneLane, type DroneWorld, droneLaneSteps } from "./drone-lanes";
 import { type DroneParts, droneParts, streetAxes } from "./drone-world";
 import { type PatrolWorld, patrolLaneSteps } from "./patrol-lanes";
@@ -91,6 +92,14 @@ export class LanePlanner {
     }
   });
 
+  /**
+   * The ground under a lane's point (B3c8d, v1706): Lublin's where the content round it is in (`pointHeld`), else none,
+   * as off the map. A street of a far chunk runs on past the rings into a chunk whose tile is in only as one the ring's
+   * content reads, without the tiles its own ground reads (from W-3's bridge, a Podzamcze street into ground that reads
+   * Grodzka's `2_-1`). The lane's samples there are off it over the whole city too, so the lanes are the city's (test).
+   */
+  private readonly ground = (x: number, z: number): number | null => (this.deps.groundAt ? this.deps.groundAt(x, z) : pointHeld(x, z) ? groundY(x, z) : null);
+
   constructor(private readonly deps: LanePlannerDeps) {
     this.now = deps.now ?? (() => performance.now());
   }
@@ -138,7 +147,7 @@ export class LanePlanner {
     if (far.length === 0) return null;
     const canyon = yield* this.canyonSteps(far);
     const { catalog } = this.deps.held;
-    const groundAt = this.deps.groundAt ?? groundY;
+    const groundAt = this.ground;
     // The far ring's buildings and surfaces and the near ring's furniture, by chunk in the table's order, under their ids.
     const items: Item[] = [];
     const ids: EntityId[] = [];
@@ -166,7 +175,7 @@ export class LanePlanner {
       buildings.push(...p.buildings);
       roads.push(...p.roads);
     }
-    const world: DroneWorld = { axes: streetAxes(this.data(far)), roads, buildings, groundAt: this.deps.groundAt ?? groundY };
+    const world: DroneWorld = { axes: streetAxes(this.data(far)), roads, buildings, groundAt: this.ground };
     const lanes = yield* droneLaneSteps(world);
     return (this.canyon = { key, world, lanes });
   }

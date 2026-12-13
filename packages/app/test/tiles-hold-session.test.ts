@@ -117,6 +117,33 @@ describe("the game letting go of the tiles it left, its readers off the ring hol
     expect(reads).toEqual([]);
   });
 
+  it("plans the drones over the far ring at W-3's bridge without a read of a tile left, the lanes those over the whole city (v1706)", async () => {
+    const { s, stream, held, reads } = await overStart();
+    const sync = (s as unknown as { loop: { deps: { renderSync: { scenerySlots(): readonly string[] } } } }).loop.deps.renderSync;
+    // From the start to Tessen's W-3 on the bridge: a Podzamcze street of the far ring runs on into ground that reads
+    // Grodzka's `2_-1`, which left with the start's tiles; `2_0` stays as a tile the ring's content reads.
+    const W3 = { x: 2460.2, z: 422.5 };
+    await stream.bring(W3);
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = { x: W3.x, y: -26.75, z: W3.z };
+    await frames(s, () => false, 40);
+    expect([held.registry.has("2_0"), held.registry.has("2_-1")]).toEqual([true, false]);
+    const { LanePlanner } = await import("../../engine/src/renderer/drones/lane-planner");
+    const { WORLD_SCENERY_CATALOG } = await import("@seki/sim");
+    const far = WORLD_SCENERY_CATALOG.chunks().map((c) => c.id).filter((c) => sync.scenerySlots().includes(`${c}|far`));
+    expect(far.filter((c) => !held.registry.holdsChunk(c))).toEqual([]);
+    const ring = { catalog: WORLD_SCENERY_CATALOG, version: 1, chunks: (t: string) => (t === "far" ? far : []) };
+    const planner = new LanePlanner({ held: ring, now: () => 0 });
+    planner.run(Number.POSITIVE_INFINITY);
+    expect(planner.plan!.droneLanes.length).toBeGreaterThan(0);
+    expect(reads).toEqual([]);
+    // The lanes are those a planner over the whole city plans over the same ring.
+    await stream.bring(START);
+    const whole = new LanePlanner({ held: ring, now: () => 0 });
+    whole.run(Number.POSITIVE_INFINITY);
+    expect([planner.plan!.droneLanes, planner.plan!.patrolLanes]).toEqual([whole.plan!.droneLanes, whole.plan!.patrolLanes]);
+  });
+
   it("rides the metro from Podzamcze to the quay, the frames at the kiosk letting go of what they left", async () => {
     const { s, ui, stream, reads, held, holds } = await overStart();
     const machine = METRO_STATIONS.find((m) => m.id === "targ")!.entrances[0]!;
