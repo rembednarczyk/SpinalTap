@@ -17,11 +17,10 @@ import * as frame from "../../packages/sim/src/world/vehicle/frame.ts";
 import * as state from "../../packages/sim/src/world/vehicle/state.ts";
 import type { CarState } from "../../packages/sim/src/world/vehicle/state.ts";
 import * as step from "../../packages/sim/src/world/vehicle/step.ts";
-import type { CarGround } from "../../packages/sim/src/world/vehicle/suspension.ts";
 import { driveGround } from "../../packages/sim/src/world/vehicle/world-car.ts";
 import { carAt, run, teleportPlayer } from "../../packages/sim/test/helpers.ts";
 import { DT, FLAT, axes, startCar, stateHash } from "../car-probes/src/family.ts";
-import type { SimModules } from "../car-probes/src/sim-modules.ts";
+import type { CarGround, SimModules } from "../car-probes/src/sim-modules.ts";
 import { plain } from "./src/json.ts";
 
 export { EMPTY_INPUT, Simulation, ground, hm, SIM_HZ };
