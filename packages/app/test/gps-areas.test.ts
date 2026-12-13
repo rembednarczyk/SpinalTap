@@ -10,7 +10,8 @@ import { buildWalkGrid, pagedWalkGrid } from "../src/gps/walk-pages";
  * lazily by the floods): a search that finds no way labels every cell its start reaches, and the next one from a
  * cell of that area to a goal off it ends without flooding it again. Before, a goal with no way on foot (the docks)
  * flooded the start's side of the river again every 4 m the player walked. The routes stay those of the grid painted
- * whole.
+ * whole. The city's grid has the areas the map's import labelled (B3c7b, `walk-areas.test.ts`): without them, the first
+ * search floods.
  */
 
 const START = { x: PLAYER_SPAWN.position.x, z: PLAYER_SPAWN.position.z };
@@ -35,8 +36,11 @@ const toy = (w: number, h: number, blocked: (c: number, r: number) => boolean, w
 };
 
 describe("the walking grid's areas a flood labelled (ADR-0115 B3c7, G-1117)", () => {
-  it("floods the start's side once on a march of 40 m towards the docks, where no way leads on foot", () => {
-    const { grid, needs } = counting(pagedWalkGrid());
+  it.each([
+    ["once, without the import's areas", null, [0]],
+    ["never, with the import's areas", undefined, []],
+  ] as const)("floods the start's side %s on a march of 40 m towards the docks, where no way leads on foot", (_, table, floods0) => {
+    const { grid, needs } = counting(pagedWalkGrid(undefined, undefined, table));
     const track = createGpsTracker(() => grid);
     const [dx, dz] = [DOCKS.x - START.x, DOCKS.z - START.z];
     const len = Math.hypot(dx, dz);
@@ -46,8 +50,8 @@ describe("the walking grid's areas a flood labelled (ADR-0115 B3c7, G-1117)", ()
       expect(track({ x: START.x + (dx * m) / len, z: START.z + (dz * m) / len }, { ...DOCKS, to: "waypoint" })).toBeNull();
       if (needs() - before > FLOOD) floods.push(m);
     }
-    // Searched again every 4 m: at once from the area the first flood labelled.
-    expect(floods).toEqual([0]);
+    // Searched again every 4 m: at once from the area the first flood, or the import, labelled.
+    expect(floods).toEqual(floods0);
   });
 
   it("leads, after the flood, as over the grid painted whole: nowhere across the river, the same ways on either side", () => {

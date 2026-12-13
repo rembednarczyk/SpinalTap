@@ -3285,6 +3285,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: wał 0,8x2 w alejce między ścianami, 4 modele: auto stoi na kołach w 14 s, żaden róg w bryle po obrocie
 
+### G-1277 Start gry bez ponowienia ani ekranu błędu, gdy openMapTiles odrzuci: pusta strona
+- Ważność: S3 · Zasięg: przeglądarka, start gry, gdy dowolne żądanie kafli mapy przy rozruchu się nie powiedzie (sieć, serwer, limit czasu)
+- Opis: Z v1706 i v1706b (13.12): await najwyższego poziomu w packages/app/src/boot.ts czeka na openMapTiles (packages/sim/src/content/lublin/tiles.ts:68-73, ok. 41 plików, 4,2 MB); pierwsze odrzucenie zatrzymuje rozruch bez ponowienia i bez komunikatu, gracz widzi pustą stronę. Było przed B3c8d; limit czasu żądania z B3c8d (#1706) dokłada ścieżkę przez wolne łącze. W grze (po starcie) są ponowienia z odstępem i ekran z przyciskiem ponowienia.
+- Status: zgłoszone
+- Pakiet właściciela: app (packages/app/src/boot.ts)
+- Test przyjęcia: rozruch z portem, którego pierwsze żądanie pada raz: gra startuje po ponowieniu; port stale niedostępny: ekran błędu z przyciskiem ponowienia zamiast pustej strony
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
