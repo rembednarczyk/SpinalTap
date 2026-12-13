@@ -3317,6 +3317,41 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: auto z kierowcą bez pedałów puszczone z 0,6 m/s na płaskim staje (v < 0,05 m/s) w czasie i drodze oporu Coulomba (ok. 5 s, ok. 1,5 m)
 
+### G-1282 Stojąca załoga radiowozu przy heacie 0 blokuje zerowanie watch.sent: numeracja posiłków rośnie w czasie wezwania
+- Ważność: S4 · Zasięg: sim, policja: crime-system.ts:420, heat 0 ze stojącą załogą radiowozu (left.every), numeracja posiłków G-179
+- Opis: Źródło: weryfikacja v1709b (13.12). Przy heacie 0 stojąca załoga radiowozu sprawia, że warunek left.every nie przechodzi i watch.sent nie jest zerowane; numeracja posiłków (G-179) rośnie dalej w czasie wezwania.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/systems/crime-system.ts:420)
+- Test przyjęcia: heat 0 ze stojącą załogą radiowozu: watch.sent zerowane, numeracja posiłków zaczyna się od początku przy następnym wezwaniu
+
+### G-1283 Test Hebi sprawdza tylko próbę posiłku, nie wejście posiłku do gry
+- Ważność: S4 · Zasięg: QA, policja: packages/sim/test/police-crew*.test.ts, posiłek Hebi (koło Grafy bez wejścia poza wzrokiem graczki)
+- Opis: Źródło: weryfikacja v1709b (13.12). Test Hebi sprawdza tylko próbę posiłku (watch.reinforce > 0), nie wejście posiłku Hebi do gry; brak pokrycia koła Grafy bez wejścia poza wzrokiem graczki.
+- Status: zgłoszone
+- Pakiet właściciela: qa (packages/sim/test/police-crew*.test.ts)
+- Test przyjęcia: test Hebi: posiłek faktycznie wchodzi do gry poza wzrokiem graczki, także w kole Grafy
+
+### G-1284 car:probe bez rodziny z wąskim przejściem: gałąź alongFace wzdłuż auta poza pomiarem rutynowym
+- Ważność: S4 · Zasięg: QA, auta: car:probe, wąskie przejścia (szczelina, słupki, szczelina na stopniu)
+- Opis: Źródło: v1711 (13.12). car:probe nie ma rodziny z wąskim przejściem (szczelina, słupki, szczelina na stopniu); gałąź alongFace wzdłuż auta nie wchodzi do pomiaru rutynowego.
+- Status: zgłoszone
+- Pakiet właściciela: qa (car:probe)
+- Test przyjęcia: car:probe ma rodzinę wąskiego przejścia pokrywającą alongFace; pomiar rutynowy ją uruchamia
+
+### G-1285 Przejście węższe od auta o 2 mm między słupkami 0,05-0,1 m: auto przejeżdża (do decyzji, czy tolerancja)
+- Ważność: S4 · Zasięg: sim, auta: przejście o 2 mm (1 mm na bok) węższe od auta między słupkami 0,05-0,1 m; main 14 przypadków, po G-1265 16 na ok. 772
+- Opis: Źródło: v1711 (13.12). Auto przejeżdża przez przejście węższe o 2 mm (1 mm na bok) między słupkami 0,05-0,1 m: na main 14 przypadków, po G-1265 16 na ok. 772. Do decyzji, czy to tolerancja.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle)
+- Test przyjęcia: decyzja: tolerancja 1 mm na bok opisana w ADR-0120, albo auto nie przejeżdża przez przejście węższe o 2 mm
+
+### G-1286 ADR-0120 D3 nie opisuje przypadku up = Infinity (twarz od nieba)
+- Ważność: S4 · Zasięg: docs/ADR: ADR-0120 D3, twarz od nieba po G-1265 daje wyjście wzdłuż auta zamiast null; rodzina roof bez zmian
+- Opis: Źródło: v1711 (13.12). ADR-0120 D3 nie opisuje przypadku up = Infinity (twarz od nieba), który po G-1265 daje wyjście wzdłuż auta zamiast null; rodzina roof bez zmian.
+- Status: zgłoszone
+- Pakiet właściciela: architekt (docs/adr/0120)
+- Test przyjęcia: ADR-0120 D3 opisuje przypadek up = Infinity i jego wynik
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
