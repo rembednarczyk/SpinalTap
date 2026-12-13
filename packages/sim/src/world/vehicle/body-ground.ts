@@ -399,14 +399,30 @@ const alongFace = (car: CarState, g: CarGround, cs: readonly Contact[]): Contact
 };
 
 /**
+ * A point's slide `slide` along the ground (normal `n`) less its part the way its wheels drive it
+ * (`along`, crawling on, G-1267): its floor slides on what it bears on that way only. Across it, or
+ * back against it (down a slope its wheels do not climb, its handbrake off), it scrapes as before:
+ * set across a 15% slope on blocks, unscraped every way, it slid 0.8-2.2 m down it on its floor.
+ */
+const freed = (slide: V3, along: V3 | null, n: V3): V3 => {
+  const on = along && sub(along, scale(n, dot(along, n)));
+  // Head on into a face (its way along the face's normal): no way along it to free.
+  if (!on || length(on) < 1e-6) return slide;
+  const way = normalize(on);
+  const k = dot(slide, way);
+  return k > 0 ? sub(slide, scale(way, k)) : slide;
+};
+
+/**
  * Each point of the body under the ground (seen from it, as a wheel's mount sees it): out on the
  * ground's plane and its speed into the ground taken out (`pushOut`), then, up to `SCRAPE` of that,
  * its slide along it. A point and its mirror across the body (left and right) go out together, as
  * one contact of the body's edge (G-1227: Box2D's two-point manifold and its block solver): solved
  * one after the other from the left, the first took the impulse of both and rolled the car onto its
  * side over a dip alike under both its sides. The mirror within `SLOP` over the ground goes with it.
+ * Crawling on (`crawls`, G-1267), its slide the way its wheels drive it (`along`) is not scraped.
  */
-export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h: number): void => {
+export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h: number, along: V3 | null = null): void => {
   const body = answer(car, spec);
   const frame = frameOf(car.model, spec);
   const levels = toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT ? [frame.floor, frame.roof] : [frame.floor];
@@ -422,7 +438,7 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h
   const scrape = (cs: readonly Contact[], jn: readonly number[]): void => {
     const sliding = cs.flatMap((c, i) => {
       const vp = add(car.vel, cross(car.ang, c.r));
-      const slide = sub(vp, scale(c.n, dot(vp, c.n)));
+      const slide = freed(sub(vp, scale(c.n, dot(vp, c.n))), along, c.n);
       const s = length(slide);
       return jn[i]! > 0 && s >= 1e-6 ? [{ r: c.r, d: scale(slide, -1 / s), s, cap: SCRAPE * jn[i]! }] : [];
     });
