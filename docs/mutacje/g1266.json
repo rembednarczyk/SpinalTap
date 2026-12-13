@@ -1,0 +1,53 @@
+{
+ "opis": "G-1266: dach auta na kołach jako kontakt nadwozia, widziany z wysokości podłogi, czytany poza obrysem podłogi (body-ground.ts groundContacts, car-ground.ts seenLower)",
+ "testy": [
+  "packages/sim/test/vehicle-soft-contact.test.ts",
+  "packages/sim/test/vehicle-righting.test.ts",
+  "packages/sim/test/vehicle-high-centred.test.ts",
+  "packages/sim/test/vehicle-bank.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "dach tylko na boku i dachu (main)",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "  for (const level of [frame.floor, frame.roof]) {\n",
+   "zamiana": "  for (const level of toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT ? [frame.floor, frame.roof] : [frame.floor]) {\n",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach od pochylenia 0,9",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "  for (const level of [frame.floor, frame.roof]) {\n",
+   "zamiana": "  for (const level of toWorld(car.q, v3(0, 1, 0)).y < 0.9 ? [frame.floor, frame.roof] : [frame.floor]) {\n",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach widzi grunt ze swojej wysokości (pokład nad autem)",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "    seen = upright ? seenLower(g, (frame.y[1] - frame.y[0]) * plumb.y) : g;\n",
+   "zamiana": "    seen = g;\n",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "seenLower bez obniżenia",
+   "plik": "packages/sim/src/world/vehicle/car-ground.ts",
+   "tekst": "    heightAt: (x, z, from = Infinity) => g.heightAt(x, z, from - drop),\n",
+   "zamiana": "    heightAt: (x, z, from = Infinity) => g.heightAt(x, z, from),\n",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach auta na kołach nigdy nie czytany (over zawsze)",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "      if ((upright && group.every(over)) || group.every(clear)) continue;\n",
+   "zamiana": "      if (upright || group.every(clear)) continue;\n",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "próg pominięcia dachu INSIDE zamiast SLOP (dach do 5,0 cm w licu, w granicy testu)",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "Math.abs(lean * plumb.z)) <= SLOP) continue;\n",
+   "zamiana": "Math.abs(lean * plumb.z)) <= INSIDE) continue;\n",
+   "oczekiwanie": "przechodzi"
+  }
+ ]
+}
