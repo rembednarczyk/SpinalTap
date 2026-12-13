@@ -1,6 +1,6 @@
 import type { EntityId, ViewDescriptor, Vec3 } from "@seki/core";
 import { type SceneryCatalog, type SceneryTier, groundY, surfaceY } from "@seki/sim";
-import { LUBLIN_CHUNKS, type LublinChunkData, tilesLeftCheck } from "@seki/sim/lublin";
+import { LUBLIN_CHUNKS, type LublinChunkData, mapTilesEntered, tilesLeftCheck } from "@seki/sim/lublin";
 import { pointHeld } from "../mapcity/map-reach";
 import { type DroneLane, type DroneWorld, droneLaneSteps } from "./drone-lanes";
 import { type DroneParts, droneParts, streetAxes } from "./drone-world";
@@ -37,12 +37,15 @@ export interface LanePlannerDeps {
 }
 
 type Item = { readonly view: ViewDescriptor; readonly at: Vec3 };
+/** Whether a plan sampled ground whose content was not in (`pointHeld`): planned again once a tile comes in. */
+type Short = { missed: boolean };
 
 /** The drones' lanes kept while the far ring stays (the patrols' plan again with the near one). */
 interface Canyon {
   readonly key: string;
   readonly world: DroneWorld;
   readonly lanes: readonly DroneLane[];
+  readonly short: Short;
 }
 
 let lublin: ReadonlyMap<string, LublinChunkData> | null = null;
@@ -70,7 +73,11 @@ export class LanePlanner {
   /** The chunks of each ring the plan or the job on its way is for. */
   private wanted = "";
   /** The last plan with chunks held, by them: a new game clears the renderer and holds the same chunks again. */
-  private kept: { readonly key: string; readonly plan: LanePlan } | null = null;
+  private kept: { readonly key: string; readonly plan: LanePlan; readonly short: Short } | null = null;
+  /** Whether the plan of the rings held, or the job on its way, sampled ground without its content. */
+  private short: Short = { missed: false };
+  /** The map tiles in when the plans last looked (`mapTilesEntered`). */
+  private tilesSeen = mapTilesEntered();
   private canyon: Canyon | null = null;
   private readonly parts = new Map<string, DroneParts>();
   private readonly now: () => number;
@@ -97,8 +104,18 @@ export class LanePlanner {
    * as off the map. A street of a far chunk runs on past the rings into a chunk whose tile is in only as one the ring's
    * content reads, without the tiles its own ground reads (from W-3's bridge, a Podzamcze street into ground that reads
    * Grodzka's `2_-1`). The lane's samples there are off it over the whole city too, so the lanes are the city's (test).
+   * A sample without its content marks the plans it is for (`shorts`): the rings may stay while the tile comes in
+   * (G-1278), and those plans are planned again then (`tilesEntered`).
    */
-  private readonly ground = (x: number, z: number): number | null => (this.deps.groundAt ? this.deps.groundAt(x, z) : pointHeld(x, z) ? groundY(x, z) : null);
+  private ground(...shorts: Short[]): (x: number, z: number) => number | null {
+    const { groundAt } = this.deps;
+    if (groundAt) return groundAt;
+    return (x, z) => {
+      if (pointHeld(x, z)) return groundY(x, z);
+      for (const s of shorts) s.missed = true;
+      return null;
+    };
+  }
 
   constructor(private readonly deps: LanePlannerDeps) {
     this.now = deps.now ?? (() => performance.now());
@@ -117,6 +134,7 @@ export class LanePlanner {
   /** Plans again once the chunks held changed, in `slice` ms of the frame (at least a step; endless: at once). */
   run(slice: number): void {
     this.tilesLeft();
+    this.tilesEntered();
     const { held } = this.deps;
     if (held.version !== this.seen) {
       this.seen = held.version;
@@ -125,9 +143,10 @@ export class LanePlanner {
       const key = `${far.join(" ")}|${near.join(" ")}`;
       if (key !== this.wanted) {
         this.wanted = key;
-        const kept = this.kept?.key === key ? this.kept.plan : null;
-        if (kept) this.planned = kept;
-        this.job = kept ? null : this.steps(far, near);
+        const kept = this.kept?.key === key ? this.kept : null;
+        if (kept) this.planned = kept.plan;
+        this.short = kept ? kept.short : { missed: false };
+        this.job = kept ? null : this.steps(far, near, this.short);
       }
     }
     if (!this.job) return;
@@ -136,18 +155,37 @@ export class LanePlanner {
       const r = this.job.next();
       if (r.done) {
         this.planned = r.value;
-        if (r.value) this.kept = { key: this.wanted, plan: r.value };
+        if (r.value) this.kept = { key: this.wanted, plan: r.value, short: this.short };
         this.job = null;
         return;
       }
     } while (this.now() < end);
   }
 
-  private *steps(far: readonly string[], near: readonly string[]): Steps<LanePlan | null> {
+  /**
+   * Lets go of the plans that sampled ground without its content once a map tile came in (G-1278; Observer, GoF, by the
+   * tiles' count, as the blocks of furniture): the canyon, the plan kept, and the plan of the rings held or the job on
+   * its way, planned again though the rings did not change.
+   */
+  private tilesEntered(): void {
+    const tiles = mapTilesEntered();
+    if (tiles === this.tilesSeen) return;
+    this.tilesSeen = tiles;
+    if (this.canyon?.short.missed) this.canyon = null;
+    if (this.kept?.short.missed) this.kept = null;
+    if (this.short.missed) {
+      this.wanted = "";
+      this.seen = -1;
+      this.job = null;
+    }
+  }
+
+  private *steps(far: readonly string[], near: readonly string[], short: Short): Steps<LanePlan | null> {
     if (far.length === 0) return null;
-    const canyon = yield* this.canyonSteps(far);
+    const canyon = yield* this.canyonSteps(far, short);
+    if (canyon.short.missed) short.missed = true;
     const { catalog } = this.deps.held;
-    const groundAt = this.ground;
+    const groundAt = this.ground(short);
     // The far ring's buildings and surfaces and the near ring's furniture, by chunk in the table's order, under their ids.
     const items: Item[] = [];
     const ids: EntityId[] = [];
@@ -161,7 +199,7 @@ export class LanePlanner {
   }
 
   /** The canyon drones' world and lanes over the far ring; those of the last plan when it holds the same chunks. */
-  private *canyonSteps(far: readonly string[]): Steps<Canyon> {
+  private *canyonSteps(far: readonly string[], plan: Short): Steps<Canyon> {
     const key = far.join("|");
     if (this.canyon?.key === key) return this.canyon;
     const buildings: DroneParts["buildings"][number][] = [];
@@ -175,9 +213,10 @@ export class LanePlanner {
       buildings.push(...p.buildings);
       roads.push(...p.roads);
     }
-    const world: DroneWorld = { axes: streetAxes(this.data(far)), roads, buildings, groundAt: this.ground };
+    const short: Short = { missed: false };
+    const world: DroneWorld = { axes: streetAxes(this.data(far)), roads, buildings, groundAt: this.ground(short, plan) };
     const lanes = yield* droneLaneSteps(world);
-    return (this.canyon = { key, world, lanes });
+    return (this.canyon = { key, world, lanes, short });
   }
 
   private data(chunks: readonly string[]): LublinChunkData[] {
