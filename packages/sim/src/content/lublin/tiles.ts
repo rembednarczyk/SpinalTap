@@ -138,6 +138,9 @@ interface At {
   readonly chunks?: readonly string[];
 }
 
+/** What a reader off the ring holds (`MapTileStream.holdAt`): the tiles round a point and of some chunks, or of the chunks alone. */
+export type HoldAt = At | { readonly chunks: readonly string[] };
+
 /**
  * Frames the game waits before it asks again for a tile that did not come (ADR-0115 B3c6d3b, U1 of v1643): the first
  * wait, doubled after each failure in a row (Retry with Exponential Backoff, AWS Architecture Blog and Google SRE,
@@ -150,7 +153,7 @@ export const TILE_RETRY_LIMIT = 4;
 
 /** How a stream treats the tiles it no longer wants. */
 export interface MapTileStreamOptions {
-  /** Lets go of them in `pump` (ADR-0115 B3c8a); off in the game till B3c8d. */
+  /** Lets go of them in `pump` (ADR-0115 B3c8a); on in the game since B3c8d (`boot.ts`). */
   readonly release?: boolean;
 }
 
@@ -175,9 +178,9 @@ interface Backoff {
  * - With every tile in, nothing is missing anywhere: `ready` and `pump` end at once (U2 of v1643).
  *
  * - With `release` (ADR-0115 B3c8a), `pump` lets go of the content tiles the registry no longer wants round the point
- *   (`toLeave`: past the unload radius, read by no tile held), save those a reader holds (`hold`). The game does not
- *   turn it on before its readers off the ring (the GPS route's pages, a save's sleepers, the metro) hold their tiles
- *   and the renderer's caches let go with them (B3c8b–d).
+ *   (`toLeave`: past the unload radius, read by no tile held), save those a reader holds (`hold`, `holdAt`). The game
+ *   turns it on (B3c8d) with its readers off the ring holding what they brought in: a page of the GPS route till it is
+ *   painted, a load's point and sleepers till the save is restored, a metro stop till the ride departs.
  *
  * Patterns: Unreal World Partition's streaming source with its loading and unloading ranges and its "block on slow
  * streaming" (the game holds instead of reading what is not in), Lazy Load (Fowler, PoEAA) per tile, Fail Fast (Shore)
@@ -237,10 +240,12 @@ export class MapTileStream {
 
   /**
    * Asks for the tiles round `at` not in nor on their way, once a frame, a failed one once its wait is over; does not
-   * wait for them. With `release`, lets go first of the tiles no longer wanted round `at` that nothing holds.
+   * wait for them. With `release`, lets go first of the tiles no longer wanted round `at` that nothing holds, unless
+   * `letGo` is false: the game's picture holds while the tiles round the player come in, its rings still round where
+   * she was, and the renderer reads those tiles till the rings move (ADR-0115 B3c8d).
    */
-  pump(at: At): void {
-    if (this.options.release) this.release(at);
+  pump(at: At, letGo = true): void {
+    if (this.options.release && letGo) this.release(at);
     if (this.complete()) return;
     this.frame++;
     this.ask(at, true)?.then(
@@ -269,6 +274,21 @@ export class MapTileStream {
   }
 
   /**
+   * Holds what `bring(at)` brings in till the returned release is called (ADR-0115 B3c8d): the content tiles wanted
+   * round the point (when `at` has one) and those of its chunks, with the traffic's layers the ring wants round the
+   * point next to that content. A reader off the ring takes it before it brings the tiles in, so the next `pump` round
+   * the player does not let them go before it read them (the GPS route's pages, v1657). One count per tile id holds its
+   * content and its layer alike.
+   */
+  holdAt(at: HoldAt): () => void {
+    const { registry, traffic } = this.held;
+    const chunks = registry.tilesOfChunks(at.chunks ?? []);
+    if (!("x" in at)) return this.hold(chunks);
+    const content = [...new Set([...registry.wanted(at.x, at.z), ...chunks])];
+    return this.hold([...new Set([...content, ...traffic.ring.wanted(at.x, at.z, content)])]);
+  }
+
+  /**
    * Lets go of the content tiles in no longer wanted round `at` (`toLeave`) that nothing holds, besides those of its
    * chunks, then of the `traffic` layers the ring no longer wants round it and the content still in or wanted
    * (`TrafficLayers.toLeave`, B3c8b3b) that nothing holds; the content tiles let go.
@@ -284,15 +304,25 @@ export class MapTileStream {
     return out;
   }
 
-  /** Brings in every tile wanted round `at`, asking at once: resolves once all are in, rejects naming the tiles that did not come. */
+  /**
+   * Brings in every tile wanted round `at`, asking at once: resolves once all are in, rejects naming the tiles that did
+   * not come. It holds what it brings till it is done (B3c8d): the frames round the player meanwhile would let go of the
+   * tiles that came first, and with tiles coming one by one it would ask for them again without end (the debug's
+   * `tilesAt`). A reader that reads them later holds them itself (`holdAt`).
+   */
   async bring(at: At): Promise<void> {
-    for (;;) {
-      const asked = this.ask(at, false);
-      if (asked) await asked;
-      else if (this.ready(at)) return;
-      // Asked for by a frame's `pump` and on their way: wait for them, then ask again for any that failed.
-      else if (this.coming.size > 0) await Promise.allSettled([...this.coming]);
-      else throw new Error(`map tiles round (${at.x}, ${at.z}) not loaded: ${this.missing(at).map((id) => `map tile ${id}`).join(", ")}`);
+    const release = this.holdAt(at);
+    try {
+      for (;;) {
+        const asked = this.ask(at, false);
+        if (asked) await asked;
+        else if (this.ready(at)) return;
+        // Asked for by a frame's `pump` and on their way: wait for them, then ask again for any that failed.
+        else if (this.coming.size > 0) await Promise.allSettled([...this.coming]);
+        else throw new Error(`map tiles round (${at.x}, ${at.z}) not loaded: ${this.missing(at).map((id) => `map tile ${id}`).join(", ")}`);
+      }
+    } finally {
+      release();
     }
   }
 

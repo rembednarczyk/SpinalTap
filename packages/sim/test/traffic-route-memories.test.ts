@@ -65,6 +65,16 @@ const fresh = async (net: TrafficLayers) => {
   const { vehiclePlan } = await import("../src/world/traffic");
   return { bends, mayMeet, pointsBox, vehiclePlan };
 };
+
+/** The bodies' module, the lanes and their poses in a graph of their own over the net `net`. */
+const bodiesOver = async (net: TrafficLayers) => {
+  setTrafficSource({ net });
+  vi.resetModules();
+  const { bodiesMeet } = await import("../src/systems/traffic-bodies");
+  const { TRAFFIC_ROUTES } = await import("../src/content/traffic");
+  const { lanePose } = await import("../src/world/traffic");
+  return { bodiesMeet, pose: (route: number, s: number) => lanePose(TRAFFIC_ROUTES[route]!, s) };
+};
 type Memories = Awaited<ReturnType<typeof fresh>>;
 
 /**
@@ -112,5 +122,33 @@ describe("the systems' memories of the routes letting go of a tile (ADR-0115 B3c
     // Back as it was: what the memories gave first.
     for (const id of tiles()) net.enter(id, LAYERS.get(id));
     expect(read(m)).toEqual(before);
+  });
+});
+
+describe("a vehicle's bodies ahead letting go of a route whose tile left (ADR-0115 B3c8d, v1682)", () => {
+  it("reads a sweep again once its route came back with other pieces, as a graph over them from the start", async () => {
+    const car = (CAR = CARS[0]!);
+    const tile = ROWS[car]!.tiles[0]!;
+    const net = new TrafficLayers(INDEX, TABLE, LAYERS);
+    const m = await bodiesOver(net);
+    const other = await bodiesOver(new TrafficLayers(INDEX, TABLE, new Map([...LAYERS, [tile, changed(tile)] as const])));
+    // A place on the car's lane whose stretch 15 m on lies elsewhere once the tile's pieces are a kilometre east.
+    const s0 = Array.from({ length: Math.floor(ROWS[car]!.length / 5) }, (_, k) => k * 5).find((s) =>
+      [0, 5, 10, 15].every((d) => Math.hypot(m.pose(car, s + d).x - other.pose(car, s + d).x, m.pose(car, s + d).z - other.pose(car, s + d).z) > 100),
+    )!;
+    const vehicle = (s: number, aside: number) => {
+      const p = m.pose(car, s);
+      const st = { route: car, index: 0, guest: false, half: { w: 1, l: 2.3 }, s, v: 0, aside, blocked: 0, horn: 0 };
+      return { id: 1, position: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, vehicle: st } as unknown as Parameters<typeof m.bodiesMeet>[0];
+    };
+    // Stepped aside: no stretch of the lanes is asked (`mayMeet`), only the bodies ahead.
+    const [a, b] = [vehicle(s0, 0.5), vehicle(s0 + 10, 0)];
+    const before = m.bodiesMeet(a, 15, b, 0);
+    expect(before).not.toBeNull();
+    net.leave(tile);
+    net.enter(tile, changed(tile));
+    const back = m.bodiesMeet(a, 15, b, 0);
+    expect(back).toEqual(other.bodiesMeet(a, 15, b, 0));
+    expect(back).toBeNull();
   });
 });

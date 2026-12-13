@@ -62,11 +62,20 @@ export class MapCitySlot {
     this.held.spawn(id);
   }
 
-  /** A view goes out of the map city; false when it is not the city's. */
+  /** The views of the map city and those held it drew nothing for: what a clear lets go of. */
+  ids(): EntityId[] {
+    return [...new Set([...(this.city?.ids() ?? []), ...this.held.ids()])];
+  }
+
+  /**
+   * A view goes out of the map city; false when it is not the city's. One the city drew nothing for (an outline of
+   * fewer than three points, a marking of fewer than two) is held all the same and goes too (ADR-0115 B3c8d): else its
+   * chunk stays held past the rings and the drones' planner reads it after its tile left.
+   */
   despawn(id: EntityId): boolean {
-    if (!this.city?.has(id)) return false;
+    const held = this.held.despawn(id);
+    if (!this.city?.has(id)) return held;
     this.city.despawn(id);
-    this.held.despawn(id);
     return true;
   }
 

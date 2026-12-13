@@ -78,10 +78,19 @@ interface Sweep {
   readonly z: number;
   readonly bodies: readonly Body[];
   readonly box: { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number };
+  /** The `era` it was read in. */
+  readonly era: number;
 }
 
 /** Each vehicle's sweep, read again only once it has moved: every vehicle near it reads it in a step. */
 const sweeps = new WeakMap<Vehicle, Sweep>();
+/**
+ * Grows once routes went back to ghosts (ADR-0115 B3c8d, v1682): a sweep of an earlier era is read again, since its
+ * route may have come back with other pieces. A weak map lists no vehicle, so every sweep goes, not those of the routes
+ * that left alone; a route back as it was gives the same bodies.
+ */
+let era = 0;
+const sweepsCheck = routesLeftCheck(() => void era++);
 
 /**
  * A vehicle's bodies along its route, `at` metres ahead of it: where it is, at every `STEP` of its
@@ -94,8 +103,9 @@ const sweeps = new WeakMap<Vehicle, Sweep>();
  */
 const bodiesAhead = (v: Vehicle, to: number): Sweep => {
   const st = v.vehicle;
+  sweepsCheck();
   const known = sweeps.get(v);
-  if (known && known.s === st.s && known.aside === st.aside && known.to === to && known.x === v.position.x && known.z === v.position.z) return known;
+  if (known && known.era === era && known.s === st.s && known.aside === st.aside && known.to === to && known.x === v.position.x && known.z === v.position.z) return known;
   const lane = TRAFFIC_ROUTES[st.route]!;
   const end = Math.min(st.s + to, lane.length);
   const ats: number[] = [];
@@ -121,7 +131,7 @@ const bodiesAhead = (v: Vehicle, to: number): Sweep => {
     box.minZ = Math.min(box.minZ, b.z);
     box.maxZ = Math.max(box.maxZ, b.z);
   }
-  const sweep = { s: st.s, aside: st.aside, to, x: v.position.x, z: v.position.z, bodies: out, box };
+  const sweep = { s: st.s, aside: st.aside, to, x: v.position.x, z: v.position.z, bodies: out, box, era };
   sweeps.set(v, sweep);
   return sweep;
 };
