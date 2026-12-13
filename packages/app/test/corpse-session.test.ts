@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { CORPSE_LOCAL, type Locale } from "@seki/core";
-import { type Entity, clinicPoint, gangerEntity } from "@seki/sim";
+import { CARRY_HOLD_SECONDS, type Entity, SIM_HZ, clinicPoint, gangerEntity } from "@seki/sim";
 import { patchUi } from "@seki/ui";
 import { CITY_BUILD_MS, type Ui, buildCity, frame, setup, steps, teleport } from "./story-helpers";
 
@@ -51,9 +51,22 @@ describe("a corpse in the session (ADR-0119 E1)", () => {
     expect(render.despawns.filter(([id]) => id === guard.id)).toEqual([]);
     expect(render.transforms.get(guard.id)).toMatchObject({ dead: true, unconscious: true });
     steps(session, 1, CROUCH);
-    expect(ui.getState().prompt).toBe("Search the body");
+    expect(ui.getState().prompt).toBe("Search the body (hold: pick up)");
     speak(ui, "pl");
-    expect(ui.getState().prompt).toBe("Przeszukaj ciało");
+    expect(ui.getState().prompt).toBe("Przeszukaj ciało (przytrzymaj: podnieś)");
+  });
+
+  it("the key held 0.4 s on it picks it up with its loot in it, no loot panel (ADR-0119 E3, part 3)", () => {
+    const { session, ui } = street();
+    const guard = guardAt(session, 9050, 0, 1.2);
+    steps(session, 1, CROUCH);
+    shoot(session, guard);
+    steps(session, 1, CROUCH);
+    steps(session, 1, frame({ crouch: true, interact: true, interactHeld: true }));
+    steps(session, Math.round(CARRY_HOLD_SECONDS * SIM_HZ), frame({ crouch: true, interactHeld: true }));
+    expect(session.sim.session.carrying).toBe(guard.id);
+    expect(ui.getState().loot).toBeNull();
+    expect(session.sim.domain.loot.containers.find((c) => c.key === `loot:${guard.key}`)?.body).toBe(guard.key);
   });
 
   it("cleared away by the limit of a fight behind her (ADR-0119 E2), the oldest corpse is despawned", () => {
