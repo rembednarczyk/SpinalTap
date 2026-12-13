@@ -46,7 +46,8 @@ const bagEntity = (ctx: SimContext, id: number, c: LootContainer): Entity => {
  * Bags in the world follow `domain.loot` (ADR-0015): expired containers go (`LootExpired`), and
  * every container lying in a resident chunk has exactly one bag entity, spawned on load, on
  * streaming in, or when it drops. Taken-empty and expired ones lose their entity. Time runs
- * on in unloaded chunks: an expired bag never comes back.
+ * on in unloaded chunks: an expired bag never comes back. A dead enemy's loot in its body has no
+ * bag (ADR-0119 E3): it follows the body, and the body gone, it is a bag (`followBodyLoot`).
  */
 export const lootSystem: System = {
   name: "loot",
