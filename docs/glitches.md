@@ -1100,7 +1100,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer), packages/core (ports)
 
 ### G-483 Sonda ścian przy odkładaniu ciała może trafiać w teren na stoku
-- Status: zgłoszone (7.11, weryfikator #371; tylko z kodu, niezweryfikowane sondą)
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (7.11, weryfikator #371; tylko z kodu, niezweryfikowane sondą)
 - Ważność: S4 · Zasięg: `body-lay.ts` sprawdza ściany na 0,3 m nad korzeniem przez `rayGeometry` po wszystkich bryłach, w tym terenie; na stoku ponad ok. 30% ciało może się obrócić albo przesunąć bez ściany; do sprawdzenia testem na nachylonym terenie
 - Pakiet właściciela: packages/engine (renderer)
 
@@ -1110,7 +1110,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: e2e (QA)
 
 ### G-486 Odłożone ciało może spaść przez niską barierkę bez oparcia
-- Status: zgłoszone (7.11, weryfikator #373; z kodu)
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (7.11, weryfikator #373; z kodu)
 - Ważność: S4 · Zasięg: `blocked` w `carry-system.ts` pomija warunek `foothold` z `blocks`; barierka do 0,45 m nad uskokiem nie zatrzymuje ciała, które może spaść z balkonu
 - Pakiet właściciela: packages/sim
 
@@ -2449,7 +2449,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1065 Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
 - Ważność: S4 · Zasięg: krzewy z noFoothold (#1257): wczytanie zapisu z graczem na krzewie sprzed #1257, możliwe zwłoki zrzucone z ramienia
 - Opis: Weryfikator #1257 (1.12): pushOut działa tylko przy ruchu, więc ciało postawione na krzewie bez prędkości poziomej (teleport, stary zapis) staje w bryle na ziemi; po pierwszym kroku wychodzi (22/22). Bez upadku przez bryłę i zawiśnięcia.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (movement-system pushOut)
 - Test przyjęcia: gracz postawiony w środku krzewu bez ruchu jest po 1 kroku symulacji poza jego bryłą
 - 1.12 (orkiestrator): bez poprawki na razie. pushOut działa tylko w ruchu (movement-system moveAcross); wypychanie także stojących ciał dotyka każdego ciała w każdym kroku (koszt, zmiana zachowania w wielu testach, możliwy złoty hash). Przypadek: tylko zapis sprzed #1257 z graczem na krzewie albo zrzucone ciało; po 1 kroku ciało wychodzi. Koszt poprawki większy niż zysk; wrócić, jeśli pojawi się częstsza ścieżka.
@@ -2717,7 +2717,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1131 Nadwozie przenika wstającego po potrąceniu
 - Ważność: S4 · Zasięg: auto pełznące poniżej 4 m/s na pieszego, który wstaje po potrąceniu (ADR-0118)
 - Opis: Weryfikator rundy 2 potrąceń (#1427, 6.12): wstawanie trwa 1,1 s, a nadwozie potrąca wstającego od nowa dopiero powyżej 4 m/s; poniżej tej prędkości auto może przez to wstawanie zachodzić na postać. Świadoma luka opisana w ADR-0118 („Runda 2 po weryfikacji”).
-- Status: zgłoszone (6.12, weryfikator #1427)
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (6.12, weryfikator #1427)
 - Pakiet właściciela: packages/sim (world-car.ts, strike.ts)
 - Test przyjęcia: test sim: auto 2 m/s na wstającego nie wchodzi nadwoziem w jego koło kolizji; pada na main
 
@@ -2737,25 +2737,25 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1134 Kierunek leżenia po potrąceniu sprzeczny z wleczeniem
 - Ważność: S4 · Zasięg: potrącenia pieszych
 - Opis: rest.yaw z symulacji kładzie głowę wzdłuż ruchu, a ciało ciągnięte za biodra układa się głową do tyłu; ragdoll (#1437) obraca ciało wokół bioder do rest.yaw, więc ślizg wygląda głową naprzód
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim,engine
 
 ### G-1135 Ragdoll potrąconego zamrożony ponad budżet zostaje w pół siedzącej pozie
 - Ważność: S4 · Zasięg: potrącenia, telefon przy 4 i więcej ciałach
 - Opis: Ragdolls.keepBudget zamraża na stałe; ciało zamrożone na masce leży z głową 0,33 m nad jezdnią (żywe 0,08 m) do wstania albo zniknięcia (v1437)
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1136 Koszt promieni ścian ragdolla niezmierzony w scenie
 - Ważność: S4 · Zasięg: wydajność przy wielu potrąceniach
 - Opis: drive.ts probeWalls: ok. 68 promieni na sekundę na ciało, do ok. 400 przy 6 ciałach; koszt pick w prawdziwej scenie niezmierzony (v1437)
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1137 Ragdoll potrąconego: stopy, dłonie i głowa riga do 0,55 m od cząstek przy obrocie w locie
 - Ważność: S4 · Zasięg: potrącenia z obrotem w locie
 - Opis: poseRig (ragdoll/pose-rig.ts) zgina kolano i łokieć tylko w ich płaszczyźnie z obcięciem do zakresu stawu i gubi skręt, więc końce kończyn odchodzą od cząstek do 0,55 m przy spin; test stawów sprawdza tylko węzły riga (v1437 r2)
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1138 Ragdoll postaci poza zasięgiem rysowania nie znika i liczy się do budżetu
@@ -2869,7 +2869,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1170 Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
 - Ważność: S4 · Zasięg: zabici przy ścianie, barierce, krawędzi
 - Opis: E1 ADR-0119: bagPastBody kładzie torbę 0,8 m za ciałem (od strony Seki w chwili śmierci) bez sprawdzenia kolizji, jak G-918; E3 przenosi łup na ciało.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1171 Sortowanie w sim przez localeCompare zależy od ustawień regionalnych
@@ -3004,14 +3004,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1207 Ciało w podziemiu płycej niż ok. 1,8 m pod podłogą, którą widzą jego końce, dostaje cios koła z góry
 - Ważność: S4 · Zasięg: ciała w pomieszczeniach pod ziemią (GroundVault) z płytkim przykryciem; jedyne takie miejsce: przepust W-3 x 2495-2509, z 406-408 (przykrycie 1,6 m)
 - Opis: Z weryfikacji G-1199 (v1558): końce ciała biorą wysokość z sinkHeightAt (podłoga nad ciałem), przycięte do spadku 1,5; przy przykryciu < ok. 1,8 m auto nad ciałem trafia w jego końce, co G-1196 wcześniej blokował. Teoretyczne: w żywej sondzie auto do przepustu nie dojeżdża (bryły), 0 ciosów przed i po.
-- Status: zgłoszone (teoretyczne)
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (teoretyczne)
 - Pakiet właściciela: sim
 - Test przyjęcia: ciało w przepuście W-3, auto nad nim: 0 garbów i ciosów
 
 ### G-1208 Ciało leżące na bryle 0,6-1,2 m nieznanej gruntowi bierze wysokość końców z gruntu pod bryłą
 - Ważność: S4 · Zasięg: ciało na skrzyni, masce, podwyższonym parterze, wystające poza bryłę
 - Opis: Z weryfikacji G-1199 (v1558): końce ciała z sinkHeightAt widzą grunt pod bryłą, nie jej wierzch, więc auto na gruncie obok dostaje cios w końce ciała leżącego na bryle (przed G-1199 nie). Realne tylko, gdy ciało wystaje poza bryłę.
-- Status: zgłoszone (teoretyczne)
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (teoretyczne)
 - Pakiet właściciela: sim
 - Test przyjęcia: ciało na skrzyni 1 m wystające 0,5 m poza nią: auto obok skrzyni nie dostaje ciosu
 
@@ -3046,7 +3046,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1224 Ragdoll bierze wyrzut z ostatniego ciosu części auta zamiast z launchT, więc obrót w locie zaczyna się za wcześnie
 - Ważność: S4 · Zasięg: rzuty z niesieniem skróconym przez ścianę (#1586), obrót ok. 0,1-0,3 s za wcześnie
 - Opis: Z v1586: packages/engine/src/renderer/ragdoll/drive.ts:138 (launchOf) wyznacza wyrzut z ostatniego ciosu części auta, a od #1586 niesienie przyciśnięte do ściany kończy się wcześniej niż ostatni cios; kosmetyka obrotu w locie.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 - Test przyjęcia: test ragdolla: start obrotu w locie równy launchT planu dla rzutu przyciśniętego do ściany
 
@@ -3163,7 +3163,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1248 Punkty toru potrąconego w bryle przy rampie P-1 i w W-3 przy spoczynku poza bryłą
 - Ważność: S4 · Zasięg: rzuty r2 przy rampie P-1 Alchemii (414,-10 a3 50 roof; 414,10 a1 70 i a2 100 somersault), 4 rzuty w W-3 z sondy v1627; także na main
 - Opis: Z G-1216 (#1627) i v1627: 1-3 punkty toru lotu albo ślizgu leżą w bryle, choć spoczynek jest poza nią. Przy rampie P-1 to pewnie okolica G-1221 (stopnie przykrycia rampy). W Alchemii sonda v1627 widzi też 2 wypchnięcia > 0,5 m (miejsca niezapisane). Wszystko zastane na main ce331919.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty 414,-10 a3 50 km/h roof i 414,10 a1 70 / a2 100 somersault oraz 4 rzuty W-3 z sondy scratchpad/v1627: żaden punkt toru w bryle
 - Z G-1221 (#1634): rzuty r2 414,10 a1 70 i a2 100 somersault bez punktów toru w bryle (przyczyna: czoło stopnia przykrycia rampy). Zostaje 414,-10 a3 50 roof (3 punkty, inna przyczyna) i rzuty W-3.
@@ -3171,14 +3171,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1249 Podłoga rzutu pod pomostem mostu bez prześwitu pieszego (2 m) jest ścianą dla leżącego ciała
 - Ważność: S4 · Zasięg: skraje pomostów mostów do 2 m nad terenem, np. most przy W-3 (pas x 2474-2482, z 411-416); innych mostów nie mierzyłem
 - Opis: Z G-1219: strikeWorld.floor bierze ziemię pieszych (GroundField.heightAt z regułą G-062, DECK_HEADROOM 2 m), więc gdzie pomost jest najwyżej 2 m nad terenem, wierzch pomostu jest podłogą rzutu: uskok 1,9-2,1 m w pasie 0,5-0,75 m przy skraju pomostu. Leżące ciało (0,45 m) zmieściłoby się pod pomostem, a zatrzymuje się na pasie jak na ścianie (cios 3-10 m/s).
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut wzdłuż brzegu pod mostem przy W-3 (2499,5;429,0 a3 fender 90 km/h, ziarna 1..3): ślizg przechodzi pod pomostem tam, gdzie prześwit jest większy niż 0,6 m, bez ciosu w pas
 
 ### G-1250 Cios i zabranie prędkości przy zatrzymaniu ślizgu na skarpie (hitSteep) bez testu
 - Ważność: S4 · Zasięg: testy ślizgu potrąconego (strike-bank, strike-slope)
 - Opis: Z v1630: mutacja usuwająca zabieranie prędkości w twarz skarpy w hitSteep przechodzi przez 52 testy strike i run-over. Cios przy zatrzymaniu na skarpie i miejsce spoczynku po nim nie mają testu, więc regresja ryzyka śmierci w takich rzutach przejdzie niezauważona.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut G-1219 (strip 2499,5;429,0 a3 fender 90 km/h): cios przy zatrzymaniu na pasie w zadanym przedziale; mutacja bez zabierania prędkości daje czerwień
 
@@ -3192,28 +3192,28 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1252 Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się na część nietrzymaną, wpada w bryłę i dostaje cios z wypchnięcia
 - Ważność: S4 · Zasięg: wąskie wierzchy (< 0,5 m) z podłogą obok tylko przy części krawędzi, np. krawężnik Zamku (-4,19; 11,05) w narożniku dwóch pryzmatów; inne miejsca niezmierzone
 - Opis: Z G-1222: foothold leżącego ciała (LIES) zależy od punktu próbnego 0,1 m za bokiem wierzchu i od EDGE_MARGIN 0,05 m, więc ten sam wierzch jest podłogą w jednym punkcie, a 0,1-0,2 m dalej nie. Ciało ląduje na trzymanej części, w ślizgu wjeżdża na nietrzymaną, podłoga spada na ziemię pod wierzchem, środek jest w bryle, a wall wypycha go z ciosem: rzut -4,19,11,05 r4 a5 30 km/h wrap s1 (sonda g1222-sillthrows) cios 2,77 m/s, ryzyko 6,03 -> 7,59%; tor w bryle 4/1080 rzutów przy tym krawężniku (2 także na main, na granicy z = 11,15). Rodzina G-1248 i G-1223.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty sondy g1222-sillthrows przy (-4,19; 11,05), ziarna 1..3: zsunięcie z wąskiego wierzchu bez punktu toru w bryle i bez ciosu ze ściany
 
 ### G-1253 Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią z ciosem z wypchnięcia
 - Ważność: S4 · Zasięg: szczeliny 0,05-0,3 m między bryłami tej samej wysokości (np. pary budynków z G-452); układ syntetyczny: 20/180 rzutów przy 0,05 m, 24/180 przy 0,30 m
 - Opis: Z v1638 (G-1222): strikeWorld.floor liczy podłogę w punkcie środka ciała, więc nad szczeliną 5 cm między dwoma podestami 0,6 m daje ziemię; ciało w ślizgu wpada w szczelinę i wall wypycha je z ciosem do ok. 4,8 m/s. Zastane na main 6e62576a, tak samo na HEAD G-1222. Rodzina G-1252.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty przez szczelinę 0,05 m między podestami 0,6 m poza sklepieniem, ziarna 1..3: spoczynek na podeście, bez ciosu ze ściany
 
 ### G-1257 Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - Ważność: S4 · Zasięg: rzuty z drugim lądowaniem po G-1223 (ok. 0,7% rzutów sond przy dachach i krawędziach; np. 65,5,28,4 a7 90 somersault s207)
 - Opis: Z G-1223 (v1645): phaseOf (strike-run.ts:26) wyznacza lot jako t < landT, a landT to pierwsze lądowanie; isLying (run-over.ts:55) też. Renderer (engine/renderer/ragdoll/track.ts, landingOf i roadAt) bierze pierwsze trafienie ground, więc przez 0,3-0,8 s spadania z krawędzi figura leży na drodze opadającej razem z nią. Kontrakt StrikePhase w core.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 - Test przyjęcia: rzut z rejestru G-1223: między oderwaniem od krawędzi a drugim lądowaniem faza i poza lotu
 
 ### G-1258 Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast oderwać się na krawędzi
 - Ważność: S4 · Zasięg: schody i rampy P-1 w Alchemii, rzuty 70-100 km/h, 5/16960 rzutów sondy r2 G-1223 (np. 459,25 a4 100 wrap, 444,25 a4 70 forward)
 - Opis: Z G-1223 (raport autora, v1645 potwierdza zastanie na main d51094e3, plan identyczny): zejście ślizgu w jednym kroku jest mniejsze niż DROP (0,3 m), więc ciało nie odrywa się, ale na próbkę toru schodzi o 0,52-0,72 m, a odcinki toru tną stopnie. Oderwania na wypukłości przy dużej prędkości (v²/r > g) model nie zna.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty 459,25 a4 100 wrap i 444,25 a4 70 forward (sonda r2 G-1223): spadek najwyżej 0,5 m na próbkę toru, bez odcinka toru w bryle
 

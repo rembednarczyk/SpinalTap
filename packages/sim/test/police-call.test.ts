@@ -134,17 +134,29 @@ describe("Tessen's patrol cars on calls (ADR-0116 stage 5a)", () => {
     expect(sim.session.police.calls).toEqual([{ at, kind: "secure", seconds: 60 }]);
   });
 
-  it("the patrol nearest drives there by its driver's controls, through the traffic without a hit, and stops by the kerb (median of seeds 3, 5, 9)", () => {
-    const runs = [3, 5, 9].map((seed) => answer(game(seed), 70, "arrive", 30));
-    for (const r of runs) {
-      expect(r.stages).toEqual(["respond", "arrive"]);
-      // A car with physics all the way, near her; at most a touch, no damage.
-      expect(r.bodied).toBe(true);
-      expect(r.worst).toBeLessThan(DAMAGE);
-      expect(r.gap).toBeLessThan(6);
-    }
+  // One test a seed and the median after them: the three drives in one test took 15-19.5 s on CI's
+  // runners (13.12), near the 20 s limit. Each seed's drive is kept for the median; a test run alone
+  // (`-t`) drives the seeds it lacks itself.
+  const SEEDS = [3, 5, 9];
+  const drives = new Map<number, Drive>();
+  const driveOf = (seed: number): Drive => {
+    let r = drives.get(seed);
+    if (!r) drives.set(seed, (r = answer(game(seed), 70, "arrive", 30)));
+    return r;
+  };
+
+  it.each(SEEDS)("the patrol nearest drives there by its driver's controls, through the traffic without a hit, and stops by the kerb (seed %i)", (seed) => {
+    const r = driveOf(seed);
+    expect(r.stages).toEqual(["respond", "arrive"]);
+    // A car with physics all the way, near her; at most a touch, no damage.
+    expect(r.bodied).toBe(true);
+    expect(r.worst).toBeLessThan(DAMAGE);
+    expect(r.gap).toBeLessThan(6);
+  });
+
+  it("the patrol nearest gets there well within 20 s (median of seeds 3, 5, 9)", () => {
     // 70 m along a main road at its pace (some 11 m/s) with its traffic: well within 20 s.
-    expect(median(runs.map((r) => r.arrived))).toBeLessThan(20);
+    expect(median(SEEDS.map(driveOf).map((r) => r.arrived))).toBeLessThan(20);
   });
 
   it("gives way to the traffic crossing its way: no hit through the junctions west of Grafa (seed 9)", () => {
