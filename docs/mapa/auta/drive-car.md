@@ -15,7 +15,7 @@ Krok 60 Hz auta: `vehicle-system` woła `driveCar` dla każdego auta, a `driveCa
 - **Output:** nowy stan bryły i kół (`w.load`, `w.contact`, `w.normal`, `w.compression`), `shifted` dla dźwięku zmiany biegu. Kontakty nadwozia nie są nigdzie zapisywane: zostaje tylko ich skutek w stanie bryły.
 
 ## Steps
-1. `packages/sim/src/systems/vehicle-system.ts:359 worldGround` raz na krok, potem po autach według id: `packages/sim/src/systems/vehicle-system.ts:368 driveCar` z gruntem `bumpyGround(ground, lying)` (leżące ciała jako garby).
+1. `packages/sim/src/systems/vehicle-system.ts:360 worldGround` raz na krok, potem po autach według id: `packages/sim/src/systems/vehicle-system.ts:369 driveCar` z gruntem `bumpyGround(ground, lying)` (leżące ciała jako garby).
 2. `packages/sim/src/world/vehicle/step.ts:118 driveCar`: śpiące auto bez wejścia wraca od razu; `packages/sim/src/world/vehicle/step.ts:33 easeControls` raz na krok; obrót na koła w toku (`packages/sim/src/world/vehicle/righting.ts:474 stepRighting`) zastępuje cały krok ([obrót na koła](obrot-na-kola.md)).
 3. Tryb: `packages/sim/src/world/vehicle/drive-mode.ts:99 driveModeOf`; w każdym podkroku po sprężynach `packages/sim/src/world/vehicle/righting.ts:146 crawls` (auto osadzone podwoziem bez miejsca do obrotu pełznie na pedale kierowcy, G-1267; po sprężynach, bo obciążeń kół nie ma w zapisie), kierunek napędu idzie do kontaktów jako `along`; koła to `packages/sim/src/world/vehicle/drive-mode.ts:41 WHEELS`, które woła `packages/sim/src/world/vehicle/step.ts:14 SUBSTEPS` razy `substep`. Repulsory idą `packages/sim/src/world/vehicle/hover.ts:205 stepHover` i tej karty nie dotyczą.
 4. `packages/sim/src/world/vehicle/step.ts:81 substep`, w tej kolejności:
