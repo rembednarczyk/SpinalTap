@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { CHEAT_SHEET, cheatSheet, formatErrors, helpsOf, toolsOf, type Help } from "../../narzedzia/src/lista.ts";
+import { CHEAT_SHEET, cheatSheet, formatErrors, helpsOf, toolsOf, type Help } from "../../narzedzia/src/lista";
 
 /**
  * ADR-0122 P11: every tool of the root `package.json` (all but the game's scripts and the map's bake
