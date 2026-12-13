@@ -1,0 +1,36 @@
+{
+  "opis": "G-1271: po szukaniu bez obrotu czystego (limit odczytów albo koniec miejsc) auto obracane na miejsce, gdzie stoi cała podłoga, zanim na miejsce, gdzie stoją same rzędy, albo najbliższe",
+  "testy": [
+    "packages/sim/test/vehicle-righting-ditch.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "na limicie same rzędy (jak na main)",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "readonly Spot[], whole = true): Spot | undefined =>",
+      "zamiana": "readonly Spot[], whole = false): Spot | undefined =>",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cała podłoga bez rzędów jako drugiego wyboru (strażnik G-1209 r2 w testach pola)",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "?? (whole ? atCap(car, spec, g, open, false) : undefined);",
+      "zamiana": ";",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/vehicle-righting-ditch.test.ts",
+        "packages/sim/test/vehicle-high-centred.test.ts",
+        "packages/sim/test/vehicle-stuck-field.test.ts",
+        "packages/sim/test/vehicle-block-pair.test.ts",
+        "packages/sim/test/vehicle-righting-solids.test.ts"
+      ]
+    },
+    {
+      "nazwa": "koniec szukania bez atCap (najbliższe miejsce, jak na main)",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "return turnOnto(car, spec, atCap(car, spec, g, open) ?? nearest ?? {",
+      "zamiana": "return turnOnto(car, spec, nearest ?? {",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
