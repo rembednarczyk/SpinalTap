@@ -48,18 +48,21 @@ export class SessionLoop {
     c.character.renderPreview();
     const simulation = this.deps.sim();
     const at = this.focus();
-    if (at) this.pump(at);
     // The picture holds while the tiles round her come in: the scenery would read the chunks of those not in yet.
-    if (!this.holding()) this.deps.renderSync.sync(simulation.world, alpha, simulation.streamer.streamedOut, simulation.domain, simulation.session.takedown, simulation.session.passenger);
+    const holding = this.holding();
+    if (!holding) this.deps.renderSync.sync(simulation.world, alpha, simulation.streamer.streamedOut, simulation.domain, simulation.session.takedown, simulation.session.passenger);
+    // After the rings moved, and not while the picture holds (ADR-0115 B3c8d): the renderer's rings are still round
+    // where she was then, and the tiles there are its to read (the drones' planner, the scenery) till they move.
+    if (at) this.pump(at, !holding);
     c.weather.frame();
     c.hud.frame();
   }
 
   /** Asks for the tiles round `at`; one that would not come stops the game on the loading screen, which names it, instead of a picture that holds without a word. */
-  private pump(at: TilesAt): void {
+  private pump(at: TilesAt, letGo: boolean): void {
     const tiles = this.deps.tiles;
     if (!tiles) return;
-    tiles.pump(at);
+    tiles.pump(at, letGo);
     if (this.deps.screen.screen !== "playing") return;
     const stuck = tiles.stuck(at);
     if (stuck.length > 0) this.deps.stalled?.(at, stuck);

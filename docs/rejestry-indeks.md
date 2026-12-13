@@ -12,6 +12,7 @@ Glitche w naprawie i w PR (6):
 - G-1235 · S3 · w PR · sim · Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce…
 - G-1265 · S3 · w PR · sim · Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżd…
 - G-1271 · S4 · w PR · sim (packages/sim/src/world/vehicle/rig… · Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
+- G-1276 · S3 · w PR · engine · HeldScenery nie zwalnia gruntu o obrysie poniżej 3 punktów po despawn: chunk tr…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
@@ -24,11 +25,12 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 13.12 (26):
+Decyzje z 7 dni do 13.12 (27):
 - 13.12 · Policja ADR-0116: kolejność i etap 7 (13.12)
 - 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
 - 13.12 · G-1267 przyjęte z progiem E1 (13.12)
 - 13.12 · Złoty hash determinism po wersji zapisu v59 (13.12)
+- 13.12 · Minimum czytania w sesji głównej orkiestratora (13.12)
 - 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
 - 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
 - 12.12 · Praca autorów tańsza w tokenach (12.12)
@@ -52,7 +54,7 @@ Decyzje z 7 dni do 13.12 (26):
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
 
-## Glitche (493: ID · ważność · status · pakiet · tytuł)
+## Glitche (500: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -545,7 +547,14 @@ Decyzje z 7 dni do 13.12 (26):
 - G-1273 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
 - G-1274 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Dostawczy na schodach 0,17/0,3 m kończy obrót z up 0,87
 - G-1275 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Van w alejce przy wale 0,8x2 zostaje na dachu, dostawczy kończy obrót rogami w…
+- G-1276 · S3 · w PR · engine · HeldScenery nie zwalnia gruntu o obrysie poniżej 3 punktów po despawn: chunk tr…
 - G-1277 · S3 · zgłoszone · app (packages/app/src/boot.ts) · Start gry bez ponowienia ani ekranu błędu, gdy openMapTiles odrzuci: pusta stro…
+- G-1278 · S4 · zgłoszone · engine · LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową…
+- G-1282 · S4 · zgłoszone · sim (packages/sim/src/systems/crime-sys… · Stojąca załoga radiowozu przy heacie 0 blokuje zerowanie watch.sent: numeracja…
+- G-1283 · S4 · zgłoszone · qa (packages/sim/test/police-crew*.test… · Test Hebi sprawdza tylko próbę posiłku, nie wejście posiłku do gry
+- G-1284 · S4 · zgłoszone · qa (car:probe) · car:probe bez rodziny z wąskim przejściem: gałąź alongFace wzdłuż auta poza pom…
+- G-1285 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle) · Przejście węższe od auta o 2 mm między słupkami 0,05-0,1 m: auto przejeżdża (do…
+- G-1286 · S4 · zgłoszone · architekt (docs/adr/0120) · ADR-0120 D3 nie opisuje przypadku up = Infinity (twarz od nieba)
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -557,7 +566,7 @@ Decyzje z 7 dni do 13.12 (26):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (143: data · początek wpisu)
+## Decyzje (144: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -702,6 +711,7 @@ Decyzje z 7 dni do 13.12 (26):
 - 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
 - 13.12 · G-1267 przyjęte z progiem E1 (13.12)
 - 13.12 · Złoty hash determinism po wersji zapisu v59 (13.12)
+- 13.12 · Minimum czytania w sesji głównej orkiestratora (13.12)
 
 ## Topografia (390: ID · miejsce · status)
 

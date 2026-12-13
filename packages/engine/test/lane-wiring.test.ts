@@ -2,6 +2,7 @@ import type { RenderPort } from "@seki/core";
 import { ScenerySync, WORLD_SCENERY_CATALOG } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import type { BabylonRenderer } from "../src/renderer/babylon-renderer";
+import type { MapCitySlot } from "../src/renderer/map-city-slot";
 import { GAME_SCENERY } from "../src/renderer/scenery-held";
 import { nullRenderer } from "./fixtures/null-renderer";
 
@@ -62,5 +63,30 @@ describe("the lanes wired through the renderer (ADR-0115 C1)", () => {
     renderer.frame(1 / 60);
     expect(renderer.stats.droneStats).toMatchObject({ lanes: 0, patrolLanes: 0, patrols: 0 });
     expect(renderer.stats.entityCount).toBeGreaterThan(0);
+  });
+
+  it("lets go of a chunk past the rings whose views the map city drew nothing for, and of all on a clear (ADR-0115 B3c8d)", () => {
+    // Every view of the start's rings: among them grounds with outlines of fewer than three points (Grodzka's, Podzamcze's).
+    const renderer = nullRenderer({}, { reference: true });
+    const map = (renderer as unknown as { map: MapCitySlot }).map;
+    const sync = new ScenerySync(renderer, WORLD_SCENERY_CATALOG);
+    sync.sync(START, []);
+    const undrawn = map.held.ids().filter((id) => !map.current!.has(id));
+    expect(undrawn.length).toBeGreaterThan(0);
+    const theirs = new Set(undrawn.map((id) => GAME_SCENERY.locate(id)!.chunk));
+
+    // The jump: they go with the other views of their chunks, so the planner does not read them once their tiles left.
+    settle(sync, NABRZEZE);
+    const held = [...map.held.chunks("far"), ...map.held.chunks("near")];
+    expect(held.length).toBeGreaterThan(0);
+    expect(held.filter((c) => theirs.has(c))).toEqual([]);
+    expect(held.every((c) => c.startsWith("nabrzeze-"))).toBe(true);
+
+    renderer.clear();
+    sync.reset();
+    sync.sync(START, []);
+    renderer.clear();
+    expect(map.held.ids()).toEqual([]);
+    expect(map.held.chunks("far")).toEqual([]);
   });
 });

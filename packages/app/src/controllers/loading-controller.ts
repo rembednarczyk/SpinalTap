@@ -23,6 +23,8 @@ export class LoadingController {
   private active = false;
   /** The tiles' stage that failed, asked again by the player (`retry`); null otherwise. */
   private again: (() => void) | null = null;
+  /** Lets go of the tiles the tiles' stage holds (ADR-0115 B3c8d); null with none held. */
+  private held: (() => void) | null = null;
 
   constructor(private readonly deps: LoadingControllerDeps) {}
 
@@ -62,11 +64,16 @@ export class LoadingController {
   /**
    * The loading screen's first stage (ADR-0115 B3c6d3): the map's tiles round `at` brought in, then `start` (the new
    * game or the load, which goes on to the renderer's stages). A tile that does not come, or a start that reads one
-   * not in, stays on the screen naming the tiles, with a retry (`retry`), instead of a blank page.
+   * not in, stays on the screen naming the tiles, with a retry (`retry`), instead of a blank page. The tiles round `at`
+   * and of its chunks (a save's sleepers) are held from the first ask till `start` ran or the start is void (B3c8d):
+   * the game behind the screen asks for the tiles round where it stands and lets go of those it left, which may be
+   * these, before the start reads them.
    */
   bringTiles(at: TilesAt, tiles: SessionTiles, start: () => void, stuck?: readonly string[]): void {
     const run = ++this.run;
     const { ui } = this.deps;
+    this.letGo();
+    this.held = tiles.holdAt(at);
     this.active = true;
     this.again = null;
     this.deps.setScreen("loading");
@@ -82,6 +89,7 @@ export class LoadingController {
         if (run !== this.run) return;
         try {
           start();
+          this.letGo();
         } catch (e) {
           failed(e);
         }
@@ -108,9 +116,15 @@ export class LoadingController {
   cancel(): void {
     if (this.active) this.deps.render.cancelPrepare?.();
     this.again = null;
+    this.letGo();
     this.run++;
     this.active = false;
     patchUi(this.deps.ui, { loading: NO_LOADING });
+  }
+
+  private letGo(): void {
+    this.held?.();
+    this.held = null;
   }
 
   private finish(play: () => void): void {

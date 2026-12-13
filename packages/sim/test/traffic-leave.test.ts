@@ -143,3 +143,79 @@ describe("the traffic's layers let go round the player (ADR-0115 B3c8b3b)", () =
     MAIN.forEach((r, i) => held.traffic.whole(i) && expect(held.traffic.routes[i]).toEqual(r));
   });
 });
+
+describe("the stream's holds and the traffic's layers (ADR-0115 B3c8d, v1682)", () => {
+  it("keeps the layer of a tile held whose content is not in, and lets it go once the hold ends", async () => {
+    const held = await openMapTiles(port, START);
+    const stream = new MapTileStream(held, port, { release: true });
+    await stream.bring(QUAY);
+    const { registry, traffic } = held;
+    // A tile of the start whose layer leaves at the quay's east, its content out already.
+    const id = traffic.toLeave(QUAY.x, QUAY.z, registry.wanted(QUAY.x, QUAY.z)).find((t) => registry.has(t))!;
+    registry.leave(id);
+    const letGo = stream.hold([id]);
+    stream.release(QUAY);
+    expect([registry.has(id), traffic.has(id)]).toEqual([false, true]);
+    letGo();
+    stream.release(QUAY);
+    expect(traffic.has(id)).toBe(false);
+  });
+
+  it("keeps the layers next to the content wanted round a point and not in yet: no layer let go only to be fetched again", async () => {
+    const held = await openMapTiles(port, START);
+    const stream = new MapTileStream(held, port, { release: true });
+    const { registry, traffic } = held;
+    // North-east of the start, where the content wanted takes in tiles of the quay not in yet, whose layers are.
+    const at = { x: 800, z: 730 };
+    const leaving = new Set(registry.toLeave(at.x, at.z));
+    const after = registry.tilesIn().filter((id) => !leaving.has(id));
+    const kept = new Set(traffic.toLeave(at.x, at.z, [...registry.wanted(at.x, at.z), ...after]));
+    // The layers a ring of the content in alone would let go.
+    const byComing = traffic.toLeave(at.x, at.z, after).filter((id) => !kept.has(id));
+    expect(byComing.length).toBeGreaterThan(0);
+    stream.release(at);
+    expect(byComing.filter((id) => !traffic.has(id))).toEqual([]);
+  });
+
+  /** Off the map's south-west corner: the start's tiles and the traffic's ring past its content leave there, but for a hold. */
+  const AWAY = { x: -700, z: -770 };
+
+  it("holds what bringing a point brings in: the content round it and the traffic's layers with it", async () => {
+    const held = await openMapTiles(port, START);
+    const stream = new MapTileStream(held, port, { release: true });
+    const { registry, traffic } = held;
+    const content = registry.tilesIn();
+    const layers = TILES.filter((id) => traffic.has(id));
+    expect(layers.filter((id) => !content.includes(id)).length).toBeGreaterThan(0);
+    const letGo = stream.holdAt(START);
+    stream.release(AWAY);
+    expect([registry.tilesIn(), TILES.filter((id) => traffic.has(id))]).toEqual([content, layers]);
+    letGo();
+    stream.release(AWAY);
+    expect(layers.filter((id) => traffic.has(id)).length).toBeLessThan(layers.length);
+  });
+
+  it("holds the tiles of a point's chunks with it, or of the chunks alone", async () => {
+    const held = await openMapTiles(port, QUAY);
+    const stream = new MapTileStream(held, port, { release: true });
+    const { registry, traffic } = held;
+    // A tile neither of the content round the quay's east nor of the traffic's ring there, and a chunk of it.
+    const round = new Set([...registry.wanted(QUAY.x, QUAY.z), ...traffic.ring.wanted(QUAY.x, QUAY.z, registry.wanted(QUAY.x, QUAY.z))]);
+    const tile = INDEX.tiles.find((t) => !round.has(t.id))!;
+    const chunk = tile.chunks[0]!.id;
+    const at = { ...QUAY, chunks: [chunk] };
+    const letGo = stream.holdAt(at);
+    await stream.bring(at);
+    // Far off the map nothing is wanted: what stays, a hold keeps.
+    const far = { x: QUAY.x + 5000, z: QUAY.z + 5000 };
+    stream.release(far);
+    expect(registry.has(tile.id)).toBe(true);
+    const alone = stream.holdAt({ chunks: [chunk] });
+    letGo();
+    stream.release(far);
+    expect(registry.tilesIn()).toEqual(registry.tilesOfChunks([chunk]));
+    alone();
+    stream.release(far);
+    expect(registry.tilesIn()).toEqual([]);
+  });
+});
