@@ -107,9 +107,15 @@ export class HeldScenery {
     if (n === 1) this.changes++;
   }
 
-  despawn(id: EntityId): void {
+  /** The views held, by id. */
+  ids(): EntityId[] {
+    return [...this.slotOf.keys()];
+  }
+
+  /** Lets go of a view; false when it was not held. */
+  despawn(id: EntityId): boolean {
     const key = this.slotOf.get(id);
-    if (key === undefined) return;
+    if (key === undefined) return false;
     this.slotOf.delete(id);
     const n = (this.count.get(key) ?? 1) - 1;
     if (n > 0) this.count.set(key, n);
@@ -117,6 +123,7 @@ export class HeldScenery {
       this.count.delete(key);
       this.changes++;
     }
+    return true;
   }
 
   /** The chunks with views of a ring held, in the table's order. */
