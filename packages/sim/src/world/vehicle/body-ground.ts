@@ -181,6 +181,8 @@ interface Level {
    * begins. Made with the level: the walk is the same for every pose, only the asks' answers differ.
    */
   readonly nodes: readonly number[];
+  /** The marks of `meeting`'s walk, made once: a new array each walk cost as much as the rest of the contacts (G-1266). */
+  readonly near: Uint8Array;
 }
 
 /** Numbers a node of `Level.nodes` takes. */
@@ -228,7 +230,8 @@ const levelAt = (x: number, y: number, z: number): Level => {
       return { a, b, group: a === b ? [points[a]!] : [points[a]!, points[b]!] };
     }),
   );
-  return { y, xs, zs, rows, points, pairs, nodes: nodesOf(xs, zs, 0, xs.length - 1, 0, zs.length - 1, []) };
+  const nodes = nodesOf(xs, zs, 0, xs.length - 1, 0, zs.length - 1, []);
+  return { y, xs, zs, rows, points, pairs, nodes, near: new Uint8Array(points.length) };
 };
 
 /** A model's levels: its floor `DRIVE_OVER` over the floor at rest, and its roof (`y` the levels' heights). */
@@ -281,21 +284,19 @@ const descend =(pose: Pose, level: Level, g: CarGround, near: Uint8Array): void 
   // The level's axes in the world: a point (x, y, z) of it is at `o` + x `ax` + z `az`.
   const [ax, ay, az] = [toWorld(pose.q, v3(1, 0, 0)), toWorld(pose.q, v3(0, 1, 0)), toWorld(pose.q, v3(0, 0, 1))];
   const o = add(pose.pos, scale(ay, level.y));
-  // Each line's part of each coordinate, the products the nodes' corners are summed of.
-  const [xx, xy, xz] = [xs.map((x) => x * ax.x), xs.map((x) => x * ax.y), xs.map((x) => x * ax.z)];
-  const [zx, zy, zz] = [zs.map((z) => z * az.x), zs.map((z) => z * az.y), zs.map((z) => z * az.z)];
-  // The least and the most of a coordinate over a node's corners (`a` the lines' parts across, `b` along): each
-  // at one end of each side (the box of a rectangle of a plane is its corners').
-  const least = (a: readonly number[], b: readonly number[], i0: number, i1: number, j0: number, j1: number): number =>
-    Math.min(a[i0]!, a[i1]!) + Math.min(b[j0]!, b[j1]!);
-  const most = (a: readonly number[], b: readonly number[], i0: number, i1: number, j0: number, j1: number): number =>
-    Math.max(a[i0]!, a[i1]!) + Math.max(b[j0]!, b[j1]!);
+  // The least and the most of a coordinate over a node's corners (`a` and `b` the coordinate's parts of the axes
+  // across and along, multiplied by the lines, not made into arrays first: the walk mostly ends at the root, G-1266):
+  // each at one end of each side (the box of a rectangle of a plane is its corners').
+  const least = (a: number, b: number, i0: number, i1: number, j0: number, j1: number): number =>
+    Math.min(xs[i0]! * a, xs[i1]! * a) + Math.min(zs[j0]! * b, zs[j1]! * b);
+  const most = (a: number, b: number, i0: number, i1: number, j0: number, j1: number): number =>
+    Math.max(xs[i0]! * a, xs[i1]! * a) + Math.max(zs[j0]! * b, zs[j1]! * b);
   for (let k = 0; k < nodes.length; ) {
     const [i0, i1, j0, j1] = [nodes[k]!, nodes[k + 1]!, nodes[k + 2]!, nodes[k + 3]!];
-    const lowest = o.y + least(xy, zy, i0, i1, j0, j1);
-    const from = o.y + most(xy, zy, i0, i1, j0, j1);
-    const [x0, z0] = [o.x + least(xx, zx, i0, i1, j0, j1), o.z + least(xz, zz, i0, i1, j0, j1)];
-    const [x1, z1] = [o.x + most(xx, zx, i0, i1, j0, j1), o.z + most(xz, zz, i0, i1, j0, j1)];
+    const lowest = o.y + least(ax.y, az.y, i0, i1, j0, j1);
+    const from = o.y + most(ax.y, az.y, i0, i1, j0, j1);
+    const [x0, z0] = [o.x + least(ax.x, az.x, i0, i1, j0, j1), o.z + least(ax.z, az.z, i0, i1, j0, j1)];
+    const [x1, z1] = [o.x + most(ax.x, az.x, i0, i1, j0, j1), o.z + most(ax.z, az.z, i0, i1, j0, j1)];
     // Passed: on past its subtree. Else a cell's corners are marked, and the next node is the one after it in the
     // list (a node's first child).
     if (g.highestIn!(x0, z0, x1, z1, from, lowest) < lowest) {
@@ -320,7 +321,7 @@ const descend =(pose: Pose, level: Level, g: CarGround, near: Uint8Array): void 
  */
 const meeting = (body: Pose, level: Level, g: CarGround): (readonly V3[])[] => {
   if (!g.highestIn) return level.pairs.map((p) => p.group);
-  const near = new Uint8Array(level.points.length);
+  const near = level.near.fill(0);
   descend(body, level, g, near);
   const groups: (readonly V3[])[] = [];
   for (const { a, b, group } of level.pairs) if (near[a] || near[b]) groups.push(group);
