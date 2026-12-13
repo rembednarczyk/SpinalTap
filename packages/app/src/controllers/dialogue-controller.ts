@@ -2,15 +2,20 @@ import type { DomainEvents, EntityId, EventBus, RenderPort, AudioPort, ShopId } 
 import type { DialogueLine, DialogueView, NarrativeRuntime } from "@seki/narrative";
 import { SIM_HZ } from "@seki/sim";
 import { type DialogueIntents, type UiStore, patchUi } from "@seki/ui";
+import { LinePacer, lineSeconds } from "./line-pace";
 import type { Focus, SimRef } from "./shared";
-
-/** Mouth movement per character of a spoken line, seconds. */
-const TALK_SECONDS_PER_CHAR = 0.05;
 
 /** Lines kept in the scrollable log of one conversation (ADR-0039). */
 const HISTORY_LINES = 80;
 
-const toDialogueVm = (v: DialogueView, history: readonly DialogueLine[]) => ({ lines: v.lines, choices: v.choices, ended: v.ended, history });
+const toDialogueVm = (v: DialogueView, history: readonly DialogueLine[], pacer: LinePacer) => ({
+  lines: v.lines,
+  choices: v.choices,
+  ended: v.ended,
+  history,
+  spoken: pacer.spoken,
+  speaking: !pacer.done,
+});
 
 export interface DialogueControllerDeps {
   readonly bus: EventBus<DomainEvents>;
@@ -35,6 +40,9 @@ export class DialogueController implements DialogueIntents {
   /** Lines of the current conversation before its last step, for the log under the wheel. */
   private history: readonly DialogueLine[] = [];
   private lastLines: readonly DialogueLine[] = [];
+  /** The step on screen and its lines said one at a time (ADR-0124). */
+  private view: DialogueView | null = null;
+  private pacer = new LinePacer([]);
 
   constructor(private readonly deps: DialogueControllerDeps) {
     // Subscribed before the event presenter, which opens the conversation on the same event.
@@ -59,7 +67,8 @@ export class DialogueController implements DialogueIntents {
     if (this.toCounter(view)) return;
     this.history = [];
     this.lastLines = view.lines;
-    patchUi(this.deps.ui, { dialogue: toDialogueVm(this.speak(view), this.history), prompt: null });
+    this.say(view);
+    patchUi(this.deps.ui, { prompt: null });
     this.deps.focus.panel();
   }
 
@@ -77,10 +86,41 @@ export class DialogueController implements DialogueIntents {
     this.followLanguage();
     const next = this.deps.narrative.choose(index);
     if (this.toCounter(next)) return;
-    const view = this.speak(next);
     this.history = [...this.history, ...this.lastLines].slice(-HISTORY_LINES);
-    this.lastLines = view.lines;
-    patchUi(this.deps.ui, { dialogue: toDialogueVm(view, this.history) });
+    this.lastLines = next.lines;
+    this.say(next);
+  }
+
+  /** The session's step (ADR-0124 §2): the line being said runs its time; the job's card over the talk holds it. */
+  tick(dt: number): void {
+    if (!this.dialogueOpen || this.held || !this.pacer.tick(dt)) return;
+    this.lineOut();
+  }
+
+  skipLine(): void {
+    if (this.dialogueOpen && !this.held && this.pacer.skip()) this.lineOut();
+  }
+
+  skipLines(): void {
+    if (this.dialogueOpen && !this.held && this.pacer.skipAll()) this.lineOut();
+  }
+
+  /** A new step: its lines from the first one, each timed by its text in the player's language. */
+  private say(view: DialogueView): void {
+    const locale = this.deps.ui.getState().settings.locale;
+    this.view = view;
+    this.pacer = new LinePacer(view.lines.map((l) => lineSeconds(l.text, locale)));
+    this.lineOut();
+  }
+
+  /**
+   * The next line is out, or the step is done: the subtitles show it and the partner's mouth moves for
+   * the time of its own line (narration and Seki's lines leave it still, a skipped or done step stops it).
+   */
+  private lineOut(): void {
+    const line = this.pacer.done ? undefined : this.view?.lines[this.pacer.spoken - 1];
+    this.mouth(line && this.partnerSays(line) ? this.pacer.current : 0);
+    if (this.view) patchUi(this.deps.ui, { dialogue: toDialogueVm(this.view, this.history, this.pacer) });
   }
 
   /**
@@ -123,17 +163,13 @@ export class DialogueController implements DialogueIntents {
     if (this.dialogueOpen) this.deps.narrative.interrupt();
   }
 
-  /**
-   * The conversation partner's mouth moves while its new lines are on screen: about one
-   * reading speed (a twentieth of a second per character), narration excluded.
-   */
-  private speak(view: DialogueView): DialogueView {
-    const target = this.talkTarget;
-    if (target !== null) {
-      const alias = this.deps.sim().domain.character.alias;
-      const chars = view.lines.filter((l) => l.speaker !== null && l.speaker !== alias).reduce((n, l) => n + l.text.length, 0);
-      this.deps.render.playEffect({ kind: "talk", entityId: target, seconds: chars === 0 ? 0 : Math.min(6, Math.max(0.6, chars * TALK_SECONDS_PER_CHAR)) });
-    }
-    return view;
+  /** A line of the partner's own: narration and Seki's lines leave its mouth still. */
+  private partnerSays(line: DialogueLine): boolean {
+    return line.speaker !== null && line.speaker !== this.deps.sim().domain.character.alias;
+  }
+
+  /** The partner's mouth moves for `seconds`, the time of its line (ADR-0124 §2); 0 stops it. */
+  private mouth(seconds: number): void {
+    if (this.talkTarget !== null) this.deps.render.playEffect({ kind: "talk", entityId: this.talkTarget, seconds });
   }
 }

@@ -129,6 +129,8 @@ export const enWorld = {
   "dialogue.log": "Conversation",
   "dialogue.history": "Earlier lines",
   "dialogue.end": "End conversation",
+  "dialogue.next": "Next",
+  "dialogue.nextHint": "Next line (hold to skip to the end)",
   "dialogue.tone.main": "main story",
   "dialogue.tone.optional": "question",
   "dialogue.tone.leave": "leave",
