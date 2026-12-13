@@ -3199,14 +3199,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty przez szczelinę 0,05 m między podestami 0,6 m poza sklepieniem, ziarna 1..3: spoczynek na podeście, bez ciosu ze ściany
 
-### G-1254 Podłoga auta nie widzi bloczka między rzędami swoich punktów: wchodzi w niego na 0,05-0,3 m i wraca skokiem pozycji w jednym podkroku
-- Ważność: S4 · Zasięg: auto jadące kołami po bloczkach, słupkach albo progach węższych niż rozstaw rzędów punktów podłogi (2,25 m); pole bloczków G-1209 r2
-- Opis: Z G-1225 runda 2: meeting w body-ground czyta punkty boku podłogi tylko przy gruncie blisko końców odcinka, a wnętrza podłogi wcale. Bloczek 0,3 m między rzędami wchodzi w podłogę na 0,12-0,32 m, a groundContacts wypycha nadwozie o 0,07-0,3 m w jednym podkroku (koła w powietrzu). Na polu bloczków (9 przesunięć, 18 s, gaz 0,3) skoki pozycji > 5 cm: main 28, z G-1225 40. Czytanie boków zawsze daje 9, ale wnętrze dalej 0,05-0,10 m i wynik G-1202 oraz G-1209 r2 przestawia się losowo. Decyzja użytkownika 12.12: naprawa przed G-1225, z ADR-em kontaktu nadwozia (port CarGround, np. maksimum pola na odcinku; Ericson rozdz. 4, maximum mipmaps Tevs i in. 2008), wspólnym z miękkim kontaktem G-1235.
-- Status: zgłoszone (12.12, naprawiacz G-1225); blokuje G-1225
-- Pakiet właściciela: sim
-- Test przyjęcia: auto przejeżdżające kołami po parze bloczków 0,3 m przy gazie 0,3 i 0,6: podłoga (floorUnder) nie głębiej niż 0,02 m w bloczku, bez skoku pozycji ponad 5 cm, trzy ziarna; z poprawką G-1225 test G-1209 r2 zielony
-- 12.12: gałąź fix/g1254-highestin wypchnięta jako kopia (bez PR), czeka na E4 (G-1235) i G-1263. Znaleziska: właściwość „heightAt nie maleje z from” nie ma testu (agent E3 ADR-0121); przy P-1 driveHeightAt maleje, gdy rośnie from, test ma jawny wyjątek (agent E1). Raport: scratchpad g1254-raport.md.
-
 ### G-1257 Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - Ważność: S4 · Zasięg: rzuty z drugim lądowaniem po G-1223 (ok. 0,7% rzutów sond przy dachach i krawędziach; np. 65,5,28,4 a7 90 somersault s207)
 - Opis: Z G-1223 (v1645): phaseOf (strike-run.ts:26) wyznacza lot jako t < landT, a landT to pierwsze lądowanie; isLying (run-over.ts:55) też. Renderer (engine/renderer/ragdoll/track.ts, landingOf i roadAt) bierze pierwsze trafienie ground, więc przez 0,3-0,8 s spadania z krawędzi figura leży na drodze opadającej razem z nią. Kontrakt StrikePhase w core.
@@ -3228,13 +3220,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: infra
 - Test przyjęcia: ponowienie nieudanej części w CI daje zadanie zbiorcze zgodne z wynikiem ponowionej części (np. nazwa artefaktu z run_attempt albo overwrite)
 
-### G-1263 Obrót na koła stawia auto drugi raz w tym samym miejscu
-- Ważność: S3 · Zasięg: auta na polu bloczków (G-1209 r2)
-- Opis: Po E1 ADR-0120 (gałąź fix/g1254-highestin) podłoga nie wchodzi w bloczki. Auto, które startuje podłogą na bloczkach i nie ma miejsca na polu, obraca się co 4,4 s w tym samym miejscu: sedan, hatchback i van mają 4 obroty zamiast najwyżej 2 (test G-1209 r2). Na main test przechodzi tylko dlatego, że podłoga wchodzi w bloczki o 0,07-0,16 m. Obrót powinien wybrać miejsce, w którym auto nie wróci od razu do tej samej sytuacji. Decyzja użytkownika 12.12. Raport: g1254-raport.md.
-- Status: zgłoszone
-- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
-- Test przyjęcia: packages/sim/test (G-1209 r2) na gałęzi fix/g1254-highestin
-
 ### G-1264 Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - Ważność: S4 · Zasięg: 247 odciętych obszarów siatki marszu, 26 o powierzchni co najmniej 400 m²
 - Opis: Kurator k1657 (12.12): poza dwoma głównymi obszarami (zachód x −200..1122 i Nabrzeże x 2300..2700) siatka marszu ma odcięte obszary, np. pas zachodniego Nabrzeża x 2300..2384, z 60..262 (10 300 m²), podwórza (727; −8) 2896 m² i (291; −233) 2004 m². GPS nie wyznaczy do nich trasy pieszo. Do audytu bram i dróg. Propozycja kontroli skanu walk-pocket: obszar co najmniej 400 m² poza dwoma głównymi, klucz komórka środka, baza 24. Lista: scratchpad topo-k1657-comps.out (poza repo).
@@ -3254,6 +3239,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda lica v1668 (stopień 2 m, v 15-35 m/s, skos 0-0,3): narożniki dachu w licu najwyżej 5 cm
+
+### G-1267 Auto z kierowcą na polu gęstych bloczków bez wolnego miejsca nie wyjeżdża
+- Ważność: S3 · Zasięg: auta prowadzone na polu bloczków bez miejsca z kołami na gruncie i wolną podłogą (siatka 1,2 m, bloczki 0,3×0,4 m; pole 1,5 m, bloczki 0,35 m)
+- Opis: Wydzielone z E1 ADR-0120 decyzją użytkownika 12.12 (v1681, warunek 3). Po E1 (G-1254, G-1263) podłoga nie wchodzi w bloczki, a obrót nie stawia auta drugi raz w tym samym miejscu, więc auto z kierowcą na polu bez wolnego miejsca stoi: 18/18 utknięte (<2 m). Na main 12-13/18, a te, które ruszają, ruszają tylko przez podłogę w bloczkach albo obroty w miejscu. Warianty rundy 3 (koła podnoszą auto, średnia z kół, zasięg 10-20 m po STAYS) nie pomagają albo przywracają G-1263. Kierunek: ratunek dla auta z kierowcą, np. obrót z podniesionym torem albo wyjazd po wierzchach bloczków. Raport: g1254-e1-r3-raport.md.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: sonda pól z rundy 3 E1 (g1263r3): pole 1,2 m i 1,5 m, 18 przebiegów: utknięte <2 m najwyżej jak na main, 0 obrotów w miejscu
+
+### G-1268 Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
+- Ważność: S4 · Zasięg: auto zrzucone przodem z 1,5-2,5 m na płaski grunt
+- Opis: Znalezisko poboczne rundy 3 E1 ADR-0120 (12.12): auto kończy 4-20 m za punktem startu na płaskim gruncie, także na gałęzi przed rundą 3 (defefdd0). Na main nie sprawdzone. Do zbadania: odbicie po zderzeniu przodem i tarcie po lądowaniu.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: zrzut przodem z 1,5-2,5 m na płaski grunt: przesunięcie najwyżej ok. 1 m (próg do ustalenia przy naprawie)
+
+### G-1269 Auto na dachu w poprzek rowu 0,4×1 m obracane 2-3 razy
+- Ważność: S4 · Zasięg: auto na dachu w poprzek rowu 0,4 m szerokości i 1 m głębokości, także na main
+- Opis: Z weryfikacji v1681b (E1 ADR-0120, 12.12): sonda auta na dachu, 4 modele × 7 położeń krawędzi × 2 kierunki: w poprzek rowu 0,4×1 m więcej niż jeden obrót w 13/28 przebiegów na main i 10/28 po E1 (39 obrotów zamiast 54). Szczegóły: v1681b-raport.md (scratchpad, poza repo).
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: sonda dachu v1681b w poprzek rowu 0,4×1 m: najwyżej jeden obrót w każdym przebiegu
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

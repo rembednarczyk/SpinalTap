@@ -1,7 +1,7 @@
 /** The families of `pnpm car:probe` by name, and the names that stand for several. */
 import type { Case, Family } from "../family.ts";
 import { dipFamily } from "./dips.ts";
-import { fieldFamily } from "./field.ts";
+import { field64Family, fieldFamily } from "./field.ts";
 import { ledgeFamily } from "./ledge.ts";
 import { mirrorFamily } from "./mirror.ts";
 import { saveFamily } from "./save.ts";
@@ -14,11 +14,15 @@ export const FAMILIES: Readonly<Record<string, Family<Case>>> = {
   save: saveFamily,
   field: fieldFamily,
   ledge: ledgeFamily,
+  field64: field64Family,
 };
+
+/** The families asked for by their names alone (out of `all`): `field64`, seven times `field`'s runs. */
+const BY_NAME = new Set(["field64"]);
 
 const GROUPS: Readonly<Record<string, readonly string[]>> = {
   dips: ["dip", "ditch", "hump"],
-  all: Object.keys(FAMILIES),
+  all: Object.keys(FAMILIES).filter((n) => !BY_NAME.has(n)),
 };
 
 /** `dips,mirror` → the families' names, each once, in the table's order. */

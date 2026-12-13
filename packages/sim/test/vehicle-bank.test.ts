@@ -4,7 +4,7 @@ import { staticSag } from "../src/world/vehicle/body";
 import { type V3, add, sub, toBody, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /*
  * A car on wheels against a bank steeper than its wheels climb (G-1158): the ground rising some
