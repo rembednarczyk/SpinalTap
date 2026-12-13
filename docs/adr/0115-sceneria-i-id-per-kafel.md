@@ -1465,7 +1465,8 @@ B3c (rejestr z częścią miasta) nie mieści się w jednym PR-ze. Przed podzia�
 | B3c8b3b | sim (treść ruchu, systemy) | warstwy ruchu: `TrafficLayers.leave` i `TrafficTiles.leave` (trasa wraca do ducha), strumień zwalnia warstwy `traffic` poza pierścieniem, pamięci trasy w systemach (plany, `bendsOf`, `samplesOf`, `stretchesOf`, `pointsBoxes`) | brak | B3c8b3a |
 | B3c8c | engine | pamięci renderera: `perMapChunk`, `places` w `steps-osm`, widoki trzymane (`scenery-held`), czytelnicy per chunk z licznikiem `left` (jak `entered`), `planSiteSigns` przy rozruchu poza startem | brak, migawka NPR bez zmian | B3c8a |
 | B3c8d | app | `release` włączone w grze: dzierżawy stron GPS do pomalowania (warunek k1657, pętla v1657), śpiących przy wczytaniu i kafli stacji metra, `crimeInReach` (#1650), postój w pasie histerezy (v1657), wiszące żądanie kafla bez limitu czasu, pomiar pamięci | równy main, mniej pamięci z dala od części miasta | B3c8b, B3c8c |
-| B3c8d2 | app, engine | pomiar pamięci renderera w przeglądarce (spec e2e albo `pnpm lublin:pomiary`), postój w pasie histerezy sprawdzony w przeglądarce (v1657), `HeldScenery` z `RenderSync` przy zwalnianiu na rendererze, sprawdzenie sha warstw `chunks` i `props` przy powrocie kafla (G-188, W-3), strona GPS porzucona z dzierżawą | mniej pamięci w przeglądarce z dala od części miasta, równy main | B3c8d |
+| B3c8d2 | app | port kafli bierze każdą warstwę tylko taką, jaką podaje indeks (rozmiar i sha256, jak tabela tras; G-188), więc kafel wraca ten sam; test sesji na rendererze (`HeldScenery` z `RenderSync` przy zwalnianiu, uwaga B3c8c). Podział 13.12: część przeglądarkowa w B3c8d3 | brak; równy main | B3c8d |
+| B3c8d3 | app, engine, e2e | pomiar pamięci renderera w przeglądarce jako stały spec e2e albo miara `pnpm lublin:pomiary`, postój w pasie histerezy sprawdzony w przeglądarce (v1657), strona GPS porzucona z dzierżawą (zwolnienie przy `reset` trackera), test sesji zwolnienia dzierżawy metra przy przyjeździe, `keptSince` dla chunka bez kafla (W-3, Trasa Podziemna, uwaga v1677) | mniej pamięci w przeglądarce z dala od części miasta, równy main | B3c8d2 |
 
 Na dzisiejszej mapie (0,95 km²) start i Nabrzeże mają w promieniu 12 i 6 z 16 kafli, więc zysk B3c6 i B3c8 przy dzisiejszym mieście jest mały; przychodzi z kolejnymi dzielnicami (ADR-0114 E5).
 
@@ -3923,6 +3924,35 @@ Gra zwalnia kafle, które zostawiła (`release` w `boot.ts`). Czytelnik spoza pi
 - Sprawdzenie sha warstw `chunks` i `props` przy powrocie kafla (G-188, `keptSince` W-3). `sweeps` jest już zamknięte, więc nic go nie blokuje.
 - Strona GPS, której wyszukiwanie porzucono (zmiana celu), trzyma swoje kafle do pomalowania przy następnej trasie przez nią. To pamięć, nie błąd. Zwolnienie przy `reset` trackera wymaga zwalniania w siatce.
 - Zwolnienie dzierżawy metra przy przyjeździe nie ma testu sesji: jazda trwa co najmniej 5 s gry (300 kroków).
+
+#### Wykonanie (B3c8d2, 13.12)
+
+Port kafli bierze warstwę tylko taką, jaką podaje indeks, a test sesji na rendererze sprawdza, że renderer przy zwalnianiu trzyma tylko chunki z treścią w pamięci. Część przeglądarkowa planu (pomiar pamięci, postój w pasie histerezy) i reszta listy „Zostaje (B3c8d2)” przechodzą do B3c8d3 (podział 13.12): stały spec przeglądarki to osobny PR z własnym czasem e2e. Kod: app `map-tiles-fetch.ts` (`checked`), `sha256.ts`; komentarz kontraktu `MapTilePort.load` (core).
+
+**Jak działa.**
+- **Warstwa jak w indeksie.** `load` liczy rozmiar i sha256 tekstu warstwy i porównuje je z wpisem indeksu, jak dotąd tabelę tras (B3c5c2, wspólne `checked`). Warstwa mapy upieczonej po wczytaniu indeksu (nowe wdrożenie w czasie sesji) pada jak błąd serwera: strumień ponawia z odstępem, a po `TILE_RETRY_LIMIT` próbach gra nazywa kafel (`stuck`). Kafel, który wyszedł i wraca, jest więc tym samym kaflem, jak zakładają leniwe punkty (trzymają same liczby, B3c8b2) i id postaci przypiętej poza chunkiem (G-188). Warstwa przed indeksem i kafel spoza indeksu padają bez żądania.
+- **Wszystkie warstwy, nie tylko `chunks` i `props` (odstępstwo od planu).** Sprawdzenie jest jedną regułą portu. Warstwa `map` przychodzi raz, ale z innego wypieku niż indeks dałaby granice chunków inne niż w indeksie. Warstwa `traffic` wraca z kaflem, a jej pamięci dają po powrocie z inną treścią to samo co świeży graf (B3c8b3b), więc dla niej to tylko spójność z tabelą tras.
+- **Koszt.** Sha w czystym JS (strona bez `crypto.subtle` przez HTTP z sieci lokalnej). Pętla bez tablicy na rundę jest ok. 4 razy szybsza: 5,1 MB wszystkich warstw w node 183 → 45 ms. Rozruch przy starcie pobiera 4,6 MB (`pnpm tiles:measure`: treść 2574 kB, ruch 421 kB, `map` 1607 kB), czyli ok. 41 ms sha w node. Na telefonie nie mierzono.
+- **Renderer przy zwalnianiu.** `RenderSync` zdejmuje widoki z pierścieniem, zanim strumień puści kafel (promień zwalniania kafli leży za dalekim pierścieniem, a gdy obraz stoi, nic nie jest zwalniane, B3c8d). `HeldScenery` puszcza chunk z ostatnim widokiem, także widokiem, którego miasto nie narysowało (B3c8d). Test sesji sprawdza to w każdej klatce drogi.
+
+**Zmierzone.**
+- Złoty hash bez zmian (kod symulacji bez zmian). Pełne bramki w raporcie autora.
+- Czas nowego testu sesji 2,7–2,8 s (rozruch sesji i pierwsza klatka renderera na `NullEngine` w `beforeAll`, ok. 5 s); test portu poniżej 0,1 s.
+
+**Testy.**
+- `map-tiles-fetch.test.ts`: każda warstwa kafla z innego wypieku (ten sam rozmiar i inny) pada z rozmiarami i skrótami obu, a ta sama znowu przychodzi; warstwa przed indeksem i kafel spoza indeksu padają bez żądania. Testy portu podają prawdziwe skróty warstw w indeksie.
+- `tiles-render-session.test.ts` (app): sesja nad kaflami startu z `release` i `BabylonRenderer` na `NullEngine` (widoki chunków Grodzkiej, gruntu bez rysunku obok i wschodu nabrzeża; całe miasto renderera to ok. 37 s testu). Droga start, wschód nabrzeża, start: w każdej klatce każdy chunk `HeldScenery` z kafli ma treść w pamięci (`holdsChunk`), kafle startu wychodzą z jego chunkami, a po powrocie chunki i plan dronów są te same co na starcie, bez odczytu ducha.
+
+**Sondy mutacyjne** (`docs/mutacje/b3c8d2.json`, `pnpm mutate`): padają 4 z 4. Port bez sprawdzenia i port sprawdzający sam rozmiar (`map-tiles-fetch.test.ts`); zwalnianie także wtedy, gdy obraz stoi („chunk stare-miasto-0-1: its tile is not loaded”), i `despawn` widoku bez rysunku bez puszczenia chunka („chunk krakowskie-2-1: its tile is not loaded”, planer dronów) w teście sesji.
+
+**Wzorce i różnice.** Adresowanie treścią (content-addressed storage, jak obiekty Gita) ze sprawdzeniem przy odczycie: adres warstwy niesie skrót (`?v=`), a port sprawdza, że bajty mu odpowiadają. Różnica: adres to ścieżka z prefiksem skrótu tylko dla pamięci podręcznej, więc serwer po nowym wdrożeniu oddaje pod nim nowe bajty; sprawdzenie zamienia je w błąd zamiast w inną treść.
+
+**Zostaje (B3c8d3).**
+- Pomiar pamięci renderera w przeglądarce jako stały spec albo miara narzędzia (dziś jednorazowy spec poza repozytorium z B3c8d).
+- Postój w pasie histerezy (v1657) sprawdzony w przeglądarce.
+- Strona GPS porzucona z dzierżawą (zwolnienie przy `reset` trackera) i test sesji zwolnienia dzierżawy metra przy przyjeździe.
+- `keptSince` dla chunka bez kafla (W-3, Trasa Podziemna, uwaga v1677): pamięci treści czytają go od nowa po każdym wyjściu kafla.
+- Gra po nowym wdrożeniu mapy w czasie sesji stoi na kaflu, który nie przychodzi (`stuck`), zamiast proponować przeładowanie strony. To komunikat UI, do decyzji.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
