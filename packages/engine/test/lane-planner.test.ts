@@ -149,32 +149,59 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     expect(planner.plan).toBe(plan);
   });
 
+  /** The tables with the content round `out` not in (a tile it reads not yet), and the tile coming in. */
+  const outTill = (out: string) => {
+    let entered = 0;
+    let missed = 0;
+    const tables: LublinTables = { ...CITY, holdsChunk: (id) => entered > 0 || id !== out || (missed++, false), entered: () => entered };
+    setLublinTables(tables);
+    return { missed: () => missed, enter: () => void entered++ };
+  };
+  const SM = "stare-miasto-0-0";
+  const fromScratch = (held: HeldChunks) => {
+    const p = new LanePlanner({ held });
+    p.run(Infinity);
+    return lanesOf(p.plan);
+  };
+
   it("plans again once a tile comes in under ground it planned without, the rings the same, as a planner from scratch (G-1278)", () => {
     // The chunk's tile is in, a tile its content reads not yet (`holdsChunk`): its ground gives no lane's sample (`pointHeld`).
-    let entered = 0;
-    const tables: LublinTables = { ...CITY, holdsChunk: (id) => entered > 0 || id !== "stare-miasto-0-0", entered: () => entered };
-    setLublinTables(tables);
-    const held = handHeld(["stare-miasto-0-0"], ["stare-miasto-0-0"]);
+    const tile = outTill(SM);
+    const held = handHeld([SM], [SM]);
     const planner = new LanePlanner({ held });
     planner.run(Infinity);
     const short = lanesOf(planner.plan);
-    held.set(["stare-miasto-0-0", "stare-miasto-1-0"], ["stare-miasto-0-0"]);
+    // The near ring alone changes: the canyon of the plan before, over the same ground.
+    held.set([SM], []);
     planner.run(Infinity);
-    held.set(["stare-miasto-0-0"], ["stare-miasto-0-0"]);
+    tile.enter();
     planner.run(Infinity);
-    expect(lanesOf(planner.plan)).toEqual(short);
-    // The tile comes in, the rings stay: the plan is the one over the whole content, its canyon too.
-    entered++;
-    planner.run(Infinity);
-    const fresh = new LanePlanner({ held });
-    fresh.run(Infinity);
-    expect(lanesOf(fresh.plan)).not.toEqual(short);
-    expect(lanesOf(planner.plan)).toEqual(lanesOf(fresh.plan));
-    // The plan kept over the other rings was over the ground without the tile too: planned again, not taken.
-    held.set(["stare-miasto-0-0", "stare-miasto-1-0"], ["stare-miasto-0-0"]);
-    planner.run(Infinity);
-    const other = new LanePlanner({ held });
-    other.run(Infinity);
-    expect(lanesOf(planner.plan)).toEqual(lanesOf(other.plan));
+    expect(lanesOf(planner.plan).droneLanes).not.toEqual(short.droneLanes);
+    expect(lanesOf(planner.plan)).toEqual(fromScratch(held));
+  });
+
+  it("plans again a plan kept over ground without its content and one on its way once the tile comes in (G-1278)", () => {
+    // A new game clears the renderer while the tile comes in, and holds the same rings again.
+    let tile = outTill(SM);
+    const held = handHeld([SM], [SM]);
+    const kept = new LanePlanner({ held });
+    kept.run(Infinity);
+    held.set([], []);
+    kept.run(Infinity);
+    tile.enter();
+    kept.run(Infinity);
+    held.set([SM], [SM]);
+    kept.run(Infinity);
+    const whole = fromScratch(held);
+    expect(lanesOf(kept.plan)).toEqual(whole);
+    // The tile comes in after the first sample without it, the job on its way in slices.
+    tile = outTill(SM);
+    const sliced = new LanePlanner({ held, now: () => 0 });
+    do sliced.run(0);
+    while (tile.missed() === 0);
+    expect(sliced.planning).toBe(true);
+    tile.enter();
+    sliced.run(Infinity);
+    expect(lanesOf(sliced.plan)).toEqual(whole);
   });
 });
