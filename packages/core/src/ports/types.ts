@@ -323,7 +323,13 @@ export type ViewDescriptor =
    */
   | { readonly kind: "water"; readonly size: Vec3 }
   /** A bag dropped by a defeated enemy (ADR-0015). `best` is the rarest item inside, for the neon strip. */
-  | { readonly kind: "loot"; readonly style: "bag"; readonly best: Rarity | null };
+  | { readonly kind: "loot"; readonly style: "bag"; readonly best: Rarity | null }
+  /**
+   * The weapon a dead enemy let fall, lying beside its body to be picked up (ADR-0119 E3, the user
+   * 13.12): `look` the model, `holder` the body whose hand it left (its fall from that hand, when
+   * the body is drawn); without one it lies there at once. Laid along the transform's yaw.
+   */
+  | { readonly kind: "loot"; readonly style: "weapon"; readonly look: WeaponLook; readonly best: Rarity | null; readonly holder?: EntityId };
 
 /**
  * The vehicles' bodies: the street's (ADR-0050), five cars of the city kit (ADR-0022) and the procedural
