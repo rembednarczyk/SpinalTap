@@ -156,6 +156,33 @@ Zmienia się z trzech powodów: wersja zapisu, zwłoki gangerów `floor-*` zosta
 - Rozmiar zapisu z 12 zwłokami wobec zapisu bez nich.
 - Skan glitchy i `hashes:check` bez zmian.
 
+## E2 szczegółowo (zlecenie dla jednego agenta)
+
+Wymaga E1 w main (#1490). Gałąź `feat/smierc-e2`, jeden PR, change-verifier. Zapis bez nowego pola i bez nowej wersji: kolejka idzie po `death.tick` z E1, a czas przekroczenia limitu liczy się z tych samych ticków.
+
+### Zmiany
+1. **Stałe w `core`** (`core/src/world/corpses.ts`): `CORPSE_FAR` = 45 m, `CORPSE_SEEN_MAX` = 60 m (zasięg rysowania postaci), `CORPSE_LOCAL` = 10, `CORPSE_LOCAL_RADIUS` = 25 m, `CORPSE_POOL` = 32 i `CORPSE_POOL_LOW` = 24, `CORPSE_IN_VIEW_SECONDS` = 60.
+2. **System zwłok** `sim/src/systems/corpse-system.ts` w `createSystems()` zaraz po `deathSystem` (ADR-0002) zastępuje `capCorpses` i `CORPSE_CAP_INTERIM` z E1. Co krok, w kolejności z §3:
+   - odległość: zwłoki dalej niż 45 m od gracza w poziomie znikają, gdy są poza kadrem (`inPlayerView`) albo dalej niż 60 m;
+   - lokalnie: dla każdych zwłok grupa w promieniu 25 m; ponad 10 znika najstarsze poza kadrem;
+   - rejon: ponad pulę znika najstarsze poza kadrem; uśpione zwłoki ze starych zapisów liczą się jak w E1 i są zawsze poza kadrem;
+   - w kadrze: gdy w grupie albo w puli nie ma kandydata poza kadrem, znika najstarsze w kadrze, jeśli limit jest przekroczony od 60 s. Czasu nie trzeba zapisywać: przy n zwłokach ponad limit k limit trwa co najmniej od `death.tick` (k+1)-ych najstarszych, bo zwłoki nie wracają.
+   - Kolejka jak w E1: `death.tick`, przy remisie starsze id. Niesione i schowane są poza pulą. Flaga `dead:<key>` zostaje.
+3. **Pula a ustawienie wydajności:** `SimContext.corpsePool` z gęstości tłumu, która idzie za jakością grafiki (`main.tsx`): `low` daje 24, reszta 32. Bez zmiany w `app`, nie zapisywane, jak `crowdCap`.
+4. **Chunk:** `unloadChunks` usuwa zwłoki zamiast je usypiać (bez migawki w `dormant`), także zwłoki wroga bez klucza (reguła G-239 zostaje tylko dla ogłuszonych). Niesione zostają przypięte jak dziś.
+5. **Renderer** (`character-views.ts`, `character-deaths.ts`): `despawn` z „removed” widoku z `dead`, który nie leży na ramieniu, zapada się pod ziemię przez 1,2 s (0,5 m/s, jak dawne `deathSink`) i dopiero wtedy idzie do puli. „Unloaded”, `clear` i ciało niesione (schowane do kryjówki) znikają od razu. Renderer nie wie, czy symulacja usunęła zwłoki w kadrze, więc zapada się każde usunięte; poza kadrem tego nie widać, a pomyłka przybliżenia kadru w `inPlayerView` daje zapadanie zamiast zniknięcia.
+6. **Dziennik:** plik w `changelog.d/`. Tekstów dla gracza nie przybywa.
+
+### Testy przyjęcia (sesje bez renderera, ADR-0046; nowe testy do połowy limitu `tools/test-time`)
+- `sim/test/corpse-cleanup.test.ts`:
+  - zwłoki 50 m od gracza za jej plecami znikają, przed nią (w kadrze, do 60 m) zostają, a po obrocie gracza znikają;
+  - jedenaste zwłoki w promieniu 25 m za jej plecami wypierają najstarsze; w kadrze zostaje 11, a po 60 s od jedenastej śmierci znika najstarsze;
+  - pula: 33 zwłoki w kilku grupach poza kadrem dają 32, a przy gęstości `low` 24;
+  - uśpienie chunka usuwa zwłoki z kluczem i bez klucza, a po powrocie chunka nie wracają; ogłuszony śpi i wraca jak dziś; niesione zostają.
+- `corpse-cap.test.ts` z E1 zmienia się na reguły E2 (opis w commicie).
+- `engine/test/corpse-hold.test.ts`: usunięte zwłoki zapadają się przez 1,2 s i idą do puli; niesione i „unloaded” znikają od razu.
+- Zielone bez osłabiania: `corpse-*`, `takedown-*`, `vehicle-strike`, `save-load-*`. Złoty hash podłogi i `hashes:check` bez zmian; jeśli reguła usunie zwłoki na podłodze, agent zatrzymuje się i opisuje to w raporcie.
+
 ## Pytania do użytkownika
 
 Rozstrzygnięte 6.12: użytkownik przyjął wszystkie cztery propozycje („1. Nie znikają, zgodnie z propozycją; 2. Tak; 3. Ok; 4. Tak”, `docs/decyzje.md`). Etapy E2, E3 i E6 budujemy według nich.
@@ -200,6 +227,17 @@ Gałąź `feat/smierc-e0`. Zapis, reguły symulacji i złoty hash bez zmian (sta
   - **E1:** gdy zwłoki ze strzału zostaną w świecie, ich widok utworzony z `dead` (wczytanie, powrót chunka) powinien leżeć w pozie śmierci, a nie ogłuszenia, bo inaczej poza zmieni się po powrocie chunka. Warunki: symulacja odróżnia przyczynę (`death.cause`), zwłoki z obezwładnienia zostają w pozie ogłuszenia, a poza śmierci dostaje obrót i odsunięcie od ścian jak `layOffset` (G-458). Klip trzeba wybrać bez kierunku trafienia, bo symulacja go nie zapisuje; bez trafienia jest to „Death”;
   - stopy suną po ziemi w upadku po skróceniu bioder (`DEATH_CARRY`); poprawka trzyma stopy na miejscu, a skraca tylko tułów, albo przesuwa byt w symulacji;
   - koszt rysowania wielu zwłok zmierzy E2 w `npr-perf`.
+
+## Wykonanie E2 (13.12)
+
+Gałąź `feat/smierc-e2`. Zapis bez zmian (bez nowego pola i wersji), złoty hash podłogi i `hashes:check` bez zmian: na podłodze żadna reguła nie usuwa zwłok.
+
+- **Symulacja:** `clearCorpses` (`sim/src/world/corpses.ts`, wzorzec Object Pool z wypieraniem najstarszych jak w E1) w `corpseSystem` zaraz po `deathSystem`. System patrzy co 15 kroków (jak tłum, `LOOK_STEPS`) i w kroku każdej śmierci, więc walka poza kadrem nigdy nie trzyma więcej niż 10 zwłok, nawet przez ćwierć sekundy. Kadr to `inPlayerView`, liczony raz na krok tylko dla zwłok, które reguła waży. Uśpione zwłoki ze starych zapisów liczą się do puli i są zawsze poza kadrem.
+- **Chunk:** `unloadChunks` usuwa zwłoki bez migawki. Posiłki nie mają własnego chunka (G-179), więc ich zwłoki znikają regułą odległości po odejściu gracza. Po zniknięciu zwłok posiłku `watch.sent` po końcu heatu wraca do 0, bo nie leży już żadne ciało z numerem (G-179).
+- **Renderer:** `CharacterDeaths.sink` zapada widok z `dead` przez 1,2 s po `despawn` z „removed”, z wyjątkiem niesionego (kryjówka). Nie ma zmiany kontraktu portu.
+- **Testy:** `corpse-cleanup.test.ts` (6 testów, ok. 2 s lokalnie) zastępuje `corpse-cap.test.ts`; bez zmiany pada wszystkie 6 i test zapadania w `corpse-hold.test.ts`. Testy, które zabijały strażnika alejki 67 m od gracza i potem szukały jego zwłok (`loot`, `corpse-save`, `streaming`), stawiają gracza obok niego. Zabici napastnicy mikrozdarzeń i posiłki nie wracają po odejściu (`micro-body-streaming`, `reinforcement-downed-streaming`).
+- **Pomiar orientacyjny** (bez `bench:ab`, plac, 2 NPC z AI, 18 zwłok 30 m od gracza poza kadrem): 0,37–0,54 ms na krok wobec 0,33–0,45 ms bez zwłok. Pomiar `body-watch` przy 32 zwłokach i ok. 20 NPC z backlogu zostaje otwarty.
+- **Poza E2:** ogłuszony posiłek bez chunka zostaje w świecie na zawsze jak dotąd (G-219); torba na wynos po zniknięciu nieprzeszukanych zwłok to E3.
 
 ## Wykonanie: ogłuszenie jako neutralizacja (13.12)
 Decyzja użytkownika 13.12 (`docs/decyzje.md`): ogłuszenie celu zalicza neutralizację, a cel się nie budzi.

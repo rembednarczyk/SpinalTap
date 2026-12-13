@@ -16,9 +16,11 @@ import { planThrow, struckTransform } from "./struck-plan";
  * despawn) falls with the death clip of the way it was hit (ADR-0090), or on a car's throw lies on
  * its ragdoll (ADR-0118), and then holds that pose for as long as the view is there: past the
  * 7.35 s after which the renderer used to sink and dispose a removed one. The hips lie within
- * 0.6 m of the entity, as picking it up (1.6 m from the entity) and finding it need. Despawned it
- * goes at once; picked up it is a body on the shoulder. Made dead (today only the corpses of a
- * grab or of one shot knocked out) it lies as before, in the knockout's pose off the walls.
+ * 0.6 m of the entity, as picking it up (1.6 m from the entity) and finding it need. Picked up it
+ * is a body on the shoulder, and despawned off it (into a hiding place) it goes at once. Cleared
+ * away by the simulation (E2) it sinks into the ground for 1.2 s and goes. Made dead (today only
+ * the corpses of a grab or of one shot knocked out) it lies as before, in the knockout's pose off
+ * the walls.
  */
 
 const DT = 1 / 30;
@@ -85,7 +87,7 @@ describe("a shot body kept in the simulation (ADR-0119 E0)", () => {
     }
   });
 
-  it("falling, picked up it is a body on the shoulder; despawned it goes at once", () => {
+  it("falling, picked up it is a body on the shoulder; despawned off it (into a hiding place) it goes at once", () => {
     const views = viewsOn(new Scene(new NullEngine()));
     const at = { x: 0, y: 0, z: 2 };
     const alive: Transform = { position: at, yaw: 0, pitch: 0, speed: 0 };
@@ -101,10 +103,43 @@ describe("a shot body kept in the simulation (ADR-0119 E0)", () => {
     expect(rig.dying).toBeNull();
     views.despawn(7, true);
     expect(rig.root.isDisposed()).toBe(true);
+  });
+});
+
+describe("a corpse the simulation cleared away (ADR-0119 E2)", () => {
+  it("sinks into the ground for 1.2 s in the pose it lies in and then goes; streamed out it goes at once", () => {
+    const views = viewsOn(new Scene(new NullEngine()));
+    const at = { x: 0, y: 0, z: 2 };
+    const alive: Transform = { position: at, yaw: 0, pitch: 0, speed: 0 };
+    views.spawn(1, { kind: "heroine" }, { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
+    views.spawn(7, { kind: "enemy", preset: "ganger" }, alive);
+    watch(views, 7, alive, 0.2);
+    const rig = views.rigOf(7)!;
+    watch(views, 7, deadOf(alive), 4);
+    const lying = rig.root.position.y;
+    const head = worldAt(rig, rig.head);
+    views.despawn(7, true);
+    expect(views.has(7)).toBe(false);
+    expect(rig.root.isDisposed()).toBe(false);
+    for (let i = 0; i < 1 / DT; i++) views.update(DT);
+    // A second in: half a metre down, the pose kept (the head as far from the hips as it lay).
+    expect(rig.root.isDisposed()).toBe(false);
+    expect(lying - rig.root.position.y).toBeCloseTo(0.5, 2);
+    expect(head.y - worldAt(rig, rig.head).y).toBeCloseTo(lying - rig.root.position.y, 2);
+    for (let i = 0; i < 0.3 / DT; i++) views.update(DT);
+    expect(rig.root.isDisposed()).toBe(true);
+    // Made dead (a load) and cleared away: it sinks too.
     views.spawn(8, { kind: "enemy", preset: "ganger" }, deadOf(alive));
-    const other = views.rigOf(8)!;
+    const made = views.rigOf(8)!;
     views.despawn(8, true);
-    expect(other.root.isDisposed()).toBe(true);
+    expect(made.root.isDisposed()).toBe(false);
+    views.clear();
+    expect(made.root.isDisposed()).toBe(true);
+    // Its chunk asleep (no exit): at once.
+    views.spawn(9, { kind: "enemy", preset: "ganger" }, deadOf(alive));
+    const slept = views.rigOf(9)!;
+    views.despawn(9, false);
+    expect(slept.root.isDisposed()).toBe(true);
   });
 });
 

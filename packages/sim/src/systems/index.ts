@@ -8,6 +8,7 @@ import { contractSystem } from "./contract-system";
 import { sabotageSystem } from "./sabotage-system";
 import { tessenHuntSystem } from "./tessen-hunt-system";
 import { deathSystem } from "./death-system";
+import { corpseSystem } from "./corpse-system";
 import { elevatorSystem } from "./elevator-system";
 import { doorSystem } from "./door-system";
 import { shuttleSystem } from "./shuttle-system";
@@ -174,6 +175,7 @@ export const createSystems = (): readonly System[] => [
   // Before the dead leave the world too: a gang remembers who of it she struck (G-1120).
   restraintSystem,
   deathSystem,
+  corpseSystem,
   createCrimeSystem(),
   bodyWatchSystem,
   lootSystem,
