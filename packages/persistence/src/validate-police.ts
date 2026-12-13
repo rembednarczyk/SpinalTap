@@ -51,7 +51,17 @@ const findUnitError = (u: unknown): string | null => {
   }
   const crew = u.crew;
   if (crew !== undefined && !(Array.isArray(crew) && crew.every((k) => typeof k === "string" && CREW_KEY.test(k)) && new Set(crew).size === crew.length)) return "police unit crew";
-  return null;
+  return findActsError(u.acts, (crew ?? []) as string[]);
+};
+
+/** A unit's crew at its doors (v60): optional; each a key of its crew, once, a side, a clip and its time (as her car's `act`). */
+const findActsError = (acts: unknown, crew: readonly string[]): string | null => {
+  if (acts === undefined) return null;
+  if (!Array.isArray(acts)) return "police unit acts";
+  for (const a of acts) {
+    if (!isObject(a) || (a.kind !== "enter" && a.kind !== "exit") || typeof a.key !== "string" || !crew.includes(a.key) || typeof a.right !== "boolean" || !isNum(a.t)) return "police unit act";
+  }
+  return new Set(acts.map((a) => (a as Json).key)).size === acts.length ? null : "police unit acts keys";
 };
 
 /** Tessen's calls and its units on them (ADR-0116 stage 5b, v59): optional; valid calls and units, one a beat. */

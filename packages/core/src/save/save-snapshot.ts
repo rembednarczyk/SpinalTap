@@ -8,6 +8,9 @@ import type { VehicleModel } from "../ports/types";
 import type { CorpseDeath } from "./corpse-death";
 
 /**
+ * v60: a patrol car's crew at its doors (ADR-0116 stage 5b2): each getting out or in with the clip
+ * of getting out or in (`acts`: its key, its side and the clip's kind and time). An older save has
+ * none at the doors, written as no `acts`: the migration changes only the version.
  * v59: Tessen's patrol cars on calls (ADR-0116 stage 5b, G-1211): the calls not yet answered and
  * the units on theirs (`police`), each with its stage, its way and where along it, its counters,
  * its body as a car's (absent with none) and its crew's keys (`security:<n>@<since>`, G-202). The
@@ -122,7 +125,7 @@ import type { CorpseDeath } from "./corpse-death";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 59;
+export const SAVE_SCHEMA_VERSION = 60;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -548,6 +551,16 @@ export interface PoliceUnitSnapshot {
   readonly input: DriveInput;
   readonly car?: CarSnapshot;
   readonly crew?: readonly string[];
+  /** Its crew at the car's doors (v60): who (a key of `crew`), by which door (`right` the other seat's) and the clip's kind and time (s of clip). Absent with none. */
+  readonly acts?: readonly PoliceCrewActSnapshot[];
+}
+
+/** A crew member in the clip of getting out of its car or into it (ADR-0116 stage 5b2, v60). */
+export interface PoliceCrewActSnapshot {
+  readonly key: string;
+  readonly right: boolean;
+  readonly kind: "enter" | "exit";
+  readonly t: number;
 }
 
 /** Tessen's calls and its units on them (ADR-0116 stage 5b, v59). Absent with none of either. */

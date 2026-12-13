@@ -34,16 +34,22 @@ const inWorld = (car: CarState, x: number, z: number): P2 => {
   return { x: car.pos.x + p.x, z: car.pos.z + p.z };
 };
 
-/** The door's spot in the car's frame. */
-const doorLocal = (car: CarState): P2 => {
+/** The door's spot in the car's frame; `right`, the other seat's door's (mirrored: a patrol car's crew, ADR-0116 stage 5b2). */
+const doorLocal = (car: CarState, right = false): P2 => {
   const s = driverSeat(bodySpec(car.model));
-  return { x: s.x - DOOR_OUT, z: s.z - DOOR_BACK };
+  return { x: (s.x - DOOR_OUT) * (right ? -1 : 1), z: s.z - DOOR_BACK };
 };
 
-/** Where the clip of getting out leaves her (in the car's frame, from its middle, on the ground), for the step out by the door. */
-export const exitSpot = (car: CarState): { x: number; y: number; z: number } => {
+/** Where the clip of getting in starts at the door, in the world on the ground (`right`, the other seat's door). */
+export const doorSpot = (car: CarState, right = false): P2 => {
+  const d = doorLocal(car, right);
+  return inWorld(car, d.x, d.z);
+};
+
+/** Where the clip of getting out leaves her (in the car's frame, from its middle, on the ground), for the step out by the door; `right`, by the other seat's. */
+export const exitSpot = (car: CarState, right = false): { x: number; y: number; z: number } => {
   const s = driverSeat(bodySpec(car.model));
-  return toWorld(car.q, v3(s.x - EXIT_OUT, 0, s.z));
+  return toWorld(car.q, v3((s.x - EXIT_OUT) * (right ? -1 : 1), 0, s.z));
 };
 
 /** How far a point is from the car's box of half-sizes (hx, hz) in its frame (0 inside). */
@@ -89,8 +95,8 @@ export const approachPath = (car: CarState, from: Vec3): P2[] => {
   return way.slice(1).map((p) => inWorld(car, p.x, p.z));
 };
 
-/** The way she faces at the door: the car's side (the clip's facing at its start). */
-export const doorFacing = (car: CarState): number => attitude(car.q).yaw + Math.PI / 2;
+/** The way she faces at the door: the car's side (the clip's facing at its start); at the other seat's door, the other way. */
+export const doorFacing = (car: CarState, right = false): number => attitude(car.q).yaw + (right ? -Math.PI / 2 : Math.PI / 2);
 
 /** The heading's difference to `to`, the short way round (rad). */
 const off = (from: number, to: number): number => Math.atan2(Math.sin(to - from), Math.cos(to - from));

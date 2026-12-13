@@ -5,6 +5,7 @@ import type { EntityId } from "@seki/core";
 import type { SimContext, System } from "../../world/context";
 import { inCreationOrder } from "../../world/ordering";
 import { incapacitated } from "../../world/takedown";
+import { atCarDoor } from "../../world/police-crew";
 import { followSchedule } from "../../world/schedule";
 import { LEVEL_GAP } from "../../world/nav";
 import { worldTimeScale } from "../ability-system";
@@ -305,8 +306,8 @@ export const createGangerAiSystem = (): System => {
       advanceChasePlans(ctx);
       for (const g of inCreationOrder(ctx.world.with("ai", "velocity"))) {
         alive.add(g.id);
-        // Knocked out or held in a takedown (ADR-0065): it sees, hears and does nothing.
-        if (incapacitated(ctx, g)) {
+        // Knocked out or held in a takedown (ADR-0065), or a patrol car's crew in its clip at the door (ADR-0116 stage 5b2): it sees, hears and does nothing.
+        if (incapacitated(ctx, g) || atCarDoor(ctx.session.police, g)) {
           g.velocity = { x: 0, y: 0, z: 0 };
           g.ai.sees = false;
           continue;
