@@ -3867,7 +3867,7 @@ Spójne obszary siatki marszu GPS są liczone przy imporcie. Do B3c7 obszar dost
 
 **Wzorce i różnice.**
 - Connected component labeling (Rosenfeld i Pfaltz, 1966) przy imporcie, jak w B3c7 zapowiedziano. Różnica: siatka miasta nie trzyma etykiet każdej komórki, tylko wpis strony z obszarami miasta, a komórki strony etykietuje się przy malowaniu.
-- Tablica stron (page table) pamięci wirtualnej: brak strony czyta wpis tej strony, nie całe miasto. Wpis ma kontrolę zgodności (liczbę obszarów) i przy niezgodności indeks się wyłącza zamiast podawać złą odpowiedź (Fail Safe).
+- Tablica stron (page table) pamięci wirtualnej: brak strony czyta wpis tej strony, nie całe miasto. Wpis ma kontrolę zgodności (liczbę obszarów strony) i przy niezgodności indeks się wyłącza (Fail Safe). Strażnik łapie tylko zmianę liczby obszarów strony; zmianę połączeń między stronami (np. otwarcie przejścia na granicy stron, k1708: 246 zamiast 247 obszarów przy tej samej liczbie na stronach) łapie test «is the table» w CI, a nie strażnik w grze. Opcja na później: odcisk strony (32-bitowy skrót bitów BLOCKED i shut, ok. 2 KB).
 - Wypiek jak tablice `map:bake` (`metro-near`, `city-map-game`): test „is the table” porównuje plik z wynikiem liczenia.
 
 **Zostaje.**
