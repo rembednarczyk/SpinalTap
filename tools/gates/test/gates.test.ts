@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { EMPTY_LOG, LINE_MAX, cleanLines, depcruiseFailures, eslintFailures, failureLines, hashesFailures, rerunFailures, tscFailures, vitestFailures, vitestTextFailures } from "../src/parse.ts";
-import { GATES, commandOf, gateEnv, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
+import { GATES, IN_CI, commandOf, gateEnv, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
 import { DETAIL_MAX, detailBlocks, exitOf, summaryLines, waitStep, type GateState, type RunState } from "../src/report.ts";
 
 /**
@@ -106,7 +106,8 @@ describe("the plan of the gates", () => {
   });
 
   it("reads the options and refuses a wrong one", () => {
-    expect(parseArgs([])).toEqual({ pkgs: null, only: null, skip: [], out: null, bg: false, wait: null, timeout: WAIT_DEFAULT_S, keepDist: false });
+    expect(parseArgs([])).toEqual({ pkgs: null, only: null, skip: [], out: null, bg: false, wait: null, timeout: WAIT_DEFAULT_S, keepDist: false, full: false });
+    expect(parseArgs(["--pelne"]).full).toBe(true);
     const o = parseArgs(["--pkgs", "sim,app", "--skip", "build,hashes:check", "--out", "/s/g", "--bg"]);
     expect(o).toMatchObject({ pkgs: ["sim", "app"], skip: ["build", "hashes:check"], out: "/s/g", bg: true });
     expect(parseArgs(["--wait", "/s/g", "--timeout", "60"])).toMatchObject({ wait: "/s/g", timeout: 60 });
@@ -118,10 +119,20 @@ describe("the plan of the gates", () => {
   });
 
   it("skips a gate outside --only, in --skip, and test:rerun with no packages", () => {
-    expect(skipReason("lint", { only: ["typecheck"], skip: [] }, ["sim"])).toBe("poza --only");
-    expect(skipReason("build", { only: null, skip: ["build"] }, ["sim"])).toBe("--skip");
-    expect(skipReason("test:rerun", { only: null, skip: [] }, [])).toMatch(/brak pakietów/);
-    expect(skipReason("test:rerun", { only: null, skip: [] }, ["sim"])).toBeNull();
+    expect(skipReason("lint", { only: ["typecheck"], skip: [], full: false }, ["sim"])).toBe("poza --only");
+    expect(skipReason("build", { only: null, skip: ["build"], full: false }, ["sim"])).toBe("--skip");
+    expect(skipReason("test:rerun", { only: null, skip: [], full: true }, [])).toMatch(/brak pakietów/);
+    expect(skipReason("test:rerun", { only: null, skip: [], full: true }, ["sim"])).toBeNull();
+    expect(skipReason("test:rerun", { only: null, skip: ["test:rerun"], full: true }, ["sim"])).toBe("--skip");
+  });
+
+  it("leaves the full suites of the packages to CI by default: test:rerun only with --pelne or --only (ADR-0122 P20)", () => {
+    const running = (argv: string[]): string[] => GATES.filter((g) => skipReason(g, parseArgs(argv), ["sim"]) === null);
+    expect(running([])).toEqual(["typecheck", "lint", "depcheck", "code-health", "test:related", "hashes:check", "build"]);
+    expect(skipReason("test:rerun", parseArgs([]), ["sim"])).toBe(IN_CI);
+    expect(running(["--pelne"])).toContain("test:rerun");
+    expect(running(["--only", "test:rerun"])).toEqual(["test:rerun"]);
+    expect(running(["--skip", "build"])).not.toContain("test:rerun");
   });
 });
 
@@ -130,12 +141,14 @@ const run = (gates: GateState[], over: Partial<RunState> = {}): RunState => ({ p
 
 describe("the summary", () => {
   it("is one table of gate, code and time, and the failure lines of a failed gate", () => {
-    const s = run([gate("typecheck"), gate("lint", { status: "fail", code: 1, seconds: 51, detail: ["a.ts:1:1 bad (rule)"] }), gate("test:rerun", { status: "skip", code: null, seconds: null, note: "--skip" })]);
+    const skip = { status: "skip", code: null, seconds: null } as const;
+    const s = run([gate("typecheck"), gate("lint", { status: "fail", code: 1, seconds: 51, detail: ["a.ts:1:1 bad (rule)"] }), gate("test:rerun", { ...skip, note: IN_CI }), gate("build", { ...skip, note: "--skip" })]);
     expect(summaryLines(s, 95_000)).toEqual([
       "gates: PADA (padło 1 z 2, 95 s; pakiety sim; logi /o)",
       "typecheck   0   10 s",
       "lint        1   51 s",
-      "test:rerun  -   pominięta: --skip",
+      "test:rerun  -   pominięte (CI), lokalnie --pelne",
+      "build       -   pominięta: --skip",
       "--- lint (kod 1): /o/lint.log",
       "  a.ts:1:1 bad (rule)",
     ]);

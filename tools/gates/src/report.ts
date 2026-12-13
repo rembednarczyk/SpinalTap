@@ -4,7 +4,7 @@
  * most `DETAIL_MAX` lines together. Like the summary of `turbo run` or `nx run-many`: one line a
  * task, the logs in files.
  */
-import type { GateName } from "./plan.ts";
+import { IN_CI, type GateName } from "./plan.ts";
 
 export type Status = "pending" | "running" | "ok" | "fail" | "skip";
 
@@ -44,7 +44,7 @@ const cell = (g: GateState, now: number): [string, string] => {
     case "fail":
       return [String(g.code), `${g.seconds} s${g.note ? `, ${g.note}` : ""}`];
     case "skip":
-      return ["-", `pominięta: ${g.note}`];
+      return ["-", g.note === IN_CI ? IN_CI : `pominięta: ${g.note}`];
     case "running":
       return ["…", `trwa ${g.startedAt === null ? "?" : secs(now - g.startedAt)} s`];
     case "pending":
