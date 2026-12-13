@@ -1,4 +1,6 @@
 import {
+  CORPSE_POOL,
+  CORPSE_POOL_LOW,
   type DifficultyProfile,
   type DomainEvents,
   type DomainState,
@@ -93,6 +95,7 @@ export class Simulation {
   readonly streamer: WorldStreamer;
   private tickCount = 0;
   private crowdCap = 0;
+  private corpsePool = CORPSE_POOL;
   private trafficDensity: TrafficDensity = "off";
   /** The escape down the safety map (ADR-0113): `FLEE_DESCENT` by default, takes effect from the next step. Never saved. */
   fleeDescent = FLEE_DESCENT;
@@ -183,6 +186,8 @@ export class Simulation {
   /** How many residents a chunk holds (ADR-0041); takes effect from the next step. */
   setCrowd(density: CrowdDensity): void {
     this.crowdCap = CROWD_CAP[density];
+    // The pool of corpses follows the same setting (ADR-0119 question 2): fewer on a phone.
+    this.corpsePool = density === "low" ? CORPSE_POOL_LOW : CORPSE_POOL;
   }
 
   /** How much traffic drives round the player (ADR-0050); takes effect from the next step. */
@@ -267,6 +272,7 @@ export class Simulation {
       streamer: this.streamer,
       bus: this.bus,
       crowdCap: this.crowdCap,
+      corpsePool: this.corpsePool,
       traffic: this.trafficDensity,
       fleeDescent: this.fleeDescent,
       dt: SIM_DT,

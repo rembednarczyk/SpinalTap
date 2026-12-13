@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { MAP_TILE_DRAW_RADIUS, type MapTileIndex, type MapTileLayer, mapTilesWithin } from "@seki/core";
 import { vi } from "vitest";
 import { type MapTileContent, MapTileRegistry } from "../../src/content/lublin/tiles";
@@ -6,8 +8,10 @@ import { setLublinTables } from "../../src/content/lublin/tile-slot";
 
 /** The map tiles on disk and the registry over them round a point (ADR-0115 B3c), for the registry's tests. */
 
-const MAP = new URL("../../../app/public/map/", import.meta.url);
-export const read = (name: string): unknown => JSON.parse(readFileSync(new URL(name, MAP), "utf8"));
+// By path, not `new URL(…, import.meta.url)`: in a web transform (an app test under jsdom) Vite resolves that against
+// the page's address (`http://localhost:3000/app/public/map`), which `fs` does not take (G-1291).
+const MAP = join(dirname(fileURLToPath(import.meta.url)), "../../../app/public/map");
+export const read = (name: string): unknown => JSON.parse(readFileSync(join(MAP, name), "utf8"));
 export const INDEX = read("index.json") as MapTileIndex;
 export const load = (id: string, layer: MapTileLayer): unknown => read(`${id}.${layer}.json`);
 export const content = (id: string): MapTileContent => ({ chunks: load(id, "chunks"), props: load(id, "props") });

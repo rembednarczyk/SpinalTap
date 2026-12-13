@@ -310,7 +310,7 @@ describe("W-3's sabotage (ADR-0082 stage 3)", () => {
     const s = byKey(sim, `${c.id}-smoker`)!;
     s.health = { current: 0, max: s.health!.max };
     run(sim, 2);
-    // Pushed out by the cap on corpses as `capCorpses` does it: out of the world, his `dead:` flag kept.
+    // Cleared away as `clearCorpses` does it (ADR-0119 E2): out of the world, his `dead:` flag kept.
     sim.world.remove(byKey(sim, `${c.id}-smoker`)!);
     // Past his hours at once (the clock moved on, as `at` does in the test of his hours).
     setDomain(sim, (d) => ({ ...d, clock: { seconds: Math.floor(d.clock.seconds / 86400) * 86400 + 23.1 * 3600 } }));

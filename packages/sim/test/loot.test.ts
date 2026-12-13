@@ -33,6 +33,12 @@ const quietFloor = (seed = 21) => {
   return sim;
 };
 
+/** She 5 m south of the guard, facing him: 67 m off, his corpse would be cleared away at once (ADR-0119 E2). */
+const byGuard = (sim: Simulation): void => {
+  const g = byKey(sim, "guard")!.position;
+  teleportPlayer(sim, { ...g, z: g.z - 5 }, 0);
+};
+
 const kill = (sim: Simulation, key: string) => {
   const e = byKey(sim, key)!;
   e.health = { ...e.health!, current: 0 };
@@ -43,6 +49,7 @@ const kill = (sim: Simulation, key: string) => {
 describe("loot from enemies (plan E6)", () => {
   it("a killed ganger leaves a bag rolled from its own stream", () => {
     const { sim, guard } = quietAlley();
+    byGuard(sim);
     const dropped = collect<{ containerKey: string; best: string | null }>(sim, "LootDropped");
     const rngBefore = sim.rngState;
     kill(sim, "guard");
@@ -76,6 +83,7 @@ describe("loot from enemies (plan E6)", () => {
 
   it("the player searches the bag and takes everything", () => {
     const { sim } = quietAlley();
+    byGuard(sim);
     kill(sim, "guard");
     const lines = sim.domain.loot.containers[0]!.lines;
     const eddies = lines.find((l) => l.kind === "eddies")!.qty;
@@ -152,6 +160,7 @@ describe("loot from enemies (plan E6)", () => {
 
   it("a save keeps the bag, and the loaded game spawns it again", () => {
     const { sim } = quietAlley();
+    byGuard(sim);
     kill(sim, "guard");
     const snap = JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))) as ReturnType<Simulation["snapshot"]>;
     const restored = Simulation.fromSnapshot(snap);

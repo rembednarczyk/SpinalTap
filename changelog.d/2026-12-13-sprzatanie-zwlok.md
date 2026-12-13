@@ -1,0 +1,1 @@
+Zwłoki znikają, gdy odejdziesz od nich na ok. 45 m i nie patrzysz w ich stronę, a także z uśpionym fragmentem mapy; w jednej walce zostaje najwyżej 10 ciał, w okolicy 32 (24 na niskiej jakości), a ciało w kadrze nie znika, tylko po minucie ponad limit zapada się pod ziemię (ADR-0119 E2).

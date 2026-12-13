@@ -246,6 +246,8 @@ export interface SimContext {
   readonly bus: EventBus<DomainEvents>;
   /** Most residents of the crowd per chunk (ADR-0041): follows the graphics quality, 0 for none. */
   readonly crowdCap: number;
+  /** Most corpses in the world (ADR-0119 §3, E2): `CORPSE_POOL`, `CORPSE_POOL_LOW` on the "low" setting. Never saved. */
+  readonly corpsePool?: number;
   /** How much traffic drives round the player (ADR-0050): follows the crowd's density unless set. */
   readonly traffic: TrafficDensity;
   /**
