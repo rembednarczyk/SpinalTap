@@ -4,7 +4,7 @@ import { boxes, boxesById, freeze, gameState, giveKaitoPistol, newGame, startNew
 /*
  * The smoke of play out of `smoke.spec.ts` (26.11, the user's decision to split the heaviest files): the real
  * input path and the touch layout's two checks, about 3 min on a CI runner. `smoke.spec.ts` runs in the e2e
- * group 2 (`playwright.config.ts`), which took 20.4 min of the job's 25 on main; this file runs in group 3.
+ * group 2 (`playwright.config.ts`), which took 20.4 min of the job's 25 on main; this file runs in group 1.
  */
 
 /**
