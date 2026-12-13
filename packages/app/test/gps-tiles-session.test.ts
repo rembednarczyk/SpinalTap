@@ -251,6 +251,43 @@ describe("a page of the walking grid waiting for its tiles (ADR-0115 B3c7)", () 
     expect(route).toEqual(createGpsTracker(() => buildWalkGrid())(from, goal));
     expect(holding).toBe(0);
   });
+
+  it("lets go of the tiles a page of a search given up for another goal holds once the new search ends without it (B3c8d3b, v1740)", async () => {
+    const from = { x: 319.6, z: -64.9 };
+    // The content within `NEAR` of the start is in; the rest comes when asked for, once answered.
+    const NEAR = 500;
+    let came = false;
+    let answer: () => void = () => {};
+    let holding = 0;
+    const g = pagedWalkGrid(undefined, {
+      hold: () => {
+        holding++;
+        return () => void holding--;
+      },
+      holds: (at) => came || Math.hypot(at.x - from.x, at.z - from.z) < NEAR,
+      bring: () =>
+        new Promise<void>((done) => {
+          answer = () => {
+            came = true;
+            done();
+          };
+        }),
+    });
+    const track = createGpsTracker(() => g);
+    const far = { x: 1100, z: 770, to: "waypoint" as const };
+    const near = { x: 328, z: -77, to: "waypoint" as const };
+    // The far goal's search waits on a page off the start's: the near goal's search ends at once without it.
+    expect(track(from, far)).toBeNull();
+    expect(holding).toBe(1);
+    const route = track(from, near);
+    expect(route).toEqual(createGpsTracker(() => buildWalkGrid())(from, near));
+    // Nothing the shown route needs is held: the far page's tiles may leave with the player's ring, even once they came.
+    expect(holding).toBe(0);
+    answer();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(track(from, near)).toEqual(route);
+    expect(holding).toBe(0);
+  });
 });
 
 describe("the GPS route's search a slice a frame in the session (ADR-0115 B3c7, uwaga 3 of #1391)", () => {
