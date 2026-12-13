@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MAP_TILE_DRAW_RADIUS, mapTilesWithin } from "@seki/core";
+import { MAP_TILE_DRAW_RADIUS, MAP_TRAFFIC_ROUTES_FILE, type MapTilePort, mapTilesWithin } from "@seki/core";
 import type { MapTileContent } from "../src/content/lublin/tile-registry";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { CONTENT_REACH, MapTileRegistry, withContentReach } from "../src/content/lublin/tiles";
+import { CONTENT_REACH, MapTileRegistry, openMapTiles, withContentReach } from "../src/content/lublin/tiles";
+import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
 import { OFF_TILE_REACH } from "../src/content/lublin/off-tile-reach.generated";
 import type { ChunkDef } from "../src/content/world-map";
 import type { StreamCatalog } from "../src/world/stream-catalog";
-import { INDEX, QUAY, START, content, load, text } from "./fixtures/tile-registry";
+import { INDEX, QUAY, START, content, load, read, text } from "./fixtures/tile-registry";
 
 /*
  * The world's memories letting go of a tile that left (ADR-0115 B3c8b3a): the stream's catalog forgets the templates of
@@ -206,10 +207,10 @@ describe("the ground's gentle blocks over a tile back with other terrain (ADR-01
 describe("the ground's chunks off the tiles over a tile that left (ADR-0115 B3c8d3b, uwaga v1677)", () => {
   const [W3, TRASA] = ["nabrzeze-w3", "stare-miasto-trasa-podziemna"];
   /** The ring round the start with the quay's tiles in, the rows of the chunks off the tiles given or not. */
-  const ring = (offTile: boolean): MapTileRegistry => {
+  const ring = (offTile: boolean, quay = true): MapTileRegistry => {
     const ids = withContentReach(INDEX, mapTilesWithin(INDEX, START.x, START.z, MAP_TILE_DRAW_RADIUS), CONTENT_REACH);
     const registry = new MapTileRegistry(INDEX, (id) => load(id, "map"), new Map(ids.map((id) => [id, content(id)])), CONTENT_REACH, offTile ? OFF_TILE_REACH : undefined);
-    for (const id of registry.toEnter(QUAY.x, QUAY.z)) registry.enter(id, content(id));
+    if (quay) for (const id of registry.toEnter(QUAY.x, QUAY.z)) registry.enter(id, content(id));
     return registry;
   };
   /** The ground's chunks over the registry, W-3's and Trasa Podziemna's read, and the chunks each tile leaving lets go of. */
@@ -256,6 +257,9 @@ describe("the ground's chunks off the tiles over a tile that left (ADR-0115 B3c8
   });
 
   it("is kept by the registry only while its row is held and none of it left since, even if back", () => {
+    // Round the start the quay's tiles never came: W-3's row is not held, Trasa Podziemna's is.
+    const start = ring(true, false);
+    expect([start.tables.keptSince!(W3, 0), start.tables.keptSince!(TRASA, 0)]).toEqual([false, true]);
     const registry = ring(true);
     const since = registry.tables.left!();
     expect(registry.tables.keptSince!(W3, since)).toBe(true);
@@ -265,5 +269,16 @@ describe("the ground's chunks off the tiles over a tile that left (ADR-0115 B3c8
     expect(registry.tables.keptSince!(W3, since)).toBe(false);
     expect(registry.tables.keptSince!(W3, registry.tables.left!())).toBe(true);
     expect(registry.tables.keptSince!("no-such-chunk", 0)).toBe(false);
+  });
+
+  it("is kept so in the game's registry (`openMapTiles`)", async () => {
+    const traffic = trafficSource();
+    try {
+      const port: MapTilePort = { index: async () => INDEX, load: async (id, layer) => load(id, layer), routes: async () => read(MAP_TRAFFIC_ROUTES_FILE) };
+      const { registry } = await openMapTiles(port, QUAY);
+      expect(registry.tables.keptSince!(W3, registry.tables.left!())).toBe(true);
+    } finally {
+      setTrafficSource(traffic);
+    }
   });
 });
