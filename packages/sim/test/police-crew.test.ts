@@ -252,4 +252,26 @@ describe("the crew at the patrol car's doors (ADR-0116 stage 5b2)", () => {
     expect([up, upRight]).toEqual([1, 1]);
     expect(shutAtReturn).toBe(true);
   });
+
+  it("in its clip its mind waits: with her 6 m before the car, it sees her only once out of it (seed 9)", () => {
+    const { sim } = called(9);
+    for (let i = 0; i < 60 * 60 && stage(sim) !== "arrive"; i++) sim.step();
+    const car = carOf(sim)!;
+    // 6 m ahead of its nose, facing it: before the eyes of the two, who get out facing as the car does.
+    const at = { x: car.position.x + Math.sin(car.yaw) * 6, y: car.position.y, z: car.position.z + Math.cos(car.yaw) * 6 };
+    teleportPlayer(sim, at, Math.atan2(car.position.x - at.x, car.position.z - at.z));
+    let [inClip, sawInClip, sawAfter] = [0, 0, 0];
+    for (let i = 0; i < 6 * 60; i++) {
+      sim.step();
+      const acts = sim.session.police.units[0]?.acts ?? [];
+      for (const e of crewOf(sim)) {
+        const clip = acts.some((a) => a.key === securityKey(e.security!));
+        if (clip) inClip++;
+        if (e.ai?.sees) clip ? sawInClip++ : sawAfter++;
+      }
+    }
+    expect(inClip).toBeGreaterThan(2 * 2 * 60);
+    expect(sawInClip).toBe(0);
+    expect(sawAfter).toBeGreaterThan(0);
+  });
 });
