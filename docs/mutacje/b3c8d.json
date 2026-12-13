@@ -220,6 +220,36 @@
         "packages/engine/test/lane-wiring.test.ts"
       ],
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bring bez dzierżawy",
+      "plik": "packages/sim/src/content/lublin/tiles.ts",
+      "tekst": "    const release = this.holdAt(at);",
+      "zamiana": "    const release = () => {};",
+      "testy": [
+        "packages/sim/test/tile-leave.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "planer czyta grunt poza treścią",
+      "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "pointHeld(x, z) ? groundY(x, z) : null",
+      "zamiana": "groundY(x, z)",
+      "testy": [
+        "packages/app/test/tiles-hold-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "limit całkowitego czasu żądania",
+      "plik": "packages/app/src/map-tiles-fetch.ts",
+      "tekst": "        if (done) break;\n        alive();\n",
+      "zamiana": "        if (done) break;\n",
+      "testy": [
+        "packages/app/test/map-tiles-fetch.test.ts"
+      ],
+      "oczekiwanie": "pada"
     }
   ]
 }
