@@ -2,6 +2,15 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1270 Hatchback na dwóch kołach po przekątnej na polu bloczków ma punkt podłogi 14 cm w bloczku
+- Ważność: S4 · Zasięg: auto po pełzaniu (G-1267) na polu bloczków 0,35 m co 1,5 m, punkt wewnętrzny podłogi
+- Opis: Znalezisko G-1267 (13.12): po pełzaniu hatchback stoi na dwóch kołach po przekątnej, a wewnętrzny punkt podłogi siedzi 14 cm w bloczku; reguła INSIDE w groundContacts (body-ground.ts) ten punkt pomija. Szczegóły: scratchpad g1267-raport.md (poza repo).
+- Status: odrzucone (13.12, #1705): artefakt miary. floorUnder mierzy w pionie; narożnik oparty o lico bloczka jest 0,3-0,5 cm za licem, punkt wewnętrzny nie wystąpił, droga wyjścia do 2,4 cm (próg G-1254 3 cm); wcześniej: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/body-ground.ts)
+- Test przyjęcia: sonda pól G-1267: żaden punkt podłogi, także wewnętrzny, nie głębiej niż 3 cm w bloczku (mediana), skok 5 cm
+- Po G-1267 r2 (13.12): na zboczu w poprzek sedan i van bez podłogi głębiej niż 1 cm (8-14 cm z v1699 znikło). Zostaje hatchback na zboczu 30% przodem pod górę pod hamulcem: punkt podłogi 17,2 cm w bloczku. Na polach najgłębiej 14 cm (1,2 m) i 8,4 cm (1,5 m) w pojedynczych krokach; mediana <= 1,8 cm.
+- Pomiar 13.12 (naprawiacz G-1270, main 4e51b460): nie odtwarza się jako wejście podłogi w bloczek. Wszystkie kroki z floorUnder > 3 cm (pola 0,3/1,2, 0,35/1,2 i 0,35/1,5 m, 6 modeli, 3 przesunięcia, 30 s; zbocze 15/30% przodem w górę i w dół, hamulec i gaz) to narożniki rzędu przodu albo tyłu (żaden punkt wewnętrzny, reguła INSIDE pominęła 0 kroków) oparte o pionowe lico bloczka: 14,0 cm (hatchback 1,2 m), 8,4 cm (datsun 1,5 m), 17,2 cm (hatchback na zboczu 30%, tył oparty o bloczki za nim) to wysokość lica nad punktem, a punkt jest 0,3-0,5 cm za licem (najkrótsza droga wyjścia jak w wayOut, ta, którą kontakt wypycha). Najkrótsza droga wyjścia we wszystkich przebiegach najwyżej 2,4 cm (próg G-1254 3 cm). Przyczyna liczby: floorUnder mierzy w pionie, więc dotyk bokiem lica liczy jak podłogę w bloku; ta sama miara w car:probe field (kroki z podłogą > 2 cm). Do decyzji: zamknąć jako artefakt miary albo zmienić miarę testów i sondy (tools, QA) na najkrótszą drogę wyjścia; floorUnder w righting.ts zostaje (pytanie o miejsce postawienia).
+
 ### G-1269 Auto na dachu w poprzek rowu 0,4×1 m obracane 2-3 razy
 - Ważność: S4 · Zasięg: auto na dachu w poprzek rowu 0,4 m szerokości i 1 m głębokości, także na main
 - Opis: Z weryfikacji v1681b (E1 ADR-0120, 12.12): sonda auta na dachu, 4 modele × 7 położeń krawędzi × 2 kierunki: w poprzek rowu 0,4×1 m więcej niż jeden obrót w 13/28 przebiegów na main i 10/28 po E1 (39 obrotów zamiast 54). Szczegóły: v1681b-raport.md (scratchpad, poza repo).
