@@ -75,13 +75,29 @@ export const noteGhostReads = (registry: MapTileRegistry): string[] => {
   return reads;
 };
 
+/** A hold a reader took (`SessionTiles.holdAt`, ADR-0115 B3c8d): what it holds, and whether it still does. */
+export interface NotedHold {
+  readonly at: Parameters<SessionTiles["holdAt"]>[0];
+  held: boolean;
+}
+
 /**
  * The session's tiles with each `bring` noted (ADR-0115 B3c7): the chunks named, whose tiles come in with those round
- * the point (the GPS route's pages, a save's sleepers), and the brings not settled yet.
+ * the point (the GPS route's pages, a save's sleepers), and the brings not settled yet; and each hold (B3c8d).
  */
-export const noteBrings = (tiles: SessionTiles): { readonly tiles: SessionTiles; readonly chunks: string[]; pending(): number } => {
+export const noteBrings = (tiles: SessionTiles): { readonly tiles: SessionTiles; readonly chunks: string[]; readonly holds: NotedHold[]; pending(): number } => {
   const chunks: string[] = [];
+  const holds: NotedHold[] = [];
   let pending = 0;
+  const holdAt: SessionTiles["holdAt"] = (at) => {
+    const noted: NotedHold = { at, held: true };
+    holds.push(noted);
+    const release = tiles.holdAt(at);
+    return () => {
+      noted.held = false;
+      release();
+    };
+  };
   const bring: SessionTiles["bring"] = (at) => {
     chunks.push(...(at.chunks ?? []));
     pending++;
@@ -91,8 +107,9 @@ export const noteBrings = (tiles: SessionTiles): { readonly tiles: SessionTiles;
     return asked;
   };
   return {
-    tiles: { ready: (at) => tiles.ready(at), holds: (at) => tiles.holds(at), pump: (at) => tiles.pump(at), stuck: (at) => tiles.stuck(at), holdAt: (at) => tiles.holdAt(at), bring },
+    tiles: { ready: (at) => tiles.ready(at), holds: (at) => tiles.holds(at), pump: (at) => tiles.pump(at), stuck: (at) => tiles.stuck(at), holdAt, bring },
     chunks,
+    holds,
     pending: () => pending,
   };
 };

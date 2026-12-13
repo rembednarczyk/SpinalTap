@@ -9,7 +9,7 @@ import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile
 import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
 import { INDEX, QUAY, START } from "../../sim/test/fixtures/tile-registry";
 import { GameSession } from "../src/game-session";
-import { diskPort, noteGhostReads } from "./fixtures/ring-ghosts";
+import { diskPort, noteBrings, noteGhostReads } from "./fixtures/ring-ghosts";
 import { CITY_BUILD_MS, FakeRender } from "./story-helpers";
 
 /*
@@ -26,10 +26,17 @@ const TRAFFIC = trafficSource();
 const SEED = 41;
 const deps = () => ({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(new MemorySaveStore()), ui: createUiStore(), story: STORY_SOURCE, seed: () => SEED, now: () => new Date(2026, 9, 27, 21, 0), crowd: "high" as const, traffic: "high" as const });
 const task = () => new Promise((r) => setTimeout(r, 0));
-/** The disk's port, each layer a task later. */
+/** The disk's port, the layers coming over the next tasks: the n-th asked for (n % 8) + 1 tasks later. */
 const slowPort = (): MapTilePort => {
   const disk = diskPort();
-  return { ...disk, load: async (id, layer) => (await task(), disk.load(id, layer)) };
+  let asked = 0;
+  return {
+    ...disk,
+    load: async (id, layer) => {
+      for (let k = asked++ % 8; k >= 0; k--) await task();
+      return disk.load(id, layer);
+    },
+  };
 };
 /** Frames of the game, a task between two, while `until` is false (at most `n`). */
 const frames = async (s: GameSession, until: () => boolean, n = 300): Promise<void> => {
@@ -66,22 +73,25 @@ describe("the game letting go of the tiles it left, its readers off the ring hol
     const port = slowPort();
     const held = await openMapTiles(port, START);
     const stream = new MapTileStream(held, port, { release: true });
+    const noted = noteBrings(stream);
     const reads = noteGhostReads(held.registry);
     vi.resetModules();
     const { GameSession: Over } = await import("../src/game-session");
     const d = deps();
-    const s = new Over({ ...d, tiles: stream });
+    const s = new Over({ ...d, tiles: noted.tiles });
     s.newGame();
     await vi.waitFor(() => expect(s.screen).toBe("playing"));
-    return { s, ui: d.ui, stream, reads, held };
+    return { s, ui: d.ui, stream, reads, held, holds: noted.holds };
   };
 
   it("loads a save at the quay's east from the start, the frames behind the loading screen letting go of what they left", async () => {
-    const { s, reads, held } = await overStart();
+    const { s, reads, held, holds } = await overStart();
     s.restore(quay!.snapshot, false);
     expect(s.screen).toBe("loading");
+    expect(holds.filter((h) => h.held).map((h) => h.at)).toEqual([expect.objectContaining({ x: QUAY.x, z: QUAY.z })]);
     await frames(s, () => s.screen === "playing");
     expect(s.screen).toBe("playing");
+    expect(holds.filter((h) => h.held)).toEqual([]);
     expect(stateHash(s.sim.snapshot(null, "t", ""))).toBe(quay!.hash);
     expect(reads).toEqual([]);
     // The load's hold let go: the start's tiles leave with the next frame.
@@ -91,7 +101,7 @@ describe("the game letting go of the tiles it left, its readers off the ring hol
   });
 
   it("rides the metro from Podzamcze to the quay, the frames at the kiosk letting go of what they left", async () => {
-    const { s, ui, stream, reads, held } = await overStart();
+    const { s, ui, stream, reads, held, holds } = await overStart();
     const machine = METRO_STATIONS.find((m) => m.id === "targ")!.entrances[0]!;
     const p = s.sim.player()!;
     p.position = p.prevPosition = { ...machine.ticket };
@@ -112,6 +122,9 @@ describe("the game letting go of the tiles it left, its readers off the ring hol
     }
     expect(s.sim.domain.metro.ride?.to).toBe("doki");
     expect(reads).toEqual([]);
+    // On the ride both stops stay held: the street she left goes on till the traffic lets its vehicles go.
+    const kiosk = metroStationSite("targ").node;
+    expect(holds.filter((h) => h.held).map((h) => h.at)).toEqual([stop, kiosk]);
     // A street crime within reach of her platform stands over content in (`crimeInReach`, #1650): read as the city does.
     const onMap = (x: number, z: number) => INDEX.tiles.some((t) => t.chunks.some((c) => x >= c.bounds.minX && x <= c.bounds.maxX && z >= c.bounds.minZ && z <= c.bounds.maxZ));
     const round = Array.from({ length: 64 }, (_, k) => ({ x: stop.x + ((CRIME_REACH * (1 + (k % 4))) / 4) * Math.cos(k / 2.5), z: stop.z + ((CRIME_REACH * (1 + (k % 4))) / 4) * Math.sin(k / 2.5) }));
