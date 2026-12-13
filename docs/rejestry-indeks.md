@@ -5,12 +5,13 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (8):
+Glitche w naprawie i w PR (9):
 - G-1211 · S3 · w PR · sim · Po zapisie i wczytaniu w trakcie wezwania policji radiowozy po 120 krokach stoj…
 - G-1221 · S4 · w PR #1634 · sim · Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu…
 - G-1222 · S4 · w PR · sim · Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu ni…
 - G-1235 · S3 · w PR · sim · Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce…
 - G-1265 · S3 · w PR · sim · Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżd…
+- G-1268 · S4 · w PR · sim · Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
 - G-1271 · S4 · w PR · sim (packages/sim/src/world/vehicle/rig… · Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
 - G-1276 · S3 · w PR · engine · HeldScenery nie zwalnia gruntu o obrysie poniżej 3 punktów po despawn: chunk tr…
 - G-1277 · S3 · w PR · app (packages/app/src/boot.ts) · Start gry bez ponowienia ani ekranu błędu, gdy openMapTiles odrzuci: pusta stro…
@@ -26,9 +27,10 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 13.12 (27):
+Decyzje z 7 dni do 13.12 (28):
 - 13.12 · Policja ADR-0116: kolejność i etap 7 (13.12)
 - 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
+- 13.12 · G-1268: dokładny obrót koła, koszt przyjęty, miara pola od kroku 1 (13.12)
 - 13.12 · G-1267 przyjęte z progiem E1 (13.12)
 - 13.12 · Złoty hash determinism po wersji zapisu v59 (13.12)
 - 13.12 · Minimum czytania w sesji głównej orkiestratora (13.12)
@@ -55,7 +57,7 @@ Decyzje z 7 dni do 13.12 (27):
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
 
-## Glitche (500: ID · ważność · status · pakiet · tytuł)
+## Glitche (510: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -542,7 +544,7 @@ Decyzje z 7 dni do 13.12 (27):
 - G-1264 · S4 · zgłoszone · app (gps, siatka marszu) i dane mapy · Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - G-1265 · S3 · w PR · sim · Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżd…
 - G-1266 · S4 · zgłoszone · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
-- G-1268 · S4 · zgłoszone · sim · Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
+- G-1268 · S4 · w PR · sim · Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
 - G-1271 · S4 · w PR · sim (packages/sim/src/world/vehicle/rig… · Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
 - G-1272 · S4 · zgłoszone · sim (packages/sim/test, tools/car-probe… · Drugi wybór atCap (same rzędy podłogi) bez testu i sondy
 - G-1273 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
@@ -551,11 +553,21 @@ Decyzje z 7 dni do 13.12 (27):
 - G-1276 · S3 · w PR · engine · HeldScenery nie zwalnia gruntu o obrysie poniżej 3 punktów po despawn: chunk tr…
 - G-1277 · S3 · w PR · app (packages/app/src/boot.ts) · Start gry bez ponowienia ani ekranu błędu, gdy openMapTiles odrzuci: pusta stro…
 - G-1278 · S4 · zgłoszone · engine · LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową…
+- G-1279 · S4 · zgłoszone · sim · Koła napędzane w powietrzu rozkręcają się do ogranicznika, auto ląduje na kołac…
+- G-1280 · S4 · zgłoszone · sim · Hamowanie silnikiem bierze znak z przełożenia, nie z obrotu: auto toczące się d…
+- G-1281 · S4 · zgłoszone · sim · Opór toczenia poniżej 0,5 m/s proporcjonalny do prędkości: auto z kierowcą bez…
 - G-1282 · S4 · zgłoszone · sim (packages/sim/src/systems/crime-sys… · Stojąca załoga radiowozu przy heacie 0 blokuje zerowanie watch.sent: numeracja…
 - G-1283 · S4 · zgłoszone · qa (packages/sim/test/police-crew*.test… · Test Hebi sprawdza tylko próbę posiłku, nie wejście posiłku do gry
 - G-1284 · S4 · zgłoszone · qa (car:probe) · car:probe bez rodziny z wąskim przejściem: gałąź alongFace wzdłuż auta poza pom…
 - G-1285 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle) · Przejście węższe od auta o 2 mm między słupkami 0,05-0,1 m: auto przejeżdża (do…
 - G-1286 · S4 · zgłoszone · architekt (docs/adr/0120) · ADR-0120 D3 nie opisuje przypadku up = Infinity (twarz od nieba)
+- G-1287 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/sav… · Zapis i wczytanie auta pełzającego po polu bloczków rozjeżdża tor do 2 m (także…
+- G-1288 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/tyr… · Koło i nadwozie przy poślizgu łączonym nie wymieniają jednego impulsu: obrót z…
+- G-1289 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Auto cofające pod strome zbocze wpada w pętlę obrotów na koła
+- G-1290 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Kilka obrotów na koła z rzędu na grzbiecie wzdłuż auta i przy ścianie
+- G-1291 · S4 · zgłoszone · app (packages/app/test) · Fixture tile-registry pada pod jsdom
+- G-1292 · S4 · zgłoszone · sim (packages/sim/src/world/contract-pl… · targetPresence w planie kontraktu gubi warunek any
+- G-1293 · S4 · zgłoszone · sim (packages/sim/test) · stream-catalog-lazy nie przełącza obecności z warunkiem any
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -567,7 +579,7 @@ Decyzje z 7 dni do 13.12 (27):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (144: data · początek wpisu)
+## Decyzje (145: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -710,6 +722,7 @@ Decyzje z 7 dni do 13.12 (27):
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 - 13.12 · Policja ADR-0116: kolejność i etap 7 (13.12)
 - 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
+- 13.12 · G-1268: dokładny obrót koła, koszt przyjęty, miara pola od kroku 1 (13.12)
 - 13.12 · G-1267 przyjęte z progiem E1 (13.12)
 - 13.12 · Złoty hash determinism po wersji zapisu v59 (13.12)
 - 13.12 · Minimum czytania w sesji głównej orkiestratora (13.12)
