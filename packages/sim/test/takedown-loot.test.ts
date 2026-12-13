@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PITY_AFTER, RARITIES } from "@seki/core";
 import { SIM_DT, Simulation, TAKEDOWN_TIME, gangerEntity, stateHash, type Entity } from "../src";
 import { input, run, streetSim } from "./helpers";
 
@@ -57,15 +58,41 @@ describe("the loot of a guard knocked out (G-918)", () => {
     // A save with the guard down loads the same.
     const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))));
     expect(stateHash(loaded.snapshot(null, "t", ""))).toBe(stateHash(sim.snapshot(null, "t", "")));
-    // Killed where it lies: its corpse, and no second bag; the weapon it kept knocked out falls now (ADR-0119 E3).
-    const bags = () => sim.domain.loot.containers.filter((c) => c.style !== "weapon").length;
-    const before = bags();
-    expect(sim.domain.loot.containers.some((c) => c.key === "weapon:guard")).toBe(false);
+    // Killed where it lies: its corpse, no second bag and no weapon on the ground: its bag holds it (ADR-0119 E3).
+    const before = sim.domain.loot.containers.length;
     guard.health = { current: 0, max: guard.health!.max };
     guard.lastHitBy = sim.player()!.id;
     run(sim, 2, CROUCH);
-    expect(bags()).toBe(before);
-    expect(sim.domain.loot.containers.some((c) => c.key === "weapon:guard")).toBe(true);
+    expect(sim.domain.loot.containers.length).toBe(before);
+    expect(sim.domain.loot.containers.some((c) => c.key === "weapon:guard")).toBe(false);
     expect(sim.domain.flags).not.toContain("looted:guard");
+  });
+});
+
+describe("the weapon of an enemy knocked out (G-918 with ADR-0119 E3)", () => {
+  it("stays in its bag as rolled, the rare shotgun of an unlucky run; killed after, no second one on the ground", () => {
+    const base = quietStreet();
+    const snap = base.snapshot(null, "t", "");
+    const sim = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, progression: { ...snap.domain.progression, unlucky: PITY_AFTER } } });
+    for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
+    const p = sim.player()!;
+    p.posture!.crouched = true;
+    p.posture!.amount = 1;
+    p.posture!.prevAmount = 1;
+    const at = { x: p.position.x, y: p.position.y, z: p.position.z + 1.2 };
+    const enforcer = sim.world.add(gangerEntity(4013, { key: "enforcer", position: at, yaw: 0 }, null, 140, p.chunk ?? "", undefined, "hebi_enforcer"));
+    sim.step(CROUCH);
+    sim.enqueue({ type: "takedown", lethal: false });
+    run(sim, ticks(TAKEDOWN_TIME) + 1, CROUCH);
+    expect(enforcer.unconscious).toBe(true);
+    const shotgun = sim.domain.loot.containers.find((c) => c.key === "loot:enforcer")?.lines.find((l) => l.kind === "item" && l.item === "raijin12");
+    expect(shotgun?.kind === "item" && RARITIES.indexOf(shotgun.rarity) >= RARITIES.indexOf("rare")).toBe(true);
+    const before = JSON.stringify(sim.domain.loot.containers);
+    enforcer.health = { current: 0, max: enforcer.health!.max };
+    enforcer.lastHitBy = sim.player()!.id;
+    run(sim, 2, CROUCH);
+    expect(sim.world.with("downed").entities.some((e) => e.key === "enforcer" && e.downed.dead)).toBe(true);
+    expect(sim.domain.loot.containers.some((c) => c.key === "weapon:enforcer")).toBe(false);
+    expect(JSON.stringify(sim.domain.loot.containers)).toBe(before);
   });
 });
