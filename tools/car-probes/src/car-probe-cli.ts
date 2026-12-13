@@ -23,7 +23,7 @@ import { FAMILIES, familiesOf } from "./families/index.ts";
 import type { Row } from "./family.ts";
 import { outFiles, verdict, verdictReport } from "./verdict.ts";
 
-const USAGE = "usage: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|all>[,…] [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <dir | file.json>] [--list 20] [--no-cache]";
+const USAGE = "usage: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|field64|all>[,…] [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <dir | file.json>] [--list 20] [--no-cache]";
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
   options: {

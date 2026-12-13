@@ -1,11 +1,11 @@
 import { type BodySpec, type VehicleSpec, vehicleSpec } from "@seki/core";
 import { GRAVITY, restHeight } from "./body";
-import { SCRAPE, UPRIGHT, bodyUnder, floorUnder } from "./body-ground";
+import { SCRAPE, UPRIGHT, bodyUnder, floorUnder, rowsUnder } from "./body-ground";
 import { driven } from "./drivetrain";
 import { FORWARD, type Quat, UP, type V3, dot, fromYaw, length, qmul, scale, slerp, toWorld, v3 } from "./frame";
 import { LEVEL, REACHES, type Spot, type Way, alongWall, planeAt, spotsIn } from "./righting-spots";
-import { type CarState, type Righting, isFront } from "./state";
-import type { CarGround } from "./suspension";
+import { type CarState, type Righting, isFront, mountOf } from "./state";
+import type { CarGround } from "./car-ground";
 
 /*
  * An overturned car back onto its wheels (G-1158 round 2, the user's decision of 6.12: "it lies, then
@@ -48,6 +48,8 @@ const STILL = { v: 0.5, w: 0.5 } as const;
 const LEAK = 4;
 /** Turns back it takes without standing on its wheels in between before it gives up (`gaveUp`). */
 const TRIES = 2;
+/** A search's answer that no turn stands it on its wheels better than it stands (`turnFor`, G-1263). */
+const STAYS = "stays";
 
 /** The turn's share done `t` seconds in, eased in and out (smoothstep). */
 const eased = (t: number): number => {
@@ -222,9 +224,11 @@ const sweeps = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting, lay
 
 /**
  * At the end of its turn `r` it stands on its wheels, its floor clear of the ground (G-1203 round 2):
- * its floor's points at rest over the spot, read over its `whole` outline (`floorUnder`) or as
- * `groundContacts` reads them (its rows across whole and its sides), no deeper than `FLOOR_CLEAR` in the
- * ground. `fitsAt` reads the ground round its outline (its corners and the middles of its sides), so a
+ * its floor's points at rest over the spot, read over its `whole` outline (`floorUnder`) or, relaxed,
+ * its rows at its front, middle and back alone (`rowsUnder`), no deeper than `FLOOR_CLEAR` in the
+ * ground. The relaxed reads were the contacts' until they came to read the whole floor (ADR-0120 D2):
+ * then nothing was relaxed, and a car hemmed in by a fence over a ridge between its rows was turned
+ * through the fence onto the clear spot past it (G-1202). `fitsAt` reads the ground round its outline (its corners and the middles of its sides), so a
  * ridge 0.3 m high under its floor between those reads passed it: set down with the wheels of one side
  * on the ridge and its floor 0.05 m in it, it slid back onto its floor and was turned again, 2-4 times
  * in 16 s. Its rows and sides alone missed a block between its middle and front rows (G-1209): beached
@@ -236,21 +240,31 @@ const sweeps = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting, lay
  * body's: what fits under it (a kerb) does not reject the spot.
  */
 const standsAt = (car: CarState, spec: VehicleSpec, g: CarGround, r: Righting, whole: boolean): boolean => {
-  const pose = { pos: v3(car.pos.x + r.shift.x, r.ground + restHeight(spec) / r.n.y, car.pos.z + r.shift.z), q: r.to };
-  return (whole ? floorUnder(car.model, spec, pose, g) : bodyUnder(car.model, spec, pose, g, false, true)) <= FLOOR_CLEAR;
+  const at = v3(car.pos.x + r.shift.x, r.ground + restHeight(spec) / r.n.y, car.pos.z + r.shift.z);
+  // Down as far as the ground under its lowest wheel lies under the spot's plane, the ground's under its
+  // centre (G-1263 round 3): over a block, its wheels in the gaps round it, it came down onto the block on
+  // its floor and was turned again where it stood every 4.2 s. Never up: set on its wheels on four blocks
+  // round a gap, it stood on their tops until its throttle drove it off them onto its floor again.
+  let sink = 0;
+  for (let i = 0; i < 4; i++) {
+    const m = toWorld(r.to, mountOf(spec, i));
+    sink = Math.min(sink, g.heightAt(at.x + m.x, at.z + m.z, at.y + m.y) - (r.ground - (r.n.x * m.x + r.n.z * m.z) / r.n.y));
+  }
+  const pose = { pos: v3(at.x, at.y + sink, at.z), q: r.to };
+  return (whole ? floorUnder(car.model, spec, pose, g) : rowsUnder(car.model, spec, pose, g)) <= FLOOR_CLEAR;
 };
 
 /** How deep its floor at rest may go into the ground of a spot it is set down on (m): a hair, for the ground's curve under its length. */
 const FLOOR_CLEAR = 0.02;
 
 /**
- * Of the spots clear of the solids read so far (`open`), the nearest where it stands as its contacts
+ * Of the spots clear of the solids read so far (`open`), the nearest where it stands as its rows
  * read its floor (`standsAt`), its turn's sweep through the ground not read: its turn when the search
  * reads no more (`SWEEP.reads`; G-1209 round 2). An anytime search's answer at its deadline (Dean and
  * Boddy, 1988), the best of what it found under the relaxed measure, not the first spot that fits: on
  * a field of 0.3 m blocks 1.5 m apart the reads of its whole floor took up the cap before those of its
- * contacts, and it was turned where it lay, onto the blocks under its floor, 4 times in 18 s. Unlike
- * the reads before it, all in one step: its floor's rows and sides alone, each cheaper than a sweep.
+ * rows, and it was turned where it lay, onto the blocks under its floor, 4 times in 18 s. Unlike the
+ * reads before it, all in one step: its floor's rows alone, each cheaper than a sweep.
  */
 const atCap = (car: CarState, spec: VehicleSpec, g: CarGround, open: readonly Spot[]): Spot | undefined =>
   open.find((spot) => standsAt(car, spec, g, turnOnto(car, spec, spot), false));
@@ -259,9 +273,9 @@ const atCap = (car: CarState, spec: VehicleSpec, g: CarGround, open: readonly Sp
  * Its turn back onto its wheels, sought in its `step`th step of seeking (G-1198 round 2): to the
  * nearest spot that fits (the search relaxed in turn until one does, those with a solid on the way last
  * of all) whose turn does not sweep its body through the ground and where it stands (`standsAt`: its
- * floor read whole, then, past every reach, as its contacts read it, G-1209), each spot read once in
+ * floor read whole, then, past every reach, as its rows read it, G-1209), each spot read once in
  * the first relaxation it fits in; past `SWEEP.reads` turns read, to the nearest spot clear of the
- * solids where it stands as its contacts read its floor (`atCap`), or with none clear, to the nearest
+ * solids where it stands as its rows read its floor (`atCap`), or with none clear, to the nearest
  * spot that fits (as before); with none, where it lies, on the ground under its centre. Past its own
  * heading's spots clear of the solids, those of its heading laid along the wall by it (`alongWall`,
  * G-1212) are read as its own were, before its own heading's spots in a wall. Null while it
@@ -270,8 +284,16 @@ const atCap = (car: CarState, spec: VehicleSpec, g: CarGround, open: readonly Sp
  * clear, or it would turn already). Unlike a search whose progress is
  * kept between frames, the step alone tells where it is (the seconds it has lain, saved), so a loaded
  * game seeks on as the saved one does.
+ *
+ * On its wheels already (high-centred, its up past `UPRIGHT`), only a spot where its whole floor stands
+ * is a turn's (G-1263): `STAYS` with none clear of the solids. A spot its rows alone clear sets it down
+ * as it stands, its floor on what lies between its rows: on the field of blocks (G-1209 round 2), no spot
+ * within its reach clear under its whole floor, it was turned where it stood every 4.4 s. The stuck
+ * check's reset that changes nothing is no reset (a racing game's respawn onto a spot that puts the car
+ * back in the state it was reset from is a reset loop); unlike a game's, with no spot to move it to it
+ * is left where it stands, its wheels down, as a car on its side is left once it gave up (`gaveUp`).
  */
-const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, step: number): Righting | null => {
+const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, step: number): Righting | null | typeof STAYS => {
   const first = step * SWEEP.perStep;
   let read = 0;
   let nearest: Spot | null = null;
@@ -280,14 +302,16 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
   // The spots with a solid on the way (G-1202), of every reach: read last, a car pushed off a wall after
   // its turn rather than one left lying. Each spot's way is asked only as it comes to be read.
   const walled: Spot[] = [];
-  // The spots clear of the solids, read once more with its floor read as its contacts read it (G-1209)
+  // The spots clear of the solids, read once more with its floor read as its rows read it (G-1209)
   // where none stands clear under its whole floor: a ridge left between its rows (two walls round it,
   // no spot clear of the ridge between them) rather than a car pushed metres off a wall.
   const open: Spot[] = [];
   const here = g.heightAt(car.pos.x, car.pos.z, car.pos.y);
+  const onWheels = toWorld(car.q, UP).y >= UPRIGHT;
   let way: Way | null = { yaw };
   const along = REACHES.map((far) => ({ far, along: true }));
   for (const pass of [...REACHES.map((far) => ({ far, along: false })), "open", ...along, "walled"] as const) {
+    if (onWheels && (pass === "open" || pass === "walled")) continue;
     if (pass === along[0]) [way, near] = [alongWall(car, spec, g, yaw, here), -1];
     const fresh = typeof pass === "object";
     const spots = pass === "walled" ? walled : pass === "open" ? open : way ? spotsIn(car, spec, g, way, near, pass.far) : [];
@@ -300,7 +324,7 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
       if (fresh) open.push(spot);
       nearest ??= spot;
       const i = read++;
-      if (i >= SWEEP.reads) return turnOnto(car, spec, atCap(car, spec, g, open) ?? nearest);
+      if (i >= SWEEP.reads) return onWheels ? STAYS : turnOnto(car, spec, atCap(car, spec, g, open) ?? nearest);
       if (i < first) continue;
       if (i >= first + SWEEP.perStep) return null;
       lay ??= Math.max(0, bodyUnder(car.model, spec, car, g, toWorld(car.q, UP).y < UPRIGHT));
@@ -308,6 +332,7 @@ const turnFor = (car: CarState, spec: VehicleSpec, g: CarGround, yaw: number, st
       if (standsAt(car, spec, g, turn, fresh) && !sweeps(car, spec, g, turn, lay)) return turn;
     }
   }
+  if (onWheels) return STAYS;
   return turnOnto(car, spec, nearest ?? { yaw, ...planeAt(g, car.pos.x, car.pos.z, car.pos.y), shift: v3(0, 0, 0) });
 };
 
@@ -388,6 +413,11 @@ export const watchOverturn = (car: CarState, spec: VehicleSpec, g: CarGround, dt
   const turn = turnFor(car, spec, g, headingOf(car.q), seeking);
   if (!turn) return;
   delete car.overturned;
+  // No spot to stand it on (G-1263): it gives up at once, and one someone drives seeks again past its wait.
+  if (turn === STAYS) {
+    car.rightings = { n: TRIES, stood: 0 };
+    return;
+  }
   car.rightings = { n: (car.rightings?.n ?? 0) + 1, stood: 0 };
   car.righting = turn;
 };

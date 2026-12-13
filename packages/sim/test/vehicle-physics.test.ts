@@ -4,7 +4,7 @@ import { attitude, length, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, forwardSpeed, newCar } from "../src/world/vehicle/state";
 import { driveCar, kmh } from "../src/world/vehicle/step";
 import { steerLimit } from "../src/world/vehicle/tyre";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /** The car's physics on test floors (ADR-0097 §5), stepped at 60 Hz without a browser. */
 const flat: CarGround = { heightAt: () => 0 };

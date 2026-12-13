@@ -8,7 +8,7 @@ import { driveHeightAt, lowestDriveHeightAt, roadHeightAt } from "../src/world/d
 import type { GroundField } from "../src/world/ground";
 import { type Lying, runOverLying } from "../src/world/vehicle/run-over";
 import { newCar } from "../src/world/vehicle/state";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 import { placeEntity } from "../src/world/vehicle/world-car";
 import { carAt, teleportPlayer } from "./helpers";
 import { atTheWheel, press, record, roll, walker } from "./strike-helpers";
