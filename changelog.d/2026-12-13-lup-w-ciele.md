@@ -1,0 +1,1 @@
+Łup zabitego wroga zostaje w jego ciele: klawisz interakcji przeszukuje ciało, przycisk „Podnieś ciało” na ekranie łupu bierze je na ramię, a ciało, które zniknie nieprzeszukane, zostawia w swoim miejscu torbę na 300 s (ADR-0119 E3).
