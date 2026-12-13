@@ -144,4 +144,27 @@ describe("the crew of Tessen's patrol car on a call (ADR-0116 stage 5b)", () => 
     sim.step();
     expect(sim.world.with("security").entities).toHaveLength(0);
   });
+
+  it("with no heat on her they only watch her, 4 m before one of them (seed 9)", () => {
+    const { sim } = called(9);
+    let engaged = 0;
+    // A second into securing the place (of six: they are out four more).
+    for (let i = 0; i < 60 * 60 && engaged < 60; i++) {
+      sim.step();
+      if (stage(sim) === "engage") engaged++;
+    }
+    const [guard] = crewOf(sim);
+    const hp = sim.player()!.health!.current;
+    // In its eyes (18 m, its cone round where it faces), her back to it.
+    const ahead = { x: guard!.position.x + Math.sin(guard!.yaw) * 4, y: guard!.position.y, z: guard!.position.z + Math.cos(guard!.yaw) * 4 };
+    teleportPlayer(sim, ahead, guard!.yaw);
+    let alerted = 0;
+    for (let i = 0; i < 4 * 60; i++) {
+      sim.step();
+      alerted += crewOf(sim).filter((e) => e.ai?.alerted || (e.ai?.suspicion ?? 0) > 0).length;
+    }
+    expect(crewOf(sim)).toHaveLength(2);
+    expect(alerted).toBe(0);
+    expect(sim.player()!.health!.current).toBe(hp);
+  });
 });
