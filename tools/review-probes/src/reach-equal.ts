@@ -19,6 +19,18 @@ import { CODE_PATHS, type CacheSpec, remember, toolVersion, treeOf, workTreeOf }
 import { reachDifferences, reachReport } from "./reach-diff.ts";
 import { CELL_QUERIES, CHUNK_READERS, DEFAULT_POINTS, type ProbeOptions, type ProbeRun, parsePoints } from "./reach-probe.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Czy gra per chunk jest bit w bit taka jak w refie (przegląd kroku ADR-0115): ta sama sonda na HEAD i refie.
+Użycie: pnpm reach:equal <ref> [--points START,QUAY,x:z] [--steps 900] [--cell 7.3] [--work <dir>] [--out <plik>] [--bez-pamieci]
+Wejście: HEAD to bieżące drzewo ze zmianami, ref idzie do worktree w --work (usuwany); wynik każdego drzewa
+  wraca ze wspólnej pamięci (tools/seki-cache, „baza: z pamięci <klucz>”), --bez-pamieci liczy od nowa.
+Wyjście: „reach:equal: równe (…)” albo różnice (gdzie, czytnik, pierwszy różny element); JSON do --out.
+Kody: 0 równe, 1 różnice, 2 zły argument albo błąd sondy.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const USAGE = "usage: pnpm reach:equal <ref> [--points START,QUAY,x:z] [--steps 900] [--cell 7.3] [--work <dir>] [--out <file>] [--bez-pamieci]";
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,

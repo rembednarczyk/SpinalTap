@@ -20,6 +20,18 @@ import { MAP_REGIONS } from "./region.ts";
 import { type ClassCounts } from "./rings.ts";
 import { THRESHOLDS } from "./thresholds.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Dwie wersje mapy do przeglądu kuratora topografii, offline i bez builda: nawierzchnia, teren, pokłady.
+Użycie: pnpm orto:diff <ref-A> <ref-B> [--cell <id>] [--box x0,z0,x1,z1] [--out PLIK] [--work DIR]
+Wejście: mapa każdego refu z jego źródeł (tablice importu, teren gry, pokłady); HEAD to bieżące drzewo
+  ze zmianami; rastry pokrycia z data/orto tego checkoutu (dzielnica bez rastra liczona jako none).
+Wyjście: krótki tekst różnic; cały wynik jako JSON do --out.
+Kody: 0 gotowe, 1 błąd odczytu refu, 2 zły argument.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const USAGE = "usage: pnpm orto:diff <ref-A> <ref-B> [--cell <id>] [--box x0,z0,x1,z1] [--out FILE] [--work DIR]";
 const { values: opt, positionals } = parseArgs({ allowPositionals: true, options: { cell: { type: "string" }, box: { type: "string" }, out: { type: "string" }, work: { type: "string" } } });
 if (positionals.length !== 2) {

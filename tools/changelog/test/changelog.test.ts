@@ -23,7 +23,7 @@ describe("changelog fragments (changelog.d)", () => {
     expect(out.indexOf("### 2 listopada 2026\n- Jutro.")).toBeLessThan(out.indexOf("### 1 listopada 2026"));
   });
 
-  it("folds only with --zwin: without it, or with --help, it exits 2 and keeps the files", () => {
+  it("folds only with --zwin: without it it exits 2, with --help it prints the help (exit 0, ADR-0122 P11); both keep the files", () => {
     const script = resolve(__dirname, "../changelog.mjs");
     const dir = mkdtempSync(join(tmpdir(), "changelog-"));
     try {
@@ -31,11 +31,12 @@ describe("changelog fragments (changelog.d)", () => {
       const entry = join(dir, "changelog.d", "2026-11-02-a.md");
       writeFileSync(entry, "Linia (G-1).\n");
       writeFileSync(join(dir, "CHANGELOG.md"), BASE);
-      for (const args of [[], ["--help"]]) {
+      for (const [args, code] of [[[], 2], [["--help"], 0]] as const) {
         const run = spawnSync(process.execPath, [script, ...args], { cwd: dir, encoding: "utf8" });
-        expect(run.status).toBe(2);
+        expect(run.status).toBe(code);
         expect(existsSync(entry)).toBe(true);
       }
+      expect(spawnSync(process.execPath, [script, "--help"], { cwd: dir, encoding: "utf8" }).stdout).toMatch(/^Zwija wpisy changelog\.d.*\nUżycie: pnpm changelog --zwin/);
       expect(spawnSync(process.execPath, [script, "--zwin"], { cwd: dir }).status).toBe(0);
       expect(existsSync(entry)).toBe(false);
     } finally {

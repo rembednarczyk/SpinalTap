@@ -12,6 +12,18 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { selectRelated } from "./select.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
+Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
+Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
+  do --depth kroków z pominięciem hubów, dalecy zależni z data/far.json, najbliższe najpierw, do --max.
+Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
+Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const argv = process.argv.slice(2);
 const dash = argv.indexOf("--");

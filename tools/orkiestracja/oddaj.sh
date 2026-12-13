@@ -19,6 +19,19 @@
 # Kody: 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba.
 # Bez force-push, amend, --no-verify i stash.
 set -euo pipefail
+
+# ADR-0122 P11: --help before any work.
+case " $* " in *" --help "*)
+  cat <<'POMOC'
+Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
+Użycie: pnpm oddaj [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+Wejście: worktree gałęzi agenta; stopka atrybucji z --stopka albo ORKIESTRACJA_STOPKA.
+Wyjście: scalenie origin/main, gdy gałąź go nie ma, indeks rejestrów, push, PR przez gh api; jedna linia
+  „oddaj: PR #<n> sha <sha> gałąź <gałąź> (…)”. --dry-run robi kroki lokalne, push i POST tylko wypisuje.
+Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba.
+POMOC
+  exit 0 ;;
+esac
 NAZWA=oddaj
 . "$(dirname "${BASH_SOURCE[0]}")/wspolne.sh"
 

@@ -76,7 +76,9 @@
     "dowod": "node tools/dowod/src/dowod.ts",
     "wt:start": "node tools/wt-start/src/wt-start.ts",
     "czekaj": "node tools/czekaj/src/czekaj.ts",
-    "sonda": "node tools/sonda/src/sonda.ts"
+    "sonda": "node tools/sonda/src/sonda.ts",
+    "adr": "node tools/adr/src/adr.ts",
+    "narzedzia": "node tools/narzedzia/src/narzedzia.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

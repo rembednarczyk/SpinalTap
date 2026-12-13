@@ -9,6 +9,17 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { TABLE_FILE, measureFromCache, tableText, widthsReport } from "./widths-city.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Szerokości jezdni zmierzone na ortofotomapie, zapisane jako tablica ortho-widths.generated.ts (ADR-0080).
+Użycie: pnpm orto:widths [--check] [--list]
+Wejście: zapisane wyciągi OSM, data/orto/*.cover.png i obraz z pamięci podręcznej narzędzia orto; offline.
+Wyjście: tools/osm-import/src/ortho-widths.generated.ts; --check tylko porównuje, --list drukuje każdą drogę.
+Kody: 0 gotowe albo tablica zgodna, 1 tablica różni się od danych (--check).`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const argv = process.argv.slice(2);
 const t0 = performance.now();
 const measured = measureFromCache();

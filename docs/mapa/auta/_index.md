@@ -44,7 +44,7 @@ plik równa się wynikowi `pnpm mapa:index`. Indeksu nie edytuj ręcznie.
 - `packages/sim/src/world/vehicle/drive-mode.ts`: [Podkrok driveCar](drive-car.md)
 - `packages/sim/src/world/vehicle/drivetrain.ts`: [Podkrok driveCar](drive-car.md)
 - `packages/sim/src/world/vehicle/hover.ts`: [Podkrok driveCar](drive-car.md)
-- `packages/sim/src/world/vehicle/righting-spots.ts`: [CarGround i highestIn](car-ground.md)
+- `packages/sim/src/world/vehicle/righting-spots.ts`: [CarGround i highestIn](car-ground.md), [Obrót na koła (highCentred, bodyUnder, floorUnder)](obrot-na-kola.md)
 - `packages/sim/src/world/vehicle/righting.ts`: [Podkrok driveCar](drive-car.md), [Obrót na koła (highCentred, bodyUnder, floorUnder)](obrot-na-kola.md)
 - `packages/sim/src/world/vehicle/run-over.ts`: [CarGround i highestIn](car-ground.md), [Podkrok driveCar](drive-car.md)
 - `packages/sim/src/world/vehicle/step.ts`: [Podkrok driveCar](drive-car.md), [groundContacts](ground-contacts.md), [Obrót na koła (highCentred, bodyUnder, floorUnder)](obrot-na-kola.md)
