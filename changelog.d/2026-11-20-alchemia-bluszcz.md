@@ -1,1 +1,1 @@
-- Zieleń zwisająca z tarasów Alchemii to teraz bluszcz: gęsta masa przy krawędzi płyty i pędy z liśćmi o różnej długości zamiast zielonych pudeł.
+- Zieleń zwisająca z tarasów Alchemii to teraz bluszcz: gęsta masa przy krawędzi płyty i pędy z liśćmi o różnej długości zamiast zielonych pudeł (ADR-0074 etap C2).

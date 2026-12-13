@@ -134,6 +134,18 @@ describe("the block of a pair of points whose ways out are opposite (G-1256, ADR
     expect(far).toBeGreaterThan(0.01);
     expect(far).toBeLessThanOrEqual(0.2 * 1.01);
   });
+
+  // `pushOut` reads the corners only where its move's bound (the middle's move and the turn at the farthest
+  // corner) comes near the limit: a lone point 0.3-0.5 m into a step's face (rigid, all its depth at once) would
+  // move its corners past it, under twice the limit, and is cut to it all the same.
+  it.each([0.3, 0.4, 0.5])("a lone point %s m into a step's face moves no corner of the body more than MAX_CORRECTION", (depth) => {
+    const car = levelCar("sedan");
+    const before = structuredClone(car);
+    pushOut(car, vehicleSpec("sedan"), [{ r: v3(0.9, -0.3, 1.2), n: v3(-1, 0, 0), depth }], H);
+    const far = Math.max(...shifts(before, car, corners("sedan")).map(length));
+    expect(far).toBeGreaterThan(0.15);
+    expect(far).toBeLessThanOrEqual(0.2 * 1.01);
+  });
 });
 
 describe("a pair of points at one spot, out the same way (ADR-0120 D3)", () => {

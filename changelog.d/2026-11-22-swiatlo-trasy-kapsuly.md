@@ -1,1 +1,1 @@
-- Trasa Podziemna i kapsuła: ciemne światło wnętrza zamiast nocnego nieba, kapsuła z mocniejszą lampą w stropie.
+- Trasa Podziemna i kapsuła: ciemne światło wnętrza zamiast nocnego nieba, kapsuła z mocniejszą lampą w stropie (#940).
