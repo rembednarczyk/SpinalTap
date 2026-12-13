@@ -4,6 +4,7 @@ import { dipFamily } from "./dips.ts";
 import { field64Family, fieldFamily } from "./field.ts";
 import { ledgeFamily } from "./ledge.ts";
 import { mirrorFamily } from "./mirror.ts";
+import { roofFamily } from "./roof.ts";
 import { saveFamily } from "./save.ts";
 
 export const FAMILIES: Readonly<Record<string, Family<Case>>> = {
@@ -14,6 +15,7 @@ export const FAMILIES: Readonly<Record<string, Family<Case>>> = {
   save: saveFamily,
   field: fieldFamily,
   ledge: ledgeFamily,
+  roof: roofFamily,
   field64: field64Family,
 };
 

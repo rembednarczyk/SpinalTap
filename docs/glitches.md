@@ -3251,9 +3251,39 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1271 Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
 - Ważność: S4 · Zasięg: auto dostawcze na dachu w poprzek wału 0,4 m wysokości i 1 m szerokości, także na main
 - Opis: Z #1703 (G-1269, autor i v1703, 13.12): delivery 6/7 przebiegów sondy dachu z dwoma obrotami, tak samo na main (wszystkie modele na main 12/28, po G-1269 6/28). Postawione okrakiem nad wałem siada podłogą na wał po ugięciu sprężyn, przód wisi w powietrzu; mechanizm inny niż G-1269 (rów). Uwaga v1703: car:probe all nie ma rodziny auta na dachu (obrót na koła), więc nie łapie regresji w righting*.
-- Status: zgłoszone
+- Status: w PR (fix/g1271-dach-na-wale); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: sonda dachu w poprzek wału 0,4×1 m, 4 modele × 7 położeń × 2 kierunki: najwyżej jeden obrót w każdym przebiegu
+- Przyczyna i poprawka (dcbc5f3d): przy każdym miejscu, gdzie stoi cała podłoga, obrót przemiatał nadwozie przez wał (sweeps), więc szukanie kończyło się bez obrotu czystego; atCap na limicie odczytów brał miejsce z samych rzędów podłogi (wał między rzędami), a koniec szukania (wał 0,8x2) najbliższe miejsce. Sprężyny opuszczały auto podłogą na wał i było obracane drugi raz. Teraz atCap (także na końcu szukania) bierze najpierw miejsce z całą podłogą (floorUnder), potem rzędy, potem najbliższe; obrót przejeżdża nad wałem przez liftOut. Przebiegi z więcej niż jednym obrotem (4 modele x 7 x 2 kierunki w poprzek): wał 0,4x1 13/56 -> 0, 0,3x1 6 -> 0, 0,5x1 18 -> 0, 0,4x0,6 28 -> 0, 0,8x2 21 -> 0; pozostałe grunty sondy v1703 identyczne co do wiersza. Test vehicle-righting-ditch (wał 0,4x1 i 0,8x2, oba kierunki). Nowa rodzina car:probe roof (420 przebiegów): na main 46 z więcej niż jednym obrotem, po 0. Złoty hash bez zmian.
+- CI #1707: test ponad 50% limitu; zawężony (3061255a) do krawędzi, które padały przed poprawkami: wał -0,6/-0,3 kierunek -1 oba wały, rów G-1269 -0,3/0,3/0,6 oba rowy; pełna siatka w car:probe roof. Poboczne z v1707: G-1272..G-1275.
+
+### G-1272 Drugi wybór atCap (same rzędy podłogi) bez testu i sondy
+- Ważność: S4 · Zasięg: obrót na koła, gdy żadne miejsce nie ma całej podłogi wolnej (pole bloczków G-1209 r2)
+- Opis: Źródło: v1707 (13.12), weryfikacja G-1271. atCap w righting.ts wybiera najpierw miejsce z całą podłogą (floorUnder), potem z samymi rzędami (rowsUnder, G-1209 r2). Drugiego wyboru nie pilnuje żaden test ani sonda: mutacja atCap bez rzędów przechodzi na gałęzi G-1271, atCap -> undefined przechodzi też na origin/main; rodzina field car:probe nie ma ani jednego obrotu na koła (obroty razem 0), więc atCap nie ćwiczy. Luka sprzed G-1271. Szczegóły: scratchpad v1707-raport.md.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/test, tools/car-probes)
+- Test przyjęcia: test albo rodzina car:probe, w której auto na dachu bez miejsca z całą podłogą trafia w atCap; mutacja atCap bez rzędów pada
+
+### G-1273 Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
+- Ważność: S4 · Zasięg: van na dachu przy załomie zbocza 30% w górę, kierowca na gazie 0,3 (krawędzie 0 i 0,6), także na main
+- Opis: Źródło: v1707 (13.12), sonda weryfikatora G-1271 (A, gaz 0,3 na 2 krawędziach). Van postawiony na koła przy załomie w zbocze 30% w górę jest obracany drugi raz w 14 s; ten sam wynik na main (nie z G-1271). Szczegóły: scratchpad v1707-raport.md i v1707/.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: van na dachu przy załomie w zbocze 30% w górę, gaz 0,3, krawędzie 0 i 0,6: najwyżej jeden obrót
+
+### G-1274 Dostawczy na schodach 0,17/0,3 m kończy obrót z up 0,87
+- Ważność: S4 · Zasięg: auto dostawcze na dachu na schodach 0,17 m wysokości i 0,3 m głębokości (krawędź 0), także na main
+- Opis: Źródło: v1707 (13.12), sonda weryfikatora G-1271 (A). Po 14 s auto dostawcze ma up 0,87: nie stoi na kołach (próg 0,9) mimo obrotu; ten sam wynik na main (nie z G-1271). Szczegóły: scratchpad v1707-raport.md i v1707/.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: dostawczy na dachu na schodach 0,17/0,3 m, krawędź 0: po 14 s up > 0,9
+
+### G-1275 Van w alejce przy wale 0,8x2 zostaje na dachu, dostawczy kończy obrót rogami w ścianie
+- Ważność: S4 · Zasięg: auto na dachu na wale 0,8x2 m w alejce między dwiema ścianami (bryły 2,5 m), także na main
+- Opis: Źródło: v1707 (13.12), sonda weryfikatora G-1271 (B, wał przy ścianach). Van w alejce obustronnej zostaje na dachu 14 s (brak obrotu); auto dostawcze kończy obrót z 2 rogami w bryle ściany. Te same wiersze co do bitu na main (nie z G-1271). Szczegóły: scratchpad v1707-raport.md i v1707/.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: wał 0,8x2 w alejce między ścianami, 4 modele: auto stoi na kołach w 14 s, żaden róg w bryle po obrocie
 
 ### G-1276 HeldScenery nie zwalnia gruntu o obrysie poniżej 3 punktów po despawn: chunk trzymany na zawsze, z release strona pada po skoku
 - Ważność: S3 · Zasięg: chunki z gruntem o zdegenerowanym obrysie (m.in. stare-miasto-0-1, podzamcze-0-1); przy zwalnianiu kafli skok na nabrzeże kończy się błędem krakowskie-2-1: its tile is not loaded
