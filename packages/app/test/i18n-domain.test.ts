@@ -28,7 +28,6 @@ const setup = (locale: Locale) => {
   bindEventPresenter(bus, render, { play() {}, stopAll() {} }, ui, {
     playerId: () => 1,
     onDialogue() {},
-    onShop() {},
     onLoot() {},
     onPlayerDied() {},
     onDialogueInterrupted() {},

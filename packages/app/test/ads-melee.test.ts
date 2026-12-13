@@ -34,7 +34,6 @@ describe("melee presentation (ADR-0019)", () => {
     bindEventPresenter(bus, render, { play: (c) => cues.push(c), stopAll() {} }, createUiStore(), {
       playerId: () => PLAYER,
       onDialogue() {},
-      onShop() {},
       onLoot() {},
       onPlayerDied() {},
       onDialogueInterrupted() {},
