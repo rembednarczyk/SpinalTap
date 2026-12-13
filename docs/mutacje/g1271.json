@@ -12,11 +12,11 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cała podłoga bez rzędów jako drugiego wyboru (strażnik G-1209 r2 w testach pola)",
+      "nazwa": "cała podłoga bez rzędów jako drugiego wyboru: luka sprzed zmiany, na main żaden test nie pilnuje atCap (mutacja atCap -> undefined na origin/main przechodzi)",
       "plik": "packages/sim/src/world/vehicle/righting.ts",
       "tekst": "?? (whole ? atCap(car, spec, g, open, false) : undefined);",
       "zamiana": ";",
-      "oczekiwanie": "pada",
+      "oczekiwanie": "przechodzi",
       "testy": [
         "packages/sim/test/vehicle-righting-ditch.test.ts",
         "packages/sim/test/vehicle-high-centred.test.ts",
