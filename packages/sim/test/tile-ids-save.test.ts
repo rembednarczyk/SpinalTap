@@ -11,7 +11,8 @@ import { Simulation } from "../src";
  * and the traffic walked to Podzamcze), and that code loaded each back to the very same snapshot.
  * They were v57; v58 only names a taken car's index flag by its place, and they have no such flag,
  * so the v58 migration changes nothing in them but the version, which they carry; v59 (ADR-0116
- * stage 5b) only adds Tessen's units on calls, none of them out here (no `police`), likewise.
+ * stage 5b) only adds Tessen's units on calls, none of them out here (no `police`), likewise, and v60
+ * (stage 5b2) only their crews at the doors.
  */
 
 const SAVES = new URL("./fixtures/saves-before-tile-ids/", import.meta.url);

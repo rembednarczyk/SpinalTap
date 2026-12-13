@@ -25,8 +25,8 @@ export const placeTemplate = (t: VehicleTemplate, positions: Float32Array, norma
   const [cr, sr] = [Math.cos(roll), Math.sin(roll)];
   const { x: px, y: py, z: pz } = tr.position;
   // A car with physics turns its close-up's wheels first (ADR-0097 §3).
-  // And its driver's door up, while she gets in or out (21.11).
-  const shape = poseDoor(poseWheels(t, t.wheels, tr.wheels, posed), t.door, tr.door, posed);
+  // And its driver's door up, while she gets in or out (21.11); a patrol car's other door too, for its crew (ADR-0116 stage 5b2).
+  const shape = poseDoor(poseDoor(poseWheels(t, t.wheels, tr.wheels, posed), t.door, tr.door, posed), t.doorRight, tr.doorRight, posed);
   const src = shape.positions;
   const nsrc = shape.normals;
   let o = offset * 3;
