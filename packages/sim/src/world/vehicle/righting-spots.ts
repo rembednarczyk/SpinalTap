@@ -2,7 +2,8 @@ import type { BodySpec } from "@seki/core";
 import { DRIVE_OVER } from "./body";
 import { UP, type V3, fromYaw, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
-import { type CarGround, groundNormal } from "./suspension";
+import type { CarGround } from "./car-ground";
+import { groundNormal } from "./suspension";
 
 /*
  * Where an overturned car turns back onto its wheels (`righting.ts`): the spots round it where its box

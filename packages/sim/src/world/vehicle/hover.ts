@@ -4,7 +4,8 @@ import { enginePower } from "./damage";
 import { type V3, FORWARD, RIGHT, UP, add, cross, dot, length, scale, sub, toBody, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import type { HoverState } from "./hover-state";
-import { type CarGround, groundHit } from "./suspension";
+import type { CarGround } from "./car-ground";
+import { groundHit } from "./suspension";
 
 /*
  * A car on repulsors (ADR-0116 §3): the raycast vehicle of `suspension.ts` (Bullet's

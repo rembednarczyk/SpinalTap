@@ -7,7 +7,7 @@ import { type V3, attitude, dot, length, scale, sub, toWorld, v3 } from "../src/
 import { type CarState, forwardSpeed, newCar } from "../src/world/vehicle/state";
 import { HELD } from "../src/world/vehicle/car-act";
 import { driveCar } from "../src/world/vehicle/step";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 import { collideSolids } from "../src/world/vehicle/world-car";
 
 /*

@@ -60,6 +60,12 @@ const byFlight = (flights: readonly GroundDeck[], x: number, z: number): boolean
   return false;
 };
 
+/** Does a flight among `flights` come within `BY_FLIGHT` of the box (`byFlight` at some point of it)? */
+export const byFlightIn = (flights: readonly GroundDeck[], minX: number, minZ: number, maxX: number, maxZ: number): boolean => {
+  for (const f of flights) if (minX <= f.box.maxX + BY_FLIGHT && maxX >= f.box.minX - BY_FLIGHT && minZ <= f.box.maxZ + BY_FLIGHT && maxZ >= f.box.minZ - BY_FLIGHT) return true;
+  return false;
+};
+
 /** Whether the last `decksAt` found a flight's deck among those that are ground: a lookup allocates nothing. */
 let foundFlight = false;
 
