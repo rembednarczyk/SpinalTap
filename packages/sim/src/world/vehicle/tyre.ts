@@ -84,7 +84,7 @@ export const tyreForces = (car: CarState, spec: VehicleSpec, torques: WheelTorqu
   const out: { at: V3; force: V3 }[] = [];
   car.wheels.forEach((w, i) => {
     const g = isFront(i) ? grip : grip * t.rearGrip;
-    let drive = torques.drive[i]!;
+    const drive = torques.drive[i]!;
     let brake = torques.brake[i]!;
     if (!w.contact || w.load <= 0) {
       // In the air: the drive spins it up, the brake down, the bearings a little.
@@ -115,10 +115,15 @@ export const tyreForces = (car: CarState, spec: VehicleSpec, torques: WheelTorqu
       brake *= 0.4;
       w.eased = "abs";
     }
-    if (car.assist === "full" && drive * Math.sign(vx || 1) > 0 && kappa0 * Math.sign(vx || 1) > TC_SLIP) {
-      drive *= Math.max(0, 1 - (kappa0 * Math.sign(vx || 1) - TC_SLIP) / TC_SPAN);
-      w.eased = "tc";
-    }
+    // Traction control's share of the drive at a spin (1 under `TC_SLIP`): of the drive the way the car goes, or of
+    // any drive at a crawl (`lowSpeed`), where the way it goes swings with a centimetre's rock. There it is read at
+    // the spin the substep leaves (`Spin`): read at the old one, a light wheel of a car high-centred on a block
+    // (G-1201) shed its spin in a substep, took all the drive again and spun to the limiter, the engine cut for
+    // its other wheel half the time. At speed it reads the old spin, as before (the tail in a turn on the throttle).
+    const crawl = Math.abs(vx) < t.lowSpeed;
+    const way = crawl ? Math.sign(drive) : Math.sign(vx);
+    const tc = (spin: number): number =>
+      car.assist === "full" && drive * way > 0 ? Math.min(1, Math.max(0, 1 - (((spin * r - vx) / denom) * way - TC_SLIP) / TC_SPAN)) : 1;
     const fy0 = -magic(t.lateral, w.alpha) * w.load * g;
     const mx = t.longitudinal.d * w.load * g;
     const my = t.lateral.d * w.load * g;
@@ -126,8 +131,10 @@ export const tyreForces = (car: CarState, spec: VehicleSpec, torques: WheelTorqu
     // Where to start: a step on the tyre's slope at the old slip (`slope`), as the spin was once integrated.
     const fx0 = magic(t.longitudinal, kappa0) * w.load * g;
     const kw = (slope(t.longitudinal, kappa0) * w.load * g * r) / denom;
-    const guess = w.omega + (dt * (drive - r * fx0)) / (I + dt * r * kw);
-    const omega = spinAfter({ inertia: I, radius: r, dt, drive, brake }, w.omega, along, mx, guess);
+    const guess = w.omega + (dt * (drive * tc(w.omega) - r * fx0)) / (I + dt * r * kw);
+    const driven = (s: number): number => drive * tc(crawl ? s : w.omega);
+    const omega = spinAfter({ inertia: I, radius: r, dt, drive: driven, drives: [Math.min(0, drive), Math.max(0, drive)], brake }, w.omega, along, mx, guess);
+    if (tc(crawl ? omega : w.omega) < 1) w.eased = "tc";
     w.omega = omega;
     w.rolled += omega * r * dt;
     const kappa = (omega * r - vx) / denom;
