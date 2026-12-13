@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PLAYER_SPAWN } from "@seki/sim";
-import { areaOf, findRoute, searchCells } from "../src/gps/route";
-import { BLOCKED, type WalkGrid } from "../src/gps/walk-grid";
+import { areaOf, findRoute, nearestOpen, searchCells } from "../src/gps/route";
+import { BLOCKED, CELL, type WalkGrid } from "../src/gps/walk-grid";
 import { PAGE, buildWalkGrid, pagedWalkGrid } from "../src/gps/walk-pages";
 import { WALK_AREAS } from "../src/walk-areas.generated";
 import { walkAreaTable, walkAreasText } from "./fixtures/walk-areas";
@@ -71,12 +71,15 @@ describe("the walking grid's areas labelled by the map's import (ADR-0115 B3c7b)
   });
 
   it("drops the import's areas for good when a page has not as many as the table says, and searches as without them", () => {
-    const at = Math.floor((START.z - WALK_AREAS.minZ) / 2 / PAGE) * Math.ceil(WALK_AREAS.w / PAGE) + Math.floor((START.x - WALK_AREAS.minX) / 2 / PAGE);
+    // The goal's page stale: the start's, painted first, labelled by then, and dropped with the rest.
+    const at = Math.floor((DOCKS.z - WALK_AREAS.minZ) / CELL / PAGE) * Math.ceil(WALK_AREAS.w / PAGE) + Math.floor((DOCKS.x - WALK_AREAS.minX) / CELL / PAGE);
     const stale = { ...WALK_AREAS, pages: WALK_AREAS.pages.map((p, i) => (i === at ? [...p, 1] : p)) };
     const g = pagedWalkGrid(undefined, undefined, stale);
     expect(findRoute(g, START, DOCKS)).toBeNull();
     expect(g.painted().length).toBeGreaterThan(50);
     for (const to of [{ x: 328, z: -77 }, { x: -190, z: -260 }]) expect(findRoute(g, START, to)).toEqual(findRoute(wholeGrid(), START, to));
+    // A page of Nabrzeże painted after: no area from the table.
+    expect(g.areas!.label[nearestOpen(g, 2450, 300)]).toBe(0);
     // A table of another grid's shape gives none.
     expect(pagedWalkGrid(undefined, undefined, { ...WALK_AREAS, w: WALK_AREAS.w + 1 }).areas).toBeUndefined();
   });
