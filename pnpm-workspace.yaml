@@ -26,3 +26,4 @@ packages:
   - "tools/dowod"
   - "tools/wt-start"
   - "tools/czekaj"
+  - "tools/sonda"
