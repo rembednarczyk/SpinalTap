@@ -77,6 +77,13 @@ describe("weapon, loot and trade cues (E12)", () => {
     expect(Object.values(m.carLoops ?? {}).map((l) => l.url.replace("https://game.test/audio/", ""))).toEqual(["car-roll-loop.ogg", "car-wind-loop.ogg", "car-skid-loop.ogg", "car-scrape-loop.ogg", "car-sparks-loop.ogg"]);
   });
 
+  it("a Tessen car on a call wails its siren, recorded (ADR-0116 stage 5c)", () => {
+    const { bus, cues } = setup();
+    bus.emit("PoliceSiren", { vehicleId: 900, at: { x: 0, y: 0, z: 0 } });
+    expect(cues).toEqual(["alarm-siren"]);
+    expect(audioSampleManifest("https://game.test/audio/").cues?.["alarm-siren"]?.urls).toEqual(["https://game.test/audio/alarm-siren-000.ogg"]);
+  });
+
   it("breaking into a parked car smashes its window; taking a street car or her own does not (ADR-0097 §3)", () => {
     const { bus, cues } = setup();
     bus.emit("VehicleEntered", { vehicleId: 900, from: "traffic" });

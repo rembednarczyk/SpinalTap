@@ -68,6 +68,8 @@ export const presentWorld: Presenter = ({ bus, render, audio, ui, hooks, toast, 
     bus.on("VehicleHorned", () => audio.play("horn")),
     // Her own horn in the car she drives (ADR-0097), once a press.
     bus.on("VehicleHorn", () => audio.play("horn")),
+    // A Tessen car on a call within her earshot (ADR-0116 stage 5c): one wail of the siren, W-3's recording (CC0).
+    bus.on("PoliceSiren", () => audio.play("alarm-siren")),
     // Her car hitting a wall, a post or a car (ADR-0097 §3): a bump or a crash by the energy taken out.
     bus.on("VehicleHit", (e) => audio.play(hitCue(e.energy))),
     // A parked car broken into (ADR-0097 §3): its window smashed.
