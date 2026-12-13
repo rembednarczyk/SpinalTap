@@ -267,7 +267,8 @@ describe("the crew at the patrol car's doors (ADR-0116 stage 5b2)", () => {
       for (const e of crewOf(sim)) {
         const clip = acts.some((a) => a.key === securityKey(e.security!));
         if (clip) inClip++;
-        if (e.ai?.sees) clip ? sawInClip++ : sawAfter++;
+        if (e.ai?.sees && clip) sawInClip++;
+        else if (e.ai?.sees) sawAfter++;
       }
     }
     expect(inClip).toBeGreaterThan(2 * 2 * 60);
