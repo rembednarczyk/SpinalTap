@@ -624,6 +624,15 @@ Najmniejszy grywalny kawałek poziomów z §5: wezwanie radiowozów do `lastKnow
 
 Testy: `sim/test/police-chase` (poziomy 1–3 dają 1–3 radiowozów w `respond` do `lastKnown`; brak radiowozu 32 m od pasów i 85 m od graczki; ziarna 3 i 9: postój najwyżej 10 m od miejsca, 2 osoby załogi, 0 pieszych Tessen przed nią, miejsce trzymane 15 s; pogoń po przesunięciu `lastKnown` o 80 m, trzymanie przy 40 m, powrót 10 s po końcu pościgu; załoga zostaje przy graczce w aucie; przy wejściu ochrony obok W-3 0 pieszych w drodze radiowozu; zapis w `respond` przy heat 2 równy grze ciągłej po 600 krokach; reguły czyste), `sim/test/police-shots` (pościg Hebi bez zmiany). Mutacje: `docs/mutacje/feat-adr0116-6b-poscig.json`.
 
+**Poprawka po weryfikacji (v1742):** 2–3 wezwania pościgu w jednym kroku brały ten sam wjazd spoza wzroku (`comingIn`, `starts[0]`), więc ciała stawały w jednym punkcie (0,00 m). Auta były dla siebie przeszkodą i stały w `respond` bez końca: poziom 3 w 8 z 10 ziaren, poziom 2 przy ziarnach 1 i 4. Zajmowały `MAX_UNITS`, blokowały piesze wsparcie i zostawały po końcu heat. Ten sam mechanizm był na main przy trzech `callPolice` w jednym kroku. Zmiany:
+- wjazd spoza wzroku co najmniej 30 m od każdej innej jednostki (`START_GAP`);
+- miejsca postoju w rzędzie co 11 m wstecz wzdłuż pasa (`PARK_GAP`: 4,6 m auta i 6 m odstępu z §5, `parkingFor`, także przy pogoni);
+- miejsce trzyma i jedzie za graczką tylko `CHASE_UNITS[poziom]` jednostek o najniższych id (`keptOnHunt`). Pozostałe po spadku poziomu albo z wezwania tablicy kończą swój czas i wracają.
+
+Dwa strażniki z pierwszej wersji poprawki wypadły, bo mutacje pokazały, że żaden test ich nie wymaga: `CLEAR` (ciało tylko bez innego radiowozu w 6 m) i `HELD_UP` (radiowóz zatrzymany przy celu parkuje w miejscu). Same `START_GAP` i `PARK_GAP` usuwają nałożenie i stanie.
+
+Wynik (Grafa): z pieszą graczką ziarno 1 przy heat 2 oraz ziarna 3 i 5 przy heat 3 docierają na miejsce po 29–43 s, a najmniejsza szczelina między bryłami w całym przebiegu to 2,8 m. W testach graczka siedzi w aucie (ziarno 1 przy heat 2, ziarna 2 i 3 przy heat 3). Każdy przebieg wymaga szczeliny ponad 2 m i `remount` wszystkich 11 s po końcu heat. Przy ziarnie 2 wszystkie jednostki są zwolnione, gdy graczka odejdzie 2 km. Przy spadku z 3 do 1 miejsce trzyma i jedzie za graczką tylko jednostka o najniższym id. Odstępstwo: załoga radiowozu, która nie wysiadła, bo graczka jechała autem, nie wysiada, gdy graczka wysiądzie przy nim (do 6c).
+
 Zostaje na 6c i dalej:
 - `securityAt` → Tessen we wszystkich dzielnicach (pytanie 3, rozstrzygnięte 13.12): sonda na tej gałęzi zmienia złoty hash `sim/test/determinism` (65883eba → 13822d7c), a ok. 21 plików testów z heat Hebi przechodzi na Tessen. Osobny PR z decyzją użytkownika o hashu;
 - pursuit z przewidywaniem, separacja 6 m, offset przy graczce w aucie, strzały z okna (poziom 2);
