@@ -4,7 +4,8 @@ import { test } from "@playwright/test";
 
 /**
  * Shots of the street's vehicles on their own (ADR-0058, ADR-0063 change of 4.12): the bodies of
- * `VEHICLE_SHOTS` (JSON list of [name, model, tint, door?], the door 0 shut .. 1 up, 6.12) parked side by side on a flat square of the map
+ * `VEHICLE_SHOTS` (JSON list of [name, model, tint, door?, doorRight?], the door 0 shut .. 1 up, 6.12; the other seat's
+ * door of Tessen's patrol car, ADR-0116 stage 5b2) parked side by side on a flat square of the map
  * preview (`?lublin-preview&kit`, the game's props files), each close up (three quarters front and
  * back) and from afar, by day and by night, and a car's cabin from inside its close-up (the driver's
  * eye ahead, and across from the passenger's seat to the driver's: the seat's room, 4.12). The PNGs go to
@@ -12,7 +13,7 @@ import { test } from "@playwright/test";
  * renderer's (`pickVariant`).
  */
 const listed = process.env.VEHICLE_SHOTS ?? '[["trolleybus","trolleybus",7]]';
-const bodies = JSON.parse(listed) as [string, string, number, number?][];
+const bodies = JSON.parse(listed) as [string, string, number, number?, number?][];
 /** `VEHICLE_QUALITY=low`: the Low quality's versions (`-lite` near, no close-ups), as on a phone set to it. */
 const quality = process.env.VEHICLE_QUALITY ? `&quality=${encodeURIComponent(process.env.VEHICLE_QUALITY)}` : "";
 
@@ -81,8 +82,13 @@ test("shots of the vehicles' looks", async ({ page }) => {
   const views = [
     { position: { x: 0, y: 0, z: 0 }, view: { kind: "terrain", grid: { originX: -EDGE, originZ: -EDGE, cell: 10, cols, rows, heights: new Array<number>(cols * rows).fill(0) } } },
     { position: { x: 0, y: 0, z: 0 }, view: { kind: "ground", surface: "square", outline } },
-    // A car's driver's door as listed (`Transform.door`): its cut and its opening seen up (6.12).
-    ...bodies.map(([, model, tint, door], i) => ({ position: { x: i * GAP, y: 0, z: 0 }, view: { kind: "vehicle", model, tint, parked: true }, ...(door === undefined ? {} : { door }) })),
+    // A car's driver's door as listed (`Transform.door`): its cut and its opening seen up (6.12); the patrol car's other (`doorRight`).
+    ...bodies.map(([, model, tint, door, doorRight], i) => ({
+      position: { x: i * GAP, y: 0, z: 0 },
+      view: { kind: "vehicle", model, tint, parked: true },
+      ...(door === undefined ? {} : { door }),
+      ...(doorRight === undefined ? {} : { doorRight }),
+    })),
   ];
   const data = `data:application/json,${encodeURIComponent(JSON.stringify({ attribution: "vehicle shots", views }))}`;
   await page.goto(`/?lublin-preview&kit&clean&fog=0.05${quality}&data=${encodeURIComponent(data)}`);
