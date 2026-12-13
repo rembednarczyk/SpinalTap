@@ -16,6 +16,7 @@ packages:
   - "tools/grid-verify"
   - "tools/pr-prep"
   - "tools/map-refresh"
+  - "tools/map-przelicz"
   - "tools/city-cache"
   - "tools/animations"
   - "tools/mesh-tools"
@@ -26,4 +27,4 @@ packages:
   - "tools/dowod"
   - "tools/wt-start"
   - "tools/czekaj"
-  - "tools/map-przelicz"
+  - "tools/sonda"
