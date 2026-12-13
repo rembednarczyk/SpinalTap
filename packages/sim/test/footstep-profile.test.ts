@@ -1,4 +1,4 @@
-import { BASE_STATS, type DomainState, type WornGarment, createDomainState } from "@seki/core";
+import { BASE_STATS, type DerivedStats, type DomainState, type WornGarment, createDomainState } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { BASE_CADENCE, armourLoad, footstepProfile, gaitOf, playerFootstep } from "../src/presentation/footstep-profile";
 import { CROUCH_SPEED_MULTIPLIER, SPRINT_MULTIPLIER } from "../src/systems/player-control-system";
@@ -18,7 +18,8 @@ describe("footstepProfile (ADR-0013, dopisek 13.12)", () => {
     expect(armourLoad(HEAVY)).toBeLessThanOrEqual(1);
     const bare = footstepProfile(BASE_STATS, [], "walk");
     expect(bare.mass).toBe(1);
-    expect(footstepProfile({ ...BASE_STATS, armor: 6 }, [], "walk").mass).toBe(1);
+    const plated: DerivedStats = { ...BASE_STATS, armor: 6, garmentArmor: 2 };
+    expect(footstepProfile(plated, [], "walk").mass).toBe(1);
     expect(footstepProfile(BASE_STATS, HEAVY, "walk").mass).toBeGreaterThan(footstepProfile(BASE_STATS, LIGHT, "walk").mass);
   });
 
