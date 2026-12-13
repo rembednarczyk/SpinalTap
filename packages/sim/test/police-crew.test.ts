@@ -132,7 +132,8 @@ describe("the crew of Tessen's patrol car on a call (ADR-0116 stage 5b)", () => 
     far!.position = { ...far!.position, x: far!.position.x + 200 };
     far!.prevPosition = { ...far!.position };
     let waited = 0;
-    for (; waited < (CREW_WAIT + 5) * 60 && stage(sim) === "remount"; waited++) sim.step();
+    // Bounded by the literal wait, not by `CREW_WAIT`: a wait made endless fails here, it does not hang.
+    for (; waited < (30 + 5) * 60 && stage(sim) === "remount"; waited++) sim.step();
     expect(stage(sim)).toBe("return");
     // Its two seconds of getting in, then its wait.
     expect(waited / 60).toBeGreaterThan(CREW_WAIT + 1.9);
