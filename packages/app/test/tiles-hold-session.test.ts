@@ -174,5 +174,17 @@ describe("the game letting go of the tiles it left, its readers off the ring hol
     const round = Array.from({ length: 64 }, (_, k) => ({ x: stop.x + ((CRIME_REACH * (1 + (k % 4))) / 4) * Math.cos(k / 2.5), z: stop.z + ((CRIME_REACH * (1 + (k % 4))) / 4) * Math.sin(k / 2.5) }));
     expect(round.filter((at) => onMap(at.x, at.z)).length).toBeGreaterThan(32);
     expect(round.filter((at) => onMap(at.x, at.z) && !held.registry.holds(at.x, at.z))).toEqual([]);
+    // The arrival lets go of both holds (B3c8d3): the tiles round the stop she left that the platform does not want
+    // (those the kiosk's hold kept through the ride) go in the next frames round her.
+    const due = s.sim.domain.metro.ride!.arriveTick - s.sim.tick + 10;
+    for (let k = 0; k < due && s.sim.domain.metro.ride; k++) s.step(EMPTY_INPUT);
+    expect(s.sim.domain.metro.ride).toBeNull();
+    expect(holds.filter((h) => h.held)).toEqual([]);
+    const platform = s.sim.player()!.position;
+    const left = held.registry.toLeave(platform.x, platform.z);
+    expect(left.length).toBeGreaterThan(0);
+    await frames(s, () => held.registry.toLeave(platform.x, platform.z).length === 0, 5);
+    expect(held.registry.tilesIn().filter((id) => left.includes(id))).toEqual([]);
+    expect(reads).toEqual([]);
   });
 });
