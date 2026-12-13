@@ -1,0 +1,78 @@
+{
+  "opis": "ADR-0115 B3c8c: pamięci renderera puszczane z kaflem (perMapChunk, places, DOGS, indeks scenerii, bloki mebli, planer dronów, planSiteSigns)",
+  "testy": [
+    "packages/engine/test/renderer-tile-memories.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "perMapChunk bez puszczania (Map po obiekcie chunka jak na main)",
+      "plik": "packages/engine/src/renderer/mapcity/map-reach.ts",
+      "tekst": "=> perChunk(compute);",
+      "zamiana": "=> { const m = new Map<LublinChunkData, T>(); return (c) => { if (!m.has(c)) m.set(c, compute(c)); return m.get(c) as T; }; };",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "places bez chunków (nigdy nie wychodzi)",
+      "plik": "packages/engine/src/renderer/mapcity/steps-osm.ts",
+      "tekst": "places.set(run.id, at, near);",
+      "zamiana": "places.set(run.id, at, []);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DOGS bez chunków (nigdy nie wychodzi)",
+      "plik": "packages/engine/src/renderer/mapcity/robodogs.ts",
+      "tekst": "DOGS.set(p, { spot }, dogMadeOf(p, chunk));",
+      "zamiana": "DOGS.set(p, { spot }, []);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "sceneryIndex bez puszczania zakresów",
+      "plik": "packages/engine/src/renderer/scenery-held.ts",
+      "tekst": "found.delete(tile);",
+      "zamiana": "void tile;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "sceneryIndex bez sprawdzenia przy locate",
+      "plik": "packages/engine/src/renderer/scenery-held.ts",
+      "tekst": "      left();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "StreetProps.flush bez sprawdzenia wyjścia",
+      "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
+      "tekst": "    this.tilesLeft();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LanePlanner zostawia części chunka",
+      "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "if (!kept?.(c)) this.parts.delete(c);",
+      "zamiana": "void c;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LanePlanner zostawia plan",
+      "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "    if (this.kept && !over(this.kept.key)) this.kept = null;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LanePlanner zostawia kanion",
+      "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "    if (this.canyon && !over(this.canyon.key)) this.canyon = null;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "planSiteSigns bez pointHeld",
+      "plik": "packages/engine/src/renderer/mapcity/construction/site-signs.ts",
+      "tekst": "if (!inBox(p, bounds) || !pointHeld(p.x, p.z)) continue;",
+      "zamiana": "if (!inBox(p, bounds)) continue;",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
