@@ -1,20 +1,66 @@
 {
   "opis": "ADR-0115 B3c7b: etykiety obszarów siatki marszu z importu jako wartości startowe AREAS, strażnik tablicy starszej od mapy",
-  "testy": ["packages/app/test/walk-areas.test.ts", "packages/app/test/gps-areas.test.ts"],
+  "testy": [
+    "packages/app/test/walk-areas.test.ts",
+    "packages/app/test/gps-areas.test.ts"
+  ],
   "mutacje": [
-    { "nazwa": "AREAS bez etykiet z importu", "plik": "packages/app/src/gps/route.ts",
-      "tekst": "  if (known || !grid.areas) return known;", "zamiana": "  if (known || !grid.areas || known === undefined) return known;", "oczekiwanie": "pada" },
-    { "nazwa": "strona bez etykiet przy malowaniu", "plik": "packages/app/src/gps/walk-pages.ts",
-      "tekst": "    labels?.page(p, win);\n", "zamiana": "", "oczekiwanie": "pada" },
-    { "nazwa": "bez strażnika liczby obszarów strony", "plik": "packages/app/src/gps/walk-areas.ts",
-      "tekst": "      if (own.count !== city.length) {", "zamiana": "      if (own.count > city.length + 1) {", "oczekiwanie": "pada" },
-    { "nazwa": "strażnik bez czyszczenia etykiet", "plik": "packages/app/src/gps/walk-areas.ts",
-      "tekst": "        areas.label.fill(0);\n", "zamiana": "", "oczekiwanie": "pada" },
-    { "nazwa": "strażnik bez wyłączenia na dobre", "plik": "packages/app/src/gps/walk-areas.ts",
-      "tekst": "      if (off) return;\n", "zamiana": "", "oczekiwanie": "pada" },
-    { "nazwa": "obszary bez warunku przekątnej", "plik": "packages/app/src/gps/walk-areas.ts",
-      "tekst": "        if (d >= 4 && (shut(cost[cr * w + nc] as number) || shut(cost[nr * w + cc] as number))) continue;", "zamiana": "        if (d >= 4 && shut(cost[cr * w + nc] as number) && shut(cost[nr * w + cc] as number)) continue;", "oczekiwanie": "pada" },
-    { "nazwa": "tablica innego kształtu przyjęta", "plik": "packages/app/src/gps/walk-areas.ts",
-      "tekst": "table.w !== g.w || ", "zamiana": "", "oczekiwanie": "pada" }
+    {
+      "nazwa": "AREAS bez etykiet z importu",
+      "plik": "packages/app/src/gps/route.ts",
+      "tekst": "  if (known || !grid.areas) return known;",
+      "zamiana": "  if (known || !grid.areas || known === undefined) return known;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strona bez etykiet przy malowaniu",
+      "plik": "packages/app/src/gps/walk-pages.ts",
+      "tekst": "    labels?.page(p, win);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez strażnika liczby obszarów strony",
+      "plik": "packages/app/src/gps/walk-areas.ts",
+      "tekst": "      if (own.count !== city.length) {",
+      "zamiana": "      if (own.count > city.length + 1) {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strażnik bez czyszczenia etykiet",
+      "plik": "packages/app/src/gps/walk-areas.ts",
+      "tekst": "        areas.label.fill(0);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strażnik bez wyłączenia na dobre",
+      "plik": "packages/app/src/gps/walk-areas.ts",
+      "tekst": "      if (off) return;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obszary bez warunku przekątnej",
+      "plik": "packages/app/src/gps/walk-areas.ts",
+      "tekst": "        if (d >= 4 && (shut(cost[cr * w + nc] as number) || shut(cost[nr * w + cc] as number))) continue;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przekątna zamknięta tylko przy dwóch bokach zamkniętych",
+      "plik": "packages/app/src/gps/walk-areas.ts",
+      "tekst": "        if (d >= 4 && (shut(cost[cr * w + nc] as number) || shut(cost[nr * w + cc] as number))) continue;",
+      "zamiana": "        if (d >= 4 && shut(cost[cr * w + nc] as number) && shut(cost[nr * w + cc] as number)) continue;",
+      "oczekiwanie": "przechodzi",
+      "uwaga": "równoważna: przy jednym boku otwartym albo SQUEEZE (oba przechodnie) obszar i tak łączy droga prosta przez ten bok; spójność zmienia tylko przekątna między dwoma BLOCKED"
+    },
+    {
+      "nazwa": "tablica innego kształtu przyjęta",
+      "plik": "packages/app/src/gps/walk-areas.ts",
+      "tekst": "table.w !== g.w || ",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    }
   ]
 }
