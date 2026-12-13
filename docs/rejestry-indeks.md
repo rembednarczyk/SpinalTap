@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (9):
+Glitche w naprawie i w PR (10):
 - G-1211 · S3 · w PR · sim · Po zapisie i wczytaniu w trakcie wezwania policji radiowozy po 120 krokach stoj…
 - G-1221 · S4 · w PR #1634 · sim · Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu…
 - G-1222 · S4 · w PR · sim · Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu ni…
@@ -15,6 +15,7 @@ Glitche w naprawie i w PR (9):
 - G-1271 · S4 · w PR · sim (packages/sim/src/world/vehicle/rig… · Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
 - G-1276 · S3 · w PR · engine · HeldScenery nie zwalnia gruntu o obrysie poniżej 3 punktów po despawn: chunk tr…
 - G-1277 · S3 · w PR · app (packages/app/src/boot.ts) · Start gry bez ponowienia ani ekranu błędu, gdy openMapTiles odrzuci: pusta stro…
+- G-1291 · S4 · w PR · app (packages/app/test) · Fixture tile-registry pada pod jsdom
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
@@ -565,7 +566,7 @@ Decyzje z 7 dni do 13.12 (28):
 - G-1288 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/tyr… · Koło i nadwozie przy poślizgu łączonym nie wymieniają jednego impulsu: obrót z…
 - G-1289 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Auto cofające pod strome zbocze wpada w pętlę obrotów na koła
 - G-1290 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Kilka obrotów na koła z rzędu na grzbiecie wzdłuż auta i przy ścianie
-- G-1291 · S4 · zgłoszone · app (packages/app/test) · Fixture tile-registry pada pod jsdom
+- G-1291 · S4 · w PR · app (packages/app/test) · Fixture tile-registry pada pod jsdom
 - G-1292 · S4 · zgłoszone · sim (packages/sim/src/world/contract-pl… · targetPresence w planie kontraktu gubi warunek any
 - G-1293 · S4 · zgłoszone · sim (packages/sim/test) · stream-catalog-lazy nie przełącza obecności z warunkiem any
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
