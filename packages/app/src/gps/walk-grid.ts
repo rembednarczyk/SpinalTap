@@ -33,6 +33,13 @@ export const CROWDED = 6;
  */
 export const SQUEEZE = 40;
 
+/** A step's eight directions: four straight, then four diagonal (the search's and the areas' neighbours). */
+export const STEP_DX = [1, -1, 0, 0, 1, 1, -1, -1] as const;
+export const STEP_DZ = [0, 0, 1, -1, 1, -1, 1, -1] as const;
+
+/** A side a diagonal step does not pass: blocked, or a small solid's middle. */
+export const shut = (k: number): boolean => k === BLOCKED || k >= SQUEEZE;
+
 /**
  * Whether the pages of a cell are painted (ADR-0115 B3c7): `wait` while the map's tiles they are painted from come in,
  * `failed` once those did not come (said once; the next need asks for them again).
@@ -55,6 +62,21 @@ export interface WalkGrid {
   readonly need?: (c: number, r: number) => PageState;
   /** Pages painted so far, for a search run as steps that pauses after each (ADR-0115 B3). A grid painted whole has none. */
   readonly paints?: () => number;
+  /**
+   * The areas the map's import labelled (ADR-0115 B3c7b), each painted page's cells labelled as it is painted: the
+   * search's start values for its areas (`route.ts`). Only the city's grid painted by page has them.
+   */
+  readonly areas?: WalkAreas;
+}
+
+/**
+ * The connected areas of a grid's walkable cells, as labels (connected component labeling, Rosenfeld and Pfaltz 1966):
+ * a label per cell, 0 where none is known yet, and the last label given. Two cells of different labels have no way
+ * between them.
+ */
+export interface WalkAreas {
+  readonly label: Uint32Array;
+  count: number;
 }
 
 /** The walker's radius (sim `content/walker-size.ts`): how far from a solid the middle of a body stays (m). */
