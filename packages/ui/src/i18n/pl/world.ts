@@ -127,6 +127,8 @@ export const plWorld = {
   "dialogue.log": "Rozmowa",
   "dialogue.history": "Wcześniejsze kwestie",
   "dialogue.end": "Zakończ rozmowę",
+  "dialogue.next": "Dalej",
+  "dialogue.nextHint": "Następna kwestia (przytrzymaj, by przewinąć do końca)",
   "dialogue.tone.main": "wątek główny",
   "dialogue.tone.optional": "pytanie",
   "dialogue.tone.leave": "zakończ",
