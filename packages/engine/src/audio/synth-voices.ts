@@ -1,6 +1,7 @@
 import type { AudioCue } from "@seki/core";
 import type { Graph } from "./audio-graph";
 import { CUES, type Voice } from "./cues";
+import { FULL_BAND, type FootstepVoice } from "./footstep-voice";
 import type { FootstepClock } from "./footsteps";
 import { type AudioSampleManifest, type SampleBank, type SampleSet, VariantPicker } from "./samples";
 import { PRIORITY, VoicePool } from "./voice-pool";
@@ -56,35 +57,41 @@ export class SynthVoices {
     }
   }
 
-  /** Wet asphalt: a dull heel, a splash and a low thud, louder and brighter when running. */
-  footstep(g: Graph, at: number, speed: number, steps: FootstepClock): void {
-    const k = Math.min(1, Math.max(0.4, speed / 6.5));
+  /**
+   * Wet asphalt: a dull heel, a splash and a low thud, as loud, low and bright as her step's voice
+   * (`footstepVoice`, ADR-0013 dopisek 13.12): a sneak soft and muffled, a sprint hard, armour lower.
+   */
+  footstep(g: Graph, at: number, speed: number, step: FootstepVoice, steps: FootstepClock): void {
+    const k = step.gain;
     const pan = steps.nextFoot() * 0.08;
     const p = PRIORITY.footstep;
     const dest = g.buses.sfx;
-    if (this.sample(g, this.samples.footsteps, at, dest, p, k, pan, 0)) return;
-    const pitch = 0.92 + this.rnd() * 0.16;
-    this.voice(g, { type: "noise", freq: 0, dur: 0.07, gain: 0.13, filter: (650 + speed * 90) * pitch, attack: 0.002, pan }, at, dest, p, k);
-    this.voice(g, { type: "noise", freq: 0, dur: 0.1 + 0.03 * k, gain: 0.06, filter: 4200 * pitch, filterTo: 2400, filterType: "bandpass", q: 1.2, attack: 0.004, pan }, at + 0.012, dest, p, k);
-    this.voice(g, { type: "sine", freq: 75 * pitch, to: 48, dur: 0.07, gain: 0.12, attack: 0.002 }, at, dest, p, k);
+    if (this.sample(g, this.samples.footsteps, at, dest, p, k, pan, 0, step)) return;
+    const pitch = (0.92 + this.rnd() * 0.16) * step.rate;
+    const heel = Math.min(step.cutoff, (650 + speed * 90) * pitch);
+    this.voice(g, { type: "noise", freq: 0, dur: 0.07, gain: 0.13, filter: heel, attack: 0.002, pan }, at, dest, p, k);
+    this.voice(g, { type: "noise", freq: 0, dur: 0.1 + 0.03 * k, gain: 0.06, filter: Math.min(step.cutoff, 4200 * pitch), filterTo: Math.min(step.cutoff, 2400), filterType: "bandpass", q: 1.2, attack: 0.004, pan }, at + 0.012, dest, p, k);
+    this.voice(g, { type: "sine", freq: 75 * pitch, to: 48 * step.rate, dur: 0.07, gain: 0.12, attack: 0.002 }, at, dest, p, k);
   }
 
   /**
    * Plays a ready recording of `set` through the same pool, bus, panner and reverb send as a
    * synth voice. Returns false when no variant is decoded yet (or ever), so the caller synthesizes.
+   * `shape` (a footstep's) lowers the variant's rate and closes a lowpass over it.
    */
-  sample(g: Graph, set: SampleSet | undefined, at: number, dest: AudioNode, priority: number, scale: number, pan: number, send: number): boolean {
+  sample(g: Graph, set: SampleSet | undefined, at: number, dest: AudioNode, priority: number, scale: number, pan: number, send: number, shape?: Pick<FootstepVoice, "rate" | "cutoff">): boolean {
     const picked = this.picker.pick(set);
     if (!picked || !set) return false;
     const { ctx } = g;
     const now = ctx.currentTime;
     // A refused voice still counts as played: falling back to synth would steal the same slot.
     if (!this.pool.canClaim(priority, now)) return true;
-    const dur = picked.buffer.duration / picked.rate;
+    const rate = picked.rate * (shape?.rate ?? 1);
+    const dur = picked.buffer.duration / rate;
     const end = at + dur + 0.02;
     const src = ctx.createBufferSource();
     src.buffer = picked.buffer;
-    src.playbackRate.value = picked.rate;
+    src.playbackRate.value = rate;
     const env = ctx.createGain();
     const peak = Math.max(SILENT * 2, (set.gain ?? 1) * scale);
     env.gain.setValueAtTime(peak, at);
@@ -92,7 +99,14 @@ export class SynthVoices {
     env.gain.linearRampToValueAtTime(0, end);
     const claimed = this.pool.claim({ src, env }, priority, now, end);
     if (claimed.ok && claimed.evicted) this.kill(claimed.evicted, now);
-    let node: AudioNode = src.connect(env);
+    let node: AudioNode = src;
+    if (shape && shape.cutoff < FULL_BAND) {
+      const f = ctx.createBiquadFilter();
+      f.type = "lowpass";
+      f.frequency.setValueAtTime(shape.cutoff, at);
+      node = node.connect(f);
+    }
+    node = node.connect(env);
     if (pan !== 0 && typeof ctx.createStereoPanner === "function") {
       const p = ctx.createStereoPanner();
       p.pan.setValueAtTime(pan, at);
