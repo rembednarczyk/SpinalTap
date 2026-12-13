@@ -67,8 +67,13 @@ export const surfacesAt = (x: number, z: number): GroundSurface[] => areasAt(x, 
  * How far the renderer lifts the surface drawn at (x, z) above the ground there: the highest
  * `SURFACE_LIFT` of the pieces under it, those on a bridge's deck when the ground is the deck.
  */
-export const surfaceLiftAt = (x: number, z: number, onDeck: boolean): number =>
-  areasAt(x, z).reduce((lift, a) => (a.deck === onDeck ? Math.max(lift, SURFACE_LIFT[a.surface]) : lift), 0);
+export const surfaceLiftAt = (x: number, z: number, onDeck: boolean): number => {
+  // `areasAt`'s, unmade: read under every wheel and every point of a car's body each substep.
+  let lift = 0;
+  for (const a of cellAt(x, z))
+    if (a.deck === onDeck && x >= a.minX && x <= a.maxX && z >= a.minZ && z <= a.maxZ && pointInPairRingEvenOdd(x, z, a.pts)) lift = Math.max(lift, SURFACE_LIFT[a.surface]);
+  return lift;
+};
 
 /**
  * The highest `SURFACE_LIFT` of the pieces whose boxes meet the box [x0, x1] x [z0, z1], on a deck or not (ADR-0120

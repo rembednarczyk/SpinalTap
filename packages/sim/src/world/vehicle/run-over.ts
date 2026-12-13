@@ -135,8 +135,8 @@ export const bumpyGround = (g: CarGround, lying: readonly Lying[]): CarGround =>
   return {
     ...g,
     ...(highestIn && {
-      highestIn: (x0: number, z0: number, x1: number, z1: number, from: number) =>
-        highestIn(x0, z0, x1, z1, from) + (lying.some((l) => bumpIn(l, x0, z0, x1, z1)) ? BUMP.height : 0),
+      highestIn: (x0: number, z0: number, x1: number, z1: number, from: number, need?: number) =>
+        highestIn(x0, z0, x1, z1, from, need) + (lying.some((l) => bumpIn(l, x0, z0, x1, z1)) ? BUMP.height : 0),
     }),
     heightAt: (x, z, from) => {
       const h = g.heightAt(x, z, from);
