@@ -20,6 +20,7 @@ import { modelBytesOf } from "./model-bytes";
 import { type CharacterModelManifest, ModelLibrary } from "./model-library";
 import { type CharacterDescriptor, type ModelChoice, modelChoiceOf } from "./model-cast";
 import { type WallProbe, layBody, placeLaid } from "./body-lay";
+import { DroppedWeapons, pushOf } from "./dropped-weapons";
 import { animateGrab, inGrab, placeHeld, reachForNeck } from "./grab-clip";
 import { leaveCar, poseAtCar } from "./clips/car-clips";
 import { carriedShoulder } from "./knockout-carry";
@@ -60,8 +61,9 @@ const applyTransform = (rig: CharacterRig, t: Transform, lift: number): void => 
   rig.root.rotation.y = t.yaw;
 };
 
-/** First off the model's bones (gun, add-ons) and its own colours back, then into the pool. */
-const disposeRig = (rig: CharacterRig, kit: CharacterKit, models: CharacterModels): void => {
+/** First off the model's bones (gun, add-ons) and its own colours back, then into the pool; the weapon it let fall goes too. */
+const disposeRig = (rig: CharacterRig, kit: CharacterKit, models: CharacterModels, dropped: DroppedWeapons): void => {
+  dropped.forget(rig);
   kit.loadouts.dispose(rig);
   models.release(rig);
   rig.root.dispose(false, false);
@@ -121,6 +123,12 @@ const dieInView = (rig: CharacterRig, was: Transform, deaths: CharacterDeaths, r
   deaths.keep(rig, ragdolls.keep(rig, was));
 };
 
+/** Dying (`t`: its transform at the death): the weapon in its hand falls from it (the user 13.12), let go or thrown the way it was hit. */
+const letFall = (rig: CharacterRig, t: Transform, kit: CharacterKit, dropped: DroppedWeapons): void => {
+  const loose = kit.loadouts.letGo(rig);
+  if (loose) dropped.drop(rig, loose, pushOf(rig, t));
+};
+
 /** The root of a body lying turned away from a wall (G-458) or held in a grab (ADR-0075), over the simulation's place. */
 const placeBody = (v: CharacterView, dt: number, carried: boolean, holder: CharacterRig | null, wall: WallProbe | undefined): void => {
   const t = v.transform;
@@ -151,7 +159,7 @@ export class CharacterViews implements FxActors {
   private readonly deaths = new CharacterDeaths(
     (rig) => {
       this.ragdolls.drop(rig);
-      disposeRig(rig, this.kit, this.models);
+      disposeRig(rig, this.kit, this.models, this.dropped);
     },
     (rig, dt) => this.ragdolls.hold(rig, dt),
     (rig) => this.ragdolls.modeOf(rig) !== "live",
@@ -161,11 +169,14 @@ export class CharacterViews implements FxActors {
 
   /** Model files, loaded once for characters and weapons alike. */
   private readonly library: ModelLibrary;
+  /** The weapons the dead let fall, on the ground while their bodies' views are there. */
+  private readonly dropped: DroppedWeapons;
 
   constructor(private readonly deps: CharacterViewsDeps) {
     const library = new ModelLibrary(deps.scene, deps.materials, modelBytesOf(deps.scene.getEngine()));
     this.library = library;
     this.ragdolls = new Ragdolls({ ...deps.ragdolls, ...(deps.wall ? { wall: deps.wall } : {}) });
+    this.dropped = new DroppedWeapons({ ...(deps.ragdolls?.ground ? { ground: deps.ragdolls.ground } : {}), ...(deps.wall ? { wall: deps.wall } : {}) });
     this.kit = new CharacterKit({ ...deps, library });
     this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster: (m) => deps.shadow.addCaster(m), scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
   }
@@ -245,7 +256,10 @@ export class CharacterViews implements FxActors {
     // A body the deaths hold lies where its fall or its ragdoll put it.
     if (this.deaths.holds(v.rig)) return true;
     applyTransform(v.rig, t, v.lift);
-    if (t.dead && !was.dead) dieInView(v.rig, was, this.deaths, this.ragdolls);
+    if (t.dead && !was.dead) {
+      letFall(v.rig, t, this.kit, this.dropped);
+      dieInView(v.rig, was, this.deaths, this.ragdolls);
+    }
     return true;
   }
 
@@ -264,13 +278,15 @@ export class CharacterViews implements FxActors {
     this.deaths.release(v.rig);
     // Dead on a car's throw: it lies on its ragdoll where the track ends (ADR-0118), no fall.
     if (fall && this.ragdolls.keep(v.rig, v.transform)) {
+      letFall(v.rig, v.transform, this.kit, this.dropped);
       this.deaths.lie(v.rig);
     } else if (fall && !v.transform.unconscious && !v.transform.dead) {
+      letFall(v.rig, v.transform, this.kit, this.dropped);
       this.ragdolls.drop(v.rig);
       this.deaths.fall(v.rig);
     } else {
       this.ragdolls.drop(v.rig);
-      disposeRig(v.rig, this.kit, this.models);
+      disposeRig(v.rig, this.kit, this.models, this.dropped);
     }
   }
 
@@ -350,6 +366,7 @@ export class CharacterViews implements FxActors {
     if (holder && held && inGrab(holder.rig)) reachForNeck(holder.rig, held.rig);
     else this.held = null;
     this.deaths.update(dt);
+    this.dropped.update(dt, eye);
     this.models.update(dt, clock);
     for (const v of this.views.values()) if (v.rig.root.isEnabled(false)) this.kit.loadouts.update(v.rig);
     for (const rig of this.deaths.rigs) this.kit.loadouts.update(rig);
@@ -380,6 +397,9 @@ export class CharacterViews implements FxActors {
     const v = this.views.get(id);
     if (!v || !v.rig.aiming) return;
     this.kit.arm(id, v.rig, v.name, appearance);
+    // Made dead (a load, a chunk back): no weapon in the dead hand, it lies beside the body.
+    const loose = v.transform.dead ? this.kit.loadouts.letGo(v.rig, true) : null;
+    if (loose) this.dropped.lay(v.rig, loose);
   }
 
   /** Imported character models (models/manifest.json); characters on screen are dressed too. */
