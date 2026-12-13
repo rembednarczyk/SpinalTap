@@ -2,10 +2,12 @@ import { type DomainState, type HeatState, NO_HEAT, type SaveSnapshot, type Vec3
 import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { CALL_REACH } from "../src/content/police-reach";
 import { patrolBeats } from "../src/world/police-patrol";
-import { CHASE_NEAR, CHASE_SECONDS, CHASE_UNITS, chaseLacks, crewsComing, onTheHunt, seenAway } from "../src/world/police-chase";
+import { CHASE_LANE, CHASE_NEAR, CHASE_SECONDS, CHASE_UNITS, chaseLacks, crewsComing, onTheHunt, seenAway } from "../src/world/police-chase";
 import { type PoliceDispatch, type PoliceUnit, callPolice, freshDispatch } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
+import { nearestLanePoint } from "../src/world/police-lanes";
 import { carAt, teleportPlayer } from "./helpers";
 import { placeEntity } from "../src/world/vehicle/world-car";
 
@@ -75,11 +77,36 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     }
   });
 
+  it("no car goes where she was last seen farther than CHASE_LANE off a lane, or farther than the call's reach from her", () => {
+    // Within 70 m of her (240 m along Grafa), the point nearest her as far from the nearest lane (any) as wanted: 2 m short of it and past it.
+    const off = (d: number): Vec3 => {
+      const her = onGrafa(240, 7);
+      for (let r = 0; r <= 70; r++)
+        for (let k = 0; k < 64; k++) {
+          const [x, z] = [her.x + r * Math.sin((k * Math.PI) / 32), her.z + r * Math.cos((k * Math.PI) / 32)];
+          if (Math.abs(nearestLanePoint(x, z)!.d - d) < 0.5) return ground(x, z, 0.05);
+        }
+      throw new Error(`no point ${d} m off the lanes`);
+    };
+    const cases: [string, Vec3, Vec3, number][] = [
+      ["on the lane", onGrafa(240), onGrafa(240, 7), 1],
+      [`${CHASE_LANE - 2} m off the lanes`, off(CHASE_LANE - 2), onGrafa(240, 7), 1],
+      [`${CHASE_LANE + 2} m off the lanes`, off(CHASE_LANE + 2), onGrafa(240, 7), 0],
+      [`she ${CALL_REACH + 5} m on`, onGrafa(240), onGrafa(240 + CALL_REACH + 5), 0],
+    ];
+    for (const [name, at, her, cars] of cases) {
+      const sim = game(3);
+      teleportPlayer(sim, her, 0);
+      held(sim, tessen(1, at), 90);
+      expect(units(sim).length, name).toBe(cars);
+    }
+  });
+
   it("on foot: the car parks by the place, its crew gets out, Tessen's men on foot wait for it; it keeps the place while she was seen near (seeds 3, 9)", () => {
     for (const seed of [3, 9]) {
       const sim = game(seed);
-      // She was last seen on Grafa 240 m along it; she is 150 m on, out of the crew's sight.
-      teleportPlayer(sim, onGrafa(390, 7), lanePose(GRAFA, 390, 7).yaw);
+      // She was last seen on Grafa 240 m along it; she is 70 m on (within the call's reach), out of the crew's sight.
+      teleportPlayer(sim, onGrafa(310, 7), lanePose(GRAFA, 310, 7).yaw);
       const at = onGrafa(240, 3);
       let early = 0;
       const steps = held(sim, tessen(1, at), 90 * 60, () => {
@@ -101,15 +128,16 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
 
   it("seen farther than CHASE_NEAR from its place, it goes after her; the hunt over, it goes back to its beat CHASE_SECONDS after", () => {
     const sim = game(3);
-    teleportPlayer(sim, onGrafa(390, 7), lanePose(GRAFA, 390, 7).yaw);
+    teleportPlayer(sim, onGrafa(310, 7), lanePose(GRAFA, 310, 7).yaw);
     const at = onGrafa(240, 3);
     held(sim, tessen(1, at), 90 * 60, () => units(sim)[0]?.stage === "engage");
     const u = units(sim)[0]!;
     // Seen 40 m on, within its reach: it keeps the place.
     held(sim, tessen(1, onGrafa(280, 3)), 120);
     expect(u.stage).toBe("engage");
-    // Seen 80 m on: its crew back in (or left behind, `CREW_WAIT`), it drives there with its siren.
+    // Seen 80 m on: its crew back in (or left behind, `CREW_WAIT`), it drives there with its siren. She 60 m past that, out of its crew's sight.
     const away = onGrafa(320, 3);
+    teleportPlayer(sim, onGrafa(380, 7), lanePose(GRAFA, 380, 7).yaw);
     held(sim, tessen(1, away), 40 * 60, () => u.stage === "respond");
     expect(u.stage).toBe("respond");
     expect(flat(u.call.at, away)).toBeLessThan(1e-9);
@@ -126,11 +154,11 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
 
   it("after her in a car, the crew stays in", () => {
     const sim = game(3);
-    const p = lanePose(GRAFA, 390, 4);
+    const p = lanePose(GRAFA, 300, 4);
     const car = carAt(sim, "sedan", p.x, p.z, p.yaw);
     const e = sim.world.add({ id: 9_990_001, position: { x: p.x, y: 0, z: p.z }, prevPosition: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, prevYaw: p.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car });
     placeEntity(e as Entity & { car: typeof car }, car);
-    teleportPlayer(sim, onGrafa(390, 7), p.yaw);
+    teleportPlayer(sim, onGrafa(300, 7), p.yaw);
     sim.session.driving = e.id;
     const at = onGrafa(240, 3);
     let crew = 0;

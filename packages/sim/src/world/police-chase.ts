@@ -19,6 +19,8 @@ export const CHASE_UNITS: Readonly<Record<HeatLevel, number>> = { 0: 0, 1: 1, 2:
 export const CHASE_RETRY = 1;
 /** A unit at its place keeps it while she was last seen this near it (m); seen farther, it goes after her. */
 export const CHASE_NEAR = 60;
+/** A car goes for her only where she was last seen this near a lane of cars (m): its crew walks the rest. */
+export const CHASE_LANE = 30;
 /** How long a unit of the hunt keeps the place she was last seen at after the hunt is over (s). */
 export const CHASE_SECONDS = 10;
 

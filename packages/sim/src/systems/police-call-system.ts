@@ -1,7 +1,7 @@
-import { type EntityId, bodySpec } from "@seki/core";
+import { type EntityId, type Vec3, bodySpec } from "@seki/core";
 import { LANE_GRAPH, TRAFFIC_ROUTES, pointAt, projectOn } from "../content/traffic";
 import { BOX_SLACK, offBox } from "../content/lane-graph";
-import { COME_IN, NEAR_UNIT, SEEN_SHARE, backCost, nearCost } from "../content/police-reach";
+import { CALL_REACH, COME_IN, NEAR_UNIT, SEEN_SHARE, backCost, nearCost } from "../content/police-reach";
 import { slice } from "../content/traffic-lane";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
@@ -13,7 +13,7 @@ import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/pol
 import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
 import { PATROL_RADIUS, patrolBeats, patrolId, patrolOn } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, callPolice, onCall } from "../world/police-unit";
-import { CHASE_SECONDS, chaseLacks, seenAway, tessenHunts } from "../world/police-chase";
+import { CHASE_LANE, CHASE_SECONDS, chaseLacks, seenAway, tessenHunts } from "../world/police-chase";
 import { v3 } from "../world/vehicle/frame";
 import { type CarState, forwardSpeed, newCar } from "../world/vehicle/state";
 import { placeEntity } from "../world/vehicle/world-car";
@@ -236,13 +236,24 @@ const wayFrom = (u: Pick<PoliceUnit, "path">, here: Flat, to: LanePoint): LanePa
 };
 
 /**
+ * Where a car of the hunt goes for her last seen at `at` (stage 6b): the nearest lane's point, if `at` lies within the
+ * call's reach of her (`CALL_REACH`, the ring of lanes the searches read) and `CHASE_LANE` of the lane; else none goes
+ * (a roof, a yard, W-3 with no road to it: Tessen's men on foot hunt her there, as before).
+ */
+const chaseGoal = (player: Entity | null, at: Vec3): LanePoint | null => {
+  if (!player || flat(at, player.position) > CALL_REACH) return null;
+  const near = nearestLanePoint(at.x, at.z);
+  return near && near.d <= CHASE_LANE ? { route: near.route, s: near.s } : null;
+};
+
+/**
  * Tessen hunts her and she was last seen far from where the unit stands (stage 6b): it goes after her, a call to
  * where she was last seen, the way from where it parked as its way back's; false with none (it goes back to its beat).
  */
-const recall = (ctx: SimContext, u: PoliceUnit, here: Flat): boolean => {
+const recall = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat): boolean => {
   const heat = ctx.state.domain.heat;
   if (!tessenHunts(heat) || !seenAway(u, heat)) return false;
-  const near = nearestLanePoint(heat.lastKnown.x, heat.lastKnown.z);
+  const near = chaseGoal(player, heat.lastKnown);
   const way = near ? wayFrom(u, here, { route: near.route, s: near.s }) : null;
   if (!way) return false;
   u.call = { at: { ...heat.lastKnown }, kind: "secure", seconds: CHASE_SECONDS };
@@ -279,7 +290,7 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
     return;
   }
   if (u.stage === "remount") {
-    if (recall(ctx, u, here)) return;
+    if (recall(ctx, player, u, here)) return;
     const back = wayBack(u, here);
     if (back) [u.stage, u.path, u.along, u.left] = ["return", back, 0, 0];
     else if (watched(ctx, player, here)) u.left = WAIT_UNSEEN;
@@ -358,10 +369,11 @@ export const policeCallSystem: System = {
     const d = ctx.session.police;
     // Tessen hunting her: the level's number of cars to where she was last seen (stage 6b).
     const heat = ctx.state.domain.heat;
+    const player = ctx.session.gameOver ? null : (ctx.world.with("player").first ?? null);
     const lacks = chaseLacks(d, heat, ctx.tick, ctx.dt);
     if (d.calls.length === 0 && d.units.length === 0 && lacks === 0) return;
-    for (let i = 0; i < lacks && heat.lastKnown; i++) callPolice(d, heat.lastKnown, CHASE_SECONDS);
-    const player = ctx.session.gameOver ? null : (ctx.world.with("player").first ?? null);
+    const to = lacks > 0 && heat.lastKnown && chaseGoal(player, heat.lastKnown) ? heat.lastKnown : null;
+    for (let i = 0; to && i < lacks; i++) callPolice(d, to, CHASE_SECONDS);
     for (const call of d.calls.splice(0)) dispatch(ctx, player, call);
     const dt = ctx.dt * worldTimeScale(ctx);
     for (const u of [...d.units].sort((a, b) => a.id - b.id)) stepUnit(ctx, player, u, dt);

@@ -30,6 +30,7 @@ import type { Offence, SimContext, StreetDisturbance, System } from "../world/co
 import { reinforcementEntity, securityKey } from "../world/reinforcements";
 import { crewKeys } from "../world/police-crew";
 import { crewsComing } from "../world/police-chase";
+import { unitSees } from "./police-sight";
 import { locatedCar } from "../world/vehicle/police-car";
 import { patrolSighted } from "../world/police-patrol";
 import { enemyScalingIn } from "../world/enemy-scaling";
@@ -368,8 +369,8 @@ export const staffPass = (ctx: SimContext, faction: FactionId): boolean => {
 const hunterContact = (ctx: SimContext, faction: FactionId, player: Entity): boolean => {
   if (coveredFrom(ctx, faction)) return false;
   for (const g of ctx.world.with("ai")) if (g.faction === faction && g.ai.sees) return true;
-  // Tessen's patrol cars are its eyes on the street (ADR-0116 stage 4).
-  if (faction === "tessen" && patrolSighted(ctx.world)) return true;
+  // Tessen's patrol cars are its eyes on the street (ADR-0116 stage 4), and so are its units on calls with their crews in (stage 6b).
+  if (faction === "tessen" && (patrolSighted(ctx.world) || unitSees(ctx, player))) return true;
   for (const cam of ctx.world.with("device")) if (cam.device.faction === faction && cameraSees(ctx, cam, player)) return true;
   return false;
 };
