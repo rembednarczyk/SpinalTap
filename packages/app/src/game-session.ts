@@ -109,6 +109,11 @@ export class GameSession {
     return this.flow.sim;
   }
 
+  /** Frames the picture held for the tiles round the player (`SessionLoop.heldFrames`, ADR-0115 B3c8d3). */
+  get heldFrames(): number {
+    return this.loop.heldFrames;
+  }
+
   get screen(): Screen {
     return this.view.screen;
   }

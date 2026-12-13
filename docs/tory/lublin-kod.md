@@ -1,6 +1,6 @@
 # Mapa kodu toru Lublina (ADR-0114, ADR-0115)
 
-Gdzie co leży w łańcuchu „mapa w kaflach”: pakiet, plik, kluczowa funkcja i jedna linia opisu. Mapa podaje tylko wskaźniki. Źródłem prawdy zostają kod i ADR-y: `docs/adr/0114-skalowanie-mapy-na-caly-lublin.md` (etapy E0–E5) i `docs/adr/0115-sceneria-i-id-per-kafel.md` (punkty 1–10, plan B3c i sekcje „Wykonanie”). Stan według `origin/main` a90c1f3f (B3c8d, #1706) z krokiem B3c8d2 (gałąź `feat/mapa-kafle-b3c8d2`: port bierze warstwę tylko taką, jaką podaje indeks, test sesji na rendererze).
+Gdzie co leży w łańcuchu „mapa w kaflach”: pakiet, plik, kluczowa funkcja i jedna linia opisu. Mapa podaje tylko wskaźniki. Źródłem prawdy zostają kod i ADR-y: `docs/adr/0114-skalowanie-mapy-na-caly-lublin.md` (etapy E0–E5) i `docs/adr/0115-sceneria-i-id-per-kafel.md` (punkty 1–10, plan B3c i sekcje „Wykonanie”). Stan według `origin/main` 8d6d9cab (B3c8d2, #1727) z krokiem B3c8d3 (stały spec pamięci w przeglądarce, strona GPS porzucona, metro przy przyjeździe).
 
 Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) obok dziennika decyzji (ADR). Różnice: mapa obejmuje jeden tor (Lublin w kaflach), a nie całe repozytorium, i ma sekcję stanu łańcucha kroków. Jak u Kladova nazywa pliki i funkcje bez linków do linii, bo linie się przesuwają, a nazwy znajduje grep.
 
@@ -23,6 +23,7 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
   - `openMapTiles(port, at?)`: rozruch (indeks, `map` wszystkich, treść `firstMapTiles`, ruch `TrafficRing.wanted`; bez `at` całe miasto);
   - `enterMapTiles`: wejście kafli z ponowieniem;
   - `MapTileStream` (`pump`, `ready`, `bring`, `missing`): strumień sesji, bez własnego pierścienia. Z opcją `release` `pump` zwalnia `toLeave` (`release`), poza kaflami z dzierżawą (`hold`, licznik odwołań po id kafla) i kaflami chunków punktu, a potem warstwy `traffic` z `TrafficLayers.toLeave` (B3c8b3b); gra włącza ją w `boot.ts` (B3c8d);
+  - `inMemory()`: kafle treści i warstwy ruchu w pamięci (debug API `tiles()`, spec pamięci, B3c8d3);
   - `holdAt(at: HoldAt)`: dzierżawa tego, co przynosi `bring(at)` (treść wokół punktu i kafle chunków z wierszami, warstwy pierścienia ruchu), albo samych kafli chunków (`{ chunks }`) (B3c8d); `bring` sam trzyma ją do rozstrzygnięcia (v1706);
   - `MAP_BOOT_AT`, `firstMapTiles`, `installMapTiles` (synchronicznie, testy), `installMapTilesAsync` (podgląd mapy).
 - `packages/sim/src/content/lublin/traffic-layers.ts`: `TrafficRing` (pierścień warstw ruchu, szerszy od treści), `TrafficLayers` (sieć ruchu nad warstwami, histereza całej trasy bez dociągania; `leave`, `toLeave` z histerezą tras całych, `left`, `keptSince`, B3c8b3b); `traffic-slot.ts`: slot sieci na `globalThis` (`TrafficNet.left`, `keptSince`).
@@ -59,17 +60,17 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - `packages/app/src/boot.ts`: rozruch `openMapTiles(port, MAP_BOOT_AT)` (kafle wokół startu) podany `MapTileStream` (B3c6d3b). `boot-tiles.ts`: `setBootTiles`; `map-tiles-fetch.ts`: port HTTP z `checkMapTileFormat`.
 - `packages/app/src/boot.ts`: strumień z `release` (B3c8d). `map-tiles-fetch.ts`: `TILE_IDLE_MS`, limit bezczynności całego portu: gdy żadne żądanie nie dostało bajtu przez limit, wszystkie w drodze są przerwane i kończą się błędem (B3c8d, v1706b); `checked`: warstwa i tabela tras tylko z rozmiarem i sha256 z indeksu, więc kafel wraca ten sam (B3c8d2); `sha256.ts`: `sha256Hex` w czystym JS.
 - `packages/app/src/session-deps.ts`: `SessionTiles` (`ready`, `pump`, `bring`, `holds`, `holdAt`); bez `tiles` sesja działa nad całym miastem (testy, narzędzia).
-- `packages/app/src/session-loop.ts`: `pump` co klatkę po synchronizacji renderera, krok i obraz stoją, gdy kafle wokół gracza nie są gotowe („block on slow streaming”), i wtedy `pump(at, false)` niczego nie zwalnia (pierścienie renderera są jeszcze przy starym miejscu, B3c8d).
+- `packages/app/src/session-loop.ts`: `heldFrames` (klatki postoju obrazu, B3c8d3); `pump` co klatkę po synchronizacji renderera, krok i obraz stoją, gdy kafle wokół gracza nie są gotowe („block on slow streaming”), i wtedy `pump(at, false)` niczego nie zwalnia (pierścienie renderera są jeszcze przy starym miejscu, B3c8d).
 - `packages/app/src/session-flow.ts` i `controllers/loading-controller.ts` (`bringTiles`): nowa gra i wczytanie czekają na etapie „Mapa” ekranu ładowania, z ponowieniem; dzierżawa punktu i śpiących do startu (B3c8d).
-- `controllers/metro-controller.ts` (bilet czeka na kafle stacji; dzierżawa stacji docelowej i stacji odjazdu od biletu do przyjazdu, `stopHeld`, B3c8d), `hud-sync.ts` (`holds`: przestępstwa i grunt minimapy tylko nad treścią w pamięci, B3c8b1; `framing`: GPS szuka tylko w `frame`), `debug-api.ts` (`tilesAt`).
+- `controllers/metro-controller.ts` (bilet czeka na kafle stacji; dzierżawa stacji docelowej i stacji odjazdu od biletu do przyjazdu, `stopHeld`, B3c8d), `hud-sync.ts` (`holds`: przestępstwa i grunt minimapy tylko nad treścią w pamięci, B3c8b1; `framing`: GPS szuka tylko w `frame`), `debug-api.ts` (`tilesAt`; `tiles()`: kafle w pamięci i `heldFrames`, B3c8d3).
 
 ## GPS nad kaflami (app, B3c7)
 - `controllers/gps-controller.ts`: `walkTiles` (strony proszą `SessionTiles.bring` z chunkami i punktem gracza).
-- `gps/walk-pages.ts`: `pagedWalkGrid(source, tiles?, table?)` (strona bez kafli czeka: `need` daje `PageState` `ready`/`wait`/`failed`; dzierżawy strony `holds` do pomalowania albo porażki, B3c8d; siatka miasta etykietuje stronę przy malowaniu z `WALK_AREAS`, B3c7b), `WalkTiles` (`hold`), `heldWalkGrid`, `cityWalkGrid` (całe miasto).
+- `gps/walk-pages.ts`: `pagedWalkGrid(source, tiles?, table?)` (strona bez kafli czeka: `need` daje `PageState` `ready`/`wait`/`failed`; dzierżawy strony `holds` do pomalowania albo porażki, B3c8d; `release` puszcza dzierżawy stron czekających, gdy wyszukiwanie porzucono, B3c8d3; siatka miasta etykietuje stronę przy malowaniu z `WALK_AREAS`, B3c7b), `WalkTiles` (`hold`), `heldWalkGrid`, `cityWalkGrid` (całe miasto).
 - `gps/walk-areas.ts` (B3c7b): `windowAreas` (spójne obszary okna siatki, sąsiedztwo wyszukiwania: `STEP_DX`, `STEP_DZ`, `shut` z `walk-grid.ts`), `importedAreas` (etykiety strony z tablicy, strażnik liczby obszarów strony wyłącza tablicę na dobre), `WalkAreaTable`. Tablica `packages/app/src/walk-areas.generated.ts` (`WALK_AREAS`: obszary w całym mieście własnych obszarów każdej strony) z `pnpm map:bake` (test „is the table” w `walk-areas.test.ts`, generator `test/fixtures/walk-areas.ts`).
 - `gps/walk-paint.ts`: `walkPainter` (`paint`, `lacks`: strażnik chunków i środka części bryły, G-1262), `windowSolids` (części liczone per chunk, grunt pod częścią czytany tylko przy stronie), `PAINT_REACH`, `TOUCH`.
 - `gps/route.ts`: `routeSteps` (pauza `WAIT` przy stronie czekającej na kafle), `AREAS` (etykiety obszarów z zalewów bez drogi, G-1117; wartości startowe z importu przez `WalkGrid.areas`, B3c7b), `areaOf`, `finish` (tylko siatka, która nie czeka).
-- `gps/gps-tracker.ts`: plasterek klatki (`gpsSlice`) tylko w wywołaniu z klatki (`work`), `WAIT` kończy plasterek.
+- `gps/gps-tracker.ts`: plasterek klatki (`gpsSlice`) tylko w wywołaniu z klatki (`work`), `WAIT` kończy plasterek; `reset` woła `WalkGrid.release` po pierwszym wyszukiwaniu (B3c8d3).
 
 ## Niezmienniki
 - **CONTENT_REACH:** kafel wchodzi do pamięci razem z kaflami ze swojego wiersza. Treść kafla czyta tylko te kafle (test „is the table”, `pnpm map:bake`).
@@ -88,12 +89,13 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - **Warstwa jak w indeksie (B3c8d2):** port daje warstwę kafla i tabelę tras tylko z rozmiarem i sha256 z indeksu; warstwa innego wypieku pada jak błąd serwera (`map-tiles-fetch.test.ts`).
 - **Renderer przy zwalnianiu (B3c8d2):** w każdej klatce drogi start, wschód nabrzeża, start każdy chunk `HeldScenery` z kafli ma treść w pamięci, a po powrocie plan dronów jest ten sam (`tiles-render-session.test.ts`).
 - **Dzierżawy (B3c8d):** gra z `release` puszcza kafle spoza pierścienia gracza poza dzierżawami. Strona GPS daleko od gracza maluje się z dzierżawą i ją puszcza (`gps-tiles-session.test.ts`), wczytanie przy wolnym porcie kończy się, a jazda metrem nie czyta ducha przy stacji odjazdu (`tiles-hold-session.test.ts`). Dzierżawa trzyma warstwę ruchu kafla bez treści, `release` nie zwalnia warstw obok treści chcianej, a niepobranej, a `holdAt` trzyma treść, warstwy i kafle chunków (`traffic-leave.test.ts`). Chunk z widokiem bez rysunku nie jest trzymany po wyjściu z pierścieni (`lane-wiring.test.ts`).
+- **Pamięć w przeglądarce (B3c8d3):** na wschodzie nabrzeża kafle startu są poza pamięcią i sterta niższa, po powrocie na start te same kafle i sterta najwyżej 10% nad pierwszą, a po teleporcie z kaflami przyniesionymi wcześniej obraz nie stoi ani klatki (`e2e/tiles-memory.spec.ts`, grupa 4; liczby w `heap.json`). Dzierżawa strony porzuconej wychodzi przy `reset` trackera (`gps-tiles-session.test.ts`), dzierżawy metra przy przyjeździe (`tiles-hold-session.test.ts`).
 - **Równość z main:** krok bez zmiany reguł daje grę per chunk równą main co do bitu (`pnpm reach:equal`), złoty hash, `hashes:check`, `tables:check` i skan bez nowych miejsc.
 
 ## Testy (gdzie szukać)
 - sim: `tile-registry*.test.ts`, `tile-leave.test.ts`, `tile-memories.test.ts`, `tile-world-memories.test.ts`, `map-tiles.test.ts`, `traffic-layers.test.ts`, `traffic-tiles.test.ts`, `traffic-leave.test.ts`, `traffic-route-memories.test.ts`, `police-over-tiles.test.ts`, `places-ghosts.test.ts`, `lazy-*.test.ts`, `scenery-rings.test.ts`, `scenery-tile-ids.test.ts`, `tile-entity-ids.test.ts`, `tile-ids-save.test.ts`, `baked-terrain.test.ts`.
 - engine: `renderer-tiles.test.ts`, `map-reach-readers.test.ts`, `detail-tiles.test.ts`, `renderer-tile-memories.test.ts` (B3c8c), `lane-wiring.test.ts` (chunki trzymane po skoku, B3c8d).
-- app: `import-over-ring.test.ts` (Z5), `tiles-leave-session.test.ts` (B3c8a), `tiles-hold-session.test.ts` (B3c8d), `tiles-render-session.test.ts` (B3c8d2: sesja z `BabylonRenderer` na `NullEngine`), `map-tiles-fetch.test.ts`, `scenery-rings-session.test.ts`, `gps-tiles-session.test.ts`, `gps-areas.test.ts`, `walk-areas.test.ts` (B3c7b), `gps-slices.test.ts`, `walk-pages.test.ts`; pomocnicy `test/fixtures/ring-ghosts.ts` (`shutRing`, `diskPort`, `noteGhostReads`, `noteBrings`).
+- app: `import-over-ring.test.ts` (Z5), `tiles-leave-session.test.ts` (B3c8a), `tiles-hold-session.test.ts` (B3c8d), `tiles-render-session.test.ts` (B3c8d2: sesja z `BabylonRenderer` na `NullEngine`), `map-tiles-fetch.test.ts`, `scenery-rings-session.test.ts`, `gps-tiles-session.test.ts`, `gps-areas.test.ts`, `walk-areas.test.ts` (B3c7b), `gps-slices.test.ts`, `walk-pages.test.ts`; e2e `tiles-memory.spec.ts` (B3c8d3: sterta i kafle w trzech punktach, postój po teleporcie); pomocnicy `test/fixtures/ring-ghosts.ts` (`shutRing`, `diskPort`, `noteGhostReads`, `noteBrings`).
 
 ## Narzędzia przeglądu i pomiaru (`tools/review-probes`, README tam)
 - `pnpm reach:equal <ref>`: gra per chunk równa refowi co do bitu, ok. 45 s.
@@ -112,8 +114,9 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - Scalone też: B3c8b3b (#1682: warstwy ruchu z kaflem, `routesLeftCheck`, warunki v1677).
 - Scalone też: B3c8c (#1694: pamięci renderera, `perMapChunk`, `places`, `DOGS`, `sceneryIndex`, bloki mebli, `LanePlanner`, `planSiteSigns`), B3c7b (#1708: etykiety spójnych obszarów siatki marszu z `pnpm map:bake` jako wartości startowe `AREAS`).
 - Scalone też: B3c8d (#1706: `release` w grze z dzierżawami (strony GPS, wczytanie, metro), limit bezczynności portu, `bring` z dzierżawą, planer dronów tylko nad treścią w pamięci, warunki v1682, v1694 i v1706).
-- W toku: B3c8d2 (`feat/mapa-kafle-b3c8d2`): sha warstw w porcie, test sesji `HeldScenery` z `RenderSync`. G-1278 (plan kanionu po dojściu kafla) w #1723.
-- Dalej: B3c8d3 (pamięć jako stały pomiar i postój w pasie histerezy w przeglądarce, strona GPS porzucona, dzierżawa metra przy przyjeździe, `keptSince` chunka bez kafla); podział w tabeli planu ADR-0115.
+- Scalone też: B3c8d2 (#1727: sha warstw w porcie, test sesji `HeldScenery` z `RenderSync`), G-1278 (#1723).
+- W toku: B3c8d3 (stały spec pamięci w przeglądarce i postoju po teleporcie, strona GPS porzucona, metro przy przyjeździe), B3c8d4 (#1738: okno „mapa zaktualizowana”).
+- Dalej: B3c8d3b (`keptSince` chunka bez kafla z wierszem zależności z wypieku); tabela planu ADR-0115.
 
 ## Jak aktualizować
 Autor kroku ADR-0114 albo ADR-0115 poprawia tę mapę w swoim commicie `docs:`: nowy albo przeniesiony plik czy funkcja, nowy niezmiennik z testem, nowe narzędzie i wiersz „Stan łańcucha”. Tylko wskaźniki (plik i funkcja, jedna linia), bez kopiowania kodu i liczb, które żyją w ADR-ze. Weryfikator sprawdza grepem, że nazwy z mapy istnieją na gałęzi.

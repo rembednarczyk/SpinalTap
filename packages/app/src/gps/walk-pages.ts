@@ -44,6 +44,7 @@ export interface PagedWalkGrid extends WalkGrid {
   readonly need: (c: number, r: number) => PageState;
   readonly paints: () => number;
   painted(): number[];
+  readonly release: () => void;
 }
 
 /**
@@ -128,7 +129,10 @@ export const pagedWalkGrid = (source: WalkSource = CITY, tiles?: WalkTiles, tabl
     for (let dr = er === 0 ? -1 : 0; dr <= (er === PAGE - 1 ? 1 : 0); dr++) for (let dc = ec === 0 ? -1 : 0; dc <= (ec === PAGE - 1 ? 1 : 0); dc++) state = worse(state, paintPage(pc + dc, pr + dr));
     return state;
   };
-  return { ...g, need, paints: () => count, painted: () => [...done.keys()].filter((p) => done[p] === 1), ...(labels && { areas: labels.areas }) };
+  // A search given up lets go of what its pages waiting hold; each still waits for what it asked for, so a stale answer
+  // does not let go of a hold taken after it, and the next need of the page asks for what it lacks then.
+  const release = (): void => [...holds.keys()].forEach(letGo);
+  return { ...g, need, paints: () => count, painted: () => [...done.keys()].filter((p) => done[p] === 1), release, ...(labels && { areas: labels.areas }) };
 };
 
 let city: PagedWalkGrid | null = null;
