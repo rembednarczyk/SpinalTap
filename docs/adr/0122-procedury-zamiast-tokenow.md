@@ -65,7 +65,7 @@ Każdy osobnym PR-em, równolegle (pliki rozłączne poza `package.json`: przy k
 | E9 | P13 | `tools/wt-start` (nowy); użycie: `docs/agenci-kroki/wt-start.md` | feature-builder |
 | E10 | P14 | `tools/sonda` (nowy, biblioteka `lib.ts`); użycie: `docs/agenci-kroki/sonda.md` | feature-builder |
 | E11 | P15 + P17 | `tools/czekaj` (nowy), `tools/e2e.sh`; użycie: `docs/agenci-kroki/czekaj.md` | feature-builder |
-| E12 | P16 + P18 + P19 | `tools/changelog`, `tools/map-przelicz` (nowy), `tools/brief` (nowy) | feature-builder |
+| E12 | P16 + P18 + P19 | `tools/changelog` (`nowy.mjs`, użycie: `changelog.d/README.md`), `tools/map-przelicz` (nowy; użycie: `docs/agenci-kroki/map-przelicz.md`), `tools/brief` (nowy; użycie: `.claude/agents/orchestrator.md`, „Szablon briefu”); mutacje miary: `docs/mutacje/adr0122-e12.json` | feature-builder |
 | E13 | P20 + P21 | `tools/gates` (`--pelne`; `docs/agenci-kroki/bramki.md`), `tools/dowod` (testy powiązane, przerwanie kodem 2; `docs/agenci-kroki/dowod.md`), `tools/test-related/src/select.ts` | feature-builder |
 | E14 | P22 (P8 (b)) | `tools/seki-cache` (nowy), `tools/car-probes`, `tools/review-probes`, `tools/hashes`; `tools/bench-ab` bez pamięci (czasy); użycie: `docs/agenci-kroki/pomiary.md` | feature-builder, po zwolnieniu slotu ciężkiego |
 

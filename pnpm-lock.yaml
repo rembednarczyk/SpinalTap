@@ -254,6 +254,8 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  tools/map-przelicz: {}
+
   tools/map-refresh:
     devDependencies:
       typescript:
