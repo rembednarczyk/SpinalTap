@@ -8,7 +8,7 @@
 #  2. check-runs head (`check_runs` z wspolne.sh, wszystkie strony): każdy zakończony z `success` albo `skipped`,
 #     inaczej stop z listą; brak check-runs to też stop;
 #  3. git fetch origin main <gałąź PR-a>: origin/<gałąź> musi być head PR-a; jeśli PR sam zmienia
-#     packages/{sim,engine,app}: czy main ruszył tam od bazy scalenia (merge-base main i head): tak, to stop
+#     packages/{sim,engine,app}: czy main ruszył tam od bazy scalenia (merge-base main i head), poza plikami testów: tak, to stop
 #     z listą plików (PR samych docs i narzędzi scala się bez tego, decyzja użytkownika 12.12);
 #  4. `gh api -X PUT …/pulls/<PR>/merge -f merge_method=squash -f sha=<pełny sha>`;
 #  5. podane worktree agentów: `git worktree unlock`, `git worktree remove --force`, `git branch -D` ich gałęzi,
@@ -25,7 +25,7 @@ case " $* " in *" --help "*)
 Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
 Użycie: pnpm scal [--dry-run] <PR> [<worktree agenta>...]
 Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main nie ruszył
-  w packages/{sim,engine,app} od bazy, gdy PR je zmienia.
+  w packages/{sim,engine,app} od bazy poza plikami testów, gdy PR je zmienia.
 Wyjście: jedna linia „scal: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
   i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
 Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
@@ -91,7 +91,10 @@ mbase=$(git merge-base origin/main "$sha")
 # of the user 12.12); a PR of docs or tools merges without the fresh main.
 own=$(git diff --name-only "$mbase" "$sha" -- packages/sim packages/engine packages/app)
 moved=""
-[ -z "$own" ] || moved=$(git diff --name-only "$mbase" origin/main -- packages/sim packages/engine packages/app)
+# Main moving only in test files does not stop the merge (decision of the user 13.12): the PR's own code
+# does not change, and CI on main after the merge runs the tests together.
+[ -z "$own" ] || moved=$(git diff --name-only "$mbase" origin/main -- packages/sim packages/engine packages/app \
+  ':(exclude)packages/*/test/**' ':(exclude)**/*.test.ts')
 if [ -n "$moved" ]; then
   n=$(printf '%s\n' "$moved" | wc -l)
   echo "scal: main ruszył w sim/engine/app od scalenia ($(git rev-parse --short "$mbase")..$(git rev-parse --short origin/main), $n plików):" >&2

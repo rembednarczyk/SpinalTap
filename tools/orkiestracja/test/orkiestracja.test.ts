@@ -337,6 +337,15 @@ describe("scal.sh", () => {
     expect(calls(fx).some((x) => x.m === "PUT")).toBe(false);
   });
 
+  it("merges when main moved in sim only in test files", () => {
+    const fx = pushed();
+    mainCommit(fx, "packages/sim/test/a.test.ts", "export {};\n");
+    const r = scal(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain("main ruszył");
+    expect(calls(fx).some((x) => x.m === "PUT")).toBe(true);
+  });
+
   it("stops when the PR's head is not the pushed branch", () => {
     const fx = pushed();
     const other = git(fx.work, "rev-parse", "origin/main");
