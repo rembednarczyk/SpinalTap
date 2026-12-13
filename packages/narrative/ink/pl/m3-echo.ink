@@ -99,14 +99,14 @@ MORI: Siadaj powoli, szwy na karku jeszcze się nie zdecydowały.
 MORI: Wyciągnąłem z ciebie trzy odłamki szyby, kawałek pasa bezpieczeństwa i pół metra cudzego kabla. Szkło było twoje. Kabel nie.
 MORI: Kaito mówi wszystkim, że dawałem ci jedną noc. Mówiłem, że nie przeżyjesz jej za darmo. On zapłacił.
 MORI: Czeka na ciebie w Neon Koi, po drugiej stronie deptaka. Drzwi otwierają się same. Nie kop ich, są droższe od ciebie.
--> END
+-> counter
 
 = small_talk
 MORI: Coś boli? To dobrze, znaczy, że działa.
 { quest_step == "new_implant":
     MORI: Moduł w twojej głowie budzi się przy nowym chromie. Kup coś, wszczepię i zobaczymy, co wyjdzie.
 }
--> END
+-> counter
 
 = module
 MORI: Siadaj. Widzę po źrenicach, że coś ci się przypomniało.
@@ -175,7 +175,7 @@ Wychodzisz z kliniki lżejsza o kilka gramów. Ręce dalej wiedzą, jak celować
 
 = after_aya
 MORI: Aya. Jak głowa? Moduł dalej coś puszcza, czy już się uspokoił?
--> END
+-> counter
 
 // Act II (m3-lustro.ink): after "seki" he sold the module, after "aya" it talks to her.
 = ren_trail
@@ -190,7 +190,7 @@ MORI: Aya. Jak głowa? Moduł dalej coś puszcza, czy już się uspokoił?
 * [Nic. Głowa w porządku. #tone:optional]
     SEKI: Nic. Głowa w porządku.
     MORI: Kłamiesz tak samo jak przed operacją. Jak zacznie boleć, wróć.
-- -> END
+- -> counter
 
 = sold
 MORI: Fiolki już nie ma. Domyślam się, że Kaito ci powiedział.
@@ -204,8 +204,18 @@ MORI: Fiolki już nie ma. Domyślam się, że Kaito ci powiedział.
     MORI: Kupił go Ren Odagiri. Płacił gotówką, której nikt na tej ulicy nie ma.
 - MORI: Nocuje na dachu szklanego pawilonu na rogu Alchemii. Wchodzi drabiną od zaplecza.
 ~ set_flag("ren_trail")
--> END
+-> counter
 
 = after_seki
 MORI: Fiolki już u mnie nie ma i wcale za nią nie tęsknię. Ty też nie, prawda?
--> END
+-> counter
+
+// Mori's counter (ADR-0101 addendum, 13.12): the clinic's stock is one line of the talk, not its start.
+= counter
++ [Pokaż, co masz na półkach. #tone:main]
+    ~ open_shop("clinic")
+    -> END
++ [Muszę iść. #tone:leave]
+    SEKI: Muszę iść.
+    MORI: Idź. Szwy wytrzymają.
+    -> END

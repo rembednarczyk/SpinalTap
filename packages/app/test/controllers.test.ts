@@ -107,6 +107,44 @@ describe("DialogueController without a session (ADR-0031)", () => {
   });
 });
 
+describe("a shopkeeper's talk hands over to the counter (13.12)", () => {
+  const setup = () => {
+    const bus = new EventBus<DomainEvents>();
+    const ui = createUiStore();
+    const { sim, commands } = fakeSim();
+    const narrative = new NarrativeRuntime(STORY_SOURCE, (c) => sim().enqueue(c));
+    const effects: EffectDescriptor[] = [];
+    const shops: [string, string][] = [];
+    const openShop = (shopId: string, dialogueId: string) => void shops.push([shopId, dialogueId]);
+    const dialogue = new DialogueController({ bus, narrative, sim, ui, render: fakeRender(effects), audio: fakeAudio([]), focus: fakeFocus().focus, openShop });
+    return { bus, ui, dialogue, commands, effects, shops };
+  };
+
+  it("Mori's shelves line closes the talk without ending the interaction and opens the clinic", () => {
+    const { bus, ui, dialogue, commands, effects, shops } = setup();
+    bus.emit("InteractionStarted", { targetId: 5, dialogueId: "mori", kind: "shop", shopId: "clinic" });
+    dialogue.open("mori");
+    const choices = ui.getState().dialogue?.choices ?? [];
+    expect(choices.map((c) => c.text)).toEqual(["Pokaż, co masz na półkach.", "Muszę iść."]);
+    dialogue.choose(0);
+    expect(shops).toEqual([["clinic", "mori"]]);
+    expect(dialogue.isOpen).toBe(false);
+    expect(ui.getState().dialogue).toBeNull();
+    expect(commands).toEqual([]);
+    expect(effects.at(-1)).toEqual({ kind: "talk", entityId: 5, seconds: 0 });
+  });
+
+  it("the goodbye closes as any talk: no counter, end-dialogue on close", () => {
+    const { ui, dialogue, commands, shops } = setup();
+    dialogue.open("mori");
+    dialogue.choose(1);
+    expect(ui.getState().dialogue?.ended).toBe(true);
+    dialogue.closeDialogue();
+    expect(shops).toEqual([]);
+    expect(commands).toEqual([{ type: "end-dialogue" }]);
+  });
+});
+
 describe("HackController without a session (ADR-0031)", () => {
   const setup = (inControl = true) => {
     const ui = createUiStore({ prompt: "Terminal" });
