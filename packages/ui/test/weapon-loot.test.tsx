@@ -225,7 +225,9 @@ describe("loot panel", () => {
     const { i } = mount({ loot: { ...loot, owner: "body" } });
     const panel = screen.getByTestId("loot");
     expect(panel.textContent).toContain("Body");
-    expect(panel.textContent).toContain("Ganger's pockets");
+    // Whoever it was, a ganger or a guard: its pockets.
+    expect(panel.textContent).toContain("Pockets");
+    expect(panel.textContent).not.toContain("Ganger");
     fireEvent.click(screen.getByTestId("loot-carry"));
     expect(i.carryBody).toHaveBeenCalled();
     expect(i.closeLoot).not.toHaveBeenCalled();

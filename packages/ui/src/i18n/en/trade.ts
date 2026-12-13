@@ -283,7 +283,7 @@ export const enTrade = {
   "loot.eyebrow": "Bag",
   "loot.title.own": "Your bag",
   "loot.title.ganger": "Ganger's bag",
-  "loot.title.body": "Ganger's pockets",
+  "loot.title.body": "Pockets",
   "loot.eyebrow.body": "Body",
   "loot.carry": "Pick up the body",
   "loot.ammo": "{name} ammo",

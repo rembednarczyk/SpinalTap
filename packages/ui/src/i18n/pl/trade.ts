@@ -280,7 +280,7 @@ export const plTrade = {
   "loot.eyebrow": "Torba",
   "loot.title.own": "Twoja torba",
   "loot.title.ganger": "Torba gangera",
-  "loot.title.body": "Kieszenie gangera",
+  "loot.title.body": "Kieszenie",
   "loot.eyebrow.body": "Ciało",
   "loot.carry": "Podnieś ciało",
   "loot.ammo": "Amunicja {name}",
