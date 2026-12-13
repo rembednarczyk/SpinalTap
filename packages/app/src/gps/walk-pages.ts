@@ -1,5 +1,7 @@
 import { MAP_CHUNKS, WORLD_CHUNKS, WORLD_METRO, lazyArray } from "@seki/sim";
 import type { LublinChunkData } from "@seki/sim/lublin";
+import { WALK_AREAS } from "../walk-areas.generated";
+import { type WalkAreaTable, importedAreas } from "./walk-areas";
 import { type HoldsAt, type WalkSource, walkPainter } from "./walk-paint";
 import { CELL, type PageState, type WalkGrid, wholeWindow } from "./walk-grid";
 
@@ -63,11 +65,13 @@ const worse = (a: PageState, b: PageState): PageState => (a === "failed" || b ==
  * parts, point by point) asks for those tiles and waits, unpainted: its need says `wait` until they come, and paints
  * it then, so the route is the one over the whole city's grid. One whose tiles did not come says `failed` once, and
  * the next need asks again. Pattern: Lazy Load with a page fault served asynchronously (virtual memory's demand
- * paging), the search the waiting reader.
+ * paging), the search the waiting reader. The city's grid labels each page's cells with their areas from the import's
+ * `table` as it paints it (`WalkGrid.areas`, B3c7b); a grid of another source has none.
  */
-export const pagedWalkGrid = (source: WalkSource = CITY, tiles?: WalkTiles): PagedWalkGrid => {
+export const pagedWalkGrid = (source: WalkSource = CITY, tiles?: WalkTiles, table: WalkAreaTable | null = source === CITY ? WALK_AREAS : null): PagedWalkGrid => {
   const g = emptyGrid(source.map);
   const painter = walkPainter(source);
+  const labels = importedAreas(g, table, PAGE);
   const across = Math.ceil(g.w / PAGE);
   const down = Math.ceil(g.h / PAGE);
   const done = new Uint8Array(across * down);
@@ -93,6 +97,7 @@ export const pagedWalkGrid = (source: WalkSource = CITY, tiles?: WalkTiles): Pag
     done[p] = 1;
     count++;
     painter.paint(g, win);
+    labels?.page(p, win);
     return "ready";
   };
   // The cell's page, and at its edge the pages a step from it: a search asks once a cell it expands, not once a neighbour.
@@ -106,7 +111,7 @@ export const pagedWalkGrid = (source: WalkSource = CITY, tiles?: WalkTiles): Pag
     for (let dr = er === 0 ? -1 : 0; dr <= (er === PAGE - 1 ? 1 : 0); dr++) for (let dc = ec === 0 ? -1 : 0; dc <= (ec === PAGE - 1 ? 1 : 0); dc++) state = worse(state, paintPage(pc + dc, pr + dr));
     return state;
   };
-  return { ...g, need, paints: () => count, painted: () => [...done.keys()].filter((p) => done[p] === 1) };
+  return { ...g, need, paints: () => count, painted: () => [...done.keys()].filter((p) => done[p] === 1), ...(labels && { areas: labels.areas }) };
 };
 
 let city: PagedWalkGrid | null = null;
