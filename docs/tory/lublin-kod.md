@@ -107,6 +107,12 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - `pnpm tiles:measure [--ref <ref>]`: kafle i bajty przy rozruchu w punkcie, czas otwarcia i sesji, odczyty duchów, kafle dociągnięte i w pamięci po N krokach, ok. 40 s na drzewo.
 - Obok: `pnpm hashes:check`, `pnpm tables:check`, `pnpm scan:diff origin/main report`, `pnpm map:bake`.
 
+## Dane wejściowe (ADR-0114 E3)
+- `tools/osm-import/src/fetch.ts` (`pnpm osm:fetch`): surowe kafle OSM i NMT w `data/osm/cache/` (poza gitem), wyciągi dzielnic do `data/osm/<dzielnica>.json` i `data/terrain/`; `rawTile`: pobranie z wpisem w manifeście albo sprawdzenie kafla z pamięci podręcznej.
+- `tools/osm-import/src/fetch-manifest.ts`: `FetchManifest`, `FETCH_MANIFEST` (`data/osm/sources.json`: adres, data, rozmiar i sha256 kafla, E3a). Zbiory GUGiK: `tools/gugik/src/fetch.ts` z `data/gugik/sources.json`; ortofotomapa: `data/orto/sources.json`.
+- `tools/map-refresh/src/files.ts`: `DATED_MANIFESTS`, `restoreDateOnly` (manifest różny tylko datą pobrania wraca do starego tekstu).
+- Stan (13.12): E3a zrobione; E3b (wyciągi poza gitem) i E3c (wynik `public/map`) czekają na decyzję o progu i magazynie (ADR-0114, „E3: pomiar i propozycja”).
+
 ## Stan łańcucha B3c (13.12)
 - Scalone: B3c1–B3c5 (rejestr z duchami i histerezą, czytelnicy całego miasta per chunk, auta i sieć ruchu per kafel), B3c6a–c (pierwsze użycie list, graf policji, `traffic-system` nad kaflami, auta przy krawężniku), B3c6d1–B3c6d2, B3c6d1d (`CONTENT_REACH`), B3c6d1e kroki 1–6 (#1617, #1626, #1632, #1635, #1639, #1640: zasięgi z danych, `RENDER_READERS`, leniwe wysokości ze strażnikiem), B3c6d3 (#1643: sesja nad `MapTileStream`, etap „Mapa”), B3c6d3b (#1650: rozruch nad kaflami wokół startu, czytelnicy renderera, ponowienia z odstępem).
 - Scalone też: B3c7 (#1657: strona GPS czeka na swoje kafle ze strażnikiem chunków i środka części, G-1262, etykiety obszarów z zalewów, G-1117, plasterek raz na klatkę).

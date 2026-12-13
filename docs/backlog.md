@@ -36,6 +36,8 @@ Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
 | Podzamcze | kuracja |
 | Nabrzeże | kuracja |
 
+**E3 (13.12, ADR-0114 „E3: pomiar i propozycja”):** wyciągi i wynik rosną o ok. 12,4 MB na km² w drzewie (ok. 1,8 GB na 147 km² w każdym worktree), a `osm:build`, `map:bake:terrain` i skan liczą całe miasto (103 s, 110 s, 74 s na 0,95 km²). E3a zrobione (manifest sha256 surowych kafli OSM i NMT, `data/osm/sources.json`). Do decyzji: próg przeniesienia wyciągów (ok. 10 km²), magazyn (zasoby wydania GitHub, Git LFS albo sparse checkout) i kolejność E4 przed E3b.
+
 
 - G-096 / T-058: narożnik Starego Miasta za z = −240 (Pałac Ordynacki w66335239, Kuria w66293168 i 5 budynków), uskok gruntu Krakowskiego na x = 460, z −270..−240; propozycja: `stare-miasto` minZ −270.
 - G-556: budynki ze środkiem poza mapą (49 w skanie `edge-building-dropped`). Poprawka w gałęzi `ccr-ec2c4269-ilh8k8-g556` przycina je do brzegu; pełne bryły (m.in. Szkoła Urszulanek r14476826, XVI LO w66330436, Probostwo 7 w444375255, Towarowa 29 w171014944, Pałac Morskich, Cicha 6) wrócą z poszerzeniem.
