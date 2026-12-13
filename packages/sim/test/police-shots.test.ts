@@ -1,4 +1,4 @@
-import { type DomainEvents, POLICE_SHOT_RADIUS, VEHICLE_SIZE, hm } from "@seki/core";
+import { type DomainEvents, type DomainState, POLICE_SHOT_RADIUS, VEHICLE_SIZE, hm } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
@@ -101,6 +101,19 @@ describe("a shot at Tessen's patrol car or near it starts the hunt (ADR-0116 sta
     run(sim, 20, input({ fire: true, aim: true }));
     expect(shots.length).toBeGreaterThan(1);
     expect(reported.filter((r) => r.crime === "assault")).toHaveLength(1);
+  });
+
+  it("the same shots with Hebi hunting her: their hunt stays as it was, no assault reported to raise it (stage 6b)", () => {
+    const sim = game();
+    before(sim, 50, true);
+    const holder = (sim as unknown as { holder: { domain: DomainState } }).holder;
+    holder.domain = { ...holder.domain, heat: { level: 1, faction: "hebi", searching: true, lastKnown: { ...sim.player()!.position }, searchLeft: 20, cooldown: 0 } };
+    const reported = collect<Reported>(sim, "CrimeReported");
+    const shots = collect<DomainEvents["ShotFired"]>(sim, "ShotFired");
+    run(sim, 1, input({ fire: true, aim: true }));
+    expect(shots).toHaveLength(1);
+    expect(sim.domain.heat).toMatchObject({ level: 1, faction: "hebi" });
+    expect(reported.filter((r) => r.crime === "assault")).toHaveLength(0);
   });
 
   it("the empty car in the car park by W-3: a shot beside it brings nothing", () => {

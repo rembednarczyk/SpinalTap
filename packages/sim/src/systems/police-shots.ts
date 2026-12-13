@@ -16,7 +16,7 @@ import { patrolsOf } from "./police-patrol-system";
  * box before what stopped it. The cars: the patrols on their beats (the traffic's), the units on calls with
  * their body and without it (LOD, the hearing radius only: a car with no body is not drawn, there is nothing
  * to hit). Not the empty car in the car park by W-3 (§6): nobody in it, no unit. A hit on a car with its
- * crew in it is an assault besides, reported by the crew (once a car a game: `street.shotCars`).
+ * crew in it is an assault besides, reported by the crew (once a car a game: `street.shotCars`), while Tessen hunts.
  */
 
 /** A patrol car of Tessen's where a shot meets it: its feet, its heading, whether its crew sits in it, and whether it has a body to hit. */
@@ -80,8 +80,9 @@ export const policeHearShot = (ctx: SimContext, shooter: Entity, from: Vec3, end
   const { heard, hit } = shotAtPolice(cars, from, ends, Math.min(POLICE_SHOT_RADIUS, alertRadius));
   if (!heard) return;
   setHeat(ctx, policeShot(ctx.state.domain.heat, shooter.position));
+  // The crew's report goes to Tessen's hunt only: another security's (one hunt at a time, ADR-0029) it would raise.
   const shot = ctx.session.street.shotCars;
-  if (!hit || shot.has(hit.id)) return;
+  if (!hit || shot.has(hit.id) || ctx.state.domain.heat.faction !== "tessen") return;
   shot.add(hit.id);
   report(ctx, "assault", "patrol", hit.id, shooter.id, shooter.position);
 };
