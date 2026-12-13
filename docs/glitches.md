@@ -3072,6 +3072,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: zapis i wczytanie vana w każdej z 59 chwil zjazdu z uskoku 2,9 m daje tor równy torowi bez zapisu (stateHash po 120 krokach)
 - v1616 (sonda g1210-save, HEAD 861bc53b): zapis i wczytanie hatchbacka w chwili zjazdu z uskoku 1,5 m pod gazem 0,5 (spadek 2,5%, przód za krawędzią, koła --oo) rozjeżdża tor o 4,36 m po 4 s, nie 0,47 m; 3/660 cięć różnych, żadne w czasie trzymania G-1210.
 - Z G-1222: atTheWheel(5) z sedanem 30 km/h po potrąceniu pieszego, zapis 12 kroków po kontakcie: hash po wczytaniu równy, auto gracza rozjeżdża się od 32. kroku (1e-6 m, potem więcej); tak samo na main 6b4e0174.
+- Z G-1267 r2 (13.12): poza punktem styku (w.contact) poza zapisem jest też obciążenie koła (w.load). Na polu bloczków 0,3 m co 1,2 m wczytanie rozjeżdża tor także na main: 6/107 zapisów, do 5,27 m. Na G-1267 r2 27/107 rozjazdów, wszystkie od w.contact: z kopią w.contact 0/107 (pełzanie czyta obciążenia po sprężynach podkroku, nie z kroku wcześniej).
 
 ### G-1235 Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce 0,6 m przy 20-25 m/s
 - Ważność: S3 · Zasięg: sedan, taxi, van, delivery, datsun w niecce 0,6 x 6-8 m; sonda 1440 z 9 ziarnami: 8 przebiegów na main, 25 po G-1230
@@ -3247,6 +3248,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: sonda pól z rundy 3 E1 (g1263r3): pole 1,2 m i 1,5 m, 18 przebiegów: utknięte <2 m najwyżej jak na main, 0 obrotów w miejscu
 - Poprawka 13.12: righting.ts crawls i CRAWL, step.ts slides, body-ground.ts bez tarcia przy slides; test vehicle-stuck-field.test.ts; mutacje docs/mutacje/g1267.json 7/7. car:probe field: kroki z podłogą > 2 cm 1 -> 4 (najgłębiej 2,44 -> 2,54 cm, auta teraz jadą po bloczkach). Auta z kołami w powietrzu (bloczki 0,35 m) stoją dalej: nic ich nie pcha.
+- Runda 2 (13.12, po v1699): tarcie podłogi zdjęte tylko w kierunku napędu kół (body-ground.ts freed, step.ts crawlsAlong), w poprzek i pod prąd zostaje; bez pełzania przy ręcznym; pełzanie liczone w każdym podkroku po sprężynach (obciążeń kół nie ma w zapisie). Zbocze 15/30% w poprzek: 0,8-2,2 m -> 0,02-0,14 m jak main. Sonda pól (utknięte, main w nawiasie): f03x12 6 (12), f035x15 13 (13), f03x15 4 (9), 0 obrotów w miejscu, mediana podłogi <= 1,8 cm, skok <= 4,4 cm. Mutacje 11/11. car:probe field: wypchnięcia > 5 cm 16 -> 17, kroki z podłogą > 2 cm 1 -> 6 (najgłębiej 2,54 cm; decyzja: próg 3 cm). Test vehicle-stuck-field.test.ts podzielony po modelu, każdy przypadek <= 1,1 s lokalnie (limit CI 20 s).
 
 ### G-1268 Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
 - Ważność: S4 · Zasięg: auto zrzucone przodem z 1,5-2,5 m na płaski grunt
@@ -3268,6 +3270,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/body-ground.ts)
 - Test przyjęcia: sonda pól G-1267: żaden punkt podłogi, także wewnętrzny, nie głębiej niż 3 cm w bloczku (mediana), skok 5 cm
+- Po G-1267 r2 (13.12): na zboczu w poprzek sedan i van bez podłogi głębiej niż 1 cm (8-14 cm z v1699 znikło). Zostaje hatchback na zboczu 30% przodem pod górę pod hamulcem: punkt podłogi 17,2 cm w bloczku. Na polach najgłębiej 14 cm (1,2 m) i 8,4 cm (1,5 m) w pojedynczych krokach; mediana <= 1,8 cm.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
