@@ -218,13 +218,29 @@ describe("the highest ground in a box (ADR-0120 D1)", () => {
       { x: 458, z: 158, w: 4, d: 4 },
     ];
     const floor = driveGround(field);
+    // And a small world whose bound the first chunk's terrain does not give whole: a second chunk overlapping it,
+    // 0.4 m higher, a deck 1.5 m over both, and the world's edge (no bound past it).
+    const low = gridOf(0, 0, 1, 13, 11, () => 0);
+    const high = gridOf(8, 0, 1, 13, 11, () => 0.4);
+    const deck = deckOf([3, 2, 7, 2, 7, 4, 3, 4], [3, 3, 7, 3], 1.5, 1.5);
+    const small = new GroundField([
+      { bounds: { minX: 0, maxX: 12, minZ: 0, maxZ: 10 }, terrain: low, decks: [deck] },
+      { bounds: { minX: 8, maxX: 20, minZ: 0, maxZ: 10 }, terrain: high },
+    ]);
+    const smallBoxes = [...boxesIn(next, 30, -1, -1, 19, 9, 4), { x: 9, z: 1, w: 2, d: 2 }, { x: 4, z: 2.5, w: 1, d: 1 }, { x: 18.5, z: 8.5, w: 3, d: 3 }];
+    const asBound: CarGround = { heightAt: (x, z, from) => small.heightAt(x, z, from), highestIn: (x0, z0, x1, z1, from, need) => small.bound.highestIn(x0, z0, x1, z1, from, need) };
     const wrong: string[] = [];
-    for (const g of [floor, bumpyGround(floor, [lying(w.minX + 1, w.minZ + 1, 3, 2)])]) {
-      for (const b of boxes) {
+    for (const [g, among] of [
+      [floor, boxes],
+      [bumpyGround(floor, [lying(w.minX + 1, w.minZ + 1, 3, 2)]), boxes],
+      [asBound, smallBoxes],
+      [driveGround(small), smallBoxes],
+    ] as const) {
+      for (const b of among) {
         for (const from of fromsOf(g, b)) {
           const box = [b.x, b.z, b.x + b.w, b.z + b.d] as const;
           const bound = g.highestIn!(...box, from);
-          for (const need of [-Infinity, bound - 1, bound - 0.05, bound - 1e-9, bound, bound + 1e-9, bound + 1, Infinity, g.heightAt(b.x, b.z)]) {
+          for (const need of [-Infinity, bound - 1, bound - 0.3, bound - 0.05, bound - 1e-9, bound, bound + 1e-9, bound + 1, Infinity, g.heightAt(b.x, b.z)]) {
             const asked = g.highestIn!(...box, from, need);
             if (bound < need ? asked !== bound : !(asked >= need)) wrong.push(`box ${box.map((v) => v.toFixed(2)).join(",")} from ${from}: ${asked} for ${need}, the bound ${bound}`);
           }
