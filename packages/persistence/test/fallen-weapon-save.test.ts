@@ -42,7 +42,8 @@ describe("a fallen weapon in the save (v60 to v61, ADR-0119 E3)", () => {
   });
 
   it("refuses a container of a style it does not know", () => {
-    expect(findSchemaError(withLoot([{ ...WEAPON, style: "crate" }]))).toBe("loot container");
-    expect(findSchemaError(withLoot([WEAPON]))).toBeNull();
+    const errorOf = (containers: readonly unknown[]): string | null => findSchemaError(withLoot(containers) as unknown as Record<string, unknown>);
+    expect(errorOf([{ ...WEAPON, style: "crate" }])).toBe("loot container");
+    expect(errorOf([WEAPON])).toBeNull();
   });
 });
