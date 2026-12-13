@@ -3262,6 +3262,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: sonda dachu v1681b w poprzek rowu 0,4×1 m: najwyżej jeden obrót w każdym przebiegu
 
+### G-1270 Hatchback na dwóch kołach po przekątnej na polu bloczków ma punkt podłogi 14 cm w bloczku
+- Ważność: S4 · Zasięg: auto po pełzaniu (G-1267) na polu bloczków 0,35 m co 1,5 m, punkt wewnętrzny podłogi
+- Opis: Znalezisko G-1267 (13.12): po pełzaniu hatchback stoi na dwóch kołach po przekątnej, a wewnętrzny punkt podłogi siedzi 14 cm w bloczku; reguła INSIDE w groundContacts (body-ground.ts) ten punkt pomija. Szczegóły: scratchpad g1267-raport.md (poza repo).
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/body-ground.ts)
+- Test przyjęcia: sonda pól G-1267: żaden punkt podłogi, także wewnętrzny, nie głębiej niż 3 cm w bloczku (mediana), skok 5 cm
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
