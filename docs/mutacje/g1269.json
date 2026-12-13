@@ -1,0 +1,34 @@
+{
+  "opis": "G-1269: miejsce obrotu odrzucane, gdy normalna koła odchyla się od nachylenia gruntu pod środkiem bardziej niż stopień DRIVE_OVER na rozpiętości odczytu (27°)",
+  "testy": ["packages/sim/test/vehicle-righting-ditch.test.ts"],
+  "mutacje": [
+    {
+      "nazwa": "bez strażnika kół",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "    if (!readsLevel(g, at.x + m.x, at.z + m.z, h, slope)) return false;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "próg luźniejszy: stopień 0,45 m (41°)",
+      "plik": "packages/sim/src/world/vehicle/righting-spots.ts",
+      "tekst": "Math.hypot(2 * NORMAL_SPAN, DRIVE_OVER)",
+      "zamiana": "Math.hypot(2 * NORMAL_SPAN, 0.45)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "próg luźniejszy: stopień 0,38 m (37°)",
+      "plik": "packages/sim/src/world/vehicle/righting-spots.ts",
+      "tekst": "Math.hypot(2 * NORMAL_SPAN, DRIVE_OVER)",
+      "zamiana": "Math.hypot(2 * NORMAL_SPAN, 0.38)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "próg luźniejszy: stopień 0,3 m (31°), pasmo 0,25-0,3 m niezwiązane testem",
+      "plik": "packages/sim/src/world/vehicle/righting-spots.ts",
+      "tekst": "Math.hypot(2 * NORMAL_SPAN, DRIVE_OVER)",
+      "zamiana": "Math.hypot(2 * NORMAL_SPAN, 0.3)",
+      "oczekiwanie": "przechodzi"
+    }
+  ]
+}
