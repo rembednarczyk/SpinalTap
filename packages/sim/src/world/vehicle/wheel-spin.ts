@@ -8,12 +8,17 @@
  * wheel spun up in the air spin down ten times too slowly on landing (0.2 m/s half a second on, not 3).
  */
 
-/** The wheel's own: its inertia, radius, the substep, the drive's torque and the brake's (at most, N·m). */
+/**
+ * The wheel's own: its inertia, radius, the substep, the drive's torque at a spin (N·m, traction control's
+ * share of it read at the spin it leaves: read at the old one, a wheel that sheds its spin in a substep
+ * swung from no drive to all of it and back) between `drives`, and the brake's (at most, N·m).
+ */
 export interface Spin {
   readonly inertia: number;
   readonly radius: number;
   readonly dt: number;
-  readonly drive: number;
+  readonly drive: (w: number) => number;
+  readonly drives: readonly [number, number];
   readonly brake: number;
 }
 
@@ -53,13 +58,13 @@ const root = (res: (w: number) => number, lo: number, hi: number, guess: number)
  * it holds the wheel still if that takes no more than it gives, else it acts against the spin it leaves.
  */
 export const spinAfter = (s: Spin, omega: number, force: (w: number) => number, most: number, guess: number): number => {
-  const { inertia: I, radius: r, dt, drive, brake } = s;
+  const { inertia: I, radius: r, dt, drive, drives, brake } = s;
   // The residual of the angular impulse with the brake's torque `held` against the spin.
-  const res = (held: number) => (w: number) => I * (w - omega) - dt * (drive - r * force(w) - held);
-  const reach = (held: number): [number, number] => [omega + (dt * (drive - held - r * most)) / I, omega + (dt * (drive - held + r * most)) / I];
+  const res = (held: number) => (w: number) => I * (w - omega) - dt * (drive(w) - r * force(w) - held);
+  const reach = (held: number): [number, number] => [omega + (dt * (drives[0] - held - r * most)) / I, omega + (dt * (drives[1] - held + r * most)) / I];
   if (brake <= 0) return root(res(0), ...reach(0), guess);
   // The torque the brake must give to hold the wheel still.
-  const hold = drive - r * force(0) + (I * omega) / dt;
+  const hold = drive(0) - r * force(0) + (I * omega) / dt;
   if (Math.abs(hold) <= brake) return 0;
   const held = Math.sign(hold) * brake;
   const [lo, hi] = reach(held);
