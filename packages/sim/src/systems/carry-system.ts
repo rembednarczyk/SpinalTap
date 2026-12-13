@@ -1,5 +1,6 @@
 import type { EntityId } from "@seki/core";
 import { type Body, stow, stowed, unstow } from "../world/bodies";
+import { dropBodyLoot } from "../world/body-loot";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import type { Aabb } from "../world/collision";
@@ -86,8 +87,12 @@ export const carryBody = (ctx: SimContext): void => {
   ctx.session.bodyTarget = null;
 };
 
-/** Puts the body into the hiding place: at its foot, inside, not drawn and seen by nobody. */
-const hide = (ctx: SimContext, b: Body, spot: Spot): void => {
+/**
+ * Puts the body into the hiding place: at its foot, inside, not drawn and seen by nobody. Its loot
+ * falls out as a bag at her feet by the hiding place (ADR-0119 E3, the user 13.12).
+ */
+const hide = (ctx: SimContext, b: Body, spot: Spot, by: Entity["position"] | null): void => {
+  if (by) dropBodyLoot(ctx, b, { ...by });
   b.downed.hidden = true;
   const at = spotCentre(spot);
   b.position = at;
@@ -144,7 +149,7 @@ export const dropBody = (ctx: SimContext): void => {
   if (!b) return;
   b.downed.carried = false;
   if (spot) {
-    hide(ctx, b, spot);
+    hide(ctx, b, spot, player?.position ?? null);
     return;
   }
   if (at && player) {

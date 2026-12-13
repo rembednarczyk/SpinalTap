@@ -106,6 +106,49 @@ describe("a dead enemy's loot in its body (ADR-0119 E3, part 2)", () => {
     expect(lootOf(sim, searched.key!)).toBeUndefined();
   });
 
+  it("a body hidden away lets its loot fall as a bag by the hiding place, the same lines, kept through a save and a load", () => {
+    const sim = alleySim({ seed: 21 });
+    sim.step();
+    const guard = byKey(sim, "guard")!;
+    teleportPlayer(sim, { ...guard.position, z: guard.position.z - 1.5 }, 0);
+    fell(sim, guard);
+    const lines = lootOf(sim, "guard")!.lines;
+    // The panel's "Pick up the body", then into a dumpster (ADR-0065) 2 m east of her.
+    sim.step(INTERACT);
+    sim.enqueue({ type: "end-dialogue" });
+    sim.enqueue({ type: "carry-body" });
+    sim.step();
+    expect(sim.session.carrying).toBe(guard.id);
+    const her = sim.player()!.position;
+    const at = { x: her.x + 2, y: her.y, z: her.z };
+    sim.world.add({
+      id: 4500,
+      position: { ...at, y: at.y + 0.7 },
+      prevPosition: { ...at, y: at.y + 0.7 },
+      yaw: 0,
+      prevYaw: 0,
+      pitch: 0,
+      chunk: sim.player()!.chunk ?? "",
+      solid: { min: { x: at.x - 1.2, y: at.y, z: at.z - 0.7 }, max: { x: at.x + 1.2, y: at.y + 1.4, z: at.z + 0.7 } },
+      hide: "dumpster",
+    });
+    sim.step();
+    sim.enqueue({ type: "drop-body" });
+    sim.step();
+    expect(corpse(sim, guard.id)?.downed.hidden).toBe(true);
+    const bag = lootOf(sim, "guard")!;
+    expect(bag.body).toBeUndefined();
+    expect(bag.lines).toEqual(lines);
+    expect(Math.hypot(bag.position.x - her.x, bag.position.z - her.z)).toBeLessThan(1e-9);
+    expect(bag.expiresAtTick - sim.tick).toBe(LOOT_LIFETIME_SECONDS * SIM_HZ - 1);
+    sim.step();
+    expect(bagOf(sim, "guard")?.view).toMatchObject({ kind: "loot", style: "bag" });
+    const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))) as SaveSnapshot);
+    run(loaded, 2);
+    expect(lootOf(loaded, "guard")).toEqual(bag);
+    expect(bagOf(loaded, "guard")).toBeDefined();
+  });
+
   it("stays in the body past its 300 s, through a save and a load", () => {
     const sim = alleySim({ seed: 21 });
     sim.step();

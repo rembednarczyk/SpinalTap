@@ -12,6 +12,24 @@ export const lootInBody = (ctx: SimContext, body: Entity): LootContainer | null 
   return ctx.state.domain.loot.containers.find((c) => c.body === body.key && c.lines.length > 0) ?? null;
 };
 
+/** Reports a release: the bags pushed out past the limit, and the new bag dropped. */
+const report = (ctx: SimContext, evicted: readonly LootContainer[], released: readonly LootContainer[]): void => {
+  for (const old of evicted) ctx.bus.emit("LootExpired", { containerKey: old.key });
+  for (const c of released) ctx.bus.emit("LootDropped", { containerKey: c.key, at: c.position, best: bestLootRarity(c.lines) });
+};
+
+/**
+ * A body put into a hiding place (ADR-0119 E3, the user 13.12): its loot falls out at `at`, by the
+ * hiding place, as a bag of the usual 300 s, as one of a body cleared away. Nothing is lost.
+ */
+export const dropBodyLoot = (ctx: SimContext, body: Entity, at: Entity["position"]): void => {
+  const c = lootInBody(ctx, body);
+  if (!c) return;
+  const r = releaseFromBody(ctx.state.domain.loot, c.key, at, ctx.streamer.chunkIdAt(at), lootExpiry(ctx));
+  ctx.state.domain = { ...ctx.state.domain, loot: r.loot };
+  report(ctx, r.evicted, r.released ? [r.released] : []);
+};
+
 const moved = (loot: LootState, c: LootContainer, at: Entity["position"], chunk: string): LootState => ({
   ...loot,
   containers: loot.containers.map((x) => (x === c ? { ...x, position: { x: at.x, y: at.y, z: at.z }, chunk } : x)),
@@ -19,7 +37,7 @@ const moved = (loot: LootState, c: LootContainer, at: Entity["position"], chunk:
 
 /**
  * The loot in bodies goes with them (ADR-0119 §5, E3 part 2). A body carried off takes its loot's
- * place along (saved with it); a body asleep with its chunk (an older save's) keeps it. A body gone
+ * place along (saved with it), and put into a hiding place it lets it fall (`dropBodyLoot`); a body asleep with its chunk (an older save's) keeps it. A body gone
  * from the world by any way (cleared away, its chunk asleep, ADR-0119 §3) leaves its loot where it
  * last lay as a bag of the usual 300 s, among the bags' 12: the takeaway bag of the user's rule 3
  * (6.12). One searched empty is gone already and leaves nothing.
@@ -49,6 +67,5 @@ export const followBodyLoot = (ctx: SimContext): void => {
   }
   if (loot === start) return;
   ctx.state.domain = { ...ctx.state.domain, loot };
-  for (const old of evicted) ctx.bus.emit("LootExpired", { containerKey: old.key });
-  for (const c of released) ctx.bus.emit("LootDropped", { containerKey: c.key, at: c.position, best: bestLootRarity(c.lines) });
+  report(ctx, evicted, released);
 };
