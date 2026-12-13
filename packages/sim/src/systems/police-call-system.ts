@@ -9,6 +9,7 @@ import { driveHeightAt } from "../world/drive-surface";
 import { JOIN_GAP, type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
 import { type Obstacle, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
+import { CREW_WAIT, crewBack, crewIn, crewOut } from "../world/police-crew";
 import { PATROL_RADIUS, patrolBeats, patrolId, patrolOn } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
 import { v3 } from "../world/vehicle/frame";
@@ -168,7 +169,7 @@ const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall): voi
   const answer = answerCall(ctx, player, call, goal, free);
   if (!answer) return;
   const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
-  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT };
+  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [] };
   d.units.push(u);
   // A patrol on the street becomes the car on the call where it drives, as it drives.
   if (answer.live?.vehicle) {
@@ -236,6 +237,14 @@ export const beatOn = (u: Pick<PoliceUnit, "unit">, here: Flat): LanePath => {
   return lanePath(points, points.map(() => r.speed));
 };
 
+/** Where the unit stands parked, and which way: its car's, or its way's at its place along it with none. */
+const parkedOf = (ctx: SimContext, u: PoliceUnit): Flat & { yaw: number } => {
+  const e = carOf(ctx, u.id);
+  if (e) return { x: e.position.x, z: e.position.z, yaw: e.yaw };
+  const p = poseOn(u.path, u.along);
+  return { x: p.x, z: p.z, yaw: Math.atan2(p.tx, p.tz) };
+};
+
 /** The next stage after the one done. */
 const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat): void => {
   const order: readonly PoliceStage[] = ["respond", "arrive", "dismount", "engage", "remount", "return"];
@@ -257,6 +266,10 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
   }
   u.stage = order[order.indexOf(u.stage) + 1]!;
   u.left = u.stage === "engage" ? u.call.seconds : (STAGE_SECONDS[u.stage] ?? 0);
+  // Its crew (stage 5b): out of a car with its body, on foot to the place; back to their doors after.
+  const car = carOf(ctx, u.id);
+  if (u.stage === "dismount" && car) crewOut(ctx, u, parkedOf(ctx, u), car.position.y);
+  if (u.stage === "remount") crewBack(ctx, u, parkedOf(ctx, u));
 };
 
 /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
@@ -299,7 +312,9 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   }
   u.input = PARKED_INPUT;
   u.left -= dt;
-  if (u.left <= 0) next(ctx, player, u, here);
+  // Its crew gets in as each reaches its door; it drives off with them all in, or past `CREW_WAIT` without those not back.
+  const aboard = u.stage !== "remount" || crewIn(ctx, u, u.left <= -CREW_WAIT);
+  if (u.left <= 0 && aboard) next(ctx, player, u, here);
 };
 
 /**
