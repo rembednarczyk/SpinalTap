@@ -244,7 +244,7 @@ Kolejność z briefu zmieniona w jednym miejscu: przejęcie idzie przed patrol. 
 ## Pytania do użytkownika (z rekomendacją)
 1. **Drugi model.** Cyberpunk Hovercar jako rzadki cywilny hovercar na własnej bryle po etapie 6, czy pominąć? Rekomendacja: później, jako cywilny, bo jako radiowóz jest za duży i nie wygląda na lewitujący.
 2. **Wysokość zawisu.** 0,6 m od spodu gondoli (spód nadwozia 0,73 m, dach 1,88 m), czy wyżej, 0,8–1,0 m? Rekomendacja: 0,6 m. Zawis jest wyraźny, a radiowóz zostaje w skali auta i mieści się pod wiaduktami.
-3. **Kto ściga przy heat w mieście.** (A) Tessen we wszystkich dzielnicach, Hebi tylko jako gang, czy (B) Tessen na Nabrzeżu i radiowozy na głównych ulicach, a na Starym Mieście dalej Hebi? Rekomendacja: A, bo Tessen jest policją w całym mieście.
+3. **Kto ściga przy heat w mieście.** (A) Tessen we wszystkich dzielnicach, Hebi tylko jako gang, czy (B) Tessen na Nabrzeżu i radiowozy na głównych ulicach, a na Starym Mieście dalej Hebi? Rekomendacja: A, bo Tessen jest policją w całym mieście. **Rozstrzygnięte 13.12: A** (decyzja użytkownika „Tessen we wszystkich dzielnicach”, `docs/decyzje.md`). Wdrożenie to osobny PR po 6b (zob. „Wykonanie (etap 6b)”), bo zmienia złoty hash.
 4. **Kara za przejęcie.** −5 u Tessen zawsze (lokalizator) i zwykłe zgłoszenie kradzieży przez świadków, z 30 s lokalizatora, czy kara tylko przy świadkach? Rekomendacja: zawsze −5, bo radiowóz ma lokalizator, a kradzież radiowozu ma kosztować.
 5. **Radiowóz z załogą w środku.** Tylko pusty, czy też porwanie z wyciągnięciem załogi? Rekomendacja: tylko pusty. Załoga to uzbrojeni Tessen, więc wysiadają i walczą.
 6. **Radiowóz a tablica przestępstw.** Przyjeżdża po udaremnieniu i na zgłoszenie, nie zabiera nagrody, czy czasem dociera pierwszy i rozwiązuje przestępstwo sam? Rekomendacja: nie zabiera nagrody (ADR-0091 płaci graczowi).
@@ -610,3 +610,21 @@ Zostaje na 6b i dalej:
 - zderzenia brył z PodRcr, PIT, blokada poza kadrem, przeczesywanie pasów w 150 m i krąg szukania na minimapie;
 - pościg W-3 radiowozem, zniszczony radiowóz (−5 i `assault`), strzały z okna (drive-by) na poziomie 2;
 - balans pieszo i w aucie z medianą trzech ziaren, a z nim promień 30 m, jeśli gra pokaże, że jest za duży albo za mały.
+
+## Wykonanie (etap 6b, 13.12)
+Najmniejszy grywalny kawałek poziomów z §5: wezwanie radiowozów do `lastKnown` z liczbą według poziomu, pogoń przez ponowne wezwanie, wysiadanie przy pieszej graczce. Wzorzec: dyspozytor policji w GTA i Cyberpunku 2077, który wysyła do miejsca ostatniego widzenia tyle jednostek, ile mówi poziom poszukiwania.
+
+- **Liczba** (`sim/world/police-chase.ts`, `CHASE_UNITS`): przy heat Tessen poziom 1, 2 i 3 chce 1, 2 i 3 radiowozów na pościgu (wszystkie jednostki na wezwaniach poza `return` i wezwania bez odpowiedzi). Brakujące dostają wezwanie do `lastKnown` (`callPolice`, 10 s, `CHASE_SECONDS`), a dyspozytor 5a wybiera najbliższy patrol albo dojazd spoza wzroku. Syrena jest z 5c (`respond`). Brak sprawdzany co `CHASE_RETRY` (1 s) po numerze kroku, więc zapis w trakcie dojazdu daje ten sam przebieg.
+- **Gdzie jedzie** (`chaseGoal`): tylko gdy `lastKnown` leży w `CALL_REACH` (80 m) od graczki, w pierścieniu pasów, który czytają wyszukiwania 5a, i w `CHASE_LANE` (30 m) od pasa aut. Dalej (dach, podwórze, W-3 bez drogi) ściga piesze wsparcie jak dotąd.
+- **Miejsce i pogoń:** w `engage` jednostka trzyma miejsce bez odliczania, dopóki graczkę widziano w `CHASE_NEAR` (60 m) od miejsca wezwania. Widziana dalej: koniec `engage`, `remount` (załoga wsiada albo po `CREW_WAIT` zostaje), potem nowe wezwanie z miejsca postoju do nowego `lastKnown` (`recall`, droga jak `wayBack`). Po końcu pościgu jednostka stoi jeszcze 10 s i wraca na trasę.
+- **Załoga:** wysiada tylko przy pieszej graczce. Gdy graczka jedzie autem, załoga zostaje w radiowozie. Piesze wsparcie Tessen czeka na załogi radiowozów w drodze (`crewsComing`, po 2 na radiowóz), więc na poziomie 1 przy pieszej graczce przychodzi załoga zamiast pieszego.
+- **Wzrok:** jednostka z ciałem i załogą w środku widzi graczkę jak patrol (`systems/police-sight.ts`, wspólny `crewSight`). Bez tego patrol, który zamienił się w jednostkę pościgu, przestawał być oczami Tessen i pościg od razu przechodził w szukanie.
+- **Różnice wobec §5:** bez osobnego rodzaju wezwania (`kind` zostaje `"secure"`), bo to, co jednostka robi w pościgu, wynika z heatu w domenie. Dzięki temu zapis (v61) i złote hashe się nie zmieniają. Bez pursuit z przewidywaniem, separacji 6 m i offsetu przy graczce w aucie: radiowóz jedzie do miejsca, nie za autem. Załoga ma zawsze 2 osoby, także na poziomie 1 (§5: „jedna jednostka wysiada”).
+- **Poprawka 6a (uwaga weryfikatora):** trafienie radiowozu z załogą zgłasza `assault` tylko przy pościgu Tessen. Przy pościgu Hebi podnosiło go z 1 na 2.
+
+Testy: `sim/test/police-chase` (poziomy 1–3 dają 1–3 radiowozów w `respond` do `lastKnown`; brak radiowozu 32 m od pasów i 85 m od graczki; ziarna 3 i 9: postój najwyżej 10 m od miejsca, 2 osoby załogi, 0 pieszych Tessen przed nią, miejsce trzymane 15 s; pogoń po przesunięciu `lastKnown` o 80 m, trzymanie przy 40 m, powrót 10 s po końcu pościgu; załoga zostaje przy graczce w aucie; przy wejściu ochrony obok W-3 0 pieszych w drodze radiowozu; zapis w `respond` przy heat 2 równy grze ciągłej po 600 krokach; reguły czyste), `sim/test/police-shots` (pościg Hebi bez zmiany). Mutacje: `docs/mutacje/feat-adr0116-6b-poscig.json`.
+
+Zostaje na 6c i dalej:
+- `securityAt` → Tessen we wszystkich dzielnicach (pytanie 3, rozstrzygnięte 13.12): sonda na tej gałęzi zmienia złoty hash `sim/test/determinism` (65883eba → 13822d7c), a ok. 21 plików testów z heat Hebi przechodzi na Tessen. Osobny PR z decyzją użytkownika o hashu;
+- pursuit z przewidywaniem, separacja 6 m, offset przy graczce w aucie, strzały z okna (poziom 2);
+- zderzenia brył z PodRcr, PIT, blokada, przeczesywanie pasów w 150 m, krąg na minimapie, pościg W-3 radiowozem, balans z medianą ziaren.
