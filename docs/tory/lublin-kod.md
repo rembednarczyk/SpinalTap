@@ -110,7 +110,7 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - Scalone też: B3c8b3b (#1682: warstwy ruchu z kaflem, `routesLeftCheck`, warunki v1677).
 - Scalone też: B3c8c (#1694: pamięci renderera, `perMapChunk`, `places`, `DOGS`, `sceneryIndex`, bloki mebli, `LanePlanner`, `planSiteSigns`), B3c7b (#1708: etykiety spójnych obszarów siatki marszu z `pnpm map:bake` jako wartości startowe `AREAS`).
 - W toku: B3c8d (`feat/mapa-kafle-b3c8d`): `release` w grze z dzierżawami (strony GPS, wczytanie, metro), limit bezczynności portu, `bring` z dzierżawą, planer dronów tylko nad treścią w pamięci, warunki v1682, v1694 i v1706.
-- Dalej: B3c8d2 (pamięć jako stały pomiar i postój w pasie histerezy w przeglądarce, test sesji `HeldScenery` z `RenderSync`, sha warstw przy powrocie, G-1277); podział w tabeli planu ADR-0115.
+- Dalej: B3c8d2 (pamięć jako stały pomiar i postój w pasie histerezy w przeglądarce, test sesji `HeldScenery` z `RenderSync`, sha warstw przy powrocie, G-1278); podział w tabeli planu ADR-0115.
 
 ## Jak aktualizować
 Autor kroku ADR-0114 albo ADR-0115 poprawia tę mapę w swoim commicie `docs:`: nowy albo przeniesiony plik czy funkcja, nowy niezmiennik z testem, nowe narzędzie i wiersz „Stan łańcucha”. Tylko wskaźniki (plik i funkcja, jedna linia), bez kopiowania kodu i liczb, które żyją w ADR-ze. Weryfikator sprawdza grepem, że nazwy z mapy istnieją na gałęzi.
