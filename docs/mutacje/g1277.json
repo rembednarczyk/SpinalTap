@@ -1,0 +1,65 @@
+{
+ "opis": "G-1277: ponowienia rozruchu i ekran błędu z ponowieniem (boot.ts, boot-start.ts)",
+ "testy": [
+  "packages/app/test/boot.test.ts",
+  "packages/app/test/boot-start.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "bez ponowień rozruchu",
+   "plik": "packages/app/src/boot-start.ts",
+   "tekst": "export const BOOT_RETRY_MS: readonly number[] = [1_000, 4_000];",
+   "zamiana": "export const BOOT_RETRY_MS: readonly number[] = [];",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ekran zostaje po udanym ponowieniu",
+   "plik": "packages/app/src/boot-start.ts",
+   "tekst": "      const got = await open();\n      screen.close();\n",
+   "zamiana": "      const got = await open();\n",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przycisk nie gaśnie po naciśnięciu",
+   "plik": "packages/app/src/boot-start.ts",
+   "tekst": "          retry.disabled = true;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przycisk nie wraca po nieudanej próbie",
+   "plik": "packages/app/src/boot-start.ts",
+   "tekst": "      retry.disabled = false;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "język zapisany pomijany",
+   "plik": "packages/app/src/boot-start.ts",
+   "tekst": "return isLocale(saved) ? saved : DEFAULT_LOCALE;",
+   "zamiana": "return DEFAULT_LOCALE;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ekran zawsze po angielsku",
+   "plik": "packages/app/src/boot.ts",
+   "tekst": "const screen = bootFailScreen(document, bootLocale(storage));",
+   "zamiana": "const screen = bootFailScreen(document, \"en\");",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "gra bez ponowień (jak main)",
+   "plik": "packages/app/src/boot.ts",
+   "tekst": "await openAtBoot(() => openMapTiles(port, MAP_BOOT_AT), screen, wait)",
+   "zamiana": "await openMapTiles(port, MAP_BOOT_AT)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "podgląd bez ponowień (luka znana: podgląd nie ma testu)",
+   "plik": "packages/app/src/boot.ts",
+   "tekst": "if (preview) await openAtBoot(() => installMapTilesAsync(port), screen, wait);",
+   "zamiana": "if (preview) await installMapTilesAsync(port);",
+   "oczekiwanie": "przechodzi"
+  }
+ ]
+}

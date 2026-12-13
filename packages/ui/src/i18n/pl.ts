@@ -9,6 +9,7 @@ import { plProgression } from "./pl/progression";
 import { plWait } from "./pl/wait";
 import { plEnding } from "./pl/ending";
 import { plSite } from "./pl/site";
+import { plBoot } from "./pl/boot";
 
 /** Polish: exactly the English keys (ADR-0056); a missing or extra key does not compile. */
 export const pl = {
@@ -227,4 +228,5 @@ export const pl = {
   ...plWait,
   ...plEnding,
   ...plSite,
+  ...plBoot,
 } as const satisfies Readonly<Record<MessageKey, Message>>;

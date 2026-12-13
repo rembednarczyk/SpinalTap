@@ -3300,9 +3300,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1277 Start gry bez ponowienia ani ekranu błędu, gdy openMapTiles odrzuci: pusta strona
 - Ważność: S3 · Zasięg: przeglądarka, start gry, gdy dowolne żądanie kafli mapy przy rozruchu się nie powiedzie (sieć, serwer, limit czasu)
 - Opis: Z v1706 i v1706b (13.12): await najwyższego poziomu w packages/app/src/boot.ts czeka na openMapTiles (packages/sim/src/content/lublin/tiles.ts:68-73, ok. 41 plików, 4,2 MB); pierwsze odrzucenie zatrzymuje rozruch bez ponowienia i bez komunikatu, gracz widzi pustą stronę. Było przed B3c8d; limit czasu żądania z B3c8d (#1706) dokłada ścieżkę przez wolne łącze. W grze (po starcie) są ponowienia z odstępem i ekran z przyciskiem ponowienia.
-- Status: zgłoszone
+- Status: w PR (fix/g1277-start-ponowienie, bc034a0f); wcześniej: zgłoszone
 - Pakiet właściciela: app (packages/app/src/boot.ts)
 - Test przyjęcia: rozruch z portem, którego pierwsze żądanie pada raz: gra startuje po ponowieniu; port stale niedostępny: ekran błędu z przyciskiem ponowienia zamiast pustej strony
+- Przyczyna: await najwyższego poziomu w packages/app/src/boot.ts brał openMapTiles bez ponowienia, więc pierwsze odrzucenie zatrzymywało moduł wejścia przed załadowaniem gry. Poprawka g1277 (13.12): openAtBoot (boot-start.ts) ponawia po 1 s i 4 s, potem ekran na stronie z przyciskiem ponowienia (boot.failed, boot.retry w katalogach ui, ścieżka @seki/ui/boot-text); testy packages/app/test/boot.test.ts i boot-start.test.ts, mutacje docs/mutacje/g1277.json 8/8.
 
 ### G-1278 LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową pamięcią nie odświeża się, gdy kafel dojdzie
 - Ważność: S4 · Zasięg: drony kanionu na krawędzi pierścienia far, gdy ulica wchodzi w grunt kafla bez jego CONTENT_REACH
