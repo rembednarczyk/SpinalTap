@@ -1,9 +1,8 @@
-import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { afterAll, describe, expect, it } from "vitest";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { atrapa, calls, git, HERE, run, write } from "./pomoc.ts";
 
 /**
  * `oddaj.sh` and `scal.sh` (ADR-0122 P5) on a throwaway repository: a bare origin, the orchestrator's clone
@@ -12,41 +11,19 @@ import { afterAll, describe, expect, it } from "vitest";
  * once and rejected, merge clean and in conflict.
  */
 
-const HERE = dirname(fileURLToPath(import.meta.url));
 const ODDAJ = join(HERE, "..", "oddaj.sh");
 const SCAL = join(HERE, "..", "scal.sh");
 const STOPKA = "Co-Authored-By: Testowy <test@example.com>\nClaude-Session: https://example.com/sesja";
 
 const dirs: string[] = [];
-afterAll(() => {
-  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+// Each test's repositories go right after it: all at once in afterAll took past the hook's 10 s on a loaded machine.
+afterEach(() => {
+  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
-interface Run {
-  status: number;
-  stdout: string;
-  stderr: string;
-}
-
-const run = (cmd: string, args: string[], cwd: string, env: Record<string, string> = {}): Run => {
-  const r = spawnSync(cmd, args, { cwd, encoding: "utf8", env: { ...process.env, ...env } });
-  return { status: r.status ?? -1, stdout: r.stdout, stderr: r.stderr };
-};
-
-const git = (cwd: string, ...args: string[]): string => {
-  const r = run("git", args, cwd);
-  if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
-  return r.stdout.trim();
-};
-
-const write = (path: string, text: string): void => {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text);
-};
-
-/** Fake `rej.py index`: the index is the number of lines of the register. */
+/** Fake `rej.py index`: the index is the number of lines of the registers. */
 const REJ = `import os
-lines = open('docs/rejestr.txt').read().splitlines()
+lines = [l for f in ('docs/rejestr.txt', 'docs/rejestr2.txt') if os.path.exists(f) for l in open(f).read().splitlines()]
 open('docs/rejestry-indeks.md', 'w').write('indeks: %d\\n' % len(lines))
 `;
 
@@ -93,9 +70,7 @@ function fixture(): Fx {
   write(join(wt, "packages/sim/src/b.ts"), "export const b = 2;\n");
   git(wt, "add", "-A");
   git(wt, "commit", "-q", "-m", "feat: b");
-  mkdirSync(join(stub, "bin"), { recursive: true });
-  copyFileSync(join(HERE, "gh-atrapa.sh"), join(stub, "bin", "gh"));
-  chmodSync(join(stub, "bin", "gh"), 0o755);
+  atrapa(stub);
   writeFileSync(join(stub, "create.json"), JSON.stringify({ number: 42 }));
   writeFileSync(join(stub, "merge.json"), JSON.stringify({ sha: "f".repeat(40), merged: true }));
   const body = join(root, "opis.md");
@@ -117,17 +92,6 @@ const mainCommit = (fx: Fx, file: string, text: string): void => {
   git(fx.seed, "commit", "-q", "-m", `main: ${file}`);
   git(fx.seed, "push", "-q", "origin", "main");
 };
-
-interface Call {
-  m: string;
-  ep: string;
-  a: string[];
-}
-
-const calls = (fx: Fx): Call[] =>
-  existsSync(join(fx.stub, "log"))
-    ? readFileSync(join(fx.stub, "log"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as Call)
-    : [];
 
 const oddaj = (fx: Fx, extra: string[] = [], env: Record<string, string> = {}): Run =>
   run("bash", [ODDAJ, ...extra, fx.wt, "Tytuł PR-a", fx.body], fx.work, { ...fx.env, ...env });
@@ -170,6 +134,42 @@ describe("oddaj.sh", () => {
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain("scalenie main: nie trzeba; indeks: bez zmian");
     expect(git(fx.wt, "log", "-1", "--format=%s")).toBe("feat: b");
+  });
+
+  /** The branch adds a register of two lines with its index, main adds a line to the other: the index conflicts. */
+  const indexConflict = (fx: Fx): void => {
+    mainCommit(fx, "docs/rejestr.txt", "a\nb\n");
+    mainCommit(fx, "docs/rejestry-indeks.md", "indeks: 2\n");
+    write(join(fx.wt, "docs/rejestr2.txt"), "x\ny\n");
+    write(join(fx.wt, "docs/rejestry-indeks.md"), "indeks: 3\n");
+    git(fx.wt, "add", "-A");
+    git(fx.wt, "commit", "-q", "-m", "docs: rejestr 2");
+  };
+
+  it("resolves a conflict in the register index alone by regenerating it, and goes on", () => {
+    const fx = fixture();
+    indexConflict(fx);
+    const r = oddaj(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("scalenie main: tak (konflikt indeksu przeliczony); indeks: bez zmian");
+    expect(readFileSync(join(fx.wt, "docs/rejestry-indeks.md"), "utf8")).toBe("indeks: 4\n");
+    expect(git(fx.wt, "log", "-1", "--format=%B")).toBe(`chore: scalenie main do feat/x\n\n${STOPKA}`);
+    expect(git(fx.wt, "rev-list", "--parents", "-n", "1", "HEAD").split(" ")).toHaveLength(3);
+    expect(git(fx.wt, "status", "--porcelain", "--untracked-files=no")).toBe("");
+    expect(git(fx.origin, "rev-parse", "refs/heads/feat/x")).toBe(git(fx.wt, "rev-parse", "HEAD"));
+  });
+
+  it("stops with code 3 when the index conflicts together with another file", () => {
+    const fx = fixture();
+    indexConflict(fx);
+    mainCommit(fx, "wspolny.txt", "main 2\n");
+    write(join(fx.wt, "wspolny.txt"), "gałąź\n");
+    git(fx.wt, "commit", "-q", "-am", "feat: wspólny");
+    const r = oddaj(fx);
+    expect(r.status).toBe(3);
+    expect(r.stderr).toContain("  docs/rejestry-indeks.md\n  wspolny.txt");
+    expect(git(fx.wt, "rev-parse", "-q", "--verify", "MERGE_HEAD")).not.toBe("");
+    expect(calls(fx)).toEqual([]);
   });
 
   it("stops on a conflict with the merge left open, its message carrying the footer", () => {
@@ -276,10 +276,10 @@ describe("scal.sh", () => {
     const c = calls(fx);
     expect(c.map((x) => `${x.m} ${x.ep}`)).toEqual([
       "GET repos/wlasciciel/repo/pulls/42",
-      `GET repos/wlasciciel/repo/commits/${fx.head}/check-runs?per_page=100`,
+      `GET repos/wlasciciel/repo/commits/${fx.head}/check-runs?per_page=100&page=1`,
       "PUT repos/wlasciciel/repo/pulls/42/merge",
     ]);
-    expect(c[1].a).toContain("--paginate");
+    expect(c[1].a).not.toContain("--paginate");
     expect(c[2].a).toEqual(["api", "-X", "PUT", "repos/wlasciciel/repo/pulls/42/merge", "-f", "merge_method=squash", "-f", `sha=${fx.head}`, "--jq", ".sha"]);
     expect(existsSync(fx.wt)).toBe(false);
     expect(run("git", ["rev-parse", "-q", "--verify", "refs/heads/feat/x"], fx.work).status).not.toBe(0);
