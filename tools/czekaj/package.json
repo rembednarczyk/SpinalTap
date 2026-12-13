@@ -1,0 +1,10 @@
+{
+  "name": "@seki/czekaj",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One wait in one call (ADR-0122 P15): a process's end, a file's pattern, a file appearing or at rest, then the tail and one line; and the summary of an e2e run (P17, tools/e2e.sh --out).",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}
