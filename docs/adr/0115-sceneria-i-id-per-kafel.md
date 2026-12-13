@@ -3809,6 +3809,36 @@ Warstwy ruchu wychodzą z kaflem, a pamięci trasy w systemach puszczają trasy,
 - `sweeps` (`traffic-bodies.ts`, po pojeździe) trzyma ciała policzone z geometrii trasy pojazdu, ale pojazd istnieje tylko w zasięgu ruchu, gdzie trasy są całe i trzymane z histerezą.
 - B3c8c (pamięci renderera), B3c8d (zwalnianie włączone w grze z dzierżawami GPS, śpiących i metra).
 
+#### Wykonanie (B3c8c, 12.12)
+
+Pamięci renderera puszczają to, co zrobiły z kafla, gdy kafel wychodzi, a po powrocie liczą to od nowa z treści, która przyszła. Części, które trzymają coś zrobionego nad chunkami trzymanymi (indeks scenerii, bloki mebli, planer dronów), patrzą znowu, gdy kafel wyszedł, także gdy już wrócił. Gra dalej nie włącza zwalniania (B3c8d). Zakres zmieścił się w jednym kroku (13 plików), bez podziału na c1 i c2. Kod (engine): `mapcity/map-reach.ts`, `mapcity/steps-osm.ts`, `mapcity/robodogs.ts`, `mapcity/street-props.ts`, `mapcity/construction/site-signs.ts`, `mapcity/construction/site-drones.ts`, `scenery-held.ts`, `drones/lane-planner.ts`; sim: eksporty z `@seki/sim/lublin` (`tilesLeftCheck`, `TileMemo`, `perChunk`, `ownChunk`, `chunksOfIds`, `mapTilesLeft`).
+
+**Jak działa.**
+- **`perMapChunk` to `perChunk` z sim.** Pamięć po obiekcie chunka trzymała wartość także po wyjściu kafla, bo duch zostaje tym samym obiektem. Teraz przed użyciem idzie `tilesLeftCheck` z `keptSince`, więc przepisy, odcinki ulic słupów, biegi schodów i wszystko z `keyedAt` (zabytki, dzwonnice, wieże, mury, wiaty) liczą się od nowa po powrocie kafla, a odczyt nad kaflem, który wyszedł, rzuca błąd z jego nazwą.
+- **`places` w `steps-osm` i `DOGS` w `robodogs.ts` to `TileMemo`.** Miejsce biegu leży z chunkami, które czytało (`chunksNearBox` pudełka biegu). Pies bramy leży z chunkiem swojego przejścia (jego wiersz `CONTENT_REACH` pokrywa resztę) i z chunkami, których mury czytają wyloty (`WALL_READ`: pół szerokości i 3 m, dwie komórki po 16 m i `BUILDING_OVERHANG`). Zapas tylko poszerza zbiór, więc pies co najwyżej liczy się drugi raz. Przejścia kafla po powrocie to nowe obiekty, więc stare klucze nie zostają w pamięci.
+- **Licznik `left` jak `entered`.** `StreetProps.flush` wołało `dogChunksOf` tylko przy wzroście `mapTilesEntered`. Teraz `tilesLeftCheck` oznacza do ponownego pieczenia każdy blok, którego psy czytały chunk spoza `keptSince` (kafel, który wyszedł, nawet jeśli wrócił przed `flush`). `sceneryIndex` puszcza zakresy id kafla, którego przeliczony chunk wyszedł: kafel wracający z innymi widokami ma inne zakresy przy tych samych slotach. `LanePlanner` puszcza części chunka, kanion i plan trzymany nad chunkiem, który wyszedł. Bez tego powrót tych samych chunków brał plan sprzed wyjścia.
+- **`planSiteSigns` przy rozruchu poza startem.** Element nad treścią spoza pamięci (`pointHeld`, wspólne z `siteDroneLanes`) jest pomijany bez czytania gruntu, więc pudełko całego miasta nad kaflami samego nabrzeża nie czyta Krakowskiego. Komórka, którą gra rysuje, leży nad swoimi kaflami (`ring:edge`), więc tam nic się nie zmienia.
+
+**Zmierzone** (`pnpm lublin:pomiary --ref origin/main`, HEAD 11f0ce81 wobec 915dd237, load 29 → 8):
+- `reach:equal`: równe co do bitu. `ring:edge`: 0 braków, pierścień ten sam. Kafle treści i ruchu, dociągnięte i po krokach w 6 punktach jak na main, 0 odczytów duchów. Skan: 4809 → 4809 kluczy, 0 nowych.
+- Sterta w node (gra nad kaflami startu, mediana z 2): bez `release` 236,2 → 235,4 MB, z `release` 219,6 → 218,8 MB. To w szumie dwóch drzew (0,8 MB jak w B3c8b3b). Sterta nie ma renderera, więc zysk B3c8c zobaczy dopiero pomiar pamięci w przeglądarce (B3c8d).
+- `pnpm bench:memo --ref origin/main`: 1 z 13 przypadków ponad szumem, `CROWD_CHUNKS[id]` 28,2 → 40,5 ns (+43%, szum 26%). Kod tłumu i `tilesLeftCheck` w sim są bez zmian (sim dostał tylko eksporty), a pierwsza runda refu szła przy load do 19, więc to szum maszyny. `perChunk` 7,3 → 7,3 ns. Pamięci renderera nie mają przypadku w `bench:memo`.
+- Złoty hash i `hashes:check` bez zmian. Migawka NPR (`e2e/npr-perf.spec.ts`, lokalnie): 14 z 14 przechodzi bez aktualizacji migawki.
+
+**Testy.** `renderer-tile-memories.test.ts` (engine):
+- rejestr wokół startu z kaflem Krakowskiego: bieg schodów rzuca z nazwą kafla po jego wyjściu, a miejsca biegów (`placesKept`) maleją. Po powrocie wynik jest równy miastu. Kafel wracający bez biegów schodów między dwoma odczytami daje wynik świeżego grafu modułów;
+- psy bram Podzamcza: po wyjściu kafla `dogsKept` maleje, a po powrocie blok ma psy miasta;
+- pudełko całego miasta nad kaflami samego nabrzeża: znaki placów budowy bez odczytu Krakowskiego;
+- tablice z licznikiem `left`: indeks scenerii po wyjściu chunka i powrocie z innymi widokami daje nowe zakresy, blok mebli z psami czytającymi chunk, który wyszedł, piecze się znowu (blok obok nie), a planer dronów liczy chunk od nowa razem z częściami.
+
+**Sondy mutacyjne** (`docs/mutacje/b3c8c.json`, `pnpm mutate`, HEAD 11f0ce81): padają wszystkie 10 z 10. Sprawdzone przypadki: `perMapChunk` jako zwykła `Map` (jak na main), `places` i `DOGS` bez chunków, `sceneryIndex` bez puszczania i bez sprawdzenia, `flush` bez sprawdzenia wyjścia, `LanePlanner` zostawiający części, plan albo kanion, `planSiteSigns` bez `pointHeld`.
+
+**Zostaje.**
+- B3c8d (z weryfikacji v1682): test, że dzierżawa zatrzymuje warstwę ruchu kafla, którego treści nie ma w pamięci (mutacja „release bez pominięcia dzierżaw” przeżywa); test strumienia, że `release` nie zwalnia warstwy ruchu obok treści chcianej, a jeszcze niepobranej (zbędne pobranie); `sweeps` w `traffic-bodies.ts` bez `routesLeftCheck`, do zamknięcia przed sprawdzaniem sha warstwy przy powrocie kafla; komentarz `TrafficLayers.leave` („which makes its index again”) opisuje równoważne `changes++`.
+- `keptSince` dla chunka bez kafla (uwaga v1677) bez zmian. Pamięci renderera czytają tylko chunki z `MAP_REACH` (wszystkie w kaflach), więc ich nie dotyczy.
+- `HeldScenery` trzyma liczniki po id widoków, które `RenderSync` zdejmuje z pierścieniem przed wyjściem kafla (promień zwalniania leży za dalekim pierścieniem). Gdy B3c8d włączy zwalnianie, test sesji powinien to sprawdzić na rendererze.
+- Pomiar pamięci renderera w przeglądarce: B3c8d.
+
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.
 - `LAID` per chunk to czysta funkcja własnej siatki i list `PADS`, `RAMPS`, `DIG_PADS`, `FLIGHT_RAMPS`. Bloki `shapeGrid` już biorą tylko elementy w zasięgu (E1b), więc wynik jest ten sam.

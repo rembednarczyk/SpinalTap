@@ -1,6 +1,6 @@
 # Mapa kodu toru Lublina (ADR-0114, ADR-0115)
 
-Gdzie co leży w łańcuchu „mapa w kaflach”: pakiet, plik, kluczowa funkcja i jedna linia opisu. Mapa podaje tylko wskaźniki. Źródłem prawdy zostają kod i ADR-y: `docs/adr/0114-skalowanie-mapy-na-caly-lublin.md` (etapy E0–E5) i `docs/adr/0115-sceneria-i-id-per-kafel.md` (punkty 1–10, plan B3c i sekcje „Wykonanie”). Stan według `origin/main` 99095776 (B3c8b3a, #1677) z krokiem B3c8b3b (gałąź `feat/mapa-kafle-b3c8b3b`: warstwy ruchu i pamięci trasy puszczane z kaflem).
+Gdzie co leży w łańcuchu „mapa w kaflach”: pakiet, plik, kluczowa funkcja i jedna linia opisu. Mapa podaje tylko wskaźniki. Źródłem prawdy zostają kod i ADR-y: `docs/adr/0114-skalowanie-mapy-na-caly-lublin.md` (etapy E0–E5) i `docs/adr/0115-sceneria-i-id-per-kafel.md` (punkty 1–10, plan B3c i sekcje „Wykonanie”). Stan według `origin/main` 66380d6f (B3c8b3b, #1682) z krokiem B3c8c (gałąź `feat/mapa-kafle-b3c8c`: pamięci renderera puszczane z kaflem).
 
 Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) obok dziennika decyzji (ADR). Różnice: mapa obejmuje jeden tor (Lublin w kaflach), a nie całe repozytorium, i ma sekcję stanu łańcucha kroków. Jak u Kladova nazywa pliki i funkcje bez linków do linii, bo linie się przesuwają, a nazwy znajduje grep.
 
@@ -49,9 +49,10 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 
 ## Renderer (engine)
 - `packages/engine/src/renderer/mapcity/render-readers.ts`: `RENDER_READERS` (zasięgi czytelników renderera od granic chunka: zabytki, kaniony, widoki, słupy, schody, miejsca pamięci) i `RENDER_CONTEXT`. Jedyne źródło tych zasięgów dla testu i `ring:edge`.
-- `packages/engine/src/renderer/mapcity/map-reach.ts`: `AT_SLACK`, `chunksNearBox`, `chunksNear`, `perMapChunk`, `keyedAt`: odczyty mapy wokół rysowanego chunka.
+- `packages/engine/src/renderer/mapcity/map-reach.ts`: `AT_SLACK`, `chunksNearBox`, `chunksNear`, `perMapChunk` (to `perChunk` z sim: puszczane z kaflem, B3c8c), `keyedAt`, `pointHeld` (treść pod punktem w pamięci): odczyty mapy wokół rysowanego chunka.
 - Czytelnicy z zasięgiem: `landmarks/match.ts` (`LANDMARK_CONTEXT`), `canyon-plan.ts` (`SPAN_MAX`), `utility-poles.ts` (`STREET_REACH`), `steps-osm.ts` (`RUN_REACH`), `map-building.ts` (`remembranceNear`).
-- `packages/engine/src/renderer/scenery-held.ts`: widoki scenerii trzymane per chunk i pierścień; `drones/lane-planner.ts`: trasy dronów z katalogu scenerii.
+- `packages/engine/src/renderer/scenery-held.ts`: widoki scenerii trzymane per chunk i pierścień (`sceneryIndex` puszcza zakresy id kafla, który wyszedł); `drones/lane-planner.ts`: trasy dronów z katalogu scenerii (części, kanion i plan puszczane z kaflem).
+- Pamięci renderera z kaflem (B3c8c): `places` (`steps-osm.ts`) i `DOGS` (`robodogs.ts`) jako `TileMemo`, `StreetProps.flush` z `tilesLeftCheck` (licznik `left` obok `mapTilesEntered`), `planSiteSigns` pomija elementy spoza pamięci. Narzędzia z `@seki/sim/lublin`: `tilesLeftCheck`, `TileMemo`, `perChunk`, `mapTilesLeft`.
 
 ## Sesja i rozruch (app)
 - `packages/app/src/boot.ts`: rozruch `openMapTiles(port, MAP_BOOT_AT)` (kafle wokół startu) podany `MapTileStream` (B3c6d3b). `boot-tiles.ts`: `setBootTiles`; `map-tiles-fetch.ts`: port HTTP z `checkMapTileFormat`.
@@ -79,11 +80,12 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - **Pamięci treści B3c8b2:** to samo dla pamięci b2 nad rejestrem z wierszami `CONTENT_REACH` (`ringOf`): czytelnik rzuca także po wyjściu kafla z wiersza swojego chunka, kafel wracający bez parkingów, barier i mebli daje treść świeżego grafu, a linie barier przez granicę chunka i kafla (płot na nabrzeżu, mur pod Archikatedrą T-251) są po powrocie raz, jak w mieście (v1635). Pomost liczy kawałki z biegów chunków innych kafli i ma je w `madeOf` (v1667). Leniwe punkty i rekwizyty gry zostają z liczbami (`tile-memories.test.ts`).
 - **Pamięci świata B3c8b3a:** katalog rzuca odczyt szablonów chunka nad kaflem, który wyszedł, zna id i klucz śpiącego bez liczenia chunka i po powrocie daje te same id; kafel wracający bez parkingów daje szablony świeżego katalogu nad tą treścią. Grunt rzuca wysokość i most nad kaflem, który wyszedł, a po powrocie daje to samo (`tile-world-memories.test.ts`). Wartość zrobiona z chunka kafla spoza wiersza (wiersze okrojone) wychodzi z tym kaflem: kawałki pomostu, ulice chunka, komórka stref pieszych (`tile-memories.test.ts`, v1669). Gra, która zwalnia kafle startu i dostaje je z powrotem bez parkingów, ma bryły tych kafli jak gra nad nimi od startu (`tiles-leave-session.test.ts`, sonda B3c8a).
 - **Warstwy ruchu z kaflem (B3c8b3b):** kafel, który wychodzi, zabiera kawałki, węzły i krawędzie, a jego trasy są duchami z nazwą kafla; powrót daje stan czytnika nad tymi kaflami, a `toLeave` trzyma trasy całe ćwierć kafla za pierścieniem (`traffic-leave.test.ts`). Pamięci trasy w systemach dają po powrocie kafla z innymi kawałkami to, co świeży graf modułów (`traffic-route-memories.test.ts`); gra z `release` zwalnia też warstwy ruchu i jest równa grze nad całym miastem (`tiles-leave-session.test.ts`).
+- **Pamięci renderera z kaflem (B3c8c):** odczyt renderera nad kaflem, który wyszedł, rzuca z nazwą kafla. Po powrocie wynik jest równy miastu, a po powrocie z inną treścią równy świeżemu grafowi modułów. Indeks scenerii, bloki mebli z psami i planer dronów patrzą znowu po wyjściu kafla, także gdy już wrócił (`renderer-tile-memories.test.ts`).
 - **Równość z main:** krok bez zmiany reguł daje grę per chunk równą main co do bitu (`pnpm reach:equal`), złoty hash, `hashes:check`, `tables:check` i skan bez nowych miejsc.
 
 ## Testy (gdzie szukać)
 - sim: `tile-registry*.test.ts`, `tile-leave.test.ts`, `tile-memories.test.ts`, `tile-world-memories.test.ts`, `map-tiles.test.ts`, `traffic-layers.test.ts`, `traffic-tiles.test.ts`, `traffic-leave.test.ts`, `traffic-route-memories.test.ts`, `police-over-tiles.test.ts`, `places-ghosts.test.ts`, `lazy-*.test.ts`, `scenery-rings.test.ts`, `scenery-tile-ids.test.ts`, `tile-entity-ids.test.ts`, `tile-ids-save.test.ts`, `baked-terrain.test.ts`.
-- engine: `renderer-tiles.test.ts`, `map-reach-readers.test.ts`, `detail-tiles.test.ts`.
+- engine: `renderer-tiles.test.ts`, `map-reach-readers.test.ts`, `detail-tiles.test.ts`, `renderer-tile-memories.test.ts` (B3c8c).
 - app: `import-over-ring.test.ts` (Z5), `tiles-leave-session.test.ts` (B3c8a), `map-tiles-fetch.test.ts`, `scenery-rings-session.test.ts`, `gps-tiles-session.test.ts`, `gps-areas.test.ts`, `gps-slices.test.ts`, `walk-pages.test.ts`; pomocnicy `test/fixtures/ring-ghosts.ts` (`shutRing`, `diskPort`, `noteGhostReads`, `noteBrings`).
 
 ## Narzędzia przeglądu i pomiaru (`tools/review-probes`, README tam)
@@ -100,8 +102,9 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - Scalone też: B3c8b1 (#1667: `tilesLeftCheck`, `keptSince`, `TileMemo`, `lazyHeld`, teren, pomosty, meble, komórki, auta i pola `WORLD_CHUNKS` puszczane z kaflem; minimapa bez odczytu gruntu nad kaflem spoza pamięci).
 - Scalone też: B3c8b2 (#1669: bariery z warunkami v1635, tłum, meble świata, ulice, `foot-zones`, `terrain-items`, `DeckGround.pieces` puszczane z kaflem; leniwe punkty i rekwizyty gry zostają z liczbami).
 - Scalone też: B3c8b3a (#1677: katalog strumienia, śpiący, `GroundField`, sonda `carParks: []` w teście sesji, warunki v1669).
-- W toku: B3c8b3b (`feat/mapa-kafle-b3c8b3b`): warstwy ruchu (`TrafficTiles.leave`, `TrafficLayers.leave`, `toLeave`, strumień), pamięci trasy w systemach (`routesLeftCheck`), warunki v1677.
-- Dalej: B3c7b (etykiety spójnych obszarów liczone przy imporcie, zmienia pliki mapy, przegląd kuratora), B3c8c (pamięci renderera), B3c8d (zwalnianie włączone w grze z dzierżawami GPS, śpiących i metra, pomiar pamięci); podział w tabeli planu ADR-0115.
+- Scalone też: B3c8b3b (#1682: warstwy ruchu z kaflem, `routesLeftCheck`, warunki v1677).
+- W toku: B3c8c (`feat/mapa-kafle-b3c8c`): pamięci renderera (`perMapChunk`, `places`, `DOGS`, `sceneryIndex`, bloki mebli, `LanePlanner`, `planSiteSigns`).
+- Dalej: B3c7b (etykiety spójnych obszarów liczone przy imporcie, zmienia pliki mapy, przegląd kuratora), B3c8d (zwalnianie włączone w grze z dzierżawami GPS, śpiących i metra, pomiar pamięci); podział w tabeli planu ADR-0115.
 
 ## Jak aktualizować
 Autor kroku ADR-0114 albo ADR-0115 poprawia tę mapę w swoim commicie `docs:`: nowy albo przeniesiony plik czy funkcja, nowy niezmiennik z testem, nowe narzędzie i wiersz „Stan łańcucha”. Tylko wskaźniki (plik i funkcja, jedna linia), bez kopiowania kodu i liczb, które żyją w ADR-ze. Weryfikator sprawdza grepem, że nazwy z mapy istnieją na gałęzi.
