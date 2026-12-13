@@ -14,7 +14,8 @@ const HELP = `Skan glitchy wybranych kafli (ADR-0114 E4): wczytuje kafle celu, i
 (CONTENT_REACH), 8 sąsiadów i kafle dzielnic z kuracją, porównuje z bazą tylko klucze celu.
 Użycie: pnpm scan:tiles <kafel|dzielnica>... [-- <argumenty vitest, np. -t rodzaj>]
   np. pnpm scan:tiles nabrzeze      pnpm scan:tiles 9_0 10_0
-  GLITCH_BASELINE=accept|update działa jak w pełnym skanie, ale pisze tylko klucze kafli celu.
+Wejście: kafel to id z packages/app/public/map/index.json (np. 9_0), dzielnica to przedrostek
+  id chunków (np. nabrzeze); GLITCH_BASELINE=accept|update pisze tylko klucze kafli celu.
 Wyjście: jedna linia o kaflach, potem wynik Vitesta; raport reports/glitch-scan.json z polem
   „tiles”, więc pnpm scan:diff origin/main report porównuje tylko kafle celu.
   Klucze bez kafla („poza”, „? …”) sprawdza tylko pełny skan.
