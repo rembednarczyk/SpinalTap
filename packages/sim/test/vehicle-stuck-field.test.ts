@@ -78,3 +78,34 @@ describe("a driven car on a field of blocks with no spot within its turn's reach
     expect(Math.max(...runs.map((r) => r.jump)), told).toBeLessThanOrEqual(0.05);
   });
 });
+
+/**
+ * `model` on ground rising 15% along z (`blocks`: with the 1.5 m field's 0.35 m blocks on it, its wheels
+ * hanging in the gaps, so no hold of a car set down on its wheels keeps it, `setDown`), on its wheels or
+ * its roof, its turns given up (two that left it lying, as a saved game may hold them) and its driver at
+ * `input` for 2.5 s, less than its wait: how far it moved (m, level).
+ */
+const onTheSlope = (model: VehicleModel, roof: boolean, blocks: boolean, input: DriveInput): number => {
+  const cell = (v: number): boolean => Math.abs((((v % 1.5) + 1.5) % 1.5) - 0.75) < 0.2;
+  const g: CarGround = { heightAt: (x, z) => 0.15 * z + (blocks && cell(x) && cell(z) ? 0.35 : 0) };
+  const car = newCar(model, 0, roof ? 1.5 : 0.35, 0, 0);
+  if (roof) car.q = { w: 0, x: 0, y: 0, z: 1 };
+  for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
+  // Settled first, its driver's hands off the pedals, then given up.
+  for (let i = 0; i < 60; i++) driveCar(car, { throttle: 0, brake: 0, steer: 0, handbrake: false }, g, DT);
+  car.rightings = { n: 2, stood: 0 };
+  const from = { ...car.pos };
+  for (let i = 0; i < 150; i++) driveCar(car, input, g, DT);
+  return Math.hypot(car.pos.x - from.x, car.pos.z - from.z);
+};
+
+describe("a car that gave up its turns back on a 15% slope (G-1267)", () => {
+  const HANDS_OFF: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: false };
+  // Its floor's scrape holds it on the slope (0.15 under `SCRAPE` 0.5): unscraped, it slid down it.
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s beached on blocks with its driver's hands off the pedals does not slide down on its floor", (model) => {
+    expect(onTheSlope(model, false, true, HANDS_OFF)).toBeLessThan(0.1);
+  });
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s on its roof with its driver at the throttle does not slide down on its roof", (model) => {
+    expect(onTheSlope(model, true, false, { ...HANDS_OFF, throttle: 0.6 })).toBeLessThan(0.1);
+  });
+});
