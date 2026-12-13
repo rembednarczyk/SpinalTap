@@ -71,8 +71,8 @@
     {
       "nazwa": "engage bez trzymania",
       "plik": "packages/sim/src/systems/police-call-system.ts",
-      "tekst": "if (u.stage !== \"engage\" || !tessenHunts(heat)) u.left -= dt;",
-      "zamiana": "if (u.stage !== \"engage\" || !tessenHunts(heat) || dt > 0) u.left -= dt;",
+      "tekst": "if (u.stage !== \"engage\" || !tessenHunts(heat) || !keptOnHunt(ctx.session.police, u, heat)) u.left -= dt;",
+      "zamiana": "if (dt > 0) u.left -= dt;",
       "oczekiwanie": "pada"
     },
     {
