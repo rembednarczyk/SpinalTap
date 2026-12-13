@@ -162,6 +162,24 @@ describe("a car driven nose first into the face of a step of the ground (G-1235,
   ] as const)("a %s into a 2 m step at %f m/s, %f rad askew, leans its roof no more than 5 cm into its face (G-1266)", (model, speed, yaw) => {
     expect(intoFace(model, 2, speed, yaw)).toBeLessThanOrEqual(0.05);
   });
+
+  // A deck over the road is ground seen from within 0.5 m under it (`driveHeightAt`, a kerb's step): asked from
+  // its own height, the roof of a car under a deck 0.2 m over it took the deck for ground and stopped at its edge.
+  it.each(["sedan", "van"] as const)("a %s drives under a deck 0.2 m over its roof, neither stopped nor lifted (G-1266)", (model) => {
+    const spec = vehicleSpec(model);
+    const deck = restHeight(spec) + 2 * spec.half.y - spec.comHeight + 0.2;
+    const g: CarGround = { heightAt: (_x, z, from = Infinity) => (z > 5 && z < 40 && deck <= from + 0.5 ? deck : 0) };
+    const car = newCar(model, 0, 0, -5, 0);
+    for (const w of car.wheels) {
+      w.compression = staticSag(spec);
+      w.omega = 8 / spec.wheelRadius;
+    }
+    car.vel = v3(0, 0, 8);
+    let high = -Infinity;
+    for (let i = 0; i < 60 * 4; i++, high = Math.max(high, car.pos.y)) driveCar(car, { ...AT, throttle: 0.2 }, g, DT);
+    expect(car.pos.z).toBeGreaterThan(30);
+    expect(high).toBeLessThan(restHeight(spec) + 0.05);
+  });
 });
 
 describe("a pair of points, one coming into the ground, the other leaving it (ADR-0120 D5)", () => {

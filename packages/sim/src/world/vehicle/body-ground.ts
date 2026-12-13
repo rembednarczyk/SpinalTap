@@ -3,7 +3,7 @@ import { DRIVE_OVER, type MovingBody, restHeight } from "./body";
 import { type Contact, answer, opposed, pushOut, solve } from "./contact";
 import { type Quat, type V3, add, cross, dot, length, normalize, pointAt, scale, sub, toBody, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
-import type { CarGround } from "./car-ground";
+import { type CarGround, seenLower } from "./car-ground";
 
 /*
  * The body against the ground (G-1158). The wheels' rays (`suspension.ts`) carry the car up what they
@@ -443,13 +443,14 @@ const freed = (slide: V3, along: V3 | null, n: V3): V3 => {
 export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h: number, along: V3 | null = null): void => {
   const body = answer(car, spec);
   const frame = frameOf(car.model, spec);
-  // The roof whatever the pose (G-1266): upright, pitched nose down at a step's face, it leant 0.1-0.3 m into it.
+  // The ground the level read now sees: the roof's of an upright car from its floor's height (`seenLower`).
+  let seen = g;
   const under = (local: V3, margin: number): Contact | null => {
     const r = toWorld(car.q, local);
     const p = add(car.pos, r);
-    const h = g.heightAt(p.x, p.z, p.y);
+    const h = seen.heightAt(p.x, p.z, p.y);
     if (h + margin <= p.y) return null;
-    const way = wayOut(g, p, h, { pos: car.pos, q: car.q, local, half: spec.half });
+    const way = wayOut(seen, p, h, { pos: car.pos, q: car.q, local, half: spec.half });
     return way && { r, n: way.n, depth: way.depth };
   };
   // Each point's slide along the ground, `SCRAPE` of its push out at most, the two solved together.
@@ -466,20 +467,19 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h
   };
   // A point of the body in the world (`pointAt`), written over by each read: these reads keep none.
   const at = v3(0, 0, 0);
-  // Is a point of the body over the ground under it, as it lies now (`under` with no margin gives none)?
-  const clear = (local: V3): boolean => {
-    const p = pointAt(car.pos, car.q, local, at);
-    return g.heightAt(p.x, p.z, p.y) <= p.y;
-  };
   // How deep (m, up) a point of the body is in the ground under it, as it lies now.
   const deep = (local: V3): number => {
     const p = pointAt(car.pos, car.q, local, at);
-    return g.heightAt(p.x, p.z, p.y) - p.y;
+    return seen.heightAt(p.x, p.z, p.y) - p.y;
   };
-  const side = spec.half.x;
+  // Is a point of the body over the ground under it, as it lies now (`under` with no margin gives none)?
+  const clear = (local: V3): boolean => deep(local) <= 0;
+  const [side, up] = [spec.half.x, toWorld(car.q, v3(0, 1, 0)).y];
+  // The roof whatever the pose (G-1266): upright, pitched nose down at a step's face, it leant 0.1-0.3 m into it.
   for (const level of [frame.floor, frame.roof]) {
+    seen = level === frame.roof && up >= UPRIGHT ? seenLower(g, (frame.y[1] - frame.y[0]) * up) : g;
     const ends = level.rows.slice(0, 3).map((j) => level.zs[j]);
-    for (const group of meeting(car, level, g)) {
+    for (const group of meeting(car, level, seen)) {
       // Most groups are clear of the ground: told so before any contact is made for them.
       if (group.every(clear)) continue;
       const { y, z } = group[0]!;
@@ -491,7 +491,7 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h
       const first = group.map((p) => under(p, 0));
       if (!first.some((c) => c)) continue;
       const found = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
-      const contacts = opposed(body, found) ? (alongFace(car, g, found) ?? found) : found;
+      const contacts = opposed(body, found) ? (alongFace(car, seen, found) ?? found) : found;
       const jn = pushOut(car, spec, contacts, h);
       scrape(contacts, jn);
     }

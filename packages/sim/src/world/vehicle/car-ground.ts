@@ -30,3 +30,17 @@ export interface CarGround {
 
 /** A wall's edge by a point (`CarGround.wallBy`). */
 export type WallEdge = { along: { x: number; z: number }; out: { x: number; z: number }; gap: number };
+
+/**
+ * `g` seen from `drop` m lower (G-1266): an upright car's roof asks the ground as its floor under it does, so a
+ * deck over the car (a terrace over a car park, a viaduct) is no ground of its roof's, as of its wheels', while a
+ * step of the terrain (seen from any height) still is.
+ */
+export const seenLower = (g: CarGround, drop: number): CarGround => {
+  if (drop <= 0) return g;
+  const { highestIn } = g;
+  return {
+    heightAt: (x, z, from = Infinity) => g.heightAt(x, z, from - drop),
+    ...(highestIn && { highestIn: (x0, z0, x1, z1, from, need) => highestIn.call(g, x0, z0, x1, z1, from - drop, need) }),
+  };
+};
