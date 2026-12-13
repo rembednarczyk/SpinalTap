@@ -1,18 +1,11 @@
-import type { EntityId } from "@seki/core";
+import { CORPSE_FAR, CORPSE_IN_VIEW_SECONDS, CORPSE_LOCAL, CORPSE_LOCAL_RADIUS, CORPSE_SEEN_MAX, type EntityId, type Vec3 } from "@seki/core";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
 
 /**
- * The interim cap on corpses (ADR-0119 §3, stage E1): every death leaves a body (`death-system`),
- * and until stage E2 removes them by distance, chunk and fight, no more than this many lie at once,
- * in the world and asleep with their chunks together. The same number as the bags' cap
- * (`MAX_LOOT_CONTAINERS`) and ADR-0075 §5's bodies: no new number comes in.
- */
-export const CORPSE_CAP_INTERIM = 12;
-
-/**
  * A corpse in the queue: when it died (`death.tick`, 0 for one of an older save, ADR-0119 §4),
- * its id for a tie (the older first) and how it leaves: from the world, or forgotten asleep.
+ * its id for a tie (the older first) and how it leaves: from the world, or forgotten asleep
+ * (one of a save from before stage E2, when corpses still slept with their chunks).
  */
 interface Queued {
   readonly tick: number;
@@ -22,8 +15,8 @@ interface Queued {
 }
 
 /**
- * The corpses the cap counts: dead (`downed.dead`), not on her shoulder and not in a hiding place
- * (the exceptions of stage E5 come in there too), in the world and asleep.
+ * The corpses the rules count: dead (`downed.dead`), not on her shoulder and not in a hiding place
+ * (the exceptions of stage E5 come in there too), in the world and asleep, the oldest first.
  */
 const queue = (ctx: SimContext): Queued[] => {
   const out: Queued[] = [];
@@ -38,25 +31,94 @@ const queue = (ctx: SimContext): Queued[] => {
     if (!d?.dead || d.carried || d.hidden) continue;
     out.push({ tick: d.death?.tick ?? 0, id: ctx.streamer.entityIds.idOf(s.key, flags) ?? Number.MAX_SAFE_INTEGER, key: s.key, world: null });
   }
-  return out;
+  return out.sort((a, b) => a.tick - b.tick || a.id - b.id || a.key.localeCompare(b.key));
 };
 
+/** What the rules ask of the scene: where she is (null without her) and whether she sees a point (`inPlayerView`). */
+export interface CorpseSight {
+  readonly player: Vec3 | null;
+  readonly sees: (p: Vec3) => boolean;
+}
+
+const flat = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.z - b.z);
+
 /**
- * Keeps at most `CORPSE_CAP_INTERIM` corpses (ADR-0119 §3, E1), called by the death system once
- * its new corpses lie: past the cap the oldest go first by `death.tick`, the older id on a tie,
- * at once and in sight or not (E2 waits for them to be out of sight). One in the world leaves it;
- * one asleep is forgotten (`sleepers.forget`). Its `dead:<key>` stays, so it does not come back.
+ * One step of clearing (ADR-0119 §3, E2): the corpses gone this step, and whether each is in
+ * sight, asked once a step and only of those the rules weigh (a ray each).
+ */
+class Clearing {
+  readonly gone = new Set<Queued>();
+  private readonly seen = new Map<Queued, boolean>();
+
+  constructor(
+    private readonly ctx: SimContext,
+    private readonly sight: CorpseSight,
+  ) {}
+
+  /** In sight: one in the world she sees; one asleep never is. */
+  inSight(c: Queued): boolean {
+    if (!c.world || !this.sight.player) return false;
+    let s = this.seen.get(c);
+    if (s === undefined) {
+      s = this.sight.sees(c.world.position);
+      this.seen.set(c, s);
+    }
+    return s;
+  }
+
+  drop(c: Queued): void {
+    this.gone.add(c);
+    if (c.world) this.ctx.world.remove(c.world);
+    else this.ctx.streamer.sleepers.forget(c.key);
+  }
+
+  /**
+   * Keeps at most `limit` of `group` (the oldest first): past it the oldest out of sight goes; with
+   * every one in sight, the oldest goes once the limit has been over for `CORPSE_IN_VIEW_SECONDS`.
+   * No timer is kept (nor saved): with n over the limit k, the limit has been over at least since
+   * the (k+1)-th oldest died, as no corpse comes back.
+   */
+  evict(group: readonly Queued[], limit: number): void {
+    let left = group.filter((c) => !this.gone.has(c));
+    const wait = Math.round(CORPSE_IN_VIEW_SECONDS / this.ctx.dt);
+    while (left.length > limit) {
+      const out = left.find((c) => !this.inSight(c)) ?? (this.ctx.tick - left[limit]!.tick >= wait ? left[0] : undefined);
+      if (!out) return;
+      this.drop(out);
+      left = left.filter((c) => c !== out);
+    }
+  }
+}
+
+/**
+ * Clears corpses away (ADR-0119 §3, stage E2), every step, by the rules in their order: far from
+ * her (`CORPSE_FAR`) and out of sight, or past `CORPSE_SEEN_MAX`; at most `CORPSE_LOCAL` within
+ * `CORPSE_LOCAL_RADIUS` of each; at most `pool` in the world. Past a limit the oldest out of sight
+ * goes; in sight only after a minute over it. One in the world leaves it (the renderer lets it sink,
+ * ADR-0119 §4); one asleep is forgotten. Its `dead:<key>` stays, so it does not come back.
  *
  * The pattern is an Object Pool that, full, evicts the oldest (Nystrom, "Game Programming
- * Patterns", "Object Pool"), FIFO by the tick of death, as `addContainer` does with bags. Unlike
- * that pool it reclaims no memory: it is a budget of entities, the ECS makes and drops them.
+ * Patterns", "Object Pool"), FIFO by the tick of death, as `addContainer` does with bags; unlike
+ * it, only one out of sight, and it reclaims no memory: it is a budget of entities.
  */
-export const capCorpses = (ctx: SimContext): void => {
+export const clearCorpses = (ctx: SimContext, sight: CorpseSight, pool: number): void => {
   const all = queue(ctx);
-  if (all.length <= CORPSE_CAP_INTERIM) return;
-  all.sort((a, b) => a.tick - b.tick || a.id - b.id || a.key.localeCompare(b.key));
-  for (const c of all.slice(0, all.length - CORPSE_CAP_INTERIM)) {
-    if (c.world) ctx.world.remove(c.world);
-    else ctx.streamer.sleepers.forget(c.key);
+  if (all.length === 0) return;
+  const step = new Clearing(ctx, sight);
+  const her = sight.player;
+  if (her) {
+    for (const c of all) {
+      if (!c.world) continue;
+      const d = flat(c.world.position, her);
+      if (d > CORPSE_FAR && (d > CORPSE_SEEN_MAX || !step.inSight(c))) step.drop(c);
+    }
   }
+  const lying = all.filter((c) => c.world && !step.gone.has(c));
+  for (const c of lying) {
+    if (step.gone.has(c)) continue;
+    const at = c.world!.position;
+    const round = lying.filter((o) => !step.gone.has(o) && flat(o.world!.position, at) <= CORPSE_LOCAL_RADIUS);
+    if (round.length > CORPSE_LOCAL) step.evict(round, CORPSE_LOCAL);
+  }
+  step.evict(all, pool);
 };

@@ -9,6 +9,13 @@ import { deathPosed, poseDeathFromClip } from "./clips/death-clips";
 const RAGDOLL_HOLD = 8;
 
 /**
+ * A corpse the simulation cleared away (ADR-0119 §3, E2) sinks into the ground this long, at
+ * `SINK_SPEED` m/s, before it goes: as the bodies sank before E0 (`deathSink`, 0.6 m).
+ */
+export const CORPSE_SINK_SECONDS = 1.2;
+const SINK_SPEED = 0.5;
+
+/**
  * Characters playing their death fall, a part behind `CharacterViews`. After the simulation
  * removed one, a rig whose fall ended, or every one on `clear`, goes to `dispose`. One killed on a
  * car's throw (ADR-0118) has no fall: its ragdoll (`hold`, stage 2) runs on to its rest and lies
@@ -18,6 +25,7 @@ const RAGDOLL_HOLD = 8;
  * ragdoll plays to its end and the rig then holds that last pose, unanimated, for as long as the
  * view is there (hold last frame); nothing sinks and nothing is disposed here. A view made dead
  * (a load, a chunk back) is not one of these: it lies in the knockout's pose off the walls (G-458).
+ * Once the simulation clears a corpse away (E2), its rig sinks into the ground and then goes.
  */
 export class CharacterDeaths {
   private readonly dying: CharacterRig[] = [];
@@ -25,6 +33,8 @@ export class CharacterDeaths {
   private readonly lying = new WeakSet<CharacterRig>();
   /** Bodies kept in their views, and whether each lies still in its last pose yet. */
   private readonly kept = new Map<CharacterRig, boolean>();
+  /** Corpses cleared away, sinking, and for how long yet (s). */
+  private readonly sinking = new Map<CharacterRig, number>();
 
   /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none); `asleep`: its ragdoll lies still. */
   constructor(
@@ -56,6 +66,11 @@ export class CharacterDeaths {
     this.kept.set(rig, false);
   }
 
+  /** A corpse the simulation cleared away (ADR-0119 E2): it sinks in the pose it lies in, then goes. */
+  sink(rig: CharacterRig): void {
+    this.sinking.set(rig, CORPSE_SINK_SECONDS);
+  }
+
   /** The rig is a body this part poses (falling or held) while its view stays. */
   holds(rig: CharacterRig): boolean {
     return this.kept.has(rig);
@@ -71,6 +86,11 @@ export class CharacterDeaths {
 
   /** Plays the falls; the finished ones of the removed go, the kept ones come to rest. */
   update(dt: number): void {
+    for (const [rig, left] of this.sinking) {
+      rig.root.position.y -= SINK_SPEED * Math.min(dt, left);
+      if (left > dt) this.sinking.set(rig, left - dt);
+      else this.gone(rig);
+    }
     for (const [rig, still] of this.kept) {
       if (still) continue;
       const ragdoll = this.play(rig, dt, false);
@@ -87,9 +107,15 @@ export class CharacterDeaths {
     }
   }
 
-  /** Every falling rig of the removed goes at once. */
+  /** Every falling and sinking rig of the removed goes at once. */
   clear(): void {
     for (const rig of this.dying.splice(0)) this.dispose(rig);
+    for (const rig of [...this.sinking.keys()]) this.gone(rig);
+  }
+
+  private gone(rig: CharacterRig): void {
+    this.sinking.delete(rig);
+    this.dispose(rig);
   }
 
   /** One frame of the death: on the ragdoll (true) or the clip of the way the last hit came (ADR-0090); `sink` past the linger. */
