@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TERRITORIES } from "@seki/core";
 import { TERRITORY_ACTORS, TERRITORY_GROUPS, chunkAt, inBuilding, nearestWall } from "../src";
+import { isPresent } from "../src/content/builders";
 import { LUBLIN_CHUNKS } from "../src/content/lublin";
 import { onRoad } from "../src/content/lublin/roads";
 
@@ -58,8 +59,10 @@ describe("the gangs' groups in the city (ADR-0091 stage 4)", () => {
     expect(nearestOf(ruska.core.x, ruska.core.z, (b) => /Getto/.test(b.name ?? ""))).toBeGreaterThanOrEqual(100);
   });
 
-  it("brings the car wash's yard back to the gang only after the prologue", () => {
+  it("brings the car wash's yard back to the gang only after the prologue: the courier dead or held down (13.12)", () => {
     const yard = TERRITORY_ACTORS.filter((a) => a.kind === "ganger" && a.territory === "car-wash-yard");
-    expect(yard.map((a) => a.when)).toEqual(yard.map(() => ({ all: ["dead:courier"] })));
+    expect(yard.map((a) => a.when)).toEqual(yard.map(() => ({ any: ["dead:courier", "down:courier"] })));
+    const when = yard[0]!.when;
+    expect([[], ["dead:courier"], ["down:courier"], ["killed:hebi_courier"]].map((f) => isPresent(when, f))).toEqual([false, true, true, false]);
   });
 });

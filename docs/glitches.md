@@ -3015,34 +3015,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: ciało na skrzyni 1 m wystające 0,5 m poza nią: auto obok skrzyni nie dostaje ciosu
 
-### G-1211 Po zapisie i wczytaniu w trakcie wezwania policji radiowozy po 120 krokach stoją gdzie indziej niż w grze ciągłej
-- Ważność: S3 · Zasięg: zapis i wczytanie w trakcie wezwania policji daleko od gracza
-- Opis: Z weryfikacji #1564 (v1564, sonda w scratchpadzie v1564/): 3 gry z wezwaniem policji daleko od gracza, zapis i wczytanie w trakcie wezwania, po 120 krokach pozycje radiowozów różne od gry bez zapisu (ziarna 3 i 404). Tak samo na main 7ebe7bd8, więc sprzed B3c5c4. Nie wiadomo, czy to zamierzone (np. radiowóz poza zasięgiem odtwarzany z planu); determinizm zapisu wymaga równości.
-- Status: w PR (feat/adr0116-5b-zapis-zaloga, ADR-0116 etap 5b, v59); wcześniej: odłożone do etapu 5b ADR-0116 (zapis session.police i załogi, wersja zapisu v59, migracja; g1211 10.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: wezwanie policji daleko od gracza, zapis i wczytanie w kroku wezwania: hash jednostek i pozycje radiowozów po 120 i 600 krokach równe grze ciągłej, ziarna 3, 404 i trzecie
-- Przyczyna (g1211, 10.12): pozycje radiowozów różnią się przez ruch uliczny poza zapisem (ADR-0050; tak samo bez wezwania, ziarna 3 i 404; stateHash równy), a jednostka w akcji ginie po wczytaniu, bo session.police nie jest zapisywane (ADR-0116, odstępstwo etapu 5a odłożone do 5b). Wstrzyknięcie session.police po wczytaniu daje 0 różnic jednostek w 600 krokach (ziarna 3, 17, 404). Część o ruchu ulicznym zamierzona; test przyjęcia zawężony do session.police i encji police po 120 i 600 krokach, bez radiowozów z rozkładu. Poboczne: zapis po teleportPlayer przed pierwszym krokiem (ziarno 17) daje inny stateHash przez 210 kroków, niezbadane.
-- p5b (13.12): session.police w zapisie v59 (etap, droga z A*, postęp, liczniki, bryła radiowozu, klucze załogi), migracja 58->59 z pustą listą. Test przyjęcia sim/test/police-save: wezwanie daleko (bez ciała) i 20 m od gracza (z ciałem i załogą), zapis po 1 s respond i w engage: police i stany załogi po 120 i 600 krokach równe grze ciągłej, ziarna 3, 404, 17 (ruch wyłączony, ADR-0050); pnpm dowod: pada na origin/main 5e45a57b, przechodzi na gałęzi. Złoty hash determinism zmienia się tylko przez numer wersji (8bf0ead5 -> 1d4e735c; z wersją 58 na gałęzi 8bf0ead5), czeka na decyzję użytkownika.
-- p5b (13.12): złoty hash determinism zmieniony na 1d4e735c decyzją użytkownika 13.12 (sama wersja v59; po scaleniu main z wersją 58 nadal 8bf0ead5).
-
-### G-1221 Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu dostaje czołowe ciosy
-- Ważność: S4 · Zasięg: rzuty ok. 90-100 km/h na wylocie rampy P-1 w Alchemii
-- Opis: Z v1580: spód przykrycia rampy P-1 to segmenty schodzące po 0,3 m co 2 m, więc lot wzdłuż pochyłego stropu uderza czołowo w kolejne progi (do 17,9 m/s) zamiast muśnięcia. Zgodne z bryłami, ale groźniejsze niż pochyły strop.
-- Status: w PR #1634; wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzut 90 km/h wzdłuż rampy P-1: brak czołowego uderzenia w próg przykrycia ponad 5 m/s
-- Przyczyna: stopnie przykrycia co 2 m po 0,33 m, wall() liczył czoło stopnia jak ścianę (do 26,3 m/s). Poprawka (#1634): stopnie co 0,5 m (0,08 m) i krawędź wewnętrzna stropu w torze (DUCK 0,1 m, normalna spadku stopni); granicę DUCK pilnuje test w strike-solid-top (lico od strony nieba i stopień 0,2 m zostają ścianą). Sonda wylotu 3900 rzutów: czoło > 5 m/s 370 -> 0, ryzyko w górę 0, w dół 362.
-- k1634 kurator: NIE PRZYJĘTE za szwy ścian rampy. Geometria zgodna (prześwit 2,2 m pod każdym stopniem, belka i słup spójne, przykrycie gruntem lepsze), orto:diff 0, scan:diff 4809 -> 4809, rooms:write bez zmian. Ściany rampy dzielone co 0,5 m razem ze stopniami: zrzut wylotu pokazuje 26 zamiast 6 jasnych przerywanych szwów pionowych na każdej ścianie (styki współpłaszczyznowych brył). Do poprawy: ściany rampy w modułach 2 m jak na main (wierzch z najwyższego stopnia modułu) albo inny podział bez nowych styków na licu; zrzut przed i po.
-- k1634 poprawka (7726407e): ściany rampy pod przykryciem z powrotem w modułach 2 m jak na main (wierzch z najwyższego stopnia modułu), płyty stopni nadal co 0,5 m; zrzut wylotu (414; 8) przed i po: tyle samo szwów na ścianach co na main; test alchemia-parking pada na 6a5984ba, przechodzi po; scan:diff 4809 -> 4809.
-
-### G-1222 Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu nie bierze sąsiednich brył
-- Ważność: S4 · Zasięg: wąskie progi i paski brył na ulicy, poza sklepieniami (niezmierzone)
-- Opis: Z G-1213 runda 2 (#1580): w sklepieniu foothold strikeWorld.floor bierze bryły w promieniu 1 m (BESIDE), poza sklepieniami dalej tylko bryły nad punktem, więc ciało na progu 0,25 m spada na teren tuż pod nim; ruch pieszych uznaje taki próg.
-- Status: w PR (fix/g1222-prog-poza-sklepieniem, 8b3ec527); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: rzut na próg 0,25 m z podestem obok poza sklepieniem: spoczynek na progu albo podeście, nie na terenie pod nimi
-- Odtwarza się na main 6b4e0174 (po G-1215, G-1216 i G-1219): próg 0,25 m między podestami 0,6 m nad ziemią, poza sklepieniem; strikeWorld.floor nad progiem daje ziemię (warunek stopy widzi poza sklepieniami tylko bryły nad punktem), ciało w ślizgu wpada w próg na ziemię i dostaje cios z wypchnięcia (1,4-9,7 m/s): 110/900 rzutów układu syntetycznego. Naprawione w 8b3ec527: warunki stopy i leżącego pytają o bryły w promieniu BESIDE 1 m także poza sklepieniami (najpierw bryły nad punktem, potem leniwie promień; wzorzec FindFloor i perch z Unreal CharacterMovementComponent, faza szeroka Ericson RTCD 7.1); 110 -> 0. Sondy Alchemii r1 i r2, rampy P-1, W-3, Zamku i Shinsekai A: 0 zmian; rzuty celowane przy 8 wąskich wierzchach: zmiany tylko przy krawężniku Zamku (48/1080, suma ciosów 1255,6 -> 1247,1, ryzyko od -1,47 do +1,56 pp). Złoty hash bez zmian.
-
 ### G-1224 Ragdoll bierze wyrzut z ostatniego ciosu części auta zamiast z launchT, więc obrót w locie zaczyna się za wcześnie
 - Ważność: S4 · Zasięg: rzuty z niesieniem skróconym przez ścianę (#1586), obrót ok. 0,1-0,3 s za wcześnie
 - Opis: Z v1586: packages/engine/src/renderer/ragdoll/drive.ts:138 (launchOf) wyznacza wyrzut z ostatniego ciosu części auta, a od #1586 niesienie przyciśnięte do ściany kończy się wcześniej niż ostatni cios; kosmetyka obrotu w locie.
@@ -3076,20 +3048,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Z G-1222: atTheWheel(5) z sedanem 30 km/h po potrąceniu pieszego, zapis 12 kroków po kontakcie: hash po wczytaniu równy, auto gracza rozjeżdża się od 32. kroku (1e-6 m, potem więcej); tak samo na main 6b4e0174.
 - Z G-1267 r2 (13.12): poza punktem styku (w.contact) poza zapisem jest też obciążenie koła (w.load). Na polu bloczków 0,3 m co 1,2 m wczytanie rozjeżdża tor także na main: 6/107 zapisów, do 5,27 m. Na G-1267 r2 27/107 rozjazdów, wszystkie od w.contact: z kopią w.contact 0/107 (pełzanie czyta obciążenia po sprężynach podkroku, nie z kroku wcześniej).
 - v1699b (weryfikator G-1267, 13.12): rozjazd po wczytaniu na polu bloczków 0,3 m urósł po G-1267 z 1,62 do 2,93 m (keptContact, 27/108 cięć); na main tam, gdzie auta jadą (pole 0,12), do 5,27 m.
-
-### G-1235 Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce 0,6 m przy 20-25 m/s
-- Ważność: S3 · Zasięg: sedan, taxi, van, delivery, datsun w niecce 0,6 x 6-8 m; sonda 1440 z 9 ziarnami: 8 przebiegów na main, 25 po G-1230
-- Opis: Po G-1230 (#1605) część przewrotek przez maskę (120 -> 10 przy 9 ziarnach) zamienia się w przechył na bok; sedan 0,6x6@20 przewraca się w 5 z 9 ziaren (na main 2), van i delivery 0,6x7@25 nowe. Lustrzane starty w niecce rozjeżdżają się o więcej niż 0,4: 1 -> 4 pary. Weryfikator v1605.
-- Status: w PR (12.12: E4 na E2, gałąź fix/g1235-miekki-kontakt-r2; test przyjęcia przechodzi); wcześniej: w naprawie (12.12: E4 wstrzymane do E2 ADR-0120, blokada G-1256 i próg podłogi E1; kopia fix/g1235-miekki-kontakt aa9d1840); wcześniej: w naprawie (12.12: E4 ADR-0120 przed E1, gałąź fix/g1235-miekki-kontakt); wcześniej: przyczyna ustalona (samotny narożnik w kontakcie nadwozia, g1235 12.12), czeka na decyzję o kontakcie nadwozia; wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: sonda 1440 z 9 ziarnami: przewrotki na bok w rodzinie niecki nie więcej niż na main przed G-1230 (8)
-- Po G-1232 (docisk na środku osi, gałąź fix/g1232-przechyl-symetria): sonda 1440 x 9 ziaren, przewrotki na bok niecka 28 -> 26, rów 142 -> 134, pary lustrzane z różnicą przechyłu > 0,4: 41 -> 0. Resztkowa asymetria lustra w niecce 0,6x7@20 bez skrętu: sedan, hatchback, taxi do 1,6e-3 po 2 s (na płaskim i terenie symetrycznym w x 1e-15), źródło w kontakcie nadwozia albo trzymaniu punktu styku.
-- g1235 (12.12, pomiar na main c181d77d, po G-1232): test przyjęcia nadal pada, sonda 1440 x 9 ziaren: przewrotki na bok niecka 26 (próg 8), rów 134, przez maskę rów 16. Wszystkie przewrotki na bok w niecce i rowie są z ziaren z lekko niesymetrycznym startem (0,007-0,021 m, 0,011-0,02 rad, bez skrętu), ziarno prosto ani razu: wszystkie to glitch, żadna nie jest fizycznie uzasadniona. Próg 8 (main przed G-1230) też liczył tylko takie przewrotki; proponowany test: niecka 0 na bok i 0 przez maskę, rów nie więcej niż main (134 na bok, 16 przez maskę). Przyczyna (sonda śladu, 26 z 26 przypadków niecki): kontakt nadwozia z ziemią (groundContacts, body-ground.ts). Auto po wyskoku uderza narożnikiem zderzaka albo progu w przeciwległy brzeg; narożnik z wyprzedzeniem 1-4 cm dotyka sam, jego lustro jest ok. 1 cm nad gruntem (ponad SLOP 5 mm), więc impuls jednego punktu bez odbicia zatrzymuje narożnik i daje skok prędkości przechyłu 1,0-1,9 rad/s w jednym podkroku (suma z kontaktów samotnych 1,0-3,1 rad/s na przebieg, z ogranicznika zawieszenia 0,01). Próby bez commitu: SLOP 0,02 m: niecka 10, rów przez maskę 16 -> 30; SLOP 0,05 m: niecka 0, przez maskę 40; kontakt spekulacyjny lustra (margines prędkość x 1/240 albo 1/60 s): niecka 18, rów na bok 132 albo 110. Poprawka dotyczy kontaktu nadwozia, więc bez kodu, czeka na decyzję (razem z G-1209 r2, highCentred). Resztkowa asymetria lustra (do 1,6e-3) ma inne źródło: kolejność kół w bottomOut (suspension.ts); jej usunięcie nie zmienia liczby przewrotek (26 -> 26).
-- v1641: wzrost przewrotek przez maskę po G-1232 (11 -> 16) to jedna grupa, rów 0,6x8@25 sedan, ziarna 1, 2, 5, 6; start prosto przewracał się przez maskę już na main, lekko odchylone starty ratowała dotąd asymetria docisku. Przewrotki razem 181 -> 176.
-- Po G-1255 (fix/odboj-osi-naraz): resztkowa asymetria lustra usunięta (poniżej 1e-9), przewrotki na bok bez zmian (niecka 26, rów 134), więc przyczyną zostaje samotny narożnik w kontakcie nadwozia.
-- Decyzja użytkownika 12.12 (docs/decyzje.md): poprawka przez miękki kontakt nadwozia (Box2D v3 soft step), sprawdzony sondą obok kontaktu spekulacyjnego, w ADR-ze kontaktu nadwozia razem z G-1254. Nowy test przyjęcia: sonda 1440 x 9 ziaren, niecka 0 przewrotek na bok i 0 przez maskę, rów nie więcej niż na main 215316bb (134 na bok, 16 przez maskę).
-- g1235 r2 (12.12, E4 na E2 6bb0466a): car:probe dip na bok 26 -> 0, przez maskę 0 -> 0; ditch 134 -> 20 i 16 -> 1; mirror, save, ledge bez zmian wyniku, field leżące 0 -> 0, obroty 93 -> 88, podłoga w bloku 0,261 -> 0,295 m. Odstępstwo REST 0,05 m/s opisane w ADR-0120 „Wykonanie E4”. Z E1: test podłogi G-1254 2,2-2,8 cm (próg 2 cm), propozycja progu 3 cm; G-1209 r2 3-4 obroty z E4 i bez niego. Raport: scratchpad g1235-r2-raport.md.
-- g1235 r3 (12.12, po v1668): lico stopnia terenu (normalna bardziej płaska niż 60°) sztywne, bo czołowo koła pchały auto w lico, a dach wchodził w nie 0,12-0,60 m; sonda v1668 nadmiar ponad main 0,561 -> 0 m. Punkt pary odchodzący bez zmiękczenia. car:probe wobec main 3b08a3e0: dip 26 -> 0, ditch 134 -> 16 i 16 -> 1. Test podłogi G-1254 na E1 bez zmian (2,2-2,8 cm). Raport: scratchpad g1235-r3-raport.md.
 
 ### G-1237 Auto na dachu na schodach skośnych do kursu zjeżdża kilka razy wolniej niż ze stoku o tym samym nachyleniu
 - Ważność: S4 · Zasięg: auto na dachu na schodach ponad 26,6 st., kurs skośny do biegu schodów
@@ -3230,37 +3188,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: app (gps, siatka marszu) i dane mapy
 
-### G-1265 Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżdża na nie albo wisi nosem w górę
-- Ważność: S3 · Zasięg: sedan i hatchback, dwie ściany z heightAt 0,6-1,2 m, przejście węższe od auta o 2-20 mm, wjazd prosto
-- Opis: Z v1665 (weryfikacja G-1256, ADR-0120 E2): para przeciwna wychodzi wzdłuż twarzy bryły (alongFace, body-ground.ts:325-332) na głębokość do wierzchu gruntu bez progu WALL 0,5 m, którego wayOut pilnuje dla pojedynczego punktu (body-ground.ts:121). Przy wysokiej ścianie oś rozdzielająca z najmniejszym nachodzeniem biegnie wzdłuż auta (cofnięcie), nie w górę. Sonda: gaz 0,5 bez rozbiegu, d 0,002: sedan i hatchback H 1,2 wiszą nosem w górę (up 0,77-0,80), hatchback H 0,6 na ścianach; gaz 1 z rozbiegiem 14 m: sedan H 1,2 d 0,005 na ścianach (y 1,795). Na main przed E2 ten układ rzucał autem (skok do 1,6 m, na dachu). Zgodne z literą D3: luka w ADR-ze, kandydat do E4 albo poprawki D3 (oś wzdłuż auta albo próg WALL).
-- Status: w PR (fix/g1265-waskie-przejscie); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: sonda szczeliny z v1665: dwie ściany H 0,6 i 1,2 m, d 0,002-0,02, gaz 0,5 i 1: żadne auto na ścianie ani z up < 0,99 po zatrzymaniu
-- Przyczyna i poprawka (607f6378): para przeciwna (opposed, ADR-0120 D3) wychodziła zawsze w górę bryły (alongFace) na głębokość do wierzchu gruntu, bez porównania z innymi osiami, więc przednie narożniki auta w przejściu węższym od niego szły 0,3-0,9 m w górę. Teraz alongFace wybiera oś z najmniejszym nachodzeniem: w górę bryły albo wzdłuż auta (outAlong, do FACE.reach); końce ścian zatrzymują auto jak lico. Sonda szczeliny (sedan, hatchback; ściany 0,6 i 1,2 m; d 2-20 mm; gaz 0,5 i 1 z rozbiegiem 14 m; prosto i skos 5 st., 64 przebiegi): na ścianie albo up < 0,99 na końcu 11 -> 0. Sonda brzegowa (6 modeli, ściany 0,4-2 m, d 2-50 mm, przód i tył, przesunięcie 3 mm, skos; 864): 52 -> 3 (wszystkie przy ścianie 0,4 m, tak samo na main), żadnego nowego. Test vehicle-narrow-gap (32 przebiegi prosto). car:probe all: 0 zmian co do bitu (rodziny nie mają pary przeciwnej z bliższą osią wzdłuż auta). Złoty hash bez zmian. Odstępstwo od litery D3 (oś wzdłuż auta) do wpisania w ADR-0120 przez architekta.
-
 ### G-1266 Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
 - Ważność: S4 · Zasięg: auta przy czołowym albo skośnym uderzeniu w stopień terenu wyższy niż zderzak (2 m), także na main
 - Opis: Z G-1235 r3 (sonda lica v1668): dach i górna bryła stojącego auta nie są punktami kontaktu nadwozia, więc przy uderzeniu czołowym w stopień 2 m (skos albo hatchback prosto) wchodzą w lico na 0,17-0,26 m przez chwilę, na main i po E4. Kandydat do kontaktu górnej bryły z licem w ADR kontaktu nadwozia.
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda lica v1668 (stopień 2 m, v 15-35 m/s, skos 0-0,3): narożniki dachu w licu najwyżej 5 cm
-
-### G-1268 Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
-- Ważność: S4 · Zasięg: auto zrzucone przodem z 1,5-2,5 m na płaski grunt
-- Opis: Znalezisko poboczne rundy 3 E1 ADR-0120 (12.12): auto kończy 4-20 m za punktem startu na płaskim gruncie, także na gałęzi przed rundą 3 (defefdd0). Na main nie sprawdzone. Do zbadania: odbicie po zderzeniu przodem i tarcie po lądowaniu.
-- Status: w PR (gałąź fix/g1268-zrzut-przodem); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: zrzut przodem z 1,5-2,5 m na płaski grunt: przesunięcie najwyżej ok. 1 m (próg do ustalenia przy naprawie)
-- Przyczyna (13.12): tyreForces liczyła obrót koła jednym krokiem na zboczu krzywej przy starym poślizgu (za szczytem 0,1 BCD), a siłę na nadwozie czytała z krzywej przy nowym poślizgu. Tył siadający na kołach przy 3x obciążeniu dostawał 45-59 N·s na podkrok, których obrót wolnego koła nie oddał: auto z kierowcą toczyło się wstecz 1,1-2,4 m/s, 4-19 m. Poprawka (decyzja 13.12, wariant a): wheel-spin.ts rozwiązuje obrót koła wstecz do pierwiastka z siłą przy nowym poślizgu, siła na nadwozie to ta, na którą odpowiedział obrót; przy pełzaniu kontrola trakcji czyta poślizg po kroku (G-1201). Po: bez kierowcy 0,32-0,43 m (było 0,43-1,13), z kierowcą 0,35-0,70 m/s po 2 s, 2,2-4,0 m po 10 s (reszta to toczenie: G-1281). Koszt przyjęty decyzją 13.12: sonda ditch 17 -> 22 przewrotek (przez maskę 1 -> 10; koła w powietrzu G-1279), field najgłębiej 2,54 -> 3,08 cm (kroki > 2 cm 5 -> 5 po zmianie miary od kroku 1).
-
-### G-1271 Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
-- Ważność: S4 · Zasięg: auto dostawcze na dachu w poprzek wału 0,4 m wysokości i 1 m szerokości, także na main
-- Opis: Z #1703 (G-1269, autor i v1703, 13.12): delivery 6/7 przebiegów sondy dachu z dwoma obrotami, tak samo na main (wszystkie modele na main 12/28, po G-1269 6/28). Postawione okrakiem nad wałem siada podłogą na wał po ugięciu sprężyn, przód wisi w powietrzu; mechanizm inny niż G-1269 (rów). Uwaga v1703: car:probe all nie ma rodziny auta na dachu (obrót na koła), więc nie łapie regresji w righting*.
-- Status: w PR (fix/g1271-dach-na-wale); wcześniej: zgłoszone
-- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
-- Test przyjęcia: sonda dachu w poprzek wału 0,4×1 m, 4 modele × 7 położeń × 2 kierunki: najwyżej jeden obrót w każdym przebiegu
-- Przyczyna i poprawka (dcbc5f3d): przy każdym miejscu, gdzie stoi cała podłoga, obrót przemiatał nadwozie przez wał (sweeps), więc szukanie kończyło się bez obrotu czystego; atCap na limicie odczytów brał miejsce z samych rzędów podłogi (wał między rzędami), a koniec szukania (wał 0,8x2) najbliższe miejsce. Sprężyny opuszczały auto podłogą na wał i było obracane drugi raz. Teraz atCap (także na końcu szukania) bierze najpierw miejsce z całą podłogą (floorUnder), potem rzędy, potem najbliższe; obrót przejeżdża nad wałem przez liftOut. Przebiegi z więcej niż jednym obrotem (4 modele x 7 x 2 kierunki w poprzek): wał 0,4x1 13/56 -> 0, 0,3x1 6 -> 0, 0,5x1 18 -> 0, 0,4x0,6 28 -> 0, 0,8x2 21 -> 0; pozostałe grunty sondy v1703 identyczne co do wiersza. Test vehicle-righting-ditch (wał 0,4x1 i 0,8x2, oba kierunki). Nowa rodzina car:probe roof (420 przebiegów): na main 46 z więcej niż jednym obrotem, po 0. Złoty hash bez zmian.
-- CI #1707: test ponad 50% limitu; zawężony (3061255a) do krawędzi, które padały przed poprawkami: wał -0,6/-0,3 kierunek -1 oba wały, rów G-1269 -0,3/0,3/0,6 oba rowy; pełna siatka w car:probe roof. Poboczne z v1707: G-1272..G-1275.
 
 ### G-1272 Drugi wybór atCap (same rzędy podłogi) bez testu i sondy
 - Ważność: S4 · Zasięg: obrót na koła, gdy żadne miejsce nie ma całej podłogi wolnej (pole bloczków G-1209 r2)
@@ -3289,21 +3222,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: wał 0,8x2 w alejce między ścianami, 4 modele: auto stoi na kołach w 14 s, żaden róg w bryle po obrocie
-
-### G-1276 HeldScenery nie zwalnia gruntu o obrysie poniżej 3 punktów po despawn: chunk trzymany na zawsze, z release strona pada po skoku
-- Ważność: S3 · Zasięg: chunki z gruntem o zdegenerowanym obrysie (m.in. stare-miasto-0-1, podzamcze-0-1); przy zwalnianiu kafli skok na nabrzeże kończy się błędem krakowskie-2-1: its tile is not loaded
-- Opis: Znalezione pomiarem w przeglądarce przy B3c8d (13.12), istniało przed tym krokiem: grunt z obrysem poniżej 3 punktów zostawał w HeldScenery po despawn, więc jego chunk liczył się jako trzymany. Naprawione w PR B3c8d (commit 12077e94).
-- Status: w PR (feat/mapa-kafle-b3c8d)
-- Pakiet właściciela: engine
-- Test przyjęcia: lane-wiring.test.ts: despawn chunku z gruntem o obrysie poniżej 3 punktów zwalnia go z HeldScenery
-
-### G-1277 Start gry bez ponowienia ani ekranu błędu, gdy openMapTiles odrzuci: pusta strona
-- Ważność: S3 · Zasięg: przeglądarka, start gry, gdy dowolne żądanie kafli mapy przy rozruchu się nie powiedzie (sieć, serwer, limit czasu)
-- Opis: Z v1706 i v1706b (13.12): await najwyższego poziomu w packages/app/src/boot.ts czeka na openMapTiles (packages/sim/src/content/lublin/tiles.ts:68-73, ok. 41 plików, 4,2 MB); pierwsze odrzucenie zatrzymuje rozruch bez ponowienia i bez komunikatu, gracz widzi pustą stronę. Było przed B3c8d; limit czasu żądania z B3c8d (#1706) dokłada ścieżkę przez wolne łącze. W grze (po starcie) są ponowienia z odstępem i ekran z przyciskiem ponowienia.
-- Status: w PR (fix/g1277-start-ponowienie, bc034a0f); wcześniej: zgłoszone
-- Pakiet właściciela: app (packages/app/src/boot.ts)
-- Test przyjęcia: rozruch z portem, którego pierwsze żądanie pada raz: gra startuje po ponowieniu; port stale niedostępny: ekran błędu z przyciskiem ponowienia zamiast pustej strony
-- Przyczyna: await najwyższego poziomu w packages/app/src/boot.ts brał openMapTiles bez ponowienia, więc pierwsze odrzucenie zatrzymywało moduł wejścia przed załadowaniem gry. Poprawka g1277 (13.12): openAtBoot (boot-start.ts) ponawia po 1 s i 4 s, potem ekran na stronie z przyciskiem ponowienia (boot.failed, boot.retry w katalogach ui, ścieżka @seki/ui/boot-text); testy packages/app/test/boot.test.ts i boot-start.test.ts, mutacje docs/mutacje/g1277.json 8/8.
 
 ### G-1278 LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową pamięcią nie odświeża się, gdy kafel dojdzie
 - Ważność: S4 · Zasięg: drony kanionu na krawędzi pierścienia far, gdy ulica wchodzi w grunt kafla bez jego CONTENT_REACH
@@ -3415,6 +3333,62 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim (packages/sim/test)
 - Test przyjęcia: test przełącza flagi także z any i obejmuje podwórko myjni
+
+### G-1294 police-crew: goalOf zmienia pasażerowi drzwi, więc wsiadający przechodzi na drugą stronę auta
+- Ważność: S3 · Zasięg: radiowóz z załogą w akcji policji (ADR-0116 5b2)
+- Opis: Znalezisko przy 5b2 (13.12): packages/sim/src/world/police-crew.ts:98 goalOf wybiera cel załoganta z drzwi, które zależą od stanu auta (car/parked), więc pasażer zmienia drzwi w trakcie dojścia. Do potwierdzenia sondą.
+- Status: zgłoszone (13.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: pasażer radiowozu idzie do tych samych drzwi od startu do wsiadki, ziarna 3, 404, 17
+
+### G-1295 police: restoreUnit po wczytaniu zapisu ustawia drzwi radiowozu inaczej niż w grze ciągłej, drzwi skaczą
+- Ważność: S3 · Zasięg: wczytanie zapisu w trakcie akcji policji z załogą (v60, 5b2)
+- Opis: Znalezisko 5b2 (13.12): packages/sim/src/world/police-save.ts:60 restoreUnit; drzwi (car.door, car.doorR, linia 89 z crewDoors) nie są zapisywane i po wczytaniu skaczą względem klipu załogi. Do potwierdzenia sondą zapis/wczytanie w środku wsiadania.
+- Status: zgłoszone (13.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: zapis i wczytanie w środku klipu drzwi: kąt drzwi po wczytaniu równy grze ciągłej w tym samym kroku
+
+### G-1296 Radiowóz: drzwi pasażera bez panelu wewnętrznego
+- Ważność: S4 · Zasięg: radiowóz, otwarte drzwi pasażera widziane z bliska lub z wnętrza
+- Opis: Znalezisko 5b2 (13.12): renderer radiowozu (packages/engine/src/renderer) rysuje drzwi pasażera bez wewnętrznego panelu, widać pusty środek.
+- Status: zgłoszone (13.12)
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: otwarte drzwi pasażera radiowozu mają panel wewnętrzny; migawka obejrzana przed commitem
+
+### G-1297 Sceny metra 9 i 25 dostępne tylko po killed:hebi_courier, a kurier może być ogłuszony przed met_fixer
+- Ważność: S1 · Zasięg: wątek Narrative: sceny metra 9 i 25 po ogłuszeniu kuriera Hebi przed spotkaniem z fixerem (po #1718)
+- Opis: Znalezisko z v1718 (13.12): sceny metra 9 i 25 w packages/narrative mają warunek killed:hebi_courier; kurier ogłuszony (nie zabity) przed met_fixer nie ustawia flagi, więc sceny nie odpalają i wątek stoi. Do potwierdzenia przejściem wątku.
+- Status: zgłoszone (13.12)
+- Pakiet właściciela: packages/narrative
+- Test przyjęcia: ścieżka: kurier ogłuszony przed met_fixer, potem metro: sceny 9 i 25 dostępne (warunek także dla stanu ogłuszony)
+
+### G-1298 Kroki: armourLoad zależy od stanu przedmiotu, więc tempo i masa kroku zmieniają się z zużyciem ubrania
+- Ważność: S4 · Zasięg: kroki gracza z pancerną odzieżą (audio i sim)
+- Opis: Znalezisko (13.12): packages/sim/src/presentation/footstep-profile.ts:34 armourLoad liczy garmentArmor(g, zone) z worn, a ta wartość zależy od stanu przedmiotu; masa kroku (mass: 1 + armourLoad) zmienia się z zużyciem. Do rozstrzygnięcia, czy zamierzone.
+- Status: zgłoszone (13.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: ta sama odzież w różnym stanie daje ten sam armourLoad albo test dokumentuje zależność
+
+### G-1299 tools/orkiestracja ci-stan.test.ts:157 niestabilny: oczekuje „po 0 s”, dostaje „po 1 s”
+- Ważność: S3 · Zasięg: test jednostkowy tools/orkiestracja, losowo w CI i lokalnie
+- Opis: tools/orkiestracja/test/ci-stan.test.ts:157 (stop z kodem 4 bez check-runów): wynik zależy od zegara ściennego, na granicy sekundy komunikat ma „po 1 s” zamiast „po 0 s”. Poprawka: zegar wstrzyknięty albo asercja bez liczby sekund.
+- Status: zgłoszone (13.12)
+- Pakiet właściciela: tools
+- Test przyjęcia: test przechodzi 100 razy z rzędu, także z opóźnionym startem na granicy sekundy
+
+### G-1300 Śmierć E2: brak testu uśpionych zwłok ze starego zapisu liczonych do puli; komentarz SimulationOptions.crowd nieaktualny
+- Ważność: S4 · Zasięg: usuwanie zwłok poza kadrem (ADR-0119 E2, PR #1730), po scaleniu #1730
+- Opis: Po scaleniu #1730: brak testu, że uśpione zwłoki wczytane ze starego zapisu liczą się do puli (sleepers.forget; dawny test w packages/sim/test/corpse-cap.test.ts). Komentarz SimulationOptions.crowd w packages/sim/src/simulation.ts:57 ("Never saved, so it changes no outcome") nieaktualny: ustawienie wybiera też pulę zwłok.
+- Status: zgłoszone (13.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: zwłoki uśpione ze starego zapisu wczytane i liczone do puli, forget zwalnia miejsce; komentarz crowd opisuje pulę zwłok
+
+### G-1301 Broń przy śmierci: po wczytaniu kafla leży z prawej także z kabury, ciało w kryjówce zabiera cudzą broń, broń wisi nad krawędzią dachu, broń zrzucona przed modelem zostaje prostopadłościanem
+- Ważność: S3 · Zasięg: po scaleniu #1731/#1730: broń upuszczana przy śmierci (packages/engine)
+- Opis: Po scaleniu #1731/#1730 (kod broni i E2 jest jeszcze w otwartych PR, nie w main). (a) po wczytaniu albo powrocie kafla broń leży z prawej strony ciała także gdy była w kaburze (character-views.ts:401, letGo(rig,true)); (b) ciało w kryjówce (despawn(false)) zabiera broń leżącą gdzie indziej; (c) broń przy krawędzi dachu może wisieć w powietrzu (dropped-weapons.ts groundAt/REACH); (d) broń zrzucona przed doczytaniem modelu zostaje prostopadłościanem, bo remountAll jej nie podmienia.
+- Status: zgłoszone (13.12)
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: cztery sceny (a-d): broń z kabury leży przy kaburze po powrocie kafla; ciało w kryjówce nie zabiera cudzej broni; broń przy krawędzi dachu leży na dachu; po doczytaniu modelu broń ma model
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
