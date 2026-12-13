@@ -36,6 +36,7 @@ export class SessionLoop {
     this.deps.sim().step(frame);
     c.metro.tick(1 / SIM_HZ);
     c.radio.tick(1 / SIM_HZ);
+    c.dialogue.tick(1 / SIM_HZ);
     patchUi(ui, { scanning: screen.inControl && c.hack.scanning(input) });
     this.playPendingRecall();
     this.showEndScreen();
