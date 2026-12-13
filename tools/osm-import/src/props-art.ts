@@ -7,7 +7,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { readDistricts } from "./tile-scope.ts";
+import { DISTRICTS } from "./config.ts";
 import { loadFurniture } from "./furniture.ts";
 import { type Tags, mergeOsm, parseExtract } from "./osm.ts";
 import { REPO } from "./paths.ts";
@@ -80,7 +80,7 @@ export const artShape = (id: string, tags: Tags | undefined, kind = ""): ArtPick
  * of the furniture's extract (`furniture.json`, `withTreeHeights`): offline.
  */
 export const loadNodeTags = (root = REPO): ReadonlyMap<string, Tags> => {
-  const osm = mergeOsm(readDistricts().map((d) => parseExtract(readFileSync(join(root, "data/osm", `${d.slug}.json`), "utf8"))));
+  const osm = mergeOsm(DISTRICTS.map((d) => parseExtract(readFileSync(join(root, "data/osm", `${d.slug}.json`), "utf8"))));
   const out = new Map<string, Tags>(loadTreeTags(root));
   for (const n of osm.nodes.values()) if (n.tags) out.set(`n${n.id}`, n.tags);
   return withTreeHeights(out, loadFurniture(root));
@@ -88,7 +88,7 @@ export const loadNodeTags = (root = REPO): ReadonlyMap<string, Tags> => {
 
 /** The tags of the map's ways and relations by the game's building id (`w…`, `r…`): the buildings' addresses and protection (ADR-0058 stage 6). */
 export const loadBuildingTags = (root = REPO): ReadonlyMap<string, Tags> => {
-  const osm = mergeOsm(readDistricts().map((d) => parseExtract(readFileSync(join(root, "data/osm", `${d.slug}.json`), "utf8"))));
+  const osm = mergeOsm(DISTRICTS.map((d) => parseExtract(readFileSync(join(root, "data/osm", `${d.slug}.json`), "utf8"))));
   const out = new Map<string, Tags>();
   for (const w of osm.ways.values()) if (w.tags) out.set(`w${w.id}`, w.tags);
   for (const r of osm.relations.values()) if (r.tags) out.set(`r${r.id}`, r.tags);

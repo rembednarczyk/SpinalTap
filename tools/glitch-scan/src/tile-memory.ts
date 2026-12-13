@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { REPO } from "../../osm-import/src/paths.ts";
 import { readKind } from "./scan-base.ts";
 import { type FoundKey, type KindDiff, diffKind } from "./scan-keys.ts";
-import { type TileIndex, chunkTiles, keyTile } from "./scan-tiles.ts";
+import { type TileIndex, chunkTiles, keyTile, loadTiles } from "./scan-tiles.ts";
 import { scanInputs, tileFingerprints } from "./tile-inputs.ts";
 
 /** The directory of the kept findings. */
@@ -83,7 +83,9 @@ export const holdKept = (kept: ReadonlyMap<string, TileMemory>, baseDir: string,
  * what keeps its targets' findings once every kind has run. A file changed during the scan leaves
  * the tile's findings under the old fingerprint, so the next `--changed` scans it again.
  */
-export const startKeeping = (targets: readonly string[], index: TileIndex, reach: Readonly<Record<string, readonly string[]>>, dir = MEMORY_DIR) => {
-  const fingerprints = tileFingerprints(index, reach, scanInputs(index));
+export const startKeeping = (targets: readonly string[], loaded: readonly string[], index: TileIndex, reach: Readonly<Record<string, readonly string[]>>, dir = MEMORY_DIR) => {
+  // A process that loaded fewer tiles than `pnpm scan:tiles` loads (`SEKI_MAP_TILES` set by hand) keeps nothing.
+  const whole = loaded.length === 0 || loadTiles(targets, index, reach).every((t) => loaded.includes(t));
+  const fingerprints = whole ? tileFingerprints(index, reach, scanInputs(index)) : new Map<string, string>();
   return (found: ReadonlyMap<string, ReadonlyMap<string, FoundKey>>): void => keepTiles(dir, targets, fingerprints, found, index);
 };

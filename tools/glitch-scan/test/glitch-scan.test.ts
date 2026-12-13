@@ -3327,7 +3327,7 @@ describe("the glitch scan against its baseline (ADR-0054)", () => {
   // ADR-0114 E4: with `SEKI_SCAN_TILES` (`pnpm scan:tiles`) the keys of those tiles alone, against their part of the base.
   const scope = scanScope(idList(process.env[SCAN_TILES_ENV]), idList(process.env[MAP_TILES_ENV]), readIndex(), CONTENT_REACH);
   // ADR-0114 E4 part 2: a scan of tiles keeps their findings under their fingerprints (`pnpm scan:tiles --changed`).
-  const keep = scope.tiles ? startKeeping(scope.tiles, readIndex(), CONTENT_REACH) : undefined;
+  const keep = scope.tiles ? startKeeping(scope.tiles, idList(process.env[MAP_TILES_ENV]), readIndex(), CONTENT_REACH) : undefined;
   const found: Record<string, Finding[]> = {};
   const diffs: { d: KindDiff; keys: Map<string, FoundKey>; base: Map<string, number> }[] = [];
   afterAll(() => {

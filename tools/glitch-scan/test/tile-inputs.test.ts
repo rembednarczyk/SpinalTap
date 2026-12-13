@@ -1,21 +1,18 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { REPO } from "../../osm-import/src/paths.ts";
 import { readIndex } from "../../osm-import/src/tile-files.ts";
-import { chunksOfTiles, districtsOf } from "../../osm-import/src/tile-scope.ts";
 import { writeKind } from "../src/scan-base.ts";
 import type { FoundKey } from "../src/scan-keys.ts";
 import type { TileIndex } from "../src/scan-tiles.ts";
-import { type ScanInputs, partOf, scanCodeFiles, scanDataFiles, scanInputs, tileFingerprints } from "../src/tile-inputs.ts";
+import { type ScanInputs, partOf, scanDataFiles, scanInputs, tileFingerprints } from "../src/tile-inputs.ts";
 import { holdKept, keepTiles, splitChanged } from "../src/tile-memory.ts";
 
 /**
  * The inputs of the scan of one tile and the findings kept per tile (ADR-0114 E4 part 2,
- * `tile-inputs.ts`, `tile-memory.ts`). That a scan of tiles reads only its districts' raw data is
- * held here by the list of the scan's modules that name it; that its keys equal the whole scan's
- * was measured on the city (ADR-0114 „Wykonanie E4”).
+ * `tile-inputs.ts`, `tile-memory.ts`). That the keys of a scan of tiles equal the whole scan's was
+ * measured on the city (ADR-0114 „Wykonanie E4”).
  */
 
 /** Krakowskie on two tiles side by side, Nabrzeże on one far off; no curated core. */
@@ -33,10 +30,6 @@ const INPUTS: ScanInputs = {
     ["1_0", "b"],
     ["9_9", "c"],
   ]),
-  districts: new Map([
-    ["krakowskie", "k"],
-    ["nabrzeze", "n"],
-  ]),
 };
 const prints = (inputs: Partial<ScanInputs>) => tileFingerprints(INDEX, {}, { ...INPUTS, ...inputs }, []);
 const changed = (inputs: Partial<ScanInputs>) => {
@@ -45,25 +38,21 @@ const changed = (inputs: Partial<ScanInputs>) => {
 };
 
 describe("the inputs of a tile's scan (tile-inputs.ts)", () => {
-  it("parts the data into a tile's, a district's and every tile's", () => {
+  it("parts the data into a tile's and every tile's", () => {
     const tiles = new Set(["0_0", "-1_2"]);
     expect(partOf("packages/app/public/map/-1_2.chunks.json", tiles)).toEqual({ tile: "-1_2" });
     expect(partOf("packages/app/public/map/0_0.map.json", tiles)).toEqual({ tile: "0_0" });
     // The traffic's net is read whole; a tile not in the index is no tile's.
     expect(partOf("packages/app/public/map/0_0.traffic.json", tiles)).toBe("whole");
     expect(partOf("packages/app/public/map/7_7.props.json", tiles)).toBe("whole");
-    expect(partOf("data/osm/nabrzeze.json", tiles)).toEqual({ district: "nabrzeze" });
-    expect(partOf("data/terrain/stare-miasto.bin", tiles)).toEqual({ district: "stare-miasto" });
-    // Not a district of DISTRICTS, or not its raw data read by `readDistricts`: every tile's.
-    expect(partOf("data/osm/sources.json", tiles)).toBe("whole");
-    expect(partOf("data/osm/points/trees.json", tiles)).toBe("whole");
-    expect(partOf("data/orto/nabrzeze.cover.png", tiles)).toBe("whole");
+    // The raw data: the city generated from it is one computation over every chunk.
+    expect(partOf("data/osm/nabrzeze.json", tiles)).toBe("whole");
+    expect(partOf("data/terrain/stare-miasto.bin", tiles)).toBe("whole");
   });
 
-  it("changes the fingerprints of the tiles that load a changed tile or district, and of every tile for the rest", () => {
+  it("changes the fingerprints of the tiles that load a changed tile, and of every tile for the rest", () => {
     expect(changed({ tiles: new Map([...INPUTS.tiles, ["1_0", "b2"]]) })).toEqual(["0_0", "1_0"]);
-    expect(changed({ districts: new Map([...INPUTS.districts, ["nabrzeze", "n2"]]) })).toEqual(["9_9"]);
-    expect(changed({ districts: new Map([...INPUTS.districts, ["krakowskie", "k2"]]) })).toEqual(["0_0", "1_0"]);
+    expect(changed({ tiles: new Map([...INPUTS.tiles, ["9_9", "c2"]]) })).toEqual(["9_9"]);
     expect(changed({ whole: "w2" })).toEqual(["0_0", "1_0", "9_9"]);
     // The curated core is loaded by every tile's scan: its change is every tile's.
     const core = (inputs: ScanInputs) => tileFingerprints(INDEX, {}, inputs, ["nabrzeze"]);
@@ -71,32 +60,13 @@ describe("the inputs of a tile's scan (tile-inputs.ts)", () => {
     expect([...a.keys()].filter((t) => a.get(t) !== b.get(t))).toEqual(["0_0", "1_0", "9_9"]);
   });
 
-  it("parts every file of the city's data, and digests each tile of the index and each district", () => {
+  it("parts every file of the city's data, and digests each tile of the index", () => {
     const index = readIndex();
     const ids = new Set(index.tiles.map((t) => t.id));
     const parts = scanDataFiles().map((f) => partOf(f, ids));
     expect(parts.filter((p) => p !== "whole" && "tile" in p).length).toBeGreaterThanOrEqual(2 * index.tiles.length);
     const inputs = scanInputs(index);
     expect([...inputs.tiles.keys()].sort()).toEqual([...ids].sort());
-    expect([...inputs.districts.keys()].sort()).toEqual(districtsOf(chunksOfTiles([...ids], index)).map((d) => d.slug).sort());
-  });
-
-  // The modules of the scan that name a district's raw data: each reads `readDistricts()` (or a
-  // district its caller names), or only digests the files. A new one fails here: route it through
-  // `readDistricts`, or the fingerprint of a tile misses a change of the district it reads.
-  it("knows every module of the scan that reads a district's raw data", () => {
-    const named = scanCodeFiles().filter((f) => /"data\/(osm|terrain)"/.test(readFileSync(join(REPO, f), "utf8")));
-    expect(named).toEqual([
-      "tools/glitch-scan/src/tile-inputs.ts", // digests
-      "tools/glitch-scan/test/scan-cache.ts", // digests
-      "tools/glitch-scan/test/scan-makers.ts", // readSourceOsm: readDistricts
-      "tools/gugik/src/nmpt.ts", // loadDistrictDtm: the caller's district
-      "tools/osm-import/src/load.ts", // loadInputs: readDistricts
-      "tools/osm-import/src/props-art.ts", // readDistricts
-      "tools/osm-import/src/props-osm.ts", // readDistricts
-      "tools/osm-import/src/table-inputs.ts", // digests
-      "tools/osm-import/test/city.ts", // digests
-    ]);
   });
 });
 

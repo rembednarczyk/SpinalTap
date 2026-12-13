@@ -3,8 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Lod1Building, type Lod2Building, loadLod1, loadLod2, tilesOf } from "../../gugik/src/extracts.ts";
 import { type Cover, readCover } from "../../orto/src/cover.ts";
-import { ALL_CHUNKS, type DistrictSpec } from "./config.ts";
-import { readDistricts } from "./tile-scope.ts";
+import { ALL_CHUNKS, DISTRICTS } from "./config.ts";
 import { type Dtm, type DtmHeader, type HeightSource, type Lattice, dtmFromBytes, heightSource } from "./dtm.ts";
 import { type OsmData, mergeOsm, parseExtract } from "./osm.ts";
 import { REPO } from "./paths.ts";
@@ -29,12 +28,12 @@ const lod1Tiles = (): string[] => [...new Set(ALL_CHUNKS.flatMap(({ rect: r }) =
 /** GUGiK LoD1 2024 buildings of the tiles under the chunks (`Inputs.lod1`). */
 export const loadMapLod1 = (root = REPO): Lod1Building[] => loadLod1(lod1Tiles(), join(root, "data/gugik"));
 
-export const loadInputs = (root = REPO, districts: readonly DistrictSpec[] = readDistricts()): Inputs => {
-  const osm = mergeOsm(districts.map((d) => parseExtract(readFileSync(join(root, "data/osm", `${d.slug}.json`), "utf8"))));
+export const loadInputs = (root = REPO): Inputs => {
+  const osm = mergeOsm(DISTRICTS.map((d) => parseExtract(readFileSync(join(root, "data/osm", `${d.slug}.json`), "utf8"))));
   const dtms: Dtm[] = [];
   let fallback: Lattice | null = null;
   let terrain: Inputs["terrain"] = "nmt";
-  for (const d of districts) {
+  for (const d of DISTRICTS) {
     const head = join(root, "data/terrain", `${d.slug}.json`);
     if (existsSync(head)) {
       dtms.push({ header: JSON.parse(readFileSync(head, "utf8")) as DtmHeader, cells: dtmFromBytes(new Uint8Array(readFileSync(join(root, "data/terrain", `${d.slug}.bin`)))) });
@@ -53,6 +52,6 @@ export const loadInputs = (root = REPO, districts: readonly DistrictSpec[] = rea
     terrain,
     lod1: loadMapLod1(root),
     lod2: loadLod2(lod1Tiles(), join(root, "data/gugik")),
-    covers: districts.flatMap((d) => readCover(d.slug, join(root, "data/orto")) ?? []),
+    covers: DISTRICTS.flatMap((d) => readCover(d.slug, join(root, "data/orto")) ?? []),
   };
 };

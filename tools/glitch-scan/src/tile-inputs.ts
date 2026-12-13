@@ -3,19 +3,21 @@
  * fingerprint is the one its kept findings were found under is not scanned again
  * (`tile-memory.ts`, `pnpm scan:tiles --changed`).
  *
- * The scan of a tile reads the tiles `loadTiles` names (its reach, ring and the curated
- * districts' tiles) and the raw data of their districts (`readDistricts`,
- * `tools/osm-import/src/tile-scope.ts`). Every file it reads is in one of three parts:
+ * The scan of a tile installs the tables of the tiles `loadTiles` names (its reach, ring and the
+ * curated districts' tiles, part 1). Every file it reads is in one of two parts:
  * - a tile's: the layers `chunks`, `props` and `map` of a tile of the index and its entry there;
- * - a district's: `data/osm/<slug>.json` and `data/terrain/<slug>.*` of a district of `DISTRICTS`;
  * - every tile's: the modules of the scan and the processes it starts (`SCAN_ENTRIES` and their
  *   imports, the city's generated tables among them), the lockfile, and every other file of the
- *   data the scan reads (`SCAN_DATA`): the traffic's net (every tile's `traffic` layer and the table
- *   of routes, read whole), GUGiK, the orthophoto's covers (read for every region), the furniture's
- *   points, the registers the kinds read.
- * A file of the data neither a tile's nor a district's is every tile's, so a reader the parts do
- * not know of costs time, not a missed change. A reader of a district's data that reads more than
- * `readDistricts` would miss one: `tile-inputs.test.ts` holds the list of such modules.
+ *   data the scan reads (`SCAN_DATA`).
+ * A file of the data that is not a tile's is every tile's, so a reader the parts do not know of
+ * costs time, not a missed change.
+ *
+ * Read whole, so every tile's (measured 13.12, ADR-0114 „Wykonanie E4”):
+ * - the traffic's net: every tile's `traffic` layer and the table of routes (part 1);
+ * - the raw data (`data/osm`, `data/terrain`, `data/orto`, `data/gugik`): the city generated from
+ *   it (`generatedCity`) is one computation over every chunk. Generated over Nabrzeże's four tiles
+ *   alone, from every district's data, its ground differs on Nabrzeże from the whole city's, and
+ *   over Nabrzeże with half of the other tiles too; with one far tile left out it is equal.
  *
  * Pattern: the action key of a build cache (Bazel: the digest of a target's inputs and command),
  * with the inputs of a tile from the reach the scan of tiles loads (part 1).
@@ -23,10 +25,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { DISTRICTS } from "../../osm-import/src/config.ts";
 import { REPO } from "../../osm-import/src/paths.ts";
 import { moduleClosure } from "../../osm-import/src/table-inputs.ts";
-import { districtOf } from "../../osm-import/src/tile-scope.ts";
 import { type TileIndex, loadTiles } from "./scan-tiles.ts";
 
 /** The modules the scan runs: its test, Vitest's setup of it, and the processes it starts (the makers, the city). */
@@ -56,20 +56,15 @@ export const SCAN_DATA: readonly string[] = [
 ];
 const MAP = "packages/app/public/map";
 
-/** Whose a file of the data is: a tile's, a district's, or every tile's. */
-export type InputPart = { readonly tile: string } | { readonly district: string } | "whole";
+/** Whose a file of the data is: a tile's or every tile's. */
+export type InputPart = { readonly tile: string } | "whole";
 
 const TILE_FILE = new RegExp(`^${MAP}/(-?\\d+_-?\\d+)\\.(?:chunks|props|map)\\.json$`);
-const DISTRICT_FILE = /^data\/(?:osm\/([a-z-]+)\.json|terrain\/([a-z-]+)\.(?:json|bin|eudem\.json))$/;
-const SLUGS = new Set(DISTRICTS.map((d) => d.slug));
 
 /** The part of a file of the data (see the head of this file); `tiles`: the index's ids. */
 export const partOf = (file: string, tiles: ReadonlySet<string>): InputPart => {
   const tile = TILE_FILE.exec(file)?.[1];
-  if (tile !== undefined && tiles.has(tile)) return { tile };
-  const m = DISTRICT_FILE.exec(file);
-  const district = m?.[1] ?? m?.[2];
-  return district !== undefined && SLUGS.has(district) ? { district } : "whole";
+  return tile !== undefined && tiles.has(tile) ? { tile } : "whole";
 };
 
 const filesUnder = (root: string, path: string): string[] => {
@@ -97,7 +92,6 @@ export interface ScanInputs {
   /** The code and the data every tile reads. */
   readonly whole: string;
   readonly tiles: ReadonlyMap<string, string>;
-  readonly districts: ReadonlyMap<string, string>;
 }
 
 /** Reads and digests the scan's inputs: `code` and `data` relative to `root`. */
@@ -114,26 +108,24 @@ export const scanInputs = (index: TileIndex, root = REPO, code: readonly string[
   for (const f of data) {
     if (f === `${MAP}/index.json`) continue;
     const p = partOf(f, ids);
-    add(p === "whole" ? "whole" : "tile" in p ? `t ${p.tile}` : `d ${p.district}`, line(f));
+    add(p === "whole" ? "whole" : `t ${p.tile}`, line(f));
   }
   // The index: each tile's entry is its own; the list of tiles is every tile's (the traffic's net spans them).
   add("whole", `index ${index.tiles.map((t) => t.id).join(",")}`);
   for (const t of index.tiles) add(`t ${t.id}`, `index ${JSON.stringify(t)}`);
   const of = (prefix: string) => new Map([...byPart].filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [k.slice(prefix.length), digest(v)]));
-  return { whole: digest(byPart.get("whole") ?? []), tiles: of("t "), districts: of("d ") };
+  return { whole: digest(byPart.get("whole") ?? []), tiles: of("t ") };
 };
 
 /**
- * The fingerprint of each tile of the index: the whole part, and the parts of the tiles its scan
- * loads (`loadTiles`) and of their districts.
+ * The fingerprint of each tile of the index: the whole part and the parts of the tiles its scan
+ * loads (`loadTiles`).
  */
 export const tileFingerprints = (index: TileIndex, reach: Readonly<Record<string, readonly string[]>>, inputs: ScanInputs, core?: readonly string[]): Map<string, string> =>
   new Map(
     index.tiles.map((t) => {
       const loaded = loadTiles([t.id], index, reach, core);
-      const chunks = index.tiles.filter((x) => loaded.includes(x.id)).flatMap((x) => x.chunks.map((c) => c.id));
-      const districts = [...new Set(chunks.map(districtOf))].filter((d) => SLUGS.has(d)).sort();
-      const parts = [`whole ${inputs.whole}`, ...loaded.map((id) => `t ${id} ${inputs.tiles.get(id) ?? ""}`), ...districts.map((d) => `d ${d} ${inputs.districts.get(d) ?? ""}`)];
+      const parts = [`whole ${inputs.whole}`, ...loaded.map((id) => `t ${id} ${inputs.tiles.get(id) ?? ""}`)];
       return [t.id, digest(parts)] as const;
     }),
   );
