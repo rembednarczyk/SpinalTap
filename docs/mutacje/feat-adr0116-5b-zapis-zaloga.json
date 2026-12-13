@@ -127,16 +127,6 @@
       ]
     },
     {
-      "nazwa": "droga z jednym punktem",
-      "plik": "packages/persistence/src/validate-police.ts",
-      "tekst": "  p.points.length >= 2 &&",
-      "zamiana": "  p.points.length >= 1 &&",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/persistence/test/police-save.test.ts"
-      ]
-    },
-    {
       "nazwa": "droga bez długości",
       "plik": "packages/persistence/src/validate-police.ts",
       "tekst": "  lineLength(p.points as number[][]) > 0 &&\n",

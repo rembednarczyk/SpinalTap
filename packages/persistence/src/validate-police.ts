@@ -20,11 +20,10 @@ const isCall = (c: unknown): boolean => isObject(c) && isVec(c.at) && c.kind ===
 /** Its line's length (m): its points as pairs of numbers. */
 const lineLength = (points: readonly (readonly number[])[]): number => points.slice(1).reduce((l, q, i) => l + Math.hypot(q[0]! - points[i]![0]!, q[1]! - points[i]![1]!), 0);
 
-/** A way: two points at least, a line of some length (a unit on none stands for good), a speed above 0 at each, a cost at least 0. */
+/** A way: a line of some length (two points apart at least; a unit on none stands for good), a speed above 0 at each, a cost at least 0. */
 const isPath = (p: unknown): boolean =>
   isObject(p) &&
   Array.isArray(p.points) &&
-  p.points.length >= 2 &&
   p.points.every((q) => Array.isArray(q) && q.length === 2 && isNum(q[0]) && isNum(q[1])) &&
   lineLength(p.points as number[][]) > 0 &&
   Array.isArray(p.speeds) &&
