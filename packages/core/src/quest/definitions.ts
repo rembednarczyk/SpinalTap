@@ -1,5 +1,5 @@
 import type { CharacterState } from "../character/character";
-import { type Flags, hasFlag } from "../state/flags";
+import { type Flags, downFlag, hasFlag, killedFlag } from "../state/flags";
 import {
   ACT_ONE_ENDING_FLAG,
   ACT_THREE_ENDING_FLAG,
@@ -16,6 +16,8 @@ import {
 import { type QuestCondition, type QuestDefinition, type QuestLog, progressFlag } from "./quest-graph";
 
 export const M0_TARGET_TAG = "hebi_courier";
+/** The courier's key: knocked out (`down:courier`) he is as neutralized as killed (decision of 13.12). */
+export const M0_TARGET_KEY = "courier";
 
 /** Raised when Kaito hands over the Unity-9 with the first job (not for a save that had it from the old start). */
 export const KAITO_PISTOL_FLAG = "kaito_pistol";
@@ -42,7 +44,8 @@ export const QUEST_FIRST_CONTRACT: QuestDefinition = {
       id: "eliminate_courier",
       xp: 300,
       objective: "quest.m0_first_contract.eliminate_courier",
-      completeWhen: { type: "flag", flag: `killed:${M0_TARGET_TAG}` },
+      // Killed or knocked out (decision of 13.12): either takes him out of the job.
+      completeWhen: { type: "any", of: [{ type: "flag", flag: killedFlag(M0_TARGET_TAG) }, { type: "flag", flag: downFlag(M0_TARGET_KEY) }] },
       rewards: [{ type: "memory", memoryId: "combat_reflex" }],
     },
     {
