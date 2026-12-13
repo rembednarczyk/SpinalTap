@@ -6,9 +6,10 @@ import { pastBag } from "./corpse-scenes";
 import { bagPastBody } from "../src/world/bodies";
 import { FLOOR, FLOOR_START } from "./fixtures/determinism-floor";
 
-const bags = (sim: Simulation) => [...sim.world.with("lootBag")];
-/** Bags dropped in play: everything but the stashes placed as Seki walks the city (ADR-0026). */
-const drops = (sim: Simulation) => sim.domain.loot.containers.filter((c) => !c.key.startsWith("stash:"));
+/** Bags: the weapon a dead enemy lets fall beside its bag is a container of its own (ADR-0119 E3, `fallen-weapon.test.ts`). */
+const bags = (sim: Simulation) => [...sim.world.with("lootBag")].filter((b) => b.lootBag.style !== "weapon");
+/** Bags dropped in play: everything but the stashes placed as Seki walks the city (ADR-0026) and the fallen weapons. */
+const drops = (sim: Simulation) => sim.domain.loot.containers.filter((c) => !c.key.startsWith("stash:") && c.style !== "weapon");
 const dropBags = (sim: Simulation) => bags(sim).filter((b) => !b.lootBag.key.startsWith("stash:"));
 
 /** Only the guard stays in the alley, calm, so nothing but the test touches the main stream. */
@@ -61,7 +62,8 @@ describe("loot from enemies (plan E6)", () => {
     expect(container.position).toEqual(bagPastBody(guard.position, byKey(sim, "guard")!.downed!.playerAt));
     expect(container.chunk).toBe("krakowskie-2-0");
     expect(container.expiresAtTick).toBe(sim.tick - 1 + LOOT_LIFETIME_SECONDS * SIM_HZ);
-    expect(dropped).toEqual([expect.objectContaining({ containerKey: "loot:guard" })]);
+    // Its bag, and beside its body the weapon it let fall (ADR-0119 E3).
+    expect(dropped).toEqual([expect.objectContaining({ containerKey: "loot:guard" }), expect.objectContaining({ containerKey: "weapon:guard" })]);
     expect(bags(sim)).toHaveLength(1);
     expect(bags(sim)[0]).toMatchObject({ lootBag: { key: "loot:guard" }, interactable: { kind: "loot", prompt: "prompt.loot", radius: 1.6 }, view: { kind: "loot", style: "bag" } });
   });
@@ -153,7 +155,8 @@ describe("loot from enemies (plan E6)", () => {
     expect(bags(sim)).toHaveLength(1);
     expect(expired).toEqual([]);
     sim.step();
-    expect(expired).toEqual([{ containerKey: "loot:floor-ganger" }]);
+    // The weapon it let fall lies as long (ADR-0119 E3).
+    expect(expired).toEqual([{ containerKey: "loot:floor-ganger" }, { containerKey: "weapon:floor-ganger" }]);
     expect(drops(sim)).toEqual([]);
     expect(bags(sim)).toHaveLength(0);
   });

@@ -57,12 +57,15 @@ describe("the loot of a guard knocked out (G-918)", () => {
     // A save with the guard down loads the same.
     const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))));
     expect(stateHash(loaded.snapshot(null, "t", ""))).toBe(stateHash(sim.snapshot(null, "t", "")));
-    // Killed where it lies: its corpse, and no second bag.
-    const before = sim.domain.loot.containers.length;
+    // Killed where it lies: its corpse, and no second bag; the weapon it kept knocked out falls now (ADR-0119 E3).
+    const bags = () => sim.domain.loot.containers.filter((c) => c.style !== "weapon").length;
+    const before = bags();
+    expect(sim.domain.loot.containers.some((c) => c.key === "weapon:guard")).toBe(false);
     guard.health = { current: 0, max: guard.health!.max };
     guard.lastHitBy = sim.player()!.id;
     run(sim, 2, CROUCH);
-    expect(sim.domain.loot.containers.length).toBe(before);
+    expect(bags()).toBe(before);
+    expect(sim.domain.loot.containers.some((c) => c.key === "weapon:guard")).toBe(true);
     expect(sim.domain.flags).not.toContain("looted:guard");
   });
 });

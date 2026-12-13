@@ -1,5 +1,5 @@
 import type { AppearanceDescriptor, EntityId, WeaponLook } from "@seki/core";
-import type { Scene } from "../babylon";
+import { type AbstractMesh, type Scene, TransformNode } from "../babylon";
 import type { CameraRig } from "../camera/camera-rig";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
@@ -9,6 +9,7 @@ import { Loadouts } from "./loadout";
 import type { CharacterModelSpec, ModelLibrary } from "./model-library";
 import { ViewWeapon } from "./view-weapon";
 import { type WeaponManifest, WeaponMounts } from "./weapon-mount";
+import { dressWeapon } from "./weapon-dress";
 
 export interface CharacterKitDeps {
   readonly scene: Scene;
@@ -90,6 +91,16 @@ export class CharacterKit {
   /** Starts loading every weapon file, one promise per file (ADR-0057). */
   preload(): Promise<unknown>[] {
     return this.weapons.preload();
+  }
+
+  /** A weapon of `look` on no one: one lying on the ground with no body drawn to fall from (ADR-0119 E3). */
+  looseWeapon(look: WeaponLook, name: string): TransformNode {
+    const holder = new TransformNode(name, this.deps.scene);
+    const onMeshes = (meshes: AbstractMesh[]): void => {
+      for (const m of meshes) this.deps.shadow.addCaster(m);
+    };
+    dressWeapon(holder, look, { scene: this.deps.scene, materials: this.deps.materials, mounts: this.weapons, onMeshes });
+    return holder;
   }
 
   /** Weapons in hand, holster and on the back, garment add-ons, for a rig that can aim. */

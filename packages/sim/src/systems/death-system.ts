@@ -1,4 +1,4 @@
-import { type CorpseDeath, ENEMY_TYPES, type KillContext, LOOT_TABLES, type LootGrade, SECOND_HEART_COOLDOWN, contractKind, downFlag, hasFlag, killXp, killedFlag, rollLootFor, secondHeartShare } from "@seki/core";
+import { type CorpseDeath, ENEMY_TYPES, type KillContext, LOOT_TABLES, type LootGrade, type LootLine, SECOND_HEART_COOLDOWN, contractKind, downFlag, hasFlag, killXp, killedFlag, rollLootFor, secondHeartShare, takeHandWeapon } from "@seki/core";
 import { deriveRandom } from "../rng/derive-random";
 import type { Entity } from "../world/components";
 import type { System } from "../world/context";
@@ -29,12 +29,12 @@ type Ctx = Parameters<System["run"]>[0];
  * The table leans towards the player's style (ADR-0059, stage 6); the bag of an enemy she
  * defeated counts towards her bad luck, and lifts a piece to rare when that has run long enough.
  */
-export const dropEnemyLoot = (ctx: Ctx, e: Entity, hers: boolean, at = e.position): void => {
-  if (!e.enemy || !e.key) return;
+export const dropEnemyLoot = (ctx: Ctx, e: Entity, hers: boolean, at = e.position): LootLine | null => {
+  if (!e.enemy || !e.key) return null;
   // Knocked out by her first, it left its bag then (G-918): one bag an enemy, and the mark goes with it.
   if (hasFlag(ctx.state.domain.flags, lootedFlag(e.key))) {
     lowerFlag(ctx, lootedFlag(e.key));
-    return;
+    return null;
   }
   const key = `loot:${e.key}`;
   const progression = ctx.state.domain.progression;
@@ -43,7 +43,36 @@ export const dropEnemyLoot = (ctx: Ctx, e: Entity, hers: boolean, at = e.positio
   const luck = hers ? { style: progression.style, pity: progression.unlucky } : { style: progression.style };
   const rolled = rollLootFor(LOOT_TABLES[ENEMY_TYPES[e.enemy.type].loot], deriveRandom(ctx.seed, key), grade, luck);
   if (rolled.pity !== undefined && rolled.pity !== progression.unlucky) ctx.state.domain = { ...ctx.state.domain, progression: { ...progression, unlucky: rolled.pity } };
-  dropLoot(ctx, key, at, rolled.lines);
+  // The weapon in its hand stays on it, not in the bag (ADR-0119 E3): it falls at its death.
+  const weapon = e.combatant?.weapon;
+  if (!weapon) {
+    dropLoot(ctx, key, at, rolled.lines);
+    return null;
+  }
+  const split = takeHandWeapon(rolled.lines, weapon, { ...grade, rng: deriveRandom(ctx.seed, `${key}:hand`) });
+  dropLoot(ctx, key, at, split.bag);
+  return split.weapon;
+};
+
+/** How far beside the body the weapon it let fall lies (m), across the way she saw it die. */
+export const WEAPON_BESIDE_BODY = 0.6;
+
+/**
+ * The weapon in a dead enemy's hand falls beside its body (ADR-0119 E3, the user 13.12): a
+ * container of its own ("weapon:<key>"), picked up like a bag, for as long as one. `piece` is
+ * the one its bag gave up (`dropEnemyLoot`); without it (its bag went at a knock-out) a common one
+ * of its level. To its side, across the way she saw it die, so not on the bag past it.
+ */
+export const dropHandWeapon = (ctx: Ctx, e: Entity, piece: LootLine | null, from: Entity["position"]): void => {
+  const weapon = e.combatant?.weapon;
+  if (!e.enemy || !e.key || !weapon) return;
+  const level = ctx.state.domain.progression.level;
+  const line = piece ?? takeHandWeapon([], weapon, { source: e.enemy.level ?? level, player: level, rng: deriveRandom(ctx.seed, `loot:${e.key}:hand`) }).weapon;
+  const dx = e.position.x - from.x;
+  const dz = e.position.z - from.z;
+  const d = Math.hypot(dx, dz) || 1;
+  const at = { x: e.position.x - (dz / d) * WEAPON_BESIDE_BODY, y: e.position.y, z: e.position.z + (dx / d) * WEAPON_BESIDE_BODY };
+  dropLoot(ctx, `weapon:${e.key}`, at, [line], "weapon");
 };
 
 /**
@@ -146,7 +175,8 @@ export const deathSystem: System = {
       // A fight of her style (ADR-0059): what dealt the last blow, unless hacked or knocked out first.
       if (byPlayer && e.enemy && e.lastHitStyle) noteFight(ctx, e, e.lastHitStyle);
       // Its bag past its body as she saw it die, not under it (ADR-0119 E1, as a knocked out one's, G-918).
-      dropEnemyLoot(ctx, e, byPlayer, corpse ? bagPastBody(e.position, corpse.downed.playerAt) : e.position);
+      const piece = dropEnemyLoot(ctx, e, byPlayer, corpse ? bagPastBody(e.position, corpse.downed.playerAt) : e.position);
+      dropHandWeapon(ctx, e, piece, corpse?.downed.playerAt ?? player?.position ?? e.position);
       // An enemy the player took down (ADR-0059), by its level against hers.
       if (byPlayer && e.enemy) {
         const level = ctx.state.domain.progression.level;
