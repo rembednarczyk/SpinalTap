@@ -73,9 +73,9 @@
     },
     {
       "nazwa": "chaseGoal bez CALL_REACH",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
-      "tekst": "if (!player || flat(at, player.position) > CALL_REACH) return null;",
-      "zamiana": "if (!player || flat(at, player.position) > CALL_REACH * 10) return null;",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "Math.hypot(at.x - her.x, at.z - her.z) > CALL_REACH) return null;",
+      "zamiana": "Math.hypot(at.x - her.x, at.z - her.z) > CALL_REACH * 10) return null;",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/police-chase.test.ts",

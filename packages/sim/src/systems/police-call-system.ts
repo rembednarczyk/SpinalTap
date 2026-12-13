@@ -1,7 +1,7 @@
 import { type EntityId, type Vec3, bodySpec } from "@seki/core";
 import { LANE_GRAPH, TRAFFIC_ROUTES, pointAt, projectOn } from "../content/traffic";
 import { BOX_SLACK, offBox } from "../content/lane-graph";
-import { CALL_REACH, COME_IN, NEAR_UNIT, SEEN_SHARE, backCost, nearCost } from "../content/police-reach";
+import { COME_IN, NEAR_UNIT, SEEN_SHARE, backCost, nearCost } from "../content/police-reach";
 import { slice } from "../content/traffic-lane";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
