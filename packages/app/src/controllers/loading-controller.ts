@@ -5,10 +5,22 @@ import type { SessionTiles, TilesAt } from "../session-deps";
 /** The map tiles an error names (`map tile 9_0`: a fetch that failed, a read of a chunk whose tile is not in), in order, once each. */
 export const tilesNamed = (e: unknown): string[] => [...new Set([...String((e as Error | undefined)?.message ?? e).matchAll(/map tile (-?\d+_-?\d+)/g)].map((m) => m[1]!))];
 
+/**
+ * A new map deployed in the session (ADR-0115 B3c8d4): the notice asking to save and reload goes up, once, and stays.
+ * Whether the map was deployed anew.
+ */
+export const noticeMapUpdate = (ui: UiStore, updated: (() => boolean) | undefined): boolean => {
+  if (!updated?.()) return false;
+  if (!ui.getState().mapUpdated) patchUi(ui, { mapUpdated: true });
+  return true;
+};
+
 export interface LoadingControllerDeps {
   readonly render: RenderPort;
   readonly ui: UiStore;
   readonly setScreen: (screen: Screen) => void;
+  /** Whether the map on the server was deployed anew since the tiles' index (ADR-0115 B3c8d4); never without. */
+  readonly mapUpdated?: () => boolean;
 }
 
 /**
@@ -79,6 +91,8 @@ export class LoadingController {
     this.deps.setScreen("loading");
     const failed = (e: unknown): void => {
       if (run !== this.run) return;
+      // Tiles of a map deployed anew will not come: the notice to reload says so in place of their names (B3c8d4).
+      noticeMapUpdate(ui, this.deps.mapUpdated);
       patchUi(ui, { loading: { progress: 0, stage: "tiles", failed: tilesNamed(e) } });
       this.again = attempt;
     };

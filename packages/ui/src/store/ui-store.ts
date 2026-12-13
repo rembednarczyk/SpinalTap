@@ -97,6 +97,11 @@ export interface SessionUiState {
   readonly screen: Screen;
   /** The loading screen's bar (ADR-0057), written by the app's loading controller. */
   readonly loading: LoadingVm;
+  /**
+   * The city's map on the server was deployed anew in the session (ADR-0115 B3c8d4): the tiles of the old one will not
+   * come, so a notice asks the player to save and reload the page, in place of the loading screen's tiles that failed.
+   */
+  readonly mapUpdated: boolean;
   readonly prompt: string | null;
   /**
    * What the attack button does with the prompt's target (the grab's kill, ADR-0075), shown with
@@ -323,6 +328,7 @@ export type UiState = SessionUiState &
 export const initialUiState: UiState = {
   screen: "title",
   loading: NO_LOADING,
+  mapUpdated: false,
   hp: 100,
   maxHp: 100,
   eddies: 0,

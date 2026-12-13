@@ -1468,6 +1468,7 @@ B3c (rejestr z częścią miasta) nie mieści się w jednym PR-ze. Przed podzia�
 | B3c8d2 | app | port kafli bierze każdą warstwę tylko taką, jaką podaje indeks (rozmiar i sha256, jak tabela tras; G-188), więc kafel wraca ten sam; test sesji na rendererze (`HeldScenery` z `RenderSync` przy zwalnianiu, uwaga B3c8c). Podział 13.12: część przeglądarkowa w B3c8d3 | brak; równy main | B3c8d |
 | B3c8d3 | app, engine, e2e | pomiar pamięci renderera w przeglądarce jako stały spec e2e albo miara `pnpm lublin:pomiary`, postój w pasie histerezy sprawdzony w przeglądarce (v1657), strona GPS porzucona z dzierżawą (zwolnienie przy `reset` trackera), test sesji zwolnienia dzierżawy metra przy przyjeździe, `keptSince` dla chunka bez kafla (W-3, Trasa Podziemna, uwaga v1677). Podział 13.12: `keptSince` w B3c8d3b | mniej pamięci w przeglądarce z dala od części miasta, równy main | B3c8d2 |
 | B3c8d3b | sim (treść), `map:bake` | `keptSince` dla chunka bez kafla (W-3, Trasa Podziemna, uwaga v1677): wiersz zależności chunka spoza kafli (kafle, które czyta jego treść, jak wiersz `CONTENT_REACH`) z wypieku, a bez niego zachowanie dzisiejsze (pamięć liczona znowu po każdym wyjściu kafla); pomiar kosztu ponownego liczenia przy wyjściu | brak; równy main | B3c8d3 |
+| B3c8d4 | app, ui | nowa mapa wdrożona w czasie sesji: port odróżnia warstwę innego wypieku od błędu serwera (świeży indeks), okno „mapa zaktualizowana, zapisz grę i przeładuj stronę” zamiast nazw kafli `stuck` (decyzja 13.12) | brak; równy main | B3c8d2 |
 
 Na dzisiejszej mapie (0,95 km²) start i Nabrzeże mają w promieniu 12 i 6 z 16 kafli, więc zysk B3c6 i B3c8 przy dzisiejszym mieście jest mały; przychodzi z kolejnymi dzielnicami (ADR-0114 E5).
 
@@ -3953,7 +3954,20 @@ Port kafli bierze warstwę tylko taką, jaką podaje indeks, a test sesji na ren
 - Postój w pasie histerezy (v1657) sprawdzony w przeglądarce.
 - Strona GPS porzucona z dzierżawą (zwolnienie przy `reset` trackera) i test sesji zwolnienia dzierżawy metra przy przyjeździe.
 - `keptSince` dla chunka bez kafla (W-3, Trasa Podziemna, uwaga v1677): pamięci treści czytają go od nowa po każdym wyjściu kafla.
-- Gra po nowym wdrożeniu mapy w czasie sesji stoi na kaflu, który nie przychodzi (`stuck`), zamiast proponować przeładowanie strony. To komunikat UI, do decyzji.
+- ~~Gra po nowym wdrożeniu mapy w czasie sesji stoi na kaflu, który nie przychodzi (`stuck`), zamiast proponować przeładowanie strony.~~ Decyzja 13.12: okno z przeładowaniem, B3c8d4.
+
+#### Wykonanie (B3c8d4, 13.12): nowa mapa w czasie sesji
+
+Decyzja użytkownika 13.12: gracz ze starym indeksem po wdrożeniu nowej mapy dostaje okno „Mapa miasta została zaktualizowana. Zapisz grę i przeładuj stronę.” z przyciskiem „Przeładuj”, zamiast ekranu wczytywania z nazwami kafli, które nie przyjdą. Kontrakt `MapTilePort` (core) bez zmian.
+
+**Jak działa.**
+- **Powód w porcie (app).** Warstwa albo tabela tras o innym rozmiarze lub sha256 niż w indeksie każe portowi zapytać serwer o indeks jeszcze raz (`no-cache`, jedno żądanie na warstwy, które padły naraz). Świeży indeks z innym plikiem w tym miejscu (inny wpis, brak kafla albo inny format) to nowe wdrożenie: `FetchTilePort.mapUpdated()` (rozszerzenie portu w app, nie pole kontraktu) zwraca `true`, a błąd mówi „the map was deployed anew”. Indeks, który nie przychodzi, albo ten sam wpis (bajty zepsute po drodze) to zwykły błąd, jak błąd sieci i HTTP. Strumień (sim) bez zmian: ponawia i po `TILE_RETRY_LIMIT` nazywa kafel (`stuck`). Ponowny `index()` zeruje flagę.
+- **Droga do UI.** `boot.ts` podaje flagę portu przez `boot-tiles` do `GameSessionDeps.mapUpdated`. `SessionLoop` w każdej klatce (także na ekranie wczytywania) i `LoadingController` przy nieudanym wczytaniu wołają `noticeMapUpdate`, które raz ustawia pole stanu UI `mapUpdated`. Okno wchodzi, gdy gra jeszcze działa (warstwy dalekiego pierścienia padają długo przed kaflami wokół gracza), więc gracz może zapisać grę z menu pauzy.
+- **Okno (ui).** `MapUpdatedNotice` nad każdym ekranem, nie blokuje gry. Na ekranie wczytywania zastępuje listę kafli i „Spróbuj ponownie”, bo ponowienie nic nie da. Przycisk woła istniejącą intencję `reload` (`location.reload` w `main.tsx`, jak przy zmianie jakości grafiki). Teksty `mapUpdated.note`, `mapUpdated.reload` w en i pl.
+
+**Testy.** `packages/app/test/map-updated.test.ts`: port (zepsute bajty, HTTP 404 i brak indeksu bez flagi; nowe wdrożenie z flagą, jedno żądanie indeksu na dwie warstwy; `index()` zeruje), wczytanie przez `LoadingController` nad `MapTileStream` (nowa mapa: `mapUpdated`; błąd sieci: tylko nazwy kafli), strumień (oba przypadki dochodzą do `stuck` po `TILE_RETRY_LIMIT` próbach, flaga tylko przy nowej mapie), sesja (`GameSession` z flagą: okno w grze, potem nad `stuck`). `packages/ui/test/loading-screen.test.tsx`: okno nad grą i w miejscu kafli, en i pl, przycisk woła `reload`.
+
+**Zostaje.** Kafel usunięty z nowej mapy daje HTTP 404, nie niezgodność sumy, więc bez okna, dopóki inna warstwa nie padnie na sumie. Zapis zrobiony przed przeładowaniem może wskazywać chunki starej mapy; to sprawa migracji zapisu przy zmianie mapy, nie tego okna.
 
 #### Wykonanie (B3c8d3, 13.12)
 
