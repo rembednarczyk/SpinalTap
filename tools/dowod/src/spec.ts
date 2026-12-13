@@ -5,7 +5,8 @@
  *
  * `plik` is a path from the repository's root, `tekst` the exact text that occurs in it once,
  * `zamiana` what it becomes, `testy` the Vitest files or directories to run (the file's own
- * `testy` when a mutation has none), `oczekiwanie` `pada` (the default: a test must fail) or
+ * `testy` when a mutation has none; neither: the tests near `plik` as `pnpm test:related` chooses
+ * them, ADR-0122 P21), `oczekiwanie` `pada` (the default: a test must fail) or
  * `przechodzi` (a mutation the tests should not see, e.g. an equivalent one).
  */
 
@@ -16,6 +17,7 @@ export interface Mutation {
   readonly file: string;
   readonly text: string;
   readonly replacement: string;
+  /** Empty: the tests related to `file` (`tools/test-related`), chosen in the copy of the commit. */
   readonly tests: readonly string[];
   readonly expected: Expected;
 }
@@ -42,8 +44,9 @@ const mutationOf = (m: unknown, i: number, shared: readonly string[] | null): Mu
   if (typeof m.tekst !== "string" || m.tekst === "") errors.push(`${at}.tekst: pusty albo nie tekst`);
   if (typeof m.zamiana !== "string") errors.push(`${at}.zamiana: nie tekst`);
   else if (m.zamiana === m.tekst) errors.push(`${at}.zamiana: taka sama jak tekst`);
-  const tests = m.testy === undefined ? shared : strings(m.testy);
-  if (!tests || tests.length === 0) errors.push(`${at}.testy: lista plików testów (albo "testy" pliku)`);
+  // No `testy` here nor in the file: the related tests of `plik` (an empty list stays an error).
+  const tests = m.testy === undefined ? (shared ?? []) : strings(m.testy);
+  if (!tests || (m.testy !== undefined && tests.length === 0)) errors.push(`${at}.testy: niepusta lista plików testów (bez pola: testy powiązane z plikiem)`);
   else if (!tests.every(safePath)) errors.push(`${at}.testy: ścieżki od katalogu głównego repozytorium`);
   const expected = m.oczekiwanie ?? "pada";
   if (expected !== "pada" && expected !== "przechodzi") errors.push(`${at}.oczekiwanie: "pada" albo "przechodzi"`);
@@ -56,7 +59,7 @@ export const parseSpec = (json: unknown): { spec: Spec } | { errors: string[] } 
   if (!isRecord(json)) return { errors: ["plik mutacji: obiekt z polem \"mutacje\""] };
   const errors: string[] = [];
   const shared = json.testy === undefined ? null : strings(json.testy);
-  if (json.testy !== undefined && !shared) errors.push("testy: lista ścieżek");
+  if (json.testy !== undefined && (!shared || shared.length === 0)) errors.push("testy: niepusta lista ścieżek");
   if (!Array.isArray(json.mutacje) || json.mutacje.length === 0) return { errors: [...errors, "mutacje: niepusta lista"] };
   const mutations: Mutation[] = [];
   json.mutacje.forEach((m, i) => {

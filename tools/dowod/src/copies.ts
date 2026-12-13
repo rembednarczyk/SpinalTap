@@ -10,6 +10,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import { must, run } from "../../shots/src/checkout.ts";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
+import { selectRelated } from "../../test-related/src/select.ts";
 import { outcomeOf } from "./outcome.ts";
 import type { Copy, Ports } from "./runs.ts";
 
@@ -128,6 +129,10 @@ export const worktreePorts = (o: CopyOptions): Ports & { closeAll(): void } => {
       const r = await runLimited("pnpm", args, copy.dir, log(tag), o.timeoutS);
       const note = r.timedOut ? `przerwany po ${o.timeoutS} s (limit --timeout)` : "";
       return outcomeOf(r.timedOut ? null : readReport(report), (p) => relative(copy.dir, p), note);
+    },
+    relatedTests(copy, files) {
+      // The copy's own sources: the graph of the commit, not of the caller's work tree.
+      return [...selectRelated(copy.dir, files).chosen];
     },
     restore(copy, files) {
       if (!o.base) throw new Error("restore: brak bazy");

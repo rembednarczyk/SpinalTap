@@ -7,7 +7,7 @@ import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { parseDowodArgs, parseMutateArgs, TIMEOUT_DEFAULT_S } from "../src/args.ts";
 import { closeWorktree, dirtyIn, openWorktree, restoreFiles, worktreePorts } from "../src/copies.ts";
 import { agrees, mutationTable, outcomeOf, proofOf, type MutationRow, type Outcome } from "../src/outcome.ts";
-import { baselineFailsOf, runMutations, runProof, type Copy, type Ports } from "../src/runs.ts";
+import { baselineFailsOf, noTestResult, runMutations, runProof, type Copy, type Ports } from "../src/runs.ts";
 import { applyMutation, parseSpec, type Spec } from "../src/spec.ts";
 
 /**
@@ -46,16 +46,21 @@ describe("the mutation file", () => {
     expect("errors" in r && r.errors).toEqual([
       "mutacje[0].plik: ścieżka od katalogu głównego repozytorium",
       "mutacje[0].zamiana: taka sama jak tekst",
-      'mutacje[0].testy: lista plików testów (albo "testy" pliku)',
       'mutacje[0].oczekiwanie: "pada" albo "przechodzi"',
       "mutacje[1].plik: ścieżka od katalogu głównego repozytorium",
       "mutacje[1].tekst: pusty albo nie tekst",
       "mutacje[1].zamiana: nie tekst",
-      'mutacje[1].testy: lista plików testów (albo "testy" pliku)',
+      "mutacje[1].testy: niepusta lista plików testów (bez pola: testy powiązane z plikiem)",
     ]);
+    expect(parseSpec({ testy: [], mutacje: [{ plik: "f", tekst: "x", zamiana: "y" }] })).toEqual({ errors: ["testy: niepusta lista ścieżek"] });
     expect(parseSpec({ mutacje: [] })).toEqual({ errors: ["mutacje: niepusta lista"] });
     const dup = parseSpec({ testy: ["t"], mutacje: [{ nazwa: "a", plik: "f", tekst: "x", zamiana: "y" }, { nazwa: "a", plik: "f", tekst: "z", zamiana: "y" }] });
     expect(dup).toEqual({ errors: ['nazwa "a" powtórzona'] });
+  });
+
+  it("leaves the tests of a mutation without `testy`, its own or the file's, to the ones related to its file (P21)", () => {
+    const r = parseSpec({ mutacje: [{ plik: "src/a.ts", tekst: "x", zamiana: "y" }, { plik: "src/b.ts", tekst: "x", zamiana: "y", testy: ["t/b.test.ts"] }] });
+    expect("spec" in r && r.spec.mutations.map((m) => m.tests)).toEqual([[], ["t/b.test.ts"]]);
   });
 
   it("makes a mutation only where its text occurs once", () => {
@@ -76,7 +81,7 @@ describe("the measure", () => {
     expect(outcomeOf(null, rel, "przerwany")).toMatchObject({ result: "błąd", note: "przerwany" });
   });
 
-  const row = (outcome: Outcome, expected: "pada" | "przechodzi", baselineFails: string[] = []): MutationRow => ({ name: "m", file: "f.ts", expected, outcome, baselineFails, seconds: 1 });
+  const row = (outcome: Outcome, expected: "pada" | "przechodzi", baselineFails: string[] = []): MutationRow => ({ name: "m", file: "f.ts", expected, outcome, baselineFails, seconds: 1, tests: [] });
 
   it("agrees only when the result is the expected one and the tests passed without the mutation", () => {
     expect(agrees(row(outcomeOf(ASSERT, rel), "pada"))).toBe(true);
@@ -132,6 +137,10 @@ const fakePorts = (src: string, failOn: string, log: string[], throwOn?: string)
       rmSync(c.dir, { recursive: true, force: true });
       log.push("close");
     },
+    relatedTests(_c, files) {
+      log.push(`related ${files.join(",")}`);
+      return files.includes("src/a.ts") ? ["t/a.test.ts"] : [];
+    },
     async runTests(c, tests, tag) {
       log.push(`run ${tag} ${tests.join(",")}`);
       const text = readFileSync(join(c.dir, "src/a.ts"), "utf8");
@@ -155,9 +164,18 @@ const fixture = (): string => {
   return src;
 };
 
-const spec = (mutations: [string, string, string][]): Spec => ({
+const spec = (mutations: [string, string, string][], tests: readonly string[] = ["t/a.test.ts"], file = "src/a.ts"): Spec => ({
   description: "",
-  mutations: mutations.map(([name, text, replacement]) => ({ name, file: "src/a.ts", text, replacement, tests: ["t/a.test.ts"], expected: "pada" })),
+  mutations: mutations.map(([name, text, replacement]) => ({ name, file, text, replacement, tests, expected: "pada" })),
+});
+
+/** A port whose test runner leaves no report (a broken configuration): every run is `błąd`. */
+const brokenRunner = (ports: Ports, log: string[]): Ports => ({
+  ...ports,
+  async runTests(_c, tests, tag) {
+    log.push(`run ${tag} ${tests.join(",")}`);
+    return outcomeOf(null, rel, "brak raportu Vitesta");
+  },
 });
 
 describe("the runs over copies", () => {
@@ -170,6 +188,40 @@ describe("the runs over copies", () => {
     expect(r.baseline?.result).toBe("przechodzi");
     expect(log).toEqual(["open baza", "run baza t/a.test.ts", "close", "open m01", "run m01 t/a.test.ts", "close", "open m02", "run m02 t/a.test.ts", "close", "open m03", "close"]);
     expect(readFileSync(join(src, "src/a.ts"), "utf8")).toBe(SOURCE);
+  });
+
+  it("runs the tests related to the mutated file when the mutation names none (P21)", async () => {
+    const log: string[] = [];
+    const r = await runMutations(spec([["seen", "n < LIMIT", "n <= LIMIT"], ["unseen", "LIMIT = 3", "LIMIT = 4"]], []), fakePorts(fixture(), "n <= LIMIT", log), { baseline: true });
+    expect(r.stopped).toBeNull();
+    expect(r.rows.map((x) => [x.name, x.outcome.result, x.tests])).toEqual([["seen", "pada", ["t/a.test.ts"]], ["unseen", "przechodzi", ["t/a.test.ts"]]]);
+    expect(log).toEqual(["open baza", "related src/a.ts", "run baza t/a.test.ts", "close", "open m01", "related src/a.ts", "run m01 t/a.test.ts", "close", "open m02", "related src/a.ts", "run m02 t/a.test.ts", "close"]);
+  });
+
+  it("stops after the first mutation with no test result, not running the rest (P21)", async () => {
+    const log: string[] = [];
+    const r = await runMutations(spec([["a", "n < LIMIT", "n <= LIMIT"], ["b", "LIMIT = 3", "LIMIT = 4"], ["c", "LIMIT", "L"]]), brokenRunner(fakePorts(fixture(), "-", log), log), { baseline: false });
+    expect(r.rows.map((x) => x.name)).toEqual(["a"]);
+    expect(r.stopped).toBe("pierwsza mutacja bez wyniku testów: błąd (brak raportu Vitesta)");
+    expect(log).toEqual(["open m01", "run m01 t/a.test.ts", "close"]);
+    // A file with no related test stops it as well, before any test run.
+    const none: string[] = [];
+    const n = await runMutations(spec([["a", "n <= LIMIT", "n < LIMIT"], ["b", "LIMIT = 3", "LIMIT = 4"]], [], "src/a.base.ts"), fakePorts(fixture(), "-", none), { baseline: false });
+    expect([n.rows.length, n.rows[0]!.outcome.result, n.stopped]).toEqual([1, "brak-testów", 'pierwsza mutacja bez wyniku testów: brak-testów (brak testów powiązanych z src/a.base.ts (podaj "testy"))']);
+  });
+
+  it("stops before the mutations when the baseline gives no test result, and goes on past a later one", async () => {
+    const log: string[] = [];
+    const r = await runMutations(spec([["a", "n < LIMIT", "n <= LIMIT"], ["b", "LIMIT = 3", "LIMIT = 4"]]), brokenRunner(fakePorts(fixture(), "-", log), log), { baseline: true });
+    expect([r.rows.length, r.stopped]).toEqual([0, "baza bez wyniku testów: błąd (brak raportu Vitesta)"]);
+    expect(log).toEqual(["open baza", "run baza t/a.test.ts", "close"]);
+    const later = await runMutations(spec([["a", "n < LIMIT", "n <= LIMIT"], ["missing", "LIMIT = 9", "LIMIT = 1"], ["b", "LIMIT = 3", "LIMIT = 4"]]), fakePorts(fixture(), "n <= LIMIT", []), { baseline: false });
+    expect([later.rows.map((x) => x.outcome.result), later.stopped]).toEqual([["pada", "błąd", "przechodzi"], null]);
+  });
+
+  it("counts as no test result a missing report, no test, and test files that all failed to load", () => {
+    expect([outcomeOf(null, rel), outcomeOf(report([]), rel), outcomeOf(LOAD, rel)].map(noTestResult)).toEqual([true, true, true]);
+    expect([outcomeOf(ASSERT, rel), outcomeOf(PASS, rel), outcomeOf(TIMEOUT, rel)].map(noTestResult)).toEqual([false, false, false]);
   });
 
   it("removes the copy when a run throws", async () => {
@@ -204,6 +256,11 @@ describe("the git worktrees", () => {
   const base = git(repo, "rev-parse", "HEAD");
   writeFileSync(join(repo, "src/a.ts"), "change\n");
   writeFileSync(join(repo, "src/new.ts"), "new\n");
+  mkdirSync(join(repo, "tools/x/src"), { recursive: true });
+  mkdirSync(join(repo, "tools/x/test"), { recursive: true });
+  writeFileSync(join(repo, "tools/x/src/b.ts"), "export const b = 1;\n");
+  writeFileSync(join(repo, "tools/x/test/b.test.ts"), 'import { b } from "../src/b.ts";\n');
+  writeFileSync(join(repo, "tools/x/test/other.test.ts"), "export {};\n");
   git(repo, "add", ".");
   git(repo, "commit", "-qm", "change");
   const head = git(repo, "rev-parse", "HEAD");
@@ -235,6 +292,18 @@ describe("the git worktrees", () => {
       git(repo, "checkout", "--", "src/a.ts");
     }
     expect(dirtyIn(repo, ["src"])).toEqual([]);
+  });
+
+  it("chooses the tests related to a file from the copy's own sources, without the list of far dependents", () => {
+    const ports = worktreePorts({ root: repo, sha: head, out: scratch, work: join(scratch, "wt3"), timeoutS: 5 });
+    const copy = ports.open("rel");
+    try {
+      expect(ports.relatedTests(copy, ["tools/x/src/b.ts"])).toEqual(["tools/x/test/b.test.ts"]);
+      expect(ports.relatedTests(copy, ["src/a.ts"])).toEqual([]);
+    } finally {
+      ports.close(copy);
+    }
+    expect(worktrees()).toBe(1);
   });
 
   it("removes every copy of the real port after an error, the caller's checkout untouched", async () => {

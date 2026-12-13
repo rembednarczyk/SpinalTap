@@ -57,6 +57,8 @@ export interface MutationRow {
   /** The tests' files that already fail without the mutation (the baseline): its `pada` proves nothing. */
   readonly baselineFails: readonly string[];
   readonly seconds: number;
+  /** The tests the mutation ran: its own, or the ones related to its file. */
+  readonly tests: readonly string[];
 }
 
 /** A mutation agrees when its result is the expected one and its tests passed without it. */

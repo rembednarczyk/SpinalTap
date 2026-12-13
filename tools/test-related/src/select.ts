@@ -1,0 +1,48 @@
+/**
+ * The choice of `pnpm test:related` as a function, for the tools that run tests of a file of their
+ * own (`pnpm mutate` on a mutation without `testy`, ADR-0122 P21): the test files near `changed` in
+ * the checkout `root` (its tracked `packages` and `tools` sources), nearest first, at most `max`.
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { farTests, importers, isTest, relatedTests, standInsOf } from "./graph.ts";
+
+export interface SelectOptions {
+  readonly depth: number;
+  readonly hub: number;
+  readonly max: number;
+}
+
+export const SELECT_DEFAULTS: SelectOptions = { depth: 3, hub: 20, max: 40 };
+
+export interface Selection {
+  /** The changed files that are sources of the checkout (a map tile as the modules that read it). */
+  readonly code: readonly string[];
+  /** Every test file near them, nearest first. */
+  readonly tests: readonly string[];
+  /** The first `max` of `tests`: what is run. */
+  readonly chosen: readonly string[];
+  /** The hubs the walk did not pass through. */
+  readonly hubs: readonly string[];
+}
+
+export const selectRelated = (root: string, changed: readonly string[], o: SelectOptions = SELECT_DEFAULTS): Selection => {
+  const files = execFileSync("git", ["ls-files", "packages", "tools"], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 }).split("\n");
+  const sources = new Map<string, string>();
+  for (const f of files) {
+    if (!/\.tsx?$/.test(f) || f.includes("node_modules")) continue;
+    sources.set(f, readFileSync(join(root, f), "utf8"));
+  }
+  // A changed map tile stands for the modules that read it (ADR-0114 E1a).
+  const code = [...new Set(changed.flatMap(standInsOf))].filter((f) => sources.has(f));
+  if (code.length === 0) return { code, tests: [], chosen: [], hubs: [] };
+  const near = relatedTests(importers(sources), code, o.depth, o.hub);
+  // A commit before the list (a copy of an old one for `pnpm mutate`) has no far dependents.
+  const farPath = join(root, "tools/test-related/data/far.json");
+  const far = existsSync(farPath) ? (JSON.parse(readFileSync(farPath, "utf8")) as Record<string, unknown>) : {};
+  // The known far dependents rank with the direct importers: they are what the walk cannot see.
+  for (const t of farTests(far, code)) if (sources.has(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? 1, 1));
+  const tests = [...near.tests].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(([t]) => t).filter(isTest);
+  return { code, tests, chosen: tests.slice(0, o.max), hubs: near.hubs };
+};
