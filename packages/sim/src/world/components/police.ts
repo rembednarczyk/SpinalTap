@@ -1,7 +1,7 @@
-import type { DriveInput, EntityId, Vec3 } from "@seki/core";
+import type { DriveInput, EntityId, PoliceStageName, Vec3 } from "@seki/core";
 
 /*
- * The component of a patrol car of Tessen's on a call (ADR-0116 §4, stage 5a) and the way it drives:
+ * The component of a patrol car of Tessen's on a call (ADR-0116 §4, stages 5a and 5b) and the way it drives:
  * types only, with no import of the lane graph or the content, so `entity.ts` takes it with no cycle
  * (`pnpm depcheck`). The rules are in `police-unit.ts`, the graph in `police-lanes.ts`.
  */
@@ -17,8 +17,8 @@ export interface LanePath {
   readonly cost: number;
 }
 
-/** The stages of a unit on a call, in their order. */
-export type PoliceStage = "respond" | "arrive" | "dismount" | "engage" | "remount" | "return";
+/** The stages of a unit on a call, in their order (the save's names, v59). */
+export type PoliceStage = PoliceStageName;
 
 /** A call to Tessen (ADR-0116 §4): where, what for (a crime of the board foiled: the place to secure) and for how long (s). */
 export interface PoliceCall {
@@ -27,7 +27,7 @@ export interface PoliceCall {
   readonly seconds: number;
 }
 
-/** A unit on a call: its beat, the call, its stage and its way. Unsaved (stage 5a). */
+/** A unit on a call: its beat, the call, its stage and its way. Saved (stage 5b, v59: `police-save.ts`). */
 export interface PoliceUnit {
   /** The beat it left (`patrolBeats`), its id the patrol's (`patrolId`). */
   readonly unit: number;
@@ -48,4 +48,6 @@ export interface PoliceUnit {
   blocked: number;
   /** Its driver's controls this step (the car's physics reads them, `vehicle-system`). */
   input: DriveInput;
+  /** The keys of its crew out of the car (`security:<n>@<since>`, G-202), the heat's reinforcements while out. */
+  crew: string[];
 }

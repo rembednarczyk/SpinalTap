@@ -29,42 +29,49 @@ const quat = (q: { w: number; x: number; y: number; z: number }) => ({ w: q.w, x
 /** An overturned car's turn under way, saved and loaded alike (G-1158, v57): its parts copied. */
 const turnOf = (r: CarRightingSnapshot): Righting => ({ from: quat(r.from), to: quat(r.to), y0: r.y0, sunk: r.sunk, ground: r.ground, n: v(r.n), shift: v(r.shift), t: r.t });
 
+/** A car's body and look as saved, but whether she drives it (also a patrol car's on a call, ADR-0116 stage 5b). */
+export const carSnapshotOf = (e: Car): CarSnapshot => {
+  const c = e.car;
+  const look = e.view?.kind === "vehicle" ? e.view : { model: c.model, tint: 0 };
+  return {
+    model: c.model,
+    tint: look.tint,
+    pos: v(c.pos),
+    q: quat(c.q),
+    vel: v(c.vel),
+    ang: v(c.ang),
+    wheels: c.wheels.map((w) => ({ omega: w.omega, compression: w.compression, alpha: w.alpha })),
+    rpm: c.rpm,
+    gear: c.gear,
+    shift: c.shift,
+    controls: { ...c.controls },
+    asleep: c.asleep,
+    still: c.still,
+    ...(c.hold ? { hold: v(c.hold) } : {}),
+    ...(c.damage > 0 ? { damage: c.damage } : {}),
+    // On repulsors (v55): each pod's compression and the air brake, and the locator while it runs.
+    ...(c.hover ? { repulsors: [...c.hover.repulsors], airBrake: c.hover.airBrake } : {}),
+    ...(c.locator !== undefined ? { locator: c.locator } : {}),
+    // Overturned (G-1158, v57): its seconds lying and its turn back under way.
+    ...(c.overturned !== undefined ? { overturned: c.overturned } : {}),
+    ...(c.righting ? { righting: turnOf(c.righting) } : {}),
+    ...(c.rightings ? { rightings: { ...c.rightings } } : {}),
+  };
+};
+
 /** Her cars, oldest first. */
 export const carsSnapshot = (world: World<Entity>, session: Pick<SessionState, "driving" | "carAct">): CarSnapshot[] =>
   cars(world).map((e) => {
-    const c = e.car;
-    const look = e.view?.kind === "vehicle" ? e.view : { model: c.model, tint: 0 };
     const mine = e.id === session.driving;
     return {
-      model: c.model,
-      tint: look.tint,
-      pos: v(c.pos),
-      q: quat(c.q),
-      vel: v(c.vel),
-      ang: v(c.ang),
-      wheels: c.wheels.map((w) => ({ omega: w.omega, compression: w.compression, alpha: w.alpha })),
-      rpm: c.rpm,
-      gear: c.gear,
-      shift: c.shift,
-      controls: { ...c.controls },
-      asleep: c.asleep,
-      still: c.still,
-      ...(c.hold ? { hold: v(c.hold) } : {}),
-      ...(c.damage > 0 ? { damage: c.damage } : {}),
-      // On repulsors (v55): each pod's compression and the air brake, and the locator while it runs.
-      ...(c.hover ? { repulsors: [...c.hover.repulsors], airBrake: c.hover.airBrake } : {}),
-      ...(c.locator !== undefined ? { locator: c.locator } : {}),
-      // Overturned (G-1158, v57): its seconds lying and its turn back under way.
-      ...(c.overturned !== undefined ? { overturned: c.overturned } : {}),
-      ...(c.righting ? { righting: turnOf(c.righting) } : {}),
-      ...(c.rightings ? { rightings: { ...c.rightings } } : {}),
+      ...carSnapshotOf(e),
       ...(mine ? { driving: true as const } : {}),
       ...(mine && session.carAct ? { act: { kind: session.carAct.kind, t: session.carAct.t } } : {}),
     };
   });
 
-/** A car's body as saved. */
-const carOf = (s: CarSnapshot): CarState => {
+/** A car's body as saved (hers, or a patrol car's on a call). */
+export const carOf = (s: CarSnapshot): CarState => {
   const c = newCar(s.model, s.pos.x, 0, s.pos.z, 0);
   c.pos = v(s.pos);
   c.q = { ...s.q };

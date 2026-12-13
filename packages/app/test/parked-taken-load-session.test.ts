@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { type AudioPort, EMPTY_INPUT, type EntityId, type Transform, type ViewDescriptor } from "@seki/core";
+import { type AudioPort, EMPTY_INPUT, type EntityId, SAVE_SCHEMA_VERSION, type Transform, type ViewDescriptor } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence, checksum, decodeSave, encodeSave } from "@seki/persistence";
 import { type Entity, PARKED_CARS, Simulation, stateHash } from "@seki/sim";
@@ -90,7 +90,7 @@ describe("a save of 21.11-26.11 with a taken parked car's index (v57 to v58, G-9
     const game = Simulation.fromSnapshot(decodeSave("v57", v57));
     for (let i = 0; i < 30; i++) game.step();
     const loaded = Simulation.fromSnapshot(decodeSave("v58", encodeSave(game.snapshot(null, "v58", ""))));
-    expect(loaded.snapshot(null, "t", "").version).toBe(58);
+    expect(loaded.snapshot(null, "t", "").version).toBe(SAVE_SCHEMA_VERSION);
     expect(hash(loaded)).toBe(hash(game));
     for (let i = 0; i < 60; i++) {
       game.step();

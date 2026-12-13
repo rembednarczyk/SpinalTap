@@ -168,7 +168,7 @@ const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall): voi
   const answer = answerCall(ctx, player, call, goal, free);
   if (!answer) return;
   const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
-  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT };
+  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [] };
   d.units.push(u);
   // A patrol on the street becomes the car on the call where it drives, as it drives.
   if (answer.live?.vehicle) {

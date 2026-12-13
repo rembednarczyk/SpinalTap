@@ -10,14 +10,14 @@ export type { PoliceCall, PoliceStage, PoliceUnit } from "./components/police";
  * the place some 60 s) → `remount` → `return` (to the nearest point of its beat) → back on its beat (the
  * traffic's again, on its timetable, out of the player's sight as `RESYNC`). Its driver is a Command:
  * it drives through the `DriveInput` the player's keys give a car (`input`), on the same physics.
- * Stage 5a: no crew of bodies yet (the timed stages stand in for them) and nothing of it saved; a load
- * puts every patrol back on its beat.
+ * Stage 5b: the calls and the units on them are saved (v59, `police-save.ts`); the patrols on their
+ * beats are not, their timetable being the seed's and the clock's.
  */
 
 /** How long a unit secures the place of a crime foiled (s): "some 60 s" (ADR-0116 §4). */
 export const SECURE_SECONDS = 60;
 
-/** The calls not yet answered and the units on theirs. Transient, not saved (stage 5a). */
+/** The calls not yet answered and the units on theirs. Saved (stage 5b, v59). */
 export interface PoliceDispatch {
   calls: PoliceCall[];
   units: PoliceUnit[];

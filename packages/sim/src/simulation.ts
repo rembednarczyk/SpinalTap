@@ -40,6 +40,7 @@ import { reinforcementsSnapshot, restoreReinforcements } from "./world/reinforce
 import { restoreStrayBodies, strayBodiesSnapshot } from "./world/stray-bodies";
 import { carsSnapshot, restoreCars } from "./world/vehicle/saved-cars";
 import { restoreThreat, threatSnapshot } from "./world/threat-save";
+import { policeSnapshot, restorePolice } from "./world/police-save";
 import { calmStreet } from "./systems/ai/civilian-ai-system";
 import { type EnemyScaling, enemyScalingOf } from "./world/enemy-grade";
 import { settleCalls } from "./systems/crime-system";
@@ -171,6 +172,8 @@ export class Simulation {
     resumeSession(sim.session, sim.domain, sim.player(), sim.streamer);
     // Her cars (ADR-0097, v52): she back at the wheel of the one she drove.
     restoreCars(sim.world, sim.session, sim.player() ?? null, snapshot.cars);
+    // Tessen's calls and its units on them (ADR-0116 stage 5b, v59), their cars and crews with them.
+    restorePolice(sim.world, sim.session.police, snapshot.police);
     // Saved in the step across the top of a ladder (ADR-0021): onto the rungs or the roof.
     const player = sim.player();
     if (player) resumeOnLadderTop(sim.world, player, sim.session.carrying !== null);
@@ -306,6 +309,7 @@ export class Simulation {
     const strayBodies = strayBodiesSnapshot(this.world);
     const threat = threatSnapshot(this.world, this.streamer, this.session);
     const cars = carsSnapshot(this.world, this.session);
+    const police = policeSnapshot(this.world, this.session.police);
     return {
       version: SAVE_SCHEMA_VERSION,
       seed: this.seed,
@@ -322,6 +326,7 @@ export class Simulation {
       ...(strayBodies.length > 0 ? { strayBodies } : {}),
       ...(threat ? { lastThreat: threat } : {}),
       ...(cars.length > 0 ? { cars } : {}),
+      ...(police ? { police } : {}),
       narrative,
       meta: { label, objective },
     };
