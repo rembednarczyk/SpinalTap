@@ -130,6 +130,10 @@ describe("a car that gave up its turns back on a slope (G-1267)", () => {
     const [moved, told] = most(HEADINGS.map((yaw) => onTheSlope(model, { roof: true, yaw }, { ...HANDS_OFF, throttle: 0.6 }, 2.5).moved));
     expect(moved, told).toBeLessThan(0.1);
   });
+  // Its handbrake on, its floor scrapes: nose down the slope its wheels' way is down it.
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s beached on blocks nose down the slope under the throttle with its handbrake on does not slide down it", (model) => {
+    expect(onTheSlope(model, { blocks: true, yaw: Math.PI }, { ...HANDS_OFF, throttle: 0.6, handbrake: true }, 2.5).moved).toBeLessThan(0.1);
+  });
   // Its turns not yet given up, it waits for them on the blocks (`RIGHTING.wait` 3 s): no crawl yet.
   it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s beached on blocks nose down the slope does not crawl before it gave up its turns", (model) => {
     expect(onTheSlope(model, { blocks: true, yaw: Math.PI, fresh: true }, { ...HANDS_OFF, throttle: 0.6 }, 2.5).moved).toBeLessThan(0.1);
