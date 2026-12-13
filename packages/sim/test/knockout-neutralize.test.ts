@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { M0_TARGET_KEY, QUEST_FIRST_CONTRACT, badgeHolds, contractTag, currentStep, downFlag } from "@seki/core";
-import { CONTRACT_SITE_SPAWNS, SIM_DT, Simulation, TAKEDOWN_TIME, WAKE_TIME, type Entity, type SimContext } from "../src";
+import { type Contract, M0_TARGET_KEY, SECONDS_PER_HOUR, QUEST_FIRST_CONTRACT, badgeHolds, contractTag, currentStep, downFlag } from "@seki/core";
+import { CONTRACT_SITE_SPAWNS, SIM_DT, Simulation, ground, TAKEDOWN_TIME, WAKE_TIME, type Entity, type SimContext } from "../src";
 import { neutralizedByKnockout } from "../src/world/neutralize";
 import { byKey, input, run, streetSim, teleportPlayer } from "./helpers";
 
@@ -103,6 +103,20 @@ describe("a knock-out neutralizes the target (decision of 13.12)", () => {
     expect(sim.domain.contracts.active?.status).toBe("cleared");
     expect(rest.map((m) => sim.domain.flags.includes(downFlag(m.key!)))).toEqual(rest.map(() => true));
     expect(badgeHolds("clean", sim.domain.contracts.tally!, 0, "eliminate")).toBe(true);
+  });
+
+  it("a shard's carrier knocked out leaves the shard in his bag, as killed", () => {
+    const snap = Simulation.create({ seed: 9 }).snapshot(null, "t", "");
+    const job: Contract = { id: "c5", kind: "eliminate", siteId: "east_lot", targets: 3, reward: 600, status: "active" };
+    const clock = { seconds: 21 * SECONDS_PER_HOUR };
+    const sim = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, clock, contracts: { active: job, completed: 2 } } });
+    // On Plac Litewski, by the east lot (ADR-0045).
+    teleportPlayer(sim, ground(90, -40));
+    run(sim, 2);
+    knockOut(sim, byKey(sim, "c5-g1")!);
+    run(sim, 1);
+    const bag = sim.domain.loot.containers.find((c) => c.key === "loot:c5-g1")!;
+    expect(bag.lines).toContainEqual({ kind: "stack", item: "datachip", qty: 1 });
   });
 
   it("a protection wave knocked out is not neutralized: it is beaten only dead", () => {
