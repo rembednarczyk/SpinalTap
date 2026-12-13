@@ -34,6 +34,20 @@
    "tekst": "    heightAt: (x, z, from = Infinity) => g.heightAt(x, z, from - drop),\n",
    "zamiana": "    heightAt: (x, z, from = Infinity) => g.heightAt(x, z, from),\n",
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach auta na kołach nigdy nie czytany (over zawsze)",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "      if ((upright && group.every(over)) || group.every(clear)) continue;\n",
+   "zamiana": "      if (upright || group.every(clear)) continue;\n",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "próg pominięcia dachu INSIDE zamiast SLOP (dach do 5,0 cm w licu, w granicy testu)",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "Math.abs(lean * plumb.z)) <= SLOP) continue;\n",
+   "zamiana": "Math.abs(lean * plumb.z)) <= INSIDE) continue;\n",
+   "oczekiwanie": "przechodzi"
   }
  ]
 }

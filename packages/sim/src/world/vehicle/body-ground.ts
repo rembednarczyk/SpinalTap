@@ -3,7 +3,7 @@ import { DRIVE_OVER, type MovingBody, restHeight } from "./body";
 import { type Contact, answer, opposed, pushOut, solve } from "./contact";
 import { type Quat, type V3, add, cross, dot, length, normalize, pointAt, scale, sub, toBody, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
-import { type CarGround, seenLower } from "./car-ground";
+import { type CarGround, outAlong, seenLower } from "./car-ground";
 
 /*
  * The body against the ground (G-1158). The wheels' rays (`suspension.ts`) carry the car up what they
@@ -383,18 +383,6 @@ export const rowsUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g:
   return deepest;
 };
 
-/** How far along `dir` a point at `p` under the ground comes out of it (m), within `FACE.reach`; else Infinity. */
-const outAlong = (g: CarGround, p: V3, dir: V3): number => {
-  const open = (t: number): boolean => g.heightAt(p.x + dir.x * t, p.z + dir.z * t, p.y + dir.y * t) <= p.y + dir.y * t;
-  for (let t: number = FACE.step; t <= FACE.reach + 1e-9; t += FACE.step) {
-    if (!open(t)) continue;
-    let [lo, hi] = [t - FACE.step, t];
-    for (let k = 0; k < 6; k++) [lo, hi] = open((lo + hi) / 2) ? [lo, (lo + hi) / 2] : [(lo + hi) / 2, hi];
-    return hi;
-  }
-  return Infinity;
-};
-
 /**
  * A pair of points at one spot out opposite ways (`opposed`, G-1256, ADR-0120 D3): the floor in the
  * facing sides of two blocks, which no move of the body takes out. Both go out the one way of the
@@ -411,7 +399,7 @@ const alongFace = (car: CarState, g: CarGround, cs: readonly Contact[]): Contact
   });
   const up = faced.every((c) => c.n.y > 0) ? Math.max(...faced.map((c) => c.depth)) : Infinity;
   const [fore, back] = [1, -1].map((s) => cs.map((c) => ({ r: c.r, n: toWorld(car.q, v3(0, 0, s)), depth: 0 })));
-  for (const c of [...fore!, ...back!]) c.depth = outAlong(g, add(car.pos, c.r), c.n);
+  for (const c of [...fore!, ...back!]) c.depth = outAlong(g, add(car.pos, c.r), c.n, FACE);
   const far = (way: readonly Contact[]): number => Math.max(...way.map((c) => c.depth));
   const way = far(fore!) <= far(back!) ? fore! : back!;
   return far(way) < up ? way : up < Infinity ? faced : null;
@@ -475,14 +463,21 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h
   };
   // Is a point of the body over the ground under it, as it lies now (`under` with no margin gives none)?
   const clear = (local: V3): boolean => deep(local) <= 0;
-  const [side, up] = [spec.half.x, toWorld(car.q, v3(0, 1, 0)).y];
-  // The roof whatever the pose (G-1266): upright, pitched nose down at a step's face, it leant 0.1-0.3 m into it.
+  const [side, plumb] = [spec.half.x, toBody(car.q, v3(0, 1, 0))];
+  // The roof whatever the pose (G-1266: pitched nose down at a step's face, it leant 0.1-0.3 m into it). An upright
+  // car's roof plumb over its floor (`over`, within `SLOP`) is passed: the floor meets the ground there first, and
+  // only the roof's overhang past the floor's outline is read (its whole grid made a high-centred car's steps
+  // 35-50% dearer on a ground with no bound).
+  const lean = (frame.y[1] - frame.y[0]) / plumb.y;
+  const over = (p: V3): boolean => Math.abs(p.x - lean * plumb.x) <= side + SLOP && Math.abs(p.z - lean * plumb.z) <= spec.half.z + SLOP;
   for (const level of [frame.floor, frame.roof]) {
-    seen = level === frame.roof && up >= UPRIGHT ? seenLower(g, (frame.y[1] - frame.y[0]) * up) : g;
+    const upright = level === frame.roof && plumb.y >= UPRIGHT;
+    if (upright && Math.max(Math.abs(lean * plumb.x), Math.abs(lean * plumb.z)) <= SLOP) continue;
+    seen = upright ? seenLower(g, (frame.y[1] - frame.y[0]) * plumb.y) : g;
     const ends = level.rows.slice(0, 3).map((j) => level.zs[j]);
     for (const group of meeting(car, level, seen)) {
       // Most groups are clear of the ground: told so before any contact is made for them.
-      if (group.every(clear)) continue;
+      if ((upright && group.every(over)) || group.every(clear)) continue;
       const { y, z } = group[0]!;
       // A point between its row's sides, in a row between the front, middle and back ones (`INSIDE`): read
       // before the ways out of its points (`wayOut`), which it passes by either way.
