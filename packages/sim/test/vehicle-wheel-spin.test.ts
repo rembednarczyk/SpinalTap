@@ -109,8 +109,13 @@ describe("a car driven over a field of blocks (G-1268, `car:probe field`)", () =
   // probe drives it. The field's deepest step went 2.5 -> 3.1 cm all the same (a hatchback at 0.1, 0 dropping off
   // a block onto its floor at 0.9 m/s, once; steps over 2 cm 5 -> 5): taken with the honest tyre, the user's
   // decision of 13.12.
-  it("a sedan's floor at offset 0.1, 0 goes no deeper than 2 cm into a block", () => {
-    const [model, ox, oz] = ["sedan", 0.1, 0] as const;
+  // The datsun at 0.1, 0 rocks back at a crawl on the throttle: traction control read the way off that rocking,
+  // let go of the drive and the wheel's whole torque rammed its floor 8.9 cm into a block (1.6 cm on main, 1.4 cm
+  // with the way taken from the drive at a crawl).
+  it.each([
+    ["sedan", 0.1, 0],
+    ["datsun", 0.1, 0],
+  ] as [VehicleModel, number, number][])("a %s's floor at offset %s, %s goes no deeper than 2 cm into a block", (model, ox, oz) => {
     const spec = vehicleSpec(model);
     const g = field(ox, oz);
     const car = placed(model, 0);

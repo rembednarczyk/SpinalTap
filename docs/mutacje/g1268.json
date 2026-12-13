@@ -1,5 +1,5 @@
 {
- "opis": "G-1268 wariant a: obrót koła rozwiązany wstecz do pierwiastka (wheel-spin.ts spinAfter), siła na nadwozie przy nowym poślizgu, ta, na którą odpowiedział obrót (tyre.ts); kontrola trakcji przy pełzaniu czyta poślizg po kroku (G-1201); hamulec trzyma koło, gdy to wystarcza. Każda mutacja ma dać czerwień.",
+ "opis": "G-1268 wariant a: obrót koła rozwiązany wstecz do pierwiastka (wheel-spin.ts spinAfter), siła na nadwozie przy nowym poślizgu, ta, na którą odpowiedział obrót (tyre.ts); kontrola trakcji przy pełzaniu czyta poślizg po kroku (G-1201), a kierunek bierze z napędu (pole bloczków); hamulec trzyma koło, gdy to wystarcza. Każda mutacja ma dać czerwień.",
  "testy": [
   "packages/sim/test/vehicle-nose-drop.test.ts",
   "packages/sim/test/vehicle-wheel-spin.test.ts",
@@ -24,6 +24,12 @@
    "plik": "packages/sim/src/world/vehicle/tyre.ts",
    "tekst": "tc(crawl ? s : w.omega)",
    "zamiana": "tc(w.omega)"
+  },
+  {
+   "nazwa": "kierunek kontroli trakcji przy pełzaniu z ruchu auta (main)",
+   "plik": "packages/sim/src/world/vehicle/tyre.ts",
+   "tekst": "    const way = crawl ? Math.sign(drive) : Math.sign(vx);",
+   "zamiana": "    const way = Math.sign(vx || 1);"
   },
   {
    "nazwa": "hamulec z momentem w stronę obrotu",

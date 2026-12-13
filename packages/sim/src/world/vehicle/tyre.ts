@@ -118,9 +118,11 @@ export const tyreForces = (car: CarState, spec: VehicleSpec, torques: WheelTorqu
     // Traction control's share of the drive at a spin (1 under `TC_SLIP`). At a crawl (`lowSpeed`) it is read at the
     // spin the substep leaves (`Spin`): read at the old one, a light wheel of a car high-centred on a block (G-1201)
     // shed its spin in a substep, took all the drive again and spun to the limiter, the engine cut for its other
-    // wheel half the time. At speed it reads the old spin, as before (the tail in a turn on the throttle).
+    // wheel half the time. At speed it reads the old spin, as before (the tail in a turn on the throttle). At a crawl
+    // the way is the drive's: the way the car goes swings there with its rocking, and a car rocking back on the
+    // throttle let go of the drive, its wheel's whole torque ramming the floor into a block (G-1268, a datsun's 8.9 cm).
     const crawl = Math.abs(vx) < t.lowSpeed;
-    const way = Math.sign(vx || 1);
+    const way = crawl ? Math.sign(drive) : Math.sign(vx);
     const tc = (spin: number): number =>
       car.assist === "full" && drive * way > 0 ? Math.min(1, Math.max(0, 1 - (((spin * r - vx) / denom) * way - TC_SLIP) / TC_SPAN)) : 1;
     const fy0 = -magic(t.lateral, w.alpha) * w.load * g;
