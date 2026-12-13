@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CUES, SynthAudio } from "../src/audio/synth-audio";
 import { type AudioSampleManifest, SampleBank, VariantPicker, manifestUrls, pickVariant, pitchRate } from "../src/audio/samples";
-import { mulberry32 } from "@seki/core";
+import { type FootstepProfile, mulberry32 } from "@seki/core";
 import { FakeAudioContext, type FakeNode, ManualTimer } from "./fixtures/fake-audio-context";
 
 /** In-memory "server": URL → bytes; anything else is a 404. Counts requests per URL. */
@@ -232,6 +232,44 @@ describe("SynthAudio with recordings", () => {
     expect(steps.length).toBeGreaterThan(4);
     const lengths = steps.map((s) => (s.buffer as { length: number }).length);
     for (let i = 1; i < lengths.length; i++) expect(lengths[i]).not.toBe(lengths[i - 1]);
+  });
+
+  it("plays recorded footsteps as her body makes them: a sneak muffled and soft, armour lower (13.12)", async () => {
+    const heard = async (step: FootstepProfile) => {
+      const { ctx, audio } = await setup();
+      audio.unlock();
+      await audio.sampleBank.settled();
+      audio.setListener({ position: { x: 0, y: 1.6, z: 0 }, yaw: 0, speed: step.speed, step });
+      const before = ctx.created.length;
+      for (let i = 0; i < 40; i++) {
+        ctx.currentTime += 0.05;
+        audio.tick();
+      }
+      const steps = recordings(ctx, before).filter((s) => !s.loop);
+      expect(steps.length).toBeGreaterThan(0);
+      const first = steps[0]!;
+      const next = first.outputs[0]!;
+      const env = next.kind === "biquad" ? next.outputs[0]! : next;
+      return {
+        rate: first.params.playbackRate!.value,
+        cutoff: next.kind === "biquad" ? next.params.frequency!.events[0]![1] : null,
+        gain: env.params.gain!.events[0]![1],
+      };
+    };
+    const profile = (gait: FootstepProfile["gait"], mass: number): FootstepProfile => {
+      const speed = { sneak: 1.75, walk: 3.5, sprint: 5.95 }[gait];
+      return { gait, speed, stride: 1, mass, pace: speed / 5.95 };
+    };
+    const sneak = await heard(profile("sneak", 1));
+    const sprint = await heard(profile("sprint", 1));
+    const armoured = await heard(profile("sprint", 1.5));
+    expect(sneak.cutoff).not.toBeNull();
+    expect(sneak.cutoff!).toBeLessThan(2000);
+    expect(sprint.cutoff).toBeNull();
+    expect(sneak.gain).toBeLessThan(sprint.gain / 3);
+    // The variants' own spread (±0.08) stays under the armour's drop (1/sqrt 1.5).
+    expect(armoured.rate).toBeLessThan(0.82 * 1.08 + 1e-9);
+    expect(sprint.rate).toBeGreaterThan(0.92 - 1e-9);
   });
 
   it("loops the recorded rain on the ambience and turns the synthesized rain down", async () => {

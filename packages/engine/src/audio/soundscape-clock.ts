@@ -2,6 +2,7 @@ import type { AudioListenerPose } from "@seki/core";
 import { interiorAt, metroHallAt } from "@seki/sim";
 import type { AmbientScape } from "./ambience";
 import type { Graph } from "./audio-graph";
+import { footstepVoice } from "./footstep-voice";
 import { FootstepClock } from "./footsteps";
 import type { LayeredMusic } from "./layered-music";
 import type { RadioPlayer } from "./radio";
@@ -112,7 +113,9 @@ export class SoundscapeClock {
       this.parts.w3.tick(g, now);
       this.parts.rooms.tick(g, now);
     }
-    const n = this.steps.take(this.pose.speed, dt, now);
-    for (let i = 0; i < n; i++) voices.footstep(g, now + 0.01 + i * 0.05, this.pose.speed, this.steps);
+    // Her step as her body makes it (ADR-0013, dopisek 13.12): its gap, loudness, pitch and timbre.
+    const step = footstepVoice(this.pose.step, this.pose.speed);
+    const n = this.steps.take(this.pose.speed, dt, now, step.interval);
+    for (let i = 0; i < n; i++) voices.footstep(g, now + 0.01 + i * 0.05, this.pose.speed, step, this.steps);
   }
 }
