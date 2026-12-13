@@ -4,9 +4,12 @@ import { answer, solve } from "./contact";
 import { type V3, add, cross, dot, normalize, scale, sub, toWorld, v3 } from "./frame";
 import { type CarState, isFront, isLeft, mountOf } from "./state";
 
-/** The ground's normal at (x, z), from its heights 0.25 m round (central differences), on the floor at `from`. */
+/** How far either side of a point `groundNormal` reads the ground (m). */
+export const NORMAL_SPAN = 0.25;
+
+/** The ground's normal at (x, z), from its heights `NORMAL_SPAN` round (central differences), on the floor at `from`. */
 export const groundNormal = (g: CarGround, x: number, z: number, from?: number): V3 => {
-  const e = 0.25;
+  const e = NORMAL_SPAN;
   const dx = g.heightAt(x + e, z, from) - g.heightAt(x - e, z, from);
   const dz = g.heightAt(x, z + e, from) - g.heightAt(x, z - e, from);
   return normalize(v3(-dx, 2 * e, -dz));

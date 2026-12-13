@@ -1,9 +1,9 @@
 import type { BodySpec } from "@seki/core";
 import { DRIVE_OVER } from "./body";
-import { UP, type V3, fromYaw, toWorld, v3 } from "./frame";
+import { UP, type V3, dot, fromYaw, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import type { CarGround } from "./car-ground";
-import { groundNormal } from "./suspension";
+import { NORMAL_SPAN, groundNormal } from "./suspension";
 
 /*
  * Where an overturned car turns back onto its wheels (`righting.ts`): the spots round it where its box
@@ -56,6 +56,19 @@ const fitsAt = (g: CarGround, spec: BodySpec, yaw: number, at: V3, from: number,
   }
   return true;
 };
+
+/**
+ * A wheel's normal (as the wheel reads it, `groundNormal`) tilted off the ground's slope under its centre
+ * (`slope`) no farther than a step it drives over (`DRIVE_OVER`) across the normal's reads tilts it, 27°
+ * (G-1269).
+ * Set down on its roof's spot over a ditch 0.4 m deep, its front wheels 0.05-0.1 m past the far edge, they
+ * read a slope of 39° and their springs pushed it back at 0.2 m/s in 2 steps, past its hold: its front
+ * wheels fell in, its floor came to rest on the near edge, and it was turned again, 2-3 times in 14 s (10 runs
+ * of 28). A spawn's check that the body rests on its supports where it is put, as `fitsAt` reads its outline;
+ * unlike a check of the ground alone, it reads what the wheel reads, so a gentler wheel normal lets it pass.
+ */
+export const readsLevel = (g: CarGround, x: number, z: number, from: number, slope: V3): boolean =>
+  dot(groundNormal(g, x, z, from), slope) >= (2 * NORMAL_SPAN) / Math.hypot(2 * NORMAL_SPAN, DRIVE_OVER);
 
 /** The heading it is turned to and where the spots round it are counted from (its centre, or `base` off it). */
 export type Way = { yaw: number; base?: V3 };
