@@ -3306,8 +3306,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1278 LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową pamięcią nie odświeża się, gdy kafel dojdzie
 - Ważność: S4 · Zasięg: drony kanionu na krawędzi pierścienia far, gdy ulica wchodzi w grunt kafla bez jego CONTENT_REACH
 - Opis: Źródło: v1706b. Od B3c8d (80ce26bf) planer bierze grunt tylko nad treścią w pamięci (pointHeld), a gdzie jej nie ma, próbka nie daje pasa. Plan kanionu jest trzymany po kluczu listy chunków far (canyon, kept) i liczony od nowa tylko, gdy kafel wyjdzie (tilesLeftCheck); gdy brakujący kafel dojdzie przy tych samych pierścieniach, plan zostaje krótszy (mniej dronów). Tylko wygląd. Na scenie W-3 z mostu plan jest równy planowi nad całym miastem (test sesji tiles-hold-session). Poprawka: planować od nowa po mapTilesEntered, gdy plan trafił na grunt poza treścią.
-- Status: zgłoszone
+- Status: w PR (fix/g1278-plan-kanionu, f2c396c7); wcześniej: zgłoszone
 - Pakiet właściciela: engine
+- Naprawa (13.12, fix/g1278-plan-kanionu): próbka gruntu bez treści (pointHeld) znaczy plany, dla których jest (kanion, plan pierścieni lub zadanie w toku, plan trzymany); po wzroście mapTilesEntered LanePlanner puszcza oznaczony kanion i plan trzymany i planuje od nowa przy tych samych pierścieniach. Test lane-planner.test.ts (2 nowe), dowód: pada bez zmiany; mutacje docs/mutacje/g1278.json 6/6.
 
 ### G-1282 Stojąca załoga radiowozu przy heacie 0 blokuje zerowanie watch.sent: numeracja posiłków rośnie w czasie wezwania
 - Ważność: S4 · Zasięg: sim, policja: crime-system.ts:420, heat 0 ze stojącą załogą radiowozu (left.every), numeracja posiłków G-179
