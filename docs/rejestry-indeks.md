@@ -5,11 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (4):
+Glitche w naprawie i w PR (5):
 - G-1211 · S3 · w PR · sim · Po zapisie i wczytaniu w trakcie wezwania policji radiowozy po 120 krokach stoj…
 - G-1221 · S4 · w PR #1634 · sim · Przykrycie rampy P-1 schodzi stopniami 0,3 m co 2 m, ciało lecące wzdłuż stropu…
 - G-1222 · S4 · w PR · sim · Poza sklepieniami wąski próg nie trzyma potrąconego ciała, bo foothold rzutu ni…
 - G-1235 · S3 · w PR · sim · Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce…
+- G-1271 · S4 · w PR · sim (packages/sim/src/world/vehicle/rig… · Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
@@ -50,7 +51,7 @@ Decyzje z 7 dni do 13.12 (26):
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
 
-## Glitche (488: ID · ważność · status · pakiet · tytuł)
+## Glitche (492: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -538,7 +539,11 @@ Decyzje z 7 dni do 13.12 (26):
 - G-1265 · S3 · zgłoszone · sim · Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżd…
 - G-1266 · S4 · zgłoszone · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
 - G-1268 · S4 · zgłoszone · sim · Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
-- G-1271 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
+- G-1271 · S4 · w PR · sim (packages/sim/src/world/vehicle/rig… · Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
+- G-1272 · S4 · zgłoszone · sim (packages/sim/test, tools/car-probe… · Drugi wybór atCap (same rzędy podłogi) bez testu i sondy
+- G-1273 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
+- G-1274 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Dostawczy na schodach 0,17/0,3 m kończy obrót z up 0,87
+- G-1275 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Van w alejce przy wale 0,8x2 zostaje na dachu, dostawczy kończy obrót rogami w…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
