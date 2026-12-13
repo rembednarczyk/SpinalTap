@@ -47,13 +47,22 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "warunek zawsze fałszywy: pushedInVain wyłączony, padają testy G-1201",
+      "nazwa": "pushedInVain wyłączony: pada test dostawczego na 40%",
       "plik": "packages/sim/src/world/vehicle/righting.ts",
       "tekst": "return (spins || push * Math.sign(car.gear) > 0) && carried(car)",
       "zamiana": "return false && carried(car)",
-      "oczekiwanie": "pada",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pushedInVain wyłączony wobec testów G-1201: luka sprzed zmiany, na main żaden test aut poza nowym go nie pilnuje (wszystkie packages/sim/test/vehicle-* przechodzą)",
+      "plik": "packages/sim/src/world/vehicle/righting.ts",
+      "tekst": "return (spins || push * Math.sign(car.gear) > 0) && carried(car)",
+      "zamiana": "return false && carried(car)",
+      "oczekiwanie": "przechodzi",
       "testy": [
-        "packages/sim/test/vehicle-high-centred.test.ts"
+        "packages/sim/test/vehicle-high-centred.test.ts",
+        "packages/sim/test/vehicle-stuck-field.test.ts",
+        "packages/sim/test/vehicle-righting.test.ts"
       ]
     }
   ]
