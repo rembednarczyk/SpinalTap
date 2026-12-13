@@ -6,14 +6,16 @@ sprawdza, że jest aktualny i że każde narzędzie odpowiada na `--help`.
 Zanim otworzysz źródło narzędzia: `pnpm narzedzia` (lista z opisem w jednej linii), `pnpm narzedzia <nazwa>` albo
 `pnpm <nazwa> --help` (składnia, wejście, wyjście, kody wyjścia). Wpis rejestru: `python3 -I tools/rejestry/rej.py show G-NNN`;
 sekcja ADR-u: `pnpm adr <numer> <etap|nagłówek>`. Nowy skrypt w `package.json` dostaje `--help` w tym formacie
-(pierwsza linia: co robi; `Użycie:`, `Wejście:`, `Wyjście:`, `Kody:`; 5–15 linii) albo powód w `tools/narzedzia/src/lista.ts`.
+(pierwsza linia: co robi; `Użycie:` albo `Składnia:`, `Wejście:`, `Wyjście:`, `Kody:`; 5–15 niepustych linii) albo powód w `tools/narzedzia/src/lista.ts`.
 
-Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typecheck`, `lint`, `depcheck`, `test`, `test:coverage`, `test:e2e`, `e2e`, `ci`, `artifact`, `osm:fetch`, `osm:build`, `osm:preview`, `osm:props`, `osm:hydrants`, `osm:entrances`, `osm:trees`, `gugik:fetch`, `gugik:extract`, `gugik:roads`, `gugik:report`, `gugik:nmpt`, `rooms:write`, `map:bake:terrain`, `map:bake`, `scan:update`.
+Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typecheck`, `lint`, `depcheck`, `test`, `test:coverage`, `test:e2e`, `ci`, `artifact`, `osm:fetch`, `osm:build`, `osm:preview`, `osm:props`, `osm:hydrants`, `osm:entrances`, `osm:trees`, `gugik:fetch`, `gugik:extract`, `gugik:roads`, `gugik:report`, `gugik:nmpt`, `rooms:write`, `map:bake:terrain`, `map:bake`, `scan:update`.
 
 ## Lista
 
+- `pnpm e2e`: Uruchamia wybrane specy e2e (Playwright) z własnym portem podglądu i zamkiem jednego biegu na maszynę.
 - `pnpm tables:check`: Porównuje tablice mapy wygenerowane w pamięci z zapisanymi w repo, bajt w bajt (ADR-0083).
 - `pnpm changelog`: Zwija wpisy changelog.d/ do CHANGELOG.md („Nieopublikowane”, według daty) i usuwa zwinięte pliki.
+- `pnpm changelog:nowy`: Tworzy wpis dziennika zmian changelog.d/<data>-<slug>.md ze sprawdzoną linią (ADR-0122 P16).
 - `pnpm scan:diff`: Klucze skanu glitchy, które doszły i odeszły od strony A do B, rodzaj po rodzaju.
 - `pnpm scan:walk-coverage`: Pokrycie sześciu starszych kontroli kroków przez walk-blocked (walk-coverage.ts).
 - `pnpm shots:compare`: Zrzuty przed i po zmianie obok siebie, z liczbami (ADR-0054): build i e2e/glitch-shots.spec.ts dla dwóch refów.
@@ -32,6 +34,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm hashes:check`: Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism).
 - `pnpm grid:verify`: Lista kontrolna nowej siatki chunków mapy od początku do końca (umiejętność nowa-siatka).
 - `pnpm map:refresh`: Miasto odświeżone z danych jednym deterministycznym poleceniem: pobranie, wyciągi, tablice, skan, hashe.
+- `pnpm map:przelicz`: Przelicza mapę po zmianie importera albo danych mapy: osm:build, map:bake:terrain, osm:props, map:bake, bake-fixpoint, test-tablic po kolei, każdy przez seki-heavy (ADR-0122 P18).
 - `pnpm bundle:size`: Paczka JS gry według obszarów źródeł, zminifikowana i gzip (ADR-0114 E0).
 - `pnpm reach:equal`: Czy gra per chunk jest bit w bit taka jak w refie (przegląd kroku ADR-0115): ta sama sonda na HEAD i refie.
 - `pnpm ring:edge`: Odczyty danych mapy przez renderer wokół rysowanych chunków trafiają tylko w kafle pierścienia CONTENT_REACH.
@@ -39,15 +42,42 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm lublin:pomiary`: Pomiary kroku Lublina HEAD wobec refu jednym poleceniem (ADR-0122 P1): reach, ring, tiles, sterta, skan.
 - `pnpm mapa:index`: Indeks _index.md każdego klastra Mapy systemu (ADR-0121 (d)): linia na kartę i pliki, które karty cytują.
 - `pnpm rej:index`: Rejestry glitchy, topografii i backlogu: indeks, odczyt wpisu, zapisy jednym poleceniem.
-- `pnpm gates`: Bramki Definition of Done jednym poleceniem: typecheck, lint, depcheck, code-health, testy, hashe, build.
+- `pnpm gates`: Bramki Definition of Done jednym poleceniem: typecheck, lint, depcheck, code-health, testy powiązane, hashe, build.
 - `pnpm kontekst`: Sonda kontekstu agenta (ADR-0121 (e)): zwięzły raport z transkryptu agenta tej sesji.
 - `pnpm oddaj`: Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
 - `pnpm scal`: Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
+- `pnpm ci:czekaj`: pnpm ci:czekaj: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
+- `pnpm stan`: pnpm stan: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
 - `pnpm car:probe`: Sondy fizyki auta (rodziny przypadków) na bieżącym drzewie i refie, z werdyktem REGRESJA (ADR-0122 P2).
+- `pnpm seki-cache`: pnpm seki-cache: pokazuje pamięć wyników ciężkich narzędzi (car:probe, reach:equal i lublin:pomiary, hashes:check) i ją czyści.
 - `pnpm mutate`: Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
 - `pnpm dowod`: Dowód testu: testy na kopii commita ze zmianą, potem z plikami --files z bazy, werdykt (ADR-0122 P4).
+- `pnpm wt:start`: Start pracy agenta w worktree, które utworzył harness (ADR-0122 P13): git fetch, gałąź robocza od bazy, install.
+- `pnpm czekaj`: Czeka w jednym wywołaniu na koniec procesu, wzorzec w pliku albo plik w spoczynku i wypisuje ogon pliku z jedną linią wyniku.
+- `pnpm sonda`: pnpm sonda: uruchamia sondę symulacji spoza repo (plik .ts ze scratchpadu) z konfiguracją testów sim i zapisuje jej wynik jako JSON.
 - `pnpm adr`: Sama sekcja ADR-u albo spis jego nagłówków, z numerami linii źródła (zamiast czytania całego pliku).
 - `pnpm narzedzia`: Narzędzia agentów z package.json: lista z opisem, pełna pomoc jednego, ściąga w docs.
+- `python3 -I tools/brief/brief.py`: Składa brief agenta ze stałych sekcji (zasady, bramki, oddanie, „nie kończ”, budżet startu roli) i pól zadania z JSON-a (ADR-0122 P19).
+
+## pnpm e2e
+
+```text
+Uruchamia wybrane specy e2e (Playwright) z własnym portem podglądu i zamkiem jednego biegu na maszynę.
+
+Składnia: pnpm e2e e2e/<spec>.spec.ts [...] [argumenty Playwrighta] | --all [...]
+          pnpm e2e --bg --out <katalog> e2e/<spec>.spec.ts [...]
+
+Wejście: pliki speców (bez nich błąd; pełny zestaw to --all, zwykle robota CI); E2E_PORT wymusza port.
+  --out <katalog>  pełny log do <katalog>/e2e.log, po biegu podsumowanie <katalog>/e2e.txt i e2e.json
+                   (spec, wynik, czas, ponowienia; commit, port, load na starcie i końcu)
+  --bg             (z --out) bieg w tle w miejscu zamka tools/heavy.sh, powrót od razu;
+                   na wynik czeka jedno `pnpm czekaj <katalog>/e2e.json` (ogon to tabela z e2e.txt)
+
+Wyjście: bez --out wyjście Playwrighta; z --out tabela podsumowania na stdout, werdykt w ostatniej linii.
+
+Kody: kod Playwrighta (0 zielone, 1 padnięte testy); 2 zły argument; 3 E2E_PORT zajęty przez cudzy serwer;
+  z --bg 0, gdy bieg ruszył (wynik w e2e.json, pole exitCode).
+```
 
 ## pnpm tables:check
 
@@ -65,11 +95,26 @@ Kody: 0 zgodne, 1 różnice albo brakujące wejścia.
 
 ```text
 Zwija wpisy changelog.d/ do CHANGELOG.md („Nieopublikowane”, według daty) i usuwa zwinięte pliki.
-Użycie: pnpm changelog
-Wejście: changelog.d/RRRR-MM-DD-<opis>.md (pierwsza linia to wpis), CHANGELOG.md; bez argumentów.
+Użycie: pnpm changelog --zwin   (bez --zwin nic nie zmienia; nowy wpis: pnpm changelog:nowy)
+Wejście: changelog.d/RRRR-MM-DD-<opis>.md (pierwsza linia to wpis), CHANGELOG.md.
 Wyjście: CHANGELOG.md z nowymi punktami, pliki changelog.d usunięte, linia „changelog: folded N entries”.
   Agent tego nie woła: dopisuje plik w changelog.d (changelog.d/README.md), zwija wydanie.
-Kody: 0 gotowe (także bez wpisów), 1 błąd odczytu albo zapisu.
+Kody: 0 gotowe (także bez wpisów), 1 błąd odczytu albo zapisu, 2 wywołanie bez --zwin.
+```
+
+## pnpm changelog:nowy
+
+```text
+Tworzy wpis dziennika zmian changelog.d/<data>-<slug>.md ze sprawdzoną linią (ADR-0122 P16).
+
+Składnia: pnpm changelog:nowy <slug> "<linia>" [--typ feat|fix|perf|…] [--data RRRR-MM-DD]
+Wejście: slug (małe litery, cyfry, łączniki, np. g215-wieze-kosciolow); linia po polsku według changelog.d/README.md:
+  jedno zdanie lub kilka w jednej linii, od wielkiej litery albo cyfry, bez myślnika na początku i bez myślnika em (—),
+  od 20 do 400 znaków, z numerem w nawiasie (G-123, ADR-0122, #411), kropka na końcu.
+  --typ: typ commita (Conventional Commits); wpis mają tylko zmiany widoczne dla gracza (feat, fix, perf).
+  --data: data w nazwie pliku (domyślnie dzisiejsza, czas lokalny).
+Wyjście: ścieżka nowego pliku na stdout; przy błędzie powód na stderr.
+Kody: 0 plik zapisany; 2 zła linia, slug, typ albo argumenty (z powodem); 3 plik o tej nazwie już istnieje.
 ```
 
 ## pnpm scan:diff
@@ -239,8 +284,9 @@ Kody: 0 pobrane, 1 brak pliku .apk w artefakcie albo błąd pobierania, 2 zły a
 
 ```text
 Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism).
-Użycie: pnpm hashes:check [--write [--bare]] [--out PLIK]
-Wejście: pliki złotych testów, każdy uruchomiony raz jako kopia z miękkimi expect (testy bez zmian).
+Użycie: pnpm hashes:check [--write [--bare]] [--out PLIK] [--bez-pamieci]
+Wejście: pliki złotych testów, każdy uruchomiony raz jako kopia z miękkimi expect (testy bez zmian); drzewo kodu
+  sprawdzone wcześniej wraca z pamięci (tools/seki-cache, „[baza: z pamięci …]”), --bez-pamieci uruchamia testy.
 Wyjście: na porażkę liczby (cięcia, siatki, wierzchołki) te same albo nie i nowy hash; --write wpisuje
   hash tylko przy tych samych liczbach (--bare także bez liczb); determinism i grunt nigdy (ręcznie).
 Kody: 0 nic nie pada (po zapisie), 1 inaczej.
@@ -267,6 +313,20 @@ Wyjście: reports/map-refresh.md i .json: różnice i werdykt.
 Kody: 0 raport bez przeglądu, 2 raport do kuratora (także stare źródło), 3 HTTP 429, 1 albo inny błąd narzędzia.
 ```
 
+## pnpm map:przelicz
+
+```text
+Przelicza mapę po zmianie importera albo danych mapy: osm:build, map:bake:terrain, osm:props, map:bake, bake-fixpoint, test-tablic po kolei, każdy przez seki-heavy (ADR-0122 P18).
+
+Składnia: pnpm map:przelicz [--od <krok|numer>] [--out <katalog>] [--tail <n>]
+Wejście: katalog główny repo (bieżący); --od wznawia od kroku (nazwa albo numer 1–6, kroki przed nim pominięte);
+  --out katalog logów (domyślnie reports/map-przelicz); --tail linie ogona logu przy błędzie (domyślnie 30).
+  Ciężkie polecenie: SEKI_HEAVY albo /home/user/bin/seki-heavy, gdy brak: bash tools/heavy.sh.
+Wyjście: linia na krok w trakcie, na końcu tabela krok/kod/czas (także <out>/map-przelicz.txt i .json); pełny log
+  kroku w <out>/<nr>-<krok>.log; przy błędzie ogon jego logu i polecenie wznowienia. Wygenerowane pliki commitujesz razem ze zmianą.
+Kody: 0 wszystkie kroki przeszły; 1 krok padł (dalsze pominięte); 2 złe argumenty.
+```
+
 ## pnpm bundle:size
 
 ```text
@@ -282,9 +342,9 @@ Kody: 0 gotowe, 1 błąd builda albo odczytu.
 
 ```text
 Czy gra per chunk jest bit w bit taka jak w refie (przegląd kroku ADR-0115): ta sama sonda na HEAD i refie.
-Użycie: pnpm reach:equal <ref> [--points START,QUAY,x:z] [--steps 900] [--cell 7.3] [--work <dir>] [--out <plik>] [--no-cache]
-Wejście: HEAD to bieżące drzewo ze zmianami, ref idzie do worktree w --work (usuwany); wynik refu
-  z commita (i czystego HEAD) wraca z <work>/cache.
+Użycie: pnpm reach:equal <ref> [--points START,QUAY,x:z] [--steps 900] [--cell 7.3] [--work <dir>] [--out <plik>] [--bez-pamieci]
+Wejście: HEAD to bieżące drzewo ze zmianami, ref idzie do worktree w --work (usuwany); wynik każdego drzewa
+  wraca ze wspólnej pamięci (tools/seki-cache, „baza: z pamięci <klucz>”), --bez-pamieci liczy od nowa.
 Wyjście: „reach:equal: równe (…)” albo różnice (gdzie, czytnik, pierwszy różny element); JSON do --out.
 Kody: 0 równe, 1 różnice, 2 zły argument albo błąd sondy.
 ```
@@ -314,9 +374,10 @@ Kody: 0 gotowe, 1 odczyt kafla, którego drzewo nie trzyma (duch), albo błąd s
 
 ```text
 Pomiary kroku Lublina HEAD wobec refu jednym poleceniem (ADR-0122 P1): reach, ring, tiles, sterta, skan.
-Użycie: pnpm lublin:pomiary --ref <ref> [--out <dir>] [--work <dir>] [--only reach,ring,tiles,heap,scan] [--runs 2] [--steps 30]
+Użycie: pnpm lublin:pomiary --ref <ref> [--out <dir>] [--work <dir>] [--only reach,ring,tiles,heap,scan] [--runs 2] [--steps 30] [--bez-pamieci]
 Wejście: reach:equal, ring:edge, tiles:measure, sterta node na drodze start -> wschód nabrzeża (mediana
-  --runs przebiegów, drzewa na przemian) i skan glitchy (test skanu na HEAD, potem scan:diff <ref> report).
+  --runs przebiegów, drzewa na przemian) i skan glitchy (test skanu na HEAD, potem scan:diff <ref> report);
+  strona refu w reach z pamięci wyników (tools/seki-cache), --bez-pamieci mierzy od nowa.
 Wyjście: tabela; w --out pomiary.json, pomiary.txt i log każdego pomiaru.
 Kody: 0 bez flag, 1 flaga (gra nierówna, chybienia, duchy, nowe klucze), 2 pomiar nie ruszył albo zły argument.
 ```
@@ -349,10 +410,11 @@ Kody: 0 gotowe, 1 brak wpisu (show) albo błąd zapisu, 2 zły argument.
 ## pnpm gates
 
 ```text
-Bramki Definition of Done jednym poleceniem: typecheck, lint, depcheck, code-health, testy, hashe, build.
-Użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--out <katalog>] [--keep-dist] [--bg]
+Bramki Definition of Done jednym poleceniem: typecheck, lint, depcheck, code-health, testy powiązane, hashe, build.
+Użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <katalog>] [--keep-dist] [--bg]
         pnpm gates --wait <katalog> [--timeout <s>]
-Wejście: pakiety z --pkgs (testy pakietów), zestaw bramek: tools/gates/README.md; ciężkie przez seki-heavy.
+Wejście: zestaw bramek: tools/gates/README.md; pełne testy pakietów z --pkgs (test:rerun) tylko z --pelne
+  albo --only test:rerun, inaczej sprawdza je CI; ciężkie bramki przez seki-heavy.
 Wyjście: log każdej bramki w --out (domyślnie reports/gates) i jedno podsumowanie: bramka, kod, czas,
   a przy padniętej nazwy testów i pierwsze linie błędów; --bg wraca od razu, --wait czeka i drukuje to samo.
 Kody: 0 wszystkie zielone, 1 bramka padła, 2 zły argument, 3 limit --wait minął (wołaj ponownie).
@@ -394,17 +456,62 @@ Wyjście: jedna linia „scal: PR #<n> scalony squash, sha <sha> (head <sha>); �
 Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
 ```
 
+## pnpm ci:czekaj
+
+```text
+pnpm ci:czekaj: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
+Składnia: pnpm ci:czekaj <PR|sha> [--bg] [--limit <s>] [--out <plik>]
+Wejście:  numer PR-a (head z gh api …/pulls/<PR>) albo sha commita (7-40 znaków hex). Repo z origin bieżącego
+          katalogu albo ORKIESTRACJA_REPO=właściciel/repo. --limit: najdłuższe czekanie w sekundach (3600).
+          --bg niczego nie zmienia: znaczy wywołanie z run_in_background (jedno powiadomienie po końcu
+          zamiast strumienia zdarzeń PR-a). Odpytuje co 30 s, odstęp rośnie do 120 s.
+Wyjście:  stdout, pierwsza linia: `ci: PR #N sha <sha> zielone 23/23` albo
+          `ci: CZERWONE 2/23: <nazwa (wynik)>, …; PR #N sha <sha>`, przy czerwonym do 30 linii
+          `  <job>: <linia błędu z logu>`; `ci: LIMIT …` albo `ci: brak check-runów …` przy kodzie 4.
+          --out <plik> dostaje to samo co stdout.
+Kody:     0 zielone (success, skipped, neutral), 2 zły argument, 3 czerwone, 4 limit albo brak check-runów
+          po 5 min, 6 API GitHuba (3 nieudane odczyty z rzędu albo PR nie do odczytu).
+```
+
+## pnpm stan
+
+```text
+pnpm stan: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
+Składnia: pnpm stan [--zapisz <plik>] [--scratchpad <katalog>]
+Wejście:  repo bieżącego katalogu (git fetch origin main przed liczeniem ahead/behind) i jego repo GitHuba
+          (origin albo ORKIESTRACJA_REPO=właściciel/repo); --scratchpad (albo ORKIESTRACJA_SCRATCHPAD): katalog
+          z plikami *-raport.md.
+Wyjście:  stdout, blok Markdown: tabela PR-ów (numer, gałąź, head 8 znaków, CI zielone/CZERWONE/w toku z liczbami,
+          mergeable), tabela worktree (ścieżka, gałąź, +przed/-za origin/main, lock), 5 najnowszych raportów
+          (czas, nazwa). --zapisz <plik> podmienia w pliku tylko treść między liniami `<!-- auto -->`
+          i `<!-- /auto -->` (bez bloku: dopisuje go na końcu; brak pliku: tworzy); reszta pliku bez zmian.
+Kody:     0 gotowe, 2 zły argument albo blok bez linii zamykającej, 6 API GitHuba.
+```
+
 ## pnpm car:probe
 
 ```text
 Sondy fizyki auta (rodziny przypadków) na bieżącym drzewie i refie, z werdyktem REGRESJA (ADR-0122 P2).
 Użycie: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|field64|all>[,…] [--ref origin/main | --no-ref]
-  [--quick] [--threads 2] [--work <dir>] [--out <dir | plik.json>] [--list 20] [--no-cache]
-Wejście: HEAD to bieżące drzewo ze zmianami, ref idzie do worktree w --work (usuwany); wiersze drzewa
-  z commita wracają z <work>/cache/car-probe.
+  [--quick] [--threads 2] [--work <dir>] [--out <dir | plik.json>] [--list 20] [--bez-pamieci]
+Wejście: HEAD to bieżące drzewo ze zmianami, ref idzie do worktree w --work (usuwany); wiersze każdego drzewa
+  wracają ze wspólnej pamięci wyników (tools/seki-cache, klucz: drzewo kodu), --bez-pamieci liczy od nowa.
 Wyjście: werdykt wobec refu, na rodzinę tabela ref | drzewo i zmienione przypadki; --out <dir> daje
   car-probe.json i car-probe.txt, --out <plik.json> sam JSON.
 Kody: 0 bez regresji, 1 regresja, 2 zły argument albo błąd sondy.
+```
+
+## pnpm seki-cache
+
+```text
+pnpm seki-cache: pokazuje pamięć wyników ciężkich narzędzi (car:probe, reach:equal i lublin:pomiary, hashes:check) i ją czyści.
+
+Składnia: pnpm seki-cache [--narzedzie <nazwa>] [--wyczysc] [--help]
+Wejście:  katalog $SEKI_CACHE (domyślnie /tmp/seki-cache; SEKI_CACHE=off wyłącza pamięć), limit $SEKI_CACHE_MB (domyślnie 500 MB).
+          Klucz wpisu: narzędzie, drzewo kodu (git, z niezacommitowanymi zmianami dla HEAD), hash plików narzędzia, argumenty.
+Wyjście:  na stdout linia na narzędzie: wpisy, rozmiar, wiek najnowszego; z --wyczysc usuwa wpisy (narzędzia albo wszystkie).
+          Narzędzia piszą przy trafieniu `baza: z pamięci <klucz 8>`; ich flaga --bez-pamieci liczy od nowa i nadpisuje wpis.
+Kody:     0 gotowe, 2 zły argument.
 ```
 
 ## pnpm mutate
@@ -413,10 +520,12 @@ Kody: 0 bez regresji, 1 regresja, 2 zły argument albo błąd sondy.
 Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
 Użycie: pnpm mutate <plik-mutacji.json> [--out <katalog>] [--only <nazwa,…>] [--ref HEAD] [--no-baseline] [--timeout 900] [--no-lock]
 Wejście: {"opis", "testy", "mutacje": [{"nazwa", "plik", "tekst", "zamiana", "testy", "oczekiwanie": "pada|przechodzi"}]}
-  (docs/agenci-kroki/dowod.md); liczy commit --ref, niezatwierdzone zmiany nie wchodzą do kopii.
+  (docs/agenci-kroki/dowod.md); mutacja bez testy bierze testy powiązane z plikiem (tools/test-related);
+  liczy commit --ref, niezatwierdzone zmiany nie wchodzą do kopii.
 Wyjście: najpierw przebieg bez mutacji (baza), potem tabela pada/przechodzi wobec oczekiwania;
   mutate.json, mutate.txt i logi w --out (domyślnie reports/mutate). Checkout wołającego nietknięty.
-Kody: 0 każdy wiersz zgodny, 1 wiersz niezgodny, 2 zły argument albo plik mutacji.
+Kody: 0 każdy wiersz zgodny, 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza mutacja
+  bez wyniku testów (przerwanie z powodem).
 ```
 
 ## pnpm dowod
@@ -428,6 +537,59 @@ Wejście: testy i pliki zmiany z commita --ref; plik, którego baza nie ma, znik
 Wyjście: oba przebiegi i werdykt „dowód: pada bez zmiany, przechodzi z nią” albo dlaczego nie;
   dowod.json, dowod.txt i logi w --out (domyślnie reports/dowod). Checkout wołającego nietknięty.
 Kody: 0 dowód jest, 1 dowodu nie ma, 2 zły argument (brak testu w commicie, --files bez różnicy).
+```
+
+## pnpm wt:start
+
+```text
+Start pracy agenta w worktree, które utworzył harness (ADR-0122 P13): git fetch, gałąź robocza od bazy, install.
+Użycie: pnpm wt:start <gałąź> [--base origin/main] [--log <plik>]
+  pnpm install --offline --frozen-lockfile (bez --offline, gdy w magazynie brak pakietów). Bez stash, reset i force.
+Wejście:
+  <gałąź>         gałąź robocza; gdy jest na origin (runda poprawek), od origin/<gałąź>, inaczej od bazy
+  --base <ref>    baza nowej gałęzi: origin/<gałąź> (pobierana fetch) albo sha/ref lokalny; domyślnie origin/main
+  --log <plik>    wyjście pnpm install; domyślnie reports/wt-start/install.log (od katalogu głównego worktree)
+Wyjście:
+  jedna linia: wt: <gałąź> od <sha 8> install ok (12 s) load 2.1
+  przy błędzie install: linia z BŁĄD, ścieżka logu i ostatnie 20 linii logu
+Kody:
+  0 ok; 1 błąd fetch albo install; 2 zły argument, brudne drzewo albo gałąź zajęta w innym worktree;
+  3 gałąź istnieje lokalnie i wskazuje inny commit niż oczekiwany (oba sha, nic nie przełącza)
+```
+
+## pnpm czekaj
+
+```text
+Czeka w jednym wywołaniu na koniec procesu, wzorzec w pliku albo plik w spoczynku i wypisuje ogon pliku z jedną linią wyniku.
+
+Składnia: pnpm czekaj <pid|plik> [--na <wzorzec>] [--limit 590] [--tail 30] [--log <plik>] [--cisza 60]
+
+Wejście:
+  <pid>          czeka, aż proces się skończy (albo do wzorca --na w jego logu); log to plik, do którego
+                 proces pisze stdout (/proc/<pid>/fd/1), albo --log <plik>
+  <plik>         z --na: czeka, aż treść pliku pasuje do wzorca (wyrażenie regularne JS, flaga m);
+                 bez --na: pliku nie ma, to czeka, aż się pojawi (wynik zapisany na końcu biegu,
+                 np. <katalog>/e2e.json z `pnpm e2e --bg --out`); plik jest, to czeka na --cisza s bez zmian
+  --limit <s>    najdłuższe czekanie (domyślnie 590: wywołanie Basha kończy się po 600 s)
+  --tail <n>     liczba linii ogona (0: bez ogona)
+
+Wyjście: ogon pliku (dla <x>.json z <x>.txt obok: ogon <x>.txt, czyli tabela podsumowania),
+  potem jedna linia, np. `czekaj: koniec po 312 s` albo `czekaj: wzorzec „PASS” po 45 s`.
+
+Kody: 0 koniec albo wzorzec; 4 limit minął (z ogonem): zawołaj jeszcze raz w tej samej turze; 2 zły argument.
+```
+
+## pnpm sonda
+
+```text
+pnpm sonda: uruchamia sondę symulacji spoza repo (plik .ts ze scratchpadu) z konfiguracją testów sim i zapisuje jej wynik jako JSON.
+
+Składnia: pnpm sonda <plik.ts> [--out <katalog>] [--timeout 600] [--no-lock]
+Wejście:  plik sondy z `export default (k) => ({ ... })` (k.out: katalog wyniku, k.nazwa); importy `@seki/core`, `@seki/sim`,
+          `@seki/sim/src/...`, pomocniki `@seki/sonda` (tools/sonda/lib.ts). Przebieg przez seki-heavy (bez --no-lock), 2 workery.
+Wyjście:  <out>/<nazwa>.json (wynik), <nazwa>.meta.json (czas sondy, klucze), <nazwa>.log (vitest), przy błędzie <nazwa>.blad.txt;
+          na stdout jedna linia: klucze najwyższego poziomu, czas. Domyślny --out: katalog pliku sondy.
+Kody:     0 wynik zapisany, 1 sonda rzuciła albo przebieg padł (stos albo ogon logu, 20 linii), 2 zły argument, 4 limit czasu.
 ```
 
 ## pnpm adr
@@ -453,4 +615,19 @@ Wejście: skrypty root package.json poza pominiętymi (gra, bake i import mapy: 
 Wyjście: bez nazwy „nazwa  opis” na narzędzie; z nazwą pełna pomoc; --zapisz przepisuje
   docs/agenci-kroki/narzedzia.md (pomoc wszystkich, jak sprawdza test tools/code-health).
 Kody: 0 gotowe, 1 narzędzie bez poprawnej pomocy (lista i --zapisz wypisują które), 2 nieznana nazwa.
+```
+
+## python3 -I tools/brief/brief.py
+
+```text
+Składa brief agenta ze stałych sekcji (zasady, bramki, oddanie, „nie kończ”, budżet startu roli) i pól zadania z JSON-a (ADR-0122 P19).
+
+Składnia: python3 -I tools/brief/brief.py <rola> <pola.json> [--out <plik>]
+Wejście: rola to plik .claude/agents/<rola>.md z linią „Budżet startu: N tys.”; pola.json (UTF-8):
+  wymagane: tytul, zadanie (prefiks plików w scratchpadzie), scratchpad (pełna ścieżka), cel (tekst albo lista);
+  autor i weryfikator: galaz; opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
+  pakiety (--pkgs bramek, np. "sim,app"), zasady (odstępstwa), limit_plikow (25).
+  Role: autor (feature-builder, glitch-fixer, lublin-rozrost), weryfikator (change-verifier), pozostałe tylko czytają.
+Wyjście: brief w Markdownie na stdout albo do --out (wtedy na stdout tylko ścieżka).
+Kody: 0 brief gotowy; 2 rola bez definicji albo bez budżetu, brak pola, zły JSON albo złe argumenty.
 ```

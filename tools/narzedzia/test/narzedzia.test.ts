@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { cheatSheet, formatErrors, helpOf, notRunnable, skipReason, sourceOf, toolsOf } from "../src/lista.ts";
+import { callOf, cheatSheet, formatErrors, helpOf, notRunnable, skipReason, sourceOf, toolsOf } from "../src/lista.ts";
 
 // ADR-0122 P11: the list of the tools, the help's format, the guard that never runs a tool without
 // `--help`, and the cheat sheet. The real tools' helps: tools/code-health/test/narzedzia.test.ts.
@@ -12,12 +12,17 @@ const dir = mkdtempSync(join(tmpdir(), "narzedzia-"));
 mkdirSync(join(dir, "tools"));
 writeFileSync(join(dir, "tools/z-pomoca.sh"), `case " $* " in *" --help "*) printf '${GOOD.replace(/\n/g, "\\n")}\\n'; exit 0 ;; esac\nexit 9\n`);
 writeFileSync(join(dir, "tools/bez-pomocy.sh"), "touch zrobione\n");
+mkdirSync(join(dir, "tools/x/src"), { recursive: true });
+writeFileSync(join(dir, "tools/x/src/cli.ts"), 'import { HELP } from "./args.ts";\n');
+writeFileSync(join(dir, "tools/x/src/args.ts"), 'export const HELP = ""; // --help\n');
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 describe("pnpm narzedzia (ADR-0122 P11)", () => {
   it("keeps every script but the game's, the bake and the map's import", () => {
     const scripts = { dev: "vite", "map:bake": "x", "osm:fetch": "x", gates: "node tools/gates/src/gates.ts", adr: "node tools/adr/src/adr.ts" };
-    expect(toolsOf(scripts).map((t) => t.name)).toEqual(["gates", "adr"]);
+    expect(toolsOf(scripts).map((t) => t.name)).toEqual(["gates", "adr", "brief"]);
+    expect(callOf("gates")).toBe("pnpm gates");
+    expect(callOf("brief")).toBe("python3 -I tools/brief/brief.py");
     expect(skipReason("gugik:nmpt")).toMatch(/import danych mapy/);
     expect(skipReason("gates")).toBeUndefined();
   });
@@ -25,6 +30,9 @@ describe("pnpm narzedzia (ADR-0122 P11)", () => {
   it("checks the help's format", () => {
     expect(formatErrors(GOOD)).toEqual([]);
     expect(formatErrors(GOOD.replace("Kody: 0 gotowe.", "Wynik 0."))).toEqual(["brak linii „Kody:”"]);
+    expect(formatErrors(GOOD.replace("Użycie:", "Składnia:"))).toEqual([]);
+    expect(formatErrors(GOOD.replace("Użycie:", "Sposób:"))).toEqual(["brak linii „Użycie:” ani „Składnia:”"]);
+    expect(formatErrors(GOOD.replace(/\n/g, "\n\n").replace("Kody:", "  a\n  b\n  c\n  d\n  e\n  f\n  g\n  h\n  i\n  j\nKody:"))).toEqual([]);
     expect(formatErrors(`usage: x\n${GOOD}`)).toEqual(["pierwsza linia ma mówić, co narzędzie robi"]);
     expect(formatErrors("Robi.\nUżycie: x")[0]).toBe("2 linii, ma być 5–15");
     expect(formatErrors(`${GOOD}\n${"  dalej\n".repeat(11)}`)[0]).toBe("16 linii, ma być 5–15");
@@ -36,6 +44,7 @@ describe("pnpm narzedzia (ADR-0122 P11)", () => {
     expect(sourceOf("vitest run")).toBeUndefined();
     expect(notRunnable(dir, "bash tools/z-pomoca.sh")).toBeUndefined();
     expect(notRunnable(dir, "bash tools/bez-pomocy.sh")).toMatch(/nie obsługuje --help/);
+    expect(notRunnable(dir, "node tools/x/src/cli.ts")).toBeUndefined();
     const skipped = await helpOf(dir, { name: "b", command: "bash tools/bez-pomocy.sh" });
     expect(skipped.code).toBeNull();
     expect(skipped.text).toMatch(/nie uruchamiam/);
