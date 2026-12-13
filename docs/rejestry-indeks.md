@@ -49,7 +49,7 @@ Decyzje z 7 dni do 13.12 (25):
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
 
-## Glitche (488: ID · ważność · status · pakiet · tytuł)
+## Glitche (492: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -538,6 +538,10 @@ Decyzje z 7 dni do 13.12 (25):
 - G-1266 · S4 · zgłoszone · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
 - G-1268 · S4 · zgłoszone · sim · Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
 - G-1271 · S4 · w PR · sim (packages/sim/src/world/vehicle/rig… · Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
+- G-1272 · S4 · zgłoszone · sim (packages/sim/test, tools/car-probe… · Drugi wybór atCap (same rzędy podłogi) bez testu i sondy
+- G-1273 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
+- G-1274 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Dostawczy na schodach 0,17/0,3 m kończy obrót z up 0,87
+- G-1275 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Van w alejce przy wale 0,8x2 zostaje na dachu, dostawczy kończy obrót rogami w…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
