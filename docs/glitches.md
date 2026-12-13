@@ -3272,6 +3272,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: sonda pól G-1267: żaden punkt podłogi, także wewnętrzny, nie głębiej niż 3 cm w bloczku (mediana), skok 5 cm
 - Po G-1267 r2 (13.12): na zboczu w poprzek sedan i van bez podłogi głębiej niż 1 cm (8-14 cm z v1699 znikło). Zostaje hatchback na zboczu 30% przodem pod górę pod hamulcem: punkt podłogi 17,2 cm w bloczku. Na polach najgłębiej 14 cm (1,2 m) i 8,4 cm (1,5 m) w pojedynczych krokach; mediana <= 1,8 cm.
 
+### G-1271 HeldScenery nie zwalnia gruntu o obrysie poniżej 3 punktów po despawn: chunk trzymany na zawsze, z release strona pada po skoku
+- Ważność: S3 · Zasięg: chunki z gruntem o zdegenerowanym obrysie (m.in. stare-miasto-0-1, podzamcze-0-1); przy zwalnianiu kafli skok na nabrzeże kończy się błędem krakowskie-2-1: its tile is not loaded
+- Opis: Znalezione pomiarem w przeglądarce przy B3c8d (13.12), istniało przed tym krokiem: grunt z obrysem poniżej 3 punktów zostawał w HeldScenery po despawn, więc jego chunk liczył się jako trzymany. Naprawione w PR B3c8d (commit 12077e94).
+- Status: w PR (feat/mapa-kafle-b3c8d)
+- Pakiet właściciela: engine
+- Test przyjęcia: lane-wiring.test.ts: despawn chunku z gruntem o obrysie poniżej 3 punktów zwalnia go z HeldScenery
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
