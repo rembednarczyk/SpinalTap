@@ -166,9 +166,9 @@ export const stepCrewActs = (ctx: SimContext, u: PoliceUnit, car: Car | null, dt
   const floor = car ? driveModeOf(car.car).groundUnder(car.car) : 0;
   u.acts = u.acts.filter((a) => {
     const e = all.find((g) => securityKey(g.security) === a.key) ?? null;
-    // On its last steps to the clip's spot: the clip starts the step after it is there, facing the car.
+    // On its last steps to the clip's spot: there, facing the car, it takes the clip's first pose; the clip plays from the next step.
     if (standing(e) && car && onTheWay(a.act)) {
-      stepApproach(e, a.act.walk!, car.car, dt, floor, a.right);
+      if (stepApproach(e, a.act.walk!, car.car, dt, floor, a.right)) pin(e, car, a, floor);
       return true;
     }
     const through = !standing(e) || !car || stepAct(a.act, dt);

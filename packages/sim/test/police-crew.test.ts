@@ -207,7 +207,7 @@ describe("the crew at the patrol car's doors (ADR-0116 stage 5b2)", () => {
     const { sim } = called(9);
     const log = new Map<string, string[]>();
     const sides = new Map<string, boolean>();
-    let [still, up, upRight, posed, stepping, shutAtReturn] = [0, 0, 0, 0, 0, true];
+    let [still, up, upRight, posed, inClip, stepping, shutAtReturn] = [0, 0, 0, 0, 0, 0, true];
     // Who was still stepping onto its spot the step before: the step it gets there it stands on it, the clip next.
     let walked = new Set<string>();
     for (let i = 0; i < 80 * 60 && stage(sim) !== "return"; i++) {
@@ -228,6 +228,7 @@ describe("the crew at the patrol car's doors (ADR-0116 stage 5b2)", () => {
         }
         // In its clip it stands still, its pose the clip's at its own door's side.
         still = Math.max(still, before.has(e.id) && !walked.has(a.key) ? flat(before.get(e.id)!, e.position) : 0);
+        inClip++;
         if (e.carPose?.act === a.act.kind && e.carPose.t === a.act.t && (e.carPose.side === "right") === a.right) posed++;
       }
       walked = new Set(u.acts.filter((a) => (a.act.walk?.length ?? 0) > 0).map((a) => a.key));
@@ -245,7 +246,9 @@ describe("the crew at the patrol car's doors (ADR-0116 stage 5b2)", () => {
     // Still within a millimetre: it stands by the car, which hovers (it drifts by some micrometres a step).
     expect(still).toBeLessThan(1e-3);
     expect(stepping).toBeGreaterThan(0);
-    expect(posed).toBeGreaterThan(4 * 60);
+    // Every step of every clip posed as the clip is, by its own door: some 2.3 s out and 2.7 s in, each of the two.
+    expect(posed).toBe(inClip);
+    expect(inClip).toBeGreaterThan(2 * 4.5 * 60);
     expect([up, upRight]).toEqual([1, 1]);
     expect(shutAtReturn).toBe(true);
   });
