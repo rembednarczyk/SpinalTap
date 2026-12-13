@@ -1,6 +1,6 @@
 # Krok: oddanie i scalenie PR-a, dziennik kontekstu (orkiestrator)
 
-Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). ADR-0122 P5 i P6. Skrypty: `tools/orkiestracja/`, opis kroków w ich nagłówkach.
+Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). ADR-0122 P5, P6, P9 i P10. Skrypty: `tools/orkiestracja/`, opis kroków w ich nagłówkach i w `--help`.
 
 ## Po raporcie agenta: `pnpm oddaj`
 ```
@@ -11,6 +11,7 @@ ORKIESTRACJA_STOPKA="$(printf 'Co-Authored-By: …\nClaude-Session: …')" pnpm 
 - Kod 3 to konflikt przy scaleniu main. Scalenie zostaje otwarte, a MERGE_MSG ma już wiadomość ze stopką. Rozwiąż konflikty, zrób `git add` i `git commit --no-edit`, potem ponów `oddaj`. Kod 5 to push odrzucony albo nieudany po 4 ponowieniach. Kod 6 to błąd `gh api`.
 - Otwarty PR tej gałęzi zostaje, skrypt nie zakłada drugiego, więc ponowienie po poprawkach jest bezpieczne.
 - `--dry-run` scala i commituje lokalnie, a push i założenie PR-a tylko wypisuje.
+- Konflikt tylko w `docs/rejestry-indeks.md` skrypt rozwiązuje sam: wersja main, `rej.py index`, commit scalenia ze stopką. Wynik mówi wtedy `scalenie main: tak (konflikt indeksu przeliczony)`.
 
 ## Po weryfikacji: `pnpm scal`
 ```
@@ -22,6 +23,23 @@ pnpm scal [--dry-run] <PR> [<worktree agenta>...]
 - Razem z gałęzią PR-a i gałęzią checkoutu worktree skrypt usuwa gałąź harnessu `worktree-<nazwa katalogu>`, jeśli istnieje.
 - Kod 2: PR zamknięty, nie do main albo `origin/<gałąź>` różni się od head PR-a (push po CI).
 - Wynik to jedna linia ze sha scalenia, liczbą zielonych check-runs, usuniętymi worktree i gałęziami. Ostrzeżenia sprzątania idą na stderr i nie zmieniają kodu.
+
+## Czekanie na CI: `pnpm ci:czekaj`
+```
+pnpm ci:czekaj <PR|sha> [--bg] [--limit 3600] [--out <plik>]
+```
+- Kiedy: po `pnpm oddaj` (orkiestrator) i u weryfikatora, który czyta wynik CI. Wołasz przez `run_in_background`, z `--bg` w linii: dostajesz jedno powiadomienie po końcu zamiast strumienia zdarzeń PR-a. Nie odpytujesz CI ręcznie.
+- Czyta się pierwszą linię. `ci: PR #N sha <sha> zielone 23/23` (kod 0, `neutral` też się liczy) to zgoda na `pnpm scal`. `ci: CZERWONE k/n: <nazwa (wynik)>, …; PR #N sha <sha>` (kod 3) ma pod spodem do 30 linii `  <job>: <linia błędu>` z logów padniętych jobów, najwyżej 10 z jednego. Pełny log tylko, gdy tych linii brak (`(log niedostępny)` albo `(bez linii błędu; …)`).
+- Kod 4: `ci: LIMIT … w toku k/n: <nazwy>` (czekanie dłuższe niż `--limit` sekund) albo `ci: brak check-runów po … s` (CI nie ruszyło przez 5 min). Kod 6: trzy nieudane odczyty z rzędu. Kod 2: zły argument.
+- Sha head bierze z PR-a przy starcie. Po nowym pushu wołasz jeszcze raz.
+
+## Orientacja: `pnpm stan`
+```
+pnpm stan [--zapisz /root/.claude/stan-orkiestratora.md] [--scratchpad <katalog scratchpadu>]
+```
+- Kiedy: na starcie sesji i po każdym scaleniu, zamiast serii `git worktree list`, `git log`, odczytów PR-ów i CI.
+- Wynik to blok Markdown: otwarte PR-y (head 8 znaków, CI `zielone`/`CZERWONE`/`w toku` z liczbami, mergeable z `mergeable_state`), worktree (gałąź, `+przed/-za` origin/main po `git fetch`, powód locka) i 5 najnowszych `*-raport.md` w scratchpadzie.
+- `--zapisz` podmienia w pliku stanu tylko treść między liniami `<!-- auto -->` i `<!-- /auto -->`. Resztę pliku (decyzje, kolejka, notatki) piszesz ręcznie jak dotąd i nie wpisujesz jej do bloku, bo następne `pnpm stan` ją nadpisze. Plik bez bloku dostaje go na końcu. Blok bez linii zamykającej daje kod 2 i plik zostaje nietknięty.
 
 ## Dziennik kontekstu (hook `SubagentStop`)
 Po każdym agencie hook dopisuje jedną linię do `~/.claude/kontekst-dziennik.md`: agent, typ, czytane na starcie wobec budżetu, tury, tokeny, linia `Kontekst: …`, opis. Zamiast `pnpm kontekst <agentId>` czytasz ostatnią linię (`tail -n 1`). Linię inną niż `Kontekst: w normie` przepisujesz jak dotąd (`docs/agenci-kroki/kontekst.md`). Linia z `błąd sondy` oznacza, że trzeba puścić `pnpm kontekst` ręcznie.
