@@ -36,7 +36,7 @@ Kwestia to jedna linia ink z kroku `DialogueView.lines` (z mówcą, narracja i e
 
 ### 4. Pomijanie i przewijanie
 - E, Enter, Spacja, klik albo dotyk napisów i przycisk „Dalej”: następna kwestia (ostatnia: wysycenie). Klawisz akcji przy kole opcji dalej wybiera opcję; przytrzymany klawisz (powtórzenie) nie wybiera.
-- Przytrzymanie (od 0,5 s) klawisza, palca albo przycisku myszy: przewinięcie do końca kroku, opcje od razu. Klik po przytrzymaniu nie trafia w koło.
+- Przytrzymanie (od 0,5 s) klawisza, palca albo przycisku myszy: przewinięcie do końca kroku, opcje od razu. Klik po przytrzymaniu nie trafia w koło. Długość przytrzymania liczy się też z czasu zdarzeń (`timeStamp` wciśnięcia i puszczenia), bo długa klatka wstrzymuje zegar, a przeglądarka podaje zdarzenia wejścia przed nim (zrzut w SwiftShaderze z E1).
 - Każde pominięcie odpala glitch interfejsu na całej warstwie dialogu: skok i rozszczepienie kanałów (`HIT_MS`), przy przewinięciu dłuższy z pasem zakłóceń (`OPEN_MS`). Ten sam przełącznik co glitche interfejsu, wyłączony przy „Mniej błysków” (ADR-0028); przy ograniczonym ruchu systemu zostaje samo rozszczepienie.
 - Intencje UI: `skipLine()` i `skipLines()` w `DialogueIntents` (wąski interfejs UI, ADR-0001: UI nie zna `engine` ani `sim`). Intencja `choose` zostaje ważna w trakcie mówienia (debug, testy sesji), ale UI pokazuje opcje dopiero po wysyceniu.
 
