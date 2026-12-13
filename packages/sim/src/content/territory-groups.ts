@@ -1,4 +1,4 @@
-import type { TerritoryId, Vec3 } from "@seki/core";
+import { M0_TARGET_KEY, type TerritoryId, type Vec3, downFlag } from "@seki/core";
 import type { ActivityPlan } from "../world/activity-types";
 import type { ActorDef, Presence } from "./builders";
 import { spotNear } from "./lublin/places";
@@ -18,8 +18,8 @@ interface Group {
   readonly when?: Presence;
 }
 
-/** The car wash's yard is M0's: the gang comes back there once the prologue's courier is dead. */
-const AFTER_PROLOGUE: Presence = { all: ["dead:courier"] };
+/** The car wash's yard is M0's: the gang comes back there once the prologue's courier is dead or held down (13.12). */
+const AFTER_PROLOGUE: Presence = { any: [`dead:${M0_TARGET_KEY}`, downFlag(M0_TARGET_KEY)] };
 
 export const TERRITORY_GROUPS: readonly Group[] = [
   { territory: "car-wash-yard", core: { x: 405, z: -25 }, members: 3, when: AFTER_PROLOGUE },

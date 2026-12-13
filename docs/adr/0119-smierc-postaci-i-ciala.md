@@ -200,3 +200,12 @@ Gałąź `feat/smierc-e0`. Zapis, reguły symulacji i złoty hash bez zmian (sta
   - **E1:** gdy zwłoki ze strzału zostaną w świecie, ich widok utworzony z `dead` (wczytanie, powrót chunka) powinien leżeć w pozie śmierci, a nie ogłuszenia, bo inaczej poza zmieni się po powrocie chunka. Warunki: symulacja odróżnia przyczynę (`death.cause`), zwłoki z obezwładnienia zostają w pozie ogłuszenia, a poza śmierci dostaje obrót i odsunięcie od ścian jak `layOffset` (G-458). Klip trzeba wybrać bez kierunku trafienia, bo symulacja go nie zapisuje; bez trafienia jest to „Death”;
   - stopy suną po ziemi w upadku po skróceniu bioder (`DEATH_CARRY`); poprawka trzyma stopy na miejscu, a skraca tylko tułów, albo przesuwa byt w symulacji;
   - koszt rysowania wielu zwłok zmierzy E2 w `npr-perf`.
+
+## Wykonanie: ogłuszenie jako neutralizacja (13.12)
+Decyzja użytkownika 13.12 (`docs/decyzje.md`): ogłuszenie celu zalicza neutralizację, a cel się nie budzi.
+- **Flaga.** `knockOut` (`takedown-system.ts`) podnosi `down:<key>` (`downFlag`, `core/state/flags.ts`) dla celu likwidacji (klucze `<kontrakt>-g<i>`) i kuriera M0 (`M0_TARGET_KEY`), od razu sprawdza kontrakt. Wybór celu: `world/neutralize.ts`.
+- **Kto czyta.** `checkContractCleared`: likwidacja liczy `dead:` albo `down:`, ochrona tylko `dead:` (napastnik ogłuszony nie jest pokonany). Krok M0 `eliminate_courier`: `killed:hebi_courier` albo `down:courier`. Grupa gangu na podwórku myjni (`Presence.any`), minimapa, odłamek haka w torbie celu.
+- **Jedna neutralizacja.** Śmierć opuszcza `down:<key>`: ogłuszony, a potem zabity albo schowany w pojemniku (E4) zostaje z samym `dead:`.
+- **Nie budzi się.** `body-watch`: znalazca przy ciele z `down:` patrzy jak przy zwłokach (zgłasza napaść, zaczyna szukać), ale nie budzi. Ciało ogłuszonego śpi z chunkiem i wraca ogłuszone (dziś każde). **Warunek dla E2:** budzenie ogłuszonych po uśpieniu chunka (pytanie 1) pomija byty z `down:<key>` (`heldDown`).
+- **Zapis.** Bez zmiany schematu: flaga w `flags`, ciało w migawce bytu. Złoty hash bez zmian.
+- **Poza zakresem.** `smokerDown` (W-3, sabotaż) zostaje przy zapytaniu o świat: palacz nie jest celem i budzi się jak strażnik. Sceny metra z `killed:hebi_courier` (Narrative) nie widzą ogłuszonego kuriera.
