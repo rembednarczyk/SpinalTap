@@ -4,6 +4,7 @@ import { fieldFamily } from "../src/families/field.ts";
 import { FAMILIES } from "../src/families/index.ts";
 import { ledgeFamily } from "../src/families/ledge.ts";
 import { mirrorFamily } from "../src/families/mirror.ts";
+import { roofFamily } from "../src/families/roof.ts";
 import { saveFamily } from "../src/families/save.ts";
 import type { Row, Value } from "../src/family.ts";
 import { flagOf, outFiles, verdict, verdictReport } from "../src/verdict.ts";
@@ -40,6 +41,9 @@ describe("car:probe verdict", () => {
     // Overturns (0.49, not 0.5), never landed, the largest bounce and height once landed.
     expect(values(ledge, ledgeFamily)).toEqual([1, 1, 0.4, 0.02]);
     expect(ledgeFamily.headline(ledge).map((h) => h.tol ?? 0)).toEqual([0, 0, 1e-3, 1e-3]);
+    const roof = [r("o1", { turns: 2, endUp: 1 }), r("o2", { turns: 0, endUp: 0.89 }), r("o3", { turns: 1, endUp: 0.9 })];
+    // Turned more than once (2, not 1), never turned, not on its wheels at the end (0.89, not 0.9).
+    expect(values(roof, roofFamily)).toEqual([1, 1, 1]);
   });
 
   it("gives every family a headline whose labels are its own and do not hang on its rows", () => {
