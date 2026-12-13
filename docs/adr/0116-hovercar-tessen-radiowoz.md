@@ -571,3 +571,20 @@ Testy:
 - `persistence/test/police-save`: migracja 59→60, kodek, walidator `acts`.
 - `engine/test/car-right-door`: postać przy prawych drzwiach to odbita postać przy lewych (biodra w 1 cm, 8 chwil). `engine/test/vehicle-hover-doors`: prawe drzwi są lustrem lewych (zawias w 2 cm), zamknięte od środka, a każde unosi się przez swoje pole.
 - Złoty hash `sim/test/determinism` zmienia się przez sam numer wersji zapisu (jak w 5b), więc czeka na decyzję użytkownika.
+
+## Wykonanie (etap 5c, 13.12)
+Syrena, prędkość pasa × 1,4 i ustępowanie ruchu, jeden PR. Bez zmiany zapisu (v60) i złotych hashy: stan syreny wynika z etapu jednostki (`respond`), a rytm wycia z numeru kroku.
+
+- **Syrena** (`world/police-siren.ts`): włączona w `respond`, wyłączona od postoju przy krawężniku i w drodze powrotnej. Co `SIREN_PERIOD` (2,4 s, rytm każdej jednostki z `tick + id`) jednostka z ciałem w promieniu `SIREN_HEARD` (150 m) od graczki daje zdarzenie `PoliceSiren { vehicleId, at }` (tylko prezentacja, jak `VehicleHorned`). App gra jedno wycie nagrania `alarm-siren` (aquinn, CC0, to samo co syrena W-3), bez miejsca w przestrzeni, bo `AudioPort.play` go nie ma.
+- **Prędkość:** z syreną `cruise` kierowcy i jazda bez ciała to 1,4 × prędkość pasa (`paceOf`). Koszt A\* zostaje czasem przy prędkości pasa: mnożnik jest wspólny dla całej drogi, więc kolejność dróg się nie zmienia.
+- **Ustępowanie** (`systems/traffic-siren.ts`, wzorzec: kierowcy zjeżdżają w prawo przed pojazdem uprzywilejowanym; reguła skrzyżowania jak `yieldAtCrossing`, ale zawsze na korzyść radiowozu):
+  - pojazd ruchu z radiowozem z syreną najwyżej 40 m za sobą w swoim pasie (do 1,6 m od jego osi, w jego kierunku) zjeżdża w prawo tym samym `aside` co przy objeździe graczki (`MAX_ASIDE` 2,8 m), o tyle, o ile jego prawy bok zostaje na jezdni (`onRoad`, poza budynkiem, przód, środek i tył). Gdy to robi radiowozowi miejsce (połowy szerokości i 0,6 m), pełznie 2 m/s, aż radiowóz go minie; na wąskiej ulicy jedzie dalej przy krawężniku, a radiowóz za nim;
+  - pojazd, przez którego drogę na 25 m przed nim przejedzie radiowóz (jego droga na 40 m, od tyłu auta), staje przed nią jak przy ustępowaniu na skrzyżowaniu. Liczy się przecięcie i włączenie się w pas radiowozu, nie pas obok w przeciwnym kierunku. Pojazd, który już stoi na przecięciu, jedzie dalej i je zwalnia.
+- **Różnice:** zdarzenie syreny to nowy typ w `core/events` (§2 zakładał „zdarzenia bez nowych typów”; etap 5c wprost prosi o syrenę jako zdarzenie). Belka świateł nie miga jeszcze w rytm syreny (renderer, §7). Klakson gracza w przejętym radiowozie dalej jest klaksonem (§6, poza etapem).
+
+Wynik (Grafa, pełny ruch, wezwanie 200 m przed patrolem, ziarna 3, 5, 9): dojazd 29,3/28,6/25,7 s przed zmianą i 24,5/22,4/25,5 s po niej, prędkość najwyższa 12,0 → 16,3 m/s, bez uderzenia od 5000 J. Większość czasu radiowóz traci na skrzyżowaniach za Grafą: hamuje przed pojazdami, które jeszcze zwalniają (`FORESEE` przewiduje ich drogę, a nie wie, że ustąpią).
+
+Testy:
+- `sim/test/police-siren` (wszystkie padają bez zmiany): wycie co 2,4 s w drodze i żadnego po postoju, prędkość ponad 1,25 × pas (ziarno 9); ruch w pasie zjeżdża ponad 2 m, radiowóz go mija, nikt nie przecina drogi tuż przed nim, bez uderzenia (ziarna 3 i 9; bez reguły przecięcia pada ziarno 9); bez ciała daleko od graczki `along` rośnie o 1,4 × pas na krok i bez wycia.
+- `app/test/audio-cues`: `PoliceSiren` gra `alarm-siren`.
+- `sim/test/police-save` (zapis w trakcie dojazdu daje ten sam przebieg) bez zmian zielony.
