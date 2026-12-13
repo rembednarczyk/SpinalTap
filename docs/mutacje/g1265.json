@@ -1,0 +1,35 @@
+{
+  "opis": "G-1265: para przeciwna (opposed) wychodzi osią z najmniejszym nachodzeniem: w górę bryły albo wzdłuż auta",
+  "testy": [
+    "packages/sim/test/vehicle-narrow-gap.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "tylko w górę bryły (jak na main)",
+      "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+      "tekst": "return far(way) < up ? way : up < Infinity ? faced : null;",
+      "zamiana": "return up < Infinity ? faced : null;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wzdłuż auta tylko do przodu",
+      "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+      "tekst": "const way = far(fore!) <= far(back!) ? fore! : back!;",
+      "zamiana": "const way = fore!;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wzdłuż auta także wtedy, gdy w górę bliżej",
+      "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+      "tekst": "return far(way) < up ? way : up < Infinity ? faced : null;",
+      "zamiana": "return far(way) < Infinity ? way : up < Infinity ? faced : null;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/vehicle-narrow-gap.test.ts",
+        "packages/sim/test/vehicle-block-pair.test.ts",
+        "packages/sim/test/vehicle-high-centred.test.ts",
+        "packages/sim/test/vehicle-stuck-field.test.ts"
+      ]
+    }
+  ]
+}
