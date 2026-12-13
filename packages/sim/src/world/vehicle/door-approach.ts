@@ -78,21 +78,41 @@ const length = (pts: readonly P2[]): number => pts.slice(1).reduce((sum, p, i) =
  * corners (kept `CLEAR` off it): the left corner, or the right one and the left one when she is at
  * the car's right. She keeps at least her body's radius off the box, or as near as she stands now.
  */
-export const approachPath = (car: CarState, from: Vec3): P2[] => {
-  const half = bodySpec(car.model).half;
+export const approachPath = (car: CarState, from: Vec3): P2[] => wayRound(car, from, doorLocal(car));
+
+/** A point in the world in the car's frame (x to its right, z ahead of its middle). */
+const inFrame = (car: CarState, p: P2): P2 => {
   const yaw = attitude(car.q).yaw;
-  const dx = from.x - car.pos.x;
-  const dz = from.z - car.pos.z;
-  // Her place in the car's frame: x to its right, z ahead.
-  const me = { x: dx * Math.cos(yaw) - dz * Math.sin(yaw), z: dx * Math.sin(yaw) + dz * Math.cos(yaw) };
+  const [dx, dz] = [p.x - car.pos.x, p.z - car.pos.z];
+  return { x: dx * Math.cos(yaw) - dz * Math.sin(yaw), z: dx * Math.sin(yaw) + dz * Math.cos(yaw) };
+};
+
+/**
+ * The way from `from` to `to` (in the car's frame) round the car's box, as `approachPath`: straight
+ * when clear, else by the corners of one end, one of them or both (to the other side). In the world, `from` left out.
+ */
+const wayRound = (car: CarState, from: P2, to: P2): P2[] => {
+  const half = bodySpec(car.model).half;
+  const me = inFrame(car, from);
   const keep = Math.min(BODY_RADIUS, offBox(me, half.x, half.z)) - 1e-6;
   const clear = (pts: readonly P2[]): boolean => pts.slice(1).every((p, i) => nearest(pts[i]!, p, half.x, half.z) >= keep);
-  const door = doorLocal(car);
   const [w, l] = [half.x + CLEAR, half.z + CLEAR];
-  const ways: P2[][] = [[me, door]];
-  for (const end of [l, -l]) ways.push([me, { x: -w, z: end }, door], [me, { x: w, z: end }, { x: -w, z: end }, door]);
-  const way = ways.filter(clear).sort((a, b) => length(a) - length(b))[0] ?? [me, door];
+  const ways: P2[][] = [[me, to]];
+  for (const end of [l, -l]) for (const sx of [-1, 1]) ways.push([me, { x: sx * w, z: end }, to], [me, { x: -sx * w, z: end }, { x: sx * w, z: end }, to]);
+  const way = ways.filter(clear).sort((a, b) => length(a) - length(b))[0] ?? [me, to];
   return way.slice(1).map((p) => inWorld(car, p.x, p.z));
+};
+
+/**
+ * Where a patrol car's crew member at `from` heads for now on its way to `to` (ADR-0116 stage 5b2):
+ * the first point of its way round the car's box (its own door on the car's other side, or its post
+ * across the car) farther than `reach` off it, as a path is followed by its next waypoint once at
+ * one (a guard stops within some 0.3 m of where it heads); `to` itself when the way is clear. The
+ * guards' walk goes round walls, not round a car.
+ */
+export const nextRound = (car: CarState, from: P2, to: P2, reach: number): P2 => {
+  const way = wayRound(car, from, inFrame(car, to));
+  return way.find((p, i) => i === way.length - 1 || Math.hypot(p.x - from.x, p.z - from.z) > reach) ?? to;
 };
 
 /** The way she faces at the door: the car's side (the clip's facing at its start); at the other seat's door, the other way. */
@@ -105,9 +125,10 @@ const off = (from: number, to: number): number => Math.atan2(Math.sin(to - from)
  * Walks her on along `path` by `dt`: her place, her velocity for the walk's clip and her heading,
  * turned at `TURN` (no snap of the view at a corner); her height goes evenly to the car's `floor`
  * by the door. The points she passed are dropped; the door's stays while she turns there to face
- * the car, and goes once she does. True once she is there facing it (the path empty).
+ * the car, and goes once she does. True once she is there facing it (the path empty). `right`: at
+ * the other seat's door (a patrol car's crew, ADR-0116 stage 5b2).
  */
-export const stepApproach = (player: Entity, path: P2[], car: CarState, dt: number, floor: number): boolean => {
+export const stepApproach = (player: Entity, path: P2[], car: CarState, dt: number, floor: number, right = false): boolean => {
   const before = { ...player.position };
   const togo = length([before, ...path]);
   let left = WALK * dt;
@@ -129,10 +150,10 @@ export const stepApproach = (player: Entity, path: P2[], car: CarState, dt: numb
   player.position = { ...player.position, y };
   const last = path[0];
   const atDoor = path.length === 1 && last !== undefined && Math.hypot(last.x - player.position.x, last.z - player.position.z) < 1e-9;
-  const heading = atDoor || walked < 1e-6 ? doorFacing(car) : Math.atan2(moved.x, moved.z);
+  const heading = atDoor || walked < 1e-6 ? doorFacing(car, right) : Math.atan2(moved.x, moved.z);
   const d = off(player.yaw, heading);
   player.yaw = Math.abs(d) <= TURN * dt ? heading : player.yaw + Math.sign(d) * TURN * dt;
   player.velocity = { x: moved.x / dt, y: (y - before.y) / dt, z: moved.z / dt };
-  if (atDoor && Math.abs(off(player.yaw, doorFacing(car))) < 1e-9) path.length = 0;
+  if (atDoor && Math.abs(off(player.yaw, doorFacing(car, right))) < 1e-9) path.length = 0;
   return path.length === 0;
 };

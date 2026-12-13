@@ -103,7 +103,6 @@ beforeAll(() => void tenOClock());
 describe("the crew of Tessen's patrol car on a call (ADR-0116 stage 5b)", () => {
   it("two guards get out by their doors, stand by the place while it is secured, keep an eye on her, and get back in (median of seeds 9, 17, 404)", () => {
     const runs = [9, 17, 404].map(answer);
-    console.log("DBGRUNS", JSON.stringify(runs.map((r) => [r.toPlace, r.fromCar, r.gotIn, r.remount])));
     for (const r of runs) {
       expect(r.stages).toEqual(["respond", "arrive", "dismount", "engage", "remount", "return"]);
       expect(r.out).toBe(2);
@@ -120,8 +119,8 @@ describe("the crew of Tessen's patrol car on a call (ADR-0116 stage 5b)", () => 
     // At their doors: the side 1.12 m off the centre, the door 0.5 m past it.
     expect(median(runs.map((r) => r.fromCar))).toBeLessThan(1.8);
     expect(median(runs.map((r) => r.toPlace))).toBeLessThan(1.5);
-    // Each got in at a door, where the clip of getting in starts (stage 5b2; in 5b within 0.6 m of a door 0.5 m past the side).
-    expect(Math.max(...runs.map((r) => r.gotIn))).toBeLessThan(1e-6);
+    // Each got in at a door, where the clip of getting in starts (stage 5b2, within 1 cm: the hovering car drifts a little meanwhile; in 5b within 0.6 m of a door 0.5 m past the side).
+    expect(Math.max(...runs.map((r) => r.gotIn))).toBeLessThan(0.01);
     // Back in within a few seconds of walking (the two seconds of getting in, then the walk from the place), not left behind (`CREW_WAIT`).
     expect(Math.max(...runs.map((r) => r.remount))).toBeLessThan(10);
   });
@@ -194,7 +193,7 @@ describe("the crew of Tessen's patrol car on a call (ADR-0116 stage 5b)", () => 
 const doing = (sim: Simulation, log: Map<string, string[]>): void => {
   const u = sim.session.police.units[0];
   if (!u) return;
-  const present = new Set(crewOf(sim).map((e) => securityKey(e.security)));
+  const present = new Set(crewOf(sim).map((e) => securityKey(e.security!)));
   for (const key of new Set([...u.crew, ...log.keys()])) {
     const act = u.acts.find((a) => a.key === key);
     const now = act ? act.act.kind : present.has(key) ? "walk" : "in";
@@ -208,22 +207,30 @@ describe("the crew at the patrol car's doors (ADR-0116 stage 5b2)", () => {
     const { sim } = called(9);
     const log = new Map<string, string[]>();
     const sides = new Map<string, boolean>();
-    let [still, up, upRight, posed, shutAtReturn] = [0, 0, 0, 0, true];
+    let [still, up, upRight, posed, stepping, shutAtReturn] = [0, 0, 0, 0, 0, true];
+    // Who was still stepping onto its spot the step before: the step it gets there it stands on it, the clip next.
+    let walked = new Set<string>();
     for (let i = 0; i < 80 * 60 && stage(sim) !== "return"; i++) {
       const before = new Map(crewOf(sim).map((e) => [e.id, { ...e.position }]));
       sim.step();
       doing(sim, log);
       const u = sim.session.police.units[0]!;
-      if (i % 30 === 0) console.log("DBG", i, u.stage, u.left.toFixed(2), u.acts.length, crewOf(sim).map((e) => `${e.position.x.toFixed(2)},${e.position.y.toFixed(2)},${e.position.z.toFixed(2)} home ${e.ai?.home.x.toFixed(2)},${e.ai?.home.z.toFixed(2)}`).join(" | "), !!carOf(sim));
       const car = carOf(sim)!.car!;
       [up, upRight] = [Math.max(up, car.door), Math.max(upRight, car.doorR)];
       for (const a of u.acts) {
         sides.set(a.key, a.right);
-        const e = crewOf(sim).find((g) => securityKey(g.security) === a.key)!;
-        // In its clip it stands still, its pose the clip's at its own door's side; the door of that side up or going up.
-        still = Math.max(still, before.has(e.id) ? flat(before.get(e.id)!, e.position) : 0);
+        const e = crewOf(sim).find((g) => securityKey(g.security!) === a.key)!;
+        // Its last steps onto the clip's spot, as hers (`stepApproach`): no pose of the clip yet.
+        if ((a.act.walk?.length ?? 0) > 0) {
+          stepping++;
+          expect(e.carPose).toBeUndefined();
+          continue;
+        }
+        // In its clip it stands still, its pose the clip's at its own door's side.
+        still = Math.max(still, before.has(e.id) && !walked.has(a.key) ? flat(before.get(e.id)!, e.position) : 0);
         if (e.carPose?.act === a.act.kind && e.carPose.t === a.act.t && (e.carPose.side === "right") === a.right) posed++;
       }
+      walked = new Set(u.acts.filter((a) => (a.act.walk?.length ?? 0) > 0).map((a) => a.key));
       if (u.acts.length === 0 && stage(sim) === "engage") expect(crewOf(sim).every((e) => e.carPose === undefined)).toBe(true);
     }
     const car = carOf(sim)!.car!;
@@ -235,7 +242,9 @@ describe("the crew at the patrol car's doors (ADR-0116 stage 5b2)", () => {
       ["exit", "walk", "enter", "in"],
     ]);
     expect([...sides.values()].sort()).toEqual([false, true]);
-    expect(still).toBe(0);
+    // Still within a millimetre: it stands by the car, which hovers (it drifts by some micrometres a step).
+    expect(still).toBeLessThan(1e-3);
+    expect(stepping).toBeGreaterThan(0);
     expect(posed).toBeGreaterThan(4 * 60);
     expect([up, upRight]).toEqual([1, 1]);
     expect(shutAtReturn).toBe(true);

@@ -9,7 +9,8 @@ import type { CorpseDeath } from "./corpse-death";
 
 /**
  * v60: a patrol car's crew at its doors (ADR-0116 stage 5b2): each getting out or in with the clip
- * of getting out or in (`acts`: its key, its side and the clip's kind and time). An older save has
+ * of getting out or in (`acts`: its key, its side, the clip's kind and time, and the spot it still
+ * steps onto before getting in). An older save has
  * none at the doors, written as no `acts`: the migration changes only the version.
  * v59: Tessen's patrol cars on calls (ADR-0116 stage 5b, G-1211): the calls not yet answered and
  * the units on theirs (`police`), each with its stage, its way and where along it, its counters,
@@ -561,6 +562,8 @@ export interface PoliceCrewActSnapshot {
   readonly right: boolean;
   readonly kind: "enter" | "exit";
   readonly t: number;
+  /** Getting in: the spot where the clip starts, which it still steps onto before it (x, z). Absent once there. */
+  readonly walk?: readonly [number, number];
 }
 
 /** Tessen's calls and its units on them (ADR-0116 stage 5b, v59). Absent with none of either. */

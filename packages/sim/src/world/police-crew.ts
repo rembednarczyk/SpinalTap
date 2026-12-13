@@ -5,8 +5,8 @@ import type { SimContext } from "./context";
 import type { PoliceDispatch, PoliceUnit } from "./police-unit";
 import { reinforcementEntity, securityKey } from "./reinforcements";
 import { enemyScalingIn } from "./enemy-scaling";
-import { doorTarget, seatInWorld, startAct, stepAct } from "./vehicle/car-act";
-import { doorFacing, doorSpot, exitSpot } from "./vehicle/door-approach";
+import { doorTarget, onTheWay, seatInWorld, startAct, stepAct } from "./vehicle/car-act";
+import { doorFacing, doorSpot, exitSpot, nextRound, stepApproach } from "./vehicle/door-approach";
 import { driveModeOf } from "./vehicle/drive-mode";
 import { attitude } from "./vehicle/frame";
 import type { CarState } from "./vehicle/state";
@@ -28,7 +28,7 @@ import type { CarState } from "./vehicle/state";
 
 /** How far from the car's side a crew member stands at its door (m). */
 const AT_DOOR = 0.5;
-/** It is at its door, and gets in, within this much of it (m): a guard stands at its post within 0.3 m (`HoldPosition`). */
+/** It is at its door within this much of it (m), and steps onto the clip's spot from there: a guard stands at its post within 0.3 m (`HoldPosition`). */
 const IN_REACH = 0.6;
 /** Where the two stand at the call's place: this far to each side of it, across the way from the car (m). */
 const BESIDE = 0.8;
@@ -37,7 +37,7 @@ export const CREW_WAIT = 30;
 
 type Flat = { readonly x: number; readonly z: number };
 const flat = (a: Flat, b: Flat): number => Math.hypot(a.x - b.x, a.z - b.z);
-type Parked = Flat & { readonly yaw: number };
+export type Parked = Flat & { readonly yaw: number };
 
 /** The keys of the crews out of their cars: the heat's own do not send them home. */
 export const crewKeys = (d: PoliceDispatch): Set<string> => new Set(d.units.flatMap((u) => u.crew));
@@ -94,41 +94,46 @@ export const crewOut = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
   }
 };
 
-/**
- * Back to the car parked at `car`: each on its feet heads for the door nearer it (the one on its side
- * of the car: the walk goes round walls, not round a car, and from the kerb the driver gets in over
- * the other seat), to where the clip of getting in starts with the car's body there.
- */
-export const crewBack = (ctx: SimContext, u: PoliceUnit, car: Parked, body: CarState | null): void => {
-  for (const e of members(ctx, u)) {
-    if (!standing(e) || !e.ai) continue;
-    const [a, b] = body ? [doorSpot(body), doorSpot(body, true)] : [doorOf(car, 0), doorOf(car, 1)];
-    const door = flat(e.position, a) <= flat(e.position, b) ? a : b;
-    e.ai = { ...e.ai, home: { ...door, y: e.ai.home.y } };
-  }
+/** Where crew member `i` heads for now: its post by the place, or at `remount` its own door (the driver's the left; one left alone takes the driver's). */
+const goalOf = (u: PoliceUnit, car: Car | null, parked: Parked, i: number): Flat => {
+  if (u.stage !== "remount") return postOf(parked, u.call.at, i);
+  return car ? doorSpot(car.car, i === 1) : doorOf(parked, i);
 };
 
 /**
- * One step of getting back in: who is at its door (its post since `crewBack`) starts the clip of
+ * Each of the crew on its feet and out of its clip heads for its goal (`goalOf`): its post, or its
+ * door to get back in by. The guards' walk goes round walls, not round a car: with the car's body
+ * across its way it goes round the box's corners first (`nextRound`, as she does to her door).
+ */
+export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked): void => {
+  members(ctx, u).forEach((e, i) => {
+    if (!standing(e) || !e.ai || u.acts.some((a) => a.key === u.crew[i])) return;
+    const goal = goalOf(u, car, parked, i);
+    const to = car ? nextRound(car.car, e.position, goal, IN_REACH) : goal;
+    if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y: e.ai.home.y, z: to.z } };
+  });
+};
+
+/**
+ * One step of getting back in: who is at its door (`goalOf`) starts the clip of
  * getting in there (gets in at once with no car's body), and is out of the world once it is through;
  * who is down or gone is no crew any more. True with all of them in, or left behind once `waited`
  * (`CREW_WAIT` is up); one in the clip is waited for.
  */
-export const crewIn = (ctx: SimContext, u: PoliceUnit, car: Car | null, waited: boolean): boolean => {
+export const crewIn = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked, waited: boolean): boolean => {
   const crew = members(ctx, u);
   const keep: string[] = [];
   crew.forEach((e, i) => {
     const key = u.crew[i]!;
     if (u.acts.some((a) => a.key === key)) return void keep.push(key);
     if (!standing(e) || !e.ai) return;
-    const door = e.ai.home;
-    if (flat(e.position, door) > IN_REACH) {
+    if (flat(e.position, goalOf(u, car, parked, i)) > IN_REACH) {
       if (!waited) keep.push(key);
     } else if (!car) ctx.world.remove(e);
     else {
-      const right = flat(door, doorSpot(car.car, true)) < flat(door, doorSpot(car.car));
-      u.acts.push({ key, right, act: startAct("enter") });
-      pin(e, car, u.acts[u.acts.length - 1]!, driveModeOf(car.car).groundUnder(car.car));
+      // The last steps onto the spot where the clip starts, and the turn to face the car, as hers (`stepApproach`).
+      const right = i === 1;
+      u.acts.push({ key, right, act: startAct("enter", 0, [doorSpot(car.car, right)]) });
       keep.push(key);
     }
   });
@@ -161,6 +166,11 @@ export const stepCrewActs = (ctx: SimContext, u: PoliceUnit, car: Car | null, dt
   const floor = car ? driveModeOf(car.car).groundUnder(car.car) : 0;
   u.acts = u.acts.filter((a) => {
     const e = all.find((g) => securityKey(g.security) === a.key) ?? null;
+    // On its last steps to the clip's spot: the clip starts the step after it is there, facing the car.
+    if (standing(e) && car && onTheWay(a.act)) {
+      stepApproach(e, a.act.walk!, car.car, dt, floor, a.right);
+      return true;
+    }
     const through = !standing(e) || !car || stepAct(a.act, dt);
     if (e && car && standing(e)) pin(e, car, a, floor);
     if (!through) return true;

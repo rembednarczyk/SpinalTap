@@ -60,6 +60,7 @@ const findActsError = (acts: unknown, crew: readonly string[]): string | null =>
   if (!Array.isArray(acts)) return "police unit acts";
   for (const a of acts) {
     if (!isObject(a) || (a.kind !== "enter" && a.kind !== "exit") || typeof a.key !== "string" || !crew.includes(a.key) || typeof a.right !== "boolean" || !isNum(a.t)) return "police unit act";
+    if (a.walk !== undefined && !(a.kind === "enter" && Array.isArray(a.walk) && a.walk.length === 2 && a.walk.every(isNum))) return "police unit act walk";
   }
   return new Set(acts.map((a) => (a as Json).key)).size === acts.length ? null : "police unit acts keys";
 };

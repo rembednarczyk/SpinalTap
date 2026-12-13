@@ -101,6 +101,31 @@ describe("Tessen's units on calls through a save (ADR-0116 stage 5b, G-1211)", (
     });
   }
 
+  // Stage 5b2: saved with its crew in the clips at the doors, each a game of its own (seed 3, she 20 m off).
+  const acts = (sim: Simulation) => sim.session.police.units[0]?.acts ?? [];
+  const until = (sim: Simulation, done: () => boolean): Simulation => {
+    for (let i = 0; i < 80 * 60 && !done(); i++) sim.step();
+    return sim;
+  };
+  const getting = (sim: Simulation, walking: boolean) => acts(sim).some((a) => a.act.kind === "enter" && (a.act.walk?.length ?? 0) > 0 === walking && (walking || a.act.t > 2));
+
+  it("its crew a second into getting out by their doors goes on alike after a load (stage 5b2)", () => {
+    const sim = called(3, true);
+    until(sim, () => stage(sim) === "dismount");
+    for (let i = 0; i < 60; i++) sim.step();
+    expect(acts(sim).map((a) => [a.act.kind, a.right])).toEqual([["exit", false], ["exit", true]]);
+    expect(alike(sim)).toEqual({ stage: "dismount", body: true, crew: 2, at120: true, at600: true });
+  });
+
+  for (const walking of [true, false]) {
+    it(`its crew ${walking ? "on its last steps to its door" : "half way through getting in"} goes on alike after a load (stage 5b2)`, () => {
+      const sim = called(3, true);
+      until(sim, () => getting(sim, walking));
+      expect(getting(sim, walking)).toBe(true);
+      expect(alike(sim)).toMatchObject({ stage: "remount", body: true, at120: true, at600: true });
+    });
+  }
+
   it("a unit of a beat the map does not know is dropped on loading, the rest load", () => {
     const unit = (n: number) => ({
       unit: n,

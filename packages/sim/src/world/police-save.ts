@@ -1,6 +1,7 @@
-import type { PoliceSnapshot, PoliceUnitSnapshot } from "@seki/core";
+import type { PoliceCrewActSnapshot, PoliceSnapshot, PoliceUnitSnapshot } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "./components";
+import type { CrewAct } from "./components/police";
 import type { PoliceCall, PoliceDispatch, PoliceUnit } from "./police-unit";
 import { lanePath } from "./police-lanes";
 import { patrolBeats, patrolId } from "./police-patrol";
@@ -24,6 +25,12 @@ type Car = Entity & { car: CarState };
 
 const callOf = (c: PoliceCall): PoliceCall => ({ at: { x: c.at.x, y: c.at.y, z: c.at.z }, kind: c.kind, seconds: c.seconds });
 
+/** A crew member at its door: who, which door, the clip and its time, and the spot it still steps onto before it (getting in). */
+const actSnapshot = (a: CrewAct): PoliceCrewActSnapshot => {
+  const to = a.act.walk?.[0];
+  return { key: a.key, right: a.right, kind: a.act.kind, t: a.act.t, ...(to ? { walk: [to.x, to.z] as const } : {}) };
+};
+
 const unitSnapshot = (world: World<Entity>, u: PoliceUnit): PoliceUnitSnapshot => {
   const body = world.with("car").entities.find((e) => e.id === u.id) as Car | undefined;
   return {
@@ -41,7 +48,7 @@ const unitSnapshot = (world: World<Entity>, u: PoliceUnit): PoliceUnitSnapshot =
     input: { ...u.input },
     ...(body ? { car: carSnapshotOf(body) } : {}),
     ...(u.crew.length > 0 ? { crew: [...u.crew] } : {}),
-    ...(u.acts.length > 0 ? { acts: u.acts.map((a) => ({ key: a.key, right: a.right, kind: a.act.kind, t: a.act.t })) } : {}),
+    ...(u.acts.length > 0 ? { acts: u.acts.map(actSnapshot) } : {}),
   };
 };
 
@@ -71,7 +78,7 @@ const restoreUnit = (world: World<Entity>, s: PoliceUnitSnapshot): PoliceUnit =>
     blocked: s.blocked,
     input: { ...s.input },
     crew: [...(s.crew ?? [])],
-    acts: (s.acts ?? []).map((a) => ({ key: a.key, right: a.right, act: { ...startAct(a.kind), t: a.t } })),
+    acts: (s.acts ?? []).map((a) => ({ key: a.key, right: a.right, act: { ...startAct(a.kind, 0, a.walk ? [{ x: a.walk[0], z: a.walk[1] }] : undefined), t: a.t } })),
   };
   if (!s.car) return u;
   const car = carOf(s.car);

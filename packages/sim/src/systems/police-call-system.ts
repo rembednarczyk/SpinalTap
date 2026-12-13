@@ -9,7 +9,7 @@ import { driveHeightAt } from "../world/drive-surface";
 import { JOIN_GAP, type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
 import { type Obstacle, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
-import { CREW_WAIT, crewBack, crewIn, crewOut, stepCrewActs } from "../world/police-crew";
+import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
 import { PATROL_RADIUS, patrolBeats, patrolId, patrolOn } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
 import { v3 } from "../world/vehicle/frame";
@@ -266,10 +266,9 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
   }
   u.stage = order[order.indexOf(u.stage) + 1]!;
   u.left = u.stage === "engage" ? u.call.seconds : (STAGE_SECONDS[u.stage] ?? 0);
-  // Its crew (stage 5b): out of a car with its body, on foot to the place; back to their doors after.
+  // Its crew (stage 5b): out of a car with its body, on foot to the place; back to their doors after (`crewWalk`).
   const car = carOf(ctx, u.id);
   if (u.stage === "dismount" && car) crewOut(ctx, u, car);
-  if (u.stage === "remount") crewBack(ctx, u, parkedOf(ctx, u), car?.car ?? null);
 };
 
 /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
@@ -313,8 +312,10 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   u.input = PARKED_INPUT;
   u.left -= dt;
   // Its crew's clips at the doors (stage 5b2); each gets in as it reaches its door, and it drives off with them all in, or past `CREW_WAIT` without those not back.
+  const parked = parkedOf(ctx, u);
   stepCrewActs(ctx, u, body, dt);
-  const aboard = u.stage !== "remount" || crewIn(ctx, u, body, u.left <= -CREW_WAIT);
+  crewWalk(ctx, u, body, parked);
+  const aboard = u.stage !== "remount" || crewIn(ctx, u, body, parked, u.left <= -CREW_WAIT);
   if (u.left <= 0 && aboard) next(ctx, player, u, here);
 };
 
