@@ -3319,9 +3319,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1291 Fixture tile-registry pada pod jsdom
 - Ważność: S4 · Zasięg: testy app w środowisku jsdom, które ładują rejestr kafli
 - Opis: Znalezisko G-1277 (13.12): fixture tile-registry nie działa pod jsdom, więc testy rozruchu musiały ominąć rejestr kafli własnym portem.
-- Status: zgłoszone
+- Status: w PR (fix/g1291-fixture-jsdom, 94f9340e); wcześniej: zgłoszone
 - Pakiet właściciela: app (packages/app/test)
 - Test przyjęcia: test app pod jsdom ładuje fixture tile-registry
+- Przyczyna: fixture packages/sim/test/fixtures/tile-registry.ts brał katalog mapy przez new URL(…, import.meta.url), który w transformacji web Vitesta (test app pod jsdom) Vite przepisuje na adres strony http://localhost:3000/app/public/map, a readFileSync go odrzuca (The URL must be of scheme file). Poprawka g1291 (13.12): odczyt ścieżką (fileURLToPath + join); flaky-port testów rozruchu G-1277 czyta mapę przez fixture; test packages/app/test/tile-registry-jsdom.test.ts, pnpm dowod: pada bez zmiany, przechodzi z nią.
 
 ### G-1292 targetPresence w planie kontraktu gubi warunek any
 - Ważność: S4 · Zasięg: kontrakty, których cel ma obecność z warunkiem any (dziś żaden)
