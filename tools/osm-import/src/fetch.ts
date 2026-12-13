@@ -11,6 +11,8 @@
  *   extracts drop unnamed nodes, into `data/osm/points/furniture.json`, and the rows of bollards
  *   mapped as lines into `data/osm/points/bollard-lines.json` (G-818); both written only when every
  *   district's tiles were read, so `--only` keeps the files as they were.
+ * - Every raw tile (OSM and NMT) gets its address, date, size and sha256 in `data/osm/sources.json`
+ *   (`fetch-manifest.ts`, ADR-0114 E3a); a cached tile whose bytes differ from it is reported.
  * Flags: `--refresh` refetches cached tiles, `--only=<slug>` limits to one district, `--keep-terrain` keeps a
  *   grown district's mosaic where it had cells (`keepTerrain`),
  * `--skip-osm`, `--skip-dtm`, `--eudem`, `--points-only` (the furniture file alone: no extract, no terrain).
@@ -19,6 +21,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DISTRICTS, type DistrictSpec, ELEVATION_MARGIN, ELEVATION_STEP, FETCH_MARGIN, MAX_TILE_DEG, USER_AGENT } from "./config.ts";
 import { DTM_OFFSET, DTM_SCALE, type DtmHeader, dtmFromBytes, dtmToBytes, encodeHeight } from "./dtm.ts";
+import { FETCH_MANIFEST, FetchManifest, today } from "./fetch-manifest.ts";
 import { parseAsciiGrid } from "../../gugik/src/nmpt.ts";
 import { BOLLARD_LINES_FILE, type BollardLineRow, type FurnitureRow, FURNITURE_FILE, bollardLineRows, furnitureRows, serializeBollardLines, serializeFurniture } from "./furniture.ts";
 import { type OsmData, filterOsm, mergeOsm, parseOsmXml, serializeOsm } from "./osm.ts";
@@ -34,6 +37,9 @@ const CACHE = join(OSM_DIR, "cache");
 const TERRAIN_DIR = join(REPO, "data/terrain");
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The raw tiles' addresses, dates and sha256 (`fetch-manifest.ts`, ADR-0114 E3a). */
+const MANIFEST_FILE = join(REPO, FETCH_MANIFEST);
+const manifest = new FetchManifest(existsSync(MANIFEST_FILE) ? readFileSync(MANIFEST_FILE, "utf8") : null);
 
 const get = async (url: string, attempts = 3): Promise<Uint8Array> => {
   for (let i = 1; ; i++) {
@@ -43,6 +49,26 @@ const get = async (url: string, attempts = 3): Promise<Uint8Array> => {
     if (res.status === 429 || i >= attempts) throw new Error(`${res.status} ${res.statusText}: ${url}`);
     await pause(5000 * i);
   }
+};
+
+/**
+ * The cache file of a raw tile: downloaded (and recorded in the manifest) when missing or with
+ * `--refresh`, else checked against the manifest, with a warning when its bytes are not the
+ * recorded ones.
+ */
+const rawTile = async (name: string, url: string, label: string, wait: number): Promise<string> => {
+  const file = join(CACHE, name);
+  if (refresh || !existsSync(file)) {
+    console.log(label);
+    const body = await get(url);
+    writeFileSync(file, body);
+    manifest.record(name, url, body, today());
+    await pause(wait);
+  } else {
+    const warning = manifest.check(name, readFileSync(file));
+    if (warning) console.warn(`osm:fetch ${warning}`);
+  }
+  return file;
 };
 
 /** Geographic box of a world rectangle grown by `margin`. */
@@ -70,12 +96,8 @@ const fetchOsm = async (d: DistrictSpec) => {
         box.minLon + ((box.maxLon - box.minLon) * (i + 1)) / nx,
         box.minLat + ((box.maxLat - box.minLat) * (j + 1)) / nz,
       ].map(f);
-      const file = join(CACHE, `osm-${b.join("_")}.osm`);
-      if (refresh || !existsSync(file)) {
-        console.log(`osm ${d.slug} tile ${i},${j}: ${b.join(",")}`);
-        writeFileSync(file, await get(`https://api.openstreetmap.org/api/0.6/map?bbox=${b.join(",")}`));
-        await pause(3000);
-      }
+      const url = `https://api.openstreetmap.org/api/0.6/map?bbox=${b.join(",")}`;
+      const file = await rawTile(`osm-${b.join("_")}.osm`, url, `osm ${d.slug} tile ${i},${j}: ${b.join(",")}`, 3000);
       const raw: OsmData = parseOsmXml(readFileSync(file, "utf8"));
       for (const r of furnitureRows(raw.nodes.values())) furniture.set(r[0], r);
       for (const r of bollardLineRows(raw)) bollardLines.set(r[0], r);
@@ -176,13 +198,9 @@ const fetchDtm = async (d: DistrictSpec) => {
     for (let e = box.e0; e < box.e1; e += DTM_TILE) {
       const e1 = Math.min(e + DTM_TILE, box.e1);
       const n1 = Math.min(n + DTM_TILE, box.n1);
-      const file = join(CACHE, `nmt-${e}-${n}-${e1}-${n1}.asc`);
-      if (refresh || !existsSync(file)) {
-        console.log(`nmt ${d.slug}: E ${e}..${e1}, N ${n}..${n1}`);
-        // The service takes x as easting and y as northing, whatever EPSG:2180's axis order says.
-        writeFileSync(file, await get(`${WCS}&SUBSET=x(${e},${e1})&SUBSET=y(${n},${n1})`));
-        await pause(2000);
-      }
+      // The service takes x as easting and y as northing, whatever EPSG:2180's axis order says.
+      const url = `${WCS}&SUBSET=x(${e},${e1})&SUBSET=y(${n},${n1})`;
+      const file = await rawTile(`nmt-${e}-${n}-${e1}-${n1}.asc`, url, `nmt ${d.slug}: E ${e}..${e1}, N ${n}..${n1}`, 2000);
       const r = readTile(file);
       for (let row = 0; row < r.height; row++) {
         for (let col = 0; col < r.width; col++) {
@@ -242,12 +260,17 @@ const fetchEudem = async (d: DistrictSpec) => {
 const main = async () => {
   mkdirSync(CACHE, { recursive: true });
   mkdirSync(TERRAIN_DIR, { recursive: true });
-  for (const d of DISTRICTS) {
-    if (only && d.slug !== only) continue;
-    if (!args.has("--skip-osm") || pointsOnly) await fetchOsm(d);
-    if (pointsOnly) continue;
-    if (!args.has("--skip-dtm")) await fetchDtm(d);
-    if (args.has("--eudem")) await fetchEudem(d);
+  try {
+    for (const d of DISTRICTS) {
+      if (only && d.slug !== only) continue;
+      if (!args.has("--skip-osm") || pointsOnly) await fetchOsm(d);
+      if (pointsOnly) continue;
+      if (!args.has("--skip-dtm")) await fetchDtm(d);
+      if (args.has("--eudem")) await fetchEudem(d);
+    }
+  } finally {
+    // Also after a failed request: the tiles cached before it keep their entries.
+    if (manifest.recorded) writeFileSync(MANIFEST_FILE, manifest.text());
   }
   if (only || (args.has("--skip-osm") && !pointsOnly)) return;
   const rows = [...furniture.values()].sort((a, b) => a[0] - b[0]);

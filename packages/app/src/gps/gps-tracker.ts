@@ -15,7 +15,9 @@ import { cityWalkGrid } from "./walk-pages";
  * of the city the grid has not painted yet paints its pages over frames, not in one that stalls.
  * It stays only while the player keeps to it: one moved off it (a teleport) sees no route until the
  * new one, not a straight line across the city to the old one. `reset` (a new game, a load, no goal) forgets
- * the route and the search under way, and lets go of the tiles its pages waiting hold (ADR-0115 B3c8d3). Without a clock (tests, tools) a search ends in the frame it starts.
+ * the route and the search under way, and lets go of the tiles its pages waiting hold (ADR-0115 B3c8d3); so does a search
+ * that ended (B3c8d3b, v1740): a page still waiting then is one of a search given up for another goal (or one failed
+ * beside it), which no search may ask for again. Without a clock (tests, tools) a search ends in the frame it starts.
  * A step waiting for the map's tiles of a page (ADR-0115 B3c7) ends the frame's slice: the search goes on in a later
  * frame, once they came. With a clock only the frame's own call (`work`) runs the search, so the HUD synced again
  * within a frame (a wait, a menu) adds no slice (uwaga 3 of the verification of #1391).
@@ -86,6 +88,8 @@ interface Job {
   readonly steps: RouteSteps<GpsRoute | null>;
   readonly from: Point;
   readonly to: MapRouteGoal;
+  /** The grid it searches: the one whose pages' holds it lets go of once it ends. */
+  readonly grid: WalkGrid;
 }
 
 /** The route for the player and goal of a frame (`work`: the frame's own call, which runs the search); `reset` forgets the route and the search under way. */
@@ -123,7 +127,8 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
     drop();
     searched = true;
     searchedFrom = { x: from.x, z: from.z };
-    job = { steps: routeSteps(grid(), from, goal), from: searchedFrom, to: goal.to };
+    const g = grid();
+    job = { steps: routeSteps(g, from, goal), from: searchedFrom, to: goal.to, grid: g };
   };
   /** The player keeps to the route: on it, or still where it was searched from. */
   const keepsTo = (r: GpsRoute, from: Point, p: Point) => nearestSegment(r.points, p).dist <= OFF_ROUTE || Math.hypot(p.x - from.x, p.z - from.z) <= OFF_ROUTE;
@@ -141,6 +146,8 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
         route = s.value;
         routeTo = job.to;
         routeFrom = job.from;
+        // The search ended: what the pages still waiting hold is no search's under way (its own pages are painted or failed).
+        job.grid.release?.();
         job = null;
         return;
       }
