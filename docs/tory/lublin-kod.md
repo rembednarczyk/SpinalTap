@@ -104,6 +104,7 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - `tools/glitch-scan/src/scan-tiles.ts`: `loadTiles` (cel, `CONTENT_REACH`, `ringOf`, kafle `CORE_DISTRICTS`), `resolveTiles` (dzielnica albo id kafla), `scanScope` (`within`: klucze kafli celu; `baseAfter`: reszta bazy bez zmian; strażnik: za mało wczytanych kafli rzuca), `keyTile`, `chunkTiles`.
 - `tools/glitch-scan/src/scan-tiles-cli.ts` (`pnpm scan:tiles`): ustawia `SEKI_SCAN_TILES` i `SEKI_MAP_TILES` i puszcza test skanu. `tools/osm-import/src/tiles-install.ts` czyta `SEKI_MAP_TILES` (`readCity(dir, withProps, only)`); `test/scan-cache.ts` dokłada zestaw kafli do klucza procesu rodzajów; `scan-diff.ts` porównuje tylko kafle z pola `tiles` raportu.
 - Test: `tools/glitch-scan/test/scan-tiles.test.ts`; równość z pełnym skanem zmierzona ręcznie (ADR-0114 „Wykonanie E4”).
+- E4 cz. 2: `tools/glitch-scan/src/tile-inputs.ts` (`partOf`: plik danych kafla albo wspólny; `scanInputs`, `tileFingerprints`: skrót kafla z części wspólnej i kafli `loadTiles`), `tile-memory.ts` (`keepTiles`, `splitChanged`, `holdKept`, `startKeeping` wołane w `glitch-scan.test.ts`); `scan-tiles-cli.ts --changed`. Test `tools/glitch-scan/test/tile-inputs.test.ts`.
 
 ## Narzędzia przeglądu i pomiaru (`tools/review-probes`, README tam)
 - `pnpm reach:equal <ref>`: gra per chunk równa refowi co do bitu, ok. 45 s.
