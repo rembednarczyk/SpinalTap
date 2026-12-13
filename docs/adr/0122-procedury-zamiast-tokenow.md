@@ -34,7 +34,19 @@ Siedem narzędzi, każde z testem w `tools/<nazwa>/test`, wynik w JSON i krótki
   - **P11 `--help` w każdym narzędziu i `pnpm narzedzia [nazwa]`**: jednolita pomoc (składnia, wejście, wyjście, kody) i generowana ściąga `docs/agenci-kroki/narzedzia.md`; test w `tools/code-health`, że każdy skrypt narzędzia z `package.json` odpowiada na `--help` kodem 0. Dowód: 255 agentów czytało źródła narzędzi (974 wywołania).
   - **P12 `rej.py show G-NNN|T-NNN [--pola …]` i `pnpm adr <numer> <etap|nagłówek>`**: sam wpis rejestru albo sama sekcja ADR z numerami linii źródła. Dowód: grep po ID w 322 agentach, ADR-0115 (667 KB) czytany przez 97 agentów.
   - **P13 `pnpm wt:start <gałąź> [--base origin/main]`**: fetch, gałąź, `pnpm install --offline --frozen-lockfile` do pliku, jedna linia (`wt: <gałąź> od <sha> install ok (12 s) load 2.1`), kod 1 z ogonem logu przy błędzie. Dowód: 437 agentów, 746 wywołań na starcie, install w 490 agentach.
-  - Dalsze kandydatury z analizy (czekanie `pnpm czekaj`, `changelog:nowy`, szkielet sond `pnpm sonda`, podsumowanie e2e, `map:przelicz`) czekają na wynik P9–P13.
+- **Trzecia runda (dopisek 12.12, decyzja użytkownika: „od razu dorzuć tych kandydatów do pracy”).** Pozostałe kandydatury z tej samej analizy:
+  - **P14 `pnpm sonda <plik.ts> [--out <katalog>]`** (`tools/sonda`): uruchamia sondę ze scratchpadu z konfiguracją repo, aliasami pakietów, przez `seki-heavy` i z 2 workerami, wynik JSON do `--out`; biblioteka `tools/sonda/lib.ts` z pomocnikami powtarzanymi w sondach (symulacja w punkcie mapy, nowe auto, jazda, teleport gracza, zrzut stanu do JSON). Sondy nie trafiają do katalogów testów repo. Dowód: 5916 skryptów pisanych od nowa w 500 agentach, 165 agentów wkładało sondy do testów repo, 61 pisało własny `vitest.config`.
+  - **P15 `pnpm czekaj <pid|plik> [--na <wzorzec>] [--limit 600] [--tail 30]`**: jedno wywołanie czekania z kodem wyjścia i ogonem logu. Dowód: 674 ponowne odpytania zaraz po poprzednim w 224 agentach.
+  - **P16 `pnpm changelog:nowy <slug> "<linia>"`**: plik w `changelog.d/` z datą w nazwie i sprawdzeniem formatu (bez myślnika em, z ID). Dowód: 214 agentów, 557 wywołań.
+  - **P17 podsumowanie e2e** (`tools/e2e.sh --bg --out <katalog>`): tabela jak w `gates` (spec, wynik, czas, load average na starcie i końcu). Dowód: 126 agentów, 1029 wywołań e2e, `uptime` w 399 agentach.
+  - **P18 `pnpm map:przelicz`**: `osm:build`, `map:bake:terrain`, `osm:props`, `map:bake`, `bake-fixpoint` i test tablic w tej kolejności, jedna tabela. Dowód: 53 agentów, 164 wywołania.
+  - **P19 `tools/brief/brief.py <rola> <pola.json>`**: brief ze stałych sekcji (zasady, bramki, oddanie) i pól zadania. Zysk mały (stałe akapity to ok. 9% treści), ale briefy przestają się rozjeżdżać.
+- **Czas slotów `seki-heavy` (dopisek 12.12, decyzja użytkownika: „zleć 2-4, pełny sim tylko w CI też”).** Pomiar P8 (a) od 20:24Z: 90 przebiegów, 237 min pracy w 195 min zegara przy 2 slotach, czekanie łącznie 142 min (10 razy ponad 5 min, najdłużej 18 min), 4 rdzenie przy obciążeniu ok. 5. Slotów nie poszerzamy (ograniczeniem jest procesor). Zamiast tego:
+  - **P20 pełne testy pakietów tylko w CI:** `pnpm gates` bez `test:rerun` domyślnie, pełny przebieg z `--pelne`; `CLAUDE.md` „Definition of Done” i `docs/agenci-kroki/bramki.md`. Zysk: pełny `sim` to 4 przebiegi i 79 min z 237.
+  - **P21 `mutate` na testach powiązanych** z mutowanym plikiem (gdy plik mutacji nie podaje testów) i szybkie przerwanie przy błędzie konfiguracji (pierwsza mutacja bez wyniku testów kończy całość kodem 2). Dowód: 3 przebiegi, 42 min, 2 padnięte.
+  - **P22 pamięć wyników per sha (to jest P8 (b)):** bazy `--ref` w `car:probe`, `lublin:pomiary`, `bench:memo`/`bench:ab` i wynik `hashes:check` zapisane per sha (katalog poza repo, np. `/tmp/seki-cache/<narzędzie>/<sha>`) i brane z pamięci przy tym samym sha i tej samej wersji narzędzia. Dowód: 12 kontroli hashy, 4 `car:probe all` i 4 `bench:ab` liczyły od nowa bazę tego samego main.
+  - **Limit agentów z ciężkimi przebiegami 3–4 naraz** (`.claude/agents/orchestrator.md`, „Zasady twarde”).
+- **Zmiany w sposobie pracy (bez narzędzi, decyzja użytkownika 12.12):** orkiestrator nie puszcza testów, skanu, pomiarów ani sond sam (`.claude/agents/orchestrator.md`, „Zasady twarde”); agenci edytują pliki narzędziem Edit, nie heredokiem Pythona (`docs/agenci-zasady.md`).
 
 ## Etapy
 
@@ -51,7 +63,11 @@ Każdy osobnym PR-em, równolegle (pliki rozłączne poza `package.json`: przy k
 | E7 | P9 + P10 | `tools/orkiestracja`; użycie: `docs/agenci-kroki/orkiestracja.md` | feature-builder |
 | E8 | P11 + P12 | wszystkie `tools/*` (pomoc), `tools/code-health` (test), `tools/rejestry`, nowe `tools/adr`; ściąga `docs/agenci-kroki/narzedzia.md` | feature-builder |
 | E9 | P13 | `tools/wt-start` (nowy) | feature-builder |
+| E10 | P14 | `tools/sonda` (nowy) | feature-builder |
+| E11 | P15 + P17 | `tools/czekaj` (nowy), `tools/e2e.sh` | feature-builder |
 | E12 | P16 + P18 + P19 | `tools/changelog` (`nowy.mjs`, użycie: `changelog.d/README.md`), `tools/map-przelicz` (nowy; użycie: `docs/agenci-kroki/map-przelicz.md`), `tools/brief` (nowy; użycie: `.claude/agents/orchestrator.md`, „Szablon briefu”); mutacje miary: `docs/mutacje/adr0122-e12.json` | feature-builder |
+| E13 | P20 + P21 | `tools/gates`, `tools/dowod` | feature-builder |
+| E14 | P22 (P8 (b)) | `tools/car-probes`, `tools/review-probes`, `tools/bench-ab`, `tools/hashes` | feature-builder, po zwolnieniu slotu ciężkiego |
 
 Po scaleniu każdego etapu: wpis w `docs/agenci-kroki/` (kiedy wołać narzędzie) i zmiana briefów orkiestratora (`.claude/agents/orchestrator.md`, „Szablon briefu”: zamiast list komend jedno narzędzie).
 

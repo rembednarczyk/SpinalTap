@@ -5,7 +5,7 @@ import { driveModeOf } from "../src/world/vehicle/drive-mode";
 import { length, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { driveCar, gearName, revs } from "../src/world/vehicle/step";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /*
  * Stage 2's debts the patrol car's driving pays off (ADR-0116 stage 3): her hips at its close-up's
