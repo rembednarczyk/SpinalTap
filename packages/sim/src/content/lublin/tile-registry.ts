@@ -23,6 +23,9 @@ const INDEX_KEYS = new Set(["id", "district", "bounds"]);
 /** The other tiles each tile's content reads (`CONTENT_REACH`, baked by `pnpm map:bake`). */
 export type MapTileReach = Readonly<Record<MapTileId, readonly MapTileId[]>>;
 
+/** The tiles the content of each chunk off the tiles reads, by chunk id (`OFF_TILE_REACH`, baked by `pnpm map:bake`, ADR-0115 B3c8d3b). */
+export type OffTileReach = Readonly<Record<string, readonly MapTileId[]>>;
+
 /**
  * The tiles `ids` and the tiles their content reads, in the index's order: a tile is held whole with what its
  * content needs (the cell dependencies of a build, World Partition's data layers a cell's actors refer to), one step
@@ -130,13 +133,15 @@ export class MapTileRegistry {
    * The registry over `index`, the `map` layer of every tile (`map`), and the content of the tiles
    * in from the start (`content`), holding with each tile the tiles its content reads (`reach`; none by default,
    * the draw radius alone). With every tile's content given, the tables are plain objects, the ones the whole city
-   * always gave.
+   * always gave. A chunk off the tiles (W-3's, Trasa Podziemna's) is kept with the tiles its content reads (`offTile`;
+   * without its row, never: `keptSince`).
    */
   constructor(
     readonly index: MapTileIndex,
     map: (id: MapTileId) => unknown,
     content: ReadonlyMap<MapTileId, MapTileContent>,
     private readonly reach: MapTileReach = {},
+    private readonly offTile: OffTileReach = {},
   ) {
     checkMapTileFormat(index.format, "map/index.json");
     this.entries = new Map(index.tiles.map((t) => [t.id, t]));
@@ -214,12 +219,14 @@ export class MapTileRegistry {
   /**
    * Whether what was made of the chunk `id`'s content when `since` tiles had left is still its content
    * (`LublinTables.keptSince`, ADR-0115 B3c8b): its content is held, and neither its tile nor a tile its content reads
-   * left after that, even if it is back (its content then is the tile's as it came again).
+   * left after that, even if it is back (its content then is the tile's as it came again). A chunk off the tiles (W-3's,
+   * Trasa Podziemna's) the same over the tiles of its `offTile` row (B3c8d3b, uwaga v1677): all held, none left since;
+   * without a row, never, so what was made of it is made again after any tile left.
    */
   keptSince(id: string, since: number): boolean {
     const tile = this.tileOfChunk.get(id);
-    if (tile === undefined || !this.holdsChunk(id)) return false;
-    return [tile, ...(this.reach[tile] ?? [])].every((t) => (this.leftAt.get(t) ?? 0) <= since);
+    const row = tile === undefined ? this.offTile[id] : [tile, ...(this.reach[tile] ?? [])];
+    return row !== undefined && row.every((t) => this.held.has(t) && (this.leftAt.get(t) ?? 0) <= since);
   }
 
   private tileAt(x: number, z: number): MapTileId | undefined {

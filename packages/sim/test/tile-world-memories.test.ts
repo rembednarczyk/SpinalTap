@@ -3,6 +3,7 @@ import { MAP_TILE_DRAW_RADIUS, mapTilesWithin } from "@seki/core";
 import type { MapTileContent } from "../src/content/lublin/tile-registry";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { CONTENT_REACH, MapTileRegistry, withContentReach } from "../src/content/lublin/tiles";
+import { OFF_TILE_REACH } from "../src/content/lublin/off-tile-reach.generated";
 import type { ChunkDef } from "../src/content/world-map";
 import type { StreamCatalog } from "../src/world/stream-catalog";
 import { INDEX, QUAY, START, content, load, text } from "./fixtures/tile-registry";
@@ -199,5 +200,70 @@ describe("the ground's gentle blocks over a tile back with other terrain (ADR-01
     for (const t of QUAY_TILES) registry.leave(t);
     for (const t of QUAY_TILES) registry.enter(t, steep(t));
     expect(points.map((p) => [ground.gentle.at(p.x, p.z, box), ground.heightAt(p.x, p.z)])).toEqual(points.map((p) => [want.gentle.at(p.x, p.z, box), want.heightAt(p.x, p.z)]));
+  });
+});
+
+describe("the ground's chunks off the tiles over a tile that left (ADR-0115 B3c8d3b, uwaga v1677)", () => {
+  const [W3, TRASA] = ["nabrzeze-w3", "stare-miasto-trasa-podziemna"];
+  /** The ring round the start with the quay's tiles in, the rows of the chunks off the tiles given or not. */
+  const ring = (offTile: boolean): MapTileRegistry => {
+    const ids = withContentReach(INDEX, mapTilesWithin(INDEX, START.x, START.z, MAP_TILE_DRAW_RADIUS), CONTENT_REACH);
+    const registry = new MapTileRegistry(INDEX, (id) => load(id, "map"), new Map(ids.map((id) => [id, content(id)])), CONTENT_REACH, offTile ? OFF_TILE_REACH : undefined);
+    for (const id of registry.toEnter(QUAY.x, QUAY.z)) registry.enter(id, content(id));
+    return registry;
+  };
+  /** The ground's chunks over the registry, W-3's and Trasa Podziemna's read, and the chunks each tile leaving lets go of. */
+  const over = async (registry: MapTileRegistry) => {
+    setLublinTables(registry.tables);
+    vi.resetModules();
+    const { WORLD_CHUNKS } = await import("../src/content/world-map");
+    const { GroundChunks } = await import("../src/world/ground-plan");
+    const { cityGroundPlan } = await import("../src/content/lublin/ground-plan");
+    const chunks = new GroundChunks(WORLD_CHUNKS, [], cityGroundPlan(WORLD_CHUNKS), true);
+    const index = (id: string) => WORLD_CHUNKS.findIndex((c) => c.id === id);
+    let dropped: string[] = [];
+    chunks.onDrop = (i) => void dropped.push(WORLD_CHUNKS[i]!.id);
+    for (const id of [W3, TRASA]) chunks.at(index(id));
+    /** The chunks off the tiles let go of when `tile` leaves, read again after. */
+    return (tile: string): string[] => {
+      registry.leave(tile);
+      dropped = [];
+      for (const id of [W3, TRASA]) chunks.at(index(id));
+      return dropped.filter((id) => id === W3 || id === TRASA);
+    };
+  };
+
+  it("keeps them while no tile their content reads leaves, and lets go of each with a tile of its row", async () => {
+    expect(OFF_TILE_REACH[W3]).toEqual(QUAY_TILES);
+    const registry = ring(true);
+    const rows = [...OFF_TILE_REACH[W3]!, ...OFF_TILE_REACH[TRASA]!];
+    const other = registry.tilesIn().find((t) => !rows.includes(t))!;
+    expect(other).toBeDefined();
+    const leave = await over(registry);
+    expect(leave(other)).toEqual([]);
+    const cellar = OFF_TILE_REACH[TRASA]![0]!;
+    expect(leave(cellar)).toEqual([TRASA]);
+    // Back, its row is held again: the next tile leaving, one of W-3's, lets go of W-3's alone.
+    registry.enter(cellar, content(cellar));
+    expect(leave("9_0")).toEqual([W3]);
+  });
+
+  it("lets go of them with any tile without their rows, as before B3c8d3b", async () => {
+    const registry = ring(false);
+    const rows = [...OFF_TILE_REACH[W3]!, ...OFF_TILE_REACH[TRASA]!];
+    const leave = await over(registry);
+    expect(leave(registry.tilesIn().find((t) => !rows.includes(t))!)).toEqual([W3, TRASA]);
+  });
+
+  it("is kept by the registry only while its row is held and none of it left since, even if back", () => {
+    const registry = ring(true);
+    const since = registry.tables.left!();
+    expect(registry.tables.keptSince!(W3, since)).toBe(true);
+    registry.leave("10_1");
+    expect(registry.tables.keptSince!(W3, since)).toBe(false);
+    registry.enter("10_1", content("10_1"));
+    expect(registry.tables.keptSince!(W3, since)).toBe(false);
+    expect(registry.tables.keptSince!(W3, registry.tables.left!())).toBe(true);
+    expect(registry.tables.keptSince!("no-such-chunk", 0)).toBe(false);
   });
 });
