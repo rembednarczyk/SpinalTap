@@ -34,11 +34,14 @@ const PORT = Number(process.env.E2E_PORT ?? 4173);
  * (#1051, #1054, #1052). The user's decision: split the heaviest files. smoke's real input and its two touch
  * layout tests (about 3 min) are `smoke-play.spec.ts`, in group 1 (no "phone" in their titles): about 15, 17,
  * 16 and 12 min.
+ *
+ * On 13.12 tiles-memory (ADR-0115 B3c8d3: the start, the quay and back, the city settling at each; 4.3 min locally
+ * at load 15) joins group 4, the shortest, by its title.
  */
-const GROUP_ONE = /(npr-perf|gpu-queue|models|fpp-hands|graphics-toggles|touch|smoke-play)\.spec\.ts$/;
+const GROUP_ONE = /(npr-perf|gpu-queue|models|fpp-hands|graphics-toggles|touch|smoke-play|tiles-memory)\.spec\.ts$/;
 const GROUP_TWO = /(smoke|ui-scale|wait-window)\.spec\.ts$/;
-/** The npr-perf scenes, gpu-queue, fpp-hands, graphics-toggles and touch tests of group 4, by title. */
-const GROUP_FOUR = /P-2|Zielona|W-3|phone|GPU|WebGL/;
+/** The npr-perf scenes, gpu-queue, fpp-hands, graphics-toggles, touch and tiles-memory tests of group 4, by title. */
+const GROUP_FOUR = /P-2|Zielona|W-3|phone|GPU|WebGL|B3c8d3/;
 const group = process.env.E2E_GROUP;
 const groups =
   group === "1"

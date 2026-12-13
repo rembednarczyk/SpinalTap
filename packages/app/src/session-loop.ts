@@ -23,6 +23,9 @@ export interface SessionLoopDeps {
  * through the controllers into the simulation, then the world, the HUD and the preview drawn.
  */
 export class SessionLoop {
+  /** Frames the picture held for tiles round the player not in yet (`holding`): the browser's check of the hysteresis band, v1657 (ADR-0115 B3c8d3). */
+  heldFrames = 0;
+
   constructor(private readonly deps: SessionLoopDeps) {}
 
   step(input: InputFrame): void {
@@ -51,6 +54,7 @@ export class SessionLoop {
     const at = this.focus();
     // The picture holds while the tiles round her come in: the scenery would read the chunks of those not in yet.
     const holding = this.holding();
+    if (holding) this.heldFrames++;
     if (!holding) this.deps.renderSync.sync(simulation.world, alpha, simulation.streamer.streamedOut, simulation.domain, simulation.session.takedown, simulation.session.passenger);
     // After the rings moved, and not while the picture holds (ADR-0115 B3c8d): the renderer's rings are still round
     // where she was then, and the tiles there are its to read (the drones' planner, the scenery) till they move.
