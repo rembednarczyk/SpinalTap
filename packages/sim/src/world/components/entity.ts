@@ -137,8 +137,8 @@ export interface Entity {
   escort?: EscortAi;
   schedule?: Scheduled;
   interactable?: Interactable;
-  /** A bag in the world; its contents live in `domain.loot` under this key. */
-  lootBag?: { readonly key: string };
+  /** A bag in the world; its contents live in `domain.loot` under this key. `style` "weapon": a fallen weapon, picked up on the spot (ADR-0119 E3). */
+  lootBag?: { readonly key: string; readonly style?: "weapon" };
   /** A camera or a hackable device (ADR-0029). */
   device?: Device;
   /** Quickhack effects (ADR-0029). */

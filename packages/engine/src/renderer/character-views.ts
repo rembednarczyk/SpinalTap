@@ -21,6 +21,7 @@ import { type CharacterModelManifest, ModelLibrary } from "./model-library";
 import { type CharacterDescriptor, type ModelChoice, modelChoiceOf } from "./model-cast";
 import { type WallProbe, layBody, placeLaid } from "./body-lay";
 import { DroppedWeapons, pushOf } from "./dropped-weapons";
+import { FallenWeapons, type FallenWeaponView, isFallenWeapon } from "./fallen-weapons";
 import { animateGrab, inGrab, placeHeld, reachForNeck } from "./grab-clip";
 import { leaveCar, poseAtCar } from "./clips/car-clips";
 import { carriedShoulder } from "./knockout-carry";
@@ -30,6 +31,8 @@ import { Ragdolls, type RagdollsDeps } from "./ragdoll/ragdolls";
 import { type ScanClass, scanClassOfView } from "./scan-highlight";
 import type { FxActors, ScanVisitor } from "./screen-fx";
 import type { GunKind, WeaponManifest } from "./weapon-mount";
+
+export { isFallenWeapon };
 
 export type { CharacterDescriptor } from "./model-cast";
 
@@ -171,6 +174,8 @@ export class CharacterViews implements FxActors {
   private readonly library: ModelLibrary;
   /** The weapons the dead let fall, on the ground while their bodies' views are there. */
   private readonly dropped: DroppedWeapons;
+  /** The weapons the simulation keeps on the ground, from the hands of the dead (ADR-0119 E3). */
+  private readonly fallen: FallenWeapons;
 
   constructor(private readonly deps: CharacterViewsDeps) {
     const library = new ModelLibrary(deps.scene, deps.materials, modelBytesOf(deps.scene.getEngine()));
@@ -178,11 +183,19 @@ export class CharacterViews implements FxActors {
     this.ragdolls = new Ragdolls({ ...deps.ragdolls, ...(deps.wall ? { wall: deps.wall } : {}) });
     this.dropped = new DroppedWeapons({ ...(deps.ragdolls?.ground ? { ground: deps.ragdolls.ground } : {}), ...(deps.wall ? { wall: deps.wall } : {}) });
     this.kit = new CharacterKit({ ...deps, library });
+    this.fallen = new FallenWeapons({
+      release: (holder) => {
+        const rig = this.views.get(holder)?.rig;
+        return rig ? (this.dropped.take(rig) ?? this.kit.loadouts.letGo(rig, true)) : null;
+      },
+      build: (look, name) => this.kit.looseWeapon(look, name),
+      ...(deps.ragdolls?.ground ? { ground: deps.ragdolls.ground } : {}),
+    });
     this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster: (m) => deps.shadow.addCaster(m), scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
   }
 
   has(id: EntityId): boolean {
-    return this.views.has(id);
+    return this.views.has(id) || this.fallen.has(id);
   }
 
   get size(): number {
@@ -199,7 +212,7 @@ export class CharacterViews implements FxActors {
   }
 
   ids(): EntityId[] {
-    return [...this.views.keys()];
+    return [...this.views.keys(), ...this.fallen.ids()];
   }
 
   rigOf(id: EntityId): CharacterRig | null {
@@ -226,7 +239,9 @@ export class CharacterViews implements FxActors {
     if (v) this.models.of(v.rig)?.model.face?.talk(seconds);
   }
 
-  spawn(id: EntityId, view: CharacterDescriptor, t: Transform): void {
+  /** A character, or a weapon fallen from a dead hand (ADR-0119 E3): the hand's weapon carried on to where it lies. */
+  spawn(id: EntityId, view: CharacterDescriptor | FallenWeaponView, t: Transform): void {
+    if (isFallenWeapon(view)) return this.fallen.spawn(id, view, t);
     const name = `e${id}`;
     const rig =
       view.kind === "npc" && view.preset === "civilian"
@@ -250,7 +265,7 @@ export class CharacterViews implements FxActors {
   /** False for an unknown id. */
   move(id: EntityId, t: Transform): boolean {
     const v = this.views.get(id);
-    if (!v) return false;
+    if (!v) return this.fallen.has(id);
     const was = v.transform;
     v.transform = t;
     // A body the deaths hold lies where its fall or its ragdoll put it.
@@ -271,7 +286,7 @@ export class CharacterViews implements FxActors {
    */
   despawn(id: EntityId, fall: boolean): void {
     const v = this.views.get(id);
-    if (!v) return;
+    if (!v) return this.fallen.despawn(id);
     this.views.delete(id);
     this.kit.forget(id);
     // A pooled model must not come back faded on someone else.
@@ -373,6 +388,7 @@ export class CharacterViews implements FxActors {
     else this.held = null;
     this.deaths.update(dt);
     this.dropped.update(dt, eye);
+    this.fallen.update(dt, eye);
     this.models.update(dt, clock);
     for (const v of this.views.values()) if (v.rig.root.isEnabled(false)) this.kit.loadouts.update(v.rig);
     for (const rig of this.deaths.rigs) this.kit.loadouts.update(rig);

@@ -25,6 +25,16 @@ const digestOf = (text: string): { sha256: string; bytes: number } => {
   return { sha256: sha256Hex(bytes), bytes: bytes.length };
 };
 
+/** The game's port over the server, which also knows when the map there was deployed anew since its index. */
+export interface FetchTilePort extends MapTilePort {
+  /**
+   * Whether a layer of another bake came, and the server's index, asked for afresh, lists another file there (ADR-0115
+   * B3c8d4): a new map deployed in the session. The tiles of the index the game holds will not come again; the page
+   * has to load anew. False again once `index` read the server's.
+   */
+  mapUpdated(): boolean;
+}
+
 /**
  * The game's `MapTilePort` (ADR-0114 E1a): the tiles from the server next to the page
  * (`packages/app/public/map`, copied into the build; relative, as the build's `base`, so the
@@ -36,8 +46,12 @@ const digestOf = (text: string): { sha256: string; bytes: number } => {
  * those pinned off their chunks (G-188) take it to be, not that of a map baked again since the index. The requests on
  * their way fail once the port goes `limit` ms without a byte (`TILE_IDLE_MS`, Timeout of Nygard's "Release It!": a call that may hang has one).
  */
-export const fetchTilePort = (base = "map/", get: Fetch = (url, init) => fetch(url, init), limit = TILE_IDLE_MS): MapTilePort => {
+export const fetchTilePort = (base = "map/", get: Fetch = (url, init) => fetch(url, init), limit = TILE_IDLE_MS): FetchTilePort => {
   let index: MapTileIndex | undefined;
+  /** The server's index lists another bake than the one the port holds (`mapUpdated`). */
+  let updated = false;
+  /** The server's index asked for afresh, shared by the layers that failed meanwhile; null with none on its way. */
+  let fresh: Promise<MapTileIndex | null> | null = null;
   /** The requests on their way, each with what gives it up. */
   const pending = new Set<() => void>();
   let watchdog: ReturnType<typeof setTimeout> | undefined;
@@ -86,14 +100,38 @@ export const fetchTilePort = (base = "map/", get: Fetch = (url, init) => fetch(u
     }
   };
   /**
-   * The file at `file` as JSON, taken only when its size and digest are `want`'s (the index's): a file of another bake
-   * fails as a server's error does, so the stream asks again and names the tile once it gives up (`stuck`).
+   * Whether the map was deployed anew since the index (ADR-0115 B3c8d4): the server's index, asked for afresh, lists
+   * the file `listed` picks other than `want`. An index that does not come, or that lists the same file (the bytes
+   * spoilt on the way), is no new map: the plain error, which the stream asks again after.
    */
-  const checked = async (file: string, want: MapTileFile): Promise<unknown> => {
+  const deployedAnew = async (listed: (now: MapTileIndex) => MapTileFile | undefined, want: MapTileFile): Promise<boolean> => {
+    if (updated) return true;
+    const asking = (fresh ??= (answer(`${base}index.json`, "json", { cache: "no-cache" }) as Promise<MapTileIndex>)
+      .catch(() => null)
+      .finally(() => (fresh = null)));
+    const now = await asking;
+    if (!now) return false;
+    let file: MapTileFile | undefined;
+    try {
+      file = now.format === index?.format ? listed(now) : undefined;
+    } catch {
+      file = undefined;
+    }
+    if (file?.sha256 === want.sha256 && file.bytes === want.bytes) return false;
+    updated = true;
+    return true;
+  };
+  /**
+   * The file at `file` as JSON, taken only when its size and digest are `want`'s (the index's): a file of another bake
+   * fails as a server's error does, so the stream asks again and names the tile once it gives up (`stuck`). When the
+   * server's index lists another file there now, the map was deployed anew: the port says so (`mapUpdated`, B3c8d4).
+   */
+  const checked = async (file: string, want: MapTileFile, listed: (now: MapTileIndex) => MapTileFile | undefined): Promise<unknown> => {
     const text = (await answer(`${file}?v=${want.sha256.slice(0, 12)}`, "text")) as string;
     const got = digestOf(text);
     if (got.bytes !== want.bytes || got.sha256 !== want.sha256) {
-      throw new Error(`${file}: ${got.bytes} B, sha256 ${got.sha256.slice(0, 12)}; the index lists ${want.bytes} B, ${want.sha256.slice(0, 12)}`);
+      const what = `${file}: ${got.bytes} B, sha256 ${got.sha256.slice(0, 12)}; the index lists ${want.bytes} B, ${want.sha256.slice(0, 12)}`;
+      throw new Error((await deployedAnew(listed, want)) ? `${what}; the server's index lists another bake (the map was deployed anew)` : what);
     }
     return JSON.parse(text) as unknown;
   };
@@ -102,6 +140,7 @@ export const fetchTilePort = (base = "map/", get: Fetch = (url, init) => fetch(u
       const got = (await answer(`${base}index.json`, "json", { cache: "no-cache" })) as MapTileIndex;
       checkMapTileFormat(got.format, `${base}index.json`);
       index = got;
+      updated = false;
       return got;
     },
     load: async (id, layer) => {
@@ -109,12 +148,13 @@ export const fetchTilePort = (base = "map/", get: Fetch = (url, init) => fetch(u
       if (!index) throw new Error(`${file}: asked for before the index`);
       const want = index.tiles.find((t) => t.id === id)?.layers[layer];
       if (!want) throw new Error(`${file}: the index lists no tile ${id}`);
-      return checked(file, want);
+      return checked(file, want, (now) => now.tiles.find((t) => t.id === id)?.layers[layer]);
     },
     routes: async () => {
       const file = `${base}${MAP_TRAFFIC_ROUTES_FILE}`;
       if (!index) throw new Error(`${file}: asked for before the index`);
-      return checked(file, index.routes);
+      return checked(file, index.routes, (now) => now.routes);
     },
+    mapUpdated: () => updated,
   };
 };

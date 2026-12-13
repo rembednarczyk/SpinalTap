@@ -130,13 +130,14 @@ export const payQuest = (ctx: SimContext, questId: string, title: string, amount
 };
 
 /** Puts a container into the domain (the loot system spawns its bag) and reports it. */
-export const dropLoot = (ctx: SimContext, key: string, at: { x: number; y: number; z: number }, lines: readonly LootLine[]): void => {
+export const dropLoot = (ctx: SimContext, key: string, at: { x: number; y: number; z: number }, lines: readonly LootLine[], style?: LootContainer["style"]): void => {
   const container: LootContainer = {
     key,
     position: { x: at.x, y: at.y, z: at.z },
     chunk: ctx.streamer.chunkIdAt(at),
     expiresAtTick: ctx.tick + Math.round(LOOT_LIFETIME_SECONDS / ctx.dt),
     lines,
+    ...(style ? { style } : {}),
   };
   const r = addContainer(ctx.state.domain.loot, container);
   ctx.state.domain = { ...ctx.state.domain, loot: r.loot };

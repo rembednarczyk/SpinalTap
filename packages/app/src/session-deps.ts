@@ -91,4 +91,9 @@ export interface GameSessionDeps {
   readonly workClock?: ClockPort;
   /** The map's tiles round the player (ADR-0115 B3c6d3); without it the whole city is in from the start (tests, tools). */
   readonly tiles?: SessionTiles;
+  /**
+   * Whether the map on the server was deployed anew since the index the tiles stream by (ADR-0115 B3c8d4): the tiles
+   * of the old map will not come, and the game asks the player to save and load the page anew. Never without.
+   */
+  readonly mapUpdated?: () => boolean;
 }

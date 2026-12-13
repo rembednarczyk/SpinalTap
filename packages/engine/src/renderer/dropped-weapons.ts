@@ -51,6 +51,7 @@ export interface LooseWeapon {
 
 interface Falling {
   readonly node: TransformNode;
+  readonly look: WeaponLook;
   readonly half: number;
   /** The body's feet when it died, and where it stood (along the ground). */
   readonly feet: number;
@@ -67,13 +68,13 @@ const flat = (x: number, z: number): Vector3 | null => {
   return n > 1e-3 ? new Vector3(x / n, 0, z / n) : null;
 };
 /** The rotation that lays a hand mount on its side, the barrel along `barrel` (horizontal), the side's `up` (±1) upward. */
-const lying = (barrel: Vector3, up: number): Quaternion => {
+export const lying = (barrel: Vector3, up: number): Quaternion => {
   const x = new Vector3(0, up, 0);
   const y = barrel.scale(-1);
   return Quaternion.RotationQuaternionFromAxis(x, y, Vector3.Cross(x, y));
 };
 /** The node's world matrix now, its parents' first: the rig posed this frame. */
-const freshWorld = (node: TransformNode) => {
+export const freshWorld = (node: TransformNode) => {
   const chain: TransformNode[] = [];
   for (let n: TransformNode | null = node; n; n = n.parent as TransformNode | null) chain.unshift(n);
   for (const n of chain) n.computeWorldMatrix(true);
@@ -124,7 +125,7 @@ export class DroppedWeapons {
     const half = HALF_THICK[look];
     const drop = Math.max(0, pos.y - (this.groundAt(pos.x, pos.z, feet) + half));
     const over = Math.min(MAX_FLIGHT, (vel.y + Math.sqrt(vel.y * vel.y + 2 * GRAVITY * drop)) / GRAVITY) || 1e-3;
-    this.weapons.set(rig, { node, half, feet, from: { x: root.x, z: root.z }, vel, turn: { from: rot, to, over }, t: 0, landed: false });
+    this.weapons.set(rig, { node, look, half, feet, from: { x: root.x, z: root.z }, vel, turn: { from: rot, to, over }, t: 0, landed: false });
   }
 
   /** A body made dead (a load, a chunk back): its weapon lies beside it, flat, with no flight. */
@@ -141,7 +142,7 @@ export class DroppedWeapons {
     at.y = this.groundAt(at.x, at.z, root.y) + HALF_THICK[look];
     const barrel = ahead.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), BESIDE.turn));
     this.unhook(node, at, lying(barrel, 1), Vector3.One());
-    this.weapons.set(rig, { node, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, t: 0, landed: true });
+    this.weapons.set(rig, { node, look, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, t: 0, landed: true });
   }
 
   /** The falling weapons fly on and land; those far from the camera at `eye` are not drawn (ADR-0040). */
@@ -151,6 +152,13 @@ export class DroppedWeapons {
       if (w.node.isEnabled(false) !== near) w.node.setEnabled(near);
       if (!w.landed) this.fly(w, dt);
     }
+  }
+
+  /** The weapon a body let fall, taken off it where it is now (a fallen weapon of the simulation's takes it over, ADR-0119 E3). */
+  take(rig: CharacterRig): LooseWeapon | null {
+    const w = this.weapons.get(rig);
+    this.weapons.delete(rig);
+    return w ? { node: w.node, look: w.look } : null;
   }
 
   /** The body's view goes: its weapon goes with it. */

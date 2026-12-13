@@ -5,8 +5,9 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (4):
+Glitche w naprawie i w PR (5):
 - G-1266 · S4 · w naprawie · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
+- G-1273 · S4 · w PR · sim (packages/sim/src/world/vehicle/rig… · Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
 - G-1278 · S4 · w PR · engine · LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową…
 - G-1291 · S4 · w PR · app (packages/app/test) · Fixture tile-registry pada pod jsdom
 - G-1297 · S4 · w naprawie · packages/narrative · Sceny metra 9 i 25 dostępne tylko po killed:hebi_courier, a kurier może być ogł…
@@ -22,7 +23,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 13.12 (33):
+Decyzje z 7 dni do 13.12 (35):
 - 13.12 · Policja ADR-0116: kolejność i etap 7 (13.12)
 - 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
 - 13.12 · G-1268: dokładny obrót koła, koszt przyjęty, miara pola od kroku 1 (13.12)
@@ -34,6 +35,8 @@ Decyzje z 7 dni do 13.12 (33):
 - 13.12 · Kroki z bazowych parametrów postaci (13.12)
 - 13.12 · Fizyka auta: ogólne zasady zamiast przypadków brzegowych (13.12)
 - 13.12 · Ragdoll i ciała: ta sama zasada co fizyka auta (13.12)
+- 13.12 · Złoty hash po broni zabitego wroga (13.12)
+- 13.12 · Zabicie a ogłuszenie: broń z ręki (13.12)
 - 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
 - 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
 - 12.12 · Praca autorów tańsza w tokenach (12.12)
@@ -540,7 +543,7 @@ Decyzje z 7 dni do 13.12 (33):
 - G-1264 · S4 · zgłoszone · app (gps, siatka marszu) i dane mapy · Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - G-1266 · S4 · w naprawie · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
 - G-1272 · S4 · odłożone · sim (packages/sim/test, tools/car-probe… · Drugi wybór atCap (same rzędy podłogi) bez testu i sondy
-- G-1273 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
+- G-1273 · S4 · w PR · sim (packages/sim/src/world/vehicle/rig… · Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
 - G-1274 · S4 · odłożone · sim (packages/sim/src/world/vehicle/rig… · Dostawczy na schodach 0,17/0,3 m kończy obrót z up 0,87
 - G-1275 · S4 · odłożone · sim (packages/sim/src/world/vehicle/rig… · Van w alejce przy wale 0,8x2 zostaje na dachu, dostawczy kończy obrót rogami w…
 - G-1278 · S4 · w PR · engine · LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową…
@@ -578,7 +581,7 @@ Decyzje z 7 dni do 13.12 (33):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (150: data · początek wpisu)
+## Decyzje (152: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -730,6 +733,8 @@ Decyzje z 7 dni do 13.12 (33):
 - 13.12 · Kroki z bazowych parametrów postaci (13.12)
 - 13.12 · Fizyka auta: ogólne zasady zamiast przypadków brzegowych (13.12)
 - 13.12 · Ragdoll i ciała: ta sama zasada co fizyka auta (13.12)
+- 13.12 · Złoty hash po broni zabitego wroga (13.12)
+- 13.12 · Zabicie a ogłuszenie: broń z ręki (13.12)
 
 ## Topografia (390: ID · miejsce · status)
 

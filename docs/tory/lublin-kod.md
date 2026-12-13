@@ -118,8 +118,8 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - Scalone też: B3c8c (#1694: pamięci renderera, `perMapChunk`, `places`, `DOGS`, `sceneryIndex`, bloki mebli, `LanePlanner`, `planSiteSigns`), B3c7b (#1708: etykiety spójnych obszarów siatki marszu z `pnpm map:bake` jako wartości startowe `AREAS`).
 - Scalone też: B3c8d (#1706: `release` w grze z dzierżawami (strony GPS, wczytanie, metro), limit bezczynności portu, `bring` z dzierżawą, planer dronów tylko nad treścią w pamięci, warunki v1682, v1694 i v1706).
 - Scalone też: B3c8d2 (#1727: sha warstw w porcie, test sesji `HeldScenery` z `RenderSync`), G-1278 (#1723).
-- W toku: B3c8d3 (stały spec pamięci w przeglądarce i postoju po teleporcie, strona GPS porzucona, metro przy przyjeździe), B3c8d4 (#1738: okno „mapa zaktualizowana”).
-- W toku też: B3c8d3b (`keptSince` chunka spoza kafli z `OFF_TILE_REACH`, dzierżawy stron GPS po zmianie celu), na gałęzi z B3c8d3.
+- Scalone też: B3c8d3 (#1740: stały spec pamięci w przeglądarce i postoju po teleporcie, strona GPS porzucona, metro przy przyjeździe).
+- W toku: B3c8d4 (#1738: okno „mapa zaktualizowana”), B3c8d3b (`keptSince` chunka spoza kafli z `OFF_TILE_REACH`, dzierżawy stron GPS po zmianie celu).
 - Dalej: tabela planu ADR-0115.
 
 ## Jak aktualizować
