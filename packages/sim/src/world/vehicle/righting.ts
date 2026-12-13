@@ -95,7 +95,7 @@ const highCentred = (car: CarState, up: number): boolean => {
 /** A pedal pressed past this (0..1) drives it; slower than this (m/s) under it, it gets nowhere. */
 export const PRESSED = { pedal: 0.1, v: 0.2 } as const;
 
-/** A road tyre's slip ratio at its longitudinal peak (`vehicle-spec.ts`: some 12%): past it, it spins. */
+/** A road tyre's slip ratio at its longitudinal peak (`vehicle-spec.ts`: some 12%, traction control's `TC_SLIP` in `tyre.ts`): past it, it spins. */
 const PEAK_SLIP = 0.12;
 
 /**
