@@ -5,6 +5,7 @@ import { rayAabb } from "../world/collision";
 import { poseOn } from "../world/police-driver";
 import { report, setHeat } from "./crime-system";
 import { patrolsOf } from "./police-patrol-system";
+import { pullUp } from "./police-call-system";
 
 /*
  * A shot of hers at a patrol car of Tessen's or near one starts Tessen's hunt (ADR-0116 §5 point 5, stage 6;
@@ -80,6 +81,9 @@ export const policeHearShot = (ctx: SimContext, shooter: Entity, from: Vec3, end
   const { heard, hit } = shotAtPolice(cars, from, ends, Math.min(POLICE_SHOT_RADIUS, alertRadius));
   if (!heard) return;
   setHeat(ctx, policeShot(ctx.state.domain.heat, shooter.position));
+  // A patrol on its beat that heard it pulls up and its crew starts the action: no man on foot comes from nowhere (the user's decision of 13.12).
+  const patrol = ctx.state.domain.heat.faction === "tessen" ? patrolsOf(ctx.world).find((v) => v.id === heard.id) : undefined;
+  if (patrol) pullUp(ctx, patrol, shooter.position);
   // The crew's report goes to Tessen's hunt only: another security's (one hunt at a time, ADR-0029) it would raise.
   const shot = ctx.session.street.shotCars;
   if (!hit || shot.has(hit.id) || ctx.state.domain.heat.faction !== "tessen") return;

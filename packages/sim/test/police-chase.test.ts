@@ -5,7 +5,7 @@ import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { CALL_REACH } from "../src/content/police-reach";
 import { SECURITY_ENTRIES } from "../src/content/devices";
 import { patrolBeats } from "../src/world/police-patrol";
-import { CHASE_NEAR, CHASE_SECONDS, CHASE_UNITS, chaseLacks, crewsComing, onTheHunt, seenAway } from "../src/world/police-chase";
+import { CHASE_NEAR, CHASE_SECONDS, CHASE_UNITS, chaseLacks, onTheHunt, seenAway } from "../src/world/police-chase";
 import { type PoliceDispatch, type PoliceUnit, callPolice, freshDispatch } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
 import { nearestLanePoint } from "../src/world/police-lanes";
@@ -189,7 +189,7 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     expect(t * STEP).toBeLessThan(10 + 0.05);
   });
 
-  it("by W-3's entries, Tessen's men on foot wait for the crew of the car on its way to her", () => {
+  it("by W-3's entries, where a car gets to her, no man of Tessen's comes on foot: its support is the car's crew (the user's decision of 13.12)", () => {
     const sim = game(3);
     // The entry of the security's by W-3 nearest a lane of cars (past the 12 m the men keep from her): she on the lane's point nearest it, her back to it.
     const [entry, lane] = SECURITY_ENTRIES.filter((p) => p.x > 2000)
@@ -312,7 +312,7 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     }
   });
 
-  it("the rules: the level's cars once a second, its place kept within CHASE_NEAR, the crews on their way", () => {
+  it("the rules: the level's cars once a second, its place kept within CHASE_NEAR", () => {
     const at = ground(0, 0);
     const d: PoliceDispatch = freshDispatch();
     expect(chaseLacks(d, tessen(3, at), 120, STEP)).toBe(3);
@@ -325,9 +325,5 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     expect(seenAway(unit, tessen(1, ground(CHASE_NEAR - 0.1, 0)))).toBe(false);
     expect(seenAway(unit, tessen(1, ground(CHASE_NEAR + 0.1, 0)))).toBe(true);
     expect(seenAway(unit, { ...tessen(1, ground(CHASE_NEAR + 0.1, 0)), faction: "hebi" })).toBe(false);
-    const coming = { ...freshDispatch(), units: [{ ...unit, stage: "respond" } as PoliceUnit, { ...unit, stage: "engage" } as PoliceUnit] };
-    expect(crewsComing(coming, tessen(1, at), false)).toBe(2);
-    expect(crewsComing(coming, tessen(1, at), true)).toBe(0);
-    expect(crewsComing(coming, tessen(1, ground(CHASE_NEAR + 1, 0)), false)).toBe(0);
   });
 });

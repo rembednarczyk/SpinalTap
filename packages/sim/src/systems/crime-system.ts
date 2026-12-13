@@ -29,7 +29,7 @@ import type { Entity, WitnessCall } from "../world/components";
 import type { Offence, SimContext, StreetDisturbance, System } from "../world/context";
 import { reinforcementEntity, securityKey } from "../world/reinforcements";
 import { crewKeys } from "../world/police-crew";
-import { crewsComing } from "../world/police-chase";
+import { chaseGoal } from "../world/police-chase";
 import { unitSees } from "./police-sight";
 import { locatedCar } from "../world/vehicle/police-car";
 import { patrolSighted } from "../world/police-patrol";
@@ -429,9 +429,12 @@ const runReinforcements = (ctx: SimContext, player: Entity | null, dt: number): 
     if (p && e.ai && !e.ai.alerted && !e.ai.lastKnown) giveLead(e, p);
   }
   const type = SECURITY_ENEMY[heat.faction];
-  // The crews of Tessen's cars on their way to her are of the level's men (ADR-0116 stage 6b).
-  const coming = crewsComing(ctx.session.police, heat, ctx.session.driving !== null);
-  if (!player || !type || live.length + coming >= HEAT_REINFORCEMENTS[heat.level] || watch.reinforce > 0) return;
+  if (!player || !type || live.length >= HEAT_REINFORCEMENTS[heat.level] || watch.reinforce > 0) return;
+  // Tessen's support comes by car where one gets to her (ADR-0116 stage 6b, the user's decision of 13.12): none on foot; look again in a second.
+  if (heat.faction === "tessen" && heat.lastKnown && chaseGoal(player.position, heat.lastKnown)) {
+    watch.reinforce = ENTRY_RETRY;
+    return;
+  }
   const at = entryFor(ctx, player, heat.lastKnown ?? player.position);
   // No entry out of sight right now: look again in a second, not every step.
   if (!at) {

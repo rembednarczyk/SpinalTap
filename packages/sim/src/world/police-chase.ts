@@ -1,5 +1,7 @@
 import type { HeatLevel, HeatState, Vec3 } from "@seki/core";
-import { CREW_SIZE } from "./police-crew";
+import { CALL_REACH } from "../content/police-reach";
+import type { LanePoint } from "../content/lane-graph";
+import { nearestLanePoint } from "./police-lanes";
 import type { PoliceDispatch, PoliceUnit } from "./police-unit";
 
 /*
@@ -45,12 +47,16 @@ export const seenAway = (u: Pick<PoliceUnit, "call">, heat: HeatState): boolean 
   tessenHunts(heat) && Math.hypot(heat.lastKnown.x - u.call.at.x, heat.lastKnown.z - u.call.at.z) > CHASE_NEAR;
 
 /**
- * The crews of the hunt's cars still on their way to her (§5: the car brings the level's men, "support 1 as
- * today"): those not yet out of a car going to where she was last seen. Tessen's men on foot wait for them;
- * after her in a car (`driving`), the crews stay in, and nobody waits.
+ * Where a car of the hunt goes for her last seen at `at`, she at `her` (stage 6b): the nearest lane's point, if `at` lies
+ * within the call's reach of her (`CALL_REACH`, the ring of lanes the searches read) and `CHASE_LANE` of the lane; else
+ * none goes (a roof, a yard, W-3 with no road to it). Where one goes, Tessen's support comes by car only (the user's
+ * decision of 13.12): no man of Tessen's on foot from the security's entries.
  */
-export const crewsComing = (d: PoliceDispatch, heat: HeatState, driving: boolean): number =>
-  driving || !tessenHunts(heat) ? 0 : CREW_SIZE * d.units.filter((u) => (u.stage === "respond" || u.stage === "arrive") && !seenAway(u, heat)).length;
+export const chaseGoal = (her: Vec3 | null, at: Vec3): LanePoint | null => {
+  if (!her || Math.hypot(at.x - her.x, at.z - her.z) > CALL_REACH) return null;
+  const near = nearestLanePoint(at.x, at.z);
+  return near && near.d <= CHASE_LANE ? { route: near.route, s: near.s } : null;
+};
 
 /**
  * Is the unit one of the level's on the hunt: the first `CHASE_UNITS` of those out (not going back), by id? The rest
