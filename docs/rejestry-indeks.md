@@ -22,7 +22,9 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 12.12 (28):
+Decyzje z 7 dni do 13.12 (24):
+- 13.12 · Policja ADR-0116: kolejność i etap 7 (13.12)
+- 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
 - 12.12 · Przeglądy i dokumentacja tańsze w tokenach (12.12)
 - 12.12 · Fizyka potrąceń i aut: G-1223, G-1225, G-1235 (12.12)
 - 12.12 · Praca autorów tańsza w tokenach (12.12)
@@ -45,12 +47,6 @@ Decyzje z 7 dni do 12.12 (28):
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
-- 6.12 · Przewrócone auto (6.12)
-- 6.12 · Dwa agenty naraz (6.12)
-- 6.12 · Zasada śmierci postaci i ciał (6.12, zmienia ADR-0075 decyzja 3)
-- 6.12 · Patrole Tessenu przy ruchu „off” (6.12, G-1147, ADR-0116)
-- 6.12 · Zasada śmierci: odpowiedzi na pytania ADR-0119 (6.12)
-- 6.12 · Pierwsze auto to Kozioł GT; wypieki Porsche i Datsuna do powtórki (6.12, ADR-0058)
 
 ## Glitche (489: ID · ważność · status · pakiet · tytuł)
 
@@ -553,7 +549,7 @@ Decyzje z 7 dni do 12.12 (28):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (139: data · początek wpisu)
+## Decyzje (141: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -694,6 +690,8 @@ Decyzje z 7 dni do 12.12 (28):
 - 12.12 · Procedury zamiast tokenów, druga runda ADR-0122 P9–P13 (12.12)
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
+- 13.12 · Policja ADR-0116: kolejność i etap 7 (13.12)
+- 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
 
 ## Topografia (390: ID · miejsce · status)
 
