@@ -207,7 +207,7 @@ describe("the crew at the patrol car's doors (ADR-0116 stage 5b2)", () => {
     const { sim } = called(9);
     const log = new Map<string, string[]>();
     const sides = new Map<string, boolean>();
-    let [still, up, upRight, posed, inClip, stepping, shutAtReturn] = [0, 0, 0, 0, 0, 0, true];
+    let [still, up, upRight, posed, inClip, stepping] = [0, 0, 0, 0, 0, 0];
     // Who was still stepping onto its spot the step before: the step it gets there it stands on it, the clip next.
     let walked = new Set<string>();
     for (let i = 0; i < 80 * 60 && stage(sim) !== "return"; i++) {
@@ -235,7 +235,7 @@ describe("the crew at the patrol car's doors (ADR-0116 stage 5b2)", () => {
       if (u.acts.length === 0 && stage(sim) === "engage") expect(crewOf(sim).every((e) => e.carPose === undefined)).toBe(true);
     }
     const car = carOf(sim)!.car!;
-    shutAtReturn = car.door === 0 && car.doorR === 0;
+    const shutAtReturn = car.door === 0 && car.doorR === 0;
     expect(stage(sim)).toBe("return");
     // Each: out with the clip, on foot to the place and back, in with the clip; one by each door.
     expect([...log.values()]).toEqual([
