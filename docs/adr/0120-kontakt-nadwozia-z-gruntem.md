@@ -132,6 +132,7 @@ Do tego `bottomOut` zakłada k12 > 0 dla dwóch kół osi bez testu. Tylna oś t
 - Próg jak w Box2D: blok, gdy `det > 1e-3·k11·k22` (liczba warunku ok. 1000).
 - Poniżej progu:
   - **normalne przeciwne** (n1·n2 < 0): oba punkty wychodzą wzdłuż twarzy poziomu (`up` bryły, jak `edgeNormal`), z głębokością do wierzchu gruntu nad punktem. Tak ustawiona para jest dobrze uwarunkowana i wraca do bloku;
+    - oś wyjścia to ta z najmniejszym nachodzeniem spośród `up` bryły i obu kierunków wzdłuż auta (G-1265, 13.12): w przejściu węższym od auta końce ścian zatrzymują je jak lico stopnia, zamiast wypychać przód 0,3-0,9 m w górę. Zasięg wzdłuż auta do `FACE.reach`, głębokość bisekcją jak w `wayOut`;
   - **normalne zgodne** (jedno miejsce): jeden kontakt w środku pary z większą z dwóch głębokości. Zastępuje „pierwszy, lewy bierze całość”, więc nie łamie lustra.
 - Ten sam próg obowiązuje w `scrape`. `bottomOut` zostaje bez zmian kodu i dostaje test k12 > 0 (etap 2).
 
