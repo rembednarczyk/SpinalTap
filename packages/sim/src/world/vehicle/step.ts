@@ -4,7 +4,7 @@ import { groundContacts } from "./body-ground";
 import { type V3, add, cross, length, scale, sub, toWorld, v3 } from "./frame";
 import { automatic, wheelTorques } from "./drivetrain";
 import { type DriveMode, driveModeOf } from "./drive-mode";
-import { gaveUp, overturned, setDown, stepRighting, watchOverturn } from "./righting";
+import { crawls, gaveUp, overturned, setDown, stepRighting, watchOverturn } from "./righting";
 import { type CarState, forwardSpeed, mountOf } from "./state";
 import type { CarGround } from "./car-ground";
 import { suspensionForces } from "./suspension";
@@ -75,9 +75,9 @@ const aeroForces = (car: CarState, spec: VehicleSpec): { at: V3; force: V3 }[] =
  * One substep (ADR-0097 §2.6): suspension, drive and tyres, aero, then the rigid body by
  * semi-implicit Euler (velocities first, then the position and the rotation by the quaternion,
  * renormalized), the inertia in the body's frame with the gyroscopic term; then the body against
- * the ground the wheels do not climb (`groundContacts`, G-1158).
+ * the ground the wheels do not climb (`groundContacts`, G-1158), unscraped where it `crawls` on (`slides`).
  */
-export const substep = (car: CarState, spec: VehicleSpec, ground: CarGround, grip: number, dt: number): { shifted: boolean } => {
+export const substep = (car: CarState, spec: VehicleSpec, ground: CarGround, grip: number, dt: number, slides = false): { shifted: boolean } => {
   const pedals = automatic(car, spec, dt);
   const forces = [...suspensionForces(car, spec, ground, dt)];
   forces.push(...tyreForces(car, spec, wheelTorques(car, spec, pedals), grip, dt));
@@ -89,7 +89,7 @@ export const substep = (car: CarState, spec: VehicleSpec, ground: CarGround, gri
     torque = add(torque, cross(sub(p.at, car.pos), p.force));
   }
   integrateBody(car, spec, f, torque, dt);
-  groundContacts(car, spec, ground, dt);
+  groundContacts(car, spec, ground, dt, slides);
   return { shifted: pedals.shifted };
 };
 
@@ -101,7 +101,7 @@ const STILL = { v: 0.05, w: 0.05, seconds: 1 } as const;
  * nobody at the stick, it sinks to its idle hover). A car nobody drives settles and falls asleep after
  * a second still; it wakes when driven or pushed (`wake`). Overturned it does not sleep: it lies, then
  * turns back onto its wheels (`righting.ts`), the controls waiting for the turn's end; once it gave up
- * turning (`gaveUp`) it lies and sleeps.
+ * turning (`gaveUp`) it lies and sleeps; driven, it crawls on its floor where it stood high-centred (`crawls`).
  */
 export const driveCar = (car: CarState, input: InputFrame | DriveInput | null, ground: CarGround, dt: number, grip = 1): { shifted: boolean } => {
   if (car.asleep && !input) return { shifted: false };
@@ -110,7 +110,8 @@ export const driveCar = (car: CarState, input: InputFrame | DriveInput | null, g
   const body = vehicleSpec(car.model);
   if (stepRighting(car, body, ground, dt)) return { shifted: false };
   const mode = driveModeOf(car);
-  const { shifted } = mode.step(car, input !== null, ground, dt, SUBSTEPS, (spec, h) => substep(car, spec, ground, grip, h).shifted);
+  const slides = crawls(car, input !== null);
+  const { shifted } = mode.step(car, input !== null, ground, dt, SUBSTEPS, (spec, h) => substep(car, spec, ground, grip, h, slides).shifted);
   holdStill(car, mode);
   watchOverturn(car, body, ground, dt, input !== null);
   const idle = !input && length(car.vel) < STILL.v && length(car.ang) < STILL.w;

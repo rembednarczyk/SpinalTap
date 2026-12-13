@@ -365,8 +365,9 @@ const alongFace = (car: CarState, g: CarGround, cs: readonly Contact[]): Contact
  * one contact of the body's edge (G-1227: Box2D's two-point manifold and its block solver): solved
  * one after the other from the left, the first took the impulse of both and rolled the car onto its
  * side over a dip alike under both its sides. The mirror within `SLOP` over the ground goes with it.
+ * Crawling on (`slides`, `crawls`, G-1267), it is pushed out with no scrape.
  */
-export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h: number): void => {
+export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h: number, slides = false): void => {
   const body = answer(car, spec);
   const frame = frameOf(car.model, spec);
   const levels = toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT ? [frame.floor, frame.roof] : [frame.floor];
@@ -409,7 +410,7 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h
       const found = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
       const contacts = opposed(body, found) ? (alongFace(car, g, found) ?? found) : found;
       const jn = pushOut(car, spec, contacts, h);
-      scrape(contacts, jn);
+      if (!slides) scrape(contacts, jn);
     }
   }
 };
