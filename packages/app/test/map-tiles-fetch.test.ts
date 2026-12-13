@@ -55,12 +55,50 @@ describe("the game's map tile port (ADR-0114 E1a)", () => {
       const port = fetchTilePort("map/", hanging, 1000);
       await port.index();
       const load = port.load("1_0", "chunks");
-      const failed = expect(load).rejects.toThrow("map/1_0.chunks.json?v=cccccccccccc: no answer in 1 s");
+      const failed = expect(load).rejects.toThrow("map/1_0.chunks.json?v=cccccccccccc: nothing came in 1 s");
       await vi.advanceTimersByTimeAsync(999);
       expect(signal?.aborted).toBe(false);
       await vi.advanceTimersByTimeAsync(1);
       await failed;
       expect(signal?.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("brings in a slow link's requests that share it, however long, and gives up one whose body stalls (ADR-0115 B3c8d, v1706)", async () => {
+    vi.useFakeTimers();
+    try {
+      const { get } = server({ "map/index.json": INDEX });
+      const layer = new TextEncoder().encode(JSON.stringify({ format: MAP_TILE_FORMAT, props: {} }));
+      let stalledSignal: AbortSignal | undefined;
+      /** A body coming a byte each `every` ms, `stallAt` bytes in at most. */
+      const trickle = (every: number, stallAt = Infinity) => {
+        let at = 0;
+        return new ReadableStream<Uint8Array>({
+          pull: (c) =>
+            new Promise<void>((done) =>
+              at >= stallAt ? undefined : setTimeout(() => (at < layer.length ? c.enqueue(layer.slice(at, ++at)) : c.close(), done()), every),
+            ),
+        });
+      };
+      // The boot's forty-odd layers at once over a link they share: a byte of each every 200 ms, each over 4 s long, past the
+      // limit of 1 s as a whole but never 1 s without a byte. One more stalls 5 bytes in.
+      const slow: Fetch = async (url, init) => {
+        if (url.startsWith("map/index.json")) return get(url, init);
+        if (url.startsWith("map/1_0.chunks")) stalledSignal = init?.signal;
+        const body = url.startsWith("map/1_0.chunks") ? trickle(200, 5) : trickle(200);
+        return { ok: true, status: 200, body, json: async () => ({}), text: async () => "" };
+      };
+      expect(200 * layer.length).toBeGreaterThan(4 * 1000);
+      const port = fetchTilePort("map/", slow, 1000);
+      await port.index();
+      const layers = Array.from({ length: 42 }, () => port.load("1_0", "props"));
+      const stalled = expect(port.load("1_0", "chunks")).rejects.toThrow("map/1_0.chunks.json?v=cccccccccccc: nothing came in 1 s");
+      await vi.advanceTimersByTimeAsync(200 * (layer.length + 2));
+      expect(await Promise.all(layers)).toEqual(Array.from({ length: 42 }, () => ({ format: MAP_TILE_FORMAT, props: {} })));
+      await stalled;
+      expect(stalledSignal?.aborted).toBe(true);
     } finally {
       vi.useRealTimers();
     }
