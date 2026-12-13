@@ -577,7 +577,7 @@ kbd {
 .loot__name { flex: 1; min-width: 0; }
 .loot__rarity { font-size: 12px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.08em; }
 .loot__qty { font-family: var(--font-mono); color: var(--ink-dim); min-width: 3em; text-align: right; }
-.loot__take, .loot__all, .loot__close {
+.loot__take, .loot__all, .loot__close, .loot__carry {
   min-width: 48px;
   min-height: 44px;
   padding: 6px 12px;

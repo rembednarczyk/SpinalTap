@@ -123,15 +123,19 @@ export const teleport = (s: GameSession, x: number, z: number, yaw = 0, pitch = 
 };
 
 /**
- * Where she stands to search a dead enemy's bag (`loot:<key>`): 1 m past it, away from its body.
- * The corpse lies on (ADR-0119 E1) with the bag past it as she saw it die, so from her side the
- * body's "Pick up" is nearer and the bag's "Search" is reached round it (as by one knocked out, G-918).
+ * Where she stands to search an enemy's loot (`loot:<key>`): 1 m off it, away from the body lying by
+ * a bag (one knocked out, G-918: the body's "Pick up" nearer her side, the bag reached round it), else
+ * away from the weapon a dead one let fall (ADR-0119 E3): in its body, "Search the body"; its body
+ * gone, the bag where it lay.
  */
 export const pastBag = (s: GameSession, key: string): [x: number, z: number] => {
-  const bag = s.sim.domain.loot.containers.find((c) => c.key === `loot:${key}`)!.position;
-  const body = [...s.sim.world].find((e) => e.key === key && e.downed)?.position ?? { x: bag.x, z: bag.z - 1 };
-  const d = Math.hypot(bag.x - body.x, bag.z - body.z) || 1;
-  return [bag.x + (bag.x - body.x) / d, bag.z + (bag.z - body.z) / d];
+  const loot = s.sim.domain.loot.containers.find((c) => c.key === `loot:${key}`)!;
+  const at = loot.position;
+  const body = loot.body === undefined ? [...s.sim.world].find((e) => e.key === key && e.downed)?.position : undefined;
+  const weapon = s.sim.domain.loot.containers.find((c) => c.key === `weapon:${key}`)?.position;
+  const from = body ?? weapon ?? { x: at.x, z: at.z - 1 };
+  const d = Math.hypot(at.x - from.x, at.z - from.z) || 1;
+  return [at.x + (at.x - from.x) / d, at.z + (at.z - from.z) / d];
 };
 
 /** Where to stand to talk to Kaito: 1.5 m north of him, facing him. He is at the Neon Koi counter (G-034). */

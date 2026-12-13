@@ -471,6 +471,9 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   59: (old) => ({ ...old, version: 60 }),
   // v60 -> v61 (ADR-0119 E3): a fallen weapon's container (`style` "weapon"); an older save has none.
   60: (old) => ({ ...old, version: 61 }),
+  // v61 -> v62 (ADR-0119 E3, part 2): a dead enemy's loot in its body (`body`); an older save's lies
+  // as bags on the ground, so only the version changes.
+  61: (old) => ({ ...old, version: 62 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */

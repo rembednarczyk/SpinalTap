@@ -38,6 +38,7 @@ const intents = (): UiIntents => ({
   reload: vi.fn(),
   takeLoot: vi.fn(),
   closeLoot: vi.fn(),
+  carryBody: vi.fn(),
   openCharacterScreen: vi.fn(),
   closeCharacterScreen: vi.fn(),
   setPreviewViewport: vi.fn(),
@@ -218,6 +219,21 @@ describe("loot panel", () => {
     expect(i.closeLoot).toHaveBeenCalled();
     fireEvent.keyDown(window, { key: "x" });
     expect(i.takeLoot).toHaveBeenCalledTimes(1);
+  });
+
+  it("a dead body's loot (ADR-0119 E3): named as its pockets, and it picks the body up; a bag has no such button", () => {
+    const { i } = mount({ loot: { ...loot, owner: "body" } });
+    const panel = screen.getByTestId("loot");
+    expect(panel.textContent).toContain("Body");
+    // Whoever it was, a ganger or a guard: its pockets.
+    expect(panel.textContent).toContain("Pockets");
+    expect(panel.textContent).not.toContain("Ganger");
+    fireEvent.click(screen.getByTestId("loot-carry"));
+    expect(i.carryBody).toHaveBeenCalled();
+    expect(i.closeLoot).not.toHaveBeenCalled();
+    cleanup();
+    mount({ loot });
+    expect(screen.queryByTestId("loot-carry")).toBeNull();
   });
 
   it("says when the bag is empty and goes away when closed", () => {

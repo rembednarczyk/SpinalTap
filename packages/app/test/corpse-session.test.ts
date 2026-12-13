@@ -43,7 +43,7 @@ const shoot = (session: ReturnType<typeof street>["session"], g: Entity): void =
 };
 
 describe("a corpse in the session (ADR-0119 E1)", () => {
-  it("shot dead, it stays in the picture told dead, and she is offered to pick it up, in English and in Polish", () => {
+  it("shot dead, it stays in the picture told dead, and she is offered to search it (its loot is in the body, E3 part 2), in English and in Polish", () => {
     const { session, ui, render } = street();
     const guard = guardAt(session, 9000, 0, 1.2);
     steps(session, 1, CROUCH);
@@ -51,9 +51,9 @@ describe("a corpse in the session (ADR-0119 E1)", () => {
     expect(render.despawns.filter(([id]) => id === guard.id)).toEqual([]);
     expect(render.transforms.get(guard.id)).toMatchObject({ dead: true, unconscious: true });
     steps(session, 1, CROUCH);
-    expect(ui.getState().prompt).toBe("Pick up");
+    expect(ui.getState().prompt).toBe("Search the body");
     speak(ui, "pl");
-    expect(ui.getState().prompt).toBe("Podnieś");
+    expect(ui.getState().prompt).toBe("Przeszukaj ciało");
   });
 
   it("cleared away by the limit of a fight behind her (ADR-0119 E2), the oldest corpse is despawned", () => {

@@ -267,8 +267,11 @@ export interface LootLineVm {
 /** The bag being searched. */
 export interface LootVm {
   readonly key: string;
-  /** Whose bag: the player's own drop or an enemy's; the panel names it in the player's language. */
-  readonly owner: "own" | "ganger";
+  /**
+   * Whose bag: the player's own drop or an enemy's, or the loot in a dead enemy's body (ADR-0119
+   * E3), which the panel can pick up; the panel names it in the player's language.
+   */
+  readonly owner: "own" | "ganger" | "body";
   readonly lines: readonly LootLineVm[];
 }
 

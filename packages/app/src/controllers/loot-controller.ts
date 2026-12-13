@@ -45,6 +45,16 @@ export class LootController implements LootIntents {
     this.deps.focus.settle();
   }
 
+  /**
+   * A searched body (ADR-0119 E3) onto her shoulder: the panel closes and the body the simulation
+   * offered is picked up in the same step, what is left of its loot still in it.
+   */
+  carryBody(): void {
+    if (this.lootKey === null) return;
+    this.closeLoot();
+    this.deps.sim().enqueue({ type: "carry-body" });
+  }
+
   /** Closes the panel without telling the simulation. */
   closeSilently(): void {
     this.lootKey = null;
