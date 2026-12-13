@@ -4,7 +4,7 @@ kind: object
 description: kiedy auto nie stoi na kołach i jak obrót sprawdza pozy - nadwozie na krawędzi i miary głębokości bryły w gruncie
 status: verified
 date: 2026-12-13
-commit: 9ae7f6d6
+commit: 5896afd9
 ---
 # Obrót na koła (highCentred, bodyUnder, floorUnder)
 
@@ -18,11 +18,11 @@ Auto, które leży na boku, na dachu albo zawisło nadwoziem na krawędzi (`high
 
 ## Shape
 - Stan: `packages/sim/src/world/vehicle/righting.ts:116 overturned` (przechył, koło w powietrzu przy pochyleniu, `highCentred`, `pushedInVain`); `packages/sim/src/world/vehicle/righting.ts:83 highCentred` z progiem `packages/sim/src/world/vehicle/righting.ts:69 BEARS` (koła niosą mniej niż 0,75 ciężaru, `packages/sim/src/world/vehicle/righting.ts:72 carried`) i porównaniem z `SCRAPE`; `packages/sim/src/world/vehicle/righting.ts:102 pushedInVain`.
-- Czekanie i szukanie: `packages/sim/src/world/vehicle/righting.ts:421 watchOverturn` (licznik z przeciekiem, G-1236), `packages/sim/src/world/vehicle/righting.ts:322 turnFor`.
+- Czekanie i szukanie: `packages/sim/src/world/vehicle/righting.ts:423 watchOverturn` (licznik z przeciekiem, G-1236), `packages/sim/src/world/vehicle/righting.ts:324 turnFor`.
 - Miary: `packages/sim/src/world/vehicle/body-ground.ts:299 bodyUnder` (podłoga i dach), `packages/sim/src/world/vehicle/body-ground.ts:318 floorUnder` (cała siatka podłogi) i `packages/sim/src/world/vehicle/body-ground.ts:333 rowsUnder` (rzędy przodu, środka i tyłu).
-- Użycia miar: przemiatanie póz `packages/sim/src/world/vehicle/righting.ts:239 sweeps` (`bodyUnder`), postawienie `packages/sim/src/world/vehicle/righting.ts:268 standsAt` (`floorUnder` albo `rowsUnder`, do `packages/sim/src/world/vehicle/righting.ts:284 FLOOR_CLEAR` 2 cm), brak miejsca dla auta na kołach `packages/sim/src/world/vehicle/righting.ts:52 STAYS`, uniesienie w trakcie `packages/sim/src/world/vehicle/righting.ts:378 liftOut`.
-- Pełzanie: `packages/sim/src/world/vehicle/righting.ts:141 crawls` z progiem `packages/sim/src/world/vehicle/righting.ts:128 CRAWL`; czyta je `driveCar` raz na krok, przed podkrokami.
-- Krok obrotu: `packages/sim/src/world/vehicle/righting.ts:463 stepRighting` (przed podkrokami w `driveCar`; w trakcie obrotu podkroków nie ma).
+- Użycia miar: przemiatanie póz `packages/sim/src/world/vehicle/righting.ts:241 sweeps` (`bodyUnder`), postawienie `packages/sim/src/world/vehicle/righting.ts:270 standsAt` (`floorUnder` albo `rowsUnder`, do `packages/sim/src/world/vehicle/righting.ts:286 FLOOR_CLEAR` 2 cm), brak miejsca dla auta na kołach `packages/sim/src/world/vehicle/righting.ts:52 STAYS`, uniesienie w trakcie `packages/sim/src/world/vehicle/righting.ts:380 liftOut`.
+- Pełzanie: `packages/sim/src/world/vehicle/righting.ts:143 crawls` z progiem `packages/sim/src/world/vehicle/righting.ts:128 CRAWL`; czyta je `driveCar` raz na krok, przed podkrokami.
+- Krok obrotu: `packages/sim/src/world/vehicle/righting.ts:465 stepRighting` (przed podkrokami w `driveCar`; w trakcie obrotu podkroków nie ma).
 
 ## Connected to
 - Czyta obciążenie kół (`w.load`, `w.contact`) z zawieszenia poprzedniego kroku i [CarGround](car-ground.md) przez miary.

@@ -20,15 +20,15 @@ plik równa się wynikowi `pnpm mapa:index`. Indeksu nie edytuj ręcznie.
 - [bottomOut](bottom-out.md) - koło za odbojem jako sztywny kontakt z nadkolem - przesunięcie samej pozycji, oś po osi, para kół naraz (verified, 3b947624, 2026-12-12)
 - [CarGround i highestIn](car-ground.md) - grunt auta jako pole wysokości widziane z wysokości from, z granicą highestIn (E1 ADR-0120) (verified, c2f8ea83, 2026-12-12)
 - [Rodziny pnpm car:probe](car-probe.md) - sondy fizyki aut jako polecenie - dip, ditch, hump, mirror, save, field, ledge, HEAD wobec refu (verified, 59855c0b, 2026-12-12)
-- [groundContacts](ground-contacts.md) - kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie (verified, 9ae7f6d6, 2026-12-13)
+- [groundContacts](ground-contacts.md) - kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie (verified, 5896afd9, 2026-12-13)
 - [meeting, poziomy podłogi i dachu](meeting.md) - które punkty bryły nadwozia pytają grunt w podkroku; siatka poziomu i przejście z highestIn (E1) (verified, 3fff3c7f, 2026-12-12)
-- [Obrót na koła (highCentred, bodyUnder, floorUnder)](obrot-na-kola.md) - kiedy auto nie stoi na kołach i jak obrót sprawdza pozy - nadwozie na krawędzi i miary głębokości bryły w gruncie (verified, 9ae7f6d6, 2026-12-13)
+- [Obrót na koła (highCentred, bodyUnder, floorUnder)](obrot-na-kola.md) - kiedy auto nie stoi na kołach i jak obrót sprawdza pozy - nadwozie na krawędzi i miary głębokości bryły w gruncie (verified, 5896afd9, 2026-12-13)
 - [pushOut](push-out.md) - miękkie wypchnięcie grupy punktów nadwozia z gruntu - pseudo-impulsy pozycji, potem impulsy prędkości z odbiciem (verified, d7281fcc, 2026-12-12)
 - [solve i block](solve-block.md) - najmniejsze impulsy jednego punktu albo pary (LCP 2x2, blok Box2D) dla nadwozia, tarcia i odboju (verified, 3b947624, 2026-12-12)
 
 ## Procesy
 
-- [Podkrok driveCar](drive-car.md) - krok 60 Hz auta na kołach - kolejność wywołań od vehicle-system do groundContacts i dane między nimi (verified, 9ae7f6d6, 2026-12-13)
+- [Podkrok driveCar](drive-car.md) - krok 60 Hz auta na kołach - kolejność wywołań od vehicle-system do groundContacts i dane między nimi (verified, 5896afd9, 2026-12-13)
 
 ## Plik → karty
 

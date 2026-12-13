@@ -4,7 +4,7 @@ kind: object
 description: kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie
 status: verified
 date: 2026-12-13
-commit: 9ae7f6d6
+commit: 5896afd9
 ---
 # groundContacts
 
