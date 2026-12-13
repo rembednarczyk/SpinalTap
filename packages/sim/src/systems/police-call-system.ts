@@ -7,7 +7,7 @@ import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { driveHeightAt } from "../world/drive-surface";
 import { JOIN_GAP, type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
-import { type Obstacle, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+import { type Obstacle, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
 import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
@@ -57,6 +57,8 @@ const WAY_BACK_REACH = 6;
 const WAIT_UNSEEN = 1;
 /** A unit comes in no nearer another unit than this (m): two at once came in on one spot (v1742). */
 const START_GAP = 30;
+/** A car parked this near its way's line (m) is on its way: the kerb's 2.4 m (`pullOver`) and the 2.8 m round a body (`goRound`: the crew at its doors). */
+const LINE_SIDE = 5.5;
 
 type Car = Entity & { car: CarState };
 type Flat = { readonly x: number; readonly z: number };
@@ -121,15 +123,25 @@ const nearestUnit = (ctx: SimContext, player: Entity | null, call: PoliceCall, f
 /** Where a unit is now: its car's, or its way's at its place along it with none. */
 const spotOf = (ctx: SimContext, u: PoliceUnit): Flat => carOf(ctx, u.id)?.car.pos ?? poseOn(u.path, u.along);
 
+/** The stages a unit stands parked in. */
+const PARKED: readonly PoliceStage[] = ["arrive", "dismount", "engage", "remount"];
+
 /**
- * Its place on the lane, moved back along it `PARK_GAP` at a time off the places the other units out park at (stage 6b):
- * the cars of a hunt to one place park in a row, `PARK_GAP` apart, not on one spot (v1742).
+ * Where along its way a unit lines up (stage 6b, v1742 round 2): `PARK_GAP` short of the nearest unit parked on its way
+ * (across it by `LINE_SIDE` at most) within the last `PARK_GAP · MAX_UNITS` of it; Infinity with none. The cars to one
+ * place park in a row in the order they come, the first at the place, each next behind the last: none has to get by
+ * one parked (an order fixed at the call made the first there close the lane to one whose place lay past it).
  */
-const parkingFor = (ctx: SimContext, goal: LanePoint, self: PoliceUnit | null): LanePoint => {
-  const ends = ctx.session.police.units.filter((u) => u !== self && u.stage !== "return").map((u) => poseOn(u.path, u.path.length));
-  let s = goal.s;
-  for (let k = 0; k < MAX_UNITS && s > 0 && ends.some((e) => flat(e, lanePoint({ route: goal.route, s })) < PARK_GAP); k++) s = Math.max(0, s - PARK_GAP);
-  return { route: goal.route, s };
+const lineUp = (ctx: SimContext, u: PoliceUnit): number => {
+  let at = Infinity;
+  for (const o of ctx.session.police.units) {
+    if (o === u || !PARKED.includes(o.stage)) continue;
+    const p = spotOf(ctx, o);
+    const a = progressOn(u.path, p.x, p.z, u.along, 0, u.path.length - u.along + 1);
+    const on = poseOn(u.path, a);
+    if (a > u.along && u.path.length - a <= PARK_GAP * MAX_UNITS && flat(on, p) <= LINE_SIDE) at = Math.min(at, a - PARK_GAP);
+  }
+  return at;
 };
 
 /** A unit coming in from further off: the patrol of the beat nearest the call, on a lane `COME_IN` of driving short of it, out of her sight. */
@@ -182,7 +194,7 @@ const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall): voi
   const d = ctx.session.police;
   const near = nearestLanePoint(call.at.x, call.at.z);
   if (d.units.length >= MAX_UNITS || !near) return;
-  const goal = parkingFor(ctx, { route: near.route, s: near.s }, null);
+  const goal = { route: near.route, s: near.s };
   const free = patrolBeats()
     .map((b) => b.unit)
     .filter((unit) => !onCall(d, unit));
@@ -209,7 +221,8 @@ const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
   for (const c of ctx.world.with("car")) {
     if (c.id === self) continue;
     const half = bodySpec(c.car.model).half;
-    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z });
+    // A box by its heading: across the way at a merge its corner reaches past the disc (v1742).
+    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw });
   }
   for (const b of ctx.world.with("body")) {
     if (b.seated !== undefined) continue;
@@ -272,7 +285,7 @@ const recall = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Fla
   const heat = ctx.state.domain.heat;
   if (!tessenHunts(heat) || !seenAway(u, heat) || !keptOnHunt(ctx.session.police, u, heat)) return false;
   const near = chaseGoal(player, heat.lastKnown);
-  const way = near ? wayFrom(u, here, parkingFor(ctx, near, u)) : null;
+  const way = near ? wayFrom(u, here, { route: near.route, s: near.s }) : null;
   if (!way) return false;
   u.call = { at: { ...heat.lastKnown }, kind: "secure", seconds: CHASE_SECONDS };
   [u.stage, u.path, u.along, u.left, u.stuck, u.aside, u.blocked] = ["respond", pullOver(way, bodySpec("tessen-hover").half.x), 0, 0, 0, 0, 0];
@@ -325,15 +338,21 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
 
 /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
 const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car | null, dt: number): boolean => {
+  // Its end: its way's, or its place in the line of cars parked by it.
+  const line = lineUp(ctx, u);
+  const end = Math.min(u.path.length, line);
   if (!body) {
-    u.along = Math.min(u.path.length, u.along + speedOn(u.path, u.along) * paceOf(u) * dt);
-    return u.along >= u.path.length - ARRIVED.gap;
+    u.along = Math.max(u.along, Math.min(end, u.along + speedOn(u.path, u.along) * paceOf(u) * dt));
+    return u.along >= end - ARRIVED.gap;
   }
   const car = body.car;
   u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along);
   const near = obstacles(ctx, u.id);
   const most = goRound(u, car, u.path, u.along, near, dt);
-  u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along) * paceOf(u)), gapAhead(car, u.path, u.along, near, u.aside), u.aside);
+  // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
+  const gap = Math.min(gapAhead(car, u.path, u.along, near, u.aside), line - u.along + STOP_GAP);
+  u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside);
+  if (line < u.path.length && line - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
   u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap ? u.stuck + dt : 0;
