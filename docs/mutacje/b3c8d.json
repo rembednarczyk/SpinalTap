@@ -1,0 +1,255 @@
+{
+  "opis": "ADR-0115 B3c8d: dzierżawy strumienia (holdAt, release), strony GPS, wczytanie, metro, limit czasu żądania i warunki v1682/v1694 (sweeps, LanePlanner, słupy, keyedAt, indeks scenerii, WALL_READ)",
+  "mutacje": [
+    {
+      "nazwa": "release bez pominięcia dzierżaw warstw ruchu",
+      "plik": "packages/sim/src/content/lublin/tiles.ts",
+      "tekst": "for (const id of traffic.toLeave(at.x, at.z, content)) if (!this.holders.has(id)) traffic.leave(id);",
+      "zamiana": "for (const id of traffic.toLeave(at.x, at.z, content)) traffic.leave(id);",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "release: warstwy tylko obok treści w pamięci",
+      "plik": "packages/sim/src/content/lublin/tiles.ts",
+      "tekst": "const content = new Set([...registry.wanted(at.x, at.z), ...registry.tilesIn()]);",
+      "zamiana": "const content = new Set(registry.tilesIn());",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "holdAt bez warstw ruchu",
+      "plik": "packages/sim/src/content/lublin/tiles.ts",
+      "tekst": "return this.hold([...new Set([...content, ...traffic.ring.wanted(at.x, at.z, content)])]);",
+      "zamiana": "return this.hold(content);",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "holdAt bez kafli chunków",
+      "plik": "packages/sim/src/content/lublin/tiles.ts",
+      "tekst": "const content = [...new Set([...registry.wanted(at.x, at.z), ...chunks])];",
+      "zamiana": "const content = [...new Set(registry.wanted(at.x, at.z))];",
+      "testy": [
+        "packages/sim/test/traffic-leave.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "sweeps bez ery (bez routesLeftCheck)",
+      "plik": "packages/sim/src/systems/traffic-bodies.ts",
+      "tekst": "if (known && known.era === era && known.s === st.s",
+      "zamiana": "if (known && known.s === st.s",
+      "testy": [
+        "packages/sim/test/traffic-route-memories.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LanePlanner bez zapomnienia klucza pierścienia",
+      "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "    if (!over(this.wanted)) {",
+      "zamiana": "    if (false && !over(this.wanted)) {",
+      "testy": [
+        "packages/engine/test/renderer-tile-memories.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "słupy: zwykła Map zamiast perMapChunk",
+      "plik": "packages/engine/src/renderer/mapcity/utility-poles.ts",
+      "tekst": "const chunkSegments = perMapChunk((c): readonly Segment[] => {",
+      "zamiana": "const chunkSegments = ((f: (c: object) => readonly Segment[]) => { const m = new Map<object, readonly Segment[]>(); return (c: object) => m.get(c) ?? (m.set(c, f(c)), m.get(c)!); })((c: any): readonly Segment[] => {",
+      "testy": [
+        "packages/engine/test/renderer-tile-memories.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "keyedAt: własna Map zamiast perMapChunk",
+      "plik": "packages/engine/src/renderer/mapcity/map-reach.ts",
+      "tekst": "  const own = perMapChunk(of);",
+      "zamiana": "  const memo = new Map<LublinChunkData, ReadonlyMap<string, T>>(); const own = (c: LublinChunkData) => memo.get(c) ?? (memo.set(c, of(c)), memo.get(c)!);",
+      "testy": [
+        "packages/engine/test/renderer-tile-memories.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "indeks scenerii sprawdza tylko pierwszy chunk kafla",
+      "plik": "packages/engine/src/renderer/scenery-held.ts",
+      "tekst": "chunksOf(tile).slice(0, f.walked).some((c) => !kept(c))",
+      "zamiana": "chunksOf(tile).slice(0, 1).some((c) => !kept(c))",
+      "testy": [
+        "packages/engine/test/renderer-tile-memories.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "WALL_READ = 0",
+      "plik": "packages/engine/src/renderer/mapcity/robodogs.ts",
+      "tekst": "const WALL_READ = 3 + 2 * 16 + BUILDING_OVERHANG;",
+      "zamiana": "const WALL_READ = 0;",
+      "testy": [
+        "packages/engine/test/renderer-tile-memories.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pies tylko z własnego chunka",
+      "plik": "packages/engine/src/renderer/mapcity/robodogs.ts",
+      "tekst": "  return [...(chunk === undefined ? [] : [{ id: chunk }]), ...MAP_REACH.near(box, p.width / 2 + WALL_READ)];",
+      "zamiana": "  return chunk === undefined ? [] : [{ id: chunk }];",
+      "testy": [
+        "packages/engine/test/renderer-tile-memories.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strona GPS bez dzierżawy",
+      "plik": "packages/app/src/gps/walk-pages.ts",
+      "tekst": "holds.set(p, [...(holds.get(p) ?? []), tiles.hold(lacking)]);",
+      "zamiana": "holds.set(p, []);",
+      "testy": [
+        "packages/app/test/gps-tiles-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strona GPS nie puszcza dzierżawy po pomalowaniu",
+      "plik": "packages/app/src/gps/walk-pages.ts",
+      "tekst": "    letGo(p);\n    done[p] = 1;",
+      "zamiana": "    done[p] = 1;",
+      "testy": [
+        "packages/app/test/gps-tiles-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strona GPS trzyma tylko ostatnie żądanie",
+      "plik": "packages/app/src/gps/walk-pages.ts",
+      "tekst": "holds.set(p, [...(holds.get(p) ?? []), tiles.hold(lacking)]);",
+      "zamiana": "holds.get(p)?.forEach((r) => r()); holds.set(p, [tiles.hold(lacking)]);",
+      "testy": [
+        "packages/app/test/gps-tiles-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wczytanie bez dzierżawy",
+      "plik": "packages/app/src/controllers/loading-controller.ts",
+      "tekst": "    this.held = tiles.holdAt(at);",
+      "zamiana": "    this.held = null;",
+      "testy": [
+        "packages/app/test/tiles-hold-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "metro bez dzierżawy stacji odjazdu",
+      "plik": "packages/app/src/controllers/metro-controller.ts",
+      "tekst": "const both = [tiles.holdAt(stop), tiles.holdAt(metroStationSite(kiosk.from).node)];",
+      "zamiana": "const both = [tiles.holdAt(stop)];",
+      "testy": [
+        "packages/app/test/tiles-hold-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "metro bez dzierżaw",
+      "plik": "packages/app/src/controllers/metro-controller.ts",
+      "tekst": "const both = [tiles.holdAt(stop), tiles.holdAt(metroStationSite(kiosk.from).node)];",
+      "zamiana": "const both: (() => void)[] = [];",
+      "testy": [
+        "packages/app/test/tiles-hold-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "żądanie bez przerwania po limicie",
+      "plik": "packages/app/src/map-tiles-fetch.ts",
+      "tekst": "        abort.abort();\n",
+      "zamiana": "",
+      "testy": [
+        "packages/app/test/map-tiles-fetch.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "release gdy obraz stoi (pierścienie renderera przy starym miejscu)",
+      "plik": "packages/app/src/session-loop.ts",
+      "tekst": "    if (at) this.pump(at, !holding);",
+      "zamiana": "    if (at) this.pump(at, true);",
+      "testy": [
+        "packages/app/test/tiles-hold-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pump bez letGo",
+      "plik": "packages/sim/src/content/lublin/tiles.ts",
+      "tekst": "    if (this.options.release && letGo) this.release(at);",
+      "zamiana": "    if (this.options.release) this.release(at);",
+      "testy": [
+        "packages/app/test/tiles-hold-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "despawn trzymanego tylko przy widoku miasta",
+      "plik": "packages/engine/src/renderer/map-city-slot.ts",
+      "tekst": "    const held = this.held.despawn(id);\n    if (!this.city?.has(id)) return held;\n    this.city.despawn(id);",
+      "zamiana": "    if (!this.city?.has(id)) return false;\n    this.city.despawn(id);\n    this.held.despawn(id);",
+      "testy": [
+        "packages/engine/test/lane-wiring.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "clear tylko po widokach miasta",
+      "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+      "tekst": "    for (const id of this.map.ids()) this.despawn(id);",
+      "zamiana": "    for (const id of this.map.current?.ids() ?? []) this.despawn(id);",
+      "testy": [
+        "packages/engine/test/lane-wiring.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bring bez dzierżawy",
+      "plik": "packages/sim/src/content/lublin/tiles.ts",
+      "tekst": "    const release = this.holdAt(at);",
+      "zamiana": "    const release = () => {};",
+      "testy": [
+        "packages/sim/test/tile-leave.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "planer czyta grunt poza treścią",
+      "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "pointHeld(x, z) ? groundY(x, z) : null",
+      "zamiana": "groundY(x, z)",
+      "testy": [
+        "packages/app/test/tiles-hold-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "limit całkowitego czasu żądania",
+      "plik": "packages/app/src/map-tiles-fetch.ts",
+      "tekst": "        if (done) break;\n        alive();\n",
+      "zamiana": "        if (done) break;\n",
+      "testy": [
+        "packages/app/test/map-tiles-fetch.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    }
+  ]
+}

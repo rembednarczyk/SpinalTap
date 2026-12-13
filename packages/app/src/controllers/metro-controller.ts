@@ -57,11 +57,14 @@ export class MetroController implements MetroIntents {
   private kiosk: Kiosk | null = null;
   private ride: Ride | null = null;
   private lastRide: MetroRideVm | null = null;
+  /** Lets go of the tiles round the stops of the ride a ticket was bought for (ADR-0115 B3c8d); null with none held. */
+  private stopHeld: (() => void) | null = null;
 
   constructor(private readonly deps: MetroControllerDeps) {
     deps.bus.on("MetroDeparted", (e) => this.depart(e));
     deps.bus.on("MetroArrived", () => this.arrive());
     deps.bus.on("MetroRefused", (e) => {
+      this.letGoOfStop();
       deps.audio.play("denied");
       const locale = deps.ui.getState().settings.locale;
       deps.toast?.(translate(locale, "metro.refused"), metroRefusalText(locale, e.reason));
@@ -104,12 +107,24 @@ export class MetroController implements MetroIntents {
       return;
     }
     // The rider is put on the far platform in the step the ticket is bought, and the streamer brings that district in
-    // then: the tiles round the stop come first (World Partition's teleport waiting for streaming at its target).
+    // then: the tiles round the stop come first (World Partition's teleport waiting for streaming at its target). Held
+    // till the ride arrives (B3c8d), with those round the stop she leaves: the game at the kiosk lets go of the tiles
+    // off its ring, the stop's among them, and on the ride, out of the world, the street she left goes on (the traffic
+    // drives there till she is back) while the tiles round her platform are the ones the frames ask for.
     const ride = (): void => this.deps.sim().enqueue({ type: "travel-metro", to });
     const tiles = this.deps.tiles;
     const stop = metroStationSite(to).node;
+    this.letGoOfStop();
+    if (tiles) {
+      const both = [tiles.holdAt(stop), tiles.holdAt(metroStationSite(kiosk.from).node)];
+      this.stopHeld = () => both.forEach((release) => release());
+    }
     if (!tiles || tiles.ready(stop)) ride();
-    else tiles.bring(stop).then(ride, () => this.deps.audio.play("denied"));
+    else
+      tiles.bring(stop).then(ride, () => {
+        this.letGoOfStop();
+        this.deps.audio.play("denied");
+      });
     this.leave();
     this.deps.audio.play("ui-select");
   }
@@ -139,6 +154,7 @@ export class MetroController implements MetroIntents {
    * The memory of the last scenes goes with the old game (ADR-0117 §5).
    */
   reset(): void {
+    this.letGoOfStop();
     this.closeSilently();
     this.deps.scenes.forget();
     const was = this.ride !== null;
@@ -167,6 +183,11 @@ export class MetroController implements MetroIntents {
     this.deps.focus.settle();
   }
 
+  private letGoOfStop(): void {
+    this.stopHeld?.();
+    this.stopHeld = null;
+  }
+
   private depart(e: DomainEvents["MetroDeparted"]): void {
     if (this.kiosk) this.closeSilently();
     this.board(e.from, e.to, e.seconds, 0);
@@ -192,6 +213,7 @@ export class MetroController implements MetroIntents {
   }
 
   private arrive(): void {
+    this.letGoOfStop();
     this.deps.render?.setMetroRide?.(null);
     if (!this.ride) return;
     this.deps.audio.setMetroRide?.(false);

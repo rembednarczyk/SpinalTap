@@ -137,6 +137,30 @@ describe("the map's tiles let go round the game (ADR-0115 B3c8a)", () => {
     }
   });
 
+  it("brings the tiles round a far point in while the frames round the player let go of what they left (B3c8d, the debug's `tilesAt`)", async () => {
+    try {
+      // The layers come one by one, the n-th (n % 8) + 1 tasks after it was asked for, a frame round the start in each task.
+      let asked = 0;
+      const task = () => new Promise((r) => setTimeout(r, 0));
+      const slow: MapTilePort = { ...port, load: async (id, layer) => { for (let k = asked++ % 8; k >= 0; k--) await task(); return load(id, layer); } };
+      const opened = await openMapTiles(slow, START);
+      const stream = new MapTileStream(opened, slow, { release: true });
+      let came = false;
+      const brought = stream.bring(QUAY).then(() => (came = stream.ready(QUAY)));
+      for (let frame = 0; frame < 400 && !came; frame++) {
+        stream.pump(START);
+        await task();
+      }
+      expect(came).toBe(true);
+      await brought;
+      // Once in, the next frame round the start lets them go: the bring held them only till it was done.
+      stream.pump(START);
+      expect(opened.registry.holds(QUAY.x, QUAY.z)).toBe(false);
+    } finally {
+      restore();
+    }
+  });
+
   it("keeps a tile a reader holds till every hold on it is let go, and those of the point's chunks", async () => {
     try {
       const held = await openMapTiles(port, START);
