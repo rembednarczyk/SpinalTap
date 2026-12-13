@@ -2,6 +2,7 @@ import { type VehicleSpec, magic } from "@seki/core";
 import { type V3, add, cross, dot, normalize, scale, sub, toWorld, wheelAxes } from "./frame";
 import type { WheelTorques } from "./drivetrain";
 import { type CarState, forwardSpeed, isFront, isLeft } from "./state";
+import { spinAfter } from "./wheel-spin";
 
 /** Slip past which ABS eases a wheel's brake and traction control its drive (ADR-0097 §2.8). */
 const ABS_SLIP = -0.12;
@@ -70,10 +71,10 @@ const slope = (p: VehicleSpec["tyre"]["longitudinal"], x: number): number => {
  * The tyres (ADR-0097 §2.2–2.3): the contact's velocity in the wheel's frame on the ground; slip
  * ratio `κ = (ωr − vx)/max(|vx|, v₀)` and the slip angle relaxed towards `atan(vy/max(|vx|, v₀))`
  * over the relaxation length; Pacejka's forces for the load, the friction ellipse, rolling
- * resistance. The wheel's spin is integrated semi-implicitly on the tyre's slope (the stiff
- * equation of a light wheel on a stiff tyre would blow up explicitly at 240 Hz), the brake
- * clamping it to zero, never past; the longitudinal force is the one on that slope, so the body and
- * the wheel trade one impulse. Returns the forces (world) at the contacts.
+ * resistance. The wheel's spin is integrated by backward Euler to its root (`spinAfter`: the stiff
+ * equation of a light wheel on a stiff tyre would blow up explicitly at 240 Hz), the brake a friction
+ * torque holding it still, never past; the force is the tyre's at the new slip, the one the spin
+ * answered, so the body and the wheel trade one impulse. Returns the forces (world) at the contacts.
  */
 export const tyreForces = (car: CarState, spec: VehicleSpec, torques: WheelTorques, grip: number, dt: number): { at: V3; force: V3 }[] => {
   const t = spec.tyre;
@@ -118,24 +119,20 @@ export const tyreForces = (car: CarState, spec: VehicleSpec, torques: WheelTorqu
       drive *= Math.max(0, 1 - (kappa0 * Math.sign(vx || 1) - TC_SLIP) / TC_SPAN);
       w.eased = "tc";
     }
+    const fy0 = -magic(t.lateral, w.alpha) * w.load * g;
+    const mx = t.longitudinal.d * w.load * g;
+    const my = t.lateral.d * w.load * g;
+    const along = (spin: number): number => magic(t.longitudinal, (spin * r - vx) / denom) * w.load * g;
+    // Where to start: a step on the tyre's slope at the old slip (`slope`), as the spin was once integrated.
     const fx0 = magic(t.longitudinal, kappa0) * w.load * g;
     const kw = (slope(t.longitudinal, kappa0) * w.load * g * r) / denom;
-    const inertia = I + dt * r * kw;
-    let omega = w.omega + (dt * (drive - r * fx0)) / inertia;
-    const stop = (brake * dt) / inertia;
-    omega = Math.abs(omega) <= stop ? 0 : omega - Math.sign(omega) * stop;
-    // The force on the slope the spin was solved on: the body takes the impulse the wheel's spin gave
-    // up (and the drive and the brake). Read off the curve at the new slip, a free wheel loaded three
-    // times its share as a car's back came down nose first gave the body 40 kN its spin never took:
-    // the car rolled back 4-19 m (G-1268).
-    const spun = fx0 + kw * (omega - w.omega);
+    const guess = w.omega + (dt * (drive - r * fx0)) / (I + dt * r * kw);
+    const omega = spinAfter({ inertia: I, radius: r, dt, drive, brake }, w.omega, along, mx, guess);
     w.omega = omega;
     w.rolled += omega * r * dt;
     const kappa = (omega * r - vx) / denom;
-    let fx = spun - t.rolling * w.load * Math.max(-1, Math.min(1, vx / 0.5));
-    let fy = -magic(t.lateral, w.alpha) * w.load * g;
-    const mx = t.longitudinal.d * w.load * g;
-    const my = t.lateral.d * w.load * g;
+    let fx = along(omega) - t.rolling * w.load * Math.max(-1, Math.min(1, vx / 0.5));
+    let fy = fy0;
     const e = (fx / mx) ** 2 + (fy / my) ** 2;
     if (e > 1) {
       const k = 1 / Math.sqrt(e);
