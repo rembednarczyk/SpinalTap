@@ -47,16 +47,6 @@
       ]
     },
     {
-      "nazwa": "wczytany radiowóz bez manned",
-      "plik": "packages/sim/src/world/police-save.ts",
-      "tekst": "  if (car.hover) car.hover.manned = true;\n",
-      "zamiana": "",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/sim/test/police-save.test.ts"
-      ]
-    },
-    {
       "nazwa": "AT_DOOR 0.8",
       "plik": "packages/sim/src/world/police-crew.ts",
       "tekst": "const AT_DOOR = 0.5;",

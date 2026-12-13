@@ -312,10 +312,9 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   }
   u.input = PARKED_INPUT;
   u.left -= dt;
-  if (u.left > 0) return;
-  // It drives off with its crew back in, or past `CREW_WAIT` without those not back.
-  if (u.stage === "remount" && !crewIn(ctx, u, u.left <= -CREW_WAIT)) return;
-  next(ctx, player, u, here);
+  // Its crew gets in as each reaches its door; it drives off with them all in, or past `CREW_WAIT` without those not back.
+  const aboard = u.stage !== "remount" || crewIn(ctx, u, u.left <= -CREW_WAIT);
+  if (u.left <= 0 && aboard) next(ctx, player, u, here);
 };
 
 /**

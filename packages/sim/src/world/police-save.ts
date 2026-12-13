@@ -71,8 +71,6 @@ const restoreUnit = (world: World<Entity>, s: PoliceUnitSnapshot): PoliceUnit =>
   };
   if (!s.car) return u;
   const car = carOf(s.car);
-  // Its driver is always at the stick: its controls are the unit's every step, parked too.
-  if (car.hover) car.hover.manned = true;
   const at = { x: s.car.pos.x, y: s.car.pos.y, z: s.car.pos.z };
   const e = world.add({ id: u.id, position: at, prevPosition: at, yaw: 0, prevYaw: 0, pitch: 0, velocity: { ...s.car.vel }, view: { kind: "vehicle", model: s.car.model, tint: s.car.tint }, car, police: u }) as Car;
   placeEntity(e, car);

@@ -52,6 +52,8 @@ const crewOf = (sim: Simulation): Entity[] => {
   const keys = sim.session.police.units[0]?.crew ?? [];
   return [...sim.world.with("security")].filter((e) => keys.includes(securityKey(e.security)));
 };
+/** A door of the car: 1.12 m its side off its centre, 0.5 m past it, on the left (1) or the right (-1). */
+const doorAt = (car: Entity, side: number): Vec3 => ({ x: car.position.x - Math.cos(car.yaw) * 1.62 * side, y: car.position.y, z: car.position.z + Math.sin(car.yaw) * 1.62 * side });
 const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 
 type Run = { gotIn: number; remount: number; out: number; fromCar: number; types: string[]; toPlace: number; stood: number; alerted: number; hurt: number; sent: number; stages: PoliceStage[]; left: number };
@@ -66,9 +68,9 @@ const answer = (seed: number): Run => {
   for (let i = 0; i < 80 * 60 && stage(sim) !== "return"; i++) {
     const before = crewOf(sim).map((e) => ({ id: e.id, at: { ...e.position } }));
     sim.step();
-    // Who got in this step, how far from the car's centre.
+    // Who got in this step, how far from the nearer door.
     const car = carOf(sim);
-    for (const b of before) if (car && !sim.world.with("security").entities.some((e) => e.id === b.id)) run.gotIn = Math.max(run.gotIn, flat(b.at, car.position));
+    for (const b of before) if (car && !sim.world.with("security").entities.some((e) => e.id === b.id)) run.gotIn = Math.max(run.gotIn, Math.min(...[1, -1].map((side) => flat(b.at, doorAt(car, side)))));
     const now = stage(sim);
     if (now && run.stages[run.stages.length - 1] !== now) {
       run.stages.push(now);
@@ -115,8 +117,8 @@ describe("the crew of Tessen's patrol car on a call (ADR-0116 stage 5b)", () => 
     // At their doors: the side 1.12 m off the centre, the door 0.5 m past it.
     expect(median(runs.map((r) => r.fromCar))).toBeLessThan(1.8);
     expect(median(runs.map((r) => r.toPlace))).toBeLessThan(1.5);
-    // Each got in at a door: its side 1.12 m off the car's centre, the door 0.5 m past it, within 0.6 m of it.
-    expect(Math.max(...runs.map((r) => r.gotIn))).toBeLessThan(2.4);
+    // Each got in at a door, within 0.6 m of it (one step of its walk before, 0.05 m).
+    expect(Math.max(...runs.map((r) => r.gotIn))).toBeLessThan(0.7);
     expect(Math.min(...runs.map((r) => r.gotIn))).toBeGreaterThan(0);
     // Back in within a few seconds of walking (the two seconds of getting in, then the walk from the place), not left behind (`CREW_WAIT`).
     expect(Math.max(...runs.map((r) => r.remount))).toBeLessThan(10);
