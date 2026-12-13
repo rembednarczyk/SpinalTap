@@ -24,8 +24,8 @@ const TILE_OF = new Map(INDEX.tiles.flatMap((t) => t.chunks.map((c) => [c.id, t.
 /** The grid the ground over a chunk is asked on, in m. */
 const STEP = 6;
 
-/** The tables with each chunk and row of the furniture of a tile not `own` noting its tile in `read` when read. */
-const spied = (city: LublinTables, own: MapTileId, read: Set<MapTileId>): LublinTables => {
+/** The tables with each chunk and row of the furniture of a tile not `own` (any, for none) noting its tile in `read` when read. */
+const spied = (city: LublinTables, own: MapTileId | undefined, read: Set<MapTileId>): LublinTables => {
   const other = (id: unknown): MapTileId | undefined => (typeof id === "string" && TILE_OF.has(id) && TILE_OF.get(id) !== own ? TILE_OF.get(id) : undefined);
   const note = (tile: MapTileId | undefined): void => void (tile !== undefined && read.add(tile));
   const chunks = city.chunks.map((c) => {
@@ -50,9 +50,20 @@ const spied = (city: LublinTables, own: MapTileId, read: Set<MapTileId>): Lublin
 };
 
 /** The other tiles the content of `tile` reads, in the index's order; the city's tables in the slot again after. */
-export const contentReads = async (city: LublinTables, tile: MapTileEntry): Promise<MapTileId[]> => {
+export const contentReads = (city: LublinTables, tile: MapTileEntry): Promise<MapTileId[]> =>
+  chunkReads(
+    city,
+    tile.id,
+    tile.chunks.map((c) => c.id),
+  );
+
+/**
+ * The tiles the content of the chunks `ids` reads besides `own`'s (none: a chunk off the tiles, W-3's, Trasa
+ * Podziemna's, ADR-0115 B3c8d3b), in the index's order; the city's tables in the slot again after.
+ */
+export const chunkReads = async (city: LublinTables, own: MapTileId | undefined, ids: readonly string[]): Promise<MapTileId[]> => {
   const read = new Set<MapTileId>();
-  setLublinTables(spied(city, tile.id, read));
+  setLublinTables(spied(city, own, read));
   vi.resetModules();
   try {
     const { WORLD_CHUNKS } = (await import("../../src/content/world-map")) as typeof WorldMap;
@@ -60,7 +71,7 @@ export const contentReads = async (city: LublinTables, tile: MapTileEntry): Prom
     const { activitySpotsOf } = (await import("../../src/content/activity-spots")) as typeof Activity;
     const { clearOfGame } = (await import("../../src/content/street-props")) as typeof StreetProps;
     const { groundY } = (await import("../../src/content/lublin/terrain")) as typeof Terrain;
-    for (const { id } of tile.chunks) {
+    for (const id of ids) {
       const c = WORLD_CHUNKS.find((k) => k.id === id)!;
       const b = c.bounds;
       void [c.terrain, c.decks, crowd.crowdSpotsOf(id), crowd.crowdLanesOf(id), crowd.CROWD_CHUNKS[id], activitySpotsOf(id)];
