@@ -19,8 +19,9 @@ import {
   type TouchFireMode,
   isRadioStationId,
 } from "@seki/ui";
+import { SETTINGS_KEY } from "./settings-key";
 
-export const SETTINGS_KEY = "seki.settings.v1";
+export { SETTINGS_KEY };
 
 /**
  * Revision of the defaults an entry was saved under. Revision 2 (1.11) made High quality and
