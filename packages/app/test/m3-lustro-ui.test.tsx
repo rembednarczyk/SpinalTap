@@ -2,7 +2,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { KUROSAWA_SPOT } from "@seki/sim";
-import { mountGame, run, unmountGame } from "./game-ui";
+import { mountGame, run, sayAll, unmountGame } from "./game-ui";
 
 /** Act II's key conversation through the dialogue UI (formerly e2e/m3-lustro.spec.ts, ADR-0046). */
 afterEach(unmountGame);
@@ -36,9 +36,13 @@ describe("act II on the overpass in the game", () => {
     g.step(1, { interact: true });
 
     const dialogue = () => screen.getByTestId("dialogue");
+    // Kurosawa says his lines one at a time (ADR-0124): the whole step and its options once they are skipped.
+    expect(within(dialogue()).queryByRole("group", { name: "Reply" })).toBeNull();
+    sayAll();
     expect(dialogue().textContent).toContain("dział odzysku");
     expect(dialogue().textContent).toContain("przyjęła pani zlecenie");
     fireEvent.click(within(dialogue()).getByRole("button", { name: /Bierzcie Rena i archiwum/ }));
+    sayAll();
     expect(dialogue().textContent).toContain("chip w białym etui");
     fireEvent.click(within(dialogue()).getByRole("button", { name: /End conversation/ }));
     g.step(2);
@@ -46,6 +50,7 @@ describe("act II on the overpass in the game", () => {
     expect(screen.getByText("End of Act II: Lustro")).toBeTruthy();
     expect(g.seki.state().flags).toEqual(expect.arrayContaining(["act2_ending", "ending:kagami"]));
     // The recording from Kagami plays on its own as a flashback.
+    sayAll();
     expect(dialogue().textContent).toContain("Wszystko się zgadza.");
   });
 });
