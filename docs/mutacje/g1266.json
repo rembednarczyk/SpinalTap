@@ -1,5 +1,5 @@
 {
- "opis": "G-1266: dach auta na kołach jako kontakt nadwozia, widziany z wysokości podłogi (body-ground.ts groundContacts, car-ground.ts seenLower)",
+ "opis": "G-1266: dach auta na kołach jako kontakt nadwozia, widziany z wysokości podłogi, czytany poza obrysem podłogi (body-ground.ts groundContacts, car-ground.ts seenLower)",
  "testy": [
   "packages/sim/test/vehicle-soft-contact.test.ts",
   "packages/sim/test/vehicle-righting.test.ts",
@@ -24,7 +24,7 @@
   {
    "nazwa": "dach widzi grunt ze swojej wysokości (pokład nad autem)",
    "plik": "packages/sim/src/world/vehicle/body-ground.ts",
-   "tekst": "    seen = level === frame.roof && up >= UPRIGHT ? seenLower(g, (frame.y[1] - frame.y[0]) * up) : g;\n",
+   "tekst": "    seen = upright ? seenLower(g, (frame.y[1] - frame.y[0]) * plumb.y) : g;\n",
    "zamiana": "    seen = g;\n",
    "oczekiwanie": "pada"
   },
