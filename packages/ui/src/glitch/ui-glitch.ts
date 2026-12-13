@@ -77,6 +77,17 @@ const band = (doc: Document, el: Element): void => {
   doc.defaultView?.setTimeout(() => b.remove(), OPEN_MS + 100);
 };
 
+/**
+ * A burst asked for by a control (ADR-0124 §4, a skipped line of a conversation): the jump and the split
+ * on `el` with a band of interference over it, a window's length for a `long` one (skipped to the end).
+ * The caller checks the setting; reduced motion keeps only the split.
+ */
+export const glitchBurst = (doc: Document, el: Element, long: boolean): void => {
+  const motion = prefersMotion(doc);
+  glitch(el, long ? OPEN_MS : HIT_MS, motion);
+  if (motion) band(doc, el);
+};
+
 /** The window a node brings up: the node itself or the outermost window inside it. */
 const windowIn = (node: Node): Element | null => {
   if (!(node instanceof Element)) return null;

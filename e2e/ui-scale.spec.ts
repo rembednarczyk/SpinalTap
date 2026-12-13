@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { type Page, expect, test } from "@playwright/test";
 import { HUD_SCALE_RANGE } from "../packages/ui/src/store/hud-vm";
 import { uiScale } from "../packages/ui/src/scale/ui-scale";
-import { freeze, newGame, place, step, teleport, teleportTo, waitForGame, waitForPlay } from "./helpers";
+import { freeze, newGame, place, sayAll, step, teleport, teleportTo, waitForGame, waitForPlay } from "./helpers";
 import { targetFaults } from "./touch-targets";
 
 /**
@@ -124,6 +124,8 @@ const openTalk = async (page: Page) => {
   await teleportTo(page, await place(page, "koi", 11.25, 3.5), Math.PI);
   await step(page, 1);
   await step(page, 1, { interact: true });
+  // The wheel comes up once Kaito's lines are said (ADR-0124).
+  await sayAll(page);
   await expect(page.locator(".wheel__opt").first()).toBeVisible();
 };
 
