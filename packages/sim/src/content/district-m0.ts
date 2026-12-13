@@ -1,5 +1,5 @@
 import type { ContractSiteId, Vec3 } from "@seki/core";
-import { M0_TARGET_TAG } from "@seki/core";
+import { M0_TARGET_KEY, M0_TARGET_TAG } from "@seki/core";
 import { KANAL_CONTRACT_SITE_SPAWNS } from "./district-kanal";
 import { type RoofStash, TARG_CONTRACT_SITE_FACING, TARG_CONTRACT_SITE_SPAWNS } from "./alchemia/market";
 import { CAR_WASH_PROPS } from "./district-car-wash";
@@ -200,7 +200,7 @@ export const contractSpawnYaw = (site: ContractSiteId, position: Vec3): number =
  * (`docs/lokacje/myjnia-podworko.md`): they stood 0.3 and 0.05 m down the slope past its north edge before.
  */
 export const GANGER_SPAWNS: readonly GangerSpawn[] = [
-  { key: "courier", position: courierAt(), yaw: Math.PI, tag: M0_TARGET_TAG },
+  { key: M0_TARGET_KEY, position: courierAt(), yaw: Math.PI, tag: M0_TARGET_TAG },
   { key: "guard", position: on(CAR_WASH_PLACE, -2.5, 38.4), yaw: Math.PI, tag: null },
 ];
 

@@ -10,3 +10,10 @@ export const setFlag = (flags: Flags, flag: string): Flags =>
   hasFlag(flags, flag) ? flags : [...flags, flag].sort();
 
 export const killedFlag = (tag: string): string => `killed:${tag}`;
+
+/**
+ * A target taken down without a kill that counts as neutralized (decision of 13.12): a contract's
+ * mark or M0's courier knocked out. Read with `dead:<key>` by whatever waits for the target; one
+ * held so is woken by nobody.
+ */
+export const downFlag = (key: string): string => `down:${key}`;
