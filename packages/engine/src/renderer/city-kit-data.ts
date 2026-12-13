@@ -35,6 +35,8 @@ export interface KitModel {
   readonly door?: readonly [number, number];
   /** Its door carries its own inside (the bake's door card and edges, 4.12): the engine adds none (`solidDoor`). */
   readonly doorLined?: boolean;
+  /** The other seat's door, opening as the driver's (Tessen's patrol car, ADR-0116 stage 5b2): [first vertex, vertex count], unlined, the model's last range. */
+  readonly doorRight?: readonly [number, number];
   /** A vehicle look's close-up in a file of its own, loaded when needed (`city/vehicles/<closeUp>.glb`, 4.12). */
   readonly closeUp?: string;
   /** A hover's light bar's lamps (ADR-0116): [first vertex, vertex count] of its red and its cyan half, flashed in turn. */
@@ -155,6 +157,7 @@ export const parseCityKit = (bytes: ArrayBuffer): CityKitData => {
       ...(typeof ex.closeUp === "string" ? { closeUp: ex.closeUp } : {}),
       ...wheelsOf(ex.wheels),
       ...doorOf(ex.door),
+      ...doorRightOf(ex.doorRight),
       ...beaconOf(ex.beacon),
     });
   }
@@ -174,6 +177,12 @@ const doorOf = (raw: unknown): { door?: readonly [number, number]; doorLined?: b
   const d = obj(raw);
   const count = num(d.count);
   return count > 0 ? { door: [num(d.first), count], ...(d.lined === true ? { doorLined: true } : {}) } : {};
+};
+
+/** A close-up's other door from its extras ({first, count}), or nothing. */
+const doorRightOf = (raw: unknown): { doorRight?: readonly [number, number] } => {
+  const d = doorOf(raw).door;
+  return d ? { doorRight: d } : {};
 };
 
 /** A hover's light bar's lamps from its extras ({red: {first, count}, cyan: {first, count}}), or nothing. */

@@ -73,10 +73,13 @@ export const JACK_WAIT = 1.5;
 /** The car held still while she gets in or out: the brake on, the handbrake pulled. */
 export const HELD: DriveInput = { throttle: 0, brake: 1, steer: 0, handbrake: true };
 
-/** The driver's hips in the world, carried with the body's tilt (`driverSeat` over the ground under the car). */
-export const seatInWorld = (car: CarState): Vec3 => {
+/**
+ * The driver's hips in the world, carried with the body's tilt (`driverSeat` over the ground under the car);
+ * `right`, the other seat's (the crew of a patrol car, ADR-0116 stage 5b2: the seat across, mirrored).
+ */
+export const seatInWorld = (car: CarState, right = false): Vec3 => {
   const s = driverSeat(bodySpec(car.model));
-  const p = add(car.pos, toWorld(car.q, v3(s.x, s.y - restOf(car.model), s.z)));
+  const p = add(car.pos, toWorld(car.q, v3(right ? -s.x : s.x, s.y - restOf(car.model), s.z)));
   return { x: p.x, y: p.y, z: p.z };
 };
 
@@ -97,8 +100,11 @@ export const doorTarget = (act: CarActState | null): number => {
   return act.t < CAR_ACT.enter.to - DOOR_SHUT_BEFORE ? 1 : 0;
 };
 
-/** Moves the door `dt` seconds toward `target`. */
-export const stepDoor = (car: CarState, target: number, dt: number): void => {
+/** Moves the door `dt` seconds toward `target`: the driver's, or with `right` the other's (`doorR`). */
+export const stepDoor = (car: CarState, target: number, dt: number, right = false): void => {
   const step = DOOR_RATE * dt;
-  car.door = target > car.door ? Math.min(target, car.door + step) : Math.max(target, car.door - step);
+  const now = right ? car.doorR : car.door;
+  const to = target > now ? Math.min(target, now + step) : Math.max(target, now - step);
+  if (right) car.doorR = to;
+  else car.door = to;
 };

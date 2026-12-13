@@ -1,12 +1,15 @@
-import type { PoliceSnapshot, PoliceUnitSnapshot } from "@seki/core";
+import type { PoliceCrewActSnapshot, PoliceSnapshot, PoliceUnitSnapshot } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "./components";
+import type { CrewAct } from "./components/police";
 import type { PoliceCall, PoliceDispatch, PoliceUnit } from "./police-unit";
 import { lanePath } from "./police-lanes";
 import { patrolBeats, patrolId } from "./police-patrol";
 import type { CarState } from "./vehicle/state";
 import { carOf, carSnapshotOf } from "./vehicle/saved-cars";
 import { placeEntity } from "./vehicle/world-car";
+import { startAct } from "./vehicle/car-act";
+import { crewDoors } from "./police-crew";
 
 /*
  * Tessen's calls and its units on them in a save (ADR-0116 stage 5b, v59, G-1211). A unit is saved
@@ -14,13 +17,19 @@ import { placeEntity } from "./vehicle/world-car";
  * found (the line and the speeds; a load does not look for it again, the patrols' places having moved
  * on), its driver's controls, its car's body as one of hers is saved (`saved-cars.ts`) and the keys of
  * its crew out of it (`security:<n>@<since>`, G-202), who are the heat's reinforcements and are saved
- * with them. The patrols on their beats are left out: their timetable is the seed's and the clock's
+ * with them, and (v60, stage 5b2) its crew in the clips at its doors. The patrols on their beats are left out: their timetable is the seed's and the clock's
  * (`police-patrol.ts`), and a beat a unit is out from stays off the street (`onCall`).
  */
 
 type Car = Entity & { car: CarState };
 
 const callOf = (c: PoliceCall): PoliceCall => ({ at: { x: c.at.x, y: c.at.y, z: c.at.z }, kind: c.kind, seconds: c.seconds });
+
+/** A crew member at its door: who, which door, the clip and its time, and the spot it still steps onto before it (getting in). */
+const actSnapshot = (a: CrewAct): PoliceCrewActSnapshot => {
+  const to = a.act.walk?.[0];
+  return { key: a.key, right: a.right, kind: a.act.kind, t: a.act.t, ...(to ? { walk: [to.x, to.z] as const } : {}) };
+};
 
 const unitSnapshot = (world: World<Entity>, u: PoliceUnit): PoliceUnitSnapshot => {
   const body = world.with("car").entities.find((e) => e.id === u.id) as Car | undefined;
@@ -39,6 +48,7 @@ const unitSnapshot = (world: World<Entity>, u: PoliceUnit): PoliceUnitSnapshot =
     input: { ...u.input },
     ...(body ? { car: carSnapshotOf(body) } : {}),
     ...(u.crew.length > 0 ? { crew: [...u.crew] } : {}),
+    ...(u.acts.length > 0 ? { acts: u.acts.map(actSnapshot) } : {}),
   };
 };
 
@@ -68,12 +78,15 @@ const restoreUnit = (world: World<Entity>, s: PoliceUnitSnapshot): PoliceUnit =>
     blocked: s.blocked,
     input: { ...s.input },
     crew: [...(s.crew ?? [])],
+    acts: (s.acts ?? []).map((a) => ({ key: a.key, right: a.right, act: { ...startAct(a.kind, 0, a.walk ? [{ x: a.walk[0], z: a.walk[1] }] : undefined), t: a.t } })),
   };
   if (!s.car) return u;
   const car = carOf(s.car);
   const at = { x: s.car.pos.x, y: s.car.pos.y, z: s.car.pos.z };
   const e = world.add({ id: u.id, position: at, prevPosition: at, yaw: 0, prevYaw: 0, pitch: 0, velocity: { ...s.car.vel }, view: { kind: "vehicle", model: s.car.model, tint: s.car.tint }, car, police: u }) as Car;
   placeEntity(e, car);
+  // Its doors as its crew's clips have them (stage 5b2): a door is not saved (`CarState.door`), and a loaded car's would rise in the clip's middle.
+  [car.door, car.doorR] = crewDoors(u);
   e.prevPosition = { ...e.position };
   e.prevYaw = e.yaw;
   return u;
