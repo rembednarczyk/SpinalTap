@@ -7,7 +7,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { outcomeOf, proofOf, type MutationRow, type Outcome, type Proof } from "./outcome.ts";
+import { outcomeOf, proofOf, resultText, type MutationRow, type Outcome, type Proof } from "./outcome.ts";
 import { applyMutation, type Spec } from "./spec.ts";
 
 /** A clean copy of the commit, never the caller's checkout. */
@@ -102,7 +102,7 @@ export interface MutationRun {
   readonly stopped: string | null;
 }
 
-const why = (o: Outcome): string => `${o.result}${o.note ? ` (${o.note})` : ""}${o.failed[0] ? `: ${o.failed[0]}` : ""}`;
+const why = (o: Outcome): string => `${resultText(o)}${o.note ? ` (${o.note})` : ""}${o.failed[0] ? `: ${o.failed[0]}` : ""}`;
 
 /** Every mutation of the spec, each on its own fresh copy; the rows in the spec's order. */
 export const runMutations = async (spec: Spec, ports: Ports, o: MutateOptions): Promise<MutationRun> => {
