@@ -95,14 +95,17 @@ export interface Options {
   /** Seconds `--wait` waits at most; under the 10 minutes of one call of an agent's shell. */
   readonly timeout: number;
   readonly keepDist: boolean;
+  /** `--pelne`: the full suites of the packages (`test:rerun`) too; by default they run in CI only (ADR-0122 P20). */
+  readonly full: boolean;
 }
 
 export const WAIT_DEFAULT_S = 540;
 
 export const USAGE = [
-  "użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--out <katalog>] [--keep-dist] [--bg]",
+  "użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <katalog>] [--keep-dist] [--bg]",
   "        pnpm gates --wait <katalog> [--timeout <s>]",
   `bramki: ${GATES.join(", ")}`,
+  "test:rerun (pełne testy pakietów) idzie w CI; lokalnie tylko z --pelne albo --only test:rerun",
 ].join("\n");
 
 const list = (v: string): string[] =>
@@ -128,6 +131,7 @@ export const parseArgs = (argv: readonly string[]): Options => {
   let timeout = WAIT_DEFAULT_S;
   let bg = false;
   let keepDist = false;
+  let full = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     const value = (): string => {
@@ -143,18 +147,27 @@ export const parseArgs = (argv: readonly string[]): Options => {
     else if (a === "--timeout") timeout = Number(value());
     else if (a === "--bg") bg = true;
     else if (a === "--keep-dist") keepDist = true;
+    else if (a === "--pelne") full = true;
     else throw new Error(`nieznana opcja: ${a}`);
   }
   if (!(timeout > 0)) throw new Error("--timeout: liczba sekund większa od 0");
   if (only && skip.length > 0) throw new Error("--only albo --skip, nie oba");
   if (wait && bg) throw new Error("--wait albo --bg, nie oba");
-  return { pkgs, only, skip, out, bg, wait, timeout, keepDist };
+  return { pkgs, only, skip, out, bg, wait, timeout, keepDist, full };
 };
 
-/** Why a gate does not run (null: it runs). */
-export const skipReason = (g: GateName, o: Pick<Options, "only" | "skip">, pkgs: readonly string[]): string | null => {
+/** The note of `test:rerun` left to CI (`report.ts` shows it as it is). */
+export const IN_CI = "pominięte (CI), lokalnie --pelne";
+
+/**
+ * Why a gate does not run (null: it runs). `test:rerun` runs with `--pelne` or when `--only` names
+ * it; else the full suites of the packages are CI's (ADR-0122 P20: the full `sim` was 4 local runs
+ * and 79 min of 237).
+ */
+export const skipReason = (g: GateName, o: Pick<Options, "only" | "skip" | "full">, pkgs: readonly string[]): string | null => {
   if (o.only && !o.only.includes(g)) return "poza --only";
   if (o.skip.includes(g)) return "--skip";
+  if (g === "test:rerun" && !o.full && !o.only) return IN_CI;
   if (g === "test:rerun" && pkgs.length === 0) return "brak pakietów (--pkgs)";
   return null;
 };

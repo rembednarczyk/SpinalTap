@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Atrapa `gh api` dla testu tools/orkiestracja: zapisuje każde wywołanie do $GH_STUB/log (JSON w linii)
 # i odpowiada plikiem $GH_STUB/<klucz>.json przepuszczonym przez `jq -r <--jq>`, jak robi to gh.
-# Klucze: list (GET pulls?head=), create (POST pulls), pr (GET pulls/<n>), checks (check-runs), merge (PUT merge).
-# Plik $GH_STUB/<klucz>.fail: wywołanie pada z kodem 1.
+# Klucze: list (GET pulls?head=), open (GET pulls?state=open), create (POST pulls), pr (GET pulls/<n>),
+# checks (check-runs), merge (PUT merge), logs (GET actions/jobs/<id>/logs, plik logs-<id>.txt bez --jq).
+# Plik $GH_STUB/<klucz>.fail: wywołanie pada z kodem 1. Odpowiedź szczegółowa przed ogólną: pr-<n>.json,
+# dla check-runs strona 1 z checks-<sha>.json, checks.poll<k>.json (k-te odpytanie, licznik w checks.polls)
+# albo checks.json; strona p > 1 z checks.page<p>.json, bez niego pusta lista.
 set -euo pipefail
 orig=("$@")
 [ "${1:-}" = api ] || { echo "atrapa gh: tylko gh api (dostała: $*)" >&2; exit 1; }
@@ -26,6 +29,8 @@ done
 printf '%s\0' "${orig[@]}" | jq -Rsc --arg m "$method" --arg ep "$ep" '{m: $m, ep: $ep, a: (split("\u0000") | .[:-1])}' >>"$GH_STUB/log"
 case "$method $ep" in
   "GET "*/pulls\?head=*) key=list ;;
+  "GET "*/pulls\?state=open*) key=open ;;
+  "GET "*/actions/jobs/*/logs) key=logs ;;
   "POST "*/pulls) key=create ;;
   "GET "*/pulls/[0-9]*) key=pr ;;
   "GET "*/check-runs*) key=checks ;;
@@ -34,6 +39,28 @@ case "$method $ep" in
 esac
 [ ! -e "$GH_STUB/$key.fail" ] || { echo "atrapa gh: $key pada" >&2; exit 1; }
 json="$GH_STUB/$key.json"
+case "$key" in
+  logs)
+    id=${ep%/logs}; id=${id##*/}
+    [ -e "$GH_STUB/logs-$id.txt" ] || { echo "atrapa gh: brak logu $id" >&2; exit 1; }
+    cat "$GH_STUB/logs-$id.txt"
+    exit 0 ;;
+  pr) [ ! -e "$GH_STUB/pr-${ep##*/}.json" ] || json="$GH_STUB/pr-${ep##*/}.json" ;;
+  checks)
+    page=1
+    [[ "$ep" =~ [?\&]page=([0-9]+) ]] && page=${BASH_REMATCH[1]}
+    sha=${ep%/check-runs*}; sha=${sha##*/}
+    if [ "$page" -gt 1 ]; then
+      json="$GH_STUB/checks.page$page.json"
+      [ -e "$json" ] || { echo '{"check_runs":[]}' | jq -r "$expr"; exit 0; }
+    else
+      k=$(($(cat "$GH_STUB/checks.polls" 2>/dev/null || echo 0) + 1))
+      echo "$k" >"$GH_STUB/checks.polls"
+      if [ -e "$GH_STUB/checks-$sha.json" ]; then json="$GH_STUB/checks-$sha.json"
+      elif [ -e "$GH_STUB/checks.poll$k.json" ]; then json="$GH_STUB/checks.poll$k.json"
+      fi
+    fi ;;
+esac
 [ -e "$json" ] || [ "$key" != list ] || echo '[]' >"$json"
 [ -e "$json" ] || { echo "atrapa gh: brak $json" >&2; exit 1; }
 if [ -n "$expr" ]; then jq -r "$expr" <"$json"; else cat "$json"; fi

@@ -1,0 +1,76 @@
+{
+ "opis": "G-1267 (rundy 1 i 2): pełzanie auta z kierowcą osadzonego podwoziem bez miejsca do obrotu (righting.ts crawls, CRAWL; step.ts crawlsAlong; body-ground.ts freed). Każda mutacja ma dać czerwień testu przyjęcia. Wyjątek: bez strażnika nadwozia (overturned) testy przechodzą, widzi to tylko sonda 18 przebiegów (r1: mediana podłogi 2,2 -> 2,9 cm, utknięte 4 -> 5 na polu 1,2 m).",
+ "testy": [
+  "packages/sim/test/vehicle-stuck-field.test.ts",
+  "packages/sim/test/vehicle-high-centred.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "bez pełzania",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "  const along = driven ? crawlsAlong(car, pedals.throttle) : null;",
+   "zamiana": "  const along = driven && false ? crawlsAlong(car, pedals.throttle) : null;"
+  },
+  {
+   "nazwa": "CRAWL 1",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "const CRAWL = 0.7;",
+   "zamiana": "const CRAWL = 1;"
+  },
+  {
+   "nazwa": "bez progu prędkości",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "  Math.hypot(car.vel.x, car.vel.z) < CRAWL &&\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "bez poddania się",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "  gaveUp(car) &&\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "bez pedału",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "throttle > PRESSED.pedal && crawls(car, true)",
+   "zamiana": "crawls(car, true)"
+  },
+  {
+   "nazwa": "na boku i na dachu też",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "  toWorld(car.q, UP).y >= UPRIGHT &&\n  Math.hypot(car.vel.x, car.vel.z) < CRAWL &&\n",
+   "zamiana": "  Math.hypot(car.vel.x, car.vel.z) < CRAWL &&\n"
+  },
+  {
+   "nazwa": "bez nadwozia niosącego ciężar",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "  Math.hypot(car.vel.x, car.vel.z) < CRAWL &&\n  overturned(car);",
+   "zamiana": "  Math.hypot(car.vel.x, car.vel.z) < CRAWL;",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "bez warunku ręcznego",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "  !car.controls.handbrake &&\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "bez tarcia przeciw spadkowi",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "  return k > 0 ? sub(slide, scale(way, k)) : slide;",
+   "zamiana": "  return k > 0 ? v3(0, 0, 0) : v3(0, 0, 0);"
+  },
+  {
+   "nazwa": "bez tarcia także pod prąd napędu",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "  return k > 0 ? sub(slide, scale(way, k)) : slide;",
+   "zamiana": "  return sub(slide, scale(way, k));"
+  },
+  {
+   "nazwa": "slides z w.load sprzed podkroku",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "  const forces = [...suspensionForces(car, spec, ground, dt)];\n  const along = driven ? crawlsAlong(car, pedals.throttle) : null;",
+   "zamiana": "  const along = driven ? crawlsAlong(car, pedals.throttle) : null;\n  const forces = [...suspensionForces(car, spec, ground, dt)];"
+  }
+ ]
+}
