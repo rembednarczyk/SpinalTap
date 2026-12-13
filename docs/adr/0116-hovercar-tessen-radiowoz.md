@@ -172,6 +172,8 @@ Po przyjęciu ten punkt trafia jako dopisek do ADR-0029, a etap 8 ADR-0091 dosta
   - w aucie sportowym (230–310 km/h) gracz ucieka na prostych przed radiowozem (190–220 km/h, pytanie 9), a radiowóz dogania w ciasnych zakrętach, bo obraca się w miejscu;
   - cele do pomiaru: poziom 1 zgubiony autem w ≤ 60 s od startu na prostej, poziom 3 w 90–240 s, poziom 2 pieszo z kryjówką w ≤ 90 s.
 
+- **Wsparcie pojazdem (decyzja użytkownika 13.12, `docs/decyzje.md`):** strzał przy radiowozie nie przywołuje nowego pieszego Tessen. Akcję zaczyna załoga tego radiowozu: wysiada, walczy i wzywa wsparcie. Każde wsparcie Tessen przyjeżdża pojazdem (radiowozy pościgu według poziomu), a pobliski patrol pieszy dołącza pieszo (dzisiejsze `sendSecurity`). Pieszy Tessen z wejść ochrony (ADR-0029) zostaje tylko tam, gdzie radiowóz nie dojedzie, do czasu wdrożenia dojazdu radiowozem do najbliższego pasa z marszem załogi (6b2), także przy W-3.
+
 ### 6. Przejęcie radiowozu
 - **Kiedy:** pusty radiowóz, czyli załoga wysiadła albo zginęła, a radiowóz stoi wolniej niż 6 m/s w zasięgu 2,4 m. Podpowiedź `prompt.car.takePolice` („Take the patrol car” / „Przejmij radiowóz”). Bez wybijania szyby: radiowóz jest otwarty, a drzwi kierowcy otwierają się w górę jak w aucie sportowym (ADR-0097, drzwi nożycowe), więc klipy wsiadania zostają. Radiowozu z załogą w środku nie da się przejąć: załoga wysiada i walczy (pytanie 5).
 - **Miejsce (etap 3):** najbliższy parking z OSM przy W-3, czyli McDonald's przy Turystycznej 1A (w1561106061). Do bramy pojazdów W-3 nie prowadzi żadna droga, ani w OSM, ani w grze. Radiowóz stojący na stałe na jezdni zablokowałby pas, bo ruch nie wymija aut z fizyką.
@@ -251,6 +253,14 @@ Kolejność z briefu zmieniona w jednym miejscu: przejęcie idzie przed patrol. 
 7. **Bystrzyca.** Radiowóz unosi się nad wodą z mniejszą przyczepnością, a NPC nie planują tras przez wodę, czy woda działa jak ściana? Rekomendacja: unosi się. Repulsory pchają od każdej powierzchni, a zjazd do rzeki i tak jest rzadki.
 8. **Barwy.** Granat Tessenu z czerwonym LED i belką czerwono-cyjanową, czy biało-granatowe jak polska policja albo NCPD? Rekomendacja: granat Tessenu. To korporacyjna policja, a jej kolory już są w grze.
 9. **Osiągi wobec auta gracza.** Radiowóz 190–220 km/h, wolniejszy od auta sportowego (230–310 km/h), ale zwrotniejszy, czy równie szybki? Rekomendacja: wolniejszy. Ucieczka autem na prostej daje grze sens, a zakręty i blokady wyrównują pościg.
+
+## Złoty hash (decyzja użytkownika 13.12)
+Dla całego tego ADR (etapy 6b, 6b2, 6c, 7 i `securityAt`) zmianę złotego hasha `sim/test/determinism` i skrótów testów policji zatwierdza orkiestrator, gdy:
+- weryfikator przyjął zmianę;
+- commit podaje regułę, która zmienia hash;
+- nową wartość wpisuje się ręcznie (`vitest -u`).
+
+Autor podaje nową wartość z przyczyną, a wpisuje ją orkiestrator.
 
 ## Konsekwencje
 - Nowa wartość `VehicleModel` wymaga wpisów wszędzie, gdzie jest `Record<VehicleModel, …>` (`VEHICLE_SIZE`, `VEHICLE_VARIANTS`, walidacja zapisu). TypeScript je wskaże.
