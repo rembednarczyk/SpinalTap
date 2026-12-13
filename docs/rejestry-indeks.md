@@ -5,9 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (2):
+Glitche w naprawie i w PR (3):
 - G-1266 · S4 · w naprawie · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
 - G-1278 · S4 · w PR · engine · LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową…
+- G-1291 · S4 · w PR · app (packages/app/test) · Fixture tile-registry pada pod jsdom
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
@@ -555,7 +556,7 @@ Decyzje z 7 dni do 13.12 (33):
 - G-1288 · S4 · odłożone · sim (packages/sim/src/world/vehicle/tyr… · Koło i nadwozie przy poślizgu łączonym nie wymieniają jednego impulsu: obrót z…
 - G-1289 · S4 · odłożone · sim (packages/sim/src/world/vehicle/rig… · Auto cofające pod strome zbocze wpada w pętlę obrotów na koła
 - G-1290 · S4 · odłożone · sim (packages/sim/src/world/vehicle/rig… · Kilka obrotów na koła z rzędu na grzbiecie wzdłuż auta i przy ścianie
-- G-1291 · S4 · zgłoszone · app (packages/app/test) · Fixture tile-registry pada pod jsdom
+- G-1291 · S4 · w PR · app (packages/app/test) · Fixture tile-registry pada pod jsdom
 - G-1292 · S4 · zgłoszone · sim (packages/sim/src/world/contract-pl… · targetPresence w planie kontraktu gubi warunek any
 - G-1293 · S4 · zgłoszone · sim (packages/sim/test) · stream-catalog-lazy nie przełącza obecności z warunkiem any
 - G-1294 · S3 · zgłoszone · packages/sim · police-crew: goalOf zmienia pasażerowi drzwi, więc wsiadający przechodzi na dru…
