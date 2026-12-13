@@ -18,10 +18,10 @@ plik równa się wynikowi `pnpm mapa:index`. Indeksu nie edytuj ręcznie.
 ## Obiekty
 
 - [bottomOut](bottom-out.md) - koło za odbojem jako sztywny kontakt z nadkolem - przesunięcie samej pozycji, oś po osi, para kół naraz (verified, 3b947624, 2026-12-12)
-- [CarGround i highestIn](car-ground.md) - grunt auta jako pole wysokości widziane z wysokości from, z granicą highestIn (E1 ADR-0120) (verified, c2f8ea83, 2026-12-12)
+- [CarGround i highestIn](car-ground.md) - grunt auta jako pole wysokości widziane z wysokości from, z granicą highestIn (E1 ADR-0120) (verified, 14fc9e92, 2026-12-13)
 - [Rodziny pnpm car:probe](car-probe.md) - sondy fizyki aut jako polecenie - dip, ditch, hump, mirror, save, field, ledge, roof, HEAD wobec refu (verified, 59855c0b, 2026-12-12)
-- [groundContacts](ground-contacts.md) - kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie (verified, 565f67ad, 2026-12-13)
-- [meeting, poziomy podłogi i dachu](meeting.md) - które punkty bryły nadwozia pytają grunt w podkroku; siatka poziomu i przejście z highestIn (E1) (verified, 3fff3c7f, 2026-12-12)
+- [groundContacts](ground-contacts.md) - kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie (verified, 14fc9e92, 2026-12-13)
+- [meeting, poziomy podłogi i dachu](meeting.md) - które punkty bryły nadwozia pytają grunt w podkroku; siatka poziomu i przejście z highestIn (E1) (verified, 14fc9e92, 2026-12-13)
 - [Obrót na koła (highCentred, bodyUnder, floorUnder)](obrot-na-kola.md) - kiedy auto nie stoi na kołach i jak obrót sprawdza pozy - nadwozie na krawędzi i miary głębokości bryły w gruncie (verified, 565f67ad, 2026-12-13)
 - [pushOut](push-out.md) - miękkie wypchnięcie grupy punktów nadwozia z gruntu - pseudo-impulsy pozycji, potem impulsy prędkości z odbiciem (verified, d7281fcc, 2026-12-12)
 - [solve i block](solve-block.md) - najmniejsze impulsy jednego punktu albo pary (LCP 2x2, blok Box2D) dla nadwozia, tarcia i odboju (verified, 3b947624, 2026-12-12)
@@ -39,7 +39,7 @@ plik równa się wynikowi `pnpm mapa:index`. Indeksu nie edytuj ręcznie.
 - `packages/sim/src/world/ground.ts`: [CarGround i highestIn](car-ground.md)
 - `packages/sim/src/world/vehicle/body-ground.ts`: [groundContacts](ground-contacts.md), [meeting, poziomy podłogi i dachu](meeting.md), [Obrót na koła (highCentred, bodyUnder, floorUnder)](obrot-na-kola.md)
 - `packages/sim/src/world/vehicle/body.ts`: [Podkrok driveCar](drive-car.md), [meeting, poziomy podłogi i dachu](meeting.md), [solve i block](solve-block.md)
-- `packages/sim/src/world/vehicle/car-ground.ts`: [CarGround i highestIn](car-ground.md)
+- `packages/sim/src/world/vehicle/car-ground.ts`: [CarGround i highestIn](car-ground.md), [groundContacts](ground-contacts.md)
 - `packages/sim/src/world/vehicle/contact.ts`: [groundContacts](ground-contacts.md), [pushOut](push-out.md), [solve i block](solve-block.md)
 - `packages/sim/src/world/vehicle/drive-mode.ts`: [Podkrok driveCar](drive-car.md)
 - `packages/sim/src/world/vehicle/drivetrain.ts`: [Podkrok driveCar](drive-car.md)
