@@ -4,26 +4,27 @@
  * as one command. The same probe (`car-probe.ts`) runs the cases of each family in the current checkout (`HEAD`,
  * uncommitted changes included) and in the ref (a detached worktree under `--work`, removed after), each through its
  * own Vitest on `--threads` workers; then per family a short table ref | tree and the cases that changed
- * (`compare.ts`), the whole rows in `--out`. A committed tree's rows (the ref's, a clean HEAD's) are kept in
- * `<work>/cache/car-probe` per family, as `reach:equal` keeps its runs. Against a ref the output opens with the verdict
+ * (`compare.ts`), the whole rows in `--out`. Each tree's rows are kept per family in the shared memory of results
+ * (`tools/seki-cache`, ADR-0122 P22: the key is the tree of the code, not the commit, so a docs commit on main hits it;
+ * HEAD's with its uncommitted changes), `--bez-pamieci` (or `--no-cache`) works them out again; a ref's rows read back
+ * print `baza: z pamięci <key>`. Against a ref the output opens with the verdict
  * over all the families (`verdict.ts`, ADR-0122 P2), REGRESJA where the tree is worse; `--out <dir>` keeps the JSON and
  * the text (`car-probe.json`, `car-probe.txt`), `--out <file.json>` the JSON alone.
  */
-import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { spawnSync } from "node:child_process";
+import { CODE_PATHS, type CacheSpec, cacheGet, cacheKey, cachePut, toolVersion, treeOf, workTreeOf } from "../../seki-cache/src/cache.ts";
 import { type Checkout, closeCheckout, openCheckout, repoRoot, run, tail, withCleanup } from "../../shots/src/checkout.ts";
-import { pruneShotsCache } from "../../shots/src/shots-cache.ts";
 import { type ShardRows, mergeShards } from "./car-probe.ts";
 import { aloneReport, compareFamily, familyReport } from "./compare.ts";
 import { FAMILIES, familiesOf } from "./families/index.ts";
 import type { Row } from "./family.ts";
 import { outFiles, verdict, verdictReport } from "./verdict.ts";
 
-const USAGE = "usage: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|field64|all>[,…] [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <dir | file.json>] [--list 20] [--no-cache]";
+const USAGE = "usage: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|field64|all>[,…] [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <dir | file.json>] [--list 20] [--bez-pamieci]";
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
   options: {
@@ -35,6 +36,7 @@ const { values: opt, positionals } = parseArgs({
     out: { type: "string" },
     list: { type: "string" },
     "no-cache": { type: "boolean" },
+    "bez-pamieci": { type: "boolean" },
   },
 });
 if (positionals.length > 1) {
@@ -50,25 +52,13 @@ if (!Number.isInteger(threads) || threads < 1 || !Number.isInteger(limit) || lim
 const root = repoRoot();
 const work = resolve(opt.work ?? process.env.CAR_PROBE_WORK ?? join(tmpdir(), "car-probe-work"));
 const scratch = join(work, `car-probe-${process.pid}`);
-const cacheDir = join(work, "cache", "car-probe");
 const SRC = join(root, "tools/car-probes/src");
 const PROBE = join(SRC, "car-probe.ts");
-
-/** A hash of the probe's sources (every file under `src`): a cached run of other sources is not used. */
-const sourcesHash = (): string => {
-  const h = createHash("sha1");
-  const walk = (dir: string): void => {
-    for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      const p = join(dir, e.name);
-      if (e.isDirectory()) walk(p);
-      else h.update(e.name).update(readFileSync(p)).update("\0");
-    }
-  };
-  walk(SRC);
-  return h.digest("hex").slice(0, 12);
-};
-const SOURCES = sourcesHash();
-const cacheFile = (sha: string, family: string): string => join(cacheDir, `${sha.slice(0, 12)}-${family}${quick ? "-quick" : ""}-${SOURCES}.json`);
+/** The probe's sources (every file under `src`): rows of another version are not read back. */
+const VERSION = toolVersion([SRC]);
+const noCache = opt["bez-pamieci"] === true || opt["no-cache"] === true;
+const cacheOf = (tree: string | null, family: string): CacheSpec => ({ tool: "car-probe", tree, version: VERSION, args: { family, quick }, off: noCache });
+const cacheKeyOf = (tree: string | null, family: string): string => cacheKey(cacheOf(tree, family)).slice(0, 8);
 
 /** Runs the families in checkout `c` through its own Vitest, one test file a shard; their rows. */
 const probe = (c: Checkout, tag: string, names: readonly string[]): Record<string, Row[]> => {
@@ -97,32 +87,36 @@ const shaOf = (refName: string): string | null => {
   return r.status === 0 ? r.stdout.trim() : null;
 };
 
-/** The rows of `refName`: each family from the cache, else probed in its checkout (a committed tree's cached). */
-const resultOf = (refName: string, tag: string, opened: Checkout[]): { rows: Record<string, Row[]>; name: string } => {
+/**
+ * The rows of `refName`: each family from the memory (`tools/seki-cache`, keyed by the tree of the code: HEAD's with
+ * its uncommitted changes), else probed in its checkout and remembered; `memory` names the families read back.
+ */
+const resultOf = (refName: string, tag: string, opened: Checkout[]): { rows: Record<string, Row[]>; name: string; memory: string[] } => {
   const sha = shaOf(refName);
   if (sha === null) throw new Error(`${refName}: not a commit`);
   const dirty = refName === "HEAD" && spawnSync("git", ["status", "--porcelain", "--", "packages"], { cwd: root, encoding: "utf8" }).stdout.trim() !== "";
   const name = `${refName === "HEAD" ? "HEAD" : refName} ${sha.slice(0, 8)}${dirty ? "+zmiany" : ""}`;
+  const tree = refName === "HEAD" ? workTreeOf(root, CODE_PATHS) : treeOf(root, refName, CODE_PATHS);
   const rows: Record<string, Row[]> = {};
+  const memory: string[] = [];
   const todo: string[] = [];
   for (const f of families) {
-    const file = cacheFile(sha, f);
-    if (!dirty && !opt["no-cache"] && existsSync(file)) rows[f] = JSON.parse(readFileSync(file, "utf8")) as Row[];
-    else todo.push(f);
+    const got = cacheGet<Row[]>(cacheOf(tree, f), Array.isArray);
+    if (got) {
+      rows[f] = got;
+      memory.push(`${cacheKeyOf(tree, f)} (${f})`);
+    } else todo.push(f);
   }
-  if (todo.length < families.length) console.error(`car:probe: ${name}: ${families.filter((f) => !todo.includes(f)).join(",")} z pamięci ${cacheDir}`);
-  if (todo.length === 0) return { rows, name };
+  if (memory.length) console.error(`car:probe: ${name}: z pamięci ${memory.join(", ")}`);
+  if (todo.length === 0) return { rows, name, memory };
   const c = openCheckout(root, refName, work, `car-${tag}`, join(scratch, `${tag}-checkout.log`));
   opened.push(c);
   const got = probe(c, tag, todo);
   for (const f of todo) {
     rows[f] = got[f]!;
-    if (dirty) continue;
-    mkdirSync(cacheDir, { recursive: true });
-    writeFileSync(cacheFile(sha, f), JSON.stringify(got[f]));
+    cachePut(cacheOf(tree, f), got[f]);
   }
-  pruneShotsCache(cacheDir, 40);
-  return { rows, name };
+  return { rows, name, memory };
 };
 
 const main = async (): Promise<number> => {
@@ -136,6 +130,7 @@ const main = async (): Promise<number> => {
   const [head, base] = await withCleanup(close, () => [resultOf("HEAD", "head", opened), ref ? resultOf(ref, "ref", opened) : null] as const);
   const secs = ((Date.now() - t0) / 1000).toFixed(0);
   const lines = [`car:probe: ${base ? `${head.name} wobec ${base.name}` : head.name}; ${families.join(",")}${quick ? " (--quick)" : ""}, ${threads} wątki, ${secs} s`];
+  if (base?.memory.length) lines.push(`baza: z pamięci ${base.memory.join(", ")}`);
   const report: Record<string, unknown> = {};
   const verdictLines = base ? verdict(families, FAMILIES, base.rows, head.rows) : [];
   if (base) lines.push(...verdictReport(verdictLines, [base.name.split(" ")[0]!, "HEAD"]));
@@ -155,7 +150,7 @@ const main = async (): Promise<number> => {
     const o = outFiles(resolve(opt.out));
     if (o.dir) mkdirSync(o.dir, { recursive: true });
     const regressions = verdictLines.filter((l) => l.flag === "REGRESJA");
-    writeFileSync(o.json, `${JSON.stringify({ head: head.name, ref: base?.name ?? null, quick, verdict: verdictLines, regressions, families: report })}\n`);
+    writeFileSync(o.json, `${JSON.stringify({ head: head.name, ref: base?.name ?? null, quick, baseFromMemory: base?.memory ?? [], verdict: verdictLines, regressions, families: report })}\n`);
     if (o.table) writeFileSync(o.table, `${text}\n`);
     console.error(`car:probe: wynik w ${o.dir ?? o.json}`);
   }

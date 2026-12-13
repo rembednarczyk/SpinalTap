@@ -5,7 +5,7 @@ Decyzja użytkownika z 12.12 (`docs/decyzje.md`, „Przeglądy i dokumentacja ta
 ## `pnpm reach:equal <ref>`
 
 ```
-pnpm reach:equal <ref> [--points START,QUAY,2300:100] [--steps 900] [--cell 7.3] [--work <dir>] [--out <plik.json>] [--no-cache]
+pnpm reach:equal <ref> [--points START,QUAY,2300:100] [--steps 900] [--cell 7.3] [--work <dir>] [--out <plik.json>] [--bez-pamieci]
 ```
 
 Sprawdza, czy gra per chunk jest równa refowi co do bitu. Ta sama sonda (`src/reach-probe.ts`) czyta bieżące drzewo (`HEAD` z niezacommitowanymi zmianami) i ref. Ref trafia do odłączonego worktree w `--work`, z `pnpm install --frozen-lockfile --prefer-offline`, i jest usuwany po pomiarze. Każde drzewo czyta własny Vitest, z własnymi kaflami i modułami.
@@ -28,7 +28,7 @@ HEAD db9b53d2+zmiany wobec origin/main 6b4e0174:
 - świat START, po setup: id 262580167: … "x":306.2 … | … "x":306.5 …
 ```
 
-Wynik zatwierdzonego drzewa (refu i czystego `HEAD`, bez zmian w `packages/`) trafia do pamięci `<work>/cache/reach-equal`. Kluczem jest commit, źródła sondy i opcje. Kolejna runda z tym samym `--work` czyta go zamiast liczyć, tak jak `shots:compare` czyta zrzuty. Pamięć trzyma 4 najnowsze wpisy, po ok. 15 MB każdy. Czas na wolnej maszynie: ok. 20 s na drzewo, ok. 45 s razem z worktree refu.
+Wynik każdego drzewa (`HEAD` z niezacommitowanymi zmianami) trafia do wspólnej pamięci wyników (`tools/seki-cache`, ADR-0122 P22). Kluczem jest drzewo kodu (nie commit), źródła sondy i opcje. Kolejna runda wobec tego samego kodu czyta go zamiast liczyć (`baza: z pamięci <klucz>`, także w `lublin:pomiary`); `--bez-pamieci` liczy od nowa. Wpis ma ok. 15 MB, pamięć trzyma do `$SEKI_CACHE_MB` (500 MB). Czas na wolnej maszynie: ok. 20 s na drzewo, ok. 45 s razem z worktree refu.
 
 Wzorzec: test charakteryzacyjny, czyli złoty wzorzec (golden master; M. Feathers, „Working Effectively with Legacy Code”), w wersji różnicowej (differential testing; W. McKeeman, 1998). Wzorcem nie jest plik w repozytorium, tylko przebieg tej samej sondy na refie. Dzięki temu po zmianie danych nie ma czego przepisywać, ale sonda niczego nie mówi bez refu.
 

@@ -1,5 +1,5 @@
 /**
- * `pnpm hashes:check [--write [--bare]] [--out FILE]`: after merging main into a branch, the
+ * `pnpm hashes:check [--write [--bare]] [--out FILE] [--bez-pamieci]`: after merging main into a branch, the
  * expected values of the golden tests worked out again (the ground cut's `CUT_BEFORE`,
  * `map-ground-golden`, `determinism`). Each test file runs once as a copy beside it with every
  * `expect` soft (`values.ts`), so one run shows every assertion that fails; the tests themselves
@@ -8,12 +8,15 @@
  * same (`--bare` also where the assertion has no numbers), refuses the rest with the difference, and runs the tests again. The
  * determinism and ground hashes are never written (`BY_HAND`, decision of 16.11, ADR-0088): each
  * is laid on a test floor of its own and changes only with a rule, by hand (`vitest -u`). Exit 0 when nothing fails (after the writing), 1 otherwise.
+ * The rows of a code tree checked before (the checkout with its uncommitted files, `tools/seki-cache`, ADR-0122 P22)
+ * come from the memory of results, marked `[baza: z pamięci <key>]` on the first line; `--bez-pamieci` runs the tests.
  */
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
+import { CODE_PATHS, hitLine, rememberAsync, toolVersion, workTreeOf } from "../../seki-cache/src/cache.ts";
 import { repoRoot, withCleanup } from "../../shots/src/checkout.ts";
 import type { Failure, RunReport } from "./reporter.ts";
 import { type Comparison, compare, refusalOf, rewriteHash, softCopy } from "./values.ts";
@@ -21,7 +24,7 @@ import { type Comparison, compare, refusalOf, rewriteHash, softCopy } from "./va
 export const GOLDEN = ["packages/engine/test/ground-cut.test.ts", "packages/engine/test/map-ground-golden.test.ts", "packages/sim/test/determinism.test.ts"] as const;
 const COPY = ".hashes-check.test.ts";
 
-const { values: opt } = parseArgs({ options: { write: { type: "boolean" }, bare: { type: "boolean" }, out: { type: "string" } } });
+const { values: opt } = parseArgs({ options: { write: { type: "boolean" }, bare: { type: "boolean" }, out: { type: "string" }, "bez-pamieci": { type: "boolean" } } });
 const root = repoRoot();
 const copyOf = (file: string) => file.replace(/\.test\.ts$/, COPY);
 
@@ -94,9 +97,10 @@ const write = (rows: readonly Row[]): void => {
   }
 };
 
-const main = async (): Promise<number> => {
+/** The golden tests' failures in the checkout as it is: one soft run of the copies. */
+const checkRows = async (): Promise<Row[]> => {
   const copies = GOLDEN.map(copyOf);
-  const rows = await withCleanup(
+  return await withCleanup(
     () => copies.forEach((c) => rmSync(join(root, c), { force: true })),
     () => {
       GOLDEN.forEach((f, i) => writeFileSync(join(root, copies[i]!), softCopy(readFileSync(join(root, f), "utf8"))));
@@ -107,9 +111,18 @@ const main = async (): Promise<number> => {
       return report.failures.map(rowOf);
     },
   );
+};
+
+const main = async (): Promise<number> => {
+  // The same code tree checked before (a gate run again, a branch with no code of its own): its rows from the memory.
+  const tree = workTreeOf(root, [...CODE_PATHS, "tools/test-time"]);
+  const cache = { tool: "hashes-check", tree, version: toolVersion([join(root, "tools/hashes/src")]), args: GOLDEN, off: opt["bez-pamieci"] === true };
+  const got = await rememberAsync(cache, checkRows, Array.isArray);
+  const rows = got.value;
   if (opt.write) write(rows);
   const lines = rows.map(rowText);
-  console.log([`hashes:check: ${rows.length ? `${rows.length} asercji pada` : "wszystkie skróty zgodne"} (${GOLDEN.join(", ")})`, ...lines].join("\n"));
+  const memory = got.hit ? ` [${hitLine(got.key!)}]` : "";
+  console.log([`hashes:check: ${rows.length ? `${rows.length} asercji pada` : "wszystkie skróty zgodne"} (${GOLDEN.join(", ")})${memory}`, ...lines].join("\n"));
   let after: RunReport | null = null;
   if (rows.some((r) => r.written)) {
     after = runTests([...new Set(rows.filter((r) => r.written).map((r) => r.file))]);

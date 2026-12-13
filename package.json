@@ -67,6 +67,7 @@
     "oddaj": "bash tools/orkiestracja/oddaj.sh",
     "scal": "bash tools/orkiestracja/scal.sh",
     "car:probe": "node tools/car-probes/src/car-probe-cli.ts",
+    "seki-cache": "node tools/seki-cache/src/cli.ts",
     "mutate": "node tools/dowod/src/mutate.ts",
     "dowod": "node tools/dowod/src/dowod.ts"
   },
