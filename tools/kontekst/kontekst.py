@@ -224,7 +224,20 @@ def print_summary(rows, n):
         print('  w normie %d z %d%s' % (r['w_normie'], r['n'], '; flagi: ' + fl if fl else ''))
 
 
+HELP = """Sonda kontekstu agenta (ADR-0121 (e)): zwięzły raport z transkryptu agenta tej sesji.
+Użycie: pnpm kontekst <agentId | ścieżka .jsonl> [--katalog <dir>] [--agenci <dir>] [--json]
+        pnpm kontekst --ostatnie N [--katalog <dir>] [--json]
+Wejście: transkrypty subagents (--katalog, KONTEKST_KATALOG albo najnowszy w ~/.claude), budżety startu
+  z definicji agentów (.claude/agents); definicje i progi: tools/kontekst/README.md.
+Wyjście: tury, tokeny (także po wagach), start wobec budżetu, duże wyniki i flagi; --ostatnie N mediany
+  na typ agenta; --json to samo jako JSON.
+Kody: 0 gotowe, 2 brak transkryptu albo zły argument, 3 transkrypt bez tur z usage."""
+
+
 def main(argv=None):
+    if {'-h', '--help'} & set(sys.argv[1:] if argv is None else argv):
+        print(HELP)
+        return 0
     ap = argparse.ArgumentParser(description='Sonda kontekstu agenta (ADR-0121 (e)).')
     ap.add_argument('agent', nargs='?', help='identyfikator agenta albo ścieżka do agent-<id>.jsonl')
     ap.add_argument('--ostatnie', type=int, help='N ostatnich zakończonych agentów, mediany na typ')

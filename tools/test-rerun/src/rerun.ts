@@ -21,6 +21,17 @@ import { join, relative, resolve } from "node:path";
 import { repoRoot, run } from "../../shots/src/checkout.ts";
 import { classify, rerunCandidates, summary, type Classified, type Rerun } from "./classify.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Testy jednostkowe na obciążonej maszynie: pliki padłe tylko na limitach czasu biegną jeszcze raz same.
+Użycie: pnpm test:rerun <pakiet | ścieżka | filtr>... [-- <opcje vitest>]   np. pnpm test:rerun sim app
+Wejście: nazwa pakietu z packages/ albo tools/, ścieżka testu albo filtr Vitest; VITEST_MAX_WORKERS ogranicza workery.
+Wyjście: krótkie podsumowanie (asercje osobno); wyjście Vitest w --log-dir (domyślnie reports/test-rerun).
+Kody: 0 nic nie pada po powtórce, 1 asercja, błąd, limit czasu także w powtórce, 2 brak celów.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const argv = process.argv.slice(2);
 const dash = argv.indexOf("--");
 const targets = dash < 0 ? argv : argv.slice(0, dash);

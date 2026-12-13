@@ -20,6 +20,21 @@ import { agrees, mutationTable, resultText } from "./outcome.ts";
 import { runMutations } from "./runs.ts";
 import { parseSpec, type Spec } from "./spec.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
+Użycie: pnpm mutate <plik-mutacji.json> [--out <katalog>] [--only <nazwa,…>] [--ref HEAD] [--no-baseline] [--timeout 900] [--no-lock]
+Wejście: {"opis", "testy", "mutacje": [{"nazwa", "plik", "tekst", "zamiana", "testy", "oczekiwanie": "pada|przechodzi"}]}
+  (docs/agenci-kroki/dowod.md); mutacja bez testy bierze testy powiązane z plikiem (tools/test-related);
+  liczy commit --ref, niezatwierdzone zmiany nie wchodzą do kopii.
+Wyjście: najpierw przebieg bez mutacji (baza), potem tabela pada/przechodzi wobec oczekiwania;
+  mutate.json, mutate.txt i logi w --out (domyślnie reports/mutate). Checkout wołającego nietknięty.
+Kody: 0 każdy wiersz zgodny, 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza mutacja
+  bez wyniku testów (przerwanie z powodem).`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const fail = (lines: readonly string[]): void => {
   console.error(lines.join("\n"));
   process.exitCode = 2;

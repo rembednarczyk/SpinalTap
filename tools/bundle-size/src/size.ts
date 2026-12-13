@@ -18,6 +18,14 @@ import { gzipSync } from "node:zlib";
 import { type GroupSize, type SourceMapV3, UNMAPPED, sizeByGroup } from "./attribute.ts";
 import { GROUPS, groupOfPath, isSim } from "./groups.ts";
 
+// ADR-0122 P11: the help (`--help`, at the top of main).
+const HELP = `Paczka JS gry według obszarów źródeł, zminifikowana i gzip (ADR-0114 E0).
+Użycie: pnpm bundle:size [--dist <katalog z assets/*.js i .map>] [--out <raport.json>] [--keep]
+Wejście: bez --dist vite build --sourcemap do katalogu tymczasowego (ciężkie, przez seki-heavy;
+  --keep go zostawia); z --dist gotowy build ze źródłami map obok plików JS.
+Wyjście: linia na obszar i suma sim; --out ten sam wynik jako JSON.
+Kody: 0 gotowe, 1 błąd builda albo odczytu.`;
+
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const arg = (name: string): string | undefined => {
@@ -83,6 +91,10 @@ export const formatReport = (r: BundleReport): string[] => [
 ];
 
 const main = (): void => {
+  if (process.argv.includes("--help")) {
+    console.log(HELP);
+    process.exit(0);
+  }
   let dist = arg("--dist");
   const temp = dist === undefined;
   if (temp) {

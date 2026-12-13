@@ -24,6 +24,20 @@ import { FAMILIES, familiesOf } from "./families/index.ts";
 import type { Row } from "./family.ts";
 import { outFiles, verdict, verdictReport } from "./verdict.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Sondy fizyki auta (rodziny przypadków) na bieżącym drzewie i refie, z werdyktem REGRESJA (ADR-0122 P2).
+Użycie: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|field64|all>[,…] [--ref origin/main | --no-ref]
+  [--quick] [--threads 2] [--work <dir>] [--out <dir | plik.json>] [--list 20] [--bez-pamieci]
+Wejście: HEAD to bieżące drzewo ze zmianami, ref idzie do worktree w --work (usuwany); wiersze każdego drzewa
+  wracają ze wspólnej pamięci wyników (tools/seki-cache, klucz: drzewo kodu), --bez-pamieci liczy od nowa.
+Wyjście: werdykt wobec refu, na rodzinę tabela ref | drzewo i zmienione przypadki; --out <dir> daje
+  car-probe.json i car-probe.txt, --out <plik.json> sam JSON.
+Kody: 0 bez regresji, 1 regresja, 2 zły argument albo błąd sondy.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const USAGE = "usage: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|field64|all>[,…] [--ref origin/main | --no-ref] [--quick] [--threads 2] [--work <dir>] [--out <dir | file.json>] [--list 20] [--bez-pamieci]";
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,

@@ -13,6 +13,18 @@ import { dirtyIn, git, repoRoot, shaOf, underLock } from "./copies.ts";
 import { proofLines } from "./outcome.ts";
 import { runProof } from "./runs.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Dowód testu: testy na kopii commita ze zmianą, potem z plikami --files z bazy, werdykt (ADR-0122 P4).
+Użycie: pnpm dowod <test…> --files <ścieżki…> [--base origin/main] [--ref HEAD] [--out <katalog>] [--timeout 900] [--no-lock]
+Wejście: testy i pliki zmiany z commita --ref; plik, którego baza nie ma, znika w przebiegu bez zmiany.
+Wyjście: oba przebiegi i werdykt „dowód: pada bez zmiany, przechodzi z nią” albo dlaczego nie;
+  dowod.json, dowod.txt i logi w --out (domyślnie reports/dowod). Checkout wołającego nietknięty.
+Kody: 0 dowód jest, 1 dowodu nie ma, 2 zły argument (brak testu w commicie, --files bez różnicy).`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const fail = (lines: readonly string[]): void => {
   console.error(lines.join("\n"));
   process.exitCode = 2;

@@ -1,0 +1,10 @@
+{
+  "name": "@seki/adr",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One section of an ADR instead of the whole file (ADR-0122 P12): the headings with their lines, a section by its heading, a stage's table row and its sections.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}
