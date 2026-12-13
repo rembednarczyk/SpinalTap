@@ -100,4 +100,18 @@ describe("Tessen's units on calls through a save (ADR-0116 stage 5b, G-1211)", (
       }
     });
   }
+
+  it("a unit of a beat the map does not know is dropped on loading, the rest load", () => {
+    const unit = (n: number) => ({
+      unit: n,
+      call: { at: { x: 0, y: 0, z: 0 }, kind: "secure" as const, seconds: 60 },
+      stage: "engage" as const,
+      path: { points: [[0, 0], [10, 0]] as const, speeds: [10, 10], cost: 1 },
+      ...{ along: 10, left: 30, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0 },
+      input: { throttle: 0, brake: 1, steer: 0, handbrake: true },
+    });
+    const sim = load({ ...tenOClock(), police: { calls: [], units: [unit(999), unit(GRAFA.unit)] } });
+    expect(sim.session.police.units.map((u) => u.unit)).toEqual([GRAFA.unit]);
+    sim.step();
+  });
 });

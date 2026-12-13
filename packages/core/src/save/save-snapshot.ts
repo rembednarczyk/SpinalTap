@@ -510,6 +510,12 @@ export interface CarSnapshot {
   readonly rightings?: { readonly n: number; readonly stood: number };
 }
 
+/**
+ * A saved unit's beat lies below this (ADR-0116 §4: two a district, six beats on today's map): a save
+ * names no beat past it. A beat the map does not know is dropped on loading (`police-save.ts`).
+ */
+export const MOST_POLICE_BEATS = 64;
+
 /** The stages of a unit of Tessen's on a call, in their order (ADR-0116 §4). */
 export type PoliceStageName = "respond" | "arrive" | "dismount" | "engage" | "remount" | "return";
 

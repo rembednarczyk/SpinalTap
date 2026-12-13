@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type PoliceSnapshot, type PoliceUnitSnapshot, SAVE_SCHEMA_VERSION } from "@seki/core";
+import { MOST_POLICE_BEATS, type PoliceSnapshot, type PoliceUnitSnapshot, SAVE_SCHEMA_VERSION } from "@seki/core";
 import { MIGRATIONS, checksum, decodeSave, encodeSave, findSchemaError } from "../src";
 import { snapshot } from "./fixtures";
 
@@ -64,7 +64,7 @@ describe("Tessen's units on calls in the save (v58 to v59, ADR-0116 stage 5b)", 
     expect(decodeSave("slot", encodeSave(snapshot({ police }))).police).toEqual(police);
   });
 
-  it("refuses what cannot be: no call, a stage unknown, a way with no speed, a counter below 0, a car not Tessen's or hers, a crew not of the heat's, two units of a beat", () => {
+  it("refuses what cannot be: no call, a stage unknown, a way with no speed or no length, a beat past the most, a counter below 0, a car not Tessen's or hers, a crew not of the heat's, two units of a beat", () => {
     expect(errorOf(POLICE)).toBeNull();
     expect(errorOf({ calls: [] })).toBe("police");
     expect(errorOf({ ...POLICE, calls: [{ ...CALL, kind: "rob" }] })).toBe("police call");
@@ -72,6 +72,10 @@ describe("Tessen's units on calls in the save (v58 to v59, ADR-0116 stage 5b)", 
     expect(errorOf({ ...POLICE, units: [{ ...UNIT, stage: "lunch" }] })).toBe("police unit stage");
     expect(errorOf({ ...POLICE, units: [{ ...UNIT, path: { ...UNIT.path, speeds: [12.98, 0, 4] } }] })).toBe("police unit path");
     expect(errorOf({ ...POLICE, units: [{ ...UNIT, path: { ...UNIT.path, speeds: [12.98] } }] })).toBe("police unit path");
+    expect(errorOf({ ...POLICE, units: [{ ...UNIT, path: { points: [[2510.1, 280.3]], speeds: [12.98], cost: 0 } }] })).toBe("police unit path");
+    expect(errorOf({ ...POLICE, units: [{ ...UNIT, path: { points: [[2510.1, 280.3], [2510.1, 280.3]], speeds: [12.98, 12.98], cost: 0 } }] })).toBe("police unit path");
+    expect(errorOf({ ...POLICE, units: [{ ...UNIT, unit: 999 }] })).toBe("police unit beat");
+    expect(errorOf({ ...POLICE, units: [{ ...UNIT, unit: MOST_POLICE_BEATS - 1 }] })).toBeNull();
     expect(errorOf({ ...POLICE, units: [{ ...UNIT, along: -1 }] })).toBe("police unit counters");
     expect(errorOf({ ...POLICE, units: [{ ...UNIT, input: { ...UNIT.input, brake: 2 } }] })).toBe("police unit input");
     expect(errorOf({ ...POLICE, units: [{ ...UNIT, car: { ...UNIT.car!, model: "sedan" } }] })).toBe("police car wheels");

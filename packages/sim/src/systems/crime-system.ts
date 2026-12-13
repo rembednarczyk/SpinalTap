@@ -403,15 +403,16 @@ const runReinforcements = (ctx: SimContext, player: Entity | null, dt: number): 
   const heat = ctx.state.domain.heat;
   // The bodies of theirs (G-193), and those knocked out alive with their mind still on (G-196),
   // neither count, nor search, nor go home: only the ones on their feet do.
+  // A patrol car's crew out of it (ADR-0116 stage 5b) is Tessen's: it counts and searches with Tessen's heat only,
+  // and goes back in with its car, not home (with no heat, or another faction's).
+  const crew = crewKeys(ctx.session.police);
+  const tessenHunts = heat.level > 0 && heat.faction === "tessen";
   const all = inCreationOrder(ctx.world.with("security"));
-  const live = all.filter((e) => !!e.ai && !e.downed);
+  const live = all.filter((e) => !!e.ai && !e.downed && (tessenHunts || !crew.has(securityKey(e.security))));
   const watch = ctx.session.watch;
   watch.reinforce = Math.max(0, watch.reinforce - dt);
   if (heat.level === 0 || !heat.faction) {
-    // A patrol car's crew out of it (ADR-0116 stage 5b) goes back in with the car, not home.
-    const crew = crewKeys(ctx.session.police);
     for (const e of live) {
-      if (crew.has(securityKey(e.security))) continue;
       const far = !player || Math.hypot(e.position.x - player.position.x, e.position.z - player.position.z) >= SPAWN_MIN;
       if (!e.ai?.alerted && far && (!player || !inPlayerView(ctx, player, e.position))) ctx.world.remove(e);
     }

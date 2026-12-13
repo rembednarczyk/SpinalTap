@@ -167,4 +167,23 @@ describe("the crew of Tessen's patrol car on a call (ADR-0116 stage 5b)", () => 
     expect(alerted).toBe(0);
     expect(sim.player()!.health!.current).toBe(hp);
   });
+
+  it("they are Tessen's: with Hebi's heat on her Hebi still looks to send its own, and they keep to the place (seed 9)", () => {
+    const { sim } = called(9);
+    let engaged = 0;
+    for (let i = 0; i < 60 * 60 && engaged < 60; i++) {
+      sim.step();
+      if (stage(sim) === "engage") engaged++;
+    }
+    const her = sim.player()!.position;
+    (sim.domain as { heat: unknown }).heat = { level: 1, faction: "hebi", searching: true, lastKnown: { ...her }, searchLeft: 60, cooldown: 0 };
+    for (let i = 0; i < 2 * 60; i++) sim.step();
+    const crew = crewOf(sim);
+    expect(crew).toHaveLength(2);
+    // Not sent to look for her for Hebi: no lead given them.
+    expect(crew.map((e) => e.ai?.lastKnown ?? null)).toEqual([null, null]);
+    // Hebi's heat of 1 looks for an entry to bring one of its own in by (none out of her sight near Grafa,
+    // so it looks again each second): the crew does not fill its one.
+    expect(sim.session.watch.reinforce).toBeGreaterThan(0);
+  });
 });

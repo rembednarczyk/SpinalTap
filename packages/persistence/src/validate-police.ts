@@ -1,3 +1,4 @@
+import { MOST_POLICE_BEATS } from "@seki/core";
 import { findCarError } from "./validate-cars";
 
 type Json = Record<string, unknown>;
@@ -16,12 +17,16 @@ const CREW_KEY = /^security:\d+@\d+$/;
 /** A call: a place, to secure, for seconds at least 0. */
 const isCall = (c: unknown): boolean => isObject(c) && isVec(c.at) && c.kind === "secure" && isNum(c.seconds) && c.seconds >= 0;
 
-/** A way: a point at least, a speed above 0 at each, a cost at least 0. */
+/** Its line's length (m): its points as pairs of numbers. */
+const lineLength = (points: readonly (readonly number[])[]): number => points.slice(1).reduce((l, q, i) => l + Math.hypot(q[0]! - points[i]![0]!, q[1]! - points[i]![1]!), 0);
+
+/** A way: two points at least, a line of some length (a unit on none stands for good), a speed above 0 at each, a cost at least 0. */
 const isPath = (p: unknown): boolean =>
   isObject(p) &&
   Array.isArray(p.points) &&
-  p.points.length >= 1 &&
+  p.points.length >= 2 &&
   p.points.every((q) => Array.isArray(q) && q.length === 2 && isNum(q[0]) && isNum(q[1])) &&
+  lineLength(p.points as number[][]) > 0 &&
   Array.isArray(p.speeds) &&
   p.speeds.length === p.points.length &&
   p.speeds.every((v) => isNum(v) && v > 0) &&
@@ -34,7 +39,7 @@ const isInput = (c: unknown): boolean => isObject(c) && isShare(c.throttle) && i
 /** One unit on a call (v59): a beat, a call, a stage, a way and where along it, its counters, its controls, its car of Tessen's and its crew's keys. */
 const findUnitError = (u: unknown): string | null => {
   if (!isObject(u)) return "police unit";
-  if (!Number.isInteger(u.unit) || (u.unit as number) < 0) return "police unit beat";
+  if (!Number.isInteger(u.unit) || (u.unit as number) < 0 || (u.unit as number) >= MOST_POLICE_BEATS) return "police unit beat";
   if (!isCall(u.call)) return "police unit call";
   if (typeof u.stage !== "string" || !STAGES.includes(u.stage)) return "police unit stage";
   if (!isPath(u.path)) return "police unit path";

@@ -3,7 +3,7 @@ import type { World } from "miniplex";
 import type { Entity } from "./components";
 import type { PoliceCall, PoliceDispatch, PoliceUnit } from "./police-unit";
 import { lanePath } from "./police-lanes";
-import { patrolId } from "./police-patrol";
+import { patrolBeats, patrolId } from "./police-patrol";
 import type { CarState } from "./vehicle/state";
 import { carOf, carSnapshotOf } from "./vehicle/saved-cars";
 import { placeEntity } from "./vehicle/world-car";
@@ -83,5 +83,7 @@ const restoreUnit = (world: World<Entity>, s: PoliceUnitSnapshot): PoliceUnit =>
 export const restorePolice = (world: World<Entity>, d: PoliceDispatch, saved: PoliceSnapshot | undefined): void => {
   if (!saved) return;
   d.calls = saved.calls.map(callOf);
-  d.units = saved.units.map((s) => restoreUnit(world, s));
+  // A unit of a beat the map does not know (a save of another map's) is dropped: it has no way back to drive.
+  const beats = patrolBeats().length;
+  d.units = saved.units.filter((s) => s.unit < beats).map((s) => restoreUnit(world, s));
 };

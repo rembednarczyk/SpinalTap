@@ -87,16 +87,6 @@
       ]
     },
     {
-      "nazwa": "heat 0 odsyła załogę do domu",
-      "plik": "packages/sim/src/systems/crime-system.ts",
-      "tekst": "      if (crew.has(securityKey(e.security))) continue;\n",
-      "zamiana": "",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/sim/test/police-crew.test.ts"
-      ]
-    },
-    {
       "nazwa": "załoga bez tolerancji (atakuje)",
       "plik": "packages/sim/src/systems/ai/ganger-perception.ts",
       "tekst": "(stance === \"friendly\" || onCallCrew(ctx.session.police, g)) && !hunted",
@@ -104,6 +94,66 @@
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/police-crew.test.ts"
+      ]
+    },
+    {
+      "nazwa": "heat 0 odsyła załogę do domu",
+      "plik": "packages/sim/src/systems/crime-system.ts",
+      "tekst": "  const tessenHunts = heat.level > 0 && heat.faction === \"tessen\";",
+      "zamiana": "  const tessenHunts = true;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew.test.ts"
+      ]
+    },
+    {
+      "nazwa": "załoga liczona przy heacie innej frakcji",
+      "plik": "packages/sim/src/systems/crime-system.ts",
+      "tekst": "  const tessenHunts = heat.level > 0 && heat.faction === \"tessen\";",
+      "zamiana": "  const tessenHunts = heat.level > 0;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew.test.ts"
+      ]
+    },
+    {
+      "nazwa": "rewir bez górnej granicy",
+      "plik": "packages/persistence/src/validate-police.ts",
+      "tekst": " || (u.unit as number) >= MOST_POLICE_BEATS",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/persistence/test/police-save.test.ts"
+      ]
+    },
+    {
+      "nazwa": "droga z jednym punktem",
+      "plik": "packages/persistence/src/validate-police.ts",
+      "tekst": "  p.points.length >= 2 &&",
+      "zamiana": "  p.points.length >= 1 &&",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/persistence/test/police-save.test.ts"
+      ]
+    },
+    {
+      "nazwa": "droga bez długości",
+      "plik": "packages/persistence/src/validate-police.ts",
+      "tekst": "  lineLength(p.points as number[][]) > 0 &&\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/persistence/test/police-save.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wczytanie nieznanego rewiru",
+      "plik": "packages/sim/src/world/police-save.ts",
+      "tekst": "saved.units.filter((s) => s.unit < beats)",
+      "zamiana": "saved.units",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-save.test.ts"
       ]
     }
   ]
