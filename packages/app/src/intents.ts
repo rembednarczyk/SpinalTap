@@ -45,7 +45,7 @@ export type SaveIntents = Pick<SessionIntents, "save" | "load" | "exportSave" | 
 export type FlowIntents = Omit<SessionIntents, keyof SaveIntents>;
 const FLOW: Keys<FlowIntents> = { newGame: true, retryLoading: true, resume: true, pause: true, quitToTitle: true };
 const SAVES: Keys<SaveIntents> = { save: true, load: true, exportSave: true, importSave: true };
-const DIALOGUE: Keys<DialogueIntents> = { choose: true, closeDialogue: true };
+const DIALOGUE: Keys<DialogueIntents> = { choose: true, closeDialogue: true, skipLine: true, skipLines: true };
 const SHOP: Keys<ShopIntents> = {
   buyCyberware: true,
   buyItem: true,

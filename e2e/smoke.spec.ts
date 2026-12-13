@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { freeze, gameState, place, step, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
+import { freeze, gameState, place, sayAll, step, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
 
 /**
  * M0 in three steps on one page (ADR-0046, as the shared game below): the first cold boot and the
@@ -64,10 +64,15 @@ test.describe("M0 smoke", () => {
     await step(page, 1, { interact: true });
     const dialogue = page.getByTestId("dialogue");
     await expect(dialogue).toContainText("walking corpse");
+    // Kaito says his lines one at a time (ADR-0124): the options come up once they are skipped.
+    await sayAll(page);
     await dialogue.getByRole("button", { name: /Who are you/ }).click();
+    await sayAll(page);
     await dialogue.getByRole("button", { name: /Fine\. Seki Senshi/ }).click();
     // Kaito hands over his pistol (decision of 5.12): either answer ends the meeting.
+    await sayAll(page);
     await dialogue.getByRole("button", { name: /I'll take it\./ }).click();
+    await sayAll(page);
     await dialogue.getByRole("button", { name: /End conversation/ }).click();
     await expect(dialogue).toBeHidden();
     await step(page, 2);
@@ -163,6 +168,7 @@ test.describe("one game: camera, clinic, journal", () => {
     await step(page, 1, { interact: true });
     const dialogue = page.getByTestId("dialogue");
     const shop = page.getByTestId("shop");
+    await sayAll(page);
     await expect(dialogue).toContainText("He's waiting for you at the Neon Koi");
     await expect(shop).toBeHidden();
     await dialogue.getByRole("button", { name: /Show me what's on the shelves/ }).click();
@@ -176,8 +182,10 @@ test.describe("one game: camera, clinic, journal", () => {
     // The counter leads back to the conversation with Mori (ink knot "mori"), and its goodbye ends it.
     await shop.getByRole("button", { name: "Talk to Mori" }).click();
     await expect(shop).toBeHidden();
+    await sayAll(page);
     await expect(dialogue).toContainText("He's waiting for you at the Neon Koi");
     await dialogue.getByRole("button", { name: /I have to go/ }).click();
+    await sayAll(page);
     await dialogue.getByRole("button", { name: /End conversation/ }).click();
     await expect(dialogue).toBeHidden();
     await step(page, 1);

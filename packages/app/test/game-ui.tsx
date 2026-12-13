@@ -1,4 +1,4 @@
-import { act, cleanup, render as mount } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as mount, screen } from "@testing-library/react";
 import {
   type AppearanceDescriptor,
   type AudioCue,
@@ -107,3 +107,15 @@ export const run = <T,>(f: () => T): T => {
 };
 
 export const unmountGame = cleanup;
+
+/**
+ * Skips the lines of the conversation's step through its way-on button till the options are up
+ * (ADR-0124): the test's session never ticks, so no line ends on its own.
+ */
+export const sayAll = (): void => {
+  for (let i = 0; i < 60; i++) {
+    const next = screen.queryByTestId("dialogue-next");
+    if (!next) return;
+    fireEvent.click(next);
+  }
+};
