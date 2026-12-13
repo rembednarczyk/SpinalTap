@@ -1,4 +1,4 @@
-import type { AudioPort, DomainEvents, EntityId, EventBus, MetroStationId, RenderPort, ShopId } from "@seki/core";
+import type { AudioPort, DomainEvents, EntityId, EventBus, MetroStationId, RenderPort } from "@seki/core";
 import { type Toast, type UiStore, dismissToast, expireToast, pushToast } from "@seki/ui";
 
 export const TOAST_MS = 4500;
@@ -7,9 +7,8 @@ export interface PresenterHooks {
   playerId(): EntityId | null;
   /** Seconds of play so far (the sim's steps): reaction toasts keep a quiet gap in it; none without. */
   playSeconds?(): number;
+  /** A conversation opened; a shopkeeper's too, whose shop is one of its lines (ADR-0101, 13.12). */
   onDialogue(dialogueId: string): void;
-  /** A shop counter opened; `dialogueId` is its keeper's ink knot. */
-  onShop(shopId: ShopId, dialogueId: string): void;
   /** The player opened a bag (`key` of its container). */
   onLoot(key: string): void;
   onPlayerDied(): void;

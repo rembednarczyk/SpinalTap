@@ -136,7 +136,8 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   // The prompt as the simulation holds it, not the last event: after a load that event was the old game's.
   const focus = focusOf(deps.onFocusChange, s.inControl, () => showPrompt(ui, sim().session.focusPrompt));
   const hints = new HintSync({ bus, sim, ui, host: deps.hints, touch: deps.touch });
-  const dialogue = new DialogueController({ bus, narrative: s.narrative, sim, ui, render, audio, focus });
+  // A shopkeeper's talk ends in the counter when its shop line is picked (ADR-0101, 13.12).
+  const dialogue = new DialogueController({ bus, narrative: s.narrative, sim, ui, render, audio, focus, openShop: (shopId, id) => shop.open(shopId, id) });
   const shop = new ShopController({ sim, ui, focus, talk: (id) => dialogue.open(id) });
   const loot = new LootController({ sim, ui, focus });
   const endScreen = new EndScreenController({ sim, ui, focus });
@@ -156,7 +157,6 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
     onEncounter: (knot) => {
       if (free()) dialogue.open(knot);
     },
-    onShop: (shopId, dialogueId) => shop.open(shopId, dialogueId),
     onPlayerDied: () => s.setScreen("dead"),
     onDialogueInterrupted: () => s.interrupt(),
     onLoot: (key) => loot.open(key),
