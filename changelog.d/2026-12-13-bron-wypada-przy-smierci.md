@@ -1,0 +1,1 @@
+Zabity przeciwnik wypuszcza broń z ręki: spada obok ciała (przy trafieniu odlatuje lekko w stronę strzału) i leży płasko na ziemi, zamiast sztywno tkwić w dłoni zwłok; po wczytaniu gry leży obok ciała (ADR-0119).
