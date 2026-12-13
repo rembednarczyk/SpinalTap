@@ -5,6 +5,7 @@ import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { patrolAt, patrolBeats } from "../src/world/police-patrol";
 import { type PoliceStage, callPolice } from "../src/world/police-unit";
 import { CREW_WAIT } from "../src/world/police-crew";
+import { doorSpot } from "../src/world/vehicle/door-approach";
 import { securityKey } from "../src/world/reinforcements";
 import { lanePose } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
@@ -41,7 +42,7 @@ const called = (seed: number): { sim: Simulation; call: Vec3 } => {
   sim.step();
   const p = lanePose(ROUTE, at + 60, 5);
   const call = ground(p.x, p.z, 0);
-  callPolice(sim.session.police, call, 6);
+  callPolice(sim.session.police, call, 8);
   return { sim, call };
 };
 
@@ -52,13 +53,13 @@ const crewOf = (sim: Simulation): Entity[] => {
   const keys = sim.session.police.units[0]?.crew ?? [];
   return [...sim.world.with("security")].filter((e) => keys.includes(securityKey(e.security)));
 };
-/** A door of the car: 1.12 m its side off its centre, 0.5 m past it, on the left (1) or the right (-1). */
-const doorAt = (car: Entity, side: number): Vec3 => ({ x: car.position.x - Math.cos(car.yaw) * 1.62 * side, y: car.position.y, z: car.position.z + Math.sin(car.yaw) * 1.62 * side });
+/** Where the clip of getting in starts at a door of the car (stage 5b2): the driver's (left) or the other's (right). */
+const doorAt = (car: Entity, right: boolean): Vec3 => ({ ...doorSpot(car.car!, right), y: 0 });
 const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 
 type Run = { gotIn: number; remount: number; out: number; fromCar: number; types: string[]; toPlace: number; stood: number; alerted: number; hurt: number; sent: number; stages: PoliceStage[]; left: number };
 
-/** A call answered to its way back: the crew out at `dismount`, by the place 5 s into `engage`, back in when it drives off. */
+/** A call answered to its way back: the crew out at `dismount`, by the place after 7 s of walking, back in when it drives off. */
 const answer = (seed: number): Run => {
   const { sim, call } = called(seed);
   const hp = sim.player()!.health!.current;
@@ -70,7 +71,7 @@ const answer = (seed: number): Run => {
     sim.step();
     // Who got in this step, how far from the nearer door.
     const car = carOf(sim);
-    for (const b of before) if (car && !sim.world.with("security").entities.some((e) => e.id === b.id)) run.gotIn = Math.max(run.gotIn, Math.min(...[1, -1].map((side) => flat(b.at, doorAt(car, side)))));
+    for (const b of before) if (car && !sim.world.with("security").entities.some((e) => e.id === b.id)) run.gotIn = Math.max(run.gotIn, Math.min(...[false, true].map((right) => flat(b.at, doorAt(car, right)))));
     const now = stage(sim);
     if (now && run.stages[run.stages.length - 1] !== now) {
       run.stages.push(now);
@@ -81,7 +82,8 @@ const answer = (seed: number): Run => {
         run.fromCar = Math.max(...crew.map((e) => flat(e.position, carOf(sim)!.position)));
       }
     }
-    if (now === "engage" && ++engaged === 5 * 60) {
+    // 7 s of walking, as in 5b (2 s of `dismount` and 5 s into `engage`): the clip of getting out (2.29 s) comes first since 5b2.
+    if (now === "engage" && ++engaged === Math.round(7.3 * 60)) {
       const crew = crewOf(sim);
       run.stood = crew.length;
       run.toPlace = Math.max(...crew.map((e) => flat(e.position, call)));
@@ -117,9 +119,8 @@ describe("the crew of Tessen's patrol car on a call (ADR-0116 stage 5b)", () => 
     // At their doors: the side 1.12 m off the centre, the door 0.5 m past it.
     expect(median(runs.map((r) => r.fromCar))).toBeLessThan(1.8);
     expect(median(runs.map((r) => r.toPlace))).toBeLessThan(1.5);
-    // Each got in at a door, within 0.6 m of it (one step of its walk before, 0.05 m).
-    expect(Math.max(...runs.map((r) => r.gotIn))).toBeLessThan(0.7);
-    expect(Math.min(...runs.map((r) => r.gotIn))).toBeGreaterThan(0);
+    // Each got in at a door, where the clip of getting in starts (stage 5b2, within 1 cm: the hovering car drifts a little meanwhile; in 5b within 0.6 m of a door 0.5 m past the side).
+    expect(Math.max(...runs.map((r) => r.gotIn))).toBeLessThan(0.01);
     // Back in within a few seconds of walking (the two seconds of getting in, then the walk from the place), not left behind (`CREW_WAIT`).
     expect(Math.max(...runs.map((r) => r.remount))).toBeLessThan(10);
   });
@@ -148,7 +149,7 @@ describe("the crew of Tessen's patrol car on a call (ADR-0116 stage 5b)", () => 
   it("with no heat on her they only watch her, 4 m before one of them (seed 9)", () => {
     const { sim } = called(9);
     let engaged = 0;
-    // A second into securing the place (of six: they are out four more).
+    // A second into securing the place (of eight: they are out six more).
     for (let i = 0; i < 60 * 60 && engaged < 60; i++) {
       sim.step();
       if (stage(sim) === "engage") engaged++;
@@ -185,5 +186,93 @@ describe("the crew of Tessen's patrol car on a call (ADR-0116 stage 5b)", () => 
     // Hebi's heat of 1 looks for an entry to bring one of its own in by (none out of her sight near Grafa,
     // so it looks again each second): the crew does not fill its one.
     expect(sim.session.watch.reinforce).toBeGreaterThan(0);
+  });
+});
+
+/** What each of the crew does, step by step, by its key: in its clip (`exit`, `enter`), on foot (`walk`), back in (`in`). */
+const doing = (sim: Simulation, log: Map<string, string[]>): void => {
+  const u = sim.session.police.units[0];
+  if (!u) return;
+  const present = new Set(crewOf(sim).map((e) => securityKey(e.security!)));
+  for (const key of new Set([...u.crew, ...log.keys()])) {
+    const act = u.acts.find((a) => a.key === key);
+    const now = act ? act.act.kind : present.has(key) ? "walk" : "in";
+    const seen = log.get(key) ?? [];
+    if (seen[seen.length - 1] !== now) log.set(key, [...seen, now]);
+  }
+};
+
+describe("the crew at the patrol car's doors (ADR-0116 stage 5b2)", () => {
+  it("gets out and back in with the clips by its own door, each door up only while its clip plays, both shut once it drives off (seed 9)", () => {
+    const { sim } = called(9);
+    const log = new Map<string, string[]>();
+    const sides = new Map<string, boolean>();
+    let [still, up, upRight, posed, inClip, stepping] = [0, 0, 0, 0, 0, 0];
+    // Who was still stepping onto its spot the step before: the step it gets there it stands on it, the clip next.
+    let walked = new Set<string>();
+    for (let i = 0; i < 80 * 60 && stage(sim) !== "return"; i++) {
+      const before = new Map(crewOf(sim).map((e) => [e.id, { ...e.position }]));
+      sim.step();
+      doing(sim, log);
+      const u = sim.session.police.units[0]!;
+      const car = carOf(sim)!.car!;
+      [up, upRight] = [Math.max(up, car.door), Math.max(upRight, car.doorR)];
+      for (const a of u.acts) {
+        sides.set(a.key, a.right);
+        const e = crewOf(sim).find((g) => securityKey(g.security!) === a.key)!;
+        // Its last steps onto the clip's spot, as hers (`stepApproach`): no pose of the clip yet.
+        if ((a.act.walk?.length ?? 0) > 0) {
+          stepping++;
+          expect(e.carPose).toBeUndefined();
+          continue;
+        }
+        // In its clip it stands still, its pose the clip's at its own door's side.
+        still = Math.max(still, before.has(e.id) && !walked.has(a.key) ? flat(before.get(e.id)!, e.position) : 0);
+        inClip++;
+        if (e.carPose?.act === a.act.kind && e.carPose.t === a.act.t && (e.carPose.side === "right") === a.right) posed++;
+      }
+      walked = new Set(u.acts.filter((a) => (a.act.walk?.length ?? 0) > 0).map((a) => a.key));
+      if (u.acts.length === 0 && stage(sim) === "engage") expect(crewOf(sim).every((e) => e.carPose === undefined)).toBe(true);
+    }
+    const car = carOf(sim)!.car!;
+    const shutAtReturn = car.door === 0 && car.doorR === 0;
+    expect(stage(sim)).toBe("return");
+    // Each: out with the clip, on foot to the place and back, in with the clip; one by each door.
+    expect([...log.values()]).toEqual([
+      ["exit", "walk", "enter", "in"],
+      ["exit", "walk", "enter", "in"],
+    ]);
+    expect([...sides.values()].sort()).toEqual([false, true]);
+    // Still within a millimetre: it stands by the car, which hovers (it drifts by some micrometres a step).
+    expect(still).toBeLessThan(1e-3);
+    expect(stepping).toBeGreaterThan(0);
+    // Every step of every clip posed as the clip is, by its own door: some 2.3 s out and 2.7 s in, each of the two.
+    expect(posed).toBe(inClip);
+    expect(inClip).toBeGreaterThan(2 * 4.5 * 60);
+    expect([up, upRight]).toEqual([1, 1]);
+    expect(shutAtReturn).toBe(true);
+  });
+
+  it("in its clip its mind waits: with her 6 m before the car, it sees her only once out of it (seed 9)", () => {
+    const { sim } = called(9);
+    for (let i = 0; i < 60 * 60 && stage(sim) !== "arrive"; i++) sim.step();
+    const car = carOf(sim)!;
+    // 6 m ahead of its nose, facing it: before the eyes of the two, who get out facing as the car does.
+    const at = { x: car.position.x + Math.sin(car.yaw) * 6, y: car.position.y, z: car.position.z + Math.cos(car.yaw) * 6 };
+    teleportPlayer(sim, at, Math.atan2(car.position.x - at.x, car.position.z - at.z));
+    let [inClip, sawInClip, sawAfter] = [0, 0, 0];
+    for (let i = 0; i < 6 * 60; i++) {
+      sim.step();
+      const acts = sim.session.police.units[0]?.acts ?? [];
+      for (const e of crewOf(sim)) {
+        const clip = acts.some((a) => a.key === securityKey(e.security!));
+        if (clip) inClip++;
+        if (e.ai?.sees && clip) sawInClip++;
+        else if (e.ai?.sees) sawAfter++;
+      }
+    }
+    expect(inClip).toBeGreaterThan(2 * 2 * 60);
+    expect(sawInClip).toBe(0);
+    expect(sawAfter).toBeGreaterThan(0);
   });
 });

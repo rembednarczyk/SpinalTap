@@ -47,3 +47,24 @@ export const mixFrames = (a: BodyFrame, b: BodyFrame, k: number): BodyFrame => (
   legs: a.legs.map((v, i) => v + (b.legs[i]! - v) * k),
   gun: a.gun + (b.gun - a.gun) * k,
 });
+
+/** Every 3-vector of a limb's rows with its x turned over: `a`'s block of `width` numbers at `from`. */
+const mirrorRows = (a: readonly number[], from: number, width: number): number[] => a.slice(from, from + width).map((v, i) => (i % 3 === 0 ? -v : v));
+
+/**
+ * The frame mirrored across the body's own middle plane (x to -x): the other side's clip, the left
+ * limbs' rows swapped with the right's (arms 9 numbers each, legs 12), the turns of the chest and the
+ * head turned over the plane (a quaternion's y and z negated). A patrol car's crew getting in and out
+ * by the right door with her clips of the driver's left (ADR-0116 stage 5b2).
+ */
+export const mirrorFrame = (f: BodyFrame): BodyFrame => {
+  const half = (a: readonly number[], width: number): number[] => (a.length ? [...mirrorRows(a, width, width), ...mirrorRows(a, 0, width)] : []);
+  return {
+    hips: new Vector3(-f.hips.x, f.hips.y, f.hips.z),
+    chest: new Quaternion(f.chest.x, -f.chest.y, -f.chest.z, f.chest.w),
+    head: new Quaternion(f.head.x, -f.head.y, -f.head.z, f.head.w),
+    arms: half(f.arms, 9),
+    legs: half(f.legs, 12),
+    gun: f.gun,
+  };
+};

@@ -91,7 +91,10 @@ describe("determinism on the test floor", () => {
     // v59 (ADR-0116 stage 5b, Tessen's units on calls in the save; no call on the floor) changes only the
     // version: changed by hand (vitest -u) on the user's decision of 13.12; with SAVE_SCHEMA_VERSION at 58
     // the run hashes to 8bf0ead5, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"1d4e735c"`);
+    // v60 (ADR-0116 stage 5b2, a crew at its car's doors in the save; no call on the floor) changes only the
+    // version: changed by hand on the user's decision of 13.12; with SAVE_SCHEMA_VERSION at 59 the run
+    // hashes to 1d4e735c, the golden of before.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"e8bf4678"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {
