@@ -1100,7 +1100,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer), packages/core (ports)
 
 ### G-483 Sonda ścian przy odkładaniu ciała może trafiać w teren na stoku
-- Status: zgłoszone (7.11, weryfikator #371; tylko z kodu, niezweryfikowane sondą)
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (7.11, weryfikator #371; tylko z kodu, niezweryfikowane sondą)
 - Ważność: S4 · Zasięg: `body-lay.ts` sprawdza ściany na 0,3 m nad korzeniem przez `rayGeometry` po wszystkich bryłach, w tym terenie; na stoku ponad ok. 30% ciało może się obrócić albo przesunąć bez ściany; do sprawdzenia testem na nachylonym terenie
 - Pakiet właściciela: packages/engine (renderer)
 
@@ -1110,7 +1110,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: e2e (QA)
 
 ### G-486 Odłożone ciało może spaść przez niską barierkę bez oparcia
-- Status: zgłoszone (7.11, weryfikator #373; z kodu)
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (7.11, weryfikator #373; z kodu)
 - Ważność: S4 · Zasięg: `blocked` w `carry-system.ts` pomija warunek `foothold` z `blocks`; barierka do 0,45 m nad uskokiem nie zatrzymuje ciała, które może spaść z balkonu
 - Pakiet właściciela: packages/sim
 
@@ -2449,7 +2449,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1065 Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
 - Ważność: S4 · Zasięg: krzewy z noFoothold (#1257): wczytanie zapisu z graczem na krzewie sprzed #1257, możliwe zwłoki zrzucone z ramienia
 - Opis: Weryfikator #1257 (1.12): pushOut działa tylko przy ruchu, więc ciało postawione na krzewie bez prędkości poziomej (teleport, stary zapis) staje w bryle na ziemi; po pierwszym kroku wychodzi (22/22). Bez upadku przez bryłę i zawiśnięcia.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (movement-system pushOut)
 - Test przyjęcia: gracz postawiony w środku krzewu bez ruchu jest po 1 kroku symulacji poza jego bryłą
 - 1.12 (orkiestrator): bez poprawki na razie. pushOut działa tylko w ruchu (movement-system moveAcross); wypychanie także stojących ciał dotyka każdego ciała w każdym kroku (koszt, zmiana zachowania w wielu testach, możliwy złoty hash). Przypadek: tylko zapis sprzed #1257 z graczem na krzewie albo zrzucone ciało; po 1 kroku ciało wychodzi. Koszt poprawki większy niż zysk; wrócić, jeśli pojawi się częstsza ścieżka.
@@ -2717,7 +2717,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1131 Nadwozie przenika wstającego po potrąceniu
 - Ważność: S4 · Zasięg: auto pełznące poniżej 4 m/s na pieszego, który wstaje po potrąceniu (ADR-0118)
 - Opis: Weryfikator rundy 2 potrąceń (#1427, 6.12): wstawanie trwa 1,1 s, a nadwozie potrąca wstającego od nowa dopiero powyżej 4 m/s; poniżej tej prędkości auto może przez to wstawanie zachodzić na postać. Świadoma luka opisana w ADR-0118 („Runda 2 po weryfikacji”).
-- Status: zgłoszone (6.12, weryfikator #1427)
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (6.12, weryfikator #1427)
 - Pakiet właściciela: packages/sim (world-car.ts, strike.ts)
 - Test przyjęcia: test sim: auto 2 m/s na wstającego nie wchodzi nadwoziem w jego koło kolizji; pada na main
 
@@ -2737,25 +2737,25 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1134 Kierunek leżenia po potrąceniu sprzeczny z wleczeniem
 - Ważność: S4 · Zasięg: potrącenia pieszych
 - Opis: rest.yaw z symulacji kładzie głowę wzdłuż ruchu, a ciało ciągnięte za biodra układa się głową do tyłu; ragdoll (#1437) obraca ciało wokół bioder do rest.yaw, więc ślizg wygląda głową naprzód
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim,engine
 
 ### G-1135 Ragdoll potrąconego zamrożony ponad budżet zostaje w pół siedzącej pozie
 - Ważność: S4 · Zasięg: potrącenia, telefon przy 4 i więcej ciałach
 - Opis: Ragdolls.keepBudget zamraża na stałe; ciało zamrożone na masce leży z głową 0,33 m nad jezdnią (żywe 0,08 m) do wstania albo zniknięcia (v1437)
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1136 Koszt promieni ścian ragdolla niezmierzony w scenie
 - Ważność: S4 · Zasięg: wydajność przy wielu potrąceniach
 - Opis: drive.ts probeWalls: ok. 68 promieni na sekundę na ciało, do ok. 400 przy 6 ciałach; koszt pick w prawdziwej scenie niezmierzony (v1437)
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1137 Ragdoll potrąconego: stopy, dłonie i głowa riga do 0,55 m od cząstek przy obrocie w locie
 - Ważność: S4 · Zasięg: potrącenia z obrotem w locie
 - Opis: poseRig (ragdoll/pose-rig.ts) zgina kolano i łokieć tylko w ich płaszczyźnie z obcięciem do zakresu stawu i gubi skręt, więc końce kończyn odchodzą od cząstek do 0,55 m przy spin; test stawów sprawdza tylko węzły riga (v1437 r2)
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1138 Ragdoll postaci poza zasięgiem rysowania nie znika i liczy się do budżetu
@@ -2869,7 +2869,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1170 Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
 - Ważność: S4 · Zasięg: zabici przy ścianie, barierce, krawędzi
 - Opis: E1 ADR-0119: bagPastBody kładzie torbę 0,8 m za ciałem (od strony Seki w chwili śmierci) bez sprawdzenia kolizji, jak G-918; E3 przenosi łup na ciało.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1171 Sortowanie w sim przez localeCompare zależy od ustawień regionalnych
@@ -2910,7 +2910,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1177 Złoty hash determinizmu nie pilnuje fizyki aut
 - Ważność: S4 · Zasięg: packages/sim/test/determinism.test.ts (podłoga testowa)
 - Opis: Weryfikacja #1492 (v1492): podłoga testowa złotego hasha nie ma żadnego auta (komentarze v52, v53, v55), więc zmiany reguł jazdy, kontaktu nadwozia i obracania aut (G-1158) nie zmieniają hasha. Fizykę aut pilnują tylko testy jednostkowe i test dwóch równych przebiegów Lublina. Do rozważenia: jedno auto z kierowcą AI i jedno zaparkowane na podłodze testowej (zmieni złoty hash raz, ręcznie)
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: determinism.test.ts: podłoga z autem; zmiana reguły jazdy zmienia złoty hash
 
@@ -3004,14 +3004,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1207 Ciało w podziemiu płycej niż ok. 1,8 m pod podłogą, którą widzą jego końce, dostaje cios koła z góry
 - Ważność: S4 · Zasięg: ciała w pomieszczeniach pod ziemią (GroundVault) z płytkim przykryciem; jedyne takie miejsce: przepust W-3 x 2495-2509, z 406-408 (przykrycie 1,6 m)
 - Opis: Z weryfikacji G-1199 (v1558): końce ciała biorą wysokość z sinkHeightAt (podłoga nad ciałem), przycięte do spadku 1,5; przy przykryciu < ok. 1,8 m auto nad ciałem trafia w jego końce, co G-1196 wcześniej blokował. Teoretyczne: w żywej sondzie auto do przepustu nie dojeżdża (bryły), 0 ciosów przed i po.
-- Status: zgłoszone (teoretyczne)
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (teoretyczne)
 - Pakiet właściciela: sim
 - Test przyjęcia: ciało w przepuście W-3, auto nad nim: 0 garbów i ciosów
 
 ### G-1208 Ciało leżące na bryle 0,6-1,2 m nieznanej gruntowi bierze wysokość końców z gruntu pod bryłą
 - Ważność: S4 · Zasięg: ciało na skrzyni, masce, podwyższonym parterze, wystające poza bryłę
 - Opis: Z weryfikacji G-1199 (v1558): końce ciała z sinkHeightAt widzą grunt pod bryłą, nie jej wierzch, więc auto na gruncie obok dostaje cios w końce ciała leżącego na bryle (przed G-1199 nie). Realne tylko, gdy ciało wystaje poza bryłę.
-- Status: zgłoszone (teoretyczne)
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (teoretyczne)
 - Pakiet właściciela: sim
 - Test przyjęcia: ciało na skrzyni 1 m wystające 0,5 m poza nią: auto obok skrzyni nie dostaje ciosu
 
@@ -3046,14 +3046,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1224 Ragdoll bierze wyrzut z ostatniego ciosu części auta zamiast z launchT, więc obrót w locie zaczyna się za wcześnie
 - Ważność: S4 · Zasięg: rzuty z niesieniem skróconym przez ścianę (#1586), obrót ok. 0,1-0,3 s za wcześnie
 - Opis: Z v1586: packages/engine/src/renderer/ragdoll/drive.ts:138 (launchOf) wyznacza wyrzut z ostatniego ciosu części auta, a od #1586 niesienie przyciśnięte do ściany kończy się wcześniej niż ostatni cios; kosmetyka obrotu w locie.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 - Test przyjęcia: test ragdolla: start obrotu w locie równy launchT planu dla rzutu przyciśniętego do ściany
 
 ### G-1225 Normalna koła z różnicy centralnej czyta krawędź stopnia jako zbocze 31 st.: auto stojące kołami jednej strony na krawężniku albo grzbiecie 0,3 m zsuwa się z niego
 - Ważność: S4 · Zasięg: auto stojące albo pełznące kołami jednej strony na krawężniku, grzbiecie albo stopniu 0,2-0,3 m
 - Opis: Z G-1203: groundNormal (±0,25 m) przy kole 0,12-0,16 m od krawędzi stopnia 0,3 m daje normalną (-0,51; 0,86; 0); połowa nacisku sprężyny pcha auto w bok (2,7 m/s w 0,07 s przy wyrzucie; przy postoju pełzanie 0,02-0,04 m/s i zsunięcie w ok. 2 s). body-ground ma już minmod (G-1158 r4), koła nie. Minmod dla kół łamie dziś G-1198 r2 (zjazd z uskoku) i przejazd po leżącym (strike).
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto stojące kołami jednej strony na krawężniku 0,3 m (koła 0,1-0,2 m od krawędzi) bez gazu nie przesuwa się w bok o więcej niż 0,05 m w 5 s, trzy ziarna
 - Decyzja użytkownika 12.12 (wariant a): gałąź fix/g1225-kolo-na-krawezniku czeka na G-1254 (podłoga nie widzi bloczka, ADR kontaktu nadwozia); zmiana ziaren G-1209 r2 odrzucona.
@@ -3069,7 +3069,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1234 Punkt styku koła nie trafia do zapisu: wczytanie gry w trakcie zjazdu auta z krawędzi rozjeżdża jego tor do 0,47 m
 - Ważność: S4 · Zasięg: auto zapisane w chwili, gdy koło trzyma zachowany punkt styku na krawędzi uskoku (od #1602); 23 z 59 chwil zjazdu vana z 2,9 m
 - Opis: Od #1602 (G-1233) WheelState.contact jest stanem niesionym między krokami (keptContact), a saved-cars.ts go nie zapisuje. Po wczytaniu koło traci trzymanie do następnego trafienia promieniem, więc tor auta różni się od toru bez zapisu do 0,47 m (weryfikator v1602, sonda zapis-head); auto i tak staje na kołach. Łamie obietnicę saved-cars.ts, że wczytana gra jedzie dalej jak zapisana. Poprawka wymaga pola w zapisie auta, podbicia SAVE_SCHEMA_VERSION i migracji.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: persistence
 - Test przyjęcia: zapis i wczytanie vana w każdej z 59 chwil zjazdu z uskoku 2,9 m daje tor równy torowi bez zapisu (stateHash po 120 krokach)
 - v1616 (sonda g1210-save, HEAD 861bc53b): zapis i wczytanie hatchbacka w chwili zjazdu z uskoku 1,5 m pod gazem 0,5 (spadek 2,5%, przód za krawędzią, koła --oo) rozjeżdża tor o 4,36 m po 4 s, nie 0,47 m; 3/660 cięć różnych, żadne w czasie trzymania G-1210.
@@ -3094,55 +3094,55 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1237 Auto na dachu na schodach skośnych do kursu zjeżdża kilka razy wolniej niż ze stoku o tym samym nachyleniu
 - Ważność: S4 · Zasięg: auto na dachu na schodach ponad 26,6 st., kurs skośny do biegu schodów
 - Opis: Z weryfikacji G-1204 (v1610): sedan na dachu na schodach 35,8 st., kurs 1,0 rad do schodów: zjazd 0,65 m w 2 s, przy kursie ±0,3 1,3 m, na gładkim stoku 2,96 m. Część punktów dachu wraca do normalnej gruntu (marsz po ścianie zatrzymany obrysem).
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1239 Auto stojące na bloku traci udział kół w ciężarze bez ruchu i dostaje późny obrót
 - Ważność: S4 · Zasięg: van z kołem FR na bloku 0,3 m szerokim 1,2 m, gaz 0,3
 - Opis: Z weryfikacji #1612 (v1612): auto stoi nieruchomo (v 0,00), podłoga dotyka bloku, a udział kół w ciężarze spada 0,89 -> 0,68 w 5 s; po spadku poniżej BEARS 0,75 obrót unstuck po ok. 6 s postoju. Main 8eb8ecfe tak samo. Mechanizm nieustalony (pełzanie sprężyn albo tarcie podłogi).
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: van, blok 1,2 m pod FR, gaz 0,3, 12 s: udział kół stały w postoju (±0,05), bez obrotu albo obrót przed 3,5 s postoju
 
 ### G-1240 Porzucony van na tarce dostaje obrót za obrotem
 - Ważność: S4 · Zasięg: van bez kierowcy na grzbietach 0,3 m co 3,5 m, grzbiet pod środkiem
 - Opis: Z weryfikacji #1612 (v1612, runda 2): van położony na dachu albo boku dostaje 5 obrotów w 36 s, przesuwany o 1-1,5 m. Między obrotami staje na kołach, więc gaveUp (TRIES 2) nie działa. Main 8eb8ecfe i HEAD #1612 tak samo; sedan i delivery 1 obrót.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: van na tarce 3,5 m, na dachu i na boku, 36 s bez kierowcy: najwyżej 2 obroty
 
 ### G-1241 Auto na hamulcu wsunięte w bryłę walczy z nią co krok: kotwica postoju ściąga je z powrotem w ścianę
 - Ważność: S4 · Zasięg: auto na ręcznym albo hamulcu, które zachodzi na bryłę (postawione carOn w bryle, dopchnięte do ściany)
 - Opis: Z G-1210: kotwica hold (holdStill) zostaje tam, gdzie auto stało w bryle; collideSolids wypycha je po kroku, a następny krok ściąga z powrotem. Sedan na ręcznym, ściana 0,1/0,2/0,3 m w boku: 3/6/9 m pchnięć w 30 krokach (main 5b0548a1), fizyka liczy auto w ścianie, obraz pokazuje je wypchnięte. car-spawn-floor.test.ts, miejsce level street (70,-50, kurs 1): sedan stawiany 0,45 m w bryle; z kotwicą idącą za pchnięciem v.y 0,062 > 0,05 m/s (próg testu). Dla auta postawionego obrotem naprawione w G-1210 (pushAside).
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sedan na ręcznym, ściana 0,1/0,2/0,3 m w boku, 60 kroków: pchnięcia w krokach 30-60 < 0,01 m (mediana); car-spawn-floor bez zmiany progu
 
 ### G-1242 Auto postawione obrotem stoi trzymane także po krótkim gazie, z dala od miejsca obrotu
 - Ważność: S4 · Zasięg: auto po obrocie unstuck, kierowca puszcza krótki gaz i toczy się bez pedału
 - Opis: Z v1616 (uwaga A): trzymanie setDown z G-1210 trwa, dopóki kierowca nie uzbiera 3 s pedału na kołach; auto toczące się bez pedału po krótkim gazie staje przy v < 0,2 m/s także pod górę 5% (main 5b0548a1: stacza się 3,9 m). Dla gracza raczej zaleta; do decyzji, czy trzymanie ma wygasać przy pierwszym pedale. Bez progu spadku (zbocze 40% stoi), tak jak auto na ręcznym.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto po obrocie, gaz 0,5 przez 0,5 s, potem bez pedałów pod górę 5%: toczy się wstecz jak auto bez obrotu (±0,2 m)
 
 ### G-1243 Auto między dwiema ścianami bliższymi niż jego obrys drga: pchnięcie ścian zmienia znak co krok
 - Ważność: S4 · Zasięg: auto ukośnie w alejce węższej niż jego obrys pod tym kursem (na dachu przed obrotem i w jego pierwszych 0,4 s, w poprzek alejki 3 m)
 - Opis: Z G-1212: collideSolids pcha koła ciała kolejno, przód i tył w przeciwne ściany; suma zmienia znak co krok. Sedan na dachu, kurs 0,1 rad, alejka 0,1 m z każdej strony: ±0,08 m na krok przez 0,4 s obrotu (1,5 m łącznie); sedan w poprzek alejki 3 m: ±0,7 m na krok przed obrotem. Tak samo na main 1bde62b1; G-1212 skraca to do czasu wyprostowania auta.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sedan, hatchback, van na dachu z kursem 0,1/-0,1/0,15 w alejce 0,1 m: mediana pchnięć od początku obrotu <= 0,1 m; auto w poprzek alejki 3 m: pchnięcie na krok przed obrotem <= 0,05 m
 
 ### G-1244 Auto na dachu na grzbiecie wzdłuż wąskiej alejki zostaje po obrocie w ścianach
 - Ważność: S4 · Zasięg: auto na dachu w alejce niewiele szerszej od auta z grzbietem 0,3 m wzdłuż jej osi (ridgeL alley)
 - Opis: Z G-1212 (#1619) i weryfikacji #1570: żaden kurs, własny ani ściany, nie daje miejsca zdejmującego auto z grzbietu, więc ostatnie rozluźnienie stawia je narożnikami w ścianach jak na main; hatchback w alejce 0,6 m: pchnięcie po obrocie 0,73 m (main przed G-1202) -> 2,05 m. Kurs ściany nic tu nie daje, koszt szukania rośnie 1600-1770 -> 2520-2730 odczytów.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: ridgeL alley 0,6 m, sedan/hatchback/van, kursy 0/0,1/-0,1: po obrocie 0 narożników w ścianie albo auto na grzbiecie bez pchnięć > 0,1 m (mediana)
 
 ### G-1245 Obrót przesuwa auto przez przerwę węższą od niego (ogrodzenie, rząd słupków): droga sprawdzana linią, bryły cofają auto, zostaje narożnikami w ścianie
 - Ważność: S4 · Zasięg: auto na dachu w przejściu niewiele szerszym od auta, z przerwą w ogrodzeniu albo rzędem słupków z jednej strony
 - Opis: Z weryfikacji #1619: szukanie przy własnym kursie wybiera wolne miejsce za ogrodzeniem (przesunięcie -2,5 / -3,5 m), bo clearOfSolids sprawdza drogę odcinkiem środek-miejsce, nie zamiecionym obrysem. Auto ciągnięte przez przerwę 1,6 m albo między słupkami co 1,2 m wraca pod collideSolids i kończy z 1-2 narożnikami w ścianie: 4,5-85 m pchnięć po obrocie (4 modele, kurs 0,1 i 0,3). Tak samo na main 1bde62b1 i po G-1212.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sedan, hatchback, van na dachu z kursem 0,1/0,3 w alejce 0,1 m z przerwą 1,6 m w jednej ścianie i z rzędem słupków 0,3 m co 1,2 m: mediana narożników po obrocie 0, pchnięcia po obrocie <= 0,1 m
 
@@ -3163,7 +3163,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1248 Punkty toru potrąconego w bryle przy rampie P-1 i w W-3 przy spoczynku poza bryłą
 - Ważność: S4 · Zasięg: rzuty r2 przy rampie P-1 Alchemii (414,-10 a3 50 roof; 414,10 a1 70 i a2 100 somersault), 4 rzuty w W-3 z sondy v1627; także na main
 - Opis: Z G-1216 (#1627) i v1627: 1-3 punkty toru lotu albo ślizgu leżą w bryle, choć spoczynek jest poza nią. Przy rampie P-1 to pewnie okolica G-1221 (stopnie przykrycia rampy). W Alchemii sonda v1627 widzi też 2 wypchnięcia > 0,5 m (miejsca niezapisane). Wszystko zastane na main ce331919.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty 414,-10 a3 50 km/h roof i 414,10 a1 70 / a2 100 somersault oraz 4 rzuty W-3 z sondy scratchpad/v1627: żaden punkt toru w bryle
 - Z G-1221 (#1634): rzuty r2 414,10 a1 70 i a2 100 somersault bez punktów toru w bryle (przyczyna: czoło stopnia przykrycia rampy). Zostaje 414,-10 a3 50 roof (3 punkty, inna przyczyna) i rzuty W-3.
@@ -3171,14 +3171,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1249 Podłoga rzutu pod pomostem mostu bez prześwitu pieszego (2 m) jest ścianą dla leżącego ciała
 - Ważność: S4 · Zasięg: skraje pomostów mostów do 2 m nad terenem, np. most przy W-3 (pas x 2474-2482, z 411-416); innych mostów nie mierzyłem
 - Opis: Z G-1219: strikeWorld.floor bierze ziemię pieszych (GroundField.heightAt z regułą G-062, DECK_HEADROOM 2 m), więc gdzie pomost jest najwyżej 2 m nad terenem, wierzch pomostu jest podłogą rzutu: uskok 1,9-2,1 m w pasie 0,5-0,75 m przy skraju pomostu. Leżące ciało (0,45 m) zmieściłoby się pod pomostem, a zatrzymuje się na pasie jak na ścianie (cios 3-10 m/s).
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut wzdłuż brzegu pod mostem przy W-3 (2499,5;429,0 a3 fender 90 km/h, ziarna 1..3): ślizg przechodzi pod pomostem tam, gdzie prześwit jest większy niż 0,6 m, bez ciosu w pas
 
 ### G-1250 Cios i zabranie prędkości przy zatrzymaniu ślizgu na skarpie (hitSteep) bez testu
 - Ważność: S4 · Zasięg: testy ślizgu potrąconego (strike-bank, strike-slope)
 - Opis: Z v1630: mutacja usuwająca zabieranie prędkości w twarz skarpy w hitSteep przechodzi przez 52 testy strike i run-over. Cios przy zatrzymaniu na skarpie i miejsce spoczynku po nim nie mają testu, więc regresja ryzyka śmierci w takich rzutach przejdzie niezauważona.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzut G-1219 (strip 2499,5;429,0 a3 fender 90 km/h): cios przy zatrzymaniu na pasie w zadanym przedziale; mutacja bez zabierania prędkości daje czerwień
 
@@ -3192,28 +3192,28 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1252 Wąski wierzch trzymany potrąconego tylko na części powierzchni: ciało zsuwa się na część nietrzymaną, wpada w bryłę i dostaje cios z wypchnięcia
 - Ważność: S4 · Zasięg: wąskie wierzchy (< 0,5 m) z podłogą obok tylko przy części krawędzi, np. krawężnik Zamku (-4,19; 11,05) w narożniku dwóch pryzmatów; inne miejsca niezmierzone
 - Opis: Z G-1222: foothold leżącego ciała (LIES) zależy od punktu próbnego 0,1 m za bokiem wierzchu i od EDGE_MARGIN 0,05 m, więc ten sam wierzch jest podłogą w jednym punkcie, a 0,1-0,2 m dalej nie. Ciało ląduje na trzymanej części, w ślizgu wjeżdża na nietrzymaną, podłoga spada na ziemię pod wierzchem, środek jest w bryle, a wall wypycha go z ciosem: rzut -4,19,11,05 r4 a5 30 km/h wrap s1 (sonda g1222-sillthrows) cios 2,77 m/s, ryzyko 6,03 -> 7,59%; tor w bryle 4/1080 rzutów przy tym krawężniku (2 także na main, na granicy z = 11,15). Rodzina G-1248 i G-1223.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty sondy g1222-sillthrows przy (-4,19; 11,05), ziarna 1..3: zsunięcie z wąskiego wierzchu bez punktu toru w bryle i bez ciosu ze ściany
 
 ### G-1253 Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią z ciosem z wypchnięcia
 - Ważność: S4 · Zasięg: szczeliny 0,05-0,3 m między bryłami tej samej wysokości (np. pary budynków z G-452); układ syntetyczny: 20/180 rzutów przy 0,05 m, 24/180 przy 0,30 m
 - Opis: Z v1638 (G-1222): strikeWorld.floor liczy podłogę w punkcie środka ciała, więc nad szczeliną 5 cm między dwoma podestami 0,6 m daje ziemię; ciało w ślizgu wpada w szczelinę i wall wypycha je z ciosem do ok. 4,8 m/s. Zastane na main 6e62576a, tak samo na HEAD G-1222. Rodzina G-1252.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty przez szczelinę 0,05 m między podestami 0,6 m poza sklepieniem, ziarna 1..3: spoczynek na podeście, bez ciosu ze ściany
 
 ### G-1257 Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - Ważność: S4 · Zasięg: rzuty z drugim lądowaniem po G-1223 (ok. 0,7% rzutów sond przy dachach i krawędziach; np. 65,5,28,4 a7 90 somersault s207)
 - Opis: Z G-1223 (v1645): phaseOf (strike-run.ts:26) wyznacza lot jako t < landT, a landT to pierwsze lądowanie; isLying (run-over.ts:55) też. Renderer (engine/renderer/ragdoll/track.ts, landingOf i roadAt) bierze pierwsze trafienie ground, więc przez 0,3-0,8 s spadania z krawędzi figura leży na drodze opadającej razem z nią. Kontrakt StrikePhase w core.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 - Test przyjęcia: rzut z rejestru G-1223: między oderwaniem od krawędzi a drugim lądowaniem faza i poza lotu
 
 ### G-1258 Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast oderwać się na krawędzi
 - Ważność: S4 · Zasięg: schody i rampy P-1 w Alchemii, rzuty 70-100 km/h, 5/16960 rzutów sondy r2 G-1223 (np. 459,25 a4 100 wrap, 444,25 a4 70 forward)
 - Opis: Z G-1223 (raport autora, v1645 potwierdza zastanie na main d51094e3, plan identyczny): zejście ślizgu w jednym kroku jest mniejsze niż DROP (0,3 m), więc ciało nie odrywa się, ale na próbkę toru schodzi o 0,52-0,72 m, a odcinki toru tną stopnie. Oderwania na wypukłości przy dużej prędkości (v²/r > g) model nie zna.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty 459,25 a4 100 wrap i 444,25 a4 70 forward (sonda r2 G-1223): spadek najwyżej 0,5 m na próbkę toru, bez odcinka toru w bryle
 
@@ -3265,7 +3265,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1272 Drugi wybór atCap (same rzędy podłogi) bez testu i sondy
 - Ważność: S4 · Zasięg: obrót na koła, gdy żadne miejsce nie ma całej podłogi wolnej (pole bloczków G-1209 r2)
 - Opis: Źródło: v1707 (13.12), weryfikacja G-1271. atCap w righting.ts wybiera najpierw miejsce z całą podłogą (floorUnder), potem z samymi rzędami (rowsUnder, G-1209 r2). Drugiego wyboru nie pilnuje żaden test ani sonda: mutacja atCap bez rzędów przechodzi na gałęzi G-1271, atCap -> undefined przechodzi też na origin/main; rodzina field car:probe nie ma ani jednego obrotu na koła (obroty razem 0), więc atCap nie ćwiczy. Luka sprzed G-1271. Szczegóły: scratchpad v1707-raport.md.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/test, tools/car-probes)
 - Test przyjęcia: test albo rodzina car:probe, w której auto na dachu bez miejsca z całą podłogą trafia w atCap; mutacja atCap bez rzędów pada
 
@@ -3279,14 +3279,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1274 Dostawczy na schodach 0,17/0,3 m kończy obrót z up 0,87
 - Ważność: S4 · Zasięg: auto dostawcze na dachu na schodach 0,17 m wysokości i 0,3 m głębokości (krawędź 0), także na main
 - Opis: Źródło: v1707 (13.12), sonda weryfikatora G-1271 (A). Po 14 s auto dostawcze ma up 0,87: nie stoi na kołach (próg 0,9) mimo obrotu; ten sam wynik na main (nie z G-1271). Szczegóły: scratchpad v1707-raport.md i v1707/.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: dostawczy na dachu na schodach 0,17/0,3 m, krawędź 0: po 14 s up > 0,9
 
 ### G-1275 Van w alejce przy wale 0,8x2 zostaje na dachu, dostawczy kończy obrót rogami w ścianie
 - Ważność: S4 · Zasięg: auto na dachu na wale 0,8x2 m w alejce między dwiema ścianami (bryły 2,5 m), także na main
 - Opis: Źródło: v1707 (13.12), sonda weryfikatora G-1271 (B, wał przy ścianach). Van w alejce obustronnej zostaje na dachu 14 s (brak obrotu); auto dostawcze kończy obrót z 2 rogami w bryle ściany. Te same wiersze co do bitu na main (nie z G-1271). Szczegóły: scratchpad v1707-raport.md i v1707/.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: wał 0,8x2 w alejce między ścianami, 4 modele: auto stoi na kołach w 14 s, żaden róg w bryle po obrocie
 
@@ -3315,21 +3315,21 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1279 Koła napędzane w powietrzu rozkręcają się do ogranicznika, auto ląduje na kołach szybszych od jazdy
 - Ważność: S4 · Zasięg: auto z gazem w powietrzu (rów, skok, koło zwisające w szczelinie pola bloczków)
 - Opis: Znalezisko G-1268 (13.12). Koło bez styku dostaje cały napęd (tyreForces, gałąź w powietrzu), bez kontroli trakcji; ogranicza je tylko ogranicznik obrotów. Rów 0,6x8 przy 25 m/s (datsun): tylne koła w locie 31 m/s przy jeździe 22 m/s; na drugim brzegu pchają auto do przodu (+6 kN) i nos opada 1,43 rad/s, lądowanie nosem przy 0,70 rad, przewrotka przez maskę (sonda ditch po G-1268: przez maskę 1 -> 10). Pole bloczków (hatchback 0.1,0): tylne koło zwisające w szczelinie 38 m/s. Prawdziwa kontrola trakcji i ogranicznik obrotów nie dają kołu w powietrzu rozpędzić się ponad jazdę.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: koło napędzane w powietrzu pod gazem nie wyprzedza prędkości auta o więcej niż próg kontroli trakcji; sonda ditch: przez maskę wraca w stronę main (1)
 
 ### G-1280 Hamowanie silnikiem bierze znak z przełożenia, nie z obrotu: auto toczące się do tyłu na biegu 1 jest pchane do tyłu
 - Ważność: S4 · Zasięg: auto z kierowcą bez gazu toczące się wstecz na biegu do przodu szybciej niż ok. 2,3 m/s
 - Opis: Znalezisko G-1268 (13.12). wheelTorques (drivetrain.ts): hamowanie silnikiem to -(1-gaz)·braking·rpm/limiter razy przełożenie, a rpm liczone z |obrotu|. Na biegu 1 przy obrocie wstecz moment ma znak przełożenia, więc przyspiesza koła wstecz zamiast je hamować. Działa, gdy obroty z kół przekraczają bieg jałowy (sedan: |v| > ok. 2,3 m/s). Pomiar: sedan zrzucony przodem z 2 m na main toczył się wstecz 2,47 m/s, hamowanie silnikiem ok. 0,2 m/s² do tyłu.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto na biegu 1 bez gazu toczące się wstecz 3 m/s zwalnia co najmniej tak, jak bez hamowania silnikiem
 
 ### G-1281 Opór toczenia poniżej 0,5 m/s proporcjonalny do prędkości: auto z kierowcą bez pedałów nie staje
 - Ważność: S4 · Zasięg: auto z kierowcą bez gazu i hamulca toczące się wolniej niż 0,5 m/s
 - Opis: Znalezisko G-1268 (13.12). tyreForces: opór toczenia rolling·load·clamp(vx/0,5), więc poniżej 0,5 m/s maleje z prędkością i auto zwalnia wykładniczo (stała ok. 4 s), nie staje. Sedan po zrzucie przodem z 2 m (poprawka G-1268): 0,6 m/s po wylądowaniu, 0,18 m/s po 6 s, 2,2-4,0 m drogi po 10 s. Opór Coulomba zatrzymałby je w ok. 5 s po ok. 1,5 m; automat bez pełzania nie pomaga.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto z kierowcą bez pedałów puszczone z 0,6 m/s na płaskim staje (v < 0,05 m/s) w czasie i drodze oporu Coulomba (ok. 5 s, ok. 1,5 m)
 
@@ -3350,49 +3350,49 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1284 car:probe bez rodziny z wąskim przejściem: gałąź alongFace wzdłuż auta poza pomiarem rutynowym
 - Ważność: S4 · Zasięg: QA, auta: car:probe, wąskie przejścia (szczelina, słupki, szczelina na stopniu)
 - Opis: Źródło: v1711 (13.12). car:probe nie ma rodziny z wąskim przejściem (szczelina, słupki, szczelina na stopniu); gałąź alongFace wzdłuż auta nie wchodzi do pomiaru rutynowego.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: qa (car:probe)
 - Test przyjęcia: car:probe ma rodzinę wąskiego przejścia pokrywającą alongFace; pomiar rutynowy ją uruchamia
 
 ### G-1285 Przejście węższe od auta o 2 mm między słupkami 0,05-0,1 m: auto przejeżdża (do decyzji, czy tolerancja)
 - Ważność: S4 · Zasięg: sim, auta: przejście o 2 mm (1 mm na bok) węższe od auta między słupkami 0,05-0,1 m; main 14 przypadków, po G-1265 16 na ok. 772
 - Opis: Źródło: v1711 (13.12). Auto przejeżdża przez przejście węższe o 2 mm (1 mm na bok) między słupkami 0,05-0,1 m: na main 14 przypadków, po G-1265 16 na ok. 772. Do decyzji, czy to tolerancja.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle)
 - Test przyjęcia: decyzja: tolerancja 1 mm na bok opisana w ADR-0120, albo auto nie przejeżdża przez przejście węższe o 2 mm
 
 ### G-1286 ADR-0120 D3 nie opisuje przypadku up = Infinity (twarz od nieba)
 - Ważność: S4 · Zasięg: docs/ADR: ADR-0120 D3, twarz od nieba po G-1265 daje wyjście wzdłuż auta zamiast null; rodzina roof bez zmian
 - Opis: Źródło: v1711 (13.12). ADR-0120 D3 nie opisuje przypadku up = Infinity (twarz od nieba), który po G-1265 daje wyjście wzdłuż auta zamiast null; rodzina roof bez zmian.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: architekt (docs/adr/0120)
 - Test przyjęcia: ADR-0120 D3 opisuje przypadek up = Infinity i jego wynik
 
 ### G-1287 Zapis i wczytanie auta pełzającego po polu bloczków rozjeżdża tor do 2 m (także na main)
 - Ważność: S4 · Zasięg: auto pełzające z kontrolą trakcji po polu bloczków, zapis i wczytanie w trakcie jazdy
 - Opis: Źródło: weryfikacja v1714 (13.12), sonda zapisu z cięciem co 3 kroki (carsSnapshot, JSON, restoreCars). Na polu bloczków (car:probe field) tor po wczytaniu rozjeżdża się z torem bez zapisu: datsun 0.1,0 na main 56/160 cięć do 2,05 m, z G-1268 33/160 do 1,34 m; hatchback 0.05,0.9: 55 i 52. Klasa G-1234 (stan kontaktu, np. punkt styku, nie trafia do zapisu). Lądowanie, zrzut przodem i pełzanie pod górę: 0 rozjazdów na 1120 cięć.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/saved-cars.ts)
 - Test przyjęcia: auto na polu bloczków zapisane i wczytane w dowolnym kroku jedzie co do bitu jak bez zapisu (sonda save na polu: 0 rozjazdów)
 
 ### G-1288 Koło i nadwozie przy poślizgu łączonym nie wymieniają jednego impulsu: obrót z pełnej siły wzdłużnej, nadwozie po elipsie tarcia
 - Ważność: S4 · Zasięg: auto w poślizgu łączonym (zakręt na gazie albo hamulcu, e > 1 w elipsie tarcia)
 - Opis: Źródło: weryfikacja v1714 (13.12), uwaga do G-1268. tyre.ts: obrót koła rozwiązany (spinAfter) z pełną siłą wzdłużną along(), a nadwozie po elipsie tarcia dostaje k·fx, gdy e > 1. Przy poślizgu łączonym koło oddaje nadwoziu mniej impulsu, niż samo straciło. Elipsa wewnątrz rozwiązania psuła test poślizgu ogona vehicle-physics (0,193 przy progu 0,14), dlatego G-1268 zostawił ją po rozwiązaniu. Niespójność częściowa, nie blokuje.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/tyre.ts)
 - Test przyjęcia: koło w poślizgu łączonym (e > 1) i nadwozie wymieniają ten sam impuls wzdłużny co do 0,01 N·s na podkrok, test poślizgu ogona vehicle-physics nadal zielony
 
 ### G-1289 Auto cofające pod strome zbocze wpada w pętlę obrotów na koła
 - Ważność: S4 · Zasięg: auta cofające pod zbocze 30-40% (van, dostawczy na 30%, większość modeli na 40%), na main
 - Opis: Znalezisko G-1273 (13.12, sonda brzegowa 288 przebiegów). Ogon wbija się w zbocze, obrót nie odsuwa auta od zbocza, więc po obrocie stan się powtarza (hatchback pod 40% przy hamulcu 0,2: 3-4 obroty w 20 s).
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: sonda brzegowa G-1273: cofanie pod zbocze 30-40% daje najwyżej 1 obrót w 20 s
 
 ### G-1290 Kilka obrotów na koła z rzędu na grzbiecie wzdłuż auta i przy ścianie
 - Ważność: S4 · Zasięg: grzbiet wzdłuż auta przy gazie 0,3 i krawędzi 0,6 (4 modele po 2 obroty), hatchback za ścianą przy wale 0,4×1 (3 obroty), dostawczy przy ścianie z krawędzią 1,2 (2 obroty); na main
 - Opis: Znalezisko G-1273 (13.12, sonda brzegowa). Przypadki z więcej niż jednym obrotem sprzed zmiany G-1273, niezarejestrowane.
-- Status: zgłoszone
+- Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: te przypadki sondy brzegowej: najwyżej 1 obrót
 
