@@ -3361,11 +3361,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: otwarte drzwi pasażera radiowozu mają panel wewnętrzny; migawka obejrzana przed commitem
 
 ### G-1297 Sceny metra 9 i 25 dostępne tylko po killed:hebi_courier, a kurier może być ogłuszony przed met_fixer
-- Ważność: S1 · Zasięg: wątek Narrative: sceny metra 9 i 25 po ogłuszeniu kuriera Hebi przed spotkaniem z fixerem (po #1718)
+- Ważność: S4 (13.12, wcześniej S1: wątek nie stoi, M0 kończy też down:courier; brakuje tylko plotek metra) · Zasięg: wątek Narrative: sceny metra 9 i 25 po ogłuszeniu kuriera Hebi przed spotkaniem z fixerem (po #1718)
 - Opis: Znalezisko z v1718 (13.12): sceny metra 9 i 25 w packages/narrative mają warunek killed:hebi_courier; kurier ogłuszony (nie zabity) przed met_fixer nie ustawia flagi, więc sceny nie odpalają i wątek stoi. Do potwierdzenia przejściem wątku.
-- Status: zgłoszone (13.12)
+- Status: w naprawie (13.12, gałąź fix/g1297-metro-ogluszony: decyzja użytkownika 13.12, sceny 9 i 25 zostają przy zabiciu, nowe neutralne sceny 39 i 40 z warunkiem down:courier bez killed:hebi_courier, pl i en; test packages/app/test/metro-scenes.test.ts); wcześniej: zgłoszone (13.12)
 - Pakiet właściciela: packages/narrative
 - Test przyjęcia: ścieżka: kurier ogłuszony przed met_fixer, potem metro: sceny 9 i 25 dostępne (warunek także dla stanu ogłuszony)
+- Test przyjęcia po decyzji użytkownika 13.12: po samym down:courier pula metra ma sceny 39 i 40, po killed:hebi_courier nie; sceny 9 i 25 tylko po zabiciu (bez zmiany kontraktu core, pole when.without).
 
 ### G-1298 Kroki: armourLoad zależy od stanu przedmiotu, więc tempo i masa kroku zmieniają się z zużyciem ubrania
 - Ważność: S4 · Zasięg: kroki gracza z pancerną odzieżą (audio i sim)
