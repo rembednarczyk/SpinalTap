@@ -81,8 +81,8 @@ const aeroForces = (car: CarState, spec: VehicleSpec): { at: V3; force: V3 }[] =
 export const substep = (car: CarState, spec: VehicleSpec, ground: CarGround, grip: number, dt: number, driven = false): { shifted: boolean } => {
   const pedals = automatic(car, spec, dt);
   const forces = [...suspensionForces(car, spec, ground, dt)];
-  const along = driven ? crawlsAlong(car, pedals.throttle) : null;
   forces.push(...tyreForces(car, spec, wheelTorques(car, spec, pedals), grip, dt));
+  const along = driven ? crawlsAlong(car, pedals.throttle) : null;
   forces.push(...aeroForces(car, spec));
   let f = v3(0, -GRAVITY * spec.mass, 0);
   let torque = v3(0, 0, 0);
@@ -100,7 +100,10 @@ export const substep = (car: CarState, spec: VehicleSpec, ground: CarGround, gri
  * throttle the box takes (`automatic`: in reverse, the brake pedal), else null: braked, its floor
  * scrapes. Read after its springs (G-1267): their loads are this substep's, not the step's before,
  * which a saved game does not hold; read before the substeps, a game loaded mid-crawl drove on
- * otherwise (34 of 107 saves, up to 1.6 m apart in 5 s).
+ * otherwise (34 of 107 saves, up to 1.6 m apart in 5 s). And after its tyres (G-1273): its push against
+ * the slope and its spin (`pushedInVain`) are this substep's forces and slips, not the substep's before,
+ * which the save does not hold either; read before them, a game loaded mid-crawl on a 40-50% slope went
+ * on otherwise (21 of 2520 saves, up to 9 mm apart in 1 s).
  */
 const crawlsAlong = (car: CarState, throttle: number): V3 | null =>
   throttle > PRESSED.pedal && crawls(car, true) ? scale(toWorld(car.q, v3(0, 0, 1)), Math.sign(car.gear)) : null;
