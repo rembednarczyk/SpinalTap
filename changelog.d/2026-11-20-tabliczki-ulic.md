@@ -1,1 +1,1 @@
-- Tabliczki z nazwami ulic wiszą na ścianach budynków narożnych na początku ulicy (tam, gdzie zaczyna się numeracja), zamiast stać na słupkach przy każdym skrzyżowaniu.
+- Tabliczki z nazwami ulic wiszą na ścianach budynków narożnych na początku ulicy (tam, gdzie zaczyna się numeracja), zamiast stać na słupkach przy każdym skrzyżowaniu (ADR-0094 etap 3).

@@ -1,1 +1,1 @@
-- Pchli targ na Placu Zamkowym świeci nocą: girlandy nad straganami rzucają ciepłe światło na bruk, a lampa przy zejściu do metra zielone.
+- Pchli targ na Placu Zamkowym świeci nocą: girlandy nad straganami rzucają ciepłe światło na bruk, a lampa przy zejściu do metra zielone (ADR-0102).
