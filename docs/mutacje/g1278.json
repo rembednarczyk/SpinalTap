@@ -1,0 +1,18 @@
+{
+  "opis": "G-1278: LanePlanner planuje od nowa plany nad gruntem bez treści po dojściu kafla (kanion, plan trzymany, plan w toku)",
+  "testy": ["packages/engine/test/lane-planner.test.ts"],
+  "mutacje": [
+    { "nazwa": "bez tilesEntered w run", "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "    this.tilesEntered();\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "kanion nie puszczany", "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "    if (this.canyon?.short.missed) this.canyon = null;\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "plan trzymany nie puszczany", "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "    if (this.kept?.short.missed) this.kept = null;\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "kanion ponownie użyty nie znaczy planu", "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "    if (canyon.short.missed) short.missed = true;\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "kanion w toku nie znaczy planu", "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "groundAt: this.ground(short, plan) }", "zamiana": "groundAt: this.ground(short) }", "oczekiwanie": "pada" },
+    { "nazwa": "plan trzymany z nowym znacznikiem", "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+      "tekst": "this.short = kept ? kept.short : { missed: false };", "zamiana": "this.short = { missed: false };", "oczekiwanie": "pada" }
+  ]
+}
