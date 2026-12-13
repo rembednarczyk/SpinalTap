@@ -99,14 +99,14 @@ MORI: Sit up slowly, the stitches on your neck haven't made up their minds yet.
 MORI: I pulled three shards of glass out of you, a piece of seat belt and half a meter of someone else's cable. The glass was yours. The cable wasn't.
 MORI: Kaito tells everyone I gave you one night. I said you wouldn't survive it for free. He paid.
 MORI: He's waiting for you at the Neon Koi, across the promenade. The doors open on their own. Don't kick them, they cost more than you.
--> END
+-> counter
 
 = small_talk
 MORI: Something hurts? Good, means it works.
 { quest_step == "new_implant":
     MORI: The module in your head wakes up around new chrome. Buy something, I'll put it in and we'll see what comes out.
 }
--> END
+-> counter
 
 = module
 MORI: Sit. I can tell from your pupils something came back to you.
@@ -175,7 +175,7 @@ You walk out of the clinic a few grams lighter. Your hands still know how to aim
 
 = after_aya
 MORI: Aya. How's the head? Is the module still leaking, or has it settled down?
--> END
+-> counter
 
 // Act II (m3-lustro.ink): after "seki" he sold the module, after "aya" it talks to her.
 = ren_trail
@@ -190,7 +190,7 @@ MORI: Aya. How's the head? Is the module still leaking, or has it settled down?
 * [Nothing. Head's fine. #tone:optional]
     SEKI: Nothing. My head's fine.
     MORI: You lie the same as before the surgery. When it starts hurting, come back.
-- -> END
+- -> counter
 
 = sold
 MORI: The vial's gone. I figure Kaito told you.
@@ -204,8 +204,18 @@ MORI: The vial's gone. I figure Kaito told you.
     MORI: Ren Odagiri bought it. Paid in cash nobody on this street has.
 - MORI: He sleeps on the roof of the glass pavilion on Alchemia's corner. He climbs the ladder at the back.
 ~ set_flag("ren_trail")
--> END
+-> counter
 
 = after_seki
 MORI: The vial's not with me anymore, and I don't miss it. You don't either, do you?
--> END
+-> counter
+
+// Mori's counter (ADR-0101 addendum, 13.12): the clinic's stock is one line of the talk, not its start.
+= counter
++ [Show me what's on the shelves. #tone:main]
+    ~ open_shop("clinic")
+    -> END
++ [I have to go. #tone:leave]
+    SEKI: I have to go.
+    MORI: Go. The stitches will hold.
+    -> END
