@@ -1,4 +1,4 @@
-import { type DomainEvents, type SaveSnapshot, hm } from "@seki/core";
+import { type SaveSnapshot, hm } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, type TrafficDensity } from "../src/content/traffic";
