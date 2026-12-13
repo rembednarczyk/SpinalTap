@@ -1,0 +1,127 @@
+{
+  "opis": "Kroki z bazowych parametrów postaci (ADR-0013, dopisek 13.12): profil w sim, mapowanie na głos w engine, nagrania z tempem i filtrem",
+  "mutacje": [
+    {
+      "nazwa": "masa bez pancerza",
+      "plik": "packages/sim/src/presentation/footstep-profile.ts",
+      "tekst": "mass: 1 + armourLoad(worn)",
+      "zamiana": "mass: 1",
+      "testy": [
+        "packages/sim/test/footstep-profile.test.ts",
+        "packages/engine/test/footstep-voice.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "skradanie bez mnożnika przykucnięcia",
+      "plik": "packages/sim/src/presentation/footstep-profile.ts",
+      "tekst": "gait === \"sneak\" ? crouch : 1",
+      "zamiana": "gait === \"sneak\" ? 1 : 1",
+      "testy": [
+        "packages/sim/test/footstep-profile.test.ts",
+        "packages/engine/test/footstep-voice.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stała kadencja (krok liniowo z prędkością)",
+      "plik": "packages/sim/src/presentation/footstep-profile.ts",
+      "tekst": "export const STRIDE_EXPONENT = 0.6;",
+      "zamiana": "export const STRIDE_EXPONENT = 1;",
+      "testy": [
+        "packages/sim/test/footstep-profile.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pamięć bez trybu ruchu",
+      "plik": "packages/sim/src/presentation/footstep-profile.ts",
+      "tekst": " && cached.gait === gait) return cached.profile;",
+      "zamiana": ") return cached.profile;",
+      "testy": [
+        "packages/sim/test/footstep-profile.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wysokość bez masy",
+      "plik": "packages/engine/src/audio/footstep-voice.ts",
+      "tekst": "rate: 1 / Math.sqrt(Math.max(1, profile.mass)),",
+      "zamiana": "rate: 1,",
+      "testy": [
+        "packages/engine/test/footstep-voice.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "barwa liniowo z tempem",
+      "plik": "packages/engine/src/audio/footstep-voice.ts",
+      "tekst": "FULL_BAND * profile.pace * profile.pace)",
+      "zamiana": "FULL_BAND * profile.pace)",
+      "testy": [
+        "packages/engine/test/footstep-voice.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez dolnej granicy wychylenia",
+      "plik": "packages/engine/src/audio/footstep-voice.ts",
+      "tekst": "Math.min(1, Math.max(0.5, speed / profile.speed))",
+      "zamiana": "Math.min(1, Math.max(0, speed / profile.speed))",
+      "testy": [
+        "packages/engine/test/footstep-voice.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odstęp z samej prędkości",
+      "plik": "packages/engine/src/audio/footstep-voice.ts",
+      "tekst": "interval: Math.max(MIN_STEP_GAP, profile.stride / Math.max(speed, STEP_MIN_SPEED)),",
+      "zamiana": "interval: stepInterval(speed),",
+      "testy": [
+        "packages/engine/test/footstep-voice.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "głośność bez masy",
+      "plik": "packages/engine/src/audio/footstep-voice.ts",
+      "tekst": "gain: Math.min(1, profile.mass * profile.pace * push),",
+      "zamiana": "gain: Math.min(1, profile.pace * push),",
+      "testy": [
+        "packages/engine/test/footstep-voice.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "filtr także przy pełnym paśmie",
+      "plik": "packages/engine/src/audio/synth-voices.ts",
+      "tekst": "if (shape && shape.cutoff < FULL_BAND) {",
+      "zamiana": "if (shape && shape.cutoff <= FULL_BAND) {",
+      "testy": [
+        "packages/engine/test/audio-samples.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nagranie bez tempa profilu",
+      "plik": "packages/engine/src/audio/synth-voices.ts",
+      "tekst": "const rate = picked.rate * (shape?.rate ?? 1);",
+      "zamiana": "const rate = picked.rate;",
+      "testy": [
+        "packages/engine/test/audio-samples.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zegar dźwięków bez profilu",
+      "plik": "packages/engine/src/audio/soundscape-clock.ts",
+      "tekst": "const step = footstepVoice(this.pose.step, this.pose.speed);",
+      "zamiana": "const step = footstepVoice(undefined, this.pose.speed);",
+      "testy": [
+        "packages/engine/test/audio-samples.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    }
+  ]
+}

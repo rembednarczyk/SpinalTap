@@ -35,26 +35,26 @@ export class FootstepClock {
 
   /**
    * The footsteps to play at `now`: the figure's footfalls, one at most per `MIN_STEP_GAP`, while
-   * they lead; the clock's (`advance`) before any came.
+   * they lead; the clock's (`advance`, a step every `interval` s) before any came.
    */
-  take(speed: number, dt: number, now: number): number {
+  take(speed: number, dt: number, now: number, interval = stepInterval(speed)): number {
     const n = this.pending;
     this.pending = 0;
     if (n > 0) this.felt = now;
-    if (!this.led || (speed >= STEP_MIN_SPEED && now - this.felt > LOST_FIGURE)) return this.advance(speed, dt);
+    if (!this.led || (speed >= STEP_MIN_SPEED && now - this.felt > LOST_FIGURE)) return this.advance(speed, dt, interval);
     if (n === 0 || speed < STEP_MIN_SPEED || now - this.last < MIN_STEP_GAP - 1e-6) return 0;
     this.last = now;
     return 1;
   }
 
-  /** Advances by `dt` seconds; returns how many steps fell into it (0 or 1 at normal rates). */
-  advance(speed: number, dt: number): number {
+  /** Advances by `dt` seconds, a step every `interval`; returns how many steps fell into it (0 or 1 at normal rates). */
+  advance(speed: number, dt: number, interval = stepInterval(speed)): number {
     if (dt <= 0) return 0;
     if (speed < STEP_MIN_SPEED) {
       this.phase = 0.7;
       return 0;
     }
-    this.phase += dt / stepInterval(speed);
+    this.phase += dt / interval;
     let steps = 0;
     while (this.phase >= 1) {
       this.phase -= 1;
