@@ -10,9 +10,7 @@
  * run after it.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { farTests, importers, isTest, relatedTests, standInsOf } from "./graph.ts";
+import { selectRelated } from "./select.ts";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const argv = process.argv.slice(2);
@@ -37,26 +35,14 @@ const git = (...a: string[]): string[] =>
     .map((l) => l.trim())
     .filter(Boolean);
 
-// A changed map tile stands for the modules that read it (ADR-0114 E1a).
-const changed = [...new Set((args.length > 0 ? args : [...git("diff", "--name-only", "origin/main...HEAD"), ...git("diff", "--name-only", "HEAD")]).flatMap(standInsOf))];
-const sources = new Map<string, string>();
-for (const f of git("ls-files", "packages", "tools")) {
-  if (!/\.tsx?$/.test(f) || f.includes("node_modules")) continue;
-  sources.set(f, readFileSync(join(root, f), "utf8"));
-}
-const code = changed.filter((f) => sources.has(f));
+const changed = args.length > 0 ? args : [...git("diff", "--name-only", "origin/main...HEAD"), ...git("diff", "--name-only", "HEAD")];
+const { code, tests, chosen, hubs } = selectRelated(root, changed, { depth, hub, max });
 if (code.length === 0) {
-  console.log(`test:related: no source file among ${changed.length} changed`);
+  console.log(`test:related: no source file among ${new Set(changed).size} changed`);
   process.exit(0);
 }
-const near = relatedTests(importers(sources), code, depth, hub);
-const far = JSON.parse(readFileSync(join(root, "tools/test-related/data/far.json"), "utf8")) as Record<string, unknown>;
-// The known far dependents rank with the direct importers: they are what the walk cannot see.
-for (const t of farTests(far, code)) if (sources.has(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? 1, 1));
-const tests = [...near.tests].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(([t]) => t).filter(isTest);
-const chosen = tests.slice(0, max);
 console.log(`test:related: ${code.length} changed source file(s), ${tests.length} test file(s)${tests.length > max ? `, the nearest ${max} run` : ""}`);
-if (near.hubs.length > 0) console.log(`  not walked through (hubs): ${near.hubs.join(", ")}`);
+if (hubs.length > 0) console.log(`  not walked through (hubs): ${hubs.join(", ")}`);
 for (const t of chosen) console.log(`  ${t}`);
 if (list || chosen.length === 0) process.exit(0);
 const r = spawnSync("pnpm", ["exec", "vitest", "run", ...chosen, ...vitestOptions], { cwd: root, stdio: "inherit" });

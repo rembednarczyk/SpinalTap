@@ -92,7 +92,7 @@ const highCentred = (car: CarState, up: number): boolean => {
 };
 
 /** A pedal pressed past this (0..1) drives it; slower than this (m/s) under it, it gets nowhere. */
-const PRESSED = { pedal: 0.1, v: 0.2 } as const;
+export const PRESSED = { pedal: 0.1, v: 0.2 } as const;
 
 /**
  * Its driver presses a pedal (throttle, or the brake that reverses it) and it gets nowhere, its body
@@ -119,6 +119,36 @@ export const overturned = (car: CarState): boolean => {
   const up = toWorld(car.q, UP).y;
   return up < TILT || (up < LEAN && car.wheels.some((w) => w.contact === null)) || highCentred(car, up) || pushedInVain(car, up);
 };
+
+/**
+ * Level speed (m/s) under which a car `crawls` on (G-1267), half a walk's 1.4: past it, its floor's
+ * scrape is back. With none, its floor slid as on ice at 6 m/s, ran into the blocks' sides and sat 10 cm
+ * in them (the median of 18 runs); at 1 m/s 7 cm.
+ */
+const CRAWL = 0.7;
+
+/**
+ * It gave up its turns back (`gaveUp`: no spot within its reach where its whole floor stands, `STAYS`, or
+ * two turns that left it lying), stands on its wheels with its body bearing its weight (`overturned`),
+ * its driver at its wheel with the handbrake off, and it goes slower than `CRAWL`: under the throttle
+ * (`crawlsAlong`), its floor slides unscraped on what it bears on the way its wheels drive it, and they
+ * drag it along (G-1267; `groundContacts`). On a field of 0.3 m blocks 1.2 m apart, wider than its
+ * search's reach, its floor on their tops and its wheels in the gaps, its tyres' grip was less than its
+ * floor's scrape and it stood for good (18 runs of 18). Its driver's hands off the pedals or on the
+ * handbrake, or on its side or roof, it does not slide down a slope on its body (across it, 0.8-2.2 m in
+ * 10 s with its handbrake on); on its wheels again, its floor scrapes as before (unscraped as long as it
+ * crawls on, the median of the field's runs' deepest floor went from 2.2 to 2.9 cm). The racing game's
+ * chassis of no friction (a car's body that slides off what it hangs on, its wheels' grip what moves it);
+ * unlike the games', only where its turns gave up and under its driver's pedal, at a crawl: nothing
+ * pushes it, so one whose wheels hang free stays (on 0.35 m blocks).
+ */
+export const crawls = (car: CarState, driven: boolean): boolean =>
+  driven &&
+  !car.controls.handbrake &&
+  gaveUp(car) &&
+  toWorld(car.q, UP).y >= UPRIGHT &&
+  Math.hypot(car.vel.x, car.vel.z) < CRAWL &&
+  overturned(car);
 
 /** Its heading: where its front points, or on its nose or its tail where its roof does. */
 const headingOf = (q: Quat): number => {

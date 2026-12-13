@@ -22,7 +22,7 @@ Budujesz dokładnie jeden etap funkcji opisany w briefie orkiestratora i w ADR-z
    - sondy brzegowe: inne ziarno, inne miejsce, zmiana języka, brak danych;
    - regresje: testy dotkniętych pakietów, skan glitchy, złote hashe;
    - bramki: `pnpm gates --bg --out <scratchpad>/<zadanie>-gates`, potem `pnpm gates --wait <scratchpad>/<zadanie>-gates` (typecheck, lint, depcheck, code-health, test:related, testy pakietów, hashes:check, build; `tools/gates/README.md`); katalog podajesz w raporcie;
-   - e2e (`pnpm e2e e2e/<spec>.spec.ts`, z load average) tylko wtedy, gdy zmieniasz renderer, wygląd albo spec. Pełny zestaw puszcza CI.
+   - e2e (`pnpm e2e --bg --out <scratchpad>/<zadanie>-e2e e2e/<spec>.spec.ts`, potem `pnpm czekaj <scratchpad>/<zadanie>-e2e/e2e.json`; `docs/agenci-kroki/czekaj.md`; load w tabeli) tylko wtedy, gdy zmieniasz renderer, wygląd albo spec. Pełny zestaw puszcza CI.
    - czekanie, wynik poleceń i duże pliki według rdzenia (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”).
 5. **Commity.** Małe, w Conventional Commits, każdy z trailerem z briefu. Treść mówi, co i dlaczego, z liczbami przed i po. Zmianę złotego hasha, migawki albo budżetu uzasadnij.
 

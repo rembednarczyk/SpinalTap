@@ -60,13 +60,13 @@ Każdy osobnym PR-em, równolegle (pliki rozłączne poza `package.json`: przy k
 | E4 | P5 + P6 | `tools/orkiestracja` (nowy), `.claude/settings.json`; użycie: `docs/agenci-kroki/orkiestracja.md` | feature-builder |
 | E5 | P7 | `tools/bench-ab` (`docs/agenci-kroki/bench-memo.md`) | feature-builder |
 | E6 | P8 (a), potem (b) po pomiarze | `tools/heavy.sh` | orkiestrator (a), feature-builder (b) |
-| E7 | P9 + P10 | `tools/orkiestracja`; użycie: `docs/agenci-kroki/orkiestracja.md` | feature-builder |
+| E7 | P9 + P10 | `tools/orkiestracja` (`ci-czekaj.sh`, `stan.sh`, wspólny odczyt check-runów `check_runs` w `wspolne.sh`); użycie: `docs/agenci-kroki/orkiestracja.md`, sekcje „Czekanie na CI” i „Orientacja” | feature-builder |
 | E8 | P11 + P12 | wszystkie `tools/*` (pomoc), `tools/code-health` (test), `tools/rejestry`, nowe `tools/adr`; ściąga `docs/agenci-kroki/narzedzia.md` | feature-builder |
 | E9 | P13 | `tools/wt-start` (nowy); użycie: `docs/agenci-kroki/wt-start.md` | feature-builder |
 | E10 | P14 | `tools/sonda` (nowy) | feature-builder |
-| E11 | P15 + P17 | `tools/czekaj` (nowy), `tools/e2e.sh` | feature-builder |
+| E11 | P15 + P17 | `tools/czekaj` (nowy), `tools/e2e.sh`; użycie: `docs/agenci-kroki/czekaj.md` | feature-builder |
 | E12 | P16 + P18 + P19 | `tools/changelog`, `tools/map-przelicz` (nowy), `tools/brief` (nowy) | feature-builder |
-| E13 | P20 + P21 | `tools/gates`, `tools/dowod` | feature-builder |
+| E13 | P20 + P21 | `tools/gates` (`--pelne`; `docs/agenci-kroki/bramki.md`), `tools/dowod` (testy powiązane, przerwanie kodem 2; `docs/agenci-kroki/dowod.md`), `tools/test-related/src/select.ts` | feature-builder |
 | E14 | P22 (P8 (b)) | `tools/seki-cache` (nowy), `tools/car-probes`, `tools/review-probes`, `tools/hashes`; `tools/bench-ab` bez pamięci (czasy); użycie: `docs/agenci-kroki/pomiary.md` | feature-builder, po zwolnieniu slotu ciężkiego |
 
 Po scaleniu każdego etapu: wpis w `docs/agenci-kroki/` (kiedy wołać narzędzie) i zmiana briefów orkiestratora (`.claude/agents/orchestrator.md`, „Szablon briefu”: zamiast list komend jedno narzędzie).
