@@ -25,8 +25,15 @@ import { driveCar } from "../src/world/vehicle/step";
 const DT = 1 / 60;
 const HELD: DriveInput = { throttle: 0, brake: 1, steer: 0, handbrake: true };
 const MODELS: VehicleModel[] = ["sedan", "hatchback", "van", "delivery"];
-/** The ditch's near edge from the car's centre along its length (m): under its rear, its middle, its front. */
-const EDGES = [-1.2, -0.6, -0.3, 0, 0.3, 0.6, 1.2];
+/**
+ * The near edge from the car's centre along its length (m), where each model was turned more than once
+ * before the fixes (G-1269: 0.3 and 0.6 under its front, -0.3 under its rear; G-1271, its other way across
+ * the banks: -0.6 and -0.3), and where the fixes' mutations turn it so. The whole grid (7 edges, both ways, 6
+ * models; ditch 0.4 x 1, banks 0.4 x 1 and 0.8 x 2) is `pnpm car:probe roof`'s: here 4-6 runs a model, not
+ * 14-28, for the time each test may take on CI (at most half its limit).
+ */
+const DITCH_EDGES = [-0.3, 0.3, 0.6];
+const BANK_EDGES = [-0.6, -0.3];
 
 /** How many times it is turned onto its wheels in 14 s on its roof across a ditch (`step` < 0) or a bank `wide` at `edge`, heading `yaw`, and its up at the end. */
 const turnsAcross = (model: VehicleModel, step: number, edge: number, yaw = Math.PI / 2, wide = 1): { turns: number; up: number } => {
@@ -44,28 +51,23 @@ const turnsAcross = (model: VehicleModel, step: number, edge: number, yaw = Math
   return { turns, up: toWorld(car.q, UP).y };
 };
 
-// One test a model and a ditch or a bank (each one's runs some 1 s here, 5-7 s on CI's shards): all of a model's
-// in one went past half its time limit there.
 describe("a car on its roof across a ditch (G-1269)", () => {
   for (const model of MODELS) {
-    for (const depth of [0.4, 0.35]) {
-      it(`${model}, ${depth} m deep: turned onto its wheels once at every edge, and stands`, () => {
-        const runs = EDGES.map((edge) => ({ edge, ...turnsAcross(model, -depth, edge) }));
-        expect(runs.filter((r) => r.turns !== 1)).toEqual([]);
-        for (const r of runs) expect(r.up).toBeGreaterThan(0.9);
-      });
-    }
+    it(`${model}: turned onto its wheels once at every edge, and stands`, () => {
+      const runs = [0.4, 0.35].flatMap((depth) => DITCH_EDGES.map((edge) => ({ depth, edge, ...turnsAcross(model, -depth, edge) })));
+      expect(runs.filter((r) => r.turns !== 1)).toEqual([]);
+      for (const r of runs) expect(r.up).toBeGreaterThan(0.9);
+    });
   }
 });
 
 describe("a car on its roof across a bank (G-1271)", () => {
   for (const model of MODELS) {
-    for (const { high, wide } of [{ high: 0.4, wide: 1 }, { high: 0.8, wide: 2 }]) {
-      it(`${model}, ${high} x ${wide} m: turned onto its wheels once at every edge both ways across it, and stands`, () => {
-        const runs = [1, -1].flatMap((way) => EDGES.map((edge) => ({ way, edge, ...turnsAcross(model, high, edge, (way * Math.PI) / 2, wide) })));
-        expect(runs.filter((r) => r.turns !== 1)).toEqual([]);
-        for (const r of runs) expect(r.up).toBeGreaterThan(0.9);
-      });
-    }
+    it(`${model}: turned onto its wheels once at every edge, and stands`, () => {
+      const banks = [{ high: 0.4, wide: 1 }, { high: 0.8, wide: 2 }];
+      const runs = banks.flatMap(({ high, wide }) => BANK_EDGES.map((edge) => ({ high, edge, ...turnsAcross(model, high, edge, -Math.PI / 2, wide) })));
+      expect(runs.filter((r) => r.turns !== 1)).toEqual([]);
+      for (const r of runs) expect(r.up).toBeGreaterThan(0.9);
+    });
   }
 });
