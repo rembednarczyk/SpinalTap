@@ -27,7 +27,10 @@ const killBy = (sim: Simulation, g: Entity, by: number, cause: "shot" | "melee")
 const scene = (): Simulation => {
   const sim = alleySim({ seed: 21 });
   sim.step();
-  killBy(sim, byKey(sim, "guard")!, sim.player()!.id, "shot");
+  // She 5 m south of him, facing him: 67 m off, his corpse would be cleared away at once (E2).
+  const guard = byKey(sim, "guard")!;
+  teleportPlayer(sim, { ...guard.position, z: guard.position.z - 5 }, 0);
+  killBy(sim, guard, sim.player()!.id, "shot");
   const r = sim.world.add(reinforcementEntity(4600, 1, sim.tick, "hebi_ganger", besideHer(sim, 2, 2), enemyScalingOf(sim.domain)));
   sim.session.watch.sent = 1;
   killBy(sim, r, 9_999_999, "melee");

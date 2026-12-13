@@ -161,7 +161,11 @@ describe("clearing corpses away (ADR-0119 E2)", () => {
   it("a chunk put to sleep takes its corpses with it, keyed or not, and they do not come back", () => {
     const sim = alleySim({ seed: 21 });
     sim.step();
-    fell(sim, byKey(sim, "guard")!);
+    // She 5 m south of him, facing him: 67 m off, his corpse would be cleared away at once.
+    const guard = byKey(sim, "guard")!;
+    teleportPlayer(sim, { ...guard.position, z: guard.position.z - 5 }, 0);
+    fell(sim, guard);
+    expect(corpse(sim, guard.id)?.downed.dead).toBe(true);
     const r = sim.world.add(reinforcementEntity(4700, 1, sim.tick, "hebi_ganger", besideHer(sim, 2, 2), enemyScalingOf(sim.domain)));
     sim.session.watch.sent = 1;
     fell(sim, r);
