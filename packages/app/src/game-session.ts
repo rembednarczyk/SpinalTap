@@ -81,9 +81,10 @@ export class GameSession {
     const controllers = () => this.c;
     const view = (this.view = new SessionScreen({ ui: deps.ui, controllers }));
     // The loading screen in front of a new game and a load (ADR-0057), and in the game while a tile would not come (ADR-0115 B3c6d3b).
-    const loading = new LoadingController({ render: deps.render, ui: deps.ui, setScreen: (screen) => view.set(screen) });
+    const mapUpdated = deps.mapUpdated ? { mapUpdated: deps.mapUpdated } : {};
+    const loading = new LoadingController({ render: deps.render, ui: deps.ui, setScreen: (screen) => view.set(screen), ...mapUpdated });
     const tiles = deps.tiles;
-    this.loop = new SessionLoop({ ui: deps.ui, renderSync, sim: () => this.flow.sim, controllers, screen: view, ...(tiles ? { tiles, stalled: (at, stuck) => loading.stall(at, tiles, stuck) } : {}) });
+    this.loop = new SessionLoop({ ui: deps.ui, renderSync, sim: () => this.flow.sim, controllers, screen: view, ...mapUpdated, ...(tiles ? { tiles, stalled: (at, stuck) => loading.stall(at, tiles, stuck) } : {}) });
     const render = (alpha: number) => this.loop.render(alpha);
     this.flow = new SessionFlow({ session: deps, bus: this.bus, narrative: this.narrative, renderSync, screen: view, loading, controllers, render, initial });
     this.c = createControllers(deps, {

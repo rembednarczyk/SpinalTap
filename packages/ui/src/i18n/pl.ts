@@ -55,6 +55,9 @@ export const pl = {
   "loading.stage.tiles": "Mapa",
   "loading.failed": "Nie wczytała się mapa wokół ciebie (kafle {tiles}).",
   "loading.retry": "Spróbuj ponownie",
+  // A new city map deployed in the session (ADR-0115 B3c8d4).
+  "mapUpdated.note": "Mapa miasta została zaktualizowana. Zapisz grę i przeładuj stronę.",
+  "mapUpdated.reload": "Przeładuj",
   "loading.stage.models": "Postacie i broń",
   "loading.stage.cityKit": "Zestaw miasta",
   "loading.stage.city": "Ulice wokół ciebie",
