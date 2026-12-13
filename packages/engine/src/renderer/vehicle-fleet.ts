@@ -81,7 +81,8 @@ const CHASE_MATCH = 1;
 
 /**
  * The car named for the first close-up, of `near` (by distance): the one the camera chases (at `at`), else
- * the nearest whose driver's door moves (`Transform.door`: the car she gets into, out of or breaks into).
+ * the nearest whose driver's door moves (`Transform.door`: the car she gets into, out of or breaks into), or its
+ * other one (`Transform.doorRight`: a patrol car's crew's, ADR-0116 stage 5b2).
  * Only these: her other cars, simulated as hers are (wheels), are cars as any other (the verifier of
  * PR #1347, round 3: her car left 40 m off took the close-up from a Porsche 4 m off).
  */
@@ -92,7 +93,7 @@ const chasedIn = (near: readonly (readonly [number, Member])[], at: { x: number;
       if (Math.hypot(p.x - at.x, p.z - at.z) <= CHASE_MATCH) return m;
     }
   }
-  return near.find(([, m]) => m.transform.door !== undefined)?.[1] ?? null;
+  return near.find(([, m]) => m.transform.door !== undefined || m.transform.doorRight !== undefined)?.[1] ?? null;
 };
 
 /** Room round a vehicle for the mesh's bounds (m). */

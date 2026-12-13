@@ -92,6 +92,8 @@ export interface CarState {
   damage: number;
   /** The driver's door, 0 shut .. 1 up (`car-act.ts`, the picture only). Not saved: a loaded car stands shut. */
   door: number;
+  /** The other seat's door (the right), as `door`: a patrol car's crew gets in and out by it (ADR-0116 stage 5b2). Not saved. */
+  doorR: number;
   /**
    * How fast the body slides along a wall it touches this step (m/s, 0 off it; `collideSolids`): the
    * scrape and the sparks heard (user's request of 22.11). Not saved: a loaded car touches nothing yet.
@@ -150,6 +152,7 @@ export const newCar = (model: VehicleModel, x: number, groundY: number, z: numbe
     assist: "full",
     damage: 0,
     door: 0,
+    doorR: 0,
     scrape: 0,
     stood: null,
     ...(hover ? { hover: newHoverState(hover) } : {}),

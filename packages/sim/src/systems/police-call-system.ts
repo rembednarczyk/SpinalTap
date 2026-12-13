@@ -9,7 +9,7 @@ import { driveHeightAt } from "../world/drive-surface";
 import { JOIN_GAP, type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
 import { type Obstacle, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
-import { CREW_WAIT, crewBack, crewIn, crewOut } from "../world/police-crew";
+import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
 import { PATROL_RADIUS, patrolBeats, patrolId, patrolOn } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
 import { v3 } from "../world/vehicle/frame";
@@ -169,7 +169,7 @@ const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall): voi
   const answer = answerCall(ctx, player, call, goal, free);
   if (!answer) return;
   const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
-  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [] };
+  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], acts: [] };
   d.units.push(u);
   // A patrol on the street becomes the car on the call where it drives, as it drives.
   if (answer.live?.vehicle) {
@@ -266,10 +266,9 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
   }
   u.stage = order[order.indexOf(u.stage) + 1]!;
   u.left = u.stage === "engage" ? u.call.seconds : (STAGE_SECONDS[u.stage] ?? 0);
-  // Its crew (stage 5b): out of a car with its body, on foot to the place; back to their doors after.
+  // Its crew (stage 5b): out of a car with its body, on foot to the place; back to their doors after (`crewWalk`).
   const car = carOf(ctx, u.id);
-  if (u.stage === "dismount" && car) crewOut(ctx, u, parkedOf(ctx, u), car.position.y);
-  if (u.stage === "remount") crewBack(ctx, u, parkedOf(ctx, u));
+  if (u.stage === "dismount" && car) crewOut(ctx, u, car);
 };
 
 /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
@@ -312,8 +311,11 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   }
   u.input = PARKED_INPUT;
   u.left -= dt;
-  // Its crew gets in as each reaches its door; it drives off with them all in, or past `CREW_WAIT` without those not back.
-  const aboard = u.stage !== "remount" || crewIn(ctx, u, u.left <= -CREW_WAIT);
+  // Its crew's clips at the doors (stage 5b2); each gets in as it reaches its door, and it drives off with them all in, or past `CREW_WAIT` without those not back.
+  const parked = parkedOf(ctx, u);
+  stepCrewActs(ctx, u, body, dt);
+  crewWalk(ctx, u, body, parked);
+  const aboard = u.stage !== "remount" || crewIn(ctx, u, body, parked, u.left <= -CREW_WAIT);
   if (u.left <= 0 && aboard) next(ctx, player, u, here);
 };
 

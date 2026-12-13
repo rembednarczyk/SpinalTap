@@ -28,13 +28,14 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 13.12 (31):
+Decyzje z 7 dni do 13.12 (32):
 - 13.12 · Policja ADR-0116: kolejność i etap 7 (13.12)
 - 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
 - 13.12 · G-1268: dokładny obrót koła, koszt przyjęty, miara pola od kroku 1 (13.12)
 - 13.12 · G-1267 przyjęte z progiem E1 (13.12)
 - 13.12 · Złoty hash determinism po wersji zapisu v59 (13.12)
 - 13.12 · Minimum czytania w sesji głównej orkiestratora (13.12)
+- 13.12 · Złoty hash determinism po wersji zapisu v60 (13.12)
 - 13.12 · Kroki z bazowych parametrów postaci (13.12)
 - 13.12 · Fizyka auta: ogólne zasady zamiast przypadków brzegowych (13.12)
 - 13.12 · Ragdoll i ciała: ta sama zasada co fizyka auta (13.12)
@@ -583,7 +584,7 @@ Decyzje z 7 dni do 13.12 (31):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (148: data · początek wpisu)
+## Decyzje (149: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -730,6 +731,7 @@ Decyzje z 7 dni do 13.12 (31):
 - 13.12 · G-1267 przyjęte z progiem E1 (13.12)
 - 13.12 · Złoty hash determinism po wersji zapisu v59 (13.12)
 - 13.12 · Minimum czytania w sesji głównej orkiestratora (13.12)
+- 13.12 · Złoty hash determinism po wersji zapisu v60 (13.12)
 - 13.12 · Kroki z bazowych parametrów postaci (13.12)
 - 13.12 · Fizyka auta: ogólne zasady zamiast przypadków brzegowych (13.12)
 - 13.12 · Ragdoll i ciała: ta sama zasada co fizyka auta (13.12)
