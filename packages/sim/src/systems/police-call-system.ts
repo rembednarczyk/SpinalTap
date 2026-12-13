@@ -133,9 +133,8 @@ const parkingFor = (ctx: SimContext, goal: LanePoint, self: PoliceUnit | null): 
 };
 
 /** A unit coming in from further off: the patrol of the beat nearest the call, on a lane `COME_IN` of driving short of it, out of her sight. */
-const comingIn = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal: LanePoint, free: readonly number[]): Answer | null => {
-  // Not where another unit drives or stands: two called in one step came in on one spot, each the other's obstacle for good (v1742).
-  const taken = ctx.session.police.units.map((u) => spotOf(ctx, u));
+const comingIn = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal: LanePoint, free: readonly number[], taken: readonly Flat[]): Answer | null => {
+  // Not where another unit drives or stands (`taken`): two called in one step came in on one spot, each the other's obstacle for good (v1742).
   const clear = (p: Flat): boolean => taken.every((q) => flat(p, q) > START_GAP);
   const starts = startsToward(goal, COME_IN.least, COME_IN.most).filter(({ at }) => !watched(ctx, player, lanePoint(at)) && clear(lanePoint(at)));
   starts.sort((a, b) => Math.abs(a.length - COME_IN.best) - Math.abs(b.length - COME_IN.best) || a.at.route - b.at.route || a.at.s - b.at.s);
@@ -152,9 +151,9 @@ const comingIn = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal
   return { unit: pick.unit, path, live: null };
 };
 
-/** Who answers a call at `goal` (a lane's point nearest `call`), of the `free` patrols: the nearest, or one coming in; null with none. */
-export const answerCall = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal: LanePoint, free: readonly number[]): Answer | null =>
-  nearestPatrol(ctx, goal, free) ?? comingIn(ctx, player, call, goal, free);
+/** Who answers a call at `goal` (a lane's point nearest `call`), of the `free` patrols: the nearest, or one coming in, off where the units out are (`taken`); null with none. */
+export const answerCall = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal: LanePoint, free: readonly number[], taken: readonly Flat[] = []): Answer | null =>
+  nearestPatrol(ctx, goal, free) ?? comingIn(ctx, player, call, goal, free, taken);
 
 /** The unit's car with physics at its place on its way, at `speed` along it: its body, its driver at the stick. */
 const embody = (ctx: SimContext, u: PoliceUnit, speed: number): Car => {
@@ -187,7 +186,7 @@ const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall): voi
   const free = patrolBeats()
     .map((b) => b.unit)
     .filter((unit) => !onCall(d, unit));
-  const answer = answerCall(ctx, player, call, goal, free);
+  const answer = answerCall(ctx, player, call, goal, free, d.units.map((u) => spotOf(ctx, u)));
   if (!answer) return;
   const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
   const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], acts: [] };
