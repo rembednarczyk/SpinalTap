@@ -39,6 +39,7 @@ Każdy brief autora (naprawiacza, budowniczego, `lublin-rozrost`) ma też:
 - **Limit zakresu ok. 25 plików, twardy.** Gdy zmiana ma objąć więcej plików, agent oddaje spójną część z zielonymi bramkami i opisuje resztę w raporcie jako następny krok. Ten krok zlecasz nowemu agentowi. Zakres briefu planuj od razu tak, żeby mieścił się w limicie.
 - **Bramki przez `pnpm gates`.** W briefie podaj katalog `--out <scratchpad>/<zadanie>-gates` i pakiety (`--pkgs`). Czekanie to `pnpm gates --wait`, jedno wywołanie, bez tur `sleep; cat log`. Ten sam katalog podajesz weryfikatorowi: czyta z niego wynik i nie powtarza bramek.
 - **Narzędzia zamiast list komend (ADR-0122).** Brief nazywa narzędzie i katalog `--out`, nie wypisuje kroków pomiaru:
+  - start agenta: `pnpm wt:start <gałąź>` (fetch, gałąź od `origin/main` albo `origin/<gałąź>`, install offline, jedna linia wyniku; `docs/agenci-kroki/wt-start.md`) zamiast komend fetch, checkout i install;
   - Lublin: `pnpm lublin:pomiary --ref origin/main --out <scratchpad>/<zadanie>-pomiary` (reach:equal, ring:edge, tiles:measure, sterta, skan w jednej tabeli; `docs/agenci-kroki/lublin-pomiary.md`);
   - auto: `pnpm car:probe all --ref origin/main --out <scratchpad>/<zadanie>-probe` (werdykt z flagą REGRESJA; `docs/agenci-kroki/car-probe.md`);
   - dowód i mutacje: `pnpm dowod <test> --files <...> --base origin/main` i `pnpm mutate <plik.json>`; autor dołącza plik mutacji, weryfikator czyta tabele i puszcza narzędzie sam tylko przy wątpliwości (`docs/agenci-kroki/dowod.md`);
