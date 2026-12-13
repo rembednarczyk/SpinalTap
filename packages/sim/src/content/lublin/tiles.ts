@@ -304,15 +304,25 @@ export class MapTileStream {
     return out;
   }
 
-  /** Brings in every tile wanted round `at`, asking at once: resolves once all are in, rejects naming the tiles that did not come. */
+  /**
+   * Brings in every tile wanted round `at`, asking at once: resolves once all are in, rejects naming the tiles that did
+   * not come. It holds what it brings till it is done (B3c8d): the frames round the player meanwhile would let go of the
+   * tiles that came first, and with tiles coming one by one it would ask for them again without end (the debug's
+   * `tilesAt`). A reader that reads them later holds them itself (`holdAt`).
+   */
   async bring(at: At): Promise<void> {
-    for (;;) {
-      const asked = this.ask(at, false);
-      if (asked) await asked;
-      else if (this.ready(at)) return;
-      // Asked for by a frame's `pump` and on their way: wait for them, then ask again for any that failed.
-      else if (this.coming.size > 0) await Promise.allSettled([...this.coming]);
-      else throw new Error(`map tiles round (${at.x}, ${at.z}) not loaded: ${this.missing(at).map((id) => `map tile ${id}`).join(", ")}`);
+    const release = this.holdAt(at);
+    try {
+      for (;;) {
+        const asked = this.ask(at, false);
+        if (asked) await asked;
+        else if (this.ready(at)) return;
+        // Asked for by a frame's `pump` and on their way: wait for them, then ask again for any that failed.
+        else if (this.coming.size > 0) await Promise.allSettled([...this.coming]);
+        else throw new Error(`map tiles round (${at.x}, ${at.z}) not loaded: ${this.missing(at).map((id) => `map tile ${id}`).join(", ")}`);
+      }
+    } finally {
+      release();
     }
   }
 
