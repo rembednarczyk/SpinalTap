@@ -5,7 +5,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { restBodyShift } from "./body-pose";
 import { headLevel, laidBack, legsToPedals, underRoof } from "./car-seat-pose";
-import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
+import { type BodyFrame, mirrorFrame, mixFrames, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg } from "./leg-pose";
 import { poseArm } from "./pose-lay";
 
@@ -96,7 +96,9 @@ const atCar = new WeakSet<CharacterRig>();
 export const poseAtCar = (rig: CharacterRig, car: CarPose): void => {
   atCar.add(rig);
   const act = ACTS[car.act];
-  const f = frameOf(car, act);
+  // By the right door (a patrol car's crew, ADR-0116 stage 5b2): the clip mirrored over the car's middle, its turn the other way.
+  const right = car.side === "right";
+  const f = right ? mirrorFrame(frameOf(car, act)) : frameOf(car, act);
   // A dressed model hangs on the body with its hips its own legs' length over its feet: those go on the seat.
   const hipH = rig.hips ?? rig.legL.position.y;
   // 0 seated .. 1 standing: on the seat, or a standing figure's hips over the ground by the door.
@@ -104,7 +106,7 @@ export const poseAtCar = (rig: CharacterRig, car: CarPose): void => {
   const rise = RISE[car.act];
   const stand = rise > 1e-3 ? Math.min(outOfDoor(car.act, f), Math.max(0, Math.min(1, f.hips.y / rise))) : 0;
   const hipsY = ON_GROUND.has(car.act) ? car.floor + hipH + f.hips.y * RIG_LEG : car.seat.y + stand * (car.floor + hipH - car.seat.y);
-  rig.root.rotation.set(0, car.yaw + act.turn, 0);
+  rig.root.rotation.set(0, car.yaw + (right ? -act.turn : act.turn), 0);
   rig.root.position.set(car.seat.x, hipsY - hipH - f.hips.y * RIG_LEG, car.seat.z);
   // Seated in the low car (3.12): laid back with the legs to the pedals, as far as she sits in the clip now.
   const low = ON_GROUND.has(car.act) ? 0 : 1 - stand;

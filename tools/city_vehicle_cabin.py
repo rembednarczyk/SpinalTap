@@ -410,10 +410,11 @@ def _visors(m, c):
         m.quad(_v(s * 0.08, y, z1 - 0.17), _v(s * 0.55, y, z1 - 0.17), _v(s * 0.55, y, z1), _v(s * 0.08, y, z1), (0, -1, 0), 'leather')
 
 
-def cabin(c, seat, door=None, frame=None):
+def cabin(c, seat, door=None, frame=None, passenger_card=True):
     """The cabin's body parts and the driver's door's inside: two (triangles, cells, UVs). `seat`: the driver's hips
     (x on the +x side); `door`: the door's skin triangles but its glass, `frame`: its window frame's outward faces
-    (the door's lining, `_door_card`; the passenger's card reaches the mirrored skin)."""
+    (the door's lining, `_door_card`; the passenger's card reaches the mirrored skin). `passenger_card` False: none on
+    the other side, whose door opens too and is made solid by the engine (Tessen's patrol car, ADR-0116 stage 5b2)."""
     m = Parts()
     _shell(m, c)
     _dash(m, c, seat)
@@ -421,7 +422,8 @@ def cabin(c, seat, door=None, frame=None):
     seats = _seat(c, seat)
     m.extend(seats)
     m.extend(seats.mirrored())
-    m.extend(_door_card(c, -1, door))
+    if passenger_card:
+        m.extend(_door_card(c, -1, door))
     if c.get('line') is not None:
         lining.opening(m, c, _skin_x(c, door))
     _visors(m, c)

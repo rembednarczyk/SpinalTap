@@ -5,6 +5,7 @@ import type { EntityId } from "@seki/core";
 import type { SimContext, System } from "../../world/context";
 import { inCreationOrder } from "../../world/ordering";
 import { incapacitated } from "../../world/takedown";
+import { atCarDoor, onCallCrew } from "../../world/police-crew";
 import { followSchedule } from "../../world/schedule";
 import { LEVEL_GAP } from "../../world/nav";
 import { worldTimeScale } from "../ability-system";
@@ -189,8 +190,12 @@ class GangerAgent {
   WatchPlayer = (): State => {
     const { ctx, self, seen } = this;
     if (!ctx || !self || !seen.player) return State.FAILED;
-    self.velocity = { x: 0, y: 0, z: 0 };
-    faceTowards(this, seen.player);
+    // A patrol car's crew walks on to its post or its door meanwhile (ADR-0116 stage 5b2): stopped where it first saw her, it never got back in.
+    if (onCallCrew(ctx.session.police, self) && Math.hypot(self.ai.home.x - self.position.x, self.ai.home.z - self.position.z) > 0.3) this.walk.walkTo(self.ai.home);
+    else {
+      self.velocity = { x: 0, y: 0, z: 0 };
+      faceTowards(this, seen.player);
+    }
     if (!this.warned) {
       this.warned = true;
       ctx.bus.emit("NpcReacted", { entityId: self.id, faction: self.faction ?? "hebi", reaction: "warn" });
@@ -305,8 +310,8 @@ export const createGangerAiSystem = (): System => {
       advanceChasePlans(ctx);
       for (const g of inCreationOrder(ctx.world.with("ai", "velocity"))) {
         alive.add(g.id);
-        // Knocked out or held in a takedown (ADR-0065): it sees, hears and does nothing.
-        if (incapacitated(ctx, g)) {
+        // Knocked out or held in a takedown (ADR-0065), or a patrol car's crew in its clip at the door (ADR-0116 stage 5b2): it sees, hears and does nothing.
+        if (incapacitated(ctx, g) || atCarDoor(ctx.session.police, g)) {
           g.velocity = { x: 0, y: 0, z: 0 };
           g.ai.sees = false;
           continue;
