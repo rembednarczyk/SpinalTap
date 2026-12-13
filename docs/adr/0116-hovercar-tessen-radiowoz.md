@@ -530,3 +530,20 @@ Testy: `sim/test/police-lanes` (łuki na jezdni, każda trasa patrolu ma wyjazdy
 - **Histereza** (LOD symulacji z czasem poza kadrem): zablokowana jednostka (np. przez auto w poprzek pasa) traci ciało dopiero po 1,5 s bez przerwy poza wzrokiem gracza (`UNSEEN_AFTER`), a nie w pierwszym kroku. Jedno spojrzenie w bok nie zmienia już niczego.
 
 Testy w `sim/test/police-call` (oba z medianą ziaren 3, 5, 9, oba padają na kodzie sprzed zmiany): objazd gracza na pasie z jednym krokiem spojrzenia w bok po 12 s oraz auto w poprzek pasa, gdzie radiowóz zostaje po jednym kroku poza wzrokiem i traci ciało po 2 s poza nim.
+
+## Wykonanie (etap 5b, 13.12)
+Zapis jednostek w akcji i załoga radiowozu, jeden PR.
+
+- **Zapis v59** (zamiast v56 z §2, bo v56–v58 zajęły ADR-0119 E1, G-1158 i G-978). Opcjonalne pole `police`: wezwania jeszcze bez odpowiedzi i jednostki na wezwaniach. Jednostka zapisuje etap, `left`, drogę taką, jaką znalazł A\* (punkty, prędkości, koszt; po wczytaniu A\* nie szuka jej ponownie, bo patrole już się przesunęły), postęp `along`, liczniki `stuck`, `ghost`, `unseen`, `aside`, `blocked`, sterowanie kierowcy, bryłę jak `CarSnapshot` (bez ciała pola nie ma) i klucze załogi `security:<n>@<tick>` (G-202). Patrol na rozkładzie zostaje poza zapisem. Migracja 58→59 daje puste listy. Bez jednostek pola nie ma, więc złote hashe się nie zmieniają.
+- **Załoga:** dwóch `tessen_guard` wysiada w `dismount` przy drzwiach (kierowca z lewej, 1,62 m od środka auta) z radiowozu z ciałem i idzie pieszo po polu nawigacji na stanowiska 0,8 m po bokach miejsca wezwania. Dzięki temu deptaki działają bez osobnej reguły: auto staje na najbliższej jezdni (`pullOver`), a załoga idzie dalej. Załoga to posiłki ADR-0029 (`reinforcementEntity`, `watch.sent`), więc liczy się do `HEAT_REINFORCEMENTS` i zapisuje się z posiłkami. Walczy istniejącym AI ADR-0089. W `remount` każdy idzie do drzwi po swojej stronie auta (droga omija ściany, ale nie auto) i wsiada w promieniu 0,6 m od nich. Radiowóz czeka najwyżej `CREW_WAIT` (30 s) ponad 2 s etapu, a kto nie wrócił, zostaje zwykłym posiłkiem.
+- **Różnice:**
+  - bez heatu Tessen załoga tylko obserwuje graczkę (`watchesOnly` w `ganger-perception.ts`, jak przy przyjaznej frakcji). Bez tej reguły strażnicy wszczynali walkę z niewinną graczką i kończyli grę w `remount`;
+  - przy heat 0 system przestępstw nie odsyła załogi do domu (wcześniej znikała 12 m od graczki, poza jej wzrokiem);
+  - jednostka bez ciała (daleko od graczki) nie wysadza załogi, a etapy idą wtedy samym czasem, jak w 5a.
+- **Odstępstwa:** bez klipów wsiadania ADR-0097, bo w sim jest tylko klip graczki (`session.carAct`). Załoga pojawia się przy drzwiach na początku 2 s `dismount` i znika przy drzwiach w `remount`, a drzwi auta się nie otwierają. Liczenie do `HEAT_REINFORCEMENTS` przy heat > 0 i walka załogi nie mają osobnego testu. Ruch uliczny nadal jest poza zapisem (ADR-0050).
+
+Testy:
+- `sim/test/police-save` (G-1211): wezwanie daleko od gracza (bez ciała) i 20 m od niego (z ciałem, w `engage` z załogą), zapis po 1 s `respond` i w `engage`. Po 120 i 600 krokach `police` i stany załogi są równe grze ciągłej (ziarna 3, 404, 17, ruch wyłączony).
+- `sim/test/police-crew` (ziarna 9, 17, 404): załoga 1,62 m od auta; mediana 1,05 m od miejsca po 5 s; 0 alarmów i 0 obrażeń graczki; wsiadanie 1,87–1,88 m od środka auta po 2,0 s; maruder 200 m dalej zostaje po 32,0 s.
+- `persistence/test/police-save`: migracja, kodek i walidator.
+- Złoty hash `sim/test/determinism` zmienia się tylko przez numer wersji zapisu: 8bf0ead5 → 1d4e735c, a przy `SAVE_SCHEMA_VERSION` 58 na tej gałęzi wychodzi 8bf0ead5. Na podłodze testowej nie ma wezwań. Hash nie jest zmieniony w tym PR-ze i czeka na decyzję użytkownika.
