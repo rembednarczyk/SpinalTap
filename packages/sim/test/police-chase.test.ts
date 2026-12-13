@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { CALL_REACH } from "../src/content/police-reach";
+import { SECURITY_ENTRIES } from "../src/content/devices";
 import { patrolBeats } from "../src/world/police-patrol";
-import { CHASE_LANE, CHASE_NEAR, CHASE_SECONDS, CHASE_UNITS, chaseLacks, crewsComing, onTheHunt, seenAway } from "../src/world/police-chase";
+import { CHASE_NEAR, CHASE_SECONDS, CHASE_UNITS, chaseLacks, crewsComing, onTheHunt, seenAway } from "../src/world/police-chase";
 import { type PoliceDispatch, type PoliceUnit, callPolice, freshDispatch } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
 import { nearestLanePoint } from "../src/world/police-lanes";
@@ -90,8 +91,9 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     };
     const cases: [string, Vec3, Vec3, number][] = [
       ["on the lane", onGrafa(240), onGrafa(240, 7), 1],
-      [`${CHASE_LANE - 2} m off the lanes`, off(CHASE_LANE - 2), onGrafa(240, 7), 1],
-      [`${CHASE_LANE + 2} m off the lanes`, off(CHASE_LANE + 2), onGrafa(240, 7), 0],
+      // `CHASE_LANE` (30 m) between them.
+      ["28 m off the lanes", off(28), onGrafa(240, 7), 1],
+      ["32 m off the lanes", off(32), onGrafa(240, 7), 0],
       [`she ${CALL_REACH + 5} m on`, onGrafa(240), onGrafa(240 + CALL_REACH + 5), 0],
     ];
     for (const [name, at, her, cars] of cases) {
@@ -148,8 +150,33 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     let t = 0;
     for (; t < 30 * 60 && u.stage === "engage"; t++) sim.step();
     expect(u.stage).toBe("remount");
-    expect(t * STEP).toBeGreaterThan(CHASE_SECONDS - 0.05);
-    expect(t * STEP).toBeLessThan(CHASE_SECONDS + 0.05);
+    // `CHASE_SECONDS`: 10 s.
+    expect(t * STEP).toBeGreaterThan(10 - 0.05);
+    expect(t * STEP).toBeLessThan(10 + 0.05);
+  });
+
+  it("by W-3's entries, Tessen's men on foot wait for the crew of the car on its way to her", () => {
+    const sim = game(3);
+    // The entry of the security's by W-3 nearest a lane of cars (past the 12 m the men keep from her): she on the lane's point nearest it, her back to it.
+    const [entry, lane] = SECURITY_ENTRIES.filter((p) => p.x > 2000)
+      .map((p) => [p, nearestLanePoint(p.x, p.z)!] as const)
+      .filter(([, l]) => l.d > 14)
+      .sort((a, b) => a[1].d - b[1].d)[0]!;
+    const her = lanePose(TRAFFIC_ROUTES[lane.route]!, lane.s, 0);
+    teleportPlayer(sim, ground(her.x, her.z, 0.05), Math.atan2(her.x - entry.x, her.z - entry.z));
+    const heat = tessen(1, sim.player()!.position);
+    held(sim, heat, 120, () => units(sim).length > 0);
+    expect(units(sim)).toHaveLength(1);
+    for (const e of tessenMen(sim)) sim.world.remove(e);
+    sim.session.watch.reinforce = 0;
+    let foot = 0;
+    held(sim, heat, 60 * 60, () => {
+      const u = units(sim)[0];
+      if (u?.stage === "respond" || u?.stage === "arrive") foot = Math.max(foot, tessenMen(sim).length);
+      return u?.stage === "dismount";
+    });
+    expect(units(sim)[0]?.stage).toBe("dismount");
+    expect(foot).toBe(0);
   });
 
   it("after her in a car, the crew stays in", () => {
