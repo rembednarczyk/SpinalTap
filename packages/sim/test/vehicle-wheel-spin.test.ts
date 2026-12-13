@@ -110,7 +110,7 @@ describe("a car driven over a field of blocks (G-1268, `car:probe field`)", () =
   // a block onto its floor at 0.9 m/s, once; steps over 2 cm 5 -> 5): taken with the honest tyre, the user's
   // decision of 13.12.
   // The datsun at 0.1, 0 rocks back at a crawl on the throttle: traction control read the way off that rocking,
-  // let go of the drive and the wheel's whole torque rammed its floor 8.9 cm into a block (1.6 cm on main, 1.4 cm
+  // let go of the drive and the wheel's whole torque rammed its floor 8.9 cm into a block (1.6 cm on main, 1.2 cm
   // with the way taken from the drive at a crawl).
   it.each([
     ["sedan", 0.1, 0],
