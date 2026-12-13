@@ -51,6 +51,7 @@ Każdy osobnym PR-em, równolegle (pliki rozłączne poza `package.json`: przy k
 | E7 | P9 + P10 | `tools/orkiestracja`; użycie: `docs/agenci-kroki/orkiestracja.md` | feature-builder |
 | E8 | P11 + P12 | wszystkie `tools/*` (pomoc), `tools/code-health` (test), `tools/rejestry`, nowe `tools/adr`; ściąga `docs/agenci-kroki/narzedzia.md` | feature-builder |
 | E9 | P13 | `tools/wt-start` (nowy) | feature-builder |
+| E12 | P16 + P18 + P19 | `tools/changelog` (`nowy.mjs`, użycie: `changelog.d/README.md`), `tools/map-przelicz` (nowy; użycie: `docs/agenci-kroki/map-przelicz.md`), `tools/brief` (nowy; użycie: `.claude/agents/orchestrator.md`, „Szablon briefu”); mutacje miary: `docs/mutacje/adr0122-e12.json` | feature-builder |
 
 Po scaleniu każdego etapu: wpis w `docs/agenci-kroki/` (kiedy wołać narzędzie) i zmiana briefów orkiestratora (`.claude/agents/orchestrator.md`, „Szablon briefu”: zamiast list komend jedno narzędzie).
 

@@ -30,7 +30,7 @@ Rozsyłasz pracę narzędziem Agent. Każdemu agentowi dajesz pełny brief: cel,
 Specjaliści pakietów z rosteru (§12 planu) to role, które `glitch-fixer` przyjmuje według własności z `CLAUDE.md`. Poprawka przekraczająca granicę pakietu idzie przez kontrakt i ADR, a to robisz ty.
 
 ### Szablon briefu (decyzja użytkownika 12.12)
-Brief to cel, kontekst i odstępstwa. Stałe zasady agent bierze z rdzenia `docs/agenci-zasady.md`, a sekcje kroków z `docs/agenci-kroki/` czyta dopiero przy kroku. Każdy brief ma pole:
+Brief to cel, kontekst i odstępstwa. Stałe zasady agent bierze z rdzenia `docs/agenci-zasady.md`, a sekcje kroków z `docs/agenci-kroki/` czyta dopiero przy kroku. Brief składa `python3 -I tools/brief/brief.py <rola> <pola.json> --out <scratchpad>/brief-<zadanie>.md` (stałe sekcje: zasady, bramki, oddanie, „nie kończ”, budżet startu roli; ty piszesz tylko pola: cel, wejścia, warunki, narzędzia; `--help`, ADR-0122 P19). Każdy brief ma pole:
 - **Wejścia (ADR-0121 (b)).** Dokładne ścieżki i sekcje, nie całe katalogi ani „przeczytaj ADR”: plik z sekcją albo zakresem linii (np. `docs/adr/0115-….md`, „Etapy”, B3c6d3), wpisy rejestrów po ID (grep, nie cały plik), diff albo hash, katalog `pnpm gates`, mapę kodu toru i potrzebne sekcje kroków. Wejścia mieszczą się w budżecie startu z definicji agenta (20 tys. tokenów weryfikator i kurator, 30 tys. naprawiacz, budowniczy i łowca, 40 tys. `lublin-rozrost`). Czego agent ma nie czytać, mówi jego definicja; w briefie dopisujesz tylko odstępstwa.
 
 Każdy brief autora (naprawiacza, budowniczego, `lublin-rozrost`) ma też:
