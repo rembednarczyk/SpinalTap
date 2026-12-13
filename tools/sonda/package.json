@@ -1,0 +1,10 @@
+{
+  "name": "@seki/sonda",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A simulation probe from outside the repository as one command (ADR-0122 P14): run with the sim tests' config and aliases, its result as JSON, with a library of the helpers probes repeat.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

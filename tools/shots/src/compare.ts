@@ -30,6 +30,19 @@ import { pairLine, pairStats, type PairStats } from "./metrics.ts";
 import { parseSpots, type Spot } from "./spots.ts";
 import { pruneShotsCache, shotsCacheKey } from "./shots-cache.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Zrzuty przed i po zmianie obok siebie, z liczbami (ADR-0054): build i e2e/glitch-shots.spec.ts dla dwóch refów.
+Użycie: pnpm shots:compare <ref-przed> <ref-po> <spots.json> [--hour 13 | --night] [--out <dir>] [--work <dir>] [--port <n>] [--no-cache]
+Wejście: spots.json to lista GLITCH_SPOTS [[nazwa, x, z, yaw, pitch, y?]]; HEAD to bieżące drzewo ze zmianami,
+  inny ref idzie do worktree w --work; SHOT_MODELS i SHOT_WEATHER przechodzą do specu.
+Wyjście: linia na miejsce; w --out before/, after/, pair/<nazwa>.png, grid.png, report.json i logi;
+  zrzuty refu z commita wracają z <work>/cache.
+Kody: 0 gotowe, 1 ref nie zbudował się albo nie zrobił zrzutów, miejsce bez pary, 2 zły argument.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const SPEC = "e2e/glitch-shots.spec.ts";
 const WIDTH = 800;
 const NIGHT = 22;

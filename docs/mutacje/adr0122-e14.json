@@ -1,0 +1,56 @@
+{
+ "opis": "ADR-0122 E14: mutacje miary pamięci wyników tools/seki-cache; każda ma dać czerwień testu tools/seki-cache",
+ "testy": [
+  "tools/seki-cache/test/cache.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "klucz bez drzewa",
+   "plik": "tools/seki-cache/src/cache.ts",
+   "tekst": "JSON.stringify([s.tool, s.tree, s.version, s.args])",
+   "zamiana": "JSON.stringify([s.tool, s.version, s.args])"
+  },
+  {
+   "nazwa": "wersja bez plików narzędzia",
+   "plik": "tools/seki-cache/src/cache.ts",
+   "tekst": "for (const f of [...files, SELF])",
+   "zamiana": "for (const f of [SELF])"
+  },
+  {
+   "nazwa": "całe drzewo zamiast poddrzew kodu",
+   "plik": "tools/seki-cache/src/cache.ts",
+   "tekst": "  if (paths.length === 0) return tree;",
+   "zamiana": "  if (paths.length >= 0) return tree;"
+  },
+  {
+   "nazwa": "bez-pamieci czyta pamięć",
+   "plik": "tools/seki-cache/src/cache.ts",
+   "tekst": "if (dir === null || s.tree === null || s.off) return undefined;",
+   "zamiana": "if (dir === null || s.tree === null) return undefined;"
+  },
+  {
+   "nazwa": "zepsuty wpis przyjęty",
+   "plik": "tools/seki-cache/src/cache.ts",
+   "tekst": "e.key !== key || !(\"value\" in e) || !valid(e.value)",
+   "zamiana": "!(\"value\" in e)"
+  },
+  {
+   "nazwa": "drzewo checkoutu bez zmian",
+   "plik": "tools/seki-cache/src/cache.ts",
+   "tekst": "present.length > 0 && git(root, [\"add\", \"-A\", \"--\", ...present], env) === null",
+   "zamiana": "false"
+  },
+  {
+   "nazwa": "limit rozmiaru ignorowany",
+   "plik": "tools/seki-cache/src/cache.ts",
+   "tekst": "} else if (total + f.bytes <= maxBytes) {",
+   "zamiana": "} else if (true) {"
+  },
+  {
+   "nazwa": "zapis bez rename",
+   "plik": "tools/seki-cache/src/cache.ts",
+   "tekst": "  renameSync(tmp, file);\n",
+   "zamiana": "  void renameSync;\n"
+  }
+ ]
+}

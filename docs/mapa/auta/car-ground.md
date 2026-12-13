@@ -25,7 +25,7 @@ commit: c2f8ea83
 - Test właściwości `packages/sim/test/car-ground-bound.test.ts`: granica nie niższa od próbek `heightAt` co 5 cm dla każdego f ≤ from, `heightAt` nie maleje z `from` (jawny wyjątek: P-1, „pod obydwoma wyższe”).
 
 ## Connected to
-- Czytają: koła (`packages/sim/src/world/vehicle/suspension.ts:8 groundNormal`, `packages/sim/src/world/vehicle/suspension.ts:16 groundHit`), nadwozie (`meeting`, `wayOut`, `contactNormal`, karta [meeting](meeting.md)), obrót na koła (`packages/sim/src/world/vehicle/righting-spots.ts:36 planeAt`, karta [obrót na koła](obrot-na-kola.md)).
+- Czytają: koła (`packages/sim/src/world/vehicle/suspension.ts:11 groundNormal`, `packages/sim/src/world/vehicle/suspension.ts:19 groundHit`), nadwozie (`meeting`, `wayOut`, `contactNormal`, karta [meeting](meeting.md)), obrót na koła (`packages/sim/src/world/vehicle/righting-spots.ts:36 planeAt`, karta [obrót na koła](obrot-na-kola.md)).
 - Wygląda podobnie, ale to nie to: `packages/sim/src/world/ground.ts:53 GroundField`, grunt mapy całej symulacji (rozstawianie, nawigacja, strzały). `CarGround` to widok auta na niego, z podniesieniem nawierzchni.
 
 ## If you change this

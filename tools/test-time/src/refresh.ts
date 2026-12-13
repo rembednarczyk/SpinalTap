@@ -16,6 +16,14 @@ import { type Times, mergeTimes } from "./times.ts";
  * these times. `--from` reads runs downloaded before (`<n>-<run id>-<sha>` directories) instead.
  */
 
+// ADR-0122 P11: the help (`--help`, at the top of main).
+const HELP = `Odświeża zapisane czasy plików testów do podziału shardów CI (ADR-0109) z artefaktów przebiegów main.
+Użycie: pnpm test-time:refresh [--runs 5] [--dir <katalog pobrań>] [--from <katalog>] [--repo owner/nazwa]
+Wejście: artefakty unit-times-* najnowszych przebiegów main przez gh (albo pobrane wcześniej w --from,
+  katalogi <n>-<id>-<sha>).
+Wyjście: tools/test-time/data/file-times.json (mediana na plik); podział shardów każdego przebiegu.
+Kody: 0 gotowe, 1 brak przebiegów z czasami albo błąd gh.`;
+
 export const REFRESH_RUNS = 5;
 
 /** Median ms of every file over the runs that have it (one merged `Times` a run). */
@@ -90,6 +98,10 @@ const report = (runs: readonly Run[], data: SplitTimes): void => {
 };
 
 const main = (): void => {
+  if (process.argv.includes("--help")) {
+    console.log(HELP);
+    process.exit(0);
+  }
   const repo = arg("--repo") ?? process.env.GITHUB_REPOSITORY ?? "rembednarczyk/SpinalTap";
   const from = arg("--from");
   const dir = from ?? arg("--dir") ?? mkdtempSync(join(tmpdir(), "unit-times-"));

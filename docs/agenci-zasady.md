@@ -8,10 +8,11 @@ Sekcje kroków czytasz dopiero przy kroku (ADR-0121 (b)) i obowiązują tak samo
 - `docs/agenci-kroki/pomiary.md`: narzędzia pomiarów i sond, przegląd mapy;
 - `docs/agenci-kroki/zrzuty.md`: zrzuty i zmiana wyglądu;
 - `docs/agenci-kroki/rejestry.md`: wpisy rejestrów, `rej.py`;
+- `docs/agenci-kroki/narzedzia.md`: składnia, wejście, wyjście i kody każdego narzędzia (`pnpm narzedzia`, `pnpm <nazwa> --help`), zanim otworzysz jego źródło;
 - `docs/agenci-kroki/kontekst.md`: nowy agent czy wznowienie.
 - `docs/agenci-kroki/wzorce.md`: wzorzec przy propozycji, briefie i ADR-ze.
 
-Wejścia i budżet startu ma definicja agenta (sekcja „Wejścia”). Grep po ID i wycinek sekcji są zawsze dozwolone. Listę miejsc z briefu sprawdź grepem na `origin/main`, zanim zaczniesz.
+Wejścia i budżet startu ma definicja agenta (sekcja „Wejścia”). Grep po ID i wycinek sekcji są zawsze dozwolone; sam wpis rejestru daje `python3 -I tools/rejestry/rej.py show G-NNN`, samą sekcję ADR-u `pnpm adr <numer> <etap|nagłówek>` (ADR-0122 P12). Listę miejsc z briefu sprawdź grepem na `origin/main`, zanim zaczniesz.
 
 ## Bezpieczeństwo (bez wyjątków)
 - W repozytorium żadnych identyfikatorów modeli AI, poza trailerem commita.
@@ -31,7 +32,7 @@ Wejścia i budżet startu ma definicja agenta (sekcja „Wejścia”). Grep po I
 
 ## Czekanie i wyniki poleceń (decyzja użytkownika 12.12)
 Każda tura kosztuje tyle, ile cały dotychczasowy kontekst.
-- **Czekanie to jedno wywołanie.** Na bramki: `pnpm gates --wait <katalog>`. Na inne długie polecenie: jedna pętla `until` z długim limitem w jednym wywołaniu Basha (`timeout` do 600000 ms), np. `until ! kill -0 <pid> 2>/dev/null; do sleep 90; done; tail -5 <log>`. Bez tur `sleep 60; cat log`. Gdy limit minie, wołasz pętlę jeszcze raz, ale tury nie kończysz na „czekam na wynik”.
+- **Czekanie to jedno wywołanie.** Na bramki: `pnpm gates --wait <katalog>`. Na inne długie polecenie i na e2e: `pnpm czekaj <pid|plik> [--na <wzorzec>]` w jednym wywołaniu Basha (`timeout: 600000`), które oddaje ogon logu, jedną linię i kod 4 po limicie (`docs/agenci-kroki/czekaj.md`). Bez tur `sleep 60; cat log`. Gdy limit minie, wołasz pętlę jeszcze raz, ale tury nie kończysz na „czekam na wynik”.
 - **Wynik polecenia jest ograniczony.** Pełne wyjście do pliku, do rozmowy `tail`, `head`, `grep` albo podsumowanie narzędzia (`pnpm gates`, `test:rerun`, `scan:diff`). Bez całych logów Vitesta, builda ani lintu.
 - **Duży plik czytasz wycinkami.** Plik dłuższy niż ok. 300 linii: najpierw `grep -n` szuka symbolu, potem wycinek (`Read` z `offset` i `limit` albo `sed -n a,bp`). Gdy tor ma mapę kodu (`docs/tory/<tor>-kod.md`), zaczynasz od niej. Tor Lublina: `docs/tory/lublin-kod.md`, po kroku poprawiasz ją w swoim commicie `docs:` (12.12, OPT-3).
 - **Pliki edytujesz narzędziem Edit** (w rejestrach `rej.py`, np. `rej.py replace`), nie heredokiem Pythona z `open().read()` i `write()` (analiza 12.12: 3151 takich wywołań w 338 agentach; każde niesie cały plik albo duży wycinek w obie strony). Skrypt tylko przy przekształceniu wielu miejsc naraz, z jedną linią wyniku.
