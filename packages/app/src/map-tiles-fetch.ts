@@ -1,4 +1,4 @@
-import { MAP_TRAFFIC_ROUTES_FILE, type MapTileIndex, type MapTilePort, checkMapTileFormat } from "@seki/core";
+import { MAP_TRAFFIC_ROUTES_FILE, type MapTileFile, type MapTileIndex, type MapTilePort, checkMapTileFormat } from "@seki/core";
 import { sha256Hex } from "./sha256";
 
 /** The fetch the port uses: the browser's by default, a test's own otherwise; `body` read as it comes, when there is one. */
@@ -30,8 +30,10 @@ const digestOf = (text: string): { sha256: string; bytes: number } => {
  * (`packages/app/public/map`, copied into the build; relative, as the build's `base`, so the
  * APK's WebView and any sub-path serve them too). The index is asked for again every start
  * (`no-cache`), a layer's address carries its digest, so a cache never gives an old tile. The
- * traffic's table of routes (ADR-0115 B3c5c2) the same way, and taken only when its size and
- * digest are the index's: the game holds it whole, and its routes' indices are the tiles' graph's. The requests on
+ * traffic's table of routes (ADR-0115 B3c5c2) the same way. Each is taken only when its size and digest are the
+ * index's: the game holds the table whole, and its routes' indices are the tiles' graph's; a tile that left and comes
+ * back is the tile it let go of (ADR-0115 B3c8d2), as the read points that keep only their numbers and the ids of
+ * those pinned off their chunks (G-188) take it to be, not that of a map baked again since the index. The requests on
  * their way fail once the port goes `limit` ms without a byte (`TILE_IDLE_MS`, Timeout of Nygard's "Release It!": a call that may hang has one).
  */
 export const fetchTilePort = (base = "map/", get: Fetch = (url, init) => fetch(url, init), limit = TILE_IDLE_MS): MapTilePort => {
@@ -83,6 +85,18 @@ export const fetchTilePort = (base = "map/", get: Fetch = (url, init) => fetch(u
       if (pending.size === 0) clearTimeout(watchdog);
     }
   };
+  /**
+   * The file at `file` as JSON, taken only when its size and digest are `want`'s (the index's): a file of another bake
+   * fails as a server's error does, so the stream asks again and names the tile once it gives up (`stuck`).
+   */
+  const checked = async (file: string, want: MapTileFile): Promise<unknown> => {
+    const text = (await answer(`${file}?v=${want.sha256.slice(0, 12)}`, "text")) as string;
+    const got = digestOf(text);
+    if (got.bytes !== want.bytes || got.sha256 !== want.sha256) {
+      throw new Error(`${file}: ${got.bytes} B, sha256 ${got.sha256.slice(0, 12)}; the index lists ${want.bytes} B, ${want.sha256.slice(0, 12)}`);
+    }
+    return JSON.parse(text) as unknown;
+  };
   return {
     index: async () => {
       const got = (await answer(`${base}index.json`, "json", { cache: "no-cache" })) as MapTileIndex;
@@ -91,19 +105,16 @@ export const fetchTilePort = (base = "map/", get: Fetch = (url, init) => fetch(u
       return got;
     },
     load: async (id, layer) => {
-      const sha = index?.tiles.find((t) => t.id === id)?.layers[layer].sha256;
-      return answer(`${base}${id}.${layer}.json${sha ? `?v=${sha.slice(0, 12)}` : ""}`, "json");
+      const file = `${base}${id}.${layer}.json`;
+      if (!index) throw new Error(`${file}: asked for before the index`);
+      const want = index.tiles.find((t) => t.id === id)?.layers[layer];
+      if (!want) throw new Error(`${file}: the index lists no tile ${id}`);
+      return checked(file, want);
     },
     routes: async () => {
       const file = `${base}${MAP_TRAFFIC_ROUTES_FILE}`;
       if (!index) throw new Error(`${file}: asked for before the index`);
-      const want = index.routes;
-      const text = (await answer(`${file}?v=${want.sha256.slice(0, 12)}`, "text")) as string;
-      const got = digestOf(text);
-      if (got.bytes !== want.bytes || got.sha256 !== want.sha256) {
-        throw new Error(`${file}: ${got.bytes} B, sha256 ${got.sha256.slice(0, 12)}; the index lists ${want.bytes} B, ${want.sha256.slice(0, 12)}`);
-      }
-      return JSON.parse(text) as unknown;
+      return checked(file, index.routes);
     },
   };
 };
