@@ -179,22 +179,22 @@ describe("the patrol car on Lublin's ground (ADR-0116 stage 1)", () => {
     }
   });
 
-  it("on wheels, driven out of W-3's basin into its north bank (1.7 m over 1.5 m), stops at it or climbs it, never under the map (G-1158)", () => {
-    const rest = restOf("sedan");
-    for (const z0 of [466, 468, 470]) {
-      for (const throttle of [0.6, 0.8, 1]) {
-        const car = newCar("sedan", 2550, W3_WATER_Y, z0, 0);
-        let sunk = -Infinity;
-        for (let i = 0; i < 300; i++) {
-          driveCar(car, { throttle, brake: 0, steer: 0, handbrake: false }, GROUND, DT);
-          sunk = Math.max(sunk, driveHeightAt(FIELD, car.pos.x, car.pos.z, car.pos.y) - (car.pos.y - rest));
-        }
-        // The floor under its centre within a kerb's step of the ground: at the bank's foot or up it.
-        expect(sunk, `from z ${z0} on ${throttle}`).toBeLessThan(0.3);
-        expect(car.pos.z, `from z ${z0} on ${throttle}`).toBeGreaterThan(476);
+  // One test per start and throttle (13.12): the nine runs in one test took 12.6-20 s in CI against its 20 s limit.
+  it.each([466, 468, 470].flatMap((z0) => [0.6, 0.8, 1].map((throttle) => [z0, throttle] as const)))(
+    "on wheels, driven out of W-3's basin from z %d on throttle %d into its north bank (1.7 m over 1.5 m), stops at it or climbs it, never under the map (G-1158)",
+    (z0, throttle) => {
+      const rest = restOf("sedan");
+      const car = newCar("sedan", 2550, W3_WATER_Y, z0, 0);
+      let sunk = -Infinity;
+      for (let i = 0; i < 300; i++) {
+        driveCar(car, { throttle, brake: 0, steer: 0, handbrake: false }, GROUND, DT);
+        sunk = Math.max(sunk, driveHeightAt(FIELD, car.pos.x, car.pos.z, car.pos.y) - (car.pos.y - rest));
       }
-    }
-  });
+      // The floor under its centre within a kerb's step of the ground: at the bank's foot or up it.
+      expect(sunk).toBeLessThan(0.3);
+      expect(car.pos.z).toBeGreaterThan(476);
+    },
+  );
 
   it("drives down the ramp to Alchemia's P-1 onto its floor, never under the ramp's surface (G-1016's floors)", () => {
     const car = newCar("tessen-hover", 416, driveHeightAt(FIELD, 416, -14), -14, 0);
