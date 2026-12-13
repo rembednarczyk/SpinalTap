@@ -3233,9 +3233,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1265 Auto w przejściu węższym od siebie o kilka mm między ścianami ponad 0,5 m wjeżdża na nie albo wisi nosem w górę
 - Ważność: S3 · Zasięg: sedan i hatchback, dwie ściany z heightAt 0,6-1,2 m, przejście węższe od auta o 2-20 mm, wjazd prosto
 - Opis: Z v1665 (weryfikacja G-1256, ADR-0120 E2): para przeciwna wychodzi wzdłuż twarzy bryły (alongFace, body-ground.ts:325-332) na głębokość do wierzchu gruntu bez progu WALL 0,5 m, którego wayOut pilnuje dla pojedynczego punktu (body-ground.ts:121). Przy wysokiej ścianie oś rozdzielająca z najmniejszym nachodzeniem biegnie wzdłuż auta (cofnięcie), nie w górę. Sonda: gaz 0,5 bez rozbiegu, d 0,002: sedan i hatchback H 1,2 wiszą nosem w górę (up 0,77-0,80), hatchback H 0,6 na ścianach; gaz 1 z rozbiegiem 14 m: sedan H 1,2 d 0,005 na ścianach (y 1,795). Na main przed E2 ten układ rzucał autem (skok do 1,6 m, na dachu). Zgodne z literą D3: luka w ADR-ze, kandydat do E4 albo poprawki D3 (oś wzdłuż auta albo próg WALL).
-- Status: zgłoszone
+- Status: w PR (fix/g1265-waskie-przejscie); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda szczeliny z v1665: dwie ściany H 0,6 i 1,2 m, d 0,002-0,02, gaz 0,5 i 1: żadne auto na ścianie ani z up < 0,99 po zatrzymaniu
+- Przyczyna i poprawka (607f6378): para przeciwna (opposed, ADR-0120 D3) wychodziła zawsze w górę bryły (alongFace) na głębokość do wierzchu gruntu, bez porównania z innymi osiami, więc przednie narożniki auta w przejściu węższym od niego szły 0,3-0,9 m w górę. Teraz alongFace wybiera oś z najmniejszym nachodzeniem: w górę bryły albo wzdłuż auta (outAlong, do FACE.reach); końce ścian zatrzymują auto jak lico. Sonda szczeliny (sedan, hatchback; ściany 0,6 i 1,2 m; d 2-20 mm; gaz 0,5 i 1 z rozbiegiem 14 m; prosto i skos 5 st., 64 przebiegi): na ścianie albo up < 0,99 na końcu 11 -> 0. Sonda brzegowa (6 modeli, ściany 0,4-2 m, d 2-50 mm, przód i tył, przesunięcie 3 mm, skos; 864): 52 -> 3 (wszystkie przy ścianie 0,4 m, tak samo na main), żadnego nowego. Test vehicle-narrow-gap (32 przebiegi prosto). car:probe all: 0 zmian co do bitu (rodziny nie mają pary przeciwnej z bliższą osią wzdłuż auta). Złoty hash bez zmian. Odstępstwo od litery D3 (oś wzdłuż auta) do wpisania w ADR-0120 przez architekta.
 
 ### G-1266 Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
 - Ważność: S4 · Zasięg: auta przy czołowym albo skośnym uderzeniu w stopień terenu wyższy niż zderzak (2 m), także na main
@@ -3299,9 +3300,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1277 Start gry bez ponowienia ani ekranu błędu, gdy openMapTiles odrzuci: pusta strona
 - Ważność: S3 · Zasięg: przeglądarka, start gry, gdy dowolne żądanie kafli mapy przy rozruchu się nie powiedzie (sieć, serwer, limit czasu)
 - Opis: Z v1706 i v1706b (13.12): await najwyższego poziomu w packages/app/src/boot.ts czeka na openMapTiles (packages/sim/src/content/lublin/tiles.ts:68-73, ok. 41 plików, 4,2 MB); pierwsze odrzucenie zatrzymuje rozruch bez ponowienia i bez komunikatu, gracz widzi pustą stronę. Było przed B3c8d; limit czasu żądania z B3c8d (#1706) dokłada ścieżkę przez wolne łącze. W grze (po starcie) są ponowienia z odstępem i ekran z przyciskiem ponowienia.
-- Status: zgłoszone
+- Status: w PR (fix/g1277-start-ponowienie, bc034a0f); wcześniej: zgłoszone
 - Pakiet właściciela: app (packages/app/src/boot.ts)
 - Test przyjęcia: rozruch z portem, którego pierwsze żądanie pada raz: gra startuje po ponowieniu; port stale niedostępny: ekran błędu z przyciskiem ponowienia zamiast pustej strony
+- Przyczyna: await najwyższego poziomu w packages/app/src/boot.ts brał openMapTiles bez ponowienia, więc pierwsze odrzucenie zatrzymywało moduł wejścia przed załadowaniem gry. Poprawka g1277 (13.12): openAtBoot (boot-start.ts) ponawia po 1 s i 4 s, potem ekran na stronie z przyciskiem ponowienia (boot.failed, boot.retry w katalogach ui, ścieżka @seki/ui/boot-text); testy packages/app/test/boot.test.ts i boot-start.test.ts, mutacje docs/mutacje/g1277.json 8/8.
 
 ### G-1278 LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową pamięcią nie odświeża się, gdy kafel dojdzie
 - Ważność: S4 · Zasięg: drony kanionu na krawędzi pierścienia far, gdy ulica wchodzi w grunt kafla bez jego CONTENT_REACH

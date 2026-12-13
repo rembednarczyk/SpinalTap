@@ -382,12 +382,25 @@ export const rowsUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g:
   return deepest;
 };
 
+/** How far along `dir` a point at `p` under the ground comes out of it (m), within `FACE.reach`; else Infinity. */
+const outAlong = (g: CarGround, p: V3, dir: V3): number => {
+  const open = (t: number): boolean => g.heightAt(p.x + dir.x * t, p.z + dir.z * t, p.y + dir.y * t) <= p.y + dir.y * t;
+  for (let t: number = FACE.step; t <= FACE.reach + 1e-9; t += FACE.step) {
+    if (!open(t)) continue;
+    let [lo, hi] = [t - FACE.step, t];
+    for (let k = 0; k < 6; k++) [lo, hi] = open((lo + hi) / 2) ? [lo, (lo + hi) / 2] : [(lo + hi) / 2, hi];
+    return hi;
+  }
+  return Infinity;
+};
+
 /**
  * A pair of points at one spot out opposite ways (`opposed`, G-1256, ADR-0120 D3): the floor in the
- * facing sides of two blocks, which no move of the body takes out. Both go out along their level's face
- * instead (up the body for its floor, as `edgeNormal`), as deep as the ground over them: the floor's
- * least overlap with the two blocks, the separating axis's. So set, the pair is well conditioned.
- * Null with the face turned from the sky.
+ * facing sides of two blocks, which no move of the body takes out. Both go out the one way of the
+ * separating axes with the least overlap: up their level's face (up the body for its floor, as `edgeNormal`)
+ * as deep as the ground over them, or along the body as far as either has to go (G-1265: up alone, a car
+ * entering a gap a few mm narrower than it between walls 0.6-1.2 m high was lifted onto them or hung there
+ * nose up). So set, the pair is well conditioned. Null if neither way is open (face from the sky, none near).
  */
 const alongFace = (car: CarState, g: CarGround, cs: readonly Contact[]): Contact[] | null => {
   const faced = cs.map((c) => {
@@ -395,7 +408,12 @@ const alongFace = (car: CarState, g: CarGround, cs: readonly Contact[]): Contact
     const p = add(car.pos, c.r);
     return { r: c.r, n, depth: (g.heightAt(p.x, p.z, p.y) - p.y) * n.y };
   });
-  return faced.every((c) => c.n.y > 0) ? faced : null;
+  const up = faced.every((c) => c.n.y > 0) ? Math.max(...faced.map((c) => c.depth)) : Infinity;
+  const [fore, back] = [1, -1].map((s) => cs.map((c) => ({ r: c.r, n: toWorld(car.q, v3(0, 0, s)), depth: 0 })));
+  for (const c of [...fore!, ...back!]) c.depth = outAlong(g, add(car.pos, c.r), c.n);
+  const far = (way: readonly Contact[]): number => Math.max(...way.map((c) => c.depth));
+  const way = far(fore!) <= far(back!) ? fore! : back!;
+  return far(way) < up ? way : up < Infinity ? faced : null;
 };
 
 /**
